@@ -181,7 +181,7 @@ const T = {
   ja: {
     siteName: 'Bible Green', htmlLang: 'ja',
     wordTitle: (lemma, g, tr) => `${lemma}（${g}）ギリシャ語新約の語｜Bible Green`.replace('（）', ''),
-    freq: '新約での出現', freqUnit: '回', senses: '語義（NGSD）', dict: 'Abbott-Smith 辞書本文（引用）',
+    freq: '新約での出現', freqUnit: '回', senses: '語義（NTSDB）', dict: 'Abbott-Smith 辞書本文（引用）',
     dictNote: '原典の英語のまま掲載しています。', forms: '出現形', formsMore: (n) => `ほか ${n} 形`,
     readVerse: (bk, c, v) => `${bk} ${c}:${v} をアプリで読む`, allUses: 'この語の用例をすべて見る（Greekn）',
     readChapter: 'この章をアプリで読む', prev: '前の章', next: '次の章', chapterWords: 'この章の頻出語',
@@ -194,7 +194,7 @@ const T = {
   },
   en: {
     siteName: 'Bible Green', htmlLang: 'en',
-    freq: 'Occurrences in the New Testament', freqUnit: '', senses: 'Senses (NGSD)', dict: 'Abbott-Smith dictionary entry (quoted)',
+    freq: 'Occurrences in the New Testament', freqUnit: '', senses: 'Senses (NTSDB)', dict: 'Abbott-Smith dictionary entry (quoted)',
     dictNote: '', forms: 'Forms in the text', formsMore: (n) => `and ${n} more forms`,
     readVerse: (bk, c, v) => `Read ${bk} ${c}:${v} in the app`, allUses: 'See every use of this word (Greekn)',
     readChapter: 'Read this chapter in the app', prev: 'Previous chapter', next: 'Next chapter', chapterWords: 'Frequent words in this chapter',
@@ -207,7 +207,7 @@ const T = {
   },
   es: {
     siteName: 'Bible Green', htmlLang: 'es',
-    freq: 'Apariciones en el Nuevo Testamento', freqUnit: '', senses: 'Acepciones (NGSD)', dict: 'Artículo del diccionario Abbott-Smith (cita)',
+    freq: 'Apariciones en el Nuevo Testamento', freqUnit: '', senses: 'Acepciones (NTSDB)', dict: 'Artículo del diccionario Abbott-Smith (cita)',
     dictNote: '', forms: 'Formas en el texto', formsMore: (n) => `y ${n} formas más`,
     readVerse: (bk, c, v) => `Leer ${bk} ${c}:${v} en la aplicación`, allUses: 'Ver todos los usos de esta palabra (Greekn)',
     readChapter: 'Leer este capítulo en la aplicación', prev: 'Capítulo anterior', next: 'Capítulo siguiente', chapterWords: 'Palabras frecuentes en este capítulo',
@@ -223,15 +223,15 @@ const CREDITS = {
   ja: ['ギリシャ語本文・形態：SBLGNT（© SBL / Faithlife、CC BY 4.0）／MACULA Greek（© Biblica, Inc.、CC BY 4.0）に基づく派生データ',
     '英語グロス：Cherith Glosses（Andi Wu、© 2023 Cherith Analytics、CC BY 4.0。MACULA Greek 経由）',
     '辞書：Abbott-Smith, A Manual Greek Lexicon of the New Testament を基にした構造化データ',
-    '語義：NGSD（本プロジェクト作成）', '訳文：聖書 口語訳（日本聖書協会、1955年）'],
+    '語義：NTSDB（本プロジェクト作成）', '訳文：聖書 口語訳（日本聖書協会、1955年）'],
   en: ['Greek text and morphology: derived from SBLGNT (© SBL / Faithlife, CC BY 4.0) and MACULA Greek (© Biblica, Inc., CC BY 4.0)',
     'English glosses: Cherith Glosses (Andi Wu, © 2023 Cherith Analytics, CC BY 4.0; via MACULA Greek)',
     'Dictionary: structured data based on Abbott-Smith, A Manual Greek Lexicon of the New Testament',
-    'Senses: NGSD (created by this project)', 'Translation: World English Bible (public domain)'],
+    'Senses: NTSDB (created by this project)', 'Translation: World English Bible (public domain)'],
   es: ['Texto griego y morfología: datos derivados de SBLGNT (© SBL / Faithlife, CC BY 4.0) y MACULA Greek (© Biblica, Inc., CC BY 4.0)',
     'Glosas en inglés: Cherith Glosses (Andi Wu, © 2023 Cherith Analytics, CC BY 4.0; vía MACULA Greek)',
     'Diccionario: datos estructurados basados en Abbott-Smith, A Manual Greek Lexicon of the New Testament',
-    'Acepciones: NGSD (creado por este proyecto)', 'Traducción: Reina-Valera 1909 (dominio público, eBible.org)'],
+    'Acepciones: NTSDB (creado por este proyecto)', 'Traducción: Reina-Valera 1909 (dominio público, eBible.org)'],
 };
 
 /* 拡張照合の出どころ（文言はキュー #406 の指定どおり） */
