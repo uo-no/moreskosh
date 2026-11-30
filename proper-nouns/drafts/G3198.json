@@ -1,0 +1,41 @@
+{
+ "lemmaId": "grc:G3198",
+ "lemma": "Μελχισέδεκ",
+ "strong": "G3198",
+ "total": 8,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "メルキゼデク（サレムの王にして、いと高き神の祭司。アブラハムを迎えた）",
+   "count": 8,
+   "refs": [
+    "HEB 5:6",
+    "HEB 5:10",
+    "HEB 6:20",
+    "HEB 7:1",
+    "HEB 7:10",
+    "HEB 7:11",
+    "HEB 7:15",
+    "HEB 7:17"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "メルキゼデク",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "HEB 5:6"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "HEB 5:6"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+ "lemmaId": "grc:G256",
+ "lemma": "Ἁλφαῖος",
+ "strong": "G256",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アルパヨ（十二弟子のヤコブの父）",
+   "count": 4,
+   "refs": [
+    "MAT 10:3",
+    "MRK 3:18",
+    "LUK 6:15",
+    "ACT 1:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アルパヨ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 10:3"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 10:3"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "アルパヨ（取税人レビの父。十二弟子のヤコブの父アルパヨと同じ人物かには議論がある）",
+   "count": 1,
+   "refs": [
+    "MRK 2:14"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アルパヨ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MRK 2:14"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MRK 2:14"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

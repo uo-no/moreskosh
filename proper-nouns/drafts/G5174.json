@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G5174",
+ "lemma": "Τρῳάς",
+ "strong": "G5174",
+ "total": 6,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "トロアス（アジヤの海べの町。パウロが船出した）",
+   "count": 6,
+   "refs": [
+    "ACT 16:8",
+    "ACT 16:11",
+    "ACT 20:5",
+    "ACT 20:6",
+    "2CO 2:12",
+    "2TI 4:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "トロアス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 16:8"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 16:8"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

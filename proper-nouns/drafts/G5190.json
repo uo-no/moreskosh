@@ -1,0 +1,38 @@
+{
+ "lemmaId": "grc:G5190",
+ "lemma": "Τυχικός",
+ "strong": "G5190",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "テキコ（アジヤ人。パウロの同行者。「愛する兄弟」「忠実に仕える者」）",
+   "count": 5,
+   "refs": [
+    "ACT 20:4",
+    "EPH 6:21",
+    "COL 4:7",
+    "2TI 4:12",
+    "TIT 3:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "テキコ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 20:4"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 20:4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "lemmaId": "grc:G2266",
+ "lemma": "Ἡρῳδιάς",
+ "strong": "G2266",
+ "total": 6,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ヘロデヤ（領主ヘロデが、兄弟ピリポの妻でありながらめとった女。バプテスマのヨハネを恨んだ）",
+   "count": 6,
+   "refs": [
+    "MAT 14:3",
+    "MAT 14:6",
+    "MRK 6:17",
+    "MRK 6:19",
+    "MRK 6:22",
+    "LUK 3:19"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヘロデヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 14:3"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 14:3"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ヘロデヤの娘（マタイ14:6、マルコ6:22）が舞をまう場面の名も、同じ対象に入れた。"
+}

@@ -1,0 +1,53 @@
+{
+ "lemmaId": "grc:G4670",
+ "lemma": "Σόδομα",
+ "strong": "G4670",
+ "total": 9,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ソドム（ゴモラと共に滅ぼされた町。さばきの例として挙げられる）",
+   "count": 9,
+   "refs": [
+    "MAT 10:15",
+    "MAT 11:23",
+    "MAT 11:24",
+    "LUK 10:12",
+    "LUK 17:29",
+    "ROM 9:29",
+    "2PE 2:6",
+    "JUD 1:7",
+    "REV 11:8"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ソドム",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 10:15"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 10:15"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "flagged": [
+  {
+   "refs": [
+    "REV 11:8"
+   ],
+   "assigned_to": [
+    "1"
+   ],
+   "reason_ja": "「霊的にソドムやエジプトと呼ばれる大いなる都」。名が別の都をたとえて指す"
+  }
+ ]
+}

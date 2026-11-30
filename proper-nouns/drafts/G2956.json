@@ -1,0 +1,117 @@
+{
+ "lemmaId": "grc:G2956",
+ "lemma": "Κυρηναῖος",
+ "strong": "G2956",
+ "total": 6,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "クレネ人シモン（イエスの十字架を負わされた。アレキサンデルとルポスの父）",
+   "count": 3,
+   "refs": [
+    "MAT 27:32",
+    "MRK 15:21",
+    "LUK 23:26"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クレネ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 27:32"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 27:32"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "「リベルテン」の会堂に属するクレネ人（ステパノと議論した）",
+   "count": 1,
+   "refs": [
+    "ACT 6:9"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クレネ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 6:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 6:9"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "3",
+   "label_ja": "アンテオケでギリシヤ人にも語りかけたクレネ人（キプロス人と共に）",
+   "count": 1,
+   "refs": [
+    "ACT 11:20"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クレネ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 11:20"
+       }
+      ]
+     },
+     {
+      "form": "クレネ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 11:20"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "4",
+   "label_ja": "クレネ人ルキオ（アンテオケの教会の預言者・教師）",
+   "count": 1,
+   "refs": [
+    "ACT 13:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クレネ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 13:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "クレネ人シモンは Σίμων（G4613）にも出る。使徒6:9 と 11:20 の「クレネ人」は、それぞれ別の集まりを指す人々として分けた。"
+}

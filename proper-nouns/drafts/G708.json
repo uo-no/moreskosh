@@ -1,0 +1,38 @@
+{
+ "lemmaId": "grc:G708",
+ "lemma": "Ἀρίσταρχος",
+ "strong": "G708",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アリスタルコ（テサロニケのマケドニヤ人。パウロの同行者、同労者）",
+   "count": 5,
+   "refs": [
+    "ACT 19:29",
+    "ACT 20:4",
+    "ACT 27:2",
+    "COL 4:10",
+    "PHM 1:24"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アリスタルコ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 19:29"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 19:29"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

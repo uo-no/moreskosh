@@ -1,0 +1,46 @@
+{
+ "lemmaId": "grc:G4516",
+ "lemma": "Ῥώμη",
+ "strong": "G4516",
+ "total": 8,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ローマ（パウロが赴いた都。ローマの信徒たちのいる所）",
+   "count": 8,
+   "refs": [
+    "ACT 18:2",
+    "ACT 19:21",
+    "ACT 23:11",
+    "ACT 28:14",
+    "ACT 28:16",
+    "ROM 1:7",
+    "ROM 1:15",
+    "2TI 1:17"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ローマ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:2"
+       }
+      ]
+     },
+     {
+      "form": "ロマ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

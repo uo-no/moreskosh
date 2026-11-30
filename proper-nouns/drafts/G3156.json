@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G3156",
+ "lemma": "Μαθθαῖος",
+ "strong": "G3156",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "マタイ（取税人。収税所にすわっていてイエスに従った。十二弟子の一人）",
+   "count": 5,
+   "refs": [
+    "MAT 9:9",
+    "MAT 10:3",
+    "MRK 3:18",
+    "LUK 6:15",
+    "ACT 1:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "マタイ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 9:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 9:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "マルコ2:14・ルカ5:27 の取税人レビ（G3017）との関係は、本文が述べない。"
+}

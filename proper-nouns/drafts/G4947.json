@@ -1,0 +1,41 @@
+{
+ "lemmaId": "grc:G4947",
+ "lemma": "Συρία",
+ "strong": "G4947",
+ "total": 8,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "シリヤ（アンテオケやダマスコのある地方・州。クレニオが総督であった）",
+   "count": 8,
+   "refs": [
+    "MAT 4:24",
+    "LUK 2:2",
+    "ACT 15:23",
+    "ACT 15:41",
+    "ACT 18:18",
+    "ACT 20:3",
+    "ACT 21:3",
+    "GAL 1:21"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "シリヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 4:24"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 4:24"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

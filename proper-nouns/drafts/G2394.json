@@ -1,0 +1,63 @@
+{
+ "lemmaId": "grc:G2394",
+ "lemma": "Ἰάσων",
+ "strong": "G2394",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "テサロニケのヤソン（パウロとシラスを自分の家に迎えた）",
+   "count": 4,
+   "refs": [
+    "ACT 17:5",
+    "ACT 17:6",
+    "ACT 17:7",
+    "ACT 17:9"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヤソン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 17:5"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 17:5"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "ヤソン（パウロと共にあいさつを送る同族の者。ローマ16:21）",
+   "count": 1,
+   "refs": [
+    "ROM 16:21"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヤソン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ROM 16:21"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ROM 16:21"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ローマ16:21 のヤソンが、テサロニケのヤソンと同じ人物かを、本文は述べない。"
+}

@@ -1,0 +1,40 @@
+{
+ "lemmaId": "grc:G2410",
+ "lemma": "Ἰεριχώ",
+ "strong": "G2410",
+ "total": 7,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エリコ（エルサレムから下る道の途中にある町。イエスが通り、盲人をいやした）",
+   "count": 7,
+   "refs": [
+    "MAT 20:29",
+    "MRK 10:46",
+    "LUK 10:30",
+    "LUK 18:35",
+    "LUK 19:1",
+    "HEB 11:30"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エリコ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 20:29"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 20:29"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ヘブル11:30 の「エリコの城壁」は、ヨシュアの時代の町を指すが、同じ町の名として入れた。"
+}
