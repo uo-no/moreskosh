@@ -1068,11 +1068,6 @@
   ],
   "angelägenhet": [
    {
-    "strong": "G3056",
-    "sense": "4",
-    "count": 5
-   },
-   {
     "strong": "G4229",
     "sense": "2",
     "count": 4
@@ -21084,6 +21079,14 @@
     "count": 1
    }
   ],
+  "diskurs": [
+   {
+    "strong": "G3056",
+    "sense": "3",
+    "qualifier": "samtal / anförande",
+    "count": 22
+   }
+  ],
   "diskutera": [
    {
     "strong": "G1260",
@@ -22877,7 +22880,7 @@
     "count": 5
    }
   ],
-  "evangelii ord": [
+  "evangeliets ord": [
    {
     "strong": "G3056",
     "sense": "2",
@@ -24050,14 +24053,6 @@
     "count": 1
    }
   ],
-  "framställning": [
-   {
-    "strong": "G3056",
-    "sense": "3",
-    "qualifier": "samtal / tal",
-    "count": 22
-   }
-  ],
   "framstående": [
    {
     "strong": "G1588",
@@ -24520,6 +24515,11 @@
     "strong": "G1063",
     "sense": "3",
     "count": 28
+   },
+   {
+    "strong": "G3056",
+    "sense": "4",
+    "count": 5
    }
   ],
   "fråga efter": [
@@ -25536,7 +25536,7 @@
    {
     "strong": "G1519",
     "sense": "6",
-    "qualifier": "syfte / ändamål",
+    "qualifier": "syfte / bruk",
     "count": 265
    },
    {
@@ -43238,6 +43238,13 @@
     "count": 4
    }
   ],
+  "räkenskap": [
+   {
+    "strong": "G3056",
+    "sense": "5",
+    "count": 10
+   }
+  ],
   "räkna": [
    {
     "strong": "G2674",
@@ -43292,11 +43299,6 @@
     "strong": "G1121",
     "sense": "5",
     "count": 2
-   },
-   {
-    "strong": "G3056",
-    "sense": "5",
-    "count": 10
    }
   ],
   "rämna": [
@@ -46478,7 +46480,7 @@
    {
     "strong": "G1519",
     "sense": "6",
-    "qualifier": "syfte / ändamål",
+    "qualifier": "syfte / bruk",
     "count": 265
    },
    {
@@ -49391,7 +49393,7 @@
    {
     "strong": "G3056",
     "sense": "3",
-    "qualifier": "samtal / tal",
+    "qualifier": "samtal / anförande",
     "count": 22
    },
    {
@@ -60335,8 +60337,8 @@
   "eunuck": [
    "att göra till eunuck"
   ],
-  "evangelii": [
-   "evangelii ord"
+  "evangeliets": [
+   "evangeliets ord"
   ],
   "evangelium": [
    "att förkunna evangelium",
@@ -66983,7 +66985,7 @@
    "Guds ord, orakel"
   ],
   "ord": [
-   "evangelii ord",
+   "evangeliets ord",
    "profetians ord",
    "strida om ord"
   ],
