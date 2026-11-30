@@ -1252,13 +1252,6 @@
     "count": 1
    }
   ],
-  "affair": [
-   {
-    "strong": "G3056",
-    "sense": "4",
-    "count": 5
-   }
-  ],
   "affliction": [
    {
     "strong": "G2347",
@@ -18469,6 +18462,13 @@
     "strong": "G3519",
     "sense": "1",
     "count": 1
+   }
+  ],
+  "issue": [
+   {
+    "strong": "G3056",
+    "sense": "4",
+    "count": 5
    }
   ],
   "it is better": [

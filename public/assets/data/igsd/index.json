@@ -11973,7 +11973,7 @@
         "label": "〜のために・〜として（目的・用途）",
         "label_en": "for / as (purpose / use)",
         "label_es": "para / como (propósito / uso)",
-        "label_sv": "för / som (syfte / ändamål)",
+        "label_sv": "för / som (syfte / bruk)",
         "count": 265
       },
       {
@@ -47256,7 +47256,7 @@
         "label": "み言葉・福音の言葉",
         "label_en": "the word / word of the gospel",
         "label_es": "la palabra / palabra del evangelio",
-        "label_sv": "ordet / evangelii ord",
+        "label_sv": "ordet / evangeliets ord",
         "count": 91
       },
       {
@@ -47264,15 +47264,15 @@
         "label": "語り・言論（談話・演説）",
         "label_en": "speech / discourse (talk / address)",
         "label_es": "discurso / habla (conversación / alocución)",
-        "label_sv": "tal / framställning (samtal / tal)",
+        "label_sv": "tal / diskurs (samtal / anförande)",
         "count": 22
       },
       {
         "id": "4",
         "label": "事柄・問題",
-        "label_en": "matter / affair",
+        "label_en": "matter / issue",
         "label_es": "asunto / cuestión",
-        "label_sv": "sak / angelägenhet",
+        "label_sv": "sak / fråga",
         "count": 5
       },
       {
@@ -47280,7 +47280,7 @@
         "label": "計算・精算・説明責任",
         "label_en": "reckoning / account / accountability",
         "label_es": "cuenta / ajuste / rendición de cuentas",
-        "label_sv": "räkning / uppgörelse / redovisningsskyldighet",
+        "label_sv": "räkenskap / uppgörelse / redovisningsskyldighet",
         "count": 10
       },
       {
