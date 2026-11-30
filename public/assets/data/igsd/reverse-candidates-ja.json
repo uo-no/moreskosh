@@ -2856,7 +2856,7 @@
    "source": "def"
   },
   {
-   "candidate": "いつでも」を表す",
+   "candidate": "いつでも」を表し",
    "strong": "G1437",
    "sense": "2",
    "source": "def"
@@ -6924,6 +6924,12 @@
    "source": "def"
   },
   {
+   "candidate": "またアロン",
+   "strong": "G2364",
+   "sense": "3",
+   "source": "def"
+  },
+  {
    "candidate": "またキリストがかけられた木",
    "strong": "G3586",
    "sense": "4",
@@ -7818,7 +7824,7 @@
    "source": "def"
   },
   {
-   "candidate": "アブラハムの子孫としての「娘」",
+   "candidate": "アブラハムの子孫を指す「娘」",
    "strong": "G2364",
    "sense": "3",
    "source": "def"
@@ -7893,12 +7899,6 @@
    "candidate": "アラム語の侮蔑の語『ラカ』",
    "strong": "G4469",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "アロン",
-   "strong": "G2364",
-   "sense": "3",
    "source": "def"
   },
   {
@@ -8982,7 +8982,7 @@
    "source": "def"
   },
   {
-   "candidate": "一般化する条件節を導く",
+   "candidate": "一般的な条件節を導く",
    "strong": "G1437",
    "sense": "2",
    "source": "def"
@@ -9687,12 +9687,6 @@
    "candidate": "丘陵の",
    "strong": "G3714",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "両側の一方",
-   "strong": "G1564",
-   "sense": "2",
    "source": "def"
   },
   {
@@ -17655,6 +17649,12 @@
    "candidate": "向き直ること",
    "strong": "G1995",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "向こう側を指す",
+   "strong": "G1564",
+   "sense": "2",
    "source": "def"
   },
   {
