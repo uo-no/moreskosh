@@ -33,7 +33,7 @@
    "label_en": "region / district",
    "label_es": "región / distrito",
    "label_sv": "trakt / område",
-   "def": "τὰ μέρη ＋地名・方位の形で、土地の区域を指す。τὰ μέρη Τύρου καὶ Σιδῶνος、τὰ μέρη τῆς Γαλιλαίας など。",
+   "def": "τὰ μέρη と地名・方位を組み合わせた形で、土地の区域を指す。τὰ μέρη Τύρου καὶ Σιδῶνος、τὰ μέρη τῆς Γαλιλαίας など。",
    "def_en": "In the form τὰ μέρη + a place name or direction, refers to a region of land: τὰ μέρη Τύρου καὶ Σιδῶνος, τὰ μέρη τῆς Γαλιλαίας, etc.",
    "def_es": "En la forma τὰ μέρη + nombre de lugar o dirección, se refiere a una región de tierra: τὰ μέρη Τύρου καὶ Σιδῶνος, τὰ μέρη τῆς Γαλιλαίας, etc.",
    "def_sv": "I formen τὰ μέρη + ortnamn eller riktning syftar det på en landsdel: τὰ μέρη Τύρου καὶ Σιδῶνος, τὰ μέρη τῆς Γαλιλαίας osv."
@@ -44,7 +44,7 @@
    "label_en": "side / party",
    "label_es": "lado / partido",
    "label_sv": "sida / parti",
-   "def": "二つ以上のうちの一方の側、あるいは一方の党派。τὰ δεξιὰ μέρη τοῦ πλοίου（舟の右の側）、τὸ ἓν μέρος Σαδδουκαίων。",
+   "def": "二つ以上に分かれた側の一つ、あるいは一方の党派。τὰ δεξιὰ μέρη τοῦ πλοίου（舟の右の側）、τὸ ἓν μέρος Σαδδουκαίων。",
    "def_en": "One of two or more sides, or one party: τὰ δεξιὰ μέρη τοῦ πλοίου (the right side of the boat), τὸ ἓν μέρος Σαδδουκαίων.",
    "def_es": "Uno de dos o más lados, o un partido: τὰ δεξιὰ μέρη τοῦ πλοίου (el lado derecho de la barca), τὸ ἓν μέρος Σαδδουκαίων.",
    "def_sv": "En av två eller flera sidor, eller ett parti: τὰ δεξιὰ μέρη τοῦ πλοίου (båtens högra sida), τὸ ἓν μέρος Σαδδουκαίων."

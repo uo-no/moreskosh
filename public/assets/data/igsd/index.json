@@ -13167,7 +13167,7 @@
       },
       {
         "id": "2",
-        "label": "あちら側（両側の一方）",
+        "label": "あちら側（向こう側）",
         "label_en": "the other side (one of two sides)",
         "label_es": "el otro lado (uno de los dos lados)",
         "label_sv": "andra sidan (en av två sidor)",
@@ -15474,7 +15474,7 @@
       },
       {
         "id": "3",
-        "label": "「あわれんでください」（懇願）",
+        "label": "『あわれんでください』（懇願）",
         "label_en": "\"Have mercy\" (plea)",
         "label_es": "«Ten misericordia» (súplica)",
         "label_sv": "»Förbarma dig» (bön)",
@@ -33048,7 +33048,7 @@
       },
       {
         "id": "2",
-        "label": "τὸ ἱκανὸν ποιεῖν／λαμβάνειν（満足を与える・保証を取る）",
+        "label": "τὸ ἱκανὸν ποιεῖν／λαμβάνειν（満足を与える・保証を受け取る）",
         "label_en": "τὸ ἱκανὸν ποιεῖν / λαμβάνειν (to satisfy / take security)",
         "label_es": "τὸ ἱκανὸν ποιεῖν / λαμβάνειν (satisfacer / tomar fianza)",
         "label_sv": "τὸ ἱκανὸν ποιεῖν / λαμβάνειν (göra nöjd / ta säkerhet)",
@@ -47450,7 +47450,7 @@
       },
       {
         "id": "2",
-        "label": "さて・最後に",
+        "label": "さて・最後に・なお",
         "label_en": "finally / now then",
         "label_es": "por lo demás / finalmente",
         "label_sv": "slutligen / så då",
@@ -63232,7 +63232,7 @@
       },
       {
         "id": "4",
-        "label": "（実が）熟して許す",
+        "label": "（実が）刈り入れを許す",
         "label_en": "(fruit) is ripe / allows",
         "label_es": "(el fruto) madura / lo permite",
         "label_sv": "(frukten) är mogen / tillåter",
@@ -94297,7 +94297,7 @@
       },
       {
         "id": "2",
-        "label": "人の子",
+        "label": "人の子（称号）",
         "label_en": "Son of Man",
         "label_es": "Hijo del Hombre",
         "label_sv": "Människosonen",
