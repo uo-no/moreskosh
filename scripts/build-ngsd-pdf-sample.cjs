@@ -40,6 +40,9 @@
  *   - LXX の用例は載せない（キュー #411 の指定）。lemma の note（LXX の箇所を含む）も載せない。
  *   - 生成日以外は決定的（同じ入力から同じ HTML）。
  *
+ * #NTSSV 拡張：--lang sv（スウェーデン語版。ラベル・凡例・出典を sv にする。語義の label_sv / def_sv を使う）と --no-here（単語中心形：用例・形の列を省く）。
+ *   --lang を省くと従来どおり日本語（出力はバイト単位で不変）。
+ *
  * 実行：
  *   node scripts/build-ngsd-pdf-sample.cjs --range "ROM 1:1" --out docs/samples/ngsd-pdf/rom-1-1 [--date 2026-11-27] [--no-pdf]
  *   --out は拡張子なしのパス。<out>.html と <out>.pdf を書く。
@@ -58,6 +61,10 @@ const RANGE = arg('--range', 'ROM 1:1');
 const HITS_FILE = arg('--hits', null);   // #418：検索のヒット集合モード
 const HITS = HITS_FILE ? JSON.parse(fs.readFileSync(path.resolve(HITS_FILE), 'utf8')) : null;
 const OUT = arg('--out', null);
+const LANG = arg('--lang', 'ja');
+const SV = LANG === 'sv';
+const NO_HERE = args.includes('--no-here');
+if (!['ja', 'sv'].includes(LANG)) { console.error('STOP: --lang は ja か sv'); process.exit(2); }
 const DATE = arg('--date', new Date().toISOString().slice(0, 10));
 const NO_PDF = args.includes('--no-pdf');
 if (!OUT) { console.error('usage: (--range "ROM 1:1" | --hits <hits.json>) --out <path-without-ext>'); process.exit(2); }
@@ -65,10 +72,51 @@ if (!OUT) { console.error('usage: (--range "ROM 1:1" | --hits <hits.json>) --out
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(PUB, p), 'utf8'));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const nfc = (s) => String(s).normalize('NFC');
-const num = (n) => Number(n).toLocaleString('en-US');
+const num = (n) => Number(n).toLocaleString(SV ? 'sv-SE' : 'en-US');
 
 require(path.join(PUB, 'assets/js/translit.js'));
 const translit = globalThis.Translit.of;
+
+
+/* ───────── スウェーデン語の固定文言（--lang sv のときだけ使う） ───────── */
+const SVI = SV ? JSON.parse(fs.readFileSync(path.join(PUB, 'assets/i18n/sv.json'), 'utf8')) : null;
+const SVT = {
+  product: 'NTSSV — Grekisk-svensk ordbok till Nya testamentet',
+  formPlace: 'Platscentrerad form', formWord: 'Ordcentrerad form',
+  range: 'Område', words: 'ord', hw: 'Ingående uppslagsord', of: 'varav NTSDB', gen: 'Genererad', senses: 'Betydelser',
+  word: 'Uppslagsord', occ: 'Förekomster', occNt: 'Nya testamentet', nt: 'NT', times: 'ggr',
+  other: 'Övriga betydelser', phrases: 'Fraser', forms: 'Former i passagen', role: 'Roll', url: 'Alla betydelser och exempel',
+  cred: 'Källor',
+  tags: { ntOnly: 'Endast NT', lxx: 'NT · LXX', fa: 'NT · apostoliska fäder', both: 'NT · LXX · apostoliska fäder' },
+  pos: { noun: 'Substantiv', adj: 'Adjektiv', verb: 'Verb', prep: 'Preposition', conj: 'Konjunktion', det: 'Artikel', pron: 'Pronomen', adv: 'Adverb', ptcl: 'Partikel', num: 'Räkneord', intj: 'Interjektion' },
+  morph: {
+    person: { 1: '1:a person', 2: '2:a person', 3: '3:e person' }, number: { singular: 'singular', plural: 'plural' },
+    gender: { masculine: 'maskulinum', feminine: 'femininum', neuter: 'neutrum' },
+    case: { nominative: 'nominativ', genitive: 'genitiv', dative: 'dativ', accusative: 'ackusativ', vocative: 'vokativ' },
+    tense: { present: 'presens', imperfect: 'imperfekt', future: 'futurum', aorist: 'aorist', perfect: 'perfekt', pluperfect: 'pluskvamperfekt' },
+    voice: { active: 'aktiv', middle: 'medium', passive: 'passiv' },
+    mood: { indicative: 'indikativ', subjunctive: 'konjunktiv', optative: 'optativ', imperative: 'imperativ', infinitive: 'infinitiv', participle: 'particip' },
+    degree: { comparative: 'komparativ', superlative: 'superlativ' },
+  },
+  /* NTSDB の公開データにスウェーデン語が無い、同定ドラフト（label_ja）とフレーズ注釈（gloss）の文言。
+     日本語の原文に対応するサンプル用の対訳で、データ本体には書き戻さない（要レビュー）。 */
+  ident: {
+    'G3972:1': 'aposteln Paulus (kallad även Saulus; missionär till hedningarna)',
+    'G5547:1': 'Jesus (den som kallas Kristus)',
+    'G2424:1': 'Jesus från Nasaret (Nya testamentets centrala gestalt; den som kallas Kristus)',
+  },
+  gloss: {
+    'G2316:ὁ θεὸς καὶ πατήρ': '”Gud och Fader”. Fast benämning på Gud som Kristi Fader',
+    'G2316:κύριος ὁ θεός': '”Herren Gud”. Benämning med ursprung i LXX som motsvarar hebreiskans יהוה אלהים',
+    'G1519:εἰς τὸν αἰῶνα': 'för evigt',
+    'G1519:εἰς τέλος': 'till slutet · fullständigt',
+    'G1519:εἰς τὸ ὄνομα': 'i någons namn · som någons egen',
+    'G1519:εἰς οὐδέν': 'till ingen nytta',
+    'G1519:εἰς κενόν': 'förgäves · i onödan',
+    'G3056:συναίρω λόγον': 'hålla uppgörelse; ordna ett tillfälle för uppgörelse. Fast uttryck för att kräva uträkning och redovisning av pengar eller handlingar',
+  },
+};
+const svStop = (what) => { console.error('STOP: スウェーデン語の対訳表に無い：' + what); process.exit(2); };
 
 /* ───────── 範囲 ───────── */
 const m = /^([1-3]?[A-Z]{2,3})\s+(\d+)(?::(\d+)(?:-(\d+))?)?$/.exec(HITS ? 'ROM 1' : RANGE.trim());
@@ -78,8 +126,8 @@ const V1 = m[3] ? Number(m[3]) : null, V2 = m[4] ? Number(m[4]) : V1;
 const books = readJson('books.json').NT;
 const bookByKey = new Map(books.map((b) => [b.key, b]));
 if (!bookByKey.has(BOOK)) { console.error('STOP: 書名が不明: ' + BOOK); process.exit(2); }
-const BOOK_JA = bookByKey.get(BOOK).name;
-const rangeJa = HITS ? HITS.title : V1 == null ? `${BOOK_JA} ${CH}章` : V1 === V2 ? `${BOOK_JA} ${CH}:${V1}` : `${BOOK_JA} ${CH}:${V1}–${V2}`;
+const BOOK_JA = SV ? SVI['book.' + BOOK] : bookByKey.get(BOOK).name;
+const rangeJa = HITS ? HITS.title : V1 == null ? (SV ? `${BOOK_JA} ${CH}` : `${BOOK_JA} ${CH}章`) : V1 === V2 ? `${BOOK_JA} ${CH}:${V1}` : `${BOOK_JA} ${CH}:${V1}–${V2}`;
 
 /* ───────── 入力 ───────── */
 const t0 = Date.now();
@@ -115,12 +163,12 @@ if (HITS) {
   rangeTokens = [...new Set(HITS.gis.map(Number))].sort((a, b) => a - b).map((gi) => { const t = byGi.get(gi); if (!t) miss.push(gi); return t; }).filter(Boolean);
   if (miss.length) { console.error(`STOP: 本文データに無い globalIdx ${miss.length} 件：${miss.slice(0, 5).join(', ')}`); process.exit(2); }
 }
-const refLabel = (t) => (HITS ? `${bookByKey.get(t.book).name} ${t.chapter}:${t.verse}` : `${CH}:${t.verse}`);
+const refLabel = (t) => (HITS ? `${SV ? SVI['book.' + t.book] : bookByKey.get(t.book).name} ${t.chapter}:${t.verse}` : `${CH}:${t.verse}`);
 const hereLi = (t) => `<li${HITS ? ' class="lg"' : ''}><span class="ref">${esc(refLabel(t))}</span> <span class="gk" lang="grc">${kwic(t)}</span></li>`;
 
 /* ───────── ラベル表（品詞は app/ui/app-shell.js の pos、形態は scripts/build-static-pages.cjs の MORPH.ja と同じ） ───────── */
-const POS = { noun: '名詞', adj: '形容詞', verb: '動詞', prep: '前置詞', conj: '接続詞', det: '限定詞', pron: '代名詞', adv: '副詞', ptcl: '添語', num: '数詞', intj: '間投詞' };
-const MORPH = {
+const POS = SV ? SVT.pos : { noun: '名詞', adj: '形容詞', verb: '動詞', prep: '前置詞', conj: '接続詞', det: '限定詞', pron: '代名詞', adv: '副詞', ptcl: '添語', num: '数詞', intj: '間投詞' };
+const MORPH = SV ? SVT.morph : {
   person: { 1: '1人称', 2: '2人称', 3: '3人称' }, number: { singular: '単数', plural: '複数' },
   gender: { masculine: '男性', feminine: '女性', neuter: '中性' },
   case: { nominative: '主格', genitive: '属格', dative: '与格', accusative: '対格', vocative: '呼格' },
@@ -130,7 +178,7 @@ const MORPH = {
   degree: { comparative: '比較級', superlative: '最上級' },
 };
 const MORPH_ORDER = ['mood', 'tense', 'voice', 'person', 'case', 'gender', 'number', 'degree'];
-const morphLabel = (t) => MORPH_ORDER.map((k) => (t[k] && MORPH[k][t[k]]) || '').filter(Boolean).join('・');
+const morphLabel = (t) => MORPH_ORDER.map((k) => (t[k] && MORPH[k][t[k]]) || '').filter(Boolean).join(SV ? ' · ' : '・');
 
 /* 語義ごとの根拠タグ（#415）。低頻度帯（collation: extended）の語義だけに付ける。
    データ源は lemmas/*.json の senses[].layers（{ nt, lxx, fathers }。lxx・fathers は 'attested' か 'none'）。
@@ -141,6 +189,7 @@ function tagText(data, s) {
   const ok = (v) => v === 'attested' || v === 'none';
   if (!L || !ok(L.lxx) || !ok(L.fathers)) { console.error(`STOP: ${data.strong} 語義 ${s.id} の layers が想定外：${JSON.stringify(L)}`); process.exit(2); }
   const lxx = L.lxx === 'attested', fa = L.fathers === 'attested';
+  if (SV) return lxx && fa ? SVT.tags.both : lxx ? SVT.tags.lxx : fa ? SVT.tags.fa : SVT.tags.ntOnly;
   return lxx && fa ? '新約・LXX・使徒教父' : lxx ? '新約・LXX' : fa ? '新約・使徒教父' : '新約のみ';
 }
 const tagHtml = (data, s) => { const t = tagText(data, s); return t ? ` <span class="tg" data-sense="${esc(data.strong)}:${esc(s.id)}">${esc(t)}</span>` : ''; };
@@ -158,7 +207,7 @@ function loadDraft(lemmaId) {
 const warnings = [];
 
 /* 成句の参照（"ROM 15:6"）を書名に */
-const refJa = (r) => { const x = /^(\S+)\s+(.+)$/.exec(r); const b = x && bookByKey.get(x[1]); return b ? `${b.name} ${x[2]}` : r; };
+const refJa = (r) => { const x = /^(\S+)\s+(.+)$/.exec(r); const b = x && bookByKey.get(x[1]); return b ? `${SV ? SVI['book.' + b.key] : b.name} ${x[2]}` : r; };
 
 /* ───────── 範囲の語をレンマに寄せる ───────── */
 /* キー：NGSD の割り当てがあれば割り当て元の見出し語の strong、無ければ lemma（アクセント・大文字を無視）。
@@ -207,12 +256,15 @@ function identHtml(e) {
       }
     }
     for (const { ident, roles } of hit.values()) {
-      const p = [`<div class="cs"><p class="cl"><span class="lb">${esc(ident.label_ja)}</span></p>`];
+      let identLabel = ident.label_ja;
+      if (SV) { identLabel = SVT.ident[d.strong + ':' + ident.id]; if (!identLabel) svStop('同定 ' + d.strong + ':' + ident.id); }
+      const p = [`<div class="cs"><p class="cl"><span class="lb">${esc(identLabel)}</span></p>`];
+      if (SV && roles.size) svStop('役割 ' + d.strong);
       for (const r of roles.values()) {
         p.push(`<p class="rl"><span class="k">役割</span>${esc(r.label_ja)} <span class="cnt">${num(r.count)}回</span> <span class="refs">（${esc((r.refs || []).map(refJa).join('、'))}）</span></p>`);
       }
       const forms = ((ident.variants || {}).ja || []).map((v) => v.form).filter(Boolean);
-      if (forms.length) p.push(`<p class="rl"><span class="k">表記</span>${esc(forms.join('、'))}</p>`);
+      if (forms.length && !SV) p.push(`<p class="rl"><span class="k">表記</span>${esc(forms.join('、'))}</p>`);
       p.push('</div>');
       out.push(p.join(''));
     }
@@ -230,7 +282,7 @@ function entryHtml(e) {
     const idx = igsdByStrong.get(e.strong);
     const data = readJson(`assets/data/igsd/lemmas/${e.strong}.json`);
     const strongs = (idx.strongs || [e.strong]).filter((s) => s !== e.strong);
-    h.push(`<div class="hw"><span class="gk lemma" lang="grc">${esc(e.lemma)}</span> <span class="tr">${esc(tr)}</span> <span class="meta">${esc(e.strong)}${strongs.length ? `（${esc(strongs.join('・'))} を含む）` : ''}　<span class="nw">${esc(pos)}　新約 ${num(idx.total)}回</span></span></div>`);
+    h.push(`<div class="hw"><span class="gk lemma" lang="grc">${esc(e.lemma)}</span> <span class="tr">${esc(tr)}</span> <span class="meta">${esc(e.strong)}${strongs.length ? `（${esc(strongs.join('・'))} を含む）` : ''}　<span class="nw">${esc(pos)}　${SV ? `${SVT.nt} ${num(idx.total)} ${SVT.times}` : `新約 ${num(idx.total)}回`}</span></span></div>`);
 
     /* 中心の語義：範囲モードは番号順。--hits はヒット件数の多い順（同数は番号順）。allSenses は全語義（番号順） */
     const hitN = (sid) => e.toks.filter((x) => x.sense === sid).length;
@@ -240,50 +292,56 @@ function entryHtml(e) {
       const s = data.senses.find((x) => String(x.id) === sid);
       const cnt = idx.senses.find((x) => String(x.id) === sid).count;
       if (!s.def) omitted.noDef.push(`${e.strong}:${sid}`);
-      const here = e.toks.filter((x) => x.sense === sid);
-      h.push(`<div class="cs"><p class="cl"><span class="sn">${esc(sid)}</span><span class="lb">${esc(s.label)}</span> <span class="cnt">新約 ${num(cnt)}回</span>${tagHtml(data, s)}</p>` +
-        (s.def ? `<p class="df">${esc(s.def)}</p>` : '') +
+      const here = NO_HERE ? [] : e.toks.filter((x) => x.sense === sid);
+      const sLabel = SV ? s.label_sv : s.label, sDef = SV ? s.def_sv : s.def;
+      if (SV && (!sLabel || (s.def && !sDef))) { console.error(`STOP: label_sv/def_sv が無い ${e.strong}:${sid}`); process.exit(2); }
+      h.push(`<div class="cs"><p class="cl"><span class="sn">${esc(sid)}</span><span class="lb">${esc(sLabel)}</span> <span class="cnt">${SV ? `${SVT.nt} ${num(cnt)} ${SVT.times}` : `新約 ${num(cnt)}回`}</span>${tagHtml(data, s)}</p>` +
+        (s.def ? `<p class="df">${esc(sDef)}</p>` : '') +
         (here.length ? `<ul class="here">${here.map((x) => hereLi(x.t)).join('')}</ul>` : '') + '</div>');
     }
     const others = data.senses.filter((s) => !central.includes(String(s.id)));
     if (others.length) {
-      h.push(`<p class="ot"><span class="k">他の語義</span>${others.map((s) => `<span class="o"><span class="sn2">${esc(s.id)}</span>${esc(s.label)} <span class="cnt">${num(idx.senses.find((x) => String(x.id) === String(s.id)).count)}</span>${tagHtml(data, s)}</span>`).join('')}</p>`);
+      h.push(`<p class="ot"><span class="k">${SV ? SVT.other : '他の語義'}</span>${others.map((s) => `<span class="o"><span class="sn2">${esc(s.id)}</span>${esc(SV ? s.label_sv : s.label)} <span class="cnt">${num(idx.senses.find((x) => String(x.id) === String(s.id)).count)}</span>${tagHtml(data, s)}</span>`).join('')}</p>`);
     }
     if (data.idioms && data.idioms.length) {
-      h.push(`<div class="id"><span class="k">フレーズ</span>${data.idioms.map((i) => `<p><span class="gk" lang="grc">${esc(nfc(i.form))}</span>　${esc(i.gloss)}${i.refs && i.refs.length ? ` <span class="refs">（${esc(i.refs.map(refJa).join('、'))}）</span>` : ''}</p>`).join('')}</div>`);
+      h.push(`<div class="id"><span class="k">${SV ? SVT.phrases : 'フレーズ'}</span>${data.idioms.map((i) => `<p><span class="gk" lang="grc">${esc(nfc(i.form))}</span>　${esc(SV ? (SVT.gloss[e.strong + ':' + nfc(i.form)] || svStop('フレーズ ' + e.strong + ':' + i.form)) : i.gloss)}${i.refs && i.refs.length ? ` <span class="refs">（${esc(i.refs.map(refJa).join('、'))}）</span>` : ''}</p>`).join('')}</div>`);
     }
   } else {
     const sx = [...e.strongsX].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
     omitted.noNgsd.push(`${sx.join('+')} ${e.lemma}`);
     const n = sx.reduce((acc, s) => acc + (ntCount.get(s + '\u0000' + loose(e.lemma)) || 0), 0);
-    h.push(`<div class="hw"><span class="gk lemma" lang="grc">${esc(e.lemma)}</span> <span class="tr">${esc(tr)}</span> <span class="meta">${esc(sx.join('・'))}　${esc(pos)}　新約 ${num(n)}回</span></div>`);
+    h.push(`<div class="hw"><span class="gk lemma" lang="grc">${esc(e.lemma)}</span> <span class="tr">${esc(tr)}</span> <span class="meta">${esc(sx.join('・'))}　${esc(pos)}　${SV ? `${SVT.nt} ${num(n)} ${SVT.times}` : `新約 ${num(n)}回`}</span></div>`);
     h.push(identHtml(e));
-    h.push(`<ul class="here">${e.toks.map((x) => hereLi(x.t)).join('')}</ul>`);
+    if (!NO_HERE) h.push(`<ul class="here">${e.toks.map((x) => hereLi(x.t)).join('')}</ul>`);
   }
   // 活用形：この範囲に出た形のみ
   const forms = new Map();
   for (const x of e.toks) { const k = nfc(x.t.text) + '\u0000' + morphLabel(x.t); forms.set(k, (forms.get(k) || 0) + 1); }
   const fl = [...forms.entries()].map(([k, n]) => { const [f, l] = k.split('\u0000'); return { f, l, n }; })
     .sort((a, b) => b.n - a.n || (a.f < b.f ? -1 : a.f > b.f ? 1 : a.l < b.l ? -1 : 1));
-  h.push(`<p class="fm"><span class="k">${HITS ? 'ヒットした形' : 'この箇所の形'}</span>${fl.map((x) => `<span class="o"><span class="gk" lang="grc">${esc(x.f)}</span>${x.l ? ` ${esc(x.l)}` : ''}${x.n > 1 ? ` <span class="cnt">×${x.n}</span>` : ''}</span>`).join('')}</p>`);
-  if (e.ngsd) h.push(`<p class="url">全語義・用例：<a href="https://${LINK_HOST}/ja/word/${esc(e.strong)}/">${LINK_HOST}/ja/word/${esc(e.strong)}</a></p>`);
+  if (!NO_HERE) h.push(`<p class="fm"><span class="k">${SV ? SVT.forms : HITS ? 'ヒットした形' : 'この箇所の形'}</span>${fl.map((x) => `<span class="o"><span class="gk" lang="grc">${esc(x.f)}</span>${x.l ? ` ${esc(x.l)}` : ''}${x.n > 1 ? ` <span class="cnt">×${x.n}</span>` : ''}</span>`).join('')}</p>`);
+  if (e.ngsd) h.push(`<p class="url">${SV ? SVT.url : '全語義・用例'}：<a href="https://${LINK_HOST}/${LANG}/word/${esc(e.strong)}/">${LINK_HOST}/${LANG}/word/${esc(e.strong)}</a></p>`);
   return `<article class="en">${h.join('\n')}</article>`;
 }
 
 const ngsdN = list.filter((e) => e.ngsd).length;
 const body = list.map(entryHtml).join('\n');
 
-const CREDITS = [
+const CREDITS = SV ? [
+  'Betydelser: NTSDB (New Testament Sense Database, framställd inom projektet). Betydelserna fastställdes med Abbott-Smith och analys av beläggen som grund, och där bedömningen var delad jämfördes de med BDAG. Alla etiketter och definitioner är projektets egna formuleringar; BDAG:s text ingår inte.',
+  'Grekisk text och morfologi: härledda data från SBLGNT (© SBL / Faithlife, CC BY 4.0) och MACULA Greek (© Biblica, Inc., CC BY 4.0)',
+  'Typsnitt: Noto Serif (SIL Open Font License 1.1)',
+] : [
   '語義：NTSDB（New Testament Sense Database、本プロジェクト作成）。語義の確定は Abbott-Smith と用例分析を基礎とし、判断の分かれる箇所では BDAG を参照して照合した。語義ラベルと定義はすべて本プロジェクトの独自記述で、BDAG の本文は含まない。',
   'ギリシャ語本文・形態：SBLGNT（© SBL / Faithlife、CC BY 4.0）／MACULA Greek（© Biblica, Inc.、CC BY 4.0）に基づく派生データ',
   '書体：Noto Serif CJK JP・Noto Serif（SIL Open Font License 1.1）',
 ];
 
-const html = `<!doctype html>
-<html lang="ja">
+const html0 = `<!doctype html>
+<html lang="${LANG}">
 <head>
 <meta charset="utf-8">
-<title>NTSJA — ${esc(rangeJa)}</title>
+<title>${SV ? 'NTSSV' : 'NTSJA'} — ${esc(rangeJa)}</title>
 <style>
 @page { size: A4; margin: 16mm 14mm 16mm 14mm; }
 /* ギリシャ文字は和文の中でも Noto Serif で組む（和文書体の単調ギリシャ字形に落ちないように） */
@@ -292,8 +350,9 @@ const html = `<!doctype html>
 :root { --ink: #1a1a1a; --sub: #555; --rule: #bbb; --accent: #2f5d3a; }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { margin: 0; color: var(--ink); background: #fff; font-family: "GkSerif", "Noto Serif CJK JP", "Noto Serif", serif; font-size: 8.6pt; line-height: 1.55; }
-.gk { font-family: "Noto Serif", "Noto Serif CJK JP", serif; }
+body { margin: 0; color: var(--ink); background: #fff; font-family: ${SV ? '"GkSerif", "HbSerif", "Noto Serif", serif' : '"GkSerif", "Noto Serif CJK JP", "Noto Serif", serif'}; font-size: 8.6pt; line-height: 1.55; }
+.gk { font-family: "Noto Serif", "Noto Serif CJK JP", serif; }${SV ? `
+@font-face { font-family: "HbSerif"; src: local("Noto Serif Hebrew"), local("NotoSerifHebrew-Regular"); unicode-range: U+0590-05FF; }` : ''}
 b { font-weight: 700; }
 header.cv { border-bottom: 0.6pt solid var(--ink); padding-bottom: 3mm; margin-bottom: 4mm; }
 header.cv .series { font-size: 8pt; letter-spacing: 0.2em; color: var(--accent); margin: 0; }
@@ -324,7 +383,7 @@ ul.here { list-style: none; margin: 0.6mm 0 0; padding: 0; }
 ul.here li { font-size: 8.6pt; line-height: 1.45; padding-left: 7mm; text-indent: -7mm; }
 ${HITS ? `/* --hits：1項目や1語義が1段に収まらないこと（単一見出し語の全語義、用例の多い語義など）があるので、段をまたげるようにする。
    語義名の直後と、用例1行の途中では改段しない */
-.en, .cs { break-inside: auto; }
+.en, .cs { break-inside: auto; }${NO_HERE ? '\n.cs, .id { break-inside: avoid-column; }\nmain { column-count: 1; }' : ''}
 .cl, .df { break-after: avoid-column; }
 ul.here li { break-inside: avoid-column; }
 ul.here li.lg { padding-left: 0; text-indent: 0; }
@@ -352,28 +411,36 @@ footer.cr ul { margin: 0; padding-left: 4mm; }
 </head>
 <body>
 <header class="cv">
-<p class="series">NTSJA　${HITS ? '検索から' : '箇所中心形'}</p>
+<p class="series">${SV ? `${SVT.product}　${HITS ? SVT.formWord : SVT.formPlace}` : `NTSJA　${HITS ? '検索から' : '箇所中心形'}`}</p>
 <h1>${esc(rangeJa)}</h1>
 <dl>
-${HITS ? `<dt>検索</dt><dd class="q">${esc(HITS.url)}</dd>
+${SV ? (HITS
+  ? `<dt>${SVT.word}</dt><dd class="q">${esc(HITS.url)}</dd>
+<dt>${SVT.occ}</dt><dd>${SVT.occNt} ${num(HITS.gis.length)} ${SVT.words}</dd>`
+  : `<dt>${SVT.range}</dt><dd>${esc(rangeJa)} (${num(rangeTokens.length)} ${SVT.words})</dd>`) + `
+<dt>${SVT.hw}</dt><dd>${num(list.length)} (${SVT.of} ${num(ngsdN)})</dd>
+<dt>${SVT.gen}</dt><dd>${esc(DATE)}</dd>
+<dt>${SVT.senses}</dt><dd>NTSDB (New Testament Sense Database)</dd>` : `${HITS ? `<dt>検索</dt><dd class="q">${esc(HITS.url)}</dd>
 <dt>ヒット</dt><dd>新約 ${num(rangeTokens.length)}語${HITS.note ? `（${esc(HITS.note)}）` : ''}</dd>` : `<dt>範囲</dt><dd>${esc(rangeJa)}（${num(rangeTokens.length)}語）</dd>`}
 <dt>収録見出し語</dt><dd>${num(list.length)}（うち NTSDB 収録 ${num(ngsdN)}）</dd>
 <dt>生成日</dt><dd>${esc(DATE)}</dd>
-<dt>語義</dt><dd>NTSDB（New Testament Sense Database）</dd>
+<dt>語義</dt><dd>NTSDB（New Testament Sense Database）</dd>`}
 </dl>
 </header>
 <div class="howto">
-<p>${HITS ? (HITS.allSenses
+${SV ? (HITS ? `<p>Eftersom det är ett enda uppslagsord anges <b>alla dess betydelser i full text</b>, med nummer, etikett, antal förekomster i Nya testamentet och definition. Efter betydelserna kommer fraser. Förekomsterna och formerna i texten är inte med i den här ordcentrerade formen; de finns på ordets sida (länken under posten).</p>`
+  : `<p>Uppslagsorden står i den ordning de första gången förekommer i området. Varje post har en rubrik (grundform, Strong-nummer, ordklass, totalt antal förekomster i Nya testamentet), den betydelse som används på stället (nummer, etikett, antal i Nya testamentet, definition, belägg på stället), en lista över övriga betydelser (etikett, antal), fraser och de former som förekommer på stället. För egennamn anges i stället för betydelser en identifiering (vem eller vad namnet avser) där sådana data finns; för övriga egennamn anges bara rubrik, belägg och former. Definitioner och belägg för övriga betydelser finns på ordets sida (länken i slutet av posten).</p>`) + `
+<p>Taggen till höger om en betydelse anger vilket underlag den vilar på. <b>Endast NT</b>: inga belägg i LXX eller hos de apostoliska fäderna; vilar enbart på beläggen i Nya testamentet. <b>NT · LXX</b>: upprättad utifrån alla belägg i Nya testamentet och bekräftad med belägg i LXX. <b>NT · apostoliska fäder</b>: detsamma, bekräftad med belägg hos de apostoliska fäderna. <b>NT · LXX · apostoliska fäder</b>: bekräftad i båda. En betydelse utan tagg har stämts av mot ordböcker och tilldelats alla belägg i Nya testamentet.</p>` : ''}${SV ? '' : `<p>${HITS ? (HITS.allSenses
   ? '検索が一つの見出し語に解決されるので、その語の全語義を全文で載せ、ヒットした用例をそれぞれの語義の下に置いています。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、語義（番号・ラベル・新約での件数・定義・ヒットした用例）、フレーズ、ヒットした形の順です。'
   : '収録順は検索結果の中での初出順（新約の書・章・節の順）。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、ヒットした用例で使われた語義（ヒットの多い順。番号・ラベル・新約での件数・定義・ヒットした用例）、他の語義の一覧（ラベル・件数）、フレーズ、ヒットした形の順に載せています。')
   : '収録順は範囲内での初出順。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、この箇所で使われた語義（番号・ラベル・新約での件数・定義・この箇所の用例）、他の語義の一覧（ラベル・件数）、フレーズ、この箇所に出た形の順に載せています。'}固有名詞は語義の代わりに、同定データがあるものは同定（その名前が誰・何を指すか。役割・表記を含む）を載せ、データのないものは見出しと用例のみです。他の語義の定義と用例は、項目の末尾のリンク先（語ページ）にあります。</p>
-<p>語義の右のタグは、その語義の裏づけの範囲です。<b>新約のみ</b>：LXX・使徒教父に用例がなく、新約の用例のみに基づく。<b>新約・LXX</b>：新約の全用例から立て、LXX の用例で裏づけを確認した。<b>新約・使徒教父</b>：同、使徒教父の用例で確認した。<b>新約・LXX・使徒教父</b>：同、LXX と使徒教父の両方で確認した。タグのない語義は、辞書との照合を経て新約の全用例に割り当てたものです。</p>
+<p>語義の右のタグは、その語義の裏づけの範囲です。<b>新約のみ</b>：LXX・使徒教父に用例がなく、新約の用例のみに基づく。<b>新約・LXX</b>：新約の全用例から立て、LXX の用例で裏づけを確認した。<b>新約・使徒教父</b>：同、使徒教父の用例で確認した。<b>新約・LXX・使徒教父</b>：同、LXX と使徒教父の両方で確認した。タグのない語義は、辞書との照合を経て新約の全用例に割り当てたものです。</p>`}
 </div>
 <main>
 ${body}
 </main>
 <footer class="cr">
-<h2>出典</h2>
+<h2>${SV ? SVT.cred : '出典'}</h2>
 <ul>
 ${CREDITS.map((c) => `<li>${esc(c)}</li>`).join('\n')}
 </ul>
@@ -382,6 +449,8 @@ ${CREDITS.map((c) => `<li>${esc(c)}</li>`).join('\n')}
 </html>
 `;
 
+/* sv：組版の全角記号（テンプレート由来）を半角に。ギリシャ語・スウェーデン語の本文には全角記号が無い */
+const html = SV ? html0.replace(/"Noto Serif CJK JP", /g, '').replace(/"Noto Serif CJK JP"/g, '"Noto Serif"').replace(/（/g, '(').replace(/）/g, ')').replace(/：/g, ': ').replace(/、/g, ', ').replace(/・/g, ' · ').replace(/\u3000/g, '\u00a0\u00a0') : html0;
 fs.mkdirSync(path.dirname(path.resolve(ROOT, OUT)), { recursive: true });
 const htmlPath = path.resolve(ROOT, OUT + '.html');
 fs.writeFileSync(htmlPath, html);
@@ -423,7 +492,7 @@ if (!NO_PDF) {
       path: pdfPath, format: 'A4', printBackground: true, preferCSSPageSize: true,
       displayHeaderFooter: true,
       headerTemplate: '<div></div>',
-      footerTemplate: `<div style="width:100%;font-size:7pt;color:#666;font-family:'Noto Serif CJK JP',serif;padding:0 14mm;display:flex;justify-content:space-between"><span>NTSJA　${esc(rangeJa)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
+      footerTemplate: `<div style="width:100%;font-size:7pt;color:#666;font-family:${SV ? "'Noto Serif'" : "'Noto Serif CJK JP'"},serif;padding:0 14mm;display:flex;justify-content:space-between"><span>${SV ? 'NTSSV' : 'NTSJA'}　${esc(rangeJa)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
     });
     await browser.close();
     const buf = fs.readFileSync(pdfPath);
