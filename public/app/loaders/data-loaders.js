@@ -44,7 +44,7 @@ function _ensureSemanticData() {
 const _ntsdbMembership = new Map();
 function ntsdbHasEntry(lemmaId) {
     const digits = String(lemmaId || '').replace(/^grc:G/i, '');
-    if (!/^\d+$/.test(digits)) return Promise.resolve(false);
+    if (!/^\d+[a-z]?$/i.test(digits)) return Promise.resolve(false);
     if (!_ntsdbMembership.has(digits)) {
         _ntsdbMembership.set(digits, fetch('../assets/data/igsd/lemmas/G' + digits + '.json')
             .then(r => (r.ok ? r.json() : null))
