@@ -1,11 +1,11 @@
-# scripts/build-igsd-index.cjs — NGSD 索引ビルド
+# scripts/build-igsd-index.cjs — NTSDB 索引ビルド
 
 > 対象：`scripts/build-igsd-index.cjs`（見出し語単位のデータ形式〈`strongs` 配列〉に対応した版）。
 > `scripts/README.md`（scripts 全体の運用ガイド）とは別の、このスクリプト専用の説明。
 
 ## 1. 何をするか
 
-NGSD の lemma 正本データ `public/assets/data/igsd/lemmas/*.json`（1ファイル = 1見出し語）を集約し、次の2ファイルを生成する。
+NTSDB の lemma 正本データ `public/assets/data/igsd/lemmas/*.json`（1ファイル = 1見出し語）を集約し、次の2ファイルを生成する。
 
 | 出力 | 内容 |
 | --- | --- |
@@ -17,7 +17,7 @@ NGSD の lemma 正本データ `public/assets/data/igsd/lemmas/*.json`（1ファ
 - ファイルの形式：1ファイルが複数の Strong 番号を束ねる場合は `strongs` 配列を持つ（例：`G3004.json` は λέγω で `strongs` が G3004・G2036・G2046）。`strongs` が無いファイルは `strong` 単独として扱い、index の `strongs` は `[strong]` になる。
 - 同時に `public/bible_data/nt/**/*.json` の各トークンを読み、`verseId` の実在確認と、`strong` ごとの全トークン集合の取得に使う（読むだけで、bible_data は変更しない）。
 - 語義の選択・補完は行わない。lemma ファイルに書かれた割り当てを集計・検証するだけ。
-- 語義の確定は Abbott-Smith と用例分析を基礎とし、判断の分かれる箇所では BDAG を参照して照合した。表示する語義ラベルと定義はすべて本プロジェクトの独自記述であり、BDAG の本文は含まない。
+- 語義の確定の工程（出発点／プログラムによる仕分け／AI による下書き／人による確定）は、`docs/ntsdb-process-canonical-2026-11-30.md` を正本とする。要点：Abbott-Smith の語義区分は、本体482語では検証のための仮説（候補）として置き、全用例への当てはめで検証する（低頻度帯では使わず、照合から立てる）。基準で決まる用例だけを割り当て、決めきれない用例は未決定として残して、数の照合で漏れを防ぎ、人が確定する。AI は下書きと、仕分け・集計プログラムのコード作成に使い、そのまま採用しない。判断の分かれる箇所では BDAG も参照する。表示する語義ラベルと定義はすべて本プロジェクトの独自記述であり、BDAG の本文は含まない。
 
 ## 2. 実行方法
 
