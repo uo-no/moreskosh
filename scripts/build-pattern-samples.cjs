@@ -89,7 +89,9 @@ for (const p of PATTERNS) {
     const w2 = r.rel.w2Gis.filter((g) => !gis.includes(g));
     gis = [...new Set([...gis, ...r.rel.w2Gis])].sort((a, b) => a - b);
     extra.partnerGis = r.rel.w2Gis;
+    extra.pairWords = [r.rel.word1, r.rel.word2];
     notes.push(`語2（${gk(r.rel.word2)}）は近接相手として当たった箇所です：語1（${gk(r.rel.word1)}）のヒットの前後 ${r.rel.dist} 語の窓（節・書をまたぐ）に入っていた語2 のトークンを、語2 のヒットとして項目に立てています（うち、連続フレーズ以外の近接でだけ当たったもの ${w2.length} 語）。連続フレーズの両トークンはどちらもヒットです。`);
+    notes.push(`用例の印：太字＝その項目の語、点線の下線＝相手の語（語1の項目では語2、語2の項目では語1）。`);
   }
   /* 7b：統語。構文タイプは解析器の推定。確信度を用例ごとに出す */
   if (r.syn) {

@@ -258,10 +258,14 @@ function kwic(t) {
   const i = vs.indexOf(t);
   const W = 5;
   const a = Math.max(0, i - W), b = Math.min(vs.length, i + W + 1);
-  const pre = vs.slice(a, i).map(tokText).join(' ');
-  const post = vs.slice(i + 1, b).map(tokText).join(' ');
+  /* #434：pairWords（関係タブの語1・語2）があるとき、窓の中の相手の語（この項目の語でないほう）のトークンに点線の下線 */
+  const PW = HITS && Array.isArray(HITS.pairWords) && HITS.pairWords.length === 2 ? HITS.pairWords.map(loose) : null;
+  const partner = PW ? (loose(t.lemma) === PW[0] ? PW[1] : loose(t.lemma) === PW[1] ? PW[0] : null) : null;
+  const tt = (u) => (partner && loose(u.lemma) === partner ? `<span class="hl">${esc(tokText(u))}</span>` : esc(tokText(u)));
+  const pre = partner ? vs.slice(a, i).map(tt).join(' ') : vs.slice(a, i).map(tokText).join(' ');
+  const post = partner ? vs.slice(i + 1, b).map(tt).join(' ') : vs.slice(i + 1, b).map(tokText).join(' ');
   const hitTag = BOLD_GIS && !BOLD_GIS.has(Number(t.globalIdx)) ? 'span class="hl"' : 'b'; // #419：boldGis があるとき、入力した形以外のヒットは太字にしない
-  return `${a > 0 ? '… ' : ''}${esc(pre)} <${hitTag}>${esc(tokText(t))}</${hitTag.split(' ')[0]}> ${esc(post)}${b < vs.length ? ' …' : ''}`.replace(/\s+/g, ' ').trim();
+  return `${a > 0 ? '… ' : ''}${partner ? pre : esc(pre)} <${hitTag}>${esc(tokText(t))}</${hitTag.split(' ')[0]}> ${partner ? post : esc(post)}${b < vs.length ? ' …' : ''}`.replace(/\s+/g, ' ').trim();
 }
 
 /* ───────── 固有名詞の同定（ドラフトがあるときだけ。範囲内のトークンが属する同定・役割のみ） ───────── */
