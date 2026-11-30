@@ -274,7 +274,7 @@ const ngsdN = list.filter((e) => e.ngsd).length;
 const body = list.map(entryHtml).join('\n');
 
 const CREDITS = [
-  '語義：NGSD（New Testament Greek Sense Database、本プロジェクト作成）。語義の確定は Abbott-Smith と用例分析を基礎とし、判断の分かれる箇所では BDAG を参照して照合した。語義ラベルと定義はすべて本プロジェクトの独自記述で、BDAG の本文は含まない。',
+  '語義：NTSDB（New Testament Sense Database、本プロジェクト作成）。語義の確定は Abbott-Smith と用例分析を基礎とし、判断の分かれる箇所では BDAG を参照して照合した。語義ラベルと定義はすべて本プロジェクトの独自記述で、BDAG の本文は含まない。',
   'ギリシャ語本文・形態：SBLGNT（© SBL / Faithlife、CC BY 4.0）／MACULA Greek（© Biblica, Inc.、CC BY 4.0）に基づく派生データ',
   '書体：Noto Serif CJK JP・Noto Serif（SIL Open Font License 1.1）',
 ];
@@ -283,7 +283,7 @@ const html = `<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>NGSD 辞書 — ${esc(rangeJa)}</title>
+<title>NTSJA — ${esc(rangeJa)}</title>
 <style>
 @page { size: A4; margin: 16mm 14mm 16mm 14mm; }
 /* ギリシャ文字は和文の中でも Noto Serif で組む（和文書体の単調ギリシャ字形に落ちないように） */
@@ -352,14 +352,14 @@ footer.cr ul { margin: 0; padding-left: 4mm; }
 </head>
 <body>
 <header class="cv">
-<p class="series">NGSD 辞書　${HITS ? '検索から' : '箇所中心形'}</p>
+<p class="series">NTSJA　${HITS ? '検索から' : '箇所中心形'}</p>
 <h1>${esc(rangeJa)}</h1>
 <dl>
 ${HITS ? `<dt>検索</dt><dd class="q">${esc(HITS.url)}</dd>
 <dt>ヒット</dt><dd>新約 ${num(rangeTokens.length)}語${HITS.note ? `（${esc(HITS.note)}）` : ''}</dd>` : `<dt>範囲</dt><dd>${esc(rangeJa)}（${num(rangeTokens.length)}語）</dd>`}
-<dt>収録見出し語</dt><dd>${num(list.length)}（うち NGSD 収録 ${num(ngsdN)}）</dd>
+<dt>収録見出し語</dt><dd>${num(list.length)}（うち NTSDB 収録 ${num(ngsdN)}）</dd>
 <dt>生成日</dt><dd>${esc(DATE)}</dd>
-<dt>語義</dt><dd>NGSD（New Testament Greek Sense Database）</dd>
+<dt>語義</dt><dd>NTSDB（New Testament Sense Database）</dd>
 </dl>
 </header>
 <div class="howto">
@@ -423,7 +423,7 @@ if (!NO_PDF) {
       path: pdfPath, format: 'A4', printBackground: true, preferCSSPageSize: true,
       displayHeaderFooter: true,
       headerTemplate: '<div></div>',
-      footerTemplate: `<div style="width:100%;font-size:7pt;color:#666;font-family:'Noto Serif CJK JP',serif;padding:0 14mm;display:flex;justify-content:space-between"><span>NGSD 辞書　${esc(rangeJa)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
+      footerTemplate: `<div style="width:100%;font-size:7pt;color:#666;font-family:'Noto Serif CJK JP',serif;padding:0 14mm;display:flex;justify-content:space-between"><span>NTSJA　${esc(rangeJa)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
     });
     await browser.close();
     const buf = fs.readFileSync(pdfPath);

@@ -74,7 +74,7 @@ for (const file of process.argv.slice(2)) {
     }
     for (const id of shown) if (!tags.some((t) => t.id === id)) ng(`${file}: ${strong} 語義 ${id} にタグが無い`);
   }
-  console.log(`${fail ? 'NG' : 'OK'}  ${path.basename(file)}: 項目 ${arts.length}（NGSD 語 ${tagged + untagged}：拡張照合 ${tagged}／本体 ${untagged}）、語義タグ ${tagN} 件を layers と突き合わせ、本体のタグ 0 件、リンク ${links} 件（表示文字とURL一致）`);
+  console.log(`${fail ? 'NG' : 'OK'}  ${path.basename(file)}: 項目 ${arts.length}（NTSDB 語 ${tagged + untagged}：拡張照合 ${tagged}／本体 ${untagged}）、語義タグ ${tagN} 件を layers と突き合わせ、本体のタグ 0 件、リンク ${links} 件（表示文字とURL一致）`);
   console.log('    タグ内訳 ' + JSON.stringify(kinds));
 }
 console.log(fail ? `CHECK: ${fail} 件 NG` : 'CHECK: PASS');
