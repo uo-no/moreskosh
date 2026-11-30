@@ -237,6 +237,7 @@
   "fab.chooseMode": "Läsläge",
   "fab.search": "Sök",
   "fab.switchLang": "Byt språk",
+  "panel.openWordPage": "Visa ordets sida ›",
   "panel.noAbbottData": "Inga Abbott-Smith-data",
   "panel.noDictData": "Inga ordboksdata hittades",
   "panel.noMorphData": "Inga morfologidata",

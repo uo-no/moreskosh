@@ -555,7 +555,10 @@ async function _openEtymPopup(lexemeId) {
                 : enUi ? (entry?.gloss || '') : (entry?.gloss_ja || '');
     let   desc  = entry?.abbottSmith || '';
     const digits = lexemeId ? lexemeId.replace(/^grc:G/i, '') : '';
-    if (enUi || esUi || svUi) {
+    const inNtsdb = await ntsdbHasEntry(lexemeId);   /* #429: NTSDB 収録語は Abbott-Smith 本文を出さず語のページへ */
+    if (inNtsdb) {
+        desc = '';
+    } else if (enUi || esUi || svUi) {
         /* 非日本語UI: 本文は Abbott-Smith 原文（description_en） */
         if (digits) {
             if (!abbottSmithDict) await loadDict();
@@ -570,7 +573,9 @@ async function _openEtymPopup(lexemeId) {
     document.getElementById('rn-etym-modal-gr').textContent = form;
     document.getElementById('rn-etym-modal-ja').textContent = gloss;
     const bodyEl = document.getElementById('rn-etym-modal-body');
-    bodyEl.innerHTML = desc
+    bodyEl.innerHTML = inNtsdb
+        ? ntsdbWordLinkHTML(lexemeId)
+        : desc
         ? `<div class="rn-etym-as-label">Abbott-Smith</div>${_escH(desc).replace(/\n/g, '<br>')}`
         : '<span class="rn-etym-empty">' + _T('panel.noAbbottData', 'Abbott-Smithデータなし') + '</span>';
     bd.classList.add('open');

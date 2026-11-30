@@ -213,6 +213,7 @@
   "fab.chooseMode": "Modo de lectura",
   "fab.search": "Buscar",
   "fab.switchLang": "Cambiar idioma",
+  "panel.openWordPage": "Ver la página de la palabra ›",
   "panel.noAbbottData": "Sin datos de Abbott-Smith",
   "panel.noDictData": "No se encontraron datos de diccionario",
   "panel.noMorphData": "Sin datos de morfología",
