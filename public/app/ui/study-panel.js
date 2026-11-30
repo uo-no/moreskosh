@@ -1236,8 +1236,9 @@ async function _renderReadingNotes(p) {
     /* ③ 語義説明は abbottSmith（下の語義セクション）が担う。gloss_ja は見出しに使わない */
     const _enUiAbbott = window.I18N && I18N.lang !== 'ja';
     const _abbottDigits = resolvedId ? resolvedId.replace(/^grc:G/i, '') : '';
-    if (_enUiAbbott && _abbottDigits && !abbottSmithDict) await loadDict();
-    const abbottSmithText = _enUiAbbott
+    const _inNtsdb = await ntsdbHasEntry(resolvedId);   /* #429: NTSDB 収録語は Abbott-Smith 本文を出さない */
+    if (!_inNtsdb && _enUiAbbott && _abbottDigits && !abbottSmithDict) await loadDict();
+    const abbottSmithText = _inNtsdb ? '' : _enUiAbbott
         ? ((I18N.lang === 'es' && abbottSmithDict?.[_abbottDigits]?.descriptionEs) || (I18N.lang === 'sv' && abbottSmithDict?.[_abbottDigits]?.descriptionSv) || abbottSmithDict?.[_abbottDigits]?.descriptionEn || '')   /* #107: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
         : (lexEntry?.abbottSmith || '');
     const contexts        = lexEntry?.contexts || {};
@@ -1364,7 +1365,9 @@ async function _renderReadingNotes(p) {
     }
 
     /* ── Abbott-Smith full text (Level 2) ── */
-    const abbottFullHTML = abbottSmithText
+    const abbottFullHTML = _inNtsdb
+        ? `<div class="rn-dict-full-section">${ntsdbWordLinkHTML(resolvedId)}</div>`
+        : abbottSmithText
         ? `<div class="rn-dict-full-section">
                <div class="rn-dict-full-text">${_enUiAbbott ? _renderDictionaryLinkedText(abbottSmithText) : _renderAbbottFullText(abbottSmithText)}</div>
            </div>`

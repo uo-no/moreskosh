@@ -401,7 +401,10 @@ async function _fillMvvLevel2Slot(resolvedId) {
         const _enUiAbbottMvv = window.I18N && I18N.lang !== 'ja';
         const _abbottDigitsMvv = resolvedId ? resolvedId.replace(/^grc:G/i, '') : '';
         let abbottSmithText = '';
-        if (_enUiAbbottMvv && _abbottDigitsMvv) {
+        const _inNtsdbMvv = await ntsdbHasEntry(resolvedId);   /* #429: NTSDB 収録語は Abbott-Smith 本文を出さない */
+        if (_inNtsdbMvv) {
+            abbottSmithText = '';
+        } else if (_enUiAbbottMvv && _abbottDigitsMvv) {
             await loadDict();
             abbottSmithText = (I18N.lang === 'es' && abbottSmithDict?.[_abbottDigitsMvv]?.descriptionEs) || (I18N.lang === 'sv' && abbottSmithDict?.[_abbottDigitsMvv]?.descriptionSv) || abbottSmithDict?.[_abbottDigitsMvv]?.descriptionEn || '';   /* #121: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
         } else {
@@ -417,7 +420,9 @@ async function _fillMvvLevel2Slot(resolvedId) {
             : '';
 
         /* Abbott-Smith full text */
-        const abbottFullHTML = abbottSmithText
+        const abbottFullHTML = _inNtsdbMvv
+            ? `<div class="rn-dict-full-section" data-study-section="abbott">${ntsdbWordLinkHTML(resolvedId)}</div>`
+            : abbottSmithText
             ? `<div class="rn-dict-full-section" data-study-section="abbott">
                    <div class="rn-dict-full-text">${_enUiAbbottMvv ? _renderDictionaryLinkedText(abbottSmithText) : _renderAbbottFullText(abbottSmithText)}</div>
                </div>`

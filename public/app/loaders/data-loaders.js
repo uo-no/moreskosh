@@ -38,6 +38,26 @@ function _ensureSemanticData() {
     }).then(() => { _semInflight = null; });
     return _semInflight;
 }
+/* NTSDB 収録判定（#429）。収録語は語ごとの igsd/lemmas/G{n}.json が存在する。
+   収録語では Abbott-Smith 本文の節を出さず、NTSDB の語のページへの導線に置き換える（検索ツールと同じ形）。
+   未収録語・取得失敗は false（Abbott-Smith 表示を現状維持＝表示が空にならない）。 */
+const _ntsdbMembership = new Map();
+function ntsdbHasEntry(lemmaId) {
+    const digits = String(lemmaId || '').replace(/^grc:G/i, '');
+    if (!/^\d+$/.test(digits)) return Promise.resolve(false);
+    if (!_ntsdbMembership.has(digits)) {
+        _ntsdbMembership.set(digits, fetch('../assets/data/igsd/lemmas/G' + digits + '.json')
+            .then(r => (r.ok ? r.json() : null))
+            .then(d => !!(d && d.lemmaId === 'grc:G' + digits))
+            .catch(() => false));
+    }
+    return _ntsdbMembership.get(digits);
+}
+function ntsdbWordLinkHTML(lemmaId) {
+    const digits = String(lemmaId || '').replace(/^grc:G/i, '');
+    const lang = (window.I18N && ['ja', 'en', 'es'].includes(I18N.lang)) ? I18N.lang : 'en';
+    return `<a class="rn-ntsdb-word-link" href="/${lang}/word/G${digits}/">${_T('panel.openWordPage', '語のページを見る ›')}</a>`;
+}
 function loadDict() {
     if (abbottSmithDict) return Promise.resolve(abbottSmithDict);
     if (abbottSmithDictPromise) return abbottSmithDictPromise;
