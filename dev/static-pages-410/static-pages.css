@@ -1,0 +1,126 @@
+/* 静的ページ（語ページ・章ページ）用 — デザイン改善サンプル（キュー #410、2026-11-30）。
+   本番の public/css/static-pages.css の置き換え候補。承認前は本番から参照しない。
+   値は css/tokens.css のトークンを参照する（#214）。レイアウト幅・ブレークポイントのみ生値。
+   変えるのは見た目だけ：余白・見出しの階層・タイポグラフィ・画面幅への対応。HTML と文言は現行の生成物のまま。 */
+
+/* ── 土台 ── */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);font-size:var(--text-body-lg);line-height:1.75;letter-spacing:var(--tracking-reading)}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:0.2em}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:var(--radius-s)}
+p{margin:0}
+
+/* ── 上部：サイト名（検索から着地した人に「どこのサイトか」を示す） ── */
+.sp-top{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--border);padding:var(--space-3) var(--space-md)}
+.sp-top a{display:inline-flex;align-items:center;gap:var(--space-sm);max-width:720px;color:var(--accent);font-weight:var(--weight-bold);font-size:var(--text-title);letter-spacing:0.02em;text-decoration:none;line-height:1.2}
+.sp-top a::before{content:"";width:10px;height:10px;border-radius:var(--radius-pill);background:var(--accent)}
+
+/* ── 本文の枠 ── */
+.sp-main{max-width:720px;margin:0 auto;padding:var(--space-xl) var(--space-md) var(--space-lg)}
+
+/* ── 見出しの階層 ── */
+h1{margin:0 0 var(--space-md);font-size:var(--text-display);font-weight:var(--weight-bold);line-height:1.25;letter-spacing:0}
+h2{margin:0 0 var(--space-3);font-size:var(--text-label);font-weight:var(--weight-semibold);letter-spacing:var(--tracking-section);color:var(--text-sub);text-transform:uppercase}
+.sp-main>section{margin-top:var(--space-xl);padding-top:var(--space-lg);border-top:1px solid var(--border)}
+
+/* 語ページの見出し：ギリシャ語を主役に、翻字と番号は従 */
+h1 .sp-greek{display:block;font-size:calc(var(--text-display) * 1.4);font-weight:var(--weight-regular);line-height:var(--line-height-greek-headword);margin-bottom:var(--space-sm)}
+.sp-tr{font-size:var(--text-title);color:var(--text-sub);font-weight:var(--weight-regular);font-style:italic}
+.sp-id{display:inline-block;margin-left:var(--space-sm);padding:0 var(--space-sm);border:1px solid var(--border-strong);border-radius:var(--radius-pill);font-size:var(--text-caption);color:var(--text-sub);font-weight:var(--weight-medium);vertical-align:middle;letter-spacing:0.04em}
+h1+.sp-note{margin-top:calc(-1 * var(--space-sm))}
+
+/* ── 文字の役割 ── */
+.sp-greek{font-family:"Gentium Plus","Palatino Linotype","Times New Roman",serif;font-size:1.15em;letter-spacing:0}
+.sp-trans{color:var(--text-sub);font-size:var(--text-body)}
+.sp-cnt,.sp-note,.sp-ref,.sp-vn{font-size:var(--text-caption);color:var(--text-hint)}
+.sp-cnt{font-variant-numeric:tabular-nums}
+.sp-num{margin:0;font-size:var(--text-headline);font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums;line-height:1.3}
+.sp-dict{font-size:var(--text-reading);margin:var(--space-sm) 0}
+
+/* ── アプリへの案内（玄関から本文へ） ── */
+.sp-bridge{margin:var(--space-lg) 0 0}
+.sp-bridge a{display:inline-block;padding:var(--space-3) var(--space-lg);background:var(--accent);color:var(--bg);border-radius:var(--radius-m);font-weight:var(--weight-semibold);text-decoration:none;line-height:1.4}
+.sp-bridge a:hover{opacity:0.9}
+.sp-main>.sp-bridge:last-child{margin-top:var(--space-xl)}
+
+/* ── 語義（語ページ） ── */
+.sp-main section>ol:not(.sp-verses){list-style:none;margin:0;padding:0;counter-reset:sense}
+.sp-main section>ol:not(.sp-verses)>li{counter-increment:sense;position:relative;padding-left:var(--space-xl);margin:0 0 var(--space-lg);color:var(--text-sub)}
+.sp-main section>ol:not(.sp-verses)>li::before{content:counter(sense);position:absolute;left:0;top:0.15em;width:22px;height:22px;border-radius:var(--radius-pill);background:var(--accent-light);color:var(--accent);font-size:var(--text-caption);font-weight:var(--weight-bold);display:flex;align-items:center;justify-content:center}
+.sp-main section>ol:not(.sp-verses)>li>strong{color:var(--text);font-size:var(--text-title);font-weight:var(--weight-bold)}
+
+/* 用例 */
+.sp-ex{list-style:none;margin:var(--space-3) 0 0;padding:0}
+.sp-ex li{margin:0 0 var(--space-3);padding:var(--space-3) var(--space-md);background:var(--bg-panel);border-radius:var(--radius-m);border-left:3px solid var(--accent-mid);color:var(--text)}
+.sp-ex li p+p{margin-top:var(--space-xs)}
+.sp-ex .sp-ref{font-weight:var(--weight-semibold);color:var(--text-sub);letter-spacing:0.03em}
+.sp-ex .sp-greek{font-size:1.2em;line-height:1.6}
+.sp-ex li p:last-child{margin-top:var(--space-sm)}
+.sp-ex li p:last-child a{font-size:var(--text-body);font-weight:var(--weight-medium);text-decoration:none;border-bottom:1px solid var(--accent-mid)}
+.sp-ex li p:last-child a:hover{border-bottom-color:var(--accent)}
+
+/* 出現形 */
+.sp-forms{list-style:none;margin:0;padding:0}
+.sp-forms li{display:flex;align-items:baseline;gap:var(--space-sm);padding:var(--space-sm) 0;border-bottom:1px solid var(--border);font-size:var(--text-body);color:var(--text-sub)}
+.sp-forms li .sp-greek{color:var(--text);font-size:1.25em}
+.sp-forms li .sp-cnt{margin-left:auto;padding-left:var(--space-md)}
+.sp-forms+.sp-note{margin-top:var(--space-sm)}
+
+/* ── 本文（章ページ） ── */
+.sp-verses{list-style:none;margin:0;padding:0}
+.sp-verses li{display:grid;grid-template-columns:3.5em 1fr;column-gap:var(--space-md);padding:var(--space-md) 0;border-bottom:1px solid var(--border);scroll-margin-top:64px}
+.sp-verses li:last-child{border-bottom:0}
+.sp-verses .sp-vn{grid-column:1;grid-row:1 / span 2;padding-top:0.35em;text-align:right;font-variant-numeric:tabular-nums;font-weight:var(--weight-medium)}
+.sp-verses p{grid-column:2;margin:0}
+.sp-verses .sp-greek{font-size:1.25em;line-height:1.65}
+.sp-verses .sp-trans{margin-top:var(--space-xs);line-height:var(--line-height-reading-prose)}
+.sp-verses li:target{background:var(--accent-light)}
+
+/* この章の頻出語 */
+.sp-words{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--space-sm)}
+.sp-words li{padding:var(--space-sm) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-m);font-size:var(--text-body);color:var(--text-sub);line-height:1.5}
+.sp-words li a{text-decoration:none}
+.sp-words li .sp-greek{font-size:1.3em;color:var(--accent)}
+.sp-words li .sp-cnt{margin-left:var(--space-xs)}
+
+/* 前後の章 */
+.sp-nav{display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;margin:var(--space-xl) 0 0;padding-top:var(--space-lg);border-top:1px solid var(--border)}
+.sp-nav a{padding:var(--space-sm) var(--space-md);border:1px solid var(--border-strong);border-radius:var(--radius-m);font-size:var(--text-body);text-decoration:none}
+.sp-nav a:hover{background:var(--hover-veil)}
+.sp-nav a[rel="next"]{margin-left:auto}
+
+/* ── 出典 ── */
+.sp-foot{background:var(--bg-inset);border-top:1px solid var(--border);margin-top:var(--space-7);padding:var(--space-lg) var(--space-md) var(--space-xl);font-size:var(--text-caption);color:var(--text-hint);line-height:1.7}
+.sp-foot>*{max-width:688px;margin-left:auto;margin-right:auto}
+.sp-foot h2{margin-bottom:var(--space-sm);font-size:var(--text-caption)}
+.sp-foot ul{padding-left:1.2em;margin-top:0;margin-bottom:0}
+.sp-foot li+li{margin-top:var(--space-xs)}
+
+/* ── 画面幅への対応 ── */
+@media (max-width:480px){
+  .sp-main{padding:var(--space-lg) var(--space-md) var(--space-md)}
+  h1{font-size:var(--text-headline)}
+  h1 .sp-greek{font-size:calc(var(--text-display) * 1.15)}
+  .sp-tr{font-size:var(--text-body-lg)}
+  .sp-main>section{margin-top:var(--space-lg)}
+  .sp-bridge a{display:block;text-align:center}
+  .sp-main section>ol:not(.sp-verses)>li{padding-left:var(--space-lg)}
+  .sp-main section>ol:not(.sp-verses)>li::before{width:18px;height:18px}
+  .sp-ex li{padding:var(--space-3)}
+  .sp-verses li{grid-template-columns:1fr}
+  .sp-verses .sp-vn{grid-row:auto;padding-top:0;text-align:left}
+  .sp-verses p{grid-column:1}
+  .sp-words{grid-template-columns:1fr 1fr}
+  .sp-nav{flex-direction:column}
+  .sp-nav a,.sp-nav a[rel="next"]{margin-left:0;text-align:center}
+}
+@media (min-width:1024px){
+  .sp-main{padding-top:var(--space-7)}
+  .sp-top{padding-left:max(var(--space-md),calc((100% - 688px) / 2));padding-right:max(var(--space-md),calc((100% - 688px) / 2))}
+}
+@media print{
+  .sp-top{position:static}
+  .sp-bridge a{background:none;color:var(--accent);padding:0}
+}
