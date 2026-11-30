@@ -14,7 +14,7 @@
    "def": "内なる思考を表現する具体的な言語表現。意味のまとまりを持つ発言・ことば・言い回しを指す。",
    "def_en": "A concrete linguistic expression of inner thought. Refers to a statement, word, or phrase with a coherent meaning.",
    "def_es": "Una expresión lingüística concreta del pensamiento interior. Se refiere a una declaración, palabra o frase con un significado coherente.",
-   "def_sv": "Ett konkret språkligt uttryck för inre tanke. Avser ett yttrande, ord eller uttryck med sammanhängande mening.",
+   "def_sv": "Ett konkret språkligt uttryck för en inre tanke. Avser ett yttrande, ord eller uttryck med sammanhängande mening.",
    "note": "マタ8:8「ただ言葉を言ってください」、コリ一14:9、ヘブ12:19。"
   },
   {
@@ -22,11 +22,11 @@
    "label": "み言葉・福音の言葉",
    "label_en": "the word / word of the gospel",
    "label_es": "la palabra / palabra del evangelio",
-   "label_sv": "ordet / evangelii ord",
+   "label_sv": "ordet / evangeliets ord",
    "def": "神・主・キリストが与えたとされる教え・命令・約束の全体、とりわけ宣教や弟子形成の場で伝達される福音のメッセージを指す。",
-   "def_en": "The whole of the teaching, commands, and promises given by God, the Lord, or Christ; especially the gospel message conveyed in preaching and discipleship.",
+   "def_en": "The whole of the teaching, commands, and promises regarded as given by God, the Lord, or Christ; especially the gospel message conveyed in preaching and discipleship.",
    "def_es": "El conjunto de las enseñanzas, mandatos y promesas dados por Dios, el Señor o Cristo; especialmente el mensaje del evangelio transmitido en la predicación y en la formación de discípulos.",
-   "def_sv": "Helheten av den undervisning, de befallningar och de löften som getts av Gud, Herren eller Kristus; särskilt det evangeliebudskap som förmedlas i förkunnelse och lärjungaskap.",
+   "def_sv": "Helheten av den undervisning, de befallningar och de löften som anses ha getts av Gud, Herren eller Kristus; särskilt det evangeliebudskap som förmedlas i förkunnelse och lärjungafostran.",
    "note": "マコ4:14-20（種まきの比喩）、ὁ λ. τοῦ θεοῦ（マコ7:13, ロマ9:6）、ὁ λ. τοῦ κυρίου（使8:25, テサ一1:8）、ルカ1:2、使6:4。"
   },
   {
@@ -34,23 +34,23 @@
    "label": "語り・言論（談話・演説）",
    "label_en": "speech / discourse (talk / address)",
    "label_es": "discurso / habla (conversación / alocución)",
-   "label_sv": "tal / framställning (samtal / tal)",
+   "label_sv": "tal / diskurs (samtal / anförande)",
    "def": "話す行為そのもの、あるいは語りの様式・能力としての言論。文書・行い・力と対比される場合に特に際立つ。",
    "def_en": "The act of speaking itself, or speech as a manner or faculty of discourse. Stands out especially when contrasted with writing, deeds, and power.",
    "def_es": "El acto mismo de hablar, o el discurso como modo o facultad de expresión. Destaca especialmente cuando se contrapone a escritos, obras y poder.",
-   "def_sv": "Själva handlingen att tala, eller tal som ett sätt eller en förmåga att uttrycka sig. Framträder särskilt i kontrast till skrift, gärningar och kraft.",
+   "def_sv": "Själva handlingen att tala, eller tal som ett sätt eller en förmåga att tala. Framträder särskilt i kontrast till skrift, gärningar och kraft.",
    "note": "コリ二10:10、使14:12、ヤコ3:2。ἐν λόγῳ μόνον（テサ一1:5）。"
   },
   {
    "id": "4",
    "label": "事柄・問題",
-   "label_en": "matter / affair",
+   "label_en": "matter / issue",
    "label_es": "asunto / cuestión",
-   "label_sv": "sak / angelägenhet",
+   "label_sv": "sak / fråga",
    "def": "話題として取り上げられる事案・事柄・問題。法的な係争案件から日常的な話題まで幅広く現れる。",
    "def_en": "A case, matter, or issue taken up as a topic. Appears widely, from legal disputes to everyday topics.",
    "def_es": "Un caso, asunto o cuestión tratado como tema. Aparece ampliamente, desde disputas legales hasta temas cotidianos.",
-   "def_sv": "Ett mål, en sak eller en fråga som tas upp som ämne. Förekommer vitt, från rättstvister till vardagliga ämnen.",
+   "def_sv": "Ett ärende, en sak eller en fråga som tas upp som ämne. Förekommer i vitt skilda sammanhang, från rättstvister till vardagliga ämnen.",
    "note": "マコ1:45、使8:21、使19:38、マタ21:24。"
   },
   {
@@ -58,11 +58,11 @@
    "label": "計算・精算・説明責任",
    "label_en": "reckoning / account / accountability",
    "label_es": "cuenta / ajuste / rendición de cuentas",
-   "label_sv": "räkning / uppgörelse / redovisningsskyldighet",
+   "label_sv": "räkenskap / uppgörelse / redovisningsskyldighet",
    "def": "金銭や行為について勘定・清算・報告を求められること、すなわち説明責任。「誰かに対して計算（λόγον）を提出する」という形で現れる。",
    "def_en": "A reckoning, settlement, or report of money or deeds, required as \"accountability.\" Appears in the form \"to render an account (λόγον) to someone.\"",
    "def_es": "Una cuenta, ajuste o informe de dinero o de actos, exigido como «rendición de cuentas». Aparece en la forma «dar cuenta (λόγον) a alguien».",
-   "def_sv": "En räkenskap, uppgörelse eller redovisning av pengar eller gärningar, som krävs som ”ansvarighet”. Förekommer i formen ”att avlägga räkenskap (λόγον) inför någon”.",
+   "def_sv": "En räkenskap, uppgörelse eller redovisning av pengar eller gärningar, som krävs i form av redovisningsskyldighet. Förekommer i formen ”att avlägga räkenskap (λόγον) inför någon”.",
    "note": "マタ18:23（συναίρειν λόγον）、マタ25:19、マタ12:36、ロマ14:12、ヘブ13:17、ペテ一4:5。フィリ4:15, 17も同系。"
   },
   {
@@ -74,7 +74,7 @@
    "def": "ある行為や判断の根拠として示される理由・理屈・正当な事由。",
    "def_en": "The reason, rationale, or legitimate cause given as the ground of an act or judgment.",
    "def_es": "La razón, el razonamiento o el motivo legítimo que se da como fundamento de un acto o juicio.",
-   "def_sv": "Skälet, motiveringen eller den legitima orsak som anges som grund för en handling eller dom.",
+   "def_sv": "Skälet, motiveringen eller den legitima orsaken som anges som grund för en handling eller bedömning.",
    "note": "使10:29（τίνι λόγῳ）、使18:14（κατὰ λόγον）、マタ5:32（παρεκτὸς λόγου πορνείας）。"
   },
   {
@@ -86,7 +86,7 @@
    "def": "世界の創造・啓示・救済の源泉であり、人格的に描かれる神の言。ヨハネ文書においては受肉したキリストと同定される。",
    "def_en": "The Word of God, portrayed personally as the source of creation, revelation, and salvation. In the Johannine writings, identified with the incarnate Christ.",
    "def_es": "La Palabra de Dios, presentada de modo personal como fuente de la creación, la revelación y la salvación. En los escritos de Juan, identificada con el Cristo encarnado.",
-   "def_sv": "Guds Ord, framställt personligt som källan till skapelse, uppenbarelse och frälsning. I de johanneiska skrifterna identifierat med den människoblivne Kristus.",
+   "def_sv": "Guds Ord, framställt som en person som källan till skapelse, uppenbarelse och frälsning. I de johanneiska skrifterna identifierat med den människoblivne Kristus.",
    "note": "ヨハ1:1（3回）、ヨハ1:14、ヨハ一1:1、黙19:13。"
   }
  ],
