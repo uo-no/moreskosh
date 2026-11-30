@@ -74,6 +74,18 @@ async function run(page, base, url) {
       out.nt.push({ gi: Number(gi), book: t.book, chapter: String(t.chapter), verse: String(t.verse), text: t.text, lemma: t.lemma, strong: t.strong, corpusId: t.corpusId, hitTypes: [...e.hitTypes] });
     }
     out.nt.sort((a, b) => a.gi - b.gi);
+    /* 関係タブ（近接）：語1 のヒット（prox）の窓（前後 currentDist 語＝globalIdx の差）の中にある語2 のトークン（#419）。
+       窓は runProximitySearch が返した h.start〜h.end、語2 の判定は runProximitySearch と同じ resolveIndices。 */
+    const words = String(out.query || '').trim().split(/\s+/).filter(Boolean);
+    const proxEntries = [...(_allMergedResults || new Map())].filter(([, e]) => e.hitTypes.has('prox') && e.proxHit);
+    if (words.length >= 2 && proxEntries.length) {
+      const w2Set = resolveIndices(ALL_TOKENS, words[1]);
+      const w2 = new Set();
+      for (const [gi, e] of proxEntries) {
+        for (let j = e.proxHit.start; j <= e.proxHit.end; j++) if (j !== Number(gi) && w2Set.has(j) && ALL_TOKENS[j] && ALL_TOKENS[j].corpusId !== 'LXX') w2.add(j);
+      }
+      out.rel = { dist: currentDist, word1: words[0], word2: words[1], w2Gis: [...w2].sort((a, b) => a - b) };
+    }
     return out;
   }, { syn: isSyn });
 }

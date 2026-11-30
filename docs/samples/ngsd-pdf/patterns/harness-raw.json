@@ -301,7 +301,49 @@
   ],
   "lxxCount": 0,
   "url": "/ja/search/%E3%81%84%E3%81%A1%E3%81%98%E3%81%8F",
-  "ms": 15158,
+  "ms": 14423,
+  "errors": []
+ },
+ {
+  "finalUrl": "/ja/search/%E7%BE%8A%E9%A3%BC%E3%81%84",
+  "query": "羊飼い",
+  "kind": "search",
+  "genreTab": "morph",
+  "formResolve": null,
+  "formChoices": false,
+  "rev": [
+   {
+    "strong": "G4166",
+    "sense": "1",
+    "quals": [
+     "字義・たとえの中の"
+    ]
+   }
+  ],
+  "morphSel": {
+   "pos": [],
+   "case": [],
+   "num": [],
+   "gen": [],
+   "tense": [],
+   "voice": [],
+   "mood": []
+  },
+  "morphNeg": {
+   "pos": false,
+   "case": false,
+   "num": false,
+   "gen": false,
+   "tense": false,
+   "voice": false,
+   "mood": false
+  },
+  "excl": [],
+  "mergedSize": 0,
+  "nt": [],
+  "lxxCount": 0,
+  "url": "/ja/search/%E7%BE%8A%E9%A3%BC%E3%81%84",
+  "ms": 14744,
   "errors": []
  },
  {
@@ -456,7 +498,7 @@
   ],
   "lxxCount": 0,
   "url": "/ja/search/%E1%BC%80%CF%86%CE%BF%CF%81%CE%AF%CE%B6%CF%89",
-  "ms": 15378,
+  "ms": 14630,
   "errors": []
  },
  {
@@ -618,41 +660,7 @@
   ],
   "lxxCount": 18,
   "url": "/ja/search/%CE%BA%CE%BB%CE%B7%CF%84%CE%BF%CE%AF",
-  "ms": 15678,
-  "errors": []
- },
- {
-  "finalUrl": "/ja/search/%CF%86%CE%B9%CE%BB%E1%BF%B6%CE%BD",
-  "query": "φιλῶν",
-  "kind": "search",
-  "genreTab": "morph",
-  "formResolve": null,
-  "formChoices": true,
-  "rev": null,
-  "morphSel": {
-   "pos": [],
-   "case": [],
-   "num": [],
-   "gen": [],
-   "tense": [],
-   "voice": [],
-   "mood": []
-  },
-  "morphNeg": {
-   "pos": false,
-   "case": false,
-   "num": false,
-   "gen": false,
-   "tense": false,
-   "voice": false,
-   "mood": false
-  },
-  "excl": [],
-  "mergedSize": 0,
-  "nt": [],
-  "lxxCount": 0,
-  "url": "/ja/search/%CF%86%CE%B9%CE%BB%E1%BF%B6%CE%BD",
-  "ms": 15209,
+  "ms": 14886,
   "errors": []
  },
  {
@@ -726,7 +734,7 @@
   ],
   "lxxCount": 3,
   "url": "/ja/search/%22%CE%BA%CE%BB%CE%B7%CF%84%CE%BF%CE%AF%22",
-  "ms": 15221,
+  "ms": 14947,
   "errors": []
  },
  {
@@ -1001,7 +1009,7 @@
   ],
   "lxxCount": 15,
   "url": "/ja/search/G1543",
-  "ms": 15100,
+  "ms": 14612,
   "errors": []
  },
  {
@@ -1756,7 +1764,7 @@
   ],
   "lxxCount": 147,
   "url": "/ja/search/G4412",
-  "ms": 14964,
+  "ms": 14784,
   "errors": []
  },
  {
@@ -2198,7 +2206,7 @@
   ],
   "lxxCount": 52,
   "url": "/ja/search/%CE%BA%CE%B1%CE%BB%CE%AD%CF%89?tense=A&mood=-I",
-  "ms": 15008,
+  "ms": 14496,
   "errors": []
  },
  {
@@ -2318,8 +2326,20 @@
    }
   ],
   "lxxCount": 0,
+  "rel": {
+   "dist": 5,
+   "word1": "πίστις",
+   "word2": "ἐλπίς",
+   "w2Gis": [
+    95183,
+    100242,
+    103137,
+    110550,
+    122407
+   ]
+  },
   "url": "/ja/search/%CF%80%CE%AF%CF%83%CF%84%CE%B9%CF%82%20%E1%BC%90%CE%BB%CF%80%CE%AF%CF%82",
-  "ms": 14728,
+  "ms": 14119,
   "errors": []
  },
  {
@@ -2455,7 +2475,7 @@
   "lxxCount": 0,
   "mergedSize": 13,
   "url": "/ja/search?tab=syn&syntax_id=accusative.cognate",
-  "ms": 23492,
+  "ms": 19802,
   "errors": []
  },
  {
@@ -2591,7 +2611,7 @@
   ],
   "lxxCount": 18,
   "url": "/ja/search/%CE%BA%CE%BB%CE%B7%CF%84%CF%8C%CF%82?excl=%CE%BA%CE%BB%CE%B7%CF%84%CF%8C%CF%82%3A%E1%BC%80%CF%80%CF%8C%CF%83%CF%84%CE%BF%CE%BB%CE%BF%CF%82",
-  "ms": 15179,
+  "ms": 13882,
   "errors": []
  }
 ]

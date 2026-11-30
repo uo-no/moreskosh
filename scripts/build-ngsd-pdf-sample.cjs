@@ -14,6 +14,12 @@
  * 割り当てられた語義（ヒット件数の多い順）。allSenses（単一の見出し語に解決されるパターン）は全語義を全文で載せる。
  * 範囲モード（--range）の出力は変えない。
  *
+ * #419 拡張（--hits のみ。範囲モードの出力は変えない）：ユーザー決定（2026-11-28）の反映。入力 JSON に任意項目を追加：
+ *   notes[]（冒頭の注記）・formLine（活用形の1行）・boldGis[]（用例の中で太字にする入力形のトークン。省略時はヒット全部）・
+ *   conf{gi:%}（用例ごとの確信度）・revSenses["G4166:1",…]（語義ラベルへの照合で当たった語義。全文で先に並べる。ヒットのトークンが
+ *   無い見出し語も項目に立てる）・revCount{senses,headwords}。allSenses は見出し語が1つに決まる場合だけ有効（複数にまたがれば
+ *   ヒットの語義を全文・他は1行）。
+ *
  * #417 改訂：利用者に見える用語を置き換えた（レンマ→見出し語、成句→フレーズ。冒頭の「収録見出し語」、凡例、各項目のフレーズ欄）。
  *
  * #416 改訂：出典欄の語義クレジットから編者名を外し、ヘッダーと同じ「NGSD（New Testament Greek Sense Database）」の表記にそろえた。
@@ -164,7 +170,8 @@ if (HITS) {
   if (miss.length) { console.error(`STOP: 本文データに無い globalIdx ${miss.length} 件：${miss.slice(0, 5).join(', ')}`); process.exit(2); }
 }
 const refLabel = (t) => (HITS ? `${SV ? SVI['book.' + t.book] : bookByKey.get(t.book).name} ${t.chapter}:${t.verse}` : `${CH}:${t.verse}`);
-const hereLi = (t) => `<li${HITS ? ' class="lg"' : ''}><span class="ref">${esc(refLabel(t))}</span> <span class="gk" lang="grc">${kwic(t)}</span></li>`;
+const confOf = (t) => (HITS && HITS.conf && HITS.conf[String(t.globalIdx)] != null ? ` <span class="cf">確信度 ${esc(HITS.conf[String(t.globalIdx)])}%</span>` : '');
+const hereLi = (t) => `<li${HITS ? ' class="lg"' : ''}><span class="ref">${esc(refLabel(t))}</span>${confOf(t)} <span class="gk" lang="grc">${kwic(t)}</span></li>`;
 
 /* ───────── ラベル表（品詞は app/ui/app-shell.js の pos、形態は scripts/build-static-pages.cjs の MORPH.ja と同じ） ───────── */
 const POS = SV ? SVT.pos : { noun: '名詞', adj: '形容詞', verb: '動詞', prep: '前置詞', conj: '接続詞', det: '限定詞', pron: '代名詞', adv: '副詞', ptcl: '添語', num: '数詞', intj: '間投詞' };
@@ -224,10 +231,28 @@ for (const t of rangeTokens) {
 
 /* 収録順：範囲内での初出順（各レンマの最初のトークンの位置。節、次いで章ファイル内の配列順）。
    Map は挿入順を保つので、rangeTokens を配列順に走査した上のループの挿入順がそのまま初出順になる。 */
-const list = [...entries.values()];
+let list = [...entries.values()];
+/* #419：語義ラベルへの照合で当たった語義（revSenses）。ヒットのトークンが無い見出し語も項目に立て、逆引きの見出し語を先に並べる
+   （ヒットのトークンがある見出し語は初出順、無いものは Strong 番号順。続けて、グロスの部分一致でのみ当たった見出し語を初出順） */
+const REV = HITS && Array.isArray(HITS.revSenses) ? HITS.revSenses.map((x) => { const [st, sid] = x.split(':'); return { strong: st, sense: String(sid) }; }) : [];
+const revBy = (strong) => REV.filter((r) => r.strong === strong).map((r) => r.sense).sort((a, b) => Number(a) - Number(b));
+if (REV.length) {
+  for (const r of REV) {
+    if (!igsdByStrong.has(r.strong)) { console.error(`STOP: revSenses の見出し語が NTSDB に無い ${r.strong}`); process.exit(2); }
+    if (!entries.has(r.strong)) entries.set(r.strong, { key: r.strong, ngsd: true, strong: r.strong, strongsX: new Set(), lemmaIds: new Set(), lemma: nfc(igsdByStrong.get(r.strong).lemma), toks: [] });
+  }
+  const isRev = (e) => REV.some((r) => r.strong === e.strong && e.ngsd);
+  const all = [...entries.values()];
+  const withToks = all.filter((e) => isRev(e) && e.toks.length);
+  const noToks = all.filter((e) => isRev(e) && !e.toks.length).sort((a, b) => Number(a.strong.slice(1).replace(/\D.*/, '')) - Number(b.strong.slice(1).replace(/\D.*/, '')) || (a.strong < b.strong ? -1 : 1));
+  list = [...withToks, ...noToks, ...all.filter((e) => !isRev(e))];
+}
+/* 全語義を全文にするのは、見出し語が1つに決まる場合だけ（複数にまたがる場合はヒットの語義を全文・他は1行） */
+const ALL_SENSES = !!(HITS && HITS.allSenses && list.length === 1 && list[0].ngsd);
 
 /* ───────── KWIC（その箇所の用例：節の中の語を前後5語で示す） ───────── */
 const tokText = (t) => nfc(t.text) + (t.after || '');
+const BOLD_GIS = HITS && Array.isArray(HITS.boldGis) ? new Set(HITS.boldGis.map(Number)) : null;
 function kwic(t) {
   const vs = byVerse.get(verseKey(t));
   const i = vs.indexOf(t);
@@ -235,7 +260,8 @@ function kwic(t) {
   const a = Math.max(0, i - W), b = Math.min(vs.length, i + W + 1);
   const pre = vs.slice(a, i).map(tokText).join(' ');
   const post = vs.slice(i + 1, b).map(tokText).join(' ');
-  return `${a > 0 ? '… ' : ''}${esc(pre)} <b>${esc(tokText(t))}</b> ${esc(post)}${b < vs.length ? ' …' : ''}`.replace(/\s+/g, ' ').trim();
+  const hitTag = BOLD_GIS && !BOLD_GIS.has(Number(t.globalIdx)) ? 'span class="hl"' : 'b'; // #419：boldGis があるとき、入力した形以外のヒットは太字にしない
+  return `${a > 0 ? '… ' : ''}${esc(pre)} <${hitTag}>${esc(tokText(t))}</${hitTag.split(' ')[0]}> ${esc(post)}${b < vs.length ? ' …' : ''}`.replace(/\s+/g, ' ').trim();
 }
 
 /* ───────── 固有名詞の同定（ドラフトがあるときだけ。範囲内のトークンが属する同定・役割のみ） ───────── */
@@ -282,12 +308,13 @@ function entryHtml(e) {
     const idx = igsdByStrong.get(e.strong);
     const data = readJson(`assets/data/igsd/lemmas/${e.strong}.json`);
     const strongs = (idx.strongs || [e.strong]).filter((s) => s !== e.strong);
-    h.push(`<div class="hw"><span class="gk lemma" lang="grc">${esc(e.lemma)}</span> <span class="tr">${esc(tr)}</span> <span class="meta">${esc(e.strong)}${strongs.length ? `（${esc(strongs.join('・'))} を含む）` : ''}　<span class="nw">${esc(pos)}　${SV ? `${SVT.nt} ${num(idx.total)} ${SVT.times}` : `新約 ${num(idx.total)}回`}</span></span></div>`);
+    h.push(`<div class="hw"><span class="gk lemma" lang="grc">${esc(e.lemma)}</span> <span class="tr">${esc(tr)}</span> <span class="meta">${esc(e.strong)}${strongs.length ? `（${esc(strongs.join('・'))} を含む）` : ''}　<span class="nw">${pos ? esc(pos) + '　' : ''}${SV ? `${SVT.nt} ${num(idx.total)} ${SVT.times}` : `新約 ${num(idx.total)}回`}</span></span></div>`);
 
     /* 中心の語義：範囲モードは番号順。--hits はヒット件数の多い順（同数は番号順）。allSenses は全語義（番号順） */
     const hitN = (sid) => e.toks.filter((x) => x.sense === sid).length;
-    const central = HITS && HITS.allSenses ? data.senses.map((x) => String(x.id))
-      : [...new Set(e.toks.map((x) => x.sense))].sort((a, b) => (HITS ? hitN(b) - hitN(a) : 0) || Number(a) - Number(b));
+    const revIds = HITS ? revBy(e.strong) : [];
+    const central = ALL_SENSES ? data.senses.map((x) => String(x.id))
+      : [...new Set([...revIds, ...[...new Set(e.toks.map((x) => x.sense))].sort((a, b) => (HITS ? hitN(b) - hitN(a) : 0) || Number(a) - Number(b))])];
     for (const sid of central) {
       const s = data.senses.find((x) => String(x.id) === sid);
       const cnt = idx.senses.find((x) => String(x.id) === sid).count;
@@ -319,7 +346,7 @@ function entryHtml(e) {
   for (const x of e.toks) { const k = nfc(x.t.text) + '\u0000' + morphLabel(x.t); forms.set(k, (forms.get(k) || 0) + 1); }
   const fl = [...forms.entries()].map(([k, n]) => { const [f, l] = k.split('\u0000'); return { f, l, n }; })
     .sort((a, b) => b.n - a.n || (a.f < b.f ? -1 : a.f > b.f ? 1 : a.l < b.l ? -1 : 1));
-  if (!NO_HERE) h.push(`<p class="fm"><span class="k">${SV ? SVT.forms : HITS ? 'ヒットした形' : 'この箇所の形'}</span>${fl.map((x) => `<span class="o"><span class="gk" lang="grc">${esc(x.f)}</span>${x.l ? ` ${esc(x.l)}` : ''}${x.n > 1 ? ` <span class="cnt">×${x.n}</span>` : ''}</span>`).join('')}</p>`);
+  if (!NO_HERE && e.toks.length) h.push(`<p class="fm"><span class="k">${SV ? SVT.forms : HITS ? 'ヒットした形' : 'この箇所の形'}</span>${fl.map((x) => `<span class="o"><span class="gk" lang="grc">${esc(x.f)}</span>${x.l ? ` ${esc(x.l)}` : ''}${x.n > 1 ? ` <span class="cnt">×${x.n}</span>` : ''}</span>`).join('')}</p>`);
   if (e.ngsd) h.push(`<p class="url">${SV ? SVT.url : '全語義・用例'}：<a href="https://${LINK_HOST}/${LANG}/word/${esc(e.strong)}/">${LINK_HOST}/${LANG}/word/${esc(e.strong)}</a></p>`);
   return `<article class="en">${h.join('\n')}</article>`;
 }
@@ -388,6 +415,11 @@ ${HITS ? `/* --hits：1項目や1語義が1段に収まらないこと（単一�
 ul.here li { break-inside: avoid-column; }
 ul.here li.lg { padding-left: 0; text-indent: 0; }
 ul.here li.lg .ref { width: auto; margin-right: 1.4mm; }
+.cf { font-size: 6.8pt; color: var(--sub); margin-right: 1.4mm; }
+.hl { text-decoration: underline dotted; text-decoration-thickness: 0.3pt; text-underline-offset: 0.5mm; }
+header.cv p.fline { margin: 2mm 0 0; font-size: 9.4pt; }
+.howto.hn { background: #f6f6f1; }
+.howto.hn p + p { margin-top: 1mm; }
 ` : ''}ul.here .ref { display: inline-block; width: 7mm; text-indent: 0; font-size: 7pt; color: var(--accent); font-family: "Noto Serif CJK JP", serif; }
 .k { display: inline-block; font-size: 6.8pt; color: var(--sub); border: 0.3pt solid var(--rule); border-radius: 0.8mm; padding: 0 1mm; margin-right: 1.4mm; line-height: 1.5; }
 .ot, .fm { font-size: 7.8pt; margin-top: 0.8mm !important; }
@@ -421,18 +453,18 @@ ${SV ? (HITS
 <dt>${SVT.hw}</dt><dd>${num(list.length)} (${SVT.of} ${num(ngsdN)})</dd>
 <dt>${SVT.gen}</dt><dd>${esc(DATE)}</dd>
 <dt>${SVT.senses}</dt><dd>NTSDB (New Testament Sense Database)</dd>` : `${HITS ? `<dt>検索</dt><dd class="q">${esc(HITS.url)}</dd>
-<dt>ヒット</dt><dd>新約 ${num(rangeTokens.length)}語${HITS.note ? `（${esc(HITS.note)}）` : ''}</dd>` : `<dt>範囲</dt><dd>${esc(rangeJa)}（${num(rangeTokens.length)}語）</dd>`}
+<dt>ヒット</dt><dd>新約 ${num(rangeTokens.length)}語${HITS.note ? `（${esc(HITS.note)}）` : ''}${HITS.revCount ? `　語義ラベル一致 ${num(HITS.revCount.senses)}語義（${num(HITS.revCount.headwords)}見出し語）` : ''}</dd>` : `<dt>範囲</dt><dd>${esc(rangeJa)}（${num(rangeTokens.length)}語）</dd>`}
 <dt>収録見出し語</dt><dd>${num(list.length)}（うち NTSDB 収録 ${num(ngsdN)}）</dd>
 <dt>生成日</dt><dd>${esc(DATE)}</dd>
 <dt>語義</dt><dd>NTSDB（New Testament Sense Database）</dd>`}
-</dl>
+</dl>${HITS && HITS.formLine ? `\n<p class="fline">${HITS.formLine}</p>` : ''}
 </header>
-<div class="howto">
+${HITS && HITS.notes && HITS.notes.length ? `<div class="howto hn">\n${HITS.notes.map((n) => `<p>${n}</p>`).join('\n')}\n</div>\n` : ''}<div class="howto">
 ${SV ? (HITS ? `<p>Eftersom det är ett enda uppslagsord anges <b>alla dess betydelser i full text</b>, med nummer, etikett, antal förekomster i Nya testamentet och definition. Efter betydelserna kommer fraser. Förekomsterna och formerna i texten är inte med i den här ordcentrerade formen; de finns på ordets sida (länken under posten).</p>`
   : `<p>Uppslagsorden står i den ordning de första gången förekommer i området. Varje post har en rubrik (grundform, Strong-nummer, ordklass, totalt antal förekomster i Nya testamentet), den betydelse som används på stället (nummer, etikett, antal i Nya testamentet, definition, belägg på stället), en lista över övriga betydelser (etikett, antal), fraser och de former som förekommer på stället. För egennamn anges i stället för betydelser en identifiering (vem eller vad namnet avser) där sådana data finns; för övriga egennamn anges bara rubrik, belägg och former. Definitioner och belägg för övriga betydelser finns på ordets sida (länken i slutet av posten).</p>`) + `
-<p>Taggen till höger om en betydelse anger vilket underlag den vilar på. <b>Endast NT</b>: inga belägg i LXX eller hos de apostoliska fäderna; vilar enbart på beläggen i Nya testamentet. <b>NT · LXX</b>: upprättad utifrån alla belägg i Nya testamentet och bekräftad med belägg i LXX. <b>NT · apostoliska fäder</b>: detsamma, bekräftad med belägg hos de apostoliska fäderna. <b>NT · LXX · apostoliska fäder</b>: bekräftad i båda. En betydelse utan tagg har stämts av mot ordböcker och tilldelats alla belägg i Nya testamentet.</p>` : ''}${SV ? '' : `<p>${HITS ? (HITS.allSenses
+<p>Taggen till höger om en betydelse anger vilket underlag den vilar på. <b>Endast NT</b>: inga belägg i LXX eller hos de apostoliska fäderna; vilar enbart på beläggen i Nya testamentet. <b>NT · LXX</b>: upprättad utifrån alla belägg i Nya testamentet och bekräftad med belägg i LXX. <b>NT · apostoliska fäder</b>: detsamma, bekräftad med belägg hos de apostoliska fäderna. <b>NT · LXX · apostoliska fäder</b>: bekräftad i båda. En betydelse utan tagg har stämts av mot ordböcker och tilldelats alla belägg i Nya testamentet.</p>` : ''}${SV ? '' : `<p>${HITS ? (ALL_SENSES
   ? '検索が一つの見出し語に解決されるので、その語の全語義を全文で載せ、ヒットした用例をそれぞれの語義の下に置いています。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、語義（番号・ラベル・新約での件数・定義・ヒットした用例）、フレーズ、ヒットした形の順です。'
-  : '収録順は検索結果の中での初出順（新約の書・章・節の順）。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、ヒットした用例で使われた語義（ヒットの多い順。番号・ラベル・新約での件数・定義・ヒットした用例）、他の語義の一覧（ラベル・件数）、フレーズ、ヒットした形の順に載せています。')
+  : '収録順は検索結果の中での初出順（新約の書・章・節の順）。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、ヒットした用例で使われた語義（ヒットの多い順。番号・ラベル・新約での件数・定義・ヒットした用例）、他の語義の一覧（ラベル・件数）、フレーズ、ヒットした形の順に載せています。' + (HITS.allSenses ? '検索が複数の見出し語にまたがるので、全語義を全文にはせず、ヒットした語義だけを全文、他の語義は1行にしています。' : '') + (REV.length ? '語義ラベルに当たった語義は、ヒットした用例の語義より先に全文で載せています。' : ''))
   : '収録順は範囲内での初出順。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、この箇所で使われた語義（番号・ラベル・新約での件数・定義・この箇所の用例）、他の語義の一覧（ラベル・件数）、フレーズ、この箇所に出た形の順に載せています。'}固有名詞は語義の代わりに、同定データがあるものは同定（その名前が誰・何を指すか。役割・表記を含む）を載せ、データのないものは見出しと用例のみです。他の語義の定義と用例は、項目の末尾のリンク先（語ページ）にあります。</p>
 <p>語義の右のタグは、その語義の裏づけの範囲です。<b>新約のみ</b>：LXX・使徒教父に用例がなく、新約の用例のみに基づく。<b>新約・LXX</b>：新約の全用例から立て、LXX の用例で裏づけを確認した。<b>新約・使徒教父</b>：同、使徒教父の用例で確認した。<b>新約・LXX・使徒教父</b>：同、LXX と使徒教父の両方で確認した。タグのない語義は、辞書との照合を経て新約の全用例に割り当てたものです。</p>`}
 </div>

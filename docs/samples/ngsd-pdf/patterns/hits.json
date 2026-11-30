@@ -10,6 +10,7 @@
   "lxxExcluded": 0,
   "pages": 2,
   "allSenses": false,
+  "revSenses": 4,
   "formResolve": null,
   "rev": [
    {
@@ -19,6 +20,51 @@
    }
   ],
   "syn": null,
+  "rel": null,
+  "excl": [],
+  "morphSel": {
+   "pos": [],
+   "case": [],
+   "num": [],
+   "gen": [],
+   "tense": [],
+   "voice": [],
+   "mood": []
+  },
+  "morphNeg": {
+   "pos": false,
+   "case": false,
+   "num": false,
+   "gen": false,
+   "tense": false,
+   "voice": false,
+   "mood": false
+  }
+ },
+ {
+  "no": "1b",
+  "id": "p1b-japanese-rev",
+  "name": "日本語の単語検索：グロス一致 0 件・語義ラベルでだけ当たる例",
+  "query": "羊飼い",
+  "url": "moreskosh.com/ja/search/羊飼い",
+  "tokensNT": 0,
+  "headwords": 1,
+  "lxxExcluded": 0,
+  "pages": 1,
+  "allSenses": false,
+  "revSenses": 2,
+  "formResolve": null,
+  "rev": [
+   {
+    "strong": "G4166",
+    "sense": "1",
+    "quals": [
+     "字義・たとえの中の"
+    ]
+   }
+  ],
+  "syn": null,
+  "rel": null,
   "excl": [],
   "morphSel": {
    "pos": [],
@@ -50,9 +96,11 @@
   "lxxExcluded": 0,
   "pages": 1,
   "allSenses": true,
+  "revSenses": 0,
   "formResolve": null,
   "rev": null,
   "syn": null,
+  "rel": null,
   "excl": [],
   "morphSel": {
    "pos": [],
@@ -84,6 +132,7 @@
   "lxxExcluded": 18,
   "pages": 1,
   "allSenses": true,
+  "revSenses": 0,
   "formResolve": {
    "form": "κλητοί",
    "lemma": "κλητός",
@@ -91,6 +140,7 @@
   },
   "rev": null,
   "syn": null,
+  "rel": null,
   "excl": [],
   "morphSel": {
    "pos": [],
@@ -122,9 +172,11 @@
   "lxxExcluded": 3,
   "pages": 1,
   "allSenses": false,
+  "revSenses": 0,
   "formResolve": null,
   "rev": null,
   "syn": null,
+  "rel": null,
   "excl": [],
   "morphSel": {
    "pos": [],
@@ -156,9 +208,47 @@
   "lxxExcluded": 15,
   "pages": 1,
   "allSenses": true,
+  "revSenses": 0,
   "formResolve": null,
   "rev": null,
   "syn": null,
+  "rel": null,
+  "excl": [],
+  "morphSel": {
+   "pos": [],
+   "case": [],
+   "num": [],
+   "gen": [],
+   "tense": [],
+   "voice": [],
+   "mood": []
+  },
+  "morphNeg": {
+   "pos": false,
+   "case": false,
+   "num": false,
+   "gen": false,
+   "tense": false,
+   "voice": false,
+   "mood": false
+  }
+ },
+ {
+  "no": "5b",
+  "id": "p5b-strong-multi",
+  "name": "ストロング番号検索：複数の見出し語にまたがる例",
+  "query": "G4412",
+  "url": "moreskosh.com/ja/search/G4412",
+  "tokensNT": 60,
+  "headwords": 3,
+  "lxxExcluded": 147,
+  "pages": 2,
+  "allSenses": false,
+  "revSenses": 0,
+  "formResolve": null,
+  "rev": null,
+  "syn": null,
+  "rel": null,
   "excl": [],
   "morphSel": {
    "pos": [],
@@ -190,9 +280,11 @@
   "lxxExcluded": 52,
   "pages": 2,
   "allSenses": false,
+  "revSenses": 0,
   "formResolve": null,
   "rev": null,
   "syn": null,
+  "rel": null,
   "excl": [],
   "morphSel": {
    "pos": [],
@@ -223,14 +315,27 @@
   "name": "関係タブ（2語の近接・フレーズ）",
   "query": "πίστις ἐλπίς",
   "url": "moreskosh.com/ja/search/πίστις ἐλπίς?tab=rel",
-  "tokensNT": 7,
+  "tokensNT": 10,
   "headwords": 2,
   "lxxExcluded": 0,
   "pages": 1,
   "allSenses": false,
+  "revSenses": 0,
   "formResolve": null,
   "rev": null,
   "syn": null,
+  "rel": {
+   "dist": 5,
+   "word1": "πίστις",
+   "word2": "ἐλπίς",
+   "w2Gis": [
+    95183,
+    100242,
+    103137,
+    110550,
+    122407
+   ]
+  },
   "excl": [],
   "morphSel": {
    "pos": [],
@@ -262,6 +367,7 @@
   "lxxExcluded": 0,
   "pages": 2,
   "allSenses": false,
+  "revSenses": 0,
   "formResolve": null,
   "rev": null,
   "syn": {
@@ -271,6 +377,7 @@
    "includeStub": false,
    "label": "同族対格"
   },
+  "rel": null,
   "excl": null,
   "morphSel": null,
   "morphNeg": null
@@ -286,9 +393,11 @@
   "lxxExcluded": 18,
   "pages": 1,
   "allSenses": false,
+  "revSenses": 0,
   "formResolve": null,
   "rev": null,
   "syn": null,
+  "rel": null,
   "excl": [
    {
     "lemma": "κλητός",
