@@ -1,0 +1,91 @@
+{
+ "lemmaId": "grc:G4672",
+ "lemma": "Σολομών",
+ "forms": [
+  {
+   "form": "Σολομών",
+   "count": 9
+  },
+  {
+   "form": "Σολομῶν",
+   "count": 3
+  }
+ ],
+ "strong": "G4672",
+ "total": 12,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ソロモン王（ダビデの子。宮を建てた。その栄華と知恵が語られる）",
+   "count": 9,
+   "refs": [
+    "MAT 1:6",
+    "MAT 1:7",
+    "MAT 6:29",
+    "MAT 12:42",
+    "LUK 11:31",
+    "LUK 12:27",
+    "ACT 7:47"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ソロモン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:6"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:6"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "「ソロモンの廊」（宮の中の廊の名）",
+   "count": 3,
+   "refs": [
+    "JHN 10:23",
+    "ACT 3:11",
+    "ACT 5:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ソロモン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "JHN 10:23"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "JHN 10:23"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "Σολομών と Σολομῶν の二つの形がこの lemmaId にまとまっている。",
+ "flagged": [
+  {
+   "refs": [
+    "JHN 10:23",
+    "ACT 3:11",
+    "ACT 5:12"
+   ],
+   "assigned_to": [
+    "2"
+   ],
+   "reason_ja": "廊の名の中の名。ソロモン王に由来するかを本文は示さない（地名の中の名として別の対象にした）"
+  }
+ ]
+}

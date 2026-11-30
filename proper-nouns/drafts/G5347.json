@@ -1,0 +1,46 @@
+{
+ "lemmaId": "grc:G5347",
+ "lemma": "Φῆστος",
+ "strong": "G5347",
+ "total": 13,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "フェスト（ポルキオ・フェスト。ペリクスと交代してユダヤの総督となり、パウロを裁いた）",
+   "count": 13,
+   "refs": [
+    "ACT 24:27",
+    "ACT 25:1",
+    "ACT 25:4",
+    "ACT 25:9",
+    "ACT 25:12",
+    "ACT 25:13",
+    "ACT 25:14",
+    "ACT 25:22",
+    "ACT 25:23",
+    "ACT 25:24",
+    "ACT 26:24",
+    "ACT 26:25",
+    "ACT 26:32"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "フェスト",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 24:27"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 24:27"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

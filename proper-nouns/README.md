@@ -7,16 +7,19 @@
 | パス | 内容 |
 | --- | --- |
 | `target-list.json` | 対象リスト。新約本文（`public/bible_data/nt`、全260章）で `type` が `proper` のトークンを lemmaId 単位で数えた 540 レンマ・4,626 トークン。各項目は `lemmaId`・`lemma`（最も多い表記）・`forms`（表記が2つ以上あるときの内訳）・`strong`・`total`・`band`（頻度帯） |
-| `drafts/<Strong>.json` | パイロット（頻度20以上・33レンマ）の同定ドラフト。1レンマ＝1ファイル |
+| `drafts/<Strong>.json` | 同定ドラフト。パイロット（頻度20以上・33レンマ）と、頻度帯ごとの残り（10〜19／5〜9／2〜4／1）。1レンマ＝1ファイル。帯ごとに追加 |
 | `tools/build-target-list.cjs` | `target-list.json` を作る。仕様の実測値（540・4,626、頻度帯ごとの内訳）と一致しなければ書かずに止まる。`--check` で再生成結果との一致を確認 |
 | `tools/pilot-judgments.cjs` | 同定の判断表（対象の文言・割り当てる箇所・注記・迷う箇所）。人が書く正本 |
 | `tools/build-pilot-drafts.cjs` | 判断表を本文のトークンに当てて `drafts/` を書く。`--check` で各ドラフトの count 合計＝total を機械確認 |
+| `tools/band-judgments-<帯>.cjs` | 頻度帯ごとの判断表（10-19 / 5-9 / 2-4 / 1。キュー #421〜#424）。書き方は `pilot-judgments.cjs` と同じで、`forms`（variants.ja を確かめる候補の形）を加えた |
+| `tools/build-band-drafts.cjs` | 帯の判断表を本文のトークンに当てて `drafts/` に書く。着手時に帯のレンマ数・トークン数が指示と `target-list.json` に一致するか確認し、合わなければ書かずに止まる。`<帯> --check` で全レンマの count 合計＝total＝本文のトークン数を確認 |
 | `renderings-ja-modern.json` | 新改訳2017・新共同訳の名前の形の裏取り結果（ポポ、2026-11-28）。2訳の本文はリポジトリに無いため、`drafts/` の生成には混ぜず重ね合わせとして保持する。表示への組み込み時に `variants.ja` と形（form）単位で統合する |
 
 ```sh
 node proper-nouns/tools/build-target-list.cjs          # 対象リスト
 node proper-nouns/tools/build-pilot-drafts.cjs         # ドラフト生成（割り当ての検査つき）
 node proper-nouns/tools/build-pilot-drafts.cjs --check # count 合計＝total の確認
+node proper-nouns/tools/build-band-drafts.cjs 10-19    # 頻度10〜19帯の生成（5-9 / 2-4 / 1 も同様。--check あり）
 ```
 
 ## ドラフトの形式

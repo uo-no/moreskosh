@@ -1,0 +1,45 @@
+{
+ "lemmaId": "grc:G5103",
+ "lemma": "Τίτος",
+ "strong": "G5103",
+ "total": 13,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "テトス（パウロの同労者。ギリシヤ人で、割礼を強いられなかった）",
+   "count": 13,
+   "refs": [
+    "2CO 2:13",
+    "2CO 7:6",
+    "2CO 7:13",
+    "2CO 7:14",
+    "2CO 8:6",
+    "2CO 8:16",
+    "2CO 8:23",
+    "2CO 12:18",
+    "GAL 2:1",
+    "GAL 2:3",
+    "2TI 4:10",
+    "TIT 1:4"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "テトス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "2CO 2:13"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "2CO 2:13"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

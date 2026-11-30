@@ -1,0 +1,44 @@
+{
+ "lemmaId": "grc:G5184",
+ "lemma": "Τύρος",
+ "strong": "G5184",
+ "total": 11,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ツロ（海べの町。シドンと並べられ、その地方を含む）",
+   "count": 11,
+   "refs": [
+    "MAT 11:21",
+    "MAT 11:22",
+    "MAT 15:21",
+    "MRK 3:8",
+    "MRK 7:24",
+    "MRK 7:31",
+    "LUK 6:17",
+    "LUK 10:13",
+    "LUK 10:14",
+    "ACT 21:3",
+    "ACT 21:7"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ツロ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 11:21"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 11:21"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

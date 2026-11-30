@@ -1,0 +1,45 @@
+{
+ "lemmaId": "grc:G406",
+ "lemma": "Ἀνδρέας",
+ "strong": "G406",
+ "total": 13,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アンデレ（十二弟子の一人。シモン・ペテロの兄弟。ベツサイダの人）",
+   "count": 13,
+   "refs": [
+    "MAT 4:18",
+    "MAT 10:2",
+    "MRK 1:16",
+    "MRK 1:29",
+    "MRK 3:18",
+    "MRK 13:3",
+    "LUK 6:14",
+    "JHN 1:40",
+    "JHN 1:44",
+    "JHN 6:8",
+    "JHN 12:22",
+    "ACT 1:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アンデレ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 4:18"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 4:18"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
