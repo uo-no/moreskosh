@@ -657,8 +657,6 @@
   "search.dict.notFound": "No se encontró ninguna entrada del diccionario Abbott-Smith para esta palabra.",
   "search.dict.famBack": "‹ Volver a las familias",
   "search.dict.famOthers": "Otras palabras",
-  "search.dict.openWord": "Ver la página de la palabra ›",
-  "search.word.dict": "Diccionario (Abbott-Smith)",
   "search.lxxNote": "Las glosas en inglés y las traducciones de versículos no están disponibles para la Septuaginta (LXX): solo el texto griego.",
   "search.strongNote": "Este es el recuento por número de Strong. Se cuenta de forma distinta a la búsqueda de la propia palabra (lema), por lo que las cifras pueden diferir.",
   "search.glossNtOnly": "La búsqueda por glosa en inglés cubre solo el Nuevo Testamento (la Septuaginta no tiene glosas en inglés).",

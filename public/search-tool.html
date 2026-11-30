@@ -1387,9 +1387,6 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
 /* ギリシャ語クエリ結果の語のページ入口（QA-05） */
 .igsd-badge-btn { cursor: pointer; font-family: inherit; }
 .igsd-badge-btn:hover { color: var(--highlight); border-color: var(--highlight); }
-.as-igsd-link { display: inline-block; margin-top: 14px; font-size: 0.85rem; color: var(--s-accent); background: none; border: none;
-    padding: 0; cursor: pointer; font-family: inherit; }
-.as-igsd-link:hover { text-decoration: underline; }
 .igsd-entry { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; flex-wrap: wrap; }
 .igsd-page { margin-bottom: 16px; }
 .igsd-back {
@@ -1405,10 +1402,6 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
     font-size: var(--text-caption); color: var(--text-sub); padding: 4px 0; margin-top: 4px;
 }
 .igsd-dist-toggle:hover { color: var(--highlight); }
-.igsd-dict { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
-.igsd-dict[hidden] { display: none; }
-.igsd-dict-h { cursor: pointer; font-size: var(--s-ts-sm); font-weight: 700; color: var(--text-main); }
-.igsd-dict-body { margin-top: 8px; font-size: var(--s-ts-base); line-height: var(--s-lh-prose); color: var(--s-text); white-space: pre-wrap; font-family: var(--s-ff-prose); }
 .igsd-sense { margin-top: 16px; padding: 12px; background: var(--bg-panel); border: 1px solid var(--border-soft); border-radius: var(--s-radius-panel); } /* グループパネルと同じ素材（#55） */
 .igsd-sense-h { font-size: var(--s-ts-sm); font-weight: 700; color: var(--text-main); }
 .igsd-sense-count { font-weight: 400; color: var(--text-sub); font-size: var(--text-caption); margin-left: 6px; }
@@ -6632,26 +6625,8 @@ function _igsdRenderPage(page,entry,data,giMap,group,query,word2,words,close){
     /* 語ページは語義層に専念: 見出し → 語義グループ群 → 出現分布（新約のみ）の順 */
     const sensesWrap=document.createElement('div');
     page.appendChild(sensesWrap);
-    /* 辞書情報（Abbott-Smith）：語義と分布の間の折りたたみ節。本文はモーダルと同じ entry をそのまま表示（編集・要約しない）。エントリが無ければ節を出さない */
-    const dictWrap=document.createElement('details');dictWrap.className='igsd-dict';dictWrap.hidden=true;
-    page.appendChild(dictWrap);
     const distWrap=document.createElement('div');distWrap.className='dist-panel';
     page.appendChild(distWrap);
-    (async()=>{
-        try{
-            await _loadAbbott();
-            const num=String(parseInt(String(entry.strong||'').replace(/\D/g,''),10));
-            const e=_abbottDict&&_abbottDict[num];
-            const body=e?_abbottBody(e):'';
-            if(!body||!dictWrap.isConnected)return;
-            const sum=document.createElement('summary');sum.className='igsd-dict-h';
-            sum.textContent=_tf('search.word.dict','辞書情報（Abbott-Smith）');
-            const b=document.createElement('div');b.className='igsd-dict-body';
-            b.innerHTML=_escH(body).replace(/\n/g,'<br>');
-            dictWrap.appendChild(sum);dictWrap.appendChild(b);
-            dictWrap.hidden=false;
-        }catch(_){}
-    })();
 
     let distExpanded=false; // 9書目以降の開閉状態（再描画しても保持するためクロージャ変数）
     const DIST_FOLD=8;
@@ -8423,8 +8398,9 @@ function _asCollectLemmas(){
 }
 let _asFamilyCtx=null;   /* 語族ビューから開いたときの戻り先（rows と query） */
 function _asRenderEntry(query,strongKey){
-    _loadAbbott().then(()=>{
+    _loadAbbott().then(async()=>{
         const entry=_abbottDict&&strongKey?_abbottDict[strongKey]:null;
+        if(strongKey&&await _asTryOpenIgsd('G'+strongKey,entry&&entry.lemma?entry.lemma:query))return;
         const lemmaEl=document.getElementById('as-modal-lemma');
         const strongEl=document.getElementById('as-modal-strong');
         const bodyEl=document.getElementById('as-modal-body');
@@ -8436,8 +8412,6 @@ function _asRenderEntry(query,strongKey){
         }else{
             bodyEl.innerHTML='<span class="as-empty">'+_escH(_tf('search.dict.notFound','この語のAbbott-Smith辞書データが見つかりませんでした。'))+'</span>';
         }
-        const old=document.getElementById('as-igsd-link');
-        if(old)old.remove();
         const oldBack=document.getElementById('as-fam-back');
         if(oldBack)oldBack.remove();
         if(_asFamilyCtx){
@@ -8447,7 +8421,6 @@ function _asRenderEntry(query,strongKey){
             bodyEl.parentNode.insertBefore(back,bodyEl);
         }
         document.getElementById('as-backdrop').classList.add('open');
-        if(strongKey)_asAddIgsdLink(bodyEl,'G'+strongKey,entry&&entry.lemma?entry.lemma:query);
     });
 }
 function _asRenderFamily(rows,query){
@@ -8456,7 +8429,7 @@ function _asRenderFamily(rows,query){
     const strongEl=document.getElementById('as-modal-strong');
     const bodyEl=document.getElementById('as-modal-body');
     lemmaEl.textContent=query;strongEl.textContent='';
-    for(const id of['as-igsd-link','as-fam-back']){const o=document.getElementById(id);if(o)o.remove();}
+    for(const id of['as-fam-back']){const o=document.getElementById(id);if(o)o.remove();}
     const {families,singles}=_asBuildFamilies(rows);
     const wrap=document.createElement('div');wrap.className='as-fam';
     const times=n=>_tf('search.count.times','{n}回',{n:n.toLocaleString()});
@@ -8511,29 +8484,23 @@ function _asOpen() {
     }
     _asRenderEntry(query, strongKey);
 }
-/* Abbott-Smith ポップアップ末尾に、IGSD final の語だけ「語のページを見る ›」を置く。対象外の語では何も出さない。 */
-function _asAddIgsdLink(bodyEl, strong, lemma) {
-    _igsdLoadIndex().then(idx => {
-        if (!idx) return;
-        const e = idx.get(strong);
-        if (!e || !_igsdNorm(lemma) || _igsdNorm(e.lemma) !== _igsdNorm(lemma)) return;
-        if (!document.getElementById('as-backdrop').classList.contains('open') || document.getElementById('as-igsd-link')) return;
-        const idxs = searchByLemma(e.lemma);
-        if (!idxs || idxs.length === 0) return;
-        const group = { lemma: e.lemma, strong: e.strong, hits: idxs.map(gi => ({ anchorIdx: gi })) };
-        const btn = document.createElement('button');
-        btn.type = 'button'; btn.id = 'as-igsd-link'; btn.className = 'as-igsd-link';
-        btn.textContent = _tf('search.dict.openWord','語のページを見る ›');
-        btn.addEventListener('click', () => {
-            _asClose();
-            if (_igsdCurrentClose) _igsdCurrentClose();
-            const q = _lastQuery;
-            const ja = document.getElementById('lemma-groups').style.display === 'block';
-            const words = q.trim().split(/\s+/);
-            _igsdOpenPage(e, group, [group], q, null, words, !ja);
-        });
-        bodyEl.parentNode.insertBefore(btn, bodyEl.nextSibling);
-    });
+/* NTSDB（IGSD final）に収録された語は、Abbott-Smith 本文を出さず NTSDB の語のページを開く（#426）。
+   NTSDB 未収録の語、または開くべき検索結果が無い語は false を返し、呼び出し側が従来どおり Abbott-Smith を表示する。 */
+async function _asTryOpenIgsd(strong, lemma) {
+    const idx = await _igsdLoadIndex();
+    if (!idx) return false;
+    const e = idx.get(strong);
+    if (!e || !_igsdNorm(lemma) || _igsdNorm(e.lemma) !== _igsdNorm(lemma)) return false;
+    const idxs = searchByLemma(e.lemma);
+    if (!idxs || idxs.length === 0) return false;
+    const group = { lemma: e.lemma, strong: e.strong, hits: idxs.map(gi => ({ anchorIdx: gi })) };
+    _asClose();
+    if (_igsdCurrentClose) _igsdCurrentClose();
+    const q = _lastQuery;
+    const ja = document.getElementById('lemma-groups').style.display === 'block';
+    const words = q.trim().split(/\s+/);
+    _igsdOpenPage(e, group, [group], q, null, words, !ja);
+    return true;
 }
 
 function _asClose() {

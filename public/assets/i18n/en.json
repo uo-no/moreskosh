@@ -654,8 +654,6 @@
   "search.dict.notFound": "No Abbott-Smith dictionary entry was found for this word.",
   "search.dict.famBack": "‹ Back to word families",
   "search.dict.famOthers": "Other words",
-  "search.dict.openWord": "View word page ›",
-  "search.word.dict": "Dictionary (Abbott-Smith)",
   "search.lxxNote": "English glosses and verse translations are not available for the Septuagint (LXX) — Greek text only.",
   "search.strongNote": "This is the count by Strong's number. It is counted differently from a search for the word itself (lemma), so the numbers may differ.",
   "search.glossNtOnly": "English-gloss search covers the New Testament only (the Septuagint has no English glosses).",

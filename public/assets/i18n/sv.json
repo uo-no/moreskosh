@@ -674,8 +674,6 @@
   "search.dict.notFound": "Ingen Abbott-Smith-post hittades för det här ordet.",
   "search.dict.famBack": "‹ Tillbaka till ordfamiljer",
   "search.dict.famOthers": "Andra ord",
-  "search.dict.openWord": "Visa ordsidan ›",
-  "search.word.dict": "Ordbok (Abbott-Smith)",
   "search.lxxNote": "Engelska glosor och versöversättningar finns inte för Septuaginta (LXX) – bara grekisk text.",
   "search.strongNote": "Det här är antalet enligt Strongs nummer. Det räknas på ett annat sätt än en sökning på själva ordet (lemma), så siffrorna kan skilja sig.",
   "search.glossNtOnly": "Sökning på engelska glosor omfattar bara Nya testamentet (Septuaginta har inga engelska glosor).",
