@@ -4857,7 +4857,7 @@ async function _revRender(seq){
     head.innerHTML='<span class="rev-title">'+_escH(_tf('search.genre.rev','逆引き'))+' · '+_escH(_tf('search.rev.desc','意味から引く'))+'</span>';
     panel.appendChild(head);
     const scope=document.createElement('div');scope.className='rev-scope';
-    scope.textContent=_tf('search.rev.scope','NGSDで整理済みの482語が対象');
+    scope.textContent=_tf('search.rev.scope','NTSDBで整理済みの482語が対象');
     panel.appendChild(scope);
     for(const g of groups){
         const wrap=document.createElement('div');wrap.className='rev-lemma';
