@@ -1,0 +1,60 @@
+{
+ "lemmaId": "grc:G1662",
+ "lemma": "Ἐλιακίμ",
+ "strong": "G1662",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エリヤキム（アビウデの子、アゾルの父。マタイの系図）",
+   "count": 2,
+   "refs": [
+    "MAT 1:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エリヤキム",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:13"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:13"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "エリヤキム（ヨナムの父、メレアの子。ルカの系図）",
+   "count": 1,
+   "refs": [
+    "LUK 3:30"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エリヤキム",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:30"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:30"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "マタイ1:13 とルカ3:30 の系図の並びは一致せず、同じ人物とは言えない。ルカ3:30 は「ヨナムの父」。"
+}

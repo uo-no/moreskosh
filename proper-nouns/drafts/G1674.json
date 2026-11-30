@@ -1,0 +1,55 @@
+{
+ "lemmaId": "grc:G1674",
+ "lemma": "Ἑλληνίς",
+ "strong": "G1674",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ギリシヤ人の女（スロ・フェニキヤ生まれ。娘のために願った）",
+   "count": 1,
+   "refs": [
+    "MRK 7:26"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ギリシヤ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MRK 7:26"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MRK 7:26"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "ギリシヤの貴婦人（ベレヤで信者になった）",
+   "count": 1,
+   "refs": [
+    "ACT 17:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ギリシヤの貴婦人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 17:12"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

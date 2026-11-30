@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G903",
+ "lemma": "Βαλαάμ",
+ "strong": "G903",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "バラム（ベオルの子。不義の報酬を愛し、惑わしを行った者として挙げられる）",
+   "count": 3,
+   "refs": [
+    "2PE 2:15",
+    "JUD 1:11",
+    "REV 2:14"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "バラム",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "2PE 2:15"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "2PE 2:15"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

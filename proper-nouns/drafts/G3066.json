@@ -1,0 +1,59 @@
+{
+ "lemmaId": "grc:G3066",
+ "lemma": "Λούκιος",
+ "strong": "G3066",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "クレネ人ルキオ（アンテオケの教会の預言者・教師）",
+   "count": 1,
+   "refs": [
+    "ACT 13:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ルキオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 13:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "ルキオ（パウロの同族。ローマ16:21 であいさつを送る。クレネ人ルキオと同じ人物かを、本文は述べない）",
+   "count": 1,
+   "refs": [
+    "ROM 16:21"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ルキオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ROM 16:21"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ROM 16:21"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "lemmaId": "grc:G1003",
+ "lemma": "Βόες",
+ "forms": [
+  {
+   "form": "Βόες",
+   "count": 2
+  },
+  {
+   "form": "Βόος",
+   "count": 1
+  }
+ ],
+ "strong": "G1003",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ボアズ（ルツによるオベデの父。マタイ・ルカの系図に出る）",
+   "count": 3,
+   "refs": [
+    "MAT 1:5",
+    "LUK 3:32"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ボアズ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:5"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:5"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

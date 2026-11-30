@@ -1,0 +1,48 @@
+{
+ "lemmaId": "grc:G5161",
+ "lemma": "Τρόφιμος",
+ "strong": "G5161",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "トロピモ（アジヤ人。エペソの人。パウロの同行者）",
+   "count": 3,
+   "refs": [
+    "ACT 20:4",
+    "ACT 21:29",
+    "2TI 4:20"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "トロピモ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 20:4"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 20:4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "使徒20:4・21:29・Ⅱテモテ4:20 を同じ名の同じ人物として入れた。",
+ "flagged": [
+  {
+   "refs": [
+    "2TI 4:20"
+   ],
+   "assigned_to": [
+    "1"
+   ],
+   "reason_ja": "ミレトに残された病気のトロピモが、使徒行伝のトロピモと同じ人物かを、本文は述べない（名による）"
+  }
+ ]
+}

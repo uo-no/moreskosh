@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G2488",
+ "lemma": "Ἰωαθάμ",
+ "strong": "G2488",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ヨタム（ウジヤの子、アハズの父。マタイの系図の王）",
+   "count": 2,
+   "refs": [
+    "MAT 1:9"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヨタム",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

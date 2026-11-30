@@ -1,0 +1,31 @@
+{
+ "lemmaId": "grc:G3159",
+ "lemma": "Μαθθίας",
+ "strong": "G3159",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "マッテヤ（ユダの後任に選ばれた者）",
+   "count": 2,
+   "refs": [
+    "ACT 1:23",
+    "ACT 1:26"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "マッテヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 1:23"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

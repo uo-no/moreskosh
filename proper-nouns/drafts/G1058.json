@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G1058",
+ "lemma": "Γαλλίων",
+ "strong": "G1058",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ガリオ（アカヤの総督。ユダヤ人たちの訴えを退けた）",
+   "count": 3,
+   "refs": [
+    "ACT 18:12",
+    "ACT 18:14",
+    "ACT 18:17"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ガリオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:12"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:12"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

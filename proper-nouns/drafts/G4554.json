@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G4554",
+ "lemma": "Σάρδεις",
+ "strong": "G4554",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "サルデス（アジヤの町。七つの教会の一つがある）",
+   "count": 3,
+   "refs": [
+    "REV 1:11",
+    "REV 3:1",
+    "REV 3:4"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サルデス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "REV 1:11"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "REV 1:11"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

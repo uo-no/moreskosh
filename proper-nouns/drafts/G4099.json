@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G4099",
+ "lemma": "Πισιδία",
+ "strong": "G4099",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ピシデヤ（小アジアの地方。そのアンテオケがある）",
+   "count": 2,
+   "refs": [
+    "ACT 13:14",
+    "ACT 14:24"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ピシデヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 13:14"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:14"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

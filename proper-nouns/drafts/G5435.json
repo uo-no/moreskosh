@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G5435",
+ "lemma": "Φρυγία",
+ "strong": "G5435",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "フルギヤ（小アジアの地方）",
+   "count": 3,
+   "refs": [
+    "ACT 2:10",
+    "ACT 16:6",
+    "ACT 18:23"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "フルギヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 2:10"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 2:10"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

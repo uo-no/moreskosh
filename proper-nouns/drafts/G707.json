@@ -1,0 +1,38 @@
+{
+ "lemmaId": "grc:G707",
+ "lemma": "Ἁριμαθαία",
+ "strong": "G707",
+ "total": 4,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アリマタヤ（ユダヤの町。ヨセフの出身地）",
+   "count": 4,
+   "refs": [
+    "MAT 27:57",
+    "MRK 15:43",
+    "LUK 23:51",
+    "JHN 19:38"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アリマタヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 27:57"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 27:57"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "アリマタヤのヨセフは Ἰωσήφ（G2501）。"
+}

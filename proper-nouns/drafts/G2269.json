@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G2269",
+ "lemma": "Ἠσαῦ",
+ "strong": "G2269",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エサウ（イサクの子。ヤコブの兄。長子の権利を売った）",
+   "count": 3,
+   "refs": [
+    "ROM 9:13",
+    "HEB 11:20",
+    "HEB 12:16"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エサウ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ROM 9:13"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "HEB 11:20"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

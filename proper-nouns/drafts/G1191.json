@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G1191",
+ "lemma": "Δέρβη",
+ "strong": "G1191",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "デルベ（ルカオニヤの町。パウロとバルナバが逃れた先）",
+   "count": 3,
+   "refs": [
+    "ACT 14:6",
+    "ACT 14:20",
+    "ACT 16:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "デルベ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 14:6"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 14:6"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

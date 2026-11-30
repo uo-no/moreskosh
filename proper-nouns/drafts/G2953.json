@@ -1,0 +1,76 @@
+{
+ "lemmaId": "grc:G2953",
+ "lemma": "Κύπριος",
+ "strong": "G2953",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "クプロ生れのレビ人（ヨセフ。使徒たちからバルナバと呼ばれた）",
+   "count": 1,
+   "refs": [
+    "ACT 4:36"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クプロ生れ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 4:36"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "アンテオケで主イエスを宣べ伝えたクプロ人たち",
+   "count": 1,
+   "refs": [
+    "ACT 11:20"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クプロ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 11:20"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "3",
+   "label_ja": "クプロ人マナソン（古くからの弟子。パウロ一行を家に泊めた）",
+   "count": 1,
+   "refs": [
+    "ACT 21:16"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クプロ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 21:16"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 21:16"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

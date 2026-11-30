@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G3413",
+ "lemma": "Μιχαήλ",
+ "strong": "G3413",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ミカエル（御使のかしら。龍と戦った）",
+   "count": 2,
+   "refs": [
+    "JUD 1:9",
+    "REV 12:7"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ミカエル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "JUD 1:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "JUD 1:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

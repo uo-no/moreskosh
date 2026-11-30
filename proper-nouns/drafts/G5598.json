@@ -1,0 +1,48 @@
+{
+ "lemmaId": "grc:G5598",
+ "lemma": "Ὦ",
+ "strong": "G5598",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "「アルパであり、オメガである」と語る方がみずからにつける名（ギリシヤ語の最後の文字）",
+   "count": 3,
+   "refs": [
+    "REV 1:8",
+    "REV 21:6",
+    "REV 22:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "オメガ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "REV 1:8"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "REV 1:8"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "アルパ（Ἄλφα、G1）と対になる。",
+ "flagged": [
+  {
+   "refs": [
+    "（全体）"
+   ],
+   "assigned_to": [
+    "1"
+   ],
+   "reason_ja": "語り手が神かキリストかは箇所ごとの文脈による。名の指す対象は決めず、1つにまとめた"
+  }
+ ]
+}

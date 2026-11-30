@@ -1,0 +1,45 @@
+{
+ "lemmaId": "grc:G5601",
+ "lemma": "Ἰωβήδ",
+ "forms": [
+  {
+   "form": "Ἰωβήδ",
+   "count": 2
+  },
+  {
+   "form": "Ἰωβήλ",
+   "count": 1
+  }
+ ],
+ "strong": "G5601",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "オベデ（ボアズの子、エッサイの父。マタイ・ルカの系図に出る）",
+   "count": 3,
+   "refs": [
+    "MAT 1:5",
+    "LUK 3:32"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "オベデ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:5"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:5"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

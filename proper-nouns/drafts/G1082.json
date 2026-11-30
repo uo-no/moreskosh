@@ -1,0 +1,60 @@
+{
+ "lemmaId": "grc:G1082",
+ "lemma": "Γεννησαρέτ",
+ "strong": "G1082",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ゲネサレの地（海を渡ったイエスが着いた所）",
+   "count": 2,
+   "refs": [
+    "MAT 14:34",
+    "MRK 6:53"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ゲネサレ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 14:34"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 14:34"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "ゲネサレ湖（群衆が押し寄せたとき、イエスが湖畔に立たれた）",
+   "count": 1,
+   "refs": [
+    "LUK 5:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ゲネサレ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 5:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 5:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

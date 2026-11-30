@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2747",
+ "lemma": "Κεγχρεαί",
+ "strong": "G2747",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ケンクレヤ（コリントの港町。教会がある）",
+   "count": 2,
+   "refs": [
+    "ACT 18:18",
+    "ROM 16:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ケンクレヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:18"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:18"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

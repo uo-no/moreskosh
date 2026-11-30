@@ -1,0 +1,37 @@
+{
+ "lemmaId": "grc:G116",
+ "lemma": "Ἀθῆναι",
+ "strong": "G116",
+ "total": 4,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アテネ（ギリシヤの町。パウロがテモテとシラスを待った所）",
+   "count": 4,
+   "refs": [
+    "ACT 17:15",
+    "ACT 17:16",
+    "ACT 18:1",
+    "1TH 3:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アテネ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 17:15"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 17:15"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

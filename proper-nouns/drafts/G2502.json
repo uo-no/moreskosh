@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2502",
+ "lemma": "Ἰωσίας",
+ "strong": "G2502",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ヨシヤ（アモンの子。バビロン移住のころにエコニヤの父。マタイの系図の王）",
+   "count": 2,
+   "refs": [
+    "MAT 1:10",
+    "MAT 1:11"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヨシヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:10"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:10"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

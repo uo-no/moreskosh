@@ -1,0 +1,60 @@
+{
+ "lemmaId": "grc:G4527",
+ "lemma": "Σαλά",
+ "strong": "G4527",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "サラ（ナアソンの子、ボアズの父。ルカの系図）",
+   "count": 1,
+   "refs": [
+    "LUK 3:32"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サラ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:32"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:32"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "サラ（カイナンの子、エベルの父。ルカの系図）",
+   "count": 1,
+   "refs": [
+    "LUK 3:35"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サラ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:35"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:35"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ルカ3:32 の位置は、マタイの系図で Σαλμών（G4533）が出る位置に当たる。サラ（女、G4564）とは別の lemmaId。"
+}

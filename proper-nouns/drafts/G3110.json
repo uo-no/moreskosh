@@ -1,0 +1,37 @@
+{
+ "lemmaId": "grc:G3110",
+ "lemma": "Μακεδών",
+ "strong": "G3110",
+ "total": 4,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "マケドニヤ人（マケドニヤの出身者。ガイオ、アリスタルコ、マケドニヤの人々）",
+   "count": 4,
+   "refs": [
+    "ACT 19:29",
+    "ACT 27:2",
+    "2CO 9:2",
+    "2CO 9:4"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "マケドニヤ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 19:29"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 19:29"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

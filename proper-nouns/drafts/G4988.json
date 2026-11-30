@@ -1,0 +1,59 @@
+{
+ "lemmaId": "grc:G4988",
+ "lemma": "Σωσθένης",
+ "strong": "G4988",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ソステネ（コリントの会堂司。ガリオの前で打たれた）",
+   "count": 1,
+   "refs": [
+    "ACT 18:17"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ソステネ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:17"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:17"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "ソステネ（Ⅰコリントの共同の差出人。「兄弟」と呼ばれる。会堂司ソステネと同じ人物かを、本文は述べない）",
+   "count": 1,
+   "refs": [
+    "1CO 1:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ソステネ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "1CO 1:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "1CO 1:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

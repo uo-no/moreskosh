@@ -1,0 +1,37 @@
+{
+ "lemmaId": "grc:G3065",
+ "lemma": "Λουκᾶς",
+ "strong": "G3065",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ルカ（愛する医者。パウロの同労者）",
+   "count": 3,
+   "refs": [
+    "COL 4:14",
+    "2TI 4:11",
+    "PHM 1:24"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ルカ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "COL 4:14"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "COL 4:14"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "コロサイ4:14（愛する医者）・Ⅱテモテ4:11（ただルカだけがわたしのもとにいる）・ピレモン24（同労者）を、同じ名の同じ人物として入れた。"
+}

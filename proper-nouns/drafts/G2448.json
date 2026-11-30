@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G2448",
+ "lemma": "Ἰούδας",
+ "strong": "G2448",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ユダ（ユダヤの地方の名。ベツレヘムのある地。その君たち・民を含む）",
+   "count": 3,
+   "refs": [
+    "MAT 2:6",
+    "LUK 1:39"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ユダ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 2:6"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 2:6"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "族長のユダ（G2455）とは別の語形。"
+}

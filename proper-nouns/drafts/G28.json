@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G28",
+ "lemma": "Ἁγάρ",
+ "strong": "G28",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ハガル（アブラハムの女奴隷。奴隷となる者を産む契約のたとえ）",
+   "count": 2,
+   "refs": [
+    "GAL 4:24",
+    "GAL 4:25"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ハガル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "GAL 4:24"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "GAL 4:24"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "lemmaId": "grc:G2060",
+ "lemma": "Ἑρμῆς",
+ "strong": "G2060",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ヘルメス（神の名。ルステラの人々がパウロをこう呼んだ）",
+   "count": 1,
+   "refs": [
+    "ACT 14:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヘルメス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 14:12"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 14:12"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "ヘルメス（ローマの信徒。パウロがよろしくと伝える）",
+   "count": 1,
+   "refs": [
+    "ROM 16:14"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヘルメス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ROM 16:14"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ROM 16:14"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G751",
+ "lemma": "Ἄρχιππος",
+ "strong": "G751",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アルキポ（パウロの戦友。「主にあって受けた務」を果たすよう励まされる）",
+   "count": 2,
+   "refs": [
+    "COL 4:17",
+    "PHM 1:2"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アルキポ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "COL 4:17"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "COL 4:17"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "コロサイ4:17 とピレモン2 を、同じ名の同じ人物として入れた。"
+}

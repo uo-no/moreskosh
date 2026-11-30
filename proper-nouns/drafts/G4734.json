@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G4734",
+ "lemma": "Στεφανᾶς",
+ "strong": "G4734",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ステパナ（コリントの人。その家の者たちはアカヤの初穂。パウロがバプテスマを授けた）",
+   "count": 3,
+   "refs": [
+    "1CO 1:16",
+    "1CO 16:15",
+    "1CO 16:17"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ステパナ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "1CO 1:16"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "1CO 16:15"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

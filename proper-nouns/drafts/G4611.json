@@ -1,0 +1,71 @@
+{
+ "lemmaId": "grc:G4611",
+ "lemma": "Σιλωάμ",
+ "strong": "G4611",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "シロアムの池（盲人が行って目を洗った所）",
+   "count": 2,
+   "refs": [
+    "JHN 9:7",
+    "JHN 9:11"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "シロアム",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "JHN 9:7"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "JHN 9:7"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "「シロアムの塔」（倒れて十八人が死んだとされる塔の名）",
+   "count": 1,
+   "refs": [
+    "LUK 13:4"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "シロアム",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 13:4"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 13:4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "flagged": [
+  {
+   "refs": [
+    "LUK 13:4"
+   ],
+   "assigned_to": [
+    "2"
+   ],
+   "reason_ja": "塔の名の中の名。ヨハネ9章の池と同じ「シロアム」に由来するかを本文は述べない（別の対象に入れた）"
+  }
+ ]
+}

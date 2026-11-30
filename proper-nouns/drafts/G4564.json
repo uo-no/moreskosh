@@ -1,0 +1,37 @@
+{
+ "lemmaId": "grc:G4564",
+ "lemma": "Σάρρα",
+ "strong": "G4564",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "サラ（アブラハムの妻。年老いて子を宿した）",
+   "count": 3,
+   "refs": [
+    "ROM 9:9",
+    "HEB 11:11",
+    "1PE 3:6"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サラ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ROM 9:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ROM 9:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ルカ3:35 などの系図の「サラ」は Σαλά（G4527）。"
+}

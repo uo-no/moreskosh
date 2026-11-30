@@ -1,0 +1,22 @@
+{
+ "lemmaId": "grc:G2581",
+ "lemma": "Καναναῖος",
+ "strong": "G2581",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "カナナイオス（十二弟子のシモンにつく呼び名）",
+   "count": 2,
+   "refs": [
+    "MAT 10:4",
+    "MRK 3:18"
+   ],
+   "variants": {
+    "ja": []
+   }
+  }
+ ],
+ "note_ja": "「熱心党のシモン」の形で出る（口語訳は「熱心党」と訳す）。名の形そのものは訳文に出ない。"
+}

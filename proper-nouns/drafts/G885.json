@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G885",
+ "lemma": "Ἀχίμ",
+ "strong": "G885",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アキム（サドクの子、エリウデの父。マタイの系図）",
+   "count": 2,
+   "refs": [
+    "MAT 1:14"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アキム",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:14"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:14"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

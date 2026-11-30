@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2203",
+ "lemma": "Ζεύς",
+ "strong": "G2203",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ゼウス（神の名。ルステラの人々がバルナバをこう呼んだ。その神殿がある）",
+   "count": 2,
+   "refs": [
+    "ACT 14:12",
+    "ACT 14:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ゼウス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 14:12"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 14:12"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

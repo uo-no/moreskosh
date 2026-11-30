@@ -1,0 +1,37 @@
+{
+ "lemmaId": "grc:G1053",
+ "lemma": "Γαλατία",
+ "strong": "G1053",
+ "total": 4,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ガラテヤ（小アジア中部の地方。諸教会がある）",
+   "count": 4,
+   "refs": [
+    "1CO 16:1",
+    "GAL 1:2",
+    "2TI 4:10",
+    "1PE 1:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ガラテヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "1CO 16:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "1CO 16:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

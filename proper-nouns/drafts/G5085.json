@@ -1,0 +1,60 @@
+{
+ "lemmaId": "grc:G5085",
+ "lemma": "Τιβεριάς",
+ "strong": "G5085",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "テベリヤ（ガリラヤの海べの町。小舟がそこからきた）",
+   "count": 1,
+   "refs": [
+    "JHN 6:23"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "テベリヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "JHN 6:23"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "JHN 6:23"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "テベリヤ湖（ガリラヤの海の別の呼び名）",
+   "count": 2,
+   "refs": [
+    "JHN 6:1",
+    "JHN 21:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "テベリヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "JHN 6:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "JHN 6:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

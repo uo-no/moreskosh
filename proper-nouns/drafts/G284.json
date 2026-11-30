@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G284",
+ "lemma": "Ἀμιναδάβ",
+ "strong": "G284",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アミナダブ（ナアソンの父。マタイ・ルカの系図に出る）",
+   "count": 3,
+   "refs": [
+    "MAT 1:4",
+    "LUK 3:33"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アミナダブ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:4"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

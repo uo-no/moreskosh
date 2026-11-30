@@ -1,0 +1,37 @@
+{
+ "lemmaId": "grc:G4252",
+ "lemma": "Πρίσκιλλα",
+ "strong": "G4252",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "プリスキラ（アクラの妻。ローマから来たユダヤ人。パウロの同労者）",
+   "count": 3,
+   "refs": [
+    "ACT 18:2",
+    "ACT 18:18",
+    "ACT 18:26"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "プリスキラ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:2"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "Πρίσκα（G4251）は同じ名の別形。項目は統合しない。"
+}

@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2241",
+ "lemma": "ἠλί",
+ "strong": "G2241",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エリ（「わが神」の意の呼びかけ。イエスが十字架の上で叫んだ言葉の中の語）",
+   "count": 2,
+   "refs": [
+    "MAT 27:46"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エリ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 27:46"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 27:46"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "マタイ27:46 の「エリ、エリ、レマ、サバクタニ」の中の「エリ」2回。"
+}

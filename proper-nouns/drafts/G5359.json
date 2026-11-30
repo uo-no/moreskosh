@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G5359",
+ "lemma": "Φιλαδέλφεια",
+ "strong": "G5359",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ヒラデルヒヤ（アジヤの町。七つの教会の一つがある）",
+   "count": 2,
+   "refs": [
+    "REV 1:11",
+    "REV 3:7"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヒラデルヒヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "REV 1:11"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "REV 1:11"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

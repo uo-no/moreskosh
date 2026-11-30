@@ -1,0 +1,60 @@
+{
+ "lemmaId": "grc:G4528",
+ "lemma": "Σαλαθιήλ",
+ "strong": "G4528",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "サラテル（エコニヤの子、ゾロバベルの父。マタイの系図）",
+   "count": 2,
+   "refs": [
+    "MAT 1:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サラテル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:12"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:12"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "サラテル（ネリの子、ゾロバベルの父。ルカの系図）",
+   "count": 1,
+   "refs": [
+    "LUK 3:27"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サラテル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:27"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:27"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "マタイとルカでサラテルの父が異なる（エコニヤ／ネリ）ため分けた。同じ人物かは本文が述べない。"
+}

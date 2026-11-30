@@ -1,0 +1,61 @@
+{
+ "lemmaId": "grc:G2804",
+ "lemma": "Κλαύδιος",
+ "strong": "G2804",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "クラウデオ帝（ローマ皇帝。ユダヤ人にローマからの退去を命じた）",
+   "count": 2,
+   "refs": [
+    "ACT 11:28",
+    "ACT 18:2"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クラウデオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 11:28"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 11:28"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "クラウデオ・ルシヤ（千卒長。パウロについての書面を総督ペリクスに送った）",
+   "count": 1,
+   "refs": [
+    "ACT 23:26"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クラウデオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 23:26"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 23:26"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "「帝」は称号の訳。名の形だけを variants に入れてある。"
+}

@@ -1,0 +1,59 @@
+{
+ "lemmaId": "grc:G7",
+ "lemma": "Ἀβιά",
+ "strong": "G7",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アビヤ（レハベアムの子、アサの父。マタイの系図の王）",
+   "count": 2,
+   "refs": [
+    "MAT 1:7"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アビヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:7"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:7"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "アビヤの組（祭司ザカリヤが属した祭司の組の名）",
+   "count": 1,
+   "refs": [
+    "LUK 1:5"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アビヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 1:5"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 1:5"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

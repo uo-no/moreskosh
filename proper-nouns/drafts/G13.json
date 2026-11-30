@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G13",
+ "lemma": "Ἅγαβος",
+ "strong": "G13",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アガボ（預言者。飢饉を預言し、パウロの捕縛を示した）",
+   "count": 2,
+   "refs": [
+    "ACT 11:28",
+    "ACT 21:10"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アガボ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 11:28"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 11:28"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

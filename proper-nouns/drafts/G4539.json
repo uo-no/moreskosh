@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G4539",
+ "lemma": "Σαλώμη",
+ "strong": "G4539",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "サロメ（イエスの死と墓の場面にいた女性）",
+   "count": 2,
+   "refs": [
+    "MRK 15:40",
+    "MRK 16:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サロメ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MRK 15:40"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MRK 15:40"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

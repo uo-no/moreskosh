@@ -1,0 +1,37 @@
+{
+ "lemmaId": "grc:G452",
+ "lemma": "Ἅννας",
+ "strong": "G452",
+ "total": 4,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アンナス（大祭司。イエスが最初に連れて行かれた先）",
+   "count": 4,
+   "refs": [
+    "LUK 3:2",
+    "JHN 18:13",
+    "JHN 18:24",
+    "ACT 4:6"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アンナス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:2"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

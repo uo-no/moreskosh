@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G1059",
+ "lemma": "Γαμαλιήλ",
+ "strong": "G1059",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ガマリエル（パリサイ人の律法学者。議会で尊敬されていた。パウロが教えを受けた）",
+   "count": 2,
+   "refs": [
+    "ACT 5:34",
+    "ACT 22:3"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ガマリエル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 5:34"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 5:34"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "使徒5:34 と 22:3 を、同じ名の同じ人物として入れた。"
+}
