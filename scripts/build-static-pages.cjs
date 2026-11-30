@@ -56,14 +56,6 @@ for (const lang of LANGS) {
   }
 }
 
-/* Abbott-Smith（CRLF の TSV。strong 列は数値文字列。重複番号あり） */
-const asRows = fs.readFileSync(path.join(PUB, 'assets/data/abbott-smith.tsv'), 'utf8').split('\r\n').slice(1).filter(Boolean).map((l) => l.split('\t'));
-const asByStrong = new Map();
-for (const r of asRows) {
-  if (!asByStrong.has(r[0])) asByStrong.set(r[0], []);
-  asByStrong.get(r[0]).push({ lemma: r[1], en: r[2], es: r[5] || '' });
-}
-
 /* ───────── 語の集合 ───────── */
 /* 語ページ：NGSD の index の全見出し語。章ページの頻出語：CHAPTER_WORDS。 */
 const strongKey = (s) => { const m = /^G(\d+)(.*)$/.exec(s); return [Number(m[1]), m[2]]; };
@@ -181,8 +173,7 @@ const T = {
   ja: {
     siteName: 'Bible Green', htmlLang: 'ja',
     wordTitle: (lemma, g, tr) => `${lemma}（${g}）ギリシャ語新約の語｜Bible Green`.replace('（）', ''),
-    freq: '新約での出現', freqUnit: '回', senses: '語義（NTSDB）', dict: 'Abbott-Smith 辞書本文（引用）',
-    dictNote: '原典の英語のまま掲載しています。', forms: '出現形', formsMore: (n) => `ほか ${n} 形`,
+    freq: '新約での出現', freqUnit: '回', senses: '語義（NTSDB）', forms: '出現形', formsMore: (n) => `ほか ${n} 形`,
     readVerse: (bk, c, v) => `${bk} ${c}:${v} をアプリで読む`, allUses: 'この語の用例をすべて見る（Greekn）',
     readChapter: 'この章をアプリで読む', prev: '前の章', next: '次の章', chapterWords: 'この章の頻出語',
     chapterHead: (bk, c) => `${bk} ${c}章`, verseLabel: (v) => `${v}節`, greekLabel: 'ギリシャ語', tr: { JA1955: '口語訳' },
@@ -194,8 +185,7 @@ const T = {
   },
   en: {
     siteName: 'Bible Green', htmlLang: 'en',
-    freq: 'Occurrences in the New Testament', freqUnit: '', senses: 'Senses (NTSDB)', dict: 'Abbott-Smith dictionary entry (quoted)',
-    dictNote: '', forms: 'Forms in the text', formsMore: (n) => `and ${n} more forms`,
+    freq: 'Occurrences in the New Testament', freqUnit: '', senses: 'Senses (NTSDB)', forms: 'Forms in the text', formsMore: (n) => `and ${n} more forms`,
     readVerse: (bk, c, v) => `Read ${bk} ${c}:${v} in the app`, allUses: 'See every use of this word (Greekn)',
     readChapter: 'Read this chapter in the app', prev: 'Previous chapter', next: 'Next chapter', chapterWords: 'Frequent words in this chapter',
     chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Greek', credits: 'Sources', home: 'Bible Green',
@@ -207,8 +197,7 @@ const T = {
   },
   es: {
     siteName: 'Bible Green', htmlLang: 'es',
-    freq: 'Apariciones en el Nuevo Testamento', freqUnit: '', senses: 'Acepciones (NTSDB)', dict: 'Artículo del diccionario Abbott-Smith (cita)',
-    dictNote: '', forms: 'Formas en el texto', formsMore: (n) => `y ${n} formas más`,
+    freq: 'Apariciones en el Nuevo Testamento', freqUnit: '', senses: 'Acepciones (NTSDB)', forms: 'Formas en el texto', formsMore: (n) => `y ${n} formas más`,
     readVerse: (bk, c, v) => `Leer ${bk} ${c}:${v} en la aplicación`, allUses: 'Ver todos los usos de esta palabra (Greekn)',
     readChapter: 'Leer este capítulo en la aplicación', prev: 'Capítulo anterior', next: 'Capítulo siguiente', chapterWords: 'Palabras frecuentes en este capítulo',
     chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Griego', credits: 'Fuentes', home: 'Bible Green',
@@ -266,7 +255,7 @@ function attestText(lang, layers) {
 }
 
 /* ───────── 語データの組み立て ───────── */
-const omitted = { abbott: { ja: [], en: [], es: [] }, senseExamples: [], langFallback: [] };
+const omitted = { senseExamples: [], langFallback: [] };
 function lemmaOf(rep) {
   const e = igsdByStrong.get(rep);
   if (e) return nfc(e.lemma);
@@ -334,16 +323,6 @@ const readLemma = (s) => readJson('assets/data/igsd/lemmas/' + s + '.json');
 const files = new Map(); // 絶対パス → 内容
 const stats = { wordFiles: 0, chapterFiles: 0, perLang: { ja: 0, en: 0, es: 0 } };
 
-const loose = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-function abbottTexts(lang, strong, lemma) {
-  const m = /^G(\d+)(.*)$/.exec(strong);
-  const rowsAll = asByStrong.get(m[1]) || [];
-  const exact = rowsAll.filter((r) => nfc(r.lemma) === lemma);
-  const near = exact.length ? exact : rowsAll.filter((r) => loose(r.lemma) === loose(lemma));
-  /* 素の番号は現行どおり番号の項目を引用する。a 番号・複合番号は番号部分が別の語のことがあるので、見出し語が一致する項目だけ。 */
-  const rows = near.length ? near : (m[2] ? [] : rowsAll);
-  return rows.map((r) => (lang === 'es' ? r.es : r.en)).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
-}
 function exampleItem(lang, x) {
   const t = T[lang];
   const vt = (trans[lang][x.book + ' ' + x.ch] || {})[String(x.v)];
@@ -393,12 +372,6 @@ function buildWord(lang, rep) {
     .sort((x, y) => y.n - x.n || (x.form < y.form ? -1 : x.form > y.form ? 1 : x.lab < y.lab ? -1 : 1));
   const shown = formRows.slice(0, 40);
   parts.push(`<section><h2>${t.forms}</h2><ul class="sp-forms">${shown.map((f) => `<li><span class="sp-greek" lang="grc">${esc(f.form)}</span>${f.lab ? ` — ${esc(f.lab)}` : ''} <span class="sp-cnt">${f.n.toLocaleString('en-US')}</span></li>`).join('')}</ul>${formRows.length > shown.length ? `<p class="sp-note">${esc(t.formsMore(formRows.length - shown.length))}</p>` : ''}</section>`);
-
-  // Abbott-Smith（引用。語義の根拠には使わない）
-  const texts = abbottTexts(lang, rep, lemma);
-  if (texts.length) {
-    parts.push(`<section><h2>${t.dict}</h2>${t.dictNote ? `<p class="sp-note">${esc(t.dictNote)}</p>` : ''}${texts.map((x) => `<p class="sp-dict" lang="${lang === 'es' ? 'es' : 'en'}">${esc(x)}</p>`).join('')}</section>`);
-  } else omitted.abbott[lang].push(rep);
 
   parts.push(`<p class="sp-bridge"><a href="/${lang}/search/${encodeURIComponent(lemma)}">${esc(t.allUses)}</a></p>`);
 
@@ -506,8 +479,6 @@ console.log(JSON.stringify({
   wordFiles: stats.wordFiles, chapterFiles: stats.chapterFiles, totalHtml: total, perLang: stats.perLang,
   sitemapUrls: total, changedFiles: changed, removed, check: CHECK, ms,
   omitted: {
-    abbottMissing: Object.fromEntries(LANGS.map((l) => [l, omitted.abbott[l].length])),
-    abbottMissingList: omitted.abbott.ja,
     senseWithoutExamples: omitted.senseExamples.length, langFallbackToJa: omitted.langFallback.length,
   },
 }, null, 1));
