@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G2958",
+ "lemma": "Κυρήνιος",
+ "strong": "G2958",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "クレニオ（シリヤの総督。人口調査が行われた時の）",
+   "count": 1,
+   "refs": [
+    "LUK 2:2"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クレニオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 2:2"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 2:2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

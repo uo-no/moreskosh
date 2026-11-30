@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G3099",
+ "lemma": "Μαδιάμ",
+ "strong": "G3099",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ミデアン（モーセが逃げて身を寄せた地）",
+   "count": 1,
+   "refs": [
+    "ACT 7:29"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ミデアン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 7:29"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 7:29"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

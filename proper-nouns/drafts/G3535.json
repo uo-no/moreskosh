@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G3535",
+ "lemma": "Νινευίτης",
+ "strong": "G3535",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ニネベの人々（ルカ11:32。ヨナの宣教によって悔い改めた）",
+   "count": 1,
+   "refs": [
+    "LUK 11:32"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ニネベ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 11:32"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 11:32"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "Νινευίτης（G3536）にも、同じ名がマタイ12:41・ルカ11:30 で出る。"
+}

@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G4581",
+ "lemma": "Σελεύκεια",
+ "strong": "G4581",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "セルキヤ（パウロとバルナバがくだった港）",
+   "count": 1,
+   "refs": [
+    "ACT 13:4"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "セルキヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 13:4"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

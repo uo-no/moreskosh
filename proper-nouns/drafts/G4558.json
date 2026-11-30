@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G4558",
+ "lemma": "Σάρεπτα",
+ "strong": "G4558",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "サレプタ（シドンの地のやもめがいた町。エリヤがつかわされた）",
+   "count": 1,
+   "refs": [
+    "LUK 4:26"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サレプタ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 4:26"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 4:26"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

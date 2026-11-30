@@ -1,0 +1,45 @@
+{
+ "lemmaId": "grc:G2403",
+ "lemma": "Ἰεζάβελ",
+ "strong": "G2403",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "イゼベル（テアテラの教会が許している女につけられる名。黙示録2:20）",
+   "count": 1,
+   "refs": [
+    "REV 2:20"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "イゼベル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "REV 2:20"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "REV 2:20"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "flagged": [
+  {
+   "refs": [
+    "REV 2:20"
+   ],
+   "assigned_to": [
+    "1"
+   ],
+   "reason_ja": "「あのイゼベルという女」。旧約の王妃イゼベルを指すのか、その名でたとえられるテアテラの女を指すのかを本文は決めない（呼び名として入れた）"
+  }
+ ]
+}

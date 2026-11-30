@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G3963",
+ "lemma": "Πάτμος",
+ "strong": "G3963",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "パトモス（ヨハネがいた島）",
+   "count": 1,
+   "refs": [
+    "REV 1:9"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "パトモス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "REV 1:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "REV 1:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G3416",
+ "lemma": "Μνάσων",
+ "strong": "G3416",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "マナソン（クプロ人。古くからの弟子。パウロ一行を家に泊めた）",
+   "count": 1,
+   "refs": [
+    "ACT 21:16"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "マナソン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 21:16"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 21:16"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "Κύπριος（G2953）の「クプロ人マナソン」と同じ人物。別の語形のため項目は統合しない。"
+}

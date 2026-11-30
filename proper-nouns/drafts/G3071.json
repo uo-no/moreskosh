@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G3071",
+ "lemma": "Λυκαονία",
+ "strong": "G3071",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ルカオニヤ（その町々へ、パウロとバルナバが逃れた）",
+   "count": 1,
+   "refs": [
+    "ACT 14:6"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ルカオニヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 14:6"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 14:6"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

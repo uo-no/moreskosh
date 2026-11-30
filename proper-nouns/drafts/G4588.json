@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G4588",
+ "lemma": "Σέργιος",
+ "strong": "G4588",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "セルギオ（地方総督セルギオ・パウロの名の一部）",
+   "count": 1,
+   "refs": [
+    "ACT 13:7"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "セルギオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 13:7"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:7"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "総督は使徒13:7 で「セルギオ・パウロ」と呼ばれる。パウロ（G3972）の同定の項参照。"
+}

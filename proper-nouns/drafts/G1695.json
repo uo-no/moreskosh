@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G1695",
+ "lemma": "Ἐμμαοῦς",
+ "strong": "G1695",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エマオ（エルサレムから七マイルほどの村）",
+   "count": 1,
+   "refs": [
+    "LUK 24:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エマオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 24:13"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 24:13"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

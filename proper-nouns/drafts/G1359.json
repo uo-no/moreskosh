@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G1359",
+ "lemma": "Διόσκουροι",
+ "strong": "G1359",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "デオスクリ（アレキサンドリヤの舟の船飾り・号の名）",
+   "count": 1,
+   "refs": [
+    "ACT 28:11"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "デオスクリ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 28:11"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 28:11"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

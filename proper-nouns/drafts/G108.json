@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G108",
+ "lemma": "Ἄζωτος",
+ "strong": "G108",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アゾト（ピリポが姿をあらわした町）",
+   "count": 1,
+   "refs": [
+    "ACT 8:40"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アゾト",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 8:40"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 8:40"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

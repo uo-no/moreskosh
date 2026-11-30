@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G3497",
+ "lemma": "Ναιμάν",
+ "strong": "G3497",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ナアマン（シリヤの人。らい病をきよめられた）",
+   "count": 1,
+   "refs": [
+    "LUK 4:27"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ナアマン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 4:27"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 4:27"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

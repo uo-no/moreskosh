@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G4479",
+ "lemma": "Ῥεβέκκα",
+ "strong": "G4479",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "リベカ（イサクによって受胎した）",
+   "count": 1,
+   "refs": [
+    "ROM 9:10"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "リベカ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ROM 9:10"
+       }
+      ]
+     },
+     {
+      "form": "レベカ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ROM 9:10"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

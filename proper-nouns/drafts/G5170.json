@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G5170",
+ "lemma": "Τρύφαινα",
+ "strong": "G5170",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ツルパナ（主にあって労苦しているローマの信徒）",
+   "count": 1,
+   "refs": [
+    "ROM 16:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ツルパナ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ROM 16:12"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ROM 16:12"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

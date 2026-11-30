@@ -1,0 +1,46 @@
+{
+ "lemmaId": "grc:G2832",
+ "lemma": "Κλωπᾶς",
+ "strong": "G2832",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "クロパ（十字架のそばにいたマリヤとの関係で名の出る人）",
+   "count": 1,
+   "refs": [
+    "JHN 19:25"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クロパ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "JHN 19:25"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "JHN 19:25"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ルカ24:18 のクレオパ（G2810）と同じ人物かを、本文は述べない。",
+ "flagged": [
+  {
+   "refs": [
+    "JHN 19:25"
+   ],
+   "assigned_to": [
+    "1"
+   ],
+   "reason_ja": "本文は「クロパのマリヤ」（マリヤにクロパの属格がつく形）で、クロパとマリヤの関係（妻・母・娘など）を述べない"
+  }
+ ]
+}

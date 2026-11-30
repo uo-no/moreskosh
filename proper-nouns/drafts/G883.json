@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G883",
+ "lemma": "Ἀχαϊκός",
+ "strong": "G883",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アカイコ（ステパナ、ポルトナトと共にパウロのもとへきた者）",
+   "count": 1,
+   "refs": [
+    "1CO 16:17"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アカイコ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "1CO 16:17"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "1CO 16:17"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

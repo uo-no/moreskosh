@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G4986",
+ "lemma": "Σώπατρος",
+ "strong": "G4986",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ソパテロ（プロの子。パウロの同行者の一人）",
+   "count": 1,
+   "refs": [
+    "ACT 20:4"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ソパテロ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 20:4"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 20:4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

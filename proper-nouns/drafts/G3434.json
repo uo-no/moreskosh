@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G3434",
+ "lemma": "Μολόχ",
+ "strong": "G3434",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "モロク（その幕屋が担ぎ回された神。使徒7:43）",
+   "count": 1,
+   "refs": [
+    "ACT 7:43"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "モロク",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 7:43"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 7:43"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
