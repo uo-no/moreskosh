@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /* proper-nouns/target-list.json を作る（キュー #412 指示1）。
-   public/bible_data/nt の type=proper トークンを lemmaId 単位で数える。仕様の実測値（540レンマ・4,626トークン、
-   頻度帯ごとの内訳）と一致しなければ書かずに exit 1。
+   public/bible_data/nt の type=proper トークンを lemmaId 単位で数える。lib.cjs の EXCLUDED（同定の対象から外したもの）は数えない。
+   仕様の実測値（539レンマ・4,625トークン、頻度帯ごとの内訳。#432 で πατήρ〈G3962〉を除外する前は540・4,626）と一致しなければ書かずに exit 1。
    実行: node proper-nouns/tools/build-target-list.cjs [--check] */
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { ROOT, collectProper, summarize, band } = require('./lib.cjs');
+const { ROOT, collectProper, summarize, band, EXCLUDED } = require('./lib.cjs');
 
-const EXPECT = { lemmas: 540, tokens: 4626, bands: { '20+': [33, 3169], '10-19': [33, 426], '5-9': [50, 340], '2-4': [172, 439], '1': [252, 252] } };
+const EXPECT = { lemmas: 539, tokens: 4625, bands: { '20+': [33, 3169], '10-19': [33, 426], '5-9': [50, 340], '2-4': [172, 439], '1': [251, 251] } };
 
 const byId = collectProper();
 const list = [...byId.entries()].map(([id, toks]) => summarize(id, toks));
@@ -34,6 +34,7 @@ const out = {
   counted_by: 'lemmaId',
   totals: { lemmas: list.length, tokens, bands },
   pilot: 'band 20+（33レンマ）',
+  excluded: Object.entries(EXCLUDED).map(([lemmaId, x]) => ({ lemmaId, refs: x.refs, reason_ja: x.reason_ja })),
   items: list.map((e) => ({ lemmaId: e.lemmaId, lemma: e.lemma, ...(e.forms.length > 1 ? { forms: e.forms } : {}), strong: e.strong, total: e.total, band: e.band })),
 };
 const json = JSON.stringify(out, null, 1) + '\n';

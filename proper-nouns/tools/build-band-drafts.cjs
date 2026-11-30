@@ -11,7 +11,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { ROOT, collectProper, summarize } = require('./lib.cjs');
+const { ROOT, collectProper, summarize, band: bandOf, EXCLUDED } = require('./lib.cjs');
 const R = require('./renderings-ja.cjs');
 
 const BAND = process.argv[2];
@@ -24,16 +24,29 @@ const fileOf = (lemmaId) => lemmaId.replace(/^grc:/, '') + '.json';
 const EXPECT = target.totals.bands[BAND];
 
 /* 着手時の確認：target-list の帯が、指示の件数（レンマ数・トークン数）と一致するか */
-const BRIEF = { '10-19': [33, 426], '5-9': [50, 340], '2-4': [172, 439], '1': [252, 252] }[BAND];
+/* 帯 1 は #424 では 252 だったが、#432 で πατήρ（G3962）を同定の対象から外して 251 */
+const BRIEF = { '10-19': [33, 426], '5-9': [50, 340], '2-4': [172, 439], '1': [251, 251] }[BAND];
 const bandTokens = items.reduce((s, e) => s + e.total, 0);
 if (items.length !== BRIEF[0] || bandTokens !== BRIEF[1] || EXPECT.lemmas !== BRIEF[0] || EXPECT.tokens !== BRIEF[1]) {
   console.error(`STOP: 帯 ${BAND} は指示（${BRIEF[0]}レンマ・${BRIEF[1]}トークン）と target-list（${items.length}レンマ・${bandTokens}トークン）が合わない`);
   process.exit(1);
 }
 
+/* 同定の対象から外したもの（lib.cjs の EXCLUDED）のうち、この帯の頻度にあたるもの。drafts/ に status: "excluded" と理由を書く */
+const allProper = collectProper({ includeExcluded: true });
+const excludedHere = Object.entries(EXCLUDED).filter(([id]) => bandOf(allProper.get(id).length) === BAND).map(([id, x]) => {
+  const sum = summarize(id, allProper.get(id));
+  return [id, { lemmaId: id, lemma: sum.lemma, ...(sum.forms.length > 1 ? { forms: sum.forms } : {}), strong: sum.strong, total: sum.total, status: 'excluded', refs: x.refs, reason_ja: x.reason_ja }];
+});
+
 if (process.argv.includes('--check')) {
   const byIdC = collectProper();
   let bad = 0;
+  for (const [id, rec] of excludedHere) {
+    const f = path.join(DRAFTS, fileOf(id));
+    const d = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
+    if (!d || JSON.stringify(d) !== JSON.stringify(rec) || bandIds.includes(id)) { console.log(`NG ${id}: 除外の記録が再生成結果と異なる（または対象リストに残っている）`); bad++; }
+  }
   for (const id of bandIds) {
     const f = path.join(DRAFTS, fileOf(id));
     if (!fs.existsSync(f)) { console.log(`NG ${id}: ファイルがない`); bad++; continue; }
@@ -48,7 +61,7 @@ if (process.argv.includes('--check')) {
     if (!ok) { console.log(`NG ${id.padEnd(10)} ${d.lemma}\ttotal=${d.total} sum=${sum} tokens=${toks.length} roles=${rolesOk} refs=${refsOk}`); bad++; }
   }
   const files = new Set(bandIds.map(fileOf));
-  console.log(bad ? `CHECK ${BAND}: ${bad} 件 NG` : `CHECK ${BAND}: ${bandIds.length} レンマ・${bandTokens} トークンすべて、count 合計＝total＝本文のトークン数（役割の内訳も合計＝人物の count、refs は本文の節と一致）`);
+  console.log(bad ? `CHECK ${BAND}: ${bad} 件 NG` : `CHECK ${BAND}: ${bandIds.length} レンマ・${bandTokens} トークンすべて、count 合計＝total＝本文のトークン数（役割の内訳も合計＝人物の count、refs は本文の節と一致）` + (excludedHere.length ? `。除外 ${excludedHere.length} 件（${excludedHere.map(([id]) => id).join('、')}）の記録も一致` : ''));
   process.exit(bad ? 1 : 0);
 }
 
@@ -227,8 +240,9 @@ for (const lemmaId of bandIds) {
   report.push(`${lemmaId.padEnd(10)} ${sum.lemma}\ttotal=${total}\tids=${identifications.length}\tflags=${flagged.length}`);
 }
 for (const k of Object.keys(J)) if (!bandIds.includes(k)) errs.push(`${k}: 判断表にあるが帯 ${BAND} の対象ではない`);
+for (const [id] of excludedHere) if (bandIds.includes(id)) errs.push(`${id}: 除外したのに対象リストに残っている`);
 if (errs.length) { console.error('ERROR（ドラフトは書いていない）\n' + errs.join('\n')); process.exit(1); }
-for (const [id, d] of outputs) fs.writeFileSync(path.join(DRAFTS, fileOf(id)), JSON.stringify(d, null, 1) + '\n');
+for (const [id, d] of [...outputs, ...excludedHere]) fs.writeFileSync(path.join(DRAFTS, fileOf(id)), JSON.stringify(d, null, 1) + '\n');
 console.log(report.join('\n'));
 if (process.argv.includes('--show-derived')) console.log('自動導出した表記候補:\n  ' + derivedLog.join('\n  '));
 if (renderMiss.length) console.log(`表記を確認できなかった同定: ${renderMiss.length} 件\n  ` + renderMiss.join('\n  '));
