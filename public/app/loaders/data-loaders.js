@@ -42,19 +42,40 @@ function _ensureSemanticData() {
    収録語では Abbott-Smith 本文の節を出さず、NTSDB の語のページへの導線に置き換える（検索ツールと同じ形）。
    未収録語・取得失敗は false（Abbott-Smith 表示を現状維持＝表示が空にならない）。 */
 const _ntsdbMembership = new Map();
-function ntsdbHasEntry(lemmaId) {
-    const digits = String(lemmaId || '').replace(/^grc:G/i, '');
-    if (!/^\d+[a-z]?$/i.test(digits)) return Promise.resolve(false);
-    if (!_ntsdbMembership.has(digits)) {
-        _ntsdbMembership.set(digits, fetch('../assets/data/igsd/lemmas/G' + digits + '.json')
+/* #430: 統合された別名の Strong（例 G2076・G1511 → 正規 G2258）は固有の lemmas ファイルを持たない。
+   igsd/strong-alias.json（index.json の strongs から scripts/build-igsd-alias.cjs が導出）で正規番号に解決してから判定する。
+   取得失敗は空の表として扱う（従来どおり別名は未収録＝Abbott-Smith 表示を現状維持）。 */
+let _ntsdbAliasMap = {};
+let _ntsdbAliasPromise = null;
+function _ntsdbLoadAliases() {
+    if (!_ntsdbAliasPromise) {
+        _ntsdbAliasPromise = fetch('../assets/data/igsd/strong-alias.json')
             .then(r => (r.ok ? r.json() : null))
-            .then(d => !!(d && d.lemmaId === 'grc:G' + digits))
-            .catch(() => false));
+            .then(d => { _ntsdbAliasMap = (d && d.aliases && typeof d.aliases === 'object') ? d.aliases : {}; })
+            .catch(() => { _ntsdbAliasMap = {}; });
     }
-    return _ntsdbMembership.get(digits);
+    return _ntsdbAliasPromise;
+}
+/* 正規の Strong 数字部（先頭 G なし）。別名でなければ入力の数字部そのまま。ntsdbHasEntry の完了後に使う */
+function _ntsdbCanonicalDigits(lemmaId) {
+    const digits = String(lemmaId || '').replace(/^grc:G/i, '');
+    return Object.prototype.hasOwnProperty.call(_ntsdbAliasMap, 'G' + digits) ? _ntsdbAliasMap['G' + digits].slice(1) : digits;
+}
+function ntsdbHasEntry(lemmaId) {
+    const raw = String(lemmaId || '').replace(/^grc:G/i, '');
+    if (!/^\d+[a-z]?$/i.test(raw)) return Promise.resolve(false);
+    if (!_ntsdbMembership.has(raw)) {
+        _ntsdbMembership.set(raw, _ntsdbLoadAliases().then(() => {
+            const digits = _ntsdbCanonicalDigits(raw);
+            return fetch('../assets/data/igsd/lemmas/G' + digits + '.json')
+                .then(r => (r.ok ? r.json() : null))
+                .then(d => !!(d && d.lemmaId === 'grc:G' + digits));
+        }).catch(() => false));
+    }
+    return _ntsdbMembership.get(raw);
 }
 function ntsdbWordLinkHTML(lemmaId) {
-    const digits = String(lemmaId || '').replace(/^grc:G/i, '');
+    const digits = _ntsdbCanonicalDigits(lemmaId);
     const lang = (window.I18N && ['ja', 'en', 'es'].includes(I18N.lang)) ? I18N.lang : 'en';
     return `<a class="rn-ntsdb-word-link" href="/${lang}/word/G${digits}/">${_T('panel.openWordPage', '語のページを見る ›')}</a>`;
 }
