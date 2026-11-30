@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-27",
+ "generated": "2026-11-28",
  "scope": "final",
  "note": "編者の確定待ちリスト。UI・公開索引から参照しない",
  "candidates": [
@@ -70,7 +70,7 @@
    "source": "def"
   },
   {
-   "candidate": "20:7 の",
+   "candidate": "20:7 に見られる",
    "strong": "G740",
    "sense": "3",
    "source": "def"
@@ -154,7 +154,7 @@
    "source": "def"
   },
   {
-   "candidate": "ACT 25:16 の弁明の機会",
+   "candidate": "ACT 25:16 の弁明する機会",
    "strong": "G5117",
    "sense": "2",
    "source": "def"
@@ -337,12 +337,6 @@
    "candidate": "MAT 23:37 などの",
    "strong": "G5043",
    "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "MAT 25:15 の「めいめいの能力に応じて」など",
-   "strong": "G1411",
-   "sense": "4",
    "source": "def"
   },
   {
@@ -534,7 +528,7 @@
    "source": "def"
   },
   {
-   "candidate": "「〜がある＝〜を持っている」を表す働き",
+   "candidate": "「〜がある＝〜を持っている」を表すこと",
    "strong": "G2258",
    "sense": "5",
    "source": "def"
@@ -570,7 +564,7 @@
    "source": "def"
   },
   {
-   "candidate": "「〜できる」「〜するものを持っている」「〜せざるを得ない」を表す働き",
+   "candidate": "「〜できる」「〜するものを持っている」「〜せざるを得ない」を表す",
    "strong": "G2192",
    "sense": "7",
    "source": "def"
@@ -624,13 +618,13 @@
    "source": "def"
   },
   {
-   "candidate": "「〜の状態にある」を表す自動詞的な働き",
+   "candidate": "「〜の状態にある」を表す自動詞的用法",
    "strong": "G2192",
    "sense": "8",
    "source": "def"
   },
   {
-   "candidate": "「〜以外のもの」を示す働き",
+   "candidate": "「〜以外のもの」を示す用法",
    "strong": "G235",
    "sense": "5",
    "source": "def"
@@ -2178,7 +2172,7 @@
    "source": "def"
   },
   {
-   "candidate": "あるいは考えや歩みが誤る",
+   "candidate": "あるいは考えや歩みが誤った方向に進む",
    "strong": "G4105",
    "sense": "2",
    "source": "def"
@@ -2196,7 +2190,7 @@
    "source": "def"
   },
   {
-   "candidate": "あるいは試練に遭わせる",
+   "candidate": "あるいは試練を与える",
    "strong": "G3985",
    "sense": "1",
    "source": "def"
@@ -2223,12 +2217,6 @@
    "candidate": "あるいは関わらないままであることを述べる",
    "strong": "G5565",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "あること",
-   "strong": "G1519",
-   "sense": "4",
    "source": "def"
   },
   {
@@ -2376,7 +2364,7 @@
    "source": "def"
   },
   {
-   "candidate": "ある人に向けて伝え報せる",
+   "candidate": "ある人に向けて伝え知らせる",
    "strong": "G518",
    "sense": "1",
    "source": "def"
@@ -2562,7 +2550,7 @@
    "source": "def"
   },
   {
-   "candidate": "ある物が他の物から離れた場所に置かれていることを述べる",
+   "candidate": "ある物が他の物と離れた状態にあることを述べる",
    "strong": "G5565",
    "sense": "3",
    "source": "def"
@@ -2925,12 +2913,6 @@
    "candidate": "いないこと",
    "strong": "G666",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "いなか",
-   "strong": "G68",
-   "sense": "2",
    "source": "def"
   },
   {
@@ -3360,7 +3342,7 @@
    "source": "def"
   },
   {
-   "candidate": "から出た」ことを示す働き",
+   "candidate": "から出た」ことを示すこと",
    "strong": "G2258",
    "sense": "3",
    "source": "def"
@@ -3734,12 +3716,6 @@
   {
    "candidate": "ごちそうを食べて楽しむ",
    "strong": "G2165",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "ごとに",
-   "strong": "G2596",
    "sense": "3",
    "source": "def"
   },
@@ -4200,13 +4176,7 @@
    "source": "def"
   },
   {
-   "candidate": "すなわち一所にとどまる",
-   "strong": "G2523",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "すなわち人に取りつく悪霊の形容",
+   "candidate": "すなわち人に取りつく悪霊を形容する表現",
    "strong": "G169",
    "sense": "1",
    "source": "def"
@@ -4215,6 +4185,12 @@
    "candidate": "すなわち伝えられたメッセージ",
    "strong": "G189",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "すなわち同じ場所にとどまる",
+   "strong": "G2523",
+   "sense": "4",
    "source": "def"
   },
   {
@@ -4233,6 +4209,12 @@
    "candidate": "すなわち異邦人を指す",
    "strong": "G203",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "すなわち説明責任",
+   "strong": "G3056",
+   "sense": "5",
    "source": "def"
   },
   {
@@ -4500,6 +4482,12 @@
    "source": "def"
   },
   {
+   "candidate": "そこに存在すること",
+   "strong": "G1519",
+   "sense": "4",
+   "source": "def"
+  },
+  {
    "candidate": "そこへ向かって渡る",
    "strong": "G1330",
    "sense": "3",
@@ -4578,12 +4566,6 @@
    "source": "def"
   },
   {
-   "candidate": "そのものがどこから来たか",
-   "strong": "G1537",
-   "sense": "3",
-   "source": "def"
-  },
-  {
    "candidate": "そのような大きさの",
    "strong": "G5082",
    "sense": "1",
@@ -4626,6 +4608,18 @@
    "source": "def"
   },
   {
+   "candidate": "その人",
+   "strong": "G2596",
+   "sense": "9",
+   "source": "def"
+  },
+  {
+   "candidate": "その人に備わっている力の大きさ",
+   "strong": "G1411",
+   "sense": "4",
+   "source": "def"
+  },
+  {
    "candidate": "その人に属するもの",
    "strong": "G2398",
    "sense": "1",
@@ -4641,12 +4635,6 @@
    "candidate": "その人のうちに留まる神の命の源",
    "strong": "G4690",
    "sense": "5",
-   "source": "def"
-  },
-  {
-   "candidate": "その人の側の範囲を示す",
-   "strong": "G2596",
-   "sense": "9",
    "source": "def"
   },
   {
@@ -4980,6 +4968,12 @@
    "source": "def"
   },
   {
+   "candidate": "それらの働き",
+   "strong": "G3196",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "それを後にする",
    "strong": "G2641",
    "sense": "1",
@@ -5112,12 +5106,6 @@
    "source": "def"
   },
   {
-   "candidate": "つかみ取る",
-   "strong": "G2902",
-   "sense": "5",
-   "source": "def"
-  },
-  {
    "candidate": "つかんで助け出す",
    "strong": "G1949",
    "sense": "4",
@@ -5180,12 +5168,6 @@
   {
    "candidate": "つまずきなどを無効にする",
    "strong": "G2673",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "つまずきの元となる",
-   "strong": "G4624",
    "sense": "1",
    "source": "def"
   },
@@ -5484,6 +5466,12 @@
    "source": "def"
   },
   {
+   "candidate": "と名づけること",
+   "strong": "G3004",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "と呼ばれる",
    "strong": "G3004",
    "sense": "2",
@@ -5492,12 +5480,6 @@
   {
    "candidate": "と呼ばれる",
    "strong": "G5537",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "と呼称する働き",
-   "strong": "G3004",
    "sense": "2",
    "source": "def"
   },
@@ -6630,12 +6612,6 @@
    "source": "def"
   },
   {
-   "candidate": "またその働き",
-   "strong": "G3196",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "またその器に入った飲み物",
    "strong": "G4221",
    "sense": "1",
@@ -6714,7 +6690,7 @@
    "source": "def"
   },
   {
-   "candidate": "またその知識を知ること",
+   "candidate": "またその知識を得ること",
    "strong": "G1108",
    "sense": "1",
    "source": "def"
@@ -6780,12 +6756,6 @@
    "source": "def"
   },
   {
-   "candidate": "またはされない",
-   "strong": "G1832",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "またはそこにある物質的なものの総体",
    "strong": "G2889",
    "sense": "2",
@@ -6834,12 +6804,6 @@
    "source": "def"
   },
   {
-   "candidate": "または下へ垂れる状態を表す",
-   "strong": "G2596",
-   "sense": "13",
-   "source": "def"
-  },
-  {
    "candidate": "または人や物で満ちる",
    "strong": "G4130",
    "sense": "1",
@@ -6870,9 +6834,27 @@
    "source": "def"
   },
   {
+   "candidate": "または垂れ下がる状態を表す",
+   "strong": "G2596",
+   "sense": "13",
+   "source": "def"
+  },
+  {
    "candidate": "または声に出して呼びかける",
    "strong": "G5455",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "または定まって起こること",
+   "strong": "G3195",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "または弱さを負っている",
+   "strong": "G770",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -6933,6 +6915,12 @@
    "candidate": "または解放されて仕える者となる",
    "strong": "G1402",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "または許されない",
+   "strong": "G1832",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -6999,6 +6987,12 @@
    "candidate": "また光を放つように明るい白である",
    "strong": "G3022",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "また内輪であることを表す",
+   "strong": "G2596",
+   "sense": "6",
    "source": "def"
   },
   {
@@ -7074,6 +7068,12 @@
    "source": "def"
   },
   {
+   "candidate": "また治ること",
+   "strong": "G2390",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "また清くされる",
    "strong": "G2511",
    "sense": "1",
@@ -7089,12 +7089,6 @@
    "candidate": "また畑で働く場所",
    "strong": "G68",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "また異性に触れる",
-   "strong": "G680",
-   "sense": "2",
    "source": "def"
   },
   {
@@ -7128,7 +7122,7 @@
    "source": "def"
   },
   {
-   "candidate": "また解釈の中で「X は Y を指す」と同定する働き",
+   "candidate": "また解釈の中で「X は Y を指す」と同定すること",
    "strong": "G2258",
    "sense": "4",
    "source": "def"
@@ -7365,12 +7359,6 @@
    "candidate": "めいめいに",
    "strong": "G2398",
    "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "めいめいの能力に応じて",
-   "strong": "G1411",
-   "sense": "4",
    "source": "def"
   },
   {
@@ -8280,12 +8268,6 @@
    "source": "def"
   },
   {
-   "candidate": "キリストを信じる",
-   "strong": "G1519",
-   "sense": "8",
-   "source": "def"
-  },
-  {
    "candidate": "キリストを信じる人",
    "strong": "G4103",
    "sense": "2",
@@ -9042,7 +9024,7 @@
    "source": "def"
   },
   {
-   "candidate": "三日目になる",
+   "candidate": "三日目を迎える",
    "strong": "G71",
    "sense": "4",
    "source": "def"
@@ -9246,7 +9228,7 @@
    "source": "def"
   },
   {
-   "candidate": "不信へ導く",
+   "candidate": "不信へ導き",
    "strong": "G4624",
    "sense": "1",
    "source": "def"
@@ -9462,7 +9444,7 @@
    "source": "def"
   },
   {
-   "candidate": "不法の者などが現れる",
+   "candidate": "不法の者などが現される",
    "strong": "G601",
    "sense": "3",
    "source": "def"
@@ -10200,12 +10182,6 @@
    "source": "def"
   },
   {
-   "candidate": "事が間近に迫っていることを述べる",
-   "strong": "G2374",
-   "sense": "3",
-   "source": "def"
-  },
-  {
    "candidate": "事に気づく",
    "strong": "G4894",
    "sense": "2",
@@ -10260,7 +10236,7 @@
    "source": "def"
   },
   {
-   "candidate": "事実を否定する基本の働き",
+   "candidate": "事実を否定する基本的な用法",
    "strong": "G3756",
    "sense": "1",
    "source": "def"
@@ -10440,7 +10416,7 @@
    "source": "def"
   },
   {
-   "candidate": "二つ以上のうちの一方の側",
+   "candidate": "二つ以上に分かれた側の一つ",
    "strong": "G3313",
    "sense": "4",
    "source": "def"
@@ -10752,12 +10728,6 @@
    "source": "def"
   },
   {
-   "candidate": "人が外から受ける圧迫や苦しみ",
-   "strong": "G2347",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "人が婚姻",
    "strong": "G1096",
    "sense": "5",
@@ -10812,7 +10782,7 @@
    "source": "def"
   },
   {
-   "candidate": "人が自分を正しく見せようとする",
+   "candidate": "人が自分を正しいと示そうとする",
    "strong": "G1344",
    "sense": "2",
    "source": "def"
@@ -10893,6 +10863,12 @@
    "candidate": "人にしるされる神の印",
    "strong": "G4973",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "人について『祝福されている』と述べたり",
+   "strong": "G2127",
+   "sense": "3",
    "source": "def"
   },
   {
@@ -11010,15 +10986,15 @@
    "source": "def"
   },
   {
-   "candidate": "人に対して払う敬い",
-   "strong": "G5092",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "人に対して攻撃をしかける",
    "strong": "G2007",
    "sense": "6",
+   "source": "def"
+  },
+  {
+   "candidate": "人に対して示す敬い",
+   "strong": "G5092",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -11204,12 +11180,6 @@
   {
    "candidate": "人の内側や周囲にあることを表す",
    "strong": "G1722",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "人の内面",
-   "strong": "G2588",
    "sense": "1",
    "source": "def"
   },
@@ -11430,6 +11400,12 @@
    "source": "def"
   },
   {
+   "candidate": "人の間を通り抜けること",
+   "strong": "G1330",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "人の髪",
    "strong": "G2359",
    "sense": "1",
@@ -11509,12 +11485,6 @@
   },
   {
    "candidate": "人や物を",
-   "strong": "G1921",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "人や物を",
    "strong": "G2641",
    "sense": "2",
    "source": "def"
@@ -11547,6 +11517,12 @@
    "candidate": "人や物を支配する立場",
    "strong": "G1909",
    "sense": "5",
+   "source": "def"
+  },
+  {
+   "candidate": "人や物を見たり聞いたりして",
+   "strong": "G1921",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -11640,7 +11616,7 @@
    "source": "def"
   },
   {
-   "candidate": "人を〜とみなして持つ働き",
+   "candidate": "人を〜とみなすこと",
    "strong": "G2192",
    "sense": "6",
    "source": "def"
@@ -12042,12 +12018,6 @@
    "source": "def"
   },
   {
-   "candidate": "人を通って向こう側へ抜けること",
-   "strong": "G1330",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "人を連れて歩く",
    "strong": "G4013",
    "sense": "2",
@@ -12057,12 +12027,6 @@
    "candidate": "人を連れて降りる",
    "strong": "G2609",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "人を関係として持つ",
-   "strong": "G2192",
-   "sense": "3",
    "source": "def"
   },
   {
@@ -12138,7 +12102,7 @@
    "source": "def"
   },
   {
-   "candidate": "人格が清い",
+   "candidate": "人格が清く",
    "strong": "G2513",
    "sense": "2",
    "source": "def"
@@ -12159,6 +12123,12 @@
    "candidate": "人格的に成熟へ向かって成長する",
    "strong": "G837",
    "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "人格的に描かれる神の言",
+   "strong": "G3056",
+   "sense": "7",
    "source": "def"
   },
   {
@@ -12187,6 +12157,12 @@
   },
   {
    "candidate": "人目を避けて",
+   "strong": "G2398",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "人目を避けて",
    "strong": "G2931",
    "sense": "1",
    "source": "def"
@@ -12201,12 +12177,6 @@
    "candidate": "人目を避けて隠れる",
    "strong": "G2928",
    "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "人目を離れて",
-   "strong": "G2398",
-   "sense": "2",
    "source": "def"
   },
   {
@@ -12246,8 +12216,8 @@
    "source": "def"
   },
   {
-   "candidate": "人間の存在を内から縛り外から支配する力または原理として描かれる罪",
-   "strong": "G266",
+   "candidate": "人間の支配者",
+   "strong": "G758",
    "sense": "1",
    "source": "def"
   },
@@ -12258,15 +12228,15 @@
    "source": "def"
   },
   {
-   "candidate": "人間の治める者",
-   "strong": "G758",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "人間の裁判所",
    "strong": "G2920",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "人間を内側から縛り",
+   "strong": "G266",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -12402,15 +12372,15 @@
    "source": "def"
   },
   {
-   "candidate": "他と比べて",
-   "strong": "G2909",
-   "sense": "2",
+   "candidate": "他と区別された単独の状態",
+   "strong": "G2596",
+   "sense": "6",
    "source": "def"
   },
   {
-   "candidate": "他と離れて単独である状態",
-   "strong": "G2596",
-   "sense": "6",
+   "candidate": "他と比べて",
+   "strong": "G2909",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -12900,7 +12870,7 @@
    "source": "def"
   },
   {
-   "candidate": "伝える働き",
+   "candidate": "伝えること",
    "strong": "G3004",
    "sense": "1",
    "source": "def"
@@ -13110,7 +13080,7 @@
    "source": "def"
   },
   {
-   "candidate": "体や顔を向け変える",
+   "candidate": "体や顔の向きを変える",
    "strong": "G1994",
    "sense": "1",
    "source": "def"
@@ -13158,7 +13128,7 @@
    "source": "def"
   },
   {
-   "candidate": "何であるかと識別する",
+   "candidate": "何であるかを識別する",
    "strong": "G1921",
    "sense": "1",
    "source": "def"
@@ -13692,7 +13662,7 @@
    "source": "def"
   },
   {
-   "candidate": "個々の判定",
+   "candidate": "個々の判断",
    "strong": "G2920",
    "sense": "4",
    "source": "def"
@@ -14034,7 +14004,7 @@
    "source": "def"
   },
   {
-   "candidate": "傷を癒す",
+   "candidate": "傷を癒すこと",
    "strong": "G2390",
    "sense": "1",
    "source": "def"
@@ -14238,7 +14208,7 @@
    "source": "def"
   },
   {
-   "candidate": "元の持ち主",
+   "candidate": "元の持ち主や担当者に渡す",
    "strong": "G591",
    "sense": "4",
    "source": "def"
@@ -14964,12 +14934,6 @@
    "source": "def"
   },
   {
-   "candidate": "内輪であることを表す",
-   "strong": "G2596",
-   "sense": "6",
-   "source": "def"
-  },
-  {
    "candidate": "内部から",
    "strong": "G2081",
    "sense": "2",
@@ -15132,12 +15096,6 @@
    "source": "def"
   },
   {
-   "candidate": "出来事が置かれた状態",
-   "strong": "G2596",
-   "sense": "5",
-   "source": "def"
-  },
-  {
    "candidate": "出来事が身に降りかかる",
    "strong": "G4876",
    "sense": "2",
@@ -15168,6 +15126,12 @@
    "source": "def"
   },
   {
+   "candidate": "出来事の状態",
+   "strong": "G2596",
+   "sense": "5",
+   "source": "def"
+  },
+  {
    "candidate": "出来事や人のことを知らせとして聞き知ること",
    "strong": "G191",
    "sense": "2",
@@ -15177,6 +15141,12 @@
    "candidate": "出来事や感情",
    "strong": "G1223",
    "sense": "6",
+   "source": "def"
+  },
+  {
+   "candidate": "出来事や時がすぐ近くに迫っていることを述べる",
+   "strong": "G2374",
+   "sense": "3",
    "source": "def"
   },
   {
@@ -15222,6 +15192,12 @@
    "source": "def"
   },
   {
+   "candidate": "出自がどこに由来するか",
+   "strong": "G1537",
+   "sense": "3",
+   "source": "def"
+  },
+  {
    "candidate": "出費",
    "strong": "G1160",
    "sense": "1",
@@ -15234,7 +15210,7 @@
    "source": "def"
   },
   {
-   "candidate": "分かち前を持つ働き",
+   "candidate": "分かち前を持つこと",
    "strong": "G2192",
    "sense": "3",
    "source": "def"
@@ -15312,14 +15288,14 @@
    "source": "def"
   },
   {
-   "candidate": "分詞で「〜に住む人々」と",
-   "strong": "G2730",
+   "candidate": "分詞を伴い「気づかずに〜する」",
+   "strong": "G2990",
    "sense": "2",
    "source": "def"
   },
   {
-   "candidate": "分詞を伴い「気づかずに〜する」",
-   "strong": "G2990",
+   "candidate": "分詞形で「〜に住む人々」を表し",
+   "strong": "G2730",
    "sense": "2",
    "source": "def"
   },
@@ -15624,7 +15600,7 @@
    "source": "def"
   },
   {
-   "candidate": "前の事柄を否定した場合の不都合な帰結を導く",
+   "candidate": "前の事柄が成り立たない場合の不都合な帰結を導く",
    "strong": "G1893",
    "sense": "2",
    "source": "def"
@@ -15978,12 +15954,6 @@
    "source": "def"
   },
   {
-   "candidate": "力量を確かめるために試す",
-   "strong": "G3985",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "功名心を抱く",
    "strong": "G5389",
    "sense": "1",
@@ -16032,7 +16002,7 @@
    "source": "def"
   },
   {
-   "candidate": "助けを用意して差し向けること",
+   "candidate": "助けを用意し",
    "strong": "G3936",
    "sense": "4",
    "source": "def"
@@ -16128,7 +16098,7 @@
    "source": "def"
   },
   {
-   "candidate": "動作が自分自身に向かう",
+   "candidate": "動作が自分自身に向けられる",
    "strong": "G4572",
    "sense": "2",
    "source": "def"
@@ -16227,12 +16197,6 @@
    "candidate": "勘弁してほしい",
    "strong": "G2192",
    "sense": "6",
-   "source": "def"
-  },
-  {
-   "candidate": "務めとして取り扱う",
-   "strong": "G1247",
-   "sense": "3",
    "source": "def"
   },
   {
@@ -16713,12 +16677,6 @@
    "candidate": "反対側を通り過ぎる",
    "strong": "G492",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "反語として否定を含意する疑問",
-   "strong": "G4169",
-   "sense": "2",
    "source": "def"
   },
   {
@@ -17760,9 +17718,15 @@
    "source": "def"
   },
   {
-   "candidate": "否定の答えを待つためらいの問い",
+   "candidate": "否定の答えを期待する疑問を表す",
    "strong": "G3361",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "否定を含意する反語的な疑問",
+   "strong": "G4169",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -17904,6 +17868,12 @@
    "source": "def"
   },
   {
+   "candidate": "呼びかけたりする形",
+   "strong": "G2127",
+   "sense": "3",
+   "source": "def"
+  },
+  {
    "candidate": "呼びかけとしての『主』",
    "strong": "G1203",
    "sense": "2",
@@ -17919,12 +17889,6 @@
    "candidate": "呼びかけに対する肯定の応答",
    "strong": "G3483",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "呼びかける形",
-   "strong": "G2127",
-   "sense": "3",
    "source": "def"
   },
   {
@@ -18162,7 +18126,7 @@
    "source": "def"
   },
   {
-   "candidate": "問いを引き出す働き",
+   "candidate": "問いを導く用法",
    "strong": "G3767",
    "sense": "1",
    "source": "def"
@@ -18348,7 +18312,7 @@
    "source": "def"
   },
   {
-   "candidate": "器官",
+   "candidate": "器官と",
    "strong": "G3196",
    "sense": "1",
    "source": "def"
@@ -18882,7 +18846,7 @@
    "source": "def"
   },
   {
-   "candidate": "基本の働き",
+   "candidate": "基本的な用法",
    "strong": "G2532",
    "sense": "1",
    "source": "def"
@@ -19026,7 +18990,7 @@
    "source": "def"
   },
   {
-   "candidate": "報告を義務として求められる「説明責任」",
+   "candidate": "報告を求められること",
    "strong": "G3056",
    "sense": "5",
    "source": "def"
@@ -19266,6 +19230,12 @@
    "source": "def"
   },
   {
+   "candidate": "増加",
+   "strong": "G2089",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "増大",
    "strong": "G838",
    "sense": "1",
@@ -19302,7 +19272,7 @@
    "source": "def"
   },
   {
-   "candidate": "声が存在に入ること",
+   "candidate": "声が存在するようになること",
    "strong": "G1096",
    "sense": "3",
    "source": "def"
@@ -19314,7 +19284,7 @@
    "source": "def"
   },
   {
-   "candidate": "声に出さない思いや自問を表す働き",
+   "candidate": "声に出さない思いや自問を表す",
    "strong": "G3004",
    "sense": "3",
    "source": "def"
@@ -19410,6 +19380,12 @@
    "source": "def"
   },
   {
+   "candidate": "外から押し寄せる苦しみ",
+   "strong": "G2347",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "外から見た様子と",
    "strong": "G4383",
    "sense": "3",
@@ -19428,12 +19404,6 @@
    "source": "def"
   },
   {
-   "candidate": "外なる人",
-   "strong": "G1854",
-   "sense": "4",
-   "source": "def"
-  },
-  {
    "candidate": "外なる人が衰える",
    "strong": "G1311",
    "sense": "2",
@@ -19443,6 +19413,12 @@
    "candidate": "外側に現れない内面",
    "strong": "G2927",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "外側の人",
+   "strong": "G1854",
+   "sense": "4",
    "source": "def"
   },
   {
@@ -19470,7 +19446,7 @@
    "source": "def"
   },
   {
-   "candidate": "外国語の言葉の訳を提示する定型",
+   "candidate": "外国語の語句を訳して意味を示す定型",
    "strong": "G3004",
    "sense": "5",
    "source": "def"
@@ -20700,12 +20676,6 @@
    "source": "def"
   },
   {
-   "candidate": "定まって起こること",
-   "strong": "G3195",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "定まらない",
    "strong": "G793",
    "sense": "1",
@@ -21288,12 +21258,6 @@
    "source": "def"
   },
   {
-   "candidate": "審き手のいる所で",
-   "strong": "G1715",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "審理のために聞く",
    "strong": "G1251",
    "sense": "1",
@@ -21384,7 +21348,7 @@
    "source": "def"
   },
   {
-   "candidate": "対格の顔",
+   "candidate": "対格の顔や目の前を対象とする状態を示す",
    "strong": "G2596",
    "sense": "12",
    "source": "def"
@@ -21417,6 +21381,12 @@
    "candidate": "対象をあるものの下に従わせる",
    "strong": "G5293",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "対象を導く形",
+   "strong": "G1519",
+   "sense": "8",
    "source": "def"
   },
   {
@@ -22716,12 +22686,6 @@
    "source": "def"
   },
   {
-   "candidate": "弱さを負っている",
-   "strong": "G770",
-   "sense": "2",
-   "source": "def"
-  },
-  {
    "candidate": "弱さを身にまとう",
    "strong": "G4029",
    "sense": "3",
@@ -23256,7 +23220,7 @@
    "source": "def"
   },
   {
-   "candidate": "従う能力や姿勢としての耳",
+   "candidate": "従う能力や態度を表す耳",
    "strong": "G3775",
    "sense": "2",
    "source": "def"
@@ -23670,7 +23634,7 @@
    "source": "def"
   },
   {
-   "candidate": "心身の在り方として帯びる働き",
+   "candidate": "心身の在り方として持つこと",
    "strong": "G2192",
    "sense": "4",
    "source": "def"
@@ -24318,12 +24282,6 @@
    "source": "def"
   },
   {
-   "candidate": "患い",
-   "strong": "G2323",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "悩む",
    "strong": "G1278",
    "sense": "1",
@@ -24642,7 +24600,7 @@
    "source": "def"
   },
   {
-   "candidate": "意志の座である",
+   "candidate": "意志の中心となる人の内面",
    "strong": "G2588",
    "sense": "1",
    "source": "def"
@@ -25008,7 +24966,7 @@
    "source": "def"
   },
   {
-   "candidate": "成長を支え",
+   "candidate": "成長を促し",
    "strong": "G3618",
    "sense": "2",
    "source": "def"
@@ -25362,7 +25320,7 @@
    "source": "def"
   },
   {
-   "candidate": "扱いがよく整っているさま",
+   "candidate": "扱いが適切であるさま",
    "strong": "G2573",
    "sense": "1",
    "source": "def"
@@ -25494,12 +25452,6 @@
    "source": "def"
   },
   {
-   "candidate": "担当者へ渡す",
-   "strong": "G591",
-   "sense": "4",
-   "source": "def"
-  },
-  {
    "candidate": "拒否されるべき",
    "strong": "G579",
    "sense": "1",
@@ -25515,12 +25467,6 @@
    "candidate": "拒否する",
    "strong": "G593",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "拘束されていること",
-   "strong": "G1210",
-   "sense": "3",
    "source": "def"
   },
   {
@@ -25722,7 +25668,7 @@
    "source": "def"
   },
   {
-   "candidate": "捕らえて保持する働き",
+   "candidate": "捕らえて保持すること",
    "strong": "G2192",
    "sense": "2",
    "source": "def"
@@ -25896,6 +25842,12 @@
    "source": "def"
   },
   {
+   "candidate": "提供すること",
+   "strong": "G3936",
+   "sense": "4",
+   "source": "def"
+  },
+  {
    "candidate": "提案",
    "strong": "G700",
    "sense": "2",
@@ -26018,6 +25970,12 @@
   {
    "candidate": "支給",
    "strong": "G3800",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "支配する力または原理として描かれる罪",
+   "strong": "G266",
    "sense": "1",
    "source": "def"
   },
@@ -26202,15 +26160,9 @@
    "source": "def"
   },
   {
-   "candidate": "救済の源泉として人格的に描かれる神の言",
+   "candidate": "救済の源泉であり",
    "strong": "G3056",
    "sense": "7",
-   "source": "def"
-  },
-  {
-   "candidate": "教えている場面",
-   "strong": "G1322",
-   "sense": "2",
    "source": "def"
   },
   {
@@ -26294,6 +26246,12 @@
   {
    "candidate": "教えられる内容",
    "strong": "G1319",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "教える働きやその場面",
+   "strong": "G1322",
    "sense": "2",
    "source": "def"
   },
@@ -26712,7 +26670,7 @@
    "source": "def"
   },
   {
-   "candidate": "数量を一つずつ区切って繰り返し配る働きを表す",
+   "candidate": "数量を個々に区分する分配的な用法を表す",
    "strong": "G2596",
    "sense": "3",
    "source": "def"
@@ -26904,7 +26862,7 @@
    "source": "def"
   },
   {
-   "candidate": "方位の形で",
+   "candidate": "方位を組み合わせた形で",
    "strong": "G3313",
    "sense": "3",
    "source": "def"
@@ -27738,7 +27696,7 @@
    "source": "def"
   },
   {
-   "candidate": "書簡の作成など",
+   "candidate": "書簡の作成などを務めとして行う",
    "strong": "G1247",
    "sense": "3",
    "source": "def"
@@ -28248,6 +28206,12 @@
    "source": "def"
   },
   {
+   "candidate": "栄光ある者とされる",
+   "strong": "G1392",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "栄光など",
    "strong": "G1325",
    "sense": "7",
@@ -28257,6 +28221,12 @@
    "candidate": "栄光の座など",
    "strong": "G2523",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "栄光を与えられ",
+   "strong": "G1392",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -28722,7 +28692,7 @@
    "source": "def"
   },
   {
-   "candidate": "欺く働きの座としての舌",
+   "candidate": "欺く働きを担う器官としての舌",
    "strong": "G1100",
    "sense": "2",
    "source": "def"
@@ -29652,7 +29622,7 @@
    "source": "def"
   },
   {
-   "candidate": "汚れや偽りのない",
+   "candidate": "汚れや偽りがない",
    "strong": "G2513",
    "sense": "2",
    "source": "def"
@@ -29772,12 +29742,6 @@
    "source": "def"
   },
   {
-   "candidate": "治る",
-   "strong": "G2390",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "治世",
    "strong": "G2231",
    "sense": "1",
@@ -29868,7 +29832,7 @@
    "source": "def"
   },
   {
-   "candidate": "法的関係によって誰かの所属下に入ること",
+   "candidate": "法的関係によって誰かに属すること",
    "strong": "G1096",
    "sense": "5",
    "source": "def"
@@ -31027,6 +30991,12 @@
   },
   {
    "candidate": "父",
+   "strong": "G2192",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "父",
    "strong": "G3962",
    "sense": "4",
    "source": "def"
@@ -31284,7 +31254,7 @@
    "source": "def"
   },
   {
-   "candidate": "物に空間的に近づくこと",
+   "candidate": "物に近づくこと",
    "strong": "G1448",
    "sense": "1",
    "source": "def"
@@ -31398,6 +31368,12 @@
    "source": "def"
   },
   {
+   "candidate": "物を手に受け取ること",
+   "strong": "G1209",
+   "sense": "3",
+   "source": "def"
+  },
+  {
    "candidate": "物を持ち寄って一か所に集める",
    "strong": "G4851",
    "sense": "3",
@@ -31452,7 +31428,7 @@
    "source": "def"
   },
   {
-   "candidate": "物事について「付随する」を表す働き",
+   "candidate": "物事について「付随する」を表すこと",
    "strong": "G2192",
    "sense": "9",
    "source": "def"
@@ -31851,6 +31827,12 @@
    "candidate": "王として支配する",
    "strong": "G936",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "王などとの関係を持つ",
+   "strong": "G2192",
+   "sense": "3",
    "source": "def"
   },
   {
@@ -32430,7 +32412,7 @@
    "source": "def"
   },
   {
-   "candidate": "留保をつける接続詞的な副詞",
+   "candidate": "留保をつけたりする接続詞的な副詞",
    "strong": "G4133",
    "sense": "1",
    "source": "def"
@@ -32664,7 +32646,7 @@
    "source": "def"
   },
   {
-   "candidate": "発言へ進める働き",
+   "candidate": "発言へ進む用法",
    "strong": "G3767",
    "sense": "2",
    "source": "def"
@@ -32784,7 +32766,7 @@
    "source": "def"
   },
   {
-   "candidate": "目が見えないこと",
+   "candidate": "目が見えない状態",
    "strong": "G5185",
    "sense": "1",
    "source": "def"
@@ -32889,12 +32871,6 @@
    "candidate": "目の前にある",
    "strong": "G4295",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "目の前にある状態を示す",
-   "strong": "G2596",
-   "sense": "12",
    "source": "def"
   },
   {
@@ -33144,15 +33120,15 @@
    "source": "def"
   },
   {
-   "candidate": "相手に当然渡すべきものを返す",
-   "strong": "G591",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "相手に払うべき敬意として述べられる",
    "strong": "G5401",
    "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "相手に渡すべきものを返す",
+   "strong": "G591",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -33189,6 +33165,12 @@
    "candidate": "相手を喜ばせる",
    "strong": "G700",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "相手を窮地に陥れるために質問や要求を突きつける",
+   "strong": "G3985",
+   "sense": "4",
    "source": "def"
   },
   {
@@ -34176,6 +34158,12 @@
    "source": "def"
   },
   {
+   "candidate": "神に献げられたものを指すアラム語の音写",
+   "strong": "G2878",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "神に献げる",
    "strong": "G4374",
    "sense": "3",
@@ -34938,7 +34926,7 @@
    "source": "def"
   },
   {
-   "candidate": "神殿などの戸口や扉",
+   "candidate": "神殿などの戸や出入り口",
    "strong": "G2374",
    "sense": "1",
    "source": "def"
@@ -35298,7 +35286,7 @@
    "source": "def"
   },
   {
-   "candidate": "程度の完全さを表す",
+   "candidate": "程度の完全さや徹底性を表す",
    "strong": "G3956",
    "sense": "4",
    "source": "def"
@@ -35343,6 +35331,12 @@
    "candidate": "税を納める",
    "strong": "G5055",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "税金",
+   "strong": "G5056",
+   "sense": "6",
    "source": "def"
   },
   {
@@ -35580,6 +35574,12 @@
    "source": "def"
   },
   {
+   "candidate": "立ち去らせる",
+   "strong": "G630",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "立ち戻る",
    "strong": "G5290",
    "sense": "1",
@@ -35748,12 +35748,6 @@
    "source": "def"
   },
   {
-   "candidate": "答えを窮地に陥れるために質問や要求を突きつける",
-   "strong": "G3985",
-   "sense": "4",
-   "source": "def"
-  },
-  {
    "candidate": "箱",
    "strong": "G1242",
    "sense": "1",
@@ -35781,6 +35775,12 @@
    "candidate": "簡易な寝床",
    "strong": "G2895",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "簡潔に述べる",
+   "strong": "G3641",
+   "sense": "5",
    "source": "def"
   },
   {
@@ -36444,7 +36444,7 @@
    "source": "def"
   },
   {
-   "candidate": "罪の欲の座としての人間性",
+   "candidate": "罪の欲の宿る人間性",
    "strong": "G4561",
    "sense": "7",
    "source": "def"
@@ -36492,7 +36492,7 @@
    "source": "def"
   },
   {
-   "candidate": "罪や死に支配される自分全体を指す",
+   "candidate": "罪や死に支配される人間全体を指す",
    "strong": "G4983",
    "sense": "2",
    "source": "def"
@@ -36876,12 +36876,6 @@
    "source": "def"
   },
   {
-   "candidate": "者について『祝福されている』と述べる",
-   "strong": "G2127",
-   "sense": "3",
-   "source": "def"
-  },
-  {
    "candidate": "耐える力がある",
    "strong": "G2729",
    "sense": "1",
@@ -37164,12 +37158,6 @@
    "source": "def"
   },
   {
-   "candidate": "聞いて",
-   "strong": "G1921",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "聞いて知る",
    "strong": "G4441",
    "sense": "2",
@@ -37440,6 +37428,12 @@
    "source": "def"
   },
   {
+   "candidate": "能力を確かめるために試す",
+   "strong": "G3985",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "脅して取り立てる",
    "strong": "G1286",
    "sense": "1",
@@ -37514,12 +37508,6 @@
   {
    "candidate": "腰をおろす",
    "strong": "G2523",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "腰を下ろしている",
-   "strong": "G2521",
    "sense": "1",
    "source": "def"
   },
@@ -37680,7 +37668,7 @@
    "source": "def"
   },
   {
-   "candidate": "自分のものとして持つ働き",
+   "candidate": "自分のものとして所有すること",
    "strong": "G2192",
    "sense": "1",
    "source": "def"
@@ -38652,12 +38640,6 @@
    "source": "def"
   },
   {
-   "candidate": "行いとしての歩み",
-   "strong": "G4043",
-   "sense": "2",
-   "source": "def"
-  },
-  {
    "candidate": "行いに賛同する",
    "strong": "G4909",
    "sense": "2",
@@ -38739,6 +38721,12 @@
    "candidate": "行いを表す",
    "strong": "G1342",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "行いを表す比喩的な歩み",
+   "strong": "G4043",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -39108,6 +39096,12 @@
    "source": "def"
   },
   {
+   "candidate": "裁き手のいる所で",
+   "strong": "G1715",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "裁判で正しさが認められ勝つ",
    "strong": "G3528",
    "sense": "3",
@@ -39126,7 +39120,7 @@
    "source": "def"
   },
   {
-   "candidate": "裁判の場でそばについて支える",
+   "candidate": "裁判の場でそばに立ち",
    "strong": "G3854",
    "sense": "3",
    "source": "def"
@@ -39180,7 +39174,7 @@
    "source": "def"
   },
   {
-   "candidate": "補足する",
+   "candidate": "補足したり",
    "strong": "G4133",
    "sense": "1",
    "source": "def"
@@ -39326,12 +39320,6 @@
   {
    "candidate": "見つめる",
    "strong": "G578",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "見て",
-   "strong": "G1921",
    "sense": "1",
    "source": "def"
   },
@@ -39702,7 +39690,7 @@
    "source": "def"
   },
   {
-   "candidate": "言葉が指し示す対象を問題にする働き",
+   "candidate": "言葉が指し示す対象を表す",
    "strong": "G3004",
    "sense": "4",
    "source": "def"
@@ -39807,12 +39795,6 @@
    "candidate": "言葉を最後までやり遂げる",
    "strong": "G4137",
    "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "言葉数を少なくして述べる",
-   "strong": "G3641",
-   "sense": "5",
    "source": "def"
   },
   {
@@ -40206,7 +40188,7 @@
    "source": "def"
   },
   {
-   "candidate": "話題を転じる",
+   "candidate": "話題を転じたり",
    "strong": "G4133",
    "sense": "1",
    "source": "def"
@@ -41610,12 +41592,6 @@
    "source": "def"
   },
   {
-   "candidate": "追加の量",
-   "strong": "G2089",
-   "sense": "2",
-   "source": "def"
-  },
-  {
    "candidate": "退けられる",
    "strong": "G1848",
    "sense": "2",
@@ -41862,7 +41838,7 @@
    "source": "def"
   },
   {
-   "candidate": "過去から今までの継続を示す",
+   "candidate": "過去から現在までの継続を示す",
    "strong": "G737",
    "sense": "3",
    "source": "def"
@@ -42348,7 +42324,7 @@
    "source": "def"
   },
   {
-   "candidate": "重い皮膚病を癒して清くする",
+   "candidate": "重い皮膚病を治して清くする",
    "strong": "G2511",
    "sense": "1",
    "source": "def"
@@ -42582,7 +42558,7 @@
    "source": "def"
   },
   {
-   "candidate": "金銭や行為についての勘定",
+   "candidate": "金銭や行為について勘定",
    "strong": "G3056",
    "sense": "5",
    "source": "def"
@@ -42858,7 +42834,7 @@
    "source": "def"
   },
   {
-   "candidate": "間近に迫った未来",
+   "candidate": "間近に迫ったこと",
    "strong": "G3195",
    "sense": "1",
    "source": "def"
@@ -43224,7 +43200,13 @@
    "source": "def"
   },
   {
-   "candidate": "集団に属する事柄や",
+   "candidate": "集団に属する範囲を示す",
+   "strong": "G2596",
+   "sense": "9",
+   "source": "def"
+  },
+  {
+   "candidate": "集団に関係する事柄や",
    "strong": "G2596",
    "sense": "9",
    "source": "def"
@@ -43266,7 +43248,7 @@
    "source": "def"
   },
   {
-   "candidate": "離さず持ち続ける働き",
+   "candidate": "離さず持ち続けること",
    "strong": "G2192",
    "sense": "5",
    "source": "def"
@@ -43428,7 +43410,7 @@
    "source": "def"
   },
   {
-   "candidate": "霊の導きなどに縛られ",
+   "candidate": "霊の導きなどによって拘束されていること",
    "strong": "G1210",
    "sense": "3",
    "source": "def"
@@ -44604,7 +44586,7 @@
    "source": "def"
   },
   {
-   "candidate": "魂の内側から湧き出る動機や態度",
+   "candidate": "魂に由来する動機や態度",
    "strong": "G1537",
    "sense": "6",
    "source": "def"
