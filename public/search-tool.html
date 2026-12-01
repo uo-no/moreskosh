@@ -6620,7 +6620,8 @@ function _igsdRenderPage(page,entry,data,giMap,group,query,word2,words,close){
         <span class="igsd-meta">${_tp('search.word.total','全{n}回（新約）',Number(entry.total),{n:Number(entry.total).toLocaleString()})}</span>`;
     page.appendChild(head);
     const _srcTxt=_igsdSourceText(data);
-    if(_srcTxt){const src=document.createElement('div');src.className='igsd-source';src.textContent=_srcTxt;page.appendChild(src);}
+    if(_srcTxt){const src=document.createElement('div');src.className='igsd-source';src.textContent=_srcTxt;page.appendChild(src);
+        const gl=document.createElement('div');gl.className='igsd-source';gl.textContent=_tf('search.word.glauxCredit','LXX・教父の裏づけ判定は GLAUx（Alek Keersmaekers, KU Leuven, CC BY-SA 4.0）のコーパスに基づく');page.appendChild(gl);}
 
     /* 語ページは語義層に専念: 見出し → 語義グループ群 → 出現分布（新約のみ）の順 */
     const sensesWrap=document.createElement('div');
