@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G675",
+ "lemma": "Ἀππίου",
+ "strong": "G675",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アピオ・ポロ（ローマへ向かう道の途中の場所。兄弟たちが出迎えにきた）",
+   "count": 1,
+   "refs": [
+    "ACT 28:15"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アピオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 28:15"
+       }
+      ]
+     },
+     {
+      "form": "アピオポロ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 28:15"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

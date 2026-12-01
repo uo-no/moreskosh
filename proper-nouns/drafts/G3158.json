@@ -1,0 +1,60 @@
+{
+ "lemmaId": "grc:G3158",
+ "lemma": "Μαθθάτ",
+ "strong": "G3158",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "マタテ（レビの子、ヘリの父。ルカの系図）",
+   "count": 1,
+   "refs": [
+    "LUK 3:24"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "マタテ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:24"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:24"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "マタテ（レビの子、ヨリムの父。ルカの系図）",
+   "count": 1,
+   "refs": [
+    "LUK 3:29"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "マタテ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:29"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:29"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ルカの系図に「マタテ」が二度出る（レビも二度）。親子の並びが異なるため分けた。"
+}

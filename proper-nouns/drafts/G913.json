@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G913",
+ "lemma": "Βαράκ",
+ "strong": "G913",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "バラク（信仰によって挙げられる士師。ヘブル11:32）",
+   "count": 1,
+   "refs": [
+    "HEB 11:32"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "バラク",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "HEB 11:32"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "HEB 11:32"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "黙示録2:14 のバラク（Βαλάκ、G904）とは別の語形。"
+}

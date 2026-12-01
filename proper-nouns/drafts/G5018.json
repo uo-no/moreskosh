@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G5018",
+ "lemma": "Ταρσεύς",
+ "strong": "G5018",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "タルソ人（タルソの出身者。サウロ／パウロにつけられる）",
+   "count": 2,
+   "refs": [
+    "ACT 9:11",
+    "ACT 21:39"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "タルソ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 9:11"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 9:11"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

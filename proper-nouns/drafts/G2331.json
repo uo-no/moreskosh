@@ -1,0 +1,61 @@
+{
+ "lemmaId": "grc:G2331",
+ "lemma": "Θεσσαλονικεύς",
+ "strong": "G2331",
+ "total": 4,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "テサロニケ人（テサロニケの出身者。アリスタルコ、セクンドなど）",
+   "count": 2,
+   "refs": [
+    "ACT 20:4",
+    "ACT 27:2"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "テサロニケ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 20:4"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 20:4"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "テサロニケ人たちの教会（手紙の宛先）",
+   "count": 2,
+   "refs": [
+    "1TH 1:1",
+    "2TH 1:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "テサロニケ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "1TH 1:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "1TH 1:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

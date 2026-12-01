@@ -1,0 +1,40 @@
+{
+ "lemmaId": "grc:G4201",
+ "lemma": "Πόρκιος",
+ "strong": "G4201",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ポルキオ（フェストの名の一部。「ポルキオ・フェスト」）",
+   "count": 1,
+   "refs": [
+    "ACT 24:27"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ポルキオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 24:27"
+       }
+      ]
+     },
+     {
+      "form": "ポルシオ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 24:27"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "フェストは Φῆστος（G5347）。"
+}

@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G2921",
+ "lemma": "Κρίσπος",
+ "strong": "G2921",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "クリスポ（会堂司。家族一同と共に主を信じ、パウロがバプテスマを授けた）",
+   "count": 2,
+   "refs": [
+    "ACT 18:8",
+    "1CO 1:14"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クリスポ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:8"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:8"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "使徒18:8 とⅠコリント1:14 を、同じ名の同じ人物として入れた。"
+}

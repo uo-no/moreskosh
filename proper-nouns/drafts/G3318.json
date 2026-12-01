@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G3318",
+ "lemma": "Μεσοποταμία",
+ "strong": "G3318",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "メソポタミヤ（アブラハムがカランに住む前にいた地。ペンテコステの日に集まった人々の出身地）",
+   "count": 2,
+   "refs": [
+    "ACT 2:9",
+    "ACT 7:2"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "メソポタミヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 2:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 2:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G3526",
+ "lemma": "Νίγερ",
+ "strong": "G3526",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ニゲル（シメオンにつく添え名。「ニゲルと呼ばれるシメオン」）",
+   "count": 1,
+   "refs": [
+    "ACT 13:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ニゲル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 13:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "シメオンは Συμεών（G4826）に入れてある。"
+}

@@ -1,0 +1,48 @@
+{
+ "lemmaId": "grc:G2445",
+ "lemma": "Ἰόππη",
+ "strong": "G2445",
+ "total": 10,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ヨッパ（ルダに近い町。ペテロが滞在し、コルネリオの使いが訪ねた）",
+   "count": 10,
+   "refs": [
+    "ACT 9:36",
+    "ACT 9:38",
+    "ACT 9:42",
+    "ACT 9:43",
+    "ACT 10:5",
+    "ACT 10:8",
+    "ACT 10:23",
+    "ACT 10:32",
+    "ACT 11:5",
+    "ACT 11:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヨッパ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 9:36"
+       }
+      ]
+     },
+     {
+      "form": "ヨツパ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 9:36"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

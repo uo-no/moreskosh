@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G4946",
+ "lemma": "Συράκουσαι",
+ "strong": "G4946",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "シラクサ（パウロの舟が三日停泊した港）",
+   "count": 1,
+   "refs": [
+    "ACT 28:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "シラクサ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 28:12"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 28:12"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

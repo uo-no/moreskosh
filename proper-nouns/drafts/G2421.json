@@ -1,0 +1,47 @@
+{
+ "lemmaId": "grc:G2421",
+ "lemma": "Ἰεσσαί",
+ "strong": "G2421",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エッサイ（ダビデの父）",
+   "count": 5,
+   "refs": [
+    "MAT 1:5",
+    "MAT 1:6",
+    "LUK 3:32",
+    "ACT 13:22",
+    "ROM 15:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エッサイ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:5"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:22"
+       }
+      ]
+     },
+     {
+      "form": "エツサイ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:5"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G5019",
+ "lemma": "Ταρσός",
+ "strong": "G5019",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "タルソ（キリキヤの町。サウロ／パウロの出身地）",
+   "count": 3,
+   "refs": [
+    "ACT 9:30",
+    "ACT 11:25",
+    "ACT 22:3"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "タルソ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 9:30"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 9:30"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

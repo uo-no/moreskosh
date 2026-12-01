@@ -1,0 +1,37 @@
+{
+ "lemmaId": "grc:G4194",
+ "lemma": "Πόντιος",
+ "strong": "G4194",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ポンテオ（ピラトの名の一部。「ポンテオ・ピラト」）",
+   "count": 3,
+   "refs": [
+    "LUK 3:1",
+    "ACT 4:27",
+    "1TI 6:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ポンテオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ピラトは Πιλᾶτος（G4091）。同じ人物（別の lemmaId。項目は統合しない）。"
+}

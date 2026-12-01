@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G4542",
+ "lemma": "Σαμαρῖτις",
+ "strong": "G4542",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "サマリヤの女（ヨハネ4章の、井戸の水を求められた女）",
+   "count": 2,
+   "refs": [
+    "JHN 4:9"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サマリヤの女",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "JHN 4:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "JHN 4:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

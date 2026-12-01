@@ -1,0 +1,41 @@
+{
+ "lemmaId": "grc:G3575",
+ "lemma": "Νῶε",
+ "strong": "G3575",
+ "total": 8,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ノア（洪水のとき箱舟にはいった義の人）",
+   "count": 8,
+   "refs": [
+    "MAT 24:37",
+    "MAT 24:38",
+    "LUK 3:36",
+    "LUK 17:26",
+    "LUK 17:27",
+    "HEB 11:7",
+    "1PE 3:20",
+    "2PE 2:5"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ノア",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 24:37"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 24:37"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

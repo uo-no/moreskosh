@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G960",
+ "lemma": "Βέροια",
+ "strong": "G960",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ベレヤ（マケドニヤの町。パウロとシラスが夜のうちに送り出された）",
+   "count": 2,
+   "refs": [
+    "ACT 17:10",
+    "ACT 17:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ベレヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 17:10"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 17:10"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

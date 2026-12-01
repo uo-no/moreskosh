@@ -1,0 +1,38 @@
+{
+ "lemmaId": "grc:G3530",
+ "lemma": "Νικόδημος",
+ "strong": "G3530",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ニコデモ（パリサイ人のひとり。ユダヤ人の指導者。夜イエスを訪ね、イエスの埋葬にも加わった）",
+   "count": 5,
+   "refs": [
+    "JHN 3:1",
+    "JHN 3:4",
+    "JHN 3:9",
+    "JHN 7:50",
+    "JHN 19:39"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ニコデモ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "JHN 3:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "JHN 3:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

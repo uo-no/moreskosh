@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G3482",
+ "lemma": "Ναθαναήλ",
+ "strong": "G3482",
+ "total": 6,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ナタナエル（ガリラヤのカナの人。ピリポに連れられてイエスに会った）",
+   "count": 6,
+   "refs": [
+    "JHN 1:45",
+    "JHN 1:46",
+    "JHN 1:47",
+    "JHN 1:48",
+    "JHN 1:49",
+    "JHN 21:2"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ナタナエル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "JHN 1:45"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "JHN 1:45"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

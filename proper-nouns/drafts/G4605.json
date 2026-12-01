@@ -1,0 +1,42 @@
+{
+ "lemmaId": "grc:G4605",
+ "lemma": "Σιδών",
+ "strong": "G4605",
+ "total": 9,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "シドン（海べの町。ツロと並べて語られる）",
+   "count": 9,
+   "refs": [
+    "MAT 11:21",
+    "MAT 11:22",
+    "MAT 15:21",
+    "MRK 3:8",
+    "MRK 7:31",
+    "LUK 6:17",
+    "LUK 10:13",
+    "LUK 10:14",
+    "ACT 27:3"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "シドン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 11:21"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 11:21"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

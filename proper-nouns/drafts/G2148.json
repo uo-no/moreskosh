@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G2148",
+ "lemma": "εὐρακύλων",
+ "strong": "G2148",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ユーラクロン（島から吹きおろした暴風の名）",
+   "count": 1,
+   "refs": [
+    "ACT 27:14"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ユーラクロン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 27:14"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 27:14"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

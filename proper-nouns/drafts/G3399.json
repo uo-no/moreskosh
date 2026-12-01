@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G3399",
+ "lemma": "Μίλητος",
+ "strong": "G3399",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ミレト（パウロがエペソの長老たちを呼び寄せた町。トロピモが残された所）",
+   "count": 3,
+   "refs": [
+    "ACT 20:15",
+    "ACT 20:17",
+    "2TI 4:20"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ミレト",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 20:15"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 20:15"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

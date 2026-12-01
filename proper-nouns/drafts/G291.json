@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G291",
+ "lemma": "Ἀμπλιᾶτος",
+ "strong": "G291",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アムプリアト（「主にあって愛する」ローマの信徒）",
+   "count": 1,
+   "refs": [
+    "ROM 16:8"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アムプリアト",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ROM 16:8"
+       }
+      ]
+     },
+     {
+      "form": "アンプリヤ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ROM 16:8"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

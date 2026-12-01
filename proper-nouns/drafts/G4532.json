@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G4532",
+ "lemma": "Σαλήμ",
+ "strong": "G4532",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "サレム（メルキゼデクが王であった所）",
+   "count": 2,
+   "refs": [
+    "HEB 7:1",
+    "HEB 7:2"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サレム",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "HEB 7:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "HEB 7:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

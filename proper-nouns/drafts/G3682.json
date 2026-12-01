@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G3682",
+ "lemma": "Ὀνήσιμος",
+ "strong": "G3682",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "オネシモ（忠実な愛する兄弟。ピレモンについてパウロが願う「わたしの子供」）",
+   "count": 2,
+   "refs": [
+    "COL 4:9",
+    "PHM 1:10"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "オネシモ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "COL 4:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "COL 4:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "コロサイ4:9 とピレモン10 を、同じ名の同じ人物として入れた。"
+}

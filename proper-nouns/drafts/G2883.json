@@ -1,0 +1,41 @@
+{
+ "lemmaId": "grc:G2883",
+ "lemma": "Κορνήλιος",
+ "strong": "G2883",
+ "total": 8,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "コルネリオ（カイザリヤの百卒長。イタリヤ隊に属し、ペテロに招かれて救いの言葉を聞いた）",
+   "count": 8,
+   "refs": [
+    "ACT 10:1",
+    "ACT 10:3",
+    "ACT 10:17",
+    "ACT 10:22",
+    "ACT 10:24",
+    "ACT 10:25",
+    "ACT 10:30",
+    "ACT 10:31"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "コルネリオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 10:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 10:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

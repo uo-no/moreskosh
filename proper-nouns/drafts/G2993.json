@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G2993",
+ "lemma": "Λαοδίκεια",
+ "strong": "G2993",
+ "total": 6,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ラオデキヤ（アジヤの町。教会がある）",
+   "count": 6,
+   "refs": [
+    "COL 2:1",
+    "COL 4:13",
+    "COL 4:15",
+    "COL 4:16",
+    "REV 1:11",
+    "REV 3:14"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ラオデキヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "COL 2:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "COL 2:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

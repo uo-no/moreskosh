@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G5617",
+ "lemma": "Ὡσηέ",
+ "strong": "G5617",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ホセア（その書で言われているとして、ローマ9:25 に引かれる）",
+   "count": 1,
+   "refs": [
+    "ROM 9:25"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ホセア",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ROM 9:25"
+       }
+      ]
+     },
+     {
+      "form": "ホゼヤ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ROM 9:25"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

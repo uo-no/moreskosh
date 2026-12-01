@@ -1,0 +1,51 @@
+{
+ "lemmaId": "grc:G128",
+ "lemma": "Αἰθίοψ",
+ "strong": "G128",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エチオピヤ人（女王カンダケの高官。エルサレムに礼拝に来て、ピリポに会った）",
+   "count": 1,
+   "refs": [
+    "ACT 8:27"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エチオピヤ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 8:27"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "エチオピヤ人（女王カンダケが治める民）",
+   "count": 1,
+   "refs": [
+    "ACT 8:27"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エチオピヤ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 8:27"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

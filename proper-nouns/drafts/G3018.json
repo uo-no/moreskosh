@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G3018",
+ "lemma": "Λευίς",
+ "strong": "G3018",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "取税人レビ（イエスのために盛大な宴会を催した）",
+   "count": 1,
+   "refs": [
+    "LUK 5:29"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "レビ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 5:29"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 5:29"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "Λευί（G3017）の「取税人レビ」と同じ人物（本文はルカ5:27 で同じ名を述べる）。別の語形のため項目は統合しない。"
+}

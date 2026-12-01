@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G3370",
+ "lemma": "Μῆδος",
+ "strong": "G3370",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "メジヤ人（ペンテコステの日に集まっていた人々）",
+   "count": 1,
+   "refs": [
+    "ACT 2:9"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "メジヤ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 2:9"
+       }
+      ]
+     },
+     {
+      "form": "メヂヤ人",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 2:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

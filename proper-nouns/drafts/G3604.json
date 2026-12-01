@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G3604",
+ "lemma": "Ὀζίας",
+ "strong": "G3604",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ウジヤ（ヨラムの子、ヨタムの父。マタイの系図の王）",
+   "count": 2,
+   "refs": [
+    "MAT 1:8",
+    "MAT 1:9"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ウジヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:8"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:8"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

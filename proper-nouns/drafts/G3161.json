@@ -1,0 +1,60 @@
+{
+ "lemmaId": "grc:G3161",
+ "lemma": "Ματταθίας",
+ "strong": "G3161",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "マタテヤ（アモスの子、ヨセフの父。ルカの系図）",
+   "count": 1,
+   "refs": [
+    "LUK 3:25"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "マタテヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:25"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:25"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "マタテヤ（シメイの子、マハテの父。ルカの系図）",
+   "count": 1,
+   "refs": [
+    "LUK 3:26"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "マタテヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:26"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:26"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ルカの系図に「マタテヤ」が二度出る。親子の並びが異なるため分けた。"
+}

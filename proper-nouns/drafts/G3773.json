@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G3773",
+ "lemma": "Οὐρβανός",
+ "strong": "G3773",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ウルバノ（パウロの同労者）",
+   "count": 1,
+   "refs": [
+    "ROM 16:9"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ウルバノ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ROM 16:9"
+       }
+      ]
+     },
+     {
+      "form": "ウルパノ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ROM 16:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

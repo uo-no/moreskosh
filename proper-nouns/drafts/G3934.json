@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G3934",
+ "lemma": "Πάρθος",
+ "strong": "G3934",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "パルテヤ人（ペンテコステの日に集まっていた人々）",
+   "count": 1,
+   "refs": [
+    "ACT 2:9"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "パルテヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 2:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 2:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

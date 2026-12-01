@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G493",
+ "lemma": "Ἀντιπᾶς",
+ "strong": "G493",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アンテパス（ペルガモで殺された、イエスの忠実な証人）",
+   "count": 1,
+   "refs": [
+    "REV 2:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アンテパス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "REV 2:13"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "REV 2:13"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

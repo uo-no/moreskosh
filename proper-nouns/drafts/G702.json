@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G702",
+ "lemma": "Ἁρέτας",
+ "strong": "G702",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アレタ王（その代官がダマスコでパウロを捕えようとした）",
+   "count": 1,
+   "refs": [
+    "2CO 11:32"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アレタ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "2CO 11:32"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "2CO 11:32"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

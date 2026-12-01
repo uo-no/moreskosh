@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G967",
+ "lemma": "Βηθφαγή",
+ "strong": "G967",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ベテパゲ（オリブ山沿いの村。エルサレムに近づくイエスが弟子をつかわした所）",
+   "count": 3,
+   "refs": [
+    "MAT 21:1",
+    "MRK 11:1",
+    "LUK 19:29"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ベテパゲ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 21:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 21:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

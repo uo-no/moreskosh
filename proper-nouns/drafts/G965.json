@@ -1,0 +1,41 @@
+{
+ "lemmaId": "grc:G965",
+ "lemma": "Βηθλέεμ",
+ "strong": "G965",
+ "total": 8,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ベツレヘム（ユダヤの町。ダビデの町。イエスが生まれた）",
+   "count": 8,
+   "refs": [
+    "MAT 2:1",
+    "MAT 2:5",
+    "MAT 2:6",
+    "MAT 2:8",
+    "MAT 2:16",
+    "LUK 2:4",
+    "LUK 2:15",
+    "JHN 7:42"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ベツレヘム",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 2:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 2:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

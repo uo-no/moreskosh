@@ -1,0 +1,64 @@
+{
+ "lemmaId": "grc:G4549",
+ "lemma": "Σαούλ",
+ "strong": "G4549",
+ "total": 9,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "サウロ（パウロのヘブル語の名。天からの声に呼ばれた）",
+   "count": 8,
+   "refs": [
+    "ACT 9:4",
+    "ACT 9:17",
+    "ACT 22:7",
+    "ACT 22:13",
+    "ACT 26:14"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サウロ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 9:4"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 9:4"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "王サウル（ベニヤミン族のキスの子。神が民に遣わした最初の王）",
+   "count": 1,
+   "refs": [
+    "ACT 13:21"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サウロ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 13:21"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:21"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "Σαούλ の形で、使徒9:4・17、22:7・13、26:14 に出る。同じ人物を Σαῦλος（G4569）でも指す（別の lemmaId。項目は統合しない）。"
+}

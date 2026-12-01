@@ -1,0 +1,38 @@
+{
+ "lemmaId": "grc:G2914",
+ "lemma": "Κρήτη",
+ "strong": "G2914",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "クレテ（地中海の島。テトスが残された所）",
+   "count": 5,
+   "refs": [
+    "ACT 27:7",
+    "ACT 27:12",
+    "ACT 27:13",
+    "ACT 27:21",
+    "TIT 1:5"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クレテ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 27:7"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 27:7"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

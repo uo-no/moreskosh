@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G3531",
+ "lemma": "Νικολαΐτης",
+ "strong": "G3531",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ニコライ派（「ニコライ宗」と呼ばれる一派）",
+   "count": 2,
+   "refs": [
+    "REV 2:6",
+    "REV 2:15"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ニコライ宗",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "REV 2:6"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "REV 2:6"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

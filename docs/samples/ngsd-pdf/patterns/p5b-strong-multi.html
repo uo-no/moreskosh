@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>NTSJA — 「G4412」の検索から</title>
+<style>
+@page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+/* ギリシャ文字は和文の中でも Noto Serif で組む（和文書体の単調ギリシャ字形に落ちないように） */
+@font-face { font-family: "GkSerif"; src: local("Noto Serif"), local("NotoSerif-Regular"); unicode-range: U+0300-036F, U+0370-03FF, U+1F00-1FFF; font-weight: 400; }
+@font-face { font-family: "GkSerif"; src: local("Noto Serif Bold"), local("NotoSerif-Bold"); unicode-range: U+0300-036F, U+0370-03FF, U+1F00-1FFF; font-weight: 700; }
+:root { --ink: #1a1a1a; --sub: #555; --rule: #bbb; --accent: #2f5d3a; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: var(--ink); background: #fff; font-family: "GkSerif", "Noto Serif CJK JP", "Noto Serif", serif; font-size: 8.6pt; line-height: 1.55; }
+.gk { font-family: "Noto Serif", "Noto Serif CJK JP", serif; }
+b { font-weight: 700; }
+header.cv { border-bottom: 0.6pt solid var(--ink); padding-bottom: 3mm; margin-bottom: 4mm; }
+header.cv .series { font-size: 8pt; letter-spacing: 0.2em; color: var(--accent); margin: 0; }
+header.cv h1 { font-size: 20pt; font-weight: 700; margin: 1mm 0 2mm; letter-spacing: 0.04em; }
+header.cv dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 0.5mm 4mm; margin: 0; font-size: 8.2pt; }
+header.cv dt { color: var(--sub); }
+header.cv dd { margin: 0; }
+header.cv dd.q { font-family: "Noto Serif", "Noto Serif CJK JP", serif; word-break: break-all; }
+h2 { font-size: 9pt; font-weight: 700; color: var(--accent); margin: 0 0 1.5mm; letter-spacing: 0.1em; }
+.howto { font-size: 7.4pt; color: var(--sub); border: 0.4pt solid var(--rule); padding: 1.5mm 2.5mm; margin-bottom: 4mm; }
+.howto p { margin: 0; }
+main { column-count: 2; column-gap: 7mm; column-rule: 0.3pt solid var(--rule); }
+.en { break-inside: avoid-column; margin: 0 0 3.2mm; padding-bottom: 2.4mm; border-bottom: 0.3pt solid #ddd; }
+.en p { margin: 0; }
+.hw { line-height: 1.35; margin-bottom: 0.6mm; }
+.hw .lemma { font-size: 12.5pt; font-weight: 700; }
+.hw .tr { font-style: italic; color: var(--sub); font-size: 8.4pt; font-family: "Noto Serif", serif; }
+.hw .meta { font-size: 7.6pt; color: var(--sub); }
+.hw .meta .nw { white-space: nowrap; }
+.cs { margin: 1mm 0 1.2mm; }
+.cl .sn { display: inline-block; min-width: 3.6mm; height: 3.6mm; line-height: 3.6mm; text-align: center; font-size: 6.8pt; color: #fff; background: var(--accent); border-radius: 0.8mm; margin-right: 1.2mm; vertical-align: 0.3mm; padding: 0 0.6mm; }
+.cl .lb { font-weight: 700; font-size: 9.4pt; }
+.cnt { font-size: 7pt; color: var(--sub); }
+.df { margin-top: 0.4mm !important; text-align: justify; }
+.rl { font-size: 7.8pt; margin-top: 0.6mm !important; }
+.rl .refs { color: var(--sub); font-size: 7pt; }
+ul.here { list-style: none; margin: 0.6mm 0 0; padding: 0; }
+ul.here li { font-size: 8.6pt; line-height: 1.45; padding-left: 7mm; text-indent: -7mm; }
+/* --hits：1項目や1語義が1段に収まらないこと（単一見出し語の全語義、用例の多い語義など）があるので、段をまたげるようにする。
+   語義名の直後と、用例1行の途中では改段しない */
+.en, .cs { break-inside: auto; }
+.cl, .df { break-after: avoid-column; }
+ul.here li { break-inside: avoid-column; }
+ul.here li.lg { padding-left: 0; text-indent: 0; }
+ul.here li.lg .ref { width: auto; margin-right: 1.4mm; }
+.cf { font-size: 6.8pt; color: var(--sub); margin-right: 1.4mm; }
+.hl { text-decoration: underline dotted; text-decoration-thickness: 0.3pt; text-underline-offset: 0.5mm; }
+header.cv p.fline { margin: 2mm 0 0; font-size: 9.4pt; }
+.howto.hn { background: #f6f6f1; }
+.howto.hn p + p { margin-top: 1mm; }
+ul.here .ref { display: inline-block; width: 7mm; text-indent: 0; font-size: 7pt; color: var(--accent); font-family: "Noto Serif CJK JP", serif; }
+.k { display: inline-block; font-size: 6.8pt; color: var(--sub); border: 0.3pt solid var(--rule); border-radius: 0.8mm; padding: 0 1mm; margin-right: 1.4mm; line-height: 1.5; }
+.ot, .fm { font-size: 7.8pt; margin-top: 0.8mm !important; }
+.ot .o, .fm .o { margin-right: 2.4mm; }
+.ot .o::after, .fm .o::after { content: ""; }
+/* 行末の最後の項目の右マージンが枠の外に出て、横幅（スクロール幅）に数えられるのを防ぐ（縮小印刷の原因になりうる） */
+.ot .o:last-child, .fm .o:last-child { margin-right: 0; }
+/* 行末がタグ（インラインブロック）で終わる項目の右マージンも枠外に出うる。余白だけなので横方向をクリップして、スクロール幅に数えさせない */
+.ot, .fm { overflow-x: clip; }
+.sn2 { font-size: 6.8pt; color: var(--accent); margin-right: 0.6mm; }
+.id { font-size: 7.8pt; margin-top: 0.8mm; }
+.id p { padding-left: 2mm; }
+.id .refs { color: var(--sub); font-size: 7pt; }
+.url { font-size: 6.6pt; color: var(--sub); margin-top: 0.8mm !important; font-family: "Noto Serif", serif; word-break: break-all; }
+.url a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 0.2pt; }
+.tg { display: inline-block; font-size: 6.2pt; line-height: 1.4; color: var(--accent); border: 0.3pt solid var(--accent); border-radius: 0.8mm; padding: 0 0.9mm; margin-left: 0.8mm; vertical-align: 0.2mm; white-space: nowrap; }
+footer.cr { margin-top: 5mm; border-top: 0.6pt solid var(--ink); padding-top: 2mm; font-size: 7pt; color: #333; break-inside: avoid; }
+footer.cr h2 { font-size: 7.6pt; }
+footer.cr ul { margin: 0; padding-left: 4mm; }
+</style>
+</head>
+<body>
+<header class="cv">
+<p class="series">NTSJA　検索から</p>
+<h1>「G4412」の検索から</h1>
+<dl>
+<dt>検索</dt><dd class="q">moreskosh.com/ja/search/G4412</dd>
+<dt>ヒット</dt><dd>新約 60語（LXX のヒット 147 語は除く）</dd>
+<dt>収録見出し語</dt><dd>3（うち NTSDB 収録 3）</dd>
+<dt>生成日</dt><dd>2026-11-30</dd>
+<dt>語義</dt><dd>NTSDB（New Testament Sense Database）</dd>
+</dl>
+</header>
+<div class="howto">
+<p>収録順は検索結果の中での初出順（新約の書・章・節の順）。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、ヒットした用例で使われた語義（ヒットの多い順。番号・ラベル・新約での件数・定義・ヒットした用例）、他の語義の一覧（ラベル・件数）、フレーズ、ヒットした形の順に載せています。検索が複数の見出し語にまたがるので、全語義を全文にはせず、ヒットした語義だけを全文、他の語義は1行にしています。固有名詞は語義の代わりに、同定データがあるものは同定（その名前が誰・何を指すか。役割・表記を含む）を載せ、データのないものは見出しと用例のみです。他の語義の定義と用例は、項目の末尾のリンク先（語ページ）にあります。</p>
+<p>語義の右のタグは、その語義の裏づけの範囲です。<b>新約のみ</b>：LXX・使徒教父に用例がなく、新約の用例のみに基づく。<b>新約・LXX</b>：新約の全用例から立て、LXX の用例で裏づけを確認した。<b>新約・使徒教父</b>：同、使徒教父の用例で確認した。<b>新約・LXX・使徒教父</b>：同、LXX と使徒教父の両方で確認した。タグのない語義は、辞書との照合を経て新約の全用例に割り当てたものです。</p>
+</div>
+<main>
+<article class="en"><div class="hw"><span class="gk lemma" lang="grc">πρῶτος</span> <span class="tr">prōtos</span> <span class="meta">G4413（G4412 を含む）　<span class="nw">形容詞　新約 154回</span></span></div>
+<div class="cs"><p class="cl"><span class="sn">1</span><span class="lb">第一の・最初の</span> <span class="cnt">新約 98回</span></p><p class="df">順序の最初。</p><ul class="here"><li class="lg"><span class="ref">マタイ 17:10</span> <span class="gk" lang="grc">… λέγουσιν ὅτι Ἠλίαν δεῖ ἐλθεῖν <b>πρῶτον;</b></span></li><li class="lg"><span class="ref">マルコ 4:28</span> <span class="gk" lang="grc">αὐτομάτη ἡ γῆ καρποφορεῖ, <b>πρῶτον</b> χόρτον, εἶτα στάχυν, εἶτα πλήρης …</span></li><li class="lg"><span class="ref">マルコ 7:27</span> <span class="gk" lang="grc">καὶ ἔλεγεν αὐτῇ· Ἄφες <b>πρῶτον</b> χορτασθῆναι τὰ τέκνα, οὐ γάρ …</span></li><li class="lg"><span class="ref">マルコ 13:10</span> <span class="gk" lang="grc">καὶ εἰς πάντα τὰ ἔθνη <b>πρῶτον</b> δεῖ κηρυχθῆναι τὸ εὐαγγέλιον.</span></li><li class="lg"><span class="ref">ルカ 12:1</span> <span class="gk" lang="grc">… λέγειν πρὸς τοὺς μαθητὰς αὐτοῦ <b>πρῶτον·</b> Προσέχετε ἑαυτοῖς ἀπὸ τῆς ζύμης, …</span></li><li class="lg"><span class="ref">ヨハネ 1:41</span> <span class="gk" lang="grc">εὑρίσκει οὗτος <b>πρῶτον</b> τὸν ἀδελφὸν τὸν ἴδιον Σίμωνα …</span></li><li class="lg"><span class="ref">ヨハネ 2:10</span> <span class="gk" lang="grc">καὶ λέγει αὐτῷ· Πᾶς ἄνθρωπος <b>πρῶτον</b> τὸν καλὸν οἶνον τίθησιν, καὶ …</span></li><li class="lg"><span class="ref">ヨハネ 7:51</span> <span class="gk" lang="grc">… τὸν ἄνθρωπον ἐὰν μὴ ἀκούσῃ <b>πρῶτον</b> παρ’ αὐτοῦ καὶ γνῷ τί …</span></li><li class="lg"><span class="ref">ヨハネ 10:40</span> <span class="gk" lang="grc">… τόπον ὅπου ἦν Ἰωάννης τὸ <b>πρῶτον</b> βαπτίζων, καὶ ἔμεινεν ἐκεῖ.</span></li><li class="lg"><span class="ref">ヨハネ 12:16</span> <span class="gk" lang="grc">… ἔγνωσαν αὐτοῦ οἱ μαθηταὶ τὸ <b>πρῶτον,</b> ἀλλ’ ὅτε ἐδοξάσθη Ἰησοῦς τότε …</span></li><li class="lg"><span class="ref">ヨハネ 18:13</span> <span class="gk" lang="grc">καὶ ἤγαγον πρὸς Ἅνναν <b>πρῶτον·</b> ἦν γὰρ πενθερὸς τοῦ Καϊάφα, …</span></li><li class="lg"><span class="ref">ヨハネ 19:39</span> <span class="gk" lang="grc">… ἐλθὼν πρὸς αὐτὸν νυκτὸς τὸ <b>πρῶτον,</b> φέρων μίγμα σμύρνης καὶ ἀλόης …</span></li><li class="lg"><span class="ref">使徒 3:26</span> <span class="gk" lang="grc">ὑμῖν <b>πρῶτον</b> ἀναστήσας ὁ θεὸς τὸν παῖδα …</span></li><li class="lg"><span class="ref">使徒 7:12</span> <span class="gk" lang="grc">… Αἴγυπτον ἐξαπέστειλεν τοὺς πατέρας ἡμῶν <b>πρῶτον·</b></span></li><li class="lg"><span class="ref">使徒 13:46</span> <span class="gk" lang="grc">… Βαρναβᾶς εἶπαν· Ὑμῖν ἦν ἀναγκαῖον <b>πρῶτον</b> λαληθῆναι τὸν λόγον τοῦ θεοῦ· …</span></li><li class="lg"><span class="ref">使徒 15:14</span> <span class="gk" lang="grc">Συμεὼν ἐξηγήσατο καθὼς <b>πρῶτον</b> ὁ θεὸς ἐπεσκέψατο λαβεῖν ἐξ …</span></li><li class="lg"><span class="ref">使徒 26:20</span> <span class="gk" lang="grc">ἀλλὰ τοῖς ἐν Δαμασκῷ <b>πρῶτόν</b> τε καὶ Ἱεροσολύμοις, πᾶσάν τε …</span></li><li class="lg"><span class="ref">ローマ 1:8</span> <span class="gk" lang="grc"><b>Πρῶτον</b> μὲν εὐχαριστῶ τῷ θεῷ μου …</span></li><li class="lg"><span class="ref">ローマ 1:16</span> <span class="gk" lang="grc">… παντὶ τῷ πιστεύοντι, Ἰουδαίῳ τε <b>πρῶτον</b> καὶ Ἕλληνι·</span></li><li class="lg"><span class="ref">ローマ 2:9</span> <span class="gk" lang="grc">… κατεργαζομένου τὸ κακόν, Ἰουδαίου τε <b>πρῶτον</b> καὶ Ἕλληνος·</span></li><li class="lg"><span class="ref">ローマ 2:10</span> <span class="gk" lang="grc">… ἐργαζομένῳ τὸ ἀγαθόν, Ἰουδαίῳ τε <b>πρῶτον</b> καὶ Ἕλληνι·</span></li><li class="lg"><span class="ref">Ⅰコリント 11:18</span> <span class="gk" lang="grc"><b>πρῶτον</b> μὲν γὰρ συνερχομένων ὑμῶν ἐν …</span></li><li class="lg"><span class="ref">Ⅰコリント 12:28</span> <span class="gk" lang="grc">… ὁ θεὸς ἐν τῇ ἐκκλησίᾳ <b>πρῶτον</b> ἀποστόλους, δεύτερον προφήτας, τρίτον διδασκάλους, …</span></li><li class="lg"><span class="ref">Ⅰコリント 15:46</span> <span class="gk" lang="grc">ἀλλ’ οὐ <b>πρῶτον</b> τὸ πνευματικὸν ἀλλὰ τὸ ψυχικόν, …</span></li><li class="lg"><span class="ref">Ⅱコリント 8:5</span> <span class="gk" lang="grc">… καθὼς ἠλπίσαμεν ἀλλ’ ἑαυτοὺς ἔδωκαν <b>πρῶτον</b> τῷ κυρίῳ καὶ ἡμῖν διὰ …</span></li><li class="lg"><span class="ref">Ⅰテサロニケ 4:16</span> <span class="gk" lang="grc">… οἱ νεκροὶ ἐν Χριστῷ ἀναστήσονται <b>πρῶτον,</b></span></li><li class="lg"><span class="ref">Ⅰテモテ 2:1</span> <span class="gk" lang="grc">Παρακαλῶ οὖν <b>πρῶτον</b> πάντων ποιεῖσθαι δεήσεις, προσευχάς, ἐντεύξεις, …</span></li><li class="lg"><span class="ref">Ⅰテモテ 3:10</span> <span class="gk" lang="grc">καὶ οὗτοι δὲ δοκιμαζέσθωσαν <b>πρῶτον,</b> εἶτα διακονείτωσαν ἀνέγκλητοι ὄντες.</span></li><li class="lg"><span class="ref">Ⅱテモテ 2:6</span> <span class="gk" lang="grc">τὸν κοπιῶντα γεωργὸν δεῖ <b>πρῶτον</b> τῶν καρπῶν μεταλαμβάνειν.</span></li><li class="lg"><span class="ref">ヘブル 7:2</span> <span class="gk" lang="grc">… δεκάτην ἀπὸ πάντων ἐμέρισεν Ἀβραάμ, <b>πρῶτον</b> μὲν ἑρμηνευόμενος βασιλεὺς δικαιοσύνης ἔπειτα …</span></li><li class="lg"><span class="ref">ヤコブ 3:17</span> <span class="gk" lang="grc">ἡ δὲ ἄνωθεν σοφία <b>πρῶτον</b> μὲν ἁγνή ἐστιν, ἔπειτα εἰρηνική, …</span></li><li class="lg"><span class="ref">Ⅱペテロ 1:20</span> <span class="gk" lang="grc">τοῦτο <b>πρῶτον</b> γινώσκοντες ὅτι πᾶσα προφητεία γραφῆς …</span></li><li class="lg"><span class="ref">Ⅱペテロ 3:3</span> <span class="gk" lang="grc">τοῦτο <b>πρῶτον</b> γινώσκοντες ὅτι ἐλεύσονται ἐπ’ ἐσχάτων …</span></li></ul></div>
+<div class="cs"><p class="cl"><span class="sn">2</span><span class="lb">まず・先に</span> <span class="cnt">新約 29回</span></p><p class="df">時間的に先であること。</p><ul class="here"><li class="lg"><span class="ref">マタイ 5:24</span> <span class="gk" lang="grc">… ἔμπροσθεν τοῦ θυσιαστηρίου καὶ ὕπαγε <b>πρῶτον</b> διαλλάγηθι τῷ ἀδελφῷ σου, καὶ …</span></li><li class="lg"><span class="ref">マタイ 6:33</span> <span class="gk" lang="grc">ζητεῖτε δὲ <b>πρῶτον</b> τὴν βασιλείαν καὶ τὴν δικαιοσύνην …</span></li><li class="lg"><span class="ref">マタイ 7:5</span> <span class="gk" lang="grc">ὑποκριτά, ἔκβαλε <b>πρῶτον</b> ἐκ τοῦ ὀφθαλμοῦ σοῦ τὴν …</span></li><li class="lg"><span class="ref">マタイ 8:21</span> <span class="gk" lang="grc">… εἶπεν αὐτῷ· Κύριε, ἐπίτρεψόν μοι <b>πρῶτον</b> ἀπελθεῖν καὶ θάψαι τὸν πατέρα …</span></li><li class="lg"><span class="ref">マタイ 12:29</span> <span class="gk" lang="grc">… σκεύη αὐτοῦ ἁρπάσαι, ἐὰν μὴ <b>πρῶτον</b> δήσῃ τὸν ἰσχυρόν; καὶ τότε …</span></li><li class="lg"><span class="ref">マタイ 13:30</span> <span class="gk" lang="grc">… θερισμοῦ ἐρῶ τοῖς θερισταῖς· Συλλέξατε <b>πρῶτον</b> τὰ ζιζάνια καὶ δήσατε αὐτὰ …</span></li><li class="lg"><span class="ref">マタイ 23:26</span> <span class="gk" lang="grc">Φαρισαῖε τυφλέ, καθάρισον <b>πρῶτον</b> τὸ ἐντὸς τοῦ ποτηρίου καὶ …</span></li><li class="lg"><span class="ref">マルコ 3:27</span> <span class="gk" lang="grc">… σκεύη αὐτοῦ διαρπάσαι ἐὰν μὴ <b>πρῶτον</b> τὸν ἰσχυρὸν δήσῃ, καὶ τότε …</span></li><li class="lg"><span class="ref">マルコ 9:11</span> <span class="gk" lang="grc">… γραμματεῖς ὅτι Ἠλίαν δεῖ ἐλθεῖν <b>πρῶτον;</b></span></li><li class="lg"><span class="ref">マルコ 9:12</span> <span class="gk" lang="grc">… ἔφη αὐτοῖς· Ἠλίας μὲν ἐλθὼν <b>πρῶτον</b> ἀποκαθιστάνει πάντα, καὶ πῶς γέγραπται …</span></li><li class="lg"><span class="ref">ルカ 6:42</span> <span class="gk" lang="grc">… δοκὸν οὐ βλέπων; ὑποκριτά, ἔκβαλε <b>πρῶτον</b> τὴν δοκὸν ἐκ τοῦ ὀφθαλμοῦ …</span></li><li class="lg"><span class="ref">ルカ 9:59</span> <span class="gk" lang="grc">… εἶπεν· Κύριε, ἐπίτρεψόν μοι ἀπελθόντι <b>πρῶτον</b> θάψαι τὸν πατέρα μου.</span></li><li class="lg"><span class="ref">ルカ 9:61</span> <span class="gk" lang="grc">… καὶ ἕτερος· Ἀκολουθήσω σοι, κύριε· <b>πρῶτον</b> δὲ ἐπίτρεψόν μοι ἀποτάξασθαι τοῖς …</span></li><li class="lg"><span class="ref">ルカ 10:5</span> <span class="gk" lang="grc">… ἣν δ’ ἂν εἰσέλθητε οἰκίαν <b>πρῶτον</b> λέγετε· Εἰρήνη τῷ οἴκῳ τούτῳ.</span></li><li class="lg"><span class="ref">ルカ 11:38</span> <span class="gk" lang="grc">… Φαρισαῖος ἰδὼν ἐθαύμασεν ὅτι οὐ <b>πρῶτον</b> ἐβαπτίσθη πρὸ τοῦ ἀρίστου.</span></li><li class="lg"><span class="ref">ルカ 14:28</span> <span class="gk" lang="grc">… ὑμῶν θέλων πύργον οἰκοδομῆσαι οὐχὶ <b>πρῶτον</b> καθίσας ψηφίζει τὴν δαπάνην, εἰ …</span></li><li class="lg"><span class="ref">ルカ 14:31</span> <span class="gk" lang="grc">… συμβαλεῖν εἰς πόλεμον οὐχὶ καθίσας <b>πρῶτον</b> βουλεύσεται εἰ δυνατός ἐστιν ἐν …</span></li><li class="lg"><span class="ref">ルカ 17:25</span> <span class="gk" lang="grc"><b>πρῶτον</b> δὲ δεῖ αὐτὸν πολλὰ παθεῖν …</span></li><li class="lg"><span class="ref">ルカ 21:9</span> <span class="gk" lang="grc">… πτοηθῆτε· δεῖ γὰρ ταῦτα γενέσθαι <b>πρῶτον,</b> ἀλλ’ οὐκ εὐθέως τὸ τέλος.</span></li><li class="lg"><span class="ref">ヨハネ 15:18</span> <span class="gk" lang="grc">… ὑμᾶς μισεῖ, γινώσκετε ὅτι ἐμὲ <b>πρῶτον</b> ὑμῶν μεμίσηκεν.</span></li><li class="lg"><span class="ref">ローマ 15:24</span> <span class="gk" lang="grc">… ὑμῶν προπεμφθῆναι ἐκεῖ ἐὰν ὑμῶν <b>πρῶτον</b> ἀπὸ μέρους ἐμπλησθῶ</span></li><li class="lg"><span class="ref">Ⅱテサロニケ 2:3</span> <span class="gk" lang="grc">… ἐὰν μὴ ἔλθῃ ἡ ἀποστασία <b>πρῶτον</b> καὶ ἀποκαλυφθῇ ὁ ἄνθρωπος τῆς …</span></li><li class="lg"><span class="ref">Ⅱテモテ 1:5</span> <span class="gk" lang="grc">… σοὶ ἀνυποκρίτου πίστεως, ἥτις ἐνῴκησεν <b>πρῶτον</b> ἐν τῇ μάμμῃ σου Λωΐδι …</span></li><li class="lg"><span class="ref">Ⅰペテロ 4:17</span> <span class="gk" lang="grc">… οἴκου τοῦ θεοῦ· εἰ δὲ <b>πρῶτον</b> ἀφ’ ἡμῶν, τί τὸ τέλος …</span></li></ul></div>
+<div class="cs"><p class="cl"><span class="sn">3</span><span class="lb">最も偉い・最も大切な</span> <span class="cnt">新約 26回</span></p><p class="df">地位や重要さが首位であること（第一の戒め、首位の人々）。</p><ul class="here"><li class="lg"><span class="ref">ローマ 3:2</span> <span class="gk" lang="grc">πολὺ κατὰ πάντα τρόπον. <b>πρῶτον</b> μὲν γὰρ ὅτι ἐπιστεύθησαν τὰ …</span></li></ul></div>
+<p class="ot"><span class="k">他の語義</span><span class="o"><span class="sn2">4</span>最上の <span class="cnt">1</span></span></p>
+<p class="fm"><span class="k">ヒットした形</span><span class="o"><span class="gk" lang="grc">πρῶτον</span> 対格・中性・単数 <span class="cnt">×52</span></span><span class="o"><span class="gk" lang="grc">πρῶτον</span> 対格・中性・単数・最上級 <span class="cnt">×3</span></span><span class="o"><span class="gk" lang="grc">Πρῶτον</span> 対格・中性・単数</span><span class="o"><span class="gk" lang="grc">πρῶτον</span> 主格・中性・単数</span><span class="o"><span class="gk" lang="grc">πρῶτόν</span> 対格・中性・単数</span></p>
+<p class="url">全語義・用例：<a href="https://moreskosh.com/ja/word/G4413/">moreskosh.com/ja/word/G4413</a></p></article>
+<article class="en"><div class="hw"><span class="gk lemma" lang="grc">πρώτως</span> <span class="tr">prōtōs</span> <span class="meta">G4412　<span class="nw">副詞　新約 1回</span></span></div>
+<div class="cs"><p class="cl"><span class="sn">1</span><span class="lb">最初に</span> <span class="cnt">新約 1回</span> <span class="tg" data-sense="G4412:1">新約のみ</span></p><p class="df">最初に。『初めて』。</p><ul class="here"><li class="lg"><span class="ref">使徒 11:26</span> <span class="gk" lang="grc">… διδάξαι ὄχλον ἱκανόν, χρηματίσαι τε <b>πρώτως</b> ἐν Ἀντιοχείᾳ τοὺς μαθητὰς Χριστιανούς.</span></li></ul></div>
+<p class="fm"><span class="k">ヒットした形</span><span class="o"><span class="gk" lang="grc">πρώτως</span></span></p>
+<p class="url">全語義・用例：<a href="https://moreskosh.com/ja/word/G4412/">moreskosh.com/ja/word/G4412</a></p></article>
+<article class="en"><div class="hw"><span class="gk lemma" lang="grc">πρῶτον</span> <span class="tr">prōton</span> <span class="meta">G4412a　<span class="nw">副詞　新約 1回</span></span></div>
+<div class="cs"><p class="cl"><span class="sn">1</span><span class="lb">まず</span> <span class="cnt">新約 1回</span> <span class="tg" data-sense="G4412a:1">新約のみ</span></p><p class="df">まず、最初に。『まず自分の家で』。</p><ul class="here"><li class="lg"><span class="ref">Ⅰテモテ 5:4</span> <span class="gk" lang="grc">… τέκνα ἢ ἔκγονα ἔχει, μανθανέτωσαν <b>πρῶτον</b> τὸν ἴδιον οἶκον εὐσεβεῖν καὶ …</span></li></ul></div>
+<p class="fm"><span class="k">ヒットした形</span><span class="o"><span class="gk" lang="grc">πρῶτον</span></span></p>
+<p class="url">全語義・用例：<a href="https://moreskosh.com/ja/word/G4412a/">moreskosh.com/ja/word/G4412a</a></p></article>
+</main>
+<footer class="cr">
+<h2>出典</h2>
+<ul>
+<li>語義：NTSDB（New Testament Sense Database、本プロジェクト作成）。語義の確定は Abbott-Smith と用例分析を基礎とし、判断の分かれる箇所では BDAG を参照して照合した。語義ラベルと定義はすべて本プロジェクトの独自記述で、BDAG の本文は含まない。</li>
+<li>ギリシャ語本文・形態：SBLGNT（© SBL / Faithlife、CC BY 4.0）／MACULA Greek（© Biblica, Inc.、CC BY 4.0）に基づく派生データ</li>
+<li>書体：Noto Serif CJK JP・Noto Serif（SIL Open Font License 1.1）</li>
+</ul>
+</footer>
+</body>
+</html>

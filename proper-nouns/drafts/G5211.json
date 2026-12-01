@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G5211",
+ "lemma": "Ὑμέναιος",
+ "strong": "G5211",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ヒメナオ（信仰を失い、教えを乱した者の一人）",
+   "count": 2,
+   "refs": [
+    "1TI 1:20",
+    "2TI 2:17"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヒメナオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "1TI 1:20"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "1TI 1:20"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "Ⅰテモテ1:20 とⅡテモテ2:17 を、同じ名の同じ人物として入れた。"
+}

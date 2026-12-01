@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G301",
+ "lemma": "Ἀμώς",
+ "strong": "G301",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アモス（ナホムの子、マタテヤの父。ルカの系図）",
+   "count": 1,
+   "refs": [
+    "LUK 3:25"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アモス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:25"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:25"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

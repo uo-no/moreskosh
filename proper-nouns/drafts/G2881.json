@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G2881",
+ "lemma": "Κορίνθιος",
+ "strong": "G2881",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "コリント人（コリントの住民）",
+   "count": 2,
+   "refs": [
+    "ACT 18:8",
+    "2CO 6:11"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "コリント人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:8"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:8"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "Ⅱコリント6:11 の「コリントの人々よ」は、パウロが読者に呼びかける形。"
+}

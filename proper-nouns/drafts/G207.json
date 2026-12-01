@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G207",
+ "lemma": "Ἀκύλας",
+ "strong": "G207",
+ "total": 6,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アクラ（ポント生まれのユダヤ人。妻プリスキラと共にパウロの同労者）",
+   "count": 6,
+   "refs": [
+    "ACT 18:2",
+    "ACT 18:18",
+    "ACT 18:26",
+    "ROM 16:3",
+    "1CO 16:19",
+    "2TI 4:19"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アクラ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:2"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

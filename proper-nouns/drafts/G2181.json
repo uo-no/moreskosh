@@ -1,0 +1,49 @@
+{
+ "lemmaId": "grc:G2181",
+ "lemma": "Ἔφεσος",
+ "strong": "G2181",
+ "total": 16,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エペソ（アジヤの町。パウロが滞在し、教会がある）",
+   "count": 16,
+   "refs": [
+    "ACT 18:19",
+    "ACT 18:21",
+    "ACT 18:24",
+    "ACT 19:1",
+    "ACT 19:17",
+    "ACT 19:26",
+    "ACT 20:16",
+    "ACT 20:17",
+    "1CO 15:32",
+    "1CO 16:8",
+    "EPH 1:1",
+    "1TI 1:3",
+    "2TI 1:18",
+    "2TI 4:12",
+    "REV 1:11",
+    "REV 2:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エペソ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:19"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:19"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G1043",
+ "lemma": "Γαβριήλ",
+ "strong": "G1043",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ガブリエル（神のみまえに立つ御使。ザカリヤとマリヤに告げた）",
+   "count": 2,
+   "refs": [
+    "LUK 1:19",
+    "LUK 1:26"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ガブリエル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 1:19"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 1:19"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

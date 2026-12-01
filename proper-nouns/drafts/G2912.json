@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2912",
+ "lemma": "Κρής",
+ "strong": "G2912",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "クレテ人（クレテ島の人々）",
+   "count": 2,
+   "refs": [
+    "ACT 2:11",
+    "TIT 1:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クレテ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 2:11"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 2:11"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

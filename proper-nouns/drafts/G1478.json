@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G1478",
+ "lemma": "Ἑζεκίας",
+ "strong": "G1478",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ヒゼキヤ（アハズの子、マナセの父。マタイの系図の王）",
+   "count": 2,
+   "refs": [
+    "MAT 1:9",
+    "MAT 1:10"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヒゼキヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

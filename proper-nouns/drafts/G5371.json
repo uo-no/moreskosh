@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G5371",
+ "lemma": "Φιλήμων",
+ "strong": "G5371",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ピレモン（パウロの愛する同労者。手紙の宛先）",
+   "count": 1,
+   "refs": [
+    "PHM 1:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ピレモン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "PHM 1:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "PHM 1:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

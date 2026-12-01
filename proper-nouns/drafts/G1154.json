@@ -1,0 +1,49 @@
+{
+ "lemmaId": "grc:G1154",
+ "lemma": "Δαμασκός",
+ "strong": "G1154",
+ "total": 15,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ダマスコ（サウロが教会を迫害しに向かい、回心ののちに滞在した町）",
+   "count": 15,
+   "refs": [
+    "ACT 9:2",
+    "ACT 9:3",
+    "ACT 9:8",
+    "ACT 9:10",
+    "ACT 9:19",
+    "ACT 9:22",
+    "ACT 9:27",
+    "ACT 22:5",
+    "ACT 22:6",
+    "ACT 22:10",
+    "ACT 22:11",
+    "ACT 26:12",
+    "ACT 26:20",
+    "2CO 11:32",
+    "GAL 1:17"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ダマスコ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 9:2"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 9:2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "Ⅱコリント11:32 の「ダマスコ人の町」の名も同じ対象に入れた。"
+}

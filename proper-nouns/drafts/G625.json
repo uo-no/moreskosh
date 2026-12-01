@@ -1,0 +1,43 @@
+{
+ "lemmaId": "grc:G625",
+ "lemma": "Ἀπολλῶς",
+ "strong": "G625",
+ "total": 10,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アポロ（アレキサンデリヤ生まれのユダヤ人。エペソとコリントで働いた）",
+   "count": 10,
+   "refs": [
+    "ACT 18:24",
+    "ACT 19:1",
+    "1CO 1:12",
+    "1CO 3:4",
+    "1CO 3:5",
+    "1CO 3:6",
+    "1CO 3:22",
+    "1CO 4:6",
+    "1CO 16:12",
+    "TIT 3:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アポロ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:24"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:24"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

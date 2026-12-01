@@ -1,0 +1,50 @@
+{
+ "lemmaId": "grc:G1115",
+ "lemma": "Γολγοθᾶ",
+ "strong": "G1115",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ゴルゴタ（「されこうべ」と訳される場所。イエスが十字架につけられた）",
+   "count": 3,
+   "refs": [
+    "MAT 27:33",
+    "MRK 15:22",
+    "JHN 19:17"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ゴルゴタ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 27:33"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 27:33"
+       }
+      ]
+     },
+     {
+      "form": "ゴルゴダ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "JHN 19:17"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MRK 15:22"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ヨハネ19:17 は「ヘブル語ではゴルゴダ」と注記する。"
+}

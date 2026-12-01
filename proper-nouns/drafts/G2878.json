@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G2878",
+ "lemma": "κορβανᾶς",
+ "strong": "G2878",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "コルバン（「供え物」の意。ヘブル語・アラム語の語）",
+   "count": 1,
+   "refs": [
+    "MRK 7:11"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "コルバン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MRK 7:11"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MRK 7:11"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

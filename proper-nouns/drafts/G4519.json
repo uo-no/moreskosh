@@ -1,0 +1,32 @@
+{
+ "lemmaId": "grc:G4519",
+ "lemma": "Σαβαώθ",
+ "strong": "G4519",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "万軍（「万軍の主」の呼び名の中の語。サバオテ）",
+   "count": 2,
+   "refs": [
+    "ROM 9:29",
+    "JAS 5:4"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "万軍",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ROM 9:29"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ローマ9:29（イザヤの引用）・ヤコブ5:4 に出る。"
+}

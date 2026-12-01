@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G2591",
+ "lemma": "Κάρπος",
+ "strong": "G2591",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "カルポ（トロアスの人。パウロが上着を残した）",
+   "count": 1,
+   "refs": [
+    "2TI 4:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "カルポ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "2TI 4:13"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "2TI 4:13"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

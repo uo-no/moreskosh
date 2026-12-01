@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G4497",
+ "lemma": "Ῥοβοάμ",
+ "strong": "G4497",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "レハベアム（ソロモンの子、アビヤの父。マタイの系図の王）",
+   "count": 2,
+   "refs": [
+    "MAT 1:7"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "レハベアム",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:7"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:7"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

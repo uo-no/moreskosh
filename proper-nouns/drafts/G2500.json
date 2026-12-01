@@ -1,0 +1,61 @@
+{
+ "lemmaId": "grc:G2500",
+ "lemma": "Ἰωσῆς",
+ "strong": "G2500",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "イエスの兄弟ヨセ（ヤコブ、ユダ、シモンと並べて挙げられる）",
+   "count": 1,
+   "refs": [
+    "MRK 6:3"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヨセ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MRK 6:3"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MRK 6:3"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "ヨセ（マリヤの子。小ヤコブの兄弟。イエスの兄弟ヨセと同じ人物かには議論がある）",
+   "count": 2,
+   "refs": [
+    "MRK 15:40",
+    "MRK 15:47"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヨセ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MRK 15:40"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MRK 15:40"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "マルコ15:40・47 の「ヨセ」は、Μαρία（G3137）の「ヤコブとヨセの母マリア」の名の中に出る。マタイでは Ἰωσήφ（G2501）の形。"
+}

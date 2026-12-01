@@ -1,0 +1,59 @@
+{
+ "lemmaId": "grc:G3128",
+ "lemma": "Μανασσῆς",
+ "strong": "G3128",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "マナセ（ヒゼキヤの子、アモンの父。マタイの系図の王）",
+   "count": 2,
+   "refs": [
+    "MAT 1:10"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "マナセ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:10"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:10"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "マナセ族（イスラエルの部族の名として）",
+   "count": 1,
+   "refs": [
+    "REV 7:6"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "マナセ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "REV 7:6"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "REV 7:6"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

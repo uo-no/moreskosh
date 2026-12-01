@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G3974",
+ "lemma": "Πάφος",
+ "strong": "G3974",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "パポス（クプロの町。パウロの一行が船出した）",
+   "count": 2,
+   "refs": [
+    "ACT 13:6",
+    "ACT 13:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "パポス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 13:6"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:6"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

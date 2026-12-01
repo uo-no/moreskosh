@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G3969",
+ "lemma": "Πατροβᾶς",
+ "strong": "G3969",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "パトロバ（あいさつを受けるローマの信徒）",
+   "count": 1,
+   "refs": [
+    "ROM 16:14"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "パトロバ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ROM 16:14"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ROM 16:14"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G3079",
+ "lemma": "Λυσίας",
+ "strong": "G3079",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ルシヤ（千卒長。パウロについての書面を書いた）",
+   "count": 2,
+   "refs": [
+    "ACT 23:26",
+    "ACT 24:22"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ルシヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 23:26"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 23:26"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ルシヤは使徒23:26 で「クラウデオ・ルシヤ」と名のる。Κλαύδιος（G2804）の項参照。"
+}

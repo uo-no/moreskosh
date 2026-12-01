@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G1068",
+ "lemma": "Γεθσημανί",
+ "strong": "G1068",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ゲツセマネ（イエスが弟子たちと共に祈るために行かれた所）",
+   "count": 2,
+   "refs": [
+    "MAT 26:36",
+    "MRK 14:32"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ゲツセマネ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 26:36"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 26:36"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

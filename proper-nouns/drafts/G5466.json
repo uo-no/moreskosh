@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G5466",
+ "lemma": "Χαλδαῖος",
+ "strong": "G5466",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "カルデヤ人（アブラハムが出た地の人々。「カルデヤ人の地」）",
+   "count": 1,
+   "refs": [
+    "ACT 7:4"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "カルデヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 7:4"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 7:4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

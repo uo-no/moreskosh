@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G1158",
+ "lemma": "Δανιήλ",
+ "strong": "G1158",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ダニエル（預言者）",
+   "count": 1,
+   "refs": [
+    "MAT 24:15"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ダニエル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 24:15"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 24:15"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

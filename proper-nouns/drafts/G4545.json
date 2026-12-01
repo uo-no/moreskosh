@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G4545",
+ "lemma": "Σαμουήλ",
+ "strong": "G4545",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "サムエル（預言者。ダビデに先立つ預言者たちの最初に挙げられる）",
+   "count": 3,
+   "refs": [
+    "ACT 3:24",
+    "ACT 13:20",
+    "HEB 11:32"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サムエル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 3:24"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 3:24"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

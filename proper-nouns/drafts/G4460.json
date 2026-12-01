@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G4460",
+ "lemma": "Ῥαάβ",
+ "strong": "G4460",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ラハブ（遊女。探りにきた者たちを受け入れた）",
+   "count": 2,
+   "refs": [
+    "HEB 11:31",
+    "JAS 2:25"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ラハブ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "HEB 11:31"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "HEB 11:31"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

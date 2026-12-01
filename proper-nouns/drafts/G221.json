@@ -1,0 +1,64 @@
+{
+ "lemmaId": "grc:G221",
+ "lemma": "Ἀλεξανδρεύς",
+ "strong": "G221",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アレキサンドリヤ人（「リベルテン」の会堂に属し、ステパノと議論した者たち）",
+   "count": 1,
+   "refs": [
+    "ACT 6:9"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アレキサンドリヤ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 6:9"
+       }
+      ]
+     },
+     {
+      "form": "アレキサンデリヤ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 6:9"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "アレキサンドリヤ生まれのユダヤ人（アポロの出身を言う）",
+   "count": 1,
+   "refs": [
+    "ACT 18:24"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アレキサンデリヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:24"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:24"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G3070",
+ "lemma": "Λυδία",
+ "strong": "G3070",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "リディヤ（テアテラ市の紫布の商人。ピリピでパウロの話を聞き、家に迎えた）",
+   "count": 2,
+   "refs": [
+    "ACT 16:14",
+    "ACT 16:40"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ルデヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 16:14"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 16:14"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

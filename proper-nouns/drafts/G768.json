@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G768",
+ "lemma": "Ἀσήρ",
+ "strong": "G768",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アセル族（イスラエルの部族の名として。ルカ2:36 の女預言者アンナの出身）",
+   "count": 2,
+   "refs": [
+    "LUK 2:36",
+    "REV 7:6"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アセル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 2:36"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 2:36"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

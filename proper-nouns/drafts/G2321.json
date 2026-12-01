@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2321",
+ "lemma": "Θεόφιλος",
+ "strong": "G2321",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "テオピロ（ルカの福音書と使徒行伝の宛先。「閣下」と呼ばれる）",
+   "count": 2,
+   "refs": [
+    "LUK 1:3",
+    "ACT 1:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "テオピロ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 1:3"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 1:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

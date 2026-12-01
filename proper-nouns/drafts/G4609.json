@@ -1,0 +1,56 @@
+{
+ "lemmaId": "grc:G4609",
+ "lemma": "Σίλας",
+ "forms": [
+  {
+   "form": "Σίλας",
+   "count": 8
+  },
+  {
+   "form": "Σιλᾶς",
+   "count": 4
+  }
+ ],
+ "strong": "G4609",
+ "total": 12,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "シラス（エルサレム教会から遣わされた預言者。パウロに選ばれた同行者）",
+   "count": 12,
+   "refs": [
+    "ACT 15:22",
+    "ACT 15:27",
+    "ACT 15:32",
+    "ACT 15:40",
+    "ACT 16:19",
+    "ACT 16:25",
+    "ACT 16:29",
+    "ACT 17:4",
+    "ACT 17:10",
+    "ACT 17:14",
+    "ACT 17:15",
+    "ACT 18:5"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "シラス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 15:22"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 15:22"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "Σίλας と Σιλᾶς の二つの形がこの lemmaId にまとまっている。"
+}

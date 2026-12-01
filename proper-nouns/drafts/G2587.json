@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2587",
+ "lemma": "Καππαδοκία",
+ "strong": "G2587",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "カパドキヤ（小アジアの地方）",
+   "count": 2,
+   "refs": [
+    "ACT 2:9",
+    "1PE 1:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "カパドキヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 2:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 2:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
