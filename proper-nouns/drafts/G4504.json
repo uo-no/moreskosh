@@ -1,0 +1,59 @@
+{
+ "lemmaId": "grc:G4504",
+ "lemma": "Ῥοῦφος",
+ "strong": "G4504",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ルポス（クレネ人シモンの子。アレキサンデルの兄弟）",
+   "count": 1,
+   "refs": [
+    "MRK 15:21"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ルポス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MRK 15:21"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MRK 15:21"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "ルポス（「主にあって選ばれた」ローマの信徒。母と共にあいさつを受ける。クレネ人シモンの子と同じ人物かには議論がある）",
+   "count": 1,
+   "refs": [
+    "ROM 16:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ルポス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ROM 16:13"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ROM 16:13"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

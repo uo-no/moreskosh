@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G4196",
+ "lemma": "Πόπλιος",
+ "strong": "G4196",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ポプリオ（メリテ島の首長。パウロが父をいやした）",
+   "count": 2,
+   "refs": [
+    "ACT 28:7",
+    "ACT 28:8"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ポプリオ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 28:7"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 28:7"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G2954",
+ "lemma": "Κύπρος",
+ "strong": "G2954",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "クプロ（キプロス。地中海の島。バルナバの故郷）",
+   "count": 5,
+   "refs": [
+    "ACT 11:19",
+    "ACT 13:4",
+    "ACT 15:39",
+    "ACT 21:3",
+    "ACT 27:4"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クプロ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 11:19"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "バルナバがクプロ生まれであることは使徒4:36（Κύπριος）にあり、この lemmaId のトークンではない。"
+}

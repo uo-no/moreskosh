@@ -1,0 +1,22 @@
+{
+ "lemmaId": "grc:G2415",
+ "lemma": "Ἱεροσολυμίτης",
+ "strong": "G2415",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エルサレム人（エルサレムの住民）",
+   "count": 2,
+   "refs": [
+    "MRK 1:5",
+    "JHN 7:25"
+   ],
+   "variants": {
+    "ja": []
+   }
+  }
+ ],
+ "note_ja": "マルコ1:5 は「エルサレムの全住民」、ヨハネ7:25 は「エルサレムのある人たち」と訳される形で出る。"
+}

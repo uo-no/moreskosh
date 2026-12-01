@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G3465",
+ "lemma": "Μυσία",
+ "strong": "G3465",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ムシヤ（小アジアの地方）",
+   "count": 2,
+   "refs": [
+    "ACT 16:7",
+    "ACT 16:8"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ムシヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 16:7"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 16:7"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

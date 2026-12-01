@@ -1,0 +1,32 @@
+{
+ "lemmaId": "grc:G5546",
+ "lemma": "Χριστιανός",
+ "strong": "G5546",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "クリスチャン（アンテオケで初めて弟子たちにつけられた呼び名。キリストに従う者）",
+   "count": 3,
+   "refs": [
+    "ACT 11:26",
+    "ACT 26:28",
+    "1PE 4:16"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クリスチャン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 11:26"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "lemmaId": "grc:G2459",
+ "lemma": "Ἰοῦστος",
+ "forms": [
+  {
+   "form": "Ἰοῦστος",
+   "count": 3
+  },
+  {
+   "form": "Τίτιος",
+   "count": 1
+  }
+ ],
+ "strong": "G2459",
+ "total": 4,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "バルサバと呼ばれるヨセフ（またの名をユスト。ユダの後任の候補）",
+   "count": 1,
+   "refs": [
+    "ACT 1:23"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ユスト",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 1:23"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 1:23"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "テテオ・ユスト（コリントの神を敬う人。パウロが会堂の隣の家で語った）",
+   "count": 2,
+   "refs": [
+    "ACT 18:7"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ユスト",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:7"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:7"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "3",
+   "label_ja": "ユストと呼ばれるイエス（パウロの同労者。割礼の者の一人）",
+   "count": 1,
+   "refs": [
+    "COL 4:11"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ユスト",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "COL 4:11"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "COL 4:11"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ユストはよくある添え名。使徒1:23 のヨセフは Ἰωσήφ（G2501）、コロサイ4:11 のイエスは Ἰησοῦς（G2424）にも出る。使徒18:7 は「ティティオス・ユストス」の2語がこの lemmaId に入っている。"
+}

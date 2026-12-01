@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G2882",
+ "lemma": "Κόρινθος",
+ "strong": "G2882",
+ "total": 6,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "コリント（パウロが行った町。教会がある）",
+   "count": 6,
+   "refs": [
+    "ACT 18:1",
+    "ACT 19:1",
+    "1CO 1:2",
+    "2CO 1:1",
+    "2CO 1:23",
+    "2TI 4:20"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "コリント",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G5403",
+ "lemma": "Φοινίκη",
+ "strong": "G5403",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ピニケ（シリヤの海べの地方）",
+   "count": 3,
+   "refs": [
+    "ACT 11:19",
+    "ACT 15:3",
+    "ACT 21:2"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ピニケ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 11:19"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 11:19"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

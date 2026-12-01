@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G4011",
+ "lemma": "Πέργη",
+ "strong": "G4011",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ペルガ（パンフリヤの町）",
+   "count": 3,
+   "refs": [
+    "ACT 13:13",
+    "ACT 13:14",
+    "ACT 14:25"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ペルガ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 13:13"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:13"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

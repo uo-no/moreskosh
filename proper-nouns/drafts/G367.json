@@ -1,0 +1,91 @@
+{
+ "lemmaId": "grc:G367",
+ "lemma": "Ἁνανίας",
+ "strong": "G367",
+ "total": 11,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ダマスコの弟子アナニヤ（主に命じられ、サウロの上に手を置いた）",
+   "count": 6,
+   "refs": [
+    "ACT 9:10",
+    "ACT 9:12",
+    "ACT 9:13",
+    "ACT 9:17",
+    "ACT 22:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アナニヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 9:10"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 9:10"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "サッピラの夫アナニヤ（資産を売り、一部を隠してペテロに責められた）",
+   "count": 3,
+   "refs": [
+    "ACT 5:1",
+    "ACT 5:3",
+    "ACT 5:5"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アナニヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 5:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 5:1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "3",
+   "label_ja": "大祭司アナニヤ（パウロの口を打つよう命じ、総督の前でパウロを訴えた）",
+   "count": 2,
+   "refs": [
+    "ACT 23:2",
+    "ACT 24:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アナニヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 23:2"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 23:2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

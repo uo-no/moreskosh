@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G919",
+ "lemma": "Βαριησοῦς",
+ "strong": "G919",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "バルイエス（パポスのユダヤ人の魔術師、にせ預言者）",
+   "count": 1,
+   "refs": [
+    "ACT 13:6"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "バルイエス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 13:6"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:6"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "使徒13:8 の「魔術師エルマ」（Ἐλύμας、G1681）と同じ人物と読めるが、本文は両者の同一を明示しない。"
+}

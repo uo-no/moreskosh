@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G1214",
+ "lemma": "Δημᾶς",
+ "strong": "G1214",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "デマス（パウロの同労者。のちに世を愛して彼を捨てた）",
+   "count": 3,
+   "refs": [
+    "COL 4:14",
+    "2TI 4:10",
+    "PHM 1:24"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "デマス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "COL 4:14"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "COL 4:14"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

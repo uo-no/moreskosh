@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G5477",
+ "lemma": "Χανάαν",
+ "strong": "G5477",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "カナン（エジプトと並べてききんが起こった地。七つの異民族の地）",
+   "count": 2,
+   "refs": [
+    "ACT 7:11",
+    "ACT 13:19"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "カナン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 7:11"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 7:11"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

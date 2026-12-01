@@ -1,0 +1,37 @@
+{
+ "lemmaId": "grc:G1116",
+ "lemma": "Γόμορρα",
+ "strong": "G1116",
+ "total": 4,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ゴモラ（ソドムと並べてさばきの例とされる町）",
+   "count": 4,
+   "refs": [
+    "MAT 10:15",
+    "ROM 9:29",
+    "2PE 2:6",
+    "JUD 1:7"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ゴモラ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 10:15"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 10:15"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

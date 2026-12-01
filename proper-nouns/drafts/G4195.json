@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G4195",
+ "lemma": "Πόντος",
+ "strong": "G4195",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ポント（小アジアの地方。ペンテコステの日の人々、ペテロの手紙の宛先がいる）",
+   "count": 2,
+   "refs": [
+    "ACT 2:9",
+    "1PE 1:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ポント",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 2:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 2:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

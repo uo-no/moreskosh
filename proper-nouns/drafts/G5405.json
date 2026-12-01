@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G5405",
+ "lemma": "Φοῖνιξ",
+ "strong": "G5405",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ピニクス（クレテの港）",
+   "count": 1,
+   "refs": [
+    "ACT 27:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ピニクス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 27:12"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 27:12"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

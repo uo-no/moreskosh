@@ -1,0 +1,38 @@
+{
+ "lemmaId": "grc:G2332",
+ "lemma": "Θεσσαλονίκη",
+ "strong": "G2332",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "テサロニケ（マケドニヤの町。ユダヤ人の会堂があり、教会がある）",
+   "count": 5,
+   "refs": [
+    "ACT 17:1",
+    "ACT 17:11",
+    "ACT 17:13",
+    "PHP 4:16",
+    "2TI 4:10"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "テサロニケ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 17:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 17:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G2",
+ "lemma": "Ἀαρών",
+ "strong": "G2",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アロン（モーセの兄弟。祭司の祖）",
+   "count": 5,
+   "refs": [
+    "LUK 1:5",
+    "ACT 7:40",
+    "HEB 5:4",
+    "HEB 7:11",
+    "HEB 9:4"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アロン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 1:5"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 1:5"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ルカ1:5 の「アロン家の娘」、ヘブル7:11 の「アロンに等しい」など、系統・祭司の位を指す用法も、名が指す対象としてアロンに入れた。"
+}

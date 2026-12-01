@@ -1,0 +1,38 @@
+{
+ "lemmaId": "grc:G4610",
+ "lemma": "Σιλουανός",
+ "strong": "G4610",
+ "total": 4,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "シルワノ（パウロ、テモテと並んで手紙を送る同労者。ペテロの手紙を書き送った「忠実な兄弟」）",
+   "count": 4,
+   "refs": [
+    "2CO 1:19",
+    "1TH 1:1",
+    "2TH 1:1",
+    "1PE 5:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "シルワノ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "2CO 1:19"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "2CO 1:19"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "Σίλας（G4609）と同じ人物かを、本文は述べない。"
+}

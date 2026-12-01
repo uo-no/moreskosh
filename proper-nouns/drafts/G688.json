@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G688",
+ "lemma": "Ἀραβία",
+ "strong": "G688",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アラビヤ（パウロが出て行った地。シナイ山のある地）",
+   "count": 2,
+   "refs": [
+    "GAL 1:17",
+    "GAL 4:25"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アラビヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "GAL 1:17"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "GAL 1:17"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

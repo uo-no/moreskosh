@@ -1,0 +1,37 @@
+{
+ "lemmaId": "grc:G5375",
+ "lemma": "Φίλιπποι",
+ "strong": "G5375",
+ "total": 4,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ピリピ（マケドニヤの町。パウロが苦しめられ、教会がある）",
+   "count": 4,
+   "refs": [
+    "ACT 16:12",
+    "ACT 20:6",
+    "PHP 1:1",
+    "1TH 2:2"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ピリピ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 16:12"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 16:12"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

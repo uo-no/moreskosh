@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2810",
+ "lemma": "Κλεοπᾶς",
+ "strong": "G2810",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "クレオパ（エマオへ行く道でイエスに答えた弟子）",
+   "count": 1,
+   "refs": [
+    "LUK 24:18"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クレオパ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 24:18"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 24:18"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ヨハネ19:25 のクロパ（Κλωπᾶς、G2832）と同じ人物かを、本文は述べない。"
+}

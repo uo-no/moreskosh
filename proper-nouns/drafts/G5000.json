@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G5000",
+ "lemma": "Ταβιθά",
+ "strong": "G5000",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "タビタ（ヨッパの女弟子。「ドルカス」と訳される。ペテロに「起きなさい」と言われた）",
+   "count": 2,
+   "refs": [
+    "ACT 9:36",
+    "ACT 9:40"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "タビタ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 9:36"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 9:36"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G5523",
+ "lemma": "Χοραζίν",
+ "strong": "G5523",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "コラジン（イエスの力あるわざがなされ、わざわいだと言われた町）",
+   "count": 2,
+   "refs": [
+    "MAT 11:21",
+    "LUK 10:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "コラジン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 11:21"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 11:21"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

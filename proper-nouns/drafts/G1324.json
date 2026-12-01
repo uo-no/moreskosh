@@ -1,0 +1,37 @@
+{
+ "lemmaId": "grc:G1324",
+ "lemma": "Δίδυμος",
+ "strong": "G1324",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "デドモ（トマスにつく呼び名）",
+   "count": 3,
+   "refs": [
+    "JHN 11:16",
+    "JHN 20:24",
+    "JHN 21:2"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "デドモ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "JHN 11:16"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "JHN 11:16"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "「デドモと呼ばれているトマス」の形で出る。トマスは Θωμᾶς（G2381）。"
+}

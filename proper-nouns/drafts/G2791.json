@@ -1,0 +1,41 @@
+{
+ "lemmaId": "grc:G2791",
+ "lemma": "Κιλικία",
+ "strong": "G2791",
+ "total": 8,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "キリキヤ（タルソのある地方）",
+   "count": 8,
+   "refs": [
+    "ACT 6:9",
+    "ACT 15:23",
+    "ACT 15:41",
+    "ACT 21:39",
+    "ACT 22:3",
+    "ACT 23:34",
+    "ACT 27:5",
+    "GAL 1:21"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "キリキヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 6:9"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 6:9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

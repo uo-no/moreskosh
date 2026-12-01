@@ -1,0 +1,41 @@
+{
+ "lemmaId": "grc:G5344",
+ "lemma": "Φῆλιξ",
+ "strong": "G5344",
+ "total": 9,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ペリクス（ユダヤの総督。パウロを裁き、妻ドルシラと共に話を聞いた）",
+   "count": 9,
+   "refs": [
+    "ACT 23:24",
+    "ACT 23:26",
+    "ACT 24:3",
+    "ACT 24:22",
+    "ACT 24:24",
+    "ACT 24:25",
+    "ACT 24:27",
+    "ACT 25:14"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ペリクス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 23:24"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 23:24"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

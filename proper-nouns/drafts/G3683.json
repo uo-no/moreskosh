@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G3683",
+ "lemma": "Ὀνησίφορος",
+ "strong": "G3683",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "オネシポロ（パウロを慰め、エペソで仕えた者。その家に平安が祈られる）",
+   "count": 2,
+   "refs": [
+    "2TI 1:16",
+    "2TI 4:19"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "オネシポロ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "2TI 1:16"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "2TI 1:16"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

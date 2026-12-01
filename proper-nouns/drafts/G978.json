@@ -1,0 +1,44 @@
+{
+ "lemmaId": "grc:G978",
+ "lemma": "Βιθυνία",
+ "strong": "G978",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ビテニヤ（小アジアの地方）",
+   "count": 2,
+   "refs": [
+    "ACT 16:7",
+    "1PE 1:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ビテニヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 16:7"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 16:7"
+       }
+      ]
+     },
+     {
+      "form": "ピテニヤ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "1PE 1:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

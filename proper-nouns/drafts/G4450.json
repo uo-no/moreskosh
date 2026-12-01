@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G4450",
+ "lemma": "Πύρρος",
+ "strong": "G4450",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "プロ（エペソ人またはベレヤ人ソパテロの父）",
+   "count": 1,
+   "refs": [
+    "ACT 20:4"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "プロ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 20:4"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 20:4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ソパテロ（Σώπατρος、G4986）の父として出る。"
+}

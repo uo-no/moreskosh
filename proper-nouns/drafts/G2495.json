@@ -1,0 +1,41 @@
+{
+ "lemmaId": "grc:G2495",
+ "lemma": "Ἰωνᾶς",
+ "strong": "G2495",
+ "total": 9,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ヨナ（旧約の預言者。大魚の腹に三日三晩いた。ニネベの人々に宣べた）",
+   "count": 9,
+   "refs": [
+    "MAT 12:39",
+    "MAT 12:40",
+    "MAT 12:41",
+    "MAT 16:4",
+    "LUK 11:29",
+    "LUK 11:30",
+    "LUK 11:32"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヨナ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 12:39"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 12:39"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "「ヨナのしるし」など、預言者の名を引く箇所。ヨハネ1:42 の「ヨハネの子」は Ἰωάννης（G2491）。"
+}

@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G4529",
+ "lemma": "Σαλαμίς",
+ "strong": "G4529",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "サラミス（パウロとバルナバが着き、ユダヤ人の諸会堂で語った町）",
+   "count": 1,
+   "refs": [
+    "ACT 13:5"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サラミス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 13:5"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:5"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

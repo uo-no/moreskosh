@@ -1,0 +1,44 @@
+{
+ "lemmaId": "grc:G67",
+ "lemma": "Ἀγρίππας",
+ "strong": "G67",
+ "total": 11,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アグリッパ王（ベルニケと共にフェストを訪ね、パウロの弁明を聞いた）",
+   "count": 11,
+   "refs": [
+    "ACT 25:13",
+    "ACT 25:22",
+    "ACT 25:23",
+    "ACT 25:24",
+    "ACT 25:26",
+    "ACT 26:1",
+    "ACT 26:2",
+    "ACT 26:19",
+    "ACT 26:27",
+    "ACT 26:28",
+    "ACT 26:32"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アグリッパ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 25:13"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 25:13"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G959",
+ "lemma": "Βερνίκη",
+ "strong": "G959",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ベルニケ（アグリッパ王と共にフェストを訪ねた）",
+   "count": 3,
+   "refs": [
+    "ACT 25:13",
+    "ACT 25:23",
+    "ACT 26:30"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ベルニケ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 25:13"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 25:13"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

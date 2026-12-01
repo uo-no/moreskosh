@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2423",
+ "lemma": "Ἰεχονίας",
+ "strong": "G2423",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エコニヤ（ヨシヤの子の代に、バビロンへ移された。サラテルの父。マタイの系図）",
+   "count": 2,
+   "refs": [
+    "MAT 1:11",
+    "MAT 1:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エコニヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:11"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:11"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

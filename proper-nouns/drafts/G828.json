@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G828",
+ "lemma": "Αὐγοῦστος",
+ "strong": "G828",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アウグスト（人口調査の勅令を出した皇帝）",
+   "count": 1,
+   "refs": [
+    "LUK 2:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アウグスト",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 2:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 2:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "称号の「皇帝」は名の形に含めない。Καῖσαρ（G2541）の同定にも、アウグストの項がある。"
+}

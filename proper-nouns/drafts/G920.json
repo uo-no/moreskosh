@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G920",
+ "lemma": "Βαριωνᾶ",
+ "strong": "G920",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "バルヨナ（イエスがシモン・ペテロに呼びかけた名の一部）",
+   "count": 1,
+   "refs": [
+    "MAT 16:17"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "バルヨナ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 16:17"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 16:17"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "シモン・ペテロ（G4613・G4074）。"
+}

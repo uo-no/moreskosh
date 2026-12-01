@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G760",
+ "lemma": "Ἀσάφ",
+ "strong": "G760",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アサ（アビヤの子、ヨサパテの父。マタイの系図の王）",
+   "count": 2,
+   "refs": [
+    "MAT 1:7",
+    "MAT 1:8"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アサ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:7"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:7"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

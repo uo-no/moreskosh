@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2096",
+ "lemma": "Εὕα",
+ "strong": "G2096",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エバ（最初の女。へびに誘惑された）",
+   "count": 2,
+   "refs": [
+    "2CO 11:3",
+    "1TI 2:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エバ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "2CO 11:3"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "2CO 11:3"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

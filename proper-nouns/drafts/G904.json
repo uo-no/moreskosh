@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G904",
+ "lemma": "Βαλάκ",
+ "strong": "G904",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "バラク（バラムが教え込んだ相手。黙示録2:14）",
+   "count": 1,
+   "refs": [
+    "REV 2:14"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "バラク",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "REV 2:14"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "REV 2:14"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ヘブル11:32 のバラク（Βαράκ、G913）とは別の語形。"
+}

@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G3323",
+ "lemma": "Μεσσίας",
+ "strong": "G3323",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "メシア（「キリスト」と訳される称号）",
+   "count": 2,
+   "refs": [
+    "JHN 1:41",
+    "JHN 4:25"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "メシヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "JHN 1:41"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "JHN 1:41"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ヨハネ1:41 は「メシヤ（訳せば、キリスト）」と説明し、4:25 はサマリヤの女が「キリストと呼ばれるメシヤ」と言う。Χριστός（G5547）に当たる称号。"
+}

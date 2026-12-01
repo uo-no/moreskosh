@@ -1,0 +1,37 @@
+{
+ "lemmaId": "grc:G2580",
+ "lemma": "Κανά",
+ "strong": "G2580",
+ "total": 4,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "カナ（ガリラヤの町。婚礼の水がぶどう酒に変えられた所）",
+   "count": 4,
+   "refs": [
+    "JHN 2:1",
+    "JHN 2:11",
+    "JHN 4:46",
+    "JHN 21:2"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "カナ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "JHN 2:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "JHN 2:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "lemmaId": "grc:G2533",
+ "lemma": "Καϊάφας",
+ "strong": "G2533",
+ "total": 9,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "カヤパ（大祭司。イエスを裁く議会を主宰し、「ひとりの人が民のために死ぬ」と言った）",
+   "count": 9,
+   "refs": [
+    "MAT 26:3",
+    "MAT 26:57",
+    "LUK 3:2",
+    "JHN 11:49",
+    "JHN 18:13",
+    "JHN 18:14",
+    "JHN 18:24",
+    "JHN 18:28",
+    "ACT 4:6"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "カヤパ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 26:3"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 26:3"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

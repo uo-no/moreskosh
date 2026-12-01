@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G924",
+ "lemma": "Βαρτιμαῖος",
+ "strong": "G924",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "バルテマイ（テマイの子。エリコの道ばたにすわっていた盲人のこじき）",
+   "count": 1,
+   "refs": [
+    "MRK 10:46"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "バルテマイ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MRK 10:46"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MRK 10:46"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

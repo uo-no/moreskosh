@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G682",
+ "lemma": "Ἀπφία",
+ "strong": "G682",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アピヤ（ピレモンへの手紙のあいさつに名の挙がる「姉妹」）",
+   "count": 1,
+   "refs": [
+    "PHM 1:2"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アピヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "PHM 1:2"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "PHM 1:2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "lemmaId": "grc:G2381",
+ "lemma": "Θωμᾶς",
+ "strong": "G2381",
+ "total": 11,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "トマス（十二弟子の一人。「デドモ」と呼ばれる）",
+   "count": 11,
+   "refs": [
+    "MAT 10:3",
+    "MRK 3:18",
+    "LUK 6:15",
+    "JHN 11:16",
+    "JHN 14:5",
+    "JHN 20:24",
+    "JHN 20:26",
+    "JHN 20:27",
+    "JHN 20:28",
+    "JHN 21:2",
+    "ACT 1:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "トマス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 10:3"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 10:3"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

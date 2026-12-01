@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G1179",
+ "lemma": "Δεκάπολις",
+ "strong": "G1179",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "デカポリス（ガリラヤ・エルサレム・ユダヤと並べて挙げられる地方。イエスのわざが言いひろめられた）",
+   "count": 3,
+   "refs": [
+    "MAT 4:25",
+    "MRK 5:20",
+    "MRK 7:31"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "デカポリス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 4:25"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 4:25"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

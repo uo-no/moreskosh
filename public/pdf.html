@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>辞書（PDF）</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<style>
+/* /pdf（キュー #438）：Greekn の URL から小さな辞書（冊子）を作る独立ページ。
+   色・余白・角丸は tokens.css のトークンのみ。冊子そのものの組版は app/pdf/booklet-builder.js（印刷用ビュー）。 */
+.pdf-page .nav { position: static; border-bottom: none; margin-bottom: var(--space-md); gap: var(--space-md); }
+.pdf-page .btn-back { background: var(--bg-panel); border-color: transparent; color: var(--text-main); font-size: var(--text-body); padding: var(--space-sm) var(--space-md); }
+.pdf-page .btn-back:hover { background: var(--accent-light); color: var(--highlight); }
+.pdf-page .breadcrumb .crumb { font-size: var(--text-title); color: var(--text-main); }
+.pdf-intro { color: var(--text-sub); font-size: var(--text-body); line-height: 1.8; margin: 0 0 var(--space-md); }
+.pdf-form { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-sm); }
+.pdf-form input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--bg-card); color: var(--text-main); }
+.pdf-form input:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 1px; }
+.pdf-btn { font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); cursor: pointer; }
+.pdf-btn[disabled] { opacity: 0.5; cursor: default; }
+.pdf-btn.sub { background: var(--bg-card); color: var(--accent); }
+.pdf-btn:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
+.pdf-rules { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-md); padding-left: 1.2em; }
+.pdf-status { font-size: var(--text-body); color: var(--text-sub); min-height: 1.6em; margin: var(--space-sm) 0; }
+.pdf-error { border: 1px solid var(--border-strong); background: var(--bg-panel); border-radius: var(--radius-m); padding: var(--space-md); margin: var(--space-sm) 0 var(--space-md); }
+.pdf-error p { margin: 0; line-height: 1.7; }
+.pdf-error .why { color: var(--text-main); }
+.pdf-error .guide { color: var(--text-sub); font-size: var(--text-caption); margin-top: var(--space-xs); }
+.pdf-result { margin-top: var(--space-md); }
+.pdf-result .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); margin-bottom: var(--space-sm); }
+.pdf-result .summary { font-size: var(--text-body); color: var(--text-main); }
+.pdf-result .hint { font-size: var(--text-caption); color: var(--text-sub); width: 100%; }
+.pdf-preview { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--bg-panel); height: 70vh; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="page pdf-page">
+    <div class="nav">
+        <a class="btn-back" href="/">← 戻る</a>
+        <div class="breadcrumb"><span class="crumb">辞書（PDF）</span></div>
+    </div>
+    <p class="pdf-intro">本文・語ページ・検索（Greekn）の URL を貼ると、そこに出る語の小さな辞書（冊子）を作ります。できた冊子は印刷画面から PDF に保存できます。</p>
+    <form class="pdf-form" id="pdf-form" autocomplete="off">
+        <label for="pdf-url" class="sr-only" style="position:absolute;left:-9999px">URL</label>
+        <input id="pdf-url" type="text" inputmode="url" placeholder="例：moreskosh.com/ROM/1　moreskosh.com/ja/search/羊飼い" spellcheck="false">
+        <button class="pdf-btn" id="pdf-go" type="submit">冊子を作る</button>
+    </form>
+    <ul class="pdf-rules">
+        <li>箇所（1章または1節）、単語（語ページ）、検索結果の URL に対応しています。1回に作れるのは章までの分量です。</li>
+        <li>新約のみです。七十人訳（LXX）は含めません。</li>
+    </ul>
+    <div class="pdf-status" id="pdf-status" role="status" aria-live="polite"></div>
+    <div class="pdf-error" id="pdf-error" role="alert" hidden><p class="why" id="pdf-error-why"></p><p class="guide" id="pdf-error-guide"></p></div>
+    <div class="pdf-result" id="pdf-result" hidden>
+        <div class="bar">
+            <span class="summary" id="pdf-summary"></span>
+            <button class="pdf-btn" id="pdf-print" type="button">印刷・PDF に保存</button>
+            <p class="hint">印刷画面の「送信先」で「PDF に保存」を選ぶと PDF になります。用紙は A4 です。</p>
+        </div>
+        <iframe class="pdf-preview" id="pdf-preview" title="冊子のプレビュー"></iframe>
+    </div>
+</div>
+<script src="/assets/js/translit.js"></script>
+<script src="/app/pdf/booklet-builder.js"></script>
+<script src="/app/pdf/pdf-request.js"></script>
+<script src="/app/pdf/pdf-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+ "lemmaId": "grc:G1665",
+ "lemma": "Ἐλισάβετ",
+ "strong": "G1665",
+ "total": 9,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エリサベツ（祭司ザカリヤの妻。バプテスマのヨハネの母。マリヤの親族）",
+   "count": 9,
+   "refs": [
+    "LUK 1:5",
+    "LUK 1:7",
+    "LUK 1:13",
+    "LUK 1:24",
+    "LUK 1:36",
+    "LUK 1:40",
+    "LUK 1:41",
+    "LUK 1:57"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エリサベツ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 1:5"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 1:5"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G132",
+ "lemma": "Αἰνέας",
+ "strong": "G132",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アイネヤ（ルダの人。八年間床についていたところをペテロにいやされた）",
+   "count": 2,
+   "refs": [
+    "ACT 9:33",
+    "ACT 9:34"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アイネヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 9:33"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 9:33"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

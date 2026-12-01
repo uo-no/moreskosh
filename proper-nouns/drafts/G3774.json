@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G3774",
+ "lemma": "Οὐρίας",
+ "strong": "G3774",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ウリヤ（その妻がソロモンの母となった人。マタイの系図）",
+   "count": 1,
+   "refs": [
+    "MAT 1:6"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ウリヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 1:6"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 1:6"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

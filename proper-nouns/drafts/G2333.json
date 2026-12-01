@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G2333",
+ "lemma": "Θευδᾶς",
+ "strong": "G2333",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "テウダ（ガマリエルが挙げる、先ごろ起こって四百人ほどを従えた者）",
+   "count": 1,
+   "refs": [
+    "ACT 5:36"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "チゥダ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 5:36"
+       }
+      ]
+     },
+     {
+      "form": "チウダ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 5:36"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

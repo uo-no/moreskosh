@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G955",
+ "lemma": "Βελιάρ",
+ "strong": "G955",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ベリアル（キリストと対にして挙げられる名）",
+   "count": 1,
+   "refs": [
+    "2CO 6:15"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ベリアル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "2CO 6:15"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "2CO 6:15"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

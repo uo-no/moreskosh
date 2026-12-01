@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2280",
+ "lemma": "Θαδδαῖος",
+ "strong": "G2280",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "タダイ（十二弟子の一人）",
+   "count": 2,
+   "refs": [
+    "MAT 10:3",
+    "MRK 3:18"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "タダイ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 10:3"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 10:3"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

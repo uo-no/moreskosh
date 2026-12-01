@@ -1,0 +1,63 @@
+{
+ "lemmaId": "grc:G5328",
+ "lemma": "Φαραώ",
+ "strong": "G5328",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ヨセフを重んじたエジプト王パロ",
+   "count": 2,
+   "refs": [
+    "ACT 7:10",
+    "ACT 7:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "パロ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 7:10"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 7:10"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "モーセの時代のパロ（パロの娘がモーセを育てた。聖書が「あなたを立てた」と言う）",
+   "count": 3,
+   "refs": [
+    "ACT 7:21",
+    "ROM 9:17",
+    "HEB 11:24"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "パロ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 7:21"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 7:21"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "パロはエジプト王の称号として用いられる。使徒7:21・ヘブル11:24 の「パロの娘」、ローマ9:17 の「聖書はパロに」は、モーセの時代の王の側に入れた。"
+}

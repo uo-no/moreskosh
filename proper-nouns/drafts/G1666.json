@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G1666",
+ "lemma": "Ἐλισαῖος",
+ "strong": "G1666",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エリシャ（預言者。その時代にらい病人がいた）",
+   "count": 1,
+   "refs": [
+    "LUK 4:27"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エリシャ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 4:27"
+       }
+      ]
+     },
+     {
+      "form": "エリシヤ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 4:27"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

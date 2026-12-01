@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2489",
+ "lemma": "Ἰωάννα",
+ "strong": "G2489",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ヨハンナ（ヘロデの家令クーザの妻。イエスに仕えた婦人の一人。墓に行った）",
+   "count": 2,
+   "refs": [
+    "LUK 8:3",
+    "LUK 24:10"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヨハンナ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 8:3"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 8:3"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

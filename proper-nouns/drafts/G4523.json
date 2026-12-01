@@ -1,0 +1,60 @@
+{
+ "lemmaId": "grc:G4523",
+ "lemma": "Σαδδουκαῖος",
+ "strong": "G4523",
+ "total": 14,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "サドカイ人（復活も天使も霊もないと言うユダヤ教の一派とその成員）",
+   "count": 14,
+   "refs": [
+    "MAT 3:7",
+    "MAT 16:1",
+    "MAT 16:6",
+    "MAT 16:11",
+    "MAT 16:12",
+    "MAT 22:23",
+    "MAT 22:34",
+    "MRK 12:18",
+    "LUK 20:27",
+    "ACT 4:1",
+    "ACT 5:17",
+    "ACT 23:6",
+    "ACT 23:7",
+    "ACT 23:8"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サドカイ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 3:7"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 3:7"
+       }
+      ]
+     },
+     {
+      "form": "サドカイ派",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 5:17"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 5:17"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

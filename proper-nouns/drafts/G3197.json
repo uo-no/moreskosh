@@ -1,0 +1,60 @@
+{
+ "lemmaId": "grc:G3197",
+ "lemma": "Μελχί",
+ "strong": "G3197",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "メルキ（ヤンナイの子、レビの父。ルカの系図）",
+   "count": 1,
+   "refs": [
+    "LUK 3:24"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "メルキ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:24"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:24"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "メルキ（アデイの子、ネリの父。ルカの系図）",
+   "count": 1,
+   "refs": [
+    "LUK 3:28"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "メルキ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:28"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:28"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "ルカの系図に「メルキ」が二度出る。親子の並びが異なるため分けた。"
+}

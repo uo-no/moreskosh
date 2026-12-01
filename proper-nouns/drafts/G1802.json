@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G1802",
+ "lemma": "Ἑνώχ",
+ "strong": "G1802",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エノク（アダムから七代目。信仰によって天に移された。預言した）",
+   "count": 3,
+   "refs": [
+    "LUK 3:37",
+    "HEB 11:5",
+    "JUD 1:14"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エノク",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 3:37"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 3:37"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G2401",
+ "lemma": "Ἰδουμαία",
+ "strong": "G2401",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "イドマヤ（そこから群衆がイエスのもとへ来た地方）",
+   "count": 1,
+   "refs": [
+    "MRK 3:8"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "イドマヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MRK 3:8"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MRK 3:8"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

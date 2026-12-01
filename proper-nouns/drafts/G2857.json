@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G2857",
+ "lemma": "Κολοσσαί",
+ "strong": "G2857",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "コロサイ（教会のある町。聖徒たちがいる）",
+   "count": 1,
+   "refs": [
+    "COL 1:2"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "コロサイ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "COL 1:2"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "COL 1:2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "lemmaId": "grc:G4551",
+ "lemma": "Σάπφιρα",
+ "strong": "G4551",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "サッピラ（アナニヤの妻）",
+   "count": 1,
+   "refs": [
+    "ACT 5:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "サッピラ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 5:1"
+       }
+      ]
+     },
+     {
+      "form": "サツピラ",
+      "sources": [
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 5:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

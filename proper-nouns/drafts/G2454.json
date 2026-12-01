@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2454",
+ "lemma": "Ἰουδαϊσμός",
+ "strong": "G2454",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ユダヤ教（パウロが以前に精進した生き方）",
+   "count": 2,
+   "refs": [
+    "GAL 1:13",
+    "GAL 1:14"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ユダヤ教",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "GAL 1:13"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "GAL 1:13"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

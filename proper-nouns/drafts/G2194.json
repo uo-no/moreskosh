@@ -1,0 +1,60 @@
+{
+ "lemmaId": "grc:G2194",
+ "lemma": "Ζαβουλών",
+ "strong": "G2194",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ゼブルンの地（ナフタリの地と並べて語られるガリラヤの地方）",
+   "count": 2,
+   "refs": [
+    "MAT 4:13",
+    "MAT 4:15"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ゼブルン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 4:13"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 4:13"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "ゼブルン族（イスラエルの部族の名として）",
+   "count": 1,
+   "refs": [
+    "REV 7:8"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ゼブルン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "REV 7:8"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "REV 7:8"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

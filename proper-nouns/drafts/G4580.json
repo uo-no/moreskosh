@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G4580",
+ "lemma": "Σεκοῦνδος",
+ "strong": "G4580",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "セクンド（テサロニケ人。パウロの同行者）",
+   "count": 1,
+   "refs": [
+    "ACT 20:4"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "セクンド",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 20:4"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 20:4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

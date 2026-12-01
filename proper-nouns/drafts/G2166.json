@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G2166",
+ "lemma": "Εὐφράτης",
+ "strong": "G2166",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ユウフラテ（大きな川。使いたちがつながれていた）",
+   "count": 2,
+   "refs": [
+    "REV 9:14",
+    "REV 16:12"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ユウフラテ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "REV 9:14"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "REV 9:14"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

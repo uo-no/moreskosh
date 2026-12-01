@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G1891",
+ "lemma": "Ἐπαφρόδιτος",
+ "strong": "G1891",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "エパフロデト（ピリピの教会の使者。パウロの窮乏を補った）",
+   "count": 2,
+   "refs": [
+    "PHP 2:25",
+    "PHP 4:18"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "エパフロデト",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "PHP 2:25"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "PHP 2:25"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

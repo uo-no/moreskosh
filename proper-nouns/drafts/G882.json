@@ -1,0 +1,43 @@
+{
+ "lemmaId": "grc:G882",
+ "lemma": "Ἀχαΐα",
+ "strong": "G882",
+ "total": 10,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アカヤ（コリントを含むギリシヤ南部の地方。ガリオが総督であった）",
+   "count": 10,
+   "refs": [
+    "ACT 18:12",
+    "ACT 18:27",
+    "ACT 19:21",
+    "ROM 15:26",
+    "1CO 16:15",
+    "2CO 1:1",
+    "2CO 9:2",
+    "2CO 11:10",
+    "1TH 1:7",
+    "1TH 1:8"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アカヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:12"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:12"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

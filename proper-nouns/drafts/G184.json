@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G184",
+ "lemma": "Ἁκελδαμάχ",
+ "strong": "G184",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アケルダマ（「血の地所」の意。ユダの死んだ地所の国語での名）",
+   "count": 1,
+   "refs": [
+    "ACT 1:19"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アケルダマ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 1:19"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 1:19"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "lemmaId": "grc:G2265",
+ "lemma": "Ἡρῳδιανοί",
+ "strong": "G2265",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ヘロデ党（パリサイ人と共にイエスを陥れようとした一派）",
+   "count": 3,
+   "refs": [
+    "MAT 22:16",
+    "MRK 3:6",
+    "MRK 12:13"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ヘロデ党",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 22:16"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

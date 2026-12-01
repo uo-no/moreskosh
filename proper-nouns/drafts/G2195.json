@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G2195",
+ "lemma": "Ζακχαῖος",
+ "strong": "G2195",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ザアカイ（エリコの取税人のかしら。イエスを家に迎えた）",
+   "count": 3,
+   "refs": [
+    "LUK 19:2",
+    "LUK 19:5",
+    "LUK 19:8"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ザアカイ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 19:2"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 19:2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

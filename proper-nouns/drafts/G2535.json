@@ -1,0 +1,36 @@
+{
+ "lemmaId": "grc:G2535",
+ "lemma": "Κάϊν",
+ "strong": "G2535",
+ "total": 3,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "カイン（アダムの子。アベルを殺した者として挙げられる）",
+   "count": 3,
+   "refs": [
+    "HEB 11:4",
+    "1JN 3:12",
+    "JUD 1:11"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "カイン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "HEB 11:4"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "HEB 11:4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

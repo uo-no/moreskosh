@@ -1,0 +1,35 @@
+{
+ "lemmaId": "grc:G3536",
+ "lemma": "Νινευίτης",
+ "strong": "G3536",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ニネベの人々（ヨナの宣教によって悔い改めた）",
+   "count": 2,
+   "refs": [
+    "MAT 12:41",
+    "LUK 11:30"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ニネベ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 12:41"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 12:41"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G4502",
+ "lemma": "Ῥουβήν",
+ "strong": "G4502",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ルベン族（イスラエルの部族の名として）",
+   "count": 1,
+   "refs": [
+    "REV 7:5"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ルベン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "REV 7:5"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "REV 7:5"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

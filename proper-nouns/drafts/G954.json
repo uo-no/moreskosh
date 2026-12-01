@@ -1,0 +1,40 @@
+{
+ "lemmaId": "grc:G954",
+ "lemma": "Βεελζεβούλ",
+ "strong": "G954",
+ "total": 7,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ベルゼブル（悪霊のかしら。イエスが悪霊を追い出す力の源だと言われた）",
+   "count": 7,
+   "refs": [
+    "MAT 10:25",
+    "MAT 12:24",
+    "MAT 12:27",
+    "MRK 3:22",
+    "LUK 11:15",
+    "LUK 11:18",
+    "LUK 11:19"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ベルゼブル",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 10:25"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 10:25"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

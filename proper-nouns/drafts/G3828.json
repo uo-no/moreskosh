@@ -1,0 +1,38 @@
+{
+ "lemmaId": "grc:G3828",
+ "lemma": "Παμφυλία",
+ "strong": "G3828",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "パンフリヤ（ペルガのある小アジアの地方）",
+   "count": 5,
+   "refs": [
+    "ACT 2:10",
+    "ACT 13:13",
+    "ACT 14:24",
+    "ACT 15:38",
+    "ACT 27:5"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "パンフリヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 2:10"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 2:10"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

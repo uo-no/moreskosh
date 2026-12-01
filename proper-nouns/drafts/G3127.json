@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G3127",
+ "lemma": "Μαναήν",
+ "strong": "G3127",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "マナエン（領主ヘロデの乳兄弟。アンテオケの教会の預言者・教師）",
+   "count": 1,
+   "refs": [
+    "ACT 13:1"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "マナエン",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 13:1"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 13:1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

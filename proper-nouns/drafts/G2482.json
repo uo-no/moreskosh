@@ -1,0 +1,37 @@
+{
+ "lemmaId": "grc:G2482",
+ "lemma": "Ἰταλία",
+ "strong": "G2482",
+ "total": 4,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "イタリヤ（ローマのある地。ローマへ向かう舟の行き先）",
+   "count": 4,
+   "refs": [
+    "ACT 18:2",
+    "ACT 27:1",
+    "ACT 27:6",
+    "HEB 13:24"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "イタリヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 18:2"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 18:2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

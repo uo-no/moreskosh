@@ -1,0 +1,38 @@
+{
+ "lemmaId": "grc:G735",
+ "lemma": "Ἄρτεμις",
+ "strong": "G735",
+ "total": 5,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "アルテミス（エペソの大女神。その宮がある）",
+   "count": 5,
+   "refs": [
+    "ACT 19:24",
+    "ACT 19:27",
+    "ACT 19:28",
+    "ACT 19:34",
+    "ACT 19:35"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "アルテミス",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 19:24"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 19:24"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

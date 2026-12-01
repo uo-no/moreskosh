@@ -1,0 +1,34 @@
+{
+ "lemmaId": "grc:G2803",
+ "lemma": "Κλαυδία",
+ "strong": "G2803",
+ "total": 1,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "クラウデヤ（Ⅱテモテ4:21 であいさつを送る者）",
+   "count": 1,
+   "refs": [
+    "2TI 4:21"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "クラウデヤ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "2TI 4:21"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "2TI 4:21"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

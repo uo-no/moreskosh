@@ -1,0 +1,214 @@
+/**
+ * pdf-page.js — /pdf の画面（キュー #438、Phase 1 試作・無料のみ）
+ *
+ * 生成方式：ブラウザ側生成。公開データ（JSON）を取得して冊子の HTML を組み（app/pdf/booklet-builder.js）、
+ * 印刷用ビュー（プレビューの iframe）からブラウザの印刷で PDF にする。サーバー処理は持たない（静的ホスティングのまま）。
+ *
+ *   箇所 URL：bible_data の1章＋NTSDB の索引・割り当て・語義ファイル（範囲に出る見出し語の分）＋集計＋固有名詞の同定
+ *   単語 URL：NTSDB の索引・語義ファイル1つ＋集計
+ *   検索 URL：検索画面（/ja/search…）を同じオリジンの隠し iframe で開き、検索の確定後にヒット集合を取り出す
+ *             （app/pdf/search-extract.js。検索の実装は写さない）。ヒットのある章の本文だけを読む。
+ *
+ * 課金・アカウント・無料枠（1日3ページ）は入れない（Phase 3）。有料化の選択肢は出さない。
+ * 計測値は window.__pdfMetrics に置く（画面には出さない）。
+ */
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const B = window.BookletBuilder, R = window.PdfRequest;
+  const SEARCH_TIMEOUT_MS = 180000;
+
+  /* 取得（同じファイルは1回だけ）。計測用に件数・時間・転送量を数える */
+  const cache = new Map();
+  let M = null;
+  function getJson(p) {
+    if (!cache.has(p)) {
+      cache.set(p, (async () => {
+        const t = performance.now();
+        const res = await fetch('/' + p);
+        if (!res.ok) throw new Error(`データを読み込めませんでした（${p}：${res.status}）`);
+        const text = await res.text();
+        if (M) { M.files++; M.bytes += text.length; M.fetchMs += performance.now() - t; }
+        return JSON.parse(text);
+      })());
+      cache.get(p).catch(() => cache.delete(p));
+    }
+    return cache.get(p);
+  }
+
+  function setStatus(s) { $('pdf-status').textContent = s || ''; }
+  function showError(e) {
+    $('pdf-error-why').textContent = e.reason || String(e);
+    $('pdf-error-guide').textContent = e.guide || '';
+    $('pdf-error-guide').hidden = !e.guide;
+    $('pdf-error').hidden = false;
+    setStatus('');
+  }
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+  /* 検索画面を隠し iframe で開いて、ヒット集合を取り出す */
+  function runSearch(framePath) {
+    let savedLang = null, hadLang = false;
+    try { savedLang = localStorage.getItem('app_lang'); hadLang = savedLang !== null; } catch (_) { /* 使えなくても続ける */ }
+    const fr = document.createElement('iframe');
+    fr.setAttribute('aria-hidden', 'true');
+    fr.tabIndex = -1;
+    fr.style.cssText = 'position:absolute;left:-10000px;top:0;width:1024px;height:768px;border:0;visibility:hidden';
+    const cleanup = () => {
+      fr.remove();
+      /* 検索画面は /ja/… で開くと UI 言語（app_lang）を ja に書き換えるので、元に戻す */
+      try { if (hadLang) localStorage.setItem('app_lang', savedLang); else localStorage.removeItem('app_lang'); } catch (_) { /* noop */ }
+    };
+    return new Promise((resolve, reject) => {
+      const t0 = performance.now();
+      let timer = null, readyAt = 0;
+      const fin = (fn, v) => { clearTimeout(timer); cleanup(); fn(v); };
+      fr.addEventListener('load', () => {
+        let doc;
+        try { doc = fr.contentDocument; } catch (_) { doc = null; }
+        if (!doc) { fin(reject, new Error('検索画面を開けませんでした。')); return; }
+        const sc = doc.createElement('script');
+        sc.src = '/app/pdf/search-extract.js';
+        sc.onerror = () => fin(reject, new Error('検索画面からヒットを取り出せませんでした。'));
+        sc.onload = () => {
+          const poll = () => {
+            if (performance.now() - t0 > SEARCH_TIMEOUT_MS) { fin(reject, new Error('検索が時間内に終わりませんでした。時間をおいてもう一度お試しください。')); return; }
+            let r;
+            try { r = fr.contentWindow.__pdfSearchExtract(); } catch (e) { r = { ready: false }; }
+            if (r && r.ready) {
+              /* 逆引きタブの判定（非同期）を待ってから確定（scripts/search-hits-harness.cjs と同じ 1.5 秒） */
+              if (r.kind === 'syntax') { fin(resolve, Object.assign(r, { ms: performance.now() - t0 })); return; }
+              if (!readyAt) readyAt = performance.now();
+              if (performance.now() - readyAt >= 1500) {
+                let r2; try { r2 = fr.contentWindow.__pdfSearchExtract(); } catch (_) { r2 = r; }
+                fin(resolve, Object.assign(r2 && r2.ready ? r2 : r, { ms: performance.now() - t0 }));
+                return;
+              }
+            } else readyAt = 0;
+            timer = setTimeout(poll, 500);
+          };
+          poll();
+        };
+        doc.body.appendChild(sc);
+      }, { once: true });
+      fr.src = framePath;
+      document.body.appendChild(fr);
+    });
+  }
+
+  let busy = false;
+  async function generate(input) {
+    if (busy) return;
+    busy = true;
+    $('pdf-go').disabled = true;
+    $('pdf-error').hidden = true;
+    $('pdf-result').hidden = true;
+    M = { start: performance.now(), files: 0, bytes: 0, fetchMs: 0, searchMs: 0, buildMs: 0, renderMs: 0, totalMs: 0 };
+    window.__pdfMetrics = null;
+    try {
+      setStatus('URL を確かめています…');
+      const books = await getJson('books.json');
+      const req = R.interpret(input, { originHost: location.hostname, ntBooks: books.NT, otBooks: books.OT || [] });
+      if (!req.ok) { showError(req); return; }
+      try { history.replaceState(null, '', '/pdf?url=' + encodeURIComponent(input)); } catch (_) { /* noop */ }
+
+      setStatus('データを読み込んでいます…');
+      const [igsdIndex, senseMap, stats, pn] = await Promise.all([
+        getJson('assets/data/igsd/index.json'), getJson('assets/data/igsd/sense-map-gi.json'),
+        getJson('assets/data/booklet/nt-stats.json'), getJson('assets/data/proper-nouns/identifications.json'),
+      ]);
+      const D = { books: books.NT, igsdIndex, senseMap, stats, properNouns: pn.entries, translit: window.Translit.of };
+      const opts = { date: today(), printView: true, assetBase: '/' };
+
+      if (req.kind === 'range') {
+        opts.mode = 'range';
+        opts.range = { book: req.book, ch: req.ch, v1: req.verse, v2: req.verse };
+        D.chTokens = await getJson(`bible_data/nt/${req.book}/${req.ch}.json`);
+      } else if (req.kind === 'word') {
+        const e = igsdIndex.find((x) => x.strong === req.strong) || igsdIndex.find((x) => (x.strongs || []).includes(req.strong));
+        if (!e) {
+          showError({ reason: `${req.strong} は NTSDB に項目がない語です（固有名詞・冠詞・代名詞など）。単語の冊子は NTSDB の語義を全文で載せる形なので、作れません。`, guide: `検索の URL（例 moreskosh.com/ja/search/${req.strong}）なら、用例と、固有名詞は同定を載せた冊子を作れます。` });
+          return;
+        }
+        opts.mode = 'word';
+        opts.word = { strong: e.strong };
+      } else {
+        setStatus('検索画面で検索しています…（はじめは本文の読み込みに数十秒かかります）');
+        const ts = performance.now();
+        const r = await runSearch(req.framePath);
+        M.searchMs = performance.now() - ts;
+        const res = R.hitsFromSearch(r, req, { igsdIndex, senseMap, maxTokens: stats.maxChapterTokens, maxChapterRef: refJa(books, stats.maxChapterRef) });
+        if (!res.ok) { showError(res); return; }
+        opts.mode = 'hits';
+        opts.hits = res.hits;
+        setStatus('本文を読み込んでいます…');
+        const need = new Map();
+        for (const g of res.hits.gis) {
+          const c = stats.chapters.find((x) => g >= x[2] && g <= x[3]);
+          if (c) need.set(c[0] + ' ' + c[1], c);
+        }
+        const chs = [...need.values()].sort((a, b) => a[2] - b[2]);
+        const arrs = await Promise.all(chs.map((c) => getJson(`bible_data/nt/${c[0]}/${c[1]}.json`)));
+        D.tokens = arrs.flat();
+        M.chapters = chs.length;
+      }
+
+      setStatus('冊子を組んでいます…');
+      const tb = performance.now();
+      const plan = B.plan(opts, D);
+      const lemmas = await Promise.all(plan.needLemmas.map((s) => getJson(`assets/data/igsd/lemmas/${s}.json`)));
+      const lm = new Map(plan.needLemmas.map((s, i) => [s, lemmas[i]]));
+      D.lemma = (s) => lm.get(s);
+      const out = B.render(plan, D);
+      M.buildMs = performance.now() - tb;
+
+      const tr = performance.now();
+      await showPreview(out);
+      M.renderMs = performance.now() - tr;
+      M.totalMs = performance.now() - M.start;
+      M.kind = req.kind; M.headwords = out.stats.headwords; M.tokens = out.stats.tokens; M.htmlBytes = out.html.length;
+      window.__pdfMetrics = Object.assign({}, M);
+      $('pdf-summary').textContent = `${out.rangeJa}　収録見出し語 ${out.stats.headwords.toLocaleString('en-US')}`;
+      setStatus('');
+    } catch (e) {
+      showError({ reason: e && e.name === 'BookletError' ? '冊子を組めませんでした（データの不整合）。' : (e && e.message) || String(e), guide: e && e.name === 'BookletError' ? String(e.message) : '' });
+    } finally {
+      busy = false;
+      $('pdf-go').disabled = false;
+    }
+  }
+  const refJa = (books, ref) => { const m = /^(\S+)\s+(\d+)$/.exec(ref || ''); const b = m && books.NT.find((x) => x.key === m[1]); return b ? `${b.name} ${m[2]}章` : ref; };
+
+  let currentTitle = '';
+  function showPreview(out) {
+    const fr = $('pdf-preview');
+    currentTitle = out.title;
+    return new Promise((resolve) => {
+      fr.addEventListener('load', async () => {
+        try { await fr.contentDocument.fonts.ready; } catch (_) { /* noop */ }
+        $('pdf-result').hidden = false;
+        resolve();
+      }, { once: true });
+      fr.srcdoc = out.html;
+    });
+  }
+
+  function printBooklet() {
+    const fr = $('pdf-preview');
+    const w = fr.contentWindow;
+    if (!w) return;
+    /* 保存される PDF のファイル名に冊子の題を使わせる（印刷の間だけ親の題を差し替える） */
+    const old = document.title;
+    document.title = currentTitle || old;
+    const restore = () => { document.title = old; };
+    w.addEventListener('afterprint', restore, { once: true });
+    w.focus();
+    w.print();
+    setTimeout(restore, 60000);
+  }
+
+  $('pdf-form').addEventListener('submit', (ev) => { ev.preventDefault(); generate($('pdf-url').value); });
+  $('pdf-print').addEventListener('click', printBooklet);
+  const q = new URLSearchParams(location.search).get('url');
+  if (q) { $('pdf-url').value = q; generate(q); }
+})();

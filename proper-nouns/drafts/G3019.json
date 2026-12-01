@@ -1,0 +1,59 @@
+{
+ "lemmaId": "grc:G3019",
+ "lemma": "Λευίτης",
+ "strong": "G3019",
+ "total": 2,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "たとえの中のレビ人（傷ついた人のそばを通りすぎた）",
+   "count": 1,
+   "refs": [
+    "LUK 10:32"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "レビ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "LUK 10:32"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "LUK 10:32"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "label_ja": "クプロ生れのレビ人（ヨセフ。バルナバと呼ばれた）",
+   "count": 1,
+   "refs": [
+    "ACT 4:36"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "レビ人",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "ACT 4:36"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "ACT 4:36"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "lemmaId": "grc:G3478",
+ "lemma": "Ναζαρέθ",
+ "forms": [
+  {
+   "form": "Ναζαρέθ",
+   "count": 6
+  },
+  {
+   "form": "Ναζαρέτ",
+   "count": 4
+  },
+  {
+   "form": "Ναζαρά",
+   "count": 2
+  }
+ ],
+ "strong": "G3478",
+ "total": 12,
+ "status": "draft",
+ "identifications": [
+  {
+   "id": "1",
+   "label_ja": "ナザレ（ガリラヤの町。イエスが育った所）",
+   "count": 12,
+   "refs": [
+    "MAT 2:23",
+    "MAT 4:13",
+    "MAT 21:11",
+    "MRK 1:9",
+    "LUK 1:26",
+    "LUK 2:4",
+    "LUK 2:39",
+    "LUK 2:51",
+    "LUK 4:16",
+    "JHN 1:45",
+    "JHN 1:46",
+    "ACT 10:38"
+   ],
+   "variants": {
+    "ja": [
+     {
+      "form": "ナザレ",
+      "sources": [
+       {
+        "source": "口語訳（1955）",
+        "checked_in": "MAT 2:23"
+       },
+       {
+        "source": "文語訳（1917年改訳）",
+        "checked_in": "MAT 2:23"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note_ja": "Ναζαρέθ・Ναζαρέτ・Ναζαρά の三つの形がこの lemmaId にまとまっている。"
+}
