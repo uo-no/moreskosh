@@ -179,7 +179,8 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
   const r = await page.evaluate(() => ({
     metrics: window.__pdfMetrics,
     error: document.getElementById('pdf-error').hidden ? null : { why: document.getElementById('pdf-error-why').textContent, guide: document.getElementById('pdf-error-guide').textContent },
-    html: document.getElementById('pdf-preview').srcdoc || '',
+    /* #466：プレビューは1日3ページまでの今回の分。組版の照合には一括生成の HTML（window.__pdfBulk）を使う（分割の合計との照合は verify-pdf-quota.cjs） */
+    html: (window.__pdfBulk && window.__pdfBulk()) || document.getElementById('pdf-preview').srcdoc || '',
     summary: document.getElementById('pdf-summary').textContent,
     lang: (() => { try { return localStorage.getItem('app_lang'); } catch (_) { return 'n/a'; } })(),
     printEnabled: !document.getElementById('pdf-print').disabled && !document.getElementById('pdf-result').hidden,

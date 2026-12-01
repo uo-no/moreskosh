@@ -14,13 +14,15 @@
  *   箇所は箇所 URL と同じ冊子。日本語の単語は逆引き辞書（igsd/reverse-ja.json）と語義ラベル（igsd/index.json）で見出し語を引き、
  *   1語なら単語 URL と同じ冊子、複数なら画面内の候補ボタンで選ばせる。
  *
- * 課金・アカウント・無料枠（1日3ページ）は入れない（Phase 3）。有料化の選択肢は出さない。
+ * 1日3ページの制限（#466）：冊子を組んだあと、印刷レイアウトのページ数を測り（app/pdf/page-split.js）、今日の残りのページ数までを今回の冊子にする。
+ *   残りは、同じ入力を別の日にもう一度作ると続きから作れる（app/pdf/pdf-quota.js）。ブラウザの localStorage だけで数える緩い実装。
+ *   課金・アカウント・ライブラリは入れない。有料化の選択肢は出さない。
  * 計測値は window.__pdfMetrics に置く（画面には出さない）。
  */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const B = window.BookletBuilder, R = window.PdfRequest;
+  const B = window.BookletBuilder, R = window.PdfRequest, Q = window.PdfQuota, S = window.PdfPageSplit;
   const SEARCH_TIMEOUT_MS = 180000;
 
   /* 取得（同じファイルは1回だけ）。計測用に件数・時間・転送量を数える */
@@ -40,6 +42,12 @@
     }
     return cache.get(p);
   }
+
+  /* 制限の保存先。localStorage が使えないときはこのページを開いている間だけ数える */
+  const mem = (() => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } }; })();
+  const store = () => { try { const t = '__pdf_q'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage; } catch (_) { return mem; } };
+  let bulkHtml = '';
+  window.__pdfBulk = () => bulkHtml; // 検証用：一括生成の HTML（分割の合計との照合）
 
   function setStatus(s) { $('pdf-status').textContent = s || ''; }
   function showError(e) {
@@ -109,9 +117,12 @@
     $('pdf-error').hidden = true;
     $('pdf-result').hidden = true;
     $('pdf-choices').hidden = true;
+    $('pdf-limit').hidden = true;
     M = { start: performance.now(), files: 0, bytes: 0, fetchMs: 0, searchMs: 0, buildMs: 0, renderMs: 0, totalMs: 0 };
     window.__pdfMetrics = null;
     try {
+      /* 今日の枠を使い切っている：データの取得や組版に進まない */
+      if (Q.usedToday(store(), Q.today()) >= Q.DAILY_PAGES) { $('pdf-limit').hidden = false; setStatus(''); return; }
       setStatus('入力を確かめています…');
       const books = await getJson('books.json');
       let req = R.interpret(input, { originHost: location.hostname, ntBooks: books.NT, otBooks: books.OT || [], bookNames: bookNames() });
@@ -235,13 +246,33 @@
       const out = B.render(plan, D);
       M.buildMs = performance.now() - tb;
 
+      /* 1日3ページ（#466）：一括生成のページ数を測り、今日の残りのページ数までを今回の冊子にする */
+      setStatus('ページ数を測っています…');
+      const tq = performance.now();
+      bulkHtml = out.html;
+      const st = store(), day = Q.today(), key = Q.keyOf(out.title, out.stats);
+      const info = await S.measure(out.html);
+      const dec = Q.decide(info, Q.progressOf(st, key), Q.usedToday(st, day), Q.DAILY_PAGES);
+      if (dec.kind === 'limit') { $('pdf-limit').hidden = false; setStatus(''); return; }
+      const partial = !dec.whole;
+      const range = dec.from === dec.to ? `${dec.from}` : `${dec.from}〜${dec.to}`;
+      const label = partial ? `全体 ${range} / ${info.pages}ページ　` : '';
+      const shown = Object.assign({}, out, { html: partial ? S.build(out.html, dec, label) : out.html });
+      M.splitMs = performance.now() - tq;
+
       const tr = performance.now();
-      await showPreview(out);
+      await showPreview(shown);
       M.renderMs = performance.now() - tr;
       M.totalMs = performance.now() - M.start;
-      M.kind = req.kind; M.headwords = out.stats.headwords; M.tokens = out.stats.tokens; M.htmlBytes = out.html.length;
+      M.kind = req.kind; M.headwords = out.stats.headwords; M.tokens = out.stats.tokens; M.htmlBytes = shown.html.length;
+      M.bulkPages = info.pages;
+      M.chunk = { from: dec.from, to: dec.to, pages: dec.pages, final: dec.final, whole: dec.whole, clean: dec.clean, resumed: dec.resumed, i0: dec.i0, i1: dec.i1, leaves: info.leaves.length };
       window.__pdfMetrics = Object.assign({}, M);
-      $('pdf-summary').textContent = `${out.rangeJa}　収録見出し語 ${out.stats.headwords.toLocaleString('en-US')}`;
+      /* 使ったページ数と続きの位置を保存（最後まで作れたら続きは消す） */
+      Q.addUsed(st, day, dec.pages);
+      Q.setProgress(st, key, dec.final ? null : { leaf: dec.next.leaf, page: dec.next.page, sig: info.sig, total: info.pages });
+      $('pdf-summary').textContent = `${out.rangeJa}　収録見出し語 ${out.stats.headwords.toLocaleString('en-US')}` + (partial ? `　全${info.pages}ページのうち${range}ページ` : '');
+      $('pdf-limit').hidden = !(!dec.final && Q.usedToday(st, day) >= Q.DAILY_PAGES);
       setStatus('');
     } catch (e) {
       showError({ reason: e && e.name === 'BookletError' ? '冊子を組めませんでした（データの不整合）。' : (e && e.message) || String(e), guide: e && e.name === 'BookletError' ? String(e.message) : '' });
