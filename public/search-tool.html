@@ -8170,6 +8170,7 @@ function _synTabBack() {
     })();
     const query = _pathQ || p.get('lemma') || p.get('word')
         || (_w1 && _w2 ? `${_w1} ${_w2}` : _w1)
+        || (p.get('q') || '').trim()   /* #457：?q=<検索語>。パスに検索語が無く、旧形式も無いときだけ検索語として使う */
         || '';
     const syntaxId = p.get('syntax_id') || '';
     if (!query && !syntaxId) return;
