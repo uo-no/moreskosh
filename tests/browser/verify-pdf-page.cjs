@@ -329,7 +329,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
   }
 
   /* #444：日本語の単語。候補1語は単語 URL と同じ冊子、複数は候補ボタン */
-  for (const x of [{ q: '羊飼い', strong: 'G4166' }, { q: '言葉', strong: 'G3056' }, { q: '詩篇', strong: 'G5568' }]) {
+  for (const x of [{ q: '羊飼い', strong: 'G4166' }, { q: '詩篇', strong: 'G5568' }]) {
     const want = normDate(nodeBooklet(['--word', x.strong], 'ja-' + x.strong));
     const r = await runPdf(browser, base, x.q);
     ok(!r.error && !r.choices && normDate(r.html) === want, `日本語の単語「${x.q}」：候補1語 → 単語 URL（${x.strong}）と同じ冊子${r.error ? '（' + r.error.why + '）' : ''}`);
@@ -337,9 +337,17 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
     metrics.push({ id: 'ja-' + x.q, url: x.q, wallMs: r.wall, ...(r.metrics || {}) });
   }
   {
+    /* #462：語義ラベルの部分一致も候補に入れる。完全一致（逆引き・ラベル）が先、部分一致が後 */
     const r0 = await runPdf(browser, base, '愛する');
     const lem = r0.choices ? r0.choices.buttons.map((b) => b.lemma) : [];
-    ok(!!r0.choices && lem.join(',') === 'ἀγαπάω,ἀγαπητός,φιλέω' && !r0.html && !r0.error, `日本語の単語「愛する」：画面内に候補ボタン（${r0.choices ? r0.choices.buttons.map((b) => b.label).join('／') : 'なし'}）`);
+    ok(!!r0.choices && lem.slice(0, 3).join(',') === 'ἀγαπάω,ἀγαπητός,φιλέω' && lem.length === 10 && !r0.html && !r0.error, `日本語の単語「愛する」：完全一致3語が先頭、部分一致を含め10語の候補ボタン（${lem.length}語：${lem.join('・')}）`);
+    const rA = await runPdf(browser, base, '愛');
+    const lemA = rA.choices ? rA.choices.buttons.map((b) => b.lemma) : [];
+    ok(!!rA.choices && lemA.length === 27 && !rA.html && !rA.error, `日本語の単語「愛」：ラベル完全一致＋部分一致で27語の候補ボタン（${lemA.length}語）`);
+    const rW = await runPdf(browser, base, '言葉');
+    ok(!!rW.choices && rW.choices.buttons[0].lemma === 'λόγος' && rW.choices.buttons.length === 22 && !rW.error, `日本語の単語「言葉」：完全一致 λόγος が先頭、部分一致を含め22語の候補（${rW.choices ? rW.choices.buttons.length : 0}語）`);
+    const rG = await runPdf(browser, base, '愛', { choose: 'ἀγάπη' });
+    ok(!rG.error && normDate(rG.html) === normDate(nodeBooklet(['--word', 'G26'], 'ja-g26')), `日本語の単語「愛」→ 候補「ἀγάπη」（G26）を押すと単語 URL と同じ冊子${rG.error ? '（' + rG.error.why + '）' : ''}`);
     const r = await runPdf(browser, base, '愛する', { choose: 'φιλέω' });
     const want = normDate(nodeBooklet(['--word', 'G5368'], 'ja-g5368'));
     ok(!r.error && normDate(r.html) === want, `日本語の単語「愛する」→ 候補「φιλέω」を押すと、φιλέω（G5368）の単語 URL と同じ冊子${r.error ? '（' + r.error.why + '）' : ''}`);
