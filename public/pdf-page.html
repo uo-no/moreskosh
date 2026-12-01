@@ -13,43 +13,48 @@
 <style>
 /* /pdf（キュー #438・#443）：Greekn の URL から小さな辞書（冊子）を作る独立ページ。
    色・余白・角丸は tokens.css のトークンのみ。冊子そのものの組版は app/pdf/booklet-builder.js（印刷用ビュー）。 */
-/* 独立ツールの画面（#443・追加指示）：サイトの淡い緑の背景の中央にカード1枚。操作に要るものはすべてカードの中、細かい説明はカードの下 */
-body { background: var(--accent-light); }
-.pdf-page { max-width: 880px; margin: 0 auto; padding: var(--space-lg) var(--space-md) var(--space-xl); }
-.pdf-exit { display: inline-block; font-size: var(--text-caption); color: var(--text-sub); text-decoration: none; margin-bottom: var(--space-md); }
-.pdf-exit:hover { color: var(--highlight); }
+/* 独立ツールの画面（#443・追加指示）：DeepL の翻訳画面の形。白地・細いヘッダー帯・細い枠線と柔らかい影の大きな面1つ（入力の段／結果の段を横線で分ける）。
+   文字はサンセリフ・濃いグレー、緑はボタンとリンクのアクセントだけ。 */
+body { background: var(--bg); font-family: var(--font-ui); color: var(--text-main); }
+.pdf-top { border-bottom: 1px solid var(--border-soft); }
+.pdf-top .in { max-width: 960px; margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.pdf-mark { display: inline-flex; align-items: center; gap: var(--space-sm); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
+.pdf-mark .sq { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--radius-s); background: var(--accent); color: var(--bg); font-size: var(--text-caption); font-weight: var(--weight-bold); }
+.pdf-exit { font-size: var(--text-caption); color: var(--accent); text-decoration: none; }
+.pdf-exit:hover { text-decoration: underline; }
 .pdf-exit:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
-.pdf-card { background: var(--bg); border: 1px solid var(--border-soft); border-radius: var(--radius-l); box-shadow: var(--shadow-card); padding: var(--space-xl); margin-top: var(--space-lg); }
-.pdf-hero { display: flex; align-items: center; gap: var(--space-xl); }
-.pdf-hero .main { flex: 1 1 0; min-width: 0; }
-.pdf-hero .tool { font-family: var(--font-prose); font-size: var(--text-display); font-weight: var(--weight-semibold); color: var(--text-main); margin: 0 0 var(--space-md); line-height: 1.2; }
-.pdf-intro { color: var(--text-sub); font-size: var(--text-body); line-height: 1.8; margin: 0 0 var(--space-lg); }
-.pdf-icon { flex: 0 0 auto; width: 140px; height: auto; color: var(--accent); }
+.pdf-page { max-width: 960px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
+.pdf-title { font-size: var(--text-title); font-weight: var(--weight-semibold); color: var(--text-main); margin: 0 0 var(--space-xs); }
+.pdf-intro { color: var(--text-sub); font-size: var(--text-caption); line-height: 1.7; margin: 0 0 var(--space-md); }
+.pdf-surface { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-l); box-shadow: var(--shadow-card); overflow: hidden; }
+.pdf-in { padding: var(--space-lg); }
+.pdf-out { padding: var(--space-lg); border-top: 1px solid var(--border); background: var(--bg-panel); min-height: 160px; }
 .pdf-form { display: flex; gap: var(--space-sm); flex-wrap: nowrap; align-items: stretch; margin: 0; }
 .pdf-form .pdf-btn { flex: 0 0 auto; white-space: nowrap; }
-.pdf-form input { flex: 1 1 0; min-width: 0; font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--bg-card); color: var(--text-main); }
+.pdf-form input { flex: 1 1 0; min-width: 0; font: inherit; font-size: var(--text-body-lg); padding: var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg); color: var(--text-main); }
 .pdf-form input:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 1px; }
-@media (max-width: 640px) { .pdf-icon { display: none; } .pdf-card { padding: var(--space-lg) var(--space-md); } }
+@media (max-width: 640px) { .pdf-in, .pdf-out { padding: var(--space-md); } }
 .pdf-btn { font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); cursor: pointer; }
 .pdf-btn[disabled] { opacity: 0.5; cursor: default; }
 .pdf-btn.sub { background: var(--bg-card); color: var(--accent); }
 .pdf-btn:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
-.pdf-below { margin: var(--space-lg) var(--space-xs) 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
+.pdf-below { margin: var(--space-md) var(--space-xs) 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
 .pdf-howto summary { cursor: pointer; width: fit-content; }
 .pdf-howto summary:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
 .pdf-rules { margin: var(--space-sm) 0 0; padding-left: 1.2em; }
-.pdf-status { font-size: var(--text-body); color: var(--text-sub); margin: var(--space-md) 0 0; }
-.pdf-status:empty { margin: 0; }
-.pdf-error { border: 1px solid var(--border-strong); background: var(--bg-panel); border-radius: var(--radius-m); padding: var(--space-md); margin: var(--space-sm) 0 var(--space-md); }
+.pdf-status { font-size: var(--text-body); color: var(--text-sub); margin: 0; }
+.pdf-status:empty { display: none; }
+.pdf-out > * + * { margin-top: var(--space-md); }
+.pdf-error { border: 1px solid var(--border-strong); background: var(--bg); border-radius: var(--radius-m); padding: var(--space-md); margin: 0; }
 .pdf-error p { margin: 0; line-height: 1.7; }
 .pdf-error .why { color: var(--text-main); }
 .pdf-error .guide { color: var(--text-sub); font-size: var(--text-caption); margin-top: var(--space-xs); }
-.pdf-result { margin-top: var(--space-md); }
+.pdf-result { margin: 0; }
 .pdf-result .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); margin-bottom: var(--space-sm); }
 .pdf-result .summary { font-size: var(--text-body); color: var(--text-main); }
 .pdf-result .hint { font-size: var(--text-caption); color: var(--text-sub); width: 100%; }
 .pdf-preview { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--bg-panel); height: 70vh; }
-.pdf-choices { border: 1px solid var(--border); border-radius: var(--radius-m); padding: var(--space-md); margin: var(--space-sm) 0 var(--space-md); }
+.pdf-choices { border: 1px solid var(--border); background: var(--bg); border-radius: var(--radius-m); padding: var(--space-md); margin: 0; }
 .pdf-choices .why { margin: 0 0 var(--space-sm); font-size: var(--text-body); color: var(--text-main); line-height: 1.7; }
 .pdf-choices .list { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .pdf-choice { font-family: "Gentium Plus", serif; }
@@ -58,37 +63,34 @@ body { background: var(--accent-light); }
 </style>
 </head>
 <body>
+<header class="pdf-top"><div class="in">
+    <span class="pdf-mark"><span class="sq" aria-hidden="true">辞</span>辞書</span>
+    <a class="pdf-exit" href="/">聖書を読む</a>
+</div></header>
 <div class="page pdf-page">
-    <a class="pdf-exit" href="/">← 聖書を読む</a>
-    <main class="pdf-card">
-        <div class="pdf-hero">
-            <div class="main">
-                <h1 class="tool">辞書</h1>
-                <p class="pdf-intro">URL かギリシャ語の単語を入れると、そこに出る語を載せた小さな辞書（冊子）を作ります。できた冊子は PDF に保存できます。</p>
-                <form class="pdf-form" id="pdf-form" autocomplete="off">
-                    <label for="pdf-url" class="sr-only" style="position:absolute;left:-9999px">URL</label>
-                    <input id="pdf-url" type="text" inputmode="url" placeholder="例：λόγος　G3056　moreskosh.com/ROM/1　moreskosh.com/ja/search/羊飼い" spellcheck="false">
-                    <button class="pdf-btn" id="pdf-go" type="submit">冊子を作る</button>
-                </form>
+    <h1 class="pdf-title">冊子（PDF）を作る</h1>
+    <p class="pdf-intro">URL かギリシャ語の単語を入れると、そこに出る語を載せた小さな辞書を作ります。</p>
+    <main class="pdf-surface">
+        <section class="pdf-in">
+            <form class="pdf-form" id="pdf-form" autocomplete="off">
+                <label for="pdf-url" class="sr-only" style="position:absolute;left:-9999px">URL</label>
+                <input id="pdf-url" type="text" inputmode="url" placeholder="例：λόγος　G3056　moreskosh.com/ROM/1　moreskosh.com/ja/search/羊飼い" spellcheck="false">
+                <button class="pdf-btn" id="pdf-go" type="submit">冊子を作る</button>
+            </form>
+        </section>
+        <section class="pdf-out" aria-label="結果">
+            <div class="pdf-status" id="pdf-status" role="status" aria-live="polite"></div>
+            <div class="pdf-error" id="pdf-error" role="alert" hidden><p class="why" id="pdf-error-why"></p><p class="guide" id="pdf-error-guide"></p></div>
+            <div class="pdf-choices" id="pdf-choices" hidden><p class="why" id="pdf-choices-why"></p><div class="list" id="pdf-choices-list"></div></div>
+            <div class="pdf-result" id="pdf-result" hidden>
+                <div class="bar">
+                    <span class="summary" id="pdf-summary"></span>
+                    <button class="pdf-btn" id="pdf-print" type="button">印刷・PDF に保存</button>
+                    <p class="hint">印刷画面の「送信先」で「PDF に保存」を選ぶと PDF になります。用紙は A4 です。</p>
+                </div>
+                <iframe class="pdf-preview" id="pdf-preview" title="冊子のプレビュー"></iframe>
             </div>
-            <svg class="pdf-icon" viewBox="0 0 120 140" aria-hidden="true" focusable="false">
-                <rect x="14" y="8" width="88" height="124" rx="8" fill="var(--accent-light)" stroke="currentColor" stroke-width="3"/>
-                <path d="M30 8v124" stroke="currentColor" stroke-width="3"/>
-                <path d="M46 40h40M46 56h40M46 72h28" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-                <text x="74" y="116" text-anchor="middle" font-family="var(--font-ui)" font-size="16" font-weight="700" fill="currentColor">PDF</text>
-            </svg>
-        </div>
-        <div class="pdf-status" id="pdf-status" role="status" aria-live="polite"></div>
-        <div class="pdf-error" id="pdf-error" role="alert" hidden><p class="why" id="pdf-error-why"></p><p class="guide" id="pdf-error-guide"></p></div>
-        <div class="pdf-choices" id="pdf-choices" hidden><p class="why" id="pdf-choices-why"></p><div class="list" id="pdf-choices-list"></div></div>
-        <div class="pdf-result" id="pdf-result" hidden>
-            <div class="bar">
-                <span class="summary" id="pdf-summary"></span>
-                <button class="pdf-btn" id="pdf-print" type="button">印刷・PDF に保存</button>
-                <p class="hint">印刷画面の「送信先」で「PDF に保存」を選ぶと PDF になります。用紙は A4 です。</p>
-            </div>
-            <iframe class="pdf-preview" id="pdf-preview" title="冊子のプレビュー"></iframe>
-        </div>
+        </section>
     </main>
     <div class="pdf-below">
         <details class="pdf-howto"><summary>使い方</summary>
