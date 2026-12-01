@@ -1080,6 +1080,8 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
     border-bottom: 1px solid var(--s-divider-strong);
 }
 .result-header.visible { display: grid; }
+/* #465：「冊子にする」を隠すときは右の列も詰める（空の列＋column-gap で件数が右端から内側へ寄らないように） */
+.result-header:has(> .pdf-entry[hidden]) { grid-template-columns: minmax(0, 1fr) auto; }
 .result-header > .result-count-sub { grid-column: 1 / -1; }
 .result-query {
     font-family: var(--s-ff-greek);
