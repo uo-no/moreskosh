@@ -42,8 +42,8 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-howto h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); margin: 0 0 var(--space-md); }
 .pdf-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-lg); }
 .pdf-steps li { min-width: 0; }
-.pdf-steps img { display: block; width: 100%; height: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg-panel); }
-.pdf-steps .no { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--radius-pill); background: var(--accent); color: var(--bg); font-size: var(--text-caption); font-weight: var(--weight-bold); margin: var(--space-sm) var(--space-xs) 0 0; }
+.pdf-steps img { display: block; margin-top: var(--space-sm); width: 100%; height: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg-panel); }
+.pdf-steps .no { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--radius-pill); background: var(--accent); color: var(--bg); font-size: var(--text-caption); font-weight: var(--weight-bold); margin: 0 var(--space-xs) 0 0; }
 .pdf-steps p { display: inline; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0; }
 @media (max-width: 760px) { .pdf-steps { grid-template-columns: 1fr; } }
 .pdf-status { font-size: var(--text-body); color: var(--text-sub); margin: 0; }
@@ -99,9 +99,9 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
     <section class="pdf-howto" aria-labelledby="pdf-howto-h">
         <h2 id="pdf-howto-h">使い方</h2>
         <ol class="pdf-steps">
-            <li><img src="/assets/img/pdf-howto/step1.webp" width="696" height="164" loading="lazy" alt="入力欄に ローマ 1:1 と入れ、「冊子を作る」ボタンを押す画面"><span class="no">1</span><p>箇所（ローマ 1:1 など）・日本語やギリシャ語の単語・Strong 番号・URL を入れます（新約のみ、箇所は1章まで）。</p></li>
-            <li><img src="/assets/img/pdf-howto/step2.webp" width="712" height="600" loading="lazy" alt="結果の段に、できた冊子のプレビューが出る画面"><span class="no">2</span><p>下の段に冊子ができ、プレビューで確認できます。</p></li>
-            <li><img src="/assets/img/pdf-howto/step3.webp" width="712" height="190" loading="lazy" alt="「印刷・PDF に保存」ボタンと、送信先で PDF に保存を選ぶ案内"><span class="no">3</span><p>「印刷・PDF に保存」を押し、送信先で「PDF に保存」を選びます。</p></li>
+            <li><span class="no">1</span><p>箇所（ローマ 1:1 など）・日本語やギリシャ語の単語・Strong 番号・URL を入れます（新約のみ、箇所は1章まで）。</p><img src="/assets/img/pdf-howto/step1.webp" width="696" height="164" loading="lazy" alt="入力欄に ローマ 1:1 と入れ、「冊子を作る」ボタンを押す画面"></li>
+            <li><span class="no">2</span><p>下の段に冊子ができ、プレビューで確認できます。</p><img src="/assets/img/pdf-howto/step2.webp" width="712" height="600" loading="lazy" alt="結果の段に、できた冊子のプレビューが出る画面"></li>
+            <li><span class="no">3</span><p>「印刷・PDF に保存」を押し、送信先で「PDF に保存」を選びます。</p><img src="/assets/img/pdf-howto/step3.webp" width="712" height="190" loading="lazy" alt="「印刷・PDF に保存」ボタンと、送信先で PDF に保存を選ぶ案内"></li>
         </ol>
     </section>
 </div>
