@@ -18,8 +18,9 @@
 .pdf-page .btn-back:hover { background: var(--accent-light); color: var(--highlight); }
 .pdf-page .breadcrumb .crumb { font-size: var(--text-title); color: var(--text-main); }
 .pdf-intro { color: var(--text-sub); font-size: var(--text-body); line-height: 1.8; margin: 0 0 var(--space-md); }
-.pdf-form { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-sm); }
-.pdf-form input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--bg-card); color: var(--text-main); }
+.pdf-form { display: flex; gap: var(--space-sm); flex-wrap: nowrap; align-items: stretch; margin-bottom: var(--space-sm); }
+.pdf-form .pdf-btn { flex: 0 0 auto; white-space: nowrap; }
+.pdf-form input { flex: 1 1 0; min-width: 0; font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--bg-card); color: var(--text-main); }
 .pdf-form input:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 1px; }
 .pdf-btn { font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); cursor: pointer; }
 .pdf-btn[disabled] { opacity: 0.5; cursor: default; }
