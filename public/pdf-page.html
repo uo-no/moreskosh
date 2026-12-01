@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>辞書（PDF）</title>
+<title>Make PDF（Passage Dictionary File）</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
@@ -17,14 +17,13 @@
    文字はサンセリフ・濃いグレー、緑はボタンとリンクのアクセントだけ。 */
 body { background: var(--bg); font-family: var(--font-ui); color: var(--text-main); }
 .pdf-top { border-bottom: 1px solid var(--border-soft); }
-.pdf-top .in { max-width: 960px; margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
-.pdf-mark { display: inline-flex; align-items: center; gap: var(--space-sm); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
-.pdf-mark .sq { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--radius-s); background: var(--accent); color: var(--bg); font-size: var(--text-caption); font-weight: var(--weight-bold); }
-.pdf-exit { font-size: var(--text-caption); color: var(--accent); text-decoration: none; }
-.pdf-exit:hover { text-decoration: underline; }
-.pdf-exit:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
+.pdf-top .in { max-width: 960px; margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; gap: var(--space-md); }
+.pdf-mark { display: inline-flex; align-items: center; gap: var(--space-sm); color: var(--text-main); margin: 0; font: inherit; }
+.pdf-mark .name { display: flex; flex-direction: column; line-height: 1.25; }
+.pdf-mark .name b { font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.pdf-mark .name small { font-size: var(--text-caption); font-weight: var(--weight-regular); color: var(--text-sub); }
+.pdf-mark .sq { display: inline-flex; align-items: center; justify-content: center; height: 24px; padding: 0 var(--space-xs); border-radius: var(--radius-s); background: var(--accent); color: var(--bg); font-size: var(--text-caption); font-weight: var(--weight-bold); letter-spacing: 0.02em; }
 .pdf-page { max-width: 960px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
-.pdf-title { font-size: var(--text-title); font-weight: var(--weight-semibold); color: var(--text-main); margin: 0 0 var(--space-xs); }
 .pdf-intro { color: var(--text-sub); font-size: var(--text-caption); line-height: 1.7; margin: 0 0 var(--space-md); }
 .pdf-surface { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-l); box-shadow: var(--shadow-card); overflow: hidden; }
 .pdf-in { padding: var(--space-lg); }
@@ -68,11 +67,9 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 </head>
 <body>
 <header class="pdf-top"><div class="in">
-    <span class="pdf-mark"><span class="sq" aria-hidden="true">辞</span>辞書</span>
-    <a class="pdf-exit" href="/">聖書を読む</a>
+    <h1 class="pdf-mark"><span class="sq" aria-hidden="true">PDF</span><span class="name"><b>Make PDF</b><small>Passage Dictionary File</small></span></h1>
 </div></header>
 <div class="page pdf-page">
-    <h1 class="pdf-title">冊子（PDF）を作る</h1>
     <p class="pdf-intro">聖書の箇所・単語（日本語・ギリシャ語）・URL を入れると、そこに出る語を載せた小さな辞書を作ります。</p>
     <main class="pdf-surface">
         <section class="pdf-in">
