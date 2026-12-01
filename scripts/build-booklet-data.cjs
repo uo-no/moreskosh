@@ -12,6 +12,10 @@
  *        新約の出現順（globalIdx 順）に重複なく並べたもの。単語 URL の冊子（単語中心形）の見出しの品詞に使う。
  *      - maxChapterTokens：新約の1章あたりの最大トークン数（検索 URL の生成上限＝「章まで」に使う）。
  *      - chapters：章ごとの [書, 章, 先頭の globalIdx, 末尾の globalIdx]（検索のヒットから、読む本文の章を決める）。
+ *   1b. public/assets/data/booklet/direct-index.json（キュー #440：/pdf の直接入力〈単語・Strong 番号〉用）
+ *      - lemmas：新約の lemma（検索画面の normalizeGreek と同じ正規化）ごとの、トークンの割り当て先（NTSDB の見出し語。割り当ての無いトークンは null）
+ *      - strongs：Strong 番号の数字部分（検索画面の Strong 検索と同じく G4412 と G4412a は同じ番号）ごとの、同じく割り当て先
+ *      どちらも重複なし・並べ替え済み。検索画面で検索したときのヒット（新約分）の見出し語の集合と同じ定義。
  *   2. public/assets/data/proper-nouns/identifications.json
  *      - proper-nouns/drafts/ の固有名詞の同定（全 540 レンマ）を、冊子が読む項目だけにしたもの。
  *        表示しない項目（variants の sources〈裏取り用〉・flagged・note_ja・forms）は含めない。
@@ -81,6 +85,27 @@ const stats = {
   headwordPos,
 };
 
+/* ───────── 1b. direct-index.json（#440） ───────── */
+/* search-tool.html の normalizeGreek と同じ（結合文字 U+0300–036F を落とし、校訂記号・句読点を除き、ς→σ、小文字、前後の空白を除く） */
+const normalizeGreek = (str) => (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[⸀⸁⸂⸃⌈⌉.,;:·]/g, '').replace(/ς/g, 'σ').toLowerCase().trim();
+const lemmaHeads = new Map(), strongHeads = new Map();
+const addHead = (m, k, h) => { if (!k) return; if (!m.has(k)) m.set(k, new Set()); m.get(k).add(h); };
+for (const t of all) {
+  const sm = senseMap[String(t.globalIdx)];
+  const head = sm ? sm.split(':')[0] : null;
+  addHead(lemmaHeads, normalizeGreek(t.lemma || t.text), head);
+  const n = /\d+/.exec(String(t.strong || ''));
+  addHead(strongHeads, n ? String(Number(n[0])) : null, head);
+}
+const headList = (set) => [...set].sort((a, b) => (a === null ? -1 : b === null ? 1 : a < b ? -1 : a > b ? 1 : 0));
+const toObj = (m) => Object.fromEntries([...m.keys()].sort().map((k) => [k, headList(m.get(k))]));
+const direct = {
+  about: '/pdf の直接入力（単語・Strong 番号）用の索引（scripts/build-booklet-data.cjs が生成。直接編集しない）。値は新約トークンの割り当て先の見出し語（null＝NTSDB の割り当てなし）',
+  lemmas: toObj(lemmaHeads),
+  strongs: toObj(strongHeads),
+};
+
 /* ───────── 2. proper-nouns/identifications.json ───────── */
 const DRAFTS = path.join(ROOT, 'proper-nouns/drafts');
 const entries = {};
@@ -125,6 +150,7 @@ const ident = {
 /* ───────── 書き出し／照合 ───────── */
 const outs = [
   ['assets/data/booklet/nt-stats.json', JSON.stringify(stats) + '\n'],
+  ['assets/data/booklet/direct-index.json', JSON.stringify(direct) + '\n'],
   ['assets/data/proper-nouns/identifications.json', JSON.stringify(ident) + '\n'],
 ];
 let bad = 0;
