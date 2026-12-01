@@ -5046,12 +5046,6 @@
    "source": "def"
   },
   {
-   "candidate": "たとえとしての死",
-   "strong": "G3498",
-   "sense": "2",
-   "source": "def"
-  },
-  {
    "candidate": "たとえや論証を人の前に差し出す",
    "strong": "G3908",
    "sense": "2",
@@ -28968,7 +28962,7 @@
    "source": "def"
   },
   {
-   "candidate": "死んだ業など",
+   "candidate": "死んだ業",
    "strong": "G3498",
    "sense": "2",
    "source": "def"
@@ -36432,6 +36426,12 @@
    "source": "def"
   },
   {
+   "candidate": "罪のゆえに死んだ体など",
+   "strong": "G3498",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "罪の下に売られている",
    "strong": "G4097",
    "sense": "3",
@@ -37293,6 +37293,12 @@
    "candidate": "肉体の命",
    "strong": "G5590",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "肉体の死ではない形で死んだとされるもの",
+   "strong": "G3498",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -43458,7 +43464,7 @@
    "source": "def"
   },
   {
-   "candidate": "霊的に死んだ",
+   "candidate": "霊的に死んだ者",
    "strong": "G3498",
    "sense": "2",
    "source": "def"
