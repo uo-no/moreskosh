@@ -1074,12 +1074,14 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
     display: none;
     /* 検索語・総件数・内訳を1つのグループに（#67）: 1行目＝検索語（左）／総件数（右）、2行目以降＝内訳・注記（左）。
        #result-count は display:contents にして、総件数と内訳を直接 grid 項目として配置する（DOM・件数計算は無変更） */
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: baseline; column-gap: 16px; row-gap: 4px;
     margin-bottom: var(--s-sp-5); padding-bottom: var(--s-sp-3);
     border-bottom: 1px solid var(--s-divider-strong);
 }
 .result-header.visible { display: grid; }
+/* #465：「冊子にする」を隠すときは右の列も詰める（空の列＋column-gap で件数が右端から内側へ寄らないように） */
+.result-header:has(> .pdf-entry[hidden]) { grid-template-columns: minmax(0, 1fr) auto; }
 .result-header > .result-count-sub { grid-column: 1 / -1; }
 .result-query {
     font-family: var(--s-ff-greek);
@@ -1153,6 +1155,11 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
     display: contents;
 }
 .result-count > .result-count-sub { grid-column: 1 / -1; }
+.pdf-entry { grid-column: 3; grid-row: 1; justify-self: end; font-size: var(--s-ts-sm); color: var(--s-accent); text-decoration: none; border-bottom: 1px solid currentColor; padding: 2px 0; }
+.pdf-entry:hover { opacity: 0.8; }
+.pdf-entry:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 2px; }
+.pdf-entry[hidden] { display: none; }
+@media (max-width: 700px) { .pdf-entry { min-height: 44px; display: inline-flex; align-items: center; } }
 .result-count-sub {
     font-size: var(--text-caption);
     font-weight: 400;
@@ -2401,6 +2408,8 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
     <div class="result-header" id="result-header">
         <span class="result-query" id="result-query-label"></span>
         <span class="result-count" id="result-count"></span>
+        <!-- Phase 3 導線（#465）：新約にヒットがある結果が出ているときだけ表示。押すと現在の検索 URL を /pdf に渡す -->
+        <a class="pdf-entry" id="pdf-entry" href="/pdf" hidden onclick="_pdfEntryHref(this)" data-i18n="search.pdf.make">冊子にする</a>
     </div>
 
     <!-- Concept Insight（Phase 4-3）: Concept 発火時のみ表示される知識カード。
@@ -5614,6 +5623,10 @@ function _showShareToast() {
    ============================================================ */
 let _filterWord=null;
 
+/* #465：現在の検索 URL（言語前置き・クエリ文字列込み。_syncUrl が replaceState で保っている）を /pdf?url= に渡す。クリック時にも再計算する */
+function _pdfEntryHref(a){
+    try{ a.href='/pdf?url='+encodeURIComponent(location.origin+location.pathname+location.search); }catch(_){ /* noop */ }
+}
 function _renderUnifiedResults(query,words,word2){
     _filterWord=null;
     _lemmaTabReset();   /* #201 */
@@ -5633,6 +5646,8 @@ function _renderUnifiedResults(query,words,word2){
     document.getElementById('state-loading').style.display='none';
     document.getElementById('result-header').classList.add('visible');
     document.getElementById('result-query-label').textContent=query;
+    /* #465：/pdf は新約のヒットを冊子にする。新約が0件の結果（LXX のみ）では出さない */
+    { const _pe=document.getElementById('pdf-entry'); if(_pe){ _pe.hidden=!(ntCount>0); _pdfEntryHref(_pe); } }
     // 件数表示: LXX>0 の場合のみ内訳を追加。NT のみなら従来表示を維持。
     const _countEl=document.getElementById('result-count');
     if(lxxCount>0){
