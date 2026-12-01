@@ -3,7 +3,7 @@
 Greekn（moreskosh.com）の URL を貼ると、そこに出る語の小さな辞書（冊子、NTSJA）を作り、ブラウザの印刷で PDF にするページ。
 冊子の仕様（組版）は #411〜#419（＋#434・#435）の組版サンプル `docs/samples/ngsd-pdf/` が正で、本実装はそれを本番の画面に移したもの。
 
-- 画面：`public/pdf.html`（`/pdf`）。アプリ内の独立ページ（本文アプリ・検索画面とは別。日本語のみ）
+- 画面：`public/pdf-page.html`（`/pdf`。`_redirects` の `/pdf /pdf-page 200` で配信。検索ツールの `/search /search-tool 200` と同じ形。書き換え先を `.html` の実ファイル名にすると Pages の正規化 308 とループする）。アプリ内の独立ページ（本文アプリ・検索画面とは別。日本語のみ）
 - 対象：箇所 URL・単語 URL・検索 URL。新約のみ（LXX は含めない）、1回の生成は章まで
 - 入れていないもの（Phase 3）：課金・アカウント・無料枠（1日3ページ）。有料化の選択肢は画面に出さない
 
@@ -50,7 +50,7 @@ Greekn（moreskosh.com）の URL を貼ると、そこに出る語の小さな�
 
 | ファイル | 役割 |
 | --- | --- |
-| `public/pdf.html` | 画面の殻（HTML/CSS、インライン JS なし） |
+| `public/pdf-page.html` | 画面の殻（HTML/CSS、インライン JS なし） |
 | `public/app/pdf/pdf-page.js` | 画面：取得・検索の実行・プレビュー・印刷。計測値は `window.__pdfMetrics` |
 | `public/app/pdf/booklet-builder.js` | 冊子の組版（DOM 非依存。ブラウザと Node で共用）。`scripts/build-ngsd-pdf-sample.cjs` の日本語・範囲／ヒットモードを移したもの＋単語中心形＋印刷用ビュー |
 | `public/app/pdf/pdf-request.js` | URL の解釈と、検索のヒット集合から冊子の入力を作る部分（DOM 非依存。`scripts/build-pattern-samples.cjs` の組み立てと同じ規則） |
