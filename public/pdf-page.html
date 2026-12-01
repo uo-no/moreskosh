@@ -65,6 +65,8 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-error p { margin: 0; line-height: 1.7; }
 .pdf-error .why { color: var(--text-main); }
 .pdf-error .guide { color: var(--text-sub); font-size: var(--text-caption); margin-top: var(--space-xs); }
+.pdf-limit { border: 1px solid var(--border); background: var(--bg); border-radius: var(--radius-m); padding: var(--space-md); margin: 0; color: var(--text-main); line-height: 1.7; }
+.pdf-limit-note { margin-left: 0.5em; }
 .pdf-result { margin: 0; }
 .pdf-result .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); margin-bottom: var(--space-sm); }
 .pdf-result .summary { font-size: var(--text-body); color: var(--text-main); }
@@ -87,7 +89,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 </div></header>
 <div class="page pdf-page">
     <h2 class="pdf-lead">必要な語を、いま手元に。</h2>
-    <p class="pdf-intro">聖書の箇所や単語、URLを入力するだけで、その箇所に登場する語をまとめた辞書をPDFにできます。</p>
+    <p class="pdf-intro">聖書の箇所や単語、URLを入力するだけで、その箇所に登場する語をまとめた辞書をPDFにできます。<span class="pdf-limit-note">必要な分だけを取り出して使う形にしています。PDFの生成は1日3ページまでです。</span></p>
     <main class="pdf-surface">
         <section class="pdf-in">
             <form class="pdf-form" id="pdf-form" autocomplete="off">
@@ -100,6 +102,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
             <div class="pdf-status" id="pdf-status" role="status" aria-live="polite"></div>
             <div class="pdf-error" id="pdf-error" role="alert" hidden><p class="why" id="pdf-error-why"></p><p class="guide" id="pdf-error-guide"></p></div>
             <div class="pdf-choices" id="pdf-choices" hidden><p class="why" id="pdf-choices-why"></p><div class="list" id="pdf-choices-list"></div><div class="bar" id="pdf-choices-bar" hidden></div></div>
+            <p class="pdf-limit" id="pdf-limit" role="status" hidden>今日の分（3ページ）はここまでです。残りは明日、続きから作れます。</p>
             <div class="pdf-result" id="pdf-result" hidden>
                 <div class="bar">
                     <span class="summary" id="pdf-summary"></span>
@@ -155,6 +158,8 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 <script src="/app/state/book-data.js"></script>
 <script src="/app/pdf/booklet-builder.js"></script>
 <script src="/app/pdf/pdf-request.js"></script>
+<script src="/app/pdf/pdf-quota.js"></script>
+<script src="/app/pdf/page-split.js"></script>
 <script src="/app/pdf/pdf-page.js"></script>
 </body>
 </html>

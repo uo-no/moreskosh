@@ -173,13 +173,16 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
   }));
   if (choices && choose) {
     await page.locator('#pdf-choices-list button', { hasText: choose }).first().click();
+    /* #468：日本語の単語の候補は複数選べる形（押すと選択／解除）。1語だけ選んで「選んだ 1 語で冊子を作る」を押すと、従来の単語 URL と同じ冊子 */
+    if (await page.evaluate(() => !document.getElementById('pdf-choices-bar').hidden)) await page.locator('#pdf-choices-bar button.pdf-btn:not(.sub)').click();
     await page.waitForFunction(() => !!window.__pdfMetrics || !document.getElementById('pdf-error').hidden, null, { timeout, polling: 250 });
   }
   const wall = Date.now() - t0;
   const r = await page.evaluate(() => ({
     metrics: window.__pdfMetrics,
     error: document.getElementById('pdf-error').hidden ? null : { why: document.getElementById('pdf-error-why').textContent, guide: document.getElementById('pdf-error-guide').textContent },
-    html: document.getElementById('pdf-preview').srcdoc || '',
+    /* #466：プレビューは1日3ページまでの今回の分。組版の照合には一括生成の HTML（window.__pdfBulk）を使う（分割の合計との照合は verify-pdf-quota.cjs） */
+    html: (window.__pdfBulk && window.__pdfBulk()) || document.getElementById('pdf-preview').srcdoc || '',
     summary: document.getElementById('pdf-summary').textContent,
     lang: (() => { try { return localStorage.getItem('app_lang'); } catch (_) { return 'n/a'; } })(),
     printEnabled: !document.getElementById('pdf-print').disabled && !document.getElementById('pdf-result').hidden,
