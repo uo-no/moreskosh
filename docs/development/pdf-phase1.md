@@ -300,3 +300,23 @@ node tests/browser/verify-pdf-page.cjs --net 20,40   # 同、gzip 配信・20 Mb
 - 検索 URL は、隠し iframe で検索画面を開くため、検索画面の解析（Clarity）に1回分の閲覧として記録される
 - 固有名詞の同定は `proper-nouns/drafts/`（status: draft）をそのまま使う。`renderings-ja-modern.json`（新改訳2017・新共同訳の表記）は組版サンプルと同じく統合していない
 - 語義ラベル照合は部分一致（#419 のとおり。羊飼いでは語義3が括弧内の語で当たる）
+
+## 導線（キュー #465、Phase 3 の入口）
+
+Change Type：`FEATURE`（既存の /pdf への入口の追加のみ。課金・無料枠・アカウントは入れない）。
+
+| 入口 | 場所 | 規則 |
+| --- | --- | --- |
+| 「この範囲をPDFにする」 | 検索画面 `public/search-tool.html` の結果ヘッダー（件数・内訳の直下、`#pdf-entry`） | 結果が出ていて新約のヒットが1件以上のときだけ表示（ロビー・0件・LXX だけの結果では `hidden`。/pdf が新約のヒットだけを冊子にするため）。押すと現在の検索 URL（言語前置き・クエリ文字列込み。`_syncUrl` が `replaceState` で保っているもの）を `/pdf?url=` に渡す。href は描画時とクリック時の両方で組み直す（フィルタ変更後の URL を取りこぼさない） |
+| 「辞書」 | 本文アプリのサイドバー「ツール」欄（`public/index.html` の `#nav-pdf`） | `/pdf`（入力欄が開く）へ移動。スマホは同じサイドバー（ハンバーガー）から |
+
+- 文言は `search.pdf.make`（ボタン）・`nav.pdfDictionary`（辞書）。JA は HTML 内の既定、EN/ES/SV は `assets/i18n/` に追加（PDF の冊子自体は日本語のみ）
+- 共有 URL：`/pdf?url=<検索 URL>` は従来どおり（#438）。ボタンから渡る URL も同じ形なので、ボタン経由と共有 URL 経由は同じ冊子になる
+- 検証（`CONFIRMED`、このコンテナのヘッドレス Chromium、本番の `_redirects`・`_headers` を再現した配信）：
+  - ロビー：ボタン非表示／G4412 の結果（新約 60・LXX 147）：表示、href＝`/pdf?url=…/search/G4412`
+  - クリック → `/pdf?url=…/ja/search/G4412` に遷移して冊子が出る（理由表示なし）
+  - 共有 URL（`/pdf?url=` に検索 URL を直接）の冊子の HTML が、ボタン経由の冊子と一致
+  - サイドバーの「辞書」→ `/pdf`
+  - `tests/browser/verify-pdf-page.cjs`：全体 PASS（回帰）／`scripts/check-search-tool-styles.cjs`：24/24 PASS／`scripts/check-tokens.cjs`：PASS
+- `NOT VERIFIED`：モバイル幅の見た目（CSS は 700px 以下で 44px の押し面を指定。実機・L5 未確認）
+- `RELATED`（今回の範囲外・変更前から）：`scripts/check-index-styles.cjs` が 35/327 件 FAIL（変更前と同数）。検索 `羊飼い` がこのコンテナの配信では 0 件になる（検索画面側の別件）
