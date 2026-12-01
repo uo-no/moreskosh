@@ -1,6 +1,6 @@
 # docs/development/ — 索引（INDEX）
 
-このフォルダの 241 件を、移動せずに分類して示す索引です（2026-11-07 新設、実測ベース）。
+このフォルダの 242 件を、移動せずに分類して示す索引です（2026-11-07 新設、実測ベース）。
 
 - **動かさない理由**: 現行コード（`public/app/`・`public/core/` 等）のコメントが、設計正典・根拠としてこのフォルダの文書をパス名で参照しています（実測 46 件・計 91 参照）。移動する場合はコード側の参照も同時に直すこと。
 - **参照切れ 1 件**: `reading-japanese-plural-pronoun-number-adoption.md` は `scripts/re-phase1-regression.cjs` のコメントから参照されているが、現行ツリーに実在しない（A 群の表ではリンクなしで示した）。文書の復元か参照の修正かは別途判断。
@@ -238,7 +238,7 @@
 - [SF-8-relation-flow-audit.md](SF-8-relation-flow-audit.md)
 - [SF-9-relation-data-audit.md](SF-9-relation-data-audit.md)
 
-## C. その他の設計・仕様・監査（76 件）
+## C. その他の設計・仕様・監査（77 件）
 
 Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPanel の範囲定義など、シリーズ接頭辞を持たない文書群。現行仕様として生きているものと完了記録が混在するため、個別の判断なしに archive へ移さないこと。
 
@@ -275,6 +275,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [morph-rule-engine-implementation-spec.md](morph-rule-engine-implementation-spec.md)
 - [morph-rule-engine-v1-frozen.md](morph-rule-engine-v1-frozen.md)
 - [neighborhood-view-design.md](neighborhood-view-design.md)
+- [pdf-phase1.md](pdf-phase1.md)
 - [phase-N-ux-audit-freeze.md](phase-N-ux-audit-freeze.md)
 - [phrase-reading.md](phrase-reading.md)
 - [phrase-rendering.md](phrase-rendering.md)

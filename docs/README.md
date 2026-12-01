@@ -23,7 +23,7 @@
 
 | フォルダ | 中身 |
 |---|---|
-| `development/` | 設計・仕様・フェーズ作業記録（241 件）。**現行コードのコメントから設計正典として参照される文書を含むため、移動しない。** 分類は [development/INDEX.md](development/INDEX.md) |
+| `development/` | 設計・仕様・フェーズ作業記録（242 件）。**現行コードのコメントから設計正典として参照される文書を含むため、移動しない。** 分類は [development/INDEX.md](development/INDEX.md) |
 | `archive/` | 完了した監査・実装報告（64 件）。コード内コメントから報告パスとして参照されるものを含む |
 | `specs/` | 層アーキテクチャと StudyPanel の evidence-first 方針 |
 | `search/` | 検索インデックスの事前生成への移行メモ |

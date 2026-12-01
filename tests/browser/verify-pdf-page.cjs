@@ -1,0 +1,204 @@
+#!/usr/bin/env node
+/**
+ * verify-pdf-page.cjs — /pdf（キュー #438）のブラウザ検証と計測
+ *
+ * public/ を静的サーバーで配信し（本番の _redirects の書き換えと _headers のヘッダー〈CSP・X-Frame-Options〉を再現）、
+ * ヘッドレス Chromium で /pdf?url=… を開いて冊子を作らせる。確かめること：
+ *   1. 冊子の HTML（プレビューの iframe の srcdoc）が、Node の組版部品（scripts/build-booklet.cjs --print-view）と同じ
+ *      （範囲：ROM 1:1・ROM 1、検索：羊飼い・G4412 はサンプルの hits.json から組んだもの）。生成日は比較のため置き換える
+ *   2. その HTML を Chromium で印刷した PDF のページ数（サンプル：ROM 1:1＝2、ROM 1＝35、羊飼い＝1、G4412＝2）。
+ *      ローカルの Noto 書体を使わない場合（自前配信の書体だけ）のページ数も測る
+ *   3. 受け付けない URL で、理由と案内が出る
+ *   4. 検索画面を開いても UI 言語（localStorage の app_lang）が変わらない
+ *   5. 生成時間・取得ファイル数・転送量（未圧縮の文字数）
+ *
+ * 実行：node tests/browser/verify-pdf-page.cjs [--out <dir>]（PDF・HTML・計測 JSON を書く。既定は一時ディレクトリ）
+ */
+'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const http = require('http');
+const { execFileSync } = require('child_process');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const PUB = path.join(ROOT, 'public');
+const args = process.argv.slice(2);
+/* --net <Mbps>,<遅延ms>：本番に近い条件での計測（サーバーが gzip で返し、Chromium の回線を絞る） */
+const NET = args.includes('--net') ? args[args.indexOf('--net') + 1].split(',').map(Number) : null;
+const zlib = require('zlib');
+const OUT = args.includes('--out') ? path.resolve(args[args.indexOf('--out') + 1]) : fs.mkdtempSync(path.join(os.tmpdir(), 'pdf-page-'));
+fs.mkdirSync(OUT, { recursive: true });
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.tsv': 'text/tab-separated-values; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+
+/* ───────── 本番の _headers / _redirects の再現（このテストに要る範囲：パスのワイルドカード、! による削除） ───────── */
+function parseHeaders() {
+  const rules = [];
+  let cur = null;
+  for (const line of fs.readFileSync(path.join(PUB, '_headers'), 'utf8').split('\n')) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) { cur = { path: line.trim(), set: [], del: [] }; rules.push(cur); continue; }
+    const t = line.trim();
+    if (t.startsWith('!')) cur.del.push(t.slice(1).trim().toLowerCase());
+    else { const i = t.indexOf(':'); cur.set.push([t.slice(0, i).trim(), t.slice(i + 1).trim()]); }
+  }
+  return rules;
+}
+const HEADER_RULES = parseHeaders();
+const matchPath = (pat, p) => new RegExp('^' + pat.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$').test(p);
+function headersFor(p) {
+  const h = new Map();
+  for (const r of HEADER_RULES) {
+    if (!matchPath(r.path, p)) continue;
+    for (const d of r.del) h.delete(d);
+    for (const [k, v] of r.set) h.set(k.toLowerCase(), [k, v]);
+  }
+  return [...h.values()];
+}
+function rewrite(p) {
+  if (/^\/(?:ja\/)?search(?:\/.*)?$/.test(p)) return '/search-tool.html';
+  if (p === '/pdf' || p === '/pdf/') return '/pdf.html';
+  if (p === '/search-tool') return '/search-tool.html';
+  return p;
+}
+function serve() {
+  const srv = http.createServer((req, res) => {
+    const reqPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const f = path.join(PUB, rewrite(reqPath));
+    if (!f.startsWith(PUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    const hs = { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' };
+    for (const [k, v] of headersFor(reqPath)) hs[k] = v;
+    if (NET && /gzip/.test(req.headers['accept-encoding'] || '') && /\.(json|js|css|html|tsv)$/.test(f)) {
+      hs['Content-Encoding'] = 'gzip';
+      res.writeHead(200, hs);
+      res.end(zlib.gzipSync(fs.readFileSync(f), { level: 6 }));
+      return;
+    }
+    res.writeHead(200, hs);
+    fs.createReadStream(f).pipe(res);
+  });
+  return new Promise((r) => srv.listen(0, '127.0.0.1', () => r(srv)));
+}
+
+let fail = 0;
+const results = [];
+const ok = (cond, label, extra) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${label}`); if (!cond) fail++; results.push({ pass: !!cond, label, ...(extra || {}) }); };
+const normDate = (s) => s.replace(/<dt>生成日<\/dt><dd>\d{4}-\d{2}-\d{2}<\/dd>/, '<dt>生成日</dt><dd>DATE</dd>');
+
+/* 同じ HTML を Chromium で印刷してページ数を数える（ブラウザの「印刷 → PDF に保存」と同じ印刷経路：CSS の @page と柱） */
+async function printPages(browser, html, base, file, { noLocalFonts = false } = {}) {
+  let h = html;
+  if (noLocalFonts) {
+    /* ローカルに Noto が無い環境の再現：local() と和文書体の名前を存在しない名前にし、自前配信の書体（url()）だけで組ませる */
+    h = h.replace(/local\("[^"]*"\),\s*/g, '').replace(/src: local\("[^"]*"\)(?:, local\("[^"]*"\))*;/g, 'src: local("__none__");')
+      .replace(/"Noto Serif CJK JP", "Noto Serif JP"/g, '"__noCJK__", "Noto Serif JP"');
+  }
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await page.route(base + '/__booklet__', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: h }));
+  await page.goto(base + '/__booklet__', { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.emulateMedia({ media: 'print' });
+  const fonts = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family + ' ' + f.weight + ' ' + f.style));
+  await page.pdf({ path: file, format: 'A4', printBackground: true, preferCSSPageSize: true });
+  await ctx.close();
+  const buf = fs.readFileSync(file);
+  return { pages: (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, kb: Math.round(buf.length / 1024), fonts: [...new Set(fonts.map((x) => x.split(' ')[0]))] };
+}
+
+function nodeBooklet(argv, id) {
+  const out = path.join(OUT, 'node-' + id);
+  execFileSync('node', [path.join(ROOT, 'scripts/build-booklet.cjs'), ...argv, '--out', out, '--date', '2026-11-28', '--print-view'], { cwd: ROOT });
+  /* Node 版の書体の URL は file://…/public/ なので、ブラウザ版（/）にそろえて比べる */
+  return fs.readFileSync(out + '.html', 'utf8').split('file://' + PUB + '/').join('/');
+}
+
+async function runPdf(browser, base, url, { expectError = false, timeout = 240000 } = {}) {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  if (NET) {
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: NET[1], downloadThroughput: NET[0] * 1e6 / 8, uploadThroughput: NET[0] * 1e6 / 8 });
+  }
+  const errs = [];
+  page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && /Content Security Policy|Refused|X-Frame-Options/.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)); });
+  await page.goto(base + '/');
+  await page.evaluate(() => { try { localStorage.setItem('app_lang', 'en'); } catch (_) { /* noop */ } });
+  const t0 = Date.now();
+  await page.goto(base + '/pdf?url=' + encodeURIComponent(url), { waitUntil: 'load' });
+  await page.waitForFunction(() => !!window.__pdfMetrics || !document.getElementById('pdf-error').hidden, null, { timeout, polling: 250 });
+  const wall = Date.now() - t0;
+  const r = await page.evaluate(() => ({
+    metrics: window.__pdfMetrics,
+    error: document.getElementById('pdf-error').hidden ? null : { why: document.getElementById('pdf-error-why').textContent, guide: document.getElementById('pdf-error-guide').textContent },
+    html: document.getElementById('pdf-preview').srcdoc || '',
+    summary: document.getElementById('pdf-summary').textContent,
+    lang: (() => { try { return localStorage.getItem('app_lang'); } catch (_) { return 'n/a'; } })(),
+    printEnabled: !document.getElementById('pdf-print').disabled && !document.getElementById('pdf-result').hidden,
+    iframes: document.querySelectorAll('iframe').length,
+  }));
+  await ctx.close();
+  return { ...r, wall, errs };
+}
+
+(async () => {
+  const srv = await serve();
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const browser = await chromium.launch();
+  const metrics = [];
+
+  /* 1・2・5：冊子の一致・ページ数・計測 */
+  const CASES = [
+    { id: 'rom-1-1', url: 'moreskosh.com/ROM/1/1', node: ['--range', 'ROM 1:1'], pages: 2 },
+    { id: 'rom-1', url: 'https://moreskosh.com/ja/ROM/1', node: ['--range', 'ROM 1'], pages: 35 },
+    { id: 'p1b-japanese-rev', url: 'https://moreskosh.com/ja/search/羊飼い', node: ['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p1b-japanese-rev.hits.json')], pages: 1 },
+    { id: 'p5b-strong-multi', url: 'https://moreskosh.com/ja/search/G4412', node: ['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p5b-strong-multi.hits.json')], pages: 2 },
+    { id: 'word-g3056', url: 'https://moreskosh.com/ja/word/G3056/', node: ['--word', 'G3056'], pages: null },
+  ];
+  /* 計測のため、検索は2回目（検索画面の本文がキャッシュされた状態ではなく、毎回新しいコンテキスト＝初回相当）で測る */
+  for (const c of CASES) {
+    const r = await runPdf(browser, base, c.url);
+    if (r.error) { ok(false, `${c.id}：冊子ができない（${r.error.why}）`); continue; }
+    fs.writeFileSync(path.join(OUT, 'browser-' + c.id + '.html'), r.html);
+    const want = nodeBooklet(c.node, c.id);
+    ok(normDate(r.html) === normDate(want), `${c.id}：ブラウザの冊子 HTML が Node の組版部品（印刷用ビュー）と同一（生成日を除く）`);
+    ok(!r.errs.length, `${c.id}：CSP・埋め込みのエラーなし${r.errs.length ? '（' + r.errs.join(' / ') + '）' : ''}`);
+    ok(r.lang === 'en', `${c.id}：UI 言語（app_lang）が変わらない（${r.lang}）`);
+    ok(r.printEnabled && r.iframes === 1, `${c.id}：印刷ボタンが使え、検索用の隠し iframe は残らない（iframe ${r.iframes}）`);
+    const p1 = await printPages(browser, r.html, base, path.join(OUT, c.id + '.pdf'));
+    const p2 = await printPages(browser, r.html, base, path.join(OUT, c.id + '.webfonts.pdf'), { noLocalFonts: true });
+    if (c.pages != null) {
+      ok(p1.pages === c.pages, `${c.id}：印刷 ${p1.pages} ページ（サンプル ${c.pages}）`);
+      ok(p2.pages === c.pages, `${c.id}：ローカルの Noto なし（自前配信の書体のみ）でも ${p2.pages} ページ（サンプル ${c.pages}）`);
+    } else console.log(`INFO  ${c.id}：印刷 ${p1.pages} ページ（自前配信の書体のみ ${p2.pages}）`);
+    metrics.push({ id: c.id, url: c.url, wallMs: r.wall, ...r.metrics, pages: p1.pages, pagesWebfontsOnly: p2.pages, pdfKB: p1.kb, fontsWebOnly: p2.fonts });
+  }
+
+  /* 3：受け付けない URL */
+  const REJECT = [
+    { url: 'https://moreskosh.com/ja/search/φιλῶν', code: /複数の見出し語/, label: '活用形の候補が複数（φιλῶν）' },
+    { url: 'https://moreskosh.com/GEN/1', code: /LXX/, label: 'LXX の箇所（創世記1章）' },
+    { url: 'https://example.com/ja/search/λόγος', code: /以外の URL/, label: '別のサイトの URL' },
+    { url: 'https://moreskosh.com/ja/search?tense=A', code: /語を指定しない形態検索/, label: '語なしの形態検索' },
+    { url: 'https://moreskosh.com/ja/search/G2532', code: /上限/, label: '上限超え（G2532 καί）' },
+    { url: 'https://moreskosh.com/ja/word/G3972/', code: /NTSDB に項目がない/, label: 'NTSDB に項目のない語の単語 URL（Παῦλος）' },
+    { url: 'https://moreskosh.com/ROM', code: /章までです/, label: '書全体の URL' },
+    { url: 'https://moreskosh.com/ja/search/love', code: /ラテン文字/, label: '英語のグロス検索' },
+  ];
+  for (const x of REJECT) {
+    const r = await runPdf(browser, base, x.url);
+    ok(!!r.error && x.code.test(r.error.why) && !!r.error.guide && !r.html, `受け付けない URL：${x.label} → 「${r.error ? r.error.why : '（冊子ができた）'}」／案内「${r.error ? r.error.guide : ''}」`);
+  }
+
+  await browser.close();
+  srv.close();
+  fs.writeFileSync(path.join(OUT, 'metrics.json'), JSON.stringify({ metrics, results }, null, 1));
+  console.log('\n計測（ms・未圧縮の文字数）');
+  for (const m of metrics) console.log(`${m.id}: 全体 ${Math.round(m.totalMs)}（検索 ${Math.round(m.searchMs)}・取得 ${Math.round(m.fetchMs)}・組版 ${Math.round(m.buildMs)}・表示 ${Math.round(m.renderMs)}）／取得 ${m.files} ファイル・${(m.bytes / 1e6).toFixed(2)} M 文字${m.chapters ? `・本文 ${m.chapters} 章` : ''}／見出し語 ${m.headwords}／${m.pages} ページ・PDF ${m.pdfKB} KB`);
+  console.log(`\n出力：${OUT}`);
+  console.log(fail ? `\nVERIFY: FAIL（${fail} 件）` : '\nVERIFY: PASS');
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
