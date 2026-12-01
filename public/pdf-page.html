@@ -11,32 +11,54 @@
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
 <style>
-/* /pdf（キュー #438）：Greekn の URL から小さな辞書（冊子）を作る独立ページ。
+/* /pdf（キュー #438・#443）：Greekn の URL から小さな辞書（冊子）を作る独立ページ。
    色・余白・角丸は tokens.css のトークンのみ。冊子そのものの組版は app/pdf/booklet-builder.js（印刷用ビュー）。 */
-.pdf-page .nav { position: static; border-bottom: none; margin-bottom: var(--space-md); gap: var(--space-md); }
-.pdf-page .btn-back { background: var(--bg-panel); border-color: transparent; color: var(--text-main); font-size: var(--text-body); padding: var(--space-sm) var(--space-md); }
-.pdf-page .btn-back:hover { background: var(--accent-light); color: var(--highlight); }
-.pdf-page .breadcrumb .crumb { font-size: var(--text-title); color: var(--text-main); }
-.pdf-intro { color: var(--text-sub); font-size: var(--text-body); line-height: 1.8; margin: 0 0 var(--space-md); }
-.pdf-form { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-sm); }
-.pdf-form input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--bg-card); color: var(--text-main); }
+/* 独立ツールの画面（#443・追加指示）：DeepL の翻訳画面の形。白地・細いヘッダー帯・細い枠線と柔らかい影の大きな面1つ（入力の段／結果の段を横線で分ける）。
+   文字はサンセリフ・濃いグレー、緑はボタンとリンクのアクセントだけ。 */
+body { background: var(--bg); font-family: var(--font-ui); color: var(--text-main); }
+.pdf-top { border-bottom: 1px solid var(--border-soft); }
+.pdf-top .in { max-width: 960px; margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.pdf-mark { display: inline-flex; align-items: center; gap: var(--space-sm); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
+.pdf-mark .sq { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--radius-s); background: var(--accent); color: var(--bg); font-size: var(--text-caption); font-weight: var(--weight-bold); }
+.pdf-exit { font-size: var(--text-caption); color: var(--accent); text-decoration: none; }
+.pdf-exit:hover { text-decoration: underline; }
+.pdf-exit:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
+.pdf-page { max-width: 960px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
+.pdf-title { font-size: var(--text-title); font-weight: var(--weight-semibold); color: var(--text-main); margin: 0 0 var(--space-xs); }
+.pdf-intro { color: var(--text-sub); font-size: var(--text-caption); line-height: 1.7; margin: 0 0 var(--space-md); }
+.pdf-surface { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-l); box-shadow: var(--shadow-card); overflow: hidden; }
+.pdf-in { padding: var(--space-lg); }
+.pdf-out { padding: var(--space-lg); border-top: 1px solid var(--border); background: var(--bg-panel); min-height: 160px; }
+.pdf-form { display: flex; gap: var(--space-sm); flex-wrap: nowrap; align-items: stretch; margin: 0; }
+.pdf-form .pdf-btn { flex: 0 0 auto; white-space: nowrap; }
+.pdf-form input { flex: 1 1 0; min-width: 0; font: inherit; font-size: var(--text-body-lg); padding: var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg); color: var(--text-main); }
 .pdf-form input:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 1px; }
+@media (max-width: 640px) { .pdf-in, .pdf-out { padding: var(--space-md); } }
 .pdf-btn { font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); cursor: pointer; }
 .pdf-btn[disabled] { opacity: 0.5; cursor: default; }
 .pdf-btn.sub { background: var(--bg-card); color: var(--accent); }
 .pdf-btn:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
-.pdf-rules { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-md); padding-left: 1.2em; }
-.pdf-status { font-size: var(--text-body); color: var(--text-sub); min-height: 1.6em; margin: var(--space-sm) 0; }
-.pdf-error { border: 1px solid var(--border-strong); background: var(--bg-panel); border-radius: var(--radius-m); padding: var(--space-md); margin: var(--space-sm) 0 var(--space-md); }
+.pdf-howto { margin-top: var(--space-xl); }
+.pdf-howto h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); margin: 0 0 var(--space-md); }
+.pdf-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-lg); }
+.pdf-steps li { min-width: 0; }
+.pdf-steps img { display: block; width: 100%; height: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg-panel); }
+.pdf-steps .no { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--radius-pill); background: var(--accent); color: var(--bg); font-size: var(--text-caption); font-weight: var(--weight-bold); margin: var(--space-sm) var(--space-xs) 0 0; }
+.pdf-steps p { display: inline; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0; }
+@media (max-width: 760px) { .pdf-steps { grid-template-columns: 1fr; } }
+.pdf-status { font-size: var(--text-body); color: var(--text-sub); margin: 0; }
+.pdf-status:empty { display: none; }
+.pdf-out > * + * { margin-top: var(--space-md); }
+.pdf-error { border: 1px solid var(--border-strong); background: var(--bg); border-radius: var(--radius-m); padding: var(--space-md); margin: 0; }
 .pdf-error p { margin: 0; line-height: 1.7; }
 .pdf-error .why { color: var(--text-main); }
 .pdf-error .guide { color: var(--text-sub); font-size: var(--text-caption); margin-top: var(--space-xs); }
-.pdf-result { margin-top: var(--space-md); }
+.pdf-result { margin: 0; }
 .pdf-result .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); margin-bottom: var(--space-sm); }
 .pdf-result .summary { font-size: var(--text-body); color: var(--text-main); }
 .pdf-result .hint { font-size: var(--text-caption); color: var(--text-sub); width: 100%; }
 .pdf-preview { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--bg-panel); height: 70vh; }
-.pdf-choices { border: 1px solid var(--border); border-radius: var(--radius-m); padding: var(--space-md); margin: var(--space-sm) 0 var(--space-md); }
+.pdf-choices { border: 1px solid var(--border); background: var(--bg); border-radius: var(--radius-m); padding: var(--space-md); margin: 0; }
 .pdf-choices .why { margin: 0 0 var(--space-sm); font-size: var(--text-body); color: var(--text-main); line-height: 1.7; }
 .pdf-choices .list { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .pdf-choice { font-family: "Gentium Plus", serif; }
@@ -45,33 +67,43 @@
 </style>
 </head>
 <body>
+<header class="pdf-top"><div class="in">
+    <span class="pdf-mark"><span class="sq" aria-hidden="true">辞</span>辞書</span>
+    <a class="pdf-exit" href="/">聖書を読む</a>
+</div></header>
 <div class="page pdf-page">
-    <div class="nav">
-        <a class="btn-back" href="/">← 戻る</a>
-        <div class="breadcrumb"><span class="crumb">辞書（PDF）</span></div>
-    </div>
-    <p class="pdf-intro">本文・語ページ・検索（Greekn）の URL を貼るか、ギリシャ語の単語・Strong 番号を入れると、そこに出る語の小さな辞書（冊子）を作ります。できた冊子は印刷画面から PDF に保存できます。</p>
-    <form class="pdf-form" id="pdf-form" autocomplete="off">
-        <label for="pdf-url" class="sr-only" style="position:absolute;left:-9999px">URL</label>
-        <input id="pdf-url" type="text" inputmode="url" placeholder="例：λόγος　G3056　moreskosh.com/ROM/1　moreskosh.com/ja/search/羊飼い" spellcheck="false">
-        <button class="pdf-btn" id="pdf-go" type="submit">冊子を作る</button>
-    </form>
-    <ul class="pdf-rules">
-        <li>箇所（1章または1節）、単語（語ページ）、検索結果の URL に対応しています。1回に作れるのは章までの分量です。</li>
-        <li>ギリシャ語の単語1語（見出し語の形でも活用形でも）と Strong 番号（G3056・3056）は、そのまま入れられます。その語の全語義を載せた冊子になります。関係・構文・除外などの条件は、検索画面で検索した URL を貼ってください。</li>
-        <li>新約のみです。七十人訳（LXX）は含めません。</li>
-    </ul>
-    <div class="pdf-status" id="pdf-status" role="status" aria-live="polite"></div>
-    <div class="pdf-error" id="pdf-error" role="alert" hidden><p class="why" id="pdf-error-why"></p><p class="guide" id="pdf-error-guide"></p></div>
-    <div class="pdf-choices" id="pdf-choices" hidden><p class="why" id="pdf-choices-why"></p><div class="list" id="pdf-choices-list"></div></div>
-    <div class="pdf-result" id="pdf-result" hidden>
-        <div class="bar">
-            <span class="summary" id="pdf-summary"></span>
-            <button class="pdf-btn" id="pdf-print" type="button">印刷・PDF に保存</button>
-            <p class="hint">印刷画面の「送信先」で「PDF に保存」を選ぶと PDF になります。用紙は A4 です。</p>
-        </div>
-        <iframe class="pdf-preview" id="pdf-preview" title="冊子のプレビュー"></iframe>
-    </div>
+    <h1 class="pdf-title">冊子（PDF）を作る</h1>
+    <p class="pdf-intro">URL かギリシャ語の単語を入れると、そこに出る語を載せた小さな辞書を作ります。</p>
+    <main class="pdf-surface">
+        <section class="pdf-in">
+            <form class="pdf-form" id="pdf-form" autocomplete="off">
+                <label for="pdf-url" class="sr-only" style="position:absolute;left:-9999px">URL</label>
+                <input id="pdf-url" type="text" inputmode="url" placeholder="例：λόγος　G3056　moreskosh.com/ROM/1　moreskosh.com/ja/search/羊飼い" spellcheck="false">
+                <button class="pdf-btn" id="pdf-go" type="submit">冊子を作る</button>
+            </form>
+        </section>
+        <section class="pdf-out" aria-label="結果">
+            <div class="pdf-status" id="pdf-status" role="status" aria-live="polite"></div>
+            <div class="pdf-error" id="pdf-error" role="alert" hidden><p class="why" id="pdf-error-why"></p><p class="guide" id="pdf-error-guide"></p></div>
+            <div class="pdf-choices" id="pdf-choices" hidden><p class="why" id="pdf-choices-why"></p><div class="list" id="pdf-choices-list"></div></div>
+            <div class="pdf-result" id="pdf-result" hidden>
+                <div class="bar">
+                    <span class="summary" id="pdf-summary"></span>
+                    <button class="pdf-btn" id="pdf-print" type="button">印刷・PDF に保存</button>
+                    <p class="hint">印刷画面の「送信先」で「PDF に保存」を選ぶと PDF になります。用紙は A4 です。</p>
+                </div>
+                <iframe class="pdf-preview" id="pdf-preview" title="冊子のプレビュー"></iframe>
+            </div>
+        </section>
+    </main>
+    <section class="pdf-howto" aria-labelledby="pdf-howto-h">
+        <h2 id="pdf-howto-h">使い方</h2>
+        <ol class="pdf-steps">
+            <li><img src="/assets/img/pdf-howto/step1.webp" width="696" height="164" loading="lazy" alt="入力欄に moreskosh.com/ROM/1/1 と入れ、「冊子を作る」ボタンを押す画面"><span class="no">1</span><p>URL・ギリシャ語の単語・Strong 番号を入れます（新約のみ、箇所は1章まで）。</p></li>
+            <li><img src="/assets/img/pdf-howto/step2.webp" width="712" height="600" loading="lazy" alt="結果の段に、できた冊子のプレビューが出る画面"><span class="no">2</span><p>下の段に冊子ができ、プレビューで確認できます。</p></li>
+            <li><img src="/assets/img/pdf-howto/step3.webp" width="712" height="190" loading="lazy" alt="「印刷・PDF に保存」ボタンと、送信先で PDF に保存を選ぶ案内"><span class="no">3</span><p>「印刷・PDF に保存」を押し、送信先で「PDF に保存」を選びます。</p></li>
+        </ol>
+    </section>
 </div>
 <script src="/assets/js/translit.js"></script>
 <script src="/app/pdf/booklet-builder.js"></script>
