@@ -29,6 +29,9 @@ const ONLY = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',
 const CASES = [
   { name: 'range-ROM1', input: 'moreskosh.com/ROM/1', label: '箇所 ROM 1（見出し語ごとに1項目、1項目は段に収まる）' },
   { name: 'word-G3056', input: 'moreskosh.com/ja/word/G3056/', label: '単語 G3056（1項目の全語義と代表例）' },
+  /* #468 の複数選択（日本語の単語の候補を複数選んで1冊）が、#466 の制限・続き方式を通ること。続きは同じ語をもう一度選んで作る */
+  { name: 'multi-愛する', input: '愛する', multi: ['φιλέω', 'ἀγαπάω', 'ἀγαπητός'], label: '複数選択（愛する → φιλέω・ἀγαπάω・ἀγαπητός の3語を1冊）' },
+  { name: 'multi-愛-27', input: '愛', multi: 27, label: '複数選択（愛 → 候補の27語すべてを1冊。3ページを超えて続き方式で分かれる）' },
 ];
 if (args.includes('--search') || (ONLY && ONLY.includes('search-G3056'))) {
   CASES.push({ name: 'search-G3056', input: 'moreskosh.com/ja/search/G3056', label: '検索 G3056（1項目に用例が多く、項目が複数ページにまたがる）' });
@@ -72,10 +75,18 @@ async function inspect(page, html, leafSel) {
     const u = JSON.parse(localStorage.getItem('pdf_quota_v1') || 'null');
     if (u) { u.date = '2000-01-01'; localStorage.setItem('pdf_quota_v1', JSON.stringify(u)); }
   });
-  async function gen(input) {
+  async function gen(input, c) {
     await page.evaluate(() => { window.__pdfMetrics = null; });
     await page.fill('#pdf-url', input);
     await page.click('#pdf-go');
+    if (c && c.multi) { // 候補ボタンを押して選び、「選んだ N 語で冊子を作る」で生成に進む（#468）
+      await page.waitForFunction(() => !document.getElementById('pdf-choices').hidden || !document.getElementById('pdf-limit').hidden || !document.getElementById('pdf-error').hidden, null, { timeout: 60000 });
+      if (await page.evaluate(() => !document.getElementById('pdf-choices').hidden)) {
+        if (typeof c.multi === 'number') { for (let i = 0; i < c.multi; i++) await page.locator('#pdf-choices-list button').nth(i).click(); }
+        else for (const lemma of c.multi) await page.locator('#pdf-choices-list button', { hasText: lemma }).first().click();
+        await page.locator('#pdf-choices-bar button.pdf-btn:not(.sub)').click();
+      }
+    }
     await page.waitForFunction(() => window.__pdfMetrics || !document.getElementById('pdf-limit').hidden || !document.getElementById('pdf-error').hidden, null, { timeout: 280000 });
     await page.waitForFunction(() => !document.getElementById('pdf-go').disabled, null, { timeout: 60000 });
     return page.evaluate(() => ({
@@ -102,7 +113,7 @@ async function inspect(page, html, leafSel) {
     const chunks = [];
     let day = 0, bulkHtml = null, bulkPagesEmu = null;
     for (let guard = 0; guard < 60; guard++) {
-      const g = await gen(c.input);
+      const g = await gen(c.input, c);
       if (g.errorShown) { ok(false, `${c.name}：生成でエラー`, await page.evaluate(() => document.getElementById('pdf-error-why').textContent)); break; }
       if (g.limitShown && !g.m) { // 今日の枠は使い切り：翌日にして続ける
         if (!chunks.length) { ok(false, `${c.name}：最初の生成で上限が出た`); break; }
@@ -142,7 +153,7 @@ async function inspect(page, html, leafSel) {
 
     /* 4. 最後まで作ったあとの同じ入力は、最初から */
     await yesterday();
-    const again = await gen(c.input);
+    const again = await gen(c.input, c);
     ok(again.m && again.m.chunk.from === 1 && !again.m.chunk.resumed, '4. 最後まで作ったあとは、同じ入力が最初から作り直しになる（続きが消えている）');
 
     /* 5. 塊の並びの一致 */
@@ -153,6 +164,15 @@ async function inspect(page, html, leafSel) {
     ok(joined.length === bulkI.leaves.length && joined.every((t, i) => t === bulkI.leaves[i]), '5. 分割した冊子の本文の塊を並べると一括生成と同じ（欠け・重なりなし）', `${joined.length}/${bulkI.leaves.length}`);
     const leafTextSum = bulkI.leaves.join(' ').replace(/\s/g, '').length;
     ok(leafTextSum === bulkI.mainText.replace(/\s/g, '').length, '5. 塊の文字が本文の文字をすべて覆っている（塊の取りこぼしがない）', `${leafTextSum}/${bulkI.mainText.replace(/\s/g, '').length}`);
+
+    if (c.multi) {
+      const nums = await insp.evaluate((html) => {
+        const d = new DOMParser().parseFromString(html, 'text/html');
+        return [...d.querySelectorAll('.hw .meta')].map((m) => Number((/G(\d+)/.exec(m.textContent) || [])[1]));
+      }, bulkHtml);
+      ok(nums.length === (typeof c.multi === 'number' ? c.multi : c.multi.length) && nums.every((n, i) => i === 0 || n > nums[i - 1]), '#468：選んだ語が Strong 番号順に並んだ1冊（一括生成）', nums.map((n) => 'G' + n).join(' → '));
+      ok(chunks[0].m.kind === 'word', '#468：複数選択の冊子は単語中心形で作られる');
+    }
 
     /* 6. 実際の印刷ページ数の合計 */
     const sum = realPages.reduce((a, b) => a + b, 0);
