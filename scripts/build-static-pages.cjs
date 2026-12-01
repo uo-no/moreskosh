@@ -174,8 +174,8 @@ const T = {
     siteName: 'Bible Green', htmlLang: 'ja',
     wordTitle: (lemma, g, tr) => `${lemma}（${g}）ギリシャ語新約の語｜Bible Green`.replace('（）', ''),
     freq: '新約での出現', freqUnit: '回', senses: '語義（NTSDB）', forms: '出現形', formsMore: (n) => `ほか ${n} 形`,
-    readVerse: (bk, c, v) => `${bk} ${c}:${v} をアプリで読む`, allUses: 'この語の用例をすべて見る（Greekn）',
-    readChapter: 'この章をアプリで読む', prev: '前の章', next: '次の章', chapterWords: 'この章の頻出語',
+    readVerse: (bk, c, v) => `${bk} ${c}:${v} を詳しく読む`, allUses: 'この語の用例をすべて見る',
+    readChapter: '意味を見ながら読む', prev: '前の章', next: '次の章', chapterWords: 'この章の頻出語',
     chapterHead: (bk, c) => `${bk} ${c}章`, verseLabel: (v) => `${v}節`, greekLabel: 'ギリシャ語', tr: { JA1955: '口語訳' },
     credits: '出典', home: 'Bible Green', transLabel: '口語訳（1955）', chapterTitle: (bk, c) => `${bk} ${c}章｜ギリシャ語本文と口語訳｜Bible Green`,
     wordDesc: (lemma, g, tr, n, senses) => `${lemma}（${tr}、${g}）。新約聖書に${n}回。語義：${senses}。語義・用例・出現形をギリシャ語から読む。`,
@@ -186,8 +186,8 @@ const T = {
   en: {
     siteName: 'Bible Green', htmlLang: 'en',
     freq: 'Occurrences in the New Testament', freqUnit: '', senses: 'Senses (NTSDB)', forms: 'Forms in the text', formsMore: (n) => `and ${n} more forms`,
-    readVerse: (bk, c, v) => `Read ${bk} ${c}:${v} in the app`, allUses: 'See every use of this word (Greekn)',
-    readChapter: 'Read this chapter in the app', prev: 'Previous chapter', next: 'Next chapter', chapterWords: 'Frequent words in this chapter',
+    readVerse: (bk, c, v) => `Read ${bk} ${c}:${v} closely`, allUses: 'See every use of this word',
+    readChapter: 'Read with the meanings', prev: 'Previous chapter', next: 'Next chapter', chapterWords: 'Frequent words in this chapter',
     chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Greek', credits: 'Sources', home: 'Bible Green',
     transLabel: 'World English Bible', chapterTitle: (bk, c) => `${bk} ${c} — Greek text with English | Bible Green`,
     wordTitle: (lemma, g) => `${lemma} (${g}) — Greek New Testament word | Bible Green`,
@@ -198,8 +198,8 @@ const T = {
   es: {
     siteName: 'Bible Green', htmlLang: 'es',
     freq: 'Apariciones en el Nuevo Testamento', freqUnit: '', senses: 'Acepciones (NTSDB)', forms: 'Formas en el texto', formsMore: (n) => `y ${n} formas más`,
-    readVerse: (bk, c, v) => `Leer ${bk} ${c}:${v} en la aplicación`, allUses: 'Ver todos los usos de esta palabra (Greekn)',
-    readChapter: 'Leer este capítulo en la aplicación', prev: 'Capítulo anterior', next: 'Capítulo siguiente', chapterWords: 'Palabras frecuentes en este capítulo',
+    readVerse: (bk, c, v) => `Leer ${bk} ${c}:${v} en detalle`, allUses: 'Ver todos los usos de esta palabra',
+    readChapter: 'Leer con los significados', prev: 'Capítulo anterior', next: 'Capítulo siguiente', chapterWords: 'Palabras frecuentes en este capítulo',
     chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Griego', credits: 'Fuentes', home: 'Bible Green',
     transLabel: 'Reina-Valera 1909', chapterTitle: (bk, c) => `${bk} ${c} — texto griego con Reina-Valera 1909 | Bible Green`,
     wordTitle: (lemma, g) => `${lemma} (${g}) — palabra del Nuevo Testamento griego | Bible Green`,
@@ -349,6 +349,8 @@ function buildWord(lang, rep) {
   parts.push(`<h1><span class="sp-greek" lang="grc">${esc(lemma)}</span> <span class="sp-tr">${esc(tr)}</span> <span class="sp-id">${esc(rep)}</span></h1>`);
   const src = sourceText(lang, data);
   if (src) parts.push(`<p class="sp-note">${esc(src)}</p>`);
+  // 主ボタン（全用例へ）は見出し語ブロックの直後に置く（#437：表示順と HTML の順番を一致させる）
+  parts.push(`<p class="sp-bridge"><a href="/${lang}/search/${encodeURIComponent(lemma)}">${esc(t.allUses)}</a></p>`);
   parts.push(`<section><h2>${t.freq}</h2><p class="sp-num">${count}${t.freqUnit}</p></section>`);
 
   // NGSD の語義（用例は対応表で語義ごとに）
@@ -372,8 +374,6 @@ function buildWord(lang, rep) {
     .sort((x, y) => y.n - x.n || (x.form < y.form ? -1 : x.form > y.form ? 1 : x.lab < y.lab ? -1 : 1));
   const shown = formRows.slice(0, 40);
   parts.push(`<section><h2>${t.forms}</h2><ul class="sp-forms">${shown.map((f) => `<li><span class="sp-greek" lang="grc">${esc(f.form)}</span>${f.lab ? ` — ${esc(f.lab)}` : ''} <span class="sp-cnt">${f.n.toLocaleString('en-US')}</span></li>`).join('')}</ul>${formRows.length > shown.length ? `<p class="sp-note">${esc(t.formsMore(formRows.length - shown.length))}</p>` : ''}</section>`);
-
-  parts.push(`<p class="sp-bridge"><a href="/${lang}/search/${encodeURIComponent(lemma)}">${esc(t.allUses)}</a></p>`);
 
   const canon = wordUrl(lang, rep);
   const title = t.wordTitle(lemma, rep, tr);
