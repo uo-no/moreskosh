@@ -1,0 +1,133 @@
+/* 静的ページ（語ページ・章ページ）用 — デザイン改訂サンプル 第2ラウンド（キュー #436、2026-12-01）。
+   本番の public/css/static-pages.css の置き換え候補。承認前は本番から参照しない。
+   方針：本文アプリ（public/index.html・css/components.css・css/tokens.css）の見た目の言語に寄せる。
+   値は css/tokens.css のトークンを参照する（#214）。レイアウト幅・ブレークポイントのみ生値。
+   HTML・文言は現行の生成物のまま。並び順の入れ替え（アプリへの導線を上へ）は CSS の order で行う。 */
+
+/* アプリと同じ自前配信フォント（Noto Sans JP / Noto Serif JP / Gentium Plus）。
+   本番適用時は /assets/fonts/fonts.css を指す。サンプルではリポジトリ内の相対パス。 */
+@import url("../../public/assets/fonts/fonts.css");
+
+/* ── 土台：アプリの body と同じ（白地・Noto Sans JP・本文色） ── */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);font-size:var(--text-body-lg);line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--accent)}
+a:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:var(--radius-s)}
+p{margin:0}
+
+/* ── ヘッダー：アプリの .app-header（高さ 51px・白・下罫線・小さな文字）と同じ ── */
+.sp-top{position:sticky;top:0;z-index:10;height:51px;display:flex;align-items:center;padding:0 var(--space-lg);background:var(--bg);border-bottom:1px solid var(--border)}
+.sp-top a{display:inline-flex;align-items:center;gap:var(--space-sm);color:var(--text);font-size:var(--text-body);font-weight:var(--weight-bold);letter-spacing:0.02em;text-decoration:none}
+.sp-top a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+/* ── 本文の柱：アプリの読書列（約 656px）に合わせる ── */
+.sp-main{display:flex;flex-direction:column;max-width:688px;margin:0 auto;padding:var(--space-xl) var(--space-md) var(--space-lg)}
+/* 並び順：見出し → アプリへの導線 → 本文 → 前後の章 */
+.sp-main>*{order:2}
+.sp-main>h1,.sp-main>h1+.sp-note{order:0}
+.sp-main>.sp-bridge{order:1}
+.sp-main>.sp-nav{order:3}
+
+/* ── 見出し ── */
+h1{margin:0;font-size:var(--text-headline);font-weight:var(--weight-bold);line-height:1.35;color:var(--text)}
+/* 語ページの見出し：アプリのピークカードと同じ組（ギリシャ語・音訳は斜体で淡く・番号はチップ） */
+h1 .sp-greek{display:block;font-family:var(--font-greek);font-size:calc(var(--text-display) * 1.35);font-weight:var(--weight-regular);line-height:var(--line-height-greek-headword);margin-bottom:var(--space-sm)}
+.sp-tr{font-family:var(--font-greek);font-style:italic;font-size:var(--text-body-lg);font-weight:var(--weight-regular);color:var(--text-sub)}
+.sp-id{display:inline-flex;align-items:center;margin-left:var(--space-sm);padding:1px var(--space-3);border:1px solid var(--border);border-radius:var(--radius-pill);background:var(--bg);font-size:var(--text-caption);font-weight:var(--weight-regular);color:var(--text-sub);vertical-align:2px;letter-spacing:0.02em}
+h1+.sp-note{margin-top:var(--space-sm)}
+
+/* セクション見出し：アプリの .ui-section-label（12px・600・字間 0.1em・淡色） */
+h2{margin:0 0 var(--space-3);font-size:var(--text-caption);font-weight:var(--weight-semibold);letter-spacing:var(--tracking-label);color:var(--text-hint);line-height:1.6}
+.sp-main>section{margin-top:var(--space-xl)}
+
+/* ── 文字の役割：ギリシャ語は Gentium Plus、日本語訳はアプリ本文と同じ Noto Serif JP ── */
+.sp-greek{font-family:var(--font-greek);font-size:1.2em;line-height:1.6}
+.sp-trans{font-family:var(--font-prose);color:var(--text-sub);letter-spacing:var(--tracking-reading)}
+.sp-cnt,.sp-note,.sp-ref,.sp-vn{font-size:var(--text-caption);color:var(--text-sub)}
+.sp-cnt{font-variant-numeric:tabular-nums}
+.sp-num{font-size:var(--text-title);font-weight:var(--weight-bold);font-variant-numeric:tabular-nums;line-height:1.4}
+.sp-dict{font-size:var(--text-reading);margin:var(--space-sm) 0}
+
+/* ── アプリへの導線（見出しのすぐ下） ──
+   アプリでの「進む」操作の形（FAB・初回ガイドの緑の pill）を使い、押せるものと一目で分かるようにする。 */
+.sp-bridge{margin:var(--space-lg) 0 0}
+.sp-bridge a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:var(--space-sm) var(--space-lg);background:var(--accent);color:var(--bg);border-radius:var(--radius-pill);font-size:var(--text-body);font-weight:var(--weight-semibold);text-decoration:none;line-height:1.4;box-shadow:0 4px 16px rgba(26,30,26,.18);transition:background var(--transition-fast),box-shadow var(--transition-fast)}
+.sp-bridge a:hover{box-shadow:0 0 0 4px var(--accent-mid),0 4px 16px rgba(26,30,26,.18)}
+.sp-bridge a:active{transform:translateY(1px)}
+
+/* ── 語義（語ページ）：アプリの「この箇所での意味」の組と、選択行の左バー ── */
+.sp-main section>ol:not(.sp-verses){list-style:none;margin:0;padding:0}
+.sp-main section>ol:not(.sp-verses)>li{margin:0 0 var(--space-lg);padding-left:var(--space-md);border-left:3px solid var(--accent-mid);color:var(--text-sub);font-size:var(--text-body)}
+.sp-main section>ol:not(.sp-verses)>li>strong{font-size:18px;font-weight:var(--weight-bold);color:var(--text);line-height:1.4}
+
+/* 用例：アプリの .ui-card（白地・細い罫線・角丸 8px） */
+.sp-ex{list-style:none;margin:var(--space-3) 0 0;padding:0}
+.sp-ex li{margin:0 0 var(--space-sm);padding:var(--space-3) var(--space-md);background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-m);color:var(--text)}
+.sp-ex li p+p{margin-top:var(--space-xs)}
+.sp-ex .sp-ref{font-weight:var(--weight-semibold)}
+.sp-ex .sp-trans{font-size:var(--text-body);line-height:var(--line-height-reading-prose)}
+/* 用例の「…をアプリで読む」：アプリのピークカード「詳しく見る」ボタン（淡緑の面・緑の文字・角丸 4px・600） */
+.sp-ex li p:last-child{margin-top:var(--space-3)}
+.sp-ex li p:last-child a{display:inline-flex;align-items:center;min-height:36px;padding:var(--space-xs) var(--space-md);border-radius:var(--radius-s);background:var(--highlight-light);color:var(--highlight);font-size:var(--text-body);font-weight:var(--weight-semibold);text-decoration:none;transition:background var(--transition-fast)}
+.sp-ex li p:last-child a:hover,.sp-ex li p:last-child a:active{background:var(--accent-mid)}
+
+/* 出現形：罫線付きの行 */
+.sp-forms{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.sp-forms li{display:flex;align-items:baseline;gap:var(--space-sm);padding:var(--space-sm) 0;border-bottom:1px solid var(--border);font-size:var(--text-body);color:var(--text-sub)}
+.sp-forms li .sp-greek{color:var(--text);font-size:1.25em}
+.sp-forms li .sp-cnt{margin-left:auto;padding-left:var(--space-md)}
+.sp-forms+.sp-note{margin-top:var(--space-sm)}
+
+/* ── 本文（章ページ）：アプリの節の組（左の余白に小さな節番号・本文は行間を広く） ── */
+.sp-verses{list-style:none;margin:0;padding:0}
+.sp-verses li{display:grid;grid-template-columns:44px 1fr;column-gap:var(--space-md);padding:var(--space-sm) 0 var(--space-3);border-radius:var(--radius-s);scroll-margin-top:64px}
+.sp-verses .sp-vn{grid-column:1;grid-row:1 / span 2;padding-top:0.6em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp-verses p{grid-column:2}
+.sp-verses .sp-greek{font-size:1.25em;line-height:1.7;color:var(--text)}
+.sp-verses .sp-trans{margin-top:2px;font-size:var(--text-body-lg);line-height:var(--line-height-reading-ja)}
+.sp-verses li:target{background:var(--accent-light)}
+
+/* この章の頻出語：アプリの語チップ（pill・ホバーで淡緑） */
+.sp-words{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-sm)}
+.sp-words li{position:relative;display:inline-flex;align-items:baseline;gap:var(--space-xs);padding:var(--space-xs) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-pill);font-size:var(--text-body);color:var(--text-sub);line-height:1.5;transition:background var(--transition-fast)}
+.sp-words li:has(a):hover{background:var(--accent-light);border-color:var(--accent-mid)}
+.sp-words li a{text-decoration:none;color:var(--text)}
+/* チップ全体を押せるようにする（リンク自体は従来どおりギリシャ語の部分） */
+.sp-words li a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.sp-words li .sp-greek{font-size:1.2em}
+.sp-words li .sp-cnt{color:var(--text-hint)}
+
+/* 前後の章：アプリの言語切替と同じ白い pill */
+.sp-nav{display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;margin:var(--space-xl) 0 0;padding-top:var(--space-lg);border-top:1px solid var(--border)}
+.sp-nav a{display:inline-flex;align-items:center;min-height:40px;padding:var(--space-xs) var(--space-md);background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-pill);color:var(--text);font-size:var(--text-body);text-decoration:none;transition:background var(--transition-fast)}
+.sp-nav a:hover{background:var(--bg-panel)}
+.sp-nav a[rel="next"]{margin-left:auto}
+
+/* ── 出典：アプリの出典表記と同じ控えめな注記 ── */
+.sp-foot{margin-top:var(--space-7);border-top:1px solid var(--border);padding:var(--space-lg) var(--space-md) var(--space-xl);font-size:var(--text-caption);color:var(--text-sub);line-height:1.7}
+.sp-foot>*{max-width:656px;margin-left:auto;margin-right:auto}
+.sp-foot h2{margin-bottom:var(--space-xs)}
+.sp-foot ul{list-style:none;padding:0;margin-top:0;margin-bottom:0}
+.sp-foot li{opacity:0.85}
+.sp-foot li+li{margin-top:2px}
+
+/* ── 画面幅への対応 ── */
+@media (max-width:600px){
+  /* アプリのモバイル見出し（中央寄せ）に合わせる */
+  .sp-top{justify-content:center;padding:0 var(--space-md)}
+  .sp-main{padding:var(--space-lg) var(--space-md) var(--space-md)}
+  h1 .sp-greek{font-size:calc(var(--text-display) * 1.15)}
+  .sp-bridge a{display:flex;width:100%}
+  .sp-ex li{padding:var(--space-3)}
+  .sp-ex li p:last-child a{display:flex;justify-content:center}
+  .sp-verses li{grid-template-columns:28px 1fr;column-gap:var(--space-sm)}
+  .sp-verses .sp-vn{font-size:11px}
+  .sp-nav{flex-direction:column}
+  .sp-nav a,.sp-nav a[rel="next"]{margin-left:0;justify-content:center}
+}
+@media print{
+  .sp-top{position:static}
+  .sp-bridge a{background:none;color:var(--accent);box-shadow:none;padding:0}
+}
