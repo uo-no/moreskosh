@@ -286,9 +286,11 @@
   }
 
   let currentTitle = '';
+  let currentHtml = '';
   function showPreview(out) {
     const fr = $('pdf-preview');
     currentTitle = out.title;
+    currentHtml = out.html;
     return new Promise((resolve) => {
       fr.addEventListener('load', async () => {
         try { await fr.contentDocument.fonts.ready; } catch (_) { /* noop */ }
@@ -299,7 +301,31 @@
     });
   }
 
+  /* Firefox は srcdoc の iframe の print() で親ページ（ツール画面）全体を印刷してしまう（キュー #460）。
+     Firefox だけ、冊子だけを載せた別ウィンドウで印刷する。冊子の HTML・組版は変えない。
+     Safari・Chrome は従来どおり iframe の print()。ウィンドウを開けない（ポップアップ遮断）ときも従来の経路に戻る */
+  const isFirefox = /\bFirefox\//.test(navigator.userAgent || '') && !/\bSeamonkey\//.test(navigator.userAgent || '');
+  function printInWindow() {
+    if (!currentHtml) return false;
+    const w = window.open('', '_blank');
+    if (!w) return false;
+    try {
+      w.document.open();
+      w.document.write(currentHtml);
+      w.document.close();
+    } catch (_) { try { w.close(); } catch (__) { /* noop */ } return false; }
+    const go = async () => {
+      try { await w.document.fonts.ready; } catch (_) { /* noop */ }
+      w.addEventListener('afterprint', () => { try { w.close(); } catch (_) { /* noop */ } }, { once: true });
+      w.focus();
+      w.print();
+    };
+    if (w.document.readyState === 'complete') go(); else w.addEventListener('load', go, { once: true });
+    return true;
+  }
+
   function printBooklet() {
+    if (isFirefox && printInWindow()) return;
     const fr = $('pdf-preview');
     const w = fr.contentWindow;
     if (!w) return;
