@@ -56,32 +56,45 @@ function headersFor(p) {
   }
   return [...h.values()];
 }
-/* 本番（Cloudflare Pages）の _redirects の再現：実在するファイルへのリクエスト（/assets/… や /pdf.html）はそのまま返し、
-   それ以外（/pdf のような拡張子なしの URL を含む）は _redirects の規則を上から順に当てる（最初に当たったものだけ）。
-   本番では末尾の「/* /index.html 200」が /pdf の .html 補完より先に効くため、以前の固定の書き換えでは見逃した（#438 の本番確認）。 */
+/* 本番（Cloudflare Pages）の配信の再現（このテストに要る範囲）
+   1. 実在するファイルへのリクエストはそのまま返す。ただし .html の実ファイル名で来たものは、拡張子なしの URL へ 308 で正規化する
+      （/pdf-page.html → /pdf-page、/index.html → /）。
+   2. それ以外（/pdf のような拡張子なしの URL を含む）は _redirects の規則を上から順に当てる（最初に当たったものだけ）。
+      本番では末尾の「/* /index.html 200」が /pdf の .html 補完より先に効く（#438 の本番確認、#1079）。
+   3. 書き換え先（200）が拡張子なしなら <名前>.html を返す（/search → /search-tool、/pdf → /pdf-page）。
+      書き換え先が .html の実ファイル名なら、1 と同じ正規化の 308 が書き換えの結果として返る（/pdf → /pdf.html → 308 /pdf → … のループ。
+      本番で観測、#1079 で予告した失敗パターン）。例外：catch-all の /index.html は本番で 200 で配信されている（アプリの全 URL）ので、
+      再現でもそのまま返す〈本番の挙動から推定。INFERRED〉。 */
 function parseRedirects() {
   return fs.readFileSync(path.join(PUB, '_redirects'), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
     .map((l) => { const [from, to, code] = l.split(/\s+/); return { from, to, code }; });
 }
 const REDIRECTS = parseRedirects();
-function rewrite(p) {
-  const exact = path.join(PUB, p);
-  if (exact.startsWith(PUB) && fs.existsSync(exact) && fs.statSync(exact).isFile()) return p;
+const isFile = (rel) => { const f = path.join(PUB, rel); return f.startsWith(PUB) && fs.existsSync(f) && fs.statSync(f).isFile(); };
+const stripHtml = (rel) => (rel.endsWith('/index.html') ? rel.slice(0, -'index.html'.length) : rel.replace(/\.html$/, ''));
+/* → { file } で 200、{ location } で 308、{} で 404 */
+function resolvePath(p) {
+  if (isFile(p)) return p.endsWith('.html') ? { location: stripHtml(p) } : { file: p };
   for (const r of REDIRECTS) {
     if (!matchPath(r.from, p)) continue;
     const t = r.to;
-    /* 書き換え先は拡張子なしなら .html を補う（Pages の配信と同じ） */
-    if (fs.existsSync(path.join(PUB, t)) && fs.statSync(path.join(PUB, t)).isFile()) return t;
-    if (fs.existsSync(path.join(PUB, t + '.html'))) return t + '.html';
-    return t;
+    if (t.endsWith('.html')) {
+      if (t === '/index.html' && isFile(t)) return { file: t };
+      return { location: stripHtml(t) };
+    }
+    if (isFile(t)) return { file: t };
+    if (isFile(t + '.html')) return { file: t + '.html' };
+    return {};
   }
-  return p;
+  return {};
 }
 function serve() {
   const srv = http.createServer((req, res) => {
     const reqPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    const f = path.join(PUB, rewrite(reqPath));
-    if (!f.startsWith(PUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    const rv = resolvePath(reqPath);
+    if (rv.location) { const q = new URL(req.url, 'http://x').search; res.writeHead(308, { Location: rv.location + q }); res.end(); return; }
+    if (!rv.file) { res.writeHead(404); res.end(); return; }
+    const f = path.join(PUB, rv.file);
     const hs = { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' };
     for (const [k, v] of headersFor(reqPath)) hs[k] = v;
     if (NET && /gzip/.test(req.headers['accept-encoding'] || '') && /\.(json|js|css|html|tsv)$/.test(f)) {
@@ -176,13 +189,23 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
   const browser = await chromium.launch();
   const metrics = [];
 
-  /* 0：/pdf と /pdf/ が pdf.html（タイトル「辞書（PDF）」）を返す（_redirects の順序。本番で index.html が返った不具合の回帰） */
+  /* 0：/pdf と /pdf/ が /pdf のページ（タイトル「辞書（PDF）」）を返し、URL が /pdf のまま（リダイレクトのループや index.html にならない）。
+     回帰：#438 本番で index.html が返った不具合（_redirects の順序）、#1079 後に本番で 308 のループになった不具合（書き換え先が .html） */
   for (const u of ['/pdf', '/pdf/', '/pdf?url=x']) {
     const pg = await browser.newPage();
-    await pg.goto(base + u, { waitUntil: 'domcontentloaded' });
-    const t = await pg.title();
-    ok(t === '辞書（PDF）', `${u} のタイトルが「辞書（PDF）」（${t}）`);
+    let t = '', finalPath = '', err = '';
+    try {
+      await pg.goto(base + u, { waitUntil: 'domcontentloaded' });
+      t = await pg.title();
+      finalPath = new URL(pg.url()).pathname;
+    } catch (e) { err = String(e.message || e).split('\n')[0]; }
+    ok(!err && t === '辞書（PDF）' && finalPath === u.replace(/\?.*$/, ''), `${u} のタイトルが「辞書（PDF）」で URL がそのまま（${err || t + '・' + finalPath}）`);
     await pg.close();
+  }
+  /* 実ファイル名での直接アクセスは拡張子なしへ正規化される（本番と同じ）ことの確認：再現サーバー自体の検査 */
+  {
+    const r = await fetch(base + '/pdf-page.html', { redirect: 'manual' });
+    ok(r.status === 308 && r.headers.get('location') === '/pdf-page', `再現サーバー：/pdf-page.html は 308 → /pdf-page（${r.status} ${r.headers.get('location')}）`);
   }
 
   /* 1・2・5：冊子の一致・ページ数・計測 */
