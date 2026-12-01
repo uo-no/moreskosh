@@ -2,7 +2,7 @@
  * Cloudflare Pages の _worker.js（advanced mode）。
  * このファイルがあると functions/ ディレクトリは無視されるので、Worker の処理はすべてここに置く。
  *
- * 1. 語ページの中継：/{ja,en,es}/word/* は第2の Pages プロジェクト（公開ルートはリポジトリの words/）から返す。
+ * 1. 語ページの中継：/{ja,en,es,sv}/word/* は第2の Pages プロジェクト（公開ルートはリポジトリの words/）から返す。
  *    URL は変えない。env.WORDS_ORIGIN で中継先を差し替えられる。
  * 2. 言語別 OGP の書き換え（/en, /es, /sv）。
  * 3. それ以外は静的アセットをそのまま返す。
@@ -10,7 +10,7 @@
  * 呼び出されるパスは public/_routes.json の include に限る。
  */
 const WORDS_ORIGIN = 'https://moreskosh-words.pages.dev';
-const WORD_PATH = /^\/(ja|en|es)\/word\//;
+const WORD_PATH = /^\/(ja|en|es|sv)\/word\//;
 /* 中継先へ渡すのは内容の選択と再検証に要るヘッダーだけ（Cookie などは渡さない） */
 const PASS_HEADERS = ['accept', 'accept-language', 'if-none-match', 'if-modified-since'];
 

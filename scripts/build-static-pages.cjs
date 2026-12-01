@@ -2,10 +2,10 @@
 /**
  * build-static-pages.cjs — #214 静的ページ生成 Phase 1
  *
- * 語ページ（NGSD の全見出し語 × JA/EN/ES）と章ページ（260章 × JA/EN/ES）を、JS なしで読める静的 HTML として
+ * 語ページ（NGSD の全見出し語 × JA/EN/ES/SV）と章ページ（260章 × JA/EN/ES）を、JS なしで読める静的 HTML として
  * words/{lang}/word/{Strong}/index.html ・ public/{lang}/book/{BOOK}/{chapter}/index.html に書き出す。
  * words/ は第2の Pages プロジェクト（moreskosh-words）の公開ルート。語ページの URL は本体のままで、
- * public/_worker.js が /{ja,en,es}/word/* を中継する（1サイト 20,000 ファイルの上限を避けるため。キュー #408 方式A）。
+ * public/_worker.js が /{ja,en,es,sv}/word/* を中継する（1サイト 20,000 ファイルの上限を避けるため。キュー #408 方式A）。
  * あわせて public/sitemap-pages.xml を生成する（sitemap.xml は index 形式。sitemap-core.xml は既存 URL 群）。
  *
  * 語ページの出どころは NGSD データ（assets/data/igsd/index.json・lemmas/*.json・sense-map-gi.json）。キュー #408。
@@ -24,7 +24,8 @@ const ROOT = path.resolve(__dirname, '..');
 const PUB = path.join(ROOT, 'public');
 const WORDS = path.join(ROOT, 'words'); // 語ページの公開ルート（public の外）
 const ORIGIN = 'https://moreskosh.pages.dev';
-const LANGS = ['ja', 'en', 'es'];
+const LANGS = ['ja', 'en', 'es']; // 章ページ・既存語ページの hreflang 集合（#441 で sv の語ページを追加したが、他言語の生成物は変えない）
+const WORD_LANGS = ['ja', 'en', 'es', 'sv']; // 語ページの言語（sv は #441。章ページは sv 無し）
 const CHECK = process.argv.includes('--check');
 
 require(path.join(PUB, 'assets/js/translit.js'));
@@ -39,16 +40,16 @@ const CHAPTER_WORDS = ('G18, G25, G26, G27, G32, G38, G40, G71, G80, G129, G139,
 
 /* ───────── 入力 ───────── */
 const books = readJson('books.json').NT; // [{key,name,chapters}]
-const i18n = { en: readJson('assets/i18n/en.json'), es: readJson('assets/i18n/es.json') };
+const i18n = { en: readJson('assets/i18n/en.json'), es: readJson('assets/i18n/es.json'), sv: readJson('assets/i18n/sv.json') };
 const bookName = (lang, b) => (lang === 'ja' ? b.name : i18n[lang]['book.' + b.key] || b.key);
 const igsdIndex = readJson('assets/data/igsd/index.json');
 const igsdByStrong = new Map(igsdIndex.map((e) => [e.strong, e]));
 const lemmaDict = readJson('bible_data/lemma_dict.json');
 const glossEn = readJson('assets/data/lexicon/gloss-en-senses.json');
 const glossEs = readJson('assets/data/lexicon/gloss-es-senses.json');
-const TRANS = { ja: 'JA1955', en: 'WEB', es: 'RVR1909' };
-const trans = { ja: {}, en: {}, es: {} };
-for (const lang of LANGS) {
+const TRANS = { ja: 'JA1955', en: 'WEB', es: 'RVR1909', sv: 'KARLXII1873' };
+const trans = { ja: {}, en: {}, es: {}, sv: {} };
+for (const lang of WORD_LANGS) {
   for (const b of books) {
     for (let c = 1; c <= b.chapters; c++) {
       trans[lang][b.key + ' ' + c] = readJson(`translations/${TRANS[lang]}/${b.key}/${c}.json`).verses;
@@ -158,9 +159,18 @@ const MORPH = {
     mood: { indicative: 'indicativo', subjunctive: 'subjuntivo', optative: 'optativo', imperative: 'imperativo', infinitive: 'infinitivo', participle: 'participio' },
     degree: { comparative: 'comparativo', superlative: 'superlativo' },
   },
+  sv: {
+    person: { 1: '1:a person', 2: '2:a person', 3: '3:e person' }, number: { singular: 'singular', plural: 'plural' },
+    gender: { masculine: 'maskulinum', feminine: 'femininum', neuter: 'neutrum' },
+    case: { nominative: 'nominativ', genitive: 'genitiv', dative: 'dativ', accusative: 'ackusativ', vocative: 'vokativ' },
+    tense: { present: 'presens', imperfect: 'imperfekt', future: 'futurum', aorist: 'aorist', perfect: 'perfekt', pluperfect: 'pluskvamperfekt' },
+    voice: { active: 'aktiv', middle: 'medium', passive: 'passiv' },
+    mood: { indicative: 'indikativ', subjunctive: 'konjunktiv', optative: 'optativ', imperative: 'imperativ', infinitive: 'infinitiv', participle: 'particip' },
+    degree: { comparative: 'komparativ', superlative: 'superlativ' },
+  },
 };
 const MORPH_ORDER = ['mood', 'tense', 'voice', 'person', 'case', 'gender', 'number', 'degree'];
-const SEP = { ja: '・', en: ' · ', es: ' · ' };
+const SEP = { ja: '・', en: ' · ', es: ' · ', sv: ' · ' };
 function morphLabel(lang, key) {
   const f = key.split('|')[1].split(',');
   const names = ['person', 'number', 'gender', 'case', 'tense', 'voice', 'mood', 'degree', 'class'];
@@ -207,6 +217,18 @@ const T = {
     chapterDesc: (bk, c, n) => `${bk} ${c} (${n} versículos): el texto griego con la Reina-Valera 1909 y enlaces a las palabras que se repiten.`,
     dictLang: 'es',
   },
+  sv: {
+    siteName: 'Bible Green', htmlLang: 'sv',
+    freq: 'Förekomster i Nya testamentet', freqUnit: '', senses: 'Betydelser (NTSDB)', forms: 'Former i texten', formsMore: (n) => `och ${n} former till`,
+    readVerse: (bk, c, v) => `Läs ${bk} ${c}:${v} närmare`, allUses: 'Se alla förekomster av ordet',
+    readChapter: 'Läs med betydelserna', prev: 'Föregående kapitel', next: 'Nästa kapitel', chapterWords: 'Vanliga ord i kapitlet',
+    chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Grekiska', credits: 'Källor', home: 'Bible Green',
+    transLabel: 'Karl XII:s bibel (1873)', chapterTitle: (bk, c) => `${bk} ${c} — grekisk text med Karl XII:s bibel | Bible Green`,
+    wordTitle: (lemma, g) => `${lemma} (${g}) — ord i det grekiska Nya testamentet | Bible Green`,
+    wordDesc: (lemma, g, tr, n, senses) => `${lemma} (${tr}, ${g}): ${n} ${n === '1' ? 'förekomst' : 'förekomster'} i Nya testamentet. Betydelser: ${senses}. Exempel och former, lästa utifrån grekiskan.`,
+    chapterDesc: (bk, c, n) => `${bk} ${c} (${n} verser): den grekiska texten med Karl XII:s bibel och länkar till de ord som återkommer.`,
+    dictLang: 'sv',
+  },
 };
 const CREDITS = {
   ja: ['ギリシャ語本文・形態：SBLGNT（© SBL / Faithlife、CC BY 4.0）／MACULA Greek（© Biblica, Inc.、CC BY 4.0）に基づく派生データ',
@@ -227,6 +249,12 @@ const CREDITS = {
     'Acepciones: NTSDB (creado por este proyecto)',
     'La verificación de atestación en la LXX y los Padres se basa en el corpus GLAUx (Alek Keersmaekers, KU Leuven, CC BY-SA 4.0)',
     'Traducción: Reina-Valera 1909 (dominio público, eBible.org)'],
+  sv: ['Grekisk text och morfologi: härledda data från SBLGNT (© SBL / Faithlife, CC BY 4.0) och MACULA Greek (© Biblica, Inc., CC BY 4.0)',
+    'Engelska glosor: Cherith Glosses (Andi Wu, © 2023 Cherith Analytics, CC BY 4.0; via MACULA Greek)',
+    'Lexikon: strukturerade data baserade på Abbott-Smith, A Manual Greek Lexicon of the New Testament',
+    'Betydelser: NTSDB (framtagen av det här projektet)',
+    'Kontrollen av belägg i LXX och hos kyrkofäderna bygger på korpusen GLAUx (Alek Keersmaekers, KU Leuven, CC BY-SA 4.0)',
+    'Översättning: Karl XII:s bibel (1873 års revidering, allmän egendom; CrossWire SWORD Project, modulen SweKarlXII1873)'],
 };
 
 /* 拡張照合の出どころ（文言はキュー #406 の指定どおり） */
@@ -245,6 +273,11 @@ const PROV = {
     extended: 'Colación ampliada — sentidos establecidos desde todas las apariciones en el NT, verificados con el uso de la LXX y los Padres',
     extendedNtOnly: 'Colación ampliada (solo NT) — sin apariciones en la LXX ni en los Padres; los sentidos se basan solo en el uso del NT',
     attested: 'Atestiguado: {list}', attestedNtOnly: 'Atestiguado: solo NT', layerNt: 'NT', layerLxx: 'LXX', layerFathers: 'Padres',
+  },
+  sv: {
+    extended: 'Utökad kollationering — betydelserna är fastställda utifrån alla förekomster i NT och kontrollerade mot bruket i LXX och hos kyrkofäderna',
+    extendedNtOnly: 'Utökad kollationering (endast NT) — inga förekomster i LXX eller hos kyrkofäderna; betydelserna bygger enbart på bruket i NT',
+    attested: 'Belägg: {list}', attestedNtOnly: 'Belägg: endast NT', layerNt: 'NT', layerLxx: 'LXX', layerFathers: 'Kyrkofäderna',
   },
 };
 const prov = (lang, k) => PROV[lang][k];
@@ -288,8 +321,8 @@ const refUrl = (lang, x) => `/${lang}/${x.book}/${x.ch}/${x.v}`;
 
 function wordUrl(lang, rep) { return `/${lang}/word/${rep}/`; }
 function chapterUrl(lang, key, ch) { return `/${lang}/book/${key}/${ch}/`; }
-function altLinks(urlFn) {
-  return LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${ORIGIN}${urlFn(l)}">`).join('\n') +
+function altLinks(urlFn, langs = LANGS) {
+  return langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${ORIGIN}${urlFn(l)}">`).join('\n') +
     `\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}${urlFn('ja')}">`;
 }
 function shell(lang, { title, desc, canon, alts, jsonld, body }) {
@@ -327,7 +360,7 @@ ${CREDITS[lang].map((c) => `<li>${esc(c)}</li>`).join('\n')}
 
 const readLemma = (s) => readJson('assets/data/igsd/lemmas/' + s + '.json');
 const files = new Map(); // 絶対パス → 内容
-const stats = { wordFiles: 0, chapterFiles: 0, perLang: { ja: 0, en: 0, es: 0 } };
+const stats = { wordFiles: 0, chapterFiles: 0, perLang: { ja: 0, en: 0, es: 0, sv: 0 } };
 
 function exampleItem(lang, x) {
   const t = T[lang];
@@ -388,10 +421,10 @@ function buildWord(lang, rep) {
   const jsonld = {
     '@context': 'https://schema.org', '@type': 'DefinedTerm', name: lemma, termCode: rep, alternateName: tr,
     inLanguage: 'grc', url: ORIGIN + canon,
-    inDefinedTermSet: { '@type': 'DefinedTermSet', name: lang === 'ja' ? 'ギリシャ語新約聖書の語（Bible Green）' : 'Greek New Testament words (Bible Green)' },
+    inDefinedTermSet: { '@type': 'DefinedTermSet', name: lang === 'ja' ? 'ギリシャ語新約聖書の語（Bible Green）' : lang === 'sv' ? 'Ord i det grekiska Nya testamentet (Bible Green)' : 'Greek New Testament words (Bible Green)' },
     description: labels.join(lang === 'ja' ? '、' : '; '),
   };
-  return shell(lang, { title, desc, canon, alts: altLinks((l) => wordUrl(l, rep)), jsonld, body: parts.join('\n') });
+  return shell(lang, { title, desc, canon, alts: altLinks((l) => wordUrl(l, rep), lang === 'sv' ? WORD_LANGS : LANGS), jsonld, body: parts.join('\n') });
 }
 
 const wordGlossShort = (lang, rep) => glossOf(lang, rep, lemmaOf(rep));
@@ -423,11 +456,12 @@ function buildChapter(lang, idx) {
 
 /* ───────── 生成 ───────── */
 const t0 = Date.now();
-for (const lang of LANGS) {
+for (const lang of WORD_LANGS) {
   for (const rep of pageSet) {
     files.set(path.join(WORDS, lang, 'word', rep, 'index.html'), buildWord(lang, rep));
     stats.wordFiles++; stats.perLang[lang]++;
   }
+  if (!LANGS.includes(lang)) continue; // 章ページは ja・en・es のみ（sv は語ページだけ。#441）
   chapters.forEach((c, i) => {
     files.set(path.join(PUB, lang, 'book', c.book.key, String(c.ch), 'index.html'), buildChapter(lang, i));
     stats.chapterFiles++; stats.perLang[lang]++;
@@ -450,6 +484,14 @@ const addUrl = (urlFn) => {
 };
 for (const rep of pageSet) addUrl((l) => wordUrl(l, rep));
 for (const c of chapters) addUrl((l) => chapterUrl(l, c.book.key, c.ch));
+/* sv の語ページ（#441）：既存の URL エントリは変えず、末尾に追加する。hreflang は sv 側のみ 4 言語で相互参照を持つ */
+for (const rep of pageSet) {
+  sm.push('  <url>');
+  sm.push(`    <loc>${ORIGIN}${wordUrl('sv', rep)}</loc>`);
+  for (const a of WORD_LANGS) sm.push(`    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${wordUrl(a, rep)}"/>`);
+  sm.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${wordUrl('ja', rep)}"/>`);
+  sm.push('  </url>');
+}
 sm.push('</urlset>');
 files.set(path.join(PUB, 'sitemap-pages.xml'), sm.join('\n') + '\n');
 
@@ -472,10 +514,10 @@ for (const [abs, content] of files) {
 /* index に無い語ページと、public 側に残った語ページ（方式A以前の出力）は削除 */
 const removed = [];
 const drop = (abs) => { removed.push(path.relative(ROOT, abs)); changed++; if (!CHECK) fs.rmSync(abs, { recursive: true }); };
-for (const lang of LANGS) {
+for (const lang of WORD_LANGS) {
   const dir = path.join(WORDS, lang, 'word');
   for (const name of (fs.existsSync(dir) ? fs.readdirSync(dir).sort() : [])) if (!pageHas.has(name)) drop(path.join(dir, name));
-  const old = path.join(PUB, lang, 'word');
+  const old = path.join(PUB, lang, 'word'); // 方式A以前の出力
   if (fs.existsSync(old)) drop(old);
 }
 const ms = Date.now() - t0;
