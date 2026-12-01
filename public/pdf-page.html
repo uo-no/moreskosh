@@ -44,6 +44,11 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-steps img { display: block; margin-top: var(--space-sm); width: 100%; height: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg-panel); }
 .pdf-steps .no { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--radius-pill); background: var(--accent); color: var(--bg); font-size: var(--text-caption); font-weight: var(--weight-bold); margin: 0 var(--space-xs) 0 0; }
 .pdf-steps p { display: inline; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0; }
+.pdf-about { margin-top: var(--space-xl); max-width: 720px; }
+.pdf-about h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); margin: 0 0 var(--space-md); }
+.pdf-about dl { margin: 0; }
+.pdf-about dt { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-main); margin: var(--space-sm) 0 var(--space-xs); }
+.pdf-about dd { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0; }
 @media (max-width: 760px) { .pdf-steps { grid-template-columns: 1fr; } }
 .pdf-status { font-size: var(--text-body); color: var(--text-sub); margin: 0; }
 .pdf-status:empty { display: none; }
@@ -100,6 +105,17 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
             <li><span class="no">2</span><p>下の段に冊子ができ、プレビューで確認できます。</p><img src="/assets/img/pdf-howto/step2.webp" width="712" height="600" loading="lazy" alt="結果の段に、できた冊子のプレビューが出る画面"></li>
             <li><span class="no">3</span><p>「印刷・PDF に保存」を押し、送信先で「PDF に保存」を選びます。</p><img src="/assets/img/pdf-howto/step3.webp" width="712" height="190" loading="lazy" alt="「印刷・PDF に保存」ボタンと、送信先で PDF に保存を選ぶ案内"></li>
         </ol>
+    </section>
+    <section class="pdf-about" aria-labelledby="pdf-about-h">
+        <h2 id="pdf-about-h">この辞書について</h2>
+        <dl>
+            <dt>NTSDB とは</dt>
+            <dd>新約の語義データベース（New Testament Sense Database）です。語義ごとにラベルと定義を付け、新約の全用例をいずれかの語義に割り当てています。4,798語・97,092件。</dd>
+            <dt>どう作られたか</dt>
+            <dd>よく出る語は、Abbott-Smith の語義区分を、確かめるための仮説として置きます。プログラムが全用例を仕分けし、決めきれないものは「未決定」に残します。AI は下書きまでで、人が1件ずつ確定し、判断の分かれる箇所は BDAG を参照します。ラベルと定義は、既存の辞書の文章ではなく自前の言葉で書いています。</dd>
+            <dt>出典</dt>
+            <dd>SBLGNT／Abbott-Smith／GLAUx（CC BY-SA 4.0）</dd>
+        </dl>
     </section>
 </div>
 <script src="/assets/js/translit.js"></script>
