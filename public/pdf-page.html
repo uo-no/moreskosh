@@ -14,14 +14,13 @@
 /* /pdf（キュー #438・#443）：Greekn の URL から小さな辞書（冊子）を作る独立ページ。
    色・余白・角丸は tokens.css のトークンのみ。冊子そのものの組版は app/pdf/booklet-builder.js（印刷用ビュー）。 */
 /* 独立ツールの見出し部：本文アプリの戻る導線（.nav）ではなく、このツール自身のヘッダー。出口は右端に静かに置く */
-.pdf-masthead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); padding-bottom: var(--space-sm); margin-bottom: var(--space-md); border-bottom: 1px solid var(--border); }
+.pdf-masthead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); padding-bottom: var(--space-md); margin-bottom: var(--space-xl); }
 .pdf-masthead .tool { font-family: var(--font-prose); font-size: var(--text-headline); font-weight: var(--weight-semibold); color: var(--text-main); margin: 0; letter-spacing: var(--tracking-section); }
-.pdf-masthead .tool small { font-family: var(--font-ui); font-size: var(--text-caption); font-weight: var(--weight-regular); color: var(--text-sub); margin-left: var(--space-sm); letter-spacing: normal; }
 .pdf-masthead .exit { font-size: var(--text-caption); color: var(--text-sub); text-decoration: none; white-space: nowrap; }
 .pdf-masthead .exit:hover { color: var(--highlight); }
 .pdf-masthead .exit:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
-.pdf-intro { color: var(--text-sub); font-size: var(--text-body); line-height: 1.8; margin: 0 0 var(--space-md); }
-.pdf-form { display: flex; gap: var(--space-sm); flex-wrap: nowrap; align-items: stretch; margin-bottom: var(--space-sm); }
+.pdf-intro { color: var(--text-sub); font-size: var(--text-body); line-height: 1.8; margin: 0 0 var(--space-lg); }
+.pdf-form { display: flex; gap: var(--space-sm); flex-wrap: nowrap; align-items: stretch; margin-bottom: var(--space-md); }
 .pdf-form .pdf-btn { flex: 0 0 auto; white-space: nowrap; }
 .pdf-form input { flex: 1 1 0; min-width: 0; font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--bg-card); color: var(--text-main); }
 .pdf-form input:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 1px; }
@@ -29,7 +28,10 @@
 .pdf-btn[disabled] { opacity: 0.5; cursor: default; }
 .pdf-btn.sub { background: var(--bg-card); color: var(--accent); }
 .pdf-btn:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
-.pdf-rules { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-md); padding-left: 1.2em; }
+.pdf-howto { margin: 0 0 var(--space-xl); }
+.pdf-howto summary { cursor: pointer; font-size: var(--text-caption); color: var(--text-sub); width: fit-content; }
+.pdf-howto summary:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
+.pdf-rules { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: var(--space-sm) 0 0; padding-left: 1.2em; }
 .pdf-status { font-size: var(--text-body); color: var(--text-sub); min-height: 1.6em; margin: var(--space-sm) 0; }
 .pdf-error { border: 1px solid var(--border-strong); background: var(--bg-panel); border-radius: var(--radius-m); padding: var(--space-md); margin: var(--space-sm) 0 var(--space-md); }
 .pdf-error p { margin: 0; line-height: 1.7; }
@@ -51,20 +53,22 @@
 <body>
 <div class="page pdf-page">
     <header class="pdf-masthead">
-        <h1 class="tool">辞書<small>冊子（PDF）を作る</small></h1>
+        <h1 class="tool">辞書</h1>
         <a class="exit" href="/">聖書を読む →</a>
     </header>
-    <p class="pdf-intro">本文・語ページ・検索（Greekn）の URL を貼るか、ギリシャ語の単語・Strong 番号を入れると、そこに出る語の小さな辞書（冊子）を作ります。できた冊子は印刷画面から PDF に保存できます。</p>
+    <p class="pdf-intro">URL かギリシャ語の単語を入れると、小さな辞書（PDF）を作ります。</p>
     <form class="pdf-form" id="pdf-form" autocomplete="off">
         <label for="pdf-url" class="sr-only" style="position:absolute;left:-9999px">URL</label>
         <input id="pdf-url" type="text" inputmode="url" placeholder="例：λόγος　G3056　moreskosh.com/ROM/1　moreskosh.com/ja/search/羊飼い" spellcheck="false">
         <button class="pdf-btn" id="pdf-go" type="submit">冊子を作る</button>
     </form>
+    <details class="pdf-howto"><summary>使い方</summary>
     <ul class="pdf-rules">
         <li>箇所（1章または1節）、単語（語ページ）、検索結果の URL に対応しています。1回に作れるのは章までの分量です。</li>
         <li>ギリシャ語の単語1語（見出し語の形でも活用形でも）と Strong 番号（G3056・3056）は、そのまま入れられます。その語の全語義を載せた冊子になります。関係・構文・除外などの条件は、検索画面で検索した URL を貼ってください。</li>
         <li>新約のみです。七十人訳（LXX）は含めません。</li>
     </ul>
+    </details>
     <div class="pdf-status" id="pdf-status" role="status" aria-live="polite"></div>
     <div class="pdf-error" id="pdf-error" role="alert" hidden><p class="why" id="pdf-error-why"></p><p class="guide" id="pdf-error-guide"></p></div>
     <div class="pdf-choices" id="pdf-choices" hidden><p class="why" id="pdf-choices-why"></p><div class="list" id="pdf-choices-list"></div></div>
