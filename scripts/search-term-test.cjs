@@ -36,7 +36,18 @@ function extractConst(name) {
     return m[0];
 }
 
+/* 依存関数の抽出（#459）:
+   - _enMode / _isLatinWord / _searchJapaneseCore … searchJapanese が #31・#33（2026-11-13、9edac59d2 / e908e6aba）で
+     UI 言語判定と日本語照合本体へ委譲するようになったため。window.I18N を渡さないので JA UI 相当で動く。
+   - _ntMorphFields / _LXX_POS_TO_CHIP / _lxxMorphFields … _morphFieldFromTag・_resolveMorphTerm が
+     #90（a62931daa）・#91（6468abdd3）で共通リーダー経由で読むようになったため。 */
 const code = [
+    extractFn('_enMode'),
+    extractFn('_isLatinWord'),
+    extractFn('_searchJapaneseCore'),
+    extractFn('_ntMorphFields'),
+    extractConst('_LXX_POS_TO_CHIP'),
+    extractFn('_lxxMorphFields'),
     extractFn('normalizeGreek'),
     extractFn('normalizeStrong'),
     extractFn('detectQueryType'),

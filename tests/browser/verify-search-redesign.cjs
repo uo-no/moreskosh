@@ -1,7 +1,11 @@
 'use strict';
 /* E-12 回帰テスト — search-tool.html 新デザイン検証
    Usage: node tests/browser/verify-search-redesign.cjs [base-url]
-   Default base: http://localhost:3799 */
+   Default base: http://localhost:3799
+   例（#459 で確認した手順）: 別端末で public/ を静的配信してから実行する。
+     (cd public && python3 -m http.server 3799)
+     node tests/browser/verify-search-redesign.cjs
+   playwright は package.json の devDependencies（npm install 済みであること）と Chromium が必要。 */
 
 const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://localhost:3799';
@@ -12,8 +16,14 @@ const results = [];
 function pass(id, msg) { results.push({ id, status: 'PASS', msg }); process.stdout.write('.'); }
 function fail(id, msg) { results.push({ id, status: 'FAIL', msg }); process.stdout.write('F'); }
 
+/* #459: 本テストは日本語 UI（JA）の挙動を検証する。2026-11-05 の d6224caa3（初回訪問時にブラウザ言語で
+   UI 言語を自動判定）以降、ロケール未指定のヘッドレス Chromium（en-US）では EN UI になり、日本語クエリの
+   サジェスト・スニペット折りたたみ等が JA 前提の期待と食い違う。他のブラウザテスト
+   （verify-evidence-notes.cjs / verify-layer3-information.cjs）と同じく locale を ja-JP に固定する。 */
+const LOCALE = 'ja-JP';
+
 async function withPage(browser, name, fn) {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: LOCALE });
     const page = await ctx.newPage();
     const jsErrors = [];
     page.on('console', m => { if (m.type() === 'error') jsErrors.push(m.text()); });
@@ -24,7 +34,7 @@ async function withPage(browser, name, fn) {
 }
 
 async function withMobilePage(browser, name, fn) {
-    const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, locale: LOCALE });
     const page = await ctx.newPage();
     const jsErrors = [];
     page.on('console', m => { if (m.type() === 'error') jsErrors.push(m.text()); });
@@ -218,11 +228,25 @@ async function withMobilePage(browser, name, fn) {
         pass('L2-10', 'Discovery Lobby チップクリックで検索実行');
     });
 
+    /* L2-12（#459 で更新）: 見出し（#result-query-label）クリックの行き先。
+       - キュー #25（e01c788d2, 2026-11-13）で、IGSD final のギリシャ語単語クエリ（ἀγαπάω 等）は
+         見出しクリックで「語のページ」（#igsd-page）を開くよう仕様変更された。
+       - #426（1cd834fc4, PR #1072, 2026-11-30）で、辞書モーダルを開く経路でも NTSDB（IGSD final）収録語は
+         Abbott-Smith 本文を出さず語のページを開くようになった（_asRenderEntry → _asTryOpenIgsd）。
+       Abbott-Smith モーダル（#as-backdrop.open）が開くのは IGSD final 未収録の語だけなので、
+       その確認は未収録の Strong 番号クエリ G2424（Ἰησοῦς。前提はテスト内で index.json から確認）で行い、
+       ἀγαπάω（収録語）では語のページが開く（モーダルは開かない）ことを確認する。 */
     await withPage(browser, 'L2-12', async (page) => {
         await page.goto(`${BASE}/search-tool.html`);
         await page.waitForFunction(() => typeof IDX !== 'undefined' && IDX.ready, { timeout: 30000 });
-        // Abbott-Smith モーダル: result-query クリック
-        await page.fill('#unified-search-input', 'ἀγαπάω');
+        // (a) Abbott-Smith モーダル: IGSD final 未収録の Strong 番号クエリの見出しクリック
+        const AS_STRONG = 'G2424';
+        const isFinal = await page.evaluate(async (st) => {
+            const arr = await (await fetch('../assets/data/igsd/index.json')).json();
+            return arr.some(e => e && e.status === 'final' && (e.strong === st || (e.strongs || []).includes(st)));
+        }, AS_STRONG);
+        if (isFinal) { fail('L2-12', `前提崩れ: ${AS_STRONG} が IGSD final に収録された（未収録の別の語を選び直す）`); return; }
+        await page.fill('#unified-search-input', AS_STRONG);
         await page.keyboard.press('Enter');
         await page.waitForFunction(() => {
             const h = document.getElementById('result-header');
@@ -233,7 +257,28 @@ async function withMobilePage(browser, name, fn) {
             const b = document.getElementById('as-backdrop');
             return b && b.classList.contains('open');
         }, { timeout: 5000 });
-        pass('L2-12', 'Abbott-Smith モーダルが開く');
+        pass('L2-12', `Abbott-Smith モーダルが開く（IGSD 未収録 ${AS_STRONG} の見出しクリック）`);
+    });
+
+    await withPage(browser, 'L2-12b', async (page) => {
+        await page.goto(`${BASE}/search-tool.html`);
+        await page.waitForFunction(() => typeof IDX !== 'undefined' && IDX.ready, { timeout: 30000 });
+        // (b) IGSD final のギリシャ語単語クエリ: 見出しクリックで語のページ（#25）
+        await page.fill('#unified-search-input', 'ἀγαπάω');
+        await page.keyboard.press('Enter');
+        // 入口バー（#igsd-entry）が付いた時点で見出しの行き先（_igsdGreekOpener）も設定済みになる
+        await page.waitForFunction(() => !!document.getElementById('igsd-entry'), { timeout: 10000 });
+        await page.click('#result-query-label');
+        await page.waitForFunction(() => {
+            const pg = document.getElementById('igsd-page');
+            return pg && getComputedStyle(pg).display !== 'none';
+        }, { timeout: 5000 });
+        const modalOpen = await page.evaluate(() => {
+            const b = document.getElementById('as-backdrop');
+            return !!(b && b.classList.contains('open'));
+        });
+        if (modalOpen) { fail('L2-12b', 'IGSD final 語の見出しクリックで Abbott-Smith モーダルが開いた（語のページを開くはず）'); return; }
+        pass('L2-12b', 'ἀγαπάω の見出しクリックで語のページが開く（モーダルは開かない）');
     });
 
     /* ══════════════════════════════════════════
@@ -288,16 +333,28 @@ async function withMobilePage(browser, name, fn) {
         const filters = page.locator('#search-filters');
         const initiallyHidden = await filters.evaluate(el => getComputedStyle(el).display === 'none');
         if (!initiallyHidden) { fail('L4-5', '空欄時に絞り込み提案が表示されている'); return; }
+        /* #459 で更新: 1語のときの品詞・語形の絞り込み（#morph-sub）は、67ee3b41c（2026-10-17
+           "Improve morphology filter disclosure on mobile"）で自動展開から「入口を押すと開く」開閉式に、
+           fef09daa5（同日 "Add mobile floating morphology filter sheet"）でモバイルの入口が
+           フローティングボタン #morph-filter-fab ＋下部シートになった。
+           そこで 1語では「入口（FAB）が出る・シートは閉じている・近接は出ない」、
+           入口を押すと #morph-sub が開くことを確認する。 */
         await page.fill('#unified-search-input', 'λόγος');
         const single = await filters.evaluate(el => ({
             visible: getComputedStyle(el).display !== 'none',
             mode: el.classList.contains('single-word'),
+            entry: getComputedStyle(document.getElementById('morph-filter-fab')).display !== 'none',
             morph: getComputedStyle(document.getElementById('morph-sub')).display !== 'none',
             prox: getComputedStyle(document.getElementById('prox-sub')).display !== 'none'
         }));
-        if (!single.visible || !single.mode || !single.morph || single.prox) {
+        if (!single.visible || !single.mode || !single.entry || single.morph || single.prox) {
             fail('L4-5', `単語1語の絞り込み表示が不正: ${JSON.stringify(single)}`); return;
         }
+        await page.click('#morph-filter-fab');
+        const opened = await page.evaluate(() =>
+            getComputedStyle(document.getElementById('morph-sub')).display !== 'none');
+        if (!opened) { fail('L4-5', '単語1語で入口（#morph-filter-fab）を押しても品詞・語形の絞り込みが開かない'); return; }
+        await page.evaluate(() => _closeMorphFilterSheet());
         await page.fill('#unified-search-input', 'λόγος θεοῦ');
         const multi = await filters.evaluate(el => ({
             visible: getComputedStyle(el).display !== 'none',
@@ -320,18 +377,33 @@ async function withMobilePage(browser, name, fn) {
         // 日本語クエリ: カードに data-qtype="japanese" が付与されている
         const qtype = await page.$eval('.hit-card', el => el.dataset.qtype);
         if (qtype !== 'japanese') { fail('L4-7', `data-qtype="${qtype}" (expected "japanese")`); return; }
-        // スニペットが折りたたまれている（CSSで非表示）
-        const snippetVisible = await page.$eval('.hit-card .hit-snippet', el => {
-            const style = getComputedStyle(el);
-            return style.display !== 'none';
+        /* #459 で更新: 日本語クエリの結果は語（レンマ）グループの例文行（.hit-card.in-group）として描画される。
+           キュー #54（c18c85fde, 2026-11-14「グループ例文のギリシャ語を最初から表示する」）で、
+           グループの例文行はギリシャ語スニペットを最初から表示し、開閉トグルを出さない仕様になった。
+           グループ外の日本語カードの折りたたみ（.hit-card[data-qtype="japanese"] の既定）は #54 で不変とされたため、
+           同じカードの複製から .in-group を外したもので従来の「折りたたみ・トグル表示」も確認する。 */
+        const grouped = await page.$eval('.hit-card', el => ({
+            inGroup: el.classList.contains('in-group'),
+            snippet: getComputedStyle(el.querySelector('.hit-snippet')).display !== 'none',
+            toggle: getComputedStyle(el.querySelector('.hit-greek-toggle')).display !== 'none',
+        }));
+        if (!grouped.inGroup) { fail('L4-7', `日本語クエリのカードが語グループの例文行（.in-group）でない: ${JSON.stringify(grouped)}`); return; }
+        if (!grouped.snippet) { fail('L4-7', '語グループの例文行でギリシャ語スニペットが非表示（#54 では最初から表示）'); return; }
+        if (grouped.toggle) { fail('L4-7', '語グループの例文行に開閉トグルが表示されている（#54 では出さない）'); return; }
+        const flat = await page.$eval('.hit-card', el => {
+            const c = el.cloneNode(true);
+            c.classList.remove('in-group');
+            el.parentNode.appendChild(c);
+            const r = {
+                snippet: getComputedStyle(c.querySelector('.hit-snippet')).display !== 'none',
+                toggle: getComputedStyle(c.querySelector('.hit-greek-toggle')).display !== 'none',
+            };
+            c.remove();
+            return r;
         });
-        if (snippetVisible) { fail('L4-7', '日本語クエリなのにスニペットが表示されている'); return; }
-        // トグルボタンが表示されている
-        const toggleVisible = await page.$eval('.hit-card .hit-greek-toggle', el => {
-            return getComputedStyle(el).display !== 'none';
-        });
-        if (!toggleVisible) { fail('L4-7', '日本語クエリなのに折りたたみトグルが非表示'); return; }
-        pass('L4-7', '日本語クエリ: スニペット折りたたみ・トグル表示');
+        if (flat.snippet) { fail('L4-7', 'グループ外の日本語カードでスニペットが表示されている（折りたたみのはず）'); return; }
+        if (!flat.toggle) { fail('L4-7', 'グループ外の日本語カードで折りたたみトグルが非表示'); return; }
+        pass('L4-7', '日本語クエリ: 語グループ例文はスニペット表示・トグルなし（#54）、グループ外は折りたたみ・トグル表示');
     });
 
     await withPage(browser, 'L4-8', async (page) => {
@@ -398,12 +470,31 @@ async function withMobilePage(browser, name, fn) {
         await page.fill('#unified-search-input', '愛');
         await page.keyboard.press('Enter');
         await page.waitForFunction(() => document.querySelectorAll('.hit-open-btn-lg').length > 0, { timeout: 10000 });
-        const bg = await page.$eval('.hit-open-btn-lg', el => getComputedStyle(el).backgroundColor);
-        // --s-accent = #2e4d8a → rgb(46, 77, 138)
-        if (!bg.includes('46') || !bg.includes('77') || !bg.includes('138')) {
-            fail('L5-4', `「本文で読む」background = "${bg}" (expected --s-accent rgb(46,77,138))`); return;
+        /* #459 で更新: キュー #62（24f9c9c34, 2026-11-14「「本文で読む」ボタンを静かな見た目に統一」）で、
+           .hit-open-btn-lg はアクセント色のベタ塗り＋白文字から、地色 --bg-panel・細枠 --border-soft・文字 --text-sub に変わった。
+           （旧期待値の rgb(46,77,138) は当時の --s-accent #2e4d8a。現在の --s-accent は var(--accent) で値も異なる。）
+           色の実値を直書きせず、同じトークンを当てたプローブ要素の計算値と比べる。 */
+        const r = await page.$eval('.hit-open-btn-lg', el => {
+            const cs = getComputedStyle(el);
+            const probe = document.createElement('span');
+            probe.style.cssText = 'position:absolute;visibility:hidden;border:1px solid var(--border-soft);background:var(--bg-panel);color:var(--text-sub);';
+            const accentProbe = document.createElement('span');
+            accentProbe.style.cssText = 'position:absolute;visibility:hidden;background:var(--s-accent);';
+            el.parentNode.appendChild(probe); el.parentNode.appendChild(accentProbe);
+            const ps = getComputedStyle(probe);
+            const out = {
+                bg: cs.backgroundColor, color: cs.color, border: cs.borderTopColor, borderW: cs.borderTopWidth,
+                wantBg: ps.backgroundColor, wantColor: ps.color, wantBorder: ps.borderTopColor,
+                accent: getComputedStyle(accentProbe).backgroundColor,
+            };
+            probe.remove(); accentProbe.remove();
+            return out;
+        });
+        if (r.bg !== r.wantBg || r.color !== r.wantColor || r.border !== r.wantBorder || r.borderW !== '1px') {
+            fail('L5-4', `「本文で読む」の見た目が #62 の仕様と不一致: ${JSON.stringify(r)}`); return;
         }
-        pass('L5-4', `「本文で読む」background = "${bg}"`);
+        if (r.bg === r.accent) { fail('L5-4', `「本文で読む」がアクセント色のベタ塗りのまま: ${r.bg}`); return; }
+        pass('L5-4', `「本文で読む」background = "${r.bg}"（--bg-panel）・枠 --border-soft・文字 --text-sub`);
     });
 
     await withPage(browser, 'L5-5', async (page) => {

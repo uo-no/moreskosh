@@ -17,7 +17,20 @@ const arg = (name, fallback) => {
 };
 const root = path.resolve(arg('--root', path.resolve(__dirname, '../..')));
 const indexDir = path.resolve(arg('--index-dir', path.join(root, 'public/search-index')));
-const meta = JSON.parse(fs.readFileSync(path.join(indexDir, 'meta.json'), 'utf8'));
+/* 前提（#459）: 検査対象の生成物 <index-dir>/meta.json と各書のシャードは scripts/build-search-index.js の出力で、
+   リポジトリにはコミットしない（docs/search/prebuilt-index-migration.md「Do not commit generated data…」）。
+   CI（.github/workflows/search-index-generator-test.yml）と同じく、先に生成してから実行する:
+     node scripts/build-search-index.js --out-dir /tmp/search-index
+     node tests/search/verify-search-query-parity.cjs --index-dir /tmp/search-index
+   生成物が無い場合は、検査を省略せず手順を示して失敗する。 */
+const metaPath = path.join(indexDir, 'meta.json');
+if (!fs.existsSync(metaPath)) {
+  console.error('FAIL 前提不足: ' + metaPath + ' がありません（検索インデックスの生成物はコミットされていません）。');
+  console.error('  先に生成してください: node scripts/build-search-index.js --out-dir <dir>');
+  console.error('  その後: node tests/search/verify-search-query-parity.cjs --index-dir <dir>');
+  process.exit(2);
+}
+const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
 function normalizeGreek(str) {
   return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[⸀⸁⸂⸃⌈⌉.,;:·]/g, '').replace(/ς/g, 'σ').toLowerCase().trim();
