@@ -647,6 +647,7 @@
   "search.word.noExamples": "No hay ejemplos que mostrar para este filtro",
   "search.word.extended": "Colación ampliada — sentidos establecidos desde todas las apariciones en el NT, verificados con el uso de la LXX y los Padres",
   "search.word.extendedNtOnly": "Colación ampliada (solo NT) — sin apariciones en la LXX ni en los Padres; los sentidos se basan solo en el uso del NT",
+  "search.word.glauxCredit": "La verificación de atestación en la LXX y los Padres se basa en el corpus GLAUx (Alek Keersmaekers, KU Leuven, CC BY-SA 4.0)",
   "search.word.attested": "Atestiguado: {list}",
   "search.word.attestedNtOnly": "Atestiguado: solo NT",
   "search.word.layerNt": "NT",

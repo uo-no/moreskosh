@@ -174,6 +174,15 @@ MACULA Greek Linguistic Datasets は © Biblica, Inc. である。CC BY 4.0（�
 
 本リポジトリは CC BY 4.0 の帰属表示義務を満たすよう管理する。
 
+### GLAUx
+
+語ページの「裏づけ」タグ（新約・LXX・教父）のうち、LXX・教父の分は GLAUx（Greek Language Automatically Under Xamination）のコーパスに基づく。作成者は Alek Keersmaekers（KU Leuven）。ライセンスは CC BY-SA 4.0（表示・継承）。
+
+- 帰属文の基本形：「LXX・教父の裏づけ判定は GLAUx（Alek Keersmaekers, KU Leuven, CC BY-SA 4.0）のコーパスに基づく」（JA／EN／ES）。
+- 表示面：静的な語ページのクレジット欄（`scripts/build-static-pages.cjs` の CREDITS）、検索ツールの語ページ（拡張照合行の直下）。
+- 本プロジェクトは GLAUx 本体を再配布せず、裏づけ判定の結果（語義ごとの layers）のみを保持する。
+- CC BY-SA 4.0 の継承条件の適用範囲（派生データの扱い）は《要確認》。
+
 ---
 
 ## 7-2. 翻訳本文：Karl XII:s bibel (1873)
