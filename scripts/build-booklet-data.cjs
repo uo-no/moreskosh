@@ -26,7 +26,7 @@
  *        対象外（status: excluded）のもの（πατήρ G3962）は status と reason だけを持つ。
  *        renderings-ja-modern.json（新改訳2017・新共同訳の表記の裏取り）は組版サンプルと同じく統合しない。
  *
- * 入力（読み取りのみ）：public/app/pdf/booklet-builder.js（節の索引の規則）、public/bible_data/nt/、public/books.json、public/assets/data/igsd/sense-map-gi.json、proper-nouns/drafts/
+ * 入力（読み取りのみ）：proper-nouns/renderings-ja-modern.json（新改訳2017・新共同訳の形。#456）、public/app/pdf/booklet-builder.js（節の索引の規則）、public/bible_data/nt/、public/books.json、public/assets/data/igsd/sense-map-gi.json、proper-nouns/drafts/
  * 決定的：同じ入力から同じ出力（生成日時を含めない）。
  *
  * 実行： node scripts/build-booklet-data.cjs [--check]
@@ -130,6 +130,11 @@ if (vIndex.ntTokens !== ntTokens) { console.error(`STOP: 節の索引のトー�
 const DRAFTS = path.join(ROOT, 'proper-nouns/drafts');
 const entries = {};
 const files = fs.readdirSync(DRAFTS).filter((f) => /^G\d+[a-z]?\.json$/.test(f)).sort((a, b) => Number(a.slice(1).replace(/\D.*/, '')) - Number(b.slice(1).replace(/\D.*/, '')) || (a < b ? -1 : 1));
+/* 新改訳2017・新共同訳で確認済みの名前の形（proper-nouns/renderings-ja-modern.json。#456）。
+   drafts の variants.ja に形（form）単位で統合する：既存の並びはそのまま、新しい形だけ後ろに足し、重複は1つに。
+   出典（sources）は公開データに含めない */
+const MODERN = JSON.parse(fs.readFileSync(path.join(ROOT, 'proper-nouns/renderings-ja-modern.json'), 'utf8')).lemmas || {};
+const modernUsed = new Set();
 let nDraft = 0, nExcluded = 0;
 for (const f of files) {
   const d = JSON.parse(fs.readFileSync(path.join(DRAFTS, f), 'utf8'));
@@ -154,10 +159,16 @@ for (const f of files) {
       const o = { id: i.id, label_ja: i.label_ja, count: i.count, refs: i.refs || [] };
       if (Array.isArray(i.roles) && i.roles.length) o.roles = i.roles.map((r) => ({ id: r.id, label_ja: r.label_ja, count: r.count, refs: r.refs || [] }));
       const ja = ((i.variants || {}).ja || []).map((v) => ({ form: v.form })).filter((v) => v.form);
+      const mod = ((((MODERN[m[1]] || {}).identifications || {})[i.id] || {}).ja) || [];
+      if (mod.length) modernUsed.add(m[1] + '/' + i.id);
+      for (const v of mod) if (v.form && !ja.some((x) => x.form === v.form)) ja.push({ form: v.form });
       o.variants = { ja };
       return o;
     }),
   };
+}
+for (const [lid, e] of Object.entries(MODERN)) for (const iid of Object.keys(e.identifications || {})) {
+  if (!modernUsed.has(lid + '/' + iid)) { console.error(`STOP: renderings-ja-modern.json の ${lid}/${iid} に対応する同定が drafts に無い`); process.exit(2); }
 }
 const ident = {
   about: '固有名詞の同定（proper-nouns/drafts/ から scripts/build-booklet-data.cjs が生成。直接編集しない）。表示用の項目のみ',

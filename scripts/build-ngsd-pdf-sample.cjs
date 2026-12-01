@@ -218,12 +218,25 @@ function tagText(data, s) {
 const tagHtml = (data, s) => { const t = tagText(data, s); return t ? ` <span class="tg" data-sense="${esc(data.strong)}:${esc(s.id)}">${esc(t)}</span>` : ''; };
 
 /* 固有名詞の同定ドラフト（proper-nouns/drafts/<Strong>.json。lemmaId grc:G3972 → G3972.json）。無ければ null */
+let modernCache = null;
+const modernRenderings = () => modernCache || (modernCache = JSON.parse(fs.readFileSync(path.join(ROOT, 'proper-nouns/renderings-ja-modern.json'), 'utf8')));
 const draftCache = new Map();
 function loadDraft(lemmaId) {
   if (draftCache.has(lemmaId)) return draftCache.get(lemmaId);
   const m2 = /^grc:(G\d+)$/.exec(lemmaId || '');
   const p = m2 && path.join(ROOT, 'proper-nouns/drafts', m2[1] + '.json');
   const d = p && fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null;
+  /* #456：新改訳2017・新共同訳の形を形（form）単位で後ろに足す（scripts/build-booklet-data.cjs と同じ統合。出典は使わない） */
+  if (d && Array.isArray(d.identifications)) {
+    const mod = (modernRenderings().lemmas || {})[m2[1]] || {};
+    for (const i of d.identifications) {
+      const add = (((mod.identifications || {})[i.id] || {}).ja) || [];
+      if (!add.length) continue;
+      i.variants = i.variants || {};
+      const ja = i.variants.ja = (i.variants.ja || []).slice();
+      for (const v of add) if (v.form && !ja.some((x) => x.form === v.form)) ja.push({ form: v.form });
+    }
+  }
   draftCache.set(lemmaId, d);
   return d;
 }
