@@ -46,6 +46,10 @@
  *   - LXX の用例は載せない（キュー #411 の指定）。lemma の note（LXX の箇所を含む）も載せない。
  *   - 生成日以外は決定的（同じ入力から同じ HTML）。
  *
+ * #445 拡張（--hits の日本語のみ。範囲モード・--lang sv の出力は変えない）：ユーザー決定（2026-12-01）。全文で載せる語義ごとに
+ *   代表例（箇所とギリシャ語本文。その語義が割り当てられた語を太字）を1つ付ける。選び方・節本文の字数・組版は /pdf の組版部品
+ *   （public/app/pdf/booklet-builder.js の pickExamples・buildVerseIndex・exampleHtml・EX_CSS・EX_HOWTO）をそのまま使い、ここには書かない。
+ *
  * #NTSSV 拡張：--lang sv（スウェーデン語版。ラベル・凡例・出典を sv にする。語義の label_sv / def_sv を使う）と --no-here（単語中心形：用例・形の列を省く）。
  *   --lang を省くと従来どおり日本語（出力はバイト単位で不変）。
  *
@@ -73,6 +77,7 @@ const NO_HERE = args.includes('--no-here');
 if (!['ja', 'sv'].includes(LANG)) { console.error('STOP: --lang は ja か sv'); process.exit(2); }
 const DATE = arg('--date', new Date().toISOString().slice(0, 10));
 const NO_PDF = args.includes('--no-pdf');
+const EX = !!HITS && !SV; // #445：代表例は日本語のヒット冊子（全文の語義）に付ける。範囲モードには付けない
 if (!OUT) { console.error('usage: (--range "ROM 1:1" | --hits <hits.json>) --out <path-without-ext>'); process.exit(2); }
 
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(PUB, p), 'utf8'));
@@ -82,6 +87,8 @@ const num = (n) => Number(n).toLocaleString(SV ? 'sv-SE' : 'en-US');
 
 require(path.join(PUB, 'assets/js/translit.js'));
 const translit = globalThis.Translit.of;
+require(path.join(PUB, 'app/pdf/booklet-builder.js')); // #445 代表例の規則（package.json が type: module なので ESM として読まれ、globalThis に載る）
+const BB = globalThis.BookletBuilder;
 
 
 /* ───────── スウェーデン語の固定文言（--lang sv のときだけ使う） ───────── */
@@ -150,9 +157,11 @@ const ntCount = new Map(); // strong + '\u0000' + loose(lemma) → n
 const verseKey = (t) => `${t.book} ${t.chapter}:${t.verse}`;
 const byVerse = new Map();   // "ROM 1:1" → その節のトークン（KWIC 用）
 const byGi = new Map();      // globalIdx → トークン（--hits 用）
+const chapterToks = new Map(); // "ROM 1" → その章のトークン（#445 節の索引用）
 for (const b of books) {
   for (let c = 1; c <= b.chapters; c++) {
     const toks = (!HITS && b.key === BOOK && c === CH) ? chTokens : readJson(`bible_data/nt/${b.key}/${c}.json`);
+    chapterToks.set(b.key + ' ' + c, toks);
     for (const t of toks) {
       const k = t.strong + '\u0000' + loose(t.lemma);
       ntCount.set(k, (ntCount.get(k) || 0) + 1);
@@ -163,6 +172,12 @@ for (const b of books) {
     }
   }
 }
+/* #445：節の索引（/pdf では生成物 booklet/nt-verses.json。ここでは同じ関数で本文から作る） */
+const verseIndex = EX ? BB.buildVerseIndex(books, (k, c) => chapterToks.get(k + ' ' + c)) : null;
+const exHtml = (strong, sid) => {
+  const p = BB.pickExamples([`${strong}:${sid}`], senseMap, verseIndex, books).get(`${strong}:${sid}`);
+  return p ? BB.exampleHtml(p, byVerse.get(`${p.book} ${p.ch}:${p.verse}`), bookByKey.get(p.book).name) : '';
+};
 /* --hits：ヒットの globalIdx を本文データのトークンに引き当てる（新約の書・章・節の順＝globalIdx 順） */
 if (HITS) {
   const miss = [];
@@ -328,7 +343,7 @@ function entryHtml(e) {
       const sLabel = SV ? s.label_sv : s.label, sDef = SV ? s.def_sv : s.def;
       if (SV && (!sLabel || (s.def && !sDef))) { console.error(`STOP: label_sv/def_sv が無い ${e.strong}:${sid}`); process.exit(2); }
       h.push(`<div class="cs"><p class="cl"><span class="sn">${esc(sid)}</span><span class="lb">${esc(sLabel)}</span> <span class="cnt">${SV ? `${SVT.nt} ${num(cnt)} ${SVT.times}` : `新約 ${num(cnt)}回`}</span>${tagHtml(data, s)}</p>` +
-        (s.def ? `<p class="df">${esc(sDef)}</p>` : '') +
+        (s.def ? `<p class="df">${esc(sDef)}</p>` : '') + (EX ? exHtml(e.strong, sid) : '') +
         (here.length ? `<ul class="here">${here.map((x) => hereLi(x.t)).join('')}</ul>` : '') + '</div>');
     }
     const others = data.senses.filter((s) => !central.includes(String(s.id)));
@@ -425,7 +440,7 @@ ul.here li.lg .ref { width: auto; margin-right: 1.4mm; }
 header.cv p.fline { margin: 2mm 0 0; font-size: 9.4pt; }
 .howto.hn { background: #f6f6f1; }
 .howto.hn p + p { margin-top: 1mm; }
-` : ''}ul.here .ref { display: inline-block; width: 7mm; text-indent: 0; font-size: 7pt; color: var(--accent); font-family: "Noto Serif CJK JP", serif; }
+` : ''}${EX ? BB.EX_CSS : ''}ul.here .ref { display: inline-block; width: 7mm; text-indent: 0; font-size: 7pt; color: var(--accent); font-family: "Noto Serif CJK JP", serif; }
 .k { display: inline-block; font-size: 6.8pt; color: var(--sub); border: 0.3pt solid var(--rule); border-radius: 0.8mm; padding: 0 1mm; margin-right: 1.4mm; line-height: 1.5; }
 .ot, .fm { font-size: 7.8pt; margin-top: 0.8mm !important; }
 .ot .o, .fm .o { margin-right: 2.4mm; }
@@ -469,7 +484,7 @@ ${SV ? (HITS ? `<p>Eftersom det är ett enda uppslagsord anges <b>alla dess bety
   : `<p>Uppslagsorden står i den ordning de första gången förekommer i området. Varje post har en rubrik (grundform, Strong-nummer, ordklass, totalt antal förekomster i Nya testamentet), den betydelse som används på stället (nummer, etikett, antal i Nya testamentet, definition, belägg på stället), en lista över övriga betydelser (etikett, antal), fraser och de former som förekommer på stället. För egennamn anges i stället för betydelser en identifiering (vem eller vad namnet avser) där sådana data finns; för övriga egennamn anges bara rubrik, belägg och former. Definitioner och belägg för övriga betydelser finns på ordets sida (länken i slutet av posten).</p>`) + `
 <p>Taggen till höger om en betydelse anger vilket underlag den vilar på. <b>Endast NT</b>: inga belägg i LXX eller hos de apostoliska fäderna; vilar enbart på beläggen i Nya testamentet. <b>NT · LXX</b>: upprättad utifrån alla belägg i Nya testamentet och bekräftad med belägg i LXX. <b>NT · apostoliska fäder</b>: detsamma, bekräftad med belägg hos de apostoliska fäderna. <b>NT · LXX · apostoliska fäder</b>: bekräftad i båda. En betydelse utan tagg har stämts av mot ordböcker och tilldelats alla belägg i Nya testamentet.</p>` : ''}${SV ? '' : `<p>${HITS ? (ALL_SENSES
   ? '検索が一つの見出し語に解決されるので、その語の全語義を全文で載せ、ヒットした用例をそれぞれの語義の下に置いています。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、語義（番号・ラベル・新約での件数・定義・ヒットした用例）、フレーズ、ヒットした形の順です。'
-  : '収録順は検索結果の中での初出順（新約の書・章・節の順）。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、ヒットした用例で使われた語義（ヒットの多い順。番号・ラベル・新約での件数・定義・ヒットした用例）、他の語義の一覧（ラベル・件数）、フレーズ、ヒットした形の順に載せています。' + (HITS.allSenses ? '検索が複数の見出し語にまたがるので、全語義を全文にはせず、ヒットした語義だけを全文、他の語義は1行にしています。' : '') + (REV.length ? '語義ラベルに当たった語義は、ヒットした用例の語義より先に全文で載せています。' : ''))
+  : '収録順は検索結果の中での初出順（新約の書・章・節の順）。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、ヒットした用例で使われた語義（ヒットの多い順。番号・ラベル・新約での件数・定義・ヒットした用例）、他の語義の一覧（ラベル・件数）、フレーズ、ヒットした形の順に載せています。' + (HITS.allSenses ? '検索が複数の見出し語にまたがるので、全語義を全文にはせず、ヒットした語義だけを全文、他の語義は1行にしています。' : '') + (REV.length ? '語義ラベルに当たった語義は、ヒットした用例の語義より先に全文で載せています。' : '')) + (EX ? BB.EX_HOWTO : '')
   : '収録順は範囲内での初出順。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、この箇所で使われた語義（番号・ラベル・新約での件数・定義・この箇所の用例）、他の語義の一覧（ラベル・件数）、フレーズ、この箇所に出た形の順に載せています。'}固有名詞は語義の代わりに、同定データがあるものは同定（その名前が誰・何を指すか。役割・表記を含む）を載せ、データのないものは見出しと用例のみです。他の語義の定義と用例は、項目の末尾のリンク先（語ページ）にあります。</p>
 <p>語義の右のタグは、その語義の裏づけの範囲です。<b>新約のみ</b>：LXX・使徒教父に用例がなく、新約の用例のみに基づく。<b>新約・LXX</b>：新約の全用例から立て、LXX の用例で裏づけを確認した。<b>新約・使徒教父</b>：同、使徒教父の用例で確認した。<b>新約・LXX・使徒教父</b>：同、LXX と使徒教父の両方で確認した。タグのない語義は、辞書との照合を経て新約の全用例に割り当てたものです。</p>`}
 </div>

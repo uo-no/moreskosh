@@ -5,9 +5,10 @@
  * 印刷用ビュー（プレビューの iframe）からブラウザの印刷で PDF にする。サーバー処理は持たない（静的ホスティングのまま）。
  *
  *   箇所 URL：bible_data の1章＋NTSDB の索引・割り当て・語義ファイル（範囲に出る見出し語の分）＋集計＋固有名詞の同定
- *   単語 URL：NTSDB の索引・語義ファイル1つ＋集計
+ *   単語 URL：NTSDB の索引・語義ファイル1つ＋集計＋節の索引（booklet/nt-verses.json）＋代表例の節の章（#445）
  *   検索 URL：検索画面（/ja/search…）を同じオリジンの隠し iframe で開き、検索の確定後にヒット集合を取り出す
  *             （app/pdf/search-extract.js。検索の実装は写さない）。ヒットのある章の本文だけを読む。
+ *             全文の語義の代表例（#445）のため、節の索引と代表例の節の章（ヒットの章と重なれば取得は1回）も読む。
  *
  * 直接入力（#440・#444）：ギリシャ語の単語・Strong 番号・文字で打った箇所・日本語の単語（app/pdf/pdf-request.js）。
  *   箇所は箇所 URL と同じ冊子。日本語の単語は逆引き辞書（igsd/reverse-ja.json）と語義ラベル（igsd/index.json）で見出し語を引き、
@@ -223,6 +224,14 @@
       const lemmas = await Promise.all(plan.needLemmas.map((s) => getJson(`assets/data/igsd/lemmas/${s}.json`)));
       const lm = new Map(plan.needLemmas.map((s, i) => [s, lemmas[i]]));
       D.lemma = (s) => lm.get(s);
+      /* 代表例（#445）：単語・ヒットの冊子の全文の語義に付ける。節の索引から節を選び（規則は booklet-builder.js）、選んだ節の章の本文を読む。
+         箇所中心形には付けない（取得も増やさない） */
+      if (plan.EX) {
+        D.verseIndex = await getJson('assets/data/booklet/nt-verses.json');
+        const exChs = B.planExamples(plan, D);
+        D.exTokens = (await Promise.all(exChs.map((c) => getJson(`bible_data/nt/${c[0]}/${c[1]}.json`)))).flat();
+        M.exChapters = exChs.length;
+      }
       const out = B.render(plan, D);
       M.buildMs = performance.now() - tb;
 
