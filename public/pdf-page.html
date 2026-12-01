@@ -11,12 +11,15 @@
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
 <style>
-/* /pdf（キュー #438）：Greekn の URL から小さな辞書（冊子）を作る独立ページ。
+/* /pdf（キュー #438・#443）：Greekn の URL から小さな辞書（冊子）を作る独立ページ。
    色・余白・角丸は tokens.css のトークンのみ。冊子そのものの組版は app/pdf/booklet-builder.js（印刷用ビュー）。 */
-.pdf-page .nav { position: static; border-bottom: none; margin-bottom: var(--space-md); gap: var(--space-md); }
-.pdf-page .btn-back { background: var(--bg-panel); border-color: transparent; color: var(--text-main); font-size: var(--text-body); padding: var(--space-sm) var(--space-md); }
-.pdf-page .btn-back:hover { background: var(--accent-light); color: var(--highlight); }
-.pdf-page .breadcrumb .crumb { font-size: var(--text-title); color: var(--text-main); }
+/* 独立ツールの見出し部：本文アプリの戻る導線（.nav）ではなく、このツール自身のヘッダー。出口は右端に静かに置く */
+.pdf-masthead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); padding-bottom: var(--space-sm); margin-bottom: var(--space-md); border-bottom: 1px solid var(--border); }
+.pdf-masthead .tool { font-family: var(--font-prose); font-size: var(--text-headline); font-weight: var(--weight-semibold); color: var(--text-main); margin: 0; letter-spacing: var(--tracking-section); }
+.pdf-masthead .tool small { font-family: var(--font-ui); font-size: var(--text-caption); font-weight: var(--weight-regular); color: var(--text-sub); margin-left: var(--space-sm); letter-spacing: normal; }
+.pdf-masthead .exit { font-size: var(--text-caption); color: var(--text-sub); text-decoration: none; white-space: nowrap; }
+.pdf-masthead .exit:hover { color: var(--highlight); }
+.pdf-masthead .exit:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
 .pdf-intro { color: var(--text-sub); font-size: var(--text-body); line-height: 1.8; margin: 0 0 var(--space-md); }
 .pdf-form { display: flex; gap: var(--space-sm); flex-wrap: nowrap; align-items: stretch; margin-bottom: var(--space-sm); }
 .pdf-form .pdf-btn { flex: 0 0 auto; white-space: nowrap; }
@@ -47,10 +50,10 @@
 </head>
 <body>
 <div class="page pdf-page">
-    <div class="nav">
-        <a class="btn-back" href="/">← 戻る</a>
-        <div class="breadcrumb"><span class="crumb">辞書（PDF）</span></div>
-    </div>
+    <header class="pdf-masthead">
+        <h1 class="tool">辞書<small>冊子（PDF）を作る</small></h1>
+        <a class="exit" href="/">聖書を読む →</a>
+    </header>
     <p class="pdf-intro">本文・語ページ・検索（Greekn）の URL を貼るか、ギリシャ語の単語・Strong 番号を入れると、そこに出る語の小さな辞書（冊子）を作ります。できた冊子は印刷画面から PDF に保存できます。</p>
     <form class="pdf-form" id="pdf-form" autocomplete="off">
         <label for="pdf-url" class="sr-only" style="position:absolute;left:-9999px">URL</label>
