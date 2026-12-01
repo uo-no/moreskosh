@@ -163,7 +163,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
   await page.evaluate(() => { try { localStorage.setItem('app_lang', 'en'); } catch (_) { /* noop */ } });
   const t0 = Date.now();
   await page.goto(base + '/pdf?url=' + encodeURIComponent(url), { waitUntil: 'load' });
-  if ((await page.title()) !== '辞書（PDF）') throw new Error(`/pdf が辞書（PDF）のページを返さない（タイトル「${await page.title()}」）`);
+  if ((await page.title()) !== 'Make PDF（Passage Dictionary File）') throw new Error(`/pdf がMake PDF のページを返さない（タイトル「${await page.title()}」）`);
   const settled = () => !!window.__pdfMetrics || !document.getElementById('pdf-error').hidden || !document.getElementById('pdf-choices').hidden;
   await page.waitForFunction(settled, null, { timeout, polling: 250 });
   /* #440：活用形の候補ボタン。choose があれば、その見出し語のボタンを押して生成まで待つ */
@@ -195,7 +195,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
   const browser = await chromium.launch();
   const metrics = [];
 
-  /* 0：/pdf と /pdf/ が /pdf のページ（タイトル「辞書（PDF）」）を返し、URL が /pdf のまま（リダイレクトのループや index.html にならない）。
+  /* 0：/pdf と /pdf/ が /pdf のページ（タイトル「Make PDF（Passage Dictionary File）」）を返し、URL が /pdf のまま（リダイレクトのループや index.html にならない）。
      回帰：#438 本番で index.html が返った不具合（_redirects の順序）、#1079 後に本番で 308 のループになった不具合（書き換え先が .html） */
   for (const u of ['/pdf', '/pdf/', '/pdf?url=x']) {
     const pg = await browser.newPage();
@@ -205,7 +205,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
       t = await pg.title();
       finalPath = new URL(pg.url()).pathname;
     } catch (e) { err = String(e.message || e).split('\n')[0]; }
-    ok(!err && t === '辞書（PDF）' && finalPath === u.replace(/\?.*$/, ''), `${u} のタイトルが「辞書（PDF）」で URL がそのまま（${err || t + '・' + finalPath}）`);
+    ok(!err && t === 'Make PDF（Passage Dictionary File）' && finalPath === u.replace(/\?.*$/, ''), `${u} のタイトルが「Make PDF（Passage Dictionary File）」で URL がそのまま（${err || t + '・' + finalPath}）`);
     await pg.close();
   }
   /* 実ファイル名での直接アクセスは拡張子なしへ正規化される（本番と同じ）ことの確認：再現サーバー自体の検査 */
