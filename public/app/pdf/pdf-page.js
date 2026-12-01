@@ -128,10 +128,14 @@
           const a = R.afterFormLookup(r, req);
           if (!a.ok) { showError(a); return; }
           if (a.choices) { showChoices(a); return; }
+          /* 候補が1つに定まる活用形（κλητοί → κλητός）：形の URL（/ja/search/<形>）と同じ冊子にする（#440 追加指示）。
+             冒頭に「（形）は（見出し語）の形です」、用例で入力した形を太字。いま引いた検索がその URL の検索そのものなので、結果をそのまま使う。
+             ただし見出し語が NTSDB に無い語（固有名詞など）は、単語・番号の直接入力と同じく理由と案内を出す */
           const again = R.interpret(a.lemma, {});
-          d = again.ok && again.kind === 'direct-greek' ? R.resolveDirect(again, dIndex) : again;
-          if (!d.ok) { showError(d); return; }
-          if (d.formLookup) { showError({ reason: `「${req.word}」の見出し語「${a.lemma}」は新約に見つかりませんでした。`, guide: '新約に出る単語を入れてください。' }); return; }
+          const chk = again.ok && again.kind === 'direct-greek' ? R.resolveDirect(again, dIndex) : again;
+          if (!chk.ok) { showError(chk); return; }
+          if (chk.formLookup) { showError({ reason: `「${req.word}」の見出し語「${a.lemma}」は新約に見つかりませんでした。`, guide: '新約に出る単語を入れてください。' }); return; }
+          d = Object.assign({}, d, { prefetched: r });
         }
         req = d.action === 'word' ? { ok: true, kind: 'word', strong: d.strong } : d;
       }
@@ -159,7 +163,7 @@
       } else {
         setStatus('検索画面で検索しています…（はじめは本文の読み込みに数十秒かかります）');
         const ts = performance.now();
-        const r = await runSearch(req.framePath);
+        const r = req.prefetched || await runSearch(req.framePath);
         M.searchMs += performance.now() - ts;
         const res = R.hitsFromSearch(r, req, { igsdIndex, senseMap, maxTokens: stats.maxChapterTokens, maxChapterRef: refJa(books, stats.maxChapterRef) });
         if (!res.ok) { showError(res); return; }

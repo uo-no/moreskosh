@@ -238,6 +238,14 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
       metrics.push({ id: 'direct-' + x, url: x, wallMs: r.wall, ...(r.metrics || {}) });
     }
   }
+  {
+    /* #440 追加指示：候補が1つに定まる活用形は、形の URL（/ja/search/κλητοί）と同じ冊子（冒頭の「κλητοί は κλητός の形です」と入力形の太字） */
+    const want = normDate(nodeBooklet(['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p3-inflected.hits.json')], 'direct-klhtoi'));
+    const r = await runPdf(browser, base, 'κλητοί');
+    ok(!r.error && normDate(r.html) === want, `直接入力「κλητοί」：形の URL（moreskosh.com/ja/search/κλητοί）と同じ冊子${r.error ? '（' + r.error.why + '）' : ''}`);
+    ok(/<p class="fline"><span class="gk" lang="grc">κλητοί<\/span> は <span class="gk" lang="grc">κλητός<\/span> の形です<\/p>/.test(r.html) && /<b>κλητο[ίὶ]<\/b>/.test(r.html), '直接入力「κλητοί」：冒頭に「κλητοί は κλητός の形です」、入力した形（本文では κλητοὶ）が太字');
+    metrics.push({ id: 'direct-κλητοί', url: 'κλητοί', wallMs: r.wall, ...(r.metrics || {}) });
+  }
   for (const x of [
     { url: 'Παῦλος', re: /NTSDB に項目がない/, label: 'NTSDB に項目のない語（Παῦλος）' },
     { url: 'G3972', re: /NTSDB に項目がない/, label: 'NTSDB に項目のない番号（G3972）' },
