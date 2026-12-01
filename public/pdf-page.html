@@ -73,12 +73,12 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 </div></header>
 <div class="page pdf-page">
     <h1 class="pdf-title">冊子（PDF）を作る</h1>
-    <p class="pdf-intro">URL かギリシャ語の単語を入れると、そこに出る語を載せた小さな辞書を作ります。</p>
+    <p class="pdf-intro">聖書の箇所・単語（日本語・ギリシャ語）・URL を入れると、そこに出る語を載せた小さな辞書を作ります。</p>
     <main class="pdf-surface">
         <section class="pdf-in">
             <form class="pdf-form" id="pdf-form" autocomplete="off">
-                <label for="pdf-url" class="sr-only" style="position:absolute;left:-9999px">URL</label>
-                <input id="pdf-url" type="text" inputmode="url" placeholder="例：λόγος　G3056　moreskosh.com/ROM/1　moreskosh.com/ja/search/羊飼い" spellcheck="false">
+                <label for="pdf-url" class="sr-only" style="position:absolute;left:-9999px">箇所・単語・URL</label>
+                <input id="pdf-url" type="text" placeholder="例：ローマ 1:1　羊飼い　λόγος　G3056　moreskosh.com/ja/search/羊飼い" spellcheck="false">
                 <button class="pdf-btn" id="pdf-go" type="submit">冊子を作る</button>
             </form>
         </section>
@@ -99,13 +99,14 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
     <section class="pdf-howto" aria-labelledby="pdf-howto-h">
         <h2 id="pdf-howto-h">使い方</h2>
         <ol class="pdf-steps">
-            <li><img src="/assets/img/pdf-howto/step1.webp" width="696" height="164" loading="lazy" alt="入力欄に moreskosh.com/ROM/1/1 と入れ、「冊子を作る」ボタンを押す画面"><span class="no">1</span><p>URL・ギリシャ語の単語・Strong 番号を入れます（新約のみ、箇所は1章まで）。</p></li>
+            <li><img src="/assets/img/pdf-howto/step1.webp" width="696" height="164" loading="lazy" alt="入力欄に ローマ 1:1 と入れ、「冊子を作る」ボタンを押す画面"><span class="no">1</span><p>箇所（ローマ 1:1 など）・日本語やギリシャ語の単語・Strong 番号・URL を入れます（新約のみ、箇所は1章まで）。</p></li>
             <li><img src="/assets/img/pdf-howto/step2.webp" width="712" height="600" loading="lazy" alt="結果の段に、できた冊子のプレビューが出る画面"><span class="no">2</span><p>下の段に冊子ができ、プレビューで確認できます。</p></li>
             <li><img src="/assets/img/pdf-howto/step3.webp" width="712" height="190" loading="lazy" alt="「印刷・PDF に保存」ボタンと、送信先で PDF に保存を選ぶ案内"><span class="no">3</span><p>「印刷・PDF に保存」を押し、送信先で「PDF に保存」を選びます。</p></li>
         </ol>
     </section>
 </div>
 <script src="/assets/js/translit.js"></script>
+<script src="/app/state/book-data.js"></script>
 <script src="/app/pdf/booklet-builder.js"></script>
 <script src="/app/pdf/pdf-request.js"></script>
 <script src="/app/pdf/pdf-page.js"></script>

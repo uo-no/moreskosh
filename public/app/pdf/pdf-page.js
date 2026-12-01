@@ -9,6 +9,10 @@
  *   検索 URL：検索画面（/ja/search…）を同じオリジンの隠し iframe で開き、検索の確定後にヒット集合を取り出す
  *             （app/pdf/search-extract.js。検索の実装は写さない）。ヒットのある章の本文だけを読む。
  *
+ * 直接入力（#440・#444）：ギリシャ語の単語・Strong 番号・文字で打った箇所・日本語の単語（app/pdf/pdf-request.js）。
+ *   箇所は箇所 URL と同じ冊子。日本語の単語は逆引き辞書（igsd/reverse-ja.json）と語義ラベル（igsd/index.json）で見出し語を引き、
+ *   1語なら単語 URL と同じ冊子、複数なら画面内の候補ボタンで選ばせる。
+ *
  * 課金・アカウント・無料枠（1日3ページ）は入れない（Phase 3）。有料化の選択肢は出さない。
  * 計測値は window.__pdfMetrics に置く（画面には出さない）。
  */
@@ -107,14 +111,30 @@
     M = { start: performance.now(), files: 0, bytes: 0, fetchMs: 0, searchMs: 0, buildMs: 0, renderMs: 0, totalMs: 0 };
     window.__pdfMetrics = null;
     try {
-      setStatus('URL を確かめています…');
+      setStatus('入力を確かめています…');
       const books = await getJson('books.json');
-      let req = R.interpret(input, { originHost: location.hostname, ntBooks: books.NT, otBooks: books.OT || [] });
+      let req = R.interpret(input, { originHost: location.hostname, ntBooks: books.NT, otBooks: books.OT || [], bookNames: bookNames() });
       if (!req.ok) { showError(req); return; }
       try { history.replaceState(null, '', '/pdf?url=' + encodeURIComponent(input)); } catch (_) { /* noop */ }
 
       /* 直接入力（#440）：単語・Strong 番号を見出し語に解決する。1つに定まれば単語 URL と同じ冊子、
          複数にまたがれば検索 URL と同じ冊子（該当語義のみ全文）、活用形の候補が複数なら画面内のボタンで選ばせる */
+      /* 日本語の単語（#444）：逆引き辞書を主に、NTSDB の語義ラベルを補完として見出し語を引く。1語なら単語 URL と同じ冊子、複数なら候補ボタン */
+      if (req.kind === 'direct-ja') {
+        setStatus('見出し語を確かめています…');
+        const [rev, igsdIndex0] = await Promise.all([getJson('assets/data/igsd/reverse-ja.json'), getJson('assets/data/igsd/index.json')]);
+        const j = R.resolveJapanese(req, rev, igsdIndex0);
+        if (!j.ok) { showError(j); return; }
+        if (j.choices) {
+          showChoices({
+            why: `「${j.word}」に当たる見出し語が ${j.choices.length} 語あります。どの語の冊子を作りますか。`,
+            items: j.choices.map((c) => ({ label: c.lemma, lang: 'grc', note: `（${c.strong}）`, value: `${R.DISPLAY_HOST}/ja/word/${c.strong}/` })),
+          });
+          return;
+        }
+        req = { ok: true, kind: 'word', strong: j.strong };
+      }
+
       if (req.kind === 'direct-strong' || req.kind === 'direct-greek') {
         setStatus('見出し語を確かめています…');
         const dIndex = await getJson('assets/data/booklet/direct-index.json');
@@ -127,7 +147,13 @@
           M.searchMs += performance.now() - ts; // 活用形の引き当て分
           const a = R.afterFormLookup(r, req);
           if (!a.ok) { showError(a); return; }
-          if (a.choices) { showChoices(a); return; }
+          if (a.choices) {
+            showChoices({
+              why: `「${a.form}」は複数の見出し語の活用形です。どの語の冊子を作りますか。`,
+              items: a.choices.map((c) => ({ label: c.lemma, lang: 'grc', note: `（この形は${Number(c.n).toLocaleString('en-US')}件）`, value: c.lemma })),
+            });
+            return;
+          }
           /* 候補が1つに定まる活用形（κλητοί → κλητός）：形の URL（/ja/search/<形>）と同じ冊子にする（#440 追加指示）。
              冒頭に「（形）は（見出し語）の形です」、用例で入力した形を太字。いま引いた検索がその URL の検索そのものなので、結果をそのまま使う。
              ただし見出し語が NTSDB に無い語（固有名詞など）は、単語・番号の直接入力と同じく理由と案内を出す */
@@ -150,8 +176,18 @@
 
       if (req.kind === 'range') {
         opts.mode = 'range';
-        opts.range = { book: req.book, ch: req.ch, v1: req.verse, v2: req.verse };
+        opts.range = { book: req.book, ch: req.ch, v1: req.verse, v2: req.verse2 != null ? req.verse2 : req.verse };
         D.chTokens = await getJson(`bible_data/nt/${req.book}/${req.ch}.json`);
+        /* 文字で打った箇所（#444）：章に無い節は理由を出す（箇所 URL の扱いは変えない） */
+        if (req.text && req.verse != null) {
+          const last = D.chTokens.reduce((mx, t) => Math.max(mx, Number(t.verse) || 0), 0);
+          const v = Math.max(req.verse, opts.range.v2);
+          if (v > last) {
+            const b = books.NT.find((x) => x.key === req.book);
+            showError({ reason: `${b ? b.name : req.book} ${req.ch}章に ${v} 節はありません（${last} 節まで）。`, guide: '' });
+            return;
+          }
+        }
       } else if (req.kind === 'word') {
         const e = igsdIndex.find((x) => x.strong === req.strong) || igsdIndex.find((x) => (x.strongs || []).includes(req.strong));
         if (!e) {
@@ -207,23 +243,33 @@
   }
   const refJa = (books, ref) => { const m = /^(\S+)\s+(\d+)$/.exec(ref || ''); const b = m && books.NT.find((x) => x.key === m[1]); return b ? `${b.name} ${m[2]}章` : ref; };
 
-  /* 活用形の候補が複数のとき（#440）：候補を画面内のボタンで出し、選ぶとその見出し語で生成に進む（別ページへは送らない）。
-     候補と件数は検索画面の候補提示（_resolveFormToLemma）と同じもの */
+  /* 書名の別名（#444）：画面の書名データ（app/state/book-data.js の SB_BOOKS の正式名・BOOK_SHORT の略称）。読み込まれていなければ books.json だけで引く */
+  function bookNames() {
+    try {
+      if (typeof SB_BOOKS === 'undefined') return [];
+      const short = typeof BOOK_SHORT === 'undefined' ? {} : BOOK_SHORT;
+      return [...SB_BOOKS.nt, ...SB_BOOKS.ot].map((b) => ({ key: b.key, names: [b.name, short[b.key]].filter(Boolean) }));
+    } catch (_) { return []; }
+  }
+
+  /* 候補が複数のとき：候補を画面内のボタンで出し、選ぶとその入力で生成に進む（別ページへは送らない）。
+     活用形（#440）：候補と件数は検索画面の候補提示（_resolveFormToLemma）と同じもの。選ぶとその見出し語で生成。
+     日本語の単語（#444）：逆引き辞書・語義ラベルで当たった見出し語。選ぶとその単語 URL で生成（単語 URL と同じ冊子） */
   function showChoices(a) {
     const box = $('pdf-choices-list');
     box.textContent = '';
-    $('pdf-choices-why').textContent = `「${a.form}」は複数の見出し語の活用形です。どの語の冊子を作りますか。`;
-    for (const c of a.choices) {
+    $('pdf-choices-why').textContent = a.why;
+    for (const c of a.items) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'pdf-btn sub pdf-choice';
-      b.lang = 'grc';
-      b.textContent = c.lemma;
+      if (c.lang) b.lang = c.lang;
+      b.textContent = c.label;
       const n = document.createElement('span');
       n.className = 'n';
-      n.textContent = `（この形は${Number(c.n).toLocaleString('en-US')}件）`;
+      n.textContent = c.note;
       b.appendChild(n);
-      b.addEventListener('click', () => { $('pdf-url').value = c.lemma; generate(c.lemma); });
+      b.addEventListener('click', () => { $('pdf-url').value = c.value; generate(c.value); });
       box.appendChild(b);
     }
     $('pdf-choices').hidden = false;

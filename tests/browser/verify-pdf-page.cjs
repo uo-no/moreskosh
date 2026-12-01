@@ -11,6 +11,7 @@
  *   3. 受け付けない URL で、理由と案内が出る
  *   4. 検索画面を開いても UI 言語（localStorage の app_lang）が変わらない
  *   5. 生成時間・取得ファイル数・転送量（未圧縮の文字数）
+ *   6. 直接入力（#440：ギリシャ語の単語・Strong 番号、#444：文字で打った箇所・日本語の単語）の冊子が、URL・Node の組版部品と同じ／理由が出る
  *
  * 実行：node tests/browser/verify-pdf-page.cjs [--out <dir>]（PDF・HTML・計測 JSON を書く。既定は一時ディレクトリ）
  */
@@ -273,11 +274,63 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
     { url: 'Παῦλος', re: /NTSDB に項目がない/, label: 'NTSDB に項目のない語（Παῦλος）' },
     { url: 'G3972', re: /NTSDB に項目がない/, label: 'NTSDB に項目のない番号（G3972）' },
     { url: 'G99999', re: /新約に出てこない/, label: '新約に無い番号' },
-    { url: '羊飼い', re: /読み取れません/, label: '日本語の直接入力（条件・日本語は URL から）' },
+    { url: 'love', re: /読み取れません/, label: 'ラテン文字の語（英語のグロスは受け付けない）' },
     { url: 'πίστις ἐλπίς', re: /単語1語だけ/, label: '2語の直接入力' },
   ]) {
     const r = await runPdf(browser, base, x.url);
     ok(!!r.error && x.re.test(r.error.why) && !!r.error.guide && !r.html, `直接入力で受け付けないもの：${x.label} → 「${r.error ? r.error.why : '（冊子ができた）'}」`);
+  }
+
+  /* #444：文字で打った箇所。箇所 URL と同じ冊子（Node の --range と同一） */
+  {
+    const want11 = normDate(nodeBooklet(['--range', 'ROM 1:1'], 'ref-rom-1-1'));
+    for (const x of ['ローマ 1:1', 'ローマ書 1章1節', 'ROM 1:1', 'ローマ 一章一節', 'ローマ人への手紙 1:1']) {
+      const r = await runPdf(browser, base, x);
+      ok(!r.error && normDate(r.html) === want11, `箇所の直接入力「${x}」：箇所 URL（moreskosh.com/ROM/1/1）と同じ冊子${r.error ? '（' + r.error.why + '）' : ''}`);
+      ok(r.lang === 'en' && !r.errs.length, `箇所の直接入力「${x}」：UI 言語が変わらず、CSP のエラーなし`);
+      metrics.push({ id: 'ref-' + x, url: x, wallMs: r.wall, ...(r.metrics || {}) });
+    }
+    const want1 = normDate(nodeBooklet(['--range', 'ROM 1'], 'ref-rom-1'));
+    for (const x of ['ローマ 1', 'ローマ 一章']) {
+      const r = await runPdf(browser, base, x);
+      ok(!r.error && normDate(r.html) === want1, `箇所の直接入力「${x}」（章のみ）：箇所 URL（moreskosh.com/ROM/1）と同じ冊子${r.error ? '（' + r.error.why + '）' : ''}`);
+    }
+    const want15 = normDate(nodeBooklet(['--range', 'ROM 1:1-5'], 'ref-rom-1-1-5'));
+    for (const x of ['ローマ 1:1-5', 'ローマ 1章1〜5節']) {
+      const r = await runPdf(browser, base, x);
+      ok(!r.error && normDate(r.html) === want15 && /ローマ 1:1–5/.test(r.summary), `箇所の直接入力「${x}」（節範囲）：Node の --range "ROM 1:1-5" と同じ冊子（${r.error ? r.error.why : r.summary}）`);
+    }
+  }
+  for (const x of [
+    { url: '創世記 1:1', re: /七十人訳（LXX）の箇所/, label: '旧約（漢字の書名）→ LXX の理由' },
+    { url: '詩篇 23', re: /七十人訳（LXX）の箇所/, label: '旧約（詩篇）→ LXX の理由' },
+    { url: 'ほげ 1:1', re: /書名（ほげ）を読み取れませんでした/, label: '解釈できない書名' },
+    { url: 'ローマ 1:1-2:3', re: /章をまたぐ範囲/, label: '章をまたぐ範囲' },
+    { url: 'ローマ 17', re: /17 章はありません/, label: '無い章' },
+    { url: 'ローマ 1:40', re: /40 節はありません（32 節まで）/, label: '無い節' },
+    { url: 'ローマ', re: /逆引き辞書の見出しにも/, label: '書名だけ（章なし）', guide: /章を付けてください/ },
+    { url: 'ほげほげ', re: /逆引き辞書の見出しにも、NTSDB の語義ラベルにもありませんでした/, label: '日本語の単語：候補0件' },
+    { url: 'ROM', re: /読み取れませんでした/, label: '英字略号だけ（既存の規則のまま）' },
+  ]) {
+    const r = await runPdf(browser, base, x.url);
+    ok(!!r.error && x.re.test(r.error.why) && (!x.guide || x.guide.test(r.error.guide)) && !r.html, `直接入力で受け付けないもの（#444）：${x.label}「${x.url}」→ 「${r.error ? r.error.why : '（冊子ができた）'}」／案内「${r.error ? r.error.guide : ''}」`);
+  }
+
+  /* #444：日本語の単語。候補1語は単語 URL と同じ冊子、複数は候補ボタン */
+  for (const x of [{ q: '羊飼い', strong: 'G4166' }, { q: '言葉', strong: 'G3056' }, { q: '詩篇', strong: 'G5568' }]) {
+    const want = normDate(nodeBooklet(['--word', x.strong], 'ja-' + x.strong));
+    const r = await runPdf(browser, base, x.q);
+    ok(!r.error && !r.choices && normDate(r.html) === want, `日本語の単語「${x.q}」：候補1語 → 単語 URL（${x.strong}）と同じ冊子${r.error ? '（' + r.error.why + '）' : ''}`);
+    metrics.push({ id: 'ja-' + x.q, url: x.q, wallMs: r.wall, ...(r.metrics || {}) });
+  }
+  {
+    const r0 = await runPdf(browser, base, '愛する');
+    const lem = r0.choices ? r0.choices.buttons.map((b) => b.lemma) : [];
+    ok(!!r0.choices && lem.join(',') === 'ἀγαπάω,ἀγαπητός,φιλέω' && !r0.html && !r0.error, `日本語の単語「愛する」：画面内に候補ボタン（${r0.choices ? r0.choices.buttons.map((b) => b.label).join('／') : 'なし'}）`);
+    const r = await runPdf(browser, base, '愛する', { choose: 'φιλέω' });
+    const want = normDate(nodeBooklet(['--word', 'G5368'], 'ja-g5368'));
+    ok(!r.error && normDate(r.html) === want, `日本語の単語「愛する」→ 候補「φιλέω」を押すと、φιλέω（G5368）の単語 URL と同じ冊子${r.error ? '（' + r.error.why + '）' : ''}`);
+    metrics.push({ id: 'ja-愛する→φιλέω', url: '愛する', wallMs: r.wall, ...(r.metrics || {}) });
   }
 
   /* 3：受け付けない URL */
