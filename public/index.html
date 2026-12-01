@@ -5847,6 +5847,7 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
 .local-rel-frame .wn.focus text { fill: var(--accent); font-weight: 700; }
 .local-rel-frame .wn.focus .ul { stroke: var(--accent); stroke-width: 2.6; }
 .local-rel-frame .role-svg .wn:hover text { fill: var(--accent); }
+.local-rel-frame .role-svg .wn[data-ref] { cursor: pointer; }   /* #469: 図の中の語はタップで選択できる */
 /* 地図アプリ式コントロール（拡大・縮小・選択語へ戻る）: 枠の右下に固定 */
 .local-rel-controls { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 8px; z-index: 2; }
 .local-rel-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line, #d8d8d8); background: var(--bg, #fff); color: var(--text-main); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); cursor: pointer; display: grid; place-items: center; padding: 0; }

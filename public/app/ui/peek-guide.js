@@ -540,6 +540,28 @@ function _jaSegProceed(segEl, ti) {
     const words = _jaSegVerseWords(book, ch, Number(segEl.dataset.jaV));
     const idx = words.findIndex(w => Number(w.tokenIndex) === Number(ti));
     if (idx < 0) return;
+    _proceedToTokenDetail(book, ch, words, idx, segEl);
+}
+
+/* #469: 「文の中での関係」の図で語をタップしたとき、その語を選択した状態にする。
+   章の生トークン索引（_jaSegTokenIndex）から ref の一致するトークンを探し、
+   本文の語から「詳しく見る」へ進んだときと同じ状態遷移（_proceedToTokenDetail）を行う。
+   見つからない場合（章が未読込など）は何もしない（静寂）。 */
+function _selectTokenByRef(ref) {
+    const parsed = (typeof _flowTreeParseRef === 'function') ? _flowTreeParseRef(ref) : null;
+    if (!parsed) return false;
+    const e = _jaSegTokenIndex.get(parsed.book + ':' + parsed.chapter);
+    if (!e) return false;
+    for (const words of e.wordsByVerse.values()) {
+        const idx = words.findIndex(w => w && w.ref === ref);
+        if (idx >= 0) { _proceedToTokenDetail(parsed.book, parsed.chapter, words, idx, null); return true; }
+    }
+    return false;
+}
+
+/* 節のトークン配列と位置から、語の詳細（第3層）へ進む共通の状態遷移。
+   sourceEl はオンボーディングへ渡すタップ元（無ければ渡さない）。 */
+function _proceedToTokenDetail(book, ch, words, idx, sourceEl) {
     const w = words[idx];
     let analysis = null;
     try { analysis = getAnalysis({ tokens: words }); } catch (_) { analysis = null; }
@@ -604,7 +626,7 @@ function _jaSegProceed(segEl, ti) {
         notifyAppStateChange();
         openMobileVerseView(chip.verse ?? null, words, null, chip.ch != null ? Number(chip.ch) : null);
         openInspectorDetail(chip.greek, chip.rawMorph, chip.ref, chip.lemma);
-        window.App.onboarding?.onWordClicked(segEl);
+        if (sourceEl) window.App.onboarding?.onWordClicked(sourceEl);
         _syncOnboardingActiveFlag();
         return;
     }
@@ -612,7 +634,7 @@ function _jaSegProceed(segEl, ti) {
     AppState.studyOrigin = { surface: _transA, entryPoint: 'wlv' };
     _setStudyTarget(chip.ref, chip.verseId);
     openInspectorDetail(chip.greek, chip.rawMorph, chip.ref, chip.lemma);
-    window.App.onboarding?.onWordClicked(segEl);
+    if (sourceEl) window.App.onboarding?.onWordClicked(sourceEl);
     _syncOnboardingActiveFlag();
 }
 

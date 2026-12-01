@@ -385,6 +385,9 @@ async function _buildLocalRelationFrame(ref) {
     for (const w of words) {
         const g = document.createElementNS(NS, 'g');
         g.setAttribute('class', 'wn' + (w.id === centerId ? ' focus' : ''));
+        /* #469: 図の中の語タップで、その語を選択するための参照（表示には使わない） */
+        const _wMeta = sentence.tokenMeta.get(w.id);
+        if (_wMeta && _wMeta.ref) g.setAttribute('data-ref', _wMeta.ref);
         if (w.text) {
             const ul = document.createElementNS(NS, 'line');
             ul.setAttribute('x1', String(w.x - RoleReadingLayoutL3S.PADX));
@@ -413,6 +416,7 @@ async function _buildLocalRelationFrame(ref) {
     frame._centerU = { x: center.x + center.w / 2 - minX, y: center.y - top };
     _attachPanScroll(frame);
     _attachLocalRelGestures(frame);
+    _attachLocalRelWordTap(frame, ref);
     /* コントロール（拡大・縮小・選択語へ戻る）: 枠の右下に固定（地図アプリ式） */
     const controls = document.createElement('div');
     controls.className = 'local-rel-controls';
@@ -496,6 +500,38 @@ function _attachPanScroll(frame) {
     const end = () => { down = false; frame.classList.remove('dragging'); };
     frame.addEventListener('pointerup', end);
     frame.addEventListener('pointercancel', end);
+}
+
+/* #469: 図の中の語をタップすると、その語を選択した状態にする（本文で語を
+   選んで詳細へ進んだときと同じ結果。局所図はその語を中心に作り直される）。
+   - タップは「短く・ほとんど動かない」押下だけ。ドラッグ（移動量 10px 以上）・
+     長押し（500ms 以上）・ピンチ中／直後は切り替えない。
+   - 選択中の語そのもののタップは何もしない（結果が変わらないため）。
+   - 拡大表示の中でのタップは、拡大表示を閉じてから切り替える
+     （切り替え後の図はパネル内の枠に、新しい語を中心にして出る）。 */
+function _attachLocalRelWordTap(frame, currentRef) {
+    let down = null;
+    frame.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) { down = null; return; }
+        const g = e.target && e.target.closest ? e.target.closest('g.wn[data-ref]') : null;
+        down = g ? { id: e.pointerId, ref: g.getAttribute('data-ref'), x: e.clientX, y: e.clientY, t: Date.now() } : null;
+    });
+    frame.addEventListener('pointermove', e => {
+        if (down && e.pointerId === down.id && Math.hypot(e.clientX - down.x, e.clientY - down.y) >= 10) down = null;
+    });
+    frame.addEventListener('pointercancel', () => { down = null; });
+    frame.addEventListener('pointerup', e => {
+        const d = down; down = null;
+        if (!d || e.pointerId !== d.id) return;
+        if (frame._pinchActive || (frame._lastPinchEnd && Date.now() - frame._lastPinchEnd < 400)) return;
+        if (Date.now() - d.t >= 500) return;
+        if (Math.hypot(e.clientX - d.x, e.clientY - d.y) >= 10) return;
+        if (!d.ref || d.ref === currentRef) return;
+        if (typeof _selectTokenByRef !== 'function') return;
+        const wrap = frame.parentElement;
+        if (wrap && wrap._inOverlay && typeof wrap._closeOverlay === 'function') { wrap._replacedBySelection = true; wrap._closeOverlay(); }
+        _selectTokenByRef(d.ref);
+    });
 }
 
 function _scrollLocalRelTo(frame, u) {
@@ -688,7 +724,9 @@ function _openLocalRelOverlay(wrap) {
     const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
     const finish = () => {
         window.removeEventListener('resize', onResize);
-        if (home.parent) {
+        /* #469: 図の中の語タップで別の語へ切り替えた場合は、パネル側が新しい図を
+           作り直すので、古い枠は元の場所へ戻さない */
+        if (home.parent && !wrap._replacedBySelection) {
             if (home.next && home.next.parentNode === home.parent) home.parent.insertBefore(wrap, home.next);
             else home.parent.appendChild(wrap);
         }
@@ -714,6 +752,7 @@ function _openLocalRelOverlay(wrap) {
         setTimeout(finish, 175);
     };
     document.addEventListener('keydown', onKey, true);
+    wrap._closeOverlay = close;   /* #469: 図の中の語タップで切り替える前に閉じる */
     overlay.addEventListener('pointerdown', e => { if (e.target === overlay || e.target.classList.contains('local-rel-backdrop')) close(); });
     overlay.addEventListener('click', e => {
         const btn = e.target.closest('[data-oact]');
