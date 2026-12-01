@@ -283,7 +283,8 @@
 
   /* 日本語の単語（#444）。rev は reverse-ja.json、igsdIndex は igsd/index.json。
      ① 逆引き辞書の見出しの完全一致（検索画面の逆引きタブ _revMatch の①〜②と同じ：aliases・見出し・stemAliases。④の前方一致はしない）
-     ② 補完：NTSDB の全見出し語の語義ラベルの完全一致（NFC・前後の空白のみ正規化。部分一致・語義の選択はしない）
+     ② 補完：NTSDB の全見出し語の語義ラベルの完全一致（NFC・前後の空白のみ正規化。語義の選択はしない）
+     ③ 補完（#462）：語義ラベルの部分一致。①②の後ろに並べる。照合はラベルだけで、定義文は見ない
      戻り値：{ action:'word', strong, via }（1語）| { choices:[{strong, lemma, via}] }（複数）| 失敗 */
   function resolveJapanese(req, rev, igsdIndex) {
     const q = String(req.word || '').normalize('NFC').trim().replace(/\s+/g, ' ');
@@ -299,6 +300,9 @@
     if (rev && rev.stemAliases && Object.prototype.hasOwnProperty.call(rev.stemAliases, k)) for (const h of rev.stemAliases[k]) if (Object.prototype.hasOwnProperty.call(hw, h) && !heads.includes(h)) heads.push(h);
     for (const h of heads) for (const p of hw[h]) push(p.strong, 'rev');
     for (const e of igsdIndex) for (const s of e.senses || []) if (String(s.label).normalize('NFC').trim() === q) push(e.strong, 'label');
+    /* ③ 語義ラベルの部分一致（#462）。完全一致（①②）の後ろに、見出し語の並び（index 順）で補う。定義文は見ない */
+    /* 入力が書名そのもの（章なし）で完全一致が無いときは部分一致を使わない（「ローマ」→「章を付けてください」の従来の案内を保つ） */
+    if (out.size || !req.book) for (const e of igsdIndex) for (const s of e.senses || []) if (String(s.label).normalize('NFC').includes(q)) push(e.strong, 'label-part');
     const list = [...out.values()];
     if (!list.length) {
       /* 入力が書名そのもの（章なし）のときは、その旨を案内する（旧約の書名は LXX の理由） */
