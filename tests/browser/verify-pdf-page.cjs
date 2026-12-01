@@ -56,10 +56,25 @@ function headersFor(p) {
   }
   return [...h.values()];
 }
+/* 本番（Cloudflare Pages）の _redirects の再現：実在するファイルへのリクエスト（/assets/… や /pdf.html）はそのまま返し、
+   それ以外（/pdf のような拡張子なしの URL を含む）は _redirects の規則を上から順に当てる（最初に当たったものだけ）。
+   本番では末尾の「/* /index.html 200」が /pdf の .html 補完より先に効くため、以前の固定の書き換えでは見逃した（#438 の本番確認）。 */
+function parseRedirects() {
+  return fs.readFileSync(path.join(PUB, '_redirects'), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+    .map((l) => { const [from, to, code] = l.split(/\s+/); return { from, to, code }; });
+}
+const REDIRECTS = parseRedirects();
 function rewrite(p) {
-  if (/^\/(?:ja\/)?search(?:\/.*)?$/.test(p)) return '/search-tool.html';
-  if (p === '/pdf' || p === '/pdf/') return '/pdf.html';
-  if (p === '/search-tool') return '/search-tool.html';
+  const exact = path.join(PUB, p);
+  if (exact.startsWith(PUB) && fs.existsSync(exact) && fs.statSync(exact).isFile()) return p;
+  for (const r of REDIRECTS) {
+    if (!matchPath(r.from, p)) continue;
+    const t = r.to;
+    /* 書き換え先は拡張子なしなら .html を補う（Pages の配信と同じ） */
+    if (fs.existsSync(path.join(PUB, t)) && fs.statSync(path.join(PUB, t)).isFile()) return t;
+    if (fs.existsSync(path.join(PUB, t + '.html'))) return t + '.html';
+    return t;
+  }
   return p;
 }
 function serve() {
@@ -129,6 +144,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
   await page.evaluate(() => { try { localStorage.setItem('app_lang', 'en'); } catch (_) { /* noop */ } });
   const t0 = Date.now();
   await page.goto(base + '/pdf?url=' + encodeURIComponent(url), { waitUntil: 'load' });
+  if ((await page.title()) !== '辞書（PDF）') throw new Error(`/pdf が辞書（PDF）のページを返さない（タイトル「${await page.title()}」）`);
   await page.waitForFunction(() => !!window.__pdfMetrics || !document.getElementById('pdf-error').hidden, null, { timeout, polling: 250 });
   const wall = Date.now() - t0;
   const r = await page.evaluate(() => ({
@@ -149,6 +165,15 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
   const base = 'http://127.0.0.1:' + srv.address().port;
   const browser = await chromium.launch();
   const metrics = [];
+
+  /* 0：/pdf と /pdf/ が pdf.html（タイトル「辞書（PDF）」）を返す（_redirects の順序。本番で index.html が返った不具合の回帰） */
+  for (const u of ['/pdf', '/pdf/', '/pdf?url=x']) {
+    const pg = await browser.newPage();
+    await pg.goto(base + u, { waitUntil: 'domcontentloaded' });
+    const t = await pg.title();
+    ok(t === '辞書（PDF）', `${u} のタイトルが「辞書（PDF）」（${t}）`);
+    await pg.close();
+  }
 
   /* 1・2・5：冊子の一致・ページ数・計測 */
   const CASES = [

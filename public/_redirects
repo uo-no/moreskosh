@@ -4,4 +4,6 @@
 /search /search-tool 200
 /search/ /search-tool 200
 /search/* /search-tool 200
+/pdf /pdf.html 200
+/pdf/ /pdf.html 200
 /* /index.html 200
