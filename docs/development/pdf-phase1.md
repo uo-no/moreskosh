@@ -307,7 +307,7 @@ Change Type：`FEATURE`（既存の /pdf への入口の追加のみ。課金・
 
 | 入口 | 場所 | 規則 |
 | --- | --- | --- |
-| 「この範囲をPDFにする」 | 検索画面 `public/search-tool.html` の結果ヘッダー（件数・内訳の直下、`#pdf-entry`） | 結果が出ていて新約のヒットが1件以上のときだけ表示（ロビー・0件・LXX だけの結果では `hidden`。/pdf が新約のヒットだけを冊子にするため）。押すと現在の検索 URL（言語前置き・クエリ文字列込み。`_syncUrl` が `replaceState` で保っているもの）を `/pdf?url=` に渡す。href は描画時とクリック時の両方で組み直す（フィルタ変更後の URL を取りこぼさない） |
+| 「冊子にする」 | 検索画面 `public/search-tool.html` の結果ヘッダー（件数表示の行の右端、`#pdf-entry`） | 結果が出ていて新約のヒットが1件以上のときだけ表示（ロビー・0件・LXX だけの結果では `hidden`。/pdf が新約のヒットだけを冊子にするため）。押すと現在の検索 URL（言語前置き・クエリ文字列込み。`_syncUrl` が `replaceState` で保っているもの）を `/pdf?url=` に渡す。href は描画時とクリック時の両方で組み直す（フィルタ変更後の URL を取りこぼさない） |
 | 「辞書」 | 本文アプリのサイドバー「ツール」欄（`public/index.html` の `#nav-pdf`） | `/pdf`（入力欄が開く）へ移動。スマホは同じサイドバー（ハンバーガー）から |
 
 - 文言は `search.pdf.make`（ボタン）・`nav.pdfDictionary`（辞書）。JA は HTML 内の既定、EN/ES/SV は `assets/i18n/` に追加（PDF の冊子自体は日本語のみ）

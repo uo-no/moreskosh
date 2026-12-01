@@ -1074,7 +1074,7 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
     display: none;
     /* 検索語・総件数・内訳を1つのグループに（#67）: 1行目＝検索語（左）／総件数（右）、2行目以降＝内訳・注記（左）。
        #result-count は display:contents にして、総件数と内訳を直接 grid 項目として配置する（DOM・件数計算は無変更） */
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: baseline; column-gap: 16px; row-gap: 4px;
     margin-bottom: var(--s-sp-5); padding-bottom: var(--s-sp-3);
     border-bottom: 1px solid var(--s-divider-strong);
@@ -1153,7 +1153,7 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
     display: contents;
 }
 .result-count > .result-count-sub { grid-column: 1 / -1; }
-.pdf-entry { grid-column: 1 / -1; justify-self: start; font-size: var(--s-ts-sm); color: var(--s-accent); text-decoration: none; border-bottom: 1px solid currentColor; padding: 2px 0; }
+.pdf-entry { grid-column: 3; grid-row: 1; justify-self: end; font-size: var(--s-ts-sm); color: var(--s-accent); text-decoration: none; border-bottom: 1px solid currentColor; padding: 2px 0; }
 .pdf-entry:hover { opacity: 0.8; }
 .pdf-entry:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 2px; }
 .pdf-entry[hidden] { display: none; }
@@ -2407,7 +2407,7 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
         <span class="result-query" id="result-query-label"></span>
         <span class="result-count" id="result-count"></span>
         <!-- Phase 3 導線（#465）：新約にヒットがある結果が出ているときだけ表示。押すと現在の検索 URL を /pdf に渡す -->
-        <a class="pdf-entry" id="pdf-entry" href="/pdf" hidden onclick="_pdfEntryHref(this)" data-i18n="search.pdf.make">この範囲をPDFにする</a>
+        <a class="pdf-entry" id="pdf-entry" href="/pdf" hidden onclick="_pdfEntryHref(this)" data-i18n="search.pdf.make">冊子にする</a>
     </div>
 
     <!-- Concept Insight（Phase 4-3）: Concept 発火時のみ表示される知識カード。
