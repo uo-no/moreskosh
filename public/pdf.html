@@ -36,6 +36,11 @@
 .pdf-result .summary { font-size: var(--text-body); color: var(--text-main); }
 .pdf-result .hint { font-size: var(--text-caption); color: var(--text-sub); width: 100%; }
 .pdf-preview { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--bg-panel); height: 70vh; }
+.pdf-choices { border: 1px solid var(--border); border-radius: var(--radius-m); padding: var(--space-md); margin: var(--space-sm) 0 var(--space-md); }
+.pdf-choices .why { margin: 0 0 var(--space-sm); font-size: var(--text-body); color: var(--text-main); line-height: 1.7; }
+.pdf-choices .list { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.pdf-choice { font-family: "Gentium Plus", serif; }
+.pdf-choice .n { font-family: inherit; font-size: var(--text-caption); color: var(--text-sub); margin-left: var(--space-xs); }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -45,18 +50,20 @@
         <a class="btn-back" href="/">← 戻る</a>
         <div class="breadcrumb"><span class="crumb">辞書（PDF）</span></div>
     </div>
-    <p class="pdf-intro">本文・語ページ・検索（Greekn）の URL を貼ると、そこに出る語の小さな辞書（冊子）を作ります。できた冊子は印刷画面から PDF に保存できます。</p>
+    <p class="pdf-intro">本文・語ページ・検索（Greekn）の URL を貼るか、ギリシャ語の単語・Strong 番号を入れると、そこに出る語の小さな辞書（冊子）を作ります。できた冊子は印刷画面から PDF に保存できます。</p>
     <form class="pdf-form" id="pdf-form" autocomplete="off">
         <label for="pdf-url" class="sr-only" style="position:absolute;left:-9999px">URL</label>
-        <input id="pdf-url" type="text" inputmode="url" placeholder="例：moreskosh.com/ROM/1　moreskosh.com/ja/search/羊飼い" spellcheck="false">
+        <input id="pdf-url" type="text" inputmode="url" placeholder="例：λόγος　G3056　moreskosh.com/ROM/1　moreskosh.com/ja/search/羊飼い" spellcheck="false">
         <button class="pdf-btn" id="pdf-go" type="submit">冊子を作る</button>
     </form>
     <ul class="pdf-rules">
         <li>箇所（1章または1節）、単語（語ページ）、検索結果の URL に対応しています。1回に作れるのは章までの分量です。</li>
+        <li>ギリシャ語の単語1語（見出し語の形でも活用形でも）と Strong 番号（G3056・3056）は、そのまま入れられます。その語の全語義を載せた冊子になります。関係・構文・除外などの条件は、検索画面で検索した URL を貼ってください。</li>
         <li>新約のみです。七十人訳（LXX）は含めません。</li>
     </ul>
     <div class="pdf-status" id="pdf-status" role="status" aria-live="polite"></div>
     <div class="pdf-error" id="pdf-error" role="alert" hidden><p class="why" id="pdf-error-why"></p><p class="guide" id="pdf-error-guide"></p></div>
+    <div class="pdf-choices" id="pdf-choices" hidden><p class="why" id="pdf-choices-why"></p><div class="list" id="pdf-choices-list"></div></div>
     <div class="pdf-result" id="pdf-result" hidden>
         <div class="bar">
             <span class="summary" id="pdf-summary"></span>

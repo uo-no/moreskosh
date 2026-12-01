@@ -129,7 +129,7 @@ function nodeBooklet(argv, id) {
   return fs.readFileSync(out + '.html', 'utf8').split('file://' + PUB + '/').join('/');
 }
 
-async function runPdf(browser, base, url, { expectError = false, timeout = 240000 } = {}) {
+async function runPdf(browser, base, url, { expectError = false, timeout = 240000, choose = null } = {}) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   if (NET) {
@@ -145,7 +145,17 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
   const t0 = Date.now();
   await page.goto(base + '/pdf?url=' + encodeURIComponent(url), { waitUntil: 'load' });
   if ((await page.title()) !== '辞書（PDF）') throw new Error(`/pdf が辞書（PDF）のページを返さない（タイトル「${await page.title()}」）`);
-  await page.waitForFunction(() => !!window.__pdfMetrics || !document.getElementById('pdf-error').hidden, null, { timeout, polling: 250 });
+  const settled = () => !!window.__pdfMetrics || !document.getElementById('pdf-error').hidden || !document.getElementById('pdf-choices').hidden;
+  await page.waitForFunction(settled, null, { timeout, polling: 250 });
+  /* #440：活用形の候補ボタン。choose があれば、その見出し語のボタンを押して生成まで待つ */
+  const choices = await page.evaluate(() => (document.getElementById('pdf-choices').hidden ? null : {
+    why: document.getElementById('pdf-choices-why').textContent,
+    buttons: [...document.querySelectorAll('#pdf-choices-list button')].map((b) => ({ lemma: b.firstChild.textContent, label: b.textContent })),
+  }));
+  if (choices && choose) {
+    await page.locator('#pdf-choices-list button', { hasText: choose }).first().click();
+    await page.waitForFunction(() => !!window.__pdfMetrics || !document.getElementById('pdf-error').hidden, null, { timeout, polling: 250 });
+  }
   const wall = Date.now() - t0;
   const r = await page.evaluate(() => ({
     metrics: window.__pdfMetrics,
@@ -157,7 +167,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
     iframes: document.querySelectorAll('iframe').length,
   }));
   await ctx.close();
-  return { ...r, wall, errs };
+  return { ...r, wall, errs, choices };
 }
 
 (async () => {
@@ -200,6 +210,51 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
       ok(p2.pages === c.pages, `${c.id}：ローカルの Noto なし（自前配信の書体のみ）でも ${p2.pages} ページ（サンプル ${c.pages}）`);
     } else console.log(`INFO  ${c.id}：印刷 ${p1.pages} ページ（自前配信の書体のみ ${p2.pages}）`);
     metrics.push({ id: c.id, url: c.url, wallMs: r.wall, ...r.metrics, pages: p1.pages, pagesWebfontsOnly: p2.pages, pdfKB: p1.kb, fontsWebOnly: p2.fonts });
+  }
+
+
+  /* #440：直接入力（単語・Strong 番号） */
+  const wordWant = normDate(nodeBooklet(['--word', 'G3056'], 'direct-g3056'));
+  for (const x of ['λόγος', 'G3056', '3056']) {
+    const r = await runPdf(browser, base, x);
+    ok(!r.error && normDate(r.html) === wordWant, `直接入力「${x}」：単語 URL（G3056）と同じ冊子${r.error ? '（' + r.error.why + '）' : ''}`);
+    ok(r.lang === 'en' && !r.errs.length, `直接入力「${x}」：UI 言語が変わらず、CSP のエラーなし`);
+    metrics.push({ id: 'direct-' + x, url: x, wallMs: r.wall, ...(r.metrics || {}) });
+  }
+  {
+    const r0 = await runPdf(browser, base, 'φιλῶν');
+    const lem = r0.choices ? r0.choices.buttons.map((b) => b.lemma) : [];
+    ok(!!r0.choices && lem.includes('φιλέω') && lem.includes('φίλος') && !r0.html && !r0.error, `直接入力「φιλῶν」：画面内に候補ボタン（${r0.choices ? r0.choices.buttons.map((b) => b.label).join('／') : 'なし'}）`);
+    const r = await runPdf(browser, base, 'φιλῶν', { choose: 'φιλέω' });
+    const want = normDate(nodeBooklet(['--word', 'G5368'], 'direct-g5368'));
+    ok(!r.error && normDate(r.html) === want, `直接入力「φιλῶν」→ 候補「φιλέω」を押すと、そのまま φιλέω（G5368）の冊子ができる${r.error ? '（' + r.error.why + '）' : ''}`);
+    metrics.push({ id: 'direct-φιλῶν→φιλέω', url: 'φιλῶν', wallMs: r.wall, ...(r.metrics || {}) });
+  }
+  {
+    const want = normDate(nodeBooklet(['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p5b-strong-multi.hits.json')], 'direct-g4412'));
+    for (const x of ['G4412', '4412']) {
+      const r = await runPdf(browser, base, x);
+      ok(!r.error && normDate(r.html) === want, `直接入力「${x}」：箇所扱いの形（検索 URL の G4412 と同じ冊子。3 見出し語・該当語義のみ全文）${r.error ? '（' + r.error.why + '）' : ''}`);
+      metrics.push({ id: 'direct-' + x, url: x, wallMs: r.wall, ...(r.metrics || {}) });
+    }
+  }
+  {
+    /* #440 追加指示：候補が1つに定まる活用形は、形の URL（/ja/search/κλητοί）と同じ冊子（冒頭の「κλητοί は κλητός の形です」と入力形の太字） */
+    const want = normDate(nodeBooklet(['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p3-inflected.hits.json')], 'direct-klhtoi'));
+    const r = await runPdf(browser, base, 'κλητοί');
+    ok(!r.error && normDate(r.html) === want, `直接入力「κλητοί」：形の URL（moreskosh.com/ja/search/κλητοί）と同じ冊子${r.error ? '（' + r.error.why + '）' : ''}`);
+    ok(/<p class="fline"><span class="gk" lang="grc">κλητοί<\/span> は <span class="gk" lang="grc">κλητός<\/span> の形です<\/p>/.test(r.html) && /<b>κλητο[ίὶ]<\/b>/.test(r.html), '直接入力「κλητοί」：冒頭に「κλητοί は κλητός の形です」、入力した形（本文では κλητοὶ）が太字');
+    metrics.push({ id: 'direct-κλητοί', url: 'κλητοί', wallMs: r.wall, ...(r.metrics || {}) });
+  }
+  for (const x of [
+    { url: 'Παῦλος', re: /NTSDB に項目がない/, label: 'NTSDB に項目のない語（Παῦλος）' },
+    { url: 'G3972', re: /NTSDB に項目がない/, label: 'NTSDB に項目のない番号（G3972）' },
+    { url: 'G99999', re: /新約に出てこない/, label: '新約に無い番号' },
+    { url: '羊飼い', re: /読み取れません/, label: '日本語の直接入力（条件・日本語は URL から）' },
+    { url: 'πίστις ἐλπίς', re: /単語1語だけ/, label: '2語の直接入力' },
+  ]) {
+    const r = await runPdf(browser, base, x.url);
+    ok(!!r.error && x.re.test(r.error.why) && !!r.error.guide && !r.html, `直接入力で受け付けないもの：${x.label} → 「${r.error ? r.error.why : '（冊子ができた）'}」`);
   }
 
   /* 3：受け付けない URL */

@@ -103,14 +103,42 @@
     $('pdf-go').disabled = true;
     $('pdf-error').hidden = true;
     $('pdf-result').hidden = true;
+    $('pdf-choices').hidden = true;
     M = { start: performance.now(), files: 0, bytes: 0, fetchMs: 0, searchMs: 0, buildMs: 0, renderMs: 0, totalMs: 0 };
     window.__pdfMetrics = null;
     try {
       setStatus('URL を確かめています…');
       const books = await getJson('books.json');
-      const req = R.interpret(input, { originHost: location.hostname, ntBooks: books.NT, otBooks: books.OT || [] });
+      let req = R.interpret(input, { originHost: location.hostname, ntBooks: books.NT, otBooks: books.OT || [] });
       if (!req.ok) { showError(req); return; }
       try { history.replaceState(null, '', '/pdf?url=' + encodeURIComponent(input)); } catch (_) { /* noop */ }
+
+      /* 直接入力（#440）：単語・Strong 番号を見出し語に解決する。1つに定まれば単語 URL と同じ冊子、
+         複数にまたがれば検索 URL と同じ冊子（該当語義のみ全文）、活用形の候補が複数なら画面内のボタンで選ばせる */
+      if (req.kind === 'direct-strong' || req.kind === 'direct-greek') {
+        setStatus('見出し語を確かめています…');
+        const dIndex = await getJson('assets/data/booklet/direct-index.json');
+        let d = R.resolveDirect(req, dIndex);
+        if (!d.ok) { showError(d); return; }
+        if (d.formLookup) {
+          setStatus('活用形として検索画面で引いています…（はじめは本文の読み込みに数十秒かかります）');
+          const ts = performance.now();
+          const r = await runSearch(d.framePath);
+          M.searchMs += performance.now() - ts; // 活用形の引き当て分
+          const a = R.afterFormLookup(r, req);
+          if (!a.ok) { showError(a); return; }
+          if (a.choices) { showChoices(a); return; }
+          /* 候補が1つに定まる活用形（κλητοί → κλητός）：形の URL（/ja/search/<形>）と同じ冊子にする（#440 追加指示）。
+             冒頭に「（形）は（見出し語）の形です」、用例で入力した形を太字。いま引いた検索がその URL の検索そのものなので、結果をそのまま使う。
+             ただし見出し語が NTSDB に無い語（固有名詞など）は、単語・番号の直接入力と同じく理由と案内を出す */
+          const again = R.interpret(a.lemma, {});
+          const chk = again.ok && again.kind === 'direct-greek' ? R.resolveDirect(again, dIndex) : again;
+          if (!chk.ok) { showError(chk); return; }
+          if (chk.formLookup) { showError({ reason: `「${req.word}」の見出し語「${a.lemma}」は新約に見つかりませんでした。`, guide: '新約に出る単語を入れてください。' }); return; }
+          d = Object.assign({}, d, { prefetched: r });
+        }
+        req = d.action === 'word' ? { ok: true, kind: 'word', strong: d.strong } : d;
+      }
 
       setStatus('データを読み込んでいます…');
       const [igsdIndex, senseMap, stats, pn] = await Promise.all([
@@ -135,8 +163,8 @@
       } else {
         setStatus('検索画面で検索しています…（はじめは本文の読み込みに数十秒かかります）');
         const ts = performance.now();
-        const r = await runSearch(req.framePath);
-        M.searchMs = performance.now() - ts;
+        const r = req.prefetched || await runSearch(req.framePath);
+        M.searchMs += performance.now() - ts;
         const res = R.hitsFromSearch(r, req, { igsdIndex, senseMap, maxTokens: stats.maxChapterTokens, maxChapterRef: refJa(books, stats.maxChapterRef) });
         if (!res.ok) { showError(res); return; }
         opts.mode = 'hits';
@@ -178,6 +206,29 @@
     }
   }
   const refJa = (books, ref) => { const m = /^(\S+)\s+(\d+)$/.exec(ref || ''); const b = m && books.NT.find((x) => x.key === m[1]); return b ? `${b.name} ${m[2]}章` : ref; };
+
+  /* 活用形の候補が複数のとき（#440）：候補を画面内のボタンで出し、選ぶとその見出し語で生成に進む（別ページへは送らない）。
+     候補と件数は検索画面の候補提示（_resolveFormToLemma）と同じもの */
+  function showChoices(a) {
+    const box = $('pdf-choices-list');
+    box.textContent = '';
+    $('pdf-choices-why').textContent = `「${a.form}」は複数の見出し語の活用形です。どの語の冊子を作りますか。`;
+    for (const c of a.choices) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pdf-btn sub pdf-choice';
+      b.lang = 'grc';
+      b.textContent = c.lemma;
+      const n = document.createElement('span');
+      n.className = 'n';
+      n.textContent = `（この形は${Number(c.n).toLocaleString('en-US')}件）`;
+      b.appendChild(n);
+      b.addEventListener('click', () => { $('pdf-url').value = c.lemma; generate(c.lemma); });
+      box.appendChild(b);
+    }
+    $('pdf-choices').hidden = false;
+    setStatus('');
+  }
 
   let currentTitle = '';
   function showPreview(out) {
