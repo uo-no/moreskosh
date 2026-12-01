@@ -170,7 +170,8 @@ if (HITS) {
   if (miss.length) { console.error(`STOP: 本文データに無い globalIdx ${miss.length} 件：${miss.slice(0, 5).join(', ')}`); process.exit(2); }
 }
 const refLabel = (t) => (HITS ? `${SV ? SVI['book.' + t.book] : bookByKey.get(t.book).name} ${t.chapter}:${t.verse}` : `${CH}:${t.verse}`);
-const confOf = (t) => (HITS && HITS.conf && HITS.conf[String(t.globalIdx)] != null ? ` <span class="cf">確信度 ${esc(HITS.conf[String(t.globalIdx)])}%</span>` : '');
+/* 用例ごとの確信度は印字しない（ユーザー決定 2026-12-01、キュー #435）。hits.json に conf があっても無視する */
+const confOf = () => '';
 const hereLi = (t) => `<li${HITS ? ' class="lg"' : ''}><span class="ref">${esc(refLabel(t))}</span>${confOf(t)} <span class="gk" lang="grc">${kwic(t)}</span></li>`;
 
 /* ───────── ラベル表（品詞は app/ui/app-shell.js の pos、形態は scripts/build-static-pages.cjs の MORPH.ja と同じ） ───────── */
