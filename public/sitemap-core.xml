@@ -82,4 +82,7 @@
     <xhtml:link rel="alternate" hreflang="sv" href="https://moreskosh.pages.dev/sv/search"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://moreskosh.pages.dev/search"/>
   </url>
+  <url>
+    <loc>https://moreskosh.pages.dev/pdf</loc>
+  </url>
 </urlset>
