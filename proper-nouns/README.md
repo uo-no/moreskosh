@@ -15,7 +15,7 @@
 | `tools/build-pilot-drafts.cjs` | 判断表を本文のトークンに当てて `drafts/` を書く。`--check` で各ドラフトの count 合計＝total を機械確認 |
 | `tools/band-judgments-<帯>.cjs` | 頻度帯ごとの判断表（10-19 / 5-9 / 2-4 / 1。キュー #421〜#424）。書き方は `pilot-judgments.cjs` と同じで、`forms`（variants.ja を確かめる候補の形）を加えた |
 | `tools/build-band-drafts.cjs` | 帯の判断表を本文のトークンに当てて `drafts/` に書く。着手時に帯のレンマ数・トークン数が指示と `target-list.json` に一致するか確認し、合わなければ書かずに止まる。`<帯> --check` で全レンマの count 合計＝total＝本文のトークン数を確認 |
-| `renderings-ja-modern.json` | 新改訳2017・新共同訳の名前の形の裏取り結果（ポポ、2026-11-28）。2訳の本文はリポジトリに無いため、`drafts/` の生成には混ぜず重ね合わせとして保持する。表示への組み込み時に `variants.ja` と形（form）単位で統合する |
+| `renderings-ja-modern.json` | 新改訳2017・新共同訳の名前の形の裏取り結果（ポポ、2026-11-28）。2訳の本文はリポジトリに無いため、`drafts/` の生成には混ぜず重ね合わせとして保持する。`scripts/build-booklet-data.cjs` が生成時に `variants.ja` へ形（form）単位で統合する（既存の並びはそのまま、新しい形だけ後ろに足し、重複は1つに。出典は公開データに含めない。キュー #456） |
 
 ```sh
 node proper-nouns/tools/build-target-list.cjs          # 対象リスト
