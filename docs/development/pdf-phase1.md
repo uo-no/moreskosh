@@ -64,6 +64,10 @@ Greekn（moreskosh.com）の URL を貼ると、そこに出る語の小さな�
 | `tests/browser/verify-pdf-page.cjs` | ブラウザ検証（本番の `_redirects`・`_headers` を再現した配信で /pdf を動かす） |
 | `public/_headers` | 検索画面（`/search-tool`・`/search…`・`/ja/search…`）だけ同じオリジンからの埋め込みを許す（他オリジンは従来どおり拒否） |
 
+### サンプルとの差（ユーザー決定）
+
+- 出典欄に「LXX・教父の裏づけ判定は GLAUx（Alek Keersmaekers, KU Leuven, CC BY-SA 4.0）のコーパスに基づく」の1行を入れる（2026-12-01 ユーザー決定。サンプルには無い行で、「サンプルと同一」より優先）。全モード（箇所・単語・検索）の出典欄の2行目。`scripts/check-booklet-parity.cjs` はこの1行だけを除いてバイト照合し、行が1回あることも確かめる。追加後もページ数は変わらない（ROM 1＝35・ROM 1:1＝2・羊飼い＝1・G4412＝2）
+
 ### 印刷用ビュー
 
 サンプルは Playwright の `page.pdf()`（その環境の Noto Serif CJK JP・Noto Serif、柱は footerTemplate）で印刷していた。ブラウザの印刷では同じものが無いので、

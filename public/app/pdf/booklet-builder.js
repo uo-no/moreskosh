@@ -37,6 +37,8 @@
 
   const LINK_HOST = 'moreskosh.com'; // 語ページへのリンク（https://moreskosh.com/ja/word/G…/）
   const LANG = 'ja';
+  /* 出典欄の GLAUx の行（ユーザー決定 2026-12-01。文言は指示どおり） */
+  const CREDIT_GLAUX = 'LXX・教父の裏づけ判定は GLAUx（Alek Keersmaekers, KU Leuven, CC BY-SA 4.0）のコーパスに基づく';
 
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const nfc = (s) => String(s).normalize('NFC');
@@ -284,6 +286,9 @@
 
     const CREDITS = [
       '語義：NTSDB（New Testament Sense Database、本プロジェクト作成）。語義の確定は Abbott-Smith と用例分析を基礎とし、判断の分かれる箇所では BDAG を参照して照合した。語義ラベルと定義はすべて本プロジェクトの独自記述で、BDAG の本文は含まない。',
+      /* ユーザー決定（2026-12-01、#438 の追加指示）：根拠タグ（新約・LXX／新約・使徒教父 等）の判定の出典。組版サンプルには無い行で、
+         「サンプルと同一」より優先する。scripts/check-booklet-parity.cjs はこの行だけを差として照合する */
+      CREDIT_GLAUX,
       'ギリシャ語本文・形態：SBLGNT（© SBL / Faithlife、CC BY 4.0）／MACULA Greek（© Biblica, Inc.、CC BY 4.0）に基づく派生データ',
       '書体：Noto Serif CJK JP・Noto Serif（SIL Open Font License 1.1）',
     ];
@@ -446,5 +451,5 @@ ${CREDITS.map((c) => `<li>${esc(c)}</li>`).join('\n')}
       .replace('</style>', extra + '</style>');
   }
 
-  return { plan, render, loose, BookletError, LINK_HOST, POS, withPrintView };
+  return { plan, render, loose, BookletError, LINK_HOST, POS, withPrintView, CREDIT_GLAUX };
 });

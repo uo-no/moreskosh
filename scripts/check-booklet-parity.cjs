@@ -2,6 +2,7 @@
 /**
  * check-booklet-parity.cjs — /pdf の冊子（キュー #438）が組版サンプルと同じものを組むかの照合
  *
+ * 出典欄の GLAUx の行（ユーザー決定 2026-12-01、#438 の追加指示）はサンプルに無いので、その1行だけを除いて比べる。
  * 1. 範囲モード：ROM 1:1・ROM 1 を、組版サンプル生成器（scripts/build-ngsd-pdf-sample.cjs）と /pdf の組版部品
  *    （public/app/pdf/booklet-builder.js）の両方で同じデータ・同じ生成日から組み、HTML をバイト単位で比べる。
  * 2. 検索モード：docs/samples/ngsd-pdf/patterns/ の 11 パターンについて、
@@ -26,6 +27,15 @@ const DATE = '2026-11-28';
 require(path.join(PUB, 'app/pdf/pdf-request.js'));
 const R = globalThis.PdfRequest;
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+require(path.join(PUB, 'app/pdf/booklet-builder.js'));
+/* 出典欄の GLAUx の行（ユーザー決定 2026-12-01）はサンプルに無い。組版部品の出力からこの1行だけを除いて照合し、
+   その行が出典欄にちょうど1回あることも確かめる */
+const GLAUX_LI = '<li>' + globalThis.BookletBuilder.CREDIT_GLAUX + '</li>\n';
+function sameAsSample(samplePath, bookletPath) {
+  const s = fs.readFileSync(samplePath, 'utf8'), b = fs.readFileSync(bookletPath, 'utf8');
+  const n = b.split(GLAUX_LI).length - 1;
+  return n === 1 && /<h2>出典<\/h2>\n<ul>\n<li>語義：[^\n]*<\/li>\n<li>LXX・教父の裏づけ判定は GLAUx/.test(b) && b.replace(GLAUX_LI, '') === s;
+}
 
 let fail = 0;
 const ok = (cond, label) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${label}`); if (!cond) fail++; };
@@ -35,7 +45,7 @@ const run = (script, a) => execFileSync('node', [path.join(__dirname, script), .
 for (const [range, id] of [['ROM 1:1', 'rom-1-1'], ['ROM 1', 'rom-1']]) {
   run('build-ngsd-pdf-sample.cjs', ['--range', range, '--out', path.join(TMP, 's-' + id), '--date', DATE, '--no-pdf']);
   run('build-booklet.cjs', ['--range', range, '--out', path.join(TMP, 'b-' + id), '--date', DATE]);
-  ok(fs.readFileSync(path.join(TMP, 's-' + id + '.html')).equals(fs.readFileSync(path.join(TMP, 'b-' + id + '.html'))), `範囲 ${range}：サンプル生成器と組版部品の HTML がバイト単位で同一`);
+  ok(sameAsSample(path.join(TMP, 's-' + id + '.html'), path.join(TMP, 'b-' + id + '.html')), `範囲 ${range}：サンプル生成器と組版部品の HTML がバイト単位で同一（出典欄の GLAUx の1行を除く。その行は1回ある）`);
 }
 
 /* 2. 検索モード */
@@ -74,7 +84,7 @@ for (const s of summary) {
   fs.writeFileSync(hf, JSON.stringify(got.hits));
   run('build-ngsd-pdf-sample.cjs', ['--hits', hf, '--out', path.join(TMP, 's-' + s.id), '--date', DATE, '--no-pdf']);
   run('build-booklet.cjs', ['--hits', hf, '--out', path.join(TMP, 'b-' + s.id), '--date', DATE]);
-  ok(fs.readFileSync(path.join(TMP, 's-' + s.id + '.html')).equals(fs.readFileSync(path.join(TMP, 'b-' + s.id + '.html'))), `${s.id}：サンプル生成器と組版部品の HTML がバイト単位で同一`);
+  ok(sameAsSample(path.join(TMP, 's-' + s.id + '.html'), path.join(TMP, 'b-' + s.id + '.html')), `${s.id}：サンプル生成器と組版部品の HTML がバイト単位で同一（出典欄の GLAUx の1行を除く。その行は1回ある）`);
 }
 
 /* 3. 印刷用ビュー：追加部分を除けば通常の HTML と同じ */
