@@ -11,6 +11,7 @@
  *   3. 受け付けない URL で、理由と案内が出る
  *   4. 検索画面を開いても UI 言語（localStorage の app_lang）が変わらない
  *   5. 生成時間・取得ファイル数・転送量（未圧縮の文字数）
+ *   7. 代表例（#445）：単語・直接入力・検索の冊子は全文の語義ごとに代表例が1つ（語義ブロックの数＝代表例の数）、箇所の冊子には付かない
  *   6. 直接入力（#440：ギリシャ語の単語・Strong 番号、#444：文字で打った箇所・日本語の単語）の冊子が、URL・Node の組版部品と同じ／理由が出る
  *
  * 実行：node tests/browser/verify-pdf-page.cjs [--out <dir>]（PDF・HTML・計測 JSON を書く。既定は一時ディレクトリ）
@@ -113,6 +114,10 @@ function serve() {
 let fail = 0;
 const results = [];
 const ok = (cond, label, extra) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${label}`); if (!cond) fail++; results.push({ pass: !!cond, label, ...(extra || {}) }); };
+/* #445：代表例の数。ex：true なら全文の語義（<span class="sn">）ごとに1つ、false なら0 */
+const exCount = (html) => ({ sn: (html.match(/<span class="sn">/g) || []).length, ex: (html.match(/<p class="ex">/g) || []).length });
+const exOk = (html, want) => { const c = exCount(html); return want ? c.sn > 0 && c.ex === c.sn : c.ex === 0 && !/\.ex \{/.test(html); };
+const exLabel = (html, want) => { const c = exCount(html); return want ? `代表例：全文の語義 ${c.sn}・代表例 ${c.ex}` : `代表例なし（${c.ex}）`; };
 const normDate = (s) => s.replace(/<dt>生成日<\/dt><dd>\d{4}-\d{2}-\d{2}<\/dd>/, '<dt>生成日</dt><dd>DATE</dd>');
 
 /* 同じ HTML を Chromium で印刷してページ数を数える（ブラウザの「印刷 → PDF に保存」と同じ印刷経路：CSS の @page と柱） */
@@ -211,11 +216,13 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
 
   /* 1・2・5：冊子の一致・ページ数・計測 */
   const CASES = [
-    { id: 'rom-1-1', url: 'moreskosh.com/ROM/1/1', node: ['--range', 'ROM 1:1'], pages: 2 },
-    { id: 'rom-1', url: 'https://moreskosh.com/ja/ROM/1', node: ['--range', 'ROM 1'], pages: 35 },
-    { id: 'p1b-japanese-rev', url: 'https://moreskosh.com/ja/search/羊飼い', node: ['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p1b-japanese-rev.hits.json')], pages: 1 },
-    { id: 'p5b-strong-multi', url: 'https://moreskosh.com/ja/search/G4412', node: ['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p5b-strong-multi.hits.json')], pages: 2 },
-    { id: 'word-g3056', url: 'https://moreskosh.com/ja/word/G3056/', node: ['--word', 'G3056'], pages: null },
+    { id: 'rom-1-1', url: 'moreskosh.com/ROM/1/1', node: ['--range', 'ROM 1:1'], pages: 2, ex: false },
+    { id: 'rom-1', url: 'https://moreskosh.com/ja/ROM/1', node: ['--range', 'ROM 1'], pages: 35, ex: false },
+    { id: 'p1b-japanese-rev', url: 'https://moreskosh.com/ja/search/羊飼い', node: ['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p1b-japanese-rev.hits.json')], pages: 1, ex: true },
+    { id: 'p5b-strong-multi', url: 'https://moreskosh.com/ja/search/G4412', node: ['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p5b-strong-multi.hits.json')], pages: 2, ex: true },
+    /* #445：代表例を足した後の実測（λόγος 全7語義＝1 ページ、κατά 全14語義＝2 ページ） */
+    { id: 'word-g3056', url: 'https://moreskosh.com/ja/word/G3056/', node: ['--word', 'G3056'], pages: 1, ex: true },
+    { id: 'word-g2596', url: 'https://moreskosh.com/ja/word/G2596/', node: ['--word', 'G2596'], pages: 2, ex: true },
   ];
   /* 計測のため、検索は2回目（検索画面の本文がキャッシュされた状態ではなく、毎回新しいコンテキスト＝初回相当）で測る */
   for (const c of CASES) {
@@ -224,6 +231,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
     fs.writeFileSync(path.join(OUT, 'browser-' + c.id + '.html'), r.html);
     const want = nodeBooklet(c.node, c.id);
     ok(normDate(r.html) === normDate(want), `${c.id}：ブラウザの冊子 HTML が Node の組版部品（印刷用ビュー）と同一（生成日を除く）`);
+    ok(exOk(r.html, c.ex), `${c.id}：${exLabel(r.html, c.ex)}`);
     ok(!r.errs.length, `${c.id}：CSP・埋め込みのエラーなし${r.errs.length ? '（' + r.errs.join(' / ') + '）' : ''}`);
     ok(r.lang === 'en', `${c.id}：UI 言語（app_lang）が変わらない（${r.lang}）`);
     ok(r.printEnabled && r.iframes === 1, `${c.id}：印刷ボタンが使え、検索用の隠し iframe は残らない（iframe ${r.iframes}）`);
@@ -242,6 +250,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
   for (const x of ['λόγος', 'G3056', '3056']) {
     const r = await runPdf(browser, base, x);
     ok(!r.error && normDate(r.html) === wordWant, `直接入力「${x}」：単語 URL（G3056）と同じ冊子${r.error ? '（' + r.error.why + '）' : ''}`);
+    ok(exOk(r.html, true), `直接入力「${x}」：${exLabel(r.html, true)}`);
     ok(r.lang === 'en' && !r.errs.length, `直接入力「${x}」：UI 言語が変わらず、CSP のエラーなし`);
     metrics.push({ id: 'direct-' + x, url: x, wallMs: r.wall, ...(r.metrics || {}) });
   }
@@ -259,6 +268,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
     for (const x of ['G4412', '4412']) {
       const r = await runPdf(browser, base, x);
       ok(!r.error && normDate(r.html) === want, `直接入力「${x}」：箇所扱いの形（検索 URL の G4412 と同じ冊子。3 見出し語・該当語義のみ全文）${r.error ? '（' + r.error.why + '）' : ''}`);
+      ok(exOk(r.html, true), `直接入力「${x}」：${exLabel(r.html, true)}`);
       metrics.push({ id: 'direct-' + x, url: x, wallMs: r.wall, ...(r.metrics || {}) });
     }
   }
@@ -267,6 +277,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
     const want = normDate(nodeBooklet(['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p3-inflected.hits.json')], 'direct-klhtoi'));
     const r = await runPdf(browser, base, 'κλητοί');
     ok(!r.error && normDate(r.html) === want, `直接入力「κλητοί」：形の URL（moreskosh.com/ja/search/κλητοί）と同じ冊子${r.error ? '（' + r.error.why + '）' : ''}`);
+    ok(exOk(r.html, true), `直接入力「κλητοί」：${exLabel(r.html, true)}`);
     ok(/<p class="fline"><span class="gk" lang="grc">κλητοί<\/span> は <span class="gk" lang="grc">κλητός<\/span> の形です<\/p>/.test(r.html) && /<b>κλητο[ίὶ]<\/b>/.test(r.html), '直接入力「κλητοί」：冒頭に「κλητοί は κλητός の形です」、入力した形（本文では κλητοὶ）が太字');
     metrics.push({ id: 'direct-κλητοί', url: 'κλητοί', wallMs: r.wall, ...(r.metrics || {}) });
   }
@@ -288,6 +299,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
       const r = await runPdf(browser, base, x);
       ok(!r.error && normDate(r.html) === want11, `箇所の直接入力「${x}」：箇所 URL（moreskosh.com/ROM/1/1）と同じ冊子${r.error ? '（' + r.error.why + '）' : ''}`);
       ok(r.lang === 'en' && !r.errs.length, `箇所の直接入力「${x}」：UI 言語が変わらず、CSP のエラーなし`);
+      ok(exOk(r.html, false), `箇所の直接入力「${x}」：${exLabel(r.html, false)}`);
       metrics.push({ id: 'ref-' + x, url: x, wallMs: r.wall, ...(r.metrics || {}) });
     }
     const want1 = normDate(nodeBooklet(['--range', 'ROM 1'], 'ref-rom-1'));
@@ -321,6 +333,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
     const want = normDate(nodeBooklet(['--word', x.strong], 'ja-' + x.strong));
     const r = await runPdf(browser, base, x.q);
     ok(!r.error && !r.choices && normDate(r.html) === want, `日本語の単語「${x.q}」：候補1語 → 単語 URL（${x.strong}）と同じ冊子${r.error ? '（' + r.error.why + '）' : ''}`);
+    ok(exOk(r.html, true), `日本語の単語「${x.q}」：${exLabel(r.html, true)}`);
     metrics.push({ id: 'ja-' + x.q, url: x.q, wallMs: r.wall, ...(r.metrics || {}) });
   }
   {
@@ -353,7 +366,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
   srv.close();
   fs.writeFileSync(path.join(OUT, 'metrics.json'), JSON.stringify({ metrics, results }, null, 1));
   console.log('\n計測（ms・未圧縮の文字数）');
-  for (const m of metrics) console.log(`${m.id}: 全体 ${Math.round(m.totalMs)}（検索 ${Math.round(m.searchMs)}・取得 ${Math.round(m.fetchMs)}・組版 ${Math.round(m.buildMs)}・表示 ${Math.round(m.renderMs)}）／取得 ${m.files} ファイル・${(m.bytes / 1e6).toFixed(2)} M 文字${m.chapters ? `・本文 ${m.chapters} 章` : ''}／見出し語 ${m.headwords}／${m.pages} ページ・PDF ${m.pdfKB} KB`);
+  for (const m of metrics) console.log(`${m.id}: 全体 ${Math.round(m.totalMs)}（検索 ${Math.round(m.searchMs)}・取得 ${Math.round(m.fetchMs)}・組版 ${Math.round(m.buildMs)}・表示 ${Math.round(m.renderMs)}）／取得 ${m.files} ファイル・${(m.bytes / 1e6).toFixed(2)} M 文字${m.chapters ? `・本文 ${m.chapters} 章` : ''}${m.exChapters ? `・代表例の章 ${m.exChapters}` : ''}／見出し語 ${m.headwords}／${m.pages} ページ・PDF ${m.pdfKB} KB`);
   console.log(`\n出力：${OUT}`);
   console.log(fail ? `\nVERIFY: FAIL（${fail} 件）` : '\nVERIFY: PASS');
   process.exit(fail ? 1 : 0);

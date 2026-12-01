@@ -11,6 +11,8 @@
  *
  * 使い方（2段階。plan が要る語義ファイルを示し、呼び出し側が読み込んでから render する）：
  *   const plan = BookletBuilder.plan(opts, D);       // plan.needLemmas：読み込むべき NTSDB の見出し語（Strong）
+ *   const chs  = BookletBuilder.planExamples(plan, D); // #445：単語・ヒット冊子の代表例を選ぶ（D.lemma・D.verseIndex が要る）。
+ *                                                     // chs：読み込むべき本文の章 [[書, 章]…]。そのトークンを D.exTokens に置く
  *   const out  = BookletBuilder.render(plan, D);     // out.html：冊子の HTML 文書
  *
  * opts：
@@ -28,6 +30,7 @@
  *   translit(s) → 翻字、
  *   mode 'range'：chTokens（bible_data/nt/<BOOK>/<ch>.json）
  *   mode 'hits'：tokens（ヒットのある章の bible_data トークンを並べたもの。KWIC の節と globalIdx の引き当てに使う）
+ *   mode 'word'・'hits'（#445 代表例）：verseIndex（booklet/nt-verses.json）、exTokens（planExamples が返した章の bible_data トークン）
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -75,6 +78,121 @@
     return lxx && fa ? '新約・LXX・使徒教父' : lxx ? '新約・LXX' : fa ? '新約・使徒教父' : '新約のみ';
   }
   const tagHtml = (data, s) => { const t = tagText(data, s); return t ? ` <span class="tg" data-sense="${esc(data.strong)}:${esc(s.id)}">${esc(t)}</span>` : ''; };
+
+  /* 用例の1語の組み立て（KWIC と代表例で共通）：NFC の語形＋後続の句読点 */
+  const tokText = (t) => nfc(t.text) + (t.after || '');
+
+  /* ───────── 代表例（キュー #445、ユーザー決定 2026-12-01） ─────────
+     規則はここにだけ書く（/pdf の画面・scripts/build-booklet.cjs・組版サンプル生成器・scripts/build-booklet-data.cjs が同じ関数を使う）。
+     - 対象：全文で載せる語義（単語中心形の全語義、検索から〈ヒット冊子〉で全文になる語義）。箇所中心形（range）には付けない
+     - 候補：その語義に sense-map-gi で割り当てられた新約の用例（globalIdx）の節。未決定（lemmas の unresolved）は sense-map-gi に入らない
+     - 選び方：節本文の字数が最も短い節。同じ字数なら新約の書（books.json の順）・章・節の順で最初の節
+     - 節本文：その節のトークンを本文の順に「NFC の語形＋after（句読点）」とし、半角空白1つで連結した文字列（用例行の組み立てと同じ）。
+       字数はその文字列の Unicode コードポイント数（空白・句読点を含む）
+     - 表示：箇所（書名 章:節）とその節のギリシャ語本文の全文。その語義が割り当てられた語（globalIdx が指すトークン）をすべて太字。
+       日本語訳・要約は付けない（L-0）。割り当ての無い語義は何も出さない（静寂） */
+  const verseText = (toks) => toks.map(tokText).join(' ');
+  const verseLen = (toks) => [...verseText(toks)].length;
+  const EX_CSS = `.ex { margin-top: 0.6mm !important; font-size: 8.6pt; line-height: 1.45; break-inside: avoid-column; }
+.ex .ref { font-size: 7pt; color: var(--accent); font-family: "Noto Serif CJK JP", serif; margin-right: 1.4mm; }
+`;
+  const EX_HOWTO = '各語義の「代表例」は、その語義が割り当てられた新約の用例のうち節の本文（空白・句読点を含む字数）が最も短い節で、同じ字数なら新約の書・章・節の順で最初の節です。その語義が割り当てられた語を太字にしています。';
+
+  /* 新約の節の索引：[書, 章, 節, 先頭の globalIdx, 節本文の字数]（新約の書・章・節の順）。
+     chapterTokens(書, 章) → その章の bible_data トークン。節の globalIdx が連続していなければ停止する */
+  function buildVerseIndex(books, chapterTokens) {
+    const verses = [];
+    let next = null;
+    for (const b of books) {
+      for (let c = 1; c <= b.chapters; c++) {
+        let cur = null;
+        const flush = () => { if (cur) verses.push([b.key, c, cur.v, cur.gi, verseLen(cur.toks)]); };
+        for (const t of chapterTokens(b.key, c)) {
+          const gi = Number(t.globalIdx), v = Number(t.verse);
+          if (next !== null && gi !== next) stop(`globalIdx が連続していない：${verseKey(t)}（${gi}、期待 ${next}）`);
+          next = gi + 1;
+          if (!cur || cur.v !== v) {
+            flush();
+            if (cur && v <= cur.v) stop(`節の順が想定外：${verseKey(t)}`);
+            cur = { v, gi, toks: [] };
+          }
+          cur.toks.push(t);
+        }
+        flush();
+      }
+    }
+    return { verses, ntTokens: next };
+  }
+
+  /* 語義（"G3056:1" の形）ごとに代表例を選ぶ。→ Map(語義 → { key, book, ch, verse, len, gis[] } | null) */
+  function pickExamples(keys, senseMap, verseIndex, books) {
+    const out = new Map(keys.map((k) => [k, null]));
+    if (!keys.length) return out;
+    const V = verseIndex.verses;
+    const order = new Map(books.map((b, i) => [b.key, i]));
+    const byKey = new Map(keys.map((k) => [k, new Map()])); // 語義 → Map(節の番号 → [globalIdx])
+    const vOf = (gi) => { // gi を含む節（先頭の globalIdx が gi 以下で最大のもの）
+      let lo = 0, hi = V.length - 1;
+      if (!(gi >= V[0][3] && gi < verseIndex.ntTokens)) stop(`節の索引に無い globalIdx：${gi}`);
+      while (lo < hi) { const m2 = (lo + hi + 1) >> 1; if (V[m2][3] <= gi) lo = m2; else hi = m2 - 1; }
+      return lo;
+    };
+    for (const gi of Object.keys(senseMap)) {
+      const m = byKey.get(senseMap[gi]);
+      if (!m) continue;
+      const vi = vOf(Number(gi));
+      if (!m.has(vi)) m.set(vi, []);
+      m.get(vi).push(Number(gi));
+    }
+    const cmp = (a, b) => V[a][4] - V[b][4] || order.get(V[a][0]) - order.get(V[b][0]) || V[a][1] - V[b][1] || V[a][2] - V[b][2];
+    for (const [k, m] of byKey) {
+      if (!m.size) continue; // 用例なし：何も出さない
+      const best = [...m.keys()].sort(cmp)[0];
+      const [book, ch, verse, , len] = V[best];
+      out.set(k, { key: k, book, ch, verse, len, gis: m.get(best).sort((a, b) => a - b) });
+    }
+    return out;
+  }
+
+  /* 代表例の1行。toks はその節のトークン（本文の順）。索引の字数と本文が食い違えば停止する（索引の作り直し漏れ） */
+  function exampleHtml(pick, toks, bookName) {
+    if (!pick) return '';
+    if (!toks || !toks.length) stop(`代表例の節の本文が読み込まれていない：${pick.book} ${pick.ch}:${pick.verse}`);
+    if (verseLen(toks) !== pick.len) stop(`代表例の節の字数が索引と食い違う：${pick.book} ${pick.ch}:${pick.verse}（本文 ${verseLen(toks)}、索引 ${pick.len}）`);
+    const bold = new Set(pick.gis);
+    if (toks.filter((u) => bold.has(Number(u.globalIdx))).length !== bold.size) stop(`代表例の該当語が節に無い：${pick.key} ${pick.book} ${pick.ch}:${pick.verse}`);
+    const gk = toks.map((u) => (bold.has(Number(u.globalIdx)) ? `<b>${esc(tokText(u))}</b>` : esc(tokText(u)))).join(' ');
+    return `<p class="ex"><span class="k">代表例</span><span class="ref">${esc(bookName)} ${esc(pick.ch)}:${esc(pick.verse)}</span> <span class="gk" lang="grc">${gk}</span></p>`;
+  }
+
+  /* 全文で載せる語義（中心の語義）：範囲モードは番号順。ヒットはヒット件数の多い順（同数は番号順）。全語義は番号順。
+     語義ラベル一致（revSenses）の語義を先に置く */
+  const revOf = (REV, strong) => REV.filter((r) => r.strong === strong).map((r) => r.sense).sort((a, b) => Number(a) - Number(b));
+  function centralOf(P, e, data) {
+    const hitN = (sid) => e.toks.filter((x) => x.sense === sid).length;
+    const revIds = P.HITS ? revOf(P.REV, e.strong) : [];
+    return P.ALL_SENSES ? data.senses.map((x) => String(x.id))
+      : [...new Set([...revIds, ...[...new Set(e.toks.map((x) => x.sense))].sort((a, b) => (P.HITS ? hitN(b) - hitN(a) : 0) || Number(a) - Number(b))])];
+  }
+
+  /* 代表例の計画（plan と render の間に呼ぶ。語義ファイル D.lemma と節の索引 D.verseIndex が要る）。
+     P.examples に選んだ代表例を置き、読み込むべき本文の章 [[書, 章], …]（新約の順）を返す。呼び出し側はその章のトークンを D.exTokens に置く */
+  function planExamples(P, D) {
+    if (!P.EX) { P.examples = null; return []; }
+    if (!D.verseIndex) stop('節の索引（booklet/nt-verses.json）が読み込まれていない');
+    const keys = [];
+    for (const e of P.list) {
+      if (!e.ngsd) continue;
+      const data = D.lemma(e.strong);
+      if (!data) stop('語義ファイルが読み込まれていない：' + e.strong);
+      for (const sid of centralOf(P, e, data)) keys.push(`${e.strong}:${sid}`);
+    }
+    P.examples = pickExamples(keys, D.senseMap, D.verseIndex, D.books);
+    const need = new Map();
+    for (const p of P.examples.values()) if (p) need.set(p.book + ' ' + p.ch, [p.book, p.ch]);
+    const order = new Map(D.books.map((b, i) => [b.key, i]));
+    return [...need.values()].sort((a, b) => order.get(a[0]) - order.get(b[0]) || a[1] - b[1]);
+  }
 
   /* ───────── 計画：範囲・ヒットの語を見出し語に寄せ、収録順を決める ───────── */
   function plan(opts, D) {
@@ -155,6 +273,7 @@
 
     return {
       opts, MODE, HITS, REV, ALL_SENSES, NO_HERE: MODE === 'word',
+      EX: MODE !== 'range', // #445：代表例を付けるか（箇所中心形には付けない）
       BOOK, CH, V1, V2, rangeJa, rangeTokens, byVerse, list, bookByKey, igsdByStrong,
       needLemmas: list.filter((e) => e.ngsd).map((e) => e.strong),
     };
@@ -162,7 +281,7 @@
 
   /* ───────── 組版 ───────── */
   function render(P, D) {
-    const { HITS, REV, ALL_SENSES, NO_HERE, MODE, CH, rangeJa, rangeTokens, byVerse, list, bookByKey, igsdByStrong } = P;
+    const { HITS, REV, ALL_SENSES, NO_HERE, MODE, CH, rangeJa, rangeTokens, byVerse, list, bookByKey, igsdByStrong, EX } = P;
     const WORD = MODE === 'word';
     const DATE = P.opts.date;
     const translit = D.translit;
@@ -170,14 +289,20 @@
     const omitted = { noNgsd: [], noDef: [] };
     const counts = D.stats.counts;
 
-    const revBy = (strong) => REV.filter((r) => r.strong === strong).map((r) => r.sense).sort((a, b) => Number(a) - Number(b));
+    /* #445：代表例（planExamples で選んだもの）。本文は D.exTokens（選んだ節の章） */
+    if (EX && !P.examples) stop('代表例が計画されていない（planExamples を render の前に呼ぶ）');
+    const exByVerse = new Map();
+    if (EX) for (const t of (D.exTokens || [])) { const vk = verseKey(t); if (!exByVerse.has(vk)) exByVerse.set(vk, []); exByVerse.get(vk).push(t); }
+    const exHtml = (strong, sid) => {
+      const p = P.examples.get(`${strong}:${sid}`);
+      return p ? exampleHtml(p, exByVerse.get(`${p.book} ${p.ch}:${p.verse}`), bookByKey.get(p.book).name) : '';
+    };
     const refLabel = (t) => (HITS && !WORD ? `${bookByKey.get(t.book).name} ${t.chapter}:${t.verse}` : `${CH}:${t.verse}`);
     /* 用例ごとの確信度は印字しない（ユーザー決定 2026-12-01、キュー #435） */
     const confOf = () => '';
     const refJa = (r) => { const x = /^(\S+)\s+(.+)$/.exec(r); const b = x && bookByKey.get(x[1]); return b ? `${b.name} ${x[2]}` : r; };
 
     /* KWIC（その箇所の用例：節の中の語を前後5語で示す） */
-    const tokText = (t) => nfc(t.text) + (t.after || '');
     const BOLD_GIS = HITS && Array.isArray(HITS.boldGis) ? new Set(HITS.boldGis.map(Number)) : null;
     function kwic(t) {
       const vs = byVerse.get(verseKey(t));
@@ -242,18 +367,15 @@
         const strongs = (idx.strongs || [e.strong]).filter((s) => s !== e.strong);
         h.push(`<div class="hw"><span class="gk lemma" lang="grc">${esc(e.lemma)}</span> <span class="tr">${esc(tr)}</span> <span class="meta">${esc(e.strong)}${strongs.length ? `（${esc(strongs.join('・'))} を含む）` : ''}　<span class="nw">${pos ? esc(pos) + '　' : ''}${`新約 ${num(idx.total)}回`}</span></span></div>`);
 
-        /* 中心の語義：範囲モードは番号順。ヒットはヒット件数の多い順（同数は番号順）。全語義は番号順 */
-        const hitN = (sid) => e.toks.filter((x) => x.sense === sid).length;
-        const revIds = HITS ? revBy(e.strong) : [];
-        const central = ALL_SENSES ? data.senses.map((x) => String(x.id))
-          : [...new Set([...revIds, ...[...new Set(e.toks.map((x) => x.sense))].sort((a, b) => (HITS ? hitN(b) - hitN(a) : 0) || Number(a) - Number(b))])];
+        /* 中心の語義（全文で載せる語義）：centralOf */
+        const central = centralOf(P, e, data);
         for (const sid of central) {
           const s = data.senses.find((x) => String(x.id) === sid);
           const cnt = idx.senses.find((x) => String(x.id) === sid).count;
           if (!s.def) omitted.noDef.push(`${e.strong}:${sid}`);
           const here = NO_HERE ? [] : e.toks.filter((x) => x.sense === sid);
           h.push(`<div class="cs"><p class="cl"><span class="sn">${esc(sid)}</span><span class="lb">${esc(s.label)}</span> <span class="cnt">${`新約 ${num(cnt)}回`}</span>${tagHtml(data, s)}</p>` +
-            (s.def ? `<p class="df">${esc(s.def)}</p>` : '') +
+            (s.def ? `<p class="df">${esc(s.def)}</p>` : '') + (EX ? exHtml(e.strong, sid) : '') +
             (here.length ? `<ul class="here">${here.map((x) => hereLi(x.t)).join('')}</ul>` : '') + '</div>');
         }
         const others = data.senses.filter((s) => !central.includes(String(s.id)));
@@ -301,10 +423,10 @@
       : HITS ? `<dt>検索</dt><dd class="q">${esc(HITS.url)}</dd>
 <dt>ヒット</dt><dd>新約 ${num(rangeTokens.length)}語${HITS.note ? `（${esc(HITS.note)}）` : ''}${HITS.revCount ? `　語義ラベル一致 ${num(HITS.revCount.senses)}語義（${num(HITS.revCount.headwords)}見出し語）` : ''}</dd>` : `<dt>範囲</dt><dd>${esc(rangeJa)}（${num(rangeTokens.length)}語）</dd>`;
     const howto1 = WORD
-      ? '一つの見出し語なので、その語の<b>全語義を全文で</b>、番号・ラベル・新約での件数・定義とともに載せています。語義の後にフレーズを置いています。本文の用例と形はこの単語中心形には載せていません。項目の下のリンク先（語ページ）にあります。'
+      ? '一つの見出し語なので、その語の<b>全語義を全文で</b>、番号・ラベル・新約での件数・定義・代表例とともに載せています。語義の後にフレーズを置いています。' + EX_HOWTO + '代表例のほかの本文の用例と形はこの単語中心形には載せていません。項目の下のリンク先（語ページ）にあります。'
       : (HITS ? (ALL_SENSES
         ? '検索が一つの見出し語に解決されるので、その語の全語義を全文で載せ、ヒットした用例をそれぞれの語義の下に置いています。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、語義（番号・ラベル・新約での件数・定義・ヒットした用例）、フレーズ、ヒットした形の順です。'
-        : '収録順は検索結果の中での初出順（新約の書・章・節の順）。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、ヒットした用例で使われた語義（ヒットの多い順。番号・ラベル・新約での件数・定義・ヒットした用例）、他の語義の一覧（ラベル・件数）、フレーズ、ヒットした形の順に載せています。' + (HITS.allSenses ? '検索が複数の見出し語にまたがるので、全語義を全文にはせず、ヒットした語義だけを全文、他の語義は1行にしています。' : '') + (REV.length ? '語義ラベルに当たった語義は、ヒットした用例の語義より先に全文で載せています。' : ''))
+        : '収録順は検索結果の中での初出順（新約の書・章・節の順）。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、ヒットした用例で使われた語義（ヒットの多い順。番号・ラベル・新約での件数・定義・ヒットした用例）、他の語義の一覧（ラベル・件数）、フレーズ、ヒットした形の順に載せています。' + (HITS.allSenses ? '検索が複数の見出し語にまたがるので、全語義を全文にはせず、ヒットした語義だけを全文、他の語義は1行にしています。' : '') + (REV.length ? '語義ラベルに当たった語義は、ヒットした用例の語義より先に全文で載せています。' : '')) + EX_HOWTO
         : '収録順は範囲内での初出順。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、この箇所で使われた語義（番号・ラベル・新約での件数・定義・この箇所の用例）、他の語義の一覧（ラベル・件数）、フレーズ、この箇所に出た形の順に載せています。') + '固有名詞は語義の代わりに、同定データがあるものは同定（その名前が誰・何を指すか。役割・表記を含む）を載せ、データのないものは見出しと用例のみです。他の語義の定義と用例は、項目の末尾のリンク先（語ページ）にあります。';
 
     const html0 = `<!doctype html>
@@ -362,7 +484,7 @@ ul.here li.lg .ref { width: auto; margin-right: 1.4mm; }
 header.cv p.fline { margin: 2mm 0 0; font-size: 9.4pt; }
 .howto.hn { background: #f6f6f1; }
 .howto.hn p + p { margin-top: 1mm; }
-` : ''}ul.here .ref { display: inline-block; width: 7mm; text-indent: 0; font-size: 7pt; color: var(--accent); font-family: "Noto Serif CJK JP", serif; }
+` : ''}${EX ? EX_CSS : ''}ul.here .ref { display: inline-block; width: 7mm; text-indent: 0; font-size: 7pt; color: var(--accent); font-family: "Noto Serif CJK JP", serif; }
 .k { display: inline-block; font-size: 6.8pt; color: var(--sub); border: 0.3pt solid var(--rule); border-radius: 0.8mm; padding: 0 1mm; margin-right: 1.4mm; line-height: 1.5; }
 .ot, .fm { font-size: 7.8pt; margin-top: 0.8mm !important; }
 .ot .o, .fm .o { margin-right: 2.4mm; }
@@ -451,5 +573,7 @@ ${CREDITS.map((c) => `<li>${esc(c)}</li>`).join('\n')}
       .replace('</style>', extra + '</style>');
   }
 
-  return { plan, render, loose, BookletError, LINK_HOST, POS, withPrintView, CREDIT_GLAUX };
+  return { plan, render, loose, BookletError, LINK_HOST, POS, withPrintView, CREDIT_GLAUX,
+    /* #445 代表例（サンプル生成器・生成スクリプトと共用） */
+    planExamples, pickExamples, buildVerseIndex, exampleHtml, verseText, verseLen, EX_CSS, EX_HOWTO };
 });

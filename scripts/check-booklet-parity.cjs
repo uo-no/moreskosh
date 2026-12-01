@@ -9,6 +9,9 @@
  *    (a) 検索画面からの取り出し結果（harness-raw.json。#419 で検索画面から取り出したもの）を /pdf の組み立て
  *        （public/app/pdf/pdf-request.js の hitsFromSearch）に通し、サンプルの hits.json と一致するか（title・url・注記・ヒット等）
  *    (b) その hits から、サンプル生成器と組版部品の HTML がバイト単位で一致するか
+ *    (c) #445：作り直したサンプル（patterns/<id>.html）が、いまのサンプル生成器の出力と同じか（生成日を除く）。
+ *        代表例が全文の語義ごとに1つずつ付いているか（語義ブロックの数＝代表例の数）
+ *    範囲モード（1）は #445 の代表例を付けない（出力は変わらない）：代表例の行・CSS が無いことも確かめる
  * 3. 印刷用ビュー：組版部品の printView の HTML から追加部分（書体の自前配信・@page の柱）を除くと、通常の HTML と一致するか
  *
  * 実行：node scripts/check-booklet-parity.cjs   （PASS なら終了コード 0）
@@ -46,7 +49,10 @@ for (const [range, id] of [['ROM 1:1', 'rom-1-1'], ['ROM 1', 'rom-1']]) {
   run('build-ngsd-pdf-sample.cjs', ['--range', range, '--out', path.join(TMP, 's-' + id), '--date', DATE, '--no-pdf']);
   run('build-booklet.cjs', ['--range', range, '--out', path.join(TMP, 'b-' + id), '--date', DATE]);
   ok(sameAsSample(path.join(TMP, 's-' + id + '.html'), path.join(TMP, 'b-' + id + '.html')), `範囲 ${range}：サンプル生成器と組版部品の HTML がバイト単位で同一（出典欄の GLAUx の1行を除く。その行は1回ある）`);
+  const bh = fs.readFileSync(path.join(TMP, 'b-' + id + '.html'), 'utf8');
+  ok(!/class="ex"|\.ex \{/.test(bh), `範囲 ${range}：代表例（#445）は付かない（代表例の行・CSS なし）`);
 }
+const normGen = (h) => h.replace(/<dt>生成日<\/dt><dd>\d{4}-\d{2}-\d{2}<\/dd>/, '<dt>生成日</dt><dd>DATE</dd>');
 
 /* 2. 検索モード */
 const html = fs.readFileSync(path.join(PUB, 'search-tool.html'), 'utf8');
@@ -85,6 +91,11 @@ for (const s of summary) {
   run('build-ngsd-pdf-sample.cjs', ['--hits', hf, '--out', path.join(TMP, 's-' + s.id), '--date', DATE, '--no-pdf']);
   run('build-booklet.cjs', ['--hits', hf, '--out', path.join(TMP, 'b-' + s.id), '--date', DATE]);
   ok(sameAsSample(path.join(TMP, 's-' + s.id + '.html'), path.join(TMP, 'b-' + s.id + '.html')), `${s.id}：サンプル生成器と組版部品の HTML がバイト単位で同一（出典欄の GLAUx の1行を除く。その行は1回ある）`);
+  const sh = fs.readFileSync(path.join(TMP, 's-' + s.id + '.html'), 'utf8');
+  const committed = path.join(PAT, s.id + '.html');
+  ok(fs.existsSync(committed) && normGen(fs.readFileSync(committed, 'utf8')) === normGen(sh), `${s.id}：作り直したサンプル（patterns/${s.id}.html）がサンプル生成器の出力と同一（生成日を除く）`);
+  const nSense = (sh.match(/<span class="sn">/g) || []).length, nEx = (sh.match(/<p class="ex">/g) || []).length;
+  ok(nSense === nEx, `${s.id}：全文の語義 ${nSense}・代表例 ${nEx}（#445：全文の語義ごとに1つ）`);
 }
 
 /* 3. 印刷用ビュー：追加部分を除けば通常の HTML と同じ */

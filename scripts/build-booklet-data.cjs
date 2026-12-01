@@ -16,13 +16,17 @@
  *      - lemmas：新約の lemma（検索画面の normalizeGreek と同じ正規化）ごとの、トークンの割り当て先（NTSDB の見出し語。割り当ての無いトークンは null）
  *      - strongs：Strong 番号の数字部分（検索画面の Strong 検索と同じく G4412 と G4412a は同じ番号）ごとの、同じく割り当て先
  *      どちらも重複なし・並べ替え済み。検索画面で検索したときのヒット（新約分）の見出し語の集合と同じ定義。
+ *   1c. public/assets/data/booklet/nt-verses.json（キュー #445：単語・ヒット冊子の代表例用の節の索引）
+ *      - verses：新約の節ごとの [書, 章, 節, 先頭の globalIdx, 節本文の字数]（新約の書・章・節の順）。ntTokens：新約のトークン数。
+ *        作り方と字数の定義は冊子の組版部品（public/app/pdf/booklet-builder.js の buildVerseIndex・verseLen）そのもの（規則を二重に書かない）。
+ *        本文（bible_data）だけから作るので、NTSDB の割り当てが変わっても作り直しは要らない（代表例の選択は冊子を組むときに行う）。
  *   2. public/assets/data/proper-nouns/identifications.json
  *      - proper-nouns/drafts/ の固有名詞の同定（全 540 レンマ）を、冊子が読む項目だけにしたもの。
  *        表示しない項目（variants の sources〈裏取り用〉・flagged・note_ja・forms）は含めない。
  *        対象外（status: excluded）のもの（πατήρ G3962）は status と reason だけを持つ。
  *        renderings-ja-modern.json（新改訳2017・新共同訳の表記の裏取り）は組版サンプルと同じく統合しない。
  *
- * 入力（読み取りのみ）：public/bible_data/nt/、public/books.json、public/assets/data/igsd/sense-map-gi.json、proper-nouns/drafts/
+ * 入力（読み取りのみ）：public/app/pdf/booklet-builder.js（節の索引の規則）、public/bible_data/nt/、public/books.json、public/assets/data/igsd/sense-map-gi.json、proper-nouns/drafts/
  * 決定的：同じ入力から同じ出力（生成日時を含めない）。
  *
  * 実行： node scripts/build-booklet-data.cjs [--check]
@@ -106,6 +110,22 @@ const direct = {
   strongs: toObj(strongHeads),
 };
 
+/* ───────── 1c. nt-verses.json（#445） ───────── */
+require(path.join(PUB, 'app/pdf/booklet-builder.js')); // package.json が type: module なので ESM として読まれ、globalThis に載る
+const chapterToks = new Map();
+for (const t of all) {
+  const k = t.book + ' ' + Number(t.chapter);
+  if (!chapterToks.has(k)) chapterToks.set(k, []);
+  chapterToks.get(k).push(t);
+}
+const vIndex = globalThis.BookletBuilder.buildVerseIndex(books, (b, c) => chapterToks.get(b + ' ' + c) || []);
+const verses = {
+  about: '/pdf の冊子の代表例（#445）用の節の索引（scripts/build-booklet-data.cjs が生成。直接編集しない）。[書, 章, 節, 先頭の globalIdx, 節本文の字数]',
+  ntTokens: vIndex.ntTokens,
+  verses: vIndex.verses,
+};
+if (vIndex.ntTokens !== ntTokens) { console.error(`STOP: 節の索引のトークン数 ${vIndex.ntTokens} が新約のトークン数 ${ntTokens} と違う`); process.exit(2); }
+
 /* ───────── 2. proper-nouns/identifications.json ───────── */
 const DRAFTS = path.join(ROOT, 'proper-nouns/drafts');
 const entries = {};
@@ -151,6 +171,7 @@ const ident = {
 const outs = [
   ['assets/data/booklet/nt-stats.json', JSON.stringify(stats) + '\n'],
   ['assets/data/booklet/direct-index.json', JSON.stringify(direct) + '\n'],
+  ['assets/data/booklet/nt-verses.json', JSON.stringify(verses) + '\n'],
   ['assets/data/proper-nouns/identifications.json', JSON.stringify(ident) + '\n'],
 ];
 let bad = 0;

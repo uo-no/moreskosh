@@ -9,6 +9,7 @@
  *   node scripts/build-booklet.cjs --range "ROM 1"  --out <path-without-ext> [--date 2026-11-28] [--print-view] [--pdf]
  *   node scripts/build-booklet.cjs --hits <hits.json> --out <…>      （hits.json はサンプルと同じ形）
  *   node scripts/build-booklet.cjs --word G3056 --out <…>
+ *   単語・ヒットの冊子は、全文の語義に代表例（#445）を付ける。節の索引 booklet/nt-verses.json と、選んだ節の章の本文を読む。
  *   --print-view：ブラウザの印刷用ビューと同じ HTML（自前配信の書体・@page の柱）。書体の URL は public/ への file:// にする。
  *   --pdf：Chromium で PDF に印刷する。--print-view なしはサンプルと同じ印刷（footerTemplate の柱）、ありは CSS の柱で印刷。
  */
@@ -79,6 +80,11 @@ function main() {
   let out;
   try {
     const plan = B.plan(opts, D);
+    /* #445：代表例（単語・ヒット冊子の全文の語義）。節の索引と、選んだ節の章の本文を読む（ブラウザと同じ） */
+    if (plan.EX) {
+      D.verseIndex = readJson('assets/data/booklet/nt-verses.json');
+      D.exTokens = B.planExamples(plan, D).flatMap(([b, c]) => readJson(`bible_data/nt/${b}/${c}.json`));
+    }
     out = B.render(plan, D);
   } catch (e) {
     if (e instanceof B.BookletError) { console.error('STOP: ' + e.message); process.exit(2); }
