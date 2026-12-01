@@ -38,6 +38,18 @@ The generator reads the existing `books.json` and chapter JSON files without edi
 
 Each book shard contains normalized token records and inverted postings for lemma, surface text, Strong number, morphology, the text-to-first-Japanese-gloss lookup, and Japanese partial-match postings (up to eight UTF-16 code units per indexed substring, matching the runtime index behavior). `globalIdx` remains global across the complete NT-then-LXX sequence. The manifest records shard order and global ranges; a content-derived source version lets the client reject stale assets. Sharding avoids a single 39 MiB NT file and a single 127 MiB LXX file, which may exceed per-asset deployment limits.
 
+## 生成物が要るテストの実行手順（#459）
+
+`tests/search/verify-generated-index-parity.cjs` と `tests/search/verify-search-query-parity.cjs` は、上記の生成物（`meta.json` と各書のシャード）を検査する。生成物はコミットしない（下記 Important constraints）ため、clone 直後の作業ツリーには無い。CI（`.github/workflows/search-index-generator-test.yml`）と同じく、先に生成してから `--index-dir` で渡す。作業ツリーを汚さないよう、出力先はリポジトリ外を推奨する（生成は約 25 秒、出力は約 182 MiB）。
+
+```sh
+node scripts/build-search-index.js --out-dir /tmp/search-index
+node tests/search/verify-generated-index-parity.cjs --index-dir /tmp/search-index
+node tests/search/verify-search-query-parity.cjs --index-dir /tmp/search-index
+```
+
+`--index-dir` を省くと `public/search-index/` を見る。`verify-search-query-parity.cjs` は生成物が無いとき、手順を表示して終了コード 2 で失敗する（検査を省略して PASS にはしない）。
+
 ## Cloudflare Pages build integration
 
 The runtime loader probes `/search-index/meta.json`, fetches the NT book shards concurrently, and merges them in manifest order before enabling search. It then fetches the LXX book shards in the background. Each individual shard stays small enough to assess against static-host asset limits. If generated files are missing or inconsistent, the legacy browser builder remains active.
