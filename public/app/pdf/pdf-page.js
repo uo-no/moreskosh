@@ -303,8 +303,9 @@
 
   /* Firefox は srcdoc の iframe の print() で親ページ（ツール画面）全体を印刷してしまう（キュー #460）。
      Firefox だけ、冊子だけを載せた別ウィンドウで印刷する。冊子の HTML・組版は変えない。
+     iOS 版 Firefox の UA は「FxiOS/」なので判定に含める（#461）。
      Safari・Chrome は従来どおり iframe の print()。ウィンドウを開けない（ポップアップ遮断）ときも従来の経路に戻る */
-  const isFirefox = /\bFirefox\//.test(navigator.userAgent || '') && !/\bSeamonkey\//.test(navigator.userAgent || '');
+  const isFirefox = /\b(?:Firefox|FxiOS)\//.test(navigator.userAgent || '') && !/\bSeamonkey\//.test(navigator.userAgent || '');
   function printInWindow() {
     if (!currentHtml) return false;
     const w = window.open('', '_blank');
