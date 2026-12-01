@@ -102,7 +102,7 @@
   }
 
   let busy = false;
-  async function generate(input) {
+  async function generate(input, pre) {
     if (busy) return;
     busy = true;
     $('pdf-go').disabled = true;
@@ -114,9 +114,9 @@
     try {
       setStatus('入力を確かめています…');
       const books = await getJson('books.json');
-      let req = R.interpret(input, { originHost: location.hostname, ntBooks: books.NT, otBooks: books.OT || [], bookNames: bookNames() });
+      let req = pre && pre.strongs ? { ok: true, kind: 'word', strongs: pre.strongs } : R.interpret(input, { originHost: location.hostname, ntBooks: books.NT, otBooks: books.OT || [], bookNames: bookNames() });
       if (!req.ok) { showError(req); return; }
-      try { history.replaceState(null, '', '/pdf?url=' + encodeURIComponent(input)); } catch (_) { /* noop */ }
+      if (!pre) try { history.replaceState(null, '', '/pdf?url=' + encodeURIComponent(input)); } catch (_) { /* noop */ }
 
       /* 直接入力（#440）：単語・Strong 番号を見出し語に解決する。1つに定まれば単語 URL と同じ冊子、
          複数にまたがれば検索 URL と同じ冊子（該当語義のみ全文）、活用形の候補が複数なら画面内のボタンで選ばせる */
@@ -129,7 +129,8 @@
         if (j.choices) {
           showChoices({
             why: `「${j.word}」に当たる見出し語が ${j.choices.length} 語あります。どの語の冊子を作りますか。`,
-            items: j.choices.map((c) => ({ label: c.lemma, lang: 'grc', note: `（${c.strong}）`, value: `${R.DISPLAY_HOST}/ja/word/${c.strong}/` })),
+            items: j.choices.map((c) => ({ label: c.lemma, lang: 'grc', note: `（${c.strong}）`, value: `${R.DISPLAY_HOST}/ja/word/${c.strong}/`, strong: c.strong })),
+            multi: true, // #468：複数選んで1冊にできる（候補の出し方・並びは変えない）
           });
           return;
         }
@@ -189,7 +190,7 @@
             return;
           }
         }
-      } else if (req.kind === 'word') {
+      } else if (req.kind === 'word' && !req.strongs) {
         const e = igsdIndex.find((x) => x.strong === req.strong) || igsdIndex.find((x) => (x.strongs || []).includes(req.strong));
         if (!e) {
           showError({ reason: `${req.strong} は NTSDB に項目がない語です（固有名詞・冠詞・代名詞など）。単語の冊子は NTSDB の語義を全文で載せる形なので、作れません。`, guide: `検索の URL（例 moreskosh.com/ja/search/${req.strong}）なら、用例と、固有名詞は同定を載せた冊子を作れます。` });
@@ -197,6 +198,10 @@
         }
         opts.mode = 'word';
         opts.word = { strong: e.strong };
+      } else if (req.kind === 'word' && req.strongs) {
+        /* 複数語（#468）：選んだ語を Strong 番号順に並べた1冊（並べ替えは booklet-builder.js） */
+        opts.mode = 'word';
+        opts.word = { strongs: req.strongs };
       } else {
         setStatus('検索画面で検索しています…（はじめは本文の読み込みに数十秒かかります）');
         const ts = performance.now();
@@ -268,6 +273,16 @@
     const box = $('pdf-choices-list');
     box.textContent = '';
     $('pdf-choices-why').textContent = a.why;
+    const chosen = new Set();
+    const chips = [];
+    let go = null, all = null;
+    const sync = () => {
+      chips.forEach(({ b, c }) => b.setAttribute('aria-pressed', chosen.has(c.strong) ? 'true' : 'false'));
+      if (!go) return;
+      go.hidden = chosen.size < 1;
+      go.textContent = `選んだ ${chosen.size} 語で冊子を作る`;
+      all.textContent = chosen.size === a.items.length ? 'すべて解除' : 'すべて選択';
+    };
     for (const c of a.items) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -278,8 +293,38 @@
       n.className = 'n';
       n.textContent = c.note;
       b.appendChild(n);
-      b.addEventListener('click', () => { $('pdf-url').value = c.value; generate(c.value); });
+      if (a.multi) {
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => { if (chosen.has(c.strong)) chosen.delete(c.strong); else chosen.add(c.strong); sync(); });
+        chips.push({ b, c });
+      } else {
+        b.addEventListener('click', () => { $('pdf-url').value = c.value; generate(c.value); });
+      }
       box.appendChild(b);
+    }
+    const bar = $('pdf-choices-bar');
+    bar.textContent = '';
+    bar.hidden = !a.multi;
+    if (a.multi) {
+      all = document.createElement('button');
+      all.type = 'button';
+      all.className = 'pdf-btn sub';
+      all.addEventListener('click', () => {
+        if (chosen.size === a.items.length) chosen.clear(); else a.items.forEach((c) => chosen.add(c.strong));
+        sync();
+      });
+      go = document.createElement('button');
+      go.type = 'button';
+      go.className = 'pdf-btn';
+      go.addEventListener('click', () => {
+        const picked = a.items.filter((c) => chosen.has(c.strong));
+        if (!picked.length) return;
+        /* 1語だけなら従来の単語冊子と同じ（単語 URL で生成） */
+        if (picked.length === 1) { $('pdf-url').value = picked[0].value; generate(picked[0].value); return; }
+        generate($('pdf-url').value, { strongs: picked.map((c) => c.strong) });
+      });
+      bar.append(all, go);
+      sync();
     }
     $('pdf-choices').hidden = false;
     setStatus('');

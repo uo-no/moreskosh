@@ -20,6 +20,7 @@
  *   range：{ book, ch, v1, v2 }（mode 'range'。v1 が null なら章全体）
  *   hits：{ title, url, note, allSenses, notes[], formLine, boldGis[], revSenses[], revCount, pairWords[], gis[] }（mode 'hits'。サンプルの hits.json と同じ形）
  *   word：{ strong, url }（mode 'word'。単語中心形：全語義を全文、用例と形は載せない）
+ *         複数語（#468）：{ strongs:[…] }。選んだ語を Strong 番号順に並べた1冊（各項目は1語のときと同じ。1語なら従来と同じ冊子）
  *   date：生成日（YYYY-MM-DD）
  *   printView：true なら印刷用ビュー（ブラウザで印刷するための追加 CSS：自前配信の書体、柱〈書名・範囲とページ番号〉）を足す。
  *              false（既定）ならサンプル生成器とバイト単位で同じ HTML。
@@ -206,6 +207,7 @@
 
     let BOOK = null, CH = null, V1 = null, V2 = null, rangeJa = '';
     let rangeTokens = [];
+    let WORDS = null;
     const byVerse = new Map();
     if (MODE === 'range') {
       ({ book: BOOK, ch: CH } = opts.range);
@@ -235,9 +237,13 @@
       rangeTokens = [...new Set(HITS.gis.map(Number))].sort((a, b) => a - b).map((gi) => { const t = byGi.get(gi); if (!t) miss.push(gi); return t; }).filter(Boolean);
       if (miss.length) stop(`本文データに無い globalIdx ${miss.length} 件：${miss.slice(0, 5).join(', ')}`);
     } else {
-      const idx = igsdByStrong.get(opts.word.strong);
-      if (!idx) stop('NTSDB に無い見出し語：' + opts.word.strong);
-      rangeJa = `${nfc(idx.lemma)}（${idx.strong}）`;
+      /* 単語中心形。複数語（#468）は Strong 番号順（番号部分の数値→全体の文字列）に並べる。1語は従来どおり */
+      const given = Array.isArray(opts.word.strongs) && opts.word.strongs.length ? opts.word.strongs : [opts.word.strong];
+      const numOf = (st) => Number(String(st).slice(1).replace(/\D.*/, ''));
+      WORDS = [...new Set(given)].sort((a, b) => numOf(a) - numOf(b) || (a < b ? -1 : a > b ? 1 : 0));
+      for (const st of WORDS) if (!igsdByStrong.has(st)) stop('NTSDB に無い見出し語：' + st);
+      const lab = (st) => `${nfc(igsdByStrong.get(st).lemma)}（${st}）`;
+      rangeJa = WORDS.length <= 3 ? WORDS.map(lab).join('・') : `選んだ ${WORDS.length} 語（${lab(WORDS[0])} ほか）`;
     }
 
     /* キー：NTSDB の割り当てがあれば割り当て元の見出し語の strong、無ければ lemma（アクセント・大文字を無視）。 */
@@ -251,8 +257,7 @@
       e.toks.push({ t, sense: sm ? sm.split(':')[1] : null });
     }
     if (MODE === 'word') {
-      const s = opts.word.strong;
-      entries.set(s, { key: s, ngsd: true, strong: s, strongsX: new Set(), lemmaIds: new Set(), lemma: nfc(igsdByStrong.get(s).lemma), toks: [], posClasses: (D.stats.headwordPos || {})[s] || [] });
+      for (const s of WORDS) entries.set(s, { key: s, ngsd: true, strong: s, strongsX: new Set(), lemmaIds: new Set(), lemma: nfc(igsdByStrong.get(s).lemma), toks: [], posClasses: (D.stats.headwordPos || {})[s] || [] });
     }
 
     let list = [...entries.values()];
@@ -269,19 +274,19 @@
       const noToks = all.filter((e) => isRev(e) && !e.toks.length).sort((a, b) => Number(a.strong.slice(1).replace(/\D.*/, '')) - Number(b.strong.slice(1).replace(/\D.*/, '')) || (a.strong < b.strong ? -1 : 1));
       list = [...withToks, ...noToks, ...all.filter((e) => !isRev(e))];
     }
-    const ALL_SENSES = !!(HITS && HITS.allSenses && list.length === 1 && list[0].ngsd);
+    const ALL_SENSES = MODE === 'word' ? list.every((e) => e.ngsd) : !!(HITS && HITS.allSenses && list.length === 1 && list[0].ngsd);
 
     return {
       opts, MODE, HITS, REV, ALL_SENSES, NO_HERE: MODE === 'word',
       EX: MODE !== 'range', // #445：代表例を付けるか（箇所中心形には付けない）
-      BOOK, CH, V1, V2, rangeJa, rangeTokens, byVerse, list, bookByKey, igsdByStrong,
+      WORDS, BOOK, CH, V1, V2, rangeJa, rangeTokens, byVerse, list, bookByKey, igsdByStrong,
       needLemmas: list.filter((e) => e.ngsd).map((e) => e.strong),
     };
   }
 
   /* ───────── 組版 ───────── */
   function render(P, D) {
-    const { HITS, REV, ALL_SENSES, NO_HERE, MODE, CH, rangeJa, rangeTokens, byVerse, list, bookByKey, igsdByStrong, EX } = P;
+    const { WORDS, HITS, REV, ALL_SENSES, NO_HERE, MODE, CH, rangeJa, rangeTokens, byVerse, list, bookByKey, igsdByStrong, EX } = P;
     const WORD = MODE === 'word';
     const DATE = P.opts.date;
     const translit = D.translit;
@@ -416,14 +421,17 @@
     ];
 
     /* 単語中心形（単語 URL）の冒頭：NTSSV の単語中心形サンプル（docs/samples/ntssv-pdf/logos-g3056）と同じ構成を日本語で */
-    const wordIdx = WORD ? igsdByStrong.get(P.opts.word.strong) : null;
+    const wordIdx = WORD && WORDS.length === 1 ? igsdByStrong.get(WORDS[0]) : null;
     const headDl = WORD
-      ? `<dt>見出し語</dt><dd class="q">${esc(nfc(wordIdx.lemma))}・${esc(wordIdx.strong)}</dd>
+      ? (wordIdx
+        ? `<dt>見出し語</dt><dd class="q">${esc(nfc(wordIdx.lemma))}・${esc(wordIdx.strong)}</dd>
 <dt>出現</dt><dd>新約 ${num(wordIdx.total)}語</dd>`
+        : `<dt>見出し語</dt><dd class="q">${WORDS.map((st) => `${esc(nfc(igsdByStrong.get(st).lemma))}・${esc(st)}`).join('、')}</dd>
+<dt>出現</dt><dd>新約 ${num(WORDS.reduce((n, st) => n + igsdByStrong.get(st).total, 0))}語（${WORDS.length}語の合計）</dd>`)
       : HITS ? `<dt>検索</dt><dd class="q">${esc(HITS.url)}</dd>
 <dt>ヒット</dt><dd>新約 ${num(rangeTokens.length)}語${HITS.note ? `（${esc(HITS.note)}）` : ''}${HITS.revCount ? `　語義ラベル一致 ${num(HITS.revCount.senses)}語義（${num(HITS.revCount.headwords)}見出し語）` : ''}</dd>` : `<dt>範囲</dt><dd>${esc(rangeJa)}（${num(rangeTokens.length)}語）</dd>`;
     const howto1 = WORD
-      ? '一つの見出し語なので、その語の<b>全語義を全文で</b>、番号・ラベル・新約での件数・定義・代表例とともに載せています。語義の後にフレーズを置いています。' + EX_HOWTO + '代表例のほかの本文の用例と形はこの単語中心形には載せていません。項目の下のリンク先（語ページ）にあります。'
+      ? (WORDS.length > 1 ? `選んだ ${WORDS.length} 語を Strong 番号順に並べています。各語の<b>全語義を全文で</b>、` : '一つの見出し語なので、その語の<b>全語義を全文で</b>、') + '番号・ラベル・新約での件数・定義・代表例とともに載せています。語義の後にフレーズを置いています。' + EX_HOWTO + '代表例のほかの本文の用例と形はこの単語中心形には載せていません。項目の下のリンク先（語ページ）にあります。'
       : (HITS ? (ALL_SENSES
         ? '検索が一つの見出し語に解決されるので、その語の全語義を全文で載せ、ヒットした用例をそれぞれの語義の下に置いています。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、語義（番号・ラベル・新約での件数・定義・ヒットした用例）、フレーズ、ヒットした形の順です。'
         : '収録順は検索結果の中での初出順（新約の書・章・節の順）。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、ヒットした用例で使われた語義（ヒットの多い順。番号・ラベル・新約での件数・定義・ヒットした用例）、他の語義の一覧（ラベル・件数）、フレーズ、ヒットした形の順に載せています。' + (HITS.allSenses ? '検索が複数の見出し語にまたがるので、全語義を全文にはせず、ヒットした語義だけを全文、他の語義は1行にしています。' : '') + (REV.length ? '語義ラベルに当たった語義は、ヒットした用例の語義より先に全文で載せています。' : '')) + EX_HOWTO

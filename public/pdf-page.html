@@ -73,6 +73,9 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-choices { border: 1px solid var(--border); background: var(--bg); border-radius: var(--radius-m); padding: var(--space-md); margin: 0; }
 .pdf-choices .why { margin: 0 0 var(--space-sm); font-size: var(--text-body); color: var(--text-main); line-height: 1.7; }
 .pdf-choices .list { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.pdf-choices .bar { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); }
+.pdf-choice[aria-pressed="true"] { background: var(--accent); color: var(--bg-card); }
+.pdf-choice[aria-pressed="true"] .n { color: inherit; }
 .pdf-choice { font-family: "Gentium Plus", serif; }
 .pdf-choice .n { font-family: inherit; font-size: var(--text-caption); color: var(--text-sub); margin-left: var(--space-xs); }
 [hidden] { display: none !important; }
@@ -96,7 +99,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
         <section class="pdf-out" aria-label="結果">
             <div class="pdf-status" id="pdf-status" role="status" aria-live="polite"></div>
             <div class="pdf-error" id="pdf-error" role="alert" hidden><p class="why" id="pdf-error-why"></p><p class="guide" id="pdf-error-guide"></p></div>
-            <div class="pdf-choices" id="pdf-choices" hidden><p class="why" id="pdf-choices-why"></p><div class="list" id="pdf-choices-list"></div></div>
+            <div class="pdf-choices" id="pdf-choices" hidden><p class="why" id="pdf-choices-why"></p><div class="list" id="pdf-choices-list"></div><div class="bar" id="pdf-choices-bar" hidden></div></div>
             <div class="pdf-result" id="pdf-result" hidden>
                 <div class="bar">
                     <span class="summary" id="pdf-summary"></span>
