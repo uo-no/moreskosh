@@ -49767,10 +49767,10 @@
         "label_en": "greater",
         "label_es": "mayor",
         "label_sv": "större",
-        "count": 1
+        "count": 46
       }
     ],
-    "total": 1
+    "total": 46
   },
   {
     "strong": "G3188",
@@ -111416,7 +111416,7 @@
         "label_en": "until (conjunctive: until the time when)",
         "label_es": "hasta que (conjuntivo: hasta el tiempo en que)",
         "label_sv": "tills (konjunktion: tills den tid då)",
-        "count": 16
+        "count": 18
       },
       {
         "id": "3",
@@ -111427,7 +111427,7 @@
         "count": 13
       }
     ],
-    "total": 47
+    "total": 49
   },
   {
     "strong": "G892",
