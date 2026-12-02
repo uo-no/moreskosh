@@ -80,7 +80,7 @@ async function inspect(page, html, leafSel) {
     await page.evaluate(() => { window.__pdfMetrics = null; });
     await page.fill('#pdf-url', input);
     await page.click('#pdf-go');
-    if (c && c.multi) { // 候補ボタンを押して選び、「選んだ N 語で冊子を作る」で生成に進む（#468）
+    if (c && c.multi) { // 候補ボタンを押して選び、「選んだ N 語をプレビュー」で生成に進む（#468）
       await page.waitForFunction(() => !document.getElementById('pdf-choices').hidden || !document.getElementById('pdf-limit').hidden || !document.getElementById('pdf-error').hidden, null, { timeout: 60000 });
       if (await page.evaluate(() => !document.getElementById('pdf-choices').hidden)) {
         if (typeof c.multi === 'number') { for (let i = 0; i < c.multi; i++) await page.locator('#pdf-choices-list button').nth(i).click(); }

@@ -173,7 +173,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
   }));
   if (choices && choose) {
     await page.locator('#pdf-choices-list button', { hasText: choose }).first().click();
-    /* #468：日本語の単語の候補は複数選べる形（押すと選択／解除）。1語だけ選んで「選んだ 1 語で冊子を作る」を押すと、従来の単語 URL と同じ冊子 */
+    /* #468：日本語の単語の候補は複数選べる形（押すと選択／解除）。1語だけ選んで「選んだ 1 語をプレビュー」を押すと、従来の単語 URL と同じ冊子 */
     if (await page.evaluate(() => !document.getElementById('pdf-choices-bar').hidden)) await page.locator('#pdf-choices-bar button.pdf-btn:not(.sub)').click();
     await page.waitForFunction(() => !!window.__pdfMetrics || !document.getElementById('pdf-error').hidden, null, { timeout, polling: 250 });
   }
