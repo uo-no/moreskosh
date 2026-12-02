@@ -61,16 +61,8 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-about { margin-top: var(--space-xl); }
 .pdf-about h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); margin: 0 0 var(--space-md); }
 .pdf-about h3 { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-main); margin: var(--space-md) 0 var(--space-xs); }
-.pdf-about p, .pdf-about li { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0; }
-.pdf-made { list-style: none; margin: 0; padding: 0; }
-.pdf-made > li { margin: 0 0 var(--space-md); padding: var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg-card); }
-.pdf-made > li:last-child { margin-bottom: 0; }
-.pdf-about .pdf-made-h { display: flex; align-items: center; margin: 0; }
-.pdf-made b { font-weight: var(--weight-semibold); color: var(--text-main); font-size: var(--text-body); }
-.pdf-made .no { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--radius-pill); background: var(--accent); color: var(--bg); font-size: var(--text-caption); font-weight: var(--weight-bold); margin: 0 var(--space-xs) 0 0; }
-.pdf-made ul { margin: var(--space-sm) 0 0; padding-left: 1.2em; list-style: disc; }
+.pdf-about p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0; }
 @media (max-width: 760px) { .pdf-steps { grid-template-columns: 1fr; } }
-@media (min-width: 761px) { .pdf-made { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-md); } .pdf-made > li { margin: 0; min-width: 0; } }
 .pdf-status { font-size: var(--text-body); color: var(--text-sub); margin: 0; }
 .pdf-status:empty { display: none; }
 .pdf-out > * + * { margin-top: var(--space-md); }
@@ -93,6 +85,8 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-choice[aria-pressed="true"] .n { color: inherit; }
 .pdf-choice { font-family: "Gentium Plus", serif; }
 .pdf-choice .n { font-family: inherit; font-size: var(--text-caption); color: var(--text-sub); margin-left: var(--space-xs); }
+.pdf-about .pdf-about-more { margin-top: var(--space-sm); }
+.pdf-about-more a { color: var(--accent); }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -138,33 +132,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
         <h2 id="pdf-about-h">この辞書について</h2>
         <h3>NTSDB とは</h3>
         <p>NTSDB（New Testament Sense Database）は、新約ギリシャ語の語義データベースです。4,798 の見出し語に語義ごとのラベルと定義を付け、新約の全用例をいずれかの語義に割り当てています。このページでは、そのデータから、箇所や単語を指定して小さな辞書を作れます。</p>
-        <h3>どう作られたか</h3>
-        <ol class="pdf-made">
-            <li><h4 class="pdf-made-h"><span class="no">1</span><b>出発点</b></h4>
-                <ul>
-                    <li>よく出る語（新約で26回以上、482語）は、Abbott-Smith の語義区分を、検証のための仮説として置きます。結論ではありません</li>
-                    <li>出番の少ない語は、その区分を使わず、新約・七十人訳・使徒教父の用例を集めた照合から語義を立てます</li>
-                </ul></li>
-            <li><h4 class="pdf-made-h"><span class="no">2</span><b>プログラムによる仕分け</b></h4>
-                <ul>
-                    <li>全用例（約13万8千件）を、語ごとに作った基準で意味ごとに仕分けします。たとえば、試すのが神か人かで πειρασμός は「試練」と「誘惑」に分かれます</li>
-                    <li>決めきれない用例は無理に振り分けず「未決定」に残します。「割り当てた数＋未決定の数＝出現総数」が合うことを確認するので、用例が黙って消えることはありません</li>
-                    <li>仮説に当てはまらない用例があれば、区分の方を分けたり、統合したり、取りやめたりします</li>
-                </ul></li>
-            <li><h4 class="pdf-made-h"><span class="no">3</span><b>AI による下書き</b></h4>
-                <ul>
-                    <li>語義の分け方のたたき台、説明文の下書き、他の言語への下訳に AI を使います。仕分けのプログラムを書くことにも使います</li>
-                    <li>AI の出力は下書きで、そのまま採用することはありません</li>
-                </ul></li>
-            <li><h4 class="pdf-made-h"><span class="no">4</span><b>人による確定</b></h4>
-                <ul>
-                    <li>未決定の用例と下書きは、1件ずつ確認して確定させます。判断の分かれる箇所では BDAG も参照します</li>
-                    <li>既存の辞書と違う判断をした箇所は、理由を記録しています</li>
-                    <li>ラベルと定義は、既存の辞書の文章ではなく、すべて自前の言葉で書きます。確認は言語ごとに行い、誰が確定させたかを表示します</li>
-                </ul></li>
-        </ol>
-        <h3>出典</h3>
-        <p>SBLGNT／Abbott-Smith／GLAUx（CC BY-SA 4.0）</p>
+        <p class="pdf-about-more"><a href="/about-ntsdb">この辞書の作り方 →</a></p>
     </section>
 </div>
 <script src="/assets/js/translit.js"></script>

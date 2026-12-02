@@ -6,4 +6,6 @@
 /search/* /search-tool 200
 /pdf /pdf-page 200
 /pdf/ /pdf-page 200
+/about-ntsdb /about-ntsdb-page 200
+/about-ntsdb/ /about-ntsdb-page 200
 /* /index.html 200
