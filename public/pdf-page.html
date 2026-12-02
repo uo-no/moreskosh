@@ -39,7 +39,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-page { max-width: 960px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
 .pdf-lead { font-size: var(--text-title); font-weight: var(--weight-semibold); color: var(--text-main); line-height: 1.4; margin: 0; }
 .pdf-intro { color: var(--text-sub); font-size: var(--text-caption); line-height: 1.7; margin: var(--space-md) 0 var(--space-lg); }
-.pdf-surface { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-l); box-shadow: var(--shadow-card); overflow: hidden; }
+.pdf-surface { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-l); box-shadow: var(--shadow-card); overflow: hidden; overflow: clip; }
 .pdf-in { padding: var(--space-lg); }
 .pdf-out { padding: var(--space-lg); border-top: 1px solid var(--border); background: var(--bg-panel); min-height: 160px; }
 .pdf-form { display: flex; gap: var(--space-sm); flex-wrap: nowrap; align-items: stretch; margin: 0; }
@@ -85,7 +85,8 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-choices { border: 1px solid var(--border); background: var(--bg); border-radius: var(--radius-m); padding: var(--space-md); margin: 0; }
 .pdf-choices .why { margin: 0 0 var(--space-sm); font-size: var(--text-body); color: var(--text-main); line-height: 1.7; }
 .pdf-choices .list { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-.pdf-choices .bar { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); }
+/* #478：ボタン行は案内文の直下に置き、候補を下までスクロールしても見えたままにする（sticky）。祖先に overflow:hidden があると sticky が効かないので .pdf-surface は overflow:clip */
+.pdf-choices .bar { display: flex; flex-wrap: wrap; gap: var(--space-sm); position: sticky; top: 0; z-index: 5; background: var(--bg); padding: var(--space-sm) 0; margin: 0 0 var(--space-sm); border-bottom: 1px solid var(--border-soft); }
 .pdf-choice[aria-pressed="true"] { background: var(--accent); color: var(--bg-card); }
 .pdf-choice[aria-pressed="true"] .n { color: inherit; }
 .pdf-choice { font-family: "Gentium Plus", serif; }
@@ -113,7 +114,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
         <section class="pdf-out" aria-label="結果">
             <div class="pdf-status" id="pdf-status" role="status" aria-live="polite"></div>
             <div class="pdf-error" id="pdf-error" role="alert" hidden><p class="why" id="pdf-error-why"></p><p class="guide" id="pdf-error-guide"></p></div>
-            <div class="pdf-choices" id="pdf-choices" hidden><p class="why" id="pdf-choices-why"></p><div class="list" id="pdf-choices-list"></div><div class="bar" id="pdf-choices-bar" hidden></div></div>
+            <div class="pdf-choices" id="pdf-choices" hidden><p class="why" id="pdf-choices-why"></p><div class="bar" id="pdf-choices-bar" hidden></div><div class="list" id="pdf-choices-list"></div></div>
             <div class="pdf-result" id="pdf-result" hidden>
                 <div class="bar">
                     <span class="summary" id="pdf-summary"></span>

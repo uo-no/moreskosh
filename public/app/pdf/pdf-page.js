@@ -149,7 +149,7 @@
         if (!j.ok) { showError(j); return; }
         if (j.choices) {
           showChoices({
-            why: `「${j.word}」に当たる見出し語が ${j.choices.length} 語あります。どの語の冊子を作りますか。`,
+            why: `「${j.word}」に当たる見出し語が ${j.choices.length} 語あります。どの語をプレビューしますか。`,
             items: j.choices.map((c) => ({ label: c.lemma, lang: 'grc', note: `（${c.strong}）`, value: `${R.DISPLAY_HOST}/ja/word/${c.strong}/`, strong: c.strong })),
             multi: true, // #468：複数選んで1冊にできる（候補の出し方・並びは変えない）
           });
@@ -172,7 +172,7 @@
           if (!a.ok) { showError(a); return; }
           if (a.choices) {
             showChoices({
-              why: `「${a.form}」は複数の見出し語の活用形です。どの語の冊子を作りますか。`,
+              why: `「${a.form}」は複数の見出し語の活用形です。どの語をプレビューしますか。`,
               items: a.choices.map((c) => ({ label: c.lemma, lang: 'grc', note: `（この形は${Number(c.n).toLocaleString('en-US')}件）`, value: c.lemma })),
             });
             return;
