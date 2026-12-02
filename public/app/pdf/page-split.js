@@ -392,31 +392,58 @@ main, .ents { -webkit-column-count: auto !important; column-count: auto !importa
     return '<!doctype html>\n' + doc.documentElement.outerHTML;
   }
 
-  /* #484：iOS（WebKit）で印刷するときの紙への載せ方。明示的なページ組（body > .pg）の HTML にだけ効く。枠の中の組版は変えない。
+  /* #484・#485：iOS（WebKit）で印刷するときの紙への載せ方。明示的なページ組（body > .pg）の HTML にだけ効く。枠の中の組版は変えない。
      WebKit の印刷（PrintContext）は、@page の寸法どおりにページを切らない：文書の幅（documentRect の幅。最低でも
      印刷可能幅の 1.25 倍）× 紙の印刷可能域の縦横比でページの高さを決め（整数 px に切り捨て）、その幅を紙の幅に縮めて載せる。
      枠（182×265mm）を A4・余白 16/14mm の印刷可能域（182×265mm）にちょうどで載せると、ページの高さは枠の高さを1px ほど下回り、
      さらに枠の下端の項目は下の余白・罫線が枠の下に数px 出ている（段組の段の切れ目で消える分。ローマ1:1 の1枚目で 5px）。
      その分が次の紙にこぼれ、枠の後の改ページでもう1枚進むので、枠ごとに白紙同然の紙が挟まる（2026-12-02 の実機の4ページ）。
-     そこで iOS の印刷用ドキュメントでは：@page の余白を 0 にし、文書の幅を 220mm（枠 182mm＋左右 19mm）に固定、枠の上に 12mm の余白
-     （透明の上罫。絶対位置の帯は罫の内側を基準にするので、枠の中の位置は変わらない）を置く。ページの高さ＝220mm×紙の縦横比は、
-     A4（1.41）で 311mm、レター（1.29）で 285mm になり、枠の上端から中身の下端まで（12mm＋265mm＋はみ出し）を余裕をもって収める。
-     縦横比が 1.27 以上の紙なら1枠＝1枚。紙への縮尺は A4 の全面で 210/220（約 95%）。柱（@page の余白の箱）は WebKit では出ない。 */
-  const IOS_SHEET_MM = 220, IOS_TOP_MM = 12;
+     そこで iOS の印刷用ドキュメントでは：@page の余白を 0 にし、文書の幅を A4 の幅 210mm に固定し、枠の上・左に透明の罫
+     （絶対位置の帯は罫の内側を基準にするので、枠の中の位置は変わらない）を置いて、紙の余白をつくる。
+     #485：A4 前提（レターは対象外）。文書の幅＝紙の幅なので A4 の全面では縮尺 210/210＝100%。透明の罫の幅がそのまま刷り上がりの余白になる：
+     上 16mm・左 14mm（右は 210−14−182＝14mm）＝設計どおりの余白（従来の @page の余白 16/14mm と同じ）。
+     ページの高さ＝210mm×A4 の縦横比（1.414）＝297mm（切り捨てで 1px 未満減る）。枠の上端から中身の下端まで（16mm＋265mm＋はみ出し約 5px ≒ 282.3mm）を
+     約 14mm の余裕で収める。レター（縦横比 1.29、ページの高さ約 272mm）では収まらず、こぼれが再発しうる（対象外）。
+     #484 の値（幅 220mm・上 12mm・左 19mm）は A4 とレターの両対応で、A4 の縮尺が約 95% になっていた。柱（@page の余白の箱）は WebKit では出ない。 */
+  const IOS_SHEET_MM = 210, IOS_TOP_MM = 16, IOS_FRAME_W_MM = 182;
+  const IOS_SIDE_MM = (IOS_SHEET_MM - IOS_FRAME_W_MM) / 2; // 14
   function forIOSPrint(html) {
     if (typeof html !== 'string' || !/<div class="pg"/.test(html)) return html;
-    const side = (IOS_SHEET_MM - 182) / 2;
     const st = `<style>
-/* ── iOS の印刷（/pdf、キュー #484）：枠1つ＝紙1枚。@page の余白を 0、文書の幅を ${IOS_SHEET_MM}mm に固定し、枠の上 ${IOS_TOP_MM}mm・左 ${side}mm を透明の罫で空ける ── */
+/* ── iOS の印刷（/pdf、キュー #484・#485）：枠1つ＝A4 1枚・縮尺100%。@page の余白を 0、文書の幅を A4 の幅 ${IOS_SHEET_MM}mm に固定し、枠の上 ${IOS_TOP_MM}mm・左 ${IOS_SIDE_MM}mm を透明の罫で空ける ── */
 @page { size: A4; margin: 0; }
 html, body { margin: 0 !important; padding: 0 !important; }
 body { width: ${IOS_SHEET_MM}mm !important; min-width: ${IOS_SHEET_MM}mm !important; }
-.pg { box-sizing: content-box !important; border-style: solid; border-color: transparent; border-width: ${IOS_TOP_MM}mm 0 0 ${side}mm; }
+.pg { box-sizing: content-box !important; border-style: solid; border-color: transparent; border-width: ${IOS_TOP_MM}mm 0 0 ${IOS_SIDE_MM}mm; }
 </style>
 `;
     const i = html.lastIndexOf('</head>');
     return i < 0 ? html : html.slice(0, i) + st + html.slice(i);
   }
 
-  root.PdfPageSplit = { measure, build, paginate, forIOSPrint, IOS_SHEET_MM, IOS_TOP_MM };
+  /* #485：iOS の別ウィンドウ印刷のあと、印刷用ドキュメントのタブが残る問題。
+     印刷の完了（afterprint）でそのウィンドウ自身が閉じる試行をし、閉じられない場合に備えて、画面表示にだけ見える（印刷には出ない）
+     「印刷が終わったら、このタブを閉じてください」の一文と、window.close() を呼ぶ閉じるボタンを置く。
+     一文は body の先頭に置く（末尾に置くと .pg:last-child が外れ、最後の枠の後に改ページが入るため）。スクリプトは head に置く。
+     印刷では display: none なので、紙面・ページ数は変わらない。別ウィンドウ印刷（iOS）の文書にだけ使う */
+  const IOS_CLOSE_TEXT = '印刷が終わったら、このタブを閉じてください';
+  function withCloseNote(html) {
+    if (typeof html !== 'string') return html;
+    const h = html.lastIndexOf('</head>');
+    const b = /<body[^>]*>/i.exec(html);
+    if (h < 0 || !b || b.index < h) return html;
+    const head = `<style>
+/* ── 別ウィンドウ印刷のタブを閉じる案内（/pdf、キュー #485）：画面表示だけ。印刷には出ない ── */
+.pdf-close { display: flex; align-items: center; gap: 4mm; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; box-sizing: border-box; padding: 3mm 4mm; background: #f4f1ea; border-bottom: 0.3mm solid #bbb; font: 15px/1.5 "Noto Sans JP", "Hiragino Sans", sans-serif; color: #222; }
+.pdf-close button { font: inherit; padding: 1.5mm 5mm; border: 0.3mm solid #888; border-radius: 1.5mm; background: #fff; color: #222; }
+@media print { .pdf-close { display: none !important; } }
+</style>
+<script>addEventListener('afterprint', function () { try { window.close(); } catch (e) { /* noop */ } });</script>
+`;
+    const note = `<div class="pdf-close" role="note"><span>${IOS_CLOSE_TEXT}</span><button type="button" onclick="window.close()">閉じる</button></div>`;
+    const at = b.index + b[0].length;
+    return html.slice(0, h) + head + html.slice(h, at) + note + html.slice(at);
+  }
+
+  root.PdfPageSplit = { measure, build, paginate, forIOSPrint, withCloseNote, IOS_SHEET_MM, IOS_TOP_MM, IOS_SIDE_MM, IOS_CLOSE_TEXT };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
