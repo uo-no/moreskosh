@@ -179,17 +179,23 @@
     return `<p class="ex"><span class="k">代表例</span><span class="ref">${esc(bookName)} ${esc(pick.ch)}:${esc(pick.verse)}</span> <span class="gk" lang="grc">${gk}</span>${ja}</p>`;
   }
 
-  /* ───────── 本文ブロック（キュー #482、ユーザー決定 2026-12-02）。箇所中心形（range）の冒頭にだけ置く ─────────
-     - 範囲の本文全体（1節なら1節、章なら章全体）を節ごとに1塊（.vs）で置く
+  /* ───────── 本文ブロック（キュー #482、ユーザー決定 2026-12-02）。箇所中心形（range）にだけ置く ─────────
+     - 単位：ギリシャ語の文。文の区切りは SBLGNT の句読点のうち文末のもの（「.」と疑問符「;」）。上点「·」（コロン・セミコロン相当）
+       と「,」では区切らない。範囲が文の途中で始まる・終わる場合は、範囲の端がそのまま単位の端
+     - 冊子は「その単位の本文ブロック＋その単位に初めて現れる見出し語の項目」の繰り返し（本人決定 2026-12-02、#482 の仕様変更）
+     - 本文ブロックは節ごとに1塊（.vs）。文が節の途中で切れれば、その節は前後の単位に分かれて2回出る（それぞれの部分だけ）
      - 主の行は口語訳（JA1955）。アラインメント（assets/data/alignment/JA1955）の区間ごとに、対応するギリシャ語（SBLGNT＝bible_data の
        トークン。語形＋後続の句読点）をその区間の真下に置く。ギリシャ語には節の中の語順番号（tokenIndex）を付ける
-     - 対応する日本語のないギリシャ語は落とさず、直前の語（節の初めでは直後の語）と同じ区間の下に、語順の位置に置く（灰色）。
-       節に対応のある語が一つも無いときは、節の末尾に日本語の空いた区間を立てて置く（ほかの区間に寄せると対応を示してしまうため）
-     - 対応するギリシャ語のない区間は日本語だけ（下は空）。区間の注記（note）は載せない
-     - アラインメントの無い節は口語訳の節本文を1区間とし（ギリシャ語は上の規則で末尾の区間へ）、口語訳も無ければギリシャ語だけ */
-  const TX_CSS = `.tx { margin: 0 0 4mm; }
-.tx p.txh { font-size: 7.4pt; color: var(--sub); margin: 0 0 1.6mm; }
-.tx .vs { break-inside: avoid; page-break-inside: avoid; margin: 0 0 1.4mm; line-height: 1.25; }
+     - 日本語の区間は割らない：一つの区間が二つの文の語に対応するとき、または節の中で日本語の区間の順が文の順と入れ替わるときは、
+       その文同士を1単位にまとめる（日本語を切り刻まず、ギリシャ語も単位をまたがせないため）
+     - 対応するギリシャ語のない区間は、同じ節の直前の区間と同じ単位（節の初めでは直後の区間、節に対応が一つも無ければ節の最初の語の単位、
+       ギリシャ語の無い節は直前の単位）に置く。区間の注記（note）は載せない
+     - 対応する日本語のないギリシャ語は落とさず、同じ単位・同じ節の直前の語（無ければ直後の語）と同じ区間の下に、語順の位置に置く（灰色）。
+       どちらも無ければ、その節のその単位の末尾に日本語の空いた区間を立てて置く（ほかの区間に寄せると対応を示してしまうため）
+     - アラインメントの無い節は口語訳の節本文を1区間（対応なし）とし、口語訳も無ければギリシャ語だけ */
+  const TX_CSS = `.tx { margin: 0 0 2.4mm; padding: 1.6mm 0 0; border-top: 0.6pt solid var(--ink); }
+.ents + .tx { margin-top: 0.8mm; }
+.tx .vs { break-inside: avoid; page-break-inside: avoid; margin: 0 0 1.2mm; line-height: 1.25; }
 .tx .vn { display: inline-block; vertical-align: top; min-width: 4.4mm; font-size: 7pt; line-height: 1.9; color: var(--accent); font-family: "Noto Serif CJK JP", serif; }
 .tx .sg { display: inline-block; vertical-align: top; margin: 0 1.8mm 0.9mm 0; }
 .tx .ja { display: block; font-size: 9.2pt; line-height: 1.45; }
@@ -199,57 +205,121 @@
 .tx .w.na { color: var(--sub); }
 .tx .wn { font-size: 5.2pt; color: var(--accent); vertical-align: 1mm; margin-left: 0.2mm; }
 `;
-  const TX_HEAD = '<p class="txh"><span class="k">本文</span>口語訳（1955）の各部分の下に、対応するギリシャ語（SBLGNT）を置いています。ギリシャ語の右の数字は節の中の語順です。対応する日本語のない語は灰色にし、直前の語（節の初めでは直後の語）と同じ部分の下に置いています。</p>';
+  const TX_HOWTO = '本文はギリシャ語の文（句読点の「.」「;」まで）ごとに区切り、その文の本文の後に、その文で初めて出る見出し語の項目を置いています。本文は口語訳（1955）の各部分の下に、アラインメントで対応するギリシャ語（SBLGNT）を置き、ギリシャ語の右の数字は節の中の語順です。対応する日本語のない語は灰色にし、直前の語（節や文の初めでは直後の語）と同じ部分の下に置いています。日本語の一つの部分が二つの文にまたがるときは、その文同士をまとめて一つにしています。';
   const CREDIT_JA = '日本語本文：『聖書 口語訳』（日本聖書協会、1955年）。ギリシャ語本文との対応づけ（アラインメント）は本プロジェクト作成';
+  const SENT_END = /[.;;]/;
 
-  /* 1節のギリシャ語を日本語の区間に振り分ける。→ [{ t: 日本語, words: [{ t: トークン, k: 語順, al: 対応あり }] }] */
-  function alignVerse(toks, segs, where) {
-    const n = toks.length;
-    const byIdx = new Map(toks.map((t) => [Number(t.tokenIndex), t]));
-    for (let k = 1; k <= n; k++) if (!byIdx.has(k)) stop(`節の語順（tokenIndex）が 1〜${n} の連番でない：${where}`);
-    const owner = new Map();
-    segs.forEach((s, i) => {
-      for (const k of (s.tokens || [])) {
-        if (!Number.isInteger(k) || k < 1 || k > n) stop(`アラインメントの語順が節の外：${where} の ${k}`);
-        if (owner.has(k)) stop(`アラインメントで同じ語が2つの区間にある：${where} の ${k}`);
-        owner.set(k, i);
-      }
-    });
-    const groups = segs.map((s) => ({ t: s.t, words: [] }));
-    const rest = [];
-    for (let k = 1; k <= n; k++) {
-      const t = byIdx.get(k);
-      if (owner.has(k)) { groups[owner.get(k)].words.push({ t, k, al: true }); continue; }
-      let j = k - 1;
-      while (j >= 1 && !owner.has(j)) j--;
-      if (j < 1) { j = k + 1; while (j <= n && !owner.has(j)) j++; }
-      if (j >= 1 && j <= n) groups[owner.get(j)].words.push({ t, k, al: false });
-      else rest.push({ t, k, al: false });
-    }
-    for (const g of groups) g.words.sort((a, b) => a.k - b.k);
-    if (rest.length) groups.push({ t: '', words: rest });
-    return groups;
-  }
-
-  /* 本文ブロックの HTML。r：{ book, ch, v1, v2 }（v1 が null なら章全体）。chTokens：その章の bible_data トークン。
-     align：その章の JA1955 アラインメント（無ければ null）。jaText：その章の口語訳（translations/JA1955。無ければ null） */
-  function textBlockHtml(r, chTokens, align, jaText) {
+  /* 範囲を単位に分け、単位ごとの本文ブロックの HTML と、トークン（globalIdx）→ 単位の番号を返す。
+     r：{ book, ch, v1, v2 }（v1 が null なら章全体）。chTokens：その章の bible_data トークン（本文の順）。
+     align：その章の JA1955 アラインメント（無ければ null）。jaText：その章の口語訳（translations/JA1955。無ければ null）
+     → { units: [html…], unitOfGi: Map(globalIdx → 単位の番号) } */
+  function textUnits(r, chTokens, align, jaText) {
     const ch = Number(r.ch);
     const v1 = r.v1 != null ? Number(r.v1) : null, v2 = r.v2 != null ? Number(r.v2) : v1;
     const inR = (v) => v1 == null || (v >= v1 && v <= v2);
     const A = align && align.translation === 'JA1955' && align.book === r.book && Number(align.chapter) === ch && align.verses ? align.verses : {};
     const J = jaText && jaText.book === r.book && Number(jaText.chapter) === ch && jaText.verses ? jaText.verses : {};
     const gByV = new Map();
-    for (const t of chTokens) { const v = Number(t.verse); if (!gByV.has(v)) gByV.set(v, []); gByV.get(v).push(t); }
+    for (const t of chTokens) { const v = Number(t.verse); if (!inR(v)) continue; if (!gByV.has(v)) gByV.set(v, []); gByV.get(v).push(t); }
     const vs = [...new Set([...gByV.keys(), ...Object.keys(A).map(Number), ...Object.keys(J).map(Number)])].filter((v) => Number.isInteger(v) && inR(v)).sort((a, b) => a - b);
-    const rows = vs.map((v) => {
+
+    /* 1. 文：範囲のトークンを本文の順にたどり、文末の句読点の後で区切る */
+    const sentOf = new Map(); // "節:語順" → 文の番号
+    let ns = 0;
+    const tokOrder = [];
+    for (const v of vs) {
+      const toks = gByV.get(v) || [];
+      toks.forEach((t, i) => { if (Number(t.tokenIndex) !== i + 1) stop(`節の語順（tokenIndex）が 1〜${toks.length} の連番でない：${r.book} ${ch}:${v}`); });
+      for (const t of toks) { tokOrder.push(t); sentOf.set(`${v}:${t.tokenIndex}`, ns); if (SENT_END.test(t.after || '')) ns++; }
+    }
+    const lastTok = tokOrder[tokOrder.length - 1];
+    const nSent = lastTok && SENT_END.test(lastTok.after || '') ? ns : ns + 1;
+
+    /* 節ごとの区間（アラインメントの検証つき） */
+    const segsOf = new Map();
+    for (const v of vs) {
       const a = A[String(v)], j = J[String(v)];
       const segs = a && Array.isArray(a.segments) ? a.segments : j ? [{ t: j, tokens: null }] : [];
-      const groups = alignVerse(gByV.get(v) || [], segs, `${r.book} ${ch}:${v}`);
-      const sg = groups.map((g) => `<span class="sg"><span class="ja">${esc(g.t)}</span>${g.words.length ? `<span class="gw" lang="grc">${g.words.map((w) => `<span class="w${w.al ? '' : ' na'}">${esc(nfc(w.t.text))}<span class="wn">${w.k}</span>${esc(w.t.after || '')}</span>`).join(' ')}</span>` : ''}</span>`).join('');
-      return `<div class="vs"><span class="vn">${v}</span>${sg}</div>`;
-    });
-    return `<section class="tx">\n${TX_HEAD}\n${rows.join('\n')}\n</section>\n`;
+      const n = (gByV.get(v) || []).length, seen = new Set();
+      for (const sg of segs) for (const k of (sg.tokens || [])) {
+        if (!Number.isInteger(k) || k < 1 || k > n) stop(`アラインメントの語順が節の外：${r.book} ${ch}:${v} の ${k}`);
+        if (seen.has(k)) stop(`アラインメントで同じ語が2つの区間にある：${r.book} ${ch}:${v} の ${k}`);
+        seen.add(k);
+      }
+      segsOf.set(v, segs);
+    }
+
+    /* 2. 日本語の区間を割らないための結合：区間が文をまたぐ・節の中で区間の順が文の順と入れ替わる → その文の間では区切らない */
+    const glue = new Array(Math.max(0, nSent - 1)).fill(false); // glue[i]：文 i と i+1 を同じ単位にする
+    const glueRange = (a, b) => { for (let i = a; i < b; i++) glue[i] = true; };
+    for (const v of vs) {
+      let maxSeen = -1;
+      for (const sg of segsOf.get(v)) {
+        const ss = (sg.tokens || []).map((k) => sentOf.get(`${v}:${k}`));
+        if (!ss.length) continue;
+        const mn = Math.min(...ss), mx = Math.max(...ss);
+        if (mn < mx) glueRange(mn, mx);
+        if (maxSeen > mn) glueRange(mn, maxSeen);
+        maxSeen = Math.max(maxSeen, mx);
+      }
+    }
+    const unitOfSent = [];
+    for (let i = 0, u = 0; i < nSent; i++) { unitOfSent.push(u); if (i < nSent - 1 && !glue[i]) u++; }
+    const nUnits = nSent ? unitOfSent[nSent - 1] + 1 : 1;
+    const unitOfTok = (v, k) => unitOfSent[sentOf.get(`${v}:${k}`)];
+
+    /* 3. 単位ごと・節ごとに区間とギリシャ語を振り分ける */
+    const rowsByUnit = Array.from({ length: nUnits }, () => []);
+    const unitOfGi = new Map();
+    let carry = 0; // ギリシャ語の無い節を置く単位（直前の単位）
+    for (const v of vs) {
+      const toks = gByV.get(v) || [];
+      const segs = segsOf.get(v);
+      const owner = new Map();
+      segs.forEach((sg, i) => { for (const k of (sg.tokens || [])) owner.set(k, i); });
+      /* 区間の単位：対応する語の単位。語の無い区間は直前の区間（無ければ直後、それも無ければ節の最初の語、ギリシャ語が無ければ直前の単位） */
+      const segU = segs.map((sg) => ((sg.tokens || []).length ? unitOfTok(v, sg.tokens[0]) : null));
+      for (let i = 0; i < segU.length; i++) if (segU[i] == null && i > 0) segU[i] = segU[i - 1];
+      for (let i = segU.length - 1; i >= 0; i--) if (segU[i] == null && i < segU.length - 1) segU[i] = segU[i + 1];
+      const fallbackU = toks.length ? unitOfTok(v, 1) : carry;
+      for (let i = 0; i < segU.length; i++) if (segU[i] == null) segU[i] = fallbackU;
+
+      const groups = segs.map((sg, i) => ({ t: sg.t, u: segU[i], words: [] }));
+      const rest = new Map(); // 単位 → 対応する区間の無い語
+      for (let k = 1; k <= toks.length; k++) {
+        const t = toks[k - 1], u = unitOfTok(v, k);
+        unitOfGi.set(Number(t.globalIdx), u);
+        if (owner.has(k)) { groups[owner.get(k)].words.push({ t, k, al: true }); continue; }
+        const same = (j) => owner.has(j) && unitOfTok(v, j) === u;
+        let j = k - 1;
+        while (j >= 1 && !same(j)) j--;
+        if (j < 1) { j = k + 1; while (j <= toks.length && !same(j)) j++; }
+        if (j >= 1 && j <= toks.length) groups[owner.get(j)].words.push({ t, k, al: false });
+        else { if (!rest.has(u)) rest.set(u, []); rest.get(u).push({ t, k, al: false }); }
+      }
+      for (const [u, words] of rest) groups.push({ t: '', u, words });
+      for (const g of groups) g.words.sort((a, b) => a.k - b.k);
+      const us = [...new Set(groups.map((g) => g.u))].sort((a, b) => a - b);
+      for (const u of us) {
+        const sg = groups.filter((g) => g.u === u).map((g) => `<span class="sg"><span class="ja">${esc(g.t)}</span>${g.words.length ? `<span class="gw" lang="grc">${g.words.map((w) => `<span class="w${w.al ? '' : ' na'}">${esc(nfc(w.t.text))}<span class="wn">${w.k}</span>${esc(w.t.after || '')}</span>`).join(' ')}</span>` : ''}</span>`).join('');
+        rowsByUnit[u].push(`<div class="vs"><span class="vn">${v}</span>${sg}</div>`);
+      }
+      if (us.length) carry = us[us.length - 1];
+    }
+    return { units: rowsByUnit.map((rows) => `<section class="tx">\n${rows.join('\n')}\n</section>`), unitOfGi };
+  }
+
+  /* 本文ブロックと項目を交互に並べた main の中身。list：見出し語の項目（初出順）。entryHtml(e) → 項目の HTML。
+     項目は、その見出し語の最初のトークンの単位の本文ブロックの後に置く（2段組の .ents） */
+  function interleave(tu, list, entryHtml) {
+    const byUnit = tu.units.map(() => []);
+    for (const e of list) {
+      const t0 = e.toks.length ? e.toks[0].t : null;
+      const u = t0 ? tu.unitOfGi.get(Number(t0.globalIdx)) : undefined;
+      if (u == null) stop('見出し語の最初の語が本文ブロックの単位に無い：' + e.key);
+      byUnit[u].push(entryHtml(e));
+    }
+    return tu.units.map((h, u) => h + (byUnit[u].length ? `\n<div class="ents">\n${byUnit[u].join('\n')}\n</div>` : '')).join('\n');
   }
 
   /* 章のアラインメントから1節の区間を取り出す（書・章・翻訳が合わなければ null） */
@@ -503,7 +573,8 @@
     }
 
     const ngsdN = list.filter((e) => e.ngsd).length;
-    const body = list.map(entryHtml).join('\n');
+    /* #482：箇所中心形は「文ごとの本文ブロック＋その文に初めて出る見出し語の項目」の繰り返し */
+    const body = TX ? interleave(textUnits({ book: P.BOOK, ch: P.CH, v1: P.V1, v2: P.V2 }, D.chTokens, D.align || null, D.jaText || null), list, entryHtml) : list.map(entryHtml).join('\n');
 
     const CREDITS = [
       '語義：NTSDB（New Testament Sense Database、本プロジェクト作成）。語義の確定は Abbott-Smith と用例分析を基礎とし、判断の分かれる箇所では BDAG を参照して照合した。語義ラベルと定義はすべて本プロジェクトの独自記述で、BDAG の本文は含まない。',
@@ -530,7 +601,7 @@
       : (HITS ? (ALL_SENSES
         ? '検索が一つの見出し語に解決されるので、その語の全語義を全文で載せ、ヒットした用例をそれぞれの語義の下に置いています。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、語義（番号・ラベル・新約での件数・定義・ヒットした用例）、フレーズ、ヒットした形の順です。'
         : '収録順は検索結果の中での初出順（新約の書・章・節の順）。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、ヒットした用例で使われた語義（ヒットの多い順。番号・ラベル・新約での件数・定義・ヒットした用例）、他の語義の一覧（ラベル・件数）、フレーズ、ヒットした形の順に載せています。' + (HITS.allSenses ? '検索が複数の見出し語にまたがるので、全語義を全文にはせず、ヒットした語義だけを全文、他の語義は1行にしています。' : '') + (REV.length ? '語義ラベルに当たった語義は、ヒットした用例の語義より先に全文で載せています。' : '')) + EX_HOWTO
-        : '収録順は範囲内での初出順。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、この箇所で使われた語義（番号・ラベル・新約での件数・定義・この箇所の用例）、他の語義の一覧（ラベル・件数）、フレーズ、この箇所に出た形の順に載せています。') + '固有名詞は語義の代わりに、同定データがあるものは同定（その名前が誰・何を指すか。役割・表記を含む）を載せ、データのないものは見出しと用例のみです。他の語義の定義と用例は、項目の末尾のリンク先（語ページ）にあります。';
+        : '収録順は範囲内での初出順。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、この箇所で使われた語義（番号・ラベル・新約での件数・定義・この箇所の用例）、他の語義の一覧（ラベル・件数）、フレーズ、この箇所に出た形の順に載せています。' + (TX ? TX_HOWTO : '')) + '固有名詞は語義の代わりに、同定データがあるものは同定（その名前が誰・何を指すか。役割・表記を含む）を載せ、データのないものは見出しと用例のみです。他の語義の定義と用例は、項目の末尾のリンク先（語ページ）にあります。';
 
     const html0 = `<!doctype html>
 <html lang="${LANG}">
@@ -558,7 +629,7 @@ header.cv dd.q { font-family: "Noto Serif", "Noto Serif CJK JP", serif; word-bre
 h2 { font-size: 9pt; font-weight: 700; color: var(--accent); margin: 0 0 1.5mm; letter-spacing: 0.1em; }
 .howto { font-size: 7.4pt; color: var(--sub); border: 0.4pt solid var(--rule); padding: 1.5mm 2.5mm; margin-bottom: 4mm; }
 .howto p { margin: 0; }
-main { -webkit-column-count: 2; -webkit-column-gap: 7mm; -webkit-column-rule: 0.3pt solid var(--rule); column-count: 2; column-gap: 7mm; column-rule: 0.3pt solid var(--rule); }
+${TX ? '.ents' : 'main'} { -webkit-column-count: 2; -webkit-column-gap: 7mm; -webkit-column-rule: 0.3pt solid var(--rule); column-count: 2; column-gap: 7mm; column-rule: 0.3pt solid var(--rule); }
 .en { -webkit-column-break-inside: avoid; break-inside: avoid-column; margin: 0 0 3.2mm; padding-bottom: 2.4mm; border-bottom: 0.3pt solid #ddd; }
 .en p { margin: 0; }
 .hw { line-height: 1.35; margin-bottom: 0.6mm; }
@@ -623,7 +694,7 @@ ${HITS && HITS.notes && HITS.notes.length ? `<div class="howto hn">\n${HITS.note
 ${`<p>${howto1}</p>
 <p>語義の右のタグは、その語義の裏づけの範囲です。<b>新約のみ</b>：LXX・使徒教父に用例がなく、新約の用例のみに基づく。<b>新約・LXX</b>：新約の全用例から立て、LXX の用例で裏づけを確認した。<b>新約・使徒教父</b>：同、使徒教父の用例で確認した。<b>新約・LXX・使徒教父</b>：同、LXX と使徒教父の両方で確認した。タグのない語義は、辞書との照合を経て新約の全用例に割り当てたものです。</p>`}
 </div>
-${TX ? textBlockHtml({ book: P.BOOK, ch: P.CH, v1: P.V1, v2: P.V2 }, D.chTokens, D.align || null, D.jaText || null) : ''}<main>
+<main>
 ${body}
 </main>
 <footer class="cr">
@@ -678,7 +749,7 @@ ${CREDITS.map((c) => `<li>${esc(c)}</li>`).join('\n')}
 
   return { plan, render, loose, BookletError, LINK_HOST, POS, withPrintView, CREDIT_GLAUX, CREDIT_JA,
     /* #482 本文ブロック（サンプル生成器と共用） */
-    textBlockHtml, alignVerse, alignSegs, TX_CSS,
+    textUnits, interleave, alignSegs, TX_CSS, TX_HOWTO,
     /* #445 代表例（サンプル生成器・生成スクリプトと共用） */
     planExamples, pickExamples, buildVerseIndex, exampleHtml, verseText, verseLen, EX_CSS, EX_HOWTO };
 });

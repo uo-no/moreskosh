@@ -13,9 +13,10 @@
  *        代表例が全文の語義ごとに1つずつ付いているか（語義ブロックの数＝代表例の数）
  *    範囲モード（1）は #445 の代表例を付けない（出力は変わらない）：代表例の行・CSS が無いことも確かめる
  * 3. 印刷用ビュー：組版部品の printView の HTML から追加部分（書体の自前配信・@page の柱）を除くと、通常の HTML と一致するか
- * 4. #482 本文ブロック（範囲モード：ROM 1:1・MAT 11:28・ROM 1）：節ごとに、日本語の区間を連結すると口語訳の節本文と一致し、
- *    ギリシャ語は節の全語が語順番号つきで1回ずつ載り、対応のある語はアラインメントの区間の下、対応のない語（灰色）は直前の語
- *    （節の初めでは直後の語）と同じ区間の下にある。単語・ヒットの冊子には本文ブロックが無い
+ * 4. #482 本文ブロック（範囲モード：ROM 1:1・MAT 11:28・ROM 1・ROM 2・MAT 17）：main が「ギリシャ語の文ごとの本文ブロック＋その文に
+ *    初めて出る見出し語の項目」の繰り返しで、単位の境目は文末の句読点。節ごとに、日本語を単位の順に連結すると口語訳の節本文と一致し、
+ *    ギリシャ語は全語が本文の順に語順番号つきで1回ずつ載り、対応のある語はアラインメントの区間の下、対応のない語は灰色。
+ *    項目の数は収録見出し語の数と同じで、各項目の最初の用例はその単位の本文にある。単語・ヒットの冊子には本文ブロックが無い
  * 5. #482 代表例の口語訳（単語 G3056・G2596 と検索の 11 パターン）：代表例ごとに口語訳が1行あり、太字を外すと口語訳の節本文と一致し、
  *    太字の区間＝ギリシャ語の太字の語にアラインメントで対応する区間
  *
@@ -116,47 +117,72 @@ ok(stripped === plain, '印刷用ビュー：追加部分（書体の自前配�
 /* 4. #482 本文ブロック */
 const unesc = (x) => x.replace(/&quot;/g, '"').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
 const pubJson = (p) => { try { return readJson(path.join(PUB, p)); } catch (_) { return null; } };
-for (const [range, id] of [['ROM 1:1', 'rom-1-1'], ['MAT 11:28', 'mat-11-28'], ['ROM 1', 'rom-1']]) {
+for (const [range, id] of [['ROM 1:1', 'rom-1-1'], ['MAT 11:28', 'mat-11-28'], ['ROM 1', 'rom-1'], ['ROM 2', 'rom-2'], ['MAT 17', 'mat-17']]) {
+  if (!fs.existsSync(path.join(TMP, 'b-' + id + '.html'))) run('build-booklet.cjs', ['--range', range, '--out', path.join(TMP, 'b-' + id), '--date', DATE]);
   const h = fs.readFileSync(path.join(TMP, 'b-' + id + '.html'), 'utf8');
   const [, book, ch, v1] = /^(\S+) (\d+)(?::(\d+))?$/.exec(range);
-  const toks = readJson(path.join(PUB, `bible_data/nt/${book}/${ch}.json`));
+  const toks = readJson(path.join(PUB, `bible_data/nt/${book}/${ch}.json`)).filter((t) => !v1 || t.verse === v1);
   const al = pubJson(`assets/data/alignment/JA1955/${book}/${ch}.json`).verses;
   const ja = pubJson(`translations/JA1955/${book}/${ch}.json`).verses;
-  const tx = /<section class="tx">\n([\s\S]*?)\n<\/section>\n<main>/.exec(h);
-  ok(!!tx && h.indexOf('<section class="tx">') > h.indexOf('<div class="howto">') && /<p class="txh">/.test(tx[1]), `本文ブロック ${range}：表紙・使い方の後、見出し語の項目（main）の前にある`);
-  if (!tx) continue;
-  const rows = [...tx[1].matchAll(/<div class="vs"><span class="vn">(\d+)<\/span>([\s\S]*?)<\/div>/g)];
-  const wantV = [...new Set([...toks.map((t) => Number(t.verse)), ...Object.keys(ja).map(Number)])].filter((v) => !v1 || v === Number(v1)).sort((a, b) => a - b);
-  ok(rows.map((r) => Number(r[1])).join(',') === wantV.join(','), `本文ブロック ${range}：範囲の節がすべて節の順にある（${rows.length} 節）`);
+  const main = /<main>\n([\s\S]*?)\n<\/main>/.exec(h)[1];
+  /* main の中は「本文ブロック（section.tx）→ 項目の段（div.ents、無いこともある）」の繰り返し */
+  const parts = [...main.matchAll(/<section class="tx">\n([\s\S]*?)\n<\/section>(?:\n<div class="ents">\n([\s\S]*?)\n<\/div>)?(?:\n|$)/g)];
+  ok(parts.map((x) => x[0]).join('') === main + (main.endsWith('\n') ? '' : '') || parts.map((x) => x[0]).join('').replace(/\n$/, '') === main, `本文ブロック ${range}：main の中が「本文ブロック＋その後の項目」の繰り返しだけでできている（${parts.length} 単位）`);
   const bad = [];
+  const jaByV = new Map(); // 節 → 単位の順に連結した日本語
+  const order = []; // 本文ブロックに出たギリシャ語（節:語順）の順
+  const unitToks = []; // 単位ごとのトークン
   let nW = 0, nNa = 0;
-  for (const r of rows) {
-    const v = r[1];
-    const gs = [...r[2].matchAll(/<span class="sg"><span class="ja">([^<]*)<\/span>(?:<span class="gw" lang="grc">((?:<span class="w(?: na)?">[^<]*<span class="wn">\d+<\/span>[^<]*<\/span> ?)*)<\/span>)?<\/span>/g)];
-    if (gs.map((g) => g[0]).join('') !== r[2]) { bad.push(`${v}：区間の形が想定外`); continue; }
-    if (gs.map((g) => unesc(g[1])).join('') !== (ja[v] || '')) bad.push(`${v}：日本語の連結が口語訳と不一致`);
-    const vt = toks.filter((t) => t.verse === v);
-    const segs = (al[v] || { segments: [] }).segments;
-    const owner = new Map();
-    segs.forEach((s0, i) => (s0.tokens || []).forEach((k) => owner.set(k, i)));
-    const seen = [];
-    gs.forEach((g, gi) => {
-      for (const w of (g[2] || '').matchAll(/<span class="w( na)?">([^<]*)<span class="wn">(\d+)<\/span>([^<]*)<\/span>/g)) {
-        const k = Number(w[3]); const t = vt[k - 1];
-        seen.push(k); nW++;
-        if (!t || unesc(w[2]) !== t.text.normalize('NFC') || unesc(w[4]) !== (t.after || '')) { bad.push(`${v}:${k} 語形が本文と不一致`); continue; }
-        if (owner.has(k)) { if (w[1] || owner.get(k) !== gi) bad.push(`${v}:${k} 対応のある語が区間の下にない`); continue; }
-        nNa++;
-        if (!w[1]) bad.push(`${v}:${k} 対応のない語が灰色でない`);
-        let j = k - 1; while (j >= 1 && !owner.has(j)) j--;
-        if (j < 1) { j = k + 1; while (j <= vt.length && !owner.has(j)) j++; }
-        const want = j >= 1 && j <= vt.length ? owner.get(j) : gs.length - 1;
-        if (want !== gi) bad.push(`${v}:${k} 対応のない語の置き場所が規則と違う`);
-      }
-    });
-    if (seen.slice().sort((a, b) => a - b).join(',') !== vt.map((_, i) => i + 1).join(',')) bad.push(`${v}：ギリシャ語の語が欠けている・重複している`);
-  }
-  ok(!bad.length, `本文ブロック ${range}：日本語＝口語訳、ギリシャ語 ${nW} 語（うち対応なし ${nNa} 語）が語順番号つきで1回ずつ、規則どおりの区間の下${bad.length ? '（' + bad.slice(0, 5).join(' / ') + '）' : ''}`);
+  parts.forEach((part, ui) => {
+    const rows = [...part[1].matchAll(/<div class="vs"><span class="vn">(\d+)<\/span>([\s\S]*?)<\/div>/g)];
+    if (rows.map((r) => r[0]).join('\n') !== part[1]) bad.push(`単位 ${ui}：本文ブロックの形が想定外`);
+    const ut = [];
+    for (const r of rows) {
+      const v = r[1];
+      const gs = [...r[2].matchAll(/<span class="sg"><span class="ja">([^<]*)<\/span>(?:<span class="gw" lang="grc">((?:<span class="w(?: na)?">[^<]*<span class="wn">\d+<\/span>[^<]*<\/span> ?)*)<\/span>)?<\/span>/g)];
+      if (gs.map((g) => g[0]).join('') !== r[2]) { bad.push(`${v}：区間の形が想定外`); continue; }
+      jaByV.set(v, (jaByV.get(v) || '') + gs.map((g) => unesc(g[1])).join(''));
+      const vt = toks.filter((t) => t.verse === v);
+      const segs = (al[v] || { segments: [] }).segments;
+      gs.forEach((g) => {
+        for (const w of (g[2] || '').matchAll(/<span class="w( na)?">([^<]*)<span class="wn">(\d+)<\/span>([^<]*)<\/span>/g)) {
+          const k = Number(w[3]); const t = vt[k - 1];
+          order.push(`${v}:${k}`); ut.push(t); nW++;
+          if (!t || unesc(w[2]) !== t.text.normalize('NFC') || unesc(w[4]) !== (t.after || '')) { bad.push(`${v}:${k} 語形が本文と不一致`); continue; }
+          const own = segs.findIndex((x) => (x.tokens || []).includes(k));
+          if (own >= 0) { if (w[1] || segs[own].t !== unesc(g[1])) bad.push(`${v}:${k} 対応のある語が対応する区間の下にない`); continue; }
+          nNa++;
+          if (!w[1]) bad.push(`${v}:${k} 対応のない語が灰色でない`);
+        }
+      });
+    }
+    unitToks.push(ut);
+    /* 項目：その単位の本文で初めて出る見出し語。項目の最初の用例の節が、この単位の本文ブロックの節にある */
+    for (const art of (part[2] || '').split('\n<article').filter(Boolean)) {
+      /* 項目の用例のうち最も早い節（語義ごとに並ぶので最初の行とは限らない） */
+      const refs = [...art.matchAll(/<span class="ref">\d+:(\d+)<\/span>/g)].map((x) => Number(x[1]));
+      const first = refs.length ? String(Math.min(...refs)) : null;
+      if (first && !rows.some((r) => r[1] === first)) bad.push(`単位 ${ui}：項目の最初の用例（${first}節）が単位の本文に無い`);
+    }
+  });
+  /* 単位の中では日本語の区間の順に並ぶので、単位ごとに本文の順に並べ直して比べる（単位の並びは本文の順） */
+  const keyOf = (t) => `${t.verse}:${t.tokenIndex}`;
+  const pos = new Map(toks.map((t, i) => [keyOf(t), i]));
+  const sorted = unitToks.flatMap((ut) => ut.filter(Boolean).map(keyOf).sort((a, b) => pos.get(a) - pos.get(b)));
+  if (sorted.join(',') !== toks.map(keyOf).join(',') || order.length !== toks.length) bad.push('ギリシャ語が本文の順の単位に1回ずつになっていない（欠け・重複・単位をまたぐ順の乱れ）');
+  for (const ut of unitToks) ut.sort((a, b) => pos.get(keyOf(a)) - pos.get(keyOf(b)));
+  for (const v of new Set([...toks.map((t) => t.verse), ...Object.keys(ja).filter((x) => !v1 || x === v1)])) if ((jaByV.get(v) || '') !== (ja[v] || '')) bad.push(`${v}：日本語を単位の順に連結すると口語訳と不一致`);
+  /* 単位の境目：最後の単位以外は文末の句読点（. ;）で終わる。文の途中では切らない */
+  let nGlue = 0;
+  unitToks.forEach((ut, i) => {
+    if (i === unitToks.length - 1 || !ut.length) return;
+    if (!/[.;;]/.test(ut[ut.length - 1].after || '')) bad.push(`単位 ${i}：文末でないところで切れている`);
+    nGlue += ut.slice(0, -1).filter((t) => /[.;;]/.test(t.after || '')).length;
+  });
+  const articles = (main.match(/<article class="en">/g) || []).length;
+  const listN = Number(/<dt>収録見出し語<\/dt><dd>(\d+)/.exec(h)[1]);
+  if (articles !== listN) bad.push(`項目の数 ${articles} が収録見出し語 ${listN} と違う`);
+  ok(!bad.length, `本文ブロック ${range}：${parts.length} 単位（文の区切りで分け、日本語の区間を割らないためにまとめた文の境目 ${nGlue}）。日本語＝口語訳、ギリシャ語 ${nW} 語（うち対応なし ${nNa} 語）が1回ずつ本文の順の単位に、項目 ${articles} はその単位の後${bad.length ? '（' + bad.slice(0, 5).join(' / ') + '）' : ''}`);
 }
 
 /* 5. #482 代表例の口語訳 */

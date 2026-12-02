@@ -27,10 +27,10 @@ fs.mkdirSync(OUT, { recursive: true });
 const ONLY = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
 
 const CASES = [
-  /* #482：本文ブロック（main の前の1段組・節ごとの塊）を含む箇所中心形のページ数の測定＝実印刷 */
+  /* #482：文ごとの本文ブロック（1段組・節ごとの塊）と項目（2段組）が交互に並ぶ箇所中心形のページ数の測定＝実印刷 */
   { name: 'range-ROM1-1', input: 'moreskosh.com/ROM/1/1', label: '箇所 ROM 1:1（本文ブロック1節）' },
   { name: 'range-MAT11-28', input: 'moreskosh.com/MAT/11/28', label: '箇所 MAT 11:28（本文ブロック1節、対応のない語を含む）' },
-  { name: 'range-ROM1', input: 'moreskosh.com/ROM/1', label: '箇所 ROM 1（本文ブロック32節が複数ページ、見出し語ごとに1項目、1項目は段に収まる）' },
+  { name: 'range-ROM1', input: 'moreskosh.com/ROM/1', label: '箇所 ROM 1（文ごとの本文ブロックと項目の繰り返し。見出し語ごとに1項目、1項目は段に収まる）' },
   { name: 'word-G3056', input: 'moreskosh.com/ja/word/G3056/', label: '単語 G3056（1項目の全語義と代表例）' },
   /* #468 の複数選択（日本語の単語の候補を複数選んで1冊）が、#466 の制限・続き方式を通ること。続きは同じ語をもう一度選んで作る */
   { name: 'multi-愛する', input: '愛する', multi: ['φιλέω', 'ἀγαπάω', 'ἀγαπητός'], label: '複数選択（愛する → φιλέω・ἀγαπάω・ἀγαπητός の3語を1冊）' },
@@ -53,8 +53,7 @@ async function inspect(page, html, leafSel) {
     const norm = (s) => s.replace(/\s+/g, ' ').trim();
     return {
       leaves: [...d.querySelectorAll(leafSel)].map((e) => norm(e.textContent)),
-      /* #482：本文ブロック（main の前の section.tx）も本文として数える */
-      mainText: norm(((d.querySelector('section.tx') || { textContent: '' }).textContent) + ' ' + (d.querySelector('main') || { textContent: '' }).textContent),
+      mainText: norm((d.querySelector('main') || { textContent: '' }).textContent), // #482：本文ブロック（section.tx）も main の中
       header: !!d.querySelector('header.cv'), footer: !!d.querySelector('footer.cr'),
       css: [...d.querySelectorAll('style')].map((s) => s.textContent).join('\n'),
     };
@@ -286,9 +285,10 @@ async function inspect(page, html, leafSel) {
       const pdf = await printPages(browser, bulk, base, path.join(OUT, `ios-${pages}.pdf`));
       ok(pdf.pages === pages, `9. Chromium：${input} は ${pages} ページ`, `${pdf.pages}`);
       if (pages === 2) {
-        const cols = await gp.evaluate(() => { const m = document.getElementById('pdf-preview').contentDocument.querySelector('main'); const cs = getComputedStyle(m); return [cs.columnCount, cs.columnGap]; });
-        ok(cols[0] === '2' && /^(26|2[5-7])\./.test(cols[1]) , '9. Chromium：ローマ1:1 は2段組（column-count 2・gap 7mm）', cols.join(' / '));
-        const css = bulk.match(/main \{[^}]*\}/)[0];
+        /* #482：箇所中心形の2段組は項目の段（.ents）。本文ブロックは1段 */
+        const cols = await gp.evaluate(() => { const m = document.getElementById('pdf-preview').contentDocument.querySelector('.ents'); const cs = getComputedStyle(m); return [cs.columnCount, cs.columnGap]; });
+        ok(cols[0] === '2' && /^(26|2[5-7])\./.test(cols[1]) , '9. Chromium：ローマ1:1 の項目は2段組（column-count 2・gap 7mm）', cols.join(' / '));
+        const css = bulk.match(/\.ents \{[^}]*\}/)[0];
         ok(/-webkit-column-count: 2/.test(css) && /-webkit-column-gap: 7mm/.test(css) && /-webkit-column-rule/.test(css), '9. 冊子 CSS に -webkit- 接頭辞の段組が併記されている');
       }
     }
