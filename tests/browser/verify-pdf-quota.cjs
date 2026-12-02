@@ -266,6 +266,54 @@ async function inspect(page, html, leafSel) {
     await t3.close(); await t2.close();
   }
 
+  /* ── 9. iOS の段組（#481）：-webkit- 接頭辞の併記で Chromium の組版が変わらないこと、iOS では別ウィンドウ印刷の経路を使うこと ── */
+  if (!ONLY || ONLY.includes('ios')) {
+    console.log('\n── iOS の段組・印刷経路');
+    const gctx = await browser.newContext();
+    await gctx.addInitScript(() => { window.print = () => {}; });
+    const gp = await gctx.newPage();
+    await gp.goto(base + '/pdf');
+    for (const [input, pages] of [['moreskosh.com/ROM/1/1', 2], ['moreskosh.com/ROM/1', 35]]) {
+      await gp.fill('#pdf-url', input);
+      await gp.click('#pdf-go');
+      await gp.waitForFunction(() => window.__pdfMetrics || !document.getElementById('pdf-error').hidden, null, { timeout: 280000 });
+      await gp.waitForFunction(() => !document.getElementById('pdf-go').disabled, null, { timeout: 60000 });
+      const bulk = await gp.evaluate(() => window.__pdfBulk());
+      const pdf = await printPages(browser, bulk, base, path.join(OUT, `ios-${pages}.pdf`));
+      ok(pdf.pages === pages, `9. Chromium：${input} は ${pages} ページ`, `${pdf.pages}`);
+      if (pages === 2) {
+        const cols = await gp.evaluate(() => { const m = document.getElementById('pdf-preview').contentDocument.querySelector('main'); const cs = getComputedStyle(m); return [cs.columnCount, cs.columnGap]; });
+        ok(cols[0] === '2' && /^(26|2[5-7])\./.test(cols[1]) , '9. Chromium：ローマ1:1 は2段組（column-count 2・gap 7mm）', cols.join(' / '));
+        const css = bulk.match(/main \{[^}]*\}/)[0];
+        ok(/-webkit-column-count: 2/.test(css) && /-webkit-column-gap: 7mm/.test(css) && /-webkit-column-rule/.test(css), '9. 冊子 CSS に -webkit- 接頭辞の段組が併記されている');
+      }
+    }
+    await gctx.close();
+    /* 経路：iPhone UA と iPad（Macintosh＋タッチ）は window.open の別ウィンドウ、それ以外（Chrome・Mac）は iframe の印刷 */
+    const uas = [
+      ['iPhone', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Line/14.0', hasTouch: true }, true],
+      ['iPad（Macintosh＋タッチ）', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15', hasTouch: true, touch: 5 }, true],
+      ['Mac（タッチなし）', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15' }, false],
+      ['Chromium', {}, false],
+    ];
+    for (const [label, opt, expectWin] of uas) {
+      const c = await browser.newContext(Object.assign({}, opt, { touch: undefined }));
+      if (opt.touch) await c.addInitScript((n) => { Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => n }); }, opt.touch); // 実機の iPad は 5
+      await c.addInitScript(() => { window.__opened = 0; window.__ifPrint = 0; window.open = () => { window.__opened++; return null; }; window.print = () => { window.__ifPrint++; }; });
+      const pg = await c.newPage();
+      await pg.goto(base + '/pdf');
+      await pg.fill('#pdf-url', 'moreskosh.com/ROM/1/1');
+      await pg.click('#pdf-go');
+      await pg.waitForFunction(() => window.__pdfMetrics, null, { timeout: 280000 });
+      await pg.waitForFunction(() => !document.getElementById('pdf-go').disabled, null, { timeout: 60000 });
+      await pg.evaluate(() => { document.getElementById('pdf-preview').contentWindow.print = () => { window.__ifPrint++; }; });
+      await pg.click('#pdf-print');
+      const n = await pg.evaluate(() => ({ opened: window.__opened, ifPrint: window.__ifPrint }));
+      ok(expectWin ? n.opened === 1 : n.opened === 0 && n.ifPrint === 1, `9. ${label}：${expectWin ? '別ウィンドウ印刷（window.open）' : '従来の iframe 印刷'}`, JSON.stringify(n));
+      await c.close();
+    }
+  }
+
   await browser.close();
   srv.close();
   console.log(fail ? `\nVERIFY: FAIL (${fail})` : '\nVERIFY: PASS');

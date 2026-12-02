@@ -390,6 +390,11 @@
      iOS 版 Firefox の UA は「FxiOS/」なので判定に含める（#461）。
      Safari・Chrome は従来どおり iframe の print()。ウィンドウを開けない（ポップアップ遮断）ときも従来の経路に戻る */
   const isFirefox = /\b(?:Firefox|FxiOS)\//.test(navigator.userAgent || '') && !/\bSeamonkey\//.test(navigator.userAgent || '');
+  /* iPhone / iPad / iPod（iOS の WebKit。FxiOS 等も同じ WebKit）：iframe の print() だと段組（column-count）が落ちて1段組になる（#481、WebKit Bug 122214）。
+     Firefox と同じ別ウィンドウ印刷の経路を使う。iPadOS は UA が Macintosh なのでタッチ点数で拾う */
+  const ua = navigator.userAgent || '';
+  const isIOS = /\b(?:iPhone|iPad|iPod)\b/.test(ua) || (/\bMacintosh\b/.test(ua) && navigator.maxTouchPoints > 1);
+  const useWindowPrint = isFirefox || isIOS;
   function printInWindow() {
     if (!currentHtml) return false;
     const w = window.open('', '_blank');
@@ -411,7 +416,7 @@
 
   /* 今日の分だけを印刷するとき（プレビューとは別の HTML）：Firefox は別ウィンドウ、他は隠し iframe で印刷する */
   function printHtml(html, title) {
-    if (isFirefox) {
+    if (useWindowPrint) {
       const prev = currentHtml;
       currentHtml = html;
       const okWin = printInWindow();
@@ -472,7 +477,7 @@
 
   /* 冊子全体の印刷（プレビューの iframe／Firefox は別ウィンドウ）。通常は一括で収まるときの経路、試用モードは常にこちら */
   function printWhole() {
-    if (isFirefox && printInWindow()) return;
+    if (useWindowPrint && printInWindow()) return;
     const fr = $('pdf-preview');
     const w = fr.contentWindow;
     if (!w) return;
