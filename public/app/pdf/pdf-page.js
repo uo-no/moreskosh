@@ -46,9 +46,10 @@
   /* 制限の保存先。localStorage が使えないときはこのページを開いている間だけ数える */
   const mem = (() => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } }; })();
   const store = () => { try { const t = '__pdf_q'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage; } catch (_) { return mem; } };
-  let bulkHtml = '';
+  let bulkHtml = '', flowHtml = '';
   let cur = null; // いま表示しているプレビュー：{ out, info, key }（印刷時に制限を判断する）
-  window.__pdfBulk = () => bulkHtml; // 検証用：一括生成の HTML（分割の合計との照合）
+  window.__pdfBulk = () => bulkHtml; // 検証用：一括生成の印刷用 HTML（#483 以降は明示的なページ組。分割の合計との照合）
+  window.__pdfFlow = () => flowHtml; // 検証用：組版部品の出力そのもの（段組の HTML。Node の組版部品との照合）
 
   function setStatus(s) { $('pdf-status').textContent = s || ''; }
   function showError(e) {
@@ -280,13 +281,17 @@
          ページ数は、印刷時に今日の分を切り出すために測っておく */
       setStatus('ページ数を測っています…');
       const tq = performance.now();
-      bulkHtml = out.html;
       const info = await S.measure(out.html);
-      cur = { out, info, key: Q.keyOf(out.title, out.stats) };
+      /* #483：印刷・プレビューは明示的なページ組（段組を使わない）。作れなかったときは従来の段組の HTML */
+      const html = info.paged || out.html;
+      bulkHtml = html;
+      flowHtml = out.html;
+      cur = { out, info, html, key: Q.keyOf(out.title, out.stats) };
       M.splitMs = performance.now() - tq;
+      M.paged = !!info.paged; M.pagedWhy = info.pagedWhy || '';
 
       const tr = performance.now();
-      await showPreview(out);
+      await showPreview({ html, title: out.title });
       M.renderMs = performance.now() - tr;
       M.totalMs = performance.now() - M.start;
       M.kind = req.kind; M.headwords = out.stats.headwords; M.tokens = out.stats.tokens; M.htmlBytes = out.html.length;
@@ -457,7 +462,7 @@
     const st = store(), day = Q.today();
     if (trial) { // 試用（#480）：分割せず・数えず・続きを読み書きせず、常に全体を印刷する。使い切りの保存状態でも印刷できる
       $('pdf-limit').hidden = true;
-      window.__pdfPrint = { trial: true, from: 1, to: cur.info.pages, pages: cur.info.pages, final: true, whole: true, html: cur.out.html };
+      window.__pdfPrint = { trial: true, from: 1, to: cur.info.pages, pages: cur.info.pages, final: true, whole: true, html: cur.html };
       printWhole();
       return;
     }
@@ -473,7 +478,7 @@
     }
     const partial = !dec.whole;
     const range = dec.from === dec.to ? `${dec.from}` : `${dec.from}〜${dec.to}`;
-    const html = partial ? S.build(cur.out.html, dec, `全体 ${range} / ${cur.info.pages}ページ　`) : cur.out.html;
+    const html = partial ? S.build(cur.html, dec, `全体 ${range} / ${cur.info.pages}ページ　`) : cur.html;
     Q.addUsed(st, day, dec.pages);
     Q.setProgress(st, cur.key, dec.final ? null : { leaf: dec.next.leaf, page: dec.next.page, sig: cur.info.sig, total: cur.info.pages });
     renderQuota();
