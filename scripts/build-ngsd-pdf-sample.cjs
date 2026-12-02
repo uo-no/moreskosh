@@ -95,6 +95,8 @@ require(path.join(PUB, 'assets/js/translit.js'));
 const translit = globalThis.Translit.of;
 require(path.join(PUB, 'app/pdf/booklet-builder.js')); // #445 代表例の規則（package.json が type: module なので ESM として読まれ、globalThis に載る）
 const BB = globalThis.BookletBuilder;
+/* #488：判断が分かれる箇所の競合（日本語の範囲モードのみ。/pdf の組版部品と同じ行を BB.dividedLines で組む） */
+const DIVIDED = !HITS && !SV ? JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/igsd/divided.json'), 'utf8')) : null;
 
 
 /* ───────── スウェーデン語の固定文言（--lang sv のときだけ使う） ───────── */
@@ -365,7 +367,8 @@ function entryHtml(e) {
       if (SV && (!sLabel || (s.def && !sDef))) { console.error(`STOP: label_sv/def_sv が無い ${e.strong}:${sid}`); process.exit(2); }
       h.push(`<div class="cs"><p class="cl"><span class="sn">${esc(sid)}</span><span class="lb">${esc(sLabel)}</span> <span class="cnt">${SV ? `${SVT.nt} ${num(cnt)} ${SVT.times}` : `新約 ${num(cnt)}回`}</span>${tagHtml(data, s)}</p>` +
         (s.def ? `<p class="df">${esc(sDef)}</p>` : '') + (EX ? exHtml(e.strong, sid) : '') +
-        (here.length ? `<ul class="here">${here.map((x) => hereLi(x.t)).join('')}</ul>` : '') + '</div>');
+        (here.length ? `<ul class="here">${here.map((x) => hereLi(x.t)).join('')}</ul>` : '') +
+        (DIVIDED ? BB.dividedLines(DIVIDED, here.map((x) => Number(x.t.globalIdx)), data, (gi) => refLabel(here.find((x) => Number(x.t.globalIdx) === gi).t)) : '') + '</div>');
     }
     const others = data.senses.filter((s) => !central.includes(String(s.id)));
     if (others.length) {

@@ -47,6 +47,8 @@ const igsdByStrong = new Map(igsdIndex.map((e) => [e.strong, e]));
 const lemmaDict = readJson('bible_data/lemma_dict.json');
 const glossEn = readJson('assets/data/lexicon/gloss-en-senses.json');
 const glossEs = readJson('assets/data/lexicon/gloss-es-senses.json');
+/* 判断が分かれる箇所の競合する候補（キュー #488。scripts/build-igsd-divided.cjs の生成物）。表示は日本語の語ページのみ */
+const divided = readJson('assets/data/igsd/divided.json');
 const TRANS = { ja: 'JA1955', en: 'WEB', es: 'RVR1909', sv: 'KARLXII1873' };
 const trans = { ja: {}, en: {}, es: {}, sv: {} };
 for (const lang of WORD_LANGS) {
@@ -128,6 +130,26 @@ for (const gi of Object.keys(senseMap).sort((a, b) => Number(a) - Number(b))) {
   sv.count++;
   const vk = `${tk.book} ${tk.ch}:${tk.v}`;
   if (!sv.seen.has(vk)) { sv.seen.add(vk); sv.verses.push({ book: tk.book, ch: tk.ch, v: tk.v }); }
+}
+
+/* #488：競合のある用例（日本語の語ページ用）。Strong → Map(語義 → Map(節キー → { entry, assigned:bool }))。
+   読みテキスト型は割り当て側の語義にだけ、語義参照型は割り当て側と競合する語義の両方に置く（双方向） */
+const dividedBySense = new Map();
+const addDivided = (strong, sid, x, entry, assigned) => {
+  if (!dividedBySense.has(strong)) dividedBySense.set(strong, new Map());
+  const m = dividedBySense.get(strong);
+  if (!m.has(sid)) m.set(sid, new Map());
+  const vk = `${x.book} ${x.ch}:${x.v}`;
+  if (!m.get(sid).has(vk)) m.get(sid).set(vk, { x, entry, assigned });
+};
+for (const vid of Object.keys(divided.tokens)) {
+  const d = divided.tokens[vid];
+  const e = divided.entries[d.entry];
+  const tk = tokenByGi.get(String(d.gi));
+  if (!tk || senseMap[String(d.gi)] !== `${d.strong}:${d.sense}` || e.strong !== d.strong || e.sense !== d.sense) { console.error(`STOP: divided.json の ${vid} が本文・対応表と食い違う（build-igsd-divided.cjs を再実行）`); process.exit(2); }
+  const x = { book: tk.book, ch: tk.ch, v: tk.v };
+  addDivided(d.strong, d.sense, x, e, true);
+  if (e.kind === 'sense') addDivided(d.strong, e.rivalSense, x, e, false);
 }
 
 /* ───────── ラベル表 ───────── */
@@ -362,12 +384,19 @@ const readLemma = (s) => readJson('assets/data/igsd/lemmas/' + s + '.json');
 const files = new Map(); // 絶対パス → 内容
 const stats = { wordFiles: 0, chapterFiles: 0, perLang: { ja: 0, en: 0, es: 0, sv: 0 } };
 
-function exampleItem(lang, x) {
+/* #488：競合の注記（日本語のみ）。読みテキスト型は候補をすべて並べる（どれが割り当て側かは決めない。ユーザー決定 2026-12-02）。
+   語義参照型は、割り当て側に競合する語義への参照、競合する語義側に割り当て先への参照 */
+function dividedNote(d, labelOf) {
+  const e = d.entry;
+  if (e.kind === 'reading') return `（読みが分かれる${e.axis ? `（${e.axis}）` : ''}：${e.readings.map((r) => r.ja).join('／')}）`;
+  return d.assigned ? `（語義${e.rivalSense}「${labelOf(e.rivalSense)}」とも読める）` : `（語義${e.sense}に割り当て。こちらでも読める）`;
+}
+function exampleItem(lang, x, note) {
   const t = T[lang];
   const vt = (trans[lang][x.book + ' ' + x.ch] || {})[String(x.v)];
   const gk = greekOf.get(`${x.book} ${x.ch}:${x.v}`);
   const bn = bookName(lang, bookByKey.get(x.book));
-  return `<li><p class="sp-ref">${esc(bn)} ${x.ch}:${x.v}</p><p class="sp-greek" lang="grc">${esc(gk)}</p>${vt ? `<p class="sp-trans">${esc(vt)}</p>` : ''}<p><a href="${refUrl(lang, x)}">${esc(t.readVerse(bn, x.ch, x.v))}</a></p></li>`;
+  return `<li><p class="sp-ref">${esc(bn)} ${x.ch}:${x.v}</p><p class="sp-greek" lang="grc">${esc(gk)}</p>${vt ? `<p class="sp-trans">${esc(vt)}</p>` : ''}${note ? `<p class="sp-note sp-divided">${esc(note)}</p>` : ''}<p><a href="${refUrl(lang, x)}">${esc(t.readVerse(bn, x.ch, x.v))}</a></p></li>`;
 }
 
 function buildWord(lang, rep) {
@@ -394,15 +423,27 @@ function buildWord(lang, rep) {
 
   // NGSD の語義（用例は対応表で語義ごとに）
   const labels = [];
+  const dv = lang === 'ja' ? dividedBySense.get(rep) : null; // #488：日本語の語ページのみ
+  const labelOf = (sid) => { const s2 = data.senses.find((x) => String(x.id) === String(sid)); return s2 ? pick(s2, 'label') : ''; };
   const items = data.senses.map((s) => {
     const label = pick(s, 'label'), def = pick(s, 'def');
     labels.push(label);
     const sv = a.senses.get(String(s.id));
     const cnt = (entry.senses.find((x) => String(x.id) === String(s.id)) || {}).count;
     if ((sv ? sv.count : 0) !== cnt) { console.error(`STOP: ${rep} 語義 ${s.id} の件数が index と対応表で一致しない`); process.exit(2); }
-    const ex = sv ? pickExamples(sv.verses) : [];
+    let ex = sv ? pickExamples(sv.verses) : [];
+    /* #488：競合のある用例は、代表の3例に入っていなくても必ず載せる（本文の順）。語義参照型は競合する語義側にも載せる */
+    const dm = dv && dv.get(String(s.id));
+    if (dm) {
+      const key = (x) => `${x.book} ${x.ch}:${x.v}`;
+      const have = new Set(ex.map(key));
+      const pos = (x) => { const b = bookByKey.get(x.book); return [books.indexOf(b), x.ch, x.v]; };
+      const cmp = (a, b) => { const p = pos(a), q = pos(b); return p[0] - q[0] || p[1] - q[1] || p[2] - q[2]; };
+      ex = [...ex, ...[...dm.values()].map((d) => d.x).filter((x) => !have.has(key(x)))].sort(cmp);
+    }
     if (!ex.length) omitted.senseExamples.push(`${lang}:${rep}:${s.id}`);
-    return `<li><strong>${esc(label)}</strong> <span class="sp-cnt">(${Number(cnt).toLocaleString('en-US')})</span>${def ? `<br>${esc(def)}` : ''}${s.layers ? `<br><span class="sp-note">${esc(attestText(lang, s.layers))}</span>` : ''}${ex.length ? `<ul class="sp-ex">${ex.map((x) => exampleItem(lang, x)).join('')}</ul>` : ''}</li>`;
+    const exNote = (x) => { const d = dm && dm.get(`${x.book} ${x.ch}:${x.v}`); return d ? dividedNote(d, labelOf) : ''; };
+    return `<li><strong>${esc(label)}</strong> <span class="sp-cnt">(${Number(cnt).toLocaleString('en-US')})</span>${def ? `<br>${esc(def)}` : ''}${s.layers ? `<br><span class="sp-note">${esc(attestText(lang, s.layers))}</span>` : ''}${ex.length ? `<ul class="sp-ex">${ex.map((x) => exampleItem(lang, x, exNote(x))).join('')}</ul>` : ''}</li>`;
   });
   parts.push(`<section><h2>${t.senses}</h2><ol>${items.join('')}</ol></section>`);
 
