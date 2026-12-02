@@ -53,7 +53,11 @@ async function inspect(page, html, leafSel) {
     const norm = (s) => s.replace(/\s+/g, ' ').trim();
     return {
       leaves: [...d.querySelectorAll(leafSel)].map((e) => norm(e.textContent)),
-      mainText: norm((d.querySelector('main') || { textContent: '' }).textContent), // #482：本文ブロック（section.tx）も main の中
+      /* #482：本文ブロック（section.tx）も main の中。#483：明示的なページ組では main が枠ごとに分かれるので、枠の中から表紙・使い方・出典欄を除いた文字 */
+      mainText: d.querySelector('body > .pg')
+        ? norm([...d.querySelectorAll('body > .pg')].map((f) => { const c = f.cloneNode(true); c.querySelectorAll('header.cv, .howto, footer.cr').forEach((e) => e.remove()); return c.textContent; }).join(' '))
+        : norm((d.querySelector('main') || { textContent: '' }).textContent),
+      frames: d.querySelectorAll('body > .pg').length,
       header: !!d.querySelector('header.cv'), footer: !!d.querySelector('footer.cr'),
       css: [...d.querySelectorAll('style')].map((s) => s.textContent).join('\n'),
     };
@@ -285,9 +289,14 @@ async function inspect(page, html, leafSel) {
       const pdf = await printPages(browser, bulk, base, path.join(OUT, `ios-${pages}.pdf`));
       ok(pdf.pages === pages, `9. Chromium：${input} は ${pages} ページ`, `${pdf.pages}`);
       if (pages === 2) {
-        /* #482：箇所中心形の2段組は項目の段（.ents）。本文ブロックは1段 */
-        const cols = await gp.evaluate(() => { const m = document.getElementById('pdf-preview').contentDocument.querySelector('.ents'); const cs = getComputedStyle(m); return [cs.columnCount, cs.columnGap]; });
-        ok(cols[0] === '2' && /^(26|2[5-7])\./.test(cols[1]) , '9. Chromium：ローマ1:1 の項目は2段組（column-count 2・gap 7mm）', cols.join(' / '));
+        /* #483：印刷・プレビューは明示的なページ組。CSS の段組を使わず、1ページ目に左右2段の帯（.bd.col）がある */
+        const sh = await gp.evaluate(() => {
+          const d = document.getElementById('pdf-preview').contentDocument;
+          const f = d.querySelector('body > .pg');
+          const cols = f ? [...f.querySelectorAll(':scope > .bd.col')].map((b) => Math.round(b.getBoundingClientRect().left - f.getBoundingClientRect().left)) : [];
+          return { frames: d.querySelectorAll('body > .pg').length, multicol: [...d.querySelectorAll('body *')].filter((e) => parseInt(getComputedStyle(e).columnCount, 10) > 1).length, cols, paged: window.__pdfMetrics.paged };
+        });
+        ok(sh.paged && sh.frames === 2 && sh.multicol === 0 && sh.cols.length >= 2 && new Set(sh.cols).size === 2 && Math.max(...sh.cols) > 300, '9. ローマ1:1 は明示的なページ組（枠2・段組の要素なし・1ページ目に左右2段の帯）', JSON.stringify(sh));
         const css = bulk.match(/\.ents \{[^}]*\}/)[0];
         ok(/-webkit-column-count: 2/.test(css) && /-webkit-column-gap: 7mm/.test(css) && /-webkit-column-rule/.test(css), '9. 冊子 CSS に -webkit- 接頭辞の段組が併記されている');
       }

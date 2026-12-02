@@ -6,7 +6,8 @@
  * ヘッドレス Chromium で /pdf?url=… を開いて冊子を作らせる。確かめること：
  *   1. 冊子の HTML（プレビューの iframe の srcdoc）が、Node の組版部品（scripts/build-booklet.cjs --print-view）と同じ
  *      （範囲：ROM 1:1・ROM 1、検索：羊飼い・G4412 はサンプルの hits.json から組んだもの）。生成日は比較のため置き換える
- *   2. その HTML を Chromium で印刷した PDF のページ数（#482 の本文ブロック・代表例の口語訳を足した後の実測：
+ *   2. 印刷する HTML（#483 以降は明示的なページ組）を Chromium で印刷した PDF のページ数（段組の HTML の印刷も同じページ数か。
+ *      ページ組は枠の数＝測定のページ数＝印刷ページ数で、段組の要素を使わず、段の帯は箇所・検索だけ）。#482 後の値は（#482 の本文ブロック・代表例の口語訳を足した後の実測：
  *      ROM 1:1＝2、MAT 11:28＝2、ROM 1＝39（文ごとの本文ブロック＋項目の繰り返し）、羊飼い＝1、G4412＝3、λόγος＝2、κατά＝2）。
  *      ローカルの Noto 書体を使わない場合（自前配信の書体だけ）のページ数も測る
  *   3. 受け付けない URL で、理由と案内が出る
@@ -121,6 +122,45 @@ const exOk = (html, want) => { const c = exCount(html); return want ? c.sn > 0 &
 const exLabel = (html, want) => { const c = exCount(html); return want ? `代表例：全文の語義 ${c.sn}・代表例 ${c.ex}` : `代表例なし（${c.ex}）`; };
 const normDate = (s) => s.replace(/<dt>生成日<\/dt><dd>\d{4}-\d{2}-\d{2}<\/dd>/, '<dt>生成日</dt><dd>DATE</dd>');
 
+/* #483：明示的なページ組の形を印刷メディアで調べる（枠の数・段組の要素の数・段の帯の数・枠の下端を越える帯の数） */
+async function pagedShape(browser, html) {
+  const pg = await browser.newPage();
+  await pg.setContent(html);
+  await pg.emulateMedia({ media: 'print' });
+  try { await pg.evaluate(() => document.fonts.ready); } catch (_) { /* noop */ }
+  const r = await pg.evaluate(() => {
+    const frames = [...document.querySelectorAll('body > .pg')];
+    let overflow = 0;
+    for (const f of frames) {
+      const fb = f.getBoundingClientRect().bottom;
+      /* 文字が枠の下端を越える帯（項目の下の空きや罫線が本文領域の下端に掛かるのは段組の印刷でも同じなので数えない。
+         段・ページをまたぐ塊の窓〈.sp〉で隠れた文字も数えない） */
+      for (const b of f.querySelectorAll(':scope > .bd')) {
+        const tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+        let over = false;
+        for (let n = tw.nextNode(); n && !over; n = tw.nextNode()) {
+          if (!n.textContent.trim()) continue;
+          const sp = n.parentElement.closest('.sp');
+          const clip = sp ? sp.getBoundingClientRect() : null;
+          const rg = document.createRange(); rg.selectNodeContents(n);
+          for (const r of rg.getClientRects()) {
+            if (clip && (r.bottom <= clip.top + 0.5 || r.top >= clip.bottom - 0.5)) continue;
+            if (r.bottom > fb + 1) { over = true; break; }
+          }
+        }
+        if (over) overflow++;
+      }
+    }
+    return {
+      frames: frames.length,
+      multicol: [...document.querySelectorAll('body *')].filter((e) => parseInt(getComputedStyle(e).columnCount, 10) > 1).length,
+      cols: document.querySelectorAll('.pg > .bd.col').length, overflow,
+    };
+  });
+  await pg.close();
+  return r;
+}
+
 /* 同じ HTML を Chromium で印刷してページ数を数える（ブラウザの「印刷 → PDF に保存」と同じ印刷経路：CSS の @page と柱） */
 async function printPages(browser, html, base, file, { noLocalFonts = false } = {}) {
   let h = html;
@@ -182,8 +222,9 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
   const r = await page.evaluate(() => ({
     metrics: window.__pdfMetrics,
     error: document.getElementById('pdf-error').hidden ? null : { why: document.getElementById('pdf-error-why').textContent, guide: document.getElementById('pdf-error-guide').textContent },
-    /* #466：プレビューは1日3ページまでの今回の分。組版の照合には一括生成の HTML（window.__pdfBulk）を使う（分割の合計との照合は verify-pdf-quota.cjs） */
-    html: (window.__pdfBulk && window.__pdfBulk()) || document.getElementById('pdf-preview').srcdoc || '',
+    /* 組版の照合には組版部品の出力（段組の HTML、window.__pdfFlow）を使う。#483：印刷・プレビューは明示的なページ組（window.__pdfBulk） */
+    html: (window.__pdfFlow && window.__pdfFlow()) || '',
+    paged: (window.__pdfBulk && window.__pdfBulk()) || '',
     summary: document.getElementById('pdf-summary').textContent,
     lang: (() => { try { return localStorage.getItem('app_lang'); } catch (_) { return 'n/a'; } })(),
     printEnabled: !document.getElementById('pdf-print').disabled && !document.getElementById('pdf-result').hidden,
@@ -227,8 +268,8 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
     { id: 'p1b-japanese-rev', url: 'https://moreskosh.com/ja/search/羊飼い', node: ['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p1b-japanese-rev.hits.json')], pages: 1, ex: true },
     { id: 'p5b-strong-multi', url: 'https://moreskosh.com/ja/search/G4412', node: ['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p5b-strong-multi.hits.json')], pages: 3, ex: true },
     /* #445：代表例（#482 で口語訳つき）。λόγος 全7語義＝2 ページ、κατά 全14語義＝2 ページ */
-    { id: 'word-g3056', url: 'https://moreskosh.com/ja/word/G3056/', node: ['--word', 'G3056'], pages: 2, ex: true },
-    { id: 'word-g2596', url: 'https://moreskosh.com/ja/word/G2596/', node: ['--word', 'G2596'], pages: 2, ex: true },
+    { id: 'word-g3056', url: 'https://moreskosh.com/ja/word/G3056/', node: ['--word', 'G3056'], pages: 2, ex: true, kind: 'word' },
+    { id: 'word-g2596', url: 'https://moreskosh.com/ja/word/G2596/', node: ['--word', 'G2596'], pages: 2, ex: true, kind: 'word' },
   ];
   /* 計測のため、検索は2回目（検索画面の本文がキャッシュされた状態ではなく、毎回新しいコンテキスト＝初回相当）で測る */
   for (const c of CASES) {
@@ -241,12 +282,22 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
     ok(!r.errs.length, `${c.id}：CSP・埋め込みのエラーなし${r.errs.length ? '（' + r.errs.join(' / ') + '）' : ''}`);
     ok(r.lang === 'en', `${c.id}：UI 言語（app_lang）が変わらない（${r.lang}）`);
     ok(r.printEnabled && r.iframes === 1, `${c.id}：印刷ボタンが使え、検索用の隠し iframe は残らない（iframe ${r.iframes}）`);
-    const p1 = await printPages(browser, r.html, base, path.join(OUT, c.id + '.pdf'));
+    /* #483：印刷するのは明示的なページ組（p1）。段組の HTML（#482 までの印刷）も印刷して総ページ数を比べる（p3）。
+       自前配信の書体だけの確認（p2）は段組の HTML で行う（ページ組はその閲覧環境の書体で実測して作るので、書体を差し替えた印刷は意味がない） */
+    const p1 = await printPages(browser, r.paged, base, path.join(OUT, c.id + '.pdf'));
     const p2 = await printPages(browser, r.html, base, path.join(OUT, c.id + '.webfonts.pdf'), { noLocalFonts: true });
+    const p3 = await printPages(browser, r.html, base, path.join(OUT, c.id + '.flow.pdf'));
+    fs.writeFileSync(path.join(OUT, 'browser-' + c.id + '.paged.html'), r.paged);
     if (c.pages != null) {
-      ok(p1.pages === c.pages, `${c.id}：印刷 ${p1.pages} ページ（サンプル ${c.pages}）`);
-      ok(p2.pages === c.pages, `${c.id}：ローカルの Noto なし（自前配信の書体のみ）でも ${p2.pages} ページ（サンプル ${c.pages}）`);
+      ok(p1.pages === c.pages, `${c.id}：印刷 ${p1.pages} ページ（明示的なページ組。期待 ${c.pages}）`);
+      ok(p3.pages === c.pages, `${c.id}：段組の HTML（#482 の印刷）も ${p3.pages} ページ（期待 ${c.pages}）`);
+      ok(p2.pages === c.pages, `${c.id}：ローカルの Noto なし（自前配信の書体のみ）でも ${p2.pages} ページ（期待 ${c.pages}）`);
     } else console.log(`INFO  ${c.id}：印刷 ${p1.pages} ページ（自前配信の書体のみ ${p2.pages}）`);
+    /* #483：明示的なページ組の形。枠（.pg）の数＝測定のページ数＝印刷ページ数。どの要素も段組（column-count > 1）を使わない。
+       段の帯（.bd.col）は箇所・検索の冊子にあり、単語の冊子（1段組）には無い */
+    const pg = await pagedShape(browser, r.paged);
+    ok(r.metrics.paged === true && pg.frames === r.metrics.bulkPages && pg.frames === p1.pages && pg.multicol === 0 && (c.kind === 'word' ? pg.cols === 0 : pg.cols > 0) && pg.overflow === 0,
+      `${c.id}：#483 明示的なページ組（枠 ${pg.frames}・測定 ${r.metrics.bulkPages}・印刷 ${p1.pages}、段組の要素 ${pg.multicol}、段の帯 ${pg.cols}、文字が枠を越える帯 ${pg.overflow}）${r.metrics.pagedWhy ? '（' + r.metrics.pagedWhy + '）' : ''}`);
     metrics.push({ id: c.id, url: c.url, wallMs: r.wall, ...r.metrics, pages: p1.pages, pagesWebfontsOnly: p2.pages, pdfKB: p1.kb, fontsWebOnly: p2.fonts });
   }
 
