@@ -50,6 +50,11 @@
  *   代表例（箇所とギリシャ語本文。その語義が割り当てられた語を太字）を1つ付ける。選び方・節本文の字数・組版は /pdf の組版部品
  *   （public/app/pdf/booklet-builder.js の pickExamples・buildVerseIndex・exampleHtml・EX_CSS・EX_HOWTO）をそのまま使い、ここには書かない。
  *
+ * #482 拡張（日本語のみ。--lang sv の出力は変えない）：ユーザー決定（2026-12-02）。範囲モードの冒頭に本文ブロック（口語訳を主の行とし、
+ *   アラインメントで対応するギリシャ語を語順番号つきで真下に置く）を置き、代表例に口語訳を添え、出典に口語訳の行を足す。
+ *   組版は /pdf の組版部品（booklet-builder.js の textBlockHtml・TX_CSS・exampleHtml・CREDIT_JA）をそのまま使う。
+ *   （#413 で外した「範囲の本文」の節を、/pdf の冊子として新しい体裁で戻したもの）
+ *
  * #NTSSV 拡張：--lang sv（スウェーデン語版。ラベル・凡例・出典を sv にする。語義の label_sv / def_sv を使う）と --no-here（単語中心形：用例・形の列を省く）。
  *   --lang を省くと従来どおり日本語（出力はバイト単位で不変）。
  *
@@ -78,6 +83,7 @@ if (!['ja', 'sv'].includes(LANG)) { console.error('STOP: --lang は ja か sv');
 const DATE = arg('--date', new Date().toISOString().slice(0, 10));
 const NO_PDF = args.includes('--no-pdf');
 const EX = !!HITS && !SV; // #445：代表例は日本語のヒット冊子（全文の語義）に付ける。範囲モードには付けない
+const TX = !HITS && !SV; // #482：本文ブロックは日本語の範囲モード（箇所中心形）にだけ付ける。--lang sv の出力は変えない
 if (!OUT) { console.error('usage: (--range "ROM 1:1" | --hits <hits.json>) --out <path-without-ext>'); process.exit(2); }
 
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(PUB, p), 'utf8'));
@@ -174,9 +180,11 @@ for (const b of books) {
 }
 /* #445：節の索引（/pdf では生成物 booklet/nt-verses.json。ここでは同じ関数で本文から作る） */
 const verseIndex = EX ? BB.buildVerseIndex(books, (k, c) => chapterToks.get(k + ' ' + c)) : null;
+/* #482：アラインメント（JA1955）。読めない章は null（その分は口語訳なし＝静寂。/pdf と同じ） */
+const readJsonOrNull = (p) => { try { return readJson(p); } catch (_) { return null; } };
 const exHtml = (strong, sid) => {
   const p = BB.pickExamples([`${strong}:${sid}`], senseMap, verseIndex, books).get(`${strong}:${sid}`);
-  return p ? BB.exampleHtml(p, byVerse.get(`${p.book} ${p.ch}:${p.verse}`), bookByKey.get(p.book).name) : '';
+  return p ? BB.exampleHtml(p, byVerse.get(`${p.book} ${p.ch}:${p.verse}`), bookByKey.get(p.book).name, BB.alignSegs(readJsonOrNull(`assets/data/alignment/JA1955/${p.book}/${p.ch}.json`), p.book, p.ch, p.verse)) : '';
 };
 /* --hits：ヒットの globalIdx を本文データのトークンに引き当てる（新約の書・章・節の順＝globalIdx 順） */
 if (HITS) {
@@ -394,6 +402,7 @@ const CREDITS = SV ? [
 ] : [
   '語義：NTSDB（New Testament Sense Database、本プロジェクト作成）。語義の確定は Abbott-Smith と用例分析を基礎とし、判断の分かれる箇所では BDAG を参照して照合した。語義ラベルと定義はすべて本プロジェクトの独自記述で、BDAG の本文は含まない。',
   'ギリシャ語本文・形態：SBLGNT（© SBL / Faithlife、CC BY 4.0）／MACULA Greek（© Biblica, Inc.、CC BY 4.0）に基づく派生データ',
+  BB.CREDIT_JA, // #482：本文ブロック・代表例の口語訳
   '書体：Noto Serif CJK JP・Noto Serif（SIL Open Font License 1.1）',
 ];
 
@@ -453,7 +462,7 @@ ul.here li.lg .ref { width: auto; margin-right: 1.4mm; }
 header.cv p.fline { margin: 2mm 0 0; font-size: 9.4pt; }
 .howto.hn { background: #f6f6f1; }
 .howto.hn p + p { margin-top: 1mm; }
-` : ''}${EX ? BB.EX_CSS : ''}ul.here .ref { display: inline-block; width: 7mm; text-indent: 0; font-size: 7pt; color: var(--accent); font-family: "Noto Serif CJK JP", serif; }
+` : ''}${EX ? BB.EX_CSS : ''}${TX ? BB.TX_CSS : ''}ul.here .ref { display: inline-block; width: 7mm; text-indent: 0; font-size: 7pt; color: var(--accent); font-family: "Noto Serif CJK JP", serif; }
 .k { display: inline-block; font-size: 6.8pt; color: var(--sub); border: 0.3pt solid var(--rule); border-radius: 0.8mm; padding: 0 1mm; margin-right: 1.4mm; line-height: 1.5; }
 .ot, .fm { font-size: 7.8pt; margin-top: 0.8mm !important; }
 .ot .o, .fm .o { margin-right: 2.4mm; }
@@ -501,7 +510,7 @@ ${SV ? (HITS ? `<p>Eftersom det är ett enda uppslagsord anges <b>alla dess bety
   : '収録順は範囲内での初出順。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、この箇所で使われた語義（番号・ラベル・新約での件数・定義・この箇所の用例）、他の語義の一覧（ラベル・件数）、フレーズ、この箇所に出た形の順に載せています。'}固有名詞は語義の代わりに、同定データがあるものは同定（その名前が誰・何を指すか。役割・表記を含む）を載せ、データのないものは見出しと用例のみです。他の語義の定義と用例は、項目の末尾のリンク先（語ページ）にあります。</p>
 <p>語義の右のタグは、その語義の裏づけの範囲です。<b>新約のみ</b>：LXX・使徒教父に用例がなく、新約の用例のみに基づく。<b>新約・LXX</b>：新約の全用例から立て、LXX の用例で裏づけを確認した。<b>新約・使徒教父</b>：同、使徒教父の用例で確認した。<b>新約・LXX・使徒教父</b>：同、LXX と使徒教父の両方で確認した。タグのない語義は、辞書との照合を経て新約の全用例に割り当てたものです。</p>`}
 </div>
-<main>
+${TX ? BB.textBlockHtml({ book: BOOK, ch: CH, v1: V1, v2: V2 }, chTokens, readJsonOrNull(`assets/data/alignment/JA1955/${BOOK}/${CH}.json`), readJsonOrNull(`translations/JA1955/${BOOK}/${CH}.json`)) : ''}<main>
 ${body}
 </main>
 <footer class="cr">

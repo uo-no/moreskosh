@@ -6,7 +6,8 @@
  * ヘッドレス Chromium で /pdf?url=… を開いて冊子を作らせる。確かめること：
  *   1. 冊子の HTML（プレビューの iframe の srcdoc）が、Node の組版部品（scripts/build-booklet.cjs --print-view）と同じ
  *      （範囲：ROM 1:1・ROM 1、検索：羊飼い・G4412 はサンプルの hits.json から組んだもの）。生成日は比較のため置き換える
- *   2. その HTML を Chromium で印刷した PDF のページ数（サンプル：ROM 1:1＝2、ROM 1＝35、羊飼い＝1、G4412＝2）。
+ *   2. その HTML を Chromium で印刷した PDF のページ数（#482 の本文ブロック・代表例の口語訳を足した後の実測：
+ *      ROM 1:1＝2、MAT 11:28＝2、ROM 1＝38、羊飼い＝1、G4412＝3、λόγος＝2、κατά＝2）。
  *      ローカルの Noto 書体を使わない場合（自前配信の書体だけ）のページ数も測る
  *   3. 受け付けない URL で、理由と案内が出る
  *   4. 検索画面を開いても UI 言語（localStorage の app_lang）が変わらない
@@ -219,12 +220,14 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
 
   /* 1・2・5：冊子の一致・ページ数・計測 */
   const CASES = [
+    /* #482：箇所中心形の冒頭に本文ブロック、代表例に口語訳を足した後の実測（ブラウザの冊子 HTML を Chromium で印刷） */
     { id: 'rom-1-1', url: 'moreskosh.com/ROM/1/1', node: ['--range', 'ROM 1:1'], pages: 2, ex: false },
-    { id: 'rom-1', url: 'https://moreskosh.com/ja/ROM/1', node: ['--range', 'ROM 1'], pages: 35, ex: false },
+    { id: 'mat-11-28', url: 'moreskosh.com/MAT/11/28', node: ['--range', 'MAT 11:28'], pages: 2, ex: false },
+    { id: 'rom-1', url: 'https://moreskosh.com/ja/ROM/1', node: ['--range', 'ROM 1'], pages: 38, ex: false },
     { id: 'p1b-japanese-rev', url: 'https://moreskosh.com/ja/search/羊飼い', node: ['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p1b-japanese-rev.hits.json')], pages: 1, ex: true },
-    { id: 'p5b-strong-multi', url: 'https://moreskosh.com/ja/search/G4412', node: ['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p5b-strong-multi.hits.json')], pages: 2, ex: true },
-    /* #445：代表例を足した後の実測（λόγος 全7語義＝1 ページ、κατά 全14語義＝2 ページ） */
-    { id: 'word-g3056', url: 'https://moreskosh.com/ja/word/G3056/', node: ['--word', 'G3056'], pages: 1, ex: true },
+    { id: 'p5b-strong-multi', url: 'https://moreskosh.com/ja/search/G4412', node: ['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p5b-strong-multi.hits.json')], pages: 3, ex: true },
+    /* #445：代表例（#482 で口語訳つき）。λόγος 全7語義＝2 ページ、κατά 全14語義＝2 ページ */
+    { id: 'word-g3056', url: 'https://moreskosh.com/ja/word/G3056/', node: ['--word', 'G3056'], pages: 2, ex: true },
     { id: 'word-g2596', url: 'https://moreskosh.com/ja/word/G2596/', node: ['--word', 'G2596'], pages: 2, ex: true },
   ];
   /* 計測のため、検索は2回目（検索画面の本文がキャッシュされた状態ではなく、毎回新しいコンテキスト＝初回相当）で測る */

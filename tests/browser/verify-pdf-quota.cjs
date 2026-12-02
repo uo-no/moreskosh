@@ -27,7 +27,10 @@ fs.mkdirSync(OUT, { recursive: true });
 const ONLY = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
 
 const CASES = [
-  { name: 'range-ROM1', input: 'moreskosh.com/ROM/1', label: '箇所 ROM 1（見出し語ごとに1項目、1項目は段に収まる）' },
+  /* #482：本文ブロック（main の前の1段組・節ごとの塊）を含む箇所中心形のページ数の測定＝実印刷 */
+  { name: 'range-ROM1-1', input: 'moreskosh.com/ROM/1/1', label: '箇所 ROM 1:1（本文ブロック1節）' },
+  { name: 'range-MAT11-28', input: 'moreskosh.com/MAT/11/28', label: '箇所 MAT 11:28（本文ブロック1節、対応のない語を含む）' },
+  { name: 'range-ROM1', input: 'moreskosh.com/ROM/1', label: '箇所 ROM 1（本文ブロック32節が複数ページ、見出し語ごとに1項目、1項目は段に収まる）' },
   { name: 'word-G3056', input: 'moreskosh.com/ja/word/G3056/', label: '単語 G3056（1項目の全語義と代表例）' },
   /* #468 の複数選択（日本語の単語の候補を複数選んで1冊）が、#466 の制限・続き方式を通ること。続きは同じ語をもう一度選んで作る */
   { name: 'multi-愛する', input: '愛する', multi: ['φιλέω', 'ἀγαπάω', 'ἀγαπητός'], label: '複数選択（愛する → φιλέω・ἀγαπάω・ἀγαπητός の3語を1冊）' },
@@ -50,7 +53,8 @@ async function inspect(page, html, leafSel) {
     const norm = (s) => s.replace(/\s+/g, ' ').trim();
     return {
       leaves: [...d.querySelectorAll(leafSel)].map((e) => norm(e.textContent)),
-      mainText: norm((d.querySelector('main') || { textContent: '' }).textContent),
+      /* #482：本文ブロック（main の前の section.tx）も本文として数える */
+      mainText: norm(((d.querySelector('section.tx') || { textContent: '' }).textContent) + ' ' + (d.querySelector('main') || { textContent: '' }).textContent),
       header: !!d.querySelector('header.cv'), footer: !!d.querySelector('footer.cr'),
       css: [...d.querySelectorAll('style')].map((s) => s.textContent).join('\n'),
     };
@@ -273,7 +277,7 @@ async function inspect(page, html, leafSel) {
     await gctx.addInitScript(() => { window.print = () => {}; });
     const gp = await gctx.newPage();
     await gp.goto(base + '/pdf');
-    for (const [input, pages] of [['moreskosh.com/ROM/1/1', 2], ['moreskosh.com/ROM/1', 35]]) {
+    for (const [input, pages] of [['moreskosh.com/ROM/1/1', 2], ['moreskosh.com/ROM/1', 38]]) { // #482 後の実測
       await gp.fill('#pdf-url', input);
       await gp.click('#pdf-go');
       await gp.waitForFunction(() => window.__pdfMetrics || !document.getElementById('pdf-error').hidden, null, { timeout: 280000 });

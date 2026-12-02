@@ -207,7 +207,12 @@
       if (req.kind === 'range') {
         opts.mode = 'range';
         opts.range = { book: req.book, ch: req.ch, v1: req.verse, v2: req.verse2 != null ? req.verse2 : req.verse };
-        D.chTokens = await getJson(`bible_data/nt/${req.book}/${req.ch}.json`);
+        /* #482：本文ブロック（口語訳を主の行に、対応するギリシャ語を真下に）。口語訳・アラインメントが読めなければその分は静寂 */
+        [D.chTokens, D.align, D.jaText] = await Promise.all([
+          getJson(`bible_data/nt/${req.book}/${req.ch}.json`),
+          getJson(`assets/data/alignment/JA1955/${req.book}/${req.ch}.json`).catch(() => null),
+          getJson(`translations/JA1955/${req.book}/${req.ch}.json`).catch(() => null),
+        ]);
         /* 文字で打った箇所（#444）：章に無い節は理由を出す（箇所 URL の扱いは変えない） */
         if (req.text && req.verse != null) {
           const last = D.chTokens.reduce((mx, t) => Math.max(mx, Number(t.verse) || 0), 0);
@@ -263,6 +268,9 @@
         D.verseIndex = await getJson('assets/data/booklet/nt-verses.json');
         const exChs = B.planExamples(plan, D);
         D.exTokens = (await Promise.all(exChs.map((c) => getJson(`bible_data/nt/${c[0]}/${c[1]}.json`)))).flat();
+        /* #482：代表例に口語訳を添える（その章のアラインメント。読めない章は口語訳なし） */
+        const exAl = await Promise.all(exChs.map((c) => getJson(`assets/data/alignment/JA1955/${c[0]}/${c[1]}.json`).catch(() => null)));
+        D.exAlign = new Map(exChs.map((c, i) => [`${c[0]} ${c[1]}`, exAl[i]]));
         M.exChapters = exChs.length;
       }
       const out = B.render(plan, D);

@@ -13,6 +13,11 @@
  *        代表例が全文の語義ごとに1つずつ付いているか（語義ブロックの数＝代表例の数）
  *    範囲モード（1）は #445 の代表例を付けない（出力は変わらない）：代表例の行・CSS が無いことも確かめる
  * 3. 印刷用ビュー：組版部品の printView の HTML から追加部分（書体の自前配信・@page の柱）を除くと、通常の HTML と一致するか
+ * 4. #482 本文ブロック（範囲モード：ROM 1:1・MAT 11:28・ROM 1）：節ごとに、日本語の区間を連結すると口語訳の節本文と一致し、
+ *    ギリシャ語は節の全語が語順番号つきで1回ずつ載り、対応のある語はアラインメントの区間の下、対応のない語（灰色）は直前の語
+ *    （節の初めでは直後の語）と同じ区間の下にある。単語・ヒットの冊子には本文ブロックが無い
+ * 5. #482 代表例の口語訳（単語 G3056・G2596 と検索の 11 パターン）：代表例ごとに口語訳が1行あり、太字を外すと口語訳の節本文と一致し、
+ *    太字の区間＝ギリシャ語の太字の語にアラインメントで対応する区間
  *
  * 実行：node scripts/check-booklet-parity.cjs   （PASS なら終了コード 0）
  */
@@ -45,7 +50,7 @@ const ok = (cond, label) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${label}`)
 const run = (script, a) => execFileSync('node', [path.join(__dirname, script), ...a], { cwd: ROOT }).toString();
 
 /* 1. 範囲モード */
-for (const [range, id] of [['ROM 1:1', 'rom-1-1'], ['ROM 1', 'rom-1']]) {
+for (const [range, id] of [['ROM 1:1', 'rom-1-1'], ['MAT 11:28', 'mat-11-28'], ['ROM 1', 'rom-1']]) {
   run('build-ngsd-pdf-sample.cjs', ['--range', range, '--out', path.join(TMP, 's-' + id), '--date', DATE, '--no-pdf']);
   run('build-booklet.cjs', ['--range', range, '--out', path.join(TMP, 'b-' + id), '--date', DATE]);
   ok(sameAsSample(path.join(TMP, 's-' + id + '.html'), path.join(TMP, 'b-' + id + '.html')), `範囲 ${range}：サンプル生成器と組版部品の HTML がバイト単位で同一（出典欄の GLAUx の1行を除く。その行は1回ある）`);
@@ -107,6 +112,80 @@ const stripped = pv
   .replace(/\n\/\* ── 印刷用ビュー[\s\S]*?(?=<\/style>)/, '')
   .replace(/"Noto Serif CJK JP", "Noto Serif JP"/g, '"Noto Serif CJK JP"');
 ok(stripped === plain, '印刷用ビュー：追加部分（書体の自前配信・柱）を除くと通常の HTML と同一');
+
+/* 4. #482 本文ブロック */
+const unesc = (x) => x.replace(/&quot;/g, '"').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
+const pubJson = (p) => { try { return readJson(path.join(PUB, p)); } catch (_) { return null; } };
+for (const [range, id] of [['ROM 1:1', 'rom-1-1'], ['MAT 11:28', 'mat-11-28'], ['ROM 1', 'rom-1']]) {
+  const h = fs.readFileSync(path.join(TMP, 'b-' + id + '.html'), 'utf8');
+  const [, book, ch, v1] = /^(\S+) (\d+)(?::(\d+))?$/.exec(range);
+  const toks = readJson(path.join(PUB, `bible_data/nt/${book}/${ch}.json`));
+  const al = pubJson(`assets/data/alignment/JA1955/${book}/${ch}.json`).verses;
+  const ja = pubJson(`translations/JA1955/${book}/${ch}.json`).verses;
+  const tx = /<section class="tx">\n([\s\S]*?)\n<\/section>\n<main>/.exec(h);
+  ok(!!tx && h.indexOf('<section class="tx">') > h.indexOf('<div class="howto">') && /<p class="txh">/.test(tx[1]), `本文ブロック ${range}：表紙・使い方の後、見出し語の項目（main）の前にある`);
+  if (!tx) continue;
+  const rows = [...tx[1].matchAll(/<div class="vs"><span class="vn">(\d+)<\/span>([\s\S]*?)<\/div>/g)];
+  const wantV = [...new Set([...toks.map((t) => Number(t.verse)), ...Object.keys(ja).map(Number)])].filter((v) => !v1 || v === Number(v1)).sort((a, b) => a - b);
+  ok(rows.map((r) => Number(r[1])).join(',') === wantV.join(','), `本文ブロック ${range}：範囲の節がすべて節の順にある（${rows.length} 節）`);
+  const bad = [];
+  let nW = 0, nNa = 0;
+  for (const r of rows) {
+    const v = r[1];
+    const gs = [...r[2].matchAll(/<span class="sg"><span class="ja">([^<]*)<\/span>(?:<span class="gw" lang="grc">((?:<span class="w(?: na)?">[^<]*<span class="wn">\d+<\/span>[^<]*<\/span> ?)*)<\/span>)?<\/span>/g)];
+    if (gs.map((g) => g[0]).join('') !== r[2]) { bad.push(`${v}：区間の形が想定外`); continue; }
+    if (gs.map((g) => unesc(g[1])).join('') !== (ja[v] || '')) bad.push(`${v}：日本語の連結が口語訳と不一致`);
+    const vt = toks.filter((t) => t.verse === v);
+    const segs = (al[v] || { segments: [] }).segments;
+    const owner = new Map();
+    segs.forEach((s0, i) => (s0.tokens || []).forEach((k) => owner.set(k, i)));
+    const seen = [];
+    gs.forEach((g, gi) => {
+      for (const w of (g[2] || '').matchAll(/<span class="w( na)?">([^<]*)<span class="wn">(\d+)<\/span>([^<]*)<\/span>/g)) {
+        const k = Number(w[3]); const t = vt[k - 1];
+        seen.push(k); nW++;
+        if (!t || unesc(w[2]) !== t.text.normalize('NFC') || unesc(w[4]) !== (t.after || '')) { bad.push(`${v}:${k} 語形が本文と不一致`); continue; }
+        if (owner.has(k)) { if (w[1] || owner.get(k) !== gi) bad.push(`${v}:${k} 対応のある語が区間の下にない`); continue; }
+        nNa++;
+        if (!w[1]) bad.push(`${v}:${k} 対応のない語が灰色でない`);
+        let j = k - 1; while (j >= 1 && !owner.has(j)) j--;
+        if (j < 1) { j = k + 1; while (j <= vt.length && !owner.has(j)) j++; }
+        const want = j >= 1 && j <= vt.length ? owner.get(j) : gs.length - 1;
+        if (want !== gi) bad.push(`${v}:${k} 対応のない語の置き場所が規則と違う`);
+      }
+    });
+    if (seen.slice().sort((a, b) => a - b).join(',') !== vt.map((_, i) => i + 1).join(',')) bad.push(`${v}：ギリシャ語の語が欠けている・重複している`);
+  }
+  ok(!bad.length, `本文ブロック ${range}：日本語＝口語訳、ギリシャ語 ${nW} 語（うち対応なし ${nNa} 語）が語順番号つきで1回ずつ、規則どおりの区間の下${bad.length ? '（' + bad.slice(0, 5).join(' / ') + '）' : ''}`);
+}
+
+/* 5. #482 代表例の口語訳 */
+const exFiles = [];
+for (const w of ['G3056', 'G2596']) { run('build-booklet.cjs', ['--word', w, '--out', path.join(TMP, 'w-' + w), '--date', DATE]); exFiles.push(['単語 ' + w, path.join(TMP, 'w-' + w + '.html')]); }
+for (const s of summary) exFiles.push([s.id, path.join(TMP, 'b-' + s.id + '.html')]);
+const books = readJson(path.join(PUB, 'books.json')).NT;
+const keyOfName = new Map(books.map((b) => [b.name, b.key]));
+for (const [label, f] of exFiles) {
+  const h = fs.readFileSync(f, 'utf8');
+  ok(!/<section class="tx">/.test(h), `${label}：本文ブロックは付かない（箇所中心形のみ）`);
+  const exs = [...h.matchAll(/<p class="ex"><span class="k">代表例<\/span><span class="ref">(\S+) (\d+):(\d+)<\/span> <span class="gk" lang="grc">([\s\S]*?)<\/span>(<span class="exja">([\s\S]*?)<\/span>)?<\/p>/g)];
+  const bad = [];
+  for (const e of exs) {
+    const [, bn, c, v, gk, , jaH] = e;
+    const book = keyOfName.get(bn);
+    const al = pubJson(`assets/data/alignment/JA1955/${book}/${c}.json`);
+    const segs = al && al.verses[v] ? al.verses[v].segments : null;
+    if (!segs) { if (jaH != null) bad.push(`${bn} ${c}:${v} アラインメントが無いのに口語訳がある`); continue; }
+    if (jaH == null) { bad.push(`${bn} ${c}:${v} 口語訳が無い`); continue; }
+    const jaT = pubJson(`translations/JA1955/${book}/${c}.json`).verses[v];
+    if (unesc(jaH.replace(/<\/?b>/g, '')) !== jaT) bad.push(`${bn} ${c}:${v} 口語訳が節本文と不一致`);
+    const boldIdx = new Set(gk.split(' ').map((x, i) => (/^<b>/.test(x) ? i + 1 : 0)).filter(Boolean));
+    const want = segs.map((s0) => ((s0.tokens || []).some((k) => boldIdx.has(k)) ? `<b>${s0.t}</b>` : s0.t)).join('');
+    if (unesc(jaH) !== want) bad.push(`${bn} ${c}:${v} 日本語の太字が対応する区間と違う`);
+  }
+  const nEx = (h.match(/<p class="ex">/g) || []).length;
+  ok(exs.length === nEx && nEx > 0 && !bad.length, `${label}：代表例 ${nEx} 件すべてに口語訳（元の語順）、太字は該当語に対応する区間${bad.length ? '（' + bad.slice(0, 3).join(' / ') + '）' : ''}`);
+}
 
 console.log(fail ? `\nCHECK: FAIL（${fail} 件）` : '\nCHECK: PASS');
 fs.rmSync(TMP, { recursive: true, force: true });

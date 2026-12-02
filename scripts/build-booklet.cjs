@@ -32,6 +32,8 @@ const PDF = args.includes('--pdf');
 if (!OUT) { console.error('usage: (--range "ROM 1:1" | --hits <json> | --word G3056) --out <path-without-ext>'); process.exit(2); }
 
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(PUB, p), 'utf8'));
+/* #482：口語訳・アラインメントは読めなければ null（ブラウザの /pdf と同じく、その分は静寂） */
+const readJsonOrNull = (p) => { try { return readJson(p); } catch (_) { return null; } };
 
 function loadData() {
   const D = {
@@ -68,6 +70,9 @@ function main() {
     opts.mode = 'range';
     opts.range = { book: m[1], ch: Number(m[2]), v1: m[3] ? Number(m[3]) : null, v2: m[4] ? Number(m[4]) : null };
     D.chTokens = readJson(`bible_data/nt/${m[1]}/${Number(m[2])}.json`);
+    /* #482：本文ブロック（口語訳＋アラインメント） */
+    D.align = readJsonOrNull(`assets/data/alignment/JA1955/${m[1]}/${Number(m[2])}.json`);
+    D.jaText = readJsonOrNull(`translations/JA1955/${m[1]}/${Number(m[2])}.json`);
   } else if (hitsFile) {
     opts.mode = 'hits';
     opts.hits = JSON.parse(fs.readFileSync(path.resolve(hitsFile), 'utf8'));
@@ -83,7 +88,10 @@ function main() {
     /* #445：代表例（単語・ヒット冊子の全文の語義）。節の索引と、選んだ節の章の本文を読む（ブラウザと同じ） */
     if (plan.EX) {
       D.verseIndex = readJson('assets/data/booklet/nt-verses.json');
-      D.exTokens = B.planExamples(plan, D).flatMap(([b, c]) => readJson(`bible_data/nt/${b}/${c}.json`));
+      const exChs = B.planExamples(plan, D);
+      D.exTokens = exChs.flatMap(([b, c]) => readJson(`bible_data/nt/${b}/${c}.json`));
+      /* #482：代表例の口語訳（その章のアラインメント） */
+      D.exAlign = new Map(exChs.map(([b, c]) => [`${b} ${c}`, readJsonOrNull(`assets/data/alignment/JA1955/${b}/${c}.json`)]));
     }
     out = B.render(plan, D);
   } catch (e) {
