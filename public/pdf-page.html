@@ -96,13 +96,13 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 </div></header>
 <div class="page pdf-page">
     <h2 class="pdf-lead">必要な語を、いま手元に。</h2>
-    <p class="pdf-intro">聖書の箇所や単語、URLを入力するだけで、その箇所に登場する語をまとめた辞書をPDFにできます。<span class="pdf-limit-note">必要な分だけを取り出して使う形にしています。PDFの生成は1日3ページまでです。</span></p>
+    <p class="pdf-intro">聖書の箇所や単語、URLを入力するだけで、その箇所に登場する語をまとめた辞書をPDFにできます。<span class="pdf-limit-note">必要な分だけを取り出して使う形にしています。印刷は1日3ページまでです。</span></p>
     <main class="pdf-surface">
         <section class="pdf-in">
             <form class="pdf-form" id="pdf-form" autocomplete="off">
                 <label for="pdf-url" class="sr-only" style="position:absolute;left:-9999px">箇所・単語・URL</label>
                 <input id="pdf-url" type="text" placeholder="例：ローマ 1:1　福音　εὐαγγέλιον　G2098　moreskosh.pages.dev/ja/search/福音" spellcheck="false">
-                <button class="pdf-btn" id="pdf-go" type="submit">冊子を作る</button>
+                <button class="pdf-btn" id="pdf-go" type="submit">プレビュー</button>
             </form>
         </section>
         <section class="pdf-out" aria-label="結果">
