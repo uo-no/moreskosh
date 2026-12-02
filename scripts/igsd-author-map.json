@@ -1,5 +1,5 @@
 {
-  "_comment": "NTSDB 語義集計（scripts/build-igsd-sense-distribution.cjs）で使う「著者 → 書物」の対応表。伝統的な帰属による。集計ロジックには埋め込まず、このファイルだけを直せば著者別の集計が変わる。書物キーは public/bible_data/nt の書物キー（トークンの book）と同じ。NT 27書がちょうど1回ずつ現れること（漏れ・重複はビルドエラー）。著者の並びがそのまま出力の並びになる。注意：ヘブル書は伝統的な帰属（パウロ）に従っている。著者不詳として分ける場合は、パウロの books から HEB を外し、別の著者 { \"id\": \"hebrews\", ... } を立てる。",
+  "_comment": "NTSDB 語義集計（scripts/build-igsd-sense-distribution.cjs）で使う「著者 → 書物」の対応表。伝統的な帰属による（ヘブル書を除く）。集計ロジックには埋め込まず、このファイルだけを直せば著者別の集計が変わる。書物キーは public/bible_data/nt の書物キー（トークンの book）と同じ。NT 27書がちょうど1回ずつ現れること（漏れ・重複はビルドエラー）。著者の並びがそのまま出力の並びになる。ヘブル書は著者不詳（id: unknown）として分けている（2026-12-02 ユーザー決定。伝統的な帰属ではパウロ）。",
   "authors": [
     { "id": "matthew", "label": "マタイ", "label_en": "Matthew", "books": ["MAT"] },
     { "id": "mark", "label": "マルコ", "label_en": "Mark", "books": ["MRK"] },
@@ -9,8 +9,9 @@
       "id": "paul",
       "label": "パウロ",
       "label_en": "Paul",
-      "books": ["ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB"]
+      "books": ["ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM"]
     },
+    { "id": "unknown", "label": "著者不詳", "label_en": "Unknown", "books": ["HEB"] },
     { "id": "james", "label": "ヤコブ", "label_en": "James", "books": ["JAS"] },
     { "id": "peter", "label": "ペテロ", "label_en": "Peter", "books": ["1PE", "2PE"] },
     { "id": "jude", "label": "ユダ", "label_en": "Jude", "books": ["JUD"] }

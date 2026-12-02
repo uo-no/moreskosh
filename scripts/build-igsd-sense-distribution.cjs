@@ -220,7 +220,7 @@ function build(opts) {
     meta: {
       ...common,
       unit: "author",
-      attribution: "伝統的な帰属（scripts/igsd-author-map.json）",
+      attribution: "伝統的な帰属。ただしヘブル書は著者不詳（scripts/igsd-author-map.json）",
       groups: (authorMap.authors || []).map((a) => ({ id: a.id, label: a.label, label_en: a.label_en, books: a.books })),
       reconciliation,
     },

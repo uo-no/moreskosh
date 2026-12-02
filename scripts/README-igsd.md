@@ -87,7 +87,7 @@ node scripts/build-igsd-index.cjs --selftest
 | `public/assets/data/igsd/sense-by-author.json` | 語義 × 著者 の用例数。形は同じで、キーが著者 id |
 
 - 0 件の組は省略（疎）。用例 0 の語義は `{}` で残す。`meta.groups` が列の並び、`meta.reconciliation` が照合結果。日時は書かない（同じ入力なら同じ出力）。
-- 著者の帰属は `scripts/igsd-author-map.json`（伝統的な帰属）で定義し、ロジックには埋め込まない。この表を直して再実行すれば著者別の集計が変わる。27書がちょうど1回ずつ現れない場合はエラー。
+- 著者の帰属は `scripts/igsd-author-map.json`（伝統的な帰属。ただしヘブル書は「著者不詳」〈id: unknown〉）で定義し、ロジックには埋め込まない。この表を直して再実行すれば著者別の集計が変わる。27書がちょうど1回ずつ現れない場合はエラー。
 - 照合：総数（sense-map の割り当て数 = index の total 合計 = 書物別合計 = 著者別合計）、見出し語ごとの合計と語義ごとの件数が index と一致すること、全 verseId が書物に解決できること。1件でも不一致なら全件を表示し、出力を書かずに終了コード 1（丸めない）。
 
 ```sh
