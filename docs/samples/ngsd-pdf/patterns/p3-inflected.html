@@ -24,8 +24,8 @@ header.cv dd.q { font-family: "Noto Serif", "Noto Serif CJK JP", serif; word-bre
 h2 { font-size: 9pt; font-weight: 700; color: var(--accent); margin: 0 0 1.5mm; letter-spacing: 0.1em; }
 .howto { font-size: 7.4pt; color: var(--sub); border: 0.4pt solid var(--rule); padding: 1.5mm 2.5mm; margin-bottom: 4mm; }
 .howto p { margin: 0; }
-main { column-count: 2; column-gap: 7mm; column-rule: 0.3pt solid var(--rule); }
-.en { break-inside: avoid-column; margin: 0 0 3.2mm; padding-bottom: 2.4mm; border-bottom: 0.3pt solid #ddd; }
+main { -webkit-column-count: 2; -webkit-column-gap: 7mm; -webkit-column-rule: 0.3pt solid var(--rule); column-count: 2; column-gap: 7mm; column-rule: 0.3pt solid var(--rule); }
+.en { -webkit-column-break-inside: avoid; break-inside: avoid-column; margin: 0 0 3.2mm; padding-bottom: 2.4mm; border-bottom: 0.3pt solid #ddd; }
 .en p { margin: 0; }
 .hw { line-height: 1.35; margin-bottom: 0.6mm; }
 .hw .lemma { font-size: 12.5pt; font-weight: 700; }
@@ -43,9 +43,9 @@ ul.here { list-style: none; margin: 0.6mm 0 0; padding: 0; }
 ul.here li { font-size: 8.6pt; line-height: 1.45; padding-left: 7mm; text-indent: -7mm; }
 /* --hits：1項目や1語義が1段に収まらないこと（単一見出し語の全語義、用例の多い語義など）があるので、段をまたげるようにする。
    語義名の直後と、用例1行の途中では改段しない */
-.en, .cs { break-inside: auto; }
-.cl, .df { break-after: avoid-column; }
-ul.here li { break-inside: avoid-column; }
+.en, .cs { -webkit-column-break-inside: auto; break-inside: auto; }
+.cl, .df { -webkit-column-break-after: avoid; break-after: avoid-column; }
+ul.here li { -webkit-column-break-inside: avoid; break-inside: avoid-column; }
 ul.here li.lg { padding-left: 0; text-indent: 0; }
 ul.here li.lg .ref { width: auto; margin-right: 1.4mm; }
 .cf { font-size: 6.8pt; color: var(--sub); margin-right: 1.4mm; }
@@ -53,7 +53,7 @@ ul.here li.lg .ref { width: auto; margin-right: 1.4mm; }
 header.cv p.fline { margin: 2mm 0 0; font-size: 9.4pt; }
 .howto.hn { background: #f6f6f1; }
 .howto.hn p + p { margin-top: 1mm; }
-.ex { margin-top: 0.6mm !important; font-size: 8.6pt; line-height: 1.45; break-inside: avoid-column; }
+.ex { margin-top: 0.6mm !important; font-size: 8.6pt; line-height: 1.45; -webkit-column-break-inside: avoid; break-inside: avoid-column; }
 .ex .ref { font-size: 7pt; color: var(--accent); font-family: "Noto Serif CJK JP", serif; margin-right: 1.4mm; }
 ul.here .ref { display: inline-block; width: 7mm; text-indent: 0; font-size: 7pt; color: var(--accent); font-family: "Noto Serif CJK JP", serif; }
 .k { display: inline-block; font-size: 6.8pt; color: var(--sub); border: 0.3pt solid var(--rule); border-radius: 0.8mm; padding: 0 1mm; margin-right: 1.4mm; line-height: 1.5; }

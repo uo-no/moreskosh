@@ -408,3 +408,14 @@ Change Type：`FEATURE`（試用者向け・本人決定）。通常時の上限
 - 実装：判定は `pdf-quota.js` の `isTrial`（DOM 非依存）、画面の分岐は `pdf-page.js` の `printBooklet`／`renderQuota`。
 - 検証：`scripts/check-pdf-quota.cjs`（試用の判定）、`tests/browser/verify-pdf-quota.cjs` の「試用モード」節（ローマ1章 35 ページを分割なしで印刷・`pdf_quota_v1` が増えない・used=3 でも印刷・パラメータなしで継続・通常／誤トークンは従来どおり）。`verify-pdf-page`・`check-booklet-parity` も PASS。
 - `NOT VERIFIED`：実機（スマホ）での印刷ダイアログ。本番表示はマージ後にポポが確認。
+
+## iPhone の印刷で冊子が1段組に落ちる問題（キュー #481、2026-12-02）
+
+Change Type：`BUG`。ページ数の数え方・分割（`page-split.js`／`pdf-quota.js`）と上限の仕組み、単語中心形の1段組は変えていない。
+
+- 症状（本人の実機、LINE 内ブラウザ）：箇所中心形・検索形が1段組で印刷される（ローマ1:1 が PC の2ページに対し3ページ）。WebKit には印刷時に `column-count` が無視される既知の不具合がある（WebKit Bug 122214）。
+- 手1：冊子 CSS（`booklet-builder.js`。サンプル生成器 `scripts/build-ngsd-pdf-sample.cjs` の同一 CSS と、`docs/samples/ngsd-pdf/patterns/*.html` を同じ変更で再生成）の `column-count`／`column-gap`／`column-rule`／`break-inside`／`break-after` に `-webkit-` 版を併記。接頭辞つきは標準の**前**に置く（Chromium では別名で同じプロパティになるため、後ろの標準が勝ち、`avoid-column` が `avoid` に変わらない）。
+- 手2：iPhone／iPad／iPod（UA）と iPad（Macintosh＋`maxTouchPoints>1`）は、Firefox と同じ別ウィンドウ印刷（`printInWindow`／`printHtml`）を使う。それ以外は従来の iframe 印刷。`FxiOS` の既存判定とは OR（競合しない）。
+- 検証（Chromium）：ローマ1:1＝2ページ・2段組（computed `column-count: 2`）、ローマ1章＝35ページ。`check-booklet-parity`・`check-pdf-quota`・`verify-pdf-page`・`verify-pdf-quota`（「iOS の段組・印刷経路」節を追加）PASS。
+- `NOT VERIFIED`：iOS 実機（段組が戻るか・別ウィンドウ印刷が動くか。LINE 内ブラウザを含む）。マージ後にポポと本人が確認する（#460／#461 と同じ進め方）。
+- この2手で直らない場合：`page-split` の葉（leaf）測定を使い、ページごとに明示的な2段コンテナへ流し込む方式を別アクションで検討する。
