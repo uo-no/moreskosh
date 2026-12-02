@@ -8,6 +8,8 @@
  *                冊子の組版は変えない（測るための入れ物を足すだけ）。Chromium の印刷との一致は tests/browser/verify-pdf-quota.cjs で確かめる。
  * build(html, plan, label)  label は柱（右）のページ番号の手前に置く文字（例「全体 4〜6 / 35ページ　」）。plan（pdf-quota.js の decide の結果）の塊の範囲だけを残した HTML を返す。
  *                塊より前を消すだけで、残りの塊の組版（段組・字の大きさ・余白）は一括生成と同じ。
+ *                #482：箇所中心形の文ごとの本文ブロック（main の中の section.tx）の節も塊。続きでは残りの節だけを残し、空になった本文ブロック・
+ *                項目の段（div.ents）は枠ごと外す。
  *                続き（i0 > 0）は、表紙の見出し・使い方の枠を外し、続く塊の先頭の上の余白をゼロにする（ページの先頭と同じ扱い）。
  *                最後まででない冊子は出典欄を外し、柱に出典の要約と「全体の何ページ目か」を足す。
  *                途中で切る冊子の最後の塊の外側の枠（下の余白・罫線）は消す（一括生成では次のページに続く部分なので）。
@@ -55,7 +57,7 @@
             leaves.push({ f: pageOf(rs[0].left), l: pageOf(rs[rs.length - 1].left) });
           }
           const pages = Math.max(1, Math.round((pager.scrollWidth + gap) / stride));
-          const main = doc.querySelector('main');
+          const main = doc.querySelector('main'); // #482：本文ブロック（section.tx）も main の中にある
           fin(resolve, { pages, leaves, sig: `${pages}:${leaves.length}:${djb2(main ? main.textContent : '')}` });
         } catch (e) { fin(reject, e); }
       }, { once: true });
@@ -76,21 +78,21 @@
     /* 外す前に、途中で切る側の入れ物（最後に残す塊の祖先で、後ろに塊が続くもの）を控える */
     const cut = [];
     if (i1 < leaves.length && i1 > i0) {
-      for (let a = leaves[i1 - 1].parentElement; a && a !== main; a = a.parentElement) {
+      for (let a = leaves[i1 - 1].parentElement; a && a !== main && a !== doc.body; a = a.parentElement) {
         if (leaves.slice(i1).some((l) => a.contains(l))) cut.push(a);
       }
     }
     const first = leaves[i0];
     leaves.forEach((el, i) => { if (i < i0 || i >= i1) el.remove(); });
     /* 空になった入れ物を片づける */
-    for (const el of [...doc.querySelectorAll('.en .cs, .en .id, .en ul.here, article.en')]) {
+    for (const el of [...doc.querySelectorAll('.en .cs, .en .id, .en ul.here, article.en, div.ents, section.tx')]) {
       if (!el.querySelector(Q.LEAF_SEL) && !el.matches(Q.LEAF_SEL)) el.remove();
     }
     const imp = (el, prop, v) => el.style.setProperty(prop, v, 'important');
     if (i0 > 0) {
       for (const el of doc.querySelectorAll('header.cv, .howto')) el.remove();
       /* 一括生成ではページの先頭にあたる位置：先頭の塊とその祖先の上の余白をゼロにする */
-      for (let a = first; a && a !== main; a = a.parentElement) imp(a, 'margin-top', '0');
+      for (let a = first; a && a !== main && a !== doc.body; a = a.parentElement) imp(a, 'margin-top', '0');
     }
     for (const a of cut) { imp(a, 'padding-bottom', '0'); imp(a, 'margin-bottom', '0'); imp(a, 'border-bottom', '0'); }
     if (!final) { const f = doc.querySelector('footer.cr'); if (f) f.remove(); }

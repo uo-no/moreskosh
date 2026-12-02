@@ -23,8 +23,8 @@ header.cv dd { margin: 0; }
 h2 { font-size: 9pt; font-weight: 700; color: var(--accent); margin: 0 0 1.5mm; letter-spacing: 0.1em; }
 .howto { font-size: 7.4pt; color: var(--sub); border: 0.4pt solid var(--rule); padding: 1.5mm 2.5mm; margin-bottom: 4mm; }
 .howto p { margin: 0; }
-main { column-count: 2; column-gap: 7mm; column-rule: 0.3pt solid var(--rule); }
-.en { break-inside: avoid-column; margin: 0 0 3.2mm; padding-bottom: 2.4mm; border-bottom: 0.3pt solid #ddd; }
+.ents { -webkit-column-count: 2; -webkit-column-gap: 7mm; -webkit-column-rule: 0.3pt solid var(--rule); column-count: 2; column-gap: 7mm; column-rule: 0.3pt solid var(--rule); }
+.en { -webkit-column-break-inside: avoid; break-inside: avoid-column; margin: 0 0 3.2mm; padding-bottom: 2.4mm; border-bottom: 0.3pt solid #ddd; }
 .en p { margin: 0; }
 .hw { line-height: 1.35; margin-bottom: 0.6mm; }
 .hw .lemma { font-size: 12.5pt; font-weight: 700; }
@@ -40,6 +40,17 @@ main { column-count: 2; column-gap: 7mm; column-rule: 0.3pt solid var(--rule); }
 .rl .refs { color: var(--sub); font-size: 7pt; }
 ul.here { list-style: none; margin: 0.6mm 0 0; padding: 0; }
 ul.here li { font-size: 8.6pt; line-height: 1.45; padding-left: 7mm; text-indent: -7mm; }
+.tx { margin: 0 0 2.4mm; padding: 1.6mm 0 0; border-top: 0.6pt solid var(--ink); }
+.ents + .tx { margin-top: 0.8mm; }
+.tx .vs { break-inside: avoid; page-break-inside: avoid; margin: 0 0 1.2mm; line-height: 1.25; }
+.tx .vn { display: inline-block; vertical-align: top; min-width: 4.4mm; font-size: 7pt; line-height: 1.9; color: var(--accent); font-family: "Noto Serif CJK JP", serif; }
+.tx .sg { display: inline-block; vertical-align: top; margin: 0 1.8mm 0.9mm 0; }
+.tx .ja { display: block; font-size: 9.2pt; line-height: 1.45; }
+.tx .ja:empty::before { content: "\00a0"; }
+.tx .gw { display: block; font-size: 7.8pt; line-height: 1.35; font-family: "Noto Serif", "Noto Serif CJK JP", serif; }
+.tx .w { white-space: nowrap; }
+.tx .w.na { color: var(--sub); }
+.tx .wn { font-size: 5.2pt; color: var(--accent); vertical-align: 1mm; margin-left: 0.2mm; }
 ul.here .ref { display: inline-block; width: 7mm; text-indent: 0; font-size: 7pt; color: var(--accent); font-family: "Noto Serif CJK JP", serif; }
 .k { display: inline-block; font-size: 6.8pt; color: var(--sub); border: 0.3pt solid var(--rule); border-radius: 0.8mm; padding: 0 1mm; margin-right: 1.4mm; line-height: 1.5; }
 .ot, .fm { font-size: 7.8pt; margin-top: 0.8mm !important; }
@@ -68,15 +79,19 @@ footer.cr ul { margin: 0; padding-left: 4mm; }
 <dl>
 <dt>範囲</dt><dd>ローマ 1:1（10語）</dd>
 <dt>収録見出し語</dt><dd>10（うち NTSDB 収録 7）</dd>
-<dt>生成日</dt><dd>2026-11-30</dd>
+<dt>生成日</dt><dd>2026-12-02</dd>
 <dt>語義</dt><dd>NTSDB（New Testament Sense Database）</dd>
 </dl>
 </header>
 <div class="howto">
-<p>収録順は範囲内での初出順。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、この箇所で使われた語義（番号・ラベル・新約での件数・定義・この箇所の用例）、他の語義の一覧（ラベル・件数）、フレーズ、この箇所に出た形の順に載せています。固有名詞は語義の代わりに、同定データがあるものは同定（その名前が誰・何を指すか。役割・表記を含む）を載せ、データのないものは見出しと用例のみです。他の語義の定義と用例は、項目の末尾のリンク先（語ページ）にあります。</p>
+<p>収録順は範囲内での初出順。各項目は見出し（原形・Strong 番号・品詞・新約での総出現数）、この箇所で使われた語義（番号・ラベル・新約での件数・定義・この箇所の用例）、他の語義の一覧（ラベル・件数）、フレーズ、この箇所に出た形の順に載せています。本文はギリシャ語の文（句読点の「.」「;」まで）ごとに区切り、その文の本文の後に、その文で初めて出る見出し語の項目を置いています。本文は口語訳（1955）の各部分の下に、アラインメントで対応するギリシャ語（SBLGNT）を置き、ギリシャ語の右の数字は節の中の語順です。対応する日本語のない語は灰色にし、直前の語（節や文の初めでは直後の語）と同じ部分の下に置いています。日本語の一つの部分が二つの文にまたがるときは、その文同士をまとめて一つにしています。固有名詞は語義の代わりに、同定データがあるものは同定（その名前が誰・何を指すか。役割・表記を含む）を載せ、データのないものは見出しと用例のみです。他の語義の定義と用例は、項目の末尾のリンク先（語ページ）にあります。</p>
 <p>語義の右のタグは、その語義の裏づけの範囲です。<b>新約のみ</b>：LXX・使徒教父に用例がなく、新約の用例のみに基づく。<b>新約・LXX</b>：新約の全用例から立て、LXX の用例で裏づけを確認した。<b>新約・使徒教父</b>：同、使徒教父の用例で確認した。<b>新約・LXX・使徒教父</b>：同、LXX と使徒教父の両方で確認した。タグのない語義は、辞書との照合を経て新約の全用例に割り当てたものです。</p>
 </div>
 <main>
+<section class="tx">
+<div class="vs"><span class="vn">1</span><span class="sg"><span class="ja">キリスト・イエスの</span><span class="gw" lang="grc"><span class="w">Χριστοῦ<span class="wn">3</span></span> <span class="w">Ἰησοῦ<span class="wn">4</span>,</span></span></span><span class="sg"><span class="ja">僕、</span><span class="gw" lang="grc"><span class="w">δοῦλος<span class="wn">2</span></span></span></span><span class="sg"><span class="ja">神の</span><span class="gw" lang="grc"><span class="w">θεοῦ<span class="wn">10</span></span></span></span><span class="sg"><span class="ja">福音</span><span class="gw" lang="grc"><span class="w">εὐαγγέλιον<span class="wn">9</span></span></span></span><span class="sg"><span class="ja">のために</span><span class="gw" lang="grc"><span class="w">εἰς<span class="wn">8</span></span></span></span><span class="sg"><span class="ja">選び別たれ、</span><span class="gw" lang="grc"><span class="w">ἀφωρισμένος<span class="wn">7</span></span></span></span><span class="sg"><span class="ja">召されて</span><span class="gw" lang="grc"><span class="w">κλητὸς<span class="wn">5</span></span></span></span><span class="sg"><span class="ja">使徒</span><span class="gw" lang="grc"><span class="w">ἀπόστολος<span class="wn">6</span>,</span></span></span><span class="sg"><span class="ja">となった</span></span><span class="sg"><span class="ja">パウロ</span><span class="gw" lang="grc"><span class="w">Παῦλος<span class="wn">1</span></span></span></span><span class="sg"><span class="ja">から――</span></span></div>
+</section>
+<div class="ents">
 <article class="en"><div class="hw"><span class="gk lemma" lang="grc">Παῦλος</span> <span class="tr">paulos</span> <span class="meta">G3972　名詞　新約 158回</span></div>
 <div class="cs"><p class="cl"><span class="lb">使徒パウロ（サウロとも呼ばれた。異邦人への伝道者）</span></p><p class="rl"><span class="k">表記</span>パウロ</p></div>
 <ul class="here"><li><span class="ref">1:1</span> <span class="gk" lang="grc"><b>Παῦλος</b> δοῦλος Χριστοῦ Ἰησοῦ, κλητὸς ἀπόστολος, …</span></li></ul>
@@ -86,7 +101,7 @@ footer.cr ul { margin: 0; padding-left: 4mm; }
 <p class="fm"><span class="k">この箇所の形</span><span class="o"><span class="gk" lang="grc">δοῦλος</span> 主格・男性・単数</span></p>
 <p class="url">全語義・用例：<a href="https://moreskosh.com/ja/word/G1401/">moreskosh.com/ja/word/G1401</a></p></article>
 <article class="en"><div class="hw"><span class="gk lemma" lang="grc">Χριστός</span> <span class="tr">christos</span> <span class="meta">G5547　名詞　新約 528回</span></div>
-<div class="cs"><p class="cl"><span class="lb">イエス（キリストと呼ばれる方）</span></p><p class="rl"><span class="k">表記</span>キリスト</p></div>
+<div class="cs"><p class="cl"><span class="lb">キリスト（油注がれた者。ヘブライ語のメシアにあたる。新約はイエスをこの方とする）</span></p><p class="rl"><span class="k">表記</span>キリスト、メシア</p></div>
 <ul class="here"><li><span class="ref">1:1</span> <span class="gk" lang="grc">Παῦλος δοῦλος <b>Χριστοῦ</b> Ἰησοῦ, κλητὸς ἀπόστολος, ἀφωρισμένος εἰς …</span></li></ul>
 <p class="fm"><span class="k">この箇所の形</span><span class="o"><span class="gk" lang="grc">Χριστοῦ</span> 属格・男性・単数</span></p></article>
 <article class="en"><div class="hw"><span class="gk lemma" lang="grc">Ἰησοῦς</span> <span class="tr">iēsous</span> <span class="meta">G2424　名詞　新約 910回</span></div>
@@ -124,12 +139,14 @@ footer.cr ul { margin: 0; padding-left: 4mm; }
 <div class="id"><span class="k">フレーズ</span><p><span class="gk" lang="grc">ὁ θεὸς καὶ πατήρ</span>　「神にして父」。キリストの父としての神を指す定型的呼称 <span class="refs">（ローマ 15:6、エペソ 1:3、ピリピ 4:20、コロサイ 1:3）</span></p><p><span class="gk" lang="grc">κύριος ὁ θεός</span>　「主なる神」。LXX由来の呼称でヘブライ語 יהוה אלהים に相当 <span class="refs">（マタイ 4:7、マタイ 4:10、黙示録 4:8）</span></p></div>
 <p class="fm"><span class="k">この箇所の形</span><span class="o"><span class="gk" lang="grc">θεοῦ</span> 属格・男性・単数</span></p>
 <p class="url">全語義・用例：<a href="https://moreskosh.com/ja/word/G2316/">moreskosh.com/ja/word/G2316</a></p></article>
+</div>
 </main>
 <footer class="cr">
 <h2>出典</h2>
 <ul>
 <li>語義：NTSDB（New Testament Sense Database、本プロジェクト作成）。語義の確定は Abbott-Smith と用例分析を基礎とし、判断の分かれる箇所では BDAG を参照して照合した。語義ラベルと定義はすべて本プロジェクトの独自記述で、BDAG の本文は含まない。</li>
 <li>ギリシャ語本文・形態：SBLGNT（© SBL / Faithlife、CC BY 4.0）／MACULA Greek（© Biblica, Inc.、CC BY 4.0）に基づく派生データ</li>
+<li>日本語本文：『聖書 口語訳』（日本聖書協会、1955年）。ギリシャ語本文との対応づけ（アラインメント）は本プロジェクト作成</li>
 <li>書体：Noto Serif CJK JP・Noto Serif（SIL Open Font License 1.1）</li>
 </ul>
 </footer>

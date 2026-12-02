@@ -33,8 +33,9 @@
   const TRIAL_TOKEN = 'family2026';
 
   /* 本文の塊（これ以上は分けない単位）。冊子の組版（booklet-builder.js）の末端の要素。
-     これらで本文の文字がすべて覆われること（page-split.js の検証で確かめる） */
-  const LEAF_SEL = '.en .hw, .en .cl, .en .df, .en .ex, .en .rl, .en .ot, .en .fm, .en .url, .en .id, .en ul.here > li';
+     これらで本文の文字がすべて覆われること（page-split.js の検証で確かめる）。
+     #482：箇所中心形の文ごとの本文ブロック（main の中の section.tx）の節（1節＝1塊。文の途中で切れる節はその部分が1塊） */
+  const LEAF_SEL = '.tx .vs, .en .hw, .en .cl, .en .df, .en .ex, .en .rl, .en .ot, .en .fm, .en .url, .en .id, .en ul.here > li';
 
   const pad = (n) => String(n).padStart(2, '0');
   const today = (d) => { d = d || new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
