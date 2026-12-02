@@ -106,9 +106,12 @@
   /* 続きの照合用のキー：冊子の題と収録の規模。内容の指紋（info.sig）が違えば続きとして使わない */
   const keyOf = (title, stats) => `${title}|${stats ? stats.headwords : ''}|${stats ? stats.tokens : ''}`;
 
-  /* 凍結文案（ユーザー決定、キュー #466）。画面の説明文はここと pdf-page.html の2箇所だけ */
-  const TEXT_LIMIT = '今日の分（3ページ）はここまでです。残りは明日、続きから作れます。';
+  /* 凍結文案（ユーザー決定、キュー #466・#477）。画面の説明文はここと pdf-page.html の2箇所だけ */
+  const TEXT_CUT_A = '今日の分（3ページ）はここまでです。残りは明日、続きから印刷できます。';
+  const TEXT_CUT_B = '今日の印刷分（3ページ）は終わりました。この冊子の印刷は明日できます。';
+  const TEXT_DONE = '今日の印刷分は終わりました';
+  const textLeft = (n) => `今日の印刷分 あと${n}ページ`;
   const TEXT_NOTE = '必要な分だけを取り出して使う形にしています。印刷は1日3ページまでです。';
 
-  return { DAILY_PAGES, USAGE_KEY, PROGRESS_KEY, LEAF_SEL, today, decide, usedToday, addUsed, progressOf, setProgress, keyOf, TEXT_LIMIT, TEXT_NOTE };
+  return { DAILY_PAGES, USAGE_KEY, PROGRESS_KEY, LEAF_SEL, today, decide, usedToday, addUsed, progressOf, setProgress, keyOf, TEXT_CUT_A, TEXT_CUT_B, TEXT_DONE, textLeft, TEXT_NOTE };
 });

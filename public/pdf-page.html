@@ -70,7 +70,12 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-error p { margin: 0; line-height: 1.7; }
 .pdf-error .why { color: var(--text-main); }
 .pdf-error .guide { color: var(--text-sub); font-size: var(--text-caption); margin-top: var(--space-xs); }
-.pdf-limit { border: 1px solid var(--border); background: var(--bg); border-radius: var(--radius-m); padding: var(--space-md); margin: 0; color: var(--text-main); line-height: 1.7; }
+.pdf-quota { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); }
+.pdf-meter { display: inline-flex; gap: 4px; }
+.pdf-meter i { display: block; width: 28px; height: 8px; border: 1px solid var(--accent); border-radius: var(--radius-s); background: var(--bg-card); }
+.pdf-meter i.on { background: var(--accent); }
+.pdf-quota-label { font-size: var(--text-caption); color: var(--text-sub); }
+.pdf-limit { width: 100%; font-size: var(--text-caption); color: var(--text-main); line-height: 1.7; margin: 0; }
 .pdf-limit-note { margin-left: 0.5em; }
 .pdf-result { margin: 0; }
 .pdf-result .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); margin-bottom: var(--space-sm); }
@@ -109,11 +114,15 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
             <div class="pdf-status" id="pdf-status" role="status" aria-live="polite"></div>
             <div class="pdf-error" id="pdf-error" role="alert" hidden><p class="why" id="pdf-error-why"></p><p class="guide" id="pdf-error-guide"></p></div>
             <div class="pdf-choices" id="pdf-choices" hidden><p class="why" id="pdf-choices-why"></p><div class="list" id="pdf-choices-list"></div><div class="bar" id="pdf-choices-bar" hidden></div></div>
-            <p class="pdf-limit" id="pdf-limit" role="status" hidden>今日の分（3ページ）はここまでです。残りは明日、続きから作れます。</p>
             <div class="pdf-result" id="pdf-result" hidden>
                 <div class="bar">
                     <span class="summary" id="pdf-summary"></span>
                     <button class="pdf-btn" id="pdf-print" type="button">印刷・PDF に保存</button>
+                    <div class="pdf-quota">
+                        <span class="pdf-meter" id="pdf-meter" role="img" aria-label=""><i></i><i></i><i></i></span>
+                        <span class="pdf-quota-label" id="pdf-quota-label"></span>
+                    </div>
+                    <p class="pdf-limit" id="pdf-limit" role="status" hidden></p>
                     <p class="hint">印刷画面の「送信先」で「PDF に保存」を選ぶと PDF になります。用紙は A4 です。</p>
                 </div>
                 <iframe class="pdf-preview" id="pdf-preview" title="冊子のプレビュー"></iframe>

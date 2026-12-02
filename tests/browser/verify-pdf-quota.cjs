@@ -41,7 +41,7 @@ let fail = 0;
 const ok = (cond, label, extra) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${label}${extra ? '  ' + extra : ''}`); if (!cond) fail++; };
 
 const FROZEN_NOTE = '必要な分だけを取り出して使う形にしています。印刷は1日3ページまでです。';
-const FROZEN_LIMIT = '今日の分（3ページ）はここまでです。残りは明日、続きから作れます。';
+const FROZEN_LIMIT = '今日の分（3ページ）はここまでです。残りは明日、続きから印刷できます。'; // 文A（#477）
 
 /* HTML 文字列から、本文の塊（pdf-quota.js の LEAF_SEL）の文字列の並びと、表紙・出典欄の有無を取り出す */
 async function inspect(page, html, leafSel) {
@@ -109,8 +109,8 @@ async function inspect(page, html, leafSel) {
   const text0 = await page.evaluate(() => document.body.innerText);
   ok(text0.includes(FROZEN_NOTE), '1. ページ側の説明文が凍結文案どおり');
   ok(!/有料|購入|プラン|課金|アップグレード|サブスク|登録|ライブラリ/.test(text0.replace(/Passage Dictionary File/g, '')), '1. 有料化・登録・ライブラリの語がない（ページ）');
-  const limitText = await page.evaluate(() => document.getElementById('pdf-limit').textContent.trim());
-  ok(limitText === FROZEN_LIMIT, '1. 上限到達時の文言が凍結文案どおり（要素の中身）');
+  const limitText = await page.evaluate(() => ({ hidden: document.getElementById('pdf-limit').hidden, label: document.getElementById('pdf-quota-label').textContent.trim() }));
+  ok(limitText.hidden && limitText.label === '今日の印刷分 あと3ページ', '1. 開いた時点では打ち切りの文は出ず、バーのラベルは残量3ページ（#477）');
 
   for (const c of CASES) {
     if (ONLY && !ONLY.includes(c.name)) continue;
@@ -210,6 +210,8 @@ async function inspect(page, html, leafSel) {
   page.on('request', (r) => { if (/bible_data|igsd|booklet/.test(r.url())) fetched++; });
   const g2 = await gen('moreskosh.com/ROM/2');
   ok(g2.m && !g2.m.chunk && g2.limitShown && g2.preview.previewHtml === g2.bulk, '上限：枠が尽きた日も、別の入力のプレビューは制限なしで出る。印刷を押すと印刷せず上限の文言だけを出す', `取得 ${fetched}`);
+  ok((await page.evaluate(() => document.getElementById('pdf-limit').textContent.trim())) === '今日の印刷分（3ページ）は終わりました。この冊子の印刷は明日できます。', '上限：この冊子が未印刷で残量0のときは文B（#477）');
+  ok(await page.evaluate(() => document.getElementById('pdf-quota-label').textContent.trim()) === '今日の印刷分は終わりました' && (await page.evaluate(() => document.querySelectorAll('#pdf-meter i.on').length)) === 3, '上限：バーは3マス埋まり、ラベルは残量0の文（#477）');
   const pv = await page.evaluate(() => !document.getElementById('pdf-result').hidden);
   ok(pv, '上限：プレビューは出ている（制限は印刷時のみ）');
   const textL = await page.evaluate(() => document.body.innerText);
