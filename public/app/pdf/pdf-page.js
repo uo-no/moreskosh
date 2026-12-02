@@ -14,7 +14,7 @@
  *   箇所は箇所 URL と同じ冊子。日本語の単語は逆引き辞書（igsd/reverse-ja.json）と語義ラベル（igsd/index.json）で見出し語を引き、
  *   1語なら単語 URL と同じ冊子、複数なら画面内の候補ボタンで選ばせる。
  *
- * 1日3ページの制限（#466・#474）：プレビュー（生成）は無制限。印刷（PDF 化）の時点で、印刷レイアウトのページ数（app/pdf/page-split.js）と
+ * 1日3ページの制限（#466・#474）：プレビュー（生成）は無制限。残量は「印刷・PDF に保存」の下の3分割バーに常時出し、打ち切りの瞬間だけ文A・文B（#477）。印刷（PDF 化）の時点で、印刷レイアウトのページ数（app/pdf/page-split.js）と
  *   その日の累計から、今日の残りのページ数までだけを印刷する。残りは、別の日にもう一度印刷すると続きから（app/pdf/pdf-quota.js）。ブラウザの localStorage だけで数える緩い実装。
  *   課金・アカウント・ライブラリは入れない。有料化の選択肢は出さない。
  * 計測値は window.__pdfMetrics に置く（画面には出さない）。
@@ -109,6 +109,17 @@
       document.body.appendChild(fr);
     });
   }
+
+  /* 残量のバー（#477）：印刷したページ数だけマスを埋め、残りのページ数をラベルに出す。ページを開いたときも保存済みの状態を反映する */
+  function renderQuota() {
+    const used = Math.min(Q.DAILY_PAGES, Q.usedToday(store(), Q.today()));
+    const left = Q.DAILY_PAGES - used;
+    [...$('pdf-meter').children].forEach((c, i) => c.classList.toggle('on', i < used));
+    const label = left > 0 ? Q.textLeft(left) : Q.TEXT_DONE;
+    $('pdf-quota-label').textContent = label;
+    $('pdf-meter').setAttribute('aria-label', label);
+  }
+  function showCut(text) { const e = $('pdf-limit'); e.textContent = text; e.hidden = false; }
 
   let busy = false;
   async function generate(input, pre) {
@@ -425,13 +436,22 @@
     if (!cur) return;
     const st = store(), day = Q.today();
     const dec = Q.decide(cur.info, Q.progressOf(st, cur.key), Q.usedToday(st, day), Q.DAILY_PAGES);
-    if (dec.kind === 'limit') { $('pdf-limit').hidden = false; return; }
+    $('pdf-limit').hidden = true;
+    if (dec.kind === 'limit') {
+      /* 文A：この冊子に続き（未印刷分）が残っている／文B：この冊子はまだ1ページも印刷しておらず、押した時点で残量が0 */
+      const prog = Q.progressOf(st, cur.key);
+      const hasRest = !!(prog && prog.sig === cur.info.sig && Number.isInteger(prog.leaf) && prog.leaf > 0 && prog.leaf < cur.info.leaves.length);
+      showCut(hasRest ? Q.TEXT_CUT_A : Q.TEXT_CUT_B);
+      renderQuota();
+      return;
+    }
     const partial = !dec.whole;
     const range = dec.from === dec.to ? `${dec.from}` : `${dec.from}〜${dec.to}`;
     const html = partial ? S.build(cur.out.html, dec, `全体 ${range} / ${cur.info.pages}ページ　`) : cur.out.html;
     Q.addUsed(st, day, dec.pages);
     Q.setProgress(st, cur.key, dec.final ? null : { leaf: dec.next.leaf, page: dec.next.page, sig: cur.info.sig, total: cur.info.pages });
-    $('pdf-limit').hidden = !(!dec.final && Q.usedToday(st, day) >= Q.DAILY_PAGES);
+    renderQuota();
+    if (!dec.final && Q.usedToday(st, day) >= Q.DAILY_PAGES) showCut(Q.TEXT_CUT_A);
     window.__pdfPrint = { from: dec.from, to: dec.to, pages: dec.pages, final: dec.final, whole: dec.whole, clean: dec.clean, resumed: dec.resumed, i0: dec.i0, i1: dec.i1, leaves: cur.info.leaves.length, html };
     if (partial) { printHtml(html, currentTitle); return; }
     if (isFirefox && printInWindow()) return;
@@ -448,6 +468,7 @@
     setTimeout(restore, 60000);
   }
 
+  renderQuota();
   $('pdf-form').addEventListener('submit', (ev) => { ev.preventDefault(); generate($('pdf-url').value); });
   $('pdf-print').addEventListener('click', printBooklet);
   const q = new URLSearchParams(location.search).get('url');
