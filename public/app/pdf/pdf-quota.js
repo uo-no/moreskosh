@@ -28,6 +28,9 @@
   const USAGE_KEY = 'pdf_quota_v1';
   const PROGRESS_KEY = 'pdf_progress_v1';
   const MAX_PROGRESS = 20;
+  /* 試用モード（キュー #480）：クエリ trial=family2026 で有効化し、このキーに "1" を保存して以後そのブラウザでは上限なし */
+  const TRIAL_KEY = 'pdf_trial_v1';
+  const TRIAL_TOKEN = 'family2026';
 
   /* 本文の塊（これ以上は分けない単位）。冊子の組版（booklet-builder.js）の末端の要素。
      これらで本文の文字がすべて覆われること（page-split.js の検証で確かめる） */
@@ -87,6 +90,13 @@
   function writeJson(storage, key, v) {
     try { if (v == null) storage.removeItem(key); else storage.setItem(key, JSON.stringify(v)); return true; } catch (_) { return false; }
   }
+  /* 試用モードか。search に trial=<トークン> があれば保存して有効化。無い・違うときは保存済みの印だけを見る（従来動作は変えない） */
+  function isTrial(storage, search) {
+    let t = null;
+    try { t = new URLSearchParams(search || '').get('trial'); } catch (_) { /* noop */ }
+    if (t === TRIAL_TOKEN) { writeJson(storage, TRIAL_KEY, '1'); return true; }
+    return readJson(storage, TRIAL_KEY) === '1';
+  }
   /* 今日使ったページ数（日付が変わっていれば0） */
   function usedToday(storage, date) {
     const u = readJson(storage, USAGE_KEY);
@@ -111,7 +121,8 @@
   const TEXT_CUT_B = '今日の印刷分（3ページ）は終わりました。この冊子の印刷は明日できます。';
   const TEXT_DONE = '今日の印刷分は終わりました';
   const textLeft = (n) => `今日の印刷分 あと${n}ページ`;
+  const TEXT_TRIAL = '試用中（上限なし）';
   const TEXT_NOTE = '必要な分だけを取り出して使う形にしています。印刷は1日3ページまでです。';
 
-  return { DAILY_PAGES, USAGE_KEY, PROGRESS_KEY, LEAF_SEL, today, decide, usedToday, addUsed, progressOf, setProgress, keyOf, TEXT_CUT_A, TEXT_CUT_B, TEXT_DONE, textLeft, TEXT_NOTE };
+  return { DAILY_PAGES, USAGE_KEY, PROGRESS_KEY, LEAF_SEL, today, decide, usedToday, addUsed, progressOf, setProgress, keyOf, TEXT_CUT_A, TEXT_CUT_B, TEXT_DONE, textLeft, TEXT_NOTE, TRIAL_KEY, TRIAL_TOKEN, TEXT_TRIAL, isTrial };
 });

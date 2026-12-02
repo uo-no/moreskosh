@@ -218,6 +218,54 @@ async function inspect(page, html, leafSel) {
   ok(!/有料|購入|プラン|課金|アップグレード|サブスク|登録|ライブラリ/.test(textL.replace(/Passage Dictionary File/g, '')), '上限：有料化の選択肢が出ていない');
   ok(csp.length === 0, 'CSP のエラーなし', csp[0] || '');
 
+  /* ── 8. 試用モード（#480）：?trial=family2026 で上限なし。一括印刷・上限を消費しない・続き位置を触らない ── */
+  if (!ONLY || ONLY.includes('trial')) {
+    console.log('\n── 試用モード');
+    const t2 = await browser.newContext();
+    await t2.addInitScript(() => { window.print = () => {}; });
+    const tp = await t2.newPage();
+    const run = async (url, input) => {
+      await tp.goto(base + url);
+      if (input) {
+        await tp.fill('#pdf-url', input);
+        await tp.click('#pdf-go');
+        await tp.waitForFunction(() => window.__pdfMetrics || !document.getElementById('pdf-error').hidden, null, { timeout: 280000 });
+        await tp.waitForFunction(() => !document.getElementById('pdf-go').disabled, null, { timeout: 60000 });
+        await tp.evaluate(() => { window.__pdfPrint = null; });
+        await tp.click('#pdf-print');
+      }
+      return tp.evaluate(() => ({
+        label: document.getElementById('pdf-quota-label').textContent.trim(), meterHidden: document.getElementById('pdf-meter').offsetParent === null,
+        limitShown: !document.getElementById('pdf-limit').hidden, pr: window.__pdfPrint && { trial: window.__pdfPrint.trial, whole: window.__pdfPrint.whole, from: window.__pdfPrint.from, to: window.__pdfPrint.to, pages: window.__pdfPrint.pages },
+        bulkPages: window.__pdfMetrics && window.__pdfMetrics.bulkPages, htmlSame: !!window.__pdfPrint && window.__pdfPrint.html === window.__pdfBulk(),
+        used: localStorage.getItem('pdf_quota_v1'), prog: localStorage.getItem('pdf_progress_v1'), trial: localStorage.getItem('pdf_trial_v1'),
+      }));
+    };
+    const TL = '試用中（上限なし）';
+    let r = await run('/pdf?trial=family2026', 'moreskosh.com/ROM/1');
+    ok(r.trial === '"1"' || r.trial === '1', '8. 試用リンクで pdf_trial_v1 が保存される', JSON.stringify(r.trial));
+    ok(r.label === TL && r.meterHidden, '8. バーは出さず、ラベルは「試用中（上限なし）」だけ');
+    ok(r.pr && r.pr.trial && r.pr.whole && r.pr.from === 1 && r.pr.to === r.bulkPages && r.bulkPages > 3 && r.htmlSame, '8. ローマ1章を分割せず全体で印刷する', `${r.bulkPages}ページ`);
+    ok(!r.limitShown, '8. 上限の文言が出ない');
+    ok(r.used === null && r.prog === null, '8. pdf_quota_v1・pdf_progress_v1 は増えない・作られない', `${r.used} / ${r.prog}`);
+    /* 使い切り（used=3）・続き位置ありの保存状態でも、パラメータなしで開き直しても試用のまま */
+    await tp.evaluate(() => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); localStorage.setItem('pdf_quota_v1', JSON.stringify({ date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, used: 3 })); localStorage.setItem('pdf_progress_v1', JSON.stringify({ keep: { leaf: 5, page: 2, sig: 'x', ts: 1 } })); });
+    const before = await tp.evaluate(() => [localStorage.getItem('pdf_quota_v1'), localStorage.getItem('pdf_progress_v1')]);
+    r = await run('/pdf', 'moreskosh.com/ROM/1');
+    ok(r.label === TL && r.meterHidden, '8. パラメータなしで開き直しても試用のまま');
+    ok(r.pr && r.pr.whole && r.pr.to === r.bulkPages && !r.limitShown, '8. 使い切り（used=3）でも全体を印刷でき、上限文言が出ない');
+    ok(r.used === before[0] && r.prog === before[1], '8. 使い切りの記録・続き位置は読まれも書かれも消されもしない');
+    /* 通常（トークンなし・違う値）は従来どおり */
+    const t3 = await browser.newContext();
+    const np = await t3.newPage();
+    for (const u of ['/pdf', '/pdf?trial=wrong']) {
+      await np.goto(base + u);
+      const x = await np.evaluate(() => ({ label: document.getElementById('pdf-quota-label').textContent.trim(), meter: document.getElementById('pdf-meter').offsetParent !== null, trial: localStorage.getItem('pdf_trial_v1') }));
+      ok(x.label === '今日の印刷分 あと3ページ' && x.meter && x.trial === null, `8. ${u} は従来どおり（試用にならない・保存もしない）`);
+    }
+    await t3.close(); await t2.close();
+  }
+
   await browser.close();
   srv.close();
   console.log(fail ? `\nVERIFY: FAIL (${fail})` : '\nVERIFY: PASS');

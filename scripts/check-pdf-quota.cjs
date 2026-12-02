@@ -90,5 +90,17 @@ ok(Q.usedToday(broken, '2026-12-01') === 0 && (Q.addUsed(broken, 'd', 1), true) 
 ok(Q.today(new Date(2026, 11, 1)) === '2026-12-01', '日付は端末のローカル日付');
 ok(Q.keyOf('t', { headwords: 3, tokens: 9 }) === 't|3|9', '続きのキー');
 
+/* 試用モード（#480） */
+ok(Q.TRIAL_KEY === 'pdf_trial_v1' && Q.TRIAL_TOKEN === 'family2026' && Q.TEXT_TRIAL === '試用中（上限なし）', '試用：キー・トークン・ラベルが凍結どおり');
+{
+  const mk = () => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; }, m }; };
+  let s1 = mk();
+  ok(Q.isTrial(s1, '') === false && Q.isTrial(s1, '?trial=nope') === false && Q.isTrial(s1, '?trial=') === false && !('pdf_trial_v1' in s1.m), '試用：トークンなし・値が違うときは何も起きない（保存もしない）');
+  ok(Q.isTrial(s1, '?x=1&trial=family2026') === true && s1.m.pdf_trial_v1 === '"1"', '試用：トークンで有効化し保存、以後パラメータなしでも試用');
+  ok(Q.isTrial(s1, '') === true && Q.isTrial(s1, '?trial=nope') === true, '試用：保存後は値が違っても解除されない（解除UIなし）');
+  ok(Q.isTrial(broken, '?trial=family2026') === true && Q.isTrial(broken, '') === false, '試用：保存が使えなくても例外にならず、そのページ読み込みでは有効');
+  ok(Object.keys(s1.m).every((k) => k === 'pdf_trial_v1'), '試用：判定は pdf_quota_v1・pdf_progress_v1 に触れない');
+}
+
 console.log(fail ? `\ncheck-pdf-quota: FAIL (${fail})` : '\ncheck-pdf-quota: PASS');
 process.exit(fail ? 1 : 0);
