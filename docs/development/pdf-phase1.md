@@ -394,3 +394,17 @@ Change Type：`UX`（表記の統一のみ）。生成・制限・冊子の中�
 - 同画像の alt：「入力欄に ローマ 1:1 と入れ、「プレビュー」ボタンを押す画面」。
 - 複数選択のあとのボタン：「選んだ N 語で冊子を作る」→「選んだ N 語をプレビュー」（`public/app/pdf/pdf-page.js`）。テストはボタンを文言でなくセレクタ（`#pdf-choices-bar button.pdf-btn:not(.sub)`）で押しているので、テストはコメントの表記だけ合わせた。
 - 検証：`tests/browser/verify-pdf-page.cjs`・`tests/browser/verify-pdf-quota.cjs --only multi-愛する`（結果は PR に記載）。
+
+## 試用専用リンク（上限なし）（キュー #480、2026-12-02）
+
+Change Type：`FEATURE`（試用者向け・本人決定）。通常時の上限の仕組み（`pdf_quota_v1`・`pdf_progress_v1`・続き方式・凍結文案）は変えていない。
+
+背景：試用を依頼した兄が、スマホで印刷を保存できないまま押し直して1日3ページの上限に達した。試用者（父・兄）だけ上限なしにする。
+
+- リンク：`https://moreskosh.pages.dev/pdf?trial=family2026`。クエリ `trial` の値が `family2026` のとき試用モードを有効化し、`localStorage` の `pdf_trial_v1 = "1"` に保存する。以後は、パラメータなしで開いても試用のまま。
+- トークンが無い・値が違うときは何も起きない（保存もしない。保存済みの試用は値の違うリンクでも解除されない）。解除の UI は無い（ブラウザの保存データを消せば消える）。
+- 試用モードの印刷：冊子全体を一括で印刷する（分割しない）。`pdf_quota_v1` を増やさず、`pdf_progress_v1` は読まず・書かず・消さない。使い切り（used=3）の保存状態でも印刷できる。上限の文言（文A・文B）は出さない。
+- 表示：見出し脇の残量バー（3マス）は隠し、ラベル「試用中（上限なし）」だけを出す。
+- 実装：判定は `pdf-quota.js` の `isTrial`（DOM 非依存）、画面の分岐は `pdf-page.js` の `printBooklet`／`renderQuota`。
+- 検証：`scripts/check-pdf-quota.cjs`（試用の判定）、`tests/browser/verify-pdf-quota.cjs` の「試用モード」節（ローマ1章 35 ページを分割なしで印刷・`pdf_quota_v1` が増えない・used=3 でも印刷・パラメータなしで継続・通常／誤トークンは従来どおり）。`verify-pdf-page`・`check-booklet-parity` も PASS。
+- `NOT VERIFIED`：実機（スマホ）での印刷ダイアログ。本番表示はマージ後にポポが確認。

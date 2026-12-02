@@ -111,7 +111,14 @@
   }
 
   /* 残量のバー（#477）：印刷したページ数だけマスを埋め、残りのページ数をラベルに出す。ページを開いたときも保存済みの状態を反映する */
+  /* 試用モード（#480）：クエリ trial=family2026 で有効化し localStorage に保存。以後は上限なし（印刷は一括・数えない・続きを使わない） */
+  let trial = false;
   function renderQuota() {
+    if (trial) {
+      $('pdf-meter').hidden = true;
+      $('pdf-quota-label').textContent = Q.TEXT_TRIAL;
+      return;
+    }
     const used = Math.min(Q.DAILY_PAGES, Q.usedToday(store(), Q.today()));
     const left = Q.DAILY_PAGES - used;
     [...$('pdf-meter').children].forEach((c, i) => c.classList.toggle('on', i < used));
@@ -435,6 +442,12 @@
   function printBooklet() {
     if (!cur) return;
     const st = store(), day = Q.today();
+    if (trial) { // 試用（#480）：分割せず・数えず・続きを読み書きせず、常に全体を印刷する。使い切りの保存状態でも印刷できる
+      $('pdf-limit').hidden = true;
+      window.__pdfPrint = { trial: true, from: 1, to: cur.info.pages, pages: cur.info.pages, final: true, whole: true, html: cur.out.html };
+      printWhole();
+      return;
+    }
     const dec = Q.decide(cur.info, Q.progressOf(st, cur.key), Q.usedToday(st, day), Q.DAILY_PAGES);
     $('pdf-limit').hidden = true;
     if (dec.kind === 'limit') {
@@ -454,6 +467,11 @@
     if (!dec.final && Q.usedToday(st, day) >= Q.DAILY_PAGES) showCut(Q.TEXT_CUT_A);
     window.__pdfPrint = { from: dec.from, to: dec.to, pages: dec.pages, final: dec.final, whole: dec.whole, clean: dec.clean, resumed: dec.resumed, i0: dec.i0, i1: dec.i1, leaves: cur.info.leaves.length, html };
     if (partial) { printHtml(html, currentTitle); return; }
+    printWhole();
+  }
+
+  /* 冊子全体の印刷（プレビューの iframe／Firefox は別ウィンドウ）。通常は一括で収まるときの経路、試用モードは常にこちら */
+  function printWhole() {
     if (isFirefox && printInWindow()) return;
     const fr = $('pdf-preview');
     const w = fr.contentWindow;
@@ -468,6 +486,7 @@
     setTimeout(restore, 60000);
   }
 
+  trial = Q.isTrial(store(), location.search);
   renderQuota();
   $('pdf-form').addEventListener('submit', (ev) => { ev.preventDefault(); generate($('pdf-url').value); });
   $('pdf-print').addEventListener('click', printBooklet);
