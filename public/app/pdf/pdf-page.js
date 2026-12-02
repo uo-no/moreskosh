@@ -411,13 +411,15 @@
   /* #484：iOS では、枠1つ（.pg）が紙1枚に収まるよう、印刷用ドキュメントの @page・文書の幅・枠の上の余白を iOS 向けにする（page-split.js の forIOSPrint）。
      枠の中の組版・ページ数は変えない。iOS 以外（Chromium・Firefox）は従来の HTML のまま */
   const forPrint = (html) => (isIOS ? S.forIOSPrint(html) : html);
+  /* #485：iOS の別ウィンドウ印刷の文書には、印刷後にタブを閉じる案内（画面表示だけ・閉じるボタン付き）と afterprint での自動クローズを足す。Firefox は従来のまま */
+  const forWindow = (html) => (isIOS ? S.withCloseNote(S.forIOSPrint(html)) : html);
   function printInWindow() {
     if (!currentHtml) return false;
     const w = window.open('', '_blank');
     if (!w) return false;
     try {
       w.document.open();
-      w.document.write(forPrint(currentHtml));
+      w.document.write(forWindow(currentHtml));
       w.document.close();
     } catch (_) { try { w.close(); } catch (__) { /* noop */ } return false; }
     const go = async () => {

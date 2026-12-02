@@ -69,16 +69,17 @@ async function inspect(page, html, leafSel) {
    FrameView::forceLayoutForPagination による。INFERRED：iOS 実機ではない）。
      レイアウトの幅＝印刷可能幅 W（pt を px として）× 1.25。文書の幅 D＝max(その幅, 文書の実際の幅)。ページの高さ＝floor(D × H / W)。
      強制改ページ（.pg の break-after）で枠ごとに新しいページに入る。枠の上端から中身の下端（要素の箱・文字）までがページの高さ以下なら、1枠＝1枚。
-   紙：印刷可能域の W×H（pt）。@page の余白が効く場合と、効かず iOS・プリンタの余白になる場合の両方を見る */
+   紙：印刷可能域の W×H（pt）。@page の余白が効く場合と、効かず iOS・プリンタの余白になる場合の両方を見る。
+   #485：A4 前提（レターは対象外。'letter' は記録のみ）。'old' は従来（#483 まで）の CSS のままの記録 */
 const IOS_PAPERS = [
   ['A4 全面（@page margin 0 が効く）', 595.28, 841.89],
   ['A4・@page 余白 16/14mm が効く（従来の CSS）', 595.28 - 2 * 39.685, 841.89 - 2 * 45.354, 'old'],
   ['A4・余白 18pt', 595.28 - 36, 841.89 - 36],
   ['A4・左右 12pt 上下 36pt', 595.28 - 24, 841.89 - 72],
-  ['レター 全面', 612, 792],
-  ['レター・余白 18pt', 612 - 36, 792 - 36],
-  ['レター・@page 余白 16/14mm が効く（従来の CSS）', 612 - 2 * 39.685, 792 - 2 * 45.354, 'old'],
+  ['レター 全面（対象外）', 612, 792, 'letter'],
+  ['レター・余白 18pt（対象外）', 612 - 36, 792 - 36, 'letter'],
 ];
+const PX_MM = 25.4 / 96, PT_MM = 25.4 / 72;
 async function iosModel(browser, html, base, W) {
   const ctx = await browser.newContext({ viewport: { width: Math.floor(W * 1.25), height: 1000 } });
   const page = await ctx.newPage();
@@ -100,7 +101,8 @@ async function iosModel(browser, html, base, W) {
         /* 枠の中の帯の位置（枠の内側＝絶対位置の基準からの距離） */
         const inner = { top: t.top + f.clientTop, left: t.left + f.clientLeft };
         const bands = [...f.children].map((c) => { const b = c.getBoundingClientRect(); return [Math.round((b.left - inner.left) * 64), Math.round((b.top - inner.top) * 64), Math.round(b.width * 64)]; });
-        return { extent: mb, bands };
+        /* 枠の位置（文書の左端・枠の上端から）：透明の罫の幅＝紙の余白（文書の幅を紙の幅に縮める前の値） */
+        return { extent: mb, bands, left: t.left + window.scrollX + f.clientLeft, top: f.clientTop, frameW: f.clientWidth, frameH: f.clientHeight };
       }),
     };
   });
@@ -332,30 +334,64 @@ async function iosModel(browser, html, base, W) {
       const bulk = await gp.evaluate(() => window.__pdfBulk());
       const pdf = await printPages(browser, bulk, base, path.join(OUT, `ios-${pages}.pdf`));
       ok(pdf.pages === pages, `9. Chromium：${input} は ${pages} ページ`, `${pdf.pages}`);
-      /* #484：iOS の印刷用ドキュメント（forIOSPrint）。WebKit のページの切り方のモデルで、どの紙でも1枠＝1枚。枠の中の帯の位置は変わらない */
+      /* #484・#485：iOS の印刷用ドキュメント（forIOSPrint、A4 前提）。WebKit のページの切り方のモデルで、A4 のどの印刷可能域でも1枠＝1枚。枠の中の帯の位置は変わらない */
       const iosHtml = await gp.evaluate((h) => window.PdfPageSplit.forIOSPrint(h), bulk);
-      ok(iosHtml !== bulk && /@page \{ size: A4; margin: 0; \}/.test(iosHtml) && (iosHtml.match(/<div class="pg"/g) || []).length === pages, `10. iOS 向け：${input} の印刷用ドキュメントに @page margin 0・枠 ${pages}`);
+      ok(iosHtml !== bulk && /@page \{ size: A4; margin: 0; \}/.test(iosHtml) && /width: 210mm !important/.test(iosHtml) && /border-width: 16mm 0 0 14mm/.test(iosHtml) && (iosHtml.match(/<div class="pg"/g) || []).length === pages, `10. iOS 向け：${input} の印刷用ドキュメントに @page margin 0・文書の幅 210mm・枠の上 16mm／左 14mm・枠 ${pages}`);
       ok(await gp.evaluate((h) => window.PdfPageSplit.forIOSPrint(h) === h, '<!doctype html><html><head></head><body><main></main></body></html>'), '10. iOS 向け：段組の HTML（フォールバック）には何も足さない');
+      /* #485：別ウィンドウ印刷の文書（印刷後にタブを閉じる案内付き）。モデル・Chromium の印刷はこの文書で見る（案内は印刷に出ない） */
+      const winHtml = await gp.evaluate((h) => window.PdfPageSplit.withCloseNote(window.PdfPageSplit.forIOSPrint(h)), bulk);
       for (const [plabel, W, H, which] of IOS_PAPERS) {
-        if (which === 'old') {
-          /* 従来の CSS のまま（@page の余白 16/14mm が効く場合）：枠がページの高さを越える＝実機の症状の再現（記録のみ） */
-          const m = await iosModel(browser, bulk, base, W);
+        if (which === 'old' || which === 'letter') {
+          /* 記録のみ：従来の CSS（@page の余白 16/14mm が効く場合）＝実機の症状の再現／レター（#485 で対象外） */
+          const m = await iosModel(browser, which === 'old' ? bulk : winHtml, base, W);
           const pageH = Math.floor(m.docW * H / W);
           const over = m.frames.filter((f) => f.extent > pageH).length;
-          console.log(`INFO  10. 従来の HTML・${plabel}：ページの高さ ${pageH}px、枠の中身の下端の最大 ${Math.max(...m.frames.map((f) => f.extent)).toFixed(2)}px、こぼれる枠 ${over}/${m.frames.length}（モデルの印刷ページ数 ${pages + over}）`);
+          console.log(`INFO  10. ${which === 'old' ? '従来の HTML' : 'iOS 向け（A4 前提）'}・${plabel}：ページの高さ ${pageH}px、枠の中身の下端の最大 ${Math.max(...m.frames.map((f) => f.extent)).toFixed(2)}px、こぼれる枠 ${over}/${m.frames.length}（モデルの印刷ページ数 ${pages + over}）`);
           continue;
         }
-        const m = await iosModel(browser, iosHtml, base, W);
+        const m = await iosModel(browser, winHtml, base, W);
         const pageH = Math.floor(m.docW * H / W);
         const worst = Math.max(...m.frames.map((f) => f.extent));
-        ok(m.frames.length === pages && worst <= pageH, `10. iOS モデル・${plabel}：${input} の枠 ${pages} がそれぞれ1枚に収まる`, `文書の幅 ${m.docW.toFixed(1)}px・ページの高さ ${pageH}px・中身の下端の最大 ${worst.toFixed(2)}px`);
+        const spill = Math.max(...m.frames.map((f) => f.extent - f.top - f.frameH));
+        ok(m.frames.length === pages && worst <= pageH, `10. iOS モデル・${plabel}：${input} の枠 ${pages} が、枠の下のはみ出しも含めてそれぞれ1枚に収まる`, `文書の幅 ${m.docW.toFixed(1)}px・ページの高さ ${pageH}px・中身の下端の最大 ${worst.toFixed(2)}px（枠の下のはみ出し ${spill.toFixed(2)}px）・余裕 ${(pageH - worst).toFixed(2)}px`);
         if (W === 595.28) {
+          /* A4 全面：文書の幅＝紙の幅で縮尺 100%。刷り上がりの余白＝上 16mm・左右 14mm（設計どおり） */
+          const scale = (W * PT_MM) / (m.docW * PX_MM);
+          const f0 = m.frames[0];
+          const mm = { scale, top: f0.top * PX_MM * scale, left: f0.left * PX_MM * scale, right: (m.docW - f0.left - f0.frameW) * PX_MM * scale, w: f0.frameW * PX_MM * scale, h: f0.frameH * PX_MM * scale };
+          /* 罫（border）の幅は描画で整数 px に丸められる（16mm＝60.47px→60px、14mm＝52.91px→52px）。右の余白はその残り（210mm−左−枠の幅）なので丸めの分だけ広がる。0.3mm 以内を設計どおりとみなす */
+          const near = (a, b) => Math.abs(a - b) <= 0.3;
+          ok(Math.abs(scale - 1) < 1e-3 && near(mm.top, 16) && near(mm.left, 14) && near(mm.right, 14) && near(mm.w, 182) && near(mm.h, 265), `10. iOS モデル・A4 全面：${input} の縮尺 100%・刷り上がりの余白 上 16mm／左右 14mm・枠 182×265mm`, Object.entries(mm).map(([k, v]) => `${k} ${v.toFixed(3)}`).join('・'));
           const base0 = await iosModel(browser, bulk, base, W);
           ok(JSON.stringify(base0.frames.map((f) => f.bands)) === JSON.stringify(m.frames.map((f) => f.bands)), `10. iOS 向け：${input} の枠の中の帯の位置・幅は従来と同じ（1/64px 単位）`);
         }
       }
-      const iosPdf = await printPages(browser, iosHtml, base, path.join(OUT, `ios-doc-${pages}.pdf`));
-      ok(iosPdf.pages === pages, `10. iOS 向けの印刷用ドキュメントを Chromium で印刷しても ${pages} ページ（参考：別エンジンでも枠＝紙）`, `${iosPdf.pages}`);
+      if (pages === 2) {
+        /* #485：タブを閉じる案内。画面表示では見え（一文と閉じるボタン）、印刷では出ない。ボタンと afterprint で window.close() を呼ぶ */
+        const cctx = await browser.newContext({ viewport: { width: 744, height: 1000 } });
+        const cp = await cctx.newPage();
+        await cp.route(base + '/__ioswin__', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: winHtml }));
+        await cp.goto(base + '/__ioswin__', { waitUntil: 'load' });
+        const note = await cp.evaluate(() => {
+          window.__closed = 0; window.close = () => { window.__closed++; };
+          const n = document.querySelector('body > .pdf-close');
+          const btn = n && n.querySelector('button');
+          const r = { first: document.body.firstElementChild === n, text: n ? n.textContent : '', screen: n ? getComputedStyle(n).display : '', visible: n ? n.getBoundingClientRect().height > 0 : false, lastIsPg: document.body.lastElementChild.matches('.pg') };
+          if (btn) btn.click();
+          r.afterClick = window.__closed;
+          window.dispatchEvent(new Event('afterprint'));
+          r.afterPrint = window.__closed;
+          return r;
+        });
+        await cp.emulateMedia({ media: 'print' });
+        const printDisp = await cp.evaluate(() => getComputedStyle(document.querySelector('body > .pdf-close')).display);
+        ok(note.first && note.lastIsPg && /印刷が終わったら、このタブを閉じてください/.test(note.text) && /閉じる/.test(note.text) && note.screen !== 'none' && note.visible && printDisp === 'none', '10. iOS 別ウィンドウ：画面表示にだけ「印刷が終わったら、このタブを閉じてください」と閉じるボタン（印刷では非表示・body の先頭・最後の子は枠のまま）', JSON.stringify(Object.assign({ printDisp }, note, { text: undefined })));
+        ok(note.afterClick === 1 && note.afterPrint === 2, '10. iOS 別ウィンドウ：閉じるボタンと afterprint で window.close() を呼ぶ', `ボタン後 ${note.afterClick}・afterprint 後 ${note.afterPrint}`);
+        await cctx.close();
+        ok(await gp.evaluate(() => { const h = '<!doctype html><html><head></head><body><main></main></body></html>'; const o = window.PdfPageSplit.withCloseNote(h); return o !== h && /<body><div class="pdf-close"/.test(o); }), '10. iOS 別ウィンドウ：段組の HTML（フォールバック）にも閉じる案内を付ける');
+      }
+      const iosPdf = await printPages(browser, winHtml, base, path.join(OUT, `ios-doc-${pages}.pdf`));
+      ok(iosPdf.pages === pages, `10. iOS 向けの印刷用ドキュメント（閉じる案内付き）を Chromium で印刷しても ${pages} ページ（参考：別エンジンでも枠＝紙）`, `${iosPdf.pages}`);
       if (pages === 2) {
         /* #483：印刷・プレビューは明示的なページ組。CSS の段組を使わず、1ページ目に左右2段の帯（.bd.col）がある */
         const sh = await gp.evaluate(() => {
@@ -391,6 +427,34 @@ async function iosModel(browser, html, base, W) {
       await pg.click('#pdf-print');
       const n = await pg.evaluate(() => ({ opened: window.__opened, ifPrint: window.__ifPrint }));
       ok(expectWin ? n.opened === 1 : n.opened === 0 && n.ifPrint === 1, `9. ${label}：${expectWin ? '別ウィンドウ印刷（window.open）' : '従来の iframe 印刷'}`, JSON.stringify(n));
+      await c.close();
+    }
+    /* #485：実際に開いた別ウィンドウの文書。iPhone は iOS 向け（A4・閉じる案内付き）、Firefox は従来の HTML のまま（案内なし） */
+    const wins = [
+      ['iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Line/14.0', true],
+      ['Firefox', 'Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0', false],
+    ];
+    for (const [label, userAgent, expectNote] of wins) {
+      const c = await browser.newContext({ userAgent });
+      await c.addInitScript(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
+      const pg = await c.newPage();
+      await pg.goto(base + '/pdf');
+      await pg.fill('#pdf-url', 'moreskosh.com/ROM/1/1');
+      await pg.click('#pdf-go');
+      await pg.waitForFunction(() => window.__pdfMetrics, null, { timeout: 280000 });
+      await pg.waitForFunction(() => !document.getElementById('pdf-go').disabled, null, { timeout: 60000 });
+      await pg.evaluate(() => {
+        window.__win = null;
+        const open0 = window.open.bind(window);
+        window.open = (...a) => { const w = open0(...a); if (w) w.print = () => {}; window.__win = w; return w; };
+      });
+      await pg.click('#pdf-print');
+      await pg.waitForFunction(() => window.__win && window.__win.document.querySelector('body > .pg'), null, { timeout: 30000 });
+      const r = await pg.evaluate(() => {
+        const d = window.__win.document;
+        return { note: !!d.querySelector('body > .pdf-close'), a4: [...d.querySelectorAll('style')].some((st) => /width: 210mm !important/.test(st.textContent)), frames: d.querySelectorAll('body > .pg').length };
+      });
+      ok(r.frames === 2 && r.note === expectNote && r.a4 === expectNote, `9. ${label}：別ウィンドウの文書は${expectNote ? ' iOS 向け（A4・閉じる案内付き）' : '従来の HTML のまま（閉じる案内なし）'}`, JSON.stringify(r));
       await c.close();
     }
   }
