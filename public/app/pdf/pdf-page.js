@@ -408,13 +408,16 @@
   const ua = navigator.userAgent || '';
   const isIOS = /\b(?:iPhone|iPad|iPod)\b/.test(ua) || (/\bMacintosh\b/.test(ua) && navigator.maxTouchPoints > 1);
   const useWindowPrint = isFirefox || isIOS;
+  /* #484：iOS では、枠1つ（.pg）が紙1枚に収まるよう、印刷用ドキュメントの @page・文書の幅・枠の上の余白を iOS 向けにする（page-split.js の forIOSPrint）。
+     枠の中の組版・ページ数は変えない。iOS 以外（Chromium・Firefox）は従来の HTML のまま */
+  const forPrint = (html) => (isIOS ? S.forIOSPrint(html) : html);
   function printInWindow() {
     if (!currentHtml) return false;
     const w = window.open('', '_blank');
     if (!w) return false;
     try {
       w.document.open();
-      w.document.write(currentHtml);
+      w.document.write(forPrint(currentHtml));
       w.document.close();
     } catch (_) { try { w.close(); } catch (__) { /* noop */ } return false; }
     const go = async () => {
@@ -436,6 +439,11 @@
       currentHtml = prev;
       if (okWin) return;
     }
+    printInIframe(html, title);
+  }
+
+  /* 隠し iframe での印刷（今日の分だけの印刷、iOS で別ウィンドウを開けないとき） */
+  function printInIframe(html, title) {
     const fr = document.createElement('iframe');
     fr.setAttribute('aria-hidden', 'true');
     fr.tabIndex = -1;
@@ -451,7 +459,7 @@
       w.print();
       setTimeout(done, 60000);
     }, { once: true });
-    fr.srcdoc = html;
+    fr.srcdoc = forPrint(html);
     document.body.appendChild(fr);
   }
 
@@ -491,6 +499,8 @@
   /* 冊子全体の印刷（プレビューの iframe／Firefox は別ウィンドウ）。通常は一括で収まるときの経路、試用モードは常にこちら */
   function printWhole() {
     if (useWindowPrint && printInWindow()) return;
+    /* #484：iOS で別ウィンドウを開けないときは、プレビューではなく iOS 向けの印刷用ドキュメントを隠し iframe で印刷する */
+    if (isIOS) { printInIframe(currentHtml, currentTitle); return; }
     const fr = $('pdf-preview');
     const w = fr.contentWindow;
     if (!w) return;
