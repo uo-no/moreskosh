@@ -70,7 +70,9 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-error p { margin: 0; line-height: 1.7; }
 .pdf-error .why { color: var(--text-main); }
 .pdf-error .guide { color: var(--text-sub); font-size: var(--text-caption); margin-top: var(--space-xs); }
-.pdf-quota { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); }
+.pdf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); }
+.pdf-quota { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); }
+@media (max-width: 640px) { .pdf-head { flex-direction: column; align-items: flex-start; } }
 .pdf-meter { display: inline-flex; gap: 4px; }
 .pdf-meter i { display: block; width: 28px; height: 8px; border: 1px solid var(--accent); border-radius: var(--radius-s); background: var(--bg-card); }
 .pdf-meter i.on { background: var(--accent); }
@@ -101,7 +103,13 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
     <h1 class="pdf-mark"><span class="sq" aria-hidden="true">PDF</span><span class="name"><b>Make PDF</b><small>Passage Dictionary File</small></span></h1>
 </div></header>
 <div class="page pdf-page">
-    <h2 class="pdf-lead">必要な語を、いま手元に。</h2>
+    <div class="pdf-head">
+        <h2 class="pdf-lead">必要な語を、いま手元に。</h2>
+        <div class="pdf-quota">
+            <span class="pdf-meter" id="pdf-meter" role="img" aria-label=""><i></i><i></i><i></i></span>
+            <span class="pdf-quota-label" id="pdf-quota-label"></span>
+        </div>
+    </div>
     <p class="pdf-intro">聖書の箇所や単語、URLを入力するだけで、その箇所に登場する語をまとめた辞書をPDFにできます。<span class="pdf-limit-note">必要な分だけを取り出して使う形にしています。印刷は1日3ページまでです。</span></p>
     <main class="pdf-surface">
         <section class="pdf-in">
@@ -119,10 +127,6 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
                 <div class="bar">
                     <span class="summary" id="pdf-summary"></span>
                     <button class="pdf-btn" id="pdf-print" type="button">印刷・PDF に保存</button>
-                    <div class="pdf-quota">
-                        <span class="pdf-meter" id="pdf-meter" role="img" aria-label=""><i></i><i></i><i></i></span>
-                        <span class="pdf-quota-label" id="pdf-quota-label"></span>
-                    </div>
                     <p class="pdf-limit" id="pdf-limit" role="status" hidden></p>
                     <p class="hint">印刷画面の「送信先」で「PDF に保存」を選ぶと PDF になります。用紙は A4 です。</p>
                 </div>
