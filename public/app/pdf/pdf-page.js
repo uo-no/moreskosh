@@ -301,7 +301,7 @@
       chips.forEach(({ b, c }) => b.setAttribute('aria-pressed', chosen.has(c.strong) ? 'true' : 'false'));
       if (!go) return;
       go.hidden = chosen.size < 1;
-      go.textContent = `選んだ ${chosen.size} 語で冊子を作る`;
+      go.textContent = `選んだ ${chosen.size} 語をプレビュー`;
       all.textContent = chosen.size === a.items.length ? 'すべて解除' : 'すべて選択';
     };
     for (const c of a.items) {
