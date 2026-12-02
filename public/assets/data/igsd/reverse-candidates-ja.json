@@ -7471,7 +7471,7 @@
   },
   {
    "candidate": "もや",
-   "strong": "G3507",
+   "strong": "G3658",
    "sense": "1",
    "source": "def"
   },
@@ -9846,6 +9846,12 @@
    "source": "def"
   },
   {
+   "candidate": "主との出会い",
+   "strong": "G3507",
+   "sense": "3",
+   "source": "def"
+  },
+  {
    "candidate": "主に仕える働き人",
    "strong": "G1249",
    "sense": "2",
@@ -11253,6 +11259,12 @@
    "candidate": "人の子のような者",
    "strong": "G5207",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "人の子の来臨",
+   "strong": "G3507",
+   "sense": "3",
    "source": "def"
   },
   {
@@ -15392,6 +15404,12 @@
   {
    "candidate": "別のものを欠いたまま",
    "strong": "G5565",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "別れのあいさつをする",
+   "strong": "G575+782",
    "sense": "1",
    "source": "def"
   },
@@ -19922,6 +19940,12 @@
   {
    "candidate": "天の軍勢に仕える",
    "strong": "G3000",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "天への引き上げに伴って現れる雲",
+   "strong": "G3507",
    "sense": "3",
    "source": "def"
   },
@@ -27115,6 +27139,12 @@
   },
   {
    "candidate": "昇天",
+   "strong": "G3507",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "昇天",
    "strong": "G354",
    "sense": "1",
    "source": "def"
@@ -33900,6 +33930,12 @@
    "source": "def"
   },
   {
+   "candidate": "神が人々と共におられるしるしとなる雲",
+   "strong": "G3507",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "神が人々の中で力を働かせる",
    "strong": "G1754",
    "sense": "2",
@@ -35474,6 +35510,12 @@
   {
    "candidate": "穏やかな心",
    "strong": "G4236",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "空に現れる雲",
+   "strong": "G3507",
    "sense": "1",
    "source": "def"
   },

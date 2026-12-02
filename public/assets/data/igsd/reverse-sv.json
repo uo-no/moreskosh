@@ -21058,7 +21058,7 @@
   ],
   "dimma": [
    {
-    "strong": "G3507",
+    "strong": "G3658",
     "sense": "1",
     "count": 1
    }
@@ -37464,9 +37464,29 @@
   ],
   "moln": [
    {
+    "strong": "G3507",
+    "sense": "1",
+    "qualifier": "på himlen",
+    "count": 2
+   },
+   {
     "strong": "G3509",
     "sense": "1",
     "count": 1
+   }
+  ],
+  "moln som visar Guds närvaro": [
+   {
+    "strong": "G3507",
+    "sense": "2",
+    "count": 9
+   }
+  ],
+  "moln som åtföljer den som kommer från himlen eller stiger upp till himlen": [
+   {
+    "strong": "G3507",
+    "sense": "3",
+    "count": 14
    }
   ],
   "moraliskt oren": [
@@ -49205,6 +49225,13 @@
     "count": 4
    }
   ],
+  "ta farväl av": [
+   {
+    "strong": "G575+782",
+    "sense": "1",
+    "count": 1
+   }
+  ],
   "ta gestalt": [
    {
     "strong": "G3445",
@@ -60225,6 +60252,7 @@
    "att sova   = vara omedveten eller lat",
    "att ta eller ge tionde",
    "en aln till livet eller längden",
+   "moln som åtföljer den som kommer från himlen eller stiger upp till himlen",
    "pojke eller flicka",
    "varken … eller",
    "varken … eller …",
@@ -60449,7 +60477,8 @@
    "våldsam fart"
   ],
   "farväl": [
-   "att ta farväl"
+   "att ta farväl",
+   "ta farväl av"
   ],
   "fast": [
    "att förbli vid, att hålla fast",
@@ -62717,6 +62746,7 @@
    "Guds vrede",
    "egendom, Guds egendomsfolk",
    "förvaltare av Guds hemligheter och nåd",
+   "moln som visar Guds närvaro",
    "styresman som Guds tjänare"
   ],
   "gudsfruktan": [
@@ -63481,6 +63511,7 @@
    "från himlen",
    "i himlen",
    "mitten av himlen",
+   "moln som åtföljer den som kommer från himlen eller stiger upp till himlen",
    "nedfallen från himlen",
    "som tillhör himlen",
    "tempel i himlen"
@@ -64759,7 +64790,8 @@
    "att komma, att stå för dörren"
   ],
   "kommer": [
-   "den som kommer efter"
+   "den som kommer efter",
+   "moln som åtföljer den som kommer från himlen eller stiger upp till himlen"
   ],
   "kommit": [
    "att ha kommit",
@@ -66159,6 +66191,10 @@
   "mognad": [
    "fullkomlighet, mognad"
   ],
+  "moln": [
+   "moln som visar Guds närvaro",
+   "moln som åtföljer den som kommer från himlen eller stiger upp till himlen"
+  ],
   "mor": [
    "utan mor"
   ],
@@ -66647,7 +66683,8 @@
    "vara närvarande"
   ],
   "närvaro": [
-   "i närvaro av"
+   "i närvaro av",
+   "moln som visar Guds närvaro"
   ],
   "nästa": [
    "nästa dag"
@@ -69225,6 +69262,9 @@
   "stiga upp på, att gå ombord": [
    "att stiga upp på, att gå ombord"
   ],
+  "stiger": [
+   "moln som åtföljer den som kommer från himlen eller stiger upp till himlen"
+  ],
   "stilla": [
    "att vila, att leva stilla"
   ],
@@ -70108,6 +70148,7 @@
    "ta anstöt",
    "ta ed av",
    "ta emot",
+   "ta farväl av",
    "ta gestalt",
    "ta i handen",
    "ta ifrån",
@@ -71319,6 +71360,7 @@
    "kasta upp skum",
    "knyta upp",
    "lägga upp",
+   "moln som åtföljer den som kommer från himlen eller stiger upp till himlen",
    "mäta upp i gengäld",
    "passa upp",
    "rulla upp",
@@ -72687,6 +72729,9 @@
   "visa, att visa upp": [
    "att visa, att visa upp"
   ],
+  "visar": [
+   "moln som visar Guds närvaro"
+  ],
   "visas": [
    "visas vara rätt"
   ],
@@ -73417,6 +73462,9 @@
   ],
   "åtföljd": [
    "åtföljd av"
+  ],
+  "åtföljer": [
+   "moln som åtföljer den som kommer från himlen eller stiger upp till himlen"
   ],
   "åtlöje": [
    "göra till åtlöje"

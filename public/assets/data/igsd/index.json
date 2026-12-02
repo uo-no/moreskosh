@@ -54747,20 +54747,36 @@
     "strongs": [
       "G3507"
     ],
-    "lemma": "ὁμίχλη",
+    "lemma": "νεφέλη",
     "status": "final",
     "collation": "extended",
     "senses": [
       {
         "id": "1",
-        "label": "霧",
-        "label_en": "mist",
-        "label_es": "niebla",
-        "label_sv": "dimma",
-        "count": 1
+        "label": "雲（空の雲）",
+        "label_en": "cloud (in the sky)",
+        "label_es": "nube (en el cielo)",
+        "label_sv": "moln (på himlen)",
+        "count": 2
+      },
+      {
+        "id": "2",
+        "label": "神の臨在を示す雲",
+        "label_en": "cloud of God’s presence",
+        "label_es": "nube de la presencia de Dios",
+        "label_sv": "moln som visar Guds närvaro",
+        "count": 9
+      },
+      {
+        "id": "3",
+        "label": "天から来る者・天に上る者に伴う雲",
+        "label_en": "cloud accompanying one who comes from or goes up to heaven",
+        "label_es": "nube que acompaña al que viene del cielo o sube al cielo",
+        "label_sv": "moln som åtföljer den som kommer från himlen eller stiger upp till himlen",
+        "count": 14
       }
     ],
-    "total": 1
+    "total": 25
   },
   {
     "strong": "G3509",
@@ -58202,6 +58218,26 @@
         "label_en": "company",
         "label_es": "compañía",
         "label_sv": "sällskap",
+        "count": 1
+      }
+    ],
+    "total": 1
+  },
+  {
+    "strong": "G3658",
+    "strongs": [
+      "G3658"
+    ],
+    "lemma": "ὁμίχλη",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
+      {
+        "id": "1",
+        "label": "霧",
+        "label_en": "mist",
+        "label_es": "niebla",
+        "label_sv": "dimma",
         "count": 1
       }
     ],
@@ -104401,6 +104437,27 @@
       }
     ],
     "total": 645
+  },
+  {
+    "strong": "G575+782",
+    "strongs": [
+      "G575",
+      "G782"
+    ],
+    "lemma": "ἀπασπάζομαι",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
+      {
+        "id": "1",
+        "label": "別れを告げる",
+        "label_en": "to take leave of",
+        "label_es": "despedirse de",
+        "label_sv": "ta farväl av",
+        "count": 1
+      }
+    ],
+    "total": 1
   },
   {
     "strong": "G576",
