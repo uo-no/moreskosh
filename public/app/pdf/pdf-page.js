@@ -14,8 +14,8 @@
  *   箇所は箇所 URL と同じ冊子。日本語の単語は逆引き辞書（igsd/reverse-ja.json）と語義ラベル（igsd/index.json）で見出し語を引き、
  *   1語なら単語 URL と同じ冊子、複数なら画面内の候補ボタンで選ばせる。
  *
- * 1日3ページの制限（#466）：冊子を組んだあと、印刷レイアウトのページ数を測り（app/pdf/page-split.js）、今日の残りのページ数までを今回の冊子にする。
- *   残りは、同じ入力を別の日にもう一度作ると続きから作れる（app/pdf/pdf-quota.js）。ブラウザの localStorage だけで数える緩い実装。
+ * 1日3ページの制限（#466・#474）：プレビュー（生成）は無制限。印刷（PDF 化）の時点で、印刷レイアウトのページ数（app/pdf/page-split.js）と
+ *   その日の累計から、今日の残りのページ数までだけを印刷する。残りは、別の日にもう一度印刷すると続きから（app/pdf/pdf-quota.js）。ブラウザの localStorage だけで数える緩い実装。
  *   課金・アカウント・ライブラリは入れない。有料化の選択肢は出さない。
  * 計測値は window.__pdfMetrics に置く（画面には出さない）。
  */
@@ -47,6 +47,7 @@
   const mem = (() => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } }; })();
   const store = () => { try { const t = '__pdf_q'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage; } catch (_) { return mem; } };
   let bulkHtml = '';
+  let cur = null; // いま表示しているプレビュー：{ out, info, key }（印刷時に制限を判断する）
   window.__pdfBulk = () => bulkHtml; // 検証用：一括生成の HTML（分割の合計との照合）
 
   function setStatus(s) { $('pdf-status').textContent = s || ''; }
@@ -121,8 +122,6 @@
     M = { start: performance.now(), files: 0, bytes: 0, fetchMs: 0, searchMs: 0, buildMs: 0, renderMs: 0, totalMs: 0 };
     window.__pdfMetrics = null;
     try {
-      /* 今日の枠を使い切っている：データの取得や組版に進まない */
-      if (Q.usedToday(store(), Q.today()) >= Q.DAILY_PAGES) { $('pdf-limit').hidden = false; setStatus(''); return; }
       setStatus('入力を確かめています…');
       const books = await getJson('books.json');
       let req = pre && pre.strongs ? { ok: true, kind: 'word', strongs: pre.strongs } : R.interpret(input, { originHost: location.hostname, ntBooks: books.NT, otBooks: books.OT || [], bookNames: bookNames() });
@@ -251,33 +250,24 @@
       const out = B.render(plan, D);
       M.buildMs = performance.now() - tb;
 
-      /* 1日3ページ（#466）：一括生成のページ数を測り、今日の残りのページ数までを今回の冊子にする */
+      /* プレビュー（#474）：制限なしで一括生成の全体を表示する。1日3ページの制限は印刷の時点で判断する（printBooklet）。
+         ページ数は、印刷時に今日の分を切り出すために測っておく */
       setStatus('ページ数を測っています…');
       const tq = performance.now();
       bulkHtml = out.html;
-      const st = store(), day = Q.today(), key = Q.keyOf(out.title, out.stats);
       const info = await S.measure(out.html);
-      const dec = Q.decide(info, Q.progressOf(st, key), Q.usedToday(st, day), Q.DAILY_PAGES);
-      if (dec.kind === 'limit') { $('pdf-limit').hidden = false; setStatus(''); return; }
-      const partial = !dec.whole;
-      const range = dec.from === dec.to ? `${dec.from}` : `${dec.from}〜${dec.to}`;
-      const label = partial ? `全体 ${range} / ${info.pages}ページ　` : '';
-      const shown = Object.assign({}, out, { html: partial ? S.build(out.html, dec, label) : out.html });
+      cur = { out, info, key: Q.keyOf(out.title, out.stats) };
       M.splitMs = performance.now() - tq;
 
       const tr = performance.now();
-      await showPreview(shown);
+      await showPreview(out);
       M.renderMs = performance.now() - tr;
       M.totalMs = performance.now() - M.start;
-      M.kind = req.kind; M.headwords = out.stats.headwords; M.tokens = out.stats.tokens; M.htmlBytes = shown.html.length;
+      M.kind = req.kind; M.headwords = out.stats.headwords; M.tokens = out.stats.tokens; M.htmlBytes = out.html.length;
       M.bulkPages = info.pages;
-      M.chunk = { from: dec.from, to: dec.to, pages: dec.pages, final: dec.final, whole: dec.whole, clean: dec.clean, resumed: dec.resumed, i0: dec.i0, i1: dec.i1, leaves: info.leaves.length };
       window.__pdfMetrics = Object.assign({}, M);
-      /* 使ったページ数と続きの位置を保存（最後まで作れたら続きは消す） */
-      Q.addUsed(st, day, dec.pages);
-      Q.setProgress(st, key, dec.final ? null : { leaf: dec.next.leaf, page: dec.next.page, sig: info.sig, total: info.pages });
-      $('pdf-summary').textContent = `${out.rangeJa}　収録見出し語 ${out.stats.headwords.toLocaleString('en-US')}` + (partial ? `　全${info.pages}ページのうち${range}ページ` : '');
-      $('pdf-limit').hidden = !(!dec.final && Q.usedToday(st, day) >= Q.DAILY_PAGES);
+      $('pdf-summary').textContent = `${out.rangeJa}　収録見出し語 ${out.stats.headwords.toLocaleString('en-US')}　全${info.pages}ページ`;
+      setStatus('');
       setStatus('');
     } catch (e) {
       showError({ reason: e && e.name === 'BookletError' ? '冊子を組めませんでした（データの不整合）。' : (e && e.message) || String(e), guide: e && e.name === 'BookletError' ? String(e.message) : '' });
@@ -401,7 +391,49 @@
     return true;
   }
 
+  /* 今日の分だけを印刷するとき（プレビューとは別の HTML）：Firefox は別ウィンドウ、他は隠し iframe で印刷する */
+  function printHtml(html, title) {
+    if (isFirefox) {
+      const prev = currentHtml;
+      currentHtml = html;
+      const okWin = printInWindow();
+      currentHtml = prev;
+      if (okWin) return;
+    }
+    const fr = document.createElement('iframe');
+    fr.setAttribute('aria-hidden', 'true');
+    fr.tabIndex = -1;
+    fr.style.cssText = 'position:absolute;left:-10000px;top:0;width:1024px;height:768px;border:0;visibility:hidden';
+    const old = document.title;
+    const done = () => { document.title = old; fr.remove(); };
+    fr.addEventListener('load', async () => {
+      const w = fr.contentWindow;
+      try { await fr.contentDocument.fonts.ready; } catch (_) { /* noop */ }
+      document.title = title || old;
+      w.addEventListener('afterprint', done, { once: true });
+      w.focus();
+      w.print();
+      setTimeout(done, 60000);
+    }, { once: true });
+    fr.srcdoc = html;
+    document.body.appendChild(fr);
+  }
+
+  /* 1日3ページの制限（#466・#474）：印刷（PDF 化）の操作をした時点で、その日の累計ページ数と今回の冊子のページ数で判定する。
+     上限を超えるときは今日の分（上限まで）だけを印刷し、残りは翌日に回す（続き方式）。印刷のたびに数える */
   function printBooklet() {
+    if (!cur) return;
+    const st = store(), day = Q.today();
+    const dec = Q.decide(cur.info, Q.progressOf(st, cur.key), Q.usedToday(st, day), Q.DAILY_PAGES);
+    if (dec.kind === 'limit') { $('pdf-limit').hidden = false; return; }
+    const partial = !dec.whole;
+    const range = dec.from === dec.to ? `${dec.from}` : `${dec.from}〜${dec.to}`;
+    const html = partial ? S.build(cur.out.html, dec, `全体 ${range} / ${cur.info.pages}ページ　`) : cur.out.html;
+    Q.addUsed(st, day, dec.pages);
+    Q.setProgress(st, cur.key, dec.final ? null : { leaf: dec.next.leaf, page: dec.next.page, sig: cur.info.sig, total: cur.info.pages });
+    $('pdf-limit').hidden = !(!dec.final && Q.usedToday(st, day) >= Q.DAILY_PAGES);
+    window.__pdfPrint = { from: dec.from, to: dec.to, pages: dec.pages, final: dec.final, whole: dec.whole, clean: dec.clean, resumed: dec.resumed, i0: dec.i0, i1: dec.i1, leaves: cur.info.leaves.length, html };
+    if (partial) { printHtml(html, currentTitle); return; }
     if (isFirefox && printInWindow()) return;
     const fr = $('pdf-preview');
     const w = fr.contentWindow;

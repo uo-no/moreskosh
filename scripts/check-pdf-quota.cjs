@@ -17,7 +17,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const flat = (pages, per, sig) => ({ pages, sig: sig || 's', leaves: Array.from({ length: pages * per }, (_, i) => ({ f: Math.floor(i / per) + 1, l: Math.floor(i / per) + 1 })) });
 
 ok(Q.DAILY_PAGES === 3, '1日3ページ');
-ok(Q.TEXT_LIMIT === '今日の分（3ページ）はここまでです。残りは明日、続きから作れます。' && Q.TEXT_NOTE === '必要な分だけを取り出して使う形にしています。PDFの生成は1日3ページまでです。', '凍結文案どおり');
+ok(Q.TEXT_LIMIT === '今日の分（3ページ）はここまでです。残りは明日、続きから作れます。' && Q.TEXT_NOTE === '必要な分だけを取り出して使う形にしています。印刷は1日3ページまでです。', '凍結文案どおり');
 
 /* 枠なし */
 ok(Q.decide(flat(5, 4), null, 3, 3).kind === 'limit', '使い切った日は limit');

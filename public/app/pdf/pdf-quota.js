@@ -108,7 +108,7 @@
 
   /* 凍結文案（ユーザー決定、キュー #466）。画面の説明文はここと pdf-page.html の2箇所だけ */
   const TEXT_LIMIT = '今日の分（3ページ）はここまでです。残りは明日、続きから作れます。';
-  const TEXT_NOTE = '必要な分だけを取り出して使う形にしています。PDFの生成は1日3ページまでです。';
+  const TEXT_NOTE = '必要な分だけを取り出して使う形にしています。印刷は1日3ページまでです。';
 
   return { DAILY_PAGES, USAGE_KEY, PROGRESS_KEY, LEAF_SEL, today, decide, usedToday, addUsed, progressOf, setProgress, keyOf, TEXT_LIMIT, TEXT_NOTE };
 });

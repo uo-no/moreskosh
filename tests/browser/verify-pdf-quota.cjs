@@ -5,7 +5,7 @@
  * public/ を本番の _redirects・_headers を再現した静的配信で動かし、ヘッドレス Chromium で /pdf を操作する。確かめること：
  *   1. 画面の説明文が凍結文案どおり（ページ側・上限到達時）。有料化の選択肢の語がない
  *   2. ページ数の測定（ブラウザ内の印刷レイアウトの再現）が、Chromium の実際の印刷（PDF）のページ数と一致する
- *   3. 1回の生成は枠の残りページまで（1ページずつ印刷して3以下）。枠を使い切った日は、データを取得せず上限の文言だけを出す
+ *   3. 1回の印刷は枠の残りページまで（印刷して3以下）。生成（プレビュー）は無制限（#474）。枠を使い切った日は、印刷を押すと上限の文言だけを出す
  *   4. 翌日（保存した日付を過去にする）に同じ入力を作ると続きから作れる。最後まで作ると続きが消え、次は最初から
  *   5. 分割した冊子の本文の塊を並べると、一括生成の本文の塊と同じ（欠け・重なりがない）
  *   6. 分割した冊子の実際の印刷ページ数の合計が、一括生成の印刷ページ数と一致する（区切りが一括生成のページの切れ目のとき）
@@ -40,7 +40,7 @@ if (args.includes('--search') || (ONLY && ONLY.includes('search-G3056'))) {
 let fail = 0;
 const ok = (cond, label, extra) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${label}${extra ? '  ' + extra : ''}`); if (!cond) fail++; };
 
-const FROZEN_NOTE = '必要な分だけを取り出して使う形にしています。PDFの生成は1日3ページまでです。';
+const FROZEN_NOTE = '必要な分だけを取り出して使う形にしています。印刷は1日3ページまでです。';
 const FROZEN_LIMIT = '今日の分（3ページ）はここまでです。残りは明日、続きから作れます。';
 
 /* HTML 文字列から、本文の塊（pdf-quota.js の LEAF_SEL）の文字列の並びと、表紙・出典欄の有無を取り出す */
@@ -62,6 +62,7 @@ async function inspect(page, html, leafSel) {
   const base = `http://127.0.0.1:${srv.address().port}`;
   const browser = await chromium.launch();
   const ctx = await browser.newContext();
+  await ctx.addInitScript(() => { window.print = () => {}; }); // 印刷ダイアログは開かない（#474：印刷の操作を押した時点の判断だけを見る）
   const page = await ctx.newPage();
   const csp = [];
   page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) csp.push(m.text()); });
@@ -87,12 +88,20 @@ async function inspect(page, html, leafSel) {
         await page.locator('#pdf-choices-bar button.pdf-btn:not(.sub)').click();
       }
     }
-    await page.waitForFunction(() => window.__pdfMetrics || !document.getElementById('pdf-limit').hidden || !document.getElementById('pdf-error').hidden, null, { timeout: 280000 });
+    await page.waitForFunction(() => window.__pdfMetrics || !document.getElementById('pdf-error').hidden, null, { timeout: 280000 });
     await page.waitForFunction(() => !document.getElementById('pdf-go').disabled, null, { timeout: 60000 });
-    return page.evaluate(() => ({
-      m: window.__pdfMetrics, limitShown: !document.getElementById('pdf-limit').hidden, errorShown: !document.getElementById('pdf-error').hidden,
-      html: window.__pdfMetrics ? document.getElementById('pdf-preview').srcdoc : null, bulk: window.__pdfBulk(), summary: document.getElementById('pdf-summary').textContent,
-    }));
+    /* #474：生成（プレビュー）は無制限。制限は印刷の操作で判断される。印刷を押して、その判断（window.__pdfPrint）を取る */
+    const preview = await page.evaluate(() => ({ metrics: window.__pdfMetrics, limitAtPreview: !document.getElementById('pdf-limit').hidden, previewHtml: window.__pdfMetrics ? document.getElementById('pdf-preview').srcdoc : null }));
+    if (!preview.metrics) return { m: null, limitShown: false, errorShown: true, bulk: window.__pdfBulk() };
+    await page.evaluate(() => { window.__pdfPrint = null; });
+    await page.click('#pdf-print');
+    return page.evaluate((pv) => {
+      const pr = window.__pdfPrint;
+      return {
+        m: Object.assign({}, pv.metrics, { chunk: pr }), preview: pv, limitShown: !document.getElementById('pdf-limit').hidden, errorShown: !document.getElementById('pdf-error').hidden,
+        html: pr ? pr.html : null, bulk: window.__pdfBulk(), summary: document.getElementById('pdf-summary').textContent,
+      };
+    }, preview);
   }
 
   /* ── 1. 説明文（凍結文案）と、有料化の選択肢が無いこと ── */
@@ -115,11 +124,12 @@ async function inspect(page, html, leafSel) {
     for (let guard = 0; guard < 60; guard++) {
       const g = await gen(c.input, c);
       if (g.errorShown) { ok(false, `${c.name}：生成でエラー`, await page.evaluate(() => document.getElementById('pdf-error-why').textContent)); break; }
-      if (g.limitShown && !g.m) { // 今日の枠は使い切り：翌日にして続ける
+      if (!g.m.chunk) { // 今日の枠は使い切り：翌日にして続ける
         if (!chunks.length) { ok(false, `${c.name}：最初の生成で上限が出た`); break; }
         await yesterday(); day++;
         continue;
       }
+      ok(g.preview.previewHtml === g.bulk && !g.preview.limitAtPreview, '#474：プレビューは一括生成の全体（制限なし）');
       if (!bulkHtml) { bulkHtml = g.bulk; bulkPagesEmu = g.m.bulkPages; }
       chunks.push({ day, m: g.m, html: g.html, summary: g.summary, limitShown: g.limitShown });
       if (g.m.chunk.final) break;
@@ -154,7 +164,7 @@ async function inspect(page, html, leafSel) {
     /* 4. 最後まで作ったあとの同じ入力は、最初から */
     await yesterday();
     const again = await gen(c.input, c);
-    ok(again.m && again.m.chunk.from === 1 && !again.m.chunk.resumed, '4. 最後まで作ったあとは、同じ入力が最初から作り直しになる（続きが消えている）');
+    ok(again.m && again.m.chunk && again.m.chunk.from === 1 && !again.m.chunk.resumed, '4. 最後まで作ったあとは、同じ入力が最初から作り直しになる（続きが消えている）');
 
     /* 5. 塊の並びの一致 */
     const bulkI = await inspect(insp, bulkHtml, leafSel);
@@ -192,16 +202,16 @@ async function inspect(page, html, leafSel) {
   await page.goto(base + '/pdf');
   await page.evaluate(() => { localStorage.clear(); });
   const g1 = await gen('moreskosh.com/ROM/1');
-  ok(g1.m && g1.m.chunk.pages <= 3 && g1.m.chunk.pages >= 1, '上限：最初の生成は枠の範囲内', `全体 ${g1.m.chunk.from}〜${g1.m.chunk.to}`);
+  ok(g1.m && g1.m.chunk && g1.m.chunk.pages <= 3 && g1.m.chunk.pages >= 1, '上限：最初の印刷は枠の範囲内', `全体 ${g1.m.chunk.from}〜${g1.m.chunk.to}`);
   ok(g1.limitShown && (await page.evaluate(() => document.getElementById('pdf-limit').textContent.trim())) === FROZEN_LIMIT, '上限：枠を使い切ったとき、凍結文案が表示される');
   const used = await page.evaluate(() => JSON.parse(localStorage.getItem('pdf_quota_v1')).used);
   ok(used >= 3, '上限：今日の使用量が3ページ以上になっている', `${used}`);
   let fetched = 0;
   page.on('request', (r) => { if (/bible_data|igsd|booklet/.test(r.url())) fetched++; });
   const g2 = await gen('moreskosh.com/ROM/2');
-  ok(!g2.m && g2.limitShown && fetched === 0, '上限：別の入力でも、枠が尽きた日は冊子を作らず（データも取得せず）上限の文言だけを出す', `取得 ${fetched}`);
+  ok(g2.m && !g2.m.chunk && g2.limitShown && g2.preview.previewHtml === g2.bulk, '上限：枠が尽きた日も、別の入力のプレビューは制限なしで出る。印刷を押すと印刷せず上限の文言だけを出す', `取得 ${fetched}`);
   const pv = await page.evaluate(() => !document.getElementById('pdf-result').hidden);
-  ok(!pv, '上限：プレビューが出ていない');
+  ok(pv, '上限：プレビューは出ている（制限は印刷時のみ）');
   const textL = await page.evaluate(() => document.body.innerText);
   ok(!/有料|購入|プラン|課金|アップグレード|サブスク|登録|ライブラリ/.test(textL.replace(/Passage Dictionary File/g, '')), '上限：有料化の選択肢が出ていない');
   ok(csp.length === 0, 'CSP のエラーなし', csp[0] || '');
