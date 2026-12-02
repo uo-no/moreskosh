@@ -16937,6 +16937,13 @@
     "count": 5
    }
   ],
+  "despedirse de": [
+   {
+    "strong": "G575+782",
+    "sense": "1",
+    "count": 1
+   }
+  ],
   "despejarse": [
    {
     "strong": "G1594",
@@ -36924,7 +36931,7 @@
   ],
   "niebla": [
    {
-    "strong": "G3507",
+    "strong": "G3658",
     "sense": "1",
     "count": 1
    }
@@ -37349,9 +37356,29 @@
   ],
   "nube": [
    {
+    "strong": "G3507",
+    "sense": "1",
+    "qualifier": "en el cielo",
+    "count": 2
+   },
+   {
     "strong": "G3509",
     "sense": "1",
     "count": 1
+   }
+  ],
+  "nube de la presencia de Dios": [
+   {
+    "strong": "G3507",
+    "sense": "2",
+    "count": 9
+   }
+  ],
+  "nube que acompaña al que viene del cielo o sube al cielo": [
+   {
+    "strong": "G3507",
+    "sense": "3",
+    "count": 14
    }
   ],
   "nuera": [
@@ -57520,6 +57547,9 @@
    "recibir bien, acoger",
    "recibir, acoger"
   ],
+  "acompaña": [
+   "nube que acompaña al que viene del cielo o sube al cielo"
+  ],
   "acompañado": [
    "acompañado de"
   ],
@@ -59208,6 +59238,7 @@
    "del cielo",
    "elevado al cielo",
    "medio del cielo",
+   "nube que acompaña al que viene del cielo o sube al cielo",
    "perteneciente al cielo",
    "ser encumbrado hasta el cielo",
    "templo en el cielo"
@@ -60534,6 +60565,9 @@
   "despacio": [
    "navegar despacio"
   ],
+  "despedirse": [
+   "despedirse de"
+  ],
   "despensa": [
    "aposento interior, despensa"
   ],
@@ -60730,6 +60764,7 @@
    "mensajero de Dios",
    "morada de Dios",
    "nacer de Dios",
+   "nube de la presencia de Dios",
    "ofrenda consagrada a Dios",
    "oráculo, palabra de Dios",
    "profanar a Dios",
@@ -64617,6 +64652,10 @@
   "notorio,": [
    "notorio, destacado"
   ],
+  "nube": [
+   "nube de la presencia de Dios",
+   "nube que acompaña al que viene del cielo o sube al cielo"
+  ],
   "nueva": [
    "luna nueva",
    "nueva creación"
@@ -65694,7 +65733,8 @@
   ],
   "presencia": [
    "delante de, en presencia de",
-   "en presencia de"
+   "en presencia de",
+   "nube de la presencia de Dios"
   ],
   "presentar": [
    "asir o presentar",
@@ -67449,6 +67489,9 @@
   "subalterno": [
    "oficial subalterno"
   ],
+  "sube": [
+   "nube que acompaña al que viene del cielo o sube al cielo"
+  ],
   "subir": [
    "hacer subir",
    "poner el pie en, subir",
@@ -68513,6 +68556,7 @@
   ],
   "viene": [
    "el que viene después",
+   "nube que acompaña al que viene del cielo o sube al cielo",
    "viene a la mente"
   ],
   "viento": [

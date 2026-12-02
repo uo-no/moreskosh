@@ -6638,9 +6638,29 @@
   ],
   "cloud": [
    {
+    "strong": "G3507",
+    "sense": "1",
+    "qualifier": "in the sky",
+    "count": 2
+   },
+   {
     "strong": "G3509",
     "sense": "1",
     "count": 1
+   }
+  ],
+  "cloud accompanying one who comes from or goes up to heaven": [
+   {
+    "strong": "G3507",
+    "sense": "3",
+    "count": 14
+   }
+  ],
+  "cloud of God’s presence": [
+   {
+    "strong": "G3507",
+    "sense": "2",
+    "count": 9
    }
   ],
   "club": [
@@ -21687,7 +21707,7 @@
   ],
   "mist": [
    {
-    "strong": "G3507",
+    "strong": "G3658",
     "sense": "1",
     "count": 1
    },
@@ -51752,6 +51772,13 @@
     "count": 2
    }
   ],
+  "to take leave of": [
+   {
+    "strong": "G575+782",
+    "sense": "1",
+    "count": 1
+   }
+  ],
   "to take off": [
    {
     "strong": "G1562",
@@ -57830,6 +57857,9 @@
    "to accompany",
    "to follow, to accompany"
   ],
+  "accompanying": [
+   "cloud accompanying one who comes from or goes up to heaven"
+  ],
   "accomplish": [
    "to accomplish",
    "to fulfill, to accomplish"
@@ -61204,6 +61234,10 @@
   "cloths": [
    "to wrap in swaddling cloths"
   ],
+  "cloud": [
+   "cloud accompanying one who comes from or goes up to heaven",
+   "cloud of God’s presence"
+  ],
   "coarse": [
    "coarse joking"
   ],
@@ -61332,6 +61366,7 @@
    "to come, to come upon"
   ],
   "comes": [
+   "cloud accompanying one who comes from or goes up to heaven",
    "one who comes after"
   ],
   "comfort": [
@@ -64821,7 +64856,11 @@
    "shrine of gods"
   ],
   "god’s": [
+   "cloud of God’s presence",
    "possession, God’s own people"
+  ],
+  "goes": [
+   "cloud accompanying one who comes from or goes up to heaven"
   ],
   "going": [
    "be going to",
@@ -65483,6 +65522,7 @@
   ],
   "heaven": [
    "altar in heaven",
+   "cloud accompanying one who comes from or goes up to heaven",
    "fallen from heaven",
    "from heaven",
    "in heaven",
@@ -66739,7 +66779,8 @@
    "leave offspring",
    "to leave",
    "to leave at death",
-   "to leave behind"
+   "to leave behind",
+   "to take leave of"
   ],
   "leave at death": [
    "to leave at death"
@@ -69435,6 +69476,7 @@
   "presence": [
    "before, in the presence of",
    "bread of the Presence",
+   "cloud of God’s presence",
    "in the presence of",
    "in the presence of, before",
    "table of the bread of the Presence"
@@ -73149,6 +73191,7 @@
    "to take in",
    "to take in hand",
    "to take in one’s arms",
+   "to take leave of",
    "to take off",
    "to take offense",
    "to take on water",
@@ -73210,6 +73253,9 @@
   ],
   "take in one’s arms": [
    "to take in one’s arms"
+  ],
+  "take leave of": [
+   "to take leave of"
   ],
   "take off": [
    "to take off"
