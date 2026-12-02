@@ -82,6 +82,9 @@ function main() {
     opts.word = { strong: word };
   } else { console.error('--range / --hits / --word のいずれかが必要'); process.exit(2); }
 
+  /* #488：判断が分かれる箇所の競合（箇所・単語の冊子のみ。ブラウザと同じ） */
+  if (opts.mode === 'range' || opts.mode === 'word') D.divided = readJsonOrNull('assets/data/igsd/divided.json');
+
   let out;
   try {
     const plan = B.plan(opts, D);

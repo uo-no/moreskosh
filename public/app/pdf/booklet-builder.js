@@ -33,6 +33,8 @@
  *     #482 本文ブロック：align（assets/data/alignment/JA1955/<BOOK>/<ch>.json）、jaText（translations/JA1955/<BOOK>/<ch>.json）。
  *     どちらも読めなければ null（その分は静寂：対応づけなしの表示に倒れる）
  *   mode 'hits'：tokens（ヒットのある章の bible_data トークンを並べたもの。KWIC の節と globalIdx の引き当てに使う）
+ *   divided（任意。#488：igsd/divided.json）：判断が分かれる箇所の競合する候補。無ければ何も出さない（静寂）。
+ *     箇所中心形はその箇所の該当トークン、単語中心形は代表例の該当トークンについて、語義の下に1行添える（ヒット冊子には出さない）
  *   mode 'word'・'hits'（#445 代表例）：verseIndex（booklet/nt-verses.json）、exTokens（planExamples が返した章の bible_data トークン）、
  *     exAlign（#482：Map("<書> <章>" → その章の JA1955 アラインメント。読めなかった章は null で、その代表例は口語訳なし）
  */
@@ -177,6 +179,39 @@
       ja = `<span class="exja">${segs.map((s) => ((s.tokens || []).some((k) => boldIdx.has(k)) ? `<b>${esc(s.t)}</b>` : esc(s.t))).join('')}</span>`;
     }
     return `<p class="ex"><span class="k">代表例</span><span class="ref">${esc(bookName)} ${esc(pick.ch)}:${esc(pick.verse)}</span> <span class="gk" lang="grc">${gk}</span>${ja}</p>`;
+  }
+
+  /* ───────── 判断が分かれる箇所（キュー #488、ユーザー決定 2026-12-02・03） ─────────
+     divided.json の項目の競合を1行にする。読みテキスト型は候補をすべて並べる（どれが割り当て側かは決めない）。
+     語義参照型は同じ見出し語の別語義への参照。refs：その行が指す箇所（"3:25" など。空なら箇所を付けない）
+     → '<p class="rl dv">…</p>'（.rl は印刷のページ組の最小単位〈pdf-quota.js の LEAF_SEL〉に含まれる） */
+  function dividedLine(entry, data, refs) {
+    let body;
+    if (entry.kind === 'reading') body = `${entry.axis ? `（${entry.axis}）` : ''}${entry.readings.map((r) => r.ja).join('／')}`;
+    else {
+      const s = data.senses.find((x) => String(x.id) === String(entry.rivalSense));
+      if (!s) stop(`競合する語義が無い：${entry.strong} 語義 ${entry.rivalSense}`);
+      body = `語義${entry.rivalSense}「${s.label}」とも読める`;
+    }
+    return `<p class="rl dv"><span class="k">読みが分かれる</span>${refs.length ? `<span class="refs">${esc(refs.join('、'))}</span> ` : ''}${esc(body)}</p>`;
+  }
+  /* 該当トークン（globalIdx の列）について、語義ごとの競合の行。→ 項目（entries の添字）ごとに1行 */
+  function dividedLines(DV, gis, data, refOf) {
+    if (!DV || !DV.byGi) return '';
+    const byEntry = new Map();
+    for (const gi of gis) {
+      const vid = DV.byGi[String(gi)];
+      if (!vid) continue;
+      const d = DV.tokens[vid];
+      if (!byEntry.has(d.entry)) byEntry.set(d.entry, []);
+      const r = refOf(gi, d);
+      if (r && !byEntry.get(d.entry).includes(r)) byEntry.get(d.entry).push(r);
+    }
+    return [...byEntry.entries()].sort((a, b) => a[0] - b[0]).map(([i, refs]) => {
+      const entry = DV.entries[i];
+      if (entry.strong !== data.strong) stop(`divided.json の項目と見出し語が食い違う：${entry.strong} / ${data.strong}`);
+      return dividedLine(entry, data, refs);
+    }).join('');
   }
 
   /* ───────── 本文ブロック（キュー #482、ユーザー決定 2026-12-02）。箇所中心形（range）にだけ置く ─────────
@@ -543,9 +578,12 @@
           const cnt = idx.senses.find((x) => String(x.id) === sid).count;
           if (!s.def) omitted.noDef.push(`${e.strong}:${sid}`);
           const here = NO_HERE ? [] : e.toks.filter((x) => x.sense === sid);
+          /* #488：箇所中心形はこの箇所の該当トークン、単語中心形は代表例の該当トークン */
+          const dv = MODE === 'range' ? dividedLines(D.divided, here.map((x) => Number(x.t.globalIdx)), data, (gi, d) => refLabel(here.find((x) => Number(x.t.globalIdx) === gi).t))
+            : WORD && EX ? (() => { const p = P.examples.get(`${e.strong}:${sid}`); return p ? dividedLines(D.divided, p.gis, data, () => '') : ''; })() : '';
           h.push(`<div class="cs"><p class="cl"><span class="sn">${esc(sid)}</span><span class="lb">${esc(s.label)}</span> <span class="cnt">${`新約 ${num(cnt)}回`}</span>${tagHtml(data, s)}</p>` +
             (s.def ? `<p class="df">${esc(s.def)}</p>` : '') + (EX ? exHtml(e.strong, sid) : '') +
-            (here.length ? `<ul class="here">${here.map((x) => hereLi(x.t)).join('')}</ul>` : '') + '</div>');
+            (here.length ? `<ul class="here">${here.map((x) => hereLi(x.t)).join('')}</ul>` : '') + dv + '</div>');
         }
         const others = data.senses.filter((s) => !central.includes(String(s.id)));
         if (others.length) {
@@ -751,5 +789,7 @@ ${CREDITS.map((c) => `<li>${esc(c)}</li>`).join('\n')}
     /* #482 本文ブロック（サンプル生成器と共用） */
     textUnits, interleave, alignSegs, TX_CSS, TX_HOWTO,
     /* #445 代表例（サンプル生成器・生成スクリプトと共用） */
-    planExamples, pickExamples, buildVerseIndex, exampleHtml, verseText, verseLen, EX_CSS, EX_HOWTO };
+    planExamples, pickExamples, buildVerseIndex, exampleHtml, verseText, verseLen, EX_CSS, EX_HOWTO,
+    /* #488 判断が分かれる箇所（サンプル生成器と共用） */
+    dividedLines };
 });

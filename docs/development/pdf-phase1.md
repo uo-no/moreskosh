@@ -552,3 +552,34 @@ Change Type：`BUG`（iOS の印刷経路だけ）。枠の中の組版、ペー
 - `tests/browser/verify-pdf-quota.cjs` の 10 を A4 前提に更新：モデルの紙は A4 全面・A4 余白 18pt・A4 左右 12pt 上下 36pt（判定）、従来の CSS とレター2通り（記録のみ）。ローマ1:1（2枠）・ローマ1章（39枠）の全枠が、枠の下のはみ出しを含めて1枚に収まる（余裕：全面 60px・余白 18pt 82px・左右 12pt 上下 36pt 8px）。A4 全面で縮尺 1.000・刷り上がり 上 15.87mm／左 13.75mm／右 14.28mm・枠 181.97×265.02mm（罫の幅が整数 px に丸められる分。0.3mm 以内を設計どおりとする）。帯の位置・幅は従来と同じ（1/64px）。
 - 閉じる案内：画面表示では見え、印刷では `display: none`、body の先頭で最後の子は枠のまま、ボタンと afterprint で `window.close()` が呼ばれる。案内付きの文書を Chromium で印刷しても 2・39 ページ。
 - `NOT VERIFIED`：iOS 実機。成功条件（ローマ1:1 が2ページ・2段組のまま、文字の大きさと余白が設計どおり＝縮尺100%相当、印刷後にタブが残らない＝自動で閉じるかボタンで閉じられる）はマージ後に本人が確認する。
+
+## 判断が分かれる箇所の競合する候補（キュー #488、2026-12-02）
+
+2026-12-02 の壁打ち決定と 2026-12-03 の本人の確認に基づき、判断が分かれる箇所（確定リスト 63 件）で競合する候補を示す。割り当て（`sense-map-gi.json`・`lemmas/*.json` の assignments）は変えない。
+
+### データ（`public/assets/data/igsd/divided.json`、生成：`scripts/build-igsd-divided.cjs`）
+
+- 確定リスト 63 件は生成器の `LIST` に本文のまま埋め込む（読みテキスト型 60・語義参照型 3〈G1253・G4232・G5287〉）。
+- 対象トークン：各見出し語の assignments のうち、リストの語義に割り当てられ、かつリストの箇所（書 章:節）に含まれるもの。機械的に導出し、箇所に該当トークンが無ければ停止する。結果 **91 トークン**（63 項目すべての全箇所に該当あり。一つのトークンが二つの項目に入ることはない）。
+- `entries[]`：`{ strong, lemma, sense, label, refs, kind, readings | rivalSense, axis?, tokens[] }`。`readings` は言語別のキーを持てる形（`{ ja, en?, es?, sv? }`）で、本アクションでは `ja` のみ。`axis` はリストに「指す対象：」のように観点が書かれたもの（G4632）だけ。
+- `tokens`：verseId → `{ gi, ref, strong, sense, entry }`。`byGi`：globalIdx → verseId（冊子は globalIdx で引く）。
+- 読みテキスト型の候補には割り当て側の読みも含まれ、どれが割り当て側かは機械的に決められない（ラベルと一致しない例もある：ἡλίκος「どれほどの」→ 小さな／大きな）。**ユーザー決定（2026-12-02）：候補をすべて並べ、どれが割り当て側かは推測しない。** 表示の文言は「読みが分かれる」。
+
+### 表示（日本語面のみ。EN/ES/SV の語ページ・冊子、アプリ本体は変えない）
+
+1. 静的な語ページ（`scripts/build-static-pages.cjs`、`words/ja/word/*`）：対象の用例は代表の3例に入っていなくても必ず載せ（本文の順）、用例カードの口語訳の下に注記を置く。
+   - 読みテキスト型：「（読みが分かれる：A／B）」（観点があれば「（読みが分かれる（指す対象）：…）」）
+   - 語義参照型：割り当て側の用例に「（語義N「ラベル」とも読める）」、競合する語義の用例一覧にもその用例を載せて「（語義Mに割り当て。こちらでも読める）」（双方向）。語義の件数（N）は割り当てのまま。
+   - 変わるのは日本語の語ページ 63 枚だけ（注記 92 個＝読み型の節 86＋語義参照型 3 節×2）。
+2. /pdf 冊子（`public/app/pdf/booklet-builder.js` の `dividedLines`）：語義ブロックの末尾に1行「〔読みが分かれる〕箇所 候補」（`p.rl.dv`。`.rl` は印刷のページ組の最小単位）。
+   - 箇所モード：その箇所の該当トークンについて（箇所は「3:25」の形。同じ項目は1行にまとめる）。
+   - 単語モード：その語義の代表例が該当トークンのとき（代表例の直後なので箇所は付けない）。
+   - 検索からの冊子（hits）には出さない（指示の対象外）。`divided.json` が読めなければ何も出さない（静寂）。
+   - 組版サンプル生成器（`scripts/build-ngsd-pdf-sample.cjs`）の日本語・範囲モードにも同じ行を足し、`check-booklet-parity.cjs` のバイト照合を保つ。`docs/samples/ngsd-pdf/rom-1.html`（ROM 1:4 の ὁρίζω が対象）は作り直していない（照合の対象外の記録用サンプル）。
+
+### 検証（`tests/browser/verify-divided.cjs`：ALL PASS）
+
+- データ：生成器の `--check` と一致、63 項目・91 トークン・語義参照型 3、全トークンの sense-map-gi が項目の語義と一致。
+- 語ページ：日本語 63 語に注記、EN/ES/SV と対象外の日本語 4,737 語には無い。スポットチェック ROM 3:25（G2435・G4388）、1TH 4:4（G4632・G2932）、MAT 11:12（G973・G726・G971）の文言、G1253 ROM 14:1 の双方向。ブラウザで注記が表示される（L4）。
+- /pdf（ブラウザ）：ROM 3:25＝2行、1TH 4:4＝2行、MAT 11:12＝3行、ROM 1:1＝0行。単語 G2435（代表例 ROM 3:25）＝1行、G726（代表例が MAT 11:12 でない）＝0行。プレビュー（ページ組）と段組の HTML の行数が一致。
+- 既存スイート：`check-booklet-parity`・`check-ngsd-pdf-sample`・`check-pdf-quota`・`check-tokens`・`check-igsd-unassigned`・`check-browser-selector-contract`・`verify-pdf-page`・`verify-pdf-quota` は PASS。従来から落ちている7件（`check-index-styles`・`check-search-tool-styles`・`verify-apparatus`・`verify-apparatus-ja`・`verify-evidence-notes`・`verify-layer3-information`・`verify-mobile-fix`）は変更前と同じく FAIL。ほかに `verify-regression`・`verify-search-phrase-auto`・`verify-search-redesign`・`verify-t51` は localhost:8765 のサーバーと外部の通信を前提とし、この環境では変更前も同じく FAIL（読む画面・検索画面の検証で、本変更の対象外）。

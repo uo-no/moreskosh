@@ -257,6 +257,9 @@
         M.chapters = chs.length;
       }
 
+      /* #488：判断が分かれる箇所の競合（箇所・単語の冊子のみ）。読めなければ何も出さない（静寂） */
+      if (opts.mode === 'range' || opts.mode === 'word') D.divided = await getJson('assets/data/igsd/divided.json').catch(() => null);
+
       setStatus('冊子を組んでいます…');
       const tb = performance.now();
       const plan = B.plan(opts, D);
