@@ -64,6 +64,50 @@ async function inspect(page, html, leafSel) {
   }, { html, leafSel });
 }
 
+
+/* #484：iOS（WebKit）の印刷でページがどう切られるかのモデル（WebKit の PrintContext::begin・computePageRects、
+   FrameView::forceLayoutForPagination による。INFERRED：iOS 実機ではない）。
+     レイアウトの幅＝印刷可能幅 W（pt を px として）× 1.25。文書の幅 D＝max(その幅, 文書の実際の幅)。ページの高さ＝floor(D × H / W)。
+     強制改ページ（.pg の break-after）で枠ごとに新しいページに入る。枠の上端から中身の下端（要素の箱・文字）までがページの高さ以下なら、1枠＝1枚。
+   紙：印刷可能域の W×H（pt）。@page の余白が効く場合と、効かず iOS・プリンタの余白になる場合の両方を見る */
+const IOS_PAPERS = [
+  ['A4 全面（@page margin 0 が効く）', 595.28, 841.89],
+  ['A4・@page 余白 16/14mm が効く（従来の CSS）', 595.28 - 2 * 39.685, 841.89 - 2 * 45.354, 'old'],
+  ['A4・余白 18pt', 595.28 - 36, 841.89 - 36],
+  ['A4・左右 12pt 上下 36pt', 595.28 - 24, 841.89 - 72],
+  ['レター 全面', 612, 792],
+  ['レター・余白 18pt', 612 - 36, 792 - 36],
+  ['レター・@page 余白 16/14mm が効く（従来の CSS）', 612 - 2 * 39.685, 792 - 2 * 45.354, 'old'],
+];
+async function iosModel(browser, html, base, W) {
+  const ctx = await browser.newContext({ viewport: { width: Math.floor(W * 1.25), height: 1000 } });
+  const page = await ctx.newPage();
+  await page.route(base + '/__ios__', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
+  await page.goto(base + '/__ios__', { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.emulateMedia({ media: 'print' });
+  const r = await page.evaluate(() => {
+    const frames = [...document.querySelectorAll('body > .pg')];
+    const rg = document.createRange();
+    return {
+      docW: Math.max(document.documentElement.scrollWidth, document.documentElement.getBoundingClientRect().width),
+      frames: frames.map((f) => {
+        const t = f.getBoundingClientRect();
+        let mb = t.height;
+        for (const e of f.querySelectorAll('*')) for (const x of e.getClientRects()) mb = Math.max(mb, x.bottom - t.top);
+        const tw = document.createTreeWalker(f, NodeFilter.SHOW_TEXT); let n;
+        while ((n = tw.nextNode())) { rg.selectNodeContents(n); for (const x of rg.getClientRects()) mb = Math.max(mb, x.bottom - t.top); }
+        /* 枠の中の帯の位置（枠の内側＝絶対位置の基準からの距離） */
+        const inner = { top: t.top + f.clientTop, left: t.left + f.clientLeft };
+        const bands = [...f.children].map((c) => { const b = c.getBoundingClientRect(); return [Math.round((b.left - inner.left) * 64), Math.round((b.top - inner.top) * 64), Math.round(b.width * 64)]; });
+        return { extent: mb, bands };
+      }),
+    };
+  });
+  await ctx.close();
+  return r;
+}
+
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
@@ -288,6 +332,30 @@ async function inspect(page, html, leafSel) {
       const bulk = await gp.evaluate(() => window.__pdfBulk());
       const pdf = await printPages(browser, bulk, base, path.join(OUT, `ios-${pages}.pdf`));
       ok(pdf.pages === pages, `9. Chromium：${input} は ${pages} ページ`, `${pdf.pages}`);
+      /* #484：iOS の印刷用ドキュメント（forIOSPrint）。WebKit のページの切り方のモデルで、どの紙でも1枠＝1枚。枠の中の帯の位置は変わらない */
+      const iosHtml = await gp.evaluate((h) => window.PdfPageSplit.forIOSPrint(h), bulk);
+      ok(iosHtml !== bulk && /@page \{ size: A4; margin: 0; \}/.test(iosHtml) && (iosHtml.match(/<div class="pg"/g) || []).length === pages, `10. iOS 向け：${input} の印刷用ドキュメントに @page margin 0・枠 ${pages}`);
+      ok(await gp.evaluate((h) => window.PdfPageSplit.forIOSPrint(h) === h, '<!doctype html><html><head></head><body><main></main></body></html>'), '10. iOS 向け：段組の HTML（フォールバック）には何も足さない');
+      for (const [plabel, W, H, which] of IOS_PAPERS) {
+        if (which === 'old') {
+          /* 従来の CSS のまま（@page の余白 16/14mm が効く場合）：枠がページの高さを越える＝実機の症状の再現（記録のみ） */
+          const m = await iosModel(browser, bulk, base, W);
+          const pageH = Math.floor(m.docW * H / W);
+          const over = m.frames.filter((f) => f.extent > pageH).length;
+          console.log(`INFO  10. 従来の HTML・${plabel}：ページの高さ ${pageH}px、枠の中身の下端の最大 ${Math.max(...m.frames.map((f) => f.extent)).toFixed(2)}px、こぼれる枠 ${over}/${m.frames.length}（モデルの印刷ページ数 ${pages + over}）`);
+          continue;
+        }
+        const m = await iosModel(browser, iosHtml, base, W);
+        const pageH = Math.floor(m.docW * H / W);
+        const worst = Math.max(...m.frames.map((f) => f.extent));
+        ok(m.frames.length === pages && worst <= pageH, `10. iOS モデル・${plabel}：${input} の枠 ${pages} がそれぞれ1枚に収まる`, `文書の幅 ${m.docW.toFixed(1)}px・ページの高さ ${pageH}px・中身の下端の最大 ${worst.toFixed(2)}px`);
+        if (W === 595.28) {
+          const base0 = await iosModel(browser, bulk, base, W);
+          ok(JSON.stringify(base0.frames.map((f) => f.bands)) === JSON.stringify(m.frames.map((f) => f.bands)), `10. iOS 向け：${input} の枠の中の帯の位置・幅は従来と同じ（1/64px 単位）`);
+        }
+      }
+      const iosPdf = await printPages(browser, iosHtml, base, path.join(OUT, `ios-doc-${pages}.pdf`));
+      ok(iosPdf.pages === pages, `10. iOS 向けの印刷用ドキュメントを Chromium で印刷しても ${pages} ページ（参考：別エンジンでも枠＝紙）`, `${iosPdf.pages}`);
       if (pages === 2) {
         /* #483：印刷・プレビューは明示的なページ組。CSS の段組を使わず、1ページ目に左右2段の帯（.bd.col）がある */
         const sh = await gp.evaluate(() => {

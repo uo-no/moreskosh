@@ -392,5 +392,31 @@ main, .ents { -webkit-column-count: auto !important; column-count: auto !importa
     return '<!doctype html>\n' + doc.documentElement.outerHTML;
   }
 
-  root.PdfPageSplit = { measure, build, paginate };
+  /* #484：iOS（WebKit）で印刷するときの紙への載せ方。明示的なページ組（body > .pg）の HTML にだけ効く。枠の中の組版は変えない。
+     WebKit の印刷（PrintContext）は、@page の寸法どおりにページを切らない：文書の幅（documentRect の幅。最低でも
+     印刷可能幅の 1.25 倍）× 紙の印刷可能域の縦横比でページの高さを決め（整数 px に切り捨て）、その幅を紙の幅に縮めて載せる。
+     枠（182×265mm）を A4・余白 16/14mm の印刷可能域（182×265mm）にちょうどで載せると、ページの高さは枠の高さを1px ほど下回り、
+     さらに枠の下端の項目は下の余白・罫線が枠の下に数px 出ている（段組の段の切れ目で消える分。ローマ1:1 の1枚目で 5px）。
+     その分が次の紙にこぼれ、枠の後の改ページでもう1枚進むので、枠ごとに白紙同然の紙が挟まる（2026-12-02 の実機の4ページ）。
+     そこで iOS の印刷用ドキュメントでは：@page の余白を 0 にし、文書の幅を 220mm（枠 182mm＋左右 19mm）に固定、枠の上に 12mm の余白
+     （透明の上罫。絶対位置の帯は罫の内側を基準にするので、枠の中の位置は変わらない）を置く。ページの高さ＝220mm×紙の縦横比は、
+     A4（1.41）で 311mm、レター（1.29）で 285mm になり、枠の上端から中身の下端まで（12mm＋265mm＋はみ出し）を余裕をもって収める。
+     縦横比が 1.27 以上の紙なら1枠＝1枚。紙への縮尺は A4 の全面で 210/220（約 95%）。柱（@page の余白の箱）は WebKit では出ない。 */
+  const IOS_SHEET_MM = 220, IOS_TOP_MM = 12;
+  function forIOSPrint(html) {
+    if (typeof html !== 'string' || !/<div class="pg"/.test(html)) return html;
+    const side = (IOS_SHEET_MM - 182) / 2;
+    const st = `<style>
+/* ── iOS の印刷（/pdf、キュー #484）：枠1つ＝紙1枚。@page の余白を 0、文書の幅を ${IOS_SHEET_MM}mm に固定し、枠の上 ${IOS_TOP_MM}mm・左 ${side}mm を透明の罫で空ける ── */
+@page { size: A4; margin: 0; }
+html, body { margin: 0 !important; padding: 0 !important; }
+body { width: ${IOS_SHEET_MM}mm !important; min-width: ${IOS_SHEET_MM}mm !important; }
+.pg { box-sizing: content-box !important; border-style: solid; border-color: transparent; border-width: ${IOS_TOP_MM}mm 0 0 ${side}mm; }
+</style>
+`;
+    const i = html.lastIndexOf('</head>');
+    return i < 0 ? html : html.slice(0, i) + st + html.slice(i);
+  }
+
+  root.PdfPageSplit = { measure, build, paginate, forIOSPrint, IOS_SHEET_MM, IOS_TOP_MM };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
