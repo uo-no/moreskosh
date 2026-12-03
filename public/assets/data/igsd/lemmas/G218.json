@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（香油・油を）塗る・注ぐ（敬意として）",
+   "label": "塗る・注ぐ（香油・油を）（敬意として）",
    "label_en": "to anoint (as an honour)",
    "label_es": "ungir (como honra)",
    "label_sv": "att smörja (som hedersbetygelse)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（頭に）油を塗る・顔を洗う（断食時）",
+   "label": "油を塗る・顔を洗う（頭に）（断食時）",
    "label_en": "to anoint one's head (when fasting)",
    "label_es": "ungir la cabeza (en el ayuno)",
    "label_sv": "att smörja huvudet (vid fasta)",

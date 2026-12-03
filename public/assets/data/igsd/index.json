@@ -130,7 +130,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "（羊を）養う（ヨハネ21章）",
+        "label": "養う（羊を）（ヨハネ21章）",
         "label_en": "to feed (sheep, John 21)",
         "label_es": "apacentar (ovejas, Juan 21)",
         "label_sv": "att föra i bet (får, Joh 21)",
@@ -4351,7 +4351,7 @@
       },
       {
         "id": "2",
-        "label": "（キリストの）囚人・獄中の者（パウロ）",
+        "label": "囚人・獄中の者（キリストの）（パウロ）",
         "label_en": "prisoner (of Christ) (Paul)",
         "label_es": "preso (de Cristo) (Pablo)",
         "label_sv": "(Kristi) fånge (Paulus)",
@@ -27848,7 +27848,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "（香油・油を）塗る・注ぐ（敬意として）",
+        "label": "塗る・注ぐ（香油・油を）（敬意として）",
         "label_en": "to anoint (as an honour)",
         "label_es": "ungir (como honra)",
         "label_sv": "att smörja (som hedersbetygelse)",
@@ -27864,7 +27864,7 @@
       },
       {
         "id": "3",
-        "label": "（頭に）油を塗る・顔を洗う（断食時）",
+        "label": "油を塗る・顔を洗う（頭に）（断食時）",
         "label_en": "to anoint one's head (when fasting)",
         "label_es": "ungir la cabeza (en el ayuno)",
         "label_sv": "att smörja huvudet (vid fasta)",
@@ -31016,7 +31016,7 @@
       },
       {
         "id": "2",
-        "label": "（蒔いたものを）刈り取る＝報いを受ける（比喩）",
+        "label": "刈り取る＝報いを受ける（蒔いたものを）（比喩）",
         "label_en": "to reap what one sowed = receive the consequences (figurative)",
         "label_es": "cosechar (lo sembrado) = recibir la paga (figurado)",
         "label_sv": "att skörda (vad man sått) = få sin lön (bildligt)",
@@ -32213,7 +32213,7 @@
       },
       {
         "id": "2",
-        "label": "（入るための）門・戸口（比喩）",
+        "label": "門・戸口（入るための）（比喩）",
         "label_en": "gate / doorway (figurative: entry)",
         "label_es": "puerta / entrada (figurado: acceso)",
         "label_sv": "port / dörröppning (bildligt: ingång)",
@@ -37379,7 +37379,7 @@
       },
       {
         "id": "2",
-        "label": "（かえって）断罪する（比較して）",
+        "label": "断罪する（かえって）（比較して）",
         "label_en": "to condemn (by contrast)",
         "label_es": "condenar (por contraste)",
         "label_sv": "att fälla (genom jämförelse)",
@@ -37634,7 +37634,7 @@
       },
       {
         "id": "2",
-        "label": "残しておく／置いていく／残る",
+        "label": "残しておく・置いていく／残る",
         "label_en": "to leave behind / leave in place / remain",
         "label_es": "dejar / dejar atrás / quedar",
         "label_sv": "att lämna kvar / lämna efter sig vid avfärd / bli kvar",
@@ -55324,7 +55324,7 @@
       },
       {
         "id": "4",
-        "label": "（池で）洗う・身を洗う（目を）",
+        "label": "洗う・身を洗う（池で）（目を）",
         "label_en": "to wash (in a pool) / wash off (the eyes)",
         "label_es": "lavarse (en el estanque; los ojos)",
         "label_sv": "att tvätta sig (i dammen; ögonen)",
@@ -57286,7 +57286,7 @@
       },
       {
         "id": "2",
-        "label": "（神の）建物・住まい（比喩）",
+        "label": "建物・住まい（神の）（比喩）",
         "label_en": "building / dwelling (from God; figurative)",
         "label_es": "edificio / morada (de Dios; figurado)",
         "label_sv": "byggnad / boning (Guds; bildligt)",
@@ -64269,7 +64269,7 @@
       },
       {
         "id": "2",
-        "label": "（一人の）違反（アダムの）",
+        "label": "違反（一人の）（アダムの）",
         "label_en": "the one trespass (of Adam)",
         "label_es": "la transgresión de uno (de Adán)",
         "label_sv": "den enes överträdelse (Adams)",
@@ -66350,7 +66350,7 @@
       },
       {
         "id": "2",
-        "label": "（義・いのちを）渇望する（比喩）",
+        "label": "渇望する（義・いのちを）（比喩）",
         "label_en": "to hunger for (righteousness, life; figurative)",
         "label_es": "tener hambre (de justicia, de vida; figurado)",
         "label_sv": "att hungra (efter rättfärdighet, liv; bildligt)",
@@ -71380,7 +71380,7 @@
       },
       {
         "id": "3",
-        "label": "（聖徒・竜との）戦い（黙示録）",
+        "label": "戦い（聖徒・竜との）（黙示録）",
         "label_en": "war (against the saints / with the dragon; Revelation)",
         "label_es": "guerra (contra los santos / del dragón; Apocalipsis)",
         "label_sv": "krig (mot de heliga / draken; Uppenbarelseboken)",
@@ -72601,7 +72601,7 @@
       },
       {
         "id": "3",
-        "label": "（乳・霊・ぶどう酒を）飲ませる（比喩的）",
+        "label": "飲ませる（乳・霊・ぶどう酒を）（比喩的）",
         "label_en": "to give to drink (milk, Spirit, wine; figurative)",
         "label_es": "dar de beber (leche, Espíritu, vino; figurado)",
         "label_sv": "att ge att dricka (mjölk, Anden, vin; bildligt)",
@@ -111851,7 +111851,7 @@
       },
       {
         "id": "3",
-        "label": "（苦難に）圧倒される（比喩）",
+        "label": "圧倒される（苦難に）（比喩）",
         "label_en": "to be overwhelmed (by suffering; figurative)",
         "label_es": "ser abrumado (por el sufrimiento; figurado)",
         "label_sv": "att överväldigas (av lidande; bildligt)",
@@ -111895,7 +111895,7 @@
       },
       {
         "id": "3",
-        "label": "（苦難に）浸されること（比喩）",
+        "label": "浸されること（苦難に）（比喩）",
         "label_en": "immersion in suffering (figurative)",
         "label_es": "inmersión en el sufrimiento (figurado)",
         "label_sv": "att döpas i lidande (bildligt)",
