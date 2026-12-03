@@ -8,11 +8,11 @@
  "senses": [
   {
    "id": "1",
-   "label": "仲間／同労者／組合員（人の）",
+   "label": "仲間／同労者（人の）",
    "label_en": "companion / partner (of persons)",
    "label_es": "compañero / socio (de personas)",
    "label_sv": "kamrat / delägare (om människor)",
-   "def": "仲間、組合員、共同で働く者。『ヤコブとヨハネ、シモンの仲間』『わたしの仲間であり同労者』『わたしの同労者として彼を迎えてください』『あのような扱いを受けた人々の仲間となった』。",
+   "def": "仲間、共同で働く者。『ヤコブとヨハネ、シモンの仲間』『わたしの仲間であり同労者』『わたしの同労者として彼を迎えてください』『あのような扱いを受けた人々の仲間となった』。",
    "def_en": "A companion, partner, one who works jointly: “James and John, partners with Simon”, “my partner and fellow worker”, “if you count me your partner, receive him”, “became partners with those so treated”.",
    "def_es": "Compañero, socio, el que trabaja en común: «Jacobo y Juan, compañeros de Simón», «es mi compañero y colaborador», «si me tienes por compañero, recíbele», «os hicisteis compañeros de los que estaban en una situación semejante».",
    "def_sv": "Kamrat, delägare, en som arbetar tillsammans med andra: ”Jakob och Johannes, Simons kompanjoner”, ”min kamrat och medarbetare”, ”om du räknar mig som din vän, ta emot honom”, ”stod på samma sida som dem som behandlades så”.",

@@ -8,11 +8,11 @@
  "senses": [
   {
    "id": "1",
-   "label": "聖性",
+   "label": "聖であること・聖性",
    "label_en": "holiness",
    "label_es": "santidad",
    "label_sv": "helighet",
-   "def": "聖性、聖であること。『神の聖さ』『その聖さにあずからせるため』。",
+   "def": "聖であること、聖性。『神の聖さ』『その聖さにあずからせるため』。",
    "def_en": "Holiness, being holy: “God’s holiness”, “so that we may share in his holiness”.",
    "def_es": "Santidad, el ser santo: «la santidad de Dios», «para que participemos de su santidad».",
    "def_sv": "Helighet, att vara helig: ”Guds helighet”, ”för att vi skall få del av hans helighet”.",
