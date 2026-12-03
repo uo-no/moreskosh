@@ -32228,7 +32228,7 @@
   {
    "candidate": "生命の車輪",
    "strong": "G1078",
-   "sense": "3",
+   "sense": "4",
    "source": "def"
   },
   {
@@ -32253,6 +32253,12 @@
    "candidate": "生活",
    "strong": "G3309",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "生涯の流れ",
+   "strong": "G1078",
+   "sense": "4",
    "source": "def"
   },
   {

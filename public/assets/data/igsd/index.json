@@ -1614,11 +1614,19 @@
       },
       {
         "id": "3",
-        "label": "生まれながらの・生の巡り",
-        "label_en": "natural, cycle of life",
-        "label_es": "natural, curso de la vida",
-        "label_sv": "naturlig, livets kretslopp",
-        "count": 2
+        "label": "生まれつき",
+        "label_en": "natural",
+        "label_es": "natural",
+        "label_sv": "naturlig",
+        "count": 1
+      },
+      {
+        "id": "4",
+        "label": "生の巡り",
+        "label_en": "cycle of life",
+        "label_es": "curso de la vida",
+        "label_sv": "livets kretslopp",
+        "count": 1
       }
     ],
     "total": 5

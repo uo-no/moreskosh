@@ -13576,6 +13576,13 @@
     "count": 20
    }
   ],
+  "curso de la vida": [
+   {
+    "strong": "G1078",
+    "sense": "4",
+    "count": 1
+   }
+  ],
   "curtidor": [
    {
     "strong": "G1038",
@@ -36609,15 +36616,13 @@
   ],
   "natural": [
    {
-    "strong": "G5446",
-    "sense": "1",
-    "count": 2
-   }
-  ],
-  "natural, curso de la vida": [
-   {
     "strong": "G1078",
     "sense": "3",
+    "count": 1
+   },
+   {
+    "strong": "G5446",
+    "sense": "1",
     "count": 2
    }
   ],
@@ -60137,7 +60142,7 @@
    "de baja cuna"
   ],
   "curso": [
-   "natural, curso de la vida"
+   "curso de la vida"
   ],
   "custodia": [
    "vigilar, tener bajo custodia"
@@ -64498,7 +64503,6 @@
    "sin afecto natural"
   ],
   "natural,": [
-   "natural, curso de la vida",
    "natural, propio del alma"
   ],
   "naturaleza": [
@@ -68524,6 +68528,7 @@
   ],
   "vida": [
    "conducir la vida",
+   "curso de la vida",
    "dar vida",
    "dar vida juntamente",
    "dar vida, conservar con vida",
@@ -68531,7 +68536,6 @@
    "duración de la vida",
    "fuente de vida",
    "libro de la vida",
-   "natural, curso de la vida",
    "pasar la vida",
    "quedar con vida",
    "recibir vida",
