@@ -713,7 +713,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "輪縄・拘束",
+        "label": "束縛・拘束",
         "label_en": "noose; restraint",
         "label_es": "lazo; sujeción",
         "label_sv": "snara; band",
@@ -28280,7 +28280,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "雄鶏／にわとり",
+        "label": "にわとり",
         "label_en": "rooster / cock",
         "label_es": "gallo",
         "label_sv": "tupp",
@@ -41888,7 +41888,7 @@
       },
       {
         "id": "3",
-        "label": "相続分／嗣業（聖徒の）",
+        "label": "相続分（聖徒の）",
         "label_en": "inheritance (of the saints)",
         "label_es": "herencia (de los santos)",
         "label_sv": "arvslott (de heligas)",
@@ -43236,7 +43236,7 @@
       },
       {
         "id": "2",
-        "label": "面倒／煩わし（迷惑）",
+        "label": "面倒／煩わしい（迷惑）",
         "label_en": "trouble / bother (nuisance)",
         "label_es": "molestia / fastidio (incomodidad)",
         "label_sv": "besvär / förtret (olägenhet)",
@@ -46069,7 +46069,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "野菜・青物",
+        "label": "野菜",
         "label_en": "vegetable, herb",
         "label_es": "hortaliza, legumbre",
         "label_sv": "grönsak, köksväxt",
@@ -46561,7 +46561,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "たわごと",
+        "label": "愚かな話",
         "label_en": "nonsense",
         "label_es": "desatino",
         "label_sv": "tomt prat",
@@ -65503,7 +65503,7 @@
       },
       {
         "id": "3",
-        "label": "あけぼの／昇る者（ἀνατολὴ ἐξ ὕψους）",
+        "label": "明け方／昇る者（ἀνατολὴ ἐξ ὕψους）",
         "label_en": "dawn / the Rising One (ἀνατολὴ ἐξ ὕψους)",
         "label_es": "aurora / el que surge (ἀνατολὴ ἐξ ὕψους)",
         "label_sv": "gryningen / den uppgående (ἀνατολὴ ἐξ ὕψους)",
@@ -83481,7 +83481,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "苦難・窮境",
+        "label": "苦難・苦悩",
         "label_en": "distress, hardship",
         "label_es": "angustia",
         "label_sv": "trångmål, nöd",
@@ -85695,7 +85695,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "協議・謀議",
+        "label": "協議・相談",
         "label_en": "consultation / plot",
         "label_es": "consejo / acuerdo (conjura)",
         "label_sv": "rådslag / sammansvärjning",
@@ -97316,7 +97316,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "幻・亡霊",
+        "label": "幻・幽霊",
         "label_en": "apparition, ghost",
         "label_es": "fantasma",
         "label_sv": "vålnad",
@@ -97512,7 +97512,7 @@
       },
       {
         "id": "2",
-        "label": "家畜小屋・まぐさ桶",
+        "label": "家畜小屋・飼い葉桶",
         "label_en": "stall",
         "label_es": "establo",
         "label_sv": "stall, bås",
@@ -101892,7 +101892,7 @@
       },
       {
         "id": "3",
-        "label": "用務・役目",
+        "label": "務め・役目",
         "label_en": "duty / task",
         "label_es": "deber / tarea",
         "label_sv": "uppgift / åliggande",
@@ -106050,7 +106050,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "当惑",
+        "label": "戸惑い",
         "label_en": "perplexity",
         "label_es": "perplejidad",
         "label_sv": "rådlöshet",
@@ -111681,7 +111681,7 @@
       },
       {
         "id": "2",
-        "label": "朝まだき（βαθέως）",
+        "label": "夜明け前（βαθέως）",
         "label_en": "early at dawn (βαθέως)",
         "label_es": "muy de mañana (βαθέως)",
         "label_sv": "tidigt i gryningen (βαθέως)",
@@ -112238,7 +112238,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "責め苦・苦しめ",
+        "label": "苦しみ・苦しめ",
         "label_en": "torment",
         "label_es": "tormento",
         "label_sv": "pina, plåga",
@@ -112306,7 +112306,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "責め苦・苦痛",
+        "label": "苦しみ・苦痛",
         "label_en": "torment, pain",
         "label_es": "tormento, dolor",
         "label_sv": "plåga, pina",

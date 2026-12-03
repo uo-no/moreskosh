@@ -5076,6 +5076,12 @@
    "source": "def"
   },
   {
+   "candidate": "たわごと",
+   "strong": "G3026",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "だからである",
    "strong": "G1063",
    "sense": "1",
@@ -10520,6 +10526,12 @@
   {
    "candidate": "亡くなる",
    "strong": "G5053",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "亡霊",
+   "strong": "G5326",
    "sense": "1",
    "source": "def"
   },
@@ -18258,6 +18270,12 @@
    "source": "def"
   },
   {
+   "candidate": "嗣業",
+   "strong": "G2819",
+   "sense": "3",
+   "source": "def"
+  },
+  {
    "candidate": "嘆きを表す叫びとして用いられる",
    "strong": "G3759",
    "sense": "2",
@@ -22868,6 +22886,12 @@
   {
    "candidate": "当局や敵の手に渡す",
    "strong": "G3860",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "当惑",
+   "strong": "G640",
    "sense": "1",
    "source": "def"
   },
@@ -32298,6 +32322,12 @@
    "source": "def"
   },
   {
+   "candidate": "用務",
+   "strong": "G4230",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "用意",
    "strong": "G2091",
    "sense": "1",
@@ -35600,6 +35630,12 @@
   {
    "candidate": "窮乏",
    "strong": "G2347",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "窮境",
+   "strong": "G4730",
    "sense": "1",
    "source": "def"
   },
@@ -40830,6 +40866,18 @@
    "source": "def"
   },
   {
+   "candidate": "責め苦",
+   "strong": "G929",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "責め苦",
+   "strong": "G931",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "責任から解かれている",
    "strong": "G2513",
    "sense": "3",
@@ -41486,6 +41534,12 @@
   {
    "candidate": "輪",
    "strong": "G5164",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "輪縄",
+   "strong": "G1029",
    "sense": "1",
    "source": "def"
   },
@@ -43206,6 +43260,12 @@
    "source": "def"
   },
   {
+   "candidate": "雄鶏",
+   "strong": "G220",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "集まった多くの人々",
    "strong": "G4128",
    "sense": "1",
@@ -43562,6 +43622,12 @@
   {
    "candidate": "青年",
    "strong": "G3495",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "青物",
+   "strong": "G3001",
    "sense": "1",
    "source": "def"
   },
