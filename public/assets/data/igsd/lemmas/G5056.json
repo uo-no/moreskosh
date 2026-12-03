@@ -23,7 +23,7 @@
    "label_en": "to the end (εἰς / ἕως / μέχρι / ἄχρι τέλους)",
    "label_es": "hasta el fin (εἰς / ἕως / μέχρι / ἄχρι τέλους)",
    "label_sv": "till slutet (εἰς / ἕως / μέχρι / ἄχρι τέλους)",
-   "def": "εἰς τέλος、ἕως／μέχρι／ἄχρι τέλους の前置詞句で、終わりに至るまでの継続を述べる。",
+   "def": "終わりまで。εἰς τέλος、ἕως／μέχρι／ἄχρι τέλους の前置詞句で、終わりに至るまでの継続を述べる。",
    "def_en": "In the prepositional phrases εἰς τέλος and ἕως／μέχρι／ἄχρι τέλους, states continuation until the end.",
    "def_es": "En las frases preposicionales εἰς τέλος y ἕως／μέχρι／ἄχρι τέλους, expresa continuación hasta el fin.",
    "def_sv": "I prepositionsuttrycken εἰς τέλος och ἕως／μέχρι／ἄχρι τέλους uttrycks fortsättning ända till slutet.",
@@ -35,7 +35,7 @@
    "label_en": "outcome / final destiny",
    "label_es": "resultado / destino final",
    "label_sv": "utgång / slutligt öde",
-   "def": "行為や人の歩みが行き着く結果・最終の状態。ὧν τὸ τέλος ἀπώλεια（その行き着く先は滅び）、τὸ τέλος ἐκείνων θάνατος など。",
+   "def": "行き着く先。行為や人の歩みが行き着く結果・最終の状態。ὧν τὸ τέλος ἀπώλεια（その行き着く先は滅び）、τὸ τέλος ἐκείνων θάνατος など。",
    "def_en": "The result or final state to which an act or a person's course leads: ὧν τὸ τέλος ἀπώλεια (whose end is destruction), τὸ τέλος ἐκείνων θάνατος, etc.",
    "def_es": "El resultado o estado final al que lleva un acto o el camino de una persona: ὧν τὸ τέλος ἀπώλεια (cuyo fin es perdición), τὸ τέλος ἐκείνων θάνατος, etc.",
    "def_sv": "Det resultat eller slutliga tillstånd som en handling eller en människas väg leder till: ὧν τὸ τέλος ἀπώλεια (vilkas slut är undergång), τὸ τέλος ἐκείνων θάνατος osv."
@@ -57,7 +57,7 @@
    "label_en": "finally / at last (adverbial)",
    "label_es": "finalmente / por último (adverbial)",
    "label_sv": "slutligen / till sist (adverbiellt)",
-   "def": "τὸ δὲ τέλος の形で、勧めの締めくくりを導く。",
+   "def": "終わりに。τὸ δὲ τέλος の形で、勧めの締めくくりを導く。",
    "def_en": "In the form τὸ δὲ τέλος, introduces the closing of an exhortation.",
    "def_es": "En la forma τὸ δὲ τέλος, introduce el cierre de una exhortación.",
    "def_sv": "I formen τὸ δὲ τέλος inleder det avslutningen av en förmaning."
@@ -68,7 +68,7 @@
    "label_en": "tax / duty",
    "label_es": "impuesto / tributo",
    "label_sv": "skatt / tull",
-   "def": "税金・関税を指す（τέλη λαμβάνουσιν、τῷ τὸ τέλος τὸ τέλος）。",
+   "def": "税。税金・関税を指す（τέλη λαμβάνουσιν、τῷ τὸ τέλος τὸ τέλος）。",
    "def_en": "Refers to taxes and customs duties imposed (τέλη λαμβάνουσιν, τὸ τέλος τῷ τὸ τέλος).",
    "def_es": "Se refiere a impuestos y derechos de aduana impuestos (τέλη λαμβάνουσιν, τὸ τέλος τῷ τὸ τέλος).",
    "def_sv": "Syftar på skatter och tullar som läggs på (τέλη λαμβάνουσιν, τὸ τέλος τῷ τὸ τέλος)."

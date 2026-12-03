@@ -22,7 +22,7 @@
    "label_en": "one hostile to God",
    "label_es": "enemigo de Dios",
    "label_sv": "Guds fiende",
-   "def": "神・十字架・福音に敵対している者、神との敵対関係にある者。",
+   "def": "神に敵対する者。神・十字架・福音に敵対している者、神との敵対関係にある者。",
    "def_en": "One who is hostile to God, the cross, or the gospel; one in a relationship of enmity with God.",
    "def_es": "Quien es hostil a Dios, a la cruz o al evangelio; quien está en relación de enemistad con Dios.",
    "def_sv": "Den som är fientlig mot Gud, korset eller evangeliet; den som står i ett fiendskapsförhållande till Gud."
@@ -33,7 +33,7 @@
    "label_en": "enemy as an evil power (devil / death)",
    "label_es": "enemigo como poder maligno (diablo / muerte)",
    "label_sv": "fiende som ond makt (djävulen / döden)",
-   "def": "悪魔・死など、神の民に敵対する悪の勢力。",
+   "def": "悪の勢力としての敵。悪魔・死など、神の民に敵対する悪の勢力。",
    "def_en": "An evil power hostile to God's people, such as the devil or death.",
    "def_es": "Un poder maligno hostil al pueblo de Dios, como el diablo o la muerte.",
    "def_sv": "En ond makt som är fientlig mot Guds folk, som djävulen eller döden."

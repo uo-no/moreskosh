@@ -33,7 +33,7 @@
    "label_en": "to tear down / dissolve / annul",
    "label_es": "derribar / disolver / anular",
    "label_sv": "att riva ned / upplösa / upphäva",
-   "def": "建物・隔ての壁・万物・律法・聖書・安息日・働きなど、成り立っているものを壊す・崩す・廃すること。λύειν τὸν ναόν、τὸ μεσότοιχον λύσας、τὰ ἔργα τοῦ διαβόλου、λυθῆναι ἡ γραφή、στοιχεῖα λυθήσεται など。",
+   "def": "取り壊す。建物・隔ての壁・万物・律法・聖書・安息日・働きなど、成り立っているものを壊す・崩す・廃すること。λύειν τὸν ναόν、τὸ μεσότοιχον λύσας、τὰ ἔργα τοῦ διαβόλου、λυθῆναι ἡ γραφή、στοιχεῖα λυθήσεται など。",
    "def_en": "To tear down or break up what stands: a building, a dividing wall, all things, the law, Scripture, the Sabbath, a work: λύειν τὸν ναόν, τὸ μεσότοιχον λύσας, τὰ ἔργα τοῦ διαβόλου, λυθῆναι ἡ γραφή, στοιχεῖα λυθήσεται, etc.",
    "def_es": "Derribar o deshacer lo que está en pie: un edificio, un muro divisorio, todas las cosas, la ley, la Escritura, el sábado, una obra: λύειν τὸν ναόν, τὸ μεσότοιχον λύσας, τὰ ἔργα τοῦ διαβόλου, λυθῆναι ἡ γραφή, στοιχεῖα λυθήσεται, etc.",
    "def_sv": "Riva ned eller bryta upp det som står: en byggnad, en skiljemur, alla ting, lagen, Skriften, sabbaten, ett verk: λύειν τὸν ναόν, τὸ μεσότοιχον λύσας, τὰ ἔργα τοῦ διαβόλου, λυθῆναι ἡ γραφή, στοιχεῖα λυθήσεται osv.",
@@ -45,7 +45,7 @@
    "label_en": "to bind and loose (paired with δέω)",
    "label_es": "atar y desatar (en pareja con δέω)",
    "label_sv": "att binda och lösa (i par med δέω)",
-   "def": "マタ16:19・18:18 で δέω（縛る）と対にして用いられる λύω。地上で『解く』ものが天で『解かれている』と述べる形。語義の内容は文脈に委ね、ここでは形式の用法として分ける。",
+   "def": "縛ると解く。マタ16:19・18:18 で δέω（縛る）と対にして用いられる λύω。地上で『解く』ものが天で『解かれている』と述べる形。語義の内容は文脈に委ね、ここでは形式の用法として分ける。",
    "def_en": "λύω used in MAT 16:19 and 18:18 in a pair with δέω (to bind): what is \"loosed\" on earth is stated as \"loosed\" in heaven. The content of the meaning is left to the context; here it is set apart as a formal usage.",
    "def_es": "λύω usado en MAT 16:19 y 18:18 en pareja con δέω (atar): lo que se «desata» en la tierra se declara «desatado» en el cielo. El contenido del significado se deja al contexto; aquí se aparta como un uso formal.",
    "def_sv": "λύω använt i MAT 16:19 och 18:18 i par med δέω (binda): det som ”löses” på jorden sägs vara ”löst” i himlen. Betydelsens innehåll lämnas åt sammanhanget; här avskiljs det som ett formellt bruk."
@@ -56,7 +56,7 @@
    "label_en": "to dismiss (an assembly)",
    "label_es": "disolver (una asamblea)",
    "label_sv": "att upplösa (en samling)",
-   "def": "集会・会合が終わり、人々が散ること。使13:43 のみ。",
+   "def": "（集会を）解散する。集会・会合が終わり、人々が散ること。使13:43 のみ。",
    "def_en": "An assembly or meeting ends and the people disperse. ACT 13:43 only.",
    "def_es": "Una asamblea o reunión termina y la gente se dispersa. Solo ACT 13:43.",
    "def_sv": "En församling eller sammankomst tar slut och människorna skingras. Endast APG 13:43."

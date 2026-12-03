@@ -22,7 +22,7 @@
    "label_en": "countryside / village",
    "label_es": "campo / aldea",
    "label_sv": "landsbygd / by",
-   "def": "町・村に対して、その外に広がる田園・田舎。",
+   "def": "田舎。町・村に対して、その外に広がる田園・田舎。",
    "def_en": "The countryside outside towns and villages.",
    "def_es": "El campo que se extiende fuera de las ciudades y aldeas.",
    "def_sv": "Landsbygden som breder ut sig utanför städer och byar."
@@ -33,7 +33,7 @@
    "label_en": "property / farmland (object of sale or ownership)",
    "label_es": "propiedad / tierra de cultivo (objeto de venta o posesión)",
    "label_sv": "egendom / jordbruksmark (föremål för försäljning eller ägande)",
-   "def": "買ったり売ったり、所有・譲渡の対象となる土地・農地。",
+   "def": "所有地。買ったり売ったり、所有・譲渡の対象となる土地・農地。",
    "def_en": "Land or farmland that is bought, sold, owned, or transferred.",
    "def_es": "Tierra o terreno de cultivo que se compra, se vende, se posee o se transfiere.",
    "def_sv": "Mark eller jordbruksmark som köps, säljs, ägs eller överlåts."

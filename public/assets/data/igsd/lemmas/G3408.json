@@ -22,7 +22,7 @@
    "label_en": "wages / pay",
    "label_es": "salario / paga",
    "label_sv": "lön / betalning",
-   "def": "働いた者への対価、賃金。",
+   "def": "賃金。働いた者への対価、賃金。",
    "def_en": "Payment for one who has worked; wages.",
    "def_es": "Pago a quien ha trabajado; salario.",
    "def_sv": "Betalning till den som har arbetat; lön."
@@ -33,7 +33,7 @@
    "label_en": "reward for wrongdoing",
    "label_es": "paga de la injusticia",
    "label_sv": "lön för orättfärdighet",
-   "def": "不義によって得る報酬、悪の報い。",
+   "def": "不義の報い。不義によって得る報酬、悪の報い。",
    "def_en": "Pay gained by unrighteousness; the reward of evil.",
    "def_es": "Paga obtenida por la injusticia; el pago del mal.",
    "def_sv": "Lön som vinns genom orättfärdighet; ondskans lön."

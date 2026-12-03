@@ -22,7 +22,7 @@
    "label_en": "witness (one who testifies to what he saw or knew)",
    "label_es": "testigo (el que da testimonio de lo que vio o supo)",
    "label_sv": "vittne (den som vittnar om vad han sett eller vetat)",
-   "def": "見聞きした出来事（イエスの復活・業・苦難）の目撃者・証言者としての証人。",
+   "def": "証人。見聞きした出来事（イエスの復活・業・苦難）の目撃者・証言者としての証人。",
    "def_en": "A witness as eyewitness and testifier to events seen and heard (Jesus' resurrection, works, suffering).",
    "def_es": "Un testigo como testigo ocular y declarante de hechos vistos y oídos (la resurrección de Jesús, sus obras, su sufrimiento).",
    "def_sv": "Ett vittne som ögonvittne och berättare om det som setts och hörts (Jesu uppståndelse, gärningar, lidande)."
@@ -33,7 +33,7 @@
    "label_en": "martyr (one who bore witness unto death)",
    "label_es": "mártir (el que dio testimonio hasta la muerte)",
    "label_sv": "martyr (den som vittnade intill döden)",
-   "def": "証言のゆえに殺された者。",
+   "def": "殉教者。証言のゆえに殺された者。",
    "def_en": "One who was killed because of their testimony.",
    "def_es": "Quien fue muerto a causa de su testimonio.",
    "def_sv": "Den som dödades på grund av sitt vittnesbörd."
@@ -44,7 +44,7 @@
    "label_en": "God (a person) as witness",
    "label_es": "Dios (una persona) como testigo",
    "label_sv": "Gud (en person) som vittne",
-   "def": "自分の言葉・思いが真実であることの証人として、神（や聞き手）を呼ぶ表現。",
+   "def": "証人としての神。自分の言葉・思いが真実であることの証人として、神（や聞き手）を呼ぶ表現。",
    "def_en": "An expression calling God (or the listeners) as witness that one's words and thoughts are true.",
    "def_es": "Una expresión que llama a Dios (o a los oyentes) como testigo de que las propias palabras y pensamientos son verdaderos.",
    "def_sv": "Ett uttryck som åkallar Gud (eller åhörarna) som vittne till att ens ord och tankar är sanna."

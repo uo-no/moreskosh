@@ -11,7 +11,7 @@
    "label_en": "to cleanse (healing of skin disease)",
    "label_es": "limpiar (curación de enfermedad de la piel)",
    "label_sv": "att rena (läkt hudsjukdom)",
-   "def": "重い皮膚病（ツァラアト）を治して清くする、また清くされる。",
+   "def": "清める。重い皮膚病（ツァラアト）を治して清くする、また清くされる。",
    "def_en": "To heal a serious skin disease (leprosy) and make clean, or to be made clean.",
    "def_es": "Sanar una enfermedad grave de la piel (lepra) y dejar limpio, o ser dejado limpio.",
    "def_sv": "Bota en svår hudsjukdom (spetälska) och göra ren, eller bli renad."
@@ -22,7 +22,7 @@
    "label_en": "to wash clean / cleanse ritually",
    "label_es": "lavar / purificar ritualmente",
    "label_sv": "att tvätta ren / rena rituellt",
-   "def": "器・体・ものを洗って、また律法の定めにより（血などで）清める。",
+   "def": "洗い清める。器・体・ものを洗って、また律法の定めにより（血などで）清める。",
    "def_en": "To wash vessels, bodies, or things clean, or to purify (with blood, etc.) as the law prescribes.",
    "def_es": "Lavar vasos, cuerpos u objetos hasta dejarlos limpios, o purificar (con sangre, etc.) según prescribe la ley.",
    "def_sv": "Tvätta kärl, kroppar eller ting rena, eller rena (med blod osv.) som lagen föreskriver."
@@ -44,7 +44,7 @@
    "label_en": "to declare clean",
    "label_es": "declarar limpio",
    "label_sv": "att förklara ren",
-   "def": "食物・ものを清いものとして扱う、清いと宣言する。",
+   "def": "清いとする。食物・ものを清いものとして扱う、清いと宣言する。",
    "def_en": "To treat food or things as clean, to declare them clean.",
    "def_es": "Tratar los alimentos o las cosas como limpios, declararlos limpios.",
    "def_sv": "Behandla mat eller ting som rena, förklara dem rena."
