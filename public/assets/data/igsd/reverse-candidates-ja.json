@@ -34626,6 +34626,12 @@
    "source": "def"
   },
   {
+   "candidate": "歯ぎしりの歯",
+   "strong": "G3599",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "歯をかみ鳴らすこと",
    "strong": "G1030",
    "sense": "1",
@@ -45270,6 +45276,12 @@
    "source": "def"
   },
   {
+   "candidate": "自分を測る",
+   "strong": "G3354",
+   "sense": "3",
+   "source": "def"
+  },
+  {
    "candidate": "自分を現す",
    "strong": "G1718",
    "sense": "2",
@@ -45284,6 +45296,12 @@
   {
    "candidate": "自分を高くする",
    "strong": "G1869",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "自分を高めると高められる",
+   "strong": "G5312",
    "sense": "3",
    "source": "def"
   },
