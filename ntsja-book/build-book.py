@@ -49,6 +49,10 @@ table.letters td.pg {{ text-align: right; padding-right: 6mm; width: 13%; }}
 .sense .cnt {{ font-size: 8pt; color: #555; }}
 .idioms {{ margin: 0 0 1.4mm 0; }}
 .idioms .k {{ font-size: 8pt; color: #777; }}
+.sense .ex {{ display: block; margin: 0.4mm 0 0.4mm 0; font-size: 9pt; line-height: 1.5; }}
+.sense .ex .k {{ font-size: 8pt; color: #777; }}
+.sense .ex .exref {{ font-size: 8pt; color: #555; }}
+.sense .ex .exja {{ display: block; }}
 .indexwrap {{ column-count: 3; column-gap: 6mm; font-size: 8.5pt; line-height: 1.5; }}
 .indexwrap h1 {{ font-family: {GOTHIC}; font-size: 14pt; column-span: all; margin: 0 0 4mm 0; }}
 .indexwrap h2 {{ font-family: {GOTHIC}; font-size: 10.5pt; margin: 2.5mm 0 1mm 0; break-after: avoid; }}
