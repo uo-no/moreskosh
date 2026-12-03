@@ -618,12 +618,6 @@
    "source": "def"
   },
   {
-   "candidate": "「〜の状態にある」を表す自動詞的用法",
-   "strong": "G2192",
-   "sense": "8",
-   "source": "def"
-  },
-  {
    "candidate": "「〜以外のもの」を示す用法",
    "strong": "G235",
    "sense": "5",
@@ -5976,7 +5970,7 @@
    "source": "def"
   },
   {
-   "candidate": "の状態にある",
+   "candidate": "の状態にあることを表す自動詞的用法",
    "strong": "G2192",
    "sense": "8",
    "source": "def"
@@ -10422,12 +10416,6 @@
    "source": "def"
   },
   {
-   "candidate": "二ドラクマ",
-   "strong": "G1323",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "二人だけのところで指摘して示す",
    "strong": "G1651",
    "sense": "4",
@@ -12792,6 +12780,12 @@
    "source": "def"
   },
   {
+   "candidate": "休みの場所",
+   "strong": "G2663",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "会うこと",
    "strong": "G5222",
    "sense": "1",
@@ -15120,6 +15114,12 @@
    "source": "def"
   },
   {
+   "candidate": "出来事のあり方",
+   "strong": "G2596",
+   "sense": "5",
+   "source": "def"
+  },
+  {
    "candidate": "出来事の時を示す接続詞",
    "strong": "G3752",
    "sense": "1",
@@ -15135,12 +15135,6 @@
    "candidate": "出来事の時点や",
    "strong": "G5119",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "出来事の状態",
-   "strong": "G2596",
-   "sense": "5",
    "source": "def"
   },
   {
@@ -15321,6 +15315,12 @@
    "candidate": "分量に合わせること",
    "strong": "G2531",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "切に願うこと",
+   "strong": "G3874",
+   "sense": "3",
    "source": "def"
   },
   {
@@ -22896,6 +22896,18 @@
    "source": "def"
   },
   {
+   "candidate": "当惑する",
+   "strong": "G1280",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "当惑する",
+   "strong": "G639",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "当然のこと",
    "strong": "G1342",
    "sense": "2",
@@ -26853,6 +26865,12 @@
    "candidate": "新しい場面や出来事の始まりを示す",
    "strong": "G2532",
    "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "新しい布",
+   "strong": "G46",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -34026,6 +34044,12 @@
    "source": "def"
   },
   {
+   "candidate": "神が幻によって現れること",
+   "strong": "G3701",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "神が恵みによって教会",
    "strong": "G5486",
    "sense": "1",
@@ -34500,6 +34524,18 @@
    "source": "def"
   },
   {
+   "candidate": "神の怒りをなだめて罪を贖う",
+   "strong": "G2433",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "神の怒りをなだめる宥め",
+   "strong": "G2435",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "神の性質",
    "strong": "G5449",
    "sense": "3",
@@ -34563,6 +34599,12 @@
    "candidate": "神の救いの良い知らせ",
    "strong": "G2098",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "神の救いの計画",
+   "strong": "G3622",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -34689,12 +34731,6 @@
    "candidate": "神の計画",
    "strong": "G1012",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "神の計画",
-   "strong": "G3622",
-   "sense": "2",
    "source": "def"
   },
   {
@@ -35046,6 +35082,12 @@
    "source": "def"
   },
   {
+   "candidate": "神殿税の額にあたる二ドラクマ",
+   "strong": "G1323",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "神殿荒らし",
    "strong": "G2417",
    "sense": "1",
@@ -35247,12 +35289,6 @@
    "candidate": "租税",
    "strong": "G5411",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "秩序だった実行",
-   "strong": "G3622",
-   "sense": "2",
    "source": "def"
   },
   {
@@ -36600,12 +36636,6 @@
    "source": "def"
   },
   {
-   "candidate": "罪を宥める",
-   "strong": "G2433",
-   "sense": "1",
-   "source": "def"
-  },
-  {
    "candidate": "罪を心に留める",
    "strong": "G3415",
    "sense": "2",
@@ -37010,18 +37040,6 @@
   {
    "candidate": "聖く",
    "strong": "G3743",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "聖であること",
-   "strong": "G41",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "聖であること",
-   "strong": "G42",
    "sense": "1",
    "source": "def"
   },
@@ -41919,6 +41937,12 @@
    "candidate": "運命を嘆く",
    "strong": "G3202",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "運営",
+   "strong": "G3622",
+   "sense": "2",
    "source": "def"
   },
   {

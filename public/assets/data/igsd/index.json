@@ -6366,7 +6366,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "当惑する",
+        "label": "戸惑う",
         "label_en": "to be perplexed",
         "label_es": "estar perplejo",
         "label_sv": "att vara rådvill",
@@ -7430,7 +7430,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "二ドラクマ貨",
+        "label": "宮の納入金",
         "label_en": "two-drachma coin",
         "label_es": "didracma",
         "label_sv": "tvådrakmamynt",
@@ -38157,7 +38157,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "安息／休みの場所",
+        "label": "安息",
         "label_en": "rest / place of rest",
         "label_es": "reposo / lugar de descanso",
         "label_sv": "vila / viloplats",
@@ -39730,7 +39730,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "沈鬱",
+        "label": "憂い",
         "label_en": "gloom",
         "label_es": "abatimiento",
         "label_sv": "nedstämdhet",
@@ -41007,7 +41007,7 @@
       },
       {
         "id": "3",
-        "label": "隅のかしら石・かなめ石",
+        "label": "隅のかしら石",
         "label_en": "cornerstone",
         "label_es": "piedra angular",
         "label_sv": "hörnsten",
@@ -42532,7 +42532,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "仲間／同労者／組合員（人の）",
+        "label": "仲間／同労者（人の）",
         "label_en": "companion / partner (of persons)",
         "label_es": "compañero / socio (de personas)",
         "label_sv": "kamrat / delägare (om människor)",
@@ -46258,7 +46258,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "祭儀的な奉仕・務め",
+        "label": "務め・祭儀的な奉仕",
         "label_en": "ritual service, ministry",
         "label_es": "ministerio, servicio cultual",
         "label_sv": "tempeltjänst, gudstjänstlig tjänst",
@@ -46804,7 +46804,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "舗石",
+        "label": "敷石",
         "label_en": "stone pavement",
         "label_es": "enlosado",
         "label_sv": "stenläggning",
@@ -60714,7 +60714,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "不具の",
+        "label": "体の不自由な",
         "label_en": "maimed",
         "label_es": "lisiado",
         "label_sv": "lytt",
@@ -64129,7 +64129,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "通り過ぎて航行する",
+        "label": "寄らないで通り過ぎる",
         "label_en": "to sail past",
         "label_es": "pasar de largo navegando",
         "label_sv": "segla förbi",
@@ -69314,7 +69314,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "聖性",
+        "label": "聖であること・聖性",
         "label_en": "holiness",
         "label_es": "santidad",
         "label_sv": "helighet",
@@ -69662,7 +69662,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "形造る",
+        "label": "形作る",
         "label_en": "to form",
         "label_es": "formar",
         "label_sv": "att forma",
@@ -80652,7 +80652,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "縮絨していない",
+        "label": "真新しい（布）",
         "label_en": "unshrunk",
         "label_es": "sin tundir, nuevo",
         "label_sv": "okrympt",
@@ -91421,7 +91421,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "四分封領主",
+        "label": "領主",
         "label_en": "tetrarch",
         "label_es": "tetrarca",
         "label_sv": "tetrark",
@@ -106010,7 +106010,7 @@
     "senses": [
       {
         "id": "1",
-        "label": "当惑する・途方に暮れる",
+        "label": "戸惑う・途方に暮れる",
         "label_en": "to be perplexed, to be at a loss",
         "label_es": "estar perplejo, no saber qué hacer",
         "label_sv": "att vara rådvill",

@@ -8,11 +8,11 @@
  "senses": [
   {
    "id": "1",
-   "label": "縮絨していない",
+   "label": "真新しい（布）",
    "label_en": "unshrunk",
    "label_es": "sin tundir, nuevo",
    "label_sv": "okrympt",
-   "def": "縮絨していない、新しい。『まだ縮んでいない布切れ』（2回）。",
+   "def": "真新しい、新しい布。『真新しい布切れ』（2回）。",
    "def_en": "Not yet shrunk, new: “a piece of unshrunk cloth” (twice).",
    "def_es": "No encogido todavía, nuevo: «un remiendo de paño no encogido» (dos veces).",
    "def_sv": "Ännu inte krympt, ny: ”en lapp av okrympt tyg” (två gånger).",
