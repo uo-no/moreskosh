@@ -1,6 +1,6 @@
 {
   "name": "聖書原語リーダー",
-  "short_name": "聖書リーダー",
+  "short_name": "聖書",
   "description": "聖書原文を日本語と並べて読む",
   "start_url": "/",
   "scope": "/",
