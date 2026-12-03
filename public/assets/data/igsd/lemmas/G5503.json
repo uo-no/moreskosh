@@ -11,7 +11,7 @@
    "label_en": "widow (a woman who lost her husband)",
    "label_es": "viuda (mujer que perdió a su marido)",
    "label_sv": "änka (kvinna som förlorat sin man)",
-   "def": "夫に先立たれた女性。",
+   "def": "やもめ。夫に先立たれた女性。",
    "def_en": "A woman whose husband has died.",
    "def_es": "Una mujer cuyo marido ha muerto.",
    "def_sv": "En kvinna vars man har dött."
@@ -22,7 +22,7 @@
    "label_en": "widow supported by the church",
    "label_es": "viuda sostenida por la iglesia",
    "label_sv": "änka som församlingen försörjer",
-   "def": "教会の登録・支援の対象となる寡婦。",
+   "def": "教会が世話をする寡婦。教会の登録・支援の対象となる寡婦。",
    "def_en": "A widow who is enrolled for and supported by the church.",
    "def_es": "Una viuda que está inscrita y sostenida por la iglesia.",
    "def_sv": "En änka som är inskriven och försörjs av församlingen."
@@ -33,7 +33,7 @@
    "label_en": "figure of the lonely / helpless",
    "label_es": "figura del solitario / desvalido",
    "label_sv": "bild av den ensamma / hjälplösa",
-   "def": "「私はやもめではない」と誇るバビロンのように、孤独・無力さの比喩。",
+   "def": "孤独。「私はやもめではない」と誇るバビロンのように、孤独・無力さの比喩。",
    "def_en": "A figure for loneliness and helplessness, as in Babylon boasting \"I am not a widow\".",
    "def_es": "Imagen de soledad y desamparo, como en Babilonia que se jacta: «no soy viuda».",
    "def_sv": "En bild av ensamhet och hjälplöshet, som i Babylon som skryter ”jag är inte änka”."

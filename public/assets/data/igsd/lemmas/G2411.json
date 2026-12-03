@@ -11,7 +11,7 @@
    "label_en": "temple (the Jerusalem temple)",
    "label_es": "templo (el templo de Jerusalén)",
    "label_sv": "tempel (templet i Jerusalem)",
-   "def": "エルサレムの神殿とその境内。",
+   "def": "神殿。エルサレムの神殿とその境内。",
    "def_en": "The temple in Jerusalem and its precincts.",
    "def_es": "El templo de Jerusalén y sus atrios.",
    "def_sv": "Templet i Jerusalem och dess förgårdar."
@@ -33,7 +33,7 @@
    "label_en": "holy (adjective)",
    "label_es": "santo (adjetivo)",
    "label_sv": "helig (adjektiv)",
-   "def": "「聖なる」を意味する形容詞。",
+   "def": "聖なる。「聖なる」を意味する形容詞。",
    "def_en": "An adjective meaning \"holy\" (in a short predicate statement).",
    "def_es": "Adjetivo que significa «santo» (en una oración predicativa breve).",
    "def_sv": "Ett adjektiv som betyder ”helig” (i en kort predikativ sats)."

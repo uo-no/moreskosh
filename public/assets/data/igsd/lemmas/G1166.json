@@ -22,7 +22,7 @@
    "label_en": "to make known by showing (revelation)",
    "label_es": "dar a conocer mostrando (revelación)",
    "label_sv": "att tillkännage genom att visa (uppenbarelse)",
-   "def": "幻や啓示、教えによって神・御使いなどが示して知らせる。",
+   "def": "示して知らせる。幻や啓示、教えによって神・御使いなどが示して知らせる。",
    "def_en": "God, an angel, or another being shows and makes known through a vision, a revelation, or teaching.",
    "def_es": "Dios, un ángel u otro ser muestra y da a conocer mediante una visión, una revelación o una enseñanza.",
    "def_sv": "Gud, en ängel eller annan varelse visar och gör känt genom en syn, en uppenbarelse eller en undervisning."
@@ -33,7 +33,7 @@
    "label_en": "to show by deeds / prove",
    "label_es": "mostrar con obras / demostrar",
    "label_sv": "att visa med gärningar / bevisa",
-   "def": "しるしや行いによって証拠を示す、証明する。",
+   "def": "行いで示す。しるしや行いによって証拠を示す、証明する。",
    "def_en": "To show evidence or prove by signs or deeds.",
    "def_es": "Mostrar evidencia o demostrar mediante señales u obras.",
    "def_sv": "Visa bevis eller bevisa genom tecken eller gärningar."

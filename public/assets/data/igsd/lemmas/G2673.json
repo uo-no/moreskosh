@@ -22,7 +22,7 @@
    "label_en": "to destroy / render powerless",
    "label_es": "destruir / dejar sin poder",
    "label_sv": "att förgöra / göra maktlös",
-   "def": "力・敵・死・罪のからだ・支配者を無力にする、滅ぼす。",
+   "def": "滅ぼす。力・敵・死・罪のからだ・支配者を無力にする、滅ぼす。",
    "def_en": "To make powerless or destroy power, an enemy, death, the body of sin, rulers.",
    "def_es": "Dejar sin poder o destruir un poder, un enemigo, la muerte, el cuerpo de pecado, los gobernantes.",
    "def_sv": "Göra maktlös eller förgöra en makt, en fiende, döden, syndens kropp, härskare."
@@ -44,7 +44,7 @@
    "label_en": "to be severed / released from",
    "label_es": "ser separado / liberado de",
    "label_sv": "att bli skild / lösgjord från",
-   "def": "律法・キリストとのつながりから解かれる、断たれる。",
+   "def": "関係を断たれる。律法・キリストとのつながりから解かれる、断たれる。",
    "def_en": "To be released or cut off from the law or from connection with Christ.",
    "def_es": "Ser liberado o cortado de la ley o de la conexión con Cristo.",
    "def_sv": "Bli lösgjord eller avskuren från lagen eller från sambandet med Kristus."
@@ -55,7 +55,7 @@
    "label_en": "to make useless",
    "label_es": "hacer inútil",
    "label_sv": "att göra oduglig",
-   "def": "土地をふさいで無駄にする。",
+   "def": "役立たずにする。土地をふさいで無駄にする。",
    "def_en": "To make a piece of land useless by taking up its space.",
    "def_es": "Inutilizar un terreno ocupando su espacio.",
    "def_sv": "Göra ett stycke mark oanvändbart genom att ta upp dess utrymme."
