@@ -20,5 +20,5 @@ DENSITY=$DENSITY python3 build-book.py
 "$CH" --headless --disable-gpu --no-sandbox --print-to-pdf=NTSJA-2026.pdf --no-pdf-header-footer "file://$PWD/$BOOK"
 echo "--- 検証 ---"
 pdfinfo NTSJA-2026.pdf | grep Pages
-echo "語義マーカー数（7,061のはず）: $(pdftotext NTSJA-2026.pdf - | grep -c '〔G')"
+echo "語義マーカー数（7,062のはず）: $(pdftotext NTSJA-2026.pdf - | grep -c '〔G')"
 ls -la NTSJA-2026.pdf
