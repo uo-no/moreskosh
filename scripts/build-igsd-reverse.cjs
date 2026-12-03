@@ -129,7 +129,7 @@ function build() {
   // 方式B 候補（JA のみ）
   for (const e of idx) for (const s of lemmas[e.strong].senses) {
     const def = s.def || "";
-    const body = def.replace(/「[^」]*」/g, ""); // 定義全体（引用句「…」を除く本文）。引用句は下で別に拾う
+    const body = def.replace(/「[^」]*」/g, "").replace(/『[^』]*』/g, ""); // 定義全体（引用句「…」と用例『…』を除く本文）。「…」は下で別に拾う
     const have = new Set(Object.keys(result.ja.headwords));
     const push = (c, source) => { c = c.replace(/^〜+|〜+$/g, "").trim(); if (c && !GREEK.test(c) && !have.has(c)) cand.push({ candidate: c, strong: e.strong, sense: s.id, source }); };
     body.replace(/[（(][^）)]*[）)]/g, "").split(/[、・。]/).forEach((c) => push(c, "def"));
