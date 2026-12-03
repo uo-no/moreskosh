@@ -94,8 +94,8 @@ def toc_html(nums):
     def n(k): return str(nums.get(k, '―'))
     letters = [('α','Α'),('β','Β'),('γ','Γ'),('δ','Δ'),('ε','Ε'),('ζ','Ζ'),('η','Η'),('θ','Θ'),('ι','Ι'),('κ','Κ'),('λ','Λ'),('μ','Μ'),('ν','Ν'),('ξ','Ξ'),('ο','Ο'),('π','Π'),('ρ','Ρ'),('σ','Σ'),('τ','Τ'),('υ','Υ'),('φ','Φ'),('χ','Χ'),('ψ','Ψ'),('ω','Ω')]
     rows = ''
-    for i in range(0, 24, 2):
-        (k1, c1), (k2, c2) = letters[i], letters[i + 1]
+    for i in range(12):
+        (k1, c1), (k2, c2) = letters[i], letters[i + 12]
         rows += f'<tr><td>{c1}</td><td class="pg">{n("L:" + k1)}</td><td>{c2}</td><td class="pg">{n("L:" + k2)}</td></tr>'
     def row(label, key):
         return f'<div class="tocrow"><span>{label}</span><span class="dots"></span><span class="pg">{n(key)}</span></div>'
