@@ -15,7 +15,7 @@
    "def_en": "The usage referring to God as Father. As the Father of Christ, and as the heavenly Father in relation to those who believe.",
    "def_es": "El uso que se refiere a Dios como Padre. Como Padre de Cristo, y como Padre celestial en relación con quienes creen.",
    "def_sv": "Användningen som avser Gud som Fader. Som Kristi Fader, och som den himmelske Fadern i förhållande till dem som tror.",
-   "note": "MAT 5:16（あなたがたの天の父）、JHN 5:36、1CO 1:3（挨拶）。"
+   "note": "マタイ 5:16（あなたがたの天の父）、ヨハネ 5:36、Ⅰコリント 1:3（挨拶）。"
   },
   {
    "id": "2",
@@ -27,7 +27,7 @@
    "def_en": "A father as a parent by flesh. In some contexts refers to both parents.",
    "def_es": "Un padre como progenitor según la carne. En algunos contextos se refiere a ambos padres.",
    "def_sv": "En fader som förälder till köttet. I vissa sammanhang avses båda föräldrarna.",
-   "note": "MAT 4:21（ゼベダイ）、HEB 11:23（モーセの両親）、HEB 12:9（肉の父たち）。"
+   "note": "マタイ 4:21（ゼベダイ）、ヘブル 11:23（モーセの両親）、ヘブル 12:9（肉の父たち）。"
   },
   {
    "id": "3",
@@ -39,7 +39,7 @@
    "def_en": "Ancestors, forefathers. Includes the lineal usage of calling Abraham \"our father.\"",
    "def_es": "Antepasados, patriarcas. Incluye el uso de linaje que llama a Abraham «nuestro padre».",
    "def_sv": "Förfäder, stamfäder. Inbegriper den släktmässiga användningen att kalla Abraham ”vår fader”.",
-   "note": "MAT 3:9、MAT 23:30、JHN 8:39（アブラハム）。"
+   "note": "マタイ 3:9、マタイ 23:30、ヨハネ 8:39（アブラハム）。"
   },
   {
    "id": "4",
@@ -51,7 +51,7 @@
    "def_en": "A figurative usage calling the source of a quality or group a \"father.\" Father of faith, father of lies, spiritual father, etc.",
    "def_es": "Un uso figurado que llama «padre» a la fuente de una cualidad o grupo. Padre de la fe, padre de mentira, padre espiritual, etc.",
    "def_sv": "En bildlig användning som kallar källan till en egenskap eller grupp ”fader”. Trons fader, lögnens fader, andlig fader o.s.v.",
-   "note": "ROM 4:11（信仰の父アブラハム）、JHN 8:44（偽りの父＝悪魔）、1CO 4:15（霊的な父パウロ）。"
+   "note": "ローマ 4:11（信仰の父アブラハム）、ヨハネ 8:44（偽りの父＝悪魔）、Ⅰコリント 4:15（霊的な父パウロ）。"
   },
   {
    "id": "5",
@@ -63,7 +63,7 @@
    "def_en": "\"Father\" as a form of address or title for superiors and elders in the faith.",
    "def_es": "«Padre» como forma de tratamiento o título para superiores y mayores en la fe.",
    "def_sv": "”Fader” som tilltal eller titel för överordnade och äldre i tron.",
-   "note": "ACT 7:2・22:1（呼びかけ）、1JN 2:13（年長の信者たち）、MAT 23:9（称号としての父）。"
+   "note": "使徒 7:2・22:1（呼びかけ）、Ⅰヨハネ 2:13（年長の信者たち）、マタイ 23:9（称号としての父）。"
   }
  ],
  "idioms": [

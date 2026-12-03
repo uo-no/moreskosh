@@ -15,7 +15,7 @@
    "def_en": "The starting point away from a place. From afar, or from a direction (from the east).",
    "def_es": "El punto de partida al alejarse de un lugar. Desde lejos, o desde una dirección (desde el oriente).",
    "def_sv": "Utgångspunkten bort från en plats. Fjärran ifrån, eller från ett väderstreck (från öster).",
-   "note": "MAT 3:13、MAT 2:1（東から）、MAT 26:58（遠くから＝ ἀπὸ μακρόθεν）、REV 21:13。"
+   "note": "マタイ 3:13、マタイ 2:1（東から）、マタイ 26:58（遠くから＝ ἀπὸ μακρόθεν）、黙示録 21:13。"
   },
   {
    "id": "2",
@@ -27,7 +27,7 @@
    "def_en": "Being away from, delivered from, or removed from sin and evil. Also the object of \"beware of …\" (προσέχετε ἀπό).",
    "def_es": "Estar lejos de, liberado de o apartado del pecado y del mal. También el objeto de «guardaos de …» (προσέχετε ἀπό).",
    "def_sv": "Att vara borta från, räddad från eller undanskild från synd och ondska. Också föremålet för ”akta er för …” (προσέχετε ἀπό).",
-   "note": "MAT 1:21（罪から救う）、MAT 6:13、MAT 7:15（偽預言者に気をつけよ）、1TH 1:9（偶像から離れて）。"
+   "note": "マタイ 1:21（罪から救う）、マタイ 6:13、マタイ 7:15（偽預言者に気をつけよ）、Ⅰテサロニケ 1:9（偶像から離れて）。"
   },
   {
    "id": "3",
@@ -39,7 +39,7 @@
    "def_en": "Taking a part out of a whole. Also \"a little\" or \"partly.\"",
    "def_es": "Tomar una parte de un todo. También «un poco» o «en parte».",
    "def_sv": "Att ta en del ur en helhet. Också ”litet” eller ”delvis”.",
-   "note": "MAT 27:21（どちらを）、MAT 15:27（食卓から落ちるパン屑）、ROM 15:15（一部分は）。"
+   "note": "マタイ 27:21（どちらを）、マタイ 15:27（食卓から落ちるパン屑）、ローマ 15:15（一部分は）。"
   },
   {
    "id": "4",
@@ -51,7 +51,7 @@
    "def_en": "The source of something. A person's or town's origin, what is given from God, the agent of an act. Also material.",
    "def_es": "La fuente de algo. El origen de una persona o de una ciudad, lo que viene de Dios, el agente de un acto. También el material.",
    "def_sv": "Källan till något. En persons eller stads ursprung, vad som ges av Gud, aktören bakom en handling. Också material.",
-   "note": "EPH 1:2（神から）、JHN 3:2（神から来た）、MAT 21:11（ナザレ出身の）、HEB 13:24（イタリアから来た人々）。"
+   "note": "エペソ 1:2（神から）、ヨハネ 3:2（神から来た）、マタイ 21:11（ナザレ出身の）、ヘブル 13:24（イタリアから来た人々）。"
   },
   {
    "id": "5",
@@ -63,7 +63,7 @@
    "def_en": "The starting point of time. \"From the beginning,\" \"from that time.\" Also the starting point of an order (counting from Adam).",
    "def_es": "El punto de partida del tiempo. «Desde el principio», «desde entonces». También el punto de partida de un orden (contando desde Adán).",
    "def_sv": "Tidens utgångspunkt. ”Från begynnelsen”, ”från den tiden”. Också utgångspunkten för en ordning (räknat från Adam).",
-   "note": "MAT 19:4（初めから）、LUK 1:70（昔から）、ROM 5:14（アダムからモーセまで）、MAT 20:8（最後の者から始めて）。"
+   "note": "マタイ 19:4（初めから）、ルカ 1:70（昔から）、ローマ 5:14（アダムからモーセまで）、マタイ 20:8（最後の者から始めて）。"
   },
   {
    "id": "6",
@@ -75,7 +75,7 @@
    "def_en": "The cause of an emotion or event. \"For joy,\" \"from fear.\" Also the object of fear.",
    "def_es": "La causa de una emoción o de un suceso. «De alegría», «de miedo». También el objeto del temor.",
    "def_sv": "Orsaken till en känsla eller händelse. ”Av glädje”, ”av fruktan”. Också föremålet för fruktan.",
-   "note": "MAT 13:44（喜びのあまり）、MAT 14:26（恐れのために）、MAT 10:28（恐れるべき方）。"
+   "note": "マタイ 13:44（喜びのあまり）、マタイ 14:26（恐れのために）、マタイ 10:28（恐れるべき方）。"
   },
   {
    "id": "7",
@@ -87,7 +87,7 @@
    "def_en": "In ἀφ' ἑαυτοῦ, \"on one's own initiative, by oneself.\"",
    "def_es": "En ἀφ' ἑαυτοῦ, «por iniciativa propia, por sí mismo».",
    "def_sv": "I ἀφ' ἑαυτοῦ: ”på eget initiativ, av sig själv”.",
-   "note": "LUK 12:57、JHN 7:28、JHN 11:51（自分から言ったのではない）。"
+   "note": "ルカ 12:57、ヨハネ 7:28、ヨハネ 11:51（自分から言ったのではない）。"
   }
  ],
  "idioms": [

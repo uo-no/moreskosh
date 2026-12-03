@@ -15,7 +15,7 @@
    "def_en": "Responds to a preceding negation (an explicit one, an omitted one, or one implied by the immediate context), rejects its content, and replaces it with the correct content: \"not … but …\".",
    "def_es": "Responde a una negación previa (explícita, omitida o implícita en el contexto inmediato), rechaza su contenido y lo sustituye por el correcto: «no … sino …».",
    "def_sv": "Svarar på en föregående negation (uttalad, utelämnad eller antydd av det närmaste sammanhanget), avvisar dess innehåll och ersätter det med det riktiga innehållet: ”inte … utan …”.",
-   "note": "MAT 5:17、JHN 9:3、MAT 10:20（語る者の置き換え）。目的を置き換える ἀλλ' ἵνα（JHN 1:8）もここ。PHP 2:7 のように否定が前の節にある場合も含む。"
+   "note": "マタイ 5:17、ヨハネ 9:3、マタイ 10:20（語る者の置き換え）。目的を置き換える ἀλλ' ἵνα（ヨハネ 1:8）もここ。ピリピ 2:7 のように否定が前の節にある場合も含む。"
   },
   {
    "id": "2",
@@ -27,7 +27,7 @@
    "def_en": "Adds to the range while keeping the preceding content: \"not only … but also …\". Mostly takes the form οὐ μόνον … ἀλλὰ καί.",
    "def_es": "Amplía el alcance conservando lo anterior: «no solo … sino también …». Suele aparecer en la forma οὐ μόνον … ἀλλὰ καί.",
    "def_sv": "Utvidgar omfånget med bibehållande av det föregående innehållet: ”inte bara … utan också …”. Har oftast formen οὐ μόνον … ἀλλὰ καί.",
-   "note": "ROM 5:3、JHN 5:18、1JN 2:2、MAT 4:4（パンだけで、ではない）。"
+   "note": "ローマ 5:3、ヨハネ 5:18、Ⅰヨハネ 2:2、マタイ 4:4（パンだけで、ではない）。"
   },
   {
    "id": "3",
@@ -39,7 +39,7 @@
    "def_en": "Turns the discourse to something in contrast with the preceding. Not the replacement of a negation, but a sign of contrast, surprise, or change of topic: \"but,\" \"yet.\" Also used to introduce commands or requests and to switch speakers.",
    "def_es": "Dirige el discurso hacia algo que contrasta con lo anterior. No es la sustitución de una negación, sino señal de contraste, sorpresa o cambio de tema: «pero», «sin embargo». También se usa para introducir mandatos o peticiones y para cambiar de interlocutor.",
    "def_sv": "Vänder framställningen mot något som står i motsats till det föregående. Inte ersättning av en negation, utan ett tecken på motsats, förvåning eller ämnesbyte: ”men”, ”dock”. Används också för att inleda befallningar eller begäranden och för att byta talare.",
-   "note": "JHN 16:7、ACT 26:16（命令の導入）、2CO 7:11（両面の列挙）、REV 2:4。"
+   "note": "ヨハネ 16:7、使徒 26:16（命令の導入）、Ⅱコリント 7:11（両面の列挙）、黙示録 2:4。"
   },
   {
    "id": "4",
@@ -51,7 +51,7 @@
    "def_en": "Takes up a conditional or concessive premise and holds to the consequence: \"even so,\" \"at least.\" The form ἀλλὰ γε is also placed here.",
    "def_es": "Retoma una premisa condicional o concesiva y mantiene la consecuencia: «aun así», «al menos». También aquí la forma ἀλλὰ γε.",
    "def_sv": "Tar upp ett villkorligt eller medgivande förutsättning och håller fast vid följden: ”ändå”, ”åtminstone”. Formen ἀλλὰ γε placeras också här.",
-   "note": "MRK 14:29、1CO 9:2（ἀλλὰ γε）、COL 2:5、1CO 4:15。"
+   "note": "マルコ 14:29、Ⅰコリント 9:2（ἀλλὰ γε）、コロサイ 2:5、Ⅰコリント 4:15。"
   },
   {
    "id": "5",
@@ -63,7 +63,7 @@
    "def_en": "In the form ἀλλ' ἤ, marks \"something other than …\".",
    "def_es": "En la forma ἀλλ' ἤ, señala «algo distinto de …».",
    "def_sv": "I formen ἀλλ' ἤ markerar ”något annat än …”.",
-   "note": "2CO 1:13、LUK 12:51 の2件のみ。"
+   "note": "Ⅱコリント 1:13、ルカ 12:51 の2件のみ。"
   }
  ],
  "idioms": [

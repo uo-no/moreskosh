@@ -52,62 +52,8 @@
    "source": "def"
   },
   {
-   "candidate": "1CO 14 のの文脈",
-   "strong": "G5456",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "1CO 14:11 ののみ",
-   "strong": "G1411",
-   "sense": "5",
-   "source": "def"
-  },
-  {
-   "candidate": "1CO 14:16 の門外漢の立場",
-   "strong": "G5117",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "1CO 15:31 のことを含む",
-   "strong": "G599",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "1CO 2:9",
-   "strong": "G305",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "1CO 3:3",
-   "strong": "G3699",
-   "sense": "2",
-   "source": "def"
-  },
-  {
    "candidate": "1JN の神から生まれること",
    "strong": "G1080",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "1PE 1:4",
-   "strong": "G5083",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "1TH 5:23",
-   "strong": "G5083",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "1TI 6:3 の",
-   "strong": "G4334",
    "sense": "3",
    "source": "def"
   },
@@ -166,36 +112,6 @@
    "source": "def"
   },
   {
-   "candidate": "2JN 1:12",
-   "strong": "G4750",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "2PE 1:17-18,21",
-   "strong": "G5342",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "2PE 2:11",
-   "strong": "G3699",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "2TI 1:9",
-   "strong": "G166",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "2TI 2:23 の",
-   "strong": "G1080",
-   "sense": "4",
-   "source": "def"
-  },
-  {
    "candidate": "2件のみ",
    "strong": "G2258",
    "sense": "6",
@@ -205,12 +121,6 @@
    "candidate": "3:20 のの指示対象は決定しない",
    "strong": "G3316",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "3JN 1:14",
-   "strong": "G4750",
-   "sense": "4",
    "source": "def"
   },
   {
@@ -250,126 +160,6 @@
    "source": "def"
   },
   {
-   "candidate": "ACT 10:28 の異邦人と交わることのみ",
-   "strong": "G4334",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 10:32-33",
-   "strong": "G3992",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 15:26 の命を賭ける場合",
-   "strong": "G3860",
-   "sense": "5",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 16:29",
-   "strong": "G5457",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 17:18 のみ",
-   "strong": "G1140",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 17:26",
-   "strong": "G4383",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 19 の市民集会",
-   "strong": "G1577",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 19:38 のみ",
-   "strong": "G71",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 1:25 のユダの",
-   "strong": "G5117",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 1:26 のみ",
-   "strong": "G4098",
-   "sense": "6",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 20 の待ち受ける場合",
-   "strong": "G3306",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 20:15 のを含む",
-   "strong": "G2087",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 22:16 ののみ",
-   "strong": "G3195",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 25:16 の弁明する機会",
-   "strong": "G5117",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 27:12 の港の向きのみ",
-   "strong": "G991",
-   "sense": "5",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 27:41 の浅瀬を含む",
-   "strong": "G5117",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 2:30",
-   "strong": "G2590",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 2:46",
-   "strong": "G740",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 7:23",
-   "strong": "G305",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "ACT 7:38 の荒野の会衆と",
-   "strong": "G1577",
-   "sense": "2",
-   "source": "def"
-  },
-  {
    "candidate": "AもBも",
    "strong": "G5037",
    "sense": "1",
@@ -379,252 +169,6 @@
    "candidate": "BDAG と同じく性的な受動の語義として立てる",
    "strong": "G3120",
    "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "COL 2:17 ののみ",
-   "strong": "G4983",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "COL 4:5 の用法",
-   "strong": "G2540",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "EPH 2:16 のみ",
-   "strong": "G615",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "EPH 5:16",
-   "strong": "G2540",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "GAL 3:11 の引用句と",
-   "strong": "G1342",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "GAL 4:26 の上にあるエルサレム",
-   "strong": "G3384",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "GAL 6:10",
-   "strong": "G2540",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "HEB 10:20 の新しい生ける道を含む",
-   "strong": "G3598",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "HEB 11:34",
-   "strong": "G4750",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "HEB 12:20",
-   "strong": "G5342",
-   "sense": "6",
-   "source": "def"
-  },
-  {
-   "candidate": "HEB 1:2",
-   "strong": "G165",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "HEB 1:3 のみ",
-   "strong": "G5342",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "HEB 6:14 のみ",
-   "strong": "G1487",
-   "sense": "5",
-   "source": "def"
-  },
-  {
-   "candidate": "JHN 10 の羊のために命を置く",
-   "strong": "G5087",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "JHN 10:24 ののみ",
-   "strong": "G142",
-   "sense": "6",
-   "source": "def"
-  },
-  {
-   "candidate": "JHN 12:24",
-   "strong": "G5342",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "JHN 13:2 の悪魔が心に入れる場合のみ",
-   "strong": "G906",
-   "sense": "7",
-   "source": "def"
-  },
-  {
-   "candidate": "JHN 15",
-   "strong": "G5342",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "JHN 18:11",
-   "strong": "G4095",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "JHN 19:30 の霊を渡す",
-   "strong": "G3860",
-   "sense": "5",
-   "source": "def"
-  },
-  {
-   "candidate": "JHN 1:12 のなど",
-   "strong": "G1849",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "JHN 3 の水と霊による誕生",
-   "strong": "G1080",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "JHN 9:34",
-   "strong": "G3650",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "JUD 1:12 の",
-   "strong": "G26",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "JUD 1:8 には単数形の異読があり",
-   "strong": "G1391",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 10:15 のは受動の裁き表現としてこの語義の中に含む",
-   "strong": "G2597",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 12 の蓄えた財産のみ",
-   "strong": "G18",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 15:22 ののみ",
-   "strong": "G4413",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 15:25 のみ",
-   "strong": "G4245",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 16:17 の律法の一画のみ",
-   "strong": "G4098",
-   "sense": "5",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 18:12 のもここ",
-   "strong": "G4521",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 19 の銀行への預け金",
-   "strong": "G5087",
-   "sense": "7",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 19:21",
-   "strong": "G142",
-   "sense": "5",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 1:42",
-   "strong": "G2590",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 21:24 の",
-   "strong": "G4750",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 21:35",
-   "strong": "G4383",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 21:5 の美しい石のみ",
-   "strong": "G2570",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 24:21 のみ",
-   "strong": "G71",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 24:38",
-   "strong": "G305",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 4:17 のみ",
-   "strong": "G5117",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "LUK 6:37",
-   "strong": "G630",
-   "sense": "4",
    "source": "def"
   },
   {
@@ -940,186 +484,6 @@
    "source": "def"
   },
   {
-   "candidate": "MAT 11:23",
-   "strong": "G2597",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "MAT 12:20 のみ",
-   "strong": "G1544",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "MAT 12:40 ののみ",
-   "strong": "G2588",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "MAT 18:27",
-   "strong": "G630",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "MAT 20:15",
-   "strong": "G4190",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "MAT 20:15 のみ",
-   "strong": "G18",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "MAT 20:22-23",
-   "strong": "G4095",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "MAT 23:37 などの",
-   "strong": "G5043",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "MAT 25:15 ののように",
-   "strong": "G1411",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "MAT 25:27 の銀行への預金のみ",
-   "strong": "G906",
-   "sense": "6",
-   "source": "def"
-  },
-  {
-   "candidate": "MAT 26:15 ののみ",
-   "strong": "G2476",
-   "sense": "6",
-   "source": "def"
-  },
-  {
-   "candidate": "MAT 26:42",
-   "strong": "G4095",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "MAT 6:23 のを含む",
-   "strong": "G3788",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "MRK 10:38-39",
-   "strong": "G4095",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "MRK 10:42 の支配の用法のみ",
-   "strong": "G756",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "MRK 14:54",
-   "strong": "G5457",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "MRK 4:29 のみ",
-   "strong": "G3860",
-   "sense": "4",
-   "source": "def"
-  },
-  {
-   "candidate": "MRK 4:29 のみ",
-   "strong": "G649",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "MRK 7:22",
-   "strong": "G4190",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "REV 14 の刈り入れ",
-   "strong": "G906",
-   "sense": "5",
-   "source": "def"
-  },
-  {
-   "candidate": "REV 17:5 の",
-   "strong": "G3384",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "REV 18:13 の商品目録で",
-   "strong": "G4983",
-   "sense": "5",
-   "source": "def"
-  },
-  {
-   "candidate": "REV 6:12 の程度の用法",
-   "strong": "G3650",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "ROM 12:19 の",
-   "strong": "G5117",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "ROM 14:5 のみ",
-   "strong": "G2919",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "ROM 15:12",
-   "strong": "G756",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "ROM 1:17",
-   "strong": "G1342",
-   "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "ROM 8:28 のもここ",
-   "strong": "G18",
-   "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "ROM 9:22",
-   "strong": "G5342",
-   "sense": "6",
-   "source": "def"
-  },
-  {
-   "candidate": "TIT 1:2 の",
-   "strong": "G166",
-   "sense": "2",
-   "source": "def"
-  },
-  {
    "candidate": "X は Y を指す",
    "strong": "G2258",
    "sense": "4",
@@ -1224,15 +588,105 @@
    "reason": "greek"
   },
   {
+   "candidate": "Ⅰコリント 14 のの文脈",
+   "strong": "G5456",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "Ⅰコリント 14:11 ののみ",
+   "strong": "G1411",
+   "sense": "5",
+   "source": "def"
+  },
+  {
+   "candidate": "Ⅰコリント 14:16 の門外漢の立場",
+   "strong": "G5117",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "Ⅰコリント 15:31 のことを含む",
+   "strong": "G599",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "Ⅰコリント 2:9",
+   "strong": "G305",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "Ⅰコリント 3:3",
+   "strong": "G3699",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "Ⅰテサロニケ 5:23",
+   "strong": "G5083",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "Ⅰテモ5:17 のみ",
    "strong": "G5092",
    "sense": "5",
    "source": "def"
   },
   {
+   "candidate": "Ⅰテモテ 6:3 の",
+   "strong": "G4334",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "Ⅰペテロ 1:4",
+   "strong": "G5083",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "Ⅰヨハ3:9 で",
    "strong": "G4690",
    "sense": "5",
+   "source": "def"
+  },
+  {
+   "candidate": "Ⅱテモテ 1:9",
+   "strong": "G166",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "Ⅱテモテ 2:23 の",
+   "strong": "G1080",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "Ⅱペテロ 1:17-18,21",
+   "strong": "G5342",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "Ⅱペテロ 2:11",
+   "strong": "G3699",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "Ⅱヨハネ 1:12",
+   "strong": "G4750",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "Ⅲヨハネ 1:14",
+   "strong": "G4750",
+   "sense": "4",
    "source": "def"
   },
   {
@@ -7440,7 +6894,7 @@
    "source": "def"
   },
   {
-   "candidate": "また 1CO 12:11 の",
+   "candidate": "また Ⅰコリント 12:11 の",
    "strong": "G2398",
    "sense": "2",
    "source": "def"
@@ -9282,6 +8736,18 @@
    "source": "def"
   },
   {
+   "candidate": "エペソ 2:16 のみ",
+   "strong": "G615",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "エペソ 5:16",
+   "strong": "G2540",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "エメラルドのような",
    "strong": "G4664",
    "sense": "1",
@@ -9351,6 +8817,24 @@
    "candidate": "ガラス様の",
    "strong": "G5193",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "ガラテヤ 3:11 の引用句と",
+   "strong": "G1342",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "ガラテヤ 4:26 の上にあるエルサレム",
+   "strong": "G3384",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ガラテヤ 6:10",
+   "strong": "G2540",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -9828,6 +9312,18 @@
    "source": "def"
   },
   {
+   "candidate": "コロサイ 2:17 ののみ",
+   "strong": "G4983",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "コロサイ 4:5 の用法",
+   "strong": "G2540",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "コロサイ2:15 の主語",
    "strong": "G554",
    "sense": "1",
@@ -9969,6 +9465,12 @@
    "candidate": "テサロニケ第二2:3 の語義の解釈は決定しない",
    "strong": "G646",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "テトス 1:2 の",
+   "strong": "G166",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -10236,6 +9738,42 @@
    "source": "def"
   },
   {
+   "candidate": "ヘブル 10:20 の新しい生ける道を含む",
+   "strong": "G3598",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ヘブル 11:34",
+   "strong": "G4750",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "ヘブル 12:20",
+   "strong": "G5342",
+   "sense": "6",
+   "source": "def"
+  },
+  {
+   "candidate": "ヘブル 1:2",
+   "strong": "G165",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "ヘブル 1:3 のみ",
+   "strong": "G5342",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "ヘブル 6:14 のみ",
+   "strong": "G1487",
+   "sense": "5",
+   "source": "def"
+  },
+  {
    "candidate": "ヘブル6:2 の複数形の指す内容は決定しない",
    "strong": "G909",
    "sense": "2",
@@ -10356,6 +9894,84 @@
    "source": "def"
   },
   {
+   "candidate": "マタイ 11:23",
+   "strong": "G2597",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "マタイ 12:20 のみ",
+   "strong": "G1544",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "マタイ 12:40 ののみ",
+   "strong": "G2588",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "マタイ 18:27",
+   "strong": "G630",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "マタイ 20:15",
+   "strong": "G4190",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "マタイ 20:15 のみ",
+   "strong": "G18",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "マタイ 20:22-23",
+   "strong": "G4095",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "マタイ 23:37 などの",
+   "strong": "G5043",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "マタイ 25:15 ののように",
+   "strong": "G1411",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "マタイ 25:27 の銀行への預金のみ",
+   "strong": "G906",
+   "sense": "6",
+   "source": "def"
+  },
+  {
+   "candidate": "マタイ 26:15 ののみ",
+   "strong": "G2476",
+   "sense": "6",
+   "source": "def"
+  },
+  {
+   "candidate": "マタイ 26:42",
+   "strong": "G4095",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "マタイ 6:23 のを含む",
+   "strong": "G3788",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "マタイ16:18 の指示対象",
    "strong": "G2729",
    "sense": "2",
@@ -10395,6 +10011,42 @@
    "candidate": "マモンの指す内容は決定しない",
    "strong": "G3126",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "マルコ 10:38-39",
+   "strong": "G4095",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "マルコ 10:42 の支配の用法のみ",
+   "strong": "G756",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "マルコ 14:54",
+   "strong": "G5457",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "マルコ 4:29 のみ",
+   "strong": "G3860",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "マルコ 4:29 のみ",
+   "strong": "G649",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "マルコ 7:22",
+   "strong": "G4190",
+   "sense": "3",
    "source": "def"
   },
   {
@@ -10455,6 +10107,18 @@
    "candidate": "ヤコブの仮住まい",
    "strong": "G4633",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "ユダ 1:12 の",
+   "strong": "G26",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ユダ 1:8 には単数形の異読があり",
+   "strong": "G1391",
+   "sense": "4",
    "source": "def"
   },
   {
@@ -10544,6 +10208,66 @@
   {
    "candidate": "ヨハ11",
    "strong": "G2799",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ヨハネ 10 の羊のために命を置く",
+   "strong": "G5087",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ヨハネ 10:24 ののみ",
+   "strong": "G142",
+   "sense": "6",
+   "source": "def"
+  },
+  {
+   "candidate": "ヨハネ 12:24",
+   "strong": "G5342",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ヨハネ 13:2 の悪魔が心に入れる場合のみ",
+   "strong": "G906",
+   "sense": "7",
+   "source": "def"
+  },
+  {
+   "candidate": "ヨハネ 15",
+   "strong": "G5342",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ヨハネ 18:11",
+   "strong": "G4095",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ヨハネ 19:30 の霊を渡す",
+   "strong": "G3860",
+   "sense": "5",
+   "source": "def"
+  },
+  {
+   "candidate": "ヨハネ 1:12 のなど",
+   "strong": "G1849",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ヨハネ 3 の水と霊による誕生",
+   "strong": "G1080",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "ヨハネ 9:34",
+   "strong": "G3650",
    "sense": "2",
    "source": "def"
   },
@@ -10644,6 +10368,102 @@
    "source": "def"
   },
   {
+   "candidate": "ルカ 10:15 のは受動の裁き表現としてこの語義の中に含む",
+   "strong": "G2597",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 12 の蓄えた財産のみ",
+   "strong": "G18",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 15:22 ののみ",
+   "strong": "G4413",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 15:25 のみ",
+   "strong": "G4245",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 16:17 の律法の一画のみ",
+   "strong": "G4098",
+   "sense": "5",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 18:12 のもここ",
+   "strong": "G4521",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 19 の銀行への預け金",
+   "strong": "G5087",
+   "sense": "7",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 19:21",
+   "strong": "G142",
+   "sense": "5",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 1:42",
+   "strong": "G2590",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 21:24 の",
+   "strong": "G4750",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 21:35",
+   "strong": "G4383",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 21:5 の美しい石のみ",
+   "strong": "G2570",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 24:21 のみ",
+   "strong": "G71",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 24:38",
+   "strong": "G305",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 4:17 のみ",
+   "strong": "G5117",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "ルカ 6:37",
+   "strong": "G630",
+   "sense": "4",
+   "source": "def"
+  },
+  {
    "candidate": "ルカ12:46",
    "strong": "G1371",
    "sense": "1",
@@ -10701,6 +10521,42 @@
    "candidate": "ロマ13:7 で",
    "strong": "G5401",
    "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "ローマ 12:19 の",
+   "strong": "G5117",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ローマ 14:5 のみ",
+   "strong": "G2919",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "ローマ 15:12",
+   "strong": "G756",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ローマ 1:17",
+   "strong": "G1342",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "ローマ 8:28 のもここ",
+   "strong": "G18",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "ローマ 9:22",
+   "strong": "G5342",
+   "sense": "6",
    "source": "def"
   },
   {
@@ -16016,6 +15872,126 @@
   {
    "candidate": "使命や役目のために選び出す",
    "strong": "G1586",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 10:28 の異邦人と交わることのみ",
+   "strong": "G4334",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 10:32-33",
+   "strong": "G3992",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 15:26 の命を賭ける場合",
+   "strong": "G3860",
+   "sense": "5",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 16:29",
+   "strong": "G5457",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 17:18 のみ",
+   "strong": "G1140",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 17:26",
+   "strong": "G4383",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 19 の市民集会",
+   "strong": "G1577",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 19:38 のみ",
+   "strong": "G71",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 1:25 のユダの",
+   "strong": "G5117",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 1:26 のみ",
+   "strong": "G4098",
+   "sense": "6",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 20 の待ち受ける場合",
+   "strong": "G3306",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 20:15 のを含む",
+   "strong": "G2087",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 22:16 ののみ",
+   "strong": "G3195",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 25:16 の弁明する機会",
+   "strong": "G5117",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 27:12 の港の向きのみ",
+   "strong": "G991",
+   "sense": "5",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 27:41 の浅瀬を含む",
+   "strong": "G5117",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 2:30",
+   "strong": "G2590",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 2:46",
+   "strong": "G740",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 7:23",
+   "strong": "G305",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "使徒 7:38 の荒野の会衆と",
+   "strong": "G1577",
    "sense": "2",
    "source": "def"
   },
@@ -53349,6 +53325,30 @@
    "candidate": "黙示18:2 では",
    "strong": "G5438",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "黙示録 14 の刈り入れ",
+   "strong": "G906",
+   "sense": "5",
+   "source": "def"
+  },
+  {
+   "candidate": "黙示録 17:5 の",
+   "strong": "G3384",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "黙示録 18:13 の商品目録で",
+   "strong": "G4983",
+   "sense": "5",
+   "source": "def"
+  },
+  {
+   "candidate": "黙示録 6:12 の程度の用法",
+   "strong": "G3650",
+   "sense": "2",
    "source": "def"
   },
   {
