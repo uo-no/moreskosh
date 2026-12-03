@@ -583,3 +583,24 @@ Change Type：`BUG`（iOS の印刷経路だけ）。枠の中の組版、ペー
 - 語ページ：日本語 63 語に注記、EN/ES/SV と対象外の日本語 4,737 語には無い。スポットチェック ROM 3:25（G2435・G4388）、1TH 4:4（G4632・G2932）、MAT 11:12（G973・G726・G971）の文言、G1253 ROM 14:1 の双方向。ブラウザで注記が表示される（L4）。
 - /pdf（ブラウザ）：ROM 3:25＝2行、1TH 4:4＝2行、MAT 11:12＝3行、ROM 1:1＝0行。単語 G2435（代表例 ROM 3:25）＝1行、G726（代表例が MAT 11:12 でない）＝0行。プレビュー（ページ組）と段組の HTML の行数が一致。
 - 既存スイート：`check-booklet-parity`・`check-ngsd-pdf-sample`・`check-pdf-quota`・`check-tokens`・`check-igsd-unassigned`・`check-browser-selector-contract`・`verify-pdf-page`・`verify-pdf-quota` は PASS。従来から落ちている7件（`check-index-styles`・`check-search-tool-styles`・`verify-apparatus`・`verify-apparatus-ja`・`verify-evidence-notes`・`verify-layer3-information`・`verify-mobile-fix`）は変更前と同じく FAIL。ほかに `verify-regression`・`verify-search-phrase-auto`・`verify-search-redesign`・`verify-t51` は localhost:8765 のサーバーと外部の通信を前提とし、この環境では変更前も同じく FAIL（読む画面・検索画面の検証で、本変更の対象外）。
+
+## 両候補に「理由」を付けて公開する（キュー #491、2026-12-03）
+
+#488 の両候補表示に、項目（語義）ごとの「理由」（日本語、63 件・凍結テキスト）を加えた。理由本文はキューの凍結テキストのまま（一字も変えない）。割り当て・両候補の対象範囲・EN/ES/SV は変えない。
+
+### データ
+
+- 生成器 `scripts/build-igsd-divided.cjs` に `REASONS`（[Strong, 語義, 見出し語, 理由]）を埋め込み、`divided.json` の各項目に `reason: { ja }` を持たせる（`readings` と同じく言語別のキーで持てる形）。`LIST` と 1 対 1 で対応しなければ停止し、見出し語が語義ファイルと食い違っても停止する。
+- 同時に G1383 語義1 の JA ラベルを「試し・試された真正さ」→「試み・試された真正さ」（正本 `lemmas/G1383.json`）、両候補の読みを「試し／試された真正さ」→「試み／試された真正さ」（`LIST`）に変えた。派生物は既存の生成手順で作り直した：`build-igsd-index.cjs`（`index.json`）→ `build-igsd-reverse.cjs`（`reverse-ja.json`：並び順のみ）→ `build-igsd-divided.cjs` → `build-static-pages.cjs`（`words/ja/word/G1383` の説明・ラベル・注記）。冊子の索引（`build-booklet-data.cjs --check`）・冊子サンプルの parity は変化なし。定義文（def）の『試し』は指示の範囲外のため変えていない。
+
+### 表示（日本語面のみ）
+
+- 語ページ：競合の注記の直後に `<p class="sp-note sp-reason">理由：…</p>`。理由は項目単位なので、各語義の用例の並びの中で項目ごとに最初の注記の直後に1回だけ出す（複数箇所の項目で同じ文を繰り返さない）。語義参照型は両側の語義にそれぞれ1回。計 66 個（読み型 60＋語義参照型 3×2）。
+- /pdf 冊子：「読みが分かれる」の行の直後に `<p class="rl dvr"><span class="k">理由</span>…</p>`（`.rl` なのでページ組では独立した最小単位）。箇所モード・単語モードとも、競合の行が出るときだけ出る。
+
+### 検証（`tests/browser/verify-divided.cjs` を拡張：ALL PASS）
+
+- 全 63 項目に `reason.ja`（ja のみ）。G1383 のラベル（divided・index）と読みが「試み」。
+- 語ページ：理由 66 個、EN/ES/SV に無い、すべて注記の直後。G2435・G4388（ROM 3:25）、G973・G726・G971（MAT 11:12）、G1383 の理由が凍結テキストと一致。G1253 は両側。
+- /pdf（ブラウザ）：ROM 3:25・1TH 4:4・MAT 11:12・単語 G2435 で、各「読みが分かれる」の直後に理由の行（段組の HTML とプレビューで同数）。ROM 1:1・単語 G726 は 0。スクリーンショットで目視確認（ROM 3:25・MAT 11:12 の語ページと冊子）。
+- 既存スイート：#488 と同じ PASS 群は PASS、既知の失敗 7 件とローカルサーバー依存の 4 件は変更前と同じく FAIL。

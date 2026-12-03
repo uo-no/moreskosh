@@ -9,6 +9,8 @@
  *    語義参照型の双方向（G1253：語義2 に「語義1…とも読める」、語義1 に「語義2に割り当て。こちらでも読める」）
  * 3. /pdf（ブラウザ）：箇所 ROM 3:25・1TH 4:4・MAT 11:12 の冊子に、該当する見出し語の数だけ「読みが分かれる」の行が出る。
  *    単語 G2435（代表例が ROM 3:25）に出て、G726（代表例が対象でない）には出ない。対象の無い箇所（ROM 1:1）には出ない
+ * 4. 理由（キュー #491）：全 63 項目に reason.ja。語ページ（日本語のみ）では各語義の用例の並びで項目ごとに1回、競合の注記の直後に
+ *    「理由：…」。/pdf では「読みが分かれる」の各行の直後に「理由」の行（同じ数）。G1383 のラベル・読みが「試み」にそろう
  *
  * 実行：node tests/browser/verify-divided.cjs [--shots <dir>]（--shots があればスクリーンショットを書く）
  */
@@ -41,6 +43,13 @@ ok(DV.entries.filter((e) => e.kind === 'sense').length === 3, '語義参照型 3
 const sm = readJson(path.join(PUB, 'assets/data/igsd/sense-map-gi.json'));
 ok(vids.every((v) => sm[String(DV.tokens[v].gi)] === `${DV.tokens[v].strong}:${DV.tokens[v].sense}`), '全トークンの割り当て（sense-map-gi）が項目の語義と一致');
 ok(DV.entries.every((e) => e.refs.every((r) => e.tokens.some((v) => DV.tokens[v].ref === r))), '全項目の全箇所に対象トークンがある');
+/* #491 理由 */
+ok(DV.entries.every((e) => e.reason && typeof e.reason.ja === 'string' && e.reason.ja.length > 20 && Object.keys(e.reason).join() === 'ja'), '全 63 項目に理由（reason.ja のみ）');
+const R = (s, sid) => DV.entries.find((e) => e.strong === s && e.sense === sid).reason.ja;
+ok(R('G2435', '2').startsWith('ἱλαστήριον は LXX では贖罪所（契約の箱の蓋）を指す語で、') && R('G2435', '2').endsWith('「宥めの供え物・手段」の読みを支える。'), 'G2435 語義2 の理由の文言');
+const g1383 = DV.entries.find((e) => e.strong === 'G1383');
+const idx1383 = readJson(path.join(PUB, 'assets/data/igsd/index.json')).find((e) => e.strong === 'G1383').senses.find((x) => String(x.id) === '1');
+ok(g1383.label === '試み・試された真正さ' && idx1383.label === '試み・試された真正さ' && g1383.readings.map((r) => r.ja).join('／') === '試み／試された真正さ', `G1383 語義1 のラベル・読みが「試み」（${g1383.label}・${idx1383.label}・${g1383.readings.map((r) => r.ja).join('／')}）`);
 
 /* ───────── 2. 単語ページ ───────── */
 const strongs = [...new Set(DV.entries.map((e) => e.strong))];
@@ -62,6 +71,7 @@ const SPOT = [
   ['G973', 'マタイ 11:12', '（読みが分かれる：「力ずくで奪う者」／「熱心に攻め入る者」）'],
   ['G726', 'マタイ 11:12', '（読みが分かれる：激しく奪う（否定的）／力をもって進む（肯定的））'],
   ['G971', 'マタイ 11:12', '（読みが分かれる：中動の読み／受動の読み）'],
+  ['G1383', 'ヤコブ 1:3', '（読みが分かれる：試み／試された真正さ）'],
 ];
 for (const [s, ref, want] of SPOT) { const got = exWith(page('ja', s), ref); ok(got.length === 1 && got[0] === want, `${s} ${ref}：${got.join(' | ') || '（なし）'}`); }
 const g1253 = page('ja', 'G1253');
@@ -71,6 +81,21 @@ ok(got1253.length === 2 && got1253.includes('（語義1「見分け・識別」�
 const noteCount = strongs.reduce((n, s) => n + (page('ja', s).match(/sp-divided/g) || []).length, 0);
 const wantNotes = DV.entries.reduce((n, e) => n + new Set(e.tokens.map((v) => DV.tokens[v].ref)).size * (e.kind === 'sense' ? 2 : 1), 0);
 ok(noteCount === wantNotes, `日本語の語ページの注記の総数 ${noteCount}（期待 ${wantNotes}）`);
+/* #491：理由は語義の用例の並びごとに項目1回（読み型は1、語義参照型は両側で2）。注記の直後に置く */
+const reasonCount = strongs.reduce((n, s) => n + (page('ja', s).match(/class="sp-note sp-reason"/g) || []).length, 0);
+const wantReasons = DV.entries.reduce((n, e) => n + (e.kind === 'sense' ? 2 : 1), 0);
+ok(reasonCount === wantReasons, `日本語の語ページの理由の総数 ${reasonCount}（期待 ${wantReasons}）`);
+ok(['en', 'es', 'sv'].every((l) => strongs.every((s) => !page(l, s).includes('sp-reason'))), 'EN/ES/SV の語ページには理由が無い');
+const reasonsIn = (html) => [...html.matchAll(/<p class="sp-note sp-divided">[^<]*<\/p><p class="sp-note sp-reason">理由：([^<]*)<\/p>/g)].map((x) => x[1]);
+const decode = (x) => x.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const allAfterNote = strongs.every((s) => { const h = page('ja', s); return reasonsIn(h).length === (h.match(/class="sp-note sp-reason"/g) || []).length; });
+ok(allAfterNote, '理由はすべて競合の注記の直後');
+for (const [s, sid] of [['G2435', '2'], ['G4388', '2'], ['G973', '1'], ['G726', '1'], ['G971', '1'], ['G1383', '1']]) {
+  const got = reasonsIn(page('ja', s)).map(decode);
+  ok(got.length === 1 && got[0] === R(s, sid), `${s} 語義${sid} の語ページの理由が凍結テキストと一致`);
+}
+const g1253r = reasonsIn(g1253).map(decode);
+ok(g1253r.length === 2 && g1253r.every((x) => x === R('G1253', '2')), 'G1253（語義参照型）は両側に理由');
 
 /* ───────── 3. /pdf（ブラウザ） ───────── */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.tsv': 'text/tab-separated-values; charset=utf-8', '.webmanifest': 'application/manifest+json' };
@@ -124,13 +149,25 @@ function serve() {
       await pg.waitForFunction(() => !!window.__pdfMetrics || !document.getElementById('pdf-error').hidden, null, { timeout: 180000, polling: 250 });
       await pg.waitForFunction(() => { const f = document.querySelector('iframe'); return f && f.contentDocument && f.contentDocument.querySelector('header.cv'); }, null, { timeout: 60000 });
       /* プレビュー（印刷と同じページ組）に出ている行。組版部品の出力（段組の HTML）とも数が一致すること */
-      const { lines, flowN } = await pg.evaluate(() => ({
-        lines: [...document.querySelector('iframe').contentDocument.querySelectorAll('p.dv')].map((p) => p.textContent),
-        flowN: ((window.__pdfFlow && window.__pdfFlow()) || '').split('<p class="rl dv">').length - 1,
-      }));
+      const { lines, flowN, pairs, flowR } = await pg.evaluate(() => {
+        const doc = document.querySelector('iframe').contentDocument;
+        const flow = (window.__pdfFlow && window.__pdfFlow()) || '';
+        return {
+          lines: [...doc.querySelectorAll('p.dv')].map((p) => p.textContent),
+          flowN: flow.split('<p class="rl dv">').length - 1,
+          flowR: flow.split('<p class="rl dvr">').length - 1,
+          /* #491：理由の行（直前の「読みが分かれる」の行と対にする。ページの境目で分かれても文書順で並ぶ） */
+          pairs: [...doc.querySelectorAll('p.dv, p.dvr')].map((p) => ({ dv: p.classList.contains('dv'), t: p.textContent })),
+        };
+      });
       ok(flowN === lines.length, `/pdf ${label}：段組の HTML の行数 ${flowN} = プレビューの行数 ${lines.length}`);
       const okAll = lines.length === want.length && want.every((w) => lines.some((l) => l.endsWith(w)));
       ok(okAll, `/pdf ${label}：${lines.join(' | ') || '（なし）'}`);
+      /* #491：各「読みが分かれる」の直後に、その項目の理由（凍結テキスト）が1行 */
+      const wantR = want.map((w) => { const e = DV.entries.find((x) => (x.axis ? `（${x.axis}）` : '') + (x.readings || []).map((r) => r.ja).join('／') === w); return e ? e.reason.ja : null; });
+      const okR = flowR === lines.length && pairs.length === lines.length * 2 && pairs.every((p, i) => p.dv === (i % 2 === 0))
+        && pairs.filter((p) => !p.dv).every((p) => p.t.startsWith('理由') && wantR.includes(p.t.slice(2)));
+      ok(okR, `/pdf ${label}：理由の行 ${flowR}（${pairs.filter((p) => !p.dv).map((p) => p.t.slice(2, 22) + '…').join(' | ') || 'なし'}）`);
       if (SHOTS && lines.length) {
         const fr = await (await pg.$('iframe')).contentFrame();
         const el = await fr.$('p.dv');
