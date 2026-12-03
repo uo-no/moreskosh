@@ -4,7 +4,7 @@
  <desc id="desc">白背景に、ChatGPT風の線幅比率を参考にした黒い線で描いた開いた本と、その下に続く二本の曲線。</desc>
  <g class="layer">
   <title>Layer 1</title>
-  <rect fill="#FFFFFF" height="1280" id="svg_1" rx="212" width="1280"/>
+  <rect fill="#FFFFFF" height="1280" id="svg_1" width="1280"/>
   <g fill="none" id="svg_2" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="50">
    <title>100</title>
    <path d="m154,690l96,-310c104,-51 204,-73 273,-41c48,22 87,54 117,91l0,309c-73,-59 -133,-87 -202,-99c-99,-17 -193,30 -284,50z" id="svg_3"/>
@@ -13,6 +13,6 @@
    <path d="m282,842c100,-34 183,-28 258,19c41,26 70,55 100,67c30,-12 59,-41 100,-67c75,-47 158,-53 258,-19" id="svg_6"/>
   </g>
  </g>
- <path d="M 64 1000 L 1216 1000 L 1216 1068 A 212 212 0 0 1 1004 1280 L 276 1280 A 212 212 0 0 1 64 1068 Z" fill="#1E5B3A"/>
+ <rect x="0" y="1000" width="1280" height="280" fill="#1E5B3A"/>
  <text x="640" y="1196" font-family="Arial, Helvetica, sans-serif" font-size="168" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="12">PDF</text>
 </svg>
