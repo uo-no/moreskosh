@@ -8415,6 +8415,13 @@
     "count": 2
    }
   ],
+  "cycle of life": [
+   {
+    "strong": "G1078",
+    "sense": "4",
+    "count": 1
+   }
+  ],
   "cymbal": [
    {
     "strong": "G2950",
@@ -22355,15 +22362,13 @@
   ],
   "natural": [
    {
-    "strong": "G5446",
-    "sense": "1",
-    "count": 2
-   }
-  ],
-  "natural, cycle of life": [
-   {
     "strong": "G1078",
     "sense": "3",
+    "count": 1
+   },
+   {
+    "strong": "G5446",
+    "sense": "1",
     "count": 2
    }
   ],
@@ -62032,7 +62037,7 @@
    "to cut straight"
   ],
   "cycle": [
-   "natural, cycle of life"
+   "cycle of life"
   ],
   "dagger-bearing": [
    "dagger-bearing assassin"
@@ -66901,8 +66906,8 @@
    "a cubit added to life or stature",
    "book of life",
    "conduct life",
+   "cycle of life",
    "give life",
-   "natural, cycle of life",
    "of daily life",
    "receive life",
    "source of life",
@@ -68113,9 +68118,6 @@
   "natural": [
    "of the soul, natural",
    "without natural affection"
-  ],
-  "natural,": [
-   "natural, cycle of life"
   ],
   "nature": [
    "of like nature"

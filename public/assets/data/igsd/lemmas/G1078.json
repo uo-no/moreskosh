@@ -42,20 +42,37 @@
   },
   {
    "id": "3",
-   "label": "生まれながらの・生の巡り",
-   "label_en": "natural, cycle of life",
-   "label_es": "natural, curso de la vida",
-   "label_sv": "naturlig, livets kretslopp",
-   "def": "生まれつきの（顔）、生命の車輪（巡り）。『生まれつきの顔』『生存の車輪を燃やし』。",
-   "def_en": "The face one was born with; the wheel (course) of life: “his natural face”, “setting on fire the wheel of life”.",
-   "def_es": "El rostro con que se nació; la rueda (el curso) de la existencia: «su rostro natural», «inflama la rueda de la creación».",
-   "def_sv": "Det medfödda ansiktet; tillvarons hjul (kretslopp): ”sitt eget ansikte som det är av födseln”, ”sätter livets hjul i brand”.",
+   "label": "生まれつき",
+   "label_en": "natural",
+   "label_es": "natural",
+   "label_sv": "naturlig",
+   "def": "生まれつきの（顔）。『生まれつきの顔』。",
+   "def_en": "The face one was born with: \"his natural face\".",
+   "def_es": "El rostro con que se nació: «su rostro natural».",
+   "def_sv": "Det medfödda ansiktet: \"sitt eget ansikte som det är av födseln\".",
    "layers": {
-    "nt": 2,
+    "nt": 1,
     "lxx": "none",
     "fathers": "none"
    },
-   "note": "ヤコブ1:23・3:6。解釈（生まれつき／生の巡り）は決定しない。語義1との境界は連続的。LXX・教父の代表例では確認していない。"
+   "note": "ヤコブ1:23。"
+  },
+  {
+   "id": "4",
+   "label": "生の巡り",
+   "label_en": "cycle of life",
+   "label_es": "curso de la vida",
+   "label_sv": "livets kretslopp",
+   "def": "生命の車輪（巡り）、生涯の流れ。『生存の車輪を燃やし』。",
+   "def_en": "The wheel (course) of life: \"setting on fire the wheel of life\".",
+   "def_es": "La rueda (el curso) de la existencia: «inflama la rueda de la creación».",
+   "def_sv": "Tillvarons hjul (kretslopp): \"sätter livets hjul i brand\".",
+   "layers": {
+    "nt": 1,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "ヤコブ3:6。"
   }
  ],
  "idioms": [],
@@ -64,7 +81,7 @@
   "n40001018006": "1",
   "n42001014011": "1",
   "n59001023017": "3",
-  "n59003006026": "3"
+  "n59003006026": "4"
  },
  "unresolved": [],
  "layer_notes": "語義区分は用法（誕生／系図／ヤコブ書の用法）による。"

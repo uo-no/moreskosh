@@ -35276,6 +35276,13 @@
     "count": 3
    }
   ],
+  "livets kretslopp": [
+   {
+    "strong": "G1078",
+    "sense": "4",
+    "count": 1
+   }
+  ],
   "livets källa": [
    {
     "strong": "G4077",
@@ -38408,15 +38415,13 @@
   ],
   "naturlig": [
    {
-    "strong": "G5446",
-    "sense": "1",
-    "count": 2
-   }
-  ],
-  "naturlig, livets kretslopp": [
-   {
     "strong": "G1078",
     "sense": "3",
+    "count": 1
+   },
+   {
+    "strong": "G5446",
+    "sense": "1",
     "count": 2
    }
   ],
@@ -64877,7 +64882,7 @@
    "vara kraftlös"
   ],
   "kretslopp": [
-   "naturlig, livets kretslopp"
+   "livets kretslopp"
   ],
   "krig": [
    "att strida, att föra krig"
@@ -65479,8 +65484,8 @@
   ],
   "livets": [
    "livets bok",
-   "livets källa",
-   "naturlig, livets kretslopp"
+   "livets kretslopp",
+   "livets källa"
   ],
   "ljud": [
    "att tala, att ge ljud",
@@ -66505,9 +66510,6 @@
   ],
   "naturlig": [
    "själisk, naturlig"
-  ],
-  "naturlig,": [
-   "naturlig, livets kretslopp"
   ],
   "ned": [
    "att brytas ned",
