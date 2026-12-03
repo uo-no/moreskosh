@@ -1554,7 +1554,7 @@
    "source": "def"
   },
   {
-   "candidate": "あるいは前に立つこと",
+   "candidate": "あるいは前に立つ",
    "strong": "G3936",
    "sense": "1",
    "source": "def"
@@ -1602,7 +1602,7 @@
    "source": "def"
   },
   {
-   "candidate": "あるいは恵みを授けること",
+   "candidate": "あるいは恵みを授ける",
    "strong": "G2127",
    "sense": "1",
    "source": "def"
@@ -1836,7 +1836,7 @@
    "source": "def"
   },
   {
-   "candidate": "ある人をある状態や役目にすること",
+   "candidate": "ある人をある状態や役目にする",
    "strong": "G4160",
    "sense": "3",
    "source": "def"
@@ -3114,7 +3114,7 @@
    "source": "def"
   },
   {
-   "candidate": "ことを示すこと",
+   "candidate": "ことを示す",
    "strong": "G2258",
    "sense": "3",
    "source": "def"
@@ -3882,7 +3882,7 @@
    "source": "def"
   },
   {
-   "candidate": "すなわち異邦人を指す",
+   "candidate": "すなわち異邦人",
    "strong": "G203",
    "sense": "2",
    "source": "def"
@@ -5484,7 +5484,7 @@
    "source": "def"
   },
   {
-   "candidate": "とりわけ宣教や弟子形成の場で伝達される福音のメッセージを指す",
+   "candidate": "とりわけ宣教や弟子形成の場で伝達される福音のメッセージ",
    "strong": "G3056",
    "sense": "2",
    "source": "def"
@@ -5544,7 +5544,7 @@
    "source": "def"
   },
   {
-   "candidate": "と名づけること",
+   "candidate": "と名づける",
    "strong": "G3004",
    "sense": "2",
    "source": "def"
@@ -7332,12 +7332,6 @@
    "source": "def"
   },
   {
-   "candidate": "ほめたたえること",
-   "strong": "G2127",
-   "sense": "2",
-   "source": "def"
-  },
-  {
    "candidate": "ほら穴",
    "strong": "G4693",
    "sense": "1",
@@ -7494,7 +7488,7 @@
    "source": "def"
   },
   {
-   "candidate": "またその宣告を受けて義とされること",
+   "candidate": "またその宣告を受けて義とされる",
    "strong": "G1344",
    "sense": "1",
    "source": "def"
@@ -7620,7 +7614,7 @@
    "source": "def"
   },
   {
-   "candidate": "またそれを喜びとすること",
+   "candidate": "またそれを喜びとする",
    "strong": "G2744",
    "sense": "2",
    "source": "def"
@@ -7644,7 +7638,7 @@
    "source": "def"
   },
   {
-   "candidate": "またはそこに到達すること",
+   "candidate": "またはそこに到達する",
    "strong": "G1096",
    "sense": "4",
    "source": "def"
@@ -7668,7 +7662,7 @@
    "source": "def"
   },
   {
-   "candidate": "またはそれを受けること",
+   "candidate": "またはそれを受ける",
    "strong": "G907",
    "sense": "1",
    "source": "def"
@@ -7704,7 +7698,7 @@
    "source": "def"
   },
   {
-   "candidate": "または初めて現れること",
+   "candidate": "または初めて現れる",
    "strong": "G1096",
    "sense": "3",
    "source": "def"
@@ -7782,7 +7776,7 @@
    "source": "def"
   },
   {
-   "candidate": "または物が誰かの所有になること",
+   "candidate": "または物が誰かの所有になる",
    "strong": "G1096",
    "sense": "5",
    "source": "def"
@@ -7950,7 +7944,7 @@
    "source": "def"
   },
   {
-   "candidate": "また受身でその祝福を受けること",
+   "candidate": "また受身でその祝福を受ける",
    "strong": "G2127",
    "sense": "1",
    "source": "def"
@@ -7962,7 +7956,7 @@
    "source": "def"
   },
   {
-   "candidate": "また回復させること",
+   "candidate": "また回復させる",
    "strong": "G2323",
    "sense": "1",
    "source": "def"
@@ -8022,7 +8016,7 @@
    "source": "def"
   },
   {
-   "candidate": "また治ること",
+   "candidate": "また治る",
    "strong": "G2390",
    "sense": "1",
    "source": "def"
@@ -8088,7 +8082,7 @@
    "source": "def"
   },
   {
-   "candidate": "また解釈の中でと同定すること",
+   "candidate": "また解釈の中でと同定する",
    "strong": "G2258",
    "sense": "4",
    "source": "def"
@@ -8307,12 +8301,6 @@
    "candidate": "むさぼる者",
    "strong": "G4123",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "むしばむこと",
-   "strong": "G5315",
-   "sense": "2",
    "source": "def"
   },
   {
@@ -8930,6 +8918,12 @@
   {
    "candidate": "を表す",
    "strong": "G2258",
+   "sense": "5",
+   "source": "def"
+  },
+  {
+   "candidate": "を表す",
+   "strong": "G2258",
    "sense": "6",
    "source": "def"
   },
@@ -8937,12 +8931,6 @@
    "candidate": "を表す",
    "strong": "G3371",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "を表すこと",
-   "strong": "G2258",
-   "sense": "5",
    "source": "def"
   },
   {
@@ -10500,7 +10488,7 @@
    "source": "def"
   },
   {
-   "candidate": "ユダヤ人が祈るために集まる場所を指す",
+   "candidate": "ユダヤ人が祈るために集まる場所",
    "strong": "G4335",
    "sense": "2",
    "source": "def"
@@ -12996,7 +12984,7 @@
    "source": "def"
   },
   {
-   "candidate": "人々が散ること",
+   "candidate": "人々が散る",
    "strong": "G3089",
    "sense": "5",
    "source": "def"
@@ -13032,7 +13020,7 @@
    "source": "def"
   },
   {
-   "candidate": "人々の間に広がって及ぶこと",
+   "candidate": "人々の間に広がって及ぶ",
    "strong": "G1330",
    "sense": "4",
    "source": "def"
@@ -13188,7 +13176,7 @@
    "source": "def"
   },
   {
-   "candidate": "人が回復すること",
+   "candidate": "人が回復する",
    "strong": "G2323",
    "sense": "1",
    "source": "def"
@@ -13236,7 +13224,7 @@
    "source": "def"
   },
   {
-   "candidate": "人が王のように満ち足りて振る舞うこと",
+   "candidate": "人が王のように満ち足りて振る舞う",
    "strong": "G936",
    "sense": "3",
    "source": "def"
@@ -13308,7 +13296,7 @@
    "source": "def"
   },
   {
-   "candidate": "人として生まれること",
+   "candidate": "人として生まれる",
    "strong": "G1080",
    "sense": "2",
    "source": "def"
@@ -13974,7 +13962,7 @@
    "source": "def"
   },
   {
-   "candidate": "人の間を通り抜けること",
+   "candidate": "人の間を通り抜ける",
    "strong": "G1330",
    "sense": "1",
    "source": "def"
@@ -14196,7 +14184,7 @@
    "source": "def"
   },
   {
-   "candidate": "人を〜とみなすこと",
+   "candidate": "人を〜とみなす",
    "strong": "G2192",
    "sense": "6",
    "source": "def"
@@ -15222,7 +15210,7 @@
    "source": "def"
   },
   {
-   "candidate": "代価として渡すこと",
+   "candidate": "代価として渡す",
    "strong": "G1325",
    "sense": "3",
    "source": "def"
@@ -15426,12 +15414,6 @@
    "source": "def"
   },
   {
-   "candidate": "任命すること",
-   "strong": "G4160",
-   "sense": "3",
-   "source": "def"
-  },
-  {
    "candidate": "任意の一つを指す",
    "strong": "G3956",
    "sense": "3",
@@ -15555,12 +15537,6 @@
    "candidate": "会議",
    "strong": "G4892",
    "sense": "2",
-   "source": "def"
-  },
-  {
-   "candidate": "伝えること",
-   "strong": "G3004",
-   "sense": "1",
    "source": "def"
   },
   {
@@ -16920,12 +16896,6 @@
    "source": "def"
   },
   {
-   "candidate": "備えること",
-   "strong": "G4160",
-   "sense": "2",
-   "source": "def"
-  },
-  {
    "candidate": "傲慢な砦",
    "strong": "G5313",
    "sense": "1",
@@ -16950,7 +16920,7 @@
    "source": "def"
   },
   {
-   "candidate": "傷を癒すこと",
+   "candidate": "傷を癒す",
    "strong": "G2390",
    "sense": "1",
    "source": "def"
@@ -17025,12 +16995,6 @@
    "candidate": "働き人を送り出す",
    "strong": "G1544",
    "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "働くこと",
-   "strong": "G2038",
-   "sense": "1",
    "source": "def"
   },
   {
@@ -17431,14 +17395,14 @@
   },
   {
    "candidate": "入る道",
-   "strong": "G4318",
-   "sense": "1",
+   "strong": "G2374",
+   "sense": "2",
    "source": "def"
   },
   {
-   "candidate": "入る道を指す",
-   "strong": "G2374",
-   "sense": "2",
+   "candidate": "入る道",
+   "strong": "G4318",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -18132,12 +18096,6 @@
    "source": "def"
   },
   {
-   "candidate": "出かけること",
-   "strong": "G1330",
-   "sense": "3",
-   "source": "def"
-  },
-  {
    "candidate": "出くわす",
    "strong": "G4045",
    "sense": "1",
@@ -18168,7 +18126,7 @@
    "source": "def"
   },
   {
-   "candidate": "出来事がある場所または状況に位置すること",
+   "candidate": "出来事がある場所または状況に位置する",
    "strong": "G1096",
    "sense": "4",
    "source": "def"
@@ -18222,7 +18180,7 @@
    "source": "def"
   },
   {
-   "candidate": "出来事や人のことを知らせとして聞き知ること",
+   "candidate": "出来事や人のことを知らせとして聞き知る",
    "strong": "G191",
    "sense": "2",
    "source": "def"
@@ -18306,7 +18264,7 @@
    "source": "def"
   },
   {
-   "candidate": "分かち前を持つこと",
+   "candidate": "分かち前を持つ",
    "strong": "G2192",
    "sense": "3",
    "source": "def"
@@ -18426,7 +18384,7 @@
    "source": "def"
   },
   {
-   "candidate": "分野を指す",
+   "candidate": "分野",
    "strong": "G3313",
    "sense": "8",
    "source": "def"
@@ -18630,7 +18588,7 @@
    "source": "def"
   },
   {
-   "candidate": "到来するものが間近に迫ること",
+   "candidate": "到来するものが間近に迫る",
    "strong": "G1448",
    "sense": "3",
    "source": "def"
@@ -18644,12 +18602,6 @@
   {
    "candidate": "到着してとどまる",
    "strong": "G2186",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "到着すること",
-   "strong": "G2064",
    "sense": "1",
    "source": "def"
   },
@@ -19506,12 +19458,6 @@
    "source": "def"
   },
   {
-   "candidate": "務めを指す",
-   "strong": "G5532",
-   "sense": "3",
-   "source": "def"
-  },
-  {
    "candidate": "務めを果たす",
    "strong": "G1247",
    "sense": "2",
@@ -19962,7 +19908,7 @@
    "source": "def"
   },
   {
-   "candidate": "原理を指す",
+   "candidate": "原理",
    "strong": "G4747",
    "sense": "2",
    "source": "def"
@@ -20310,7 +20256,7 @@
    "source": "def"
   },
   {
-   "candidate": "受け入れて従うこと",
+   "candidate": "受け入れて従う",
    "strong": "G191",
    "sense": "3",
    "source": "def"
@@ -21744,7 +21690,7 @@
    "source": "def"
   },
   {
-   "candidate": "命などを授けること",
+   "candidate": "命などを授ける",
    "strong": "G1325",
    "sense": "2",
    "source": "def"
@@ -22110,7 +22056,7 @@
    "source": "def"
   },
   {
-   "candidate": "善悪などを実際に行うこと",
+   "candidate": "善悪などを実際に行う",
    "strong": "G2038",
    "sense": "2",
    "source": "def"
@@ -23334,7 +23280,7 @@
    "source": "def"
   },
   {
-   "candidate": "声が存在するようになること",
+   "candidate": "声が存在するようになる",
    "strong": "G1096",
    "sense": "3",
    "source": "def"
@@ -23370,7 +23316,7 @@
    "source": "def"
   },
   {
-   "candidate": "声や涙をもって泣くこと",
+   "candidate": "声や涙をもって泣く",
    "strong": "G2799",
    "sense": "1",
    "source": "def"
@@ -24108,7 +24054,7 @@
    "source": "def"
   },
   {
-   "candidate": "天の存在を指す",
+   "candidate": "天の存在",
    "strong": "G1391",
    "sense": "4",
    "source": "def"
@@ -25104,7 +25050,7 @@
    "source": "def"
   },
   {
-   "candidate": "宗教的清めのために体または器物を水で洗うこと",
+   "candidate": "宗教的清めのために体または器物を水で洗う",
    "strong": "G907",
    "sense": "4",
    "source": "def"
@@ -25242,7 +25188,7 @@
    "source": "def"
   },
   {
-   "candidate": "実や利益を生み出すこと",
+   "candidate": "実や利益を生み出す",
    "strong": "G4160",
    "sense": "4",
    "source": "def"
@@ -26010,7 +25956,7 @@
    "source": "def"
   },
   {
-   "candidate": "封じたものを解くこと",
+   "candidate": "封じたものを解く",
    "strong": "G3089",
    "sense": "1",
    "source": "def"
@@ -27042,7 +26988,7 @@
    "source": "def"
   },
   {
-   "candidate": "年少者を指す",
+   "candidate": "年少者",
    "strong": "G3816",
    "sense": "1",
    "source": "def"
@@ -27276,12 +27222,6 @@
    "source": "def"
   },
   {
-   "candidate": "廃すること",
-   "strong": "G3089",
-   "sense": "3",
-   "source": "def"
-  },
-  {
    "candidate": "廃れさせる",
    "strong": "G3822",
    "sense": "2",
@@ -27444,7 +27384,7 @@
    "source": "def"
   },
   {
-   "candidate": "引用文脈でと呼ばれる存在を指す",
+   "candidate": "引用文脈でと呼ばれる存在",
    "strong": "G2316",
    "sense": "2",
    "source": "def"
@@ -27786,7 +27726,7 @@
    "source": "def"
   },
   {
-   "candidate": "役割に移ること",
+   "candidate": "役割に移る",
    "strong": "G1096",
    "sense": "2",
    "source": "def"
@@ -28188,7 +28128,7 @@
    "source": "def"
   },
   {
-   "candidate": "御国などがやって来ること",
+   "candidate": "御国などがやって来る",
    "strong": "G2064",
    "sense": "2",
    "source": "def"
@@ -28410,7 +28350,7 @@
    "source": "def"
   },
   {
-   "candidate": "心の中に入れること",
+   "candidate": "心の中に入れる",
    "strong": "G1325",
    "sense": "5",
    "source": "def"
@@ -28590,7 +28530,7 @@
    "source": "def"
   },
   {
-   "candidate": "心身の在り方として持つこと",
+   "candidate": "心身の在り方として持つ",
    "strong": "G2192",
    "sense": "4",
    "source": "def"
@@ -29202,7 +29142,7 @@
    "source": "def"
   },
   {
-   "candidate": "恵みを経験すること",
+   "candidate": "恵みを経験する",
    "strong": "G3958",
    "sense": "4",
    "source": "def"
@@ -29382,7 +29322,7 @@
    "source": "def"
   },
   {
-   "candidate": "悪へと誘うこと",
+   "candidate": "悪へと誘う",
    "strong": "G3985",
    "sense": "3",
    "source": "def"
@@ -30672,7 +30612,7 @@
    "source": "def"
   },
   {
-   "candidate": "拘留から人や存在を解き放つこと",
+   "candidate": "拘留から人や存在を解き放つ",
    "strong": "G3089",
    "sense": "2",
    "source": "def"
@@ -30774,7 +30714,7 @@
    "source": "def"
   },
   {
-   "candidate": "持ち物などについて誇ること",
+   "candidate": "持ち物などについて誇る",
    "strong": "G2744",
    "sense": "1",
    "source": "def"
@@ -30918,7 +30858,7 @@
    "source": "def"
   },
   {
-   "candidate": "捕らえて保持すること",
+   "candidate": "捕らえて保持する",
    "strong": "G2192",
    "sense": "2",
    "source": "def"
@@ -31113,12 +31053,6 @@
    "candidate": "掲示",
    "strong": "G5102",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "提供すること",
-   "strong": "G3936",
-   "sense": "4",
    "source": "def"
   },
   {
@@ -32160,7 +32094,7 @@
    "source": "def"
   },
   {
-   "candidate": "文字を書くこと",
+   "candidate": "文字を書く",
    "strong": "G1125",
    "sense": "1",
    "source": "def"
@@ -32679,12 +32613,6 @@
    "candidate": "昇天",
    "strong": "G354",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "明るみに出ること",
-   "strong": "G2064",
-   "sense": "3",
    "source": "def"
   },
   {
@@ -33576,13 +33504,13 @@
    "source": "def"
   },
   {
-   "candidate": "期間を過ごすこと",
+   "candidate": "期間を過ごす",
    "strong": "G4160",
    "sense": "5",
    "source": "def"
   },
   {
-   "candidate": "木が実を結ぶこと",
+   "candidate": "木が実を結ぶ",
    "strong": "G4160",
    "sense": "4",
    "source": "def"
@@ -33678,7 +33606,7 @@
    "source": "def"
   },
   {
-   "candidate": "本人の言い分を聞くこと",
+   "candidate": "本人の言い分を聞く",
    "strong": "G191",
    "sense": "6",
    "source": "def"
@@ -34650,7 +34578,7 @@
    "source": "def"
   },
   {
-   "candidate": "死から人を助け出すこと",
+   "candidate": "死から人を助け出す",
    "strong": "G4982",
    "sense": "2",
    "source": "def"
@@ -35514,7 +35442,7 @@
    "source": "def"
   },
   {
-   "candidate": "水を用いる宗教的儀式として洗礼を施すこと",
+   "candidate": "水を用いる宗教的儀式として洗礼を施す",
    "strong": "G907",
    "sense": "1",
    "source": "def"
@@ -35892,7 +35820,7 @@
    "source": "def"
   },
   {
-   "candidate": "法的関係によって誰かに属すること",
+   "candidate": "法的関係によって誰かに属する",
    "strong": "G1096",
    "sense": "5",
    "source": "def"
@@ -37404,7 +37332,7 @@
    "source": "def"
   },
   {
-   "candidate": "物に近づくこと",
+   "candidate": "物に近づく",
    "strong": "G1448",
    "sense": "1",
    "source": "def"
@@ -37470,7 +37398,7 @@
    "source": "def"
   },
   {
-   "candidate": "物や人を相手に手渡すこと",
+   "candidate": "物や人を相手に手渡す",
    "strong": "G1325",
    "sense": "1",
    "source": "def"
@@ -37530,7 +37458,7 @@
    "source": "def"
   },
   {
-   "candidate": "物を手に受け取ること",
+   "candidate": "物を手に受け取る",
    "strong": "G1209",
    "sense": "3",
    "source": "def"
@@ -37590,7 +37518,7 @@
    "source": "def"
   },
   {
-   "candidate": "物事についてを表すこと",
+   "candidate": "物事についてを表す",
    "strong": "G2192",
    "sense": "9",
    "source": "def"
@@ -37896,7 +37824,7 @@
    "source": "def"
   },
   {
-   "candidate": "状況が発生したり成就したりすること",
+   "candidate": "状況が発生したり成就したりする",
    "strong": "G1096",
    "sense": "1",
    "source": "def"
@@ -37923,12 +37851,6 @@
    "candidate": "独身",
    "strong": "G3932",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "献げること",
-   "strong": "G3936",
-   "sense": "2",
    "source": "def"
   },
   {
@@ -38346,12 +38268,6 @@
    "source": "def"
   },
   {
-   "candidate": "生きていること",
-   "strong": "G1127",
-   "sense": "3",
-   "source": "def"
-  },
-  {
    "candidate": "生きているもの",
    "strong": "G2226",
    "sense": "1",
@@ -38370,7 +38286,7 @@
    "source": "def"
   },
   {
-   "candidate": "生き方を転じること",
+   "candidate": "生き方を転じる",
    "strong": "G1994",
    "sense": "3",
    "source": "def"
@@ -38658,7 +38574,7 @@
    "source": "def"
   },
   {
-   "candidate": "町々を次々に巡ること",
+   "candidate": "町々を次々に巡る",
    "strong": "G1330",
    "sense": "2",
    "source": "def"
@@ -39006,7 +38922,7 @@
    "source": "def"
   },
   {
-   "candidate": "病気や身体的苦しみから回復させること",
+   "candidate": "病気や身体的苦しみから回復させる",
    "strong": "G4982",
    "sense": "3",
    "source": "def"
@@ -39282,7 +39198,7 @@
    "source": "def"
   },
   {
-   "candidate": "目で見て認めること",
+   "candidate": "目で見て認める",
    "strong": "G3708",
    "sense": "1",
    "source": "def"
@@ -39996,12 +39912,6 @@
    "source": "def"
   },
   {
-   "candidate": "知ること",
-   "strong": "G3708",
-   "sense": "2",
-   "source": "def"
-  },
-  {
    "candidate": "知性を開く",
    "strong": "G1272",
    "sense": "2",
@@ -40026,7 +39936,7 @@
    "source": "def"
   },
   {
-   "candidate": "知恵の正しさが明らかにされること",
+   "candidate": "知恵の正しさが明らかにされる",
    "strong": "G1344",
    "sense": "2",
    "source": "def"
@@ -40248,7 +40158,7 @@
    "source": "def"
   },
   {
-   "candidate": "確信と喜びをもって誇ること",
+   "candidate": "確信と喜びをもって誇る",
    "strong": "G2744",
    "sense": "2",
    "source": "def"
@@ -40728,7 +40638,7 @@
    "source": "def"
   },
   {
-   "candidate": "神が祈りや願いを聞き届けること",
+   "candidate": "神が祈りや願いを聞き届ける",
    "strong": "G191",
    "sense": "5",
    "source": "def"
@@ -40947,12 +40857,6 @@
    "candidate": "神に祈る",
    "strong": "G2172",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "神に近づくこと",
-   "strong": "G1448",
-   "sense": "2",
    "source": "def"
   },
   {
@@ -41484,7 +41388,7 @@
    "source": "def"
   },
   {
-   "candidate": "神の計画や必然として決まっていること",
+   "candidate": "神の計画や必然として決まっている",
    "strong": "G1163",
    "sense": "1",
    "source": "def"
@@ -43686,7 +43590,7 @@
    "source": "def"
   },
   {
-   "candidate": "罪や死に支配される人間全体を指す",
+   "candidate": "罪や死に支配される人間全体",
    "strong": "G4983",
    "sense": "2",
    "source": "def"
@@ -43704,7 +43608,7 @@
    "source": "def"
   },
   {
-   "candidate": "罪や霊的滅びから人を救い出すこと",
+   "candidate": "罪や霊的滅びから人を救い出す",
    "strong": "G4982",
    "sense": "1",
    "source": "def"
@@ -44460,7 +44364,7 @@
    "source": "def"
   },
   {
-   "candidate": "聞いた内容を理解すること",
+   "candidate": "聞いた内容を理解する",
    "strong": "G191",
    "sense": "4",
    "source": "def"
@@ -45072,7 +44976,7 @@
    "source": "def"
   },
   {
-   "candidate": "自分のものとして所有すること",
+   "candidate": "自分のものとして所有する",
    "strong": "G2192",
    "sense": "1",
    "source": "def"
@@ -45126,7 +45030,7 @@
    "source": "def"
   },
   {
-   "candidate": "自分の命や自分自身を差し出すこと",
+   "candidate": "自分の命や自分自身を差し出す",
    "strong": "G1325",
    "sense": "4",
    "source": "def"
@@ -45386,12 +45290,6 @@
   {
    "candidate": "自慢",
    "strong": "G2746",
-   "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "自慢すること",
-   "strong": "G2744",
    "sense": "1",
    "source": "def"
   },
@@ -45864,7 +45762,7 @@
    "source": "def"
   },
   {
-   "candidate": "苦難などを被ること",
+   "candidate": "苦難などを被る",
    "strong": "G3958",
    "sense": "1",
    "source": "def"
@@ -46038,7 +45936,7 @@
    "source": "def"
   },
   {
-   "candidate": "蒔いたものを刈る＝行いの結果を受けること",
+   "candidate": "蒔いたものを刈る＝行いの結果を受ける",
    "strong": "G2325",
    "sense": "2",
    "source": "def"
@@ -47460,7 +47358,7 @@
    "source": "def"
   },
   {
-   "candidate": "言葉が耳に入ること",
+   "candidate": "言葉が耳に入る",
    "strong": "G191",
    "sense": "1",
    "source": "def"
@@ -47658,7 +47556,7 @@
    "source": "def"
   },
   {
-   "candidate": "訪問すること",
+   "candidate": "訪問する",
    "strong": "G3708",
    "sense": "5",
    "source": "def"
@@ -47952,7 +47850,7 @@
    "source": "def"
   },
   {
-   "candidate": "詰所を指す",
+   "candidate": "詰所",
    "strong": "G5438",
    "sense": "3",
    "source": "def"
@@ -48000,7 +47898,7 @@
    "source": "def"
   },
   {
-   "candidate": "話の文脈で登場する特定または不特定の人物を指す",
+   "candidate": "話の文脈で登場する特定または不特定の人物",
    "strong": "G444",
    "sense": "2",
    "source": "def"
@@ -49980,12 +49878,6 @@
    "source": "def"
   },
   {
-   "candidate": "連れ戻すこと",
-   "strong": "G1994",
-   "sense": "4",
-   "source": "def"
-  },
-  {
    "candidate": "連れ立って旅する",
    "strong": "G4922",
    "sense": "1",
@@ -50355,12 +50247,6 @@
    "candidate": "違いを見分けて区別する",
    "strong": "G1252",
    "sense": "1",
-   "source": "def"
-  },
-  {
-   "candidate": "違反に当たること",
-   "strong": "G264",
-   "sense": "3",
    "source": "def"
   },
   {
@@ -51366,12 +51252,6 @@
    "source": "def"
   },
   {
-   "candidate": "関税を指す",
-   "strong": "G5056",
-   "sense": "6",
-   "source": "def"
-  },
-  {
    "candidate": "闇夜",
    "strong": "G4653",
    "sense": "1",
@@ -51750,7 +51630,7 @@
    "source": "def"
   },
   {
-   "candidate": "離さず持ち続けること",
+   "candidate": "離さず持ち続ける",
    "strong": "G2192",
    "sense": "5",
    "source": "def"
@@ -51834,7 +51714,7 @@
    "source": "def"
   },
   {
-   "candidate": "雨などを生み出すこと",
+   "candidate": "雨などを生み出す",
    "strong": "G1325",
    "sense": "6",
    "source": "def"
@@ -51936,7 +51816,7 @@
    "source": "def"
   },
   {
-   "candidate": "霊の導きなどによって拘束されていること",
+   "candidate": "霊の導きなどによって拘束されている",
    "strong": "G1210",
    "sense": "3",
    "source": "def"
@@ -53394,7 +53274,7 @@
    "source": "def"
   },
   {
-   "candidate": "鶏が鳴くこと",
+   "candidate": "鶏が鳴く",
    "strong": "G5455",
    "sense": "2",
    "source": "def"
