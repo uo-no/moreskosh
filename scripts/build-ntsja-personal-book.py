@@ -19,8 +19,11 @@ build-ntsja-personal-book.py — NTSJA Personal Book 試作用 .docx（中核482
   docs/samples/ntsja-personal-book/NTSJA-core482-pb.docx（--out で変更可）
 
 .docx の構造（Logos Personal Books の Lexicon 型の作法）:
-  - 見出し行（Heading 1）: [[@Headword +el:<lemma>]] [[@GreekStrongs:<G番号>]] <lemma>（<G番号>）
-      G番号はファイルの代表 Strong（`strong`）。
+  - 見出し行（Heading 1）: [[@Headword +el:<lemma>]] [[@GreekStrongs:<G番号>]]… <lemma>（<代表G番号>）
+      代表 G番号はファイルの代表 Strong（`strong`）。複数の Strong 番号を束ねる語は、
+      代表番号に続けて `strongs` リストの残りの番号も（リストの順で）すべて
+      [[@GreekStrongs:<番号>]] マイルストーンとして並べる（2026-12-03 仕様変更）。
+      表示される見出し文字列は <lemma>（<代表G番号>）のまま。
   - 本文（Normal）: 語義ごとに 1 段落。「<番号>. <label（JA）> <def（JA）>」の後に用例箇所を添える。
       用例箇所は assignments（トークン ID → 語義 ID）から節単位で重複を除き、正典順に並べる。
       11 件以上は先頭 10 件＋「他 ◯件」。リンク化はしない（プレーンテキスト）。
@@ -92,6 +95,9 @@ def load_core():
     for d in core:
         if not re.fullmatch(r'G\d+', d.get('strong', '')):
             stop(f'代表 Strong が想定外: {d.get("strong")}')
+        for g in d.get('strongs', []):
+            if not re.fullmatch(r'G\d+', g):
+                stop(f'{d["strong"]}: strongs の番号が想定外: {g}')
     core.sort(key=lambda d: int(d['strong'][1:]))
     return core
 
@@ -124,9 +130,19 @@ def refs_text(refs):
     return '、'.join(refs[:REF_LIMIT]) + f'、他 {len(refs) - REF_LIMIT}件'
 
 
+def strong_numbers(lemma):
+    """代表番号を先頭に、strongs リストの残りをリストの順で（重複なし）"""
+    nums = [lemma['strong']]
+    for g in lemma.get('strongs', []):
+        if g not in nums:
+            nums.append(g)
+    return nums
+
+
 def heading_text(lemma):
     lem, g = lemma['lemma'], lemma['strong']
-    return f'[[@Headword +el:{lem}]] [[@GreekStrongs:{g}]] {lem}（{g}）'
+    milestones = ' '.join(f'[[@GreekStrongs:{n}]]' for n in strong_numbers(lemma))
+    return f'[[@Headword +el:{lem}]] {milestones} {lem}（{g}）'
 
 
 def sense_text(n, sense, refs):
@@ -149,10 +165,13 @@ def build(core, book_names):
     cp.modified = FIXED_DT
     cp.revision = 1
 
-    stats = {'lemmas': 0, 'senses': 0, 'headings': 0}
+    stats = {'lemmas': 0, 'senses': 0, 'headings': 0, 'strong_milestones': 0, 'multi_strong': 0}
     for lemma in core:
         doc.add_paragraph(heading_text(lemma), style='Heading 1')
         stats['headings'] += 1
+        n_strong = len(strong_numbers(lemma))
+        stats['strong_milestones'] += n_strong
+        stats['multi_strong'] += n_strong > 1
         stats['lemmas'] += 1
         refs = sense_refs(lemma, book_names)
         for n, sense in enumerate(lemma['senses'], 1):
@@ -191,6 +210,7 @@ def main():
     print(f'レンマ数: {stats["lemmas"]}')
     print(f'総語義数: {stats["senses"]}')
     print(f'見出し行数（終端の隠し見出しを除く）: {stats["headings"]}')
+    print(f'GreekStrongs マイルストーン総数: {stats["strong_milestones"]}（複数番号を束ねる語: {stats["multi_strong"]}）')
     print(f'出力: {os.path.relpath(args.out, ROOT)}')
 
 
