@@ -3882,7 +3882,7 @@
    "source": "def"
   },
   {
-   "candidate": "すなわち異邦人を指す",
+   "candidate": "すなわち異邦人",
    "strong": "G203",
    "sense": "2",
    "source": "def"
@@ -13224,7 +13224,7 @@
    "source": "def"
   },
   {
-   "candidate": "人が王のように満ち足りて振る舞うこと",
+   "candidate": "人が王のように満ち足りて振る舞う",
    "strong": "G936",
    "sense": "3",
    "source": "def"
@@ -38268,12 +38268,6 @@
    "source": "def"
   },
   {
-   "candidate": "生きていること",
-   "strong": "G1127",
-   "sense": "3",
-   "source": "def"
-  },
-  {
    "candidate": "生きているもの",
    "strong": "G2226",
    "sense": "1",
@@ -45942,7 +45936,7 @@
    "source": "def"
   },
   {
-   "candidate": "蒔いたものを刈る＝行いの結果を受けること",
+   "candidate": "蒔いたものを刈る＝行いの結果を受ける",
    "strong": "G2325",
    "sense": "2",
    "source": "def"
