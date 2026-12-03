@@ -15,7 +15,7 @@
    "def_en": "Acting in general. To do what was commanded, what is good, what is evil. To do God's will, to do the word, etc.",
    "def_es": "Actuar en general. Hacer lo que se mandó, lo bueno, lo malo. Hacer la voluntad de Dios, hacer la palabra, etc.",
    "def_sv": "Att handla i allmänhet. Att göra det som befalldes, det goda, det onda. Att göra Guds vilja, att göra ordet o.s.v.",
-   "note": "MAT 5:19、MAT 7:12、ACT 9:36（善い行い）、1CO 11:25（これを行いなさい）。"
+   "note": "マタイ 5:19、マタイ 7:12、使徒 9:36（善い行い）、Ⅰコリント 11:25（これを行いなさい）。"
   },
   {
    "id": "2",
@@ -27,7 +27,7 @@
    "def_en": "To form, build, or prepare things. Includes God's creation.",
    "def_es": "Dar forma, construir o preparar cosas. Incluye la creación de Dios.",
    "def_sv": "Att forma, bygga eller bereda ting. Inbegriper Guds skapelse.",
-   "note": "MAT 19:4（造った方）、MAT 17:4（小屋を造る）、ACT 4:24（天と地を造った方）、JHN 14:23（住まいを設ける）。"
+   "note": "マタイ 19:4（造った方）、マタイ 17:4（小屋を造る）、使徒 4:24（天と地を造った方）、ヨハネ 14:23（住まいを設ける）。"
   },
   {
    "id": "3",
@@ -39,7 +39,7 @@
    "def_en": "To put a person into a state or role; to appoint.",
    "def_es": "Poner a una persona en un estado o función; constituir.",
    "def_sv": "Att sätta en person i ett tillstånd eller en roll; att utse.",
-   "note": "MAT 4:19（人間をとる漁師にする）、MAT 5:32、MRK 3:14（十二人を任じる）、ACT 2:36（主とし、キリストとした）。"
+   "note": "マタイ 4:19（人間をとる漁師にする）、マタイ 5:32、マルコ 3:14（十二人を任じる）、使徒 2:36（主とし、キリストとした）。"
   },
   {
    "id": "4",
@@ -51,7 +51,7 @@
    "def_en": "A tree bearing fruit. Figuratively, producing fruit or profit.",
    "def_es": "Un árbol que da fruto. En sentido figurado, producir fruto o provecho.",
    "def_sv": "Ett träd som bär frukt. Bildligt: att bära frukt eller vinst.",
-   "note": "MAT 3:8・3:10、MAT 7:17、LUK 19:18（ミナが五ミナを生んだ）。"
+   "note": "マタイ 3:8・3:10、マタイ 7:17、ルカ 19:18（ミナが五ミナを生んだ）。"
   },
   {
    "id": "5",
@@ -59,11 +59,11 @@
    "label_en": "to spend (time)",
    "label_es": "pasar (tiempo)",
    "label_sv": "att tillbringa (tid)",
-   "def": "時を過ごす。期間を過ごす（JAS 4:13 のみ）。",
+   "def": "時を過ごす。期間を過ごす（ヤコブ 4:13 のみ）。",
    "def_en": "To pass a period of time (only JAS 4:13).",
    "def_es": "Pasar un período de tiempo (solo JAS 4:13).",
    "def_sv": "Att tillbringa en tidsperiod (endast JAS 4:13).",
-   "note": "JAS 4:13（一年を過ごす）。"
+   "note": "ヤコブ 4:13（一年を過ごす）。"
   }
  ],
  "idioms": [

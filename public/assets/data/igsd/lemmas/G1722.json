@@ -15,7 +15,7 @@
    "def_en": "Expresses being inside or around a place, thing, or person: \"in, at, among.\" Includes within the heart or body. Takes the dative.",
    "def_es": "Expresa estar dentro de un lugar, cosa o persona, o a su alrededor: «en, entre». Incluye dentro del corazón o del cuerpo. Lleva dativo.",
    "def_sv": "Uttrycker att vara inuti eller omkring en plats, sak eller person: ”i, vid, bland”. Inbegriper inom hjärtat eller kroppen. Tar dativ.",
-   "note": "MAT 2:2（家の中で）、LUK 7:37（町で）、MAT 5:28（心の中で）。書物の中（ACT 7:42）もここ。"
+   "note": "マタイ 2:2（家の中で）、ルカ 7:37（町で）、マタイ 5:28（心の中で）。書物の中（使徒 7:42）もここ。"
   },
   {
    "id": "2",
@@ -27,7 +27,7 @@
    "def_en": "Expresses within a time or at a point of time: \"on the day of, during, when.\" Takes the dative.",
    "def_es": "Expresa dentro de un tiempo o en un punto del tiempo: «en el día de, durante, cuando». Lleva dativo.",
    "def_sv": "Uttrycker inom en tid eller vid en tidpunkt: ”på dagen då, under, när”. Tar dativ.",
-   "note": "MAT 3:1（そのころ）、MAT 7:22（その日に）、JHN 1:1（初めに）。"
+   "note": "マタイ 3:1（そのころ）、マタイ 7:22（その日に）、ヨハネ 1:1（初めに）。"
   },
   {
    "id": "3",
@@ -39,7 +39,7 @@
    "def_en": "Expresses the sphere of union with Christ, the Lord, or the Spirit: \"in Christ.\" Includes the object toward which faith, confession, and boasting are directed. Takes the dative.",
    "def_es": "Expresa el ámbito de la unión con Cristo, el Señor o el Espíritu: «en Cristo». Incluye el objeto hacia el que se dirigen la fe, la confesión y la jactancia. Lleva dativo.",
    "def_sv": "Uttrycker sfären för förening med Kristus, Herren eller Anden: ”i Kristus”. Inbegriper föremålet för tro, bekännelse och berömmelse. Tar dativ.",
-   "note": "ROM 3:24（キリスト・イエスにあって）、JHN 15:4（私に留まれ）、ROM 8:9（霊にあって）、MAT 10:32（私の内に告白する）。"
+   "note": "ローマ 3:24（キリスト・イエスにあって）、ヨハネ 15:4（私に留まれ）、ローマ 8:9（霊にあって）、マタイ 10:32（私の内に告白する）。"
   },
   {
    "id": "4",
@@ -51,7 +51,7 @@
    "def_en": "Expresses acting with an instrument or power: \"with, by.\" Includes the object of an oath. Takes the dative.",
    "def_es": "Expresa actuar con un instrumento o poder: «con, por». Incluye el objeto de un juramento. Lleva dativo.",
    "def_sv": "Uttrycker att handla med ett redskap eller en kraft: ”med, genom”. Inbegriper föremålet för en ed. Tar dativ.",
-   "note": "MAT 3:11（水をもって洗礼を授ける）、MAT 9:34（悪霊どもの頭によって）、MAT 5:34（天にかけて誓う）。"
+   "note": "マタイ 3:11（水をもって洗礼を授ける）、マタイ 9:34（悪霊どもの頭によって）、マタイ 5:34（天にかけて誓う）。"
   },
   {
    "id": "5",
@@ -63,7 +63,7 @@
    "def_en": "Expresses being in a state or mode: \"in a state of, in the manner of, secretly, quickly.\" Takes the dative.",
    "def_es": "Expresa estar en un estado o modo: «en estado de, a la manera de, en secreto, con rapidez». Lleva dativo.",
    "def_sv": "Uttrycker att vara i ett tillstånd eller en form: ”i ett tillstånd av, på det sättet att, i hemlighet, snabbt”. Tar dativ.",
-   "note": "JHN 12:35（暗闇の中を歩く）、MAT 6:4（密かに）、LUK 18:8（速やかに）、PHP 2:6（神の姿の内に）。"
+   "note": "ヨハネ 12:35（暗闇の中を歩く）、マタイ 6:4（密かに）、ルカ 18:8（速やかに）、ピリピ 2:6（神の姿の内に）。"
   },
   {
    "id": "6",
@@ -75,7 +75,7 @@
    "def_en": "Expresses a reaction (especially stumbling) arising because of a person or matter. Takes the dative.",
    "def_es": "Expresa una reacción (especialmente tropezar) que surge a causa de una persona o asunto. Lleva dativo.",
    "def_sv": "Uttrycker en reaktion (särskilt att stupa) som uppstår på grund av en person eller sak. Tar dativ.",
-   "note": "MAT 11:6（私につまずかない者）、MAT 13:57（イエスにつまずいた）、MAT 6:7（言葉数が多いために）。"
+   "note": "マタイ 11:6（私につまずかない者）、マタイ 13:57（イエスにつまずいた）、マタイ 6:7（言葉数が多いために）。"
   },
   {
    "id": "7",
@@ -87,7 +87,7 @@
    "def_en": "The fixed form ἐν τῷ followed by an infinitive, meaning \"while doing, when doing.\" Takes the dative.",
    "def_es": "La forma fija ἐν τῷ seguida de infinitivo, con el sentido «mientras hace, cuando hace». Lleva dativo.",
    "def_sv": "Den fasta formen ἐν τῷ följd av en infinitiv, med betydelsen ”medan man gör, när man gör”. Tar dativ.",
-   "note": "MAT 13:4（種を蒔いている間に）、MAT 27:12（訴えられているときに）、HEB 3:12。"
+   "note": "マタイ 13:4（種を蒔いている間に）、マタイ 27:12（訴えられているときに）、ヘブル 3:12。"
   }
  ],
  "idioms": [

@@ -15,7 +15,7 @@
    "def_en": "Being or going with a person or thing. Includes God being with and helping. Takes a genitive noun.",
    "def_es": "Estar o ir con una persona o cosa. Incluye Dios que está con alguien y lo ayuda. Lleva un sustantivo en genitivo.",
    "def_sv": "Att vara eller gå med en person eller sak. Inbegriper att Gud är med och hjälper. Tar substantiv i genitiv.",
-   "note": "MAT 1:23（インマヌエル＝神は我々と共に）、MRK 1:13（野の獣と共に）、ACT 10:38（神が彼と共にいた）。"
+   "note": "マタイ 1:23（インマヌエル＝神は我々と共に）、マルコ 1:13（野の獣と共に）、使徒 10:38（神が彼と共にいた）。"
   },
   {
    "id": "2",
@@ -27,7 +27,7 @@
    "def_en": "Being accompanied by manner or attendant things such as joy, thanksgiving, oath, power. Takes the genitive.",
    "def_es": "Estar acompañado de modo o de cosas concomitantes como alegría, acción de gracias, juramento, poder. Lleva genitivo.",
    "def_sv": "Att åtföljas av sätt eller medföljande ting som glädje, tacksägelse, ed, kraft. Tar genitiv.",
-   "note": "MAT 13:20（喜びをもって＝喜んで）、1TI 4:4（感謝をもって）、MAT 24:30（力と栄光を伴って）。"
+   "note": "マタイ 13:20（喜びをもって＝喜んで）、Ⅰテモテ 4:4（感謝をもって）、マタイ 24:30（力と栄光を伴って）。"
   },
   {
    "id": "3",
@@ -39,7 +39,7 @@
    "def_en": "Dealings with another party: conversation, negotiation, accounts, strife. Referring to an opponent in battle, can also mean \"against.\"",
    "def_es": "Trato con otra parte: conversación, negociación, cuentas, disputa. Referido a un adversario en la batalla, puede significar también «contra».",
    "def_sv": "Samröre med en annan part: samtal, förhandling, räkenskap, strid. Om en motståndare i strid kan det också betyda ”mot”.",
-   "note": "REV 17:1（私に語りかけた）、1CO 6:6（兄弟同士の訴え）、REV 12:7（竜と戦う）。"
+   "note": "黙示録 17:1（私に語りかけた）、Ⅰコリント 6:6（兄弟同士の訴え）、黙示録 12:7（竜と戦う）。"
   },
   {
    "id": "4",
@@ -51,7 +51,7 @@
    "def_en": "Temporal succession: \"after,\" \"afterward.\" Takes an accusative noun.",
    "def_es": "Sucesión temporal: «después de», «luego». Lleva un sustantivo en acusativo.",
    "def_sv": "Tidsföljd: ”efter”, ”därefter”. Tar substantiv i ackusativ.",
-   "note": "MAT 17:1（六日の後）、MAT 24:29（苦難の後）、REV 4:1（その後で）。"
+   "note": "マタイ 17:1（六日の後）、マタイ 24:29（苦難の後）、黙示録 4:1（その後で）。"
   },
   {
    "id": "5",
@@ -59,11 +59,11 @@
    "label_en": "behind",
    "label_es": "detrás de",
    "label_sv": "bakom",
-   "def": "〜の後ろに。場所的な後方。第二の幕の後ろに（HEB 9:3 のみ）。",
+   "def": "〜の後ろに。場所的な後方。第二の幕の後ろに（ヘブル 9:3 のみ）。",
    "def_en": "Spatial rear. Only \"behind the second curtain\" (HEB 9:3).",
    "def_es": "Parte posterior en el espacio. Solo «detrás del segundo velo» (HEB 9:3).",
    "def_sv": "Rumsligt bakom. Endast ”bakom den andra förlåten” (HEB 9:3).",
-   "note": "HEB 9:3。"
+   "note": "ヘブル 9:3。"
   }
  ],
  "idioms": [

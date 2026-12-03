@@ -15,7 +15,7 @@
    "def_en": "The basic function of negating a fact. Negates a verb or phrase. οὐκ … ἀλλά is the contrast \"not … but …\"; a double sense such as οὐκ ὀλίγοι expresses \"quite a few\" (litotes). Combined with the future it can also be a strong prohibition.",
    "def_es": "La función básica de negar un hecho. Niega un verbo o una expresión. οὐκ … ἀλλά es el contraste «no … sino …»; un doble sentido como οὐκ ὀλίγοι expresa «bastantes» (litotes). Combinado con el futuro puede ser también una prohibición fuerte.",
    "def_sv": "Den grundläggande funktionen att negera ett faktum. Negerar ett verb eller en fras. οὐκ … ἀλλά är motsatsen ”inte … utan …”; en dubbel mening som οὐκ ὀλίγοι uttrycker ”inte så få” (litotes). I förening med futurum kan det också vara ett starkt förbud.",
-   "note": "MAT 1:25、ROM 1:16（恥としない）、ACT 17:4（少なくない＝かなりの人々）、MAT 4:7（試みてはならない＝二人称未来）。"
+   "note": "マタイ 1:25、ローマ 1:16（恥としない）、使徒 17:4（少なくない＝かなりの人々）、マタイ 4:7（試みてはならない＝二人称未来）。"
   },
   {
    "id": "2",
@@ -27,7 +27,7 @@
    "def_en": "A strong negation doubling μή: \"never, certainly not.\"",
    "def_es": "Una negación fuerte que duplica μή: «jamás, de ninguna manera».",
    "def_sv": "En stark negation som fördubblar μή: ”aldrig, absolut inte”.",
-   "note": "MAT 5:18（決して過ぎ去らない）、MAT 24:35（私の言葉は決して過ぎ去らない）、JHN 10:28（決して滅びない）。"
+   "note": "マタイ 5:18（決して過ぎ去らない）、マタイ 24:35（私の言葉は決して過ぎ去らない）、ヨハネ 10:28（決して滅びない）。"
   },
   {
    "id": "3",
@@ -39,7 +39,7 @@
    "def_en": "A question expecting an affirmative answer: \"isn't it?\" \"didn't you?\"",
    "def_es": "Una pregunta que espera respuesta afirmativa: «¿no es así?», «¿no lo hiciste?».",
    "def_sv": "En fråga som väntar ett jakande svar: ”eller hur?” ”gjorde du inte?”",
-   "note": "MAT 6:26（あなたがたは、はるかに優れているではないか）、MAT 12:3（読んだことがないのか）、ACT 2:7（みなガリラヤ人ではないか）。"
+   "note": "マタイ 6:26（あなたがたは、はるかに優れているではないか）、マタイ 12:3（読んだことがないのか）、使徒 2:7（みなガリラヤ人ではないか）。"
   },
   {
    "id": "4",
@@ -51,7 +51,7 @@
    "def_en": "οὔ standing alone as an answer: \"no.\" Paired with ναί.",
    "def_es": "οὔ como respuesta aislada: «no». Emparejado con ναί.",
    "def_sv": "οὔ ensamt som svar: ”nej”. Parat med ναί.",
-   "note": "JHN 1:21（いいえ）、JHN 21:5（いいえ）、MAT 5:37（ οὒ οὔ ＝いいえ、いいえ）、JHN 7:12（いや、そうではない）。"
+   "note": "ヨハネ 1:21（いいえ）、ヨハネ 21:5（いいえ）、マタイ 5:37（ οὒ οὔ ＝いいえ、いいえ）、ヨハネ 7:12（いや、そうではない）。"
   }
  ],
  "idioms": [

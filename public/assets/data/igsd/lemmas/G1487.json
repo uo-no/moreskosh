@@ -15,7 +15,7 @@
    "def_en": "Introduces a condition: \"if.\" In argument, it can carry the sense \"since it is the case that.\"",
    "def_es": "Introduce una condición: «si». En la argumentación puede tener el matiz «puesto que es así».",
    "def_sv": "Inleder ett villkor: ”om”. I argumentation kan det ha betydelsen ”eftersom det förhåller sig så att”.",
-   "note": "MAT 4:3、MAT 5:29、MAT 6:30（まして）、1TH 4:14。"
+   "note": "マタイ 4:3、マタイ 5:29、マタイ 6:30（まして）、Ⅰテサロニケ 4:14。"
   },
   {
    "id": "2",
@@ -27,7 +27,7 @@
    "def_en": "Expresses an exception in the form εἰ μή: \"unless,\" \"except.\"",
    "def_es": "Expresa una excepción en la forma εἰ μή: «a menos que», «excepto».",
    "def_sv": "Uttrycker ett undantag i formen εἰ μή: ”om inte”, ”utom”.",
-   "note": "MAT 11:27、MAT 5:13、MAT 12:4（祭司でなければ）。"
+   "note": "マタイ 11:27、マタイ 5:13、マタイ 12:4（祭司でなければ）。"
   },
   {
    "id": "3",
@@ -39,7 +39,7 @@
    "def_en": "Introduces an indirect question: \"whether.\"",
    "def_es": "Introduce una pregunta indirecta: «si».",
    "def_sv": "Inleder en indirekt fråga: ”huruvida”.",
-   "note": "MAT 26:63、MAT 27:49（来るかどうか見よう）、MAT 12:10。"
+   "note": "マタイ 26:63、マタイ 27:49（来るかどうか見よう）、マタイ 12:10。"
   },
   {
    "id": "4",
@@ -51,7 +51,7 @@
    "def_en": "Expresses concession in the form εἰ καί: \"even if.\"",
    "def_es": "Expresa concesión en la forma εἰ καί: «aunque».",
    "def_sv": "Uttrycker medgivande i formen εἰ καί: ”även om”.",
-   "note": "MRK 14:29、2CO 4:3 他。"
+   "note": "マルコ 14:29、Ⅱコリント 4:3 他。"
   },
   {
    "id": "5",
@@ -59,11 +59,11 @@
    "label_en": "surely (oath)",
    "label_es": "ciertamente (juramento)",
    "label_sv": "förvisso (ed)",
-   "def": "確かに。ヘブライ語法の誓いの言い方（ εἰ μήν ）。HEB 6:14 のみ。「必ず〜する」。",
+   "def": "確かに。ヘブライ語法の誓いの言い方（ εἰ μήν ）。ヘブル 6:14 のみ。「必ず〜する」。",
    "def_en": "A Hebraic oath formula (εἰ μήν). Only HEB 6:14: \"surely I will …\".",
    "def_es": "Una fórmula hebraica de juramento (εἰ μήν). Solo HEB 6:14: «ciertamente yo …».",
    "def_sv": "En hebreisk edsformel (εἰ μήν). Endast HEB 6:14: ”förvisso skall jag …”.",
-   "note": "HEB 6:14。"
+   "note": "ヘブル 6:14。"
   }
  ],
  "idioms": [

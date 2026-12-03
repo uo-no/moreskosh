@@ -15,7 +15,7 @@
    "def_en": "Movement or direction toward a person or place. Includes drawing near to evening and striking against a stone. Mainly with the accusative.",
    "def_es": "Movimiento o dirección hacia una persona o lugar. Incluye acercarse al atardecer y golpear contra una piedra. Sobre todo con acusativo.",
    "def_sv": "Rörelse eller riktning mot en person eller plats. Inbegriper att det lider mot kväll och att stöta mot en sten. Huvudsakligen med ackusativ.",
-   "note": "MAT 3:5、MRK 6:51、LUK 24:29（夕方に近づいた）、MAT 4:6（足を石に打ちつける）。"
+   "note": "マタイ 3:5、マルコ 6:51、ルカ 24:29（夕方に近づいた）、マタイ 4:6（足を石に打ちつける）。"
   },
   {
    "id": "2",
@@ -27,7 +27,7 @@
    "def_en": "The one toward whom words or attitudes are directed. \"Said to,\" mutual discussion, hostility or familiarity included.",
    "def_es": "Aquel hacia quien se dirigen palabras o actitudes. «Dijo a», conversación mutua, hostilidad o familiaridad incluidas.",
    "def_sv": "Den mot vilken ord eller hållningar riktas. ”Sade till”, ömsesidigt samtal, fientlighet eller förtrogenhet inbegripna.",
-   "note": "LUK 7:40（彼に言った）、MRK 9:10（互いに議論した）、EPH 6:12（相手は〜ではなく）、LUK 23:12（互いに親しくなった）。"
+   "note": "ルカ 7:40（彼に言った）、マルコ 9:10（互いに議論した）、エペソ 6:12（相手は〜ではなく）、ルカ 23:12（互いに親しくなった）。"
   },
   {
    "id": "3",
@@ -39,7 +39,7 @@
    "def_en": "Expresses purpose or consequence, especially πρὸς τό + infinitive (in order to). Includes the object benefited.",
    "def_es": "Expresa propósito o consecuencia, especialmente πρὸς τό + infinitivo (para). Incluye el objeto beneficiado.",
    "def_sv": "Uttrycker syfte eller följd, särskilt πρὸς τό + infinitiv (för att). Inbegriper föremålet som gynnas.",
-   "note": "MAT 5:28、MAT 6:1（見せるために）、LUK 18:1（祈るべきことを）、1TI 4:8（益になる）。"
+   "note": "マタイ 5:28、マタイ 6:1（見せるために）、ルカ 18:1（祈るべきことを）、Ⅰテモテ 4:8（益になる）。"
   },
   {
    "id": "4",
@@ -51,7 +51,7 @@
    "def_en": "Being or staying near. Being with a person, at a door or a root.",
    "def_es": "Estar o permanecer cerca. Estar con una persona, en una puerta o en una raíz.",
    "def_sv": "Att vara eller stanna nära. Att vara hos en person, vid en dörr eller en rot.",
-   "note": "MRK 1:33（戸口のところに）、MAT 3:10（根もとに）、MRK 6:3（私たちと一緒にいる）、JHN 1:1（神と共にいた）。"
+   "note": "マルコ 1:33（戸口のところに）、マタイ 3:10（根もとに）、マルコ 6:3（私たちと一緒にいる）、ヨハネ 1:1（神と共にいた）。"
   },
   {
    "id": "5",
@@ -63,7 +63,7 @@
    "def_en": "In πρὸς καιρόν / ὥραν / ὀλίγον, a short period.",
    "def_es": "En πρὸς καιρόν / ὥραν / ὀλίγον, un período breve.",
    "def_sv": "I πρὸς καιρόν / ὥραν / ὀλίγον, en kort period.",
-   "note": "LUK 8:13（しばらくの間）、JHN 5:35、JAS 4:14（しばらく現れる）。"
+   "note": "ルカ 8:13（しばらくの間）、ヨハネ 5:35、ヤコブ 4:14（しばらく現れる）。"
   },
   {
    "id": "6",
@@ -75,7 +75,7 @@
    "def_en": "Relation or standard: \"regarding,\" \"in light of.\" Includes the Hebrews formula \"said regarding …\".",
    "def_es": "Relación o criterio: «respecto a», «a la luz de». Incluye la fórmula de Hebreos «dijo respecto a …».",
    "def_sv": "Förhållande eller norm: ”angående”, ”i ljuset av”. Inbegriper den hebreiska formeln ”sade angående …”.",
-   "note": "MAT 27:4（私たちに何の関係が）、MAT 19:8（あなたがたの頑なさに照らして）、HEB 1:7、LUK 12:47（意志に沿って）。"
+   "note": "マタイ 27:4（私たちに何の関係が）、マタイ 19:8（あなたがたの頑なさに照らして）、ヘブル 1:7、ルカ 12:47（意志に沿って）。"
   }
  ],
  "idioms": [
