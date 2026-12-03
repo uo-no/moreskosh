@@ -47,6 +47,8 @@
 
   const LINK_HOST = 'moreskosh.com'; // 語ページへのリンク（https://moreskosh.com/ja/word/G…/）
   const LANG = 'ja';
+  /* 表紙の版名（#498。ユーザー決定 2026-12-02）。切り替えはこの1か所だけ（例：第2回以降は「2026年版 第2回」）。サンプル生成器も BookletBuilder.EDITION_JA から読む */
+  const EDITION_JA = '2026年版';
   /* 出典欄の GLAUx の行（ユーザー決定 2026-12-01。文言は指示どおり） */
   const CREDIT_GLAUX = 'LXX・教父の裏づけ判定は GLAUx（Alek Keersmaekers, KU Leuven, CC BY-SA 4.0）のコーパスに基づく';
 
@@ -728,6 +730,7 @@ footer.cr ul { margin: 0; padding-left: 4mm; }
 <dl>
 ${headDl}
 <dt>収録見出し語</dt><dd>${num(list.length)}（うち NTSDB 収録 ${num(ngsdN)}）</dd>
+<dt>版</dt><dd>${esc(EDITION_JA)}</dd>
 <dt>生成日</dt><dd>${esc(DATE)}</dd>
 <dt>語義</dt><dd>NTSDB（New Testament Sense Database）</dd>
 </dl>${HITS && HITS.formLine ? `\n<p class="fline">${HITS.formLine}</p>` : ''}
@@ -789,7 +792,7 @@ ${CREDITS.map((c) => `<li>${esc(c)}</li>`).join('\n')}
       .replace('</style>', extra + '</style>');
   }
 
-  return { plan, render, loose, BookletError, LINK_HOST, POS, withPrintView, CREDIT_GLAUX, CREDIT_JA,
+  return { plan, render, loose, BookletError, LINK_HOST, POS, withPrintView, CREDIT_GLAUX, CREDIT_JA, EDITION_JA,
     /* #482 本文ブロック（サンプル生成器と共用） */
     textUnits, interleave, alignSegs, TX_CSS, TX_HOWTO,
     /* #445 代表例（サンプル生成器・生成スクリプトと共用） */

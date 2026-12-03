@@ -501,6 +501,7 @@ ${SV ? (HITS
 <dt>${SVT.senses}</dt><dd>NTSDB (New Testament Sense Database)</dd>` : `${HITS ? `<dt>検索</dt><dd class="q">${esc(HITS.url)}</dd>
 <dt>ヒット</dt><dd>新約 ${num(rangeTokens.length)}語${HITS.note ? `（${esc(HITS.note)}）` : ''}${HITS.revCount ? `　語義ラベル一致 ${num(HITS.revCount.senses)}語義（${num(HITS.revCount.headwords)}見出し語）` : ''}</dd>` : `<dt>範囲</dt><dd>${esc(rangeJa)}（${num(rangeTokens.length)}語）</dd>`}
 <dt>収録見出し語</dt><dd>${num(list.length)}（うち NTSDB 収録 ${num(ngsdN)}）</dd>
+<dt>版</dt><dd>${esc(BB.EDITION_JA)}</dd>
 <dt>生成日</dt><dd>${esc(DATE)}</dd>
 <dt>語義</dt><dd>NTSDB（New Testament Sense Database）</dd>`}
 </dl>${HITS && HITS.formLine ? `\n<p class="fline">${HITS.formLine}</p>` : ''}
