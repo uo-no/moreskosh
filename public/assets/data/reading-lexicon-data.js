@@ -29,7 +29,7 @@
         version: 3,
         generated: '2026-11-07',
         source: 'bible_data (nt+lxx) + Abbott-Smith/gloss_ja (lexicon-lite) + Phase 1 audit deponent set',
-        entryCount: 5440,
+        entryCount: 5441,
         entries: {
             "grc:G0": { lemmaId: "grc:G0", deponent: false, glosses: ["ラム"] },
             "grc:G1": { lemmaId: "grc:G1", deponent: false, glosses: ["アルファ","否定","強意"] },
@@ -2832,6 +2832,7 @@
             "grc:G3655": { lemmaId: "grc:G3655", deponent: false, glosses: ["豪雨","激しい雨","にわか雨"] },
             "grc:G3656": { lemmaId: "grc:G3656", deponent: false, glosses: ["語る","人と共にいる","交わる","語り合う"] },
             "grc:G3657": { lemmaId: "grc:G3657", deponent: false, glosses: ["交わり","つきあい"] },
+            "grc:G3658": { lemmaId: "grc:G3658", deponent: false, glosses: ["雲"] },
             "grc:G3659": { lemmaId: "grc:G3659", deponent: false, glosses: ["目"] },
             "grc:G366": { lemmaId: "grc:G366", deponent: false, glosses: ["正気に返る","正気に戻る","しらふに返る"] },
             "grc:G3660": { lemmaId: "grc:G3660", deponent: false, glosses: ["誓う","誓って言う"] },
