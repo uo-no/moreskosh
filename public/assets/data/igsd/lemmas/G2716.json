@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "もたらす／生み出す",
+   "label": "もたらす・生み出す",
    "label_en": "to bring about / produce",
    "label_es": "producir / generar",
    "label_sv": "att åstadkomma / framkalla",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "行う／為す（行為・悪事）",
+   "label": "行う・為す（行為・悪事）",
    "label_en": "to do / commit (deeds, wrongs)",
    "label_es": "hacer / cometer (actos, maldades)",
    "label_sv": "att göra / begå (handlingar, onda gärningar)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "成し遂げる／果たす",
+   "label": "成し遂げる・果たす",
    "label_en": "to accomplish / carry out",
    "label_es": "llevar a cabo / cumplir",
    "label_sv": "att fullborda / genomföra",

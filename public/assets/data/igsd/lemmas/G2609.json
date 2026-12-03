@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "連れ降ろす／導き降ろす",
+   "label": "連れ降ろす・導き降ろす",
    "label_en": "to bring down",
    "label_es": "hacer bajar / llevar abajo",
    "label_sv": "att föra ner",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "入港する／舟を陸に着ける",
+   "label": "入港する・舟を陸に着ける",
    "label_en": "to put in / bring to land",
    "label_es": "arribar / sacar la barca a tierra",
    "label_sv": "att lägga till / dra iland",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "手紙／書簡",
+   "label": "手紙・書簡",
    "label_en": "letter / epistle",
    "label_es": "carta / epístola",
    "label_sv": "brev",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "紹介状／委任の手紙",
+   "label": "紹介状・委任の手紙",
    "label_en": "letter of introduction / commission",
    "label_es": "carta de recomendación / de autorización",
    "label_sv": "rekommendationsbrev / fullmaktsbrev",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（比喩としての）手紙",
+   "label": "手紙（比喩としての）",
    "label_en": "letter (as metaphor)",
    "label_es": "carta (en metáfora)",
    "label_sv": "brev (som metafor)",

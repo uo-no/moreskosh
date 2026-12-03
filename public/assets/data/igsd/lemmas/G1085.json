@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "家系／出身（血筋・生まれ）",
+   "label": "家系・出身（血筋・生まれ）",
    "label_en": "descent / origin (lineage, birth)",
    "label_es": "linaje / origen (sangre, nacimiento)",
    "label_sv": "härkomst / ursprung (släkt, födelse)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "民族／種族",
+   "label": "民族・種族",
    "label_en": "people / race",
    "label_es": "pueblo / raza",
    "label_sv": "folk / släkte",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "子孫／血を分けた者",
+   "label": "子孫・血を分けた者",
    "label_en": "offspring / those of the same blood",
    "label_es": "descendencia / los de la misma sangre",
    "label_sv": "avkomma / av samma blod",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "種類／類",
+   "label": "種類・類",
    "label_en": "kind / sort",
    "label_es": "especie / clase",
    "label_sv": "slag / sort",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "欠ける／不足する",
+   "label": "欠ける・不足する",
    "label_en": "to lack / be short of",
    "label_es": "faltar / carecer",
    "label_sv": "att sakna / fattas",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "劣る／届かない",
+   "label": "劣る・届かない",
    "label_en": "to fall short / be inferior",
    "label_es": "quedarse corto / ser inferior",
    "label_sv": "att komma till korta / vara underlägsen",

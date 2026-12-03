@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "示す／証明する",
+   "label": "示す・証明する",
    "label_en": "to demonstrate / prove",
    "label_es": "mostrar / demostrar",
    "label_sv": "att visa / bevisa",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "立つ／成り立つ／保たれる",
+   "label": "立つ・成り立つ・保たれる",
    "label_en": "to stand / consist / hold together",
    "label_es": "subsistir / consistir / mantenerse",
    "label_sv": "att bestå / hållas samman",

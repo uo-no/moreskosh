@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "仲間／同労者（人の）",
+   "label": "仲間・同労者（人の）",
    "label_en": "companion / partner (of persons)",
    "label_es": "compañero / socio (de personas)",
    "label_sv": "kamrat / delägare (om människor)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "あずかる者／分かち合う者",
+   "label": "あずかる者・分かち合う者",
    "label_en": "sharer / partaker",
    "label_es": "partícipe / el que comparte",
    "label_sv": "delaktig / medintressent",

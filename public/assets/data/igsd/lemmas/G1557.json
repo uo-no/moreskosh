@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "報復／罰（悪に対する）",
+   "label": "報復・罰（悪に対する）",
    "label_en": "vengeance / punishment (for evil)",
    "label_es": "venganza / castigo (del mal)",
    "label_sv": "vedergällning / straff (för det onda)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "正しい裁き／申し立ての救済",
+   "label": "正しい裁き・申し立ての救済",
    "label_en": "just judgment / vindication",
    "label_es": "justa sentencia / vindicación",
    "label_sv": "rättvis dom / upprättelse",

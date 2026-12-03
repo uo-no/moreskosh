@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "幻／ビジョン",
+   "label": "幻・ビジョン",
    "label_en": "vision",
    "label_es": "visión",
    "label_sv": "syn / vision",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "光景／見えるもの",
+   "label": "光景・見えるもの",
    "label_en": "sight / spectacle",
    "label_es": "espectáculo / lo que se ve",
    "label_sv": "anblick / det som syns",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "みこころ／御心にかなうこと（神の）",
+   "label": "みこころ・御心にかなうこと（神の）",
    "label_en": "good pleasure / will (of God)",
    "label_es": "beneplácito / voluntad (de Dios)",
    "label_sv": "välbehag / vilja (Guds)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "善意／願い（人の）",
+   "label": "善意・願い（人の）",
    "label_en": "goodwill / desire (human)",
    "label_es": "buena voluntad / deseo (humano)",
    "label_sv": "god vilja / önskan (människors)",

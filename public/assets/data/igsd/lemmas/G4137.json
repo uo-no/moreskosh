@@ -31,7 +31,7 @@
   },
   {
    "id": "3",
-   "label": "（時・期間が）満ちる",
+   "label": "満ちる（時・期間が）",
    "label_en": "(time / period) is fulfilled",
    "label_es": "cumplirse (el tiempo / el período)",
    "label_sv": "(tid / period) fullbordas",
@@ -55,7 +55,7 @@
   },
   {
    "id": "5",
-   "label": "（預言・律法を）成就する",
+   "label": "成就する（預言・律法を）",
    "label_en": "to fulfill (prophecy / law)",
    "label_es": "cumplir (profecía / ley)",
    "label_sv": "att fullborda (profetia / lag)",

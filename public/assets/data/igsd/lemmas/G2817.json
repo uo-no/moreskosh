@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "遺産／相続財産",
+   "label": "遺産・相続財産",
    "label_en": "inheritance / estate",
    "label_es": "herencia / patrimonio",
    "label_sv": "arv / arvegods",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "相続分／受け継ぐもの（約束・国・救い）",
+   "label": "相続分・受け継ぐもの（約束・国・救い）",
    "label_en": "inheritance (promise, kingdom, salvation)",
    "label_es": "herencia (promesa, reino, salvación)",
    "label_sv": "arvslott (löfte, rike, frälsning)",

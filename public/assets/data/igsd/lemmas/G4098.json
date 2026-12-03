@@ -43,7 +43,7 @@
   },
   {
    "id": "4",
-   "label": "（剣に）倒れる",
+   "label": "倒れる（剣に）",
    "label_en": "to fall (by the sword)",
    "label_es": "caer (a espada)",
    "label_sv": "att falla (för svärd)",
@@ -67,7 +67,7 @@
   },
   {
    "id": "6",
-   "label": "（くじが）当たる",
+   "label": "当たる（くじが）",
    "label_en": "(a lot) falls",
    "label_es": "(la suerte) cae",
    "label_sv": "(en lott) faller",

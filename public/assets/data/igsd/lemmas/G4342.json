@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "専心する／熱心に続ける",
+   "label": "専心する・熱心に続ける",
    "label_en": "to devote oneself / persist",
    "label_es": "dedicarse / perseverar",
    "label_sv": "att ägna sig / hålla ut",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "仕える／付き添う",
+   "label": "仕える・付き添う",
    "label_en": "to attend / wait on",
    "label_es": "asistir / estar al servicio",
    "label_sv": "att stå till tjänst",

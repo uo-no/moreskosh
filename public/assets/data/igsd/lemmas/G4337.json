@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "注意を向ける／耳を傾ける",
+   "label": "注意を向ける・耳を傾ける",
    "label_en": "to pay attention / give heed",
    "label_es": "prestar atención / escuchar",
    "label_sv": "att ge akt på / lyssna till",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "気をつける／用心する",
+   "label": "気をつける・用心する",
    "label_en": "to beware / take care",
    "label_es": "tener cuidado / guardarse",
    "label_sv": "att ta sig i akt / vara på sin vakt",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "身を捧げる／専念する／仕える",
+   "label": "身を捧げる・専念する・仕える",
    "label_en": "to devote oneself / serve",
    "label_es": "entregarse / dedicarse / servir",
    "label_sv": "att ägna sig åt / hänge sig / tjäna",

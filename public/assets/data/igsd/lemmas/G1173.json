@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "夕食／食事（一日の主な食事）",
+   "label": "夕食・食事（一日の主な食事）",
    "label_en": "supper / meal (main meal of the day)",
    "label_es": "cena / comida (principal del día)",
    "label_sv": "kvällsmål / måltid (dagens huvudmål)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "宴会／晩餐会（招かれる盛大な食事）",
+   "label": "宴会・晩餐会（招かれる盛大な食事）",
    "label_en": "banquet / dinner (a great meal with invitations)",
    "label_es": "banquete / convite",
    "label_sv": "gästabud / festmåltid",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "（終末の）宴／小羊の婚宴",
+   "label": "宴・小羊の婚宴（終末の）",
    "label_en": "(end-time) feast / marriage supper of the Lamb",
    "label_es": "banquete (final) / cena de las bodas del Cordero",
    "label_sv": "(den yttersta) festen / Lammets bröllopsmåltid",

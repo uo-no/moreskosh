@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "行い／なされた事",
+   "label": "行い・なされた事",
    "label_en": "deed / thing done",
    "label_es": "hecho / cosa realizada",
    "label_sv": "gärning / det som skett",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "事柄／訴え事",
+   "label": "事柄・訴え事",
    "label_en": "matter / dispute",
    "label_es": "asunto / pleito",
    "label_sv": "angelägenhet / tvist",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "実体／事物（複数）",
+   "label": "実体・事物（複数）",
    "label_en": "reality / things (plural)",
    "label_es": "realidad / cosas (plural)",
    "label_sv": "verklighet / tingen (plural)",

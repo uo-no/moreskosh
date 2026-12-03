@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "労苦／骨折り（働き）",
+   "label": "労苦・骨折り（働き）",
    "label_en": "toil / labour (work)",
    "label_es": "trabajo / fatiga (labor)",
    "label_sv": "möda / slit (arbete)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "面倒／煩わしい（迷惑）",
+   "label": "面倒・煩わしい（迷惑）",
    "label_en": "trouble / bother (nuisance)",
    "label_es": "molestia / fastidio (incomodidad)",
    "label_sv": "besvär / förtret (olägenhet)",

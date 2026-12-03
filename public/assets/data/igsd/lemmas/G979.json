@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "財産／生活の資",
+   "label": "財産・生活の資",
    "label_en": "property / means of living",
    "label_es": "bienes / sustento",
    "label_sv": "egendom / uppehälle",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "生涯／暮らし",
+   "label": "生涯・暮らし",
    "label_en": "life / manner of living",
    "label_es": "vida / modo de vivir",
    "label_sv": "liv / leverne",

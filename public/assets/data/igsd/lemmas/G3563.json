@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "心／思考する力（知性）",
+   "label": "心・思考する力（知性）",
    "label_en": "mind / faculty of thought (intellect)",
    "label_es": "mente / facultad de pensar (intelecto)",
    "label_sv": "sinne / tankeförmåga (förstånd)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "理解／洞察（理解を働かせる力）",
+   "label": "理解・洞察（理解を働かせる力）",
    "label_en": "understanding / insight (the power that applies understanding)",
    "label_es": "entendimiento / perspicacia (poder de comprender)",
    "label_sv": "förstånd / insikt (förmågan att förstå)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "思い／考え（引用句の「主の思い」など）",
+   "label": "思い・考え（引用句の「主の思い」など）",
    "label_en": "thought / mind (as in “the mind of the Lord” in quotations)",
    "label_es": "pensamiento / parecer (como «la mente del Señor» en citas)",
    "label_sv": "tanke / mening (som ”Herrens sinne” i citat)",

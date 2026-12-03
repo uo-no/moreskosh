@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "すぐに／急いで",
+   "label": "すぐに・急いで",
    "label_en": "quickly / in haste",
    "label_es": "pronto / de prisa",
    "label_sv": "snabbt / skyndsamt",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "まもなく／近く",
+   "label": "まもなく・近く",
    "label_en": "soon / shortly",
    "label_es": "en breve / pronto",
    "label_sv": "snart / inom kort",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "軽々しく／早まって",
+   "label": "軽々しく・早まって",
    "label_en": "rashly / hastily",
    "label_es": "a la ligera / precipitadamente",
    "label_sv": "förhastat / överilat",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "本性／生まれつき（自然）",
+   "label": "本性・生まれつき（自然）",
    "label_en": "nature / by birth",
    "label_es": "naturaleza / de nacimiento",
    "label_sv": "natur / av födseln",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "種／類",
+   "label": "種・類",
    "label_en": "species / kind",
    "label_es": "especie / género",
    "label_sv": "art / släkte",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（神の）性質",
+   "label": "性質（神の）",
    "label_en": "(divine) nature",
    "label_es": "naturaleza (divina)",
    "label_sv": "(gudomlig) natur",

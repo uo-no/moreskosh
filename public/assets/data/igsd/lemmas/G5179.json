@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "跡／痕（打たれた）",
+   "label": "跡・痕（打たれた）",
    "label_en": "mark / print (made by a blow)",
    "label_es": "marca / señal (de golpe)",
    "label_sv": "märke / spår (efter slag)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "像／偶像",
+   "label": "像・偶像",
    "label_en": "image / idol",
    "label_es": "imagen / ídolo",
    "label_sv": "bild / avgudabild",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "型／ひな形（設計）",
+   "label": "型・ひな形（設計）",
    "label_en": "pattern / model (design)",
    "label_es": "modelo / diseño",
    "label_sv": "förebild / mönster (ritning)",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "形／文面",
+   "label": "形・文面",
    "label_en": "form / wording",
    "label_es": "forma / tenor",
    "label_sv": "form / ordalydelse",
@@ -76,7 +76,7 @@
   },
   {
    "id": "5",
-   "label": "模範／手本",
+   "label": "模範・手本",
    "label_en": "example / model",
    "label_es": "ejemplo / modelo",
    "label_sv": "föredöme / förebild",

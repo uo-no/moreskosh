@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "床に伏す／寝ている（病気で）",
+   "label": "床に伏す・寝ている（病気で）",
    "label_en": "to lie ill / be bedridden",
    "label_es": "estar postrado (enfermo)",
    "label_sv": "att ligga sjuk",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（食卓に）横になる／席につく",
+   "label": "横になる・席につく（食卓に）",
    "label_en": "to recline (at table)",
    "label_es": "estar recostado (a la mesa)",
    "label_sv": "att ligga till bords",

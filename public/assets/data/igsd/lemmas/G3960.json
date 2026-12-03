@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "打つ／打ちたたく",
+   "label": "打つ・打ちたたく",
    "label_en": "to strike / hit",
    "label_es": "herir / golpear",
    "label_sv": "att slå / stöta till",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（災いで）打つ",
+   "label": "打つ（災いで）",
    "label_en": "to smite (with plagues)",
    "label_es": "herir (con plagas)",
    "label_sv": "att slå (med plågor)",

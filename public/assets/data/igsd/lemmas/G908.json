@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（ヨハネの）バプテスマ",
+   "label": "バプテスマ（ヨハネの）",
    "label_en": "baptism (of John)",
    "label_es": "bautismo (de Juan)",
    "label_sv": "dop (Johannes dop)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（キリスト者の）バプテスマ",
+   "label": "バプテスマ（キリスト者の）",
    "label_en": "baptism (Christian)",
    "label_es": "bautismo (cristiano)",
    "label_sv": "dop (det kristna)",

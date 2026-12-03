@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "耐え忍ぶ／持ちこたえる",
+   "label": "耐え忍ぶ・持ちこたえる",
    "label_en": "to endure / persevere",
    "label_es": "perseverar / soportar",
    "label_sv": "att härda ut / hålla stånd",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "あとに残る／とどまる",
+   "label": "あとに残る・とどまる",
    "label_en": "to stay behind / remain",
    "label_es": "quedarse atrás / permanecer",
    "label_sv": "att stanna kvar",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "区別する／見分ける／判別する",
+   "label": "区別する・見分ける・判別する",
    "label_en": "to distinguish / discern",
    "label_es": "distinguir / discernir",
    "label_sv": "att göra skillnad / urskilja",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "裁定する／裁く（争いを）",
+   "label": "裁定する・裁く（争いを）",
    "label_en": "to adjudicate / judge (a dispute)",
    "label_es": "dirimir / juzgar (un pleito)",
    "label_sv": "att avgöra / döma (en tvist)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "疑う／ためらう／迷う（中動・受動）",
+   "label": "疑う・ためらう・迷う（中動・受動）",
    "label_en": "to doubt / hesitate / waver (middle, passive)",
    "label_es": "dudar / vacilar (voz media y pasiva)",
    "label_sv": "att tvivla / tveka (medium, passiv)",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "論争する／非難する／争う（中動）",
+   "label": "論争する・非難する・争う（中動）",
    "label_en": "to dispute / criticize / contend (middle)",
    "label_es": "disputar / reprochar / contender (voz media)",
    "label_sv": "att tvista / klandra / strida (medium)",

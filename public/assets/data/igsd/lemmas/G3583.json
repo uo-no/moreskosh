@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "枯れる／干からびる（植物・作物）",
+   "label": "枯れる・干からびる（植物・作物）",
    "label_en": "to wither / dry up (plants, crops)",
    "label_es": "secarse / marchitarse (plantas, cosechas)",
    "label_sv": "att vissna / torka (växter, gröda)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "干上がる／止まる（液体）",
+   "label": "干上がる・止まる（液体）",
    "label_en": "to dry up / stop (liquid)",
    "label_es": "secarse / detenerse (líquidos)",
    "label_sv": "att sina / upphöra (vätska)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "しなびる／こわばる（体の部分）",
+   "label": "しなびる・こわばる（体の部分）",
    "label_en": "to be withered / stiff (part of the body)",
    "label_es": "estar seco / rígido (parte del cuerpo)",
    "label_sv": "att vara förtvinad / stel (kroppsdel)",

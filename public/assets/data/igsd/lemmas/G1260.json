@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "思いめぐらす／心の中で考える",
+   "label": "思いめぐらす・心の中で考える",
    "label_en": "to ponder / think in one's heart",
    "label_es": "cavilar / pensar para sí",
    "label_sv": "att fundera / tänka i sitt hjärta",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "論じ合う／議論する",
+   "label": "論じ合う・議論する",
    "label_en": "to discuss / argue",
    "label_es": "discutir / debatir",
    "label_sv": "att överlägga / diskutera",

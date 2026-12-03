@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "つかむ／手を取る",
+   "label": "つかむ・手を取る",
    "label_en": "to take hold of / take by the hand",
    "label_es": "asir / tomar de la mano",
    "label_sv": "att gripa tag i / ta i handen",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "捕らえる／逮捕する（暴力的に）",
+   "label": "捕らえる・逮捕する（暴力的に）",
    "label_en": "to seize / arrest (violently)",
    "label_es": "apresar / arrestar (con violencia)",
    "label_sv": "att gripa / arrestera (med våld)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（ことばじりを）捕らえる",
+   "label": "捕らえる（ことばじりを）",
    "label_en": "to catch (someone in words)",
    "label_es": "sorprender (en sus palabras)",
    "label_sv": "att ansätta (någon för dennes ord)",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "助ける／手を差し伸べる",
+   "label": "助ける・手を差し伸べる",
    "label_en": "to help / lend a hand",
    "label_es": "ayudar / tender la mano",
    "label_sv": "att hjälpa / räcka en hand",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "生活する／振る舞う",
+   "label": "生活する・振る舞う",
    "label_en": "to live / conduct oneself",
    "label_es": "vivir / comportarse",
    "label_sv": "att leva / uppföra sig",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "戻る／帰る",
+   "label": "戻る・帰る",
    "label_en": "to return",
    "label_es": "volver / regresar",
    "label_sv": "att vända tillbaka",

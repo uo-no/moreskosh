@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "とどまる／滞在する（場所・期間）",
+   "label": "とどまる・滞在する（場所・期間）",
    "label_en": "to stay / remain (place, period)",
    "label_es": "quedarse / permanecer (lugar, tiempo)",
    "label_sv": "att stanna / dröja kvar (plats, tid)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "続ける／固執する（状態・行為）",
+   "label": "続ける・固執する（状態・行為）",
    "label_en": "to continue / persist (state, action)",
    "label_es": "perseverar / persistir (estado, acción)",
    "label_sv": "att hålla fast / fortsätta (tillstånd, handling)",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "下役／役人（祭司長・議会・官憲の下役）",
+   "label": "下役・役人（祭司長・議会・官憲の下役）",
    "label_en": "officer / attendant (of chief priests, council, authorities)",
    "label_es": "alguacil / oficial subalterno (de sumos sacerdotes, consejo, autoridades)",
    "label_sv": "rättstjänare / underlydande (hos överstepräster, råd, myndigheter)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "しもべ／奉仕者",
+   "label": "しもべ・奉仕者",
    "label_en": "servant / minister",
    "label_es": "servidor / ministro",
    "label_sv": "tjänare / medhjälpare",

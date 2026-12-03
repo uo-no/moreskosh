@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "上げる／高く掲げる",
+   "label": "上げる・高く掲げる",
    "label_en": "to lift up / raise high",
    "label_es": "levantar / alzar en alto",
    "label_sv": "att lyfta upp / höja upp",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "高める／引き上げる（神が）",
+   "label": "高める・引き上げる（神が）",
    "label_en": "to exalt / raise up (God)",
    "label_es": "enaltecer / exaltar (Dios)",
    "label_sv": "att upphöja / lyfta (Gud)",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "受け継ぐ／受ける（神の国・永遠のいのち・地・祝福を）",
+   "label": "受け継ぐ・受ける（神の国・永遠のいのち・地・祝福を）",
    "label_en": "to inherit / receive (the kingdom, eternal life, the earth, blessing)",
    "label_es": "heredar / recibir (el reino de Dios, la vida eterna, la tierra, la bendición)",
    "label_sv": "att ärva / få (Guds rike, evigt liv, jorden, välsignelsen)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（名を）受け継ぐ",
+   "label": "受け継ぐ（名を）",
    "label_en": "to inherit (a name)",
    "label_es": "heredar (un nombre)",
    "label_sv": "att ärva (ett namn)",

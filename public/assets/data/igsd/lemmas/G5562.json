@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "入れる／収容する（容量）",
+   "label": "入れる・収容する（容量）",
    "label_en": "to hold (capacity)",
    "label_es": "caber / contener (capacidad)",
    "label_sv": "att rymma",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "受け入れる／場所を空ける",
+   "label": "受け入れる・場所を空ける",
    "label_en": "to receive / make room for",
    "label_es": "admitir / dar cabida",
    "label_sv": "att ta emot / ge rum",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "通る／至る",
+   "label": "通る・至る",
    "label_en": "to pass / reach",
    "label_es": "pasar / llegar",
    "label_sv": "att gå / nå fram",

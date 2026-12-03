@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "罠／わな",
+   "label": "罠・わな",
    "label_en": "trap / snare",
    "label_es": "trampa / lazo",
    "label_sv": "fälla / snara",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "つまずきの石／つまずき（障害・躓き）",
+   "label": "つまずきの石・つまずき（障害・躓き）",
    "label_en": "stone of stumbling / offence",
    "label_es": "piedra de tropiezo / escándalo",
    "label_sv": "stötesten / anstöt",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "罪へ誘うもの／つまずき",
+   "label": "罪へ誘うもの・つまずき",
    "label_en": "enticement to sin / stumbling block",
    "label_es": "incitación a pecar / tropiezo",
    "label_sv": "förförelse till synd / anstöt",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "悪意／邪悪",
+   "label": "悪意・邪悪",
    "label_en": "malice / wickedness",
    "label_es": "malicia / maldad",
    "label_sv": "ondska / elakhet",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "苦労／災い",
+   "label": "苦労・災い",
    "label_en": "trouble / evil of the day",
    "label_es": "mal / afán del día",
    "label_sv": "möda / bekymmer",

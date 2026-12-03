@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "訪ねる／見舞う（人を）",
+   "label": "訪ねる・見舞う（人を）",
    "label_en": "to visit (a person)",
    "label_es": "visitar (a personas)",
    "label_sv": "att besöka / se till (människor)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "顧みる／訪れる（神が）",
+   "label": "顧みる・訪れる（神が）",
    "label_en": "to look upon / visit (of God)",
    "label_es": "cuidar de / visitar (Dios)",
    "label_sv": "att se till / besöka (om Gud)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "選び出す／探す",
+   "label": "選び出す・探す",
    "label_en": "to pick out / look for",
    "label_es": "escoger / buscar",
    "label_sv": "att utse / söka ut",

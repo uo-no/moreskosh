@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "啓示／示し（神から顕される知らせ）",
+   "label": "啓示・示し（神から顕される知らせ）",
    "label_en": "revelation (a disclosure from God)",
    "label_es": "revelación (lo que Dios da a conocer)",
    "label_sv": "uppenbarelse (kunskap som Gud avslöjar)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（終末的な）現れ／あらわれ",
+   "label": "現れ・あらわれ（終末的な）",
    "label_en": "(end-time) manifestation / appearing",
    "label_es": "manifestación (escatológica)",
    "label_sv": "(eskatologiskt) framträdande / uppenbarande",

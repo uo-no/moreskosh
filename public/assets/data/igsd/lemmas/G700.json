@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "喜ばせる／気に入られる（人・神を）",
+   "label": "喜ばせる・気に入られる（人・神を）",
    "label_en": "to please (people, God)",
    "label_es": "agradar (a personas, a Dios)",
    "label_sv": "att behaga (människor, Gud)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（人に）よいと思われる／受け入れられる",
+   "label": "よいと思われる・受け入れられる（人に）",
    "label_en": "to seem good (to people) / be acceptable",
    "label_es": "parecer bien (a la gente) / ser aceptado",
    "label_sv": "att vinna bifall / tyckas gott",

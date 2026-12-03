@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "打つ／殴る",
+   "label": "打つ・殴る",
    "label_en": "to strike / beat",
    "label_es": "golpear / pegar",
    "label_sv": "att slå",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（胸を）打つ",
+   "label": "打つ（胸を）",
    "label_en": "to beat (the breast)",
    "label_es": "golpearse (el pecho)",
    "label_sv": "att slå sig (för bröstet)",

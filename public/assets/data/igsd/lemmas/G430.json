@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "忍ぶ／我慢して付き合う（人を）",
+   "label": "忍ぶ・我慢して付き合う（人を）",
    "label_en": "to bear with / put up with (people)",
    "label_es": "soportar / tolerar (a las personas)",
    "label_sv": "att fördra / stå ut med (människor)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "受け入れる／甘んじる（教え・他者の言動を）",
+   "label": "受け入れる・甘んじる（教え・他者の言動を）",
    "label_en": "to accept / tolerate (teaching, others' conduct)",
    "label_es": "aceptar / consentir (enseñanzas, conductas)",
    "label_sv": "att godta / finna sig i (lära, andras beteende)",

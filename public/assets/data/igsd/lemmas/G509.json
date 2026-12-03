@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "上から／天から",
+   "label": "上から・天から",
    "label_en": "from above / from heaven",
    "label_es": "de arriba / del cielo",
    "label_sv": "ovanifrån / från himlen",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "新たに／再び",
+   "label": "新たに・再び",
    "label_en": "anew / again",
    "label_es": "de nuevo / otra vez",
    "label_sv": "på nytt / igen",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "初めから／最初から",
+   "label": "初めから・最初から",
    "label_en": "from the beginning",
    "label_es": "desde el principio",
    "label_sv": "från början",

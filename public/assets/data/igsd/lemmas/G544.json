@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "従わない／不従順である",
+   "label": "従わない・不従順である",
    "label_en": "to disobey / be disobedient",
    "label_es": "desobedecer / ser rebelde",
    "label_sv": "att vara olydig / inte lyda",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "信じない／拒む",
+   "label": "信じない・拒む",
    "label_en": "to disbelieve / refuse",
    "label_es": "no creer / rehusar",
    "label_sv": "att vägra tro / avvisa",

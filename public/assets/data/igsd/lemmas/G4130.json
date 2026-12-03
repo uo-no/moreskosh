@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（感情・状態で）満たされる",
+   "label": "満たされる（感情・状態で）",
    "label_en": "to be filled (with an emotion or state)",
    "label_es": "llenarse (de un sentimiento o estado)",
    "label_sv": "att fyllas (av en känsla eller ett tillstånd)",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "（時が）満ちる／（ことが）成就する",
+   "label": "（時が）満ちる・（ことが）成就する",
    "label_en": "to be fulfilled (time) / (events) come to pass",
    "label_es": "cumplirse (el tiempo) / realizarse",
    "label_sv": "att fullbordas (tiden) / gå i uppfyllelse",

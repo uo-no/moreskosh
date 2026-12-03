@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "意見／判断／勧め",
+   "label": "意見・判断・勧め",
    "label_en": "opinion / judgment / advice",
    "label_es": "opinión / juicio / consejo",
    "label_sv": "mening / omdöme / råd",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "決定／同意",
+   "label": "決定・同意",
    "label_en": "decision / consent",
    "label_es": "decisión / consentimiento",
    "label_sv": "beslut / samtycke",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "目的／意向",
+   "label": "目的・意向",
    "label_en": "purpose / intention",
    "label_es": "propósito / designio",
    "label_sv": "syfte / avsikt",

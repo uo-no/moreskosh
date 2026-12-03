@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "そこにいる／居合わせる／来ている",
+   "label": "そこにいる・居合わせる・来ている",
    "label_en": "to be there / be present / have come",
    "label_es": "estar allí / estar presente / haber llegado",
    "label_sv": "att vara där / vara närvarande / ha kommit",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "手元にある／現にある",
+   "label": "手元にある・現にある",
    "label_en": "to be at hand / be present now",
    "label_es": "estar a mano / estar presente",
    "label_sv": "att finnas till hands / vara för handen",

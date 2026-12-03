@@ -31,7 +31,7 @@
   },
   {
    "id": "3",
-   "label": "（布の）端",
+   "label": "端（布の）",
    "label_en": "corner (of a cloth)",
    "label_es": "esquina (de un lienzo)",
    "label_sv": "hörn (av en duk)",
@@ -43,7 +43,7 @@
   },
   {
    "id": "4",
-   "label": "（元の）地位",
+   "label": "地位（元の）",
    "label_en": "(former) position",
    "label_es": "posición (original)",
    "label_sv": "(tidigare) ställning",

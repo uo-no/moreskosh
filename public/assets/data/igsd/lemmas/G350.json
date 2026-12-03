@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "取り調べる／尋問する（法的）",
+   "label": "取り調べる・尋問する（法的）",
    "label_en": "to examine / interrogate (legal)",
    "label_es": "interrogar / instruir (judicial)",
    "label_sv": "att förhöra / rannsaka (rättsligt)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "調べる／問いただす",
+   "label": "調べる・問いただす",
    "label_en": "to search into / question",
    "label_es": "examinar / averiguar",
    "label_sv": "att granska / fråga efter",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "吟味する／評価する",
+   "label": "吟味する・評価する",
    "label_en": "to scrutinize / assess",
    "label_es": "discernir / evaluar",
    "label_sv": "att bedöma / värdera",

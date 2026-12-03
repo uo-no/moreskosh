@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "探す／探し求める",
+   "label": "探す・探し求める",
    "label_en": "to search for / seek out",
    "label_es": "buscar / indagar",
    "label_sv": "att söka / leta efter",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "求める／追い求める",
+   "label": "求める・追い求める",
    "label_en": "to demand / pursue",
    "label_es": "pedir / afanarse por",
    "label_sv": "att begära / eftersträva",

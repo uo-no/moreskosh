@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "打撃／むち打ち（人に与えられる打ち傷）",
+   "label": "打撃・むち打ち（人に与えられる打ち傷）",
    "label_en": "blow / beating (wounds inflicted on a person)",
    "label_es": "golpe / azotaina (heridas infligidas a una persona)",
    "label_sv": "slag / prygel (sår som tillfogats en människa)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "災い／疫病（神がもたらす打撃）",
+   "label": "災い・疫病（神がもたらす打撃）",
    "label_en": "plague (a blow brought by God)",
    "label_es": "plaga (golpe enviado por Dios)",
    "label_sv": "plåga / hemsökelse (slag som Gud sänder)",

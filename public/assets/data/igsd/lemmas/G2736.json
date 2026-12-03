@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "下へ／下に向かって",
+   "label": "下へ・下に向かって",
    "label_en": "down / downward",
    "label_es": "abajo / hacia abajo",
    "label_sv": "ner / nedåt",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "下に／下の方に（場所）",
+   "label": "下に・下の方に（場所）",
    "label_en": "below (place)",
    "label_es": "abajo (lugar)",
    "label_sv": "nere / därnere (plats)",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "訓練する／懲らしめて育てる",
+   "label": "訓練する・懲らしめて育てる",
    "label_en": "to discipline / train by chastening",
    "label_es": "disciplinar / corregir para formar",
    "label_sv": "att tukta / fostra genom aga",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "教育する／教え育てる",
+   "label": "教育する・教え育てる",
    "label_en": "to educate / instruct",
    "label_es": "educar / instruir",
    "label_sv": "att utbilda / uppfostra",

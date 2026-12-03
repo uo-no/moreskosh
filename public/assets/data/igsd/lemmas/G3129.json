@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "学ぶ／教えられて身につける",
+   "label": "学ぶ・教えられて身につける",
    "label_en": "to learn / acquire by being taught",
    "label_es": "aprender / adquirir por enseñanza",
    "label_sv": "att lära sig / tillägna sig genom undervisning",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "知る／事情を知らされる",
+   "label": "知る・事情を知らされる",
    "label_en": "to find out / be informed",
    "label_es": "enterarse / ser informado",
    "label_sv": "att få veta / bli underrättad",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "〜することを身につける／習い覚える",
+   "label": "〜することを身につける・習い覚える",
    "label_en": "to learn to do / acquire as a habit",
    "label_es": "aprender a (hacer) / habituarse",
    "label_sv": "att lära sig att / öva upp",

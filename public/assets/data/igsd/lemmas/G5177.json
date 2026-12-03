@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "得る／手に入れる",
+   "label": "得る・手に入れる",
    "label_en": "to obtain / receive",
    "label_es": "obtener / alcanzar",
    "label_sv": "att få / uppnå",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "たまたま／もしかすると（τυχόν）",
+   "label": "たまたま・もしかすると（τυχόν）",
    "label_en": "perhaps / it may be (τυχόν)",
    "label_es": "quizá / por ejemplo (τυχόν)",
    "label_sv": "kanske / till äventyrs (τυχόν)",

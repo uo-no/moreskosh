@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "そしる／ののしる／辱める",
+   "label": "そしる・ののしる・辱める",
    "label_en": "to revile / insult / reproach",
    "label_es": "vituperar / injuriar / ultrajar",
    "label_sv": "att smäda / skymfa",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "責める／非難する",
+   "label": "責める・非難する",
    "label_en": "to reproach / upbraid",
    "label_es": "reprochar / reconvenir",
    "label_sv": "att förebrå / klandra",

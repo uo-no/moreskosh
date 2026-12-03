@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "富／財産（外的なもの）",
+   "label": "富・財産（外的なもの）",
    "label_en": "riches / wealth (external)",
    "label_es": "riqueza / bienes (externos)",
    "label_sv": "rikedom / egendom (yttre)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "豊かさ／富（神の恵み・栄光・知恵などの）",
+   "label": "豊かさ・富（神の恵み・栄光・知恵などの）",
    "label_en": "abundance / riches (of God's grace, glory, wisdom, etc.)",
    "label_es": "abundancia / riqueza (de la gracia, la gloria, la sabiduría de Dios, etc.)",
    "label_sv": "överflöd / rikedom (av Guds nåd, härlighet, vishet m.m.)",

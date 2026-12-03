@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "得る／儲ける（利益を）",
+   "label": "得る・儲ける（利益を）",
    "label_en": "to gain / make profit",
    "label_es": "ganar / obtener ganancia",
    "label_sv": "att vinna / tjäna (vinst)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（人を）勝ち取る／得る",
+   "label": "勝ち取る・得る（人を）",
    "label_en": "to win (a person)",
    "label_es": "ganar (a una persona)",
    "label_sv": "att vinna (människor)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（キリストを）得る",
+   "label": "得る（キリストを）",
    "label_en": "to gain (Christ)",
    "label_es": "ganar (a Cristo)",
    "label_sv": "att vinna (Kristus)",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "（損害を）免れる",
+   "label": "免れる（損害を）",
    "label_en": "to avoid (loss)",
    "label_es": "evitar (un daño)",
    "label_sv": "att undgå (skada)",

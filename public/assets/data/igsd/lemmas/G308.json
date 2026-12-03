@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "見上げる／目を上げる",
+   "label": "見上げる・目を上げる",
    "label_en": "to look up / raise one's eyes",
    "label_es": "mirar hacia arriba / alzar los ojos",
    "label_sv": "att se upp / lyfta blicken",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "見えるようになる／視力を回復する",
+   "label": "見えるようになる・視力を回復する",
    "label_en": "to come to see / recover one's sight",
    "label_es": "llegar a ver / recobrar la vista",
    "label_sv": "att bli seende / få synen åter",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "名づける／名で呼ぶ",
+   "label": "名づける・名で呼ぶ",
    "label_en": "to name / call by name",
    "label_es": "nombrar / llamar por nombre",
    "label_sv": "att benämna / kalla vid namn",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "名を唱える／呼び求める",
+   "label": "名を唱える・呼び求める",
    "label_en": "to pronounce the name / invoke",
    "label_es": "pronunciar el nombre / invocar",
    "label_sv": "att nämna namnet / åkalla",

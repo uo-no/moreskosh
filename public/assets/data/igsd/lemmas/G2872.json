@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "疲れる／くたびれる",
+   "label": "疲れる・くたびれる",
    "label_en": "to be weary / tired out",
    "label_es": "cansarse / fatigarse",
    "label_sv": "att bli trött / utmattad",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "働く／労する（身体的な労働）",
+   "label": "働く・労する（身体的な労働）",
    "label_en": "to work / toil (physical labour)",
    "label_es": "trabajar / afanarse (labor física)",
    "label_sv": "att arbeta / slita (kroppsarbete)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（務め・宣教のために）労苦する",
+   "label": "労苦する（務め・宣教のために）",
    "label_en": "to labour (for ministry or mission)",
    "label_es": "bregar (en el ministerio y la misión)",
    "label_sv": "att arbeta hårt (i tjänst och mission)",

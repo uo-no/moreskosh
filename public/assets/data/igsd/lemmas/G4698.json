@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "あわれみの心／はらわた（情の座）",
+   "label": "あわれみの心・はらわた（情の座）",
    "label_en": "compassion / the bowels (seat of feeling)",
    "label_es": "entrañas de compasión (sede del afecto)",
    "label_sv": "medkänsla / innandömet (känslans säte)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "内臓／はらわた（体の）",
+   "label": "内臓・はらわた（体の）",
    "label_en": "entrails / bowels (of the body)",
    "label_es": "entrañas (del cuerpo)",
    "label_sv": "inälvor (i kroppen)",

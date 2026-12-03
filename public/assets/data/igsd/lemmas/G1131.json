@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "裸の／衣をまとわない（粗末な衣の）",
+   "label": "裸の・衣をまとわない（粗末な衣の）",
    "label_en": "naked / poorly clad",
    "label_es": "desnudo / mal vestido",
    "label_sv": "naken / illa klädd",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "あらわな／覆いのない（比喩的）",
+   "label": "あらわな・覆いのない（比喩的）",
    "label_en": "bare / uncovered (figurative)",
    "label_es": "al descubierto (figurado)",
    "label_sv": "blottad / utan skyl (bildligt)",

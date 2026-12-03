@@ -7,7 +7,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（悪霊を）追い出す",
+   "label": "追い出す（悪霊を）",
    "label_en": "to cast out (demons)",
    "label_es": "echar fuera (demonios)",
    "label_sv": "att driva ut (demoner)",
@@ -43,7 +43,7 @@
   },
   {
    "id": "4",
-   "label": "（さばきを）勝利へ導く",
+   "label": "勝利へ導く（さばきを）",
    "label_en": "to bring (justice) to victory",
    "label_es": "llevar (el juicio) a la victoria",
    "label_sv": "att föra (rätten) till seger",

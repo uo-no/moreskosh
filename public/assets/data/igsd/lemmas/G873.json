@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "分ける／分離する",
+   "label": "分ける・分離する",
    "label_en": "to separate",
    "label_es": "apartar / separar",
    "label_sv": "att skilja / avskilja",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "選び分ける／任務に任ずる",
+   "label": "選び分ける・任務に任ずる",
    "label_en": "to set apart (for a task)",
    "label_es": "apartar / designar para una tarea",
    "label_sv": "att avskilja för en uppgift",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "除外する／のけ者にする",
+   "label": "除外する・のけ者にする",
    "label_en": "to exclude / shun",
    "label_es": "excluir / marginar",
    "label_sv": "att utesluta / stöta ut",

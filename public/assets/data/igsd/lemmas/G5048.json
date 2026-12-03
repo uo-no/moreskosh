@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "成し遂げる／終える／全うする",
+   "label": "成し遂げる・終える・全うする",
    "label_en": "to accomplish / finish / complete",
    "label_es": "cumplir / terminar / acabar",
    "label_sv": "att utföra / avsluta / fullborda",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "完全なものとする／成熟させる（愛・信仰・人）",
+   "label": "完全なものとする・成熟させる（愛・信仰・人）",
    "label_en": "to make complete / bring to maturity (love, faith, persons)",
    "label_es": "perfeccionar / hacer madurar (amor, fe, personas)",
    "label_sv": "att fullkomna / låta mogna (kärlek, tro, människor)",

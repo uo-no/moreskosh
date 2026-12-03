@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "まさる／価値がある",
+   "label": "まさる・価値がある",
    "label_en": "to be worth more / surpass",
    "label_es": "valer más / aventajar",
    "label_sv": "att vara mer värd / överträffa",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "異なる／違いがある",
+   "label": "異なる・違いがある",
    "label_en": "to differ",
    "label_es": "diferir / ser distinto",
    "label_sv": "att skilja sig",
@@ -76,7 +76,7 @@
   },
   {
    "id": "5",
-   "label": "広まる／押し流される",
+   "label": "広まる・押し流される",
    "label_en": "to spread / be driven about",
    "label_es": "difundirse / ir a la deriva",
    "label_sv": "att spridas / driva omkring",

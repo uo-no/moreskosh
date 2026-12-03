@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "苦しめられる／とらえられる（病・恐れに）",
+   "label": "苦しめられる・とらえられる（病・恐れに）",
    "label_en": "to be afflicted / seized (illness, fear)",
    "label_es": "estar aquejado / sobrecogido (enfermedad, temor)",
    "label_sv": "att plågas / gripas (av sjukdom, fruktan)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "押し迫る／取り囲む",
+   "label": "押し迫る・取り囲む",
    "label_en": "to press in on / hem in",
    "label_es": "apretar / estrechar",
    "label_sv": "att tränga på / omringa",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "迫られる／強く促される",
+   "label": "迫られる・強く促される",
    "label_en": "to be pressed / impelled",
    "label_es": "estar apremiado / impulsado",
    "label_sv": "att drivas / vara hårt ansatt",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "よく見る／注視する",
+   "label": "よく見る・注視する",
    "label_en": "to look closely / observe",
    "label_es": "mirar bien / observar",
    "label_sv": "att betrakta noga / iaktta",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "よく考える／思いめぐらす",
+   "label": "よく考える・思いめぐらす",
    "label_en": "to consider / ponder",
    "label_es": "considerar / meditar",
    "label_sv": "att tänka noga på / begrunda",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "気づく／見抜く",
+   "label": "気づく・見抜く",
    "label_en": "to notice / see through",
    "label_es": "advertir / calar",
    "label_sv": "att märka / genomskåda",

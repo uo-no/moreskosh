@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（世の）基／創造のとき（ἀπὸ/πρὸ καταβολῆς κόσμου）",
+   "label": "（世の）基・創造のとき（ἀπὸ/πρὸ καταβολῆς κόσμου）",
    "label_en": "foundation (of the world) / creation (ἀπὸ/πρὸ καταβολῆς κόσμου)",
    "label_es": "fundación (del mundo) / creación (ἀπὸ/πρὸ καταβολῆς κόσμου)",
    "label_sv": "(världens) grundläggning / skapelsen (ἀπὸ/πρὸ καταβολῆς κόσμου)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（種を）宿すこと",
+   "label": "宿すこと（種を）",
    "label_en": "conceiving (of seed)",
    "label_es": "concepción (de simiente)",
    "label_sv": "avlande (av säd)",

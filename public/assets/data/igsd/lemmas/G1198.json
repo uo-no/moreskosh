@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "囚人／捕らわれた者",
+   "label": "囚人・捕らわれた者",
    "label_en": "prisoner / captive",
    "label_es": "preso / cautivo",
    "label_sv": "fånge",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（キリストの）囚人／獄中の者（パウロ）",
+   "label": "（キリストの）囚人・獄中の者（パウロ）",
    "label_en": "prisoner (of Christ) (Paul)",
    "label_es": "preso (de Cristo) (Pablo)",
    "label_sv": "(Kristi) fånge (Paulus)",

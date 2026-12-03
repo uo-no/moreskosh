@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "散る／しぼむ（花が）",
+   "label": "散る・しぼむ（花が）",
    "label_en": "to fall / wither (flowers)",
    "label_es": "caerse / marchitarse (flores)",
    "label_sv": "att falla av / vissna (blommor)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "落ちる／外れる",
+   "label": "落ちる・外れる",
    "label_en": "to fall off / drop away",
    "label_es": "caer / soltarse",
    "label_sv": "att falla av / lossna",
@@ -76,7 +76,7 @@
   },
   {
    "id": "5",
-   "label": "廃れる／無効になる",
+   "label": "廃れる・無効になる",
    "label_en": "to fail / become void",
    "label_es": "fallar / quedar sin efecto",
    "label_sv": "att slå fel / bli om intet",

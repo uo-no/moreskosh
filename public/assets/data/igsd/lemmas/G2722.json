@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "しっかり保つ／堅持する（教え・信仰を）",
+   "label": "しっかり保つ・堅持する（教え・信仰を）",
    "label_en": "to hold fast (teaching, faith)",
    "label_es": "retener / mantener firme (enseñanza, fe)",
    "label_sv": "att hålla fast (lära, tro)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "持つ／所有する",
+   "label": "持つ・所有する",
    "label_en": "to have / possess",
    "label_es": "tener / poseer",
    "label_sv": "att äga / besitta",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "押しとどめる／引き止める／抑える",
+   "label": "押しとどめる・引き止める・抑える",
    "label_en": "to restrain / hold back / suppress",
    "label_es": "detener / retener / reprimir",
    "label_sv": "att hålla tillbaka / hindra / undertrycka",
@@ -93,7 +93,7 @@
   },
   {
    "id": "6",
-   "label": "（舟を岸に）向ける／着ける",
+   "label": "向ける・着ける（舟を岸に）",
    "label_en": "to head for (shore, with a ship)",
    "label_es": "dirigir (la nave a la playa)",
    "label_sv": "att hålla in mot (stranden)",

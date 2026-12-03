@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "増し加える／豊かにする（他動・祈願）",
+   "label": "増し加える・豊かにする（他動・祈願）",
    "label_en": "to multiply / increase (transitive, in blessings)",
    "label_es": "multiplicar / hacer abundar (transitivo, deseo)",
    "label_sv": "att föröka / ge i rikt mått (transitivt, tillönskan)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "増える／殖える（自動）",
+   "label": "増える・殖える（自動）",
    "label_en": "to multiply / grow (intransitive)",
    "label_es": "multiplicarse / crecer (intransitivo)",
    "label_sv": "att öka / förökas (intransitivt)",

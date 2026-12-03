@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "最も小さい／最も低い（人・位置）",
+   "label": "最も小さい・最も低い（人・位置）",
    "label_en": "least / lowest (person, position)",
    "label_es": "el más pequeño / el menor (persona, puesto)",
    "label_sv": "minst / ringast (person, ställning)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "ごく小さい／取るに足りない",
+   "label": "ごく小さい・取るに足りない",
    "label_en": "very small / trivial",
    "label_es": "muy pequeño / insignificante",
    "label_sv": "mycket liten / obetydlig",

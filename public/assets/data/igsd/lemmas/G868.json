@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "離れる／立ち去る",
+   "label": "離れる・立ち去る",
    "label_en": "to depart / go away",
    "label_es": "apartarse / irse",
    "label_sv": "att avlägsna sig / lämna",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "離反する／背く",
+   "label": "離反する・背く",
    "label_en": "to fall away / desert",
    "label_es": "apostatar / desertar",
    "label_sv": "att avfalla / svika",

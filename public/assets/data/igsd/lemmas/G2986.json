@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "輝く／きよらかな",
+   "label": "輝く・きよらかな",
    "label_en": "shining / bright and clean",
    "label_es": "resplandeciente / limpio",
    "label_sv": "skinande / ren",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "りっぱな／華やかな（衣）",
+   "label": "りっぱな・華やかな（衣）",
    "label_en": "fine / splendid (clothing)",
    "label_es": "espléndido / lujoso (ropa)",
    "label_sv": "praktfull / grann (om kläder)",

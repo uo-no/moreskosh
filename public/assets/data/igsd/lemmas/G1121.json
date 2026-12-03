@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "書かれたもの／文字（霊に対する）",
+   "label": "書かれたもの・文字（霊に対する）",
    "label_en": "what is written / the letter (as opposed to the Spirit)",
    "label_es": "lo escrito / la letra (frente al Espíritu)",
    "label_sv": "bokstaven (i motsats till Anden)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "書物／聖なる書物",
+   "label": "書物・聖なる書物",
    "label_en": "writings / sacred writings",
    "label_es": "escritos / Sagradas Escrituras",
    "label_sv": "skrifter / de heliga skrifterna",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "学問／文字の知識",
+   "label": "学問・文字の知識",
    "label_en": "learning / knowledge of letters",
    "label_es": "letras / instrucción",
    "label_sv": "lärdom / boklig kunskap",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "字／手紙（書かれた文書）",
+   "label": "字・手紙（書かれた文書）",
    "label_en": "characters / letter (written document)",
    "label_es": "caracteres / carta (documento)",
    "label_sv": "skrivtecken / brev (handling)",
@@ -76,7 +76,7 @@
   },
   {
    "id": "5",
-   "label": "証書／勘定書",
+   "label": "証書・勘定書",
    "label_en": "bond / bill",
    "label_es": "pagaré / cuenta",
    "label_sv": "skuldsedel / räkning",

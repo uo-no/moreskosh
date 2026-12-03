@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "証し／証拠（証言・証明）",
+   "label": "証し・証拠（証言・証明）",
    "label_en": "testimony / evidence (witness, proof)",
    "label_es": "testimonio / prueba (declaración, demostración)",
    "label_sv": "vittnesbörd / bevis (vittnesmål, bekräftelse)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "証しの（幕屋）／掟の板",
+   "label": "証しの（幕屋）・掟の板",
    "label_en": "(tent) of the testimony / tablets of the law",
    "label_es": "(tienda) del testimonio / tablas de la ley",
    "label_sv": "vittnesbördets (tält) / lagens tavlor",

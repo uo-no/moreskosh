@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "命じる／指示する",
+   "label": "命じる・指示する",
    "label_en": "to command / direct",
    "label_es": "mandar / ordenar",
    "label_sv": "att befalla / föreskriva",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "定める／手配する（中動・受動）",
+   "label": "定める・手配する（中動・受動）",
    "label_en": "to appoint / arrange (middle, passive)",
    "label_es": "disponer / concertar (voz media y pasiva)",
    "label_sv": "att ordna / bestämma (medium, passiv)",

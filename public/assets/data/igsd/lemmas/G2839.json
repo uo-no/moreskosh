@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "共通の／共有の",
+   "label": "共通の・共有の",
    "label_en": "common / shared",
    "label_es": "común / compartido",
    "label_sv": "gemensam / delad",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "汚れた／俗なる（儀礼的に）",
+   "label": "汚れた・俗なる（儀礼的に）",
    "label_en": "unclean / profane (ritually)",
    "label_es": "inmundo / profano (ritualmente)",
    "label_sv": "oren / profan (rituellt)",

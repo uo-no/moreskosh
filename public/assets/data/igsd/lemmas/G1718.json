@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "訴え出る／知らせる（公式に）",
+   "label": "訴え出る・知らせる（公式に）",
    "label_en": "to bring a charge / notify (officially)",
    "label_es": "denunciar / informar (oficialmente)",
    "label_sv": "att anmäla / underrätta (officiellt)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "現す／示す",
+   "label": "現す・示す",
    "label_en": "to manifest / show",
    "label_es": "manifestar / mostrar",
    "label_sv": "att uppenbara / visa",

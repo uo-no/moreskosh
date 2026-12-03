@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "到着する／至る（場所）",
+   "label": "到着する・至る（場所）",
    "label_en": "to arrive / reach (a place)",
    "label_es": "llegar / arribar (un lugar)",
    "label_sv": "att komma fram / nå (en plats)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "達する／届く（比喩的）",
+   "label": "達する・届く（比喩的）",
    "label_en": "to attain / come to (figurative)",
    "label_es": "alcanzar / llegar a (figurado)",
    "label_sv": "att nå fram till (bildligt)",

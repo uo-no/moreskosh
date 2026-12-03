@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "完全な／欠けのない",
+   "label": "完全な・欠けのない",
    "label_en": "perfect / complete",
    "label_es": "perfecto / sin falta",
    "label_sv": "fullkomlig / hel",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "成熟した／おとなの",
+   "label": "成熟した・おとなの",
    "label_en": "mature / adult",
    "label_es": "maduro / adulto",
    "label_sv": "mogen / vuxen",

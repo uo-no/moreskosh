@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "裁きの座／法廷",
+   "label": "裁きの座・法廷",
    "label_en": "judgment seat / tribunal",
    "label_es": "tribunal / silla de juicio",
    "label_sv": "domarsäte / domstol",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "王座／演壇（ヘロデの）",
+   "label": "王座・演壇（ヘロデの）",
    "label_en": "throne / platform (of Herod)",
    "label_es": "trono / estrado (de Herodes)",
    "label_sv": "tron / talarstol (Herodes)",

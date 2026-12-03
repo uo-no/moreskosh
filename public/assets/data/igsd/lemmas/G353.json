@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "連れて行く／乗せる／迎える",
+   "label": "連れて行く・乗せる・迎える",
    "label_en": "to take along / take aboard / receive",
    "label_es": "llevar consigo / embarcar / recibir",
    "label_sv": "att ta med / ta ombord / ta emot",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "身に着ける／取る（武具を）",
+   "label": "身に着ける・取る（武具を）",
    "label_en": "to take up / put on (armour)",
    "label_es": "tomar / vestir (la armadura)",
    "label_sv": "att ta på sig (rustningen)",

@@ -43,7 +43,7 @@
   },
   {
    "id": "4",
-   "label": "（実が）刈り入れを許す",
+   "label": "刈り入れを許す（実が）",
    "label_en": "(fruit) is ripe / allows",
    "label_es": "(el fruto) madura / lo permite",
    "label_sv": "(frukten) är mogen / tillåter",
@@ -55,7 +55,7 @@
   },
   {
    "id": "5",
-   "label": "（霊・命を）渡す",
+   "label": "渡す（霊・命を）",
    "label_en": "to give up (spirit / life)",
    "label_es": "entregar (el espíritu / la vida)",
    "label_sv": "att uppge (ande / liv)",

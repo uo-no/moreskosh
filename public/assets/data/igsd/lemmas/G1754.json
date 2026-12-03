@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "働く／作用する（自動詞）",
+   "label": "働く・作用する（自動詞）",
    "label_en": "to work / be at work (intransitive)",
    "label_es": "obrar / actuar (intransitivo)",
    "label_sv": "att verka / vara verksam (intransitivt)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "働かせる／もたらす（他動・神が）",
+   "label": "働かせる・もたらす（他動・神が）",
    "label_en": "to put to work / bring about (transitive; God)",
    "label_es": "hacer obrar / producir (transitivo; Dios)",
    "label_sv": "att låta verka / åstadkomma (transitivt; Gud)",

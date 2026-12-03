@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "川／河川",
+   "label": "川・河川",
    "label_en": "river",
    "label_es": "río",
    "label_sv": "flod / älv",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "洪水／奔流",
+   "label": "洪水・奔流",
    "label_en": "flood / torrent",
    "label_es": "crecida / torrente",
    "label_sv": "störtflod",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（いのちの）川／生ける水の川",
+   "label": "（いのちの）川・生ける水の川",
    "label_en": "river (of life) / rivers of living water",
    "label_es": "río (de vida) / ríos de agua viva",
    "label_sv": "(livets) flod / strömmar av levande vatten",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "（竜が吐く）川",
+   "label": "川（竜が吐く）",
    "label_en": "river (spewed by the dragon)",
    "label_es": "río (arrojado por el dragón)",
    "label_sv": "flod (som draken sprutar ut)",

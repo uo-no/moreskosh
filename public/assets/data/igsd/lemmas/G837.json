@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "成長させる／増し加える（他動）",
+   "label": "成長させる・増し加える（他動）",
    "label_en": "to make grow / increase (transitive)",
    "label_es": "hacer crecer / aumentar (transitivo)",
    "label_sv": "att ge växt / föröka (transitivt)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "育つ／成長する（植物・子ども）",
+   "label": "育つ・成長する（植物・子ども）",
    "label_en": "to grow (plants, children)",
    "label_es": "crecer (plantas, niños)",
    "label_sv": "att växa upp (växter, barn)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "増える／広がる（群れ・言葉・影響）",
+   "label": "増える・広がる（群れ・言葉・影響）",
    "label_en": "to increase / spread (groups, the word, influence)",
    "label_es": "aumentar / extenderse (multitudes, la palabra, influencia)",
    "label_sv": "att öka / spridas (skaror, ordet, inflytande)",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "（信仰・品性・共同体が）成長する",
+   "label": "成長する（信仰・品性・共同体が）",
    "label_en": "to grow (faith, character, community)",
    "label_es": "crecer (la fe, el carácter, la comunidad)",
    "label_sv": "att växa till (tro, karaktär, gemenskap)",

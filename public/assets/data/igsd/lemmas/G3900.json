@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "過ち／罪過（個々の違反）",
+   "label": "過ち・罪過（個々の違反）",
    "label_en": "trespass / wrongdoing (individual)",
    "label_es": "falta / transgresión (acto concreto)",
    "label_sv": "överträdelse / felsteg (enskild)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（イスラエルの）つまずき／違反",
+   "label": "つまずき・違反（イスラエルの）",
    "label_en": "stumbling / trespass (of Israel)",
    "label_es": "tropiezo / transgresión (de Israel)",
    "label_sv": "fall / överträdelse (Israels)",

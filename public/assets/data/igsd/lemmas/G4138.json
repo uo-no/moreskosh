@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "充満／満ちた状態（神・キリストの）",
+   "label": "充満・満ちた状態（神・キリストの）",
    "label_en": "fullness (of God, of Christ)",
    "label_es": "plenitud (de Dios, de Cristo)",
    "label_sv": "fullhet (Guds, Kristi)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "満たすもの／中身（あるもので満ちているもの）",
+   "label": "満たすもの・中身（あるもので満ちているもの）",
    "label_en": "contents / what fills",
    "label_es": "contenido / lo que llena",
    "label_sv": "innehåll / det som fyller",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（時の）満ち／完成の時",
+   "label": "（時の）満ち・完成の時",
    "label_en": "fullness / completion (of time)",
    "label_es": "cumplimiento / plenitud (del tiempo)",
    "label_sv": "fullbordan (tidens)",
@@ -76,7 +76,7 @@
   },
   {
    "id": "5",
-   "label": "成就／全うされること（律法の）",
+   "label": "成就・全うされること（律法の）",
    "label_en": "fulfilment (of the law)",
    "label_es": "cumplimiento (de la ley)",
    "label_sv": "uppfyllelse (av lagen)",
@@ -93,7 +93,7 @@
   },
   {
    "id": "6",
-   "label": "（満ちた）全体の数／完全な数",
+   "label": "（満ちた）全体の数・完全な数",
    "label_en": "full number / totality",
    "label_es": "número completo / totalidad",
    "label_sv": "det fulla antalet",
@@ -110,7 +110,7 @@
   },
   {
    "id": "7",
-   "label": "（祝福の）満ちあふれ",
+   "label": "満ちあふれ（祝福の）",
    "label_en": "overflowing fullness (of blessing)",
    "label_es": "plenitud desbordante (de bendición)",
    "label_sv": "överflödande fullhet (av välsignelse)",

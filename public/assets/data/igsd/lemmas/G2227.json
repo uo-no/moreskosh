@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "生かす／命を与える",
+   "label": "生かす・命を与える",
    "label_en": "to make alive / give life",
    "label_es": "vivificar / dar vida",
    "label_sv": "att ge liv / göra levande",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "生かされる／命を得る",
+   "label": "生かされる・命を得る",
    "label_en": "to be made alive / receive life",
    "label_es": "ser vivificado / recibir vida",
    "label_sv": "att få liv / göras levande",

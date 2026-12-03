@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "器／容器・道具",
+   "label": "器・容器・道具",
    "label_en": "vessel / container, implement",
    "label_es": "vasija / recipiente, utensilio",
    "label_sv": "kärl / behållare, redskap",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "持ち物／家財／品物（複数）",
+   "label": "持ち物・家財・品物（複数）",
    "label_en": "belongings / household goods / wares (plural)",
    "label_es": "pertenencias / enseres / mercancías (plural)",
    "label_sv": "ägodelar / bohag / varor (plural)",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "着せる／衣をかける",
+   "label": "着せる・衣をかける",
    "label_en": "to clothe / put a garment on",
    "label_es": "vestir / cubrir con ropa",
    "label_sv": "att klä / sätta kläder på",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "身にまとう／着る",
+   "label": "身にまとう・着る",
    "label_en": "to put on / wear",
    "label_es": "ponerse / vestirse",
    "label_sv": "att ta på sig / klä sig i",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "驚く／あっけにとられる（中動・受動・自動）",
+   "label": "驚く・あっけにとられる（中動・受動・自動）",
    "label_en": "to be amazed / astounded (middle, passive, intransitive)",
    "label_es": "asombrarse / quedar atónito (voz media, pasiva, intransitivo)",
    "label_sv": "att häpna / bli utom sig av förvåning (medium, passiv, intransitivt)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "驚かせる／仰天させる（他動）",
+   "label": "驚かせる・仰天させる（他動）",
    "label_en": "to amaze / astonish (transitive)",
    "label_es": "asombrar / dejar atónito (transitivo)",
    "label_sv": "att väcka häpnad (transitivt)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "気が変になる／正気を失う",
+   "label": "気が変になる・正気を失う",
    "label_en": "to be out of one's mind",
    "label_es": "estar fuera de sí / perder el juicio",
    "label_sv": "att vara från sina sinnen",

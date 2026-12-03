@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "有罪と定める／罪に定める（判決）",
+   "label": "有罪と定める・罪に定める（判決）",
    "label_en": "to condemn (pass sentence)",
    "label_es": "condenar (dictar sentencia)",
    "label_sv": "att fördöma / döma skyldig (utslag)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（模範・出来事として）断罪する／罪を宣告する",
+   "label": "断罪する・罪を宣告する（模範・出来事として）",
    "label_en": "to condemn (by example or event) / pronounce sentence on sin",
    "label_es": "condenar (por ejemplo o hecho) / sentenciar el pecado",
    "label_sv": "att fördöma (genom föredöme eller händelse) / fälla dom över synd",

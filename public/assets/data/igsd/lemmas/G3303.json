@@ -7,7 +7,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（対比の前置き）〜は確かに",
+   "label": "〜は確かに（対比の前置き）",
    "label_en": "(contrast) on the one hand",
    "label_es": "(preámbulo de contraste) por una parte",
    "label_sv": "(inledning till motsättning) å ena sidan",
@@ -19,7 +19,7 @@
   },
   {
    "id": "2",
-   "label": "（配分）あるものは〜",
+   "label": "あるものは〜（配分）",
    "label_en": "(distribution) some",
    "label_es": "(distribución) unos",
    "label_sv": "(fördelning) somliga",
@@ -31,7 +31,7 @@
   },
   {
    "id": "3",
-   "label": "（つなぎ）さて・そこで",
+   "label": "さて・そこで（つなぎ）",
    "label_en": "(connective) now / then",
    "label_es": "(conectivo) ahora / entonces",
    "label_sv": "(bindeord) nu / så",

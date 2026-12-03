@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "休ませる／元気づける",
+   "label": "休ませる・元気づける",
    "label_en": "to give rest / refresh",
    "label_es": "dar descanso / confortar",
    "label_sv": "att ge vila / vederkvicka",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "休む／安らぐ",
+   "label": "休む・安らぐ",
    "label_en": "to rest / be at ease",
    "label_es": "descansar / reposar",
    "label_sv": "att vila / få ro",

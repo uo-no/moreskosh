@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "任命する／立てる（役目・地位に）",
+   "label": "任命する・立てる（役目・地位に）",
    "label_en": "to appoint / put in office",
    "label_es": "nombrar / constituir (en un cargo)",
    "label_sv": "att tillsätta / insätta (i en uppgift eller ställning)",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "連れて行く／送り届ける",
+   "label": "連れて行く・送り届ける",
    "label_en": "to conduct / escort",
    "label_es": "conducir / acompañar hasta el destino",
    "label_sv": "att föra / ledsaga fram",

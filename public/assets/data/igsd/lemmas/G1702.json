@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "あざける／嘲弄する",
+   "label": "あざける・嘲弄する",
    "label_en": "to mock / ridicule",
    "label_es": "burlarse / escarnecer",
    "label_sv": "att håna / driva gäck med",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "だまされる／欺かれる",
+   "label": "だまされる・欺かれる",
    "label_en": "to be tricked / deceived",
    "label_es": "ser engañado / burlado",
    "label_sv": "att bli lurad / förd bakom ljuset",

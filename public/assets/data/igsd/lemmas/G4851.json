@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "益になる／有益である",
+   "label": "益になる・有益である",
    "label_en": "to be beneficial / profitable",
    "label_es": "convenir / ser provechoso",
    "label_sv": "att vara till gagn / nyttig",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "持ち寄る／運んで集める（他動）",
+   "label": "持ち寄る・運んで集める（他動）",
    "label_en": "to bring together (transitive)",
    "label_es": "juntar / reunir (transitivo)",
    "label_sv": "att föra samman (transitivt)",

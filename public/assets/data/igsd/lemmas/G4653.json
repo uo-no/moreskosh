@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "暗さ／暗やみ（物理的）",
+   "label": "暗さ・暗やみ（物理的）",
    "label_en": "darkness (physical)",
    "label_es": "oscuridad (física)",
    "label_sv": "mörker (fysiskt)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（霊的な）闇",
+   "label": "闇（霊的な）",
    "label_en": "(spiritual) darkness",
    "label_es": "tinieblas (espirituales)",
    "label_sv": "(andligt) mörker",
