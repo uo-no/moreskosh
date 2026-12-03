@@ -46,6 +46,9 @@ table.letters td.pg {{ text-align: right; padding-right: 6mm; width: 13%; }}
 .ident {{ font-size: 10pt; }}
 .forms {{ font-size: 9.5pt; color: #333; margin: 0 0 1.4mm 0; }}
 .divided {{ font-size: 9.5pt; color: #333; }}
+.sense .cnt {{ font-size: 8pt; color: #555; }}
+.idioms {{ margin: 0 0 1.4mm 0; }}
+.idioms .k {{ font-size: 8pt; color: #777; }}
 .indexwrap {{ column-count: 3; column-gap: 6mm; font-size: 8.5pt; line-height: 1.5; }}
 .indexwrap h1 {{ font-family: {GOTHIC}; font-size: 14pt; column-span: all; margin: 0 0 4mm 0; }}
 .indexwrap h2 {{ font-family: {GOTHIC}; font-size: 10.5pt; margin: 2.5mm 0 1mm 0; break-after: avoid; }}
@@ -89,6 +92,7 @@ METHOD = '''<div class="fm newpage">
 <h3>補足：決めきれない用例の扱いと、区分の組み替え</h3>
 <p>基準で決まる用例だけを割り当て、決めきれない用例（文脈の手がかりが複数の語義に沿う用例や、いずれの語義区分にも沿わない用例）は無理に振り分けず、「未決定」として一覧に残します。「割り当てた数＋未決定の数＝その語の出現総数」が合っているかをプログラムで確認するので、決まらなかった用例が黙って消えることはありません。また、出発点に置いた Abbott-Smith の区分も、この当てはめの中で検証されます。当てはまらない用例があれば区分の方が間違いだと考え、区分を分けたり、統合したり、取りやめたりします。</p>
 <p>本書の生成スクリプト（Python）と仕様書は公開しています。https://github.com/uo-no/moreskosh/tree/main/ntsja-book<br>データ（NTSDB）の利用は、NTSDB のライセンスに従います。</p>
+<p>代名詞と冠詞（限定詞）は語義を分けず、見出しと用例と文法の形のみを示します。</p>
 </div>'''
 
 def toc_html(nums):

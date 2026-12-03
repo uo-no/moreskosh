@@ -46,8 +46,12 @@ for e in divided['entries']:
     div_by_sense[(e['strong'], str(e['sense']))] = note
 # attested forms from CURRENT bible_data (extracted main)
 forms_by_strong = collections.defaultdict(collections.Counter)
+tok_by_key = {}  # #517：割り当てのキー（n+書2桁+章3桁+節3桁+語順3桁）→ トークン
 for bf in glob.glob(f'{src}/public/bible_data/nt/*/*.json'):
     bd = json.load(open(bf))
+    for t in (bd if isinstance(bd, list) else []):
+        if isinstance(t, dict) and t.get('verseId') and t.get('tokenIndex'):
+            tok_by_key[f"{t['verseId'][:-3]}{int(t['tokenIndex']):03d}"] = t
     def walk(o):
         if isinstance(o, dict):
             if o.get('text') and o.get('strong'):
@@ -67,6 +71,40 @@ def forms_line(strong):
         if key not in display or n > c.get(display[key], 0): display[key] = form
     items = sorted(merged.items(), key=lambda kv: -kv[1])
     return '、'.join(f"{display[k]}({n})" for k, n in items)
+# ── #517 品詞・件数・フレーズ ──
+POS = {'noun': '名詞', 'adj': '形容詞', 'verb': '動詞', 'prep': '前置詞', 'conj': '接続詞', 'det': '限定詞', 'pron': '代名詞', 'adv': '副詞', 'ptcl': '添語', 'num': '数詞', 'intj': '間投詞'}  # 冊子（booklet-builder.js）の POS と同じ
+def tokkey(k): return (int(k[1:3]), int(k[3:6]), int(k[6:9]), int(k[9:12]))
+def pos_of(d):
+    # 品詞：その見出し語に割り当てられた用例のトークンの class の最頻値（同数なら新約で先に出る class）。割り当てが無ければ出さない
+    c = collections.Counter(); first = {}
+    for k in sorted(d['assignments'], key=tokkey):
+        t = tok_by_key.get(k)
+        if t is None: raise SystemExit(f'STOP: 割り当ての用例が本文に無い：{d["strong"]} {k}')
+        cl = t.get('class') or ''
+        c[cl] += 1; first.setdefault(cl, len(first))
+    if not c: return ''
+    cl = sorted(c, key=lambda x: (-c[x], first[x]))[0]
+    return POS.get(cl, cl)
+# 件数：ntsdb の index（語義の count・見出し語の total）。index は割り当てから作られる値なので、割り当ての集計と食い違えば停止する
+index_path = f'{base}/index.json'
+index_by_strong = {e['strong']: e for e in json.load(open(index_path))} if os.path.exists(index_path) else None
+def counts_of(d):
+    cnt = collections.Counter(d['assignments'].values())
+    total = len(d['assignments'])
+    if index_by_strong is not None and d['senses']:
+        e = index_by_strong.get(d['strong'])
+        if e is None: raise SystemExit(f'STOP: index に見出し語が無い：{d["strong"]}')
+        ic = {str(s['id']): s['count'] for s in e['senses']}
+        if e['total'] != total or any(ic.get(str(s['id'])) != cnt.get(s['id'], 0) for s in d['senses']):
+            raise SystemExit(f'STOP: index の件数が割り当てと食い違う：{d["strong"]}')
+        return ic, e['total']
+    return {str(s['id']): cnt.get(s['id'], 0) for s in d['senses']}, total
+def ref_ja(r):
+    b, rest = r.split(' ', 1)
+    return f"{BOOKS[BOOKCODE[b]]} {rest}"
+def idiom_text(i):
+    # フレーズの意味：gloss（{form, gloss, refs} の形）。旧い形（meaning／def）の項目はその文字列
+    return i.get('gloss') or i.get('meaning') or i.get('def') or ''
 def grouped_refs(toks):
     by_book = collections.OrderedDict()
     for k in toks:
@@ -93,6 +131,8 @@ h2 .strong { font-size: 8.5pt; color: #555; font-weight: normal; }
 .ident { font-size: 9pt; }
 .forms { font-size: 8.5pt; color: #333; margin: 0 0 1.2mm 0; }
 .divided { font-size: 8.5pt; color: #333; }
+.idioms { margin: 0 0 1.2mm 0; }
+.idioms .k { font-size: 7.5pt; color: #777; }
 </style></head><body>''']
 title_html = '''<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><style>
 @page { size: A4; margin: 14mm; }
@@ -106,6 +146,8 @@ body { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", se
 </style></head><body>''' + f'''<div class="title"><h1>NTSJA</h1><p class="sub">新約聖書ギリシア語辞典</p><p class="subtitle">全用例に語義を割り当てた日本語辞書</p><p class="ed">2026年版</p></div></body></html>'''
 open(f'{out_dir}/title.html', 'w').write(title_html)
 sense_count = 0
+count_sum = 0
+idiom_count = 0
 LETTER_NAMES = {'α': ('Α', 'ἄλφα'), 'β': ('Β', 'βῆτα'), 'γ': ('Γ', 'γάμμα'), 'δ': ('Δ', 'δέλτα'), 'ε': ('Ε', 'ἒψιλον'), 'ζ': ('Ζ', 'ζῆτα'), 'η': ('Η', 'ἦτα'), 'θ': ('Θ', 'θῆτα'), 'ι': ('Ι', 'ἰῶτα'), 'κ': ('Κ', 'κάππα'), 'λ': ('Λ', 'λάμβδα'), 'μ': ('Μ', 'μῦ'), 'ν': ('Ν', 'νῦ'), 'ξ': ('Ξ', 'ξῖ'), 'ο': ('Ο', 'οὖ'), 'π': ('Π', 'πεῖ'), 'ρ': ('Ρ', 'ῥῶ'), 'σ': ('Σ', 'σῖγμα'), 'τ': ('Τ', 'ταῦ'), 'υ': ('Υ', 'ὖ'), 'φ': ('Φ', 'φῖ'), 'χ': ('Χ', 'χῖ'), 'ψ': ('Ψ', 'ψῖ'), 'ω': ('Ω', 'ὦ μέγα')}
 cur_letter = None
 for d in lemmas:
@@ -116,7 +158,14 @@ for d in lemmas:
         cap, lname = LETTER_NAMES.get(L, (L.upper(), ''))
         parts.append(f'<section class="lettergroup"><div class="letterhead"><span class="cap">{cap}</span><span class="lname">{lname}</span></div><div class="cols">')
         cur_letter = L
-    parts.append(f'<div class="entry"><h2>{html.escape(d["lemma"])} <span class="strong">{strong}</span></h2>')
+    if d['senses']:
+        sense_cnt, total = counts_of(d)
+        count_sum += total
+        pos = pos_of(d)
+        meta = f' <span class="strong">{pos + "　" if pos else ""}新約 {total:,}回</span>'
+    else:
+        sense_cnt, meta = {}, ''
+    parts.append(f'<div class="entry"><h2>{html.escape(d["lemma"])} <span class="strong">{strong}</span>{meta}</h2>')
     fl = forms_line(strong)
     if fl:
         parts.append(f'<p class="forms">形：{html.escape(fl)}</p>')
@@ -136,14 +185,22 @@ for d in lemmas:
         sense_count += 1
         toks = sorted(by_sense.get(s['id'], []), key=lambda k: (int(k[1:3]), int(k[3:6]), int(k[6:9])))
         refs = grouped_refs(toks)
-        p = f'<p class="sense"><span class="marker">〔{strong}-{s["id"]}〕</span> <span class="label">{s["id"]}. {html.escape(s["label"])}</span> {html.escape(s["def"])}<br><span class="refs">{refs}</span>'
+        p = f'<p class="sense"><span class="marker">〔{strong}-{s["id"]}〕</span> <span class="label">{s["id"]}. {html.escape(s["label"])}</span> <span class="cnt">{sense_cnt[str(s["id"])]:,}回</span> {html.escape(s["def"])}<br><span class="refs">{refs}</span>'
         note = div_by_sense.get((strong, str(s['id'])))
         if note:
             p += f'<br><span class="divided">{html.escape(note)}</span>'
         p += '</p>'
         parts.append(p)
+    if d.get('idioms'):
+        idiom_count += 1
+        rows = []
+        for i in d['idioms']:
+            refs_i = i.get('refs') or []
+            rows.append(f'<span lang="grc">{html.escape(unicodedata.normalize("NFC", i["form"]))}</span>　{html.escape(idiom_text(i))}' + (f' <span class="refs">（{"、".join(ref_ja(r) for r in refs_i)}）</span>' if refs_i else ''))
+        parts.append(f'<p class="idioms"><span class="k">フレーズ</span> ' + '<br>'.join(rows) + '</p>')
     parts.append('</div>')
 if cur_letter is not None: parts.append('</div></section>')
 parts.append('</body></html>')
 open(f'{out_dir}/fulldict-ja.html', 'w').write('\n'.join(parts))
 print('entries:', len(lemmas), '| senses:', sense_count, '| assignments:', total_assign, '| divided notes:', len(div_by_sense))
+print('counts (sum of totals):', count_sum, '| idioms entries:', idiom_count, '| index:', 'used' if index_by_strong is not None else 'not found (counted from assignments)')
