@@ -29,11 +29,11 @@
   },
   {
    "id": "3",
-   "label": "祝福の挨拶としての「あわれみ」",
+   "label": "あわれみ（祝福の挨拶として）",
    "label_en": "\"mercy\" as a blessing greeting",
    "label_es": "«misericordia» como saludo de bendición",
    "label_sv": "»barmhärtighet» som välsignande hälsning",
-   "def": "「恵み・あわれみ・平安」と並ぶ挨拶・祈りのことば。",
+   "def": "あわれみ。「恵み・あわれみ・平安」と並ぶ挨拶・祈りのことば。",
    "def_en": "A word of greeting and prayer, listed with \"grace\" and \"peace\" (\"grace, mercy, and peace\").",
    "def_es": "Palabra de saludo y de oración, enumerada con «gracia» y «paz» («gracia, misericordia y paz»).",
    "def_sv": "Ett hälsnings- och bönord, uppräknat med ”nåd” och ”frid” (”nåd, barmhärtighet och frid”)."
