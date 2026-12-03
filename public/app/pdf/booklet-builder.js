@@ -35,6 +35,7 @@
  *   mode 'hits'：tokens（ヒットのある章の bible_data トークンを並べたもの。KWIC の節と globalIdx の引き当てに使う）
  *   divided（任意。#488：igsd/divided.json）：判断が分かれる箇所の競合する候補。無ければ何も出さない（静寂）。
  *     箇所中心形はその箇所の該当トークン、単語中心形は代表例の該当トークンについて、語義の下に1行添える（ヒット冊子には出さない）
+ *     #491：項目に理由（reason.ja）があれば、その行に続けて「理由」の1行を添える
  *   mode 'word'・'hits'（#445 代表例）：verseIndex（booklet/nt-verses.json）、exTokens（planExamples が返した章の bible_data トークン）、
  *     exAlign（#482：Map("<書> <章>" → その章の JA1955 アラインメント。読めなかった章は null で、その代表例は口語訳なし）
  */
@@ -184,7 +185,8 @@
   /* ───────── 判断が分かれる箇所（キュー #488、ユーザー決定 2026-12-02・03） ─────────
      divided.json の項目の競合を1行にする。読みテキスト型は候補をすべて並べる（どれが割り当て側かは決めない）。
      語義参照型は同じ見出し語の別語義への参照。refs：その行が指す箇所（"3:25" など。空なら箇所を付けない）
-     → '<p class="rl dv">…</p>'（.rl は印刷のページ組の最小単位〈pdf-quota.js の LEAF_SEL〉に含まれる） */
+     → '<p class="rl dv">…</p>'（.rl は印刷のページ組の最小単位〈pdf-quota.js の LEAF_SEL〉に含まれる）
+       ＋ 理由があれば '<p class="rl dvr">…</p>'（#491） */
   function dividedLine(entry, data, refs) {
     let body;
     if (entry.kind === 'reading') body = `${entry.axis ? `（${entry.axis}）` : ''}${entry.readings.map((r) => r.ja).join('／')}`;
@@ -193,7 +195,9 @@
       if (!s) stop(`競合する語義が無い：${entry.strong} 語義 ${entry.rivalSense}`);
       body = `語義${entry.rivalSense}「${s.label}」とも読める`;
     }
-    return `<p class="rl dv"><span class="k">読みが分かれる</span>${refs.length ? `<span class="refs">${esc(refs.join('、'))}</span> ` : ''}${esc(body)}</p>`;
+    /* #491：理由（項目単位、日本語のみ）を競合の行に続けて1行。別の .rl にして、ページ組では独立した最小単位にする */
+    const reason = entry.reason && entry.reason.ja ? `<p class="rl dvr"><span class="k">理由</span>${esc(entry.reason.ja)}</p>` : '';
+    return `<p class="rl dv"><span class="k">読みが分かれる</span>${refs.length ? `<span class="refs">${esc(refs.join('、'))}</span> ` : ''}${esc(body)}</p>` + reason;
   }
   /* 該当トークン（globalIdx の列）について、語義ごとの競合の行。→ 項目（entries の添字）ごとに1行 */
   function dividedLines(DV, gis, data, refOf) {

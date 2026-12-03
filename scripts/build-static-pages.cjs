@@ -391,12 +391,12 @@ function dividedNote(d, labelOf) {
   if (e.kind === 'reading') return `（読みが分かれる${e.axis ? `（${e.axis}）` : ''}：${e.readings.map((r) => r.ja).join('／')}）`;
   return d.assigned ? `（語義${e.rivalSense}「${labelOf(e.rivalSense)}」とも読める）` : `（語義${e.sense}に割り当て。こちらでも読める）`;
 }
-function exampleItem(lang, x, note) {
+function exampleItem(lang, x, note, reason) {
   const t = T[lang];
   const vt = (trans[lang][x.book + ' ' + x.ch] || {})[String(x.v)];
   const gk = greekOf.get(`${x.book} ${x.ch}:${x.v}`);
   const bn = bookName(lang, bookByKey.get(x.book));
-  return `<li><p class="sp-ref">${esc(bn)} ${x.ch}:${x.v}</p><p class="sp-greek" lang="grc">${esc(gk)}</p>${vt ? `<p class="sp-trans">${esc(vt)}</p>` : ''}${note ? `<p class="sp-note sp-divided">${esc(note)}</p>` : ''}<p><a href="${refUrl(lang, x)}">${esc(t.readVerse(bn, x.ch, x.v))}</a></p></li>`;
+  return `<li><p class="sp-ref">${esc(bn)} ${x.ch}:${x.v}</p><p class="sp-greek" lang="grc">${esc(gk)}</p>${vt ? `<p class="sp-trans">${esc(vt)}</p>` : ''}${note ? `<p class="sp-note sp-divided">${esc(note)}</p>` : ''}${reason ? `<p class="sp-note sp-reason">理由：${esc(reason)}</p>` : ''}<p><a href="${refUrl(lang, x)}">${esc(t.readVerse(bn, x.ch, x.v))}</a></p></li>`;
 }
 
 function buildWord(lang, rep) {
@@ -443,7 +443,15 @@ function buildWord(lang, rep) {
     }
     if (!ex.length) omitted.senseExamples.push(`${lang}:${rep}:${s.id}`);
     const exNote = (x) => { const d = dm && dm.get(`${x.book} ${x.ch}:${x.v}`); return d ? dividedNote(d, labelOf) : ''; };
-    return `<li><strong>${esc(label)}</strong> <span class="sp-cnt">(${Number(cnt).toLocaleString('en-US')})</span>${def ? `<br>${esc(def)}` : ''}${s.layers ? `<br><span class="sp-note">${esc(attestText(lang, s.layers))}</span>` : ''}${ex.length ? `<ul class="sp-ex">${ex.map((x) => exampleItem(lang, x, exNote(x))).join('')}</ul>` : ''}</li>`;
+    /* #491：理由は項目（語義）単位なので、この語義の用例の並びで項目ごとに最初の注記の直後に1回だけ出す（日本語のみ） */
+    const reasonShown = new Set();
+    const exReason = (x) => {
+      const d = dm && dm.get(`${x.book} ${x.ch}:${x.v}`);
+      if (!d || !d.entry.reason || !d.entry.reason.ja || reasonShown.has(d.entry)) return '';
+      reasonShown.add(d.entry);
+      return d.entry.reason.ja;
+    };
+    return `<li><strong>${esc(label)}</strong> <span class="sp-cnt">(${Number(cnt).toLocaleString('en-US')})</span>${def ? `<br>${esc(def)}` : ''}${s.layers ? `<br><span class="sp-note">${esc(attestText(lang, s.layers))}</span>` : ''}${ex.length ? `<ul class="sp-ex">${ex.map((x) => exampleItem(lang, x, exNote(x), exReason(x))).join('')}</ul>` : ''}</li>`;
   });
   parts.push(`<section><h2>${t.senses}</h2><ol>${items.join('')}</ol></section>`);
 
