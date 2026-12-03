@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "神のご計画／みこころ",
+   "label": "神のご計画・みこころ",
    "label_en": "God's plan / will",
    "label_es": "designio / voluntad de Dios",
    "label_sv": "Guds plan / vilja",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "人の計画／決定／はかりごと",
+   "label": "人の計画・決定・はかりごと",
    "label_en": "human plan / decision / scheme",
    "label_es": "plan / decisión / maquinación humana",
    "label_sv": "människors plan / beslut / anslag",

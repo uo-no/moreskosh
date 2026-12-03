@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "子孫／生まれたもの（まむしの子ら）",
+   "label": "子孫・生まれたもの（まむしの子ら）",
    "label_en": "offspring (brood of vipers)",
    "label_es": "generación / cría (de víboras)",
    "label_sv": "avföda / yngel (huggormsyngel)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "産物／ぶどうの実",
+   "label": "産物・ぶどうの実",
    "label_en": "produce / fruit of the vine",
    "label_es": "producto / fruto de la vid",
    "label_sv": "gröda / vinstockens frukt",

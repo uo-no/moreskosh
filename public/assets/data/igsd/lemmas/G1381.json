@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "試す／吟味する",
+   "label": "試す・吟味する",
    "label_en": "to test / examine",
    "label_es": "probar / examinar",
    "label_sv": "att pröva / undersöka",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "見分ける／判別する",
+   "label": "見分ける・判別する",
    "label_en": "to discern / distinguish",
    "label_es": "discernir / distinguir",
    "label_sv": "att urskilja / avgöra",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "認める／是認する／適当と見なす",
+   "label": "認める・是認する・適当と見なす",
    "label_en": "to approve / deem fit",
    "label_es": "aprobar / considerar apto",
    "label_sv": "att godkänna / finna lämplig",

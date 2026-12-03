@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "熱心／熱意",
+   "label": "熱心・熱意",
    "label_en": "zeal / fervour",
    "label_es": "celo / fervor",
    "label_sv": "iver / nit",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "ねたみ／嫉妬",
+   "label": "ねたみ・嫉妬",
    "label_en": "jealousy / envy",
    "label_es": "celos / envidia",
    "label_sv": "avund / svartsjuka",

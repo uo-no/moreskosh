@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "宝／財宝",
+   "label": "宝・財宝",
    "label_en": "treasure / riches",
    "label_es": "tesoro / riquezas",
    "label_sv": "skatt / rikedom",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "宝箱／宝物入れ",
+   "label": "宝箱・宝物入れ",
    "label_en": "treasure chest / casket",
    "label_es": "cofre / arca del tesoro",
    "label_sv": "skattkista / skrin",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "蔵／心の蔵",
+   "label": "蔵・心の蔵",
    "label_en": "storehouse / store of the heart",
    "label_es": "almacén / tesoro del corazón",
    "label_sv": "förråd / hjärtats förråd",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "（キリストの知恵・福音の）宝",
+   "label": "宝（キリストの知恵・福音の）",
    "label_en": "treasure (of Christ's wisdom, of the gospel)",
    "label_es": "tesoro (de la sabiduría de Cristo, del evangelio)",
    "label_sv": "skatt (Kristi vishet, evangeliet)",

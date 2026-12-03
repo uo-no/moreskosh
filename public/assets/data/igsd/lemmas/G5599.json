@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（呼びかけの）ὦ",
+   "label": "ὦ（呼びかけの）",
    "label_en": "O (address)",
    "label_es": "oh (vocativo)",
    "label_sv": "o (tilltal)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（叱責・嘆きの呼びかけ）ὦ",
+   "label": "ὦ（叱責・嘆きの呼びかけ）",
    "label_en": "O (rebuke, lament)",
    "label_es": "oh (reprensión, lamento)",
    "label_sv": "o (tillrättavisning, klagan)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（称賛の呼びかけ）ὦ",
+   "label": "ὦ（称賛の呼びかけ）",
    "label_en": "O (praise)",
    "label_es": "oh (elogio)",
    "label_sv": "o (beröm)",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "（感嘆の）ὦ／ὢ",
+   "label": "ὦ／ὢ（感嘆の）",
    "label_en": "Oh! (exclamation, ὦ / ὢ)",
    "label_es": "¡oh! (exclamación, ὦ / ὢ)",
    "label_sv": "o! (utrop, ὦ / ὢ)",

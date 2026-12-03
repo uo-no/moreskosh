@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "長官（ピリピの）／行政官",
+   "label": "長官・行政官（ピリピの）",
    "label_en": "magistrate (of Philippi)",
    "label_es": "magistrado (de Filipos)",
    "label_sv": "stadsdomare (i Filippi)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "宮守がしら／隊長",
+   "label": "宮守がしら・隊長",
    "label_en": "captain of the temple / commander",
    "label_es": "jefe de la guardia del templo / capitán",
    "label_sv": "tempelkommendant / befälhavare",

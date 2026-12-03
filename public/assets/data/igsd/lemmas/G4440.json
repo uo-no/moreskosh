@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "玄関／門口（家・館の）",
+   "label": "玄関・門口（家・館の）",
    "label_en": "entrance / gateway (of a house or mansion)",
    "label_es": "portal / entrada (de casa o mansión)",
    "label_sv": "port / ingång (till hus eller gård)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（新しいエルサレムの）門",
+   "label": "門（新しいエルサレムの）",
    "label_en": "gate (of the New Jerusalem)",
    "label_es": "puerta (de la nueva Jerusalén)",
    "label_sv": "port (i det nya Jerusalem)",

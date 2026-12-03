@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "退ける／拒む（人・ことば・神を）",
+   "label": "退ける・拒む（人・ことば・神を）",
    "label_en": "to reject / refuse (a person, word, God)",
    "label_es": "rechazar / desechar (persona, palabra, Dios)",
    "label_sv": "att förkasta / avvisa (människa, ord, Gud)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "無効にする／破る（律法・約束・契約・恵みを）",
+   "label": "無効にする・破る（律法・約束・契約・恵みを）",
    "label_en": "to nullify / break (law, promise, covenant, grace)",
    "label_es": "invalidar / quebrantar (ley, promesa, pacto, gracia)",
    "label_sv": "att upphäva / bryta (lag, löfte, förbund, nåd)",

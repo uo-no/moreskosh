@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "思い煩う／心配する",
+   "label": "思い煩う・心配する",
    "label_en": "to be anxious / worry",
    "label_es": "afanarse / preocuparse",
    "label_sv": "att bekymra sig / oroa sig",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "気づかう／心を配る（配慮）",
+   "label": "気づかう・心を配る（配慮）",
    "label_en": "to care for / be concerned (solicitude)",
    "label_es": "interesarse / cuidar (solicitud)",
    "label_sv": "att ha omsorg om / bry sig om",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "知らせる／伝える（人が人に）",
+   "label": "知らせる・伝える（人が人に）",
    "label_en": "to make known / tell (person to person)",
    "label_es": "dar a conocer / comunicar (entre personas)",
    "label_sv": "att meddela / berätta (människa till människa)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "明らかにする／啓示する（神・キリストが、またみことばの内容を）",
+   "label": "明らかにする・啓示する（神・キリストが、またみことばの内容を）",
    "label_en": "to make manifest / reveal (God, Christ, or the content of the word)",
    "label_es": "manifestar / revelar (Dios, Cristo, o el contenido de la palabra)",
    "label_sv": "att uppenbara / göra känd (Gud, Kristus, eller ordets innehåll)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "知る／見分ける",
+   "label": "知る・見分ける",
    "label_en": "to know / discern",
    "label_es": "saber / discernir",
    "label_sv": "att veta / urskilja",

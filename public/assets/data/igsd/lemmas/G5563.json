@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "離す／離縁する（夫婦を）",
+   "label": "離す・離縁する（夫婦を）",
    "label_en": "to separate / divorce (married couple)",
    "label_es": "separar / divorciarse (cónyuges)",
    "label_sv": "att skilja (makar)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "離れる／立ち去る",
+   "label": "離れる・立ち去る",
    "label_en": "to leave / depart",
    "label_es": "ausentarse / marcharse",
    "label_sv": "att lämna / ge sig av",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "区別される／隔てられる",
+   "label": "区別される・隔てられる",
    "label_en": "to be set apart",
    "label_es": "estar apartado / distinguido",
    "label_sv": "att vara avskild",

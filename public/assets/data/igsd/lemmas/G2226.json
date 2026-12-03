@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "動物／生き物",
+   "label": "動物・生き物",
    "label_en": "animal / living creature",
    "label_es": "animal / ser vivo",
    "label_sv": "djur / levande varelse",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（御座のまわりの）生き物",
+   "label": "生き物（御座のまわりの）",
    "label_en": "living creature (around the throne)",
    "label_es": "ser viviente (alrededor del trono)",
    "label_sv": "väsen (kring tronen)",

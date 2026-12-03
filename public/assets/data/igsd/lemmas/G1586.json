@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（神が）選ぶ",
+   "label": "選ぶ（神が）",
    "label_en": "to choose (God)",
    "label_es": "elegir (Dios)",
    "label_sv": "att utvälja (Gud)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（役目のために人を）選ぶ",
+   "label": "選ぶ（役目のために人を）",
    "label_en": "to choose (a person for a task)",
    "label_es": "escoger (a una persona para una función)",
    "label_sv": "att välja (en människa för en uppgift)",

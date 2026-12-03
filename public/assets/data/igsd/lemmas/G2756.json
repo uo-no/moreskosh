@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "むなしい／無駄になる（εἰς κενόν）",
+   "label": "むなしい・無駄になる（εἰς κενόν）",
    "label_en": "in vain / to no purpose (εἰς κενόν)",
    "label_es": "vano / en balde (εἰς κενόν)",
    "label_sv": "förgäves / utan resultat (εἰς κενόν)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "中身のない／空しい（ことば・信仰・考え）",
+   "label": "中身のない・空しい（ことば・信仰・考え）",
    "label_en": "empty / hollow (words, faith, thought)",
    "label_es": "hueco / vacío (palabras, fe, pensamientos)",
    "label_sv": "innehållslös / tom (ord, tro, tankar)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "空手の／何も持たない",
+   "label": "空手の・何も持たない",
    "label_en": "empty-handed",
    "label_es": "con las manos vacías",
    "label_sv": "tomhänt",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "愚かな／役に立たない（人）",
+   "label": "愚かな・役に立たない（人）",
    "label_en": "foolish / useless (person)",
    "label_es": "necio / inútil (persona)",
    "label_sv": "dåraktig / oduglig (människa)",

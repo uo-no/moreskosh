@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（強調）実に／まさに／さえ",
+   "label": "実に・まさに・さえ（強調）",
    "label_en": "(emphatic) indeed / precisely / even",
    "label_es": "(enfático) ciertamente / precisamente / aun",
    "label_sv": "(emfatiskt) verkligen / just / till och med",
@@ -76,7 +76,7 @@
   },
   {
    "id": "5",
-   "label": "せめて／少なくとも（ἀλλά γε）",
+   "label": "せめて・少なくとも（ἀλλά γε）",
    "label_en": "at any rate / at least (ἀλλά γε)",
    "label_es": "siquiera / al menos (ἀλλά γε)",
    "label_sv": "åtminstone (ἀλλά γε)",

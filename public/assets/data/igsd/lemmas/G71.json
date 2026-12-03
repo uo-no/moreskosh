@@ -31,7 +31,7 @@
   },
   {
    "id": "3",
-   "label": "（法廷が）開かれている",
+   "label": "開かれている（法廷が）",
    "label_en": "(court) is in session",
    "label_es": "(el tribunal) está en sesión",
    "label_sv": "(rätten) sammanträder",
@@ -43,7 +43,7 @@
   },
   {
    "id": "4",
-   "label": "（日が）経つ",
+   "label": "経つ（日が）",
    "label_en": "(a day) passes",
    "label_es": "pasar (un día)",
    "label_sv": "(en dag) går",

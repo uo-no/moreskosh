@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "升／はかり（尺度）",
+   "label": "升・はかり（尺度）",
    "label_en": "measure (vessel)",
    "label_es": "medida (recipiente)",
    "label_sv": "mått (kärl)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "測り竿／寸法",
+   "label": "測り竿・寸法",
    "label_en": "measuring rod / measurement",
    "label_es": "caña de medir / medida",
    "label_sv": "mätstav / mått",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "分／程度（割り当てられた量）",
+   "label": "分・程度（割り当てられた量）",
    "label_en": "share / degree (allotted)",
    "label_es": "porción / grado (asignado)",
    "label_sv": "mått / grad (tilldelad andel)",

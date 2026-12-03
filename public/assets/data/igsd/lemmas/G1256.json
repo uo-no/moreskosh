@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "論じる／語り合う",
+   "label": "論じる・語り合う",
    "label_en": "to reason / discourse",
    "label_es": "discutir / disertar",
    "label_sv": "att samtala / resonera",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "論争する／言い争う",
+   "label": "論争する・言い争う",
    "label_en": "to dispute / quarrel",
    "label_es": "disputar / contender",
    "label_sv": "att tvista / gräla",

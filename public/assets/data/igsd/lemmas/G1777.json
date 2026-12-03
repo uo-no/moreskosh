@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "罪に定められる／責めを負う",
+   "label": "罪に定められる・責めを負う",
    "label_en": "liable / guilty",
    "label_es": "culpable / reo",
    "label_sv": "skyldig / ansvarig",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "縛られている／とらわれている",
+   "label": "縛られている・とらわれている",
    "label_en": "bound / held captive",
    "label_es": "sujeto / cautivo",
    "label_sv": "bunden / fången",

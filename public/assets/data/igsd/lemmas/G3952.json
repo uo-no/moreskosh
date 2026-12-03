@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "居合わせること／その場にいること",
+   "label": "居合わせること・その場にいること",
    "label_en": "presence / being there",
    "label_es": "presencia / estar presente",
    "label_sv": "närvaro / att vara på plats",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "来ること／到着（人の来訪）",
+   "label": "来ること・到着（人の来訪）",
    "label_en": "coming / arrival (of a person)",
    "label_es": "venida / llegada (de una persona)",
    "label_sv": "ankomst (en människas besök)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（主の）来臨",
+   "label": "来臨（主の）",
    "label_en": "coming (of the Lord) / parousia",
    "label_es": "venida (del Señor) / parusía",
    "label_sv": "(Herrens) tillkommelse",

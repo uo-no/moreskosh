@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "封をする／封印して閉じる",
+   "label": "封をする・封印して閉じる",
    "label_en": "to seal / seal shut",
    "label_es": "sellar / cerrar con sello",
    "label_sv": "att försegla / stänga igen",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "確かめる／保証する",
+   "label": "確かめる・保証する",
    "label_en": "to confirm / guarantee",
    "label_es": "confirmar / garantizar",
    "label_sv": "att bekräfta / garantera",

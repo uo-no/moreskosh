@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "木材／材木",
+   "label": "木材・材木",
    "label_en": "wood / timber",
    "label_es": "madera",
    "label_sv": "trä / virke",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "（人がかけられる）木",
+   "label": "木（人がかけられる）",
    "label_en": "tree (on which a person is hung)",
    "label_es": "madero (en que se cuelga a una persona)",
    "label_sv": "trä (som en människa hängs upp på)",
@@ -76,7 +76,7 @@
   },
   {
    "id": "5",
-   "label": "（いのちの）木",
+   "label": "木（いのちの）",
    "label_en": "the tree (of life)",
    "label_es": "el árbol (de la vida)",
    "label_sv": "(livets) träd",

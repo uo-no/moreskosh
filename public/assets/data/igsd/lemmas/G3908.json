@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "供える／（食事を）出す",
+   "label": "供える・（食事を）出す",
    "label_en": "to set before / serve (food)",
    "label_es": "servir / poner delante (comida)",
    "label_sv": "att duka fram / servera (mat)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "示す／提示する（たとえ・論証を）",
+   "label": "示す・提示する（たとえ・論証を）",
    "label_en": "to put forward / present (a parable, argument)",
    "label_es": "exponer / presentar (parábola, argumento)",
    "label_sv": "att lägga fram (liknelse, bevisning)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "委ねる／託す",
+   "label": "委ねる・託す",
    "label_en": "to entrust / commit",
    "label_es": "encomendar / confiar",
    "label_sv": "att anförtro / överlämna",

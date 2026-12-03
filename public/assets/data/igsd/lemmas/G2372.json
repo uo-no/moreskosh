@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "怒り／激情（人の・悪霊の）",
+   "label": "怒り・激情（人の・悪霊の）",
    "label_en": "anger / rage (of people, of demons)",
    "label_es": "ira / furor (de personas, de demonios)",
    "label_sv": "vrede / raseri (människors, onda andars)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（神の）怒り／憤り",
+   "label": "怒り・憤り（神の）",
    "label_en": "wrath / indignation (of God)",
    "label_es": "ira / indignación (de Dios)",
    "label_sv": "vrede / harm (Guds)",

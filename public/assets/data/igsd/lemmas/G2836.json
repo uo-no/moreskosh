@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "腹／胃（腹部）",
+   "label": "腹・胃（腹部）",
    "label_en": "belly / stomach (abdomen)",
    "label_es": "vientre / estómago (abdomen)",
    "label_sv": "buk / mage",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "胎／母の胎",
+   "label": "胎・母の胎",
    "label_en": "womb / mother's womb",
    "label_es": "seno / vientre materno",
    "label_sv": "moderliv / sköte",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（欲望の座としての）腹",
+   "label": "腹（欲望の座としての）",
    "label_en": "belly (as seat of appetite)",
    "label_es": "vientre (sede del apetito)",
    "label_sv": "buken (som begärets säte)",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "心／内なる所（比喩）",
+   "label": "心・内なる所（比喩）",
    "label_en": "heart / innermost being (figurative)",
    "label_es": "interior / entrañas (figurado)",
    "label_sv": "innersta / hjärtat (bildligt)",

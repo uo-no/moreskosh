@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（食物・物が）入る",
+   "label": "入る（食物・物が）",
    "label_en": "to go in (food, things)",
    "label_es": "entrar (alimentos, cosas)",
    "label_sv": "att gå in (mat, ting)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（欲望が）入り込む",
+   "label": "入り込む（欲望が）",
    "label_en": "to come in (desires)",
    "label_es": "entrar (deseos)",
    "label_sv": "att tränga in (begär)",

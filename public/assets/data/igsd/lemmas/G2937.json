@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "被造物全体／万物（造られたもの全体）",
+   "label": "被造物全体・万物（造られたもの全体）",
    "label_en": "the whole creation / all created things",
    "label_es": "toda la creación",
    "label_sv": "hela skapelsen / allt skapat",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "個々の被造物／造られたもの",
+   "label": "個々の被造物・造られたもの",
    "label_en": "creature / created thing",
    "label_es": "criatura / cosa creada",
    "label_sv": "skapad varelse",
@@ -76,7 +76,7 @@
   },
   {
    "id": "5",
-   "label": "（人間の）制度・秩序",
+   "label": "制度・秩序（人間の）",
    "label_en": "(human) institution / order",
    "label_es": "institución / orden (humano)",
    "label_sv": "(mänsklig) ordning / institution",

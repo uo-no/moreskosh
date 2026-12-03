@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "聞くこと／聴覚",
+   "label": "聞くこと・聴覚",
    "label_en": "hearing / the sense of hearing",
    "label_es": "oír / sentido del oído",
    "label_sv": "hörande / hörsel",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "聞かされたこと／知らせ（宣べ伝えられた言葉）",
+   "label": "聞かされたこと・知らせ（宣べ伝えられた言葉）",
    "label_en": "what was heard / report (the proclaimed word)",
    "label_es": "lo oído / anuncio (la palabra proclamada)",
    "label_sv": "det man fått höra / budskap (det förkunnade ordet)",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "うわさ／評判",
+   "label": "うわさ・評判",
    "label_en": "rumour / reputation",
    "label_es": "rumor / fama",
    "label_sv": "rykte / anseende",

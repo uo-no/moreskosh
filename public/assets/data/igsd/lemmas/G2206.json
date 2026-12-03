@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "ねたむ／熱情を抱く（ねたみ・嫉妬）",
+   "label": "ねたむ・熱情を抱く（ねたみ・嫉妬）",
    "label_en": "to envy / be jealous",
    "label_es": "envidiar / tener celos",
    "label_sv": "att avundas / vara svartsjuk",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "熱心に求める／切に望む",
+   "label": "熱心に求める・切に望む",
    "label_en": "to seek earnestly / desire eagerly",
    "label_es": "procurar con empeño / anhelar",
    "label_sv": "att ivrigt söka / längta efter",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "熱心になる／心を寄せる",
+   "label": "熱心になる・心を寄せる",
    "label_en": "to be zealous / court someone",
    "label_es": "mostrar celo / cortejar",
    "label_sv": "att visa iver / uppvakta",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "救い出す／助け出す（危険・苦難から）",
+   "label": "救い出す・助け出す（危険・苦難から）",
    "label_en": "to rescue / deliver (from danger, suffering)",
    "label_es": "librar / rescatar (peligro, sufrimiento)",
    "label_sv": "att rädda / befria (ur fara, lidande)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（悪・悪しき者から）救い出す",
+   "label": "救い出す（悪・悪しき者から）",
    "label_en": "to deliver (from evil, the evil one)",
    "label_es": "librar (del mal, del maligno)",
    "label_sv": "att frälsa (från det onda, den onde)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（力・怒り・闇から）解放する／救出者",
+   "label": "解放する・救出者（力・怒り・闇から）",
    "label_en": "to liberate (from power, wrath, darkness) / deliverer",
    "label_es": "liberar (del poder, la ira, las tinieblas) / libertador",
    "label_sv": "att befria (från makt, vrede, mörker) / befriare",

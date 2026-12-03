@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "幼子／乳飲み子",
+   "label": "幼子・乳飲み子",
    "label_en": "infant / little child",
    "label_es": "niño / infante",
    "label_sv": "litet barn / spädbarn",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "単純な者／幼子のような者（啓示を受ける）",
+   "label": "単純な者・幼子のような者（啓示を受ける）",
    "label_en": "the simple / childlike (receiving revelation)",
    "label_es": "el sencillo / como niño (que recibe revelación)",
    "label_sv": "de enkla / de som är som barn (får uppenbarelse)",

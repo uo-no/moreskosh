@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "獲得する／到達する",
+   "label": "獲得する・到達する",
    "label_en": "to obtain / attain",
    "label_es": "obtener / alcanzar",
    "label_sv": "att vinna / nå fram till",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "捕らえる／つかまえる",
+   "label": "捕らえる・つかまえる",
    "label_en": "to seize / catch",
    "label_es": "asir / sorprender",
    "label_sv": "att gripa / fånga",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "追いつく／襲う（日・闇が）",
+   "label": "追いつく・襲う（日・闇が）",
    "label_en": "to overtake / come upon (day, darkness)",
    "label_es": "sorprender / alcanzar (el día, las tinieblas)",
    "label_sv": "att hinna ifatt / överraska (dagen, mörkret)",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "悟る／認める",
+   "label": "悟る・認める",
    "label_en": "to grasp / realize",
    "label_es": "comprender / reconocer",
    "label_sv": "att inse / förstå",

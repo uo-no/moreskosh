@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "認識／知識（神・真理・キリストの）",
+   "label": "認識・知識（神・真理・キリストの）",
    "label_en": "recognition / knowledge (of God, truth, Christ)",
    "label_es": "conocimiento (de Dios, de la verdad, de Cristo)",
    "label_sv": "insikt / kunskap (om Gud, sanningen, Kristus)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "見極め／識別（良いことの認識）",
+   "label": "見極め・識別（良いことの認識）",
    "label_en": "discernment (recognizing what is good)",
    "label_es": "discernimiento (reconocer lo bueno)",
    "label_sv": "urskillning (insikt om det goda)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（罪の）自覚／認識",
+   "label": "自覚・認識（罪の）",
    "label_en": "awareness / recognition (of sin)",
    "label_es": "conciencia / reconocimiento (del pecado)",
    "label_sv": "medvetenhet / insikt (om synden)",

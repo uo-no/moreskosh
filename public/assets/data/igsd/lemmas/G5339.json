@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "容赦する／惜しむ／控える",
+   "label": "容赦する・惜しむ・控える",
    "label_en": "to spare / refrain from harshness",
    "label_es": "perdonar / escatimar / tener miramiento",
    "label_sv": "att skona",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "控える／ひかえる",
+   "label": "控える・ひかえる",
    "label_en": "to refrain",
    "label_es": "abstenerse",
    "label_sv": "att avstå",

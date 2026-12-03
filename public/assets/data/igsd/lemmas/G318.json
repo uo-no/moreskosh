@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "必要／必然（せざるを得ない）",
+   "label": "必要・必然（せざるを得ない）",
    "label_en": "necessity (being compelled by circumstance)",
    "label_es": "necesidad (tener que)",
    "label_sv": "nödvändighet (att vara tvungen)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "強制／強いられて",
+   "label": "強制・強いられて",
    "label_en": "compulsion / under constraint",
    "label_es": "coacción / por obligación",
    "label_sv": "tvång / nödtvång",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "苦難／窮迫",
+   "label": "苦難・窮迫",
    "label_en": "distress / hardship",
    "label_es": "angustia / apuro",
    "label_sv": "nöd / trångmål",

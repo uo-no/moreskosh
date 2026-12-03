@@ -18,7 +18,7 @@
   },
   {
    "id": "2",
-   "label": "（鶏が）鳴く",
+   "label": "鳴く（鶏が）",
    "label_en": "to crow (of a rooster)",
    "label_es": "cantar (el gallo)",
    "label_sv": "att gala (tupp)",
@@ -40,7 +40,7 @@
   },
   {
    "id": "4",
-   "label": "（名・称号で）呼ぶ",
+   "label": "呼ぶ（名・称号で）",
    "label_en": "to call (by name / title)",
    "label_es": "llamar (por nombre / título)",
    "label_sv": "att kalla (vid namn / titel)",

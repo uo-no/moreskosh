@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "加える／付け加える",
+   "label": "加える・付け加える",
    "label_en": "to add",
    "label_es": "añadir / agregar",
    "label_sv": "att lägga till / foga till",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（仲間に）加えられる",
+   "label": "加えられる（仲間に）",
    "label_en": "to be added (to the company)",
    "label_es": "ser agregado (al grupo)",
    "label_sv": "att fogas till (gemenskapen)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（先祖の列に）加えられる",
+   "label": "加えられる（先祖の列に）",
    "label_en": "to be gathered (to one's fathers)",
    "label_es": "ser reunido (con los antepasados)",
    "label_sv": "att samlas (till fäderna)",

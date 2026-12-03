@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "責める／戒める（咎めて矯正する）",
+   "label": "責める・戒める（咎めて矯正する）",
    "label_en": "to rebuke / admonish (and so correct)",
    "label_es": "reprender / amonestar (para corregir)",
    "label_sv": "att tillrättavisa / förmana (för att rätta)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "暴く／明るみに出す（光に）",
+   "label": "暴く・明るみに出す（光に）",
    "label_en": "to expose / bring to light",
    "label_es": "sacar a la luz / poner al descubierto",
    "label_sv": "att avslöja / dra fram i ljuset",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "罪を悟らせる／有罪とする（確信させる）",
+   "label": "罪を悟らせる・有罪とする（確信させる）",
    "label_en": "to convict / convince of guilt",
    "label_es": "convencer de pecado / declarar culpable",
    "label_sv": "att överbevisa om synd / fälla",
@@ -76,7 +76,7 @@
   },
   {
    "id": "5",
-   "label": "論破する／反証する",
+   "label": "論破する・反証する",
    "label_en": "to refute",
    "label_es": "refutar / rebatir",
    "label_sv": "att vederlägga",

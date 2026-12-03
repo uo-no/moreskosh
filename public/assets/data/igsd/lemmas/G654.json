@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "背を向ける／離れる",
+   "label": "背を向ける・離れる",
    "label_en": "to turn away from / desert",
    "label_es": "volver la espalda / apartarse",
    "label_sv": "att vända ryggen / överge",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（罪から）離れさせる",
+   "label": "離れさせる（罪から）",
    "label_en": "to turn (people) away from sin",
    "label_es": "apartar (del pecado)",
    "label_sv": "att vända (någon) bort från synden",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "惑わす／そむかせる",
+   "label": "惑わす・そむかせる",
    "label_en": "to mislead / turn aside",
    "label_es": "descarriar / pervertir",
    "label_sv": "att förleda",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "働き手／労働者（農作業・収穫）",
+   "label": "働き手・労働者（農作業・収穫）",
    "label_en": "labourer (farm work, harvest)",
    "label_es": "obrero (campo, siega)",
    "label_sv": "arbetare (jordbruk, skörd)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "働き人／職人（一般）",
+   "label": "働き人・職人（一般）",
    "label_en": "workman / craftsman (general)",
    "label_es": "trabajador / artesano (en general)",
    "label_sv": "arbetare / hantverkare (allmänt)",

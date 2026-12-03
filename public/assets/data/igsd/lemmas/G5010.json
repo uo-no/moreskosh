@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（メルキゼデクの）位／系列",
+   "label": "位・系列（メルキゼデクの）",
    "label_en": "order (of Melchizedek)",
    "label_es": "orden (de Melquisedec)",
    "label_sv": "ordning (Melkisedeks)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "秩序／整然としていること",
+   "label": "秩序・整然としていること",
    "label_en": "order / orderliness",
    "label_es": "orden / compostura",
    "label_sv": "ordning / god ordning",

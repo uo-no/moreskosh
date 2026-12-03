@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "訴える／告発する（法廷・権力者の前で）",
+   "label": "訴える・告発する（法廷・権力者の前で）",
    "label_en": "to accuse / bring charges (before a court or ruler)",
    "label_es": "acusar / denunciar (ante tribunal o autoridad)",
    "label_sv": "att anklaga / åtala (inför domstol eller makthavare)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "責める／告発する（神の前・良心・霊的な法廷で）",
+   "label": "責める・告発する（神の前・良心・霊的な法廷で）",
    "label_en": "to blame / accuse (before God, conscience, a spiritual court)",
    "label_es": "reprochar / acusar (ante Dios, la conciencia, un tribunal espiritual)",
    "label_sv": "att förebrå / anklaga (inför Gud, samvetet, en andlig domstol)",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "与える／提供する",
+   "label": "与える・提供する",
    "label_en": "to give / provide",
    "label_es": "dar / proporcionar",
    "label_sv": "att ge / tillhandahålla",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（面倒・苦労を）かける／引き起こす",
+   "label": "かける・引き起こす（面倒・苦労を）",
    "label_en": "to cause (trouble)",
    "label_es": "causar (molestias)",
    "label_sv": "att vålla (besvär)",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（手を）伸ばす／差し伸べる",
+   "label": "伸ばす・差し伸べる（手を）",
    "label_en": "to stretch out / extend (the hand)",
    "label_es": "extender / tender (la mano)",
    "label_sv": "att räcka ut / sträcka ut (handen)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（錨などを）降ろす／繰り出す",
+   "label": "降ろす・繰り出す（錨などを）",
    "label_en": "to lay out / let out (anchors)",
    "label_es": "largar / tender (anclas)",
    "label_sv": "att lägga ut (ankare)",

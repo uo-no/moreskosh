@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "宣べ伝える／公に告げる",
+   "label": "宣べ伝える・公に告げる",
    "label_en": "to proclaim / announce publicly",
    "label_es": "proclamar / anunciar públicamente",
    "label_sv": "att förkunna / offentligt kungöra",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "予告する／前もって告げる",
+   "label": "予告する・前もって告げる",
    "label_en": "to foretell / announce beforehand",
    "label_es": "predecir / anunciar de antemano",
    "label_sv": "att förutsäga / kungöra i förväg",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "持ち込む／連れ込む",
+   "label": "持ち込む・連れ込む",
    "label_en": "to bring in",
    "label_es": "meter / introducir",
    "label_sv": "att föra in / bära in",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（試みに）導き入れる",
+   "label": "導き入れる（試みに）",
    "label_en": "to lead into (temptation)",
    "label_es": "meter (en tentación)",
    "label_sv": "att föra in i (frestelse)",

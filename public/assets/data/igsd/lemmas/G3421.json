@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "思い出す／覚えている",
+   "label": "思い出す・覚えている",
    "label_en": "to remember / recall",
    "label_es": "recordar / acordarse",
    "label_sv": "att minnas / komma ihåg",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "心に留める／気にかける",
+   "label": "心に留める・気にかける",
    "label_en": "to keep in mind / be concerned for",
    "label_es": "tener presente / preocuparse por",
    "label_sv": "att tänka på / bry sig om",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "言及する／触れる",
+   "label": "言及する・触れる",
    "label_en": "to mention / refer to",
    "label_es": "mencionar / aludir a",
    "label_sv": "att nämna / beröra",

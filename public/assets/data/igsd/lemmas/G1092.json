@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "農夫／耕作者",
+   "label": "農夫・耕作者",
    "label_en": "farmer / tiller",
    "label_es": "labrador / agricultor",
    "label_sv": "jordbrukare / odlare",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（ぶどう園の）小作人／農夫",
+   "label": "小作人・農夫（ぶどう園の）",
    "label_en": "tenant (vine-grower) of a vineyard",
    "label_es": "labradores (arrendatarios) de la viña",
    "label_sv": "arrendator (vinodlare)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（ぶどうの木の）農夫",
+   "label": "農夫（ぶどうの木の）",
    "label_en": "vinedresser",
    "label_es": "viñador",
    "label_sv": "vingårdsman",

@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "置く／かぶせる／投げかける",
+   "label": "置く・かぶせる・投げかける",
    "label_en": "to put on / lay over / throw on",
    "label_es": "poner / echar encima",
    "label_sv": "att lägga på / kasta över",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "（波が）打ち込む",
+   "label": "打ち込む（波が）",
    "label_en": "to break into (waves)",
    "label_es": "echarse (las olas)",
    "label_sv": "att slå in (om vågor)",

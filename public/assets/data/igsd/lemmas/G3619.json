@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "建物／建造物",
+   "label": "建物・建造物",
    "label_en": "building / structure",
    "label_es": "edificio / construcción",
    "label_sv": "byggnad / byggnadsverk",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（神の）建物／住まい（比喩）",
+   "label": "（神の）建物・住まい（比喩）",
    "label_en": "building / dwelling (from God; figurative)",
    "label_es": "edificio / morada (de Dios; figurado)",
    "label_sv": "byggnad / boning (Guds; bildligt)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "建て上げ／徳を高めること（成長）",
+   "label": "建て上げ・徳を高めること（成長）",
    "label_en": "building up / edification (growth)",
    "label_es": "edificación (crecimiento)",
    "label_sv": "uppbyggelse (tillväxt)",

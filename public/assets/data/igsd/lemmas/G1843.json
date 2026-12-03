@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "公に告白する／承認する",
+   "label": "公に告白する・承認する",
    "label_en": "to confess openly / acknowledge",
    "label_es": "confesar públicamente / reconocer",
    "label_sv": "att offentligt bekänna / erkänna",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "賛美する／感謝する",
+   "label": "賛美する・感謝する",
    "label_en": "to praise / give thanks",
    "label_es": "alabar / dar gracias",
    "label_sv": "att prisa / tacka",

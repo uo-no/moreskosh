@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "議論する／論争する",
+   "label": "議論する・論争する",
    "label_en": "to argue / dispute",
    "label_es": "discutir / disputar",
    "label_sv": "att diskutera / tvista",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "語り合う／問い合う",
+   "label": "語り合う・問い合う",
    "label_en": "to discuss / question one another",
    "label_es": "conversar / preguntarse",
    "label_sv": "att samtala / fråga varandra",

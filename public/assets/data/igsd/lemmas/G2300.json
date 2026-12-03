@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "見る／じっと見る（注意して見つめる）",
+   "label": "見る・じっと見る（注意して見つめる）",
    "label_en": "to look at / gaze upon",
    "label_es": "mirar / contemplar",
    "label_sv": "att betrakta / se noga på",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "見に行く／会う（見物・訪問の目的で）",
+   "label": "見に行く・会う（見物・訪問の目的で）",
    "label_en": "to go to see / visit",
    "label_es": "ir a ver / visitar",
    "label_sv": "att gå för att se / besöka",

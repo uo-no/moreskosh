@@ -31,7 +31,7 @@
   },
   {
    "id": "3",
-   "label": "（心で）見る・悟る",
+   "label": "見る・悟る（心で）",
    "label_en": "to see / perceive (with the mind)",
    "label_es": "ver / percibir (con la mente)",
    "label_sv": "att se / uppfatta (med förståndet)",
@@ -43,7 +43,7 @@
   },
   {
    "id": "4",
-   "label": "（人を）気にかける",
+   "label": "気にかける（人を）",
    "label_en": "to regard (a person)",
    "label_es": "tener en cuenta (a una persona)",
    "label_sv": "att ta hänsyn till (en person)",
@@ -55,7 +55,7 @@
   },
   {
    "id": "5",
-   "label": "（方角を）向く",
+   "label": "向く（方角を）",
    "label_en": "to face (a direction)",
    "label_es": "mirar hacia (una dirección)",
    "label_sv": "att vända sig (i en riktning)",

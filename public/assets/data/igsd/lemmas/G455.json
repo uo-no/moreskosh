@@ -19,7 +19,7 @@
   },
   {
    "id": "2",
-   "label": "（目・耳を）開く",
+   "label": "開く（目・耳を）",
    "label_en": "to open (eyes / ears)",
    "label_es": "abrir (ojos / oídos)",
    "label_sv": "att öppna (ögon / öron)",
@@ -31,7 +31,7 @@
   },
   {
    "id": "3",
-   "label": "（口を）開く",
+   "label": "開く（口を）",
    "label_en": "to open (the mouth)",
    "label_es": "abrir (la boca)",
    "label_sv": "att öppna (munnen)",
@@ -43,7 +43,7 @@
   },
   {
    "id": "4",
-   "label": "（門戸・機会を）開く",
+   "label": "開く（門戸・機会を）",
    "label_en": "to open (a door / opportunity)",
    "label_es": "abrir (una puerta / oportunidad)",
    "label_sv": "att öppna (en dörr / ett tillfälle)",

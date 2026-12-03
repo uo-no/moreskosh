@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "理由／原因",
+   "label": "理由・原因",
    "label_en": "reason / cause",
    "label_es": "razón / causa",
    "label_sv": "skäl / orsak",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "罪状／告発の理由（咎）",
+   "label": "罪状・告発の理由（咎）",
    "label_en": "charge / ground of accusation (guilt)",
    "label_es": "cargo / motivo de acusación (culpa)",
    "label_sv": "anklagelse / skäl till åtal (skuld)",

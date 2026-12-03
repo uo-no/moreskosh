@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "子ども／少年・少女",
+   "label": "子ども・少年・少女",
    "label_en": "child / boy or girl",
    "label_es": "niño / muchacho o muchacha",
    "label_sv": "barn / pojke eller flicka",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "しもべ／召使い",
+   "label": "しもべ・召使い",
    "label_en": "servant / attendant",
    "label_es": "siervo / criado",
    "label_sv": "tjänare",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（神の）しもべ",
+   "label": "しもべ（神の）",
    "label_en": "servant (of God)",
    "label_es": "siervo (de Dios)",
    "label_sv": "(Guds) tjänare",

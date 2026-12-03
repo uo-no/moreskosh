@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "召し／招き（神の）",
+   "label": "召し・招き（神の）",
    "label_en": "calling (of God)",
    "label_es": "llamamiento (de Dios)",
    "label_sv": "kallelse (Guds)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（召されたときの）身分",
+   "label": "身分（召されたときの）",
    "label_en": "station (at the time of calling)",
    "label_es": "estado (en que se fue llamado)",
    "label_sv": "ställning (vid kallelsen)",

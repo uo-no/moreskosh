@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "堅く立つ／しっかり立つ",
+   "label": "堅く立つ・しっかり立つ",
    "label_en": "to stand firm",
    "label_es": "estar firme",
    "label_sv": "att stå fast",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "立つ／立っている",
+   "label": "立つ・立っている",
    "label_en": "to stand",
    "label_es": "estar de pie",
    "label_sv": "att stå",

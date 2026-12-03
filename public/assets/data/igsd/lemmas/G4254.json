@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "先に行く／先立つ（前を進む）",
+   "label": "先に行く・先立つ（前を進む）",
    "label_en": "to go ahead / precede (walk in front)",
    "label_es": "ir delante / preceder (avanzar al frente)",
    "label_sv": "att gå före / gå i förväg (gå framför)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "連れ出す／引き出す（人前へ）",
+   "label": "連れ出す・引き出す（人前へ）",
    "label_en": "to bring out (before people)",
    "label_es": "sacar / hacer comparecer (ante la gente)",
    "label_sv": "att föra ut / föra fram (inför folk)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "先行する／以前の",
+   "label": "先行する・以前の",
    "label_en": "to precede in time / former",
    "label_es": "preceder en el tiempo / anterior",
    "label_sv": "att föregå / tidigare",

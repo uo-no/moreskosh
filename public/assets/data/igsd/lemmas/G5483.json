@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "与える／恵む（好意として）",
+   "label": "与える・恵む（好意として）",
    "label_en": "to give / grant (as a favour)",
    "label_es": "dar / conceder (como favor)",
    "label_sv": "att ge / skänka (som ynnest)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（好意として）引き渡す",
+   "label": "引き渡す（好意として）",
    "label_en": "to hand over (as a favour)",
    "label_es": "entregar (como favor)",
    "label_sv": "att utlämna (som ynnest)",

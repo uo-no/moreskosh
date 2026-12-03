@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "やり方／仕方／様子",
+   "label": "やり方・仕方・様子",
    "label_en": "way / manner",
    "label_es": "manera / modo",
    "label_sv": "sätt / vis",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "生き方／気質",
+   "label": "生き方・気質",
    "label_en": "way of life / disposition",
    "label_es": "manera de vivir / carácter",
    "label_sv": "livsstil / sinnelag",

@@ -7,7 +7,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（不定）〜でも・〜するなら",
+   "label": "〜でも・〜するなら（不定）",
    "label_en": "(indefinite) whoever / if ever",
    "label_es": "(indefinido) cualquiera que / si alguna vez",
    "label_sv": "(obestämt) den som / om någonsin",
@@ -19,7 +19,7 @@
   },
   {
    "id": "2",
-   "label": "（反実・可能）〜しただろう・〜するだろう",
+   "label": "〜しただろう・〜するだろう（反実・可能）",
    "label_en": "(contrary-to-fact / potential) would have / would",
    "label_es": "(irreal / potencial) habría / sería",
    "label_sv": "(kontrafaktiskt / potentiellt) skulle ha / skulle",

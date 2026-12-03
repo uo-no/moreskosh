@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "よそ者／旅人／寄留者",
+   "label": "よそ者・旅人・寄留者",
    "label_en": "stranger / traveller / sojourner",
    "label_es": "extraño / forastero / peregrino",
    "label_sv": "främling / resande / gäst",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "見慣れない／異国の（形容）",
+   "label": "見慣れない・異国の（形容）",
    "label_en": "strange / foreign (adjective)",
    "label_es": "extraño / extranjero (adjetivo)",
    "label_sv": "främmande (adjektiv)",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "喜ぶ／よしとする（好意・喜び）",
+   "label": "喜ぶ・よしとする（好意・喜び）",
    "label_en": "to be pleased / approve (favour, delight)",
    "label_es": "complacerse / agradarse (favor, gozo)",
    "label_sv": "att ha behag till / glädjas (välvilja, glädje)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "良しと思う／決める／同意する",
+   "label": "良しと思う・決める・同意する",
    "label_en": "to think good / decide / consent",
    "label_es": "tener a bien / decidir / consentir",
    "label_sv": "att finna för gott / besluta / samtycka",

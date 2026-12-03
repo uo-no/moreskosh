@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "〜するところで／〜する場所で",
+   "label": "〜するところで・〜する場所で",
    "label_en": "where / in the place where",
    "label_es": "donde / en el lugar en que",
    "label_sv": "där / på den plats där",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "〜するところへ／〜するところはどこでも",
+   "label": "〜するところへ・〜するところはどこでも",
    "label_en": "to where / wherever",
    "label_es": "adonde / dondequiera que",
    "label_sv": "dit / vart än",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "〜という状況では／〜のあるところには",
+   "label": "〜という状況では・〜のあるところには",
    "label_en": "in a situation where / where there is …",
    "label_es": "en la situación en que / donde hay …",
    "label_sv": "i det läge där / där det finns …",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（巻物の）封印",
+   "label": "封印（巻物の）",
    "label_en": "seal (of a scroll)",
    "label_es": "sello (de un rollo)",
    "label_sv": "sigill (på en bokrulle)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "証印／しるし",
+   "label": "証印・しるし",
    "label_en": "seal (confirmation, sign)",
    "label_es": "sello / señal (confirmación)",
    "label_sv": "bekräftelse (sigill, tecken)",

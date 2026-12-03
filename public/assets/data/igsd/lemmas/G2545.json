@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "燃える／燃えている",
+   "label": "燃える・燃えている",
    "label_en": "to burn / be alight",
    "label_es": "arder / estar encendido",
    "label_sv": "att brinna / lysa",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "焼かれる／焼き尽くされる",
+   "label": "焼かれる・焼き尽くされる",
    "label_en": "to be burned up",
    "label_es": "ser quemado / consumido",
    "label_sv": "att brännas upp",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（灯を）ともす",
+   "label": "ともす（灯を）",
    "label_en": "to light (a lamp)",
    "label_es": "encender (una lámpara)",
    "label_sv": "att tända (en lampa)",

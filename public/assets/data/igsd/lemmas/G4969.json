@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "殺す／殺害する",
+   "label": "殺す・殺害する",
    "label_en": "to kill / slay",
    "label_es": "matar / degollar",
    "label_sv": "att slakta / döda",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（死に至るまで）傷つけられた",
+   "label": "傷つけられた（死に至るまで）",
    "label_en": "mortally wounded",
    "label_es": "herido de muerte",
    "label_sv": "sårad till döds",

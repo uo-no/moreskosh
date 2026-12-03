@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "外に／外側に",
+   "label": "外に・外側に",
    "label_en": "outside",
    "label_es": "fuera / por fuera",
    "label_sv": "utanför / utanpå",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "〜を除いて／〜のほかは",
+   "label": "〜を除いて・〜のほかは",
    "label_en": "except / apart from",
    "label_es": "excepto / a no ser que",
    "label_sv": "utom / förutom",

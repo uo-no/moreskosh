@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "下る／降りて来る",
+   "label": "下る・降りて来る",
    "label_en": "to go down / come down",
    "label_es": "bajar / descender",
    "label_sv": "att fara ner / komma ner",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "入港する／上陸する",
+   "label": "入港する・上陸する",
    "label_en": "to put in / land",
    "label_es": "arribar / desembarcar",
    "label_sv": "att lägga till / gå i land",

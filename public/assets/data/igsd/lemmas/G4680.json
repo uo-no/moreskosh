@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "賢い／知恵のある（者）",
+   "label": "賢い・知恵のある（者）",
    "label_en": "wise (person)",
    "label_es": "sabio / el que tiene sabiduría",
    "label_sv": "vis / den som har vishet",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "巧みな／熟練した",
+   "label": "巧みな・熟練した",
    "label_en": "skilful / expert",
    "label_es": "hábil / experto",
    "label_sv": "skicklig / kunnig",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "賢明な／分別のある（振る舞い）",
+   "label": "賢明な・分別のある（振る舞い）",
    "label_en": "prudent / discerning (conduct)",
    "label_es": "prudente / sensato (conducta)",
    "label_sv": "klok / förståndig (i sitt handlande)",

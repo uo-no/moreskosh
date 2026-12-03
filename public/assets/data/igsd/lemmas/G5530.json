@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "用いる／活用する",
+   "label": "用いる・活用する",
    "label_en": "to use / make use of",
    "label_es": "usar / aprovechar",
    "label_sv": "att använda / bruka",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "扱う／待遇する",
+   "label": "扱う・待遇する",
    "label_en": "to treat",
    "label_es": "tratar",
    "label_sv": "att behandla",

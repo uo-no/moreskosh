@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "食物／食べ物",
+   "label": "食物・食べ物",
    "label_en": "food / things eaten",
    "label_es": "comida / alimento",
    "label_sv": "mat / föda",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（霊的な）食物",
+   "label": "食物（霊的な）",
    "label_en": "(spiritual) food",
    "label_es": "alimento (espiritual)",
    "label_sv": "(andlig) föda",

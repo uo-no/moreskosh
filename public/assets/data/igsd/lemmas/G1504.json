@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "像／肖像（造られ刻まれたもの）",
+   "label": "像・肖像（造られ刻まれたもの）",
    "label_en": "image / likeness (made or engraved)",
    "label_es": "imagen / efigie (hecha o grabada)",
    "label_sv": "bild / avbild (tillverkad eller präglad)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "似姿／かたち（原型を映すもの）",
+   "label": "似姿・かたち（原型を映すもの）",
    "label_en": "likeness / image (reflecting an original)",
    "label_es": "semejanza / imagen (que refleja un original)",
    "label_sv": "avbild / gestalt (som återspeglar en förebild)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "実体の姿／かたち（影と対比して）",
+   "label": "実体の姿・かたち（影と対比して）",
    "label_en": "actual form / true shape (as opposed to shadow)",
    "label_es": "forma real / figura (frente a la sombra)",
    "label_sv": "tingens egen gestalt (i motsats till skuggan)",

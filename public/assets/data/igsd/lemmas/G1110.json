@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "知られた／周知の",
+   "label": "知られた・周知の",
    "label_en": "known / well known",
    "label_es": "conocido / notorio",
    "label_sv": "känd / allmänt bekant",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "知人／知り合い（名詞的）",
+   "label": "知人・知り合い（名詞的）",
    "label_en": "acquaintance (substantive)",
    "label_es": "conocido (sustantivado)",
    "label_sv": "bekant (substantiverat)",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "離れる／後にする／去る",
+   "label": "離れる・後にする・去る",
    "label_en": "to leave / depart from",
    "label_es": "dejar / abandonar / irse de",
    "label_sv": "att lämna / överge / gå ifrån",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "後に遺す／子孫を残す",
+   "label": "後に遺す・子孫を残す",
    "label_en": "to leave at death / leave offspring",
    "label_es": "dejar al morir / dejar descendencia",
    "label_sv": "att efterlämna / lämna avkomma efter sig",

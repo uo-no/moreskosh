@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "知らない／知らずにいる",
+   "label": "知らない・知らずにいる",
    "label_en": "not to know / be ignorant",
    "label_es": "no saber / ignorar",
    "label_sv": "att inte veta / vara okunnig",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "悟らない／認めない",
+   "label": "悟らない・認めない",
    "label_en": "not to grasp / not recognize",
    "label_es": "no comprender / no reconocer",
    "label_sv": "att inte förstå / inte erkänna",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "知られていない／認められていない（受動）",
+   "label": "知られていない・認められていない（受動）",
    "label_en": "to be unknown / unrecognized (passive)",
    "label_es": "ser desconocido / no reconocido (pasiva)",
    "label_sv": "att vara okänd / inte erkänd (passivum)",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "思い出す／覚えている",
+   "label": "思い出す・覚えている",
    "label_en": "to remember / recall",
    "label_es": "recordar / acordarse",
    "label_sv": "att minnas / komma ihåg",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "心に留める／憐れみ・顧みを向ける（覚える）",
+   "label": "心に留める・憐れみ・顧みを向ける（覚える）",
    "label_en": "to bear in mind / turn mercy or care toward (remember)",
    "label_es": "tener presente / mostrar misericordia o cuidado (acordarse)",
    "label_sv": "att tänka på / vända sin barmhärtighet till (komma ihåg)",

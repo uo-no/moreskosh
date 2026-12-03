@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "ささげる／献げる",
+   "label": "ささげる・献げる",
    "label_en": "to offer up",
    "label_es": "ofrecer (en sacrificio)",
    "label_sv": "att frambära (som offer)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "連れて上る／運び上げる",
+   "label": "連れて上る・運び上げる",
    "label_en": "to lead up / bring up",
    "label_es": "llevar arriba / subir",
    "label_sv": "att föra upp",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "打つ／鞭打つ",
+   "label": "打つ・鞭打つ",
    "label_en": "to beat / flog",
    "label_es": "golpear / azotar",
    "label_sv": "att slå / piska",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（空を）打つ",
+   "label": "打つ（空を）",
    "label_en": "to beat (the air)",
    "label_es": "golpear (el aire)",
    "label_sv": "att slå (i luften)",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（霊的な）賜物",
+   "label": "賜物（霊的な）",
    "label_en": "(spiritual) gift",
    "label_es": "don (espiritual)",
    "label_sv": "(andlig) nådegåva",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（祈りに応えた）恵み／賜物",
+   "label": "恵み・賜物（祈りに応えた）",
    "label_en": "favour / gift (in answer to prayer)",
    "label_es": "favor / don (en respuesta a la oración)",
    "label_sv": "nåd / gåva (som bönesvar)",

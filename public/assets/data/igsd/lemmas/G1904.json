@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "臨む／降りかかる",
+   "label": "臨む・降りかかる",
    "label_en": "to come upon / befall",
    "label_es": "venir sobre / sobrevenir",
    "label_sv": "att komma över / drabba",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "襲いかかる／押し寄せる（人が）",
+   "label": "襲いかかる・押し寄せる（人が）",
    "label_en": "to attack / come pressing (people)",
    "label_es": "asaltar / presentarse (personas)",
    "label_sv": "att angripa / komma anstormande (människor)",

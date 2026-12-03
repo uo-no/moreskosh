@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "建てる／造る",
+   "label": "建てる・造る",
    "label_en": "to build / construct",
    "label_es": "construir / edificar",
    "label_sv": "att bygga / uppföra",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "備える／整える",
+   "label": "備える・整える",
    "label_en": "to prepare / make ready",
    "label_es": "preparar / disponer",
    "label_sv": "att bereda / göra i ordning",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "報告する／知らせる",
+   "label": "報告する・知らせる",
    "label_en": "to report / tell",
    "label_es": "informar / contar",
    "label_sv": "att rapportera / berätta",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "告げ知らせる／宣べ伝える",
+   "label": "告げ知らせる・宣べ伝える",
    "label_en": "to announce / proclaim",
    "label_es": "anunciar / proclamar",
    "label_sv": "att förkunna / kungöra",

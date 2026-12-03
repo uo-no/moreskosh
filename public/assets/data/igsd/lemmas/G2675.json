@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "繕う／修理する",
+   "label": "繕う・修理する",
    "label_en": "to mend / repair",
    "label_es": "remendar / reparar",
    "label_sv": "att laga / reparera",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "整える／回復させる（人を）",
+   "label": "整える・回復させる（人を）",
    "label_en": "to set right / restore (people)",
    "label_es": "restaurar / enderezar (a personas)",
    "label_sv": "att upprätta / återställa (människor)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "備える／整える（用意する）",
+   "label": "備える・整える（用意する）",
    "label_en": "to prepare / make ready (equip)",
    "label_es": "preparar / disponer (equipar)",
    "label_sv": "att utrusta / bereda (göra redo)",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "遣わす／送り出す",
+   "label": "遣わす・送り出す",
    "label_en": "to send / send out",
    "label_es": "enviar / despachar",
    "label_sv": "att sända / skicka ut",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "追い返す／去らせる",
+   "label": "追い返す・去らせる",
    "label_en": "to send away / dismiss",
    "label_es": "despedir / echar",
    "label_sv": "att skicka bort / avvisa",

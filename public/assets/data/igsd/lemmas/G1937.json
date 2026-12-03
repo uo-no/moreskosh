@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "切に望む／慕う（欲求・願い）",
+   "label": "切に望む・慕う（欲求・願い）",
    "label_en": "to long for / yearn (desire, wish)",
    "label_es": "anhelar / desear con ardor (deseo)",
    "label_sv": "att längta / ivrigt önska",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "むさぼる／欲情を抱く（悪い欲）",
+   "label": "むさぼる・欲情を抱く（悪い欲）",
    "label_en": "to covet / lust (evil desire)",
    "label_es": "codiciar / desear con lujuria",
    "label_sv": "att ha begär / åtrå (ont begär)",

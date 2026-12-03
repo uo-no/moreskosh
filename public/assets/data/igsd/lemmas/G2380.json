@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "犠牲をささげる／供える",
+   "label": "犠牲をささげる・供える",
    "label_en": "to sacrifice / offer",
    "label_es": "sacrificar / ofrecer",
    "label_sv": "att offra / slakta som offer",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "屠る／殺す（食用・暴力）",
+   "label": "屠る・殺す（食用・暴力）",
    "label_en": "to slaughter / kill (for food, violently)",
    "label_es": "matar / degollar (para comer, con violencia)",
    "label_sv": "att slakta / döda (till föda, med våld)",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "奪い取る／ひったくる",
+   "label": "奪い取る・ひったくる",
    "label_en": "to seize / snatch away",
    "label_es": "arrebatar / quitar por la fuerza",
    "label_sv": "att rycka bort / rova",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "取り去られる／携え上げられる",
+   "label": "取り去られる・携え上げられる",
    "label_en": "to be caught up / carried off",
    "label_es": "ser arrebatado / llevado",
    "label_sv": "att ryckas bort / ryckas upp",

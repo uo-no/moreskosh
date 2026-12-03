@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "両替人の台／銀行",
+   "label": "両替人の台・銀行",
    "label_en": "money changer's table / bank",
    "label_es": "mesa de cambista / banco",
    "label_sv": "växlarbord / bank",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "（配給の）食卓",
+   "label": "食卓（配給の）",
    "label_en": "tables (of distribution)",
    "label_es": "mesas (de reparto)",
    "label_sv": "bord (vid utdelningen)",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "壊す／取り壊す／倒す",
+   "label": "壊す・取り壊す・倒す",
    "label_en": "to destroy / tear down",
    "label_es": "derribar / demoler",
    "label_sv": "att riva ner / bryta ner",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "廃する／無効にする／覆す",
+   "label": "廃する・無効にする・覆す",
    "label_en": "to abolish / annul / overthrow",
    "label_es": "abolir / anular / desbaratar",
    "label_sv": "att avskaffa / upphäva / omintetgöra",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "宿をとる／泊まる",
+   "label": "宿をとる・泊まる",
    "label_en": "to lodge / find lodging",
    "label_es": "alojarse / hospedarse",
    "label_sv": "att ta in / övernatta",

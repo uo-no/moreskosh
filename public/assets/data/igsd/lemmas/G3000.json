@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（神に）仕える／礼拝する",
+   "label": "仕える・礼拝する（神に）",
    "label_en": "to serve / worship (God)",
    "label_es": "servir / rendir culto (a Dios)",
    "label_sv": "att tjäna / tillbe (Gud)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "（偶像・被造物に）仕える",
+   "label": "仕える（偶像・被造物に）",
    "label_en": "to serve (idols, created things)",
    "label_es": "servir (a ídolos, a criaturas)",
    "label_sv": "att tjäna (avgudar, det skapade)",

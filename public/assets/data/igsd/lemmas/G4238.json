@@ -18,7 +18,7 @@
   },
   {
    "id": "2",
-   "label": "（悪事・罪を）行う",
+   "label": "行う（悪事・罪を）",
    "label_en": "to do (evil / sin)",
    "label_es": "hacer (mal / pecado)",
    "label_sv": "att göra (ont / synd)",
@@ -29,7 +29,7 @@
   },
   {
    "id": "3",
-   "label": "（暮らし向きが）〜である",
+   "label": "〜である（暮らし向きが）",
    "label_en": "to fare (be in a condition)",
    "label_es": "estar (en cierta condición)",
    "label_sv": "att ha det (i ett visst tillstånd)",

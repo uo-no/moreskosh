@@ -7,7 +7,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "（食事・身の回りの）世話をする・給仕する",
+   "label": "世話をする・給仕する（食事・身の回りの）",
    "label_en": "to serve / wait on (meals, personal needs)",
    "label_es": "servir / atender (comidas, necesidades personales)",
    "label_sv": "att tjäna / passa upp (måltider, personliga behov)",
@@ -29,7 +29,7 @@
   },
   {
    "id": "3",
-   "label": "（援助金・手紙を）取り扱う・取り次ぐ",
+   "label": "取り扱う・取り次ぐ（援助金・手紙を）",
    "label_en": "to administer / deliver (relief funds, a letter)",
    "label_es": "administrar / entregar (fondos de ayuda, una carta)",
    "label_sv": "att förvalta / överlämna (hjälpmedel, ett brev)",

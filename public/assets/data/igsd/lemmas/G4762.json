@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "振り向く／向きを変える（体の向き）",
+   "label": "振り向く・向きを変える（体の向き）",
    "label_en": "to turn around (the body)",
    "label_es": "volverse (girar el cuerpo)",
    "label_sv": "att vända sig om (med kroppen)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "向き直る／立ち帰る／離れ向く（方向の転換）",
+   "label": "向き直る・立ち帰る・離れ向く（方向の転換）",
    "label_en": "to turn back / return / turn away (change of direction)",
    "label_es": "convertirse / volver / apartarse (cambio de dirección)",
    "label_sv": "att vända om / återvända / vända sig bort (byte av riktning)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "向ける／差し出す／変える／返す（他動）",
+   "label": "向ける・差し出す・変える・返す（他動）",
    "label_en": "to turn / offer / change / return (transitive)",
    "label_es": "volver / ofrecer / convertir / devolver (transitivo)",
    "label_sv": "att vända / räcka fram / förvandla / lämna tillbaka (transitivt)",

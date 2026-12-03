@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "迎え入れる／受け入れる（人を）",
+   "label": "迎え入れる・受け入れる（人を）",
    "label_en": "to welcome / receive (people)",
    "label_es": "acoger / recibir (a personas)",
    "label_sv": "att ta emot / välkomna (människor)",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "（食物を）取る",
+   "label": "取る（食物を）",
    "label_en": "to take (food)",
    "label_es": "tomar (alimento)",
    "label_sv": "att ta (mat)",

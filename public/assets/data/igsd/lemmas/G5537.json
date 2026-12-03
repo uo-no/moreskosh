@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "神の示しを受ける／警告される",
+   "label": "神の示しを受ける・警告される",
    "label_en": "to receive divine instruction / be warned",
    "label_es": "recibir aviso divino / ser advertido",
    "label_sv": "att få gudomlig anvisning / bli varnad",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "呼ばれる／称せられる",
+   "label": "呼ばれる・称せられる",
    "label_en": "to be called / named",
    "label_es": "ser llamado",
    "label_sv": "att kallas / benämnas",

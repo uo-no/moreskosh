@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "牧する／世話する（人々を）",
+   "label": "牧する・世話する（人々を）",
    "label_en": "to tend / care for (people)",
    "label_es": "pastorear / cuidar (a personas)",
    "label_sv": "att vara herde för / vårda (människor)",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "治める／支配する（鉄の杖で）",
+   "label": "治める・支配する（鉄の杖で）",
    "label_en": "to rule (with a rod of iron)",
    "label_es": "regir (con vara de hierro)",
    "label_sv": "att styra (med järnspira)",

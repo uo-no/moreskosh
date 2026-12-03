@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "〜するといけないから／〜しないように",
+   "label": "〜するといけないから・〜しないように",
    "label_en": "lest / so that not",
    "label_es": "no sea que / para que no",
    "label_sv": "för att inte / så att inte",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "もしかすると〜かもしれない／たぶん",
+   "label": "もしかすると〜かもしれない・たぶん",
    "label_en": "perhaps / it may be",
    "label_es": "quizá / tal vez",
    "label_sv": "kanske / möjligen",

@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "悲しみ／嘆き（心の苦痛）",
+   "label": "悲しみ・嘆き（心の苦痛）",
    "label_en": "sorrow / grief (pain of heart)",
    "label_es": "tristeza / pesar (dolor del corazón)",
    "label_sv": "sorg / bedrövelse (hjärtats smärta)",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "苦痛／苦しみ",
+   "label": "苦痛・苦しみ",
    "label_en": "pain / suffering",
    "label_es": "dolor / sufrimiento",
    "label_sv": "smärta / lidande",

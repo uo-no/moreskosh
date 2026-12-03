@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "戦い／戦闘",
+   "label": "戦い・戦闘",
    "label_en": "battle / combat",
    "label_es": "batalla / combate",
    "label_sv": "strid / slag",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "争い／紛争（比喩）",
+   "label": "争い・紛争（比喩）",
    "label_en": "strife / conflict (figurative)",
    "label_es": "pleito / conflicto (figurado)",
    "label_sv": "strid / konflikt (bildligt)",

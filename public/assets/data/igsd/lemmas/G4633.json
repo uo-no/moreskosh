@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "（天の）幕屋／神の住まい",
+   "label": "幕屋・神の住まい（天の）",
    "label_en": "(heavenly) tabernacle / God's dwelling",
    "label_es": "tabernáculo (celestial) / morada de Dios",
    "label_sv": "(det himmelska) tabernaklet / Guds boning",
@@ -42,7 +42,7 @@
   },
   {
    "id": "3",
-   "label": "仮小屋／天幕（仮住まい）",
+   "label": "仮小屋・天幕（仮住まい）",
    "label_en": "hut / tent (temporary dwelling)",
    "label_es": "choza / tienda (morada provisional)",
    "label_sv": "hydda / tält (tillfällig bostad)",
@@ -59,7 +59,7 @@
   },
   {
    "id": "4",
-   "label": "（永遠の）住まい",
+   "label": "住まい（永遠の）",
    "label_en": "(eternal) dwelling",
    "label_es": "morada (eterna)",
    "label_sv": "(evig) boning",

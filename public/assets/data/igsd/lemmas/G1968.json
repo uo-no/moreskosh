@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "覆いかぶさる／抱きつく",
+   "label": "覆いかぶさる・抱きつく",
    "label_en": "to fall upon / embrace",
    "label_es": "echarse sobre / abrazar",
    "label_sv": "att kasta sig över / omfamna",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "臨む／降りかかる（恐れ・聖霊が）",
+   "label": "臨む・降りかかる（恐れ・聖霊が）",
    "label_en": "to come upon (fear, the Spirit)",
    "label_es": "venir sobre / caer sobre (temor, Espíritu)",
    "label_sv": "att komma över (fruktan, Anden)",

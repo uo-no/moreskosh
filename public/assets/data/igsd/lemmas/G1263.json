@@ -8,7 +8,7 @@
  "senses": [
   {
    "id": "1",
-   "label": "厳粛に証しする／宣べ伝える",
+   "label": "厳粛に証しする・宣べ伝える",
    "label_en": "to testify solemnly / proclaim",
    "label_es": "testificar solemnemente / proclamar",
    "label_sv": "att högtidligt vittna / förkunna",
@@ -25,7 +25,7 @@
   },
   {
    "id": "2",
-   "label": "厳粛に警告する／命じる",
+   "label": "厳粛に警告する・命じる",
    "label_en": "to warn solemnly / charge",
    "label_es": "advertir solemnemente / conjurar",
    "label_sv": "att högtidligt varna / uppmana",
