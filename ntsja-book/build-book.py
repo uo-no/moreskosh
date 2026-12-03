@@ -88,6 +88,7 @@ METHOD = '''<div class="fm newpage">
 <p>未決定として残された用例と下書きは、1件ずつ確認して確定させます。判断の根拠は、その箇所の前後の文脈、語の文法的な形、同じ語の他の用例との比較、既存の辞書・翻訳との突き合わせです。判断の分かれる箇所では、専門の辞書 BDAG も参照します。既存の辞書と違う判断をした箇所は、その理由を記録しています。辞書に載るのは、この確認を通ったものだけです。語義のラベルと定義は、既存の辞書の文章ではなく、すべて自前の言葉で書きます。確認は言語ごとに行い、それぞれの言語について、誰が確定させたかを表示します。</p>
 <h3>補足：決めきれない用例の扱いと、区分の組み替え</h3>
 <p>基準で決まる用例だけを割り当て、決めきれない用例（文脈の手がかりが複数の語義に沿う用例や、いずれの語義区分にも沿わない用例）は無理に振り分けず、「未決定」として一覧に残します。「割り当てた数＋未決定の数＝その語の出現総数」が合っているかをプログラムで確認するので、決まらなかった用例が黙って消えることはありません。また、出発点に置いた Abbott-Smith の区分も、この当てはめの中で検証されます。当てはまらない用例があれば区分の方が間違いだと考え、区分を分けたり、統合したり、取りやめたりします。</p>
+<p>本書の生成スクリプト（Python）と仕様書は公開しています。https://github.com/uo-no/moreskosh/tree/main/ntsja-book<br>データ（NTSDB）の利用は、NTSDB のライセンスに従います。</p>
 </div>'''
 
 def toc_html(nums):
@@ -160,19 +161,10 @@ if _os.environ.get('DENSITY') == 'dense':
     CSS = CSS.replace('.indexwrap {{ column-count: 3; column-gap: 6mm; font-size: 8.5pt; line-height: 1.5', '.indexwrap {{ column-count: 3; column-gap: 6mm; font-size: 8pt; line-height: 1.45')
     CSS = CSS.replace('.letterhead .cap {{ font-size: 34pt', '.letterhead .cap {{ font-size: 28pt')
 
-COLOPHON = '''<div class="fm newpage">
-<h2>生成について</h2>
-<p>NTSJA 新約聖書ギリシア語辞典　2026年版<br>データ：NTSDB v0.3.0／日本語版 v1.0.0</p>
-<p>本書は、NTSDB のデータからプログラムで生成した PDF です。見出し語・語義・用例の割り当て・日本語索引はすべてデータベースから自動で組み上げており、同じデータから、ウェブサイトの単語ページと Make PDF の冊子も作られています。</p>
-<p>生成の手順：①データベースから本文を起こす ②前書き・目次・索引と合わせて1冊に組む ③仮印刷して目次と索引のページ番号を実測する ④番号を流し込んで本印刷する。</p>
-<p>生成スクリプト（Python）と仕様書は公開しています。<br>https://github.com/uo-no/moreskosh/tree/main/ntsja-book<br>データ（NTSDB）の利用は、NTSDB のライセンスに従います。</p>
-<p>組版：A4判、本文 9.5pt（明朝）。</p>
-</div>'''
-
 nums = json.load(open(f'{ED}/toc-numbers.json')) if os.path.exists(f'{ED}/toc-numbers.json') else {}
 spi = json.load(open(f'{ED}/sense-page-index.json')) if os.path.exists(f'{ED}/sense-page-index.json') else {}
 title = extract_body(f'{ED}/title.html')
 entries = extract_body(f'{ED}/fulldict-ja.html')
-book = CSS + title + ABOUT + METHOD + toc_html(nums) + entries + index_html(spi) + COLOPHON + '</body></html>'
+book = CSS + title + ABOUT + METHOD + toc_html(nums) + entries + index_html(spi) + '</body></html>'
 open(f'{ED}/' + ('book-dense.html' if _os.environ.get('DENSITY') == 'dense' else 'book.html'), 'w').write(book)
 print('book.html written:', len(book), 'bytes')
