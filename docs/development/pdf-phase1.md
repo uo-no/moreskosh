@@ -591,7 +591,8 @@ Change Type：`BUG`（iOS の印刷経路だけ）。枠の中の組版、ペー
 ### データ
 
 - 生成器 `scripts/build-igsd-divided.cjs` に `REASONS`（[Strong, 語義, 見出し語, 理由]）を埋め込み、`divided.json` の各項目に `reason: { ja }` を持たせる（`readings` と同じく言語別のキーで持てる形）。`LIST` と 1 対 1 で対応しなければ停止し、見出し語が語義ファイルと食い違っても停止する。
-- 同時に G1383 語義1 の JA ラベルを「試し・試された真正さ」→「試み・試された真正さ」（正本 `lemmas/G1383.json`）、両候補の読みを「試し／試された真正さ」→「試み／試された真正さ」（`LIST`）に変えた。派生物は既存の生成手順で作り直した：`build-igsd-index.cjs`（`index.json`）→ `build-igsd-reverse.cjs`（`reverse-ja.json`：並び順のみ）→ `build-igsd-divided.cjs` → `build-static-pages.cjs`（`words/ja/word/G1383` の説明・ラベル・注記）。冊子の索引（`build-booklet-data.cjs --check`）・冊子サンプルの parity は変化なし。定義文（def）の『試し』は指示の範囲外のため変えていない。
+- 同時に G1383 語義1 の JA ラベルを「試し・試された真正さ」→「試み・試された真正さ」（正本 `lemmas/G1383.json`）、両候補の読みを「試し／試された真正さ」→「試み／試された真正さ」（`LIST`）に変えた。派生物は既存の生成手順で作り直した：`build-igsd-index.cjs`（`index.json`）→ `build-igsd-reverse.cjs`（`reverse-ja.json`：並び順のみ）→ `build-igsd-divided.cjs` → `build-static-pages.cjs`（`words/ja/word/G1383` の説明・ラベル・注記）。冊子の索引（`build-booklet-data.cjs --check`）・冊子サンプルの parity は変化なし。定義文（def）の「ヤコブ1:3 を『試し』と読むか否か」も PR #1129 の追補で『試み』にそろえた（冒頭の「試すこと」は動詞なので不変）。
+- 理由テキストの訂正（PR #1129 の追補、ユーザー指示）：G1253 語義2 の理由の引用「判断・見分け」を、語義1の実際のラベル「見分け・識別」に直した。ほかの 62 件は凍結テキストのまま。
 
 ### 表示（日本語面のみ）
 

@@ -50,6 +50,11 @@ ok(R('G2435', '2').startsWith('ἱλαστήριον は LXX では贖罪所（�
 const g1383 = DV.entries.find((e) => e.strong === 'G1383');
 const idx1383 = readJson(path.join(PUB, 'assets/data/igsd/index.json')).find((e) => e.strong === 'G1383').senses.find((x) => String(x.id) === '1');
 ok(g1383.label === '試み・試された真正さ' && idx1383.label === '試み・試された真正さ' && g1383.readings.map((r) => r.ja).join('／') === '試み／試された真正さ', `G1383 語義1 のラベル・読みが「試み」（${g1383.label}・${idx1383.label}・${g1383.readings.map((r) => r.ja).join('／')}）`);
+/* PR #1129 追補：G1383 語義1 の定義文の『試み』、G1253 語義2 の理由の引用が語義1の実際のラベル */
+const def1383 = readJson(path.join(PUB, 'assets/data/igsd/lemmas/G1383.json')).senses.find((x) => String(x.id) === '1').def;
+ok(def1383 === '試すこと、試された真正さ。ペテロ第一1:7 を『試された真正さ』、ヤコブ1:3 を『試み』と読むか否かは決定しない。', `G1383 語義1 の定義文（${def1383}）`);
+const lab1253 = readJson(path.join(PUB, 'assets/data/igsd/lemmas/G1253.json')).senses.find((x) => String(x.id) === '1').label;
+ok(R('G1253', '2').includes(`語義1「${lab1253}」に近く`), `G1253 語義2 の理由の引用が語義1のラベル「${lab1253}」と一致`);
 
 /* ───────── 2. 単語ページ ───────── */
 const strongs = [...new Set(DV.entries.map((e) => e.strong))];
