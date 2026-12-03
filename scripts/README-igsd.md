@@ -91,7 +91,7 @@ node scripts/build-igsd-index.cjs --selftest
 - 照合：総数（sense-map の割り当て数 = index の total 合計 = 書物別合計 = 著者別合計）、見出し語ごとの合計と語義ごとの件数が index と一致すること、全 verseId が書物に解決できること。1件でも不一致なら全件を表示し、出力を書かずに終了コード 1（丸めない）。
 
 ```sh
-node scripts/build-igsd-sense-distribution.cjs --expect-total 97139
+node scripts/build-igsd-sense-distribution.cjs --expect-total 97165
 node scripts/build-igsd-sense-distribution.cjs --selftest
 ```
 
