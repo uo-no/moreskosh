@@ -105,6 +105,47 @@ def ref_ja(r):
 def idiom_text(i):
     # フレーズの意味：gloss（{form, gloss, refs} の形）。旧い形（meaning／def）の項目はその文字列
     return i.get('gloss') or i.get('meaning') or i.get('def') or ''
+# ── #518 代表例（冊子 public/app/pdf/booklet-builder.js の pickExamples・exampleHtml と同じ規則） ──
+# 候補：その語義に割り当てた新約の用例の節。選び方：節本文の字数が最も短い節。同じ字数なら新約の書・章・節の順で最初の節。
+# 節本文：その節のトークンを本文の順に「NFC の語形＋after（句読点）」とし、半角空白1つで連結した文字列。字数はコードポイント数。
+# 表示：ギリシャ語本文の全文（その語義を割り当てた語をすべて太字）＋口語訳1955（アラインメントの区間を順に連結。太字の語を含む区間を太字）。
+# アラインメントが読めない節は口語訳を付けない。割り当ての無い語義は何も出さない（静寂）。
+def tok_text(t): return unicodedata.normalize('NFC', t['text']) + (t.get('after') or '')
+verse_toks = collections.defaultdict(list)  # (書番号, 章, 節) → トークン（本文の順）
+for t in tok_by_key.values():
+    verse_toks[(int(t['verseId'][1:3]), int(t['chapter']), int(t['verse']))].append(t)
+for v in verse_toks.values(): v.sort(key=lambda t: int(t['globalIdx']))
+verse_len = {vk: len(' '.join(tok_text(t) for t in v)) for vk, v in verse_toks.items()}
+CODE_OF = {n: c for c, n in BOOKCODE.items()}
+_align_cache = {}
+def align_segs(b, ch, v):
+    if (b, ch) not in _align_cache:
+        f = f'{src}/public/assets/data/alignment/JA1955/{CODE_OF[b]}/{ch}.json'
+        al = json.load(open(f)) if os.path.exists(f) else None
+        ok = al and al.get('translation') == 'JA1955' and al.get('book') == CODE_OF[b] and int(al.get('chapter', 0)) == ch and al.get('verses')
+        _align_cache[(b, ch)] = al['verses'] if ok else {}
+    x = _align_cache[(b, ch)].get(str(v))
+    return x['segments'] if x and isinstance(x.get('segments'), list) else None
+ex_stats = {'with': 0, 'none': 0, 'no_ja': 0}
+def example_html(toks):
+    if not toks:
+        ex_stats['none'] += 1
+        return ''
+    by_verse = collections.defaultdict(set)
+    for k in toks: by_verse[tokkey(k)[:3]].add(int(k[9:12]))
+    vk = min(by_verse, key=lambda x: (verse_len[x], x))
+    bold = by_verse[vk]
+    vt = verse_toks[vk]
+    if len([t for t in vt if int(t['tokenIndex']) in bold]) != len(bold): raise SystemExit(f'STOP: 代表例の該当語が節に無い：{vk}')
+    gk = ' '.join(f'<b>{html.escape(tok_text(t))}</b>' if int(t['tokenIndex']) in bold else html.escape(tok_text(t)) for t in vt)
+    segs = align_segs(*vk)
+    ja = ''
+    if segs:
+        ja = '<span class="exja">' + ''.join(f'<b>{html.escape(sg["t"])}</b>' if any(k in bold for k in (sg.get('tokens') or [])) else html.escape(sg['t']) for sg in segs) + '</span>'
+    else:
+        ex_stats['no_ja'] += 1
+    ex_stats['with'] += 1
+    return f'<span class="ex"><span class="k">代表例</span> <span class="exref">{BOOKS[vk[0]]} {vk[1]}:{vk[2]}</span> <span class="gk" lang="grc">{gk}</span>{ja}</span>'
 def grouped_refs(toks):
     by_book = collections.OrderedDict()
     for k in toks:
@@ -185,7 +226,7 @@ for d in lemmas:
         sense_count += 1
         toks = sorted(by_sense.get(s['id'], []), key=lambda k: (int(k[1:3]), int(k[3:6]), int(k[6:9])))
         refs = grouped_refs(toks)
-        p = f'<p class="sense"><span class="marker">〔{strong}-{s["id"]}〕</span> <span class="label">{s["id"]}. {html.escape(s["label"])}</span> <span class="cnt">{sense_cnt[str(s["id"])]:,}回</span> {html.escape(s["def"])}<br><span class="refs">{refs}</span>'
+        p = f'<p class="sense"><span class="marker">〔{strong}-{s["id"]}〕</span> <span class="label">{s["id"]}. {html.escape(s["label"])}</span> <span class="cnt">{sense_cnt[str(s["id"])]:,}回</span> {html.escape(s["def"])}{example_html(toks) or "<br>"}<span class="refs">{refs}</span>'
         note = div_by_sense.get((strong, str(s['id'])))
         if note:
             p += f'<br><span class="divided">{html.escape(note)}</span>'
@@ -203,4 +244,5 @@ if cur_letter is not None: parts.append('</div></section>')
 parts.append('</body></html>')
 open(f'{out_dir}/fulldict-ja.html', 'w').write('\n'.join(parts))
 print('entries:', len(lemmas), '| senses:', sense_count, '| assignments:', total_assign, '| divided notes:', len(div_by_sense))
+print('examples:', ex_stats['with'], '| senses without example:', ex_stats['none'], '| examples without JA1955:', ex_stats['no_ja'])
 print('counts (sum of totals):', count_sum, '| idioms entries:', idiom_count, '| index:', 'used' if index_by_strong is not None else 'not found (counted from assignments)')
