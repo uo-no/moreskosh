@@ -160,10 +160,19 @@ if _os.environ.get('DENSITY') == 'dense':
     CSS = CSS.replace('.indexwrap {{ column-count: 3; column-gap: 6mm; font-size: 8.5pt; line-height: 1.5', '.indexwrap {{ column-count: 3; column-gap: 6mm; font-size: 8pt; line-height: 1.45')
     CSS = CSS.replace('.letterhead .cap {{ font-size: 34pt', '.letterhead .cap {{ font-size: 28pt')
 
+COLOPHON = '''<div class="fm newpage">
+<h2>生成について</h2>
+<p>NTSJA 新約聖書ギリシア語辞典　2026年版<br>データ：NTSDB v0.3.0／日本語版 v1.0.0</p>
+<p>本書は、NTSDB のデータからプログラムで生成した PDF です。見出し語・語義・用例の割り当て・日本語索引はすべてデータベースから自動で組み上げており、同じデータから、ウェブサイトの単語ページと Make PDF の冊子も作られています。</p>
+<p>生成の手順：①データベースから本文を起こす ②前書き・目次・索引と合わせて1冊に組む ③仮印刷して目次と索引のページ番号を実測する ④番号を流し込んで本印刷する。</p>
+<p>生成スクリプト（Python）と仕様書は公開しています。<br>https://github.com/uo-no/moreskosh/tree/main/ntsja-book<br>データ（NTSDB）の利用は、NTSDB のライセンスに従います。</p>
+<p>組版：A4判、本文 9.5pt（明朝）。</p>
+</div>'''
+
 nums = json.load(open(f'{ED}/toc-numbers.json')) if os.path.exists(f'{ED}/toc-numbers.json') else {}
 spi = json.load(open(f'{ED}/sense-page-index.json')) if os.path.exists(f'{ED}/sense-page-index.json') else {}
 title = extract_body(f'{ED}/title.html')
 entries = extract_body(f'{ED}/fulldict-ja.html')
-book = CSS + title + ABOUT + METHOD + toc_html(nums) + entries + index_html(spi) + '</body></html>'
+book = CSS + title + ABOUT + METHOD + toc_html(nums) + entries + index_html(spi) + COLOPHON + '</body></html>'
 open(f'{ED}/' + ('book-dense.html' if _os.environ.get('DENSITY') == 'dense' else 'book.html'), 'w').write(book)
 print('book.html written:', len(book), 'bytes')
