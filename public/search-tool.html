@@ -191,6 +191,16 @@ body {
 }
 .s-btn-back:hover { color: var(--s-text); }
 .s-btn-back .s-back-ico { flex: none; display: block; width: 22px; height: 22px; }
+/* Make PDF への入口（#538）：本のアイコンの右に置く。/pdf 側の右上と同じ並び・大きさ。
+   pdf-icon.svg は白地が四角いので、角丸を本のアイコン（favicon.svg の rx=212/1280）にそろえる。 */
+.s-btn-pdf {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 4px 0; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+.s-btn-pdf .s-pdf-ico { flex: none; display: block; width: 22px; height: 22px; border-radius: 16.5625%; }
+.s-btn-pdf:hover { opacity: 0.8; }
+.s-btn-pdf:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 2px; }
 .s-header-spacer { flex: 1; }
 /* ロビーの言語選択（#73）：ロビー以外では出さない。部品の開閉は lang-dropdown.js、切替は I18N.setLang。 */
 .s-lang { display: none; position: relative; flex: none; }
@@ -1628,6 +1638,8 @@ body.is-lobby .s-header .share-url-btn,
 body.is-lobby .s-header .s-back-label { display: none; }
 body.is-lobby .s-header .s-btn-back { min-width: 36px; min-height: 44px; padding: 0; justify-content: center; }
 body.is-lobby .s-header .s-btn-back .s-back-ico { width: 28px; height: 28px; }
+body.is-lobby .s-header .s-btn-pdf { min-width: 36px; min-height: 44px; padding: 0; }
+body.is-lobby .s-header .s-btn-pdf .s-pdf-ico { width: 28px; height: 28px; }
 /* 見出しの中心を画面高の約28%へ（block上端56px＋見出し高の半分≒40px を差し引く） */
 body.is-lobby .s-search-block { padding-top: max(var(--s-sp-7), calc(28vh - 96px)); }
 body.is-lobby .s-search-title {
@@ -1791,6 +1803,8 @@ body.is-lobby .search-input-wrap {
     .s-btn-back { min-width: 36px; min-height: 44px; justify-content: center; padding: 0; }
     .s-btn-back .s-back-label { display: none; }
     .s-btn-back .s-back-ico { width: 28px; height: 28px; }
+    .s-btn-pdf { min-width: 36px; min-height: 44px; padding: 0; }
+    .s-btn-pdf .s-pdf-ico { width: 28px; height: 28px; }
     body:not(.is-lobby) .s-head-actions .share-url-btn { width: 36px; height: 44px; padding: 0; }
     body:not(.is-lobby) .s-head-row .search-filters { margin-top: 0; }
     body.is-scrolled:not(.is-lobby) .s-head-row .search-filters { display: none; }
@@ -2144,6 +2158,7 @@ body.is-lobby .search-input-wrap {
 <!-- ═══════════════════════════ Sticky Header ═══════════════════════════ -->
 <header class="s-header" id="s-header">
     <button class="s-btn-back" onclick="_searchGoBack()" aria-label="聖書リーダーに戻る" data-i18n-aria-label="search.header.backAria"><img class="s-back-ico" src="/favicon.svg" alt="" width="22" height="22" draggable="false"><span class="s-back-label" data-i18n="search.header.back">聖書に戻る</span></button>
+    <a class="s-btn-pdf" href="/pdf" aria-label="Make PDF（冊子を作る）" title="Make PDF（冊子を作る）" data-i18n-aria-label="search.header.pdfAria" data-i18n-title="search.header.pdfAria"><img class="s-pdf-ico" src="/icons/pdf-icon.svg" alt="" width="22" height="22" draggable="false"></a>
     <!-- ロビーだけ表示：言語選択（リーダーと同じ部品。切替は I18N.setLang）。結果画面では出さない -->
     <div class="s-lang" data-lang-dd>
         <button type="button" class="s-lang-btn lang-dd-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
@@ -2333,6 +2348,7 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
     <div class="lemma-tabs" id="lemma-tabs" role="tablist" aria-label="語ごとの表示" data-i18n-aria-label="search.lemmaTab.aria" hidden></div>
     <div class="s-head-actions">
         <button class="s-btn-back" onclick="_searchGoBack()" aria-label="聖書リーダーに戻る" data-i18n-aria-label="search.header.backAria"><img class="s-back-ico" src="/favicon.svg" alt="" width="22" height="22" draggable="false"><span class="s-back-label" data-i18n="search.header.back">聖書に戻る</span></button>
+    <a class="s-btn-pdf" href="/pdf" aria-label="Make PDF（冊子を作る）" title="Make PDF（冊子を作る）" data-i18n-aria-label="search.header.pdfAria" data-i18n-title="search.header.pdfAria"><img class="s-pdf-ico" src="/icons/pdf-icon.svg" alt="" width="22" height="22" draggable="false"></a>
         <button class="share-url-btn" data-icon="link" onclick="copyShareUrl()" title="このURLをコピー" data-i18n-title="search.header.copyUrl"></button>
     </div>
     </div>
