@@ -28,7 +28,10 @@ body {{ font-family: {MINCHO}; font-size: 10.5pt; line-height: 1.7; margin: 0; c
 .tocrow {{ display: flex; align-items: flex-end; margin: 0 0 1.6mm 0; }}
 .tocrow .dots {{ flex: 1; border-bottom: 1px dotted #999; margin: 0 2mm 1.4mm 2mm; }}
 .tocrow .pg {{ min-width: 10mm; text-align: right; }}
-table.letters {{ border-collapse: collapse; width: 100%; margin-top: 2mm; }}
+table.letters {{ border-collapse: collapse; width: calc(100% - 8mm); margin: 2mm 0 0 8mm; }}
+.toc {{ line-height: 2.1; }}
+.toc .tocrow {{ margin-bottom: 2.4mm; }}
+.toc table.letters td {{ padding: 1.2mm 0; }}
 table.letters td {{ padding: 0.5mm 0; width: 12%; }}
 table.letters td.pg {{ text-align: right; padding-right: 6mm; width: 13%; }}
 .cols {{ column-count: 2; column-gap: 9mm; }}
@@ -112,7 +115,7 @@ def toc_html(nums):
         rows += f'<tr><td>{c1}</td><td class="pg">{n("L:" + k1)}</td><td>{c2}</td><td class="pg">{n("L:" + k2)}</td></tr>'
     def row(label, key):
         return f'<div class="tocrow"><span>{label}</span><span class="dots"></span><span class="pg">{n(key)}</span></div>'
-    return ('<div class="fm newpage"><h2>目次</h2>'
+    return ('<div class="fm newpage toc"><h2>目次</h2>'
             + row('この辞書について', 'about') + row('出典', 'sources') + row('作り方', 'method')
             + row('本文', 'body') + f'<table class="letters">{rows}</table>'
             + row('日本語索引', 'index') + '</div>')
