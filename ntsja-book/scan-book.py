@@ -51,11 +51,17 @@ prev = 5
 for L in sorted(first_of_letter, key=lambda c: ('αβγδεζηθικλμνξοπρστυφχψω'.find(c) % 99, c)):
     d = first_of_letter[L]
     if nums['L:' + L] is None:
-        pat_h = re.compile(re.escape(fold(d['lemma'])[1:] + ' ' + d['strong'].lower()) + r'(?![0-9a-z+])')
-        for i in range(prev, len(fold_pages) + 1):
-            if pat_h.search(fold_pages[i - 1]):
-                nums['L:' + L] = i
-                break
+        st = re.escape(d['strong'].lower())
+        # 1) 綴り（語頭1文字を除く）＋Strong番号。2) 見つからなければ Strong 番号だけ
+        # （Ἰάϊρος G2383 は「ά ρος G2383」と崩れ、綴りでは一致しない）。語義マーカー〔G…-n〕内の番号は除く。
+        pats = [re.compile(re.escape(fold(d['lemma'])[1:] + ' ') + st + r'(?![0-9a-z+])'),
+                re.compile(r'(?<![0-9a-z+〔\-])(?<!〔 )' + st + r'(?![0-9a-z+\-])')]
+        for pat_h in pats:
+            for i in range(prev, len(fold_pages) + 1):
+                if pat_h.search(fold_pages[i - 1]):
+                    nums['L:' + L] = i
+                    break
+            if nums['L:' + L] is not None: break
     if nums['L:' + L] is not None: prev = nums['L:' + L]
 nums['body'] = nums.get('L:α')
 for i, pg in enumerate(pages, 1):
