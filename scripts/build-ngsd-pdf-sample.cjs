@@ -404,7 +404,7 @@ const CREDITS = SV ? [
   'Grekisk text och morfologi: härledda data från SBLGNT (© SBL / Faithlife, CC BY 4.0) och MACULA Greek (© Biblica, Inc., CC BY 4.0)',
   'Typsnitt: Noto Serif (SIL Open Font License 1.1)',
 ] : [
-  '語義：NTSDB（New Testament Sense Database、本プロジェクト作成）。語義の確定は Abbott-Smith と用例分析を基礎とし、判断の分かれる箇所では BDAG を参照して照合した。語義ラベルと定義はすべて本プロジェクトの独自記述で、BDAG の本文は含まない。',
+  '語義：NTSDB（New Testament Sense Database、本プロジェクト作成）。語義の確定は Abbott-Smith と用例分析を基礎とし、判断の分かれる箇所では BDAG を参照して照合しました。語義ラベルと定義はすべて本プロジェクトの独自記述で、BDAG の本文は含みません。',
   'ギリシャ語本文・形態：SBLGNT（© SBL / Faithlife、CC BY 4.0）／MACULA Greek（© Biblica, Inc.、CC BY 4.0）に基づく派生データ',
   BB.CREDIT_JA, // #482：本文ブロック・代表例の口語訳
   '書体：Noto Serif CJK JP・Noto Serif（SIL Open Font License 1.1）',
