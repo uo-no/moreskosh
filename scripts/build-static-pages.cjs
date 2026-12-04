@@ -49,6 +49,8 @@ const glossEn = readJson('assets/data/lexicon/gloss-en-senses.json');
 const glossEs = readJson('assets/data/lexicon/gloss-es-senses.json');
 /* 判断が分かれる箇所の競合する候補（キュー #488。scripts/build-igsd-divided.cjs の生成物）。表示は日本語の語ページのみ */
 const divided = readJson('assets/data/igsd/divided.json');
+/* 語源注記（キュー #527。#521 の抽出物。Strong 番号キー）。日本語の語ページのみ、text をそのまま転記する */
+const etymology = readJson('assets/data/igsd/etymology.json');
 const TRANS = { ja: 'JA1955', en: 'WEB', es: 'RVR1909', sv: 'KARLXII1873' };
 const trans = { ja: {}, en: {}, es: {}, sv: {} };
 for (const lang of WORD_LANGS) {
@@ -415,6 +417,8 @@ function buildWord(lang, rep) {
   };
   const parts = [];
   parts.push(`<h1><span class="sp-greek" lang="grc">${esc(lemma)}</span> <span class="sp-tr">${esc(tr)}</span> <span class="sp-id">${esc(rep)}</span></h1>`);
+  const ety = lang === 'ja' ? etymology[rep] : null; // 見出しの直後・語義の前。語源のない語・他言語には出さない
+  if (ety && ety.text) parts.push(`<p class="sp-note sp-etym">語源 ${esc(ety.text)}</p>`);
   const src = sourceText(lang, data);
   if (src) parts.push(`<p class="sp-note">${esc(src)}</p>`);
   // 主ボタン（全用例へ）は見出し語ブロックの直後に置く（#437：表示順と HTML の順番を一致させる）
