@@ -226,7 +226,8 @@ for d in lemmas:
         sense_count += 1
         toks = sorted(by_sense.get(s['id'], []), key=lambda k: (int(k[1:3]), int(k[3:6]), int(k[6:9])))
         refs = grouped_refs(toks)
-        p = f'<p class="sense"><span class="marker">〔{strong}-{s["id"]}〕</span> <span class="label">{s["id"]}. {html.escape(s["label"])}</span> <span class="cnt">{sense_cnt[str(s["id"])]:,}回</span> {html.escape(s["def"])}{example_html(toks) or "<br>"}<span class="refs">{refs}</span>'
+        refs_html = f'<span class="ex"><span class="k">出現箇所</span> <span class="refs">{refs}</span></span>' if refs else '<span class="refs"></span>'
+        p = f'<p class="sense"><span class="marker">〔{strong}-{s["id"]}〕</span> <span class="label">{s["id"]}. {html.escape(s["label"])}</span> <span class="cnt">{sense_cnt[str(s["id"])]:,}回</span> {html.escape(s["def"])}{example_html(toks) or "<br>"}{refs_html}'
         note = div_by_sense.get((strong, str(s['id'])))
         if note:
             p += f'<br><span class="divided">{html.escape(note)}</span>'
