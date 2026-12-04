@@ -37,16 +37,23 @@ for L, d in first_of_letter.items():
 def nfc(s): return unicodedata.normalize('NFC', s)
 # 語義を持たない見出し語（固有名詞のみ）で始まる文字は、語義マーカーで位置を測れない。
 # 見出し「見出し語 Strong番号」（本文の h2）をページ内で探す。さらに文字の順に、直前の文字の
-# ページ以降だけを探す（以前は見出し語の綴り（アクセント除去）を全ページの語句から探しており、
-# 前付けや他項目に現れる同じ綴りに先に当たって、Ρ・Τ が誤ったページになっていた）。
-norm_pages = [re.sub(r'\s+', ' ', nfc(pg)) for pg in pages]
+# ページ以降だけを探す（以前は見出し語の綴りを全ページから探しており、前付けや他項目の同じ綴りに
+# 先に当たって Ρ・Τ が誤ったページになっていた）。
+# pdftotext は語頭の気息記号付き大文字を別フラグメントとして落とすことがある
+# （例：Ῥαάβ が「αάβ G4460」と抽出される）。このため、アクセント・気息記号を除いた小文字形で、
+# 語頭1文字を除いた綴り＋Strong番号の並びを照合する（Strong番号が手がかり）。
+def fold(s):
+    s = unicodedata.normalize('NFD', s)
+    s = ''.join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r'\s+', ' ', s.replace('ς', 'σ').lower())
+fold_pages = [fold(pg) for pg in pages]
 prev = 5
 for L in sorted(first_of_letter, key=lambda c: ('αβγδεζηθικλμνξοπρστυφχψω'.find(c) % 99, c)):
     d = first_of_letter[L]
     if nums['L:' + L] is None:
-        head = nfc(f"{d['lemma']} {d['strong']}")
-        for i in range(prev, len(norm_pages) + 1):
-            if head in norm_pages[i - 1]:
+        pat_h = re.compile(re.escape(fold(d['lemma'])[1:] + ' ' + d['strong'].lower()) + r'(?![0-9a-z+])')
+        for i in range(prev, len(fold_pages) + 1):
+            if pat_h.search(fold_pages[i - 1]):
                 nums['L:' + L] = i
                 break
     if nums['L:' + L] is not None: prev = nums['L:' + L]
