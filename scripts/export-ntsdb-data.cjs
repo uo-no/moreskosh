@@ -546,6 +546,23 @@ process; the sections after it were renumbered. As the data has not
 yet been provided externally, this revision applies to the current
 releases, including v0.4.0.
 
+## 0.4.0 — the 2026 edition (Japanese wording revision)
+
+A revision of the Japanese wording across the whole snapshot. The
+structure, the headwords (4,800) and the assignments (97,165) are
+unchanged. Japanese rises to 1.0.1; the other languages stay at 0.4.0.
+
+- The project's writing rules were applied to every sense: each
+  definition opens from its label's rendering and continues with its
+  qualification; definition style follows the part of speech; labels
+  use ・ for parallel renderings and reserve ／ for choices on the
+  Greek side (app PRs #1148–#1158).
+- G1078 γένεσις: the former sense 3 was split in two — 「生まれつき」
+  (JAS 1:23) and 「生の巡り」 (JAS 3:6) — bringing the sense total
+  from 7,061 to 7,062 (app PR #1147).
+- A readability packet reworded labels and definitions whose Japanese
+  fell outside the Kougo-yaku wording standard (app PR #1146).
+
 ## 0.3.0 — the 2026 edition (pre-native-check)
 
 The first fixed edition of NTSDB. From this release the data is cited by
