@@ -27,6 +27,22 @@ ety_count = 0
 for strong, items in ident_map.items():
     if strong not in lemma_strongs:
         lemmas.append({'lemma': ident_lemma[strong], 'strong': strong, 'senses': [], 'assignments': {}})
+# ── #532 代名詞と冠詞の同定型項目（語義を作らない。固有名詞の同定と同じ層） ──
+# 対象：本文の class が pron／det のトークンのうち、その strong に辞典の見出し語（語義データ・固有名詞の同定）が無いもの。
+# まとめる単位：本文の lemma（NFC）。見出しの Strong 番号は代表の番号（下の表）。表に無いレンマが出たら停止する（推測しない）。
+# 本文：実在する形ごとに、格・数・性（本文データの値）と出現数（トークン単位）。形の大文字・小文字は「形」の行と同じく1つにまとめる。
+PRON_STRONG = {'ὁ': 'G3588', 'ἐγώ': 'G1473', 'σύ': 'G4771', 'αὐτός': 'G846', 'οὗτος': 'G3778', 'ἐκεῖνος': 'G1565', 'ὅς': 'G3739', 'ὅστις': 'G3748', 'ὅσος': 'G3745', 'τίς': 'G5101', 'τις': 'G5100', 'ἑαυτοῦ': 'G1438', 'ἀλλήλων': 'G240', 'τοιοῦτος': 'G5108', 'κἀγώ': 'G2504'}
+covered_strongs = lemma_strongs | set(ident_map)
+pron_toks = collections.defaultdict(list)
+for bf in sorted(glob.glob(f'{src}/public/bible_data/nt/*/*.json')):
+    bd = json.load(open(bf))
+    for t in (bd if isinstance(bd, list) else []):
+        if isinstance(t, dict) and t.get('class') in ('pron', 'det') and t.get('strong') and t['strong'] not in covered_strongs:
+            pron_toks[unicodedata.normalize('NFC', t['lemma'])].append(t)
+for lm, toks in pron_toks.items():
+    if lm not in PRON_STRONG: raise SystemExit(f'STOP: 代表の Strong 番号が決まっていない代名詞・限定詞のレンマ：{lm}（{len(toks)}件）')
+    if PRON_STRONG[lm] in covered_strongs: raise SystemExit(f'STOP: 代表の Strong 番号が既存の見出し語と重なる：{lm} {PRON_STRONG[lm]}')
+    lemmas.append({'lemma': lm, 'strong': PRON_STRONG[lm], 'senses': [], 'assignments': {}, 'pron_toks': toks})
 lemmas.sort(key=lambda d: sortkey(d['lemma']))
 lemma_of = {d['strong']: d['lemma'] for d in lemmas}
 label_of = {}
@@ -74,6 +90,34 @@ def forms_line(strong):
         if key not in display or n > c.get(display[key], 0): display[key] = form
     items = sorted(merged.items(), key=lambda kv: -kv[1])
     return '、'.join(f"{display[k]}({n})" for k, n in items)
+# #532 同定型項目の本文（変化形の一覧）。並び：格（主格・属格・与格・対格・呼格）→数（単数・複数）→性（男性・女性・中性）、
+# 同じ解釈の中では出現数の多い順。値の無い文法項目（人称代名詞の性など）は書かない。
+CASE_JA = {'nominative': '主格', 'genitive': '属格', 'dative': '与格', 'accusative': '対格', 'vocative': '呼格'}
+NUM_JA = {'singular': '単数', 'plural': '複数'}
+GEN_JA = {'masculine': '男性', 'feminine': '女性', 'neuter': '中性'}
+def pron_forms_html(toks):
+    c = collections.Counter(); disp = collections.defaultdict(collections.Counter)
+    for t in toks:
+        g = (t.get('case') or '', t.get('number') or '', t.get('gender') or '')
+        for v, tbl, what in zip(g, (CASE_JA, NUM_JA, GEN_JA), ('格', '数', '性')):
+            if v and v not in tbl: raise SystemExit(f'STOP: 未知の{what}の値：{v}（{t.get("ref")}）')
+        form = unicodedata.normalize('NFC', t['text'])
+        key = form[0].lower() + form[1:] if form and form[0].isupper() else form
+        c[(g, key)] += 1; disp[key][form] += 1
+    def order(x, tbl): return list(tbl).index(x) if x in tbl else len(tbl)
+    items = sorted(c.items(), key=lambda kv: (order(kv[0][0][0], CASE_JA), order(kv[0][0][1], NUM_JA), order(kv[0][0][2], GEN_JA), -kv[1], kv[0][1]))
+    rows = []
+    for (g, key), n in items:
+        form = sorted(disp[key], key=lambda f: (-disp[key][f], f))[0]
+        gram = '・'.join(tbl[v] for v, tbl in zip(g, (CASE_JA, NUM_JA, GEN_JA)) if v)
+        rows.append(f'<span lang="grc">{html.escape(form)}</span>（{gram}）{n:,}回')
+    return '<p class="forms">' + '、'.join(rows) + '</p>'
+def pron_pos(toks):
+    c = collections.Counter(); first = {}
+    for t in sorted(toks, key=lambda t: int(t['globalIdx'])):
+        c[t['class']] += 1; first.setdefault(t['class'], len(first))
+    return POS[sorted(c, key=lambda x: (-c[x], first[x]))[0]]
+pron_stats = {'entries': 0, 'tokens': 0}
 # ── #517 品詞・件数・フレーズ ──
 POS = {'noun': '名詞', 'adj': '形容詞', 'verb': '動詞', 'prep': '前置詞', 'conj': '接続詞', 'det': '限定詞', 'pron': '代名詞', 'adv': '副詞', 'ptcl': '添語', 'num': '数詞', 'intj': '間投詞'}  # 冊子（booklet-builder.js）の POS と同じ
 def tokkey(k): return (int(k[1:3]), int(k[3:6]), int(k[6:9]), int(k[9:12]))
@@ -204,6 +248,13 @@ for d in lemmas:
         cap, lname = LETTER_NAMES.get(L, (L.upper(), ''))
         parts.append(f'<section class="lettergroup"><div class="letterhead"><span class="cap">{cap}</span><span class="lname">{lname}</span></div><div class="cols">')
         cur_letter = L
+    if d.get('pron_toks'):
+        toks = d['pron_toks']
+        pron_stats['entries'] += 1; pron_stats['tokens'] += len(toks)
+        parts.append(f'<div class="entry"><h2>{html.escape(d["lemma"])} <span class="strong">{strong}</span> <span class="strong">{pron_pos(toks)}　新約 {len(toks):,}回</span></h2>')
+        parts.append(pron_forms_html(toks))
+        parts.append('</div>')
+        continue
     if d['senses']:
         sense_cnt, total = counts_of(d)
         count_sum += total
@@ -256,4 +307,5 @@ open(f'{out_dir}/fulldict-ja.html', 'w').write('\n'.join(parts))
 print('entries:', len(lemmas), '| senses:', sense_count, '| assignments:', total_assign, '| divided notes:', len(div_by_sense))
 print('examples:', ex_stats['with'], '| senses without example:', ex_stats['none'], '| examples without JA1955:', ex_stats['no_ja'])
 print('etymology lines:', ety_count, '| etymology.json entries:', len(etymology))
+print('pronoun/article entries (#532):', pron_stats['entries'], '| tokens:', f"{pron_stats['tokens']:,}", '| ' + '、'.join(f"{d['lemma']} {len(d['pron_toks'])}" for d in lemmas if d.get('pron_toks')))
 print('counts (sum of totals):', count_sum, '| idioms entries:', idiom_count, '| index:', 'used' if index_by_strong is not None else 'not found (counted from assignments)')
