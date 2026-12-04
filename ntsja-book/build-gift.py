@@ -1,6 +1,6 @@
 # build-gift.py — アンケートお礼版（頻度100回以上の語）の生成
 # build-edition.py（本の現行レンダリング）と同じ体裁で、対象を GIFT 集合（153語・553語義・62,474件）に絞る。
-# 体裁（品詞・総出現数・語義ごとの件数・代表例・出現箇所・フレーズ・読みが分かれる注記）は build-edition.py と同一。
+# 体裁（品詞・総出現数・語源・語義ごとの件数・代表例・出現箇所・フレーズ・読みが分かれる注記）は build-edition.py と同一。
 # build-edition.py を変えたら、本ファイルも同じ変更を入れること（GIFT の集合・タイトルページ・出力名だけが違う）。
 # 使い方: python3 build-gift.py で gift-title.html / gift-entries.html を出し、Chromium で印刷して pdfunite で合わせる（NTSJA-2026-freq100.pdf）。
 import json, glob, os, re, unicodedata, html, collections
@@ -26,6 +26,9 @@ for e in ident_raw.values():
         ident_lemma[e['strong']] = e['lemma']
 BOOKCODE = {'MAT':40,'MRK':41,'LUK':42,'JHN':43,'ACT':44,'ROM':45,'1CO':46,'2CO':47,'GAL':48,'EPH':49,'PHP':50,'COL':51,'1TH':52,'2TH':53,'1TI':54,'2TI':55,'TIT':56,'PHM':57,'HEB':58,'JAS':59,'1PE':60,'2PE':61,'1JN':62,'2JN':63,'3JN':64,'JUD':65,'REV':66}
 lemma_strongs = {d['strong'] for d in lemmas}
+# #526 語源（build-edition.py と同じ）：Strong 番号キー。text をそのまま転記する。無い見出し語には何も出さない
+etymology = json.load(open(f'{src}/public/assets/data/igsd/etymology.json'))
+ety_count = 0
 for strong, items in ident_map.items():
     if strong not in lemma_strongs:
         lemmas.append({'lemma': ident_lemma[strong], 'strong': strong, 'senses': [], 'assignments': {}})
@@ -178,6 +181,8 @@ h2 .strong { font-size: 8.5pt; color: #555; font-weight: normal; }
 .refs { font-size: 8pt; color: #333; }
 .ident { font-size: 9pt; }
 .forms { font-size: 8.5pt; color: #333; margin: 0 0 1.2mm 0; }
+.ety { font-size: 8.5pt; color: #333; margin: 0 0 1.2mm 0; }
+.ety .k { font-size: 7.5pt; color: #777; }
 .divided { font-size: 8.5pt; color: #333; }
 .idioms { margin: 0 0 1.2mm 0; }
 .idioms .k { font-size: 7.5pt; color: #777; }
@@ -219,6 +224,10 @@ for d in lemmas:
     else:
         sense_cnt, meta = {}, ''
     parts.append(f'<div class="entry"><h2>{html.escape(d["lemma"])} <span class="strong">{strong}</span>{meta}</h2>')
+    ety = etymology.get(strong)
+    if ety and ety.get('text'):
+        ety_count += 1
+        parts.append(f'<p class="ety"><span class="k">語源</span> {html.escape(ety["text"])}</p>')
     fl = forms_line(strong)
     if fl:
         parts.append(f'<p class="forms">形：{html.escape(fl)}</p>')
@@ -256,6 +265,7 @@ for d in lemmas:
 if cur_letter is not None: parts.append('</div></section>')
 parts.append('</body></html>')
 open(f'{out_dir}/gift-entries.html', 'w').write('\n'.join(parts))
+print('etymology lines:', ety_count, '| etymology.json entries:', len(etymology))
 print('entries:', len(lemmas), '| senses:', sense_count, '| assignments:', total_assign, '| divided notes:', len(div_by_sense))
 print('examples:', ex_stats['with'], '| senses without example:', ex_stats['none'], '| examples without JA1955:', ex_stats['no_ja'])
 print('counts (sum of totals):', count_sum, '| idioms entries:', idiom_count, '| index:', 'used' if index_by_strong is not None else 'not found (counted from assignments)')
