@@ -45,6 +45,8 @@ table.letters td.pg {{ text-align: right; padding-right: 6mm; width: 13%; }}
 .refs {{ font-size: 9pt; color: #333; line-height: 1.55; }}
 .ident {{ font-size: 10pt; }}
 .forms {{ font-size: 9.5pt; color: #333; margin: 0 0 1.4mm 0; }}
+.ety {{ font-size: 9.5pt; color: #333; margin: 0 0 1.4mm 0; }}
+.ety .k {{ font-size: 8pt; color: #777; }}
 .divided {{ font-size: 9.5pt; color: #333; }}
 .sense .cnt {{ font-size: 8pt; color: #555; }}
 .idioms {{ margin: 0 0 1.4mm 0; }}
@@ -77,6 +79,7 @@ ABOUT = '''<div class="fm">
 <div class="src">
 <p>ギリシャ語本文：SBL Greek New Testament（SBLGNT、Society of Biblical Literature／Logos Bible Software）</p>
 <p>語義区分の出発点：G. Abbott-Smith『A Manual Greek Lexicon of the New Testament』（パブリックドメイン）</p>
+<p>語源注記は Abbott-Smith による。</p>
 <p>七十人訳・使徒教父の用例の対応付け：GLAUx（CC BY-SA 4.0）</p>
 <p>判断の分かれる箇所で参照：BDAG『A Greek-English Lexicon of the New Testament and Other Early Christian Literature』（参照のみで、データの転用はしていません）</p>
 </div>
@@ -165,6 +168,7 @@ if _os.environ.get('DENSITY') == 'dense':
     CSS = CSS.replace('.entry h2 {{ font-size: 13pt', '.entry h2 {{ font-size: 12pt')
     CSS = CSS.replace('.refs {{ font-size: 9pt; color: #333; line-height: 1.55', '.refs {{ font-size: 8pt; color: #333; line-height: 1.45')
     CSS = CSS.replace('.forms {{ font-size: 9.5pt', '.forms {{ font-size: 8.5pt')
+    CSS = CSS.replace('.ety {{ font-size: 9.5pt', '.ety {{ font-size: 8.5pt')
     CSS = CSS.replace('.divided {{ font-size: 9.5pt', '.divided {{ font-size: 8.5pt')
     CSS = CSS.replace('.ident {{ font-size: 10pt', '.ident {{ font-size: 9pt')
     CSS = CSS.replace('.indexwrap {{ column-count: 3; column-gap: 6mm; font-size: 8.5pt; line-height: 1.5', '.indexwrap {{ column-count: 3; column-gap: 6mm; font-size: 8pt; line-height: 1.45')
