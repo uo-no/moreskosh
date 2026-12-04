@@ -621,7 +621,7 @@
     const body = TX ? interleave(textUnits({ book: P.BOOK, ch: P.CH, v1: P.V1, v2: P.V2 }, D.chTokens, D.align || null, D.jaText || null), list, entryHtml) : list.map(entryHtml).join('\n');
 
     const CREDITS = [
-      '語義：NTSDB（New Testament Sense Database、本プロジェクト作成）。語義の確定は Abbott-Smith と用例分析を基礎とし、判断の分かれる箇所では BDAG を参照して照合した。語義ラベルと定義はすべて本プロジェクトの独自記述で、BDAG の本文は含まない。',
+      '語義：NTSDB（New Testament Sense Database、本プロジェクト作成）。語義の確定は Abbott-Smith と用例分析を基礎とし、判断の分かれる箇所では BDAG を参照して照合しました。語義ラベルと定義はすべて本プロジェクトの独自記述で、BDAG の本文は含みません。',
       /* ユーザー決定（2026-12-01、#438 の追加指示）：根拠タグ（新約・LXX／新約・使徒教父 等）の判定の出典。組版サンプルには無い行で、
          「サンプルと同一」より優先する。scripts/check-booklet-parity.cjs はこの行だけを差として照合する */
       CREDIT_GLAUX,
