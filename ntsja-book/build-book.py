@@ -85,6 +85,9 @@ ABOUT = '''<div class="fm">
 <p>語源注記は Abbott-Smith による。</p>
 <p>七十人訳・使徒教父の用例の対応付け：GLAUx（CC BY-SA 4.0）</p>
 <p>判断の分かれる箇所で参照：BDAG『A Greek-English Lexicon of the New Testament and Other Early Christian Literature』（参照のみで、データの転用はしていません）</p>
+</div>
+<h3>生成と利用について</h3>
+<div class="src">
 <p>本書の生成スクリプト（Python）と仕様書は公開しています。https://github.com/uo-no/moreskosh/tree/main/ntsja-book<br>データ（NTSDB）の利用は、NTSDB のライセンスに従います。</p>
 </div>
 </div>'''
