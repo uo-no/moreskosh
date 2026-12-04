@@ -1818,6 +1818,8 @@ body.is-lobby .search-input-wrap {
     .s-btn-back .s-back-label { display: none; }
     .s-btn-back .s-back-ico { width: 28px; height: 28px; }
     .s-btn-pdf, .s-cur-search { min-width: 36px; min-height: 44px; padding: 0; }
+    /* 検索後ヘッダーは検索窓の幅を優先し、現在地の虫眼鏡だけ隠す（#538 修正3。検索前・/pdf・PC では3つ組のまま） */
+    body:not(.is-lobby) .s-head-actions .s-cur-search { display: none; }
     body:not(.is-lobby) .s-head-actions .share-url-btn { width: 36px; height: 44px; padding: 0; }
     body:not(.is-lobby) .s-head-row .search-filters { margin-top: 0; }
     body.is-scrolled:not(.is-lobby) .s-head-row .search-filters { display: none; }
