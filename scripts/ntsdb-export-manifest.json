@@ -1,0 +1,78 @@
+{
+  "configVersion": 2,
+  "excludeFields": [],
+  "excludedMaterial": [
+    "LXX-derived examples and materials (CATSS commercial-use confirmation outstanding)",
+    "collation intermediates (GLAUx/CATSS raw data, judgment tables, drafts)",
+    "base texts (SBLGNT text, Abbott-Smith full text)",
+    "token-level glosses (gloss-token)",
+    "app code and generated static pages"
+  ],
+  "include": {
+    "properNouns": true,
+    "properNounsNote": "Proper-noun identifications are exported from the published app asset (public/assets/data/proper-nouns/identifications.json): the finalised set of all 540 lemmas, live in the app since 2026-12-01, including the modern-translation Japanese forms merged by PR #1096.",
+    "reverse": [
+      "reverse-ja.json",
+      "reverse-en.json",
+      "reverse-es.json",
+      "reverse-sv.json"
+    ],
+    "reverseScopeNote": "The reverse dictionaries are generated from the full index (all 4,800 lemmas) and are exported as-is; in v0.1.0 the core/ folder itself contains layer A only.",
+    "divided": true,
+    "dividedNote": "Divided-occurrence data (divided.json) is exported from the published app asset (public/assets/data/igsd/divided.json): the 63 senses whose reading genuinely divides, with the rival readings and the Japanese reason for each, added to the app by PRs #1127/#1129."
+  },
+  "layers": {
+    "core": {
+      "dir": "core",
+      "enabled": true,
+      "expected": {
+        "lemmas": 482,
+        "senses": 1443
+      },
+      "rule": "index.json entries with no 'collation' field (the 482 core lemmas, NT frequency >= 26)"
+    },
+    "extended": {
+      "dir": "extended",
+      "enabled": true,
+      "expected": {
+        "lemmas": 4318,
+        "senses": 5619
+      },
+      "rule": "index.json entries with collation == 'extended' (the 4,316 low-frequency lemmas)",
+      "holdLifted": "The v0.1.0 hold was lifted on 2026-12-01: the rights inventory concluded that GLAUx's share-alike condition does not reach layer B senses (only attestation facts were taken; GLAUx has no sense divisions of its own). Attribution to GLAUx is carried in provenance/SOURCES.md and extended/README.md. The user decided on 2026-12-01 to include this layer in the export."
+    }
+  },
+  "releaseVersion": "0.4.0",
+  "residueScan": {
+    "forbiddenFieldNames": [
+      "abbottSmith",
+      "abbott_smith",
+      "asText",
+      "lxxExamples",
+      "lxx_examples",
+      "catssData",
+      "glauxData"
+    ],
+    "forbiddenStrings": [
+      "CATSS",
+      "GLAUx",
+      "Abbott-Smith",
+      "Abbott–Smith"
+    ],
+    "informationalStrings": [
+      "LXX"
+    ]
+  },
+  "scriptVersion": "1.2.0",
+  "source": {
+    "dataDir": "public/assets/data/igsd",
+    "repo": "uo-no/moreskosh",
+    "properNounsFile": "public/assets/data/proper-nouns/identifications.json"
+  },
+  "languageVersions": {
+    "ja": "1.0.1",
+    "en": "0.4.0",
+    "es": "0.4.0",
+    "sv": "0.4.0"
+  }
+}
