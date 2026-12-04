@@ -192,13 +192,18 @@ body {
 .s-btn-back:hover { color: var(--s-text); }
 .s-btn-back .s-back-ico { flex: none; display: block; width: 22px; height: 22px; }
 /* Make PDF への入口（#538）：本のアイコンの右に置く。/pdf 側の右上と同じ並び・大きさ。
-   pdf-icon.svg は白地が四角いので、角丸を本のアイコン（favicon.svg の rx=212/1280）にそろえる。 */
+   アイコンは緑の角丸の長方形に白で「PDF」のバッジ（画像ファイルは使わない。/pdf の .pdf-apps .pdf-badge と同じ寸法）。 */
 .s-btn-pdf {
     display: inline-flex; align-items: center; justify-content: center;
     padding: 4px 0; flex-shrink: 0;
     -webkit-tap-highlight-color: transparent;
 }
-.s-btn-pdf .s-pdf-ico { flex: none; display: block; width: 22px; height: 22px; border-radius: 16.5625%; }
+.s-pdf-badge {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 20px; border-radius: var(--radius-s);
+    background: var(--s-accent); color: var(--bg);
+    font-family: var(--s-ff-ui); font-size: 10px; font-weight: 700; letter-spacing: 0.02em; line-height: 1;
+}
 .s-btn-pdf:hover { opacity: 0.8; }
 .s-btn-pdf:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 2px; }
 .s-header-spacer { flex: 1; }
@@ -1639,7 +1644,6 @@ body.is-lobby .s-header .s-back-label { display: none; }
 body.is-lobby .s-header .s-btn-back { min-width: 36px; min-height: 44px; padding: 0; justify-content: center; }
 body.is-lobby .s-header .s-btn-back .s-back-ico { width: 28px; height: 28px; }
 body.is-lobby .s-header .s-btn-pdf { min-width: 36px; min-height: 44px; padding: 0; }
-body.is-lobby .s-header .s-btn-pdf .s-pdf-ico { width: 28px; height: 28px; }
 /* 見出しの中心を画面高の約28%へ（block上端56px＋見出し高の半分≒40px を差し引く） */
 body.is-lobby .s-search-block { padding-top: max(var(--s-sp-7), calc(28vh - 96px)); }
 body.is-lobby .s-search-title {
@@ -1730,6 +1734,10 @@ body.is-lobby .search-input-wrap {
         justify-self: stretch;
         max-width: none;
     }
+    /* 検索後ヘッダーもアイコンだけ（#538 修正）：本・PDF を検索前と同じ 28px／タップ域 36×44 に */
+    body:not(.is-lobby) .s-head-actions .s-btn-back,
+    body:not(.is-lobby) .s-head-actions .s-btn-pdf { min-width: 36px; min-height: 44px; padding: 0; justify-content: center; }
+    body:not(.is-lobby) .s-head-actions .s-back-ico { width: 28px; height: 28px; }
     body:not(.is-lobby) .s-head-row > .s-head-actions {
         grid-column: 4;
         display: flex;
@@ -1804,7 +1812,6 @@ body.is-lobby .search-input-wrap {
     .s-btn-back .s-back-label { display: none; }
     .s-btn-back .s-back-ico { width: 28px; height: 28px; }
     .s-btn-pdf { min-width: 36px; min-height: 44px; padding: 0; }
-    .s-btn-pdf .s-pdf-ico { width: 28px; height: 28px; }
     body:not(.is-lobby) .s-head-actions .share-url-btn { width: 36px; height: 44px; padding: 0; }
     body:not(.is-lobby) .s-head-row .search-filters { margin-top: 0; }
     body.is-scrolled:not(.is-lobby) .s-head-row .search-filters { display: none; }
@@ -2158,7 +2165,7 @@ body.is-lobby .search-input-wrap {
 <!-- ═══════════════════════════ Sticky Header ═══════════════════════════ -->
 <header class="s-header" id="s-header">
     <button class="s-btn-back" onclick="_searchGoBack()" aria-label="聖書リーダーに戻る" data-i18n-aria-label="search.header.backAria"><img class="s-back-ico" src="/favicon.svg" alt="" width="22" height="22" draggable="false"><span class="s-back-label" data-i18n="search.header.back">聖書に戻る</span></button>
-    <a class="s-btn-pdf" href="/pdf" aria-label="Make PDF（冊子を作る）" title="Make PDF（冊子を作る）" data-i18n-aria-label="search.header.pdfAria" data-i18n-title="search.header.pdfAria"><img class="s-pdf-ico" src="/icons/pdf-icon.svg" alt="" width="22" height="22" draggable="false"></a>
+    <a class="s-btn-pdf" href="/pdf" aria-label="Make PDF（冊子を作る）" title="Make PDF（冊子を作る）" data-i18n-aria-label="search.header.pdfAria" data-i18n-title="search.header.pdfAria"><span class="s-pdf-badge" aria-hidden="true">PDF</span></a>
     <!-- ロビーだけ表示：言語選択（リーダーと同じ部品。切替は I18N.setLang）。結果画面では出さない -->
     <div class="s-lang" data-lang-dd>
         <button type="button" class="s-lang-btn lang-dd-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
@@ -2347,8 +2354,8 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
     <!-- lemma タブ（#201）：母語検索の語グループ表示のとき・形態ジャンルのときだけ。「すべて」＋件数上位 8 lemma。中身は _renderLemmaTabs が描く -->
     <div class="lemma-tabs" id="lemma-tabs" role="tablist" aria-label="語ごとの表示" data-i18n-aria-label="search.lemmaTab.aria" hidden></div>
     <div class="s-head-actions">
-        <button class="s-btn-back" onclick="_searchGoBack()" aria-label="聖書リーダーに戻る" data-i18n-aria-label="search.header.backAria"><img class="s-back-ico" src="/favicon.svg" alt="" width="22" height="22" draggable="false"><span class="s-back-label" data-i18n="search.header.back">聖書に戻る</span></button>
-    <a class="s-btn-pdf" href="/pdf" aria-label="Make PDF（冊子を作る）" title="Make PDF（冊子を作る）" data-i18n-aria-label="search.header.pdfAria" data-i18n-title="search.header.pdfAria"><img class="s-pdf-ico" src="/icons/pdf-icon.svg" alt="" width="22" height="22" draggable="false"></a>
+        <button class="s-btn-back" onclick="_searchGoBack()" aria-label="聖書リーダーに戻る" data-i18n-aria-label="search.header.backAria" title="聖書リーダーに戻る" data-i18n-title="search.header.backAria"><img class="s-back-ico" src="/favicon.svg" alt="" width="28" height="28" draggable="false"></button>
+        <a class="s-btn-pdf" href="/pdf" aria-label="Make PDF（冊子を作る）" title="Make PDF（冊子を作る）" data-i18n-aria-label="search.header.pdfAria" data-i18n-title="search.header.pdfAria"><span class="s-pdf-badge" aria-hidden="true">PDF</span></a>
         <button class="share-url-btn" data-icon="link" onclick="copyShareUrl()" title="このURLをコピー" data-i18n-title="search.header.copyUrl"></button>
     </div>
     </div>
