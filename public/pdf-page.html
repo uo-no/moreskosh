@@ -39,6 +39,17 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-mark .name b { font-size: var(--text-body); font-weight: var(--weight-semibold); }
 .pdf-mark .name small { font-size: var(--text-caption); font-weight: var(--weight-regular); color: var(--text-sub); }
 .pdf-mark .sq { display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 var(--space-xs); border-radius: var(--radius-s); background: var(--accent); color: var(--bg); font-size: 0.6875rem; font-weight: var(--weight-bold); letter-spacing: 0.02em; }
+/* 右上のアプリ切替（#538）：Greekn（/search）の右上と同じ並び（本 → 虫眼鏡 → PDF）・大きさ（28px／タップ域 36×44）・右余白（PC 24px／700px 以下 16px）。
+   本は読むページ（/）へ、虫眼鏡は Greekn（/search）へのリンク。PDF（緑の角丸の長方形に白で「PDF」のバッジ）は今いるページなのでリンクにしない。日本語切替は /pdf には無いので付けない。 */
+.pdf-top { position: relative; }
+@media (min-width: 701px) { .pdf-top .in { min-height: 55px; } }
+.pdf-apps { position: absolute; top: 0; bottom: 0; right: var(--space-lg); display: flex; align-items: center; gap: var(--space-sm); }
+@media (max-width: 700px) { .pdf-apps { right: var(--space-md); } }
+.pdf-apps a, .pdf-apps .cur { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 44px; position: relative; -webkit-tap-highlight-color: transparent; }
+.pdf-apps img { display: block; width: 28px; height: 28px; }
+.pdf-badge { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 20px; border-radius: var(--radius-s); background: var(--accent); color: var(--bg); font-size: 10px; font-weight: var(--weight-bold); letter-spacing: 0.02em; line-height: 1; }
+.pdf-apps a:hover { opacity: 0.8; }
+.pdf-apps a:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
 .pdf-page { max-width: 960px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
 .pdf-lead { font-size: var(--text-title); font-weight: var(--weight-semibold); color: var(--text-main); line-height: 1.4; margin: 0; }
 .pdf-intro { color: var(--text-sub); font-size: var(--text-caption); line-height: 1.7; margin: var(--space-md) 0 var(--space-lg); }
@@ -105,7 +116,12 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 <body>
 <header class="pdf-top"><div class="in">
     <h1 class="pdf-mark"><span class="sq" aria-hidden="true">PDF</span><span class="name"><b>Make PDF</b><small>Passage Dictionary File</small></span></h1>
-</div></header>
+</div>
+<nav class="pdf-apps" aria-label="アプリの切り替え">
+    <a href="/" aria-label="聖書リーダーへ" title="聖書リーダーへ"><img src="/favicon.svg" alt="" width="28" height="28" draggable="false"></a>
+    <a href="/search" aria-label="Greekn（検索）" title="Greekn（検索）"><span class="pdf-badge" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6.75" cy="6.75" r="4.25"/><path d="M10 10l3.5 3.5"/></svg></span></a>
+    <span class="cur" aria-current="page" aria-label="Make PDF（このページ）" title="Make PDF（このページ）" role="img"><span class="pdf-badge" aria-hidden="true">PDF</span></span>
+</nav></header>
 <div class="page pdf-page">
     <div class="pdf-head">
         <h2 class="pdf-lead">必要な語を、いま手元に。</h2>
@@ -149,7 +165,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
     <section class="pdf-about" aria-labelledby="pdf-about-h">
         <h2 id="pdf-about-h">この辞書について</h2>
         <h3>NTSDB とは</h3>
-        <p>NTSDB（New Testament Sense Database）は、新約ギリシャ語の語義データベースです。4,798 の見出し語に語義ごとのラベルと定義を付け、新約の全用例をいずれかの語義に割り当てています。このページでは、そのデータから、箇所や単語を指定して小さな辞書を作れます。</p>
+        <p>NTSDB（New Testament Sense Database）は、新約ギリシャ語の語義データベースです。4,800 の見出し語に語義ごとのラベルと定義を付け、新約の全用例をいずれかの語義に割り当てています。このページでは、そのデータから、箇所や単語を指定して小さな辞書を作れます。</p>
         <p class="pdf-about-more"><a href="/about-ntsdb">この辞書の作り方 →</a></p>
     </section>
 </div>
