@@ -24,6 +24,7 @@ build-ntsja-personal-book.py — NTSJA Personal Book 試作用 .docx（中核482
       代表番号に続けて `strongs` リストの残りの番号も（リストの順で）すべて
       [[@GreekStrongs:<番号>]] マイルストーンとして並べる（2026-12-03 仕様変更）。
       表示される見出し文字列は <lemma>（<代表G番号>）のまま。
+  - 句読点: 生成テキストの全角「、」「。」は半角「,」「.」にする（2026-12-04 #525。docx のみ。置換のみで空白は足さない）。
   - 本文（Normal）: 語義ごとに 1 段落。「<番号>. <label（JA）> <def（JA）>」の後に用例箇所を添える。
       用例箇所は assignments（トークン ID → 語義 ID）から節単位で重複を除き、正典順に並べる。
       11 件以上は先頭 10 件＋「他 ◯件」。リンク化はしない（プレーンテキスト）。
@@ -80,6 +81,12 @@ END_HEADING = f'[[@Headword +el:{END_LEMMA}]] （終端）'
 END_BODY = 'この項目は、直前の見出し語の範囲を確定させるための終端です。'
 
 TOKEN_RE = re.compile(r'^n(\d{2})(\d{3})(\d{3})(\d{3})$')
+
+
+def halfwidth_punct(text):
+    """生成テキストの全角の読点・句点を半角にする（2026-12-04 #525。Logos 実機で全角の「、」「。」だけが
+    浮いて見えたため、docx のみ）。文字の置換のみで、空白の加減はしない。"""
+    return text.replace('、', ',').replace('。', '.')
 
 
 def stop(msg):
@@ -190,7 +197,7 @@ def build(core, book_names, title='NTSJA 中核482語（Personal Book 試作）'
 
     stats = {'lemmas': 0, 'senses': 0, 'headings': 0, 'strong_milestones': 0, 'multi_strong': 0}
     for lemma in core:
-        doc.add_paragraph(heading_text(lemma), style='Heading 1')
+        doc.add_paragraph(halfwidth_punct(heading_text(lemma)), style='Heading 1')
         stats['headings'] += 1
         n_strong = len(strong_numbers(lemma))
         stats['strong_milestones'] += n_strong
@@ -198,11 +205,11 @@ def build(core, book_names, title='NTSJA 中核482語（Personal Book 試作）'
         stats['lemmas'] += 1
         refs = sense_refs(lemma, book_names)
         for n, sense in enumerate(lemma['senses'], 1):
-            doc.add_paragraph(sense_text(n, sense, refs[sense['id']]), style='Normal')
+            doc.add_paragraph(halfwidth_punct(sense_text(n, sense, refs[sense['id']])), style='Normal')
             stats['senses'] += 1
 
-    doc.add_paragraph(END_HEADING, style='Heading 1')
-    doc.add_paragraph(END_BODY, style='Normal')
+    doc.add_paragraph(halfwidth_punct(END_HEADING), style='Heading 1')
+    doc.add_paragraph(halfwidth_punct(END_BODY), style='Normal')
     return doc, stats
 
 
