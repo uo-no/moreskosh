@@ -4284,7 +4284,7 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
    PC：右の説明パネル（本体は左へ寄せる）／ スマホ：下の説明シート（本体は上に収める）。
    どちらも実画面を塞がず、操作を妨げない。閉じれば即消える。
    ══════════════════════════════════════════ */
-:root { --guide-side-w: 340px; }
+:root { --guide-side-w: clamp(340px, 28vw, 440px); } /* 画面幅連動（下限 340px・上限 440px） */
 #guide-open-btn {
     display: inline-flex; align-items: center;
     background: var(--bg-paper); border: 1px solid var(--border-soft); border-radius: var(--radius-pill);
