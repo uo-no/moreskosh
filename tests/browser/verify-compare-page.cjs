@@ -24,6 +24,9 @@
  *   #551：構文パターンの分布（共起の直下の選択肢、表示時だけ取得、生成物が再生成と一致、確定層を bible_data から・候補層をエンジンで
  *         独立に数え直して照合、確定ブロックと候補ブロック（小見出し・注記・輪郭の横棒）が分かれて出る、選択連動、保存構成の復元、モバイルの下段）
  *         追記：動詞の「文に出る前置詞句」（文単位の別実装で数え直し・ポポの試算と一致、補語パターンとは別ブロック・注記つき）
+ *   #552：オフライン化（/prep/sw.js、scope=/prep/）。SW の登録とキャッシュ名・版、シェルの一覧が画面の読み込みと一致、
+ *         sw.js の再検証ヘッダ、オフラインで開き直して本文・辞書・底本の違いまで表示、開いていない箇所は接続が必要な旨、
+ *         activate は旧い prep-shell-*／prep-data-* だけを消す、リーダーは SW に制御されない、自分の訳文（localStorage）に影響しない
  *
  * 実行：node tests/browser/verify-compare-page.cjs
  */
@@ -38,7 +41,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(PUB, rel), 'utf8'));
 
 /* 取得してよい場所（既存の静的データとページの部品だけ）。これ以外への取得は FAIL */
-const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/];
+const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/];
 
 (async () => {
   const srv = await serve();
@@ -821,6 +824,113 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|t
     await m.ctx.close();
   }
 
+  /* ───── #552：オフライン化（Service Worker、scope=/prep/） ───── */
+  {
+    const swSrc = fs.readFileSync(path.join(PUB, 'prep/sw.js'), 'utf8');
+    const shellV = Number((swSrc.match(/const SHELL_VERSION = (\d+);/) || [])[1]);
+    const dataV = Number((swSrc.match(/const DATA_VERSION = (\d+);/) || [])[1]);
+    const wantKeys = [`prep-shell-v${shellV}`, `prep-data-v${dataV}`];
+    check('#552 sw.js の版は整数の定数で、キャッシュ名は prep-shell-v{版}・prep-data-v{版}', shellV >= 1 && dataV >= 1 && /SHELL_PREFIX = 'prep-shell-v'/.test(swSrc) && /DATA_PREFIX = 'prep-data-v'/.test(swSrc), wantKeys.join(' / '));
+    /* シェルの一覧＝入口＋専用アイコン＋画面が読み込む CSS・JS（同じ並び）＋小さな全体データ。画面に読み込みを足したら sw.js にも足す（足し忘れの検出） */
+    const html = fs.readFileSync(path.join(PUB, 'prep-compare.html'), 'utf8');
+    const assets = [...html.matchAll(/<(?:link rel="stylesheet" href|script src)="([^"]+)"/g)].map((m) => m[1]);
+    const shellList = [...swSrc.match(/const SHELL = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    const wantShell = ['/icons/build-icon.svg', '/icons/build-apple-touch-icon.png', ...assets, '/assets/data/rk-availability.json', '/assets/data/na28-judgments.json'];
+    check('#552 シェルの一覧が画面の読み込み（CSS・JS の並び）＋専用アイコン＋rk-availability・na28-judgments と一致', /^\s*ENTRY,/.test(swSrc.match(/const SHELL = \[([\s\S]*?)\];/)[1]) && JSON.stringify(shellList) === JSON.stringify(wantShell) && shellList.every((u) => fs.existsSync(path.join(PUB, u))), `${shellList.length}件 差=${wantShell.filter((u) => !shellList.includes(u)).concat(shellList.filter((u) => !wantShell.includes(u))).join(' ') || 'なし'}`);
+    /* 登録は compare-offline.js（prep-compare.html からだけ読み込む）の1か所だけ。他の面のファイルに SW の登録が無い */
+    const regs = [];
+    const walk = (d) => {
+      for (const f of fs.readdirSync(d, { withFileTypes: true })) {
+        const p = path.join(d, f.name);
+        if (f.isDirectory()) { if (!['bible_data', 'translations', 'node_modules', 'data', 'fonts'].includes(f.name)) walk(p); continue; }
+        if (/\.(html|js)$/.test(f.name) && /serviceWorker\.register/.test(fs.readFileSync(p, 'utf8'))) regs.push(path.relative(PUB, p));
+      }
+    };
+    walk(PUB);
+    const loaders = [];
+    for (const f of fs.readdirSync(PUB)) if (f.endsWith('.html') && fs.readFileSync(path.join(PUB, f), 'utf8').includes('compare-offline.js')) loaders.push(f);
+    check('#552 SW の登録は compare-offline.js だけで、読み込むのは prep-compare.html だけ', JSON.stringify(regs) === '["app/compare/compare-offline.js"]' && JSON.stringify(loaders) === '["prep-compare.html"]' && /register\('\/prep\/sw\.js', \{ scope: '\/prep\/' \}\)/.test(fs.readFileSync(path.join(PUB, 'app/compare/compare-offline.js'), 'utf8')), `登録=${regs.join(' ')} 読み込み=${loaders.join(' ')}`);
+    const head = await new Promise((res) => require('http').get(`${base}/prep/sw.js`, (r) => { r.resume(); res(r.headers); }));
+    check('#552 sw.js は Cache-Control: no-cache で配信（_headers）', head['cache-control'] === 'no-cache' && /javascript/.test(head['content-type'] || ''), `${head['cache-control']} ${head['content-type']}`);
+
+    /* 旧い版の掃除：先に他の面の画面で旧版・他のキャッシュを作っておき、/prep/compare で SW を入れる */
+    const ctx = await browser.newContext({ viewport: PC });
+    const mine = JSON.stringify({ 'MAT.6': { '25': '試しの訳（#552）' } });
+    await ctx.addInitScript(() => { if (!localStorage.getItem('compare_config_v1')) localStorage.setItem('compare_config_v1', JSON.stringify({ layout: '3h', panes: ['text', 'dict', 'na28'] })); });
+    const pre = await ctx.newPage();
+    await pre.goto(base + '/about-ntsdb');
+    await pre.evaluate(async (m) => {
+      localStorage.setItem('compare_mytext_v1', m);
+      for (const k of ['prep-shell-v0', 'prep-data-v0', 'prep-data-v1', 'other-cache']) await (await caches.open(k)).put('/__marker__', new Response(k));
+    }, mine);
+    await pre.close();
+    const page = await ctx.newPage();
+    page.errors = [];
+    page.on('pageerror', (e) => page.errors.push(e.message));
+    await page.goto(base + '/prep/compare?ref=MAT.6.25-27');
+    await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 });
+    await page.waitForFunction(() => document.querySelectorAll('.cmp-card').length && document.querySelector('.cmp-na28 li') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
+    await page.waitForTimeout(1500);   /* 初回分の引き渡し（prep-cache-urls）を待つ */
+    const st = await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const keys = (await caches.keys()).sort();
+      const has = async (k, u) => !!(await (await caches.open(k)).match(u));
+      return {
+        scope: new URL(reg.scope).pathname, script: new URL(reg.active.scriptURL).pathname, keys,
+        marker: await has('prep-data-v1', '/__marker__'), other: await has('other-cache', '/__marker__'),
+        shellEntry: await has('prep-shell-v1', '/prep/compare'),
+        chapter: await has('prep-data-v1', '/bible_data/nt/MAT/6.json'), tr: await has('prep-data-v1', '/translations/JA1955/MAT/6.json'),
+        sense: await has('prep-data-v1', '/assets/data/igsd/sense-map.json'),
+        verses: document.querySelectorAll('.cmp-verse').length, cards: document.querySelectorAll('.cmp-card').length, na28: document.querySelectorAll('.cmp-na28 li').length,
+      };
+    });
+    check('#552 SW の登録：/prep/sw.js、scope は /prep/、画面を制御', st.scope === '/prep/' && st.script === '/prep/sw.js', `${st.scope} ${st.script}`);
+    check('#552 キャッシュは prep-shell-v1・prep-data-v1（＋他の面のもの）。activate で旧い prep-shell-v0・prep-data-v0 だけを消し、prep-data-v1 の中身と他のキャッシュは残す',
+      JSON.stringify(st.keys) === JSON.stringify(['other-cache', ...wantKeys].sort()) && st.marker && st.other, `${st.keys.join(',')} 残す=${st.marker}/${st.other}`);
+    check('#552 シェルが先読みされ、開いた章の本文・訳・辞書データがデータ層に入る（初回の表示分も）', st.shellEntry && st.chapter && st.tr && st.sense, JSON.stringify({ shell: st.shellEntry, chapter: st.chapter, tr: st.tr, sense: st.sense }));
+
+    /* オフライン（機内モード相当）で同じ箇所を開き直す */
+    await ctx.setOffline(true);
+    await page.reload();
+    await page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
+    await page.waitForFunction(() => document.querySelectorAll('.cmp-card').length && document.querySelector('.cmp-na28 li'), null, { timeout: 20000 }).catch(() => {});
+    const off = await page.evaluate(() => ({
+      online: navigator.onLine, verses: document.querySelectorAll('.cmp-verse').length,
+      gk: document.querySelectorAll('.cmp-verse .cmp-gk .wlv-chip, .cmp-verse .cmp-gk span').length > 0,
+      tr: [...document.querySelectorAll('.cmp-verse .cmp-tr')].filter((e) => !e.querySelector('.cmp-missing')).length,
+      cards: document.querySelectorAll('.cmp-card').length, na28: document.querySelectorAll('.cmp-na28 li').length,
+      text: document.querySelector('#cmp-main').innerText,
+    }));
+    check('#552 オフラインで開き直しても同じ箇所が出る（本文・訳・辞書のカード・底本の違いまで、オンライン時と同じ数）',
+      off.online === false && off.verses === st.verses && off.verses === 3 && off.gk && off.tr >= 3 && off.cards === st.cards && off.na28 === st.na28 && off.na28 > 0 && !/オフライン/.test(off.text),
+      JSON.stringify({ verses: off.verses, tr: off.tr, cards: `${off.cards}/${st.cards}`, na28: `${off.na28}/${st.na28}` }));
+    const mineOk = await page.evaluate((m) => localStorage.getItem('compare_mytext_v1') === m, mine);
+    check('#552 自分の訳文（localStorage の compare_mytext_v1）は SW の導入・オフラインで変わらない', mineOk);
+
+    /* 開いていない箇所（MAT 7）は接続が必要な旨 */
+    await page.goto(base + '/prep/compare?ref=MAT.7.1-3');
+    await page.waitForFunction(() => /オフライン/.test(document.querySelector('#cmp-main').innerText), null, { timeout: 15000 }).catch(() => {});
+    const miss = await page.evaluate(() => document.querySelector('#cmp-main').innerText.trim());
+    check('#552 オフラインで開いていない箇所は「接続が必要」の短い表示（白画面・無言にしない）', /オフライン/.test(miss) && /接続してから開いてください/.test(miss), miss);
+    /* 開いた章の中で、まだ開いていない面（語別の共起分布）も同じ表示 */
+    await page.goto(base + '/prep/compare?ref=MAT.6.25-27');
+    await page.waitForFunction(() => document.querySelectorAll('.cmp-card').length, null, { timeout: 20000 });
+    await page.locator('.cmp-pane .cmp-unit').first().selectOption('cooc').catch(() => {});
+    await page.waitForFunction(() => [...document.querySelectorAll('.cmp-empty')].some((e) => /オフライン/.test(e.textContent)), null, { timeout: 15000 }).catch(() => {});
+    const paneMiss = await page.evaluate(() => [...document.querySelectorAll('.cmp-empty')].map((e) => e.textContent).filter((t) => /オフライン/.test(t)).length);
+    check('#552 開いていない面（データ未保存）もオフラインなら「接続が必要」の表示', paneMiss >= 1, String(paneMiss));
+    check('#552 オフラインの画面でスクリプトの例外なし', !page.errors.length, page.errors.join(' | '));
+
+    /* リーダーは SW に制御されない（同じ端末・オンラインに戻して /ROM/1 を開く） */
+    await ctx.setOffline(false);
+    const rd = await ctx.newPage();
+    await rd.goto(base + '/ROM/1');
+    await rd.waitForTimeout(1500);
+    const reader = await rd.evaluate(async () => ({ ctrl: !!navigator.serviceWorker.controller, scopes: (await navigator.serviceWorker.getRegistrations()).map((r) => new URL(r.scope).pathname) }));
+    check('#552 リーダー（/ROM/1）は SW に制御されず、登録は /prep/ の1件だけ', !reader.ctrl && JSON.stringify(reader.scopes) === '["/prep/"]', JSON.stringify(reader));
+    await ctx.close();
+  }
+
   /* ───── 9：導線なし ───── */
   {
     const hits = [];
@@ -830,7 +940,7 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|t
         if (f.isDirectory()) { if (!['bible_data', 'translations', 'node_modules'].includes(f.name)) walk(p); continue; }
         if (!/\.(html|js|json|xml|txt|webmanifest)$/.test(f.name)) continue;
         const rel = path.relative(PUB, p);
-        if (rel === 'prep-compare.html' || rel.startsWith('app/compare/')) continue;
+        if (rel === 'prep-compare.html' || rel.startsWith('app/compare/') || rel.startsWith('prep' + path.sep)) continue;
         if (fs.readFileSync(p, 'utf8').includes('prep/compare') || fs.readFileSync(p, 'utf8').includes('prep-compare')) hits.push(rel);
       }
     };

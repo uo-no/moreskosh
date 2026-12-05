@@ -1,0 +1,169 @@
+/*
+ * /prep の Service Worker（キュー #552）。scope は /prep/ に限る。登録するのは prep-compare.html（/prep/compare）だけ。
+ * リーダー・検索・語ページ・/pdf はこの SW の制御外（scope の外のページは制御しない）。
+ *
+ * キャッシュは2層（名前は「面-役割-版」。後からルートの共通 SW（#553）の役割別バケツへ寄せられる形）：
+ *   1. シェル prep-shell-v{SHELL_VERSION}：画面の HTML・JS・CSS・専用アイコン・小さな全体データ。install で先読みする。
+ *      取得はネット優先（オンラインなら常に最新を返してキャッシュを更新し、つながらないときだけキャッシュを返す）。
+ *      シェルの JS はリーダーと共有の部品（core/・app/）が多く、版の上げ忘れで古い部品が残る事故を避けるため。
+ *   2. データ prep-data-v{DATA_VERSION}：/bible_data/・/translations/・/assets/data/・/assets/fonts/ の実行時キャッシュ。
+ *      キャッシュ優先（cache-first）。開いた章・レーンの分だけが残る。全データの先読みはしない。
+ *      ＝配信データ（版で固定）。利用者の蓄積（「自分の訳文」等の localStorage）はここに入れない・触らない。
+ *
+ * 版上げの手順は docs/development/comparison-view-phase-a.md「オフライン化（#552）」を正本とする。要点：
+ *   - SHELL_VERSION：SHELL の一覧（読み込むファイル）を変えたとき、またはシェルを強制的に入れ替えたいときに上げる。
+ *     activate で旧い prep-shell-* だけを消す（prep-data-* と他のキャッシュには触らない）。
+ *   - DATA_VERSION：当面 1 で固定。データの更新で、古いキャッシュと新しい画面の組み合わせが不整合になるときにだけ上げる
+ *     （上げると activate で旧い prep-data-* を消す）。
+ *   - この sw.js 自体は _headers で Cache-Control: no-cache（毎回再検証）にしてあり、上げた版はすぐ届く。
+ */
+'use strict';
+
+const SHELL_VERSION = 1;
+const DATA_VERSION = 1;
+const SHELL_PREFIX = 'prep-shell-v';
+const DATA_PREFIX = 'prep-data-v';
+const SHELL_CACHE = SHELL_PREFIX + SHELL_VERSION;
+const DATA_CACHE = DATA_PREFIX + DATA_VERSION;
+
+/* 画面の入口（ナビゲーションは ?ref= の違いを無視してこれ1つで返す） */
+const ENTRY = '/prep/compare';
+
+/* シェル：prep-compare.html が読み込むファイルと同じ並び（tests/browser/verify-compare-page.cjs が一致を検査する）＋専用アイコン＋小さな全体データ */
+const SHELL = [
+  ENTRY,
+  '/icons/build-icon.svg',
+  '/icons/build-apple-touch-icon.png',
+  '/assets/fonts/fonts.css',
+  '/css/tokens.css',
+  '/css/layout.css',
+  '/css/components.css',
+  '/assets/js/shared-ui.js',
+  '/app/compare/compare-prelude.js',
+  '/assets/js/i18n.js',
+  '/assets/js/translit.js',
+  '/assets/js/morph-decoder.js',
+  '/core/syntax-analyzer.js',
+  '/core/reading-context.js',
+  '/core/phrase-analyzer.js',
+  '/core/clause-analyzer.js',
+  '/core/reading-projection.js',
+  '/assets/data/reading-lexicon-data.js',
+  '/assets/data/reading-semantic-data.js',
+  '/assets/data/reading-ln-final-data.js',
+  '/core/reading-lexicon.js',
+  '/core/reading-engine.js',
+  '/core/phrase-renderer.js',
+  '/core/presentation-policy.js',
+  '/core/flow-tree-adapter.js',
+  '/core/rk-reading-adapter.js',
+  '/core/role-reading-layout.js',
+  '/core/role-reading-layout-l3s.js',
+  '/core/role-reading-adapter.js',
+  '/core/discourse-reading-renderer.js',
+  '/app/state/book-data.js',
+  '/app/state/app-state.js',
+  '/app/loaders/data-loaders.js',
+  '/app/loaders/chapter-loaders.js',
+  '/app/renderers/phrase-renderers.js',
+  '/app/renderers/word-renderers.js',
+  '/app/renderers/role-renderers.js',
+  '/app/renderers/column-renderers.js',
+  '/app/ui/word-detail.js',
+  '/app/ui/app-shell.js',
+  '/app/ui/reading-support.js',
+  '/app/compare/compare-data.js',
+  '/app/compare/compare-page.js',
+  '/app/compare/compare-offline.js',
+  '/assets/data/rk-availability.json',
+  '/assets/data/na28-judgments.json',
+];
+const SHELL_SET = new Set(SHELL);
+
+/* データ（実行時キャッシュ）の対象 */
+const DATA_DIRS = ['/bible_data/', '/translations/', '/assets/data/', '/assets/fonts/'];
+const isData = (p) => DATA_DIRS.some((d) => p.startsWith(d));
+
+/* つながらず、キャッシュにも無いときの応答。画面側（compare-page.js）はこの印で「接続が必要」の表示に切り替える */
+const OFFLINE_HEADER = 'X-Prep-Offline';
+const offlineResponse = () => new Response('', { status: 503, statusText: 'Offline', headers: { [OFFLINE_HEADER]: '1' } });
+const cacheable = (res) => res && res.ok && res.type === 'basic';
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(SHELL_CACHE)
+      .then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.map((k) => {
+        /* 消すのは自分の旧い版だけ。他の面・将来の共通 SW のキャッシュには触らない */
+        if (k.startsWith(SHELL_PREFIX) && k !== SHELL_CACHE) return caches.delete(k);
+        if (k.startsWith(DATA_PREFIX) && k !== DATA_CACHE) return caches.delete(k);
+        return null;
+      })))
+      .then(() => self.clients.claim())
+  );
+});
+
+/* シェル：ネット優先（成功したらキャッシュを更新）、つながらなければキャッシュ */
+async function shellFirstNetwork(request, key) {
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const res = await fetch(request);
+    if (cacheable(res)) await cache.put(key, res.clone());
+    return res;
+  } catch (_) {
+    const hit = await cache.match(key);
+    return hit || offlineResponse();
+  }
+}
+
+/* データ：キャッシュ優先。無ければ取得して入れる。つながらなければ「接続が必要」の印つき 503 */
+async function dataCacheFirst(request) {
+  const cache = await caches.open(DATA_CACHE);
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  try {
+    const res = await fetch(request);
+    if (cacheable(res)) await cache.put(request, res.clone());
+    return res;
+  } catch (_) {
+    return offlineResponse();
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (req.mode === 'navigate') {
+    if (url.pathname === ENTRY) event.respondWith(shellFirstNetwork(req, ENTRY));
+    return;
+  }
+  if (SHELL_SET.has(url.pathname) && !url.search) { event.respondWith(shellFirstNetwork(req, url.pathname)); return; }
+  if (isData(url.pathname)) event.respondWith(dataCacheFirst(req));
+});
+
+/* SW が画面を制御する前（初回の表示）に取得済みだったデータを、画面から受け取ってデータ層に入れる。
+   初回に開いた章も、次からオフラインで開けるようにするため。対象はデータの場所だけ */
+self.addEventListener('message', (event) => {
+  const d = event.data;
+  if (!d || d.type !== 'prep-cache-urls' || !Array.isArray(d.urls)) return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(DATA_CACHE);
+    for (const u of d.urls) {
+      let url;
+      try { url = new URL(u, self.location.origin); } catch (_) { continue; }
+      if (url.origin !== self.location.origin || !isData(url.pathname) || SHELL_SET.has(url.pathname)) continue;
+      if (await cache.match(url.href)) continue;
+      try { const res = await fetch(url.href); if (cacheable(res)) await cache.put(url.href, res); } catch (_) { /* 次の機会に */ }
+    }
+    if (event.source && event.source.postMessage) event.source.postMessage({ type: 'prep-cache-urls-done' });
+  })());
+});

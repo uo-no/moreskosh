@@ -50,3 +50,8 @@
   ! Content-Security-Policy
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clarity.ms; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.clarity.ms; connect-src 'self' https://*.clarity.ms; object-src 'none'; base-uri 'self'; frame-ancestors 'self'
+
+# /prep のオフライン化（キュー #552）：SW 本体は毎回再検証させ、版を上げた sw.js がすぐ届くようにする。非公開の前提で索引もさせない。
+/prep/sw.js
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow
