@@ -100,7 +100,9 @@
         text.className = 'gm-text';
         const action = document.createElement('div');
         action.className = 'gm-action';
-        body.append(title, text, action);
+        const notes = document.createElement('div');
+        notes.className = 'gm-notes';
+        body.append(title, text, action, notes);
 
         const foot = document.createElement('div');
         foot.className = 'gm-foot';
@@ -144,17 +146,32 @@
         _el.querySelector('.gm-text').textContent = done && step.await.doneText ? step.await.doneText : step.text;
         _el.classList.toggle('gm-awaiting', !!step.await && !done);
 
+        /* 補足の段落（#541）：notes: [{ text, mobileOnly, desktopOnly }]。幅に合うものだけ出す */
+        const notesEl = _el.querySelector('.gm-notes');
+        notesEl.textContent = '';
+        const narrow = _isNarrow();
+        (step.notes || []).forEach(n => {
+            if ((n.mobileOnly && !narrow) || (n.desktopOnly && narrow)) return;
+            const p = document.createElement('p');
+            p.className = 'gm-note';
+            p.textContent = n.text;
+            notesEl.appendChild(p);
+        });
+
+        /* 導線のリンク：単一の action と、複数の actions（#541）の両方を受ける */
         const action = _el.querySelector('.gm-action');
         action.textContent = '';
-        if (step.action) {
+        const links = (step.actions || []).concat(step.action ? [step.action] : []);
+        let anyNewTab = false;
+        const anchors = links.map(def => {
             const a = document.createElement('a');
             a.className = 'gm-link';
-            a.href = step.action.href;
-            a.textContent = step.action.label;
-            action.appendChild(a);
+            a.href = def.href;
+            a.textContent = def.label;
             /* #539 修正3：新規タブで開く。読んでいる箇所とガイドの進捗を元のタブに残すため。
                押す前に分かるよう、↗ の印と注記の両方を添える */
-            if (step.action.newTab) {
+            if (def.newTab) {
+                anyNewTab = true;
                 a.target = '_blank';
                 a.rel = 'noopener';
                 const mark = document.createElement('span');
@@ -162,13 +179,24 @@
                 mark.setAttribute('aria-hidden', 'true');
                 mark.textContent = '↗';
                 a.appendChild(mark);
-                const note = document.createElement('span');
-                note.className = 'gm-link-note';
-                note.id = 'gm-link-note';
-                note.textContent = '新しいタブで開きます';
-                a.setAttribute('aria-describedby', note.id);
-                action.appendChild(note);
+                a.setAttribute('aria-describedby', 'gm-link-note');
             }
+            return a;
+        });
+        if (anchors.length === 1) {
+            action.appendChild(anchors[0]);
+        } else if (anchors.length > 1) {
+            const ul = document.createElement('ul');
+            ul.className = 'gm-links';
+            anchors.forEach(a => { const li = document.createElement('li'); li.appendChild(a); ul.appendChild(li); });
+            action.appendChild(ul);
+        }
+        if (anyNewTab) {
+            const note = document.createElement('span');
+            note.className = 'gm-link-note';
+            note.id = 'gm-link-note';
+            note.textContent = links.length > 1 && links.every(l => l.newTab) ? 'どちらも新しいタブで開きます' : '新しいタブで開きます';
+            action.appendChild(note);
         }
 
         const dots = _el.querySelector('.gm-dots');
@@ -287,7 +315,10 @@
         const saved = _loadAll()[id] || {};
         let idx = 0;
         if (!opts.restart && !saved.done && saved.step) {
-            const i = steps.findIndex(s => s.id === saved.step);
+            let i = steps.findIndex(s => s.id === saved.step);
+            /* 廃止したステップID（#541：search／pdf／home）は、それをまとめたステップへ読み替える。
+               それでも見つからなければ最初から（idx = 0） */
+            if (i < 0) i = steps.findIndex(s => Array.isArray(s.replaces) && s.replaces.indexOf(saved.step) >= 0);
             if (i >= 0) idx = i;
         }
         _cur = { id, def, steps, idx, awaitDone: false };
@@ -359,7 +390,7 @@
             {
                 id: 'read',
                 title: '原語で、そのまま読む',
-                text: 'ギリシャ語の本文を読みながら、語の意味がその場で分かります。書と章は、ここから開けます。',
+                text: '日本語の本文を読みながら、原語の語の意味がその場で分かります。書と章は、ここから開けます。',
                 target: ({ narrow }) => narrow ? _byId('mobile-location-btn') : _byId('global-breadcrumb'),
             },
             {
@@ -374,31 +405,26 @@
             },
             {
                 id: 'translation',
-                title: '訳を切り替えられる',
-                text: '日本語訳など、表示する訳と読み方を切り替えられます。',
+                title: '読み方を変えられる',
+                text: '訳のまま読む、原語の順序で読むなど、読み方を切り替えられます。',
                 target: ({ narrow }) => narrow
                     ? _byId('mobile-fab-btn')
                     : document.querySelector('#global-breadcrumb button[onclick^="_gbcGoMode"]'),
             },
             {
-                id: 'search',
-                title: '語から探せる',
-                text: '語や意味で、聖書全体を検索できます。',
-                target: ({ narrow }) => narrow ? _byId('mobile-fab-btn') : _byId('mobile-menu-btn'),
-                action: { label: '検索ツールを開く', href: '/search', newTab: true },
-            },
-            {
-                id: 'pdf',
-                title: '冊子にできる',
-                text: '選んだ箇所を、辞書つきの PDF 冊子にできます。',
-                target: () => _byId('mobile-menu-btn'),
-                action: { label: 'Make PDF を開く', href: '/pdf', newTab: true },
-            },
-            {
-                id: 'home',
-                title: 'ホーム画面に置ける',
-                text: '追加すると、アプリのように開けます。ブラウザの共有メニューから「ホーム画面に追加」を選びます。',
-                mobileOnly: true,
+                /* #541：別の道具（検索ツール・Make PDF）と、端末への置き方（スマホのみ）を
+                   リーダーの使い方と同格に並べず、最終ステップ1つにまとめる。枠は付けない */
+                id: 'extras',
+                replaces: ['search', 'pdf', 'home'],
+                title: 'こんなこともできます',
+                text: '読むことのほかに、こんな道具もあります。',
+                actions: [
+                    { label: '検索ツールを開く', href: '/search', newTab: true },
+                    { label: 'Make PDF を開く', href: '/pdf', newTab: true },
+                ],
+                notes: [
+                    { text: 'ホーム画面に追加すると、アプリのように開けます。ブラウザの共有メニューから「ホーム画面に追加」を選びます。', mobileOnly: true },
+                ],
             },
         ],
     });
