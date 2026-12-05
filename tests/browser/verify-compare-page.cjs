@@ -15,7 +15,7 @@
  *   改訂2：全配置へ切り替えられ、田型でギリシャ語・JA1955・WEB・辞書を同時表示。列並びで節の段が列をまたいで揃う
  *   改訂3：語順・構造・役割を面に表示。役割は公開可の箇所（rk-availability.json）でだけ選択肢に出る
  *   #545：底本の違い（SBLGNT／NA28）。566件・affects 61件の一言、MAT 6:25・HEB 2:9・JHN 10:29 の照合、印なしは評価ラベルなし
- *   #548：著者プロファイル（辞書の直下の選択肢、ROM＝パウロ、δοῦλος 等の著者別件数が sense-by-author.json と一致）、
+ *   #548：著者別の語義分布（辞書の直下の選択肢、ROM＝パウロ、δοῦλος 等の著者別件数が sense-by-author.json と一致）、
  *         タイトル「/prep：…」とホーム画面名「/prep」、ファビコンはこのページだけ build-icon.svg（リーダーは不変）
  *
  * 実行：node tests/browser/verify-compare-page.cjs
@@ -409,7 +409,7 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|t
     for (const L of Object.values(A.lemmas)) { let n = 0; for (const r of Object.values(L.senses)) n += r[paul.id] || 0; total += n; if (n) lemmas++; }
     const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7');
     const opts = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-unit option', (os) => os.map((o) => o.value));
-    check('#548 面の選択肢で「著者プロファイル」が「辞書（NTSJA）」の直下', opts.indexOf('author') === opts.indexOf('dict') + 1 && (await page.$eval('.cmp-unit option[value="author"]', (o) => o.textContent)) === '著者プロファイル', opts.join(','));
+    check('#548 面の選択肢で「著者別の語義分布」が「辞書（NTSJA）」の直下', opts.indexOf('author') === opts.indexOf('dict') + 1 && (await page.$eval('.cmp-unit option[value="author"]', (o) => o.textContent)) === '著者別の語義分布', opts.join(','));
     check('#548 既定の構成では著者データを取得しない', !page.reqs.some((u) => u.includes('sense-by-author')), '');
     const title = await page.title();
     const head = await page.evaluate(() => ({ icon: document.querySelector('link[rel="icon"]').getAttribute('href'), app: document.querySelector('meta[name="apple-mobile-web-app-title"]').content, touch: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }));

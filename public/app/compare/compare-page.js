@@ -35,7 +35,7 @@
     { id: 'greek', label: 'ギリシャ語のみ' },
     ...CD.TRANSLATIONS.map((t) => ({ id: 'tr:' + t.code, label: t.label + '（訳のみ）' })),
     { id: 'dict', label: '辞書（NTSJA）' },
-    { id: 'author', label: '著者プロファイル' },
+    { id: 'author', label: '著者別の語義分布' },
     { id: 'wo', label: '語順で読む' },
     { id: 'da', label: '文の構造で読む' },
     { id: 'role', label: '語の役割で読む' },
