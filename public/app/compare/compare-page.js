@@ -130,12 +130,26 @@
 
   /* ───────── 取得（キャッシュ付き。表示する単位が要るときだけ呼ぶ） ───────── */
   const _cache = new Map();
+  /* オフライン化（#552）：つながらず端末にも無かった取得を覚えておき、失敗の表示を「接続が必要」に切り替える。
+     /prep/sw.js はその場合に X-Prep-Offline 付きの 503 を返す。SW の無い環境ではブラウザのオフライン状態で判断する。
+     失敗した取得は覚えない（つながったら開き直しで取り直せるように）。 */
+  let _offlineMiss = false;
   function getJson(url) {
     if (!_cache.has(url)) {
-      _cache.set(url, fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+      const p = fetch(url).then((r) => {
+        if (r.ok) return r.json();
+        if (r.headers.get('X-Prep-Offline')) _offlineMiss = true;
+        return null;
+      }).catch(() => { if (navigator.onLine === false) _offlineMiss = true; return null; })
+        .then((d) => { if (d == null) _cache.delete(url); return d; });
+      _cache.set(url, p);
     }
     return _cache.get(url);
   }
+  const isOffline = () => navigator.onLine === false || _offlineMiss;
+  const OFFLINE_MSG = 'オフラインのため表示できません。この箇所のこの面はまだ端末に保存されていません。接続してから開いてください。';
+  /* 取得に失敗したときの面の文言（オフラインなら接続が必要な旨） */
+  const failHtml = (msg) => `<p class="cmp-empty">${esc(isOffline() ? OFFLINE_MSG : msg)}</p>`;
   const chapterUrl = (b, c) => `/bible_data/nt/${b}/${c}.json`;
   const trUrl = (code, b, c) => `/translations/${code}/${b}/${c}.json`;
   const dictData = {
@@ -346,7 +360,7 @@
       else if (unit === 'na28') await renderNa28(body, gen);
       else if (unit === 'mine') renderMine(body);
     } catch (e) {
-      if (gen === S.gen) body.innerHTML = '<p class="cmp-empty">この面を表示できませんでした。</p>';
+      if (gen === S.gen) body.innerHTML = failHtml('この面を表示できませんでした。');
       console.error(e);
     }
     if (gen === S.gen) applyHighlights();
@@ -369,7 +383,7 @@
     const trs = await Promise.all(codes.map((c) => getJson(trUrl(c, S.ref.book, S.ref.ch))));
     if (gen !== S.gen) return;
     const trText = (i, v) => { const d = trs[i]; const t = d && d.verses ? d.verses[String(v)] : null; return t == null ? null : String(t); };
-    const trCell = (i, v) => { const t = trText(i, v); return t == null ? '<span class="cmp-missing">（この訳にこの節はありません）</span>' : esc(t); };
+    const trCell = (i, v) => { const t = trText(i, v); return t == null ? `<span class="cmp-missing">${trs[i] == null && isOffline() ? '（オフラインのため、この訳は表示できません。接続してから開いてください）' : '（この訳にこの節はありません）'}</span>` : esc(t); };
     body.classList.add('cmp-textlike');
     const columns = !isMobile() && cfg.textLayout === 'columns' && (withGreek ? 1 : 0) + codes.length > 1;
     if (columns) {
@@ -412,7 +426,7 @@
   async function renderDA(body, gen) {
     const sd = await _loadSrChapter(S.ref.book, S.ref.ch);
     if (gen !== S.gen) return;
-    if (!sd) { body.innerHTML = '<p class="cmp-empty">この章の構文データがありません。</p>'; return; }
+    if (!sd) { body.innerHTML = failHtml('この章の構文データがありません。'); return; }
     body.innerHTML = '';
     const box = document.createElement('div');
     box.className = 'cmp-da';
@@ -482,7 +496,7 @@
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
     body.dataset.v = String(v);
-    if (!data) { body.innerHTML = '<p class="cmp-empty">この面を表示できませんでした。</p>'; return; }
+    if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
     const author = CD.authorOfBook(data, S.ref.book);
     if (!author) { body.innerHTML = '<p class="cmp-empty">この書の著者は著者別データにありません。</p>'; return; }
     if (!_authorSummary.has(author.id)) _authorSummary.set(author.id, CD.authorSummary(data, author.id));
@@ -518,7 +532,7 @@
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
     body.dataset.v = String(v);
-    if (!data) { body.innerHTML = '<p class="cmp-empty">この面を表示できませんでした。</p>'; return; }
+    if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
     if (!_indexMap && index) _indexMap = CD.indexByStrong(index);
     const lang = (window.I18N && window.I18N.lang) || 'ja';
     const cards = CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
@@ -567,7 +581,7 @@
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
     body.dataset.v = String(v);
-    if (!data) { body.innerHTML = '<p class="cmp-empty">この面を表示できませんでした。</p>'; return; }
+    if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
     const lang = (window.I18N && window.I18N.lang) || 'ja';
     const cards = CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
       .filter((c) => c.kind === 'sense')
@@ -704,7 +718,7 @@
   async function renderNa28(body, gen) {
     const data = await dictData.na28();
     if (gen !== S.gen) return;
-    if (!data) { body.innerHTML = '<p class="cmp-empty">この面を表示できませんでした。</p>'; return; }
+    if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
     const items = CD.na28ForRange(data, S.ref);
     if (!items.length) { body.innerHTML = '<p class="cmp-empty">この範囲に底本の違いはありません。</p>'; return; }
     let h = '<ol class="cmp-na28">';
@@ -1025,7 +1039,7 @@
   /* ───────── 箇所の読み込み ───────── */
   async function navigate(r) {
     const tokens = await getJson(chapterUrl(r.book, r.ch));
-    if (!Array.isArray(tokens) || !tokens.length) { showError('この箇所の本文データを読み込めませんでした。'); return; }
+    if (!Array.isArray(tokens) || !tokens.length) { showError(isOffline() ? 'オフラインのため、この箇所は開けません。まだ端末に保存されていない箇所です。接続してから開いてください。' : 'この箇所の本文データを読み込めませんでした。'); return; }
     S.tokens = tokens;
     S.chapterVerses = CD.verseNumbers(tokens);
     S.ref = CD.clampRange(r, S.chapterVerses);
