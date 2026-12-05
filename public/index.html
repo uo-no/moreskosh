@@ -1175,6 +1175,7 @@ border-radius: var(--radius-s); margin-bottom: var(--space-xs); transition: back
 }
 .lang-dd-btn:hover { background: var(--bg-panel); }
 .lang-dd-btn[aria-expanded="true"] { border-color: var(--accent); }
+.ui-ico { flex-shrink: 0; display: block; }
 .lang-dd-caret { font-size: 0.7em; color: var(--text-sub); line-height: 1; }
 .lang-dd-panel {
     position: absolute; right: 0; top: calc(100% + 6px); z-index: 120;
@@ -4304,7 +4305,7 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
    ══════════════════════════════════════════ */
 :root { --guide-side-w: clamp(340px, 28vw, 440px); } /* 画面幅連動（下限 340px・上限 440px） */
 #guide-open-btn {
-    display: inline-flex; align-items: center;
+    display: inline-flex; align-items: center; gap: 6px;
     background: var(--bg-paper); border: 1px solid var(--border-soft); border-radius: var(--radius-pill);
     padding: 3px 12px; cursor: pointer; font-family: inherit; font-size: var(--text-caption);
     color: var(--text-main); white-space: nowrap; flex-shrink: 0; line-height: 1.6;
@@ -5509,7 +5510,7 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     display: block;
 }
 .mobile-more-item {
-    display: block;
+    display: flex; align-items: center; gap: 10px;
     width: 100%;
     padding: 13px var(--space-md);
     background: none;
@@ -5523,6 +5524,7 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     -webkit-tap-highlight-color: transparent;
     transition: background var(--transition-fast);
 }
+.ui-ico-pad { flex: 0 0 16px; width: 16px; }
 .mobile-more-item:first-child { border-top: none; }
 .mobile-more-item:active { background: rgba(0,0,0,0.06); }
 
@@ -6450,11 +6452,11 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                 </button>
                 <!-- #539 使い方ガイドを開く（PC）。≤900px では隠し、⋯ メニューの項目から開く。
                      ガイド文言は v1 で日本語のみのため、日本語 UI 以外では出さない。 -->
-                <button type="button" id="guide-open-btn" class="guide-entry" onclick="GuideMode.open('reader')" title="使い方ガイドを開く">使い方</button>
+                <button type="button" id="guide-open-btn" class="guide-entry" onclick="GuideMode.open('reader')" title="使い方ガイドを開く"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6.5C10.3 5.2 8 4.7 4 4.7v12.6c4 0 6.3.5 8 1.8 1.7-1.3 4-1.8 8-1.8V4.7c-4 0-6.3.5-8 1.8z"/><path d="M12 6.5v12.6"/></svg><span>使い方</span></button>
                 <!-- 言語トグル: PC はヘッダー右端に常時表示（≤900px では CSS で隠し、FAB メニュー内に出す） -->
                 <div id="header-lang-toggle">
                     <div class="lang-dd " data-lang-dd>
-                        <button type="button" class="lang-dd-btn " aria-haspopup="true" aria-expanded="false" aria-label="Language"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
+                        <button type="button" class="lang-dd-btn " aria-haspopup="true" aria-expanded="false" aria-label="Language"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
                         <div class="lang-dd-panel" role="menu" hidden>
                             <button type="button" role="menuitem" class="lang-dd-opt" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
                             <button type="button" role="menuitem" class="lang-dd-opt" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
@@ -6661,10 +6663,10 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
 <!-- MN: Mobile More Menu（⋯ dropdown、≤900px） -->
 <div id="mobile-more-overlay" onclick="_moreMenuClose()"></div>
 <div id="mobile-more-menu" role="menu" aria-label="その他のメニュー" aria-hidden="true">
-    <button class="mobile-more-item" onclick="showHighlights(); _moreMenuClose();" role="menuitem" data-i18n="more.highlights">ハイライト</button>
-    <button class="mobile-more-item" onclick="showRecentVerses(); _moreMenuClose();" role="menuitem" data-i18n="more.recent">最近読んだ箇所</button>
+    <button class="mobile-more-item" onclick="showHighlights(); _moreMenuClose();" role="menuitem"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 4.5l5 5-8 8-5-5z"/><path d="M6.5 12.5l-1.8 4.3 3.5 3.5 4.3-1.8"/><path d="M4 20.5h6"/></svg><span data-i18n="more.highlights">ハイライト</span></button>
+    <button class="mobile-more-item" onclick="showRecentVerses(); _moreMenuClose();" role="menuitem"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4.2h4.2"/><path d="M12 8v4.2l2.8 1.8"/></svg><span data-i18n="more.recent">最近読んだ箇所</span></button>
     <!-- #539 使い方ガイド（日本語 UI のみ） -->
-    <button class="mobile-more-item guide-entry" onclick="_moreMenuClose(); GuideMode.open('reader');" role="menuitem">使い方ガイド</button>
+    <button class="mobile-more-item guide-entry" onclick="_moreMenuClose(); GuideMode.open('reader');" role="menuitem"><span class="ui-ico-pad" aria-hidden="true"></span><span>使い方ガイド</span></button>
 </div>
 
 <div id="info-overlay-card" role="dialog" aria-label="Information">
