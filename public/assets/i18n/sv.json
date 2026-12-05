@@ -258,6 +258,7 @@
   "ui.loading": "Laddar…",
   "ui.backToText": "Tillbaka till texten",
   "ui.greekFetchFailed": "Det gick inte att läsa in de grekiska data, så bara översättningen visas.",
+  "ui.offlineChapter": "Du är offline, så det här kapitlet kan inte öppnas. Det har ännu inte sparats på den här enheten. Anslut och öppna det igen.",
   "ui.retry": "Läs in igen",
   "ui.today": "Idag",
   "ui.yesterday": "Igår",
