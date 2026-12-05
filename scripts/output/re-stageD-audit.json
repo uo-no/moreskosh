@@ -1,5 +1,5 @@
 {
-  "generated": "2026-08-19",
+  "generated": "2026-12-05",
   "method": "real-source marker extraction (__READING_CTX__); baseline = source fallback path",
   "equivalence": {
     "total": 137741,
@@ -18,8 +18,8 @@
     "reductionPct": 77.86
   },
   "performance": {
-    "oldMs": 1637,
-    "newMs": 360,
+    "oldMs": 1713,
+    "newMs": 385,
     "verses": 7939
   },
   "mismatchSamples": []

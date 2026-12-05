@@ -146,6 +146,19 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-cdist-l > .cmp-gk-l { flex: none; color: var(--text-main); }
 .cmp-cdist-s { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .cmp-cooc-none { margin: 0; padding: 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-hint); }
+/* 構文パターンの分布（#551）：確定層は通常の横棒、候補層は小見出し・注記・輪郭だけの横棒で見分けられるようにする */
+.cmp-syn-sec { margin-top: var(--space-xs); }
+.cmp-syn-t, .cmp-syn-ch { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-sm); padding: 0 var(--space-sm); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-main); }
+.cmp-syn-tn { font-weight: normal; color: var(--text-hint); }
+.cmp-sdist { grid-template-columns: minmax(0, 12em) 1fr auto; }
+.cmp-sdist-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-sdist-p { color: var(--text-hint); }
+.cmp-syn-subj { margin: 2px 0 0; padding: 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-syn-cand { margin: var(--space-sm) var(--space-sm) 0; padding: var(--space-xs) 0; border: 1px dashed var(--border); border-radius: var(--radius-s); background: var(--bg-panel); }
+.cmp-syn-tag { font-weight: normal; font-size: var(--text-hint, var(--text-caption)); padding: 0 var(--space-xs); border: 1px solid var(--text-hint); border-radius: var(--radius-s); color: var(--text-sub); }
+.cmp-syn-note { margin: 2px 0 var(--space-xs); padding: 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-sdist.is-cand .cmp-adist-bar { background: none; border: 1px solid var(--border-soft); box-sizing: border-box; }
+.cmp-sdist.is-cand .cmp-adist-bar > span { background: none; border: 1px dashed var(--text-hint); box-sizing: border-box; }
 .cmp-badge.is-fb { background: var(--bg-inset); color: var(--text-sub); }
 .cmp-sense-l { font-size: var(--text-body); }
 .cmp-sense-d { margin: var(--space-xs) 0 0; line-height: 1.7; }

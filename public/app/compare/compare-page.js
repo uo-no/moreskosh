@@ -8,6 +8,7 @@
  *   本文 bible_data/nt、訳 translations/<CODE>、語義 assets/data/igsd（sense-map・lemmas・strong-alias）、
  *   著者別の語義分布 assets/data/igsd/sense-by-author.json（#548）、
  *   語別の共起分布 assets/data/igsd/cooccurrence.json（#549。scripts/build-igsd-cooccurrence.cjs の生成物）、
+ *   構文パターンの分布 assets/data/igsd/syntax-patterns.json（#551。scripts/build-syntax-patterns.cjs の生成物。確定層＋候補層）、
  *   自分の訳文（#550）は利用者が貼った本文をこの端末の localStorage（compare_mytext_v1）にだけ置く（取得も送信もしない）、
  *   固有名詞 assets/data/proper-nouns、構造 assets/data/sr、役割の公開可否 assets/data/rk-availability.json。
  *   語順・構造・役割・ギリシャ語の描画は、リーダーの既存部品（buildRepresentation・WordOrderRenderer・
@@ -40,6 +41,7 @@
     { id: 'dict', label: '辞書（NTSJA）' },
     { id: 'author', label: '著者別の語義分布' },
     { id: 'cooc', label: '語別の共起分布' },
+    { id: 'syntax', label: '構文パターンの分布' },
     { id: 'wo', label: '語順で読む' },
     { id: 'da', label: '文の構造で読む' },
     { id: 'role', label: '語の役割で読む' },
@@ -143,6 +145,7 @@
     na28: () => getJson('/assets/data/na28-judgments.json'),
     byAuthor: () => getJson('/assets/data/igsd/sense-by-author.json'),
     cooc: () => getJson('/assets/data/igsd/cooccurrence.json'),
+    syntax: () => getJson('/assets/data/igsd/syntax-patterns.json'),
     index: () => getJson('/assets/data/igsd/index.json'),
     lemma: (strong) => getJson(`/assets/data/igsd/lemmas/${strong}.json`),
   };
@@ -336,6 +339,7 @@
       else if (unit === 'dict') await renderDict(body, gen);
       else if (unit === 'author') await renderAuthor(body, gen);
       else if (unit === 'cooc') await renderCooc(body, gen);
+      else if (unit === 'syntax') await renderSyntax(body, gen);
       else if (unit === 'wo') renderWordOrder(body);
       else if (unit === 'da') await renderDA(body, gen);
       else if (unit === 'role') await renderRole(body, gen);
@@ -545,6 +549,81 @@
     }
     body.innerHTML = h + '</ol>';
   }
+  /* 構文パターンの分布（#551）：選択節（未選択なら範囲の先頭節）の語義の割り当て済みの語ごとに1枚。
+     2層に分けて出す（本人決定）：
+       確定層（見出しなし・通常の表示）＝ bible_data の値を数えたもの（syntax-patterns.json の comp・tense・voice・mood・case・prep・role）
+         動詞：補語パターン上位＋主語の明示率、時制・態・法、役割（カバー率を併記）
+         名詞・形容詞：格、前置詞支配、役割
+       候補層（小見出し「構文候補」と注記を必ず付け、横棒を輪郭だけにして確定と見分けられるようにする）＝
+         StudyPanel と同じ表示基準で SyntaxAnalyzer の候補を数えたもの（1用例が複数の候補に数えられる）
+     数と割合はデータのまま出すだけ（評価・解釈の文は足さない）。 */
+  const SYN_CAND_NOTE = 'StudyPanel と同じルール判定による候補の分布です。確定した用法ではありません。';
+  const SYN_NOMINAL = new Set(['noun', 'adj']);
+  async function renderSyntax(body, gen) {
+    const v = S.selVerse != null ? S.selVerse : S.verses[0];
+    const toks = versesTokens(v);
+    const [senseMap, alias, data] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.syntax()]);
+    await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
+    if (gen !== S.gen) return;
+    body.dataset.v = String(v);
+    if (!data) { body.innerHTML = '<p class="cmp-empty">この面を表示できませんでした。</p>'; return; }
+    const lang = (window.I18N && window.I18N.lang) || 'ja';
+    const cards = CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
+      .filter((c) => c.kind === 'sense')
+      .map((c) => Object.assign(c, { tok: S.byVid.get(c.vid) || null, syn: CD.syntaxFor(data, c.strong) }));
+    const bk = bookList().find((b) => b.key === S.ref.book);
+    const n = (x) => Number(x).toLocaleString('ja-JP');
+    let h = `<div class="cmp-dict-h cmp-syn-h"><span class="cmp-dict-ref">${esc(bk ? bk.name : S.ref.book)} ${S.ref.ch}:${v}</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（総用例は語ごとに表示）</span><span class="cmp-dict-n">確定＝本文データの値を数えたもの／構文候補＝ルール判定の候補</span></div>`;
+    if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>'; return; }
+    /* 横棒の行。rows＝[{ label, count, key? }]、d＝割合の母数（0 なら割合を出さない） */
+    const distHtml = (rows, d, { cand = false, gk = false, aria = '' } = {}) => {
+      if (!rows.length) return '';
+      const max = Math.max(1, ...rows.map((r) => r.count));
+      return `<ol class="cmp-adist cmp-sdist${cand ? ' is-cand' : ''}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${rows.map((r) => `<li class="cmp-adist-r"${r.key ? ` data-key="${esc(r.key)}"` : ''}><span class="cmp-adist-l cmp-sdist-l"${gk ? ' lang="el"' : ''} title="${esc(r.label)}">${esc(r.label)}</span><span class="cmp-adist-bar"><span style="width:${(r.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(r.count)}${d ? `<span class="cmp-sdist-p">（${CD.pct(r.count, d)}）</span>` : ''}</span></li>`).join('')}</ol>`;
+    };
+    const sec = (title, note, inner, cls) => inner ? `<div class="cmp-syn-sec${cls ? ' ' + cls : ''}"><div class="cmp-syn-t">${esc(title)}${note ? `<span class="cmp-syn-tn">${esc(note)}</span>` : ''}</div>${inner}</div>` : '';
+    const sumOf = (o) => Object.values(o || {}).reduce((a, x) => a + Number(x), 0);
+    h += '<ol class="cmp-acards">';
+    for (const c of cards) {
+      const syn = c.syn;
+      const cls = c.tok ? c.tok.class : '';
+      const head = `<button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span><span class="cmp-badge">${esc(c.strong)}</span>${syn ? `<span class="cmp-acard-all">総用例 ${n(syn.total)}</span>` : ''}</button>`;
+      let fixed = '';
+      if (!syn) fixed = '<p class="cmp-cooc-none">この語の集計はありません。</p>';
+      else if (cls === 'verb') {
+        if (syn.comp) {
+          const rows = syn.comp.top.map(([sig, k]) => ({ key: sig, label: CD.synSigLabelJa(sig), count: Number(k) }));
+          fixed += sec('補語パターン', `主語を除く項の形・項の順（上位${rows.length}）／frame のある用例 ${n(syn.comp.n)}`,
+            distHtml(rows, syn.comp.n, { gk: true, aria: '補語パターンと件数' })
+            + `<p class="cmp-syn-subj" data-subj="${syn.comp.subj}" data-n="${syn.comp.n}">主語が明示された用例 ${n(syn.comp.subj)}／${n(syn.comp.n)}（${CD.pct(syn.comp.subj, syn.comp.n)}）</p>`, 'cmp-syn-comp');
+        }
+        for (const [k, title] of [['tense', '時制'], ['voice', '態'], ['mood', '法']]) {
+          if (syn[k]) fixed += sec(title, '', distHtml(CD.synDist(syn[k], CD.MORPH_JA[k]), sumOf(syn[k]), { aria: title + 'の件数' }), 'cmp-syn-' + k);
+        }
+      } else if (SYN_NOMINAL.has(cls)) {
+        if (syn.case) fixed += sec('格', '', distHtml(CD.synDist(syn.case, CD.MORPH_JA.case), sumOf(syn.case), { aria: '格の件数' }), 'cmp-syn-case');
+        if (syn.prep) {
+          const rows = syn.prep.top.map(([key, k]) => ({ key, label: CD.synPrepLabelJa(key), count: Number(k) }));
+          fixed += sec('前置詞支配', `前置詞＋格（上位${rows.length}）／名詞・形容詞の用例 ${n(syn.prep.n)}`,
+            rows.length ? distHtml(rows, syn.prep.n, { gk: true, aria: '前置詞と格ごとの件数' }) : '<p class="cmp-cooc-none">前置詞に支配される用例はありません。</p>', 'cmp-syn-prep');
+        }
+      } else {
+        fixed += '<p class="cmp-cooc-none">補語・形態・格の集計は動詞・名詞・形容詞だけを数えています。</p>';
+      }
+      if (syn && syn.role) {
+        const rows = CD.synDist(syn.role.d, CD.SYN_ROLE_JA);
+        fixed += sec('役割', `役割のある用例 ${n(syn.role.n)}／総用例 ${n(syn.total)}（カバー率 ${CD.pct(syn.role.n, syn.total)}）`, distHtml(rows, syn.role.n, { aria: '役割の件数' }), 'cmp-syn-role');
+      }
+      let cand = '';
+      if (syn) {
+        const rows = syn.cand ? syn.cand.top.map(([id, k]) => ({ key: id, label: CD.synCandLabel(data, id, lang), count: Number(k) })) : [];
+        cand = `<section class="cmp-syn-cand" aria-label="構文候補"><div class="cmp-syn-ch">構文候補<span class="cmp-syn-tag">候補</span><span class="cmp-syn-tn">判定した用例 ${n(syn.total)}</span></div><p class="cmp-syn-note">${esc(SYN_CAND_NOTE)}</p>`
+          + (rows.length ? distHtml(rows, 0, { cand: true, aria: '構文候補と候補件数' }) : '<p class="cmp-cooc-none">2件以上の候補はありません。</p>') + '</section>';
+      }
+      h += `<li class="cmp-acard cmp-scard" data-vid="${esc(c.vid)}" data-strong="${esc(c.strong)}">${head}<div class="cmp-syn-fixed">${fixed}</div>${cand}</li>`;
+    }
+    body.innerHTML = h + '</ol>';
+  }
   /* 自分の訳文（#550）：利用者が自分の持っている訳文を、自分の準備のために貼る面。
      本文はこの端末の localStorage（MINE_KEY、書・章ごとに 節→本文）にだけ置く。取得・送信・共有はしない。
      連動は節の粒度まで（.cmp-tr／.cmp-vh の節単位の仕組みに乗せる）。原語との対応データが無いので語の粒度の連動は付けない。 */
@@ -663,11 +742,12 @@
   }
   /* 辞書の面：選択節が替わったら差し替え、選択トークンのカードを表示位置に出して展開する */
   async function syncDict({ scroll }) {
-    const bodies = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body, .cmp-pane[data-unit="author"] .cmp-body, .cmp-pane[data-unit="cooc"] .cmp-body')];
+    const bodies = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body, .cmp-pane[data-unit="author"] .cmp-body, .cmp-pane[data-unit="cooc"] .cmp-body, .cmp-pane[data-unit="syntax"] .cmp-body')];
     for (const body of bodies) {
       const unit = body.closest('.cmp-pane').dataset.unit;
       if (unit === 'author') { if (body.dataset.v !== String(S.selVerse)) await renderAuthor(body, S.gen); }
       else if (unit === 'cooc') { if (body.dataset.v !== String(S.selVerse)) await renderCooc(body, S.gen); }
+      else if (unit === 'syntax') { if (body.dataset.v !== String(S.selVerse)) await renderSyntax(body, S.gen); }
       else if (S.dictVerse !== S.selVerse || !body.querySelector('.cmp-cards')) await renderDict(body, S.gen);
       applyHighlights();
       if (scroll && S.selVid) {

@@ -21,6 +21,8 @@
  *         cooccurrence.json の数を bible_data から文単位で独立に数え直して照合、選択連動、保存構成の復元、モバイルの下段）
  *   #550：自分の訳文（貼った本文を節ごとに並べる、範囲外は取り込まない、未入力の表示、節の粒度の連動、localStorage のみで送信なし、
  *         再読み込みで復元、貼り直し・削除、モバイルの下段）
+ *   #551：構文パターンの分布（共起の直下の選択肢、表示時だけ取得、生成物が再生成と一致、確定層を bible_data から・候補層をエンジンで
+ *         独立に数え直して照合、確定ブロックと候補ブロック（小見出し・注記・輪郭の横棒）が分かれて出る、選択連動、保存構成の復元、モバイルの下段）
  *
  * 実行：node tests/browser/verify-compare-page.cjs
  */
@@ -607,6 +609,170 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|t
     const m = await open(SP, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'text', split: true, lower: 'mine', tr: 'JA1955' } }), compare_mytext_v1: JSON.stringify({ 'ROM.1': { 1: '一節（試しの訳）' } }) } });
     const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), nav: [...document.querySelectorAll('#cmp-mnav button')].map((b) => b.textContent.trim()), rows: [...document.querySelectorAll('.cmp-pane[data-unit="mine"] .cmp-mine-t')].map((el) => el.textContent) }));
     check('#550 モバイルは分割の下段で表示でき、下部ナビは増えない', JSON.stringify(mu.u) === '["text","mine"]' && JSON.stringify(mu.nav) === '["本文","辞書"]' && mu.rows[0] === '一節（試しの訳）' && mu.rows.length === 7 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
+    await m.ctx.close();
+  }
+
+  /* ───── #551：構文パターンの分布 ───── */
+  {
+    const SP551 = readJson('assets/data/igsd/syntax-patterns.json');
+    const W = SP551.words;
+    const senseMap = readJson('assets/data/igsd/sense-map.json');
+    const toks = readJson('bible_data/nt/ROM/1.json');
+    /* 生成物が生成スクリプトの今の出力と一致する（再生成可能） */
+    let regen = '';
+    try { regen = require('child_process').execFileSync('node', [path.join(ROOT, 'scripts/build-syntax-patterns.cjs'), '--check'], { encoding: 'utf8' }); } catch (e) { regen = String(e.stdout || e.message); }
+    check('#551 syntax-patterns.json は生成スクリプトで再生成した結果と一致（--check）', regen.startsWith('PASS'), regen.trim());
+    /* 確定層の独立の数え直し（生成スクリプトとは別の実装）：NT 全章を読み、δίδωμι・πιστεύω の補語パターンと主語の明示、
+       θεός の格と前置詞支配、δοῦλος の役割を数えて JSON と照合する */
+    const chs = [];
+    const ntDir = path.join(PUB, 'bible_data/nt');
+    for (const b of fs.readdirSync(ntDir).sort()) for (const f of fs.readdirSync(path.join(ntDir, b)).sort()) chs.push(JSON.parse(fs.readFileSync(path.join(ntDir, b, f), 'utf8')));
+    const where = new Map();
+    chs.forEach((ch, ci) => ch.forEach((t, i) => where.set(t.verseId, [ci, i])));
+    const prevPrep = (ch, i) => { let j = i - 1; while (j >= 0 && ch[j].class === 'det') j--; return j >= 0 && ch[j].class === 'prep' ? ch[j] : null; };
+    const form = (id) => {
+      const x = String(id).split(';')[0];
+      const at = where.get(x);
+      if (x === 'n00000000000' || !at) return 'zero';
+      const ch = chs[at[0]]; const h = ch[at[1]];
+      if (h.class === 'prep') { const nx = ch.slice(at[1] + 1).find((t) => t.case); return `pp:${h.lemma}+${nx ? nx.case : '?'}`; }
+      const p = prevPrep(ch, at[1]);
+      if (p) return `pp:${p.lemma}+${h.case || '?'}`;
+      if (h.class === 'verb') return h.mood === 'infinitive' ? 'inf' : h.mood === 'participle' ? 'ptc' : 'cl';
+      return h.case || 'other';
+    };
+    const recount = (strong) => {
+      const r = { total: 0, n: 0, subj: 0, sig: {}, cases: {}, nom: 0, prep: {}, roleN: 0, role: {} };
+      for (const ch of chs) ch.forEach((t, i) => {
+        if (t.strong !== strong) return;
+        r.total++;
+        if (t.role) { r.roleN++; r.role[t.role] = (r.role[t.role] || 0) + 1; }
+        if (t.class === 'verb' && t.frame) {
+          const args = t.frame.trim().split(/\s+/).map((p) => p.split(':'));
+          r.n++;
+          if (args.some(([k, v]) => k === 'A0' && v.split(';')[0] !== 'n00000000000')) r.subj++;
+          const order = { A1: 0, A2: 1, AA2: 2 };
+          const comps = args.map((a, k) => [a, k]).filter(([a]) => a[0] !== 'A0').sort((x, y) => (order[x[0][0]] - order[y[0][0]]) || x[1] - y[1]);
+          const s = comps.length ? comps.map(([a]) => form(a[1])).join('|') : 'none';
+          r.sig[s] = (r.sig[s] || 0) + 1;
+        }
+        if (t.class === 'noun' || t.class === 'adj') {
+          r.nom++;
+          if (t.case) r.cases[t.case] = (r.cases[t.case] || 0) + 1;
+          const p = prevPrep(ch, i);
+          if (p) { const k = `${p.lemma}|${t.case || '?'}`; r.prep[k] = (r.prep[k] || 0) + 1; }
+        }
+      });
+      return r;
+    };
+    const top = (o, k) => Object.entries(o).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).slice(0, k);
+    const bad = [];
+    for (const s of ['G1325', 'G4100']) {
+      const r = recount(s); const e = W[s];
+      if (e.total !== r.total || e.comp.n !== r.n || e.comp.subj !== r.subj || JSON.stringify(e.comp.top) !== JSON.stringify(top(r.sig, 10))) bad.push(s);
+    }
+    const th = recount('G2316');
+    if (JSON.stringify(Object.entries(W.G2316.case).sort()) !== JSON.stringify(Object.entries(th.cases).sort()) || W.G2316.prep.n !== th.nom || JSON.stringify(W.G2316.prep.top) !== JSON.stringify(top(th.prep, 10))) bad.push('G2316');
+    const dl = recount('G1401');
+    if (W.G1401.role.n !== dl.roleN || JSON.stringify(Object.entries(W.G1401.role.d).sort()) !== JSON.stringify(Object.entries(dl.role).sort())) bad.push('G1401');
+    const sigTxt = (s) => W[s].comp.top.slice(0, 4).map(([k, n]) => `${k} ${n}`).join('・');
+    check('#551 確定層を bible_data から独立に数え直して一致（δίδωμι・πιστεύω の補語パターンと主語明示、θεός の格と前置詞支配、δοῦλος の役割）', !bad.length,
+      `不一致=${bad.join(',') || 'なし'}／δίδωμι ${sigTxt('G1325')}（主語明示 ${W.G1325.comp.subj}/${W.G1325.comp.n}）／πιστεύω ${sigTxt('G4100')}（主語明示 ${W.G4100.comp.subj}/${W.G4100.comp.n}）`);
+    /* 候補層の独立の再判定：θεός（属格が多い語）と δοῦλος の全用例を、StudyPanel と同じ呼び方（節トークンをそのまま渡す）で
+       エンジンにかけ直し、表示基準（0.60 以上・stub でない・display_exempt でない・label_ja あり・同名は1つ）で数えて照合 */
+    {
+      const vm = require('vm');
+      const rc = (f) => { const mod = { exports: {} }; vm.runInThisContext(`(function(module,exports,require){\n${fs.readFileSync(f, 'utf8')}\n})`, { filename: f })(mod, mod.exports, require); return mod.exports; };
+      const md = rc(path.join(PUB, 'assets/js/morph-decoder.js'));
+      global.decodeMorph = md.decodeMorph; global.entryPosCode = md.entryPosCode;
+      global.cleanText = vm.runInThisContext('(' + fs.readFileSync(path.join(PUB, 'app/ui/app-shell.js'), 'utf8').match(/function cleanText\(e\) \{[\s\S]*?\n\}/)[0] + ')');
+      const { SyntaxAnalyzer } = rc(path.join(PUB, 'core/syntax-analyzer.js'));
+      const sa = new SyntaxAnalyzer(readJson('assets/data/syntax-registry.json'));
+      const candBad = [];
+      const quiet = [console.log, console.warn, console.info, console.debug];
+      for (const s of ['G2316', 'G1401']) {
+        const cnt = {};
+        console.log = console.warn = console.info = console.debug = () => {};
+        try {
+          for (const ch of chs) {
+            if (!ch.some((t) => t.strong === s)) continue;
+            const byV = new Map();
+            for (const t of ch) { const v = Number(t.verse); if (!byV.has(v)) byV.set(v, []); byV.get(v).push(t); }
+            for (const ws of byV.values()) ws.forEach((t, i) => {
+              if (t.strong !== s) return;
+              let o = null; try { o = sa.analyze({ target: t, tokens: ws, targetIdx: i }); } catch (_) { o = null; }
+              const seen = new Set();
+              for (const c of ((o && o.candidates) || []).filter((c) => c.confidence >= 0.6 && c.status !== 'stub' && !c.display_exempt && c.label_ja).sort((a, b) => b.confidence - a.confidence)) {
+                if (seen.has(c.label_ja)) continue; seen.add(c.label_ja); cnt[c.id] = (cnt[c.id] || 0) + 1;
+              }
+            });
+          }
+        } finally { [console.log, console.warn, console.info, console.debug] = quiet; }
+        const exp = Object.entries(cnt).filter(([, n]) => n >= 2).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).slice(0, 15);
+        if (JSON.stringify(exp) !== JSON.stringify(W[s].cand.top)) candBad.push(s);
+      }
+      const gen = W.G2316.cand.top.filter(([id]) => id.startsWith('genitive.')).map(([id, n]) => `${SP551.meta.candLabels[id].ja} ${n}`).join('・');
+      check('#551 候補層をエンジンで独立に再判定して一致（θεός・δοῦλος、StudyPanel と同じ表示基準）', !candBad.length, `不一致=${candBad.join(',') || 'なし'}／θεός（属格 ${W.G2316.case.genitive}/${W.G2316.total}）の属格候補：${gen}`);
+    }
+    const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7');
+    const opts = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-unit option', (os) => os.map((o) => o.value));
+    check('#551 面の選択肢で「構文パターンの分布」が「語別の共起分布」の直下', opts.indexOf('syntax') === opts.indexOf('cooc') + 1 && (await page.$eval('.cmp-unit option[value="syntax"]', (o) => o.textContent)) === '構文パターンの分布', opts.join(','));
+    check('#551 既定の構成では構文データを取得しない', !page.reqs.some((u) => u.includes('syntax-patterns')), '');
+    await page.selectOption('.cmp-pane[data-idx="1"] .cmp-unit', 'syntax'); await settle(page);
+    check('#551 選ぶと取得して表示し、保存構成に入る', page.reqs.some((u) => u.includes('syntax-patterns')) && (await page.evaluate(() => window.__compare.config.panes)).includes('syntax'), '');
+    const v1 = toks.filter((t) => Number(t.verse) === 1);
+    const v1Assigned = v1.filter((t) => senseMap[t.verseId]);
+    const hd = await page.$eval('.cmp-pane[data-unit="syntax"] .cmp-syn-h', (el) => el.textContent);
+    check('#551 見出し：書・章節と割り当て件数', hd.includes('ローマ人への手紙 1:1') && hd.includes(`語義の割り当て ${v1Assigned.length}語`), hd);
+    const cards = await page.$$eval('.cmp-pane[data-unit="syntax"] .cmp-scard', (cs) => cs.map((c) => {
+      const rowsOf = (el) => (el ? [...el.querySelectorAll('.cmp-adist-r')].map((r) => [r.dataset.key || r.querySelector('.cmp-adist-l').textContent, Number(r.querySelector('.cmp-adist-n').firstChild.textContent.replace(/,/g, ''))]) : null);
+      const fixed = c.querySelector('.cmp-syn-fixed');
+      const cand = c.querySelector('.cmp-syn-cand');
+      return {
+        vid: c.dataset.vid, strong: c.dataset.strong,
+        fixedText: fixed.textContent, fixedHasCand: !!fixed.querySelector('.cmp-syn-cand, .is-cand'),
+        comp: rowsOf(fixed.querySelector('.cmp-syn-comp')), subj: (fixed.querySelector('.cmp-syn-subj') || {}).textContent || '',
+        case: rowsOf(fixed.querySelector('.cmp-syn-case')), role: rowsOf(fixed.querySelector('.cmp-syn-role')),
+        candHead: cand ? cand.querySelector('.cmp-syn-ch').textContent : '', candNote: cand ? cand.querySelector('.cmp-syn-note').textContent : '',
+        candIsOutline: cand ? !!cand.querySelector('.cmp-sdist.is-cand') : false, candRows: rowsOf(cand),
+        candBarBg: cand && cand.querySelector('.is-cand .cmp-adist-bar > span') ? getComputedStyle(cand.querySelector('.is-cand .cmp-adist-bar > span')).backgroundColor : '',
+        fixedBarBg: fixed.querySelector('.cmp-adist-bar > span') ? getComputedStyle(fixed.querySelector('.cmp-adist-bar > span')).backgroundColor : '',
+      };
+    }));
+    check('#551 ROM 1:1 の割り当て済みの語ごとに1枚', cards.length === v1Assigned.length, `枚数=${cards.length}`);
+    const sepBad = cards.filter((c) => !c.candHead.startsWith('構文候補') || c.candNote !== 'StudyPanel と同じルール判定による候補の分布です。確定した用法ではありません。' || (c.candRows.length && !c.candIsOutline) || c.fixedHasCand || c.fixedText.includes('構文候補'));
+    const withCand = cards.filter((c) => c.candRows.length);
+    check('#551 確定ブロックと候補ブロックが分かれて出る（候補は小見出し「構文候補」＋注記＋輪郭だけの横棒、確定ブロックに候補は混ざらない）', !sepBad.length && withCand.length > 0 && withCand.every((c) => c.candBarBg === 'rgba(0, 0, 0, 0)' && (!c.fixedBarBg || c.fixedBarBg !== 'rgba(0, 0, 0, 0)')) && cards.some((c) => c.fixedBarBg && c.fixedBarBg !== 'rgba(0, 0, 0, 0)'), `不備=${sepBad.map((c) => c.vid).join(',') || 'なし'} 候補あり=${withCand.length}/${cards.length} 候補の棒=${withCand[0] && withCand[0].candBarBg} 確定の棒=${withCand[0] && withCand[0].fixedBarBg}`);
+    const dataBad = [];
+    for (const c of cards) {
+      const t = v1.find((x) => x.verseId === c.vid);
+      const e = W[t.strong];
+      if (JSON.stringify(c.candRows) !== JSON.stringify(e.cand ? e.cand.top : [])) dataBad.push(c.vid + ':cand');
+      if (e.role && JSON.stringify(c.role) !== JSON.stringify(Object.entries(e.role.d).sort((x, y) => y[1] - x[1]))) dataBad.push(c.vid + ':role');
+      if (t.class === 'verb') {
+        if (JSON.stringify(c.comp) !== JSON.stringify(e.comp.top)) dataBad.push(c.vid + ':comp');
+        if (!c.subj.includes(`${e.comp.subj.toLocaleString('ja-JP')}／${e.comp.n.toLocaleString('ja-JP')}`)) dataBad.push(c.vid + ':subj');
+      } else if (t.class === 'noun' || t.class === 'adj') {
+        if (JSON.stringify(c.case) !== JSON.stringify(Object.entries(e.case).sort((x, y) => y[1] - x[1]))) dataBad.push(c.vid + ':case');
+      }
+    }
+    const dCard = cards.find((c) => c.strong === 'G1401');
+    const vCard = cards.find((c) => c.strong === 'G873');
+    check('#551 各カードの確定・候補の数が syntax-patterns.json と一致（δοῦλος の格、ἀφορίζω の補語パターンと主語明示を含む）', !dataBad.length && dCard && dCard.case && vCard && vCard.comp && vCard.subj,
+      `不一致=${dataBad.join(',') || 'なし'}／δοῦλος 格：${dCard ? dCard.case.map((r) => r.join(' ')).join('・') : 'なし'}／ἀφορίζω：${vCard ? vCard.comp.map((r) => r.join(' ')).join('・') + '／' + vCard.subj : 'なし'}`);
+    const t5 = toks.find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
+    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t5.tokenId)}"]`); await settle(page);
+    const s5 = await page.evaluate(() => ({ ref: document.querySelector('.cmp-syn-h').textContent, sel: [...document.querySelectorAll('.cmp-scard.cmp-sel')].map((c) => c.dataset.vid) }));
+    check('#551 本文の語の選択に連動（節の差し替え・該当カードの選択）', s5.ref.includes('1:5') && s5.sel.join() === t5.verseId, JSON.stringify(s5));
+    check('#551 エラーなし', !page.errors.length, page.errors.join(' | '));
+    await ctx.close();
+    const r2 = await open(PC, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: JSON.stringify({ layout: '3h', panes: ['text', 'cooc', 'syntax'] }) } });
+    check('#551 保存構成（syntax 入り）を復元', JSON.stringify(await r2.page.evaluate(() => window.__compare.visibleUnits())) === '["text","cooc","syntax"]' && (await r2.page.$$('.cmp-scard')).length > 0 && !r2.page.errors.length, r2.page.errors.join(' | '));
+    await r2.ctx.close();
+    const m = await open(SP, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'text', split: true, lower: 'syntax', tr: 'JA1955' } }) } });
+    await settle(m.page);
+    const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), nav: [...document.querySelectorAll('#cmp-mnav button')].map((b) => b.textContent.trim()), rows: document.querySelectorAll('.cmp-pane[data-unit="syntax"] .cmp-scard').length }));
+    check('#551 モバイルは下部ナビに項目を足さず、分割の下段で表示できる', JSON.stringify(mu.u) === '["text","syntax"]' && JSON.stringify(mu.nav) === '["本文","辞書"]' && mu.rows > 0 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
     await m.ctx.close();
   }
 

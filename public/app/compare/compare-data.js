@@ -303,7 +303,51 @@
     return { byVerse, outOfRange, orphan };
   }
 
+  /* 構文パターンの分布（#551）。data＝syntax-patterns.json（scripts/build-syntax-patterns.cjs の生成物。キー＝bible_data の strong）。
+     ここは表示用の名前の置き換えと割合の計算だけ（数はデータのまま。評価・解釈の文は作らない）。
+     確定層（bible_data の値を数えたもの）と候補層（SyntaxAnalyzer の候補を数えたもの）は、呼び出し側で別のブロックに出す。 */
+  const SYN_ROLE_JA = { s: '主語', o: '目的語', io: '間接目的語', o2: '第二目的語', p: '述語', v: '動詞', vc: '連結動詞', aux: '助動詞', adv: '副詞的要素' };
+  /* 補語の項の形（生成側の argForm の値）→ 表示名。前置詞句は「前置詞の見出し語＋格」 */
+  function synArgLabelJa(form) {
+    const f = String(form || '');
+    if (f.startsWith('pp:')) {
+      const [prep, cs] = f.slice(3).split('+');
+      return `${prep}＋${MORPH_JA.case[cs] || '格不明'}`;
+    }
+    return ({ zero: '明示されない項', inf: '不定詞', ptc: '分詞', cl: '節', other: 'その他' })[f] || MORPH_JA.case[f] || f;
+  }
+  /* 補語パターンの署名（"accusative|dative" 等、項は A1・A2 の順）→「対格・与格」。"none" は補語の項なし */
+  function synSigLabelJa(sig) {
+    if (sig === 'none') return '補語なし';
+    return String(sig || '').split('|').map(synArgLabelJa).join('・');
+  }
+  /* 前置詞支配のキー（"εἰς|accusative"）→「εἰς＋対格」 */
+  function synPrepLabelJa(key) {
+    const [prep, cs] = String(key || '').split('|');
+    return `${prep}＋${MORPH_JA.case[cs] || '格不明'}`;
+  }
+  /* 割合（0.1% 単位）。母数 0 は ''（静寂） */
+  function pct(n, d) {
+    return d > 0 ? `${(Math.round((n / d) * 1000) / 10).toFixed(1)}%` : '';
+  }
+  /* { 値: 件数 } を件数順の [{ key, label, count }] に。label は MORPH_JA の該当表（無ければ値のまま） */
+  function synDist(obj, table) {
+    return Object.entries(obj || {}).map(([k, n]) => ({ key: k, label: (table && table[k]) || k, count: Number(n) }))
+      .sort((a, b) => b.count - a.count);
+  }
+  /* 候補 id → ラベル（表示言語。無ければ日本語） */
+  function synCandLabel(data, id, lang) {
+    const L = data && data.meta && data.meta.candLabels ? data.meta.candLabels[id] : null;
+    if (!L) return id;
+    return (lang && lang !== 'ja' && L[lang]) || L.ja || id;
+  }
+  function syntaxFor(data, strong) {
+    return data && data.words && strong ? (data.words[strong] || null) : null;
+  }
+
   const api = {
+    SYN_ROLE_JA, synArgLabelJa, synSigLabelJa, synPrepLabelJa, pct, synDist, synCandLabel, syntaxFor,
+    MORPH_JA,
     parseNa28Loc, na28ForRange,
     authorOfBook, authorSummary, senseByAuthor,
     indexByStrong, senseLabelsOf, coocFor,

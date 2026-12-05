@@ -4,8 +4,8 @@
   "semantic": 465,
   "syntax": 4208,
   "particle": 3086,
-  "morph": 39837,
-  "fallback": 90145,
+  "morph": 39839,
+  "fallback": 90143,
   "byPrep": {
     "διά|genitive": {
       "count": 351,
@@ -790,7 +790,7 @@
   },
   "byParticle": {
     "が": {
-      "count": 883,
+      "count": 884,
       "samples": [
         {
           "ref": "1CO 1:8!1",
@@ -855,7 +855,7 @@
       ]
     },
     "は": {
-      "count": 2203,
+      "count": 2202,
       "samples": [
         {
           "ref": "1CO 1:17!5",
