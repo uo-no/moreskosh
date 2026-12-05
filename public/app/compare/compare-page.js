@@ -552,13 +552,14 @@
   /* 構文パターンの分布（#551）：選択節（未選択なら範囲の先頭節）の語義の割り当て済みの語ごとに1枚。
      2層に分けて出す（本人決定）：
        確定層（見出しなし・通常の表示）＝ bible_data の値を数えたもの（syntax-patterns.json の comp・tense・voice・mood・case・prep・role）
-         動詞：補語パターン上位＋主語の明示率、時制・態・法、役割（カバー率を併記）
+         動詞：補語パターン上位＋主語の明示率、文に出る前置詞句（#551 追記。補語とは別ブロック・注記つき）、時制・態・法、役割（カバー率を併記）
          名詞・形容詞：格、前置詞支配、役割
        候補層（小見出し「構文候補」と注記を必ず付け、横棒を輪郭だけにして確定と見分けられるようにする）＝
          StudyPanel と同じ表示基準で SyntaxAnalyzer の候補を数えたもの（1用例が複数の候補に数えられる）
      数と割合はデータのまま出すだけ（評価・解釈の文は足さない）。 */
   const SYN_CAND_NOTE = 'StudyPanel と同じルール判定による候補の分布です。確定した用法ではありません。';
   const SYN_NOMINAL = new Set(['noun', 'adj']);
+  const SYN_PPSENT_NOTE = '同じ文に出る前置詞句です。その語の補語とは限りません。';
   async function renderSyntax(body, gen) {
     const v = S.selVerse != null ? S.selVerse : S.verses[0];
     const toks = versesTokens(v);
@@ -596,6 +597,13 @@
           fixed += sec('補語パターン', `主語を除く項の形・項の順（上位${rows.length}）／frame のある用例 ${n(syn.comp.n)}`,
             distHtml(rows, syn.comp.n, { gk: true, aria: '補語パターンと件数' })
             + `<p class="cmp-syn-subj" data-subj="${syn.comp.subj}" data-n="${syn.comp.n}">主語が明示された用例 ${n(syn.comp.subj)}／${n(syn.comp.n)}（${CD.pct(syn.comp.subj, syn.comp.n)}）</p>`, 'cmp-syn-comp');
+        }
+        /* 文に出る前置詞句（#551 追記）：補語パターンとは別のブロック。その語の補語とは限らないので注記を必ず添える */
+        if (syn.ppSentN) {
+          const rows = (syn.ppSent || []).map(([p, cs, k]) => ({ key: `${p}|${cs}`, label: CD.synPrepLabelJa(`${p}|${cs}`), count: Number(k) }));
+          fixed += sec('文に出る前置詞句', `この動詞を含む文 ${n(syn.ppSentN)}・上位${rows.length}（3件以上）`,
+            `<p class="cmp-syn-ppnote">${esc(SYN_PPSENT_NOTE)}</p>`
+            + (rows.length ? distHtml(rows, 0, { gk: true, aria: '同じ文に出る前置詞句と文の数' }) : '<p class="cmp-cooc-none">3件以上出る前置詞句はありません。</p>'), 'cmp-syn-ppsent');
         }
         for (const [k, title] of [['tense', '時制'], ['voice', '態'], ['mood', '法']]) {
           if (syn[k]) fixed += sec(title, '', distHtml(CD.synDist(syn[k], CD.MORPH_JA[k]), sumOf(syn[k]), { aria: title + 'の件数' }), 'cmp-syn-' + k);

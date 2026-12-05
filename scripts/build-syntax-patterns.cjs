@@ -22,6 +22,7 @@
  *         case?:  { "<格>": 件数 }                           名詞・形容詞・分詞
  *         prep?:  { n, top: [["<前置詞の見出し語>|<格>", 件数], …] }  名詞・形容詞。上位10
  *         role?:  { n, d: { "<役割>": 件数 } }               role のある用例だけを母数にする
+ *         ppSentN?, ppSent?: [["<前置詞の見出し語>", "<格>", 件数], …]   動詞。その動詞を含む文の数と、その文に出る前置詞句。上位8、件数3未満は落とす
  *         ── 候補層（SyntaxAnalyzer の候補を数える） ──
  *         cand?:  { n, top: [["<候補 id>", 件数], …] }       上位15、件数2未満は落とす
  *       } }
@@ -43,6 +44,12 @@
  *   - 前置詞支配：名詞・形容詞の用例のうち、直前（冠詞を挟んでよい）が前置詞のもの。前置詞の見出し語＋その語の格ごと。
  *     n＝名詞・形容詞の用例の数（割合の母数）。
  *   - 役割の分布：role のある用例だけを母数にし（n）、役割ごとの件数（d）。カバー率は n / total。
+ *   - 文に出る前置詞句（#551 追記、本人決定）：対象の動詞（class=verb）を含む文の中の「前置詞＋支配される名詞の格」の組を数える。
+ *     文の区切りは語別の共起分布（build-igsd-cooccurrence.cjs）と同じ：after が . ·（U+00B7）;（U+037E・U+003B）で文が終わり、
+ *     書の切れ目でも区切る。同じ文に同じ組が何度出ても1回。前置詞の支配先の格は、直後が冠詞ならその冠詞の格、
+ *     冠詞が無ければ直後の語の格で決める（仕様の「冠詞は飛ばす」と、ふつうの句では同じ結果になる。違いが出るのは
+ *     冠詞付き不定詞 εἰς τὸ εἶναι・ἐν τῷ τὴν χεῖρα ἐκτείνειν だけで、そこでは冠詞が支配された格を表す）。格が無ければ数えない。ppSentN＝その動詞を含む文の数（同じ文に2回出ても1文）。
+ *     これはその語の補語とは限らない（同じ文に出ているだけ）。画面にもその注記を添える。
  *   語義の選択・補完・推論はしない。数えるだけ。
  *
  * 候補層の規則（仕様 #551）:
@@ -77,6 +84,9 @@ const SLOT_ORDER = ["A1", "A2", "AA2"];
 const TOP_COMP = 10;
 const TOP_PREP = 10;
 const TOP_CAND = 15;
+const TOP_PPSENT = 8;
+const MIN_PPSENT = 3;
+const SENTENCE_END = new Set([".", "\u00B7", "\u0387", ";", "\u037E"]);
 const MIN_CAND = 2;
 const CONF_MEDIUM = 0.60;   /* study-panel.js の CONF_MEDIUM と同じ */
 
@@ -168,6 +178,15 @@ function governingPrep(chapter, i) {
   }
   return null;
 }
+/* 文に出る前置詞句：位置 i の前置詞が支配する格。
+   直後が冠詞ならその冠詞の格（ふつうの句では名詞と一致し、冠詞付き不定詞 εἰς τὸ εἶναι・ἐν τῷ τὴν χεῖρα ἐκτείνειν では
+   冠詞だけが支配された格を表す）。冠詞が無ければ直後の語の格。格が無ければ null（数えない） */
+function sentPrepCase(chapter, i) {
+  const t = chapter[i];
+  const g = chapter[i + 1];
+  if (!g || g.book !== t.book) return null;
+  return CASES.includes(g.case) ? g.case : null;
+}
 function argForm(id, pos) {
   const first = String(id || "").split(";")[0];
   if (!first || first === ZERO_ID) return "zero";
@@ -215,10 +234,36 @@ function build(chapters, { engine = null } = {}) {
   const W = new Map();
   const get = (s) => {
     let w = W.get(s);
-    if (!w) W.set(s, (w = { lemmas: new Map(), total: 0, compN: 0, subj: 0, comp: {}, tense: {}, voice: {}, mood: {}, case: {}, nomN: 0, prepN: 0, prep: {}, roleN: 0, role: {}, cand: {} }));
+    if (!w) W.set(s, (w = { lemmas: new Map(), total: 0, compN: 0, subj: 0, comp: {}, tense: {}, voice: {}, mood: {}, case: {}, nomN: 0, prepN: 0, prep: {}, roleN: 0, role: {}, cand: {}, ppSentN: 0, ppSent: {} }));
     return w;
   };
   let candTokens = 0;
+  /* 文に出る前置詞句：文ごとに「含まれる動詞の Strong」と「前置詞＋格の組」を集め、文の終わりで足し込む */
+  const sent = { verbs: new Set(), pps: new Set(), book: null };
+  const flushSent = () => {
+    for (const s of sent.verbs) {
+      const w = get(s);
+      w.ppSentN++;
+      for (const k of sent.pps) inc(w.ppSent, k);
+    }
+    sent.verbs = new Set(); sent.pps = new Set();
+  };
+  /* 文は章をまたぐので、本文の順（globalIdx）に章を並べ直して流す（ファイル名順だと 1, 10, 11, … の順になる） */
+  const inOrder = chapters.slice().sort((x, y) => Number(x[0].globalIdx) - Number(y[0].globalIdx));
+  for (const ch of inOrder) {
+    ch.forEach((t, i) => {
+      if (!t) return;
+      if (sent.book !== null && t.book !== sent.book) flushSent();
+      sent.book = t.book;
+      if (t.class === "verb" && t.strong) sent.verbs.add(t.strong);
+      if (t.class === "prep") {
+        const cs = sentPrepCase(ch, i);
+        if (cs) sent.pps.add(`${t.lemma}|${cs}`);
+      }
+      if (SENTENCE_END.has(t.after)) flushSent();
+    });
+  }
+  flushSent();
   for (const ch of chapters) {
     const byVerse = new Map();
     for (const t of ch) { const v = Number(t.verse); if (!byVerse.has(v)) byVerse.set(v, []); byVerse.get(v).push(t); }
@@ -271,6 +316,10 @@ function build(chapters, { engine = null } = {}) {
     for (const k of ["tense", "voice", "mood", "case"]) if (Object.keys(w[k]).length) o[k] = sortObj(w[k]);
     if (w.nomN) o.prep = { n: w.nomN, top: topList(w.prep, TOP_PREP) };
     if (w.roleN) o.role = { n: w.roleN, d: sortObj(w.role) };
+    if (w.ppSentN) {
+      o.ppSentN = w.ppSentN;
+      o.ppSent = topList(w.ppSent, TOP_PPSENT, MIN_PPSENT).map(([k, n]) => { const [p, c] = k.split("|"); return [p, c, n]; });
+    }
     if (engine) {
       const top = topList(w.cand, TOP_CAND, MIN_CAND);
       if (top.length) { o.cand = { n: w.total, top }; for (const [id] of top) usedCand.add(id); }
@@ -368,6 +417,26 @@ function selftest() {
   check("名詞の格", words.G740 && words.G740.case.accusative === 1);
   check("機能語に確定層の名詞欄を付けない（ὁ）", words.G3588 && !words.G3588.prep && !words.G3588.comp);
   check("候補層はエンジン無しなら作らない", !d.cand);
+  /* 文に出る前置詞句：s1・s2 は δίδωμι を含む文、s3 は含まない文 */
+  {
+    const S = (o) => T(Object.assign({ book: "BBB" }, o));
+    const s1 = [S({ strong: "G1325", lemma: "δίδωμι", class: "verb" }),
+      S({ strong: "G1519", lemma: "εἰς", class: "prep" }), S({ strong: "G3588", lemma: "ὁ", class: "det", case: "accusative" }), S({ strong: "G1", lemma: "α", class: "noun", case: "accusative" }),
+      S({ strong: "G1519", lemma: "εἰς", class: "prep" }), S({ strong: "G2", lemma: "β", class: "noun", case: "accusative", after: "." })];
+    const s2 = [S({ strong: "G1325", lemma: "δίδωμι", class: "verb" }),
+      S({ strong: "G1722", lemma: "ἐν", class: "prep" }), S({ strong: "G3588", lemma: "ὁ", class: "det", case: "dative" }), S({ strong: "G3588", lemma: "ὁ", class: "det", case: "accusative" }), S({ strong: "G3", lemma: "γ", class: "noun", case: "accusative" }), S({ strong: "G4", lemma: "δ", class: "verb", mood: "infinitive", after: "·" })];
+    const s3 = [S({ strong: "G1519", lemma: "εἰς", class: "prep" }), S({ strong: "G5", lemma: "ε", class: "noun", case: "accusative", after: "." })];
+    const r = build([s1.concat(s2, s3)]).words.G1325;
+    check("文に出る前置詞句：動詞を含む文の数（2）", r && r.ppSentN === 2);
+    check("3件未満は落とす（1回ずつなので空）", r && JSON.stringify(r.ppSent) === "[]");
+    check("同じ文に同じ組が2回出ても1回、動詞を含まない文の組は数えない（3回繰り返すと εἰς＋対格 3・ἐν＋与格 3、文 6）", (() => {
+      const big = [];
+      for (let x = 0; x < 3; x++) big.push(...s1.map((t) => Object.assign({}, t)), ...s2.map((t) => Object.assign({}, t)));
+      const rr = build([big]).words.G1325;
+      return JSON.stringify(rr.ppSent) === '[["εἰς","accusative",3],["ἐν","dative",3]]' && rr.ppSentN === 6;
+    })());
+    check("冠詞付き不定詞（ἐν τῷ τὴν … ）は冠詞の格（与格）で数える", sentPrepCase(s2, 1) === "dative" && sentPrepCase(s1, 1) === "accusative" && sentPrepCase(s1, 4) === "accusative");
+  }
   const out = { candidates: [
     { id: "a", label_ja: "甲", confidence: 0.9, status: "active" },
     { id: "a2", label_ja: "甲", confidence: 0.8, status: "active" },
@@ -410,4 +479,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { build, frameSignature, argForm, displayCandidates, governingPrep, CONF_MEDIUM, TOP_COMP, TOP_PREP, TOP_CAND, MIN_CAND };
+module.exports = { build, sentPrepCase, frameSignature, argForm, displayCandidates, governingPrep, CONF_MEDIUM, TOP_COMP, TOP_PREP, TOP_CAND, MIN_CAND };

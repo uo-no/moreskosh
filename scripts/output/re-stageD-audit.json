@@ -18,8 +18,8 @@
     "reductionPct": 77.86
   },
   "performance": {
-    "oldMs": 1713,
-    "newMs": 385,
+    "oldMs": 1759,
+    "newMs": 396,
     "verses": 7939
   },
   "mismatchSamples": []

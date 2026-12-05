@@ -23,6 +23,7 @@
  *         再読み込みで復元、貼り直し・削除、モバイルの下段）
  *   #551：構文パターンの分布（共起の直下の選択肢、表示時だけ取得、生成物が再生成と一致、確定層を bible_data から・候補層をエンジンで
  *         独立に数え直して照合、確定ブロックと候補ブロック（小見出し・注記・輪郭の横棒）が分かれて出る、選択連動、保存構成の復元、モバイルの下段）
+ *         追記：動詞の「文に出る前置詞句」（文単位の別実装で数え直し・ポポの試算と一致、補語パターンとは別ブロック・注記つき）
  *
  * 実行：node tests/browser/verify-compare-page.cjs
  */
@@ -714,6 +715,34 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|t
       const gen = W.G2316.cand.top.filter(([id]) => id.startsWith('genitive.')).map(([id, n]) => `${SP551.meta.candLabels[id].ja} ${n}`).join('・');
       check('#551 候補層をエンジンで独立に再判定して一致（θεός・δοῦλος、StudyPanel と同じ表示基準）', !candBad.length, `不一致=${candBad.join(',') || 'なし'}／θεός（属格 ${W.G2316.case.genitive}/${W.G2316.total}）の属格候補：${gen}`);
     }
+    /* 追記：文に出る前置詞句を別実装で数え直す。章を globalIdx 順に並べ、after が . · ;（U+037E）か書の切れ目で文を区切る。
+       その動詞を含む文ごとに「前置詞＋直後の語（冠詞ならその冠詞）の格」の組を1回ずつ数える。ポポの試算値とも照合する */
+    {
+      const ordered = chs.slice().sort((x, y) => Number(x[0].globalIdx) - Number(y[0].globalIdx));
+      const END = new Set(['.', '\u00B7', '\u0387', ';', '\u037E']);
+      const sents = []; let cur = [], bk = null;
+      for (const ch of ordered) for (const t of ch) { if (bk && t.book !== bk) { sents.push(cur); cur = []; } bk = t.book; cur.push(t); if (END.has(t.after)) { sents.push(cur); cur = []; } }
+      sents.push(cur);
+      const ppRe = (strong) => {
+        let n = 0; const c = {};
+        for (const st of sents) {
+          if (!st.some((t) => t.class === 'verb' && t.strong === strong)) continue;
+          n++;
+          const set = new Set();
+          st.forEach((t, i) => { const g = st[i + 1]; if (t.class === 'prep' && g && g.case) set.add(`${t.lemma}|${g.case}`); });
+          for (const k of set) c[k] = (c[k] || 0) + 1;
+        }
+        return { n, top: Object.entries(c).filter(([, x]) => x >= 3).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).slice(0, 8).map(([k, x]) => [...k.split('|'), x]) };
+      };
+      const ppBad = [];
+      for (const st of ['G4100', 'G1325', 'G2983']) { const r = ppRe(st); if (r.n !== W[st].ppSentN || JSON.stringify(r.top) !== JSON.stringify(W[st].ppSent)) ppBad.push(st); }
+      const get = (st, p, cs) => (W[st].ppSent.find((x) => x[0] === p && x[1] === cs) || [])[2];
+      const popo = W.G4100.ppSentN === 224 && get('G4100', 'εἰς', 'accusative') === 80 && get('G4100', 'ἐν', 'dative') === 52 && get('G4100', 'ἐκ', 'genitive') === 24 && get('G4100', 'διά', 'accusative') === 21
+        && W.G1325.ppSentN === 383 && get('G1325', 'ἐν', 'dative') === 90 && get('G1325', 'εἰς', 'accusative') === 68 && get('G1325', 'ἐκ', 'genitive') === 55;
+      const fmt = (st) => `${W[st].lemma} 文${W[st].ppSentN}：` + W[st].ppSent.slice(0, 4).map((x) => `${x[0]}+${x[1]} ${x[2]}`).join('・');
+      check('#551 追記 文に出る前置詞句を bible_data から別実装で数え直して一致し、ポポの試算（πιστεύω 224文：εἰς＋対格 80・ἐν＋与格 52・ἐκ＋属格 24・διά＋対格 21／δίδωμι 383文：ἐν＋与格 90・εἰς＋対格 68・ἐκ＋属格 55）とも一致', !ppBad.length && popo, `不一致=${ppBad.join(',') || 'なし'}／${fmt('G4100')}／${fmt('G1325')}`);
+      check('#551 追記 動詞の項目にだけ持ち、上位8件・3件以上', Object.values(W).every((e) => !e.ppSent || (e.ppSent.length <= 8 && e.ppSent.every((x) => x[2] >= 3))) && !W.G2316.ppSent && !!W.G1401 && !W.G1401.ppSent, '');
+    }
     const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7');
     const opts = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-unit option', (os) => os.map((o) => o.value));
     check('#551 面の選択肢で「構文パターンの分布」が「語別の共起分布」の直下', opts.indexOf('syntax') === opts.indexOf('cooc') + 1 && (await page.$eval('.cmp-unit option[value="syntax"]', (o) => o.textContent)) === '構文パターンの分布', opts.join(','));
@@ -733,6 +762,9 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|t
         fixedText: fixed.textContent, fixedHasCand: !!fixed.querySelector('.cmp-syn-cand, .is-cand'),
         comp: rowsOf(fixed.querySelector('.cmp-syn-comp')), subj: (fixed.querySelector('.cmp-syn-subj') || {}).textContent || '',
         case: rowsOf(fixed.querySelector('.cmp-syn-case')), role: rowsOf(fixed.querySelector('.cmp-syn-role')),
+        pp: rowsOf(fixed.querySelector('.cmp-syn-ppsent')), ppNote: (fixed.querySelector('.cmp-syn-ppsent .cmp-syn-ppnote') || {}).textContent || '',
+        ppHead: (fixed.querySelector('.cmp-syn-ppsent .cmp-syn-t') || {}).textContent || '',
+        ppInComp: !!fixed.querySelector('.cmp-syn-comp .cmp-syn-ppsent, .cmp-syn-ppsent .cmp-syn-comp'), ppInCand: !!(cand && cand.querySelector('.cmp-syn-ppsent')),
         candHead: cand ? cand.querySelector('.cmp-syn-ch').textContent : '', candNote: cand ? cand.querySelector('.cmp-syn-note').textContent : '',
         candIsOutline: cand ? !!cand.querySelector('.cmp-sdist.is-cand') : false, candRows: rowsOf(cand),
         candBarBg: cand && cand.querySelector('.is-cand .cmp-adist-bar > span') ? getComputedStyle(cand.querySelector('.is-cand .cmp-adist-bar > span')).backgroundColor : '',
@@ -760,6 +792,19 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|t
     const vCard = cards.find((c) => c.strong === 'G873');
     check('#551 各カードの確定・候補の数が syntax-patterns.json と一致（δοῦλος の格、ἀφορίζω の補語パターンと主語明示を含む）', !dataBad.length && dCard && dCard.case && vCard && vCard.comp && vCard.subj,
       `不一致=${dataBad.join(',') || 'なし'}／δοῦλος 格：${dCard ? dCard.case.map((r) => r.join(' ')).join('・') : 'なし'}／ἀφορίζω：${vCard ? vCard.comp.map((r) => r.join(' ')).join('・') + '／' + vCard.subj : 'なし'}`);
+    {
+      const ppBadUi = [];
+      for (const c of cards) {
+        const t = v1.find((x) => x.verseId === c.vid);
+        const e = W[t.strong];
+        if (t.class !== 'verb') { if (c.pp) ppBadUi.push(c.vid + ':非動詞に出ている'); continue; }
+        if (!c.pp || JSON.stringify(c.pp) !== JSON.stringify(e.ppSent.map((x) => [`${x[0]}|${x[1]}`, x[2]]))) ppBadUi.push(c.vid + ':rows');
+        if (c.ppNote !== '同じ文に出る前置詞句です。その語の補語とは限りません。' || !c.ppHead.startsWith('文に出る前置詞句') || c.ppInComp || c.ppInCand) ppBadUi.push(c.vid + ':block');
+      }
+      const af = cards.find((c) => c.strong === 'G873');
+      check('#551 追記 動詞のカードに「文に出る前置詞句」が補語パターン・構文候補とは別のブロックで、注記つき・データどおりに出る（名詞・形容詞には出ない）', !ppBadUi.length && af && af.pp && af.pp.length === W.G873.ppSent.length,
+        `不備=${ppBadUi.join(',') || 'なし'}／ἀφορίζω：${af && af.pp ? af.pp.map((r) => r.join(' ')).join('・') : 'なし'}（${af ? af.ppHead : ''}）`);
+    }
     const t5 = toks.find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
     await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t5.tokenId)}"]`); await settle(page);
     const s5 = await page.evaluate(() => ({ ref: document.querySelector('.cmp-syn-h').textContent, sel: [...document.querySelectorAll('.cmp-scard.cmp-sel')].map((c) => c.dataset.vid) }));
