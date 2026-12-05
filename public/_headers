@@ -50,3 +50,7 @@
   ! Content-Security-Policy
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clarity.ms; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.clarity.ms; connect-src 'self' https://*.clarity.ms; object-src 'none'; base-uri 'self'; frame-ancestors 'self'
+
+# オフライン化の土台（キュー #553）：ルートの Service Worker は毎回再検証させ、版を上げた sw.js がすぐ届くようにする。
+/sw.js
+  Cache-Control: no-cache

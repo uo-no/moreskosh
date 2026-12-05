@@ -227,7 +227,10 @@ async function init() {
     } catch (err) {
         console.error(err);
         const errArea = document.getElementById('bible-text-area');
-        errArea.innerHTML = `<p style="color:red">データが見つかりません（${_escH(book)} ${_escH(ch)}章）</p>`;
+        /* #553：オフラインで端末に無い章なら、接続が必要な旨（データが無いわけではない） */
+        errArea.innerHTML = (typeof _isOfflineNow === 'function' && _isOfflineNow())
+            ? _offlineChapterNoticeHTML()
+            : `<p style="color:red">データが見つかりません（${_escH(book)} ${_escH(ch)}章）</p>`;
         _finishFirstLoadSplash();
         requestAnimationFrame(() => requestAnimationFrame(() => { errArea.style.opacity = '1'; }));
     }

@@ -5153,6 +5153,8 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
 .rn-ref-gr { font-family: var(--font-greek); }
 .rn-ref-word-row dd { margin: 0; }
 .rn-ref-note { color: var(--text-sub); margin-bottom: var(--space-md); }
+/* オフラインで開けない章（#553）：接続が必要な旨の短い表示 */
+.offline-chapter-notice { color: var(--text-sub); font-size: var(--text-body); line-height: 1.7; padding: var(--space-lg) var(--space-md); margin: 0; }
 .rn-ref-actions {
     display: flex; gap: 10px; align-items: center;
     padding-top: var(--space-sm); border-top: 1px solid var(--border-soft);
@@ -6769,6 +6771,8 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
 <script src="../assets/js/app-storage.js"></script>
 <script src="../assets/js/shared-insight.js" defer></script>
 <script src="../assets/js/onboarding.js"></script>
+<!-- オフライン化の土台（#553）：ルートの Service Worker（/sw.js）の登録と、オフラインで開けない章の表示 -->
+<script src="../app/ui/offline.js"></script>
 
 <!-- 語源要素 Abbott-Smith ポップアップ（search-tool #as-modal と同構造） -->
 <div id="rn-etym-backdrop" onclick="this.classList.remove('open')">
