@@ -1,4 +1,4 @@
-# 説教ビルダー：比較表示 Phase A（/build/compare）実装記録
+# 説教ビルダー：比較表示 Phase A（/prep/compare）実装記録
 
 キュー #543（2026-12-05）。凍結仕様「説教ビルダー：比較表示 Phase A 仕様（2026-12-05 凍結）」＋改訂2（並列表示のレイアウト全パターン）＋改訂3（読み方モードを表示単位に）の実装。
 
@@ -11,11 +11,11 @@
 
 | ファイル | 役割 |
 |---|---|
-| `public/build-compare.html` | 画面の殻（HTML/CSS）。リーダーの描画部品を読み込む（boot.js・モバイル画面・ガイド等の起動系は読み込まない） |
+| `public/prep-compare.html` | 画面の殻（HTML/CSS）。リーダーの描画部品を読み込む（boot.js・モバイル画面・ガイド等の起動系は読み込まない） |
 | `public/app/compare/compare-prelude.js` | リーダー部品より前に読む準備（日本語で動かす／StudyPanel 用の関数の空実装） |
 | `public/app/compare/compare-data.js` | DOM 非依存：箇所の解析、辞書カードの組み立て、形態の日本語ラベル |
 | `public/app/compare/compare-page.js` | 画面：面の配置・表示単位・選択連動・構成の保存 |
-| `public/_redirects` | `/build/compare` → `build-compare.html` の書き換え（catch-all の前） |
+| `public/_redirects` | `/prep/compare` → `prep-compare.html` の書き換えと、旧パス `/build/compare` からの 301（catch-all の前） |
 | `tests/browser/verify-compare-page.cjs` | 受け入れ条件のブラウザ検証 |
 
 ## 材料（既存資産のみ・新規データ生成なし）
@@ -46,3 +46,10 @@
 - /build は独立したサービスとして、BibleGreen とは別のアイコンを持つ。比較画面の HTML だけに `apple-touch-icon`（`/icons/build-apple-touch-icon.png`、180×180）と `apple-mobile-web-app-title`（「比較表示」）を指定した。リーダー側・本体アイコンは不変。
 - 図柄は V5E（2026-12-05 本人決定）：白背景に黒い線画（線幅50/1280、角丸71）。左に縦長の面、右に上下2段の面。文字・帯は入れない。原稿は `public/icons/build-icon.svg`。
 - PNG はヘッドレス Chromium で原稿から書き出した（180px）。
+
+## パスの変更（#547、2026-12-05）
+
+- 本人の決定：この道具は原稿を「作る」ものではなく、調べる場所から書く場所へ繋ぐハブなので、`/build` は実態に合わない。正規のパスを `/prep/compare` に変更した（名称そのものは未定。ホーム画面の名前「比較表示」は据え置き）。
+- 実ファイル：`public/build-compare.html` → `public/prep-compare.html`。`public/app/compare/` と、アイコン `public/icons/build-icon.svg`・`build-apple-touch-icon.png` は置き場も名前も変えていない（`build-` は内部名として残す）。
+- `_redirects`：`/prep/compare` の書き換え（200）、`/prep/compare/` → `/prep/compare`（301）、旧パス `/build/compare`・`/build/compare/` → `/prep/compare`（301）。301 は素のステータスコードで書き、末尾に `!` を付けない。クエリ（`ref`）は Cloudflare Pages のリダイレクトで引き継がれる。ホーム画面に置かれた旧パスのアイコンが開けるようにするため。
+- 非公開の前提は維持（公開側からの導線・sitemap への追加なし、noindex は現行のまま）。

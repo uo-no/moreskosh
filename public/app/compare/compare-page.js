@@ -1,5 +1,5 @@
 /*
- * compare-page.js — 説教ビルダー比較表示 Phase A（/build/compare、キュー #543）の画面。
+ * compare-page.js — 説教ビルダー比較表示 Phase A（/prep/compare、キュー #543）の画面。
  *
  * 位置づけ：研究モード（作る側の道具）。読書モード（リーダー）の表示・動作は変えない。
  * 非公開：公開側の画面からの導線は無い。URL を知っている場合だけ届く（sitemap にも載せない）。

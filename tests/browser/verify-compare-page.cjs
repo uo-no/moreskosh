@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-compare-page.cjs — 説教ビルダー比較表示 Phase A（/build/compare、キュー #543）のブラウザ検証
+ * verify-compare-page.cjs — 説教ビルダー比較表示 Phase A（/prep/compare、キュー #543・#547）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers の再現で配信し（tests/browser/lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
  * 番号は #543 の受け入れ条件（＋改訂2・改訂3）に対応する。
@@ -11,7 +11,7 @@
  *   5. モバイル幅（390px）：下部ナビ2項目で全レーンへ、選択は保持。分割ボタンで ON/OFF、段をまたぐ連動、下段の入れ替え
  *   6. 自由度レベル1：面の表示／非表示・並び替え、訳は最大3、辞書の絞り込み、開き直しで復元、非表示の単位は取得しない
  *   7. 読書モード（/ROM/1）がエラーなく開く。AI 生成テキストの経路が無い（取得先が既存の静的データだけ）
- *   9. 公開側のファイルに /build/compare への導線が無い
+ *   9. 公開側のファイルに /prep/compare への導線が無い
  *   改訂2：全配置へ切り替えられ、田型でギリシャ語・JA1955・WEB・辞書を同時表示。列並びで節の段が列をまたいで揃う
  *   改訂3：語順・構造・役割を面に表示。役割は公開可の箇所（rk-availability.json）でだけ選択肢に出る
  *   #545：底本の違い（SBLGNT／NA28）。566件・affects 61件の一言、MAT 6:25・HEB 2:9・JHN 10:29 の照合、印なしは評価ラベルなし
@@ -29,7 +29,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(PUB, rel), 'utf8'));
 
 /* 取得してよい場所（既存の静的データとページの部品だけ）。これ以外への取得は FAIL */
-const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/];
+const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/];
 
 (async () => {
   const srv = await serve();
@@ -55,7 +55,7 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
 
   /* ───── 1 ───── */
   {
-    const { ctx, page } = await open(PC, '/build/compare?ref=ROM.1.1-7');
+    const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7');
     const ja = readJson('translations/JA1955/ROM/1.json').verses;
     const web = readJson('translations/WEB/ROM/1.json').verses;
     const rows = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-verse', (els) => els.map((el) => ({
@@ -120,7 +120,7 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
 
   /* ───── 3：ROM 1 全体のカード ───── */
   {
-    const { ctx, page } = await open(PC, '/build/compare?ref=ROM.1');
+    const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1');
     const toks = readJson('bible_data/nt/ROM/1.json');
     const verses = [...new Set(toks.map((t) => Number(t.verse)))];
     let total = 0, empty = 0, sense = 0, fb = 0, proper = 0;
@@ -156,7 +156,7 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
 
   /* ───── 6：構成の保存・復元、非表示の単位は取得しない ───── */
   {
-    const { ctx, page } = await open(PC, '/build/compare?ref=ROM.1.1-7');
+    const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7');
     /* 並び替え：1面目を辞書にすると、辞書だった面と入れ替わる */
     await page.selectOption('.cmp-pane[data-idx="0"] .cmp-unit', 'dict');
     await settle(page);
@@ -188,7 +188,7 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
     await ctx.close();
     /* 非表示の単位のデータは取得しない：訳のみ（BUN）の1面だけの構成で開く */
     const only = JSON.stringify({ layout: '1', panes: ['tr:BUN'], trs: ['JA1955', 'WEB'] });
-    const r2 = await open(PC, '/build/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: only } });
+    const r2 = await open(PC, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: only } });
     const got = r2.page.reqs.filter((u) => /\/(translations|assets\/data\/(igsd|proper-nouns|sr))\//.test(u));
     check('6 非表示の単位は取得しない（訳のみ BUN の1面：辞書・他の訳・構文を取得しない）', got.length === 1 && /translations\/BUN\/ROM\/1\.json$/.test(got[0]), got.join(' '));
     await r2.ctx.close();
@@ -197,11 +197,11 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
   /* ───── 4b：旧構成（使徒教父入りの保存データ）でも壊れない（#544） ───── */
   {
     const legacy = JSON.stringify({ layout: '3h', panes: ['text', 'dict', 'fathers'], trs: ['JA1955', 'WEB'], m: { lane: 'fathers', split: true, lower: 'fathers', tr: 'JA1955' } });
-    const pc = await open(PC, '/build/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: legacy } });
+    const pc = await open(PC, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: legacy } });
     const a = await pc.page.evaluate(() => ({ u: window.__compare.visibleUnits(), bad: /教父|データ準備中/.test(document.body.textContent) || !!document.querySelector('[data-unit="fathers"], .cmp-fathers'), cards: document.querySelectorAll('.cmp-card').length }));
     check('4 旧構成（PC：fathers 入り）でも壊れず、教父の面は別の単位に置き換わる', a.u.length === 3 && !a.u.includes('fathers') && a.u.includes('text') && a.u.includes('dict') && !a.bad && a.cards > 0 && !pc.page.errors.length, JSON.stringify(a) + pc.page.errors.join('|'));
     await pc.ctx.close();
-    const sp = await open(SP, '/build/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: legacy } });
+    const sp = await open(SP, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: legacy } });
     const b = await sp.page.evaluate(() => ({ u: window.__compare.visibleUnits(), bad: /教父|データ準備中/.test(document.body.textContent) || !!document.querySelector('[data-unit="fathers"], .cmp-fathers') }));
     check('4 旧構成（モバイル：lane/lower が fathers）でも壊れず、本文＋辞書の分割に落ちる', JSON.stringify(b.u) === '["text","dict"]' && !b.bad && !sp.page.errors.length, JSON.stringify(b) + sp.page.errors.join('|'));
     await sp.ctx.close();
@@ -209,7 +209,7 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
 
   /* ───── 改訂2：配置の全パターン・田型・列並び ───── */
   {
-    const { ctx, page } = await open(PC, '/build/compare?ref=ROM.1.1-7');
+    const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7');
     const counts = {};
     for (const lid of ['1', '2h', '3h', 'L2R1', 'R2L1', '4']) {
       await page.click(`[data-layout="${lid}"]`);
@@ -258,7 +258,7 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
   /* ───── 改訂3：読み方モード ───── */
   {
     const conf = JSON.stringify({ layout: '3h', panes: ['wo', 'da', 'role'] });
-    const { ctx, page } = await open(PC, '/build/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: conf } });
+    const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: conf } });
     await page.waitForTimeout(1500);
     const rk = readJson('assets/data/rk-availability.json');
     const r = await page.evaluate(() => ({
@@ -277,7 +277,7 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
     check('改訂3 エラーなし', !page.errors.length, page.errors.join(' | '));
     await ctx.close();
     /* モバイル（sp）は rk-availability の sp が全章 false → 選択肢に出さない。保存構成に role があっても空白面にしない */
-    const m = await open(SP, '/build/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'role', split: false, lower: 'dict', tr: 'JA1955' } }) } });
+    const m = await open(SP, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'role', split: false, lower: 'dict', tr: 'JA1955' } }) } });
     const mr = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), opts: [...document.querySelector('.cmp-pane .cmp-unit').options].map((o) => o.value) }));
     check('改訂3 語の役割は公開可の箇所でだけ選択肢に出る（モバイル・ROM 1 は sp=false）', !mr.opts.includes('role') && mr.u[0] === 'text', JSON.stringify(mr));
     await m.ctx.close();
@@ -285,7 +285,7 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
 
   /* ───── 5：モバイル ───── */
   {
-    const { ctx, page } = await open(SP, '/build/compare?ref=ROM.1.1-7');
+    const { ctx, page } = await open(SP, '/prep/compare?ref=ROM.1.1-7');
     const nav = await page.$$eval('#cmp-mnav button', (bs) => bs.map((b) => b.textContent));
     const spBody = await page.evaluate(() => /教父|データ準備中/.test(document.body.textContent) || !!document.querySelector('[data-unit="fathers"], .cmp-fathers'));
     const inNav = await page.$$eval('#cmp-mnav [data-act="split"]', (x) => x.length);
@@ -329,7 +329,7 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
-    await page.goto(base + '/build/compare?ref=ROM.1.1-7');
+    await page.goto(base + '/prep/compare?ref=ROM.1.1-7');
     await page.waitForFunction(() => window.__compare && !document.querySelector('.cmp-loading'));
     const lang = await page.evaluate(() => [window.I18N && I18N.lang, localStorage.getItem('app_lang')]);
     check('7 比較表示は日本語で動き、利用者の言語設定（app_lang）は変えない', lang[0] === 'ja' && lang[1] === 'en', JSON.stringify(lang));
@@ -345,7 +345,7 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
     const J = readJson('assets/data/na28-judgments.json');
     const aff = J.items.filter((i) => i.judgment === 'affects');
     check('#545 データ 566件・affects 61件・affects の一言が全件あり・印なしに一言なし', J.items.length === 566 && J.judged === 566 && aff.length === 61 && aff.every((i) => i.note) && J.items.filter((i) => i.judgment === 'no_effect').every((i) => !i.note), `${J.items.length}/${aff.length}`);
-    const { ctx, page } = await open(PC, '/build/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['na28', 'text'] }) } });
+    const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['na28', 'text'] }) } });
     await settle(page);
     const none = await page.$eval('.cmp-pane[data-unit="na28"] .cmp-body', (b) => ({ t: b.textContent.trim(), items: b.querySelectorAll('.cmp-na28-i').length }));
     check('#545 違いのない箇所（ROM 1:1–7）は「違いはありません」だけ（評価・説明文なし）', none.items === 0 && none.t === 'この範囲に底本の違いはありません。', JSON.stringify(none));
@@ -359,7 +359,7 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
     await ctx.close();
     /* 照合例：MAT 6:25 / HEB 2:9 / JHN 10:29 は画面の読み・一言が JSON と一致。印なしは評価ラベルなし */
     for (const [ref, book, ch, v] of [['MAT 6:25', 'MAT', 6, 25], ['HEB 2:9', 'HEB', 2, 9], ['JHN 10:29', 'JHN', 10, 29]]) {
-      const c = await open(PC, `/build/compare?ref=${book}.${ch}.${v}`, { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['na28', 'text'] }) } });
+      const c = await open(PC, `/prep/compare?ref=${book}.${ch}.${v}`, { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['na28', 'text'] }) } });
       await settle(c.page);
       const got = await c.page.$$eval('.cmp-pane[data-unit="na28"] .cmp-na28-i', (xs) => xs.map((x) => ({ sbl: x.querySelectorAll('dd')[0].textContent, na: x.querySelectorAll('dd')[1].textContent, note: x.querySelector('.cmp-na28-n') ? x.querySelector('.cmp-na28-n').textContent : null, type: x.querySelector('.cmp-na28-t').textContent })));
       const exp = J.items.filter((i) => i.ref === ref).map((i) => ({ sbl: i.sbl, na: i.na28, note: i.note, type: i.diffType }));
@@ -368,7 +368,7 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
       await c.ctx.close();
     }
     /* 印なし（no_effect）：JHN 10:31 は一言・評価ラベルなしで読みだけ。節連動も働く */
-    const n = await open(PC, '/build/compare?ref=JHN.10.29-31', { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['na28', 'text'] }) } });
+    const n = await open(PC, '/prep/compare?ref=JHN.10.29-31', { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['na28', 'text'] }) } });
     await settle(n.page);
     const ne = await n.page.$$eval('.cmp-pane[data-unit="na28"] .cmp-na28-i', (xs) => xs.map((x) => ({ v: x.querySelector('.cmp-na28-v').textContent, marked: x.classList.contains('is-marked'), note: !!x.querySelector('.cmp-na28-n'), text: x.textContent })));
     const e31 = J.items.find((i) => i.ref === 'JHN 10:31');
@@ -379,18 +379,18 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
     check('#545 節の選択に連動して該当項目がハイライト', vs.length === 1 && vs[0] === '10:31', vs.join());
     await n.ctx.close();
     /* 範囲表記の項目（LUK 22:19-20） */
-    const l = await open(PC, '/build/compare?ref=LUK.22.20', { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['na28', 'text'] }) } });
+    const l = await open(PC, '/prep/compare?ref=LUK.22.20', { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['na28', 'text'] }) } });
     await settle(l.page);
     const lv = await l.page.$$eval('.cmp-pane[data-unit="na28"] .cmp-na28-v', (xs) => xs.map((x) => x.textContent));
     check('#545 節範囲の項目（LUK 22:19–20）が 22:20 の範囲にも出る', lv.join() === '22:19–20', lv.join());
     await l.ctx.close();
     /* 非表示のときはデータを取得しない／選ぶと取得する。モバイルでも下段で選べる */
-    const h = await open(PC, '/build/compare?ref=MAT.6.25');
+    const h = await open(PC, '/prep/compare?ref=MAT.6.25');
     check('#545 表示していないときは判定データを取得しない', !h.page.reqs.some((u) => u.includes('na28-judgments')), h.page.reqs.filter((u) => u.includes('na28')).join());
     await h.page.selectOption('.cmp-pane[data-idx="0"] .cmp-unit', 'na28'); await settle(h.page);
     check('#545 単位の選択肢から選ぶと取得して表示（選択肢に「底本の違い」）', h.page.reqs.some((u) => u.includes('na28-judgments')) && (await h.page.$$('.cmp-pane[data-unit="na28"] .cmp-na28-i.is-marked')).length === 1, '');
     await h.ctx.close();
-    const m = await open(SP, '/build/compare?ref=MAT.6.25', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'text', split: true, lower: 'na28', tr: 'JA1955' } }) } });
+    const m = await open(SP, '/prep/compare?ref=MAT.6.25', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'text', split: true, lower: 'na28', tr: 'JA1955' } }) } });
     await settle(m.page);
     const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), n: document.querySelectorAll('.cmp-pane[data-unit="na28"] .cmp-na28-n').length }));
     check('#545 モバイルは分割の下段で表示できる', JSON.stringify(mu.u) === '["text","na28"]' && mu.n === 1 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
@@ -406,14 +406,18 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
         if (f.isDirectory()) { if (!['bible_data', 'translations', 'node_modules'].includes(f.name)) walk(p); continue; }
         if (!/\.(html|js|json|xml|txt|webmanifest)$/.test(f.name)) continue;
         const rel = path.relative(PUB, p);
-        if (rel === 'build-compare.html' || rel.startsWith('app/compare/')) continue;
-        if (fs.readFileSync(p, 'utf8').includes('build/compare') || fs.readFileSync(p, 'utf8').includes('build-compare')) hits.push(rel);
+        if (rel === 'prep-compare.html' || rel.startsWith('app/compare/')) continue;
+        if (fs.readFileSync(p, 'utf8').includes('prep/compare') || fs.readFileSync(p, 'utf8').includes('prep-compare')) hits.push(rel);
       }
     };
     walk(PUB);
     walk(path.join(ROOT, 'words'));
-    const redir = fs.readFileSync(path.join(PUB, '_redirects'), 'utf8').split('\n').filter((l) => l.includes('build'));
-    check('9 公開側のファイルに /build/compare への導線なし（_redirects の書き換え規則のみ）', hits.length === 0 && redir.length === 2 && redir.every((l) => /^\/build\/compare\/? \/build/.test(l)), `導線=${hits.join(' ') || 'なし'} 規則=${redir.join(' ／ ')}`);
+    const redir = fs.readFileSync(path.join(PUB, '_redirects'), 'utf8').split('\n').map((l) => l.trim()).filter((l) => /^\/(prep|build)\//.test(l));
+    const want = ['/prep/compare /prep-compare 200', '/prep/compare/ /prep/compare 301', '/build/compare /prep/compare 301', '/build/compare/ /prep/compare 301'];
+    check('9 公開側のファイルに /prep/compare への導線なし（_redirects の規則のみ）', hits.length === 0 && redir.length === 4 && want.every((w, i) => redir[i] === w), `導線=${hits.join(' ') || 'なし'} 規則=${redir.join(' ／ ')}`);
+    /* #547：旧パスの 301 は素のステータスコード（末尾に ! を付けない。! 付きは Cloudflare Pages で無言で無効になる） */
+    check('547 旧パス /build/compare から /prep/compare への 301 が素のコードで張られている', redir.filter((l) => l.startsWith('/build/')).every((l) => l.split(/\s+/).length === 3 && l.endsWith(' 301')));
+    check('547 実ファイルは prep-compare.html で、旧名 build-compare.html は残っていない', fs.existsSync(path.join(PUB, 'prep-compare.html')) && !fs.existsSync(path.join(PUB, 'build-compare.html')));
   }
 
   await browser.close();
