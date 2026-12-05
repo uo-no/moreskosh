@@ -6,11 +6,12 @@
 <!-- 説教ビルダー：比較表示 Phase A（/prep/compare、キュー #543）。
      非公開（2026-12-05 本人指示）：公開側の画面からの導線は付けない。sitemap にも載せない。検索エンジンにも索引させない。 -->
 <meta name="robots" content="noindex, nofollow">
-<title>比較表示</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>/prep</title>
+<!-- タイトルは仮に「/prep」（名称は未定。パスと揃える。#548）。ファビコンはこのページだけ専用アイコン（#546 の build-icon.svg）。 -->
+<link rel="icon" type="image/svg+xml" href="/icons/build-icon.svg">
 <!-- /build は独立したサービスとして、BibleGreen とは別のアイコン・ホーム画面名を持つ（#546）。この画面の head だけに効く。 -->
 <link rel="apple-touch-icon" href="/icons/build-apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="比較表示">
+<meta name="apple-mobile-web-app-title" content="/prep">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/layout.css">
@@ -114,6 +115,21 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-na28-r dt { color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-na28-r dd { margin: 0; }
 .cmp-na28-n { margin: var(--space-xs) 0 0; }
+/* 著者プロファイル（#548）：語義ごとの著者別の用例数。横棒は語義内の最大件数を基準にした長さ。今の書の著者を強調 */
+.cmp-acards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.cmp-acard { border: 1px solid var(--border-soft); border-left: 3px solid var(--accent); border-radius: var(--radius-m); background: var(--bg); padding-bottom: var(--space-xs); }
+.cmp-acard.cmp-sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.cmp-acard-h { width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); font: inherit; text-align: left; background: none; border: none; padding: var(--space-xs) var(--space-sm); cursor: pointer; color: inherit; }
+.cmp-acard-lem { font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-acard-h .cmp-sense-l { font-size: var(--text-caption); }
+.cmp-acard-all { margin-left: auto; font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-adist { list-style: none; margin: 0; padding: 0 var(--space-sm); display: grid; grid-template-columns: auto 1fr auto; gap: 2px var(--space-sm); align-items: center; font-size: var(--text-caption); }
+.cmp-adist-r { display: contents; color: var(--text-sub); }
+.cmp-adist-r.is-cur { color: var(--text-main); font-weight: var(--weight-semibold); }
+.cmp-adist-bar { display: block; height: 8px; background: var(--bg-panel); border-radius: var(--radius-s); overflow: hidden; }
+.cmp-adist-bar > span { display: block; height: 100%; background: var(--text-hint); }
+.cmp-adist-r.is-cur .cmp-adist-bar > span { background: var(--accent); }
+.cmp-adist-n { text-align: right; font-variant-numeric: tabular-nums; }
 .cmp-badge.is-fb { background: var(--bg-inset); color: var(--text-sub); }
 .cmp-sense-l { font-size: var(--text-body); }
 .cmp-sense-d { margin: var(--space-xs) 0 0; line-height: 1.7; }

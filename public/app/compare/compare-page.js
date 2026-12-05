@@ -6,6 +6,7 @@
  *
  * 材料は既存資産だけ（新規データ生成・AI 生成なし）：
  *   本文 bible_data/nt、訳 translations/<CODE>、語義 assets/data/igsd（sense-map・lemmas・strong-alias）、
+ *   著者別の語義分布 assets/data/igsd/sense-by-author.json（#548）、
  *   固有名詞 assets/data/proper-nouns、構造 assets/data/sr、役割の公開可否 assets/data/rk-availability.json。
  *   語順・構造・役割・ギリシャ語の描画は、リーダーの既存部品（buildRepresentation・WordOrderRenderer・
  *   GreekTextRenderer・renderDAReadingView・_renderRoleReadingView）をそのまま呼ぶ。リーダー側のコードは変えない。
@@ -34,6 +35,7 @@
     { id: 'greek', label: 'ギリシャ語のみ' },
     ...CD.TRANSLATIONS.map((t) => ({ id: 'tr:' + t.code, label: t.label + '（訳のみ）' })),
     { id: 'dict', label: '辞書（NTSJA）' },
+    { id: 'author', label: '著者別の語義分布' },
     { id: 'wo', label: '語順で読む' },
     { id: 'da', label: '文の構造で読む' },
     { id: 'role', label: '語の役割で読む' },
@@ -135,6 +137,7 @@
     alias: () => getJson('/assets/data/igsd/strong-alias.json'),
     proper: () => getJson('/assets/data/proper-nouns/identifications.json').then((d) => (d && d.entries) || null),
     na28: () => getJson('/assets/data/na28-judgments.json'),
+    byAuthor: () => getJson('/assets/data/igsd/sense-by-author.json'),
     lemma: (strong) => getJson(`/assets/data/igsd/lemmas/${strong}.json`),
   };
   /* 取得済み lemma の同期参照（buildCards 用） */
@@ -325,6 +328,7 @@
       else if (unit === 'greek') await renderText(body, gen, true, []);
       else if (unit.startsWith('tr:')) await renderText(body, gen, false, [unit.slice(3)]);
       else if (unit === 'dict') await renderDict(body, gen);
+      else if (unit === 'author') await renderAuthor(body, gen);
       else if (unit === 'wo') renderWordOrder(body);
       else if (unit === 'da') await renderDA(body, gen);
       else if (unit === 'role') await renderRole(body, gen);
@@ -455,6 +459,39 @@
     if (!shown.length) h += '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>';
     body.innerHTML = h;
   }
+  /* 著者プロファイル（#548）：選択節（未選択なら範囲の先頭節）の語のうち、語義の割り当て済みの語だけをカード化し、
+     その語義の著者別の用例数（sense-by-author.json）を横棒と件数で出す。解釈・評価の文章は書かない（数と分布だけ）。
+     割り当ての取得は辞書の面と同じ経路（sense-map＋strong-alias＋lemmas → CompareData.buildCards の kind='sense'）。 */
+  const _authorSummary = new Map();
+  async function renderAuthor(body, gen) {
+    const v = S.selVerse != null ? S.selVerse : S.verses[0];
+    const toks = versesTokens(v);
+    const [senseMap, alias, data] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.byAuthor()]);
+    await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
+    if (gen !== S.gen) return;
+    body.dataset.v = String(v);
+    if (!data) { body.innerHTML = '<p class="cmp-empty">この面を表示できませんでした。</p>'; return; }
+    const author = CD.authorOfBook(data, S.ref.book);
+    if (!author) { body.innerHTML = '<p class="cmp-empty">この書の著者は著者別データにありません。</p>'; return; }
+    if (!_authorSummary.has(author.id)) _authorSummary.set(author.id, CD.authorSummary(data, author.id));
+    const sum = _authorSummary.get(author.id);
+    const cards = CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
+      .filter((c) => c.kind === 'sense')
+      .map((c) => Object.assign(c, { dist: CD.senseByAuthor(data, c.sense.strong, c.sense.id) }))
+      .filter((c) => c.dist);
+    const bk = bookList().find((b) => b.key === S.ref.book);
+    const n = (x) => Number(x).toLocaleString('ja-JP');
+    let h = `<div class="cmp-dict-h cmp-author-h"><span class="cmp-dict-ref">著者：${esc(author.label)}</span><span class="cmp-dict-n">総用例 ${n(sum.total)}・見出し語 ${n(sum.lemmas)}</span><span class="cmp-dict-n">${esc(bk ? bk.name : S.ref.book)} ${S.ref.ch}:${v}（語義の割り当て ${cards.length}）</span></div>`;
+    if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>'; return; }
+    h += '<ol class="cmp-acards">';
+    for (const c of cards) {
+      const max = Math.max(1, ...c.dist.map((d) => d.count));
+      const all = c.dist.reduce((x, d) => x + d.count, 0);
+      h += `<li class="cmp-acard" data-vid="${esc(c.vid)}"><button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span><span class="cmp-badge">語義 ${esc(c.sense.id)}</span><b class="cmp-sense-l">${esc(c.sense.label)}</b><span class="cmp-acard-all">計 ${n(all)}</span></button>`
+        + `<ol class="cmp-adist" aria-label="この語義の著者別の用例数">${c.dist.map((d) => `<li class="cmp-adist-r${d.id === author.id ? ' is-cur' : ''}" data-author="${esc(d.id)}"><span class="cmp-adist-l">${esc(d.label)}</span><span class="cmp-adist-bar"><span style="width:${(d.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(d.count)}</span></li>`).join('')}</ol></li>`;
+    }
+    body.innerHTML = h + '</ol>';
+  }
   /* 底本の違い（#545）：範囲内の違いを、データにある読みと本人の一言だけで出す。印なし（no_effect）は違いの提示のみ（評価ラベルを付けない） */
   async function renderNa28(body, gen) {
     const data = await dictData.na28();
@@ -505,12 +542,14 @@
   }
   /* 辞書の面：選択節が替わったら差し替え、選択トークンのカードを表示位置に出して展開する */
   async function syncDict({ scroll }) {
-    const bodies = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body')];
+    const bodies = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body, .cmp-pane[data-unit="author"] .cmp-body')];
     for (const body of bodies) {
-      if (S.dictVerse !== S.selVerse || !body.querySelector('.cmp-cards')) await renderDict(body, S.gen);
+      const isAuthor = body.closest('.cmp-pane').dataset.unit === 'author';
+      if (isAuthor) { if (body.dataset.v !== String(S.selVerse)) await renderAuthor(body, S.gen); }
+      else if (S.dictVerse !== S.selVerse || !body.querySelector('.cmp-cards')) await renderDict(body, S.gen);
       applyHighlights();
       if (scroll && S.selVid) {
-        const card = body.querySelector(`.cmp-card[data-vid="${CSS.escape(S.selVid)}"]`);
+        const card = body.querySelector(`.cmp-card[data-vid="${CSS.escape(S.selVid)}"], .cmp-acard[data-vid="${CSS.escape(S.selVid)}"]`);
         if (card) {
           const br = body.getBoundingClientRect(), cr = card.getBoundingClientRect();
           body.scrollTop += (cr.top - br.top) - 8;
@@ -537,6 +576,7 @@
       const btn = card.querySelector('.cmp-card-h');
       if (btn) btn.setAttribute('aria-expanded', String(open));
     });
+    main.querySelectorAll('.cmp-acard').forEach((card) => card.classList.toggle('cmp-sel', !!S.selVid && card.dataset.vid === S.selVid));
   }
 
   /* 面の中のクリック：リーダー部品の既定の動作（StudyPanel を開く等）は捕捉段階で止め、この画面の選択に置き換える */
@@ -556,6 +596,15 @@
       if (e.target.closest('.cmp-card-h')) {
         if (S.selVid === card.dataset.vid) { S.selVid = null; applyHighlights(); }
         else selectToken(card.dataset.vid, { fromDict: true });
+      }
+      return;
+    }
+    const acard = e.target.closest('.cmp-acard');
+    if (acard) {
+      e.stopPropagation();
+      if (e.target.closest('.cmp-acard-h')) {
+        if (S.selVid === acard.dataset.vid) { S.selVid = null; applyHighlights(); }
+        else selectToken(acard.dataset.vid, { fromDict: true });
       }
       return;
     }
@@ -776,7 +825,7 @@
     url.searchParams.set('ref', CD.formatRef(S.ref));
     history.replaceState(null, '', url.pathname + url.search);
     const bk = bookList().find((b) => b.key === S.ref.book);
-    document.title = `比較表示：${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
+    document.title = `/prep：${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
     await window._rkAvailPromise;
     renderBar();
     renderLayout();

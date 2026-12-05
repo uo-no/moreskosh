@@ -15,6 +15,8 @@
  *   改訂2：全配置へ切り替えられ、田型でギリシャ語・JA1955・WEB・辞書を同時表示。列並びで節の段が列をまたいで揃う
  *   改訂3：語順・構造・役割を面に表示。役割は公開可の箇所（rk-availability.json）でだけ選択肢に出る
  *   #545：底本の違い（SBLGNT／NA28）。566件・affects 61件の一言、MAT 6:25・HEB 2:9・JHN 10:29 の照合、印なしは評価ラベルなし
+ *   #548：著者別の語義分布（辞書の直下の選択肢、ROM＝パウロ、δοῦλος 等の著者別件数が sense-by-author.json と一致）、
+ *         タイトル「/prep：…」とホーム画面名「/prep」、ファビコンはこのページだけ build-icon.svg（リーダーは不変）
  *
  * 実行：node tests/browser/verify-compare-page.cjs
  */
@@ -29,7 +31,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(PUB, rel), 'utf8'));
 
 /* 取得してよい場所（既存の静的データとページの部品だけ）。これ以外への取得は FAIL */
-const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/];
+const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/];
 
 (async () => {
   const srv = await serve();
@@ -395,6 +397,60 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|t
     const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), n: document.querySelectorAll('.cmp-pane[data-unit="na28"] .cmp-na28-n').length }));
     check('#545 モバイルは分割の下段で表示できる', JSON.stringify(mu.u) === '["text","na28"]' && mu.n === 1 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
     await m.ctx.close();
+  }
+
+  /* ───── #548：著者プロファイル・タイトル・ファビコン ───── */
+  {
+    const A = readJson('assets/data/igsd/sense-by-author.json');
+    const senseMap = readJson('assets/data/igsd/sense-map.json');
+    const toks = readJson('bible_data/nt/ROM/1.json');
+    const paul = A.meta.groups.find((g) => g.books.includes('ROM'));
+    let total = 0, lemmas = 0;
+    for (const L of Object.values(A.lemmas)) { let n = 0; for (const r of Object.values(L.senses)) n += r[paul.id] || 0; total += n; if (n) lemmas++; }
+    const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7');
+    const opts = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-unit option', (os) => os.map((o) => o.value));
+    check('#548 面の選択肢で「著者別の語義分布」が「辞書（NTSJA）」の直下', opts.indexOf('author') === opts.indexOf('dict') + 1 && (await page.$eval('.cmp-unit option[value="author"]', (o) => o.textContent)) === '著者別の語義分布', opts.join(','));
+    check('#548 既定の構成では著者データを取得しない', !page.reqs.some((u) => u.includes('sense-by-author')), '');
+    const title = await page.title();
+    const head = await page.evaluate(() => ({ icon: document.querySelector('link[rel="icon"]').getAttribute('href'), app: document.querySelector('meta[name="apple-mobile-web-app-title"]').content, touch: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }));
+    check('#548 タイトル「/prep：ローマ人への手紙 1:1–7」、ホーム画面名「/prep」', title === '/prep：ローマ人への手紙 1:1–7' && head.app === '/prep', `${title} / ${head.app}`);
+    check('#548 ファビコンは build-icon.svg（apple-touch-icon は #546 のまま）', head.icon === '/icons/build-icon.svg' && head.touch === '/icons/build-apple-touch-icon.png' && fs.existsSync(path.join(PUB, 'icons/build-icon.svg')), JSON.stringify(head));
+    await page.selectOption('.cmp-pane[data-idx="1"] .cmp-unit', 'author'); await settle(page);
+    check('#548 選ぶと取得して表示し、保存構成に入る', page.reqs.some((u) => u.includes('sense-by-author')) && (await page.evaluate(() => window.__compare.config.panes)).includes('author'), '');
+    const hd = await page.$eval('.cmp-pane[data-unit="author"] .cmp-author-h', (el) => el.textContent);
+    const fmt = (x) => x.toLocaleString('ja-JP');
+    const v1 = toks.filter((t) => Number(t.verse) === 1);
+    const v1Assigned = v1.filter((t) => senseMap[t.verseId]).length;
+    check('#548 見出し：著者＝パウロ・総用例数・見出し語数・対象節と割り当て件数', hd.includes('著者：パウロ') && hd.includes(`総用例 ${fmt(total)}`) && hd.includes(`見出し語 ${fmt(lemmas)}`) && hd.includes(`1:1（語義の割り当て ${v1Assigned}）`), `${hd} 期待=総用例${total}・見出し語${lemmas}・割り当て${v1Assigned}`);
+    /* δοῦλος（ROM 1:1）ほか、節1の全カードの分布を JSON と照合 */
+    const cards = await page.$$eval('.cmp-pane[data-unit="author"] .cmp-acard', (cs) => cs.map((c) => ({ vid: c.dataset.vid, rows: [...c.querySelectorAll('.cmp-adist-r')].map((r) => [r.dataset.author, Number(r.querySelector('.cmp-adist-n').textContent.replace(/,/g, '')), r.classList.contains('is-cur')]) })));
+    const bad = [];
+    for (const c of cards) {
+      const [st, sid] = senseMap[c.vid].split(':');
+      const row = A.lemmas[st].senses[sid];
+      const exp = A.meta.groups.map((g) => [g.id, row[g.id] || 0, g.id === paul.id]);
+      if (JSON.stringify(exp) !== JSON.stringify(c.rows)) bad.push(c.vid);
+    }
+    const doulos = cards.find((c) => c.vid === v1.find((t) => t.lemma === 'δοῦλος').verseId);
+    check('#548 ROM 1:1 の語義の著者別件数が sense-by-author.json と一致（δοῦλος を含む、9著者、パウロを強調）', cards.length === v1Assigned && !bad.length && doulos && doulos.rows.length === 9, `カード=${cards.length} 不一致=${bad.join(',') || 'なし'} δοῦλος=${doulos ? JSON.stringify(doulos.rows.filter((r) => r[1])) : 'なし'}`);
+    /* 選択連動：別の節の語を押すと著者の面がその節に差し替わり、該当カードが選択状態に */
+    const t5 = toks.find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
+    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t5.tokenId)}"]`); await settle(page);
+    const s5 = await page.evaluate(() => ({ ref: document.querySelector('.cmp-author-h').textContent, sel: [...document.querySelectorAll('.cmp-acard.cmp-sel')].map((c) => c.dataset.vid) }));
+    check('#548 本文の語の選択に連動（節の差し替え・該当カードの選択）', /1:5（/.test(s5.ref) && s5.sel.join() === t5.verseId, JSON.stringify(s5));
+    check('#548 エラーなし', !page.errors.length, page.errors.join(' | '));
+    await ctx.close();
+    /* 保存構成の復元 */
+    const r2 = await open(PC, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['text', 'author'] }) } });
+    check('#548 保存構成（author 入り）を復元', JSON.stringify(await r2.page.evaluate(() => window.__compare.visibleUnits())) === '["text","author"]' && (await r2.page.$$('.cmp-acard')).length > 0, '');
+    await r2.ctx.close();
+    /* リーダーのタイトル・ファビコンは不変 */
+    const rd = await browser.newContext({ viewport: PC });
+    const rp = await rd.newPage();
+    await rp.goto(base + '/ROM/1'); await rp.waitForTimeout(1500);
+    const rh = await rp.evaluate(() => ({ t: document.title, icon: (document.querySelector('link[rel="icon"]') || {}).href || '' }));
+    check('#548 リーダーのタイトル・ファビコンは変わらない', !rh.t.includes('/prep') && !rh.icon.includes('build-icon') && rh.icon.includes('favicon'), JSON.stringify(rh));
+    await rd.close();
   }
 
   /* ───── 9：導線なし ───── */
