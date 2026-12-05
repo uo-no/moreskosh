@@ -270,10 +270,44 @@
     return { lemma: ent.lemma || '', total: Number(ent.total), pairs };
   }
 
+  /* 自分の訳文（#550）：利用者が貼った本文を節ごとに分ける。
+     1節＝1行で行頭に節番号（半角数字）。番号の後ろの区切り（空白・「.」・「:」）は吸収する。
+     行頭の番号が取れない行は直前の節の続き（改行を保って足す）。範囲（verses）にない節は取り込まない（その続きの行も）。
+     最初の番号より前の行は付け先がないので取り込まない。本文の中身には手を入れない（前後の空白だけ落とす）。 */
+  function parseMyText(text, verses) {
+    const inRange = new Set((verses || []).map(Number));
+    const byVerse = {};
+    const outOfRange = [];
+    let cur = null;        /* 今の行が続く先の節（範囲外なら -1） */
+    let orphan = 0;
+    for (const raw of String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n')) {
+      const line = raw.trim();
+      if (!line) continue;
+      const m = line.match(/^(\d+)[\s.:]*(.*)$/);
+      if (m) {
+        const v = Number(m[1]);
+        if (inRange.has(v)) {
+          cur = v;
+          byVerse[v] = byVerse[v] ? byVerse[v] + '\n' + m[2] : m[2];
+        } else {
+          cur = -1;
+          if (!outOfRange.includes(v)) outOfRange.push(v);
+        }
+        continue;
+      }
+      if (cur === null) { orphan++; continue; }
+      if (cur === -1) continue;
+      byVerse[cur] = byVerse[cur] ? byVerse[cur] + '\n' + line : line;
+    }
+    for (const k of Object.keys(byVerse)) if (!byVerse[k]) delete byVerse[k];
+    return { byVerse, outOfRange, orphan };
+  }
+
   const api = {
     parseNa28Loc, na28ForRange,
     authorOfBook, authorSummary, senseByAuthor,
     indexByStrong, senseLabelsOf, coocFor,
+    parseMyText,
     TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
     parseRef, formatRef, verseNumbers, clampRange, shiftRange,
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
