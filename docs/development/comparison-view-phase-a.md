@@ -53,3 +53,15 @@
 - 実ファイル：`public/build-compare.html` → `public/prep-compare.html`。`public/app/compare/` と、アイコン `public/icons/build-icon.svg`・`build-apple-touch-icon.png` は置き場も名前も変えていない（`build-` は内部名として残す）。
 - `_redirects`：`/prep/compare` の書き換え（200）、`/prep/compare/` → `/prep/compare`（301）、旧パス `/build/compare`・`/build/compare/` → `/prep/compare`（301）。301 は素のステータスコードで書き、末尾に `!` を付けない。クエリ（`ref`）は Cloudflare Pages のリダイレクトで引き継がれる。ホーム画面に置かれた旧パスのアイコンが開けるようにするため。
 - 非公開の前提は維持（公開側からの導線・sitemap への追加なし、noindex は現行のまま）。
+
+## 著者プロファイル・タイトル・ファビコン（#548、2026-12-05）
+
+- 本人の決定：凍結解除した Green 派生の1件目「著者別の語彙プロファイル」は、独立ページではなく比較表示の面の単位として入れる。
+- 面の単位「著者プロファイル」（`author`）を `UNITS` の「辞書（NTSJA）」の直後に追加（選択肢でも辞書の直下）。`FILL_ORDER` には入れず、既定の構成は変えない。保存構成（`compare_config_v1`）に `author` があれば復元される。
+- 材料は既存の `assets/data/igsd/sense-by-author.json`（`scripts/build-igsd-sense-distribution.cjs` の生成物。新しい生成はしていない）。この単位を表示したときだけ取得する。
+- 描画は辞書の面と同じ作法：選択節（未選択なら範囲の先頭節）の語のうち、語義の割り当て済みの語（`CompareData.buildCards` の `kind='sense'`。sense-map＋strong-alias＋lemmas の経路をそのまま使う）だけをカードにし、その語義の著者別の用例数を9著者の横棒と件数で出す。横棒の長さはその語義の中の最大件数を基準にする。今の書の著者の行を強調する。解釈・評価の文章は書かない（数と分布だけ）。
+- 見出し：今の書の著者（`meta.groups` で `books` に書コードを含むもの）、その著者の総用例数（全語義の件数の合計）、その著者が使う見出し語数、対象の節と語義の割り当て件数。著者が引けない書・割り当て済みの語が無い節は空状態の文言だけ。
+- 選択連動：本文の語を押すと、著者の面はその語の節に差し替わり、該当カードが選択状態になって表示位置に来る。カードを押すと語を選ぶ。
+- モバイル：下部ナビには足さない（分割の下段など、既存の単位の選び方で選べる）。
+- タイトルを仮に「/prep」とした（名称は未定。パスと揃える）：`<title>/prep</title>`、動的タイトルは「/prep：ローマ人への手紙 1:1–7」の形、`apple-mobile-web-app-title` も「/prep」。
+- ファビコンはこのページだけ `/icons/build-icon.svg`（#546 の原稿）に変えた。新しいアイコンファイルは作っていない。リーダー等のファビコン・タイトルは不変。

@@ -211,8 +211,40 @@
     return out.sort((a, b) => a.verseFrom - b.verseFrom);
   }
 
+  /*
+   * 著者プロファイル（#548）：sense-by-author.json（sense-map の割り当てを著者別に数えた既存データ）を引くだけ。
+   * 解釈・評価はしない（数と分布だけを返す）。
+   *   authorOfBook(data, book) → meta.groups の1件 か null
+   *   authorSummary(data, authorId) → { total（その著者の全件数）, lemmas（その著者が使う見出し語数） }
+   *   senseByAuthor(data, strong, senseId) → [{ id, label, count }]（meta.groups の順。0 件の著者も 0 で返す）か null
+   */
+  function authorOfBook(data, book) {
+    const gs = data && data.meta && Array.isArray(data.meta.groups) ? data.meta.groups : [];
+    return gs.find((g) => Array.isArray(g.books) && g.books.includes(book)) || null;
+  }
+  function authorSummary(data, authorId) {
+    let total = 0, lemmas = 0;
+    const L = (data && data.lemmas) || {};
+    for (const k of Object.keys(L)) {
+      let n = 0;
+      const ss = L[k].senses || {};
+      for (const sid of Object.keys(ss)) n += Number(ss[sid][authorId] || 0);
+      total += n;
+      if (n > 0) lemmas++;
+    }
+    return { total, lemmas };
+  }
+  function senseByAuthor(data, strong, senseId) {
+    const gs = data && data.meta && Array.isArray(data.meta.groups) ? data.meta.groups : [];
+    const ent = data && data.lemmas ? data.lemmas[strong] : null;
+    const row = ent && ent.senses ? ent.senses[String(senseId)] : null;
+    if (!row) return null;
+    return gs.map((g) => ({ id: g.id, label: g.label, count: Number(row[g.id] || 0) }));
+  }
+
   const api = {
     parseNa28Loc, na28ForRange,
+    authorOfBook, authorSummary, senseByAuthor,
     TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
     parseRef, formatRef, verseNumbers, clampRange, shiftRange,
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
