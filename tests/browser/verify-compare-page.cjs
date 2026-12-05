@@ -7,8 +7,8 @@
  *   1. ?ref=ROM.1.1-7 でギリシャ語＋JA1955＋WEB が節単位で揃う（欠け・ずれなし。訳の本文は translations の JSON と一致）
  *   2. 語を押すと辞書のカードが表示位置に来て展開し、語義ラベル・定義が lemma データと一致（実データで4件）
  *   3. 割り当てのない語もカードが空でない（フォールバック）。ROM 1 の全 543 トークンにカード
- *   4. 使徒教父は空状態の表示だけで、取得・エラーが無い
- *   5. モバイル幅（390px）：下部ナビ3項目で全レーンへ、選択は保持。分割ボタンで ON/OFF、段をまたぐ連動、下段の入れ替え
+ *   4. 使徒教父の要素（単位・ナビ・文言）が PC・モバイルのどこにも無い。旧構成（使徒教父入り）の復元でも壊れない（#544）
+ *   5. モバイル幅（390px）：下部ナビ2項目で全レーンへ、選択は保持。分割ボタンで ON/OFF、段をまたぐ連動、下段の入れ替え
  *   6. 自由度レベル1：面の表示／非表示・並び替え、訳は最大3、辞書の絞り込み、開き直しで復元、非表示の単位は取得しない
  *   7. 読書モード（/ROM/1）がエラーなく開く。AI 生成テキストの経路が無い（取得先が既存の静的データだけ）
  *   9. 公開側のファイルに /build/compare への導線が無い
@@ -107,9 +107,13 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
     check('2 節見出しで辞書がその節のカードに替わる', /1:3$/.test(d3), d3);
 
     /* ───── 4 ───── */
-    const fathers = await page.$eval('.cmp-pane[data-unit="fathers"] .cmp-body', (el) => el.textContent.trim());
+    const rest = await page.evaluate(() => ({
+      pane: document.querySelectorAll('.cmp-pane[data-unit="fathers"], .cmp-fathers').length,
+      opt: [...document.querySelectorAll('.cmp-unit option')].filter((o) => o.value === 'fathers' || /教父/.test(o.textContent)).length,
+      text: /教父|データ準備中/.test(document.body.textContent),
+    }));
     const bad = page.reqs.filter((u) => !ALLOWED.some((re) => re.test(u)) || /father|apost/i.test(u));
-    check('4 使徒教父：空状態だけ・取得なし・エラーなし', /データ準備中/.test(fathers) && !bad.length && !page.errors.length, `取得外=${bad.join(' ')} エラー=${page.errors.join(' | ')}`);
+    check('4 使徒教父：PC に面・選択肢・文言が無く、取得もエラーも無い', !rest.pane && !rest.opt && !rest.text && !bad.length && !page.errors.length, `${JSON.stringify(rest)} 取得外=${bad.join(' ')} エラー=${page.errors.join(' | ')}`);
     await ctx.close();
   }
 
@@ -156,8 +160,10 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
     await page.selectOption('.cmp-pane[data-idx="0"] .cmp-unit', 'dict');
     await settle(page);
     const swapped = await page.evaluate(() => window.__compare.visibleUnits());
-    check('6 並び替え（同じ単位を2面に置かない：入れ替わる）', JSON.stringify(swapped) === JSON.stringify(['dict', 'text', 'fathers']), swapped.join(','));
-    /* 非表示：使徒教父の面を閉じる */
+    check('6 並び替え（同じ単位を2面に置かない：入れ替わる）', JSON.stringify(swapped) === JSON.stringify(['dict', 'text']), swapped.join(','));
+    /* 非表示：横3並びにして、3面目（空きに入ったギリシャ語）を閉じる */
+    await page.click('[data-layout="3h"]');
+    await settle(page);
     await page.click('.cmp-pane[data-idx="2"] [data-act="close"]');
     await settle(page);
     const afterClose = await page.evaluate(() => [window.__compare.config.layout, window.__compare.visibleUnits()]);
@@ -185,6 +191,19 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
     const got = r2.page.reqs.filter((u) => /\/(translations|assets\/data\/(igsd|proper-nouns|sr))\//.test(u));
     check('6 非表示の単位は取得しない（訳のみ BUN の1面：辞書・他の訳・構文を取得しない）', got.length === 1 && /translations\/BUN\/ROM\/1\.json$/.test(got[0]), got.join(' '));
     await r2.ctx.close();
+  }
+
+  /* ───── 4b：旧構成（使徒教父入りの保存データ）でも壊れない（#544） ───── */
+  {
+    const legacy = JSON.stringify({ layout: '3h', panes: ['text', 'dict', 'fathers'], trs: ['JA1955', 'WEB'], m: { lane: 'fathers', split: true, lower: 'fathers', tr: 'JA1955' } });
+    const pc = await open(PC, '/build/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: legacy } });
+    const a = await pc.page.evaluate(() => ({ u: window.__compare.visibleUnits(), bad: /教父|データ準備中/.test(document.body.textContent) || !!document.querySelector('[data-unit="fathers"], .cmp-fathers'), cards: document.querySelectorAll('.cmp-card').length }));
+    check('4 旧構成（PC：fathers 入り）でも壊れず、教父の面は別の単位に置き換わる', a.u.length === 3 && !a.u.includes('fathers') && a.u.includes('text') && a.u.includes('dict') && !a.bad && a.cards > 0 && !pc.page.errors.length, JSON.stringify(a) + pc.page.errors.join('|'));
+    await pc.ctx.close();
+    const sp = await open(SP, '/build/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: legacy } });
+    const b = await sp.page.evaluate(() => ({ u: window.__compare.visibleUnits(), bad: /教父|データ準備中/.test(document.body.textContent) || !!document.querySelector('[data-unit="fathers"], .cmp-fathers') }));
+    check('4 旧構成（モバイル：lane/lower が fathers）でも壊れず、本文＋辞書の分割に落ちる', JSON.stringify(b.u) === '["text","dict"]' && !b.bad && !sp.page.errors.length, JSON.stringify(b) + sp.page.errors.join('|'));
+    await sp.ctx.close();
   }
 
   /* ───── 改訂2：配置の全パターン・田型・列並び ───── */
@@ -267,27 +286,28 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
   {
     const { ctx, page } = await open(SP, '/build/compare?ref=ROM.1.1-7');
     const nav = await page.$$eval('#cmp-mnav button', (bs) => bs.map((b) => b.textContent));
+    const spBody = await page.evaluate(() => /教父|データ準備中/.test(document.body.textContent) || !!document.querySelector('[data-unit="fathers"], .cmp-fathers'));
     const inNav = await page.$$eval('#cmp-mnav [data-act="split"]', (x) => x.length);
     const inBar = await page.$$eval('#cmp-bar [data-act="split"]', (x) => x.length);
-    check('5 下部ナビは3項目（本文・辞書・教父）で、分割ボタンは箇所バー', nav.join() === '本文,辞書,教父' && inNav === 0 && inBar === 1, nav.join());
+    check('5 下部ナビは2項目（本文・辞書）で教父が無く、分割ボタンは箇所バー', nav.join() === '本文,辞書' && !spBody && inNav === 0 && inBar === 1, nav.join());
     const trs = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr', (xs) => xs.map((x) => x.dataset.code));
     check('5 モバイルの本文はギリシャ語＋1訳（既定 JA1955）', trs.join() === 'JA1955', trs.join());
     await page.click('.cmp-pane[data-unit="text"] [data-token-id="83102"]');
     await settle(page);
     const lanes = {};
-    for (const l of ['辞書', '教父', '本文']) {
+    for (const l of ['辞書', '本文']) {
       await page.click(`#cmp-mnav button:has-text("${l}")`);
       await settle(page);
       lanes[l] = await page.evaluate(() => ({ u: window.__compare.visibleUnits().join(), sel: window.__compare.state.selVid, open: !!document.querySelector('.cmp-card.is-open[data-vid="n45001001005"]'), hl: document.querySelectorAll('.cmp-sel[data-token-id="83102"]').length }));
     }
-    check('5 下部ナビで全レーンの単独表示へ到達し、選択トークンを保持', lanes['辞書'].u === 'dict' && lanes['辞書'].open && lanes['教父'].u === 'fathers' && lanes['本文'].u === 'text' && lanes['本文'].hl === 1 && Object.values(lanes).every((x) => x.sel === 'n45001001005'), JSON.stringify(lanes));
+    check('5 下部ナビで全レーンの単独表示へ到達し、選択トークンを保持', lanes['辞書'].u === 'dict' && lanes['辞書'].open && lanes['本文'].u === 'text' && lanes['本文'].hl === 1 && Object.values(lanes).every((x) => x.sel === 'n45001001005'), JSON.stringify(lanes));
     await page.click('#cmp-bar [data-act="split"]');
     await settle(page);
     const sp1 = await page.evaluate(() => ({ u: window.__compare.visibleUnits(), panes: [...document.querySelectorAll('.cmp-pane')].map((p) => Math.round(p.getBoundingClientRect().top)) }));
     await page.click('.cmp-pane[data-unit="text"] [data-token-id="83110"]');
     await settle(page);
     const link1 = await page.evaluate(() => !!document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open'));
-    await page.selectOption('.cmp-pane[data-idx="1"] .cmp-unit', 'fathers');
+    await page.selectOption('.cmp-pane[data-idx="1"] .cmp-unit', 'greek');
     await settle(page);
     await page.selectOption('.cmp-pane[data-idx="1"] .cmp-unit', 'dict');
     await settle(page);

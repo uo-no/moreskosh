@@ -17,7 +17,7 @@
  *   - スクロール位置の強制同期はしない（辞書の該当カードへの移動だけ）
  *
  * 構成（面の配置・各面の表示単位・訳の選択・絞り込み・文字サイズ・区切りの比率）は localStorage に自動保存し、次回復元する。
- * 表示していない単位のデータは取得しない（使徒教父は器だけで、取得処理そのものが無い）。
+ * 表示していない単位のデータは取得しない。
  */
 (function () {
   'use strict';
@@ -34,13 +34,12 @@
     { id: 'greek', label: 'ギリシャ語のみ' },
     ...CD.TRANSLATIONS.map((t) => ({ id: 'tr:' + t.code, label: t.label + '（訳のみ）' })),
     { id: 'dict', label: '辞書（NTSJA）' },
-    { id: 'fathers', label: '使徒教父' },
     { id: 'wo', label: '語順で読む' },
     { id: 'da', label: '文の構造で読む' },
     { id: 'role', label: '語の役割で読む' },
   ];
   const UNIT_LABEL = Object.fromEntries(UNITS.map((u) => [u.id, u.label]));
-  const SHORT_LABEL = { text: '本文', dict: '辞書', fathers: '教父' };
+  const SHORT_LABEL = { text: '本文', dict: '辞書' };
   /* 面の配置（PC）。areas は面の並び（a,b,c,d＝panes[0..3]） */
   const LAYOUTS = {
     '1': { label: '1面', cols: 1, rows: 1, areas: [['a']] },
@@ -52,13 +51,13 @@
   };
   const LAYOUT_ORDER = ['1', '2h', '3h', 'L2R1', 'R2L1', '4'];
   const paneCount = (lid) => new Set(LAYOUTS[lid].areas.flat()).size;
-  const FILL_ORDER = ['text', 'dict', 'fathers', 'greek', 'tr:JA1955', 'tr:WEB', 'wo', 'da', 'tr:BUN', 'tr:RVR1909', 'tr:KARLXII1873'];
-  const MOBILE_NAV = ['text', 'dict', 'fathers'];
+  const FILL_ORDER = ['text', 'dict', 'greek', 'tr:JA1955', 'tr:WEB', 'wo', 'da', 'tr:BUN', 'tr:RVR1909', 'tr:KARLXII1873'];
+  const MOBILE_NAV = ['text', 'dict'];
 
   const DEFAULT_CONFIG = {
-    layout: '3h',
-    panes: ['text', 'dict', 'fathers'],
-    sizes: { '2h': { cols: [0.55, 0.45] }, '3h': { cols: [0.48, 0.37, 0.15] } },
+    layout: '2h',
+    panes: ['text', 'dict'],
+    sizes: { '2h': { cols: [0.55, 0.45] } },
     trs: ['JA1955', 'WEB'],
     textLayout: 'stack',      /* stack＝段組（節ごとにギリシャ語→訳を縦に）／ columns＝列並び（ギリシャ語と各訳を横の列に） */
     dictFilter: 'all',        /* all＝全トークン／ assigned＝割り当て済みの語だけ */
@@ -156,6 +155,7 @@
   window._roleReadingAvailableFor = rkAvailable;
   const roleAvailableHere = () => !!S.ref && rkAvailable(S.ref.book, S.ref.ch);
   function unitAvailable(id) {
+    if (!UNIT_LABEL[id]) return false;   /* 削除済みの単位（旧構成の使徒教父など）は無いものとして扱う */
     if (id === 'role') return roleAvailableHere();
     return true;
   }
@@ -323,7 +323,6 @@
       else if (unit === 'greek') await renderText(body, gen, true, []);
       else if (unit.startsWith('tr:')) await renderText(body, gen, false, [unit.slice(3)]);
       else if (unit === 'dict') await renderDict(body, gen);
-      else if (unit === 'fathers') renderFathers(body);
       else if (unit === 'wo') renderWordOrder(body);
       else if (unit === 'da') await renderDA(body, gen);
       else if (unit === 'role') await renderRole(body, gen);
@@ -429,11 +428,6 @@
     hideOut();
   }
   function verseOfRef(ref) { const m = String(ref || '').match(/:(\d+)/); return m ? Number(m[1]) : NaN; }
-
-  /* 使徒教父：器のみ（データ取得の処理は作らない。Phase C で差し込む） */
-  function renderFathers(body) {
-    body.innerHTML = '<div class="cmp-fathers"><h3>使徒教父</h3><p class="cmp-empty">データ準備中</p></div>';
-  }
 
   /* 辞書（NTSJA）：選択節（未選択なら範囲の先頭節）のトークンを本文順にカード化 */
   async function renderDict(body, gen) {
@@ -677,7 +671,7 @@
     navigate(n);
   }
 
-  /* ───────── モバイルの下部ナビ（レーン選択専用：本文・辞書・教父） ───────── */
+  /* ───────── モバイルの下部ナビ（レーン選択専用：本文・辞書） ───────── */
   function renderMobileNav() {
     const nav = $('#cmp-mnav');
     const up = visibleUnits()[0];
