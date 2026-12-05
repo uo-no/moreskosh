@@ -1,0 +1,41 @@
+# 説教ビルダー：比較表示 Phase A（/build/compare）実装記録
+
+キュー #543（2026-12-05）。凍結仕様「説教ビルダー：比較表示 Phase A 仕様（2026-12-05 凍結）」＋改訂2（並列表示のレイアウト全パターン）＋改訂3（読み方モードを表示単位に）の実装。
+
+## 位置づけ
+
+- 研究モード（作る側の道具）。読書モード（リーダー）の表示・動作は変えない。課金・アクセス制御は含めない。
+- **非公開**（2026-12-05 本人指示）：公開側の画面（リーダー・トップ・メニュー・語ページ等）からの導線は付けない。sitemap にも載せない。ページは `noindex`。URL を知っている場合だけ届く。公開の判断は後で本人がする。
+
+## ファイル
+
+| ファイル | 役割 |
+|---|---|
+| `public/build-compare.html` | 画面の殻（HTML/CSS）。リーダーの描画部品を読み込む（boot.js・モバイル画面・ガイド等の起動系は読み込まない） |
+| `public/app/compare/compare-prelude.js` | リーダー部品より前に読む準備（日本語で動かす／StudyPanel 用の関数の空実装） |
+| `public/app/compare/compare-data.js` | DOM 非依存：箇所の解析、辞書カードの組み立て、形態の日本語ラベル |
+| `public/app/compare/compare-page.js` | 画面：面の配置・表示単位・選択連動・構成の保存 |
+| `public/_redirects` | `/build/compare` → `build-compare.html` の書き換え（catch-all の前） |
+| `tests/browser/verify-compare-page.cjs` | 受け入れ条件のブラウザ検証 |
+
+## 材料（既存資産のみ・新規データ生成なし）
+
+- 本文：`bible_data/nt/<BOOK>/<ch>.json`。訳：`translations/<CODE>/<BOOK>/<ch>.json`（JA1955・BUN・WEB・KARLXII1873・RVR1909）。
+- 語義：`assets/data/igsd/sense-map.json`（verseId → `G…:語義ID`）＋`igsd/lemmas/<Strong>.json` の senses＋`igsd/strong-alias.json`。リポジトリ内は lemmas が1フォルダ（4,800件）で、core／extended の区別は各ファイルの `collation`。
+- 固有名詞：`assets/data/proper-nouns/identifications.json`（540件）。その節を refs に含む同定だけを出す（どの人物かをこちらで決めない）。
+- 構造・役割：`assets/data/sr/`、公開可否 `assets/data/rk-availability.json`。
+- 描画：リーダーの `buildRepresentation`・`WordOrderRenderer`・`GreekTextRenderer`・`renderDAReadingView`・`_renderRoleReadingView` をそのまま呼ぶ。リーダー側のファイルは変更していない。読書モードの見た目の CSS は index.html の該当規則を `.cmp-root` の下に写した（値は同じ。リーダー側を変えたら揃える）。
+
+## 判断の記録
+
+- **語の役割で読むの公開可否**：仕様（改訂3）どおり `rk-availability.json` の章×デバイス（PC＝pc、900px 以下＝sp）だけで決める。リーダー本体の「PC では一旦非表示」（`reading-support.js`、2026-10-31 のユーザー方針）はリーダーの方針として、この画面では使わない。そのためリーダー部品が内部で呼ぶ `_roleReadingAvailableFor` を、この画面の中でだけ同じ規則に差し替えている。現データでは PC は全章可、モバイルは全章不可。**リーダーの方針をこの画面にも及ぼすべきかは本人確認事項**。
+- **言語**：日本語の画面として動かす（i18n.js の前に app_lang を 'ja' にし、読み終えたら元に戻す。利用者のリーダーの言語設定は変えない）。
+- **形態**：`morph-decoder.js` の `decodeMorph`（正準）で値を取り、PDF 冊子と同じ日本語ラベル表で名前を置き換える。
+- **訳の節ハイライト**：語単位の対応データがないので節単位まで。
+- **語の役割で読むの範囲**：章を描いて、範囲に掛からない文を隠す（文は節の途中で切れるので、範囲に掛かる文は残す）。
+- **使徒教父**：器と「データ準備中」だけ。取得処理そのものを作っていない（Phase C）。
+
+## 未実装（仕様どおり）
+
+- 自由度レベル2（カタログからのレーン追加・リンクセット・名前付きプリセット等）、Abbott-Smith の並置（Phase B）、使徒教父のデータ（Phase C）。
+- モバイル分割の高さのドラッグ変更（努力目標）は未実装（50/50 固定）。キーボード左右での語の移動（努力目標）は実装。

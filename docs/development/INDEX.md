@@ -271,6 +271,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [flow-tree-representation-schema.md](flow-tree-representation-schema.md)
 - [guide-mode-design.md](guide-mode-design.md)
 - [interrogative-relative-morph-rule-design.md](interrogative-relative-morph-rule-design.md)
+- [comparison-view-phase-a.md](comparison-view-phase-a.md)
 - [morph-gap-resolution-design.md](morph-gap-resolution-design.md)
 - [morph-rule-engine-design.md](morph-rule-engine-design.md)
 - [morph-rule-engine-implementation-spec.md](morph-rule-engine-implementation-spec.md)

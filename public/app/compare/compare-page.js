@@ -1,0 +1,784 @@
+/*
+ * compare-page.js — 説教ビルダー比較表示 Phase A（/build/compare、キュー #543）の画面。
+ *
+ * 位置づけ：研究モード（作る側の道具）。読書モード（リーダー）の表示・動作は変えない。
+ * 非公開：公開側の画面からの導線は無い。URL を知っている場合だけ届く（sitemap にも載せない）。
+ *
+ * 材料は既存資産だけ（新規データ生成・AI 生成なし）：
+ *   本文 bible_data/nt、訳 translations/<CODE>、語義 assets/data/igsd（sense-map・lemmas・strong-alias）、
+ *   固有名詞 assets/data/proper-nouns、構造 assets/data/sr、役割の公開可否 assets/data/rk-availability.json。
+ *   語順・構造・役割・ギリシャ語の描画は、リーダーの既存部品（buildRepresentation・WordOrderRenderer・
+ *   GreekTextRenderer・renderDAReadingView・_renderRoleReadingView）をそのまま呼ぶ。リーダー側のコードは変えない。
+ *
+ * 状態は「選択トークン」1つ（verseId で一意）と、それから決まる選択節だけ。
+ *   - ギリシャ語の語を押す → 全面でその語をハイライト、辞書はそのカードまでスクロールして展開（他は畳む）
+ *   - 訳は語単位の対応データが無いので、節単位のハイライトまで（語単位と偽らない）
+ *   - 節見出しを押す → 選択節が替わり、辞書はその節のカード一覧に差し替わる
+ *   - スクロール位置の強制同期はしない（辞書の該当カードへの移動だけ）
+ *
+ * 構成（面の配置・各面の表示単位・訳の選択・絞り込み・文字サイズ・区切りの比率）は localStorage に自動保存し、次回復元する。
+ * 表示していない単位のデータは取得しない（使徒教父は器だけで、取得処理そのものが無い）。
+ */
+(function () {
+  'use strict';
+  if (typeof window.__cmpRestoreLang === 'function') window.__cmpRestoreLang();
+  const CD = window.CompareData;
+  const STORE_KEY = 'compare_config_v1';
+  const MOBILE_Q = window.matchMedia('(max-width: 760px)');
+  const esc = (s) => (typeof _escH === 'function' ? _escH(s) : String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+
+  /* ───────── 表示単位と配置 ───────── */
+  const TR_BY_CODE = Object.fromEntries(CD.TRANSLATIONS.map((t) => [t.code, t]));
+  const UNITS = [
+    { id: 'text', label: '本文（ギリシャ語＋訳）' },
+    { id: 'greek', label: 'ギリシャ語のみ' },
+    ...CD.TRANSLATIONS.map((t) => ({ id: 'tr:' + t.code, label: t.label + '（訳のみ）' })),
+    { id: 'dict', label: '辞書（NTSJA）' },
+    { id: 'fathers', label: '使徒教父' },
+    { id: 'wo', label: '語順で読む' },
+    { id: 'da', label: '文の構造で読む' },
+    { id: 'role', label: '語の役割で読む' },
+  ];
+  const UNIT_LABEL = Object.fromEntries(UNITS.map((u) => [u.id, u.label]));
+  const SHORT_LABEL = { text: '本文', dict: '辞書', fathers: '教父' };
+  /* 面の配置（PC）。areas は面の並び（a,b,c,d＝panes[0..3]） */
+  const LAYOUTS = {
+    '1': { label: '1面', cols: 1, rows: 1, areas: [['a']] },
+    '2h': { label: '横2分割', cols: 2, rows: 1, areas: [['a', 'b']] },
+    '3h': { label: '横3並び', cols: 3, rows: 1, areas: [['a', 'b', 'c']] },
+    'L2R1': { label: '左が上下2段＋右1面', cols: 2, rows: 2, areas: [['a', 'b'], ['c', 'b']] },
+    'R2L1': { label: '右が上下2段＋左1面', cols: 2, rows: 2, areas: [['a', 'b'], ['a', 'c']] },
+    '4': { label: '4分割（田型）', cols: 2, rows: 2, areas: [['a', 'b'], ['c', 'd']] },
+  };
+  const LAYOUT_ORDER = ['1', '2h', '3h', 'L2R1', 'R2L1', '4'];
+  const paneCount = (lid) => new Set(LAYOUTS[lid].areas.flat()).size;
+  const FILL_ORDER = ['text', 'dict', 'fathers', 'greek', 'tr:JA1955', 'tr:WEB', 'wo', 'da', 'tr:BUN', 'tr:RVR1909', 'tr:KARLXII1873'];
+  const MOBILE_NAV = ['text', 'dict', 'fathers'];
+
+  const DEFAULT_CONFIG = {
+    layout: '3h',
+    panes: ['text', 'dict', 'fathers'],
+    sizes: { '2h': { cols: [0.55, 0.45] }, '3h': { cols: [0.48, 0.37, 0.15] } },
+    trs: ['JA1955', 'WEB'],
+    textLayout: 'stack',      /* stack＝段組（節ごとにギリシャ語→訳を縦に）／ columns＝列並び（ギリシャ語と各訳を横の列に） */
+    dictFilter: 'all',        /* all＝全トークン／ assigned＝割り当て済みの語だけ */
+    font: 1,                  /* 本文系の面の文字サイズ（0/1/2） */
+    m: { lane: 'text', split: false, lower: 'dict', tr: 'JA1955' },
+  };
+
+  function loadConfig() {
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (_) { c = null; }
+    const d = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    if (!c || typeof c !== 'object') return d;
+    const out = Object.assign(d, c);
+    out.m = Object.assign({}, DEFAULT_CONFIG.m, c.m || {});
+    out.sizes = Object.assign({}, DEFAULT_CONFIG.sizes, c.sizes || {});
+    if (!LAYOUTS[out.layout]) out.layout = DEFAULT_CONFIG.layout;
+    out.trs = (Array.isArray(out.trs) ? out.trs : []).filter((x) => CD.TR_CODES.includes(x)).slice(0, CD.MAX_TRANSLATIONS);
+    if (!out.trs.length) out.trs = DEFAULT_CONFIG.trs.slice();
+    if (!CD.TR_CODES.includes(out.m.tr)) out.m.tr = 'JA1955';
+    out.panes = normalizePanes(out.panes, paneCount(out.layout));
+    if (![0, 1, 2].includes(out.font)) out.font = 1;
+    if (!['stack', 'columns'].includes(out.textLayout)) out.textLayout = 'stack';
+    if (!['all', 'assigned'].includes(out.dictFilter)) out.dictFilter = 'all';
+    return out;
+  }
+  function saveConfig() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(cfg)); } catch (_) { /* 保存できない環境では復元しない（静寂） */ }
+  }
+  function normalizePanes(panes, n) {
+    const valid = new Set(UNITS.map((u) => u.id));
+    const out = [];
+    for (const p of Array.isArray(panes) ? panes : []) if (valid.has(p) && !out.includes(p) && out.length < n) out.push(p);
+    for (const p of FILL_ORDER) { if (out.length >= n) break; if (!out.includes(p)) out.push(p); }
+    return out;
+  }
+  function sizesFor(lid) {
+    const L = LAYOUTS[lid];
+    const s = cfg.sizes[lid] || {};
+    const eq = (k) => Array.from({ length: k }, () => 1 / k);
+    const cols = Array.isArray(s.cols) && s.cols.length === L.cols ? s.cols : eq(L.cols);
+    const rows = Array.isArray(s.rows) && s.rows.length === L.rows ? s.rows : eq(L.rows);
+    return { cols, rows };
+  }
+
+  let cfg = loadConfig();
+
+  /* ───────── 実行時の状態 ───────── */
+  const S = {
+    ref: null,            /* { book, ch, from, to } */
+    tokens: [],           /* 章の全トークン */
+    range: [],            /* 範囲内のトークン */
+    verses: [],           /* 範囲内の節番号 */
+    chapterVerses: [],    /* 章の節番号 */
+    byTid: new Map(),     /* tokenId → token */
+    byVid: new Map(),     /* verseId → token */
+    selVid: null,         /* 選択トークン（verseId） */
+    selVerse: null,       /* 選択節（番号） */
+    dictVerse: null,      /* 辞書に出している節 */
+    gen: 0,               /* 描画世代（古い非同期の描画を捨てる） */
+  };
+
+  /* ───────── 取得（キャッシュ付き。表示する単位が要るときだけ呼ぶ） ───────── */
+  const _cache = new Map();
+  function getJson(url) {
+    if (!_cache.has(url)) {
+      _cache.set(url, fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+    }
+    return _cache.get(url);
+  }
+  const chapterUrl = (b, c) => `/bible_data/nt/${b}/${c}.json`;
+  const trUrl = (code, b, c) => `/translations/${code}/${b}/${c}.json`;
+  const dictData = {
+    senseMap: () => getJson('/assets/data/igsd/sense-map.json'),
+    alias: () => getJson('/assets/data/igsd/strong-alias.json'),
+    proper: () => getJson('/assets/data/proper-nouns/identifications.json').then((d) => (d && d.entries) || null),
+    lemma: (strong) => getJson(`/assets/data/igsd/lemmas/${strong}.json`),
+  };
+  /* 取得済み lemma の同期参照（buildCards 用） */
+  const _lemmaDone = new Map();
+  async function ensureLemmas(strongs) {
+    await Promise.all(strongs.map(async (s) => { if (!_lemmaDone.has(s)) _lemmaDone.set(s, await dictData.lemma(s)); }));
+  }
+
+  /* ───────── 語の役割で読む：公開可否 ─────────
+     仕様（#543 改訂3）どおり rk-availability.json の章×デバイスの値だけで決める（PC＝pc、900px 以下＝sp）。
+     リーダー本体の「PC では一旦非表示」（reading-support.js の _roleReadingAvailableFor、2026-10-31）は
+     リーダーの方針なので、この画面では使わない。リーダーの描画部品が内部で呼ぶ同名関数は、この画面の中でだけ
+     同じ規則に差し替える（リーダー本体のファイルは変えない）。 */
+  function rkAvailable(book, ch) {
+    const a = window._rkAvail;
+    if (!a || !book || ch == null) return false;
+    const dev = window.innerWidth <= 900 ? 'sp' : 'pc';
+    return !!(a[book] && a[book][String(ch)] && a[book][String(ch)][dev]);
+  }
+  window._roleReadingAvailableFor = rkAvailable;
+  const roleAvailableHere = () => !!S.ref && rkAvailable(S.ref.book, S.ref.ch);
+  function unitAvailable(id) {
+    if (id === 'role') return roleAvailableHere();
+    return true;
+  }
+
+  /* ───────── DOM ───────── */
+  const $ = (sel, el) => (el || document).querySelector(sel);
+  const root = $('#cmp-root');
+  const main = $('#cmp-main');
+
+  function isMobile() { return MOBILE_Q.matches; }
+
+  /* 今の画面で表示している単位（PC＝面の割り当て、モバイル＝単独 or 上下分割） */
+  function visibleUnits() {
+    if (isMobile()) {
+      const up = unitAvailable(cfg.m.lane) ? cfg.m.lane : 'text';
+      if (!cfg.m.split) return [up];
+      let low = cfg.m.lower;
+      if (low === up || !unitAvailable(low)) low = up === 'dict' ? 'text' : 'dict';
+      return [up, low];
+    }
+    return cfg.panes.map((p) => (unitAvailable(p) ? p : null)).map((p, i, arr) => p || FILL_ORDER.find((f) => !arr.includes(f) && unitAvailable(f)));
+  }
+
+  /* ───────── 箇所バー ───────── */
+  function bookList() { return (typeof SB_BOOKS !== 'undefined' && SB_BOOKS.nt) ? SB_BOOKS.nt.map((b) => ({ key: b.key, name: b.name, chapters: b.ch })) : []; }
+  function renderBar() {
+    const books = bookList();
+    const r = S.ref;
+    const b = books.find((x) => x.key === r.book);
+    const vOpts = (sel) => S.chapterVerses.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${v}</option>`).join('');
+    const mob = isMobile();
+    $('#cmp-bar').innerHTML = `
+      <div class="cmp-bar-place">
+        <button type="button" class="cmp-btn cmp-nav" data-act="prev" aria-label="前の範囲" title="前の範囲">‹</button>
+        <select id="cmp-book" aria-label="書">${books.map((x) => `<option value="${x.key}"${x.key === r.book ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+        <select id="cmp-ch" aria-label="章">${Array.from({ length: b ? b.chapters : 1 }, (_, i) => `<option value="${i + 1}"${i + 1 === r.ch ? ' selected' : ''}>${i + 1}章</option>`).join('')}</select>
+        <select id="cmp-vf" aria-label="開始節">${vOpts(r.from)}</select><span class="cmp-dash">–</span>
+        <select id="cmp-vt" aria-label="終了節">${vOpts(r.to)}</select><span class="cmp-unit-s">節</span>
+        <button type="button" class="cmp-btn cmp-nav" data-act="next" aria-label="次の範囲" title="次の範囲">›</button>
+      </div>
+      <div class="cmp-bar-tools">
+        ${mob ? '' : `<div class="cmp-layouts" role="group" aria-label="面の配置">${LAYOUT_ORDER.map((lid) => `<button type="button" class="cmp-lay${lid === cfg.layout ? ' on' : ''}" data-layout="${lid}" title="${esc(LAYOUTS[lid].label)}" aria-label="${esc(LAYOUTS[lid].label)}" aria-pressed="${lid === cfg.layout}">${layoutIcon(lid)}</button>`).join('')}</div>`}
+        <button type="button" class="cmp-btn" data-act="settings" aria-haspopup="true" aria-expanded="false">表示</button>
+        ${mob ? `<button type="button" class="cmp-btn cmp-split${cfg.m.split ? ' on' : ''}" data-act="split" aria-pressed="${cfg.m.split}" title="上下に分割">${splitIcon()}<span>分割</span></button>` : ''}
+      </div>
+      <div class="cmp-settings" id="cmp-settings" hidden>${settingsHtml()}</div>`;
+  }
+  function layoutIcon(lid) {
+    const L = LAYOUTS[lid];
+    const cells = [];
+    const W = 18, H = 14;
+    const names = [...new Set(L.areas.flat())];
+    for (const n of names) {
+      let r0 = 99, r1 = -1, c0 = 99, c1 = -1;
+      L.areas.forEach((row, ri) => row.forEach((a, ci) => { if (a === n) { r0 = Math.min(r0, ri); r1 = Math.max(r1, ri); c0 = Math.min(c0, ci); c1 = Math.max(c1, ci); } }));
+      const cw = W / L.cols, rh = H / L.rows;
+      cells.push(`<rect x="${(c0 * cw + 1).toFixed(1)}" y="${(r0 * rh + 1).toFixed(1)}" width="${((c1 - c0 + 1) * cw - 2).toFixed(1)}" height="${((r1 - r0 + 1) * rh - 2).toFixed(1)}" rx="1"/>`);
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" width="22" height="17" aria-hidden="true">${cells.join('')}</svg>`;
+  }
+  function splitIcon() {
+    return '<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><rect x="1" y="1" width="12" height="5" rx="1"/><rect x="1" y="8" width="12" height="5" rx="1"/></svg>';
+  }
+  function settingsHtml() {
+    const full = cfg.trs.length >= CD.MAX_TRANSLATIONS;
+    return `
+      <fieldset><legend>本文に並べる訳（最大${CD.MAX_TRANSLATIONS}つ）</legend>
+        ${CD.TRANSLATIONS.map((t) => { const on = cfg.trs.includes(t.code); return `<label><input type="checkbox" name="cmp-tr" value="${t.code}"${on ? ' checked' : ''}${!on && full ? ' disabled' : ''}> ${esc(t.label)}</label>`; }).join('')}
+        <p class="cmp-note">モバイルの本文は1訳ずつ（面の上端で切り替え）。</p>
+      </fieldset>
+      <fieldset><legend>本文の並べ方</legend>
+        <label><input type="radio" name="cmp-tl" value="stack"${cfg.textLayout === 'stack' ? ' checked' : ''}> 段組（節ごとにギリシャ語→訳）</label>
+        <label><input type="radio" name="cmp-tl" value="columns"${cfg.textLayout === 'columns' ? ' checked' : ''}> 列並び（ギリシャ語と各訳を横の列に）</label>
+      </fieldset>
+      <fieldset><legend>本文の文字サイズ</legend>
+        ${['小', '中', '大'].map((l, i) => `<label><input type="radio" name="cmp-fs" value="${i}"${cfg.font === i ? ' checked' : ''}> ${l}</label>`).join('')}
+      </fieldset>
+      <fieldset><legend>辞書に出す語</legend>
+        <label><input type="radio" name="cmp-df" value="all"${cfg.dictFilter === 'all' ? ' checked' : ''}> 全トークン</label>
+        <label><input type="radio" name="cmp-df" value="assigned"${cfg.dictFilter === 'assigned' ? ' checked' : ''}> 語義の割り当て済みの語だけ</label>
+      </fieldset>`;
+  }
+
+  /* ───────── 面の組み立て ───────── */
+  function renderLayout() {
+    const gen = ++S.gen;
+    main.innerHTML = '';
+    main.className = 'cmp-main' + (isMobile() ? ' is-mobile' + (cfg.m.split ? ' is-split' : '') : '');
+    root.classList.toggle('cmp-fs-0', cfg.font === 0);
+    root.classList.toggle('cmp-fs-2', cfg.font === 2);
+    const units = visibleUnits();
+    if (isMobile()) {
+      main.style.gridTemplateColumns = '';
+      main.style.gridTemplateRows = cfg.m.split ? '1fr 1fr' : '1fr';
+      main.style.gridTemplateAreas = cfg.m.split ? '"a" "b"' : '"a"';
+      units.forEach((u, i) => main.appendChild(buildPane(u, 'ab'[i], i, gen)));
+      renderMobileNav();
+      return;
+    }
+    $('#cmp-mnav').innerHTML = '';
+    const L = LAYOUTS[cfg.layout];
+    const { cols, rows } = sizesFor(cfg.layout);
+    /* 区切り（ドラッグで動かす）を列・行のトラックとして挟む */
+    const gutterPx = '6px';
+    main.style.gridTemplateColumns = cols.map((f) => `minmax(0, ${f}fr)`).join(` ${gutterPx} `);
+    main.style.gridTemplateRows = rows.map((f) => `minmax(0, ${f}fr)`).join(` ${gutterPx} `);
+    const grid = [];
+    for (let ri = 0; ri < L.rows; ri++) {
+      const line = [];
+      for (let ci = 0; ci < L.cols; ci++) {
+        line.push(L.areas[ri][ci]);
+        if (ci < L.cols - 1) line.push(L.areas[ri][ci] === L.areas[ri][ci + 1] ? L.areas[ri][ci] : `v${ci}r${ri}`);
+      }
+      grid.push(line);
+      if (ri < L.rows - 1) {
+        const g = [];
+        for (let ci = 0; ci < L.cols; ci++) {
+          g.push(L.areas[ri][ci] === L.areas[ri + 1][ci] ? L.areas[ri][ci] : `h${ri}c${ci}`);
+          if (ci < L.cols - 1) {
+            const up = grid[grid.length - 1][g.length];
+            g.push(L.areas[ri][ci] === L.areas[ri + 1][ci] && L.areas[ri][ci + 1] === L.areas[ri][ci] ? L.areas[ri][ci] : (up.startsWith('v') ? '.' : '.'));
+          }
+        }
+        grid.push(g);
+      }
+    }
+    main.style.gridTemplateAreas = grid.map((l) => `"${l.join(' ')}"`).join(' ');
+    const names = [...new Set(L.areas.flat())];
+    names.forEach((n, i) => main.appendChild(buildPane(units[i], n, i, gen)));
+    const gutters = new Set(grid.flat().filter((n) => /^[vh]\d/.test(n)));
+    for (const g of gutters) {
+      const el = document.createElement('div');
+      el.className = 'cmp-gutter ' + (g[0] === 'v' ? 'is-v' : 'is-h');
+      el.style.gridArea = g;
+      el.dataset.idx = g[0] === 'v' ? g.slice(1, g.indexOf('r')) : g.slice(1, g.indexOf('c'));
+      el.setAttribute('role', 'separator');
+      el.setAttribute('aria-orientation', g[0] === 'v' ? 'vertical' : 'horizontal');
+      el.title = 'ドラッグで幅を調整';
+      main.appendChild(el);
+    }
+  }
+
+  function buildPane(unit, area, idx, gen) {
+    const pane = document.createElement('section');
+    pane.className = 'cmp-pane';
+    pane.style.gridArea = area;
+    pane.dataset.unit = unit;
+    pane.dataset.idx = String(idx);
+    const opts = UNITS.filter((u) => unitAvailable(u.id)).map((u) => `<option value="${u.id}"${u.id === unit ? ' selected' : ''}>${esc(u.label)}</option>`).join('');
+    const mob = isMobile();
+    const trSwitch = (mob && unit === 'text')
+      ? `<select class="cmp-mtr" aria-label="本文の訳">${CD.TRANSLATIONS.map((t) => `<option value="${t.code}"${t.code === cfg.m.tr ? ' selected' : ''}>${esc(t.short)}</option>`).join('')}</select>` : '';
+    const close = (!mob && cfg.panes.length > 1) ? '<button type="button" class="cmp-x" data-act="close" aria-label="この面を閉じる" title="この面を閉じる">×</button>' : '';
+    pane.innerHTML = `<header class="cmp-pane-h"><select class="cmp-unit" aria-label="この面の表示">${opts}</select>${trSwitch}${close}</header><div class="cmp-body" tabindex="-1"></div>`;
+    const body = $('.cmp-body', pane);
+    renderUnit(unit, body, gen);
+    return pane;
+  }
+
+  /* ───────── 表示単位の描画 ───────── */
+  async function renderUnit(unit, body, gen) {
+    body.innerHTML = '<p class="cmp-loading">読み込み中…</p>';
+    try {
+      if (unit === 'text') await renderText(body, gen, true, isMobile() ? [cfg.m.tr] : cfg.trs);
+      else if (unit === 'greek') await renderText(body, gen, true, []);
+      else if (unit.startsWith('tr:')) await renderText(body, gen, false, [unit.slice(3)]);
+      else if (unit === 'dict') await renderDict(body, gen);
+      else if (unit === 'fathers') renderFathers(body);
+      else if (unit === 'wo') renderWordOrder(body);
+      else if (unit === 'da') await renderDA(body, gen);
+      else if (unit === 'role') await renderRole(body, gen);
+    } catch (e) {
+      if (gen === S.gen) body.innerHTML = '<p class="cmp-empty">この面を表示できませんでした。</p>';
+      console.error(e);
+    }
+    if (gen === S.gen) applyHighlights();
+  }
+
+  const versesTokens = (v) => S.range.filter((t) => Number(t.verse) === v);
+  function verseRep(v) {
+    const words = versesTokens(v);
+    const verse = buildVerse(S.ref.book, S.ref.ch, String(v), words);
+    return { words, rep: buildRepresentation({ kind: 'wordOrder' }, verse, getAnalysis(verse)) };
+  }
+  function greekHtml(v) {
+    const { words, rep } = verseRep(v);
+    if (!words.length) return '<span class="cmp-missing">（この節の原語データはありません）</span>';
+    return GreekTextRenderer.renderBodyColumn(rep, words);
+  }
+
+  /* 本文・ギリシャ語のみ・訳のみ（withGreek と訳コードの組で切り替え） */
+  async function renderText(body, gen, withGreek, codes) {
+    const trs = await Promise.all(codes.map((c) => getJson(trUrl(c, S.ref.book, S.ref.ch))));
+    if (gen !== S.gen) return;
+    const trText = (i, v) => { const d = trs[i]; const t = d && d.verses ? d.verses[String(v)] : null; return t == null ? null : String(t); };
+    const trCell = (i, v) => { const t = trText(i, v); return t == null ? '<span class="cmp-missing">（この訳にこの節はありません）</span>' : esc(t); };
+    body.classList.add('cmp-textlike');
+    const columns = !isMobile() && cfg.textLayout === 'columns' && (withGreek ? 1 : 0) + codes.length > 1;
+    if (columns) {
+      const heads = [...(withGreek ? ['ギリシャ語'] : []), ...codes.map((c) => TR_BY_CODE[c].short)];
+      const n = heads.length;
+      let h = `<div class="cmp-cols" style="grid-template-columns: 2.5em repeat(${n}, minmax(0, 1fr));"><div class="cmp-col-h"></div>${heads.map((x) => `<div class="cmp-col-h">${esc(x)}</div>`).join('')}`;
+      for (const v of S.verses) {
+        h += `<button type="button" class="cmp-vh cmp-cell" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button>`;
+        if (withGreek) h += `<div class="cmp-cell cmp-gk" data-v="${v}">${greekHtml(v)}</div>`;
+        codes.forEach((c, i) => { h += `<div class="cmp-cell cmp-tr" data-v="${v}" data-code="${c}">${trCell(i, v)}</div>`; });
+      }
+      body.innerHTML = h + '</div>';
+      return;
+    }
+    let h = '';
+    for (const v of S.verses) {
+      h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
+      if (withGreek) h += `<div class="cmp-gk" data-v="${v}">${greekHtml(v)}</div>`;
+      codes.forEach((c, i) => {
+        h += `<div class="cmp-tr" data-v="${v}" data-code="${c}">${codes.length > 1 || withGreek ? `<span class="cmp-tr-tag">${esc(TR_BY_CODE[c].short)}</span>` : ''}${trCell(i, v)}</div>`;
+      });
+      h += '</div></section>';
+    }
+    body.innerHTML = h;
+  }
+
+  /* 語順で読む：リーダーの語順チップ（WordOrderRenderer._wlvChipsHTML）を節ごとに */
+  function renderWordOrder(body) {
+    let h = '<div class="cmp-wo">';
+    for (const v of S.verses) {
+      const { words, rep } = verseRep(v);
+      h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
+      h += words.length ? `<div class="wlv-flow-stream">${WordOrderRenderer._wlvChipsHTML(rep.chips, { stopPropagation: false, showOnboardingAnchor: false })}</div>` : '<span class="cmp-missing">（この節の原語データはありません）</span>';
+      h += '</div></section>';
+    }
+    body.innerHTML = h + '</div>';
+  }
+
+  /* 文の構造で読む：リーダーの renderDAReadingView に範囲のトークンを渡す（リーダーの StudyPanel と同じ再利用） */
+  async function renderDA(body, gen) {
+    const sd = await _loadSrChapter(S.ref.book, S.ref.ch);
+    if (gen !== S.gen) return;
+    if (!sd) { body.innerHTML = '<p class="cmp-empty">この章の構文データがありません。</p>'; return; }
+    body.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'cmp-da';
+    body.appendChild(box);
+    renderDAReadingView(box, sd, S.range);
+  }
+
+  /* 語の役割で読む：リーダーの _renderRoleReadingView で章を描き、範囲外の文を隠す（文は節の途中で切れることがあるので、
+     範囲に掛かる文は残す）。公開可の箇所でだけ選択肢に出る（unitAvailable） */
+  async function renderRole(body, gen) {
+    await window._rkAvailPromise;
+    const sd = await _loadSrChapter(S.ref.book, S.ref.ch);
+    if (gen !== S.gen) return;
+    body.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'cmp-role';
+    body.appendChild(box);
+    const starts = sd && Array.isArray(sd.sentences) ? sd.sentences.map((s) => verseOfRef(s.ref)) : [];
+    const hideOut = () => {
+      box.querySelectorAll('section.sd-sentence').forEach((sec, i) => {
+        if (sec.dataset.cmpChecked) return;
+        sec.dataset.cmpChecked = '1';
+        const st = starts[i], en = i + 1 < starts.length ? starts[i + 1] : Infinity;
+        sec.dataset.vs = String(st);
+        sec.dataset.ve = String(en);
+        if (!(st <= S.ref.to && en >= S.ref.from)) sec.hidden = true;
+      });
+      applyHighlights();
+    };
+    new MutationObserver(hideOut).observe(box, { childList: true, subtree: true });
+    await _renderRoleReadingView(box, sd, S.tokens);
+    hideOut();
+  }
+  function verseOfRef(ref) { const m = String(ref || '').match(/:(\d+)/); return m ? Number(m[1]) : NaN; }
+
+  /* 使徒教父：器のみ（データ取得の処理は作らない。Phase C で差し込む） */
+  function renderFathers(body) {
+    body.innerHTML = '<div class="cmp-fathers"><h3>使徒教父</h3><p class="cmp-empty">データ準備中</p></div>';
+  }
+
+  /* 辞書（NTSJA）：選択節（未選択なら範囲の先頭節）のトークンを本文順にカード化 */
+  async function renderDict(body, gen) {
+    const v = S.selVerse != null ? S.selVerse : S.verses[0];
+    const toks = versesTokens(v);
+    const [senseMap, alias, proper] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.proper()]);
+    await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
+    if (gen !== S.gen) return;
+    S.dictVerse = v;
+    const cards = CD.buildCards(toks, {
+      senseMap, alias, properNouns: proper,
+      lemmaOf: (s) => _lemmaDone.get(s) || null,
+      morphTextOf: (t) => CD.morphLabelJa(t, typeof decodeMorph === 'function' ? decodeMorph(t) : null),
+    });
+    const shown = cfg.dictFilter === 'assigned' ? cards.filter((c) => c.kind === 'sense') : cards;
+    const nAssigned = cards.filter((c) => c.kind === 'sense').length;
+    const bk = bookList().find((b) => b.key === S.ref.book);
+    let h = `<div class="cmp-dict-h"><span class="cmp-dict-ref">${esc(bk ? bk.name : S.ref.book)} ${S.ref.ch}:${v}</span><span class="cmp-dict-n">${cards.length}語（語義の割り当て ${nAssigned}）</span>
+      <span class="cmp-dict-f" role="group" aria-label="辞書に出す語"><button type="button" data-df="all" class="${cfg.dictFilter === 'all' ? 'on' : ''}" aria-pressed="${cfg.dictFilter === 'all'}">全トークン</button><button type="button" data-df="assigned" class="${cfg.dictFilter === 'assigned' ? 'on' : ''}" aria-pressed="${cfg.dictFilter === 'assigned'}">割り当て済みだけ</button></span></div><ol class="cmp-cards">`;
+    for (const c of shown) h += cardHtml(c);
+    h += '</ol>';
+    if (!shown.length) h += '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>';
+    body.innerHTML = h;
+  }
+  function cardHtml(c) {
+    const link = c.linkStrong ? `<a class="cmp-wordlink" href="/ja/word/${esc(c.linkStrong)}/" target="_blank" rel="noopener">語ページへ</a>` : '';
+    let sense;
+    if (c.kind === 'sense') {
+      sense = `<div class="cmp-sense"><span class="cmp-badge" title="NTSJA で語義が割り当て済み">語義 ${esc(c.sense.id)}</span><b class="cmp-sense-l">${esc(c.sense.label)}</b><p class="cmp-sense-d">${esc(c.sense.def)}</p></div>`;
+    } else if (c.kind === 'proper') {
+      sense = `<div class="cmp-fb"><span class="cmp-badge is-fb">固有名詞</span>${c.proper && c.proper.length ? c.proper.map((x) => `<span class="cmp-fb-id">${esc(x)}</span>`).join('') : ''}<span class="cmp-fb-g">${esc(c.gloss)}</span></div>`;
+    } else {
+      sense = `<div class="cmp-fb"><span class="cmp-badge is-fb">語義の割り当てなし</span><span class="cmp-fb-g">${esc(c.gloss)}</span></div>`;
+    }
+    return `<li class="cmp-card is-${c.kind}" data-vid="${esc(c.vid)}" data-token-card="${esc(c.tokenId)}">
+      <button type="button" class="cmp-card-h" aria-expanded="false"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-card-sum">${esc(c.kind === 'sense' ? c.sense.label : c.gloss)}</span></button>
+      <div class="cmp-card-b"><dl class="cmp-card-m"><dt>見出し語</dt><dd><span class="cmp-gk-l">${esc(c.lemma)}</span>（${esc(c.strong)}）</dd>${c.morphText ? `<dt>形態</dt><dd>${esc(c.morphText)}</dd>` : ''}</dl>${sense}${link}</div></li>`;
+  }
+
+  /* ───────── 選択とハイライト ───────── */
+  function selectToken(vid, { fromDict = false } = {}) {
+    const t = S.byVid.get(vid);
+    if (!t) return;
+    S.selVid = vid;
+    S.selVerse = Number(t.verse);
+    syncDict({ scroll: !fromDict });
+    applyHighlights();
+  }
+  function selectVerse(v) {
+    if (!S.verses.includes(v)) return;
+    S.selVid = null;
+    S.selVerse = v;
+    syncDict({ scroll: false });
+    applyHighlights();
+  }
+  /* 辞書の面：選択節が替わったら差し替え、選択トークンのカードを表示位置に出して展開する */
+  async function syncDict({ scroll }) {
+    const bodies = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body')];
+    for (const body of bodies) {
+      if (S.dictVerse !== S.selVerse || !body.querySelector('.cmp-cards')) await renderDict(body, S.gen);
+      applyHighlights();
+      if (scroll && S.selVid) {
+        const card = body.querySelector(`.cmp-card[data-vid="${CSS.escape(S.selVid)}"]`);
+        if (card) {
+          const br = body.getBoundingClientRect(), cr = card.getBoundingClientRect();
+          body.scrollTop += (cr.top - br.top) - 8;
+        }
+      }
+    }
+  }
+  function applyHighlights() {
+    const t = S.selVid ? S.byVid.get(S.selVid) : null;
+    const tid = t ? String(Number(t.tokenId)) : null;
+    main.querySelectorAll('.cmp-sel').forEach((el) => el.classList.remove('cmp-sel'));
+    main.querySelectorAll('.cmp-vsel').forEach((el) => el.classList.remove('cmp-vsel'));
+    if (tid) main.querySelectorAll(`[data-token-id="${tid}"]`).forEach((el) => el.classList.add('cmp-sel'));
+    if (S.selVerse != null) {
+      main.querySelectorAll(`.cmp-tr[data-v="${S.selVerse}"], .cmp-vh[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));
+      main.querySelectorAll('.cmp-role section.sd-sentence[data-vs]').forEach((sec) => {
+        if (Number(sec.dataset.vs) <= S.selVerse && Number(sec.dataset.ve) >= S.selVerse) sec.classList.add('cmp-vsel');
+      });
+    }
+    main.querySelectorAll('.cmp-card').forEach((card) => {
+      const open = !!S.selVid && card.dataset.vid === S.selVid;
+      card.classList.toggle('is-open', open);
+      card.classList.toggle('cmp-sel', open);
+      const btn = card.querySelector('.cmp-card-h');
+      if (btn) btn.setAttribute('aria-expanded', String(open));
+    });
+  }
+
+  /* 面の中のクリック：リーダー部品の既定の動作（StudyPanel を開く等）は捕捉段階で止め、この画面の選択に置き換える */
+  main.addEventListener('click', (e) => {
+    const pane = e.target.closest('.cmp-pane');
+    if (!pane) return;
+    if (e.target.closest('a, select, .cmp-pane-h')) {
+      const x = e.target.closest('[data-act="close"]');
+      if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); }
+      return;
+    }
+    const df = e.target.closest('[data-df]');
+    if (df) { e.stopPropagation(); setConfig({ dictFilter: df.dataset.df }, { rerender: 'dict' }); return; }
+    const card = e.target.closest('.cmp-card');
+    if (card) {
+      e.stopPropagation();
+      if (e.target.closest('.cmp-card-h')) {
+        if (S.selVid === card.dataset.vid) { S.selVid = null; applyHighlights(); }
+        else selectToken(card.dataset.vid, { fromDict: true });
+      }
+      return;
+    }
+    const tok = e.target.closest('[data-token-id]');
+    if (tok) {
+      e.stopPropagation(); e.preventDefault();
+      const t = S.byTid.get(String(Number(tok.dataset.tokenId)));
+      if (t) selectToken(t.verseId);
+      return;
+    }
+    const vh = e.target.closest('.cmp-vh, .da-ref');
+    if (vh) {
+      e.stopPropagation(); e.preventDefault();
+      const v = Number(vh.dataset.v || vh.textContent.trim());
+      if (Number.isFinite(v)) selectVerse(v);
+      return;
+    }
+    const tr = e.target.closest('.cmp-tr[data-v]');
+    if (tr) { e.stopPropagation(); selectVerse(Number(tr.dataset.v)); return; }
+    const sec = e.target.closest('.cmp-role section.sd-sentence');
+    if (sec) {
+      e.stopPropagation(); e.preventDefault();
+      const v = Math.max(Number(sec.dataset.vs), S.ref.from);
+      if (Number.isFinite(v)) selectVerse(Math.min(v, S.ref.to));
+      return;
+    }
+    /* 面の中のそれ以外の操作（リーダー部品の内部ハンドラ）は止める */
+    if (e.target.closest('.cmp-body')) e.stopPropagation();
+  }, true);
+
+  main.addEventListener('change', (e) => {
+    const pane = e.target.closest('.cmp-pane');
+    if (!pane) return;
+    if (e.target.matches('.cmp-unit')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
+    else if (e.target.matches('.cmp-mtr')) setConfig({ m: Object.assign({}, cfg.m, { tr: e.target.value }) }, { rerender: 'text' });
+  });
+
+  /* 面の表示単位を替える。同じ単位を2面に置かない（別の面で選んだら入れ替わる） */
+  function setPaneUnit(idx, unit) {
+    if (isMobile()) {
+      const m = Object.assign({}, cfg.m);
+      if (idx === 0) { if (unit === m.lower) m.lower = m.lane; m.lane = unit; }
+      else { if (unit === m.lane) m.lane = m.lower; m.lower = unit; }
+      setConfig({ m }, { rerender: 'all' });
+      return;
+    }
+    const panes = visibleUnits();
+    const j = panes.indexOf(unit);
+    if (j >= 0 && j !== idx) panes[j] = panes[idx];
+    panes[idx] = unit;
+    setConfig({ panes }, { rerender: 'all' });
+  }
+  /* 面を閉じる（非表示）：残りの単位の順を保って、面の少ない配置へ */
+  function closePane(idx) {
+    const panes = visibleUnits().filter((_, i) => i !== idx);
+    const layout = panes.length >= 3 ? (cfg.layout === '4' ? 'L2R1' : '3h') : panes.length === 2 ? '2h' : '1';
+    setConfig({ layout, panes: panes.slice(0, paneCount(layout)) }, { rerender: 'all' });
+  }
+  function setLayout(lid) {
+    if (!LAYOUTS[lid]) return;
+    setConfig({ layout: lid, panes: normalizePanes(visibleUnits(), paneCount(lid)) }, { rerender: 'all' });
+  }
+
+  function setConfig(patch, { rerender } = {}) {
+    cfg = Object.assign({}, cfg, patch);
+    saveConfig();
+    if (rerender === 'all') { renderBar(); renderLayout(); }
+    else if (rerender) rerenderUnits(rerender);
+  }
+  function rerenderUnits(kind) {
+    const match = (u) => (kind === 'text' ? (u === 'text' || u === 'greek' || u.startsWith('tr:')) : u === kind);
+    document.querySelectorAll('.cmp-pane').forEach((pane) => {
+      if (match(pane.dataset.unit)) renderUnit(pane.dataset.unit, $('.cmp-body', pane), S.gen);
+    });
+  }
+
+  /* ───────── 箇所バーの操作 ───────── */
+  const bar = $('#cmp-bar');
+  bar.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act], [data-layout]');
+    if (!b) return;
+    if (b.dataset.layout) { setLayout(b.dataset.layout); return; }
+    const act = b.dataset.act;
+    if (act === 'prev' || act === 'next') shift(act === 'next' ? 1 : -1);
+    else if (act === 'settings') {
+      const p = $('#cmp-settings');
+      p.hidden = !p.hidden;
+      b.setAttribute('aria-expanded', String(!p.hidden));
+    } else if (act === 'split') setConfig({ m: Object.assign({}, cfg.m, { split: !cfg.m.split }) }, { rerender: 'all' });
+  });
+  bar.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.id === 'cmp-book') navigate({ book: t.value, ch: 1, from: 1, to: Infinity });
+    else if (t.id === 'cmp-ch') navigate({ book: S.ref.book, ch: Number(t.value), from: 1, to: Infinity });
+    else if (t.id === 'cmp-vf') { const f = Number(t.value); navigate({ book: S.ref.book, ch: S.ref.ch, from: f, to: Math.max(f, S.ref.to) }); }
+    else if (t.id === 'cmp-vt') { const to = Number(t.value); navigate({ book: S.ref.book, ch: S.ref.ch, from: Math.min(S.ref.from, to), to }); }
+    else if (t.name === 'cmp-tr') {
+      const on = [...bar.querySelectorAll('input[name="cmp-tr"]:checked')].map((x) => x.value);
+      if (!on.length) { t.checked = true; return; } /* 最低1訳 */
+      const trs = CD.TR_CODES.filter((c) => on.includes(c)).slice(0, CD.MAX_TRANSLATIONS);
+      setConfig({ trs }, { rerender: 'text' });
+      $('#cmp-settings').innerHTML = settingsHtml();
+    } else if (t.name === 'cmp-tl') setConfig({ textLayout: t.value }, { rerender: 'text' });
+    else if (t.name === 'cmp-fs') { setConfig({ font: Number(t.value) }); applyFont(); }
+    else if (t.name === 'cmp-df') setConfig({ dictFilter: t.value }, { rerender: 'dict' });
+  });
+  function applyFont() {
+    root.classList.toggle('cmp-fs-0', cfg.font === 0);
+    root.classList.toggle('cmp-fs-2', cfg.font === 2);
+  }
+  document.addEventListener('click', (e) => {
+    const p = $('#cmp-settings');
+    if (p && !p.hidden && !e.target.closest('#cmp-settings, [data-act="settings"]')) {
+      p.hidden = true;
+      const b = bar.querySelector('[data-act="settings"]');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  async function shift(dir) {
+    const bk = bookList().find((b) => b.key === S.ref.book);
+    const last = S.chapterVerses[S.chapterVerses.length - 1];
+    const n = CD.shiftRange(S.ref, dir, last, bk ? bk.chapters : 1);
+    if (!n) return;
+    if (n.fromEnd) {
+      const toks = await getJson(chapterUrl(n.book, n.ch));
+      const vs = CD.verseNumbers(toks);
+      const lv = vs[vs.length - 1] || 1;
+      const len = -n.from;
+      navigate({ book: n.book, ch: n.ch, from: Math.max(1, lv - len + 1), to: lv });
+      return;
+    }
+    navigate(n);
+  }
+
+  /* ───────── モバイルの下部ナビ（レーン選択専用：本文・辞書・教父） ───────── */
+  function renderMobileNav() {
+    const nav = $('#cmp-mnav');
+    const up = visibleUnits()[0];
+    nav.innerHTML = MOBILE_NAV.map((u) => `<button type="button" data-lane="${u}" class="${u === up ? 'on' : ''}" aria-pressed="${u === up}">${SHORT_LABEL[u]}</button>`).join('');
+  }
+  $('#cmp-mnav').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-lane]');
+    if (!b) return;
+    /* 下段の選択（m.lower）はそのまま。上段と同じになったときだけ visibleUnits が既定（辞書、上段が辞書なら本文）を出す */
+    setConfig({ m: Object.assign({}, cfg.m, { lane: b.dataset.lane }) }, { rerender: 'all' });
+  });
+
+  /* ───────── 区切りのドラッグ（比率は配置ごとに保存） ───────── */
+  main.addEventListener('pointerdown', (e) => {
+    const g = e.target.closest('.cmp-gutter');
+    if (!g) return;
+    e.preventDefault();
+    const vertical = g.classList.contains('is-v');
+    const k = Number(g.dataset.idx);
+    const sz = sizesFor(cfg.layout);
+    const arr = (vertical ? sz.cols : sz.rows).slice();
+    const rect = main.getBoundingClientRect();
+    const total = vertical ? rect.width : rect.height;
+    const start = vertical ? e.clientX : e.clientY;
+    const a0 = arr[k], b0 = arr[k + 1];
+    const sum = arr.reduce((x, y) => x + y, 0);
+    g.setPointerCapture(e.pointerId);
+    g.classList.add('dragging');
+    const move = (ev) => {
+      const d = ((vertical ? ev.clientX : ev.clientY) - start) / total * sum;
+      const min = 0.08 * sum;
+      const a = Math.min(Math.max(a0 + d, min), a0 + b0 - min);
+      arr[k] = a; arr[k + 1] = a0 + b0 - a;
+      const s = Object.assign({}, sz, vertical ? { cols: arr } : { rows: arr });
+      cfg.sizes = Object.assign({}, cfg.sizes, { [cfg.layout]: s });
+      if (vertical) main.style.gridTemplateColumns = arr.map((f) => `minmax(0, ${f}fr)`).join(' 6px ');
+      else main.style.gridTemplateRows = arr.map((f) => `minmax(0, ${f}fr)`).join(' 6px ');
+    };
+    const up = () => {
+      g.removeEventListener('pointermove', move);
+      g.removeEventListener('pointerup', up);
+      g.classList.remove('dragging');
+      saveConfig();
+    };
+    g.addEventListener('pointermove', move);
+    g.addEventListener('pointerup', up);
+  });
+
+  /* ───────── キーボード：左右で前後の語へ（努力目標） ───────── */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.target.closest('input, select, textarea') || !S.selVid) return;
+    const i = S.range.findIndex((t) => t.verseId === S.selVid);
+    const j = i + (e.key === 'ArrowRight' ? 1 : -1);
+    if (i < 0 || j < 0 || j >= S.range.length) return;
+    e.preventDefault();
+    selectToken(S.range[j].verseId);
+  });
+
+  /* ───────── 箇所の読み込み ───────── */
+  async function navigate(r) {
+    const tokens = await getJson(chapterUrl(r.book, r.ch));
+    if (!Array.isArray(tokens) || !tokens.length) { showError('この箇所の本文データを読み込めませんでした。'); return; }
+    S.tokens = tokens;
+    S.chapterVerses = CD.verseNumbers(tokens);
+    S.ref = CD.clampRange(r, S.chapterVerses);
+    S.range = tokens.filter((t) => { const v = Number(t.verse); return v >= S.ref.from && v <= S.ref.to; });
+    S.verses = S.chapterVerses.filter((v) => v >= S.ref.from && v <= S.ref.to);
+    S.byTid = new Map(tokens.map((t) => [String(Number(t.tokenId)), t]));
+    S.byVid = new Map(tokens.map((t) => [t.verseId, t]));
+    S.selVid = null;
+    S.selVerse = S.verses[0];
+    S.dictVerse = null;
+    /* リーダー部品が AppState.location を参照する箇所（語の役割で読む等）のために、この画面の中でだけ現在地を入れる */
+    try {
+      const sb = (typeof SB_BOOKS !== 'undefined') ? SB_BOOKS.nt.find((b) => b.key === S.ref.book) : null;
+      AppState.location.testament = 'nt';
+      AppState.location.book = sb || { key: S.ref.book };
+      AppState.location.chapter = S.ref.ch;
+    } catch (_) { /* 参照できなくても本文・辞書は出る */ }
+    const url = new URL(location.href);
+    url.searchParams.set('ref', CD.formatRef(S.ref));
+    history.replaceState(null, '', url.pathname + url.search);
+    const bk = bookList().find((b) => b.key === S.ref.book);
+    document.title = `比較表示：${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
+    await window._rkAvailPromise;
+    renderBar();
+    renderLayout();
+  }
+  function showError(msg) {
+    main.innerHTML = `<p class="cmp-empty">${esc(msg)}</p>`;
+  }
+
+  MOBILE_Q.addEventListener('change', () => { if (S.ref) { renderBar(); renderLayout(); } });
+
+  /* 起動 */
+  const qs = new URLSearchParams(location.search).get('ref');
+  const r0 = CD.parseRef(qs || 'ROM.1.1-7', bookList());
+  if (!r0) showError('箇所の指定が読み取れませんでした（例：?ref=ROM.1.1-7）。');
+  else navigate(r0);
+
+  /* 検証用の窓口（画面からは使わない） */
+  window.__compare = { state: S, get config() { return cfg; }, selectToken, selectVerse, visibleUnits };
+})();

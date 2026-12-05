@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 説教ビルダー：比較表示 Phase A（/build/compare、キュー #543）。
+     非公開（2026-12-05 本人指示）：公開側の画面からの導線は付けない。sitemap にも載せない。検索エンジンにも索引させない。 -->
+<meta name="robots" content="noindex, nofollow">
+<title>比較表示</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<style>
+/* 比較表示の画面。色・余白・角丸は tokens.css のトークンのみ。
+   画面全体は固定の高さ（箇所バー＋面＋モバイルの下部ナビ）で、各面が独立してスクロールする。 */
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text-main); font-family: var(--font-ui); overflow: hidden; }
+.cmp-root { height: 100%; display: flex; flex-direction: column; }
+
+/* 箇所バー */
+.cmp-bar { position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border-soft); background: var(--bg); }
+.cmp-bar-place, .cmp-bar-tools { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
+.cmp-bar select, .cmp-pane-h select { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-xs); min-height: 30px; }
+.cmp-dash, .cmp-unit-s { font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-btn { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 30px; cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-xs); }
+.cmp-btn:hover { background: var(--bg-panel); }
+.cmp-btn.on { background: var(--accent-light); border-color: var(--accent-mid); }
+.cmp-btn svg, .cmp-lay svg { fill: none; stroke: currentColor; stroke-width: 1.2; }
+.cmp-nav { font-size: var(--text-body); min-width: 30px; justify-content: center; }
+.cmp-layouts { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-s); overflow: hidden; }
+.cmp-lay { background: var(--bg); border: none; border-right: 1px solid var(--border-soft); padding: 4px 6px; cursor: pointer; color: var(--text-sub); display: inline-flex; }
+.cmp-lay:last-child { border-right: none; }
+.cmp-lay.on { background: var(--accent-light); color: var(--accent-dark); }
+.cmp-settings { position: absolute; right: var(--space-md); top: 100%; z-index: 20; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); width: min(360px, calc(100vw - 2 * var(--space-md))); max-height: 70vh; overflow: auto; font-size: var(--text-caption); }
+.cmp-settings fieldset { border: none; margin: 0 0 var(--space-sm); padding: 0; }
+.cmp-settings legend { font-weight: var(--weight-semibold); margin-bottom: var(--space-xs); padding: 0; }
+.cmp-settings label { display: block; padding: 2px 0; }
+.cmp-note { color: var(--text-sub); margin: var(--space-xs) 0 0; }
+
+/* 面 */
+.cmp-main { flex: 1; min-height: 0; display: grid; }
+.cmp-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--border-soft); background: var(--bg); }
+.cmp-pane-h { display: flex; align-items: center; gap: var(--space-xs); padding: 2px var(--space-xs); border-bottom: 1px solid var(--border-soft); background: var(--bg-panel); }
+.cmp-pane-h .cmp-unit { flex: 0 1 auto; max-width: 100%; border-color: transparent; background: transparent; font-weight: var(--weight-semibold); }
+.cmp-x { margin-left: auto; border: none; background: none; color: var(--text-sub); font-size: var(--text-body); cursor: pointer; padding: 0 var(--space-xs); line-height: 1; }
+.cmp-x:hover { color: var(--text-main); }
+.cmp-body { flex: 1; min-height: 0; overflow: auto; padding: var(--space-sm) var(--space-md) var(--space-xl); outline: none; }
+.cmp-gutter { background: var(--bg-panel); }
+.cmp-gutter.is-v { cursor: col-resize; }
+.cmp-gutter.is-h { cursor: row-resize; }
+.cmp-gutter:hover, .cmp-gutter.dragging { background: var(--accent-mid); }
+.cmp-loading, .cmp-empty { color: var(--text-sub); font-size: var(--text-caption); padding: var(--space-md) 0; }
+.cmp-missing { color: var(--text-sub); font-size: var(--text-caption); }
+
+/* 本文系（本文・ギリシャ語のみ・訳のみ）。文字サイズは3段階（cmp-fs-0／既定／cmp-fs-2） */
+.cmp-textlike { --cmp-gk: calc(var(--text-body-lg) * 1.05); --cmp-tr: var(--text-body); }
+.cmp-fs-0 .cmp-textlike { --cmp-gk: var(--text-body); --cmp-tr: var(--text-caption); }
+.cmp-fs-2 .cmp-textlike { --cmp-gk: calc(var(--text-body-lg) * 1.3); --cmp-tr: var(--text-body-lg); }
+.cmp-verse { display: flex; align-items: baseline; gap: var(--space-sm); padding: var(--space-xs) 0 var(--space-sm); border-bottom: 1px solid var(--border-soft); }
+.cmp-verse-b { flex: 1; min-width: 0; }
+.cmp-vh { flex: 0 0 auto; min-width: 1.8em; font: inherit; font-size: var(--text-caption); color: var(--text-sub); background: none; border: none; border-radius: var(--radius-s); padding: 2px; cursor: pointer; text-align: right; }
+.cmp-vh:hover { color: var(--accent-dark); }
+.cmp-vh.cmp-vsel { color: var(--accent-dark); font-weight: var(--weight-bold); background: var(--accent-light); }
+/* GreekTextRenderer の節番号（.v-num）は使わない（節見出しはこの画面の .cmp-vh） */
+.cmp-gk .v-num { display: none; }
+.cmp-gk .jp-section, .cmp-gk .jp-text { margin: 0; padding: 0; font: inherit; line-height: inherit; }
+.cmp-gk { font-family: var(--font-greek); font-size: var(--cmp-gk, var(--text-body-lg)); line-height: 1.9; }
+.cmp-tr { font-family: var(--font-prose); font-size: var(--cmp-tr, var(--text-body)); line-height: 1.8; margin-top: var(--space-xs); padding: 0 var(--space-xs); border-radius: var(--radius-s); cursor: pointer; }
+.cmp-tr.cmp-vsel { background: var(--highlight-light); }
+.cmp-tr-tag { font-family: var(--font-ui); font-size: var(--text-hint, var(--text-caption)); color: var(--text-sub); margin-right: var(--space-xs); }
+.cmp-cols { display: grid; gap: 0 var(--space-md); align-items: start; }
+.cmp-col-h { position: sticky; top: calc(-1 * var(--space-sm)); background: var(--bg); font-size: var(--text-caption); color: var(--text-sub); font-weight: var(--weight-semibold); padding: var(--space-xs) 0; border-bottom: 1px solid var(--border); z-index: 1; }
+.cmp-cell { padding: var(--space-xs) 0 var(--space-sm); border-bottom: 1px solid var(--border-soft); margin-top: 0; }
+.cmp-cols .cmp-vh { text-align: right; align-self: stretch; border-radius: 0; }
+
+/* 語の選択（全面共通）：ギリシャ語の語は語単位、訳・構造・役割は節単位 */
+.cmp-root .wlv-chip.cmp-sel { background: var(--accent-light); border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+.cmp-role section.sd-sentence.cmp-vsel { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* 辞書（NTSJA） */
+.cmp-dict-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--border); margin-bottom: var(--space-sm); }
+.cmp-dict-ref { font-weight: var(--weight-semibold); }
+.cmp-dict-n { font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-dict-f { margin-left: auto; display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-s); overflow: hidden; }
+.cmp-dict-f button { font: inherit; font-size: var(--text-caption); border: none; background: var(--bg); color: var(--text-sub); padding: 2px var(--space-sm); cursor: pointer; }
+.cmp-dict-f button.on { background: var(--accent-light); color: var(--accent-dark); }
+.cmp-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.cmp-card { border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg); }
+.cmp-card.is-sense { border-left: 3px solid var(--accent); }
+.cmp-card.is-plain, .cmp-card.is-proper { background: var(--bg-panel); }
+.cmp-card-h { width: 100%; display: flex; align-items: baseline; gap: var(--space-sm); font: inherit; text-align: left; background: none; border: none; padding: var(--space-xs) var(--space-sm); cursor: pointer; color: inherit; }
+.cmp-card-gk { font-family: var(--font-greek); font-size: var(--text-body-lg); }
+.cmp-card-sum { font-size: var(--text-caption); color: var(--text-main); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-card.is-plain .cmp-card-sum, .cmp-card.is-proper .cmp-card-sum { color: var(--text-sub); }
+.cmp-card-b { display: none; padding: 0 var(--space-sm) var(--space-sm); font-size: var(--text-caption); }
+.cmp-card.is-open .cmp-card-b { display: block; }
+.cmp-card.cmp-sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.cmp-card-m { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-sm); margin: 0 0 var(--space-xs); color: var(--text-sub); }
+.cmp-card-m dt { font-weight: var(--weight-medium); }
+.cmp-card-m dd { margin: 0; color: var(--text-main); }
+.cmp-gk-l { font-family: var(--font-greek); }
+.cmp-badge { display: inline-block; font-size: var(--text-hint, var(--text-caption)); padding: 0 var(--space-xs); border-radius: var(--radius-s); background: var(--accent-light); color: var(--accent-dark); margin-right: var(--space-xs); }
+.cmp-badge.is-fb { background: var(--bg-inset); color: var(--text-sub); }
+.cmp-sense-l { font-size: var(--text-body); }
+.cmp-sense-d { margin: var(--space-xs) 0 0; line-height: 1.7; }
+.cmp-fb { color: var(--text-sub); display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.cmp-fb-id { color: var(--text-main); }
+.cmp-wordlink { display: inline-block; margin-top: var(--space-xs); color: var(--link); font-size: var(--text-caption); }
+.cmp-fathers h3 { font-size: var(--text-body); margin: 0 0 var(--space-xs); }
+
+/* モバイル：下部ナビ（レーン選択専用）と上下分割 */
+.cmp-mnav { display: none; }
+.cmp-main.is-mobile + .cmp-mnav, .cmp-mnav:not(:empty) { display: flex; border-top: 1px solid var(--border); background: var(--bg); padding-bottom: env(safe-area-inset-bottom); }
+.cmp-mnav button { flex: 1; font: inherit; font-size: var(--text-caption); background: none; border: none; padding: var(--space-sm) 0; min-height: 48px; color: var(--text-sub); cursor: pointer; }
+.cmp-mnav button.on { color: var(--accent-dark); font-weight: var(--weight-semibold); box-shadow: inset 0 2px 0 var(--accent); }
+.cmp-split { margin-left: auto; }
+@media (max-width: 760px) {
+  .cmp-bar { padding: var(--space-xs) var(--space-sm); }
+  .cmp-bar-place { flex: 1 1 auto; flex-wrap: nowrap; }
+  #cmp-book { max-width: 7.5em; }
+  .cmp-bar select { padding: 2px 0; }
+  .cmp-unit-s { display: none; }
+  .cmp-bar-tools { flex: 0 0 auto; margin-left: auto; }
+  .cmp-body { padding: var(--space-xs) var(--space-sm) var(--space-lg); }
+  .cmp-pane { border-left: none; border-right: none; }
+}
+
+/* ───── リーダーの読書モード部品の見た目（index.html の <style> の該当規則の写し。比較表示の中だけに効く） ─────
+   語順チップ（.wlv-chip）・ギリシャ語の語（.gk-word）・動詞の視覚文法（.dp-*）・文の構造（.da-*）・語の役割（.role-*／.sd-*）。
+   値は index.html と同じ。リーダー側の規則を変えたときはここも揃える。 */
+.cmp-root .wlv-flow-stream { display: flex; flex-wrap: wrap; gap: var(--rhythm-micro); align-items: baseline; line-height: 2.6; }
+.cmp-root .wlv-chip { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-pill); cursor: pointer; transition: background var(--transition-fast); position: relative; border: 1px solid transparent; }
+.cmp-root .wlv-chip:hover { background: var(--accent-light); }
+.cmp-root .wlv-chip:active { background: var(--accent-mid); }
+.cmp-root .wlv-chip-ja { font-size: var(--text-body-lg); font-family: var(--font-prose); color: var(--text-main); line-height: 1.3; letter-spacing: -0.01em; }
+.cmp-root .wlv-phrase-sep { display: inline-block; width: 1px; height: 16px; background: rgba(0,0,0,0.07); margin: 0 var(--space-xs); vertical-align: middle; }
+.cmp-root .wlv-chip.wlv-chip-cont { padding-left: 0; padding-right: 0; }
+.cmp-root .wlv-chip.gk-word { display: inline; padding: 0.16em 0.01em; border: none; border-radius: 3px; font: inherit; color: inherit; letter-spacing: 0.01em; }
+.cmp-root .wlv-chip.gk-word:hover { background: var(--accent-light); }
+.cmp-root .wlv-chip.gk-word.cmp-sel { outline-offset: 0; }
+.cmp-root .wlv-chip .dp-word { display: inline; }
+.cmp-root .wlv-chip .dp-mood-imperative { background: var(--accent-light); border-radius: var(--radius-s); padding: 0 var(--space-xs); }
+.cmp-root .wlv-chip .dp-mood-indicative { background: rgba(0,0,0,0.05); border-radius: var(--radius-s); padding: 0 var(--space-xs); }
+.cmp-root .wlv-chip .dp-tense-present { text-decoration: underline; text-decoration-style: solid; text-underline-offset: 3px; }
+.cmp-root .wlv-chip .dp-tense-aorist { text-decoration-line: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+.cmp-root .wlv-chip .dp-tense-perfect { text-decoration-line: underline; text-decoration-style: wavy; text-underline-offset: 3px; }
+.cmp-root .wlv-chip .dp-voice-middle::after, .cmp-root .wlv-chip .dp-voice-passive::after { content: '*'; font-size: var(--text-caption); color: var(--highlight); opacity: var(--opacity-secondary); margin-left: var(--space-xs); vertical-align: super; }
+.cmp-root .sd-view { padding: var(--space-sm) 0 var(--space-xl); min-width: 0; overflow-x: auto; }
+.cmp-root .sd-empty { padding: var(--space-lg); color: var(--text-sub); font-size: var(--text-caption); }
+.cmp-root .sd-sentence { margin-bottom: var(--space-xl); padding-left: var(--space-sm); }
+.cmp-root .sd-sentence-ref { font-size: var(--text-caption); color: var(--text-sub); font-weight: 400; margin-bottom: var(--space-xs); letter-spacing: 0.02em; }
+.cmp-root .role-reading-view .role-svg { display: block; }
+.cmp-root .role-reading-view .role-svg text { font: 22px "GFS Didot","Palatino Linotype",Georgia,serif; fill: var(--text-main); }
+.cmp-root .role-reading-view .role-svg text.vnum { font-size: 17px; fill: var(--text-sub); font-weight: 400; letter-spacing: 0.02em; }
+.cmp-root .role-reading-view .role-svg .ul { stroke: var(--text-main); stroke-width: 1.8; }
+.cmp-root .role-reading-view .role-svg .e { stroke: var(--text-sub); stroke-width: 1.8; fill: none; }
+.cmp-root .da-view { width: 100%; padding: var(--space-xs) 0 var(--space-xl); box-sizing: border-box; }
+.cmp-root .da-sentence { width: 100%; padding: var(--space-md) 0 var(--space-lg); border-bottom: 1px solid var(--border-soft); box-sizing: border-box; display: flex; align-items: baseline; }
+.cmp-root .da-sentence .da-ref { flex-shrink: 0; min-width: 20px; text-align: right; margin-right: var(--space-md); margin-bottom: 0; cursor: pointer; }
+.cmp-root .da-body { flex: 1; min-width: 0; }
+.cmp-root .da-sentence:first-child { padding-top: 0; }
+.cmp-root .da-connector-row { display: flex; justify-content: flex-start; margin-bottom: var(--space-xs); }
+.cmp-root .da-connector-stream { display: flex; flex-wrap: wrap; gap: var(--rhythm-micro); align-items: baseline; line-height: 2.6; }
+.cmp-root .da-flow { gap: var(--rhythm-micro); align-items: baseline; line-height: 2.6; }
+.cmp-root .da-connector-row .wlv-chip { border-radius: var(--radius-s); }
+.cmp-root .da-connector-row .wlv-chip-ja { font-size: var(--text-body); font-weight: 600; }
+.cmp-root .da-empty { padding: var(--space-xl); color: var(--text-sub); text-align: center; }
+</style>
+</head>
+<body>
+<div class="cmp-root" id="cmp-root">
+  <header class="cmp-bar" id="cmp-bar" aria-label="箇所"></header>
+  <main class="cmp-main" id="cmp-main"></main>
+  <nav class="cmp-mnav" id="cmp-mnav" aria-label="レーン"></nav>
+</div>
+
+<!-- リーダーの描画部品（読み込むだけ。boot.js・モバイル画面・ガイド等の起動系は読み込まない） -->
+<script src="/assets/js/shared-ui.js"></script>
+<script src="/app/compare/compare-prelude.js"></script>
+<script src="/assets/js/i18n.js"></script>
+<script src="/assets/js/translit.js"></script>
+<script src="/assets/js/morph-decoder.js"></script>
+<script src="/core/syntax-analyzer.js"></script>
+<script src="/core/reading-context.js"></script>
+<script src="/core/phrase-analyzer.js"></script>
+<script src="/core/clause-analyzer.js"></script>
+<script src="/core/reading-projection.js"></script>
+<script src="/assets/data/reading-lexicon-data.js"></script>
+<script src="/assets/data/reading-semantic-data.js"></script>
+<script src="/assets/data/reading-ln-final-data.js"></script>
+<script src="/core/reading-lexicon.js"></script>
+<script src="/core/reading-engine.js"></script>
+<script src="/core/phrase-renderer.js"></script>
+<script src="/core/presentation-policy.js"></script>
+<script src="/core/flow-tree-adapter.js"></script>
+<script src="/core/rk-reading-adapter.js"></script>
+<script src="/core/role-reading-layout.js"></script>
+<script src="/core/role-reading-layout-l3s.js"></script>
+<script src="/core/role-reading-adapter.js"></script>
+<script src="/core/discourse-reading-renderer.js"></script>
+<script src="/app/state/book-data.js"></script>
+<script src="/app/state/app-state.js"></script>
+<script src="/app/loaders/data-loaders.js"></script>
+<script src="/app/loaders/chapter-loaders.js"></script>
+<script src="/app/renderers/phrase-renderers.js"></script>
+<script src="/app/renderers/word-renderers.js"></script>
+<script src="/app/renderers/role-renderers.js"></script>
+<script src="/app/renderers/column-renderers.js"></script>
+<script src="/app/ui/word-detail.js"></script>
+<script src="/app/ui/app-shell.js"></script>
+<script src="/app/ui/reading-support.js"></script>
+<!-- 比較表示 -->
+<script src="/app/compare/compare-data.js"></script>
+<script src="/app/compare/compare-page.js"></script>
+</body>
+</html>
