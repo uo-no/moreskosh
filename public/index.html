@@ -4198,6 +4198,24 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
 #word-list-view .study-panel-apparatus-note > summary::-webkit-details-marker {
     display: none;
 }
+/* #540: 押せる折りたたみだと分かるよう、語の読書メモ・スマホの節パネルと同じ「＋／−」の開閉印を右端に出す。
+   見出し（.wlv-pn-label）は display:block のため、float ではなく flex で同じ行の右端に置く。
+   関連する箇所（.rel-passages）は同じクラスを共有するが、#540 の対象外のため除外する。 */
+#word-list-view .study-panel-apparatus-note:not(.rel-passages) > summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-sm);
+}
+#word-list-view .study-panel-apparatus-note:not(.rel-passages) > summary::after {
+    content: '+';
+    flex-shrink: 0;
+    color: var(--text-sub);
+    font-size: var(--text-caption);
+}
+#word-list-view .study-panel-apparatus-note:not(.rel-passages)[open] > summary::after {
+    content: '−';
+}
 #word-list-view .study-panel-apparatus-note .wlv-pn-label {
     margin-bottom: var(--rhythm-medium-y);
 }
