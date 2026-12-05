@@ -234,6 +234,7 @@
   "ui.loading": "Cargando…",
   "ui.backToText": "Volver al texto",
   "ui.greekFetchFailed": "No se pudieron cargar los datos griegos, por lo que solo se muestra la traducción.",
+  "ui.offlineChapter": "Sin conexión no se puede abrir este capítulo, porque todavía no está guardado en este dispositivo. Conéctese y vuelva a abrirlo.",
   "ui.retry": "Volver a cargar",
   "ui.today": "Hoy",
   "ui.yesterday": "Ayer",

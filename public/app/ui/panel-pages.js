@@ -180,7 +180,10 @@ async function renderCurrentPage() {
         // 対象語優先順: ἠγάπησεν → οὕτως → （先頭カード）
     } catch (err) {
         if (renderToken !== _renderCurrentPageToken) return false;
-        document.getElementById('bible-text-area').innerHTML = `<p style="color:red">データが見つかりません。</p>`;
+        /* #553：オフラインで端末に無い章なら、接続が必要な旨（データが無いわけではない） */
+        document.getElementById('bible-text-area').innerHTML = (typeof _isOfflineNow === 'function' && _isOfflineNow())
+            ? _offlineChapterNoticeHTML()
+            : `<p style="color:red">データが見つかりません。</p>`;
         return false;
     } finally {
         /* 古いリクエストの完了では、新しい章のローディング表示を解除しない */

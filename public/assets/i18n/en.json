@@ -231,6 +231,7 @@
   "ui.loading": "Loading…",
   "ui.backToText": "Back to the text",
   "ui.greekFetchFailed": "Could not load the Greek data, so only the translation is shown.",
+  "ui.offlineChapter": "You are offline, so this chapter can't be opened. It hasn't been saved on this device yet. Please connect and open it again.",
   "ui.retry": "Reload",
   "ui.today": "Today",
   "ui.yesterday": "Yesterday",

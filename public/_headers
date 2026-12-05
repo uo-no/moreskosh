@@ -55,3 +55,7 @@
 /prep/sw.js
   Cache-Control: no-cache
   X-Robots-Tag: noindex, nofollow
+
+# オフライン化の土台（キュー #553）：ルートの Service Worker は毎回再検証させ、版を上げた sw.js がすぐ届くようにする。
+/sw.js
+  Cache-Control: no-cache
