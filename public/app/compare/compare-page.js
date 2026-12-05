@@ -7,6 +7,7 @@
  * 材料は既存資産だけ（新規データ生成・AI 生成なし）：
  *   本文 bible_data/nt、訳 translations/<CODE>、語義 assets/data/igsd（sense-map・lemmas・strong-alias）、
  *   著者別の語義分布 assets/data/igsd/sense-by-author.json（#548）、
+ *   語別の共起分布 assets/data/igsd/cooccurrence.json（#549。scripts/build-igsd-cooccurrence.cjs の生成物）、
  *   固有名詞 assets/data/proper-nouns、構造 assets/data/sr、役割の公開可否 assets/data/rk-availability.json。
  *   語順・構造・役割・ギリシャ語の描画は、リーダーの既存部品（buildRepresentation・WordOrderRenderer・
  *   GreekTextRenderer・renderDAReadingView・_renderRoleReadingView）をそのまま呼ぶ。リーダー側のコードは変えない。
@@ -36,6 +37,7 @@
     ...CD.TRANSLATIONS.map((t) => ({ id: 'tr:' + t.code, label: t.label + '（訳のみ）' })),
     { id: 'dict', label: '辞書（NTSJA）' },
     { id: 'author', label: '著者別の語義分布' },
+    { id: 'cooc', label: '語別の共起分布' },
     { id: 'wo', label: '語順で読む' },
     { id: 'da', label: '文の構造で読む' },
     { id: 'role', label: '語の役割で読む' },
@@ -138,6 +140,8 @@
     proper: () => getJson('/assets/data/proper-nouns/identifications.json').then((d) => (d && d.entries) || null),
     na28: () => getJson('/assets/data/na28-judgments.json'),
     byAuthor: () => getJson('/assets/data/igsd/sense-by-author.json'),
+    cooc: () => getJson('/assets/data/igsd/cooccurrence.json'),
+    index: () => getJson('/assets/data/igsd/index.json'),
     lemma: (strong) => getJson(`/assets/data/igsd/lemmas/${strong}.json`),
   };
   /* 取得済み lemma の同期参照（buildCards 用） */
@@ -329,6 +333,7 @@
       else if (unit.startsWith('tr:')) await renderText(body, gen, false, [unit.slice(3)]);
       else if (unit === 'dict') await renderDict(body, gen);
       else if (unit === 'author') await renderAuthor(body, gen);
+      else if (unit === 'cooc') await renderCooc(body, gen);
       else if (unit === 'wo') renderWordOrder(body);
       else if (unit === 'da') await renderDA(body, gen);
       else if (unit === 'role') await renderRole(body, gen);
@@ -492,6 +497,51 @@
     }
     body.innerHTML = h + '</ol>';
   }
+  /* 語別の共起分布（#549）：選択節（未選択なら範囲の先頭節）の語義の割り当て済みの語ごとに1行。
+     同じ文（編集句読点 . · ; で区切った近似）に一緒に出る内容語（名詞・動詞・形容詞）の上位8件を横棒＋件数で出す。
+     数は cooccurrence.json をそのまま出すだけ（並び替えの指標・解釈・評価の文は足さない）。
+     相手のラベルは igsd/index.json の語義ラベル（表示言語に追随）を全部並べる（どれか1つの語義に決めない）。 */
+  const COOC_TOP = 8;
+  const COOC_CLASSES = new Set(['noun', 'verb', 'adj']);
+  let _indexMap = null;
+  async function renderCooc(body, gen) {
+    const v = S.selVerse != null ? S.selVerse : S.verses[0];
+    const toks = versesTokens(v);
+    const [senseMap, alias, data, index] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.cooc(), dictData.index()]);
+    await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
+    if (gen !== S.gen) return;
+    body.dataset.v = String(v);
+    if (!data) { body.innerHTML = '<p class="cmp-empty">この面を表示できませんでした。</p>'; return; }
+    if (!_indexMap && index) _indexMap = CD.indexByStrong(index);
+    const lang = (window.I18N && window.I18N.lang) || 'ja';
+    const cards = CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
+      .filter((c) => c.kind === 'sense')
+      .map((c) => {
+        const t = S.byVid.get(c.vid);
+        const content = !!t && COOC_CLASSES.has(t.class);
+        return Object.assign(c, { content, cooc: content ? CD.coocFor(data, c.strong, { limit: COOC_TOP, indexMap: _indexMap, alias, lang }) : null });
+      });
+    const bk = bookList().find((b) => b.key === S.ref.book);
+    const n = (x) => Number(x).toLocaleString('ja-JP');
+    let h = `<div class="cmp-dict-h cmp-cooc-h"><span class="cmp-dict-ref">${esc(bk ? bk.name : S.ref.book)} ${S.ref.ch}:${v}</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（総用例は語ごとに表示）</span><span class="cmp-dict-n">単位：文（編集句読点 . · ; で区切る）・上位${COOC_TOP}件</span></div>`;
+    if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>'; return; }
+    h += '<ol class="cmp-acards">';
+    for (const c of cards) {
+      const head = `<button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span><span class="cmp-badge">${esc(c.strong)}</span>${c.cooc ? `<span class="cmp-acard-all">総用例 ${n(c.cooc.total)}</span>` : ''}</button>`;
+      let b;
+      if (!c.content) b = '<p class="cmp-cooc-none">集計の対象外の品詞です（共起は名詞・動詞・形容詞だけを数えています）。</p>';
+      else if (!c.cooc || !c.cooc.pairs.length) b = '<p class="cmp-cooc-none">同じ文に3回以上一緒に出る語はありません。</p>';
+      else {
+        const max = Math.max(1, ...c.cooc.pairs.map((p) => p.count));
+        b = `<ol class="cmp-adist cmp-cdist" aria-label="同じ文に一緒に出る語と文の数">${c.cooc.pairs.map((p) => {
+          const lab = p.labels.join('／');
+          return `<li class="cmp-adist-r" data-strong="${esc(p.strong)}"><span class="cmp-adist-l cmp-cdist-l"${lab ? ` title="${esc(lab)}"` : ''}><span class="cmp-gk-l">${esc(p.lemma)}</span>${lab ? `<span class="cmp-cdist-s">${esc(lab)}</span>` : ''}</span><span class="cmp-adist-bar"><span style="width:${(p.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(p.count)}</span></li>`;
+        }).join('')}</ol>`;
+      }
+      h += `<li class="cmp-acard cmp-ccard" data-vid="${esc(c.vid)}" data-strong="${esc(c.strong)}">${head}${b}</li>`;
+    }
+    body.innerHTML = h + '</ol>';
+  }
   /* 底本の違い（#545）：範囲内の違いを、データにある読みと本人の一言だけで出す。印なし（no_effect）は違いの提示のみ（評価ラベルを付けない） */
   async function renderNa28(body, gen) {
     const data = await dictData.na28();
@@ -542,10 +592,11 @@
   }
   /* 辞書の面：選択節が替わったら差し替え、選択トークンのカードを表示位置に出して展開する */
   async function syncDict({ scroll }) {
-    const bodies = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body, .cmp-pane[data-unit="author"] .cmp-body')];
+    const bodies = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body, .cmp-pane[data-unit="author"] .cmp-body, .cmp-pane[data-unit="cooc"] .cmp-body')];
     for (const body of bodies) {
-      const isAuthor = body.closest('.cmp-pane').dataset.unit === 'author';
-      if (isAuthor) { if (body.dataset.v !== String(S.selVerse)) await renderAuthor(body, S.gen); }
+      const unit = body.closest('.cmp-pane').dataset.unit;
+      if (unit === 'author') { if (body.dataset.v !== String(S.selVerse)) await renderAuthor(body, S.gen); }
+      else if (unit === 'cooc') { if (body.dataset.v !== String(S.selVerse)) await renderCooc(body, S.gen); }
       else if (S.dictVerse !== S.selVerse || !body.querySelector('.cmp-cards')) await renderDict(body, S.gen);
       applyHighlights();
       if (scroll && S.selVid) {

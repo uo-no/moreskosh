@@ -242,9 +242,38 @@
     return gs.map((g) => ({ id: g.id, label: g.label, count: Number(row[g.id] || 0) }));
   }
 
+  /* 語別の共起分布（#549）。data＝cooccurrence.json（キー＝bible_data の strong そのまま）。
+     相手のラベルは igsd/index.json の語義ラベル（表示言語に追随）。語義を1つに選ばず、その見出し語の語義ラベルを全部並べる（L-0）。 */
+  const LABEL_FIELD = { ja: 'label', en: 'label_en', es: 'label_es', sv: 'label_sv' };
+  function indexByStrong(index) {
+    const m = new Map();
+    for (const e of Array.isArray(index) ? index : []) {
+      for (const s of (Array.isArray(e.strongs) && e.strongs.length ? e.strongs : [e.strong])) if (!m.has(s)) m.set(s, e);
+    }
+    return m;
+  }
+  function senseLabelsOf(entry, lang) {
+    if (!entry || !Array.isArray(entry.senses)) return [];
+    const f = LABEL_FIELD[lang] || 'label';
+    const out = [];
+    for (const s of entry.senses) { const l = s[f] || s.label || ''; if (l && !out.includes(l)) out.push(l); }
+    return out;
+  }
+  function coocFor(data, strong, { limit = 8, indexMap = null, alias = null, lang = 'ja' } = {}) {
+    const ent = data && strong ? data[strong] : null;
+    if (!ent) return null;
+    const pairs = (ent.pairs || []).slice(0, limit).map(([s, n]) => {
+      const ie = indexMap ? (indexMap.get(s) || indexMap.get(canonicalStrong(s, alias))) : null;
+      const pe = data[s];
+      return { strong: s, count: Number(n), lemma: (pe && pe.lemma) || (ie && ie.lemma) || '', labels: senseLabelsOf(ie, lang) };
+    });
+    return { lemma: ent.lemma || '', total: Number(ent.total), pairs };
+  }
+
   const api = {
     parseNa28Loc, na28ForRange,
     authorOfBook, authorSummary, senseByAuthor,
+    indexByStrong, senseLabelsOf, coocFor,
     TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
     parseRef, formatRef, verseNumbers, clampRange, shiftRange,
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,

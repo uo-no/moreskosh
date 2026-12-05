@@ -17,6 +17,8 @@
  *   #545：底本の違い（SBLGNT／NA28）。566件・affects 61件の一言、MAT 6:25・HEB 2:9・JHN 10:29 の照合、印なしは評価ラベルなし
  *   #548：著者別の語義分布（辞書の直下の選択肢、ROM＝パウロ、δοῦλος 等の著者別件数が sense-by-author.json と一致）、
  *         タイトル「/prep：…」とホーム画面名「/prep」、ファビコンはこのページだけ build-icon.svg（リーダーは不変）
+ *   #549：語別の共起分布（著者別の語義分布の直下の選択肢、表示時だけ取得、ROM 1:1 の各行が cooccurrence.json と一致、
+ *         cooccurrence.json の数を bible_data から文単位で独立に数え直して照合、選択連動、保存構成の復元、モバイルの下段）
  *
  * 実行：node tests/browser/verify-compare-page.cjs
  */
@@ -451,6 +453,81 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|t
     const rh = await rp.evaluate(() => ({ t: document.title, icon: (document.querySelector('link[rel="icon"]') || {}).href || '' }));
     check('#548 リーダーのタイトル・ファビコンは変わらない', !rh.t.includes('/prep') && !rh.icon.includes('build-icon') && rh.icon.includes('favicon'), JSON.stringify(rh));
     await rd.close();
+  }
+
+  /* ───── #549：語別の共起分布 ───── */
+  {
+    const C = readJson('assets/data/igsd/cooccurrence.json');
+    const senseMap = readJson('assets/data/igsd/sense-map.json');
+    const index = readJson('assets/data/igsd/index.json');
+    const alias = readJson('assets/data/igsd/strong-alias.json').aliases;
+    const toks = readJson('bible_data/nt/ROM/1.json');
+    const CONTENT = new Set(['noun', 'verb', 'adj']);
+    /* 独立の数え直し（生成スクリプトとは別の実装）：NT 全章を globalIdx 順に並べ、after が . · ;（U+037E）で文を区切り、
+       書の切れ目でも区切る。同じ文に出た内容語（名詞・動詞・形容詞）の組を文ごとに1回数える */
+    const all = [];
+    const ntDir = path.join(PUB, 'bible_data/nt');
+    for (const b of fs.readdirSync(ntDir)) for (const f of fs.readdirSync(path.join(ntDir, b))) all.push(...JSON.parse(fs.readFileSync(path.join(ntDir, b, f), 'utf8')));
+    all.sort((x, y) => Number(x.globalIdx) - Number(y.globalIdx));
+    const sentences = [];
+    let cur = new Set(), bk = null;
+    for (const t of all) {
+      if (bk !== null && t.book !== bk) { sentences.push(cur); cur = new Set(); }
+      bk = t.book;
+      if (t.strong && CONTENT.has(t.class)) cur.add(t.strong);
+      if (['.', '·', ';'].includes(t.after)) { sentences.push(cur); cur = new Set(); }
+    }
+    sentences.push(cur);
+    const pairN = (a, b) => sentences.reduce((n, x) => n + (x.has(a) && x.has(b) ? 1 : 0), 0);
+    const totalN = (a) => all.filter((t) => t.strong === a && CONTENT.has(t.class)).length;
+    const badRe = [];
+    for (const st of ['G26', 'G1401', 'G2822', 'G4102', 'G3056']) {
+      const e = C[st];
+      if (!e || e.total !== totalN(st)) { badRe.push(`${st}:total`); continue; }
+      for (const [o, n] of e.pairs.slice(0, 8)) if (pairN(st, o) !== n) badRe.push(`${st}-${o}:${n}≠${pairN(st, o)}`);
+    }
+    check('#549 cooccurrence.json の総用例と上位8件を bible_data から文単位で独立に数え直して一致（ἀγάπη・δοῦλος・κλητός・πίστις・λόγος）', !badRe.length, badRe.join(',') || `ἀγάπη 総${C.G26.total}：${C.G26.pairs.slice(0, 6).map((p) => C[p[0]].lemma + ' ' + p[1]).join('・')}`);
+    check('#549 相手は件数順・最大30件・3件以上で、機能語（冠詞 G3588・接続詞 G2532）を含まない', Object.values(C).every((e) => e.pairs.length <= 30 && e.pairs.every((p, i) => p[1] >= 3 && (i === 0 || e.pairs[i - 1][1] >= p[1]))) && !C.G3588 && !Object.values(C).some((e) => e.pairs.some((p) => p[0] === 'G3588' || p[0] === 'G2532')), `収録 ${Object.keys(C).length}`);
+
+    const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7');
+    const opts = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-unit option', (os) => os.map((o) => o.value));
+    check('#549 面の選択肢で「語別の共起分布」が「著者別の語義分布」の直下', opts.indexOf('cooc') === opts.indexOf('author') + 1 && (await page.$eval('.cmp-unit option[value="cooc"]', (o) => o.textContent)) === '語別の共起分布', opts.join(','));
+    check('#549 既定の構成では共起データ・index.json を取得しない', !page.reqs.some((u) => u.includes('cooccurrence') || u.includes('igsd/index.json')), '');
+    await page.selectOption('.cmp-pane[data-idx="1"] .cmp-unit', 'cooc'); await settle(page);
+    check('#549 選ぶと取得して表示し、保存構成に入る', page.reqs.some((u) => u.includes('cooccurrence')) && (await page.evaluate(() => window.__compare.config.panes)).includes('cooc'), '');
+    const hd = await page.$eval('.cmp-pane[data-unit="cooc"] .cmp-cooc-h', (el) => el.textContent);
+    const v1 = toks.filter((t) => Number(t.verse) === 1);
+    const v1Assigned = v1.filter((t) => senseMap[t.verseId]);
+    check('#549 見出し：書・章節と割り当て件数', hd.includes('ローマ人への手紙 1:1') && hd.includes(`語義の割り当て ${v1Assigned.length}語`), hd);
+    const rows = await page.$$eval('.cmp-pane[data-unit="cooc"] .cmp-ccard', (cs) => cs.map((c) => ({ vid: c.dataset.vid, total: (c.querySelector('.cmp-acard-all') || {}).textContent || '', none: !!c.querySelector('.cmp-cooc-none'), pairs: [...c.querySelectorAll('.cmp-adist-r')].map((r) => [r.dataset.strong, Number(r.querySelector('.cmp-adist-n').textContent.replace(/,/g, '')), r.querySelector('.cmp-gk-l').textContent, (r.querySelector('.cmp-cdist-s') || {}).textContent || '']) })));
+    const idxBy = new Map();
+    for (const e of index) for (const st of (e.strongs && e.strongs.length ? e.strongs : [e.strong])) if (!idxBy.has(st)) idxBy.set(st, e);
+    const bad = [];
+    for (const r of rows) {
+      const t = v1.find((x) => x.verseId === r.vid);
+      const e = C[t.strong];
+      if (!CONTENT.has(t.class) || !e) { if (!r.none || r.pairs.length) bad.push(r.vid + ':none'); continue; }
+      if (r.total !== `総用例 ${e.total.toLocaleString('ja-JP')}`) bad.push(r.vid + ':total');
+      const exp = e.pairs.slice(0, 8).map(([o, n]) => { const ie = idxBy.get(o) || idxBy.get(alias[o]); return [o, n, C[o].lemma, ie ? [...new Set(ie.senses.map((x) => x.label))].join('／') : '']; });
+      if (JSON.stringify(exp) !== JSON.stringify(r.pairs)) bad.push(r.vid);
+    }
+    const doulos = rows.find((r) => r.vid === v1.find((t) => t.lemma === 'δοῦλος').verseId);
+    check('#549 ROM 1:1 の割り当て済みの語ごとに1行、上位8件の相手・件数・見出し語・語義ラベルが cooccurrence.json／index.json と一致（δοῦλος を含む）', rows.length === v1Assigned.length && !bad.length && doulos && doulos.pairs.length === 8, `行=${rows.length} 不一致=${bad.join(',') || 'なし'} δοῦλος=${doulos ? doulos.pairs.map((p) => p[2] + ' ' + p[1]).join('・') : 'なし'}`);
+    const t5 = toks.find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
+    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t5.tokenId)}"]`); await settle(page);
+    const s5 = await page.evaluate(() => ({ ref: document.querySelector('.cmp-cooc-h').textContent, sel: [...document.querySelectorAll('.cmp-ccard.cmp-sel')].map((c) => c.dataset.vid) }));
+    check('#549 本文の語の選択に連動（節の差し替え・該当行の選択）', s5.ref.includes('1:5') && s5.sel.join() === t5.verseId, JSON.stringify(s5));
+    check('#549 エラーなし', !page.errors.length, page.errors.join(' | '));
+    await ctx.close();
+    const r2 = await open(PC, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: JSON.stringify({ layout: '3h', panes: ['text', 'author', 'cooc'] }) } });
+    check('#549 保存構成（cooc 入り）を復元', JSON.stringify(await r2.page.evaluate(() => window.__compare.visibleUnits())) === '["text","author","cooc"]' && (await r2.page.$$('.cmp-ccard')).length > 0 && !r2.page.errors.length, r2.page.errors.join(' | '));
+    await r2.ctx.close();
+    /* モバイル：下部ナビには足さない（分割の下段では選べる） */
+    const m = await open(SP, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'text', split: true, lower: 'cooc', tr: 'JA1955' } }) } });
+    await settle(m.page);
+    const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), nav: [...document.querySelectorAll('#cmp-mnav button')].map((b) => b.textContent.trim()), rows: document.querySelectorAll('.cmp-pane[data-unit="cooc"] .cmp-ccard').length }));
+    check('#549 モバイルは下部ナビに項目を足さず、分割の下段で表示できる', JSON.stringify(mu.u) === '["text","cooc"]' && JSON.stringify(mu.nav) === '["本文","辞書"]' && mu.rows > 0 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
+    await m.ctx.close();
   }
 
   /* ───── 9：導線なし ───── */
