@@ -44,5 +44,5 @@
 ## ホーム画面アイコン（#546、2026-12-05）
 
 - /build は独立したサービスとして、BibleGreen とは別のアイコンを持つ。比較画面の HTML だけに `apple-touch-icon`（`/icons/build-apple-touch-icon.png`、180×180）と `apple-mobile-web-app-title`（「比較表示」）を指定した。リーダー側・本体アイコンは不変。
-- 図柄は面のモチーフ（左に縦長の面、右に上下二段の面）の線画＋緑帯「比較」。線の太さ・帯の作りは pdf／search アイコンと同系統。原稿は `public/icons/build-icon.svg`。
+- 図柄は V5E（2026-12-05 本人決定）：白背景に黒い線画（線幅50/1280、角丸71）。左に縦長の面、右に上下2段の面。文字・帯は入れない。原稿は `public/icons/build-icon.svg`。
 - PNG はヘッドレス Chromium で原稿から書き出した（180px）。
