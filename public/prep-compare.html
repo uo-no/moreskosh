@@ -130,6 +130,11 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-adist-bar > span { display: block; height: 100%; background: var(--text-hint); }
 .cmp-adist-r.is-cur .cmp-adist-bar > span { background: var(--accent); }
 .cmp-adist-n { text-align: right; font-variant-numeric: tabular-nums; }
+.cmp-cdist { grid-template-columns: minmax(0, 14em) 1fr auto; }
+.cmp-cdist-l { display: flex; align-items: baseline; gap: var(--space-xs); min-width: 0; overflow: hidden; white-space: nowrap; }
+.cmp-cdist-l > .cmp-gk-l { flex: none; color: var(--text-main); }
+.cmp-cdist-s { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cmp-cooc-none { margin: 0; padding: 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-hint); }
 .cmp-badge.is-fb { background: var(--bg-inset); color: var(--text-sub); }
 .cmp-sense-l { font-size: var(--text-body); }
 .cmp-sense-d { margin: var(--space-xs) 0 0; line-height: 1.7; }
