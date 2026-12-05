@@ -14,6 +14,7 @@
  *   9. 公開側のファイルに /build/compare への導線が無い
  *   改訂2：全配置へ切り替えられ、田型でギリシャ語・JA1955・WEB・辞書を同時表示。列並びで節の段が列をまたいで揃う
  *   改訂3：語順・構造・役割を面に表示。役割は公開可の箇所（rk-availability.json）でだけ選択肢に出る
+ *   #545：底本の違い（SBLGNT／NA28）。566件・affects 61件の一言、MAT 6:25・HEB 2:9・JHN 10:29 の照合、印なしは評価ラベルなし
  *
  * 実行：node tests/browser/verify-compare-page.cjs
  */
@@ -337,6 +338,63 @@ const ALLOWED = [/^\/build\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|
     await page.waitForTimeout(800);
     check('7 読書モード（/ROM/1）がエラーなく開く', !errs.length, errs.join(' | '));
     await ctx.close();
+  }
+
+  /* ───── #545：底本の違い（SBLGNT／NA28） ───── */
+  {
+    const J = readJson('assets/data/na28-judgments.json');
+    const aff = J.items.filter((i) => i.judgment === 'affects');
+    check('#545 データ 566件・affects 61件・affects の一言が全件あり・印なしに一言なし', J.items.length === 566 && J.judged === 566 && aff.length === 61 && aff.every((i) => i.note) && J.items.filter((i) => i.judgment === 'no_effect').every((i) => !i.note), `${J.items.length}/${aff.length}`);
+    const { ctx, page } = await open(PC, '/build/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['na28', 'text'] }) } });
+    await settle(page);
+    const none = await page.$eval('.cmp-pane[data-unit="na28"] .cmp-body', (b) => ({ t: b.textContent.trim(), items: b.querySelectorAll('.cmp-na28-i').length }));
+    check('#545 違いのない箇所（ROM 1:1–7）は「違いはありません」だけ（評価・説明文なし）', none.items === 0 && none.t === 'この範囲に底本の違いはありません。', JSON.stringify(none));
+    /* 全章をたどって件数を照合（範囲の絞り込みの関数を、全章×全節で呼ぶ） */
+    const tot = await page.evaluate((items) => {
+      const CD = window.CompareData; const seen = new Set(); let n = 0, aff = 0;
+      for (const it of items) { const k = it.book + ' ' + it.loc.split(':')[0]; if (seen.has(k)) continue; seen.add(k); const [b, c] = k.split(' '); const r = CD.na28ForRange({ items }, { book: b, ch: Number(c), from: 1, to: Infinity }); n += r.length; aff += r.filter((x) => x.judgment === 'affects' && x.note).length; }
+      return { n, aff };
+    }, J.items);
+    check('#545 全566件が章単位の絞り込みで漏れなく読め、affects 61件すべてに一言', tot.n === 566 && tot.aff === 61, JSON.stringify(tot));
+    await ctx.close();
+    /* 照合例：MAT 6:25 / HEB 2:9 / JHN 10:29 は画面の読み・一言が JSON と一致。印なしは評価ラベルなし */
+    for (const [ref, book, ch, v] of [['MAT 6:25', 'MAT', 6, 25], ['HEB 2:9', 'HEB', 2, 9], ['JHN 10:29', 'JHN', 10, 29]]) {
+      const c = await open(PC, `/build/compare?ref=${book}.${ch}.${v}`, { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['na28', 'text'] }) } });
+      await settle(c.page);
+      const got = await c.page.$$eval('.cmp-pane[data-unit="na28"] .cmp-na28-i', (xs) => xs.map((x) => ({ sbl: x.querySelectorAll('dd')[0].textContent, na: x.querySelectorAll('dd')[1].textContent, note: x.querySelector('.cmp-na28-n') ? x.querySelector('.cmp-na28-n').textContent : null, type: x.querySelector('.cmp-na28-t').textContent })));
+      const exp = J.items.filter((i) => i.ref === ref).map((i) => ({ sbl: i.sbl, na: i.na28, note: i.note, type: i.diffType }));
+      check(`#545 ${ref}：読み・種別・一言が judgments.json と一致`, got.length === 1 && JSON.stringify(got) === JSON.stringify(exp) && !!got[0].note, JSON.stringify(got));
+      check(`#545 ${ref}：エラーなし`, !c.page.errors.length, c.page.errors.join(' | '));
+      await c.ctx.close();
+    }
+    /* 印なし（no_effect）：JHN 10:31 は一言・評価ラベルなしで読みだけ。節連動も働く */
+    const n = await open(PC, '/build/compare?ref=JHN.10.29-31', { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['na28', 'text'] }) } });
+    await settle(n.page);
+    const ne = await n.page.$$eval('.cmp-pane[data-unit="na28"] .cmp-na28-i', (xs) => xs.map((x) => ({ v: x.querySelector('.cmp-na28-v').textContent, marked: x.classList.contains('is-marked'), note: !!x.querySelector('.cmp-na28-n'), text: x.textContent })));
+    const e31 = J.items.find((i) => i.ref === 'JHN 10:31');
+    const tail = ne.find((x) => x.v.endsWith(':31'));
+    check('#545 印なし項目は読みの提示のみ（一言・印・評価ラベルなし）', e31.judgment === 'no_effect' && tail && !tail.marked && !tail.note && !/影響|問題|差異なし|同じ意味/.test(tail.text) && ne.length === 2, JSON.stringify(ne.map((x) => [x.v, x.marked, x.note])));
+    await n.page.evaluate(() => window.__compare.selectVerse(31)); await settle(n.page);
+    const vs = await n.page.$$eval('.cmp-pane[data-unit="na28"] .cmp-na28-i.cmp-vsel', (xs) => xs.map((x) => x.querySelector('.cmp-na28-v').textContent));
+    check('#545 節の選択に連動して該当項目がハイライト', vs.length === 1 && vs[0] === '10:31', vs.join());
+    await n.ctx.close();
+    /* 範囲表記の項目（LUK 22:19-20） */
+    const l = await open(PC, '/build/compare?ref=LUK.22.20', { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['na28', 'text'] }) } });
+    await settle(l.page);
+    const lv = await l.page.$$eval('.cmp-pane[data-unit="na28"] .cmp-na28-v', (xs) => xs.map((x) => x.textContent));
+    check('#545 節範囲の項目（LUK 22:19–20）が 22:20 の範囲にも出る', lv.join() === '22:19–20', lv.join());
+    await l.ctx.close();
+    /* 非表示のときはデータを取得しない／選ぶと取得する。モバイルでも下段で選べる */
+    const h = await open(PC, '/build/compare?ref=MAT.6.25');
+    check('#545 表示していないときは判定データを取得しない', !h.page.reqs.some((u) => u.includes('na28-judgments')), h.page.reqs.filter((u) => u.includes('na28')).join());
+    await h.page.selectOption('.cmp-pane[data-idx="0"] .cmp-unit', 'na28'); await settle(h.page);
+    check('#545 単位の選択肢から選ぶと取得して表示（選択肢に「底本の違い」）', h.page.reqs.some((u) => u.includes('na28-judgments')) && (await h.page.$$('.cmp-pane[data-unit="na28"] .cmp-na28-i.is-marked')).length === 1, '');
+    await h.ctx.close();
+    const m = await open(SP, '/build/compare?ref=MAT.6.25', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'text', split: true, lower: 'na28', tr: 'JA1955' } }) } });
+    await settle(m.page);
+    const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), n: document.querySelectorAll('.cmp-pane[data-unit="na28"] .cmp-na28-n').length }));
+    check('#545 モバイルは分割の下段で表示できる', JSON.stringify(mu.u) === '["text","na28"]' && mu.n === 1 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
+    await m.ctx.close();
   }
 
   /* ───── 9：導線なし ───── */
