@@ -10,6 +10,8 @@
 /about-ntsdb/ /about-ntsdb-page 200
 /ntsdb-license /ntsdb-license-page 200
 /ntsdb-license/ /ntsdb-license-page 200
-/build/compare /build-compare 200
-/build/compare/ /build/compare 301
+/prep/compare /prep-compare 200
+/prep/compare/ /prep/compare 301
+/build/compare /prep/compare 301
+/build/compare/ /prep/compare 301
 /* /index.html 200

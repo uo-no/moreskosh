@@ -1,5 +1,5 @@
 /*
- * compare-data.js — 説教ビルダー比較表示 Phase A（/build/compare、キュー #543）のデータ部。
+ * compare-data.js — 説教ビルダー比較表示 Phase A（/prep/compare、キュー #543）のデータ部。
  *
  * DOM・window に依存しない（ブラウザでは window.CompareData、Node では module.exports）。
  * ここに置くのは「箇所の解析」「辞書カードの組み立て」だけ。取得（fetch）と描画は compare-page.js。

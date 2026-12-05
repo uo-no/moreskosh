@@ -1,5 +1,5 @@
 /*
- * compare-prelude.js — 比較表示（/build/compare、キュー #543）で、リーダーの部品を読み込む前に要る準備。
+ * compare-prelude.js — 比較表示（/prep/compare、キュー #543）で、リーダーの部品を読み込む前に要る準備。
  *
  * 1. 比較表示は日本語の画面（NTSJA の語義は日本語）なので、リーダーの部品（i18n.js 経由で UI 言語を見る）を日本語で動かす。
  * i18n.js は localStorage の app_lang を読んで言語を決めるため、i18n.js の直前に 'ja' を置き、
