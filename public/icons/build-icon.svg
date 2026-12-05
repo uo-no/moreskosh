@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<svg width="1280" height="1280" viewBox="0 0 1280 1280" xmlns="http://www.w3.org/2000/svg">
+ <title id="title">比較表示（/build）— アイコン原稿（V5E）</title>
+ <desc id="desc">白背景に、左に縦長の面、右に上下二段の面を、互いに離して配置した黒い線画。文字なし。</desc>
+ <rect fill="#FFFFFF" x="0" y="0" width="1280" height="1280"/>
+ <g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="50">
+  <rect x="133" y="293" width="436" height="694" rx="71"/>
+  <rect x="640" y="240" width="507" height="400" rx="71"/>
+  <rect x="640" y="716" width="507" height="324" rx="71"/>
+ </g>
+</svg>
