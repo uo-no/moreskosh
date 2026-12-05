@@ -187,7 +187,32 @@
     return [...set];
   }
 
+  /*
+   * 底本の違い（#545）：SBLGNT と NA28 の読みの違い。本人が全件判定済みのデータ（na28-judgments.json）を、そのまま並べる。
+   *   loc は "6:25"（章:節）か "22:19-20"（章:節-節）。範囲 r（{ book, ch, from, to }）と重なる項目だけを節順に返す。
+   *   評価・要約・言い換えはここでも画面でも作らない（読みと本人の一言を、データのまま渡す）。
+   */
+  function parseNa28Loc(loc) {
+    const m = String(loc || '').match(/^(\d+):(\d+)(?:-(\d+))?$/);
+    if (!m) return null;
+    const from = Number(m[2]);
+    return { ch: Number(m[1]), from, to: m[3] != null ? Number(m[3]) : from };
+  }
+  function na28ForRange(data, r) {
+    const items = data && Array.isArray(data.items) ? data.items : [];
+    if (!r) return [];
+    const out = [];
+    for (const it of items) {
+      if (it.book !== r.book) continue;
+      const l = parseNa28Loc(it.loc);
+      if (!l || l.ch !== r.ch || l.to < r.from || l.from > r.to) continue;
+      out.push(Object.assign({ verseFrom: l.from, verseTo: l.to }, it));
+    }
+    return out.sort((a, b) => a.verseFrom - b.verseFrom);
+  }
+
   const api = {
+    parseNa28Loc, na28ForRange,
     TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
     parseRef, formatRef, verseNumbers, clampRange, shiftRange,
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,

@@ -37,6 +37,7 @@
     { id: 'wo', label: '語順で読む' },
     { id: 'da', label: '文の構造で読む' },
     { id: 'role', label: '語の役割で読む' },
+    { id: 'na28', label: '底本の違い（SBLGNT／NA28）' },
   ];
   const UNIT_LABEL = Object.fromEntries(UNITS.map((u) => [u.id, u.label]));
   const SHORT_LABEL = { text: '本文', dict: '辞書' };
@@ -133,6 +134,7 @@
     senseMap: () => getJson('/assets/data/igsd/sense-map.json'),
     alias: () => getJson('/assets/data/igsd/strong-alias.json'),
     proper: () => getJson('/assets/data/proper-nouns/identifications.json').then((d) => (d && d.entries) || null),
+    na28: () => getJson('/assets/data/na28-judgments.json'),
     lemma: (strong) => getJson(`/assets/data/igsd/lemmas/${strong}.json`),
   };
   /* 取得済み lemma の同期参照（buildCards 用） */
@@ -326,6 +328,7 @@
       else if (unit === 'wo') renderWordOrder(body);
       else if (unit === 'da') await renderDA(body, gen);
       else if (unit === 'role') await renderRole(body, gen);
+      else if (unit === 'na28') await renderNa28(body, gen);
     } catch (e) {
       if (gen === S.gen) body.innerHTML = '<p class="cmp-empty">この面を表示できませんでした。</p>';
       console.error(e);
@@ -452,6 +455,23 @@
     if (!shown.length) h += '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>';
     body.innerHTML = h;
   }
+  /* 底本の違い（#545）：範囲内の違いを、データにある読みと本人の一言だけで出す。印なし（no_effect）は違いの提示のみ（評価ラベルを付けない） */
+  async function renderNa28(body, gen) {
+    const data = await dictData.na28();
+    if (gen !== S.gen) return;
+    if (!data) { body.innerHTML = '<p class="cmp-empty">この面を表示できませんでした。</p>'; return; }
+    const items = CD.na28ForRange(data, S.ref);
+    if (!items.length) { body.innerHTML = '<p class="cmp-empty">この範囲に底本の違いはありません。</p>'; return; }
+    let h = '<ol class="cmp-na28">';
+    for (const it of items) {
+      const marked = it.judgment === 'affects';
+      const vs = it.verseFrom === it.verseTo ? String(it.verseFrom) : `${it.verseFrom}–${it.verseTo}`;
+      h += `<li class="cmp-na28-i${marked ? ' is-marked' : ''}" data-v="${it.verseFrom}"><div class="cmp-na28-h"><span class="cmp-na28-v">${esc(S.ref.ch)}:${esc(vs)}</span><span class="cmp-na28-t">${esc(it.diffType)}</span></div>`
+        + `<dl class="cmp-na28-r"><dt>SBLGNT</dt><dd class="cmp-gk-l">${esc(it.sbl)}</dd><dt>NA28</dt><dd class="cmp-gk-l">${esc(it.na28)}</dd></dl>`
+        + (marked && it.note ? `<p class="cmp-na28-n">${esc(it.note)}</p>` : '') + '</li>';
+    }
+    body.innerHTML = h + '</ol>';
+  }
   function cardHtml(c) {
     const link = c.linkStrong ? `<a class="cmp-wordlink" href="/ja/word/${esc(c.linkStrong)}/" target="_blank" rel="noopener">語ページへ</a>` : '';
     let sense;
@@ -505,7 +525,7 @@
     main.querySelectorAll('.cmp-vsel').forEach((el) => el.classList.remove('cmp-vsel'));
     if (tid) main.querySelectorAll(`[data-token-id="${tid}"]`).forEach((el) => el.classList.add('cmp-sel'));
     if (S.selVerse != null) {
-      main.querySelectorAll(`.cmp-tr[data-v="${S.selVerse}"], .cmp-vh[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));
+      main.querySelectorAll(`.cmp-tr[data-v="${S.selVerse}"], .cmp-vh[data-v="${S.selVerse}"], .cmp-na28-i[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));
       main.querySelectorAll('.cmp-role section.sd-sentence[data-vs]').forEach((sec) => {
         if (Number(sec.dataset.vs) <= S.selVerse && Number(sec.dataset.ve) >= S.selVerse) sec.classList.add('cmp-vsel');
       });
