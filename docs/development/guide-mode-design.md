@@ -28,7 +28,7 @@ GuideMode.isOpen();                   // 表示中、またはガイド付き UR
 ```
 
 - `target({ narrow })`：枠を出す要素を返す（なければ null）。
-- `action`：導線のリンク（例：検索ツール、Make PDF）。
+- `action`：導線のリンク（例：検索ツール、Make PDF）。`newTab: true` で新規タブ（`target="_blank"` `rel="noopener"`）で開き、リンク文言の後ろに ↗ の印と「新しいタブで開きます」の注記を出す（#539 修正3。v1 の2つの導線はどちらも新規タブ）。
 - `await`：体験で進むステップ。`check()` が真になったら説明を `doneText` に差し替える（「次へ」は常に押せる）。
 - `mobileOnly`：狭い幅でだけ出す。
 

@@ -152,6 +152,23 @@
             a.href = step.action.href;
             a.textContent = step.action.label;
             action.appendChild(a);
+            /* #539 修正3：新規タブで開く。読んでいる箇所とガイドの進捗を元のタブに残すため。
+               押す前に分かるよう、↗ の印と注記の両方を添える */
+            if (step.action.newTab) {
+                a.target = '_blank';
+                a.rel = 'noopener';
+                const mark = document.createElement('span');
+                mark.className = 'gm-ext';
+                mark.setAttribute('aria-hidden', 'true');
+                mark.textContent = '↗';
+                a.appendChild(mark);
+                const note = document.createElement('span');
+                note.className = 'gm-link-note';
+                note.id = 'gm-link-note';
+                note.textContent = '新しいタブで開きます';
+                a.setAttribute('aria-describedby', note.id);
+                action.appendChild(note);
+            }
         }
 
         const dots = _el.querySelector('.gm-dots');
@@ -368,14 +385,14 @@
                 title: '語から探せる',
                 text: '語や意味で、聖書全体を検索できます。',
                 target: ({ narrow }) => narrow ? _byId('mobile-fab-btn') : _byId('mobile-menu-btn'),
-                action: { label: '検索ツールを開く', href: '/search' },
+                action: { label: '検索ツールを開く', href: '/search', newTab: true },
             },
             {
                 id: 'pdf',
                 title: '冊子にできる',
                 text: '選んだ箇所を、辞書つきの PDF 冊子にできます。',
                 target: () => _byId('mobile-menu-btn'),
-                action: { label: 'Make PDF を開く', href: '/pdf' },
+                action: { label: 'Make PDF を開く', href: '/pdf', newTab: true },
             },
             {
                 id: 'home',
