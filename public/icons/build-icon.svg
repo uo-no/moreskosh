@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<svg width="1280" height="1280" viewBox="0 0 1280 1280" xmlns="http://www.w3.org/2000/svg">
+ <title id="title">比較表示（/build）— アイコン原稿</title>
+ <desc id="desc">白背景に、複数の面と区切り線で「並べて見る」ことを表す黒い線画（左に縦長の面、右に上下二段の面）。下に緑の帯と「比較」の文字。</desc>
+ <rect fill="#FFFFFF" x="0" y="0" width="1280" height="1280"/>
+ <g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="50">
+  <rect x="220" y="170" width="840" height="720" rx="48"/>
+  <path d="M610,170 L610,890"/>
+  <path d="M610,530 L1060,530"/>
+ </g>
+ <rect x="0" y="1000" width="1280" height="280" fill="#1E5B3A"/>
+ <text x="640" y="1204" font-family="'Noto Sans CJK JP', 'Hiragino Sans', 'Yu Gothic', sans-serif" font-size="176" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="16">比較</text>
+</svg>
