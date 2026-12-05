@@ -706,6 +706,19 @@ function _fgGuideStart(chip) {
     _fgGuideTimer = setTimeout(_fgGuideEnd, 20000);
 }
 
+/* #539: 使い方ガイド（app/ui/guide-mode.js）が表示中か */
+function _fgGuideModeOpen() {
+    try { return !!(window.GuideMode && typeof GuideMode.isOpen === 'function' && GuideMode.isOpen()); }
+    catch (_) { return false; }
+}
+
+/* #539: 使い方ガイドを開いたときに呼ばれる。表示中の軽量ガイド（施策C・#204）をここで終え、
+   以後この訪問では出さない（施策Cは開始時点で一度きりに数え済み）。 */
+function _fgSuppressForGuide() {
+    _fgGuideEnd();
+    if (_fgExtState && _fgExtState !== 'done') _fgExtFinish(false);
+}
+
 function _fgGuideMaybeStart() {
     if (_fgGuideSeen()) return;
     /* 素の着地のみ：パスが「/」「/書名/章」「/書名/章/モード」まで。
@@ -720,7 +733,8 @@ function _fgGuideMaybeStart() {
             && typeof window.App.onboarding.isActive === 'function'
             && window.App.onboarding.isActive());
     } catch (_) {}
-    if (tourActive) { _fgGuideMarkSeen(); return; }
+    /* #539: 使い方ガイドの表示中（ガイド付き URL で開く予定を含む）も、既存ツアーと同じく重ねない */
+    if (tourActive || _fgGuideModeOpen()) { _fgGuideMarkSeen(); return; }
     const area = document.getElementById('bible-text-area');
     if (!area) return;
     let finished = false;
@@ -731,6 +745,7 @@ function _fgGuideMaybeStart() {
     };
     const tryStart = () => {
         if (finished || _fgGuideSeen()) { finish(); return; }
+        if (_fgGuideModeOpen()) { _fgGuideMarkSeen(); finish(); return; }
         /* 既にピークを開いた人には不要（体験済み。一度きりに数える） */
         if (_peekOpenedOnce) { _fgGuideMarkSeen(); finish(); return; }
         const chip = area.querySelector('.verse-block .wlv-chip');
@@ -826,7 +841,7 @@ function _fgExtShow(target, text) {
 /* ── 段階2：ピーク ── */
 function _fgExtOnPeekOpened(moreBtn) {
     if (_fgExtState !== 'armed' || !moreBtn) return;
-    if (_fgExtSeen()) { _fgExtState = 'done'; return; }
+    if (_fgExtSeen() || _fgGuideModeOpen()) { _fgExtState = 'done'; return; }
     _fgExtMark('1');
     _fgExtState = 'step1';
     _fgExtShow(moreBtn, _T('guide.peekMore', 'この語を、文の中で見てみる'));
