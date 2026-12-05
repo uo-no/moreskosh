@@ -1,15 +1,15 @@
 {
-  "generated": "2026-12-05",
+  "generated": "2026-11-25",
   "stats": {
     "tokens": 137741,
-    "changed": 39593,
-    "identical": 98148,
+    "changed": 39592,
+    "identical": 98149,
     "presented": 4258,
     "brokenOld": 1245,
     "brokenNew": 0,
     "panelMatch": 137741,
     "panelMismatch": 0,
-    "resolveMs": 2782,
+    "resolveMs": 2921,
     "chapters": 260
   },
   "samples": {

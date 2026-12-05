@@ -1,9 +1,9 @@
 {
-  "version": "2.8.0-semantic-sense",
+  "version": "2.7.0-semantic-ln",
   "total": 137741,
   "noJapanese": 0,
-  "morph": 44258,
-  "fallback": 93483,
+  "morph": 44256,
+  "fallback": 93485,
   "byClass": {
     "noun": {
       "total": 28265,
@@ -32,8 +32,8 @@
     },
     "verb": {
       "total": 28102,
-      "morph": 11231,
-      "fallback": 16871
+      "morph": 11229,
+      "fallback": 16873
     },
     "pron": {
       "total": 16123,
@@ -64,7 +64,7 @@
   "verbDetail": {
     "participle|perfect|passive": {
       "total": 413,
-      "changed": 392
+      "changed": 391
     },
     "participle|present|active": {
       "total": 2682,
@@ -176,7 +176,7 @@
     },
     "participle|aorist|active": {
       "total": 1585,
-      "changed": 1366
+      "changed": 1365
     },
     "indicative|present|passive": {
       "total": 274,
