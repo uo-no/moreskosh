@@ -1153,14 +1153,6 @@ function showHowToUse() {
                 <p>語の分析に出てくる図は、選んだ語が文のほかの語とどう関わっているかを表しています。図の上の「記号の見方」から、印の意味を確認できます。</p>
             </section>
 
-            <section>
-                <h3>実際に試してみる</h3>
-                <p>ローマ書とヨハネの福音書の有名な箇所で、読み方を案内するツアーがあります。</p>
-                <div class="back-wrap">
-                    <button class="back-btn" onclick="if (window.App && window.App.onboarding && window.App.onboarding.resetAndReload) window.App.onboarding.resetAndReload();">ガイドツアーをやってみる</button>
-                </div>
-            </section>
-
             <div class="back-wrap">
                 <button class="back-btn" onclick="renderCurrentPage()">本文に戻る</button>
             </div>
@@ -1169,6 +1161,14 @@ function showHowToUse() {
     `;
     app.innerHTML = howtoHtml;
     if (parallel) parallel.innerHTML = '';
+}
+
+/* #539 案内の一本化：Information カードの「使い方」の行き先。
+   日本語 UI では使い方ガイド（app/ui/guide-mode.js）を開く。
+   ガイド文言が日本語のみ（v1）のため、他言語 UI では従来の静的ページ（page.howto）を出す。 */
+function _openHowTo() {
+    if (window.GuideMode && GuideMode.canOpen('reader') && GuideMode.open('reader')) return;
+    showHowToUse();
 }
 
 /* ══════════════════════════════════════════

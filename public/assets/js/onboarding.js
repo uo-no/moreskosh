@@ -513,11 +513,21 @@
        ときのみ動作する。真の初回訪問では自動起動・強制移動・演出を一切行わない。
        ※ 既存のステップ機構は削除せず保全する（無効化＝ゲートで止めるだけ。rollback 可）。 */
     const ONBOARDING_REQUEST_KEY = 'app_onboarding_request';
+    /* #539 案内の一本化：このツアーは使い方ガイド（app/ui/guide-mode.js）へ吸収し、停止した。
+       起動経路（「使い方」ページのボタン → resetAndReload）は全言語で外してあり、
+       ここでも明示要求・進行中セッションのどちらでも動作しないように止める。
+       ステップ機構のコードは削除せず保全する（このフラグを false に戻せば元に戻る）。 */
+    const TOUR_RETIRED = true;
+    if (TOUR_RETIRED) {
+        try { sessionStorage.removeItem(ONBOARDING_REQUEST_KEY); } catch (_) {}
+    }
     function _isOnboardingRequested() {
+        if (TOUR_RETIRED) return false;
         try { return sessionStorage.getItem(ONBOARDING_REQUEST_KEY) === '1'; }
         catch (_) { return false; }
     }
     function _isOnboardingActive() {
+        if (TOUR_RETIRED) return false;
         if (!_state) return false;
         if (_state.onboardingComplete || _state.onboardingSkipped) return false;
         return _isOnboardingRequested() || (_state.onboardingStep >= 1);
@@ -642,6 +652,8 @@
 
         // 設定画面の「チュートリアルをもう一度」から呼ぶ（F3-B）
         resetAndReload() {
+            /* #539: ツアー停止中は起動しない（呼び出し元も残していない） */
+            if (TOUR_RETIRED) return;
             localStorage.removeItem(STORAGE_KEY);
             // 明示要求フラグを立てる。これがある時のみ次回ロードでオンボーディングが起動する。
             try { sessionStorage.setItem(ONBOARDING_REQUEST_KEY, '1'); } catch (_) {}

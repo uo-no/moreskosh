@@ -4279,13 +4279,116 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
     margin-bottom: var(--rhythm-medium-y);
 }
 
-/* 入口導線 Phase 1: 「原語の順序」の添え書き（次の操作をその場で伝える） */
+/* ══════════════════════════════════════════
+   #539 使い方ガイド（ガイドモード）— app/ui/guide-mode.js
+   PC：右の説明パネル（本体は左へ寄せる）／ スマホ：下の説明シート（本体は上に収める）。
+   どちらも実画面を塞がず、操作を妨げない。閉じれば即消える。
+   ══════════════════════════════════════════ */
+:root { --guide-side-w: clamp(340px, 28vw, 440px); } /* 画面幅連動（下限 340px・上限 440px） */
+#guide-open-btn {
+    display: inline-flex; align-items: center;
+    background: var(--bg-paper); border: 1px solid var(--border-soft); border-radius: var(--radius-pill);
+    padding: 3px 12px; cursor: pointer; font-family: inherit; font-size: var(--text-caption);
+    color: var(--text-main); white-space: nowrap; flex-shrink: 0; line-height: 1.6;
+    -webkit-tap-highlight-color: transparent;
+}
+#guide-open-btn:hover { background: var(--bg-panel); }
+html:not([lang="ja"]) .guide-entry,
+html:not([lang="ja"]) #guide-open-btn { display: none; }
+@media (max-width: 900px) { #guide-open-btn { display: none; } }
+
+html.guide-side .main-layout { width: calc(100% - var(--guide-side-w)); }
+html.guide-side #bottom-depth-panel { right: var(--guide-side-w); width: auto; }
+/* #539 修正2：スマホのシートは 45dvh 固定（ステップごとに高さを変えない）。
+   本体の縮め・FAB・ピークの持ち上げは、この1つの変数を参照する */
+html.guide-sheet { --guide-sheet-h: 45vh; }
+@supports (height: 100dvh) { html.guide-sheet { --guide-sheet-h: 45dvh; } }
+html.guide-sheet .main-layout { height: calc(100% - var(--guide-sheet-h, 0px)); }
+html.guide-sheet #mobile-fab { bottom: calc(var(--guide-sheet-h, 0px) + 12px); }
+/* スマホのピーク（語カード）は画面下に固定される。シートの上に出し、両方が見えるようにする */
+html.guide-sheet .word-peek { bottom: calc(var(--guide-sheet-h, 0px) + var(--space-sm)); }
+
+.guide-mode {
+    position: fixed; z-index: 190;
+    display: flex; flex-direction: column;
+    background: var(--bg-paper); color: var(--text-main);
+    font-family: var(--font-ui); line-height: 1.6;
+    box-sizing: border-box;
+}
+html.guide-side .guide-mode {
+    top: 0; right: 0; bottom: 0; width: var(--guide-side-w);
+    border-left: 1px solid var(--border-soft);
+    padding: var(--space-md) var(--space-lg) var(--space-lg);
+}
+html.guide-sheet .guide-mode {
+    left: 0; right: 0; bottom: 0; height: var(--guide-sheet-h);
+    border-top: 1px solid var(--border-soft);
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+    box-shadow: 0 -6px 24px rgba(33, 32, 28, 0.08);
+    padding: var(--space-sm) var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom, 0px));
+}
+.gm-bar { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; }
+.gm-label { flex: 1; font-size: var(--text-caption); color: var(--text-sub); letter-spacing: var(--tracking-reading-label); }
+.gm-restart, .gm-close {
+    background: none; border: 0; cursor: pointer; font-family: inherit; color: var(--text-sub);
+    min-height: 44px; padding: 0 var(--space-sm); -webkit-tap-highlight-color: transparent;
+}
+.gm-restart { font-size: var(--text-caption); text-decoration: underline; text-underline-offset: 3px; }
+.gm-close { font-size: var(--text-title); line-height: 1; min-width: 44px; }
+.gm-restart:hover, .gm-close:hover { color: var(--text-main); }
+.gm-body { padding: var(--space-xs) 0 var(--space-md); }
+html.guide-side .gm-body { flex: 1; padding-top: var(--space-lg); }
+.gm-title { margin: 0 0 var(--space-sm); font-family: var(--font-prose); font-size: var(--text-headline); font-weight: var(--weight-semibold); line-height: 1.35; }
+html.guide-sheet .gm-title { font-size: var(--text-title); }
+/* 固定高のシートでは、見出し行と前へ／次へを残し、収まらない中身だけをシート内でスクロールさせる */
+html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.gm-text { margin: 0; font-size: var(--text-body); color: var(--text-sub); line-height: 1.75; }
+.gm-action:empty { display: none; }
+.gm-action { margin-top: var(--space-md); }
+.gm-link { font-size: var(--text-body); color: var(--accent); text-underline-offset: 3px; }
+.gm-ext { display: inline-block; margin-left: 0.2em; text-decoration: none; }
+.gm-link-note { display: block; margin-top: 2px; font-size: var(--text-caption); color: var(--text-hint); }
+.gm-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.gm-prev, .gm-next {
+    min-height: 44px; min-width: 76px; padding: 0 var(--space-md);
+    border-radius: var(--radius-pill); cursor: pointer; font-family: inherit; font-size: var(--text-body);
+    -webkit-tap-highlight-color: transparent;
+}
+.gm-prev { background: none; border: 1px solid var(--border-soft); color: var(--text-sub); }
+.gm-prev:disabled { opacity: var(--opacity-tertiary); cursor: default; }
+.gm-next { background: var(--accent); border: 1px solid var(--accent); color: var(--bg-paper); }
+.gm-dots { display: flex; gap: 6px; }
+.gm-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
+.gm-dot.is-current { background: var(--accent); }
+.gm-ring {
+    position: fixed; z-index: 1040; pointer-events: none;
+    border: 2px solid var(--accent); border-radius: var(--radius-m);
+    box-shadow: 0 0 0 4px var(--accent-light);
+    transition: left var(--transition-fast), top var(--transition-fast), width var(--transition-fast), height var(--transition-fast);
+}
+@media (prefers-reduced-motion: reduce) { .gm-ring { transition: none; } }
+
+/* 入口導線 Phase 1: 「原語の順序」の添え書き（次の操作をその場で伝える）
+   #539: 独立した一行の文言がタップ可能に見え、実際にタップされていた（デッドクリック）。
+   ラベルと同じ行に寄せた注記として扱い、押せるもの（チップ）と見分けがつくよう
+   ヒント色・通常の太さ・矢印カーソルなしに弱める。文言（wlv.tapHint）は不変。 */
+.wlv-flow-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-sm);
+    row-gap: 2px;
+    margin-bottom: var(--rhythm-medium-y);
+}
+.wlv-flow-head > .wlv-flow-label-compact { margin-bottom: 0; }
 .wlv-flow-caption {
-    display: block;
+    display: inline;
     font-size: var(--text-caption);
-    color: var(--text-sub);
+    font-weight: var(--weight-regular);
+    color: var(--text-hint);
     line-height: 1.5;
-    margin: calc(-1 * var(--space-xs)) 0 var(--space-sm);
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
 }
 
 /* chip stream: 補助モードではグロスを少し小さく */
@@ -5868,7 +5971,9 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
 .local-rel-sheet-head:active { cursor: grabbing; }
 .local-rel-handle { align-self: center; width: 40px; height: 5px; border-radius: 999px; background: rgba(0, 0, 0, .18); flex: none; }
 .local-rel-sheet-title { display: flex; align-items: center; gap: 10px; }
-.local-rel-pill { background: var(--bg); border-radius: 999px; padding: 5px 14px; font-size: 13px; font-weight: 600; color: var(--text-main); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+/* #539: 白背景・丸・影・太字の pill はボタンに見えて連打されていた（デッドクリック）。
+   造形をやめ、素の見出し文字にする（クラス名・文言 panel.relationsPill は不変）。 */
+.local-rel-pill { font-size: var(--text-label); font-weight: var(--weight-medium); color: var(--text-sub); letter-spacing: var(--tracking-reading-label); }
 .local-rel-ref { font-size: 13px; color: var(--text-sub); }
 .local-rel-sheet-body { flex: 1; min-height: 0; padding: 4px 14px 14px; display: flex; }
 .local-rel-sheet-body .local-rel-wrap { flex: 1; min-width: 0; display: flex; }
@@ -6010,6 +6115,17 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
         font-size: var(--text-caption);
         letter-spacing: var(--tracking-reading-label);
         opacity: 0.78;
+      }
+      /* #539: 見出し行（ラベル＋注記）の内側ではラベル自身の下余白を持たず、行に持たせる */
+      #word-list-view .wlv-flow-head > .wlv-flow-label-compact,
+      #mobile-verse-area .wlv-flow-head > .wlv-flow-label-compact,
+      #mobile-inspector-area .wlv-flow-head > .wlv-flow-label-compact {
+        margin-bottom: 0;
+      }
+      #word-list-view .wlv-flow-head,
+      #mobile-verse-area .wlv-flow-head,
+      #mobile-inspector-area .wlv-flow-head {
+        margin-bottom: 12px;
       }
       #word-list-view .wlv-flow-stream,
       #mobile-verse-area .wlv-flow-stream,
@@ -6314,6 +6430,9 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                 <button id="open-panel-btn" onclick="reopenStudyPanel()" style="display:none;" title="前の語の読解に戻る" data-i18n-title="panel.backToWordReading">
                     <span class="material-symbols-outlined" style="font-size: var(--text-body-lg);vertical-align:middle;">info</span><span style="font-size: var(--text-caption);margin-left: var(--space-xs);font-family:inherit;color:var(--text-sub);" data-i18n="panel.backToReading">読解に戻る</span>
                 </button>
+                <!-- #539 使い方ガイドを開く（PC）。≤900px では隠し、⋯ メニューの項目から開く。
+                     ガイド文言は v1 で日本語のみのため、日本語 UI 以外では出さない。 -->
+                <button type="button" id="guide-open-btn" class="guide-entry" onclick="GuideMode.open('reader')" title="使い方ガイドを開く">使い方</button>
                 <!-- 言語トグル: PC はヘッダー右端に常時表示（≤900px では CSS で隠し、FAB メニュー内に出す） -->
                 <div id="header-lang-toggle">
                     <div class="lang-dd " data-lang-dd>
@@ -6526,11 +6645,13 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
 <div id="mobile-more-menu" role="menu" aria-label="その他のメニュー" aria-hidden="true">
     <button class="mobile-more-item" onclick="showHighlights(); _moreMenuClose();" role="menuitem" data-i18n="more.highlights">ハイライト</button>
     <button class="mobile-more-item" onclick="showRecentVerses(); _moreMenuClose();" role="menuitem" data-i18n="more.recent">最近読んだ箇所</button>
+    <!-- #539 使い方ガイド（日本語 UI のみ） -->
+    <button class="mobile-more-item guide-entry" onclick="_moreMenuClose(); GuideMode.open('reader');" role="menuitem">使い方ガイド</button>
 </div>
 
 <div id="info-overlay-card" role="dialog" aria-label="Information">
     <div class="info-card-items">
-        <button class="info-card-item" onclick="closeInfoCard();showHowToUse()">
+        <button class="info-card-item" onclick="closeInfoCard();_openHowTo()">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
             <span data-i18n="menu.howto">使い方</span>
         </button>
@@ -6611,6 +6732,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
 <script src="../app/ui/word-detail.js"></script>
 <script src="../app/ui/related-passages.js"></script>
 <script src="../app/ui/peek-guide.js"></script>
+<script src="../app/ui/guide-mode.js"></script>
 <script src="../app/ui/mobile-word-detail.js"></script>
 <script src="../app/ui/panel-pages.js"></script>
 <script src="../app/ui/app-shell.js"></script>
