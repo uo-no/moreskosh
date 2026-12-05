@@ -31,7 +31,6 @@
     let _el = null;
     let _ring = null;
     let _tick = null;
-    let _ro = null;
     let _mql = null;
 
     /* ── 保存（面ごとに「今いるステップID」と「最後まで見たか」） ── */
@@ -232,17 +231,10 @@
         root.classList.add('guide-open');
         root.classList.toggle('guide-sheet', narrow);
         root.classList.toggle('guide-side', !narrow);
-        _syncSheetHeight();
-    }
-    function _syncSheetHeight() {
-        if (!_el) return;
-        const h = _isNarrow() ? Math.ceil(_el.getBoundingClientRect().height) : 0;
-        document.documentElement.style.setProperty('--guide-sheet-h', h + 'px');
+        /* スマホのシート高（--guide-sheet-h）は CSS で 45dvh 固定（#539 修正2）。ここでは測らない */
     }
     function _clearLayout() {
-        const root = document.documentElement;
-        root.classList.remove('guide-open', 'guide-sheet', 'guide-side');
-        root.style.removeProperty('--guide-sheet-h');
+        document.documentElement.classList.remove('guide-open', 'guide-sheet', 'guide-side');
     }
 
     function _onViewportChange() {
@@ -300,10 +292,6 @@
             _mql = window.matchMedia(NARROW_MQ);
             _mql.addEventListener('change', _onViewportChange);
         } catch (_) { _mql = null; }
-        if (typeof ResizeObserver === 'function') {
-            _ro = new ResizeObserver(_syncSheetHeight);
-            _ro.observe(_el);
-        }
         return true;
     }
 
@@ -315,7 +303,6 @@
         window.removeEventListener('scroll', _placeRing, true);
         window.removeEventListener('keydown', _onKey, true);
         if (_mql) { try { _mql.removeEventListener('change', _onViewportChange); } catch (_) {} _mql = null; }
-        if (_ro) { _ro.disconnect(); _ro = null; }
         if (_el) { _el.remove(); _el = null; }
         if (_ring) { _ring.remove(); _ring = null; }
         _cur = null;

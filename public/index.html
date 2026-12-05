@@ -4299,6 +4299,10 @@ html:not([lang="ja"]) #guide-open-btn { display: none; }
 
 html.guide-side .main-layout { width: calc(100% - var(--guide-side-w)); }
 html.guide-side #bottom-depth-panel { right: var(--guide-side-w); width: auto; }
+/* #539 修正2：スマホのシートは 45dvh 固定（ステップごとに高さを変えない）。
+   本体の縮め・FAB・ピークの持ち上げは、この1つの変数を参照する */
+html.guide-sheet { --guide-sheet-h: 45vh; }
+@supports (height: 100dvh) { html.guide-sheet { --guide-sheet-h: 45dvh; } }
 html.guide-sheet .main-layout { height: calc(100% - var(--guide-sheet-h, 0px)); }
 html.guide-sheet #mobile-fab { bottom: calc(var(--guide-sheet-h, 0px) + 12px); }
 /* スマホのピーク（語カード）は画面下に固定される。シートの上に出し、両方が見えるようにする */
@@ -4317,7 +4321,7 @@ html.guide-side .guide-mode {
     padding: var(--space-md) var(--space-lg) var(--space-lg);
 }
 html.guide-sheet .guide-mode {
-    left: 0; right: 0; bottom: 0; max-height: 50dvh; overflow-y: auto;
+    left: 0; right: 0; bottom: 0; height: var(--guide-sheet-h);
     border-top: 1px solid var(--border-soft);
     border-radius: var(--radius-l) var(--radius-l) 0 0;
     box-shadow: 0 -6px 24px rgba(33, 32, 28, 0.08);
@@ -4336,6 +4340,8 @@ html.guide-sheet .guide-mode {
 html.guide-side .gm-body { flex: 1; padding-top: var(--space-lg); }
 .gm-title { margin: 0 0 var(--space-sm); font-family: var(--font-prose); font-size: var(--text-headline); font-weight: var(--weight-semibold); line-height: 1.35; }
 html.guide-sheet .gm-title { font-size: var(--text-title); }
+/* 固定高のシートでは、見出し行と前へ／次へを残し、収まらない中身だけをシート内でスクロールさせる */
+html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .gm-text { margin: 0; font-size: var(--text-body); color: var(--text-sub); line-height: 1.75; }
 .gm-action:empty { display: none; }
 .gm-action { margin-top: var(--space-md); }
