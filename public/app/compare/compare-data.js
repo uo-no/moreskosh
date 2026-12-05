@@ -1,0 +1,198 @@
+/*
+ * compare-data.js — 説教ビルダー比較表示 Phase A（/build/compare、キュー #543）のデータ部。
+ *
+ * DOM・window に依存しない（ブラウザでは window.CompareData、Node では module.exports）。
+ * ここに置くのは「箇所の解析」「辞書カードの組み立て」だけ。取得（fetch）と描画は compare-page.js。
+ *
+ * 辞書カードの規則（凍結仕様 #543）：
+ *   - トークン1つ＝カード1枚、本文順。同じ lemma が何度出ても用例ごとに分ける（割り当ては用例ごとに違う）。
+ *   - 語義は sense-map（キー＝bible_data の verseId、値＝「G1401:1」＝Strong＋語義 ID）で引き、
+ *     ラベルと定義は lemmas/<Strong>.json の senses から引く。新しい照合はしない（引くだけ）。
+ *   - 割り当てのない語もカードを空にしない：
+ *       ① 固有名詞（class=noun・type=proper）は proper-nouns の同定のうち、その節を refs に含むものだけ＋gloss
+ *          （その節を含む同定が無ければ同定は出さない。どの人物かをこちらで決めない＝L-0）
+ *       ② それ以外は bible_data の gloss＋形態だけ（淡い扱い）
+ */
+(function (root) {
+  'use strict';
+
+  /* 並べられる訳（既存5訳）。label は画面の見出し、short は列の見出し */
+  const TRANSLATIONS = [
+    { code: 'JA1955', label: '口語訳', short: '口語訳' },
+    { code: 'BUN', label: '文語訳', short: '文語訳' },
+    { code: 'WEB', label: 'WEB（英語）', short: 'WEB' },
+    { code: 'KARLXII1873', label: 'Karl XII 1873（スウェーデン語）', short: 'Karl XII' },
+    { code: 'RVR1909', label: 'RVR1909（スペイン語）', short: 'RVR1909' },
+  ];
+  const TR_CODES = TRANSLATIONS.map((t) => t.code);
+  const MAX_TRANSLATIONS = 3;
+
+  /* 形態の日本語ラベル（PDF 冊子 app/pdf/booklet-builder.js の POS・MORPH、scripts/build-static-pages.cjs の MORPH.ja と同じ表）。
+     値の取り出しは morph-decoder.js の decodeMorph（形態デコードの正準）に任せ、ここでは名前を日本語に置き換えるだけ */
+  const POS_JA = { noun: '名詞', adj: '形容詞', verb: '動詞', prep: '前置詞', conj: '接続詞', det: '限定詞', pron: '代名詞', adv: '副詞', ptcl: '添語', num: '数詞', intj: '間投詞' };
+  const MORPH_JA = {
+    person: { 1: '1人称', 2: '2人称', 3: '3人称' }, number: { singular: '単数', plural: '複数' },
+    gender: { masculine: '男性', feminine: '女性', neuter: '中性' },
+    case: { nominative: '主格', genitive: '属格', dative: '与格', accusative: '対格', vocative: '呼格' },
+    tense: { present: '現在', imperfect: '未完了過去', future: '未来', aorist: 'アオリスト', perfect: '完了', pluperfect: '過去完了' },
+    voice: { active: '能動', middle: '中動', passive: '受動' },
+    mood: { indicative: '直説法', subjunctive: '接続法', optative: '希求法', imperative: '命令法', infinitive: '不定詞', participle: '分詞' },
+  };
+  const MORPH_ORDER = ['mood', 'tense', 'voice', 'person', 'case', 'gender', 'number'];
+  /* token：bible_data トークン、decoded：decodeMorph(token) の結果 */
+  function morphLabelJa(token, decoded) {
+    const d = decoded || {};
+    const parts = [POS_JA[token && token.class] || ''];
+    for (const k of MORPH_ORDER) parts.push((d[k] && MORPH_JA[k][d[k]]) || '');
+    return parts.filter(Boolean).join('・');
+  }
+
+  /* ?ref=ROM.1.1-7 ／ ROM.1.5 ／ ROM.1（章全体）。書名コードは bible_data/nt のディレクトリ名。
+     books は books.json の NT 配列（{ key, chapters }）。読めないものは null（静寂）。 */
+  function parseRef(s, books) {
+    const m = String(s || '').trim().match(/^([1-3]?[A-Z]{2,3})\.(\d+)(?:\.(\d+)(?:-(\d+))?)?$/i);
+    if (!m) return null;
+    const key = m[1].toUpperCase();
+    const book = (books || []).find((b) => b.key === key);
+    if (!book) return null;
+    const ch = Number(m[2]);
+    if (!(ch >= 1 && ch <= Number(book.chapters))) return null;
+    const from = m[3] != null ? Number(m[3]) : 1;
+    const to = m[4] != null ? Number(m[4]) : (m[3] != null ? from : Infinity);
+    if (!(from >= 1) || !(to >= from)) return null;
+    return { book: key, ch, from, to };
+  }
+
+  function formatRef(r) {
+    if (!r) return '';
+    if (r.from === r.to) return `${r.book}.${r.ch}.${r.from}`;
+    return `${r.book}.${r.ch}.${r.from}-${r.to}`;
+  }
+
+  /* 章のトークン（bible_data）から節番号の一覧（数値・昇順）。chapter/verse/tokenIndex は文字列なので数に直す */
+  function verseNumbers(tokens) {
+    const set = new Set();
+    for (const t of tokens || []) set.add(Number(t.verse));
+    return [...set].filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
+  }
+
+  /* 範囲を章の実在する節に収める（to=Infinity は章末まで） */
+  function clampRange(r, verses) {
+    if (!r || !verses || !verses.length) return r;
+    const last = verses[verses.length - 1];
+    const from = Math.min(Math.max(1, r.from), last);
+    const to = Math.min(r.to === Infinity ? last : r.to, last);
+    return Object.assign({}, r, { from, to: Math.max(from, to) });
+  }
+
+  /* 前後の範囲（同じ長さ）。章をまたぐときは needChapter を返し、呼び出し側が章の節数を確かめてから決める */
+  function shiftRange(r, dir, lastVerse, chapters) {
+    const len = r.to - r.from + 1;
+    if (dir > 0) {
+      if (r.to < lastVerse) return Object.assign({}, r, { from: r.to + 1, to: Math.min(r.to + len, lastVerse) });
+      if (r.ch < chapters) return Object.assign({}, r, { ch: r.ch + 1, from: 1, to: len });
+      return null;
+    }
+    if (r.from > 1) return Object.assign({}, r, { from: Math.max(1, r.from - len), to: r.from - 1 });
+    if (r.ch > 1) return Object.assign({}, r, { ch: r.ch - 1, from: -len, to: -1, fromEnd: true });
+    return null;
+  }
+
+  /* 「G2822:1」→ { strong:'G2822', id:'1' } */
+  function parseSenseValue(v) {
+    const m = String(v || '').match(/^(G\d+[a-z]?):(.+)$/);
+    return m ? { strong: m[1], id: m[2] } : null;
+  }
+
+  /* strong-alias.json（{ alias: canonical } か { aliases: {...} }）で正規の番号へ */
+  function canonicalStrong(strong, alias) {
+    if (!strong) return '';
+    const a = alias && (alias.aliases || alias);
+    return (a && typeof a[strong] === 'string') ? a[strong] : strong;
+  }
+
+  function isProperNoun(t) {
+    return t && t.class === 'noun' && t.type === 'proper';
+  }
+
+  /* 節の参照（proper-nouns の refs と同じ形「ROM 1:1」） */
+  function verseRefText(t) {
+    return `${t.book} ${Number(t.chapter)}:${Number(t.verse)}`;
+  }
+
+  /*
+   * カードの組み立て。
+   *   tokens：1節分の bible_data トークン（本文順）
+   *   senseMap：sense-map.json（verseId → 'G…:id'）。null なら割り当てなし扱い
+   *   lemmaOf(strong) → lemmas/<strong>.json の中身 か null
+   *   properNouns：identifications.json の entries（strong → { identifications:[...] }）か null
+   *   alias：strong-alias.json か null
+   *   morphTextOf(token) → 形態の日本語ラベル（morphLabelJa）か ''
+   * 戻り値：[{ vid, tokenId, text, lemma, strong, morph, morphText, gloss, kind, sense, proper, linkStrong }]
+   */
+  function buildCards(tokens, { senseMap, lemmaOf, properNouns, alias, morphTextOf } = {}) {
+    const out = [];
+    for (const t of tokens || []) {
+      const card = {
+        vid: t.verseId,
+        tokenId: String(t.tokenId),
+        verse: Number(t.verse),
+        text: t.text || '',
+        lemma: t.lemma || '',
+        strong: t.strong || '',
+        morph: t.morph || '',
+        morphText: morphTextOf ? (morphTextOf(t) || '') : '',
+        gloss: t.gloss || '',
+        kind: 'plain',
+        sense: null,
+        proper: null,
+        linkStrong: '',
+      };
+      const sv = senseMap ? parseSenseValue(senseMap[t.verseId]) : null;
+      if (sv) {
+        const lem = lemmaOf ? lemmaOf(sv.strong) : null;
+        const s = lem && Array.isArray(lem.senses) ? lem.senses.find((x) => String(x.id) === String(sv.id)) : null;
+        if (s) {
+          card.kind = 'sense';
+          card.sense = { strong: sv.strong, id: String(s.id), label: s.label || '', def: s.def || '' };
+          card.linkStrong = sv.strong;
+        }
+      }
+      if (card.kind !== 'sense') {
+        const cs = canonicalStrong(t.strong, alias);
+        if (lemmaOf && lemmaOf(cs)) card.linkStrong = cs;
+        if (isProperNoun(t)) {
+          card.kind = 'proper';
+          const ent = properNouns ? (properNouns[cs] || properNouns[t.strong]) : null;
+          const ref = verseRefText(t);
+          const ids = ent && Array.isArray(ent.identifications)
+            ? ent.identifications.filter((x) => Array.isArray(x.refs) && x.refs.includes(ref)).map((x) => x.label_ja).filter(Boolean)
+            : [];
+          card.proper = ids;
+        }
+      }
+      out.push(card);
+    }
+    return out;
+  }
+
+  /* そのカード群が必要とする lemma の番号（sense-map の値の Strong と、割り当てのない語の正規 Strong） */
+  function lemmaStrongsFor(tokens, senseMap, alias) {
+    const set = new Set();
+    for (const t of tokens || []) {
+      const sv = senseMap ? parseSenseValue(senseMap[t.verseId]) : null;
+      if (sv) set.add(sv.strong);
+      else if (t.strong) set.add(canonicalStrong(t.strong, alias));
+    }
+    return [...set];
+  }
+
+  const api = {
+    TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
+    parseRef, formatRef, verseNumbers, clampRange, shiftRange,
+    morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
+    buildCards, lemmaStrongsFor,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.CompareData = api;
+})(typeof window !== 'undefined' ? window : globalThis);
