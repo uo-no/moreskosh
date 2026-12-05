@@ -8,6 +8,7 @@
  *   本文 bible_data/nt、訳 translations/<CODE>、語義 assets/data/igsd（sense-map・lemmas・strong-alias）、
  *   著者別の語義分布 assets/data/igsd/sense-by-author.json（#548）、
  *   語別の共起分布 assets/data/igsd/cooccurrence.json（#549。scripts/build-igsd-cooccurrence.cjs の生成物）、
+ *   自分の訳文（#550）は利用者が貼った本文をこの端末の localStorage（compare_mytext_v1）にだけ置く（取得も送信もしない）、
  *   固有名詞 assets/data/proper-nouns、構造 assets/data/sr、役割の公開可否 assets/data/rk-availability.json。
  *   語順・構造・役割・ギリシャ語の描画は、リーダーの既存部品（buildRepresentation・WordOrderRenderer・
  *   GreekTextRenderer・renderDAReadingView・_renderRoleReadingView）をそのまま呼ぶ。リーダー側のコードは変えない。
@@ -35,6 +36,7 @@
     { id: 'text', label: '本文（ギリシャ語＋訳）' },
     { id: 'greek', label: 'ギリシャ語のみ' },
     ...CD.TRANSLATIONS.map((t) => ({ id: 'tr:' + t.code, label: t.label + '（訳のみ）' })),
+    { id: 'mine', label: '自分の訳文' },
     { id: 'dict', label: '辞書（NTSJA）' },
     { id: 'author', label: '著者別の語義分布' },
     { id: 'cooc', label: '語別の共起分布' },
@@ -338,6 +340,7 @@
       else if (unit === 'da') await renderDA(body, gen);
       else if (unit === 'role') await renderRole(body, gen);
       else if (unit === 'na28') await renderNa28(body, gen);
+      else if (unit === 'mine') renderMine(body);
     } catch (e) {
       if (gen === S.gen) body.innerHTML = '<p class="cmp-empty">この面を表示できませんでした。</p>';
       console.error(e);
@@ -542,6 +545,74 @@
     }
     body.innerHTML = h + '</ol>';
   }
+  /* 自分の訳文（#550）：利用者が自分の持っている訳文を、自分の準備のために貼る面。
+     本文はこの端末の localStorage（MINE_KEY、書・章ごとに 節→本文）にだけ置く。取得・送信・共有はしない。
+     連動は節の粒度まで（.cmp-tr／.cmp-vh の節単位の仕組みに乗せる）。原語との対応データが無いので語の粒度の連動は付けない。 */
+  const MINE_KEY = 'compare_mytext_v1';
+  const mineChKey = () => `${S.ref.book}.${S.ref.ch}`;
+  function mineLoad() {
+    try { const d = JSON.parse(localStorage.getItem(MINE_KEY) || 'null'); return d && typeof d === 'object' ? d : {}; } catch (_) { return {}; }
+  }
+  function mineSave(all) {
+    try { localStorage.setItem(MINE_KEY, JSON.stringify(all)); return true; } catch (_) { return false; }
+  }
+  function mineChapter() { return mineLoad()[mineChKey()] || {}; }
+  const mineInRange = (ch) => S.verses.filter((v) => typeof ch[String(v)] === 'string' && ch[String(v)] !== '');
+  const MINE_NOTE = '貼った本文はこの端末のブラウザにだけ保存され、どこにも送信されません。ブラウザのデータを消すと、貼った本文も消えます。';
+  function renderMine(body, { edit = false, msg = '' } = {}) {
+    body.classList.add('cmp-textlike');
+    const ch = mineChapter();
+    const have = mineInRange(ch);
+    const bk = bookList().find((b) => b.key === S.ref.book);
+    const refText = `${esc(bk ? bk.name : S.ref.book)} ${S.ref.ch}:${S.ref.from === S.ref.to ? S.ref.from : `${S.ref.from}–${S.ref.to}`}`;
+    const msgHtml = msg ? `<p class="cmp-mine-msg" role="status">${esc(msg)}</p>` : '';
+    if (!have.length || edit) {
+      const pre = have.length ? have.map((v) => `${v} ${ch[String(v)]}`).join('\n') : '';
+      body.innerHTML = `<div class="cmp-mine-ed"><p class="cmp-mine-guide">${refText} の訳文を貼ってください。1節＝1行で、行の先頭に節番号（半角数字）を付けます（例「1 パウロは…」）。番号のない行は直前の節の続きになります。範囲外の節は取り込みません。</p>`
+        + `<textarea class="cmp-mine-in" rows="8" aria-label="自分の訳文（${refText}）" spellcheck="false">${esc(pre)}</textarea>`
+        + `<div class="cmp-mine-act"><button type="button" data-mine="import">取り込む</button>${have.length ? '<button type="button" data-mine="cancel">やめる</button>' : ''}</div>`
+        + `<p class="cmp-mine-note">${MINE_NOTE}</p>${msgHtml}</div>`;
+      return;
+    }
+    let h = `<div class="cmp-dict-h cmp-mine-h"><span class="cmp-dict-ref">${refText}</span><span class="cmp-dict-n">${have.length}／${S.verses.length}節</span>`
+      + '<span class="cmp-mine-act"><button type="button" data-mine="edit">貼り直す</button><button type="button" data-mine="delete">この箇所の分を削除</button></span></div>'
+      + `<p class="cmp-mine-note">${MINE_NOTE}</p>${msgHtml}`;
+    for (const v of S.verses) {
+      const t = ch[String(v)];
+      h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`
+        + `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE">${t ? esc(t) : '<span class="cmp-missing">（未入力）</span>'}</div></div></section>`;
+    }
+    body.innerHTML = h;
+  }
+  /* 取り込み（貼り直しは上書き）：今の範囲の節だけを置き換える。範囲外の節・同じ章の範囲外の保存分には触れない */
+  function mineImport(body) {
+    const ta = body.querySelector('.cmp-mine-in');
+    const r = CD.parseMyText(ta ? ta.value : '', S.verses);
+    const n = Object.keys(r.byVerse).length;
+    if (!n) { renderMine(body, { edit: true, msg: '範囲内の節番号の付いた行がありませんでした。' }); return; }
+    const all = mineLoad();
+    const ch = Object.assign({}, all[mineChKey()] || {});
+    for (const v of S.verses) delete ch[String(v)];
+    for (const [v, t] of Object.entries(r.byVerse)) ch[String(v)] = t;
+    all[mineChKey()] = ch;
+    if (!mineSave(all)) { renderMine(body, { edit: true, msg: 'この端末に保存できませんでした。' }); return; }
+    const parts = [`${n}節を取り込みました。`];
+    if (r.outOfRange.length) parts.push(`範囲外の節（${r.outOfRange.join('・')}）は取り込んでいません。`);
+    if (r.orphan) parts.push(`最初の節番号より前の${r.orphan}行は取り込んでいません。`);
+    rerenderMine(parts.join(''));
+  }
+  function mineDelete() {
+    const all = mineLoad();
+    const ch = Object.assign({}, all[mineChKey()] || {});
+    for (const v of S.verses) delete ch[String(v)];
+    if (Object.keys(ch).length) all[mineChKey()] = ch; else delete all[mineChKey()];
+    mineSave(all);
+    rerenderMine('この箇所の分を削除しました。');
+  }
+  function rerenderMine(msg) {
+    document.querySelectorAll('.cmp-pane[data-unit="mine"] .cmp-body').forEach((b) => renderMine(b, { msg }));
+    applyHighlights();
+  }
   /* 底本の違い（#545）：範囲内の違いを、データにある読みと本人の一言だけで出す。印なし（no_effect）は違いの提示のみ（評価ラベルを付けない） */
   async function renderNa28(body, gen) {
     const data = await dictData.na28();
@@ -639,6 +710,18 @@
       if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); }
       return;
     }
+    const mb = e.target.closest('[data-mine]');
+    if (mb) {
+      e.stopPropagation();
+      const body = mb.closest('.cmp-body');
+      const act = mb.dataset.mine;
+      if (act === 'import') mineImport(body);
+      else if (act === 'edit') renderMine(body, { edit: true });
+      else if (act === 'cancel') { renderMine(body); applyHighlights(); }
+      else if (act === 'delete' && window.confirm('この箇所（' + S.ref.book + ' ' + S.ref.ch + ':' + S.ref.from + '–' + S.ref.to + '）の貼った本文を、この端末から削除します。')) mineDelete();
+      return;
+    }
+    if (e.target.closest('.cmp-mine-ed')) { e.stopPropagation(); return; }
     const df = e.target.closest('[data-df]');
     if (df) { e.stopPropagation(); setConfig({ dictFilter: df.dataset.df }, { rerender: 'dict' }); return; }
     const card = e.target.closest('.cmp-card');

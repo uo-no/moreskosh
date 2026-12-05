@@ -106,6 +106,17 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-card-m dd { margin: 0; color: var(--text-main); }
 .cmp-gk-l { font-family: var(--font-greek); }
 .cmp-badge { display: inline-block; font-size: var(--text-hint, var(--text-caption)); padding: 0 var(--space-xs); border-radius: var(--radius-s); background: var(--accent-light); color: var(--accent-dark); margin-right: var(--space-xs); }
+/* 自分の訳文（#550） */
+.cmp-mine-ed { display: flex; flex-direction: column; gap: var(--space-sm); }
+.cmp-mine-guide, .cmp-mine-note, .cmp-mine-msg { margin: 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
+.cmp-mine-note { color: var(--text-hint); }
+.cmp-mine-in { width: 100%; box-sizing: border-box; font-family: var(--font-prose); font-size: var(--text-body); line-height: 1.8; padding: var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--bg); color: var(--text-main); resize: vertical; }
+.cmp-mine-act { display: inline-flex; gap: var(--space-xs); }
+.cmp-mine-h .cmp-mine-act { margin-left: auto; }
+.cmp-mine-act button { font: inherit; font-size: var(--text-caption); border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--bg); color: var(--text-main); padding: 2px var(--space-sm); cursor: pointer; }
+.cmp-mine-act button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.cmp-mine-h + .cmp-mine-note { margin-bottom: var(--space-xs); }
+.cmp-mine-t { white-space: pre-line; }
 .cmp-na28 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
 .cmp-na28-i { border: 1px solid var(--border, currentColor); border-radius: var(--radius-s); padding: var(--space-sm); }
 .cmp-na28-i.is-marked { border-left: 3px solid var(--accent-dark); }

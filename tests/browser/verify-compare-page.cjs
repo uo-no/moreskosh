@@ -19,6 +19,8 @@
  *         タイトル「/prep：…」とホーム画面名「/prep」、ファビコンはこのページだけ build-icon.svg（リーダーは不変）
  *   #549：語別の共起分布（著者別の語義分布の直下の選択肢、表示時だけ取得、ROM 1:1 の各行が cooccurrence.json と一致、
  *         cooccurrence.json の数を bible_data から文単位で独立に数え直して照合、選択連動、保存構成の復元、モバイルの下段）
+ *   #550：自分の訳文（貼った本文を節ごとに並べる、範囲外は取り込まない、未入力の表示、節の粒度の連動、localStorage のみで送信なし、
+ *         再読み込みで復元、貼り直し・削除、モバイルの下段）
  *
  * 実行：node tests/browser/verify-compare-page.cjs
  */
@@ -527,6 +529,84 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/(assets|core|app|css|bible_data|t
     await settle(m.page);
     const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), nav: [...document.querySelectorAll('#cmp-mnav button')].map((b) => b.textContent.trim()), rows: document.querySelectorAll('.cmp-pane[data-unit="cooc"] .cmp-ccard').length }));
     check('#549 モバイルは下部ナビに項目を足さず、分割の下段で表示できる', JSON.stringify(mu.u) === '["text","cooc"]' && JSON.stringify(mu.nav) === '["本文","辞書"]' && mu.rows > 0 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
+    await m.ctx.close();
+  }
+
+  /* ───── #550：自分の訳文 ───── */
+  {
+    const SAMPLE = [
+      '1 キリスト・イエスの僕、召された使徒パウロ（試しの訳）',
+      '2 この福音は（試しの訳）',
+      '  番号のない行は2節の続き',
+      '3. 御子に関するもの（試しの訳）',
+      '4: 力ある神の子（試しの訳）',
+      '5 恵みと使徒の務め（試しの訳）',
+      '7 ローマにいる、神に愛された人々へ（試しの訳）',
+      '9 範囲外の節（試しの訳）',
+      '範囲外の節の続き',
+    ].join('\n');
+    const MARK = '試しの訳';
+    const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7');
+    page.on('dialog', (d) => d.accept());
+    const posted = [];
+    page.on('request', (r) => { if ((r.postData() || '').includes(MARK) || decodeURIComponent(r.url()).includes(MARK)) posted.push(r.url()); });
+    const opts = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-unit option', (os) => os.map((o) => [o.value, o.textContent]));
+    check('#550 面の選択肢に「自分の訳文」がある', opts.some(([v, l]) => v === 'mine' && l === '自分の訳文'), opts.map((o) => o[1]).join(','));
+    const before = page.reqs.length;
+    await page.selectOption('.cmp-pane[data-idx="1"] .cmp-unit', 'mine'); await settle(page);
+    const empty = await page.evaluate(() => {
+      const b = document.querySelector('.cmp-pane[data-unit="mine"] .cmp-body');
+      return { ta: !!b.querySelector('textarea.cmp-mine-in'), note: (b.querySelector('.cmp-mine-note') || {}).textContent || '', verses: b.querySelectorAll('.cmp-verse').length, other: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse').length };
+    });
+    check('#550 空のときは貼り付けの案内と入力欄だけで、端末保存の一文がある。他の面はそのまま', empty.ta && empty.verses === 0 && empty.note.includes('この端末のブラウザにだけ保存') && empty.note.includes('貼った本文も消えます') && empty.other === 7, JSON.stringify(empty));
+    check('#550 この面はデータを取得しない', page.reqs.slice(before).filter((u) => !u.startsWith('/assets/fonts/')).every((u) => !u.startsWith('/assets/') && !u.startsWith('/bible_data/') && !u.startsWith('/translations/')), page.reqs.slice(before).join(' '));
+    await page.fill('.cmp-pane[data-unit="mine"] textarea.cmp-mine-in', SAMPLE);
+    await page.click('.cmp-pane[data-unit="mine"] [data-mine="import"]'); await page.waitForTimeout(200);
+    const got = await page.evaluate(() => ({
+      rows: [...document.querySelectorAll('.cmp-pane[data-unit="mine"] .cmp-mine-t')].map((el) => [el.dataset.v, el.querySelector('.cmp-missing') ? null : el.textContent]),
+      msg: (document.querySelector('.cmp-pane[data-unit="mine"] .cmp-mine-msg') || {}).textContent || '',
+      store: localStorage.getItem('compare_mytext_v1'),
+    }));
+    const want = [['1', 'キリスト・イエスの僕、召された使徒パウロ（試しの訳）'], ['2', 'この福音は（試しの訳）\n番号のない行は2節の続き'], ['3', '御子に関するもの（試しの訳）'], ['4', '力ある神の子（試しの訳）'], ['5', '恵みと使徒の務め（試しの訳）'], ['6', null], ['7', 'ローマにいる、神に愛された人々へ（試しの訳）']];
+    check('#550 節ごとに並ぶ（区切り「 」「.」「:」を吸収、番号のない行は直前の節へ、6節は「（未入力）」）', JSON.stringify(got.rows) === JSON.stringify(want), JSON.stringify(got.rows));
+    const st = JSON.parse(got.store || '{}');
+    check('#550 範囲外の節（9）とその続きは取り込まない', !JSON.stringify(st).includes('範囲外') && got.msg.includes('範囲外の節（9）'), got.msg);
+    const missing = await page.$eval('.cmp-pane[data-unit="mine"] .cmp-mine-t[data-v="6"]', (el) => el.textContent);
+    check('#550 未入力の節は薄い「（未入力）」だけ', missing === '（未入力）', missing);
+    /* 節の粒度の連動：本文の語を押すと自分の訳文の同じ節が目立つ。語の粒度のハイライトは無い */
+    const toks = readJson('bible_data/nt/ROM/1.json');
+    const t3 = toks.find((t) => Number(t.verse) === 3);
+    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t3.tokenId)}"]`); await page.waitForTimeout(200);
+    const hl = await page.evaluate(() => ({ v: [...document.querySelectorAll('.cmp-pane[data-unit="mine"] .cmp-vsel')].map((el) => el.dataset.v), sel: document.querySelectorAll('.cmp-pane[data-unit="mine"] .cmp-sel').length }));
+    check('#550 連動は節の粒度（3節の語を押すと自分の訳文の3節が目立つ。語の粒度のハイライトなし）', hl.v.length && hl.v.every((v) => v === '3') && hl.sel === 0, JSON.stringify(hl));
+    await page.click('.cmp-pane[data-unit="mine"] .cmp-mine-t[data-v="5"]'); await page.waitForTimeout(200);
+    const hl5 = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-tr.cmp-vsel')].map((el) => el.dataset.v));
+    check('#550 自分の訳文の節を押すと他の面の同じ節が目立つ', hl5.length === 2 && hl5.every((v) => v === '5'), JSON.stringify(hl5));
+    check('#550 貼った本文はネットワークに送られない（localStorage のみ）', !posted.length && !!st['ROM.1'] && Object.keys(st['ROM.1']).length === 6, posted.join(' '));
+    check('#550 エラーなし', !page.errors.length, page.errors.join(' | '));
+    /* 再読み込みで復元 */
+    await page.reload();
+    await page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane[data-unit="mine"] .cmp-mine-t'), null, { timeout: 20000 });
+    const again = await page.$$eval('.cmp-pane[data-unit="mine"] .cmp-mine-t', (els) => els.map((el) => [el.dataset.v, el.querySelector('.cmp-missing') ? null : el.textContent]));
+    check('#550 再読み込みしても貼った本文が復元される', JSON.stringify(again) === JSON.stringify(want), '');
+    /* 貼り直し（上書き）：範囲内の節だけ置き換わる */
+    await page.click('.cmp-pane[data-unit="mine"] [data-mine="edit"]');
+    const pre = await page.$eval('.cmp-pane[data-unit="mine"] textarea.cmp-mine-in', (el) => el.value);
+    await page.fill('.cmp-pane[data-unit="mine"] textarea.cmp-mine-in', '6 六節だけの貼り直し（試しの訳）');
+    await page.click('.cmp-pane[data-unit="mine"] [data-mine="import"]'); await page.waitForTimeout(200);
+    const ow = await page.$$eval('.cmp-pane[data-unit="mine"] .cmp-mine-t', (els) => els.map((el) => el.querySelector('.cmp-missing') ? null : el.textContent));
+    check('#550 貼り直しは上書き（入力欄には今の本文が入っていて、取り込むと範囲の節が置き換わる）', pre.startsWith('1 キリスト') && JSON.stringify(ow) === JSON.stringify([null, null, null, null, null, '六節だけの貼り直し（試しの訳）', null]), JSON.stringify(ow));
+    /* 別の範囲の保存分には触れない：ROM 1:8-9 に貼ってから 1:1-7 を削除 */
+    await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('compare_mytext_v1')); d['ROM.1']['8'] = '八節（試しの訳）'; localStorage.setItem('compare_mytext_v1', JSON.stringify(d)); });
+    await page.click('.cmp-pane[data-unit="mine"] [data-mine="delete"]'); await page.waitForTimeout(200);
+    const del = await page.evaluate(() => ({ store: JSON.parse(localStorage.getItem('compare_mytext_v1') || '{}'), ta: !!document.querySelector('.cmp-pane[data-unit="mine"] textarea.cmp-mine-in') }));
+    check('#550 削除はこの箇所の分だけ（範囲外の8節は残り、面は貼り付けの案内に戻る）', JSON.stringify(del.store) === JSON.stringify({ ROM: undefined, 'ROM.1': { 8: '八節（試しの訳）' } }) && del.ta, JSON.stringify(del));
+    check('#550 保存構成に入る', (await page.evaluate(() => window.__compare.config.panes)).includes('mine'), '');
+    await ctx.close();
+    /* モバイル：分割の下段で選べる。下部ナビは増やさない */
+    const m = await open(SP, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'text', split: true, lower: 'mine', tr: 'JA1955' } }), compare_mytext_v1: JSON.stringify({ 'ROM.1': { 1: '一節（試しの訳）' } }) } });
+    const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), nav: [...document.querySelectorAll('#cmp-mnav button')].map((b) => b.textContent.trim()), rows: [...document.querySelectorAll('.cmp-pane[data-unit="mine"] .cmp-mine-t')].map((el) => el.textContent) }));
+    check('#550 モバイルは分割の下段で表示でき、下部ナビは増えない', JSON.stringify(mu.u) === '["text","mine"]' && JSON.stringify(mu.nav) === '["本文","辞書"]' && mu.rows[0] === '一節（試しの訳）' && mu.rows.length === 7 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
     await m.ctx.close();
   }
 
