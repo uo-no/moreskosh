@@ -7,20 +7,44 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
 const BASE = process.env.TEST_BASE_URL || 'http://127.0.0.1:8765';
+// lexicalResource は「辞書的意味を見る」の中身の期待値（#429 / PR #1073 の仕様）。
+//   'ntsdb-link'  : NTSDB 収録語（igsd/lemmas/G{n}.json がある）。Abbott-Smith 本文は出さず、語のページへのリンクを出す。
+//   'abbott-text' : NTSDB 未収録語。Abbott-Smith 本文を従来どおり出す。
+// 両方の経路を残すため、未収録語を少なくとも1語含める（#555）。
 const TARGETS = [
-  { chapter:3, verse:16, text:'θεὸς', expectMorphCandidates:false },
-  { chapter:3, verse:16, text:'κόσμον', expectMorphCandidates:false },
-  { chapter:3, verse:16, text:'ἠγάπησεν', expectMorphCandidates:false },
-  { chapter:3, verse:16, text:'μονογενῆ', expectMorphCandidates:false },
+  { chapter:3, verse:16, text:'θεὸς', strong:'G2316', lexicalResource:'ntsdb-link', expectMorphCandidates:false },
+  { chapter:3, verse:16, text:'κόσμον', strong:'G2889', lexicalResource:'ntsdb-link', expectMorphCandidates:false },
+  { chapter:3, verse:16, text:'ἠγάπησεν', strong:'G25', lexicalResource:'ntsdb-link', expectMorphCandidates:false },
+  { chapter:3, verse:16, text:'μονογενῆ', strong:'G3439', lexicalResource:'ntsdb-link', expectMorphCandidates:false },
+  // JHN 3:16 αὐτὸν（αὐτός）：NTSDB 未収録。Abbott-Smith 本文が出る経路の検査用。節内に1回だけ現れる。
+  { chapter:3, verse:16, text:'αὐτὸν', strong:'G846', lexicalResource:'abbott-text', expectMorphCandidates:false },
   // JHN 15:27: μαρτυρεῖτε permits a present indicative / imperative analysis.
-  { chapter:15, verse:27, text:'μαρτυρεῖτε', expectMorphCandidates:true }
+  { chapter:15, verse:27, text:'μαρτυρεῖτε', strong:'G3140', lexicalResource:'ntsdb-link', expectMorphCandidates:true }
 ];
 const SHOTS = process.env.TEST_SCREENSHOT_DIR || '/tmp/moreskosh-layer3';
+const NTSDB_LEMMA_DIR = path.join(__dirname, '..', '..', 'public', 'assets', 'data', 'igsd', 'lemmas');
+
+// 前提の確認：各対象語の lexicalResource が、現在のデータ上の NTSDB 収録状況と合っていること。
+// 合わない場合はブラウザ上の待機でタイムアウトさせず、ここで理由を示して止める（#554 の再発防止）。
+function assertTargetPremises() {
+  for (const target of TARGETS) {
+    const inNtsdb = fs.existsSync(path.join(NTSDB_LEMMA_DIR, `${target.strong}.json`));
+    const expected = inNtsdb ? 'ntsdb-link' : 'abbott-text';
+    assert.equal(target.lexicalResource, expected,
+      `Test premise mismatch: ${target.text} (${target.strong}) is ${inNtsdb ? '' : 'not '}an NTSDB entry, so lexicalResource must be '${expected}'. Update TARGETS.`);
+  }
+  assert.ok(TARGETS.some(target => target.lexicalResource === 'abbott-text'),
+    'Test premise mismatch: at least one NTSDB-unregistered target is needed to keep the Abbott-Smith text path covered.');
+  assert.ok(TARGETS.some(target => target.lexicalResource === 'ntsdb-link'),
+    'Test premise mismatch: at least one NTSDB entry is needed to cover the word-page link path.');
+}
 
 fs.mkdirSync(SHOTS, { recursive:true });
 
 async function openTarget(browser, mobile, targetCase, captureScreenshot) {
-  const { chapter, verse, text:target, expectMorphCandidates } = targetCase;
+  const { chapter, verse, text:target, strong, lexicalResource, expectMorphCandidates } = targetCase;
+  const usesNtsdbLink = lexicalResource === 'ntsdb-link';
+  const resourceLabel = usesNtsdbLink ? 'NTSDB word-page link' : 'Abbott-Smith dictionary text';
   // 期待値は日本語 UI の文言。i18n.js は初回訪問時にブラウザ言語で UI 言語を
   // 自動判定する（d6224caa3, 2026-11-05）ため、日本語ブラウザとして開くことを明示する。
   // 既定のヘッドレス Chromium（en-US）のままだと英語 UI になる（#203）。
@@ -78,13 +102,16 @@ async function openTarget(browser, mobile, targetCase, captureScreenshot) {
   });
   assert.ok(clickedStudy, `${mobile ? 'Mobile' : 'Desktop'}: StudyPanel entry exists for ${target} (JHN ${chapter}:${verse})`);
 
-  const dictionarySelector = mobile
-    ? '#mvv-abbott-slot .rn-dict-full-text'
-    : '#reading-notes-area [data-study-section="lexical"] .rn-dict-full-text';
-  await page.waitForFunction(selector => {
+  const lexicalResourceScope = mobile
+    ? '#mvv-abbott-slot'
+    : '#reading-notes-area [data-study-section="lexical"]';
+  const dictionarySelector = `${lexicalResourceScope} .rn-dict-full-text`;
+  const ntsdbLinkSelector = `${lexicalResourceScope} .rn-ntsdb-word-link`;
+  const resourceSelector = usesNtsdbLink ? ntsdbLinkSelector : dictionarySelector;
+  await page.waitForFunction(({ selector, minLength }) => {
     const el = document.querySelector(selector);
-    return !!el && (el.textContent || '').trim().length > 20;
-  }, dictionarySelector, { timeout:20000 });
+    return !!el && (el.textContent || '').trim().length > minLength;
+  }, { selector:resourceSelector, minLength:usesNtsdbLink ? 0 : 20 }, { timeout:20000 });
 
   const layer3Entry = page.locator(mobile
     ? '#mobile-inspector-area details[data-study-section="morphology"]'
@@ -112,9 +139,9 @@ async function openTarget(browser, mobile, targetCase, captureScreenshot) {
   await page.waitForFunction(selector => {
     const el = document.querySelector(selector);
     return !!el && el.getBoundingClientRect().height > 0 && !el.closest('details:not([open])');
-  }, dictionarySelector, { timeout:10000 });
+  }, resourceSelector, { timeout:10000 });
 
-  const state = await page.evaluate(mobile => {
+  const state = await page.evaluate(({ mobile, resourceSelector, dictionarySelector, ntsdbLinkSelector }) => {
     const scope = mobile
       ? document.querySelector('#mobile-inspector-area')
       : document.querySelector('#reading-notes-area');
@@ -122,9 +149,9 @@ async function openTarget(browser, mobile, targetCase, captureScreenshot) {
       ? scope?.querySelector('details[data-study-section="morphology"]')
       : scope?.querySelector('details[data-study-section="morphology"]');
     const candidates = scope?.querySelector('[data-study-section="candidates"] .rn-mc-details, [data-study-section="candidates"] .rn-mc-list, .rn-mc-details');
-    const dictionary = mobile
-      ? scope?.querySelector('[data-study-section=\"lexical\"] .rn-dict-full-text, #mvv-abbott-slot .rn-dict-full-text')
-      : scope?.querySelector('[data-study-section=\"lexical\"] .rn-dict-full-text');
+    // 「辞書的意味を見る」の中身：NTSDB 収録語は語のページへのリンク、未収録語は Abbott-Smith 本文（#429）。
+    const resource = document.querySelector(resourceSelector);
+    const ntsdbLink = document.querySelector(ntsdbLinkSelector);
     const visible = el => {
       const closedAncestor = el?.closest('details:not([open])');
       if (!el || (closedAncestor && closedAncestor !== el)) return false;
@@ -148,9 +175,13 @@ async function openTarget(browser, mobile, targetCase, captureScreenshot) {
       morphologyVisible: visible(morphology),
       morphologyInsideDetails: !!morphology?.closest('details'),
       morphCandidatesPresent: !!candidates && visible(candidates),
-      dictionaryVisible: visible(dictionary),
-      dictionaryTextLength: (dictionary?.textContent || '').trim().length,
-      dictionaryTextSample: (dictionary?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+      resourceVisible: visible(resource),
+      resourceTextLength: (resource?.textContent || '').trim().length,
+      resourceTextSample: (resource?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+      dictionaryTextPresent: !!document.querySelector(dictionarySelector),
+      ntsdbLinkPresent: !!ntsdbLink,
+      ntsdbLinkHref: ntsdbLink?.getAttribute('href') || null,
+      ntsdbLinkText: (ntsdbLink?.textContent || '').trim(),
       lexicalGroupOpen: !!scope?.querySelector('[data-study-group="lexical"]')?.open,
       usageTrendsTextPresent: scopeText.includes('使用傾向'),
       semanticSectionPresent: !!scope?.querySelector('[data-study-section="semantic"]'),
@@ -158,7 +189,7 @@ async function openTarget(browser, mobile, targetCase, captureScreenshot) {
       visibleGroups,
       emptyWrappers
     };
-  }, mobile);
+  }, { mobile, resourceSelector, dictionarySelector, ntsdbLinkSelector });
 
   assert.ok(state.morphologyTag, `${mobile ? 'Mobile' : 'Desktop'}: morphology section exists for ${target}`);
   const groupKeys = state.visibleGroups.map(group => group.key);
@@ -174,38 +205,50 @@ async function openTarget(browser, mobile, targetCase, captureScreenshot) {
   if (expectMorphCandidates) {
     assert.ok(state.morphCandidatesPresent, `${mobile ? 'Mobile' : 'Desktop'}: expected alternative morphology candidates for ${target} (JHN ${chapter}:${verse})`);
   }
-  assert.equal(state.dictionaryVisible, true,
-    `${mobile ? 'Mobile' : 'Desktop'}: dictionary text should be visible when the lexical entry is open for ${target}`);
-  assert.ok(state.dictionaryTextLength > 20,
-    `${mobile ? 'Mobile' : 'Desktop'}: Abbott-Smith dictionary text must remain in the DOM for ${target}`);
+  assert.equal(state.resourceVisible, true,
+    `${mobile ? 'Mobile' : 'Desktop'}: ${resourceLabel} should be visible when the lexical entry is open for ${target}`);
+  if (usesNtsdbLink) {
+    // #429: NTSDB 収録語は Abbott-Smith 本文を出さず、語のページへの導線だけを出す。
+    assert.equal(state.ntsdbLinkHref, `/ja/word/${strong}/`,
+      `${mobile ? 'Mobile' : 'Desktop'}: NTSDB word-page link should point to the Japanese word page for ${target}`);
+    assert.equal(state.ntsdbLinkText, '語のページを見る ›',
+      `${mobile ? 'Mobile' : 'Desktop'}: NTSDB word-page link label should match the current UI for ${target}`);
+    assert.equal(state.dictionaryTextPresent, false,
+      `${mobile ? 'Mobile' : 'Desktop'}: Abbott-Smith dictionary text must not render for an NTSDB entry (${target})`);
+  } else {
+    assert.ok(state.resourceTextLength > 20,
+      `${mobile ? 'Mobile' : 'Desktop'}: Abbott-Smith dictionary text must remain in the DOM for ${target}`);
+    assert.equal(state.ntsdbLinkPresent, false,
+      `${mobile ? 'Mobile' : 'Desktop'}: an NTSDB-unregistered word must not show the word-page link (${target})`);
+  }
   assert.equal(state.lexicalGroupOpen, false,
     `${mobile ? 'Mobile' : 'Desktop'}: lexical resources are a heading group, not a nested disclosure, for ${target}`);
   const lexicalGroup = state.visibleGroups.find(group => group.key === 'lexical');
   const analysisGroup = state.visibleGroups.find(group => group.key === 'analysis');
   assert.ok(lexicalGroup, `${mobile ? 'Mobile' : 'Desktop'}: lexical resources group should exist for ${target}`);
   const normalizeGroupText = value => String(value || '').replace(/\s+/g, ' ').trim();
-  if (state.dictionaryTextSample && lexicalGroup) {
-    assert.ok(normalizeGroupText(lexicalGroup.text).includes(normalizeGroupText(state.dictionaryTextSample)),
-      `${mobile ? 'Mobile' : 'Desktop'}: Abbott-Smith dictionary content must belong to the lexical-resources group for ${target}`);
+  if (state.resourceTextSample && lexicalGroup) {
+    assert.ok(normalizeGroupText(lexicalGroup.text).includes(normalizeGroupText(state.resourceTextSample)),
+      `${mobile ? 'Mobile' : 'Desktop'}: ${resourceLabel} must belong to the lexical-resources group for ${target}`);
   }
-  if (state.dictionaryTextSample && analysisGroup) {
-    assert.equal(normalizeGroupText(analysisGroup.text).includes(normalizeGroupText(state.dictionaryTextSample)), false,
-      `${mobile ? 'Mobile' : 'Desktop'}: analysis group must not duplicate Abbott-Smith dictionary content for ${target}`);
+  if (state.resourceTextSample && analysisGroup) {
+    assert.equal(normalizeGroupText(analysisGroup.text).includes(normalizeGroupText(state.resourceTextSample)), false,
+      `${mobile ? 'Mobile' : 'Desktop'}: analysis group must not duplicate ${resourceLabel} for ${target}`);
   }
-  const dictionaryVisibleWhenExpanded = await page.evaluate(selector => {
+  const resourceVisibleWhenExpanded = await page.evaluate(selector => {
     const el = document.querySelector(selector);
     return !!el && !el.closest('details:not([open])') && el.getBoundingClientRect().height > 0;
-  }, dictionarySelector);
-  assert.equal(dictionaryVisibleWhenExpanded, true,
-    `${mobile ? 'Mobile' : 'Desktop'}: dictionary text must be readable inside the lexical entry for ${target}`);
+  }, resourceSelector);
+  assert.equal(resourceVisibleWhenExpanded, true,
+    `${mobile ? 'Mobile' : 'Desktop'}: ${resourceLabel} must be readable inside the lexical entry for ${target}`);
   await lexicalEntry.locator(':scope > summary').click();
   assert.equal(await lexicalEntry.evaluate(el => el.open), false,
     `${mobile ? 'Mobile' : 'Desktop'}: lexical entry should close on second activation for ${target}`);
   assert.equal(await page.evaluate(selector => {
     const el = document.querySelector(selector);
     return !!el && !!el.closest('details:not([open])');
-  }, dictionarySelector), true,
-    `${mobile ? 'Mobile' : 'Desktop'}: closing the lexical entry should hide long dictionary content for ${target}`);
+  }, resourceSelector), true,
+    `${mobile ? 'Mobile' : 'Desktop'}: closing the lexical entry should hide the ${resourceLabel} for ${target}`);
   await lexicalEntry.locator(':scope > summary').click();
   assert.equal(state.usageTrendsTextPresent, false,
     `${mobile ? 'Mobile' : 'Desktop'}: Usage Trends should stay in the search tool, not duplicate in StudyPanel`);
@@ -255,12 +298,13 @@ async function openTarget(browser, mobile, targetCase, captureScreenshot) {
     console.log('PASS: Mobile — delayed stale syntax result cannot overwrite the current token result.');
   }
 
-  console.log(`PASS: ${mobile ? 'Mobile 390×844' : 'Desktop 1280×900'} — JHN ${chapter}:${verse} ${target}: dictionary preserved; lexical disclosure works; duplicate/disabled sections absent.`);
+  console.log(`PASS: ${mobile ? 'Mobile 390×844' : 'Desktop 1280×900'} — JHN ${chapter}:${verse} ${target}: lexical resource (${resourceLabel}) as specified; lexical disclosure works; duplicate/disabled sections absent.`);
   console.log(`AUDIT: ${mobile ? 'Mobile' : 'Desktop'} JHN ${chapter}:${verse} ${target}: morphology=${state.morphologyTag}, visible=${state.morphologyVisible}, inside <details>=${state.morphologyInsideDetails}, candidates=${state.morphCandidatesPresent}, empty wrappers=${JSON.stringify(state.emptyWrappers)}`);
   await context.close();
 }
 
 (async () => {
+  assertTargetPremises();
   const browser = await chromium.launch({ headless:true, args:['--no-sandbox'] });
   try {
     for (const mobile of [false, true]) {
