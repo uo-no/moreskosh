@@ -24,6 +24,9 @@
  *   #551：構文パターンの分布（共起の直下の選択肢、表示時だけ取得、生成物が再生成と一致、確定層を bible_data から・候補層をエンジンで
  *         独立に数え直して照合、確定ブロックと候補ブロック（小見出し・注記・輪郭の横棒）が分かれて出る、選択連動、保存構成の復元、モバイルの下段）
  *         追記：動詞の「文に出る前置詞句」（文単位の別実装で数え直し・ポポの試算と一致、補語パターンとは別ブロック・注記つき）
+ *   #557：意味領域の分布（構文パターンの分布の直後の選択肢、表示時だけ取得、生成物が再生成と一致・入力2ファイルから独立に照合、
+ *         領域パス・LN・同じ領域の語義・同じ語の他の語義がデータと一致、割り当てなしの表示、出典・ライセンス表示、
+ *         ポポの照合3件（G100:1・G1325:2・G1184:1）、選択連動、保存構成の復元、モバイルの下段）
  *   #552：オフライン化（/prep/sw.js、scope=/prep/）。SW の登録とキャッシュ名・版、シェルの一覧が画面の読み込みと一致、
  *         sw.js の再検証ヘッダ、オフラインで開き直して本文・辞書・底本の違いまで表示、開いていない箇所は接続が必要な旨、
  *         activate は旧い prep-shell-*／prep-data-* だけを消す、リーダーは SW に制御されない、自分の訳文（localStorage）に影響しない
@@ -821,6 +824,185 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     await settle(m.page);
     const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), nav: [...document.querySelectorAll('#cmp-mnav button')].map((b) => b.textContent.trim()), rows: document.querySelectorAll('.cmp-pane[data-unit="syntax"] .cmp-scard').length }));
     check('#551 モバイルは下部ナビに項目を足さず、分割の下段で表示できる', JSON.stringify(mu.u) === '["text","syntax"]' && JSON.stringify(mu.nav) === '["本文","辞書"]' && mu.rows > 0 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
+    await m.ctx.close();
+  }
+
+  /* ───── #557：意味領域の分布 ───── */
+  {
+    const SD = readJson('assets/data/igsd/sense-domains.json');
+    const FIN = JSON.parse(fs.readFileSync(path.join(ROOT, 'semantic-domains/sense-domains-final.json'), 'utf8'));
+    const LJA = JSON.parse(fs.readFileSync(path.join(ROOT, 'semantic-domains/labels-ja.json'), 'utf8')).labels;
+    const index = readJson('assets/data/igsd/index.json');
+    const senseMap = readJson('assets/data/igsd/sense-map.json');
+    const CREDIT = '意味領域の分類は UBS Dictionary of the Greek New Testament（© United Bible Societies）に基づきます。この分類データは CC BY-SA 4.0 で提供します。NTSDB の語義への対応付けは本サイトによるものです。';
+    /* 生成物が生成スクリプトの今の出力と一致する（再生成可能）＋規則の自己検査 */
+    const runScript = (arg) => { try { return require('child_process').execFileSync('node', [path.join(ROOT, 'scripts/build-sense-domains.cjs'), arg], { encoding: 'utf8' }); } catch (e) { return String(e.stdout || e.message); } };
+    const regen = runScript('--check');
+    check('#557 sense-domains.json は生成スクリプトで再生成した結果と一致（--check）', regen.startsWith('PASS'), regen.trim());
+    const st = runScript('--selftest');
+    check('#557 生成スクリプトの自己検査（--selftest）', /SELFTEST: ALL PASS/.test(st), st.trim().split('\n').pop());
+    /* 生成物を入力2ファイルから独立に照合する（生成スクリプトとは別の実装） */
+    const codes = FIN.domains.map((d) => d.code);
+    const domOk = Object.keys(SD.domains).length === 738 && codes.length === 738 && codes.every((c) => {
+      const e = SD.domains[c]; const d = FIN.domains.find((x) => x.code === c);
+      return e && e[0] === d.label_en && e[1] === LJA[c];
+    }) && Object.keys(LJA).length === 738;
+    check('#557 domains：738コード全件に英語ラベル＋日本語訳（labels-ja.json と一致）', domOk, `${Object.keys(SD.domains).length}件`);
+    check('#557 meta は sense-domains-final.json の meta をそのまま引き継ぐ（出典・CC BY-SA 4.0）', JSON.stringify(SD.meta) === JSON.stringify(FIN.meta) && SD.meta.license === 'CC BY-SA 4.0' && /United Bible Societies/.test(SD.meta.source), SD.meta.license);
+    const lvl = new Map(FIN.domains.map((d) => [d.code, d.level]));
+    const sdBad = [];
+    let nIn = 0;
+    for (const [id, s] of Object.entries(FIN.senses)) {
+      const dom = s.dom_code || ''; const sub = s.sub_code || '';
+      const want = lvl.get(dom) !== 1 ? null : (sub && sub !== dom && lvl.get(sub) === 2 && sub.startsWith(dom)) ? sub : dom;
+      const got = SD.senses[id];
+      if (want === null) { if (got || !SD.build.excluded.includes(id)) sdBad.push(id); continue; }
+      nIn++;
+      if (!got || got[0] !== want || got[1] !== s.ln) sdBad.push(id);
+      if (want === dom && sub && sub !== dom && !SD.build.subDropped.includes(id)) sdBad.push(id);
+    }
+    check('#557 senses：割り当て6,883件を正本どおりに引き継ぐ（領域コード・LN。正本で上位領域が無い語義は除外、上位領域の下でない小領域は落とす。いずれも build に列挙）',
+      !sdBad.length && Object.keys(SD.senses).length === nIn && Object.keys(FIN.senses).length === 6883 && nIn + SD.build.excluded.length === 6883,
+      `不一致=${sdBad.slice(0, 5).join(',') || 'なし'}／出力 ${Object.keys(SD.senses).length}・除外 ${SD.build.excluded.length}（${SD.build.excluded.join(' ')}）・小領域を落とした ${SD.build.subDropped.length}（${SD.build.subDropped.join(' ')}）`);
+    const ids = Object.keys(SD.senses);
+    const key = (id) => { const m = id.match(/^G(\d+)([^:]*):(\d+)$/); return [Number(m[1]), m[2], Number(m[3])]; };
+    const ordOk = ids.every((id, i) => { if (!i) return true; const a = key(ids[i - 1]), b = key(id); return a[0] < b[0] || (a[0] === b[0] && (a[1] < b[1] || (a[1] === b[1] && a[2] < b[2]))); });
+    check('#557 senses の並びは Strong 番号・語義番号の順、conf・cover は持たない', ordOk && Object.values(SD.senses).every((r) => Array.isArray(r) && r.length === 2), '');
+    /* ポポの独立照合の3件（データ側） */
+    const p1 = SD.senses['G100:1'], p2 = SD.senses['G1325:2'];
+    check('#557 照合：G100:1 → 059006「豊かさ・過剰・節約」LN 59.60／G1325:2（裁定分）→ 013004「起こる」LN 13.142／G1184:1 は割り当てなし',
+      p1 && p1[0] === '059006' && p1[1] === '59.60' && SD.domains['059006'][1] === '豊かさ・過剰・節約'
+      && p2 && p2[0] === '013004' && p2[1] === '13.142' && SD.domains['013004'][1] === '起こる' && FIN.senses['G1325:2'].conf === 'adjudicated'
+      && !SD.senses['G1184:1'] && !FIN.senses['G1184:1'], `${JSON.stringify(p1)} ${JSON.stringify(p2)} ${JSON.stringify(SD.senses['G1184:1'] || null)}`);
+
+    /* 画面：選択肢の位置・遅延取得・保存構成 */
+    const { ctx, page } = await open(PC, '/prep/compare?ref=2CO.8.20-20');
+    const opts = await page.$$eval('.cmp-pane[data-idx="1"] .cmp-unit option', (os) => os.map((o) => o.value));
+    check('#557 面の選択肢で「意味領域の分布」が「構文パターンの分布」の直後', opts.indexOf('domains') === opts.indexOf('syntax') + 1 && (await page.$eval('.cmp-unit option[value="domains"]', (o) => o.textContent)) === '意味領域の分布', opts.join(','));
+    check('#557 既定の構成では意味領域データを取得しない', !page.reqs.some((u) => u.includes('sense-domains')), '');
+    await page.selectOption('.cmp-pane[data-idx="1"] .cmp-unit', 'domains'); await settle(page);
+    check('#557 選ぶと取得して表示し、保存構成に入る', page.reqs.some((u) => u.includes('sense-domains')) && (await page.evaluate(() => window.__compare.config.panes)).includes('domains'), '');
+    const imap = new Map();
+    for (const e of index) for (const s of (e.strongs && e.strongs.length ? e.strongs : [e.strong])) if (!imap.has(s)) imap.set(s, e);
+    const entry = (id) => { const i = id.lastIndexOf(':'); const e = imap.get(id.slice(0, i)); const s = e && e.senses.find((x) => String(x.id) === id.slice(i + 1)); return { lemma: e ? e.lemma : '', num: id.slice(i + 1), label: s ? s.label : '' }; };
+    /* 画面のカードを、データから独立に組み立てた期待値と照合する */
+    const readCards = () => page.$$eval('.cmp-pane[data-unit="domains"] .cmp-dcard', (cs) => cs.map((c) => ({
+      vid: c.dataset.vid, sid: c.dataset.sid,
+      top: (c.querySelector('.cmp-dom-top') || {}).textContent || null,
+      sub: (c.querySelector('.cmp-dom-sub') || {}).textContent || null,
+      ln: (c.querySelector('.cmp-dom-ln') || {}).textContent || null,
+      none: (c.querySelector('.cmp-dom-none') || {}).textContent || null,
+      total: (c.querySelector('.cmp-dom-same .cmp-syn-tn') || {}).textContent || null,
+      dtotal: c.querySelector('.cmp-dom-same .cmp-syn-tn') ? Number(c.querySelector('.cmp-dom-same .cmp-syn-tn').dataset.total) : null,
+      same: [...c.querySelectorAll('.cmp-dom-list > li')].map((li) => ({ sid: li.dataset.sid, lemma: li.querySelector('.cmp-gk-l').textContent, num: li.querySelector('.cmp-dom-num').textContent, label: li.querySelector('.cmp-dom-lab').textContent })),
+      others: [...c.querySelectorAll('.cmp-dom-o')].map((o) => ({ sid: o.dataset.sid, text: o.textContent })),
+      text: c.innerText,
+    })));
+    const expectCard = (sid) => {
+      const r = SD.senses[sid];
+      if (!r) return { none: true };
+      const code = r[0];
+      const all = ids.filter((x) => x !== sid && SD.senses[x][0] === code);
+      const st = sid.slice(0, sid.lastIndexOf(':'));
+      return {
+        top: SD.domains[code.slice(0, 3)][1], sub: code.length > 3 ? SD.domains[code][1] : null, ln: `LN ${(r[1].match(/^\d+\.\d+/) || [''])[0]}`,
+        total: all.length, same: all.slice(0, 30).map(entry).map((e, i) => Object.assign(e, { sid: all[i] })),
+        others: ids.filter((x) => x !== sid && x.slice(0, x.lastIndexOf(':')) === st).map((x) => ({ sid: x, text: `語義 ${x.slice(x.lastIndexOf(':') + 1)}：${SD.domains[SD.senses[x][0]][1]}` })),
+      };
+    };
+    const cardBad = (c) => {
+      const e = expectCard(c.sid);
+      if (e.none) return c.none === '意味領域の割り当てなし' && !c.top && !c.same.length && c.dtotal === null ? '' : 'none';
+      if (c.top !== e.top || c.sub !== e.sub || c.ln !== e.ln) return 'path';
+      if (c.dtotal !== e.total || c.total !== `全${e.total.toLocaleString('ja-JP')}件${e.total > 30 ? '・上位30件' : ''}`) return 'total';
+      if (JSON.stringify(c.same.map((x) => [x.sid, x.lemma, x.num, x.label])) !== JSON.stringify(e.same.map((x) => [x.sid, x.lemma, `語義 ${x.num}`, x.label]))) return 'same';
+      if (JSON.stringify(c.others) !== JSON.stringify(e.others)) return 'others';
+      return '';
+    };
+    const assignedOf = (vs) => readJson(`bible_data/nt/${vs[0]}/${vs[1]}.json`).filter((t) => Number(t.verse) === vs[2] && senseMap[t.verseId]);
+    const c1 = await readCards();
+    const want1 = assignedOf(['2CO', 8, 20]);
+    const bad1 = c1.map((c) => [c.sid, cardBad(c)]).filter((x) => x[1]);
+    const g100 = c1.find((c) => c.sid === 'G100:1');
+    check('#557 2CO 8:20：割り当て済みの語ごとに1枚、各カードの領域パス・LN・同じ領域の語義（総件数・上位30件・Strong／語義番号順・NTSJA ラベル）・同じ語の他の語義がデータと一致',
+      c1.length === want1.length && c1.length > 0 && !bad1.length, `枚数=${c1.length}/${want1.length} 不一致=${bad1.map((x) => x.join(':')).join(',') || 'なし'}`);
+    check('#557 照合（画面）：G100:1 ἁδρότης の領域パスが「量 › 豊かさ・過剰・節約」、LN 59.60', g100 && g100.top === '量' && g100.sub === '豊かさ・過剰・節約' && g100.ln === 'LN 59.60' && g100.vid === 'n47008020009', g100 ? `${g100.top} › ${g100.sub} ${g100.ln}` : 'カードなし');
+    const credit = await page.$$eval('.cmp-pane[data-unit="domains"] .cmp-body > .cmp-dom-credit', (els) => els.map((e) => ({ t: e.textContent, last: e === e.parentElement.lastElementChild })));
+    check('#557 レーンの末尾に出典・ライセンスの表示（UBS・© United Bible Societies・CC BY-SA 4.0・対応付けは本サイト）', credit.length === 1 && credit[0].last && credit[0].t.startsWith(CREDIT), credit.map((c) => c.t).join(' | '));
+    check('#557 読書面向けの生の値（領域コード・conf・cover）を文字として出さない', c1.every((c) => !/\b0\d{2}(\d{3})?\b|clean|likely|adjudicated/.test(c.text)), '');
+
+    /* 裁定分（G1325:2）：MAT 9:8 の ἔδωκεν。同じ領域の語義が30件を超える */
+    const t98 = readJson('bible_data/nt/MAT/9.json').find((t) => t.verseId === 'n40009008011');
+    await page.goto(base + '/prep/compare?ref=MAT.9.8-8'); await settle(page);
+    const c2 = await readCards();
+    const g1325 = c2.find((c) => c.vid === 'n40009008011');
+    check('#557 照合（画面）：G1325:2（裁定分）MAT 9:8 ' + (t98 ? t98.text : '') + ' → 「ある・なる・存在する・起こる › 起こる」LN 13.142、同じ領域の語義は上位30件＋総件数',
+      g1325 && g1325.sid === 'G1325:2' && g1325.top === 'ある・なる・存在する・起こる' && g1325.sub === '起こる' && g1325.ln === 'LN 13.142' && g1325.same.length === 30 && g1325.dtotal > 30 && !cardBad(g1325),
+      g1325 ? `${g1325.top} › ${g1325.sub} ${g1325.ln}／${g1325.total}／他の語義 ${g1325.others.length}` : 'カードなし');
+    check('#557 MAT 9:8 の全カードがデータと一致', c2.length === assignedOf(['MAT', 9, 8]).length && c2.every((c) => !cardBad(c)), c2.map((c) => [c.sid, cardBad(c)]).filter((x) => x[1]).map((x) => x.join(':')).join(',') || 'なし');
+
+    /* 割り当てなし（G1184:1）：LUK 4:19 の δεκτόν。κυρίου（G2962:1、LN が「12.9{N:001}」）は節番号だけを出す */
+    await page.goto(base + '/prep/compare?ref=LUK.4.19-19'); await settle(page);
+    const c3 = await readCards();
+    const g1184 = c3.find((c) => c.sid === 'G1184:1');
+    check('#557 照合（画面）：G1184:1 δεκτός は「意味領域の割り当てなし」の1行だけ', g1184 && g1184.none === '意味領域の割り当てなし' && !g1184.top && !g1184.same.length && g1184.dtotal === null && !cardBad(g1184), g1184 ? g1184.text.replace(/\n/g, ' ') : 'カードなし');
+    const kyr = c3.find((c) => c.sid === 'G2962:1');
+    check('#557 LN の生マーカー（{N:001}）は出さず、Louw-Nida の節番号だけを出す（κύριος 語義1 → LN 12.9）', kyr && kyr.ln === 'LN 12.9' && !c3.some((c) => /\{N:/.test(c.text)), kyr ? kyr.ln : 'カードなし');
+    check('#557 LUK 4:19 の全カードがデータと一致', c3.length === assignedOf(['LUK', 4, 19]).length && c3.every((c) => !cardBad(c)), c3.map((c) => [c.sid, cardBad(c)]).filter((x) => x[1]).map((x) => x.join(':')).join(',') || 'なし');
+
+    /* 追記（2026-12-06、本人決定）：LN 89.107–119 の前置詞8語義は 089020「結びつき」（関係の下）。
+       正本（work/semantic-domain-labels-ja 531c9367）で sub_code を 034 → 089020 に修正済み。小領域を落とす語義は無くなる */
+    const ASSOC = ['G260:2', 'G1722:3', 'G2596:9', 'G3326:1', 'G3674:1', 'G4314:4', 'G4854:1', 'G4862:1'];
+    const in089020 = ids.filter((x) => SD.senses[x][0] === '089020');
+    check('#557 追記 8語義（G260:2・G1722:3・G2596:9・G3326:1・G3674:1・G4314:4・G4854:1・G4862:1）が 089020「関係 › 結びつき」（LN 89.107–119）にまとまり、小領域を落とした語義は無い',
+      JSON.stringify(in089020) === JSON.stringify(ASSOC) && SD.domains['089020'][1] === '結びつき' && SD.domains['089'][1] === '関係'
+      && ASSOC.every((x) => /^89\.(10[7-9]|11\d)$/.test(SD.senses[x][1]) && FIN.senses[x].sub_code === '089020') && !SD.build.subDropped.length && /Correction \(2026-12-06\)/.test(SD.meta.changes),
+      `089020=${in089020.join(' ')}／LN=${ASSOC.map((x) => SD.senses[x] && SD.senses[x][1]).join(' ')}／小領域を落とした ${SD.build.subDropped.length}`);
+    const assocSeen = [];
+    for (const [ref, vid] of [['MAT.1.23-23', 'n40001023019'], ['ROM.6.5-5', 'n45006005003']]) {
+      await page.goto(base + '/prep/compare?ref=' + ref); await settle(page);
+      const cs = await readCards();
+      const c = cs.find((x) => x.vid === vid);
+      if (c) assocSeen.push(c.sid);
+      const others7 = ASSOC.filter((x) => c && x !== c.sid);
+      check(`#557 追記 画面：${ref} の ${c ? c.sid : vid} は「関係 › 結びつき」・LN 89.1xx、同じ領域の語義は他の7件（Strong 番号順）だけ`,
+        c && ASSOC.includes(c.sid) && c.top === '関係' && c.sub === '結びつき' && /^LN 89\.(10[7-9]|11\d)$/.test(c.ln) && c.dtotal === 7 && c.total === '全7件'
+        && JSON.stringify(c.same.map((x) => x.sid)) === JSON.stringify(others7) && !cardBad(c) && cs.every((x) => !cardBad(x)),
+        c ? `${c.top} › ${c.sub} ${c.ln}／${c.total}：${c.same.map((x) => `${x.lemma} ${x.num}`).join('、')}` : 'カードなし');
+    }
+
+    /* 選択連動：範囲 ROM.1.1-7 で 5節の語を押すと、その節に差し替わり該当カードが選択される */
+    await page.goto(base + '/prep/compare?ref=ROM.1.1-7'); await settle(page);
+    const t5 = readJson('bible_data/nt/ROM/1.json').find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
+    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t5.tokenId)}"]`); await settle(page);
+    const s5 = await page.evaluate(() => ({ ref: document.querySelector('.cmp-pane[data-unit="domains"] .cmp-dict-ref').textContent, sel: [...document.querySelectorAll('.cmp-pane[data-unit="domains"] .cmp-dcard.cmp-sel')].map((c) => c.dataset.vid), credit: !!document.querySelector('.cmp-pane[data-unit="domains"] .cmp-dom-credit') }));
+    check('#557 本文の語の選択に連動（節の差し替え・該当カードの選択）、差し替え後も出典表示あり', s5.ref.includes('1:5') && s5.sel.join() === t5.verseId && s5.credit, JSON.stringify(s5));
+    check('#557 エラーなし', !page.errors.length, page.errors.join(' | '));
+    await ctx.close();
+
+    const r0 = await open(PC, '/prep/compare?ref=2CO.8.20-20', { storage: { compare_config_v1: JSON.stringify({ layout: '3h', panes: ['text', 'syntax', 'domains'] }) } });
+    check('#557 保存構成（domains 入り）を復元、構文パターンの分布と並べて表示', JSON.stringify(await r0.page.evaluate(() => window.__compare.visibleUnits())) === '["text","syntax","domains"]' && (await r0.page.$$('.cmp-dcard')).length > 0 && !r0.page.errors.length, r0.page.errors.join(' | '));
+    await r0.ctx.close();
+    const emptyV = (() => {
+      /* 割り当て済みの語が無い節（実データで NT に14節。LUK 3 の系図など）を実データから探す */
+      for (const [b, c] of [['LUK', 3]]) {
+        const tk = readJson(`bible_data/nt/${b}/${c}.json`);
+        const vs = [...new Set(tk.map((t) => Number(t.verse)))];
+        const v = vs.find((x) => !tk.some((t) => Number(t.verse) === x && senseMap[t.verseId]));
+        if (v) return `${b}.${c}.${v}-${v}`;
+      }
+      return null;
+    })();
+    if (emptyV) {
+      const r1 = await open(PC, '/prep/compare?ref=' + emptyV, { storage: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['text', 'domains'] }) } });
+      const em = await r1.page.evaluate(() => ({ empty: (document.querySelector('.cmp-pane[data-unit="domains"] .cmp-empty') || {}).textContent, credit: (document.querySelector('.cmp-pane[data-unit="domains"] .cmp-dom-credit') || {}).textContent || '' }));
+      check(`#557 割り当て済みの語が無い節（${emptyV}）でも出典表示を出す`, /割り当て済みの語がありません/.test(em.empty || '') && em.credit.startsWith(CREDIT), JSON.stringify(em));
+      await r1.ctx.close();
+    } else check('#557 割り当て済みの語が無い節でも出典表示を出す', false, '前提ずれ：LUK 3 に割り当て済みの語が無い節が見つからない');
+
+    const m = await open(SP, '/prep/compare?ref=2CO.8.20-20', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'text', split: true, lower: 'domains', tr: 'JA1955' } }) } });
+    const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), nav: [...document.querySelectorAll('#cmp-mnav button')].map((b) => b.textContent.trim()), rows: document.querySelectorAll('.cmp-pane[data-unit="domains"] .cmp-dcard').length }));
+    check('#557 モバイルは下部ナビに項目を足さず、分割の下段で表示できる', JSON.stringify(mu.u) === '["text","domains"]' && JSON.stringify(mu.nav) === '["本文","辞書"]' && mu.rows > 0 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
     await m.ctx.close();
   }
 

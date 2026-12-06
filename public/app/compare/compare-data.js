@@ -345,7 +345,68 @@
     return data && data.words && strong ? (data.words[strong] || null) : null;
   }
 
+  /* 意味領域の分布（#557）。data＝sense-domains.json（scripts/build-sense-domains.cjs の生成物。SDGNT 由来・CC BY-SA 4.0）。
+     senses の値は [いちばん細かい領域コード, Louw-Nida 番号]。上位領域はコードの先頭3桁。結合はコードだけで行い、ln は表示用の参照番号。
+     ここは引き当てと並べ替えだけ（どの語義かを選び直さない。割り当てのない語義は null を返して静寂にする）。 */
+  function domainFor(data, senseId) {
+    const row = data && data.senses ? data.senses[senseId] : null;
+    if (!row || !data.domains) return null;
+    const code = String(row[0] || '');
+    const top = data.domains[code.slice(0, 3)];
+    if (!top) return null;
+    const sub = code.length > 3 ? data.domains[code] : null;
+    /* ln は正本の値のまま。表示はLouw-Nida の節番号（"12.9"）の部分だけ（"12.9{N:001}" の生マーカーは出さない。実データで3件） */
+    const lnRaw = String(row[1] || '');
+    return {
+      code,
+      ln: (lnRaw.match(/^\d+\.\d+/) || [''])[0],
+      lnRaw,
+      top: { code: code.slice(0, 3), en: top[0], ja: top[1] },
+      sub: sub ? { code, en: sub[0], ja: sub[1] } : null,
+    };
+  }
+  /* 領域コード → 語義ID の一覧（sense-domains.json の並び＝Strong 番号・語義番号の順のまま）。data ごとに1回だけ作る */
+  const _domIdx = new WeakMap();
+  function domainIndex(data) {
+    if (!data || !data.senses) return new Map();
+    if (_domIdx.has(data)) return _domIdx.get(data);
+    const byCode = new Map();
+    const byStrong = new Map();
+    for (const [id, row] of Object.entries(data.senses)) {
+      const c = String(row[0]);
+      if (!byCode.has(c)) byCode.set(c, []);
+      byCode.get(c).push(id);
+      const st = id.slice(0, id.lastIndexOf(':'));
+      if (!byStrong.has(st)) byStrong.set(st, []);
+      byStrong.get(st).push(id);
+    }
+    const idx = { byCode, byStrong };
+    _domIdx.set(data, idx);
+    return idx;
+  }
+  /* 同じ領域の他の語義。total＝自分を除いた総件数、ids＝先頭 limit 件 */
+  function sameDomainSenses(data, senseId, limit) {
+    const d = domainFor(data, senseId);
+    if (!d) return null;
+    const all = (domainIndex(data).byCode.get(d.code) || []).filter((x) => x !== senseId);
+    return { total: all.length, ids: all.slice(0, limit) };
+  }
+  /* 同じ語（Strong）の他の語義のうち、領域の割り当てがあるもの */
+  function otherSensesOfWord(data, senseId) {
+    const st = String(senseId).slice(0, String(senseId).lastIndexOf(':'));
+    return (domainIndex(data).byStrong.get(st) || []).filter((x) => x !== senseId).map((id) => ({ id, num: id.slice(id.lastIndexOf(':') + 1), dom: domainFor(data, id) }));
+  }
+  /* 語義ID → 見出し語と NTSJA の日本語ラベル（igsd/index.json の Strong ごとの引き当て。無ければ空文字） */
+  function senseEntryOf(indexMap, senseId) {
+    const i = String(senseId).lastIndexOf(':');
+    const st = String(senseId).slice(0, i), num = String(senseId).slice(i + 1);
+    const e = indexMap ? indexMap.get(st) : null;
+    const s = e && Array.isArray(e.senses) ? e.senses.find((x) => String(x.id) === num) : null;
+    return { strong: st, num, lemma: (e && e.lemma) || '', label: (s && s.label) || '' };
+  }
+
   const api = {
+    domainFor, domainIndex, sameDomainSenses, otherSensesOfWord, senseEntryOf,
     SYN_ROLE_JA, synArgLabelJa, synSigLabelJa, synPrepLabelJa, pct, synDist, synCandLabel, syntaxFor,
     MORPH_JA,
     parseNa28Loc, na28ForRange,

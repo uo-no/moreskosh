@@ -9,6 +9,7 @@
  *   著者別の語義分布 assets/data/igsd/sense-by-author.json（#548）、
  *   語別の共起分布 assets/data/igsd/cooccurrence.json（#549。scripts/build-igsd-cooccurrence.cjs の生成物）、
  *   構文パターンの分布 assets/data/igsd/syntax-patterns.json（#551。scripts/build-syntax-patterns.cjs の生成物。確定層＋候補層）、
+ *   意味領域の分布 assets/data/igsd/sense-domains.json（#557。scripts/build-sense-domains.cjs の生成物。UBS SDGNT 由来・CC BY-SA 4.0）、
  *   自分の訳文（#550）は利用者が貼った本文をこの端末の localStorage（compare_mytext_v1）にだけ置く（取得も送信もしない）、
  *   固有名詞 assets/data/proper-nouns、構造 assets/data/sr、役割の公開可否 assets/data/rk-availability.json。
  *   語順・構造・役割・ギリシャ語の描画は、リーダーの既存部品（buildRepresentation・WordOrderRenderer・
@@ -42,6 +43,7 @@
     { id: 'author', label: '著者別の語義分布' },
     { id: 'cooc', label: '語別の共起分布' },
     { id: 'syntax', label: '構文パターンの分布' },
+    { id: 'domains', label: '意味領域の分布' },
     { id: 'wo', label: '語順で読む' },
     { id: 'da', label: '文の構造で読む' },
     { id: 'role', label: '語の役割で読む' },
@@ -160,6 +162,7 @@
     byAuthor: () => getJson('/assets/data/igsd/sense-by-author.json'),
     cooc: () => getJson('/assets/data/igsd/cooccurrence.json'),
     syntax: () => getJson('/assets/data/igsd/syntax-patterns.json'),
+    domains: () => getJson('/assets/data/igsd/sense-domains.json'),
     index: () => getJson('/assets/data/igsd/index.json'),
     lemma: (strong) => getJson(`/assets/data/igsd/lemmas/${strong}.json`),
   };
@@ -354,6 +357,7 @@
       else if (unit === 'author') await renderAuthor(body, gen);
       else if (unit === 'cooc') await renderCooc(body, gen);
       else if (unit === 'syntax') await renderSyntax(body, gen);
+      else if (unit === 'domains') await renderDomains(body, gen);
       else if (unit === 'wo') renderWordOrder(body);
       else if (unit === 'da') await renderDA(body, gen);
       else if (unit === 'role') await renderRole(body, gen);
@@ -646,6 +650,57 @@
     }
     body.innerHTML = h + '</ol>';
   }
+  /* 意味領域の分布（#557）：選択節（未選択なら範囲の先頭節）の語義の割り当て済みの語ごとに1枚。
+     主表示＝その語義の領域パス（上位領域 › 小領域の日本語訳）＋Louw-Nida 番号（参照用・小さく）。
+     「同じ領域の語義」＝同じ領域コードの他の語義（見出し語＋語義番号＋NTSJA の日本語ラベル、Strong 番号・語義番号の順、上位30件＋総件数）。
+     同じ語の他の語義（領域の割り当てがあるもの）は語義番号＋領域の日本語訳で小さく。領域が無い語義は「意味領域の割り当てなし」の1行だけ。
+     レーンの末尾に出典・ライセンスを常に出す（本人決定。文言を落とさない）。どの語義かを選び直したり、領域から意味を推したりしない。 */
+  const DOM_SAME_MAX = 30;
+  const DOM_CREDIT = '意味領域の分類は UBS Dictionary of the Greek New Testament（© United Bible Societies）に基づきます。この分類データは CC BY-SA 4.0 で提供します。NTSDB の語義への対応付けは本サイトによるものです。';
+  const domCreditHtml = () => `<p class="cmp-dom-credit">${esc(DOM_CREDIT)} <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener license">CC BY-SA 4.0</a></p>`;
+  async function renderDomains(body, gen) {
+    const v = S.selVerse != null ? S.selVerse : S.verses[0];
+    const toks = versesTokens(v);
+    const [senseMap, alias, data, index] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.domains(), dictData.index()]);
+    await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
+    if (gen !== S.gen) return;
+    body.dataset.v = String(v);
+    if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
+    if (!_indexMap && index) _indexMap = CD.indexByStrong(index);
+    const cards = CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
+      .filter((c) => c.kind === 'sense')
+      .map((c) => { const sid = `${c.sense.strong}:${c.sense.id}`; return Object.assign(c, { sid, dom: CD.domainFor(data, sid) }); });
+    const bk = bookList().find((b) => b.key === S.ref.book);
+    const n = (x) => Number(x).toLocaleString('ja-JP');
+    let h = `<div class="cmp-dict-h cmp-dom-h"><span class="cmp-dict-ref">${esc(bk ? bk.name : S.ref.book)} ${S.ref.ch}:${v}</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（意味領域あり ${cards.filter((c) => c.dom).length}）</span></div>`;
+    if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>' + domCreditHtml(); return; }
+    h += '<ol class="cmp-acards">';
+    for (const c of cards) {
+      const head = `<button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span><span class="cmp-badge">語義 ${esc(c.sense.id)}</span><b class="cmp-sense-l">${esc(c.sense.label)}</b></button>`;
+      let b;
+      if (!c.dom) b = '<p class="cmp-dom-none">意味領域の割り当てなし</p>';
+      else {
+        const d = c.dom;
+        b = `<div class="cmp-dom-path" data-code="${esc(d.code)}"><span class="cmp-dom-top">${esc(d.top.ja)}</span>${d.sub ? `<span class="cmp-dom-sep" aria-hidden="true">›</span><span class="cmp-dom-sub">${esc(d.sub.ja)}</span>` : ''}${d.ln ? `<span class="cmp-dom-ln">LN ${esc(d.ln)}</span>` : ''}</div>`;
+        const same = CD.sameDomainSenses(data, c.sid, DOM_SAME_MAX);
+        const shown = same.ids.length < same.total ? `・上位${same.ids.length}件` : '';
+        b += `<div class="cmp-syn-sec cmp-dom-same"><div class="cmp-syn-t">同じ領域の語義<span class="cmp-syn-tn" data-total="${same.total}">全${n(same.total)}件${shown}</span></div>`;
+        if (same.ids.length) {
+          b += `<ol class="cmp-dom-list">${same.ids.map((id) => {
+            const e = CD.senseEntryOf(_indexMap, id);
+            return `<li data-sid="${esc(id)}"><span class="cmp-gk-l" lang="el">${esc(e.lemma)}</span><span class="cmp-dom-num">語義 ${esc(e.num)}</span><span class="cmp-dom-lab">${esc(e.label)}</span></li>`;
+          }).join('')}</ol>`;
+        } else b += '<p class="cmp-cooc-none">同じ領域の語義はほかにありません。</p>';
+        b += '</div>';
+      }
+      const others = CD.otherSensesOfWord(data, c.sid).filter((o) => o.dom);
+      if (others.length) {
+        b += `<div class="cmp-dom-others"><span class="cmp-dom-ot">この語の他の語義</span>${others.map((o) => `<span class="cmp-dom-o" data-sid="${esc(o.id)}">語義 ${esc(o.num)}：${esc(o.dom.sub ? o.dom.sub.ja : o.dom.top.ja)}</span>`).join('')}</div>`;
+      }
+      h += `<li class="cmp-acard cmp-dcard" data-vid="${esc(c.vid)}" data-sid="${esc(c.sid)}">${head}${b}</li>`;
+    }
+    body.innerHTML = h + '</ol>' + domCreditHtml();
+  }
   /* 自分の訳文（#550）：利用者が自分の持っている訳文を、自分の準備のために貼る面。
      本文はこの端末の localStorage（MINE_KEY、書・章ごとに 節→本文）にだけ置く。取得・送信・共有はしない。
      連動は節の粒度まで（.cmp-tr／.cmp-vh の節単位の仕組みに乗せる）。原語との対応データが無いので語の粒度の連動は付けない。 */
@@ -764,12 +819,13 @@
   }
   /* 辞書の面：選択節が替わったら差し替え、選択トークンのカードを表示位置に出して展開する */
   async function syncDict({ scroll }) {
-    const bodies = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body, .cmp-pane[data-unit="author"] .cmp-body, .cmp-pane[data-unit="cooc"] .cmp-body, .cmp-pane[data-unit="syntax"] .cmp-body')];
+    const bodies = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body, .cmp-pane[data-unit="author"] .cmp-body, .cmp-pane[data-unit="cooc"] .cmp-body, .cmp-pane[data-unit="syntax"] .cmp-body, .cmp-pane[data-unit="domains"] .cmp-body')];
     for (const body of bodies) {
       const unit = body.closest('.cmp-pane').dataset.unit;
       if (unit === 'author') { if (body.dataset.v !== String(S.selVerse)) await renderAuthor(body, S.gen); }
       else if (unit === 'cooc') { if (body.dataset.v !== String(S.selVerse)) await renderCooc(body, S.gen); }
       else if (unit === 'syntax') { if (body.dataset.v !== String(S.selVerse)) await renderSyntax(body, S.gen); }
+      else if (unit === 'domains') { if (body.dataset.v !== String(S.selVerse)) await renderDomains(body, S.gen); }
       else if (S.dictVerse !== S.selVerse || !body.querySelector('.cmp-cards')) await renderDict(body, S.gen);
       applyHighlights();
       if (scroll && S.selVid) {
