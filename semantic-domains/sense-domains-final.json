@@ -2,7 +2,7 @@
  "meta": {
   "source": "UBS Dictionary of the Greek New Testament, © United Bible Societies 2023. Adapted from Semantic Dictionary of Biblical Greek © UBS 2018-2023, adapted from Louw & Nida, Greek-English Lexicon of the New Testament Based on Semantic Domains © UBS 1988, 1989. Via ubsicap/ubs-open-license v1.1 (EN).",
   "license": "CC BY-SA 4.0",
-  "changes": "Mapped to NTSDB sense IDs by Strong number and Scripture-reference overlap; domain assignment only (no definitions or glosses taken). Adjudication of the 230 unresolved senses completed 2026-12-06 by the NTSDB editor (63 ambiguous decided individually, 167 unmatched left unassigned by decision); adjudicated assignments are marked conf=\"adjudicated\".",
+  "changes": "Mapped to NTSDB sense IDs by Strong number and Scripture-reference overlap; domain assignment only (no definitions or glosses taken). Adjudication of the 230 unresolved senses completed 2026-12-06 by the NTSDB editor (63 ambiguous decided individually, 167 unmatched left unassigned by decision); adjudicated assignments are marked conf=\"adjudicated\". Correction (2026-12-06): eight preposition senses at LN 89.107-89.119 whose subdomain code pointed to domain 034 were set to subdomain 089020 (Association under Relations), by editor decision.",
   "generated": "2026-12-06",
   "stats": {
    "clean": 6003,
@@ -12990,7 +12990,7 @@
   "G1722:3": {
    "dom_code": "089",
    "dom_en": "Relations",
-   "sub_code": "034",
+   "sub_code": "089020",
    "sub_en": "Association",
    "ln": "89.119",
    "conf": "clean",
@@ -23628,7 +23628,7 @@
   "G2596:9": {
    "dom_code": "089",
    "dom_en": "Relations",
-   "sub_code": "034",
+   "sub_code": "089020",
    "sub_en": "Association",
    "ln": "89.113",
    "conf": "clean",
@@ -23745,7 +23745,7 @@
   "G260:2": {
    "dom_code": "089",
    "dom_en": "Relations",
-   "sub_code": "034",
+   "sub_code": "089020",
    "sub_en": "Association",
    "ln": "89.114",
    "conf": "clean",
@@ -31503,7 +31503,7 @@
   "G3326:1": {
    "dom_code": "089",
    "dom_en": "Relations",
-   "sub_code": "034",
+   "sub_code": "089020",
    "sub_en": "Association",
    "ln": "89.108",
    "conf": "clean",
@@ -35697,7 +35697,7 @@
   "G3674:1": {
    "dom_code": "089",
    "dom_en": "Relations",
-   "sub_code": "034",
+   "sub_code": "089020",
    "sub_en": "Association",
    "ln": "89.116",
    "conf": "clean",
@@ -44580,7 +44580,7 @@
   "G4314:4": {
    "dom_code": "089",
    "dom_en": "Relations",
-   "sub_code": "034",
+   "sub_code": "089020",
    "sub_en": "Association",
    "ln": "89.112",
    "conf": "likely",
@@ -50646,7 +50646,7 @@
   "G4854:1": {
    "dom_code": "089",
    "dom_en": "Relations",
-   "sub_code": "034",
+   "sub_code": "089020",
    "sub_en": "Association",
    "ln": "89.117",
    "conf": "clean",
@@ -50736,7 +50736,7 @@
   "G4862:1": {
    "dom_code": "089",
    "dom_en": "Relations",
-   "sub_code": "034",
+   "sub_code": "089020",
    "sub_en": "Association",
    "ln": "89.107",
    "conf": "clean",

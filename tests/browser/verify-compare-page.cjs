@@ -950,6 +950,27 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     check('#557 LN の生マーカー（{N:001}）は出さず、Louw-Nida の節番号だけを出す（κύριος 語義1 → LN 12.9）', kyr && kyr.ln === 'LN 12.9' && !c3.some((c) => /\{N:/.test(c.text)), kyr ? kyr.ln : 'カードなし');
     check('#557 LUK 4:19 の全カードがデータと一致', c3.length === assignedOf(['LUK', 4, 19]).length && c3.every((c) => !cardBad(c)), c3.map((c) => [c.sid, cardBad(c)]).filter((x) => x[1]).map((x) => x.join(':')).join(',') || 'なし');
 
+    /* 追記（2026-12-06、本人決定）：LN 89.107–119 の前置詞8語義は 089020「結びつき」（関係の下）。
+       正本（work/semantic-domain-labels-ja 531c9367）で sub_code を 034 → 089020 に修正済み。小領域を落とす語義は無くなる */
+    const ASSOC = ['G260:2', 'G1722:3', 'G2596:9', 'G3326:1', 'G3674:1', 'G4314:4', 'G4854:1', 'G4862:1'];
+    const in089020 = ids.filter((x) => SD.senses[x][0] === '089020');
+    check('#557 追記 8語義（G260:2・G1722:3・G2596:9・G3326:1・G3674:1・G4314:4・G4854:1・G4862:1）が 089020「関係 › 結びつき」（LN 89.107–119）にまとまり、小領域を落とした語義は無い',
+      JSON.stringify(in089020) === JSON.stringify(ASSOC) && SD.domains['089020'][1] === '結びつき' && SD.domains['089'][1] === '関係'
+      && ASSOC.every((x) => /^89\.(10[7-9]|11\d)$/.test(SD.senses[x][1]) && FIN.senses[x].sub_code === '089020') && !SD.build.subDropped.length && /Correction \(2026-12-06\)/.test(SD.meta.changes),
+      `089020=${in089020.join(' ')}／LN=${ASSOC.map((x) => SD.senses[x] && SD.senses[x][1]).join(' ')}／小領域を落とした ${SD.build.subDropped.length}`);
+    const assocSeen = [];
+    for (const [ref, vid] of [['MAT.1.23-23', 'n40001023019'], ['ROM.6.5-5', 'n45006005003']]) {
+      await page.goto(base + '/prep/compare?ref=' + ref); await settle(page);
+      const cs = await readCards();
+      const c = cs.find((x) => x.vid === vid);
+      if (c) assocSeen.push(c.sid);
+      const others7 = ASSOC.filter((x) => c && x !== c.sid);
+      check(`#557 追記 画面：${ref} の ${c ? c.sid : vid} は「関係 › 結びつき」・LN 89.1xx、同じ領域の語義は他の7件（Strong 番号順）だけ`,
+        c && ASSOC.includes(c.sid) && c.top === '関係' && c.sub === '結びつき' && /^LN 89\.(10[7-9]|11\d)$/.test(c.ln) && c.dtotal === 7 && c.total === '全7件'
+        && JSON.stringify(c.same.map((x) => x.sid)) === JSON.stringify(others7) && !cardBad(c) && cs.every((x) => !cardBad(x)),
+        c ? `${c.top} › ${c.sub} ${c.ln}／${c.total}：${c.same.map((x) => `${x.lemma} ${x.num}`).join('、')}` : 'カードなし');
+    }
+
     /* 選択連動：範囲 ROM.1.1-7 で 5節の語を押すと、その節に差し替わり該当カードが選択される */
     await page.goto(base + '/prep/compare?ref=ROM.1.1-7'); await settle(page);
     const t5 = readJson('bible_data/nt/ROM/1.json').find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
