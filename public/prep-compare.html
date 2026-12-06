@@ -160,6 +160,20 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-syn-note { margin: 2px 0 var(--space-xs); padding: 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-sdist.is-cand .cmp-adist-bar { background: none; border: 1px solid var(--border-soft); box-sizing: border-box; }
 .cmp-sdist.is-cand .cmp-adist-bar > span { background: none; border: 1px dashed var(--text-hint); box-sizing: border-box; }
+/* 意味領域の分布（#557）：領域パス＋LN 番号（小さく）、同じ領域の語義の一覧、同じ語の他の語義（小さく）、末尾に出典・ライセンス */
+.cmp-dom-path { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-xs); padding: var(--space-xs) var(--space-sm) 0; font-size: var(--text-body); color: var(--text-main); }
+.cmp-dom-sep { color: var(--text-hint); }
+.cmp-dom-sub { font-weight: var(--weight-semibold); }
+.cmp-dom-ln { margin-left: var(--space-xs); font-size: var(--text-caption); color: var(--text-hint); font-variant-numeric: tabular-nums; }
+.cmp-dom-none { margin: 0; padding: var(--space-xs) var(--space-sm) 0; font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-dom-list { list-style: none; margin: 2px 0 0; padding: 0 var(--space-sm); font-size: var(--text-caption); }
+.cmp-dom-list > li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-xs); padding: 1px 0; }
+.cmp-dom-list .cmp-gk-l { color: var(--text-main); }
+.cmp-dom-num { color: var(--text-hint); }
+.cmp-dom-lab { color: var(--text-sub); }
+.cmp-dom-others { display: flex; flex-wrap: wrap; gap: 0 var(--space-sm); margin-top: var(--space-xs); padding: 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-hint); }
+.cmp-dom-ot { color: var(--text-sub); }
+.cmp-dom-credit { margin: var(--space-sm) 0 0; padding: var(--space-xs) var(--space-sm); border-top: 1px solid var(--border-soft); font-size: var(--text-caption); line-height: 1.6; color: var(--text-sub); }
 .cmp-badge.is-fb { background: var(--bg-inset); color: var(--text-sub); }
 .cmp-sense-l { font-size: var(--text-body); }
 .cmp-sense-d { margin: var(--space-xs) 0 0; line-height: 1.7; }
