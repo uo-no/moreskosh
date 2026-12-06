@@ -1,0 +1,4433 @@
+{
+ "source": "SDGNT LexicalDomains via sense-domains-final.json (UBS, CC BY-SA 4.0)",
+ "labels": [
+  {
+   "code": "001",
+   "level": 1,
+   "en": "Geographical Objects and Features",
+   "ja_draft": "地理的な物と特徴"
+  },
+  {
+   "code": "001001",
+   "level": 2,
+   "en": "Universe, Creation",
+   "ja_draft": null
+  },
+  {
+   "code": "001002",
+   "level": 2,
+   "en": "Regions Above the Earth",
+   "ja_draft": "地上より上の領域"
+  },
+  {
+   "code": "001003",
+   "level": 2,
+   "en": "Regions Below the Surface of the Earth",
+   "ja_draft": null
+  },
+  {
+   "code": "001004",
+   "level": 2,
+   "en": "Heavenly Bodies",
+   "ja_draft": null
+  },
+  {
+   "code": "001005",
+   "level": 2,
+   "en": "Atmospheric Objects",
+   "ja_draft": null
+  },
+  {
+   "code": "001006",
+   "level": 2,
+   "en": "The Earth's Surface",
+   "ja_draft": null
+  },
+  {
+   "code": "001007",
+   "level": 2,
+   "en": "Elevated Land Formations",
+   "ja_draft": null
+  },
+  {
+   "code": "001008",
+   "level": 2,
+   "en": "Depressions and Holes",
+   "ja_draft": null
+  },
+  {
+   "code": "001009",
+   "level": 2,
+   "en": "Land in Contrast With the Sea",
+   "ja_draft": null
+  },
+  {
+   "code": "001010",
+   "level": 2,
+   "en": "Bodies of Water",
+   "ja_draft": null
+  },
+  {
+   "code": "001011",
+   "level": 2,
+   "en": "Sociopolitical Areas",
+   "ja_draft": null
+  },
+  {
+   "code": "001012",
+   "level": 2,
+   "en": "Governmental Administrative Areas",
+   "ja_draft": null
+  },
+  {
+   "code": "001013",
+   "level": 2,
+   "en": "Areas Which Are Uninhabited or Only Sparsely Populated",
+   "ja_draft": null
+  },
+  {
+   "code": "001014",
+   "level": 2,
+   "en": "Population Centers",
+   "ja_draft": null
+  },
+  {
+   "code": "001015",
+   "level": 2,
+   "en": "Pastures and Cultivated Lands",
+   "ja_draft": null
+  },
+  {
+   "code": "001016",
+   "level": 2,
+   "en": "Thoroughfares: Roads, Streets, Paths, etc.",
+   "ja_draft": null
+  },
+  {
+   "code": "002",
+   "level": 1,
+   "en": "Natural Substances",
+   "ja_draft": null
+  },
+  {
+   "code": "002001",
+   "level": 2,
+   "en": "Elements",
+   "ja_draft": null
+  },
+  {
+   "code": "002002",
+   "level": 2,
+   "en": "Air",
+   "ja_draft": null
+  },
+  {
+   "code": "002003",
+   "level": 2,
+   "en": "Fire",
+   "ja_draft": null
+  },
+  {
+   "code": "002004",
+   "level": 2,
+   "en": "Water",
+   "ja_draft": null
+  },
+  {
+   "code": "002005",
+   "level": 2,
+   "en": "Earth, Mud, Sand, Rock",
+   "ja_draft": null
+  },
+  {
+   "code": "002006",
+   "level": 2,
+   "en": "Precious and Semiprecious Stones and Substances",
+   "ja_draft": null
+  },
+  {
+   "code": "002007",
+   "level": 2,
+   "en": "Metals",
+   "ja_draft": null
+  },
+  {
+   "code": "003",
+   "level": 1,
+   "en": "Plants",
+   "ja_draft": "植物"
+  },
+  {
+   "code": "003001",
+   "level": 2,
+   "en": "Plants [General Meaning]",
+   "ja_draft": null
+  },
+  {
+   "code": "003002",
+   "level": 2,
+   "en": "Trees",
+   "ja_draft": "木"
+  },
+  {
+   "code": "003003",
+   "level": 2,
+   "en": "Plants That Are Not Trees",
+   "ja_draft": null
+  },
+  {
+   "code": "003004",
+   "level": 2,
+   "en": "Fruit Parts of Plants",
+   "ja_draft": null
+  },
+  {
+   "code": "003005",
+   "level": 2,
+   "en": "Non-Fruit Parts of Plants",
+   "ja_draft": null
+  },
+  {
+   "code": "003006",
+   "level": 2,
+   "en": "Wood and Wood Products",
+   "ja_draft": null
+  },
+  {
+   "code": "004",
+   "level": 1,
+   "en": "Animals",
+   "ja_draft": null
+  },
+  {
+   "code": "004001",
+   "level": 2,
+   "en": "Animals",
+   "ja_draft": null
+  },
+  {
+   "code": "004002",
+   "level": 2,
+   "en": "Birds",
+   "ja_draft": null
+  },
+  {
+   "code": "004003",
+   "level": 2,
+   "en": "Insects",
+   "ja_draft": null
+  },
+  {
+   "code": "004004",
+   "level": 2,
+   "en": "Reptiles and Other 'Creeping Things'",
+   "ja_draft": null
+  },
+  {
+   "code": "004005",
+   "level": 2,
+   "en": "Fishes and Other Sea Creatures",
+   "ja_draft": null
+  },
+  {
+   "code": "005",
+   "level": 1,
+   "en": "Foods and Condiments",
+   "ja_draft": null
+  },
+  {
+   "code": "005001",
+   "level": 2,
+   "en": "Food",
+   "ja_draft": null
+  },
+  {
+   "code": "005002",
+   "level": 2,
+   "en": "Condiments",
+   "ja_draft": null
+  },
+  {
+   "code": "006",
+   "level": 1,
+   "en": "Artifacts",
+   "ja_draft": "人工物・道具類"
+  },
+  {
+   "code": "006001",
+   "level": 2,
+   "en": "Artifacts [General Meaning]",
+   "ja_draft": null
+  },
+  {
+   "code": "006002",
+   "level": 2,
+   "en": "Instruments Used in Agriculture and Husbandry",
+   "ja_draft": null
+  },
+  {
+   "code": "006003",
+   "level": 2,
+   "en": "Instruments Used in Fishing",
+   "ja_draft": null
+  },
+  {
+   "code": "006004",
+   "level": 2,
+   "en": "Instruments Used in Binding and Fastening",
+   "ja_draft": null
+  },
+  {
+   "code": "006005",
+   "level": 2,
+   "en": "Traps, Snares",
+   "ja_draft": null
+  },
+  {
+   "code": "006006",
+   "level": 2,
+   "en": "Instruments Used in Punishment and Execution",
+   "ja_draft": null
+  },
+  {
+   "code": "006007",
+   "level": 2,
+   "en": "Weapons and Armor",
+   "ja_draft": null
+  },
+  {
+   "code": "006008",
+   "level": 2,
+   "en": "Boats and Parts of Boats",
+   "ja_draft": null
+  },
+  {
+   "code": "006009",
+   "level": 2,
+   "en": "Vehicles",
+   "ja_draft": null
+  },
+  {
+   "code": "006010",
+   "level": 2,
+   "en": "Instruments Used in Marking and Writing",
+   "ja_draft": null
+  },
+  {
+   "code": "006011",
+   "level": 2,
+   "en": "Money and Monetary Units",
+   "ja_draft": null
+  },
+  {
+   "code": "006012",
+   "level": 2,
+   "en": "Musical Instruments",
+   "ja_draft": null
+  },
+  {
+   "code": "006013",
+   "level": 2,
+   "en": "Images and Idols",
+   "ja_draft": null
+  },
+  {
+   "code": "006014",
+   "level": 2,
+   "en": "Lights and Light Holders",
+   "ja_draft": null
+  },
+  {
+   "code": "006015",
+   "level": 2,
+   "en": "Furniture",
+   "ja_draft": null
+  },
+  {
+   "code": "006016",
+   "level": 2,
+   "en": "Containers",
+   "ja_draft": "容器"
+  },
+  {
+   "code": "006017",
+   "level": 2,
+   "en": "Cloth, Leather, and Objects Made of Such Materials",
+   "ja_draft": null
+  },
+  {
+   "code": "006018",
+   "level": 2,
+   "en": "Adornments",
+   "ja_draft": null
+  },
+  {
+   "code": "006019",
+   "level": 2,
+   "en": "Plant Products",
+   "ja_draft": null
+  },
+  {
+   "code": "006020",
+   "level": 2,
+   "en": "Medicines",
+   "ja_draft": null
+  },
+  {
+   "code": "006021",
+   "level": 2,
+   "en": "Perfumes and Incense",
+   "ja_draft": null
+  },
+  {
+   "code": "006022",
+   "level": 2,
+   "en": "Instruments for Measuring",
+   "ja_draft": null
+  },
+  {
+   "code": "006023",
+   "level": 2,
+   "en": "Miscellaneous",
+   "ja_draft": null
+  },
+  {
+   "code": "007",
+   "level": 1,
+   "en": "Constructions",
+   "ja_draft": null
+  },
+  {
+   "code": "007001",
+   "level": 2,
+   "en": "Constructions [General Meaning]",
+   "ja_draft": null
+  },
+  {
+   "code": "007002",
+   "level": 2,
+   "en": "Buildings",
+   "ja_draft": null
+  },
+  {
+   "code": "007003",
+   "level": 2,
+   "en": "Parts and Areas of Buildings",
+   "ja_draft": null
+  },
+  {
+   "code": "007004",
+   "level": 2,
+   "en": "Open Constructions",
+   "ja_draft": null
+  },
+  {
+   "code": "007005",
+   "level": 2,
+   "en": "Constructions for Holding Water",
+   "ja_draft": null
+  },
+  {
+   "code": "007006",
+   "level": 2,
+   "en": "Walls and Fences",
+   "ja_draft": null
+  },
+  {
+   "code": "007007",
+   "level": 2,
+   "en": "Miscellaneous Constructions",
+   "ja_draft": null
+  },
+  {
+   "code": "007008",
+   "level": 2,
+   "en": "Building Materials",
+   "ja_draft": null
+  },
+  {
+   "code": "008",
+   "level": 1,
+   "en": "Body, Body Parts, and Body Products",
+   "ja_draft": "体・体の部分・体から出るもの"
+  },
+  {
+   "code": "008001",
+   "level": 2,
+   "en": "Body",
+   "ja_draft": "体"
+  },
+  {
+   "code": "008002",
+   "level": 2,
+   "en": "Parts of the Body",
+   "ja_draft": null
+  },
+  {
+   "code": "008003",
+   "level": 2,
+   "en": "Physiological Products of the Body",
+   "ja_draft": null
+  },
+  {
+   "code": "009",
+   "level": 1,
+   "en": "People",
+   "ja_draft": "人々"
+  },
+  {
+   "code": "009001",
+   "level": 2,
+   "en": "Human Beings",
+   "ja_draft": "人間"
+  },
+  {
+   "code": "009002",
+   "level": 2,
+   "en": "Males",
+   "ja_draft": null
+  },
+  {
+   "code": "009003",
+   "level": 2,
+   "en": "Females",
+   "ja_draft": null
+  },
+  {
+   "code": "009004",
+   "level": 2,
+   "en": "Children",
+   "ja_draft": null
+  },
+  {
+   "code": "009005",
+   "level": 2,
+   "en": "Persons For Whom There Is Affectionate Concern",
+   "ja_draft": null
+  },
+  {
+   "code": "010",
+   "level": 1,
+   "en": "Kinship Terms",
+   "ja_draft": "親族の用語"
+  },
+  {
+   "code": "010001",
+   "level": 2,
+   "en": "Groups and Members of Groups of Persons Regarded as Related by Blood but without Special Reference to Successive Generations",
+   "ja_draft": "世代の継承を特に指さない、血縁で結ばれた人々の集団とその構成員"
+  },
+  {
+   "code": "010002",
+   "level": 2,
+   "en": "Kinship Relations Involving Successive Generations",
+   "ja_draft": null
+  },
+  {
+   "code": "010003",
+   "level": 2,
+   "en": "Kinship Relations of the Same Generation",
+   "ja_draft": null
+  },
+  {
+   "code": "010004",
+   "level": 2,
+   "en": "Kinship Relations Based upon Marriage",
+   "ja_draft": "婚姻に基づく親族関係"
+  },
+  {
+   "code": "011",
+   "level": 1,
+   "en": "Groups and Classes of Persons and Members of Such Groups and Classes",
+   "ja_draft": null
+  },
+  {
+   "code": "011001",
+   "level": 2,
+   "en": "General",
+   "ja_draft": null
+  },
+  {
+   "code": "011002",
+   "level": 2,
+   "en": "Socio-Religious",
+   "ja_draft": null
+  },
+  {
+   "code": "011003",
+   "level": 2,
+   "en": "Socio-Political",
+   "ja_draft": null
+  },
+  {
+   "code": "011004",
+   "level": 2,
+   "en": "Ethnic-Cultural",
+   "ja_draft": null
+  },
+  {
+   "code": "011005",
+   "level": 2,
+   "en": "Philosophical",
+   "ja_draft": null
+  },
+  {
+   "code": "012",
+   "level": 1,
+   "en": "Supernatural Beings and Powers",
+   "ja_draft": "超自然的な存在と力"
+  },
+  {
+   "code": "012001",
+   "level": 2,
+   "en": "Supernatural Beings",
+   "ja_draft": null
+  },
+  {
+   "code": "012002",
+   "level": 2,
+   "en": "Supernatural Powers",
+   "ja_draft": "超自然的な力"
+  },
+  {
+   "code": "013",
+   "level": 1,
+   "en": "Be, Become, Exist, Happen",
+   "ja_draft": "ある・なる・存在する・起こる"
+  },
+  {
+   "code": "013001",
+   "level": 2,
+   "en": "State",
+   "ja_draft": "状態"
+  },
+  {
+   "code": "013002",
+   "level": 2,
+   "en": "Change of State",
+   "ja_draft": "状態の変化"
+  },
+  {
+   "code": "013003",
+   "level": 2,
+   "en": "Exist",
+   "ja_draft": "存在する"
+  },
+  {
+   "code": "013004",
+   "level": 2,
+   "en": "Happen",
+   "ja_draft": "起こる"
+  },
+  {
+   "code": "014",
+   "level": 1,
+   "en": "Physical Events and States",
+   "ja_draft": "物理的な出来事と状態"
+  },
+  {
+   "code": "014001",
+   "level": 2,
+   "en": "Weather",
+   "ja_draft": null
+  },
+  {
+   "code": "014002",
+   "level": 2,
+   "en": "Wind",
+   "ja_draft": null
+  },
+  {
+   "code": "014003",
+   "level": 2,
+   "en": "Rain",
+   "ja_draft": null
+  },
+  {
+   "code": "014004",
+   "level": 2,
+   "en": "Thunder and Lightning",
+   "ja_draft": null
+  },
+  {
+   "code": "014005",
+   "level": 2,
+   "en": "Events Involving Liquids and Dry Masses",
+   "ja_draft": null
+  },
+  {
+   "code": "014006",
+   "level": 2,
+   "en": "Light",
+   "ja_draft": "光"
+  },
+  {
+   "code": "014007",
+   "level": 2,
+   "en": "Darkness",
+   "ja_draft": null
+  },
+  {
+   "code": "014008",
+   "level": 2,
+   "en": "Burning",
+   "ja_draft": "燃えること"
+  },
+  {
+   "code": "014009",
+   "level": 2,
+   "en": "Sound",
+   "ja_draft": null
+  },
+  {
+   "code": "014010",
+   "level": 2,
+   "en": "Movement of the Earth",
+   "ja_draft": null
+  },
+  {
+   "code": "015",
+   "level": 1,
+   "en": "Linear Movement",
+   "ja_draft": "直線的な移動"
+  },
+  {
+   "code": "015001",
+   "level": 2,
+   "en": "Move, Come/Go",
+   "ja_draft": null
+  },
+  {
+   "code": "015002",
+   "level": 2,
+   "en": "Travel, Journey",
+   "ja_draft": null
+  },
+  {
+   "code": "015003",
+   "level": 2,
+   "en": "Pass, Cross Over, Go Through, Go Around",
+   "ja_draft": null
+  },
+  {
+   "code": "015004",
+   "level": 2,
+   "en": "Leave, Depart, Flee, Escape, Send",
+   "ja_draft": "去る・出発する・逃げる・送る"
+  },
+  {
+   "code": "015005",
+   "level": 2,
+   "en": "Come Near, Approach",
+   "ja_draft": null
+  },
+  {
+   "code": "015006",
+   "level": 2,
+   "en": "Come, Come To, Arrive",
+   "ja_draft": "来る・到着する"
+  },
+  {
+   "code": "015007",
+   "level": 2,
+   "en": "Return",
+   "ja_draft": null
+  },
+  {
+   "code": "015008",
+   "level": 2,
+   "en": "Come/Go Into",
+   "ja_draft": null
+  },
+  {
+   "code": "015009",
+   "level": 2,
+   "en": "Come/Go Onto",
+   "ja_draft": null
+  },
+  {
+   "code": "015010",
+   "level": 2,
+   "en": "Come/Go Up, Ascend",
+   "ja_draft": "上る"
+  },
+  {
+   "code": "015011",
+   "level": 2,
+   "en": "Come/Go Down, Descend",
+   "ja_draft": null
+  },
+  {
+   "code": "015012",
+   "level": 2,
+   "en": "Fall",
+   "ja_draft": null
+  },
+  {
+   "code": "015013",
+   "level": 2,
+   "en": "Gather, Cause To Come Together",
+   "ja_draft": null
+  },
+  {
+   "code": "015014",
+   "level": 2,
+   "en": "Disperse, Scatter",
+   "ja_draft": null
+  },
+  {
+   "code": "015015",
+   "level": 2,
+   "en": "Come/Go Prior To",
+   "ja_draft": null
+  },
+  {
+   "code": "015016",
+   "level": 2,
+   "en": "Come/Go In Front Of",
+   "ja_draft": null
+  },
+  {
+   "code": "015017",
+   "level": 2,
+   "en": "Come/Go Behind",
+   "ja_draft": null
+  },
+  {
+   "code": "015018",
+   "level": 2,
+   "en": "Go Around, Surround",
+   "ja_draft": null
+  },
+  {
+   "code": "015019",
+   "level": 2,
+   "en": "Come/Go With, Travel With",
+   "ja_draft": null
+  },
+  {
+   "code": "015020",
+   "level": 2,
+   "en": "Follow, Accompany",
+   "ja_draft": null
+  },
+  {
+   "code": "015021",
+   "level": 2,
+   "en": "Pursue, Follow",
+   "ja_draft": null
+  },
+  {
+   "code": "015022",
+   "level": 2,
+   "en": "Drive Along, Carry Along",
+   "ja_draft": null
+  },
+  {
+   "code": "015023",
+   "level": 2,
+   "en": "Lead, Bring, Take",
+   "ja_draft": null
+  },
+  {
+   "code": "015024",
+   "level": 2,
+   "en": "Carry, Bear",
+   "ja_draft": "運ぶ・担う"
+  },
+  {
+   "code": "015025",
+   "level": 2,
+   "en": "Pull, Draw, Drag",
+   "ja_draft": null
+  },
+  {
+   "code": "015026",
+   "level": 2,
+   "en": "Throw, Hurl",
+   "ja_draft": null
+  },
+  {
+   "code": "015027",
+   "level": 2,
+   "en": "Movement with Speed",
+   "ja_draft": null
+  },
+  {
+   "code": "015028",
+   "level": 2,
+   "en": "Goal-Oriented Movement",
+   "ja_draft": null
+  },
+  {
+   "code": "015029",
+   "level": 2,
+   "en": "Walk, Step",
+   "ja_draft": null
+  },
+  {
+   "code": "015030",
+   "level": 2,
+   "en": "Run",
+   "ja_draft": null
+  },
+  {
+   "code": "015031",
+   "level": 2,
+   "en": "Jump, Leap",
+   "ja_draft": null
+  },
+  {
+   "code": "015032",
+   "level": 2,
+   "en": "Dance",
+   "ja_draft": null
+  },
+  {
+   "code": "015033",
+   "level": 2,
+   "en": "Fly",
+   "ja_draft": null
+  },
+  {
+   "code": "015034",
+   "level": 2,
+   "en": "Swim",
+   "ja_draft": null
+  },
+  {
+   "code": "015035",
+   "level": 2,
+   "en": "Roll",
+   "ja_draft": null
+  },
+  {
+   "code": "016",
+   "level": 1,
+   "en": "Non-Linear Movement",
+   "ja_draft": "非直線的な移動"
+  },
+  {
+   "code": "017",
+   "level": 1,
+   "en": "Stances and Events Related to Stances",
+   "ja_draft": "姿勢と姿勢に関わる出来事"
+  },
+  {
+   "code": "017001",
+   "level": 2,
+   "en": "Stand",
+   "ja_draft": "立つ"
+  },
+  {
+   "code": "017002",
+   "level": 2,
+   "en": "Sit",
+   "ja_draft": null
+  },
+  {
+   "code": "017003",
+   "level": 2,
+   "en": "Kneel",
+   "ja_draft": null
+  },
+  {
+   "code": "017004",
+   "level": 2,
+   "en": "Prostrate",
+   "ja_draft": null
+  },
+  {
+   "code": "017005",
+   "level": 2,
+   "en": "Prostrate as an Act of Reverence or Supplication",
+   "ja_draft": null
+  },
+  {
+   "code": "017006",
+   "level": 2,
+   "en": "Recline [to eat]",
+   "ja_draft": null
+  },
+  {
+   "code": "017007",
+   "level": 2,
+   "en": "Lie",
+   "ja_draft": null
+  },
+  {
+   "code": "017008",
+   "level": 2,
+   "en": "Bend Over, Straighten Up",
+   "ja_draft": "身をかがめる・まっすぐ立つ"
+  },
+  {
+   "code": "018",
+   "level": 1,
+   "en": "Attachment",
+   "ja_draft": "付着・つかむこと"
+  },
+  {
+   "code": "018001",
+   "level": 2,
+   "en": "Grasp, Hold",
+   "ja_draft": "つかむ・握る"
+  },
+  {
+   "code": "018002",
+   "level": 2,
+   "en": "Fasten, Stick To",
+   "ja_draft": null
+  },
+  {
+   "code": "019",
+   "level": 1,
+   "en": "Physical Impact",
+   "ja_draft": "物理的な衝撃"
+  },
+  {
+   "code": "019001",
+   "level": 2,
+   "en": "Hit, Strike",
+   "ja_draft": null
+  },
+  {
+   "code": "019002",
+   "level": 2,
+   "en": "Pierce, Cut",
+   "ja_draft": null
+  },
+  {
+   "code": "019003",
+   "level": 2,
+   "en": "Split, Tear",
+   "ja_draft": null
+  },
+  {
+   "code": "019004",
+   "level": 2,
+   "en": "Break, Break Through",
+   "ja_draft": null
+  },
+  {
+   "code": "019005",
+   "level": 2,
+   "en": "Press",
+   "ja_draft": "押し寄せる・圧迫する"
+  },
+  {
+   "code": "019006",
+   "level": 2,
+   "en": "Dig",
+   "ja_draft": null
+  },
+  {
+   "code": "020",
+   "level": 1,
+   "en": "Violence, Harm, Destroy, Kill",
+   "ja_draft": "暴力・危害・破壊・殺害"
+  },
+  {
+   "code": "020001",
+   "level": 2,
+   "en": "Violence",
+   "ja_draft": null
+  },
+  {
+   "code": "020002",
+   "level": 2,
+   "en": "Harm, Wound",
+   "ja_draft": "危害・傷"
+  },
+  {
+   "code": "020003",
+   "level": 2,
+   "en": "Destroy",
+   "ja_draft": "滅ぼす"
+  },
+  {
+   "code": "020004",
+   "level": 2,
+   "en": "Kill",
+   "ja_draft": null
+  },
+  {
+   "code": "021",
+   "level": 1,
+   "en": "Danger, Risk, Safe, Save",
+   "ja_draft": null
+  },
+  {
+   "code": "021001",
+   "level": 2,
+   "en": "Danger",
+   "ja_draft": null
+  },
+  {
+   "code": "021002",
+   "level": 2,
+   "en": "Expose Oneself to Danger",
+   "ja_draft": null
+  },
+  {
+   "code": "021003",
+   "level": 2,
+   "en": "Safe, Free from Danger",
+   "ja_draft": null
+  },
+  {
+   "code": "021004",
+   "level": 2,
+   "en": "Become Safe, Free from Danger",
+   "ja_draft": null
+  },
+  {
+   "code": "021005",
+   "level": 2,
+   "en": "Cause To Be Safe, Free from Danger",
+   "ja_draft": null
+  },
+  {
+   "code": "021006",
+   "level": 2,
+   "en": "Save in a Religious Sense",
+   "ja_draft": null
+  },
+  {
+   "code": "022",
+   "level": 1,
+   "en": "Trouble, Hardship, Relief, Favorable Circumstances",
+   "ja_draft": "苦しみ・困難・解放・好ましい状況"
+  },
+  {
+   "code": "022001",
+   "level": 2,
+   "en": "Trouble, Hardship, Distress",
+   "ja_draft": null
+  },
+  {
+   "code": "022002",
+   "level": 2,
+   "en": "Experience Trouble, Hardship",
+   "ja_draft": null
+  },
+  {
+   "code": "022003",
+   "level": 2,
+   "en": "Cause Trouble, Hardship",
+   "ja_draft": "苦しみや困難を引き起こす"
+  },
+  {
+   "code": "022004",
+   "level": 2,
+   "en": "Difficult, Hard",
+   "ja_draft": null
+  },
+  {
+   "code": "022005",
+   "level": 2,
+   "en": "Relief from Trouble",
+   "ja_draft": null
+  },
+  {
+   "code": "022006",
+   "level": 2,
+   "en": "Easy, Light",
+   "ja_draft": null
+  },
+  {
+   "code": "022007",
+   "level": 2,
+   "en": "Favorable Circumstances or State",
+   "ja_draft": "好ましい状況や状態"
+  },
+  {
+   "code": "023",
+   "level": 1,
+   "en": "Physiological Processes and States",
+   "ja_draft": "生理的な過程と状態"
+  },
+  {
+   "code": "023001",
+   "level": 2,
+   "en": "Eat, Drink",
+   "ja_draft": null
+  },
+  {
+   "code": "023002",
+   "level": 2,
+   "en": "Processes Involving the Mouth, Other Than Eating and Drinking",
+   "ja_draft": null
+  },
+  {
+   "code": "023003",
+   "level": 2,
+   "en": "Birth, Procreation",
+   "ja_draft": "誕生・生殖"
+  },
+  {
+   "code": "023004",
+   "level": 2,
+   "en": "Sexual Relations",
+   "ja_draft": "性的な関係"
+  },
+  {
+   "code": "023005",
+   "level": 2,
+   "en": "Sleep, Waking",
+   "ja_draft": null
+  },
+  {
+   "code": "023006",
+   "level": 2,
+   "en": "Tire, Rest",
+   "ja_draft": null
+  },
+  {
+   "code": "023007",
+   "level": 2,
+   "en": "Live, Die",
+   "ja_draft": "生きる・死ぬ"
+  },
+  {
+   "code": "023008",
+   "level": 2,
+   "en": "Health, Vigor, Strength",
+   "ja_draft": "健康・活力・強さ"
+  },
+  {
+   "code": "023009",
+   "level": 2,
+   "en": "Sickness, Disease, Weakness",
+   "ja_draft": null
+  },
+  {
+   "code": "023010",
+   "level": 2,
+   "en": "Breathe, Breath",
+   "ja_draft": null
+  },
+  {
+   "code": "023011",
+   "level": 2,
+   "en": "Grow, Growth",
+   "ja_draft": null
+  },
+  {
+   "code": "023012",
+   "level": 2,
+   "en": "Ripen, Produce Fruit, Bear Seed",
+   "ja_draft": "熟す・実を結ぶ・種を生じる"
+  },
+  {
+   "code": "023013",
+   "level": 2,
+   "en": "Rot, Decay",
+   "ja_draft": "腐る・朽ちる"
+  },
+  {
+   "code": "024",
+   "level": 1,
+   "en": "Sensory Events and States",
+   "ja_draft": "感覚的な出来事と状態"
+  },
+  {
+   "code": "024001",
+   "level": 2,
+   "en": "See",
+   "ja_draft": "見る"
+  },
+  {
+   "code": "024002",
+   "level": 2,
+   "en": "Hear",
+   "ja_draft": "聞く"
+  },
+  {
+   "code": "024003",
+   "level": 2,
+   "en": "Smell",
+   "ja_draft": null
+  },
+  {
+   "code": "024004",
+   "level": 2,
+   "en": "Taste",
+   "ja_draft": null
+  },
+  {
+   "code": "024005",
+   "level": 2,
+   "en": "Touch, Feel",
+   "ja_draft": null
+  },
+  {
+   "code": "024006",
+   "level": 2,
+   "en": "Pain, Suffering",
+   "ja_draft": null
+  },
+  {
+   "code": "024007",
+   "level": 2,
+   "en": "General Sensory Perception",
+   "ja_draft": null
+  },
+  {
+   "code": "025",
+   "level": 1,
+   "en": "Attitudes and Emotions",
+   "ja_draft": "態度と感情"
+  },
+  {
+   "code": "025001",
+   "level": 2,
+   "en": "Desire, Want, Wish",
+   "ja_draft": null
+  },
+  {
+   "code": "025002",
+   "level": 2,
+   "en": "Desire Strongly",
+   "ja_draft": null
+  },
+  {
+   "code": "025003",
+   "level": 2,
+   "en": "Love, Affection, Compassion",
+   "ja_draft": null
+  },
+  {
+   "code": "025004",
+   "level": 2,
+   "en": "Hope, Look Forward To",
+   "ja_draft": null
+  },
+  {
+   "code": "025005",
+   "level": 2,
+   "en": "Be Willing",
+   "ja_draft": null
+  },
+  {
+   "code": "025006",
+   "level": 2,
+   "en": "Be Eager, Be Earnest, In a Devoted Manner",
+   "ja_draft": null
+  },
+  {
+   "code": "025007",
+   "level": 2,
+   "en": "Content, Satisfied",
+   "ja_draft": null
+  },
+  {
+   "code": "025008",
+   "level": 2,
+   "en": "Acceptable To, To Be Pleased With",
+   "ja_draft": "受け入れられる・喜ばれる"
+  },
+  {
+   "code": "025009",
+   "level": 2,
+   "en": "Thankful, Grateful",
+   "ja_draft": null
+  },
+  {
+   "code": "025010",
+   "level": 2,
+   "en": "Enjoy, Take Pleasure In, Be Fond of Doing",
+   "ja_draft": null
+  },
+  {
+   "code": "025011",
+   "level": 2,
+   "en": "Happy, Glad, Joyful",
+   "ja_draft": null
+  },
+  {
+   "code": "025012",
+   "level": 2,
+   "en": "Laugh, Cry, Groan",
+   "ja_draft": null
+  },
+  {
+   "code": "025013",
+   "level": 2,
+   "en": "Encouragement, Consolation",
+   "ja_draft": "励まし・慰め"
+  },
+  {
+   "code": "025014",
+   "level": 2,
+   "en": "Courage, Boldness",
+   "ja_draft": "勇気・大胆さ"
+  },
+  {
+   "code": "025015",
+   "level": 2,
+   "en": "Patience, Endurance, Perseverance",
+   "ja_draft": null
+  },
+  {
+   "code": "025016",
+   "level": 2,
+   "en": "Offend, Be Offended",
+   "ja_draft": null
+  },
+  {
+   "code": "025017",
+   "level": 2,
+   "en": "Abhor",
+   "ja_draft": null
+  },
+  {
+   "code": "025018",
+   "level": 2,
+   "en": "Shame, Disgrace, Humiliation",
+   "ja_draft": null
+  },
+  {
+   "code": "025019",
+   "level": 2,
+   "en": "Pride [legitimate]",
+   "ja_draft": null
+  },
+  {
+   "code": "025020",
+   "level": 2,
+   "en": "Surprise, Astonish",
+   "ja_draft": null
+  },
+  {
+   "code": "025021",
+   "level": 2,
+   "en": "Worry, Anxiety, Distress, Peace",
+   "ja_draft": "心配・不安・苦悩・平安"
+  },
+  {
+   "code": "025022",
+   "level": 2,
+   "en": "Fear, Terror, Alarm",
+   "ja_draft": null
+  },
+  {
+   "code": "025023",
+   "level": 2,
+   "en": "Sorrow, Regret",
+   "ja_draft": null
+  },
+  {
+   "code": "025024",
+   "level": 2,
+   "en": "Discouragement",
+   "ja_draft": null
+  },
+  {
+   "code": "026",
+   "level": 1,
+   "en": "Psychological Faculties",
+   "ja_draft": "心理的な能力"
+  },
+  {
+   "code": "027",
+   "level": 1,
+   "en": "Learn",
+   "ja_draft": "学ぶ"
+  },
+  {
+   "code": "027001",
+   "level": 2,
+   "en": "Learn",
+   "ja_draft": "学ぶ"
+  },
+  {
+   "code": "027002",
+   "level": 2,
+   "en": "Learn the Location of Something",
+   "ja_draft": null
+  },
+  {
+   "code": "027003",
+   "level": 2,
+   "en": "Learn Something Against Someone",
+   "ja_draft": null
+  },
+  {
+   "code": "027004",
+   "level": 2,
+   "en": "Try To Learn",
+   "ja_draft": null
+  },
+  {
+   "code": "027005",
+   "level": 2,
+   "en": "Be Willing To Learn",
+   "ja_draft": null
+  },
+  {
+   "code": "027006",
+   "level": 2,
+   "en": "Be Ready To Learn, Pay Attention",
+   "ja_draft": null
+  },
+  {
+   "code": "027007",
+   "level": 2,
+   "en": "Recognize",
+   "ja_draft": "認識する・見分ける"
+  },
+  {
+   "code": "028",
+   "level": 1,
+   "en": "Know",
+   "ja_draft": "知る"
+  },
+  {
+   "code": "028001",
+   "level": 2,
+   "en": "Know",
+   "ja_draft": "知る"
+  },
+  {
+   "code": "028002",
+   "level": 2,
+   "en": "Known [the content of knowledge]",
+   "ja_draft": null
+  },
+  {
+   "code": "028003",
+   "level": 2,
+   "en": "Well Known, Clearly Shown, Revealed",
+   "ja_draft": null
+  },
+  {
+   "code": "028004",
+   "level": 2,
+   "en": "Able To Be Known",
+   "ja_draft": null
+  },
+  {
+   "code": "028005",
+   "level": 2,
+   "en": "Not Able To Be Known, Secret",
+   "ja_draft": "知ることができない・秘密"
+  },
+  {
+   "code": "029",
+   "level": 1,
+   "en": "Memory and Recall",
+   "ja_draft": "記憶と思い出すこと"
+  },
+  {
+   "code": "029001",
+   "level": 2,
+   "en": "Storing of Information",
+   "ja_draft": null
+  },
+  {
+   "code": "029002",
+   "level": 2,
+   "en": "Recalling from Memory",
+   "ja_draft": "記憶から思い出す"
+  },
+  {
+   "code": "029003",
+   "level": 2,
+   "en": "Not Remembering, Forgetting",
+   "ja_draft": null
+  },
+  {
+   "code": "029004",
+   "level": 2,
+   "en": "Recalling and Responding with Appropriate Action",
+   "ja_draft": null
+  },
+  {
+   "code": "030",
+   "level": 1,
+   "en": "Think",
+   "ja_draft": "考える"
+  },
+  {
+   "code": "030001",
+   "level": 2,
+   "en": "To Think, Thought",
+   "ja_draft": "考える・考え"
+  },
+  {
+   "code": "030002",
+   "level": 2,
+   "en": "To Think About, with the Implied Purpose of Responding Appropriately",
+   "ja_draft": "適切に応じる目的を含んで考える"
+  },
+  {
+   "code": "030003",
+   "level": 2,
+   "en": "To Think Concerning Future Contingencies",
+   "ja_draft": null
+  },
+  {
+   "code": "030004",
+   "level": 2,
+   "en": "To Intend, To Purpose, To Plan",
+   "ja_draft": null
+  },
+  {
+   "code": "030005",
+   "level": 2,
+   "en": "To Decide, To Conclude",
+   "ja_draft": null
+  },
+  {
+   "code": "030006",
+   "level": 2,
+   "en": "To Choose, To Select, To Prefer",
+   "ja_draft": null
+  },
+  {
+   "code": "030007",
+   "level": 2,
+   "en": "To Distinguish, To Evaluate, To Judge",
+   "ja_draft": "区別する・評価する・判断する"
+  },
+  {
+   "code": "031",
+   "level": 1,
+   "en": "Hold a View, Believe, Trust",
+   "ja_draft": "見解を持つ・信じる・信頼する"
+  },
+  {
+   "code": "031001",
+   "level": 2,
+   "en": "Have an Opinion, Hold a View",
+   "ja_draft": "意見や見解を持つ"
+  },
+  {
+   "code": "031002",
+   "level": 2,
+   "en": "Hold a Wrong View, Be Mistaken",
+   "ja_draft": null
+  },
+  {
+   "code": "031003",
+   "level": 2,
+   "en": "Agree, Consent",
+   "ja_draft": null
+  },
+  {
+   "code": "031004",
+   "level": 2,
+   "en": "Acknowledge",
+   "ja_draft": "認める"
+  },
+  {
+   "code": "031005",
+   "level": 2,
+   "en": "Suppose, Think Possible",
+   "ja_draft": "〜と思う・可能と考える"
+  },
+  {
+   "code": "031006",
+   "level": 2,
+   "en": "Believe To Be True",
+   "ja_draft": null
+  },
+  {
+   "code": "031007",
+   "level": 2,
+   "en": "Accept As True",
+   "ja_draft": null
+  },
+  {
+   "code": "031008",
+   "level": 2,
+   "en": "Change an Opinion Concerning Truth",
+   "ja_draft": null
+  },
+  {
+   "code": "031009",
+   "level": 2,
+   "en": "Trust, Rely",
+   "ja_draft": "信頼する・頼る"
+  },
+  {
+   "code": "031010",
+   "level": 2,
+   "en": "Be a Believer, Christian Faith",
+   "ja_draft": null
+  },
+  {
+   "code": "032",
+   "level": 1,
+   "en": "Understand",
+   "ja_draft": "理解する"
+  },
+  {
+   "code": "032001",
+   "level": 2,
+   "en": "Understand",
+   "ja_draft": "理解する"
+  },
+  {
+   "code": "032002",
+   "level": 2,
+   "en": "Come To Understand",
+   "ja_draft": "理解するようになる"
+  },
+  {
+   "code": "032003",
+   "level": 2,
+   "en": "Ease or Difficulty in Understanding",
+   "ja_draft": null
+  },
+  {
+   "code": "032004",
+   "level": 2,
+   "en": "Capacity for Understanding",
+   "ja_draft": null
+  },
+  {
+   "code": "032005",
+   "level": 2,
+   "en": "Lack of Capacity for Understanding",
+   "ja_draft": null
+  },
+  {
+   "code": "033",
+   "level": 1,
+   "en": "Communication",
+   "ja_draft": "伝達"
+  },
+  {
+   "code": "033001",
+   "level": 2,
+   "en": "Language",
+   "ja_draft": null
+  },
+  {
+   "code": "033002",
+   "level": 2,
+   "en": "Word, Passage",
+   "ja_draft": null
+  },
+  {
+   "code": "033003",
+   "level": 2,
+   "en": "Discourse Types",
+   "ja_draft": null
+  },
+  {
+   "code": "033004",
+   "level": 2,
+   "en": "Language Levels",
+   "ja_draft": null
+  },
+  {
+   "code": "033005",
+   "level": 2,
+   "en": "Written Language",
+   "ja_draft": null
+  },
+  {
+   "code": "033006",
+   "level": 2,
+   "en": "Speak, Talk",
+   "ja_draft": "話す"
+  },
+  {
+   "code": "033007",
+   "level": 2,
+   "en": "Sing, Lament",
+   "ja_draft": null
+  },
+  {
+   "code": "033008",
+   "level": 2,
+   "en": "Keep Silent",
+   "ja_draft": "沈黙する"
+  },
+  {
+   "code": "033009",
+   "level": 2,
+   "en": "Name",
+   "ja_draft": null
+  },
+  {
+   "code": "033010",
+   "level": 2,
+   "en": "Interpret, Mean, Explain",
+   "ja_draft": null
+  },
+  {
+   "code": "033011",
+   "level": 2,
+   "en": "Converse, Discuss",
+   "ja_draft": null
+  },
+  {
+   "code": "033012",
+   "level": 2,
+   "en": "Ask For, Request",
+   "ja_draft": "求める・頼む"
+  },
+  {
+   "code": "033013",
+   "level": 2,
+   "en": "Pray",
+   "ja_draft": null
+  },
+  {
+   "code": "033014",
+   "level": 2,
+   "en": "Question, Answer",
+   "ja_draft": null
+  },
+  {
+   "code": "033015",
+   "level": 2,
+   "en": "Inform, Announce",
+   "ja_draft": "知らせる・告げる"
+  },
+  {
+   "code": "033016",
+   "level": 2,
+   "en": "Assert, Declare",
+   "ja_draft": null
+  },
+  {
+   "code": "033017",
+   "level": 2,
+   "en": "Teach",
+   "ja_draft": null
+  },
+  {
+   "code": "033018",
+   "level": 2,
+   "en": "Speak Truth, Speak Falsehood",
+   "ja_draft": null
+  },
+  {
+   "code": "033019",
+   "level": 2,
+   "en": "Preach, Proclaim",
+   "ja_draft": null
+  },
+  {
+   "code": "033020",
+   "level": 2,
+   "en": "Witness, Testify",
+   "ja_draft": null
+  },
+  {
+   "code": "033021",
+   "level": 2,
+   "en": "Profess Allegiance",
+   "ja_draft": null
+  },
+  {
+   "code": "033022",
+   "level": 2,
+   "en": "Admit, Confess, Deny",
+   "ja_draft": null
+  },
+  {
+   "code": "033023",
+   "level": 2,
+   "en": "Agree",
+   "ja_draft": null
+  },
+  {
+   "code": "033024",
+   "level": 2,
+   "en": "Foretell, Tell Fortunes",
+   "ja_draft": null
+  },
+  {
+   "code": "033025",
+   "level": 2,
+   "en": "Promise",
+   "ja_draft": null
+  },
+  {
+   "code": "033026",
+   "level": 2,
+   "en": "Threaten",
+   "ja_draft": null
+  },
+  {
+   "code": "033027",
+   "level": 2,
+   "en": "Advise",
+   "ja_draft": null
+  },
+  {
+   "code": "033028",
+   "level": 2,
+   "en": "Urge, Persuade",
+   "ja_draft": null
+  },
+  {
+   "code": "033029",
+   "level": 2,
+   "en": "Call",
+   "ja_draft": null
+  },
+  {
+   "code": "033030",
+   "level": 2,
+   "en": "Invite",
+   "ja_draft": null
+  },
+  {
+   "code": "033031",
+   "level": 2,
+   "en": "Insist",
+   "ja_draft": null
+  },
+  {
+   "code": "033032",
+   "level": 2,
+   "en": "Command, Order",
+   "ja_draft": null
+  },
+  {
+   "code": "033033",
+   "level": 2,
+   "en": "Law, Regulation, Ordinance",
+   "ja_draft": null
+  },
+  {
+   "code": "033034",
+   "level": 2,
+   "en": "Recommend, Propose",
+   "ja_draft": null
+  },
+  {
+   "code": "033035",
+   "level": 2,
+   "en": "Intercede",
+   "ja_draft": null
+  },
+  {
+   "code": "033036",
+   "level": 2,
+   "en": "Thanks",
+   "ja_draft": null
+  },
+  {
+   "code": "033037",
+   "level": 2,
+   "en": "Praise",
+   "ja_draft": null
+  },
+  {
+   "code": "033038",
+   "level": 2,
+   "en": "Flatter",
+   "ja_draft": "お世辞を言う"
+  },
+  {
+   "code": "033039",
+   "level": 2,
+   "en": "Boast",
+   "ja_draft": null
+  },
+  {
+   "code": "033040",
+   "level": 2,
+   "en": "Foolish Talk",
+   "ja_draft": null
+  },
+  {
+   "code": "033041",
+   "level": 2,
+   "en": "Complain",
+   "ja_draft": null
+  },
+  {
+   "code": "033042",
+   "level": 2,
+   "en": "Insult, Slander",
+   "ja_draft": null
+  },
+  {
+   "code": "033043",
+   "level": 2,
+   "en": "Gossip",
+   "ja_draft": null
+  },
+  {
+   "code": "033044",
+   "level": 2,
+   "en": "Mock, Ridicule",
+   "ja_draft": null
+  },
+  {
+   "code": "033045",
+   "level": 2,
+   "en": "Criticize",
+   "ja_draft": null
+  },
+  {
+   "code": "033046",
+   "level": 2,
+   "en": "Rebuke",
+   "ja_draft": null
+  },
+  {
+   "code": "033047",
+   "level": 2,
+   "en": "Warn",
+   "ja_draft": null
+  },
+  {
+   "code": "033048",
+   "level": 2,
+   "en": "Accuse, Blame",
+   "ja_draft": null
+  },
+  {
+   "code": "033049",
+   "level": 2,
+   "en": "Defend, Excuse",
+   "ja_draft": null
+  },
+  {
+   "code": "033050",
+   "level": 2,
+   "en": "Dispute, Debate",
+   "ja_draft": null
+  },
+  {
+   "code": "033051",
+   "level": 2,
+   "en": "Argue, Quarrel",
+   "ja_draft": null
+  },
+  {
+   "code": "033052",
+   "level": 2,
+   "en": "Oppose, Contradict",
+   "ja_draft": null
+  },
+  {
+   "code": "033053",
+   "level": 2,
+   "en": "Prophesy",
+   "ja_draft": null
+  },
+  {
+   "code": "033054",
+   "level": 2,
+   "en": "Swear, Put Under Oath, Vow",
+   "ja_draft": null
+  },
+  {
+   "code": "033055",
+   "level": 2,
+   "en": "Bless, Curse",
+   "ja_draft": null
+  },
+  {
+   "code": "033056",
+   "level": 2,
+   "en": "Non-Verbal Communication",
+   "ja_draft": null
+  },
+  {
+   "code": "034",
+   "level": 1,
+   "en": "Association",
+   "ja_draft": "結びつき・交わり"
+  },
+  {
+   "code": "034001",
+   "level": 2,
+   "en": "Associate",
+   "ja_draft": null
+  },
+  {
+   "code": "034002",
+   "level": 2,
+   "en": "Join, Begin To Associate",
+   "ja_draft": null
+  },
+  {
+   "code": "034003",
+   "level": 2,
+   "en": "Belong To, Be Included in the Membership of, Be Excluded From",
+   "ja_draft": null
+  },
+  {
+   "code": "034004",
+   "level": 2,
+   "en": "Limit or Avoid Association",
+   "ja_draft": "交わりを制限する・避ける"
+  },
+  {
+   "code": "034005",
+   "level": 2,
+   "en": "Establish or Confirm a Relation",
+   "ja_draft": null
+  },
+  {
+   "code": "034006",
+   "level": 2,
+   "en": "Visit",
+   "ja_draft": "訪れる"
+  },
+  {
+   "code": "034007",
+   "level": 2,
+   "en": "Welcome, Receive",
+   "ja_draft": "歓迎する・受け入れる"
+  },
+  {
+   "code": "034008",
+   "level": 2,
+   "en": "Show Hospitality",
+   "ja_draft": null
+  },
+  {
+   "code": "034009",
+   "level": 2,
+   "en": "Kiss, Embrace",
+   "ja_draft": null
+  },
+  {
+   "code": "034010",
+   "level": 2,
+   "en": "Marriage, Divorce",
+   "ja_draft": null
+  },
+  {
+   "code": "035",
+   "level": 1,
+   "en": "Help, Care For",
+   "ja_draft": "助け・世話"
+  },
+  {
+   "code": "035001",
+   "level": 2,
+   "en": "Help",
+   "ja_draft": "助ける"
+  },
+  {
+   "code": "035002",
+   "level": 2,
+   "en": "Serve",
+   "ja_draft": null
+  },
+  {
+   "code": "035003",
+   "level": 2,
+   "en": "Provide For, Support",
+   "ja_draft": null
+  },
+  {
+   "code": "035004",
+   "level": 2,
+   "en": "Care For, Take Care Of",
+   "ja_draft": null
+  },
+  {
+   "code": "035005",
+   "level": 2,
+   "en": "Entrust To the Care Of",
+   "ja_draft": null
+  },
+  {
+   "code": "035006",
+   "level": 2,
+   "en": "Rear, Bring Up",
+   "ja_draft": null
+  },
+  {
+   "code": "035007",
+   "level": 2,
+   "en": "Adopt",
+   "ja_draft": null
+  },
+  {
+   "code": "035008",
+   "level": 2,
+   "en": "Desert, Forsake",
+   "ja_draft": null
+  },
+  {
+   "code": "036",
+   "level": 1,
+   "en": "Guide, Discipline, Follow",
+   "ja_draft": "導き・訓練・従うこと"
+  },
+  {
+   "code": "036001",
+   "level": 2,
+   "en": "Guide, Lead",
+   "ja_draft": null
+  },
+  {
+   "code": "036002",
+   "level": 2,
+   "en": "Discipline, Train",
+   "ja_draft": null
+  },
+  {
+   "code": "036003",
+   "level": 2,
+   "en": "Obey, Disobey",
+   "ja_draft": "従う・従わない"
+  },
+  {
+   "code": "036004",
+   "level": 2,
+   "en": "Follow, Be a Disciple",
+   "ja_draft": null
+  },
+  {
+   "code": "037",
+   "level": 1,
+   "en": "Control, Rule",
+   "ja_draft": "支配・統治"
+  },
+  {
+   "code": "037001",
+   "level": 2,
+   "en": "Control, Restrain",
+   "ja_draft": "抑える・制御する"
+  },
+  {
+   "code": "037002",
+   "level": 2,
+   "en": "Compel, Force",
+   "ja_draft": null
+  },
+  {
+   "code": "037003",
+   "level": 2,
+   "en": "Exercise Authority",
+   "ja_draft": null
+  },
+  {
+   "code": "037004",
+   "level": 2,
+   "en": "Rule, Govern",
+   "ja_draft": null
+  },
+  {
+   "code": "037005",
+   "level": 2,
+   "en": "Assign to a Role or Function",
+   "ja_draft": "役割や職務に任じる"
+  },
+  {
+   "code": "037006",
+   "level": 2,
+   "en": "Seize, Take into Custody",
+   "ja_draft": null
+  },
+  {
+   "code": "037007",
+   "level": 2,
+   "en": "Hand Over, Betray",
+   "ja_draft": "引き渡す・裏切る"
+  },
+  {
+   "code": "037008",
+   "level": 2,
+   "en": "Imprison",
+   "ja_draft": null
+  },
+  {
+   "code": "037009",
+   "level": 2,
+   "en": "Guard, Watch Over",
+   "ja_draft": null
+  },
+  {
+   "code": "037010",
+   "level": 2,
+   "en": "Release, Set Free",
+   "ja_draft": null
+  },
+  {
+   "code": "038",
+   "level": 1,
+   "en": "Punish, Reward",
+   "ja_draft": null
+  },
+  {
+   "code": "038001",
+   "level": 2,
+   "en": "Punish",
+   "ja_draft": null
+  },
+  {
+   "code": "038002",
+   "level": 2,
+   "en": "Reward, Recompense",
+   "ja_draft": null
+  },
+  {
+   "code": "039",
+   "level": 1,
+   "en": "Hostility, Strife",
+   "ja_draft": "敵意・争い"
+  },
+  {
+   "code": "039001",
+   "level": 2,
+   "en": "Opposition, Hostility",
+   "ja_draft": "反対・敵意"
+  },
+  {
+   "code": "039002",
+   "level": 2,
+   "en": "Division",
+   "ja_draft": null
+  },
+  {
+   "code": "039003",
+   "level": 2,
+   "en": "Resistance",
+   "ja_draft": null
+  },
+  {
+   "code": "039004",
+   "level": 2,
+   "en": "Yielding",
+   "ja_draft": null
+  },
+  {
+   "code": "039005",
+   "level": 2,
+   "en": "Strife, Struggle",
+   "ja_draft": null
+  },
+  {
+   "code": "039006",
+   "level": 2,
+   "en": "Revenge",
+   "ja_draft": null
+  },
+  {
+   "code": "039007",
+   "level": 2,
+   "en": "Rebellion",
+   "ja_draft": null
+  },
+  {
+   "code": "039008",
+   "level": 2,
+   "en": "Riot",
+   "ja_draft": null
+  },
+  {
+   "code": "039009",
+   "level": 2,
+   "en": "Persecution",
+   "ja_draft": null
+  },
+  {
+   "code": "039010",
+   "level": 2,
+   "en": "Attack",
+   "ja_draft": "攻撃"
+  },
+  {
+   "code": "039011",
+   "level": 2,
+   "en": "Ambush",
+   "ja_draft": null
+  },
+  {
+   "code": "039012",
+   "level": 2,
+   "en": "Conquer",
+   "ja_draft": null
+  },
+  {
+   "code": "040",
+   "level": 1,
+   "en": "Reconciliation, Forgiveness",
+   "ja_draft": null
+  },
+  {
+   "code": "040001",
+   "level": 2,
+   "en": "Reconciliation",
+   "ja_draft": null
+  },
+  {
+   "code": "040002",
+   "level": 2,
+   "en": "Forgiveness",
+   "ja_draft": null
+  },
+  {
+   "code": "041",
+   "level": 1,
+   "en": "Behavior and Related States",
+   "ja_draft": null
+  },
+  {
+   "code": "041001",
+   "level": 2,
+   "en": "Behavior, Conduct",
+   "ja_draft": null
+  },
+  {
+   "code": "041002",
+   "level": 2,
+   "en": "Custom, Tradition",
+   "ja_draft": null
+  },
+  {
+   "code": "041003",
+   "level": 2,
+   "en": "Particular Patterns of Behavior",
+   "ja_draft": null
+  },
+  {
+   "code": "041004",
+   "level": 2,
+   "en": "Imitate Behavior",
+   "ja_draft": null
+  },
+  {
+   "code": "041005",
+   "level": 2,
+   "en": "Change Behavior",
+   "ja_draft": null
+  },
+  {
+   "code": "042",
+   "level": 1,
+   "en": "Perform, Do",
+   "ja_draft": "行う・なす"
+  },
+  {
+   "code": "042001",
+   "level": 2,
+   "en": "Function",
+   "ja_draft": null
+  },
+  {
+   "code": "042002",
+   "level": 2,
+   "en": "Do, Perform",
+   "ja_draft": null
+  },
+  {
+   "code": "042003",
+   "level": 2,
+   "en": "Make, Create",
+   "ja_draft": "作る・創造する"
+  },
+  {
+   "code": "042004",
+   "level": 2,
+   "en": "Work, Toil",
+   "ja_draft": null
+  },
+  {
+   "code": "042005",
+   "level": 2,
+   "en": "Craft, Trade",
+   "ja_draft": null
+  },
+  {
+   "code": "043",
+   "level": 1,
+   "en": "Agriculture",
+   "ja_draft": null
+  },
+  {
+   "code": "044",
+   "level": 1,
+   "en": "Animal Husbandry, Fishing",
+   "ja_draft": null
+  },
+  {
+   "code": "045",
+   "level": 1,
+   "en": "Building, Constructing",
+   "ja_draft": "建物・建築"
+  },
+  {
+   "code": "046",
+   "level": 1,
+   "en": "Household Activities",
+   "ja_draft": null
+  },
+  {
+   "code": "047",
+   "level": 1,
+   "en": "Activities Involving Liquids or Masses",
+   "ja_draft": null
+  },
+  {
+   "code": "047001",
+   "level": 2,
+   "en": "Movement of Liquids or Masses",
+   "ja_draft": null
+  },
+  {
+   "code": "047002",
+   "level": 2,
+   "en": "Use of Liquids",
+   "ja_draft": null
+  },
+  {
+   "code": "047003",
+   "level": 2,
+   "en": "Application and Removal of Liquids or Masses",
+   "ja_draft": null
+  },
+  {
+   "code": "048",
+   "level": 1,
+   "en": "Activities Involving Cloth",
+   "ja_draft": null
+  },
+  {
+   "code": "049",
+   "level": 1,
+   "en": "Activities Involving Clothing and Adorning",
+   "ja_draft": "衣服と装いに関わる活動"
+  },
+  {
+   "code": "050",
+   "level": 1,
+   "en": "Contests and Play",
+   "ja_draft": null
+  },
+  {
+   "code": "051",
+   "level": 1,
+   "en": "Festivals",
+   "ja_draft": null
+  },
+  {
+   "code": "052",
+   "level": 1,
+   "en": "Funerals and Burial",
+   "ja_draft": null
+  },
+  {
+   "code": "053",
+   "level": 1,
+   "en": "Religious Activities",
+   "ja_draft": null
+  },
+  {
+   "code": "053001",
+   "level": 2,
+   "en": "Religious Practice",
+   "ja_draft": null
+  },
+  {
+   "code": "053002",
+   "level": 2,
+   "en": "Offering, Sacrifice",
+   "ja_draft": null
+  },
+  {
+   "code": "053003",
+   "level": 2,
+   "en": "Purify, Cleanse",
+   "ja_draft": null
+  },
+  {
+   "code": "053004",
+   "level": 2,
+   "en": "Defile, Unclean, Common",
+   "ja_draft": null
+  },
+  {
+   "code": "053005",
+   "level": 2,
+   "en": "Baptize",
+   "ja_draft": null
+  },
+  {
+   "code": "053006",
+   "level": 2,
+   "en": "Dedicate, Consecrate",
+   "ja_draft": null
+  },
+  {
+   "code": "053007",
+   "level": 2,
+   "en": "Worship, Reverence",
+   "ja_draft": null
+  },
+  {
+   "code": "053008",
+   "level": 2,
+   "en": "Fasting",
+   "ja_draft": null
+  },
+  {
+   "code": "053009",
+   "level": 2,
+   "en": "Roles and Functions",
+   "ja_draft": null
+  },
+  {
+   "code": "053010",
+   "level": 2,
+   "en": "Magic",
+   "ja_draft": null
+  },
+  {
+   "code": "053011",
+   "level": 2,
+   "en": "Exorcism",
+   "ja_draft": null
+  },
+  {
+   "code": "053012",
+   "level": 2,
+   "en": "Sacrilege",
+   "ja_draft": null
+  },
+  {
+   "code": "054",
+   "level": 1,
+   "en": "Maritime Activities",
+   "ja_draft": null
+  },
+  {
+   "code": "055",
+   "level": 1,
+   "en": "Military Activities",
+   "ja_draft": null
+  },
+  {
+   "code": "055001",
+   "level": 2,
+   "en": "To Arm",
+   "ja_draft": null
+  },
+  {
+   "code": "055002",
+   "level": 2,
+   "en": "To Fight",
+   "ja_draft": null
+  },
+  {
+   "code": "055003",
+   "level": 2,
+   "en": "Army",
+   "ja_draft": null
+  },
+  {
+   "code": "055004",
+   "level": 2,
+   "en": "Soldiers, Officers",
+   "ja_draft": null
+  },
+  {
+   "code": "055005",
+   "level": 2,
+   "en": "Prisoners of War",
+   "ja_draft": null
+  },
+  {
+   "code": "056",
+   "level": 1,
+   "en": "Courts and Legal Procedures",
+   "ja_draft": "法廷と法的手続き"
+  },
+  {
+   "code": "056001",
+   "level": 2,
+   "en": "Court of Justice",
+   "ja_draft": null
+  },
+  {
+   "code": "056002",
+   "level": 2,
+   "en": "Lawsuit, Case",
+   "ja_draft": null
+  },
+  {
+   "code": "056003",
+   "level": 2,
+   "en": "Accusation",
+   "ja_draft": "訴え・告発"
+  },
+  {
+   "code": "056004",
+   "level": 2,
+   "en": "Judicial Hearing, Inquiry",
+   "ja_draft": null
+  },
+  {
+   "code": "056005",
+   "level": 2,
+   "en": "Judge, Condemn, Acquit",
+   "ja_draft": null
+  },
+  {
+   "code": "056006",
+   "level": 2,
+   "en": "Obtain Justice",
+   "ja_draft": null
+  },
+  {
+   "code": "056007",
+   "level": 2,
+   "en": "Attorney, Lawyer",
+   "ja_draft": null
+  },
+  {
+   "code": "056008",
+   "level": 2,
+   "en": "Lead Off to Punishment",
+   "ja_draft": null
+  },
+  {
+   "code": "057",
+   "level": 1,
+   "en": "Possess, Transfer, Exchange",
+   "ja_draft": "所有・移転・交換"
+  },
+  {
+   "code": "057001",
+   "level": 2,
+   "en": "Have, Possess, Property, Owner",
+   "ja_draft": "持つ・所有する・財産・所有者"
+  },
+  {
+   "code": "057002",
+   "level": 2,
+   "en": "Have Sufficient",
+   "ja_draft": null
+  },
+  {
+   "code": "057003",
+   "level": 2,
+   "en": "Be Rich, Be Wealthy",
+   "ja_draft": null
+  },
+  {
+   "code": "057004",
+   "level": 2,
+   "en": "Treasure",
+   "ja_draft": null
+  },
+  {
+   "code": "057005",
+   "level": 2,
+   "en": "Need, Lack",
+   "ja_draft": null
+  },
+  {
+   "code": "057006",
+   "level": 2,
+   "en": "Be Poor, Be Needy, Poverty",
+   "ja_draft": null
+  },
+  {
+   "code": "057007",
+   "level": 2,
+   "en": "Take, Obtain, Gain, Lose",
+   "ja_draft": "取る・得る・失う"
+  },
+  {
+   "code": "057008",
+   "level": 2,
+   "en": "Give",
+   "ja_draft": "与える"
+  },
+  {
+   "code": "057009",
+   "level": 2,
+   "en": "Receive",
+   "ja_draft": null
+  },
+  {
+   "code": "057010",
+   "level": 2,
+   "en": "Exchange",
+   "ja_draft": null
+  },
+  {
+   "code": "057011",
+   "level": 2,
+   "en": "Spend, Waste",
+   "ja_draft": null
+  },
+  {
+   "code": "057012",
+   "level": 2,
+   "en": "Pay, Price, Cost",
+   "ja_draft": "支払い・値段・代価"
+  },
+  {
+   "code": "057013",
+   "level": 2,
+   "en": "Hire, Rent Out",
+   "ja_draft": null
+  },
+  {
+   "code": "057014",
+   "level": 2,
+   "en": "Tax, Tribute",
+   "ja_draft": "税・貢ぎ物"
+  },
+  {
+   "code": "057015",
+   "level": 2,
+   "en": "Sell, Buy, Price",
+   "ja_draft": null
+  },
+  {
+   "code": "057016",
+   "level": 2,
+   "en": "Earn, Gain, Do Business",
+   "ja_draft": null
+  },
+  {
+   "code": "057017",
+   "level": 2,
+   "en": "Lend, Loan, Interest, Borrow, Bank",
+   "ja_draft": null
+  },
+  {
+   "code": "057018",
+   "level": 2,
+   "en": "Owe, Debt, Cancel",
+   "ja_draft": null
+  },
+  {
+   "code": "057019",
+   "level": 2,
+   "en": "Be a Financial Burden",
+   "ja_draft": null
+  },
+  {
+   "code": "057020",
+   "level": 2,
+   "en": "Keep Records",
+   "ja_draft": null
+  },
+  {
+   "code": "057021",
+   "level": 2,
+   "en": "Steal, Rob",
+   "ja_draft": "盗む・奪う"
+  },
+  {
+   "code": "058",
+   "level": 1,
+   "en": "Nature, Class, Example",
+   "ja_draft": "性質・種類・例"
+  },
+  {
+   "code": "058001",
+   "level": 2,
+   "en": "Nature, Character",
+   "ja_draft": null
+  },
+  {
+   "code": "058002",
+   "level": 2,
+   "en": "Appearance as an Outward Manifestation of Form",
+   "ja_draft": null
+  },
+  {
+   "code": "058003",
+   "level": 2,
+   "en": "Basic Principles or Features Defining the Nature of Something",
+   "ja_draft": null
+  },
+  {
+   "code": "058004",
+   "level": 2,
+   "en": "Class, Kind",
+   "ja_draft": null
+  },
+  {
+   "code": "058005",
+   "level": 2,
+   "en": "Same or Equivalent Kind or Class",
+   "ja_draft": null
+  },
+  {
+   "code": "058006",
+   "level": 2,
+   "en": "Different Kind or Class",
+   "ja_draft": null
+  },
+  {
+   "code": "058007",
+   "level": 2,
+   "en": "Distinctive, Unique",
+   "ja_draft": null
+  },
+  {
+   "code": "058008",
+   "level": 2,
+   "en": "Unusual, Different From the Ordinary",
+   "ja_draft": "普通と違う・異例な"
+  },
+  {
+   "code": "058009",
+   "level": 2,
+   "en": "Pattern, Model, Example, and Corresponding Representation",
+   "ja_draft": null
+  },
+  {
+   "code": "058010",
+   "level": 2,
+   "en": "Archetype, Corresponding Type [Antitype]",
+   "ja_draft": null
+  },
+  {
+   "code": "058011",
+   "level": 2,
+   "en": "New, Old [primarily non-temporal]",
+   "ja_draft": null
+  },
+  {
+   "code": "059",
+   "level": 1,
+   "en": "Quantity",
+   "ja_draft": "量"
+  },
+  {
+   "code": "059001",
+   "level": 2,
+   "en": "Many, Few [Countables]",
+   "ja_draft": null
+  },
+  {
+   "code": "059002",
+   "level": 2,
+   "en": "Much, Little [Masses, Collectives, Extensions]",
+   "ja_draft": null
+  },
+  {
+   "code": "059003",
+   "level": 2,
+   "en": "All, Any, Each, Every [Totality]",
+   "ja_draft": null
+  },
+  {
+   "code": "059004",
+   "level": 2,
+   "en": "Full, Empty",
+   "ja_draft": null
+  },
+  {
+   "code": "059005",
+   "level": 2,
+   "en": "Enough, Sufficient",
+   "ja_draft": null
+  },
+  {
+   "code": "059006",
+   "level": 2,
+   "en": "Abundance, Excess, Sparing",
+   "ja_draft": "豊かさ・過剰・節約"
+  },
+  {
+   "code": "059007",
+   "level": 2,
+   "en": "Increase, Decrease",
+   "ja_draft": null
+  },
+  {
+   "code": "059008",
+   "level": 2,
+   "en": "Add, Subtract",
+   "ja_draft": null
+  },
+  {
+   "code": "060",
+   "level": 1,
+   "en": "Number",
+   "ja_draft": null
+  },
+  {
+   "code": "060001",
+   "level": 2,
+   "en": "Number, Countless",
+   "ja_draft": null
+  },
+  {
+   "code": "060002",
+   "level": 2,
+   "en": "One, Two, Three, Etc. [Cardinals]",
+   "ja_draft": null
+  },
+  {
+   "code": "060003",
+   "level": 2,
+   "en": "First, Second, Third, Etc. [Ordinals]",
+   "ja_draft": null
+  },
+  {
+   "code": "060004",
+   "level": 2,
+   "en": "Half, Third, Fourth [Fractional Part]",
+   "ja_draft": null
+  },
+  {
+   "code": "060005",
+   "level": 2,
+   "en": "Once, Twice, Three Times, Etc. [Cardinals of Time]",
+   "ja_draft": null
+  },
+  {
+   "code": "060006",
+   "level": 2,
+   "en": "Double, Four Times As Much, Etc. [Multiples]",
+   "ja_draft": null
+  },
+  {
+   "code": "060007",
+   "level": 2,
+   "en": "Pair, Group [Numbered Collectives]",
+   "ja_draft": null
+  },
+  {
+   "code": "061",
+   "level": 1,
+   "en": "Sequence",
+   "ja_draft": "順序・連続"
+  },
+  {
+   "code": "062",
+   "level": 1,
+   "en": "Arrange, Organize",
+   "ja_draft": null
+  },
+  {
+   "code": "062001",
+   "level": 2,
+   "en": "Put Together, Arrange [of physical objects]",
+   "ja_draft": null
+  },
+  {
+   "code": "062002",
+   "level": 2,
+   "en": "Organize [of events and states]",
+   "ja_draft": null
+  },
+  {
+   "code": "063",
+   "level": 1,
+   "en": "Whole, Unite, Part, Divide",
+   "ja_draft": "全体・結合・部分・分割"
+  },
+  {
+   "code": "063001",
+   "level": 2,
+   "en": "Whole",
+   "ja_draft": null
+  },
+  {
+   "code": "063002",
+   "level": 2,
+   "en": "Unite",
+   "ja_draft": "結びつける"
+  },
+  {
+   "code": "063003",
+   "level": 2,
+   "en": "Mix",
+   "ja_draft": null
+  },
+  {
+   "code": "063004",
+   "level": 2,
+   "en": "Part",
+   "ja_draft": "部分"
+  },
+  {
+   "code": "063005",
+   "level": 2,
+   "en": "Remnant",
+   "ja_draft": "残りのもの"
+  },
+  {
+   "code": "063006",
+   "level": 2,
+   "en": "Divide",
+   "ja_draft": null
+  },
+  {
+   "code": "063007",
+   "level": 2,
+   "en": "Separate",
+   "ja_draft": null
+  },
+  {
+   "code": "064",
+   "level": 1,
+   "en": "Comparison",
+   "ja_draft": null
+  },
+  {
+   "code": "065",
+   "level": 1,
+   "en": "Value",
+   "ja_draft": "価値"
+  },
+  {
+   "code": "065001",
+   "level": 2,
+   "en": "Valuable, Lacking in Value",
+   "ja_draft": null
+  },
+  {
+   "code": "065002",
+   "level": 2,
+   "en": "Worthy, Not Worthy",
+   "ja_draft": null
+  },
+  {
+   "code": "065003",
+   "level": 2,
+   "en": "Good, Bad",
+   "ja_draft": "良い・悪い"
+  },
+  {
+   "code": "065004",
+   "level": 2,
+   "en": "Useful, Useless",
+   "ja_draft": null
+  },
+  {
+   "code": "065005",
+   "level": 2,
+   "en": "Advantageous, Not Advantageous",
+   "ja_draft": null
+  },
+  {
+   "code": "065006",
+   "level": 2,
+   "en": "Important, Unimportant",
+   "ja_draft": "重要・重要でない"
+  },
+  {
+   "code": "066",
+   "level": 1,
+   "en": "Proper, Improper",
+   "ja_draft": "適切・不適切"
+  },
+  {
+   "code": "067",
+   "level": 1,
+   "en": "Time",
+   "ja_draft": "時間"
+  },
+  {
+   "code": "067001",
+   "level": 2,
+   "en": "A Point of Time without Reference to Other Points of Time: Time, Occasion, Ever, Often",
+   "ja_draft": null
+  },
+  {
+   "code": "067002",
+   "level": 2,
+   "en": "A Point of Time with Reference to Other Points of Time: Before, Long Ago, Now, At the Same Time, When, About, After",
+   "ja_draft": "他の時点との関係での時点：前に・ずっと前に・今・同時に・〜のとき・頃・後に"
+  },
+  {
+   "code": "067003",
+   "level": 2,
+   "en": "A Point of Time with Reference to Duration of Time: Beginning, End",
+   "ja_draft": null
+  },
+  {
+   "code": "067004",
+   "level": 2,
+   "en": "A Point of Time with Reference to Units of Time: Daybreak, Midday, Midnight, Late",
+   "ja_draft": null
+  },
+  {
+   "code": "067005",
+   "level": 2,
+   "en": "Duration of Time without Reference to Points or Units of Time: Time, Spend Time, Always, Eternal, Old, Immediately, Young",
+   "ja_draft": null
+  },
+  {
+   "code": "067006",
+   "level": 2,
+   "en": "Duration of Time with Reference to Some Point of Time: Until, Delay, Still, From",
+   "ja_draft": "ある時点との関係での期間：〜まで・遅れ・まだ・〜から"
+  },
+  {
+   "code": "067007",
+   "level": 2,
+   "en": "Duration of Time with Reference to Some Unit of Time: During, In, While, Throughout",
+   "ja_draft": "時間の単位との関係での期間：〜の間・〜以内・〜を通じて"
+  },
+  {
+   "code": "067008",
+   "level": 2,
+   "en": "Indefinite Units of Time: Age, Lifetime, Interval, Period",
+   "ja_draft": null
+  },
+  {
+   "code": "067009",
+   "level": 2,
+   "en": "Definite Units of Time: Year, Month, Week, Day, Hour",
+   "ja_draft": null
+  },
+  {
+   "code": "067010",
+   "level": 2,
+   "en": "Units of Time with Reference to Other Units or Points of Time: Yesterday, Today, Next Day",
+   "ja_draft": null
+  },
+  {
+   "code": "068",
+   "level": 1,
+   "en": "Aspect",
+   "ja_draft": "アスペクト（相）"
+  },
+  {
+   "code": "068001",
+   "level": 2,
+   "en": "Begin, Start",
+   "ja_draft": "始める・始まる"
+  },
+  {
+   "code": "068002",
+   "level": 2,
+   "en": "Continue",
+   "ja_draft": "続ける"
+  },
+  {
+   "code": "068003",
+   "level": 2,
+   "en": "Complete, Finish, Succeed",
+   "ja_draft": "完成する・終える・成し遂げる"
+  },
+  {
+   "code": "068004",
+   "level": 2,
+   "en": "Cease, Stop",
+   "ja_draft": "やめる・止まる"
+  },
+  {
+   "code": "068005",
+   "level": 2,
+   "en": "Try, Attempt",
+   "ja_draft": null
+  },
+  {
+   "code": "068006",
+   "level": 2,
+   "en": "Do Intensely or Extensively",
+   "ja_draft": null
+  },
+  {
+   "code": "068007",
+   "level": 2,
+   "en": "Rapidity, Suddenness",
+   "ja_draft": null
+  },
+  {
+   "code": "069",
+   "level": 1,
+   "en": "Affirmation, Negation",
+   "ja_draft": "肯定・否定"
+  },
+  {
+   "code": "069001",
+   "level": 2,
+   "en": "Affirmation",
+   "ja_draft": null
+  },
+  {
+   "code": "069002",
+   "level": 2,
+   "en": "Negation",
+   "ja_draft": "否定"
+  },
+  {
+   "code": "069003",
+   "level": 2,
+   "en": "Negation Combined with Clitics",
+   "ja_draft": null
+  },
+  {
+   "code": "069004",
+   "level": 2,
+   "en": "Markers for an Affirmative Response to Questions",
+   "ja_draft": null
+  },
+  {
+   "code": "069005",
+   "level": 2,
+   "en": "Markers for a Negative Response to Questions",
+   "ja_draft": null
+  },
+  {
+   "code": "070",
+   "level": 1,
+   "en": "Real, Unreal",
+   "ja_draft": null
+  },
+  {
+   "code": "071",
+   "level": 1,
+   "en": "Mode",
+   "ja_draft": "様態・方法"
+  },
+  {
+   "code": "071001",
+   "level": 2,
+   "en": "Possible, Impossible",
+   "ja_draft": null
+  },
+  {
+   "code": "071002",
+   "level": 2,
+   "en": "Probable, Improbable",
+   "ja_draft": null
+  },
+  {
+   "code": "071003",
+   "level": 2,
+   "en": "Certain, Uncertain",
+   "ja_draft": null
+  },
+  {
+   "code": "071004",
+   "level": 2,
+   "en": "Should, Ought",
+   "ja_draft": null
+  },
+  {
+   "code": "071005",
+   "level": 2,
+   "en": "Necessary, Unnecessary",
+   "ja_draft": "必要な・不必要な"
+  },
+  {
+   "code": "072",
+   "level": 1,
+   "en": "True, False",
+   "ja_draft": "真・偽"
+  },
+  {
+   "code": "072001",
+   "level": 2,
+   "en": "True, False",
+   "ja_draft": "真実・虚偽"
+  },
+  {
+   "code": "072002",
+   "level": 2,
+   "en": "Accurate, Inaccurate",
+   "ja_draft": "正確・不正確"
+  },
+  {
+   "code": "073",
+   "level": 1,
+   "en": "Genuine, Phony",
+   "ja_draft": null
+  },
+  {
+   "code": "074",
+   "level": 1,
+   "en": "Able, Capable",
+   "ja_draft": "可能・能力"
+  },
+  {
+   "code": "075",
+   "level": 1,
+   "en": "Adequate, Qualified",
+   "ja_draft": "十分・適格"
+  },
+  {
+   "code": "076",
+   "level": 1,
+   "en": "Power, Force",
+   "ja_draft": "力・勢い"
+  },
+  {
+   "code": "077",
+   "level": 1,
+   "en": "Ready, Prepared",
+   "ja_draft": null
+  },
+  {
+   "code": "078",
+   "level": 1,
+   "en": "Degree",
+   "ja_draft": "程度"
+  },
+  {
+   "code": "078001",
+   "level": 2,
+   "en": "Much, Little [Positive-Negative Degree]",
+   "ja_draft": "多い・少ない〔肯定と否定の程度〕"
+  },
+  {
+   "code": "078002",
+   "level": 2,
+   "en": "More Than, Less Than [Comparative Degree]",
+   "ja_draft": "〜より多く・〜より少なく〔比較の程度〕"
+  },
+  {
+   "code": "078003",
+   "level": 2,
+   "en": "About, Approximately, Almost, Hardly [Approximate Degree]",
+   "ja_draft": null
+  },
+  {
+   "code": "078004",
+   "level": 2,
+   "en": "Completely, Enough [Completive Degree]",
+   "ja_draft": "完全に・十分に〔完了の程度〕"
+  },
+  {
+   "code": "078005",
+   "level": 2,
+   "en": "Up To, As Much As, To the Degree That [Marked Extent of Degree]",
+   "ja_draft": "〜に至るまで・〜ほど〔程度の限界〕"
+  },
+  {
+   "code": "079",
+   "level": 1,
+   "en": "Features of Objects",
+   "ja_draft": "物の特徴"
+  },
+  {
+   "code": "079001",
+   "level": 2,
+   "en": "Physical [Material], Spiritual",
+   "ja_draft": null
+  },
+  {
+   "code": "079002",
+   "level": 2,
+   "en": "Natural [Human], Spiritual",
+   "ja_draft": null
+  },
+  {
+   "code": "079003",
+   "level": 2,
+   "en": "Solid, Liquid",
+   "ja_draft": null
+  },
+  {
+   "code": "079004",
+   "level": 2,
+   "en": "Beautiful, Ugly",
+   "ja_draft": null
+  },
+  {
+   "code": "079005",
+   "level": 2,
+   "en": "Glorious",
+   "ja_draft": "栄光に満ちた"
+  },
+  {
+   "code": "079006",
+   "level": 2,
+   "en": "Transparent",
+   "ja_draft": null
+  },
+  {
+   "code": "079007",
+   "level": 2,
+   "en": "Color",
+   "ja_draft": null
+  },
+  {
+   "code": "079008",
+   "level": 2,
+   "en": "Sweet, Bitter, Tasteless",
+   "ja_draft": null
+  },
+  {
+   "code": "079009",
+   "level": 2,
+   "en": "Fragrance, Odor",
+   "ja_draft": null
+  },
+  {
+   "code": "079010",
+   "level": 2,
+   "en": "Clean, Dirty",
+   "ja_draft": null
+  },
+  {
+   "code": "079011",
+   "level": 2,
+   "en": "Spotted, Spotless",
+   "ja_draft": null
+  },
+  {
+   "code": "079012",
+   "level": 2,
+   "en": "Blemished, Unblemished",
+   "ja_draft": null
+  },
+  {
+   "code": "079013",
+   "level": 2,
+   "en": "Strong, Weak",
+   "ja_draft": "強い・弱い"
+  },
+  {
+   "code": "079014",
+   "level": 2,
+   "en": "Hot, Lukewarm, Cold",
+   "ja_draft": null
+  },
+  {
+   "code": "079015",
+   "level": 2,
+   "en": "Wet, Dry",
+   "ja_draft": null
+  },
+  {
+   "code": "079016",
+   "level": 2,
+   "en": "Uneven [Rough], Level [Smooth]",
+   "ja_draft": null
+  },
+  {
+   "code": "079017",
+   "level": 2,
+   "en": "Straight, Crooked",
+   "ja_draft": null
+  },
+  {
+   "code": "079018",
+   "level": 2,
+   "en": "Two-Dimensional and Three-Dimensional Shapes",
+   "ja_draft": null
+  },
+  {
+   "code": "079019",
+   "level": 2,
+   "en": "Sharp",
+   "ja_draft": null
+  },
+  {
+   "code": "079020",
+   "level": 2,
+   "en": "Pure, Unadulterated, Undiluted",
+   "ja_draft": null
+  },
+  {
+   "code": "079021",
+   "level": 2,
+   "en": "Soft, Tender",
+   "ja_draft": null
+  },
+  {
+   "code": "079022",
+   "level": 2,
+   "en": "Male, Female",
+   "ja_draft": null
+  },
+  {
+   "code": "079023",
+   "level": 2,
+   "en": "Shapes",
+   "ja_draft": null
+  },
+  {
+   "code": "079024",
+   "level": 2,
+   "en": "Open, Closed",
+   "ja_draft": null
+  },
+  {
+   "code": "079025",
+   "level": 2,
+   "en": "Covered Over",
+   "ja_draft": null
+  },
+  {
+   "code": "079026",
+   "level": 2,
+   "en": "Wrapped",
+   "ja_draft": null
+  },
+  {
+   "code": "079027",
+   "level": 2,
+   "en": "Rolled Up",
+   "ja_draft": null
+  },
+  {
+   "code": "079028",
+   "level": 2,
+   "en": "Large, Small",
+   "ja_draft": "大きい・小さい"
+  },
+  {
+   "code": "079029",
+   "level": 2,
+   "en": "Perfect",
+   "ja_draft": null
+  },
+  {
+   "code": "080",
+   "level": 1,
+   "en": "Space",
+   "ja_draft": null
+  },
+  {
+   "code": "080001",
+   "level": 2,
+   "en": "Space, Place",
+   "ja_draft": null
+  },
+  {
+   "code": "080002",
+   "level": 2,
+   "en": "Limits, Boundaries of Space",
+   "ja_draft": null
+  },
+  {
+   "code": "081",
+   "level": 1,
+   "en": "Spacial Dimensions",
+   "ja_draft": "空間的な寸法"
+  },
+  {
+   "code": "081001",
+   "level": 2,
+   "en": "Measure, To Measure",
+   "ja_draft": null
+  },
+  {
+   "code": "081002",
+   "level": 2,
+   "en": "High, Low, Deep",
+   "ja_draft": "高い・低い・深い"
+  },
+  {
+   "code": "081003",
+   "level": 2,
+   "en": "Long, Short, Far",
+   "ja_draft": "長い・短い・遠い"
+  },
+  {
+   "code": "081004",
+   "level": 2,
+   "en": "Narrow, Wide",
+   "ja_draft": null
+  },
+  {
+   "code": "081005",
+   "level": 2,
+   "en": "Specific Measures of Volume",
+   "ja_draft": null
+  },
+  {
+   "code": "081006",
+   "level": 2,
+   "en": "Specific Measures of Length",
+   "ja_draft": null
+  },
+  {
+   "code": "082",
+   "level": 1,
+   "en": "Spacial Orientations",
+   "ja_draft": null
+  },
+  {
+   "code": "082001",
+   "level": 2,
+   "en": "North, South, East, West",
+   "ja_draft": null
+  },
+  {
+   "code": "082002",
+   "level": 2,
+   "en": "Left, Right, Straight Ahead, Opposite",
+   "ja_draft": null
+  },
+  {
+   "code": "083",
+   "level": 1,
+   "en": "Spacial Positions",
+   "ja_draft": "空間的な位置"
+  },
+  {
+   "code": "083001",
+   "level": 2,
+   "en": "Here, There",
+   "ja_draft": null
+  },
+  {
+   "code": "083002",
+   "level": 2,
+   "en": "Where, Somewhere, Everywhere",
+   "ja_draft": null
+  },
+  {
+   "code": "083003",
+   "level": 2,
+   "en": "Among, Between, In, Inside",
+   "ja_draft": "〜の間に・〜の中で"
+  },
+  {
+   "code": "083004",
+   "level": 2,
+   "en": "Around, About, Outside",
+   "ja_draft": "周りに・周囲に・外に"
+  },
+  {
+   "code": "083005",
+   "level": 2,
+   "en": "At, Beside, Near, Far",
+   "ja_draft": "〜のそばに・近くに・遠くに"
+  },
+  {
+   "code": "083006",
+   "level": 2,
+   "en": "In Front Of, Face To Face, In Back Of, Behind",
+   "ja_draft": null
+  },
+  {
+   "code": "083007",
+   "level": 2,
+   "en": "Opposite, Over Against, Across From, Offshore From",
+   "ja_draft": null
+  },
+  {
+   "code": "083008",
+   "level": 2,
+   "en": "On, Upon, On the Surface Of",
+   "ja_draft": "〜の上に"
+  },
+  {
+   "code": "083009",
+   "level": 2,
+   "en": "Above, Below",
+   "ja_draft": null
+  },
+  {
+   "code": "083010",
+   "level": 2,
+   "en": "Beyond, On the Other Side Of",
+   "ja_draft": null
+  },
+  {
+   "code": "084",
+   "level": 1,
+   "en": "Spacial Extensions",
+   "ja_draft": "空間的な広がり"
+  },
+  {
+   "code": "084001",
+   "level": 2,
+   "en": "Extension From a Source",
+   "ja_draft": "源からの広がり"
+  },
+  {
+   "code": "084002",
+   "level": 2,
+   "en": "Extension To a Goal",
+   "ja_draft": "目標への広がり"
+  },
+  {
+   "code": "084003",
+   "level": 2,
+   "en": "Extension Along a Path",
+   "ja_draft": "経路に沿った広がり"
+  },
+  {
+   "code": "085",
+   "level": 1,
+   "en": "Existence in Space",
+   "ja_draft": "空間における存在"
+  },
+  {
+   "code": "085001",
+   "level": 2,
+   "en": "Be in a Place",
+   "ja_draft": "ある場所にいる"
+  },
+  {
+   "code": "085002",
+   "level": 2,
+   "en": "Put, Place",
+   "ja_draft": null
+  },
+  {
+   "code": "085003",
+   "level": 2,
+   "en": "Remain, Stay",
+   "ja_draft": null
+  },
+  {
+   "code": "085004",
+   "level": 2,
+   "en": "Leave in a Place",
+   "ja_draft": "ある場所に残す"
+  },
+  {
+   "code": "085005",
+   "level": 2,
+   "en": "Dwell, Reside",
+   "ja_draft": null
+  },
+  {
+   "code": "086",
+   "level": 1,
+   "en": "Weight",
+   "ja_draft": null
+  },
+  {
+   "code": "086001",
+   "level": 2,
+   "en": "Heavy, Light",
+   "ja_draft": null
+  },
+  {
+   "code": "086002",
+   "level": 2,
+   "en": "Pound, Talent [Specific Units of Weight]",
+   "ja_draft": null
+  },
+  {
+   "code": "087",
+   "level": 1,
+   "en": "Status",
+   "ja_draft": "地位・身分"
+  },
+  {
+   "code": "087001",
+   "level": 2,
+   "en": "Position, Rank",
+   "ja_draft": null
+  },
+  {
+   "code": "087002",
+   "level": 2,
+   "en": "Honor or Respect in Relation to Status",
+   "ja_draft": "地位に関わる名誉や尊敬"
+  },
+  {
+   "code": "087003",
+   "level": 2,
+   "en": "High Status or Rank [including persons of high status]",
+   "ja_draft": "高い地位や身分〔高い地位の人を含む〕"
+  },
+  {
+   "code": "087004",
+   "level": 2,
+   "en": "Low Status or Rank [including persons of low status]",
+   "ja_draft": "低い地位や身分〔低い地位の人を含む〕"
+  },
+  {
+   "code": "087005",
+   "level": 2,
+   "en": "Slave, Free",
+   "ja_draft": null
+  },
+  {
+   "code": "088",
+   "level": 1,
+   "en": "Moral and Ethical Qualities and Related Behavior",
+   "ja_draft": "道徳的・倫理的な性質と関連する行動"
+  },
+  {
+   "code": "088001",
+   "level": 2,
+   "en": "Goodness",
+   "ja_draft": "善良さ"
+  },
+  {
+   "code": "088002",
+   "level": 2,
+   "en": "Just, Righteous",
+   "ja_draft": null
+  },
+  {
+   "code": "088003",
+   "level": 2,
+   "en": "Holy, Pure",
+   "ja_draft": null
+  },
+  {
+   "code": "088004",
+   "level": 2,
+   "en": "Perfect, Perfection",
+   "ja_draft": null
+  },
+  {
+   "code": "088005",
+   "level": 2,
+   "en": "Honesty, Sincerity",
+   "ja_draft": null
+  },
+  {
+   "code": "088006",
+   "level": 2,
+   "en": "Modesty, Propriety",
+   "ja_draft": null
+  },
+  {
+   "code": "088007",
+   "level": 2,
+   "en": "Humility",
+   "ja_draft": null
+  },
+  {
+   "code": "088008",
+   "level": 2,
+   "en": "Gentleness, Mildness",
+   "ja_draft": null
+  },
+  {
+   "code": "088009",
+   "level": 2,
+   "en": "Kindness, Harshness",
+   "ja_draft": null
+  },
+  {
+   "code": "088010",
+   "level": 2,
+   "en": "Mercy, Merciless",
+   "ja_draft": null
+  },
+  {
+   "code": "088011",
+   "level": 2,
+   "en": "Self-Control, Lack of Self-Control",
+   "ja_draft": null
+  },
+  {
+   "code": "088012",
+   "level": 2,
+   "en": "Sensible Behavior, Senseless Behavior",
+   "ja_draft": "分別ある振る舞い・分別のない振る舞い"
+  },
+  {
+   "code": "088013",
+   "level": 2,
+   "en": "Mature Behavior",
+   "ja_draft": null
+  },
+  {
+   "code": "088014",
+   "level": 2,
+   "en": "Peaceful Behavior",
+   "ja_draft": null
+  },
+  {
+   "code": "088015",
+   "level": 2,
+   "en": "Bad, Evil, Harmful, Damaging",
+   "ja_draft": null
+  },
+  {
+   "code": "088016",
+   "level": 2,
+   "en": "Treat Badly",
+   "ja_draft": null
+  },
+  {
+   "code": "088017",
+   "level": 2,
+   "en": "Act Harshly",
+   "ja_draft": null
+  },
+  {
+   "code": "088018",
+   "level": 2,
+   "en": "Act Lawlessly",
+   "ja_draft": null
+  },
+  {
+   "code": "088019",
+   "level": 2,
+   "en": "Exploit",
+   "ja_draft": "搾取する"
+  },
+  {
+   "code": "088020",
+   "level": 2,
+   "en": "Act Shamefully",
+   "ja_draft": null
+  },
+  {
+   "code": "088021",
+   "level": 2,
+   "en": "Mislead, Lead Astray, Deceive",
+   "ja_draft": null
+  },
+  {
+   "code": "088022",
+   "level": 2,
+   "en": "Envy, Jealousy",
+   "ja_draft": "ねたみ・嫉妬"
+  },
+  {
+   "code": "088023",
+   "level": 2,
+   "en": "Resentful, Hold a Grudge Against",
+   "ja_draft": null
+  },
+  {
+   "code": "088024",
+   "level": 2,
+   "en": "Anger, Be Indignant With",
+   "ja_draft": null
+  },
+  {
+   "code": "088025",
+   "level": 2,
+   "en": "Despise, Scorn, Contempt",
+   "ja_draft": null
+  },
+  {
+   "code": "088026",
+   "level": 2,
+   "en": "Hate, Hateful",
+   "ja_draft": null
+  },
+  {
+   "code": "088027",
+   "level": 2,
+   "en": "Arrogance, Haughtiness, Pride",
+   "ja_draft": "傲慢・高慢・誇り"
+  },
+  {
+   "code": "088028",
+   "level": 2,
+   "en": "Stubbornness",
+   "ja_draft": null
+  },
+  {
+   "code": "088029",
+   "level": 2,
+   "en": "Hypocrisy, Pretense",
+   "ja_draft": null
+  },
+  {
+   "code": "088030",
+   "level": 2,
+   "en": "Show Favoritism, Prejudice",
+   "ja_draft": "えこひいき・偏見"
+  },
+  {
+   "code": "088031",
+   "level": 2,
+   "en": "Being a Busybody",
+   "ja_draft": null
+  },
+  {
+   "code": "088032",
+   "level": 2,
+   "en": "Laziness, Idleness",
+   "ja_draft": null
+  },
+  {
+   "code": "088033",
+   "level": 2,
+   "en": "Extravagant Living, Intemperate Living",
+   "ja_draft": null
+  },
+  {
+   "code": "088034",
+   "level": 2,
+   "en": "Impurity",
+   "ja_draft": null
+  },
+  {
+   "code": "088035",
+   "level": 2,
+   "en": "Licentiousness, Perversion",
+   "ja_draft": "放縦・倒錯"
+  },
+  {
+   "code": "088036",
+   "level": 2,
+   "en": "Sexual Misbehavior",
+   "ja_draft": null
+  },
+  {
+   "code": "088037",
+   "level": 2,
+   "en": "Drunkenness",
+   "ja_draft": null
+  },
+  {
+   "code": "088038",
+   "level": 2,
+   "en": "Sin, Wrongdoing, Guilt",
+   "ja_draft": null
+  },
+  {
+   "code": "089",
+   "level": 1,
+   "en": "Relations",
+   "ja_draft": "関係"
+  },
+  {
+   "code": "089001",
+   "level": 2,
+   "en": "Relation",
+   "ja_draft": null
+  },
+  {
+   "code": "089002",
+   "level": 2,
+   "en": "Dependency",
+   "ja_draft": null
+  },
+  {
+   "code": "089003",
+   "level": 2,
+   "en": "Derivation",
+   "ja_draft": null
+  },
+  {
+   "code": "089004",
+   "level": 2,
+   "en": "Specification",
+   "ja_draft": "特定・限定"
+  },
+  {
+   "code": "089005",
+   "level": 2,
+   "en": "Relations Involving Correspondences [Isomorphisms]",
+   "ja_draft": null
+  },
+  {
+   "code": "089006",
+   "level": 2,
+   "en": "Basis",
+   "ja_draft": null
+  },
+  {
+   "code": "089007",
+   "level": 2,
+   "en": "Cause and/or Reason",
+   "ja_draft": "原因・理由"
+  },
+  {
+   "code": "089008",
+   "level": 2,
+   "en": "Result",
+   "ja_draft": null
+  },
+  {
+   "code": "089009",
+   "level": 2,
+   "en": "Purpose",
+   "ja_draft": "目的"
+  },
+  {
+   "code": "089010",
+   "level": 2,
+   "en": "Condition",
+   "ja_draft": "条件"
+  },
+  {
+   "code": "089011",
+   "level": 2,
+   "en": "Concession",
+   "ja_draft": null
+  },
+  {
+   "code": "089012",
+   "level": 2,
+   "en": "Means",
+   "ja_draft": null
+  },
+  {
+   "code": "089013",
+   "level": 2,
+   "en": "Attendant Circumstances",
+   "ja_draft": null
+  },
+  {
+   "code": "089014",
+   "level": 2,
+   "en": "Manner",
+   "ja_draft": null
+  },
+  {
+   "code": "089015",
+   "level": 2,
+   "en": "Sequential Addition",
+   "ja_draft": null
+  },
+  {
+   "code": "089016",
+   "level": 2,
+   "en": "Distribution",
+   "ja_draft": null
+  },
+  {
+   "code": "089017",
+   "level": 2,
+   "en": "Addition",
+   "ja_draft": "付加・追加"
+  },
+  {
+   "code": "089018",
+   "level": 2,
+   "en": "Linkage",
+   "ja_draft": null
+  },
+  {
+   "code": "089019",
+   "level": 2,
+   "en": "Equivalence",
+   "ja_draft": null
+  },
+  {
+   "code": "089020",
+   "level": 2,
+   "en": "Association",
+   "ja_draft": "結びつき"
+  },
+  {
+   "code": "089021",
+   "level": 2,
+   "en": "Dissociation",
+   "ja_draft": "分離・無関係"
+  },
+  {
+   "code": "089022",
+   "level": 2,
+   "en": "Combinative Relation",
+   "ja_draft": null
+  },
+  {
+   "code": "089023",
+   "level": 2,
+   "en": "Contrast",
+   "ja_draft": "対比"
+  },
+  {
+   "code": "089024",
+   "level": 2,
+   "en": "Alternative Relation",
+   "ja_draft": null
+  },
+  {
+   "code": "089025",
+   "level": 2,
+   "en": "Substance",
+   "ja_draft": null
+  },
+  {
+   "code": "089026",
+   "level": 2,
+   "en": "Mediation",
+   "ja_draft": null
+  },
+  {
+   "code": "090",
+   "level": 1,
+   "en": "Case",
+   "ja_draft": "格"
+  },
+  {
+   "code": "090001",
+   "level": 2,
+   "en": "Agent, Personal or Nonpersonal, Causative or Immediate, Direct or Indirect",
+   "ja_draft": null
+  },
+  {
+   "code": "090002",
+   "level": 2,
+   "en": "Instrument",
+   "ja_draft": "手段・道具"
+  },
+  {
+   "code": "090003",
+   "level": 2,
+   "en": "Source of Event or Activity",
+   "ja_draft": "出来事や活動の源"
+  },
+  {
+   "code": "090004",
+   "level": 2,
+   "en": "Responsibility",
+   "ja_draft": null
+  },
+  {
+   "code": "090005",
+   "level": 2,
+   "en": "Viewpoint Participant",
+   "ja_draft": "視点を表す参与者"
+  },
+  {
+   "code": "090006",
+   "level": 2,
+   "en": "Content",
+   "ja_draft": "内容"
+  },
+  {
+   "code": "090007",
+   "level": 2,
+   "en": "Guarantor Participant with Oaths",
+   "ja_draft": null
+  },
+  {
+   "code": "090008",
+   "level": 2,
+   "en": "Opposition",
+   "ja_draft": null
+  },
+  {
+   "code": "090009",
+   "level": 2,
+   "en": "Benefaction",
+   "ja_draft": "善行・施し"
+  },
+  {
+   "code": "090010",
+   "level": 2,
+   "en": "Reason Participant",
+   "ja_draft": "理由を表す参与者"
+  },
+  {
+   "code": "090011",
+   "level": 2,
+   "en": "Agent of a Numerable Event",
+   "ja_draft": null
+  },
+  {
+   "code": "090012",
+   "level": 2,
+   "en": "Agent in a Causative Role Marked by Verbs",
+   "ja_draft": "動詞で示される使役的な動作主"
+  },
+  {
+   "code": "090013",
+   "level": 2,
+   "en": "Experiencer",
+   "ja_draft": "経験者"
+  },
+  {
+   "code": "090014",
+   "level": 2,
+   "en": "To Cause To Experience",
+   "ja_draft": null
+  },
+  {
+   "code": "091",
+   "level": 1,
+   "en": "Discourse Markers",
+   "ja_draft": "談話の標識"
+  },
+  {
+   "code": "091001",
+   "level": 2,
+   "en": "Markers of Transition",
+   "ja_draft": null
+  },
+  {
+   "code": "091002",
+   "level": 2,
+   "en": "Markers of Emphasis",
+   "ja_draft": "強調の標識"
+  },
+  {
+   "code": "091003",
+   "level": 2,
+   "en": "Prompters of Attention",
+   "ja_draft": "注意を促す言葉"
+  },
+  {
+   "code": "091004",
+   "level": 2,
+   "en": "Marker of Direct Address",
+   "ja_draft": null
+  },
+  {
+   "code": "091005",
+   "level": 2,
+   "en": "Markers of Identificational and Explanatory Clauses [Epexegetical]",
+   "ja_draft": null
+  },
+  {
+   "code": "092",
+   "level": 1,
+   "en": "Discourse Referentials",
+   "ja_draft": null
+  },
+  {
+   "code": "092001",
+   "level": 2,
+   "en": "Speaker",
+   "ja_draft": null
+  },
+  {
+   "code": "092002",
+   "level": 2,
+   "en": "Speaker and Those Associated with the Speaker [exclusive and inclusive]",
+   "ja_draft": null
+  },
+  {
+   "code": "092003",
+   "level": 2,
+   "en": "Receptor, Receptors",
+   "ja_draft": null
+  },
+  {
+   "code": "092004",
+   "level": 2,
+   "en": "Whom or What Spoken or Written About",
+   "ja_draft": null
+  },
+  {
+   "code": "092005",
+   "level": 2,
+   "en": "Reciprocal Reference",
+   "ja_draft": null
+  },
+  {
+   "code": "092006",
+   "level": 2,
+   "en": "Relative Reference",
+   "ja_draft": null
+  },
+  {
+   "code": "092007",
+   "level": 2,
+   "en": "Demonstrative or Deictic Reference",
+   "ja_draft": null
+  },
+  {
+   "code": "092008",
+   "level": 2,
+   "en": "Emphatic Adjunct",
+   "ja_draft": null
+  },
+  {
+   "code": "093",
+   "level": 1,
+   "en": "Names of Persons and Places",
+   "ja_draft": null
+  },
+  {
+   "code": "093001",
+   "level": 2,
+   "en": "Persons",
+   "ja_draft": null
+  },
+  {
+   "code": "093002",
+   "level": 2,
+   "en": "Places",
+   "ja_draft": null
+  }
+ ]
+}
