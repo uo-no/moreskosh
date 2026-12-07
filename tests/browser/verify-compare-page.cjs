@@ -29,6 +29,8 @@
  *   #557：意味領域の分布（構文パターンの分布の直後の選択肢、表示時だけ取得、生成物が再生成と一致・入力2ファイルから独立に照合、
  *         領域パス・LN・同じ領域の語義・同じ語の他の語義がデータと一致、割り当てなしの表示、出典・ライセンス表示、
  *         ポポの照合3件（G100:1・G1325:2・G1184:1）、選択連動、保存構成の復元、モバイルの下段）
+ *   #565：拡張機能から受け取る（拡張があるときだけ出す・押したときだけ求める・compare_texts_v2 に入れて並列表示・観察メモを節のブロックに出す・
+ *         重なりは本人が選ぶ（上書き／別名／やめる）・応答なし・同じオリジンだけ）。拡張の代わりに同じ約束で返事をする試験用の受け手を使う
  *   #552：オフライン化（/prep/sw.js、scope=/prep/）。SW の登録とキャッシュ名・版、シェルの一覧が画面の読み込みと一致、
  *         sw.js の再検証ヘッダ、オフラインで開き直して本文・辞書・底本の違いまで表示、開いていない箇所は接続が必要な旨、
  *         activate は旧い prep-shell-*／prep-data-* だけを消す、リーダーは SW に制御されない、自分の訳文（localStorage）に影響しない
@@ -1248,6 +1250,145 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     await c.page.click('#cmp-hint [data-hint="close"]');
     check('567 「閉じる」で案内が消え、面は変わらない', await c.page.evaluate(() => document.getElementById('cmp-hint').hidden && !window.__compare.visibleUnits().includes('mine')), '');
     await c.ctx.close();
+  }
+
+  /* ───── #565：拡張機能から受け取る（同じ端末の橋渡し）＋観察メモ ─────
+     拡張機能の代わりに、拡張（extension-v2/bridge.js）と同じ約束で返事をする試験用の受け手をページに入れる。
+     本物の拡張との往復は、拡張側の verify-v2.cjs（橋渡し）と、本人のプレビュー確認で見る */
+  {
+    const MINE = '.cmp-pane[data-unit="mine"]';
+    const PAYLOAD = {
+      key: 'LUK.2',
+      entries: [{ label: '拡張で取った訳', verses: { 1: '丙一（試しの訳）', 2: '丙二（試しの訳）', 4: '丙四（試しの訳）', 9: '丙九（範囲外・試しの訳）' } }, { label: '新改訳2017', verses: { 1: '甲一（拡張の版・試しの訳）', 3: '甲三（試しの訳）' } }],
+      set: ['拡張で取った訳', '新改訳2017'],
+      memos: [{ v: 2, mode: 'gloss', pair: 'yv:1819', text: '2節の観察メモ（試し）\n訳の下書き：丙二' }, { v: 2, mode: 'greek', pair: '-', text: 'ギリシャ語で見た2節のメモ（試し）' }, { v: 4, mode: 'gloss', pair: 'prs:sky17', text: '4節のメモ（試し）' }, { v: 9, mode: 'gloss', pair: '-', text: '範囲外のメモ（試し）' }],
+    };
+    const fakeExt = (cfg) => {
+      window.__fx = { reqs: [], pings: 0 };
+      const post = (m) => window.postMessage(Object.assign({ source: 'moreskosh-ext', proto: 1 }, m), location.origin);
+      window.addEventListener('message', (e) => {
+        if (e.source !== window || e.origin !== location.origin) return;
+        const d = e.data;
+        if (!d || d.source !== 'moreskosh-prep' || d.proto !== 1) return;
+        if (d.type === 'ping') { window.__fx.pings++; post({ type: 'hello' }); }
+        if (d.type === 'request') {
+          window.__fx.reqs.push({ book: d.book, chapter: d.chapter });
+          if (cfg.silent) return;
+          setTimeout(() => post({ type: 'reply', id: d.id, ok: true, payload: d.book + '.' + d.chapter === cfg.payload.key ? cfg.payload : { key: d.book + '.' + d.chapter, entries: [], set: [], memos: [] } }), 50);
+        }
+      });
+      document.addEventListener('DOMContentLoaded', () => post({ type: 'hello' }));
+    };
+    const openMine = async (cfg, storage) => {
+      const ctx = await browser.newContext({ viewport: PC });
+      const init = Object.assign({ compare_config_v1: JSON.stringify({ layout: '2h', panes: ['text', 'mine'] }) }, storage || {});
+      await ctx.addInitScript((s) => { if (!sessionStorage.getItem('__init')) { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('__init', '1'); } }, init);
+      if (cfg) await ctx.addInitScript(fakeExt, cfg);
+      const page = await ctx.newPage();
+      page.errors = []; page.posted = [];
+      page.on('pageerror', (e) => page.errors.push(e.message));
+      page.on('request', (r) => { const s = (r.postData() || '') + decodeURIComponent(r.url()); if (s.includes('試し')) page.posted.push(r.url()); });
+      await page.goto(base + '/prep/compare?ref=LUK.2.1-5');
+      await page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane[data-unit="mine"] .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
+      await page.waitForTimeout(400);
+      return { ctx, page };
+    };
+    const btnShown = (page) => page.evaluate((M) => { const b = document.querySelector(`${M} [data-mine="ext"]`); return !!b && !b.hidden && getComputedStyle(b).display !== 'none'; }, MINE);
+    /* 拡張機能が無ければ出さない */
+    {
+      const { ctx, page } = await openMine(null);
+      check('565 拡張機能が無ければ「拡張から受け取る」は出ない（静寂）', !(await btnShown(page)) && !page.errors.length, page.errors.join('|'));
+      await ctx.close();
+    }
+    /* 拡張機能がある：押したときだけ受け取る → compare_texts_v2 に入り、並列表示に出る。メモは節のブロックの中に出る */
+    {
+      const { ctx, page } = await openMine({ payload: PAYLOAD });
+      const shown = await btnShown(page);
+      const before = await page.evaluate(() => ({ reqs: window.__fx.reqs.length, store: localStorage.getItem('compare_texts_v2') }));
+      check('565 拡張機能があると「拡張から受け取る」が出る。押すまでは保存分を求めない（request なし・何も保存しない）', shown && before.reqs === 0 && before.store == null, JSON.stringify(before));
+      await page.click(`${MINE} [data-mine="ext"]`);
+      await page.waitForFunction((M) => /拡張機能から2訳とメモ4件を受け取りました/.test((document.querySelector(`${M} .cmp-mine-msg`) || {}).textContent || ''), MINE, { timeout: 5000 });
+      const r = await page.evaluate((M) => {
+        const b = document.querySelector(`${M} .cmp-body`);
+        const body = (el) => el.textContent.slice((el.querySelector('.cmp-tr-tag') || { textContent: '' }).textContent.length);
+        return {
+          reqs: window.__fx.reqs,
+          store: JSON.parse(localStorage.getItem('compare_texts_v2')),
+          memoStore: JSON.parse(localStorage.getItem('compare_ext_memos_v1')),
+          rows: [1, 2, 3, 4, 5].map((v) => [...b.querySelectorAll(`.cmp-verse[data-v="${v}"] .cmp-tr`)].map((el) => `${(el.querySelector('.cmp-tr-tag') || {}).textContent}:${body(el)}`)),
+          memoTitle: (b.querySelector('.cmp-mine-memo') || {}).title,
+          note: (b.querySelector('.cmp-mine-memonote') || {}).textContent || '',
+        };
+      }, MINE);
+      check('565 押すと、この章（LUK 2）だけを拡張に求め、受け取った訳を compare_texts_v2 にそのまま入れる（範囲外の節も章の分として保存。比較セットの順も受け取ったまま）',
+        JSON.stringify(r.reqs) === '[{"book":"LUK","chapter":2}]' && JSON.stringify(r.store) === JSON.stringify({ 'LUK.2': { entries: PAYLOAD.entries.map((e) => ({ label: e.label, verses: Object.fromEntries(Object.entries(e.verses).map(([k, v]) => [String(k), v])) })), set: PAYLOAD.set } }), JSON.stringify(r.store));
+      check('565 観察メモは compare_ext_memos_v1 に章ごとの写しとして置く（受け取った文章のまま）', r.memoStore && r.memoStore['LUK.2'] && JSON.stringify(r.memoStore['LUK.2'].memos) === JSON.stringify(PAYLOAD.memos) && /^\d{4}-\d\d-\d\dT/.test(r.memoStore['LUK.2'].at), JSON.stringify(r.memoStore));
+      const want = [
+        ['拡張で取った訳:丙一（試しの訳）', '新改訳2017:甲一（拡張の版・試しの訳）'],
+        ['拡張で取った訳:丙二（試しの訳）', '新改訳2017:（未入力）', 'メモ:2節の観察メモ（試し）\n訳の下書き：丙二', 'メモ（ギリシャ語のみ）:ギリシャ語で見た2節のメモ（試し）'],
+        ['拡張で取った訳:（未入力）', '新改訳2017:甲三（試しの訳）'],
+        ['拡張で取った訳:丙四（試しの訳）', '新改訳2017:（未入力）', 'メモ:4節のメモ（試し）'],
+        ['拡張で取った訳:（未入力）', '新改訳2017:（未入力）'],
+      ];
+      check('565 並列表示に受け取った訳の行が出て、メモは「自分の訳文」のその節のブロックの中、訳の行の下に出る（範囲外の9節のメモは出ない）', JSON.stringify(r.rows) === JSON.stringify(want) && r.memoTitle === '拡張機能のメモ（対応表示・yv:1819）' && /受け取った時点/.test(r.note), JSON.stringify(r.rows));
+      await page.click(`${MINE} .cmp-mine-memo[data-v="4"]`); await page.waitForTimeout(200);
+      const hl = await page.evaluate((M) => [...document.querySelectorAll(`${M} .cmp-tr.cmp-vsel`)].map((el) => el.dataset.v), MINE);
+      check('565 メモの行を押しても、その節が選ばれ節ブロック全体が目立つ（節の連動）', hl.length === 3 && hl.every((v) => v === '4'), JSON.stringify(hl));
+      await page.reload();
+      await page.waitForFunction((M) => document.querySelector(`${M} .cmp-mine-memo`), MINE, { timeout: 20000 });
+      const again = await page.$$eval(`${MINE} .cmp-mine-memo`, (els) => els.map((el) => el.dataset.v));
+      check('565 再読み込みしても、受け取った訳とメモがこの端末から復元される（拡張に問い合わせ直さない）', JSON.stringify(again) === '["2","2","4"]' && (await page.evaluate(() => window.__fx.reqs.length)) === 0, JSON.stringify(again));
+      check('565 受け取りの確認で通信に訳文・メモが出ない（取得は既存の静的データだけ）・ページのエラーなし', !page.posted.length && !page.errors.length, page.posted.concat(page.errors).join(' | '));
+      await page.screenshot({ path: '/tmp/prep-565-received.png' });
+      await ctx.close();
+    }
+    /* 重なり：同じ訳名で本文が違う → 本人が選ぶ（上書き／別名で追加／やめる） */
+    {
+      const have = { 'LUK.2': { entries: [{ label: '新改訳2017', verses: { 1: '甲一（端末の版・試しの訳）', 5: '甲五（試しの訳）' } }], set: ['新改訳2017'] } };
+      const { ctx, page } = await openMine({ payload: PAYLOAD }, { compare_texts_v2: JSON.stringify(have) });
+      const store = () => page.evaluate(() => JSON.parse(localStorage.getItem('compare_texts_v2')));
+      await page.click(`${MINE} [data-mine="ext"]`);
+      await page.waitForFunction((M) => document.querySelector(`${M} .cmp-mine-pend`), MINE, { timeout: 5000 });
+      const ask = await page.evaluate((M) => ({ t: document.querySelector(`${M} .cmp-mine-pend`).textContent, memo: localStorage.getItem('compare_ext_memos_v1') }), MINE);
+      check('565 既存の訳名と重なる（同じ訳名で本文が違う）ときは、取り込む前に本人に選ばせる（上書き／別名で追加／やめる）。この時点では訳もメモも保存しない',
+        /訳名が同じで本文が違うものがあります：「新改訳2017」/.test(ask.t) && /上書きする/.test(ask.t) && /別名で追加する/.test(ask.t) && /やめる/.test(ask.t) && JSON.stringify(await store()) === JSON.stringify(have) && ask.memo == null, ask.t);
+      await page.click(`${MINE} [data-mine="ext-cancel"]`); await page.waitForTimeout(150);
+      check('565 「やめる」なら何も変えない', JSON.stringify(await store()) === JSON.stringify(have) && !(await page.$(`${MINE} .cmp-mine-pend`)), '');
+      await page.click(`${MINE} [data-mine="ext"]`);
+      await page.waitForFunction((M) => document.querySelector(`${M} .cmp-mine-pend`), MINE, { timeout: 5000 });
+      await page.click(`${MINE} [data-mine="ext-rename"]`); await page.waitForTimeout(200);
+      const rn = (await store())['LUK.2'];
+      check('565 「別名で追加する」：端末の「新改訳2017」はそのまま、受け取った版は「新改訳2017（拡張）」で加わり、比較セットの末尾に入る',
+        JSON.stringify(rn.entries.find((e) => e.label === '新改訳2017').verses) === JSON.stringify(have['LUK.2'].entries[0].verses) && JSON.stringify(rn.entries.find((e) => e.label === '新改訳2017（拡張）').verses) === JSON.stringify({ 1: '甲一（拡張の版・試しの訳）', 3: '甲三（試しの訳）' }) && JSON.stringify(rn.set) === '["新改訳2017","拡張で取った訳","新改訳2017（拡張）"]', JSON.stringify(rn));
+      await page.evaluate((h) => localStorage.setItem('compare_texts_v2', JSON.stringify(h)), have);
+      await page.click(`${MINE} [data-mine="ext"]`);
+      await page.waitForFunction((M) => document.querySelector(`${M} .cmp-mine-pend`), MINE, { timeout: 5000 });
+      await page.click(`${MINE} [data-mine="ext-over"]`); await page.waitForTimeout(200);
+      const ov = (await store())['LUK.2'];
+      check('565 「上書きする」：受け取った節で上書きし、受け取りに無い節（5節）は残す', JSON.stringify(ov.entries.find((e) => e.label === '新改訳2017').verses) === JSON.stringify({ 1: '甲一（拡張の版・試しの訳）', 3: '甲三（試しの訳）', 5: '甲五（試しの訳）' }) && JSON.stringify(ov.set) === '["新改訳2017","拡張で取った訳"]', JSON.stringify(ov));
+      check('565 重なりの確認でページのエラーなし', !page.errors.length, page.errors.join('|'));
+      await ctx.close();
+    }
+    /* 応答が無い・中身が無い */
+    {
+      const { ctx, page } = await openMine({ payload: PAYLOAD, silent: true });
+      await page.click(`${MINE} [data-mine="ext"]`);
+      await page.waitForFunction((M) => /応答がありませんでした/.test((document.querySelector(`${M} .cmp-mine-msg`) || {}).textContent || ''), MINE, { timeout: 8000 });
+      check('565 拡張機能から返事が来なければ、その旨を出して何も保存しない', (await page.evaluate(() => localStorage.getItem('compare_texts_v2'))) == null, '');
+      await ctx.close();
+      const e2 = await openMine({ payload: { key: 'ROM.1', entries: [], set: [], memos: [] } });
+      await e2.page.click(`${MINE} [data-mine="ext"]`);
+      await e2.page.waitForFunction((M) => /この章の保存分とメモがありませんでした/.test((document.querySelector(`${M} .cmp-mine-msg`) || {}).textContent || ''), MINE, { timeout: 5000 });
+      check('565 拡張機能にこの章の分が無ければ、その旨を出して何も変えない', (await e2.page.evaluate(() => localStorage.getItem('compare_texts_v2'))) == null, '');
+      await e2.ctx.close();
+    }
+    /* 他のオリジン（iframe）からの返事・合図は受け付けない（コード確認＋実行） */
+    {
+      const src = fs.readFileSync(path.join(PUB, 'app/compare/compare-page.js'), 'utf8');
+      const block = src.slice(src.indexOf('拡張機能との橋渡し（#565'), src.indexOf('function minePendingHtml'));
+      check('565 橋渡しのコード：受け付けは同じウィンドウ・同じオリジンだけ、送る宛先は location.origin だけ（"*" なし）、通信（fetch 等）なし',
+        /e\.source !== window \|\| e\.origin !== location\.origin/.test(block) && (block.match(/window\.postMessage\(/g) || []).length === 2 && (block.match(/location\.origin\);/g) || []).length === 2 && !/postMessage\([^)]*['"]\*['"]/.test(block) && !/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\(/.test(block), '');
+    }
   }
 
   /* ───── 9：導線なし ───── */
