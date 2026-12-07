@@ -38,6 +38,7 @@
       "js": [
         "books.js",
         "view.js",
+        "store.js",
         "site.js",
         "content.js"
       ],

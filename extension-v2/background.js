@@ -2,7 +2,7 @@
 // ・ツールバーアイコン／Alt+Shift+G で、対応サイトのタブのパネルを開閉する
 // ・章データの取得：moreskosh の bible_data を GET するだけ（送信はしない）。ページ側から直接取得させないので、
 //   閲覧中サイトの CSP・CORS の影響を受けない（host_permissions は moreskosh.pages.dev だけ）
-importScripts("books.js", "view.js");
+importScripts("books.js", "view.js", "store.js");
 
 const DATA_BASE = "https://moreskosh.pages.dev/bible_data/nt";
 
@@ -19,8 +19,13 @@ async function toggle(tab) {
 }
 // 廃止した「自分の訳文」欄の保存データ（gva2_mine）を、起動時に削除する（#572。中身はメモへ移さない。gva2_memo には触れない）。何度走っても同じ結果
 function cleanupRetired() { chrome.storage.local.remove("gva2_mine").catch(() => {}); }
+// 保存先の移行（#569）：local にあるメモ（#568 までの全メモ）と設定を、載る分だけ chrome.storage.sync へ移す。載らない分は local に残す（失わない）。何度走っても同じ結果
+const gva2Store = GVA2Store.create({ sync: chrome.storage.sync, local: chrome.storage.local });
+function migrateStorage() { return Promise.all([gva2Store.migrateMemos(), gva2Store.migrateUi()]).catch(() => {}); }
 chrome.runtime.onStartup.addListener(cleanupRetired);
 chrome.runtime.onInstalled.addListener(cleanupRetired);
+chrome.runtime.onStartup.addListener(migrateStorage);
+chrome.runtime.onInstalled.addListener(migrateStorage);
 
 chrome.action.onClicked.addListener(toggle);
 chrome.commands.onCommand.addListener((command, tab) => { if (command === "toggle-panel") toggle(tab); });

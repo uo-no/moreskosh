@@ -74,7 +74,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   sw.on('request', (r) => external.push(`${r.method()} ${r.url()}`));
 
   /* #563 以来の確認は、フローティング表示で行う（ドックは #567 の確認で別に調べる） */
-  await sw.evaluate(() => chrome.storage.local.set({ gva2_ui: { dock: false } }));
+  await sw.evaluate(() => chrome.storage.sync.set({ gva2_ui: { dock: false } }));
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -196,13 +196,13 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   await page.mouse.move(grip.x + grip.width / 2 - 450, grip.y + grip.height / 2 + 300, { steps: 8 }); await page.mouse.up();
   const moved = await page.locator(P).boundingBox();
   await page.waitForTimeout(400);
-  const stored = await sw.evaluate(() => chrome.storage.local.get('gva2_ui').then((g) => g.gva2_ui));
+  const stored = await sw.evaluate(() => chrome.storage.sync.get('gva2_ui').then((g) => g.gva2_ui));
   check('折りたたむと本文が隠れ、ヘッダーの空き（掴みしろ）のドラッグで移動でき、下へ動かしても下端（/prep で開く・出典）は画面の中に残る', col.c && col.bd === 'none' && grip.width >= 24 && Math.abs(moved.x - (before.x - 450)) < 3 && moved.y > before.y && moved.y + moved.height <= 860, JSON.stringify([col, grip.width, before, moved]));
-  check('位置と開閉状態を chrome.storage.local（gva2_ui）に記憶する', stored && Math.round(stored.left) === Math.round(moved.x) && Math.round(stored.top) === Math.round(moved.y) && stored.visible === true && stored.collapsed === false, JSON.stringify(stored));
+  check('位置と開閉状態を chrome.storage.sync（gva2_ui）に記憶する（#569）', stored && Math.round(stored.left) === Math.round(moved.x) && Math.round(stored.top) === Math.round(moved.y) && stored.visible === true && stored.collapsed === false, JSON.stringify(stored));
   await page.locator(`${P} [data-act="close"]`).click();
   const closed = await page.locator(P).isHidden();
   await page.waitForTimeout(400);
-  const st2 = await sw.evaluate(() => chrome.storage.local.get('gva2_ui').then((g) => g.gva2_ui.visible));
+  const st2 = await sw.evaluate(() => chrome.storage.sync.get('gva2_ui').then((g) => g.gva2_ui.visible));
   await sw.evaluate(async () => { const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true }); await toggle(t); });
   await page.waitForTimeout(400);
   const reopened = await page.locator(P).isVisible();
@@ -276,7 +276,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   check('パネルの表示名が新しい名前（manifest と同じ「moreskosh ギリシャ語並列パネル」）にそろい、旧名「訳文比較」はどこにも残っていない', names === manifest.name && names === 'moreskosh ギリシャ語並列パネル' && !oldName.length, `${names} 旧名の残り=${oldName.join(',') || 'なし'}`);
 
   const openFix = async (k, ui) => {
-    await sw.evaluate((u) => chrome.storage.local.set({ gva2_ui: u }), ui);
+    await sw.evaluate((u) => chrome.storage.sync.set({ gva2_ui: u }), ui);
     const pg = await ctx.newPage();
     pg.errs = [];
     pg.on('pageerror', (e) => pg.errs.push(e.message));
@@ -324,7 +324,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   }
   /* moreskosh のページでは節の同期は無い（同期ボタンを出さない） */
   {
-    await sw.evaluate(() => chrome.storage.local.set({ gva2_ui: { dock: false } }));
+    await sw.evaluate(() => chrome.storage.sync.set({ gva2_ui: { dock: false } }));
     const pg = await ctx.newPage();
     await pg.goto('https://moreskosh.pages.dev/LUK/2/4');
     await pg.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelectorAll('.blk').length > 0; }, null, { timeout: 20000 });
@@ -337,7 +337,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
 
   /* ドック：右端に固定してページを左へ押し縮める。既定はドック。幅はドラッグ、切り替え、記憶 */
   {
-    await sw.evaluate(() => chrome.storage.local.remove('gva2_ui'));
+    await sw.evaluate(() => chrome.storage.sync.remove('gva2_ui'));
     const pg = await ctx.newPage();
     pg.errs = [];
     pg.on('pageerror', (e) => pg.errs.push(e.message));
@@ -360,7 +360,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     const dragTo = async (x) => { const b = await pg.locator(`${P}`).boundingBox(); await pg.mouse.move(b.x + 1, 300); await pg.mouse.down(); await pg.mouse.move(x, 300, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(500); };
     await dragTo(1280 - 560);
     const d1 = await dockState();
-    const st1 = await sw.evaluate(() => chrome.storage.local.get('gva2_ui').then((g) => g.gva2_ui));
+    const st1 = await sw.evaluate(() => chrome.storage.sync.get('gva2_ui').then((g) => g.gva2_ui));
     check('左端のつまみをドラッグすると幅が変わり（560px）、ページの押し縮めも追従し、幅を記憶する', Math.abs(d1.w - 560) <= 3 && d1.marginRight.startsWith(`${d1.w}px`) && d1.mainRight <= d1.left + 1 && d1.hdRight <= d1.left + 1 && st1.dockWidth === d1.w && st1.dock === true, JSON.stringify([d1.w, d1.marginRight, st1]));
     await dragTo(1280 - 2000); const dMax = await dockState();
     await dragTo(1280 - 10); const dMin = await dockState();
@@ -369,7 +369,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     /* 切り替え */
     await pg.locator(`${P} [data-act="dock"]`).click(); await pg.waitForTimeout(300);
     const f0 = await dockState();
-    const stF = await sw.evaluate(() => chrome.storage.local.get('gva2_ui').then((g) => g.gva2_ui));
+    const stF = await sw.evaluate(() => chrome.storage.sync.get('gva2_ui').then((g) => g.gva2_ui));
     check('フローティングへ切り替えると、パネルは浮かび、ページ本体と固定要素は元に戻り（余白も style も残らない）、折りたたみボタンが出る。状態を記憶する', !f0.docked && f0.marginRight === '' && !/max-width|right: 4/.test(f0.hdInline) && /right: 0px/.test(f0.hdInline) && !f0.collapseHidden && f0.mainRight >= f0.vw - 2 && stF.dock === false, JSON.stringify([f0, stF]));
     await pg.locator(`${P} [data-act="dock"]`).click(); await pg.waitForTimeout(500);
     const d2 = await dockState();
@@ -398,7 +398,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   {
     const R2 = '#gva2-root';
     const openHub = async (k, ui) => {
-      await sw.evaluate((u) => chrome.storage.local.set({ gva2_ui: u }), ui);
+      await sw.evaluate((u) => chrome.storage.sync.set({ gva2_ui: u }), ui);
       const pg = await ctx.newPage();
       pg.errs = [];
       pg.on('pageerror', (e) => pg.errs.push(e.message));
@@ -427,7 +427,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     await yv.locator(`${R2} .par-a`).selectOption('1819'); await yv.locator(`${R2} .par-b`).selectOption('83');
     await yv.waitForTimeout(500);
     const l2 = (await hrefs(yv)).par;
-    const stored = await sw.evaluate(async () => (await chrome.storage.local.get('gva2_ui')).gva2_ui.par);
+    const stored = await sw.evaluate(async () => (await chrome.storage.sync.get('gva2_ui')).gva2_ui.par);
     check('訳の組（新共同訳と リビングバイブル）を選ぶと「章を並べて比較」のURLが追従し、組が保存される', l2 === 'https://www.bible.com/ja/bible/1819/LUK.2.' + encodeURIComponent('新共同訳') + '?parallel=83' && stored.a === 1819 && stored.b === 83, `${l2} ${JSON.stringify(stored)}`);
     await yv.locator(`${R2} .par-b`).selectOption('1819');
     const same = await yv.evaluate(() => { const a = document.querySelector('#gva2-root').shadowRoot.querySelector('.hub [data-link="par"]'); return { href: a.getAttribute('href'), dis: a.getAttribute('aria-disabled') }; });
@@ -475,7 +475,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
       await pg.close();
     }
     /* #568 項目4・5：書く場所はメモ欄だけ（「自分の訳文」の専用欄は外す）／ギリシャ語の行に見出しを付けない */
-    await sw.evaluate(() => chrome.storage.local.remove(['gva2_memo', 'gva2_mine']));
+    await sw.evaluate(async () => { await chrome.storage.local.remove(['gva2_memo', 'gva2_mine']); const a = await chrome.storage.sync.get(null); await chrome.storage.sync.remove(Object.keys(a).filter((k) => k.startsWith('gva2m|'))); });
     const np = await openHub('prs', { dock: false, visible: true });
     const probe = async () => np.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { mine: r.querySelectorAll('.mine, .mine-t, #gva2-mine-t').length, textareas: r.querySelectorAll('textarea').length, memo: r.querySelectorAll('.memo-t').length, label: /自分の訳文/.test(r.querySelector('.panel').textContent) }; });
     const pb = await probe();
@@ -487,15 +487,15 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     check('単独表示でも専用欄が無く、ギリシャ語の行に「ギリシャ語」の見出し（タグ）が無い（全 ' + tg.blks + ' ブロック。行はギリシャ語の1本だけ）', pb2.mine === 0 && pb2.textareas === 1 && tg.tags === 0 && tg.rows === tg.blks && !tg.label, JSON.stringify({ pb2, tg }));
     await np.locator(`${R2} .memo-t`).fill('メモだけに書く');
     await np.waitForTimeout(900);
-    const keys = await sw.evaluate(async () => Object.keys(await chrome.storage.local.get(null)));
-    check('書いた内容はメモ（gva2_memo）にだけ保存され、gva2_mine は作られない', keys.includes('gva2_memo') && !keys.includes('gva2_mine'), keys.join());
+    const keys = await sw.evaluate(async () => [...Object.keys(await chrome.storage.sync.get(null)), ...Object.keys(await chrome.storage.local.get(null))]);
+    check('書いた内容はメモ（sync の gva2m|…）にだけ保存され、gva2_mine は作られない', keys.some((k) => k.startsWith('gva2m|')) && !keys.includes('gva2_mine'), keys.join());
     const srcC = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8') + fs.readFileSync(path.join(EXT, 'view.js'), 'utf8');
     check('ソースに gva2_mine の保存・「自分の訳文」の欄・ギリシャ語の見出しの処理が残っていない', !/gva2_mine|MINE_KEY|writeMine|自分の訳文|class="tag">ギリシャ語/.test(srcC), '');
     check('確認でページ側にエラーなし', !np.errs.length, np.errs.join(' | '));
     await np.close();
 
     /* 13（#568）. 対応表示（インターリニア）・メモ（表示方法×訳の組ごと）・書き出し */
-    await sw.evaluate(() => chrome.storage.local.remove(['gva2_memo', 'gva2_mine']));
+    await sw.evaluate(async () => { await chrome.storage.local.remove(['gva2_memo', 'gva2_mine']); const a = await chrome.storage.sync.get(null); await chrome.storage.sync.remove(Object.keys(a).filter((k) => k.startsWith('gva2m|'))); });
     const gp = await openHub('prs', { dock: true, dockWidth: 420, visible: true });
     await gp.locator(`${R2} .hub [data-act="read"]`).click();
     await gp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
@@ -509,7 +509,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     /* 幅を変えても崩れない */
     const widths = {};
     for (const w of [280, 420, 700]) {
-      await sw.evaluate((w) => chrome.storage.local.set({ gva2_ui: { dock: true, dockWidth: w, visible: true } }), w);
+      await sw.evaluate((w) => chrome.storage.sync.set({ gva2_ui: { dock: true, dockWidth: w, visible: true } }), w);
       await gp.reload();
       await gp.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 });
       await gp.locator(`${R2} .hub [data-act="read"]`).click();
@@ -531,12 +531,12 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
 
     /* メモ：対応表示 ON ・ prs:jdb の組み合わせ（ルカ 2:1） */
     const MM = `${R2} .memo-t`;
-    const memoSt = () => sw.evaluate(async () => (await chrome.storage.local.get(null)));
+    const memoSt = () => sw.evaluate(async () => { const sy = await chrome.storage.sync.get(null); const lo = await chrome.storage.local.get(null); const m = {}; for (const k of Object.keys(sy)) if (k.startsWith('gva2m|')) m[k.slice(6)] = sy[k]; return { gva2_memo: m, gva2_mine: lo.gva2_mine, localMemo: lo.gva2_memo }; });
     check('メモ欄に、表示中の箇所と「表示方法・訳の組」が出る', (await gp.locator(`${R2} .memo-ref`).textContent()) === 'ルカ 2:1' && (await gp.locator(`${R2} .memo-combo`).textContent()) === '対応表示・PRS jdb', await gp.locator(`${R2} .memo-combo`).textContent());
     await gp.locator(MM).fill('1節のメモ（対応表示）');
     await gp.waitForTimeout(900);
     const stM = await memoSt();
-    check('メモは gva2_memo に、キー「LUK.2.1|gloss|prs:jdb」（箇所＋表示方法＋訳の組）・値は本人の文章だけで保存。自分の訳文（gva2_mine）とは別', stM.gva2_memo && Object.keys(stM.gva2_memo).join() === 'LUK.2.1|gloss|prs:jdb' && stM.gva2_memo['LUK.2.1|gloss|prs:jdb'] === '1節のメモ（対応表示）' && !stM.gva2_mine, JSON.stringify(stM.gva2_memo));
+    check('メモは chrome.storage.sync に1件＝1項目（gva2m|キー）で保存（#569）。キー「LUK.2.1|gloss|prs:jdb」（箇所＋表示方法＋訳の組）・値は本人の文章だけで保存。自分の訳文（gva2_mine）とは別', stM.gva2_memo && Object.keys(stM.gva2_memo).join() === 'LUK.2.1|gloss|prs:jdb' && stM.gva2_memo['LUK.2.1|gloss|prs:jdb'] === '1節のメモ（対応表示）' && !stM.gva2_mine, JSON.stringify(stM.gva2_memo));
     const mark = await gp.evaluate(() => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk.has-memo')].map((b) => b.dataset.v));
     check('メモのある節（2:1）にだけ目印が付く', mark.join() === '1', mark.join());
     /* 別の組み合わせ：ギリシャ語のみに切り替えるとメモは空。別のメモとして開ける */
@@ -618,7 +618,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
       check('掃除は拡張の起動時（onStartup／onInstalled）に走り、消すのは gva2_mine だけ', /onStartup\.addListener\(cleanupRetired\)/.test(bgSrc) && /onInstalled\.addListener\(cleanupRetired\)/.test(bgSrc) && (bgSrc.match(/storage\.local\.remove\(([^)]*)\)/g) || []).join() === 'storage.local.remove("gva2_mine")', '');
       await sw.evaluate(() => chrome.storage.local.remove('gva2_memo'));
 
-      await sw.evaluate(() => chrome.storage.local.set({ gva2_ui: { dock: false, visible: true, ref: { book: 'LUK', chapter: 2, verse: 1 } } }));
+      await sw.evaluate(() => chrome.storage.sync.set({ gva2_ui: { dock: false, visible: true, ref: { book: 'LUK', chapter: 2, verse: 1 } } }));
       const mk2 = async (url) => { const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', (e) => pg.errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 }); return pg; };
       const origin = await mk2('https://prs.app/ja/bible/luk.2.jdb');
       const tYv = await mk2('https://www.bible.com/bible/1819/LUK.2.JA1955');
@@ -635,7 +635,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
       check('OFF の間は、パネルで箇所を変えても他のタブは動かない', tYv.url() === 'https://www.bible.com/bible/1819/LUK.2.JA1955' && tBg.url().includes('search=Luke+2'), `${tYv.url()} ${tBg.url()}`);
       await origin.locator(`${R2} .nav [data-act="align"]`).click();
       await origin.waitForTimeout(400);
-      const stOn = await sw.evaluate(async () => (await chrome.storage.local.get('gva2_ui')).gva2_ui.align);
+      const stOn = await sw.evaluate(async () => (await chrome.storage.sync.get('gva2_ui')).gva2_ui.align);
       check('スイッチを ON にすると、設定として保存される（押した直後は他のタブを動かさない）', stOn === true && tYv.url() === 'https://www.bible.com/bible/1819/LUK.2.JA1955', String(stOn));
       await origin.locator(`${R2} [data-act="next"]`).click();
       await origin.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.ttl').textContent === 'ルカ 2:3', null, { timeout: 5000 });
@@ -685,7 +685,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
       const vis2 = (pg, q) => pg.evaluate((q) => { const el = document.querySelector(q); return !!el && getComputedStyle(el).display !== 'none'; }, q);
       for (const k of ['yv', 'bg', 'prs']) {
         const F = FX[k];
-        await sw.evaluate(() => chrome.storage.local.set({ gva2_ui: { dock: false, visible: true } }));
+        await sw.evaluate(() => chrome.storage.sync.set({ gva2_ui: { dock: false, visible: true } }));
         const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', (e) => pg.errs.push(e.message));
         await pg.goto(F.url);
         await pg.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 });
@@ -716,17 +716,72 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
         await pg.close();
       }
       /* 対象外のサイト（moreskosh）にはスイッチが出ない */
-      await sw.evaluate(() => chrome.storage.local.set({ gva2_ui: { dock: false, visible: true, hide: true } }));
+      await sw.evaluate(() => chrome.storage.sync.set({ gva2_ui: { dock: false, visible: true, hide: true } }));
       const mpg = await ctx.newPage();
       await mpg.goto('https://moreskosh.pages.dev/LUK/2');
       await mpg.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref'), null, { timeout: 20000 });
       check('対象外のサイト（moreskosh）では、隠すスイッチは出ない', await mpg.evaluate(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.hub [data-act="hide"]').hidden), '');
       await mpg.close();
-      await sw.evaluate(() => chrome.storage.local.remove('gva2_ui'));
+      await sw.evaluate(() => chrome.storage.sync.remove('gva2_ui'));
       for (const k of Object.keys(FX)) await ctx.unroute(FX[k].url.split('?')[0] + '*').catch(() => {});
       const readme = fs.readFileSync(path.join(EXT, 'README.md'), 'utf8');
       check('README に、メニュー・広告を隠す機能と、サイト側のマークアップが変わるとセレクタがずれる保守の注意が書かれている', /メニュー・広告を隠す/.test(readme) && /セレクタ/.test(readme) && /保守/.test(readme), '');
     }
+
+    /* #569. メモと設定を Chrome 同期（chrome.storage.sync）へ */
+    const clearAll = () => sw.evaluate(async () => { await chrome.storage.sync.clear(); await chrome.storage.local.remove(['gva2_memo', 'gva2_ui']); });
+    await clearAll();
+    // 移行：local のメモ（#568 までの形）と設定が、sync へ移り、失われない。載らない巨大メモは local に残る。何度走っても同じ
+    const big = 'あ'.repeat(3000); // 9000 バイト超＝1項目の上限（約8KB）を超える
+    await sw.evaluate((big) => chrome.storage.local.set({
+      gva2_memo: { 'LUK.2.1|gloss|prs:jdb': '移行するメモ1', 'LUK.2.2|greek|-': '移行するメモ2', 'LUK.2.9|gloss|-': big },
+      gva2_ui: { dock: false, visible: true, dockWidth: 333 },
+    }), big);
+    await sw.evaluate(() => migrateStorage());
+    const mg = await sw.evaluate(async () => ({ sy: await chrome.storage.sync.get(null), lo: await chrome.storage.local.get(null) }));
+    check('移行：local のメモが sync へ移り（失われない）、設定も sync へ移って local から消える', mg.sy['gva2m|LUK.2.1|gloss|prs:jdb'] === '移行するメモ1' && mg.sy['gva2m|LUK.2.2|greek|-'] === '移行するメモ2' && mg.sy.gva2_ui && mg.sy.gva2_ui.dockWidth === 333 && mg.lo.gva2_ui === undefined, JSON.stringify(Object.keys(mg.sy)));
+    check('移行：1項目の上限（約8KB）を超えるメモは sync に載せず、local の gva2_memo に残る（捨てない）', mg.sy['gva2m|LUK.2.9|gloss|-'] === undefined && mg.lo.gva2_memo && Object.keys(mg.lo.gva2_memo).join() === 'LUK.2.9|gloss|-' && mg.lo.gva2_memo['LUK.2.9|gloss|-'] === big, Object.keys(mg.lo.gva2_memo || {}).join());
+    await sw.evaluate(() => migrateStorage());
+    const mg2 = await sw.evaluate(async () => ({ sy: Object.keys(await chrome.storage.sync.get(null)).sort().join(), lo: JSON.stringify(Object.keys((await chrome.storage.local.get('gva2_memo')).gva2_memo || {})) }));
+    check('移行は何度走っても同じ結果（件数も内容も変わらない）', mg2.sy === Object.keys(mg.sy).sort().join() && mg2.lo === JSON.stringify(Object.keys(mg.lo.gva2_memo)), mg2.sy);
+    // 容量：sync が上限に近いフィクスチャで、パネルに表示が出る・保存が黙って落ちない
+    await sw.evaluate(async () => {
+      const fill = {};
+      for (let i = 0; i < 12; i++) fill['gva2m|JHN.1.' + (i + 1) + '|gloss|-'] = 'い'.repeat(2640); // 1件 約7.8KB × 12 ≒ 94KB（8KB の上限の内側）
+      await chrome.storage.sync.set(fill);
+    });
+    const q0 = await sw.evaluate(() => GVA2Store.create({ sync: chrome.storage.sync, local: chrome.storage.local }).usage());
+    check('容量の測定：使用量が約80%を超え、この端末だけのメモの件数も数える', q0.ratio >= 0.8 && q0.overflow === 1 && q0.near, JSON.stringify(q0));
+    const qp = await openHub('prs', { dock: false, visible: true, ref: { book: 'LUK', chapter: 2, verse: 1 } });
+    const qs = await qp.evaluate(() => { const q = document.querySelector('#gva2-root').shadowRoot.querySelector('.memo-q'); return { hidden: q.hidden, text: q.textContent }; });
+    check('容量上限に近いとき、パネルに使用量と「この端末だけにあるメモ」の件数が出る（黙っていない）', !qs.hidden && /同期の使用量：\d+KB／約\d+KB/.test(qs.text) && /上限に近づいています|上限です/.test(qs.text) && /この端末だけにあるメモ：1件/.test(qs.text), qs.text);
+    await qp.locator(`${R2} .hub [data-act="read"]`).click();
+    await qp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
+    await qp.locator(`${R2} .memo-t`).fill('う'.repeat(2000)); // 約6KB：残りの容量（約5KB）に収まらない
+    await qp.waitForTimeout(1200);
+    const qst = await qp.locator(`${R2} .memo-st`).textContent();
+    const after2 = await sw.evaluate(async () => ({ sy: await chrome.storage.sync.get(null), lo: (await chrome.storage.local.get('gva2_memo')).gva2_memo || {} }));
+    const lk = 'LUK.2.1|gloss|prs:jdb';
+    check('上限を超える保存は、メモを失わず local に残し、「同期せず、この端末だけに保存しました」と表示する', /同期の容量の上限のため、同期せず、この端末だけに保存しました/.test(qst) && lk in after2.lo && after2.lo[lk].length === 2000 && after2.sy['gva2m|' + lk] === undefined, qst);
+    await qp.close();
+    // 上限を超えるときに、同期側の古い版が残って優先されない／消せば両方から消える
+    const rm = await sw.evaluate(async () => { const st = GVA2Store.create({ sync: chrome.storage.sync, local: chrome.storage.local }); await st.saveMemo('LUK.2.1|gloss|prs:jdb', ''); const m = await st.loadMemos(); return Object.keys(m.data).includes('LUK.2.1|gloss|prs:jdb'); });
+    check('メモを空にすると sync・local の両方から消える', rm === false, '');
+    // 容量に余裕があれば、再び sync に載る
+    await clearAll();
+    const st1 = await sw.evaluate(async () => { const st = GVA2Store.create({ sync: chrome.storage.sync, local: chrome.storage.local }); const r = await st.saveMemo('LUK.2.5|gloss|-', '普通のメモ'); return { r, sy: (await chrome.storage.sync.get(null))['gva2m|LUK.2.5|gloss|-'] }; });
+    check('容量に余裕があれば sync に保存される（where=sync）', st1.r.where === 'sync' && st1.sy === '普通のメモ', JSON.stringify(st1));
+    // 設定が sync にあり、別のタブ・端末で読める
+    await sw.evaluate(() => chrome.storage.sync.set({ gva2_ui: { dock: false, visible: true, dockWidth: 360, hide: false } }));
+    const cp = await openHub('prs', { dock: true, dockWidth: 456, visible: true });
+    const cst569 = await sw.evaluate(async () => ({ sy: (await chrome.storage.sync.get('gva2_ui')).gva2_ui, lo: (await chrome.storage.local.get('gva2_ui')).gva2_ui }));
+    check('パネルの設定は sync に置かれ、local には作られない', cst569.sy && cst569.sy.dockWidth === 456 && cst569.lo === undefined, JSON.stringify(cst569));
+    await cp.close();
+    // manifest：権限は storage のまま。自前サーバーへの送信は無い
+    const mf569 = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8'));
+    const stSrc = fs.readFileSync(path.join(EXT, 'store.js'), 'utf8');
+    check('権限は storage のまま増えていない（sync も同じ権限）。store.js に通信（fetch／XMLHttpRequest／sendBeacon）が無い', JSON.stringify(mf569.permissions) === '["storage"]' && !/\b(fetch|XMLHttpRequest|sendBeacon)\s*\(/.test(stSrc), '');
+    await clearAll();
 
     const mk = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
     check('bible.com へはリンクを作るだけ：content.js に fetch／XMLHttpRequest／sendBeacon が無い', !/\b(fetch|XMLHttpRequest|sendBeacon)\s*\(/.test(mk), '');

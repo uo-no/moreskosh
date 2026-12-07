@@ -9,12 +9,14 @@
   const R = globalThis.GVA2Ref;
   const S = globalThis.GVA2Site;
   const V = globalThis.GVA2View;
+  const store = globalThis.GVA2Store.create({ sync: chrome.storage.sync, local: chrome.storage.local }); // メモ・設定の保存先（#569。同期は Chrome の仕組みだけ）
   const { BOOK_ORDER, BOOK_SHORT_JA, BOOK_NAME_JA, CHAPTERS } = R;
   const esc = V.esc;
 
   const UI_KEY = "gva2_ui";
-  // メモ（#568）：{ "LUK.2.7|gloss|yv:1819": "本人の文章" }。キー＝箇所＋表示方法（gloss＝対応表示／greek＝ギリシャ語のみ）＋訳の組（閲覧中サイトの訳。URL から読む）。値は文章だけ
+  // メモ（#568）：{ "LUK.2.7|gloss|yv:1819": "本人の文章" }。#569 から1件＝1項目で chrome.storage.sync（"gva2m|キー"）に置き、同期に載らない分だけ local の gva2_memo に残す（store.js）。キー＝箇所＋表示方法（gloss＝対応表示／greek＝ギリシャ語のみ）＋訳の組（閲覧中サイトの訳。URL から読む）。値は文章だけ
   const MEMO_KEY = "gva2_memo";
+  const MEMO_PREFIX = globalThis.GVA2Store.PREFIX;
   // タブを揃える（#572）：パネルで箇所を変えたら、gva2_navreq に箇所だけを書く。対応サイトの他のタブの content script がそれを受けて、自分の URL をそのサイトの形のまま同じ箇所に書き換える
   // （タブの一覧を読む権限は要らない。クリックやスクロールの模倣はしない。ページは再読み込みになる）
   const NAV_KEY = "gva2_navreq";
@@ -59,7 +61,7 @@
   let saveTimer = null;
   function saveUi() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => { if (alive()) chrome.storage.local.set({ [UI_KEY]: ui }).catch(() => {}); }, 200);
+    saveTimer = setTimeout(() => { if (alive()) store.saveUi(ui).catch(() => {}); }, 200);
   }
 
   // ── 章データ（background 経由で取得し、章ごとにメモリに持つ） ──
@@ -126,6 +128,8 @@
 .memo-tools button[aria-pressed="true"] { background: #e3edf7; }
 .memo-others { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; font-size: 12px; color: #555; }
 .memo-others[hidden] { display: none; }
+.memo-q { margin-top: 3px; font-size: 12px; color: #8a3b00; }
+.memo-q[hidden] { display: none; }
 .memo-others button { font: inherit; font-size: 12px; color: #7a4b00; border: 1px solid #e2c88f; border-radius: 4px; padding: 0 8px; background: #fdf8ec; cursor: pointer; }
 .panel.is-collapsed .memo { display: none; }
 .ft { border-top: 1px solid #e6e3dc; padding: 6px 10px 8px; background: #faf9f6; border-radius: 0 0 8px 8px; }
@@ -207,8 +211,9 @@
 <div class="bd" tabindex="-1"></div>
 <div class="memo">
   <div class="mine-h"><label for="gva2-memo-t"><b>メモ</b> <span class="memo-ref"></span></label><span class="memo-st mine-st" role="status"></span></div>
-  <textarea id="gva2-memo-t" class="memo-t" rows="2" placeholder="この節のメモ（この端末のブラウザ内に保存。サイトには送りません）" spellcheck="false"></textarea>
+  <textarea id="gva2-memo-t" class="memo-t" rows="2" placeholder="この節のメモ（Chrome の同期で保存。サイトには送りません）" spellcheck="false"></textarea>
   <div class="memo-others" hidden></div>
+  <div class="memo-q" role="status" hidden></div>
   <div class="memo-tools"><span class="memo-combo"></span><button type="button" data-act="memo-copy" title="メモの一覧をテキストでコピー">一覧をコピー</button><button type="button" data-act="memo-dl" title="メモの一覧をテキストファイルで保存">一覧を保存</button></div>
 </div>
 <div class="ft">
@@ -236,7 +241,7 @@
     }
     shadow.append(buildUi());
     document.documentElement.append(host);
-    els = { memoT: q(".memo-t"), memoRef: q(".memo-ref"), memoSt: q(".memo-st"), memoOthers: q(".memo-others"), memoCombo: q(".memo-combo"), hubRef: q(".hub-ref"), parA: q(".par-a"), parB: q(".par-b"), handle: q(".dock-handle"), prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
+    els = { memoT: q(".memo-t"), memoRef: q(".memo-ref"), memoSt: q(".memo-st"), memoOthers: q(".memo-others"), memoQ: q(".memo-q"), memoCombo: q(".memo-combo"), hubRef: q(".hub-ref"), parA: q(".par-a"), parB: q(".par-b"), handle: q(".dock-handle"), prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
     // サイト側のショートカットキーが、パネル操作中に反応しないようにする
     ["keydown", "keyup", "keypress"].forEach((t) => host.addEventListener(t, (e) => e.stopPropagation()));
     els.panel.addEventListener("click", onClick);
@@ -402,7 +407,7 @@
   }
   const refKeyOf = (c) => `${c.book}.${c.chapter}.${c.verse}`; // 節のキー "LUK.2.3"
 
-  // ── メモ（節ごと。表示方法・訳の組ごとに別のメモ。保存先は chrome.storage.local の gva2_memo） ──
+  // ── メモ（節ごと。表示方法・訳の組ごとに別のメモ。保存先は chrome.storage.sync、載らない分は local の gva2_memo） ──
   const MODE_LABEL = { gloss: "対応表示", greek: "ギリシャ語のみ" };
   const SITE_LABEL = { yv: "bible.com", prs: "PRS", bg: "BibleGateway" };
   const modeNow = () => (ui.gloss ? "gloss" : "greek");
@@ -416,17 +421,27 @@
   const memoCurKey = () => (cur ? `${refKeyOf(cur)}|${modeNow()}|${pairNow()}` : "");
   const memoWantKey = () => memoOverride || memoCurKey();
   function memoStatus(t) { if (els) els.memoSt.textContent = t; }
+  function quotaText(u) {
+    const kb = (n) => Math.round(n / 1024);
+    const parts = [];
+    if (u.overflow > 0) parts.push(`同期に載らず、この端末だけにあるメモ：${u.overflow}件`);
+    if (u.ratio >= 0.8 || u.items >= 400) parts.push(`同期の使用量：${kb(u.used)}KB／約${kb(u.total)}KB${u.ratio >= 0.95 ? "（上限です。これ以上は同期に載りません）" : "（上限に近づいています）"}`);
+    return parts.join("　");
+  }
+  async function refreshQuota() {
+    if (!els || !alive()) return;
+    try { const t = quotaText(await store.usage()); els.memoQ.textContent = t; els.memoQ.hidden = !t; } catch (e) { /* 使用量が読めないときは出さない */ }
+  }
+  const WHERE_NOTE = { item: "このメモは1件の上限（約8KB）を超えるため", total: "同期の容量の上限のため", items: "同期の項目数の上限のため", error: "同期に書けなかったため" };
   function writeMemo(key, text) {
     memoChain = memoChain.then(async () => {
       if (!alive()) return;
-      const got = await chrome.storage.local.get(MEMO_KEY);
-      const all = (got && got[MEMO_KEY] && typeof got[MEMO_KEY] === "object") ? got[MEMO_KEY] : {};
-      if (text) all[key] = text; else delete all[key];
-      await chrome.storage.local.set({ [MEMO_KEY]: all });
-      memoData = all;
+      const r = await store.saveMemo(key, text);
+      if (text) memoData[key] = text; else delete memoData[key];
       applyMemoMarks();
       renderMemoOthers();
-      if (key === memoKey) memoStatus("保存しました");
+      if (key === memoKey) memoStatus(r.where === "local" ? `${WHERE_NOTE[r.reason] || "同期に載せられないため"}、同期せず、この端末だけに保存しました` : "保存しました");
+      refreshQuota();
     }).catch(() => memoStatus("保存できませんでした"));
   }
   function flushMemo() {
@@ -583,8 +598,8 @@
   function onNavReq(req) {
     if (!SITE || !req || req.from === PAGE_ID || !(Date.now() - Number(req.at) < 15000)) return; // 対応サイトのタブだけ。送った本人のタブと古い依頼は動かさない
     const ref = { book: String(req.book), chapter: Number(req.chapter), verse: Number(req.verse) };
-    chrome.storage.local.get(UI_KEY).then((got) => {
-      if (!(got && got[UI_KEY] && got[UI_KEY].align)) return; // OFF の間は動かさない
+    store.loadUi().then((saved) => {
+      if (!(saved && saved.align)) return; // OFF の間は動かさない
       const cu = R.parsePageUrl(location.href);
       if (cu && cu.book === ref.book && cu.chapter === ref.chapter && (SITE !== "yv" || cu.verse === ref.verse)) return; // もう同じ箇所
       const url = R.buildPageUrl(location.href, ref);
@@ -739,9 +754,18 @@
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && changes[NAV_KEY] && alive()) onNavReq(changes[NAV_KEY].newValue);
-    if (area === "local" && changes[UI_KEY] && SITE && alive()) { // 別のタブで切り替えた「隠す」も、このタブに反映する
+    if (area === "sync" && changes[UI_KEY] && SITE && alive()) { // 別のタブで切り替えた「隠す」も、このタブに反映する
       const nv = changes[UI_KEY].newValue;
       if (nv && !!nv.hide !== !!ui.hide) { ui.hide = !!nv.hide; S.setHidden(SITE, ui.hide); if (els) applyUi(); }
+    }
+    // 別の端末・別のタブで書いたメモ（同期）を、このタブにも反映する。書きかけの入力欄は上書きしない
+    if ((area === "sync" || area === "local") && alive() && Object.keys(changes).some((k) => k.startsWith(MEMO_PREFIX) || k === MEMO_KEY)) {
+      store.loadMemos().then((m) => {
+        memoData = m.data;
+        if (!els) return;
+        applyMemoMarks(); renderMemoOthers(); refreshQuota();
+        if (!memoDirty && memoKey && els.memoT !== host.shadowRoot.activeElement) els.memoT.value = memoData[memoKey] || "";
+      }).catch(() => {});
     }
   });
 
@@ -750,11 +774,11 @@
   });
 
   // ── 起動 ──
-  chrome.storage.local.get([UI_KEY, MEMO_KEY]).then((got) => {
-    if (got && got[MEMO_KEY] && typeof got[MEMO_KEY] === "object") memoData = got[MEMO_KEY];
-    const saved = got && got[UI_KEY];
+  Promise.all([store.loadUi(), store.loadMemos()]).then(([saved, m]) => {
+    memoData = m.data;
     if (saved && typeof saved === "object") ui = { ...DEFAULT_UI, ...saved, ref: { ...DEFAULT_UI.ref, ...(saved.ref || {}) } };
     if (SITE) S.setHidden(SITE, !!ui.hide); // 隠す設定はパネルの開閉とは別に、ページを開いた時から効かせる
     if (ui.visible) setVisible(true);
+    refreshQuota();
   }).catch(() => {});
 })();
