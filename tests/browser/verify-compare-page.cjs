@@ -1225,6 +1225,31 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     await ctx.close();
   }
 
+  /* ───── #567：?ref= で開いた時の受け取り ───── */
+  {
+    const { ctx, page } = await open(PC, '/prep/compare?ref=LUK.2.3');
+    const a = await page.evaluate(() => ({ ref: location.search, hint: !document.getElementById('cmp-hint').hidden, txt: document.getElementById('cmp-hint').textContent, units: window.__compare.visibleUnits(), v: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse')].map((e) => e.dataset.v).join(',') }));
+    check('567 ?ref=LUK.2.3：対象の箇所（3節）が初期表示され、案内が出る', a.v === '3' && a.hint && /ルカ.*2:3/.test(a.txt) && !a.units.includes('mine'), JSON.stringify(a));
+    check('567 案内に「拡張から」等の出所は書かない（未決のため）', !/拡張/.test(a.txt));
+    await page.click('#cmp-hint [data-hint="mine"]');
+    await settle(page);
+    const b = await page.evaluate(() => ({ hint: !document.getElementById('cmp-hint').hidden, units: window.__compare.visibleUnits(), mine: !!document.querySelector('.cmp-pane[data-unit="mine"]'), q: location.search }));
+    check('567 「自分の訳文を開く」で「自分の訳文」の面が出て、案内は閉じ、ref は変わらない', !b.hint && b.units.includes('mine') && b.mine && /ref=LUK\.2\.3/.test(b.q), JSON.stringify(b));
+    await ctx.close();
+    const n = await open(PC, '/prep/compare');
+    check('567 ?ref= なしでは案内を出さない', await n.page.evaluate(() => document.getElementById('cmp-hint').hidden), '');
+    await n.ctx.close();
+    const m = await open(SP, '/prep/compare?ref=LUK.2.3');
+    await m.page.click('#cmp-hint [data-hint="mine"]');
+    await settle(m.page);
+    check('567 モバイルでも案内から「自分の訳文」に移れる', await m.page.evaluate(() => window.__compare.visibleUnits().includes('mine')), '');
+    await m.ctx.close();
+    const c = await open(PC, '/prep/compare?ref=LUK.2.3');
+    await c.page.click('#cmp-hint [data-hint="close"]');
+    check('567 「閉じる」で案内が消え、面は変わらない', await c.page.evaluate(() => document.getElementById('cmp-hint').hidden && !window.__compare.visibleUnits().includes('mine')), '');
+    await c.ctx.close();
+  }
+
   /* ───── 9：導線なし ───── */
   {
     const hits = [];
