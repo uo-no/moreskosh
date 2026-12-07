@@ -9,7 +9,8 @@
   const R = globalThis.GVA2Ref;
   const S = globalThis.GVA2Site;
   const V = globalThis.GVA2View;
-  const I = globalThis.GVA2Import; // 訳文の取り込み（#564。登録した本人だけ）
+  const I = globalThis.GVA2Import;
+  const X = globalThis.GVA2Transfer; // 訳文の書き出し・読み込み（#565） // 訳文の取り込み（#564。登録した本人だけ）
   const store = globalThis.GVA2Store.create({ sync: chrome.storage.sync, local: chrome.storage.local }); // メモ・設定の保存先（#569。同期は Chrome の仕組みだけ）
   const { BOOK_ORDER, BOOK_SHORT_JA, BOOK_NAME_JA, CHAPTERS } = R;
   const esc = V.esc;
@@ -205,6 +206,14 @@
 /* 登録した本人のときだけ出す一文（#564 仕様6） */
 .reg { margin: 10px 0 0; font-size: 12px; color: #555; }
 .reg[hidden] { display: none; }
+/* 訳文の書き出し・読み込み（#565。登録した本人のときだけ） */
+.xfer { margin: 8px 0 0; padding: 6px 0 0; border-top: 1px solid #e6e3dc; font-size: 13px; }
+.xfer[hidden], .xfer [hidden] { display: none; }
+.xfer button, .xfer textarea { font: inherit; font-size: 12px; }
+.xfer button { color: #1f4f82; border: 1px solid #b9c9db; border-radius: 4px; padding: 0 8px; background: #fff; cursor: pointer; }
+.xfer button.primary { background: #1f4f82; border-color: #1f4f82; color: #fff; }
+.xfer-paste { box-sizing: border-box; width: 100%; height: 6em; margin: 4px 0 0; font-family: monospace; }
+.xfer .imp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0; }
 `;
 
   function refTitle(ref) { return `${BOOK_SHORT_JA[ref.book] || ref.book} ${ref.chapter}:${ref.verse}`; }
@@ -252,6 +261,7 @@
   <button type="button" class="dest" data-act="hide" aria-pressed="false">メニュー・広告を隠す：<span class="hd-st">OFF</span><small>ONの間、サイトのメニュー・広告・バナー・フッターを非表示にします（本文は隠しません。OFFで元に戻ります）。</small></button>
   <a class="dest" data-link="prep" href="${PREP_URL}" target="_blank" rel="noopener noreferrer">/prep で開く<small>この箇所で moreskosh の比較画面を開きます</small></a>
   <p class="reg" hidden></p>
+  <div class="xfer" hidden></div>
 </div>
 <div class="bd" tabindex="-1"></div>
 <div class="imp" hidden></div>
@@ -287,7 +297,7 @@
     }
     shadow.append(buildUi());
     document.documentElement.append(host);
-    els = { memoT: q(".memo-t"), memoRef: q(".memo-ref"), memoSt: q(".memo-st"), memoOthers: q(".memo-others"), memoQ: q(".memo-q"), memoCombo: q(".memo-combo"), hubRef: q(".hub-ref"), parA: q(".par-a"), parB: q(".par-b"), handle: q(".dock-handle"), prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd"), imp: q(".imp"), impBtn: q('[data-act="imp"]'), regNote: q(".reg") };
+    els = { memoT: q(".memo-t"), memoRef: q(".memo-ref"), memoSt: q(".memo-st"), memoOthers: q(".memo-others"), memoQ: q(".memo-q"), memoCombo: q(".memo-combo"), hubRef: q(".hub-ref"), parA: q(".par-a"), parB: q(".par-b"), handle: q(".dock-handle"), prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd"), imp: q(".imp"), impBtn: q('[data-act="imp"]'), regNote: q(".reg"), xfer: q(".xfer") };
     // サイト側のショートカットキーが、パネル操作中に反応しないようにする
     ["keydown", "keyup", "keypress"].forEach((t) => host.addEventListener(t, (e) => e.stopPropagation()));
     els.panel.addEventListener("click", onClick);
@@ -296,6 +306,7 @@
     els.pCh.addEventListener("change", () => fillPicker(els.pBook.value, Number(els.pCh.value), 1));
     els.memoT.addEventListener("input", onMemoInput);
     els.imp.addEventListener("input", onImpInput);
+    els.xfer.addEventListener("change", onXferFile);
     renderReg();
     els.memoT.addEventListener("blur", () => flushMemo());
     if (els.parA) {
@@ -436,7 +447,7 @@
     saveUi();
     els.ttl.textContent = refTitle(cur);
     syncLinks();
-    if (prevKey !== `${book}.${chapter}`) { curChapter = null; openWord = null; setMessage("読み込み中…"); if (imp) impResetChapter(); }
+    if (prevKey !== `${book}.${chapter}`) { curChapter = null; openWord = null; setMessage("読み込み中…"); if (imp) impResetChapter(); if (regOk) renderXfer(); }
     try {
       const ch = await loadChapter(book, chapter);
       if (gen !== showGen) return;
@@ -940,11 +951,94 @@
     if (focusName) els.imp.querySelector(".imp-name")?.focus();
   }
 
+  // ── 訳文の書き出し・読み込み（#565 仕様3・4）：登録した本人だけ、選択画面に出す ──
+  //   書き出し：保存分（この章／全部）を JSON ファイルでダウンロードする（本人が保存・持ち運ぶファイル。送信はしない）。
+  //   読み込み：ファイル選択か貼り付け。形が違えば何も取り込まない。同じ章・同じ訳名で本文が違うものは、本人が「上書き／別名」を選ぶ
+  let xfer = { msg: null, pending: null, paste: false };
+  function xferDownload(key) {
+    const data = X.exportData(textsAll, key);
+    const n = Object.keys(data.texts).length;
+    if (!n) { xfer.msg = { ok: false, text: key ? "この章の保存分はまだありません。" : "保存分はまだありません。" }; renderXfer(); return; }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = X.exportFileName(key);
+    document.documentElement.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    xfer.msg = { ok: true, text: `${n}章分を書き出しました（${a.download}）。` };
+    renderXfer();
+  }
+  function xferRead(text) {
+    const r = X.parseImport(text);
+    if (!r.ok) { xfer.pending = null; xfer.msg = { ok: false, text: r.error }; renderXfer(); return; }
+    const conflicts = X.conflictsOf(textsAll, r.texts);
+    if (!conflicts.length) { xferApply(r, "overwrite"); return; }
+    xfer.pending = { ...r, conflicts };
+    xfer.msg = null;
+    renderXfer();
+  }
+  async function xferApply(r, mode) {
+    if (!regOk) return;
+    const out = X.applyImport(textsAll, r.texts, mode);
+    try { await chrome.storage.local.set({ [I.TEXTS_KEY]: out.next }); textsAll = out.next; }
+    catch (e) { xfer.msg = { ok: false, text: "この端末に保存できませんでした。" }; renderXfer(); return; }
+    xfer.pending = null; xfer.paste = false;
+    const parts = [`${r.chapters}章分（${r.labels}訳）を読み込みました。`];
+    if (out.overwritten) parts.push(`重なる${out.overwritten}訳は上書きしました。`);
+    if (out.renamed.length) parts.push(`重なる訳は別名で加えました（${out.renamed.map((x) => `「${x.to}」`).join("・")}）。`);
+    xfer.msg = { ok: true, text: parts.join("") };
+    if (curChapter) rerenderKeep();
+    if (imp) renderImp();
+    renderXfer();
+  }
+  function onXferFile(e) {
+    const inp = e.target;
+    if (!inp.matches(".xfer-file") || !inp.files || !inp.files[0]) return;
+    const f = inp.files[0];
+    inp.value = "";
+    if (f.size > 5 * 1024 * 1024) { xfer.msg = { ok: false, text: "ファイルが大きすぎるため取り込みませんでした（5MB まで）。" }; renderXfer(); return; }
+    f.text().then(xferRead).catch(() => { xfer.msg = { ok: false, text: "ファイルを読めませんでした。" }; renderXfer(); });
+  }
+  function onXferAct(act) {
+    if (!regOk) return;
+    if (act === "xfer-ch") { if (cur) xferDownload(`${cur.book}.${cur.chapter}`); }
+    else if (act === "xfer-all") xferDownload(null);
+    else if (act === "xfer-file") els.xfer.querySelector(".xfer-file").click();
+    else if (act === "xfer-paste") { xfer.paste = !xfer.paste; xfer.msg = null; renderXfer(); }
+    else if (act === "xfer-paste-go") xferRead((els.xfer.querySelector(".xfer-paste") || {}).value || "");
+    else if (act === "xfer-over" && xfer.pending) xferApply(xfer.pending, "overwrite");
+    else if (act === "xfer-rename" && xfer.pending) xferApply(xfer.pending, "rename");
+    else if (act === "xfer-cancel") { xfer.pending = null; xfer.msg = { ok: true, text: "読み込みをやめました（何も変えていません）。" }; renderXfer(); }
+  }
+  function renderXfer() {
+    if (!els) return;
+    els.xfer.hidden = !regOk;
+    if (!regOk) { els.xfer.innerHTML = ""; xfer = { msg: null, pending: null, paste: false }; return; }
+    const chName = cur ? `${BOOK_SHORT_JA[cur.book] || cur.book} ${cur.chapter}章` : "";
+    const keep = els.xfer.querySelector(".xfer-paste");
+    const pasted = keep ? keep.value : "";
+    let h = '<div class="imp-h">訳文の書き出し・読み込み</div>'
+      + `<div class="imp-row"><button type="button" data-act="xfer-ch"${cur ? "" : " disabled"}>この章を書き出す${chName ? `（${esc(chName)}）` : ""}</button><button type="button" data-act="xfer-all">全部を書き出す</button></div>`
+      + '<div class="imp-row"><button type="button" data-act="xfer-file">ファイルから読み込む</button><button type="button" data-act="xfer-paste" aria-pressed="' + xfer.paste + '">貼り付けて読み込む</button>'
+      + '<input type="file" class="xfer-file" accept=".json,application/json" hidden></div>';
+    if (xfer.paste) h += `<textarea class="xfer-paste" spellcheck="false" placeholder="書き出した JSON をここに貼ってください">${esc(pasted)}</textarea><div class="imp-row"><button type="button" class="primary" data-act="xfer-paste-go">読み込む</button></div>`;
+    const p = xfer.pending;
+    if (p) {
+      const shown = p.conflicts.slice(0, 8).map((c) => { const [b, ch] = c.key.split("."); return `${BOOK_SHORT_JA[b] || b} ${ch}章「${c.label}」`; });
+      h += `<div class="imp-warn" role="alert">すでに保存してある訳と、訳名が同じで本文が違うものが ${p.conflicts.length}件あります：${esc(shown.join("・"))}${p.conflicts.length > shown.length ? " ほか" : ""}。どうしますか。</div>`
+        + '<div class="imp-row"><button type="button" data-act="xfer-over" title="読み込んだ節で上書きします（読み込みに無い節は残します）">上書きする</button>'
+        + '<button type="button" data-act="xfer-rename" title="「訳名（読み込み）」のような別の訳名で加えます">別名で加える</button><button type="button" data-act="xfer-cancel">やめる</button></div>';
+    }
+    if (xfer.msg) h += `<div class="${xfer.msg.ok ? "imp-ok" : "imp-warn"}" role="status">${esc(xfer.msg.text)}</div>`;
+    h += '<div class="imp-hint">書き出しは、取り込んで保存した訳文を JSON ファイルにします。別の端末へは、このファイルを本人が運んで読み込みます（送信・同期はしません）。</div>';
+    els.xfer.innerHTML = h;
+  }
+
   // ── 有効化の判定（#564 仕様6・判定方法 B、本人決定 2026-12-08）──
   // Chrome にログイン中の Google アカウントが本人のものかを background に尋ねる（chrome.identity は background でしか使えない）。
   // 返るのは「本人かどうか」だけで、アドレスはこちらに来ない・保存しない。本人でなければ取り込みの UI は一切出さない
   function renderReg() {
     if (!els) return;
+    renderXfer();
     els.regNote.hidden = !regOk;
     els.regNote.textContent = regOk ? "訳文の取り込み：有効（Chrome にログイン中のアカウントで確認）。対応サイトの単独表示で、ヘッダーの「⇩」から取り込めます。" : "";
   }
@@ -955,6 +1049,7 @@
   function setReg(on) {
     regOk = !!on;
     renderReg();
+    renderXfer();
     if (!regOk && imp) setImport(false);
     applyImpBtn();
     if (curChapter) rerenderKeep();
@@ -982,6 +1077,7 @@
       else if (act === "imp-send") sendToPrep();
       else if (act === "set-up" || act === "set-unset" || act === "set-add" || act === "set-remove") setOpUi(act.slice(4), a.dataset.label);
       else if (act === "set-plan") planLabel();
+      else if (act.startsWith("xfer-")) onXferAct(act);
 
       else if (act === "read") setView("read");
       else if (act === "prev") step(-1);

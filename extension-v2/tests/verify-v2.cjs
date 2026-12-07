@@ -346,10 +346,11 @@ function morphCopyCheck() {
   const readme = fs.readFileSync(path.join(EXT, 'README.md'), 'utf8');
   check('README に出典・プライバシー（収集・送信しない／取得は公開データだけ）・訳文を読み取らない旨が書かれ、出典の文面はパネルと同じ要素',
     ['SBL Greek New Testament (SBLGNT)、CC BY 4.0', 'MACULA Greek Linguistic Datasets（© Biblica, Inc.）、CC BY 4.0', 'docs/DATA_LICENSE.md', '利用者のデータの収集・送信はしません', '公開データ', '訳文を読み取ることはしません'].every((k) => readme.includes(k)), '');
-  check('manifest：配布向けの名前・説明（日本語、45字・132字以内、訳文を読み取らない旨）、権限は最小のまま、content_scripts は対象3サイト＋moreskosh',
+  check('manifest：配布向けの名前・説明（日本語、45字・132字以内、訳文を読み取らない旨）、権限は最小のまま、content_scripts は対象3サイト＋moreskosh（＋#565 の橋渡しはプレビューの /prep だけ）',
     /[ぁ-んァ-ン一-龥]/.test(manifest.name) && manifest.name.length <= 45 && manifest.description.length <= 132 && manifest.description.includes('収集・送信しません')
     && JSON.stringify(manifest.permissions) === '["storage","identity","identity.email"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]'
-    && JSON.stringify(manifest.content_scripts.map((c) => c.matches)) === '[["*://prs.app/*","*://*.prs.app/*","*://*.bible.com/*","*://*.biblegateway.com/*","https://moreskosh.pages.dev/*"]]'
+    && JSON.stringify(manifest.content_scripts.map((c) => c.matches)) === '[["*://prs.app/*","*://*.prs.app/*","*://*.bible.com/*","*://*.biblegateway.com/*","https://moreskosh.pages.dev/*"],["https://*.moreskosh.pages.dev/prep/*"]]'
+    && JSON.stringify(manifest.content_scripts[1].exclude_matches) === '["https://moreskosh.pages.dev/*"]' && manifest.content_scripts[1].js.join() === 'books.js,importer.js,transfer.js,store.js,bridge.js'
     && !manifest.background.persistent && !manifest.web_accessible_resources, `${manifest.name}（${manifest.name.length}字）／説明 ${manifest.description.length}字`);
   const png = (f) => { const b = fs.readFileSync(path.join(EXT, 'icons', f)); return b.slice(1, 4).toString() === 'PNG' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
   check('アイコン 16・32・48・128 が manifest の指すとおり、その大きさで存在する', [16, 32, 48, 128].every((n) => { const d = png(`icon${n}.png`); return d && d[0] === n && d[1] === n && manifest.icons[n] === `icons/icon${n}.png`; }), '');
@@ -361,7 +362,7 @@ function morphCopyCheck() {
   const allowedSel = ['"span.text"', '`div.v[id^="${book}.${chapter}."]`', '`[data-usfm^="${book}.${chapter}."]`'];
   const contentDoc = [...new Set(src('content.js').match(/document\.[A-Za-z]+/g) || [])];
   const otherHits = [];
-  for (const f of ['content.js', 'view.js', 'background.js', 'books.js']) src(f).split('\n').forEach((l, i) => { if (/document\s*\.\s*(querySelector(All)?|getElementById|getElementsBy\w+|body|forms|links)\b|\.innerText\b|getSelection|MutationObserver|XMLHttpRequest|sendBeacon/.test(l)) otherHits.push(`${f}:${i + 1}`); });
+  for (const f of ['content.js', 'view.js', 'background.js', 'books.js', 'transfer.js', 'bridge.js']) src(f).split('\n').forEach((l, i) => { if (/document\s*\.\s*(querySelector(All)?|getElementById|getElementsBy\w+|body|forms|links)\b|\.innerText\b|getSelection|MutationObserver|XMLHttpRequest|sendBeacon/.test(l)) otherHits.push(`${f}:${i + 1}`); });
   const siteDocEls = [...new Set(src('site.js').match(/\.(?:getAttribute|id|classList|closest)\b/g) || [])];
   check('ソースにページ本文の読み取りが無い：ページに触れるのは site.js だけで、そこにはテキスト取得の API が無く、ページから引く要素は節の識別子（id／data-usfm／class）の3種類のセレクタだけ。content.js は document に触れない',
     !siteHits.length && JSON.stringify(pageSel) === JSON.stringify(['"span.text"', '`div.v[id^="${book}.${chapter}."]`', '`[data-usfm^="${book}.${chapter}."]`']) && !otherHits.length
@@ -765,7 +766,7 @@ function morphCopyCheck() {
       check('OFF に戻すと、また動かさない', tYv.url() === 'https://www.bible.com/bible/1819/ROM.8.28.JA1955', tYv.url());
       const permsSame = JSON.stringify(manifest.permissions) === '["storage","identity","identity.email"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]' && !manifest.permissions.includes('tabs');
       const ctSrc = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
-      check('タブを揃えるための権限は増やしていない（tabs なし・host は moreskosh だけ）。移動は location.assign による URL の書き換えだけで、クリック・スクロールの模倣は使わない', permsSame && /location\.assign\(url\)/.test(ctSrc) && !/dispatchEvent|scrollIntoView|elementFromPoint/.test(ctSrc.replace(/\/\/.*$/gm, '')) && (ctSrc.match(/\.click\(\)/g) || []).length === 1 /* 書き出しファイルの a.click() だけ */, '');
+      check('タブを揃えるための権限は増やしていない（tabs なし・host は moreskosh だけ）。移動は location.assign による URL の書き換えだけで、クリック・スクロールの模倣は使わない', permsSame && /location\.assign\(url\)/.test(ctSrc) && !/dispatchEvent|scrollIntoView|elementFromPoint/.test(ctSrc.replace(/\/\/.*$/gm, '')) && (ctSrc.match(/\.click\(\)/g) || []).length === 3 && (ctSrc.match(/\ba\.click\(\)/g) || []).length === 2 && /querySelector\("\.xfer-file"\)\.click\(\)/.test(ctSrc) /* メモ一覧と訳文（#565）の書き出しの a.click()、読み込みのファイル選択（パネル内の input）だけ */, '');
       check('複数タブの確認でページ側にエラーなし', ![origin, tYv, tBg, tVer, tMk].some((p) => p.errs.length), '');
       for (const p of [origin, tYv, tBg, tVer, tMk]) await p.close();
     }
@@ -1086,6 +1087,176 @@ function morphCopyCheck() {
       check('（#564）本人のアドレスはコードに書かない（ハッシュだけ）', !/@gmail\.com|minamida/i.test(impSrc + ctSrc2 + bgSrc2 + fs.readFileSync(path.join(EXT, 'README.md'), 'utf8')) && /OWNER_HASH = "[0-9a-f]{64}"/.test(impSrc), '');
       await sw.evaluate(() => chrome.storage.local.remove('gva2_texts'));
       for (const m of IMP_ROUTES) await ctx.unroute(m).catch(() => {});
+    }
+
+    /* #565. /prep との橋渡し（同じ端末）と、訳文の書き出し・読み込み */
+    {
+      const X = (() => { const vm = require('vm'); const sb = {}; sb.globalThis = sb; vm.createContext(sb); for (const f of ['books.js', 'importer.js', 'transfer.js']) vm.runInContext(fs.readFileSync(path.join(EXT, f), 'utf8'), sb, { filename: f }); return sb.GVA2Transfer; })();
+      const OWNER_TEST = 'owner@example.test';
+      const setOwner = (on) => sw.evaluate(async ({ on, em }) => {
+        chrome.identity.getProfileUserInfo = async () => ({ email: on ? em : 'someone-else@example.test', id: '1' });
+        const h = await GVA2Import.hashEmail(em);
+        GVA2Import.isOwnerHash = (x) => x === h;
+      }, { on, em: OWNER_TEST });
+      const SEED = {
+        'LUK.2': { entries: [{ label: '新改訳2017', verses: { 1: 'ルカ2の1の本文', 3: 'ルカ2の3の本文' } }, { label: 'セット外の訳', verses: { 2: '外の本文' } }], set: ['新改訳2017', '予定の訳'] },
+        'ROM.1': { entries: [{ label: 'NIV', verses: { 1: 'Paul, a servant' } }], set: ['NIV'] },
+      };
+      const MEMOS = { 'LUK.2.3|gloss|yv:1819': '3節の観察メモ', 'LUK.2.3|greek|-': 'ギリシャ語で見たメモ', 'LUK.2.10|gloss|prs:sky17': '10節の下書き', 'LUK.3.1|gloss|-': '別の章のメモ', 'LUK.21.1|gloss|-': '21章のメモ' };
+      await sw.evaluate(async ({ seed, memos }) => {
+        await chrome.storage.local.set({ gva2_texts: seed });
+        const st = GVA2Store.create({ sync: chrome.storage.sync, local: chrome.storage.local });
+        for (const [k, t] of Object.entries(memos)) await st.saveMemo(k, t);
+      }, { seed: SEED, memos: MEMOS });
+      const blank = (title) => `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title></head><body></body></html>`;
+      const PREVIEW = 'https://pr-565.moreskosh.pages.dev';
+      await ctx.route(`${PREVIEW}/**`, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: blank('プレビュー（試験用）') }));
+      await ctx.route('https://evil.example/**', (r) => {
+        const u = new URL(r.request().url());
+        if (u.pathname === '/frame') return r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><html><body><script>window.got=[];window.addEventListener("message",(e)=>window.got.push(e.data));parent.postMessage({source:"moreskosh-prep",proto:1,type:"request",id:"from-iframe",book:"LUK",chapter:2},"*");parent.postMessage({source:"moreskosh-prep",proto:1,type:"ping"},"*");</script></body></html>' });
+        return r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: blank('他のオリジン（試験用）') });
+      });
+      /* ページ側の振る舞い：ping と request を送り、拡張からの返事を集める（返事は postMessage でだけ来る） */
+      const talk = (pg, req) => pg.evaluate(async (req) => {
+        const got = [];
+        const on = (e) => { if (e.data && e.data.source === 'moreskosh-ext') got.push({ data: e.data, origin: e.origin, self: e.source === window }); };
+        window.addEventListener('message', on);
+        window.postMessage({ source: 'moreskosh-prep', proto: 1, type: 'ping' }, location.origin);
+        for (const r of req) window.postMessage({ source: 'moreskosh-prep', proto: 1, type: 'request', ...r }, location.origin);
+        await new Promise((res) => setTimeout(res, 1500));
+        window.removeEventListener('message', on);
+        return got;
+      }, req);
+      const want = X.bridgePayload(SEED, MEMOS, 'LUK', 2);
+      const bp = await ctx.newPage();
+      await bp.goto('https://moreskosh.pages.dev/prep/compare?ref=LUK.2.1-5');
+      await bp.waitForTimeout(500);
+      const g1 = await talk(bp, [{ id: 'r1', book: 'LUK', chapter: 2 }, { id: 'r2', book: 'LUK', chapter: 99 }]);
+      const hello = g1.filter((x) => x.data.type === 'hello');
+      const rep1 = g1.find((x) => x.data.type === 'reply' && x.data.id === 'r1');
+      const rep2 = g1.find((x) => x.data.type === 'reply' && x.data.id === 'r2');
+      check('（#565 仕様1）/prep のページが合図（ping）を送ると、拡張は「ある」という合図（hello）だけを返す（保存分は含めない）', hello.length >= 1 && hello.every((x) => x.self && x.origin === 'https://moreskosh.pages.dev' && !('payload' in x.data)), JSON.stringify(hello.map((x) => x.data)));
+      check('（#565 仕様1・5）合図（request LUK 2）に、その章の保存分（entries・比較セット）と観察メモ（その章の分だけ、節順）を返す', !!rep1 && rep1.data.ok === true && JSON.stringify(rep1.data.payload) === JSON.stringify(want) && rep1.data.payload.memos.map((m) => m.v).join() === '3,3,10', JSON.stringify(rep1 && rep1.data.payload).slice(0, 400));
+      check('（#565）新約に無い章（LUK 99）の合図には、中身なしで ok:false を返す', !!rep2 && rep2.data.ok === false && !rep2.data.payload, JSON.stringify(rep2 && rep2.data));
+      // 形の違う合図（source・proto 違い）には応じない
+      const g2 = await bp.evaluate(async () => {
+        const got = []; const on = (e) => { if (e.data && e.data.source === 'moreskosh-ext') got.push(e.data); };
+        window.addEventListener('message', on);
+        window.postMessage({ source: 'someone', proto: 1, type: 'request', id: 'x1', book: 'LUK', chapter: 2 }, location.origin);
+        window.postMessage({ source: 'moreskosh-prep', proto: 2, type: 'request', id: 'x2', book: 'LUK', chapter: 2 }, location.origin);
+        await new Promise((r) => setTimeout(r, 1000)); window.removeEventListener('message', on); return got;
+      });
+      check('（#565）合図の形（source・proto）が違えば応じない', g2.length === 0, JSON.stringify(g2));
+      // 他のオリジンの iframe（同じページの中）からの合図には応じない
+      const g3 = await bp.evaluate(async () => {
+        const got = []; const on = (e) => { if (e.data && e.data.source === 'moreskosh-ext') got.push(e.data); };
+        window.addEventListener('message', on);
+        const f = document.createElement('iframe'); f.src = 'https://evil.example/frame'; document.body.append(f);
+        await new Promise((r) => setTimeout(r, 2000)); window.removeEventListener('message', on); return got;
+      });
+      check('（#565 守る線）他のオリジン（iframe の evil.example）からの合図には応じない（返事が出ない）', g3.length === 0, JSON.stringify(g3));
+      // SPA で /prep 以外へパスが変わったら応じない
+      await bp.evaluate(() => history.pushState(null, '', '/ja/'));
+      const g4 = await talk(bp, [{ id: 'r4', book: 'LUK', chapter: 2 }]);
+      check('（#565 守る線）同じオリジンでも /prep 以外のパスになったら応じない', g4.length === 0, JSON.stringify(g4.map((x) => x.data.type)));
+      await bp.close();
+      // /prep 以外のページ（moreskosh の読書画面）・他のサイトでは応じない
+      const np = await ctx.newPage();
+      await np.goto('https://moreskosh.pages.dev/ja/LUK/2');
+      await np.waitForTimeout(500);
+      const g5 = await talk(np, [{ id: 'r5', book: 'LUK', chapter: 2 }]);
+      await np.goto('https://evil.example/prep/compare');
+      await np.waitForTimeout(500);
+      const g6 = await talk(np, [{ id: 'r6', book: 'LUK', chapter: 2 }]);
+      check('（#565 守る線）moreskosh の /prep 以外のページ・他のサイトの /prep 風のページでは、合図に応じない', g5.length === 0 && g6.length === 0, JSON.stringify({ g5: g5.length, g6: g6.length }));
+      // プレビュー（*.moreskosh.pages.dev の /prep）では応じる
+      await np.goto(`${PREVIEW}/prep/compare?ref=LUK.2.1`);
+      await np.waitForTimeout(500);
+      const g7 = await talk(np, [{ id: 'r7', book: 'LUK', chapter: 2 }]);
+      const rep7 = g7.find((x) => x.data.type === 'reply');
+      check('（#565）プレビュー（pr-565.moreskosh.pages.dev/prep）でも同じ返事を返す（パネルは出さず、橋渡しだけ）', !!rep7 && JSON.stringify(rep7.data.payload) === JSON.stringify(want) && rep7.origin === PREVIEW && !(await np.evaluate(() => !!document.querySelector('#gva2-root'))), '');
+      await np.close();
+      const brSrc = fs.readFileSync(path.join(EXT, 'bridge.js'), 'utf8');
+      check('（#565 守る線・コード確認）bridge.js：返事の宛先は location.origin だけ（"*" を使わない）、同じウィンドウ・同じオリジン・許可ページの確認がある、通信（fetch 等）が無い',
+        /window\.postMessage\([^)]*location\.origin\)/.test(brSrc) && !/postMessage\([^)]*["']\*["']/.test(brSrc) && /e\.source !== window \|\| e\.origin !== location\.origin/.test(brSrc) && /bridgeAllowed\(location\.origin, location\.pathname\)/.test(brSrc) && !/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\(/.test(brSrc + fs.readFileSync(path.join(EXT, 'transfer.js'), 'utf8')), '');
+
+      /* 書き出し・読み込み（本人のときだけ。選択画面） */
+      const openHubX = async () => {
+        await sw.evaluate(() => chrome.storage.sync.set({ gva2_ui: { dock: false, visible: true, ref: { book: 'LUK', chapter: 2, verse: 1 } } }));
+        const pg = await ctx.newPage();
+        pg.errs = []; pg.on('pageerror', (e) => pg.errs.push(e.message));
+        await pg.goto('https://prs.app/ja/bible/luk.2.jdb');
+        await pg.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 });
+        await pg.waitForTimeout(400);
+        return pg;
+      };
+      const xferShown = (pg) => pg.evaluate(() => { const x = document.querySelector('#gva2-root').shadowRoot.querySelector('.xfer'); return !!x && !x.hidden && getComputedStyle(x).display !== 'none' && x.querySelectorAll('button').length > 0; });
+      await setOwner(false);
+      const xp0 = await openHubX();
+      check('（#565）本人のアカウントでなければ、書き出し・読み込みの欄は出ない', !(await xferShown(xp0)), '');
+      await xp0.close();
+      await setOwner(true);
+      const xp = await openHubX();
+      check('（#565）本人のアカウントなら、選択画面に「訳文の書き出し・読み込み」が出る', await xferShown(xp), '');
+      const dl = async (act) => {
+        const [d] = await Promise.all([xp.waitForEvent('download', { timeout: 10000 }), xp.locator(`${R2} [data-act="${act}"]`).click()]);
+        const f = await d.path();
+        return { name: d.suggestedFilename(), json: JSON.parse(fs.readFileSync(f, 'utf8')) };
+      };
+      const today = new Date().toISOString().slice(0, 10);
+      const dCh = await dl('xfer-ch');
+      check('（#565 仕様3）「この章を書き出す」で、この章（LUK 2）の保存分が JSON ファイルになる（format・version・scope・texts）', dCh.name === `moreskosh-texts-LUK.2-${today}.json` && dCh.json.format === 'moreskosh-texts' && dCh.json.version === 1 && dCh.json.scope === 'chapter' && JSON.stringify(dCh.json.texts) === JSON.stringify({ 'LUK.2': X.exportData(SEED, 'LUK.2').texts['LUK.2'] }), dCh.name);
+      const dAll = await dl('xfer-all');
+      check('（#565 仕様3）「全部を書き出す」で、全箇所（LUK 2・ROM 1）が入る', dAll.name === `moreskosh-texts-all-${today}.json` && dAll.json.scope === 'all' && Object.keys(dAll.json.texts).join() === 'LUK.2,ROM.1', Object.keys(dAll.json.texts).join());
+      const allFile = path.join(os.tmpdir(), `gva2-export-${process.pid}.json`);
+      fs.writeFileSync(allFile, JSON.stringify(dAll.json));
+      // 往復：保存分を消してから、ファイル選択で読み込む → 元と一致
+      await sw.evaluate(() => chrome.storage.local.remove('gva2_texts'));
+      await xp.locator(`${R2} .xfer-file`).setInputFiles(allFile);
+      await xp.waitForFunction(() => /読み込みました/.test(document.querySelector('#gva2-root').shadowRoot.querySelector('.xfer').textContent), null, { timeout: 5000 });
+      const back = await sw.evaluate(async () => (await chrome.storage.local.get('gva2_texts')).gva2_texts);
+      check('（#565 仕様4・検証）書き出し→読み込み（ファイル選択）の往復で、保存分の内容が元と一致する', JSON.stringify(back) === JSON.stringify(dAll.json.texts) && JSON.stringify(back['LUK.2'].entries) === JSON.stringify(SEED['LUK.2'].entries.map((e) => ({ label: e.label, verses: Object.fromEntries(Object.entries(e.verses).map(([k, v]) => [String(k), v])) }))) && JSON.stringify(back['LUK.2'].set) === JSON.stringify(SEED['LUK.2'].set), JSON.stringify(back).slice(0, 300));
+      // 重なり：同じ訳名で本文が違う → 選ばせる（別名／上書き／やめる）
+      const changed = JSON.parse(JSON.stringify(dAll.json));
+      changed.texts['LUK.2'].entries[0].verses['1'] = '別の端末で直した本文';
+      changed.texts['LUK.2'].entries[0].verses['5'] = '別の端末で足した節';
+      const pasteIn = async (text) => {
+        const open = await xp.evaluate(() => !!document.querySelector('#gva2-root').shadowRoot.querySelector('.xfer-paste'));
+        if (!open) await xp.locator(`${R2} [data-act="xfer-paste"]`).click();
+        await xp.locator(`${R2} .xfer-paste`).fill(text);
+        await xp.locator(`${R2} [data-act="xfer-paste-go"]`).click();
+        await xp.waitForTimeout(300);
+      };
+      const xmsg = () => xp.evaluate(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.xfer').textContent);
+      const texts = () => sw.evaluate(async () => (await chrome.storage.local.get('gva2_texts')).gva2_texts);
+      await pasteIn(JSON.stringify(changed));
+      const askT = await xmsg();
+      const before = JSON.stringify(await texts());
+      check('（#565 仕様4）貼り付けで読み込める。同じ訳名で本文が違うものがあれば、取り込む前に本人に選ばせる（上書き／別名／やめる）。この時点では何も変えない', /訳名が同じで本文が違うものが 1件/.test(askT) && /ルカ 2章「新改訳2017」/.test(askT) && (await xp.locator(`${R2} [data-act="xfer-over"]`).count()) === 1 && (await xp.locator(`${R2} [data-act="xfer-rename"]`).count()) === 1 && before === JSON.stringify(back), askT.slice(0, 200));
+      await xp.locator(`${R2} [data-act="xfer-cancel"]`).click(); await xp.waitForTimeout(200);
+      check('（#565）「やめる」なら何も変えない', JSON.stringify(await texts()) === before, '');
+      await pasteIn(JSON.stringify(changed));
+      await xp.locator(`${R2} [data-act="xfer-rename"]`).click(); await xp.waitForTimeout(300);
+      const rn = (await texts())['LUK.2'];
+      check('（#565 仕様4）「別名で加える」：元の訳はそのまま、「新改訳2017（読み込み）」として加わり、比較セットの末尾に入る', JSON.stringify(rn.entries.find((e) => e.label === '新改訳2017').verses) === JSON.stringify({ 1: 'ルカ2の1の本文', 3: 'ルカ2の3の本文' }) && JSON.stringify(rn.entries.find((e) => e.label === '新改訳2017（読み込み）').verses) === JSON.stringify(changed.texts['LUK.2'].entries[0].verses) && rn.set[rn.set.length - 1] === '新改訳2017（読み込み）', JSON.stringify(rn).slice(0, 300));
+      await pasteIn(JSON.stringify(changed));
+      await xp.locator(`${R2} [data-act="xfer-over"]`).click(); await xp.waitForTimeout(300);
+      const ov = (await texts())['LUK.2'];
+      check('（#565 仕様4）「上書きする」：読み込んだ節で上書きし、読み込みに無い節は残す', JSON.stringify(ov.entries.find((e) => e.label === '新改訳2017').verses) === JSON.stringify({ 1: '別の端末で直した本文', 3: 'ルカ2の3の本文', 5: '別の端末で足した節' }), JSON.stringify(ov.entries[0]));
+      // 形が違う → エラーにして取り込まない
+      const snap = JSON.stringify(await texts());
+      const badCases = [['JSON でない', 'これは JSON ではない'], ['format 違い', JSON.stringify({ ...changed, format: 'other' })], ['version 違い', JSON.stringify({ ...changed, version: 2 })], ['新約に無い章', JSON.stringify({ format: 'moreskosh-texts', version: 1, texts: { 'LUK.25': { entries: [], set: [] } } })], ['節が文字列でない', JSON.stringify({ format: 'moreskosh-texts', version: 1, texts: { 'LUK.2': { entries: [{ label: 'A', verses: { 1: 5 } }], set: [] } } })], ['/prep の compare_texts_v2 をそのまま', JSON.stringify(SEED)]];
+      const badRes = [];
+      for (const [name, txt] of badCases) { await pasteIn(txt); badRes.push([name, /形式が違うため取り込みませんでした/.test(await xmsg())]); }
+      check('（#565 仕様4）形式が違えばエラーにして取り込まない（JSON でない・format／version 違い・新約に無い章・節の値が文字列でない・包みのない形）。保存分は変わらない', badRes.every((x) => x[1]) && JSON.stringify(await texts()) === snap, JSON.stringify(badRes));
+      check('（#565）確認でページ側にエラーなし', !xp.errs.length, xp.errs.join(' | '));
+      await xp.screenshot({ path: path.join(os.tmpdir(), 'gva2-xfer.png') });
+      await xp.close();
+      fs.rmSync(allFile, { force: true });
+      await setOwner(false);
+      await sw.evaluate(async (keys) => { await chrome.storage.local.remove('gva2_texts'); const st = GVA2Store.create({ sync: chrome.storage.sync, local: chrome.storage.local }); for (const k of keys) await st.saveMemo(k, ''); }, Object.keys(MEMOS));
+      await ctx.unroute(`${PREVIEW}/**`).catch(() => {});
+      await ctx.unroute('https://evil.example/**').catch(() => {});
     }
 
     const mk = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');

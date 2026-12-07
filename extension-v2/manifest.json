@@ -42,9 +42,27 @@
         "view.js",
         "morph-decoder.js",
         "importer.js",
+        "transfer.js",
         "store.js",
         "site.js",
-        "content.js"
+        "content.js",
+        "bridge.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.moreskosh.pages.dev/prep/*"
+      ],
+      "exclude_matches": [
+        "https://moreskosh.pages.dev/*"
+      ],
+      "js": [
+        "books.js",
+        "importer.js",
+        "transfer.js",
+        "store.js",
+        "bridge.js"
       ],
       "run_at": "document_idle"
     }
