@@ -21,6 +21,8 @@
  *         cooccurrence.json の数を bible_data から文単位で独立に数え直して照合、選択連動、保存構成の復元、モバイルの下段）
  *   #550：自分の訳文（貼った本文を節ごとに並べる、範囲外は取り込まない、未入力の表示、節の粒度の連動、localStorage のみで送信なし、
  *         再読み込みで復元、貼り直し・削除、モバイルの下段）
+ *   #561：自分の訳文を訳名つきで複数保持（compare_texts_v2、v1 からの移行）、拡張機能のラベルから訳名、比較セット（取り込み状況・並べ替え・外す・加える）、
+ *         並列表示（1節＝1ブロックに訳ごとの行を積む、欠けは「（未入力）」、節ブロック単位の連動）、1訳表示への切り替え、訳ごとの貼り直し・削除、モバイルは縦積み
  *   #551：構文パターンの分布（共起の直下の選択肢、表示時だけ取得、生成物が再生成と一致、確定層を bible_data から・候補層をエンジンで
  *         独立に数え直して照合、確定ブロックと候補ブロック（小見出し・注記・輪郭の横棒）が分かれて出る、選択連動、保存構成の復元、モバイルの下段）
  *         追記：動詞の「文に出る前置詞句」（文単位の別実装で数え直し・ポポの試算と一致、補語パターンとは別ブロック・注記つき）
@@ -574,7 +576,7 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     const got = await page.evaluate(() => ({
       rows: [...document.querySelectorAll('.cmp-pane[data-unit="mine"] .cmp-mine-t')].map((el) => [el.dataset.v, el.querySelector('.cmp-missing') ? null : el.textContent]),
       msg: (document.querySelector('.cmp-pane[data-unit="mine"] .cmp-mine-msg') || {}).textContent || '',
-      store: localStorage.getItem('compare_mytext_v1'),
+      store: localStorage.getItem('compare_texts_v2'),
     }));
     const want = [['1', 'キリスト・イエスの僕、召された使徒パウロ（試しの訳）'], ['2', 'この福音は（試しの訳）\n番号のない行は2節の続き'], ['3', '御子に関するもの（試しの訳）'], ['4', '力ある神の子（試しの訳）'], ['5', '恵みと使徒の務め（試しの訳）'], ['6', null], ['7', 'ローマにいる、神に愛された人々へ（試しの訳）']];
     check('#550 節ごとに並ぶ（区切り「 」「.」「:」を吸収、番号のない行は直前の節へ、6節は「（未入力）」）', JSON.stringify(got.rows) === JSON.stringify(want), JSON.stringify(got.rows));
@@ -591,7 +593,7 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     await page.click('.cmp-pane[data-unit="mine"] .cmp-mine-t[data-v="5"]'); await page.waitForTimeout(200);
     const hl5 = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-tr.cmp-vsel')].map((el) => el.dataset.v));
     check('#550 自分の訳文の節を押すと他の面の同じ節が目立つ', hl5.length === 2 && hl5.every((v) => v === '5'), JSON.stringify(hl5));
-    check('#550 貼った本文はネットワークに送られない（localStorage のみ）', !posted.length && !!st['ROM.1'] && Object.keys(st['ROM.1']).length === 6, posted.join(' '));
+    check('#550 貼った本文はネットワークに送られない（localStorage のみ）', !posted.length && !!st['ROM.1'] && Object.keys(st['ROM.1'].entries[0].verses).length === 6 && st['ROM.1'].entries[0].label === '自分の訳文', posted.join(' '));
     check('#550 エラーなし', !page.errors.length, page.errors.join(' | '));
     /* 再読み込みで復元 */
     await page.reload();
@@ -606,10 +608,10 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     const ow = await page.$$eval('.cmp-pane[data-unit="mine"] .cmp-mine-t', (els) => els.map((el) => el.querySelector('.cmp-missing') ? null : el.textContent));
     check('#550 貼り直しは上書き（入力欄には今の本文が入っていて、取り込むと範囲の節が置き換わる）', pre.startsWith('1 キリスト') && JSON.stringify(ow) === JSON.stringify([null, null, null, null, null, '六節だけの貼り直し（試しの訳）', null]), JSON.stringify(ow));
     /* 別の範囲の保存分には触れない：ROM 1:8-9 に貼ってから 1:1-7 を削除 */
-    await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('compare_mytext_v1')); d['ROM.1']['8'] = '八節（試しの訳）'; localStorage.setItem('compare_mytext_v1', JSON.stringify(d)); });
+    await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('compare_texts_v2')); d['ROM.1'].entries[0].verses['8'] = '八節（試しの訳）'; localStorage.setItem('compare_texts_v2', JSON.stringify(d)); });
     await page.click('.cmp-pane[data-unit="mine"] [data-mine="delete"]'); await page.waitForTimeout(200);
-    const del = await page.evaluate(() => ({ store: JSON.parse(localStorage.getItem('compare_mytext_v1') || '{}'), ta: !!document.querySelector('.cmp-pane[data-unit="mine"] textarea.cmp-mine-in') }));
-    check('#550 削除はこの箇所の分だけ（範囲外の8節は残り、面は貼り付けの案内に戻る）', JSON.stringify(del.store) === JSON.stringify({ ROM: undefined, 'ROM.1': { 8: '八節（試しの訳）' } }) && del.ta, JSON.stringify(del));
+    const del = await page.evaluate(() => ({ store: JSON.parse(localStorage.getItem('compare_texts_v2') || '{}'), ta: !!document.querySelector('.cmp-pane[data-unit="mine"] textarea.cmp-mine-in') }));
+    check('#550 削除はこの箇所の分だけ（範囲外の8節は残り、面は貼り付けの案内に戻る）', JSON.stringify(del.store) === JSON.stringify({ 'ROM.1': { entries: [{ label: '自分の訳文', verses: { 8: '八節（試しの訳）' } }], set: ['自分の訳文'] } }) && del.ta, JSON.stringify(del));
     check('#550 保存構成に入る', (await page.evaluate(() => window.__compare.config.panes)).includes('mine'), '');
     await ctx.close();
     /* モバイル：分割の下段で選べる。下部ナビは増やさない */
@@ -617,6 +619,116 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), nav: [...document.querySelectorAll('#cmp-mnav button')].map((b) => b.textContent.trim()), rows: [...document.querySelectorAll('.cmp-pane[data-unit="mine"] .cmp-mine-t')].map((el) => el.textContent) }));
     check('#550 モバイルは分割の下段で表示でき、下部ナビは増えない', JSON.stringify(mu.u) === '["text","mine"]' && JSON.stringify(mu.nav) === '["本文","辞書"]' && mu.rows[0] === '一節（試しの訳）' && mu.rows.length === 7 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
     await m.ctx.close();
+  }
+
+  /* ───── #561：自分の訳文を訳名つきで複数保持・比較セット・並列表示 ───── */
+  {
+    /* 本文は試しの文字列だけ（実際の訳文は使わない） */
+    const A = 'ルカの福音書 2:1–5（新改訳2017／YouVersion）\n1 甲一（試しの訳）\n2 甲二（試しの訳）\n3 甲三（試しの訳）\n4 甲四（試しの訳）\n5 甲五（試しの訳）';
+    const B = 'ルカによる福音書 2:1–5（新共同訳／BibleGateway）\n1 乙一（試しの訳）\n2 乙二（試しの訳）\n4 乙四（試しの訳）';
+    const MINE = '.cmp-pane[data-unit="mine"]';
+    const { ctx, page } = await open(PC, '/prep/compare?ref=LUK.2.1-5');
+    page.on('dialog', (d) => d.accept());
+    const posted = [];
+    page.on('request', (r) => { if ((r.postData() || '').includes('試しの訳') || decodeURIComponent(r.url()).includes('試しの訳')) posted.push(r.url()); });
+    await page.selectOption('.cmp-pane[data-idx="1"] .cmp-unit', 'mine'); await settle(page);
+    const lab0 = await page.$eval(`${MINE} .cmp-mine-label`, (el) => el.value);
+    await page.fill(`${MINE} textarea.cmp-mine-in`, A);
+    const lab1 = await page.$eval(`${MINE} .cmp-mine-label`, (el) => el.value);
+    check('#561 訳名欄：最初は「自分の訳文」、拡張機能のラベル形の1行目を貼ると訳名（新改訳2017）が入る', lab0 === '自分の訳文' && lab1 === '新改訳2017', `${lab0} → ${lab1}`);
+    await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
+    const s1 = await page.evaluate((M) => ({ msg: document.querySelector(`${M} .cmp-mine-msg`).textContent, lab: (document.querySelector(`${M} .cmp-mine-h .cmp-mine-lab`) || {}).textContent, rows: document.querySelectorAll(`${M} .cmp-mine-t`).length, cols: !!document.querySelector(`${M} .cmp-cols`) }), MINE);
+    check('#561 1訳だけのときは従来の1訳表示（訳名つき）。ラベル行は本文に入れず、取りこぼしの行としても数えない', s1.lab === '新改訳2017' && s1.rows === 5 && !s1.cols && s1.msg.startsWith('「新改訳2017」として5節') && !s1.msg.includes('より前'), JSON.stringify(s1));
+    await page.click(`${MINE} .cmp-mine-h [data-mine="new"]`);
+    const lab2 = await page.$eval(`${MINE} .cmp-mine-label`, (el) => el.value);
+    await page.fill(`${MINE} textarea.cmp-mine-in`, B);
+    await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
+    const par = await page.evaluate((M) => {
+      const b = document.querySelector(`${M} .cmp-body`);
+      const body = (el) => el.textContent.slice((el.querySelector('.cmp-tr-tag') || { textContent: '' }).textContent.length);
+      return {
+        cols: !!b.querySelector('.cmp-cols'),
+        blocks: [...b.querySelectorAll('section.cmp-verse')].map((sec) => [sec.dataset.v, sec.querySelectorAll('.cmp-vh').length, [...sec.querySelectorAll('.cmp-mine-t')].every((el) => el.dataset.v === sec.dataset.v)]),
+        heads: [...b.querySelectorAll('.cmp-verse[data-v="1"] .cmp-tr-tag')].map((el) => el.textContent),
+        rows: [1, 2, 3, 4, 5].map((v) => [...b.querySelectorAll(`.cmp-mine-t[data-v="${v}"]`)].map((el) => `${el.dataset.label}:${body(el)}`)),
+        hsc: b.scrollWidth <= b.clientWidth + 1 && ![...b.querySelectorAll('*')].some((el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1),
+        st: [...b.querySelectorAll('.cmp-mine-set li')].map((li) => li.textContent.replace(/(貼り直す|貼る|削除|↑|外す)/g, '').trim()),
+        view: (b.querySelector('.cmp-mine-view') || {}).value,
+        store: JSON.parse(localStorage.getItem('compare_texts_v2')),
+      };
+    }, MINE);
+    const wantRows = [
+      ['新改訳2017:甲一（試しの訳）', '新共同訳:乙一（試しの訳）'], ['新改訳2017:甲二（試しの訳）', '新共同訳:乙二（試しの訳）'], ['新改訳2017:甲三（試しの訳）', '新共同訳:（未入力）'],
+      ['新改訳2017:甲四（試しの訳）', '新共同訳:乙四（試しの訳）'], ['新改訳2017:甲五（試しの訳）', '新共同訳:（未入力）'],
+    ];
+    check('#561 2訳目は空の訳名欄から取り込み、比較セットの末尾に入る', lab2 === '' && JSON.stringify(par.store['LUK.2'].set) === '["新改訳2017","新共同訳"]', lab2 + ' ' + JSON.stringify(par.store['LUK.2'].set));
+    check('#561 並列表示：1節＝1ブロック（列カラムなし）、その中に訳ごとの行を訳名の札つきで積み、節が揃い、欠けた節（新共同訳の3・5節）は「（未入力）」の行、スクロールは全体で1本',
+      !par.cols && JSON.stringify(par.blocks) === JSON.stringify([1, 2, 3, 4, 5].map((v) => [String(v), 1, true])) && JSON.stringify(par.heads) === '["新改訳2017","新共同訳"]' && JSON.stringify(par.rows) === JSON.stringify(wantRows) && par.hsc, JSON.stringify([par.cols, par.blocks, par.heads, par.rows, par.hsc]));
+    check('#561 見出しに各訳の取り込み状況（取り込み済み（n節）／まだ）', JSON.stringify(par.st) === JSON.stringify(['新改訳2017取り込み済み（5節）', '新共同訳取り込み済み（3節）']), JSON.stringify(par.st));
+    /* 節の連動：列をまたいで同じ節が目立つ。他の面とも連動 */
+    await page.click(`${MINE} .cmp-vh[data-v="2"]`); await page.waitForTimeout(200);
+    const hl2 = await page.evaluate((M) => ({ m: [...document.querySelectorAll(`${M} .cmp-tr.cmp-vsel`)].map((el) => el.dataset.v + el.dataset.label), t: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-tr.cmp-vsel')].map((el) => el.dataset.v) }), MINE);
+    await page.click(`${MINE} .cmp-mine-t[data-label="新共同訳"][data-v="4"]`); await page.waitForTimeout(200);
+    const hl4 = await page.evaluate((M) => [...document.querySelectorAll(`${M} .cmp-tr.cmp-vsel`)].map((el) => el.dataset.v + el.dataset.label), MINE);
+    check('#561 節番号を押すと節ブロックの全行が目立ち、他の面も連動。ブロック内の行を押しても同じ', JSON.stringify(hl2.m) === '["2新改訳2017","2新共同訳"]' && hl2.t.length && hl2.t.every((v) => v === '2') && JSON.stringify(hl4) === '["4新改訳2017","4新共同訳"]', JSON.stringify([hl2, hl4]));
+    /* 同じ訳名の貼り直しは、その訳の範囲の節だけを置き換える（範囲外の保存分・他の訳はそのまま） */
+    await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('compare_texts_v2')); d['LUK.2'].entries[1].verses['8'] = '乙八（試しの訳）'; localStorage.setItem('compare_texts_v2', JSON.stringify(d)); });
+    await page.click(`${MINE} .cmp-mine-set li[data-label="新共同訳"] [data-mine="edit"]`);
+    const pre = await page.evaluate((M) => ({ lab: document.querySelector(`${M} .cmp-mine-label`).value, ta: document.querySelector(`${M} .cmp-mine-in`).value }), MINE);
+    await page.fill(`${MINE} textarea.cmp-mine-in`, '3 乙三（試しの訳）');
+    await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
+    const rp = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_texts_v2'))['LUK.2'].entries);
+    check('#561 貼り直し：入力欄に訳名と今の本文、取り込むと新共同訳の範囲の節だけ置き換わる（範囲外の8節・新改訳2017はそのまま）',
+      pre.lab === '新共同訳' && pre.ta.startsWith('1 乙一') && JSON.stringify(rp[1].verses) === JSON.stringify({ 3: '乙三（試しの訳）', 8: '乙八（試しの訳）' }) && Object.keys(rp[0].verses).length === 5, JSON.stringify(rp));
+    /* 比較セットの並べ替え・外す・加える・予定の訳名 */
+    await page.click(`${MINE} .cmp-mine-set li[data-label="新共同訳"] [data-mine="up"]`); await page.waitForTimeout(150);
+    const headsUp = await page.$$eval(`${MINE} .cmp-verse[data-v="1"] .cmp-tr-tag`, (els) => els.map((el) => el.textContent));
+    await page.click(`${MINE} .cmp-mine-set li[data-label="新共同訳"] [data-mine="unset"]`); await page.waitForTimeout(150);
+    const un = await page.evaluate((M) => ({ cols: !!document.querySelector(`${M} .cmp-tr-tag`), lab: (document.querySelector(`${M} .cmp-mine-h .cmp-mine-lab`) || {}).textContent, out: [...document.querySelectorAll(`${M} .cmp-mine-out li`)].map((li) => li.dataset.label) }), MINE);
+    await page.click(`${MINE} .cmp-mine-out li[data-label="新共同訳"] [data-mine="addset"]`); await page.waitForTimeout(150);
+    await page.fill(`${MINE} .cmp-mine-addin`, '口語訳');
+    await page.click(`${MINE} [data-mine="plan"]`); await page.waitForTimeout(150);
+    const pl = await page.evaluate((M) => ({ heads: [...document.querySelectorAll(`${M} .cmp-verse[data-v="1"] .cmp-tr-tag`)].map((el) => el.textContent), st: (document.querySelector(`${M} .cmp-mine-set li[data-label="口語訳"] .cmp-mine-st`) || {}).textContent, miss: [...document.querySelectorAll(`${M} .cmp-mine-t[data-label="口語訳"]`)].every((el) => el.textContent === '口語訳（未入力）') }), MINE);
+    check('#561 比較セット：前へ（節ブロック内の行の順が変わる）・外す（1訳表示に戻りセット外に残る）・加える・まだ取り込んでいない訳名は「まだ」で行は「（未入力）」',
+      JSON.stringify(headsUp) === '["新共同訳","新改訳2017"]' && !un.cols && un.lab === '新改訳2017' && JSON.stringify(un.out) === '["新共同訳"]'
+      && JSON.stringify(pl.heads) === '["新改訳2017","新共同訳","口語訳"]' && pl.st === 'まだ' && pl.miss, JSON.stringify([headsUp, un, pl]));
+    /* 1訳の表示への切り替え・削除 */
+    await page.selectOption(`${MINE} .cmp-mine-view`, '新改訳2017'); await page.waitForTimeout(150);
+    const one = await page.evaluate((M) => ({ lab: document.querySelector(`${M} .cmp-mine-h .cmp-mine-lab`).textContent, n: document.querySelector(`${M} .cmp-mine-h .cmp-dict-n`).textContent, rows: [...document.querySelectorAll(`${M} .cmp-mine-t`)].map((el) => el.textContent) }), MINE);
+    check('#561 表示の切り替えで1訳だけの表示（従来の形）にできる', one.lab === '新改訳2017' && one.n === '5／5節' && one.rows.length === 5 && one.rows[0] === '甲一（試しの訳）', JSON.stringify(one));
+    await page.selectOption(`${MINE} .cmp-mine-view`, '\u0001set'); await page.waitForTimeout(150);
+    await page.click(`${MINE} .cmp-mine-set li[data-label="新共同訳"] [data-mine="delete"]`); await page.waitForTimeout(150);
+    const dl = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_texts_v2'))['LUK.2']);
+    check('#561 削除は訳ごと・この箇所の分だけ（新共同訳の範囲外の8節は残り、新改訳2017はそのまま）', JSON.stringify(dl.entries.map((e) => [e.label, Object.keys(e.verses)])) === '[["新改訳2017",["1","2","3","4","5"]],["新共同訳",["8"]]]', JSON.stringify(dl));
+    check('#561 貼った本文はネットワークに送られず、エラーなし', !posted.length && !page.errors.length, posted.join(' ') + page.errors.join(' | '));
+    await ctx.close();
+    /* 旧形式（compare_mytext_v1）の移行：「自分の訳文」として従来通り表示。旧キーは消さない */
+    const V1 = JSON.stringify({ 'LUK.2': { 1: '旧一節（試しの訳）', 3: '旧三節（試しの訳）', 9: '旧九節（試しの訳）' }, 'ROM.1': { 2: '別章（試しの訳）' } });
+    const mg = await open(PC, '/prep/compare?ref=LUK.2.1-5', { storage: { compare_config_v1: JSON.stringify({ panes: ['text', 'mine'] }), compare_mytext_v1: V1 } });
+    await mg.page.waitForSelector(`${MINE} .cmp-mine-t`, { timeout: 10000 });
+    const mv = await mg.page.evaluate((M) => ({
+      lab: document.querySelector(`${M} .cmp-mine-h .cmp-mine-lab`).textContent, n: document.querySelector(`${M} .cmp-mine-h .cmp-dict-n`).textContent,
+      rows: [...document.querySelectorAll(`${M} .cmp-mine-t`)].map((el) => el.querySelector('.cmp-missing') ? null : el.textContent),
+      v2: JSON.parse(localStorage.getItem('compare_texts_v2')), v1: localStorage.getItem('compare_mytext_v1'),
+    }), MINE);
+    check('#561 v1 の移行：「自分の訳文」として従来通り表示（1・3節、他は「（未入力）」）', mv.lab === '自分の訳文' && mv.n === '2／5節' && JSON.stringify(mv.rows) === JSON.stringify(['旧一節（試しの訳）', null, '旧三節（試しの訳）', null, null]), JSON.stringify(mv));
+    check('#561 v1 の移行：範囲外の節・他の章も失わずに v2 へ写り、旧キーは残る', JSON.stringify(mv.v2) === JSON.stringify({ 'LUK.2': { entries: [{ label: '自分の訳文', verses: { 1: '旧一節（試しの訳）', 3: '旧三節（試しの訳）', 9: '旧九節（試しの訳）' } }], set: ['自分の訳文'] }, 'ROM.1': { entries: [{ label: '自分の訳文', verses: { 2: '別章（試しの訳）' } }], set: ['自分の訳文'] } }) && mv.v1 === V1 && !mg.page.errors.length, JSON.stringify(mv.v2) + mg.page.errors.join('|'));
+    await mg.ctx.close();
+    /* モバイル幅：PC と同じく節ブロックの中に行を積む形のまま（横スクロールなし）、連動も効く */
+    const V2 = JSON.stringify({ 'LUK.2': { entries: [{ label: '新改訳2017', verses: { 1: '甲一（試しの訳）', 2: '甲二（試しの訳）', 3: '甲三（試しの訳）', 4: '甲四（試しの訳）', 5: '甲五（試しの訳）' } }, { label: '新共同訳', verses: { 1: '乙一（試しの訳）', 2: '乙二（試しの訳）', 4: '乙四（試しの訳）' } }], set: ['新改訳2017', '新共同訳'] } });
+    const mb = await open(SP, '/prep/compare?ref=LUK.2.1-5', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'text', split: true, lower: 'mine', tr: 'JA1955' } }), compare_texts_v2: V2 } });
+    await mb.page.click(`${MINE} .cmp-vh[data-v="3"]`); await mb.page.waitForTimeout(200);
+    const ms = await mb.page.evaluate((M) => {
+      const b = document.querySelector(`${M} .cmp-body`);
+      return {
+        cols: !!b.querySelector('.cmp-cols'), secs: b.querySelectorAll('.cmp-verse').length,
+        v3: [...b.querySelectorAll('.cmp-verse[data-v="3"] .cmp-tr')].map((el) => el.textContent),
+        hsc: b.scrollWidth <= b.clientWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth,
+        sel: [...b.querySelectorAll('.cmp-tr.cmp-vsel')].map((el) => el.dataset.v),
+      };
+    }, MINE);
+    check('#561 モバイル幅：行の積み重ねのまま読める（訳名の札つき、横スクロールなし）、節の連動も効く', !ms.cols && ms.secs === 5 && JSON.stringify(ms.v3) === '["新改訳2017甲三（試しの訳）","新共同訳（未入力）"]' && ms.hsc && JSON.stringify(ms.sel) === '["3","3"]' && !mb.page.errors.length, JSON.stringify(ms) + mb.page.errors.join('|'));
+    await mb.ctx.close();
   }
 
   /* ───── #551：構文パターンの分布 ───── */
