@@ -1,0 +1,358 @@
+// moreskosh 訳文比較（拡張 v2）— ページに注入するパネル
+// Shadow DOM の中に UI を作るので、閲覧中のサイトの CSS とは互いに影響しない。
+// 画面は「箇所選択／取り込み／比較並列表示」の3つ。この版（#563）は箇所選択と、比較表示の枠（ギリシャ語の行）まで。
+// 取り込みと保存は #564、/prep 連携と書き出しは #565。
+(() => {
+  "use strict";
+  if (window.__gva2Loaded) return; // 二重注入の防止
+  window.__gva2Loaded = true;
+
+  const R = globalThis.GVA2Ref;
+  const V = globalThis.GVA2View;
+  const { BOOK_ORDER, BOOK_SHORT_JA, BOOK_NAME_JA, CHAPTERS } = R;
+  const esc = V.esc;
+
+  const UI_KEY = "gva2_ui";
+  const PANEL_W = 400;
+  const DEFAULT_UI = { visible: true, collapsed: false, left: null, top: null, ref: { book: "MAT", chapter: 1, verse: 1 } };
+
+  let ui = { ...DEFAULT_UI };
+  let host = null, els = null;
+  let cur = null;          // 表示中の箇所 { book, chapter, verse }
+  let curChapter = null;   // 表示中の章のデータ（pickChapter の形）
+  let selVerse = null;     // 選んだ節（節ブロックのハイライト）
+  let openWord = null;     // 詳細を出している語 "節:語順"
+  let entries = [];        // 訳の行（#564 で保存データから入れる。この版では常に空）
+  let lastUrlKey = "";
+  let pollTimer = null;
+  let showGen = 0;
+
+  const alive = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; } };
+  let saveTimer = null;
+  function saveUi() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { if (alive()) chrome.storage.local.set({ [UI_KEY]: ui }).catch(() => {}); }, 200);
+  }
+
+  // ── 章データ（background 経由で取得し、章ごとにメモリに持つ） ──
+  const chapterCache = new Map();
+  function loadChapter(book, chapter) {
+    const key = `${book}.${chapter}`;
+    if (!chapterCache.has(key)) {
+      const p = chrome.runtime.sendMessage({ type: "gva2:getChapter", book, chapter }).then((res) => {
+        if (!res || !res.ok) throw new Error((res && res.error) || "データを読み込めませんでした");
+        return res.data;
+      });
+      p.catch(() => chapterCache.delete(key));
+      chapterCache.set(key, p);
+    }
+    return chapterCache.get(key);
+  }
+
+  // ── 見た目 ──
+  const CSS = `
+:host { all: initial; }
+.panel { position: fixed; z-index: 2147483646; width: ${PANEL_W}px; max-width: calc(100vw - 16px); max-height: calc(100vh - 32px);
+  display: flex; flex-direction: column; background: #fff; color: #222; border: 1px solid #d6d3cc; border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.18); font: 14px/1.6 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.panel[hidden] { display: none; }
+.hd { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-bottom: 1px solid #e6e3dc; cursor: move; user-select: none; background: #f7f6f2; border-radius: 8px 8px 0 0; }
+.panel.is-collapsed .hd { border-bottom: none; border-radius: 8px; }
+.hd button { font: inherit; border: 1px solid transparent; background: none; color: #444; border-radius: 4px; cursor: pointer; padding: 0 6px; min-width: 26px; height: 26px; }
+.hd button:hover { border-color: #ccc; background: #fff; }
+.grip { flex: 1 1 auto; align-self: stretch; min-width: 24px; }
+.ttl { flex: 0 1 auto; text-align: left; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; border-bottom: 1px solid #e6e3dc; font-size: 13px; }
+.pick[hidden] { display: none; }
+.pick select, .pick button { font: inherit; font-size: 13px; }
+.bd { overflow-y: auto; padding: 4px 10px 12px; flex: 1 1 auto; min-height: 0; }
+.panel.is-collapsed .bd, .panel.is-collapsed .pick { display: none; }
+.msg { margin: 8px 0; color: #666; font-size: 13px; }
+.msg.err { color: #a33; }
+.blk { display: grid; grid-template-columns: 2.2em 1fr; gap: 0 6px; padding: 6px 0; border-bottom: 1px solid #eeebe4; }
+.vh { font: inherit; font-size: 12px; color: #777; background: none; border: none; border-radius: 4px; cursor: pointer; align-self: start; padding: 2px 0; text-align: right; }
+.blk.is-sel .vh { color: #7a4b00; font-weight: 700; background: #fbefd5; }
+.blk.is-sel .rows { background: #fdf8ec; }
+.rows { display: flex; flex-direction: column; gap: 2px; border-radius: 4px; }
+.row { padding: 2px 4px; }
+.tag { display: inline-block; font-size: 11px; color: #888; margin-right: 6px; vertical-align: 1px; }
+.gk { font-family: "Gentium Plus", "SBL Greek", "Noto Serif", "Times New Roman", serif; font-size: 16px; }
+.w { cursor: pointer; border-radius: 3px; }
+.w:hover { background: #eef3f8; }
+.w.is-open { background: #dbe8f5; outline: 1px solid #9bb8d6; }
+.wd { margin: 2px 4px 2px; padding: 3px 6px; font-size: 13px; background: #f3f6f9; border-radius: 4px; white-space: nowrap; overflow-x: auto; }
+.wd .gk { font-size: 14px; }
+.wd-w { font-weight: 600; margin-right: 8px; }
+.wd-k { font-size: 11px; color: #888; margin: 0 3px 0 8px; }
+.miss { color: #999; font-size: 12px; }
+`;
+
+  function refTitle(ref) { return `${BOOK_SHORT_JA[ref.book] || ref.book} ${ref.chapter}:${ref.verse}`; }
+
+  function buildUi() {
+    const panel = document.createElement("div");
+    panel.className = "panel";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "moreskosh 訳文比較");
+    panel.innerHTML = `
+<div class="hd">
+  <button type="button" class="ttl" data-act="pick" aria-haspopup="true" aria-expanded="false" title="書・章・節を選ぶ">…</button>
+  <span class="grip" aria-hidden="true" title="ドラッグで移動"></span>
+  <button type="button" data-act="prev" aria-label="前の節" title="前の節">◀</button>
+  <button type="button" data-act="next" aria-label="次の節" title="次の節">▶</button>
+  <button type="button" data-act="collapse" aria-label="折りたたむ" title="折りたたむ">–</button>
+  <button type="button" data-act="close" aria-label="閉じる" title="閉じる（Alt+Shift+G で再表示）">✕</button>
+</div>
+<div class="pick" hidden>
+  <select class="p-book" aria-label="書">${BOOK_ORDER.map((b) => `<option value="${b}">${esc(BOOK_NAME_JA[b])}</option>`).join("")}</select>
+  <select class="p-ch" aria-label="章"></select><span>章</span>
+  <select class="p-v" aria-label="節"></select><span>節</span>
+  <button type="button" data-act="go">移動</button>
+</div>
+<div class="bd" tabindex="-1"></div>`;
+    return panel;
+  }
+
+  function q(sel) { return host.shadowRoot.querySelector(sel); }
+
+  function mount() {
+    if (host) return;
+    host = document.createElement("div");
+    host.id = "gva2-root";
+    const shadow = host.attachShadow({ mode: "open" });
+    try {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(CSS);
+      shadow.adoptedStyleSheets = [sheet];
+    } catch (e) {
+      const style = document.createElement("style");
+      style.textContent = CSS;
+      shadow.append(style);
+    }
+    shadow.append(buildUi());
+    document.documentElement.append(host);
+    els = { panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
+    // サイト側のショートカットキーが、パネル操作中に反応しないようにする
+    ["keydown", "keyup", "keypress"].forEach((t) => host.addEventListener(t, (e) => e.stopPropagation()));
+    els.panel.addEventListener("click", onClick);
+    els.panel.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".w")) { e.preventDefault(); onWord(e.target.closest(".w")); } });
+    els.pBook.addEventListener("change", () => fillPicker(els.pBook.value, 1, 1));
+    els.pCh.addEventListener("change", () => fillPicker(els.pBook.value, Number(els.pCh.value), 1));
+    setupDrag();
+    window.addEventListener("resize", applyPos);
+    applyUi();
+  }
+
+  // ── 位置・開閉 ──
+  function applyPos() {
+    if (!els) return;
+    const w = els.panel.offsetWidth || PANEL_W;
+    const h = els.panel.offsetHeight || 40;
+    let left = ui.left == null ? window.innerWidth - w - 16 : ui.left;
+    let top = ui.top == null ? 16 : ui.top;
+    left = Math.max(8, Math.min(left, window.innerWidth - Math.min(w, 120)));
+    top = Math.max(8, Math.min(top, window.innerHeight - Math.min(h, 40)));
+    els.panel.style.left = `${left}px`;
+    els.panel.style.top = `${top}px`;
+  }
+  function applyUi() {
+    els.panel.hidden = !ui.visible;
+    els.panel.classList.toggle("is-collapsed", !!ui.collapsed);
+    const cb = els.panel.querySelector('[data-act="collapse"]');
+    cb.textContent = ui.collapsed ? "+" : "–";
+    cb.setAttribute("aria-label", ui.collapsed ? "広げる" : "折りたたむ");
+    cb.title = cb.getAttribute("aria-label");
+    applyPos();
+  }
+  function setupDrag() {
+    const hd = els.panel.querySelector(".hd");
+    let start = null;
+    hd.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest("button")) return;
+      const r = els.panel.getBoundingClientRect();
+      start = { x: e.clientX, y: e.clientY, left: r.left, top: r.top };
+      hd.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    hd.addEventListener("pointermove", (e) => {
+      if (!start) return;
+      ui.left = start.left + e.clientX - start.x;
+      ui.top = start.top + e.clientY - start.y;
+      applyPos();
+    });
+    const end = () => { if (start) { start = null; saveUi(); } };
+    hd.addEventListener("pointerup", end);
+    hd.addEventListener("pointercancel", end);
+  }
+  function setVisible(v) {
+    ui.visible = v;
+    if (v && !host) mount();
+    if (els) applyUi();
+    if (v) { startPolling(); checkUrl(true); if (!cur) showRef(ui.ref.book, ui.ref.chapter, ui.ref.verse); }
+    else stopPolling();
+    saveUi();
+  }
+
+  // ── 表示 ──
+  function setMessage(text, err) {
+    els.bd.innerHTML = `<p class="msg${err ? " err" : ""}" role="${err ? "alert" : "status"}">${esc(text)}</p>`;
+  }
+  async function showRef(book, chapter, verse) {
+    if (!CHAPTERS[book] || chapter < 1 || chapter > CHAPTERS[book]) return;
+    const gen = ++showGen;
+    const prevKey = cur ? `${cur.book}.${cur.chapter}` : "";
+    cur = { book, chapter, verse };
+    ui.ref = { ...cur };
+    saveUi();
+    els.ttl.textContent = refTitle(cur);
+    if (prevKey !== `${book}.${chapter}`) { curChapter = null; selVerse = null; openWord = null; setMessage("読み込み中…"); }
+    try {
+      const ch = await loadChapter(book, chapter);
+      if (gen !== showGen) return;
+      curChapter = ch;
+      if (!ch.verses.includes(verse)) {
+        // 範囲外の節は、章の最初／最後の節に寄せる
+        cur.verse = verse > ch.verses[ch.verses.length - 1] ? ch.verses[ch.verses.length - 1] : ch.verses[0];
+        ui.ref = { ...cur };
+        els.ttl.textContent = refTitle(cur);
+      }
+      if (openWord && Number(openWord.split(":")[0]) < cur.verse) openWord = null;
+      render(false); // 節が変わったら範囲の先頭（その節）から見せる
+      if (!els.pick.hidden) fillPicker(cur.book, cur.chapter, cur.verse);
+    } catch (e) {
+      if (gen !== showGen) return;
+      curChapter = null;
+      setMessage(`${refTitle(cur)} のギリシャ語本文を取得できませんでした（${String((e && e.message) || e)}）。接続を確かめて、もう一度開いてください。`, true);
+    }
+  }
+  function render(keepScroll = true) {
+    const st = keepScroll ? els.bd.scrollTop : 0;
+    els.bd.innerHTML = V.compareHtml(curChapter, cur.verse, entries);
+    applySel();
+    if (openWord) {
+      const [v, i] = openWord.split(":").map(Number);
+      const tok = (curChapter.byVerse[v] || []).find((t) => t.tokenIndex === i);
+      const w = els.bd.querySelector(`.w[data-v="${v}"][data-i="${i}"]`);
+      if (tok && w) { w.classList.add("is-open"); w.closest(".row").insertAdjacentHTML("afterend", V.wordDetailHtml(tok)); }
+      else openWord = null;
+    }
+    els.bd.scrollTop = st;
+  }
+  function applySel() {
+    els.bd.querySelectorAll(".blk").forEach((b) => b.classList.toggle("is-sel", Number(b.dataset.v) === selVerse));
+  }
+  function onWord(w) {
+    const key = `${w.dataset.v}:${w.dataset.i}`;
+    openWord = openWord === key ? null : key;
+    render(true);
+  }
+
+  // ── 節の移動（章・書またぎ） ──
+  async function step(dir) {
+    if (!cur) return;
+    const ch = curChapter || await loadChapter(cur.book, cur.chapter).catch(() => null);
+    if (ch) {
+      const i = ch.verses.indexOf(cur.verse);
+      const j = i + dir;
+      if (i >= 0 && j >= 0 && j < ch.verses.length) { showRef(cur.book, cur.chapter, ch.verses[j]); return; }
+    }
+    let b = cur.book, c = cur.chapter + dir;
+    if (c < 1 || c > CHAPTERS[b]) {
+      const bi = BOOK_ORDER.indexOf(b) + dir;
+      if (bi < 0 || bi >= BOOK_ORDER.length) return; // 新約の先頭・末尾
+      b = BOOK_ORDER[bi];
+      c = dir > 0 ? 1 : CHAPTERS[b];
+    }
+    if (dir > 0) { showRef(b, c, 1); return; }
+    try {
+      const pc = await loadChapter(b, c);
+      showRef(b, c, pc.verses[pc.verses.length - 1]);
+    } catch (e) {
+      showRef(b, c, 1); // 取得失敗はエラー表示にまかせる
+    }
+  }
+
+  // ── 箇所ピッカー ──
+  async function fillPicker(book, chapter, verse) {
+    els.pBook.value = book;
+    els.pCh.innerHTML = Array.from({ length: CHAPTERS[book] }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
+    els.pCh.value = String(chapter);
+    els.pV.innerHTML = "";
+    els.pV.disabled = true;
+    try {
+      const ch = await loadChapter(book, chapter);
+      if (els.pBook.value !== book || els.pCh.value !== String(chapter)) return;
+      els.pV.innerHTML = ch.verses.map((v) => `<option value="${v}">${v}</option>`).join("");
+      els.pV.value = String(ch.verses.includes(verse) ? verse : ch.verses[0]);
+      els.pV.disabled = false;
+    } catch (e) {
+      els.pV.innerHTML = '<option value="1">1</option>';
+      els.pV.disabled = false;
+    }
+  }
+  function togglePicker(open) {
+    els.pick.hidden = !open;
+    els.ttl.setAttribute("aria-expanded", String(open));
+    if (open && cur) fillPicker(cur.book, cur.chapter, cur.verse);
+  }
+
+  function onClick(e) {
+    const a = e.target.closest("[data-act]");
+    if (a) {
+      const act = a.dataset.act;
+      if (act === "pick") togglePicker(els.pick.hidden);
+      else if (act === "prev") step(-1);
+      else if (act === "next") step(1);
+      else if (act === "collapse") { ui.collapsed = !ui.collapsed; applyUi(); saveUi(); }
+      else if (act === "close") setVisible(false);
+      else if (act === "go") {
+        togglePicker(false);
+        showRef(els.pBook.value, Number(els.pCh.value), Number(els.pV.value) || 1);
+      }
+      return;
+    }
+    const w = e.target.closest(".w");
+    if (w) { onWord(w); return; }
+    const vh = e.target.closest(".vh");
+    if (vh) {
+      const v = Number(vh.dataset.v);
+      selVerse = selVerse === v ? null : v;
+      applySel();
+    }
+  }
+
+  // ── ページとの同期（SPA の URL 変更も検知。v1 の考え方を流用） ──
+  function checkUrl(force) {
+    if (!els) return;
+    if (!alive()) { stopPolling(); setMessage("拡張機能が更新されました。ページを再読み込みしてください。", true); return; }
+    const ref = R.parsePageUrl(location.href);
+    if (!ref) return;
+    const key = `${ref.book}.${ref.chapter}.${ref.verse}`;
+    if (!force && key === lastUrlKey) return; // 同じ箇所なら動かさない（◀▶ で動かした位置を保つ）
+    lastUrlKey = key;
+    showRef(ref.book, ref.chapter, ref.verse);
+  }
+  function onNav() { checkUrl(false); }
+  function startPolling() {
+    stopPolling();
+    pollTimer = setInterval(() => { if (!document.hidden) checkUrl(false); }, 600);
+    window.addEventListener("popstate", onNav);
+    window.addEventListener("hashchange", onNav);
+  }
+  function stopPolling() {
+    clearInterval(pollTimer); pollTimer = null;
+    window.removeEventListener("popstate", onNav);
+    window.removeEventListener("hashchange", onNav);
+  }
+
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (msg && msg.type === "gva2:toggle") setVisible(!(ui.visible && host));
+  });
+
+  // ── 起動 ──
+  chrome.storage.local.get(UI_KEY).then((got) => {
+    const saved = got && got[UI_KEY];
+    if (saved && typeof saved === "object") ui = { ...DEFAULT_UI, ...saved, ref: { ...DEFAULT_UI.ref, ...(saved.ref || {}) } };
+    if (ui.visible) setVisible(true);
+  }).catch(() => {});
+})();
