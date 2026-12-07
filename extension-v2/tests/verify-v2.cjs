@@ -80,6 +80,8 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('https://prs.app/ja/bible/luk.2.jdb');
   const P = '#gva2-root .panel';
+  /* #570：パネルは選択画面から始まるので、単独表示（読む画面）へ進めてから確かめる */
+  const toRead = (pg) => pg.evaluate(() => { const b = document.querySelector('#gva2-root').shadowRoot.querySelector('[data-act="read"]'); if (b) b.click(); });
   const ttl = () => page.locator(`${P} .ttl`).textContent();
   /* タイトルは章データの到着前に切り替わるので、ブロックか、エラーの一文が出るまで待つ */
   const waitTitle = (t) => page.waitForFunction((t) => { const h = document.querySelector('#gva2-root'); const r = h && h.shadowRoot; const el = r && r.querySelector('.ttl'); return el && el.textContent === t && (r.querySelector('.blk') || r.querySelector('.msg.err')); }, t, { timeout: 15000 });
@@ -93,6 +95,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   /* 1. パネルが開く・URL から同期 */
   await waitTitle('ルカ 2:1');
   await page.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
+  await toRead(page);
   const shell = await page.evaluate(() => {
     const h = document.querySelector('#gva2-root');
     const p = h.shadowRoot.querySelector('.panel');
@@ -179,6 +182,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   await page.evaluate(() => history.pushState(null, '', '/ja/bible/luk.2.jdb'));
   await waitTitle('ルカ 2:1');
   await page.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
+  await toRead(page);
 
   /* 8. 折りたたみ・ドラッグ・閉じる・開閉（ツールバーアイコン相当）・記憶 */
   await page.locator(`${P} [data-act="collapse"]`).click();
@@ -201,9 +205,11 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   await page.waitForTimeout(400);
   const reopened = await page.locator(P).isVisible();
   check('✕で閉じ（閉じた状態を記憶）、ツールバーアイコン／Alt+Shift+G と同じ開閉処理で再び開く', closed && st2 === false && reopened, `${closed} ${st2} ${reopened}`);
+  await toRead(page); // 開き直すと選択画面から始まる（#570）
   const p2 = await ctx.newPage();
   await p2.goto('https://prs.app/ja/bible/luk.2.jdb');
   await p2.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelectorAll('.blk').length > 0; }, null, { timeout: 15000 });
+  await toRead(p2);
   const box2 = await p2.locator(P).boundingBox();
   check('別のタブで開いても、記憶した位置で出る', Math.abs(box2.x - moved.x) < 3 && Math.abs(box2.y - moved.y) < 3, JSON.stringify(box2));
   await p2.close();
@@ -274,6 +280,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     pg.on('pageerror', (e) => pg.errs.push(e.message));
     await pg.goto(FIX[k].url);
     await pg.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelectorAll('.blk').length > 0; }, null, { timeout: 20000 });
+    await toRead(pg);
     return pg;
   };
   const title = (pg) => pg.locator(`${P} .ttl`).textContent();
@@ -319,6 +326,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     const pg = await ctx.newPage();
     await pg.goto('https://moreskosh.pages.dev/LUK/2/4');
     await pg.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelectorAll('.blk').length > 0; }, null, { timeout: 20000 });
+    await toRead(pg);
     const hid = await pg.evaluate(() => document.querySelector('#gva2-root').shadowRoot.querySelector('[data-act="sync"]').hidden);
     check('moreskosh のページ（/LUK/2/4）では箇所は読むが、節の同期のボタンは出さない', hid && (await title(pg)) === 'ルカ 2:4', `${hid} ${await title(pg)}`);
     await pg.close();
@@ -333,6 +341,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     pg.on('pageerror', (e) => pg.errs.push(e.message));
     await pg.goto(FIX.prs.url);
     await pg.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelectorAll('.blk').length > 0; }, null, { timeout: 20000 });
+    await toRead(pg);
     await pg.waitForTimeout(900);
     const dockState = () => pg.evaluate(() => {
       const p = document.querySelector('#gva2-root').shadowRoot.querySelector('.panel');
@@ -366,10 +375,12 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     /* 再読み込み・別タブで復元 */
     await pg.reload();
     await pg.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelectorAll('.blk').length > 0; }, null, { timeout: 20000 });
+    await toRead(pg);
     await pg.waitForTimeout(700);
     const d3 = await dockState();
     const pg2 = await ctx.newPage(); await pg2.goto(FIX.prs.url);
     await pg2.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelectorAll('.blk').length > 0; }, null, { timeout: 20000 });
+    await toRead(pg2);
     const w2 = await pg2.evaluate(() => Math.round(document.querySelector('#gva2-root').shadowRoot.querySelector('.panel').getBoundingClientRect().width));
     await pg2.close();
     check('再読み込みでも、別のタブでも、ドック表示と幅（480px）が復元される', d3.docked && Math.abs(d3.w - 480) <= 3 && Math.abs(w2 - 480) <= 3, `${d3.docked} ${d3.w} ${w2}`);
@@ -379,6 +390,86 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     check('✕で閉じると、ページの余白・幅の指定は元に戻る', cl.m === '' && cl.mw === '' && !/max-width/.test(cl.hd), JSON.stringify(cl));
     check('ドックの確認でページ側にエラーなし', !pg.errs.length, pg.errs.join(' | '));
     await pg.close();
+  }
+
+  /* 12（#570）. 選択画面（hub）と bible.com の比較への行き先 */
+  {
+    const R2 = '#gva2-root';
+    const openHub = async (k, ui) => {
+      await sw.evaluate((u) => chrome.storage.local.set({ gva2_ui: u }), ui);
+      const pg = await ctx.newPage();
+      pg.errs = [];
+      pg.on('pageerror', (e) => pg.errs.push(e.message));
+      await pg.goto(FIX[k].url);
+      await pg.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelector('.hub-ref') && h.shadowRoot.querySelector('.hub-ref').textContent; }, null, { timeout: 20000 });
+      return pg;
+    };
+    const vis = (pg, sel) => pg.evaluate((q) => { const el = document.querySelector('#gva2-root').shadowRoot.querySelector(q); if (!el) return null; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }, sel);
+    const hrefs = (pg) => pg.evaluate(() => Object.fromEntries([...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.hub [data-link]')].map((a) => [a.dataset.link, a.getAttribute('href')])));
+    const BCV = 'https://www.bible.com/ja/bible/compare/LUK.2.1';
+    const BCP = 'https://www.bible.com/ja/bible/1820/LUK.2.' + encodeURIComponent('口語訳') + '?parallel=1819';
+
+    const yv = await openHub('yv', { dock: false, visible: true, ref: { book: 'JHN', chapter: 3, verse: 16 } });
+    const h1 = await yv.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { ref: r.querySelector('.hub-ref').textContent, title: r.querySelector('.ttl').textContent, pick: !r.querySelector('.pick').hidden, buttons: [...r.querySelectorAll('.hub .dest')].map((e) => e.firstChild.textContent.trim()) }; });
+    check('パネルを開くと、まず選択画面が出る（読む画面の本文は隠れている）。箇所はページの URL から自動で入り（ルカ 2:1）、箇所の選択も出ている', h1.ref === 'ルカ 2:1' && h1.title === 'ルカ 2:1' && h1.pick && (await vis(yv, '.hub')) && !(await vis(yv, '.bd')), JSON.stringify(h1));
+    check('bible.com の選択画面に、行き先が4つ（単独表示・1節で比較・章を並べて比較・/prep で開く）', JSON.stringify(h1.buttons) === JSON.stringify(['単独表示', '1節で比較', '章を並べて比較', '/prep で開く']), JSON.stringify(h1.buttons));
+    const l1 = await hrefs(yv);
+    check('1節で比較／章を並べて比較／/prep のリンクの URL（bible.com の実物で確認した形）', l1.verse === BCV && l1.par === BCP && l1.prep === 'https://moreskosh.pages.dev/prep/compare?ref=LUK.2.1', JSON.stringify(l1));
+    const tgt = await yv.evaluate(() => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.hub [data-link]')].map((a) => a.target + ':' + a.rel));
+    check('3つのリンクはどれも新しいタブ（noopener）で開く', tgt.every((t) => t.startsWith('_blank:') && /noopener/.test(t)), tgt.join(' '));
+    /* 実際にクリックして新しいタブで開く */
+    const [o1] = await Promise.all([ctx.waitForEvent('page', { timeout: 15000 }), yv.locator(`${R2} .hub [data-link="verse"]`).click()]);
+    const o1u = o1.url(); await o1.close();
+    check('「1節で比較」を押すと、新しいタブでそのURLが開き、元のタブはそのまま', o1u === BCV && yv.url().startsWith('https://www.bible.com/bible/1819/'), o1u);
+    /* 訳の組の選択：変えるとリンクが追従し、組は記憶される */
+    await yv.locator(`${R2} .par-a`).selectOption('1819'); await yv.locator(`${R2} .par-b`).selectOption('83');
+    await yv.waitForTimeout(500);
+    const l2 = (await hrefs(yv)).par;
+    const stored = await sw.evaluate(async () => (await chrome.storage.local.get('gva2_ui')).gva2_ui.par);
+    check('訳の組（新共同訳と リビングバイブル）を選ぶと「章を並べて比較」のURLが追従し、組が保存される', l2 === 'https://www.bible.com/ja/bible/1819/LUK.2.' + encodeURIComponent('新共同訳') + '?parallel=83' && stored.a === 1819 && stored.b === 83, `${l2} ${JSON.stringify(stored)}`);
+    await yv.locator(`${R2} .par-b`).selectOption('1819');
+    const same = await yv.evaluate(() => { const a = document.querySelector('#gva2-root').shadowRoot.querySelector('.hub [data-link="par"]'); return { href: a.getAttribute('href'), dis: a.getAttribute('aria-disabled') }; });
+    check('左右が同じ訳のときは、並行表示のリンクを無効にする', same.href === null && same.dis === 'true', JSON.stringify(same));
+    await yv.locator(`${R2} .par-a`).selectOption('1820'); await yv.locator(`${R2} .par-b`).selectOption('1819');
+    /* 単独表示へ → 戻る → 各画面の行き先 */
+    await yv.locator(`${R2} .hub [data-act="read"]`).click();
+    await yv.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
+    const rd = await yv.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { navs: [...r.querySelectorAll('.nav > *')].map((e) => e.textContent.trim()), verse: r.querySelector('.nav [data-link="verse"]').getAttribute('href'), par: r.querySelector('.nav [data-link="par"]').getAttribute('href') }; });
+    check('単独表示（ギリシャ語）が1回の操作で開き、その中に「← 選択」「1節で比較」「章を並べて比較」が常にある', (await vis(yv, '.bd')) && !(await vis(yv, '.hub')) && JSON.stringify(rd.navs) === JSON.stringify(['← 選択', '1節で比較', '章を並べて比較']) && rd.verse === BCV && rd.par === BCP, JSON.stringify(rd));
+    await yv.locator(`${R2} [data-act="next"]`).click();
+    await yv.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.ttl').textContent === 'ルカ 2:2', null, { timeout: 5000 });
+    const rd2 = await yv.evaluate(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.nav [data-link="verse"]').getAttribute('href'));
+    check('節を動かすと、読む画面の「1節で比較」も新しい節（ルカ 2:2）に追従する', rd2 === 'https://www.bible.com/ja/bible/compare/LUK.2.2', rd2);
+    const [o2] = await Promise.all([ctx.waitForEvent('page', { timeout: 15000 }), yv.locator(`${R2} .nav [data-link="par"]`).click()]);
+    const o2u = o2.url(); await o2.close();
+    check('読む画面から「章を並べて比較」を押すと、新しいタブで並行表示のURLが開く', o2u === BCP, o2u);
+    await yv.locator(`${R2} .nav [data-act="hub"]`).click();
+    check('「← 選択」で選択画面に戻る（1回の操作）', (await vis(yv, '.hub')) && !(await vis(yv, '.bd')) && (await yv.locator(`${R2} .hub-ref`).textContent()) === 'ルカ 2:2', '');
+    /* 読む画面で閉じても、開き直すと選択画面から */
+    await yv.locator(`${R2} .hub [data-act="read"]`).click();
+    await yv.locator(`${R2} [data-act="close"]`).click();
+    await sw.evaluate(async () => { const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true }); await toggle(t); });
+    await yv.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && !h.shadowRoot.querySelector('.panel').hidden; }, null, { timeout: 10000 });
+    check('読む画面で閉じても、開き直すと選択画面から始まる', (await vis(yv, '.hub')) && !(await vis(yv, '.bd')), '');
+    check('選択画面でもページの URL から自動読み込みした箇所で、箇所の選択（移動）が使える', await (async () => {
+      await yv.locator(`${R2} .p-book`).selectOption('ROM'); await yv.locator(`${R2} .p-ch`).selectOption('8');
+      await yv.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.p-v').options.length > 20, null, { timeout: 15000 });
+      await yv.locator(`${R2} .p-v`).selectOption('28'); await yv.locator(`${R2} [data-act="go"]`).click();
+      await yv.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.hub-ref').textContent === 'ローマ 8:28', null, { timeout: 10000 });
+      return (await hrefs(yv)).verse === 'https://www.bible.com/ja/bible/compare/ROM.8.28' && (await vis(yv, '.hub'));
+    })(), '');
+    check('選択画面の確認でページ側にエラーなし', !yv.errs.length, yv.errs.join(' | '));
+    await yv.close();
+
+    /* bible.com 以外（PRS・BibleGateway）では、比較の行き先は出ない */
+    for (const k of ['prs', 'bg']) {
+      const pg = await openHub(k, { dock: false, visible: true });
+      const o = await pg.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { dests: [...r.querySelectorAll('.hub .dest')].map((e) => e.firstChild.textContent.trim()), links: r.querySelectorAll('[data-link="verse"],[data-link="par"]').length, par: !!r.querySelector('.par') }; });
+      check(`bible.com 以外（${k === 'prs' ? 'PRS' : 'BibleGateway'}）では「1節で比較」「章を並べて比較」が出ない（単独表示と /prep だけ）`, JSON.stringify(o.dests) === JSON.stringify(['単独表示', '/prep で開く']) && o.links === 0 && !o.par, JSON.stringify(o));
+      await pg.close();
+    }
+    const mk = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
+    check('bible.com へはリンクを作るだけ：content.js に fetch／XMLHttpRequest／sendBeacon が無い', !/\b(fetch|XMLHttpRequest|sendBeacon)\s*\(/.test(mk), '');
   }
 
   if (timings.length) {

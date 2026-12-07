@@ -19,10 +19,22 @@
   const CREDIT = "ギリシャ語テキスト：SBL Greek New Testament (SBLGNT)、CC BY 4.0。形態・解析データ：MACULA Greek Linguistic Datasets（© Biblica, Inc.）、CC BY 4.0。出典の詳細は moreskosh リポジトリの docs/DATA_LICENSE.md。";
   const PANEL_NAME = "moreskosh ギリシャ語並列パネル";
   const PANEL_W = 400;
+  // bible.com の比較への行き先（URL の組み立てとリンクだけ。bible.com の本文は読まない・取得しない）。
+  // 版 ID と URL の形は 2026-12-07 に bible.com の実物で確認：/ja/bible/compare/LUK.2.7（固定一覧）、
+  // /ja/bible/1820/LUK.2.口語訳?parallel=1819（並行表示）。日本語の版一覧に新改訳第3版は無いため候補に入れない
+  const BC_BASE = "https://www.bible.com/ja/bible";
+  const BC_VERSIONS = [
+    { id: 1819, slug: "新共同訳", name: "新共同訳" },
+    { id: 1820, slug: "口語訳", name: "口語訳" },
+    { id: 83, slug: "JCB", name: "リビングバイブル" }
+  ];
+  const BC_DEFAULT_PAR = { a: 1820, b: 1819 };
   const DOCK_MIN = 280;
   // dock＝右端に固定してページ本体を左へ押し縮める（既定）／ false＝ページに重ねて浮かべる。sync＝サイトと節を同期する
-  const DEFAULT_UI = { visible: true, collapsed: false, dock: true, dockWidth: 420, sync: true, left: null, top: null, ref: { book: "MAT", chapter: 1, verse: 1 } };
+  const DEFAULT_UI = { visible: true, collapsed: false, dock: true, dockWidth: 420, sync: true, par: { ...BC_DEFAULT_PAR }, left: null, top: null, ref: { book: "MAT", chapter: 1, verse: 1 } };
   const SITE = S.siteOf(location.hostname);
+  const ON_BC = SITE === "yv"; // bible.com の上でだけ、比較への行き先を出す
+  let view = "hub";        // 開くたびに選択画面（hub）から始める。read＝単独表示
 
   let ui = { ...DEFAULT_UI };
   let host = null, els = null;
@@ -107,6 +119,21 @@
 .panel.docked .dock-handle { display: block; }
 .panel.docked .hd, .panel.docked .ft { border-radius: 0; }
 .panel.docked .hd { cursor: default; }
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid #e6e3dc; font-size: 13px; }
+.nav button, .nav a { font: inherit; font-size: 13px; color: #1f4f82; text-decoration: none; border: 1px solid #b9c9db; border-radius: 4px; padding: 1px 10px; background: #fff; cursor: pointer; }
+.nav button:hover, .nav a:hover { background: #eef3f8; }
+.hub { display: none; overflow-y: auto; padding: 8px 10px 12px; flex: 1 1 auto; min-height: 0; }
+.panel.is-hub .hub { display: block; }
+.panel.is-hub .bd, .panel.is-hub .nav, .panel.is-hub .open-prep { display: none; }
+.panel:not(.is-hub) .hub { display: none; }
+.panel.is-hub [data-act="prev"], .panel.is-hub [data-act="next"] { display: none; }
+.hub-ref { margin: 0 0 2px; font-weight: 600; }
+.hub-note { margin: 0 0 8px; font-size: 12px; color: #777; }
+.dest { display: block; box-sizing: border-box; width: 100%; text-align: left; font: inherit; color: #1f4f82; text-decoration: none; border: 1px solid #b9c9db; border-radius: 6px; padding: 6px 10px; margin: 0 0 6px; background: #fff; cursor: pointer; }
+.dest:hover { background: #eef3f8; }
+.dest small { display: block; font-size: 11px; color: #777; margin-top: 1px; }
+.par { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: -2px 0 8px; font-size: 12px; color: #555; }
+.par select { font: inherit; font-size: 12px; }
 `;
 
   function refTitle(ref) { return `${BOOK_SHORT_JA[ref.book] || ref.book} ${ref.chapter}:${ref.verse}`; }
@@ -128,11 +155,25 @@
   <button type="button" data-act="collapse" aria-label="折りたたむ" title="折りたたむ">–</button>
   <button type="button" data-act="close" aria-label="閉じる" title="閉じる（Alt+Shift+G で再表示）">✕</button>
 </div>
+<div class="nav">
+  <button type="button" data-act="hub" title="選択画面に戻る">← 選択</button>${ON_BC ? `
+  <a data-link="verse" target="_blank" rel="noopener noreferrer" title="bible.com の節の比較を新しいタブで開く">1節で比較</a>
+  <a data-link="par" target="_blank" rel="noopener noreferrer" title="bible.com の並行表示を新しいタブで開く">章を並べて比較</a>` : ""}
+</div>
 <div class="pick" hidden>
   <select class="p-book" aria-label="書">${BOOK_ORDER.map((b) => `<option value="${b}">${esc(BOOK_NAME_JA[b])}</option>`).join("")}</select>
   <select class="p-ch" aria-label="章"></select><span>章</span>
   <select class="p-v" aria-label="節"></select><span>節</span>
   <button type="button" data-act="go">移動</button>
+</div>
+<div class="hub">
+  <p class="hub-ref"></p>
+  <p class="hub-note">箇所はページの URL から自動で読み込みます。下の選択でも変えられます。</p>
+  <button type="button" class="dest" data-act="read">単独表示<small>この箇所のギリシャ語をパネルで読む</small></button>${ON_BC ? `
+  <a class="dest" data-link="verse" target="_blank" rel="noopener noreferrer">1節で比較<small>bible.com の固定の比較一覧を開きます（訳は選べません）</small></a>
+  <a class="dest" data-link="par" target="_blank" rel="noopener noreferrer">章を並べて比較<small>bible.com の並行表示を開きます（章全体・下で訳を選ぶ）</small></a>
+  <div class="par"><select class="par-a" aria-label="左の訳">${BC_VERSIONS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select> と <select class="par-b" aria-label="右の訳">${BC_VERSIONS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></div>` : ""}
+  <a class="dest" data-link="prep" href="${PREP_URL}" target="_blank" rel="noopener noreferrer">/prep で開く<small>この箇所で moreskosh の比較画面を開きます</small></a>
 </div>
 <div class="bd" tabindex="-1"></div>
 <div class="ft">
@@ -160,13 +201,17 @@
     }
     shadow.append(buildUi());
     document.documentElement.append(host);
-    els = { handle: q(".dock-handle"), prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
+    els = { hubRef: q(".hub-ref"), parA: q(".par-a"), parB: q(".par-b"), handle: q(".dock-handle"), prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
     // サイト側のショートカットキーが、パネル操作中に反応しないようにする
     ["keydown", "keyup", "keypress"].forEach((t) => host.addEventListener(t, (e) => e.stopPropagation()));
     els.panel.addEventListener("click", onClick);
     els.panel.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".w")) { e.preventDefault(); onWord(e.target.closest(".w")); } });
     els.pBook.addEventListener("change", () => fillPicker(els.pBook.value, 1, 1));
     els.pCh.addEventListener("change", () => fillPicker(els.pBook.value, Number(els.pCh.value), 1));
+    if (els.parA) {
+      els.parA.addEventListener("change", () => setPar("a", Number(els.parA.value)));
+      els.parB.addEventListener("change", () => setPar("b", Number(els.parB.value)));
+    }
     setupDrag();
     setupDockResize();
     window.addEventListener("resize", onResize);
@@ -264,8 +309,9 @@
   }
   function setVisible(v) {
     ui.visible = v;
+    if (v) view = "hub"; // 前回どの画面で閉じたかは問わず、開く時は選択画面から
     if (v && !host) mount();
-    if (els) applyUi();
+    if (els) { applyUi(); applyView(); }
     if (v) { startPolling(); startSync(); checkUrl(true); if (!cur) showRef(ui.ref.book, ui.ref.chapter, ui.ref.verse); }
     else { stopPolling(); stopSync(); }
     saveUi();
@@ -289,7 +335,7 @@
     ui.ref = { ...cur };
     saveUi();
     els.ttl.textContent = refTitle(cur);
-    syncPrepLink();
+    syncLinks();
     if (prevKey !== `${book}.${chapter}`) { curChapter = null; openWord = null; setMessage("読み込み中…"); }
     try {
       const ch = await loadChapter(book, chapter);
@@ -300,6 +346,7 @@
       render();
       setCurrent(v, { toSite });
       if (!els.pick.hidden) fillPicker(cur.book, cur.chapter, cur.verse);
+      syncLinks();
       applyPos();
     } catch (e) {
       if (gen !== showGen) return;
@@ -307,9 +354,45 @@
       setMessage(`${refTitle(cur)} のギリシャ語本文を取得できませんでした（${String((e && e.message) || e)}）。接続を確かめて、もう一度開いてください。`, true);
     }
   }
-  function syncPrepLink() {
-    if (els && cur) els.prep.href = `${PREP_URL}?ref=${cur.book}.${cur.chapter}.${cur.verse}`;
+  // 行き先のリンクを今の箇所に合わせる（リンクを組み立てるだけで、サイトの本文は読まない）
+  function bcVer(id) { return BC_VERSIONS.find((x) => x.id === id) || BC_VERSIONS[0]; }
+  function bcVerseUrl(c) { return `${BC_BASE}/compare/${c.book}.${c.chapter}.${c.verse}`; }
+  function bcParallelUrl(c, par) {
+    const a = bcVer(par.a), b = bcVer(par.b);
+    return `${BC_BASE}/${a.id}/${c.book}.${c.chapter}.${encodeURIComponent(a.slug)}?parallel=${b.id}`;
   }
+  function setPar(side, id) {
+    ui.par = { ...BC_DEFAULT_PAR, ...(ui.par || {}), [side]: id };
+    saveUi();
+    syncLinks();
+  }
+  function syncLinks() {
+    if (!els || !cur) return;
+    const prepUrl = `${PREP_URL}?ref=${cur.book}.${cur.chapter}.${cur.verse}`;
+    els.prep.href = prepUrl;
+    els.hubRef.textContent = refTitle(cur);
+    const par = { ...BC_DEFAULT_PAR, ...(ui.par || {}) };
+    if (els.parA) { els.parA.value = String(bcVer(par.a).id); els.parB.value = String(bcVer(par.b).id); }
+    const same = par.a === par.b; // 同じ訳の組は並行表示にならないので、リンクを無効にして案内する
+    host.shadowRoot.querySelectorAll("[data-link]").forEach((a) => {
+      const k = a.dataset.link;
+      if (k === "prep") a.href = prepUrl;
+      else if (k === "verse") a.href = bcVerseUrl(cur);
+      else if (k === "par") {
+        if (same) { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.title = "左右で別の訳を選んでください"; }
+        else { a.href = bcParallelUrl(cur, par); a.removeAttribute("aria-disabled"); a.title = "bible.com の並行表示を新しいタブで開く"; }
+      }
+    });
+  }
+  // 画面の切り替え：hub＝選択画面、read＝単独表示（ギリシャ語を読む）
+  function applyView() {
+    if (!els) return;
+    els.panel.classList.toggle("is-hub", view === "hub");
+    if (view === "hub") { els.pick.hidden = false; els.ttl.setAttribute("aria-expanded", "false"); if (cur) fillPicker(cur.book, cur.chapter, cur.verse); }
+    else { els.pick.hidden = true; if (curChapter) scrollPanelTo(cur.verse); }
+    syncLinks();
+  }
+  function setView(v) { view = v; applyView(); }
   // 表示は章全体（同じ節がいつも見比べられる位置にあるように、節の選択だけを動かす）
   function render() {
     els.bd.innerHTML = V.compareHtml(curChapter, 0, entries);
@@ -336,7 +419,7 @@
     ui.ref = { ...cur };
     saveUi();
     els.ttl.textContent = refTitle(cur);
-    syncPrepLink();
+    syncLinks();
     applySel();
     scrollPanelTo(v);
     if (toSite && ui.sync && SITE) {
@@ -434,7 +517,9 @@
     const a = e.target.closest("[data-act]");
     if (a) {
       const act = a.dataset.act;
-      if (act === "pick") togglePicker(els.pick.hidden);
+      if (act === "pick") { if (view !== "hub") togglePicker(els.pick.hidden); }
+      else if (act === "hub") setView("hub");
+      else if (act === "read") setView("read");
       else if (act === "prev") step(-1);
       else if (act === "next") step(1);
       else if (act === "collapse") { ui.collapsed = !ui.collapsed; applyUi(); saveUi(); }
@@ -445,7 +530,7 @@
       }
       else if (act === "close") setVisible(false);
       else if (act === "go") {
-        togglePicker(false);
+        if (view !== "hub") togglePicker(false); // 選択画面では箇所の選択を出したままにする
         showRef(els.pBook.value, Number(els.pCh.value), Number(els.pV.value) || 1, { toSite: true });
       }
       return;
