@@ -13,8 +13,6 @@
   const esc = V.esc;
 
   const UI_KEY = "gva2_ui";
-  // 自分の訳文（#570）：節ごとに { "LUK.2.3": "…" } で chrome.storage.local に保存。観察メモ（#568）とは別の保存にする
-  const MINE_KEY = "gva2_mine";
   // メモ（#568）：{ "LUK.2.7|gloss|yv:1819": "本人の文章" }。キー＝箇所＋表示方法（gloss＝対応表示／greek＝ギリシャ語のみ）＋訳の組（閲覧中サイトの訳。URL から読む）。値は文章だけ
   const MEMO_KEY = "gva2_memo";
   // 同じ箇所で moreskosh の /prep 比較画面を開く（?ref=BOOK.CH.VERSE）。リンクを開くだけで、送るデータは無い
@@ -126,13 +124,6 @@
 .memo-others[hidden] { display: none; }
 .memo-others button { font: inherit; font-size: 12px; color: #7a4b00; border: 1px solid #e2c88f; border-radius: 4px; padding: 0 8px; background: #fdf8ec; cursor: pointer; }
 .panel.is-collapsed .memo { display: none; }
-.mine { border-top: 1px solid #e6e3dc; padding: 6px 10px 8px; background: #fff; }
-.mine-h { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 12px; color: #555; margin-bottom: 3px; }
-.mine-h b { font-weight: 600; color: #333; }
-.mine-st { color: #888; min-width: 3em; text-align: right; }
-.mine-t { box-sizing: border-box; width: 100%; height: 3.4em; resize: vertical; font: inherit; font-size: 13px; line-height: 1.5; padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px; color: #222; background: #fffefb; }
-.mine-t:focus { outline: 2px solid #9bb8d6; border-color: #9bb8d6; }
-.panel.is-collapsed .mine { display: none; }
 .ft { border-top: 1px solid #e6e3dc; padding: 6px 10px 8px; background: #faf9f6; border-radius: 0 0 8px 8px; }
 .panel.is-collapsed .ft { display: none; }
 .open-prep { display: inline-block; font: inherit; font-size: 13px; color: #1f4f82; text-decoration: none; border: 1px solid #b9c9db; border-radius: 4px; padding: 1px 10px; background: #fff; }
@@ -210,10 +201,6 @@
   <div class="memo-others" hidden></div>
   <div class="memo-tools"><span class="memo-combo"></span><button type="button" data-act="memo-copy" title="メモの一覧をテキストでコピー">一覧をコピー</button><button type="button" data-act="memo-dl" title="メモの一覧をテキストファイルで保存">一覧を保存</button></div>
 </div>
-<div class="mine">
-  <div class="mine-h"><label for="gva2-mine-t"><b>自分の訳文</b> <span class="mine-ref"></span></label><span class="mine-st" role="status"></span></div>
-  <textarea id="gva2-mine-t" class="mine-t" rows="3" placeholder="この節の自分の訳文を書く（この端末のブラウザ内に節ごとに保存。サイトには送りません）" spellcheck="false"></textarea>
-</div>
 <div class="ft">
   <a class="open-prep" href="${PREP_URL}" target="_blank" rel="noopener noreferrer">/prep で開く</a>
   <p class="credit">${esc(CREDIT)}</p>
@@ -239,7 +226,7 @@
     }
     shadow.append(buildUi());
     document.documentElement.append(host);
-    els = { memoT: q(".memo-t"), memoRef: q(".memo-ref"), memoSt: q(".memo-st"), memoOthers: q(".memo-others"), memoCombo: q(".memo-combo"), mineT: q(".mine-t"), mineRef: q(".mine-ref"), mineSt: q(".mine-st"), hubRef: q(".hub-ref"), parA: q(".par-a"), parB: q(".par-b"), handle: q(".dock-handle"), prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
+    els = { memoT: q(".memo-t"), memoRef: q(".memo-ref"), memoSt: q(".memo-st"), memoOthers: q(".memo-others"), memoCombo: q(".memo-combo"), hubRef: q(".hub-ref"), parA: q(".par-a"), parB: q(".par-b"), handle: q(".dock-handle"), prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
     // サイト側のショートカットキーが、パネル操作中に反応しないようにする
     ["keydown", "keyup", "keypress"].forEach((t) => host.addEventListener(t, (e) => e.stopPropagation()));
     els.panel.addEventListener("click", onClick);
@@ -248,8 +235,6 @@
     els.pCh.addEventListener("change", () => fillPicker(els.pBook.value, Number(els.pCh.value), 1));
     els.memoT.addEventListener("input", onMemoInput);
     els.memoT.addEventListener("blur", () => flushMemo());
-    els.mineT.addEventListener("input", onMineInput);
-    els.mineT.addEventListener("blur", () => flushMine());
     if (els.parA) {
       els.parA.addEventListener("change", () => setPar("a", Number(els.parA.value)));
       els.parB.addEventListener("change", () => setPar("b", Number(els.parB.value)));
@@ -257,7 +242,7 @@
     setupDrag();
     setupDockResize();
     window.addEventListener("resize", onResize);
-    window.addEventListener("pagehide", () => { flushMine(); flushMemo(); });
+    window.addEventListener("pagehide", () => { flushMemo(); });
     applyUi();
   }
 
@@ -399,44 +384,7 @@
       setMessage(`${refTitle(cur)} のギリシャ語本文を取得できませんでした（${String((e && e.message) || e)}）。接続を確かめて、もう一度開いてください。`, true);
     }
   }
-  // ── 自分の訳文（節ごと。保存先は chrome.storage.local の gva2_mine。書き込む前に読み直すので、別のタブの節を消さない） ──
-  let mineData = {};       // 読み込み済みの内容（表示用）
-  let mineKey = "";        // 入力欄が今対応している節 "LUK.2.3"
-  let mineTimer = null, mineDirty = false, mineChain = Promise.resolve();
-  const mineKeyOf = (c) => `${c.book}.${c.chapter}.${c.verse}`;
-  function mineStatus(t) { if (els) els.mineSt.textContent = t; }
-  function writeMine(key, text) {
-    mineChain = mineChain.then(async () => {
-      if (!alive()) return;
-      const got = await chrome.storage.local.get(MINE_KEY);
-      const all = (got && got[MINE_KEY] && typeof got[MINE_KEY] === "object") ? got[MINE_KEY] : {};
-      if (text) all[key] = text; else delete all[key]; // 空にしたら、その節の保存は無くす
-      await chrome.storage.local.set({ [MINE_KEY]: all });
-      mineData = all;
-      if (key === mineKey) mineStatus("保存しました");
-    }).catch(() => mineStatus("保存できませんでした"));
-  }
-  function flushMine() {
-    clearTimeout(mineTimer); mineTimer = null;
-    if (mineDirty && mineKey) { mineDirty = false; writeMine(mineKey, els.mineT.value); }
-  }
-  function onMineInput() {
-    if (!mineKey) return;
-    mineDirty = true;
-    mineStatus("…");
-    clearTimeout(mineTimer);
-    mineTimer = setTimeout(flushMine, 500);
-  }
-  function refreshMine() {
-    if (!els || !cur) return;
-    const key = mineKeyOf(cur);
-    if (key === mineKey) return;
-    flushMine(); // 前の節の書きかけを、その節に保存してから切り替える
-    mineKey = key;
-    els.mineT.value = mineData[key] || "";
-    els.mineRef.textContent = refTitle(cur);
-    mineStatus("");
-  }
+  const refKeyOf = (c) => `${c.book}.${c.chapter}.${c.verse}`; // 節のキー "LUK.2.3"
 
   // ── メモ（節ごと。表示方法・訳の組ごとに別のメモ。保存先は chrome.storage.local の gva2_memo） ──
   const MODE_LABEL = { gloss: "対応表示", greek: "ギリシャ語のみ" };
@@ -449,7 +397,7 @@
   let memoKey = "";          // 入力欄が今対応しているキー
   let memoOverride = null;   // 別の組み合わせのメモを開いているときのキー
   let memoTimer = null, memoDirty = false, memoChain = Promise.resolve();
-  const memoCurKey = () => (cur ? `${mineKeyOf(cur)}|${modeNow()}|${pairNow()}` : "");
+  const memoCurKey = () => (cur ? `${refKeyOf(cur)}|${modeNow()}|${pairNow()}` : "");
   const memoWantKey = () => memoOverride || memoCurKey();
   function memoStatus(t) { if (els) els.memoSt.textContent = t; }
   function writeMemo(key, text) {
@@ -489,7 +437,7 @@
   // この節の、別の組み合わせのメモ（あれば）を、押すと開ける形で並べる
   function renderMemoOthers() {
     if (!els || !cur) return;
-    const prefix = `${mineKeyOf(cur)}|`;
+    const prefix = `${refKeyOf(cur)}|`;
     const others = Object.keys(memoData).filter((k) => k.startsWith(prefix) && k !== memoKey);
     const box = els.memoOthers;
     if (!others.length && !memoOverride) { box.hidden = true; box.innerHTML = ""; return; }
@@ -546,8 +494,7 @@
     const prepUrl = `${PREP_URL}?ref=${cur.book}.${cur.chapter}.${cur.verse}`;
     els.prep.href = prepUrl;
     els.hubRef.textContent = refTitle(cur);
-    refreshMine();
-    if (memoOverride && memoOverride.split("|")[0] !== mineKeyOf(cur)) memoOverride = null; // 節が変わったら、別の組み合わせの表示は閉じる
+    if (memoOverride && memoOverride.split("|")[0] !== refKeyOf(cur)) memoOverride = null; // 節が変わったら、別の組み合わせの表示は閉じる
     refreshMemo();
     const par = { ...BC_DEFAULT_PAR, ...(ui.par || {}) };
     if (els.parA) { els.parA.value = String(bcVer(par.a).id); els.parB.value = String(bcVer(par.b).id); }
@@ -755,9 +702,8 @@
   });
 
   // ── 起動 ──
-  chrome.storage.local.get([UI_KEY, MINE_KEY, MEMO_KEY]).then((got) => {
+  chrome.storage.local.get([UI_KEY, MEMO_KEY]).then((got) => {
     if (got && got[MEMO_KEY] && typeof got[MEMO_KEY] === "object") memoData = got[MEMO_KEY];
-    if (got && got[MINE_KEY] && typeof got[MINE_KEY] === "object") mineData = got[MINE_KEY];
     const saved = got && got[UI_KEY];
     if (saved && typeof saved === "object") ui = { ...DEFAULT_UI, ...saved, ref: { ...DEFAULT_UI.ref, ...(saved.ref || {}) } };
     if (ui.visible) setVisible(true);

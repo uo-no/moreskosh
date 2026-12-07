@@ -87,7 +87,8 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   const waitTitle = (t) => page.waitForFunction((t) => { const h = document.querySelector('#gva2-root'); const r = h && h.shadowRoot; const el = r && r.querySelector('.ttl'); return el && el.textContent === t && (r.querySelector('.blk') || r.querySelector('.msg.err')); }, t, { timeout: 15000 });
   const blocks = () => page.evaluate(() => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk')].map((b) => ({
     v: Number(b.dataset.v), vh: b.querySelectorAll('.vh').length,
-    rows: [...b.querySelectorAll('.row')].map((r) => (r.querySelector('.tag') || {}).textContent),
+    rows: [...b.querySelectorAll('.row')].map((r) => r.className),
+    tags: b.querySelectorAll('.tag').length,
     words: [...b.querySelectorAll('.row-gk .w')].map((w) => w.textContent),
     text: (b.querySelector('.row-gk .gk') || {}).textContent,
   })));
@@ -112,7 +113,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   for (const v of Object.keys(want)) want[v].sort((a, b) => Number(a.tokenIndex) - Number(b.tokenIndex));
   const bl = await blocks();
   const vs = Object.keys(want).map(Number).sort((a, b) => a - b);
-  const bad = bl.filter((b) => b.vh !== 1 || JSON.stringify(b.rows) !== '["ギリシャ語"]' || JSON.stringify(b.words) !== JSON.stringify(want[b.v].map((t) => t.text)));
+  const bad = bl.filter((b) => b.vh !== 1 || b.rows.length !== 1 || b.tags !== 0 || JSON.stringify(b.words) !== JSON.stringify(want[b.v].map((t) => t.text)));
   check(`LUK 2 の ${vs.length} 節が 1節＝1ブロックで並び、各ブロックに節番号1つと「ギリシャ語」の札つきの行が1本、語の並びが bible_data と一致`,
     JSON.stringify(bl.map((b) => b.v)) === JSON.stringify(vs) && !bad.length, `ブロック=${bl.length} 不一致=${bad.map((b) => b.v).join(',') || 'なし'}`);
   const v1text = want[1].map((t) => t.text + t.after).join(' ');
@@ -473,41 +474,25 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
       check(`bible.com 以外（${k === 'prs' ? 'PRS' : 'BibleGateway'}）では「1節で比較」「章を並べて比較」が出ない（単独表示と /prep だけ）`, JSON.stringify(o.dests) === JSON.stringify(['単独表示', '/prep で開く']) && o.links === 0 && !o.par, JSON.stringify(o));
       await pg.close();
     }
-    /* 自分の訳文の入力欄（#570 項目5）：節ごとに保存・観察メモとは別・サイトには送らない */
-    await sw.evaluate(() => chrome.storage.local.remove('gva2_mine'));
-    const mp = await openHub('prs', { dock: false, visible: true });
-    const MT = `${R2} .mine-t`;
-    const st = () => sw.evaluate(async () => (await chrome.storage.local.get(null)));
-    check('自分の訳文の欄が選択画面にもあり、表示中の箇所（ルカ 2:1）が付く', (await vis(mp, '.mine-t')) && (await vis(mp, '.hub')) && (await mp.locator(`${R2} .mine-ref`).textContent()) === 'ルカ 2:1', '');
-    await mp.locator(MT).fill('その日、ひとつの布告が出た。');
-    await mp.waitForTimeout(900);
-    let all = await st();
-    check('入力すると、節（LUK.2.1）ごとに chrome.storage.local の gva2_mine へ保存される。観察メモ用のキーなど他の保存は作らない', all.gva2_mine && all.gva2_mine['LUK.2.1'] === 'その日、ひとつの布告が出た。' && Object.keys(all.gva2_mine).length === 1 && !Object.keys(all).some((k) => /note|memo/i.test(k)), JSON.stringify(all.gva2_mine));
-    /* 節を動かすと欄が切り替わり、書きかけは元の節に残る */
-    await mp.locator(`${R2} .hub [data-act="read"]`).click();
-    await mp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
-    await mp.locator(MT).fill('書きかけ'); // 保存の前に節を動かす
-    await mp.locator(`${R2} [data-act="next"]`).click();
-    await mp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.ttl').textContent === 'ルカ 2:2', null, { timeout: 5000 });
-    const v2 = await mp.locator(MT).inputValue();
-    await mp.locator(MT).fill('ルカ2:2の訳');
-    await mp.waitForTimeout(900);
-    all = await st();
-    check('節を動かすと欄が空の別の節（2:2）に替わり、動かす前の書きかけは元の節（2:1）に保存される', v2 === '' && all.gva2_mine['LUK.2.1'] === '書きかけ' && all.gva2_mine['LUK.2.2'] === 'ルカ2:2の訳', JSON.stringify(all.gva2_mine));
-    await mp.locator(`${R2} [data-act="prev"]`).click();
-    await mp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.ttl').textContent === 'ルカ 2:1', null, { timeout: 5000 });
-    check('節に戻ると、その節の訳文が欄に戻る', (await mp.locator(MT).inputValue()) === '書きかけ', '');
-    await mp.reload();
-    await mp.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelector('.hub-ref').textContent; }, null, { timeout: 20000 });
-    check('再読み込みしても、節の訳文が復元される', (await mp.locator(MT).inputValue()) === '書きかけ', '');
-    await mp.locator(MT).fill('');
-    await mp.waitForTimeout(900);
-    all = await st();
-    check('空にすると、その節の保存は無くなる（ほかの節は残る）', all.gva2_mine && !('LUK.2.1' in all.gva2_mine) && all.gva2_mine['LUK.2.2'] === 'ルカ2:2の訳', JSON.stringify(all.gva2_mine));
-    const leak = [...external, ...reqs].filter((u) => u.includes(encodeURIComponent('ルカ2:2の訳')) || u.includes('ルカ2:2の訳'));
-    check('入力した訳文は、通信のどこにも出ない', leak.length === 0, leak.join(' '));
-    check('自分の訳文の確認でページ側にエラーなし', !mp.errs.length, mp.errs.join(' | '));
-    await mp.close();
+    /* #568 項目4・5：書く場所はメモ欄だけ（「自分の訳文」の専用欄は外す）／ギリシャ語の行に見出しを付けない */
+    await sw.evaluate(() => chrome.storage.local.remove(['gva2_memo', 'gva2_mine']));
+    const np = await openHub('prs', { dock: false, visible: true });
+    const probe = async () => np.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { mine: r.querySelectorAll('.mine, .mine-t, #gva2-mine-t').length, textareas: r.querySelectorAll('textarea').length, memo: r.querySelectorAll('.memo-t').length, label: /自分の訳文/.test(r.querySelector('.panel').textContent) }; });
+    const pb = await probe();
+    check('「自分の訳文」の専用欄が無い（選択画面）：入力欄はメモ欄1つだけ', pb.mine === 0 && pb.textareas === 1 && pb.memo === 1 && !pb.label, JSON.stringify(pb));
+    await np.locator(`${R2} .hub [data-act="read"]`).click();
+    await np.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
+    const pb2 = await probe();
+    const tg = await np.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { tags: r.querySelectorAll('.tag').length, rows: r.querySelectorAll('.blk .row').length, blks: r.querySelectorAll('.blk').length, label: [...r.querySelectorAll('.blk')].some((b) => b.textContent.includes('ギリシャ語')) }; });
+    check('単独表示でも専用欄が無く、ギリシャ語の行に「ギリシャ語」の見出し（タグ）が無い（全 ' + tg.blks + ' ブロック。行はギリシャ語の1本だけ）', pb2.mine === 0 && pb2.textareas === 1 && tg.tags === 0 && tg.rows === tg.blks && !tg.label, JSON.stringify({ pb2, tg }));
+    await np.locator(`${R2} .memo-t`).fill('メモだけに書く');
+    await np.waitForTimeout(900);
+    const keys = await sw.evaluate(async () => Object.keys(await chrome.storage.local.get(null)));
+    check('書いた内容はメモ（gva2_memo）にだけ保存され、gva2_mine は作られない', keys.includes('gva2_memo') && !keys.includes('gva2_mine'), keys.join());
+    const srcC = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8') + fs.readFileSync(path.join(EXT, 'view.js'), 'utf8');
+    check('ソースに gva2_mine の保存・「自分の訳文」の欄・ギリシャ語の見出しの処理が残っていない', !/gva2_mine|MINE_KEY|writeMine|自分の訳文|class="tag">ギリシャ語/.test(srcC), '');
+    check('確認でページ側にエラーなし', !np.errs.length, np.errs.join(' | '));
+    await np.close();
 
     /* 13（#568）. 対応表示（インターリニア）・メモ（表示方法×訳の組ごと）・書き出し */
     await sw.evaluate(() => chrome.storage.local.remove(['gva2_memo', 'gva2_mine']));

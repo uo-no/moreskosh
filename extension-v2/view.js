@@ -50,7 +50,7 @@
     for (const v of ch.verses) {
       if (v < from) continue;
       h += `<section class="blk" data-v="${v}"><button type="button" class="vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="rows">`;
-      h += `<div class="row row-gk" data-v="${v}"><span class="tag">ギリシャ語</span><span class="gk">${greekHtml(ch.byVerse[v], gloss)}</span></div>`;
+      h += `<div class="row row-gk" data-v="${v}"><span class="gk">${greekHtml(ch.byVerse[v], gloss)}</span></div>`;
       for (const e of list) {
         const t = e && e.verses ? e.verses[String(v)] : null;
         h += `<div class="row row-tr" data-v="${v}" data-label="${esc(e.label)}"><span class="tag">${esc(e.label)}</span>${t ? esc(t) : '<span class="miss">（未入力）</span>'}</div>`;
