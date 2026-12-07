@@ -412,7 +412,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     const BCP = 'https://www.bible.com/ja/bible/1820/LUK.2.' + encodeURIComponent('口語訳') + '?parallel=1819';
 
     const yv = await openHub('yv', { dock: false, visible: true, ref: { book: 'JHN', chapter: 3, verse: 16 } });
-    const h1 = await yv.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { ref: r.querySelector('.hub-ref').textContent, title: r.querySelector('.ttl').textContent, pick: !r.querySelector('.pick').hidden, buttons: [...r.querySelectorAll('.hub .dest')].map((e) => e.firstChild.textContent.trim()).filter((t) => !t.startsWith('タブを揃える')) }; });
+    const h1 = await yv.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { ref: r.querySelector('.hub-ref').textContent, title: r.querySelector('.ttl').textContent, pick: !r.querySelector('.pick').hidden, buttons: [...r.querySelectorAll('.hub .dest')].map((e) => e.firstChild.textContent.trim()).filter((t) => !/^(タブを揃える|メニュー・広告を隠す)/.test(t)) }; });
     check('パネルを開くと、まず選択画面が出る（読む画面の本文は隠れている）。箇所はページの URL から自動で入り（ルカ 2:1）、箇所の選択も出ている', h1.ref === 'ルカ 2:1' && h1.title === 'ルカ 2:1' && h1.pick && (await vis(yv, '.hub')) && !(await vis(yv, '.bd')), JSON.stringify(h1));
     check('bible.com の選択画面に、行き先が4つ（単独表示・1節で比較・章を並べて比較・/prep で開く）', JSON.stringify(h1.buttons) === JSON.stringify(['単独表示', '1節で比較', '章を並べて比較', '/prep で開く']), JSON.stringify(h1.buttons));
     const l1 = await hrefs(yv);
@@ -440,7 +440,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     /* 単独表示へ → 戻る → 各画面の行き先 */
     await yv.locator(`${R2} .hub [data-act="read"]`).click();
     await yv.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
-    const rd = await yv.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { navs: [...r.querySelectorAll('.nav > *')].map((e) => e.textContent.trim()).filter((t) => !t.startsWith('タブを揃える')), verse: r.querySelector('.nav [data-link="verse"]').getAttribute('href'), par: r.querySelector('.nav [data-link="par"]').getAttribute('href') }; });
+    const rd = await yv.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { navs: [...r.querySelectorAll('.nav > *')].map((e) => e.textContent.trim()).filter((t) => !/^(タブを揃える|メニュー・広告を隠す)/.test(t)), verse: r.querySelector('.nav [data-link="verse"]').getAttribute('href'), par: r.querySelector('.nav [data-link="par"]').getAttribute('href') }; });
     check('単独表示（ギリシャ語）が1回の操作で開き、その中に「← 選択」「1節で比較」「章を並べて比較」が常にある', (await vis(yv, '.bd')) && !(await vis(yv, '.hub')) && JSON.stringify(rd.navs) === JSON.stringify(['← 選択', '1節で比較', '章を並べて比較']) && rd.verse === BCV && rd.par === BCP, JSON.stringify(rd));
     await yv.locator(`${R2} [data-act="next"]`).click();
     await yv.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.ttl').textContent === 'ルカ 2:2', null, { timeout: 5000 });
@@ -470,7 +470,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     /* bible.com 以外（PRS・BibleGateway）では、比較の行き先は出ない */
     for (const k of ['prs', 'bg']) {
       const pg = await openHub(k, { dock: false, visible: true });
-      const o = await pg.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { dests: [...r.querySelectorAll('.hub .dest')].map((e) => e.firstChild.textContent.trim()).filter((t) => !t.startsWith('タブを揃える')), links: r.querySelectorAll('[data-link="verse"],[data-link="par"]').length, par: !!r.querySelector('.par') }; });
+      const o = await pg.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { dests: [...r.querySelectorAll('.hub .dest')].map((e) => e.firstChild.textContent.trim()).filter((t) => !/^(タブを揃える|メニュー・広告を隠す)/.test(t)), links: r.querySelectorAll('[data-link="verse"],[data-link="par"]').length, par: !!r.querySelector('.par') }; });
       check(`bible.com 以外（${k === 'prs' ? 'PRS' : 'BibleGateway'}）では「1節で比較」「章を並べて比較」が出ない（単独表示と /prep だけ）`, JSON.stringify(o.dests) === JSON.stringify(['単独表示', '/prep で開く']) && o.links === 0 && !o.par, JSON.stringify(o));
       await pg.close();
     }
@@ -663,6 +663,69 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
       check('権限は増やしていない（storage のみ・tabs なし・host は moreskosh だけ）。移動は location.assign による URL の書き換えだけで、クリック・スクロールの模倣は使わない', permsSame && /location\.assign\(url\)/.test(ctSrc) && !/dispatchEvent|scrollIntoView|elementFromPoint/.test(ctSrc.replace(/\/\/.*$/gm, '')) && (ctSrc.match(/\.click\(\)/g) || []).length === 1 /* 書き出しファイルの a.click() だけ */, '');
       check('複数タブの確認でページ側にエラーなし', ![origin, tYv, tBg, tVer, tMk].some((p) => p.errs.length), '');
       for (const p of [origin, tYv, tBg, tVer, tMk]) await p.close();
+    }
+
+    /* 15（#573）. メニュー・広告・バナーを隠す（実ページの要素を模した試験ページで確認） */
+    {
+      const page15 = (k, chrome, verseHtml, keep) => `<!doctype html><html><head><meta charset="utf-8"><title>${k}（#573 試験用）</title></head><body>${chrome}<div id="keep-wrap">${verseHtml}</div>${keep}</body></html>`;
+      const FX = {
+        yv: { url: 'https://www.bible.com/ja/bible/1819/LUK.2.hide.JA1955', hide: ['aside:has(nav)', '#bottom-widgets', '#main ~ footer', "header a[href$='/app']"],
+          keep: ['header .keep-books', 'main#main [data-usfm="LUK.2.1"]', 'main#main aside[data-companion]'],
+          html: page15('yv', '<aside id="rail"><div><nav aria-label="メインナビゲーション"><a>ホーム</a></nav></div></aside><header><a class="keep-books" href="/ja/bible/1819/LUK.2">聖書の書巻</a><a id="getapp" href="/ja/app">アプリを入手</a></header>', `<main id="main"><span data-usfm="LUK.2.1">${MARKER}1</span><aside data-companion><div role="tablist">コンパニオン</div></aside></main><footer id="ft">フッター</footer>`, '<div id="bottom-widgets"><nav>クイック</nav></div>') },
+        bg: { url: 'https://www.biblegateway.com/passage/?search=Luke+2&version=JLB&hide=1', hide: ['[data-raptive-ad]', '.sponsor-ad', '#biblegateway_pushdown', '.passage-middle-ad', '.passage-bottom-ad', 'aside.sidebar-left', '.desktop-menu', '.an-mobile-menu-closed', 'footer.footer-flex-row'],
+          keep: ['.search-form-nav', 'span.text.Luke-2-1', 'aside.sidebar-right'],
+          html: page15('bg', '<div id="biblegateway_pushdown" class="mobile-pushdown">x</div><div class="an-mobile-menu-closed">m</div><div class="desktop-menu">メニュー</div><div class="search-form-nav">検索</div><aside class="sidebar-left"><div data-raptive-ad id="biblegateway_siderail_left">ad</div></aside>', `<section class="passage-middle-ad"><div class="sponsor-ad">ad</div></section><p><span class="text Luke-2-1">${MARKER}1</span></p><section class="passage-bottom-ad">ad</section>`, '<aside class="sidebar-right"><div class="sidebar-box">res</div></aside><footer class="footer-flex-row">footer</footer>') },
+        prs: { url: 'https://prs.app/ja/bible/luk.2.jdb?hide=1', hide: ["footer[class*='Footer_footer__']"], keep: ['div.v[id="LUK.2.1"]', '[class*="Sidebar_sidebar__"]'],
+          html: page15('prs', '<div class="Sidebar_sidebar__v6daX">メニュー</div>', `<div class="v" id="LUK.2.1">${MARKER}1</div>`, '<footer class="Footer_footer__UaG1g">フッター</footer>') },
+      };
+      for (const k of Object.keys(FX)) await ctx.route(FX[k].url.split('?')[0].replace(/\.JA1955$/, '.JA1955') + '*', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: FX[k].html }));
+      const sitesJs = await (async () => { const vm = require('vm'); const g = { console }; vm.createContext(g); g.globalThis = g; g.CSSStyleSheet = class {}; vm.runInContext(fs.readFileSync(path.join(EXT, 'site.js'), 'utf8'), g); return g.GVA2Site; })();
+      check('隠す要素の一覧：bible.com・PRS・BibleGateway の3サイトぶん（実ページで確認した要素だけ）', JSON.stringify(Object.keys(sitesJs.HIDE).sort()) === '["bg","prs","yv"]' && Object.values(sitesJs.HIDE).every((l) => l.length > 0), Object.entries(sitesJs.HIDE).map(([k, l]) => `${k}:${l.length}`).join(' '));
+      check('隠さないもの：本文・節の要素（data-usfm／div.v／span.text）・ヘッダーの書の選択・検索は、どのサイトの一覧にも入っていない', Object.values(sitesJs.HIDE).flat().every((sel) => !/data-usfm|div\.v|span\.text|\bheader\b(?! a)|search-form|keep/.test(sel) || /header a\[href/.test(sel)), '');
+      const vis2 = (pg, q) => pg.evaluate((q) => { const el = document.querySelector(q); return !!el && getComputedStyle(el).display !== 'none'; }, q);
+      for (const k of ['yv', 'bg', 'prs']) {
+        const F = FX[k];
+        await sw.evaluate(() => chrome.storage.local.set({ gva2_ui: { dock: false, visible: true } }));
+        const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', (e) => pg.errs.push(e.message));
+        await pg.goto(F.url);
+        await pg.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 });
+        const allVis = async (sels) => (await Promise.all(sels.map((q) => vis2(pg, q)))).every(Boolean);
+        const noneVis = async (sels) => (await Promise.all(sels.map((q) => vis2(pg, q)))).every((v) => !v);
+        const sel0 = F.hide.map((q) => q.replace("header a[href$='/app']", '#getapp'));
+        const hubBtn = pg.locator(`${R2} .hub [data-act="hide"]`);
+        const off0 = await hubBtn.getAttribute('aria-pressed');
+        const domBefore = await pg.evaluate(() => document.body.innerHTML.length + ':' + document.querySelectorAll('*').length + ':' + document.querySelectorAll('[style]').length);
+        check(`（${k}）既定は OFF：スイッチは OFF で、メニュー・広告などは普通に表示される`, off0 === 'false' && (await allVis(sel0.map((q) => (k === 'yv' && q === 'aside:has(nav)') ? '#rail' : (k === 'yv' && q === '#main ~ footer') ? '#ft' : q))), off0);
+        await hubBtn.click();
+        const hidNow = await noneVis(sel0.map((q) => (k === 'yv' && q === 'aside:has(nav)') ? '#rail' : (k === 'yv' && q === '#main ~ footer') ? '#ft' : q));
+        const kept = await allVis(F.keep);
+        const domAfter = await pg.evaluate(() => document.body.innerHTML.length + ':' + document.querySelectorAll('*').length + ':' + document.querySelectorAll('[style]').length);
+        check(`（${k}）ON：メニュー・広告・フッター等が非表示になり、本文・節・ヘッダーの選択などは表示されたまま。要素もスタイル属性も増減しない（シートの付け外しだけ）`, hidNow && kept && domBefore === domAfter, `隠れた=${hidNow} 残った=${kept} ${domBefore} → ${domAfter}`);
+        await sw.evaluate(() => 0);
+        await pg.waitForTimeout(400);
+        await pg.reload();
+        await pg.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 });
+        check(`（${k}）設定は保存され、再読み込みしても最初から隠れている`, await noneVis(sel0.map((q) => (k === 'yv' && q === 'aside:has(nav)') ? '#rail' : (k === 'yv' && q === '#main ~ footer') ? '#ft' : q)) && (await pg.locator(`${R2} .hub [data-act="hide"]`).getAttribute('aria-pressed')) === 'true', '');
+        await pg.locator(`${R2} .hub [data-act="hide"]`).click();
+        check(`（${k}）OFF に戻すと、元の表示に戻る`, await allVis(sel0.map((q) => (k === 'yv' && q === 'aside:has(nav)') ? '#rail' : (k === 'yv' && q === '#main ~ footer') ? '#ft' : q)), '');
+        await pg.locator(`${R2} .hub [data-act="hide"]`).click(); // ON のまま閉じる
+        await pg.waitForTimeout(400);
+        await pg.locator(`${R2} [data-act="close"]`).click();
+        check(`（${k}）パネルを閉じても、隠す設定はそのまま効く`, await noneVis(sel0.map((q) => (k === 'yv' && q === 'aside:has(nav)') ? '#rail' : (k === 'yv' && q === '#main ~ footer') ? '#ft' : q)), '');
+        check(`（${k}）確認でページ側にエラーなし`, !pg.errs.length, pg.errs.join(' | '));
+        await pg.close();
+      }
+      /* 対象外のサイト（moreskosh）にはスイッチが出ない */
+      await sw.evaluate(() => chrome.storage.local.set({ gva2_ui: { dock: false, visible: true, hide: true } }));
+      const mpg = await ctx.newPage();
+      await mpg.goto('https://moreskosh.pages.dev/LUK/2');
+      await mpg.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref'), null, { timeout: 20000 });
+      check('対象外のサイト（moreskosh）では、隠すスイッチは出ない', await mpg.evaluate(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.hub [data-act="hide"]').hidden), '');
+      await mpg.close();
+      await sw.evaluate(() => chrome.storage.local.remove('gva2_ui'));
+      for (const k of Object.keys(FX)) await ctx.unroute(FX[k].url.split('?')[0] + '*').catch(() => {});
+      const readme = fs.readFileSync(path.join(EXT, 'README.md'), 'utf8');
+      check('README に、メニュー・広告を隠す機能と、サイト側のマークアップが変わるとセレクタがずれる保守の注意が書かれている', /メニュー・広告を隠す/.test(readme) && /セレクタ/.test(readme) && /保守/.test(readme), '');
     }
 
     const mk = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');

@@ -277,7 +277,35 @@
     clamped.clear();
   }
 
-  const api = { siteOf, verseNodes, currentVerse, verseOfNode, scrollToVerse, squeeze, unsqueeze };
+  // ── メニュー・広告・バナーを隠す（#573）──
+  // サイトごとの「隠す要素」の CSS セレクタ。2026-12-07 に各サイトの実ページ（取得した HTML）で確認した要素だけを載せる（推測では書かない）。
+  // 隠すのは display:none の付け外しだけ（要素は消さない。OFF で元に戻る）。本文・節の表示に関わる要素と、迷う要素（ヘッダーの書・訳の選択、検索、PRS の左メニュー等）は隠さない。
+  // サイト側のマークアップが変わるとセレクタはずれる（保守が要る）。広告リクエストの遮断はしない。ページの文字は読まない
+  const HIDE = {
+    // bible.com：左のナビゲーションレール（aside の中に nav を持つのはこれだけ）／画面下のクイックナビ／ページ末尾のフッター／ヘッダーの「アプリを入手」
+    yv: ["aside:has(nav)", "#bottom-widgets", "#main ~ footer", "header a[href$='/app']"],
+    // BibleGateway：Raptive 広告の枠（data-raptive-ad・sponsor-ad・pushdown・本文の途中と末尾の広告区画）／広告だけが入る左サイドレール／ヘッダーの上部メニュー（Read・Study…）／フッター
+    bg: ["[data-raptive-ad]", ".sponsor-ad", "#biblegateway_pushdown", ".passage-middle-ad", ".passage-bottom-ad", "aside.sidebar-left", ".desktop-menu", ".an-mobile-menu-closed", "footer.footer-flex-row"],
+    // PRS：簡素なので、フッターだけ（クラス名の後ろのハッシュは変わるため、前半だけで当てる）
+    prs: ["footer[class*='Footer_footer__']"]
+  };
+  let hideSheet = null;
+  function setHidden(site, on) {
+    const sels = HIDE[site];
+    if (hideSheet) {
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== hideSheet);
+      hideSheet = null;
+    }
+    if (!on || !sels) return false;
+    try {
+      hideSheet = new CSSStyleSheet();
+      hideSheet.replaceSync(`${sels.join(",\n")} { display: none !important; }`);
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, hideSheet]; // ページに要素もスタイル属性も足さない（シートの付け外しだけ）
+      return true;
+    } catch (e) { hideSheet = null; return false; }
+  }
+
+  const api = { HIDE, setHidden, siteOf, verseNodes, currentVerse, verseOfNode, scrollToVerse, squeeze, unsqueeze };
   root.GVA2Site = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

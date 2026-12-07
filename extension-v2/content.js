@@ -38,7 +38,7 @@
   const BC_DEFAULT_PAR = { a: 1820, b: 1819 };
   const DOCK_MIN = 280;
   // dock＝右端に固定してページ本体を左へ押し縮める（既定）／ false＝ページに重ねて浮かべる。sync＝サイトと節を同期する
-  const DEFAULT_UI = { visible: true, collapsed: false, dock: true, dockWidth: 420, sync: true, align: false, gloss: true, par: { ...BC_DEFAULT_PAR }, left: null, top: null, ref: { book: "MAT", chapter: 1, verse: 1 } };
+  const DEFAULT_UI = { visible: true, collapsed: false, dock: true, dockWidth: 420, sync: true, align: false, hide: false, gloss: true, par: { ...BC_DEFAULT_PAR }, left: null, top: null, ref: { book: "MAT", chapter: 1, verse: 1 } };
   const SITE = S.siteOf(location.hostname);
   const ON_BC = SITE === "yv"; // bible.com の上でだけ、比較への行き先を出す
   let view = "hub";        // 開くたびに選択画面（hub）から始める。read＝単独表示
@@ -142,6 +142,7 @@
 .panel.docked .hd, .panel.docked .ft { border-radius: 0; }
 .panel.docked .hd { cursor: default; }
 .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid #e6e3dc; font-size: 13px; }
+.nav button[hidden], .dest[hidden] { display: none; }
 .nav button[aria-pressed="true"], .dest[aria-pressed="true"] { background: #e3edf7; border-color: #9bb8d6; }
 .nav button, .nav a { font: inherit; font-size: 13px; color: #1f4f82; text-decoration: none; border: 1px solid #b9c9db; border-radius: 4px; padding: 1px 10px; background: #fff; cursor: pointer; }
 .nav button:hover, .nav a:hover { background: #eef3f8; }
@@ -181,6 +182,7 @@
 </div>
 <div class="nav">
   <button type="button" data-act="hub" title="選択画面に戻る">← 選択</button>
+  <button type="button" data-act="hide" aria-pressed="false" title="サイトのメニュー・広告・バナー・フッターを隠す（本文は隠さない。OFFで元に戻る）">メニュー・広告を隠す：<span class="hd-st">OFF</span></button>
   <button type="button" data-act="align" aria-pressed="false" title="ONの間、パネルで箇所を変えると、開いている対応サイトの他のタブも同じ箇所へ移動する（各タブの訳は変わらない）">タブを揃える：<span class="al-st">OFF</span></button>${ON_BC ? `
   <a data-link="verse" target="_blank" rel="noopener noreferrer" title="bible.com の節の比較を新しいタブで開く">1節で比較</a>
   <a data-link="par" target="_blank" rel="noopener noreferrer" title="bible.com の並行表示を新しいタブで開く">章を並べて比較</a>` : ""}
@@ -199,6 +201,7 @@
   <a class="dest" data-link="par" target="_blank" rel="noopener noreferrer">章を並べて比較<small>bible.com の並行表示を開きます（章全体・下で訳を選ぶ）</small></a>
   <div class="par"><select class="par-a" aria-label="左の訳">${BC_VERSIONS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select> と <select class="par-b" aria-label="右の訳">${BC_VERSIONS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></div>` : ""}
   <button type="button" class="dest" data-act="align" aria-pressed="false">タブを揃える：<span class="al-st">OFF</span><small>ONの間、パネルで箇所を変えると、開いている bible.com・PRS・BibleGateway の他のタブも同じ箇所へ移動します（各タブの訳は変わらず、ページは読み込み直しになります）</small></button>
+  <button type="button" class="dest" data-act="hide" aria-pressed="false">メニュー・広告を隠す：<span class="hd-st">OFF</span><small>ONの間、サイトのメニュー・広告・バナー・フッターを非表示にします（本文は隠しません。OFFで元に戻ります）。</small></button>
   <a class="dest" data-link="prep" href="${PREP_URL}" target="_blank" rel="noopener noreferrer">/prep で開く<small>この箇所で moreskosh の比較画面を開きます</small></a>
 </div>
 <div class="bd" tabindex="-1"></div>
@@ -283,6 +286,11 @@
     db.setAttribute("aria-label", db.title);
     db.setAttribute("aria-pressed", String(docked));
     els.panel.querySelectorAll('[data-act="align"]').forEach((b) => { b.setAttribute("aria-pressed", String(!!ui.align)); const st = b.querySelector(".al-st"); if (st) st.textContent = ui.align ? "ON" : "OFF"; });
+    els.panel.querySelectorAll('[data-act="hide"]').forEach((b) => {
+      b.hidden = !SITE; // 隠す対象があるのは対応サイトだけ
+      b.setAttribute("aria-pressed", String(!!ui.hide));
+      const st = b.querySelector(".hd-st"); if (st) st.textContent = ui.hide ? "ON" : "OFF";
+    });
     const gb = els.panel.querySelector('[data-act="gloss"]');
     gb.setAttribute("aria-pressed", String(!!ui.gloss));
     const sb = els.panel.querySelector('[data-act="sync"]');
@@ -675,6 +683,7 @@
       const act = a.dataset.act;
       if (act === "pick") { if (view !== "hub") togglePicker(els.pick.hidden); }
       else if (act === "hub") setView("hub");
+      else if (act === "hide") { ui.hide = !ui.hide; S.setHidden(SITE, !!ui.hide); applyUi(); saveUi(); }
       else if (act === "align") { ui.align = !ui.align; applyUi(); saveUi(); }
       else if (act === "gloss") { ui.gloss = !ui.gloss; applyUi(); saveUi(); memoOverride = null; if (curChapter) { const st = els.bd.scrollTop; render(); els.bd.scrollTop = st; } refreshMemo(); }
       else if (act === "memo-open") { memoOverride = a.dataset.key; flushMemo(); refreshMemo(); }
@@ -730,6 +739,10 @@
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && changes[NAV_KEY] && alive()) onNavReq(changes[NAV_KEY].newValue);
+    if (area === "local" && changes[UI_KEY] && SITE && alive()) { // 別のタブで切り替えた「隠す」も、このタブに反映する
+      const nv = changes[UI_KEY].newValue;
+      if (nv && !!nv.hide !== !!ui.hide) { ui.hide = !!nv.hide; S.setHidden(SITE, ui.hide); if (els) applyUi(); }
+    }
   });
 
   chrome.runtime.onMessage.addListener((msg) => {
@@ -741,6 +754,7 @@
     if (got && got[MEMO_KEY] && typeof got[MEMO_KEY] === "object") memoData = got[MEMO_KEY];
     const saved = got && got[UI_KEY];
     if (saved && typeof saved === "object") ui = { ...DEFAULT_UI, ...saved, ref: { ...DEFAULT_UI.ref, ...(saved.ref || {}) } };
+    if (SITE) S.setHidden(SITE, !!ui.hide); // 隠す設定はパネルの開閉とは別に、ページを開いた時から効かせる
     if (ui.visible) setVisible(true);
   }).catch(() => {});
 })();
