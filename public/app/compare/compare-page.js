@@ -1319,7 +1319,28 @@
   const qs = new URLSearchParams(location.search).get('ref');
   const r0 = CD.parseRef(qs || 'ROM.1.1-7', bookList());
   if (!r0) showError('箇所の指定が読み取れませんでした（例：?ref=ROM.1.1-7）。');
-  else navigate(r0);
+  else {
+    navigate(r0).then(() => showArrivalHint(!!qs));
+  }
+
+  /* 受け取りの案内：?ref= で開き、「自分の訳文」がまだ見えていない時だけ、貼り付け先への導線を一度だけ静かに示す。
+     ref の意味（箇所）は変えない。訳文の取得はしない（貼るのは利用者自身） */
+  function showArrivalHint(hasRef) {
+    const el = $('#cmp-hint');
+    if (!el || !hasRef || !S.ref || visibleUnits().includes('mine')) return;
+    const bk = bookList().find((b) => b.key === S.ref.book);
+    const place = `${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
+    el.innerHTML = `<span>${esc(place)} を開きました。自分の訳文をここに貼るには、</span>`
+      + '<button type="button" class="cmp-btn" data-hint="mine">「自分の訳文」を開く</button>'
+      + '<button type="button" class="cmp-btn cmp-hint-x" data-hint="close" aria-label="案内を閉じる">閉じる</button>';
+    el.hidden = false;
+    el.onclick = (e) => {
+      const b = e.target.closest('[data-hint]');
+      if (!b) return;
+      el.hidden = true;
+      if (b.dataset.hint === 'mine') setPaneUnit(isMobile() ? 0 : 1, 'mine');
+    };
+  }
 
   /* 検証用の窓口（画面からは使わない） */
   window.__compare = { state: S, get config() { return cfg; }, selectToken, selectVerse, visibleUnits };

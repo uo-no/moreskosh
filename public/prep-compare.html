@@ -28,6 +28,9 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-bar-place, .cmp-bar-tools { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
 .cmp-bar select, .cmp-pane-h select { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-xs); min-height: 30px; }
 .cmp-dash, .cmp-unit-s { font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-hint { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border-soft); background: var(--accent-light); font-size: var(--text-caption); color: var(--text-main); }
+.cmp-hint[hidden] { display: none; }
+.cmp-hint-x { margin-left: auto; }
 .cmp-btn { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 30px; cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-xs); }
 .cmp-btn:hover { background: var(--bg-panel); }
 .cmp-btn.on { background: var(--accent-light); border-color: var(--accent-mid); }
@@ -257,6 +260,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 <body>
 <div class="cmp-root" id="cmp-root">
   <header class="cmp-bar" id="cmp-bar" aria-label="箇所"></header>
+  <div class="cmp-hint" id="cmp-hint" role="note" hidden></div>
   <main class="cmp-main" id="cmp-main"></main>
   <nav class="cmp-mnav" id="cmp-mnav" aria-label="レーン"></nav>
 </div>
