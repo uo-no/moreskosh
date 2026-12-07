@@ -1483,8 +1483,10 @@
           ctx.prefix = found.size === 1 ? [...found][0] : null;
         }
         if (!ctx.prefix) return [];
-        const cls = CSS.escape(`${ctx.prefix}-${ref.chapter}-${v}`);
-        return [...root.querySelectorAll(`span.text.${cls}`)]
+        // class 名はセレクタに組み立てず classList で照合する（BibleGateway の content script の環境では CSS.escape が使えなかった）
+        const cls = `${ctx.prefix}-${ref.chapter}-${v}`;
+        return [...root.querySelectorAll("span.text")]
+          .filter((e) => e.classList.contains(cls))
           .filter((e) => !e.closest("h1, h2, h3, h4, h5, h6") && !(e.parentElement && e.parentElement.closest("span.text")));
       },
       remove: "sup.versenum, span.chapternum, sup.footnote, sup.crossreference, span.indent-1-breaks",
@@ -1580,7 +1582,14 @@
 
   function runImport() {
     if (!imp || !pageMatchesPanel()) { renderImp(); return; }
-    imp.result = extractRange(importSiteOf(location.hostname), { book: cur.book, chapter: cur.chapter }, imp.from, imp.to);
+    const ref = { book: cur.book, chapter: cur.chapter };
+    try {
+      imp.result = extractRange(importSiteOf(location.hostname), ref, imp.from, imp.to);
+    } catch (e) {
+      // 想定外の例外でも黙らない（空を送らず、パネルに理由を出して止まる）
+      imp.result = { site: importSiteOf(location.hostname), ...ref, from: imp.from, to: imp.to, verses: [], missing: [], version: null,
+        error: `読み取りの途中でエラーが起きました（${String((e && e.message) || e)}）。サイトの表示の構造が変わった可能性があります。` };
+    }
     imp.msg = null;
     renderImp();
   }
