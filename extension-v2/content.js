@@ -564,7 +564,7 @@
       const [v, i] = openWord.split(":").map(Number);
       const tok = (curChapter.byVerse[v] || []).find((t) => t.tokenIndex === i);
       const w = els.bd.querySelector(`.w[data-v="${v}"][data-i="${i}"]`);
-      if (tok && w) { w.classList.add("is-open"); w.closest(".row").insertAdjacentHTML("afterend", V.wordDetailHtml(tok, moreStateOf(tok))); }
+      if (tok && w) { w.classList.add("is-open"); w.closest(".row").insertAdjacentHTML("afterend", V.wordDetailHtml({ ...tok, morphJa: V.morphJa(tok, globalThis.decodeMorph) }, moreStateOf(tok))); }
       else openWord = null;
     }
     applySel();

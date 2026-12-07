@@ -33,6 +33,64 @@ const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible_data/nt', b, `${c}.json`), 'utf8'));
 
+/* #579. 形態デコーダの複製（extension-v2/morph-decoder.js）が、正準実装 public/assets/js/morph-decoder.js と完全に一致すること。
+   複製は「冒頭の注記（└─ の行まで）＋元のファイルの全文」の形。注記を除いた残りをバイト単位で比べる。
+   一致しなければ、ほかの試験を走らせずに全体を失敗にする（元の側が更新されたら、複製の追随が必須） */
+const MD_ORIG = path.join(ROOT, 'public/assets/js/morph-decoder.js');
+const MD_COPY = path.join(EXT, 'morph-decoder.js');
+function morphCopyCheck() {
+  const orig = fs.readFileSync(MD_ORIG);
+  const copy = fs.readFileSync(MD_COPY);
+  const text = copy.toString('utf8');
+  const m = text.match(/^(?:\/\/[^\n]*\n)*?\/\/ └─[^\n]*\n/);
+  const header = m ? m[0] : '';
+  const body = copy.subarray(Buffer.byteLength(header, 'utf8'));
+  const sha = (b) => require('crypto').createHash('sha256').update(b).digest('hex');
+  return {
+    identical: !!header && Buffer.compare(body, orig) === 0,
+    headerOk: /public\/assets\/js\/morph-decoder\.js/.test(header) && /本人承認済みの例外的な複製/.test(header) && /変更は元の側/.test(header),
+    origSha: sha(orig), bodySha: sha(body),
+  };
+}
+{
+  const mc = morphCopyCheck();
+  check('（#579）複製 extension-v2/morph-decoder.js の、注記を除いた全文が public/assets/js/morph-decoder.js と完全に一致する（sha256 ' + mc.origSha.slice(0, 12) + '）', mc.identical, mc.identical ? '' : `元 ${mc.origSha} ／ 複製 ${mc.bodySha}`);
+  check('（#579）複製の冒頭に、出所（元のファイルのパス）・本人承認済みの例外であること・変更は元の側でだけ行うことが書かれている', mc.headerOk, '');
+  if (!mc.identical) { console.error('\n形態デコーダの複製が正準実装と一致しません。public/assets/js/morph-decoder.js の全文で extension-v2/morph-decoder.js の本体を置き換えてください。試験全体を失敗にします。'); process.exit(1); }
+}
+
+/* #579. 新約の全トークンで、拡張の形態の日本語展開が /prep の表示（morphLabelJa(token, decodeMorph(token))）と一致すること。
+   拡張側：background と同じ pickChapter で章データを整え、複製の decodeMorph と view.js の morphJa で展開する。
+   /prep 側：正準の public/assets/js/morph-decoder.js と public/app/compare/compare-data.js を、元の章データのトークンにそのまま使う */
+{
+  const vm = require('vm');
+  const load = (file, sandbox) => { vm.createContext(sandbox); vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file }); return sandbox; };
+  const extSb = load(MD_COPY, { window: {} });
+  load(path.join(EXT, 'view.js'), extSb);
+  const extDecode = extSb.window.decodeMorph;
+  const V2 = extSb.GVA2View;
+  const appDecode = load(MD_ORIG, { window: {} }).window.decodeMorph;
+  const cdSb = { module: { exports: {} } };
+  load(path.join(ROOT, 'public/app/compare/compare-data.js'), cdSb);
+  const CD = cdSb.module.exports;
+  const NT = path.join(ROOT, 'public/bible_data/nt');
+  let n = 0, bad = 0, empty = 0; const ex = [];
+  for (const b of fs.readdirSync(NT).sort()) for (const f of fs.readdirSync(path.join(NT, b))) {
+    const raw = JSON.parse(fs.readFileSync(path.join(NT, b, f), 'utf8'));
+    const ch = V2.pickChapter(raw);
+    const byKey = new Map();
+    for (const v of ch.verses) for (const t of ch.byVerse[v]) byKey.set(`${v}:${t.tokenIndex}`, t);
+    for (const t of raw) {
+      n++;
+      const want = CD.morphLabelJa(t, appDecode(t));
+      const got = V2.morphJa(byKey.get(`${Number(t.verse)}:${Number(t.tokenIndex)}`), extDecode);
+      if (!got) empty++;
+      if (got !== want) { bad++; if (ex.length < 10) ex.push(`${t.ref} ${t.morph} /prep「${want}」拡張「${got}」`); }
+    }
+  }
+  check(`（#579）新約の全トークン（${n}語）で、拡張の形態の日本語展開が /prep の表示と一致する（食い違い ${bad}件）`, n > 130000 && bad === 0, bad ? ex.join(' | ') : `展開が空の語 ${empty}件（/prep でも空）`);
+}
+
 (async () => {
   const userDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gva2-'));
   const ctx = await chromium.launchPersistentContext(userDir, {
@@ -125,10 +183,12 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
 
   /* 3. 語タップで詳細1行 */
   const t7 = want[1][6];
+  // #579：期待値は /prep と同じ方法（正準の decodeMorph ＋ compare-data.js の morphLabelJa）で、元の章データのトークンから作る
+  const t7MorphJa = (() => { const vm = require('vm'); const a = { window: {} }; vm.createContext(a); vm.runInContext(fs.readFileSync(MD_ORIG, 'utf8'), a); const c = { module: { exports: {} } }; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(ROOT, 'public/app/compare/compare-data.js'), 'utf8'), c); return c.module.exports.morphLabelJa(t7, a.window.decodeMorph(t7)); })();
   await page.locator(`${P} .blk[data-v="1"] .w[data-i="${Number(t7.tokenIndex)}"]`).click();
   const wd = await page.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return [...r.querySelectorAll('.wd')].map((d) => ({ text: d.textContent, v: d.dataset.v, keys: [...d.querySelectorAll('.wd-k')].map((k) => k.textContent), lines: d.getClientRects().length, h: Math.round(d.getBoundingClientRect().height) })); });
-  check(`語（${t7.text}）をタップすると、その節に詳細1行だけ：グロス「${t7.japanese}」・レンマ ${t7.lemma}・語形 ${t7.morph}`,
-    wd.length === 1 && wd[0].v === '1' && JSON.stringify(wd[0].keys) === '["グロス","レンマ","語形"]' && wd[0].text === `${t7.text}グロス${t7.japanese}レンマ${t7.lemma}語形${t7.morph}詳しく` && wd[0].h < 40, JSON.stringify(wd));
+  check(`語（${t7.text}）をタップすると、その節に詳細1行だけ：グロス「${t7.japanese}」・レンマ ${t7.lemma}・形態「${t7MorphJa}」（#579）・語形 ${t7.morph}`,
+    wd.length === 1 && wd[0].v === '1' && JSON.stringify(wd[0].keys) === '["グロス","レンマ","形態","語形"]' && wd[0].text === `${t7.text}グロス${t7.japanese}レンマ${t7.lemma}形態${t7MorphJa}語形${t7.morph}詳しく` && wd[0].h < 40, JSON.stringify(wd));
   /* 3b（#571）. 「詳しく」で、そのレンマの NTSDB の語義の一覧（辞書の一覧。この箇所の語義は示さない） */
   {
     const igsd = (st) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/assets/data/igsd/lemmas', `${st}.json`), 'utf8'));

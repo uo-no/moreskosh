@@ -10,6 +10,8 @@
      形が想定と違えば例外を投げる（呼び出し側でエラー表示にする。空のパネルは出さない） */
   const FIELDS = ["text", "after", "lemma", "morph", "japanese", "verse", "tokenIndex"];
   // strong（#571：辞書を引く鍵）は必須にしない。無い語は辞書の展開を出さない
+  // 形態の日本語展開（#579）に要る項目。decodeMorph（morph-decoder.js）が読む構造化フィールドをそのまま渡す（無ければ空）
+  const MORPH_FIELDS = ["class", "type", "person", "number", "gender", "case", "tense", "voice", "mood"];
   function pickChapter(raw) {
     if (!Array.isArray(raw) || !raw.length) throw new Error("章データが空か、配列ではありません");
     const byVerse = new Map();
@@ -19,7 +21,7 @@
       const v = Number(t.verse), i = Number(t.tokenIndex);
       if (!Number.isFinite(v) || !Number.isFinite(i)) throw new Error("節番号・語順が数値になりません");
       if (!byVerse.has(v)) byVerse.set(v, []);
-      byVerse.get(v).push({ text: String(t.text), after: String(t.after || ""), lemma: String(t.lemma || ""), morph: String(t.morph || ""), japanese: String(t.japanese || ""), strong: String(t.strong || ""), verse: v, tokenIndex: i });
+      byVerse.get(v).push({ text: String(t.text), after: String(t.after || ""), lemma: String(t.lemma || ""), morph: String(t.morph || ""), japanese: String(t.japanese || ""), strong: String(t.strong || ""), verse: v, tokenIndex: i, ...Object.fromEntries(MORPH_FIELDS.map((f) => [f, String(t[f] == null ? "" : t[f])])) });
     }
     const verses = [...byVerse.keys()].sort((a, b) => a - b);
     const out = {};
@@ -32,6 +34,28 @@
   function greekHtml(tokens, gloss) {
     if (!gloss) return tokens.map((t) => `<span class="w" role="button" tabindex="0" data-v="${t.verse}" data-i="${t.tokenIndex}">${esc(t.text)}</span>${esc(t.after)}`).join(" ");
     return tokens.map((t) => `<span class="iw"><span class="iw-g"><span class="w" role="button" tabindex="0" data-v="${t.verse}" data-i="${t.tokenIndex}">${esc(t.text)}</span>${esc(t.after)}</span><span class="gl">${esc(t.japanese)}</span></span>`).join(" ");
+  }
+
+  /* 形態の日本語展開（#579）：値の取り出しは morph-decoder.js（正準実装の複製）の decodeMorph に任せ、ここでは名前を日本語に置き換えるだけ。
+     表は /prep（public/app/compare/compare-data.js の POS_JA・MORPH_JA・morphLabelJa）と同じ。
+     新約の全トークンで /prep の morphLabelJa(token, decodeMorph(token)) と一致することを tests/verify-v2.cjs で確かめている */
+  const POS_JA = { noun: "名詞", adj: "形容詞", verb: "動詞", prep: "前置詞", conj: "接続詞", det: "限定詞", pron: "代名詞", adv: "副詞", ptcl: "添語", num: "数詞", intj: "間投詞" };
+  const MORPH_JA = {
+    person: { 1: "1人称", 2: "2人称", 3: "3人称" }, number: { singular: "単数", plural: "複数" },
+    gender: { masculine: "男性", feminine: "女性", neuter: "中性" },
+    case: { nominative: "主格", genitive: "属格", dative: "与格", accusative: "対格", vocative: "呼格" },
+    tense: { present: "現在", imperfect: "未完了過去", future: "未来", aorist: "アオリスト", perfect: "完了", pluperfect: "過去完了" },
+    voice: { active: "能動", middle: "中動", passive: "受動" },
+    mood: { indicative: "直説法", subjunctive: "接続法", optative: "希求法", imperative: "命令法", infinitive: "不定詞", participle: "分詞" },
+  };
+  const MORPH_ORDER = ["mood", "tense", "voice", "person", "case", "gender", "number"];
+  /* decode：decodeMorph（content script では morph-decoder.js が window に置く）。無ければ空（静寂） */
+  function morphJa(token, decode) {
+    if (!token || typeof decode !== "function") return "";
+    const d = decode(token) || {};
+    const parts = [POS_JA[token.class] || ""];
+    for (const k of MORPH_ORDER) parts.push((d[k] && MORPH_JA[k][d[k]]) || "");
+    return parts.filter(Boolean).join("・");
   }
 
   /* 辞書（#571）：igsd/lemmas/G{n}.json から、日本語の語義（id・label・def）だけを抜く。
@@ -56,6 +80,7 @@
     const parts = [];
     if (t.japanese) parts.push(`<span class="wd-k">グロス</span>${esc(t.japanese)}`);
     if (t.lemma) parts.push(`<span class="wd-k">レンマ</span><span class="gk">${esc(t.lemma)}</span>`);
+    if (t.morphJa) parts.push(`<span class="wd-k">形態</span><span class="wd-mj">${esc(t.morphJa)}</span>`); // #579：日本語の展開（語形コードと併記）
     if (t.morph) parts.push(`<span class="wd-k">語形</span>${esc(t.morph)}`);
     const btn = more === undefined ? "" : `<button type="button" class="wd-more" data-act="wd-more" aria-expanded="${more ? "true" : "false"}">${more ? "閉じる" : "詳しく"}</button>`;
     const body = more === "loading" ? '<div class="wm" aria-busy="true">…</div>' : (more && typeof more === "object" ? `<div class="wm">${sensesHtml(more)}</div>` : "");
@@ -80,7 +105,7 @@
     return h;
   }
 
-  const api = { esc, pickChapter, greekHtml, wordDetailHtml, compareHtml, pickSenses, sensesHtml };
+  const api = { esc, pickChapter, greekHtml, wordDetailHtml, compareHtml, pickSenses, sensesHtml, morphJa };
   root.GVA2View = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
