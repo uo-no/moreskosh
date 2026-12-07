@@ -38,7 +38,7 @@
   const NUMBER = { S: "単数", P: "複数", D: "双数" };
 
   // 用例検索に使う検索ツールのURL（公開している場所が変わったらここを書き換える）
-  const SEARCH_TOOL_URL = "https://bible-text.pages.dev/search-tool";
+  const SEARCH_TOOL_URL = "https://moreskosh.pages.dev/search-tool";
 
   // 訳文の取り込み（/prep 拡張 v1）で開く /prep の比較画面（?ref=LUK.2.1-5 の形で箇所を渡す）
   const PREP_COMPARE_URL = "https://moreskosh.pages.dev/prep/compare";

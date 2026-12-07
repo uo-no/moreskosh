@@ -44,7 +44,7 @@ node build-data.js    # morphgnt.json → data/*.json（書ごとの軽量版）
 `content.js` の `parsePageUrl()` に、そのサイトのURL形式の解析を足してください。
 
 ## 検索ツールのURL
-用例検索は `content.js` 冒頭の `SEARCH_TOOL_URL` に開きます。公開している場所（現在は `https://bible-text.pages.dev/search-tool`）に合わせて書き換えてください。
+用例検索は `content.js` 冒頭の `SEARCH_TOOL_URL` に開きます。公開している場所（現在は `https://moreskosh.pages.dev/search-tool`）に合わせて書き換えてください。
 
 ## 統語論ビュー（syntax/）
 `syntax/` は、統語論検索ツールを拡張機能の中で動かすためのものです。パネルが iframe で `syntax/syntax.html` を開きます。
