@@ -23,12 +23,13 @@
   const PANEL_W = 400;
   // bible.com の比較への行き先（URL の組み立てとリンクだけ。bible.com の本文は読まない・取得しない）。
   // 版 ID と URL の形は 2026-12-07 に bible.com の実物で確認：/ja/bible/compare/LUK.2.7（固定一覧）、
-  // /ja/bible/1820/LUK.2.口語訳?parallel=1819（並行表示）。日本語の版一覧に新改訳第3版は無いため候補に入れない
+  // /ja/bible/1820/LUK.2.口語訳?parallel=1819（並行表示）。新改訳第3版（4869）は bible.com の日本語の版一覧にあり、4869/LUK.2.新改訳第3版?parallel=1819 が開くことを確認済み
   const BC_BASE = "https://www.bible.com/ja/bible";
   const BC_VERSIONS = [
     { id: 1819, slug: "新共同訳", name: "新共同訳" },
     { id: 1820, slug: "口語訳", name: "口語訳" },
-    { id: 83, slug: "JCB", name: "リビングバイブル" }
+    { id: 83, slug: "JCB", name: "リビングバイブル" },
+    { id: 4869, slug: "新改訳第3版", name: "新改訳第3版" }
   ];
   const BC_DEFAULT_PAR = { a: 1820, b: 1819 };
   const DOCK_MIN = 280;

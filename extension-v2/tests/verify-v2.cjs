@@ -430,6 +430,10 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     await yv.locator(`${R2} .par-b`).selectOption('1819');
     const same = await yv.evaluate(() => { const a = document.querySelector('#gva2-root').shadowRoot.querySelector('.hub [data-link="par"]'); return { href: a.getAttribute('href'), dis: a.getAttribute('aria-disabled') }; });
     check('左右が同じ訳のときは、並行表示のリンクを無効にする', same.href === null && same.dis === 'true', JSON.stringify(same));
+    await yv.locator(`${R2} .par-a`).selectOption('4869'); await yv.locator(`${R2} .par-b`).selectOption('1819');
+    const l3 = (await hrefs(yv)).par;
+    const opts = await yv.evaluate(() => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.par-a option')].map((o) => o.value + ':' + o.textContent));
+    check('並行表示の候補に新改訳第3版（4869）があり、4869 を左・新共同訳を右にしたURLができる', opts.includes('4869:新改訳第3版') && l3 === 'https://www.bible.com/ja/bible/4869/LUK.2.' + encodeURIComponent('新改訳第3版') + '?parallel=1819', `${opts.join(' ')} ${l3}`);
     await yv.locator(`${R2} .par-a`).selectOption('1820'); await yv.locator(`${R2} .par-b`).selectOption('1819');
     /* 単独表示へ → 戻る → 各画面の行き先 */
     await yv.locator(`${R2} .hub [data-act="read"]`).click();
