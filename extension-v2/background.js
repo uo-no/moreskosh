@@ -1,4 +1,4 @@
-// moreskosh 訳文比較（拡張 v2）— サービスワーカー
+// moreskosh ギリシャ語並列パネル（拡張 v2）— サービスワーカー
 // ・ツールバーアイコン／Alt+Shift+G で、対応サイトのタブのパネルを開閉する
 // ・章データの取得：moreskosh の bible_data を GET するだけ（送信はしない）。ページ側から直接取得させないので、
 //   閲覧中サイトの CSP・CORS の影響を受けない（host_permissions は moreskosh.pages.dev だけ）

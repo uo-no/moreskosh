@@ -1,4 +1,4 @@
-// moreskosh 訳文比較（拡張 v2）— 書の一覧と、ページの URL → 聖書箇所の解析
+// moreskosh ギリシャ語並列パネル（拡張 v2）— 書の一覧と、ページの URL → 聖書箇所の解析
 // 書名表と URL 解析は旧 extension/content.js（v1）の parsePageUrl を流用し、moreskosh 自身の URL を足した。
 // 新約のみ（データは moreskosh の bible_data/nt）。DOM・chrome API に触れないので node でも読める。
 (function (root) {

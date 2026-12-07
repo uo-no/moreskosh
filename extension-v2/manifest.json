@@ -38,6 +38,7 @@
       "js": [
         "books.js",
         "view.js",
+        "site.js",
         "content.js"
       ],
       "run_at": "document_idle"

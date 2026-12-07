@@ -1,4 +1,4 @@
-// moreskosh 訳文比較（拡張 v2）— 章データの整形と、比較表示の HTML（DOM・chrome API に触れない純粋な関数）
+// moreskosh ギリシャ語並列パネル（拡張 v2）— 章データの整形と、比較表示の HTML（DOM・chrome API に触れない純粋な関数）
 // 比較表示は 1節＝1ブロック。その中に「ギリシャ語」の行と、訳ごとの行（entries、#564 で保存データから渡す）を積む。
 (function (root) {
   "use strict";

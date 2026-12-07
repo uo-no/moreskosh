@@ -10,6 +10,8 @@
  *   - 語のタップで詳細1行（グロス・レンマ・語形）が出る。値は bible_data と一致
  *   - 取得失敗はエラー表示になり、空のパネルを出さない
  *   - 外部への通信は moreskosh.pages.dev/bible_data への GET だけ
+ *   - （#567）パネルの表示名が新しい名前／右端に固定（ドック）してページ本体を左へ押し縮める・幅をドラッグで変える・切り替え・記憶／
+ *             サイトとの節の同期（PRS・YouVersion・BibleGateway の節の識別子だけを使う：スクロール・クリック→パネル、パネル→サイトのスクロール）
  *   - （#566）「/prep で開く」が表示中の箇所で新しいタブを開く。出典がパネルの末尾に出る。manifest が配布向けの文面・最小の権限
  *   - （#566）サイトの訳文を読み取らない：ソースに DOM 読み取りの API が無い。ページに置いた目印の文字列が、保存・通信・パネルのどこにも出ない
  *
@@ -40,7 +42,16 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   const reqs = [];
   const timings = [];
   let fail500 = null;     // この章の取得を 500 にする（失敗ケース）
-  await ctx.route('https://prs.app/**', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><meta charset="utf-8"><title>PRS（試験用の空ページ）</title></head><body><h1>試験用の空ページ</h1><div class="v" id="LUK.2.1" data-usfm="LUK.2.1">${MARKER}</div></body></html>` }));
+  /* 節の同期の試験用ページ（#558 で確定した節の識別子の作りを真似た、背の高い52節のページ。本文は目印の文字列だけ） */
+  const FIX = {
+    prs: { url: 'https://prs.app/ja/bible/luk.2.jdb', body: (n) => `<div id="bible-body"><div class="--bible-content">${n}</div></div>`, verse: (v) => `<div class="v" id="LUK.2.${v}" style="height:300px"><span class="vn">${v}</span>${MARKER}${v}</div>`, sel: (v) => `div.v[id="LUK.2.${v}"]` },
+    yv: { url: 'https://www.bible.com/bible/1819/LUK.2.JA1955', body: (n) => `<div data-usfm="LUK.2" class="ChapterContent_chapter__x">${n}</div>`, verse: (v) => (v === 7 ? '<span data-usfm="LUK.2.7+LUK.2.8" class="ChapterContent_verse__x" style="display:block;height:300px">' + MARKER + '7</span>' : v === 8 ? '' : `<span data-usfm="LUK.2.${v}" class="ChapterContent_verse__x" style="display:block;height:300px">${MARKER}${v}</span>`), sel: (v) => (v === 7 ? '[data-usfm="LUK.2.7+LUK.2.8"]' : `[data-usfm="LUK.2.${v}"]`) },
+    bg: { url: 'https://www.biblegateway.com/passage/?search=Luke+2&version=JLB', body: (n) => `<div class="passage-text"><div class="std-text"><h3><span class="text Luke-2-20">見出し（節の位置には使わない）</span></h3>${n}</div></div>`, verse: (v) => `<p><span class="text Luke-2-${v}" style="display:block;height:300px"><sup class="versenum">${v}</sup>${MARKER}${v}</span></p>`, sel: (v) => `p > span.text.Luke-2-${v}` },
+  };
+  const fixHtml = (k) => { const f = FIX[k]; let n = ''; for (let v = 1; v <= 52; v++) n += f.verse(v); return `<!doctype html><html><head><meta charset="utf-8"><title>${k}（試験用ページ）</title></head><body style="margin:0"><header id="fixed-hd" style="position:fixed;top:0;left:0;right:0;height:36px;background:#eee;z-index:5">固定の見出し</header><main style="padding-top:40px">${f.body(n)}</main></body></html>`; };
+  await ctx.route('https://prs.app/**', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fixHtml('prs') }));
+  await ctx.route('https://www.bible.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fixHtml('yv') }));
+  await ctx.route('https://www.biblegateway.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fixHtml('bg') }));
   await ctx.route('https://moreskosh.pages.dev/**', async (r) => {
     const u = new URL(r.request().url());
     reqs.push(`${r.request().method()} ${u.pathname}`);
@@ -56,12 +67,14 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   });
   // 外部への通信の記録（ページ・拡張のどちらからでも）
   const external = [];
-  ctx.on('request', (r) => { const u = r.url(); if (/^https?:/.test(u) && !u.startsWith('https://prs.app/')) external.push(`${r.method()} ${u}`); });
+  ctx.on('request', (r) => { const u = r.url(); if (/^https?:/.test(u) && !/^https:\/\/(prs\.app|www\.bible\.com|www\.biblegateway\.com)\//.test(u)) external.push(`${r.method()} ${u}`); });
 
   let sw = ctx.serviceWorkers()[0];
   if (!sw) sw = await ctx.waitForEvent('serviceworker', { timeout: 15000 });
   sw.on('request', (r) => external.push(`${r.method()} ${r.url()}`));
 
+  /* #563 以来の確認は、フローティング表示で行う（ドックは #567 の確認で別に調べる） */
+  await sw.evaluate(() => chrome.storage.local.set({ gva2_ui: { dock: false } }));
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -116,13 +129,13 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   check('別の語を押すと詳細はそちらへ移り（常に1行）、同じ語をもう一度押すと閉じる', JSON.stringify(wd2) === JSON.stringify([`3:${Number(t2.tokenIndex)}`]) && wd3 === 0, JSON.stringify(wd2) + ' ' + wd3);
   await page.locator(`${P} .vh[data-v="4"]`).click();
   const sel = await page.evaluate(() => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk.is-sel')].map((b) => b.dataset.v));
-  check('節番号を押すと、その節のブロック全体が選ばれる（ハイライト）', JSON.stringify(sel) === '["4"]', JSON.stringify(sel));
+  check('節番号を押すと、その節のブロック全体が選ばれる（ハイライト）。タイトルもその節になる', JSON.stringify(sel) === '["4"]' && (await ttl()) === 'ルカ 2:4', JSON.stringify(sel) + (await ttl()));
+  await page.locator(`${P} .vh[data-v="1"]`).click();
 
   /* 4. ◀ ▶（章またぎ・書またぎ） */
   await page.locator(`${P} [data-act="next"]`).click(); await waitTitle('ルカ 2:2');
-  const first2 = (await blocks())[0].v;
-  const top2 = await page.evaluate(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.bd').scrollTop);
-  check('▶ で次の節へ。表示はその節から章末まで、先頭から見せる', first2 === 2 && top2 === 0, `${first2} scrollTop=${top2}`);
+  const pos2 = await page.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; const bd = r.querySelector('.bd'); const b = r.querySelector('.blk.is-sel'); return { first: Number(r.querySelector('.blk').dataset.v), sel: b && Number(b.dataset.v), gap: Math.round(b.getBoundingClientRect().top - bd.getBoundingClientRect().top) }; });
+  check('▶ で次の節へ。表示は章全体のまま、選んだ節（2節）がハイライトされ、パネルの上端に来る', pos2.first === 1 && pos2.sel === 2 && Math.abs(pos2.gap) <= 8, JSON.stringify(pos2));
   await page.locator(`${P} [data-act="prev"]`).click(); await waitTitle('ルカ 2:1');
   await page.locator(`${P} [data-act="prev"]`).click(); await waitTitle('ルカ 1:80');
   check('◀ で章をまたいで前の章の最後の節（ルカ 1:80）へ', (await ttl()) === 'ルカ 1:80', await ttl());
@@ -139,8 +152,8 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   await page.locator(`${P} [data-act="go"]`).click(); await waitTitle('ローマ 8:28');
   const rb = await blocks();
   const rom8 = new Set(local('ROM', 8).map((t) => Number(t.verse)));
-  check('タイトルを押すと書・章・節のピッカー。ROM（16章）→ 8章（節の選択肢は章データの節数）→ 28節で移動し、28節から章末まで出る',
-    nv === rom8.size && rb[0].v === 28 && rb[rb.length - 1].v === Math.max(...rom8) && (await page.locator(`${P} .pick`).isHidden()), `節の選択肢=${nv}/${rom8.size} 先頭=${rb[0].v} 末尾=${rb[rb.length - 1].v}`);
+  check('タイトルを押すと書・章・節のピッカー。ROM（16章）→ 8章（節の選択肢は章データの節数）→ 28節で移動し、章全体のうち28節が選ばれる',
+    nv === rom8.size && rb[0].v === 1 && rb[rb.length - 1].v === Math.max(...rom8) && (await page.evaluate(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.blk.is-sel').dataset.v)) === '28' && (await page.locator(`${P} .pick`).isHidden()), `節の選択肢=${nv}/${rom8.size} 先頭=${rb[0].v} 末尾=${rb[rb.length - 1].v}`);
   await page.locator(`${P} .ttl`).click();
   await page.locator(`${P} .p-book`).selectOption('ROM');
   await page.waitForFunction(() => !document.querySelector('#gva2-root').shadowRoot.querySelector('.p-v').disabled, null, { timeout: 15000 });
@@ -153,7 +166,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   /* 6. SPA の URL 書き換えに追従 */
   await page.evaluate(() => history.pushState(null, '', '/ja/bible/jhn.3.16.jdb'));
   await waitTitle('ヨハネ 3:16');
-  check('ページが URL だけ書き換えても（pushState）箇所が追従する（ヨハネ 3:16）', (await blocks())[0].v === 16, '');
+  check('ページが URL だけ書き換えても（pushState）箇所が追従する（ヨハネ 3:16 が選ばれる）', (await page.evaluate(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.blk.is-sel').dataset.v)) === '16', '');
 
   /* 7. 取得失敗はエラー表示（空のパネルにしない） */
   fail500 = 'JHN.4';
@@ -227,13 +240,20 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     && !manifest.background.persistent && !manifest.web_accessible_resources, `${manifest.name}（${manifest.name.length}字）／説明 ${manifest.description.length}字`);
   const png = (f) => { const b = fs.readFileSync(path.join(EXT, 'icons', f)); return b.slice(1, 4).toString() === 'PNG' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
   check('アイコン 16・32・48・128 が manifest の指すとおり、その大きさで存在する', [16, 32, 48, 128].every((n) => { const d = png(`icon${n}.png`); return d && d[0] === n && d[1] === n && manifest.icons[n] === `icons/icon${n}.png`; }), '');
-  /* 訳文を読み取らない：静的（ソース）と動的（目印の文字列） */
-  const srcFiles = ['content.js', 'view.js', 'background.js', 'books.js'];
-  const forbidden = /document\s*\.\s*(querySelector(All)?|getElementById|getElementsBy\w+|body|forms|links)\b|\.innerText\b|getSelection|MutationObserver|document\.documentElement\s*\.\s*(inner|outer|text)|XMLHttpRequest|sendBeacon|\bnew WebSocket\b/;
-  const hits = [];
-  for (const f of srcFiles) fs.readFileSync(path.join(EXT, f), 'utf8').split('\n').forEach((l, i) => { if (forbidden.test(l)) hits.push(`${f}:${i + 1}`); });
-  const uses = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8').match(/document\.[A-Za-z]+/g) || [];
-  check('ソースにページ本文（DOM）の読み取りが無い：document の使用は createElement／documentElement.append／hidden だけ。querySelector は Shadow DOM の中だけ', !hits.length && uses.every((u) => ['document.createElement', 'document.documentElement', 'document.hidden'].includes(u)), `禁止パターン=${hits.join(',') || 'なし'} document 使用=${[...new Set(uses)].join(',')}`);
+  /* 訳文を読み取らない：静的（ソース）と動的（目印の文字列）。ページに触れる処理は site.js に集めてあり、その読み取りは節の識別子と位置だけ */
+  const src = (f) => fs.readFileSync(path.join(EXT, f), 'utf8');
+  const textApis = /\.(textContent|innerText|innerHTML|outerHTML|nodeValue)\b|characterData|getSelection|XMLHttpRequest|sendBeacon|new WebSocket|\bfetch\s*\(/;
+  const siteHits = src('site.js').split('\n').map((l, i) => (textApis.test(l.replace(/\/\/.*$/, '')) ? `site.js:${i + 1}` : null)).filter(Boolean);
+  const pageSel = [...src('site.js').matchAll(/document\s*\.\s*querySelector(?:All)?\(([^)]*)\)/g)].map((m) => m[1]);
+  const allowedSel = ['"span.text"', '`div.v[id^="${book}.${chapter}."]`', '`[data-usfm^="${book}.${chapter}."]`'];
+  const contentDoc = [...new Set(src('content.js').match(/document\.[A-Za-z]+/g) || [])];
+  const otherHits = [];
+  for (const f of ['content.js', 'view.js', 'background.js', 'books.js']) src(f).split('\n').forEach((l, i) => { if (/document\s*\.\s*(querySelector(All)?|getElementById|getElementsBy\w+|body|forms|links)\b|\.innerText\b|getSelection|MutationObserver|XMLHttpRequest|sendBeacon/.test(l)) otherHits.push(`${f}:${i + 1}`); });
+  const siteDocEls = [...new Set(src('site.js').match(/\.(?:getAttribute|id|classList|closest)\b/g) || [])];
+  check('ソースにページ本文の読み取りが無い：ページに触れるのは site.js だけで、そこにはテキスト取得の API が無く、ページから引く要素は節の識別子（id／data-usfm／class）の3種類のセレクタだけ。content.js は document に触れない',
+    !siteHits.length && JSON.stringify(pageSel) === JSON.stringify(['"span.text"', '`div.v[id^="${book}.${chapter}."]`', '`[data-usfm^="${book}.${chapter}."]`']) && !otherHits.length
+    && contentDoc.every((u) => ['document.createElement', 'document.documentElement', 'document.hidden', 'document.addEventListener', 'document.removeEventListener'].includes(u)),
+    `site.js のテキスト API=${siteHits.join(',') || 'なし'} セレクタ=${pageSel.length}種 他のファイルの DOM 読み取り=${otherHits.join(',') || 'なし'} content.js の document=${contentDoc.join(',')}`);
   const leaked = await page.evaluate(async (mk) => {
     const root = document.querySelector('#gva2-root').shadowRoot;
     return { panel: root.innerHTML.includes(mk) || root.textContent.includes(mk), pageHasIt: document.body.textContent.includes(mk) };
@@ -241,11 +261,132 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   const store = await sw.evaluate(() => chrome.storage.local.get(null).then((g) => JSON.stringify(g)));
   check('ページに置いた本文（目印の文字列）は、パネル・chrome.storage・通信のどこにも出ない', leaked.pageHasIt && !leaked.panel && !store.includes(MARKER) && ![...external, ...reqs].some((u) => u.includes(encodeURIComponent(MARKER)) || u.includes(MARKER)), JSON.stringify(leaked));
 
+
+  /* 11（#567）. 表示名・節の同期（3サイト）・右端に固定（ドック） */
+  const names = await page.evaluate(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.panel').getAttribute('aria-label'));
+  const oldName = ['content.js', 'view.js', 'background.js', 'books.js', 'site.js', 'README.md', 'manifest.json'].filter((f) => /訳文比較/.test(fs.readFileSync(path.join(EXT, f), 'utf8')));
+  check('パネルの表示名が新しい名前（manifest と同じ「moreskosh ギリシャ語並列パネル」）にそろい、旧名「訳文比較」はどこにも残っていない', names === manifest.name && names === 'moreskosh ギリシャ語並列パネル' && !oldName.length, `${names} 旧名の残り=${oldName.join(',') || 'なし'}`);
+
+  const openFix = async (k, ui) => {
+    await sw.evaluate((u) => chrome.storage.local.set({ gva2_ui: u }), ui);
+    const pg = await ctx.newPage();
+    pg.errs = [];
+    pg.on('pageerror', (e) => pg.errs.push(e.message));
+    await pg.goto(FIX[k].url);
+    await pg.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelectorAll('.blk').length > 0; }, null, { timeout: 20000 });
+    return pg;
+  };
+  const title = (pg) => pg.locator(`${P} .ttl`).textContent();
+  const waitT = (pg, t) => pg.waitForFunction((t) => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelector('.ttl').textContent === t; }, t, { timeout: 5000 });
+  for (const [k, label, dock] of [['prs', 'PRS', true], ['yv', 'YouVersion', false], ['bg', 'BibleGateway', true]]) {
+    const pg = await openFix(k, { dock });
+    const sel = FIX[k].sel;
+    const topOf = (v) => pg.evaluate((q) => document.querySelector(q).getBoundingClientRect().top, sel(v));
+    const scrollTo = (v, y) => pg.evaluate(([q, y]) => { const el = document.querySelector(q); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - y); }, [sel(v), y]);
+    const t0 = await title(pg);
+    await scrollTo(20, 100); await waitT(pg, 'ルカ 2:20');
+    const t1 = await title(pg);
+    const gap = await pg.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; const bd = r.querySelector('.bd'); const b = r.querySelector('.blk.is-sel'); return { v: b.dataset.v, gap: Math.round(b.getBoundingClientRect().top - bd.getBoundingClientRect().top) }; });
+    await scrollTo(7, 100); await waitT(pg, 'ルカ 2:7');
+    await scrollTo(30, 100); await waitT(pg, 'ルカ 2:30');
+    await pg.locator(sel(31)).click({ position: { x: 30, y: 30 } }); await waitT(pg, 'ルカ 2:31');
+    check(`${label}（${dock ? 'ドック' : 'フローティング'}）サイト→パネル：読み込み時は 2:1、スクロールで読んでいる節（20・7・30）に追従し、パネルの中でその節が上端に来る。節（31）をクリックすると、そこへ移る${k === 'yv' ? '。「LUK.2.7+LUK.2.8」の節は7として読む' : ''}${k === 'bg' ? '。見出しの中の同じ class は節の位置に使わない' : ''}`,
+      t0 === 'ルカ 2:1' && t1 === 'ルカ 2:20' && gap.v === '20' && Math.abs(gap.gap) <= 8 && (await title(pg)) === 'ルカ 2:31', `${t0} → ${t1} gap=${JSON.stringify(gap)}`);
+    await pg.locator(`${P} .vh[data-v="40"]`).click();
+    await pg.waitForTimeout(150);
+    const top40 = await topOf(40);
+    await pg.waitForTimeout(1300);
+    check(`${label} パネル→サイト：パネルの節番号（40）を選ぶと、サイトがその節へスクロールして上端に来る。その後サイト側のスクロール検知で節が動き直さない`, Math.abs(top40) <= 2 && (await title(pg)) === 'ルカ 2:40', `top=${top40} ${await title(pg)}`);
+    await pg.locator(`${P} [data-act="next"]`).click(); await waitT(pg, 'ルカ 2:41');
+    await pg.waitForTimeout(150);
+    const top41 = await topOf(41);
+    check(`${label} ▶ でも、サイトが次の節（41）へスクロールする`, Math.abs(top41) <= 2, `top=${top41}`);
+    /* 同期を切る */
+    await pg.locator(`${P} [data-act="sync"]`).click();
+    const off = await pg.evaluate(() => document.querySelector('#gva2-root').shadowRoot.querySelector('[data-act="sync"]').getAttribute('aria-pressed'));
+    await scrollTo(5, 100); await pg.waitForTimeout(600);
+    const stay = await title(pg);
+    const y0 = await pg.evaluate(() => window.scrollY);
+    await pg.locator(`${P} .vh[data-v="45"]`).click(); await pg.waitForTimeout(300);
+    const y1 = await pg.evaluate(() => window.scrollY);
+    check(`${label} 同期ボタンを切ると、サイトを動かしてもパネルは動かず、パネルで節を選んでもサイトはスクロールしない（選んだ節はパネルの中で変わる）`, off === 'false' && stay === 'ルカ 2:41' && y0 === y1 && (await title(pg)) === 'ルカ 2:45', `${off} ${stay} ${y0}→${y1} ${await title(pg)}`);
+    check(`${label} ページ側にエラーなし`, !pg.errs.length, pg.errs.join(' | '));
+    await pg.close();
+  }
+  /* moreskosh のページでは節の同期は無い（同期ボタンを出さない） */
+  {
+    await sw.evaluate(() => chrome.storage.local.set({ gva2_ui: { dock: false } }));
+    const pg = await ctx.newPage();
+    await pg.goto('https://moreskosh.pages.dev/LUK/2/4');
+    await pg.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelectorAll('.blk').length > 0; }, null, { timeout: 20000 });
+    const hid = await pg.evaluate(() => document.querySelector('#gva2-root').shadowRoot.querySelector('[data-act="sync"]').hidden);
+    check('moreskosh のページ（/LUK/2/4）では箇所は読むが、節の同期のボタンは出さない', hid && (await title(pg)) === 'ルカ 2:4', `${hid} ${await title(pg)}`);
+    await pg.close();
+  }
+
+
+  /* ドック：右端に固定してページを左へ押し縮める。既定はドック。幅はドラッグ、切り替え、記憶 */
+  {
+    await sw.evaluate(() => chrome.storage.local.remove('gva2_ui'));
+    const pg = await ctx.newPage();
+    pg.errs = [];
+    pg.on('pageerror', (e) => pg.errs.push(e.message));
+    await pg.goto(FIX.prs.url);
+    await pg.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelectorAll('.blk').length > 0; }, null, { timeout: 20000 });
+    await pg.waitForTimeout(900);
+    const dockState = () => pg.evaluate(() => {
+      const p = document.querySelector('#gva2-root').shadowRoot.querySelector('.panel');
+      const r = p.getBoundingClientRect();
+      const hd = document.getElementById('fixed-hd').getBoundingClientRect();
+      const main = document.querySelector('#bible-body').getBoundingClientRect();
+      return { docked: p.classList.contains('docked'), left: Math.round(r.left), right: Math.round(window.innerWidth - r.right), top: Math.round(r.top), h: Math.round(r.height), w: Math.round(r.width), vh: window.innerHeight, vw: window.innerWidth,
+        marginRight: document.documentElement.style.marginRight, mainRight: Math.round(main.right), hdRight: Math.round(hd.right), hdInline: document.getElementById('fixed-hd').style.cssText, collapseHidden: p.querySelector('[data-act="collapse"]').hidden };
+    });
+    const d0 = await dockState();
+    check('既定はドック表示：パネルが右端に全高で固定され、ページ本体が左へ押し縮められ（本文の右端がパネルの左端まで）、本文を覆わない', d0.docked && d0.right === 0 && d0.top === 0 && d0.h === d0.vh && d0.w === 420 && d0.marginRight.startsWith('420px') && d0.mainRight <= d0.left + 1 && d0.collapseHidden, JSON.stringify(d0));
+    check('ページの固定要素（position:fixed の見出し）もパネルの左端までに寄る', d0.hdRight <= d0.left + 1, `見出しの右端=${d0.hdRight} パネルの左端=${d0.left}`);
+    /* 幅をドラッグで変える */
+    const dragTo = async (x) => { const b = await pg.locator(`${P}`).boundingBox(); await pg.mouse.move(b.x + 1, 300); await pg.mouse.down(); await pg.mouse.move(x, 300, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(500); };
+    await dragTo(1280 - 560);
+    const d1 = await dockState();
+    const st1 = await sw.evaluate(() => chrome.storage.local.get('gva2_ui').then((g) => g.gva2_ui));
+    check('左端のつまみをドラッグすると幅が変わり（560px）、ページの押し縮めも追従し、幅を記憶する', Math.abs(d1.w - 560) <= 3 && d1.marginRight.startsWith(`${d1.w}px`) && d1.mainRight <= d1.left + 1 && d1.hdRight <= d1.left + 1 && st1.dockWidth === d1.w && st1.dock === true, JSON.stringify([d1.w, d1.marginRight, st1]));
+    await dragTo(1280 - 2000); const dMax = await dockState();
+    await dragTo(1280 - 10); const dMin = await dockState();
+    check('幅の範囲は 280px〜画面の7割（896px）', dMax.w === Math.floor(1280 * 0.7) && dMin.w === 280, `最大=${dMax.w} 最小=${dMin.w}`);
+    await dragTo(1280 - 480);
+    /* 切り替え */
+    await pg.locator(`${P} [data-act="dock"]`).click(); await pg.waitForTimeout(300);
+    const f0 = await dockState();
+    const stF = await sw.evaluate(() => chrome.storage.local.get('gva2_ui').then((g) => g.gva2_ui));
+    check('フローティングへ切り替えると、パネルは浮かび、ページ本体と固定要素は元に戻り（余白も style も残らない）、折りたたみボタンが出る。状態を記憶する', !f0.docked && f0.marginRight === '' && !/max-width|right: 4/.test(f0.hdInline) && /right: 0px/.test(f0.hdInline) && !f0.collapseHidden && f0.mainRight >= f0.vw - 2 && stF.dock === false, JSON.stringify([f0, stF]));
+    await pg.locator(`${P} [data-act="dock"]`).click(); await pg.waitForTimeout(500);
+    const d2 = await dockState();
+    check('ドックへ戻すと、記憶した幅（480px）で右端に固定され、ページがまた押し縮められる', d2.docked && Math.abs(d2.w - 480) <= 3 && d2.marginRight.startsWith(`${d2.w}px`) && d2.hdRight <= d2.left + 1, JSON.stringify(d2));
+    /* 再読み込み・別タブで復元 */
+    await pg.reload();
+    await pg.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelectorAll('.blk').length > 0; }, null, { timeout: 20000 });
+    await pg.waitForTimeout(700);
+    const d3 = await dockState();
+    const pg2 = await ctx.newPage(); await pg2.goto(FIX.prs.url);
+    await pg2.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelectorAll('.blk').length > 0; }, null, { timeout: 20000 });
+    const w2 = await pg2.evaluate(() => Math.round(document.querySelector('#gva2-root').shadowRoot.querySelector('.panel').getBoundingClientRect().width));
+    await pg2.close();
+    check('再読み込みでも、別のタブでも、ドック表示と幅（480px）が復元される', d3.docked && Math.abs(d3.w - 480) <= 3 && Math.abs(w2 - 480) <= 3, `${d3.docked} ${d3.w} ${w2}`);
+    /* 閉じるとページは元に戻る */
+    await pg.locator(`${P} [data-act="close"]`).click(); await pg.waitForTimeout(300);
+    const cl = await pg.evaluate(() => ({ m: document.documentElement.style.marginRight, mw: document.documentElement.style.maxWidth, hd: document.getElementById('fixed-hd').style.cssText }));
+    check('✕で閉じると、ページの余白・幅の指定は元に戻る', cl.m === '' && cl.mw === '' && !/max-width/.test(cl.hd), JSON.stringify(cl));
+    check('ドックの確認でページ側にエラーなし', !pg.errs.length, pg.errs.join(' | '));
+    await pg.close();
+  }
+
   if (timings.length) {
     const luk = timings.filter((t) => t.path === '/bible_data/nt/LUK/2.json');
     console.log(`取得の実測（本番）：${timings.length} 回、LUK 2 = ${luk.map((t) => `${t.status} ${t.ms}ms ${t.bytes}B(展開後)`).join(', ')}`);
   }
   console.log(`\n${results.filter((r) => r.ok).length}/${results.length} PASS${MOCK ? '（MOCK）' : '（本番データ）'}`);
+  await ctx.unrouteAll({ behavior: 'ignoreErrors' });
   await ctx.close();
   process.exit(results.every((r) => r.ok) ? 0 : 1);
 })().catch((e) => { console.error(e); process.exit(2); });

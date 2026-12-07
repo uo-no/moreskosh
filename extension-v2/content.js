@@ -1,13 +1,13 @@
-// moreskosh 訳文比較（拡張 v2）— ページに注入するパネル
+// moreskosh ギリシャ語並列パネル（拡張 v2）— ページに注入するパネル
 // Shadow DOM の中に UI を作るので、閲覧中のサイトの CSS とは互いに影響しない。
-// 画面は「箇所選択／取り込み／比較並列表示」の3つ。この版（#563）は箇所選択と、比較表示の枠（ギリシャ語の行）まで。
-// 取り込みと保存は #564、/prep 連携と書き出しは #565。
+// 閲覧中のページに触れる処理（節の位置・スクロール・ドックでの押し縮め）は site.js に集めてある。ここでは本文を読まない。
 (() => {
   "use strict";
   if (window.__gva2Loaded) return; // 二重注入の防止
   window.__gva2Loaded = true;
 
   const R = globalThis.GVA2Ref;
+  const S = globalThis.GVA2Site;
   const V = globalThis.GVA2View;
   const { BOOK_ORDER, BOOK_SHORT_JA, BOOK_NAME_JA, CHAPTERS } = R;
   const esc = V.esc;
@@ -17,14 +17,19 @@
   const PREP_URL = "https://moreskosh.pages.dev/prep/compare";
   // データの出典（README と同じ文面。根拠は moreskosh の docs/DATA_LICENSE.md §2・§7）
   const CREDIT = "ギリシャ語テキスト：SBL Greek New Testament (SBLGNT)、CC BY 4.0。形態・解析データ：MACULA Greek Linguistic Datasets（© Biblica, Inc.）、CC BY 4.0。出典の詳細は moreskosh リポジトリの docs/DATA_LICENSE.md。";
+  const PANEL_NAME = "moreskosh ギリシャ語並列パネル";
   const PANEL_W = 400;
-  const DEFAULT_UI = { visible: true, collapsed: false, left: null, top: null, ref: { book: "MAT", chapter: 1, verse: 1 } };
+  const DOCK_MIN = 280;
+  // dock＝右端に固定してページ本体を左へ押し縮める（既定）／ false＝ページに重ねて浮かべる。sync＝サイトと節を同期する
+  const DEFAULT_UI = { visible: true, collapsed: false, dock: true, dockWidth: 420, sync: true, left: null, top: null, ref: { book: "MAT", chapter: 1, verse: 1 } };
+  const SITE = S.siteOf(location.hostname);
 
   let ui = { ...DEFAULT_UI };
   let host = null, els = null;
   let cur = null;          // 表示中の箇所 { book, chapter, verse }
   let curChapter = null;   // 表示中の章のデータ（pickChapter の形）
-  let selVerse = null;     // 選んだ節（節ブロックのハイライト）
+  let suppressUntil = 0;   // パネルがサイトをスクロールした直後は、サイト側のスクロールを節の同期に使わない
+  let syncTimer = null;
   let openWord = null;     // 詳細を出している語 "節:語順"
   let entries = [];        // 訳の行（#564 で保存データから入れる。この版では常に空）
   let lastUrlKey = "";
@@ -56,7 +61,7 @@
   // ── 見た目 ──
   const CSS = `
 :host { all: initial; }
-.panel { position: fixed; z-index: 2147483646; width: ${PANEL_W}px; max-width: calc(100vw - 16px); max-height: calc(100vh - 32px);
+.panel { box-sizing: border-box; position: fixed; z-index: 2147483646; width: ${PANEL_W}px; max-width: calc(100vw - 16px); max-height: calc(100vh - 32px);
   display: flex; flex-direction: column; background: #fff; color: #222; border: 1px solid #d6d3cc; border-radius: 8px;
   box-shadow: 0 6px 24px rgba(0,0,0,.18); font: 14px/1.6 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
 .panel[hidden] { display: none; }
@@ -94,6 +99,14 @@
 .open-prep { display: inline-block; font: inherit; font-size: 13px; color: #1f4f82; text-decoration: none; border: 1px solid #b9c9db; border-radius: 4px; padding: 1px 10px; background: #fff; }
 .open-prep:hover { background: #eef3f8; }
 .credit { margin: 6px 0 0; font-size: 11px; line-height: 1.5; color: #777; }
+.hd button[aria-pressed="true"] { background: #e3edf7; border-color: #9bb8d6; color: #1f4f82; }
+.hd button[hidden] { display: none; }
+.dock-handle { display: none; position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: ew-resize; z-index: 2; touch-action: none; }
+.dock-handle:hover, .dock-handle.dragging { background: rgba(31, 79, 130, .28); }
+.panel.docked { top: 0; right: 0; left: auto; height: 100vh; max-height: none; max-width: none; border-width: 0 0 0 1px; border-radius: 0; box-shadow: -2px 0 8px rgba(0,0,0,.08); }
+.panel.docked .dock-handle { display: block; }
+.panel.docked .hd, .panel.docked .ft { border-radius: 0; }
+.panel.docked .hd { cursor: default; }
 `;
 
   function refTitle(ref) { return `${BOOK_SHORT_JA[ref.book] || ref.book} ${ref.chapter}:${ref.verse}`; }
@@ -102,13 +115,16 @@
     const panel = document.createElement("div");
     panel.className = "panel";
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "moreskosh 訳文比較");
+    panel.setAttribute("aria-label", PANEL_NAME);
     panel.innerHTML = `
+<div class="dock-handle" title="ドラッグで幅を変える" aria-hidden="true"></div>
 <div class="hd">
   <button type="button" class="ttl" data-act="pick" aria-haspopup="true" aria-expanded="false" title="書・章・節を選ぶ">…</button>
-  <span class="grip" aria-hidden="true" title="ドラッグで移動"></span>
+  <span class="grip" aria-hidden="true" title="${PANEL_NAME}"></span>
   <button type="button" data-act="prev" aria-label="前の節" title="前の節">◀</button>
   <button type="button" data-act="next" aria-label="次の節" title="次の節">▶</button>
+  <button type="button" data-act="sync" aria-pressed="true" title="サイトの節と同期（読んでいる節・クリックした節にパネルが追従し、パネルで選んだ節へサイトがスクロールする）" aria-label="サイトの節と同期">⇄</button>
+  <button type="button" data-act="dock" aria-label="右に固定" title="右に固定してページを左へ押し縮める">◧</button>
   <button type="button" data-act="collapse" aria-label="折りたたむ" title="折りたたむ">–</button>
   <button type="button" data-act="close" aria-label="閉じる" title="閉じる（Alt+Shift+G で再表示）">✕</button>
 </div>
@@ -144,7 +160,7 @@
     }
     shadow.append(buildUi());
     document.documentElement.append(host);
-    els = { prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
+    els = { handle: q(".dock-handle"), prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
     // サイト側のショートカットキーが、パネル操作中に反応しないようにする
     ["keydown", "keyup", "keypress"].forEach((t) => host.addEventListener(t, (e) => e.stopPropagation()));
     els.panel.addEventListener("click", onClick);
@@ -152,13 +168,14 @@
     els.pBook.addEventListener("change", () => fillPicker(els.pBook.value, 1, 1));
     els.pCh.addEventListener("change", () => fillPicker(els.pBook.value, Number(els.pCh.value), 1));
     setupDrag();
-    window.addEventListener("resize", applyPos);
+    setupDockResize();
+    window.addEventListener("resize", onResize);
     applyUi();
   }
 
   // ── 位置・開閉 ──
   function applyPos() {
-    if (!els) return;
+    if (!els || ui.dock) return { left: ui.left, top: ui.top }; // 右に固定しているときは位置を持たない
     const w = els.panel.offsetWidth || PANEL_W;
     const h = els.panel.offsetHeight || 40;
     let left = ui.left == null ? window.innerWidth - w - 16 : ui.left;
@@ -169,20 +186,66 @@
     els.panel.style.top = `${top}px`;
     return { left, top };
   }
+  const maxDock = () => Math.max(DOCK_MIN, Math.floor(window.innerWidth * 0.7));
   function applyUi() {
+    const docked = !!ui.dock;
     els.panel.hidden = !ui.visible;
-    els.panel.classList.toggle("is-collapsed", !!ui.collapsed);
+    els.panel.classList.toggle("docked", docked);
+    els.panel.classList.toggle("is-collapsed", !docked && !!ui.collapsed);
     const cb = els.panel.querySelector('[data-act="collapse"]');
+    cb.hidden = docked; // 右に固定しているときは折りたたまない
     cb.textContent = ui.collapsed ? "+" : "–";
     cb.setAttribute("aria-label", ui.collapsed ? "広げる" : "折りたたむ");
     cb.title = cb.getAttribute("aria-label");
-    applyPos();
+    const db = els.panel.querySelector('[data-act="dock"]');
+    db.textContent = docked ? "❐" : "◧";
+    db.title = docked ? "フローティング表示に戻す（ページに重ねて浮かべる）" : "右に固定してページを左へ押し縮める";
+    db.setAttribute("aria-label", db.title);
+    db.setAttribute("aria-pressed", String(docked));
+    const sb = els.panel.querySelector('[data-act="sync"]');
+    sb.hidden = !SITE; // 対応サイト（PRS／YouVersion／BibleGateway）の上でだけ節を同期できる
+    sb.setAttribute("aria-pressed", String(!!ui.sync));
+    if (docked) {
+      ui.dockWidth = Math.min(Math.max(DOCK_MIN, Number(ui.dockWidth) || 420), maxDock());
+      els.panel.style.width = `${ui.dockWidth}px`;
+      els.panel.style.left = "";
+      els.panel.style.top = "";
+      if (ui.visible) S.squeeze(ui.dockWidth); else S.unsqueeze();
+    } else {
+      S.unsqueeze();
+      els.panel.style.width = "";
+      if (ui.visible) applyPos();
+    }
+  }
+  function onResize() { if (els && ui.visible) { if (ui.dock) applyUi(); else applyPos(); } }
+  function setupDockResize() {
+    els.handle.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      els.handle.setPointerCapture(e.pointerId);
+      els.handle.classList.add("dragging");
+      const move = (ev) => {
+        ui.dockWidth = Math.min(Math.max(DOCK_MIN, window.innerWidth - ev.clientX), maxDock());
+        els.panel.style.width = `${ui.dockWidth}px`;
+        S.squeeze(ui.dockWidth);
+      };
+      const up = () => {
+        els.handle.classList.remove("dragging");
+        els.handle.removeEventListener("pointermove", move);
+        els.handle.removeEventListener("pointerup", up);
+        els.handle.removeEventListener("pointercancel", up);
+        saveUi();
+      };
+      els.handle.addEventListener("pointermove", move);
+      els.handle.addEventListener("pointerup", up);
+      els.handle.addEventListener("pointercancel", up);
+    });
   }
   function setupDrag() {
     const hd = els.panel.querySelector(".hd");
     let start = null;
     hd.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || e.target.closest("button")) return;
+      if (ui.dock || e.button !== 0 || e.target.closest("button")) return;
       const r = els.panel.getBoundingClientRect();
       start = { x: e.clientX, y: e.clientY, left: r.left, top: r.top };
       hd.setPointerCapture(e.pointerId);
@@ -203,8 +266,8 @@
     ui.visible = v;
     if (v && !host) mount();
     if (els) applyUi();
-    if (v) { startPolling(); checkUrl(true); if (!cur) showRef(ui.ref.book, ui.ref.chapter, ui.ref.verse); }
-    else stopPolling();
+    if (v) { startPolling(); startSync(); checkUrl(true); if (!cur) showRef(ui.ref.book, ui.ref.chapter, ui.ref.verse); }
+    else { stopPolling(); stopSync(); }
     saveUi();
   }
 
@@ -212,8 +275,14 @@
   function setMessage(text, err) {
     els.bd.innerHTML = `<p class="msg${err ? " err" : ""}" role="${err ? "alert" : "status"}">${esc(text)}</p>`;
   }
-  async function showRef(book, chapter, verse) {
+  // 箇所を表示する。章が同じなら描き直さず、節の選択（ハイライトとパネル内のスクロール）だけを動かす。
+  // toSite＝パネルで選んだ節へサイトもスクロールする（サイトの URL・スクロール由来のときは false）
+  async function showRef(book, chapter, verse, { toSite = false } = {}) {
     if (!CHAPTERS[book] || chapter < 1 || chapter > CHAPTERS[book]) return;
+    if (cur && curChapter && cur.book === book && cur.chapter === chapter && curChapter.verses.includes(verse)) {
+      setCurrent(verse, { toSite });
+      return;
+    }
     const gen = ++showGen;
     const prevKey = cur ? `${cur.book}.${cur.chapter}` : "";
     cur = { book, chapter, verse };
@@ -221,22 +290,17 @@
     saveUi();
     els.ttl.textContent = refTitle(cur);
     syncPrepLink();
-    if (prevKey !== `${book}.${chapter}`) { curChapter = null; selVerse = null; openWord = null; setMessage("読み込み中…"); }
+    if (prevKey !== `${book}.${chapter}`) { curChapter = null; openWord = null; setMessage("読み込み中…"); }
     try {
       const ch = await loadChapter(book, chapter);
       if (gen !== showGen) return;
       curChapter = ch;
-      if (!ch.verses.includes(verse)) {
-        // 範囲外の節は、章の最初／最後の節に寄せる
-        cur.verse = verse > ch.verses[ch.verses.length - 1] ? ch.verses[ch.verses.length - 1] : ch.verses[0];
-        ui.ref = { ...cur };
-        els.ttl.textContent = refTitle(cur);
-        syncPrepLink();
-      }
-      if (openWord && Number(openWord.split(":")[0]) < cur.verse) openWord = null;
-      render(false); // 節が変わったら範囲の先頭（その節）から見せる
-      applyPos();    // 表示の高さが変わったので、下端が画面の外に出ないよう置き直す
+      // 範囲外の節は、章の最初／最後の節に寄せる
+      const v = ch.verses.includes(verse) ? verse : (verse > ch.verses[ch.verses.length - 1] ? ch.verses[ch.verses.length - 1] : ch.verses[0]);
+      render();
+      setCurrent(v, { toSite });
       if (!els.pick.hidden) fillPicker(cur.book, cur.chapter, cur.verse);
+      applyPos();
     } catch (e) {
       if (gen !== showGen) return;
       curChapter = null;
@@ -246,10 +310,9 @@
   function syncPrepLink() {
     if (els && cur) els.prep.href = `${PREP_URL}?ref=${cur.book}.${cur.chapter}.${cur.verse}`;
   }
-  function render(keepScroll = true) {
-    const st = keepScroll ? els.bd.scrollTop : 0;
-    els.bd.innerHTML = V.compareHtml(curChapter, cur.verse, entries);
-    applySel();
+  // 表示は章全体（同じ節がいつも見比べられる位置にあるように、節の選択だけを動かす）
+  function render() {
+    els.bd.innerHTML = V.compareHtml(curChapter, 0, entries);
     if (openWord) {
       const [v, i] = openWord.split(":").map(Number);
       const tok = (curChapter.byVerse[v] || []).find((t) => t.tokenIndex === i);
@@ -257,15 +320,65 @@
       if (tok && w) { w.classList.add("is-open"); w.closest(".row").insertAdjacentHTML("afterend", V.wordDetailHtml(tok)); }
       else openWord = null;
     }
-    els.bd.scrollTop = st;
+    applySel();
   }
   function applySel() {
-    els.bd.querySelectorAll(".blk").forEach((b) => b.classList.toggle("is-sel", Number(b.dataset.v) === selVerse));
+    els.bd.querySelectorAll(".blk").forEach((b) => b.classList.toggle("is-sel", cur && Number(b.dataset.v) === cur.verse));
+  }
+  function scrollPanelTo(v) {
+    const b = els.bd.querySelector(`.blk[data-v="${v}"]`);
+    if (!b) return;
+    els.bd.scrollTop = Math.max(0, b.getBoundingClientRect().top - els.bd.getBoundingClientRect().top + els.bd.scrollTop - 4);
+  }
+  // 節を選ぶ：タイトル・/prep リンク・ハイライト・パネル内の位置。toSite なら、サイトも同じ節へスクロールする
+  function setCurrent(v, { toSite = false } = {}) {
+    cur.verse = v;
+    ui.ref = { ...cur };
+    saveUi();
+    els.ttl.textContent = refTitle(cur);
+    syncPrepLink();
+    applySel();
+    scrollPanelTo(v);
+    if (toSite && ui.sync && SITE) {
+      suppressUntil = Date.now() + 800; // このスクロールで節の同期が逆に走らないようにする
+      S.scrollToVerse(SITE, cur.book, cur.chapter, v);
+    }
   }
   function onWord(w) {
     const key = `${w.dataset.v}:${w.dataset.i}`;
     openWord = openWord === key ? null : key;
-    render(true);
+    const st = els.bd.scrollTop;
+    render();
+    els.bd.scrollTop = st;
+  }
+
+  // ── サイトとの節の同期 ──
+  // サイト側で読んでいる節（スクロール位置）・クリックした節にパネルが追従する。読むのは節の識別子と位置だけ（site.js）
+  function onSiteScroll() {
+    if (!ui.sync || !SITE || !cur || !curChapter || syncTimer) return;
+    syncTimer = setTimeout(() => {
+      syncTimer = null;
+      if (Date.now() < suppressUntil) return;
+      const v = S.currentVerse(SITE, cur.book, cur.chapter);
+      if (v != null && v !== cur.verse && curChapter.verses.includes(v)) setCurrent(v);
+    }, 120);
+  }
+  function onSiteClick(e) {
+    if (!ui.sync || !SITE || !cur || !curChapter) return;
+    if (e.composedPath && e.composedPath().includes(host)) return;
+    const v = S.verseOfNode(SITE, e.target, cur.book, cur.chapter);
+    if (v != null && curChapter.verses.includes(v)) setCurrent(v);
+  }
+  function startSync() {
+    stopSync();
+    if (!SITE) return;
+    window.addEventListener("scroll", onSiteScroll, { capture: true, passive: true });
+    document.addEventListener("click", onSiteClick, true);
+  }
+  function stopSync() {
+    window.removeEventListener("scroll", onSiteScroll, true);
+    document.removeEventListener("click", onSiteClick, true);
+    clearTimeout(syncTimer); syncTimer = null;
   }
 
   // ── 節の移動（章・書またぎ） ──
@@ -275,7 +388,7 @@
     if (ch) {
       const i = ch.verses.indexOf(cur.verse);
       const j = i + dir;
-      if (i >= 0 && j >= 0 && j < ch.verses.length) { showRef(cur.book, cur.chapter, ch.verses[j]); return; }
+      if (i >= 0 && j >= 0 && j < ch.verses.length) { showRef(cur.book, cur.chapter, ch.verses[j], { toSite: true }); return; }
     }
     let b = cur.book, c = cur.chapter + dir;
     if (c < 1 || c > CHAPTERS[b]) {
@@ -325,21 +438,22 @@
       else if (act === "prev") step(-1);
       else if (act === "next") step(1);
       else if (act === "collapse") { ui.collapsed = !ui.collapsed; applyUi(); saveUi(); }
+      else if (act === "dock") { ui.dock = !ui.dock; applyUi(); saveUi(); }
+      else if (act === "sync") {
+        ui.sync = !ui.sync; applyUi(); saveUi();
+        if (ui.sync && SITE && cur && curChapter) { const v = S.currentVerse(SITE, cur.book, cur.chapter); if (v != null && curChapter.verses.includes(v)) setCurrent(v); }
+      }
       else if (act === "close") setVisible(false);
       else if (act === "go") {
         togglePicker(false);
-        showRef(els.pBook.value, Number(els.pCh.value), Number(els.pV.value) || 1);
+        showRef(els.pBook.value, Number(els.pCh.value), Number(els.pV.value) || 1, { toSite: true });
       }
       return;
     }
     const w = e.target.closest(".w");
     if (w) { onWord(w); return; }
     const vh = e.target.closest(".vh");
-    if (vh) {
-      const v = Number(vh.dataset.v);
-      selVerse = selVerse === v ? null : v;
-      applySel();
-    }
+    if (vh) setCurrent(Number(vh.dataset.v), { toSite: true });
   }
 
   // ── ページとの同期（SPA の URL 変更も検知。v1 の考え方を流用） ──
