@@ -468,6 +468,42 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
       check(`bible.com 以外（${k === 'prs' ? 'PRS' : 'BibleGateway'}）では「1節で比較」「章を並べて比較」が出ない（単独表示と /prep だけ）`, JSON.stringify(o.dests) === JSON.stringify(['単独表示', '/prep で開く']) && o.links === 0 && !o.par, JSON.stringify(o));
       await pg.close();
     }
+    /* 自分の訳文の入力欄（#570 項目5）：節ごとに保存・観察メモとは別・サイトには送らない */
+    await sw.evaluate(() => chrome.storage.local.remove('gva2_mine'));
+    const mp = await openHub('prs', { dock: false, visible: true });
+    const MT = `${R2} .mine-t`;
+    const st = () => sw.evaluate(async () => (await chrome.storage.local.get(null)));
+    check('自分の訳文の欄が選択画面にもあり、表示中の箇所（ルカ 2:1）が付く', (await vis(mp, '.mine-t')) && (await vis(mp, '.hub')) && (await mp.locator(`${R2} .mine-ref`).textContent()) === 'ルカ 2:1', '');
+    await mp.locator(MT).fill('その日、ひとつの布告が出た。');
+    await mp.waitForTimeout(900);
+    let all = await st();
+    check('入力すると、節（LUK.2.1）ごとに chrome.storage.local の gva2_mine へ保存される。観察メモ用のキーなど他の保存は作らない', all.gva2_mine && all.gva2_mine['LUK.2.1'] === 'その日、ひとつの布告が出た。' && Object.keys(all.gva2_mine).length === 1 && !Object.keys(all).some((k) => /note|memo/i.test(k)), JSON.stringify(all.gva2_mine));
+    /* 節を動かすと欄が切り替わり、書きかけは元の節に残る */
+    await mp.locator(`${R2} .hub [data-act="read"]`).click();
+    await mp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
+    await mp.locator(MT).fill('書きかけ'); // 保存の前に節を動かす
+    await mp.locator(`${R2} [data-act="next"]`).click();
+    await mp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.ttl').textContent === 'ルカ 2:2', null, { timeout: 5000 });
+    const v2 = await mp.locator(MT).inputValue();
+    await mp.locator(MT).fill('ルカ2:2の訳');
+    await mp.waitForTimeout(900);
+    all = await st();
+    check('節を動かすと欄が空の別の節（2:2）に替わり、動かす前の書きかけは元の節（2:1）に保存される', v2 === '' && all.gva2_mine['LUK.2.1'] === '書きかけ' && all.gva2_mine['LUK.2.2'] === 'ルカ2:2の訳', JSON.stringify(all.gva2_mine));
+    await mp.locator(`${R2} [data-act="prev"]`).click();
+    await mp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.ttl').textContent === 'ルカ 2:1', null, { timeout: 5000 });
+    check('節に戻ると、その節の訳文が欄に戻る', (await mp.locator(MT).inputValue()) === '書きかけ', '');
+    await mp.reload();
+    await mp.waitForFunction(() => { const h = document.querySelector('#gva2-root'); return h && h.shadowRoot.querySelector('.hub-ref').textContent; }, null, { timeout: 20000 });
+    check('再読み込みしても、節の訳文が復元される', (await mp.locator(MT).inputValue()) === '書きかけ', '');
+    await mp.locator(MT).fill('');
+    await mp.waitForTimeout(900);
+    all = await st();
+    check('空にすると、その節の保存は無くなる（ほかの節は残る）', all.gva2_mine && !('LUK.2.1' in all.gva2_mine) && all.gva2_mine['LUK.2.2'] === 'ルカ2:2の訳', JSON.stringify(all.gva2_mine));
+    const leak = [...external, ...reqs].filter((u) => u.includes(encodeURIComponent('ルカ2:2の訳')) || u.includes('ルカ2:2の訳'));
+    check('入力した訳文は、通信のどこにも出ない', leak.length === 0, leak.join(' '));
+    check('自分の訳文の確認でページ側にエラーなし', !mp.errs.length, mp.errs.join(' | '));
+    await mp.close();
+
     const mk = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
     check('bible.com へはリンクを作るだけ：content.js に fetch／XMLHttpRequest／sendBeacon が無い', !/\b(fetch|XMLHttpRequest|sendBeacon)\s*\(/.test(mk), '');
   }
