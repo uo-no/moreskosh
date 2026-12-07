@@ -40,6 +40,9 @@
   // 用例検索に使う検索ツールのURL（公開している場所が変わったらここを書き換える）
   const SEARCH_TOOL_URL = "https://bible-text.pages.dev/search-tool";
 
+  // 訳文の取り込み（/prep 拡張 v1）で開く /prep の比較画面（?ref=LUK.2.1-5 の形で箇所を渡す）
+  const PREP_COMPARE_URL = "https://moreskosh.pages.dev/prep/compare";
+
   const DEFAULT_UI = {
     visible: true,
     collapsed: false,
@@ -414,6 +417,31 @@
   .syn-status { flex: none; padding: 10px 12px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
   .syn-status[hidden] { display: none; }
   .detail-hint .btn { margin-left: 8px; padding: 2px 8px; font-size: 12px; }
+
+  /* 訳文の取り込み（/prep へ） */
+  .icon-btn.imp-toggle.on { background: var(--accent); color: var(--on-accent); }
+  .verse-chip.in-range { background: var(--bg-hover); border-color: var(--accent); }
+  .verse-chip.in-range.edge { background: var(--accent); color: var(--on-accent); }
+  .panel.importing .verse-chip.current:not(.in-range) { background: var(--bg); color: var(--fg); border-color: var(--border-strong); box-shadow: inset 0 0 0 1px var(--accent); }
+  .imp { flex: none; max-height: 45%; overflow-y: auto; margin: 0 10px 8px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-soft); font-size: 13px; }
+  .imp[hidden] { display: none; }
+  .panel.collapsed .imp { display: none; }
+  .imp-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .imp-range { flex: 1; min-width: 0; font-weight: 600; }
+  .imp-row .btn { padding: 3px 9px; font-size: 12px; }
+  .imp-row .btn.primary, .imp-send.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .imp-row .btn:disabled, .imp-send:disabled { opacity: .45; cursor: default; }
+  .imp-hint, .imp-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .imp-warn { font-size: 12px; color: #b84a1a; margin-top: 6px; }
+  .panel[data-theme="dark"] .imp-warn { color: #f0a070; }
+  .imp-ok { font-size: 12px; color: var(--on-text); margin-top: 6px; }
+  .imp-ok a { color: inherit; }
+  .imp-sum { font-size: 12px; margin-top: 8px; }
+  .imp-pre { margin-top: 4px; padding: 6px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; user-select: text; }
+  .imp-pre .imp-label { color: var(--muted); }
+  .imp-pre .imp-miss { color: #b84a1a; }
+  .panel[data-theme="dark"] .imp-pre .imp-miss { color: #f0a070; }
+  .imp-send { margin-top: 8px; padding: 5px 12px; font-size: 13px; border: 1px solid var(--border-strong); border-radius: 8px; cursor: pointer; }
   @media (prefers-reduced-motion: reduce) { .sync-track, .sync-knob { transition: none; } }
   `;
 
@@ -644,6 +672,8 @@
     els.dockBtn = h("button", { class: "icon-btn", text: "◧" });
     els.themeBtn = h("button", { class: "icon-btn", text: "◐" });   // 表示と説明文は updateThemeBtn() が設定
     els.closeBtn = h("button", { class: "icon-btn", title: "閉じる（ツールバーのアイコンで再表示）", "aria-label": "閉じる", text: "✕" });
+    els.impBtn = h("button", { class: "icon-btn imp-toggle", text: "⇩", title: "訳文の取り込み：指定した節を /prep の「自分の訳文」へ",
+      "aria-label": "訳文の取り込み", "aria-pressed": "false", hidden: !importSiteOf(location.hostname) });
     els.topbar = h("div", { class: "topbar" },
       h("span", { class: "brand", text: "Greek Verb Analyzer" }),
       h("label", { class: "sync-switch", title: "ON: 開いているページの聖句に自動で追従 / OFF: 表示を固定" },
@@ -651,6 +681,7 @@
         h("span", { class: "sync-track" }, h("span", { class: "sync-knob" })),
         h("span", { class: "sync-text" })
       ),
+      els.impBtn,
       els.themeBtn,
       els.dockBtn,
       els.collapseBtn,
@@ -663,6 +694,7 @@
     els.nav = h("div", { class: "nav" }, els.prev, els.title, els.next);
 
     els.strip = h("div", { class: "verse-strip" });
+    els.imp = h("div", { class: "imp", hidden: true, role: "region", "aria-label": "訳文の取り込み" });
     els.output = h("div", { class: "output" });
     els.body = h("div", { class: "body" }, els.output, buildLegend());
     els.detail = h("div", { class: "detail" });
@@ -702,7 +734,7 @@
       els.synStatus);
 
     els.panel = h("div", { class: "panel", role: "dialog", "aria-label": "Greek Verb Analyzer" },
-      els.dockHandle, els.topbar, els.nav, els.strip, els.body, els.synPane, els.detail, els.conc, els.tip);
+      els.dockHandle, els.topbar, els.nav, els.strip, els.imp, els.body, els.synPane, els.detail, els.conc, els.tip);
     els.panel.classList.toggle("syn-open", !!ui.syn);
     return els.panel;
   }
@@ -1335,9 +1367,11 @@
       stripKey = key;
       els.strip.replaceChildren();
       for (const v of book.versesOf[cur.chapter] || []) {
+        // 取り込み中は、節チップのクリックで範囲（開始節→終了節）を選ぶ。それ以外は従来どおり節へ移動
         els.strip.append(h("button", { class: "verse-chip", "data-verse": String(v), text: String(v),
-          onclick: () => showRef(cur.book, cur.chapter, v) }));
+          onclick: () => { if (imp) impChoose(v); else showRef(cur.book, cur.chapter, v); } }));
       }
+      if (imp) impReset(); // 章が変わったら範囲と結果を捨てる（既定＝表示中の節のみ）
     }
     let currentChip = null;
     els.strip.querySelectorAll(".verse-chip").forEach((chip) => {
@@ -1346,6 +1380,283 @@
       if (isCur) currentChip = chip;
     });
     if (currentChip) currentChip.scrollIntoView({ inline: "center", block: "nearest" });
+    if (imp) paintRange();
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // 訳文の取り込み（/prep 拡張 v1。仕様: extension/SPEC-v1.md）
+  //   利用者が節チップで範囲を選び「この範囲を取り込む」を押した時だけ、表示中の章の DOM から
+  //   その範囲の節を読む。結果はこのタブのメモリ（imp）とクリップボードにだけ置く。
+  //   chrome.storage・サーバーへは送らない（ui にも入れない）。サイトの API は呼ばない。
+  // ══════════════════════════════════════════════════════════════════
+  function importSiteOf(hostname) {
+    const hn = String(hostname || "").toLowerCase();
+    if (hn === "prs.app" || hn.endsWith(".prs.app")) return "prs";
+    if (hn === "bible.com" || hn.endsWith(".bible.com")) return "yv";
+    if (hn === "biblegateway.com" || hn.endsWith(".biblegateway.com")) return "bg";
+    return null;
+  }
+  const IMPORT_SITE_NAME = { prs: "ともに聴く聖書 PRS", yv: "YouVersion", bg: "BibleGateway" };
+
+  const normSpace = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  const CJK = /[　-ヿ㐀-鿿豈-﫿＀-￯]/;
+  // 片（詩の続きの行など）をつなぐ。境目のどちらかが日本語・中国語の文字なら詰め、それ以外（英語など）は空白1つ
+  function joinPieces(parts) {
+    let out = "";
+    for (const p of parts) {
+      if (!out) { out = p; continue; }
+      out += (CJK.test(out.slice(-1)) || CJK.test(p[0])) ? p : " " + p;
+    }
+    return out;
+  }
+  // 節の要素（複数片）から本文を取る。除去する要素は複製の上で消す（ページ自体は書き換えない）
+  function piecesOf(nodes, removeSel) {
+    return nodes.map((n) => {
+      const c = n.cloneNode(true);
+      c.querySelectorAll(removeSel).forEach((x) => x.remove());
+      return normSpace(c.textContent);
+    }).filter(Boolean);
+  }
+  // 訳名の表示用の整形：先頭の「聖書」と末尾の（略称）を落とす（例「聖書 新改訳2017 (SKY17)」→「新改訳2017」）
+  const tidyVersionName = (s) => normSpace(String(s || "").replace(/^\s*聖書\s*/, "").replace(/\s*[（(][^（）()]*[)）]\s*$/, "")) || null;
+
+  // オブジェクトを深さ優先でたどり、指定のキーを両方持つ最初の要素を返す（__NEXT_DATA__ 用）
+  function findObjWithKeys(o, keys, depth = 0) {
+    if (!o || typeof o !== "object" || depth > 12) return null;
+    if (!Array.isArray(o) && keys.every((k) => typeof o[k] === "string")) return o;
+    for (const v of Object.values(o)) {
+      const r = findObjWithKeys(v, keys, depth + 1);
+      if (r) return r;
+    }
+    return null;
+  }
+
+  const SITE_EXTRACTORS = {
+    // PRS：div.v[id="LUK.2.1"]、詩の続きは [for="LUK.2.14"]。span.vn（番号）・rt/rp（ふりがな）を除去
+    prs: {
+      root: () => document.querySelector("#bible-body .--bible-content"),
+      nodes: (root, ref, v, ctx) => {
+        const id = `${ref.book}.${ref.chapter}.${v}`;
+        return [...root.querySelectorAll(`div.v[id="${id}"], [for="${id}"]`)];
+      },
+      remove: "span.vn, rt, rp",
+      version: () => {
+        // __NEXT_DATA__ はページを最初に開いた時のデータ。サイト内で章・訳を移ると古くなるので、
+        // 訳コード・章が今の URL と一致する時だけ使い、それ以外は本文下の著作権表示から取る
+        try {
+          const d = JSON.parse(document.getElementById("__NEXT_DATA__").textContent);
+          const o = findObjWithKeys(d, ["versionName", "versionCode"]);
+          const m = location.pathname.match(/\/bible\/([0-9a-z]{3}\.\d+)\.([a-z0-9]+)/i);
+          const chOk = !o || !o.chapterUsfm || !m || String(o.chapterUsfm).toLowerCase() === m[1].toLowerCase();
+          if (o && m && o.versionCode.toLowerCase() === m[2].toLowerCase() && chOk) return tidyVersionName(o.versionName);
+        } catch (e) { /* 取れなければ次へ */ }
+        const p = document.querySelector(".--bible-copyright p");
+        const first = p && [...p.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+        return first ? tidyVersionName(first.textContent) : null;
+      }
+    },
+    // YouVersion：span[data-usfm="LUK.2.1"] をすべて（詩の続き・空の span を含む）。class はハッシュ付きなので接尾辞で当てる
+    yv: {
+      root: (ref) => document.querySelector(`[data-usfm="${ref.book}.${ref.chapter}"]`),
+      nodes: (root, ref, v, ctx) => [...root.querySelectorAll(`[data-usfm="${ref.book}.${ref.chapter}.${v}"]`)],
+      remove: '[class$="_label"], [class*="_note"]',
+      version: () => {
+        // URL の訳コードは表示中の訳と一致しないことがあるので使わない。タイトル「ルカによる福音書 2 | 新共同訳 Bible - Bible App」から取る
+        const parts = document.title.split("|");
+        if (parts.length < 2) return null;
+        return normSpace(parts[1].replace(/\s*-?\s*Bible App\s*$/i, "").replace(/\s*Bible\s*$/i, "").replace(/\s*-?\s*YouVersion\s*$/i, "")) || null;
+      }
+    },
+    // BibleGateway：span.text.<書名>-<章>-<節>。見出し（h1–h6）の中の同じ class は除外。番号・脚注・相互参照・字下げを除去
+    bg: {
+      root: () => document.querySelector(".passage-text .std-text"),
+      nodes: (root, ref, v, ctx) => {
+        // 書名の部分（例 Luke）は推測せず、ページにある class から、この章の節を表すものを1種類だけ採る
+        if (ctx.prefix === undefined) {
+          const found = new Set();
+          for (const el of root.querySelectorAll("span.text")) {
+            for (const c of el.classList) {
+              const m = c.match(/^(.+)-(\d+)-(\d+)$/);
+              if (m && Number(m[2]) === ref.chapter) found.add(m[1]);
+            }
+          }
+          ctx.prefix = found.size === 1 ? [...found][0] : null;
+        }
+        if (!ctx.prefix) return [];
+        const cls = CSS.escape(`${ctx.prefix}-${ref.chapter}-${v}`);
+        return [...root.querySelectorAll(`span.text.${cls}`)]
+          .filter((e) => !e.closest("h1, h2, h3, h4, h5, h6") && !(e.parentElement && e.parentElement.closest("span.text")));
+      },
+      remove: "sup.versenum, span.chapternum, sup.footnote, sup.crossreference, span.indent-1-breaks",
+      version: () => {
+        const box = document.querySelector('.passage-text [class*="version-"]');
+        const m = box && String(box.className).match(/(?:^|\s)version-([A-Za-z0-9-]+)(?:\s|$)/);
+        if (m) return m[1];
+        const s = document.querySelector(".publisher-info-bottom strong");
+        return s ? normSpace(s.textContent) : null;
+      }
+    }
+  };
+
+  // 表示中の章から from〜to の節を読む。戻り値はメモリ上だけで使う
+  function extractRange(site, ref, from, to) {
+    const ex = SITE_EXTRACTORS[site];
+    const res = { site, book: ref.book, chapter: ref.chapter, from, to, verses: [], missing: [], version: null, error: null };
+    if (!ex) { res.error = "このサイトは取り込みに対応していません。"; return res; }
+    const root = ex.root(ref);
+    if (root) {
+      const ctx = {};   // 1回の取り込みの中だけで使う控え（BibleGateway の書名部分など）
+      for (let v = from; v <= to; v++) {
+        const text = joinPieces(piecesOf(ex.nodes(root, ref, v, ctx), ex.remove));
+        if (text) res.verses.push({ v, text }); else res.missing.push(v);
+      }
+    } else {
+      for (let v = from; v <= to; v++) res.missing.push(v);
+    }
+    try { res.version = ex.version(); } catch (e) { res.version = null; }
+    if (!res.verses.length) {
+      res.error = "この範囲の節を1つも読み取れませんでした（黙って空のまま送ることはしません）。"
+        + "ページが読み込み途中か、サイトの表示の構造が変わった可能性があります。ページを再読み込みしてから、もう一度試してください。";
+    }
+    return res;
+  }
+
+  // 出典ラベル。/prep の貼り付けは「行頭の数字＝節番号」と読むので、ラベルは数字で始めない
+  // （「1コリント」のように数字で始まる略称の書は、正式名「コリントの信徒への手紙一」を使う）
+  function importLabel(res) {
+    let book = BOOK_SHORT_JA[res.book] || res.book;
+    if (/^\d/.test(book)) book = BOOK_NAME_JA[res.book] || `書 ${res.book}`;
+    const range = res.from === res.to ? `${res.from}` : `${res.from}–${res.to}`;
+    return `${book} ${res.chapter}:${range}（${res.version || "訳名不明"}／${IMPORT_SITE_NAME[res.site] || res.site}）`;
+  }
+  // 1節＝1行、先頭に節番号。取れなかった節は入れない（プレビューで明示する）
+  const importText = (res) => [importLabel(res), ...res.verses.map((x) => `${x.v} ${x.text}`)].join("\n");
+  const prepUrl = (res) => `${PREP_COMPARE_URL}?ref=${res.book}.${res.chapter}.${res.from}${res.to > res.from ? "-" + res.to : ""}`;
+
+  let imp = null;  // 取り込み中の状態 { from, to, anchor, result, msg }。null＝取り込みを開いていない
+
+  function pageMatchesPanel() {
+    const p = parsePageUrl(location.href);
+    return !!p && p.book === cur.book && p.chapter === cur.chapter;
+  }
+
+  function setImport(on) {
+    if (!els) return;
+    imp = on ? { from: cur.verse, to: cur.verse, anchor: cur.verse, result: null, msg: null } : null;
+    els.panel.classList.toggle("importing", !!imp);
+    els.impBtn.classList.toggle("on", !!imp);
+    els.impBtn.setAttribute("aria-pressed", imp ? "true" : "false");
+    els.imp.hidden = !imp;
+    if (!imp) els.imp.replaceChildren(); // 読み取った訳文はメモリからも捨てる
+    paintRange();
+    if (imp) renderImp();
+  }
+
+  function impReset() {
+    if (!imp) return;
+    imp.from = imp.to = imp.anchor = cur.verse;
+    imp.result = null; imp.msg = null;
+    renderImp();
+  }
+
+  // 節チップのクリック：1回目＝開始節（その節だけ）、2回目＝終了節（逆順でもよい）。以後これを繰り返す
+  function impChoose(v) {
+    if (imp.anchor == null) { imp.from = imp.to = imp.anchor = v; }
+    else { imp.from = Math.min(imp.anchor, v); imp.to = Math.max(imp.anchor, v); imp.anchor = null; }
+    imp.result = null; imp.msg = null;
+    paintRange();
+    renderImp();
+  }
+
+  function paintRange() {
+    if (!els) return;
+    els.strip.querySelectorAll(".verse-chip").forEach((chip) => {
+      const v = Number(chip.dataset.verse);
+      const inR = !!imp && v >= imp.from && v <= imp.to;
+      chip.classList.toggle("in-range", inR);
+      chip.classList.toggle("edge", inR && (v === imp.from || v === imp.to));
+    });
+  }
+
+  function runImport() {
+    if (!imp || !pageMatchesPanel()) { renderImp(); return; }
+    imp.result = extractRange(importSiteOf(location.hostname), { book: cur.book, chapter: cur.chapter }, imp.from, imp.to);
+    imp.msg = null;
+    renderImp();
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* 下の方法を試す */ }
+    try {
+      const ta = h("textarea", { readonly: true, style: "position:fixed;left:-9999px;top:0;opacity:0" });
+      ta.value = text;
+      els.panel.append(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  async function sendToPrep() {
+    const res = imp && imp.result;
+    if (!res || !res.verses.length) return;
+    const url = prepUrl(res);
+    const ok = await copyText(importText(res));
+    if (!imp || imp.result !== res) return;
+    if (ok) {
+      window.open(url, "_blank", "noopener,noreferrer");
+      imp.msg = { ok: true, text: "クリップボードに入れ、/prep を新しいタブで開きました。「自分の訳文」レーンの欄に貼り付けて「取り込む」を押してください。", url };
+    } else {
+      imp.msg = { ok: false, text: "クリップボードに入れられませんでした。下のプレビューの文字を選んでコピーし、/prep を開いて貼ってください。", url };
+    }
+    renderImp();
+  }
+
+  function renderImp() {
+    if (!els || !imp) return;
+    const range = imp.from === imp.to ? `${imp.from}` : `${imp.from}–${imp.to}`;
+    const matches = pageMatchesPanel();
+    const runBtn = h("button", { class: "btn primary", text: "この範囲を取り込む", disabled: !matches, onclick: runImport });
+    const kids = [
+      h("div", { class: "imp-row" },
+        h("span", { class: "imp-range", text: `取り込み範囲：${BOOK_SHORT_JA[cur.book] || cur.book} ${cur.chapter}:${range}` }),
+        runBtn,
+        h("button", { class: "btn", text: "閉じる", onclick: () => setImport(false) })),
+      h("div", { class: "imp-hint", text: imp.anchor == null
+        ? "節番号をクリックすると、範囲を選び直せます（開始節→終了節の順）。"
+        : `次にクリックする節までが範囲になります（今は ${imp.anchor}節だけ）。` })
+    ];
+    if (!matches) {
+      const p = parsePageUrl(location.href);
+      const pageText = p ? `${BOOK_SHORT_JA[p.book] || p.book} ${p.chapter}章` : "読み取れません";
+      kids.push(h("div", { class: "imp-warn", text: `パネルの章（${BOOK_SHORT_JA[cur.book] || cur.book} ${cur.chapter}章）とページの章（${pageText}）が違います。取り込めるのは、ページに表示している章だけです。同期をONにするか、ページをその章に合わせてください。` }));
+    }
+    const res = imp.result;
+    if (res) {
+      if (res.error) {
+        kids.push(h("div", { class: "imp-warn", text: res.error }));
+      } else {
+        const want = res.to - res.from + 1;
+        kids.push(h("div", { class: "imp-sum", text: res.missing.length
+          ? `指定 ${want}節のうち ${res.verses.length}節を読み取りました。取れなかった節：${res.missing.join("・")}（送る文には入りません）`
+          : `指定 ${want}節をすべて読み取りました。` }));
+        if (!res.version) kids.push(h("div", { class: "imp-warn", text: "訳名をページから読み取れませんでした（ラベルは「訳名不明」になります）。" }));
+        const pre = h("div", { class: "imp-pre" }, h("div", { class: "imp-label", text: importLabel(res) }));
+        const got = new Map(res.verses.map((x) => [x.v, x.text]));
+        for (let v = res.from; v <= res.to; v++) {
+          pre.append(got.has(v) ? h("div", { text: `${v} ${got.get(v)}` }) : h("div", { class: "imp-miss", text: `${v}（取れませんでした）` }));
+        }
+        kids.push(pre);
+        kids.push(h("button", { class: "imp-send primary", text: "/prep へ送る", title: "クリップボードに入れて、/prep を新しいタブで開く", onclick: sendToPrep }));
+      }
+    }
+    if (imp.msg) {
+      kids.push(h("div", { class: imp.msg.ok ? "imp-ok" : "imp-warn" }, imp.msg.text, " ",
+        h("a", { href: imp.msg.url, target: "_blank", rel: "noopener noreferrer", text: "/prep を開く ↗" })));
+    }
+    kids.push(h("div", { class: "imp-note", text: "読み取った訳文は、このパネルの表示とクリップボードにだけ置きます。保存・送信はしません。" }));
+    els.imp.replaceChildren(...kids);
   }
 
   // selectTi（省略可）: 用例から移動した時だけ渡す、節内の語の位置。表示後にその語を選択する
@@ -1494,6 +1805,7 @@
     });
     els.closeBtn.addEventListener("click", () => setVisible(false));
     els.themeBtn.addEventListener("click", cycleTheme);
+    els.impBtn.addEventListener("click", () => setImport(!imp));
 
     els.sync.addEventListener("change", () => {
       ui.sync = els.sync.checked;
@@ -1541,6 +1853,7 @@
     window.removeEventListener("resize", onWindowResize);
     window.removeEventListener("message", onSynMessage);
     clearTimeout(synTimer); synReady = false; synBroken = false; synPending = null;
+    imp = null;   // 読み取った訳文を残さない
     if (resizeObs) { resizeObs.disconnect(); resizeObs = null; }
     unsqueezePage();
     if (host) host.remove();
