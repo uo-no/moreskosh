@@ -17,6 +17,11 @@ async function toggle(tab) {
     chrome.action.setBadgeBackgroundColor({ tabId: tab.id, color: "#888888" });
   }
 }
+// 廃止した「自分の訳文」欄の保存データ（gva2_mine）を、起動時に削除する（#572。中身はメモへ移さない。gva2_memo には触れない）。何度走っても同じ結果
+function cleanupRetired() { chrome.storage.local.remove("gva2_mine").catch(() => {}); }
+chrome.runtime.onStartup.addListener(cleanupRetired);
+chrome.runtime.onInstalled.addListener(cleanupRetired);
+
 chrome.action.onClicked.addListener(toggle);
 chrome.commands.onCommand.addListener((command, tab) => { if (command === "toggle-panel") toggle(tab); });
 

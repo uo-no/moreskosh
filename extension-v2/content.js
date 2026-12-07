@@ -15,6 +15,10 @@
   const UI_KEY = "gva2_ui";
   // メモ（#568）：{ "LUK.2.7|gloss|yv:1819": "本人の文章" }。キー＝箇所＋表示方法（gloss＝対応表示／greek＝ギリシャ語のみ）＋訳の組（閲覧中サイトの訳。URL から読む）。値は文章だけ
   const MEMO_KEY = "gva2_memo";
+  // タブを揃える（#572）：パネルで箇所を変えたら、gva2_navreq に箇所だけを書く。対応サイトの他のタブの content script がそれを受けて、自分の URL をそのサイトの形のまま同じ箇所に書き換える
+  // （タブの一覧を読む権限は要らない。クリックやスクロールの模倣はしない。ページは再読み込みになる）
+  const NAV_KEY = "gva2_navreq";
+  const PAGE_ID = Math.random().toString(36).slice(2);
   // 同じ箇所で moreskosh の /prep 比較画面を開く（?ref=BOOK.CH.VERSE）。リンクを開くだけで、送るデータは無い
   const PREP_URL = "https://moreskosh.pages.dev/prep/compare";
   // データの出典（README と同じ文面。根拠は moreskosh の docs/DATA_LICENSE.md §2・§7）
@@ -34,7 +38,7 @@
   const BC_DEFAULT_PAR = { a: 1820, b: 1819 };
   const DOCK_MIN = 280;
   // dock＝右端に固定してページ本体を左へ押し縮める（既定）／ false＝ページに重ねて浮かべる。sync＝サイトと節を同期する
-  const DEFAULT_UI = { visible: true, collapsed: false, dock: true, dockWidth: 420, sync: true, gloss: true, par: { ...BC_DEFAULT_PAR }, left: null, top: null, ref: { book: "MAT", chapter: 1, verse: 1 } };
+  const DEFAULT_UI = { visible: true, collapsed: false, dock: true, dockWidth: 420, sync: true, align: false, gloss: true, par: { ...BC_DEFAULT_PAR }, left: null, top: null, ref: { book: "MAT", chapter: 1, verse: 1 } };
   const SITE = S.siteOf(location.hostname);
   const ON_BC = SITE === "yv"; // bible.com の上でだけ、比較への行き先を出す
   let view = "hub";        // 開くたびに選択画面（hub）から始める。read＝単独表示
@@ -138,6 +142,7 @@
 .panel.docked .hd, .panel.docked .ft { border-radius: 0; }
 .panel.docked .hd { cursor: default; }
 .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid #e6e3dc; font-size: 13px; }
+.nav button[aria-pressed="true"], .dest[aria-pressed="true"] { background: #e3edf7; border-color: #9bb8d6; }
 .nav button, .nav a { font: inherit; font-size: 13px; color: #1f4f82; text-decoration: none; border: 1px solid #b9c9db; border-radius: 4px; padding: 1px 10px; background: #fff; cursor: pointer; }
 .nav button:hover, .nav a:hover { background: #eef3f8; }
 .hub { display: none; overflow-y: auto; padding: 8px 10px 12px; flex: 1 1 auto; min-height: 0; }
@@ -175,7 +180,8 @@
   <button type="button" data-act="close" aria-label="閉じる" title="閉じる（Alt+Shift+G で再表示）">✕</button>
 </div>
 <div class="nav">
-  <button type="button" data-act="hub" title="選択画面に戻る">← 選択</button>${ON_BC ? `
+  <button type="button" data-act="hub" title="選択画面に戻る">← 選択</button>
+  <button type="button" data-act="align" aria-pressed="false" title="ONの間、パネルで箇所を変えると、開いている対応サイトの他のタブも同じ箇所へ移動する（各タブの訳は変わらない）">タブを揃える：<span class="al-st">OFF</span></button>${ON_BC ? `
   <a data-link="verse" target="_blank" rel="noopener noreferrer" title="bible.com の節の比較を新しいタブで開く">1節で比較</a>
   <a data-link="par" target="_blank" rel="noopener noreferrer" title="bible.com の並行表示を新しいタブで開く">章を並べて比較</a>` : ""}
 </div>
@@ -192,6 +198,7 @@
   <a class="dest" data-link="verse" target="_blank" rel="noopener noreferrer">1節で比較<small>bible.com の固定の比較一覧を開きます（訳は選べません）</small></a>
   <a class="dest" data-link="par" target="_blank" rel="noopener noreferrer">章を並べて比較<small>bible.com の並行表示を開きます（章全体・下で訳を選ぶ）</small></a>
   <div class="par"><select class="par-a" aria-label="左の訳">${BC_VERSIONS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select> と <select class="par-b" aria-label="右の訳">${BC_VERSIONS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></div>` : ""}
+  <button type="button" class="dest" data-act="align" aria-pressed="false">タブを揃える：<span class="al-st">OFF</span><small>ONの間、パネルで箇所を変えると、開いている bible.com・PRS・BibleGateway の他のタブも同じ箇所へ移動します（各タブの訳は変わらず、ページは読み込み直しになります）</small></button>
   <a class="dest" data-link="prep" href="${PREP_URL}" target="_blank" rel="noopener noreferrer">/prep で開く<small>この箇所で moreskosh の比較画面を開きます</small></a>
 </div>
 <div class="bd" tabindex="-1"></div>
@@ -275,6 +282,7 @@
     db.title = docked ? "フローティング表示に戻す（ページに重ねて浮かべる）" : "右に固定してページを左へ押し縮める";
     db.setAttribute("aria-label", db.title);
     db.setAttribute("aria-pressed", String(docked));
+    els.panel.querySelectorAll('[data-act="align"]').forEach((b) => { b.setAttribute("aria-pressed", String(!!ui.align)); const st = b.querySelector(".al-st"); if (st) st.textContent = ui.align ? "ON" : "OFF"; });
     const gb = els.panel.querySelector('[data-act="gloss"]');
     gb.setAttribute("aria-pressed", String(!!ui.gloss));
     const sb = els.panel.querySelector('[data-act="sync"]');
@@ -353,10 +361,10 @@
   }
   // 箇所を表示する。章が同じなら描き直さず、節の選択（ハイライトとパネル内のスクロール）だけを動かす。
   // toSite＝パネルで選んだ節へサイトもスクロールする（サイトの URL・スクロール由来のときは false）
-  async function showRef(book, chapter, verse, { toSite = false } = {}) {
+  async function showRef(book, chapter, verse, { toSite = false, align = toSite } = {}) {
     if (!CHAPTERS[book] || chapter < 1 || chapter > CHAPTERS[book]) return;
     if (cur && curChapter && cur.book === book && cur.chapter === chapter && curChapter.verses.includes(verse)) {
-      setCurrent(verse, { toSite });
+      setCurrent(verse, { toSite, align });
       return;
     }
     const gen = ++showGen;
@@ -374,7 +382,7 @@
       // 範囲外の節は、章の最初／最後の節に寄せる
       const v = ch.verses.includes(verse) ? verse : (verse > ch.verses[ch.verses.length - 1] ? ch.verses[ch.verses.length - 1] : ch.verses[0]);
       render();
-      setCurrent(v, { toSite });
+      setCurrent(v, { toSite, align });
       if (!els.pick.hidden) fillPicker(cur.book, cur.chapter, cur.verse);
       syncLinks();
       applyPos();
@@ -540,7 +548,7 @@
     els.bd.scrollTop = Math.max(0, b.getBoundingClientRect().top - els.bd.getBoundingClientRect().top + els.bd.scrollTop - 4);
   }
   // 節を選ぶ：タイトル・/prep リンク・ハイライト・パネル内の位置。toSite なら、サイトも同じ節へスクロールする
-  function setCurrent(v, { toSite = false } = {}) {
+  function setCurrent(v, { toSite = false, align = toSite } = {}) {
     cur.verse = v;
     ui.ref = { ...cur };
     saveUi();
@@ -552,6 +560,28 @@
       suppressUntil = Date.now() + 800; // このスクロールで節の同期が逆に走らないようにする
       S.scrollToVerse(SITE, cur.book, cur.chapter, v);
     }
+    if (align) emitNav();
+  }
+  // ── タブを揃える ──
+  let navTimer = null;
+  function emitNav() {
+    if (!ui.align || !cur) return;
+    clearTimeout(navTimer);
+    navTimer = setTimeout(() => { // ◀▶ を続けて押したときは、最後の箇所だけを送る
+      if (!ui.align || !cur || !alive()) return;
+      chrome.storage.local.set({ [NAV_KEY]: { from: PAGE_ID, at: Date.now(), book: cur.book, chapter: cur.chapter, verse: cur.verse } }).catch(() => {});
+    }, 400);
+  }
+  function onNavReq(req) {
+    if (!SITE || !req || req.from === PAGE_ID || !(Date.now() - Number(req.at) < 15000)) return; // 対応サイトのタブだけ。送った本人のタブと古い依頼は動かさない
+    const ref = { book: String(req.book), chapter: Number(req.chapter), verse: Number(req.verse) };
+    chrome.storage.local.get(UI_KEY).then((got) => {
+      if (!(got && got[UI_KEY] && got[UI_KEY].align)) return; // OFF の間は動かさない
+      const cu = R.parsePageUrl(location.href);
+      if (cu && cu.book === ref.book && cu.chapter === ref.chapter && (SITE !== "yv" || cu.verse === ref.verse)) return; // もう同じ箇所
+      const url = R.buildPageUrl(location.href, ref);
+      if (url && url !== location.href) location.assign(url);
+    }).catch(() => {});
   }
   function onWord(w) {
     const key = `${w.dataset.v}:${w.dataset.i}`;
@@ -606,12 +636,12 @@
       b = BOOK_ORDER[bi];
       c = dir > 0 ? 1 : CHAPTERS[b];
     }
-    if (dir > 0) { showRef(b, c, 1); return; }
+    if (dir > 0) { showRef(b, c, 1, { align: true }); return; }
     try {
       const pc = await loadChapter(b, c);
-      showRef(b, c, pc.verses[pc.verses.length - 1]);
+      showRef(b, c, pc.verses[pc.verses.length - 1], { align: true });
     } catch (e) {
-      showRef(b, c, 1); // 取得失敗はエラー表示にまかせる
+      showRef(b, c, 1, { align: true }); // 取得失敗はエラー表示にまかせる
     }
   }
 
@@ -645,6 +675,7 @@
       const act = a.dataset.act;
       if (act === "pick") { if (view !== "hub") togglePicker(els.pick.hidden); }
       else if (act === "hub") setView("hub");
+      else if (act === "align") { ui.align = !ui.align; applyUi(); saveUi(); }
       else if (act === "gloss") { ui.gloss = !ui.gloss; applyUi(); saveUi(); memoOverride = null; if (curChapter) { const st = els.bd.scrollTop; render(); els.bd.scrollTop = st; } refreshMemo(); }
       else if (act === "memo-open") { memoOverride = a.dataset.key; flushMemo(); refreshMemo(); }
       else if (act === "memo-back") { memoOverride = null; flushMemo(); refreshMemo(); }
@@ -696,6 +727,10 @@
     window.removeEventListener("popstate", onNav);
     window.removeEventListener("hashchange", onNav);
   }
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes[NAV_KEY] && alive()) onNavReq(changes[NAV_KEY].newValue);
+  });
 
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg && msg.type === "gva2:toggle") setVisible(!(ui.visible && host));

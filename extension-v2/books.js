@@ -157,7 +157,49 @@
     return "-";
   }
 
-  const api = { pageVersion, BOOK_ORDER, BOOK_NAME_JA, BOOK_SHORT_JA, CHAPTERS, parsePageUrl, makeRef };
+  // BibleGateway の検索語に使う英語の書名（?search=Luke+2 の形）
+  const BG_EN = {
+    MAT: "Matthew", MRK: "Mark", LUK: "Luke", JHN: "John", ACT: "Acts", ROM: "Romans", "1CO": "1 Corinthians", "2CO": "2 Corinthians",
+    GAL: "Galatians", EPH: "Ephesians", PHP: "Philippians", COL: "Colossians", "1TH": "1 Thessalonians", "2TH": "2 Thessalonians",
+    "1TI": "1 Timothy", "2TI": "2 Timothy", TIT: "Titus", PHM: "Philemon", HEB: "Hebrews", JAS: "James", "1PE": "1 Peter", "2PE": "2 Peter",
+    "1JN": "1 John", "2JN": "2 John", "3JN": "3 John", JUD: "Jude", REV: "Revelation"
+  };
+
+  // 「タブを揃える」用：開いているサイトの URL を、そのサイト自身の形のまま、箇所だけ差し替えた URL にする。訳（版）・その他の指定はそのまま。
+  // 作れない形（対応サイトでも箇所を持たないページ）や対応外のサイトは null＝触れない。URL の組み立てだけで、ページは読まない
+  //   bible.com：/bible/<版ID>/<BOOK>.<章>.<節>.<版名> ＋ /bible/compare/<BOOK>.<章>.<節>（節まで）
+  //   PRS：/bible/<book>.<章>.<版>（章単位）／BibleGateway：/passage/?search=<英語書名>+<章>&version=…（章単位）
+  function buildPageUrl(urlStr, ref) {
+    let u;
+    try { u = new URL(urlStr); } catch (e) { return null; }
+    if (!ref || !CHAPTERS[ref.book] || !(ref.chapter >= 1 && ref.chapter <= CHAPTERS[ref.book])) return null;
+    const verse = Math.max(1, Number(ref.verse) || 1);
+    const host = u.hostname.toLowerCase();
+    const path = safeDecode(u.pathname);
+    u.hash = "";
+    if (host === "bible.com" || host.endsWith(".bible.com")) {
+      let m = path.match(/^(.*\/bible\/compare\/)[0-9A-Za-z]{3}\.\d+\.\d+$/);
+      if (m) { u.pathname = `${m[1]}${ref.book}.${ref.chapter}.${verse}`; return u.href; }
+      m = path.match(/^(.*\/bible\/\d+\/)[0-9A-Za-z]{3}\.\d+(?:\.\d+)?(\.[^/]*)?$/);
+      if (!m) return null;
+      u.pathname = `${m[1]}${ref.book}.${ref.chapter}.${verse}${m[2] || ""}`;
+      return u.href;
+    }
+    if (host === "prs.app" || host.endsWith(".prs.app")) {
+      const m = path.match(/^(.*\/bible\/)[0-9a-z]{3}\.\d+(?:\.\d+)?(\.[^/]*)?$/i);
+      if (!m) return null;
+      u.pathname = `${m[1]}${ref.book.toLowerCase()}.${ref.chapter}${m[2] || ""}`;
+      return u.href;
+    }
+    if (host === "biblegateway.com" || host.endsWith(".biblegateway.com")) {
+      if (!/^\/passage\/?$/.test(path) || !u.searchParams.get("search")) return null;
+      u.searchParams.set("search", `${BG_EN[ref.book]} ${ref.chapter}`);
+      return u.href;
+    }
+    return null;
+  }
+
+  const api = { buildPageUrl, pageVersion, BOOK_ORDER, BOOK_NAME_JA, BOOK_SHORT_JA, CHAPTERS, parsePageUrl, makeRef };
   root.GVA2Ref = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
