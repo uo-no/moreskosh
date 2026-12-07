@@ -13,6 +13,10 @@
   const esc = V.esc;
 
   const UI_KEY = "gva2_ui";
+  // 同じ箇所で moreskosh の /prep 比較画面を開く（?ref=BOOK.CH.VERSE）。リンクを開くだけで、送るデータは無い
+  const PREP_URL = "https://moreskosh.pages.dev/prep/compare";
+  // データの出典（README と同じ文面。根拠は moreskosh の docs/DATA_LICENSE.md §2・§7）
+  const CREDIT = "ギリシャ語テキスト：SBL Greek New Testament (SBLGNT)、CC BY 4.0。形態・解析データ：MACULA Greek Linguistic Datasets（© Biblica, Inc.）、CC BY 4.0。出典の詳細は moreskosh リポジトリの docs/DATA_LICENSE.md。";
   const PANEL_W = 400;
   const DEFAULT_UI = { visible: true, collapsed: false, left: null, top: null, ref: { book: "MAT", chapter: 1, verse: 1 } };
 
@@ -85,6 +89,11 @@
 .wd-w { font-weight: 600; margin-right: 8px; }
 .wd-k { font-size: 11px; color: #888; margin: 0 3px 0 8px; }
 .miss { color: #999; font-size: 12px; }
+.ft { border-top: 1px solid #e6e3dc; padding: 6px 10px 8px; background: #faf9f6; border-radius: 0 0 8px 8px; }
+.panel.is-collapsed .ft { display: none; }
+.open-prep { display: inline-block; font: inherit; font-size: 13px; color: #1f4f82; text-decoration: none; border: 1px solid #b9c9db; border-radius: 4px; padding: 1px 10px; background: #fff; }
+.open-prep:hover { background: #eef3f8; }
+.credit { margin: 6px 0 0; font-size: 11px; line-height: 1.5; color: #777; }
 `;
 
   function refTitle(ref) { return `${BOOK_SHORT_JA[ref.book] || ref.book} ${ref.chapter}:${ref.verse}`; }
@@ -109,7 +118,11 @@
   <select class="p-v" aria-label="節"></select><span>節</span>
   <button type="button" data-act="go">移動</button>
 </div>
-<div class="bd" tabindex="-1"></div>`;
+<div class="bd" tabindex="-1"></div>
+<div class="ft">
+  <a class="open-prep" href="${PREP_URL}" target="_blank" rel="noopener noreferrer">/prep で開く</a>
+  <p class="credit">${esc(CREDIT)}</p>
+</div>`;
     return panel;
   }
 
@@ -131,7 +144,7 @@
     }
     shadow.append(buildUi());
     document.documentElement.append(host);
-    els = { panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
+    els = { prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
     // サイト側のショートカットキーが、パネル操作中に反応しないようにする
     ["keydown", "keyup", "keypress"].forEach((t) => host.addEventListener(t, (e) => e.stopPropagation()));
     els.panel.addEventListener("click", onClick);
@@ -151,9 +164,10 @@
     let left = ui.left == null ? window.innerWidth - w - 16 : ui.left;
     let top = ui.top == null ? 16 : ui.top;
     left = Math.max(8, Math.min(left, window.innerWidth - Math.min(w, 120)));
-    top = Math.max(8, Math.min(top, window.innerHeight - Math.min(h, 40)));
+    top = Math.max(8, Math.min(top, window.innerHeight - h - 8)); // 下端（「/prep で開く」と出典）が画面の外に出ないようにする
     els.panel.style.left = `${left}px`;
     els.panel.style.top = `${top}px`;
+    return { left, top };
   }
   function applyUi() {
     els.panel.hidden = !ui.visible;
@@ -178,7 +192,8 @@
       if (!start) return;
       ui.left = start.left + e.clientX - start.x;
       ui.top = start.top + e.clientY - start.y;
-      applyPos();
+      const p = applyPos();
+      ui.left = p.left; ui.top = p.top; // 画面内に収めた位置を記憶する
     });
     const end = () => { if (start) { start = null; saveUi(); } };
     hd.addEventListener("pointerup", end);
@@ -205,6 +220,7 @@
     ui.ref = { ...cur };
     saveUi();
     els.ttl.textContent = refTitle(cur);
+    syncPrepLink();
     if (prevKey !== `${book}.${chapter}`) { curChapter = null; selVerse = null; openWord = null; setMessage("読み込み中…"); }
     try {
       const ch = await loadChapter(book, chapter);
@@ -215,15 +231,20 @@
         cur.verse = verse > ch.verses[ch.verses.length - 1] ? ch.verses[ch.verses.length - 1] : ch.verses[0];
         ui.ref = { ...cur };
         els.ttl.textContent = refTitle(cur);
+        syncPrepLink();
       }
       if (openWord && Number(openWord.split(":")[0]) < cur.verse) openWord = null;
       render(false); // 節が変わったら範囲の先頭（その節）から見せる
+      applyPos();    // 表示の高さが変わったので、下端が画面の外に出ないよう置き直す
       if (!els.pick.hidden) fillPicker(cur.book, cur.chapter, cur.verse);
     } catch (e) {
       if (gen !== showGen) return;
       curChapter = null;
       setMessage(`${refTitle(cur)} のギリシャ語本文を取得できませんでした（${String((e && e.message) || e)}）。接続を確かめて、もう一度開いてください。`, true);
     }
+  }
+  function syncPrepLink() {
+    if (els && cur) els.prep.href = `${PREP_URL}?ref=${cur.book}.${cur.chapter}.${cur.verse}`;
   }
   function render(keepScroll = true) {
     const st = keepScroll ? els.bd.scrollTop : 0;

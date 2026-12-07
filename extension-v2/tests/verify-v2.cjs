@@ -10,6 +10,8 @@
  *   - 語のタップで詳細1行（グロス・レンマ・語形）が出る。値は bible_data と一致
  *   - 取得失敗はエラー表示になり、空のパネルを出さない
  *   - 外部への通信は moreskosh.pages.dev/bible_data への GET だけ
+ *   - （#566）「/prep で開く」が表示中の箇所で新しいタブを開く。出典がパネルの末尾に出る。manifest が配布向けの文面・最小の権限
+ *   - （#566）サイトの訳文を読み取らない：ソースに DOM 読み取りの API が無い。ページに置いた目印の文字列が、保存・通信・パネルのどこにも出ない
  *
  * 対応サイトのページは中身のない HTML を返す（https://prs.app/ja/bible/luk.2.jdb 等の URL だけ使う）。
  * 章データは既定で本番（https://moreskosh.pages.dev）から取得する。MOCK=1 なら public/bible_data を返す。
@@ -24,6 +26,7 @@ const { chromium } = require('playwright');
 const EXT = path.resolve(__dirname, '..');
 const ROOT = path.resolve(EXT, '..');
 const MOCK = process.env.MOCK === '1';
+const MARKER = 'ページ本文の目印XQ7（訳文のつもり）';
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible_data/nt', b, `${c}.json`), 'utf8'));
@@ -37,13 +40,14 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   const reqs = [];
   const timings = [];
   let fail500 = null;     // この章の取得を 500 にする（失敗ケース）
-  await ctx.route('https://prs.app/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><html><head><title>PRS（試験用の空ページ）</title></head><body><h1>試験用の空ページ</h1></body></html>' }));
+  await ctx.route('https://prs.app/**', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><meta charset="utf-8"><title>PRS（試験用の空ページ）</title></head><body><h1>試験用の空ページ</h1><div class="v" id="LUK.2.1" data-usfm="LUK.2.1">${MARKER}</div></body></html>` }));
   await ctx.route('https://moreskosh.pages.dev/**', async (r) => {
     const u = new URL(r.request().url());
     reqs.push(`${r.request().method()} ${u.pathname}`);
     const m = u.pathname.match(/^\/bible_data\/nt\/([0-9A-Z]{3})\/(\d+)\.json$/);
     if (m && fail500 === `${m[1]}.${m[2]}`) return r.fulfill({ status: 500, body: 'error' });
     if (MOCK && m) return r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(path.join(ROOT, 'public/bible_data/nt', m[1], `${m[2]}.json`)) });
+    if (!m) return r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><html><head><meta charset="utf-8"><title>moreskosh（試験用の空ページ）</title></head><body></body></html>' });
     const t0 = Date.now();
     const res = await r.fetch();
     const body = await res.body();
@@ -170,11 +174,11 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   const before = await page.locator(P).boundingBox();
   const grip = await page.locator(`${P} .grip`).boundingBox();
   await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2); await page.mouse.down();
-  await page.mouse.move(grip.x + grip.width / 2 - 450, grip.y + grip.height / 2 + 200, { steps: 8 }); await page.mouse.up();
+  await page.mouse.move(grip.x + grip.width / 2 - 450, grip.y + grip.height / 2 + 300, { steps: 8 }); await page.mouse.up();
   const moved = await page.locator(P).boundingBox();
   await page.waitForTimeout(400);
   const stored = await sw.evaluate(() => chrome.storage.local.get('gva2_ui').then((g) => g.gva2_ui));
-  check('折りたたむと本文が隠れ、ヘッダーの空き（掴みしろ）のドラッグで移動できる', col.c && col.bd === 'none' && grip.width >= 24 && Math.abs(moved.x - (before.x - 450)) < 3 && Math.abs(moved.y - (before.y + 200)) < 3, JSON.stringify([col, grip.width, before, moved]));
+  check('折りたたむと本文が隠れ、ヘッダーの空き（掴みしろ）のドラッグで移動でき、下へ動かしても下端（/prep で開く・出典）は画面の中に残る', col.c && col.bd === 'none' && grip.width >= 24 && Math.abs(moved.x - (before.x - 450)) < 3 && moved.y > before.y && moved.y + moved.height <= 860, JSON.stringify([col, grip.width, before, moved]));
   check('位置と開閉状態を chrome.storage.local（gva2_ui）に記憶する', stored && Math.round(stored.left) === Math.round(moved.x) && Math.round(stored.top) === Math.round(moved.y) && stored.visible === true && stored.collapsed === false, JSON.stringify(stored));
   await page.locator(`${P} [data-act="close"]`).click();
   const closed = await page.locator(P).isHidden();
@@ -198,6 +202,44 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   const ext = [...new Set(external)];
   check('外部への通信は moreskosh.pages.dev/bible_data/nt への GET だけ', ext.length > 0 && ext.every((u) => /^GET https:\/\/moreskosh\.pages\.dev\/bible_data\/nt\/[0-9A-Z]{3}\/\d+\.json$/.test(u)), ext.join(' '));
   check('ページ側にエラーなし', !errors.length, errors.join(' | '));
+
+
+  /* 10（#566）. 「/prep で開く」・出典・配布向けの文面・訳文を読み取らないこと */
+  const footer = await page.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; const a = r.querySelector('.open-prep'); return { href: a.getAttribute('href'), target: a.target, rel: a.rel, text: a.textContent, credit: r.querySelector('.credit').textContent, inPanel: !!a.closest('.panel') }; });
+  check('パネルに「/prep で開く」のリンクボタンがあり、表示中の箇所（ルカ 2:1）の /prep/compare?ref=LUK.2.1 を新しいタブ（noopener）で開く設定', footer.text === '/prep で開く' && footer.href === 'https://moreskosh.pages.dev/prep/compare?ref=LUK.2.1' && footer.target === '_blank' && /noopener/.test(footer.rel) && footer.inPanel, JSON.stringify(footer));
+  await page.locator(`${P} [data-act="next"]`).click(); await waitTitle('ルカ 2:2');
+  await page.locator(`${P} [data-act="next"]`).click(); await waitTitle('ルカ 2:3');
+  const href3 = await page.locator(`${P} .open-prep`).getAttribute('href');
+  const pagesBefore = new Set(ctx.pages());
+  const [opened] = await Promise.all([ctx.waitForEvent('page', { timeout: 15000 }), page.locator(`${P} .open-prep`).click()]);
+  await opened.waitForLoadState('domcontentloaded');
+  const openedUrl = opened.url();
+  check('箇所を動かすとリンクも追従し、押すと新しいタブでそのURL（ルカ 2:3）が開く。元のタブはそのまま', href3 === 'https://moreskosh.pages.dev/prep/compare?ref=LUK.2.3' && openedUrl === href3 && !pagesBefore.has(opened) && page.url().startsWith('https://prs.app/'), `${href3} → ${openedUrl}`);
+  await opened.close();
+  check('出典がパネルの末尾に出る（SBLGNT／MACULA Greek・© Biblica, Inc.・CC BY 4.0・docs/DATA_LICENSE.md）', ['SBL Greek New Testament (SBLGNT)', 'MACULA Greek Linguistic Datasets', '© Biblica, Inc.', 'docs/DATA_LICENSE.md'].every((k) => footer.credit.includes(k)) && (footer.credit.match(/CC BY 4\.0/g) || []).length === 2, footer.credit);
+  const readme = fs.readFileSync(path.join(EXT, 'README.md'), 'utf8');
+  check('README に出典・プライバシー（収集・送信しない／取得は公開データだけ）・訳文を読み取らない旨が書かれ、出典の文面はパネルと同じ要素',
+    ['SBL Greek New Testament (SBLGNT)、CC BY 4.0', 'MACULA Greek Linguistic Datasets（© Biblica, Inc.）、CC BY 4.0', 'docs/DATA_LICENSE.md', '利用者のデータの収集・送信はしません', '公開データ', '訳文を読み取ることはしません'].every((k) => readme.includes(k)), '');
+  check('manifest：配布向けの名前・説明（日本語、45字・132字以内、訳文を読み取らない旨）、権限は最小のまま、content_scripts は対象3サイト＋moreskosh',
+    /[ぁ-んァ-ン一-龥]/.test(manifest.name) && manifest.name.length <= 45 && manifest.description.length <= 132 && manifest.description.includes('読み取らず')
+    && JSON.stringify(manifest.permissions) === '["storage"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]'
+    && JSON.stringify(manifest.content_scripts.map((c) => c.matches)) === '[["*://prs.app/*","*://*.prs.app/*","*://*.bible.com/*","*://*.biblegateway.com/*","https://moreskosh.pages.dev/*"]]'
+    && !manifest.background.persistent && !manifest.web_accessible_resources, `${manifest.name}（${manifest.name.length}字）／説明 ${manifest.description.length}字`);
+  const png = (f) => { const b = fs.readFileSync(path.join(EXT, 'icons', f)); return b.slice(1, 4).toString() === 'PNG' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
+  check('アイコン 16・32・48・128 が manifest の指すとおり、その大きさで存在する', [16, 32, 48, 128].every((n) => { const d = png(`icon${n}.png`); return d && d[0] === n && d[1] === n && manifest.icons[n] === `icons/icon${n}.png`; }), '');
+  /* 訳文を読み取らない：静的（ソース）と動的（目印の文字列） */
+  const srcFiles = ['content.js', 'view.js', 'background.js', 'books.js'];
+  const forbidden = /document\s*\.\s*(querySelector(All)?|getElementById|getElementsBy\w+|body|forms|links)\b|\.innerText\b|getSelection|MutationObserver|document\.documentElement\s*\.\s*(inner|outer|text)|XMLHttpRequest|sendBeacon|\bnew WebSocket\b/;
+  const hits = [];
+  for (const f of srcFiles) fs.readFileSync(path.join(EXT, f), 'utf8').split('\n').forEach((l, i) => { if (forbidden.test(l)) hits.push(`${f}:${i + 1}`); });
+  const uses = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8').match(/document\.[A-Za-z]+/g) || [];
+  check('ソースにページ本文（DOM）の読み取りが無い：document の使用は createElement／documentElement.append／hidden だけ。querySelector は Shadow DOM の中だけ', !hits.length && uses.every((u) => ['document.createElement', 'document.documentElement', 'document.hidden'].includes(u)), `禁止パターン=${hits.join(',') || 'なし'} document 使用=${[...new Set(uses)].join(',')}`);
+  const leaked = await page.evaluate(async (mk) => {
+    const root = document.querySelector('#gva2-root').shadowRoot;
+    return { panel: root.innerHTML.includes(mk) || root.textContent.includes(mk), pageHasIt: document.body.textContent.includes(mk) };
+  }, MARKER);
+  const store = await sw.evaluate(() => chrome.storage.local.get(null).then((g) => JSON.stringify(g)));
+  check('ページに置いた本文（目印の文字列）は、パネル・chrome.storage・通信のどこにも出ない', leaked.pageHasIt && !leaked.panel && !store.includes(MARKER) && ![...external, ...reqs].some((u) => u.includes(encodeURIComponent(MARKER)) || u.includes(MARKER)), JSON.stringify(leaked));
 
   if (timings.length) {
     const luk = timings.filter((t) => t.path === '/bible_data/nt/LUK/2.json');
