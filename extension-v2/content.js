@@ -15,6 +15,8 @@
   const UI_KEY = "gva2_ui";
   // 自分の訳文（#570）：節ごとに { "LUK.2.3": "…" } で chrome.storage.local に保存。観察メモ（#568）とは別の保存にする
   const MINE_KEY = "gva2_mine";
+  // メモ（#568）：{ "LUK.2.7|gloss|yv:1819": "本人の文章" }。キー＝箇所＋表示方法（gloss＝対応表示／greek＝ギリシャ語のみ）＋訳の組（閲覧中サイトの訳。URL から読む）。値は文章だけ
+  const MEMO_KEY = "gva2_memo";
   // 同じ箇所で moreskosh の /prep 比較画面を開く（?ref=BOOK.CH.VERSE）。リンクを開くだけで、送るデータは無い
   const PREP_URL = "https://moreskosh.pages.dev/prep/compare";
   // データの出典（README と同じ文面。根拠は moreskosh の docs/DATA_LICENSE.md §2・§7）
@@ -34,7 +36,7 @@
   const BC_DEFAULT_PAR = { a: 1820, b: 1819 };
   const DOCK_MIN = 280;
   // dock＝右端に固定してページ本体を左へ押し縮める（既定）／ false＝ページに重ねて浮かべる。sync＝サイトと節を同期する
-  const DEFAULT_UI = { visible: true, collapsed: false, dock: true, dockWidth: 420, sync: true, par: { ...BC_DEFAULT_PAR }, left: null, top: null, ref: { book: "MAT", chapter: 1, verse: 1 } };
+  const DEFAULT_UI = { visible: true, collapsed: false, dock: true, dockWidth: 420, sync: true, gloss: true, par: { ...BC_DEFAULT_PAR }, left: null, top: null, ref: { book: "MAT", chapter: 1, verse: 1 } };
   const SITE = S.siteOf(location.hostname);
   const ON_BC = SITE === "yv"; // bible.com の上でだけ、比較への行き先を出す
   let view = "hub";        // 開くたびに選択画面（hub）から始める。read＝単独表示
@@ -109,11 +111,26 @@
 .wd-w { font-weight: 600; margin-right: 8px; }
 .wd-k { font-size: 11px; color: #888; margin: 0 3px 0 8px; }
 .miss { color: #999; font-size: 12px; }
+.iw { display: inline-flex; flex-direction: column; align-items: flex-start; vertical-align: top; margin: 0 6px 4px 0; }
+.iw-g { white-space: nowrap; }
+.iw .gl { font-size: 11px; line-height: 1.3; color: #6a6a6a; max-width: 14em; overflow-wrap: anywhere; }
+.blk.has-memo .vh::after { content: "✎"; display: block; font-size: 10px; color: #7a4b00; line-height: 1; }
+.memo { border-top: 1px solid #e6e3dc; padding: 6px 10px 6px; background: #fff; }
+.memo-t { box-sizing: border-box; width: 100%; height: 3.6em; resize: vertical; font: inherit; font-size: 13px; line-height: 1.5; padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px; color: #222; background: #fffefb; }
+.memo-t:focus { outline: 2px solid #9bb8d6; border-color: #9bb8d6; }
+.memo-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; font-size: 12px; color: #555; }
+.memo-tools button { font: inherit; font-size: 12px; color: #1f4f82; border: 1px solid #b9c9db; border-radius: 4px; padding: 0 8px; background: #fff; cursor: pointer; }
+.memo-tools button:hover { background: #eef3f8; }
+.memo-tools button[aria-pressed="true"] { background: #e3edf7; }
+.memo-others { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; font-size: 12px; color: #555; }
+.memo-others[hidden] { display: none; }
+.memo-others button { font: inherit; font-size: 12px; color: #7a4b00; border: 1px solid #e2c88f; border-radius: 4px; padding: 0 8px; background: #fdf8ec; cursor: pointer; }
+.panel.is-collapsed .memo { display: none; }
 .mine { border-top: 1px solid #e6e3dc; padding: 6px 10px 8px; background: #fff; }
 .mine-h { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 12px; color: #555; margin-bottom: 3px; }
 .mine-h b { font-weight: 600; color: #333; }
 .mine-st { color: #888; min-width: 3em; text-align: right; }
-.mine-t { box-sizing: border-box; width: 100%; height: 4.6em; resize: vertical; font: inherit; font-size: 13px; line-height: 1.5; padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px; color: #222; background: #fffefb; }
+.mine-t { box-sizing: border-box; width: 100%; height: 3.4em; resize: vertical; font: inherit; font-size: 13px; line-height: 1.5; padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px; color: #222; background: #fffefb; }
 .mine-t:focus { outline: 2px solid #9bb8d6; border-color: #9bb8d6; }
 .panel.is-collapsed .mine { display: none; }
 .ft { border-top: 1px solid #e6e3dc; padding: 6px 10px 8px; background: #faf9f6; border-radius: 0 0 8px 8px; }
@@ -161,6 +178,7 @@
   <button type="button" data-act="prev" aria-label="前の節" title="前の節">◀</button>
   <button type="button" data-act="next" aria-label="次の節" title="次の節">▶</button>
   <button type="button" data-act="sync" aria-pressed="true" title="サイトの節と同期（読んでいる節・クリックした節にパネルが追従し、パネルで選んだ節へサイトがスクロールする）" aria-label="サイトの節と同期">⇄</button>
+  <button type="button" data-act="gloss" aria-pressed="true" title="語の下に日本語グロスを添える（対応表示）。切ると、ギリシャ語だけの表示" aria-label="対応表示">あ</button>
   <button type="button" data-act="dock" aria-label="右に固定" title="右に固定してページを左へ押し縮める">◧</button>
   <button type="button" data-act="collapse" aria-label="折りたたむ" title="折りたたむ">–</button>
   <button type="button" data-act="close" aria-label="閉じる" title="閉じる（Alt+Shift+G で再表示）">✕</button>
@@ -186,6 +204,12 @@
   <a class="dest" data-link="prep" href="${PREP_URL}" target="_blank" rel="noopener noreferrer">/prep で開く<small>この箇所で moreskosh の比較画面を開きます</small></a>
 </div>
 <div class="bd" tabindex="-1"></div>
+<div class="memo">
+  <div class="mine-h"><label for="gva2-memo-t"><b>メモ</b> <span class="memo-ref"></span></label><span class="memo-st mine-st" role="status"></span></div>
+  <textarea id="gva2-memo-t" class="memo-t" rows="2" placeholder="この節のメモ（この端末のブラウザ内に保存。サイトには送りません）" spellcheck="false"></textarea>
+  <div class="memo-others" hidden></div>
+  <div class="memo-tools"><span class="memo-combo"></span><button type="button" data-act="memo-copy" title="メモの一覧をテキストでコピー">一覧をコピー</button><button type="button" data-act="memo-dl" title="メモの一覧をテキストファイルで保存">一覧を保存</button></div>
+</div>
 <div class="mine">
   <div class="mine-h"><label for="gva2-mine-t"><b>自分の訳文</b> <span class="mine-ref"></span></label><span class="mine-st" role="status"></span></div>
   <textarea id="gva2-mine-t" class="mine-t" rows="3" placeholder="この節の自分の訳文を書く（この端末のブラウザ内に節ごとに保存。サイトには送りません）" spellcheck="false"></textarea>
@@ -215,13 +239,15 @@
     }
     shadow.append(buildUi());
     document.documentElement.append(host);
-    els = { mineT: q(".mine-t"), mineRef: q(".mine-ref"), mineSt: q(".mine-st"), hubRef: q(".hub-ref"), parA: q(".par-a"), parB: q(".par-b"), handle: q(".dock-handle"), prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
+    els = { memoT: q(".memo-t"), memoRef: q(".memo-ref"), memoSt: q(".memo-st"), memoOthers: q(".memo-others"), memoCombo: q(".memo-combo"), mineT: q(".mine-t"), mineRef: q(".mine-ref"), mineSt: q(".mine-st"), hubRef: q(".hub-ref"), parA: q(".par-a"), parB: q(".par-b"), handle: q(".dock-handle"), prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
     // サイト側のショートカットキーが、パネル操作中に反応しないようにする
     ["keydown", "keyup", "keypress"].forEach((t) => host.addEventListener(t, (e) => e.stopPropagation()));
     els.panel.addEventListener("click", onClick);
     els.panel.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".w")) { e.preventDefault(); onWord(e.target.closest(".w")); } });
     els.pBook.addEventListener("change", () => fillPicker(els.pBook.value, 1, 1));
     els.pCh.addEventListener("change", () => fillPicker(els.pBook.value, Number(els.pCh.value), 1));
+    els.memoT.addEventListener("input", onMemoInput);
+    els.memoT.addEventListener("blur", () => flushMemo());
     els.mineT.addEventListener("input", onMineInput);
     els.mineT.addEventListener("blur", () => flushMine());
     if (els.parA) {
@@ -231,7 +257,7 @@
     setupDrag();
     setupDockResize();
     window.addEventListener("resize", onResize);
-    window.addEventListener("pagehide", flushMine);
+    window.addEventListener("pagehide", () => { flushMine(); flushMemo(); });
     applyUi();
   }
 
@@ -264,6 +290,8 @@
     db.title = docked ? "フローティング表示に戻す（ページに重ねて浮かべる）" : "右に固定してページを左へ押し縮める";
     db.setAttribute("aria-label", db.title);
     db.setAttribute("aria-pressed", String(docked));
+    const gb = els.panel.querySelector('[data-act="gloss"]');
+    gb.setAttribute("aria-pressed", String(!!ui.gloss));
     const sb = els.panel.querySelector('[data-act="sync"]');
     sb.hidden = !SITE; // 対応サイト（PRS／YouVersion／BibleGateway）の上でだけ節を同期できる
     sb.setAttribute("aria-pressed", String(!!ui.sync));
@@ -410,6 +438,97 @@
     mineStatus("");
   }
 
+  // ── メモ（節ごと。表示方法・訳の組ごとに別のメモ。保存先は chrome.storage.local の gva2_memo） ──
+  const MODE_LABEL = { gloss: "対応表示", greek: "ギリシャ語のみ" };
+  const SITE_LABEL = { yv: "bible.com", prs: "PRS", bg: "BibleGateway" };
+  const modeNow = () => (ui.gloss ? "gloss" : "greek");
+  const pairNow = () => R.pageVersion(location.href);
+  function pairLabel(p) { const m = String(p).match(/^(\w+):(.+)$/); return m ? `${SITE_LABEL[m[1]] || m[1]} ${m[2]}` : "訳の指定なし"; }
+  function comboLabel(key) { const [, m, p] = key.split("|"); return `${MODE_LABEL[m] || m}・${pairLabel(p)}`; }
+  let memoData = {};
+  let memoKey = "";          // 入力欄が今対応しているキー
+  let memoOverride = null;   // 別の組み合わせのメモを開いているときのキー
+  let memoTimer = null, memoDirty = false, memoChain = Promise.resolve();
+  const memoCurKey = () => (cur ? `${mineKeyOf(cur)}|${modeNow()}|${pairNow()}` : "");
+  const memoWantKey = () => memoOverride || memoCurKey();
+  function memoStatus(t) { if (els) els.memoSt.textContent = t; }
+  function writeMemo(key, text) {
+    memoChain = memoChain.then(async () => {
+      if (!alive()) return;
+      const got = await chrome.storage.local.get(MEMO_KEY);
+      const all = (got && got[MEMO_KEY] && typeof got[MEMO_KEY] === "object") ? got[MEMO_KEY] : {};
+      if (text) all[key] = text; else delete all[key];
+      await chrome.storage.local.set({ [MEMO_KEY]: all });
+      memoData = all;
+      applyMemoMarks();
+      renderMemoOthers();
+      if (key === memoKey) memoStatus("保存しました");
+    }).catch(() => memoStatus("保存できませんでした"));
+  }
+  function flushMemo() {
+    clearTimeout(memoTimer); memoTimer = null;
+    if (memoDirty && memoKey) { memoDirty = false; writeMemo(memoKey, els.memoT.value); }
+  }
+  function onMemoInput() {
+    if (!memoKey) return;
+    memoDirty = true; memoStatus("…");
+    clearTimeout(memoTimer); memoTimer = setTimeout(flushMemo, 500);
+  }
+  function refreshMemo() {
+    if (!els || !cur) return;
+    const key = memoWantKey();
+    if (key === memoKey) return;
+    flushMemo();
+    memoKey = key;
+    els.memoT.value = memoData[key] || "";
+    els.memoRef.textContent = refTitle(cur);
+    els.memoCombo.textContent = comboLabel(key);
+    memoStatus("");
+    renderMemoOthers();
+  }
+  // この節の、別の組み合わせのメモ（あれば）を、押すと開ける形で並べる
+  function renderMemoOthers() {
+    if (!els || !cur) return;
+    const prefix = `${mineKeyOf(cur)}|`;
+    const others = Object.keys(memoData).filter((k) => k.startsWith(prefix) && k !== memoKey);
+    const box = els.memoOthers;
+    if (!others.length && !memoOverride) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = (memoOverride ? '<button type="button" data-act="memo-back">← 今の組み合わせのメモ</button>' : "")
+      + (others.length ? `<span>この節の別のメモ：</span>${others.map((k) => `<button type="button" data-act="memo-open" data-key="${esc(k)}">${esc(comboLabel(k))}</button>`).join("")}` : "");
+  }
+  function applyMemoMarks() {
+    if (!els || !cur) return;
+    els.bd.querySelectorAll(".blk").forEach((b) => {
+      const pre = `${cur.book}.${cur.chapter}.${b.dataset.v}|`;
+      b.classList.toggle("has-memo", Object.keys(memoData).some((k) => k.startsWith(pre) && memoData[k]));
+    });
+  }
+  function memoExportText() {
+    const bi = (b) => BOOK_ORDER.indexOf(b);
+    const rows = Object.keys(memoData).filter((k) => memoData[k]).map((k) => { const [ref, m, p] = k.split("|"); const [b, c, v] = ref.split("."); return { k, b, c: Number(c), v: Number(v), m, p }; })
+      .sort((x, y) => bi(x.b) - bi(y.b) || x.c - y.c || x.v - y.v || x.k.localeCompare(y.k));
+    const d = new Date(); const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const body = rows.map((r) => `${BOOK_NAME_JA[r.b] || r.b} ${r.c}:${r.v}　［表示：${MODE_LABEL[r.m] || r.m}／訳：${pairLabel(r.p)}］\n${memoData[r.k]}`).join("\n\n");
+    return { n: rows.length, ymd, text: `moreskosh メモ（${ymd}）${rows.length}件\n${"=".repeat(24)}\n\n${body}\n` };
+  }
+  async function memoCopy() {
+    const { n, text } = memoExportText();
+    if (!n) { memoStatus("メモはまだありません"); return; }
+    try { await navigator.clipboard.writeText(text); memoStatus(`${n}件をコピーしました`); }
+    catch (e) { memoStatus("コピーできませんでした（「一覧を保存」を使ってください）"); }
+  }
+  function memoDownload() {
+    const { n, ymd, text } = memoExportText();
+    if (!n) { memoStatus("メモはまだありません"); return; }
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = `moreskosh-memo-${ymd}.txt`;
+    document.documentElement.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    memoStatus(`${n}件を保存しました`);
+  }
+
   // 行き先のリンクを今の箇所に合わせる（リンクを組み立てるだけで、サイトの本文は読まない）
   function bcVer(id) { return BC_VERSIONS.find((x) => x.id === id) || BC_VERSIONS[0]; }
   function bcVerseUrl(c) { return `${BC_BASE}/compare/${c.book}.${c.chapter}.${c.verse}`; }
@@ -428,6 +547,8 @@
     els.prep.href = prepUrl;
     els.hubRef.textContent = refTitle(cur);
     refreshMine();
+    if (memoOverride && memoOverride.split("|")[0] !== mineKeyOf(cur)) memoOverride = null; // 節が変わったら、別の組み合わせの表示は閉じる
+    refreshMemo();
     const par = { ...BC_DEFAULT_PAR, ...(ui.par || {}) };
     if (els.parA) { els.parA.value = String(bcVer(par.a).id); els.parB.value = String(bcVer(par.b).id); }
     const same = par.a === par.b; // 同じ訳の組は並行表示にならないので、リンクを無効にして案内する
@@ -452,7 +573,7 @@
   function setView(v) { view = v; applyView(); }
   // 表示は章全体（同じ節がいつも見比べられる位置にあるように、節の選択だけを動かす）
   function render() {
-    els.bd.innerHTML = V.compareHtml(curChapter, 0, entries);
+    els.bd.innerHTML = V.compareHtml(curChapter, 0, entries, { gloss: !!ui.gloss });
     if (openWord) {
       const [v, i] = openWord.split(":").map(Number);
       const tok = (curChapter.byVerse[v] || []).find((t) => t.tokenIndex === i);
@@ -461,6 +582,7 @@
       else openWord = null;
     }
     applySel();
+    applyMemoMarks();
   }
   function applySel() {
     els.bd.querySelectorAll(".blk").forEach((b) => b.classList.toggle("is-sel", cur && Number(b.dataset.v) === cur.verse));
@@ -576,6 +698,11 @@
       const act = a.dataset.act;
       if (act === "pick") { if (view !== "hub") togglePicker(els.pick.hidden); }
       else if (act === "hub") setView("hub");
+      else if (act === "gloss") { ui.gloss = !ui.gloss; applyUi(); saveUi(); memoOverride = null; if (curChapter) { const st = els.bd.scrollTop; render(); els.bd.scrollTop = st; } refreshMemo(); }
+      else if (act === "memo-open") { memoOverride = a.dataset.key; flushMemo(); refreshMemo(); }
+      else if (act === "memo-back") { memoOverride = null; flushMemo(); refreshMemo(); }
+      else if (act === "memo-copy") memoCopy();
+      else if (act === "memo-dl") memoDownload();
       else if (act === "read") setView("read");
       else if (act === "prev") step(-1);
       else if (act === "next") step(1);
@@ -602,6 +729,7 @@
   function checkUrl(force) {
     if (!els) return;
     if (!alive()) { stopPolling(); setMessage("拡張機能が更新されました。ページを再読み込みしてください。", true); return; }
+    refreshMemo(); // 同じ節のまま、サイトの訳（URL）だけ変わった場合も、その組み合わせのメモに替える
     const ref = R.parsePageUrl(location.href);
     if (!ref) return;
     const key = `${ref.book}.${ref.chapter}.${ref.verse}`;
@@ -627,7 +755,8 @@
   });
 
   // ── 起動 ──
-  chrome.storage.local.get([UI_KEY, MINE_KEY]).then((got) => {
+  chrome.storage.local.get([UI_KEY, MINE_KEY, MEMO_KEY]).then((got) => {
+    if (got && got[MEMO_KEY] && typeof got[MEMO_KEY] === "object") memoData = got[MEMO_KEY];
     if (got && got[MINE_KEY] && typeof got[MINE_KEY] === "object") mineData = got[MINE_KEY];
     const saved = got && got[UI_KEY];
     if (saved && typeof saved === "object") ui = { ...DEFAULT_UI, ...saved, ref: { ...DEFAULT_UI.ref, ...(saved.ref || {}) } };

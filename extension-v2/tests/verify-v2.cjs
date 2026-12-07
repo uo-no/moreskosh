@@ -116,7 +116,8 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   check(`LUK 2 の ${vs.length} 節が 1節＝1ブロックで並び、各ブロックに節番号1つと「ギリシャ語」の札つきの行が1本、語の並びが bible_data と一致`,
     JSON.stringify(bl.map((b) => b.v)) === JSON.stringify(vs) && !bad.length, `ブロック=${bl.length} 不一致=${bad.map((b) => b.v).join(',') || 'なし'}`);
   const v1text = want[1].map((t) => t.text + t.after).join(' ');
-  check('句読点（after）は語の直後に付き、語の間は空白（2:1 の行の文字列が一致）', bl[0].text === v1text, bl[0].text.slice(0, 40));
+  const gk1 = await page.evaluate(() => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk[data-v="1"] .row-gk .gk')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.gl').forEach((g) => g.remove()); return c.textContent; })[0]);
+  check('句読点（after）は語の直後に付き、語の間は空白（2:1 の行の文字列が一致。グロスを除く）', gk1.replace(/\s+/g, ' ').trim() === v1text, bl[0].text.slice(0, 40));
 
   /* 3. 語タップで詳細1行 */
   const t7 = want[1][6];
@@ -507,6 +508,98 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     check('入力した訳文は、通信のどこにも出ない', leak.length === 0, leak.join(' '));
     check('自分の訳文の確認でページ側にエラーなし', !mp.errs.length, mp.errs.join(' | '));
     await mp.close();
+
+    /* 13（#568）. 対応表示（インターリニア）・メモ（表示方法×訳の組ごと）・書き出し */
+    await sw.evaluate(() => chrome.storage.local.remove(['gva2_memo', 'gva2_mine']));
+    const gp = await openHub('prs', { dock: true, dockWidth: 420, visible: true });
+    await gp.locator(`${R2} .hub [data-act="read"]`).click();
+    await gp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
+    const wantTok = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible_data/nt/LUK/2.json'), 'utf8')).filter((t) => Number(t.verse) === 1).sort((a, b) => Number(a.tokenIndex) - Number(b.tokenIndex));
+    const glossNow = () => gp.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { iw: r.querySelectorAll('.blk[data-v="1"] .iw').length, gl: [...r.querySelectorAll('.blk[data-v="1"] .iw .gl')].map((e) => e.textContent), w: r.querySelectorAll('.blk[data-v="1"] .w').length, pressed: r.querySelector('[data-act="gloss"]').getAttribute('aria-pressed') }; });
+    const g1 = await glossNow();
+    check('対応表示：既定で ON。2:1 の各語（' + wantTok.length + '語）の下に、bible_data の日本語グロスがそのまま添わる', g1.iw === wantTok.length && JSON.stringify(g1.gl) === JSON.stringify(wantTok.map((t) => t.japanese || '')) && g1.pressed === 'true', `語=${g1.iw}/${wantTok.length} 一致=${JSON.stringify(g1.gl) === JSON.stringify(wantTok.map((t) => t.japanese || ''))}`);
+    await gp.locator(`${R2} .blk[data-v="1"] .w`).first().click();
+    const wd = await gp.evaluate(() => !!document.querySelector('#gva2-root').shadowRoot.querySelector('.wd'));
+    check('対応表示のままでも、語タップの詳細1行（グロス・レンマ・形態）は今までどおり出る', wd, '');
+    /* 幅を変えても崩れない */
+    const widths = {};
+    for (const w of [280, 420, 700]) {
+      await sw.evaluate((w) => chrome.storage.local.set({ gva2_ui: { dock: true, dockWidth: w, visible: true } }), w);
+      await gp.reload();
+      await gp.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 });
+      await gp.locator(`${R2} .hub [data-act="read"]`).click();
+      await gp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
+      widths[w] = await gp.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; const bd = r.querySelector('.bd'); const bb = bd.getBoundingClientRect(); const over = [...r.querySelectorAll('.blk .iw')].filter((e) => { const b = e.getBoundingClientRect(); return b.right > bb.right + 1 || b.left < bb.left - 1; }).length; return { panel: Math.round(r.querySelector('.panel').getBoundingClientRect().width), scrollW: bd.scrollWidth, clientW: bd.clientWidth, over, hdOver: r.querySelector('.hd').scrollWidth > r.querySelector('.hd').clientWidth + 1 }; });
+      await gp.screenshot({ path: path.join(os.tmpdir(), `gva2-gloss-${w}.png`) });
+    }
+    check('パネルの幅を 280／420／700px に変えても、対応表示が横にはみ出さず（折り返す）、ヘッダーも収まる', Object.values(widths).every((x) => x.over === 0 && x.scrollW <= x.clientW + 1 && !x.hdOver), JSON.stringify(widths));
+    /* ON/OFF */
+    await gp.locator(`${R2} [data-act="gloss"]`).click();
+    const g2 = await glossNow();
+    check('対応表示を OFF にすると、ギリシャ語だけの表示に戻る（グロスの行が無くなり、語の数は同じ）', g2.iw === 0 && g2.w === wantTok.length && g2.pressed === 'false', JSON.stringify(g2));
+    await gp.waitForTimeout(500);
+    await gp.reload();
+    await gp.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 });
+    await gp.locator(`${R2} .hub [data-act="read"]`).click();
+    await gp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
+    check('ON/OFF は記憶される（再読み込み後も OFF のまま）。もう一度押すと ON に戻る', (await glossNow()).iw === 0 && (await (async () => { await gp.locator(`${R2} [data-act="gloss"]`).click(); return (await glossNow()).iw === wantTok.length; })()), '');
+
+    /* メモ：対応表示 ON ・ prs:jdb の組み合わせ（ルカ 2:1） */
+    const MM = `${R2} .memo-t`;
+    const memoSt = () => sw.evaluate(async () => (await chrome.storage.local.get(null)));
+    check('メモ欄に、表示中の箇所と「表示方法・訳の組」が出る', (await gp.locator(`${R2} .memo-ref`).textContent()) === 'ルカ 2:1' && (await gp.locator(`${R2} .memo-combo`).textContent()) === '対応表示・PRS jdb', await gp.locator(`${R2} .memo-combo`).textContent());
+    await gp.locator(MM).fill('1節のメモ（対応表示）');
+    await gp.waitForTimeout(900);
+    const stM = await memoSt();
+    check('メモは gva2_memo に、キー「LUK.2.1|gloss|prs:jdb」（箇所＋表示方法＋訳の組）・値は本人の文章だけで保存。自分の訳文（gva2_mine）とは別', stM.gva2_memo && Object.keys(stM.gva2_memo).join() === 'LUK.2.1|gloss|prs:jdb' && stM.gva2_memo['LUK.2.1|gloss|prs:jdb'] === '1節のメモ（対応表示）' && !stM.gva2_mine, JSON.stringify(stM.gva2_memo));
+    const mark = await gp.evaluate(() => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk.has-memo')].map((b) => b.dataset.v));
+    check('メモのある節（2:1）にだけ目印が付く', mark.join() === '1', mark.join());
+    /* 別の組み合わせ：ギリシャ語のみに切り替えるとメモは空。別のメモとして開ける */
+    await gp.locator(`${R2} [data-act="gloss"]`).click();
+    const other = await gp.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { v: r.querySelector('.memo-t').value, combo: r.querySelector('.memo-combo').textContent, chips: [...r.querySelectorAll('[data-act="memo-open"]')].map((e) => e.textContent) }; });
+    check('表示方法を替えると、その組み合わせのメモ欄は空になり、同じ節の別の組み合わせのメモが「別のメモ」に並ぶ', other.v === '' && other.combo === 'ギリシャ語のみ・PRS jdb' && other.chips.join() === '対応表示・PRS jdb', JSON.stringify(other));
+    await gp.locator(MM).fill('1節のメモ（ギリシャ語のみ）');
+    await gp.waitForTimeout(900);
+    await gp.locator(`${R2} [data-act="memo-open"]`).click();
+    const opened = await gp.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return { v: r.querySelector('.memo-t').value, combo: r.querySelector('.memo-combo').textContent, back: !!r.querySelector('[data-act="memo-back"]') }; });
+    check('「別のメモ」を押すと、その組み合わせのメモ（対応表示）が見え、戻るボタンが出る', opened.v === '1節のメモ（対応表示）' && opened.combo === '対応表示・PRS jdb' && opened.back, JSON.stringify(opened));
+    await gp.locator(`${R2} [data-act="memo-back"]`).click();
+    check('戻ると、今の組み合わせ（ギリシャ語のみ）のメモに戻る', (await gp.locator(MM).inputValue()) === '1節のメモ（ギリシャ語のみ）', '');
+    await gp.locator(`${R2} [data-act="gloss"]`).click(); // 対応表示 ON に戻す
+    check('表示方法を戻すと、対応表示のメモがそのまま出る（再表示での復元）', (await gp.locator(MM).inputValue()) === '1節のメモ（対応表示）', '');
+    /* 再読み込みで復元（節の目印も） */
+    await gp.waitForTimeout(500);
+    await gp.reload();
+    await gp.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 });
+    await gp.locator(`${R2} .hub [data-act="read"]`).click();
+    await gp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
+    check('再読み込みしてもメモが復元され、目印も出る', (await gp.locator(MM).inputValue()) === '1節のメモ（対応表示）' && (await gp.locator(`${R2} .blk.has-memo`).count()) === 1, '');
+    /* 節を動かすとメモも同期して替わる */
+    await gp.locator(`${R2} [data-act="next"]`).click();
+    await gp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.ttl').textContent === 'ルカ 2:2', null, { timeout: 5000 });
+    check('節を動かすと、メモ欄もその節（2:2：空）に替わる', (await gp.locator(MM).inputValue()) === '' && (await gp.locator(`${R2} .memo-ref`).textContent()) === 'ルカ 2:2', '');
+    await gp.locator(MM).fill('2節のメモ');
+    await gp.waitForTimeout(900);
+    /* 書き出し */
+    const [dl] = await Promise.all([gp.waitForEvent('download', { timeout: 10000 }), gp.locator(`${R2} [data-act="memo-dl"]`).click()]);
+    const dlText = fs.readFileSync(await dl.path(), 'utf8');
+    check('メモの書き出し（ファイル）：箇所順に、箇所・表示方法・訳の組つきで全メモが入る', /^moreskosh メモ（\d{4}-\d\d-\d\d）3件/.test(dlText) && /moreskosh-memo-\d{4}-\d\d-\d\d\.txt$/.test(dl.suggestedFilename()) && dlText.indexOf('ルカによる福音書 2:1　［表示：ギリシャ語のみ／訳：PRS jdb］\n1節のメモ（ギリシャ語のみ）') > 0 && dlText.indexOf('ルカによる福音書 2:1　［表示：対応表示／訳：PRS jdb］\n1節のメモ（対応表示）') > 0 && dlText.includes('ルカによる福音書 2:2　［表示：対応表示／訳：PRS jdb］\n2節のメモ'), dlText);
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://prs.app' }).catch(() => {});
+    await gp.locator(`${R2} [data-act="memo-copy"]`).click();
+    await gp.waitForTimeout(400);
+    const copied = await gp.evaluate(() => navigator.clipboard.readText().catch(() => null));
+    const cst = await gp.locator(`${R2} .memo-st`).textContent();
+    check('メモの書き出し（コピー）：クリップボードにファイルと同じ内容が入る', cst.includes('3件をコピー') && (copied === null || copied === dlText.replace(/（\d{4}-\d\d-\d\d）/, (m) => m)), `${cst} ${copied === null ? '（読み取り不可）' : ''}`);
+    /* 訳の組：bible.com のページでは yv:1819 が入る。送信なし */
+    const yvp = await openHub('yv', { dock: false, visible: true });
+    await yvp.locator(`${R2} .hub [data-act="read"]`).click();
+    const yc = await yvp.locator(`${R2} .memo-combo`).textContent();
+    check('訳の組は URL から読む（bible.com の /bible/1819/ → 「bible.com 1819」。ギリシャ語のみ・対応表示の別は表示方法で決まる）', yc.endsWith('bible.com 1819'), yc);
+    await yvp.close();
+    const leakM = [...external, ...reqs].filter((u) => u.includes('1節のメモ') || u.includes(encodeURIComponent('1節のメモ')));
+    check('メモの内容は、通信のどこにも出ない', leakM.length === 0, leakM.join(' '));
+    check('対応表示・メモの確認でページ側にエラーなし', !gp.errs.length, gp.errs.join(' | '));
+    await gp.close();
 
     const mk = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
     check('bible.com へはリンクを作るだけ：content.js に fetch／XMLHttpRequest／sendBeacon が無い', !/\b(fetch|XMLHttpRequest|sendBeacon)\s*\(/.test(mk), '');

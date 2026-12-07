@@ -27,8 +27,10 @@
   }
 
   /* ギリシャ語の行：語は1つずつタップできる。after（句読点）は語の直後に付け、語の間は空白 */
-  function greekHtml(tokens) {
-    return tokens.map((t) => `<span class="w" role="button" tabindex="0" data-v="${t.verse}" data-i="${t.tokenIndex}">${esc(t.text)}</span>${esc(t.after)}`).join(" ");
+  /* gloss＝対応表示：語の下に日本語グロスを小さく添える（インターリニア式）。語のタップは今のまま */
+  function greekHtml(tokens, gloss) {
+    if (!gloss) return tokens.map((t) => `<span class="w" role="button" tabindex="0" data-v="${t.verse}" data-i="${t.tokenIndex}">${esc(t.text)}</span>${esc(t.after)}`).join(" ");
+    return tokens.map((t) => `<span class="iw"><span class="iw-g"><span class="w" role="button" tabindex="0" data-v="${t.verse}" data-i="${t.tokenIndex}">${esc(t.text)}</span>${esc(t.after)}</span><span class="gl">${esc(t.japanese)}</span></span>`).join(" ");
   }
 
   /* 語の詳細（1行だけ）：グロス・レンマ・語形コード。空の値は出さない */
@@ -41,13 +43,14 @@
   }
 
   /* 比較表示：from 節から章末まで。entries = [{ label, verses: { 節: 本文 } }]（#563 では空。#564 で保存データを渡す） */
-  function compareHtml(ch, from, entries) {
+  function compareHtml(ch, from, entries, opts) {
+    const gloss = !!(opts && opts.gloss);
     const list = Array.isArray(entries) ? entries : [];
     let h = "";
     for (const v of ch.verses) {
       if (v < from) continue;
       h += `<section class="blk" data-v="${v}"><button type="button" class="vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="rows">`;
-      h += `<div class="row row-gk" data-v="${v}"><span class="tag">ギリシャ語</span><span class="gk">${greekHtml(ch.byVerse[v])}</span></div>`;
+      h += `<div class="row row-gk" data-v="${v}"><span class="tag">ギリシャ語</span><span class="gk">${greekHtml(ch.byVerse[v], gloss)}</span></div>`;
       for (const e of list) {
         const t = e && e.verses ? e.verses[String(v)] : null;
         h += `<div class="row row-tr" data-v="${v}" data-label="${esc(e.label)}"><span class="tag">${esc(e.label)}</span>${t ? esc(t) : '<span class="miss">（未入力）</span>'}</div>`;

@@ -144,7 +144,20 @@
     return null;
   }
 
-  const api = { BOOK_ORDER, BOOK_NAME_JA, BOOK_SHORT_JA, CHAPTERS, parsePageUrl, makeRef };
+  // 閲覧中のサイトが開いている「訳」の識別（URL だけから読む。本文は読まない）。メモの「訳の組」に使う
+  //   bible.com: /bible/1819/JHN.3 → "yv:1819"／PRS: /bible/jhn.3.jdb → "prs:jdb"／BibleGateway: ?version=JLB → "bg:JLB"／それ以外 "-"
+  function pageVersion(urlStr) {
+    let u;
+    try { u = new URL(urlStr); } catch (e) { return "-"; }
+    const host = u.hostname.toLowerCase();
+    const path = safeDecode(u.pathname);
+    if (host === "bible.com" || host.endsWith(".bible.com")) { const m = path.match(/\/bible\/(\d+)\//); return m ? `yv:${m[1]}` : "-"; }
+    if (host === "prs.app" || host.endsWith(".prs.app")) { const m = path.match(/\/bible\/[0-9a-z]{3}\.\d+(?:\.\d+)?\.([a-z0-9]+)/i); return m ? `prs:${m[1].toLowerCase()}` : "-"; }
+    if (host === "biblegateway.com" || host.endsWith(".biblegateway.com")) { const v = u.searchParams.get("version"); return v ? `bg:${v.split(";")[0].toUpperCase().replace(/[^A-Z0-9_-]/g, "")}` : "-"; }
+    return "-";
+  }
+
+  const api = { pageVersion, BOOK_ORDER, BOOK_NAME_JA, BOOK_SHORT_JA, CHAPTERS, parsePageUrl, makeRef };
   root.GVA2Ref = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
