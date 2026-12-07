@@ -24,7 +24,7 @@
   // 同じ箇所で moreskosh の /prep 比較画面を開く（?ref=BOOK.CH.VERSE）。リンクを開くだけで、送るデータは無い
   const PREP_URL = "https://moreskosh.pages.dev/prep/compare";
   // データの出典（README と同じ文面。根拠は moreskosh の docs/DATA_LICENSE.md §2・§7）
-  const CREDIT = "ギリシャ語テキスト：SBL Greek New Testament (SBLGNT)、CC BY 4.0。形態・解析データ：MACULA Greek Linguistic Datasets（© Biblica, Inc.）、CC BY 4.0。出典の詳細は moreskosh リポジトリの docs/DATA_LICENSE.md。";
+  const CREDIT = "ギリシャ語テキスト：SBL Greek New Testament (SBLGNT)、CC BY 4.0。形態・解析データ：MACULA Greek Linguistic Datasets（© Biblica, Inc.）、CC BY 4.0。語義：NTSDB (New Testament Sense Database), moreSkosh。出典の詳細は moreskosh リポジトリの docs/DATA_LICENSE.md。";
   const PANEL_NAME = "moreskosh ギリシャ語並列パネル";
   const PANEL_W = 400;
   // bible.com の比較への行き先（URL の組み立てとリンクだけ。bible.com の本文は読まない・取得しない）。
@@ -110,7 +110,15 @@
 .w { cursor: pointer; border-radius: 3px; }
 .w:hover { background: #eef3f8; }
 .w.is-open { background: #dbe8f5; outline: 1px solid #9bb8d6; }
-.wd { margin: 2px 4px 2px; padding: 3px 6px; font-size: 13px; background: #f3f6f9; border-radius: 4px; white-space: nowrap; overflow-x: auto; }
+.wd { margin: 2px 4px 2px; padding: 3px 6px; font-size: 13px; background: #f3f6f9; border-radius: 4px; }
+.wd-line { white-space: nowrap; overflow-x: auto; }
+.wd-more { font: inherit; font-size: 11px; color: #1f4f82; border: 1px solid #b9c9db; border-radius: 4px; padding: 0 6px; margin-left: 8px; background: #fff; cursor: pointer; }
+.wm { margin-top: 4px; padding-top: 4px; border-top: 1px solid #dde4ec; white-space: normal; }
+.wm-h { font-size: 12px; color: #555; }
+.wm-note { font-size: 11px; color: #888; margin-left: 6px; }
+.wm-list { margin: 2px 0 0; padding-left: 1.6em; }
+.wm-list li { margin: 1px 0; line-height: 1.5; }
+.wm-def { color: #444; margin-left: 6px; }
 .wd .gk { font-size: 14px; }
 .wd-w { font-weight: 600; margin-right: 8px; }
 .wd-k { font-size: 11px; color: #888; margin: 0 3px 0 8px; }
@@ -556,7 +564,7 @@
       const [v, i] = openWord.split(":").map(Number);
       const tok = (curChapter.byVerse[v] || []).find((t) => t.tokenIndex === i);
       const w = els.bd.querySelector(`.w[data-v="${v}"][data-i="${i}"]`);
-      if (tok && w) { w.classList.add("is-open"); w.closest(".row").insertAdjacentHTML("afterend", V.wordDetailHtml(tok)); }
+      if (tok && w) { w.classList.add("is-open"); w.closest(".row").insertAdjacentHTML("afterend", V.wordDetailHtml(tok, moreStateOf(tok))); }
       else openWord = null;
     }
     applySel();
@@ -606,9 +614,38 @@
       if (url && url !== location.href) location.assign(url);
     }).catch(() => {});
   }
+  // ── 辞書の展開（#571）：語の詳細の「詳しく」で、そのレンマの語義の一覧を出す ──
+  // 取得は background 経由の GET（レンマ単位）。辞書に無い語・取得の失敗は、エラーを出さず1行表示へ戻し、その語ではボタンを出さない
+  let moreOpen = false;            // 開いている語の詳細で、辞書の展開を開いているか
+  const senseData = new Map();     // strong → 語義の一覧（{…}）／ null（辞書に無い）
+  function moreStateOf(tok) {
+    if (!tok.strong || senseData.get(tok.strong) === null) return undefined;
+    if (!moreOpen) return false;
+    return senseData.has(tok.strong) ? senseData.get(tok.strong) : "loading";
+  }
+  function rerenderKeep() { const st = els.bd.scrollTop; render(); els.bd.scrollTop = st; }
+  function toggleMore() {
+    if (!openWord || !curChapter) return;
+    const [v, i] = openWord.split(":").map(Number);
+    const tok = (curChapter.byVerse[v] || []).find((t) => t.tokenIndex === i);
+    if (!tok || !tok.strong) return;
+    moreOpen = !moreOpen;
+    rerenderKeep();
+    if (!moreOpen || senseData.has(tok.strong)) return;
+    const word = openWord;
+    chrome.runtime.sendMessage({ type: "gva2:getSenses", strong: tok.strong })
+      .then((res) => (res && res.ok ? res.data : null))
+      .catch(() => null)
+      .then((data) => {
+        if (data) senseData.set(tok.strong, data);
+        else { senseData.set(tok.strong, null); if (openWord === word) moreOpen = false; } // 静かに1行表示へ
+        if (els && openWord === word) rerenderKeep();
+      });
+  }
   function onWord(w) {
     const key = `${w.dataset.v}:${w.dataset.i}`;
     openWord = openWord === key ? null : key;
+    moreOpen = false;
     const st = els.bd.scrollTop;
     render();
     els.bd.scrollTop = st;
@@ -705,6 +742,7 @@
       else if (act === "memo-back") { memoOverride = null; flushMemo(); refreshMemo(); }
       else if (act === "memo-copy") memoCopy();
       else if (act === "memo-dl") memoDownload();
+      else if (act === "wd-more") toggleMore();
       else if (act === "read") setView("read");
       else if (act === "prev") step(-1);
       else if (act === "next") step(1);

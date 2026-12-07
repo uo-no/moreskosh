@@ -46,3 +46,40 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     .catch((e) => sendResponse({ ok: false, url, error: String((e && e.message) || e) }));
   return true; // 非同期で応答する
 });
+
+// ── 辞書（#571）：NTSDB の語義一覧を、レンマ（Strong 番号）単位で GET するだけ ──
+// moreskosh が既に配信している igsd/lemmas/G{n}.json（1語＝1ファイル）を使う。新しいデータは作らない。
+// 統合された別名の Strong（例 G1510 → G2258）は igsd/strong-alias.json で正規の番号に直してから引く（アプリの data-loaders.js と同じ規則）。
+// 返すのは日本語の語義（id・label・def）だけ。用例ごとの割り当て（assignments）は返さない：この箇所の語義を断定しないため。
+// 辞書に無い語・取得の失敗は data: null（パネルは静かに1行表示へ戻る）
+const IGSD_BASE = "https://moreskosh.pages.dev/assets/data/igsd";
+let aliasPromise = null;
+function loadAliases() {
+  if (!aliasPromise) {
+    aliasPromise = fetch(`${IGSD_BASE}/strong-alias.json`, { method: "GET", credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => (d && d.aliases && typeof d.aliases === "object" ? d.aliases : {}))
+      .catch(() => { aliasPromise = null; return {}; });
+  }
+  return aliasPromise;
+}
+const senseCache = new Map();
+function loadSenses(strong) {
+  const raw = String(strong || "").replace(/^(grc:)?G/i, "");
+  if (!/^\d+[a-z]?$/i.test(raw)) return Promise.resolve(null);
+  if (!senseCache.has(raw)) {
+    const p = loadAliases().then((aliases) => {
+      const canon = Object.prototype.hasOwnProperty.call(aliases, "G" + raw) ? String(aliases["G" + raw]).replace(/^G/, "") : raw;
+      return fetch(`${IGSD_BASE}/lemmas/G${canon}.json`, { method: "GET", credentials: "omit" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => GVA2View.pickSenses(d, canon));
+    }).catch(() => { senseCache.delete(raw); return null; });
+    senseCache.set(raw, p);
+  }
+  return senseCache.get(raw);
+}
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (!msg || msg.type !== "gva2:getSenses") return;
+  loadSenses(msg.strong).then((data) => sendResponse({ ok: true, data })).catch(() => sendResponse({ ok: true, data: null }));
+  return true;
+});

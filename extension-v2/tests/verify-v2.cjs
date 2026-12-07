@@ -57,6 +57,9 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
     reqs.push(`${r.request().method()} ${u.pathname}`);
     const m = u.pathname.match(/^\/bible_data\/nt\/([0-9A-Z]{3})\/(\d+)\.json$/);
     if (m && fail500 === `${m[1]}.${m[2]}`) return r.fulfill({ status: 500, body: 'error' });
+    const ig = u.pathname.match(/^\/assets\/data\/igsd\/(strong-alias\.json|lemmas\/G\d+[a-z]?\.json)$/);
+    if (MOCK && ig) { const f = path.join(ROOT, 'public/assets/data/igsd', ig[1]); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: 'not found' }); }
+    if (ig) { const res = await r.fetch(); return r.fulfill({ response: res }); }
     if (MOCK && m) return r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(path.join(ROOT, 'public/bible_data/nt', m[1], `${m[2]}.json`)) });
     if (!m) return r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><html><head><meta charset="utf-8"><title>moreskosh（試験用の空ページ）</title></head><body></body></html>' });
     const t0 = Date.now();
@@ -125,7 +128,49 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   await page.locator(`${P} .blk[data-v="1"] .w[data-i="${Number(t7.tokenIndex)}"]`).click();
   const wd = await page.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; return [...r.querySelectorAll('.wd')].map((d) => ({ text: d.textContent, v: d.dataset.v, keys: [...d.querySelectorAll('.wd-k')].map((k) => k.textContent), lines: d.getClientRects().length, h: Math.round(d.getBoundingClientRect().height) })); });
   check(`語（${t7.text}）をタップすると、その節に詳細1行だけ：グロス「${t7.japanese}」・レンマ ${t7.lemma}・語形 ${t7.morph}`,
-    wd.length === 1 && wd[0].v === '1' && JSON.stringify(wd[0].keys) === '["グロス","レンマ","語形"]' && wd[0].text === `${t7.text}グロス${t7.japanese}レンマ${t7.lemma}語形${t7.morph}` && wd[0].h < 40, JSON.stringify(wd));
+    wd.length === 1 && wd[0].v === '1' && JSON.stringify(wd[0].keys) === '["グロス","レンマ","語形"]' && wd[0].text === `${t7.text}グロス${t7.japanese}レンマ${t7.lemma}語形${t7.morph}詳しく` && wd[0].h < 40, JSON.stringify(wd));
+  /* 3b（#571）. 「詳しく」で、そのレンマの NTSDB の語義の一覧（辞書の一覧。この箇所の語義は示さない） */
+  {
+    const igsd = (st) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/assets/data/igsd/lemmas', `${st}.json`), 'utf8'));
+    const shadow = (fn, arg) => page.evaluate(fn, arg);
+    const senseView = () => shadow(() => { const r = document.querySelector('#gva2-root').shadowRoot; const wd = r.querySelector('.wd'); if (!wd) return null; const b = wd.querySelector('[data-act="wd-more"]'); return { btn: b ? b.textContent : null, exp: b ? b.getAttribute('aria-expanded') : null, items: [...wd.querySelectorAll('.wm-list li')].map((li) => ({ label: (li.querySelector('b') || {}).textContent || '', def: (li.querySelector('.wm-def') || {}).textContent || '' })), head: (wd.querySelector('.wm-h') || {}).textContent || '', wm: !!wd.querySelector('.wm'), marked: wd.querySelectorAll('.wm-list .is-cur, .wm-list [aria-current], .wm-list strong').length }; });
+    const waitList = () => page.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.wd .wm-list li').length > 0, null, { timeout: 15000 });
+    check(`語の詳細1行に「詳しく」がある（${t7.text}・${t7.strong}）`, (await senseView()).btn === '詳しく', '');
+    await page.locator(`${P} .wd [data-act="wd-more"]`).click();
+    await waitList();
+    await page.screenshot({ path: path.join(os.tmpdir(), 'gva2-senses.png') });
+    const sv = await senseView();
+    const ref1 = igsd(t7.strong).senses.map((x) => ({ label: x.label || '', def: x.def || '' }));
+    check(`「詳しく」で ${t7.lemma}（${t7.strong}）の NTSDB の日本語の語義が、辞書の並び順どおり全件（${ref1.length}件）出る（見出し＋説明）`, JSON.stringify(sv.items) === JSON.stringify(ref1) && sv.exp === 'true' && sv.btn === '閉じる', JSON.stringify(sv.items).slice(0, 300));
+    check('語義の一覧は「辞書の一覧で、この箇所での語義は選んでいない」と明示し、どれか1つを強調しない（断定しない）', /語義の一覧/.test(sv.head) && /この箇所での語義は選んでいません/.test(sv.head) && sv.marked === 0, sv.head);
+    const vsrc = fs.readFileSync(path.join(EXT, 'view.js'), 'utf8') + fs.readFileSync(path.join(EXT, 'background.js'), 'utf8') + fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
+    check('用例ごとの語義の割り当て（assignments）は読まない', !/\.assignments\b|\["assignments"\]/.test(vsrc), '');
+    check('辞書は background 経由の GET で、押したレンマの1ファイルだけ取る（igsd/lemmas/G1831.json と別名表）', reqs.includes(`GET /assets/data/igsd/lemmas/${t7.strong}.json`) && reqs.filter((q) => q.startsWith('GET /assets/data/igsd/lemmas/')).length === 1, reqs.filter((q) => q.includes('igsd')).join(' '));
+    await page.locator(`${P} .wd [data-act="wd-more"]`).click();
+    const svc = await senseView();
+    check('「閉じる」で1行表示に戻る', svc && !svc.wm && svc.btn === '詳しく', JSON.stringify(svc));
+    // 別名の Strong（εἶπεν G2036 → 正規 G3004）は正規の番号で引く
+    const tA = want[10].find((t) => t.strong === 'G2036');
+    await page.locator(`${P} .blk[data-v="10"] .w[data-i="${Number(tA.tokenIndex)}"]`).click();
+    await page.locator(`${P} .wd [data-act="wd-more"]`).click();
+    await waitList();
+    const sa = await senseView();
+    check(`別名の Strong（${tA.text}・G2036）は strong-alias.json で正規の G3004 に直して引く`, JSON.stringify(sa.items) === JSON.stringify(igsd('G3004').senses.map((x) => ({ label: x.label || '', def: x.def || '' }))) && reqs.includes('GET /assets/data/igsd/lemmas/G3004.json') && !reqs.includes('GET /assets/data/igsd/lemmas/G2036.json'), `${sa.items.length}件`);
+    // 辞書に無いレンマ（冠詞 ταῖς G3588）：エラーで止まらず、静かに1行表示へ戻る
+    const tN = want[1].find((t) => t.strong === 'G3588');
+    const errBefore = errors.length;
+    await page.locator(`${P} .blk[data-v="1"] .w[data-i="${Number(tN.tokenIndex)}"]`).click();
+    await page.locator(`${P} .wd [data-act="wd-more"]`).click();
+    await page.waitForFunction(() => { const wd = document.querySelector('#gva2-root').shadowRoot.querySelector('.wd'); return wd && !wd.querySelector('[data-act="wd-more"]'); }, null, { timeout: 15000 });
+    const sn = await senseView();
+    const msg = await page.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; const m = r.querySelector('.msg, .err, [role="alert"]'); return m && !m.hidden ? m.textContent : ''; });
+    check('辞書に無いレンマ（ταῖς・G3588）：エラーを出さずに1行表示へ戻り、その語では「詳しく」を出さない', sn && !sn.wm && sn.btn === null && !msg && errors.length === errBefore && reqs.includes('GET /assets/data/igsd/lemmas/G3588.json'), JSON.stringify({ sn, msg }));
+    await page.locator(`${P} .blk[data-v="1"] .w[data-i="${Number(tN.tokenIndex)}"]`).click(); // 閉じる
+    await page.locator(`${P} .blk[data-v="1"] .w[data-i="${Number(tN.tokenIndex)}"]`).click(); // 開き直す
+    const sn2 = await senseView();
+    check('辞書に無いと分かった語は、開き直しても「詳しく」を出さない（取得し直さない）', sn2 && sn2.btn === null && reqs.filter((q) => q === 'GET /assets/data/igsd/lemmas/G3588.json').length === 1, JSON.stringify(sn2));
+    await page.locator(`${P} .blk[data-v="1"] .w[data-i="${Number(tN.tokenIndex)}"]`).click(); // 閉じる
+  }
   const t2 = want[3][0];
   await page.locator(`${P} .blk[data-v="3"] .w[data-i="${Number(t2.tokenIndex)}"]`).click();
   const wd2 = await page.evaluate(() => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.wd')].map((d) => d.dataset.v + ':' + d.dataset.i));
@@ -221,7 +266,7 @@ const local = (b, c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible
   check('manifest：V3、権限は storage だけ、host_permissions は moreskosh.pages.dev だけ',
     manifest.manifest_version === 3 && JSON.stringify(manifest.permissions) === '["storage"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]', '');
   const ext = [...new Set(external)];
-  check('外部への通信は moreskosh.pages.dev/bible_data/nt への GET だけ', ext.length > 0 && ext.every((u) => /^GET https:\/\/moreskosh\.pages\.dev\/bible_data\/nt\/[0-9A-Z]{3}\/\d+\.json$/.test(u)), ext.join(' '));
+  check('外部への通信は moreskosh.pages.dev の bible_data/nt（章）と assets/data/igsd（辞書・#571）への GET だけ', ext.length > 0 && ext.every((u) => /^GET https:\/\/moreskosh\.pages\.dev\/(bible_data\/nt\/[0-9A-Z]{3}\/\d+\.json|assets\/data\/igsd\/(strong-alias\.json|lemmas\/G\d+[a-z]?\.json))$/.test(u)), ext.join(' '));
   check('ページ側にエラーなし', !errors.length, errors.join(' | '));
 
 
