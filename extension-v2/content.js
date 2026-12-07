@@ -9,6 +9,7 @@
   const R = globalThis.GVA2Ref;
   const S = globalThis.GVA2Site;
   const V = globalThis.GVA2View;
+  const I = globalThis.GVA2Import; // 訳文の取り込み（#564。登録した本人だけ）
   const store = globalThis.GVA2Store.create({ sync: chrome.storage.sync, local: chrome.storage.local }); // メモ・設定の保存先（#569。同期は Chrome の仕組みだけ）
   const { BOOK_ORDER, BOOK_SHORT_JA, BOOK_NAME_JA, CHAPTERS } = R;
   const esc = V.esc;
@@ -52,7 +53,7 @@
   let suppressUntil = 0;   // パネルがサイトをスクロールした直後は、サイト側のスクロールを節の同期に使わない
   let syncTimer = null;
   let openWord = null;     // 詳細を出している語 "節:語順"
-  let entries = [];        // 訳の行（#564 で保存データから入れる。この版では常に空）
+  let entries = [];        // 訳の行（#564：保存データから、比較セットの順に入れる。未登録なら常に空）
   let lastUrlKey = "";
   let pollTimer = null;
   let showGen = 0;
@@ -170,6 +171,40 @@
 .dest small { display: block; font-size: 11px; color: #777; margin-top: 1px; }
 .par { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: -2px 0 8px; font-size: 12px; color: #555; }
 .par select { font: inherit; font-size: 12px; }
+/* 取り込み（#564） */
+.panel.is-hub [data-act="imp"] { display: none; }
+.imp { border-top: 1px solid #e6e3dc; padding: 6px 10px; background: #fbfaf6; font-size: 13px; max-height: 46vh; overflow-y: auto; }
+.imp[hidden] { display: none; }
+.panel.is-hub .imp, .panel.is-collapsed .imp { display: none; }
+.imp button, .imp input { font: inherit; font-size: 12px; }
+.imp button { color: #1f4f82; border: 1px solid #b9c9db; border-radius: 4px; padding: 0 8px; background: #fff; cursor: pointer; }
+.imp button:disabled { color: #aaa; cursor: default; }
+.imp button.primary { background: #1f4f82; border-color: #1f4f82; color: #fff; }
+.imp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 2px 0; }
+.imp-chips { display: flex; flex-wrap: wrap; gap: 2px; margin: 4px 0; }
+.imp-chips button { min-width: 2em; padding: 0 4px; }
+.imp-chips button.in-range { background: #fbefd5; border-color: #e2c88f; color: #7a4b00; }
+.imp-chips button.edge { font-weight: 700; }
+.imp-hint, .imp-note { font-size: 11px; color: #777; margin: 2px 0; }
+.imp-warn { color: #a33; margin: 4px 0; }
+.imp-ok { color: #2d6a2d; margin: 4px 0; }
+.imp-sum { margin: 4px 0; }
+.imp-pre { border: 1px solid #ddd; border-radius: 4px; background: #fff; padding: 4px 6px; margin: 4px 0; line-height: 1.5; }
+.imp-label { color: #777; font-size: 12px; }
+.imp-miss { color: #a33; }
+.imp-name { width: 12em; }
+.imp-h { font-weight: 600; margin: 8px 0 2px; }
+.set-list { list-style: none; margin: 2px 0; padding: 0; }
+.set-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 2px 0; border-bottom: 1px dotted #e6e3dc; }
+.set-list .sl-name { font-weight: 600; }
+.set-list .sl-st { font-size: 11px; color: #777; }
+.set-list li.out .sl-name { color: #888; font-weight: 400; }
+.row-tr { font-size: 14px; line-height: 1.6; }
+.row-tr .tag { display: inline-block; font-size: 11px; color: #777; border: 1px solid #ddd; border-radius: 3px; padding: 0 4px; margin-right: 6px; }
+.row-tr .miss { color: #aaa; }
+/* 登録した本人のときだけ出す一文（#564 仕様6） */
+.reg { margin: 10px 0 0; font-size: 12px; color: #555; }
+.reg[hidden] { display: none; }
 `;
 
   function refTitle(ref) { return `${BOOK_SHORT_JA[ref.book] || ref.book} ${ref.chapter}:${ref.verse}`; }
@@ -188,6 +223,7 @@
   <button type="button" data-act="next" aria-label="次の節" title="次の節">▶</button>
   <button type="button" data-act="sync" aria-pressed="true" title="サイトの節と同期（読んでいる節・クリックした節にパネルが追従し、パネルで選んだ節へサイトがスクロールする）" aria-label="サイトの節と同期">⇄</button>
   <button type="button" data-act="gloss" aria-pressed="true" title="語の下に日本語グロスを添える（対応表示）。切ると、ギリシャ語だけの表示" aria-label="対応表示">あ</button>
+  <button type="button" data-act="imp" aria-pressed="false" hidden title="この章の訳文を取り込む（範囲を選んで、プレビューを確かめてから保存）" aria-label="訳文の取り込み">⇩</button>
   <button type="button" data-act="dock" aria-label="右に固定" title="右に固定してページを左へ押し縮める">◧</button>
   <button type="button" data-act="collapse" aria-label="折りたたむ" title="折りたたむ">–</button>
   <button type="button" data-act="close" aria-label="閉じる" title="閉じる（Alt+Shift+G で再表示）">✕</button>
@@ -215,8 +251,10 @@
   <button type="button" class="dest" data-act="align" aria-pressed="false">タブを揃える：<span class="al-st">OFF</span><small>ONの間、パネルで箇所を変えると、開いている bible.com・PRS・BibleGateway の他のタブも同じ箇所へ移動します（各タブの訳は変わらず、ページは読み込み直しになります）</small></button>
   <button type="button" class="dest" data-act="hide" aria-pressed="false">メニュー・広告を隠す：<span class="hd-st">OFF</span><small>ONの間、サイトのメニュー・広告・バナー・フッターを非表示にします（本文は隠しません。OFFで元に戻ります）。</small></button>
   <a class="dest" data-link="prep" href="${PREP_URL}" target="_blank" rel="noopener noreferrer">/prep で開く<small>この箇所で moreskosh の比較画面を開きます</small></a>
+  <p class="reg" hidden></p>
 </div>
 <div class="bd" tabindex="-1"></div>
+<div class="imp" hidden></div>
 <div class="memo">
   <div class="mine-h"><label for="gva2-memo-t"><b>メモ</b> <span class="memo-ref"></span></label><span class="memo-st mine-st" role="status"></span></div>
   <textarea id="gva2-memo-t" class="memo-t" rows="2" placeholder="この節のメモ（Chrome の同期で保存。サイトには送りません）" spellcheck="false"></textarea>
@@ -249,7 +287,7 @@
     }
     shadow.append(buildUi());
     document.documentElement.append(host);
-    els = { memoT: q(".memo-t"), memoRef: q(".memo-ref"), memoSt: q(".memo-st"), memoOthers: q(".memo-others"), memoQ: q(".memo-q"), memoCombo: q(".memo-combo"), hubRef: q(".hub-ref"), parA: q(".par-a"), parB: q(".par-b"), handle: q(".dock-handle"), prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd") };
+    els = { memoT: q(".memo-t"), memoRef: q(".memo-ref"), memoSt: q(".memo-st"), memoOthers: q(".memo-others"), memoQ: q(".memo-q"), memoCombo: q(".memo-combo"), hubRef: q(".hub-ref"), parA: q(".par-a"), parB: q(".par-b"), handle: q(".dock-handle"), prep: q(".open-prep"), panel: q(".panel"), ttl: q(".ttl"), pick: q(".pick"), pBook: q(".p-book"), pCh: q(".p-ch"), pV: q(".p-v"), bd: q(".bd"), imp: q(".imp"), impBtn: q('[data-act="imp"]'), regNote: q(".reg") };
     // サイト側のショートカットキーが、パネル操作中に反応しないようにする
     ["keydown", "keyup", "keypress"].forEach((t) => host.addEventListener(t, (e) => e.stopPropagation()));
     els.panel.addEventListener("click", onClick);
@@ -257,6 +295,8 @@
     els.pBook.addEventListener("change", () => fillPicker(els.pBook.value, 1, 1));
     els.pCh.addEventListener("change", () => fillPicker(els.pBook.value, Number(els.pCh.value), 1));
     els.memoT.addEventListener("input", onMemoInput);
+    els.imp.addEventListener("input", onImpInput);
+    renderReg();
     els.memoT.addEventListener("blur", () => flushMemo());
     if (els.parA) {
       els.parA.addEventListener("change", () => setPar("a", Number(els.parA.value)));
@@ -304,6 +344,7 @@
       b.setAttribute("aria-pressed", String(!!ui.hide));
       const st = b.querySelector(".hd-st"); if (st) st.textContent = ui.hide ? "ON" : "OFF";
     });
+    applyImpBtn();
     const gb = els.panel.querySelector('[data-act="gloss"]');
     gb.setAttribute("aria-pressed", String(!!ui.gloss));
     const sb = els.panel.querySelector('[data-act="sync"]');
@@ -395,7 +436,7 @@
     saveUi();
     els.ttl.textContent = refTitle(cur);
     syncLinks();
-    if (prevKey !== `${book}.${chapter}`) { curChapter = null; openWord = null; setMessage("読み込み中…"); }
+    if (prevKey !== `${book}.${chapter}`) { curChapter = null; openWord = null; setMessage("読み込み中…"); if (imp) impResetChapter(); }
     try {
       const ch = await loadChapter(book, chapter);
       if (gen !== showGen) return;
@@ -404,6 +445,7 @@
       const v = ch.verses.includes(verse) ? verse : (verse > ch.verses[ch.verses.length - 1] ? ch.verses[ch.verses.length - 1] : ch.verses[0]);
       render();
       setCurrent(v, { toSite, align });
+      if (imp) renderImp();
       if (!els.pick.hidden) fillPicker(cur.book, cur.chapter, cur.verse);
       syncLinks();
       applyPos();
@@ -559,6 +601,7 @@
   function setView(v) { view = v; applyView(); }
   // 表示は章全体（同じ節がいつも見比べられる位置にあるように、節の選択だけを動かす）
   function render() {
+    entries = (regOk && cur) ? I.rowsFor(textsCh()) : []; // 保存済みの訳の行（#564。登録した本人だけ）
     els.bd.innerHTML = V.compareHtml(curChapter, 0, entries, { gloss: !!ui.gloss });
     if (openWord) {
       const [v, i] = openWord.split(":").map(Number);
@@ -729,6 +772,194 @@
     if (open && cur) fillPicker(cur.book, cur.chapter, cur.verse);
   }
 
+  // ══════════════════════════════════════════════════════════════════
+  // 訳文の取り込み（#564）：登録した本人だけ。抽出は importer.js（#559 と同じ振る舞い）。
+  //   発動は本人の操作だけ（「この範囲を取り込む」を押したとき）。範囲は表示中の章の中だけ。
+  //   保存は「保存する」を押したときだけ、chrome.storage.local（gva2_texts）に。サーバー送信・外部取得はしない。
+  // ══════════════════════════════════════════════════════════════════
+  let regOk = false;       // 本人のアカウント（このときだけ取り込みの UI・保存済みの訳の行を出す）
+  let textsAll = {};       // gva2_texts の中身
+  let imp = null;          // 取り込み欄の状態 { from, to, anchor, result, msg, name, nameTouched }。null＝閉じている
+  const IMP_SITE = I.importSiteOf(location.hostname);
+  const textsKey = () => `${cur.book}.${cur.chapter}`;
+  const textsCh = () => I.chapterOf(textsAll, textsKey());
+  async function writeTexts(ch) {
+    const next = I.putChapter(textsAll, textsKey(), ch);
+    await chrome.storage.local.set({ [I.TEXTS_KEY]: next });
+    textsAll = next;
+  }
+  function applyImpBtn() {
+    if (!els) return;
+    const can = regOk && !!IMP_SITE; // 取り込めるのは対応サイト（PRS・YouVersion・BibleGateway）の上だけ
+    els.impBtn.hidden = !can;
+    els.impBtn.setAttribute("aria-pressed", String(!!imp));
+    if (!can && imp) setImport(false);
+  }
+  function pageMatchesPanel() {
+    const p = R.parsePageUrl(location.href);
+    return !!p && !!cur && p.book === cur.book && p.chapter === cur.chapter;
+  }
+  function setImport(on) {
+    if (!els) return;
+    if (on && !(regOk && IMP_SITE && cur && curChapter)) return;
+    imp = on ? { from: cur.verse, to: cur.verse, anchor: cur.verse, result: null, msg: null, name: "", nameTouched: false } : null;
+    els.imp.hidden = !imp;
+    if (!imp) els.imp.innerHTML = ""; // 読み取った訳文（未保存）はメモリからも捨てる
+    applyImpBtn();
+    if (imp) renderImp();
+  }
+  function impResetChapter() {
+    if (!imp || !cur) return;
+    imp.from = imp.to = imp.anchor = cur.verse;
+    imp.result = null; imp.msg = null; imp.name = ""; imp.nameTouched = false;
+  }
+  // 節チップ：1回目＝開始節（その節だけ）、2回目＝終了節（逆順でもよい）。以後これを繰り返す（#559 と同じ）
+  function impChoose(v) {
+    if (!imp) return;
+    if (imp.anchor == null) { imp.from = imp.to = imp.anchor = v; }
+    else { imp.from = Math.min(imp.anchor, v); imp.to = Math.max(imp.anchor, v); imp.anchor = null; }
+    imp.result = null; imp.msg = null;
+    renderImp();
+  }
+  function runImport() {
+    if (!imp || !regOk || !pageMatchesPanel()) { renderImp(); return; }
+    const ref = { book: cur.book, chapter: cur.chapter };
+    try {
+      imp.result = I.extractRange(IMP_SITE, ref, imp.from, imp.to);
+    } catch (e) {
+      // 想定外の例外でも黙らない（空を保存・送信せず、パネルに理由を出して止まる。#559 と同じ）
+      imp.result = { site: IMP_SITE, ...ref, from: imp.from, to: imp.to, verses: [], missing: [], version: null,
+        error: `読み取りの途中でエラーが起きました（${String((e && e.message) || e)}）。サイトの表示の構造が変わった可能性があります。` };
+    }
+    imp.msg = null;
+    // 訳名は出典ラベル行（1行目）から自動で入れる（/prep の mineDetectLabel と同じ規則。本人が訳名欄を触った後は上書きしない）
+    if (imp.result && imp.result.verses.length && !imp.nameTouched) {
+      const det = I.detectLabel(I.importText(imp.result));
+      imp.name = det && det.name ? det.name : "";
+    }
+    renderImp();
+  }
+  function onImpInput(e) {
+    if (!imp || !e.target.matches(".imp-name")) return;
+    imp.name = e.target.value;
+    imp.nameTouched = true;
+  }
+  async function saveImport() {
+    const res = imp && imp.result;
+    if (!res || !res.verses.length || !regOk) return;
+    const label = String(imp.name || "").trim();
+    if (!label) { imp.msg = { ok: false, text: "訳名を入れてください（例：新改訳2017）。" }; renderImp(); return; }
+    if (res.book !== cur.book || res.chapter !== cur.chapter) return;
+    const ch = I.addResult(textsCh(), label, res.verses); // ラベル行は本文に入れない（節ごとの本文だけ）
+    try { await writeTexts(ch); }
+    catch (e) { imp.msg = { ok: false, text: "この端末に保存できませんでした。" }; renderImp(); return; }
+    imp.msg = { ok: true, text: `「${label}」として${res.verses.length}節をこの端末に保存し、比較に加えました。` };
+    rerenderKeep();
+    renderImp();
+  }
+  async function sendToPrep() {
+    const res = imp && imp.result;
+    if (!res || !res.verses.length) return;
+    const url = `${PREP_URL}?ref=${res.book}.${res.chapter}.${res.from}${res.to > res.from ? "-" + res.to : ""}`;
+    let ok = false;
+    try { await navigator.clipboard.writeText(I.importText(res)); ok = true; } catch (e) { ok = false; }
+    if (!imp || imp.result !== res) return;
+    if (ok) {
+      window.open(url, "_blank", "noopener,noreferrer");
+      imp.msg = { ok: true, text: "クリップボードに入れ、/prep を新しいタブで開きました。訳文の貼り付け欄に貼って「取り込む」を押してください。", url };
+    } else {
+      imp.msg = { ok: false, text: "クリップボードに入れられませんでした。下のプレビューの文字を選んでコピーし、/prep を開いて貼ってください。", url };
+    }
+    renderImp();
+  }
+  async function setOpUi(act, label) {
+    if (!regOk || !cur) return;
+    const ch = textsCh();
+    if (!I.setOp(ch, act, label)) return;
+    try { await writeTexts(ch); } catch (e) { return; }
+    rerenderKeep();
+    renderImp();
+  }
+  function planLabel() {
+    const inp = els.imp.querySelector(".set-plan-in");
+    const label = String((inp && inp.value) || "").trim();
+    if (label) setOpUi("add", label);
+  }
+  function renderImp() {
+    if (!els || !imp || !cur || !curChapter) return;
+    const bk = BOOK_SHORT_JA[cur.book] || cur.book;
+    const range = imp.from === imp.to ? `${imp.from}` : `${imp.from}–${imp.to}`;
+    const matches = pageMatchesPanel();
+    let h = `<div class="imp-row"><b>⇩ 取り込み</b><span class="imp-range">範囲：${esc(bk)} ${cur.chapter}:${range}</span>`
+      + `<button type="button" class="primary" data-act="imp-run"${matches ? "" : " disabled"}>この範囲を取り込む</button>`
+      + `<button type="button" data-act="imp-close">閉じる</button></div>`;
+    h += `<div class="imp-chips">${curChapter.verses.map((v) => {
+      const inR = v >= imp.from && v <= imp.to;
+      return `<button type="button" data-act="imp-chip" data-v="${v}" class="${inR ? "in-range" : ""}${inR && (v === imp.from || v === imp.to) ? " edge" : ""}" aria-pressed="${inR}">${v}</button>`;
+    }).join("")}</div>`;
+    h += `<div class="imp-hint">${imp.anchor == null ? "節番号を押すと、範囲を選び直せます（開始節→終了節の順）。" : `次に押す節までが範囲になります（今は ${imp.anchor}節だけ）。`}</div>`;
+    if (!matches) {
+      const p = R.parsePageUrl(location.href);
+      const pageText = p ? `${BOOK_SHORT_JA[p.book] || p.book} ${p.chapter}章` : "読み取れません";
+      h += `<div class="imp-warn">パネルの章（${esc(bk)} ${cur.chapter}章）とページの章（${esc(pageText)}）が違います。取り込めるのは、ページに表示している章だけです。</div>`;
+    }
+    const res = imp.result;
+    if (res) {
+      if (res.error) {
+        h += `<div class="imp-warn" role="alert">${esc(res.error)}</div>`;
+      } else {
+        const want = res.to - res.from + 1;
+        h += `<div class="imp-sum">${res.missing.length
+          ? `指定 ${want}節のうち ${res.verses.length}節を読み取りました。取れなかった節：${esc(res.missing.join("・"))}（保存・送る文には入りません）`
+          : `指定 ${want}節をすべて読み取りました。`}</div>`;
+        if (!res.version) h += '<div class="imp-warn">訳名をページから読み取れませんでした（ラベルは「訳名不明」になります。訳名欄に入れてください）。</div>';
+        const got = new Map(res.verses.map((x) => [x.v, x.text]));
+        let pre = `<div class="imp-label">${esc(I.importLabel(res))}</div>`;
+        for (let v = res.from; v <= res.to; v++) pre += got.has(v) ? `<div>${v} ${esc(got.get(v))}</div>` : `<div class="imp-miss">${v}（取れませんでした）</div>`;
+        h += `<div class="imp-pre">${pre}</div>`;
+        h += `<div class="imp-row"><label>訳名 <input type="text" class="imp-name" value="${esc(imp.name)}" placeholder="例：新改訳2017" spellcheck="false"></label>`
+          + '<button type="button" class="primary" data-act="imp-save">保存する</button>'
+          + '<button type="button" data-act="imp-send" title="クリップボードに入れて、/prep を新しいタブで開く">/prep へ送る</button></div>';
+      }
+    }
+    if (imp.msg) h += `<div class="${imp.msg.ok ? "imp-ok" : "imp-warn"}" role="status">${esc(imp.msg.text)}${imp.msg.url ? ` <a href="${esc(imp.msg.url)}" target="_blank" rel="noopener noreferrer">/prep を開く ↗</a>` : ""}</div>`;
+    // 比較セット（この章）
+    const list = I.listFor(textsCh());
+    h += `<div class="imp-h">比較セット（${esc(bk)} ${cur.chapter}章）</div>`;
+    if (!list.length) h += '<div class="imp-hint">まだありません。取り込んで保存するか、予定の訳名を加えてください。</div>';
+    else h += `<ul class="set-list">${list.map((x, i) => `<li class="${x.inSet ? "" : "out"}" data-label="${esc(x.label)}"><span class="sl-name">${esc(x.label)}</span>`
+      + `<span class="sl-st">${x.n ? `取り込み済み（${x.n}節）` : "まだ"}${x.inSet ? "" : "・セット外"}</span>`
+      + (x.inSet ? `<button type="button" data-act="set-up" data-label="${esc(x.label)}"${i === 0 ? " disabled" : ""} title="一つ上へ">↑</button><button type="button" data-act="set-unset" data-label="${esc(x.label)}">セットから外す</button>`
+        : `<button type="button" data-act="set-add" data-label="${esc(x.label)}">セットに加える</button>`)
+      + `<button type="button" data-act="set-remove" data-label="${esc(x.label)}" title="この訳のこの章の本文を消し、セットからも外す">削除</button></li>`).join("")}</ul>`;
+    h += '<div class="imp-row"><input type="text" class="set-plan-in" placeholder="予定の訳名（まだ取り込んでいない訳）" spellcheck="false"><button type="button" data-act="set-plan">予定に加える</button></div>';
+    h += '<div class="imp-note">読み取った訳文は、「保存する」を押したときだけ、この端末のブラウザ内（chrome.storage.local）に保存します。同期・送信はしません。</div>';
+    const prevName = els.imp.querySelector(".imp-name");
+    const focusName = prevName && host.shadowRoot.activeElement === prevName;
+    els.imp.innerHTML = h;
+    if (focusName) els.imp.querySelector(".imp-name")?.focus();
+  }
+
+  // ── 有効化の判定（#564 仕様6・判定方法 B、本人決定 2026-12-08）──
+  // Chrome にログイン中の Google アカウントが本人のものかを background に尋ねる（chrome.identity は background でしか使えない）。
+  // 返るのは「本人かどうか」だけで、アドレスはこちらに来ない・保存しない。本人でなければ取り込みの UI は一切出さない
+  function renderReg() {
+    if (!els) return;
+    els.regNote.hidden = !regOk;
+    els.regNote.textContent = regOk ? "訳文の取り込み：有効（Chrome にログイン中のアカウントで確認）。対応サイトの単独表示で、ヘッダーの「⇩」から取り込めます。" : "";
+  }
+  function checkOwner() {
+    if (!alive()) return Promise.resolve(false);
+    return chrome.runtime.sendMessage({ type: "gva2:owner" }).then((r) => !!(r && r.owner)).catch(() => false);
+  }
+  function setReg(on) {
+    regOk = !!on;
+    renderReg();
+    if (!regOk && imp) setImport(false);
+    applyImpBtn();
+    if (curChapter) rerenderKeep();
+  }
+
   function onClick(e) {
     const a = e.target.closest("[data-act]");
     if (a) {
@@ -743,6 +974,15 @@
       else if (act === "memo-copy") memoCopy();
       else if (act === "memo-dl") memoDownload();
       else if (act === "wd-more") toggleMore();
+      else if (act === "imp") setImport(!imp);
+      else if (act === "imp-chip") impChoose(Number(a.dataset.v));
+      else if (act === "imp-run") runImport();
+      else if (act === "imp-close") setImport(false);
+      else if (act === "imp-save") saveImport();
+      else if (act === "imp-send") sendToPrep();
+      else if (act === "set-up" || act === "set-unset" || act === "set-add" || act === "set-remove") setOpUi(act.slice(4), a.dataset.label);
+      else if (act === "set-plan") planLabel();
+
       else if (act === "read") setView("read");
       else if (act === "prev") step(-1);
       else if (act === "next") step(1);
@@ -792,6 +1032,12 @@
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && changes[NAV_KEY] && alive()) onNavReq(changes[NAV_KEY].newValue);
+    if (area === "local" && changes[I.TEXTS_KEY] && alive()) { // 別のタブで保存・操作した訳文を、このタブの比較にも反映する
+      const nv = changes[I.TEXTS_KEY].newValue;
+      textsAll = (nv && typeof nv === "object") ? nv : {};
+      if (els && curChapter) { rerenderKeep(); if (imp) renderImp(); }
+    }
+
     if (area === "sync" && changes[UI_KEY] && SITE && alive()) { // 別のタブで切り替えた「隠す」も、このタブに反映する
       const nv = changes[UI_KEY].newValue;
       if (nv && !!nv.hide !== !!ui.hide) { ui.hide = !!nv.hide; S.setHidden(SITE, ui.hide); if (els) applyUi(); }
@@ -812,8 +1058,10 @@
   });
 
   // ── 起動 ──
-  Promise.all([store.loadUi(), store.loadMemos()]).then(([saved, m]) => {
+  Promise.all([store.loadUi(), store.loadMemos(), chrome.storage.local.get(I.TEXTS_KEY).catch(() => ({})), checkOwner()]).then(([saved, m, lt, owner]) => {
     memoData = m.data;
+    textsAll = (lt && lt[I.TEXTS_KEY] && typeof lt[I.TEXTS_KEY] === "object") ? lt[I.TEXTS_KEY] : {};
+    regOk = owner;
     if (saved && typeof saved === "object") ui = { ...DEFAULT_UI, ...saved, ref: { ...DEFAULT_UI.ref, ...(saved.ref || {}) } };
     if (SITE) S.setHidden(SITE, !!ui.hide); // 隠す設定はパネルの開閉とは別に、ページを開いた時から効かせる
     if (ui.visible) setVisible(true);

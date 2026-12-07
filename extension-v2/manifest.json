@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "moreskosh ギリシャ語並列パネル",
   "version": "0.1.0",
-  "description": "開いている聖書ページの箇所に合わせて、新約のギリシャ語本文を節ごとに表示し、同じ箇所で moreskosh の比較画面を開けます。ページ上の訳文は読み取らず、利用者のデータは収集・送信しません。",
+  "description": "開いている聖書ページの箇所に合わせて、新約のギリシャ語本文を節ごとに表示し、同じ箇所で moreskosh の比較画面を開けます。利用者のデータは収集・送信しません。",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -10,7 +10,9 @@
     "128": "icons/icon128.png"
   },
   "permissions": [
-    "storage"
+    "storage",
+    "identity",
+    "identity.email"
   ],
   "host_permissions": [
     "https://moreskosh.pages.dev/*"
@@ -39,6 +41,7 @@
         "books.js",
         "view.js",
         "morph-decoder.js",
+        "importer.js",
         "store.js",
         "site.js",
         "content.js"

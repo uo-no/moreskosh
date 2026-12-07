@@ -323,8 +323,8 @@ function morphCopyCheck() {
 
   /* 9. 通信と権限 */
   const manifest = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8'));
-  check('manifest：V3、権限は storage だけ、host_permissions は moreskosh.pages.dev だけ',
-    manifest.manifest_version === 3 && JSON.stringify(manifest.permissions) === '["storage"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]', '');
+  check('manifest：V3、権限は storage と identity・identity.email（#564 の有効化の判定）だけ、host_permissions は moreskosh.pages.dev だけ',
+    manifest.manifest_version === 3 && JSON.stringify(manifest.permissions) === '["storage","identity","identity.email"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]', '');
   const ext = [...new Set(external)];
   check('外部への通信は moreskosh.pages.dev の bible_data/nt（章）と assets/data/igsd（辞書・#571）への GET だけ', ext.length > 0 && ext.every((u) => /^GET https:\/\/moreskosh\.pages\.dev\/(bible_data\/nt\/[0-9A-Z]{3}\/\d+\.json|assets\/data\/igsd\/(strong-alias\.json|lemmas\/G\d+[a-z]?\.json))$/.test(u)), ext.join(' '));
   check('ページ側にエラーなし', !errors.length, errors.join(' | '));
@@ -347,8 +347,8 @@ function morphCopyCheck() {
   check('README に出典・プライバシー（収集・送信しない／取得は公開データだけ）・訳文を読み取らない旨が書かれ、出典の文面はパネルと同じ要素',
     ['SBL Greek New Testament (SBLGNT)、CC BY 4.0', 'MACULA Greek Linguistic Datasets（© Biblica, Inc.）、CC BY 4.0', 'docs/DATA_LICENSE.md', '利用者のデータの収集・送信はしません', '公開データ', '訳文を読み取ることはしません'].every((k) => readme.includes(k)), '');
   check('manifest：配布向けの名前・説明（日本語、45字・132字以内、訳文を読み取らない旨）、権限は最小のまま、content_scripts は対象3サイト＋moreskosh',
-    /[ぁ-んァ-ン一-龥]/.test(manifest.name) && manifest.name.length <= 45 && manifest.description.length <= 132 && manifest.description.includes('読み取らず')
-    && JSON.stringify(manifest.permissions) === '["storage"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]'
+    /[ぁ-んァ-ン一-龥]/.test(manifest.name) && manifest.name.length <= 45 && manifest.description.length <= 132 && manifest.description.includes('収集・送信しません')
+    && JSON.stringify(manifest.permissions) === '["storage","identity","identity.email"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]'
     && JSON.stringify(manifest.content_scripts.map((c) => c.matches)) === '[["*://prs.app/*","*://*.prs.app/*","*://*.bible.com/*","*://*.biblegateway.com/*","https://moreskosh.pages.dev/*"]]'
     && !manifest.background.persistent && !manifest.web_accessible_resources, `${manifest.name}（${manifest.name.length}字）／説明 ${manifest.description.length}字`);
   const png = (f) => { const b = fs.readFileSync(path.join(EXT, 'icons', f)); return b.slice(1, 4).toString() === 'PNG' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
@@ -763,9 +763,9 @@ function morphCopyCheck() {
       await origin.locator(`${R2} [data-act="next"]`).click();
       await origin.waitForTimeout(1500);
       check('OFF に戻すと、また動かさない', tYv.url() === 'https://www.bible.com/bible/1819/ROM.8.28.JA1955', tYv.url());
-      const permsSame = JSON.stringify(manifest.permissions) === '["storage"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]' && !manifest.permissions.includes('tabs');
+      const permsSame = JSON.stringify(manifest.permissions) === '["storage","identity","identity.email"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]' && !manifest.permissions.includes('tabs');
       const ctSrc = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
-      check('権限は増やしていない（storage のみ・tabs なし・host は moreskosh だけ）。移動は location.assign による URL の書き換えだけで、クリック・スクロールの模倣は使わない', permsSame && /location\.assign\(url\)/.test(ctSrc) && !/dispatchEvent|scrollIntoView|elementFromPoint/.test(ctSrc.replace(/\/\/.*$/gm, '')) && (ctSrc.match(/\.click\(\)/g) || []).length === 1 /* 書き出しファイルの a.click() だけ */, '');
+      check('タブを揃えるための権限は増やしていない（tabs なし・host は moreskosh だけ）。移動は location.assign による URL の書き換えだけで、クリック・スクロールの模倣は使わない', permsSame && /location\.assign\(url\)/.test(ctSrc) && !/dispatchEvent|scrollIntoView|elementFromPoint/.test(ctSrc.replace(/\/\/.*$/gm, '')) && (ctSrc.match(/\.click\(\)/g) || []).length === 1 /* 書き出しファイルの a.click() だけ */, '');
       check('複数タブの確認でページ側にエラーなし', ![origin, tYv, tBg, tVer, tMk].some((p) => p.errs.length), '');
       for (const p of [origin, tYv, tBg, tVer, tMk]) await p.close();
     }
@@ -885,8 +885,208 @@ function morphCopyCheck() {
     // manifest：権限は storage のまま。自前サーバーへの送信は無い
     const mf569 = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8'));
     const stSrc = fs.readFileSync(path.join(EXT, 'store.js'), 'utf8');
-    check('権限は storage のまま増えていない（sync も同じ権限）。store.js に通信（fetch／XMLHttpRequest／sendBeacon）が無い', JSON.stringify(mf569.permissions) === '["storage"]' && !/\b(fetch|XMLHttpRequest|sendBeacon)\s*\(/.test(stSrc), '');
+    check('同期のための権限は増えていない（sync も storage の権限。identity 系は #564 の判定用）。store.js に通信（fetch／XMLHttpRequest／sendBeacon）が無い', JSON.stringify(mf569.permissions) === '["storage","identity","identity.email"]' && !/\b(fetch|XMLHttpRequest|sendBeacon)\s*\(/.test(stSrc), '');
     await clearAll();
+
+    /* #564. 訳文の取り込み・端末内保存・比較セット・比較表示・有効化の条件 */
+    {
+      const IF = require('./import-fixtures.cjs');
+      const IMP_ROUTES = [];
+      for (const k of Object.keys(IF.pages)) {
+        const pgDef = IF.pages[k];
+        const match = (u) => u.href === pgDef.url;
+        IMP_ROUTES.push(match);
+        await ctx.route(match, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: pgDef.html() }));
+      }
+      /* v1（#559）の抽出部：ブランチ work/prep-extension-v1 の extension/content.js から、書名表と importSiteOf〜importText を取り出す */
+      let v1Code = null;
+      for (const ref of ['origin/work/prep-extension-v1', 'work/prep-extension-v1']) {
+        try {
+          const v1 = require('child_process').execFileSync('git', ['show', `${ref}:extension/content.js`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+          v1Code = v1.slice(v1.indexOf('  const BOOK_ORDER = ['), v1.indexOf('  const TENSE')) + v1.slice(v1.indexOf('  function importSiteOf(hostname) {'), v1.indexOf('  const prepUrl = (res) =>'));
+          break;
+        } catch (e) { /* 次の参照を試す */ }
+      }
+      check('（#564）比較の基準：v1（#559）の抽出部をブランチ work/prep-extension-v1 から読める', !!v1Code, '');
+      const v2Src = fs.readFileSync(path.join(EXT, 'books.js'), 'utf8') + '\n' + fs.readFileSync(path.join(EXT, 'importer.js'), 'utf8');
+      const RANGES = [[1, 5], [14, 14], [29, 32], [2, 2], [10, 10], [31, 31], [1, 52]];
+      const runBoth = (pg) => pg.evaluate(({ v1Code, v2Src, ranges }) => {
+        const v1 = new Function(`${v1Code}; return { extractRange, importText, importSiteOf };`)();
+        (0, eval)(v2Src);
+        const v2 = globalThis.GVA2Import;
+        const out = [];
+        for (const [a, b] of ranges) {
+          const ref = { book: 'LUK', chapter: 2 };
+          const r1 = v1.extractRange(v1.importSiteOf(location.hostname), ref, a, b);
+          const r2 = v2.extractRange(v2.importSiteOf(location.hostname), ref, a, b);
+          out.push({ range: `${a}-${b}`, r1, r2, t1: r1.verses.length ? v1.importText(r1) : '', t2: r2.verses.length ? v2.importText(r2) : '' });
+        }
+        return out;
+      }, { v1Code, v2Src, ranges: RANGES });
+      const SITE_NAME = { prs: 'PRS', yv: 'YouVersion', bg: 'BibleGateway' };
+      const v1Text = {};
+      for (const k of Object.keys(IF.pages)) {
+        const pg = await ctx.newPage();
+        await pg.goto(IF.pages[k].url);
+        const rs = v1Code ? await runBoth(pg) : [];
+        await pg.close();
+        const same = rs.length === RANGES.length && rs.every((x) => JSON.stringify(x.r1) === JSON.stringify(x.r2) && x.t1 === x.t2);
+        check(`（#564）抽出が #559 と同じ結果（${SITE_NAME[k]}：範囲 ${RANGES.map((r) => r.join('–')).join('／')}。節の本文・取れなかった節・訳名・エラー・送る文の全体）`, same, same ? '' : JSON.stringify(rs.filter((x) => JSON.stringify(x.r1) !== JSON.stringify(x.r2) || x.t1 !== x.t2)).slice(0, 600));
+        const by = Object.fromEntries(rs.map((x) => [x.range, x.r2]));
+        v1Text[k] = Object.fromEntries(rs.map((x) => [x.range, x.t1]));
+        const t = (r, v) => ((by[r] || { verses: [] }).verses.find((x) => x.v === v) || {}).text;
+        const want = {
+          prs: { v2: '第2節のダミー本文です漢字を含む', v14: '第14節のダミー本文です詩の続きの行さらに続く行', ver: '新改訳2017' },
+          yv: { v2: '第2節のダミー本文です', v14: '第14節のダミー本文です詩の続きの行', ver: '新共同訳' },
+          bg: { v2: 'dummy text of verse 2 and more', v14: 'dummy text of verse 14 poetry continuation', ver: 'NIV' },
+        }[k];
+        const r29 = by['29-32'] || { verses: [], missing: [] };
+        check(`（#564）${SITE_NAME[k]}：番号・ふりがな・脚注・相互参照・見出しが本文に入らず、詩の続きは同じ節に連結され、訳名「${want.ver}」が入る`, t('2-2', 2) === want.v2 && t('14-14', 14) === want.v14 && (by['1-5'] || {}).version === want.ver && !/^\d/.test(t('1-5', 1) || '1') && (k !== 'bg' || t('1-5', 1) === 'dummy text of verse 1') && (k !== 'bg' || t('10-10', 10) === 'dummy text of verse 10 spoken'), JSON.stringify({ v2: t('2-2', 2), v14: t('14-14', 14), ver: (by['1-5'] || {}).version, v1: t('1-5', 1) }));
+        check(`（#564）${SITE_NAME[k]}：取れなかった節（31）は missing に出て本文に入らない。1節も取れない範囲（31だけ）はエラーで止まる`, JSON.stringify(r29.missing) === '[31]' && r29.verses.map((x) => x.v).join() === '29,30,32' && !!(by['31-31'] || {}).error && (by['31-31'] || { verses: [1] }).verses.length === 0, JSON.stringify(r29.missing));
+      }
+
+      /* 有効化の条件（仕様6・判定方法 B）：本人のアカウントでないと、取り込みの UI は一切出ない */
+      const OWNER_TEST = 'owner@example.test';
+      const setOwner = (on) => sw.evaluate(async ({ on, em }) => {
+        chrome.identity.getProfileUserInfo = async () => ({ email: on ? em : 'someone-else@example.test', id: '1' });
+        const h = await GVA2Import.hashEmail(em);
+        GVA2Import.isOwnerHash = (x) => x === h;
+      }, { on, em: OWNER_TEST });
+      const realCheck = await sw.evaluate(async () => {
+        const info = await chrome.identity.getProfileUserInfo({ accountStatus: 'ANY' }).catch((e) => ({ err: String(e) }));
+        return { info, other: GVA2Import.isOwnerHash(await GVA2Import.hashEmail('someone@example.com')), owner: await ownerStatus() };
+      });
+      check('（#564 仕様6）有効化の判定は Chrome のアカウントで行う：ログインしていない状態・別のアドレスでは本人と判定しない', realCheck.owner === false && realCheck.other === false, JSON.stringify(realCheck));
+      const openImp = async (k, ui) => {
+        await sw.evaluate((u) => chrome.storage.sync.set({ gva2_ui: u }), { dock: false, visible: true, ref: { book: 'LUK', chapter: 2, verse: 1 }, ...(ui || {}) });
+        const pg = await ctx.newPage();
+        pg.errs = []; pg.on('pageerror', (e) => pg.errs.push(e.message));
+        await pg.goto(IF.pages[k].url);
+        await pg.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 });
+        await pg.waitForTimeout(300); // 判定の応答を待つ
+        await pg.locator(`${R2} .hub [data-act="read"]`).click();
+        await pg.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
+        return pg;
+      };
+      const S2 = (pg, fn, arg) => pg.evaluate(fn, arg);
+      const impState = (pg) => S2(pg, () => { const r = document.querySelector('#gva2-root').shadowRoot; const b = r.querySelector('[data-act="imp"]'); return { btn: !!b && !b.hidden && getComputedStyle(b).display !== 'none', imp: !!r.querySelector('.imp:not([hidden])'), rows: r.querySelectorAll('.row-tr').length, reg: !r.querySelector('.reg').hidden }; });
+      await sw.evaluate(() => chrome.storage.local.set({ gva2_texts: { 'LUK.2': { entries: [{ label: '保存済みの訳', verses: { 1: '保存済みの本文' } }], set: ['保存済みの訳'] } } }));
+      const np0 = await openImp('prs');
+      const st0 = await impState(np0);
+      check('（#564 仕様6）本人のアカウントでなければ、取り込みの UI（⇩・取り込み欄・保存済みの訳の行・有効の一文）が出ない', !st0.btn && !st0.imp && st0.rows === 0 && !st0.reg, JSON.stringify(st0));
+      await np0.close();
+      await sw.evaluate(() => chrome.storage.local.remove('gva2_texts'));
+
+      await setOwner(true);
+      const ip = await openImp('prs');
+      const st1 = await impState(ip);
+      check('（#564 仕様6）本人のアカウントなら「⇩」が出る（単独表示）。選択画面に「有効」の一文が出る', st1.btn && st1.reg, JSON.stringify(st1));
+      await ip.locator(`${R2} [data-act="imp"]`).click();
+      const chips = await S2(ip, () => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('[data-act="imp-chip"]').length);
+      const nVerses = new Set(local('LUK', 2).map((t) => t.verse)).size;
+      check(`（#564）「⇩」で取り込み欄が開き、表示中の章の節チップ（${nVerses}個）が出る`, chips === nVerses, String(chips));
+      const chip = (v) => ip.locator(`${R2} [data-act="imp-chip"][data-v="${v}"]`).click();
+      const inRange = () => S2(ip, () => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('[data-act="imp-chip"].in-range')].map((b) => Number(b.dataset.v)));
+      // 範囲を a〜b にする（#559 と同じ操作：開始節を選び直してから終了節）。開いた直後は表示中の節が開始節として選ばれている
+      const pick = async (a, b) => { await chip(a); const r = await inRange(); if (!(r.length === 1 && r[0] === a)) await chip(a); if (b !== a) await chip(b); };
+      // 開いた直後は表示中の節（1）が開始節：次に押した節（5）までが範囲になる（#559 の既定と同じ）
+      await chip(5);
+      const rng = await S2(ip, () => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('[data-act="imp-chip"].in-range')].map((b) => b.dataset.v).join());
+      check('（#564）節チップで範囲指定（#559 と同じ：開いた直後は表示中の節が開始、押した節が終了）：1→5', rng === '1,2,3,4,5', rng);
+      await ip.locator(`${R2} [data-act="imp-run"]`).click();
+      await ip.waitForFunction(() => !!document.querySelector('#gva2-root').shadowRoot.querySelector('.imp-pre'), null, { timeout: 5000 });
+      const pre = await S2(ip, () => { const r = document.querySelector('#gva2-root').shadowRoot; return { lines: [...r.querySelectorAll('.imp-pre > div')].map((d) => d.textContent), name: r.querySelector('.imp-name').value, sum: r.querySelector('.imp-sum').textContent }; });
+      check('（#564）プレビュー：出典ラベル行と節ごとの本文が、#559 の送る文と同じ。訳名欄にラベル行の訳名「新改訳2017」が自動で入る', pre.lines.join('\n') === v1Text.prs['1-5'] && pre.name === '新改訳2017' && /すべて読み取りました/.test(pre.sum), JSON.stringify(pre).slice(0, 300));
+      await ip.locator(`${R2} [data-act="imp-save"]`).click();
+      await ip.waitForTimeout(300);
+      const sv1 = await sw.evaluate(async () => (await chrome.storage.local.get('gva2_texts')).gva2_texts);
+      const want15 = Object.fromEntries([1, 2, 3, 4, 5].map((v) => [String(v), v1Text.prs['1-5'].split('\n')[v].replace(/^\d+ /, '')]));
+      check('（#564）「保存する」で chrome.storage.local の gva2_texts に、{ "LUK.2": { entries: [{ label, verses }], set } } の形で保存（ラベル行は本文に入らない）', JSON.stringify(sv1) === JSON.stringify({ 'LUK.2': { entries: [{ label: '新改訳2017', verses: want15 }], set: ['新改訳2017'] } }), JSON.stringify(sv1).slice(0, 300));
+      const rowsOf = (pg, v) => S2(pg, (v) => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll(`.blk[data-v="${v}"] .row-tr`)].map((r) => r.querySelector('.tag').textContent + '｜' + (r.querySelector('.miss') ? '（未入力）' : r.textContent.slice(r.querySelector('.tag').textContent.length))), v);
+      const r1 = await rowsOf(ip, 1), r6 = await rowsOf(ip, 6);
+      check('（#564）比較表示：保存した訳の行がギリシャ語の下に積まれ、無い節は「（未入力）」の行', JSON.stringify(r1) === JSON.stringify([`新改訳2017｜${want15[1]}`]) && JSON.stringify(r6) === JSON.stringify(['新改訳2017｜（未入力）']), JSON.stringify({ r1, r6 }));
+      await ip.locator(`${R2} .vh[data-v="3"]`).click();
+      const hl = await S2(ip, () => { const r = document.querySelector('#gva2-root').shadowRoot; const b = r.querySelector('.blk.is-sel'); return { v: b && b.dataset.v, tr: b ? b.querySelectorAll('.row-tr').length : 0, bg: b ? getComputedStyle(b.querySelector('.rows')).backgroundColor : '' }; });
+      check('（#564）節番号を押すと、その節のブロック全体（ギリシャ語と訳の行）がハイライトされる', hl.v === '3' && hl.tr === 1 && hl.bg !== 'rgba(0, 0, 0, 0)', JSON.stringify(hl));
+      // 訳名欄を本人が触った後は上書きしない／取れなかった節の明示
+      await ip.locator(`${R2} .imp-name`).fill('自分で付けた訳名');
+      await pick(29, 32);
+      await ip.locator(`${R2} [data-act="imp-run"]`).click();
+      await ip.waitForFunction(() => !!document.querySelector('#gva2-root').shadowRoot.querySelector('.imp-miss'), null, { timeout: 5000 });
+      const pre2 = await S2(ip, () => { const r = document.querySelector('#gva2-root').shadowRoot; return { name: r.querySelector('.imp-name').value, miss: [...r.querySelectorAll('.imp-miss')].map((d) => d.textContent), sum: r.querySelector('.imp-sum').textContent }; });
+      check('（#564）訳名欄を本人が触った後は、取り込み直しても訳名を上書きしない。取れなかった節（31）を明示する', pre2.name === '自分で付けた訳名' && JSON.stringify(pre2.miss) === '["31（取れませんでした）"]' && /取れなかった節：31/.test(pre2.sum), JSON.stringify(pre2));
+      await ip.locator(`${R2} [data-act="imp-save"]`).click();
+      await ip.waitForTimeout(300);
+      // 0節なら止める
+      await pick(31, 31);
+      await ip.locator(`${R2} [data-act="imp-run"]`).click();
+      const zero = await S2(ip, () => { const r = document.querySelector('#gva2-root').shadowRoot; return { alert: (r.querySelector('.imp [role="alert"]') || {}).textContent || '', save: !!r.querySelector('[data-act="imp-save"]'), send: !!r.querySelector('[data-act="imp-send"]') }; });
+      check('（#564）1節も取れない範囲（31だけ）は、エラーを出して止まる（保存・/prep へ送るのボタンを出さない）', /1つも読み取れませんでした/.test(zero.alert) && !zero.save && !zero.send, JSON.stringify(zero));
+      // 比較セットの操作
+      const setNow = async () => (((await sw.evaluate(async () => (await chrome.storage.local.get('gva2_texts')).gva2_texts)) || {})['LUK.2'] || {}).set;
+      const listNow = () => S2(ip, () => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.set-list li')].map((li) => li.querySelector('.sl-name').textContent + '｜' + li.querySelector('.sl-st').textContent));
+      await ip.screenshot({ path: path.join(os.tmpdir(), 'gva2-import.png') });
+      check('（#564）比較セット：2訳目が末尾に加わり、各訳の「取り込み済み（n節）」が出る', JSON.stringify(await setNow()) === '["新改訳2017","自分で付けた訳名"]' && JSON.stringify(await listNow()) === '["新改訳2017｜取り込み済み（5節）","自分で付けた訳名｜取り込み済み（3節）"]', JSON.stringify(await listNow()));
+      await ip.locator(`${R2} .set-plan-in`).fill('ESV');
+      await ip.locator(`${R2} [data-act="set-plan"]`).click(); await ip.waitForTimeout(200);
+      const l3 = await listNow();
+      check('（#564）まだ取り込んでいない訳名を予定として加えられる（「まだ」と出て、比較表示には全節「（未入力）」の行）', JSON.stringify(await setNow()) === '["新改訳2017","自分で付けた訳名","ESV"]' && l3[2] === 'ESV｜まだ' && JSON.stringify(await rowsOf(ip, 1)) === JSON.stringify([`新改訳2017｜${want15[1]}`, '自分で付けた訳名｜（未入力）', 'ESV｜（未入力）']), JSON.stringify(l3));
+      await ip.locator(`${R2} [data-act="set-up"][data-label="ESV"]`).click(); await ip.waitForTimeout(200);
+      check('（#564）↑ で並べ替えると、比較表示の行の順も変わる', JSON.stringify(await setNow()) === '["新改訳2017","ESV","自分で付けた訳名"]' && (await rowsOf(ip, 29)).map((x) => x.split('｜')[0]).join() === '新改訳2017,ESV,自分で付けた訳名', '');
+      await ip.locator(`${R2} [data-act="set-unset"][data-label="自分で付けた訳名"]`).click(); await ip.waitForTimeout(200);
+      const l4 = await listNow();
+      check('（#564）セットから外すと比較表示から消え、本文は残って一覧に「セット外」と出る', JSON.stringify(await setNow()) === '["新改訳2017","ESV"]' && !(await rowsOf(ip, 29)).some((x) => x.startsWith('自分で付けた訳名')) && l4.includes('自分で付けた訳名｜取り込み済み（3節）・セット外'), JSON.stringify(l4));
+      await ip.locator(`${R2} [data-act="set-add"][data-label="自分で付けた訳名"]`).click(); await ip.waitForTimeout(200);
+      await ip.locator(`${R2} [data-act="set-remove"][data-label="ESV"]`).click(); await ip.waitForTimeout(200);
+      check('（#564）セットに加え直せる。削除するとその訳はセットと一覧から消える', JSON.stringify(await setNow()) === '["新改訳2017","自分で付けた訳名"]' && !(await listNow()).some((x) => x.startsWith('ESV')), JSON.stringify(await listNow()));
+      // /prep へ送る（#559 と同じ：クリップボード＋新しいタブ）
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://prs.app' }).catch(() => {});
+      await pick(1, 5);
+      await ip.locator(`${R2} [data-act="imp-run"]`).click();
+      await ip.waitForFunction(() => !!document.querySelector('#gva2-root').shadowRoot.querySelector('[data-act="imp-send"]'), null, { timeout: 5000 });
+      const [prepTab] = await Promise.all([ctx.waitForEvent('page', { timeout: 10000 }).catch(() => null), ip.locator(`${R2} [data-act="imp-send"]`).click()]);
+      const clip = await ip.evaluate(() => navigator.clipboard.readText().catch(() => null));
+      check('（#564）「/prep へ送る」は残っている：送る文（#559 と同じ）をクリップボードに入れ、/prep/compare?ref=LUK.2.1-5 を新しいタブで開く', !!prepTab && prepTab.url() === 'https://moreskosh.pages.dev/prep/compare?ref=LUK.2.1-5' && clip === v1Text.prs['1-5'], `${prepTab && prepTab.url()} ${clip === v1Text.prs['1-5']}`);
+      if (prepTab) await prepTab.close();
+      check('（#564）確認でページ側にエラーなし', !ip.errs.length, ip.errs.join(' | '));
+      await ip.close();
+      // 再表示で比較が復元される
+      const rp = await openImp('prs');
+      const rr = await rowsOf(rp, 1);
+      check('（#564）保存→パネルを開き直すと、比較セットの順で訳の行が復元される', JSON.stringify(rr) === JSON.stringify([`新改訳2017｜${want15[1]}`, '自分で付けた訳名｜（未入力）']), JSON.stringify(rr));
+      await rp.close();
+      // 他の2サイトでも、パネルからの取り込みが #559 の送る文と同じになる
+      for (const k of ['yv', 'bg']) {
+        const kp = await openImp(k);
+        await kp.locator(`${R2} [data-act="imp"]`).click();
+        await kp.locator(`${R2} [data-act="imp-chip"][data-v="14"]`).click(); // 開始節 1 → 範囲 1–14
+        await kp.locator(`${R2} [data-act="imp-chip"][data-v="14"]`).click(); // 選び直し：14 だけ
+        await kp.locator(`${R2} [data-act="imp-run"]`).click();
+        await kp.waitForFunction(() => !!document.querySelector('#gva2-root').shadowRoot.querySelector('.imp-pre'), null, { timeout: 5000 });
+        const lines = await S2(kp, () => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.imp-pre > div')].map((d) => d.textContent).join('\n'));
+        check(`（#564）${SITE_NAME[k]} でもパネルからの取り込み（14節・詩の続き）のプレビューが #559 の送る文と同じ`, lines === v1Text[k]['14-14'], lines);
+        await kp.close();
+      }
+      // 本人でなくなれば（ログアウト・別のアカウント）、保存済みでも出さない
+      await setOwner(false);
+      const op = await openImp('prs');
+      const st2 = await impState(op);
+      check('（#564 仕様6）本人のアカウントでなくなると、保存済みの訳文があっても取り込みの UI と訳の行は出ない', !st2.btn && st2.rows === 0 && !st2.reg, JSON.stringify(st2));
+      await op.close();
+      // 送信なし・保存先（コード確認と保存の中身）
+      const syncAll = await sw.evaluate(async () => JSON.stringify(await chrome.storage.sync.get(null)));
+      check('（#564）訳文は chrome.storage.sync（同期）には入らない', !syncAll.includes('ダミー本文') && !syncAll.includes('gva2_texts'), '');
+      const impSrc = fs.readFileSync(path.join(EXT, 'importer.js'), 'utf8');
+      const ctSrc2 = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
+      const bgSrc2 = fs.readFileSync(path.join(EXT, 'background.js'), 'utf8');
+      const ownerFn = bgSrc2.slice(bgSrc2.indexOf('async function ownerStatus'), bgSrc2.indexOf('chrome.runtime.onMessage.addListener', bgSrc2.indexOf('async function ownerStatus')));
+      check('（#564）送信なし（コード確認）：importer.js・content.js に fetch／XMLHttpRequest／sendBeacon／WebSocket が無く、訳文の保存は chrome.storage.local だけ。判定（ownerStatus）は通信しない',
+        !/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\(/.test(impSrc + ctSrc2) && !/storage\.sync[^\n]*TEXTS_KEY|TEXTS_KEY[^\n]*storage\.sync/.test(ctSrc2) && /chrome\.storage\.local\.set\(\{ \[I\.TEXTS_KEY\]/.test(ctSrc2) && !/fetch\s*\(/.test(ownerFn) && ownerFn.length > 0, '');
+      check('（#564）ページの本文を読むのは importer.js の抽出だけで、呼ぶのは content.js の runImport の1か所（本人のときだけ）', (ctSrc2.match(/I\.extractRange\(/g) || []).length === 1 && /function runImport\(\) \{\n\s*if \(!imp \|\| !regOk/.test(ctSrc2), '');
+      check('（#564）本人のアドレスはコードに書かない（ハッシュだけ）', !/@gmail\.com|minamida/i.test(impSrc + ctSrc2 + bgSrc2 + fs.readFileSync(path.join(EXT, 'README.md'), 'utf8')) && /OWNER_HASH = "[0-9a-f]{64}"/.test(impSrc), '');
+      await sw.evaluate(() => chrome.storage.local.remove('gva2_texts'));
+      for (const m of IMP_ROUTES) await ctx.unroute(m).catch(() => {});
+    }
 
     const mk = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
     check('bible.com へはリンクを作るだけ：content.js に fetch／XMLHttpRequest／sendBeacon が無い', !/\b(fetch|XMLHttpRequest|sendBeacon)\s*\(/.test(mk), '');

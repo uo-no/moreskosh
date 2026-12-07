@@ -2,7 +2,7 @@
 // ・ツールバーアイコン／Alt+Shift+G で、対応サイトのタブのパネルを開閉する
 // ・章データの取得：moreskosh の bible_data を GET するだけ（送信はしない）。ページ側から直接取得させないので、
 //   閲覧中サイトの CSP・CORS の影響を受けない（host_permissions は moreskosh.pages.dev だけ）
-importScripts("books.js", "view.js", "store.js");
+importScripts("books.js", "view.js", "store.js", "importer.js");
 
 const DATA_BASE = "https://moreskosh.pages.dev/bible_data/nt";
 
@@ -81,5 +81,22 @@ function loadSenses(strong) {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || msg.type !== "gva2:getSenses") return;
   loadSenses(msg.strong).then((data) => sendResponse({ ok: true, data })).catch(() => sendResponse({ ok: true, data: null }));
+  return true;
+});
+
+// ── 有効化の判定（#564 仕様6・判定方法 B、本人決定 2026-12-08） ──
+// Chrome にログイン中の Google アカウントのアドレスを chrome.identity で読み、その SHA-256 が本人のもの（importer.js の OWNER_HASH）と
+// 一致するかだけを返す。アドレスは返さない・保存しない・送らない。ログインしていない・読めない場合は false（取り込みの UI を出さない）
+async function ownerStatus() {
+  try {
+    const info = await chrome.identity.getProfileUserInfo({ accountStatus: "ANY" });
+    const email = info && info.email;
+    if (!email) return false;
+    return GVA2Import.isOwnerHash(await GVA2Import.hashEmail(email));
+  } catch (e) { return false; }
+}
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (!msg || msg.type !== "gva2:owner") return;
+  ownerStatus().then((owner) => sendResponse({ owner })).catch(() => sendResponse({ owner: false }));
   return true;
 });
