@@ -1,7 +1,7 @@
 /**
  * account-page.js — アカウント設定の最小画面（/account、キュー #580）
  *
- * 置くもの：ログイン（Google／メールリンク）、ログアウト（この端末／全端末）、書き出し（JSON＋保存した PDF）、退会（確認1段）。
+ * 置くもの：ログイン（Google／メールリンク）、ログアウト（この端末／全端末）、書き出し（#592：読み返せる Markdown と機械用の JSON）、退会（確認1段）。
  * 認証・保存の処理はすべて /assets/js/account.js（window.Account）に任せ、この画面は表示と操作の受け付けだけを持つ。
  */
 (function () {
@@ -85,21 +85,32 @@
     busy(ev.currentTarget, false);
   });
 
-  /* ───────── 書き出し ───────── */
-  function download(name, text) {
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  /* ───────── 書き出し（#592：読み返せる形＝Markdown／機械用の控え＝JSON の2種類） ───────── */
+  function download(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
     const a = document.createElement('a');
     a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
+  function stamp() {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  }
   $('acct-export').addEventListener('click', async (ev) => {
     busy(ev.currentTarget, true);
     try {
       const data = await A.exportData();
-      const d = new Date();
-      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-      download(`moreskosh-account-${stamp}.json`, JSON.stringify(data, null, 2));
+      download(`moreskosh-account-${stamp()}.json`, JSON.stringify(data, null, 2), 'application/json');
+    } catch (e) { msg(errText(e), true); }
+    busy(ev.currentTarget, false);
+  });
+  $('acct-export-md').addEventListener('click', async (ev) => {
+    busy(ev.currentTarget, true);
+    try {
+      const data = await A.exportData();
+      /* 先頭に BOM：Windows のメモ帳・Word が UTF-8 と判る */
+      download(`moreskosh-notes-${stamp()}.md`, '\uFEFF' + window.AccountExport.toMarkdown(data), 'text/markdown;charset=utf-8');
     } catch (e) { msg(errText(e), true); }
     busy(ev.currentTarget, false);
   });

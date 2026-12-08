@@ -11,7 +11,7 @@
  *   C. ログイン中：アドレスの表示、最終利用日時の記録（RPC touch_last_active を1回）
  *   D. 無活動30日：31日前ならこの端末をログアウトして知らせる／29日前なら続く
  *   E. ログアウト：この端末＝scope=local、全端末＝scope=global
- *   F. 書き出し：枠1・設定・生成履歴の JSON
+ *   F. 書き出し（#592）：JSON（機械用の控え。枠1・枠2・設定・生成履歴のすべて）と Markdown（箇所ごとに自分のメモと訳文）
  *   G. 退会：確認を1段挟む。Storage の PDF を消してから RPC delete_my_account
  *   H. /pdf：未ログインは「保存先：この端末」とログインの入口、ログイン中は保存先の切り替え（既定は「アカウント」＝#591）。「アカウント」のときだけ印刷で生成履歴と冊子の印刷用 HTML を保存
  *   I. /prep：保存先「アカウント」で構成をアカウントへ上げる（user_settings）／アカウント側が新しければ端末へ反映して1回だけ読み込み直す
@@ -59,7 +59,7 @@ function mockSupabase(ctx, state) {
       if (req.method() === 'POST') return json(201, Object.assign({ id: 'c1', created_at: '2026-12-08T00:00:00Z', updated_at: '2026-12-08T00:00:00Z' }, body));
       return json(200, state.collected || []);
     }
-    if (p === '/rest/v1/viewed_items') return json(req.method() === 'POST' ? 201 : 200, req.method() === 'POST' ? null : []);
+    if (p === '/rest/v1/viewed_items') return json(req.method() === 'POST' ? 201 : 200, req.method() === 'POST' ? null : (state.viewed || []));
     if (p === '/rest/v1/user_settings') {
       if (req.method() === 'POST') { state.remoteSetting = { key: body.key, value: body.value, updated_at: '2026-12-08T01:00:00Z' }; return json(201, { key: body.key, updated_at: state.remoteSetting.updated_at }); }
       const accept = req.headers()['accept'] || '';
@@ -136,7 +136,13 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
   /* ───── C・E・F：ログイン中 ───── */
   {
     const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now() - 2 * DAY });
-    state.collected = [{ id: 'c1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, lemma: 'εὐαγγέλιον', strong: 'G2098', sense_no: '1', citation: 'NTSJA 2026年版 p.12', body: null }];
+    state.collected = [
+      { id: 'c1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, lemma: 'εὐαγγέλιον', strong: 'G2098', sense_no: '1', citation: 'NTSJA 2026年版 p.12', body: null },
+      { id: 'c2', kind: 'memo', book: 'ROM', chapter: 1, verse: 16, verse_end: null, body: '力＝δύναμις。\n2行目のメモ', created_at: '2026-12-08T00:00:00Z', updated_at: '2026-12-08T00:00:00Z' },
+      { id: 'c3', kind: 'translation', book: 'ROM', chapter: 1, verse: 16, verse_end: null, body: '私は福音を恥としない。', created_at: '2026-12-08T00:00:00Z', updated_at: '2026-12-08T00:00:00Z' },
+      { id: 'c4', kind: 'memo', book: 'GEN', chapter: 1, verse: 1, verse_end: 2, body: '初めに', created_at: '2026-12-08T00:00:00Z', updated_at: '2026-12-08T00:00:00Z' },
+    ];
+    state.viewed = [{ id: 7, viewed_at: '2026-12-08T02:00:00Z', book: 'ROM', chapter: 1, verse: 16, lemma: 'δύναμις', strong: 'G1411', lane: 'abbott' }];
     state.remoteSetting = { key: 'prep.compare_config', value: { layout: '3h' }, updated_at: '2026-12-08T01:00:00Z' };
     state.pdfs = [{ id: 'h1', created_at: '2026-12-08T00:00:00Z', target_label: 'ローマ 1:1', target_url: '/pdf?url=ROM%201%3A1', pages: 2, pdf_path: null }];
     await page.goto(base + '/account');
@@ -151,7 +157,17 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     await page.click('#acct-export');
     const file = await (await dl).path();
     const data = JSON.parse(require('fs').readFileSync(file, 'utf8'));
-    check('F 書き出し：枠1・設定・生成履歴を読み返せる JSON で（本文のコピーは無い）', data.format === 'moreskosh-account-export' && data.collected.length === 1 && data.collected[0].lemma === 'εὐαγγέλιον' && data.settings[0].key === 'prep.compare_config' && data.pdf_history[0].target_label === 'ローマ 1:1' && !('viewed' in data), Object.keys(data).join(','));
+    check('F 書き出し JSON（機械用の控え）：枠1・枠2・設定・生成履歴のすべて（#592）', data.format === 'moreskosh-account-export' && data.version === 2 && data.collected.length === 4 && data.collected[0].lemma === 'εὐαγγέλιον' && data.viewed.length === 1 && data.viewed[0].lemma === 'δύναμις' && data.settings[0].key === 'prep.compare_config' && data.pdf_history[0].target_label === 'ローマ 1:1' && JSON.stringify(Object.keys(data)) === JSON.stringify(['format', 'version', 'exported_at', 'account', 'collected', 'viewed', 'settings', 'pdf_history']), Object.keys(data).join(','));
+    const dl2 = page.waitForEvent('download');
+    await page.click('#acct-export-md');
+    const d2 = await dl2;
+    const md = require('fs').readFileSync(await d2.path(), 'utf8');
+    const iGen = md.indexOf('## 創世記 1:1–2'); const iRom = md.indexOf('## ローマ人への手紙 1:16');
+    check('F 書き出し Markdown（読み返せる形）：箇所ごと（書の順）に自分の訳文とメモを本文のまま並べる。語カード・見たもの・設定・履歴は入れない',
+      /\.md$/.test(d2.suggestedFilename()) && md.charCodeAt(0) === 0xFEFF && iGen > 0 && iRom > iGen && md.indexOf('### 自分の訳文', iRom) > iRom && md.includes('私は福音を恥としない。') && md.includes('力＝δύναμις。\n2行目のメモ') && !md.includes('εὐαγγέλιον') && !md.includes('G1411') && !md.includes('prep.compare_config') && !md.includes('/pdf?url='),
+      md.slice(0, 400).replace(/\n/g, '⏎'));
+    const exportText = await page.textContent('#acct-export-h + p');
+    check('F 書き出しの説明は2種類（Markdown と JSON）に合っている（「読み返せる形（JSON）」は無い）', /2種類/.test(exportText) && !/読み返せる形（JSON）/.test(await page.textContent('main')) && /Markdown/.test(await page.textContent('#acct-export-md')) && /JSON/.test(await page.textContent('#acct-export')));
 
     await page.click('#acct-out-local'); await settle(page);
     const lo = state.log.filter((r) => r.path === '/auth/v1/logout');
@@ -189,7 +205,7 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
   /* ───── G：退会 ───── */
   {
     const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now() });
-    state.files = ['1-a.pdf', '2-b.pdf'];
+    state.files = ['1-a.pdf', '2-b.html'];
     await page.goto(base + '/account'); await settle(page, 600);
     await page.click('#acct-delete'); await settle(page, 200);
     check('G 退会は確認を1段挟む（押しただけでは消さない）', (await visible(page, '#acct-confirm')) && !state.log.some((r) => r.path === '/rest/v1/rpc/delete_my_account'));
@@ -200,7 +216,7 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     const iDel = state.log.findIndex((r) => r.path === '/storage/v1/object/pdf-exports' && r.method === 'DELETE');
     const iRpc = state.log.findIndex((r) => r.path === '/rest/v1/rpc/delete_my_account');
     const del = state.log[iDel];
-    check('G Storage の自分の PDF を消してから RPC delete_my_account', iList >= 0 && iDel > iList && iRpc > iDel && JSON.stringify(del.body.prefixes) === JSON.stringify([`${USER.id}/1-a.pdf`, `${USER.id}/2-b.pdf`]), `${iList} ${iDel} ${iRpc}`);
+    check('G Storage の自分のファイル（旧 PDF・保存した冊子の HTML）を消してから RPC delete_my_account', iList >= 0 && iDel > iList && iRpc > iDel && JSON.stringify(del.body.prefixes) === JSON.stringify([`${USER.id}/1-a.pdf`, `${USER.id}/2-b.html`]), `${iList} ${iDel} ${iRpc}`);
     check('G 退会後はログアウト状態・端末の付帯情報も消える', (await visible(page, '#acct-signin')) && /退会しました/.test(await page.textContent('#acct-msg')) && !(await page.evaluate(() => localStorage.getItem('acct_last_used_v1'))));
     await ctx.close();
   }
