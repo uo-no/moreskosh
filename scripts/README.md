@@ -83,6 +83,7 @@ node scripts/check-index-styles.cjs                    # R-f RF-3/RF-4/RF-5: ind
 | `build:search-index` | build-search-index.js | bible_data/ | public/search-index/{corpus}/{BOOK}.json |
 | —（直接実行） | build-rk-offsets.cjs | Lowfat XML（rk-*属性入り） | public/assets/data/rk-offsets/{BOOK}.json |
 | —（直接実行） | build-gloss-en-senses.cjs | public/assets/data/abbott-smith.tsv | public/assets/data/lexicon/gloss-en-senses.json |
+| —（直接実行） | build-abbott-smith-entries.cjs | public/assets/data/abbott-smith.tsv | public/assets/data/abbott-smith/{Strong}.json・keys.json（リーダーが語ごとに取得。#577。TSV を直したら再生成。`--check` で一致を確認） |
 
 **`build:flow-tree` の注意**: 書き込み前に既存の出力先をクリアする破壊的再生成。
 `--dry` フラグで書き込みを省略し、変換結果の検証のみを行える。

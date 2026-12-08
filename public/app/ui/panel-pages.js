@@ -564,11 +564,11 @@ async function _openEtymPopup(lexemeId) {
     } else if (enUi || esUi || svUi) {
         /* 非日本語UI: 本文は Abbott-Smith 原文（description_en） */
         if (digits) {
-            if (!abbottSmithDict) await loadDict();
+            await loadDict(digits);
             desc = (esUi && abbottSmithDict?.[digits]?.descriptionEs) || (svUi && abbottSmithDict?.[digits]?.descriptionSv) || abbottSmithDict?.[digits]?.descriptionEn || desc;   /* #107: ES は descriptionEs 優先、#119: SV は descriptionSv 優先 */
         }
     } else if (!desc && lexemeId) {
-        if (!abbottSmithDict) await loadDict();
+        await loadDict(digits);
         desc = abbottSmithDict?.[digits]?.description || '';
     }
     const bd = document.getElementById('rn-etym-backdrop');
