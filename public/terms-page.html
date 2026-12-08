@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>利用規約（下書き）｜moreSkosh</title>
+<meta name="description" content="moreSkosh の利用規約の下書き。アカウント、預かるデータ、書き出しと退会、学生の扱い、有料化の時の扱い。">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://moreskosh.pages.dev/terms">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<style>
+/* /terms（キュー #593）：利用規約（下書き）の下書き。/about-ntsdb と同じ1カラムの読み物。色・余白・文字は tokens.css のトークンのみ。 */
+body { background: var(--bg); font-family: var(--font-ui); color: var(--text-main); }
+.lg-top { border-bottom: 1px solid var(--border-soft); }
+.lg-top .in { max-width: 720px; margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
+.lg-top b { font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.lg-top a { color: var(--accent); text-decoration: none; font-size: var(--text-caption); }
+.lg-page { max-width: 720px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
+.lg-page h1 { font-size: var(--text-title); font-weight: var(--weight-semibold); line-height: 1.4; margin: 0; }
+.lg-draft { margin: var(--space-md) 0 0; padding: var(--space-sm) var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg-panel); font-size: var(--text-caption); line-height: 1.8; color: var(--text-main); }
+.lg-draft b { font-weight: var(--weight-semibold); }
+.lg-meta { color: var(--text-sub); font-size: var(--text-caption); line-height: 1.8; margin: var(--space-sm) 0 0; }
+.lg-page section { margin-top: var(--space-xl); }
+.lg-page h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0 0 var(--space-sm); }
+.lg-page p, .lg-page li { font-size: var(--text-body); color: var(--text-sub); line-height: 1.8; }
+.lg-page p { margin: 0; }
+.lg-page p + p, .lg-page p + ul, .lg-page ul + p { margin-top: var(--space-sm); }
+.lg-page ul { margin: 0; padding-left: var(--space-lg); }
+.lg-page li + li { margin-top: var(--space-xs); }
+.lg-page a { color: var(--accent); }
+.lg-todo { background: var(--bg-panel); border-radius: var(--radius-s); padding: 0 var(--space-xs); color: var(--text-main); }
+.lg-table { width: 100%; border-collapse: collapse; font-size: var(--text-caption); }
+.lg-table th, .lg-table td { text-align: left; vertical-align: top; padding: var(--space-xs) var(--space-sm); border-top: 1px solid var(--border-soft); color: var(--text-sub); line-height: 1.7; }
+.lg-table th { color: var(--text-main); font-weight: var(--weight-semibold); white-space: nowrap; }
+.lg-table-wrap { overflow-x: auto; }
+@media (max-width: 600px) {
+  .lg-table thead { display: none; }
+  .lg-table, .lg-table tbody, .lg-table tr, .lg-table th, .lg-table td { display: block; }
+  .lg-table tr { border-top: 1px solid var(--border-soft); padding: var(--space-xs) 0; }
+  .lg-table th, .lg-table td { border-top: 0; padding: 2px 0; white-space: normal; }
+}
+.lg-foot { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--border-soft); font-size: var(--text-caption); color: var(--text-sub); display: flex; gap: var(--space-md); flex-wrap: wrap; }
+.lg-foot a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header class="lg-top"><div class="in">
+    <b>moreSkosh</b>
+    <a id="lg-back" href="/account">← アカウント</a>
+</div></header>
+<main class="lg-page">
+    <h1>利用規約（下書き）</h1>
+    <p class="lg-draft" id="lg-draft"><b>下書きです。</b>この文面は下書きで、運営者の確定を経て公開します。確定するまでは、内容が変わることがあり、効力のある約束ではありません。<span class="lg-todo">【要確認】</span>の印は、確定の前に運営者が決める箇所です。</p>
+    <p class="lg-meta">最終更新：2026-12-09（下書き）　　運営：moreSkosh　　連絡先：<span class="lg-todo">【要記入】</span></p>
+
+    <section aria-labelledby="t1">
+        <h2 id="t1">1. このサービスについて</h2>
+        <p>moreSkosh（以下「本サービス」）は、運営者（moreSkosh）が提供する、ギリシャ語新約聖書を原語に触れながら読むための閲覧のサービスです。本サービスを使うことで、この規約に同意したものとみなします。</p>
+        <p>読むこと（本文・単語・検索）と /pdf は、ログインなしで使えます。/prep と、自分のデータの保存には、アカウントが要ります。</p>
+    </section>
+
+    <section aria-labelledby="t2">
+        <h2 id="t2">2. アカウント</h2>
+        <ul>
+            <li>登録は、Google またはメールリンクで行います。パスワードは預かりません。</li>
+            <li>アカウントは、本人が自分のために使います。他の人に使わせないでください。</li>
+            <li>ログインした端末で30日間まったく使わなければ、その端末はログアウトします。</li>
+            <li>退会は、/account からいつでもできます（5）。</li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="t3">
+        <h2 id="t3">3. 預かるデータ</h2>
+        <p>預かるデータの範囲と使い方は、<a href="/privacy">プライバシーポリシー</a>のとおりです。<b>聖書の本文そのものは、利用者のデータとして保存しません。</b>自分で書いたメモと訳文は、利用者のものです。運営者はそれを読む・集計する・翻訳や生成のために使うことはしません。</p>
+        <p><span class="lg-todo">【要確認】</span>保存した冊子（/pdf）には、冊子の内容（箇所の本文と辞書の記述）が含まれます。この扱いと「保存しない」の関係を確定してください。</p>
+    </section>
+
+    <section aria-labelledby="t4">
+        <h2 id="t4">4. 禁止すること</h2>
+        <ul>
+            <li>他の利用者や運営者に迷惑をかける使い方、サービスの運営を妨げる使い方（過度なアクセスを含む）。</li>
+            <li>サービスの仕組みの不正な調査・改変、アカウントへの不正なアクセス。</li>
+            <li>NTSDB のデータの利用条件（<a href="/ntsdb-license">/ntsdb-license</a>）に反する使い方。特に、聖書の翻訳文を生成する目的での利用はできません。</li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="t5">
+        <h2 id="t5">5. 書き出し・退会・3年お使いがない場合</h2>
+        <ul>
+            <li><b>書き出し：</b>自分の持ち物は、いつでも書き出せます（読み返せる Markdown と、機械用の JSON）。</li>
+            <li><b>退会：</b>確認を1回して、アカウントと保存したデータをその場ですべて削除します。復旧の期間はなく、元に戻せません。</li>
+            <li><b>3年お使いがない場合：</b>最後に使ってから3年たったアカウントは、削除することがあります。削除の30日前までに、登録のメールアドレスへ予告します。予告の後にログインして使えば、削除は取り消されます。</li>
+        </ul>
+        <p><span class="lg-todo">【要確認】</span>予告の時期は「30日前」としています。確定してください。</p>
+    </section>
+
+    <section aria-labelledby="t6">
+        <h2 id="t6">6. 学生の扱い</h2>
+        <p>学生は、登録だけで /prep を無料で使えます（予定）。学校名・学年・卒業年月は、利用者の自己申告だけを預かり、証明書類は求めません。<span class="lg-todo">【要確認】</span>この機能はまだ実装していません。始めるときに、ここへ反映します。</p>
+    </section>
+
+    <section aria-labelledby="t7">
+        <h2 id="t7">7. 有料化の時の扱い</h2>
+        <ul>
+            <li>有料にするのは、サイト内での /prep の利用です（予定）。読むことと検索は、無料のままです。本文や版そのものの買い切りとは別です。</li>
+            <li>料金は、一般：月 1,000円・年 9,800円（予定）<span class="lg-todo">【要確認】</span>。決済は決済事業者（Stripe を予定）が行います。</li>
+            <li>解約後は、サイト内の利用は止まりますが、アカウントは自分の持ち物の書き出し専用の状態で残ります。</li>
+            <li>有料化を始める前に、この規約を改めてお知らせし、本番の課金は、その後に始めます。</li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="t8">
+        <h2 id="t8">8. 免責</h2>
+        <p>本サービスは、現状のまま提供します。内容の正確さには努めますが、解析・語義・表示が誤りを含む可能性があり、聖書の解釈の最終的な判断は、利用者がご自身で行ってください。サービスの変更・中断・終了により生じた損害について、運営者は、法令で許される範囲で、責任を負いません。<span class="lg-todo">【要確認】</span>責任の範囲の書き方は、運営者が確定してください。</p>
+    </section>
+
+    <section aria-labelledby="t9">
+        <h2 id="t9">9. 規約の改定・準拠する法・連絡先</h2>
+        <p>この規約を改めるときは、このページで知らせます。大きな変更は、ログイン中の利用者へ、事前にお知らせします。</p>
+        <p>準拠する法と管轄：<span class="lg-todo">【要記入】</span>　　連絡先：<span class="lg-todo">【要記入】</span></p>
+    </section>
+
+    <div class="lg-foot">
+        <a href="/privacy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/">読む画面へ</a>
+    </div>
+</main>
+</body>
+</html>

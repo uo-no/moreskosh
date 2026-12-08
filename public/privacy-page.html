@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>プライバシーポリシー（下書き）｜moreSkosh</title>
+<meta name="description" content="moreSkosh が預かるデータの範囲と使い方、書き出しと削除、3年お使いがない場合の扱いの下書き。">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://moreskosh.pages.dev/privacy">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<style>
+/* /privacy（キュー #593）：プライバシーポリシー（下書き）の下書き。/about-ntsdb と同じ1カラムの読み物。色・余白・文字は tokens.css のトークンのみ。 */
+body { background: var(--bg); font-family: var(--font-ui); color: var(--text-main); }
+.lg-top { border-bottom: 1px solid var(--border-soft); }
+.lg-top .in { max-width: 720px; margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
+.lg-top b { font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.lg-top a { color: var(--accent); text-decoration: none; font-size: var(--text-caption); }
+.lg-page { max-width: 720px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
+.lg-page h1 { font-size: var(--text-title); font-weight: var(--weight-semibold); line-height: 1.4; margin: 0; }
+.lg-draft { margin: var(--space-md) 0 0; padding: var(--space-sm) var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg-panel); font-size: var(--text-caption); line-height: 1.8; color: var(--text-main); }
+.lg-draft b { font-weight: var(--weight-semibold); }
+.lg-meta { color: var(--text-sub); font-size: var(--text-caption); line-height: 1.8; margin: var(--space-sm) 0 0; }
+.lg-page section { margin-top: var(--space-xl); }
+.lg-page h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0 0 var(--space-sm); }
+.lg-page p, .lg-page li { font-size: var(--text-body); color: var(--text-sub); line-height: 1.8; }
+.lg-page p { margin: 0; }
+.lg-page p + p, .lg-page p + ul, .lg-page ul + p { margin-top: var(--space-sm); }
+.lg-page ul { margin: 0; padding-left: var(--space-lg); }
+.lg-page li + li { margin-top: var(--space-xs); }
+.lg-page a { color: var(--accent); }
+.lg-todo { background: var(--bg-panel); border-radius: var(--radius-s); padding: 0 var(--space-xs); color: var(--text-main); }
+.lg-table { width: 100%; border-collapse: collapse; font-size: var(--text-caption); }
+.lg-table th, .lg-table td { text-align: left; vertical-align: top; padding: var(--space-xs) var(--space-sm); border-top: 1px solid var(--border-soft); color: var(--text-sub); line-height: 1.7; }
+.lg-table th { color: var(--text-main); font-weight: var(--weight-semibold); white-space: nowrap; }
+.lg-table-wrap { overflow-x: auto; }
+@media (max-width: 600px) {
+  .lg-table thead { display: none; }
+  .lg-table, .lg-table tbody, .lg-table tr, .lg-table th, .lg-table td { display: block; }
+  .lg-table tr { border-top: 1px solid var(--border-soft); padding: var(--space-xs) 0; }
+  .lg-table th, .lg-table td { border-top: 0; padding: 2px 0; white-space: normal; }
+}
+.lg-foot { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--border-soft); font-size: var(--text-caption); color: var(--text-sub); display: flex; gap: var(--space-md); flex-wrap: wrap; }
+.lg-foot a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header class="lg-top"><div class="in">
+    <b>moreSkosh</b>
+    <a id="lg-back" href="/account">← アカウント</a>
+</div></header>
+<main class="lg-page">
+    <h1>プライバシーポリシー（下書き）</h1>
+    <p class="lg-draft" id="lg-draft"><b>下書きです。</b>この文面は下書きで、運営者の確定を経て公開します。確定するまでは、内容が変わることがあり、効力のある約束ではありません。<span class="lg-todo">【要確認】</span>の印は、確定の前に運営者が決める箇所です。</p>
+    <p class="lg-meta">最終更新：2026-12-09（下書き）　　運営：moreSkosh　　連絡先：<span class="lg-todo">【要記入】</span></p>
+
+    <section aria-labelledby="p1">
+        <h2 id="p1">1. はじめに</h2>
+        <p>moreSkosh は、ギリシャ語新約聖書を原語に触れながら読むための、閲覧のサービスです。このポリシーは、サービスが預かるデータの範囲と使い方、書き出しと削除の方法を説明します。</p>
+        <p>読むこと（本文・単語・検索）は、ログインなしで使えます。ログインが必要なのは、/prep（比較の面）と、自分のデータの保存です。/pdf は、ログインなしでも使えます。</p>
+    </section>
+
+    <section aria-labelledby="p2">
+        <h2 id="p2">2. 預かるデータの範囲</h2>
+        <p>預かるのは、ログインした利用者が自分で保存するものと、/prep で見たものの記録（自動で貯まります）です。<b>聖書の本文そのものは、利用者のデータとして保存しません。</b>決済のカード情報も、当サービスは持ちません（有料化後は、決済事業者が扱います。8を見てください）。</p>
+        <div class="lg-table-wrap"><table class="lg-table">
+            <thead><tr><th>データ</th><th>中身</th><th>どこで使うか</th></tr></thead>
+            <tbody>
+                <tr><th>アカウント</th><td>メールアドレス、ログインの方法（Google またはメールリンク）、最後に使った日時</td><td>ログイン、3年無ログインの判定（5）</td></tr>
+                <tr><th>集めたもの（枠1）</th><td>語カード（見出し語・Strong 番号・語義番号・引用ポインタ）、自分のメモ、自分の訳文。箇所（書名・章・節）に結びつけて保存</td><td>/prep</td></tr>
+                <tr><th>見たもの（枠2）</th><td>日時・箇所・語・レーンだけ。直近200件までで、超えると古いものから自動で消えます。編集はできません</td><td>/prep</td></tr>
+                <tr><th>設定</th><td>/prep の構成（面の配置・表示単位・文字サイズなど）</td><td>/prep</td></tr>
+                <tr><th>/pdf の履歴と保存した冊子</th><td>生成の日時・冊子の題・箇所・ページ数。保存先が「アカウント」のとき（ログイン中の既定）は、冊子の印刷用 HTML も保存します。この HTML には、冊子に載せた箇所の本文と辞書の記述が含まれます</td><td>/pdf</td></tr>
+            </tbody>
+        </table></div>
+        <p><span class="lg-todo">【要確認】</span>「聖書本文は保存しない」と、保存した冊子（本文を含む印刷用 HTML）との関係を、公開の前に確かめてください。冊子の保存を止める、または本文の扱いを書き分ける、のどちらかが要るかもしれません。</p>
+        <p>未登録のまま /pdf で冊子を作る場合は、何も保存しません。</p>
+    </section>
+
+    <section aria-labelledby="p3">
+        <h2 id="p3">3. 利用の目的</h2>
+        <p>預かったデータは、次の目的にだけ使います。</p>
+        <ul>
+            <li>利用者本人が、別の端末からも自分の持ち物を使えるようにするため。</li>
+            <li>ログインの本人確認と、30日・3年の期限の判定のため。</li>
+            <li>サービスの運営と不具合の調査のため。</li>
+        </ul>
+        <p>広告には使いません。第三者への販売もしません。利用者のメモや訳文を、運営者が読む・集計する・翻訳や生成のために使うことはしません。</p>
+    </section>
+
+    <section aria-labelledby="p4">
+        <h2 id="p4">4. 利用者の端末に残るもの</h2>
+        <p>ブラウザの記憶領域（localStorage）に、ログインの状態、最後に使った日時、保存先の選び方、設定、/pdf の1日の枚数の数えなどを置きます。ブラウザの設定から消せます。ログインしていない場合も、画面の設定はこの端末にだけ残ります。</p>
+        <p>ログインしたまま30日間まったく使わなかった端末は、次に開いたときにログアウトします（その端末だけです）。</p>
+    </section>
+
+    <section aria-labelledby="p5">
+        <h2 id="p5">5. 保存の期間：3年お使いがない場合</h2>
+        <p>自分で削除しない限り、データは預かり続けます。ただし、<b>最後に使ってから3年</b>たったアカウントは、削除の対象になります。<b>削除の30日前までに、登録のメールアドレスへ予告</b>します。予告の後にログインして使えば、削除は取り消され、期限はまた3年先になります。</p>
+        <p><span class="lg-todo">【要確認】</span>予告は「削除の30日前」としています（仕組みは日数を変えられます）。規約と合わせて確定してください。</p>
+    </section>
+
+    <section aria-labelledby="p6">
+        <h2 id="p6">6. 書き出しと削除</h2>
+        <p><b>書き出し：</b>/account の「データの書き出し」から、いつでもできます。形は2種類です。</p>
+        <ul>
+            <li>読み返せる形（Markdown）：箇所ごとに、自分のメモと自分の訳文を並べたテキスト。</li>
+            <li>JSON（機械用の控え）：集めたもの・見たもの・設定・/pdf の履歴のすべて。</li>
+        </ul>
+        <p><b>削除：</b>/account の「退会」から、確認を1回して、アカウントと保存したデータ（集めたもの・見たもの・設定・/pdf の履歴と保存した冊子）を、その場ですべて削除します。<b>復旧の期間は置かず、元に戻せません。</b>必要なら、先に書き出してください。</p>
+    </section>
+
+    <section aria-labelledby="p7">
+        <h2 id="p7">7. 外部のサービス</h2>
+        <p>サービスの提供のために、次の外部サービスを使います。それぞれに、必要な範囲でデータが渡ります。</p>
+        <div class="lg-table-wrap"><table class="lg-table">
+            <thead><tr><th>サービス</th><th>用途</th></tr></thead>
+            <tbody>
+                <tr><th>Supabase</th><td>ログイン、データベース、ファイルの保存（アカウントのデータすべて）。<span class="lg-todo">【要確認】データの置き場所（地域）</span></td></tr>
+                <tr><th>Google</th><td>「Google でログイン」を選んだ場合の本人確認</td></tr>
+                <tr><th>メール送信事業者</th><td>ログイン用リンクと、削除の予告メールの送信。<span class="lg-todo">【要確認】事業者名</span></td></tr>
+                <tr><th>Cloudflare</th><td>サイトの配信</td></tr>
+                <tr><th>Microsoft Clarity</th><td>読む画面と検索画面の、利用状況の計測（どこが押されたか・どう操作されたか）。ログインや /prep、/pdf の画面には入れていません。<span class="lg-todo">【要確認】取得する内容と同意の取り方</span></td></tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section aria-labelledby="p8">
+        <h2 id="p8">8. 学生の扱いと有料化</h2>
+        <p><b>学生：</b>学生は、登録だけで /prep を無料で使えます（予定）。学校名・学年・卒業年月は、<b>利用者が自分で申告したものだけ</b>を預かり、在学の証明書類は求めません。申告の内容は、無料の扱いを決める目的にだけ使います。<span class="lg-todo">【要確認】</span>この機能はまだ実装していません。始めるときに、ここへ反映します。</p>
+        <p><b>有料化：</b>有料にするのは、サイト内での /prep の利用です（予定）。読むことと検索は、無料のままです。決済は決済事業者（Stripe を予定）が行い、カード情報は当サービスでは持ちません。解約後は、サイト内の利用は止まりますが、アカウントは自分の持ち物の書き出し専用の状態で残ります。有料化を始める前に、このポリシーと規約を改めてお知らせします。</p>
+    </section>
+
+    <section aria-labelledby="p9">
+        <h2 id="p9">9. 改定とお問い合わせ</h2>
+        <p>このポリシーを改めるときは、このページで知らせます。大きな変更は、ログイン中の利用者へ、事前にお知らせします。</p>
+        <p>データの扱いについてのお問い合わせは、上の連絡先へお願いします。</p>
+    </section>
+
+    <div class="lg-foot">
+        <a href="/privacy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/">読む画面へ</a>
+    </div>
+</main>
+</body>
+</html>
