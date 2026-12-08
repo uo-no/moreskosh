@@ -19,6 +19,7 @@
 | `public/_headers` | 全体の CSP の `connect-src` に Supabase の URL を足す |
 | `tests/browser/verify-account.cjs` | ブラウザ検証（Supabase への通信は模擬） |
 | `tests/browser/verify-prep-login.cjs`・`tests/browser/lib/account-session.cjs` | /prep のログイン必須化の検証（#588）と、検証で「ログイン中」を作る部品 |
+| `tests/browser/verify-prep-collected.cjs`・`tests/verify-compare-collected.cjs` | /prep の枠1「集めたもの」の検証（#589） |
 
 ### 1.1 データの形（Postgres、すべて利用者IDに紐づけ、RLS で本人の行だけ）
 
@@ -85,6 +86,6 @@
 ## 4. 残り（この基盤の上に乗るもの・本人の作業）
 
 - **PDF 実体の保存と再ダウンロード**：`Account.pdfHistory.add(entry, blob)`（Storage への保存）・`downloadUrl()`（一時 URL）・/account の一覧は用意済み。/pdf は印刷で PDF を作るため PDF ファイルを得る手段が無く、実体の保存はまだ動いていない。PDF ファイルを生成する方式の決定が要る（別アクション）。
-- **/prep の枠1・枠2の画面**：最小形A（別途仕様化）で行う。API（`Account.collected`・`Account.viewed`）は用意済み。登録必須化は #588 で済み（1.4）。
+- **/prep の枠1・枠2の画面**：枠1「集めたもの」は #589 で済み（[comparison-view-phase-a.md](comparison-view-phase-a.md)「枠1『集めたもの』」。語カードの引用ポインタ `citation` は、辞書 PDF のページ番号のデータが実行時に無いので `null` のまま）。枠2は別アクション（#590）。API（`Account.viewed`）は用意済み。登録必須化は #588 で済み（1.4）。
 - **プライバシーポリシーと利用規約**：下書きの確定と掲載。§7 の削除・長期未使用（3年ログインなし→事前のメール通知のうえ削除できる）の条項を利用規約に入れる。長期未使用の削除そのものの仕組み（定期処理）は今回作っていない（`profiles.last_active_at` は記録している）。
 - 上の「適用手順」2〜5。
