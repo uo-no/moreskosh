@@ -35,6 +35,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .acct-wide { width: 100%; box-sizing: border-box; min-height: 44px; text-align: center; }
 .acct-email { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0; }
 .acct-email input { width: 100%; box-sizing: border-box; min-height: 44px; font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg); color: var(--text-main); }
+.acct-legal a { color: var(--accent); }
 .acct-foot { font-size: var(--text-caption); color: var(--text-sub); text-align: center; margin: var(--space-lg) 0 0; }
 .acct-msg { font-size: var(--text-caption); line-height: 1.7; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); background: var(--bg-panel); border: 1px solid var(--border-soft); margin: 0 0 var(--space-lg); }
 .acct-msg.err { border-color: var(--color-negative); color: var(--color-negative); }
@@ -71,6 +72,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
             <button class="acct-btn sub acct-wide" id="acct-email-go" type="submit">リンクを送る</button>
         </form>
         <p class="acct-foot">読むことと検索は、ログインなしで使えます</p>
+        <p class="acct-foot acct-legal"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a>（下書き）</p>
     </section>
 
     <div id="acct-in" hidden>
@@ -111,6 +113,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
                 </div>
             </div>
         </section>
+        <p class="acct-foot acct-legal"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a>（下書き）</p>
     </div>
 </main>
 <script src="/assets/vendor/supabase/supabase.js"></script>
