@@ -134,8 +134,13 @@ for (const [range, id] of [['ROM 1:1', 'rom-1-1'], ['MAT 11:28', 'mat-11-28'], [
   const unitToks = []; // 単位ごとのトークン
   let nW = 0, nNa = 0;
   parts.forEach((part, ui) => {
-    const rows = [...part[1].matchAll(/<div class="vs"><span class="vn">(\d+)<\/span>([\s\S]*?)<\/div>/g)];
-    if (rows.map((r) => r[0]).join('\n') !== part[1]) bad.push(`単位 ${ui}：本文ブロックの形が想定外`);
+    /* #579：本文エリア。見出し「聖書本文」は最初の単位だけ、全単位が薄緑の箱（.bx）に入る */
+    const bx = /^(<div class="ba-h"><h2>聖書本文<\/h2><\/div>\n)?<div class="bx">\n([\s\S]*)\n<\/div>$/.exec(part[1]);
+    if (!bx) { bad.push(`単位 ${ui}：本文エリアの箱（.bx）の形が想定外`); return; }
+    if (!!bx[1] !== (ui === 0)) bad.push(`単位 ${ui}：見出し「聖書本文」は最初の単位だけに付く`);
+    const body = bx[2];
+    const rows = [...body.matchAll(/<div class="vs"><span class="vn">(\d+)<\/span>([\s\S]*?)<\/div>/g)];
+    if (rows.map((r) => r[0]).join('\n') !== body) bad.push(`単位 ${ui}：本文ブロックの形が想定外`);
     const ut = [];
     for (const r of rows) {
       const v = r[1];
