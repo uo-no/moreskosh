@@ -134,6 +134,11 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-mine-st.is-none { color: var(--text-hint); }
 .cmp-mine-add { display: inline-flex; align-items: baseline; gap: var(--space-xs); }
 .cmp-mine-ed + .cmp-mine-ctl, .cmp-mine-ctl + .cmp-mine-ed { margin-top: var(--space-sm); }
+/* #565 拡張機能から受け取った観察メモ・受け取りの重なりの選択 */
+.cmp-mine-memo { white-space: pre-line; color: var(--text-sub); border-left: 2px solid var(--border); padding-left: var(--space-sm); }
+.cmp-mine-memos { margin-top: var(--space-md); }
+.cmp-mine-pend { margin: var(--space-xs) 0 var(--space-sm); padding: var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius-s); font-size: var(--text-caption); color: var(--text-main); }
+.cmp-mine-pend p { margin: 0 0 var(--space-xs); line-height: 1.7; }
 .cmp-na28 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
 .cmp-na28-i { border: 1px solid var(--border, currentColor); border-radius: var(--radius-s); padding: var(--space-sm); }
 .cmp-na28-i.is-marked { border-left: 3px solid var(--accent-dark); }
