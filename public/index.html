@@ -4355,6 +4355,8 @@ html.guide-sheet .guide-mode {
 .gm-restart { font-size: var(--text-caption); text-decoration: underline; text-underline-offset: 3px; }
 .gm-close { font-size: var(--text-title); line-height: 1; min-width: 44px; }
 .gm-restart:hover, .gm-close:hover { color: var(--text-main); }
+.gm-restart:disabled { opacity: var(--opacity-tertiary); cursor: default; text-decoration: none; }
+.gm-restart:disabled:hover { color: inherit; }
 .gm-body { padding: var(--space-xs) 0 var(--space-md); }
 html.guide-side .gm-body { flex: 1; padding-top: var(--space-lg); }
 .gm-title { margin: 0 0 var(--space-sm); font-family: var(--font-prose); font-size: var(--text-headline); font-weight: var(--weight-semibold); line-height: 1.35; }
