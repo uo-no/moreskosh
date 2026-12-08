@@ -1,0 +1,217 @@
+#!/usr/bin/env node
+/**
+ * verify-compare-import.cjs — 持ち込みテキストのレーン（キュー #575）のブラウザ検証（/prep/compare の「自分の訳文」の面）
+ *
+ * public/ を本番の _redirects・_headers の再現で配信し（tests/browser/lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
+ *   A：新改訳アプリのコピー（引用符・1節1行・末尾の参照行・権利の一文）→ 確認画面 → 保存。訳名の既定値は権利の一文から。権利の一文は保存しない
+ *   B：ESV アプリのコピー（先頭の参照行・見出し・[n]）を別の章を開いたまま貼る → その章に保存し「その箇所を開く」で移れる
+ *   C：bible.com の共有（URL で箇所と訳）→ 範囲のかたまりのまま保存（合節の表示）／カーソル位置で境目を置いて2節に分けて保存
+ *   手動：印の無い文 → 開始節の指定・節を空ける・合節・つなぐ・除く → 保存（合節は spans に入る）
+ *   #550：節番号つきの行は従来どおり確認画面なしで保存。「確かめてから取り込む」で確認画面にもできる。貼り直しに戻ると貼った文が残る
+ *   保存は端末内だけ（再読み込みで残る・貼った本文を運ぶ取得が無い・外部への取得が無い）。モバイル幅で確認画面が横にはみ出さない
+ * 本文は形の確認用の試し文（訳文は収めない）。
+ *
+ * 実行：node tests/browser/verify-compare-import.cjs
+ */
+'use strict';
+const { chromium } = require('playwright');
+const { serve } = require('./lib/pdf-static-server.cjs');
+
+const results = [];
+const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
+const MARK = '試し文';
+const MINE = '.cmp-pane[data-unit="mine"]';
+
+const SAMPLE_A = '"二節の試し文。\n三節の試し文。"\nコリント人への手紙 第二　5章2～3節\n聖書 新改訳2017©2017新日本聖書刊行会';
+const SAMPLE_B = 'Matthew 1:1-3\nThe Genealogy of Jesus Christ\n[1] Verse one 試し文.\n[2] Verse two 試し文, [3] and verse three 試し文.';
+const SAMPLE_C1 = '「一節の試し文。二節の試し文。」\n‪ペテロの第一の手紙 2:1-2‬ 口語訳\n\nhttps://bible.com/bible/1820/1pe.2.1-2.口語訳';
+const SAMPLE_C2 = '「一節の別の試し文。二節の別の試し文。」\n‪ペトロの手紙一 2:1-2‬ 新共同訳\n\nhttps://bible.com/bible/1819/1pe.2.1-2.新共同訳';
+const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n二つ目の試し文。\n三つ目の試し文。\n見出しのような余計な行';
+
+(async () => {
+  const srv = await serve();
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const browser = await chromium.launch();
+  const PC = { width: 1400, height: 900 };
+
+  const ctx = await browser.newContext({ viewport: PC });
+  const page = await ctx.newPage();
+  const errors = [];
+  const carried = [];
+  const external = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('request', (r) => {
+    const u = r.url();
+    if (!u.startsWith(base)) external.push(u);
+    let d = u; try { d = decodeURIComponent(u); } catch (_) { /* そのまま */ }
+    if ((r.postData() || '').includes(MARK) || d.includes(MARK)) carried.push(u);
+  });
+  page.on('dialog', (d) => d.accept());
+  const settle = () => page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 }).then(() => page.waitForTimeout(250));
+  async function openRef(ref) {
+    await page.goto(`${base}/prep/compare?ref=${ref}`);
+    await settle();
+    if (!(await page.$(MINE))) { await page.selectOption('.cmp-pane[data-idx="1"] .cmp-unit', 'mine'); await settle(); }
+  }
+  const store = () => page.evaluate(() => JSON.parse(localStorage.getItem('compare_texts_v2') || '{}'));
+  const rvRows = () => page.$$eval(`${MINE} .cmp-mine-rows li`, (lis) => lis.map((li) => [li.querySelector('.cmp-mine-rv-v').textContent, li.querySelector('textarea').value]));
+  const laneRows = (label) => page.$$eval(`${MINE} .cmp-mine-t${label ? `[data-label="${label}"]` : ''}`, (els) => els.map((el) => [el.dataset.v, el.textContent]));
+  async function paste(text, { label } = {}) {
+    const ed = await page.$(`${MINE} .cmp-mine-h [data-mine="new"]`);
+    if (ed) await ed.click();
+    await page.fill(`${MINE} textarea.cmp-mine-in`, text);
+    if (label != null) await page.fill(`${MINE} .cmp-mine-label`, label);
+  }
+  const msg = () => page.$eval(`${MINE} .cmp-mine-msg`, (p) => p.textContent);
+
+  /* ───── A ───── */
+  await page.goto(base + '/prep/compare?ref=2CO.5.1-4');
+  await page.evaluate(() => localStorage.removeItem('compare_texts_v2'));
+  await openRef('2CO.5.1-4');
+  await paste(SAMPLE_A);
+  const labA = await page.$eval(`${MINE} .cmp-mine-label`, (el) => el.value);
+  check('A 訳名の既定値が権利の一文から入る（新改訳2017）', labA === '新改訳2017', labA);
+  await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
+  const rvA = await page.evaluate((M) => ({ guide: document.querySelector(`${M} .cmp-mine-rv .cmp-mine-guide`).textContent, drop: [...document.querySelectorAll(`${M} .cmp-mine-drop li`)].map((l) => l.textContent) }), MINE);
+  const rowsA = await rvRows();
+  check('A 確認画面：形・保存先（2コリント 5章 2–3節）を出す', rvA.guide.includes('新改訳アプリのコピー') && rvA.guide.includes('コリント人への手紙 第二 5章 2–3節'), rvA.guide);
+  check('A 確認画面：1行＝1節で 2節・3節に割り振る', JSON.stringify(rowsA) === JSON.stringify([['2節', '二節の試し文。'], ['3節', '三節の試し文。']]), JSON.stringify(rowsA));
+  check('A 確認画面：参照行と権利の一文は「取り込まない行」', rvA.drop.length === 2 && rvA.drop[1].includes('©'), rvA.drop.join(' / '));
+  await page.click(`${MINE} [data-mine="rv-save"]`); await page.waitForTimeout(200);
+  const laneA = await laneRows();
+  check('A 保存後：節ごとに並ぶ（1・4節は未入力）', JSON.stringify(laneA) === JSON.stringify([['1', '（未入力）'], ['2', '二節の試し文。'], ['3', '三節の試し文。'], ['4', '（未入力）']]), JSON.stringify(laneA));
+  const alignA = await page.evaluate((M) => {
+    const ys = (sel) => [...document.querySelectorAll(sel)].map((s) => s.dataset.v);
+    return { text: ys('.cmp-pane[data-unit="text"] section.cmp-verse').join(), mine: ys(`${M} section.cmp-verse`).join() };
+  }, MINE);
+  check('A 既存レーンと節の並びが揃う', alignA.text === alignA.mine && alignA.mine === '1,2,3,4', JSON.stringify(alignA));
+  const stA = await store();
+  check('A 端末内に保存（2CO.5・新改訳2017・2/3節）、権利の一文は保存しない', JSON.stringify(stA['2CO.5'].entries[0].verses) === JSON.stringify({ 2: '二節の試し文。', 3: '三節の試し文。' }) && !JSON.stringify(stA).includes('刊行会'), JSON.stringify(stA));
+
+  /* ───── B（別の章を開いたまま） ───── */
+  await paste(SAMPLE_B);
+  const labB = await page.$eval(`${MINE} .cmp-mine-label`, (el) => el.value);
+  await page.fill(`${MINE} .cmp-mine-label`, 'ESV');
+  await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
+  const rowsB = await rvRows();
+  const guideB = await page.$eval(`${MINE} .cmp-mine-rv .cmp-mine-guide`, (p) => p.textContent);
+  check('B 確認画面：ESV の形・保存先（マタイ 1章 1–3節）。見出しを除き [n] で3つに割る（同じ段落の [2][3] も）', guideB.includes('ESV アプリのコピー') && guideB.includes('マタイの福音書 1章 1–3節') && JSON.stringify(rowsB.map((r) => r[0])) === '["1節","2節","3節"]' && rowsB[2][1] === 'and verse three 試し文.', `${labB}|${JSON.stringify(rowsB)}`);
+  await page.click(`${MINE} [data-mine="rv-save"]`); await page.waitForTimeout(200);
+  const mB = await msg();
+  const goB = await page.$(`${MINE} [data-mine="goto"]`);
+  check('B 今と別の章なら、その旨と「その箇所を開く」', mB.includes('マタイの福音書 1:1–3') && mB.includes('別の箇所') && !!goB, mB);
+  const st2 = await store();
+  check('B 今の章（2CO.5）の分は変わらない', JSON.stringify(st2['2CO.5']) === JSON.stringify(stA['2CO.5']) && st2['MAT.1'] && st2['MAT.1'].entries[0].label === 'ESV');
+  await goB.click(); await settle();
+  const laneB = await laneRows();
+  const urlB = await page.evaluate(() => location.search);
+  check('B 「その箇所を開く」で MAT 1:1–3 に移り、3節が並ぶ', urlB.includes('MAT.1.1-3') && JSON.stringify(laneB.map((r) => r[0])) === '["1","2","3"]' && laneB.every((r) => r[1].includes('試し文')), `${urlB} ${JSON.stringify(laneB)}`);
+
+  /* ───── C：かたまりのまま／境目を置いて分ける ───── */
+  await openRef('1PE.2.1-3');
+  await paste(SAMPLE_C1);
+  const labC = await page.$eval(`${MINE} .cmp-mine-label`, (el) => el.value);
+  await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
+  const rowsC = await rvRows();
+  check('C 訳名は版 ID から（口語訳）。範囲 1–2節を1つのかたまりのまま出す（自動では割らない）', labC === '口語訳' && JSON.stringify(rowsC) === JSON.stringify([['1–2節', '一節の試し文。二節の試し文。']]), `${labC} ${JSON.stringify(rowsC)}`);
+  await page.click(`${MINE} [data-mine="rv-save"]`); await page.waitForTimeout(200);
+  const laneC = await laneRows();
+  check('C かたまりのまま保存：1節に「1–2節」の札と本文、2節は「1節の本文に含む」', laneC[0][1] === '1–2節一節の試し文。二節の試し文。' && laneC[1][1] === '（1節の本文に含む）' && laneC[2][1] === '（未入力）', JSON.stringify(laneC));
+  const stC = await store();
+  check('C 合節は spans に入る（{"1":2}）', JSON.stringify(stC['1PE.2'].entries[0].spans) === '{"1":2}', JSON.stringify(stC['1PE.2']));
+  const setC = await page.$eval(`${MINE} .cmp-mine-set li`, (li) => li.textContent);
+  check('C 比較セットの取り込み状況は合節で覆う節も数える（2節）', setC.includes('取り込み済み（2節）'), setC);
+  await paste(SAMPLE_C2);
+  await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
+  await page.evaluate((M) => { const ta = document.querySelector(`${M} .cmp-mine-rv-t[data-i="0"]`); const at = ta.value.indexOf('。') + 1; ta.focus(); ta.setSelectionRange(at, at); }, MINE);
+  await page.click(`${MINE} [data-mine="rv-split"][data-i="0"]`); await page.waitForTimeout(150);
+  const rowsC2 = await rvRows();
+  check('C 「ここで分ける」で 1節・2節に境目を置ける', JSON.stringify(rowsC2) === JSON.stringify([['1節', '一節の別の試し文。'], ['2節', '二節の別の試し文。']]), JSON.stringify(rowsC2));
+  await page.click(`${MINE} [data-mine="rv-save"]`); await page.waitForTimeout(200);
+  const par = await page.evaluate((M) => [...document.querySelectorAll(`${M} section.cmp-mine-par`)].map((s) => [s.dataset.v, [...s.querySelectorAll('.cmp-mine-t')].map((t) => t.textContent)]), MINE);
+  check('C 2訳を節ごとに並べる（口語訳のかたまり／新共同訳の各節）', JSON.stringify(par.slice(0, 2)) === JSON.stringify([['1', ['口語訳1–2節一節の試し文。二節の試し文。', '新共同訳一節の別の試し文。']], ['2', ['口語訳（1節の本文に含む）', '新共同訳二節の別の試し文。']]]), JSON.stringify(par));
+
+  /* ───── 手動（印の無い文） ───── */
+  await paste(SAMPLE_PLAIN, { label: '私訳' });
+  await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
+  const g0 = await page.$eval(`${MINE} .cmp-mine-rv .cmp-mine-guide`, (p) => p.textContent);
+  const r0 = await rvRows();
+  check('手動：今開いている章の開始節（1）から1行＝1節。段落は割らない', g0.includes('印の無い文') && g0.includes('今開いている章') && JSON.stringify(r0.map((r) => r[0])) === '["1節","2節","3節","4節"]' && r0[0][1] === '一つ目の段落の試し文。文が二つある。', JSON.stringify(r0));
+  await page.fill(`${MINE} .cmp-mine-start`, '2'); await page.dispatchEvent(`${MINE} .cmp-mine-start`, 'change'); await page.waitForTimeout(150);
+  const r1 = (await rvRows()).map((r) => r[0]);
+  await page.click(`${MINE} [data-mine="rv-gap+"][data-i="1"]`); await page.waitForTimeout(100);
+  const r2 = (await rvRows()).map((r) => r[0]);
+  await page.click(`${MINE} [data-mine="rv-gap-"][data-i="1"]`); await page.waitForTimeout(100);
+  await page.click(`${MINE} [data-mine="rv-n+"][data-i="0"]`); await page.waitForTimeout(100);
+  const r3 = (await rvRows()).map((r) => r[0]);
+  await page.click(`${MINE} [data-mine="rv-drop"][data-i="3"]`); await page.waitForTimeout(100);
+  await page.click(`${MINE} [data-mine="rv-join"][data-i="1"]`); await page.waitForTimeout(100);
+  const r4 = await rvRows();
+  check('手動：開始節を 2 にすると全体がずれる', JSON.stringify(r1) === '["2節","3節","4節","5節"]', JSON.stringify(r1));
+  check('手動：「前に1節空ける」で節の飛びを吸収（3節を空けて 4節から）', JSON.stringify(r2) === '["2節","4節（前の1節は空ける）","5節","6節"]', JSON.stringify(r2));
+  check('手動：「次の節も含める」で合節（2–3節）、後ろは順に送る', JSON.stringify(r3) === '["2–3節","4節","5節","6節"]', JSON.stringify(r3));
+  check('手動：「除く」「次とつなぐ」', JSON.stringify(r4) === JSON.stringify([['2–3節', '一つ目の段落の試し文。文が二つある。'], ['4–5節', '二つ目の試し文。\n三つ目の試し文。']]), JSON.stringify(r4));
+  await page.click(`${MINE} [data-mine="rv-save"]`); await page.waitForTimeout(200);
+  const stP = (await store())['1PE.2'].entries.find((e) => e.label === '私訳');
+  check('手動：保存（2節・4節に本文、spans {2:3, 4:5}）', stP && JSON.stringify(stP.verses) === JSON.stringify({ 2: '一つ目の段落の試し文。文が二つある。', 4: '二つ目の試し文。\n三つ目の試し文。' }) && JSON.stringify(stP.spans) === '{"2":3,"4":5}', JSON.stringify(stP));
+
+  /* ───── 再読み込みで残る ───── */
+  await page.reload(); await settle();
+  const after = await page.evaluate((M) => [...document.querySelectorAll(`${M} section.cmp-mine-par`)].map((s) => [s.dataset.v, [...s.querySelectorAll('.cmp-mine-t')].map((t) => t.textContent)]), MINE);
+  check('再読み込み後も3訳（口語訳・新共同訳・私訳）が節ごとに残る', after.length === 3 && after[2][1].length === 3 && after[2][1][2] === '私訳（2節の本文に含む）' && after[1][1][2].startsWith('私訳2–3節'), JSON.stringify(after));
+
+  /* ───── #550 の形（節番号つきの行） ───── */
+  await paste('1 一節の番号つき試し文\n3 三節の番号つき試し文', { label: '番号つき' });
+  await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
+  const nm = { rv: !!(await page.$(`${MINE} .cmp-mine-rv`)), msg: await msg() };
+  check('#550 節番号つきの行は従来どおり確認画面なしで保存', !nm.rv && nm.msg === '「番号つき」として2節を取り込みました。', JSON.stringify(nm));
+  await paste('2 二節の番号つき試し文\n3 三節の番号つき試し文', { label: '番号つき2' });
+  await page.click(`${MINE} [data-mine="review"]`); await page.waitForTimeout(200);
+  const nr = await rvRows();
+  check('#550 「確かめてから取り込む」で番号つきも確認画面へ（2節・3節）', JSON.stringify(nr.map((r) => r[0])) === '["2節","3節"]', JSON.stringify(nr));
+  await page.click(`${MINE} [data-mine="rv-back"]`); await page.waitForTimeout(150);
+  const back = await page.evaluate((M) => ({ ta: (document.querySelector(`${M} textarea.cmp-mine-in`) || {}).value, rv: !!document.querySelector(`${M} .cmp-mine-rv`) }), MINE);
+  check('「貼り直しに戻る」で入力欄に貼った文が残る（保存しない）', !back.rv && back.ta === '2 二節の番号つき試し文\n3 三節の番号つき試し文' && !(await store())['1PE.2'].entries.some((e) => e.label === '番号つき2'), JSON.stringify(back));
+
+  /* ───── 削除は合節もいっしょに消す ───── */
+  await page.click(`${MINE} [data-mine="cancel"]`); await page.waitForTimeout(150);
+  await page.click(`${MINE} .cmp-mine-set li[data-label="口語訳"] [data-mine="delete"]`); await page.waitForTimeout(200);
+  const del = (await store())['1PE.2'];
+  check('削除：その訳のこの箇所の分（合節を含む）が消え、他の訳は残る', !del.entries.some((e) => e.label === '口語訳') && del.entries.some((e) => e.label === '私訳'), JSON.stringify(del.entries.map((e) => e.label)));
+
+  /* ───── モバイル幅 ───── */
+  const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mp = await m.newPage();
+  await mp.goto(`${base}/prep/compare?ref=2CO.5.1-4`);
+  await mp.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
+  const mine = await mp.evaluate(() => {
+    const b = [...document.querySelectorAll('#cmp-mnav button')].find((x) => x.textContent.includes('自分の訳文'));
+    if (b) { b.click(); return true; }
+    return false;
+  });
+  let mobileOk = false; let mobileDetail = 'no mine';
+  if (!mine) {
+    const sel = await mp.$('.cmp-pane .cmp-unit');
+    if (sel) { await mp.selectOption('.cmp-pane[data-idx="0"] .cmp-unit', 'mine').catch(() => {}); }
+  }
+  await mp.waitForTimeout(400);
+  if (await mp.$(`${MINE} [data-mine="new"], ${MINE} textarea.cmp-mine-in`)) {
+    const nb = await mp.$(`${MINE} .cmp-mine-h [data-mine="new"]`); if (nb) await nb.click();
+    await mp.fill(`${MINE} textarea.cmp-mine-in`, SAMPLE_A);
+    await mp.click(`${MINE} [data-mine="import"]`); await mp.waitForTimeout(200);
+    const ov = await mp.evaluate((M) => { const r = document.querySelector(`${M} .cmp-mine-rv`); return r ? { w: r.scrollWidth, cw: r.clientWidth, doc: document.documentElement.scrollWidth } : null; }, MINE);
+    mobileOk = ov && ov.w <= ov.cw + 1 && ov.doc <= 391; mobileDetail = JSON.stringify(ov);
+  }
+  check('モバイル幅（390px）：確認画面が横にはみ出さない', mobileOk, mobileDetail);
+  await m.close();
+
+  check('貼った本文を運ぶ取得が無い（URL・送信本文とも）', carried.length === 0, carried.join(' '));
+  check('外部への取得が無い', external.length === 0, external.slice(0, 5).join(' '));
+  check('pageerror なし', errors.length === 0, errors.join(' / '));
+
+  await browser.close();
+  srv.close();
+  const failed = results.filter((r) => !r.ok);
+  console.log(`\n${results.length - failed.length} PASS / ${failed.length} FAIL`);
+  process.exit(failed.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

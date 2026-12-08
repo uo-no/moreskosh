@@ -10,7 +10,8 @@
  *   語別の共起分布 assets/data/igsd/cooccurrence.json（#549。scripts/build-igsd-cooccurrence.cjs の生成物）、
  *   構文パターンの分布 assets/data/igsd/syntax-patterns.json（#551。scripts/build-syntax-patterns.cjs の生成物。確定層＋候補層）、
  *   意味領域の分布 assets/data/igsd/sense-domains.json（#557。scripts/build-sense-domains.cjs の生成物。UBS SDGNT 由来・CC BY-SA 4.0）、
- *   自分の訳文（#550）は利用者が貼った本文をこの端末の localStorage（compare_mytext_v1）にだけ置く（取得も送信もしない）、
+ *   自分の訳文（#550）は利用者が貼った本文をこの端末の localStorage（compare_mytext_v1→compare_texts_v2）にだけ置く（取得も送信もしない。
+ *   #575：アプリのコピー・bible.com の共有・印の無い文も、割り振りの確認画面を経て同じ所に置く）、
  *   固有名詞 assets/data/proper-nouns、構造 assets/data/sr、役割の公開可否 assets/data/rk-availability.json。
  *   語順・構造・役割・ギリシャ語の描画は、リーダーの既存部品（buildRepresentation・WordOrderRenderer・
  *   GreekTextRenderer・renderDAReadingView・_renderRoleReadingView）をそのまま呼ぶ。リーダー側のコードは変えない。
@@ -762,30 +763,72 @@
     return d;
   }
   /* 章の分を正規化して返す（壊れた値は捨てる。訳名の重複は先のものを採る） */
-  function mineChapterOf(all) {
-    const c = all[mineChKey()];
+  /* 合節（#575）：entry.spans＝{ 始めの節: 終わりの節 }。始めの節の本文が終わりの節までを占める（例 { "2": 3 }＝2–3節で1つの本文）。
+     始めの節に本文が無いもの・覆う節に自前の本文があるもの（拡張機能の取り込みで上書きされた等）は捨てる */
+  function mineSpansOnly(o, verses) {
+    const r = {};
+    if (!isObj(o)) return r;
+    for (const [k, t] of Object.entries(o)) {
+      const s = Number(k), e = Number(t);
+      if (!Number.isInteger(s) || !Number.isInteger(e) || e <= s || typeof verses[String(s)] !== 'string') continue;
+      let clash = false;
+      for (let v = s + 1; v <= e; v++) if (typeof verses[String(v)] === 'string') { clash = true; break; }
+      if (!clash) r[String(s)] = e;
+    }
+    return r;
+  }
+  function mineChapterOf(all, key = mineChKey()) {
+    const c = all[key];
     const entries = [];
     const seen = new Set();
     if (isObj(c) && Array.isArray(c.entries)) {
       for (const e of c.entries) {
         if (!isObj(e) || typeof e.label !== 'string' || !e.label || seen.has(e.label)) continue;
         seen.add(e.label);
-        entries.push({ label: e.label, verses: mineVersesOnly(e.verses) });
+        const verses = mineVersesOnly(e.verses);
+        const spans = mineSpansOnly(e.spans, verses);
+        entries.push(Object.keys(spans).length ? { label: e.label, verses, spans } : { label: e.label, verses });
       }
     }
     const set = [];
     if (isObj(c) && Array.isArray(c.set)) for (const l of c.set) if (typeof l === 'string' && l && !set.includes(l)) set.push(l);
     return { entries, set };
   }
-  function mineChapter() { return mineChapterOf(textsLoad()); }
-  function mineStore(ch) {
+  function mineChapter(key) { return mineChapterOf(textsLoad(), key); }
+  function mineStore(ch, key = mineChKey()) {
     const all = textsLoad();
-    const entries = ch.entries.filter((e) => Object.keys(e.verses).length);
-    if (entries.length || ch.set.length) all[mineChKey()] = { entries, set: ch.set }; else delete all[mineChKey()];
+    const entries = ch.entries.filter((e) => Object.keys(e.verses).length).map((e) => {
+      const spans = mineSpansOnly(e.spans, e.verses);
+      return Object.keys(spans).length ? { label: e.label, verses: e.verses, spans } : { label: e.label, verses: e.verses };
+    });
+    if (entries.length || ch.set.length) all[key] = { entries, set: ch.set }; else delete all[key];
     return textsSave(all);
   }
   const mineEntry = (ch, label) => ch.entries.find((e) => e.label === label) || null;
-  const mineHave = (e) => (e ? S.verses.filter((v) => typeof e.verses[String(v)] === 'string') : []);
+  /* 合節で覆われる節 → 始めの節 */
+  function mineCovered(e) {
+    const m = new Map();
+    if (e && e.spans) for (const [k, t] of Object.entries(e.spans)) for (let v = Number(k) + 1; v <= t; v++) m.set(v, Number(k));
+    return m;
+  }
+  const mineOwn = (e) => (e ? S.verses.filter((v) => typeof e.verses[String(v)] === 'string') : []);
+  /* 本文のある節（合節で覆われる節も数える） */
+  const mineHave = (e) => { if (!e) return []; const cov = mineCovered(e); return S.verses.filter((v) => typeof e.verses[String(v)] === 'string' || cov.has(v)); };
+  /* その訳の from〜to の節（と、そこから始まる合節）を消す */
+  function mineClear(e, from, to) {
+    for (const k of Object.keys(e.verses)) if (Number(k) >= from && Number(k) <= to) delete e.verses[k];
+    if (e.spans) for (const k of Object.keys(e.spans)) if (Number(k) >= from && Number(k) <= to) delete e.spans[k];
+  }
+  /* 1節分の表示：自前の本文（合節なら「2–3節」の札つき）／合節に含まれる節／未入力 */
+  function mineCellHtml(e, v) {
+    const t = e ? e.verses[String(v)] : null;
+    if (typeof t === 'string') {
+      const end = e.spans && e.spans[String(v)];
+      return (end ? `<span class="cmp-mine-span">${v}–${end}節</span>` : '') + esc(t);
+    }
+    const s = mineCovered(e).get(v);
+    return s ? `<span class="cmp-missing cmp-mine-inspan">（${s}節の本文に含む）</span>` : mineMissing;
+  }
   /* 拡張機能の取り込みラベル「書 章:節–節（訳名／サイト名）」の形の1行目から訳名を読む（訳名不明は読まない） */
   function mineDetectLabel(text) {
     const lines = String(text || '').split(/\r?\n/);
@@ -882,22 +925,25 @@
   }
   function renderMine(body, { edit = false, label = null, msg = '' } = {}) {
     body.classList.add('cmp-textlike');
+    if (mineReview) { body.innerHTML = mineReviewHtml(msg); return; }
     const ch = mineChapter();
     const refText = mineRefText();
-    const msgHtml = `<p class="cmp-mine-msg" role="status">${msg ? esc(msg) : ''}</p>`;
+    const goBtn = mineGoto && mineGoto.msg === msg ? `<span class="cmp-mine-act"><button type="button" data-mine="goto" data-ref="${esc(mineGoto.ref)}">その箇所を開く</button></span>` : '';
+    const msgHtml = `<p class="cmp-mine-msg" role="status">${msg ? esc(msg) : ''}${goBtn}</p>`;
     const anyText = ch.entries.some((e) => mineHave(e).length);
     if (!anyText || edit) {
       let lab = label;
       if (lab == null) lab = ch.set.find((l) => !mineHave(mineEntry(ch, l)).length) || (ch.entries.length || ch.set.length ? '' : MINE_DEFAULT_LABEL);
       const e = mineEntry(ch, lab);
-      const have = mineHave(e);
+      const have = mineOwn(e);
       const pre = have.length ? have.map((v) => `${v} ${e.verses[String(v)]}`).join('\n') : '';
       const auto = label != null && have.length ? 'off' : 'on';
       body.innerHTML = (ch.set.length || ch.entries.length ? mineSetHtml(ch) : '')
         + `<div class="cmp-mine-ed"><p class="cmp-mine-guide">${refText} の訳文を貼ってください。1節＝1行で、行の先頭に節番号（半角数字）を付けます（例「1 パウロは…」）。番号のない行は直前の節の続きになります。範囲外の節は取り込みません。訳名ごとに分けて保存し、同じ訳名で貼り直すと、この範囲の節が置き換わります。</p>`
+        + `<p class="cmp-mine-guide">アプリのコピーもそのまま貼れます：新改訳アプリ（末尾に「書名　章節」の行）、ESV アプリ（先頭に「Matthew 1:1-3」、本文に [1] [2]）、bible.com の共有（末尾に URL）は、箇所を読み取って割り振りの確認画面を出します。印の無い文は、今開いている章の開始節から1行＝1節で割り振る確認画面になります（割れない段落は割りません）。</p>`
         + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label" maxlength="60" value="${esc(lab)}" data-auto="${auto}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
         + `<textarea class="cmp-mine-in" rows="8" aria-label="自分の訳文（${refText}）" spellcheck="false">${esc(pre)}</textarea>`
-        + `<div class="cmp-mine-act"><button type="button" data-mine="import">取り込む</button>${anyText ? '<button type="button" data-mine="cancel">やめる</button>' : ''}${mineExtBtn()}</div>`
+        + `<div class="cmp-mine-act"><button type="button" data-mine="import">取り込む</button><button type="button" data-mine="review" title="節番号つきの行も、保存の前に割り振りを確かめて直せます">確かめてから取り込む</button>${anyText ? '<button type="button" data-mine="cancel">やめる</button>' : ''}${mineExtBtn()}</div>`
         + `<p class="cmp-mine-note">${MINE_NOTE}</p>${msgHtml}${minePendingHtml()}</div>` + (edit ? '' : mineMemoList());
       return;
     }
@@ -915,9 +961,8 @@
         + `<span class="cmp-mine-act"><button type="button" data-mine="edit" data-label="${esc(view)}">貼り直す</button>${have.length ? `<button type="button" data-mine="delete" data-label="${esc(view)}">この箇所の分を削除</button>` : ''}<button type="button" data-mine="new">別の訳を取り込む</button>${mineExtBtn()}</span></div>`
         + `<p class="cmp-mine-note">${MINE_NOTE}</p>${msgHtml}${minePendingHtml()}${mineMemoNote()}` + mineSetHtml(ch);
       for (const v of S.verses) {
-        const t = e ? e.verses[String(v)] : null;
         h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`
-          + `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(view)}">${t ? esc(t) : mineMissing}</div>${mineMemoRows(v)}</div></section>`;
+          + `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(view)}">${mineCellHtml(e, v)}</div>${mineMemoRows(v)}</div></section>`;
       }
       body.innerHTML = h;
       return;
@@ -926,7 +971,7 @@
        各行に訳名の札を小さく付け、無い節は「（未入力）」の行を出す。節の選択・連動は .cmp-verse／.cmp-vh の節ブロック単位 */
     const labels = ch.set;
     const ents = labels.map((l) => mineEntry(ch, l));
-    const cell = (i, v) => { const t = ents[i] ? ents[i].verses[String(v)] : null; return t ? esc(t) : mineMissing; };
+    const cell = (i, v) => mineCellHtml(ents[i], v);
     let h = `<div class="cmp-dict-h cmp-mine-h"><span class="cmp-dict-ref">${refText}</span><span class="cmp-dict-n">${labels.length}訳を並べる</span>${viewSel}`
       + `<span class="cmp-mine-act"><button type="button" data-mine="new">別の訳を取り込む</button>${mineExtBtn()}</span></div>`
       + `<p class="cmp-mine-note">${MINE_NOTE}</p>${msgHtml}${minePendingHtml()}${mineMemoNote()}` + mineSetHtml(ch);
@@ -942,21 +987,37 @@
     const p = body.querySelector('.cmp-mine-ed .cmp-mine-msg');
     if (p) p.textContent = msg;
   }
-  /* 取り込み（同じ訳名の貼り直しは上書き）：その訳の今の範囲の節だけを置き換える。範囲外の節・他の訳には触れない。新しい訳名は比較セットの末尾に加える */
-  function mineImport(body) {
+  /* 取り込み（同じ訳名の貼り直しは上書き）：その訳の今の範囲の節だけを置き換える。範囲外の節・他の訳には触れない。新しい訳名は比較セットの末尾に加える。
+     #575：貼られた形が節番号つきの行（#550 の形）なら従来どおりそのまま保存する（review＝true のときだけ確認画面へ）。
+     アプリのコピー（経路A・B・C）と印の無い文は、割り振りの確認画面（mineReview）を挟む */
+  function mineImport(body, { review = false } = {}) {
     const ta = body.querySelector('.cmp-mine-in');
     const li = body.querySelector('.cmp-mine-label');
     const text = ta ? ta.value : '';
     const det = mineDetectLabel(text);
-    const label = ((li && li.value) || '').trim() || (det ? det.name : '');
+    const typed = ((li && li.value) || '').trim();
+    const p = det ? null : CD.parseImported(text, bookList());
+    if (p && p.route !== 'num') {
+      if (!p.segs.length) { mineEdMsg(body, '貼った文に本文がありませんでした。'); return; }
+      mineReviewStart(p, typed || p.label, text);
+      return;
+    }
+    const label = typed || (det ? det.name : '');
     if (!label) { mineEdMsg(body, '訳名を入れてください（例：新改訳2017）。'); return; }
     const r = CD.parseMyText(det ? det.rest : text, S.verses);
     const n = Object.keys(r.byVerse).length;
     if (!n) { mineEdMsg(body, '範囲内の節番号の付いた行がありませんでした。'); return; }
+    if (review) {
+      /* 節番号つきの行を確認画面へ：番号の順にかたまりを並べ、番号の飛びは gap にする */
+      const vs = Object.keys(r.byVerse).map(Number).sort((a, b) => a - b);
+      const segs = vs.map((v, i) => ({ text: r.byVerse[v], n: 1, gap: i ? v - vs[i - 1] - 1 : 0 }));
+      mineReviewStart({ route: 'num', ref: null, label, segs, dropped: [] }, label, text, vs[0]);
+      return;
+    }
     const ch = mineChapter();
     let e = mineEntry(ch, label);
     if (!e) { e = { label, verses: {} }; ch.entries.push(e); if (!ch.set.includes(label)) ch.set.push(label); }
-    for (const v of S.verses) delete e.verses[String(v)];
+    mineClear(e, S.ref.from, S.ref.to);
     for (const [v, t] of Object.entries(r.byVerse)) e.verses[String(v)] = t;
     if (!mineStore(ch)) { mineEdMsg(body, 'この端末に保存できませんでした。'); return; }
     const parts = [`「${label}」として${n}節を取り込みました。`];
@@ -965,12 +1026,168 @@
     mineViewSel = null;
     rerenderMine(parts.join(''));
   }
+
+  /* ───────── 割り振りの確認画面（#575） ─────────
+     自動で割った下書き（segs＝[{ text, n, gap }]）を、保存の前に人が直す。できること：開始節を変える（全体をずらす）、
+     かたまりの前に節を空ける（訳が節を欠いているところ）、次の節も含める（合節）、次のかたまりとつなぐ、
+     カーソルの位置で分ける（bible.com の共有や印の無い段落に、節の境目を自分で置く）、除く（見出し・余計な行）。
+     本文の中身はそのまま保存する（確認画面で利用者が書き換えた場合だけ、その文になる）。
+     保存先：貼った文から箇所が読めたとき（経路A・B・C）はその章、読めないときは今開いている章。どちらも端末内（compare_texts_v2）だけ。 */
+  let mineReview = null;
+  let mineGoto = null;
+  const MINE_ROUTE_JA = { A: '新改訳アプリのコピー', B: 'ESV アプリのコピー', C: 'bible.com の共有', num: '節番号つきの行', plain: '印の無い文（1行＝1節）' };
+  function mineReviewStart(p, label, raw, start) {
+    const fixed = !!p.ref;
+    const ref = fixed ? p.ref : { book: S.ref.book, ch: S.ref.ch, from: S.ref.from, to: null };
+    const last = S.chapterVerses.length ? S.chapterVerses[S.chapterVerses.length - 1] : null;
+    mineReview = {
+      route: p.route, fixed, label: label || '', raw,
+      book: ref.book, ch: ref.ch, from: ref.from,
+      /* 割り振れる上限：箇所が読めたときはその範囲の終わり、読めないときは今の章の最後の節 */
+      limit: fixed ? ref.to : last,
+      start: start || ref.from,
+      segs: p.segs.map((x) => ({ text: x.text, n: Math.max(1, x.n | 0), gap: Math.max(0, x.gap | 0) })),
+      dropped: p.dropped.slice(),
+    };
+    mineGoto = null;
+    rerenderMine('');
+  }
+  function mineBookName(key) { const bk = bookList().find((b) => b.key === key); return bk ? bk.name : key; }
+  const mineRangeText = (a, b) => (a === b ? `${a}節` : `${a}–${b}節`);
+  function mineReviewHtml(msg) {
+    const R = mineReview;
+    const vs = CD.segVerses(R.segs, R.start);
+    const where = R.fixed
+      ? `${esc(mineBookName(R.book))} ${R.ch}章 ${mineRangeText(R.from, R.limit)}（貼った文から読み取った箇所）`
+      : `${esc(mineBookName(R.book))} ${R.ch}章（今開いている章。別の章なら、先に箇所を移ってから貼り直してください）`;
+    let h = '<div class="cmp-mine-ed cmp-mine-rv">'
+      + `<p class="cmp-mine-guide">割り振りの確認：形は「${esc(MINE_ROUTE_JA[R.route] || R.route)}」、保存先は ${where}。自動の割り振りは下書きです。ずれていたら直してから保存してください。</p>`
+      + (R.route === 'C' ? '<p class="cmp-mine-guide">bible.com の共有には節の境目の印がありません。範囲のかたまりのまま保存するか、本文の中にカーソルを置いて「ここで分ける」で境目を置いてください。</p>' : '')
+      + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label cmp-mine-rv-label" maxlength="60" value="${esc(R.label)}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
+      + `<label class="cmp-mine-lrow"><span>開始節</span><input type="number" class="cmp-mine-start" min="1" max="${R.limit || 200}" value="${R.start}" aria-label="最初のかたまりの節"></label>`
+      + '<ol class="cmp-mine-rows">';
+    const btn = (act, i, text, title) => `<button type="button" data-mine="${act}" data-i="${i}"${title ? ` title="${esc(title)}"` : ''}>${text}</button>`;
+    R.segs.forEach((sg, i) => {
+      const v = vs[i];
+      const out = R.limit != null && v.from > R.limit;
+      const over = !out && R.limit != null && v.to > R.limit;
+      const vt = out ? '範囲外（保存しない）' : mineRangeText(v.from, over ? R.limit : v.to) + (sg.gap ? `（前の${sg.gap}節は空ける）` : '');
+      h += `<li data-i="${i}" class="${out ? 'is-out' : ''}"><span class="cmp-mine-rv-v">${esc(vt)}</span>`
+        + `<textarea class="cmp-mine-rv-t" data-i="${i}" rows="${Math.min(6, Math.max(2, Math.ceil(sg.text.length / 40)))}" aria-label="${esc(vt)}の本文" spellcheck="false">${esc(sg.text)}</textarea>`
+        + '<span class="cmp-mine-act">'
+        + btn('rv-gap+', i, '前に1節空ける', 'この訳がこの前の節を欠いているとき')
+        + (sg.gap ? btn('rv-gap-', i, '空きを詰める') : '')
+        + btn('rv-n+', i, '次の節も含める', '合節：このかたまりが次の節までを占める')
+        + (sg.n > 1 ? btn('rv-n-', i, '含めるのを1節減らす') : '')
+        + (i < R.segs.length - 1 ? btn('rv-join', i, '次とつなぐ') : '')
+        + btn('rv-split', i, 'ここで分ける', '本文の中のカーソルの位置で2つに分けます')
+        + btn('rv-drop', i, '除く', 'このかたまりを保存しない')
+        + '</span></li>';
+    });
+    h += '</ol>';
+    if (R.dropped.length) {
+      h += `<details class="cmp-mine-drop"><summary>取り込まない行（${R.dropped.length}行：参照行・権利の一文・見出し・URL）</summary><ul>`
+        + R.dropped.map((l) => `<li>${esc(l)}</li>`).join('') + '</ul></details>';
+    }
+    h += '<div class="cmp-mine-act"><button type="button" data-mine="rv-save">この割り振りで保存</button><button type="button" data-mine="rv-back">貼り直しに戻る</button></div>'
+      + `<p class="cmp-mine-note">${MINE_NOTE}</p><p class="cmp-mine-msg" role="status">${msg ? esc(msg) : ''}</p></div>`;
+    return h;
+  }
+  /* 確認画面の入力（訳名・開始節・本文）を下書きへ写す（描き直さない） */
+  function mineReviewInput(t) {
+    const R = mineReview;
+    if (!R) return false;
+    if (t.matches('.cmp-mine-rv-label')) { R.label = t.value; return true; }
+    if (t.matches('.cmp-mine-rv-t')) { const sg = R.segs[Number(t.dataset.i)]; if (sg) sg.text = t.value; return true; }
+    return false;
+  }
+  function mineReviewOp(act, i, body) {
+    const R = mineReview;
+    if (!R) return;
+    const sg = R.segs[i];
+    if (act === 'rv-back') {
+      const raw = R.raw;
+      const label = R.label;
+      mineReview = null;
+      document.querySelectorAll('.cmp-pane[data-unit="mine"] .cmp-body').forEach((b) => {
+        renderMine(b, { edit: true, label });
+        const ta = b.querySelector('.cmp-mine-in');
+        if (ta) ta.value = raw;
+      });
+      applyHighlights();
+      return;
+    }
+    if (act === 'rv-save') { mineReviewSave(); return; }
+    if (!sg) return;
+    if (act === 'rv-gap+') sg.gap++;
+    else if (act === 'rv-gap-' && sg.gap > 0) sg.gap--;
+    else if (act === 'rv-n+') sg.n++;
+    else if (act === 'rv-n-' && sg.n > 1) sg.n--;
+    else if (act === 'rv-join' && R.segs[i + 1]) {
+      const nx = R.segs[i + 1];
+      sg.text = sg.text + '\n' + nx.text;
+      sg.n += nx.gap + nx.n;
+      R.segs.splice(i + 1, 1);
+    } else if (act === 'rv-split') {
+      const ta = body && body.querySelector(`.cmp-mine-rv-t[data-i="${i}"]`);
+      const at = ta ? ta.selectionStart : -1;
+      const a = sg.text.slice(0, at).trim();
+      const b = sg.text.slice(at).trim();
+      if (!(at > 0) || !a || !b) { rerenderMine('分ける位置に、本文の中のカーソルを置いてから押してください。'); return; }
+      R.segs.splice(i, 1, { text: a, n: 1, gap: sg.gap }, { text: b, n: Math.max(1, sg.n - 1), gap: 0 });
+    } else if (act === 'rv-drop') {
+      R.dropped.push(sg.text);
+      R.segs.splice(i, 1);
+    } else return;
+    rerenderMine('');
+  }
+  function mineReviewSave() {
+    const R = mineReview;
+    const label = (R.label || '').trim();
+    if (!label) { rerenderMine('訳名を入れてください（例：新改訳2017）。'); return; }
+    const vs = CD.segVerses(R.segs, R.start);
+    const put = [];
+    let skipped = 0;
+    R.segs.forEach((sg, i) => {
+      const v = vs[i];
+      const text = sg.text.trim();
+      if (!text) return;
+      if (R.limit != null && v.from > R.limit) { skipped++; return; }
+      put.push({ from: v.from, to: R.limit != null ? Math.min(v.to, R.limit) : v.to, text });
+    });
+    if (!put.length) { rerenderMine('保存できるかたまりがありません（すべて範囲外か空です）。'); return; }
+    const key = `${R.book}.${R.ch}`;
+    const ch = mineChapter(key);
+    let e = mineEntry(ch, label);
+    if (!e) { e = { label, verses: {} }; ch.entries.push(e); }
+    if (!ch.set.includes(label)) ch.set.push(label);
+    /* 置き換える範囲：読み取った箇所の全体（A・B・C）か、割り振った最初から最後まで */
+    const a = R.fixed ? Math.min(R.from, put[0].from) : put[0].from;
+    const b = R.fixed ? Math.max(R.limit, put[put.length - 1].to) : put[put.length - 1].to;
+    mineClear(e, a, b);
+    e.spans = e.spans || {};
+    for (const x of put) {
+      e.verses[String(x.from)] = x.text;
+      if (x.to > x.from) e.spans[String(x.from)] = x.to;
+    }
+    if (!mineStore(ch, key)) { rerenderMine('この端末に保存できませんでした。'); return; }
+    const where = `${mineBookName(R.book)} ${R.ch}:${a === b ? a : `${a}–${b}`}`;
+    const parts = [`「${label}」として ${where} に${put.length}つのかたまりを保存しました。`];
+    if (skipped) parts.push(`範囲外の${skipped}つは保存していません。`);
+    const here = key === mineChKey();
+    if (!here) parts.push('今開いている箇所とは別の箇所です。');
+    mineReview = null;
+    mineViewSel = null;
+    const msg = parts.join('');
+    mineGoto = here ? null : { msg, ref: `${R.book}.${R.ch}.${a}-${b}` };
+    rerenderMine(msg);
+  }
   /* 削除はその訳のこの箇所の分だけ。章に何も残らなければ、その訳を比較セットからも外す */
   function mineDelete(label) {
     const ch = mineChapter();
     const e = mineEntry(ch, label);
     if (!e) return;
-    for (const v of S.verses) delete e.verses[String(v)];
+    mineClear(e, S.ref.from, S.ref.to);
     if (!Object.keys(e.verses).length) ch.set = ch.set.filter((l) => l !== label);
     mineStore(ch);
     rerenderMine(`「${label}」のこの箇所の分を削除しました。`);
@@ -1130,12 +1347,16 @@
   /* 貼り付けた1行目が拡張機能のラベルの形なら、訳名欄を訳名で埋める（本人が訳名欄を触った後は触らない） */
   main.addEventListener('input', (e) => {
     const t = e.target;
+    if (mineReviewInput(t)) return;
     if (t.matches('.cmp-mine-label')) { t.dataset.auto = 'off'; return; }
     if (!t.matches('.cmp-mine-in')) return;
     const li = t.closest('.cmp-mine-ed') && t.closest('.cmp-mine-ed').querySelector('.cmp-mine-label');
     if (!li || li.dataset.auto === 'off') return;
     const det = mineDetectLabel(t.value);
-    if (det && det.name) li.value = det.name;
+    if (det && det.name) { li.value = det.name; return; }
+    /* #575：アプリのコピーの権利の一文・bible.com の URL・ESV の略号から読めた訳名 */
+    const p = det ? null : CD.parseImported(t.value, bookList());
+    if (p && p.label) li.value = p.label;
   });
   /* 底本の違い（#545）：範囲内の違いを、データにある読みと本人の一言だけで出す。印なし（no_effect）は違いの提示のみ（評価ラベルを付けない） */
   async function renderNa28(body, gen) {
@@ -1297,6 +1518,9 @@
       const act = mb.dataset.mine;
       const label = mb.dataset.label;
       if (act === 'import') mineImport(body);
+      else if (act === 'review') mineImport(body, { review: true });
+      else if (act.startsWith('rv-')) mineReviewOp(act, Number(mb.dataset.i), body);
+      else if (act === 'goto' && mb.dataset.ref) { const r = CD.parseRef(mb.dataset.ref, bookList()); mineGoto = null; if (r) navigate(r); }
       else if (act === 'edit') renderMine(body, { edit: true, label: label == null ? null : label });
       else if (act === 'new') renderMine(body, { edit: true, label: '' });
       else if (act === 'cancel') { renderMine(body); applyHighlights(); }
@@ -1359,6 +1583,7 @@
     const pane = e.target.closest('.cmp-pane');
     if (!pane) return;
     if (e.target.matches('.cmp-unit')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
+    else if (e.target.matches('.cmp-mine-start') && mineReview) { const n = Math.floor(Number(e.target.value)); if (n >= 1 && n !== mineReview.start) { mineReview.start = n; rerenderMine(''); } }
     else if (e.target.matches('.cmp-mine-view')) { mineViewSel = { key: mineChKey(), view: e.target.value }; rerenderMine(''); }
     else if (e.target.matches('.cmp-mtr')) setConfig({ m: Object.assign({}, cfg.m, { tr: e.target.value }) }, { rerender: 'text' });
   });
