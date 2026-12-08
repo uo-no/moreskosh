@@ -86,7 +86,8 @@
     const out = [];
     for (const [k, c] of Object.entries(texts)) {
       const cur = root.GVA2Import.chapterOf(all, k);
-      for (const e of c.entries) {
+      for (const e0 of c.entries) {
+        const e = { ...e0, label: root.GVA2Import.shortVersionName(e0.label) };
         const have = cur.entries.find((x) => x.label === e.label);
         if (have && Object.keys(have.verses).length && Object.keys(e.verses).length && !sameVerses(have.verses, e.verses)) out.push({ key: k, label: e.label });
       }
@@ -112,7 +113,8 @@
     for (const [k, c] of Object.entries(texts)) {
       const ch = root.GVA2Import.chapterOf(next, k);
       const map = new Map(); // 読み込んだ訳名 → 入れた訳名
-      for (const e of c.entries) {
+      for (const e0 of c.entries) {
+        const e = { ...e0, label: root.GVA2Import.shortVersionName(e0.label) };
         let have = ch.entries.find((x) => x.label === e.label);
         const conflict = have && Object.keys(have.verses).length && Object.keys(e.verses).length && !sameVerses(have.verses, e.verses);
         let label = e.label;
@@ -127,7 +129,8 @@
         map.set(e.label, label);
       }
       for (const l of c.set) {
-        const name = map.get(l) || l;
+        const sl = root.GVA2Import.shortVersionName(l);
+        const name = map.get(sl) || sl;
         if (!ch.set.includes(name)) ch.set.push(name);
       }
       next = root.GVA2Import.putChapter(next, k, ch);

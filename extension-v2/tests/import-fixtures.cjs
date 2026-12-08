@@ -32,7 +32,7 @@ function prs() {
     + `<div class="--bible-copyright"><p>聖書 新改訳2017 ©試験用の表示<br>（ダミー）</p></div></div></main></body></html>`;
 }
 
-function yv() {
+function yv(title) {
   let body = '';
   for (let v = 1; v <= N; v++) {
     if (v === MISSING) continue;
@@ -42,7 +42,7 @@ function yv() {
     body += `<span data-usfm="LUK.2.${v}" class="ChapterContent_verse__ab0" style="display:block;height:120px">${label}${content}${note}</span>`;
     if (v === 14) body += '<span data-usfm="LUK.2.14" class="ChapterContent_verse__ab0"><span class="ChapterContent_content__ab2">詩の続きの行</span></span><span data-usfm="LUK.2.14" class="ChapterContent_verse__ab0"></span>';
   }
-  return `<!doctype html><html><head><meta charset="utf-8"><title>ルカによる福音書 2 | 新共同訳 Bible - Bible App</title></head><body style="margin:0">`
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${title || 'ルカによる福音書 2 | 新共同訳 Bible - Bible App'}</title></head><body style="margin:0">`
     + `<main style="padding-top:40px"><div data-usfm="LUK.2" class="ChapterContent_chapter__x">${body}</div></main></body></html>`;
 }
 
@@ -66,7 +66,11 @@ module.exports = {
   N, MISSING,
   pages: {
     prs: { url: 'https://prs.app/ja/bible/luk.2.sky17', html: prs },
-    yv: { url: 'https://www.bible.com/bible/1819/LUK.2.JA1955?imp=1', html: yv },
+    yv: { url: 'https://www.bible.com/bible/1819/LUK.2.JA1955?imp=1', html: () => yv() },
     bg: { url: 'https://www.biblegateway.com/passage/?search=Luke+2&version=NIV&imp=1', html: bg },
+  },
+  // #585：実機（日本語 UI）で出たタイトル「… | 新共同訳 聖書 - 聖書アプリ」の YouVersion。pages には入れない（v1 との同値比較の対象外）
+  extra: {
+    yvJa: { url: 'https://www.bible.com/bible/1819/LUK.2.JA1955?imp=2', html: () => yv('ルカによる福音書 2 | 新共同訳 聖書 - 聖書アプリ') },
   },
 };
