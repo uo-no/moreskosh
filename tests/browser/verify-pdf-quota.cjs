@@ -95,9 +95,11 @@ async function iosModel(browser, html, base, W) {
       frames: frames.map((f) => {
         const t = f.getBoundingClientRect();
         let mb = t.height;
-        for (const e of f.querySelectorAll('*')) for (const x of e.getClientRects()) mb = Math.max(mb, x.bottom - t.top);
+        /* 断片の窓（.sp：overflow: hidden）の外に出ている中身は印刷に出ない。窓の下端で切って数える（#586） */
+        const clip = (el, b) => { const w = el.closest && el.closest('.sp'); return w && f.contains(w) ? Math.min(b, w.getBoundingClientRect().bottom) : b; };
+        for (const e of f.querySelectorAll('*')) for (const x of e.getClientRects()) mb = Math.max(mb, clip(e, x.bottom) - t.top);
         const tw = document.createTreeWalker(f, NodeFilter.SHOW_TEXT); let n;
-        while ((n = tw.nextNode())) { rg.selectNodeContents(n); for (const x of rg.getClientRects()) mb = Math.max(mb, x.bottom - t.top); }
+        while ((n = tw.nextNode())) { rg.selectNodeContents(n); for (const x of rg.getClientRects()) mb = Math.max(mb, clip(n.parentElement, x.bottom) - t.top); }
         /* 枠の中の帯の位置（枠の内側＝絶対位置の基準からの距離） */
         const inner = { top: t.top + f.clientTop, left: t.left + f.clientLeft };
         const bands = [...f.children].map((c) => { const b = c.getBoundingClientRect(); return [Math.round((b.left - inner.left) * 64), Math.round((b.top - inner.top) * 64), Math.round(b.width * 64)]; });
@@ -204,7 +206,11 @@ async function iosModel(browser, html, base, W) {
     console.log(`     一括 ${bulkPdf.pages} ページ → 分割 ${chunks.length} 回：` + chunks.map((k, i) => `[日${k.day + 1}：全体 ${k.m.chunk.from}〜${k.m.chunk.to}、印刷 ${realPages[i]}ページ${k.m.chunk.clean ? '' : '・区切りがページをまたぐ'}]`).join(' '));
     const perDay = {};
     for (const k of chunks) perDay[k.day] = (perDay[k.day] || 0) + k.real;
-    ok(Object.values(perDay).every((n) => n <= 3), '3. 1日に作った冊子の印刷ページ数が3以下', JSON.stringify(perDay));
+    /* 仕様（pdf-quota.js の tail）：1日3ページ。例外は最後の冊子だけで、本文は枠内に収まり出典欄だけが次のページに回るとき、
+       印（overrun）つきで最大1ページ（＝4ページ）まで。印のない超過・最後以外の超過・2ページ以上の超過は許さない（#586） */
+    const overDay = (d) => chunks.filter((k) => k.day === Number(d));
+    const dayLimit = (d) => (overDay(d).every((k, i, a) => !k.m.chunk.overrun || (k.m.chunk.final && i === a.length - 1 && k.m.chunk.pages === 3 + 1)) && overDay(d).some((k) => k.m.chunk.overrun) ? 4 : 3);
+    ok(Object.entries(perDay).every(([d, n]) => n <= dayLimit(d)), '3. 1日に作った冊子の印刷ページ数が3以下（最後の冊子の出典欄だけ、印つきで最大4ページ）', JSON.stringify(perDay));
     if (bulkPdf.pages > 3) {
       ok(chunks.length > 1, '3. 3ページを超える冊子は複数回に分かれる');
       ok(chunks[0].m.chunk.pages === Math.min(3, chunks[0].m.chunk.to) || chunks[0].real >= 1, '3. 最初の冊子は枠の残りまで作る', `${chunks[0].real}ページ`);
