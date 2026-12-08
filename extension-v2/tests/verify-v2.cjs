@@ -749,10 +749,27 @@ function morphCopyCheck() {
       await origin.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.ttl').textContent === 'ルカ 2:2', null, { timeout: 5000 });
       await origin.waitForTimeout(1500);
       check('OFF の間は、パネルで箇所を変えても他のタブは動かない', tYv.url() === 'https://www.bible.com/bible/1819/LUK.2.JA1955' && tBg.url().includes('search=Luke+2'), `${tYv.url()} ${tBg.url()}`);
+      /* （#583）OFF：サイト側で移っても他のタブは動かず、「移動」を押したときだけ揃う */
+      const BGL2 = 'https://www.biblegateway.com/passage/?search=Luke+2&version=JLB';
+      await tBg.goto('https://www.biblegateway.com/passage/?search=Luke+3&version=JLB', { referer: BGL2 });
+      await tBg.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 });
+      await origin.waitForTimeout(2000);
+      check('（#583）OFF：BibleGateway のタブでサイト内のリンクから次の章（ルカ3）へ移っても、他のタブ（bible.com・PRS）は動かない', tYv.url() === 'https://www.bible.com/bible/1819/LUK.2.JA1955' && origin.url() === 'https://prs.app/ja/bible/luk.2.jdb', `${tYv.url()} ${origin.url()}`);
+      await tBg.goto(BGL2); // 元の章へ戻す（リンク元なし＝サイト内の移動ではない）
+      await tBg.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 });
+      await origin.locator(`${R2} .nav [data-act="hub"]`).click();
+      await origin.locator(`${R2} .p-book`).selectOption('LUK'); await origin.locator(`${R2} .p-ch`).selectOption('2');
+      await origin.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.p-v').options.length > 20, null, { timeout: 15000 });
+      await origin.locator(`${R2} .p-v`).selectOption('2'); await origin.locator(`${R2} [data-act="go"]`).click();
+      const yvGo = await tYv.waitForURL('https://www.bible.com/bible/1819/LUK.2.2.JA1955', { timeout: 10000 }).then(() => true).catch(() => false);
+      await origin.waitForTimeout(800);
+      check('（#583）OFF：パネルの「移動」を押すと、そのときだけ他のタブが同じ箇所へ揃う（bible.com は LUK.2.2。BibleGateway は同じ章なので動かない。設定は OFF のまま）', yvGo && tBg.url() === BGL2 && (await sw.evaluate(async () => !(await chrome.storage.sync.get('gva2_ui')).gva2_ui.align)), `${tYv.url()} ${tBg.url()}`);
+      await origin.locator(`${R2} .hub [data-act="read"]`).click();
+      await origin.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 });
       await origin.locator(`${R2} .nav [data-act="align"]`).click();
       await origin.waitForTimeout(400);
       const stOn = await sw.evaluate(async () => (await chrome.storage.sync.get('gva2_ui')).gva2_ui.align);
-      check('スイッチを ON にすると、設定として保存される（押した直後は他のタブを動かさない）', stOn === true && tYv.url() === 'https://www.bible.com/bible/1819/LUK.2.JA1955', String(stOn));
+      check('スイッチを ON にすると、設定として保存される（押した直後は他のタブを動かさない）', stOn === true && tYv.url() === 'https://www.bible.com/bible/1819/LUK.2.2.JA1955', String(stOn));
       await origin.locator(`${R2} [data-act="next"]`).click();
       await origin.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.ttl').textContent === 'ルカ 2:3', null, { timeout: 5000 });
       await tYv.waitForURL('https://www.bible.com/bible/1819/LUK.2.3.JA1955', { timeout: 10000 });
@@ -774,6 +791,44 @@ function morphCopyCheck() {
       await origin.locator(`${R2} [data-act="next"]`).click();
       await origin.waitForTimeout(1500);
       check('OFF に戻すと、また動かさない', tYv.url() === 'https://www.bible.com/bible/1819/ROM.8.28.JA1955', tYv.url());
+      /* （#583）ON：サイト側の操作で章が移ると、「移動」を押さなくても他のタブが追随する。往復ループは起きない */
+      await origin.locator(`${R2} .nav [data-act="align"]`).click();
+      await origin.waitForTimeout(800);
+      const navreq = () => sw.evaluate(async () => JSON.stringify((await chrome.storage.local.get('gva2_navreq')).gva2_navreq || null));
+      const panelOk = (pg) => pg.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 });
+      // bible.com（SPA）で次の章へ：ページの URL だけが変わる（サイトが history で書き換えるのと同じ）
+      await tYv.evaluate(() => history.pushState({}, '', '/bible/1819/ROM.9.JA1955'));
+      const f1 = await Promise.all([
+        tBg.waitForURL('https://www.biblegateway.com/passage/?search=Romans+9&version=JLB', { timeout: 10000 }).then(() => true).catch(() => false),
+        origin.waitForURL('https://prs.app/ja/bible/rom.9.jdb', { timeout: 10000 }).then(() => true).catch(() => false),
+      ]);
+      check('（#583）ON：bible.com で次の章（ローマ9）へ移ると、「移動」を押さなくても BibleGateway・PRS のタブが同じ章へ移る', f1.every(Boolean), `${tBg.url()} ${origin.url()}`);
+      await panelOk(tBg); await panelOk(origin);
+      await origin.waitForTimeout(1500);
+      const q1 = await navreq();
+      await origin.waitForTimeout(3000);
+      check('（#583）ON：追随して書き換えられたタブは再び発動しない（依頼は増えず、どのタブの URL も止まったまま＝往復ループなし）', (await navreq()) === q1 && tYv.url() === 'https://www.bible.com/bible/1819/ROM.9.JA1955' && tBg.url().includes('search=Romans+9') && origin.url() === 'https://prs.app/ja/bible/rom.9.jdb', `${q1} ${tYv.url()} ${tBg.url()} ${origin.url()}`);
+      // BibleGateway（ページの読み込み）でサイト内のリンクから次の章へ
+      await tBg.goto('https://www.biblegateway.com/passage/?search=Romans+10&version=JLB', { referer: 'https://www.biblegateway.com/passage/?search=Romans+9&version=JLB' });
+      const f2 = await Promise.all([
+        tYv.waitForURL(/\/bible\/1819\/ROM\.10\.\d+\.JA1955$/, { timeout: 10000 }).then(() => true).catch(() => false),
+        origin.waitForURL('https://prs.app/ja/bible/rom.10.jdb', { timeout: 10000 }).then(() => true).catch(() => false),
+      ]);
+      check('（#583）ON：BibleGateway でサイト内のリンクから次の章（ローマ10。ページの読み込み）へ移っても、bible.com（版そのまま）・PRS が追随する', f2.every(Boolean), `${tYv.url()} ${origin.url()}`);
+      await panelOk(tYv); await panelOk(origin); await panelOk(tBg);
+      await origin.waitForTimeout(1500);
+      const q2 = await navreq(); const u2 = [tYv.url(), tBg.url(), origin.url()].join(' ');
+      await origin.waitForTimeout(3000);
+      check('（#583）ON：読み込みで移った場合も往復しない（依頼・URL とも止まったまま）', (await navreq()) === q2 && [tYv.url(), tBg.url(), origin.url()].join(' ') === u2, `${q2} ${u2}`);
+      // 同じ章の中の節の移動・新しく開いたタブでは発動しない
+      await tYv.evaluate(() => history.pushState({}, '', '/bible/1819/ROM.10.9.JA1955'));
+      await origin.waitForTimeout(2000);
+      const tNew = await mk2('https://www.biblegateway.com/passage/?search=Acts+1&version=JLB'); // リンク元なし（ブックマーク等から新しく開いたタブ）
+      await origin.waitForTimeout(2500);
+      check('（#583）ON：同じ章の中で節が変わっただけ・別の箇所のタブを新しく開いただけでは、他のタブは動かない', (await navreq()) === q2 && tBg.url() === u2.split(' ')[1] && origin.url() === 'https://prs.app/ja/bible/rom.10.jdb', `${await navreq()} ${tBg.url()} ${origin.url()}`);
+      check('（#583）ON の追随で、ページ側にエラーなし', ![origin, tYv, tBg, tNew].some((p) => p.errs.length), [origin, tYv, tBg, tNew].map((p) => p.errs.join(' | ')).join(' / '));
+      await tNew.close();
+      await sw.evaluate(async () => { const u = (await chrome.storage.sync.get('gva2_ui')).gva2_ui || {}; await chrome.storage.sync.set({ gva2_ui: { ...u, align: false } }); });
       const permsSame = JSON.stringify(manifest.permissions) === '["storage","identity","identity.email"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]' && !manifest.permissions.includes('tabs');
       const ctSrc = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
       check('タブを揃えるための権限は増やしていない（tabs なし・host は moreskosh だけ）。移動は location.assign による URL の書き換えだけで、クリック・スクロールの模倣は使わない', permsSame && /location\.assign\(url\)/.test(ctSrc) && !/dispatchEvent|scrollIntoView|elementFromPoint/.test(ctSrc.replace(/\/\/.*$/gm, '')) && (ctSrc.match(/\.click\(\)/g) || []).length === 3 && (ctSrc.match(/\ba\.click\(\)/g) || []).length === 2 && /querySelector\("\.xfer-file"\)\.click\(\)/.test(ctSrc) /* メモ一覧と訳文（#565）の書き出しの a.click()、読み込みのファイル選択（パネル内の input）だけ */, '');
