@@ -6,6 +6,7 @@
  *   A：新改訳アプリのコピー（引用符・1節1行・末尾の参照行・権利の一文）→ 確認画面 → 保存。訳名の既定値は権利の一文から。権利の一文は保存しない
  *   B：ESV アプリのコピー（先頭の参照行・見出し・[n]）を別の章を開いたまま貼る → その章に保存し「その箇所を開く」で移れる
  *   C：bible.com の共有（URL で箇所と訳）→ 範囲のかたまりのまま保存（合節の表示）／カーソル位置で境目を置いて2節に分けて保存
+ *   #587：C の文字数による割り振り（段階1＝端末内の実測の記録、段階2＝口語訳1955の割合）、確定した割り振りの文字数の記録（数字だけ）
  *   手動：印の無い文 → 開始節の指定・節を空ける・合節・つなぐ・除く → 保存（合節は spans に入る）
  *   #550：節番号つきの行は従来どおり確認画面なしで保存。「確かめてから取り込む」で確認画面にもできる。貼り直しに戻ると貼った文が残る
  *   保存は端末内だけ（再読み込みで残る・貼った本文を運ぶ取得が無い・外部への取得が無い）。モバイル幅で確認画面が横にはみ出さない
@@ -107,13 +108,21 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   const urlB = await page.evaluate(() => location.search);
   check('B 「その箇所を開く」で MAT 1:1–3 に移り、3節が並ぶ', urlB.includes('MAT.1.1-3') && JSON.stringify(laneB.map((r) => r[0])) === '["1","2","3"]' && laneB.every((r) => r[1].includes('試し文')), `${urlB} ${JSON.stringify(laneB)}`);
 
-  /* ───── C：かたまりのまま／境目を置いて分ける ───── */
+  /* ───── C：文字数による割り振り（#587）／かたまりのまま／境目を置いて分ける ───── */
+  const importRv = async () => { await page.click(`${MINE} [data-mine="import"]`); await page.waitForSelector(`${MINE} .cmp-mine-rv`, { timeout: 10000 }); await page.waitForTimeout(100); };
+  const rvGuide = () => page.$$eval(`${MINE} .cmp-mine-rv .cmp-mine-guide`, (ps) => ps.map((p) => p.textContent).join(' '));
+  const cc = () => page.evaluate(() => JSON.parse(localStorage.getItem('compare_charcounts_v1') || 'null'));
   await openRef('1PE.2.1-3');
   await paste(SAMPLE_C1);
   const labC = await page.$eval(`${MINE} .cmp-mine-label`, (el) => el.value);
-  await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
+  await importRv();
   const rowsC = await rvRows();
-  check('C 訳名は版 ID から（口語訳）。範囲 1–2節を1つのかたまりのまま出す（自動では割らない）', labC === '口語訳' && JSON.stringify(rowsC) === JSON.stringify([['1–2節', '一節の試し文。二節の試し文。']]), `${labC} ${JSON.stringify(rowsC)}`);
+  const gC = await rvGuide();
+  check('#587 段階2：記録が無ければ口語訳1955の割合で見当をつけ、文末に合わせて割る（下書き）', labC === '口語訳' && JSON.stringify(rowsC) === JSON.stringify([['1節', '一節の試し文。'], ['2節', '二節の試し文。']]) && gC.includes('口語訳（1955年版）の節の長さの割合') && gC.includes('必ず確かめて'), `${labC} ${JSON.stringify(rowsC)} ${gC}`);
+  await page.click(`${MINE} [data-mine="rv-join"][data-i="0"]`); await page.waitForTimeout(100);
+  const rowsCj = await rvRows();
+  check('C 「次とつなぐ」で範囲のかたまり（1–2節）に戻せる', JSON.stringify(rowsCj) === JSON.stringify([['1–2節', '一節の試し文。\n二節の試し文。']]), JSON.stringify(rowsCj));
+  await page.fill(`${MINE} .cmp-mine-rv-t[data-i="0"]`, '一節の試し文。二節の試し文。');
   await page.click(`${MINE} [data-mine="rv-save"]`); await page.waitForTimeout(200);
   const laneC = await laneRows();
   check('C かたまりのまま保存：1節に「1–2節」の札と本文、2節は「1節の本文に含む」', laneC[0][1] === '1–2節一節の試し文。二節の試し文。' && laneC[1][1] === '（1節の本文に含む）' && laneC[2][1] === '（未入力）', JSON.stringify(laneC));
@@ -121,8 +130,12 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   check('C 合節は spans に入る（{"1":2}）', JSON.stringify(stC['1PE.2'].entries[0].spans) === '{"1":2}', JSON.stringify(stC['1PE.2']));
   const setC = await page.$eval(`${MINE} .cmp-mine-set li`, (li) => li.textContent);
   check('C 比較セットの取り込み状況は合節で覆う節も数える（2節）', setC.includes('取り込み済み（2節）'), setC);
+  const cc0 = await cc();
+  check('#587 合節のかたまりは文字数を記録しない', !cc0 || !cc0.versions['bible.com:1820'] || !cc0.versions['bible.com:1820'].counts['1PE.2'] || !Object.keys(cc0.versions['bible.com:1820'].counts['1PE.2']).length, JSON.stringify(cc0));
   await paste(SAMPLE_C2);
-  await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
+  await importRv();
+  await page.click(`${MINE} [data-mine="rv-join"][data-i="0"]`); await page.waitForTimeout(100);
+  await page.fill(`${MINE} .cmp-mine-rv-t[data-i="0"]`, '一節の別の試し文。二節の別の試し文。');
   await page.evaluate((M) => { const ta = document.querySelector(`${M} .cmp-mine-rv-t[data-i="0"]`); const at = ta.value.indexOf('。') + 1; ta.focus(); ta.setSelectionRange(at, at); }, MINE);
   await page.click(`${MINE} [data-mine="rv-split"][data-i="0"]`); await page.waitForTimeout(150);
   const rowsC2 = await rvRows();
@@ -130,6 +143,28 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   await page.click(`${MINE} [data-mine="rv-save"]`); await page.waitForTimeout(200);
   const par = await page.evaluate((M) => [...document.querySelectorAll(`${M} section.cmp-mine-par`)].map((s) => [s.dataset.v, [...s.querySelectorAll('.cmp-mine-t')].map((t) => t.textContent)]), MINE);
   check('C 2訳を節ごとに並べる（口語訳のかたまり／新共同訳の各節）', JSON.stringify(par.slice(0, 2)) === JSON.stringify([['1', ['口語訳1–2節一節の試し文。二節の試し文。', '新共同訳一節の別の試し文。']], ['2', ['口語訳（1節の本文に含む）', '新共同訳二節の別の試し文。']]]), JSON.stringify(par));
+  const cc1 = await cc();
+  check('#587 確定した割り振りの文字数を記録（新共同訳 1PE.2 {1:9,2:9}）。数字と訳名だけで本文は無い', JSON.stringify(cc1) === JSON.stringify({ versions: { 'bible.com:1819': { name: '新共同訳', counts: { '1PE.2': { 1: 9, 2: 9 } } } } }), JSON.stringify(cc1));
+  /* 段階1：記録のある箇所はその記録で割る。重みの比が口語訳1955と大きく違う文でも、記録に沿って割れる */
+  const SAMPLE_C3 = '「一節の長い長い長い長い試し文。二節の文。」\nペトロの手紙一 2:1-2 新共同訳\nhttps://bible.com/bible/1819/1pe.2.1-2.新共同訳';
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('compare_charcounts_v1')); d.versions['bible.com:1819'].counts['1PE.2'] = { 1: 16, 2: 5 }; localStorage.setItem('compare_charcounts_v1', JSON.stringify(d)); });
+  await page.click(`${MINE} .cmp-mine-h [data-mine="new"]`);
+  await page.fill(`${MINE} textarea.cmp-mine-in`, SAMPLE_C3);
+  await importRv();
+  const c3 = await rvRows(); const g3 = await rvGuide();
+  check('#587 段階1：記録があり合計が合えば、記録に沿って割る（確認画面の下書き）', JSON.stringify(c3) === JSON.stringify([['1節', '一節の長い長い長い長い試し文。'], ['2節', '二節の文。']]) && g3.includes('文字数の記録に沿って'), `${JSON.stringify(c3)} ${g3}`);
+  await page.click(`${MINE} [data-mine="rv-back"]`); await page.waitForTimeout(100);
+  await page.fill(`${MINE} textarea.cmp-mine-in`, SAMPLE_C3.replace('二節の文。', '二節の文。追加の文がここにある。'));
+  await importRv();
+  const g4 = await rvGuide();
+  check('#587 合計が合わない貼り付け（範囲が違う等）では記録で割らない（段階2へ）', !g4.includes('文字数の記録に沿って') && g4.includes('割合'), g4);
+  await page.click(`${MINE} [data-mine="rv-back"]`); await page.waitForTimeout(100);
+  await page.fill(`${MINE} textarea.cmp-mine-in`, '「あいうえおかきくけこさしすせそたちつてとなにぬねの」\nhttps://bible.com/bible/1819/1pe.2.1-2.新共同訳');
+  await importRv();
+  const r5 = await rvRows(); const g5 = await rvGuide();
+  check('#587 句読点が見当の近くに無ければ割らない（範囲のかたまりのまま）', JSON.stringify(r5.map((r) => r[0])) === '["1–2節"]' && g5.includes('範囲のかたまりのまま保存するか'), `${JSON.stringify(r5)} ${g5}`);
+  await page.click(`${MINE} [data-mine="rv-back"]`); await page.waitForTimeout(100);
+  await page.click(`${MINE} [data-mine="cancel"]`); await page.waitForTimeout(100);
 
   /* ───── 手動（印の無い文） ───── */
   await paste(SAMPLE_PLAIN, { label: '私訳' });

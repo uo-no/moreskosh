@@ -107,5 +107,31 @@ const J = (x) => JSON.stringify(x);
 /* segVerses：合節（n）と飛び（gap） */
 check('segVerses', J(CD.segVerses([{ n: 2, gap: 0 }, { n: 1, gap: 1 }, { n: 1, gap: 0 }], 3)) === J([{ from: 3, to: 4 }, { from: 6, to: 6 }, { from: 7, to: 7 }]));
 
+/* ───── #587：文字数による割り振り ───── */
+check('C の version（記録の対象・言語）', (() => {
+  const r = CD.parseImported('「試し。」\nhttps://bible.com/bible/1820/1pe.2.1-2.口語訳', BOOKS);
+  const r2 = CD.parseImported('"Test."\nhttps://www.bible.com/bible/2692/1PE.2.1-2.NASB2020', BOOKS);
+  return r.version.id === 'bible.com:1820' && r.version.measured && r.version.lang === 'ja' && r2.version.id === 'bible.com:2692' && !r2.version.measured && r2.version.lang === 'en' && r2.label === 'NASB2020';
+})());
+check('版 ID の表（7訳・口語訳は2つ）', ['1', '59', '111', '116', '1819', '1820', '81', '83'].every((k) => CD.BIBLECOM_VERSIONS[k] && CD.BIBLECOM_VERSIONS[k].measured));
+check('countChars：空白・改行・引用符・括弧を数えない。句読点は数える。全角は NFKC', CD.countChars('「一 二」\n、') === 3 && CD.countChars("Lord's way.") === 9 && CD.countChars('ＡＢ（Ｃ）') === 3 && CD.countChars('‪ab‬') === 2);
+{
+  const rd = (code) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'translations', code, '1PE', '2.json'), 'utf8')).verses;
+  const ja = rd('JA1955'), en = rd('WEB');
+  const jaT = ['1', '2', '3'].map((v) => ja[v]);
+  const enT = ['1', '2', '3'].map((v) => en[v]);
+  const jaW = jaT.map(CD.countChars), enW = enT.map(CD.countChars);
+  const j1 = CD.splitByWeights(jaT.join(''), jaW, { total: true, window: 0.15, minWin: 3 });
+  check('段階1：記録どおりの文字数なら、記録に沿って元の節に割れる（口語訳1955 1PE 2:1-3 で自己照合）', J(j1) === J(jaT), j1);
+  const e1 = CD.splitByWeights(enT.join(' '), enW, { total: true, window: 0.15, minWin: 3 });
+  check('段階1：英語（WEB 1PE 2:1-3、空白で連結）でも元の節に割れる', J(e1) === J(enT), e1);
+  check('段階1：合計が合わない（部分的な範囲）なら割らない', CD.splitByWeights(jaT.slice(0, 2).join(''), jaW, { total: true }) === null);
+  const r2 = CD.splitByWeights(jaT.join(''), jaW.map((w) => w * 3));
+  check('段階2：割合だけ（重みの絶対値は問わない）でも同じ境目', J(r2) === J(jaT), r2);
+  check('段階2：句読点が見当の近くに無ければ割らない', CD.splitByWeights('あいうえおかきくけこさしすせそたちつてと', [1, 1]) === null);
+  check('段階2：小数点の「.」は境目にしない', CD.splitByWeights('It weighed 1.5 tons, then it went away from here.', [1, 1]) && CD.splitByWeights('It weighed 1.5 tons, then it went away from here.', [1, 1])[0] === 'It weighed 1.5 tons,');
+  check('段階2：重みが2つ未満・0 は null', CD.splitByWeights('あ。い。', [5]) === null && CD.splitByWeights('あ。い。', [5, 0]) === null);
+}
+
 console.log(`\n${pass} PASS / ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
