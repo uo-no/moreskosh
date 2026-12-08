@@ -102,6 +102,11 @@
     } catch (_) { return null; }
   }
 
+  function storedSession(sb) {
+    const s = readJson(sb.auth.storageKey, null);
+    return s && s.user && s.user.id && s.refresh_token ? s : null;
+  }
+
   let readyPromise = null;
   let lastAuthError = null;
   /* 起動：セッションの復元・URL からのログイン完了・無活動30日の判定。何度呼んでも1回だけ動く */
@@ -112,7 +117,17 @@
       let sb;
       try { sb = getClient(); } catch (e) { setUser(null); return current; }
       let session = null;
-      try { ({ data: { session } } = await sb.auth.getSession()); } catch (_) { session = null; }
+      let gsErr = null;
+      /* オフライン（#552 の /prep を含む）では、期限切れのトークンを更新できない。supabase-js はセッションを消さずに null を返すが、
+         更新を約30秒くり返してから返すので、オフラインと分かっているときは待たずに端末に残っているセッションで続ける。
+         オンラインでも更新が通信の失敗で終わったときは同じく続ける。ログアウトではないため（読み書きは通信が戻るまで失敗するだけ。
+         見えるデータの範囲はサーバー側の RLS が決めるので、ここでの扱いは画面の出し分けにしか効かない）。#588 */
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      if (offline) session = storedSession(sb);
+      if (!session) {
+        try { ({ data: { session }, error: gsErr } = await sb.auth.getSession()); } catch (_) { session = null; }
+        if (!session && gsErr && gsErr.name === 'AuthRetryableFetchError') session = storedSession(sb);
+      }
       cleanAuthParams();
       const now = Date.now();
       if (session) {
@@ -129,6 +144,9 @@
       }
       setUser(session ? session.user : null);
       sb.auth.onAuthStateChange((event, s) => {
+        /* セッションが無いという知らせは、ログアウト（SIGNED_OUT）のときだけ受け取る。オフラインでは最初の知らせ（INITIAL_SESSION）が
+           トークンを更新できずに空で届くが、ログアウトではない（#588） */
+        if (!s && event !== 'SIGNED_OUT') return;
         if (s && s.user) { markUsed(Date.now()); ls.del(EXPIRED_KEY); }
         setUser(s ? s.user : null);
       });
