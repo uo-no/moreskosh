@@ -326,7 +326,7 @@ async function iosModel(browser, html, base, W) {
     await gctx.addInitScript(() => { window.print = () => {}; });
     const gp = await gctx.newPage();
     await gp.goto(base + '/pdf');
-    for (const [input, pages] of [['moreskosh.com/ROM/1/1', 2], ['moreskosh.com/ROM/1', 39]]) { // #482 後の実測
+    for (const [input, pages] of [['moreskosh.com/ROM/1/1', 2], ['moreskosh.com/ROM/1', 40]]) { // #482 後の実測（#584：39→40。現在の実測）
       await gp.fill('#pdf-url', input);
       await gp.click('#pdf-go');
       await gp.waitForFunction(() => window.__pdfMetrics || !document.getElementById('pdf-error').hidden, null, { timeout: 280000 });
