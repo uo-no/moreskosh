@@ -13,7 +13,7 @@
  *   E. ログアウト：この端末＝scope=local、全端末＝scope=global
  *   F. 書き出し：枠1・設定・生成履歴の JSON
  *   G. 退会：確認を1段挟む。Storage の PDF を消してから RPC delete_my_account
- *   H. /pdf：未ログインは「保存先：この端末」とログインの入口、ログイン中は保存先の切り替え。保存先が「アカウント」のときだけ印刷で生成履歴を記録
+ *   H. /pdf：未ログインは「保存先：この端末」とログインの入口、ログイン中は保存先の切り替え（既定は「アカウント」＝#591）。「アカウント」のときだけ印刷で生成履歴と冊子の印刷用 HTML を保存
  *   I. /prep：保存先「アカウント」で構成をアカウントへ上げる（user_settings）／アカウント側が新しければ端末へ反映して1回だけ読み込み直す
  *   J. API の形：枠1 語カード（本文を持たない）・枠2 からワンタップで枠1へ・枠2 の上限200件の定数
  *
@@ -66,6 +66,7 @@ function mockSupabase(ctx, state) {
       if (/vnd\.pgrst\.object/.test(accept)) return state.remoteSetting ? json(200, state.remoteSetting) : json(406, { code: 'PGRST116', message: 'no rows' });
       return json(200, state.remoteSetting ? [state.remoteSetting] : []);
     }
+    if (p.startsWith('/storage/v1/object/pdf-exports/') && req.method() === 'POST') { (state.uploads = state.uploads || []).push(p); return json(200, { Key: p }); }
     if (p === '/rest/v1/pdf_history') {
       if (req.method() === 'POST') return json(201, Object.assign({ id: 'h1', created_at: '2026-12-08T00:00:00Z', pdf_path: null }, body));
       return json(200, state.pdfs || []);
@@ -214,8 +215,8 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     check('H /pdf 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
     await ctx.close();
   }
-  for (const target of ['device', 'account']) {
-    const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now(), extra: { acct_save_target_v1: JSON.stringify({ pdf: target }) } });
+  for (const target of ['device', 'account', 'default']) {
+    const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now(), extra: target === 'default' ? {} : { acct_save_target_v1: JSON.stringify({ pdf: target }) } });
     await ctx.addInitScript(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; window.open = () => null; });
     await page.goto(base + '/pdf?url=' + encodeURIComponent('ローマ 1:1'));
     await page.waitForFunction(() => !document.getElementById('pdf-result').hidden, null, { timeout: 60000 });
@@ -224,10 +225,12 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     await page.click('#pdf-print'); await settle(page, 600);
     const posts = state.log.filter((r) => r.path === '/rest/v1/pdf_history' && r.method === 'POST');
     if (target === 'device') {
-      check('H /pdf ログイン中：保存先の切り替えがあり、既定は「この端末」。この端末のときは印刷しても記録しない', sel === 'device' && posts.length === 0, `選択=${sel} 記録=${posts.length}`);
+      check('H /pdf ログイン中：「この端末」を選んだときは、印刷しても記録・保存しない', sel === 'device' && posts.length === 0 && !(state.uploads || []).length, `選択=${sel} 記録=${posts.length}`);
+    } else if (target === 'default') {
+      check('H /pdf ログイン中：保存先の既定は「アカウント」（#591）', sel === 'account' && posts.length === 1, `選択=${sel} 記録=${posts.length}`);
     } else {
       const b = posts[0] && posts[0].body;
-      check('H /pdf 保存先「アカウント」：印刷の操作で生成履歴（冊子の題・/pdf?url=…・ページ数）を記録し、PDF 実体は持たない', sel === 'account' && posts.length === 1 && b.target_url.startsWith('/pdf?url=') && b.target_label && Number.isInteger(b.pages) && !('pdf_path' in b), JSON.stringify(b));
+      check('H /pdf 保存先「アカウント」：印刷の操作で冊子の印刷用 HTML を Storage へ保存し、生成履歴（冊子の題・/pdf?url=…・ページ数・保存先）を記録', sel === 'account' && posts.length === 1 && b.target_url.startsWith('/pdf?url=') && b.target_label && Number.isInteger(b.pages) && /^11111111-2222-3333-4444-555555555555\/.+\.html$/.test(b.pdf_path || '') && (state.uploads || []).length === 1, JSON.stringify(b));
     }
     await ctx.close();
   }
