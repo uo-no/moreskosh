@@ -310,3 +310,23 @@ bible.com の共有（経路C）は本文に節の境目の印が無い。#575 �
 - `node tests/browser/verify-prep-collected.cjs`：Supabase を模擬（RLS の後の自分の行だけを持つ表として、select の絞り込み・insert・update・delete）。集める → 保存 → 開き直す（再読み込み）→ 面と件数に戻ってくる、送った全要求に範囲のギリシャ語の語形・口語訳・WEB の訳文・語義の定義が無い、「自分の訳文」レーンに貼った本文を送らない、範囲の外・別の章では出ない、書き直し・削除・外す、読み込み失敗と読み込み直し、モバイル幅（知らせの1行・下部ナビは2項目のまま・はみ出しなし）。
 - 既存の検証は、ログイン中の端末で箇所を開くたびに集めたものを読む（GET）ようになったため、`tests/browser/lib/account-session.cjs` がこの読み込みを横取りして空で返し、`verify-compare-page.cjs`・`verify-compare-import.cjs` の「取得外／外部への取得」の検査からこの読み込み（`COLLECTED_READ`）だけを除いた（何も送らない GET。貼った本文を運ばないことは従来の検査がそのまま見る）。
 - 回帰（2026-12-08）：`verify-prep-collected.cjs` 27/27、`verify-compare-collected.cjs` 11/11、`verify-prep-login.cjs` 34/34、`verify-account.cjs` 40/40、`verify-compare-import.cjs`（ブラウザ）53/53、`tests/verify-compare-import.cjs` 51/51。`verify-compare-page.cjs` は 175/183 で、変更前の main（同じ環境）は 174/183。落ちるのはどちらも #552 の SW 登録の2項目（既知）と #557 の画面照合（実行ごとに別の項目が「カードなし」で落ちる。タイミング依存。本変更は意味領域の面に触れていない）。
+
+## 枠2「見たもの」（#590、2026-12-08）
+
+仕様：Notion「Claude 実行キュー」#590 の本文（正本）と、アカウント基盤の仕様（ブランチ `work/account-base-spec` の `account-base/spec.md` §5 枠2）。保存の土台は #580（[account-base.md](account-base.md)）の `viewed_items` 表と `Account.viewed.record`。**DB・`account.js` は変えていない**（記録の形・200件の頭打ち・編集不可は #580 のマイグレーションに実装済み。この項目で実 Postgres 16 の検証を足した）。
+
+- **記録の時点**：/prep で**語を選んだとき**（本文などの面で語を押す／辞書のカードを押す）に自動で1行。`compare-page.js` の `selectToken` → `recordViewed` → `Account.viewed.record`。
+- **保存する欄**：日時（サーバーが付ける `viewed_at`）・箇所（書・章・節）・語（見出し語と Strong 番号）・見たレーン（その語を押した面の表示単位。`text`・`dict`・`greek`・`tr:JA1955` など）。語義カード・引用・本文・訳文・メモ・形態は入れない。編集の窓口は作らず、DB も update の権限を持たない。
+- **上限 200 件**：サーバー側（`viewed_items` への挿入のたびに、その利用者の新しい200件だけを残すトリガー `trim_viewed_items`）。クライアントでは数えない。利用者ごとに独立（他の利用者の分は消えない）。
+- **別枠**：枠1（`collected_items`）・設定同期（`user_settings`）へは何も書かない。保存先の切り替え（この端末／アカウント）にも依存しない（/prep はログインが必要＝#588。ログイン中は常に記録）。
+- **記録しないとき**：節の選択（語の無い選択）・キーボードの前後移動（面が決まらずレーンを持てない）・旧約の箇所（語の単位の選択が無い）・ログインしていないとき。同じ語を同じ面で続けて選び直したときは1回だけ。
+- **失敗の扱い**：記録は画面の動作を止めない。通信の失敗・未設定などは黙って捨て（静寂）、次の選択からまた記録する。
+- シェルの一覧（`/prep/sw.js`）は変えていない（新しい JS ファイルは無い）。
+- **この項目に含めないもの（FUTURE）**：一覧の表示、「ワンタップで枠1へ上げる」操作（`Account.viewed.list`・`promote` は #580 で用意済み）、書き出し（#592）。#590 の本文は記録・上限・別枠だけを定めているため、画面は作っていない。
+
+### 確認（#590）
+
+- `supabase/tests/viewed_items_test.sql`（実 Postgres 16。`stub-supabase.sql` → マイグレーション → このファイルの順に `psql -v ON_ERROR_STOP=1`）：欄が日時・箇所・語・レーンだけ／ちょうど200件までは間引かれない／201件目で最古の1件だけが消える／500件入れても新しい200件（301〜500）だけが残る／編集できない／枠1・設定の表に入らない／頭打ちは利用者ごと。ALL PASS。
+- `node tests/browser/verify-prep-viewed.cjs`：Supabase を模擬。本文の面で語を押すと1行 POST（欄は書・章・節・見出し語・Strong・レーンだけ）、辞書のカードならレーン dict、同じ語でも面が違えば別の行、同じ語を同じ面で続けても1回、節の選択・キーボードは記録しない、使うたびに貯まる、送った全要求に範囲の語形・訳文・語義の定義が無い、枠1・設定・生成履歴へ書かない、PATCH・PUT・DELETE を出さない、記録の失敗（500）でも画面が止まらず次から記録できる、旧約では記録しない。
+- 既存の検証は、語を選ぶたびに記録の POST が出るようになったため、`tests/browser/lib/account-session.cjs` がこの POST を横取りして空の成功で返し、`verify-compare-page.cjs`・`verify-compare-import.cjs` の「取得外／外部への取得」の検査からこの POST（`VIEWED_WRITE`）だけを除いた。
+- 回帰（2026-12-08）：`verify-prep-viewed.cjs` 15/15、`verify-prep-collected.cjs` 27/27、`verify-prep-login.cjs` 34/34、`verify-account.cjs` 40/40、`verify-compare-import.cjs` 53/53、`verify-compare-page.cjs` 181/183（落ちるのは既知の #552 の SW 登録の2項目だけ）。

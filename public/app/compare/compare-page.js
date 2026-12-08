@@ -1763,10 +1763,33 @@
     }
   }
 
+  /* ───────── 枠2「見たもの」（キュー #590。アカウント基盤の仕様 §5 枠2）─────────
+     /prep で語を選ぶたびに、自動で1行ずつ貯める（Account.viewed.record → viewed_items）。
+     保存するのは 日時（サーバーが付ける）・箇所（書・章・節）・語（見出し語と Strong 番号）・見たレーン（その語を押した面の表示単位）だけ。
+       語義カード・引用・本文・訳文・メモは入れない。編集の窓口は作らない（DB も update を許さない）。
+     上限 200 件はサーバー側（挿入のたびに古いものから自動で間引くトリガー。supabase/migrations/…_account_base.sql）が守る。
+     枠1「集めたもの」（collected_items）・設定同期（user_settings）とは別の表で、何も混ぜない。
+     記録は画面の動作を止めない（失敗しても黙って捨てる＝静寂）。同じ語を同じ面で続けて押したときは1回だけ。語の無い選択（節の選択）は記録しない。
+     旧約の箇所（語の単位の選択が無い）・ログインしていないときは何もしない。
+     この項目では記録だけ。一覧の表示・枠1へ上げる操作は別の作業（FUTURE）。 */
+  let _viewedLast = '';
+  function recordViewed(t, lane) {
+    const A1 = window.Account;
+    if (!A1 || S.ot || !S.ref || !t || !t.lemma || !A1.user()) return;
+    const row = { book: S.ref.book, chapter: Number(S.ref.ch), verse: Number(t.verse), lemma: t.lemma, strong: t.strong || null, lane: String(lane).slice(0, 64) };
+    if (!Number.isInteger(row.verse) || row.verse < 1) return;
+    const key = [row.book, row.chapter, row.verse, row.lemma, row.strong, row.lane].join('|');
+    if (key === _viewedLast) return;
+    _viewedLast = key;
+    Promise.resolve().then(() => A1.viewed.record(row)).catch(() => { if (_viewedLast === key) _viewedLast = ''; });
+  }
+
   /* ───────── 選択とハイライト ───────── */
-  function selectToken(vid, { fromDict = false } = {}) {
+  /* lane：この語を押した面の表示単位（枠2「見たもの」の「見たレーン」。キーボードの前後移動など面が決まらないときは渡さず、記録しない） */
+  function selectToken(vid, { fromDict = false, lane = null } = {}) {
     const t = S.byVid.get(vid);
     if (!t) return;
+    if (lane) recordViewed(t, lane);
     S.selVid = vid;
     S.selVerse = Number(t.verse);
     syncDict({ scroll: !fromDict });
@@ -1862,7 +1885,7 @@
       e.stopPropagation();
       if (e.target.closest('.cmp-card-h')) {
         if (S.selVid === card.dataset.vid) { S.selVid = null; applyHighlights(); }
-        else selectToken(card.dataset.vid, { fromDict: true });
+        else selectToken(card.dataset.vid, { fromDict: true, lane: pane.dataset.unit });
       }
       return;
     }
@@ -1871,7 +1894,7 @@
       e.stopPropagation();
       if (e.target.closest('.cmp-acard-h')) {
         if (S.selVid === acard.dataset.vid) { S.selVid = null; applyHighlights(); }
-        else selectToken(acard.dataset.vid, { fromDict: true });
+        else selectToken(acard.dataset.vid, { fromDict: true, lane: pane.dataset.unit });
       }
       return;
     }
@@ -1879,7 +1902,7 @@
     if (tok) {
       e.stopPropagation(); e.preventDefault();
       const t = S.byTid.get(String(Number(tok.dataset.tokenId)));
-      if (t) selectToken(t.verseId);
+      if (t) selectToken(t.verseId, { lane: pane.dataset.unit });
       return;
     }
     const vh = e.target.closest('.cmp-vh, .da-ref');
