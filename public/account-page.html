@@ -18,10 +18,11 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .acct-top h1 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0; }
 .acct-top a { color: var(--accent); text-decoration: none; font-size: var(--text-caption); }
 .acct-page { max-width: 640px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
-.acct-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-l); box-shadow: var(--shadow-card); padding: var(--space-lg); margin: 0 0 var(--space-lg); }
-.acct-card h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0 0 var(--space-md); }
-.acct-card p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-md); }
-.acct-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+.acct-card { max-width: 340px; margin: 0 auto var(--space-xl); }
+.acct-card h2 { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); text-align: center; margin: 0 0 var(--space-md); }
+.acct-card p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; text-align: center; margin: 0 0 var(--space-md); }
+.acct-row { display: flex; flex-direction: column; gap: var(--space-sm); align-items: stretch; }
+.acct-row .acct-btn { width: 100%; box-sizing: border-box; min-height: 44px; text-align: center; }
 .acct-btn { font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); cursor: pointer; }
 .acct-btn.sub { background: var(--bg-card); color: var(--accent); }
 .acct-btn.danger { border-color: var(--color-negative); background: var(--bg-card); color: var(--color-negative); }
@@ -36,12 +37,12 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .acct-foot { font-size: var(--text-caption); color: var(--text-sub); text-align: center; margin: var(--space-lg) 0 0; }
 .acct-msg { font-size: var(--text-caption); line-height: 1.7; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); background: var(--bg-panel); border: 1px solid var(--border-soft); margin: 0 0 var(--space-lg); }
 .acct-msg.err { border-color: var(--color-negative); color: var(--color-negative); }
-.acct-who { font-size: var(--text-body); margin: 0 0 var(--space-md); word-break: break-all; }
+.acct-card p.acct-who { font-size: var(--text-body); color: var(--text-main); margin: 0 0 var(--space-md); word-break: break-all; }
 .acct-pdfs { list-style: none; padding: 0; margin: var(--space-md) 0 0; font-size: var(--text-caption); }
-.acct-pdfs li { padding: var(--space-xs) 0; border-top: 1px solid var(--border-soft); display: flex; gap: var(--space-sm); flex-wrap: wrap; }
+.acct-pdfs li { padding: var(--space-sm) 0; border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: var(--space-xs); }
 .acct-pdfs a { color: var(--accent); }
 .acct-confirm { margin: var(--space-md) 0 0; padding: var(--space-md); border: 1px solid var(--color-negative); border-radius: var(--radius-m); }
-.acct-confirm p { color: var(--text-main); }
+.acct-card .acct-confirm p { color: var(--text-main); text-align: left; }
 [hidden] { display: none !important; }
 </style>
 </head>
