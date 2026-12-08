@@ -405,7 +405,7 @@ async function _fillMvvLevel2Slot(resolvedId) {
         if (_inNtsdbMvv) {
             abbottSmithText = '';
         } else if (_enUiAbbottMvv && _abbottDigitsMvv) {
-            await loadDict();
+            await loadDict(_abbottDigitsMvv);
             abbottSmithText = (I18N.lang === 'es' && abbottSmithDict?.[_abbottDigitsMvv]?.descriptionEs) || (I18N.lang === 'sv' && abbottSmithDict?.[_abbottDigitsMvv]?.descriptionSv) || abbottSmithDict?.[_abbottDigitsMvv]?.descriptionEn || '';   /* #121: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
         } else {
             abbottSmithText = lexEntry?.abbottSmith || '';

@@ -1237,7 +1237,7 @@ async function _renderReadingNotes(p) {
     const _enUiAbbott = window.I18N && I18N.lang !== 'ja';
     const _abbottDigits = resolvedId ? resolvedId.replace(/^grc:G/i, '') : '';
     const _inNtsdb = await ntsdbHasEntry(resolvedId);   /* #429: NTSDB 収録語は Abbott-Smith 本文を出さない */
-    if (!_inNtsdb && _enUiAbbott && _abbottDigits && !abbottSmithDict) await loadDict();
+    if (!_inNtsdb && _enUiAbbott && _abbottDigits) await loadDict(_abbottDigits);
     const abbottSmithText = _inNtsdb ? '' : _enUiAbbott
         ? ((I18N.lang === 'es' && abbottSmithDict?.[_abbottDigits]?.descriptionEs) || (I18N.lang === 'sv' && abbottSmithDict?.[_abbottDigits]?.descriptionSv) || abbottSmithDict?.[_abbottDigits]?.descriptionEn || '')   /* #107: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
         : (lexEntry?.abbottSmith || '');
@@ -1733,11 +1733,11 @@ function _renderSemanticsTab(area, p) {
     `;
 
     /* 辞書読み込みとタブ表示が競合した場合、同じ語が引き続き選択されていれば再描画する。 */
-    if (!desc && strong && !abbottSmithDict) {
-        loadDict().then(dict => {
+    if (!desc && strongDigits && !abbottSmithDict[strongDigits]) {
+        loadDict(strongDigits).then(dict => {
             if (!dict || !area.isConnected) return;
             const currentStrong = String((_inspectData && _inspectData.strong) || '');
-            if (currentStrong === String(strong)) _renderSemanticsTab(area, p);
+            if (dict[strongDigits] && currentStrong === String(strong)) _renderSemanticsTab(area, p);
         });
     }
 }

@@ -196,8 +196,8 @@ async function init() {
             document.getElementById('bible-text-area').style.opacity = '1';
             /* 本文が見えるタイミングで初回ロード画面を終える（最低表示つき） */
             _finishFirstLoadSplash();
-            /* 辞書取得・TSV解析による本文表示の遅延を避け、初回描画後に開始する。 */
-            loadDict();
+            /* 本文表示の遅延を避け、初回描画後に開始する。#577：Abbott-Smith 全体（TSV 約7.9MB）ではなく、この章で引く語の分だけ */
+            prefetchAbbottForChapter(elData);
         }));
 
         /* 冒頭の urlParams を再利用する（syncUrlState() が既に history を

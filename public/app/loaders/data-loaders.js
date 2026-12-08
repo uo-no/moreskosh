@@ -1,5 +1,9 @@
-let abbottSmithDict = null;
-let abbottSmithDictPromise = null;
+/* Abbott-Smith（#577）：語ごとの JSON（assets/data/abbott-smith/{Strong}.json、scripts/build-abbott-smith-entries.cjs が TSV から生成）を、
+   必要になった語の分だけ取得してここに貯める。消費側は await loadDict(digits) の後に abbottSmithDict[digits] を引く（形は旧来の辞書と同じ）。 */
+const abbottSmithDict = {};
+const _abbottSmithPending = new Map();   /* キー → 取得中の Promise */
+const _abbottSmithMissing = new Set();   /* 404 で無いと確定したキー（再取得しない） */
+const _ABBOTT_KEY = /^[0-9]+[a-z]?$/;
 /* ══════════════════════════════════════════
    Semantic layer data — Lexicon / Composition
    ══════════════════════════════════════════ */
@@ -79,49 +83,59 @@ function ntsdbWordLinkHTML(lemmaId) {
     const lang = (window.I18N && ['ja', 'en', 'es'].includes(I18N.lang)) ? I18N.lang : 'en';
     return `<a class="rn-ntsdb-word-link" href="/${lang}/word/G${digits}/">${_T('panel.openWordPage', '語のページを見る ›')}</a>`;
 }
-function loadDict() {
-    if (abbottSmithDict) return Promise.resolve(abbottSmithDict);
-    if (abbottSmithDictPromise) return abbottSmithDictPromise;
-
-    abbottSmithDictPromise = (async () => {
-        try {
-            const resAbbott = await fetch('../assets/data/abbott-smith.tsv');
-            if (!resAbbott.ok) throw new Error(`Abbott-Smith fetch failed: ${resAbbott.status}`);
-            const textAbbott = await resAbbott.text();
-            const parsed = {};
-            textAbbott.split(/\r?\n/).forEach(row => {
-                const cols = row.split('\t');
-                const strong = String(cols[0]).trim();
-                if (strong) parsed[strong] = {
-                    description: cols[4]?.trim() || "",
-                    descriptionEn: (cols[2]?.trim() || "").replace(/^\d+\s+/, "").replace(/^†\s*/, ""),
-                    /* #107: 6列目 description_es（任意）。翻訳文は整った文として入る前提のため、descriptionEn の整形（番号・† の除去）はかけない */
-                    descriptionEs: cols[5]?.trim() || "",
-                    /* #119: 7列目 description_sv（任意）。ES と同じく整形はかけない。値が空の語は英語原文へ落とす（表示側） */
-                    descriptionSv: cols[6]?.trim() || "",
-                };
+/* 作られているキーの一覧（keys.json）。配信は無いファイルにも index.html を 200 で返すので、一覧に無い語は取得しない。
+   一覧が取れない（一時的な失敗）ときは null で、その間は個別の取得の JSON 解析で無い語を見分ける */
+let _abbottKeysPromise = null;
+function _abbottKeys() {
+    if (!_abbottKeysPromise) {
+        _abbottKeysPromise = fetch('../assets/data/abbott-smith/keys.json')
+            .then(r => (r.ok ? r.json() : Promise.reject(new Error('keys ' + r.status))))
+            .then(a => (Array.isArray(a) ? new Set(a) : Promise.reject(new Error('keys not array'))))
+            .catch(() => { _abbottKeysPromise = null; return null; });
+    }
+    return _abbottKeysPromise;
+}
+function _loadAbbottEntry(key) {
+    if (Object.prototype.hasOwnProperty.call(abbottSmithDict, key) || _abbottSmithMissing.has(key)) return Promise.resolve();
+    if (_abbottSmithPending.has(key)) return _abbottSmithPending.get(key);
+    const pr = _abbottKeys()
+        .then(keys => {
+            if (keys && !keys.has(key)) { _abbottSmithMissing.add(key); return; }
+            return fetch('../assets/data/abbott-smith/' + key + '.json').then(r => {
+                if (r.status === 404) { _abbottSmithMissing.add(key); return; }
+                if (!r.ok) throw new Error(`Abbott-Smith fetch failed: ${r.status}`);
+                /* JSON でない応答（index.html の代わり返し）は「無い」で確定 */
+                return r.json().then(d => { if (d && typeof d === 'object' && !Array.isArray(d)) abbottSmithDict[key] = d; else _abbottSmithMissing.add(key); },
+                                     () => { _abbottSmithMissing.add(key); });
             });
-            /* #197: 結合キー行（例 2036|2046|3004|4483＝λέγω）は、単体 Strong からも同じ行を引けるようにする。
-               TSV は変更しない。単体 Strong に自前の行がある場合はそれを優先し、上書きしない。 */
-            Object.keys(parsed).forEach(k => {
-                if (k.indexOf('|') < 0) return;
-                k.split('|').forEach(part => {
-                    const p = part.trim();
-                    if (p && !Object.prototype.hasOwnProperty.call(parsed, p)) parsed[p] = parsed[k];
-                });
-            });
-            abbottSmithDict = parsed;
-            return abbottSmithDict;
-        } catch (e) {
-            /* 失敗時は未読込状態を維持し、次回の要求で再試行できるようにする。 */
-            console.error("Dict Error:", e);
-            return null;
-        } finally {
-            abbottSmithDictPromise = null;
-        }
-    })();
-
-    return abbottSmithDictPromise;
+        })
+        /* 一時的な失敗は確定させない（次の要求で再試行。旧 loadDict と同じ） */
+        .catch(e => { console.error('Dict Error:', e); })
+        .finally(() => { _abbottSmithPending.delete(key); });
+    _abbottSmithPending.set(key, pr);
+    return pr;
+}
+/* digits（Strong 数字。1つまたは配列）の分を取得して abbottSmithDict を返す。引けない形のキーは取得しない（旧辞書でも引けない） */
+function loadDict(digits) {
+    const keys = (Array.isArray(digits) ? digits : [digits]).map(d => String(d == null ? '' : d).trim()).filter(k => _ABBOTT_KEY.test(k));
+    return Promise.all(keys.map(_loadAbbottEntry)).then(() => abbottSmithDict);
+}
+/* 章の表示後の先読み（#577）：その章で実際に Abbott-Smith を引く語だけ。開いた章の分が Service Worker の dict に入り、
+   オフラインでも開いた章の語の説明が出る（docs/development/offline-foundation.md の前提を保つ）。
+   日本語 UI は lexicon-lite の abbottSmith を使い、無い語だけ辞書に落ちる（panel-pages）ので、その語だけ。同時取得は数本に絞る。 */
+function prefetchAbbottForChapter(tokens) {
+    if (!Array.isArray(tokens) || !tokens.length) return Promise.resolve();
+    const ids = [...new Set(tokens.map(t => t && t.lemmaId).filter(Boolean))];
+    return _ensureSemanticData().then(() => {
+        const ja = !(window.I18N && I18N.lang !== 'ja');
+        const keys = ids
+            .filter(id => !ja || !(_lexiconData && _lexiconData[id] && _lexiconData[id].abbottSmith))
+            .map(id => String(id).replace(/^grc:G/i, ''))
+            .filter(k => _ABBOTT_KEY.test(k));
+        let i = 0;
+        const worker = () => (i < keys.length ? _loadAbbottEntry(keys[i++]).then(worker) : Promise.resolve());
+        return Promise.all(Array.from({ length: Math.min(4, keys.length) }, worker));
+    }).catch(() => {});
 }
 const _renderingVariantsPromises = {};
 function _loadRenderingVariants() {
