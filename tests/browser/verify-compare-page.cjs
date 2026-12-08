@@ -1167,21 +1167,21 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 });
     await page.waitForFunction(() => document.querySelectorAll('.cmp-card').length && document.querySelector('.cmp-na28 li') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
     await page.waitForTimeout(1500);   /* 初回分の引き渡し（prep-cache-urls）を待つ */
-    const st = await page.evaluate(async () => {
+    const st = await page.evaluate(async (shellKey) => {
       const reg = await navigator.serviceWorker.getRegistration();
       const keys = (await caches.keys()).sort();
       const has = async (k, u) => !!(await (await caches.open(k)).match(u));
       return {
         scope: new URL(reg.scope).pathname, script: new URL(reg.active.scriptURL).pathname, keys,
         marker: await has('prep-data-v1', '/__marker__'), other: await has('other-cache', '/__marker__'),
-        shellEntry: await has('prep-shell-v1', '/prep/compare'),
+        shellEntry: await has(shellKey, '/prep/compare'),  /* #580 で SHELL_VERSION を 2 へ上げたため、版は sw.js の定数から取る */
         chapter: await has('prep-data-v1', '/bible_data/nt/MAT/6.json'), tr: await has('prep-data-v1', '/translations/JA1955/MAT/6.json'),
         sense: await has('prep-data-v1', '/assets/data/igsd/sense-map.json'),
         verses: document.querySelectorAll('.cmp-verse').length, cards: document.querySelectorAll('.cmp-card').length, na28: document.querySelectorAll('.cmp-na28 li').length,
       };
-    });
+    }, wantKeys[0]);
     check('#552 SW の登録：/prep/sw.js、scope は /prep/、画面を制御', st.scope === '/prep/' && st.script === '/prep/sw.js', `${st.scope} ${st.script}`);
-    check('#552 キャッシュは prep-shell-v1・prep-data-v1（＋他の面のもの）。activate で旧い prep-shell-v0・prep-data-v0 だけを消し、prep-data-v1 の中身と他のキャッシュは残す',
+    check(`#552 キャッシュは ${wantKeys.join('・')}（＋他の面のもの）。activate で旧い prep-shell-v0・prep-data-v0 だけを消し、prep-data-v1 の中身と他のキャッシュは残す`,
       JSON.stringify(st.keys) === JSON.stringify(['other-cache', ...wantKeys].sort()) && st.marker && st.other, `${st.keys.join(',')} 残す=${st.marker}/${st.other}`);
     check('#552 シェルが先読みされ、開いた章の本文・訳・辞書データがデータ層に入る（初回の表示分も）', st.shellEntry && st.chapter && st.tr && st.sense, JSON.stringify({ shell: st.shellEntry, chapter: st.chapter, tr: st.tr, sense: st.sense }));
 

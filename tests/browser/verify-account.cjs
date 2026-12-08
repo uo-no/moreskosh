@@ -1,0 +1,295 @@
+#!/usr/bin/env node
+/**
+ * verify-account.cjs — アカウント基盤（キュー #580）のブラウザ検証
+ *
+ * public/ を本番の _redirects・_headers（CSP）を再現して配信し（lib/pdf-static-server.cjs）、Supabase への通信は Playwright で
+ * 横取りして模擬する（実プロジェクトには接続しない）。CSP が Supabase への接続を止めると横取りまで届かないので、CSP の許可も同時に確かめる。
+ *
+ * 確かめること：
+ *   A. /account の配信・未ログインの画面（Google／メールリンクだけ。パスワード欄が無い）
+ *   B. メールリンク：形の誤りは送らない／正しい形で /auth/v1/otp に送る（戻り先付き）。Google：/auth/v1/authorize?provider=google へ
+ *   C. ログイン中：アドレスの表示、最終利用日時の記録（RPC touch_last_active を1回）
+ *   D. 無活動30日：31日前ならこの端末をログアウトして知らせる／29日前なら続く
+ *   E. ログアウト：この端末＝scope=local、全端末＝scope=global
+ *   F. 書き出し：枠1・設定・生成履歴の JSON
+ *   G. 退会：確認を1段挟む。Storage の PDF を消してから RPC delete_my_account
+ *   H. /pdf：未ログインは「保存先：この端末」とログインの入口、ログイン中は保存先の切り替え。保存先が「アカウント」のときだけ印刷で生成履歴を記録
+ *   I. /prep：保存先「アカウント」で構成をアカウントへ上げる（user_settings）／アカウント側が新しければ端末へ反映して1回だけ読み込み直す
+ *   J. API の形：枠1 語カード（本文を持たない）・枠2 からワンタップで枠1へ・枠2 の上限200件の定数
+ *
+ * 実行：node tests/browser/verify-account.cjs
+ */
+'use strict';
+const { chromium } = require('playwright');
+const { serve } = require('./lib/pdf-static-server.cjs');
+
+const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
+const STORAGE_KEY = 'sb-qtybsbykpkdkpbfvxnwa-auth-token';
+const DAY = 24 * 60 * 60 * 1000;
+const USER = { id: '11111111-2222-3333-4444-555555555555', aud: 'authenticated', role: 'authenticated', email: 'reader@example.com', app_metadata: { provider: 'google', providers: ['google', 'email'] }, user_metadata: {}, created_at: '2026-12-01T00:00:00Z' };
+
+const results = [];
+const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
+
+function sessionJson() {
+  const now = Math.floor(Date.now() / 1000);
+  return JSON.stringify({ access_token: 'test-access-token', refresh_token: 'test-refresh-token', token_type: 'bearer', expires_in: 3600, expires_at: now + 3600, user: USER });
+}
+
+/* Supabase の模擬：要求を記録し、パスごとに応答する。state で表の中身を持つ */
+function mockSupabase(ctx, state) {
+  const log = [];
+  return ctx.route(SB + '/**', async (route) => {
+    const req = route.request();
+    const u = new URL(req.url());
+    let body = null;
+    try { body = req.postDataJSON(); } catch (_) { body = req.postData(); }
+    log.push({ method: req.method(), path: u.pathname, search: u.search, body });
+    state.log = log;
+    const json = (status, data, headers) => route.fulfill({ status, contentType: 'application/json', headers: Object.assign({ 'access-control-allow-origin': '*' }, headers || {}), body: JSON.stringify(data) });
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    const p = u.pathname;
+    if (p === '/auth/v1/otp') return json(200, {});
+    if (p === '/auth/v1/logout') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } });
+    if (p === '/auth/v1/user') return json(200, USER);
+    if (p === '/auth/v1/authorize') return route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>authorize</title>' });
+    if (p === '/rest/v1/rpc/touch_last_active') return json(200, null);
+    if (p === '/rest/v1/rpc/delete_my_account') return json(200, null);
+    if (p === '/rest/v1/collected_items') {
+      if (req.method() === 'POST') return json(201, Object.assign({ id: 'c1', created_at: '2026-12-08T00:00:00Z', updated_at: '2026-12-08T00:00:00Z' }, body));
+      return json(200, state.collected || []);
+    }
+    if (p === '/rest/v1/viewed_items') return json(req.method() === 'POST' ? 201 : 200, req.method() === 'POST' ? null : []);
+    if (p === '/rest/v1/user_settings') {
+      if (req.method() === 'POST') { state.remoteSetting = { key: body.key, value: body.value, updated_at: '2026-12-08T01:00:00Z' }; return json(201, { key: body.key, updated_at: state.remoteSetting.updated_at }); }
+      const accept = req.headers()['accept'] || '';
+      if (/vnd\.pgrst\.object/.test(accept)) return state.remoteSetting ? json(200, state.remoteSetting) : json(406, { code: 'PGRST116', message: 'no rows' });
+      return json(200, state.remoteSetting ? [state.remoteSetting] : []);
+    }
+    if (p === '/rest/v1/pdf_history') {
+      if (req.method() === 'POST') return json(201, Object.assign({ id: 'h1', created_at: '2026-12-08T00:00:00Z', pdf_path: null }, body));
+      return json(200, state.pdfs || []);
+    }
+    if (p.startsWith('/storage/v1/object/list/pdf-exports')) return json(200, (state.files || []).map((n) => ({ name: n, id: 'f-' + n })));
+    if (p === '/storage/v1/object/pdf-exports' && req.method() === 'DELETE') { state.files = []; return json(200, []); }
+    return json(404, { message: 'not mocked: ' + p });
+  });
+}
+
+async function newPage(browser, base, { session, lastUsed, extra } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 }, acceptDownloads: true });
+  const state = { log: [] };
+  await mockSupabase(ctx, state);
+  await ctx.addInitScript(({ key, s, lu, ex }) => {
+    if (sessionStorage.getItem('__seeded')) return;
+    sessionStorage.setItem('__seeded', '1');
+    if (s) localStorage.setItem(key, s);
+    if (lu != null) localStorage.setItem('acct_last_used_v1', String(lu));
+    for (const [k, v] of Object.entries(ex || {})) localStorage.setItem(k, v);
+  }, { key: STORAGE_KEY, s: session ? sessionJson() : null, lu: lastUsed == null ? null : lastUsed, ex: extra || null });
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.csp = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  page.on('console', (m) => { const t = m.text(); if (/Content Security Policy|Refused to connect/.test(t)) page.csp.push(t); });
+  return { ctx, page, state };
+}
+const visible = (page, sel) => page.$eval(sel, (e) => !e.hidden && e.offsetParent !== null).catch(() => false);
+const settle = (page, ms) => page.waitForTimeout(ms || 400);
+
+(async () => {
+  const srv = await serve();
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const browser = await chromium.launch();
+
+  /* ───── A・B：未ログイン ───── */
+  {
+    const { ctx, page, state } = await newPage(browser, base);
+    const res = await page.goto(base + '/account?return=' + encodeURIComponent('/pdf?url=ROM 1:1'));
+    await settle(page);
+    check('A /account が account-page.html を返す（_redirects）', res.status() === 200 && (await page.title()).startsWith('アカウント'));
+    check('A 未ログイン：ログインの面が出て、ログイン中の面は出ない', (await visible(page, '#acct-signin')) && !(await visible(page, '#acct-in')));
+    check('A ログイン方式は Google とメールリンクだけ（パスワード欄が無い）', (await page.$$('input[type="password"]')).length === 0 && !!(await page.$('#acct-google')) && !!(await page.$('#acct-email')));
+    check('A 戻るのリンクは ?return= の同じサイト内のパス', (await page.$eval('#acct-back', (a) => a.getAttribute('href'))) === '/pdf?url=ROM 1:1');
+    await page.fill('#acct-email', 'not-an-address');
+    await page.$eval('#acct-email-form', (f) => f.requestSubmit ? f.dispatchEvent(new Event('submit', { cancelable: true })) : f.submit());
+    await settle(page, 200);
+    check('B 形の誤ったアドレスは送らない', !state.log.some((r) => r.path === '/auth/v1/otp') && /形が正しくありません/.test(await page.textContent('#acct-msg')));
+    await page.fill('#acct-email', 'reader@example.com');
+    await page.click('#acct-email-go');
+    await settle(page);
+    const otp = state.log.find((r) => r.path === '/auth/v1/otp');
+    check('B メールリンク：/auth/v1/otp へ送り、新規作成可・戻り先は ?return= の画面', otp && otp.body.email === 'reader@example.com' && otp.body.create_user === true && new URLSearchParams(otp.search).get('redirect_to') === new URL(base + '/pdf?url=ROM 1:1').href, otp ? JSON.stringify(otp.body) + ' ' + decodeURIComponent(otp.search) : 'なし');
+    check('B 送信後の案内（15分・1回だけ）', /リンクを送りました.*15分間・1回だけ/.test(await page.textContent('#acct-msg')));
+    check('A・B CSP に止められた接続が無い・画面のエラーなし', !page.csp.length && !page.errors.length, page.csp.concat(page.errors).join(' / '));
+    const nav = page.waitForRequest((r) => r.url().startsWith(SB + '/auth/v1/authorize'));
+    await page.click('#acct-google');
+    const ar = new URL((await nav).url());
+    check('B Google：/auth/v1/authorize?provider=google、戻り先付き', ar.searchParams.get('provider') === 'google' && ar.searchParams.get('redirect_to') === new URL(base + '/pdf?url=ROM 1:1').href, ar.search);
+    await ctx.close();
+  }
+
+  /* ───── C・E・F：ログイン中 ───── */
+  {
+    const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now() - 2 * DAY });
+    state.collected = [{ id: 'c1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, lemma: 'εὐαγγέλιον', strong: 'G2098', sense_no: '1', citation: 'NTSJA 2026年版 p.12', body: null }];
+    state.remoteSetting = { key: 'prep.compare_config', value: { layout: '3h' }, updated_at: '2026-12-08T01:00:00Z' };
+    state.pdfs = [{ id: 'h1', created_at: '2026-12-08T00:00:00Z', target_label: 'ローマ 1:1', target_url: '/pdf?url=ROM%201%3A1', pages: 2, pdf_path: null }];
+    await page.goto(base + '/account');
+    await settle(page, 800);
+    check('C ログイン中：アドレスと方式を表示し、ログインの面は出ない', (await visible(page, '#acct-in')) && !(await visible(page, '#acct-signin')) && /reader@example\.com（Google・メールリンク）/.test(await page.textContent('#acct-who')), await page.textContent('#acct-who'));
+    const touches = state.log.filter((r) => r.path === '/rest/v1/rpc/touch_last_active').length;
+    check('C 最終利用日時をサーバーに1回記録（touch_last_active）し、端末の最終利用日時を今に更新', touches === 1 && Date.now() - Number(await page.evaluate(() => localStorage.getItem('acct_last_used_v1'))) < 60000, `呼び出し ${touches} 回`);
+    await page.reload(); await settle(page, 600);
+    check('C 同じ日のうちは再記録しない（1日1回まで）', state.log.filter((r) => r.path === '/rest/v1/rpc/touch_last_active').length === 1);
+
+    const dl = page.waitForEvent('download');
+    await page.click('#acct-export');
+    const file = await (await dl).path();
+    const data = JSON.parse(require('fs').readFileSync(file, 'utf8'));
+    check('F 書き出し：枠1・設定・生成履歴を読み返せる JSON で（本文のコピーは無い）', data.format === 'moreskosh-account-export' && data.collected.length === 1 && data.collected[0].lemma === 'εὐαγγέλιον' && data.settings[0].key === 'prep.compare_config' && data.pdf_history[0].target_label === 'ローマ 1:1' && !('viewed' in data), Object.keys(data).join(','));
+
+    await page.click('#acct-out-local'); await settle(page);
+    const lo = state.log.filter((r) => r.path === '/auth/v1/logout');
+    check('E この端末でログアウト：scope=local、画面はログインの面へ、端末のセッションを消す', lo.length === 1 && /scope=local/.test(lo[0].search) && (await visible(page, '#acct-signin')) && !(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)), lo.map((r) => r.search).join(' '));
+    check('C・E・F 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
+    await ctx.close();
+  }
+  {
+    const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now() });
+    await page.goto(base + '/account'); await settle(page, 600);
+    await page.click('#acct-out-global'); await settle(page);
+    const lo = state.log.filter((r) => r.path === '/auth/v1/logout');
+    check('E 全端末でログアウト：scope=global', lo.length === 1 && /scope=global/.test(lo[0].search), lo.map((r) => r.search).join(' '));
+    await ctx.close();
+  }
+
+  /* ───── D：無活動30日 ───── */
+  {
+    const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now() - 31 * DAY });
+    await page.goto(base + '/account'); await settle(page, 800);
+    check('D 31日使っていなければ、この端末をログアウトして知らせる（全端末は切らない）', (await visible(page, '#acct-signin')) && /30日間お使いがなかったため/.test(await page.textContent('#acct-msg')) && !(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)) && !state.log.some((r) => r.path === '/auth/v1/logout' && /global/.test(r.search)) && !state.log.some((r) => r.path === '/rest/v1/rpc/touch_last_active'));
+    await page.reload(); await settle(page, 400);
+    check('D 知らせは一度だけ', !(await visible(page, '#acct-msg')));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await newPage(browser, base, { session: true, lastUsed: Date.now() - 29 * DAY });
+    await page.goto(base + '/account'); await settle(page, 800);
+    check('D 29日なら続く（使っている限りは切れない）', await visible(page, '#acct-in'));
+    const r = await page.evaluate(() => [Account._isIdleExpired(Date.now(), Date.now() - 30 * 864e5 - 1), Account._isIdleExpired(Date.now(), Date.now() - 30 * 864e5 + 1000), Account._isIdleExpired(Date.now(), NaN)]);
+    check('D 境界：30日を超えたら切る／30日以内は切らない／記録が無ければ切らない', JSON.stringify(r) === '[true,false,false]', JSON.stringify(r));
+    await ctx.close();
+  }
+
+  /* ───── G：退会 ───── */
+  {
+    const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now() });
+    state.files = ['1-a.pdf', '2-b.pdf'];
+    await page.goto(base + '/account'); await settle(page, 600);
+    await page.click('#acct-delete'); await settle(page, 200);
+    check('G 退会は確認を1段挟む（押しただけでは消さない）', (await visible(page, '#acct-confirm')) && !state.log.some((r) => r.path === '/rest/v1/rpc/delete_my_account'));
+    await page.click('#acct-delete-cancel');
+    check('G 「やめる」で確認を閉じる', !(await visible(page, '#acct-confirm')));
+    await page.click('#acct-delete'); await page.click('#acct-delete-go'); await settle(page, 800);
+    const iList = state.log.findIndex((r) => r.path.startsWith('/storage/v1/object/list/pdf-exports'));
+    const iDel = state.log.findIndex((r) => r.path === '/storage/v1/object/pdf-exports' && r.method === 'DELETE');
+    const iRpc = state.log.findIndex((r) => r.path === '/rest/v1/rpc/delete_my_account');
+    const del = state.log[iDel];
+    check('G Storage の自分の PDF を消してから RPC delete_my_account', iList >= 0 && iDel > iList && iRpc > iDel && JSON.stringify(del.body.prefixes) === JSON.stringify([`${USER.id}/1-a.pdf`, `${USER.id}/2-b.pdf`]), `${iList} ${iDel} ${iRpc}`);
+    check('G 退会後はログアウト状態・端末の付帯情報も消える', (await visible(page, '#acct-signin')) && /退会しました/.test(await page.textContent('#acct-msg')) && !(await page.evaluate(() => localStorage.getItem('acct_last_used_v1'))));
+    await ctx.close();
+  }
+
+  /* ───── H：/pdf ───── */
+  {
+    const { ctx, page } = await newPage(browser, base);
+    await page.goto(base + '/pdf'); await settle(page, 600);
+    const t = await page.textContent('[data-account-badge]');
+    const href = await page.$eval('[data-account-badge] a', (a) => a.getAttribute('href'));
+    check('H /pdf 未ログイン：「保存先：この端末」とログインの入口（戻り先付き）。登録なしでも使える', /保存先：この端末/.test(t) && href === '/account?return=%2Fpdf' && await visible(page, '#pdf-form'), `${t} ${href}`);
+    check('H /pdf 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
+    await ctx.close();
+  }
+  for (const target of ['device', 'account']) {
+    const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now(), extra: { acct_save_target_v1: JSON.stringify({ pdf: target }) } });
+    await ctx.addInitScript(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; window.open = () => null; });
+    await page.goto(base + '/pdf?url=' + encodeURIComponent('ローマ 1:1'));
+    await page.waitForFunction(() => !document.getElementById('pdf-result').hidden, null, { timeout: 60000 });
+    await settle(page, 400);
+    const sel = await page.$eval('[data-account-badge] select', (s) => s.value).catch(() => null);
+    await page.click('#pdf-print'); await settle(page, 600);
+    const posts = state.log.filter((r) => r.path === '/rest/v1/pdf_history' && r.method === 'POST');
+    if (target === 'device') {
+      check('H /pdf ログイン中：保存先の切り替えがあり、既定は「この端末」。この端末のときは印刷しても記録しない', sel === 'device' && posts.length === 0, `選択=${sel} 記録=${posts.length}`);
+    } else {
+      const b = posts[0] && posts[0].body;
+      check('H /pdf 保存先「アカウント」：印刷の操作で生成履歴（冊子の題・/pdf?url=…・ページ数）を記録し、PDF 実体は持たない', sel === 'account' && posts.length === 1 && b.target_url.startsWith('/pdf?url=') && b.target_label && Number.isInteger(b.pages) && !('pdf_path' in b), JSON.stringify(b));
+    }
+    await ctx.close();
+  }
+
+  /* ───── I：/prep（設定同期） ───── */
+  {
+    const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now(), extra: { compare_config_v1: JSON.stringify({ layout: '2v', font: 1 }) } });
+    await page.goto(base + '/prep/compare?ref=ROM.1.1-3');
+    await page.waitForFunction(() => window.__compare && !document.querySelector('.cmp-loading'), null, { timeout: 30000 });
+    await settle(page, 600);
+    check('I /prep ログイン中：箇所バーにログイン状態と保存先（既定は「この端末」）', /ログイン中/.test(await page.textContent('#cmp-bar [data-account-badge]')) && (await page.$eval('#cmp-bar [data-account-badge] select', (s) => s.value)) === 'device');
+    check('I /prep 保存先「この端末」のあいだはアカウントへ上げない', !state.log.some((r) => r.path === '/rest/v1/user_settings'));
+    await page.selectOption('#cmp-bar [data-account-badge] select', 'account'); await settle(page, 800);
+    const up = state.log.filter((r) => r.path === '/rest/v1/user_settings' && r.method === 'POST');
+    check('I /prep 「アカウント」に切り替えると、アカウントに無い構成を端末から上げる（prep.compare_config）', up.length === 1 && up[0].body.key === 'prep.compare_config' && up[0].body.value && typeof up[0].body.value === 'object', up.map((r) => JSON.stringify(r.body).slice(0, 80)).join(' '));
+    /* 構成を変える（文字サイズ）と、まとめてアカウントへ上げる */
+    const before = state.log.filter((r) => r.path === '/rest/v1/user_settings' && r.method === 'POST').length;
+    await page.click('#cmp-bar [data-act="settings"]');
+    const fontInputs = await page.$$('#cmp-settings input[name="cmp-fs"]');
+    if (fontInputs.length) { await fontInputs[2].check(); }
+    await settle(page, 2200);
+    const after = state.log.filter((r) => r.path === '/rest/v1/user_settings' && r.method === 'POST').length;
+    check('I /prep 保存先「アカウント」：構成の変更（文字サイズ）をまとめてアカウントへ上げる', fontInputs.length === 3 && after === before + 1 && state.remoteSetting.value.font === 2, `文字サイズの選択肢 ${fontInputs.length}・送信 ${before}→${after}`);
+    check('I /prep 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
+    await ctx.close();
+  }
+  {
+    /* 別の端末でアカウント側が新しくなっている：端末へ反映し、1回だけ読み込み直す */
+    const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now(), extra: { acct_save_target_v1: JSON.stringify({ prep: 'account' }), compare_config_v1: JSON.stringify({ layout: '2v', font: 1 }) } });
+    state.remoteSetting = { key: 'prep.compare_config', value: { layout: '3h', font: 2 }, updated_at: '2026-12-08T05:00:00Z' };
+    let loads = 0;
+    page.on('load', () => { loads++; });
+    await page.goto(base + '/prep/compare?ref=ROM.1.1-3');
+    await page.waitForTimeout(3000);
+    await page.waitForFunction(() => window.__compare && !document.querySelector('.cmp-loading'), null, { timeout: 30000 });
+    const cfg = await page.evaluate(() => window.__compare.config);
+    check('I /prep アカウント側が新しければ端末へ反映して1回だけ読み込み直す（構成がアカウントの値になる）', loads === 2 && cfg.layout === '3h' && cfg.font === 2, `読み込み ${loads} 回・layout=${cfg.layout} font=${cfg.font}`);
+    await page.reload(); await page.waitForTimeout(2000);
+    check('I /prep 反映済みの版では読み込み直さない（ループしない）', loads === 3);
+    await ctx.close();
+  }
+
+  /* ───── J：API の形 ───── */
+  {
+    const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now() });
+    await page.goto(base + '/account'); await settle(page, 600);
+    const r = await page.evaluate(async () => {
+      const out = {};
+      await Account.collected.add({ kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, lemma: 'εὐαγγέλιον', strong: 'G2098', sense_no: '1', citation: 'NTSJA 2026年版 p.12', text: '本文のコピー' });
+      await Account.viewed.promote({ book: 'ROM', chapter: 1, verse: 16, lemma: 'δύναμις', strong: 'G1411', lane: 'dict' });
+      try { await Account.viewed.promote({ book: 'ROM', chapter: 1, verse: 16 }); out.noLemma = 'resolved'; } catch (e) { out.noLemma = e.code; }
+      out.limit = Account.viewed.LIMIT;
+      out.target = Account.getSaveTarget('prep');
+      return out;
+    });
+    const posts = state.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'POST').map((r) => r.body);
+    check('J 枠1 語カード：見出し語・Strong・語義番号・引用ポインタだけを送り、本文のコピー（余計な項目）は送らない', posts[0] && posts[0].citation === 'NTSJA 2026年版 p.12' && !('text' in posts[0]) && !('body' in posts[0]), JSON.stringify(posts[0]));
+    check('J 枠2 からワンタップで枠1 の語カードへ（レーンは持ち込まない）・語の無い記録は上げない', posts[1] && posts[1].kind === 'word_card' && posts[1].lemma === 'δύναμις' && posts[1].verse === 16 && !('lane' in posts[1]) && r.noLemma === 'no_lemma', JSON.stringify(posts[1]));
+    check('J 枠2 の上限は200件・保存先の既定は「この端末」', r.limit === 200 && r.target === 'device', JSON.stringify(r));
+    await ctx.close();
+  }
+
+  await browser.close();
+  srv.close();
+  const fail = results.filter((r) => !r.ok).length;
+  console.log(`\n${results.length - fail}/${results.length} PASS`);
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

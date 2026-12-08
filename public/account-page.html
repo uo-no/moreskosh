@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アカウント｜Bible Green</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<style>
+/* アカウント設定の最小画面（キュー #580）：ログイン／ログアウト・書き出し・退会の入口だけ。色・余白・角丸は tokens.css のトークンのみ。 */
+body { background: var(--bg); font-family: var(--font-ui); color: var(--text-main); }
+.acct-top { border-bottom: 1px solid var(--border-soft); }
+.acct-top .in { max-width: 640px; margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
+.acct-top h1 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0; }
+.acct-top a { color: var(--accent); text-decoration: none; font-size: var(--text-caption); }
+.acct-page { max-width: 640px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
+.acct-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-l); box-shadow: var(--shadow-card); padding: var(--space-lg); margin: 0 0 var(--space-lg); }
+.acct-card h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0 0 var(--space-md); }
+.acct-card p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-md); }
+.acct-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+.acct-btn { font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); cursor: pointer; }
+.acct-btn.sub { background: var(--bg-card); color: var(--accent); }
+.acct-btn.danger { border-color: var(--color-negative); background: var(--bg-card); color: var(--color-negative); }
+.acct-btn.danger.go { background: var(--color-negative); color: var(--bg-card); }
+.acct-btn[disabled] { opacity: var(--opacity-disabled); cursor: default; }
+.acct-btn:focus-visible, .acct-email input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.acct-email { display: flex; gap: var(--space-sm); margin: var(--space-md) 0 0; }
+.acct-email input { flex: 1 1 0; min-width: 0; font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg); color: var(--text-main); }
+.acct-or { font-size: var(--text-caption); color: var(--text-sub); margin: var(--space-md) 0 0; }
+.acct-msg { font-size: var(--text-caption); line-height: 1.7; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); background: var(--bg-panel); border: 1px solid var(--border-soft); margin: 0 0 var(--space-lg); }
+.acct-msg.err { border-color: var(--color-negative); color: var(--color-negative); }
+.acct-who { font-size: var(--text-body); margin: 0 0 var(--space-md); word-break: break-all; }
+.acct-pdfs { list-style: none; padding: 0; margin: var(--space-md) 0 0; font-size: var(--text-caption); }
+.acct-pdfs li { padding: var(--space-xs) 0; border-top: 1px solid var(--border-soft); display: flex; gap: var(--space-sm); flex-wrap: wrap; }
+.acct-pdfs a { color: var(--accent); }
+.acct-confirm { margin: var(--space-md) 0 0; padding: var(--space-md); border: 1px solid var(--color-negative); border-radius: var(--radius-m); }
+.acct-confirm p { color: var(--text-main); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="acct-top"><div class="in">
+    <h1>アカウント</h1>
+    <a id="acct-back" href="/">← 戻る</a>
+</div></header>
+<main class="acct-page">
+    <p class="acct-msg" id="acct-msg" role="status" aria-live="polite" hidden></p>
+
+    <section class="acct-card" id="acct-loading"><p>読み込んでいます…</p></section>
+
+    <section class="acct-card" id="acct-signin" hidden aria-labelledby="acct-signin-h">
+        <h2 id="acct-signin-h">ログイン</h2>
+        <p>ログインすると、集めたもの・設定・PDF の生成履歴をアカウントに保存し、別の端末からも使えます。パスワードは使いません（預かりません）。</p>
+        <div class="acct-row"><button class="acct-btn" id="acct-google" type="button">Google でログイン</button></div>
+        <p class="acct-or">または、メールアドレスにログイン用のリンクを送ります（15分間・1回だけ有効）。</p>
+        <form class="acct-email" id="acct-email-form" autocomplete="on">
+            <label for="acct-email" style="position:absolute;left:-9999px">メールアドレス</label>
+            <input id="acct-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
+            <button class="acct-btn sub" id="acct-email-go" type="submit">リンクを送る</button>
+        </form>
+    </section>
+
+    <div id="acct-in" hidden>
+        <section class="acct-card" aria-labelledby="acct-in-h">
+            <h2 id="acct-in-h">ログイン中</h2>
+            <p class="acct-who" id="acct-who"></p>
+            <p>30日間まったく使わなければ、次に開いたときにもう一度ログインを求めます。</p>
+            <div class="acct-row">
+                <button class="acct-btn sub" id="acct-out-local" type="button">この端末でログアウト</button>
+                <button class="acct-btn sub" id="acct-out-global" type="button">全端末でログアウト</button>
+            </div>
+        </section>
+
+        <section class="acct-card" aria-labelledby="acct-export-h">
+            <h2 id="acct-export-h">データの書き出し</h2>
+            <p>集めたもの・設定・PDF の生成履歴を、読み返せる形（JSON）でダウンロードします。保存した PDF は下の一覧からそのままダウンロードできます。</p>
+            <div class="acct-row"><button class="acct-btn sub" id="acct-export" type="button">JSON をダウンロード</button></div>
+            <ul class="acct-pdfs" id="acct-pdfs" hidden></ul>
+        </section>
+
+        <section class="acct-card" aria-labelledby="acct-delete-h">
+            <h2 id="acct-delete-h">退会</h2>
+            <p>アカウントと、預かったデータ（集めたもの・見たもの・設定・PDF の生成履歴と PDF）をその場ですべて削除します。元に戻せません。</p>
+            <div class="acct-row"><button class="acct-btn danger" id="acct-delete" type="button">退会する</button></div>
+            <div class="acct-confirm" id="acct-confirm" hidden>
+                <p>本当に退会しますか？ 削除したデータは復旧できません。必要なら先に「データの書き出し」をしてください。</p>
+                <div class="acct-row">
+                    <button class="acct-btn danger go" id="acct-delete-go" type="button">削除して退会する</button>
+                    <button class="acct-btn sub" id="acct-delete-cancel" type="button">やめる</button>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+<script src="/assets/vendor/supabase/supabase.js"></script>
+<script src="/assets/js/account.js"></script>
+<script src="/app/account/account-page.js"></script>
+</body>
+</html>

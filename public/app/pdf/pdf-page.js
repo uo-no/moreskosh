@@ -16,7 +16,10 @@
  *
  * 1日3ページの制限（#466・#474）：プレビュー（生成）は無制限。残量は「印刷・PDF に保存」の下の3分割バーに常時出し、打ち切りの瞬間だけ文A・文B（#477）。印刷（PDF 化）の時点で、印刷レイアウトのページ数（app/pdf/page-split.js）と
  *   その日の累計から、今日の残りのページ数までだけを印刷する。残りは、別の日にもう一度印刷すると続きから（app/pdf/pdf-quota.js）。ブラウザの localStorage だけで数える緩い実装。
- *   課金・アカウント・ライブラリは入れない。有料化の選択肢は出さない。
+ *   課金・ライブラリは入れない。有料化の選択肢は出さない。
+ * アカウント基盤（#580）：登録は任意。ログイン状態の表示と保存先の切り替え（端末内→アカウント）を面の右上に置き（assets/js/account-badge.js）、
+ *   保存先が「アカウント」のときだけ、印刷の操作ごとに生成履歴（日時・冊子の題・/pdf?url=…・ページ数）をアカウントへ記録する。
+ *   PDF はブラウザの印刷で作るため、PDF 実体（ファイル）はこの画面では受け取れず保存しない（pdf_path は空）。1日3ページの制限は従来どおり端末内で数える。
  * 計測値は window.__pdfMetrics に置く（画面には出さない）。
  */
 (function () {
@@ -476,6 +479,7 @@
     if (trial) { // 試用（#480）：分割せず・数えず・続きを読み書きせず、常に全体を印刷する。使い切りの保存状態でも印刷できる
       $('pdf-limit').hidden = true;
       window.__pdfPrint = { trial: true, from: 1, to: cur.info.pages, pages: cur.info.pages, final: true, whole: true, html: cur.html };
+      recordHistory(cur.info.pages);
       printWhole();
       return;
     }
@@ -497,8 +501,16 @@
     renderQuota();
     if (!dec.final && Q.usedToday(st, day) >= Q.DAILY_PAGES) showCut(Q.TEXT_CUT_A);
     window.__pdfPrint = { from: dec.from, to: dec.to, pages: dec.pages, final: dec.final, whole: dec.whole, clean: dec.clean, resumed: dec.resumed, i0: dec.i0, i1: dec.i1, leaves: cur.info.leaves.length, html };
+    recordHistory(dec.pages);
     if (partial) { printHtml(html, currentTitle); return; }
     printWhole();
+  }
+
+  /* アカウント基盤（#580）：保存先が「アカウント」でログイン中のときだけ、生成履歴を記録する（それ以外・失敗時は何もしない） */
+  function recordHistory(pages) {
+    if (!window.Account) return;
+    const entry = { target_label: currentTitle || document.title, target_url: location.pathname + location.search, pages };
+    window.Account.pdfHistory.recordIfEnabled(entry).catch(() => { /* 記録できなくても印刷は続ける */ });
   }
 
   /* 冊子全体の印刷（プレビューの iframe／Firefox は別ウィンドウ）。通常は一括で収まるときの経路、試用モードは常にこちら */
@@ -519,6 +531,7 @@
     setTimeout(restore, 60000);
   }
 
+  { const ab = document.querySelector('[data-account-badge]'); if (ab && window.AccountBadge) window.AccountBadge.mount(ab, 'pdf'); }
   trial = Q.isTrial(store(), location.search);
   renderQuota();
   $('pdf-form').addEventListener('submit', (ev) => { ev.preventDefault(); generate($('pdf-url').value); });

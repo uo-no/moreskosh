@@ -19,7 +19,7 @@
  */
 'use strict';
 
-const SHELL_VERSION = 1;
+const SHELL_VERSION = 2;
 const DATA_VERSION = 1;
 const SHELL_PREFIX = 'prep-shell-v';
 const DATA_PREFIX = 'prep-data-v';
@@ -72,6 +72,9 @@ const SHELL = [
   '/app/ui/word-detail.js',
   '/app/ui/app-shell.js',
   '/app/ui/reading-support.js',
+  '/assets/vendor/supabase/supabase.js',
+  '/assets/js/account.js',
+  '/assets/js/account-badge.js',
   '/app/compare/compare-data.js',
   '/app/compare/compare-page.js',
   '/app/compare/compare-offline.js',
