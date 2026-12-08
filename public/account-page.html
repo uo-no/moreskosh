@@ -28,9 +28,12 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .acct-btn.danger.go { background: var(--color-negative); color: var(--bg-card); }
 .acct-btn[disabled] { opacity: var(--opacity-disabled); cursor: default; }
 .acct-btn:focus-visible, .acct-email input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.acct-email { display: flex; gap: var(--space-sm); margin: var(--space-md) 0 0; }
-.acct-email input { flex: 1 1 0; min-width: 0; font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg); color: var(--text-main); }
-.acct-or { font-size: var(--text-caption); color: var(--text-sub); margin: var(--space-md) 0 0; }
+.acct-login { max-width: 340px; margin: 0 auto; padding: var(--space-xl) 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.acct-login h2 { font-size: var(--text-headline); font-weight: var(--weight-semibold); text-align: center; margin: 0 0 var(--space-lg); }
+.acct-wide { width: 100%; box-sizing: border-box; min-height: 44px; text-align: center; }
+.acct-email { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0; }
+.acct-email input { width: 100%; box-sizing: border-box; min-height: 44px; font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg); color: var(--text-main); }
+.acct-foot { font-size: var(--text-caption); color: var(--text-sub); text-align: center; margin: var(--space-lg) 0 0; }
 .acct-msg { font-size: var(--text-caption); line-height: 1.7; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); background: var(--bg-panel); border: 1px solid var(--border-soft); margin: 0 0 var(--space-lg); }
 .acct-msg.err { border-color: var(--color-negative); color: var(--color-negative); }
 .acct-who { font-size: var(--text-body); margin: 0 0 var(--space-md); word-break: break-all; }
@@ -52,16 +55,16 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 
     <section class="acct-card" id="acct-loading"><p>読み込んでいます…</p></section>
 
-    <section class="acct-card" id="acct-signin" hidden aria-labelledby="acct-signin-h">
+    <section class="acct-login" id="acct-signin" hidden aria-labelledby="acct-signin-h">
         <h2 id="acct-signin-h">ログイン</h2>
-        <p>ログインすると、集めたもの・設定・PDF の生成履歴をアカウントに保存し、別の端末からも使えます。パスワードは使いません（預かりません）。</p>
-        <div class="acct-row"><button class="acct-btn" id="acct-google" type="button">Google でログイン</button></div>
-        <p class="acct-or">または、メールアドレスにログイン用のリンクを送ります（15分間・1回だけ有効）。</p>
-        <form class="acct-email" id="acct-email-form" autocomplete="on">
+        <button class="acct-btn acct-wide" id="acct-google" type="button">Google でログイン</button>
+        <button class="acct-btn sub acct-wide" id="acct-email-open" type="button" aria-expanded="false" aria-controls="acct-email-form">メールでログイン</button>
+        <form class="acct-email" id="acct-email-form" autocomplete="on" hidden>
             <label for="acct-email" style="position:absolute;left:-9999px">メールアドレス</label>
             <input id="acct-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
-            <button class="acct-btn sub" id="acct-email-go" type="submit">リンクを送る</button>
+            <button class="acct-btn sub acct-wide" id="acct-email-go" type="submit">リンクを送る</button>
         </form>
+        <p class="acct-foot">読むことと検索は、ログインなしで使えます</p>
     </section>
 
     <div id="acct-in" hidden>
