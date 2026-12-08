@@ -11,7 +11,8 @@
  *   構文パターンの分布 assets/data/igsd/syntax-patterns.json（#551。scripts/build-syntax-patterns.cjs の生成物。確定層＋候補層）、
  *   意味領域の分布 assets/data/igsd/sense-domains.json（#557。scripts/build-sense-domains.cjs の生成物。UBS SDGNT 由来・CC BY-SA 4.0）、
  *   自分の訳文（#550）は利用者が貼った本文をこの端末の localStorage（compare_mytext_v1→compare_texts_v2）にだけ置く（取得も送信もしない。
- *   #575：アプリのコピー・bible.com の共有・印の無い文も、割り振りの確認画面を経て同じ所に置く）、
+ *   #575：アプリのコピー・bible.com の共有・印の無い文も、割り振りの確認画面を経て同じ所に置く。
+ *   #587：bible.com の共有は文字数で割り振りの下書きを作る。確定した割り振りの節ごとの文字数（数字だけ）を compare_charcounts_v1 に記録する）、
  *   固有名詞 assets/data/proper-nouns、構造 assets/data/sr、役割の公開可否 assets/data/rk-availability.json。
  *   語順・構造・役割・ギリシャ語の描画は、リーダーの既存部品（buildRepresentation・WordOrderRenderer・
  *   GreekTextRenderer・renderDAReadingView・_renderRoleReadingView）をそのまま呼ぶ。リーダー側のコードは変えない。
@@ -999,6 +1000,12 @@
     const p = det ? null : CD.parseImported(text, bookList());
     if (p && p.route !== 'num') {
       if (!p.segs.length) { mineEdMsg(body, '貼った文に本文がありませんでした。'); return; }
+      if (p.route === 'C') {
+        /* #587：文字数で割り振りの下書きを作ってから確認画面へ（作れなければ範囲のかたまりのまま） */
+        mineEdMsg(body, '割り振りの下書きを作っています…');
+        mineAutoC(p).then((auto) => mineReviewStart(p, typed || p.label, text, undefined, auto));
+        return;
+      }
       mineReviewStart(p, typed || p.label, text);
       return;
     }
@@ -1036,7 +1043,55 @@
   let mineReview = null;
   let mineGoto = null;
   const MINE_ROUTE_JA = { A: '新改訳アプリのコピー', B: 'ESV アプリのコピー', C: 'bible.com の共有', num: '節番号つきの行', plain: '印の無い文（1行＝1節）' };
-  function mineReviewStart(p, label, raw, start) {
+  /* ───────── 文字数による割り振り（#587） ─────────
+     実測の記録：compare_charcounts_v1＝{ versions: { "<bible.com:版ID>": { name: 訳名, counts: { "<書>.<章>": { "<節>": 文字数 } } } } }。
+     数字だけを持ち、本文は持たない（数え方は CompareData.countChars）。端末内だけ。将来のアカウント同期・拡張機能の計測もこの形に入れる。
+     段階1：その訳・その箇所の全節の記録があり、貼った本文の文字数が記録の合計とほぼ一致するときだけ、記録に沿って割る（境目は近くの句読点）。
+     段階2：記録が無い・合わないときは、アプリ収録の口語訳1955（日本語）／WEB（英語）の同じ箇所の節の長さの割合で見当をつけ、文末に吸着させる
+            （1955年版は bible.com の口語訳と版が違うので、実測としては使わず割合の物差しとしてだけ使う）。
+     どちらも合わなければ null（範囲のかたまりのまま）。結果は必ず確認画面の下書き（自動で保存しない） */
+  const CC_KEY = 'compare_charcounts_v1';
+  function ccLoad() {
+    try { const d = JSON.parse(localStorage.getItem(CC_KEY) || 'null'); return isObj(d) && isObj(d.versions) ? d : { versions: {} }; } catch (_) { return { versions: {} }; }
+  }
+  function ccLookup(version, book, ch, from, to) {
+    const v = ccLoad().versions[version.id];
+    const c = v && isObj(v.counts) ? v.counts[`${book}.${ch}`] : null;
+    if (!isObj(c)) return null;
+    const w = [];
+    for (let x = from; x <= to; x++) { const n = Number(c[String(x)]); if (!(n > 0)) return null; w.push(n); }
+    return w;
+  }
+  function ccRecord(version, book, ch, items) {
+    if (!items.length) return;
+    const d = ccLoad();
+    const v = d.versions[version.id] = isObj(d.versions[version.id]) ? d.versions[version.id] : { name: version.name, counts: {} };
+    v.name = version.name;
+    if (!isObj(v.counts)) v.counts = {};
+    const key = `${book}.${ch}`;
+    const c = v.counts[key] = isObj(v.counts[key]) ? v.counts[key] : {};
+    for (const it of items) c[String(it.v)] = it.n;
+    try { localStorage.setItem(CC_KEY, JSON.stringify(d)); } catch (_) { /* 記録できなくても保存は済んでいる */ }
+  }
+  async function mineAutoC(p) {
+    const { book, ch, from, to } = p.ref;
+    const text = p.segs[0] ? p.segs[0].text : '';
+    if (!(to > from) || p.segs.length !== 1) return null;
+    const ver = p.version;
+    if (ver && ver.measured) {
+      const w = ccLookup(ver, book, ch, from, to);
+      const parts = w && CD.splitByWeights(text, w, { total: true, window: 0.15, minWin: 3 });
+      if (parts) return { how: 'measured', parts };
+    }
+    const code = ver && ver.lang === 'en' ? 'WEB' : 'JA1955';
+    const tr = await getJson(trUrl(code, book, ch));
+    if (!tr || !isObj(tr.verses)) return null;
+    const w = [];
+    for (let x = from; x <= to; x++) w.push(CD.countChars(tr.verses[String(x)] || ''));
+    const parts = CD.splitByWeights(text, w);
+    return parts ? { how: 'ruler', code, parts } : null;
+  }
+  function mineReviewStart(p, label, raw, start, auto) {
     const fixed = !!p.ref;
     const ref = fixed ? p.ref : { book: S.ref.book, ch: S.ref.ch, from: S.ref.from, to: null };
     const last = S.chapterVerses.length ? S.chapterVerses[S.chapterVerses.length - 1] : null;
@@ -1048,12 +1103,24 @@
       start: start || ref.from,
       segs: p.segs.map((x) => ({ text: x.text, n: Math.max(1, x.n | 0), gap: Math.max(0, x.gap | 0) })),
       dropped: p.dropped.slice(),
+      version: p.version || null,
+      auto: auto ? { how: auto.how, code: auto.code || '' } : null,
     };
+    if (auto) mineReview.segs = auto.parts.map((t) => ({ text: t, n: 1, gap: 0 }));
     mineGoto = null;
     rerenderMine('');
   }
   function mineBookName(key) { const bk = bookList().find((b) => b.key === key); return bk ? bk.name : key; }
   const mineRangeText = (a, b) => (a === b ? `${a}節` : `${a}–${b}節`);
+  const RULER_JA = { JA1955: 'アプリ収録の口語訳（1955年版）', WEB: 'アプリ収録の WEB' };
+  function mineAutoNote(R) {
+    const rec = R.version && R.version.measured
+      ? '保存すると、1節ずつに分かれた節の文字数（数字だけ。本文は含みません）を、この訳の記録としてこの端末に残し、次に同じ箇所を貼ったときの割り振りに使います。'
+      : '';
+    if (R.auto && R.auto.how === 'measured') return `この訳のこの箇所の文字数の記録に沿って割り振り、境目を近くの句読点に合わせました。${rec}`;
+    if (R.auto && R.auto.how === 'ruler') return `bible.com の共有には節の境目の印がないため、${RULER_JA[R.auto.code] || R.auto.code}の節の長さの割合で見当をつけ、文末の句読点に合わせて割り振りました。訳も版も違うので、境目がずれていないか必ず確かめてください。${rec}`;
+    return `bible.com の共有には節の境目の印がありません。範囲のかたまりのまま保存するか、本文の中にカーソルを置いて「ここで分ける」で境目を置いてください。${rec}`;
+  }
   function mineReviewHtml(msg) {
     const R = mineReview;
     const vs = CD.segVerses(R.segs, R.start);
@@ -1062,7 +1129,7 @@
       : `${esc(mineBookName(R.book))} ${R.ch}章（今開いている章。別の章なら、先に箇所を移ってから貼り直してください）`;
     let h = '<div class="cmp-mine-ed cmp-mine-rv">'
       + `<p class="cmp-mine-guide">割り振りの確認：形は「${esc(MINE_ROUTE_JA[R.route] || R.route)}」、保存先は ${where}。自動の割り振りは下書きです。ずれていたら直してから保存してください。</p>`
-      + (R.route === 'C' ? '<p class="cmp-mine-guide">bible.com の共有には節の境目の印がありません。範囲のかたまりのまま保存するか、本文の中にカーソルを置いて「ここで分ける」で境目を置いてください。</p>' : '')
+      + (R.route === 'C' ? `<p class="cmp-mine-guide">${mineAutoNote(R)}</p>` : '')
       + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label cmp-mine-rv-label" maxlength="60" value="${esc(R.label)}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
       + `<label class="cmp-mine-lrow"><span>開始節</span><input type="number" class="cmp-mine-start" min="1" max="${R.limit || 200}" value="${R.start}" aria-label="最初のかたまりの節"></label>`
       + '<ol class="cmp-mine-rows">';
@@ -1171,6 +1238,10 @@
       if (x.to > x.from) e.spans[String(x.from)] = x.to;
     }
     if (!mineStore(ch, key)) { rerenderMine('この端末に保存できませんでした。'); return; }
+    /* #587：記録の対象の訳なら、1節ずつに分かれたかたまりの文字数だけを記録する（合節のかたまりは節ごとの数が分からないので記録しない） */
+    if (R.route === 'C' && R.version && R.version.measured) {
+      ccRecord(R.version, R.book, R.ch, put.filter((x) => x.to === x.from).map((x) => ({ v: x.from, n: CD.countChars(x.text) })));
+    }
     const where = `${mineBookName(R.book)} ${R.ch}:${a === b ? a : `${a}–${b}`}`;
     const parts = [`「${label}」として ${where} に${put.length}つのかたまりを保存しました。`];
     if (skipped) parts.push(`範囲外の${skipped}つは保存していません。`);

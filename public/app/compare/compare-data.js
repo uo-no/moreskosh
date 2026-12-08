@@ -326,7 +326,14 @@
     '1PE': ['1peter', '1pet'], '2PE': ['2peter', '2pet'], '1JN': ['1john'], '2JN': ['2john'], '3JN': ['3john'], JUD: ['jude'], REV: ['revelation', 'rev'],
   };
   /* bible.com の版 ID → 訳名（実物で確かめた2つだけ。他は URL 末尾の訳名を使う） */
-  const BIBLECOM_VERSIONS = { 1820: '口語訳', 1819: '新共同訳' };
+  /* #587：版 ID → 訳名・言語・実測の記録を貯める対象か（measured）。ID は bible.com の版のページで確かめたもの（2026-12-08）。
+     記録の対象は本人決定の7訳（英語 NIV・KJV・ESV・NLT、日本語 新共同訳・口語訳・リビングバイブル）。口語訳は版 ID が2つある（1820・81） */
+  const BIBLECOM_VERSIONS = {
+    1820: { name: '口語訳', lang: 'ja', measured: true }, 81: { name: '口語訳', lang: 'ja', measured: true },
+    1819: { name: '新共同訳', lang: 'ja', measured: true }, 83: { name: 'リビングバイブル', lang: 'ja', measured: true },
+    111: { name: 'NIV', lang: 'en', measured: true }, 1: { name: 'KJV', lang: 'en', measured: true },
+    59: { name: 'ESV', lang: 'en', measured: true }, 116: { name: 'NLT', lang: 'en', measured: true },
+  };
   const normName = (s) => String(s || '').normalize('NFKC').replace(/[\s.]/g, '').toLowerCase();
   function resolveBookName(name, books) {
     const n = normName(name);
@@ -446,7 +453,8 @@
     if (!(ch >= 1 && from >= 1 && to >= from)) return null;
     let tail = '';
     try { tail = m[6] ? decodeURIComponent(m[6]) : ''; } catch (_) { tail = m[6] || ''; }
-    const label = BIBLECOM_VERSIONS[m[1]] || tail;
+    const known = BIBLECOM_VERSIONS[m[1]];
+    const label = known ? known.name : tail;
     const dropped = [];
     const before = lines.slice(0, ui);
     for (const l of lines.slice(ui)) dropped.push(l);
@@ -456,7 +464,9 @@
     }
     const body = unquote(before);
     if (!body.length) return null;
-    return { route: 'C', ref: { book, ch, from, to }, label, segs: [seg(body.join('\n'), to - from + 1)], dropped };
+    const text = body.join('\n');
+    const version = { id: `bible.com:${m[1]}`, name: label, lang: known ? known.lang : (/[\u3040-\u30ff\u4e00-\u9fff]/.test(text) ? 'ja' : 'en'), measured: !!(known && known.measured) };
+    return { route: 'C', ref: { book, ch, from, to }, label, segs: [seg(text, to - from + 1)], dropped, version };
   }
 
   function parseImported(text, books) {
@@ -466,6 +476,72 @@
     if (r) return r;
     if (lines.some((l) => /^\d+[\s.:]*\S/.test(l))) return { route: 'num', ref: null, label: '', segs: [], dropped: [] };
     return { route: 'plain', ref: null, label: '', segs: lines.map((l) => seg(l)), dropped: [] };
+  }
+
+  /* ───── 文字数による割り振り（#587） ─────
+     数え方（拡張機能の計測と同じ規則にする。docs/development/comparison-view-phase-a.md に記載）：
+       1文字ずつ NFKC にしてから、空白（改行を含む）・双方向の制御文字・引用符と括弧（「」『』"“”'‘’()（）[]）を数えない。
+       それ以外（句読点を含む）はコードポイント1つを1と数える。 */
+  const CC_SKIP = /[\s‎‏‪-‮⁦-⁩﻿「」『』"“”'‘’()（）[\]]/u;
+  function countUnits(ch) {
+    let n = 0;
+    for (const c of ch.normalize('NFKC')) if (!CC_SKIP.test(c)) n++;
+    return n;
+  }
+  function countChars(text) {
+    let n = 0;
+    for (const ch of String(text == null ? '' : text)) n += countUnits(ch);
+    return n;
+  }
+  const END_RE = /[。．.!?！？]/;
+  const CLAUSE_RE = /[、，,;；:：]/;
+  const CLOSE_RE = /[」』"”’)）]/;
+  /* 本文を weights（節ごとの重み）の割合で切る。境目は見当の位置の近くの句読点の直後に吸着させる（文末を優先、無ければ読点）。
+     total＝true のときは、本文の文字数が重みの合計とほぼ一致（±max(2, 1%)）するときだけ割る（実測の記録）。
+     window＝見当の位置から探す幅（隣り合う節の短い方の重みに対する割合。最小 minWin 文字）。
+     どこかの境目で句読点が見つからなければ null（無理に割らない）。返すのは本文の断片の配列（weights と同じ数） */
+  function splitByWeights(text, weights, { total = false, window = 0.35, minWin = 4 } = {}) {
+    const raw = String(text == null ? '' : text);
+    const ws = (weights || []).map(Number);
+    if (ws.length < 2 || ws.some((w) => !(w > 0))) return null;
+    const chars = [...raw];
+    const n = countChars(raw);
+    const sum = ws.reduce((a, b) => a + b, 0);
+    if (total && Math.abs(n - sum) > Math.max(2, Math.round(sum * 0.01))) return null;
+    if (n < ws.length * 2) return null;
+    /* 句読点の直後の位置（閉じ括弧が続けばその後ろ）。その位置までに数える文字の数を持つ */
+    const cntBefore = new Array(chars.length + 1).fill(0);
+    for (let i = 0; i < chars.length; i++) cntBefore[i + 1] = cntBefore[i] + countUnits(chars[i]);
+    const cands = [];
+    for (let i = 0; i < chars.length; i++) {
+      const c = chars[i];
+      const end = END_RE.test(c), clause = CLAUSE_RE.test(c);
+      if (!end && !clause) continue;
+      if (c === '.' && chars[i + 1] && !/[\s"”’)）\]]/.test(chars[i + 1])) continue; /* 1.5・a.m. の類は境目にしない */
+      let j = i + 1;
+      while (j < chars.length && CLOSE_RE.test(chars[j])) j++;
+      if (j >= chars.length) continue;
+      cands.push({ at: j, cnt: cntBefore[j], end });
+    }
+    const cuts = [];
+    let acc = 0;
+    let prev = 0;
+    for (let b = 0; b < ws.length - 1; b++) {
+      acc += ws[b];
+      const target = total ? acc : (acc / sum) * n;
+      const win = Math.max(minWin, Math.round(Math.min(ws[b], ws[b + 1]) * (total ? 1 : n / sum) * window));
+      const near = (pred) => cands.filter((x) => pred(x) && x.cnt > prev && Math.abs(x.cnt - target) <= win)
+        .sort((a, c) => Math.abs(a.cnt - target) - Math.abs(c.cnt - target))[0];
+      const pick = near((x) => x.end) || near((x) => !x.end);
+      if (!pick) return null;
+      cuts.push(pick.at);
+      prev = pick.cnt;
+    }
+    const parts = [];
+    let from = 0;
+    for (const c of cuts.concat([chars.length])) { parts.push(chars.slice(from, c).join('').trim()); from = c; }
+    if (parts.some((x) => !x)) return null;
+    return parts;
   }
 
   /* 割り振りの下書き（segs）と開始節から、各かたまりの節（from〜to）を順に数える */
@@ -655,7 +731,7 @@
     parseNa28Loc, na28ForRange,
     authorOfBook, authorSummary, senseByAuthor,
     indexByStrong, senseLabelsOf, coocFor,
-    parseMyText, parseImported, segVerses, resolveBookName,
+    parseMyText, parseImported, segVerses, resolveBookName, countChars, splitByWeights, BIBLECOM_VERSIONS,
     TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
     parseRef, formatRef, verseNumbers, clampRange, shiftRange,
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
