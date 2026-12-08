@@ -177,9 +177,10 @@ create policy pdf_history_own_insert on public.pdf_history for insert to authent
 drop policy if exists pdf_history_own_delete on public.pdf_history;
 create policy pdf_history_own_delete on public.pdf_history for delete to authenticated using (user_id = (select auth.uid()));
 
--- ───────── Storage：PDF 実体（非公開バケツ。自分のフォルダ {user_id}/ の中だけ） ─────────
+-- ───────── Storage：生成した冊子（非公開バケツ。自分のフォルダ {user_id}/ の中だけ） ─────────
+-- #591：/pdf は PDF ファイルを作らない（ブラウザの印刷で PDF にする）ため、保存するのは冊子の印刷用 HTML（text/html）。PDF（application/pdf）も受け付ける。
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('pdf-exports', 'pdf-exports', false, 20971520, array['application/pdf'])
+values ('pdf-exports', 'pdf-exports', false, 20971520, array['application/pdf', 'text/html'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists pdf_exports_own_select on storage.objects;

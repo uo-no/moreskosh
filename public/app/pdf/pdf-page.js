@@ -479,7 +479,7 @@
     if (trial) { // 試用（#480）：分割せず・数えず・続きを読み書きせず、常に全体を印刷する。使い切りの保存状態でも印刷できる
       $('pdf-limit').hidden = true;
       window.__pdfPrint = { trial: true, from: 1, to: cur.info.pages, pages: cur.info.pages, final: true, whole: true, html: cur.html };
-      recordHistory(cur.info.pages);
+      recordHistory(cur.info.pages, cur.html);
       printWhole();
       return;
     }
@@ -501,17 +501,81 @@
     renderQuota();
     if (!dec.final && Q.usedToday(st, day) >= Q.DAILY_PAGES) showCut(Q.TEXT_CUT_A);
     window.__pdfPrint = { from: dec.from, to: dec.to, pages: dec.pages, final: dec.final, whole: dec.whole, clean: dec.clean, resumed: dec.resumed, i0: dec.i0, i1: dec.i1, leaves: cur.info.leaves.length, overrun: !!dec.overrun, html };
-    recordHistory(dec.pages);
+    recordHistory(dec.pages, html);
     if (partial) { printHtml(html, currentTitle); return; }
     printWhole();
   }
 
-  /* アカウント基盤（#580）：保存先が「アカウント」でログイン中のときだけ、生成履歴を記録する（それ以外・失敗時は何もしない） */
-  function recordHistory(pages) {
+  /* アカウント基盤（#580）・保存と再ダウンロード（#591）：ログイン中で保存先が「アカウント」（/pdf の既定）のときだけ、印刷した冊子の
+     印刷用 HTML と生成履歴をアカウントへ保存する。未ログイン・保存先が「この端末」・失敗時は何もしない（印刷は止めない）。
+     保存するのは実際に印刷した HTML（今日の分だけを印刷したときはその分）。再ダウンロード（下の openSaved）は生成ではないので、ここを通らない */
+  function recordHistory(pages, html) {
     if (!window.Account) return;
     const entry = { target_label: currentTitle || document.title, target_url: location.pathname + location.search, pages };
-    window.Account.pdfHistory.recordIfEnabled(entry).catch(() => { /* 記録できなくても印刷は続ける */ });
+    window.Account.pdfHistory.recordIfEnabled(entry, html).then((row) => { if (row) refreshSaved(); }).catch(() => { /* 記録できなくても印刷は続ける */ });
   }
+
+  /* ───────── 保存した冊子（#591）：ログイン中だけ。「開いて印刷」で保存した HTML を取り出し、今の印刷の経路（printHtml）で印刷する ─────────
+     取り出して印刷するだけで、新しい保存も履歴も作らず、1日3ページの枠（pdf_quota_v1・続き）にも触れない。枠の消費は生成の印刷（printBooklet）の時だけ */
+  const savedBox = $('pdf-saved');
+  let savedRows = [];
+  const setSavedMsg = (t) => { const m = $('pdf-saved-msg'); if (m) { m.textContent = t || ''; m.hidden = !t; } };
+  function renderSaved() {
+    const A = window.Account;
+    const st = A && A.user();
+    savedBox.hidden = !st;
+    if (!st) return;
+    const ul = $('pdf-saved-list');
+    ul.textContent = '';
+    const rows = savedRows.filter((r) => A.pdfHistory.isBooklet(r));
+    $('pdf-saved-empty').hidden = rows.length > 0;
+    $('pdf-saved-empty').textContent = A.getSaveTarget('pdf') === 'account'
+      ? 'まだありません。冊子を印刷すると、ここに保存されます。'
+      : '保存先が「この端末」のため、保存していません。保存先を「アカウント」にすると、印刷した冊子がここに残ります。';
+    for (const r of rows) {
+      const li = document.createElement('li');
+      const label = document.createElement('span');
+      label.className = 'lab';
+      const when = new Date(r.created_at).toLocaleString('ja-JP');
+      label.textContent = `${r.target_label}${r.pages ? `（${r.pages}ページ）` : ''}`;
+      const t = document.createElement('time');
+      t.dateTime = r.created_at;
+      t.textContent = when;
+      const open = document.createElement('button');
+      open.type = 'button'; open.className = 'pdf-btn sub'; open.dataset.saved = 'open'; open.textContent = '開いて印刷';
+      open.addEventListener('click', () => openSaved(r, open));
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'pdf-btn sub'; del.dataset.saved = 'delete'; del.textContent = '削除';
+      del.addEventListener('click', () => deleteSaved(r, del));
+      li.append(label, t, open, del);
+      ul.appendChild(li);
+    }
+  }
+  async function refreshSaved() {
+    const A = window.Account;
+    if (!A || !A.user()) { savedRows = []; renderSaved(); return; }
+    try { savedRows = await A.pdfHistory.list(); } catch (_) { return; }  /* 読めなければ今の表示のまま（静寂） */
+    renderSaved();
+  }
+  async function openSaved(row, btn) {
+    btn.disabled = true;
+    setSavedMsg('保存した冊子を開いています…');
+    try {
+      const html = await window.Account.pdfHistory.openBooklet(row);
+      window.__pdfReprint = { id: row.id, bytes: html.length, html };
+      printHtml(html, row.target_label);
+      setSavedMsg('');
+    } catch (_) {
+      setSavedMsg('保存した冊子を開けませんでした。接続を確かめて、もう一度お試しください。');
+    }
+    btn.disabled = false;
+  }
+  async function deleteSaved(row, btn) {
+    if (!window.confirm(`「${row.target_label}」の保存した冊子を、アカウントから削除します。`)) return;
+    btn.disabled = true;
+    try { await window.Account.pdfHistory.remove(row); setSavedMsg(''); await refreshSaved(); } catch (_) { setSavedMsg('削除できませんでした。接続を確かめて、もう一度お試しください。'); btn.disabled = false; }
+  }
+  if (window.Account && savedBox) { window.Account.onChange(() => refreshSaved()); window.Account.init(); }
 
   /* 冊子全体の印刷（プレビューの iframe／Firefox は別ウィンドウ）。通常は一括で収まるときの経路、試用モードは常にこちら */
   function printWhole() {

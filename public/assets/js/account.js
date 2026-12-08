@@ -36,6 +36,7 @@
   const TARGET_KEY = 'acct_save_target_v1';         // { prep: 'device'|'account', pdf: … }
   const SYNC_KEY = 'acct_settings_sync_v1';         // 設定同期：{ [設定キー]: 端末に反映したサーバー側の updated_at }
   const PDF_BUCKET = 'pdf-exports';
+  const BOOKLET_MAX_BYTES = 20 * 1024 * 1024;   /* Storage のバケツの1ファイル上限（DB 側の設定と同じ） */
   const VIEWED_LIMIT = 200;
   const SERVICES = ['prep', 'pdf'];
 
@@ -195,6 +196,9 @@
   /* ───────── 保存先の切り替え（端末内／アカウント） ───────── */
   function getSaveTargetSetting(service) {
     const t = readJson(TARGET_KEY, {});
+    /* /pdf（キュー #591）は、ログイン中は生成した冊子を保存するのが既定（仕様：ログイン中は再ダウンロードできる）。「この端末」を選んだときだけ保存しない。
+       /prep は従来どおり既定が端末内（設定同期のため） */
+    if (service === 'pdf') return t[service] === 'device' ? 'device' : 'account';
     return t[service] === 'account' ? 'account' : 'device';
   }
   function getSaveTarget(service) { return current.user ? getSaveTargetSetting(service) : 'device'; }
@@ -352,11 +356,41 @@
       if (error) throw error;
       return data;
     },
-    /* 保存先が 'account' でログイン中のときだけ記録する。それ以外は何もしない（null） */
-    async recordIfEnabled(entry, file) {
-      if (!current.user || getSaveTarget('pdf') !== 'account') return null;
-      return pdfHistory.add(entry, file);
+    /* 生成した冊子の印刷用 HTML を保存する（キュー #591。/pdf は PDF ファイルを作らず、ブラウザの印刷で PDF にするため、保存するのは HTML）。
+       Storage の {user_id}/{時刻}-{乱数}.html（text/html）＋生成履歴の1行。保存に失敗しても履歴の行は残す（pdf_path なし＝再ダウンロードは出ない）。
+       1ファイルの上限（20MB）を超えるときは保存せず履歴だけ。再ダウンロード（openBooklet）では呼ばない（履歴も保存も増やさない） */
+    async addBooklet(entry, html) {
+      const u = requireUser();
+      const row = pick(entry, ['target_label', 'target_url', 'pages']);
+      if (typeof html === 'string' && html) {
+        const blob = new Blob([html], { type: 'text/html' });
+        if (blob.size <= BOOKLET_MAX_BYTES) {
+          const name = `${u.id}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.html`;
+          const { error: upErr } = await getClient().storage.from(PDF_BUCKET).upload(name, blob, { contentType: 'text/html', upsert: false });
+          if (!upErr) row.pdf_path = name;
+        }
+      }
+      const { data, error } = await getClient().from('pdf_history').insert(row).select(PDF_COLS).single();
+      if (error) {
+        if (row.pdf_path) { try { await getClient().storage.from(PDF_BUCKET).remove([row.pdf_path]); } catch (_) { /* 孤児は退会時にまとめて消える */ } }
+        throw error;
+      }
+      return data;
     },
+    /* 保存先が 'account' でログイン中のときだけ記録する。それ以外は何もしない（null）。html があれば冊子の HTML も保存する */
+    async recordIfEnabled(entry, html) {
+      if (!current.user || getSaveTarget('pdf') !== 'account') return null;
+      return typeof html === 'string' ? pdfHistory.addBooklet(entry, html) : pdfHistory.add(entry);
+    },
+    /* 保存した冊子の印刷用 HTML を取り出す（再ダウンロード。印刷はページ側）。生成ではないので、履歴も無料枠も触らない */
+    async openBooklet(row) {
+      requireUser();
+      if (!row || !row.pdf_path || !/\.html$/.test(row.pdf_path)) throw Object.assign(new Error('保存した冊子がありません'), { code: 'no_booklet' });
+      const { data, error } = await getClient().storage.from(PDF_BUCKET).download(row.pdf_path);
+      if (error) throw error;
+      return data.text();
+    },
+    isBooklet(row) { return !!(row && row.pdf_path && /\.html$/.test(row.pdf_path)); },
     async list() {
       requireUser();
       const { data, error } = await getClient().from('pdf_history').select(PDF_COLS).order('created_at', { ascending: false });

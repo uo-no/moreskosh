@@ -112,6 +112,15 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-about-more a { color: var(--accent); }
 /* アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（面の右上に小さく） */
 .pdf-acct-row { display: flex; justify-content: flex-end; margin: 0 0 var(--space-sm); min-height: 1.5em; }
+/* 保存した冊子（#591） */
+.pdf-saved { margin-top: var(--space-xl); }
+.pdf-saved h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); margin: 0 0 var(--space-sm); }
+.pdf-saved .hint { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-sm); }
+.pdf-saved-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.pdf-saved-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); padding: var(--space-sm) var(--space-md); }
+.pdf-saved-list .lab { flex: 1 1 14em; min-width: 0; overflow-wrap: anywhere; color: var(--text-main); }
+.pdf-saved-list time { font-size: var(--text-caption); color: var(--text-sub); white-space: nowrap; }
+.pdf-saved-list .pdf-btn { padding: var(--space-xs) var(--space-md); font-size: var(--text-caption); }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -157,6 +166,13 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
             </div>
         </section>
     </main>
+    <section class="pdf-saved" id="pdf-saved" aria-labelledby="pdf-saved-h" hidden>
+        <h2 id="pdf-saved-h">保存した冊子</h2>
+        <p class="hint">ログイン中に印刷した冊子は、アカウントに保存されます。「開いて印刷」で、同じ冊子をもう一度、印刷画面から PDF に保存できます（今日の印刷分には数えません）。</p>
+        <p class="pdf-status" id="pdf-saved-msg" role="status" hidden></p>
+        <ul class="pdf-saved-list" id="pdf-saved-list"></ul>
+        <p class="hint" id="pdf-saved-empty" hidden></p>
+    </section>
     <section class="pdf-howto" aria-labelledby="pdf-howto-h">
         <h2 id="pdf-howto-h">使い方</h2>
         <ol class="pdf-steps">

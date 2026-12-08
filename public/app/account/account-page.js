@@ -117,12 +117,18 @@
       const label = document.createElement('span');
       label.textContent = `${when}　${r.target_label}`;
       const a = document.createElement('a');
-      a.href = '#';
-      a.textContent = 'PDF をダウンロード';
-      a.addEventListener('click', async (ev) => {
-        ev.preventDefault();
-        try { location.href = await A.pdfHistory.downloadUrl(r.pdf_path); } catch (e) { msg(errText(e), true); }
-      });
+      if (A.pdfHistory.isBooklet(r)) {
+        /* #591：保存してあるのは冊子の印刷用 HTML。/pdf の「保存した冊子」から開いて印刷（PDF 保存）する */
+        a.href = '/pdf';
+        a.textContent = '/pdf で開いて印刷';
+      } else {
+        a.href = '#';
+        a.textContent = 'PDF をダウンロード';
+        a.addEventListener('click', async (ev) => {
+          ev.preventDefault();
+          try { location.href = await A.pdfHistory.downloadUrl(r.pdf_path); } catch (e) { msg(errText(e), true); }
+        });
+      }
       li.append(label, a);
       ul.appendChild(li);
     }
