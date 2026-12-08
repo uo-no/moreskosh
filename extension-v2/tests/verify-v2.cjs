@@ -1354,6 +1354,52 @@ function morphCopyCheck() {
       await ctx.unroute('https://evil.example/**').catch(() => {});
     }
 
+    /* #585. 取り込み訳名ラベルの短縮（版名だけにする） */
+    {
+      const IF = require('./import-fixtures.cjs');
+      const v2Src = fs.readFileSync(path.join(EXT, 'books.js'), 'utf8') + '\n' + fs.readFileSync(path.join(EXT, 'importer.js'), 'utf8');
+      const sites = { prs: IF.pages.prs, yv: IF.pages.yv, yvJa: IF.extra.yvJa, bg: IF.pages.bg };
+      const got = {};
+      for (const [k, def] of Object.entries(sites)) {
+        const match = (u) => u.href === def.url;
+        await ctx.route(match, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: def.html() }));
+        const pg = await ctx.newPage();
+        await pg.goto(def.url);
+        got[k] = await pg.evaluate((src) => { (0, eval)(src); const I = globalThis.GVA2Import; const res = I.extractRange(I.importSiteOf(location.hostname), { book: 'LUK', chapter: 2 }, 1, 3); return { version: res.version, label: I.importLabel(res), det: I.detectLabel(I.importText(res)) }; }, v2Src);
+        await pg.close();
+        await ctx.unroute(match).catch(() => {});
+      }
+      const want585 = { prs: '新改訳2017', yv: '新共同訳', yvJa: '新共同訳', bg: 'NIV' };
+      check('（#585 仕様1）3サイト（PRS・YouVersion〔英語／日本語タイトル〕・BibleGateway）の取り込みラベルが版名だけになる（「新共同訳 聖書 - 聖書アプリ」→「新共同訳」）',
+        Object.keys(want585).every((k) => got[k].version === want585[k] && got[k].det && got[k].det.name === want585[k] && !/聖書アプリ|Bible App/.test(got[k].label)), JSON.stringify(got));
+
+      const vm = require('vm');
+      const sb = {}; sb.globalThis = sb; vm.createContext(sb);
+      for (const f of ['books.js', 'importer.js', 'transfer.js']) vm.runInContext(fs.readFileSync(path.join(EXT, f), 'utf8'), sb, { filename: f });
+      const I = sb.GVA2Import, T = sb.GVA2Transfer;
+      const sv = I.shortVersionName;
+      const cases = [['新共同訳 聖書 - 聖書アプリ', '新共同訳'], ['新共同訳 Bible - Bible App', '新共同訳'], ['新改訳2017', '新改訳2017'], ['NIV', 'NIV'], ['自分の訳（改訂中）', '自分の訳（改訂中）'], ['聖書 - 聖書アプリ', '聖書']];
+      check('（#585）短縮の規則：サイト名の接尾辞と末尾の「聖書」「Bible」だけを落とし、既に短い名前・利用者の付けた括弧つきの名前は変えない', cases.every(([a, b]) => sv(a) === b), JSON.stringify(cases.map(([a]) => sv(a))));
+
+      const LONG = '新共同訳 聖書 - 聖書アプリ';
+      const stored = { 'LUK.2': { entries: [{ label: LONG, verses: { 1: 'あ', 2: 'い' } }, { label: '新改訳2017', verses: { 1: 'う' } }], set: [LONG, '新改訳2017'] } };
+      const ch = I.chapterOf(stored, 'LUK.2');
+      check('（#585 仕様2）保存済みの長いラベルが短く表示され、節の対応・比較セットの順がそのまま残る', JSON.stringify(ch.set) === JSON.stringify(['新共同訳', '新改訳2017']) && ch.entries[0].label === '新共同訳' && JSON.stringify(ch.entries[0].verses) === JSON.stringify({ 1: 'あ', 2: 'い' }) && JSON.stringify(I.rowsFor(ch).map((r) => r.label)) === JSON.stringify(['新共同訳', '新改訳2017']), JSON.stringify(ch));
+      const both = { 'LUK.2': { entries: [{ label: LONG, verses: { 1: 'あ' } }, { label: '新共同訳', verses: { 1: 'X', 3: 'さ' } }], set: [LONG, '新共同訳'] } };
+      const bc = I.chapterOf(both, 'LUK.2');
+      check('（#585 仕様2）長い形と短い形が両方保存されていても、1つにまとまり（先の節を優先・無い節は補う）、比較セットから外れない', bc.entries.length === 1 && JSON.stringify(bc.entries[0].verses) === JSON.stringify({ 1: 'あ', 3: 'さ' }) && JSON.stringify(bc.set) === JSON.stringify(['新共同訳']), JSON.stringify(bc));
+      // 取り込み・操作で書き戻しても壊れない（短い形で保存され、同じ訳名への再取り込みが同じ訳に入る）
+      const ch2 = I.chapterOf(stored, 'LUK.2');
+      I.addResult(ch2, '新共同訳', [{ v: 3, text: 'え' }]);
+      const back = I.putChapter(stored, 'LUK.2', ch2);
+      const e0 = back['LUK.2'].entries.find((e) => e.label === '新共同訳');
+      check('（#585 仕様2・4）短い訳名で再取り込みすると、保存済みの長い名前の分に節が加わる（別の訳として増えない）。書き戻しは短い形', back['LUK.2'].entries.length === 2 && JSON.stringify(e0 && e0.verses) === JSON.stringify({ 1: 'あ', 2: 'い', 3: 'え' }) && JSON.stringify(back['LUK.2'].set) === JSON.stringify(['新共同訳', '新改訳2017']), JSON.stringify(back));
+      const pl = T.bridgePayload(stored, {}, 'LUK', 2);
+      check('（#585 仕様3）/prep への橋渡しの応答ラベルが短い（entries・set とも）', pl.entries.map((e) => e.label).join() === '新共同訳,新改訳2017' && pl.set.join() === '新共同訳,新改訳2017', JSON.stringify(pl));
+      const cf = T.conflictsOf(stored, { 'LUK.2': { entries: [{ label: LONG, verses: { 1: '違う本文' } }], set: [] } });
+      check('（#585 仕様4）端末間の読み込みでも、長い形と短い形は同じ訳として重なり判定される', cf.length === 1 && cf[0].label === '新共同訳', JSON.stringify(cf));
+    }
+
     const mk = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
     check('bible.com へはリンクを作るだけ：content.js に fetch／XMLHttpRequest／sendBeacon が無い', !/\b(fetch|XMLHttpRequest|sendBeacon)\s*\(/.test(mk), '');
   }

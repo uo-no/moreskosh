@@ -49,6 +49,20 @@
   // 訳名の表示用の整形：先頭の「聖書」と末尾の（略称）を落とす（例「聖書 新改訳2017 (SKY17)」→「新改訳2017」）
   const tidyVersionName = (s) => normSpace(String(s || "").replace(/^\s*聖書\s*/, "").replace(/\s*[（(][^（）()]*[)）]\s*$/, "")) || null;
 
+  /* 訳名の短縮（#585）：表示名は版名だけにする。末尾のサイト名（「- 聖書アプリ」「- Bible App」「| YouVersion」）と、
+     その前の「聖書」「Bible」を落とす。例「新共同訳 聖書 - 聖書アプリ」→「新共同訳」、「新共同訳 Bible - Bible App」→「新共同訳」。
+     保存済みの訳名にも使うので控えめにする：括弧・先頭の「聖書」など、利用者が付けた名前かもしれない部分には触れない
+     （PRS の「聖書 新改訳2017 (SKY17)」の整形は tidyVersionName の担当）。既に短い名前は変えない。落とした結果が空なら元のまま */
+  function shortVersionName(s) {
+    const orig = normSpace(s);
+    if (!orig) return orig;
+    let t = orig;
+    t = t.replace(/\s*[-–—|｜]\s*(?:聖書アプリ|Bible\s*App|YouVersion|ユーバージョン)\s*$/i, "");
+    t = t.replace(/\s+(?:聖書|Bible)\s*$/i, "");
+    t = normSpace(t);
+    return t || orig;
+  }
+
   // オブジェクトを深さ優先でたどり、指定のキーを両方持つ最初の要素を返す（__NEXT_DATA__ 用）
   function findObjWithKeys(o, keys, depth = 0) {
     if (!o || typeof o !== "object" || depth > 12) return null;
@@ -93,7 +107,7 @@
         // URL の訳コードは表示中の訳と一致しないことがあるので使わない。タイトル「ルカによる福音書 2 | 新共同訳 Bible - Bible App」から取る
         const parts = document.title.split("|");
         if (parts.length < 2) return null;
-        return normSpace(parts[1].replace(/\s*-?\s*Bible App\s*$/i, "").replace(/\s*Bible\s*$/i, "").replace(/\s*-?\s*YouVersion\s*$/i, "")) || null;
+        return shortVersionName(parts[1]) || null;
       }
     },
     // BibleGateway：span.text.<書名>-<章>-<節>。見出し（h1–h6）の中の同じ class は除外。番号・脚注・相互参照・字下げを除去
@@ -144,7 +158,7 @@
     } else {
       for (let v = from; v <= to; v++) res.missing.push(v);
     }
-    try { res.version = ex.version(); } catch (e) { res.version = null; }
+    try { res.version = shortVersionName(ex.version()) || null; } catch (e) { res.version = null; }
     if (!res.verses.length) {
       res.error = "この範囲の節を1つも読み取れませんでした（黙って空のまま送ることはしません）。"
         + "ページが読み込み途中か、サイトの表示の構造が変わった可能性があります。ページを再読み込みしてから、もう一度試してください。";
@@ -186,19 +200,26 @@
     if (isObj(o)) for (const [k, t] of Object.entries(o)) if (typeof t === "string" && t !== "") r[k] = t;
     return r;
   }
+  /* 読み出し時に、訳名を短い形にそろえる（#585）。保存データは書き換えない（次に書き戻すときに短い形になる）。
+     短くした結果が同じ訳名になるものは1つにまとめる（節は先のものを優先し、無い節だけ後のもので補う）。比較セットの順・内容は保つ */
   function chapterOf(all, key) {
     const c = isObj(all) ? all[key] : null;
     const entries = [];
-    const seen = new Set();
+    const byLabel = new Map();
     if (isObj(c) && Array.isArray(c.entries)) {
       for (const e of c.entries) {
-        if (!isObj(e) || typeof e.label !== "string" || !e.label || seen.has(e.label)) continue;
-        seen.add(e.label);
-        entries.push({ label: e.label, verses: versesOnly(e.verses) });
+        if (!isObj(e) || typeof e.label !== "string" || !e.label) continue;
+        const label = shortVersionName(e.label);
+        const verses = versesOnly(e.verses);
+        const have = byLabel.get(label);
+        if (have) { for (const [k, t] of Object.entries(verses)) if (!(k in have.verses)) have.verses[k] = t; continue; }
+        const ent = { label, verses };
+        byLabel.set(label, ent);
+        entries.push(ent);
       }
     }
     const set = [];
-    if (isObj(c) && Array.isArray(c.set)) for (const l of c.set) if (typeof l === "string" && l && !set.includes(l)) set.push(l);
+    if (isObj(c) && Array.isArray(c.set)) for (const l of c.set) { const n = typeof l === "string" && l ? shortVersionName(l) : ""; if (n && !set.includes(n)) set.push(n); }
     return { entries, set };
   }
   /* 章の分を書き戻す（本文の無い訳は entries から落とす。比較セットだけの予定は残す） */
@@ -253,7 +274,7 @@
 
   root.GVA2Import = {
     importSiteOf, extractRange, importLabel, importText, IMPORT_SITE_NAME,
-    detectLabel, TEXTS_KEY, chapterOf, putChapter, addResult, setOp, rowsFor, listFor,
+    detectLabel, shortVersionName, TEXTS_KEY, chapterOf, putChapter, addResult, setOp, rowsFor, listFor,
     hashEmail, isOwnerHash,
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
