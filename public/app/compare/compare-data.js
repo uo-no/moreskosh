@@ -303,6 +303,184 @@
     return { byVerse, outOfRange, orphan };
   }
 
+  /* 持ち込みテキストの形の見分け（#575）。貼られた文字列の形から、箇所と節の割り振りの下書きを作る。
+     純関数（DOM なし）。books＝[{ key, name }]（新約の書。name はリーダーの書名＝新改訳の表記）。
+     返す形：{ route, ref, label, segs, dropped }
+       route：'A'（新改訳アプリ型：1節1行＋末尾の参照行＋権利の一文）／'B'（ESV アプリ型：先頭の参照行＋[n] の節番号）／
+              'C'（bible.com の共有：URL で箇所と訳を確定。節の境目は本文に無いので割らない）／
+              'num'（行頭の節番号。#550 の形）／'plain'（印なし。箇所は利用者が指定する）
+       ref：{ book, ch, from, to }（A・B・C で、貼られた文字から確定できたときだけ。それ以外は null）
+       label：訳名の既定値（権利の一文・URL・版の略号から読めたときだけ。読めなければ ''）
+       segs：[{ text, n, gap }]＝本文のかたまりを順に。n＝そのかたまりが占める節の数（合節。1 が既定）、
+             gap＝そのかたまりの前で飛ばす節の数（訳が節を欠いているところ）。節番号はここに持たず、開始節から順に数える（segVerses）
+       dropped：取り込まない行（見出し・参照行・権利の一文・URL）。確認画面で「何を落としたか」を見せるため
+     どの形にも当たらなければ 'plain' で返す。完璧な自動割り振りは目指さない（確認画面で人が直す前提）。
+     本文の中身には手を入れない（前後の空白・囲みの引用符・双方向の制御文字だけ落とす）。 */
+  const BIDI_RE = /[‎‏‪-‮⁦-⁩﻿]/g;
+  const NT_EN = {
+    MAT: ['matthew', 'matt', 'mt'], MRK: ['mark', 'mk'], LUK: ['luke', 'lk'], JHN: ['john', 'jn'], ACT: ['acts'],
+    ROM: ['romans', 'rom'], '1CO': ['1corinthians', '1cor'], '2CO': ['2corinthians', '2cor'], GAL: ['galatians', 'gal'],
+    EPH: ['ephesians', 'eph'], PHP: ['philippians', 'phil'], COL: ['colossians', 'col'],
+    '1TH': ['1thessalonians', '1thess'], '2TH': ['2thessalonians', '2thess'], '1TI': ['1timothy', '1tim'], '2TI': ['2timothy', '2tim'],
+    TIT: ['titus'], PHM: ['philemon', 'phlm'], HEB: ['hebrews', 'heb'], JAS: ['james', 'jas'],
+    '1PE': ['1peter', '1pet'], '2PE': ['2peter', '2pet'], '1JN': ['1john'], '2JN': ['2john'], '3JN': ['3john'], JUD: ['jude'], REV: ['revelation', 'rev'],
+  };
+  /* bible.com の版 ID → 訳名（実物で確かめた2つだけ。他は URL 末尾の訳名を使う） */
+  const BIBLECOM_VERSIONS = { 1820: '口語訳', 1819: '新共同訳' };
+  const normName = (s) => String(s || '').normalize('NFKC').replace(/[\s.]/g, '').toLowerCase();
+  function resolveBookName(name, books) {
+    const n = normName(name);
+    if (!n) return null;
+    for (const b of books || []) {
+      if (normName(b.name) === n || b.key.toLowerCase() === n) return b.key;
+      if ((NT_EN[b.key] || []).includes(n)) return b.key;
+    }
+    return null;
+  }
+  const QUOTE_OPEN = /^["“”「『]/;
+  const QUOTE_CLOSE = /["“”」』]$/;
+  function unquote(lines) {
+    const r = lines.slice();
+    if (r.length && QUOTE_OPEN.test(r[0])) r[0] = r[0].slice(1).trim();
+    if (r.length && QUOTE_CLOSE.test(r[r.length - 1])) r[r.length - 1] = r[r.length - 1].slice(0, -1).trim();
+    return r.filter((l) => l !== '');
+  }
+  const seg = (text, n = 1, gap = 0) => ({ text, n, gap });
+
+  /* 経路A：末尾の「書物名　N章M～K節」（＋その後ろの権利の一文「聖書 新改訳2017©…」） */
+  function routeA(lines, books) {
+    let i = lines.length - 1;
+    const dropped = [];
+    let label = '';
+    if (i >= 0 && /©|\(c\)|（c）/i.test(lines[i])) {
+      const m = lines[i].normalize('NFKC').match(/^聖書\s*(.+?)\s*©/);
+      if (m) label = m[1].trim();
+      dropped.push(lines[i]);
+      i--;
+    }
+    if (i < 1) return null;
+    const m = lines[i].normalize('NFKC').match(/^(.+?)\s*(\d+)章\s*(\d+)(?:\s*[～〜~\-–—ー－]\s*(\d+))?節$/);
+    if (!m) return null;
+    const book = resolveBookName(m[1], books);
+    if (!book) return null;
+    const ch = Number(m[2]);
+    const from = Number(m[3]);
+    const to = m[4] != null ? Number(m[4]) : from;
+    if (!(ch >= 1 && from >= 1 && to >= from)) return null;
+    dropped.unshift(lines[i]);
+    const body = unquote(lines.slice(0, i));
+    if (!body.length) return null;
+    return { route: 'A', ref: { book, ch, from, to }, label, segs: body.map((t) => seg(t)), dropped };
+  }
+
+  /* 経路B：先頭の「Matthew 1:1-3」（後ろに版の略号があればそれを訳名に）＋本文中の [n] */
+  function routeB(lines, books) {
+    const m = lines[0].normalize('NFKC').match(/^((?:[1-3]\s*)?[A-Za-z][A-Za-z .]*?)\s+(\d+):(\d+)(?:\s*[-–—]\s*(\d+))?(?:\s+\(?([A-Z]{2,6})\)?)?$/);
+    if (!m) return null;
+    const book = resolveBookName(m[1], books);
+    if (!book) return null;
+    const rest = lines.slice(1);
+    if (!rest.some((l) => /\[\d+\]/.test(l))) return null;
+    const ch = Number(m[2]);
+    const from = Number(m[3]);
+    const to = m[4] != null ? Number(m[4]) : from;
+    if (!(ch >= 1 && from >= 1 && to >= from)) return null;
+    let label = m[5] || '';
+    const dropped = [lines[0]];
+    /* 末尾の版の表示（「ESV」「(ESV)」「English Standard Version」・© の行）は落とす */
+    while (rest.length && /^\(?[A-Z]{2,6}\)?$|English Standard Version|©|copyright/i.test(rest[rest.length - 1]) && !/\[\d+\]/.test(rest[rest.length - 1])) {
+      const l = rest.pop();
+      const v = l.match(/^\(?([A-Z]{2,6})\)?$/);
+      if (v && !label) label = v[1];
+      else if (/English Standard Version/i.test(l) && !label) label = 'ESV';
+      dropped.unshift(l);
+    }
+    /* 節番号の無い独立した行：最初の [n] より前は見出し。後ろでも、句読点で終わらず次の行が [n] で始まる行は見出しとして落とす。
+       それ以外（詩の行など）は直前の節の続きとして残す */
+    const keep = [];
+    let started = false;
+    rest.forEach((l, k) => {
+      const hasMark = /\[\d+\]/.test(l);
+      if (hasMark) { started = true; keep.push(l); return; }
+      const next = rest[k + 1];
+      const heading = !started || (!/[.,;:!?"'”’)\]]$/.test(l) && next != null && /^\[\d+\]/.test(next));
+      if (heading) dropped.push(l); else keep.push(l);
+    });
+    const joined = keep.join('\n');
+    const parts = [];
+    const re = /\[(\d+)\]\s*/g;
+    let mk;
+    let last = null;
+    while ((mk = re.exec(joined))) {
+      if (last) last.text = joined.slice(last.at, mk.index).trim();
+      last = { v: Number(mk[1]), at: re.lastIndex, text: '' };
+      parts.push(last);
+    }
+    if (last) last.text = joined.slice(last.at).trim();
+    const segs = [];
+    let next = from;
+    for (const p of parts) {
+      if (!p.text) continue;
+      if (p.v < next) { /* 番号が戻る・重なる：前のかたまりにつなぐ（無理に割らない） */
+        if (segs.length) { segs[segs.length - 1].text += '\n' + p.text; continue; }
+      }
+      const gap = Math.max(0, p.v - next);
+      segs.push(seg(p.text, 1, gap));
+      next = Math.max(next, p.v) + 1;
+    }
+    if (!segs.length) return null;
+    return { route: 'B', ref: { book, ch, from, to }, label, segs, dropped };
+  }
+
+  /* 経路C：bible.com の共有（URL の版 ID と箇所コードで確定。本文は割らない） */
+  function routeC(lines, books) {
+    const URL_RE = /https?:\/\/(?:www\.)?bible\.com\/(?:[a-z]{2}(?:-[A-Za-z]{2,4})?\/)?bible\/(\d+)\/([0-9a-z]+)\.(\d+)\.(\d+)(?:-(\d+))?(?:\.([^\s/?#]+))?/i;
+    const ui = lines.findIndex((l) => URL_RE.test(l));
+    if (ui < 0) return null;
+    const m = lines[ui].match(URL_RE);
+    const book = resolveBookName(m[2], books);
+    if (!book) return null;
+    const ch = Number(m[3]);
+    const from = Number(m[4]);
+    const to = m[5] != null ? Number(m[5]) : from;
+    if (!(ch >= 1 && from >= 1 && to >= from)) return null;
+    let tail = '';
+    try { tail = m[6] ? decodeURIComponent(m[6]) : ''; } catch (_) { tail = m[6] || ''; }
+    const label = BIBLECOM_VERSIONS[m[1]] || tail;
+    const dropped = [];
+    const before = lines.slice(0, ui);
+    for (const l of lines.slice(ui)) dropped.push(l);
+    /* URL の直前の、章:節 を含む短い行は参照行（書物名＋箇所＋訳名）なので落とす */
+    while (before.length && /\d+\s*:\s*\d+/.test(before[before.length - 1]) && before[before.length - 1].length <= 60 && !QUOTE_CLOSE.test(before[before.length - 1])) {
+      dropped.unshift(before.pop());
+    }
+    const body = unquote(before);
+    if (!body.length) return null;
+    return { route: 'C', ref: { book, ch, from, to }, label, segs: [seg(body.join('\n'), to - from + 1)], dropped };
+  }
+
+  function parseImported(text, books) {
+    const lines = String(text == null ? '' : text).replace(BIDI_RE, '').replace(/\r\n?/g, '\n').split('\n').map((l) => l.trim()).filter((l) => l !== '');
+    if (!lines.length) return { route: 'plain', ref: null, label: '', segs: [], dropped: [] };
+    const r = routeA(lines, books) || routeB(lines, books) || routeC(lines, books);
+    if (r) return r;
+    if (lines.some((l) => /^\d+[\s.:]*\S/.test(l))) return { route: 'num', ref: null, label: '', segs: [], dropped: [] };
+    return { route: 'plain', ref: null, label: '', segs: lines.map((l) => seg(l)), dropped: [] };
+  }
+
+  /* 割り振りの下書き（segs）と開始節から、各かたまりの節（from〜to）を順に数える */
+  function segVerses(segs, start) {
+    const out = [];
+    let v = Number(start);
+    for (const s of segs || []) {
+      v += Math.max(0, s.gap | 0);
+      const n = Math.max(1, s.n | 0);
+      out.push({ from: v, to: v + n - 1 });
+      v += n;
+    }
+    return out;
+  }
+
   /* 構文パターンの分布（#551）。data＝syntax-patterns.json（scripts/build-syntax-patterns.cjs の生成物。キー＝bible_data の strong）。
      ここは表示用の名前の置き換えと割合の計算だけ（数はデータのまま。評価・解釈の文は作らない）。
      確定層（bible_data の値を数えたもの）と候補層（SyntaxAnalyzer の候補を数えたもの）は、呼び出し側で別のブロックに出す。 */
@@ -477,7 +655,7 @@
     parseNa28Loc, na28ForRange,
     authorOfBook, authorSummary, senseByAuthor,
     indexByStrong, senseLabelsOf, coocFor,
-    parseMyText,
+    parseMyText, parseImported, segVerses, resolveBookName,
     TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
     parseRef, formatRef, verseNumbers, clampRange, shiftRange,
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
