@@ -206,7 +206,9 @@
             d.className = 'gm-dot' + (i === _cur.idx ? ' is-current' : '');
             dots.appendChild(d);
         });
+        /* 最初のページでは「前へ」「最初から」は何も起きないので押せない形にする（隠すとバーが跳ねるため無効化） */
         _el.querySelector('.gm-prev').disabled = _cur.idx === 0;
+        _el.querySelector('.gm-restart').disabled = _cur.idx === 0;
         _el.querySelector('.gm-next').textContent = last ? '閉じる' : '次へ';
         _placeRing();
     }
