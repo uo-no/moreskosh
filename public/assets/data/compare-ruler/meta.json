@@ -1,0 +1,57 @@
+{
+  "purpose": "/prep の比較画面の経路C（bible.com の共有）の割り振り、段階2の物差し（旧約分、キュー #595）。節ごとの文字数だけで、本文は含まない",
+  "rule": "CompareData.countChars（public/app/compare/compare-data.js）：1文字ずつ NFKC にし、空白（改行を含む）・双方向の制御文字・引用符と括弧（「」『』\"“”'‘’()（）[]）を数えない。句読点を含むそれ以外は1文字＝1。正本は docs/development/comparison-view-phase-a.md",
+  "books": [
+    "GEN",
+    "EXO",
+    "LEV",
+    "NUM",
+    "DEU",
+    "JOS",
+    "JDG",
+    "RUT",
+    "1SA",
+    "2SA",
+    "1KI",
+    "2KI",
+    "1CH",
+    "2CH",
+    "EZR",
+    "NEH",
+    "EST",
+    "JOB",
+    "PSA",
+    "PRO",
+    "ECC",
+    "SNG",
+    "ISA",
+    "JER",
+    "LAM",
+    "EZK",
+    "DAN",
+    "HOS",
+    "JOL",
+    "AMO",
+    "OBA",
+    "JON",
+    "MIC",
+    "NAH",
+    "HAB",
+    "ZEP",
+    "HAG",
+    "ZEC",
+    "MAL"
+  ],
+  "sources": {
+    "JA1955": {
+      "from": "public/translations/JA1955（リポジトリ内の口語訳1955。新約の物差しと同じ本文）"
+    },
+    "WEB": {
+      "from": "World English Bible（Public Domain）の USFX。配布元 eBible.org",
+      "obtained": "github.com/seven1m/open-bibles の eng-web.usfx.xml",
+      "commit": "3c3298f0e12b14f279c3080851e07745d8403d0a",
+      "sha256": "5ffa2626f170a109a4a96afc90775c06f0821cb4ba81ed34e63663e085708d68",
+      "note": "本文はリポジトリに入れない。物差し用なので、アプリ収録の WEB 新約（eBible.org engwebp）との句読点などの改訂差は問わない"
+    }
+  }
+}
