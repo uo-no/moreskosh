@@ -26,7 +26,7 @@
 
 | 表 | 中身 | 仕様 |
 |---|---|---|
-| `profiles` | 最終利用日時 `last_active_at` | §4・§7（長期未使用の判定の材料） |
+| `profiles` | 最終利用日時 `last_active_at`・3年無ログイン削除の予告を送った日時 `inactivity_notice_sent_at`（#592） | §4・§7（長期未使用の判定の材料） |
 | `collected_items` | 枠1「集めたもの」：`kind` = `word_card`（見出し語・Strong・語義番号・引用ポインタ。**本文は持てない**＝check 制約）／`memo`／`translation`。箇所（書名・章・節）で束ねる索引 | §5 枠1 |
 | `viewed_items` | 枠2「見たもの」：日時・箇所・語（見出し語＋Strong）・レーンのみ。**update の権限なし**（書き込みさせない）。挿入のたびに新しい200件だけ残す（トリガー） | §5 枠2 |
 | `user_settings` | 設定同期：`(利用者, キー)` に JSON 1つ。資産とは別の表 | §5 設定同期 |
@@ -65,7 +65,7 @@
 
 > 実装からは Publishable key しか使わないため、DB の作成（DDL）や認証の設定はリポジトリ側から実行できない。以下は本人（管理者）が管理画面で行う。
 
-1. **SQL を流す**：SQL Editor に `supabase/migrations/20261208000000_account_base.sql` の全文を貼って実行する（何度実行してもよい）。
+1. **SQL を流す**：SQL Editor に `supabase/migrations/` の各ファイル（`20261208000000_account_base.sql` → `20261208010000_pdf_booklet_html.sql`（#591）→ `20261209000000_inactivity_notice.sql`（#592））の全文を、この順に貼って実行する（どれも何度実行してもよい）。
 2. **URL の設定**（Authentication → URL Configuration）：
    - Site URL：`https://moreskosh.pages.dev`
    - Redirect URLs：`https://moreskosh.pages.dev/**`（プレビュー環境で試すなら、その URL も足す）
@@ -82,13 +82,16 @@
 - DB：素の Postgres（16 で確認）に `supabase/tests/stub-supabase.sql` → マイグレーション → `supabase/tests/account_base_test.sql` の順に `psql -v ON_ERROR_STOP=1` で流す。最後に `ALL PASS`。
   確かめる内容：利用者作成で profiles ができる／語カードは本文を持てない／他人の user_id で書けない／設定は (利用者, キー) で1行／枠2は200件まで・古いものから間引く／枠2は編集できない／Storage は自分のフォルダだけ／他人のデータは見えない／匿名は表も RPC も使えない／PDF が残っていれば退会を止める／退会で預かりデータがすべて消え他の利用者は残る。
   枠2の200件の頭打ち（ちょうど200件までは残る・201件目で最古が消える・500件でも新しい200件・利用者ごと・欄は日時／箇所／語／レーンだけ）は `supabase/tests/viewed_items_test.sql`（#590）が単独で確かめる（同じ手順で、最後に `ALL PASS`）。
+  3年無ログイン削除の予告（#592）は `supabase/tests/inactivity_notice_test.sql`（3つのマイグレーションの後に流す）。
   ※ auth・storage は模擬。実際の Supabase での動作は適用後に確認が要る。
+- 書き出しの Markdown（#592）：`node tests/verify-account-export.cjs`。予告メールの差し込み：`node scripts/render-inactivity-notices.cjs --selftest`。
 - ブラウザ：`node tests/browser/verify-account.cjs`（本番の `_redirects`・`_headers` を再現して配信。Supabase への通信は Playwright で模擬するので、CSP がその接続を許していることも同時に確かめる）。
 
 ## 4. 残り（この基盤の上に乗るもの・本人の作業）
 
 - **保存の上限（提案・未実装）**：#591 の PR で「直近50件、古いものから自動で削除（枠2と同じ方式）」を提案。利用者の承認後に別アクションで実装する。それまでは1ファイル20MB の既存上限だけ。
-- **#591 の適用**：`supabase/migrations/20261208010000_pdf_booklet_html.sql` を Supabase の SQL Editor で1回実行（バケツに `text/html` を許可）。
+- **#591・#592 の適用**：上の「適用手順」1 のとおり、`20261208010000_pdf_booklet_html.sql`（バケツに `text/html` を許可）と `20261209000000_inactivity_notice.sql`（3年無ログインの予告）を SQL Editor で1回ずつ実行。
+- **書き出し・退会・3年無ログイン削除**（#592）：[account-data-lifecycle.md](account-data-lifecycle.md)。予告の自動送信と、実際の削除の実行は未着手（同文書「残り」）。
 - **/prep の枠1・枠2の画面**：枠1「集めたもの」は #589 で済み（[comparison-view-phase-a.md](comparison-view-phase-a.md)「枠1『集めたもの』」。語カードの引用ポインタ `citation` は、辞書 PDF のページ番号のデータが実行時に無いので `null` のまま）。枠2「見たもの」の**記録**は #590 で済み（同じ文書「枠2『見たもの』」）。一覧の表示と枠1へ上げる操作は未着手（FUTURE）。登録必須化は #588 で済み（1.4）。
-- **プライバシーポリシーと利用規約**：下書きの確定と掲載。§7 の削除・長期未使用（3年ログインなし→事前のメール通知のうえ削除できる）の条項を利用規約に入れる。長期未使用の削除そのものの仕組み（定期処理）は今回作っていない（`profiles.last_active_at` は記録している）。
+- **プライバシーポリシーと利用規約**（#593）：下書きの確定と掲載。§7 の削除・長期未使用（3年ログインなし→30日前にメールで予告のうえ削除）の条項を利用規約に入れる。予告の仕組みは #592（account-data-lifecycle.md）。
 - 上の「適用手順」2〜5。

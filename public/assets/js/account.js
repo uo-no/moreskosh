@@ -427,16 +427,18 @@
     return out;
   }
 
-  /* ───────── 書き出し（枠1・設定・生成履歴。読み返せる JSON。PDF 実体は個別にそのままダウンロード） ───────── */
+  /* ───────── 書き出し（#592：自分の持ち物＝枠1・枠2・設定・/pdf の生成履歴のすべて。機械用の控え（JSON）の中身）
+     読み返せる形（Markdown）は画面側（app/account/account-export.js）がこの結果から作る。保存した冊子の HTML 自体は /pdf から開く ───────── */
   async function exportData() {
     const u = requireUser();
-    const [items, sets, pdfs] = await Promise.all([collected.listAll(), settings.listAll(), pdfHistory.list()]);
+    const [items, seen, sets, pdfs] = await Promise.all([collected.listAll(), viewed.list(), settings.listAll(), pdfHistory.list()]);
     return {
       format: 'moreskosh-account-export',
-      version: 1,
+      version: 2,
       exported_at: new Date().toISOString(),
       account: { email: u.email },
       collected: items,
+      viewed: seen,
       settings: sets,
       pdf_history: pdfs,
     };
