@@ -318,8 +318,8 @@
     /* ページ・段をまたいで続く祖先：続きの側は上、続く前の側は下の余白・罫線を消す */
     for (const list of clonesOf.values()) {
       list.forEach(({ clone }, i) => {
-        if (i > 0) { imp(clone, 'margin-top', '0'); imp(clone, 'padding-top', '0'); imp(clone, 'border-top-width', '0'); }
-        if (i < list.length - 1) { imp(clone, 'margin-bottom', '0'); imp(clone, 'padding-bottom', '0'); imp(clone, 'border-bottom-width', '0'); }
+        if (i > 0) { imp(clone, 'margin-top', '0'); imp(clone, 'padding-top', '0'); imp(clone, 'border-top-width', '0'); imp(clone, 'border-top-left-radius', '0'); imp(clone, 'border-top-right-radius', '0'); }
+        if (i < list.length - 1) { imp(clone, 'margin-bottom', '0'); imp(clone, 'padding-bottom', '0'); imp(clone, 'border-bottom-width', '0'); imp(clone, 'border-bottom-left-radius', '0'); imp(clone, 'border-bottom-right-radius', '0'); }
       });
     }
     const st = out.createElement('style');
@@ -365,7 +365,7 @@ main, .ents { -webkit-column-count: auto !important; column-count: auto !importa
       /* 一括生成ではページの先頭にあたる位置：先頭の塊とその祖先の上の余白をゼロにする */
       for (let a = first; a && a !== main && a !== doc.body; a = a.parentElement) imp(a, 'margin-top', '0');
     }
-    for (const a of cut) { imp(a, 'padding-bottom', '0'); imp(a, 'margin-bottom', '0'); imp(a, 'border-bottom', '0'); }
+    for (const a of cut) { imp(a, 'padding-bottom', '0'); imp(a, 'margin-bottom', '0'); imp(a, 'border-bottom', '0'); imp(a, 'border-bottom-left-radius', '0'); imp(a, 'border-bottom-right-radius', '0'); }
     if (!final) { const f = doc.querySelector('footer.cr'); if (f) f.remove(); }
 
     /* 柱：右（ページ番号の手前）に「全体の何ページ目か」、中央に出典の要約（出典欄を載せない冊子のみ） */

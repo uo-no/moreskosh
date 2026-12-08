@@ -234,8 +234,13 @@
      - 対応する日本語のないギリシャ語は落とさず、同じ単位・同じ節の直前の語（無ければ直後の語）と同じ区間の下に、語順の位置に置く（灰色）。
        どちらも無ければ、その節のその単位の末尾に日本語の空いた区間を立てて置く（ほかの区間に寄せると対応を示してしまうため）
      - アラインメントの無い節は口語訳の節本文を1区間（対応なし）とし、口語訳も無ければギリシャ語だけ */
-  const TX_CSS = `.tx { margin: 0 0 2.4mm; padding: 1.6mm 0 0; border-top: 0.6pt solid var(--ink); }
-.ents + .tx { margin-top: 0.8mm; }
+  const TX_CSS = `.tx { margin: 0 0 3mm; }
+.ents + .tx { margin-top: 1.6mm; }
+.tx .ba-h { display: flex; align-items: center; gap: 2.4mm; margin: 0 0 2mm; break-after: avoid; page-break-after: avoid; }
+.tx .ba-h::before { content: ""; width: 1.6mm; height: 5.2mm; background: var(--ink); border-radius: 0.3mm; flex: none; }
+.tx .ba-h h2 { margin: 0; font-size: 10.5pt; font-weight: 700; letter-spacing: 0.08em; font-family: "Noto Serif CJK JP", serif; }
+.tx .ba-h::after { content: ""; flex: 1; border-top: 0.6pt solid var(--ink); }
+.tx .bx { background: #f1f6ee; border-radius: 2.4mm; padding: 3mm 3.6mm 1.6mm; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .tx .vs { break-inside: avoid; page-break-inside: avoid; margin: 0 0 1.2mm; line-height: 1.25; }
 .tx .vn { display: inline-block; vertical-align: top; min-width: 4.4mm; font-size: 7pt; line-height: 1.9; color: var(--accent); font-family: "Noto Serif CJK JP", serif; }
 .tx .sg { display: inline-block; vertical-align: top; margin: 0 1.8mm 0.9mm 0; }
@@ -246,7 +251,7 @@
 .tx .w.na { color: var(--sub); }
 .tx .wn { font-size: 5.2pt; color: var(--accent); vertical-align: 1mm; margin-left: 0.2mm; }
 `;
-  const TX_HOWTO = '本文はギリシャ語の文（句読点の「.」「;」まで）ごとに区切り、その文の本文の後に、その文で初めて出る見出し語の項目を置いています。本文は口語訳（1955）の各部分の下に、アラインメントで対応するギリシャ語（SBLGNT）を置き、ギリシャ語の右の数字は節の中の語順です。対応する日本語のない語は灰色にし、直前の語（節や文の初めでは直後の語）と同じ部分の下に置いています。日本語の一つの部分が二つの文にまたがるときは、その文同士をまとめて一つにしています。';
+  const TX_HOWTO = '本文はギリシャ語の文（句読点の「.」「;」まで）ごとに区切り、その文の本文の後に、その文で初めて出る見出し語の項目を置いています。本文は薄緑の箱に入れ、口語訳（1955）の各部分の下に、アラインメントで対応するギリシャ語（SBLGNT）を置き、ギリシャ語の右の数字は節の中の語順です。対応する日本語のない語は灰色にし、直前の語（節や文の初めでは直後の語）と同じ部分の下に置いています。日本語の一つの部分が二つの文にまたがるときは、その文同士をまとめて一つにしています。';
   const CREDIT_JA = '日本語本文：『聖書 口語訳』（日本聖書協会、1955年）。ギリシャ語本文との対応づけ（アラインメント）は本プロジェクト作成';
   const SENT_END = /[.;;]/;
 
@@ -347,7 +352,9 @@
       }
       if (us.length) carry = us[us.length - 1];
     }
-    return { units: rowsByUnit.map((rows) => `<section class="tx">\n${rows.join('\n')}\n</section>`), unitOfGi };
+    /* #579：本文エリア。文ごとの本文ブロックを薄緑の角丸の箱（.bx）に入れる。見出し「聖書本文」は最初の箱の直前だけ（本人決定 2026-12-08）。
+       見出しは section.tx の中（箱の外）に置く：続き方式（page-split.build）が section ごと外せるようにするため */
+    return { units: rowsByUnit.map((rows, u) => `<section class="tx">\n${u === 0 ? '<div class="ba-h"><h2>聖書本文</h2></div>\n' : ''}<div class="bx">\n${rows.join('\n')}\n</div>\n</section>`), unitOfGi };
   }
 
   /* 本文ブロックと項目を交互に並べた main の中身。list：見出し語の項目（初出順）。entryHtml(e) → 項目の HTML。
