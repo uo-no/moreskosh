@@ -11,10 +11,11 @@
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
 <style>
-/* アカウント設定の最小画面（キュー #580）：ログイン／ログアウト・書き出し・退会の入口だけ。色・余白・角丸は tokens.css のトークンのみ。 */
+/* 上のバーの中身はカラム幅（340px）にそろえる＝見出しの左端と「← 戻る」の右端がカラムの両端（#598）。ボタンはピル形（--radius-pill）。
+   アカウント設定の最小画面（キュー #580）：ログイン／ログアウト・書き出し・退会の入口だけ。色・余白・角丸は tokens.css のトークンのみ。 */
 body { background: var(--bg); font-family: var(--font-ui); color: var(--text-main); }
 .acct-top { border-bottom: 1px solid var(--border-soft); }
-.acct-top .in { max-width: 640px; margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
+.acct-top .in { box-sizing: border-box; max-width: calc(340px + 2 * var(--space-md)); margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
 .acct-top h1 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0; }
 .acct-top a { color: var(--accent); text-decoration: none; font-size: var(--text-caption); }
 .acct-page { max-width: 640px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
@@ -23,7 +24,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .acct-card p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; text-align: center; margin: 0 0 var(--space-md); }
 .acct-row { display: flex; flex-direction: column; gap: var(--space-sm); align-items: stretch; }
 .acct-row .acct-btn { width: 100%; box-sizing: border-box; min-height: 44px; text-align: center; }
-.acct-btn { font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); cursor: pointer; }
+.acct-btn { font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-pill); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); cursor: pointer; }
 .acct-btn.sub { background: var(--bg-card); color: var(--accent); }
 .acct-btn.danger { border-color: var(--color-negative); background: var(--bg-card); color: var(--color-negative); }
 .acct-btn.danger.go { background: var(--color-negative); color: var(--bg-card); }
