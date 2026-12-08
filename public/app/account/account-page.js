@@ -1,0 +1,142 @@
+/**
+ * account-page.js — アカウント設定の最小画面（/account、キュー #580）
+ *
+ * 置くもの：ログイン（Google／メールリンク）、ログアウト（この端末／全端末）、書き出し（JSON＋保存した PDF）、退会（確認1段）。
+ * 認証・保存の処理はすべて /assets/js/account.js（window.Account）に任せ、この画面は表示と操作の受け付けだけを持つ。
+ */
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const A = window.Account;
+
+  /* 戻り先：?return=/pdf?url=… のような同じサイト内のパスだけを受け付ける */
+  function returnPath() {
+    const r = new URLSearchParams(location.search).get('return');
+    if (!r || !/^\/(?!\/)/.test(r) || /^\/account(\/|\?|$)/.test(r)) return null;
+    return r;
+  }
+  const back = returnPath();
+  if (back) $('acct-back').href = back;
+  /* ログイン後の戻り先：戻り先があればそこへ、無ければこの画面へ */
+  const afterLogin = back ? location.origin + back : location.origin + '/account';
+
+  function msg(text, isErr) {
+    const m = $('acct-msg');
+    m.textContent = text || '';
+    m.classList.toggle('err', !!isErr);
+    m.hidden = !text;
+  }
+  function errText(e) {
+    const code = (e && (e.code || e.error_code)) || '';
+    if (code === 'invalid_email') return 'メールアドレスの形が正しくありません。';
+    if (code === 'over_email_send_rate_limit' || (e && e.status === 429)) return '送信が続いたため、しばらく時間をおいてからお試しください。';
+    if (code === 'otp_expired') return 'ログイン用のリンクの期限が切れているか、すでに使われています。もう一度リンクを送ってください。';
+    return 'うまくいきませんでした。時間をおいてもう一度お試しください。';
+  }
+  function busy(btn, on) { if (btn) btn.disabled = !!on; }
+
+  function show(st) {
+    $('acct-loading').hidden = true;
+    const signedIn = !!(st && st.user);
+    $('acct-signin').hidden = signedIn;
+    $('acct-in').hidden = !signedIn;
+    if (signedIn) {
+      const via = (st.user.providers || []).map((p) => (p === 'google' ? 'Google' : p === 'email' ? 'メールリンク' : p)).join('・');
+      $('acct-who').textContent = st.user.email + (via ? `（${via}）` : '');
+      loadPdfs();
+    } else {
+      $('acct-confirm').hidden = true;
+    }
+  }
+
+  /* ───────── ログイン ───────── */
+  $('acct-google').addEventListener('click', async (ev) => {
+    busy(ev.currentTarget, true);
+    try { await A.signInWithGoogle(afterLogin); } catch (e) { msg(errText(e), true); busy(ev.currentTarget, false); }
+  });
+  $('acct-email-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const btn = $('acct-email-go');
+    busy(btn, true);
+    try {
+      await A.signInWithEmail($('acct-email').value, afterLogin);
+      msg('ログイン用のリンクを送りました。メールを開いてリンクを押してください（15分間・1回だけ有効）。');
+    } catch (e) { msg(errText(e), true); }
+    busy(btn, false);
+  });
+
+  /* ───────── ログアウト ───────── */
+  $('acct-out-local').addEventListener('click', async (ev) => {
+    busy(ev.currentTarget, true);
+    try { await A.signOut('local'); msg('この端末でログアウトしました。'); } catch (e) { msg(errText(e), true); }
+    busy(ev.currentTarget, false);
+  });
+  $('acct-out-global').addEventListener('click', async (ev) => {
+    busy(ev.currentTarget, true);
+    try { await A.signOut('global'); msg('すべての端末でログアウトしました。'); } catch (e) { msg(errText(e), true); }
+    busy(ev.currentTarget, false);
+  });
+
+  /* ───────── 書き出し ───────── */
+  function download(name, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  $('acct-export').addEventListener('click', async (ev) => {
+    busy(ev.currentTarget, true);
+    try {
+      const data = await A.exportData();
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      download(`moreskosh-account-${stamp}.json`, JSON.stringify(data, null, 2));
+    } catch (e) { msg(errText(e), true); }
+    busy(ev.currentTarget, false);
+  });
+  async function loadPdfs() {
+    const ul = $('acct-pdfs');
+    ul.textContent = '';
+    ul.hidden = true;
+    let rows;
+    try { rows = await A.pdfHistory.list(); } catch (_) { return; }
+    const withFile = rows.filter((r) => r.pdf_path);
+    if (!withFile.length) return;
+    for (const r of withFile) {
+      const li = document.createElement('li');
+      const when = new Date(r.created_at).toLocaleString('ja-JP');
+      const label = document.createElement('span');
+      label.textContent = `${when}　${r.target_label}`;
+      const a = document.createElement('a');
+      a.href = '#';
+      a.textContent = 'PDF をダウンロード';
+      a.addEventListener('click', async (ev) => {
+        ev.preventDefault();
+        try { location.href = await A.pdfHistory.downloadUrl(r.pdf_path); } catch (e) { msg(errText(e), true); }
+      });
+      li.append(label, a);
+      ul.appendChild(li);
+    }
+    ul.hidden = false;
+  }
+
+  /* ───────── 退会（確認1段） ───────── */
+  $('acct-delete').addEventListener('click', () => { $('acct-confirm').hidden = false; $('acct-delete-go').focus(); });
+  $('acct-delete-cancel').addEventListener('click', () => { $('acct-confirm').hidden = true; });
+  $('acct-delete-go').addEventListener('click', async (ev) => {
+    busy(ev.currentTarget, true);
+    try { await A.deleteAccount(); msg('退会しました。アカウントと預かったデータをすべて削除しました。'); } catch (e) { msg(errText(e), true); }
+    busy(ev.currentTarget, false);
+  });
+
+  /* ───────── 起動 ───────── */
+  if (!A) { msg('アカウントの機能を読み込めませんでした。', true); return; }
+  A.init().then((st) => {
+    const err = A.takeAuthError();
+    if (err) msg(errText({ code: err.code }), true);
+    else if (A.takeIdleExpiredNotice()) msg('30日間お使いがなかったため、ログアウトしました。もう一度ログインしてください。');
+    show(st);
+    A.onChange(show);
+  });
+})();

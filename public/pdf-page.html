@@ -110,6 +110,8 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-choice .n { font-family: inherit; font-size: var(--text-caption); color: var(--text-sub); margin-left: var(--space-xs); }
 .pdf-about .pdf-about-more { margin-top: var(--space-sm); }
 .pdf-about-more a { color: var(--accent); }
+/* アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（面の右上に小さく） */
+.pdf-acct-row { display: flex; justify-content: flex-end; margin: 0 0 var(--space-sm); min-height: 1.5em; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -131,6 +133,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
         </div>
     </div>
     <p class="pdf-intro">聖書の箇所や単語、URLを入力するだけで、その箇所に登場する語をまとめた辞書をPDFにできます。<span class="pdf-limit-note">必要な分だけを取り出して使う形にしています。印刷は1日3ページまでです。</span></p>
+    <div class="pdf-acct-row"><span data-account-badge></span></div>
     <main class="pdf-surface">
         <section class="pdf-in">
             <form class="pdf-form" id="pdf-form" autocomplete="off">
@@ -175,6 +178,9 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 <script src="/app/pdf/pdf-request.js"></script>
 <script src="/app/pdf/pdf-quota.js"></script>
 <script src="/app/pdf/page-split.js"></script>
+<script src="/assets/vendor/supabase/supabase.js"></script>
+<script src="/assets/js/account.js"></script>
+<script src="/assets/js/account-badge.js"></script>
 <script src="/app/pdf/pdf-page.js"></script>
 </body>
 </html>

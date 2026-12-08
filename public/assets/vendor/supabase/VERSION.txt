@@ -1,0 +1,3 @@
+@supabase/supabase-js 2.120.0（npm 配布物の dist/umd/supabase.js をそのまま配置。改変なし）
+ライセンス：MIT（同じフォルダの LICENSE）
+入手：npm pack @supabase/supabase-js@2.120.0（2026-12-08、キュー #580）

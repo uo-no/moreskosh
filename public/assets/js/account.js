@@ -1,0 +1,422 @@
+/**
+ * account.js — サイト共通のアカウント基盤（キュー #580）。window.Account を公開する。
+ *
+ * 方式：Supabase（Auth＋Postgres＋Storage）。認証・保存は自前で作らない。ブラウザに置くのは Project URL と
+ *   Publishable key（公開キー）だけで、読み書きできる範囲は DB 側の RLS（supabase/migrations/…_account_base.sql）が決める。
+ *   Secret key は使わない。
+ * 依存：/assets/vendor/supabase/supabase.js（window.supabase）を先に読み込むこと。
+ *
+ * ログイン方式は2つだけ（パスワード方式は作らない）：
+ *   - Google ログイン（主）            signInWithGoogle()
+ *   - メールリンク（受け皿・15分・1回限り）signInWithEmail(address)  ※有効期限は Supabase 側の設定（docs/development/account-base.md）
+ *   同じ検証済みアドレスなら、どちらで入っても同一アカウント（Supabase の自動リンク）。
+ *
+ * セッション：無活動30日で切る。Supabase の無活動上限は Pro 機能のため、この端末の最終利用日時（localStorage）で判定し、
+ *   30日を超えていたら次回の起動時にこの端末だけログアウトする。使っている限りは切れない。絶対期限は付けない。
+ *   最終利用日時はサーバー（profiles.last_active_at）にも1日1回まで記録する（長期未使用の扱いの材料）。
+ * ログアウト：signOut('local')＝この端末、signOut('global')＝全端末。
+ *
+ * 保存先の切り替え（サービスごと。既定は端末内）：getSaveTarget(service) / setSaveTarget(service, 'device'|'account')。
+ *   ログインしていなければ実効値は常に 'device'。
+ *
+ * 失敗の扱い：ネットワーク・未設定などで失敗しても画面を落とさない（各関数は reject するが、呼び出し側は静かに端末内へ落とせる）。
+ */
+(function () {
+  'use strict';
+
+  const CONFIG = {
+    url: 'https://qtybsbykpkdkpbfvxnwa.supabase.co',
+    publishableKey: 'sb_publishable_EBJgv4wDXdGifZ8JH_o7CA_hxpISl67',
+  };
+  const IDLE_LIMIT_MS = 30 * 24 * 60 * 60 * 1000;  // 無活動30日
+  const TOUCH_INTERVAL_MS = 24 * 60 * 60 * 1000;   // サーバーへの最終利用日時の記録は1日1回まで
+  const LAST_USED_KEY = 'acct_last_used_v1';        // この端末の最終利用日時（ms）
+  const LAST_TOUCH_KEY = 'acct_last_touch_v1';      // サーバーへ記録した日時（ms）
+  const EXPIRED_KEY = 'acct_idle_expired_v1';       // 無活動で切ったことの記録（次の画面で一度だけ知らせる）
+  const TARGET_KEY = 'acct_save_target_v1';         // { prep: 'device'|'account', pdf: … }
+  const SYNC_KEY = 'acct_settings_sync_v1';         // 設定同期：{ [設定キー]: 端末に反映したサーバー側の updated_at }
+  const PDF_BUCKET = 'pdf-exports';
+  const VIEWED_LIMIT = 200;
+  const SERVICES = ['prep', 'pdf'];
+
+  /* localStorage が使えない環境（プライベートモード等）でも落とさない */
+  const ls = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } },
+    del(k) { try { localStorage.removeItem(k); } catch (_) { /* noop */ } },
+  };
+  const readJson = (k, d) => { try { const v = JSON.parse(ls.get(k) || 'null'); return v && typeof v === 'object' ? v : d; } catch (_) { return d; } };
+
+  let client = null;
+  function getClient() {
+    if (client) return client;
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') throw new Error('account: supabase-js が読み込まれていません');
+    client = window.supabase.createClient(CONFIG.url, CONFIG.publishableKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' },
+    });
+    return client;
+  }
+
+  /* ───────── 状態の購読 ───────── */
+  const listeners = new Set();
+  let current = { ready: false, user: null };
+  function emit() { for (const fn of listeners) { try { fn(current); } catch (_) { /* noop */ } } }
+  function onChange(fn) { listeners.add(fn); if (current.ready) { try { fn(current); } catch (_) { /* noop */ } } return () => listeners.delete(fn); }
+  function setUser(user) {
+    const u = user ? { id: user.id, email: user.email || '', providers: (user.app_metadata && user.app_metadata.providers) || [] } : null;
+    const changed = !current.ready || (current.user && current.user.id) !== (u && u.id);
+    current = { ready: true, user: u };
+    if (changed) emit();
+  }
+
+  /* ───────── 無活動30日の判定（端末ごと） ───────── */
+  function isIdleExpired(now, lastUsed) {
+    return Number.isFinite(lastUsed) && lastUsed > 0 && now - lastUsed > IDLE_LIMIT_MS;
+  }
+  function markUsed(now) { ls.set(LAST_USED_KEY, String(now)); }
+  async function touchServer(now) {
+    const last = Number(ls.get(LAST_TOUCH_KEY));
+    if (Number.isFinite(last) && now - last < TOUCH_INTERVAL_MS) return;
+    const { error } = await getClient().rpc('touch_last_active');
+    if (!error) ls.set(LAST_TOUCH_KEY, String(now));
+  }
+
+  /* URL に残ったログインの情報（#access_token=… や ?error=…）を履歴から取り除く */
+  function cleanAuthParams() {
+    try {
+      const u = new URL(location.href);
+      let dirty = false;
+      if (/(^|&)(access_token|refresh_token|error|error_code|error_description|type|expires_in|expires_at|token_type|provider_token)=/.test(u.hash.slice(1))) { u.hash = ''; dirty = true; }
+      for (const k of ['code', 'error', 'error_code', 'error_description']) if (u.searchParams.has(k)) { u.searchParams.delete(k); dirty = true; }
+      if (dirty) history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    } catch (_) { /* noop */ }
+  }
+  /* ログイン失敗の理由（リンク切れ等）を URL から拾う。cleanAuthParams の前に読む */
+  function readAuthError() {
+    try {
+      const h = new URLSearchParams(location.hash.slice(1));
+      const q = new URLSearchParams(location.search);
+      const code = h.get('error_code') || q.get('error_code') || h.get('error') || q.get('error');
+      const desc = h.get('error_description') || q.get('error_description');
+      return code ? { code, description: desc || '' } : null;
+    } catch (_) { return null; }
+  }
+
+  let readyPromise = null;
+  let lastAuthError = null;
+  /* 起動：セッションの復元・URL からのログイン完了・無活動30日の判定。何度呼んでも1回だけ動く */
+  function init() {
+    if (readyPromise) return readyPromise;
+    readyPromise = (async () => {
+      lastAuthError = readAuthError();
+      let sb;
+      try { sb = getClient(); } catch (e) { setUser(null); return current; }
+      let session = null;
+      try { ({ data: { session } } = await sb.auth.getSession()); } catch (_) { session = null; }
+      cleanAuthParams();
+      const now = Date.now();
+      if (session) {
+        const lastUsed = Number(ls.get(LAST_USED_KEY));
+        if (isIdleExpired(now, lastUsed)) {
+          try { await sb.auth.signOut({ scope: 'local' }); } catch (_) { /* noop */ }
+          ls.del(LAST_USED_KEY);
+          ls.set(EXPIRED_KEY, '1');
+          session = null;
+        } else {
+          markUsed(now);
+          touchServer(now).catch(() => { /* 記録できなくても続ける */ });
+        }
+      }
+      setUser(session ? session.user : null);
+      sb.auth.onAuthStateChange((event, s) => {
+        if (s && s.user) { markUsed(Date.now()); ls.del(EXPIRED_KEY); }
+        setUser(s ? s.user : null);
+      });
+      /* 使っている間は最終利用日時を進める（画面に戻ったとき） */
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && current.user) markUsed(Date.now()); });
+      return current;
+    })();
+    return readyPromise;
+  }
+
+  /* 無活動で切った直後か（一度読むと消える） */
+  function takeIdleExpiredNotice() { const v = ls.get(EXPIRED_KEY) === '1'; if (v) ls.del(EXPIRED_KEY); return v; }
+  function takeAuthError() { const e = lastAuthError; lastAuthError = null; return e; }
+
+  /* ───────── ログイン／ログアウト ───────── */
+  function returnUrl(to) {
+    const u = new URL(to || location.href, location.origin);
+    if (u.origin !== location.origin) return location.origin + '/account';
+    u.hash = '';
+    return u.toString();
+  }
+  async function signInWithGoogle(redirectTo) {
+    const { error } = await getClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl(redirectTo) } });
+    if (error) throw error;
+  }
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  async function signInWithEmail(address, redirectTo) {
+    const email = String(address || '').trim();
+    if (!EMAIL_RE.test(email)) throw Object.assign(new Error('メールアドレスの形が正しくありません'), { code: 'invalid_email' });
+    const { error } = await getClient().auth.signInWithOtp({ email, options: { emailRedirectTo: returnUrl(redirectTo), shouldCreateUser: true } });
+    if (error) throw error;
+  }
+  /* scope：'local'＝この端末だけ／'global'＝全端末（他の端末のログインもすべて無効にする） */
+  async function signOut(scope) {
+    const s = scope === 'global' ? 'global' : 'local';
+    const { error } = await getClient().auth.signOut({ scope: s });
+    ls.del(LAST_USED_KEY);
+    ls.del(LAST_TOUCH_KEY);
+    ls.del(SYNC_KEY);
+    if (error && s === 'global') throw error;
+    setUser(null);
+  }
+  function user() { return current.user; }
+  function requireUser() { if (!current.user) throw Object.assign(new Error('ログインしていません'), { code: 'not_signed_in' }); return current.user; }
+
+  /* ───────── 保存先の切り替え（端末内／アカウント） ───────── */
+  function getSaveTargetSetting(service) {
+    const t = readJson(TARGET_KEY, {});
+    return t[service] === 'account' ? 'account' : 'device';
+  }
+  function getSaveTarget(service) { return current.user ? getSaveTargetSetting(service) : 'device'; }
+  function setSaveTarget(service, target) {
+    if (!SERVICES.includes(service)) throw new Error('account: 未知のサービス ' + service);
+    const t = readJson(TARGET_KEY, {});
+    t[service] = target === 'account' ? 'account' : 'device';
+    ls.set(TARGET_KEY, JSON.stringify(t));
+    emit();
+  }
+
+  /* ───────── 枠1「集めたもの」 ───────── */
+  const COLLECTED_COLS = 'id,kind,book,chapter,verse,verse_end,lemma,strong,sense_no,citation,body,created_at,updated_at';
+  const collected = {
+    async listByPlace(book, chapter, verse) {
+      requireUser();
+      let q = getClient().from('collected_items').select(COLLECTED_COLS).eq('book', book).eq('chapter', chapter);
+      if (verse != null) q = q.eq('verse', verse);
+      const { data, error } = await q.order('verse').order('created_at');
+      if (error) throw error;
+      return data;
+    },
+    async listAll() {
+      requireUser();
+      const { data, error } = await getClient().from('collected_items').select(COLLECTED_COLS).order('book').order('chapter').order('verse').order('created_at');
+      if (error) throw error;
+      return data;
+    },
+    /* item：{ kind:'word_card', book, chapter, verse, lemma, strong, sense_no, citation } ／ { kind:'memo'|'translation', book, chapter, verse, body } */
+    async add(item) {
+      requireUser();
+      const row = pick(item, ['kind', 'book', 'chapter', 'verse', 'verse_end', 'lemma', 'strong', 'sense_no', 'citation', 'body']);
+      const { data, error } = await getClient().from('collected_items').insert(row).select(COLLECTED_COLS).single();
+      if (error) throw error;
+      return data;
+    },
+    async update(id, patch) {
+      requireUser();
+      const { data, error } = await getClient().from('collected_items').update(pick(patch, ['body', 'sense_no', 'citation', 'verse_end'])).eq('id', id).select(COLLECTED_COLS).single();
+      if (error) throw error;
+      return data;
+    },
+    async remove(id) {
+      requireUser();
+      const { error } = await getClient().from('collected_items').delete().eq('id', id);
+      if (error) throw error;
+    },
+  };
+
+  /* ───────── 枠2「見たもの」（書き込み＝編集はさせない。記録・一覧・枠1へ上げる・削除だけ） ───────── */
+  const VIEWED_COLS = 'id,viewed_at,book,chapter,verse,lemma,strong,lane';
+  const viewed = {
+    LIMIT: VIEWED_LIMIT,
+    async record(v) {
+      requireUser();
+      const { error } = await getClient().from('viewed_items').insert(pick(v, ['book', 'chapter', 'verse', 'lemma', 'strong', 'lane']));
+      if (error) throw error;
+    },
+    async list() {
+      requireUser();
+      const { data, error } = await getClient().from('viewed_items').select(VIEWED_COLS).order('viewed_at', { ascending: false }).order('id', { ascending: false }).limit(VIEWED_LIMIT);
+      if (error) throw error;
+      return data;
+    },
+    /* ワンタップで枠1へ上げる：語があれば語カード（語義番号・引用は後から枠1側で足す） */
+    async promote(v) {
+      if (!v || !v.lemma) throw Object.assign(new Error('語のない記録は語カードにできません'), { code: 'no_lemma' });
+      return collected.add({ kind: 'word_card', book: v.book, chapter: v.chapter, verse: v.verse, lemma: v.lemma, strong: v.strong || null });
+    },
+    async remove(id) {
+      requireUser();
+      const { error } = await getClient().from('viewed_items').delete().eq('id', id);
+      if (error) throw error;
+    },
+  };
+
+  /* ───────── 設定同期（資産とは別枠） ───────── */
+  const SETTING_KEY_RE = /^[a-z0-9_.-]{1,64}$/;
+  const settings = {
+    async get(key) {
+      requireUser();
+      const { data, error } = await getClient().from('user_settings').select('key,value,updated_at').eq('key', key).maybeSingle();
+      if (error) throw error;
+      return data; // { key, value, updated_at } | null
+    },
+    async put(key, value) {
+      requireUser();
+      if (!SETTING_KEY_RE.test(key)) throw new Error('account: 設定キーの形が正しくありません');
+      const { data, error } = await getClient().from('user_settings').upsert({ key, value }, { onConflict: 'user_id,key' }).select('key,updated_at').single();
+      if (error) throw error;
+      const s = readJson(SYNC_KEY, {}); s[key] = data.updated_at; ls.set(SYNC_KEY, JSON.stringify(s));
+      return data;
+    },
+    async listAll() {
+      requireUser();
+      const { data, error } = await getClient().from('user_settings').select('key,value,updated_at').order('key');
+      if (error) throw error;
+      return data;
+    },
+  };
+
+  /*
+   * 端末内の設定（localStorage の1キー）をアカウントの設定と結ぶ。保存先が 'account' のときだけ動く。
+   *   - 起動時：サーバー側が、この端末で最後に反映した版より新しく、内容が違えば、端末内へ書き込んで onRemoteApplied() を呼ぶ
+   *     （画面は起動時に端末内の設定を読む作りなので、呼び出し側は再読み込みなどで反映する）。
+   *     サーバーに無ければ端末内の設定を上げる。
+   *   - 変更時：push(storageKey) を呼ぶと、少し待ってからサーバーへ上げる（連続した変更はまとめる）。
+   */
+  const linked = new Map();
+  function linkLocalSetting(opt) {
+    const o = Object.assign({ delayMs: 1500 }, opt);
+    linked.set(o.storageKey, o);
+    onChange(async (st) => {
+      if (!st.user || getSaveTarget(o.service) !== 'account') return;
+      try {
+        const remote = await settings.get(o.settingKey);
+        const localRaw = ls.get(o.storageKey);
+        if (!remote) { if (localRaw) await settings.put(o.settingKey, JSON.parse(localRaw)); return; }
+        const seen = readJson(SYNC_KEY, {})[o.settingKey];
+        const remoteRaw = JSON.stringify(remote.value);
+        if (remote.updated_at !== seen) {
+          const s = readJson(SYNC_KEY, {}); s[o.settingKey] = remote.updated_at; ls.set(SYNC_KEY, JSON.stringify(s));
+          if (remoteRaw !== localRaw) { ls.set(o.storageKey, remoteRaw); if (typeof o.onRemoteApplied === 'function') o.onRemoteApplied(remote.value); }
+        }
+      } catch (_) { /* 同期できなくても端末内の設定で続ける（静寂） */ }
+    });
+  }
+  const pushTimers = new Map();
+  function notifyLocalChange(storageKey) {
+    const o = linked.get(storageKey);
+    if (!o || !current.user || getSaveTarget(o.service) !== 'account') return;
+    clearTimeout(pushTimers.get(storageKey));
+    pushTimers.set(storageKey, setTimeout(() => {
+      const raw = ls.get(storageKey);
+      if (!raw) return;
+      let v; try { v = JSON.parse(raw); } catch (_) { return; }
+      settings.put(o.settingKey, v).catch(() => { /* 次の変更で再送 */ });
+    }, o.delayMs));
+  }
+
+  /* ───────── /pdf 生成履歴＋PDF 実体（Storage） ───────── */
+  const PDF_COLS = 'id,created_at,target_label,target_url,pages,pdf_path';
+  const pdfHistory = {
+    /* entry：{ target_label, target_url, pages }、file：PDF の Blob（任意。あれば Storage の {user_id}/{id}.pdf に置く） */
+    async add(entry, file) {
+      const u = requireUser();
+      const row = pick(entry, ['target_label', 'target_url', 'pages']);
+      if (file) {
+        const name = `${u.id}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.pdf`;
+        const { error: upErr } = await getClient().storage.from(PDF_BUCKET).upload(name, file, { contentType: 'application/pdf', upsert: false });
+        if (upErr) throw upErr;
+        row.pdf_path = name;
+      }
+      const { data, error } = await getClient().from('pdf_history').insert(row).select(PDF_COLS).single();
+      if (error) throw error;
+      return data;
+    },
+    /* 保存先が 'account' でログイン中のときだけ記録する。それ以外は何もしない（null） */
+    async recordIfEnabled(entry, file) {
+      if (!current.user || getSaveTarget('pdf') !== 'account') return null;
+      return pdfHistory.add(entry, file);
+    },
+    async list() {
+      requireUser();
+      const { data, error } = await getClient().from('pdf_history').select(PDF_COLS).order('created_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    /* 生成済み PDF の再ダウンロード用の一時 URL（既定10分） */
+    async downloadUrl(pdfPath, seconds) {
+      requireUser();
+      const { data, error } = await getClient().storage.from(PDF_BUCKET).createSignedUrl(pdfPath, seconds || 600, { download: true });
+      if (error) throw error;
+      return data.signedUrl;
+    },
+    async remove(row) {
+      requireUser();
+      if (row.pdf_path) {
+        const { error: rmErr } = await getClient().storage.from(PDF_BUCKET).remove([row.pdf_path]);
+        if (rmErr) throw rmErr;
+      }
+      const { error } = await getClient().from('pdf_history').delete().eq('id', row.id);
+      if (error) throw error;
+    },
+  };
+
+  async function listOwnPdfFiles() {
+    const u = requireUser();
+    const out = [];
+    for (let offset = 0; ; offset += 100) {
+      const { data, error } = await getClient().storage.from(PDF_BUCKET).list(u.id, { limit: 100, offset });
+      if (error) throw error;
+      for (const f of data || []) if (f && f.name && f.id) out.push(`${u.id}/${f.name}`);
+      if (!data || data.length < 100) break;
+    }
+    return out;
+  }
+
+  /* ───────── 書き出し（枠1・設定・生成履歴。読み返せる JSON。PDF 実体は個別にそのままダウンロード） ───────── */
+  async function exportData() {
+    const u = requireUser();
+    const [items, sets, pdfs] = await Promise.all([collected.listAll(), settings.listAll(), pdfHistory.list()]);
+    return {
+      format: 'moreskosh-account-export',
+      version: 1,
+      exported_at: new Date().toISOString(),
+      account: { email: u.email },
+      collected: items,
+      settings: sets,
+      pdf_history: pdfs,
+    };
+  }
+
+  /* ───────── 退会（その場で全削除・復旧期間なし） ───────── */
+  async function deleteAccount() {
+    requireUser();
+    const files = await listOwnPdfFiles();
+    for (let i = 0; i < files.length; i += 100) {
+      const { error } = await getClient().storage.from(PDF_BUCKET).remove(files.slice(i, i + 100));
+      if (error) throw error;
+    }
+    const { error } = await getClient().rpc('delete_my_account');
+    if (error) throw error;
+    try { await getClient().auth.signOut({ scope: 'local' }); } catch (_) { /* 利用者は既に無い */ }
+    for (const k of [LAST_USED_KEY, LAST_TOUCH_KEY, SYNC_KEY, TARGET_KEY, EXPIRED_KEY]) ls.del(k);
+    setUser(null);
+  }
+
+  function pick(o, keys) { const r = {}; for (const k of keys) if (o && o[k] !== undefined) r[k] = o[k]; return r; }
+
+  window.Account = {
+    CONFIG: Object.freeze({ url: CONFIG.url }),
+    IDLE_LIMIT_MS,
+    init, onChange, user,
+    signInWithGoogle, signInWithEmail, signOut,
+    takeIdleExpiredNotice, takeAuthError,
+    getSaveTarget, getSaveTargetSetting, setSaveTarget,
+    collected, viewed, settings, pdfHistory,
+    linkLocalSetting, notifyLocalChange,
+    exportData, deleteAccount,
+    _isIdleExpired: isIdleExpired,  // 検証用
+  };
+})();

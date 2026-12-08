@@ -96,6 +96,8 @@
   }
   function saveConfig() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(cfg)); } catch (_) { /* 保存できない環境では復元しない（静寂） */ }
+    /* アカウント基盤（#580）：保存先が「アカウント」のときだけ、構成（設定同期）をアカウントへも上げる */
+    if (window.Account) window.Account.notifyLocalChange(STORE_KEY);
   }
   function normalizePanes(panes, n) {
     const valid = new Set(UNITS.map((u) => u.id));
@@ -114,6 +116,17 @@
   }
 
   let cfg = loadConfig();
+  /* アカウント基盤（#580）：構成は「設定同期」（レーン構成・表示設定）。保存先が「アカウント」のとき、起動時にアカウント側が新しければ
+     端末内へ反映し、この画面は起動時に構成を読む作りのため一度だけ読み込み直す（連続の読み込み直しはしない） */
+  if (window.Account) {
+    window.Account.linkLocalSetting({
+      service: 'prep', settingKey: 'prep.compare_config', storageKey: STORE_KEY,
+      onRemoteApplied() {
+        try { if (sessionStorage.getItem('cmp_acct_reloaded') === '1') return; sessionStorage.setItem('cmp_acct_reloaded', '1'); } catch (_) { return; }
+        location.reload();
+      },
+    });
+  }
 
   /* ───────── 実行時の状態 ───────── */
   const S = {
@@ -230,11 +243,15 @@
         <button type="button" class="cmp-btn cmp-nav" data-act="next" aria-label="次の範囲" title="次の範囲">›</button>
       </div>
       <div class="cmp-bar-tools">
+        <span class="cmp-acct" data-account-badge></span>
         ${mob ? '' : `<div class="cmp-layouts" role="group" aria-label="面の配置">${LAYOUT_ORDER.map((lid) => `<button type="button" class="cmp-lay${lid === cfg.layout ? ' on' : ''}" data-layout="${lid}" title="${esc(LAYOUTS[lid].label)}" aria-label="${esc(LAYOUTS[lid].label)}" aria-pressed="${lid === cfg.layout}">${layoutIcon(lid)}</button>`).join('')}</div>`}
         <button type="button" class="cmp-btn" data-act="settings" aria-haspopup="true" aria-expanded="false">表示</button>
         ${mob ? `<button type="button" class="cmp-btn cmp-split${cfg.m.split ? ' on' : ''}" data-act="split" aria-pressed="${cfg.m.split}" title="上下に分割">${splitIcon()}<span>分割</span></button>` : ''}
       </div>
       <div class="cmp-settings" id="cmp-settings" hidden>${settingsHtml()}</div>`;
+    /* アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（端末内→アカウント）だけ */
+    const ab = $('#cmp-bar [data-account-badge]');
+    if (ab && window.AccountBadge) window.AccountBadge.mount(ab, 'prep');
   }
   function layoutIcon(lid) {
     const L = LAYOUTS[lid];
