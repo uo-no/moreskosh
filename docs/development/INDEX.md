@@ -272,6 +272,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [guide-mode-design.md](guide-mode-design.md)
 - [interrogative-relative-morph-rule-design.md](interrogative-relative-morph-rule-design.md)
 - [comparison-view-phase-a.md](comparison-view-phase-a.md)
+- [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）
 - [morph-gap-resolution-design.md](morph-gap-resolution-design.md)
 - [morph-rule-engine-design.md](morph-rule-engine-design.md)
 - [morph-rule-engine-implementation-spec.md](morph-rule-engine-implementation-spec.md)

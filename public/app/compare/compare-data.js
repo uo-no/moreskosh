@@ -405,7 +405,72 @@
     return { strong: st, num, lemma: (e && e.lemma) || '', label: (s && s.label) || '' };
   }
 
+  /* 構文の候補（#574）：語の詳細に出す、その語に立つ候補と判断軸。
+     候補の取り方は構文パターンの分布の候補層（scripts/build-syntax-patterns.cjs の displayCandidates）と同じ表示基準：
+       confidence >= 0.60・status !== 'stub'・display_exempt でない・label_ja あり。同じ label_ja は1つ。
+     並びは確度の高い順、同点はレジストリの priority の小さい順（2026-12-07 決定）。確度の値そのものは返さない（表示しない）。
+     ここは並べ替えと引き当てだけ（候補を足したり選んだりしない。アナライザの検出・確度には触らない）。 */
+  const GC_CONF_MIN = 0.60;
+  /* syntax-registry.json → id ごとの { label_ja, wallace_ref, priority }。registry ごとに1回だけ作る */
+  const _regIdx = new WeakMap();
+  function registryIndex(reg) {
+    if (!reg || typeof reg !== 'object') return new Map();
+    if (_regIdx.has(reg)) return _regIdx.get(reg);
+    const m = new Map();
+    (function walk(o) {
+      if (Array.isArray(o)) { o.forEach(walk); return; }
+      if (!o || typeof o !== 'object') return;
+      if (typeof o.id === 'string' && o.label_ja && !m.has(o.id)) {
+        m.set(o.id, { label_ja: o.label_ja, wallace_ref: typeof o.wallace_ref === 'string' ? o.wallace_ref : '', priority: Number.isFinite(o.priority) ? o.priority : Infinity });
+      }
+      for (const k of Object.keys(o)) if (k !== 'detection') walk(o[k]);
+    })(reg.categories);
+    _regIdx.set(reg, m);
+    return m;
+  }
+  /* SyntaxAnalyzer の出力 → [{ id, label, wallaceRef }]（表示順）。候補なし・出力なしは []（静寂） */
+  function grammarCandidates(output, regIdx) {
+    if (!output || !Array.isArray(output.candidates)) return [];
+    const idx = regIdx || new Map();
+    const pri = (c) => { const r = idx.get(c.id); return r ? r.priority : Infinity; };
+    const list = output.candidates
+      .filter((c) => c && typeof c.confidence === 'number' && c.confidence >= GC_CONF_MIN && c.status !== 'stub' && !c.display_exempt && c.label_ja)
+      .slice()
+      .sort((a, b) => (b.confidence - a.confidence) || (pri(a) - pri(b)));
+    const seen = new Set();
+    const out = [];
+    for (const c of list) {
+      if (seen.has(c.label_ja)) continue;
+      seen.add(c.label_ja);
+      const r = idx.get(c.id);
+      out.push({ id: c.id, label: (r && r.label_ja) || c.label_ja, wallaceRef: (r && r.wallace_ref) || '' });
+    }
+    return out;
+  }
+  /* 型 id → 判断ポイントのキー（grammar-axes.json の types と prefixes）。対応のない型は null */
+  function axisKeyOf(axes, id) {
+    if (!axes || !id) return null;
+    if (axes.types && Object.prototype.hasOwnProperty.call(axes.types, id)) return axes.types[id];
+    for (const [pre, key] of Object.entries(axes.prefixes || {})) if (String(id).startsWith(pre)) return key;
+    return null;
+  }
+  /* 候補の並び → 当たる判断ポイント（重複なし・候補の順）。[{ key, title, paragraphs }] */
+  function grammarAxesFor(cands, axes) {
+    if (!axes || !Array.isArray(axes.points)) return [];
+    const byKey = new Map(axes.points.map((p) => [p.key, p]));
+    const out = [];
+    const seen = new Set();
+    for (const c of cands || []) {
+      const k = axisKeyOf(axes, c.id);
+      if (!k || seen.has(k) || !byKey.has(k)) continue;
+      seen.add(k);
+      out.push(byKey.get(k));
+    }
+    return out;
+  }
+
   const api = {
+    registryIndex, grammarCandidates, axisKeyOf, grammarAxesFor,
     domainFor, domainIndex, sameDomainSenses, otherSensesOfWord, senseEntryOf,
     SYN_ROLE_JA, synArgLabelJa, synSigLabelJa, synPrepLabelJa, pct, synDist, synCandLabel, syntaxFor,
     MORPH_JA,
