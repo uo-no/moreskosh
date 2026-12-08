@@ -241,8 +241,8 @@
   <button type="button" data-act="hub" title="選択画面に戻る">← 選択</button>
   <button type="button" data-act="hide" aria-pressed="false" title="サイトのメニュー・広告・バナー・フッターを隠す（本文は隠さない。OFFで元に戻る）">メニュー・広告を隠す：<span class="hd-st">OFF</span></button>
   <button type="button" data-act="align" aria-pressed="false" title="ONの間、パネルで箇所を変えると、開いている対応サイトの他のタブも同じ箇所へ移動する（各タブの訳は変わらない）">タブを揃える：<span class="al-st">OFF</span></button>${ON_BC ? `
-  <a data-link="verse" target="_blank" rel="noopener noreferrer" title="bible.com の節の比較を新しいタブで開く">1節で比較</a>
-  <a data-link="par" target="_blank" rel="noopener noreferrer" title="bible.com の並行表示を新しいタブで開く">章を並べて比較</a>` : ""}
+  <a data-link="verse" title="bible.com の節の比較を今のタブで開く">1節で比較</a>
+  <a data-link="par" title="bible.com の並行表示を今のタブで開く">章を並べて比較</a>` : ""}
 </div>
 <div class="pick" hidden>
   <select class="p-book" aria-label="書">${BOOK_ORDER.map((b) => `<option value="${b}">${esc(BOOK_NAME_JA[b])}</option>`).join("")}</select>
@@ -254,8 +254,8 @@
   <p class="hub-ref"></p>
   <p class="hub-note">箇所はページの URL から自動で読み込みます。下の選択でも変えられます。</p>
   <button type="button" class="dest" data-act="read">単独表示<small>この箇所のギリシャ語をパネルで読む</small></button>${ON_BC ? `
-  <a class="dest" data-link="verse" target="_blank" rel="noopener noreferrer">1節で比較<small>bible.com の固定の比較一覧を開きます（訳は選べません）</small></a>
-  <a class="dest" data-link="par" target="_blank" rel="noopener noreferrer">章を並べて比較<small>bible.com の並行表示を開きます（章全体・下で訳を選ぶ）</small></a>
+  <a class="dest" data-link="verse">1節で比較<small>bible.com の固定の比較一覧を開きます（訳は選べません）</small></a>
+  <a class="dest" data-link="par">章を並べて比較<small>bible.com の並行表示を開きます（章全体・下で訳を選ぶ）</small></a>
   <div class="par"><select class="par-a" aria-label="左の訳">${BC_VERSIONS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select> と <select class="par-b" aria-label="右の訳">${BC_VERSIONS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></div>` : ""}
   <button type="button" class="dest" data-act="align" aria-pressed="false">タブを揃える：<span class="al-st">OFF</span><small>ONの間、パネルで箇所を変えると、開いている bible.com・PRS・BibleGateway の他のタブも同じ箇所へ移動します（各タブの訳は変わらず、ページは読み込み直しになります）</small></button>
   <button type="button" class="dest" data-act="hide" aria-pressed="false">メニュー・広告を隠す：<span class="hd-st">OFF</span><small>ONの間、サイトのメニュー・広告・バナー・フッターを非表示にします（本文は隠しません。OFFで元に戻ります）。</small></button>
@@ -597,7 +597,7 @@
       else if (k === "verse") a.href = bcVerseUrl(cur);
       else if (k === "par") {
         if (same) { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.title = "左右で別の訳を選んでください"; }
-        else { a.href = bcParallelUrl(cur, par); a.removeAttribute("aria-disabled"); a.title = "bible.com の並行表示を新しいタブで開く"; }
+        else { a.href = bcParallelUrl(cur, par); a.removeAttribute("aria-disabled"); a.title = "bible.com の並行表示を今のタブで開く"; }
       }
     });
   }

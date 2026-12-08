@@ -524,11 +524,21 @@ function morphCopyCheck() {
     const l1 = await hrefs(yv);
     check('1節で比較／章を並べて比較／/prep のリンクの URL（bible.com の実物で確認した形）', l1.verse === BCV && l1.par === BCP && l1.prep === 'https://moreskosh.pages.dev/prep/compare?ref=LUK.2.1', JSON.stringify(l1));
     const tgt = await yv.evaluate(() => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.hub [data-link]')].map((a) => a.target + ':' + a.rel));
-    check('3つのリンクはどれも新しいタブ（noopener）で開く', tgt.every((t) => t.startsWith('_blank:') && /noopener/.test(t)), tgt.join(' '));
-    /* 実際にクリックして新しいタブで開く */
-    const [o1] = await Promise.all([ctx.waitForEvent('page', { timeout: 15000 }), yv.locator(`${R2} .hub [data-link="verse"]`).click()]);
-    const o1u = o1.url(); await o1.close();
-    check('「1節で比較」を押すと、新しいタブでそのURLが開き、元のタブはそのまま', o1u === BCV && yv.url().startsWith('https://www.bible.com/bible/1819/'), o1u);
+    check('（#582）「1節で比較」「章を並べて比較」のリンクは新しいタブを指定しない（target なし）。「/prep で開く」だけが従来どおり新しいタブ（noopener）', tgt.length === 3 && tgt.filter((t) => t.startsWith('_blank:')).length === 1 && tgt.filter((t) => t.startsWith('_blank:'))[0].includes('noopener'), tgt.join(' '));
+    const ctSrc582 = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
+    check('（#582）新しいタブを開く window.open は「/prep へ送る」の1か所だけ（行き先の実行には使わない）。bible.com 行き先のリンクに target="_blank" が無い', (ctSrc582.match(/window\.open\(/g) || []).length === 1 && /async function sendToPrep[\s\S]*?window\.open\(/.test(ctSrc582) && !/data-link="(verse|par)"[^>]*target=/.test(ctSrc582), '');
+    /* 実際に押して、今のタブが書き換わり、タブが増えない（元のタブ yv は後続の確認に使うので、同じ状態の別タブで押す） */
+    const nav582 = async (open, selOf, want, label, view) => {
+      const sp = await openHub('yv', { dock: false, visible: true, ref: { book: 'JHN', chapter: 3, verse: 16 } });
+      if (view === 'read') { await sp.locator(`${R2} .hub [data-act="read"]`).click(); await sp.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.blk').length > 0, null, { timeout: 15000 }); }
+      const before = ctx.pages().length;
+      await Promise.all([sp.waitForURL(want, { timeout: 15000 }).catch(() => null), sp.locator(selOf).click()]);
+      await sp.waitForTimeout(500);
+      check(label, sp.url() === want && ctx.pages().length === before, `${sp.url()} pages ${before}→${ctx.pages().length}`);
+      await sp.close();
+    };
+    await nav582(null, `${R2} .hub [data-link="verse"]`, BCV, '（#582）選択画面の「1節で比較」を押すと、今のタブがそのURLに移り、新しいタブは増えない');
+    await nav582(null, `${R2} .hub [data-link="par"]`, BCP, '（#582）選択画面の「章を並べて比較」を押すと、今のタブが並行表示のURLに移り、新しいタブは増えない');
     /* 訳の組の選択：変えるとリンクが追従し、組は記憶される */
     await yv.locator(`${R2} .par-a`).selectOption('1819'); await yv.locator(`${R2} .par-b`).selectOption('83');
     await yv.waitForTimeout(500);
@@ -552,9 +562,9 @@ function morphCopyCheck() {
     await yv.waitForFunction(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.ttl').textContent === 'ルカ 2:2', null, { timeout: 5000 });
     const rd2 = await yv.evaluate(() => document.querySelector('#gva2-root').shadowRoot.querySelector('.nav [data-link="verse"]').getAttribute('href'));
     check('節を動かすと、読む画面の「1節で比較」も新しい節（ルカ 2:2）に追従する', rd2 === 'https://www.bible.com/ja/bible/compare/LUK.2.2', rd2);
-    const [o2] = await Promise.all([ctx.waitForEvent('page', { timeout: 15000 }), yv.locator(`${R2} .nav [data-link="par"]`).click()]);
-    const o2u = o2.url(); await o2.close();
-    check('読む画面から「章を並べて比較」を押すと、新しいタブで並行表示のURLが開く', o2u === BCP, o2u);
+    await nav582(null, `${R2} .nav [data-link="par"]`, BCP, '（#582）読む画面（単独表示）の「章を並べて比較」も、今のタブを並行表示のURLに書き換え、新しいタブは増えない', 'read');
+    await nav582(null, `${R2} .nav [data-link="verse"]`, BCV, '（#582）読む画面（単独表示）の「1節で比較」も、今のタブを比較のURLに書き換え、新しいタブは増えない', 'read');
+    check('（#582）「単独表示」はパネル内の切り替えで、タブを開かない（リンクではなくボタン）', await yv.evaluate(() => { const b = document.querySelector('#gva2-root').shadowRoot.querySelector('.hub [data-act="read"]'); return b.tagName === 'BUTTON' && !b.href; }), '');
     await yv.locator(`${R2} .nav [data-act="hub"]`).click();
     check('「← 選択」で選択画面に戻る（1回の操作）', (await vis(yv, '.hub')) && !(await vis(yv, '.bd')) && (await yv.locator(`${R2} .hub-ref`).textContent()) === 'ルカ 2:2', '');
     /* 読む画面で閉じても、開き直すと選択画面から */
