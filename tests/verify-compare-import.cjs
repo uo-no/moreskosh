@@ -133,5 +133,42 @@ check('countChars：空白・改行・引用符・括弧を数えない。句読
   check('段階2：重みが2つ未満・0 は null', CD.splitByWeights('あ。い。', [5]) === null && CD.splitByWeights('あ。い。', [5, 0]) === null);
 }
 
+/* ───── #595：経路C の旧約 ───── */
+{
+  const ALL = [...bookSrc.matchAll(/\{key:'([0-9A-Z]{3})',\s*name:'([^']+)',\s*ch:(\d+)\}/g)].map((m) => ({ key: m[1], name: m[2], chapters: Number(m[3]) }));
+  const NTK = new Set(bookSrc.slice(bookSrc.indexOf('nt: ['), bookSrc.indexOf('ot: [')).match(/key:'([0-9A-Z]{3})'/g).map((x) => x.slice(5, 8)));
+  const WITH_OT = ALL.map((b) => Object.assign({}, b, NTK.has(b.key) ? {} : { ot: true }));
+  check('旧約の書は39', WITH_OT.filter((b) => b.ot).length === 39);
+  const g = CD.parseImported('「一節の試し文。二節の試し文。三節の試し文。」\n‪創世記 1:1-3‬ 新共同訳\n\nhttps://bible.com/bible/1819/gen.1.1-3.新共同訳', WITH_OT);
+  check('#595 C 旧約：創世記の箇所と訳', g.route === 'C' && J(g.ref) === J({ book: 'GEN', ch: 1, from: 1, to: 3 }) && g.label === '新共同訳' && g.version.measured && g.segs.length === 1 && g.segs[0].n === 3, g);
+  const ps = CD.parseImported('"Test one. Test two."\nPsalms 23:1-2 NIV\nhttps://www.bible.com/bible/111/PSA.23.1-2.NIV', WITH_OT);
+  check('#595 C 旧約：詩篇（大文字の書コード・英語）', ps.route === 'C' && J(ps.ref) === J({ book: 'PSA', ch: 23, from: 1, to: 2 }) && ps.version.lang === 'en', ps);
+  const na = CD.parseImported('「試し文。」\nhttps://bible.com/bible/1819/nam.1.1-2.新共同訳', WITH_OT);
+  check('#595 C 旧約：bible.com の NAM（ナホム書）は NAH', na.route === 'C' && na.ref.book === 'NAH', na.ref);
+  const all39 = WITH_OT.filter((b) => b.ot).every((b) => {
+    const code = Object.keys(CD.BIBLECOM_BOOK_ALIAS).find((k) => CD.BIBLECOM_BOOK_ALIAS[k] === b.key) || b.key.toLowerCase();
+    const r = CD.parseImported(`「試し文。」\nhttps://bible.com/bible/1819/${code}.1.1-2.新共同訳`, WITH_OT);
+    return r.route === 'C' && r.ref.book === b.key;
+  });
+  check('#595 C 旧約：39書すべての書コードを読む', all39);
+  check('#595 新約だけの書の一覧では旧約の共有は自動経路にしない（従来どおり）', CD.parseImported('「試し文。」\nhttps://bible.com/bible/1819/gen.1.1-2.新共同訳', BOOKS).route !== 'C');
+  check('#595 C 新約は旧約を足しても同じ', J(CD.parseImported('「一節の試し文。二節の試し文。」\nhttps://bible.com/bible/1820/1pe.2.1-2.口語訳', WITH_OT).ref) === J({ book: '1PE', ch: 2, from: 1, to: 2 }));
+  check('#595 経路A は新約のまま（旧約の書名は読まない）', CD.parseImported('"一節の試し文。\n二節の試し文。"\n創世記　1章1～2節\n聖書 新改訳2017©2017新日本聖書刊行会', WITH_OT).route === 'plain');
+  check('#595 経路B は新約のまま', CD.parseImported('Genesis 1:1-2\n[1] One 試し文. [2] Two 試し文.', WITH_OT).route !== 'B');
+  /* 物差し：口語訳1955 の旧約（リポジトリ内の本文）を数えた値が、生成データと一致する。本文は生成データに無い */
+  const RD = path.join(__dirname, '..', 'public', 'assets', 'data', 'compare-ruler');
+  const ja = JSON.parse(fs.readFileSync(path.join(RD, 'JA1955', 'GEN.json'), 'utf8'));
+  const src = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'translations', 'JA1955', 'GEN', '1.json'), 'utf8')).verses;
+  check('#595 物差し JA1955 GEN 1 は口語訳の本文を countChars で数えた値', J(ja.chapters['1']) === J(Object.fromEntries(Object.entries(src).map(([v, t]) => [v, CD.countChars(t)]))));
+  const web = JSON.parse(fs.readFileSync(path.join(RD, 'WEB', 'PSA.json'), 'utf8'));
+  check('#595 物差し WEB 旧約：数字だけ（本文の文字列を持たない）', Object.values(web.chapters).every((c) => Object.values(c).every((n) => Number.isInteger(n) && n > 0)) && Object.keys(web.chapters).length === 150);
+  const files = fs.readdirSync(path.join(RD, 'WEB'));
+  check('#595 物差しは旧約39書ずつ', files.length === 39 && fs.readdirSync(path.join(RD, 'JA1955')).length === 39);
+  /* 物差しの割合で、口語訳1955 の創世記1:1-3 を元の節に割れる（自己照合） */
+  const t3 = ['1', '2', '3'].map((v) => src[v]);
+  const p3 = CD.splitByWeights(t3.join(''), ['1', '2', '3'].map((v) => ja.chapters['1'][v]));
+  check('#595 段階2（旧約の物差し）：創世記1:1-3 を元の節に割れる', J(p3) === J(t3), p3);
+}
+
 console.log(`\n${pass} PASS / ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

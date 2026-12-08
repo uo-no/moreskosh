@@ -9,6 +9,7 @@
  *   #587：C の文字数による割り振り（段階1＝端末内の実測の記録、段階2＝口語訳1955の割合）、確定した割り振りの文字数の記録（数字だけ）
  *   手動：印の無い文 → 開始節の指定・節を空ける・合節・つなぐ・除く → 保存（合節は spans に入る）
  *   #550：節番号つきの行は従来どおり確認画面なしで保存。「確かめてから取り込む」で確認画面にもできる。貼り直しに戻ると貼った文が残る
+ *   #595：旧約の箇所（自分の訳文のレーンだけ）、bible.com の共有の旧約を物差し（compare-ruler の節ごとの文字数）で割り振る
  *   保存は端末内だけ（再読み込みで残る・貼った本文を運ぶ取得が無い・外部への取得が無い）。モバイル幅で確認画面が横にはみ出さない
  * 本文は形の確認用の試し文（訳文は収めない）。
  *
@@ -17,6 +18,13 @@
 'use strict';
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const fs = require('fs');
+const path = require('path');
+const RULER = path.join(__dirname, '..', '..', 'public', 'assets', 'data', 'compare-ruler');
+const ruler = (code, book) => JSON.parse(fs.readFileSync(path.join(RULER, code, `${book}.json`), 'utf8'));
+/* 物差しの文字数に合わせた試し文（節ごとに、n 文字で文末が句点）。境目が物差しどおりに割れるかを確かめる */
+const fillJa = (n, i) => ('試し文' + 'あ'.repeat(Math.max(0, n - 5)) + i).slice(0, Math.max(2, n - 1)) + '。';
+const fillEn = (n, i) => ('Test' + 'x'.repeat(Math.max(0, n - 6)) + i).slice(0, Math.max(2, n - 1)) + '.';
 
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
@@ -41,8 +49,10 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   const carried = [];
   const external = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  const fetched = [];
   page.on('request', (r) => {
     const u = r.url();
+    fetched.push(u);
     if (!u.startsWith(base)) external.push(u);
     let d = u; try { d = decodeURIComponent(u); } catch (_) { /* そのまま */ }
     if ((r.postData() || '').includes(MARK) || d.includes(MARK)) carried.push(u);
@@ -214,6 +224,73 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   const del = (await store())['1PE.2'];
   check('削除：その訳のこの箇所の分（合節を含む）が消え、他の訳は残る', !del.entries.some((e) => e.label === '口語訳') && del.entries.some((e) => e.label === '私訳'), JSON.stringify(del.entries.map((e) => e.label)));
 
+
+  /* ───── #595：旧約 ───── */
+  {
+    const gw = ruler('JA1955', 'GEN').chapters['1'];
+    const gT = [1, 2, 3].map((v) => fillJa(gw[v], v));
+    const SAMPLE_OT_JA = `「${gT.join('')}」\n‪創世記 1:1-3‬ 新共同訳\n\nhttps://bible.com/bible/1819/gen.1.1-3.新共同訳`;
+    /* 新約（1PE）を開いたまま旧約の共有を貼る → 確認画面 → 旧約の章に保存 → その箇所を開く */
+    await page.evaluate(() => localStorage.removeItem('compare_charcounts_v1'));
+    await page.click(`${MINE} .cmp-mine-h [data-mine="new"]`);
+    await page.fill(`${MINE} textarea.cmp-mine-in`, SAMPLE_OT_JA);
+    fetched.length = 0;
+    await importRv();
+    const ro = await rvRows(); const go = await rvGuide();
+    check('#595 旧約の共有（創世記 1:1-3・新共同訳）：口語訳の旧約の物差しで3節に割った下書きが確認画面に出る',
+      JSON.stringify(ro) === JSON.stringify([['1節', gT[0]], ['2節', gT[1]], ['3節', gT[2]]]) && go.includes('口語訳（1955年版）の節の長さの割合') && go.includes('創世記 1章 1–3節'), `${JSON.stringify(ro)} ${go}`);
+    check('#595 物差しは compare-ruler の書のファイルだけを取得（JA1955/GEN.json）。旧約の本文・原語データは取得しない',
+      fetched.some((u) => u.endsWith('/assets/data/compare-ruler/JA1955/GEN.json')) && !fetched.some((u) => /\/translations\/|\/bible_data\//.test(u)), fetched.filter((u) => !u.includes('/assets/js/')).join(' '));
+    await page.click(`${MINE} [data-mine="rv-save"]`); await page.waitForTimeout(200);
+    const stO = await store();
+    check('#595 旧約の章（GEN.1）に端末内で保存', stO['GEN.1'] && JSON.stringify(stO['GEN.1'].entries[0].verses) === JSON.stringify({ 1: gT[0], 2: gT[1], 3: gT[2] }), JSON.stringify(stO['GEN.1']));
+    const ccO = await cc();
+    check('#595 記録の対象の訳なら旧約でも文字数を記録（数字だけ）', ccO && JSON.stringify(ccO.versions['bible.com:1819'].counts['GEN.1']) === JSON.stringify({ 1: [...gT[0]].length, 2: [...gT[1]].length, 3: [...gT[2]].length }), JSON.stringify(ccO));
+    const goO = await page.$(`${MINE} [data-mine="goto"]`);
+    check('#595 別の箇所なので「その箇所を開く」が出る', !!goO);
+    await goO.click(); await settle();
+    const ui = await page.evaluate(() => ({
+      q: location.search, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit),
+      head: (document.querySelector('.cmp-pane-h') || {}).textContent || '', unitSel: !!document.querySelector('.cmp-unit'),
+      book: document.querySelector('#cmp-book').value, title: document.title,
+    }));
+    const laneO = await laneRows();
+    check('#595 旧約の箇所を開くと、自分の訳文のレーンだけが出る（面の選択なし）', ui.q.includes('GEN.1.1-3') && JSON.stringify(ui.panes) === '["mine"]' && !ui.unitSel && ui.head.includes('旧約') && ui.book === 'GEN' && ui.title.includes('創世記 1:1–3'), JSON.stringify(ui));
+    check('#595 旧約のレーンに保存した3節が並ぶ', JSON.stringify(laneO) === JSON.stringify([['1', gT[0]], ['2', gT[1]], ['3', gT[2]]]), JSON.stringify(laneO));
+    const cfgKept = await page.evaluate(() => window.__compare.config.panes.length);
+    check('#595 旧約を開いても保存済みの面の配置は変えない', cfgKept >= 2, String(cfgKept));
+    /* 英語の共有（詩篇・NIV）→ WEB 旧約の物差し */
+    const pw = ruler('WEB', 'PSA').chapters['23'];
+    const pT = [1, 2, 3].map((v) => fillEn(pw[v], v));
+    await page.click(`${MINE} .cmp-mine-h [data-mine="new"]`);
+    await page.fill(`${MINE} textarea.cmp-mine-in`, `"${pT.join(' ')}"\nPsalms 23:1-3 NIV\nhttps://www.bible.com/bible/111/PSA.23.1-3.NIV`);
+    fetched.length = 0;
+    await importRv();
+    const rp = await rvRows(); const gp = await rvGuide();
+    check('#595 英語の旧約の共有（詩篇 23:1-3・NIV）：WEB の旧約の物差しで3節に割る', JSON.stringify(rp) === JSON.stringify([['1節', pT[0]], ['2節', pT[1]], ['3節', pT[2]]]) && gp.includes('WEB（World English Bible）の節の長さの割合') && gp.includes('詩篇 23章 1–3節'), `${JSON.stringify(rp)} ${gp}`);
+    check('#595 WEB の旧約は節の文字数のデータだけを取得（WEB/PSA.json）', fetched.some((u) => u.endsWith('/assets/data/compare-ruler/WEB/PSA.json')) && !fetched.some((u) => /\/translations\//.test(u)), fetched.join(' '));
+    await page.click(`${MINE} [data-mine="rv-back"]`); await page.waitForTimeout(100);
+    /* 物差しに節が欠けている箇所（口語訳1955 のデータに詩篇132:3-4 が無い）は割らない */
+    await page.fill(`${MINE} textarea.cmp-mine-in`, '「一の試し文。二の試し文。三の試し文。四の試し文。」\nhttps://bible.com/bible/1819/psa.132.2-4.新共同訳');
+    await importRv();
+    const rq = await rvRows();
+    check('#595 物差しの節が欠けていれば割らない（範囲のかたまりのまま）', JSON.stringify(rq.map((r) => r[0])) === '["2–4節"]', JSON.stringify(rq));
+    await page.click(`${MINE} [data-mine="rv-back"]`); await page.waitForTimeout(100);
+    /* 書の選択に旧約、章の移動 */
+    await page.selectOption('#cmp-ch', '2');
+    await page.waitForFunction(() => location.search.includes('GEN.2'), null, { timeout: 20000 }); await settle();
+    const ch2 = await page.evaluate(() => ({ q: location.search, n: document.querySelectorAll('#cmp-vt option').length, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
+    check('#595 旧約で章を移れる（GEN 2・25節）', ch2.q.includes('GEN.2.1-25') && ch2.n === 25 && ch2.panes === 'mine', JSON.stringify(ch2));
+    await page.click('[data-act="prev"]');
+    await page.waitForFunction(() => location.search.includes('GEN.1.'), null, { timeout: 20000 }); await settle();
+    const pv = await page.evaluate(() => location.search);
+    check('#595 旧約で前の範囲へ（章をまたぐ：GEN 1 の末尾）', pv.includes('GEN.1.7-31'), pv);
+    await page.selectOption('#cmp-book', 'ROM');
+    await page.waitForFunction(() => location.search.includes('ROM.1'), null, { timeout: 20000 }); await settle();
+    const back = await page.evaluate(() => ({ q: location.search, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit) }));
+    check('#595 新約に戻すと保存済みの面の配置で開く', back.q.includes('ROM.1') && back.panes.length >= 2 && back.panes.includes('text'), JSON.stringify(back));
+  }
+
   /* ───── モバイル幅 ───── */
   const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const mp = await m.newPage();
@@ -238,6 +315,10 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     mobileOk = ov && ov.w <= ov.cw + 1 && ov.doc <= 391; mobileDetail = JSON.stringify(ov);
   }
   check('モバイル幅（390px）：確認画面が横にはみ出さない', mobileOk, mobileDetail);
+  await mp.goto(`${base}/prep/compare?ref=PSA.23.1-6`);
+  await mp.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
+  const mo = await mp.evaluate(() => ({ panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), nav: document.querySelectorAll('#cmp-mnav button').length, doc: document.documentElement.scrollWidth }));
+  check('#595 モバイル幅：旧約は自分の訳文のレーンだけ（下部ナビなし・はみ出しなし）', mo.panes === 'mine' && mo.nav === 0 && mo.doc <= 391, JSON.stringify(mo));
   await m.close();
 
   check('貼った本文を運ぶ取得が無い（URL・送信本文とも）', carried.length === 0, carried.join(' '));

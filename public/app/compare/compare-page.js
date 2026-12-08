@@ -13,6 +13,7 @@
  *   自分の訳文（#550）は利用者が貼った本文をこの端末の localStorage（compare_mytext_v1→compare_texts_v2）にだけ置く（取得も送信もしない。
  *   #575：アプリのコピー・bible.com の共有・印の無い文も、割り振りの確認画面を経て同じ所に置く。
  *   #587：bible.com の共有は文字数で割り振りの下書きを作る。確定した割り振りの節ごとの文字数（数字だけ）を compare_charcounts_v1 に記録する）、
+ *   #595：旧約の箇所も開ける（自分の訳文のレーンだけ）。bible.com の共有の旧約は、物差し（assets/data/compare-ruler の節ごとの文字数）で割り振りの下書きを作る、
  *   固有名詞 assets/data/proper-nouns、構造 assets/data/sr、役割の公開可否 assets/data/rk-availability.json。
  *   語順・構造・役割・ギリシャ語の描画は、リーダーの既存部品（buildRepresentation・WordOrderRenderer・
  *   GreekTextRenderer・renderDAReadingView・_renderRoleReadingView）をそのまま呼ぶ。リーダー側のコードは変えない。
@@ -143,6 +144,7 @@
     selVerse: null,       /* 選択節（番号） */
     dictVerse: null,      /* 辞書に出している節 */
     gen: 0,               /* 描画世代（古い非同期の描画を捨てる） */
+    ot: false,            /* #595：旧約の箇所（自分の訳文のレーンだけ） */
   };
 
   /* ───────── 取得（キャッシュ付き。表示する単位が要るときだけ呼ぶ） ───────── */
@@ -169,6 +171,9 @@
   const failHtml = (msg) => `<p class="cmp-empty">${esc(isOffline() ? OFFLINE_MSG : msg)}</p>`;
   const chapterUrl = (b, c) => `/bible_data/nt/${b}/${c}.json`;
   const trUrl = (code, b, c) => `/translations/${code}/${b}/${c}.json`;
+  /* #595：旧約の物差し（節ごとの文字数だけ。scripts/build-compare-ruler.cjs の生成物）。書ごとに1ファイル、必要な書だけを取得する */
+  const rulerUrl = (code, b) => `/assets/data/compare-ruler/${code}/${b}.json`;
+  const isOT = (key) => typeof SB_BOOKS !== 'undefined' && Array.isArray(SB_BOOKS.ot) && SB_BOOKS.ot.some((b) => b.key === key);
   const dictData = {
     senseMap: () => getJson('/assets/data/igsd/sense-map.json'),
     alias: () => getJson('/assets/data/igsd/strong-alias.json'),
@@ -217,6 +222,8 @@
 
   /* 今の画面で表示している単位（PC＝面の割り当て、モバイル＝単独 or 上下分割） */
   function visibleUnits() {
+    /* #595：旧約の箇所は、持ち込み本文のレーン（自分の訳文）だけを出す（原語・辞書など新約側のデータは無い） */
+    if (S.ot) return ['mine'];
     if (isMobile()) {
       const up = unitAvailable(cfg.m.lane) ? cfg.m.lane : 'text';
       if (!cfg.m.split) return [up];
@@ -228,17 +235,24 @@
   }
 
   /* ───────── 箇所バー ───────── */
-  function bookList() { return (typeof SB_BOOKS !== 'undefined' && SB_BOOKS.nt) ? SB_BOOKS.nt.map((b) => ({ key: b.key, name: b.name, chapters: b.ch })) : []; }
+  /* #595：旧約39書も並べる（ot＝true）。旧約は経路C（bible.com の共有）の貼り付けと「自分の訳文」のレーンだけで使う */
+  function bookList() {
+    if (typeof SB_BOOKS === 'undefined' || !SB_BOOKS.nt) return [];
+    const nt = SB_BOOKS.nt.map((b) => ({ key: b.key, name: b.name, chapters: b.ch }));
+    const ot = (SB_BOOKS.ot || []).map((b) => ({ key: b.key, name: b.name, chapters: b.ch, ot: true }));
+    return nt.concat(ot);
+  }
   function renderBar() {
     const books = bookList();
     const r = S.ref;
     const b = books.find((x) => x.key === r.book);
+    const bookOpts = (list) => list.map((x) => `<option value="${x.key}"${x.key === r.book ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
     const vOpts = (sel) => S.chapterVerses.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${v}</option>`).join('');
     const mob = isMobile();
     $('#cmp-bar').innerHTML = `
       <div class="cmp-bar-place">
         <button type="button" class="cmp-btn cmp-nav" data-act="prev" aria-label="前の範囲" title="前の範囲">‹</button>
-        <select id="cmp-book" aria-label="書">${books.map((x) => `<option value="${x.key}"${x.key === r.book ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+        <select id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（自分の訳文だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select>
         <select id="cmp-ch" aria-label="章">${Array.from({ length: b ? b.chapters : 1 }, (_, i) => `<option value="${i + 1}"${i + 1 === r.ch ? ' selected' : ''}>${i + 1}章</option>`).join('')}</select>
         <select id="cmp-vf" aria-label="開始節">${vOpts(r.from)}</select><span class="cmp-dash">–</span>
         <select id="cmp-vt" aria-label="終了節">${vOpts(r.to)}</select><span class="cmp-unit-s">節</span>
@@ -246,9 +260,9 @@
       </div>
       <div class="cmp-bar-tools">
         <span class="cmp-acct" data-account-badge></span>
-        ${mob ? '' : `<div class="cmp-layouts" role="group" aria-label="面の配置">${LAYOUT_ORDER.map((lid) => `<button type="button" class="cmp-lay${lid === cfg.layout ? ' on' : ''}" data-layout="${lid}" title="${esc(LAYOUTS[lid].label)}" aria-label="${esc(LAYOUTS[lid].label)}" aria-pressed="${lid === cfg.layout}">${layoutIcon(lid)}</button>`).join('')}</div>`}
-        <button type="button" class="cmp-btn" data-act="settings" aria-haspopup="true" aria-expanded="false">表示</button>
-        ${mob ? `<button type="button" class="cmp-btn cmp-split${cfg.m.split ? ' on' : ''}" data-act="split" aria-pressed="${cfg.m.split}" title="上下に分割">${splitIcon()}<span>分割</span></button>` : ''}
+        ${mob || S.ot ? '' : `<div class="cmp-layouts" role="group" aria-label="面の配置">${LAYOUT_ORDER.map((lid) => `<button type="button" class="cmp-lay${lid === cfg.layout ? ' on' : ''}" data-layout="${lid}" title="${esc(LAYOUTS[lid].label)}" aria-label="${esc(LAYOUTS[lid].label)}" aria-pressed="${lid === cfg.layout}">${layoutIcon(lid)}</button>`).join('')}</div>`}
+        ${S.ot ? '' : '<button type="button" class="cmp-btn" data-act="settings" aria-haspopup="true" aria-expanded="false">表示</button>'}
+        ${mob && !S.ot ? `<button type="button" class="cmp-btn cmp-split${cfg.m.split ? ' on' : ''}" data-act="split" aria-pressed="${cfg.m.split}" title="上下に分割">${splitIcon()}<span>分割</span></button>` : ''}
       </div>
       <div class="cmp-settings" id="cmp-settings" hidden>${settingsHtml()}</div>`;
     /* アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（端末内→アカウント）だけ */
@@ -299,6 +313,15 @@
     root.classList.toggle('cmp-fs-0', cfg.font === 0);
     root.classList.toggle('cmp-fs-2', cfg.font === 2);
     const units = visibleUnits();
+    if (S.ot) {
+      /* #595：旧約は1面（自分の訳文）だけ。保存済みの配置（cfg）は変えない */
+      main.style.gridTemplateColumns = '';
+      main.style.gridTemplateRows = '1fr';
+      main.style.gridTemplateAreas = '"a"';
+      $('#cmp-mnav').innerHTML = '';
+      main.appendChild(buildPane('mine', 'a', 0, gen));
+      return;
+    }
     if (isMobile()) {
       main.style.gridTemplateColumns = '';
       main.style.gridTemplateRows = cfg.m.split ? '1fr 1fr' : '1fr';
@@ -361,7 +384,10 @@
     const trSwitch = (mob && unit === 'text')
       ? `<select class="cmp-mtr" aria-label="本文の訳">${CD.TRANSLATIONS.map((t) => `<option value="${t.code}"${t.code === cfg.m.tr ? ' selected' : ''}>${esc(t.short)}</option>`).join('')}</select>` : '';
     const close = (!mob && cfg.panes.length > 1) ? '<button type="button" class="cmp-x" data-act="close" aria-label="この面を閉じる" title="この面を閉じる">×</button>' : '';
-    pane.innerHTML = `<header class="cmp-pane-h"><select class="cmp-unit" aria-label="この面の表示">${opts}</select>${trSwitch}${close}</header><div class="cmp-body" tabindex="-1"></div>`;
+    const head = S.ot
+      ? '<span class="cmp-pane-t">自分の訳文<span class="cmp-note">（旧約の箇所では、このレーンだけを出します）</span></span>'
+      : `<select class="cmp-unit" aria-label="この面の表示">${opts}</select>${trSwitch}${close}`;
+    pane.innerHTML = `<header class="cmp-pane-h">${head}</header><div class="cmp-body" tabindex="-1"></div>`;
     const body = $('.cmp-body', pane);
     renderUnit(unit, body, gen);
     return pane;
@@ -1084,12 +1110,20 @@
       if (parts) return { how: 'measured', parts };
     }
     const code = ver && ver.lang === 'en' ? 'WEB' : 'JA1955';
-    const tr = await getJson(trUrl(code, book, ch));
-    if (!tr || !isObj(tr.verses)) return null;
     const w = [];
-    for (let x = from; x <= to; x++) w.push(CD.countChars(tr.verses[String(x)] || ''));
+    if (isOT(book)) {
+      /* #595：旧約は節ごとの文字数だけのデータ（口語訳1955／WEB の旧約）。節が欠けていれば重みが0になり、割らない */
+      const rd = await getJson(rulerUrl(code, book));
+      const c = rd && isObj(rd.chapters) ? rd.chapters[String(ch)] : null;
+      if (!isObj(c)) return null;
+      for (let x = from; x <= to; x++) w.push(Number(c[String(x)]) || 0);
+    } else {
+      const tr = await getJson(trUrl(code, book, ch));
+      if (!tr || !isObj(tr.verses)) return null;
+      for (let x = from; x <= to; x++) w.push(CD.countChars(tr.verses[String(x)] || ''));
+    }
     const parts = CD.splitByWeights(text, w);
-    return parts ? { how: 'ruler', code, parts } : null;
+    return parts ? { how: 'ruler', code, ot: isOT(book), parts } : null;
   }
   function mineReviewStart(p, label, raw, start, auto) {
     const fixed = !!p.ref;
@@ -1104,7 +1138,7 @@
       segs: p.segs.map((x) => ({ text: x.text, n: Math.max(1, x.n | 0), gap: Math.max(0, x.gap | 0) })),
       dropped: p.dropped.slice(),
       version: p.version || null,
-      auto: auto ? { how: auto.how, code: auto.code || '' } : null,
+      auto: auto ? { how: auto.how, code: auto.code || '', ot: !!auto.ot } : null,
     };
     if (auto) mineReview.segs = auto.parts.map((t) => ({ text: t, n: 1, gap: 0 }));
     mineGoto = null;
@@ -1113,12 +1147,14 @@
   function mineBookName(key) { const bk = bookList().find((b) => b.key === key); return bk ? bk.name : key; }
   const mineRangeText = (a, b) => (a === b ? `${a}節` : `${a}–${b}節`);
   const RULER_JA = { JA1955: 'アプリ収録の口語訳（1955年版）', WEB: 'アプリ収録の WEB' };
+  /* #595：旧約の物差し（節ごとの文字数だけのデータ。WEB の旧約本文はアプリに収録していない） */
+  const RULER_OT_JA = { JA1955: '口語訳（1955年版）', WEB: 'WEB（World English Bible）' };
   function mineAutoNote(R) {
     const rec = R.version && R.version.measured
       ? '保存すると、1節ずつに分かれた節の文字数（数字だけ。本文は含みません）を、この訳の記録としてこの端末に残し、次に同じ箇所を貼ったときの割り振りに使います。'
       : '';
     if (R.auto && R.auto.how === 'measured') return `この訳のこの箇所の文字数の記録に沿って割り振り、境目を近くの句読点に合わせました。${rec}`;
-    if (R.auto && R.auto.how === 'ruler') return `bible.com の共有には節の境目の印がないため、${RULER_JA[R.auto.code] || R.auto.code}の節の長さの割合で見当をつけ、文末の句読点に合わせて割り振りました。訳も版も違うので、境目がずれていないか必ず確かめてください。${rec}`;
+    if (R.auto && R.auto.how === 'ruler') return `bible.com の共有には節の境目の印がないため、${(R.auto.ot ? RULER_OT_JA : RULER_JA)[R.auto.code] || R.auto.code}の節の長さの割合で見当をつけ、文末の句読点に合わせて割り振りました。訳も版も違うので、境目がずれていないか必ず確かめてください。${rec}`;
     return `bible.com の共有には節の境目の印がありません。範囲のかたまりのまま保存するか、本文の中にカーソルを置いて「ここで分ける」で境目を置いてください。${rec}`;
   }
   function mineReviewHtml(msg) {
@@ -1747,8 +1783,7 @@
     const n = CD.shiftRange(S.ref, dir, last, bk ? bk.chapters : 1);
     if (!n) return;
     if (n.fromEnd) {
-      const toks = await getJson(chapterUrl(n.book, n.ch));
-      const vs = CD.verseNumbers(toks);
+      const vs = S.ot ? await otVerses(n.book, n.ch) : CD.verseNumbers(await getJson(chapterUrl(n.book, n.ch)));
       const lv = vs[vs.length - 1] || 1;
       const len = -n.from;
       navigate({ book: n.book, ch: n.ch, from: Math.max(1, lv - len + 1), to: lv });
@@ -1818,9 +1853,36 @@
   });
 
   /* ───────── 箇所の読み込み ───────── */
+  /* #595：旧約の章の節番号は、物差しのデータ（口語訳1955 の旧約の節ごとの文字数）から取る。原語のデータは読まない */
+  async function otVerses(book, ch) {
+    const rd = await getJson(rulerUrl('JA1955', book));
+    const c = rd && isObj(rd.chapters) ? rd.chapters[String(ch)] : null;
+    return isObj(c) ? Object.keys(c).map(Number).filter((n) => n > 0).sort((a, b) => a - b) : [];
+  }
+  async function navigateOT(r) {
+    const vs = await otVerses(r.book, r.ch);
+    if (!vs.length) { showError(isOffline() ? 'オフラインのため、この箇所は開けません。まだ端末に保存されていない箇所です。接続してから開いてください。' : 'この箇所の節のデータを読み込めませんでした。'); return false; }
+    S.ot = true;
+    S.tokens = [];
+    S.chapterVerses = vs;
+    S.ref = CD.clampRange(r, vs);
+    S.range = [];
+    S.verses = vs.filter((v) => v >= S.ref.from && v <= S.ref.to);
+    S.byTid = new Map();
+    S.byVid = new Map();
+    S.selVid = null;
+    S.selVerse = S.verses[0];
+    S.dictVerse = null;
+    return true;
+  }
   async function navigate(r) {
+    if (isOT(r.book)) {
+      if (!(await navigateOT(r))) return;
+      return navigateDone();
+    }
     const tokens = await getJson(chapterUrl(r.book, r.ch));
     if (!Array.isArray(tokens) || !tokens.length) { showError(isOffline() ? 'オフラインのため、この箇所は開けません。まだ端末に保存されていない箇所です。接続してから開いてください。' : 'この箇所の本文データを読み込めませんでした。'); return; }
+    S.ot = false;
     S.tokens = tokens;
     S.chapterVerses = CD.verseNumbers(tokens);
     S.ref = CD.clampRange(r, S.chapterVerses);
@@ -1838,6 +1900,9 @@
       AppState.location.book = sb || { key: S.ref.book };
       AppState.location.chapter = S.ref.ch;
     } catch (_) { /* 参照できなくても本文・辞書は出る */ }
+    return navigateDone();
+  }
+  async function navigateDone() {
     const url = new URL(location.href);
     url.searchParams.set('ref', CD.formatRef(S.ref));
     history.replaceState(null, '', url.pathname + url.search);

@@ -335,6 +335,10 @@
     59: { name: 'ESV', lang: 'en', measured: true }, 116: { name: 'NLT', lang: 'en', measured: true },
   };
   const normName = (s) => String(s || '').normalize('NFKC').replace(/[\s.]/g, '').toLowerCase();
+  /* #595：bible.com の書コード（USFM）のうち、この画面の書のキー（book-data.js）と綴りが違うもの。旧約39書のそれ以外のコードはキーと同じ */
+  const BIBLECOM_BOOK_ALIAS = { nam: 'NAH' };
+  /* #595：旧約の書（books の ot＝true）は経路C（bible.com の共有）でだけ読む。経路A・B は新約のまま */
+  const ntOnly = (books) => (books || []).filter((b) => !b.ot);
   function resolveBookName(name, books) {
     const n = normName(name);
     if (!n) return null;
@@ -368,7 +372,7 @@
     if (i < 1) return null;
     const m = lines[i].normalize('NFKC').match(/^(.+?)\s*(\d+)章\s*(\d+)(?:\s*[～〜~\-–—ー－]\s*(\d+))?節$/);
     if (!m) return null;
-    const book = resolveBookName(m[1], books);
+    const book = resolveBookName(m[1], ntOnly(books));
     if (!book) return null;
     const ch = Number(m[2]);
     const from = Number(m[3]);
@@ -384,7 +388,7 @@
   function routeB(lines, books) {
     const m = lines[0].normalize('NFKC').match(/^((?:[1-3]\s*)?[A-Za-z][A-Za-z .]*?)\s+(\d+):(\d+)(?:\s*[-–—]\s*(\d+))?(?:\s+\(?([A-Z]{2,6})\)?)?$/);
     if (!m) return null;
-    const book = resolveBookName(m[1], books);
+    const book = resolveBookName(m[1], ntOnly(books));
     if (!book) return null;
     const rest = lines.slice(1);
     if (!rest.some((l) => /\[\d+\]/.test(l))) return null;
@@ -439,13 +443,14 @@
     return { route: 'B', ref: { book, ch, from, to }, label, segs, dropped };
   }
 
-  /* 経路C：bible.com の共有（URL の版 ID と箇所コードで確定。本文は割らない） */
+  /* 経路C：bible.com の共有（URL の版 ID と箇所コードで確定。本文は割らない）。
+     #595：箇所コードは旧約39書も読む（books に旧約を含めたとき。Nahum は bible.com では NAM） */
   function routeC(lines, books) {
     const URL_RE = /https?:\/\/(?:www\.)?bible\.com\/(?:[a-z]{2}(?:-[A-Za-z]{2,4})?\/)?bible\/(\d+)\/([0-9a-z]+)\.(\d+)\.(\d+)(?:-(\d+))?(?:\.([^\s/?#]+))?/i;
     const ui = lines.findIndex((l) => URL_RE.test(l));
     if (ui < 0) return null;
     const m = lines[ui].match(URL_RE);
-    const book = resolveBookName(m[2], books);
+    const book = resolveBookName(BIBLECOM_BOOK_ALIAS[m[2].toLowerCase()] || m[2], books);
     if (!book) return null;
     const ch = Number(m[3]);
     const from = Number(m[4]);
@@ -731,7 +736,7 @@
     parseNa28Loc, na28ForRange,
     authorOfBook, authorSummary, senseByAuthor,
     indexByStrong, senseLabelsOf, coocFor,
-    parseMyText, parseImported, segVerses, resolveBookName, countChars, splitByWeights, BIBLECOM_VERSIONS,
+    parseMyText, parseImported, segVerses, resolveBookName, countChars, splitByWeights, BIBLECOM_VERSIONS, BIBLECOM_BOOK_ALIAS,
     TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
     parseRef, formatRef, verseNumbers, clampRange, shiftRange,
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
