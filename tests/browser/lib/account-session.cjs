@@ -4,7 +4,8 @@
  * 端末に Supabase のセッション（期限は1時間先）と最終利用日時・サーバーへの記録日時（どちらも今）を置くだけで、
  * 認証の通信は起きない（getSession は期限内のセッションを通信なしで返し、最終利用日時の記録は1日1回までのため）。
  * #589 から /prep は箇所を開くたびに枠1「集めたもの」をアカウントから読む（GET /rest/v1/collected_items）。これは Playwright で
- * 横取りして空の一覧を返す（実プロジェクトには接続しない）。それ以外の Supabase への要求は 404 を返し、各検証の
+ * 横取りして空の一覧を返す（実プロジェクトには接続しない）。#590 から語を選ぶたびの記録（POST /rest/v1/viewed_items）も同様に横取りして
+ * 空の成功で返す（各検証の除外：VIEWED_WRITE）。それ以外の Supabase への要求は 404 を返し、各検証の
  * 「外部への取得が無い」等の検査が捕まえる（集めたものの読み込みだけは各検証で除外してある：COLLECTED_READ）。
  *
  * signInContext(ctx)：その context の全ページで、端末にセッションが無ければ置く。
@@ -24,6 +25,8 @@ function sessionJson(expiresInSec) {
 const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
 /* 集めたもの（#589）の読み込み（自分の一覧の取得だけ。何も送らない） */
 const COLLECTED_READ = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/collected_items\?/;
+/* 見たもの（#590）の記録（語を選ぶたびの POST。日時・箇所・語・レーンだけ）。これも空の成功で返す */
+const VIEWED_WRITE = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/viewed_items(\?|$)/;
 
 async function signInContext(ctx) {
   await ctx.route(SB + '/**', (route) => {
@@ -31,6 +34,7 @@ async function signInContext(ctx) {
     const cors = { 'access-control-allow-origin': '*' };
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: Object.assign({ 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, cors) });
     if (req.method() === 'GET' && COLLECTED_READ.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
+    if (req.method() === 'POST' && VIEWED_WRITE.test(req.url())) return route.fulfill({ status: 201, headers: cors });
     return route.fulfill({ status: 404, contentType: 'application/json', headers: cors, body: JSON.stringify({ message: 'not mocked' }) });
   });
   await ctx.addInitScript(({ key, s }) => {
@@ -50,4 +54,4 @@ function signInBrowser(browser) {
   return browser;
 }
 
-module.exports = { STORAGE_KEY, USER, SB, COLLECTED_READ, sessionJson, signInContext, signInBrowser };
+module.exports = { STORAGE_KEY, USER, SB, COLLECTED_READ, VIEWED_WRITE, sessionJson, signInContext, signInBrowser };

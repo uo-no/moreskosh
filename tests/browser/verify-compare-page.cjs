@@ -41,7 +41,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { signInBrowser, COLLECTED_READ } = require('./lib/account-session.cjs');
+const { signInBrowser, COLLECTED_READ, VIEWED_WRITE } = require('./lib/account-session.cjs');
 const { serve, PUB, ROOT } = require('./lib/pdf-static-server.cjs');
 
 const results = [];
@@ -49,7 +49,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(PUB, rel), 'utf8'));
 
 /* 取得してよい場所（既存の静的データとページの部品だけ）。これ以外への取得は FAIL */
-const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/, COLLECTED_READ];  /* COLLECTED_READ：集めたもの（#589）の読み込み。lib/account-session.cjs が空で返す */
+const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/, COLLECTED_READ, VIEWED_WRITE];  /* COLLECTED_READ：集めたもの（#589）の読み込み。lib/account-session.cjs が空で返す */
 
 (async () => {
   const srv = await serve();

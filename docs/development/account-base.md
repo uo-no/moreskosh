@@ -20,6 +20,7 @@
 | `tests/browser/verify-account.cjs` | ブラウザ検証（Supabase への通信は模擬） |
 | `tests/browser/verify-prep-login.cjs`・`tests/browser/lib/account-session.cjs` | /prep のログイン必須化の検証（#588）と、検証で「ログイン中」を作る部品 |
 | `tests/browser/verify-prep-collected.cjs`・`tests/verify-compare-collected.cjs` | /prep の枠1「集めたもの」の検証（#589） |
+| `tests/browser/verify-prep-viewed.cjs`・`supabase/tests/viewed_items_test.sql` | /prep の枠2「見たもの」の記録（#590）のブラウザ検証と、200件の頭打ちの DB 検証 |
 
 ### 1.1 データの形（Postgres、すべて利用者IDに紐づけ、RLS で本人の行だけ）
 
@@ -80,12 +81,13 @@
 
 - DB：素の Postgres（16 で確認）に `supabase/tests/stub-supabase.sql` → マイグレーション → `supabase/tests/account_base_test.sql` の順に `psql -v ON_ERROR_STOP=1` で流す。最後に `ALL PASS`。
   確かめる内容：利用者作成で profiles ができる／語カードは本文を持てない／他人の user_id で書けない／設定は (利用者, キー) で1行／枠2は200件まで・古いものから間引く／枠2は編集できない／Storage は自分のフォルダだけ／他人のデータは見えない／匿名は表も RPC も使えない／PDF が残っていれば退会を止める／退会で預かりデータがすべて消え他の利用者は残る。
+  枠2の200件の頭打ち（ちょうど200件までは残る・201件目で最古が消える・500件でも新しい200件・利用者ごと・欄は日時／箇所／語／レーンだけ）は `supabase/tests/viewed_items_test.sql`（#590）が単独で確かめる（同じ手順で、最後に `ALL PASS`）。
   ※ auth・storage は模擬。実際の Supabase での動作は適用後に確認が要る。
 - ブラウザ：`node tests/browser/verify-account.cjs`（本番の `_redirects`・`_headers` を再現して配信。Supabase への通信は Playwright で模擬するので、CSP がその接続を許していることも同時に確かめる）。
 
 ## 4. 残り（この基盤の上に乗るもの・本人の作業）
 
 - **PDF 実体の保存と再ダウンロード**：`Account.pdfHistory.add(entry, blob)`（Storage への保存）・`downloadUrl()`（一時 URL）・/account の一覧は用意済み。/pdf は印刷で PDF を作るため PDF ファイルを得る手段が無く、実体の保存はまだ動いていない。PDF ファイルを生成する方式の決定が要る（別アクション）。
-- **/prep の枠1・枠2の画面**：枠1「集めたもの」は #589 で済み（[comparison-view-phase-a.md](comparison-view-phase-a.md)「枠1『集めたもの』」。語カードの引用ポインタ `citation` は、辞書 PDF のページ番号のデータが実行時に無いので `null` のまま）。枠2は別アクション（#590）。API（`Account.viewed`）は用意済み。登録必須化は #588 で済み（1.4）。
+- **/prep の枠1・枠2の画面**：枠1「集めたもの」は #589 で済み（[comparison-view-phase-a.md](comparison-view-phase-a.md)「枠1『集めたもの』」。語カードの引用ポインタ `citation` は、辞書 PDF のページ番号のデータが実行時に無いので `null` のまま）。枠2「見たもの」の**記録**は #590 で済み（同じ文書「枠2『見たもの』」）。一覧の表示と枠1へ上げる操作は未着手（FUTURE）。登録必須化は #588 で済み（1.4）。
 - **プライバシーポリシーと利用規約**：下書きの確定と掲載。§7 の削除・長期未使用（3年ログインなし→事前のメール通知のうえ削除できる）の条項を利用規約に入れる。長期未使用の削除そのものの仕組み（定期処理）は今回作っていない（`profiles.last_active_at` は記録している）。
 - 上の「適用手順」2〜5。
