@@ -19,7 +19,9 @@
   // メモ（#568）：{ "LUK.2.7|gloss|yv:1819": "本人の文章" }。#569 から1件＝1項目で chrome.storage.sync（"gva2m|キー"）に置き、同期に載らない分だけ local の gva2_memo に残す（store.js）。キー＝箇所＋表示方法（gloss＝対応表示／greek＝ギリシャ語のみ）＋訳の組（閲覧中サイトの訳。URL から読む）。値は文章だけ
   const MEMO_KEY = "gva2_memo";
   const MEMO_PREFIX = globalThis.GVA2Store.PREFIX;
-  // タブを揃える（#572）：パネルで箇所を変えたら、gva2_navreq に箇所だけを書く。対応サイトの他のタブの content script がそれを受けて、自分の URL をそのサイトの形のまま同じ箇所に書き換える
+  // タブを揃える（#572）：箇所が変わったら、gva2_navreq に箇所だけを書く。対応サイトの他のタブの content script がそれを受けて、自分の URL をそのサイトの形のまま同じ箇所に書き換える
+  // 発動の条件（#583）：ON＝パネルでの操作に加え、サイト側の操作で箇所（章）が移ったときも自動で書く。OFF＝パネルの「移動」を押したときだけ書く（manual 付き。受け手は OFF でも従う）
+  // 往復の防止：サイト側の発動は「最後の依頼と書・章が違うとき」だけ。追随で書き換えたタブは依頼と同じ章に着くので、再び書かない
   // （タブの一覧を読む権限は要らない。クリックやスクロールの模倣はしない。ページは再読み込みになる）
   const NAV_KEY = "gva2_navreq";
   const PAGE_ID = Math.random().toString(36).slice(2);
@@ -240,7 +242,7 @@
 <div class="nav">
   <button type="button" data-act="hub" title="選択画面に戻る">← 選択</button>
   <button type="button" data-act="hide" aria-pressed="false" title="サイトのメニュー・広告・バナー・フッターを隠す（本文は隠さない。OFFで元に戻る）">メニュー・広告を隠す：<span class="hd-st">OFF</span></button>
-  <button type="button" data-act="align" aria-pressed="false" title="ONの間、パネルで箇所を変えると、開いている対応サイトの他のタブも同じ箇所へ移動する（各タブの訳は変わらない）">タブを揃える：<span class="al-st">OFF</span></button>${ON_BC ? `
+  <button type="button" data-act="align" aria-pressed="false" title="ONの間、このタブで箇所が移ると（サイト側の移動もパネルの操作も）、開いている対応サイトの他のタブも同じ箇所へ自動で移動する。OFFの間は、パネルの「移動」を押したときだけ揃える（各タブの訳は変わらない）">タブを揃える：<span class="al-st">OFF</span></button>${ON_BC ? `
   <a data-link="verse" title="bible.com の節の比較を今のタブで開く">1節で比較</a>
   <a data-link="par" title="bible.com の並行表示を今のタブで開く">章を並べて比較</a>` : ""}
 </div>
@@ -257,7 +259,7 @@
   <a class="dest" data-link="verse">1節で比較<small>bible.com の固定の比較一覧を開きます（訳は選べません）</small></a>
   <a class="dest" data-link="par">章を並べて比較<small>bible.com の並行表示を開きます（章全体・下で訳を選ぶ）</small></a>
   <div class="par"><select class="par-a" aria-label="左の訳">${BC_VERSIONS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select> と <select class="par-b" aria-label="右の訳">${BC_VERSIONS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></div>` : ""}
-  <button type="button" class="dest" data-act="align" aria-pressed="false">タブを揃える：<span class="al-st">OFF</span><small>ONの間、パネルで箇所を変えると、開いている bible.com・PRS・BibleGateway の他のタブも同じ箇所へ移動します（各タブの訳は変わらず、ページは読み込み直しになります）</small></button>
+  <button type="button" class="dest" data-act="align" aria-pressed="false">タブを揃える：<span class="al-st">OFF</span><small>ONの間、このタブで箇所が移ると（サイトで章を移る・パネルで箇所を変える）、開いている bible.com・PRS・BibleGateway の他のタブも自動で同じ箇所へ移動します。OFFの間は、パネルの「移動」を押したときだけ揃えます（各タブの訳は変わらず、ページは読み込み直しになります）</small></button>
   <button type="button" class="dest" data-act="hide" aria-pressed="false">メニュー・広告を隠す：<span class="hd-st">OFF</span><small>ONの間、サイトのメニュー・広告・バナー・フッターを非表示にします（本文は隠しません。OFFで元に戻ります）。</small></button>
   <a class="dest" data-link="prep" href="${PREP_URL}" target="_blank" rel="noopener noreferrer">/prep で開く<small>この箇所で moreskosh の比較画面を開きます</small></a>
   <p class="reg" hidden></p>
@@ -434,10 +436,10 @@
   }
   // 箇所を表示する。章が同じなら描き直さず、節の選択（ハイライトとパネル内のスクロール）だけを動かす。
   // toSite＝パネルで選んだ節へサイトもスクロールする（サイトの URL・スクロール由来のときは false）
-  async function showRef(book, chapter, verse, { toSite = false, align = toSite } = {}) {
+  async function showRef(book, chapter, verse, { toSite = false, align = toSite, manual = false } = {}) {
     if (!CHAPTERS[book] || chapter < 1 || chapter > CHAPTERS[book]) return;
     if (cur && curChapter && cur.book === book && cur.chapter === chapter && curChapter.verses.includes(verse)) {
-      setCurrent(verse, { toSite, align });
+      setCurrent(verse, { toSite, align, manual });
       return;
     }
     const gen = ++showGen;
@@ -455,7 +457,7 @@
       // 範囲外の節は、章の最初／最後の節に寄せる
       const v = ch.verses.includes(verse) ? verse : (verse > ch.verses[ch.verses.length - 1] ? ch.verses[ch.verses.length - 1] : ch.verses[0]);
       render();
-      setCurrent(v, { toSite, align });
+      setCurrent(v, { toSite, align, manual });
       if (imp) renderImp();
       if (!els.pick.hidden) fillPicker(cur.book, cur.chapter, cur.verse);
       syncLinks();
@@ -633,7 +635,7 @@
     els.bd.scrollTop = Math.max(0, b.getBoundingClientRect().top - els.bd.getBoundingClientRect().top + els.bd.scrollTop - 4);
   }
   // 節を選ぶ：タイトル・/prep リンク・ハイライト・パネル内の位置。toSite なら、サイトも同じ節へスクロールする
-  function setCurrent(v, { toSite = false, align = toSite } = {}) {
+  function setCurrent(v, { toSite = false, align = toSite, manual = false } = {}) {
     cur.verse = v;
     ui.ref = { ...cur };
     saveUi();
@@ -645,23 +647,35 @@
       suppressUntil = Date.now() + 800; // このスクロールで節の同期が逆に走らないようにする
       S.scrollToVerse(SITE, cur.book, cur.chapter, v);
     }
-    if (align) emitNav();
+    if (align || manual) emitNav(manual);
   }
   // ── タブを揃える ──
   let navTimer = null;
-  function emitNav() {
-    if (!ui.align || !cur) return;
+  // パネルでの操作から送る。ON なら ◀▶・節の選択・「移動」で、OFF なら「移動」（manual）でだけ送る
+  function emitNav(manual) {
+    if (!(ui.align || manual) || !cur) return;
     clearTimeout(navTimer);
     navTimer = setTimeout(() => { // ◀▶ を続けて押したときは、最後の箇所だけを送る
-      if (!ui.align || !cur || !alive()) return;
-      chrome.storage.local.set({ [NAV_KEY]: { from: PAGE_ID, at: Date.now(), book: cur.book, chapter: cur.chapter, verse: cur.verse } }).catch(() => {});
+      if (!(ui.align || manual) || !cur || !alive()) return;
+      chrome.storage.local.set({ [NAV_KEY]: { from: PAGE_ID, at: Date.now(), book: cur.book, chapter: cur.chapter, verse: cur.verse, manual: !!manual } }).catch(() => {});
     }, 400);
   }
+  // サイト側の操作で箇所が移ったときに送る（ON のときだけ。#583）。最後の依頼と書・章が同じなら送らない（追随して着いたタブ・同じ章の中の移動・再読み込み）
+  function emitSiteNav(ref) {
+    if (!SITE || !ui.align || !alive()) return;
+    chrome.storage.local.get(NAV_KEY).then((got) => {
+      const last = got && got[NAV_KEY];
+      if (!ui.align || !alive()) return;
+      if (last && last.book === ref.book && Number(last.chapter) === ref.chapter) return;
+      chrome.storage.local.set({ [NAV_KEY]: { from: PAGE_ID, at: Date.now(), book: ref.book, chapter: ref.chapter, verse: ref.verse, manual: false, site: true } }).catch(() => {});
+    }).catch(() => {});
+  }
+
   function onNavReq(req) {
     if (!SITE || !req || req.from === PAGE_ID || !(Date.now() - Number(req.at) < 15000)) return; // 対応サイトのタブだけ。送った本人のタブと古い依頼は動かさない
     const ref = { book: String(req.book), chapter: Number(req.chapter), verse: Number(req.verse) };
     store.loadUi().then((saved) => {
-      if (!(saved && saved.align)) return; // OFF の間は動かさない
+      if (!(saved && saved.align) && !req.manual) return; // OFF の間は、「移動」を押した依頼（manual）にだけ従う
       const cu = R.parsePageUrl(location.href);
       if (cu && cu.book === ref.book && cu.chapter === ref.chapter && (SITE !== "yv" || cu.verse === ref.verse)) return; // もう同じ箇所
       const url = R.buildPageUrl(location.href, ref);
@@ -1091,7 +1105,7 @@
       else if (act === "close") setVisible(false);
       else if (act === "go") {
         if (view !== "hub") togglePicker(false); // 選択画面では箇所の選択を出したままにする
-        showRef(els.pBook.value, Number(els.pCh.value), Number(els.pV.value) || 1, { toSite: true });
+        showRef(els.pBook.value, Number(els.pCh.value), Number(els.pV.value) || 1, { toSite: true, manual: true });
       }
       return;
     }
@@ -1110,8 +1124,11 @@
     if (!ref) return;
     const key = `${ref.book}.${ref.chapter}.${ref.verse}`;
     if (!force && key === lastUrlKey) return; // 同じ箇所なら動かさない（◀▶ で動かした位置を保つ）
+    const prevKey = lastUrlKey;
     lastUrlKey = key;
     showRef(ref.book, ref.chapter, ref.verse);
+    // サイト側の移動（SPA の URL 変更、またはサイト内のリンクでの読み込み）。パネルを開き直しただけ（同じ URL）では送らない
+    if (prevKey ? prevKey !== key : S.arrivedBySiteMove(SITE)) emitSiteNav(ref);
   }
   function onNav() { checkUrl(false); }
   function startPolling() {
@@ -1134,9 +1151,10 @@
       if (els && curChapter) { rerenderKeep(); if (imp) renderImp(); }
     }
 
-    if (area === "sync" && changes[UI_KEY] && SITE && alive()) { // 別のタブで切り替えた「隠す」も、このタブに反映する
+    if (area === "sync" && changes[UI_KEY] && SITE && alive()) { // 別のタブで切り替えた「隠す」「タブを揃える」も、このタブに反映する
       const nv = changes[UI_KEY].newValue;
       if (nv && !!nv.hide !== !!ui.hide) { ui.hide = !!nv.hide; S.setHidden(SITE, ui.hide); if (els) applyUi(); }
+      if (nv && !!nv.align !== !!ui.align) { ui.align = !!nv.align; if (els) applyUi(); } // サイト側の移動で送るかどうか（#583）は、このタブの値で決めるため
     }
     // 別の端末・別のタブで書いたメモ（同期）を、このタブにも反映する。書きかけの入力欄は上書きしない
     if ((area === "sync" || area === "local") && alive() && Object.keys(changes).some((k) => k.startsWith(MEMO_PREFIX) || k === MEMO_KEY)) {

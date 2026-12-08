@@ -313,7 +313,17 @@
     } catch (e) { hideSheet = null; return false; }
   }
 
-  const api = { HIDE, VERSE, hideSelectors, setHidden, siteOf, verseNodes, currentVerse, verseOfNode, scrollToVerse, squeeze, unsqueeze };
+  // ページを開いた直後の箇所が「サイト内の移動」で来たものか（#583 タブを揃える）。同じサイトのページから来て、再読み込みではないとき true。
+  // 見るのはリンク元の URL のホスト名と読み込みの種類だけ（ページの文字は読まない）。新しく開いたタブ・ブックマーク・別サイトからは false
+  function arrivedBySiteMove(site) {
+    try {
+      const nav = performance.getEntriesByType("navigation")[0];
+      if (nav && nav.type === "reload") return false;
+      return !!site && !!document.referrer && siteOf(new URL(document.referrer).hostname) === site;
+    } catch (e) { return false; }
+  }
+
+  const api = { HIDE, arrivedBySiteMove, VERSE, hideSelectors, setHidden, siteOf, verseNodes, currentVerse, verseOfNode, scrollToVerse, squeeze, unsqueeze };
   root.GVA2Site = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
