@@ -182,6 +182,17 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-syn-note { margin: 2px 0 var(--space-xs); padding: 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-sdist.is-cand .cmp-adist-bar { background: none; border: 1px solid var(--border-soft); box-sizing: border-box; }
 .cmp-sdist.is-cand .cmp-adist-bar > span { background: none; border: 1px dashed var(--text-hint); box-sizing: border-box; }
+/* 構文の候補（#574）：辞書のカード（語の詳細）の中。候補層と同じく点線の枠と「候補」の札で確定の情報と見分ける。確度の数字は出さない */
+.cmp-gc { margin: var(--space-sm) 0 0; padding: var(--space-xs) var(--space-sm); border: 1px dashed var(--border); border-radius: var(--radius-s); background: var(--bg-panel); }
+.cmp-gc-h { display: flex; align-items: baseline; gap: var(--space-xs); font-weight: var(--weight-semibold); color: var(--text-main); }
+.cmp-gc-note { margin: 2px 0 var(--space-xs); color: var(--text-sub); }
+.cmp-gc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.cmp-gc-c { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-sm); }
+.cmp-gc-l { color: var(--text-main); }
+.cmp-gc-ref { color: var(--text-hint); font-variant-numeric: tabular-nums; }
+.cmp-gc-axis { margin: var(--space-sm) 0 0; padding: var(--space-xs) 0 0; border-top: 1px solid var(--border-soft); }
+.cmp-gc-at { font-weight: var(--weight-medium); color: var(--text-main); }
+.cmp-gc-ap { margin: var(--space-xs) 0 0; color: var(--text-main); line-height: var(--line-height-dictionary); white-space: pre-line; }
 /* 意味領域の分布（#557）：領域パス＋LN 番号（小さく）、同じ領域の語義の一覧、同じ語の他の語義（小さく）、末尾に出典・ライセンス */
 .cmp-dom-path { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-xs); padding: var(--space-xs) var(--space-sm) 0; font-size: var(--text-body); color: var(--text-main); }
 .cmp-dom-sep { color: var(--text-hint); }

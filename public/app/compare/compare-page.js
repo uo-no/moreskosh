@@ -165,6 +165,8 @@
     domains: () => getJson('/assets/data/igsd/sense-domains.json'),
     index: () => getJson('/assets/data/igsd/index.json'),
     lemma: (strong) => getJson(`/assets/data/igsd/lemmas/${strong}.json`),
+    registry: () => getJson('/assets/data/syntax-registry.json'),
+    axes: () => getJson('/assets/data/grammar-axes.json'),
   };
   /* 取得済み lemma の同期参照（buildCards 用） */
   const _lemmaDone = new Map();
@@ -1147,7 +1149,60 @@
     }
     return `<li class="cmp-card is-${c.kind}" data-vid="${esc(c.vid)}" data-token-card="${esc(c.tokenId)}">
       <button type="button" class="cmp-card-h" aria-expanded="false"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-card-sum">${esc(c.kind === 'sense' ? c.sense.label : c.gloss)}</span></button>
-      <div class="cmp-card-b"><dl class="cmp-card-m"><dt>見出し語</dt><dd><span class="cmp-gk-l">${esc(c.lemma)}</span>（${esc(c.strong)}）</dd>${c.morphText ? `<dt>形態</dt><dd>${esc(c.morphText)}</dd>` : ''}</dl>${sense}${link}</div></li>`;
+      <div class="cmp-card-b"><dl class="cmp-card-m"><dt>見出し語</dt><dd><span class="cmp-gk-l">${esc(c.lemma)}</span>（${esc(c.strong)}）</dd>${c.morphText ? `<dt>形態</dt><dd>${esc(c.morphText)}</dd>` : ''}</dl>${sense}${link}<section class="cmp-gc" aria-label="構文の候補" hidden></section></div></li>`;
+  }
+
+  /* ───────── 構文の候補（#574）─────────
+     語の詳細（辞書のカード）を開いたときに、その語に立つ構文候補と判断軸を出す。判定はしない（決めるのは読者）。
+     候補は構文パターンの分布の候補層と同じもの（SyntaxAnalyzer を同じ入力・同じ表示基準で呼ぶ。検出・確度には触らない）。
+     中身：候補の一覧（レジストリの label_ja、確度の高い順・同点はレジストリの優先度順）と候補ごとの Wallace 参照（wallace_ref。本文は載せない）、
+     対応表（grammar-axes.json）で判断ポイントに当たる候補があるときだけ、その点の判断軸テキスト（確定文のまま）、
+     「確定した用法ではありません」の注記。確度の数字は出さない。候補が1つも無い語では節ごと出さない（従来どおり）。
+     レジストリと軸データは、カードを初めて開いたときにだけ取得する（既定の表示では取得しない）。 */
+  const GC_NOTE = 'ルール判定による候補です。確定した用法ではありません。';
+  let _gcSa = null;
+  function gcAnalyzer(reg) {
+    if (_gcSa) return _gcSa;
+    const Cls = window.SyntaxAnalyzer || (window.App && window.App.syntax && window.App.syntax.Analyzer);
+    if (!Cls || !reg) return null;
+    try { _gcSa = new Cls(reg); } catch (_) { _gcSa = null; }
+    return _gcSa;
+  }
+  /* エンジンのデバッグ出力を黙らせて analyze する（構文パターンの分布の生成と同じ）。例外は候補なし（静寂） */
+  function gcAnalyze(sa, t) {
+    const words = versesTokens(Number(t.verse));
+    const i = words.indexOf(t);
+    if (i < 0) return null;
+    const c = console, keep = [c.log, c.warn, c.info, c.debug];
+    c.log = c.warn = c.info = c.debug = () => {};
+    try { return sa.analyze({ target: t, tokens: words, targetIdx: i }); } catch (_) { return null; } finally { [c.log, c.warn, c.info, c.debug] = keep; }
+  }
+  const _gcMemo = new Map();   /* verseId → 節の HTML（候補なしは ''） */
+  function gcHtml(cands, axes) {
+    let h = `<div class="cmp-gc-h">構文の候補<span class="cmp-syn-tag">候補</span></div><p class="cmp-gc-note">${esc(GC_NOTE)}</p>`;
+    h += '<ul class="cmp-gc-list">' + cands.map((c) => `<li class="cmp-gc-c" data-id="${esc(c.id)}"><span class="cmp-gc-l">${esc(c.label)}</span>${c.wallaceRef ? `<span class="cmp-gc-ref">Wallace ${esc(c.wallaceRef)}</span>` : ''}</li>`).join('') + '</ul>';
+    for (const p of CD.grammarAxesFor(cands, axes)) {
+      h += `<div class="cmp-gc-axis" data-axis="${esc(p.key)}"><div class="cmp-gc-at">判断軸：${esc(p.title)}</div>${p.paragraphs.map((x) => `<p class="cmp-gc-ap">${esc(x)}</p>`).join('')}</div>`;
+    }
+    return h;
+  }
+  async function fillGrammar(card) {
+    const sec = card && card.querySelector('.cmp-gc');
+    if (!sec || sec.dataset.state) return;
+    const vid = card.dataset.vid;
+    const t = S.byVid.get(vid);
+    if (!t) return;
+    sec.dataset.state = 'loading';
+    if (!_gcMemo.has(vid)) {
+      const [reg, axes] = await Promise.all([dictData.registry(), dictData.axes()]);
+      const sa = gcAnalyzer(reg);
+      if (!sa || !axes) { delete sec.dataset.state; return; }   /* 取得できなければ節を出さない（次に開いたとき取り直す） */
+      const cands = CD.grammarCandidates(gcAnalyze(sa, t), CD.registryIndex(reg));
+      _gcMemo.set(vid, cands.length ? gcHtml(cands, axes) : '');
+    }
+    const h = _gcMemo.get(vid);
+    sec.dataset.state = h ? 'shown' : 'none';
+    if (h) { sec.innerHTML = h; sec.hidden = false; }
   }
 
   /* ───────── 選択とハイライト ───────── */
@@ -1204,6 +1259,7 @@
       card.classList.toggle('cmp-sel', open);
       const btn = card.querySelector('.cmp-card-h');
       if (btn) btn.setAttribute('aria-expanded', String(open));
+      if (open) fillGrammar(card);
     });
     main.querySelectorAll('.cmp-acard').forEach((card) => card.classList.toggle('cmp-sel', !!S.selVid && card.dataset.vid === S.selVid));
   }
