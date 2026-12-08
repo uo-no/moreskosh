@@ -821,6 +821,36 @@ function morphCopyCheck() {
         check(`（${k}）確認でページ側にエラーなし`, !pg.errs.length, pg.errs.join(' | '));
         await pg.close();
       }
+      /* （#581）本文を隠さない：HIDE のセレクタに当たる要素の中に節本文がある試験ページで、ON でも全節が見えること */
+      {
+        const HF = {
+          yv: { url: 'https://www.bible.com/ja/bible/1819/LUK.2.verses.JA1955', verses: '[data-usfm^="LUK.2."]', n: 4, gone: '#ft3',
+            html: '<aside id="rail2"><nav>n</nav><div id="wrapA"><span data-usfm="LUK.2.1">a</span><span data-usfm="LUK.2.2">b</span></div></aside><div id="main"><span data-usfm="LUK.2.3">c</span></div><footer id="ft2"><span data-usfm="LUK.2.4">d</span></footer><footer id="ft3">フッター</footer>' },
+          bg: { url: 'https://www.biblegateway.com/passage/?search=Luke+2&version=JLB&verses=1', verses: 'span.text', n: 3, gone: '.sponsor-ad',
+            html: '<aside class="sidebar-left"><div class="passage-text"><span class="text Luke-2-1">a</span></div></aside><div class="passage-middle-ad"><span class="text Luke-2-2">b</span></div><div class="desktop-menu"><div class="passage-text"><span class="text Luke-2-3">c</span></div></div><footer class="footer-flex-row"><span class="text Luke-2-4">d</span></footer><div class="sponsor-ad">広告</div>' },
+          prs: { url: 'https://prs.app/ja/bible/luk.2.jdb?verses=1', verses: 'div.v', n: 2, gone: '#ft3',
+            html: '<footer class="Footer_footer__Zz9"><div class="v" id="LUK.2.1">a</div><div class="v" id="LUK.2.2">b</div></footer><footer class="Footer_footer__Zz9" id="ft3">フッター</footer>' },
+        };
+        for (const k of Object.keys(HF)) await ctx.route(HF[k].url.split('?')[0] + '*', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><meta charset="utf-8"></head><body>${HF[k].html}</body></html>` }));
+        await sw.evaluate(() => chrome.storage.sync.set({ gva2_ui: { dock: false, visible: true, hide: true } }));
+        for (const k of Object.keys(HF)) {
+          const H = HF[k];
+          const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', (e) => pg.errs.push(e.message));
+          await pg.goto(H.url);
+          await pg.waitForFunction(() => document.querySelector('#gva2-root')?.shadowRoot.querySelector('.hub-ref')?.textContent, null, { timeout: 20000 });
+          await pg.waitForTimeout(400);
+          const r = await pg.evaluate(({ verses, gone }) => {
+            const vs = [...document.querySelectorAll(verses)];
+            const hiddenAnc = (el) => { for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).display === 'none') return true; return false; };
+            const g = document.querySelector(gone);
+            return { n: vs.length, hiddenVerses: vs.filter(hiddenAnc).length, goneHidden: g ? getComputedStyle(g).display === 'none' : null };
+          }, H);
+          check(`（${k}）#581 隠す設定が ON でも、節本文の要素は1つも隠れない（本文を含む枠・祖先も隠さない）`, r.n >= H.n && r.hiddenVerses === 0, JSON.stringify(r));
+          check(`（${k}）#581 本文を含まない従来の対象（フッター・広告）は引き続き隠れる`, r.goneHidden === true, JSON.stringify(r));
+          check(`（${k}）#581 確認でページ側にエラーなし`, !pg.errs.length, pg.errs.join(' | '));
+          await pg.close();
+        }
+      }
       /* 対象外のサイト（moreskosh）にはスイッチが出ない */
       await sw.evaluate(() => chrome.storage.sync.set({ gva2_ui: { dock: false, visible: true, hide: true } }));
       const mpg = await ctx.newPage();

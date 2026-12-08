@@ -289,9 +289,17 @@
     // PRS：簡素なので、フッターだけ（クラス名の後ろのハッシュは変わるため、前半だけで当てる）
     prs: ["footer[class*='Footer_footer__']"]
   };
+  // 本文を隠さない保証（#581）：節本文の要素を「自分自身」「子孫」に持つ要素は、どの HIDE セレクタに当たっても隠さない。
+  // 本文のコンテナ（祖先）まで巻き込んで消えるのを、セレクタ個別の目視ではなく構造で防ぐ。クラス名・属性の有無だけで判定し、文字は読まない
+  const VERSE = { yv: "[data-usfm]", prs: "div.v", bg: ".passage-text, span.text" };
+  function hideSelectors(site) {
+    const sels = HIDE[site], v = VERSE[site];
+    if (!sels || !v) return null;
+    return sels.map((s) => `${s}:not(:is(${v})):not(:has(${v}))`);
+  }
   let hideSheet = null;
   function setHidden(site, on) {
-    const sels = HIDE[site];
+    const sels = hideSelectors(site);
     if (hideSheet) {
       document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== hideSheet);
       hideSheet = null;
@@ -305,7 +313,7 @@
     } catch (e) { hideSheet = null; return false; }
   }
 
-  const api = { HIDE, setHidden, siteOf, verseNodes, currentVerse, verseOfNode, scrollToVerse, squeeze, unsqueeze };
+  const api = { HIDE, VERSE, hideSelectors, setHidden, siteOf, verseNodes, currentVerse, verseOfNode, scrollToVerse, squeeze, unsqueeze };
   root.GVA2Site = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
