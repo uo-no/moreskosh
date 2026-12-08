@@ -41,6 +41,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { signInBrowser } = require('./lib/account-session.cjs');
 const { serve, PUB, ROOT } = require('./lib/pdf-static-server.cjs');
 
 const results = [];
@@ -53,7 +54,8 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = await chromium.launch();
+  /* /prep はログインが必要（#588）：この検証の context はすべてログイン中で開く（Supabase への通信は起きない） */
+  const browser = signInBrowser(await chromium.launch());
 
   async function open(vp, url, { storage } = {}) {
     const ctx = await browser.newContext({ viewport: vp });

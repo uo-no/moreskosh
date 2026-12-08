@@ -1903,6 +1903,7 @@
     return navigateDone();
   }
   async function navigateDone() {
+    if (gated) return;  /* 読み込みの途中でログアウトした：案内のままにする（#588） */
     const url = new URL(location.href);
     url.searchParams.set('ref', CD.formatRef(S.ref));
     history.replaceState(null, '', url.pathname + url.search);
@@ -1916,14 +1917,66 @@
     main.innerHTML = `<p class="cmp-empty">${esc(msg)}</p>`;
   }
 
-  MOBILE_Q.addEventListener('change', () => { if (S.ref) { renderBar(); renderLayout(); } });
+  MOBILE_Q.addEventListener('change', () => { if (S.ref && !gated) { renderBar(); renderLayout(); } });
 
-  /* 起動 */
+  /* 起動：/prep はログインが必要（アカウント基盤の仕様 §6、キュー #588）。
+     ログインの確認（Account.init）は箇所の読み込みより先に済ませる。navigateDone が URL を書き換えると、
+     ログインから戻ったときの URL の一時的な情報（#access_token=…）が読まれる前に消えてしまうため。
+     未ログインなら本文・訳・辞書のデータは読み込まず、ログインの案内だけを出す。ログイン後は ?return= で同じ箇所へ戻る。
+     リーダー（本文を読む）と検索はこの画面の外で、ログインなしのまま（ここでは何も変えない） */
   const qs = new URLSearchParams(location.search).get('ref');
-  const r0 = CD.parseRef(qs || 'ROM.1.1-7', bookList());
-  if (!r0) showError('箇所の指定が読み取れませんでした（例：?ref=ROM.1.1-7）。');
-  else {
-    navigate(r0).then(() => showArrivalHint(!!qs));
+  const A = window.Account;
+  let gated = false;
+  function start() {
+    const r0 = CD.parseRef(qs || 'ROM.1.1-7', bookList());
+    if (!r0) showError('箇所の指定が読み取れませんでした（例：?ref=ROM.1.1-7）。');
+    else {
+      navigate(r0).then(() => showArrivalHint(!!qs));
+    }
+  }
+  function placeLabel() {
+    const r = qs ? CD.parseRef(qs, bookList()) : null;
+    if (!r) return '';
+    const bk = bookList().find((b) => b.key === r.book);
+    return `${bk ? bk.name : r.book} ${r.ch}:${r.from}${r.to !== r.from ? '–' + r.to : ''}`;
+  }
+  function showLoginGate(notice) {
+    gated = true;
+    for (const id of ['#cmp-bar', '#cmp-mnav', '#cmp-hint']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
+    const back = location.pathname + location.search;
+    const place = placeLabel();
+    main.className = 'cmp-main';
+    main.style.cssText = '';
+    main.innerHTML = `<section class="cmp-gate" aria-labelledby="cmp-gate-h">
+      <h1 id="cmp-gate-h">ログインが必要です</h1>
+      ${notice ? `<p class="cmp-gate-msg${notice.err ? ' err' : ''}" role="status">${esc(notice.text)}</p>` : ''}
+      <p>/prep はログインしてお使いいただけます。${place ? `ログインすると、${esc(place)} に戻ります。` : 'ログインすると、この画面に戻ります。'}</p>
+      <a class="cmp-gate-btn" href="/account?return=${encodeURIComponent(back)}" data-gate-login>ログイン</a>
+      <p class="cmp-gate-sub">本文を読むことと検索は、ログインなしで使えます。<br><a href="/">本文を読む</a></p>
+    </section>`;
+    document.title = '/prep：ログイン';
+  }
+  function gateNotice() {
+    const err = A.takeAuthError();
+    if (err) {
+      return { err: true, text: err.code === 'otp_expired' ? 'ログイン用のリンクの期限が切れているか、すでに使われています。もう一度ログインしてください。' : 'ログインできませんでした。もう一度お試しください。' };
+    }
+    if (A.takeIdleExpiredNotice()) return { text: '30日間お使いがなかったため、ログアウトしました。もう一度ログインしてください。' };
+    return null;
+  }
+  if (!A) {
+    showLoginGate({ err: true, text: 'ログインの機能を読み込めませんでした。時間をおいて開き直してください。' });
+  } else {
+    A.init().then((st) => {
+      if (st && st.user) start();
+      else showLoginGate(gateNotice());
+      /* 開いている間にログアウトした（別のタブ・/account を含む）ら案内に切り替え、案内の間にログインしたら開き直す */
+      A.onChange((s) => {
+        if (!s || !s.ready) return;
+        if (!s.user && !gated) showLoginGate(null);
+        else if (s.user && gated) location.reload();
+      });
+    }, () => showLoginGate({ err: true, text: 'ログインの状態を確かめられませんでした。時間をおいて開き直してください。' }));
   }
 
   /* 受け取りの案内：?ref= で開き、「自分の訳文」がまだ見えていない時だけ、貼り付け先への導線を一度だけ静かに示す。

@@ -17,6 +17,7 @@
  */
 'use strict';
 const { chromium } = require('playwright');
+const { signInBrowser } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const fs = require('fs');
 const path = require('path');
@@ -40,7 +41,8 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = await chromium.launch();
+  /* /prep はログインが必要（#588）：この検証の context はすべてログイン中で開く（Supabase への通信は起きない） */
+  const browser = signInBrowser(await chromium.launch());
   const PC = { width: 1400, height: 900 };
 
   const ctx = await browser.newContext({ viewport: PC });

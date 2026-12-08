@@ -29,7 +29,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-bar select, .cmp-pane-h select { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-xs); min-height: 30px; }
 .cmp-dash, .cmp-unit-s { font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-hint { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border-soft); background: var(--accent-light); font-size: var(--text-caption); color: var(--text-main); }
-.cmp-hint[hidden] { display: none; }
+.cmp-hint[hidden], .cmp-bar[hidden], .cmp-mnav[hidden] { display: none; }
 .cmp-hint-x { margin-left: auto; }
 .cmp-btn { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 30px; cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-xs); }
 .cmp-btn:hover { background: var(--bg-panel); }
@@ -284,6 +284,15 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-root .da-connector-row .wlv-chip { border-radius: var(--radius-s); }
 .cmp-root .da-connector-row .wlv-chip-ja { font-size: var(--text-body); font-weight: 600; }
 .cmp-root .da-empty { padding: var(--space-xl); color: var(--text-sub); text-align: center; }
+/* ログインの案内（#588）：未ログインのとき本文の代わりに出す。/account のログイン前の画面（#596）と同じ、中央の細い1カラム */
+.cmp-gate { max-width: 340px; margin: 0 auto; padding: var(--space-xl) var(--space-md); display: flex; flex-direction: column; gap: var(--space-md); text-align: center; }
+.cmp-gate h1 { font-size: var(--text-headline); font-weight: var(--weight-semibold); margin: 0 0 var(--space-sm); }
+.cmp-gate p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0; }
+.cmp-gate .cmp-gate-msg { color: var(--text-main); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); background: var(--bg-panel); border: 1px solid var(--border-soft); text-align: left; }
+.cmp-gate .cmp-gate-msg.err { border-color: var(--color-negative); color: var(--color-negative); }
+.cmp-gate-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; font-size: var(--text-body); border-radius: var(--radius-m); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); text-decoration: none; }
+.cmp-gate-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cmp-gate-sub a { color: var(--accent); }
 </style>
 </head>
 <body>
