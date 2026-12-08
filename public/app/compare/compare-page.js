@@ -25,6 +25,8 @@
  *   - スクロール位置の強制同期はしない（辞書の該当カードへの移動だけ）
  *
  * 構成（面の配置・各面の表示単位・訳の選択・絞り込み・文字サイズ・区切りの比率）は localStorage に自動保存し、次回復元する。
+ * 枠1「集めたもの」（#589）：語カード（ポインタだけ）・自分のメモ・自分の訳文を箇所ごとにアカウントへ保存し、同じ箇所を開くと戻ってくる
+ *   （下の「枠1『集めたもの』」。保存は account.js の Account.collected。本文は保存しない）。
  * 表示していない単位のデータは取得しない。
  */
 (function () {
@@ -42,6 +44,7 @@
     { id: 'greek', label: 'ギリシャ語のみ' },
     ...CD.TRANSLATIONS.map((t) => ({ id: 'tr:' + t.code, label: t.label + '（訳のみ）' })),
     { id: 'mine', label: '自分の訳文' },
+    { id: 'collected', label: '集めたもの' },
     { id: 'dict', label: '辞書（NTSJA）' },
     { id: 'author', label: '著者別の語義分布' },
     { id: 'cooc', label: '語別の共起分布' },
@@ -259,6 +262,7 @@
         <button type="button" class="cmp-btn cmp-nav" data-act="next" aria-label="次の範囲" title="次の範囲">›</button>
       </div>
       <div class="cmp-bar-tools">
+        ${S.ot || mob ? '' : collChipHtml()}
         <span class="cmp-acct" data-account-badge></span>
         ${mob || S.ot ? '' : `<div class="cmp-layouts" role="group" aria-label="面の配置">${LAYOUT_ORDER.map((lid) => `<button type="button" class="cmp-lay${lid === cfg.layout ? ' on' : ''}" data-layout="${lid}" title="${esc(LAYOUTS[lid].label)}" aria-label="${esc(LAYOUTS[lid].label)}" aria-pressed="${lid === cfg.layout}">${layoutIcon(lid)}</button>`).join('')}</div>`}
         ${S.ot ? '' : '<button type="button" class="cmp-btn" data-act="settings" aria-haspopup="true" aria-expanded="false">表示</button>'}
@@ -268,6 +272,7 @@
     /* アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（端末内→アカウント）だけ */
     const ab = $('#cmp-bar [data-account-badge]');
     if (ab && window.AccountBadge) window.AccountBadge.mount(ab, 'prep');
+    updateCollNote();
   }
   function layoutIcon(lid) {
     const L = LAYOUTS[lid];
@@ -410,6 +415,7 @@
       else if (unit === 'role') await renderRole(body, gen);
       else if (unit === 'na28') await renderNa28(body, gen);
       else if (unit === 'mine') renderMine(body);
+      else if (unit === 'collected') await renderCollected(body, gen);
     } catch (e) {
       if (gen === S.gen) body.innerHTML = failHtml('この面を表示できませんでした。');
       console.error(e);
@@ -527,6 +533,8 @@
       morphTextOf: (t) => CD.morphLabelJa(t, typeof decodeMorph === 'function' ? decodeMorph(t) : null),
     });
     const shown = cfg.dictFilter === 'assigned' ? cards.filter((c) => c.kind === 'sense') : cards;
+    _dictCards.clear();
+    for (const c of cards) _dictCards.set(c.vid, c);
     const nAssigned = cards.filter((c) => c.kind === 'sense').length;
     const bk = bookList().find((b) => b.key === S.ref.book);
     let h = `<div class="cmp-dict-h"><span class="cmp-dict-ref">${esc(bk ? bk.name : S.ref.book)} ${S.ref.ch}:${v}</span><span class="cmp-dict-n">${cards.length}語（語義の割り当て ${nAssigned}）</span>
@@ -1494,7 +1502,7 @@
     }
     return `<li class="cmp-card is-${c.kind}" data-vid="${esc(c.vid)}" data-token-card="${esc(c.tokenId)}">
       <button type="button" class="cmp-card-h" aria-expanded="false"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-card-sum">${esc(c.kind === 'sense' ? c.sense.label : c.gloss)}</span></button>
-      <div class="cmp-card-b"><dl class="cmp-card-m"><dt>見出し語</dt><dd><span class="cmp-gk-l">${esc(c.lemma)}</span>（${esc(c.strong)}）</dd>${c.morphText ? `<dt>形態</dt><dd>${esc(c.morphText)}</dd>` : ''}</dl>${sense}${link}<section class="cmp-gc" aria-label="構文の候補" hidden></section></div></li>`;
+      <div class="cmp-card-b"><dl class="cmp-card-m"><dt>見出し語</dt><dd><span class="cmp-gk-l">${esc(c.lemma)}</span>（${esc(c.strong)}）</dd>${c.morphText ? `<dt>形態</dt><dd>${esc(c.morphText)}</dd>` : ''}</dl>${sense}${link}${collBtnHtml(c)}<section class="cmp-gc" aria-label="構文の候補" hidden></section></div></li>`;
   }
 
   /* ───────── 構文の候補（#574）─────────
@@ -1548,6 +1556,211 @@
     const h = _gcMemo.get(vid);
     sec.dataset.state = h ? 'shown' : 'none';
     if (h) { sec.innerHTML = h; sec.hidden = false; }
+  }
+
+  /* ───────── 枠1「集めたもの」（キュー #589。アカウント基盤の仕様 §5 枠1・最小形A）─────────
+     集める：辞書のカードの「集める」（語カード）と、この面の欄（自分のメモ・自分の訳文）。保存先はアカウント（Account.collected →
+       collected_items）。/prep はログインが必要なので、ここではいつもログイン中。保存先の切り替え（端末内／アカウント）は設定同期の
+       ためのもので、集めたものには効かない（集めたものに端末内の置き場は無い）。
+     保存する中身：語カードはポインタだけ（見出し語・Strong 番号・語義番号・箇所。CompareData.wordCardPointer）。聖書の本文・訳文・
+       語義の定義は保存しない。語義の名前は表示のたびに今の辞書（lemmas/<Strong>.json）から引き直す。メモ・自分の訳文は本人が書いたもの。
+     束ね方：箇所（書・章・節の範囲）。取得は章ごとに1回（listByPlace）で、表示は開いている範囲と節が重なるもの（CompareData.collectedForRange）。
+       同じ箇所を開き直すと、箇所バーの「集めたもの」に件数が出て、この面（置いてあれば）に戻ってくる。
+     「自分の訳文」レーン（#550。貼った訳文を端末内だけに置く）とは別のもの。あのレーンは「どこにも送信されません」と約束しているので、
+       中身をアカウントへ移すことはしない（移行なし）。この面の注記でそのことを断る。
+     失敗の扱い：読み込めない・保存できないときは、その旨を出すだけ（画面の他の面は止めない）。 */
+  const COLL = { key: null, items: [], state: 'idle', gen: 0, editing: null };   /* state：idle｜loading｜ready｜error */
+  const _dictCards = new Map();   /* 辞書の面に出しているカード（verseId → カード）。「集める」のポインタを作るため */
+  const acct = () => window.Account || null;
+  const collKey = () => (S.ref ? `${S.ref.book}.${S.ref.ch}` : null);
+  const collReady = () => COLL.state === 'ready' && COLL.key === collKey();
+  const collInRange = () => (collReady() ? CD.collectedForRange(COLL.items, S.ref) : []);
+  function collPlaceText() {
+    const bk = bookList().find((b) => b.key === S.ref.book);
+    return `${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
+  }
+  async function loadCollected(force) {
+    const A1 = acct();
+    const key = collKey();
+    if (!A1 || !A1.user() || !S.ref || S.ot) { COLL.key = key; COLL.items = []; COLL.state = 'idle'; return; }
+    if (!force && COLL.key === key && (COLL.state === 'ready' || COLL.state === 'loading')) return;
+    const g = ++COLL.gen;
+    COLL.key = key; COLL.items = []; COLL.state = 'loading'; COLL.editing = null;
+    try {
+      const rows = await A1.collected.listByPlace(S.ref.book, S.ref.ch);
+      if (g !== COLL.gen) return;
+      COLL.items = Array.isArray(rows) ? rows : [];
+      COLL.state = 'ready';
+    } catch (_) {
+      if (g !== COLL.gen) return;
+      COLL.state = 'error';
+    }
+    collRefresh();
+  }
+  /* 箇所バーの「集めたもの（件数）」。押すと「集めたもの」の面を出す */
+  function collChipHtml() {
+    const n = collInRange().length;
+    return `<button type="button" class="cmp-btn cmp-coll-chip${n ? ' is-has' : ''}" data-act="collected" title="この箇所で集めたもの（語カード・メモ・自分の訳文）を出します">集めたもの${n ? `<span class="cmp-coll-n" aria-label="${n}件">${n}</span>` : ''}</button>`;
+  }
+  /* モバイル：箇所バーに余白が無く、下部ナビは2項目（本文・辞書）に固定なので、集めたものがあるときだけ箇所バーの下に1行で知らせる。
+     「集めたもの」の面を出しているときは出さない */
+  function updateCollNote() {
+    const el = $('#cmp-coll-note');
+    if (!el) return;
+    const n = collInRange().length;
+    const show = !gated && !!S.ref && !S.ot && isMobile() && n > 0 && !visibleUnits().includes('collected');
+    el.hidden = !show;
+    el.innerHTML = show ? `<span>この箇所で集めたもの：${n}件</span><button type="button" class="cmp-btn" data-coll-open>開く</button>` : '';
+  }
+  $('#cmp-coll-note') && $('#cmp-coll-note').addEventListener('click', (e) => { if (e.target.closest('[data-coll-open]')) openCollected(); });
+  /* 辞書のカードの「集める」ボタン（語の無いカードには出さない） */
+  function collBtnHtml(c) {
+    const ptr = CD.wordCardPointer(c, S.ref);
+    if (!ptr) return '';
+    const done = collReady() && COLL.items.some((x) => CD.sameWordCard(x, ptr));
+    return `<button type="button" class="cmp-coll-add${done ? ' is-done' : ''}" data-coll="card" data-vid="${esc(c.vid)}"${done || !collReady() ? ' disabled' : ''}${!done && COLL.state === 'error' ? ' title="集めたものを読み込めていません（「集めたもの」の面の「読み込み直す」）"' : ''}>${done ? '集めました' : '集める'}</button>`;
+  }
+  /* 読み込み・追加・削除のあとで、バーの件数・カードのボタン・「集めたもの」の面を今の状態にそろえる */
+  function collRefresh(msg) {
+    const chip = $('#cmp-bar .cmp-coll-chip');
+    if (chip) chip.outerHTML = collChipHtml();
+    updateCollNote();
+    main.querySelectorAll('.cmp-coll-add[data-vid]').forEach((b) => {
+      const c = _dictCards.get(b.dataset.vid);
+      const h = c ? collBtnHtml(c) : '';
+      if (h) b.outerHTML = h; else b.remove();
+    });
+    main.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-body').forEach((body) => renderCollected(body, S.gen, msg));
+  }
+  /* 「集めたもの」の面を出す（もう出ていればそこへ移るだけ） */
+  function openCollected() {
+    const units = visibleUnits();
+    const i = units.indexOf('collected');
+    if (i >= 0) { const pane = main.querySelector(`.cmp-pane[data-idx="${i}"]`); if (pane) pane.scrollIntoView({ block: 'nearest' }); return; }
+    if (isMobile()) { setPaneUnit(0, 'collected'); return; }
+    /* PC：面が1〜2なら1面足す（集める元の辞書の面を残す）。3面以上なら最後の面と入れ替える */
+    if (units.length === 1) { setConfig({ layout: '2h', panes: [units[0], 'collected'] }, { rerender: 'all' }); return; }
+    if (units.length === 2) { setConfig({ layout: '3h', panes: [units[0], units[1], 'collected'] }, { rerender: 'all' }); return; }
+    setPaneUnit(units.length - 1, 'collected');
+  }
+  function collVerseOpts(sel) { return S.verses.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${v}</option>`).join(''); }
+  const COLL_NOTES = [
+    '語カードは、見出し語・Strong 番号・語義番号・箇所だけを保存します。聖書の本文や訳文は保存しません。語義の名前は、表示のたびに辞書から引きます。',
+    '「自分の訳文」には、自分で書いた訳だけを保存してください。「自分の訳文」レーンに貼った訳文は、これまでどおりこの端末だけに置き、アカウントには上げません。',
+    '集めたものは、保存先の設定（この端末／アカウント）にかかわらず、アカウントに保存します。',
+  ];
+  async function renderCollected(body, gen, msg) {
+    body.classList.add('cmp-coll');
+    if (!collReady()) {
+      if (COLL.state === 'error' && COLL.key === collKey()) {
+        body.innerHTML = '<p class="cmp-empty">集めたものを読み込めませんでした。接続を確かめてください。</p><span class="cmp-mine-act"><button type="button" data-coll="reload">読み込み直す</button></span>';
+      } else body.innerHTML = '<p class="cmp-loading">読み込み中…</p>';
+      return;
+    }
+    const items = collInRange();
+    const cards = items.filter((x) => x.kind === 'word_card');
+    /* 語義の名前は今の辞書から引く（保存していない） */
+    await ensureLemmas([...new Set(cards.filter((x) => x.strong && x.sense_no != null).map((x) => x.strong))]);
+    if (gen !== S.gen) return;
+    const senseOf = (x) => {
+      const lem = x.strong ? _lemmaDone.get(x.strong) : null;
+      const s = lem && Array.isArray(lem.senses) && x.sense_no != null ? lem.senses.find((y) => String(y.id) === String(x.sense_no)) : null;
+      return s ? s.label || '' : '';
+    };
+    const vtext = (x) => esc(CD.collectedVerseText(x));
+    let h = `<p class="cmp-coll-lead">${esc(collPlaceText())} で集めたもの（${items.length}件）</p>`;
+    if (msg) h += `<p class="cmp-mine-msg cmp-coll-msg" role="status">${esc(msg)}</p>`;
+    else h += '<p class="cmp-mine-msg cmp-coll-msg" role="status" hidden></p>';
+    if (!items.length) h += '<p class="cmp-empty">この箇所で集めたものは、まだありません。辞書の語の「集める」や、下の欄から加えられます。</p>';
+    if (cards.length) {
+      h += '<h3 class="cmp-coll-h">語カード</h3><ul class="cmp-coll-list">';
+      for (const x of cards) {
+        const label = senseOf(x);
+        h += `<li class="cmp-coll-i is-card" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><span class="cmp-coll-v">${vtext(x)}</span><span class="cmp-gk-l">${esc(x.lemma)}</span>`
+          + (x.strong ? `<span class="cmp-badge">${esc(x.strong)}</span>` : '')
+          + (x.sense_no != null ? `<span class="cmp-badge">語義 ${esc(x.sense_no)}</span>${label ? `<b class="cmp-sense-l">${esc(label)}</b>` : ''}` : '')
+          + (x.strong ? `<a class="cmp-wordlink" href="/ja/word/${esc(x.strong)}/" target="_blank" rel="noopener">語ページへ</a>` : '')
+          + `<span class="cmp-mine-act"><button type="button" data-coll="del" data-id="${esc(x.id)}">外す</button></span></li>`;
+      }
+      h += '</ul>';
+    }
+    for (const [kind, title] of [['memo', '自分のメモ'], ['translation', '自分の訳文']]) {
+      const list = items.filter((x) => x.kind === kind);
+      if (!list.length) continue;
+      h += `<h3 class="cmp-coll-h">${title}</h3><ul class="cmp-coll-list">`;
+      for (const x of list) {
+        const editing = COLL.editing === x.id;
+        h += `<li class="cmp-coll-i is-note" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><div class="cmp-coll-ih"><span class="cmp-coll-v">${vtext(x)}</span>`
+          + (editing ? '' : `<span class="cmp-mine-act"><button type="button" data-coll="edit" data-id="${esc(x.id)}">書き直す</button><button type="button" data-coll="del" data-id="${esc(x.id)}">削除</button></span>`) + '</div>'
+          + (editing
+            ? `<div class="cmp-coll-ed"><textarea class="cmp-mine-in cmp-coll-in" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="${title}を書き直す">${esc(x.body)}</textarea><span class="cmp-mine-act"><button type="button" data-coll="update" data-id="${esc(x.id)}">保存する</button><button type="button" data-coll="edit-cancel">やめる</button></span></div>`
+            : `<div class="cmp-coll-body">${esc(x.body)}</div>`)
+          + '</li>';
+      }
+      h += '</ul>';
+    }
+    const outside = COLL.items.length - items.length;
+    if (outside > 0) h += `<p class="cmp-mine-note">この章のほかの節にも、集めたものが${outside}件あります（その節を開くと出ます）。</p>`;
+    h += `<div class="cmp-coll-form"><h3 class="cmp-coll-h">加える</h3><div class="cmp-coll-frow">`
+      + '<select class="cmp-coll-kind" aria-label="加えるもの"><option value="memo">自分のメモ</option><option value="translation">自分の訳文</option></select>'
+      + `<select class="cmp-coll-f" aria-label="開始節">${collVerseOpts(S.ref.from)}</select><span>–</span><select class="cmp-coll-t" aria-label="終了節">${collVerseOpts(S.ref.to)}</select><span>節</span></div>`
+      + `<textarea class="cmp-mine-in cmp-coll-in" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="本文（自分で書いたもの）" placeholder="自分で書いたメモ・訳"></textarea>`
+      + '<span class="cmp-mine-act"><button type="button" data-coll="save">保存する</button></span></div>';
+    h += COLL_NOTES.map((t) => `<p class="cmp-mine-note">${esc(t)}</p>`).join('');
+    body.innerHTML = h;
+  }
+  function collMsg(el, text) {
+    const body = el && el.closest('.cmp-body');
+    const m = body && body.querySelector('.cmp-coll-msg');
+    if (m) { m.textContent = text; m.hidden = !text; }
+  }
+  async function collAction(btn) {
+    const A1 = acct();
+    const act = btn.dataset.coll;
+    if (act === 'reload') { loadCollected(true); collRefresh(); return; }
+    if (!A1 || !collReady()) return;
+    if (act === 'edit') { COLL.editing = btn.dataset.id; collRefresh(); return; }
+    if (act === 'edit-cancel') { COLL.editing = null; collRefresh(); return; }
+    const key = COLL.key;
+    btn.disabled = true;
+    try {
+      if (act === 'card') {
+        const c = _dictCards.get(btn.dataset.vid);
+        const ptr = c ? CD.wordCardPointer(c, S.ref) : null;
+        if (!ptr || COLL.items.some((x) => CD.sameWordCard(x, ptr))) { collRefresh(); return; }
+        const row = await A1.collected.add(ptr);
+        if (COLL.key === key) COLL.items.push(row);
+        collRefresh('語カードを集めました。');
+      } else if (act === 'save') {
+        const form = btn.closest('.cmp-coll-form');
+        const f = Number(form.querySelector('.cmp-coll-f').value), t = Number(form.querySelector('.cmp-coll-t').value);
+        const row = CD.noteRow(form.querySelector('.cmp-coll-kind').value, S.ref, Math.min(f, t), Math.max(f, t), form.querySelector('.cmp-coll-in').value);
+        if (!row) { collMsg(btn, '本文を書いてから保存してください。'); btn.disabled = false; return; }
+        const saved = await A1.collected.add(row);
+        if (COLL.key === key) COLL.items.push(saved);
+        collRefresh(row.kind === 'memo' ? 'メモを保存しました。' : '自分の訳文を保存しました。');
+      } else if (act === 'update') {
+        const li = btn.closest('.cmp-coll-i');
+        const x = COLL.items.find((y) => y.id === btn.dataset.id);
+        const text = String(li.querySelector('.cmp-coll-in').value).replace(/^\s+|\s+$/g, '');
+        if (!x || !text) { collMsg(btn, '本文を書いてから保存してください。'); btn.disabled = false; return; }
+        const saved = await A1.collected.update(x.id, { body: text });
+        if (COLL.key === key) Object.assign(x, saved);
+        COLL.editing = null;
+        collRefresh('書き直しを保存しました。');
+      } else if (act === 'del') {
+        const x = COLL.items.find((y) => y.id === btn.dataset.id);
+        if (!x) return;
+        if (x.kind !== 'word_card' && !window.confirm(`この${x.kind === 'memo' ? 'メモ' : '訳文'}（${CD.collectedVerseText(x)}）をアカウントから削除します。`)) { btn.disabled = false; return; }
+        await A1.collected.remove(x.id);
+        if (COLL.key === key) COLL.items = COLL.items.filter((y) => y.id !== x.id);
+        collRefresh(x.kind === 'word_card' ? '語カードを外しました。' : '削除しました。');
+      }
+    } catch (_) {
+      btn.disabled = false;
+      collMsg(btn, '保存できませんでした。接続を確かめて、もう一度お試しください。');
+      if (act === 'card') btn.textContent = '集める（もう一度）';
+    }
   }
 
   /* ───────── 選択とハイライト ───────── */
@@ -1618,6 +1831,9 @@
       if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); }
       return;
     }
+    const cb = e.target.closest('[data-coll]');
+    if (cb) { e.stopPropagation(); collAction(cb); return; }
+    if (e.target.closest('.cmp-coll-form, .cmp-coll-ed')) { e.stopPropagation(); return; }
     const mb = e.target.closest('[data-mine]');
     if (mb) {
       e.stopPropagation();
@@ -1746,7 +1962,8 @@
       const p = $('#cmp-settings');
       p.hidden = !p.hidden;
       b.setAttribute('aria-expanded', String(!p.hidden));
-    } else if (act === 'split') setConfig({ m: Object.assign({}, cfg.m, { split: !cfg.m.split }) }, { rerender: 'all' });
+    } else if (act === 'collected') openCollected();
+    else if (act === 'split') setConfig({ m: Object.assign({}, cfg.m, { split: !cfg.m.split }) }, { rerender: 'all' });
   });
   bar.addEventListener('change', (e) => {
     const t = e.target;
@@ -1912,6 +2129,7 @@
     await window._rkAvailPromise;
     renderBar();
     renderLayout();
+    loadCollected();
   }
   function showError(msg) {
     main.innerHTML = `<p class="cmp-empty">${esc(msg)}</p>`;
@@ -1942,7 +2160,7 @@
   }
   function showLoginGate(notice) {
     gated = true;
-    for (const id of ['#cmp-bar', '#cmp-mnav', '#cmp-hint']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
+    for (const id of ['#cmp-bar', '#cmp-mnav', '#cmp-hint', '#cmp-coll-note']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
     const back = location.pathname + location.search;
     const place = placeLabel();
     main.className = 'cmp-main';

@@ -728,6 +728,64 @@
     return out;
   }
 
+  /*
+   * 枠1「集めたもの」（キュー #589。アカウント基盤の仕様 §5 枠1・最小形A）。
+   *   語カードはポインタだけ：見出し語・Strong 番号・語義番号・引用箇所（書・章・節）。本文（ギリシャ語の語形・訳文・語義の定義）は持たない。
+   *   語義のラベルは保存せず、表示のたびに今の辞書（lemmas/<Strong>.json）から引き直す。
+   *   引用ポインタ（citation：「NTSJA 2026年版 p.○○」）は、ページ番号のデータがまだ無いので null（推測で埋めない）。
+   *   メモ・自分の訳文は本人が書いたものだけを body に持つ。箇所（書・章・節の範囲）で束ねる。
+   */
+  const COLLECT_KINDS = ['word_card', 'memo', 'translation'];
+  const COLLECT_BODY_MAX = 20000;   /* DB の check（collected_items.body）と同じ上限 */
+  /* 辞書カード（buildCards の1枚）→ 保存する語カードのポインタ。語の無いカード（見出し語・Strong が無い）は null */
+  function wordCardPointer(card, ref) {
+    if (!card || !ref || !ref.book || !card.lemma) return null;
+    const strong = card.kind === 'sense' && card.sense ? card.sense.strong : (card.linkStrong || card.strong || '');
+    const verse = Number(card.verse);
+    if (!Number.isInteger(verse) || verse < 1) return null;
+    return {
+      kind: 'word_card',
+      book: ref.book,
+      chapter: Number(ref.ch),
+      verse,
+      lemma: card.lemma,
+      strong: strong || null,
+      sense_no: card.kind === 'sense' && card.sense ? String(card.sense.id) : null,
+      citation: null,
+    };
+  }
+  /* 同じ語カード（箇所・見出し語・Strong・語義番号が同じ）か */
+  function sameWordCard(a, b) {
+    const n = (x) => (x == null || x === '' ? null : String(x));
+    return !!a && !!b && a.kind === 'word_card' && b.kind === 'word_card'
+      && a.book === b.book && Number(a.chapter) === Number(b.chapter) && Number(a.verse) === Number(b.verse)
+      && a.lemma === b.lemma && n(a.strong) === n(b.strong) && n(a.sense_no) === n(b.sense_no);
+  }
+  /* メモ・自分の訳文の行。body は前後の空白だけ落とす（中身は変えない）。空・上限超えは null */
+  function noteRow(kind, ref, from, to, body) {
+    if (kind !== 'memo' && kind !== 'translation') return null;
+    const text = String(body == null ? '' : body).replace(/^\s+|\s+$/g, '');
+    if (!text || text.length > COLLECT_BODY_MAX) return null;
+    const f = Number(from), t = Number(to);
+    if (!ref || !ref.book || !Number.isInteger(f) || f < 1) return null;
+    const row = { kind, book: ref.book, chapter: Number(ref.ch), verse: f, verse_end: Number.isInteger(t) && t > f ? t : null, body: text };
+    return row;
+  }
+  /* 集めたもの（章の一覧）のうち、範囲 r（{ book, ch, from, to }）と節が重なるもの。節順→種類（語カード・メモ・訳文）→作成順 */
+  function collectedForRange(items, r) {
+    if (!Array.isArray(items) || !r) return [];
+    const order = (k) => COLLECT_KINDS.indexOf(k);
+    return items
+      .filter((x) => x && x.book === r.book && Number(x.chapter) === Number(r.ch) && COLLECT_KINDS.includes(x.kind))
+      .filter((x) => { const a = Number(x.verse), b = Number(x.verse_end || x.verse); return a <= r.to && b >= r.from; })
+      .sort((x, y) => Number(x.verse) - Number(y.verse) || order(x.kind) - order(y.kind) || String(x.created_at || '').localeCompare(String(y.created_at || '')));
+  }
+  /* 節の表示（「3節」「3–5節」） */
+  function collectedVerseText(x) {
+    const a = Number(x.verse), b = Number(x.verse_end || x.verse);
+    return b > a ? `${a}–${b}節` : `${a}節`;
+  }
+
   const api = {
     registryIndex, grammarCandidates, axisKeyOf, grammarAxesFor,
     domainFor, domainIndex, sameDomainSenses, otherSensesOfWord, senseEntryOf,
@@ -741,6 +799,7 @@
     parseRef, formatRef, verseNumbers, clampRange, shiftRange,
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
     buildCards, lemmaStrongsFor,
+    COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CompareData = api;

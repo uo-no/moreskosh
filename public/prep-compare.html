@@ -226,6 +226,27 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-fb { color: var(--text-sub); display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .cmp-fb-id { color: var(--text-main); }
 .cmp-wordlink { display: inline-block; margin-top: var(--space-xs); color: var(--link); font-size: var(--text-caption); }
+.cmp-coll-chip.is-has { border-color: var(--accent-mid); color: var(--accent-dark); }
+.cmp-coll-n { display: inline-block; min-width: 1.4em; padding: 0 var(--space-xs); border-radius: 999px; background: var(--accent-light); color: var(--accent-dark); font-weight: var(--weight-semibold); text-align: center; }
+/* 枠1「集めたもの」（#589） */
+.cmp-coll-add { display: inline-block; margin: var(--space-xs) 0 0 var(--space-sm); font: inherit; font-size: var(--text-caption); border: 1px solid var(--accent-mid); border-radius: var(--radius-s); background: var(--bg); color: var(--accent-dark); padding: 2px var(--space-sm); cursor: pointer; }
+.cmp-coll-add:hover:not(:disabled) { background: var(--accent-light); }
+.cmp-coll-add:disabled { cursor: default; border-color: var(--border); color: var(--text-sub); }
+.cmp-coll-lead { margin: 0 0 var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-coll-h { margin: var(--space-md) 0 var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-sub); }
+.cmp-coll-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.cmp-coll-i { border: 1px solid var(--border); border-radius: var(--radius-s); padding: var(--space-xs) var(--space-sm); font-size: var(--text-caption); }
+.cmp-coll-i.is-card { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); border-left: 3px solid var(--accent); }
+.cmp-coll-i.is-card .cmp-gk-l { font-size: var(--text-body); }
+.cmp-coll-i.is-card .cmp-wordlink { margin-top: 0; }
+.cmp-coll-i .cmp-mine-act { margin-left: auto; }
+.cmp-coll-ih { display: flex; align-items: baseline; gap: var(--space-sm); }
+.cmp-coll-v { color: var(--text-sub); white-space: nowrap; }
+.cmp-coll-body { margin-top: var(--space-xs); white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-prose); font-size: var(--text-body); line-height: 1.8; color: var(--text-main); }
+.cmp-coll-ed, .cmp-coll-form { display: flex; flex-direction: column; gap: var(--space-xs); margin-top: var(--space-xs); }
+.cmp-coll-frow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-coll-frow select { font: inherit; }
+.cmp-coll .cmp-mine-note { margin-top: var(--space-xs); }
 
 /* モバイル：下部ナビ（レーン選択専用）と上下分割 */
 .cmp-mnav { display: none; }
@@ -299,6 +320,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 <div class="cmp-root" id="cmp-root">
   <header class="cmp-bar" id="cmp-bar" aria-label="箇所"></header>
   <div class="cmp-hint" id="cmp-hint" role="note" hidden></div>
+  <div class="cmp-hint cmp-coll-note" id="cmp-coll-note" role="status" hidden></div>
   <main class="cmp-main" id="cmp-main"></main>
   <nav class="cmp-mnav" id="cmp-mnav" aria-label="レーン"></nav>
 </div>
