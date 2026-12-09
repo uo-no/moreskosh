@@ -2,9 +2,9 @@
 <!-- sitemap index（#214）。主要 URL 群は sitemap-core.xml、生成ページ（語ページ・章ページ）は sitemap-pages.xml。 -->
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>https://moreskosh.pages.dev/sitemap-core.xml</loc>
+    <loc>https://moreskosh.com/sitemap-core.xml</loc>
   </sitemap>
   <sitemap>
-    <loc>https://moreskosh.pages.dev/sitemap-pages.xml</loc>
+    <loc>https://moreskosh.com/sitemap-pages.xml</loc>
   </sitemap>
 </sitemapindex>
