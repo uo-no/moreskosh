@@ -30,7 +30,8 @@ const fillEn = (n, i) => ('Test' + 'x'.repeat(Math.max(0, n - 6)) + i).slice(0, 
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 const MARK = '試し文';
-const MINE = '.cmp-pane[data-unit="mine"]';
+/* #603：取り込み・管理の画面は本文の面の中（data-view="mine"）。旧約の箇所の面も同じ印 */
+const MINE = '.cmp-pane[data-view="mine"]';
 
 const SAMPLE_A = '"二節の試し文。\n三節の試し文。"\nコリント人への手紙 第二　5章2～3節\n聖書 新改訳2017©2017新日本聖書刊行会';
 const SAMPLE_B = 'Matthew 1:1-3\nThe Genealogy of Jesus Christ\n[1] Verse one 試し文.\n[2] Verse two 試し文, [3] and verse three 試し文.';
@@ -64,7 +65,12 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   async function openRef(ref) {
     await page.goto(`${base}/prep/compare?ref=${ref}`);
     await settle();
-    if (!(await page.$(MINE))) { await page.selectOption('.cmp-pane[data-idx="1"] .cmp-unit', 'mine'); await settle(); }
+    if (!(await page.$(MINE))) { await openMgrMenu(page); await settle(); }
+  }
+  /* #603 追加仕様：取り込み・管理の入口は本文の面のメニュー（材料の段）にある */
+  async function openMgrMenu(pg) {
+    if (await pg.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu', (m) => m.hidden)) await pg.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b');
+    await pg.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mine-mgr"]');
   }
   const store = () => page.evaluate(() => JSON.parse(localStorage.getItem('compare_texts_v2') || '{}'));
   const rvRows = () => page.$$eval(`${MINE} .cmp-mine-rows li`, (lis) => lis.map((li) => [li.querySelector('.cmp-mine-rv-v').textContent, li.querySelector('textarea').value]));
@@ -95,7 +101,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   check('A 保存後：節ごとに並ぶ（1・4節は未入力）', JSON.stringify(laneA) === JSON.stringify([['1', '（未入力）'], ['2', '二節の試し文。'], ['3', '三節の試し文。'], ['4', '（未入力）']]), JSON.stringify(laneA));
   const alignA = await page.evaluate((M) => {
     const ys = (sel) => [...document.querySelectorAll(sel)].map((s) => s.dataset.v);
-    return { text: ys('.cmp-pane[data-unit="text"] section.cmp-verse').join(), mine: ys(`${M} section.cmp-verse`).join() };
+    return { text: window.__compare.state.verses.join(), mine: ys(`${M} section.cmp-verse`).join() };
   }, MINE);
   check('A 既存レーンと節の並びが揃う', alignA.text === alignA.mine && alignA.mine === '1,2,3,4', JSON.stringify(alignA));
   const stA = await store();
@@ -203,8 +209,10 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   check('手動：保存（2節・4節に本文、spans {2:3, 4:5}）', stP && JSON.stringify(stP.verses) === JSON.stringify({ 2: '一つ目の段落の試し文。文が二つある。', 4: '二つ目の試し文。\n三つ目の試し文。' }) && JSON.stringify(stP.spans) === '{"2":3,"4":5}', JSON.stringify(stP));
 
   /* ───── 再読み込みで残る ───── */
+  /* #603：取り込んだ訳名は本文の材料に入るので、開き直すと本文の面に節ごとに並ぶ（管理の画面は開き直すと閉じる） */
   await page.reload(); await settle();
-  const after = await page.evaluate((M) => [...document.querySelectorAll(`${M} section.cmp-mine-par`)].map((s) => [s.dataset.v, [...s.querySelectorAll('.cmp-mine-t')].map((t) => t.textContent)]), MINE);
+  const after = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane[data-unit="text"] section.cmp-verse')].map((s) => [s.dataset.v, [...s.querySelectorAll('.cmp-mine-t')].map((t) => t.textContent)]));
+  await openMgrMenu(page); await settle();
   check('再読み込み後も3訳（口語訳・新共同訳・私訳）が節ごとに残る', after.length === 3 && after[2][1].length === 3 && after[2][1][2] === '私訳（2節の本文に含む）' && after[1][1][2].startsWith('私訳2–3節'), JSON.stringify(after));
 
   /* ───── #550 の形（節番号つきの行） ───── */
@@ -253,7 +261,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     await goO.click(); await settle();
     const ui = await page.evaluate(() => ({
       q: location.search, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit),
-      head: (document.querySelector('.cmp-pane-h') || {}).textContent || '', unitSel: !!document.querySelector('.cmp-unit'),
+      head: (document.querySelector('.cmp-pane-h') || {}).textContent || '', unitSel: !!document.querySelector('.cmp-unit, .cmp-genre'),
       book: document.querySelector('#cmp-book').value, title: document.title,
     }));
     const laneO = await laneRows();
@@ -305,8 +313,8 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   });
   let mobileOk = false; let mobileDetail = 'no mine';
   if (!mine) {
-    const sel = await mp.$('.cmp-pane .cmp-unit');
-    if (sel) { await mp.selectOption('.cmp-pane[data-idx="0"] .cmp-unit', 'mine').catch(() => {}); }
+    /* #603：取り込みの画面は本文の面のメニューの「訳文を取り込む・管理する」から（本文の面の中で開く） */
+    await openMgrMenu(mp).catch(() => {});
   }
   await mp.waitForTimeout(400);
   if (await mp.$(`${MINE} [data-mine="new"], ${MINE} textarea.cmp-mine-in`)) {

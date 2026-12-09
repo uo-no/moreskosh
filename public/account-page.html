@@ -11,65 +11,89 @@
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
 <style>
-/* 設定ページの構成（#602）：見出しは小さく左寄せ、項目は「行」（左＝項目名、右＝値や状態）、欄の間は薄い区切り線。
-   上のバーの中身もカラムと同じ幅（600px）にそろえる＝見出しの左端と「← 戻る」の右端がカラムの両端（#598）。ボタンはピル形（--radius-pill）。
-   色・余白・角丸は tokens.css のトークンのみ。 */
-body { background: var(--bg); font-family: var(--font-ui); color: var(--text-main); }
-.acct-top { border-bottom: 1px solid var(--border-soft); }
+/* 設定ページの構成（#602）＋ Linear の作法への寄せ（#604）。
+   ログイン前＝認証画面の作法（薄いグレー背景・幅400px中央・円形ロゴ・全幅ピルのボタン・上部バー無し）。
+   ログイン後＝#602 の構成（左寄せ・行・区切り線・幅600px）のまま、値だけ Linear 側へ（区切り線は薄いグレー1px・小さめのボタン）。
+   クリーム／ベージュ系は使わない。グレー系の値はこのページ固有（--acct-*）で、スクリーンショットから読み取った概数（tokens.css には足さない）。
+   余白・角丸・緑は tokens.css のトークン。 */
+:root { --acct-bg-auth: #f4f4f5; --acct-line: #e5e5e5; --acct-sub: #6b7280; --acct-hint: #9ca3af; --acct-banner: #ededed; --acct-white: #ffffff; }
+body { background: var(--acct-white); font-family: var(--font-ui); color: var(--text-main); }
+.acct-top { border-bottom: 1px solid var(--acct-line); }
 .acct-top .in { box-sizing: border-box; max-width: calc(600px + 2 * var(--space-md)); margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
 .acct-top h1 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0; }
 .acct-top a { color: var(--accent); text-decoration: none; font-size: var(--text-caption); }
 .acct-page { box-sizing: border-box; max-width: calc(600px + 2 * var(--space-md)); margin: 0 auto; padding: var(--space-lg) var(--space-md) var(--space-xl); }
 .acct-card { margin: 0; padding: var(--space-lg) 0; }
-#acct-in > .acct-card + .acct-card { border-top: 1px solid var(--border-soft); }
+#acct-in > .acct-card + .acct-card { border-top: 1px solid var(--acct-line); }
 .acct-card h2, .acct-login h2 { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); text-align: left; margin: 0 0 var(--space-md); }
-.acct-card p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; text-align: left; margin: 0 0 var(--space-md); }
-#acct-in > .acct-card.acct-danger { margin-top: var(--space-lg); border-top: 2px solid var(--border-strong); }
+.acct-card p { font-size: 13.5px; color: var(--acct-sub); line-height: 1.7; text-align: left; margin: 0 0 var(--space-md); }
+#acct-in > .acct-card.acct-danger { margin-top: var(--space-lg); }
 /* 行：左に項目名、右に値や状態。狭い画面では縦に積む */
 .acct-item { display: grid; grid-template-columns: 9em 1fr; gap: var(--space-xs) var(--space-md); align-items: baseline; padding: var(--space-sm) 0; }
-.acct-item + .acct-item { border-top: 1px solid var(--border-soft); }
-.acct-item > dt, .acct-item > .k { font-size: var(--text-caption); color: var(--text-sub); margin: 0; }
+.acct-item + .acct-item { border-top: 1px solid var(--acct-line); }
+.acct-item > dt, .acct-item > .k { font-size: 13.5px; color: var(--acct-sub); margin: 0; }
 .acct-item > dd, .acct-item > .v { font-size: var(--text-body); color: var(--text-main); margin: 0; min-width: 0; word-break: break-all; }
-.acct-item > .v p, .acct-item > dd p { font-size: var(--text-caption); color: var(--text-sub); margin: var(--space-xs) 0 0; word-break: normal; }
+.acct-item > .v p, .acct-item > dd p { font-size: 13.5px; color: var(--acct-sub); margin: var(--space-xs) 0 0; word-break: normal; }
 .acct-items { margin: 0 0 var(--space-md); padding: 0; }
 .acct-card p.acct-who { font-size: var(--text-body); color: var(--text-main); margin: 0; word-break: break-all; }
 .acct-card p.acct-state { font-size: var(--text-body); color: var(--text-main); margin: 0; }
 .acct-row { display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
 .acct-row + p { margin-top: var(--space-sm); }
-.acct-btn { font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); min-height: 44px; box-sizing: border-box; border-radius: var(--radius-pill); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); cursor: pointer; }
-.acct-btn.sub { background: var(--bg-card); color: var(--accent); }
-.acct-btn.danger { border-color: var(--color-negative); background: var(--bg-card); color: var(--color-negative); }
-.acct-btn.danger.go { background: var(--color-negative); color: var(--bg-card); }
-a.acct-btn { display: inline-flex; align-items: center; text-decoration: none; }
+/* ボタン（ログイン後は小さめ：高さ約38px・文字約14.5px）。主要＝濃緑の塗り、副次＝白＋薄いグレー枠、ログアウト・退会＝枠なしの赤文字 */
+.acct-btn { font: inherit; font-size: 14.5px; padding: 0 var(--space-md); min-height: 38px; box-sizing: border-box; border-radius: var(--radius-pill); border: 1px solid var(--accent); background: var(--accent); color: var(--acct-white); cursor: pointer; }
+.acct-btn.sub { background: var(--acct-white); border-color: var(--acct-line); color: var(--text-main); }
+.acct-btn.danger { border-color: transparent; background: transparent; color: var(--color-negative); padding: 0; margin-right: var(--space-md); }
+.acct-btn.danger:hover { text-decoration: underline; }
+.acct-btn.danger.go { border-color: var(--color-negative); background: var(--color-negative); color: var(--acct-white); padding: 0 var(--space-md); }
+a.acct-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .acct-btn[disabled] { opacity: var(--opacity-disabled); cursor: default; }
 .acct-btn:focus-visible, .acct-email input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.acct-login { margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); align-items: flex-start; }
-.acct-login > * { max-width: 100%; }
-.acct-wide { min-height: 44px; }
-.acct-email { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0; width: 100%; max-width: 340px; }
-.acct-email input { width: 100%; box-sizing: border-box; min-height: 44px; font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg); color: var(--text-main); }
-.acct-email .acct-btn { align-self: flex-start; }
+.acct-wide { min-height: 38px; }
 .acct-legal a { color: var(--accent); }
-.acct-foot { font-size: var(--text-caption); color: var(--text-sub); text-align: left; margin: var(--space-md) 0 0; }
-.acct-page > .acct-foot.acct-legal, #acct-in > .acct-foot.acct-legal { margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--border-soft); }
-.acct-msg { font-size: var(--text-caption); line-height: 1.7; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); background: var(--bg-panel); border: 1px solid var(--border-soft); margin: 0 0 var(--space-lg); }
+.acct-foot { font-size: 13.5px; color: var(--acct-sub); text-align: left; margin: var(--space-md) 0 0; }
+#acct-in > .acct-foot.acct-legal { margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--acct-line); }
+/* 通知バナー：薄いグレー背景＋薄いグレー枠・角丸12px・中央揃え・カラム幅 */
+.acct-msg { font-size: var(--text-body); line-height: 1.7; text-align: center; padding: var(--space-sm) var(--space-md); border-radius: 12px; background: var(--acct-banner); border: 1px solid var(--acct-line); margin: 0 0 var(--space-lg); }
 .acct-msg.err { border-color: var(--color-negative); color: var(--color-negative); }
-.acct-list { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-md); padding-left: var(--space-lg); }
+.acct-list { font-size: 13.5px; color: var(--acct-sub); line-height: 1.7; margin: 0 0 var(--space-md); padding-left: var(--space-lg); }
 .acct-list li + li { margin-top: var(--space-xs); }
 .acct-list strong { color: var(--text-main); font-weight: var(--weight-semibold); }
-.acct-pdfs { list-style: none; padding: 0; margin: var(--space-md) 0 0; font-size: var(--text-caption); }
-.acct-pdfs li { padding: var(--space-sm) 0; border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: var(--space-xs); }
+.acct-pdfs { list-style: none; padding: 0; margin: var(--space-md) 0 0; font-size: 13.5px; }
+.acct-pdfs li { padding: var(--space-sm) 0; border-top: 1px solid var(--acct-line); display: flex; flex-direction: column; gap: var(--space-xs); }
 .acct-pdfs a { color: var(--accent); }
-.acct-confirm { margin: var(--space-md) 0 0; padding: var(--space-md); border: 1px solid var(--color-negative); border-radius: var(--radius-m); }
+.acct-confirm { margin: var(--space-md) 0 0; padding: var(--space-md); border: 1px solid var(--color-negative); border-radius: 12px; }
 .acct-card .acct-confirm p { color: var(--text-main); }
-.acct-lbl { font-size: var(--text-caption); color: var(--text-sub); margin: 0; }
-.acct-card p.acct-state a { color: var(--accent); font-size: var(--text-caption); white-space: nowrap; }
+.acct-lbl { font-size: 13.5px; color: var(--acct-sub); margin: 0; }
+.acct-card p.acct-state a { color: var(--accent); font-size: 13.5px; white-space: nowrap; }
 #acct-confirm-export { margin-bottom: var(--space-lg); }
 [hidden] { display: none !important; }
+/* ───── ログイン前（認証画面）：Linear の作法（#604）＋見た目の詰め（#609） ───── */
+/* #609 グレーの階調：無彩色（zinc 系）1本に揃え、背景 96%＞面 100%＞枠 90%／入力枠 84%＞補助文字 65%＞副文字 46%＞主文字 と段階化する。
+   ログイン前の画面にだけ効かせる（ログイン後の設定画面の --acct-* は #604 の値のまま） */
+body:has(#acct-signin:not([hidden])) { --acct-bg-auth: #f4f4f5; --acct-line: #e4e4e7; --acct-line-strong: #d4d4d8; --acct-hint: #a1a1aa; --acct-sub: #71717a; --acct-banner: #fafafa; background: var(--acct-bg-auth); }
+body:has(#acct-signin:not([hidden])) .acct-top { position: absolute; top: 0; left: 0; border: 0; }
+body:has(#acct-signin:not([hidden])) .acct-top .in { padding: var(--space-md); max-width: none; }
+body:has(#acct-signin:not([hidden])) .acct-top a { color: var(--acct-sub); }
+body:has(#acct-signin:not([hidden])) .acct-top h1 { display: none; }
+body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * var(--space-md)); padding-top: clamp(72px, 24vh, 260px); }
+/* #609 縦のリズム：ロゴ→見出し 24／見出し→ボタン群 32／ボタン同士 10／ボタン群→注記 40／注記同士 10。均一の 12 をやめ、まとまりごとに間を変える */
+.acct-login { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; align-items: stretch; text-align: center; }
+.acct-logo { display: block; width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 50%; border: 1px solid var(--acct-line); background: var(--acct-white); box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06); object-fit: cover; }
+/* #609 書体：自前配信の Noto Sans JP は 400／700 だけを持つ（500・600 は 400／700 に丸められる）。フォントは足さず、実在する 700 と字間で締める */
+.acct-login h2 { font-size: 22px; font-weight: var(--weight-bold); letter-spacing: 0.02em; line-height: 1.4; text-align: center; margin: 0 0 22px; }
+.acct-login .acct-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; font-size: 15px; font-weight: var(--weight-bold); letter-spacing: 0.04em; border-radius: var(--radius-pill); }
+.acct-login .acct-btn.sub { background: var(--acct-white); border: 1px solid var(--acct-line-strong); color: var(--text-main); }
+.acct-email { display: flex; flex-direction: column; gap: 10px; margin: 0; width: 100%; }
+.acct-email input { width: 100%; box-sizing: border-box; min-height: 50px; font: inherit; font-size: 15.5px; padding: 0 var(--space-md); border: 1px solid var(--acct-line-strong); border-radius: 12px; background: var(--acct-white); color: var(--text-main); }
+.acct-email input::placeholder { color: var(--acct-hint); }
+.acct-email input:focus, .acct-email input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-light); }
+.acct-login .acct-foot { text-align: center; margin: 0; }
+.acct-login .acct-foot:not(.acct-legal) { margin-top: 30px; }
+.acct-login .acct-foot.acct-legal { font-size: 12.5px; color: var(--acct-hint); }
+.acct-login .acct-legal a { color: var(--acct-sub); }
 @media (max-width: 520px) {
   .acct-item { grid-template-columns: 1fr; }
   .acct-row .acct-btn { flex: 1 1 100%; justify-content: center; text-align: center; }
-  .acct-login .acct-btn { width: 100%; }
 }
 </style>
 </head>
@@ -84,13 +108,14 @@ a.acct-btn { display: inline-flex; align-items: center; text-decoration: none; }
     <section class="acct-card" id="acct-loading"><p>読み込んでいます…</p></section>
 
     <section class="acct-login acct-card" id="acct-signin" hidden aria-labelledby="acct-signin-h">
+        <img class="acct-logo" src="/favicon.svg" alt="" width="52" height="52">
         <h2 id="acct-signin-h">ログイン</h2>
         <button class="acct-btn acct-wide" id="acct-google" type="button">Google でログイン</button>
         <button class="acct-btn sub acct-wide" id="acct-email-open" type="button" aria-expanded="false" aria-controls="acct-email-form">メールでログイン</button>
         <form class="acct-email" id="acct-email-form" autocomplete="on" hidden>
             <label for="acct-email" style="position:absolute;left:-9999px">メールアドレス</label>
             <input id="acct-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
-            <button class="acct-btn sub acct-wide" id="acct-email-go" type="submit">リンクを送る</button>
+            <button class="acct-btn acct-wide" id="acct-email-go" type="submit">リンクを送る</button>
         </form>
         <p class="acct-foot">読むことと検索は、ログインなしで使えます</p>
         <p class="acct-foot acct-legal"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a>（下書き）</p>
@@ -104,8 +129,8 @@ a.acct-btn { display: inline-flex; align-items: center; text-decoration: none; }
                 <div class="acct-item"><div class="k">セッション</div><div class="v"><p>30日間まったく使わなければ、次に開いたときにもう一度ログインを求めます。</p></div></div>
             </div>
             <div class="acct-row">
-                <button class="acct-btn sub" id="acct-out-local" type="button">この端末でログアウト</button>
-                <button class="acct-btn sub" id="acct-out-global" type="button">全端末でログアウト</button>
+                <button class="acct-btn danger" id="acct-out-local" type="button">この端末でログアウト</button>
+                <button class="acct-btn danger" id="acct-out-global" type="button">全端末でログアウト</button>
             </div>
         </section>
 
