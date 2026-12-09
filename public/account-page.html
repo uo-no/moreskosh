@@ -11,49 +11,66 @@
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
 <style>
-/* 上のバーの中身はカラム幅（340px）にそろえる＝見出しの左端と「← 戻る」の右端がカラムの両端（#598）。ボタンはピル形（--radius-pill）。
-   アカウント設定の最小画面（キュー #580）：ログイン／ログアウト・書き出し（#601：テキスト・Word・全部の控えの3つ）・退会の入口だけ。色・余白・角丸は tokens.css のトークンのみ。 */
+/* 設定ページの構成（#602）：見出しは小さく左寄せ、項目は「行」（左＝項目名、右＝値や状態）、欄の間は薄い区切り線。
+   上のバーの中身もカラムと同じ幅（600px）にそろえる＝見出しの左端と「← 戻る」の右端がカラムの両端（#598）。ボタンはピル形（--radius-pill）。
+   色・余白・角丸は tokens.css のトークンのみ。 */
 body { background: var(--bg); font-family: var(--font-ui); color: var(--text-main); }
 .acct-top { border-bottom: 1px solid var(--border-soft); }
-.acct-top .in { box-sizing: border-box; max-width: calc(340px + 2 * var(--space-md)); margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
+.acct-top .in { box-sizing: border-box; max-width: calc(600px + 2 * var(--space-md)); margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
 .acct-top h1 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0; }
 .acct-top a { color: var(--accent); text-decoration: none; font-size: var(--text-caption); }
-.acct-page { max-width: 640px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
-.acct-card { max-width: 340px; margin: 0 auto var(--space-xl); }
-.acct-card h2 { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); text-align: center; margin: 0 0 var(--space-md); }
-.acct-card p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; text-align: center; margin: 0 0 var(--space-md); }
-.acct-row { display: flex; flex-direction: column; gap: var(--space-sm); align-items: stretch; }
-.acct-row .acct-btn { width: 100%; box-sizing: border-box; min-height: 44px; text-align: center; }
-.acct-btn { font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-pill); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); cursor: pointer; }
+.acct-page { box-sizing: border-box; max-width: calc(600px + 2 * var(--space-md)); margin: 0 auto; padding: var(--space-lg) var(--space-md) var(--space-xl); }
+.acct-card { margin: 0; padding: var(--space-lg) 0; }
+#acct-in > .acct-card + .acct-card { border-top: 1px solid var(--border-soft); }
+.acct-card h2, .acct-login h2 { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); text-align: left; margin: 0 0 var(--space-md); }
+.acct-card p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; text-align: left; margin: 0 0 var(--space-md); }
+#acct-in > .acct-card.acct-danger { margin-top: var(--space-lg); border-top: 2px solid var(--border-strong); }
+/* 行：左に項目名、右に値や状態。狭い画面では縦に積む */
+.acct-item { display: grid; grid-template-columns: 9em 1fr; gap: var(--space-xs) var(--space-md); align-items: baseline; padding: var(--space-sm) 0; }
+.acct-item + .acct-item { border-top: 1px solid var(--border-soft); }
+.acct-item > dt, .acct-item > .k { font-size: var(--text-caption); color: var(--text-sub); margin: 0; }
+.acct-item > dd, .acct-item > .v { font-size: var(--text-body); color: var(--text-main); margin: 0; min-width: 0; word-break: break-all; }
+.acct-item > .v p, .acct-item > dd p { font-size: var(--text-caption); color: var(--text-sub); margin: var(--space-xs) 0 0; word-break: normal; }
+.acct-items { margin: 0 0 var(--space-md); padding: 0; }
+.acct-card p.acct-who { font-size: var(--text-body); color: var(--text-main); margin: 0; word-break: break-all; }
+.acct-card p.acct-state { font-size: var(--text-body); color: var(--text-main); margin: 0; }
+.acct-row { display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+.acct-row + p { margin-top: var(--space-sm); }
+.acct-btn { font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); min-height: 44px; box-sizing: border-box; border-radius: var(--radius-pill); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); cursor: pointer; }
 .acct-btn.sub { background: var(--bg-card); color: var(--accent); }
 .acct-btn.danger { border-color: var(--color-negative); background: var(--bg-card); color: var(--color-negative); }
 .acct-btn.danger.go { background: var(--color-negative); color: var(--bg-card); }
-.a.acct-btn, a.acct-btn { text-decoration: none; }
+a.acct-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .acct-btn[disabled] { opacity: var(--opacity-disabled); cursor: default; }
 .acct-btn:focus-visible, .acct-email input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.acct-login { max-width: 340px; margin: 0 auto; padding: var(--space-xl) 0; display: flex; flex-direction: column; gap: var(--space-sm); }
-.acct-login h2 { font-size: var(--text-headline); font-weight: var(--weight-semibold); text-align: center; margin: 0 0 var(--space-lg); }
-.acct-wide { width: 100%; box-sizing: border-box; min-height: 44px; text-align: center; }
-.acct-email { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0; }
+.acct-login { margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); align-items: flex-start; }
+.acct-login > * { max-width: 100%; }
+.acct-wide { min-height: 44px; }
+.acct-email { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0; width: 100%; max-width: 340px; }
 .acct-email input { width: 100%; box-sizing: border-box; min-height: 44px; font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg); color: var(--text-main); }
+.acct-email .acct-btn { align-self: flex-start; }
 .acct-legal a { color: var(--accent); }
-.acct-foot { font-size: var(--text-caption); color: var(--text-sub); text-align: center; margin: var(--space-lg) 0 0; }
+.acct-foot { font-size: var(--text-caption); color: var(--text-sub); text-align: left; margin: var(--space-md) 0 0; }
+.acct-page > .acct-foot.acct-legal, #acct-in > .acct-foot.acct-legal { margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--border-soft); }
 .acct-msg { font-size: var(--text-caption); line-height: 1.7; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); background: var(--bg-panel); border: 1px solid var(--border-soft); margin: 0 0 var(--space-lg); }
 .acct-msg.err { border-color: var(--color-negative); color: var(--color-negative); }
-.acct-card p.acct-who { font-size: var(--text-body); color: var(--text-main); margin: 0 0 var(--space-md); word-break: break-all; }
 .acct-list { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-md); padding-left: var(--space-lg); }
-.acct-row + p { margin-top: var(--space-sm); }
 .acct-list li + li { margin-top: var(--space-xs); }
 .acct-list strong { color: var(--text-main); font-weight: var(--weight-semibold); }
 .acct-pdfs { list-style: none; padding: 0; margin: var(--space-md) 0 0; font-size: var(--text-caption); }
 .acct-pdfs li { padding: var(--space-sm) 0; border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: var(--space-xs); }
 .acct-pdfs a { color: var(--accent); }
 .acct-confirm { margin: var(--space-md) 0 0; padding: var(--space-md); border: 1px solid var(--color-negative); border-radius: var(--radius-m); }
-.acct-card .acct-confirm p { color: var(--text-main); text-align: left; }
-.acct-card p.acct-student-line { color: var(--text-main); }
-.acct-student-line a { color: var(--accent); white-space: nowrap; }
+.acct-card .acct-confirm p { color: var(--text-main); }
+.acct-lbl { font-size: var(--text-caption); color: var(--text-sub); margin: 0; }
+.acct-card p.acct-state a { color: var(--accent); font-size: var(--text-caption); white-space: nowrap; }
 #acct-confirm-export { margin-bottom: var(--space-lg); }
 [hidden] { display: none !important; }
+@media (max-width: 520px) {
+  .acct-item { grid-template-columns: 1fr; }
+  .acct-row .acct-btn { flex: 1 1 100%; justify-content: center; text-align: center; }
+  .acct-login .acct-btn { width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -66,7 +83,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 
     <section class="acct-card" id="acct-loading"><p>読み込んでいます…</p></section>
 
-    <section class="acct-login" id="acct-signin" hidden aria-labelledby="acct-signin-h">
+    <section class="acct-login acct-card" id="acct-signin" hidden aria-labelledby="acct-signin-h">
         <h2 id="acct-signin-h">ログイン</h2>
         <button class="acct-btn acct-wide" id="acct-google" type="button">Google でログイン</button>
         <button class="acct-btn sub acct-wide" id="acct-email-open" type="button" aria-expanded="false" aria-controls="acct-email-form">メールでログイン</button>
@@ -81,9 +98,11 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 
     <div id="acct-in" hidden>
         <section class="acct-card" aria-labelledby="acct-in-h">
-            <h2 id="acct-in-h">ログイン中</h2>
-            <p class="acct-who" id="acct-who"></p>
-            <p>30日間まったく使わなければ、次に開いたときにもう一度ログインを求めます。</p>
+            <h2 id="acct-in-h">ログイン</h2>
+            <div class="acct-items">
+                <div class="acct-item"><div class="k">メールアドレス</div><div class="v"><p class="acct-who" id="acct-who"></p></div></div>
+                <div class="acct-item"><div class="k">セッション</div><div class="v"><p>30日間まったく使わなければ、次に開いたときにもう一度ログインを求めます。</p></div></div>
+            </div>
             <div class="acct-row">
                 <button class="acct-btn sub" id="acct-out-local" type="button">この端末でログアウト</button>
                 <button class="acct-btn sub" id="acct-out-global" type="button">全端末でログアウト</button>
@@ -92,7 +111,11 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 
         <section class="acct-card" aria-labelledby="acct-billing-h" id="acct-billing">
             <h2 id="acct-billing-h">ご利用プラン（/prep）</h2>
-            <p id="acct-billing-status">ご利用プランの状態を確かめています…</p>
+            <div class="acct-items">
+                <div class="acct-item"><div class="k">プラン</div><div class="v"><p class="acct-state" id="acct-billing-status">ご利用プランの状態を確かめています…</p></div></div>
+                <!-- 学生の申告（#599・#600）は独立した欄にせず、この欄の1行（状態＋申告・変更へのリンク）に畳む（#594） -->
+                <div class="acct-item" id="acct-student"><div class="k">学生の申告</div><div class="v"><p class="acct-state"><span id="acct-student-status">未申告（学生の方は、申告だけで無料で使えます）</span>　<a id="acct-student-link" href="/account/student">申告する</a></p></div></div>
+            </div>
             <div class="acct-row" id="acct-billing-plans" hidden>
                 <button class="acct-btn" id="acct-buy-monthly" type="button">月 ¥1,000 で申し込む</button>
                 <button class="acct-btn sub" id="acct-buy-yearly" type="button">年 ¥9,800 で申し込む</button>
@@ -100,8 +123,6 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
             <div class="acct-row" id="acct-billing-manage" hidden>
                 <button class="acct-btn sub" id="acct-portal" type="button">お支払いの管理・解約</button>
             </div>
-            <!-- 学生の申告（#599・#600）は独立した欄にせず、この欄の1行（状態＋申告・変更へのリンク）に畳む（#594） -->
-            <p class="acct-student-line" id="acct-student">学生の申告：<span id="acct-student-status">未申告（学生の方は、申告だけで無料で使えます）</span>　<a id="acct-student-link" href="/account/student">申告する</a></p>
             <p>読むことと検索は、無料です。お支払いは Stripe の画面で行い、カード情報はこのサイトでは預かりません。解約しても、アカウントと持ち物は残り、書き出しはいつでもできます。</p>
         </section>
 
@@ -116,7 +137,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
             <ul class="acct-pdfs" id="acct-pdfs" hidden></ul>
         </section>
 
-        <section class="acct-card" aria-labelledby="acct-delete-h">
+        <section class="acct-card acct-danger" aria-labelledby="acct-delete-h">
             <h2 id="acct-delete-h">退会</h2>
             <p>アカウントと、預かったデータ（集めたもの・見たもの・設定・PDF の生成履歴と保存した冊子）をその場ですべて削除します。元に戻せません。</p>
             <div class="acct-row"><button class="acct-btn danger" id="acct-delete" type="button">退会する</button></div>
