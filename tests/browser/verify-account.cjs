@@ -67,6 +67,15 @@ function mockSupabase(ctx, state) {
       return json(200, state.remoteSetting ? [state.remoteSetting] : []);
     }
     if (p.startsWith('/storage/v1/object/pdf-exports/') && req.method() === 'POST') { (state.uploads = state.uploads || []).push(p); return json(200, { Key: p }); }
+    if (p === '/rest/v1/student_declarations') {
+      const accept = req.headers()['accept'] || '';
+      const one = /vnd\.pgrst\.object/.test(accept);
+      if (req.method() === 'POST') { state.student = Object.assign({ declared_at: '2026-12-09T00:00:00Z', updated_at: '2026-12-09T00:00:00Z', student_until: '2027-03-31' }, body); return json(201, state.student); }
+      if (req.method() === 'PATCH') { state.student = Object.assign(state.student || {}, body, { student_until: body.graduation_ym ? body.graduation_ym.slice(0, 8) + '28' : state.student.student_until }); return json(200, state.student); }
+      if (req.method() === 'DELETE') { state.student = null; return json(204, null); }
+      if (one) return state.student ? json(200, state.student) : route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: 'null' });
+      return json(200, state.student ? [state.student] : []);
+    }
     if (p === '/rest/v1/pdf_history') {
       if (req.method() === 'POST') return json(201, Object.assign({ id: 'h1', created_at: '2026-12-08T00:00:00Z', pdf_path: null }, body));
       return json(200, state.pdfs || []);
@@ -157,7 +166,7 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     await page.click('#acct-export');
     const file = await (await dl).path();
     const data = JSON.parse(require('fs').readFileSync(file, 'utf8'));
-    check('F 書き出し JSON（機械用の控え）：枠1・枠2・設定・生成履歴のすべて（#592）', data.format === 'moreskosh-account-export' && data.version === 2 && data.collected.length === 4 && data.collected[0].lemma === 'εὐαγγέλιον' && data.viewed.length === 1 && data.viewed[0].lemma === 'δύναμις' && data.settings[0].key === 'prep.compare_config' && data.pdf_history[0].target_label === 'ローマ 1:1' && JSON.stringify(Object.keys(data)) === JSON.stringify(['format', 'version', 'exported_at', 'account', 'collected', 'viewed', 'settings', 'pdf_history']), Object.keys(data).join(','));
+    check('F 書き出し JSON（機械用の控え）：枠1・枠2・設定・生成履歴のすべて（#592）', data.format === 'moreskosh-account-export' && data.version === 2 && data.collected.length === 4 && data.collected[0].lemma === 'εὐαγγέλιον' && data.viewed.length === 1 && data.viewed[0].lemma === 'δύναμις' && data.settings[0].key === 'prep.compare_config' && data.pdf_history[0].target_label === 'ローマ 1:1' && JSON.stringify(Object.keys(data)) === JSON.stringify(['format', 'version', 'exported_at', 'account', 'collected', 'viewed', 'settings', 'pdf_history', 'student_declaration']) && data.student_declaration === null, Object.keys(data).join(','));
     const dl2 = page.waitForEvent('download');
     await page.click('#acct-export-md');
     const d2 = await dl2;
@@ -181,6 +190,32 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     await page.click('#acct-out-global'); await settle(page);
     const lo = state.log.filter((r) => r.path === '/auth/v1/logout');
     check('E 全端末でログアウト：scope=global', lo.length === 1 && /scope=global/.test(lo[0].search), lo.map((r) => r.search).join(' '));
+    await ctx.close();
+  }
+
+  /* ───── K：学生の申告（#599）：申告・変更・取り消し ───── */
+  {
+    const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now() });
+    await page.goto(base + '/account');
+    await settle(page, 700);
+    check('K1 申告欄がある（3項目だけ）', await visible(page, '#acct-student-form') && (await page.$$eval('#acct-student-form input', (a) => a.length)) === 3);
+    check('K2 未申告では取り消しボタンが無い', !(await visible(page, '#acct-st-cancel')));
+    await page.fill('#acct-st-school', 'テスト神学校');
+    await page.fill('#acct-st-grade', '2年');
+    await page.fill('#acct-st-ym', '2027-03');
+    await page.click('#acct-st-save');
+    await settle(page, 700);
+    const post = state.log.find((l) => l.method === 'POST' && l.path === '/rest/v1/student_declarations');
+    check('K3 申告：3項目だけを送る（月初の日付）', post && JSON.stringify(Object.keys(post.body).sort()) === JSON.stringify(['grade', 'graduation_ym', 'school']) && post.body.graduation_ym === '2027-03-01', JSON.stringify(post && post.body));
+    check('K4 申告後：期限の表示と取り消しボタン', /2027年3月31日まで/.test(await page.textContent('#acct-student-status')) && await visible(page, '#acct-st-cancel'));
+    await page.fill('#acct-st-ym', '2027-02');
+    await page.click('#acct-st-save');
+    await settle(page, 700);
+    check('K5 変更：PATCH で更新される', state.log.some((l) => l.method === 'PATCH' && l.path === '/rest/v1/student_declarations' && l.body.graduation_ym === '2027-02-01'));
+    await page.click('#acct-st-cancel');
+    await settle(page, 700);
+    check('K6 取り消し：DELETE が飛び、欄が空に戻る', state.log.some((l) => l.method === 'DELETE' && l.path === '/rest/v1/student_declarations') && (await page.inputValue('#acct-st-school')) === '' && !(await visible(page, '#acct-st-cancel')));
+    check('K7 エラー・CSP 違反なし', page.errors.length === 0 && page.csp.length === 0, page.errors.concat(page.csp).join(' | '));
     await ctx.close();
   }
 
