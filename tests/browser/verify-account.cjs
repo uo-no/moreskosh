@@ -76,6 +76,7 @@ function mockSupabase(ctx, state) {
     if (p === '/rest/v1/student_declarations') {
       const accept = req.headers()['accept'] || '';
       const one = /vnd\.pgrst\.object/.test(accept);
+      if (req.method() === 'POST' && state.failStudentSave) return json(500, { code: 'XX000', message: 'mock failure' });
       if (req.method() === 'POST') { state.student = Object.assign({ declared_at: '2026-12-09T00:00:00Z', updated_at: '2026-12-09T00:00:00Z', student_until: '2027-03-31' }, body); return json(201, state.student); }
       if (req.method() === 'PATCH') { state.student = Object.assign(state.student || {}, body, { student_until: body.graduation_ym ? body.graduation_ym.slice(0, 8) + '28' : state.student.student_until }); return json(200, state.student); }
       if (req.method() === 'DELETE') { state.student = null; return json(204, null); }
@@ -228,16 +229,25 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     const post = state.log.find((l) => l.method === 'POST' && l.path === '/rest/v1/student_declarations');
     check('K3 申告：3項目だけを送る（月初の日付）', post && JSON.stringify(Object.keys(post.body).sort()) === JSON.stringify(['grade', 'graduation_ym', 'school']) && post.body.graduation_ym === '2027-03-01', JSON.stringify(post && post.body));
     check('K4 申告後：期限の表示と取り消しボタン', /2027年3月31日まで/.test(await page.textContent('#acct-student-status')) && await visible(page, '#acct-st-cancel'));
+    check('K4b 申告成功：完了の表示と「/prep を開く」の導線（#608）', await visible(page, '#acct-st-done') && (await page.getAttribute('#acct-st-prep', 'href')) === '/prep' && /申告を受け付けました/.test(await page.textContent('#acct-st-done-text')));
     await page.fill('#acct-st-ym', '2027-02');
     await page.click('#acct-st-save');
     await settle(page, 700);
     check('K5 変更：PATCH で更新される', state.log.some((l) => l.method === 'PATCH' && l.path === '/rest/v1/student_declarations' && l.body.graduation_ym === '2027-02-01'));
     await page.click('#acct-st-cancel');
     await settle(page, 700);
+    check('K5b 取り消し後は完了の表示が消える（#608）', !(await visible(page, '#acct-st-done')));
     check('K6 取り消し：DELETE が飛び、欄が空に戻る', state.log.some((l) => l.method === 'DELETE' && l.path === '/rest/v1/student_declarations') && (await page.inputValue('#acct-st-school')) === '' && !(await visible(page, '#acct-st-cancel')));
+    /* K6a：保存が失敗したとき（#608）：エラー文が #acct-msg に出る・完了の表示は出ない・失敗表示がビューポート内にある */
+    state.failStudentSave = true;
     await page.fill('#acct-st-school', 'テスト神学校');
     await page.fill('#acct-st-grade', '2年');
     await page.fill('#acct-st-ym', '2027-03');
+    await page.click('#acct-st-save');
+    await settle(page, 700);
+    const failBox = await page.$eval('#acct-msg', (el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: window.innerHeight }; });
+    check('K6a 申告の保存が失敗：エラー文が #acct-msg に出て、完了の表示は出ず、失敗表示が画面内にある（#608）', (await visible(page, '#acct-msg')) && (await page.getAttribute('#acct-msg', 'class')).includes('err') && /うまくいきませんでした/.test(await page.textContent('#acct-msg')) && !(await visible(page, '#acct-st-done')) && failBox.top >= 0 && failBox.bottom <= failBox.h, JSON.stringify(failBox));
+    state.failStudentSave = false;
     await page.click('#acct-st-save');
     await settle(page, 700);
     await page.goto(base + '/account');

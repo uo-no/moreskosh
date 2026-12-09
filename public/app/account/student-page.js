@@ -24,6 +24,14 @@
     if (code === 'otp_expired') return 'ログイン用のリンクの期限が切れているか、すでに使われています。もう一度リンクを送ってください。';
     return 'うまくいきませんでした。時間をおいてもう一度お試しください。';
   }
+  function done(text) {  // 申告の保存が済んだ表示（/prep への導線つき）。出したら画面内に寄せる
+    const d = $('acct-st-done');
+    if (!text) { d.hidden = true; return; }
+    $('acct-st-done-text').textContent = text;
+    d.hidden = false;
+    d.scrollIntoView({ block: 'center' });
+    d.focus({ preventScroll: true });
+  }
   function busy(btn, on) { if (btn) btn.disabled = !!on; }
 
   /* ───────── 学生の申告（#599）：申告・変更・取り消し。学生の扱いは卒業月の末日まで ───────── */
@@ -52,20 +60,23 @@
     ev.preventDefault();
     const btn = $('acct-st-save');
     busy(btn, true);
+    done('');
     try {
       await A.student.save({ school: $('acct-st-school').value, grade: $('acct-st-grade').value, ym: $('acct-st-ym').value });
       await loadStudent();
       msg('学生の申告を保存しました。');
-    } catch (e) { msg(errText(e), true); }
+      done('申告を受け付けました。このまま /prep をお使いいただけます。');
+    } catch (e) { msg(errText(e), true); $('acct-msg').scrollIntoView({ block: 'center' }); }
     busy(btn, false);
   });
   $('acct-st-cancel').addEventListener('click', async (ev) => {
     busy(ev.currentTarget, true);
+    done('');
     try {
       await A.student.cancel();
       await loadStudent();
       msg('学生の申告を取り消しました。');
-    } catch (e) { msg(errText(e), true); }
+    } catch (e) { msg(errText(e), true); $('acct-msg').scrollIntoView({ block: 'center' }); }
     busy(ev.currentTarget, false);
   });
 

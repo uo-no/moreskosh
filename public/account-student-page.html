@@ -55,6 +55,8 @@ a.acct-btn { display: inline-flex; align-items: center; justify-content: center;
 /* 通知バナー：薄いグレー背景＋薄いグレー枠・角丸12px・中央揃え・カラム幅 */
 .acct-msg { font-size: var(--text-body); line-height: 1.7; text-align: center; padding: var(--space-sm) var(--space-md); border-radius: 12px; background: var(--acct-banner); border: 1px solid var(--acct-line); margin: 0 0 var(--space-lg); }
 .acct-msg.err { border-color: var(--color-negative); color: var(--color-negative); }
+#acct-in > .acct-card.acct-done { border: 1px solid var(--accent); border-radius: 12px; padding: var(--space-md); margin-top: var(--space-lg); }
+#acct-in > .acct-card.acct-done h2 { color: var(--accent); }
 .acct-list { font-size: 13.5px; color: var(--acct-sub); line-height: 1.7; margin: 0 0 var(--space-md); padding-left: var(--space-lg); }
 .acct-list li + li { margin-top: var(--space-xs); }
 .acct-list strong { color: var(--text-main); font-weight: var(--weight-semibold); }
@@ -104,6 +106,15 @@ a.acct-btn { display: inline-flex; align-items: center; justify-content: center;
                 </div>
             </form>
             <p>学生の扱いは、申告した卒業年月の末日までです。過ぎると自動で終わります（申告の記録は残ります）。進級や卒業年月の変更はこの欄で直せます。学生でなくなったときは取り消してください。預かるのは、この3項目と申告・更新の日時だけで、無料の扱いを決める目的にだけ使います。</p>
+        </section>
+
+        <section class="acct-card acct-done" id="acct-st-done" role="status" aria-live="polite" tabindex="-1" hidden>
+            <h2>申告が済みました</h2>
+            <p id="acct-st-done-text">このまま /prep をお使いいただけます。</p>
+            <div class="acct-row">
+                <a class="acct-btn acct-wide" id="acct-st-prep" href="/prep">/prep を開く</a>
+                <a class="acct-btn sub acct-wide" id="acct-st-account" href="/account">アカウントに戻る</a>
+            </div>
         </section>
 
         <p class="acct-foot acct-legal"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a>（下書き）</p>
