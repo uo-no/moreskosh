@@ -134,6 +134,20 @@ const writes = (log) => log.filter((l) => /^(POST|PUT|PATCH|DELETE) \/(rest\/v1\
       check('8 Storage に上げられなくても印刷は止まらず、履歴は残る（保存した冊子としては出ない）', st.rows.length === 1 && !st.rows[0].pdf_path && (await page.$$('#pdf-saved-list li')).length === 0, `rows=${st.rows.length} printed=${printed}`);
       errs.push(...page.errors, ...page.csp); await ctx.close();
     }
+    /* 10 上限50冊：51冊目の保存で最古が Storage と履歴の両方から消える */
+    {
+      const st = {}; const { ctx, page } = await newPage(browser, { st });
+      const uid = '11111111-2222-3333-4444-555555555555';
+      for (let i = 1; i <= 50; i++) { const path = `${uid}/seed-${String(i).padStart(2, '0')}.html`; st.files[path] = '<html>' + i + '</html>'; st.rows.push({ id: 's' + i, created_at: new Date(Date.UTC(2026, 0, 1) + (51 - i) * 60000).toISOString(), target_label: 'seed' + i, target_url: '/pdf', pages: 1, pdf_path: path }); }
+      /* s1 が最新、s50 が最古（list は新しい順） */
+      await generate(page, base); await page.click('#pdf-print'); await page.waitForTimeout(1200);
+      const ids = st.rows.map((r) => r.id);
+      check('10 上限50冊：51冊目の保存で最古（s50）が Storage と履歴の両方から消え、50冊に収まる',
+        st.rows.length === 50 && !ids.includes('s50') && ids.includes('s49') && !st.files[`${uid}/seed-50.html`] && Object.keys(st.files).length === 50, `rows=${st.rows.length} files=${Object.keys(st.files).length}`);
+      await page.reload(); await page.waitForFunction(() => document.querySelectorAll('#pdf-saved-list li').length > 0, null, { timeout: 15000 }).catch(() => {});
+      check('10b 上限の案内の一文が保存一覧の近くに出る', (await page.$eval('#pdf-saved', (e) => e.textContent)).includes('保存できるのは最新50冊までです。超えると古いものから自動で削除されます。'));
+      errs.push(...page.errors, ...page.csp); await ctx.close();
+    }
     check('9 画面のエラーなし・CSP の拒否なし', errs.length === 0, errs.join(' / '));
   } finally { await browser.close(); srv.close(); }
   const f = results.filter((x) => !x).length;

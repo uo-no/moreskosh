@@ -36,6 +36,7 @@
   const TARGET_KEY = 'acct_save_target_v1';         // { prep: 'device'|'account', pdf: … }
   const SYNC_KEY = 'acct_settings_sync_v1';         // 設定同期：{ [設定キー]: 端末に反映したサーバー側の updated_at }
   const PDF_BUCKET = 'pdf-exports';
+  const BOOKLET_MAX_COUNT = 50;                  /* 保存できる冊子の数（#606）。超えたら作成日時の古い順に自動で削除 */
   const BOOKLET_MAX_BYTES = 20 * 1024 * 1024;   /* Storage のバケツの1ファイル上限（DB 側の設定と同じ） */
   const VIEWED_LIMIT = 200;
   const SERVICES = ['prep', 'pdf'];
@@ -376,7 +377,17 @@
         if (row.pdf_path) { try { await getClient().storage.from(PDF_BUCKET).remove([row.pdf_path]); } catch (_) { /* 孤児は退会時にまとめて消える */ } }
         throw error;
       }
+      if (row.pdf_path) { try { await pdfHistory.pruneBooklets(); } catch (_) { /* 整理できなくても保存は成功（次の保存で再び整理される） */ } }
       return data;
+    },
+    /* 保存した冊子が上限（BOOKLET_MAX_COUNT）を超えていたら、作成日時の古い順に超過分を消す（Storage の実ファイルと履歴の行の両方。#606）。
+       数えるのは冊子（.html の実体がある行）だけ。消した行数を返す */
+    async pruneBooklets() {
+      const rows = (await pdfHistory.list()).filter((r) => pdfHistory.isBooklet(r));   /* list() は新しい順 */
+      const over = rows.slice(BOOKLET_MAX_COUNT);
+      let n = 0;
+      for (const r of over) { try { await pdfHistory.remove(r); n++; } catch (_) { /* 消せなかった分は次の保存で再び対象になる */ } }
+      return n;
     },
     /* 保存先が 'account' でログイン中のときだけ記録する。それ以外は何もしない（null）。html があれば冊子の HTML も保存する */
     async recordIfEnabled(entry, html) {
@@ -391,6 +402,7 @@
       if (error) throw error;
       return data.text();
     },
+    maxBooklets: BOOKLET_MAX_COUNT,
     isBooklet(row) { return !!(row && row.pdf_path && /\.html$/.test(row.pdf_path)); },
     async list() {
       requireUser();
