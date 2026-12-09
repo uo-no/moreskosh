@@ -26,6 +26,17 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 /* 箇所バー */
 .cmp-bar { position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border-soft); background: var(--bg); }
 .cmp-bar-place, .cmp-bar-tools { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
+/* #607：バーの整理。左＝箇所（移動）、右＝面の道具（集めたもの・配置・表示）、いちばん右＝アカウントのまとまり。
+   まとまりの間は縦の区切りで分け、アカウントの戻り先は「アカウント」をピル型のボタンで示す（動作は変えない） */
+.cmp-bar-tools { gap: var(--space-sm); }
+.cmp-bar-tools > .cmp-acct { order: 9; margin-left: var(--space-xs); padding-left: var(--space-sm); border-left: 1px solid var(--border); }
+.cmp-bar-tools > .cmp-acct:empty { display: none; }
+.cmp-bar .cmp-acct { gap: var(--space-sm); }
+.cmp-bar .cmp-acct .acct-dot { margin-right: calc(-1 * var(--space-xs)); }
+.cmp-bar .cmp-acct label { color: var(--text-sub); }
+.cmp-bar .cmp-acct a { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 30px; padding: 2px var(--space-sm); border: 1px solid var(--accent-mid); border-radius: var(--radius-pill); background: var(--accent-light); color: var(--accent-dark); font-weight: var(--weight-semibold); text-decoration: none; }
+.cmp-bar .cmp-acct a::before { content: ""; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--cmp-acct-ico) center / contain no-repeat; mask: var(--cmp-acct-ico) center / contain no-repeat; --cmp-acct-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='4.6' r='2.6'/%3E%3Cpath d='M1.8 13c0-3 2.3-4.8 5.2-4.8s5.2 1.8 5.2 4.8z'/%3E%3C/svg%3E"); }
+.cmp-bar .cmp-acct a:hover { background: var(--accent-mid); text-decoration: none; }
 .cmp-bar select, .cmp-pane-h select { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-xs); min-height: 30px; }
 .cmp-dash, .cmp-unit-s { font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-hint { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border-soft); background: var(--accent-light); font-size: var(--text-caption); color: var(--text-main); }
@@ -277,6 +288,13 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
   .cmp-bar select { padding: 2px 0; }
   .cmp-unit-s { display: none; }
   .cmp-bar-tools { flex: 0 0 auto; margin-left: auto; }
+  .cmp-bar-tools { gap: var(--space-xs); }
+  .cmp-bar-tools > .cmp-acct { margin-left: 0; padding-left: var(--space-xs); }
+  .cmp-bar .cmp-acct { gap: var(--space-xs); }
+  .cmp-bar .cmp-acct > span[title] { display: none; }
+  .cmp-bar .cmp-acct label { font-size: 0; }
+  .cmp-bar .cmp-acct label select { font-size: var(--text-caption); }
+  .cmp-bar .cmp-acct a { padding: 2px var(--space-xs); }
   .cmp-body { padding: var(--space-xs) var(--space-sm) var(--space-lg); }
   .cmp-pane { border-left: none; border-right: none; }
 }
