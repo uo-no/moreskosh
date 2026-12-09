@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * verify-legal-pages.cjs — プライバシーポリシーと利用規約のページ（キュー #593 下書き、#605 文面の確定）のブラウザ検証
+ * verify-legal-pages.cjs — プライバシーポリシーと利用規約のページ（キュー #593 下書き、#605 文面の確定、#611 公開）のブラウザ検証
  *
  * 本番の _redirects・_headers（CSP）を再現して配信（lib/pdf-static-server.cjs）。確かめること：
  *   1. /privacy・/terms が配信され（末尾スラッシュも）、CSP の拒否・画面のエラーが無い
- *   2. 「下書きで、運営者の確定を経て公開する」旨が見える・noindex・サイトマップに載せていない
+ *   2. 公開済み（#611）：下書きの囲み・「（下書き）」の表記が無い・noindex が無い（meta も X-Robots-Tag も）・sitemap-core.xml に https://moreskosh.com/privacy・/terms が載っている・canonical が moreskosh.com
  *   3. 決定事項がすべて盛り込まれている（保存の範囲・聖書本文を保存しない・書き出し3つ（テキスト・Word・全部の控え。#601）・即時の退会・3年無ログインと30日前の予告・学生の自己申告・有料化の時の扱い）
  *   4. 文面の数字が実装と一致する（枠2の200件＝Account.viewed.LIMIT、無活動30日＝Account.IDLE_LIMIT_MS）
  *   5. 文面は確定済み（#605）：「予定」・【要確認】は残っていない。連絡先は info@moreskosh.com を記入済みで、本文（囲みの外）に要記入の印は無い
@@ -39,14 +39,18 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'P
       texts[slug] = await page.innerText('main');
       const r2 = await ctx.request.get(`${base}/${slug}/`);
       const robots = await page.$eval('meta[name=robots]', (m) => m.content).catch(() => '');
-      const draft = await page.innerText('#lg-draft');
+      const draftEl = await page.$('#lg-draft');
+      const bodyAll = await page.innerText('body');
+      const title = await page.title();
+      const canon = await page.$eval('link[rel=canonical]', (l) => l.href).catch(() => '');
       const todo = (await page.$$('.lg-todo')).length;
       check(`1 /${slug}：配信（末尾スラッシュも）・h1 は1つ`, r1.status() === 200 && r2.status() === 200 && (await page.$$('h1')).length === 1, await page.$eval('h1', (h) => h.textContent));
-      check(`2 /${slug}：下書き・運営者の確定を経て公開する旨が見える／noindex`, /下書き/.test(draft) && /確定を経て公開/.test(draft) && /noindex/.test(robots));
+      check(`2 /${slug}：下書きの囲みが無い・「下書き」の表記が無い（本文・題）`, !draftEl && !/下書き/.test(bodyAll + title));
+      check(`2 /${slug}：noindex が無い（meta・X-Robots-Tag）・canonical は moreskosh.com`, !/noindex/i.test(robots) && !/noindex/i.test(r1.headers()['x-robots-tag'] || '') && canon === `https://moreskosh.com/${slug}`, `${robots || '(meta なし)'} ${canon}`);
       const todoText = await page.$$eval('.lg-todo', (es) => es.map((e) => e.textContent).join(' '));
-      const outside = await page.$$eval('.lg-todo', (es) => es.filter((e) => !e.closest('#lg-draft')).length);
+      const outside = todo;
       const meta = await page.innerText('.lg-meta');
-      check(`5 /${slug}：連絡先は info@moreskosh.com を記入済み・囲みの外に要記入／要確認の印が無い`, /連絡先：info@moreskosh\.com/.test(meta) && !(await page.$('.lg-meta .lg-todo')) && outside === 0 && !/要確認/.test(todoText), `${meta.replace(/\s+/g, ' ')}／印 ${todo}`);
+      check(`5 /${slug}：連絡先は info@moreskosh.com を記入済み・要記入／要確認の印が無い`, /連絡先：info@moreskosh\.com/.test(meta) && !(await page.$('.lg-meta .lg-todo')) && outside === 0 && !/要確認/.test(todoText), `${meta.replace(/\s+/g, ' ')}／印 ${todo}`);
       await ctx.close();
       const m = await browser.newContext({ viewport: { width: 390, height: 900 } });
       const mp = await m.newPage();
@@ -99,7 +103,8 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'P
 
     const pub = path.join(__dirname, '..', '..', 'public');
     const sm = fs.readdirSync(pub).filter((f) => /^sitemap.*\.xml$/.test(f)).map((f) => fs.readFileSync(path.join(pub, f), 'utf8')).join('\n');
-    check('2 サイトマップに載せていない（確定までは検索に出さない）', !/\/privacy|\/terms/.test(sm));
+    const core = fs.readFileSync(path.join(pub, 'sitemap-core.xml'), 'utf8');
+    check('2 sitemap-core.xml に /privacy・/terms が載っている（moreskosh.com）', ['privacy', 'terms'].every((k) => new RegExp(`<loc>https://moreskosh\\.com/${k}</loc>`).test(core)) && !/pages\.dev/.test(sm), String((sm.match(/\/privacy|\/terms/g) || []).length));
     check('1 画面のエラーなし・CSP の拒否なし', errs.length === 0, errs.join(' / '));
   } finally { await browser.close(); srv.close(); }
   const f = results.filter((x) => !x).length;

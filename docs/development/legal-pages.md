@@ -52,3 +52,12 @@
 
 ### 検証
 `verify-legal-pages.cjs` を確定文面に合わせて更新（「予定」の明記・【要確認】3個以上 → 「予定」なし・残る印は連絡先の【要記入】のみ。#605 の決定事項の項目 8 を追加）。26/26 PASS。`verify-account.cjs` 58/58・`verify-billing.cjs` 19/19・`verify-billing-worker.mjs` 14/14・`check-tokens` PASS。両ページを幅1280・390で撮影確認。
+
+## 公開（キュー #611、2026-12-09）
+
+**Change Type**: DOCUMENTATION／UX（下書き表示の除去と検索への掲載）。条項の文面は #605 の確定文面のまま変えていない。
+
+- 下書きの囲み（`#lg-draft`）、noindex（meta）を両ページから外した。`_headers` に両ページ向けの X-Robots-Tag は無い。
+- 下書きの表示も外した：見出し・`<title>`・「最終更新」の「（下書き）」、meta description の「下書き」、/account の2か所の「プライバシーポリシー（下書き）」のリンク表記。
+- `public/sitemap-core.xml`（手書きの既存 URL 群）に https://moreskosh.com/privacy と /terms を追加。sitemap-pages.xml（生成物）には触れていない。
+- `verify-legal-pages.cjs` を公開後の状態に直した（囲み・「下書き」なし、noindex なし、canonical が moreskosh.com、sitemap-core に両 URL）。28/28 PASS。`.lg-draft` の CSS は未使用のまま残している（デザイン変更をしない方針）。
