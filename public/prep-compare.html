@@ -322,13 +322,18 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-root .da-connector-row .wlv-chip-ja { font-size: var(--text-body); font-weight: 600; }
 .cmp-root .da-empty { padding: var(--space-xl); color: var(--text-sub); text-align: center; }
 /* ログインの案内（#588）：未ログインのとき本文の代わりに出す。/account のログイン前の画面（#596）と同じ、中央の細い1カラム */
-.cmp-gate { max-width: 340px; margin: 0 auto; padding: var(--space-xl) var(--space-md); display: flex; flex-direction: column; gap: var(--space-md); text-align: center; }
-.cmp-gate h1 { font-size: var(--text-headline); font-weight: var(--weight-semibold); margin: 0 0 var(--space-sm); }
-.cmp-gate p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0; }
-.cmp-gate .cmp-gate-msg { color: var(--text-main); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); background: var(--bg-panel); border: 1px solid var(--border-soft); text-align: left; }
+/* ログインの案内（未ログイン）：認証画面の作法（#604。/account のログイン前と同じ）。薄いグレー背景・幅400px中央・円形ロゴ・全幅ピルのボタン。
+   グレー系の値はこの画面固有（--gate-*、概数）で tokens.css には足さない。文面と遷移は変えない */
+body:has(.cmp-gate) { background: #f4f4f5; }
+.cmp-gate { --gate-line: #e5e5e5; --gate-sub: #6b7280; --gate-banner: #ededed; box-sizing: border-box; max-width: calc(400px + 2 * var(--space-md)); margin: 0 auto; padding: clamp(72px, 24vh, 260px) var(--space-md) var(--space-xl); display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.cmp-gate-logo { display: block; width: 52px; height: 52px; margin: 0 auto 36px; border-radius: 50%; border: 1px solid var(--gate-line); background: #fff; object-fit: cover; }
+.cmp-gate h1 { font-size: 21px; font-weight: 500; margin: 0 0 var(--space-md); }
+.cmp-gate p { font-size: 13.5px; color: var(--gate-sub); line-height: 1.7; margin: 0; }
+.cmp-gate .cmp-gate-msg { font-size: var(--text-body); color: var(--text-main); padding: var(--space-sm) var(--space-md); border-radius: 12px; background: var(--gate-banner); border: 1px solid var(--gate-line); text-align: center; margin-bottom: var(--space-xs); }
 .cmp-gate .cmp-gate-msg.err { border-color: var(--color-negative); color: var(--color-negative); }
-.cmp-gate-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; font-size: var(--text-body); border-radius: var(--radius-m); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); text-decoration: none; }
+.cmp-gate-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; box-sizing: border-box; font-size: var(--text-body-lg); border-radius: var(--radius-pill); border: 1px solid var(--accent); background: var(--accent); color: #fff; text-decoration: none; }
 .cmp-gate-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cmp-gate .cmp-gate-sub { margin-top: var(--space-md); }
 .cmp-gate-sub a { color: var(--accent); }
 </style>
 </head>
