@@ -85,7 +85,7 @@
   枠2の200件の頭打ち（ちょうど200件までは残る・201件目で最古が消える・500件でも新しい200件・利用者ごと・欄は日時／箇所／語／レーンだけ）は `supabase/tests/viewed_items_test.sql`（#590）が単独で確かめる（同じ手順で、最後に `ALL PASS`）。
   3年無ログイン削除の予告（#592）は `supabase/tests/inactivity_notice_test.sql`（3つのマイグレーションの後に流す）。
   ※ auth・storage は模擬。実際の Supabase での動作は適用後に確認が要る。
-- 書き出しの Markdown（#592）：`node tests/verify-account-export.cjs`。予告メールの差し込み：`node scripts/render-inactivity-notices.cjs --selftest`。
+- 書き出しの .txt・Word（#601）：`node tests/verify-account-export.cjs`（Word で開けるかは LibreOffice の変換と python-docx で確かめる）。予告メールの差し込み：`node scripts/render-inactivity-notices.cjs --selftest`。
 - ブラウザ：`node tests/browser/verify-account.cjs`（本番の `_redirects`・`_headers` を再現して配信。Supabase への通信は Playwright で模擬するので、CSP がその接続を許していることも同時に確かめる）。
 
 ## 3.5 学生の申告（#599）
@@ -95,7 +95,7 @@
 - **保存**：`student_declarations`（1アカウント1行。`user_id` が主キー）。列は学校名・学年・卒業年月（月初の日付）・`student_until`（卒業月の末日。自動計算）・申告日時・更新日時だけ。RLS で自分の行だけ。更新できる列は3項目だけ。取り消しは行の削除（記録も消える）。退会で連鎖削除。
 - **学生の扱い**：卒業月の末日（日本時間）まで。過ぎると `is_student()` が false を返し、自動で終わる（行は消さない）。
 - **運営者の一覧**：SQL Editor で `select * from public.student_declarations_admin;`（誰が・いつまで学生か・今学生か）。API（利用者・匿名）からは読めない。
-- **書き出し**：JSON の `student_declaration` に入る（未申告は null）。Markdown には含めない。
+- **書き出し**：JSON の `student_declaration` に入る（未申告は null）。テキスト・Word の書き出しには含めない。
 - **/prep の判定への組み込み（提案・未実装）**：判定は `rpc('is_student')`（`Account.student.isStudent()`）を読むだけで済む。組み込みの場所は #594（Stripe）の「/prep を使える条件」と同じ1か所にまとめるのが素直なので、#594 で入れることを提案する。この PR では /prep の挙動を変えていない。
 - **検証**：DB は `supabase/tests/student_declaration_test.sql`（account_base → このマイグレーションの後に流す。最後に `ALL PASS`）。ブラウザは `tests/browser/verify-account.cjs` の K。
 - **文面**：/privacy §8・/terms §6 に、申告の項目・期限・変更と取り消し・運営者だけが見ることを反映（判定への組み込みは未実装のため【要確認】は残す）。

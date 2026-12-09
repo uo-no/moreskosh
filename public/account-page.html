@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/css/components.css">
 <style>
 /* 上のバーの中身はカラム幅（340px）にそろえる＝見出しの左端と「← 戻る」の右端がカラムの両端（#598）。ボタンはピル形（--radius-pill）。
-   アカウント設定の最小画面（キュー #580）：ログイン／ログアウト・書き出し（#592：Markdown と JSON の2種類）・退会の入口だけ。色・余白・角丸は tokens.css のトークンのみ。 */
+   アカウント設定の最小画面（キュー #580）：ログイン／ログアウト・書き出し（#601：テキスト・Word・全部の控えの3つ）・退会の入口だけ。色・余白・角丸は tokens.css のトークンのみ。 */
 body { background: var(--bg); font-family: var(--font-ui); color: var(--text-main); }
 .acct-top { border-bottom: 1px solid var(--border-soft); }
 .acct-top .in { box-sizing: border-box; max-width: calc(340px + 2 * var(--space-md)); margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
@@ -106,14 +106,16 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 
         <section class="acct-card" aria-labelledby="acct-export-h">
             <h2 id="acct-export-h">データの書き出し</h2>
-            <p>自分の持ち物（集めたもの・見たもの・設定・PDF の生成履歴）を、いつでも書き出せます。形は2種類です。</p>
+            <p>自分の持ち物は、いつでも書き出せます。</p>
             <ul class="acct-list">
-                <li><strong>読み返せる形（Markdown）</strong>：箇所ごとに、自分のメモと自分の訳文を並べたテキストです。Word やメモ帳でそのまま読めます。</li>
-                <li><strong>JSON（機械用の控え）</strong>：持ち物のすべてを、そのまま残す控えです。ほかの道具への持ち出しなど、機械で扱うための形です。</li>
+                <li><strong>テキストで書き出す</strong>：箇所ごとに、自分のメモと自分の訳文を並べた文書（.txt）です。メモ帳でそのまま読めます。</li>
+                <li><strong>Word で書き出す</strong>：同じ内容を Word の文書（.docx）にしたものです。箇所が見出しになります。</li>
+                <li><strong>全部の控えを書き出す</strong>：集めたもの・見たもの・設定・PDF の生成履歴・学生の申告の、すべての控えです。ほかの道具への持ち出しなど、機械で扱うための形（.json）です。</li>
             </ul>
             <div class="acct-row">
-                <button class="acct-btn sub" id="acct-export-md" type="button">読み返せる形（Markdown）</button>
-                <button class="acct-btn sub" id="acct-export" type="button">JSON（機械用の控え）</button>
+                <button class="acct-btn sub" id="acct-export-txt" type="button">テキストで書き出す</button>
+                <button class="acct-btn sub" id="acct-export-docx" type="button">Word で書き出す</button>
+                <button class="acct-btn sub" id="acct-export" type="button">全部の控えを書き出す</button>
             </div>
             <p>保存した冊子は、/pdf の「保存した冊子」から開いて印刷できます。</p>
             <ul class="acct-pdfs" id="acct-pdfs" hidden></ul>

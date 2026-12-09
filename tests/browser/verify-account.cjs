@@ -168,15 +168,23 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     const data = JSON.parse(require('fs').readFileSync(file, 'utf8'));
     check('F 書き出し JSON（機械用の控え）：枠1・枠2・設定・生成履歴のすべて（#592）', data.format === 'moreskosh-account-export' && data.version === 2 && data.collected.length === 4 && data.collected[0].lemma === 'εὐαγγέλιον' && data.viewed.length === 1 && data.viewed[0].lemma === 'δύναμις' && data.settings[0].key === 'prep.compare_config' && data.pdf_history[0].target_label === 'ローマ 1:1' && JSON.stringify(Object.keys(data)) === JSON.stringify(['format', 'version', 'exported_at', 'account', 'collected', 'viewed', 'settings', 'pdf_history', 'student_declaration']) && data.student_declaration === null, Object.keys(data).join(','));
     const dl2 = page.waitForEvent('download');
-    await page.click('#acct-export-md');
+    await page.click('#acct-export-txt');
     const d2 = await dl2;
-    const md = require('fs').readFileSync(await d2.path(), 'utf8');
-    const iGen = md.indexOf('## 創世記 1:1–2'); const iRom = md.indexOf('## ローマ人への手紙 1:16');
-    check('F 書き出し Markdown（読み返せる形）：箇所ごと（書の順）に自分の訳文とメモを本文のまま並べる。語カード・見たもの・設定・履歴は入れない',
-      /\.md$/.test(d2.suggestedFilename()) && md.charCodeAt(0) === 0xFEFF && iGen > 0 && iRom > iGen && md.indexOf('### 自分の訳文', iRom) > iRom && md.includes('私は福音を恥としない。') && md.includes('力＝δύναμις。\n2行目のメモ') && !md.includes('εὐαγγέλιον') && !md.includes('G1411') && !md.includes('prep.compare_config') && !md.includes('/pdf?url='),
-      md.slice(0, 400).replace(/\n/g, '⏎'));
+    const txt = require('fs').readFileSync(await d2.path(), 'utf8');
+    const iGen = txt.indexOf('\r\n創世記 1:1–2\r\n'); const iRom = txt.indexOf('\r\nローマ人への手紙 1:16\r\n');
+    check('F テキストで書き出す（.txt・#601）：箇所ごと（書の順）に自分の訳文とメモを本文のまま並べる。# などの書き方は使わない。語カード・見たもの・設定・履歴は入れない',
+      /^moreskosh-notes-\d{8}\.txt$/.test(d2.suggestedFilename()) && txt.charCodeAt(0) === 0xFEFF && iGen > 0 && iRom > iGen && txt.indexOf('【自分の訳文', iRom) > iRom && txt.includes('私は福音を恥としない。') && txt.includes('力＝δύναμις。\r\n2行目のメモ') && !/^#/m.test(txt) && !txt.includes('εὐαγγέλιον') && !txt.includes('G1411') && !txt.includes('prep.compare_config') && !txt.includes('/pdf?url='),
+      txt.slice(0, 300).replace(/\r\n/g, '⏎'));
+    const dl3 = page.waitForEvent('download');
+    await page.click('#acct-export-docx');
+    const d3 = await dl3;
+    const docx = require('fs').readFileSync(await d3.path());
+    const docXml = docx.toString('utf8');  // 無圧縮の ZIP なので document.xml の文字がそのまま読める
+    check('F Word で書き出す（.docx・#601）：ZIP の Word 文書で、.txt と同じ箇所・訳文・メモが入る（箇所は見出し1）',
+      /^moreskosh-notes-\d{8}\.docx$/.test(d3.suggestedFilename()) && docx[0] === 0x50 && docx[1] === 0x4B && docXml.includes('word/document.xml') && docXml.indexOf('<w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t xml:space="preserve">創世記 1:1–2') > 0 && docXml.indexOf('ローマ人への手紙 1:16') > docXml.indexOf('創世記 1:1–2') && docXml.includes('私は福音を恥としない。') && docXml.includes('2行目のメモ') && !docXml.includes('εὐαγγέλιον'),
+      `${d3.suggestedFilename()} ${docx.length}B`);
     const exportText = await page.textContent('#acct-export-h + p');
-    check('F 書き出しの説明は2種類（Markdown と JSON）に合っている（「読み返せる形（JSON）」は無い）', /2種類/.test(exportText) && !/読み返せる形（JSON）/.test(await page.textContent('main')) && /Markdown/.test(await page.textContent('#acct-export-md')) && /JSON/.test(await page.textContent('#acct-export')));
+    check('F 書き出しのボタンは用途の名前で3つ（テキスト・Word・全部の控え）。Markdown・JSON の形式名をボタンに出さない（#601）', (await page.textContent('#acct-export-txt')).trim() === 'テキストで書き出す' && (await page.textContent('#acct-export-docx')).trim() === 'Word で書き出す' && (await page.textContent('#acct-export')).trim() === '全部の控えを書き出す' && !(await page.$('#acct-export-md')) && !/Markdown/.test(await page.textContent('main')), exportText);
 
     await page.click('#acct-out-local'); await settle(page);
     const lo = state.log.filter((r) => r.path === '/auth/v1/logout');
