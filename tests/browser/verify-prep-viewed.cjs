@@ -21,7 +21,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
-const { STORAGE_KEY, sessionJson } = require('./lib/account-session.cjs');
+const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
@@ -44,6 +44,9 @@ function mockSupabase(ctx, db) {
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: Object.assign({ 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, cors) });
     const p = u.pathname;
     if (p === '/rest/v1/rpc/touch_last_active') return json(200, null);
+    /* /prep を使える条件の確認（#594）：サブスクが有効な利用者として答える（lib/account-session.cjs の ACTIVE_SUB） */
+    if (p === '/rest/v1/rpc/is_student') return json(200, false);
+    if (p === '/rest/v1/subscriptions') return json(200, ACTIVE_SUB());
     if (p === '/rest/v1/user_settings') return json(406, { code: 'PGRST116', message: 'no rows' });
     if (p === '/rest/v1/collected_items') return json(200, []);
     if (p === '/rest/v1/viewed_items') {

@@ -8,6 +8,9 @@
  * 空の成功で返す（各検証の除外：VIEWED_WRITE）。それ以外の Supabase への要求は 404 を返し、各検証の
  * 「外部への取得が無い」等の検査が捕まえる（集めたものの読み込みだけは各検証で除外してある：COLLECTED_READ）。
  *
+ * #594 から /prep はログインに加えて「学生の申告」か「サブスク」が有効でないと開かない（Account.prepAccess()）。ここでは
+ * サブスクが有効な利用者として、その確認（GET /rest/v1/subscriptions・POST /rest/v1/rpc/is_student）も横取りして返す（ACCESS_CHECK）。
+ *
  * signInContext(ctx)：その context の全ページで、端末にセッションが無ければ置く。
  * signInBrowser(browser)：以後の browser.newContext() で作る context をすべてログイン中にする（既存の検証をそのまま流すため）。
  */
@@ -28,6 +31,10 @@ const COLLECTED_READ = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\
 /* 見たもの（#590）の記録（語を選ぶたびの POST。日時・箇所・語・レーンだけ）。これも空の成功で返す */
 const VIEWED_WRITE = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/viewed_items(\?|$)/;
 
+/* /prep を使える条件の確認（#594）：自分のサブスクの状態の読み込みと、学生の判定。何も送らない */
+const ACCESS_CHECK = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/(subscriptions\?|rpc\/is_student$)/;
+const ACTIVE_SUB = () => ({ status: 'active', plan: 'monthly', current_period_end: new Date(Date.now() + 20 * 86400e3).toISOString(), cancel_at_period_end: false, updated_at: '2026-12-09T00:00:00Z' });
+
 async function signInContext(ctx) {
   await ctx.route(SB + '/**', (route) => {
     const req = route.request();
@@ -35,6 +42,10 @@ async function signInContext(ctx) {
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: Object.assign({ 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, cors) });
     if (req.method() === 'GET' && COLLECTED_READ.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
     if (req.method() === 'POST' && VIEWED_WRITE.test(req.url())) return route.fulfill({ status: 201, headers: cors });
+    if (ACCESS_CHECK.test(req.url())) {
+      if (/is_student$/.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: 'false' });
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(ACTIVE_SUB()) });
+    }
     return route.fulfill({ status: 404, contentType: 'application/json', headers: cors, body: JSON.stringify({ message: 'not mocked' }) });
   });
   await ctx.addInitScript(({ key, s }) => {
@@ -54,4 +65,4 @@ function signInBrowser(browser) {
   return browser;
 }
 
-module.exports = { STORAGE_KEY, USER, SB, COLLECTED_READ, VIEWED_WRITE, sessionJson, signInContext, signInBrowser };
+module.exports = { STORAGE_KEY, USER, SB, COLLECTED_READ, VIEWED_WRITE, ACCESS_CHECK, ACTIVE_SUB, sessionJson, signInContext, signInBrowser };

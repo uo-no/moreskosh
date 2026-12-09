@@ -23,7 +23,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
-const { STORAGE_KEY, USER, sessionJson } = require('./lib/account-session.cjs');
+const { STORAGE_KEY, USER, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
 const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
 const DAY = 24 * 60 * 60 * 1000;
@@ -51,6 +51,9 @@ function mockSupabase(ctx, state) {
     if (p === '/auth/v1/user') return json(200, USER);
     if (p === '/auth/v1/authorize') return route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>authorize</title>' });
     if (p === '/rest/v1/rpc/touch_last_active') return json(200, null);
+    /* /prep を使える条件の確認（#594）：サブスクが有効な利用者として答える（lib/account-session.cjs の ACTIVE_SUB） */
+    if (p === '/rest/v1/rpc/is_student') return json(200, false);
+    if (p === '/rest/v1/subscriptions') return json(200, ACTIVE_SUB());
     if (p === '/rest/v1/user_settings') return json(406, { code: 'PGRST116', message: 'no rows' });
     if (p === '/rest/v1/pdf_history') return json(200, []);
     return json(404, { message: 'not mocked: ' + p });
@@ -196,6 +199,8 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     state.offline = true;
     /* 本文データは配信を続けたまま、ブラウザにはオフラインと見せ、Supabase への通信は切る（SW のキャッシュでの開き直しは verify-compare-page.cjs の #552） */
     await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'onLine', { configurable: true, get: () => false }); });
+    /* #594：使える条件（サブスク・学生）はオンラインで確かめた結果をこの端末に残し、オフラインではその期限まで使う。ここでは前にオンラインで確かめた端末を再現する */
+    await ctx.addInitScript((uid) => { if (!localStorage.getItem('acct_prep_access_v1')) localStorage.setItem('acct_prep_access_v1', JSON.stringify({ uid, allowed: true, reason: 'subscription', until: new Date(Date.now() + 10 * 86400e3).toISOString() })); }, USER.id);
     const t0 = Date.now();
     await page.goto(base + PREP);
     const ok = await opened(page);
@@ -203,6 +208,18 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     check('G トークンの更新を待たずに開く（10秒以内）', ok && Date.now() - t0 < 10000, `${Date.now() - t0}ms`);
     await page.waitForTimeout(35000);  /* supabase-js がトークンの更新をあきらめる（約30秒）まで待つ */
     check('G 更新をあきらめた後も案内に切り替わらない（ログアウト扱いにしない）', !(await gateShown(page)) && !!(await page.$('.cmp-pane')));
+    await ctx.close();
+  }
+
+  /* ───── G2（#594）：オフラインで、この端末に使える条件の記録が無い（一度もオンラインで確かめていない） ───── */
+  {
+    const { ctx, page, state } = await newPage(browser, { session: sessionJson(-600), lastUsed: Date.now() - DAY });
+    state.offline = true;
+    await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'onLine', { configurable: true, get: () => false }); });
+    await page.goto(base + PREP);
+    await page.waitForSelector('.cmp-gate', { timeout: 15000 }).catch(() => null);
+    const h = await page.textContent('#cmp-gate-h').catch(() => '');
+    check('G2 オフラインで使える条件の記録が無い端末：本文は開かず「状態を確かめられません」の案内（ログアウト扱いにはしない）', h === 'ご利用の状態を確かめられません' && !(await page.$('[data-gate-login]')) && !!(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)), h);
     await ctx.close();
   }
 

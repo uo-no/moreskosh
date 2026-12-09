@@ -2160,7 +2160,9 @@
 
   MOBILE_Q.addEventListener('change', () => { if (S.ref && !gated) { renderBar(); renderLayout(); } });
 
-  /* 起動：/prep はログインが必要（アカウント基盤の仕様 §6、キュー #588）。
+  /* 起動：/prep はログインが必要（アカウント基盤の仕様 §6、キュー #588）。#594 から、ログインに加えて
+     「学生の申告が有効」か「サブスクが有効」が必要（判定は Account.prepAccess() の1か所）。使えないときは本文を読み込まず、
+     ご利用プランの案内を出す（解約後も、アカウントの持ち物は /account から書き出せる＝書き出し専用）。
      ログインの確認（Account.init）は箇所の読み込みより先に済ませる。navigateDone が URL を書き換えると、
      ログインから戻ったときの URL の一時的な情報（#access_token=…）が読まれる前に消えてしまうため。
      未ログインなら本文・訳・辞書のデータは読み込まず、ログインの案内だけを出す。ログイン後は ?return= で同じ箇所へ戻る。
@@ -2168,6 +2170,7 @@
   const qs = new URLSearchParams(location.search).get('ref');
   const A = window.Account;
   let gated = false;
+  let gateKind = '';  /* 'login'：ログインの案内／'plan'：ご利用プランの案内 */
   function start() {
     const r0 = CD.parseRef(qs || 'ROM.1.1-7', bookList());
     if (!r0) showError('箇所の指定が読み取れませんでした（例：?ref=ROM.1.1-7）。');
@@ -2181,13 +2184,34 @@
     const bk = bookList().find((b) => b.key === r.book);
     return `${bk ? bk.name : r.book} ${r.ch}:${r.from}${r.to !== r.from ? '–' + r.to : ''}`;
   }
-  function showLoginGate(notice) {
-    gated = true;
+  function hideChrome() {
     for (const id of ['#cmp-bar', '#cmp-mnav', '#cmp-hint', '#cmp-coll-note']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
-    const back = location.pathname + location.search;
-    const place = placeLabel();
     main.className = 'cmp-main';
     main.style.cssText = '';
+  }
+  /* ご利用プランの案内（#594）：ログイン済みだが、学生の申告もサブスクも有効でないとき */
+  function showPlanGate(acc) {
+    gated = true; gateKind = 'plan';
+    hideChrome();
+    const back = location.pathname + location.search;
+    const ended = acc && acc.subscription && acc.subscription.status;  /* 申し込んだことがある＝解約後など */
+    const offline = acc && (acc.reason === 'offline' || acc.reason === 'unknown');
+    main.innerHTML = `<section class="cmp-gate" aria-labelledby="cmp-gate-h">
+      <h1 id="cmp-gate-h">${offline ? 'ご利用の状態を確かめられません' : 'ご利用プランが必要です'}</h1>
+      ${offline
+        ? '<p>ご利用プランの状態を確かめられませんでした。通信できるところで開き直してください。</p>'
+        : `<p>/prep は、ご利用プラン（月 ¥1,000・年 ¥9,800）でお使いいただけます。学生の方は、申告だけで無料です。${ended ? 'ご利用プランは終了しています。' : ''}</p>
+      <a class="cmp-gate-btn" href="/account?return=${encodeURIComponent(back)}#acct-billing" data-gate-plan>ご利用プランを見る</a>
+      <a class="cmp-gate-btn sub" href="/account/student" data-gate-student>学生の申告</a>`}
+      <p class="cmp-gate-sub">これまでに保存したものは、<a href="/account">アカウント</a>からいつでも書き出せます。<br>本文を読むことと検索は、無料で使えます。<a href="/">本文を読む</a></p>
+    </section>`;
+    document.title = '/prep：ご利用プラン';
+  }
+  function showLoginGate(notice) {
+    gated = true; gateKind = 'login';
+    hideChrome();
+    const back = location.pathname + location.search;
+    const place = placeLabel();
     main.innerHTML = `<section class="cmp-gate" aria-labelledby="cmp-gate-h">
       <h1 id="cmp-gate-h">ログインが必要です</h1>
       ${notice ? `<p class="cmp-gate-msg${notice.err ? ' err' : ''}" role="status">${esc(notice.text)}</p>` : ''}
@@ -2208,14 +2232,16 @@
   if (!A) {
     showLoginGate({ err: true, text: 'ログインの機能を読み込めませんでした。時間をおいて開き直してください。' });
   } else {
-    A.init().then((st) => {
-      if (st && st.user) start();
-      else showLoginGate(gateNotice());
-      /* 開いている間にログアウトした（別のタブ・/account を含む）ら案内に切り替え、案内の間にログインしたら開き直す */
+    A.init().then(async (st) => {
+      if (st && st.user) {
+        const acc = await A.prepAccess();
+        if (acc.allowed) start(); else showPlanGate(acc);
+      } else showLoginGate(gateNotice());
+      /* 開いている間にログアウトした（別のタブ・/account を含む）ら案内に切り替え、ログインの案内の間にログインしたら開き直す */
       A.onChange((s) => {
         if (!s || !s.ready) return;
-        if (!s.user && !gated) showLoginGate(null);
-        else if (s.user && gated) location.reload();
+        if (!s.user && gateKind !== 'login') showLoginGate(null);
+        else if (s.user && gateKind === 'login') location.reload();
       });
     }, () => showLoginGate({ err: true, text: 'ログインの状態を確かめられませんでした。時間をおいて開き直してください。' }));
   }

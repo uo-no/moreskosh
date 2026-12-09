@@ -18,6 +18,7 @@
 | `public/_redirects` | `/account` → `account-page.html` |
 | `public/_headers` | 全体の CSP の `connect-src` に Supabase の URL を足す |
 | `supabase/tests/student_declaration_test.sql` | 学生の申告（#599）の DB 検証 |
+| `supabase/tests/billing_test.sql`・`tests/verify-billing-worker.mjs`・`tests/browser/verify-billing.cjs` | /prep の有料化（#594）の DB・Worker・ブラウザの検証（[billing.md](billing.md)） |
 | `tests/browser/verify-account.cjs` | ブラウザ検証（Supabase への通信は模擬） |
 | `tests/browser/verify-prep-login.cjs`・`tests/browser/lib/account-session.cjs` | /prep のログイン必須化の検証（#588）と、検証で「ログイン中」を作る部品 |
 | `tests/browser/verify-prep-collected.cjs`・`tests/verify-compare-collected.cjs` | /prep の枠1「集めたもの」の検証（#589） |
@@ -66,7 +67,7 @@
 
 > 実装からは Publishable key しか使わないため、DB の作成（DDL）や認証の設定はリポジトリ側から実行できない。以下は本人（管理者）が管理画面で行う。
 
-1. **SQL を流す**：SQL Editor に `supabase/migrations/` の各ファイル（`20261208000000_account_base.sql` → `20261208010000_pdf_booklet_html.sql`（#591）→ `20261209000000_inactivity_notice.sql`（#592）→ `20261209010000_student_declaration.sql`（#599））の全文を、この順に貼って実行する（どれも何度実行してもよい）。
+1. **SQL を流す**：SQL Editor に `supabase/migrations/` の各ファイル（`20261208000000_account_base.sql` → `20261208010000_pdf_booklet_html.sql`（#591）→ `20261209000000_inactivity_notice.sql`（#592）→ `20261209010000_student_declaration.sql`（#599）→ `20261209030000_billing.sql`（#594。Stripe の設定とあわせて [billing.md](billing.md) §2））の全文を、この順に貼って実行する（どれも何度実行してもよい）。
 2. **URL の設定**（Authentication → URL Configuration）：
    - Site URL：`https://moreskosh.pages.dev`
    - Redirect URLs：`https://moreskosh.pages.dev/**`（プレビュー環境で試すなら、その URL も足す）

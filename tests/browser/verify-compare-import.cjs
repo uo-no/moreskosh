@@ -17,7 +17,7 @@
  */
 'use strict';
 const { chromium } = require('playwright');
-const { signInBrowser, COLLECTED_READ, VIEWED_WRITE } = require('./lib/account-session.cjs');
+const { signInBrowser, COLLECTED_READ, VIEWED_WRITE, ACCESS_CHECK } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const fs = require('fs');
 const path = require('path');
@@ -55,7 +55,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   page.on('request', (r) => {
     const u = r.url();
     fetched.push(u);
-    if (!u.startsWith(base) && !COLLECTED_READ.test(u) && !VIEWED_WRITE.test(u)) external.push(u);  /* 集めたもの（#589）の読み込みは除く（何も送らない GET。貼った本文を運ばないことは carried が別に見る） */
+    if (!u.startsWith(base) && !COLLECTED_READ.test(u) && !VIEWED_WRITE.test(u) && !ACCESS_CHECK.test(u)) external.push(u);  /* 集めたもの（#589）の読み込みは除く（何も送らない GET。貼った本文を運ばないことは carried が別に見る） */
     let d = u; try { d = decodeURIComponent(u); } catch (_) { /* そのまま */ }
     if ((r.postData() || '').includes(MARK) || d.includes(MARK)) carried.push(u);
   });

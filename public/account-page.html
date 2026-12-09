@@ -87,6 +87,19 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
             </div>
         </section>
 
+        <section class="acct-card" aria-labelledby="acct-billing-h" id="acct-billing">
+            <h2 id="acct-billing-h">ご利用プラン（/prep）</h2>
+            <p id="acct-billing-status">ご利用プランの状態を確かめています…</p>
+            <div class="acct-row" id="acct-billing-plans" hidden>
+                <button class="acct-btn" id="acct-buy-monthly" type="button">月 ¥1,000 で申し込む</button>
+                <button class="acct-btn sub" id="acct-buy-yearly" type="button">年 ¥9,800 で申し込む</button>
+            </div>
+            <div class="acct-row" id="acct-billing-manage" hidden>
+                <button class="acct-btn sub" id="acct-portal" type="button">お支払いの管理・解約</button>
+            </div>
+            <p>読むことと検索は、無料です。お支払いは Stripe の画面で行い、カード情報はこのサイトでは預かりません。解約しても、アカウントと持ち物は残り、書き出しはいつでもできます。</p>
+        </section>
+
         <section class="acct-card" aria-labelledby="acct-student-h" id="acct-student">
             <h2 id="acct-student-h">学生の申告</h2>
             <p id="acct-student-status">学生の方は申告だけで無料で使えます</p>
