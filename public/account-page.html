@@ -64,6 +64,8 @@ a.acct-btn { display: inline-flex; align-items: center; justify-content: center;
 .acct-confirm { margin: var(--space-md) 0 0; padding: var(--space-md); border: 1px solid var(--color-negative); border-radius: 12px; }
 .acct-card .acct-confirm p { color: var(--text-main); }
 .acct-lbl { font-size: 13.5px; color: var(--acct-sub); margin: 0; }
+.acct-card p.acct-state a { color: var(--accent); font-size: 13.5px; white-space: nowrap; }
+#acct-confirm-export { margin-bottom: var(--space-lg); }
 [hidden] { display: none !important; }
 /* ───── ログイン前（認証画面）：Linear の作法（#604）＋見た目の詰め（#609） ───── */
 /* #609 グレーの階調：無彩色（zinc 系）1本に揃え、背景 96%＞面 100%＞枠 90%／入力枠 84%＞補助文字 65%＞副文字 46%＞主文字 と段階化する。
@@ -132,28 +134,31 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
             </div>
         </section>
 
-        <section class="acct-card" aria-labelledby="acct-student-h" id="acct-student">
-            <h2 id="acct-student-h">学生の申告</h2>
+        <section class="acct-card" aria-labelledby="acct-billing-h" id="acct-billing">
+            <h2 id="acct-billing-h">ご利用プラン（/prep）</h2>
             <div class="acct-items">
-                <div class="acct-item"><div class="k">状態</div><div class="v"><p class="acct-state" id="acct-student-status">学生の方は申告だけで無料で使えます</p></div></div>
+                <div class="acct-item"><div class="k">プラン</div><div class="v"><p class="acct-state" id="acct-billing-status">ご利用プランの状態を確かめています…</p></div></div>
+                <!-- 学生の申告（#599・#600）は独立した欄にせず、この欄の1行（状態＋申告・変更へのリンク）に畳む（#594） -->
+                <div class="acct-item" id="acct-student"><div class="k">学生の申告</div><div class="v"><p class="acct-state"><span id="acct-student-status">未申告（学生の方は、申告だけで無料で使えます）</span>　<a id="acct-student-link" href="/account/student">申告する</a></p></div></div>
             </div>
-            <div class="acct-row"><a class="acct-btn sub" id="acct-student-link" href="/account/student">学生の申告</a></div>
+            <div class="acct-row" id="acct-billing-plans" hidden>
+                <button class="acct-btn" id="acct-buy-monthly" type="button">月 ¥1,000 で申し込む</button>
+                <button class="acct-btn sub" id="acct-buy-yearly" type="button">年 ¥9,800 で申し込む</button>
+            </div>
+            <div class="acct-row" id="acct-billing-manage" hidden>
+                <button class="acct-btn sub" id="acct-portal" type="button">お支払いの管理・解約</button>
+            </div>
+            <p>読むことと検索は、無料です。お支払いは Stripe の画面で行い、カード情報はこのサイトでは預かりません。解約しても、アカウントと持ち物は残り、書き出しはいつでもできます。</p>
         </section>
 
         <section class="acct-card" aria-labelledby="acct-export-h">
             <h2 id="acct-export-h">データの書き出し</h2>
-            <p>自分の持ち物は、いつでも書き出せます。</p>
-            <ul class="acct-list">
-                <li><strong>テキストで書き出す</strong>：箇所ごとに、自分のメモと自分の訳文を並べた文書（.txt）です。メモ帳でそのまま読めます。</li>
-                <li><strong>Word で書き出す</strong>：同じ内容を Word の文書（.docx）にしたものです。箇所が見出しになります。</li>
-                <li><strong>全部の控えを書き出す</strong>：集めたもの・見たもの・設定・PDF の生成履歴・学生の申告の、すべての控えです。ほかの道具への持ち出しなど、機械で扱うための形（.json）です。</li>
-            </ul>
+            <p>自分の持ち物（メモ・訳文・集めたもの など）は、いつでも書き出せます。</p>
             <div class="acct-row">
-                <button class="acct-btn sub" id="acct-export-txt" type="button">テキストで書き出す</button>
-                <button class="acct-btn sub" id="acct-export-docx" type="button">Word で書き出す</button>
-                <button class="acct-btn sub" id="acct-export" type="button">全部の控えを書き出す</button>
+                <button class="acct-btn sub" id="acct-export-txt" type="button" data-export="txt">テキストで書き出す</button>
+                <button class="acct-btn sub" id="acct-export-docx" type="button" data-export="docx">Word で書き出す</button>
+                <button class="acct-btn sub" id="acct-export" type="button" data-export="json">全部の控えを書き出す</button>
             </div>
-            <p>保存した冊子は、/pdf の「保存した冊子」から開いて印刷できます。</p>
             <ul class="acct-pdfs" id="acct-pdfs" hidden></ul>
         </section>
 
@@ -162,7 +167,13 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
             <p>アカウントと、預かったデータ（集めたもの・見たもの・設定・PDF の生成履歴と保存した冊子）をその場ですべて削除します。元に戻せません。</p>
             <div class="acct-row"><button class="acct-btn danger" id="acct-delete" type="button">退会する</button></div>
             <div class="acct-confirm" id="acct-confirm" hidden>
-                <p>本当に退会しますか？ 削除したデータは復旧できません。必要なら先に「データの書き出し」をしてください。</p>
+                <p>本当に退会しますか？ 削除したデータは復旧できません。</p>
+                <p>消す前に書き出せます。</p>
+                <div class="acct-row" id="acct-confirm-export">
+                    <button class="acct-btn sub" id="acct-del-export-txt" type="button" data-export="txt">テキストで書き出す</button>
+                    <button class="acct-btn sub" id="acct-del-export-docx" type="button" data-export="docx">Word で書き出す</button>
+                    <button class="acct-btn sub" id="acct-del-export" type="button" data-export="json">全部の控えを書き出す</button>
+                </div>
                 <div class="acct-row">
                     <button class="acct-btn danger go" id="acct-delete-go" type="button">削除して退会する</button>
                     <button class="acct-btn sub" id="acct-delete-cancel" type="button">やめる</button>

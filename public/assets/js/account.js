@@ -187,6 +187,7 @@
     ls.del(LAST_USED_KEY);
     ls.del(LAST_TOUCH_KEY);
     ls.del(SYNC_KEY);
+    ls.del(ACCESS_KEY);
     if (error && s === 'global') throw error;
     setUser(null);
   }
@@ -445,7 +446,7 @@
       const { error } = await getClient().from('student_declarations').delete().eq('user_id', u.id);
       if (error) throw error;
     },
-    /* 今、学生の扱いか（/prep の「学生は無料」の判定が読む想定。組み込みは別途） */
+    /* 今、学生の扱いか（/prep を使える条件 prepAccess() が読む。#594） */
     async isStudent() {
       requireUser();
       const { data, error } = await getClient().rpc('is_student');
@@ -453,6 +454,81 @@
       return data === true;
     },
   };
+  /* ───────── /prep の有料化（#594）：Stripe のサブスクリプション ─────────
+     状態は Supabase の subscriptions（自分の行を読むだけ。書くのは Worker が Stripe の通知を受けて）。
+     申し込み・お支払いの管理（解約）は Worker の /api/billing/* が Stripe の画面の URL を返し、そこへ移る。カード情報はこのサイトを通らない */
+  const SUB_COLS = 'status,plan,current_period_end,cancel_at_period_end,updated_at';
+  async function accessToken() {
+    const { data } = await getClient().auth.getSession();
+    const t = data && data.session && data.session.access_token;
+    if (!t) throw Object.assign(new Error('ログインしていません'), { code: 'not_signed_in' });
+    return t;
+  }
+  async function billingApi(path, body) {
+    const res = await fetch('/api/billing/' + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (await accessToken()) },
+      body: JSON.stringify(body || {}),
+      credentials: 'same-origin',
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url) throw Object.assign(new Error(data.error || 'billing_failed'), { code: data.error || 'billing_failed', status: res.status });
+    return data.url;
+  }
+  /* 有効か：状態が active／trialing で、期間の終わりが過ぎていない（DB の has_active_subscription() と同じ規則） */
+  function subIsActive(row) {
+    return !!row && (row.status === 'active' || row.status === 'trialing') && (!row.current_period_end || Date.parse(row.current_period_end) > Date.now());
+  }
+  const billing = {
+    PLANS: Object.freeze({ monthly: { label: '月額', price: 1000 }, yearly: { label: '年額', price: 9800 } }),
+    /* 自分のサブスクの状態（申し込んだことが無ければ null） */
+    async get() {
+      requireUser();
+      const { data, error } = await getClient().from('subscriptions').select(SUB_COLS).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    isActive: subIsActive,
+    /* 申し込み：Stripe の申し込み画面（Checkout）へ移る。plan：'monthly' | 'yearly' */
+    async checkout(plan) { requireUser(); location.assign(await billingApi('checkout', { plan })); },
+    /* お支払いの管理・解約：Stripe のカスタマーポータルへ移る */
+    async portal() { requireUser(); location.assign(await billingApi('portal')); },
+  };
+
+  /* ───────── /prep を使える条件（#594。判定はここ1か所） ─────────
+     ログイン済み、かつ（学生の申告が有効な間＝student.isStudent()）または（サブスクが有効な間）。学生は Stripe を通さない。
+     結果は { allowed, reason: 'student'|'subscription'|'none'|'signed_out', until, cached }。
+     オフライン（#552）や通信の失敗では、この端末で前に確かめた「使える」の結果を、その期限（卒業月の末日・期間の終わり）まで使う。
+     画面の出し分けにしか効かない（データの範囲は RLS が決める） */
+  const ACCESS_KEY = 'acct_prep_access_v1';
+  async function prepAccess() {
+    const u = current.user;
+    if (!u) return { allowed: false, reason: 'signed_out' };
+    const cachedOk = () => {
+      const c = readJson(ACCESS_KEY, null);
+      if (c && c.uid === u.id && c.allowed && Date.parse(c.until) > Date.now()) return { allowed: true, reason: c.reason, until: c.until, cached: true };
+      return null;
+    };
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return cachedOk() || { allowed: false, reason: 'offline' };
+    let res;
+    try {
+      const [stu, sub] = await Promise.all([student.isStudent(), billing.get()]);
+      if (stu) {
+        const d = await student.get().catch(() => null);
+        res = { allowed: true, reason: 'student', until: d && d.student_until ? d.student_until + 'T23:59:59+09:00' : null };
+      } else if (subIsActive(sub)) {
+        res = { allowed: true, reason: 'subscription', until: sub.current_period_end || null, subscription: sub };
+      } else {
+        res = { allowed: false, reason: 'none', subscription: sub };
+      }
+    } catch (_) {
+      return cachedOk() || { allowed: false, reason: 'unknown' };
+    }
+    if (res.allowed) ls.set(ACCESS_KEY, JSON.stringify({ uid: u.id, allowed: true, reason: res.reason, until: res.until || new Date(Date.now() + 86400e3).toISOString() }));
+    else ls.del(ACCESS_KEY);
+    return res;
+  }
+
   function ymToDate(ym) {
     const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(String(ym || '').trim());
     if (!m) { const e = new Error('invalid_ym'); e.code = 'invalid_ym'; throw e; }
@@ -500,7 +576,7 @@
     const { error } = await getClient().rpc('delete_my_account');
     if (error) throw error;
     try { await getClient().auth.signOut({ scope: 'local' }); } catch (_) { /* 利用者は既に無い */ }
-    for (const k of [LAST_USED_KEY, LAST_TOUCH_KEY, SYNC_KEY, TARGET_KEY, EXPIRED_KEY]) ls.del(k);
+    for (const k of [LAST_USED_KEY, LAST_TOUCH_KEY, SYNC_KEY, TARGET_KEY, EXPIRED_KEY, ACCESS_KEY]) ls.del(k);
     setUser(null);
   }
 
@@ -513,7 +589,7 @@
     signInWithGoogle, signInWithEmail, signOut,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, viewed, settings, pdfHistory, student,
+    collected, viewed, settings, pdfHistory, student, billing, prepAccess,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用

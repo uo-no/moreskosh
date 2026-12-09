@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+/**
+ * verify-billing-worker.mjs — /prep の有料化（キュー #594）のサーバー側（public/_worker.js の /api/billing/*）の単体検証
+ *
+ * Worker をそのまま import し、Stripe と Supabase への通信は globalThis.fetch の差し替えで模擬する（実際の Stripe・Supabase には接続しない）。
+ * 確かめること：
+ *   A. 設定が無い・本番の鍵（sk_live_）で許可（BILLING_ALLOW_LIVE=1）が無いときは 503 で何もしない（本番の課金は合図まで有効化しない）
+ *   B. 申し込み：未ログインは 401／学生は 409（Stripe を通さない）／月・年の価格で Checkout を作る（顧客を作り user_id を結びつける・戻り先は /account）／既に有効なら 409／他のサイトからは 403
+ *   C. お支払いの管理・解約：顧客があればカスタマーポータルの URL（戻り先 /account）／無ければ 404
+ *   D. 通知：署名が無い・違う・古い（5分超）は 400 で書かない／正しい署名なら Stripe から最新の状態を取り直して subscriptions に書く
+ *      （申し込み完了→active、解約予約→cancel_at_period_end、期間終了→canceled。期間の終わりは新しい API 版の items 側にも対応）
+ *   E. GET などは 405。他の経路（語ページ・OGP）には影響しない
+ *
+ * 実行：node tests/verify-billing-worker.mjs
+ */
+import assert from 'assert';
+import crypto from 'crypto';
+
+const worker = (await import('../public/_worker.js')).default;
+const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
+const ORIGIN = 'https://moreskosh.pages.dev';
+const ENV = {
+  STRIPE_SECRET_KEY: 'sk_test_dummy', STRIPE_WEBHOOK_SECRET: 'whsec_testsecret', SUPABASE_SERVICE_ROLE_KEY: 'service-role-dummy',
+  STRIPE_PRICE_MONTHLY: 'price_month', STRIPE_PRICE_YEARLY: 'price_year',
+  ASSETS: { fetch: async () => new Response('asset', { status: 200 }) },
+};
+const USER = { id: '11111111-2222-3333-4444-555555555555', email: 'reader@example.com' };
+
+/* 模擬：Supabase の subscriptions（1行の表）・is_student・/auth/v1/user と、Stripe の顧客・Checkout・ポータル・サブスクリプション */
+function mock(state) {
+  state.calls = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    const method = init.method || 'GET';
+    const h = new Headers(init.headers || {});
+    const body = init.body;
+    state.calls.push({ method, url: url.href, headers: Object.fromEntries(h), body });
+    const j = (status, data) => new Response(data === undefined ? '' : JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+    if (url.origin === SB) {
+      if (url.pathname === '/auth/v1/user') return h.get('Authorization') === 'Bearer good-token' ? j(200, USER) : j(401, { msg: 'bad' });
+      if (url.pathname === '/rest/v1/rpc/is_student') return j(200, !!state.student);
+      if (url.pathname === '/rest/v1/subscriptions') {
+        assert.strictEqual(h.get('apikey'), 'service-role-dummy', 'subscriptions はサービスキーで読み書きする');
+        if (method === 'GET') {
+          const uid = url.searchParams.get('user_id'); const cus = url.searchParams.get('stripe_customer_id');
+          const r = state.row && ((uid && 'eq.' + state.row.user_id === uid) || (cus && 'eq.' + state.row.stripe_customer_id === cus)) ? [state.row] : [];
+          return j(200, r);
+        }
+        if (method === 'POST') {
+          const row = JSON.parse(body);
+          if (state.userGone) return j(409, { code: '23503' });
+          state.row = Object.assign({}, state.row || {}, row);
+          state.writes = (state.writes || 0) + 1;
+          return new Response('', { status: 201 });
+        }
+      }
+      return j(404, {});
+    }
+    if (url.origin === 'https://api.stripe.com') {
+      assert.strictEqual(h.get('Authorization'), 'Bearer sk_test_dummy');
+      const form = new URLSearchParams(body || '');
+      if (url.pathname === '/v1/customers' && method === 'POST') { state.customerForm = form; return j(200, { id: 'cus_New1' }); }
+      if (url.pathname === '/v1/checkout/sessions' && method === 'POST') { state.checkoutForm = form; return j(200, { id: 'cs_1', url: 'https://checkout.stripe.com/c/pay/cs_1' }); }
+      if (url.pathname === '/v1/billing_portal/sessions' && method === 'POST') { state.portalForm = form; return j(200, { url: 'https://billing.stripe.com/p/session/1' }); }
+      if (url.pathname.startsWith('/v1/subscriptions/') && method === 'GET') return j(200, state.stripeSub);
+      return j(404, { error: { message: 'not mocked' } });
+    }
+    throw new Error('想定外の通信: ' + url.href);
+  };
+}
+const req = (path, opts = {}) => new Request(ORIGIN + path, Object.assign({ method: 'POST', headers: Object.assign({ Origin: ORIGIN, Authorization: 'Bearer good-token', 'Content-Type': 'application/json' }, opts.headers || {}) }, opts.body !== undefined ? { body: opts.body } : {}, opts.method ? { method: opts.method } : {}));
+const call = async (r, env) => { const res = await worker.fetch(r, env || ENV); const t = await res.text(); return { status: res.status, data: t ? JSON.parse(t) : null }; };
+function sign(raw, t, secret) {
+  const sig = crypto.createHmac('sha256', secret || 'whsec_testsecret').update(`${t}.${raw}`).digest('hex');
+  return `t=${t},v1=${sig}`;
+}
+const now = () => Math.floor(Date.now() / 1000);
+
+let n = 0;
+const ok = async (name, fn) => { await fn(); n++; console.log('PASS  ' + name); };
+
+await ok('A 設定が無いときは 503（何もしない）', async () => {
+  const s = {}; mock(s);
+  const r = await call(req('/api/billing/checkout', { body: '{"plan":"monthly"}' }), { ASSETS: ENV.ASSETS });
+  assert.strictEqual(r.status, 503); assert.strictEqual(r.data.error, 'billing_not_configured'); assert.strictEqual(s.calls.length, 0);
+});
+await ok('A 本番の鍵（sk_live_）は BILLING_ALLOW_LIVE=1 が無ければ使わない（本番の課金は合図まで有効化しない）', async () => {
+  const s = {}; mock(s);
+  const env = Object.assign({}, ENV, { STRIPE_SECRET_KEY: 'sk_live_x' });
+  for (const p of ['/api/billing/checkout', '/api/billing/portal', '/api/billing/webhook']) {
+    const r = await call(req(p, { body: '{"plan":"monthly"}' }), env);
+    assert.strictEqual(r.status, 503, p); assert.strictEqual(r.data.error, 'live_billing_disabled');
+  }
+  assert.strictEqual(s.calls.length, 0, 'Stripe にも Supabase にも触れない');
+});
+await ok('B 申し込み：未ログイン（トークンなし・無効）は 401', async () => {
+  const s = {}; mock(s);
+  assert.strictEqual((await call(req('/api/billing/checkout', { body: '{"plan":"monthly"}', headers: { Authorization: '' } }))).status, 401);
+  assert.strictEqual((await call(req('/api/billing/checkout', { body: '{"plan":"monthly"}', headers: { Authorization: 'Bearer bad' } }))).status, 401);
+});
+await ok('B 申し込み：学生は 409（Stripe を通さない）・知らないプランは 400', async () => {
+  const s = { student: true }; mock(s);
+  const r = await call(req('/api/billing/checkout', { body: '{"plan":"monthly"}' }));
+  assert.strictEqual(r.status, 409); assert.strictEqual(r.data.error, 'student');
+  assert.ok(!s.calls.some((c) => c.url.startsWith('https://api.stripe.com')), 'Stripe に問い合わせない');
+  const s2 = {}; mock(s2);
+  assert.strictEqual((await call(req('/api/billing/checkout', { body: '{"plan":"weekly"}' }))).status, 400);
+});
+await ok('B 申し込み（月 ¥1,000）：顧客を作って user_id を結びつけ、定期支払いの Checkout の URL を返す。戻り先は /account', async () => {
+  const s = {}; mock(s);
+  const r = await call(req('/api/billing/checkout', { body: '{"plan":"monthly"}' }));
+  assert.strictEqual(r.status, 200); assert.strictEqual(r.data.url, 'https://checkout.stripe.com/c/pay/cs_1');
+  assert.strictEqual(s.customerForm.get('metadata[user_id]'), USER.id);
+  assert.strictEqual(s.row.stripe_customer_id, 'cus_New1', '顧客 ID を先に記録（通知を利用者に結びつけるため）');
+  const f = s.checkoutForm;
+  assert.strictEqual(f.get('mode'), 'subscription'); assert.strictEqual(f.get('customer'), 'cus_New1');
+  assert.strictEqual(f.get('line_items[0][price]'), 'price_month'); assert.strictEqual(f.get('line_items[0][quantity]'), '1');
+  assert.strictEqual(f.get('client_reference_id'), USER.id); assert.strictEqual(f.get('subscription_data[metadata][user_id]'), USER.id);
+  assert.strictEqual(f.get('success_url'), ORIGIN + '/account?billing=success'); assert.strictEqual(f.get('cancel_url'), ORIGIN + '/account?billing=cancel');
+});
+await ok('B 申し込み（年 ¥9,800）：既存の顧客を使い回す（顧客を作り直さない）', async () => {
+  const s = { row: { user_id: USER.id, stripe_customer_id: 'cus_Old1', status: 'canceled' } }; mock(s);
+  const r = await call(req('/api/billing/checkout', { body: '{"plan":"yearly"}' }));
+  assert.strictEqual(r.status, 200); assert.ok(!s.customerForm);
+  assert.strictEqual(s.checkoutForm.get('customer'), 'cus_Old1'); assert.strictEqual(s.checkoutForm.get('line_items[0][price]'), 'price_year');
+});
+await ok('B 申し込み：既に有効なら 409（二重に申し込ませない）・他のサイトからは 403', async () => {
+  const s = { row: { user_id: USER.id, stripe_customer_id: 'cus_Old1', status: 'active' } }; mock(s);
+  assert.strictEqual((await call(req('/api/billing/checkout', { body: '{"plan":"monthly"}' }))).data.error, 'already_subscribed');
+  assert.strictEqual((await call(req('/api/billing/checkout', { body: '{"plan":"monthly"}', headers: { Origin: 'https://evil.example' } }))).status, 403);
+});
+await ok('C お支払いの管理・解約：顧客があればカスタマーポータルの URL（戻り先 /account）、無ければ 404', async () => {
+  const s = { row: { user_id: USER.id, stripe_customer_id: 'cus_Old1', status: 'active' } }; mock(s);
+  const r = await call(req('/api/billing/portal', { body: '{}' }));
+  assert.strictEqual(r.status, 200); assert.strictEqual(r.data.url, 'https://billing.stripe.com/p/session/1');
+  assert.strictEqual(s.portalForm.get('customer'), 'cus_Old1'); assert.strictEqual(s.portalForm.get('return_url'), ORIGIN + '/account');
+  const s2 = {}; mock(s2);
+  assert.strictEqual((await call(req('/api/billing/portal', { body: '{}' }))).status, 404);
+});
+
+const subObj = (over) => Object.assign({ id: 'sub_A1', customer: 'cus_New1', status: 'active', cancel_at_period_end: false, metadata: { user_id: USER.id }, items: { data: [{ price: { id: 'price_month' }, current_period_end: now() + 30 * 86400 }] } }, over);
+const hook = (event, opts = {}) => {
+  const raw = JSON.stringify(event);
+  const t = opts.t || now();
+  return req('/api/billing/webhook', { body: raw, headers: { Origin: '', Authorization: '', 'Stripe-Signature': opts.sig === undefined ? sign(raw, t, opts.secret) : opts.sig } });
+};
+await ok('D 通知：署名が無い・違う鍵・古い（5分超）は 400 で、何も書かない', async () => {
+  const s = { stripeSub: subObj() }; mock(s);
+  const ev = { type: 'customer.subscription.updated', data: { object: { id: 'sub_A1' } } };
+  assert.strictEqual((await call(hook(ev, { sig: '' }))).status, 400);
+  assert.strictEqual((await call(hook(ev, { secret: 'whsec_other' }))).status, 400);
+  assert.strictEqual((await call(hook(ev, { t: now() - 600 }))).status, 400);
+  assert.ok(!s.writes);
+});
+await ok('D 通知：申し込み完了（checkout.session.completed）→ 最新の状態を取り直し、active・月額・期間の終わりを書く', async () => {
+  const s = { row: { user_id: USER.id, stripe_customer_id: 'cus_New1' }, stripeSub: subObj() }; mock(s);
+  const r = await call(hook({ type: 'checkout.session.completed', data: { object: { mode: 'subscription', subscription: 'sub_A1', client_reference_id: USER.id } } }));
+  assert.strictEqual(r.status, 200);
+  assert.ok(s.calls.some((c) => c.url === 'https://api.stripe.com/v1/subscriptions/sub_A1'), 'Stripe から取り直す');
+  assert.strictEqual(s.row.status, 'active'); assert.strictEqual(s.row.plan, 'monthly'); assert.strictEqual(s.row.stripe_subscription_id, 'sub_A1');
+  assert.ok(new Date(s.row.current_period_end) > new Date(Date.now() + 29 * 86400e3)); assert.strictEqual(s.row.cancel_at_period_end, false);
+});
+await ok('D 通知：解約の予約（updated・cancel_at_period_end）→ 期間の終わりまでは active のまま予約だけ記録', async () => {
+  const s = { row: { user_id: USER.id, stripe_customer_id: 'cus_New1', status: 'active' }, stripeSub: subObj({ cancel_at_period_end: true, current_period_end: now() + 5 * 86400, items: { data: [{ price: { id: 'price_year' } }] } }) }; mock(s);
+  await call(hook({ type: 'customer.subscription.updated', data: { object: { id: 'sub_A1' } } }));
+  assert.strictEqual(s.row.status, 'active'); assert.strictEqual(s.row.cancel_at_period_end, true); assert.strictEqual(s.row.plan, 'yearly');
+});
+await ok('D 通知：期間の終わり（deleted）→ canceled。metadata が無くても顧客 ID から利用者を引ける', async () => {
+  const s = { row: { user_id: USER.id, stripe_customer_id: 'cus_New1', status: 'active' }, stripeSub: subObj({ status: 'canceled', metadata: {} }) }; mock(s);
+  await call(hook({ type: 'customer.subscription.deleted', data: { object: { id: 'sub_A1' } } }));
+  assert.strictEqual(s.row.status, 'canceled');
+});
+await ok('D 通知：関係ない種類は受け取るだけ・退会済みの利用者は書かずに 200（Stripe に再送させない）', async () => {
+  const s = { stripeSub: subObj() }; mock(s);
+  const r = await call(hook({ type: 'invoice.paid', data: { object: {} } }));
+  assert.strictEqual(r.status, 200); assert.ok(!s.writes);
+  const s2 = { stripeSub: subObj(), userGone: true }; mock(s2);
+  assert.strictEqual((await call(hook({ type: 'customer.subscription.updated', data: { object: { id: 'sub_A1' } } }))).status, 200);
+});
+await ok('E GET は 405。課金以外の経路は従来どおり（静的アセットへ）', async () => {
+  const s = {}; mock(s);
+  assert.strictEqual((await worker.fetch(new Request(ORIGIN + '/api/billing/checkout'), ENV)).status, 405);
+  const r = await worker.fetch(new Request(ORIGIN + '/ja/search'), ENV);
+  assert.strictEqual(await r.text(), 'asset');
+});
+
+console.log(`\n${n}/14 PASS`);

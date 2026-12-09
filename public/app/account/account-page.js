@@ -33,6 +33,9 @@
     if (code === 'over_email_send_rate_limit' || (e && e.status === 429)) return '送信が続いたため、しばらく時間をおいてからお試しください。';
     if (code === 'invalid_ym') return '卒業年月は「2027-03」のような年と月で入力してください。';
     if (code === '23514') return '入力の内容を確かめてください（学校名・学年が空、または長すぎます）。';
+    if (code === 'billing_not_configured' || code === 'live_billing_disabled') return 'お申し込みの受け付けは、まだ始まっていません。';
+    if (code === 'already_subscribed') return 'すでにご利用プランが有効です。';
+    if (code === 'student') return '学生の申告が有効なので、お申し込みは要りません（無料で使えます）。';
     if (code === 'otp_expired') return 'ログイン用のリンクの期限が切れているか、すでに使われています。もう一度リンクを送ってください。';
     return 'うまくいきませんでした。時間をおいてもう一度お試しください。';
   }
@@ -48,6 +51,7 @@
       $('acct-who').textContent = st.user.email + (via ? `（${via}）` : '');
       loadPdfs();
       loadStudentStatus();
+      loadBilling();
     } else {
       $('acct-confirm').hidden = true;
       if ($('acct-email-form').hidden) $('acct-email-open').hidden = false;
@@ -89,13 +93,77 @@
     busy(ev.currentTarget, false);
   });
 
-  /* ───────── 学生の申告への入口（#600：入力は /account/student。ここは状態の1行だけ） ───────── */
+  /* ───────── ご利用プラン（#594）：状態の表示・申し込み（Stripe の画面へ）・お支払いの管理と解約（Stripe のカスタマーポータルへ） ───────── */
+  function ymd(iso) { const d = new Date(iso); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; }
+  async function loadBilling() {
+    const st = $('acct-billing-status');
+    const plans = $('acct-billing-plans');
+    const manage = $('acct-billing-manage');
+    let acc;
+    try { acc = await A.prepAccess(); } catch (_) { acc = { allowed: false, reason: 'unknown' }; }
+    let sub = acc.subscription || null;
+    if (!sub && acc.reason !== 'subscription') { try { sub = await A.billing.get(); } catch (_) { /* 読めなくても表示は続ける */ } }
+    plans.hidden = true; manage.hidden = true;
+    if (acc.reason === 'student') {
+      st.textContent = `学生の申告により、/prep を無料で使えます${acc.until ? `（${ymd(acc.until)}まで）` : ''}。`;
+      if (sub && sub.status && sub.status !== 'canceled') manage.hidden = false;  /* 申告の前からのサブスクを止められるように */
+    } else if (acc.reason === 'subscription') {
+      const p = A.billing.PLANS[sub && sub.plan];
+      const end = sub && sub.current_period_end ? ymd(sub.current_period_end) : '';
+      st.textContent = sub && sub.cancel_at_period_end
+        ? `${p ? p.label + 'プラン' : 'ご利用プラン'}は解約の手続き済みです。${end ? end + 'まで' : '期間の終わりまで'} /prep を使えます。その後も、持ち物の書き出しはできます。`
+        : `${p ? p.label + 'プラン' : 'ご利用プラン'}をご利用中です${end ? `（次の更新：${end}）` : ''}。`;
+      manage.hidden = false;
+    } else if (acc.reason === 'unknown' || acc.reason === 'offline') {
+      st.textContent = 'ご利用プランの状態を確かめられませんでした。時間をおいて開き直してください。';
+    } else {
+      st.textContent = sub && sub.status
+        ? 'ご利用プランは終了しています。/prep をまた使うには、もう一度申し込んでください。持ち物の書き出しは、このページからいつでもできます。'
+        : '/prep は、ご利用プランでお使いいただけます。学生の方は、申告だけで無料です。';
+      plans.hidden = false;
+      if (sub && sub.status && ['past_due', 'unpaid', 'incomplete', 'paused'].includes(sub.status)) manage.hidden = false;
+    }
+  }
+  function billingNotice() {
+    const q = new URLSearchParams(location.search).get('billing');
+    if (!q) return;
+    const u = new URL(location.href); u.searchParams.delete('billing'); history.replaceState(null, '', u.pathname + u.search + u.hash);
+    if (q === 'success') {
+      msg('お申し込みを受け付けました。反映まで少しかかることがあります。');
+      /* Stripe からの通知（webhook）が届くまで、少しの間だけ確かめ直す */
+      let n = 0;
+      const t = setInterval(async () => { n++; await loadBilling(); if (n >= 5 || !$('acct-billing-manage').hidden) clearInterval(t); }, 3000);
+    } else if (q === 'cancel') msg('お申し込みは完了していません（お支払いは行われていません）。');
+  }
+  for (const [id, plan] of [['acct-buy-monthly', 'monthly'], ['acct-buy-yearly', 'yearly']]) {
+    $(id).addEventListener('click', async (ev) => {
+      busy(ev.currentTarget, true);
+      try { await A.billing.checkout(plan); } catch (e) { msg(errText(e), true); busy(ev.currentTarget, false); }
+    });
+  }
+  $('acct-portal').addEventListener('click', async (ev) => {
+    busy(ev.currentTarget, true);
+    try { await A.billing.portal(); } catch (e) { msg(errText(e), true); busy(ev.currentTarget, false); }
+  });
+
+  /* ───────── 学生の申告（#600：入力は /account/student）。#594 で「ご利用プラン」の欄の1行（状態＋申告・変更へのリンク）に畳んだ ───────── */
+  function lastDayOf(ym) {  // 'YYYY-MM-DD'（月初）→ その月の末日（'YYYY年M月D日'）
+    const [y, m] = ym.slice(0, 7).split('-').map(Number);
+    return `${y}年${m}月${new Date(y, m, 0).getDate()}日`;
+  }
+  function todayJst() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
   async function loadStudentStatus() {
     const st = $('acct-student-status');
-    try {
-      const d = await A.student.get();
-      if (d) st.textContent = '申告済み（卒業年月の末日まで）';
-    } catch (_) { /* 静かに既定の文のまま */ }
+    const link = $('acct-student-link');
+    let d;
+    try { d = await A.student.get(); } catch (_) { return; /* 静かに既定の文のまま */ }
+    if (d) {
+      st.textContent = d.student_until >= todayJst() ? `申告済み（${lastDayOf(d.graduation_ym)}まで）` : `期限切れ（卒業年月 ${d.graduation_ym.slice(0, 7)} を過ぎています）`;
+      link.textContent = '変更・取り消し';
+    } else {
+      st.textContent = '未申告（学生の方は、申告だけで無料で使えます）';
+      link.textContent = '申告する';
+    }
   }
 
   /* ───────── 書き出し（#601：テキストで／Word で／全部の控え（JSON）の3つ） ───────── */
@@ -110,32 +178,22 @@
     const d = new Date();
     return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
   }
-  $('acct-export').addEventListener('click', async (ev) => {
-    busy(ev.currentTarget, true);
-    try {
-      const data = await A.exportData();
-      download(`moreskosh-account-${stamp()}.json`, JSON.stringify(data, null, 2), 'application/json');
-    } catch (e) { msg(errText(e), true); }
-    busy(ev.currentTarget, false);
-  });
-  /* #601：読み返せる形は .txt と Word（.docx）。中身はどちらも同じ（自分のメモと自分の訳文を箇所ごとに） */
-  $('acct-export-txt').addEventListener('click', async (ev) => {
-    busy(ev.currentTarget, true);
-    try {
-      const data = await A.exportData();
-      /* 先頭に BOM：Windows のメモ帳が UTF-8 と判る */
-      download(`moreskosh-notes-${stamp()}.txt`, '\uFEFF' + window.AccountExport.toText(data), 'text/plain;charset=utf-8');
-    } catch (e) { msg(errText(e), true); }
-    busy(ev.currentTarget, false);
-  });
-  $('acct-export-docx').addEventListener('click', async (ev) => {
-    busy(ev.currentTarget, true);
-    try {
-      const data = await A.exportData();
-      download(`moreskosh-notes-${stamp()}.docx`, window.AccountExport.toDocx(data), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-    } catch (e) { msg(errText(e), true); }
-    busy(ev.currentTarget, false);
-  });
+  /* 3つの形（#601）。読み返せる形は .txt と Word（.docx。中身は同じ：自分のメモと自分の訳文を箇所ごとに）、全部の控えは JSON。
+     書き出しの欄と、退会の確認の中（#594：消す前に書き出せます）の両方のボタン（data-export）が同じ処理を使う */
+  async function runExport(kind) {
+    const data = await A.exportData();
+    if (kind === 'json') download(`moreskosh-account-${stamp()}.json`, JSON.stringify(data, null, 2), 'application/json');
+    /* 先頭に BOM：Windows のメモ帳が UTF-8 と判る */
+    else if (kind === 'txt') download(`moreskosh-notes-${stamp()}.txt`, '\uFEFF' + window.AccountExport.toText(data), 'text/plain;charset=utf-8');
+    else if (kind === 'docx') download(`moreskosh-notes-${stamp()}.docx`, window.AccountExport.toDocx(data), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  }
+  for (const btn of document.querySelectorAll('[data-export]')) {
+    btn.addEventListener('click', async () => {
+      busy(btn, true);
+      try { await runExport(btn.dataset.export); } catch (e) { msg(errText(e), true); }
+      busy(btn, false);
+    });
+  }
   async function loadPdfs() {
     const ul = $('acct-pdfs');
     ul.textContent = '';
@@ -173,7 +231,10 @@
   $('acct-delete-cancel').addEventListener('click', () => { $('acct-confirm').hidden = true; });
   $('acct-delete-go').addEventListener('click', async (ev) => {
     busy(ev.currentTarget, true);
-    try { await A.deleteAccount(); msg('退会しました。アカウントと預かったデータをすべて削除しました。'); } catch (e) { msg(errText(e), true); }
+    try { await A.deleteAccount(); msg('退会しました。アカウントと預かったデータをすべて削除しました。'); } catch (e) {
+      /* #594：続いているご利用プランがあれば、DB 側が退会を止める（課金だけが残る事態を防ぐ） */
+      msg(/subscription active/.test((e && e.message) || '') ? 'ご利用プランが続いています。先に「お支払いの管理・解約」で解約してから退会してください。' : errText(e), true);
+    }
     busy(ev.currentTarget, false);
   });
 
@@ -184,6 +245,7 @@
     if (err) msg(errText({ code: err.code }), true);
     else if (A.takeIdleExpiredNotice()) msg('30日間お使いがなかったため、ログアウトしました。もう一度ログインしてください。');
     show(st);
+    if (st && st.user) billingNotice();
     A.onChange(show);
   });
 })();

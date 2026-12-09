@@ -54,6 +54,12 @@ function mockSupabase(ctx, state) {
     if (p === '/auth/v1/user') return json(200, USER);
     if (p === '/auth/v1/authorize') return route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>authorize</title>' });
     if (p === '/rest/v1/rpc/touch_last_active') return json(200, null);
+    /* /prep を使える条件の確認（#594）：既定はサブスクが有効な利用者。state.sub＝null で「申し込みなし」、state.isStudentNow で学生 */
+    if (p === '/rest/v1/rpc/is_student') return json(200, !!state.isStudentNow);
+    if (p === '/rest/v1/subscriptions') {
+      const sub = state.sub === undefined ? { status: 'active', plan: 'monthly', current_period_end: new Date(Date.now() + 20 * 86400e3).toISOString(), cancel_at_period_end: false, updated_at: '2026-12-09T00:00:00Z' } : state.sub;
+      return json(200, sub ? [sub] : []);
+    }
     if (p === '/rest/v1/rpc/delete_my_account') return json(200, null);
     if (p === '/rest/v1/collected_items') {
       if (req.method() === 'POST') return json(201, Object.assign({ id: 'c1', created_at: '2026-12-08T00:00:00Z', updated_at: '2026-12-08T00:00:00Z' }, body));
@@ -184,6 +190,7 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
       /^moreskosh-notes-\d{8}\.docx$/.test(d3.suggestedFilename()) && docx[0] === 0x50 && docx[1] === 0x4B && docXml.includes('word/document.xml') && docXml.indexOf('<w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t xml:space="preserve">創世記 1:1–2') > 0 && docXml.indexOf('ローマ人への手紙 1:16') > docXml.indexOf('創世記 1:1–2') && docXml.includes('私は福音を恥としない。') && docXml.includes('2行目のメモ') && !docXml.includes('εὐαγγέλιον'),
       `${d3.suggestedFilename()} ${docx.length}B`);
     const exportText = await page.textContent('#acct-export-h + p');
+    check('F2 書き出しの欄は1行の説明＋3つのボタンだけ（説明の箇条書きを置かない。#594）', await page.$eval('#acct-export-h', (h) => { const sec = h.closest('section'); return sec.querySelectorAll('ul:not(#acct-pdfs), li:not(#acct-pdfs li)').length === 0 && sec.querySelectorAll(':scope > p').length === 1 && sec.querySelectorAll('[data-export]').length === 3; }), exportText);
     check('F 書き出しのボタンは用途の名前で3つ（テキスト・Word・全部の控え）。Markdown・JSON の形式名をボタンに出さない（#601）', (await page.textContent('#acct-export-txt')).trim() === 'テキストで書き出す' && (await page.textContent('#acct-export-docx')).trim() === 'Word で書き出す' && (await page.textContent('#acct-export')).trim() === '全部の控えを書き出す' && !(await page.$('#acct-export-md')) && !/Markdown/.test(await page.textContent('main')), exportText);
 
     await page.click('#acct-out-local'); await settle(page);
@@ -206,7 +213,8 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now() });
     await page.goto(base + '/account');
     await settle(page, 700);
-    check('K0 /account：入力欄は無く、入口ボタン1つと状態の1行だけ（#600）', (await page.$$('#acct-student input')).length === 0 && (await page.$$eval('#acct-student a.acct-btn', (a) => a.map((x) => x.getAttribute('href') + '|' + x.textContent.trim()))).join() === '/account/student|学生の申告' && /無料で使えます/.test(await page.textContent('#acct-student-status')));
+    /* #594：独立した「学生の申告」の欄はやめ、「ご利用プラン」の欄の1行（状態＋申告・変更へのリンク）に畳んだ */
+    check('K0 /account：学生の申告は「ご利用プラン」の欄の中の1行（入力欄なし・状態＋「申告する」のリンク）。独立した欄（見出し）は無い（#600・#594）', (await page.$$('#acct-student input')).length === 0 && (await page.$('#acct-billing #acct-student')) !== null && (await page.$$eval('#acct-student a', (a) => a.map((x) => x.getAttribute('href') + '|' + x.textContent.trim()))).join() === '/account/student|申告する' && /無料で使えます/.test(await page.textContent('#acct-student-status')) && !(await page.$$eval('#acct-in h2', (a) => a.some((x) => x.textContent.trim() === '学生の申告'))));
     await page.click('#acct-student-link');
     await settle(page, 900);
     check('K0b 入口から /account/student へ行け、戻り先は /account', new URL(page.url()).pathname === '/account/student' && (await page.getAttribute('#acct-back', 'href')) === '/account');
@@ -234,7 +242,7 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     await settle(page, 700);
     await page.goto(base + '/account');
     await settle(page, 700);
-    check('K6b 申告済みなら /account の状態の1行が「申告済み（卒業年月の末日まで）」', (await page.textContent('#acct-student-status')).trim() === '申告済み（卒業年月の末日まで）');
+    check('K6b 申告済みなら /account の1行が「申告済み（卒業月の末日まで）」・リンクは「変更・取り消し」（#594）', (await page.textContent('#acct-student-status')).trim() === '申告済み（2027年3月31日まで）' && (await page.textContent('#acct-student-link')).trim() === '変更・取り消し', await page.textContent('#acct-student-status'));
     check('K7 エラー・CSP 違反なし', page.errors.length === 0 && page.csp.length === 0, page.errors.concat(page.csp).join(' | '));
     await ctx.close();
   }
@@ -274,6 +282,13 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     await page.goto(base + '/account'); await settle(page, 600);
     await page.click('#acct-delete'); await settle(page, 200);
     check('G 退会は確認を1段挟む（押しただけでは消さない）', (await visible(page, '#acct-confirm')) && !state.log.some((r) => r.path === '/rest/v1/rpc/delete_my_account'));
+    check('G 退会の確認の中に「消す前に書き出せます」と書き出しの3つのボタン（#594）', /消す前に書き出せます/.test(await page.textContent('#acct-confirm')) && (await page.$$eval('#acct-confirm [data-export]', (a) => a.map((b) => b.dataset.export + '|' + b.textContent.trim()))).join() === 'txt|テキストで書き出す,docx|Word で書き出す,json|全部の控えを書き出す');
+    {
+      const dl = page.waitForEvent('download', { timeout: 10000 }).catch(() => null);
+      await page.click('#acct-del-export');
+      const d = await dl;
+      check('G 確認の中の「全部の控えを書き出す」で JSON が落ち、退会はしない', !!d && /^moreskosh-account-\d{8}\.json$/.test(d.suggestedFilename()) && !state.log.some((r) => r.path === '/rest/v1/rpc/delete_my_account') && (await visible(page, '#acct-confirm')), d && d.suggestedFilename());
+    }
     await page.click('#acct-delete-cancel');
     check('G 「やめる」で確認を閉じる', !(await visible(page, '#acct-confirm')));
     await page.click('#acct-delete'); await page.click('#acct-delete-go'); await settle(page, 800);
