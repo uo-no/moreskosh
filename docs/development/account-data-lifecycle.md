@@ -6,15 +6,16 @@
 
 ## 1. 書き出し（/account「データの書き出し」）
 
-自分の持ち物（枠1「集めたもの」・枠2「見たもの」・設定・/pdf の生成履歴）を、いつでも書き出せる。形は2種類（2026-12-08 本人決定）。
+自分の持ち物（枠1「集めたもの」・枠2「見たもの」・設定・/pdf の生成履歴・学生の申告）を、いつでも書き出せる。#592（2026-12-08）で2種類（Markdown／JSON）にしたのを、#601（2026-12-09 本人決定）で次の3つにした。形式名ではなく用途の名前で呼ぶ。利用者向けの .md は廃止。
 
-| 形 | 中身 | ファイル |
+| ボタン | 中身 | ファイル |
 |---|---|---|
-| 読み返せる形（Markdown） | 箇所ごと（聖書の順：旧約→新約・章・節）に、**自分の訳文**と**自分のメモ**を、書いたとおりに並べる。Word・メモ帳でそのまま読める（UTF-8・先頭に BOM） | `moreskosh-notes-YYYYMMDD.md` |
-| JSON（機械用の控え） | 持ち物のすべて：`collected`（枠1）・`viewed`（枠2）・`settings`・`pdf_history`。`format: "moreskosh-account-export"`, `version: 2` | `moreskosh-account-YYYYMMDD.json` |
+| テキストで書き出す | 箇所ごと（聖書の順：旧約→新約・章・節）に、**自分の訳文**と**自分のメモ**を、書いたとおりに並べる。記号の書き方（# など）は使わず、箇所は罫線で区切り、訳文/メモは【自分の訳文（日時）】の行で示す。UTF-8・先頭に BOM・改行 CRLF（メモ帳でそのまま読める） | `moreskosh-notes-YYYYMMDD.txt` |
+| Word で書き出す | 上と同じ内容の .docx。表題＝Title、箇所＝見出し1、訳文/メモ＝見出し2（Word のナビゲーションに出る）。本文は1行＝1段落 | `moreskosh-notes-YYYYMMDD.docx` |
+| 全部の控えを書き出す | 持ち物のすべて：`collected`（枠1）・`viewed`（枠2）・`settings`・`pdf_history`・`student_declaration`（#599）。`format: "moreskosh-account-export"`, `version: 2`。#601 で中身は変えていない | `moreskosh-account-YYYYMMDD.json` |
 
-- Markdown は利用者の本文を一字も変えない（足さない・整えない。改行コードだけ LF）。語カード・見たもの・設定・生成履歴は入れない（JSON にだけ入る）。聖書本文は保存していないので、どちらにも入らない。
-- Markdown の生成は画面側の `public/app/account/account-export.js`（DOM 非依存）。書名は `app/state/book-data.js`。表に無い書名コードはそのまま。
+- .txt と .docx は同じ組み立て（`buildDoc`）から作るので、箇所の並び・メモと訳文は必ず一致する。利用者の本文は一字も変えない（足さない・整えない。改行の統一だけ。.docx では XML に置けない制御文字だけは落とす）。語カード・見たもの・設定・生成履歴・学生の申告は入れない（全部の控えにだけ入る）。聖書本文は保存していないので、どれにも入らない。
+- 生成は画面側の `public/app/account/account-export.js`（DOM 非依存）。.docx は外部ライブラリを使わず、ブラウザ内で無圧縮 ZIP と最小限の WordprocessingML（`[Content_Types].xml`・`_rels/.rels`・`word/document.xml`・`word/_rels/document.xml.rels`・`word/styles.xml`）を組む。書名は `app/state/book-data.js`。表に無い書名コードはそのまま。
 - JSON は #580 の版 1 から `viewed`（枠2）を足して版 2 にした（#592 の仕様が枠2を書き出しの範囲に含めたため）。
 - 保存した冊子（#591 の印刷用 HTML）自体は書き出しに入れない。/pdf の「保存した冊子」から開いて印刷する（生成履歴は JSON に入る）。
 - 再取り込み（JSON を読み込んで戻す）の画面は無い（JSON は持ち出し・将来の取り込みの保証用の控え）。

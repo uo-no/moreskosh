@@ -1,7 +1,7 @@
 /**
  * account-page.js — アカウント設定の最小画面（/account、キュー #580）
  *
- * 置くもの：ログイン（Google／メールリンク）、ログアウト（この端末／全端末）、書き出し（#592：読み返せる Markdown と機械用の JSON）、退会（確認1段）。
+ * 置くもの：ログイン（Google／メールリンク）、ログアウト（この端末／全端末）、書き出し（#601：テキスト（.txt）・Word（.docx）・全部の控え（JSON））、退会（確認1段）。
  * 認証・保存の処理はすべて /assets/js/account.js（window.Account）に任せ、この画面は表示と操作の受け付けだけを持つ。
  */
 (function () {
@@ -98,7 +98,7 @@
     } catch (_) { /* 静かに既定の文のまま */ }
   }
 
-  /* ───────── 書き出し（#592：読み返せる形＝Markdown／機械用の控え＝JSON の2種類） ───────── */
+  /* ───────── 書き出し（#601：テキストで／Word で／全部の控え（JSON）の3つ） ───────── */
   function download(name, text, type) {
     const url = URL.createObjectURL(new Blob([text], { type }));
     const a = document.createElement('a');
@@ -118,12 +118,21 @@
     } catch (e) { msg(errText(e), true); }
     busy(ev.currentTarget, false);
   });
-  $('acct-export-md').addEventListener('click', async (ev) => {
+  /* #601：読み返せる形は .txt と Word（.docx）。中身はどちらも同じ（自分のメモと自分の訳文を箇所ごとに） */
+  $('acct-export-txt').addEventListener('click', async (ev) => {
     busy(ev.currentTarget, true);
     try {
       const data = await A.exportData();
-      /* 先頭に BOM：Windows のメモ帳・Word が UTF-8 と判る */
-      download(`moreskosh-notes-${stamp()}.md`, '\uFEFF' + window.AccountExport.toMarkdown(data), 'text/markdown;charset=utf-8');
+      /* 先頭に BOM：Windows のメモ帳が UTF-8 と判る */
+      download(`moreskosh-notes-${stamp()}.txt`, '\uFEFF' + window.AccountExport.toText(data), 'text/plain;charset=utf-8');
+    } catch (e) { msg(errText(e), true); }
+    busy(ev.currentTarget, false);
+  });
+  $('acct-export-docx').addEventListener('click', async (ev) => {
+    busy(ev.currentTarget, true);
+    try {
+      const data = await A.exportData();
+      download(`moreskosh-notes-${stamp()}.docx`, window.AccountExport.toDocx(data), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     } catch (e) { msg(errText(e), true); }
     busy(ev.currentTarget, false);
   });

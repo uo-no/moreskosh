@@ -1,9 +1,15 @@
 /**
- * account-export.js — 書き出しの「読み返せる形」（キュー #592）：箇所ごとに自分のメモと自分の訳文を並べた Markdown
+ * account-export.js — 書き出しの「読み返せる形」（キュー #592 → #601）：箇所ごとに自分のメモと自分の訳文を並べたもの
  *
- * 入力は Account.exportData() の結果（JSON の控えと同じもの）。ここでは並べ替えて文字にするだけで、
- * 利用者の書いた本文は一字も変えない（足さない・整えない）。語カード・見たもの・設定・PDF の生成履歴は JSON の控えにだけ入る。
- * 書名は app/state/book-data.js（SB_BOOKS）。無ければ書名コードのまま。DOM には触れない（Node からも呼べる）。
+ * 形は2つ（#601。利用者向けの .md は廃止）：
+ *   toText(data) → .txt の文字列（記号の書き方を使わない、そのまま読めるプレーンテキスト。改行は CRLF＝Windows のメモ帳でもそのまま）
+ *   toDocx(data) → .docx の中身（Uint8Array）。Word でそのまま開け、見出し（表題・箇所・訳文/メモ）が Word の見出しスタイルになる
+ * 両方とも同じ組み立て（buildDoc）から作るので、中身（箇所の並び・メモと訳文）は必ず一致する。
+ *
+ * 入力は Account.exportData() の結果（「全部の控え」＝JSON と同じもの）。ここでは並べ替えて文字にするだけで、
+ * 利用者の書いた本文は一字も変えない（足さない・整えない。改行の統一だけ）。語カード・見たもの・設定・PDF の生成履歴・
+ * 学生の申告は JSON の控えにだけ入る。書名は app/state/book-data.js（SB_BOOKS）。無ければ書名コードのまま。
+ * DOM には触れない（Node からも呼べる）。.docx は外部ライブラリを使わず、無圧縮の ZIP と最小限の WordprocessingML で作る。
  */
 (function (root) {
   'use strict';
@@ -26,7 +32,8 @@
 
   const KIND_LABEL = { translation: '自分の訳文', memo: '自分のメモ' };
 
-  function toMarkdown(data) {
+  /* 共通の組み立て：{ title, meta[], intro, empty, places:[{ ref, entries:[{ label, body(行の配列) }] }] } */
+  function buildDoc(data) {
     const { order, name } = bookTable();
     const items = ((data && data.collected) || []).filter((r) => (r.kind === 'memo' || r.kind === 'translation') && typeof r.body === 'string');
     const placeKey = (r) => `${r.book}|${r.chapter}|${r.verse}|${r.verse_end || ''}`;
@@ -37,33 +44,143 @@
       groups.get(k).rows.push(r);
     }
     const ord = (b) => (b in order ? order[b] : 1e6);
-    const places = [...groups.values()].sort((a, b) => ord(a.book) - ord(b.book) || String(a.book).localeCompare(String(b.book)) || a.chapter - b.chapter || a.verse - b.verse || (a.verse_end || a.verse) - (b.verse_end || b.verse));
+    const sorted = [...groups.values()].sort((a, b) => ord(a.book) - ord(b.book) || String(a.book).localeCompare(String(b.book)) || a.chapter - b.chapter || a.verse - b.verse || (a.verse_end || a.verse) - (b.verse_end || b.verse));
 
-    const out = [];
-    out.push('# moreskosh 書き出し：自分のメモと自分の訳文', '');
-    out.push(`書き出した日時：${stamp(data && data.exported_at)}`);
-    if (data && data.account && data.account.email) out.push(`アカウント：${data.account.email}`);
-    out.push('', '箇所ごとに、自分のメモと自分の訳文を並べたものです。聖書本文は含みません。語カード・見たもの・設定・PDF の生成履歴は、同時に書き出せる JSON（機械用の控え）に入っています。', '');
-    if (!places.length) {
-      out.push('自分のメモ・自分の訳文は、まだありません。', '');
-      return out.join('\n');
-    }
-    for (const g of places) {
+    const meta = [`書き出した日時：${stamp(data && data.exported_at)}`];
+    if (data && data.account && data.account.email) meta.push(`アカウント：${data.account.email}`);
+    const places = sorted.map((g) => {
       const ref = `${name[g.book] || g.book} ${g.chapter}:${g.verse}${g.verse_end && g.verse_end !== g.verse ? '–' + g.verse_end : ''}`;
-      out.push(`## ${ref}`, '');
+      const entries = [];
       for (const kind of ['translation', 'memo']) {
         const rows = g.rows.filter((r) => r.kind === kind).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
         for (const r of rows) {
           const when = stamp(r.updated_at || r.created_at);
-          out.push(`### ${KIND_LABEL[kind]}${when ? `（${when}）` : ''}`, '');
-          out.push(r.body.replace(/\r\n?/g, '\n').replace(/\n+$/, ''), '');
+          entries.push({ label: `${KIND_LABEL[kind]}${when ? `（${when}）` : ''}`, body: r.body.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n') });
         }
       }
-    }
-    return out.join('\n');
+      return { ref, entries };
+    });
+    return {
+      title: 'moreskosh 書き出し：自分のメモと自分の訳文',
+      meta,
+      intro: '箇所ごとに、自分のメモと自分の訳文を並べたものです。聖書本文は含みません。語カード・見たもの・設定・PDF の生成履歴・学生の申告は、「全部の控え」に入っています。',
+      empty: '自分のメモ・自分の訳文は、まだありません。',
+      places,
+    };
   }
 
-  const api = { toMarkdown };
+  /* ───────── .txt ───────── */
+  const RULE = '────────────────────';
+  function toText(data) {
+    const d = buildDoc(data);
+    const out = [d.title, '', ...d.meta, '', d.intro, ''];
+    if (!d.places.length) out.push(d.empty, '');
+    for (const p of d.places) {
+      out.push(RULE, p.ref, RULE, '');
+      for (const e of p.entries) out.push(`【${e.label}】`, ...e.body, '');
+    }
+    return out.join('\r\n');
+  }
+
+  /* ───────── .docx（無圧縮 ZIP＋最小限の WordprocessingML） ───────── */
+  /* XML 1.0 で使えない制御文字だけは置けない（Word が開けなくなる）。利用者の本文に入ることは通常ない */
+  const xmlEsc = (s) => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function runs(text) {  // タブは <w:tab/>、空白はそのまま残す
+    return String(text).split('\t').map((t, i) => (i ? '<w:r><w:tab/></w:r>' : '') + (t ? `<w:r><w:t xml:space="preserve">${xmlEsc(t)}</w:t></w:r>` : '')).join('');
+  }
+  const para = (text, style) => `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ''}${runs(text)}</w:p>`;
+
+  function documentXml(d) {
+    const ps = [para(d.title, 'Title'), ...d.meta.map((m) => para(m)), para(d.intro)];
+    if (!d.places.length) ps.push(para(d.empty));
+    for (const p of d.places) {
+      ps.push(para(p.ref, 'Heading1'));
+      for (const e of p.entries) {
+        ps.push(para(e.label, 'Heading2'));
+        for (const line of e.body) ps.push(para(line));
+      }
+    }
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + ps.join('') +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>' +
+      '</w:body></w:document>';
+  }
+  const FONT = '<w:rFonts w:ascii="Yu Gothic" w:hAnsi="Yu Gothic" w:eastAsia="Yu Gothic" w:cs="Times New Roman"/>';
+  const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+    `<w:docDefaults><w:rPrDefault><w:rPr>${FONT}<w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="ja-JP" w:eastAsia="ja-JP"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>` +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="240"/></w:pPr><w:rPr><w:b/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:style>' +
+    '</w:styles>';
+  const CONTENT_TYPES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+    '</Types>';
+  const ROOT_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+    '</Relationships>';
+  const DOC_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    '</Relationships>';
+
+  let CRC_TABLE = null;
+  function crc32(bytes) {
+    if (!CRC_TABLE) {
+      CRC_TABLE = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC_TABLE[n] = c >>> 0; }
+    }
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  /* 無圧縮（stored）の ZIP。files：[{ name, data: Uint8Array }]。日時は固定（1980-01-01）＝同じ中身なら同じバイト列 */
+  function zipStore(files) {
+    const enc = new TextEncoder();
+    const local = []; const central = []; let offset = 0;
+    for (const f of files) {
+      const nm = enc.encode(f.name); const crc = crc32(f.data); const size = f.data.length;
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, size, true); h.setUint32(22, size, true);
+      h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      local.push(new Uint8Array(h.buffer), nm, f.data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+      c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, size, true); c.setUint32(24, size, true);
+      c.setUint16(28, nm.length, true); c.setUint16(30, 0, true); c.setUint16(32, 0, true); c.setUint16(34, 0, true); c.setUint16(36, 0, true);
+      c.setUint32(38, 0, true); c.setUint32(42, offset, true);
+      central.push(new Uint8Array(c.buffer), nm);
+      offset += 30 + nm.length + size;
+    }
+    const cdSize = central.reduce((s, a) => s + a.length, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, cdSize, true); e.setUint32(16, offset, true); e.setUint16(20, 0, true);
+    const parts = [...local, ...central, new Uint8Array(e.buffer)];
+    const out = new Uint8Array(parts.reduce((s, a) => s + a.length, 0));
+    let p = 0; for (const a of parts) { out.set(a, p); p += a.length; }
+    return out;
+  }
+
+  function toDocx(data) {
+    const enc = new TextEncoder();
+    return zipStore([
+      { name: '[Content_Types].xml', data: enc.encode(CONTENT_TYPES) },
+      { name: '_rels/.rels', data: enc.encode(ROOT_RELS) },
+      { name: 'word/document.xml', data: enc.encode(documentXml(buildDoc(data))) },
+      { name: 'word/_rels/document.xml.rels', data: enc.encode(DOC_RELS) },
+      { name: 'word/styles.xml', data: enc.encode(STYLES) },
+    ]);
+  }
+
+  const api = { toText, toDocx, _buildDoc: buildDoc };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AccountExport = api;
 })(typeof window !== 'undefined' ? window : globalThis);
