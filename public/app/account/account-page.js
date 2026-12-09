@@ -146,13 +146,24 @@
     try { await A.billing.portal(); } catch (e) { msg(errText(e), true); busy(ev.currentTarget, false); }
   });
 
-  /* ───────── 学生の申告への入口（#600：入力は /account/student。ここは状態の1行だけ） ───────── */
+  /* ───────── 学生の申告（#600：入力は /account/student）。#594 で「ご利用プラン」の欄の1行（状態＋申告・変更へのリンク）に畳んだ ───────── */
+  function lastDayOf(ym) {  // 'YYYY-MM-DD'（月初）→ その月の末日（'YYYY年M月D日'）
+    const [y, m] = ym.slice(0, 7).split('-').map(Number);
+    return `${y}年${m}月${new Date(y, m, 0).getDate()}日`;
+  }
+  function todayJst() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
   async function loadStudentStatus() {
     const st = $('acct-student-status');
-    try {
-      const d = await A.student.get();
-      if (d) st.textContent = '申告済み（卒業年月の末日まで）';
-    } catch (_) { /* 静かに既定の文のまま */ }
+    const link = $('acct-student-link');
+    let d;
+    try { d = await A.student.get(); } catch (_) { return; /* 静かに既定の文のまま */ }
+    if (d) {
+      st.textContent = d.student_until >= todayJst() ? `申告済み（${lastDayOf(d.graduation_ym)}まで）` : `期限切れ（卒業年月 ${d.graduation_ym.slice(0, 7)} を過ぎています）`;
+      link.textContent = '変更・取り消し';
+    } else {
+      st.textContent = '未申告（学生の方は、申告だけで無料で使えます）';
+      link.textContent = '申告する';
+    }
   }
 
   /* ───────── 書き出し（#601：テキストで／Word で／全部の控え（JSON）の3つ） ───────── */
@@ -167,32 +178,22 @@
     const d = new Date();
     return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
   }
-  $('acct-export').addEventListener('click', async (ev) => {
-    busy(ev.currentTarget, true);
-    try {
-      const data = await A.exportData();
-      download(`moreskosh-account-${stamp()}.json`, JSON.stringify(data, null, 2), 'application/json');
-    } catch (e) { msg(errText(e), true); }
-    busy(ev.currentTarget, false);
-  });
-  /* #601：読み返せる形は .txt と Word（.docx）。中身はどちらも同じ（自分のメモと自分の訳文を箇所ごとに） */
-  $('acct-export-txt').addEventListener('click', async (ev) => {
-    busy(ev.currentTarget, true);
-    try {
-      const data = await A.exportData();
-      /* 先頭に BOM：Windows のメモ帳が UTF-8 と判る */
-      download(`moreskosh-notes-${stamp()}.txt`, '\uFEFF' + window.AccountExport.toText(data), 'text/plain;charset=utf-8');
-    } catch (e) { msg(errText(e), true); }
-    busy(ev.currentTarget, false);
-  });
-  $('acct-export-docx').addEventListener('click', async (ev) => {
-    busy(ev.currentTarget, true);
-    try {
-      const data = await A.exportData();
-      download(`moreskosh-notes-${stamp()}.docx`, window.AccountExport.toDocx(data), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-    } catch (e) { msg(errText(e), true); }
-    busy(ev.currentTarget, false);
-  });
+  /* 3つの形（#601）。読み返せる形は .txt と Word（.docx。中身は同じ：自分のメモと自分の訳文を箇所ごとに）、全部の控えは JSON。
+     書き出しの欄と、退会の確認の中（#594：消す前に書き出せます）の両方のボタン（data-export）が同じ処理を使う */
+  async function runExport(kind) {
+    const data = await A.exportData();
+    if (kind === 'json') download(`moreskosh-account-${stamp()}.json`, JSON.stringify(data, null, 2), 'application/json');
+    /* 先頭に BOM：Windows のメモ帳が UTF-8 と判る */
+    else if (kind === 'txt') download(`moreskosh-notes-${stamp()}.txt`, '\uFEFF' + window.AccountExport.toText(data), 'text/plain;charset=utf-8');
+    else if (kind === 'docx') download(`moreskosh-notes-${stamp()}.docx`, window.AccountExport.toDocx(data), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  }
+  for (const btn of document.querySelectorAll('[data-export]')) {
+    btn.addEventListener('click', async () => {
+      busy(btn, true);
+      try { await runExport(btn.dataset.export); } catch (e) { msg(errText(e), true); }
+      busy(btn, false);
+    });
+  }
   async function loadPdfs() {
     const ul = $('acct-pdfs');
     ul.textContent = '';
