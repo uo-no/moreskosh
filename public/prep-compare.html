@@ -314,6 +314,13 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-gate-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; font-size: var(--text-body); border-radius: var(--radius-m); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); text-decoration: none; }
 .cmp-gate-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .cmp-gate-sub a { color: var(--accent); }
+/* 使える条件を満たしていない人への案内（#594）：申し込みと学生の申告を並べる（狭い画面では縦に、広い画面でも同じ1カラムの中で上下に） */
+.cmp-gate-opts { display: flex; flex-direction: column; gap: var(--space-md); text-align: left; }
+.cmp-gate-opt { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); }
+.cmp-gate .cmp-gate-strong { color: var(--text-main); }
+button.cmp-gate-btn { width: 100%; font: inherit; font-size: var(--text-body); cursor: pointer; padding: 0 var(--space-md); }
+button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
+.cmp-gate-btn.sub { background: transparent; color: var(--accent); }
 </style>
 </head>
 <body>

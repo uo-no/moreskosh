@@ -8,6 +8,9 @@
  * 空の成功で返す（各検証の除外：VIEWED_WRITE）。それ以外の Supabase への要求は 404 を返し、各検証の
  * 「外部への取得が無い」等の検査が捕まえる（集めたものの読み込みだけは各検証で除外してある：COLLECTED_READ）。
  *
+ * #594 から /prep は開く前に /api/billing/config（課金の壁の有無。Cloudflare の Worker が返す）を読む。静的配信には Worker が無いので、
+ * 本番で環境変数を入れていないときと同じ「壁なし」をすぐに返す（各検証の除外：BILLING_CONFIG）。
+ *
  * signInContext(ctx)：その context の全ページで、端末にセッションが無ければ置く。
  * signInBrowser(browser)：以後の browser.newContext() で作る context をすべてログイン中にする（既存の検証をそのまま流すため）。
  */
@@ -27,8 +30,11 @@ const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
 const COLLECTED_READ = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/collected_items\?/;
 /* 見たもの（#590）の記録（語を選ぶたびの POST。日時・箇所・語・レーンだけ）。これも空の成功で返す */
 const VIEWED_WRITE = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/viewed_items(\?|$)/;
+/* 課金の壁の有無（#594）。同じオリジンの /api/billing/config（パスだけで照合する検証もあるので、先頭はオリジンを問わない） */
+const BILLING_CONFIG = /(^|^https?:\/\/[^/]+)\/api\/billing\/config$/;
 
 async function signInContext(ctx) {
+  await ctx.route((u) => u.pathname === '/api/billing/config', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ paywall: false, billing: 'off' }) }));
   await ctx.route(SB + '/**', (route) => {
     const req = route.request();
     const cors = { 'access-control-allow-origin': '*' };
@@ -54,4 +60,4 @@ function signInBrowser(browser) {
   return browser;
 }
 
-module.exports = { STORAGE_KEY, USER, SB, COLLECTED_READ, VIEWED_WRITE, sessionJson, signInContext, signInBrowser };
+module.exports = { STORAGE_KEY, USER, SB, COLLECTED_READ, VIEWED_WRITE, BILLING_CONFIG, sessionJson, signInContext, signInBrowser };

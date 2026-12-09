@@ -2160,7 +2160,8 @@
 
   MOBILE_Q.addEventListener('change', () => { if (S.ref && !gated) { renderBar(); renderLayout(); } });
 
-  /* 起動：/prep はログインが必要（アカウント基盤の仕様 §6、キュー #588）。
+  /* 起動：/prep はログインが必要（アカウント基盤の仕様 §6、キュー #588）。#594 から、使える条件は Account.prepAccess() の1か所で決める
+     （ログイン済み かつ（学生の申告が有効 または サブスクが有効）。壁を置くかは Cloudflare の環境変数 PREP_PAYWALL）。
      ログインの確認（Account.init）は箇所の読み込みより先に済ませる。navigateDone が URL を書き換えると、
      ログインから戻ったときの URL の一時的な情報（#access_token=…）が読まれる前に消えてしまうため。
      未ログインなら本文・訳・辞書のデータは読み込まず、ログインの案内だけを出す。ログイン後は ?return= で同じ箇所へ戻る。
@@ -2168,6 +2169,7 @@
   const qs = new URLSearchParams(location.search).get('ref');
   const A = window.Account;
   let gated = false;
+  let gateKind = null;  /* 'login'（未ログイン）／'plan'（ログイン済みだが使える条件を満たしていない） */
   function start() {
     const r0 = CD.parseRef(qs || 'ROM.1.1-7', bookList());
     if (!r0) showError('箇所の指定が読み取れませんでした（例：?ref=ROM.1.1-7）。');
@@ -2181,8 +2183,14 @@
     const bk = bookList().find((b) => b.key === r.book);
     return `${bk ? bk.name : r.book} ${r.ch}:${r.from}${r.to !== r.from ? '–' + r.to : ''}`;
   }
+  function clearChrome() {
+    for (const id of ['#cmp-bar', '#cmp-mnav', '#cmp-hint', '#cmp-coll-note']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
+    main.className = 'cmp-main';
+    main.style.cssText = '';
+  }
   function showLoginGate(notice) {
     gated = true;
+    gateKind = 'login';
     for (const id of ['#cmp-bar', '#cmp-mnav', '#cmp-hint', '#cmp-coll-note']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
     const back = location.pathname + location.search;
     const place = placeLabel();
@@ -2197,6 +2205,91 @@
     </section>`;
     document.title = '/prep：ログイン';
   }
+
+  /* ───────── 使える条件を満たしていない人への案内（#594）：申し込み（月額・年額）と、学生の申告（申告だけで無料）を並べて置く ───────── */
+  /* 決済から戻ったときの印（?billing=done|cancel）は読んだら URL から消す。戻り先・申告の戻り先は、印を除いた今の箇所 */
+  const billingMark = new URLSearchParams(location.search).get('billing');
+  if (billingMark) {
+    const u = new URL(location.href);
+    u.searchParams.delete('billing');
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+  }
+  function hereWithoutMark() { return location.pathname + location.search; }
+  function showPlanGate(acc, notice) {
+    gated = true;
+    gateKind = 'plan';
+    clearChrome();
+    const back = hereWithoutMark();
+    const place = placeLabel();
+    const P = A.billing.PLANS;
+    const ended = acc.reason === 'ended';
+    const lead = acc.reason === 'error'
+      ? 'ご利用の状態を確かめられませんでした。時間をおいて開き直してください。'
+      : ended
+        ? 'お申し込みの期間が終わったため、/prep は使えなくなっています。アカウントはそのまま残っていて、自分の持ち物（集めたもの・見たもの・設定など）は、アカウントの画面からいつでも書き出せます。'
+        : `/prep は、お申し込みのうえでお使いいただけます。${place ? `お申し込みの後は ${esc(place)} に戻ります。` : ''}`;
+    const buy = acc.reason === 'error' ? '<button type="button" class="cmp-gate-btn" data-gate-retry>開き直す</button>'
+      : acc.billing === 'off' ? '<p>お申し込みの受け付けは準備中です。</p>'
+        : `<button type="button" class="cmp-gate-btn" data-plan="monthly">${P.monthly.label}で申し込む（${P.monthly.price}）</button>
+           <button type="button" class="cmp-gate-btn" data-plan="yearly">${P.yearly.label}で申し込む（${P.yearly.price}）</button>
+           <p>お支払いは Stripe の画面で行います。解約はいつでも、アカウントの画面からできます。</p>`;
+    main.innerHTML = `<section class="cmp-gate" aria-labelledby="cmp-gate-h">
+      <h1 id="cmp-gate-h">/prep のご利用</h1>
+      ${notice ? `<p class="cmp-gate-msg${notice.err ? ' err' : ''}" role="status">${esc(notice.text)}</p>` : ''}
+      <p>${lead}</p>
+      <div class="cmp-gate-opts">
+        <div class="cmp-gate-opt" aria-label="お申し込み">${buy}</div>
+        ${acc.reason === 'error' ? '' : `<div class="cmp-gate-opt" aria-label="学生の申告">
+          <p class="cmp-gate-strong">学生の方は、申告だけで無料で使えます。</p>
+          <a class="cmp-gate-btn sub" href="/account/student?return=${encodeURIComponent(back)}" data-gate-student>学生の申告へ</a>
+        </div>`}
+      </div>
+      ${ended ? '<p class="cmp-gate-sub"><a href="/account">アカウント（書き出し・お支払いの管理）</a></p>' : ''}
+      <p class="cmp-gate-sub">本文を読むことと検索は、ログインなしで、無料で使えます。<br><a href="/">本文を読む</a></p>
+    </section>`;
+    document.title = '/prep：ご利用の案内';
+    main.onclick = async (e) => {
+      if (e.target.closest('[data-gate-retry]')) { location.reload(); return; }
+      const b = e.target.closest('[data-plan]');
+      if (!b) return;
+      for (const x of main.querySelectorAll('[data-plan]')) x.disabled = true;
+      try {
+        location.assign(await A.billing.checkout(b.dataset.plan, back));
+      } catch (err) {
+        if (err && err.code === 'already_subscribed') { location.reload(); return; }
+        for (const x of main.querySelectorAll('[data-plan]')) x.disabled = false;
+        showPlanGate(acc, { err: true, text: err && err.code === 'billing_not_configured' ? 'お申し込みの受け付けは準備中です。' : 'お申し込みの画面を開けませんでした。時間をおいてもう一度お試しください。' });
+      }
+    };
+  }
+  function showWaitGate() {
+    gated = true;
+    gateKind = 'plan';
+    clearChrome();
+    main.innerHTML = `<section class="cmp-gate" aria-labelledby="cmp-gate-h">
+      <h1 id="cmp-gate-h">お申し込みを確かめています</h1>
+      <p role="status">お支払いの結果が届くまで、少しお待ちください。</p>
+    </section>`;
+  }
+  /* ログイン済みのとき：使える条件を確かめてから開く。決済から戻った直後は、Stripe からの知らせ（Webhook）が届くまで少し待つ */
+  async function openIfAllowed() {
+    let acc = await A.prepAccess();
+    if (!acc.allowed && billingMark === 'done') {
+      showWaitGate();
+      for (let i = 0; i < 10 && !acc.allowed; i++) {
+        await new Promise((r) => setTimeout(r, 2000));
+        acc = await A.prepAccess();
+      }
+      if (!acc.allowed) { showPlanGate(acc, { text: 'お支払いは受け付けましたが、反映に時間がかかっています。少しおいてから開き直してください。' }); return; }
+    }
+    if (acc.allowed) {
+      /* 待ちの案内を出していたなら、画面の枠（箇所バー等）を元に戻すため開き直す（戻りの印は消してあるので、もう待たない） */
+      if (gated) { location.reload(); return; }
+      start();
+      return;
+    }
+    showPlanGate(acc, billingMark === 'cancel' ? { text: 'お申し込みは完了していません。' } : null);
+  }
   function gateNotice() {
     const err = A.takeAuthError();
     if (err) {
@@ -2209,13 +2302,13 @@
     showLoginGate({ err: true, text: 'ログインの機能を読み込めませんでした。時間をおいて開き直してください。' });
   } else {
     A.init().then((st) => {
-      if (st && st.user) start();
+      if (st && st.user) openIfAllowed();
       else showLoginGate(gateNotice());
       /* 開いている間にログアウトした（別のタブ・/account を含む）ら案内に切り替え、案内の間にログインしたら開き直す */
       A.onChange((s) => {
         if (!s || !s.ready) return;
-        if (!s.user && !gated) showLoginGate(null);
-        else if (s.user && gated) location.reload();
+        if (!s.user && gateKind !== 'login') showLoginGate(null);
+        else if (s.user && gated && gateKind === 'login') location.reload();
       });
     }, () => showLoginGate({ err: true, text: 'ログインの状態を確かめられませんでした。時間をおいて開き直してください。' }));
   }

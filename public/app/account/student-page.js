@@ -3,11 +3,20 @@
  *
  * 申告のデータと仕組み（student_declarations・is_student()・account.js の student API）は #599 のまま。ここは画面の置き場所だけ。
  * 未ログインなら、/account のログインへ送る（ログイン後にこのページへ戻る）。
+ * #594：/prep の案内から来たとき（?return=/prep/…）は、申告して学生の扱いになったら、そのまま /prep のその箇所へ戻る。
  */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
   const A = window.Account;
+
+  /* 戻り先（#594）：/prep の画面だけを受け付ける（同じサイトのパス。//… や \ は不可） */
+  function prepReturn() {
+    const r = new URLSearchParams(location.search).get('return');
+    return r && /^\/prep(\/|\?|$)/.test(r) && !/[\\\s]/.test(r) ? r : null;
+  }
+  const back = prepReturn();
+  if (back) $('acct-back').href = back;
 
   function msg(text, isErr) {
     const m = $('acct-msg');
@@ -43,17 +52,27 @@
     $('acct-st-cancel').hidden = !d;
     st.hidden = !d;
     if (d) {
+      if (back && d.student_until >= todayJst()) {
+        st.textContent = `申告を受け付けています。${lastDay(d.graduation_ym)}まで、学生の扱いです。`;
+        const a = document.createElement('a');
+        a.href = back; a.id = 'acct-st-return'; a.textContent = '/prep に戻る';
+        st.append(' ', a);
+        return d;
+      }
       st.textContent = d.student_until >= todayJst()
         ? `申告を受け付けています。${lastDay(d.graduation_ym)}まで、学生の扱いです。`
         : `申告の卒業年月（${d.graduation_ym.slice(0, 7)}）を過ぎたため、学生の扱いは終わっています。続けて学生の場合は、卒業年月を直してください。`;
     }
+    return d;
   }
   $('acct-student-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const btn = $('acct-st-save');
     busy(btn, true);
     try {
-      await A.student.save({ school: $('acct-st-school').value, grade: $('acct-st-grade').value, ym: $('acct-st-ym').value });
+      const saved = await A.student.save({ school: $('acct-st-school').value, grade: $('acct-st-grade').value, ym: $('acct-st-ym').value });
+      /* /prep の案内から来て、学生の扱いになったなら、そのまま /prep へ（#594） */
+      if (back && saved && saved.student_until >= todayJst()) { msg('学生の申告を保存しました。/prep に戻ります。'); location.assign(back); return; }
       await loadStudent();
       msg('学生の申告を保存しました。');
     } catch (e) { msg(errText(e), true); }
@@ -70,7 +89,7 @@
   });
 
   /* ───────── 起動 ───────── */
-  const LOGIN = '/account?return=' + encodeURIComponent('/account/student');
+  const LOGIN = '/account?return=' + encodeURIComponent('/account/student' + (back ? '?return=' + encodeURIComponent(back) : ''));
   function show(st) {
     $('acct-loading').hidden = true;
     if (!(st && st.user)) { location.replace(LOGIN); return; }

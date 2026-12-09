@@ -96,11 +96,13 @@
 - **学生の扱い**：卒業月の末日（日本時間）まで。過ぎると `is_student()` が false を返し、自動で終わる（行は消さない）。
 - **運営者の一覧**：SQL Editor で `select * from public.student_declarations_admin;`（誰が・いつまで学生か・今学生か）。API（利用者・匿名）からは読めない。
 - **書き出し**：JSON の `student_declaration` に入る（未申告は null）。テキスト・Word の書き出しには含めない。
-- **/prep の判定への組み込み（提案・未実装）**：判定は `rpc('is_student')`（`Account.student.isStudent()`）を読むだけで済む。組み込みの場所は #594（Stripe）の「/prep を使える条件」と同じ1か所にまとめるのが素直なので、#594 で入れることを提案する。この PR では /prep の挙動を変えていない。
+- **/prep の判定への組み込み**：#594 で済み。`Account.prepAccess()` の1か所で「ログイン済み かつ（`student.isStudent()` または サブスクが有効）」を判定する（[prep-billing.md](prep-billing.md)）。/account の独立した「学生の申告」の欄は、#594 で「/prep の利用とお支払い」の欄の1行に畳んだ。
 - **検証**：DB は `supabase/tests/student_declaration_test.sql`（account_base → このマイグレーションの後に流す。最後に `ALL PASS`）。ブラウザは `tests/browser/verify-account.cjs` の K。
 - **文面**：/privacy §8・/terms §6 に、申告の項目・期限・変更と取り消し・運営者だけが見ることを反映（判定への組み込みは未実装のため【要確認】は残す）。
 
 ## 4. 残り（この基盤の上に乗るもの・本人の作業）
+
+- **/prep のサブスクリプション**（#594）：[prep-billing.md](prep-billing.md)。Supabase のマイグレーション `20261209020000_prep_subscription.sql` の適用と、Stripe・Cloudflare の設定（同文書 §3）は本人の作業。
 
 - **保存の上限（提案・未実装）**：#591 の PR で「直近50件、古いものから自動で削除（枠2と同じ方式）」を提案。利用者の承認後に別アクションで実装する。それまでは1ファイル20MB の既存上限だけ。
 - **#591・#592 の適用**：上の「適用手順」1 のとおり、`20261208010000_pdf_booklet_html.sql`（バケツに `text/html` を許可）と `20261209000000_inactivity_notice.sql`（3年無ログインの予告）を SQL Editor で1回ずつ実行。

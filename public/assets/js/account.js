@@ -20,6 +20,9 @@
  *   ログインしていなければ実効値は常に 'device'。
  *
  * 失敗の扱い：ネットワーク・未設定などで失敗しても画面を落とさない（各関数は reject するが、呼び出し側は静かに端末内へ落とせる）。
+ *
+ * /prep を使える条件（#594）：prepAccess() の1か所だけで決める。申し込み・解約は billing（Cloudflare の /api/billing/* 経由で Stripe）。
+ *   docs/development/prep-billing.md が正本。
  */
 (function () {
   'use strict';
@@ -39,6 +42,7 @@
   const BOOKLET_MAX_BYTES = 20 * 1024 * 1024;   /* Storage のバケツの1ファイル上限（DB 側の設定と同じ） */
   const VIEWED_LIMIT = 200;
   const SERVICES = ['prep', 'pdf'];
+  const ACCESS_CACHE_KEY = 'acct_prep_access_v1';  // /prep を使えるかの最後の判定（オフライン用）：{ uid, allowed, reason, until }
 
   /* localStorage が使えない環境（プライベートモード等）でも落とさない */
   const ls = {
@@ -187,6 +191,7 @@
     ls.del(LAST_USED_KEY);
     ls.del(LAST_TOUCH_KEY);
     ls.del(SYNC_KEY);
+    ls.del(ACCESS_CACHE_KEY);
     if (error && s === 'global') throw error;
     setUser(null);
   }
@@ -445,7 +450,7 @@
       const { error } = await getClient().from('student_declarations').delete().eq('user_id', u.id);
       if (error) throw error;
     },
-    /* 今、学生の扱いか（/prep の「学生は無料」の判定が読む想定。組み込みは別途） */
+    /* 今、学生の扱いか（/prep を使える条件 prepAccess() が読む。#594） */
     async isStudent() {
       requireUser();
       const { data, error } = await getClient().rpc('is_student');
@@ -457,6 +462,119 @@
     const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(String(ym || '').trim());
     if (!m) { const e = new Error('invalid_ym'); e.code = 'invalid_ym'; throw e; }
     return `${m[1]}-${m[2]}-01`;
+  }
+
+  /* ───────── /prep のサブスクリプション（#594）。申し込み・お支払いの管理・退会前の解約は Cloudflare の /api/billing/*（_worker.js）が
+     Stripe と話す。状態の行（prep_subscriptions）はサーバーだけが書き、ここは自分の行を読むだけ ───────── */
+  const PLANS = Object.freeze({
+    monthly: Object.freeze({ label: '月額', price: '月 ¥1,000' }),
+    yearly: Object.freeze({ label: '年額', price: '年 ¥9,800' }),
+  });
+  const SUB_COLS = 'status,plan,current_period_end,cancel_at_period_end,updated_at';
+  let configPromise = null;
+  /* 壁の有無（paywall）と、申し込みを受け付けられるか（billing：off／test／live）。取れなければ壁なしとして扱う（静寂。
+     払っている人を締め出すより、壁が一時的に開く方を選ぶ。ローカルの静的配信でも /prep は従来どおり開く） */
+  function billingConfig() {
+    if (configPromise) return configPromise;
+    configPromise = (async () => {
+      try {
+        const res = await fetch('/api/billing/config', { cache: 'no-store', headers: { Accept: 'application/json' } });
+        const d = res.ok ? await res.json() : null;
+        if (d && typeof d.paywall === 'boolean' && typeof d.billing === 'string') return { paywall: d.paywall, billing: d.billing };
+      } catch (_) { /* 下へ */ }
+      return { paywall: false, billing: 'off', unknown: true };
+    })();
+    return configPromise;
+  }
+  async function apiPost(path, body) {
+    requireUser();
+    const { data } = await getClient().auth.getSession();
+    const token = data && data.session && data.session.access_token;
+    if (!token) throw Object.assign(new Error('ログインしていません'), { code: 'not_signed_in' });
+    let res;
+    try {
+      res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body || {}) });
+    } catch (e) { throw Object.assign(new Error('通信できませんでした'), { code: 'network' }); }
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(d.error || ('HTTP ' + res.status)), { code: d.error || 'billing_failed', status: res.status });
+    return d;
+  }
+  const billing = {
+    PLANS,
+    config: billingConfig,
+    /* 自分の申し込みの行（無ければ null）：{ status, plan, current_period_end, cancel_at_period_end } */
+    async get() {
+      requireUser();
+      const { data, error } = await getClient().from('prep_subscriptions').select(SUB_COLS).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    async isActive() {
+      requireUser();
+      const { data, error } = await getClient().rpc('has_active_subscription');
+      if (error) throw error;
+      return data === true;
+    },
+    /* 申し込み：Stripe の決済画面の URL を返す（移動は呼び出し側）。returnPath は決済の後に戻る同じサイトのパス */
+    async checkout(plan, returnPath) {
+      if (!PLANS[plan]) throw Object.assign(new Error('未知のプラン'), { code: 'invalid_plan' });
+      const d = await apiPost('/api/billing/checkout', { plan, return: returnPath || location.pathname + location.search });
+      return d.url;
+    },
+    /* お支払いの管理（解約・カードの変更・領収書）：Stripe のポータルの URL を返す */
+    async portal(returnPath) {
+      const d = await apiPost('/api/billing/portal', { return: returnPath || '/account' });
+      return d.url;
+    },
+    /* 退会の前に、有効な申し込みをその場で解約する */
+    async cancelNow() { return apiPost('/api/billing/cancel-now', {}); },
+  };
+
+  /* ───────── /prep を使える条件（#594。この1か所だけで決める） ─────────
+     ログイン済み かつ（学生の申告が有効な間：student.isStudent() または サブスクが有効な間：billing.isActive()）。
+     壁を置くかは /api/billing/config の paywall（Cloudflare の環境変数 PREP_PAYWALL）。壁が無ければログインだけで使える（#588 のまま）。
+     オフラインでは確かめられないので、この端末で最後に確かめた結果を、その有効期限まで使う（無ければ通す。/prep のオフライン化 #552）。
+     返す値：{ allowed, reason, billing, subscription }
+       reason：'signed_out' | 'open'（壁なし）| 'student' | 'subscription' | 'none'（未申し込み）| 'ended'（解約・期限切れ＝書き出し専用）| 'error' | 'offline' */
+  function readAccessCache(uid) {
+    const c = readJson(ACCESS_CACHE_KEY, null);
+    return c && c.uid === uid && Number(c.until) > Date.now() ? c : null;
+  }
+  function writeAccessCache(uid, r, untilMs) {
+    ls.set(ACCESS_CACHE_KEY, JSON.stringify({ uid, allowed: r.allowed, reason: r.reason, until: untilMs }));
+  }
+  async function prepAccess() {
+    const u = current.user;
+    if (!u) return { allowed: false, reason: 'signed_out', billing: 'off', subscription: null };
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    if (offline) {
+      const c = readAccessCache(u.id);
+      if (c) return { allowed: !!c.allowed, reason: c.reason, billing: 'off', subscription: null, cached: true };
+      return { allowed: true, reason: 'offline', billing: 'off', subscription: null };
+    }
+    const cfg = await billingConfig();
+    const DAY = 24 * 60 * 60 * 1000;
+    if (!cfg.paywall) {
+      const r = { allowed: true, reason: 'open', billing: cfg.billing, subscription: null };
+      writeAccessCache(u.id, r, Date.now() + 7 * DAY);
+      return r;
+    }
+    try {
+      const [isStu, active, sub] = await Promise.all([student.isStudent(), billing.isActive(), billing.get()]);
+      let r;
+      if (active) r = { allowed: true, reason: 'subscription' };
+      else if (isStu) r = { allowed: true, reason: 'student' };
+      else r = { allowed: false, reason: sub && sub.status && sub.status !== 'none' ? 'ended' : 'none' };
+      r.billing = cfg.billing;
+      r.subscription = sub;
+      const end = sub && sub.current_period_end ? Date.parse(sub.current_period_end) : 0;
+      writeAccessCache(u.id, r, r.reason === 'subscription' && end > Date.now() ? end : Date.now() + (r.allowed ? 3 * DAY : DAY));
+      return r;
+    } catch (_) {
+      const c = readAccessCache(u.id);
+      if (c) return { allowed: !!c.allowed, reason: c.reason, billing: cfg.billing, subscription: null, cached: true };
+      return { allowed: false, reason: 'error', billing: cfg.billing, subscription: null };
+    }
   }
 
   async function listOwnPdfFiles() {
@@ -492,6 +610,11 @@
   /* ───────── 退会（その場で全削除・復旧期間なし） ───────── */
   async function deleteAccount() {
     requireUser();
+    /* #594：有効な申し込みが残っていれば、先に Stripe 側で解約する（解約できなければ退会を止める：請求だけが続く事態を防ぐ）。
+       行を読めない（表がまだ無い等）なら申し込みも無いので、そのまま続ける */
+    let sub = null;
+    try { sub = await billing.get(); } catch (_) { sub = null; }
+    if (sub && !['none', 'canceled', 'incomplete_expired'].includes(sub.status)) await billing.cancelNow();
     const files = await listOwnPdfFiles();
     for (let i = 0; i < files.length; i += 100) {
       const { error } = await getClient().storage.from(PDF_BUCKET).remove(files.slice(i, i + 100));
@@ -500,7 +623,7 @@
     const { error } = await getClient().rpc('delete_my_account');
     if (error) throw error;
     try { await getClient().auth.signOut({ scope: 'local' }); } catch (_) { /* 利用者は既に無い */ }
-    for (const k of [LAST_USED_KEY, LAST_TOUCH_KEY, SYNC_KEY, TARGET_KEY, EXPIRED_KEY]) ls.del(k);
+    for (const k of [LAST_USED_KEY, LAST_TOUCH_KEY, SYNC_KEY, TARGET_KEY, EXPIRED_KEY, ACCESS_CACHE_KEY]) ls.del(k);
     setUser(null);
   }
 
@@ -513,7 +636,7 @@
     signInWithGoogle, signInWithEmail, signOut,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, viewed, settings, pdfHistory, student,
+    collected, viewed, settings, pdfHistory, student, billing, prepAccess,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用

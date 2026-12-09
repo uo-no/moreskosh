@@ -206,7 +206,8 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now() });
     await page.goto(base + '/account');
     await settle(page, 700);
-    check('K0 /account：入力欄は無く、入口ボタン1つと状態の1行だけ（#600）', (await page.$$('#acct-student input')).length === 0 && (await page.$$eval('#acct-student a.acct-btn', (a) => a.map((x) => x.getAttribute('href') + '|' + x.textContent.trim()))).join() === '/account/student|学生の申告' && /無料で使えます/.test(await page.textContent('#acct-student-status')));
+    /* #594：独立した欄はやめ、「/prep の利用とお支払い」の欄の1行（状態＋申告・変更へのリンク）に畳んだ */
+    check('K0 /account：入力欄は無く、「/prep の利用とお支払い」の欄の中に状態の1行と入口のリンクだけ（#600・#594）', (await page.$$('#acct-student input')).length === 0 && (await page.$('#acct-plan #acct-student')) !== null && (await page.$$eval('#acct-student a', (a) => a.map((x) => x.getAttribute('href') + '|' + x.textContent.trim()))).join() === '/account/student|申告する' && /無料で使えます/.test(await page.textContent('#acct-student-status')));
     await page.click('#acct-student-link');
     await settle(page, 900);
     check('K0b 入口から /account/student へ行け、戻り先は /account', new URL(page.url()).pathname === '/account/student' && (await page.getAttribute('#acct-back', 'href')) === '/account');
@@ -234,7 +235,7 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     await settle(page, 700);
     await page.goto(base + '/account');
     await settle(page, 700);
-    check('K6b 申告済みなら /account の状態の1行が「申告済み（卒業年月の末日まで）」', (await page.textContent('#acct-student-status')).trim() === '申告済み（卒業年月の末日まで）');
+    check('K6b 申告済みなら /account の状態の1行が「申告済み（卒業月の末日まで学生の扱い）」・リンクは「変更・取り消し」（#594）', (await page.textContent('#acct-student-status')).trim() === '申告済み（2027年3月31日まで学生の扱い）' && (await page.textContent('#acct-student-link')).trim() === '変更・取り消し');
     check('K7 エラー・CSP 違反なし', page.errors.length === 0 && page.csp.length === 0, page.errors.concat(page.csp).join(' | '));
     await ctx.close();
   }
