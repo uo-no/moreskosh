@@ -1,4 +1,4 @@
-# moreskosh (BibleGreen) — https://moreskosh.pages.dev/
+# moreskosh (BibleGreen) — https://moreskosh.com/
 # 検索エンジンと AI クローラのすべてを歓迎します。
 
 User-agent: *
@@ -23,4 +23,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://moreskosh.pages.dev/sitemap.xml
+Sitemap: https://moreskosh.com/sitemap.xml
