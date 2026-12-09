@@ -415,6 +415,50 @@
     },
   };
 
+  /* ───────── 学生の申告（#599）：学校名・学年・卒業年月の3項目だけ。自己申告のみ・証明書類は求めない。
+     学生の扱いは卒業月の末日まで（判定は DB の is_student()。期限が過ぎても記録は残す）。取り消しは行を消す ───────── */
+  const STUDENT_COLS = 'school,grade,graduation_ym,student_until,declared_at,updated_at';
+  const student = {
+    /* 自分の申告（無ければ null） */
+    async get() {
+      requireUser();
+      const { data, error } = await getClient().from('student_declarations').select(STUDENT_COLS).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    /* ym：'YYYY-MM'。申告も変更も同じ（行は1アカウント1行） */
+    async save({ school, grade, ym }) {
+      const u = requireUser();
+      const row = { school: String(school || '').trim(), grade: String(grade || '').trim(), graduation_ym: ymToDate(ym) };
+      const { data: cur, error: e1 } = await getClient().from('student_declarations').select('user_id').maybeSingle();
+      if (e1) throw e1;
+      const q = cur
+        ? getClient().from('student_declarations').update(row).eq('user_id', u.id)
+        : getClient().from('student_declarations').insert(row);
+      const { data, error } = await q.select(STUDENT_COLS).single();
+      if (error) throw error;
+      return data;
+    },
+    /* 学生でなくなった場合：申告を取り消す（記録も消える） */
+    async cancel() {
+      const u = requireUser();
+      const { error } = await getClient().from('student_declarations').delete().eq('user_id', u.id);
+      if (error) throw error;
+    },
+    /* 今、学生の扱いか（/prep の「学生は無料」の判定が読む想定。組み込みは別途） */
+    async isStudent() {
+      requireUser();
+      const { data, error } = await getClient().rpc('is_student');
+      if (error) throw error;
+      return data === true;
+    },
+  };
+  function ymToDate(ym) {
+    const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(String(ym || '').trim());
+    if (!m) { const e = new Error('invalid_ym'); e.code = 'invalid_ym'; throw e; }
+    return `${m[1]}-${m[2]}-01`;
+  }
+
   async function listOwnPdfFiles() {
     const u = requireUser();
     const out = [];
@@ -431,7 +475,7 @@
      読み返せる形（Markdown）は画面側（app/account/account-export.js）がこの結果から作る。保存した冊子の HTML 自体は /pdf から開く ───────── */
   async function exportData() {
     const u = requireUser();
-    const [items, seen, sets, pdfs] = await Promise.all([collected.listAll(), viewed.list(), settings.listAll(), pdfHistory.list()]);
+    const [items, seen, sets, pdfs, stu] = await Promise.all([collected.listAll(), viewed.list(), settings.listAll(), pdfHistory.list(), student.get()]);
     return {
       format: 'moreskosh-account-export',
       version: 2,
@@ -441,6 +485,7 @@
       viewed: seen,
       settings: sets,
       pdf_history: pdfs,
+      student_declaration: stu,  // #599：申告していなければ null
     };
   }
 
@@ -468,7 +513,7 @@
     signInWithGoogle, signInWithEmail, signOut,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, viewed, settings, pdfHistory,
+    collected, viewed, settings, pdfHistory, student,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用

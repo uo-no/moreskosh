@@ -17,6 +17,7 @@
 | `public/account-page.html`・`public/app/account/account-page.js` | アカウント設定の最小画面（`/account`）：ログイン／ログアウト・書き出し・退会 |
 | `public/_redirects` | `/account` → `account-page.html` |
 | `public/_headers` | 全体の CSP の `connect-src` に Supabase の URL を足す |
+| `supabase/tests/student_declaration_test.sql` | 学生の申告（#599）の DB 検証 |
 | `tests/browser/verify-account.cjs` | ブラウザ検証（Supabase への通信は模擬） |
 | `tests/browser/verify-prep-login.cjs`・`tests/browser/lib/account-session.cjs` | /prep のログイン必須化の検証（#588）と、検証で「ログイン中」を作る部品 |
 | `tests/browser/verify-prep-collected.cjs`・`tests/verify-compare-collected.cjs` | /prep の枠1「集めたもの」の検証（#589） |
@@ -65,7 +66,7 @@
 
 > 実装からは Publishable key しか使わないため、DB の作成（DDL）や認証の設定はリポジトリ側から実行できない。以下は本人（管理者）が管理画面で行う。
 
-1. **SQL を流す**：SQL Editor に `supabase/migrations/` の各ファイル（`20261208000000_account_base.sql` → `20261208010000_pdf_booklet_html.sql`（#591）→ `20261209000000_inactivity_notice.sql`（#592））の全文を、この順に貼って実行する（どれも何度実行してもよい）。
+1. **SQL を流す**：SQL Editor に `supabase/migrations/` の各ファイル（`20261208000000_account_base.sql` → `20261208010000_pdf_booklet_html.sql`（#591）→ `20261209000000_inactivity_notice.sql`（#592）→ `20261209010000_student_declaration.sql`（#599））の全文を、この順に貼って実行する（どれも何度実行してもよい）。
 2. **URL の設定**（Authentication → URL Configuration）：
    - Site URL：`https://moreskosh.pages.dev`
    - Redirect URLs：`https://moreskosh.pages.dev/**`（プレビュー環境で試すなら、その URL も足す）
@@ -86,6 +87,18 @@
   ※ auth・storage は模擬。実際の Supabase での動作は適用後に確認が要る。
 - 書き出しの Markdown（#592）：`node tests/verify-account-export.cjs`。予告メールの差し込み：`node scripts/render-inactivity-notices.cjs --selftest`。
 - ブラウザ：`node tests/browser/verify-account.cjs`（本番の `_redirects`・`_headers` を再現して配信。Supabase への通信は Playwright で模擬するので、CSP がその接続を許していることも同時に確かめる）。
+
+## 3.5 学生の申告（#599）
+
+- **目的**：学生が自己申告だけで /prep を無料で使えるようにするための受け皿。証明書類は求めない・持たない。
+- **画面**：/account（ログイン中）の「学生の申告」。入力は学校名・学年・卒業年月の3項目だけ。申告・変更（同じ欄で上書き）・取り消しができる。
+- **保存**：`student_declarations`（1アカウント1行。`user_id` が主キー）。列は学校名・学年・卒業年月（月初の日付）・`student_until`（卒業月の末日。自動計算）・申告日時・更新日時だけ。RLS で自分の行だけ。更新できる列は3項目だけ。取り消しは行の削除（記録も消える）。退会で連鎖削除。
+- **学生の扱い**：卒業月の末日（日本時間）まで。過ぎると `is_student()` が false を返し、自動で終わる（行は消さない）。
+- **運営者の一覧**：SQL Editor で `select * from public.student_declarations_admin;`（誰が・いつまで学生か・今学生か）。API（利用者・匿名）からは読めない。
+- **書き出し**：JSON の `student_declaration` に入る（未申告は null）。Markdown には含めない。
+- **/prep の判定への組み込み（提案・未実装）**：判定は `rpc('is_student')`（`Account.student.isStudent()`）を読むだけで済む。組み込みの場所は #594（Stripe）の「/prep を使える条件」と同じ1か所にまとめるのが素直なので、#594 で入れることを提案する。この PR では /prep の挙動を変えていない。
+- **検証**：DB は `supabase/tests/student_declaration_test.sql`（account_base → このマイグレーションの後に流す。最後に `ALL PASS`）。ブラウザは `tests/browser/verify-account.cjs` の K。
+- **文面**：/privacy §8・/terms §6 に、申告の項目・期限・変更と取り消し・運営者だけが見ることを反映（判定への組み込みは未実装のため【要確認】は残す）。
 
 ## 4. 残り（この基盤の上に乗るもの・本人の作業）
 
