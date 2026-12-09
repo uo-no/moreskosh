@@ -28,6 +28,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .acct-btn.sub { background: var(--bg-card); color: var(--accent); }
 .acct-btn.danger { border-color: var(--color-negative); background: var(--bg-card); color: var(--color-negative); }
 .acct-btn.danger.go { background: var(--color-negative); color: var(--bg-card); }
+.a.acct-btn, a.acct-btn { text-decoration: none; }
 .acct-btn[disabled] { opacity: var(--opacity-disabled); cursor: default; }
 .acct-btn:focus-visible, .acct-email input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .acct-login { max-width: 340px; margin: 0 auto; padding: var(--space-xl) 0; display: flex; flex-direction: column; gap: var(--space-sm); }
@@ -35,7 +36,6 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .acct-wide { width: 100%; box-sizing: border-box; min-height: 44px; text-align: center; }
 .acct-email { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0; }
 .acct-email input { width: 100%; box-sizing: border-box; min-height: 44px; font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg); color: var(--text-main); }
-.acct-lbl { font-size: var(--text-caption); color: var(--text-sub); margin-top: var(--space-xs); }
 .acct-legal a { color: var(--accent); }
 .acct-foot { font-size: var(--text-caption); color: var(--text-sub); text-align: center; margin: var(--space-lg) 0 0; }
 .acct-msg { font-size: var(--text-caption); line-height: 1.7; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); background: var(--bg-panel); border: 1px solid var(--border-soft); margin: 0 0 var(--space-lg); }
@@ -89,19 +89,8 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 
         <section class="acct-card" aria-labelledby="acct-student-h" id="acct-student">
             <h2 id="acct-student-h">学生の申告</h2>
-            <p>学生の方は、申告だけで /prep を無料で使えます。学校名・学年・卒業年月の3つを、ご自分で入力してください。証明書類は求めません。</p>
-            <p id="acct-student-status" hidden></p>
-            <form class="acct-email" id="acct-student-form" autocomplete="off">
-                <label class="acct-lbl" for="acct-st-school">学校名</label>
-                <input id="acct-st-school" type="text" maxlength="100" required>
-                <label class="acct-lbl" for="acct-st-grade">学年</label>
-                <input id="acct-st-grade" type="text" maxlength="30" placeholder="例：2年" required>
-                <label class="acct-lbl" for="acct-st-ym">卒業年月</label>
-                <input id="acct-st-ym" type="month" placeholder="2027-03" required>
-                <button class="acct-btn acct-wide" id="acct-st-save" type="submit">申告する</button>
-                <button class="acct-btn danger acct-wide" id="acct-st-cancel" type="button" hidden>申告を取り消す</button>
-            </form>
-            <p>学生の扱いは、申告した卒業年月の末日までです。過ぎると自動で終わります（申告の記録は残ります）。進級や卒業年月の変更はこの欄で直せます。学生でなくなったときは取り消してください。預かるのは、この3項目と申告・更新の日時だけで、無料の扱いを決める目的にだけ使います。</p>
+            <p id="acct-student-status">学生の方は申告だけで無料で使えます</p>
+            <div class="acct-row"><a class="acct-btn sub" id="acct-student-link" href="/account/student">学生の申告</a></div>
         </section>
 
         <section class="acct-card" aria-labelledby="acct-export-h">

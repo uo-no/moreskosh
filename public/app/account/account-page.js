@@ -12,11 +12,12 @@
   /* 戻り先：?return=/pdf?url=… のような同じサイト内のパスだけを受け付ける */
   function returnPath() {
     const r = new URLSearchParams(location.search).get('return');
-    if (!r || !/^\/(?!\/)/.test(r) || /^\/account(\/|\?|$)/.test(r)) return null;
+    if (!r || !/^\/(?!\/)/.test(r) || /^\/account(\/?|\?.*)$/.test(r)) return null;
     return r;
   }
   const back = returnPath();
-  if (back) $('acct-back').href = back;
+  /* 戻るリンクは、アカウント配下の画面（/account/student）には向けない（未ログインだとこの画面へ戻ってきてしまうため） */
+  if (back && !/^\/account\//.test(back)) $('acct-back').href = back;
   /* ログイン後の戻り先：戻り先があればそこへ、無ければこの画面へ */
   const afterLogin = back ? location.origin + back : location.origin + '/account';
 
@@ -46,7 +47,7 @@
       const via = (st.user.providers || []).map((p) => (p === 'google' ? 'Google' : p === 'email' ? 'メールリンク' : p)).join('・');
       $('acct-who').textContent = st.user.email + (via ? `（${via}）` : '');
       loadPdfs();
-      loadStudent();
+      loadStudentStatus();
     } else {
       $('acct-confirm').hidden = true;
       if ($('acct-email-form').hidden) $('acct-email-open').hidden = false;
@@ -88,48 +89,14 @@
     busy(ev.currentTarget, false);
   });
 
-  /* ───────── 学生の申告（#599）：申告・変更・取り消し。学生の扱いは卒業月の末日まで ───────── */
-  function lastDay(ym) {  // 'YYYY-MM-DD'（月初）→ その月の末日の表示（'YYYY年M月D日'）
-    const [y, m] = ym.slice(0, 7).split('-').map(Number);
-    return `${y}年${m}月${new Date(y, m, 0).getDate()}日`;
-  }
-  function todayJst() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
-  async function loadStudent() {
+  /* ───────── 学生の申告への入口（#600：入力は /account/student。ここは状態の1行だけ） ───────── */
+  async function loadStudentStatus() {
     const st = $('acct-student-status');
-    let d;
-    try { d = await A.student.get(); } catch (_) { st.hidden = true; return; }
-    $('acct-st-school').value = d ? d.school : '';
-    $('acct-st-grade').value = d ? d.grade : '';
-    $('acct-st-ym').value = d ? d.graduation_ym.slice(0, 7) : '';
-    $('acct-st-save').textContent = d ? '申告を変更する' : '申告する';
-    $('acct-st-cancel').hidden = !d;
-    st.hidden = !d;
-    if (d) {
-      st.textContent = d.student_until >= todayJst()
-        ? `申告を受け付けています。${lastDay(d.graduation_ym)}まで、学生の扱いです。`
-        : `申告の卒業年月（${d.graduation_ym.slice(0, 7)}）を過ぎたため、学生の扱いは終わっています。続けて学生の場合は、卒業年月を直してください。`;
-    }
+    try {
+      const d = await A.student.get();
+      if (d) st.textContent = '申告済み（卒業年月の末日まで）';
+    } catch (_) { /* 静かに既定の文のまま */ }
   }
-  $('acct-student-form').addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const btn = $('acct-st-save');
-    busy(btn, true);
-    try {
-      await A.student.save({ school: $('acct-st-school').value, grade: $('acct-st-grade').value, ym: $('acct-st-ym').value });
-      await loadStudent();
-      msg('学生の申告を保存しました。');
-    } catch (e) { msg(errText(e), true); }
-    busy(btn, false);
-  });
-  $('acct-st-cancel').addEventListener('click', async (ev) => {
-    busy(ev.currentTarget, true);
-    try {
-      await A.student.cancel();
-      await loadStudent();
-      msg('学生の申告を取り消しました。');
-    } catch (e) { msg(errText(e), true); }
-    busy(ev.currentTarget, false);
-  });
 
   /* ───────── 書き出し（#601：テキストで／Word で／全部の控え（JSON）の3つ） ───────── */
   function download(name, text, type) {
