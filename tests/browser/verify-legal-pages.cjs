@@ -7,7 +7,7 @@
  *   2. 「下書きで、運営者の確定を経て公開する」旨が見える・noindex・サイトマップに載せていない
  *   3. 決定事項がすべて盛り込まれている（保存の範囲・聖書本文を保存しない・書き出し3つ（テキスト・Word・全部の控え。#601）・即時の退会・3年無ログインと30日前の予告・学生の自己申告・有料化の時の扱い）
  *   4. 文面の数字が実装と一致する（枠2の200件＝Account.viewed.LIMIT、無活動30日＝Account.IDLE_LIMIT_MS）
- *   5. 文面は確定済み（#605）：「予定」・【要確認】は残っていない。残る印は連絡先のメールアドレスの【要記入】だけ
+ *   5. 文面は確定済み（#605）：「予定」・【要確認】は残っていない。連絡先は info@moreskosh.com を記入済みで、本文（囲みの外）に要記入の印は無い
  *   8. #605 の決定事項：運営者・準拠法と管轄・Clarity の開示・Supabase の地域・冊子と聖書本文の区別・呼び方（MakePDF／ユーザー）・無料範囲の一文・サービスの終了の条項
  *   6. /account の両方の画面（未ログイン・ログイン中）から2ページへ行ける。2ページは互いにリンクする
  *   7. 幅390でも横にはみ出さない
@@ -44,7 +44,9 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'P
       check(`1 /${slug}：配信（末尾スラッシュも）・h1 は1つ`, r1.status() === 200 && r2.status() === 200 && (await page.$$('h1')).length === 1, await page.$eval('h1', (h) => h.textContent));
       check(`2 /${slug}：下書き・運営者の確定を経て公開する旨が見える／noindex`, /下書き/.test(draft) && /確定を経て公開/.test(draft) && /noindex/.test(robots));
       const todoText = await page.$$eval('.lg-todo', (es) => es.map((e) => e.textContent).join(' '));
-      check(`5 /${slug}：残る印は連絡先の【要記入】だけ（【要確認】なし）`, todo >= 1 && !/要確認/.test(todoText) && (await page.$$eval('.lg-todo', (es) => es.every((e) => /要記入/.test(e.textContent)))), `${todo}：${todoText}`);
+      const outside = await page.$$eval('.lg-todo', (es) => es.filter((e) => !e.closest('#lg-draft')).length);
+      const meta = await page.innerText('.lg-meta');
+      check(`5 /${slug}：連絡先は info@moreskosh.com を記入済み・囲みの外に要記入／要確認の印が無い`, /連絡先：info@moreskosh\.com/.test(meta) && !(await page.$('.lg-meta .lg-todo')) && outside === 0 && !/要確認/.test(todoText), `${meta.replace(/\s+/g, ' ')}／印 ${todo}`);
       await ctx.close();
       const m = await browser.newContext({ viewport: { width: 390, height: 900 } });
       const mp = await m.newPage();
