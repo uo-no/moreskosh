@@ -65,23 +65,30 @@ a.acct-btn { display: inline-flex; align-items: center; justify-content: center;
 .acct-card .acct-confirm p { color: var(--text-main); }
 .acct-lbl { font-size: 13.5px; color: var(--acct-sub); margin: 0; }
 [hidden] { display: none !important; }
-/* ───── ログイン前（認証画面）：Linear の作法 ───── */
-body:has(#acct-signin:not([hidden])) { background: var(--acct-bg-auth); }
+/* ───── ログイン前（認証画面）：Linear の作法（#604）＋見た目の詰め（#609） ───── */
+/* #609 グレーの階調：無彩色（zinc 系）1本に揃え、背景 96%＞面 100%＞枠 90%／入力枠 84%＞補助文字 65%＞副文字 46%＞主文字 と段階化する。
+   ログイン前の画面にだけ効かせる（ログイン後の設定画面の --acct-* は #604 の値のまま） */
+body:has(#acct-signin:not([hidden])) { --acct-bg-auth: #f4f4f5; --acct-line: #e4e4e7; --acct-line-strong: #d4d4d8; --acct-hint: #a1a1aa; --acct-sub: #71717a; --acct-banner: #fafafa; background: var(--acct-bg-auth); }
 body:has(#acct-signin:not([hidden])) .acct-top { position: absolute; top: 0; left: 0; border: 0; }
 body:has(#acct-signin:not([hidden])) .acct-top .in { padding: var(--space-md); max-width: none; }
+body:has(#acct-signin:not([hidden])) .acct-top a { color: var(--acct-sub); }
 body:has(#acct-signin:not([hidden])) .acct-top h1 { display: none; }
 body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * var(--space-md)); padding-top: clamp(72px, 24vh, 260px); }
-.acct-login { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; align-items: stretch; text-align: center; }
-.acct-logo { display: block; width: 52px; height: 52px; margin: 0 auto 36px; border-radius: 50%; border: 1px solid var(--acct-line); background: var(--acct-white); object-fit: cover; }
-.acct-login h2 { font-size: 21px; font-weight: 500; text-align: center; margin: 0 0 var(--space-md); }
-.acct-login .acct-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; font-size: var(--text-body-lg); border-radius: var(--radius-pill); }
-.acct-login .acct-btn.sub { background: var(--acct-white); border: 1px solid var(--acct-line); color: var(--text-main); }
-.acct-email { display: flex; flex-direction: column; gap: 12px; margin: 0; width: 100%; }
-.acct-email input { width: 100%; box-sizing: border-box; min-height: 50px; font: inherit; font-size: 15.5px; padding: 0 var(--space-md); border: 1px solid var(--acct-line); border-radius: 12px; background: var(--acct-white); color: var(--text-main); }
+/* #609 縦のリズム：ロゴ→見出し 24／見出し→ボタン群 32／ボタン同士 10／ボタン群→注記 40／注記同士 10。均一の 12 をやめ、まとまりごとに間を変える */
+.acct-login { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; align-items: stretch; text-align: center; }
+.acct-logo { display: block; width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 50%; border: 1px solid var(--acct-line); background: var(--acct-white); box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06); object-fit: cover; }
+/* #609 書体：自前配信の Noto Sans JP は 400／700 だけを持つ（500・600 は 400／700 に丸められる）。フォントは足さず、実在する 700 と字間で締める */
+.acct-login h2 { font-size: 22px; font-weight: var(--weight-bold); letter-spacing: 0.02em; line-height: 1.4; text-align: center; margin: 0 0 22px; }
+.acct-login .acct-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; font-size: 15px; font-weight: var(--weight-bold); letter-spacing: 0.04em; border-radius: var(--radius-pill); }
+.acct-login .acct-btn.sub { background: var(--acct-white); border: 1px solid var(--acct-line-strong); color: var(--text-main); }
+.acct-email { display: flex; flex-direction: column; gap: 10px; margin: 0; width: 100%; }
+.acct-email input { width: 100%; box-sizing: border-box; min-height: 50px; font: inherit; font-size: 15.5px; padding: 0 var(--space-md); border: 1px solid var(--acct-line-strong); border-radius: 12px; background: var(--acct-white); color: var(--text-main); }
 .acct-email input::placeholder { color: var(--acct-hint); }
 .acct-email input:focus, .acct-email input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-light); }
 .acct-login .acct-foot { text-align: center; margin: 0; }
-.acct-login .acct-foot:not(.acct-legal) { margin-top: var(--space-lg); }
+.acct-login .acct-foot:not(.acct-legal) { margin-top: 30px; }
+.acct-login .acct-foot.acct-legal { font-size: 12.5px; color: var(--acct-hint); }
+.acct-login .acct-legal a { color: var(--acct-sub); }
 @media (max-width: 520px) {
   .acct-item { grid-template-columns: 1fr; }
   .acct-row .acct-btn { flex: 1 1 100%; justify-content: center; text-align: center; }
@@ -99,7 +106,7 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
     <section class="acct-card" id="acct-loading"><p>読み込んでいます…</p></section>
 
     <section class="acct-login acct-card" id="acct-signin" hidden aria-labelledby="acct-signin-h">
-        <img class="acct-logo" src="/favicon.svg" alt="" width="52" height="52">
+        <img class="acct-logo" src="/icons/auth-mark-a.svg" alt="" width="52" height="52">
         <h2 id="acct-signin-h">ログイン</h2>
         <button class="acct-btn acct-wide" id="acct-google" type="button">Google でログイン</button>
         <button class="acct-btn sub acct-wide" id="acct-email-open" type="button" aria-expanded="false" aria-controls="acct-email-form">メールでログイン</button>
