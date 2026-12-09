@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
- * verify-legal-pages.cjs — プライバシーポリシーと利用規約の下書きページ（キュー #593）のブラウザ検証
+ * verify-legal-pages.cjs — プライバシーポリシーと利用規約のページ（キュー #593 下書き、#605 文面の確定）のブラウザ検証
  *
  * 本番の _redirects・_headers（CSP）を再現して配信（lib/pdf-static-server.cjs）。確かめること：
  *   1. /privacy・/terms が配信され（末尾スラッシュも）、CSP の拒否・画面のエラーが無い
  *   2. 「下書きで、運営者の確定を経て公開する」旨が見える・noindex・サイトマップに載せていない
  *   3. 決定事項がすべて盛り込まれている（保存の範囲・聖書本文を保存しない・書き出し3つ（テキスト・Word・全部の控え。#601）・即時の退会・3年無ログインと30日前の予告・学生の自己申告・有料化の時の扱い）
  *   4. 文面の数字が実装と一致する（枠2の200件＝Account.viewed.LIMIT、無活動30日＝Account.IDLE_LIMIT_MS）
- *   5. 実装していない機能（学生・有料化）は「予定」と明記している。要確認・要記入の印が残っている（確定は本人）
+ *   5. 文面は確定済み（#605）：「予定」・【要確認】は残っていない。残る印は連絡先のメールアドレスの【要記入】だけ
+ *   8. #605 の決定事項：運営者・準拠法と管轄・Clarity の開示・Supabase の地域・冊子と聖書本文の区別・呼び方（MakePDF／ユーザー）・無料範囲の一文・サービスの終了の条項
  *   6. /account の両方の画面（未ログイン・ログイン中）から2ページへ行ける。2ページは互いにリンクする
  *   7. 幅390でも横にはみ出さない
  * 実行：node tests/browser/verify-legal-pages.cjs
@@ -42,7 +43,8 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'P
       const todo = (await page.$$('.lg-todo')).length;
       check(`1 /${slug}：配信（末尾スラッシュも）・h1 は1つ`, r1.status() === 200 && r2.status() === 200 && (await page.$$('h1')).length === 1, await page.$eval('h1', (h) => h.textContent));
       check(`2 /${slug}：下書き・運営者の確定を経て公開する旨が見える／noindex`, /下書き/.test(draft) && /確定を経て公開/.test(draft) && /noindex/.test(robots));
-      check(`5 /${slug}：要確認・要記入の印が残っている（確定は本人）`, todo >= 3, String(todo));
+      const todoText = await page.$$eval('.lg-todo', (es) => es.map((e) => e.textContent).join(' '));
+      check(`5 /${slug}：残る印は連絡先の【要記入】だけ（【要確認】なし）`, todo >= 1 && !/要確認/.test(todoText) && (await page.$$eval('.lg-todo', (es) => es.every((e) => /要記入/.test(e.textContent)))), `${todo}：${todoText}`);
       await ctx.close();
       const m = await browser.newContext({ viewport: { width: 390, height: 900 } });
       const mp = await m.newPage();
@@ -51,12 +53,20 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'P
       await m.close();
     }
     const P = texts.privacy; const T = texts.terms;
-    const need = [/聖書の本文そのものは、利用者のデータとして保存しません/, /語カード/, /自分のメモ/, /自分の訳文/, /テキストで書き出す（\.txt）/, /Word で書き出す（\.docx）/, /全部の控えを書き出す/, /その場ですべて削除/, /復旧の期間は置かず|復旧の期間はなく/, /3年/, /30日前/, /自分で申告|自己申告/, /証明書類は求めません/, /読むことと検索は、無料のまま/, /書き出し専用/];
+    const need = [/「集めたもの」「見たもの」には、聖書本文を含みません/, /MakePDF で保存した冊子には、ユーザーが生成した範囲の聖書本文と辞書の説明が含まれます/, /語カード/, /自分のメモ/, /自分の訳文/, /テキストで書き出す（\.txt）/, /Word で書き出す（\.docx）/, /全部の控えを書き出す/, /その場ですべて削除/, /復旧の期間は置かず|復旧の期間はなく/, /3年/, /30日前/, /自分で申告|自己申告/, /証明書類は求めません/, /読むこと（本文・単語・検索）と MakePDF は、無料のまま/, /アカウントは残り、自分の持ち物はいつでも書き出せます/];
     const miss = need.filter((re) => !re.test(P + T)).map(String);
     check('3 書き出しの説明に形式名「Markdown」を出さない（#601：用途の名前で呼ぶ）', !/Markdown/.test(P + T));
     check('3 決定事項がすべて盛り込まれている（本文は保存しない・範囲・書き出し3つ（#601）・即時削除・3年と30日前の予告・学生の自己申告・有料化）', miss.length === 0, miss.join(' '));
     check('3 サービス説明は実態どおり（七十人訳を含めない）／預かる範囲は自動の記録（枠2）を含む書き方', !/七十人訳/.test(P + T) && /ギリシャ語新約聖書を原語に触れながら読むための、閲覧のサービスです/.test(P) && /ギリシャ語新約聖書を原語に触れながら読むための閲覧のサービスです/.test(T) && /自分で保存するものと、\/prep で見たものの記録（自動で貯まります）/.test(P) && !/自分で保存するものだけ/.test(P));
-    check('3 両ページに、書き出し・退会（削除）・3年・学生・有料化の節がある', ['書き出し', '退会', '3年', '学生', '有料化'].every((k) => T.includes(k)) && ['書き出し', '削除', '3年', '学生', '有料化'].every((k) => P.includes(k)));
+    check('3 両ページに、書き出し・退会（削除）・3年・学生・ご利用プランの節がある', ['書き出し', '退会', '3年', '学生', 'ご利用プラン'].every((k) => T.includes(k)) && ['書き出し', '削除', '3年', '学生', 'ご利用プラン'].every((k) => P.includes(k)));
+    const free = /読むこと（本文・単語・検索）と MakePDF は、ログインなしで使えます。\/prep と、自分のデータの保存には、アカウントが要ります。/;
+    check('8 運営者は南田浩喜（moreSkosh）・無料範囲の一文（本人の文案）が両ページにある', /運営：南田浩喜（moreSkosh）/.test(P) && /運営：南田浩喜（moreSkosh）/.test(T) && free.test(P) && free.test(T));
+    check('8 呼び方の統一：「MakePDF」「ユーザー」（「/pdf」「利用者」を使わない）', !/\/pdf|利用者/.test(P + T) && /MakePDF/.test(P) && /MakePDF/.test(T) && /ユーザー/.test(P) && /ユーザー/.test(T));
+    check('8 準拠法は日本法・鹿児島地方裁判所を第一審の専属的合意管轄', /日本法/.test(T) && /鹿児島地方裁判所を第一審の専属的合意管轄裁判所/.test(T));
+    check('8 Clarity：何を・何のために集め、Microsoft が処理者であることを開示', /Microsoft Clarity/.test(P) && /クリック・スクロール/.test(P) && /使いにくい点を見つけて直すため/.test(P) && /処理者/.test(P) && /Cookie/.test(P));
+    check('8 Supabase のデータ保存地域（ap-northeast-1・東京）', /ap-northeast-1/.test(P) && /東京/.test(P));
+    check('8 サービスの変更・終了：事前にサイト上で知らせる・年額の未経過分を返す・書き出しの期間（「予告なく」と書かない）', /事前にサイト上でお知らせします/.test(T) && /年額プランの残りの期間の分は、お返しします/.test(T) && /自分のデータを書き出せる期間を設けます/.test(T) && /個人で運営/.test(T) && !/予告なく/.test(P + T));
+    check('8 料金：月額 1,000円・年額 9,800円（本番の価格）・解約は期間の終わりまで使える', /月額プラン 1,000円、年額プラン 9,800円/.test(T) && /支払い済みの期間の終わりまでは \/prep を使えます/.test(T));
 
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
@@ -64,7 +74,7 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'P
     await page.waitForFunction(() => window.Account);
     const impl = await page.evaluate(() => ({ viewed: Account.viewed.LIMIT, idleDays: Account.IDLE_LIMIT_MS / 864e5 }));
     check(`4 文面の数字は実装と一致：枠2は直近${impl.viewed}件・無活動${impl.idleDays}日`, impl.viewed === 200 && impl.idleDays === 30 && /直近200件/.test(P) && /30日間まったく使わなかった/.test(P) && /30日間まったく使わなければ/.test(T), JSON.stringify(impl));
-    check('5 実装していない機能（学生・有料化）は「予定」と明記', /学生は、登録だけで \/prep を無料で使えます（予定）/.test(P) && /有料にするのは、サイト内での \/prep の利用です（予定）/.test(P) && /学生は、登録だけで \/prep を無料で使えます（予定）/.test(T) && /有料にするのは、サイト内での \/prep の利用です（予定）/.test(T));
+    check('5 文面は確定済み：「予定」の表記が残っていない（学生・ご利用プランは実装済み）', !/予定/.test(P + T) && /学生は、申告だけで \/prep を無料で使えます/.test(P) && /学生は、申告だけで \/prep を無料で使えます/.test(T));
     const out = await page.$$eval('a', (as) => as.map((a) => a.getAttribute('href')));
     check('6 /account（未ログイン）から2ページへ', out.includes('/terms') && out.includes('/privacy'));
     await ctx.close();
