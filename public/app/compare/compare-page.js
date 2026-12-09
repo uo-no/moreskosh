@@ -2417,7 +2417,7 @@
     main.className = 'cmp-main';
     main.style.cssText = '';
     main.innerHTML = `<section class="cmp-gate" aria-labelledby="cmp-gate-h">
-      <img class="cmp-gate-logo" src="/icons/auth-mark-a.svg" alt="" width="52" height="52">
+      <img class="cmp-gate-logo" src="/favicon.svg" alt="" width="52" height="52">
       <h1 id="cmp-gate-h">ログインが必要です</h1>
       ${notice ? `<p class="cmp-gate-msg${notice.err ? ' err' : ''}" role="status">${esc(notice.text)}</p>` : ''}
       <p>/prep はログインしてお使いいただけます。${place ? `ログインすると、${esc(place)} に戻ります。` : 'ログインすると、この画面に戻ります。'}</p>

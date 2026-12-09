@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="52" height="52">
-  <title>moreSkosh 認証画面のマーク（案B：太線の本）</title>
-  <!-- 開いた本の輪郭だけを、太く均一な線で描く（favicon の下の曲線2本は落とす）。単色（濃緑 = tokens.css の accent と同値） -->
-  <g fill="none" stroke="#2c4f34" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M26 18.2c-4.2-3-9.4-3.3-14.2-1v18.4c4.8-2.2 10-1.9 14.2 1z"/>
-    <path d="M26 18.2c4.2-3 9.4-3.3 14.2-1v18.4c-4.8-2.2-10-1.9-14.2 1z"/>
-  </g>
-</svg>
