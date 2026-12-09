@@ -63,7 +63,6 @@
     { id: 'collected', label: '集めたもの', units: ['collected'] },
   ];
   const genreOf = (unit) => GENRES.find((g) => g.units.includes(unit)) || GENRES[0];
-  const SHORT_LABEL = { text: '本文', dict: '辞書' };
   /* 本文の材料：greek（ギリシャ語）・wo（語順で読む）・tr:<訳コード>・mine:<取り込んだ訳の訳名> */
   const MAT_GREEK = 'greek';
   const MAT_WO = 'wo';
@@ -83,7 +82,7 @@
   const LAYOUT_ORDER = ['1', '2h', '3h', 'L2R1', 'R2L1', '4'];
   const paneCount = (lid) => new Set(LAYOUTS[lid].areas.flat()).size;
   const FILL_ORDER = ['text', 'dict', 'da', 'na28', 'author', 'cooc', 'syntax', 'domains'];
-  const MOBILE_NAV = ['text', 'dict'];
+  const MOBILE_NAV = ['text', 'dict', 'dist', 'collected'];   /* モバイルの下部ナビ＝ジャンル（#603 追加仕様） */
 
   const DEFAULT_CONFIG = {
     layout: '2h',
@@ -399,16 +398,18 @@
     cfg = Object.assign({}, cfg, { mats: cfg.mats.concat(add) });
     saveConfig();
   }
-  function settingsHtml() {
+  /* 本文の面のメニュー（#603 追加仕様）：上段＝本文ジャンルの単位、下段＝本文の材料（単位が本文のときだけ） */
+  function textMenuHtml(unit, idx) {
+    const inG = genreOf('text').units.filter(unitAvailable);
+    const units = `<fieldset class="cmp-tm-units"><legend>この面の表示</legend>${inG.map((u) => `<label><input type="radio" class="cmp-tu" name="cmp-tu-${idx}" value="${u}"${u === unit ? ' checked' : ''}> ${esc(UNIT_LABEL[u])}</label>`).join('')}</fieldset>`;
+    if (unit !== 'text') return units;
     const sel = new Set(cfg.mats);
     const box = (k, label, note) => `<label><input type="checkbox" name="cmp-mat" value="${esc(k)}"${sel.has(k) ? ' checked' : ''}> ${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</label>`;
     const here = mineChapterLabels();
     const away = cfg.mats.filter(isMineMat).map((k) => k.slice(5)).filter((l) => !here.includes(l));
-    const colsOk = columnsAllowed(orderedMats());
-    const tl = colsOk ? cfg.textLayout : 'stack';
-    return `
+    return `${units}
       <fieldset class="cmp-mats"><legend>本文の材料（選んだものを節ごとに並べる）</legend>
-        ${box(MAT_GREEK, 'ギリシャ語')}${box(MAT_WO, '語順で読む')}
+        ${box(MAT_GREEK, 'ギリシャ語')}${box(MAT_WO, '語順')}
         <p class="cmp-mat-g">訳</p>
         ${CD.TRANSLATIONS.map((t) => box('tr:' + t.code, t.label)).join('')}
         <p class="cmp-mat-g">取り込んだ訳</p>
@@ -416,7 +417,27 @@
         ${here.length || away.length ? '' : '<p class="cmp-note">この章に取り込んだ訳はまだありません。</p>'}
         <p class="cmp-mat-act"><button type="button" class="cmp-btn" data-act="mine-mgr">訳文を取り込む・管理する</button></p>
         ${cfg.mats.length > MATS_SOFT_MAX ? `<p class="cmp-note cmp-mat-many" role="status">並列は${MATS_SOFT_MAX}件までが見やすい目安です</p>` : ''}
-      </fieldset>
+      </fieldset>`;
+  }
+  function refreshTextMenus() {
+    document.querySelectorAll('.cmp-pane .cmp-tmenu').forEach((m) => {
+      const pane = m.closest('.cmp-pane');
+      m.innerHTML = textMenuHtml(pane.dataset.unit, pane.dataset.idx);
+    });
+  }
+  function closeTextMenus(except) {
+    document.querySelectorAll('.cmp-pane .cmp-tmenu').forEach((m) => {
+      if (m === except || m.hidden) return;
+      m.hidden = true;
+      const b = m.parentElement.querySelector('.cmp-tmenu-b');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+  /* 「表示」パネルは見せ方だけ（#603 追加仕様）：本文の並べ方・文字サイズ・辞書に出す語 */
+  function settingsHtml() {
+    const colsOk = columnsAllowed(orderedMats());
+    const tl = colsOk ? cfg.textLayout : 'stack';
+    return `
       <fieldset><legend>本文の並べ方</legend>
         <label><input type="radio" name="cmp-tl" value="stack"${tl === 'stack' ? ' checked' : ''}> 段組（節ごとに材料の行を積む）</label>
         <label><input type="radio" name="cmp-tl" value="columns"${tl === 'columns' ? ' checked' : ''}${colsOk ? '' : ' disabled'}> 列並び（ギリシャ語と各訳を横の列に）</label>
@@ -433,6 +454,7 @@
   function refreshSettings() {
     const p = $('#cmp-settings');
     if (p) p.innerHTML = settingsHtml();
+    refreshTextMenus();
   }
 
   /* ───────── 面の組み立て ───────── */
@@ -513,7 +535,10 @@
     const g = genreOf(unit);
     const genreSel = `<select class="cmp-genre" aria-label="この面のジャンル">${GENRES.filter((x) => x.units.some(unitAvailable)).map((x) => `<option value="${x.id}"${x.id === g.id ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select>`;
     const inG = g.units.filter(unitAvailable);
-    const unitSel = inG.length > 1 ? `<select class="cmp-unit" aria-label="この面の表示">${inG.map((u) => `<option value="${u}"${u === unit ? ' selected' : ''}>${esc(UNIT_LABEL[u])}</option>`).join('')}</select>` : '';
+    /* 本文ジャンルの面は、単位の select の代わりにメニュー（単位＋本文の材料）を出す（#603 追加仕様） */
+    const unitSel = g.id === 'text'
+      ? `<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="表示と本文の材料を選ぶ">${esc(UNIT_LABEL[unit])}<span aria-hidden="true"> ▾</span></button><div class="cmp-tmenu" role="group" aria-label="この面の表示と本文の材料" hidden>${textMenuHtml(unit, idx)}</div>`
+      : inG.length > 1 ? `<select class="cmp-unit" aria-label="この面の表示">${inG.map((u) => `<option value="${u}"${u === unit ? ' selected' : ''}>${esc(UNIT_LABEL[u])}</option>`).join('')}</select>` : '';
     const mob = isMobile();
     const close = (!mob && cfg.panes.length > 1) ? '<button type="button" class="cmp-x" data-act="close" aria-label="この面を閉じる" title="この面を閉じる">×</button>' : '';
     const head = S.ot
@@ -2001,7 +2026,17 @@
     if (!pane) return;
     if (e.target.closest('a, select, .cmp-pane-h')) {
       const x = e.target.closest('[data-act="close"]');
-      if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); }
+      if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); return; }
+      /* 本文の面のメニュー（#603 追加仕様） */
+      const mb = e.target.closest('.cmp-tmenu-b');
+      if (mb) {
+        const menu = mb.parentElement.querySelector('.cmp-tmenu');
+        closeTextMenus(menu);
+        menu.hidden = !menu.hidden;
+        mb.setAttribute('aria-expanded', String(!menu.hidden));
+        return;
+      }
+      if (e.target.closest('.cmp-tmenu [data-act="mine-mgr"]')) openMineMgr();
       return;
     }
     const cb = e.target.closest('[data-coll]');
@@ -2082,6 +2117,14 @@
     if (!pane) return;
     if (e.target.matches('.cmp-genre')) setPaneGenre(Number(pane.dataset.idx), e.target.value);
     else if (e.target.matches('.cmp-unit')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
+    else if (e.target.matches('.cmp-tu')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
+    else if (e.target.name === 'cmp-mat') {
+      const menu = e.target.closest('.cmp-tmenu');
+      const on = [...menu.querySelectorAll('input[name="cmp-mat"]:checked')].map((x) => x.value).filter(validMat);
+      if (!on.length) { e.target.checked = true; return; } /* 材料は最低1つ */
+      setConfig({ mats: on }, { rerender: 'text' });
+      refreshSettings();   /* 目安文・列並びの可否・取り込んだ訳の行を写し直す（メニューは開いたまま） */
+    }
     else if (e.target.matches('.cmp-mine-start') && mineReview) { const n = Math.floor(Number(e.target.value)); if (n >= 1 && n !== mineReview.start) { mineReview.start = n; rerenderMine(''); } }
     else if (e.target.matches('.cmp-mine-view')) { mineViewSel = { key: mineChKey(), view: e.target.value }; rerenderMine(''); }
   });
@@ -2115,6 +2158,7 @@
     S.mineMgr = true;
     const hint = $('#cmp-hint');
     if (hint) hint.hidden = true;   /* 取り込みへの案内は役目を終える */
+    closeTextMenus();
     const p = $('#cmp-settings');
     if (p && !p.hidden) { p.hidden = true; const b = bar.querySelector('[data-act="settings"]'); if (b) b.setAttribute('aria-expanded', 'false'); }
     if (visibleUnits().includes('text')) rerenderUnits('text');
@@ -2161,7 +2205,6 @@
       p.hidden = !p.hidden;
       b.setAttribute('aria-expanded', String(!p.hidden));
     } else if (act === 'collected') openCollected();
-    else if (act === 'mine-mgr') openMineMgr();
     else if (act === 'split') setConfig({ m: Object.assign({}, cfg.m, { split: !cfg.m.split }) }, { rerender: 'all' });
   });
   bar.addEventListener('change', (e) => {
@@ -2170,12 +2213,7 @@
     else if (t.id === 'cmp-ch') navigate({ book: S.ref.book, ch: Number(t.value), from: 1, to: Infinity });
     else if (t.id === 'cmp-vf') { const f = Number(t.value); navigate({ book: S.ref.book, ch: S.ref.ch, from: f, to: Math.max(f, S.ref.to) }); }
     else if (t.id === 'cmp-vt') { const to = Number(t.value); navigate({ book: S.ref.book, ch: S.ref.ch, from: Math.min(S.ref.from, to), to }); }
-    else if (t.name === 'cmp-mat') {
-      const on = [...bar.querySelectorAll('input[name="cmp-mat"]:checked')].map((x) => x.value).filter(validMat);
-      if (!on.length) { t.checked = true; return; } /* 材料は最低1つ */
-      setConfig({ mats: on }, { rerender: 'text' });
-      refreshSettings();
-    } else if (t.name === 'cmp-tl') setConfig({ textLayout: t.value }, { rerender: 'text' });
+    else if (t.name === 'cmp-tl') setConfig({ textLayout: t.value }, { rerender: 'text' });
     else if (t.name === 'cmp-fs') { setConfig({ font: Number(t.value) }); applyFont(); }
     else if (t.name === 'cmp-df') setConfig({ dictFilter: t.value }, { rerender: 'dict' });
   });
@@ -2184,6 +2222,7 @@
     root.classList.toggle('cmp-fs-2', cfg.font === 2);
   }
   document.addEventListener('click', (e) => {
+    if (!e.target.closest('.cmp-tmenu, .cmp-tmenu-b')) closeTextMenus();
     const p = $('#cmp-settings');
     if (p && !p.hidden && !e.target.closest('#cmp-settings, [data-act="settings"]')) {
       p.hidden = true;
@@ -2207,17 +2246,25 @@
     navigate(n);
   }
 
-  /* ───────── モバイルの下部ナビ（レーン選択専用：本文・辞書） ───────── */
+  /* ───────── モバイルの下部ナビ（上段のジャンル選択：本文・辞書・分布・集めたもの） ───────── */
   function renderMobileNav() {
     const nav = $('#cmp-mnav');
-    const up = visibleUnits()[0];
-    nav.innerHTML = MOBILE_NAV.map((u) => `<button type="button" data-lane="${u}" class="${u === up ? 'on' : ''}" aria-pressed="${u === up}">${SHORT_LABEL[u]}</button>`).join('');
+    const upG = genreOf(visibleUnits()[0]).id;
+    nav.innerHTML = GENRES.filter((g) => MOBILE_NAV.includes(g.id) && g.units.some(unitAvailable))
+      .map((g) => `<button type="button" data-genre="${g.id}" class="${g.id === upG ? 'on' : ''}" aria-pressed="${g.id === upG}">${esc(g.label)}</button>`).join('');
   }
   $('#cmp-mnav').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-lane]');
+    const b = e.target.closest('[data-genre]');
     if (!b) return;
-    /* 下段の選択（m.lower）はそのまま。上段と同じになったときだけ visibleUnits が既定（辞書、上段が辞書なら本文）を出す */
-    setConfig({ m: Object.assign({}, cfg.m, { lane: b.dataset.lane }) }, { rerender: 'all' });
+    const g = GENRES.find((x) => x.id === b.dataset.genre);
+    const units = g ? g.units.filter(unitAvailable) : [];
+    if (!units.length) return;
+    const [up, low] = visibleUnits();
+    if (units.includes(up)) return;   /* すでにそのジャンル。単位は面の見出しで選ぶ */
+    /* 上段のジャンルだけを替える。単位は下段に出ていない最初のもの。下段の選択（m.lower）はそのまま
+       （上段と同じになったときだけ visibleUnits が既定＝辞書、上段が辞書なら本文を出す） */
+    const lane = units.find((u) => u !== low) || units[0];
+    setConfig({ m: Object.assign({}, cfg.m, { lane }) }, { rerender: 'all' });
   });
 
   /* ───────── 区切りのドラッグ（比率は配置ごとに保存） ───────── */
@@ -2258,6 +2305,12 @@
 
   /* ───────── キーボード：左右で前後の語へ（努力目標） ───────── */
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {   /* 本文の面のメニューを閉じ、開いたボタンへ戻す */
+      const open = e.target.closest && e.target.closest('.cmp-tmenu:not([hidden])');
+      closeTextMenus();
+      if (open) { const b = open.parentElement.querySelector('.cmp-tmenu-b'); if (b) b.focus(); }
+      return;
+    }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     if (e.target.closest('input, select, textarea') || !S.selVid) return;
     const i = S.range.findIndex((t) => t.verseId === S.selVid);

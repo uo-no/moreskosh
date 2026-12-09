@@ -275,8 +275,8 @@ function scriptureSamples() {
     await settle(page);
     await page.waitForFunction(() => document.querySelector('#cmp-coll-note:not([hidden]) [data-coll-open]'), null, { timeout: 10000 }).catch(() => {});
     const note = await page.evaluate(() => ({ chip: !!document.querySelector('#cmp-bar .cmp-coll-chip'), note: (document.querySelector('#cmp-coll-note') || {}).textContent || '', nav: [...document.querySelectorAll('#cmp-mnav button')].map((b) => b.textContent.trim()).join(), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
-    check('I モバイル：箇所バーには足さず、「この箇所で集めたもの：2件」の知らせ。下部ナビは本文・辞書のまま・はみ出しなし',
-      !note.chip && /この箇所で集めたもの：2件/.test(note.note) && note.nav === '本文,辞書' && note.sw <= note.cw, JSON.stringify(note));
+    check('I モバイル：箇所バーには足さず、「この箇所で集めたもの：2件」の知らせ。下部ナビは4ジャンル（#603 追加仕様）のまま足さない・はみ出しなし',
+      !note.chip && /この箇所で集めたもの：2件/.test(note.note) && note.nav === '本文,辞書,分布,集めたもの' && note.sw <= note.cw, JSON.stringify(note));
     await page.click('#cmp-coll-note [data-coll-open]');
     await settle(page);
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="collected"] .cmp-coll-i'), null, { timeout: 10000 }).catch(() => {});
