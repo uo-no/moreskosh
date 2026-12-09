@@ -16,6 +16,8 @@
 /terms/ /terms-page 200
 /account /account-page 200
 /account/ /account-page 200
+/account/student /account-student-page 200
+/account/student/ /account-student-page 200
 /prep/compare /prep-compare 200
 /prep/compare/ /prep/compare 301
 /build/compare /prep/compare 301

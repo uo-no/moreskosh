@@ -198,6 +198,10 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now() });
     await page.goto(base + '/account');
     await settle(page, 700);
+    check('K0 /account：入力欄は無く、入口ボタン1つと状態の1行だけ（#600）', (await page.$$('#acct-student input')).length === 0 && (await page.$$eval('#acct-student a.acct-btn', (a) => a.map((x) => x.getAttribute('href') + '|' + x.textContent.trim()))).join() === '/account/student|学生の申告' && /無料で使えます/.test(await page.textContent('#acct-student-status')));
+    await page.click('#acct-student-link');
+    await settle(page, 900);
+    check('K0b 入口から /account/student へ行け、戻り先は /account', new URL(page.url()).pathname === '/account/student' && (await page.getAttribute('#acct-back', 'href')) === '/account');
     check('K1 申告欄がある（3項目だけ）', await visible(page, '#acct-student-form') && (await page.$$eval('#acct-student-form input', (a) => a.length)) === 3);
     check('K2 未申告では取り消しボタンが無い', !(await visible(page, '#acct-st-cancel')));
     await page.fill('#acct-st-school', 'テスト神学校');
@@ -215,7 +219,25 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     await page.click('#acct-st-cancel');
     await settle(page, 700);
     check('K6 取り消し：DELETE が飛び、欄が空に戻る', state.log.some((l) => l.method === 'DELETE' && l.path === '/rest/v1/student_declarations') && (await page.inputValue('#acct-st-school')) === '' && !(await visible(page, '#acct-st-cancel')));
+    await page.fill('#acct-st-school', 'テスト神学校');
+    await page.fill('#acct-st-grade', '2年');
+    await page.fill('#acct-st-ym', '2027-03');
+    await page.click('#acct-st-save');
+    await settle(page, 700);
+    await page.goto(base + '/account');
+    await settle(page, 700);
+    check('K6b 申告済みなら /account の状態の1行が「申告済み（卒業年月の末日まで）」', (await page.textContent('#acct-student-status')).trim() === '申告済み（卒業年月の末日まで）');
     check('K7 エラー・CSP 違反なし', page.errors.length === 0 && page.csp.length === 0, page.errors.concat(page.csp).join(' | '));
+    await ctx.close();
+  }
+
+  /* ───── K2：未ログインで /account/student → /account のログイン案内（ログイン後に戻る） ───── */
+  {
+    const { ctx, page } = await newPage(browser, base);
+    await page.goto(base + '/account/student');
+    await settle(page, 900);
+    const u = new URL(page.url());
+    check('K8 未ログイン：/account/student はログインの案内（/account?return=/account/student）へ', u.pathname === '/account' && u.searchParams.get('return') === '/account/student' && await visible(page, '#acct-signin') && !(await visible(page, '#acct-student-form')), page.url());
     await ctx.close();
   }
 
