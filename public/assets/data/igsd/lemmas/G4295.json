@@ -43,12 +43,37 @@
  ],
  "idioms": [],
  "assignments": {
-  "n47008012005": "2",
   "n58006018018": "1",
-  "n58012001021": "1",
   "n58012002013": "1",
-  "n65001007020": "1"
+  "n58012001021": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（前に置かれる／備わっている）による。"
+ "layer_notes": "語義区分は用法（前に置かれる／備わっている）による。",
+ "assignment_sources": {
+  "n58006018018": "cite:1",
+  "n58012002013": "cite:1",
+  "n58012001021": "gloss"
+ },
+ "multi_assignments": {
+  "n47008012005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n65001007020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  }
+ }
 }

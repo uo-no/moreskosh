@@ -42,11 +42,46 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n44007046010": "1",
-  "n61001013010": "2",
-  "n61001014008": "2"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（幕屋・住まい／からだを指す用法）による。"
+ "layer_notes": "語義区分は用法（幕屋・住まい／からだを指す用法）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n44007046010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n61001013010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n61001014008": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 3
+  }
+ }
 }

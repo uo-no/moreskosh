@@ -49,5 +49,12 @@
   "n56003004008": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（現れる／照らす）による。"
+ "layer_notes": "語義区分は用法（現れる／照らす）による。",
+ "assignment_sources": {
+  "n42001079001": "cite:1",
+  "n44027020006": "cite:1",
+  "n56002011001": "cite:1",
+  "n56003004008": "cite:1"
+ },
+ "multi_assignments": {}
 }

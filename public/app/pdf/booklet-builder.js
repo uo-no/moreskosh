@@ -54,7 +54,8 @@
 
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const nfc = (s) => String(s).normalize('NFC');
-  const num = (n) => Number(n).toLocaleString('en-US');
+  /* 件数の表示。語義の count は按分（NTSDB 0.5.0：複数割り振りの1件を候補数で割って配る）で小数になり得るので小数2桁まで */
+  const num = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
   const loose = (s) => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const verseKey = (t) => `${t.book} ${t.chapter}:${t.verse}`;
 
@@ -94,7 +95,8 @@
   /* ───────── 代表例（キュー #445、ユーザー決定 2026-12-01） ─────────
      規則はここにだけ書く（/pdf の画面・scripts/build-booklet.cjs・組版サンプル生成器・scripts/build-booklet-data.cjs が同じ関数を使う）。
      - 対象：全文で載せる語義（単語中心形の全語義、検索から〈ヒット冊子〉で全文になる語義）。箇所中心形（range）には付けない
-     - 候補：その語義に sense-map-gi で割り当てられた新約の用例（globalIdx）の節。未決定（lemmas の unresolved）は sense-map-gi に入らない
+     - 候補：その語義に sense-map-gi で割り当てられた新約の用例（globalIdx）の節。未決定（lemmas の unresolved）は sense-map-gi に入らない。
+       複数割り振り（NTSDB 0.5.0：値 "G…:1|2"＝候補の集合）の用例は、どの語義の代表例にもしない（確定した用例だけから選ぶ）
      - 選び方：節本文の字数が最も短い節。同じ字数なら新約の書（books.json の順）・章・節の順で最初の節
      - 節本文：その節のトークンを本文の順に「NFC の語形＋after（句読点）」とし、半角空白1つで連結した文字列（用例行の組み立てと同じ）。
        字数はその文字列の Unicode コードポイント数（空白・句読点を含む）
@@ -201,14 +203,17 @@
     const reason = entry.reason && entry.reason.ja ? `<p class="rl dvr"><span class="k">理由</span>${esc(entry.reason.ja)}</p>` : '';
     return `<p class="rl dv"><span class="k">読みが分かれる</span>${refs.length ? `<span class="refs">${esc(refs.join('、'))}</span> ` : ''}${esc(body)}</p>` + reason;
   }
-  /* 該当トークン（globalIdx の列）について、語義ごとの競合の行。→ 項目（entries の添字）ごとに1行 */
-  function dividedLines(DV, gis, data, refOf) {
+  /* 該当トークン（globalIdx の列）について、語義ごとの競合の行。→ 項目（entries の添字）ごとに1行。
+     sid（任意）：その語義の項目だけを出す。複数割り振り（NTSDB 0.5.0）のトークンは候補の語義すべての用例行に入るので、
+     競合の行は divided.json の項目の語義の下にだけ出す（二重に出さない） */
+  function dividedLines(DV, gis, data, refOf, sid) {
     if (!DV || !DV.byGi) return '';
     const byEntry = new Map();
     for (const gi of gis) {
       const vid = DV.byGi[String(gi)];
       if (!vid) continue;
       const d = DV.tokens[vid];
+      if (sid != null && String(d.sense) !== String(sid)) continue;
       if (!byEntry.has(d.entry)) byEntry.set(d.entry, []);
       const r = refOf(gi, d);
       if (r && !byEntry.get(d.entry).includes(r)) byEntry.get(d.entry).push(r);
@@ -381,10 +386,10 @@
      語義ラベル一致（revSenses）の語義を先に置く */
   const revOf = (REV, strong) => REV.filter((r) => r.strong === strong).map((r) => r.sense).sort((a, b) => Number(a) - Number(b));
   function centralOf(P, e, data) {
-    const hitN = (sid) => e.toks.filter((x) => x.sense === sid).length;
+    const hitN = (sid) => e.toks.filter((x) => x.senses.includes(sid)).length;
     const revIds = P.HITS ? revOf(P.REV, e.strong) : [];
     return P.ALL_SENSES ? data.senses.map((x) => String(x.id))
-      : [...new Set([...revIds, ...[...new Set(e.toks.map((x) => x.sense))].sort((a, b) => (P.HITS ? hitN(b) - hitN(a) : 0) || Number(a) - Number(b))])];
+      : [...new Set([...revIds, ...[...new Set(e.toks.flatMap((x) => x.senses))].sort((a, b) => (P.HITS ? hitN(b) - hitN(a) : 0) || Number(a) - Number(b))])];
   }
 
   /* 代表例の計画（plan と render の間に呼ぶ。語義ファイル D.lemma と節の索引 D.verseIndex が要る）。
@@ -465,7 +470,9 @@
       if (!entries.has(key)) entries.set(key, { key, ngsd: !!sm, strong: sm ? key : t.strong, strongsX: new Set(), lemmaIds: new Set(), lemma: sm ? nfc(igsdByStrong.get(key).lemma) : nfc(t.lemma), toks: [] });
       const e = entries.get(key);
       if (!sm) { e.strongsX.add(t.strong); e.lemmaIds.add(t.lemmaId); }
-      e.toks.push({ t, sense: sm ? sm.split(':')[1] : null });
+      /* 複数割り振り（NTSDB 0.5.0）：値 "G…:1|2" は候補の集合。senses に候補を全部持ち、どれか1つに決めない */
+      const sv = sm ? sm.split(':')[1] : null;
+      e.toks.push({ t, sense: sv, senses: sv ? sv.split('|') : [], multi: !!sv && sv.includes('|') });
     }
     if (MODE === 'word') {
       for (const s of WORDS) entries.set(s, { key: s, ngsd: true, strong: s, strongsX: new Set(), lemmaIds: new Set(), lemma: nfc(igsdByStrong.get(s).lemma), toks: [], posClasses: (D.stats.headwordPos || {})[s] || [] });
@@ -535,7 +542,8 @@
       const hitTag = BOLD_GIS && !BOLD_GIS.has(Number(t.globalIdx)) ? 'span class="hl"' : 'b';
       return `${a > 0 ? '… ' : ''}${partner ? pre : esc(pre)} <${hitTag}>${esc(tokText(t))}</${hitTag.split(' ')[0]}> ${partner ? post : esc(post)}${b < vs.length ? ' …' : ''}`.replace(/\s+/g, ' ').trim();
     }
-    const hereLi = (t) => `<li${HITS ? ' class="lg"' : ''}><span class="ref">${esc(refLabel(t))}</span>${confOf(t)} <span class="gk" lang="grc">${kwic(t)}</span></li>`;
+    /* cand：複数割り振りの用例（この語義は候補の1つ）。確定ではないことを「候補」の印で示す */
+    const hereLi = (t, cand) => `<li${HITS ? ' class="lg"' : ''}><span class="ref">${esc(refLabel(t))}</span>${confOf(t)}${cand ? ' <span class="cand" title="複数の語義の候補です。確定した語義ではありません。">候補</span>' : ''} <span class="gk" lang="grc">${kwic(t)}</span></li>`;
 
     /* 固有名詞の同定（proper-nouns/identifications.json。lemmaId grc:G3972 → G3972）。範囲内のトークンが属する同定・役割のみ */
     const loadDraft = (lemmaId) => {
@@ -590,13 +598,13 @@
           const s = data.senses.find((x) => String(x.id) === sid);
           const cnt = idx.senses.find((x) => String(x.id) === sid).count;
           if (!s.def) omitted.noDef.push(`${e.strong}:${sid}`);
-          const here = NO_HERE ? [] : e.toks.filter((x) => x.sense === sid);
+          const here = NO_HERE ? [] : e.toks.filter((x) => x.senses.includes(sid));
           /* #488：箇所中心形はこの箇所の該当トークン、単語中心形は代表例の該当トークン */
-          const dv = MODE === 'range' ? dividedLines(D.divided, here.map((x) => Number(x.t.globalIdx)), data, (gi, d) => refLabel(here.find((x) => Number(x.t.globalIdx) === gi).t))
+          const dv = MODE === 'range' ? dividedLines(D.divided, here.map((x) => Number(x.t.globalIdx)), data, (gi, d) => refLabel(here.find((x) => Number(x.t.globalIdx) === gi).t), sid)
             : WORD && EX ? (() => { const p = P.examples.get(`${e.strong}:${sid}`); return p ? dividedLines(D.divided, p.gis, data, () => '') : ''; })() : '';
           h.push(`<div class="cs"><p class="cl"><span class="sn">${esc(sid)}</span><span class="lb">${esc(s.label)}</span> <span class="cnt">${`新約 ${num(cnt)}回`}</span>${tagHtml(data, s)}</p>` +
             (s.def ? `<p class="df">${esc(s.def)}</p>` : '') + (EX ? exHtml(e.strong, sid) : '') +
-            (here.length ? `<ul class="here">${here.map((x) => hereLi(x.t)).join('')}</ul>` : '') + dv + '</div>');
+            (here.length ? `<ul class="here">${here.map((x) => hereLi(x.t, x.multi)).join('')}</ul>` : '') + dv + '</div>');
         }
         const others = data.senses.filter((s) => !central.includes(String(s.id)));
         if (others.length) {
@@ -692,6 +700,7 @@ ${TX ? '.ents' : 'main'} { -webkit-column-count: 2; -webkit-column-gap: 7mm; -we
 .cl .sn { display: inline-block; min-width: 3.6mm; height: 3.6mm; line-height: 3.6mm; text-align: center; font-size: 6.8pt; color: #fff; background: var(--accent); border-radius: 0.8mm; margin-right: 1.2mm; vertical-align: 0.3mm; padding: 0 0.6mm; }
 .cl .lb { font-weight: 700; font-size: 9.4pt; }
 .cnt { font-size: 7pt; color: var(--sub); }
+.cand { font-size: 6.5pt; color: var(--sub); border: 0.2mm solid var(--sub); border-radius: 0.6mm; padding: 0 0.6mm; }
 .df { margin-top: 0.4mm !important; text-align: justify; }
 .rl { font-size: 7.8pt; margin-top: 0.6mm !important; }
 .rl .refs { color: var(--sub); font-size: 7pt; }

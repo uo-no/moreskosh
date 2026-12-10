@@ -36,11 +36,28 @@
   "n40025022007": "1",
   "n40025022011": "1",
   "n40025022017": "1",
+  "n40025028013": "1",
   "n40025024007": "1",
   "n40025025006": "1",
-  "n40025028006": "1",
-  "n40025028013": "1"
+  "n40025028006": "1"
  },
  "unresolved": [],
- "layer_notes": "単一語義。教父の用例は無い。"
+ "layer_notes": "単一語義。教父の用例は無い。",
+ "assignment_sources": {
+  "n40018024010": "cite:1",
+  "n40025015006": "single-sense",
+  "n40025016005": "single-sense",
+  "n40025020006": "single-sense",
+  "n40025020011": "single-sense",
+  "n40025020015": "single-sense",
+  "n40025020021": "single-sense",
+  "n40025022007": "single-sense",
+  "n40025022011": "single-sense",
+  "n40025022017": "single-sense",
+  "n40025028013": "single-sense",
+  "n40025024007": "single-sense",
+  "n40025025006": "single-sense",
+  "n40025028006": "single-sense"
+ },
+ "multi_assignments": {}
 }

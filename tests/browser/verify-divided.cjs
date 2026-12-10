@@ -2,14 +2,16 @@
 /**
  * verify-divided.cjs — 判断が分かれる箇所の競合表示（キュー #488）の検証
  *
- * 1. データ：public/assets/data/igsd/divided.json が生成器（scripts/build-igsd-divided.cjs --check）と一致し、63 項目・91 トークン。
- *    各トークンの割り当て（sense-map-gi）が項目の語義と一致する（割り当てを変えていない）
- * 2. 単語ページ（静的、words/）：日本語の語ページだけに注記がある（63 語）。EN/ES/SV には無い。
+ * 1. データ：public/assets/data/igsd/divided.json が生成器（scripts/build-igsd-divided.cjs --check）と一致し、61 項目・88 トークン
+ *    （NTSDB 0.5.0：63 項目・91 トークンのうち、複数割り振りで項目の語義が候補から外れた3箇所＝G1024 語義3・G1907 語義3 の2項目を
+ *    _meta.droppedByMulti に記録して外した。暫定。#619）。
+ *    各トークンの割り当て（sense-map-gi）が項目の語義と一致する（単一）か、項目の語義を候補に含む（複数割り振り）
+ * 2. 単語ページ（静的、words/）：日本語の語ページだけに注記がある（61 語）。EN/ES/SV には無い。
  *    スポットチェック（ROM 3:25 の ἱλαστήριον・προτίθεμαι、1TH 4:4 の σκεῦος・κτάομαι、MAT 11:12 の βιαστής・ἁρπάζω・βιάζω）と、
  *    語義参照型の双方向（G1253：語義2 に「語義1…とも読める」、語義1 に「語義2に割り当て。こちらでも読める」）
  * 3. /pdf（ブラウザ）：箇所 ROM 3:25・1TH 4:4・MAT 11:12 の冊子に、該当する見出し語の数だけ「読みが分かれる」の行が出る。
  *    単語 G2435（代表例が ROM 3:25）に出て、G726（代表例が対象でない）には出ない。対象の無い箇所（ROM 1:1）には出ない
- * 4. 理由（キュー #491）：全 63 項目に reason.ja。語ページ（日本語のみ）では各語義の用例の並びで項目ごとに1回、競合の注記の直後に
+ * 4. 理由（キュー #491）：全 61 項目に reason.ja。語ページ（日本語のみ）では各語義の用例の並びで項目ごとに1回、競合の注記の直後に
  *    「理由：…」。/pdf では「読みが分かれる」の各行の直後に「理由」の行（同じ数）。G1383 のラベル・読みが「試み」にそろう
  *
  * 実行：node tests/browser/verify-divided.cjs [--shots <dir>]（--shots があればスクリーンショットを書く）
@@ -37,14 +39,17 @@ try { execFileSync('node', [path.join(ROOT, 'scripts/build-igsd-divided.cjs'), '
 ok(genOk, 'divided.json が生成器の出力と一致（--check）');
 const DV = readJson(path.join(PUB, 'assets/data/igsd/divided.json'));
 const vids = Object.keys(DV.tokens);
-ok(DV.entries.length === 63, `項目数 63（実際 ${DV.entries.length}）`);
-ok(vids.length === 91 && DV._meta.tokens === 91, `対象トークン 91（実際 ${vids.length}）`);
+ok(DV.entries.length === 61, `項目数 61（実際 ${DV.entries.length}）`);
+ok(vids.length === 88 && DV._meta.tokens === 88, `対象トークン 88（実際 ${vids.length}）`);
+const dropped = (DV._meta.droppedByMulti && DV._meta.droppedByMulti.refs) || [];
+ok(JSON.stringify(dropped.map((x) => `${x.strong}:${x.sense} ${x.ref}`).sort()) === JSON.stringify(['G1024:3 HEB 2:7', 'G1024:3 HEB 2:9', 'G1907:3 PHP 2:16']), `複数割り振りで外した箇所 3（${dropped.map((x) => x.strong + ':' + x.sense + ' ' + x.ref).join('、')}）`);
 ok(DV.entries.filter((e) => e.kind === 'sense').length === 3, '語義参照型 3（G1253・G4232・G5287）');
 const sm = readJson(path.join(PUB, 'assets/data/igsd/sense-map-gi.json'));
-ok(vids.every((v) => sm[String(DV.tokens[v].gi)] === `${DV.tokens[v].strong}:${DV.tokens[v].sense}`), '全トークンの割り当て（sense-map-gi）が項目の語義と一致');
+const inSet = (v) => { const [st, ids] = String(sm[String(DV.tokens[v].gi)]).split(':'); return st === DV.tokens[v].strong && ids.split('|').includes(DV.tokens[v].sense); };
+ok(vids.every(inSet), '全トークンの割り当て（sense-map-gi）が項目の語義と一致（複数割り振りは候補に含む）');
 ok(DV.entries.every((e) => e.refs.every((r) => e.tokens.some((v) => DV.tokens[v].ref === r))), '全項目の全箇所に対象トークンがある');
 /* #491 理由 */
-ok(DV.entries.every((e) => e.reason && typeof e.reason.ja === 'string' && e.reason.ja.length > 20 && Object.keys(e.reason).join() === 'ja'), '全 63 項目に理由（reason.ja のみ）');
+ok(DV.entries.every((e) => e.reason && typeof e.reason.ja === 'string' && e.reason.ja.length > 20 && Object.keys(e.reason).join() === 'ja'), '全 61 項目に理由（reason.ja のみ）');
 const R = (s, sid) => DV.entries.find((e) => e.strong === s && e.sense === sid).reason.ja;
 ok(R('G2435', '2').startsWith('ἱλαστήριον は LXX では贖罪所（契約の箱の蓋）を指す語で、') && R('G2435', '2').endsWith('「宥めの供え物・手段」の読みを支える。'), 'G2435 語義2 の理由の文言');
 const g1383 = DV.entries.find((e) => e.strong === 'G1383');
@@ -59,7 +64,7 @@ ok(R('G1253', '2').includes(`語義1「${lab1253}」に近く`), `G1253 語義2 
 /* ───────── 2. 単語ページ ───────── */
 const strongs = [...new Set(DV.entries.map((e) => e.strong))];
 const page = (lang, s) => fs.readFileSync(path.join(WORDS, lang, 'word', s, 'index.html'), 'utf8');
-ok(strongs.length === 63 && strongs.every((s) => page('ja', s).includes('sp-divided')), '日本語の語ページ 63 語すべてに注記');
+ok(strongs.length === 61 && strongs.every((s) => page('ja', s).includes('sp-divided')), '日本語の語ページ 61 語すべてに注記');
 ok(['en', 'es', 'sv'].every((l) => strongs.every((s) => !page(l, s).includes('sp-divided'))), 'EN/ES/SV の語ページには注記が無い');
 /* 注記の無いはずの日本語の語ページ（ほかの語）に注記が無い（抜き取り） */
 const others = fs.readdirSync(path.join(WORDS, 'ja', 'word')).filter((s) => !strongs.includes(s));

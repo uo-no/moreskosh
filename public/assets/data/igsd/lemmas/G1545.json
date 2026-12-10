@@ -47,5 +47,10 @@
   "n58013007015": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（出口／結末）による。"
+ "layer_notes": "語義区分は用法（出口／結末）による。",
+ "assignment_sources": {
+  "n46010013027": "gloss",
+  "n58013007015": "cite:1"
+ },
+ "multi_assignments": {}
 }

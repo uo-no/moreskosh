@@ -31,5 +31,11 @@
   "n48003013015": "1"
  },
  "unresolved": [],
- "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。"
+ "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。",
+ "assignment_sources": {
+  "n43007049010": "gloss",
+  "n48003010013": "cite:2",
+  "n48003013015": "cite:2"
+ },
+ "multi_assignments": {}
 }

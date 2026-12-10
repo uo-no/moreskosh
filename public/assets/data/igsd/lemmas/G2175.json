@@ -26,10 +26,16 @@
  ],
  "idioms": [],
  "assignments": {
-  "n47002015003": "1",
   "n49005002023": "1",
+  "n47002015003": "1",
   "n50004018014": "1"
  },
  "unresolved": [],
- "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。"
+ "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。",
+ "assignment_sources": {
+  "n49005002023": "cite:1",
+  "n47002015003": "single-sense",
+  "n50004018014": "single-sense"
+ },
+ "multi_assignments": {}
 }

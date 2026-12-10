@@ -59,13 +59,55 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n46004006004": "3",
-  "n47011013007": "1",
-  "n47011014008": "1",
-  "n47011015009": "1",
-  "n50003021002": "2"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（装う／変える／当てはめる）による。"
+ "layer_notes": "語義区分は用法（装う／変える／当てはめる）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n46004006004": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n47011013007": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n47011014008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n47011015009": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n50003021002": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  }
+ }
 }

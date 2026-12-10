@@ -43,9 +43,23 @@
  ],
  "idioms": [],
  "assignments": {
-  "n44005006005": "2",
-  "n46007029007": "1"
+  "n44005006005": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法による。LXX の代表例は『屈する』の用法で、この二つの用法は確認していない。"
+ "layer_notes": "語義区分は用法による。LXX の代表例は『屈する』の用法で、この二つの用法は確認していない。",
+ "assignment_sources": {
+  "n44005006005": "cite:1"
+ },
+ "multi_assignments": {
+  "n46007029007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  }
+ }
 }

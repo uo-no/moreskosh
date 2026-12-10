@@ -49,5 +49,12 @@
   "n53003002006": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（不当な／異常な）による。"
+ "layer_notes": "語義区分は用法（不当な／異常な）による。",
+ "assignment_sources": {
+  "n42023041013": "cite:1",
+  "n44025005014": "cite:1",
+  "n44028006019": "cite:1",
+  "n53003002006": "ln"
+ },
+ "multi_assignments": {}
 }

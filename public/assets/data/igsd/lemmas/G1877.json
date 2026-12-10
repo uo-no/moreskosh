@@ -48,5 +48,11 @@
   "n42005004009": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（沖へ出す／戻る）による。"
+ "layer_notes": "語義区分は用法（沖へ出す／戻る）による。",
+ "assignment_sources": {
+  "n40021018003": "cite:1",
+  "n42005003015": "cite:1",
+  "n42005004009": "cite:1"
+ },
+ "multi_assignments": {}
 }

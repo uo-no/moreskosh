@@ -42,12 +42,58 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n40026004002": "2",
-  "n43018014005": "1",
-  "n44009023006": "2",
-  "n66003018001": "1"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（助言する／謀る）による。"
+ "layer_notes": "語義区分は用法（助言する／謀る）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n40026004002": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 0
+  },
+  "n44009023006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 0
+  },
+  "n43018014005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 0
+  },
+  "n66003018001": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 0
+  }
+ }
 }

@@ -660,6 +660,8 @@
   "search.word.layerFathers": "Padres",
   "search.word.unassigned": "No se muestran {n} apariciones sin un sentido asignado.",
   "search.word.unassigned.one": "No se muestra {n} aparición sin un sentido asignado.",
+  "search.word.candidates": "De los usos de esta acepción, {n} son candidatos a varias acepciones (no es una acepción establecida; se cuentan repartidos entre los candidatos).",
+  "search.word.candidates.one": "De los usos de esta acepción, {n} es candidato a varias acepciones (no es una acepción establecida; se cuenta repartido entre los candidatos).",
   "search.word.idioms": "Modismos y expresiones fijas",
   "search.dict.notFound": "No se encontró ninguna entrada del diccionario Abbott-Smith para esta palabra.",
   "search.dict.famBack": "‹ Volver a las familias",

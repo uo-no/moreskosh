@@ -48,5 +48,11 @@
   "n66001016021": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（顔／外見）による。"
+ "layer_notes": "語義区分は用法（顔／外見）による。",
+ "assignment_sources": {
+  "n43007024004": "cite:1",
+  "n43011044013": "cite:2",
+  "n66001016021": "cite:2"
+ },
+ "multi_assignments": {}
 }

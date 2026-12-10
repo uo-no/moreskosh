@@ -60,13 +60,68 @@
  ],
  "idioms": [],
  "assignments": {
-  "n41004039002": "1",
-  "n42008024003": "1",
-  "n42008024011": "1",
-  "n43006018007": "3",
-  "n61001013011": "2",
-  "n61003001010": "2"
+  "n43006018007": "3"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（起こす・目覚める／奮い立たせる／海が荒れる）による。"
+ "layer_notes": "語義区分は用法（起こす・目覚める／奮い立たせる／海が荒れる）による。",
+ "assignment_sources": {
+  "n43006018007": "cite:1"
+ },
+ "multi_assignments": {
+  "n41004039002": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "3",
+   "thin": "3"
+  },
+  "n42008024011": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "3",
+   "thin": "3"
+  },
+  "n42008024003": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "3",
+   "thin": "3"
+  },
+  "n61001013011": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "3",
+   "thin": "3"
+  },
+  "n61003001010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "3",
+   "thin": "3"
+  }
+ }
 }

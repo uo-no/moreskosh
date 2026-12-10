@@ -42,11 +42,46 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n44027010007": "2",
-  "n44027021027": "2",
-  "n47012010006": "1"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（侮辱／損害）による。"
+ "layer_notes": "語義区分は用法（侮辱／損害）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n44027010007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44027021027": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47012010006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  }
+ }
 }

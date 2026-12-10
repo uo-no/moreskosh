@@ -47,5 +47,10 @@
   "n44001024008": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（示す／任命する）による。"
+ "layer_notes": "語義区分は用法（示す／任命する）による。",
+ "assignment_sources": {
+  "n42010001004": "cite:1",
+  "n44001024008": "cite:1"
+ },
+ "multi_assignments": {}
 }

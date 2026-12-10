@@ -48,5 +48,11 @@
   "n48005001013": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（束縛／敵意）による。"
+ "layer_notes": "語義区分は用法（束縛／敵意）による。",
+ "assignment_sources": {
+  "n41006019004": "cite:1",
+  "n42011053011": "cite:1",
+  "n48005001013": "cite:1"
+ },
+ "multi_assignments": {}
 }

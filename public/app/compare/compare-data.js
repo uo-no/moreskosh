@@ -98,11 +98,15 @@
     return null;
   }
 
-  /* 「G2822:1」→ { strong:'G2822', id:'1' } */
+  /* 「G2822:1」→ { strong:'G2822', id:'1', ids:['1'] }。
+     複数割り振り（NTSDB 0.5.0）の「G2822:1|2」は候補の集合 → { strong, id:'1|2', ids:['1','2'] }（どれか1つに決めない） */
   function parseSenseValue(v) {
     const m = String(v || '').match(/^(G\d+[a-z]?):(.+)$/);
-    return m ? { strong: m[1], id: m[2] } : null;
+    return m ? { strong: m[1], id: m[2], ids: m[2].split('|') } : null;
   }
+
+  /* 複数割り振りの語カードに添える注記（/prep の候補表示の流儀） */
+  const SENSE_CANDIDATES_NOTE = '複数の語義の候補です。確定した語義ではありません。';
 
   /* strong-alias.json（{ alias: canonical } か { aliases: {...} }）で正規の番号へ */
   function canonicalStrong(strong, alias) {
@@ -151,8 +155,19 @@
       const sv = senseMap ? parseSenseValue(senseMap[t.verseId]) : null;
       if (sv) {
         const lem = lemmaOf ? lemmaOf(sv.strong) : null;
-        const s = lem && Array.isArray(lem.senses) ? lem.senses.find((x) => String(x.id) === String(sv.id)) : null;
-        if (s) {
+        const find = (id) => (lem && Array.isArray(lem.senses) ? lem.senses.find((x) => String(x.id) === String(id)) : null);
+        const s = sv.ids.length === 1 ? find(sv.id) : null;
+        const cands = sv.ids.length > 1 ? sv.ids.map(find) : null;
+        if (cands && cands.every(Boolean)) {
+          /* 候補の集合：全候補を持つ。label は候補のラベルを「／」で並べたもの（要約行用）。def は持たない */
+          card.kind = 'sense';
+          card.sense = {
+            strong: sv.strong, id: sv.id, multi: true,
+            candidates: cands.map((x) => ({ id: String(x.id), label: x.label || '', def: x.def || '' })),
+            label: cands.map((x) => x.label || '').join('／'), def: '',
+          };
+          card.linkStrong = sv.strong;
+        } else if (s) {
           card.kind = 'sense';
           card.sense = { strong: sv.strong, id: String(s.id), label: s.label || '', def: s.def || '' };
           card.linkStrong = sv.strong;
@@ -172,6 +187,18 @@
         }
       }
       out.push(card);
+    }
+    return out;
+  }
+
+  /* 語義ごとに数える面（著者別・意味領域）用：候補の集合のカードを、候補の語義ごとのカードに展開する（候補の印 candidate:true）。
+     単一のカードはそのまま。どの候補が正しいかは決めない（全候補を同じ扱いで並べる） */
+  function expandCandidates(cards) {
+    const out = [];
+    for (const c of cards || []) {
+      if (c.kind === 'sense' && c.sense && c.sense.multi) {
+        for (const x of c.sense.candidates) out.push(Object.assign({}, c, { sense: { strong: c.sense.strong, id: x.id, label: x.label, def: x.def, candidate: true } }));
+      } else out.push(c);
     }
     return out;
   }
@@ -750,7 +777,8 @@
       verse,
       lemma: card.lemma,
       strong: strong || null,
-      sense_no: card.kind === 'sense' && card.sense ? String(card.sense.id) : null,
+      /* 候補の集合（複数割り振り）は語義番号を持たない（どれか1つに決めない） */
+      sense_no: card.kind === 'sense' && card.sense && !card.sense.multi ? String(card.sense.id) : null,
       citation: null,
     };
   }
@@ -798,7 +826,7 @@
     TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
     parseRef, formatRef, verseNumbers, clampRange, shiftRange,
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
-    buildCards, lemmaStrongsFor,
+    buildCards, lemmaStrongsFor, expandCandidates, SENSE_CANDIDATES_NOTE,
     COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

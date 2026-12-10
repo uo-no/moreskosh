@@ -48,5 +48,11 @@
   "n42013032007": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（動物／人を指す語）による。"
+ "layer_notes": "語義区分は用法（動物／人を指す語）による。",
+ "assignment_sources": {
+  "n40008020007": "cite:2",
+  "n42009058007": "cite:2",
+  "n42013032007": "cite:1"
+ },
+ "multi_assignments": {}
 }

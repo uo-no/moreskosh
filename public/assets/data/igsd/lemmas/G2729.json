@@ -48,5 +48,11 @@
   "n42023023010": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（力を持つ／打ち勝つ）による。"
+ "layer_notes": "語義区分は用法（力を持つ／打ち勝つ）による。",
+ "assignment_sources": {
+  "n40016018022": "cite:1",
+  "n42021036008": "cite:1",
+  "n42023023010": "cite:1"
+ },
+ "multi_assignments": {}
 }

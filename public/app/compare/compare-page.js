@@ -847,8 +847,8 @@
     if (!author) { body.innerHTML = '<p class="cmp-empty">この書の著者は著者別データにありません。</p>'; return; }
     if (!_authorSummary.has(author.id)) _authorSummary.set(author.id, CD.authorSummary(data, author.id));
     const sum = _authorSummary.get(author.id);
-    const cards = CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
-      .filter((c) => c.kind === 'sense')
+    const cards = CD.expandCandidates(CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
+      .filter((c) => c.kind === 'sense'))
       .map((c) => Object.assign(c, { dist: CD.senseByAuthor(data, c.sense.strong, c.sense.id) }))
       .filter((c) => c.dist);
     const bk = bookList().find((b) => b.key === S.ref.book);
@@ -859,7 +859,7 @@
     for (const c of cards) {
       const max = Math.max(1, ...c.dist.map((d) => d.count));
       const all = c.dist.reduce((x, d) => x + d.count, 0);
-      h += `<li class="cmp-acard" data-vid="${esc(c.vid)}"><button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span><span class="cmp-badge">語義 ${esc(c.sense.id)}</span><b class="cmp-sense-l">${esc(c.sense.label)}</b><span class="cmp-acard-all">計 ${n(all)}</span></button>`
+      h += `<li class="cmp-acard" data-vid="${esc(c.vid)}"><button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span>${candBadge(c)}<b class="cmp-sense-l">${esc(c.sense.label)}</b><span class="cmp-acard-all">計 ${n(all)}</span></button>`
         + `<ol class="cmp-adist" aria-label="この語義の著者別の用例数">${c.dist.map((d) => `<li class="cmp-adist-r${d.id === author.id ? ' is-cur' : ''}" data-author="${esc(d.id)}"><span class="cmp-adist-l">${esc(d.label)}</span><span class="cmp-adist-bar"><span style="width:${(d.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(d.count)}</span></li>`).join('')}</ol></li>`;
     }
     body.innerHTML = h + '</ol>';
@@ -1009,8 +1009,8 @@
     body.dataset.v = String(v);
     if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
     if (!_indexMap && index) _indexMap = CD.indexByStrong(index);
-    const cards = CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
-      .filter((c) => c.kind === 'sense')
+    const cards = CD.expandCandidates(CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
+      .filter((c) => c.kind === 'sense'))
       .map((c) => { const sid = `${c.sense.strong}:${c.sense.id}`; return Object.assign(c, { sid, dom: CD.domainFor(data, sid) }); });
     const bk = bookList().find((b) => b.key === S.ref.book);
     const n = (x) => Number(x).toLocaleString('ja-JP');
@@ -1018,7 +1018,7 @@
     if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>' + domCreditHtml(); return; }
     h += '<ol class="cmp-acards">';
     for (const c of cards) {
-      const head = `<button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span><span class="cmp-badge">語義 ${esc(c.sense.id)}</span><b class="cmp-sense-l">${esc(c.sense.label)}</b></button>`;
+      const head = `<button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span>${candBadge(c)}<b class="cmp-sense-l">${esc(c.sense.label)}</b></button>`;
       let b;
       if (!c.dom) b = '<p class="cmp-dom-none">意味領域の割り当てなし</p>';
       else {
@@ -1788,10 +1788,21 @@
     }
     body.innerHTML = h + '</ol>';
   }
+  /* 語義のバッジ。候補の集合を展開したカード（著者別・意味領域）は「候補」と分かる形にする */
+  function candBadge(c) {
+    return c.sense && c.sense.candidate
+      ? `<span class="cmp-badge is-cand" title="${esc(CD.SENSE_CANDIDATES_NOTE)}">語義 ${esc(c.sense.id)}（候補）</span>`
+      : `<span class="cmp-badge">語義 ${esc(c.sense.id)}</span>`;
+  }
   function cardHtml(c) {
     const link = c.linkStrong ? `<a class="cmp-wordlink" href="/ja/word/${esc(c.linkStrong)}/" target="_blank" rel="noopener">語ページへ</a>` : '';
     let sense;
-    if (c.kind === 'sense') {
+    if (c.kind === 'sense' && c.sense.multi) {
+      /* 複数割り振り：候補の語義をすべて示し、確定ではないことを注記する（どれか1つに決めない） */
+      sense = `<div class="cmp-sense is-multi"><p class="cmp-sense-note">${esc(CD.SENSE_CANDIDATES_NOTE)}</p>`
+        + c.sense.candidates.map((x) => `<div class="cmp-sense-c" data-sense="${esc(x.id)}"><span class="cmp-badge is-cand">語義 ${esc(x.id)}</span><b class="cmp-sense-l">${esc(x.label)}</b><p class="cmp-sense-d">${esc(x.def)}</p></div>`).join('')
+        + '</div>';
+    } else if (c.kind === 'sense') {
       sense = `<div class="cmp-sense"><span class="cmp-badge" title="NTSJA で語義が割り当て済み">語義 ${esc(c.sense.id)}</span><b class="cmp-sense-l">${esc(c.sense.label)}</b><p class="cmp-sense-d">${esc(c.sense.def)}</p></div>`;
     } else if (c.kind === 'proper') {
       sense = `<div class="cmp-fb"><span class="cmp-badge is-fb">固有名詞</span>${c.proper && c.proper.length ? c.proper.map((x) => `<span class="cmp-fb-id">${esc(x)}</span>`).join('') : ''}<span class="cmp-fb-g">${esc(c.gloss)}</span></div>`;

@@ -43,12 +43,56 @@
  ],
  "idioms": [],
  "assignments": {
-  "n40007015016": "2",
-  "n42018011020": "1",
-  "n46005010012": "1",
-  "n46005011022": "1",
-  "n46006010010": "1"
+  "n46005011022": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（強奪者／貪欲な）による。"
+ "layer_notes": "語義区分は用法（強奪者／貪欲な）による。",
+ "assignment_sources": {
+  "n46005011022": "gloss"
+ },
+ "multi_assignments": {
+  "n46005010012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  },
+  "n46006010010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n40007015016": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42018011020": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  }
+ }
 }

@@ -43,9 +43,23 @@
  ],
  "idioms": [],
  "assignments": {
-  "n45016004009": "2",
-  "n54004006002": "1"
+  "n45016004009": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法による。LXX の代表例は『下に置く』の用法で、この二つの用法は確認していない。"
+ "layer_notes": "語義区分は用法による。LXX の代表例は『下に置く』の用法で、この二つの用法は確認していない。",
+ "assignment_sources": {
+  "n45016004009": "cite:1"
+ },
+ "multi_assignments": {
+  "n54004006002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  }
+ }
 }

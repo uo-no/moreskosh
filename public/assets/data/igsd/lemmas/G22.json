@@ -32,5 +32,12 @@
   "n46007034007": "1"
  },
  "unresolved": [],
- "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。"
+ "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。",
+ "assignment_sources": {
+  "n46007008004": "gloss",
+  "n46007011006": "gloss",
+  "n46007032007": "gloss",
+  "n46007034007": "gloss"
+ },
+ "multi_assignments": {}
 }

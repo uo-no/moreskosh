@@ -37,5 +37,17 @@
   "n47011026022": "1"
  },
  "unresolved": [],
- "layer_notes": "単一語義。"
+ "layer_notes": "単一語義。",
+ "assignment_sources": {
+  "n45008035019": "cite:1",
+  "n47011026003": "gloss",
+  "n47011026005": "gloss",
+  "n47011026007": "gloss",
+  "n47011026010": "gloss",
+  "n47011026013": "gloss",
+  "n47011026016": "gloss",
+  "n47011026019": "gloss",
+  "n47011026022": "gloss"
+ },
+ "multi_assignments": {}
 }

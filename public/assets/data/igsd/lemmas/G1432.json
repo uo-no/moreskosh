@@ -42,17 +42,82 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n40010008009": "1",
-  "n40010008011": "1",
-  "n43015025015": "2",
-  "n45003024002": "1",
-  "n47011007010": "1",
-  "n48002021014": "1",
-  "n53003008002": "1",
-  "n66021006027": "1",
-  "n66022017023": "1"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（無償／理由なく）による。"
+ "layer_notes": "語義区分は用法（無償／理由なく）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n40010008009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n40010008011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n45003024002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n66021006027": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n66022017023": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n43015025015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n47011007010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n48002021014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n53003008002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  }
+ }
 }

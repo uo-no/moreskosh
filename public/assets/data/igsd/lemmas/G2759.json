@@ -49,5 +49,12 @@
   "n66009010007": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（とげ・針／突き棒）による。"
+ "layer_notes": "語義区分は用法（とげ・針／突き棒）による。",
+ "assignment_sources": {
+  "n44026014024": "cite:1",
+  "n46015055010": "gloss",
+  "n46015056003": "gloss",
+  "n66009010007": "cite:1"
+ },
+ "multi_assignments": {}
 }

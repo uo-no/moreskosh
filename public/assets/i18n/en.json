@@ -657,6 +657,8 @@
   "search.word.layerFathers": "Fathers",
   "search.word.unassigned": "{n} occurrences without an assigned sense are not shown.",
   "search.word.unassigned.one": "{n} occurrence without an assigned sense is not shown.",
+  "search.word.candidates": "Of this sense's occurrences, {n} are candidates for several senses (not a settled sense; counted divided among the candidates).",
+  "search.word.candidates.one": "Of this sense's occurrences, {n} is a candidate for several senses (not a settled sense; counted divided among the candidates).",
   "search.word.idioms": "Idioms and set phrases",
   "search.dict.notFound": "No Abbott-Smith dictionary entry was found for this word.",
   "search.dict.famBack": "‹ Back to word families",

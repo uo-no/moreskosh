@@ -5,7 +5,9 @@
  *
  * public/assets/data/igsd/lemmas/*.json（1 ファイル = 1 見出し語、正本データ）を集約し、
  *   - index.json    : 見出し語ごとの要約（strong, strongs, lemma, status, senses[{id,label,label_en?,label_es?,label_sv?,count}], total）
- *   - sense-map.json: verseId -> "<Strong>:<senseId>" の全対応（<Strong> は見出し語の strong）
+ *   - sense-map.json: verseId -> "<Strong>:<senseId>" の全対応（<Strong> は見出し語の strong）。
+ *     複数割り振り（multi_assignments、NTSDB 0.5.0）のトークンは "<Strong>:<id1>|<id2>|…" の1値
+ *     （語義 id は数値昇順、区切りは "|"）。値は候補の集合であって、どれか1つに決めたものではない
  *   - sense-map-gi.json: globalIdx（文字列キー）-> "<Strong>:<senseId>"。sense-map.json と同じ対応を、
  *     検索ツール（事前生成インデックス経由でトークンに verseId が無い）が引けるよう globalIdx で
  *     持ち直したもの。globalIdx は bible_data の各トークンの globalIdx（NT の書物・章・語順の通し番号。
@@ -17,7 +19,16 @@
  *   束ねる場合は strongs 配列を持つ（例 λέγω: G3004・G2036・G2046）。strongs が無い
  *   ファイルは strong 単独として扱う。index.json の strongs は常に配列で出力する。
  *
+ * lemma ファイルの割り当て（NTSDB 0.5.0）:
+ *   - assignments       : 単一決定 {verseId: senseId}
+ *   - multi_assignments : 複数割り振り {verseId: {senses: [senseId…], by, …}}（候補の集合）
+ *   両者は重ならない。被覆・実在チェックは両方に行う。
+ *   index.json の語義別 count は按分：複数トークン1件を候補数で割って各語義に配る（小数になり得る。
+ *   小数点以下4桁に最大剰余法で丸めて出力し、丸めた値の合計も total と一致させる）。語内の count 合計は
+ *   トークン総数（total）と一致する（内部では分母 420＝候補数 2〜7 の最小公倍数の整数で数えて厳密に検査する）。
+ *
  * ビルド時検証:
+ *   - multi_assignments の senses が2件未満・重複・整数でない、または assignments と同じ verseId を持つ → エラー
  *   - assignments の verseId が bible_data に実在しない → エラー（終了コード非0、出力は書かない）
  *   - assignments の senseId がその lemma の senses に無い → エラー
  *   - 同じ verseId が複数の lemma に割り当てられている → エラー
@@ -84,6 +95,28 @@ function loadBibleData(bibleDataDir) {
 }
 
 // 被覆チェックの明示的な例外（strong -> { verseId: 理由 }）。ここに挙げたトークンは被覆すべき対象から外す。
+// 按分の内部分母（候補数 2〜7 の最小公倍数）。候補数がこれを割り切らない場合はエラーにする
+const SHARE_DEN = 420;
+
+// 按分件数（分母 SHARE_DEN の整数）を小数点以下4桁に丸める。最大剰余法で、丸めた値の合計（1万分の1単位）が
+// 丸める前の合計と厳密に一致するようにする。単一だけの語義は整数のまま
+function roundShares(senses, counts) {
+  const units = senses.map((s) => {
+    const n = (counts[s.id] || 0) * 10000; // 1万分の1単位の SHARE_DEN 倍
+    return { s, floor: Math.floor(n / SHARE_DEN), rem: n % SHARE_DEN };
+  });
+  const want = senses.reduce((a, s) => a + (counts[s.id] || 0), 0) * 10000 / SHARE_DEN; // 整数（total×1万）
+  let short = want - units.reduce((a, u) => a + u.floor, 0);
+  const order = units.map((u, i) => i).filter((i) => units[i].rem > 0).sort((a, b) => units[b].rem - units[a].rem || a - b);
+  for (const i of order) { if (short <= 0) break; units[i].floor++; short--; }
+  for (const u of units) u.s.count = u.floor / 10000;
+}
+
+// sense-map の値（"G…:1" または "G…:1|2"）。単一は従来どおり
+function senseMapValue(strong, senseIds) {
+  return `${strong}:${senseIds.join("|")}`;
+}
+
 const COVERAGE_EXEMPT = {
   G4450: { n44020004005: "ACT 20:4 の Πύρρου は人名 Πύρρος で、辞書見出し πυρρός（赤い）の対象外" },
 };
@@ -110,14 +143,36 @@ function build(lemmasDir, bibleDataDir) {
     const strongs = Array.isArray(d.strongs) && d.strongs.length > 0 ? d.strongs : [strong];
     const senseIds = new Set((d.senses || []).map((s) => s.id));
     const assignments = d.assignments || {};
-    const counts = {};
-    for (const [verseId, senseId] of Object.entries(assignments)) {
+    const multi = d.multi_assignments && typeof d.multi_assignments === "object" ? d.multi_assignments : {};
+    const counts = {}; // senseId -> 分母 SHARE_DEN での按分件数（整数）
+    // 単一と複数を1列に並べ、同じ検証を通す（entries: [verseId, [senseId…]]）
+    const entries = [];
+    for (const [verseId, senseId] of Object.entries(assignments)) entries.push([verseId, [senseId], false]);
+    for (const [verseId, m] of Object.entries(multi)) {
+      const ss = m && Array.isArray(m.senses) ? m.senses : null;
+      if (!ss || ss.length < 2 || new Set(ss).size !== ss.length || ss.some((x) => !/^\d+$/.test(String(x)))) {
+        errors.push(`${strong}: multi_assignments の senses が不正（2件以上・重複なし・整数 id）: ${verseId}`);
+        continue;
+      }
+      if (SHARE_DEN % ss.length !== 0) {
+        errors.push(`${strong}: multi_assignments の候補数 ${ss.length} は按分の分母 ${SHARE_DEN} を割り切らない: ${verseId}`);
+        continue;
+      }
+      if (Object.prototype.hasOwnProperty.call(assignments, verseId)) {
+        errors.push(`${strong}: verseId が assignments と multi_assignments の両方にある: ${verseId}`);
+        continue;
+      }
+      entries.push([verseId, [...ss].map(String).sort((a, b) => Number(a) - Number(b)), true]);
+    }
+    let total = 0;
+    for (const [verseId, sids] of entries) {
       if (!verseIds.has(verseId)) {
         errors.push(`${strong}: assignments の verseId が bible_data に存在しない: ${verseId}`);
         continue;
       }
-      if (!senseIds.has(senseId)) {
-        errors.push(`${strong}: assignments の senseId が senses に無い: ${verseId} -> ${senseId}`);
+      const badSid = sids.find((x) => !senseIds.has(x));
+      if (badSid !== undefined) {
+        errors.push(`${strong}: assignments の senseId が senses に無い: ${verseId} -> ${badSid}`);
         continue;
       }
       if (seenVerse.has(verseId)) {
@@ -125,8 +180,10 @@ function build(lemmasDir, bibleDataDir) {
         continue;
       }
       seenVerse.set(verseId, strong);
-      counts[senseId] = (counts[senseId] || 0) + 1;
-      senseMap[verseId] = `${strong}:${senseId}`;
+      total++;
+      for (const x of sids) counts[x] = (counts[x] || 0) + SHARE_DEN / sids.length;
+      const value = senseMapValue(strong, sids);
+      senseMap[verseId] = value;
       const gi = gidxByVerse.get(verseId);
       if (gi === undefined) {
         errors.push(`${strong}: bible_data のトークンに globalIdx が無い: ${verseId}`);
@@ -134,7 +191,7 @@ function build(lemmasDir, bibleDataDir) {
         errors.push(`${strong}: globalIdx ${gi} が ${seenGidx.get(gi)} と ${verseId} で重複している`);
       } else {
         seenGidx.set(gi, verseId);
-        senseMapGi[gi] = `${strong}:${senseId}`;
+        senseMapGi[gi] = value;
       }
     }
 
@@ -146,7 +203,7 @@ function build(lemmasDir, bibleDataDir) {
         for (const t of byStrong.get(s) || []) if (t.lemma === want) all.add(t.verseId);
       }
       const exempt = COVERAGE_EXEMPT[strong] || {};
-      const missing = [...all].filter((v) => !(v in assignments) && !(v in exempt));
+      const missing = [...all].filter((v) => !(v in assignments) && !(v in multi) && !(v in exempt));
       if (missing.length > 0) {
         warnings.push(
           `${strong} (${lemma}): final だが被覆すべきトークンのうち未割り当てが ${missing.length} 件あるため index では draft に落とす`
@@ -168,11 +225,19 @@ function build(lemmasDir, bibleDataDir) {
         if (typeof s.label_en === "string" && s.label_en !== "") o.label_en = s.label_en;
         if (typeof s.label_es === "string" && s.label_es !== "") o.label_es = s.label_es;
         if (typeof s.label_sv === "string" && s.label_sv !== "") o.label_sv = s.label_sv;
-        o.count = counts[s.id] || 0;
+        o.count = 0; // 下の roundShares で埋める
         return o;
       }),
-      total: Object.keys(assignments).length,
+      total,
     });
+    roundShares(index[index.length - 1].senses, counts);
+    // 按分の合計検査：内部の整数件数の合計 ＝ total × 分母（厳密）、丸めた出力の合計 ≒ total
+    const last = index[index.length - 1];
+    const exact = Object.entries(counts).filter(([k]) => senseIds.has(k)).reduce((a, [, v]) => a + v, 0);
+    const rounded = last.senses.reduce((a, s) => a + s.count, 0);
+    if (exact !== total * SHARE_DEN || Math.abs(rounded - total) > 1e-6) {
+      errors.push(`${strong}: 語義別 count の合計がトークン総数と一致しない: 合計 ${rounded} / total ${total}`);
+    }
   }
 
   index.sort((a, b) => a.strong.localeCompare(b.strong));
@@ -296,6 +361,61 @@ function selftest() {
     });
     const r = build(dir, bibleDataDir);
     check("異常系：strongs を持つ見出し語でも存在しない senseId はエラー", r.errors.some((e) => e.includes("G9003") && e.includes("senseId")));
+  }
+  // 複数割り振り（NTSDB 0.5.0）：G9001 の 3 番目のトークンを候補 {2,1} に、G9002 の1件を {1}（不正）にする
+  {
+    const dir = mutatedLemmas((d) => {
+      if (d.strong === "G9001") {
+        delete d.assignments["n99001001003"];
+        d.multi_assignments = { n99001001003: { senses: ["2", "1"], by: "multi" } };
+      }
+    });
+    const r = build(dir, bibleDataDir);
+    const g1 = r.index.find((x) => x.strong === "G9001");
+    check("multi：エラーなし", r.errors.length === 0);
+    check("multi：sense-map は候補を数値昇順・| 区切りで1値に入れる", r.senseMap["n99001001003"] === "G9001:1|2");
+    check("multi：sense-map-gi も同じ値", r.senseMapGi["2"] === "G9001:1|2");
+    check("multi：単一トークンは従来どおり", r.senseMap["n99001001001"] === "G9001:1");
+    check("multi：count は按分（2.5 / 0.5）、合計は total=3", g1.total === 3 && g1.senses[0].count === 2.5 && g1.senses[1].count === 0.5);
+  }
+  {
+    const dir = mutatedLemmas((d) => {
+      if (d.strong === "G9002") {
+        delete d.assignments["n99001001005"];
+        d.multi_assignments = { n99001001005: { senses: ["1", "1"], by: "multi" } };
+      }
+    });
+    const r = build(dir, bibleDataDir);
+    check("multi 異常系：候補が2件未満（重複）ならエラー", r.errors.some((e) => e.includes("multi_assignments の senses が不正")));
+  }
+  {
+    const dir = mutatedLemmas((d) => {
+      if (d.strong === "G9001") d.multi_assignments = { n99001001001: { senses: ["1", "2"], by: "multi" } };
+    });
+    const r = build(dir, bibleDataDir);
+    check("multi 異常系：assignments と重なる verseId はエラー", r.errors.some((e) => e.includes("両方にある")));
+  }
+  {
+    const dir = mutatedLemmas((d) => {
+      if (d.strong === "G9001") {
+        delete d.assignments["n99001001003"];
+        d.multi_assignments = { n99001001003: { senses: ["1", "9"], by: "multi" } };
+      }
+    });
+    const r = build(dir, bibleDataDir);
+    check("multi 異常系：候補の senseId が senses に無ければエラー", r.errors.some((e) => e.includes("senseId") && e.includes("n99001001003")));
+  }
+  {
+    const dir = mutatedLemmas((d) => {
+      if (d.strong === "G9002") {
+        delete d.assignments["n99001001005"];
+        d.multi_assignments = { n99001001005: { senses: ["1", "2"], by: "multi" } };
+        d.senses.push({ id: "2", label: "仮", def: "", note: "" });
+      }
+    });
+    const r = build(dir, bibleDataDir);
+    const g2 = r.index.find((x) => x.strong === "G9002");
+    check("multi 被覆：final の被覆判定は multi_assignments も数える（final のまま）", r.warnings.length === 0 && g2.status === "final" && g2.total === 2);
   }
   // 出力の書き込みと読み戻し（正常系のみ、tmp へ）
   {

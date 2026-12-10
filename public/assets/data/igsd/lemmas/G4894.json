@@ -43,11 +43,43 @@
  ],
  "idioms": [],
  "assignments": {
-  "n44005002006": "1",
-  "n44012012001": "2",
-  "n44014006001": "2",
-  "n46004004004": "1"
+  "n44012012001": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（自覚している／悟る）による。"
+ "layer_notes": "語義区分は用法（自覚している／悟る）による。",
+ "assignment_sources": {
+  "n44012012001": "cite:1"
+ },
+ "multi_assignments": {
+  "n44005002006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n44014006001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n46004004004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  }
+ }
 }

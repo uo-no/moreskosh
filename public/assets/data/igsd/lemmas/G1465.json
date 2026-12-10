@@ -42,13 +42,50 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n44024004007": "2",
-  "n45015022003": "1",
-  "n48005007005": "1",
-  "n52002018014": "1",
-  "n60003007022": "1"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "LXX・教父の用例なし。語義区分は用法（妨げる／煩わせる）による。"
+ "layer_notes": "LXX・教父の用例なし。語義区分は用法（妨げる／煩わせる）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n44024004007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n45015022003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n48005007005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n52002018014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n60003007022": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  }
+ }
 }

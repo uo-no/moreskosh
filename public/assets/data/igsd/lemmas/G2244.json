@@ -60,15 +60,74 @@
  ],
  "idioms": [],
  "assignments": {
-  "n40006027010": "3",
-  "n42002052006": "3",
-  "n42012025009": "3",
-  "n42019003016": "2",
   "n43009021018": "1",
   "n43009023008": "1",
-  "n49004013022": "3",
   "n58011011013": "1"
  },
  "unresolved": [],
- "layer_notes": "語義3は解釈が分かれるため、いずれにも決定しない。"
+ "layer_notes": "語義3は解釈が分かれるため、いずれにも決定しない。",
+ "assignment_sources": {
+  "n43009021018": "cite:2",
+  "n43009023008": "cite:2",
+  "n58011011013": "cite:1"
+ },
+ "multi_assignments": {
+  "n40006027010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n42012025009": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n42002052006": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n42019003016": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n49004013022": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
 }

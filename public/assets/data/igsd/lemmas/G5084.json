@@ -44,9 +44,25 @@
  "idioms": [],
  "assignments": {
   "n44004003009": "2",
-  "n44005018012": "2",
   "n46007019011": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（遵守／拘置）による。"
+ "layer_notes": "語義区分は用法（遵守／拘置）による。",
+ "assignment_sources": {
+  "n44004003009": "cite:1",
+  "n46007019011": "gloss"
+ },
+ "multi_assignments": {
+  "n44005018012": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-lemma"
+  }
+ }
 }

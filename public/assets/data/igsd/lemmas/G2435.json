@@ -47,5 +47,10 @@
   "n58009005008": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法による。ローマ3:25 の解釈は決定しない。"
+ "layer_notes": "語義区分は用法による。ローマ3:25 の解釈は決定しない。",
+ "assignment_sources": {
+  "n45003025005": "cite:1",
+  "n58009005008": "cite:1"
+ },
+ "multi_assignments": {}
 }

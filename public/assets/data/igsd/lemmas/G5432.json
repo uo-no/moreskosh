@@ -44,10 +44,36 @@
  "idioms": [],
  "assignments": {
   "n47011032008": "2",
-  "n48003023009": "2",
-  "n50004007010": "1",
-  "n60001005005": "1"
+  "n48003023009": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（守る／見張る）による。"
+ "layer_notes": "語義区分は用法（守る／見張る）による。",
+ "assignment_sources": {
+  "n47011032008": "gloss",
+  "n48003023009": "cite:1"
+ },
+ "multi_assignments": {
+  "n50004007010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n60001005005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  }
+ }
 }

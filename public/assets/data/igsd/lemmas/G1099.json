@@ -49,5 +49,12 @@
   "n66010010021": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（味の甘さ／真水）による。"
+ "layer_notes": "語義区分は用法（味の甘さ／真水）による。",
+ "assignment_sources": {
+  "n59003011010": "cite:1",
+  "n59003012013": "cite:1",
+  "n66010009030": "cite:2",
+  "n66010010021": "cite:2"
+ },
+ "multi_assignments": {}
 }

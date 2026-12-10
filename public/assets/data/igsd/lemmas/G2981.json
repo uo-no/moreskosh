@@ -42,12 +42,54 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n40026073019": "2",
-  "n41014070024": "2",
-  "n43004042010": "1",
-  "n43008043004": "1"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（語られたこと／なまり）による。"
+ "layer_notes": "語義区分は用法（語られたこと／なまり）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n43008043004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n40026073019": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n41014070024": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n43004042010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  }
+ }
 }

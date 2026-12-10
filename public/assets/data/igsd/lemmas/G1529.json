@@ -43,12 +43,51 @@
  ],
  "idioms": [],
  "assignments": {
-  "n44013024006": "2",
-  "n52001009007": "2",
-  "n52002001006": "2",
-  "n58010019007": "1",
-  "n61001011007": "1"
+  "n44013024006": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（入口／来訪）による。"
+ "layer_notes": "語義区分は用法（入口／来訪）による。",
+ "assignment_sources": {
+  "n44013024006": "cite:1"
+ },
+ "multi_assignments": {
+  "n52001009007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n52002001006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2"
+  },
+  "n58010019007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2"
+  },
+  "n61001011007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  }
+ }
 }

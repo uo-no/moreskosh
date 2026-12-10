@@ -47,5 +47,10 @@
   "n59001017002": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（贈り物／与えること）による。"
+ "layer_notes": "語義区分は用法（贈り物／与えること）による。",
+ "assignment_sources": {
+  "n50004015021": "gloss",
+  "n59001017002": "cite:1"
+ },
+ "multi_assignments": {}
 }

@@ -37,5 +37,10 @@
    "form": "Πύρρου",
    "reason": "人名 Πύρρος（ソパテロの父）で、固有名詞は本照合の対象外。"
   }
- ]
+ ],
+ "assignment_sources": {
+  "n66006004005": "cite:1",
+  "n66012003012": "gloss"
+ },
+ "multi_assignments": {}
 }

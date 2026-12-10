@@ -43,11 +43,40 @@
  ],
  "idioms": [],
  "assignments": {
-  "n42022025013": "1",
-  "n46006012014": "2",
-  "n46007004007": "1",
-  "n46007004020": "1"
+  "n42022025013": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（権威を持つ／支配される）による。"
+ "layer_notes": "語義区分は用法（権威を持つ／支配される）による。",
+ "assignment_sources": {
+  "n42022025013": "cite:1"
+ },
+ "multi_assignments": {
+  "n46006012014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  },
+  "n46007004007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  },
+  "n46007004020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  }
+ }
 }

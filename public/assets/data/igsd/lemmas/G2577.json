@@ -47,5 +47,10 @@
   "n59005015008": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（疲れる／病む）による。"
+ "layer_notes": "語義区分は用法（疲れる／病む）による。",
+ "assignment_sources": {
+  "n58012003014": "cite:1",
+  "n59005015008": "cite:1"
+ },
+ "multi_assignments": {}
 }

@@ -48,5 +48,11 @@
   "n52005003005": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（安全／確かさ）による。"
+ "layer_notes": "語義区分は用法（安全／確かさ）による。",
+ "assignment_sources": {
+  "n42001004008": "cite:1",
+  "n44005023009": "cite:1",
+  "n52005003005": "gloss"
+ },
+ "multi_assignments": {}
 }

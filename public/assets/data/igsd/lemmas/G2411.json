@@ -40,37 +40,279 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n40021012006": "1",
-  "n40021023006": "1",
-  "n41011011007": "1",
-  "n41011015009": "1",
-  "n41011016010": "1",
-  "n41011027009": "1",
-  "n41012035009": "1",
-  "n41013001006": "1",
-  "n41013003011": "1",
-  "n41014049008": "1",
-  "n41016008045": "3",
-  "n42002027008": "1",
-  "n42002037012": "1",
-  "n42002046010": "1",
-  "n42004009012": "1",
-  "n42018010006": "1",
-  "n42019045005": "1",
-  "n43007014010": "1",
-  "n43008002007": "1",
-  "n44003001008": "1",
-  "n44003002031": "1",
-  "n44003003010": "1",
-  "n44003008012": "1",
-  "n44005021009": "1",
-  "n44019027019": "2",
-  "n44021026016": "1",
-  "n44021028030": "1",
-  "n44021029017": "1",
-  "n44024006004": "1",
-  "n44025008014": "1"
- },
- "unresolved": []
+ "assignments": {},
+ "unresolved": [],
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n40021012006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n40021023006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n41011011007": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n41011015009": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n42002027008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n42018010006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n42019045005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n43007014010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n43008002007": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44003001008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44003002031": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44003003010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44003008012": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44005021009": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44019027019": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44021026016": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44021028030": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44021029017": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44024006004": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44025008014": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n41011016010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n41013001006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n41013003011": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n42002037012": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n42004009012": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n41011027009": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n41012035009": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n41014049008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n42002046010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n41016008045": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  }
+ }
 }

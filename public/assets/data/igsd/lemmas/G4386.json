@@ -46,14 +46,55 @@
   "n43006062012": "1",
   "n43007050009": "1",
   "n43009008009": "1",
-  "n47001015006": "2",
-  "n48004013011": "2",
   "n54001013002": "1",
   "n58004006010": "1",
-  "n58007027010": "2",
   "n58010032004": "1",
   "n60001014007": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（以前／まず）による。"
+ "layer_notes": "語義区分は用法（以前／まず）による。",
+ "assignment_sources": {
+  "n43006062012": "single",
+  "n43007050009": "single",
+  "n43009008009": "single",
+  "n54001013002": "single",
+  "n58004006010": "single",
+  "n58010032004": "single",
+  "n60001014007": "single"
+ },
+ "multi_assignments": {
+  "n47001015006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "single",
+   "division": 0,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n48004013011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "single",
+   "division": 0,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n58007027010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "single",
+   "division": 0,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
 }

@@ -4904,7 +4904,7 @@ async function _revRender(seq){
         h.appendChild(lb);h.appendChild(meta);wrap.appendChild(h);
         for(const s of g.senses){
             const sec=document.createElement('div');sec.className='rev-sense';
-            sec.innerHTML=`<div class="rev-sense-h">${_escH(s.label)}${s.quals.length?`<span class="rev-sense-q">${_escH(s.quals.join('；'))}</span>`:''}<span class="igsd-sense-count">${_tp('search.count.hits','{n}件',s.count,{n:s.count.toLocaleString()})}</span></div>`
+            sec.innerHTML=`<div class="rev-sense-h">${_escH(s.label)}${s.quals.length?`<span class="rev-sense-q">${_escH(s.quals.join('；'))}</span>`:''}<span class="igsd-sense-count">${_tp('search.count.hits','{n}件',s.count,{n:s.count.toLocaleString(undefined,{maximumFractionDigits:2})})}</span></div>`
                 +(s.def?`<div class="rev-sense-def">${_escH(s.def)}</div>`:'');
             const ob=document.createElement('button');ob.type='button';ob.className='rev-sense-open';
             ob.textContent=_tf('search.dict.openWord','語のページを見る ›');
@@ -6645,14 +6645,22 @@ function _igsdSourceText(data){
 function _igsdRenderPage(page,entry,data,giMap,group,query,word2,words,close){
     // 割り当て（globalIdx→"Strong:senseId"）で、検索ツールが既に保持している用例を語義別に振り分ける。
     // 値の Strong が開いている語と一致する場合だけ採用する。
+    // 複数割り振り（NTSDB 0.5.0）の値 "Strong:1|2" は候補の集合：候補のどの語義からも引けるよう、各候補の語義に入れる
+    // （どれか1つに決めない）。候補として入った件数は語義ごとに数え、注記で示す。
     const bySense=new Map(entry.senses.map(s=>[String(s.id),[]]));
+    const candBySense=new Map();
     let unassigned=0;
     const hits=[...group.hits].sort((a,b)=>a.anchorIdx-b.anchorIdx);
     for(const h of hits){
         const v=giMap[String(h.anchorIdx)];
         const sep=typeof v==='string'?v.indexOf(':'):-1;
-        const sid=sep>0&&v.slice(0,sep)===entry.strong?v.slice(sep+1):undefined;
-        if(sid!==undefined&&bySense.has(sid))bySense.get(sid).push(h);
+        const sids=sep>0&&v.slice(0,sep)===entry.strong?v.slice(sep+1).split('|'):null;
+        if(sids&&sids.every(x=>bySense.has(x))){
+            for(const x of sids){
+                bySense.get(x).push(h);
+                if(sids.length>1)candBySense.set(x,(candBySense.get(x)||0)+1);
+            }
+        }
         else unassigned++;
     }
     let filterBook=null;
@@ -6722,8 +6730,11 @@ function _igsdRenderPage(page,entry,data,giMap,group,query,word2,words,close){
             const sec=document.createElement('div');sec.className='igsd-sense';
             const _ds=defs.get(String(s.id))||{};
             const def=(_svMode()&&_ds.def_sv)||(_enMode()&&_ds.def_en)||(_esMode()&&_ds.def_es)||_ds.def||'';
-            sec.innerHTML=`<div class="igsd-sense-h">${_escH((_svMode()&&s.label_sv)||(_enMode()&&s.label_en)||(_esMode()&&s.label_es)||s.label)}<span class="igsd-sense-count">${_tp('search.count.hits','{n}件',Number(s.count),{n:Number(s.count).toLocaleString()})}</span></div>
+            /* count は按分（候補の1件を候補数で割って配る）で小数になり得る。表示は小数2桁まで */
+            const _nCand=candBySense.get(String(s.id))||0;
+            sec.innerHTML=`<div class="igsd-sense-h">${_escH((_svMode()&&s.label_sv)||(_enMode()&&s.label_en)||(_esMode()&&s.label_es)||s.label)}<span class="igsd-sense-count">${_tp('search.count.hits','{n}件',Number(s.count),{n:Number(s.count).toLocaleString(undefined,{maximumFractionDigits:2})})}</span></div>
                 ${def?`<div class="igsd-sense-def">${_escH(def)}</div>`:''}
+                ${_nCand?`<div class="igsd-sense-attest igsd-sense-cand">${_escH(_tp('search.word.candidates','この語義の用例のうち {n} 件は、複数の語義の候補です（確定した語義ではありません。件数は候補の数で割って数えています）。',_nCand,{n:_nCand.toLocaleString()}))}</div>`:''}
                 ${_ds.layers?`<div class="igsd-sense-attest">${_escH(_igsdAttestText(_ds.layers))}</div>`:''}`;
             const wrap=document.createElement('div');sec.appendChild(wrap);
             if(list.length===0){

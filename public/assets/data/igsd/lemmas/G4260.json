@@ -42,13 +42,70 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n40004021002": "2",
-  "n41001019002": "2",
-  "n42001007013": "1",
-  "n42001018019": "1",
-  "n42002036011": "1"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（年を重ねる／先へ進む）による。"
+ "layer_notes": "語義区分は用法（年を重ねる／先へ進む）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n40004021002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n41001019002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42001007013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42001018019": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42002036011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 2
+  }
+ }
 }

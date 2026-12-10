@@ -44,10 +44,34 @@
  "idioms": [],
  "assignments": {
   "n44002022011": "1",
-  "n44025007019": "1",
-  "n46004009009": "2",
-  "n53002004019": "2"
+  "n44025007019": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（証明する／公に示す）による。"
+ "layer_notes": "語義区分は用法（証明する／公に示す）による。",
+ "assignment_sources": {
+  "n44002022011": "cite:1",
+  "n44025007019": "cite:1"
+ },
+ "multi_assignments": {
+  "n46004009009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n53002004019": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  }
+ }
 }

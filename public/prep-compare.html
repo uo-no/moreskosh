@@ -282,6 +282,10 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-dom-ot { color: var(--text-sub); }
 .cmp-dom-credit { margin: var(--space-sm) 0 0; padding: var(--space-xs) var(--space-sm); border-top: 1px solid var(--border-soft); font-size: var(--text-caption); line-height: 1.6; color: var(--text-sub); }
 .cmp-badge.is-fb { background: var(--bg-inset); color: var(--text-sub); }
+/* 複数割り振り（NTSDB 0.5.0）：候補の語義。確定の緑の塗りと見分けるため、輪郭だけのバッジにする（構文候補の「候補」タグと同じ形） */
+.cmp-badge.is-cand { background: transparent; border: 1px solid var(--accent); }
+.cmp-sense-note { margin: 0 0 var(--space-xs); color: var(--text-sub); }
+.cmp-sense-c + .cmp-sense-c { margin-top: var(--space-xs); }
 .cmp-sense-l { font-size: var(--text-body); }
 .cmp-sense-d { margin: var(--space-xs) 0 0; line-height: 1.7; }
 .cmp-fb { color: var(--text-sub); display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }

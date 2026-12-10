@@ -43,19 +43,71 @@
  ],
  "idioms": [],
  "assignments": {
-  "n42005031012": "1",
-  "n42007010011": "1",
-  "n42015027020": "1",
   "n54001010011": "2",
   "n54006003007": "2",
   "n55001013003": "2",
   "n55004003006": "2",
   "n56001009017": "2",
-  "n56001013013": "2",
   "n56002001007": "2",
-  "n56002002006": "2",
-  "n64001002008": "1"
+  "n56001013013": "2",
+  "n56002002006": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（健康／健全な教え）による。教父の用例は無い。"
+ "layer_notes": "語義区分は用法（健康／健全な教え）による。教父の用例は無い。",
+ "assignment_sources": {
+  "n54001010011": "gloss",
+  "n54006003007": "gloss",
+  "n55001013003": "gloss",
+  "n55004003006": "gloss",
+  "n56001009017": "cite:1",
+  "n56002001007": "cite:1",
+  "n56001013013": "cite:1",
+  "n56002002006": "cite:1"
+ },
+ "multi_assignments": {
+  "n42005031012": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n64001002008": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n42007010011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n42015027020": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  }
+ }
 }

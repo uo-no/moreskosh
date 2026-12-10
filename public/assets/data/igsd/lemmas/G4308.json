@@ -44,10 +44,34 @@
  "idioms": [],
  "assignments": {
   "n44002025006": "1",
-  "n44002031001": "2",
-  "n44021029003": "1",
-  "n48003008001": "2"
+  "n44021029003": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（前に見る／予見する）による。"
+ "layer_notes": "語義区分は用法（前に見る／予見する）による。",
+ "assignment_sources": {
+  "n44002025006": "cite:1",
+  "n44021029003": "cite:1"
+ },
+ "multi_assignments": {
+  "n44002031001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n48003008001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  }
+ }
 }

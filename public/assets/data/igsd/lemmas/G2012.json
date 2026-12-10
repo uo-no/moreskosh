@@ -48,5 +48,11 @@
   "n48004002003": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（後見人／管理人）による。"
+ "layer_notes": "語義区分は用法（後見人／管理人）による。",
+ "assignment_sources": {
+  "n40020008010": "cite:1",
+  "n42008003005": "cite:1",
+  "n48004002003": "cite:1"
+ },
+ "multi_assignments": {}
 }

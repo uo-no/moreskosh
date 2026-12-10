@@ -42,11 +42,34 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n47002005013": "2",
-  "n52002009017": "1",
-  "n53003008019": "1"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "LXX・教父の用例なし。語義区分は用法（重荷になる／コリント第二2:5）による。コリント第二2:5 は決定しない。"
+ "layer_notes": "LXX・教父の用例なし。語義区分は用法（重荷になる／コリント第二2:5）による。コリント第二2:5 は決定しない。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n47002005013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n52002009017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n53003008019": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  }
+ }
 }

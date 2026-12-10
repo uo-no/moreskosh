@@ -47,5 +47,10 @@
   "n44024005006": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（疫病／厄介者）による。"
+ "layer_notes": "語義区分は用法（疫病／厄介者）による。",
+ "assignment_sources": {
+  "n42021011009": "cite:1",
+  "n44024005006": "cite:1"
+ },
+ "multi_assignments": {}
 }

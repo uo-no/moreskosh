@@ -45,9 +45,25 @@
  "assignments": {
   "n40006024017": "1",
   "n42016013018": "1",
-  "n52005014011": "2",
   "n56001009001": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（しっかり保つ／助ける）による。"
+ "layer_notes": "語義区分は用法（しっかり保つ／助ける）による。",
+ "assignment_sources": {
+  "n40006024017": "cite:2",
+  "n42016013018": "cite:2",
+  "n56001009001": "cite:1"
+ },
+ "multi_assignments": {
+  "n52005014011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  }
+ }
 }
