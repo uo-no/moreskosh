@@ -418,18 +418,24 @@
      枠の中の組版・ページ数は変えない。iOS 以外（Chromium・Firefox）は従来の HTML のまま */
   const forPrint = (html) => (isIOS ? S.forIOSPrint(html) : html);
   /* #485：iOS の別ウィンドウ印刷の文書には、印刷後にタブを閉じる案内（画面表示だけ・閉じるボタン付き）と afterprint での自動クローズを足す。Firefox は従来のまま */
-  const forWindow = (html) => (isIOS ? S.withCloseNote(S.forIOSPrint(html)) : html);
+  const forWindow = (html, auto) => (isIOS ? S.withCloseNote(S.forIOSPrint(html), auto) : html);
   /* #630：html を渡すとその HTML を、省略すると現在のプレビュー（currentHtml）を載せる。pre は、タップの直後に先に開いておいた空のウィンドウ。
      onFail は、印刷画面を出せなかったとき（print() の例外）に呼ぶ。枠を戻すために使う */
   function printInWindow(html, pre, onFail) {
     const src = html || currentHtml;
     const w = pre || (src ? window.open('', '_blank') : null);
+    /* #631：iOS の部分印刷（先に開いたウィンドウ）は、印刷用ドキュメント自身が print() を呼ぶ。親側は呼ばず、失敗の知らせだけ受ける */
+    const selfPrint = !!(pre && isIOS);
     if (!src || !w) { if (w) { try { w.close(); } catch (_) { /* noop */ } } return false; }
     try {
       w.document.open();
-      w.document.write(forWindow(src));
+      w.document.write(forWindow(src, selfPrint));
       w.document.close();
     } catch (_) { try { w.close(); } catch (__) { /* noop */ } return false; }
+    if (selfPrint) {
+      if (onFail) window.addEventListener('message', (ev) => { if (ev.source === w && ev.data && ev.data.pdfPrintFailed) onFail(); }, { once: false });
+      return true;
+    }
     const go = async () => {
       /* フォントの読み込みが終わらないと print() まで進めないので、待つのは最長1.5秒（#630） */
       try { await Promise.race([w.document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (_) { /* noop */ }
