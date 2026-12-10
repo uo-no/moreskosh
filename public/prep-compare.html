@@ -113,11 +113,13 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-vh { flex: 0 0 auto; min-width: 1.8em; font: inherit; font-size: var(--text-caption); color: var(--text-sub); background: none; border: none; border-radius: var(--radius-s); padding: 2px; cursor: pointer; text-align: right; }
 .cmp-vh:hover { color: var(--accent-dark); }
 .cmp-vh.cmp-vsel { color: var(--accent-dark); font-weight: var(--weight-bold); background: var(--accent-light); }
+/* #616：「1節を選ぶ」の押下状態（選択中の節）は枠でもはっきり示す */
+.cmp-vh[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent); }
 /* GreekTextRenderer の節番号（.v-num）は使わない（節見出しはこの画面の .cmp-vh） */
 .cmp-gk .v-num { display: none; }
 .cmp-gk .jp-section, .cmp-gk .jp-text { margin: 0; padding: 0; font: inherit; line-height: inherit; }
 .cmp-gk { font-family: var(--font-greek); font-size: var(--cmp-gk, var(--text-body-lg)); line-height: 1.9; }
-.cmp-tr { font-family: var(--font-prose); font-size: var(--cmp-tr, var(--text-body)); line-height: 1.8; margin-top: var(--space-xs); padding: 0 var(--space-xs); border-radius: var(--radius-s); cursor: pointer; }
+.cmp-tr { font-family: var(--font-prose); font-size: var(--cmp-tr, var(--text-body)); line-height: 1.8; margin-top: var(--space-xs); padding: 0 var(--space-xs); border-radius: var(--radius-s); cursor: default; }   /* #616：訳文の箱はクリック不可の見た目 */
 .cmp-tr.cmp-vsel { background: var(--highlight-light); }
 .cmp-tr-tag { font-family: var(--font-ui); font-size: var(--text-hint, var(--text-caption)); color: var(--text-sub); margin-right: var(--space-xs); }
 .cmp-wo-row { margin-top: var(--space-xs); }
@@ -151,6 +153,18 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-card-b { display: none; padding: 0 var(--space-sm) var(--space-sm); font-size: var(--text-caption); }
 .cmp-card.is-open .cmp-card-b { display: block; }
 .cmp-card.cmp-sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+/* #616：語を押して開いた直後の一瞬の点滅（既存の緑枠の範囲内） */
+.cmp-card.cmp-flash { animation: cmp-flash 0.9s ease-out; }
+@keyframes cmp-flash { 0%, 50% { box-shadow: 0 0 0 3px var(--accent); } 25%, 100% { box-shadow: 0 0 0 1px var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .cmp-card.cmp-flash { animation: none; } }
+/* #616：辞書の面の上部（スクロールしない帯）：開いている語の見出しと「× 閉じる」 */
+.cmp-wsel { display: flex; align-items: baseline; gap: var(--space-sm); padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--accent-mid); background: var(--accent-light); }
+.cmp-wsel[hidden] { display: none; }
+.cmp-wsel-v { font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-wsel-gk { font-family: var(--font-greek, var(--font-prose)); font-size: var(--text-body-lg); color: var(--accent-dark); font-weight: var(--weight-semibold); }
+.cmp-wsel-l { font-family: var(--font-greek, var(--font-prose)); font-size: var(--text-caption); color: var(--text-sub); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-wsel-x { margin-left: auto; flex: 0 0 auto; font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 28px; cursor: pointer; }
+.cmp-wsel-x:hover { border-color: var(--accent); }
 .cmp-card-m { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-sm); margin: 0 0 var(--space-xs); color: var(--text-sub); }
 .cmp-card-m dt { font-weight: var(--weight-medium); }
 .cmp-card-m dd { margin: 0; color: var(--text-main); }

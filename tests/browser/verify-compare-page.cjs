@@ -538,7 +538,8 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     check('#548 ROM 1:1 の語義の著者別件数が sense-by-author.json と一致（δοῦλος を含む、9著者、パウロを強調）', cards.length === v1Assigned && !bad.length && doulos && doulos.rows.length === 9, `カード=${cards.length} 不一致=${bad.join(',') || 'なし'} δοῦλος=${doulos ? JSON.stringify(doulos.rows.filter((r) => r[1])) : 'なし'}`);
     /* 選択連動：別の節の語を押すと著者の面がその節に差し替わり、該当カードが選択状態に */
     const t5 = toks.find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
-    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t5.tokenId)}"]`); await settle(page);
+    /* #616：本文の語を押すとインスペクタは語タブに移るので、分布の選択連動は選択そのもの（分布のカードの見出し・節番号と同じ経路）で確かめる */
+    await page.evaluate((v) => window.__compare.selectToken(v), t5.verseId); await settle(page);
     const s5 = await page.evaluate(() => ({ ref: document.querySelector('.cmp-author-h').textContent, sel: [...document.querySelectorAll('.cmp-acard.cmp-sel')].map((c) => c.dataset.vid) }));
     check('#548 本文の語の選択に連動（節の差し替え・該当カードの選択）', /1:5（/.test(s5.ref) && s5.sel.join() === t5.verseId, JSON.stringify(s5));
     check('#548 エラーなし', !page.errors.length, page.errors.join(' | '));
@@ -616,7 +617,8 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     const doulos = rows.find((r) => r.vid === v1.find((t) => t.lemma === 'δοῦλος').verseId);
     check('#549 ROM 1:1 の割り当て済みの語ごとに1行、上位8件の相手・件数・見出し語・語義ラベルが cooccurrence.json／index.json と一致（δοῦλος を含む）', rows.length === v1Assigned.length && !bad.length && doulos && doulos.pairs.length === 8, `行=${rows.length} 不一致=${bad.join(',') || 'なし'} δοῦλος=${doulos ? doulos.pairs.map((p) => p[2] + ' ' + p[1]).join('・') : 'なし'}`);
     const t5 = toks.find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
-    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t5.tokenId)}"]`); await settle(page);
+    /* #616：本文の語を押すとインスペクタは語タブに移るので、分布の選択連動は選択そのもの（分布のカードの見出し・節番号と同じ経路）で確かめる */
+    await page.evaluate((v) => window.__compare.selectToken(v), t5.verseId); await settle(page);
     const s5 = await page.evaluate(() => ({ ref: document.querySelector('.cmp-cooc-h').textContent, sel: [...document.querySelectorAll('.cmp-ccard.cmp-sel')].map((c) => c.dataset.vid) }));
     check('#549 本文の語の選択に連動（節の差し替え・該当行の選択）', s5.ref.includes('1:5') && s5.sel.join() === t5.verseId, JSON.stringify(s5));
     check('#549 エラーなし', !page.errors.length, page.errors.join(' | '));
@@ -691,9 +693,10 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t3.tokenId)}"]`); await page.waitForTimeout(200);
     const hl = await page.evaluate(() => ({ v: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-mine-t.cmp-vsel')].map((el) => el.dataset.v), sel: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-mine-t .cmp-sel').length }));
     check('#550 連動は節の粒度（3節の語を押すと取り込んだ訳の3節が目立つ。語の粒度のハイライトなし）', hl.v.length === 1 && hl.v[0] === '3' && hl.sel === 0, JSON.stringify(hl));
-    await page.click('.cmp-pane[data-unit="text"] .cmp-mine-t[data-v="5"]'); await page.waitForTimeout(200);
+    /* #616：訳文の箱はクリックしても選択を変えない。節を選ぶのは節番号のボタン */
+    await page.click('.cmp-pane[data-unit="text"] .cmp-vh[data-v="5"]'); await page.waitForTimeout(200);
     const hl5 = await page.evaluate(() => ({ v: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-tr.cmp-vsel')].map((el) => el.dataset.v), d: document.querySelector('.cmp-pane[data-unit="dict"] .cmp-dict-ref').textContent }));
-    check('#550 取り込んだ訳の節を押すと同じ節の行が目立ち、辞書もその節になる', hl5.v.length === 3 && hl5.v.every((v) => v === '5') && /1:5$/.test(hl5.d), JSON.stringify(hl5));
+    check('#550 節番号（5）を押すと取り込んだ訳の同じ節の行が目立ち、辞書もその節になる（#616：訳文の箱は押しても何もしない）', hl5.v.length === 3 && hl5.v.every((v) => v === '5') && /1:5$/.test(hl5.d), JSON.stringify(hl5));
     check('#550 貼った本文はネットワークに送られない（localStorage のみ）', !posted.length && !!st['ROM.1'] && Object.keys(st['ROM.1'].entries[0].verses).length === 6 && st['ROM.1'].entries[0].label === '自分の訳文', posted.join(' '));
     check('#550 エラーなし', !page.errors.length, page.errors.join(' | '));
     /* 再読み込みで復元（材料に入ったまま、本文の面に出る） */
@@ -772,7 +775,7 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     const hl2 = await page.evaluate((M) => ({ m: [...document.querySelectorAll(`${M} .cmp-tr.cmp-vsel`)].map((el) => el.dataset.v + el.dataset.label), t: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-tr.cmp-vsel')].map((el) => el.dataset.v) }), MINE);
     await page.click(`${MINE} .cmp-mine-t[data-label="新共同訳"][data-v="4"]`); await page.waitForTimeout(200);
     const hl4 = await page.evaluate((M) => [...document.querySelectorAll(`${M} .cmp-tr.cmp-vsel`)].map((el) => el.dataset.v + el.dataset.label), MINE);
-    check('#561 節番号を押すと節ブロックの全行が目立ち、他の面も連動。ブロック内の行を押しても同じ', JSON.stringify(hl2.m) === '["2新改訳2017","2新共同訳"]' && hl2.t.length && hl2.t.every((v) => v === '2') && JSON.stringify(hl4) === '["4新改訳2017","4新共同訳"]', JSON.stringify([hl2, hl4]));
+    check('#561 節番号を押すと節ブロックの全行が目立ち、他の面も連動。ブロック内の行を押しても選択は変わらない（#616：訳文の箱はクリック不可）', JSON.stringify(hl2.m) === '["2新改訳2017","2新共同訳"]' && hl2.t.length && hl2.t.every((v) => v === '2') && JSON.stringify(hl4) === '["2新改訳2017","2新共同訳"]', JSON.stringify([hl2, hl4]));
     /* 同じ訳名の貼り直しは、その訳の範囲の節だけを置き換える（範囲外の保存分・他の訳はそのまま） */
     await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('compare_texts_v2')); d['LUK.2'].entries[1].verses['8'] = '乙八（試しの訳）'; localStorage.setItem('compare_texts_v2', JSON.stringify(d)); });
     await page.click(`${MINE} .cmp-mine-set li[data-label="新共同訳"] [data-mine="edit"]`);
@@ -1028,7 +1031,8 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
         `不備=${ppBadUi.join(',') || 'なし'}／ἀφορίζω：${af && af.pp ? af.pp.map((r) => r.join(' ')).join('・') : 'なし'}（${af ? af.ppHead : ''}）`);
     }
     const t5 = toks.find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
-    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t5.tokenId)}"]`); await settle(page);
+    /* #616：本文の語を押すとインスペクタは語タブに移るので、分布の選択連動は選択そのもの（分布のカードの見出し・節番号と同じ経路）で確かめる */
+    await page.evaluate((v) => window.__compare.selectToken(v), t5.verseId); await settle(page);
     const s5 = await page.evaluate(() => ({ ref: document.querySelector('.cmp-syn-h').textContent, sel: [...document.querySelectorAll('.cmp-scard.cmp-sel')].map((c) => c.dataset.vid) }));
     check('#551 本文の語の選択に連動（節の差し替え・該当カードの選択）', s5.ref.includes('1:5') && s5.sel.join() === t5.verseId, JSON.stringify(s5));
     check('#551 エラーなし', !page.errors.length, page.errors.join(' | '));
@@ -1192,7 +1196,8 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     /* 選択連動：範囲 ROM.1.1-7 で 5節の語を押すと、その節に差し替わり該当カードが選択される */
     await page.goto(base + '/prep/compare?ref=ROM.1.1-7'); await settle(page);
     const t5 = readJson('bible_data/nt/ROM/1.json').find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
-    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t5.tokenId)}"]`); await settle(page);
+    /* #616：本文の語を押すとインスペクタは語タブに移るので、分布の選択連動は選択そのもの（分布のカードの見出し・節番号と同じ経路）で確かめる */
+    await page.evaluate((v) => window.__compare.selectToken(v), t5.verseId); await settle(page);
     const s5 = await page.evaluate(() => ({ ref: document.querySelector('.cmp-pane[data-unit="domains"] .cmp-dict-ref').textContent, sel: [...document.querySelectorAll('.cmp-pane[data-unit="domains"] .cmp-dcard.cmp-sel')].map((c) => c.dataset.vid), credit: !!document.querySelector('.cmp-pane[data-unit="domains"] .cmp-dom-credit') }));
     check('#557 本文の語の選択に連動（節の差し替え・該当カードの選択）、差し替え後も出典表示あり', s5.ref.includes('1:5') && s5.sel.join() === t5.verseId && s5.credit, JSON.stringify(s5));
     check('#557 エラーなし', !page.errors.length, page.errors.join(' | '));
@@ -1438,9 +1443,13 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
         ['拡張で取った訳:（未入力）', '新改訳2017:（未入力）'],
       ];
       check('565 並列表示に受け取った訳の行が出て、メモは「自分の訳文」のその節のブロックの中、訳の行の下に出る（範囲外の9節のメモは出ない）', JSON.stringify(r.rows) === JSON.stringify(want) && r.memoTitle === '拡張機能のメモ（対応表示・yv:1819）' && /受け取った時点/.test(r.note), JSON.stringify(r.rows));
+      /* #616：メモの行も訳文の箱と同じくクリック不可（押しても選択を変えない）。節の連動は節番号のボタンで */
+      const sv0 = await page.evaluate(() => window.__compare.state.selVerse);
       await page.click(`${MINE} .cmp-mine-memo[data-v="4"]`); await page.waitForTimeout(200);
+      const sv1 = await page.evaluate(() => window.__compare.state.selVerse);
+      await page.click(`${MINE} .cmp-vh[data-v="4"]`); await page.waitForTimeout(200);
       const hl = await page.evaluate((M) => [...document.querySelectorAll(`${M} .cmp-tr.cmp-vsel`)].map((el) => el.dataset.v), MINE);
-      check('565 メモの行を押しても、その節が選ばれ節ブロック全体が目立つ（節の連動）', hl.length === 3 && hl.every((v) => v === '4'), JSON.stringify(hl));
+      check('565 メモの行を押しても選択は変わらず（#616）、節番号を押すとメモを含む節ブロック全体が目立つ（節の連動）', sv1 === sv0 && hl.length === 3 && hl.every((v) => v === '4'), JSON.stringify({ sv0, sv1, hl }));
       await page.reload();
       /* #603：受け取った訳名は本文の材料に入るので、開き直すと本文の面にメモの行が出る */
       await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="text"] .cmp-mine-memo'), null, { timeout: 20000 });

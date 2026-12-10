@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+/**
+ * verify-prep-word-tab.cjs — /prep/compare の単語クリックで語タブを自動表示し、閉じ方を明示する（キュー #616・UIUX-3）のブラウザ検証
+ *
+ * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium（PC 幅・ログイン中）で確かめる。
+ * 番号は #616 の受け入れ条件に対応する。
+ *   AC1. ROM 1:1 の Παῦλος をクリック → 語タブで該当行が画面内に見え、展開している（分布・集めたものタブ・インスペクタを閉じた状態からも）。
+ *        節の後ろの語（θεοῦ）でも該当行まで送られる。開いた直後に枠が一瞬点滅する
+ *   AC2. 左下の構造面（文の構造で読む）の日本語の語をクリックしても同じ連動が起きる
+ *   AC3. 上部の語の見出し（スクロールしない帯）の「× 閉じる」で閉じられ、本文の選択枠も消える
+ *   AC4. 訳文の箱をクリックしても選択が消える等の副作用がない（見た目もクリック不可）
+ *   仕様3. 「1節を選ぶ」数字ボタンは押下状態が見え、辞書の見出しの節が連動する
+ *
+ * 実行：node tests/browser/verify-prep-word-tab.cjs  （SHOTS=<dir> でスクリーンショットを保存）
+ */
+'use strict';
+const path = require('path');
+const { chromium } = require('playwright');
+const { signInBrowser } = require('./lib/account-session.cjs');
+const { serve } = require('./lib/pdf-static-server.cjs');
+
+const SHOTS = process.env.SHOTS || '';
+const results = [];
+const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
+const PC = { width: 1400, height: 900 };
+const INSP = '.cmp-pane[data-insp="1"]';
+
+(async () => {
+  const srv = await serve();
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const browser = signInBrowser(await chromium.launch());
+
+  async function open(url, conf) {
+    const ctx = await browser.newContext({ viewport: PC });
+    if (conf) await ctx.addInitScript((c) => { if (!sessionStorage.getItem('__seeded')) { localStorage.setItem('compare_config_v1', c); sessionStorage.setItem('__seeded', '1'); } }, JSON.stringify(Object.assign({ uiv: 615 }, conf)));
+    const page = await ctx.newPage();
+    page.errors = [];
+    page.on('pageerror', (e) => page.errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') page.errors.push(m.text()); });
+    await page.goto(base + url);
+    await settle(page);
+    return { ctx, page };
+  }
+  const settle = (page) => page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 }).then(() => page.waitForTimeout(350));
+  const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
+  /* 語タブで、その語の行が展開して面の見える範囲にあるか */
+  const cardState = (page, vid) => page.evaluate(([sel, v]) => {
+    const p = document.querySelector(sel);
+    if (!p) return { insp: false };
+    const body = p.querySelector('.cmp-body');
+    const card = body.querySelector(`.cmp-card[data-vid="${CSS.escape(v)}"]`);
+    const br = body.getBoundingClientRect();
+    const cr = card ? card.getBoundingClientRect() : null;
+    return {
+      insp: true, unit: p.dataset.unit, tab: (p.querySelector('.cmp-itab.on') || {}).dataset?.itab,
+      open: !!card && card.classList.contains('is-open'),
+      inView: !!cr && cr.top >= br.top - 1 && cr.top < br.bottom - 20,
+      flash: !!card && card.classList.contains('cmp-flash'),
+      bar: (() => { const b = p.querySelector('.cmp-wsel'); return b && !b.hidden ? b.textContent : null; })(),
+    };
+  }, [INSP, vid]);
+  const tokOf = (page, verse, lemma) => page.evaluate(([v, l]) => {
+    const t = window.__compare.state.range.find((x) => Number(x.verse) === v && (!l || x.lemma === l));
+    return t ? { vid: t.verseId, tid: String(Number(t.tokenId)), text: t.text } : null;
+  }, [verse, lemma]);
+
+  /* ───── AC1 ───── */
+  {
+    const { ctx, page } = await open('/prep/compare?ref=ROM.1.1-7', { layout: '2h', panes: ['text', 'insp'], insp: { tab: 'dist', dist: 'syntax' } });
+    const paul = await tokOf(page, 1, 'Παῦλος');
+    await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${paul.tid}"]`);
+    await page.waitForTimeout(150);
+    const fl = await cardState(page, paul.vid);
+    await settle(page);
+    const a = await cardState(page, paul.vid);
+    check('AC1 ROM 1:1 Παῦλος：分布タブ表示中でも語タブに切り替わり、該当行が画面内で展開している', a.unit === 'dict' && a.tab === 'dict' && a.open && a.inView, JSON.stringify(a));
+    check('AC1 開いた直後に枠が一瞬点滅する（点滅は1秒以内に消える）', fl.flash || a.flash, JSON.stringify({ fl: fl.flash, a: a.flash }));
+    await page.waitForTimeout(1100);
+    check('AC1 点滅は残らない', !(await cardState(page, paul.vid)).flash);
+    await shot(page, 'ac1-paulos');
+    /* 該当行まで送られる：語タブを一番下までスクロールしておき、節の先頭の語（Παῦλος）を押し直すと上へ戻って見える。
+       続けて節の最後の語（θεοῦ）を押すと、その行まで送られる。（画面の大きさは変えない：リーダー部品の resize 処理を起こさないため） */
+    const theou = await page.evaluate(() => { const r = window.__compare.state.range.filter((x) => Number(x.verse) === 1); const t = r[r.length - 1]; return { vid: t.verseId, tid: String(Number(t.tokenId)) }; });
+    await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${theou.tid}"]`); await settle(page);
+    const b = await cardState(page, theou.vid);
+    const ov = await page.$eval(`${INSP} .cmp-body`, (x) => ({ over: x.scrollHeight > x.clientHeight + 50, top: x.scrollTop }));
+    check('AC1 節の最後の語（θεοῦ）：該当行まで送られて展開している', b.open && b.inView && ov.over, JSON.stringify(b) + ' ' + JSON.stringify(ov));
+    await page.$eval(`${INSP} .cmp-body`, (x) => { x.scrollTop = x.scrollHeight; });
+    await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${paul.tid}"]`); await settle(page);
+    const b2 = await cardState(page, paul.vid);
+    check('AC1 語タブを下までスクロールした後でも、押した語（Παῦλος）の行まで戻って展開している', b2.open && b2.inView, JSON.stringify(b2));
+    /* 集めたものタブからも */
+    await page.click(`${INSP} .cmp-itab[data-itab="collected"]`); await settle(page);
+    const v3 = await tokOf(page, 3);
+    await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${v3.tid}"]`); await settle(page);
+    const c = await cardState(page, v3.vid);
+    check('AC1 集めたものタブ表示中でも語タブに切り替わり、別の節（1:3）の該当行が展開する', c.tab === 'dict' && c.open && c.inView, JSON.stringify(c));
+    /* インスペクタを閉じた状態からも */
+    await page.click(`${INSP} .cmp-x`); await settle(page);
+    await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${paul.tid}"]`); await settle(page);
+    const d = await cardState(page, paul.vid);
+    check('AC1 インスペクタを閉じていても、語を押すと右に語タブが出て該当行が展開する', d.insp && d.tab === 'dict' && d.open && d.inView, JSON.stringify(d));
+    check('AC1 ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
+    await ctx.close();
+  }
+
+  /* ───── AC2：左下の構造面（文の構造で読む）の日本語の語 ───── */
+  {
+    const { ctx, page } = await open('/prep/compare?ref=ROM.1.1-7', { layout: 'L2R1', panes: ['text', 'insp', 'da'], insp: { tab: 'dist', dist: 'author' } });
+    const da = '.cmp-pane[data-idx="2"]';
+    const unit = await page.$eval(da, (p) => p.dataset.unit);
+    /* 構造面の日本語の語（ギリシャ語の語形ではなく日本語の読みを持つ語の要素）。1:1 以外の節の語を選ぶ */
+    const pick = await page.evaluate((sel) => {
+      const els = [...document.querySelectorAll(`${sel} [data-token-id]`)].filter((el) => /[぀-ヿ一-鿿]/.test(el.textContent) && !/[Ͱ-Ͽἀ-῿]/.test(el.textContent));
+      const st = window.__compare.state;
+      const el = els.find((e) => { const t = st.byTid.get(String(Number(e.dataset.tokenId))); return t && Number(t.verse) === 2; }) || els[0];
+      if (!el) return null;
+      el.setAttribute('data-pick', '1');
+      const t = st.byTid.get(String(Number(el.dataset.tokenId)));
+      return { vid: t.verseId, text: el.textContent.trim(), verse: t.verse };
+    }, da);
+    check('AC2 左下の面は文の構造で読む', unit === 'da' && !!pick, JSON.stringify({ unit, pick }));
+    if (pick) {
+      await page.click(`${da} [data-pick="1"]`); await settle(page);
+      const a = await cardState(page, pick.vid);
+      const frame = await page.evaluate((v) => document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-sel, .cmp-pane[data-idx="2"] .cmp-sel').length, pick.vid);
+      check(`AC2 構造面の日本語の語「${pick.text}」（${pick.verse}節）→ 語タブで該当行が画面内で展開し、本文・構造面に選択枠`, a.tab === 'dict' && a.open && a.inView && frame >= 2, JSON.stringify(a) + ' 枠=' + frame);
+      await shot(page, 'ac2-da-word');
+    }
+    check('AC2 ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
+    await ctx.close();
+  }
+
+  /* ───── AC3・AC4・仕様3 ───── */
+  {
+    const { ctx, page } = await open('/prep/compare?ref=ROM.1.1-7');
+    const t = await tokOf(page, 2);
+    check('AC3 何も選んでいないときは語の見出しの帯を出さない', (await cardState(page, t.vid)).bar === null);
+    await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${t.tid}"]`); await settle(page);
+    const a = await cardState(page, t.vid);
+    check('AC3 開いた語の見出し（節・語形・見出し語）と「× 閉じる」が上部の帯に出る', a.open && a.bar && a.bar.includes('1:2') && a.bar.includes(t.text) && a.bar.includes('× 閉じる'), JSON.stringify(a));
+    /* 帯はスクロールしない：語タブの本文を下まで送っても見えている */
+    await page.$eval(`${INSP} .cmp-body`, (b) => { b.scrollTop = b.scrollHeight; });
+    const vis = await page.evaluate((sel) => { const p = document.querySelector(sel); const bar = p.querySelector('.cmp-wsel').getBoundingClientRect(); const pr = p.getBoundingClientRect(); return bar.top >= pr.top && bar.bottom <= pr.bottom && bar.height > 0; }, INSP);
+    check('AC3 語の見出しの帯は、語タブをスクロールしても上部に見えている（sticky）', vis);
+    /* AC4：訳文の箱をクリックしても選択は変わらない */
+    const before = await page.evaluate(() => ({ vid: window.__compare.state.selVid, v: window.__compare.state.selVerse, n: document.querySelectorAll('.cmp-sel').length }));
+    const cur = await page.$eval('.cmp-pane[data-idx="0"] .cmp-tr[data-v="5"]', (el) => getComputedStyle(el).cursor);
+    await page.click('.cmp-pane[data-idx="0"] .cmp-tr[data-v="5"]'); await settle(page);
+    const after = await page.evaluate(() => ({ vid: window.__compare.state.selVid, v: window.__compare.state.selVerse, n: document.querySelectorAll('.cmp-sel').length }));
+    check('AC4 訳文の箱（1:5）をクリックしても選択・選択枠・節は変わらない', JSON.stringify(before) === JSON.stringify(after) && after.vid === t.vid, JSON.stringify({ before, after }));
+    check('AC4 訳文の箱はクリック不可の見た目（カーソルが指にならない）', cur !== 'pointer', cur);
+    await shot(page, 'ac3-bar');
+    /* AC3：× 閉じる */
+    await page.click(`${INSP} .cmp-wsel-x`); await settle(page);
+    const c = await page.evaluate(() => ({ vid: window.__compare.state.selVid, sel: document.querySelectorAll('#cmp-main .cmp-sel').length, open: document.querySelectorAll('.cmp-card.is-open').length, bar: document.querySelector('.cmp-wsel').hidden }));
+    check('AC3 「× 閉じる」で閉じる：選択が外れ、本文側の枠・展開・帯が消える', c.vid === null && c.sel === 0 && c.open === 0 && c.bar, JSON.stringify(c));
+    /* 仕様3：「1節を選ぶ」数字ボタン */
+    await page.click('.cmp-pane[data-idx="0"] .cmp-vh[data-v="4"]'); await settle(page);
+    const v = await page.evaluate(() => ({
+      pressed: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vh[aria-pressed="true"]')].map((b) => b.dataset.v).join(),
+      shadow: getComputedStyle(document.querySelector('.cmp-pane[data-idx="0"] .cmp-vh[data-v="4"]')).boxShadow,
+      head: document.querySelector('.cmp-pane[data-insp="1"] .cmp-dict-ref').textContent,
+    }));
+    check('仕様3 「1節を選ぶ」（4）：押下状態が見え（その節だけ aria-pressed・枠）、辞書の見出しが 1:4 に連動', v.pressed === '4' && v.shadow !== 'none' && /1:4$/.test(v.head), JSON.stringify(v));
+    check('AC3/AC4 ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
+    await ctx.close();
+  }
+
+  await browser.close();
+  srv.close();
+  const fail = results.filter((r) => !r.ok).length;
+  console.log(`\n${results.length - fail}/${results.length} PASS`);
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
