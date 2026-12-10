@@ -824,7 +824,8 @@ function openSidebar() {
     if (panel && panel.classList.contains('open')) closeStudyPanel();
     document.getElementById('nav-sidebar').classList.add('open');
 }
-function closeSidebar()        { document.getElementById('nav-sidebar').classList.remove('open'); }
+/* #621：#nav-sidebar の無いページでもリサイズ経路（closeMobileSidebar）でエラーにしない。要素が無ければ何もしない */
+function closeSidebar()        { document.getElementById('nav-sidebar')?.classList.remove('open'); }
 function toggleSidebar()       { _isSidebarOpen() ? closeSidebar() : openSidebar(); }
 function toggleMobileSidebar() { toggleSidebar(); }
 function closeMobileSidebar()  { closeSidebar(); }
