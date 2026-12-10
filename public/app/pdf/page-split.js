@@ -426,8 +426,24 @@ body { width: ${IOS_SHEET_MM}mm !important; min-width: ${IOS_SHEET_MM}mm !import
      「印刷が終わったら、このタブを閉じてください」の一文と、window.close() を呼ぶ閉じるボタンを置く。
      一文は body の先頭に置く（末尾に置くと .pg:last-child が外れ、最後の枠の後に改ページが入るため）。スクリプトは head に置く。
      印刷では display: none なので、紙面・ページ数は変わらない。別ウィンドウ印刷（iOS）の文書にだけ使う */
+  /* #631：iOS で先に開いたウィンドウ（部分印刷）は、親側から print() を呼ぶと印刷シートが出ないことがあった。印刷用ドキュメント自身が、
+     自分の load と フォント待ち（最長1.5秒）と描画2フレームのあとに自分の print() を1回だけ呼ぶ。失敗したら opener へ pdfPrintFailed を送る（枠を戻すため） */
+  const AUTO_PRINT_SCRIPT = `<script>(function () {
+  var done = false;
+  function fire() {
+    if (done) return; done = true;
+    try { window.focus(); window.print(); } catch (e) { try { window.opener.postMessage({ pdfPrintFailed: 1 }, location.origin); } catch (_) { /* noop */ } }
+  }
+  function go() {
+    setTimeout(fire, 1500);
+    var f = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    f.then(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(fire, 100); }); }); }, fire);
+  }
+  if (document.readyState === 'complete') go(); else addEventListener('load', go);
+})();</script>
+`;
   const IOS_CLOSE_TEXT = '印刷が終わったら、このタブを閉じてください';
-  function withCloseNote(html) {
+  function withCloseNote(html, autoPrint) {
     if (typeof html !== 'string') return html;
     const h = html.lastIndexOf('</head>');
     const b = /<body[^>]*>/i.exec(html);
@@ -439,7 +455,7 @@ body { width: ${IOS_SHEET_MM}mm !important; min-width: ${IOS_SHEET_MM}mm !import
 @media print { .pdf-close { display: none !important; } }
 </style>
 <script>addEventListener('afterprint', function () { try { window.close(); } catch (e) { /* noop */ } });</script>
-`;
+${autoPrint ? AUTO_PRINT_SCRIPT : ''}`;
     const note = `<div class="pdf-close" role="note"><span>${IOS_CLOSE_TEXT}</span><button type="button" onclick="window.close()">閉じる</button></div>`;
     const at = b.index + b[0].length;
     return html.slice(0, h) + head + html.slice(h, at) + note + html.slice(at);
