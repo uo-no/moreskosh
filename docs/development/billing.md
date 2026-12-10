@@ -113,6 +113,10 @@ Stripe → POST /api/billing/webhook（署名を確かめ、Stripe から最新�
 - 既存の /prep の検証は「サブスクが有効な利用者」で流す（`tests/browser/lib/account-session.cjs` の `ACCESS_CHECK`・`ACTIVE_SUB`）。オフラインは `verify-prep-login.cjs` の G・G2。
 - ※ 実際の Stripe・Cloudflare での動作（テストモードの一通り）は、2 の設定の後に本人の確認が要る。
 
+## 3.1 /pdf の有料分（#634）
+
+/pdf のページ分のクレジット（都度払い）は同じ Worker・同じ webhook のエンドポイントで扱う（`/api/billing/pdf-checkout`、`checkout.session.completed` の mode=payment）。設定・運用は [pdf-credit.md](pdf-credit.md)。
+
 ## 4. 残り（この PR に入れていないもの）
 
 - DB 側での書き込みの制限（解約後に枠1・枠2・設定へ書けないようにする RLS）：今は /prep の入口の出し分けで止めている（解約後は /prep を開けないので書く画面が無い）。必要なら別アクション（FUTURE）。

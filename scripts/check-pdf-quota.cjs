@@ -102,5 +102,34 @@ ok(Q.TRIAL_KEY === 'pdf_trial_v1' && Q.TRIAL_TOKEN === 'family2026' && Q.TEXT_TR
   ok(Object.keys(s1.m).every((k) => k === 'pdf_trial_v1'), '試用：判定は pdf_quota_v1・pdf_progress_v1 に触れない');
 }
 
+/* 有料分（#634）：無料枠が先・1回10ページ分まで・残高不足は作れる分まで（続き方式）・使い放題は引かない */
+{
+  ok(Q.MAX_PAID_PER_GEN === 10 && Q.PRICE_PER_PAGE === 40, '有料：1回10ページ分まで・¥40/ページ');
+  const B30 = flat(30, 2), B8 = flat(8, 2), B2 = flat(2, 2);
+  const same = (a, b) => eq(a.dec, b) && a.paid === 0;
+  ok(same(Q.planPaid(B8, null, 0, 3, null), Q.decide(B8, null, 0, 3)), '有料：残高なし（未ログイン）は decide と同じ・引かない');
+  ok(same(Q.planPaid(B8, null, 0, 3, { balance: 0, unlimited: false }), Q.decide(B8, null, 0, 3)), '有料：残高0は decide と同じ');
+  ok(same(Q.planPaid(B2, null, 0, 3, { balance: 50 }), Q.decide(B2, null, 0, 3)), '有料：無料枠で最後まで収まるなら引かない');
+  let p = Q.planPaid(B8, null, 0, 3, { balance: 50 });
+  ok(p.dec.whole && p.dec.final && p.dec.pages === 8 && p.free === 3 && p.paid === 5, '有料：8ページ＝無料3＋有料5、全体を印刷', JSON.stringify({ free: p.free, paid: p.paid }));
+  p = Q.planPaid(B8, null, 3, 3, { balance: 50 });
+  ok(p.dec.whole && p.free === 0 && p.paid === 8, '有料：無料枠を使い切った日は全部有料（8）');
+  p = Q.planPaid(B30, null, 0, 3, { balance: 50 });
+  ok(p.dec.whole && p.dec.pages === 30 && p.free === 3 && p.paid === 10 && p.need === 27, '有料：残り27ページでも引くのは10ページ分まで、最後まで印刷（料金の上限）');
+  p = Q.planPaid(B30, null, 0, 3, { balance: 4 });
+  ok(p.dec.kind === 'chunk' && !p.dec.final && p.dec.pages === 7 && p.free === 3 && p.paid === 4 && p.dec.next.page === 8, '有料：残高4なら無料3＋有料4の7ページまで、続きは8ページ目から', JSON.stringify({ pages: p.dec.pages, paid: p.paid }));
+  p = Q.planPaid(B30, null, 0, 3, { balance: 9 });
+  ok(!p.dec.final && p.dec.pages === 12 && p.paid === 9, '有料：上限10に1足りない残高9は 3＋9＝12ページまで');
+  p = Q.planPaid(B30, null, 0, 3, { balance: 10 });
+  ok(p.dec.final && p.dec.pages === 30 && p.paid === 10, '有料：残高がちょうど10なら最後まで');
+  const prog = { leaf: 2 * 12, page: 13, sig: 's' };
+  p = Q.planPaid(B30, prog, 0, 3, { balance: 50 });
+  ok(p.dec.resumed && p.dec.from === 13 && p.dec.final && p.dec.pages === 18 && p.paid === 10, '有料：続きの位置から最後まで（18ページ、引くのは10）');
+  p = Q.planPaid(B8, null, 1, 3, { balance: 0, unlimited: true });
+  ok(p.unlimited && p.dec.whole && p.free === 2 && p.paid === 0, '有料：使い放題は無料枠を先に使い、引かずに最後まで');
+  p = Q.planPaid(B8, null, 0, 3, { balance: 2.9 });
+  ok(p.paid === 2 && p.dec.pages === 5 && !p.dec.final, '有料：残高は整数で扱う');
+}
+
 console.log(fail ? `\ncheck-pdf-quota: FAIL (${fail})` : '\ncheck-pdf-quota: PASS');
 process.exit(fail ? 1 : 0);

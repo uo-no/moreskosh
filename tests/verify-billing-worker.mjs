@@ -10,6 +10,10 @@
  *   D. 通知：署名が無い・違う・古い（5分超）は 400 で書かない／正しい署名なら Stripe から最新の状態を取り直して subscriptions に書く
  *      （申し込み完了→active、解約予約→cancel_at_period_end、期間終了→canceled。期間の終わりは新しい API 版の items 側にも対応）
  *   E. GET などは 405。他の経路（語ページ・OGP）には影響しない
+ *   F. /pdf のパック（キュー #634）：未ログイン 401・知らないパック 400・価格の設定が無ければ 503・既に使い放題なら 409／
+ *      都度払いの Checkout（mode=payment・metadata に user_id・pack・kind・戻り先は /pdf の道だけ）／
+ *      通知は Stripe から Checkout を取り直し、支払い済み・JPY・価格が合うときだけ台帳に記録（service_role の RPC）。再送しても二重に付与しない。
+ *      サブスクの通知の処理は変わらない
  *
  * 実行：node tests/verify-billing-worker.mjs
  */
@@ -22,6 +26,7 @@ const ORIGIN = 'https://moreskosh.pages.dev';
 const ENV = {
   STRIPE_SECRET_KEY: 'sk_test_dummy', STRIPE_WEBHOOK_SECRET: 'whsec_testsecret', SUPABASE_SERVICE_ROLE_KEY: 'service-role-dummy',
   STRIPE_PRICE_MONTHLY: 'price_month', STRIPE_PRICE_YEARLY: 'price_year',
+  STRIPE_PRICE_PDF_P25: 'price_p25', STRIPE_PRICE_PDF_P90: 'price_p90', STRIPE_PRICE_PDF_UNLIMITED: 'price_unl',
   ASSETS: { fetch: async () => new Response('asset', { status: 200 }) },
 };
 const USER = { id: '11111111-2222-3333-4444-555555555555', email: 'reader@example.com' };
@@ -39,6 +44,20 @@ function mock(state) {
     if (url.origin === SB) {
       if (url.pathname === '/auth/v1/user') return h.get('Authorization') === 'Bearer good-token' ? j(200, USER) : j(401, { msg: 'bad' });
       if (url.pathname === '/rest/v1/rpc/is_student') return j(200, !!state.student);
+      if (url.pathname === '/rest/v1/rpc/pdf_credit_status') {
+        assert.strictEqual(h.get('Authorization'), 'Bearer good-token', '残高は利用者自身のトークンで読む');
+        return j(200, [state.credit || { balance: 0, yen_paid: 0, unlimited: false }]);
+      }
+      if (url.pathname === '/rest/v1/rpc/pdf_credit_record_purchase') {
+        assert.strictEqual(h.get('apikey'), 'service-role-dummy', '購入の記録はサービスキーで');
+        assert.strictEqual(h.get('Authorization'), 'Bearer service-role-dummy');
+        const a = JSON.parse(body);
+        if (state.userGone) return j(409, { code: '23503' });
+        state.ledger = state.ledger || [];
+        if (state.ledger.some((x) => x.p_session_id === a.p_session_id)) return j(200, false);
+        state.ledger.push(a);
+        return j(200, true);
+      }
       if (url.pathname === '/rest/v1/subscriptions') {
         assert.strictEqual(h.get('apikey'), 'service-role-dummy', 'subscriptions はサービスキーで読み書きする');
         if (method === 'GET') {
@@ -63,6 +82,7 @@ function mock(state) {
       if (url.pathname === '/v1/checkout/sessions' && method === 'POST') { state.checkoutForm = form; return j(200, { id: 'cs_1', url: 'https://checkout.stripe.com/c/pay/cs_1' }); }
       if (url.pathname === '/v1/billing_portal/sessions' && method === 'POST') { state.portalForm = form; return j(200, { url: 'https://billing.stripe.com/p/session/1' }); }
       if (url.pathname.startsWith('/v1/subscriptions/') && method === 'GET') return j(200, state.stripeSub);
+      if (url.pathname.startsWith('/v1/checkout/sessions/') && method === 'GET') { state.sessionGetQuery = url.search; return j(200, state.stripeSession); }
       return j(404, { error: { message: 'not mocked' } });
     }
     throw new Error('想定外の通信: ' + url.href);
@@ -184,4 +204,68 @@ await ok('E GET は 405。課金以外の経路は従来どおり（静的アセ
   assert.strictEqual(await r.text(), 'asset');
 });
 
-console.log(`\n${n}/14 PASS`);
+/* ───────── F. /pdf のパック（キュー #634） ───────── */
+await ok('F パック：未ログイン 401・知らないパック 400・価格の設定が無ければ 503・既に使い放題なら 409（Stripe に触れない）', async () => {
+  const s = {}; mock(s);
+  assert.strictEqual((await call(req('/api/billing/pdf-checkout', { body: '{"pack":"p25"}', headers: { Authorization: '' } }))).status, 401);
+  assert.strictEqual((await call(req('/api/billing/pdf-checkout', { body: '{"pack":"p40"}' }))).status, 400);
+  const env = Object.assign({}, ENV, { STRIPE_PRICE_PDF_P90: '' });
+  assert.strictEqual((await call(req('/api/billing/pdf-checkout', { body: '{"pack":"p90"}' }), env)).status, 503);
+  const s2 = { credit: { balance: 0, yen_paid: 18000, unlimited: true } }; mock(s2);
+  const r = await call(req('/api/billing/pdf-checkout', { body: '{"pack":"p25"}' }));
+  assert.strictEqual(r.status, 409); assert.strictEqual(r.data.error, 'already_unlimited');
+  assert.ok(!s2.calls.some((c) => c.url.startsWith('https://api.stripe.com')), 'Stripe に問い合わせない');
+});
+await ok('F パック：都度払いの Checkout（mode=payment・価格・metadata）を作る。既存の顧客を使い回す。戻り先は /pdf の道（元の冊子）に credit=… を付ける', async () => {
+  const s = { row: { user_id: USER.id, stripe_customer_id: 'cus_Old1', status: 'active' } }; mock(s);
+  const r = await call(req('/api/billing/pdf-checkout', { body: JSON.stringify({ pack: 'p90', returnPath: '/pdf?url=moreskosh.com%2FROM%2F1' }) }));
+  assert.strictEqual(r.status, 200); assert.strictEqual(r.data.url, 'https://checkout.stripe.com/c/pay/cs_1');
+  assert.ok(!s.customerForm, '顧客を作り直さない（サブスクが有効でもパックは買える）');
+  const f = s.checkoutForm;
+  assert.strictEqual(f.get('mode'), 'payment'); assert.strictEqual(f.get('customer'), 'cus_Old1');
+  assert.strictEqual(f.get('line_items[0][price]'), 'price_p90'); assert.strictEqual(f.get('line_items[0][quantity]'), '1');
+  assert.strictEqual(f.get('metadata[kind]'), 'pdf_credit'); assert.strictEqual(f.get('metadata[pack]'), 'p90'); assert.strictEqual(f.get('metadata[user_id]'), USER.id);
+  assert.strictEqual(f.get('payment_intent_data[metadata][user_id]'), USER.id);
+  assert.strictEqual(f.get('client_reference_id'), USER.id);
+  assert.strictEqual(f.get('success_url'), ORIGIN + '/pdf?url=moreskosh.com%2FROM%2F1&credit=success');
+  assert.strictEqual(f.get('cancel_url'), ORIGIN + '/pdf?url=moreskosh.com%2FROM%2F1&credit=cancel');
+  const s2 = {}; mock(s2);
+  await call(req('/api/billing/pdf-checkout', { body: JSON.stringify({ pack: 'unlimited', returnPath: 'https://evil.example/pdf' }) }));
+  assert.strictEqual(s2.customerForm.get('metadata[user_id]'), USER.id, '顧客が無ければ作る');
+  assert.strictEqual(s2.checkoutForm.get('line_items[0][price]'), 'price_unl');
+  assert.strictEqual(s2.checkoutForm.get('success_url'), ORIGIN + '/pdf?credit=success', '他のサイト・/pdf 以外の戻り先は /pdf にする');
+  const s3 = {}; mock(s3);
+  assert.strictEqual((await call(req('/api/billing/pdf-checkout', { body: '{"pack":"p25"}', headers: { Origin: 'https://evil.example' } }))).status, 403);
+});
+const sess = (over) => Object.assign({ id: 'cs_test_P1', mode: 'payment', payment_status: 'paid', currency: 'jpy', amount_total: 3000, payment_intent: 'pi_P1', client_reference_id: USER.id, metadata: { kind: 'pdf_credit', user_id: USER.id, pack: 'p90' }, line_items: { data: [{ price: { id: 'price_p90' } }] } }, over);
+const paidEvent = { type: 'checkout.session.completed', data: { object: { id: 'cs_test_P1', mode: 'payment' } } };
+await ok('F 通知：支払い済みの Checkout を取り直し（line_items つき）、台帳に記録する。再送しても二重に付与しない', async () => {
+  const s = { stripeSession: sess() }; mock(s);
+  const r = await call(hook(paidEvent));
+  assert.strictEqual(r.status, 200); assert.strictEqual(r.data.credited, true);
+  assert.ok(/expand/.test(decodeURIComponent(s.sessionGetQuery)) && /line_items/.test(s.sessionGetQuery), 'line_items をつけて取り直す');
+  assert.deepStrictEqual(s.ledger[0], { p_user: USER.id, p_pack: 'p90', p_yen_paid: 3000, p_session_id: 'cs_test_P1', p_payment_intent_id: 'pi_P1' });
+  const r2 = await call(hook(paidEvent));
+  assert.strictEqual(r2.status, 200); assert.strictEqual(r2.data.credited, false); assert.strictEqual(s.ledger.length, 1, '再送では足さない');
+  assert.ok(!s.writes, 'subscriptions には書かない');
+});
+await ok('F 通知：未払い・JPY 以外・価格の不一致・知らないパック・pdf 以外の都度払いは記録しない（200 で受け取るだけ）', async () => {
+  for (const [over, why] of [[{ payment_status: 'unpaid' }, 'unpaid'], [{ currency: 'usd' }, 'currency'], [{ line_items: { data: [{ price: { id: 'price_p25' } }] } }, 'price_mismatch'],
+    [{ metadata: { kind: 'pdf_credit', user_id: USER.id, pack: 'p1000' } }, 'unknown_pack'], [{ metadata: {} }, 'not_pdf_credit']]) {
+    const s = { stripeSession: sess(over) }; mock(s);
+    const r = await call(hook(paidEvent));
+    assert.strictEqual(r.status, 200); assert.strictEqual(r.data.ignored, why, why); assert.ok(!s.ledger, why);
+  }
+  const s = { stripeSession: sess({ payment_status: 'paid' }) }; mock(s);
+  const r = await call(hook({ type: 'checkout.session.async_payment_succeeded', data: { object: { id: 'cs_test_P1', mode: 'payment' } } }));
+  assert.strictEqual(r.data.credited, true, '後払いの支払い完了でも記録する');
+  const s2 = { stripeSession: sess(), userGone: true }; mock(s2);
+  assert.strictEqual((await call(hook(paidEvent))).status, 200, '退会済みは書かずに 200');
+});
+await ok('F 通知：サブスクの申し込み完了は従来どおり subscriptions に書く（パックの処理に入らない）', async () => {
+  const s = { row: { user_id: USER.id, stripe_customer_id: 'cus_New1' }, stripeSub: subObj() }; mock(s);
+  await call(hook({ type: 'checkout.session.completed', data: { object: { mode: 'subscription', subscription: 'sub_A1', client_reference_id: USER.id } } }));
+  assert.strictEqual(s.row.status, 'active'); assert.ok(!s.ledger); assert.ok(!s.sessionGetQuery);
+});
+
+console.log(`\n${n}/19 PASS`);
