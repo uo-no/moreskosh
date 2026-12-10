@@ -43,11 +43,46 @@
  ],
  "idioms": [],
  "assignments": {
-  "n44007021001": "2",
-  "n44011004004": "1",
-  "n44018026019": "1",
-  "n44028023013": "1"
+  "n44018026019": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（説明する／捨てる）による。"
+ "layer_notes": "語義区分は用法（説明する／捨てる）による。",
+ "assignment_sources": {
+  "n44018026019": "cite:1"
+ },
+ "multi_assignments": {
+  "n44028023013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  },
+  "n44007021001": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n44011004004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  }
+ }
 }

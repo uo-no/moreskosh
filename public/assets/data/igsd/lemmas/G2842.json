@@ -79,24 +79,119 @@
  "assignments": {
   "n44002042010": "1",
   "n45015026006": "4",
-  "n46001009008": "1",
-  "n46010016008": "2",
-  "n46010016019": "2",
-  "n47006014013": "1",
-  "n47008004010": "4",
-  "n47009013024": "4",
-  "n47013013014": "1",
   "n48002009022": "1",
-  "n50001005003": "3",
-  "n50002001013": "1",
-  "n50003010011": "2",
-  "n57001006003": "3",
-  "n58013016005": "4",
+  "n46001009008": "1",
   "n62001003011": "1",
-  "n62001003017": "1",
   "n62001006004": "1",
-  "n62001007013": "1"
+  "n62001007013": "1",
+  "n47006014013": "1",
+  "n47013013014": "1",
+  "n50002001013": "1",
+  "n62001003017": "1"
  },
  "unresolved": [],
- "layer_notes": "教父の用例は0件（パケット）。LXX の用例（レビ5:21 の『委託』・トビト）は新約と異なる用法で語義にしない。"
+ "layer_notes": "教父の用例は0件（パケット）。LXX の用例（レビ5:21 の『委託』・トビト）は新約と異なる用法で語義にしない。",
+ "assignment_sources": {
+  "n44002042010": "cite:1",
+  "n45015026006": "cite:1",
+  "n48002009022": "cite:1",
+  "n46001009008": "ln-sense",
+  "n62001003011": "ln-sense",
+  "n62001006004": "ln-sense",
+  "n62001007013": "ln-sense",
+  "n47006014013": "ln-sense",
+  "n47013013014": "ln-sense",
+  "n50002001013": "ln-sense",
+  "n62001003017": "ln-sense"
+ },
+ "multi_assignments": {
+  "n47008004010": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 16,
+    "4": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n47009013024": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 16,
+    "4": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n50003010011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n46010016008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n46010016019": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n50001005003": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n57001006003": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n58013016005": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  }
+ }
 }

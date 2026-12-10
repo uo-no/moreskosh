@@ -47,5 +47,10 @@
   "n58008001001": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（金額／要点）による。"
+ "layer_notes": "語義区分は用法（金額／要点）による。",
+ "assignment_sources": {
+  "n44022028007": "cite:1",
+  "n58008001001": "cite:1"
+ },
+ "multi_assignments": {}
 }

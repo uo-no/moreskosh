@@ -42,23 +42,130 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n40024025002": "1",
-  "n41013023004": "1",
-  "n44001016008": "2",
-  "n45009029003": "2",
-  "n47007003005": "2",
-  "n47013002001": "1",
-  "n47013002003": "1",
-  "n48001009002": "2",
-  "n48005021009": "1",
-  "n48005021012": "1",
-  "n52003004007": "1",
-  "n52004006020": "1",
-  "n58004007013": "2",
-  "n61003002003": "2",
-  "n65001017008": "2"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（警告／既述・予告）による。"
+ "layer_notes": "語義区分は用法（警告／既述・予告）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n40024025002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n52003004007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n41013023004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44001016008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n45009029003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n47007003005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n48001009002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n58004007013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n47013002001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n47013002003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n48005021009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n48005021012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n52004006020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n61003002003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n65001017008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  }
+ }
 }

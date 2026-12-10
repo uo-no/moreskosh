@@ -676,6 +676,8 @@
   "search.word.noExamples": "Inga exempel att visa för det här filtret",
   "search.word.unassigned": "{n} förekomster utan tilldelad betydelse visas inte.",
   "search.word.unassigned.one": "{n} förekomst utan tilldelad betydelse visas inte.",
+  "search.word.candidates": "Av betydelsens förekomster är {n} kandidater för flera betydelser (ingen fastställd betydelse; räknas fördelade mellan kandidaterna).",
+  "search.word.candidates.one": "Av betydelsens förekomster är {n} kandidat för flera betydelser (ingen fastställd betydelse; räknas fördelad mellan kandidaterna).",
   "search.word.idioms": "Idiom och fasta uttryck",
   "search.dict.notFound": "Ingen Abbott-Smith-post hittades för det här ordet.",
   "search.dict.famBack": "‹ Tillbaka till ordfamiljer",

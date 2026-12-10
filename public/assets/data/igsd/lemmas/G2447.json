@@ -48,5 +48,11 @@
   "n59005003010": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（毒／さび）による。"
+ "layer_notes": "語義区分は用法（毒／さび）による。",
+ "assignment_sources": {
+  "n45003013010": "cite:1",
+  "n59003008011": "cite:1",
+  "n59005003010": "cite:1"
+ },
+ "multi_assignments": {}
 }

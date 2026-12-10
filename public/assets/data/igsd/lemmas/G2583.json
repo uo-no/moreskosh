@@ -43,11 +43,43 @@
  ],
  "idioms": [],
  "assignments": {
-  "n47010013013": "1",
-  "n47010015021": "1",
-  "n47010016009": "1",
   "n48006016004": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（範囲・領域／規準）による。"
+ "layer_notes": "語義区分は用法（範囲・領域／規準）による。",
+ "assignment_sources": {
+  "n48006016004": "cite:1"
+ },
+ "multi_assignments": {
+  "n47010013013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n47010015021": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n47010016009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  }
+ }
 }

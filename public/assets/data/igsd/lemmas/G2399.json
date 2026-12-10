@@ -42,13 +42,70 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n44004013016": "2",
-  "n46014016010": "1",
-  "n46014023016": "1",
-  "n46014024010": "1",
-  "n47011006004": "2"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（部外者／無学な者）による。"
+ "layer_notes": "語義区分は用法（部外者／無学な者）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n44004013016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n47011006004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n46014016010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n46014023016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n46014024010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 6
+  }
+ }
 }

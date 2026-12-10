@@ -1141,8 +1141,11 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     const want1 = assignedOf(['2CO', 8, 20]);
     const bad1 = c1.map((c) => [c.sid, cardBad(c)]).filter((x) => x[1]);
     const g100 = c1.find((c) => c.sid === 'G100:1');
-    check('#557 2CO 8:20：割り当て済みの語ごとに1枚、各カードの領域パス・LN・同じ領域の語義（総件数・上位30件・Strong／語義番号順・NTSJA ラベル）・同じ語の他の語義がデータと一致',
-      c1.length === want1.length && c1.length > 0 && !bad1.length, `枚数=${c1.length}/${want1.length} 不一致=${bad1.map((x) => x.join(':')).join(',') || 'なし'}`);
+    /* NTSDB 0.5.0：複数割り振り（値 "G…:1|2"）の語は候補の語義ごとに1枚（候補の印つき） */
+    const nCardsOf = (toks) => toks.reduce((n, t) => n + String(senseMap[t.verseId]).split(':')[1].split('|').length, 0);
+    const nCards1 = nCardsOf(want1);
+    check('#557 2CO 8:20：割り当て済みの語ごとに1枚（複数割り振りは候補ごとに1枚）、各カードの領域パス・LN・同じ領域の語義（総件数・上位30件・Strong／語義番号順・NTSJA ラベル）・同じ語の他の語義がデータと一致',
+      c1.length === nCards1 && c1.length > 0 && !bad1.length, `枚数=${c1.length}/${nCards1} 不一致=${bad1.map((x) => x.join(':')).join(',') || 'なし'}`);
     check('#557 照合（画面）：G100:1 ἁδρότης の領域パスが「量 › 豊かさ・過剰・節約」、LN 59.60', g100 && g100.top === '量' && g100.sub === '豊かさ・過剰・節約' && g100.ln === 'LN 59.60' && g100.vid === 'n47008020009', g100 ? `${g100.top} › ${g100.sub} ${g100.ln}` : 'カードなし');
     const credit = await page.$$eval('.cmp-pane[data-unit="domains"] .cmp-body > .cmp-dom-credit', (els) => els.map((e) => ({ t: e.textContent, last: e === e.parentElement.lastElementChild })));
     check('#557 レーンの末尾に出典・ライセンスの表示（UBS・© United Bible Societies・CC BY-SA 4.0・対応付けは本サイト）', credit.length === 1 && credit[0].last && credit[0].t.startsWith(CREDIT), credit.map((c) => c.t).join(' | '));
@@ -1157,7 +1160,7 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     check('#557 照合（画面）：G1325:2（裁定分）MAT 9:8 ' + (t98 ? t98.text : '') + ' → 「ある・なる・存在する・起こる › 起こる」LN 13.142、同じ領域の語義は上位30件＋総件数',
       g1325 && g1325.sid === 'G1325:2' && g1325.top === 'ある・なる・存在する・起こる' && g1325.sub === '起こる' && g1325.ln === 'LN 13.142' && g1325.same.length === 30 && g1325.dtotal > 30 && !cardBad(g1325),
       g1325 ? `${g1325.top} › ${g1325.sub} ${g1325.ln}／${g1325.total}／他の語義 ${g1325.others.length}` : 'カードなし');
-    check('#557 MAT 9:8 の全カードがデータと一致', c2.length === assignedOf(['MAT', 9, 8]).length && c2.every((c) => !cardBad(c)), c2.map((c) => [c.sid, cardBad(c)]).filter((x) => x[1]).map((x) => x.join(':')).join(',') || 'なし');
+    check('#557 MAT 9:8 の全カードがデータと一致', c2.length === nCardsOf(assignedOf(['MAT', 9, 8])) && c2.every((c) => !cardBad(c)), c2.map((c) => [c.sid, cardBad(c)]).filter((x) => x[1]).map((x) => x.join(':')).join(',') || 'なし');
 
     /* 割り当てなし（G1184:1）：LUK 4:19 の δεκτόν。κυρίου（G2962:1、LN が「12.9{N:001}」）は節番号だけを出す */
     await page.goto(base + '/prep/compare?ref=LUK.4.19-19'); await settle(page); await page.waitForFunction(() => document.querySelectorAll('.cmp-pane[data-unit="domains"] .cmp-dcard').length, null, { timeout: 20000 }).catch(() => {});
@@ -1166,7 +1169,7 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     check('#557 照合（画面）：G1184:1 δεκτός は「意味領域の割り当てなし」の1行だけ', g1184 && g1184.none === '意味領域の割り当てなし' && !g1184.top && !g1184.same.length && g1184.dtotal === null && !cardBad(g1184), g1184 ? g1184.text.replace(/\n/g, ' ') : 'カードなし');
     const kyr = c3.find((c) => c.sid === 'G2962:1');
     check('#557 LN の生マーカー（{N:001}）は出さず、Louw-Nida の節番号だけを出す（κύριος 語義1 → LN 12.9）', kyr && kyr.ln === 'LN 12.9' && !c3.some((c) => /\{N:/.test(c.text)), kyr ? kyr.ln : 'カードなし');
-    check('#557 LUK 4:19 の全カードがデータと一致', c3.length === assignedOf(['LUK', 4, 19]).length && c3.every((c) => !cardBad(c)), c3.map((c) => [c.sid, cardBad(c)]).filter((x) => x[1]).map((x) => x.join(':')).join(',') || 'なし');
+    check('#557 LUK 4:19 の全カードがデータと一致', c3.length === nCardsOf(assignedOf(['LUK', 4, 19])) && c3.every((c) => !cardBad(c)), c3.map((c) => [c.sid, cardBad(c)]).filter((x) => x[1]).map((x) => x.join(':')).join(',') || 'なし');
 
     /* 追記（2026-12-06、本人決定）：LN 89.107–119 の前置詞8語義は 089020「結びつき」（関係の下）。
        正本（work/semantic-domain-labels-ja 531c9367）で sub_code を 034 → 089020 に修正済み。小領域を落とす語義は無くなる */

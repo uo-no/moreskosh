@@ -44,12 +44,52 @@
  "idioms": [],
  "assignments": {
   "n42001023008": "1",
-  "n47009012005": "2",
-  "n50002017009": "2",
-  "n50002030020": "2",
-  "n58008006005": "1",
-  "n58009021010": "1"
+  "n58008006005": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（祭儀的な務め／奉仕）による。"
+ "layer_notes": "語義区分は用法（祭儀的な務め／奉仕）による。",
+ "assignment_sources": {
+  "n42001023008": "cite:1",
+  "n58008006005": "cite:1"
+ },
+ "multi_assignments": {
+  "n47009012005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n50002030020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n50002017009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  },
+  "n58009021010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  }
+ }
 }

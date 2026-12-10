@@ -42,11 +42,42 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n45014001009": "2",
-  "n46012010007": "1",
-  "n58005014016": "1"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（見分け／ローマ14:1）による。ローマ14:1 は決定しない。"
+ "layer_notes": "語義区分は用法（見分け／ローマ14:1）による。ローマ14:1 は決定しない。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n46012010007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n45014001009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n58005014016": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  }
+ }
 }

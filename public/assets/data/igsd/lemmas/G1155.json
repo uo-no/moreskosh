@@ -49,5 +49,12 @@
   "n42006035009": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（貸す／借りる）による。"
+ "layer_notes": "語義区分は用法（貸す／借りる）による。",
+ "assignment_sources": {
+  "n40005042010": "cite:1",
+  "n42006034003": "cite:2",
+  "n42006034015": "cite:2",
+  "n42006035009": "cite:2"
+ },
+ "multi_assignments": {}
 }

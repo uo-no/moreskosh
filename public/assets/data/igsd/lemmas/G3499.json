@@ -43,10 +43,37 @@
  ],
  "idioms": [],
  "assignments": {
-  "n45004019010": "2",
-  "n51003005001": "1",
   "n58011012008": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（能動／受動完了）による。"
+ "layer_notes": "語義区分は用法（能動／受動完了）による。",
+ "assignment_sources": {
+  "n58011012008": "cite:1"
+ },
+ "multi_assignments": {
+  "n45004019010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n51003005001": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  }
+ }
 }

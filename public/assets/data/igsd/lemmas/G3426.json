@@ -31,5 +31,11 @@
   "n42011033010": "1"
  },
  "unresolved": [],
- "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。"
+ "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。",
+ "assignment_sources": {
+  "n40005015009": "single-sense",
+  "n41004021011": "single-sense",
+  "n42011033010": "single-sense"
+ },
+ "multi_assignments": {}
 }

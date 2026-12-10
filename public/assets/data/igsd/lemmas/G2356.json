@@ -49,5 +49,12 @@
   "n59001027001": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（宗教・信心／礼拝）による。"
+ "layer_notes": "語義区分は用法（宗教・信心／礼拝）による。",
+ "assignment_sources": {
+  "n44026005014": "cite:1",
+  "n51002018008": "cite:1",
+  "n59001026017": "cite:1",
+  "n59001027001": "cite:1"
+ },
+ "multi_assignments": {}
 }

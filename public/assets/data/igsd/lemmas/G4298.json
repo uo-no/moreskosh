@@ -44,12 +44,45 @@
  "idioms": [],
  "assignments": {
   "n42002052003": "1",
-  "n45013012003": "2",
   "n48001014002": "1",
-  "n55002016009": "1",
-  "n55003009003": "1",
-  "n55003013006": "1"
+  "n55003009003": "1"
  },
  "unresolved": [],
- "layer_notes": "LXX の用例なし。語義区分は用法（進歩／時の進行）による。"
+ "layer_notes": "LXX の用例なし。語義区分は用法（進歩／時の進行）による。",
+ "assignment_sources": {
+  "n42002052003": "cite:1",
+  "n48001014002": "cite:1",
+  "n55003009003": "gloss"
+ },
+ "multi_assignments": {
+  "n55002016009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  },
+  "n55003013006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  },
+  "n45013012003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 2,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
 }

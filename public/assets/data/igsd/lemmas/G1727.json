@@ -62,13 +62,43 @@
  "assignments": {
   "n40014024017": "1",
   "n41006048012": "1",
-  "n41015039008": "2",
   "n44026009014": "1",
   "n44027004011": "1",
   "n44028017023": "1",
-  "n52002015020": "1",
-  "n56002008007": "3"
+  "n52002015020": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（敵対／向かい側／反対者）による。"
+ "layer_notes": "語義区分は用法（敵対／向かい側／反対者）による。",
+ "assignment_sources": {
+  "n40014024017": "single",
+  "n41006048012": "single",
+  "n44026009014": "single",
+  "n44027004011": "single",
+  "n44028017023": "single",
+  "n52002015020": "single"
+ },
+ "multi_assignments": {
+  "n41015039008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "single",
+   "division": 0,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n56002008007": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "single",
+   "division": 0,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
 }

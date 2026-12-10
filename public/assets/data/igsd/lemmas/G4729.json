@@ -42,11 +42,34 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n47004008006": "2",
-  "n47006012002": "1",
-  "n47006012005": "1"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（狭められる／圧迫される）による。"
+ "layer_notes": "語義区分は用法（狭められる／圧迫される）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n47004008006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n47006012002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n47006012005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  }
+ }
 }

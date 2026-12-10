@@ -42,13 +42,58 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n44021034015": "1",
-  "n44022030007": "1",
-  "n44025026003": "1",
-  "n50003001018": "2",
-  "n58006019007": "2"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（確かな事実／安全・堅固）による。"
+ "layer_notes": "語義区分は用法（確かな事実／安全・堅固）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n44022030007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44025026003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n50003001018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44021034015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n58006019007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  }
+ }
 }

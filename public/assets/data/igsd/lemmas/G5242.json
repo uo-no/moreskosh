@@ -43,12 +43,52 @@
  ],
  "idioms": [],
  "assignments": {
-  "n45013001004": "2",
-  "n50002003012": "1",
-  "n50003008010": "1",
-  "n50004007007": "1",
-  "n60002013011": "2"
+  "n45013001004": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（まさる／上に立つ）による。"
+ "layer_notes": "語義区分は用法（まさる／上に立つ）による。",
+ "assignment_sources": {
+  "n45013001004": "cite:1"
+ },
+ "multi_assignments": {
+  "n50002003012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n50003008010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n50004007007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n60002013011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2"
+  }
+ }
 }

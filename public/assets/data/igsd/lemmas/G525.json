@@ -48,5 +48,11 @@
   "n58002015002": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（解放する／去る）による。"
+ "layer_notes": "語義区分は用法（解放する／去る）による。",
+ "assignment_sources": {
+  "n42012058015": "cite:1",
+  "n44019012015": "cite:1",
+  "n58002015002": "cite:1"
+ },
+ "multi_assignments": {}
 }

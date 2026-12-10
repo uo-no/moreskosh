@@ -42,11 +42,46 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n44017029015": "2",
-  "n44018003015": "1",
-  "n66018022020": "1"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（職業／技巧）による。"
+ "layer_notes": "語義区分は用法（職業／技巧）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n44017029015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n44018003015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n66018022020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 1
+  }
+ }
 }

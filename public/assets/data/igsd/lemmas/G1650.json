@@ -43,9 +43,23 @@
  ],
  "idioms": [],
  "assignments": {
-  "n55003016009": "1",
-  "n58011001007": "2"
+  "n55003016009": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（戒め／確証）による。"
+ "layer_notes": "語義区分は用法（戒め／確証）による。",
+ "assignment_sources": {
+  "n55003016009": "gloss"
+ },
+ "multi_assignments": {
+  "n58011001007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  }
+ }
 }

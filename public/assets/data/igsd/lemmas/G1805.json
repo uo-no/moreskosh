@@ -49,5 +49,12 @@
   "n51004005009": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（贖い出す／時を買い取る）による。"
+ "layer_notes": "語義区分は用法（贖い出す／時を買い取る）による。",
+ "assignment_sources": {
+  "n48003013003": "cite:1",
+  "n48004005005": "gloss",
+  "n49005016001": "cite:2",
+  "n51004005009": "cite:2"
+ },
+ "multi_assignments": {}
 }

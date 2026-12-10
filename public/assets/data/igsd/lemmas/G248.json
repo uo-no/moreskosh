@@ -27,9 +27,15 @@
  "idioms": [],
  "assignments": {
   "n46009009010": "1",
-  "n46009010019": "1",
-  "n54005018006": "1"
+  "n54005018006": "1",
+  "n46009010019": "1"
  },
  "unresolved": [],
- "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。"
+ "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。",
+ "assignment_sources": {
+  "n46009009010": "single-sense",
+  "n54005018006": "single-sense",
+  "n46009010019": "single-sense"
+ },
+ "multi_assignments": {}
 }

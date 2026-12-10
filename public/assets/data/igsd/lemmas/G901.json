@@ -43,11 +43,26 @@
  ],
  "idioms": [],
  "assignments": {
-  "n42024001007": "2",
   "n43004011013": "1",
   "n44020009012": "1",
   "n66002024019": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（深い／ごく早い）による。"
+ "layer_notes": "語義区分は用法（深い／ごく早い）による。",
+ "assignment_sources": {
+  "n43004011013": "cite:1",
+  "n44020009012": "cite:1",
+  "n66002024019": "cite:1"
+ },
+ "multi_assignments": {
+  "n42024001007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  }
+ }
 }

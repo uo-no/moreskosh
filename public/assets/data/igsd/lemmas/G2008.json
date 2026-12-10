@@ -42,34 +42,279 @@
  "idioms": [],
  "assignments": {
   "n40008026010": "2",
-  "n40012016002": "3",
-  "n40016022007": "1",
-  "n40017018002": "2",
-  "n40019013015": "1",
-  "n40020031004": "1",
-  "n41001025002": "2",
-  "n41003012003": "3",
   "n41004039003": "2",
-  "n41008030002": "3",
-  "n41008032012": "1",
-  "n41008033009": "1",
+  "n42008024012": "2",
   "n41009025008": "2",
-  "n41010013011": "1",
-  "n41010048002": "1",
-  "n42004035002": "2",
   "n42004039005": "2",
   "n42004041018": "2",
-  "n42008024012": "2",
-  "n42009021003": "3",
-  "n42009042011": "2",
-  "n42009055003": "1",
-  "n42017003008": "1",
-  "n42018015014": "1",
-  "n42018039004": "1",
-  "n42019039012": "1",
-  "n42023040005": "1",
-  "n55004002008": "1",
-  "n65001009022": "1"
+  "n42009042011": "2"
  },
- "unresolved": []
+ "unresolved": [],
+ "assignment_sources": {
+  "n40008026010": "cite:2",
+  "n41004039003": "cite:2",
+  "n42008024012": "cite:2",
+  "n41009025008": "cite:1",
+  "n42004039005": "cite:1",
+  "n42004041018": "cite:1",
+  "n42009042011": "ln-sense"
+ },
+ "multi_assignments": {
+  "n40012016002": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 3,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n41003012003": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 3,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n41008030002": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 3,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n41010048002": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 3,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n42018039004": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 3,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n40016022007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n41008032012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n42017003008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n42019039012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n55004002008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n65001009022": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n40017018002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n41001025002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n42004035002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n42023040005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 8,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n41008033009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n42009055003": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n40020031004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n40019013015": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n41010013011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n42018015014": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n42009021003": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
 }

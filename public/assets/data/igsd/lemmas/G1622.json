@@ -42,16 +42,74 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n40023026016": "1",
-  "n44026022019": "2",
-  "n46006018010": "1",
-  "n46014005019": "2",
-  "n46015002011": "2",
-  "n46015027016": "2",
-  "n47012002014": "1",
-  "n54005019006": "2"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "パケットの LXX・教父の代表例は序数『第六』（ἕκτος）で、この語の層別確認に不十分。"
+ "layer_notes": "パケットの LXX・教父の代表例は序数『第六』（ἕκτος）で、この語の層別確認に不十分。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n40023026016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44026022019": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n46006018010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n46014005019": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n46015002011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n54005019006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n46015027016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n47012002014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  }
+ }
 }

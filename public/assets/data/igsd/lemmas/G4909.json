@@ -46,10 +46,38 @@
   "n42011048005": "2",
   "n44008001004": "2",
   "n44022020015": "2",
-  "n45001032021": "2",
-  "n46007012017": "1",
-  "n46007013010": "1"
+  "n45001032021": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（承諾／是認・賛同）による。"
+ "layer_notes": "語義区分は用法（承諾／是認・賛同）による。",
+ "assignment_sources": {
+  "n42011048005": "cite:1",
+  "n44008001004": "cite:1",
+  "n44022020015": "cite:1",
+  "n45001032021": "cite:1"
+ },
+ "multi_assignments": {
+  "n46007012017": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n46007013010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  }
+ }
 }

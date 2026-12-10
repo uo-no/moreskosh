@@ -43,9 +43,23 @@
  ],
  "idioms": [],
  "assignments": {
-  "n59004013018": "1",
-  "n61002003007": "2"
+  "n59004013018": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（商売／食い物にする）による。"
+ "layer_notes": "語義区分は用法（商売／食い物にする）による。",
+ "assignment_sources": {
+  "n59004013018": "cite:1"
+ },
+ "multi_assignments": {
+  "n61002003007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  }
+ }
 }

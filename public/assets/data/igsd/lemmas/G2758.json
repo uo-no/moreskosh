@@ -43,12 +43,50 @@
  ],
  "idioms": [],
  "assignments": {
-  "n45004014007": "2",
-  "n46001017015": "2",
-  "n46009015026": "2",
-  "n47009003013": "2",
-  "n50002007003": "1"
+  "n45004014007": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（自らを空にする／無効にする）による。ピリピ2:7 の解釈は決定しない。"
+ "layer_notes": "語義区分は用法（自らを空にする／無効にする）による。ピリピ2:7 の解釈は決定しない。",
+ "assignment_sources": {
+  "n45004014007": "cite:1"
+ },
+ "multi_assignments": {
+  "n46001017015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2"
+  },
+  "n46009015026": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2"
+  },
+  "n47009003013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2"
+  },
+  "n50002007003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  }
+ }
 }

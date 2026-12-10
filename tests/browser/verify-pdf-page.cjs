@@ -8,7 +8,7 @@
  *      （範囲：ROM 1:1・ROM 1、検索：羊飼い・G4412 はサンプルの hits.json から組んだもの）。生成日は比較のため置き換える
  *   2. 印刷する HTML（#483 以降は明示的なページ組）を Chromium で印刷した PDF のページ数（段組の HTML の印刷も同じページ数か。
  *      ページ組は枠の数＝測定のページ数＝印刷ページ数で、段組の要素を使わず、段の帯は箇所・検索だけ）。#482 後の値は（#482 の本文ブロック・代表例の口語訳を足した後の実測：
- *      ROM 1:1＝2、MAT 11:28＝2、ROM 1＝40（文ごとの本文ブロック＋項目の繰り返し）、羊飼い＝1、G4412＝3、λόγος＝2、κατά＝2）。
+ *      ROM 1:1＝2、MAT 11:28＝2、ROM 1＝40（文ごとの本文ブロック＋項目の繰り返し。#619 で候補の箇所が各候補の語義に載り 41）、羊飼い＝1、G4412＝3、λόγος＝2、κατά＝2）。
  *      ローカルの Noto 書体を使わない場合（自前配信の書体だけ）のページ数も測る
  *   3. 受け付けない URL で、理由と案内が出る
  *   4. 検索画面を開いても UI 言語（localStorage の app_lang）が変わらない
@@ -116,10 +116,26 @@ function serve() {
 let fail = 0;
 const results = [];
 const ok = (cond, label, extra) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${label}`); if (!cond) fail++; results.push({ pass: !!cond, label, ...(extra || {}) }); };
-/* #445：代表例の数。ex：true なら全文の語義（<span class="sn">）ごとに1つ、false なら0 */
-const exCount = (html) => ({ sn: (html.match(/<span class="sn">/g) || []).length, ex: (html.match(/<p class="ex">/g) || []).length });
-const exOk = (html, want) => { const c = exCount(html); return want ? c.sn > 0 && c.ex === c.sn : c.ex === 0 && !/\.ex \{/.test(html); };
-const exLabel = (html, want) => { const c = exCount(html); return want ? `代表例：全文の語義 ${c.sn}・代表例 ${c.ex}` : `代表例なし（${c.ex}）`; };
+/* #445：代表例の数。ex：true なら全文の語義（<span class="sn">）ごとに1つ、false なら0。
+   NTSDB 0.5.0（#619）：代表例は確定した用例（単一の割り当て）だけから選ぶので、確定した用例が新約に無い語義（候補としてだけ
+   現れる語義）には代表例が無い。全文の語義ごとに「確定した用例がある ⇔ 代表例が1つ」を確かめる（check-booklet-parity と同じ） */
+const SETTLED = new Set(Object.values(JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/igsd/sense-map-gi.json'), 'utf8'))).filter((v) => !String(v).includes('|')));
+const exCount = (html) => {
+  const c = { sn: (html.match(/<span class="sn">/g) || []).length, ex: (html.match(/<p class="ex">/g) || []).length, settled: 0, mismatch: [] };
+  for (const ent of html.split('<div class="hw">').slice(1)) {
+    const st = (/<span class="meta">(G\d+[a-z]?)/.exec(ent) || [])[1];
+    for (const blk of ent.split('<div class="cs">').slice(1)) {
+      const sid = (/<span class="sn">([^<]+)<\/span>/.exec(blk) || [])[1];
+      if (!sid) continue;
+      const settled = SETTLED.has(`${st}:${sid}`);
+      if (settled) c.settled++;
+      if (settled !== blk.includes('<p class="ex">')) c.mismatch.push(`${st}:${sid}`);
+    }
+  }
+  return c;
+};
+const exOk = (html, want) => { const c = exCount(html); return want ? c.sn > 0 && c.ex === c.settled && !c.mismatch.length : c.ex === 0 && !/\.ex \{/.test(html); };
+const exLabel = (html, want) => { const c = exCount(html); return want ? `代表例：全文の語義 ${c.sn}（確定した用例のある語義 ${c.settled}）・代表例 ${c.ex}${c.mismatch.length ? '（不一致：' + c.mismatch.slice(0, 5).join(', ') + '）' : ''}` : `代表例なし（${c.ex}）`; };
 const normDate = (s) => s.replace(/<dt>生成日<\/dt><dd>\d{4}-\d{2}-\d{2}<\/dd>/, '<dt>生成日</dt><dd>DATE</dd>');
 
 /* #483：明示的なページ組の形を印刷メディアで調べる（枠の数・段組の要素の数・段の帯の数・枠の下端を越える帯の数） */
@@ -264,7 +280,7 @@ async function runPdf(browser, base, url, { expectError = false, timeout = 24000
     /* #482：箇所中心形の冒頭に本文ブロック、代表例に口語訳を足した後の実測（ブラウザの冊子 HTML を Chromium で印刷） */
     { id: 'rom-1-1', url: 'moreskosh.com/ROM/1/1', node: ['--range', 'ROM 1:1'], pages: 2, ex: false },
     { id: 'mat-11-28', url: 'moreskosh.com/MAT/11/28', node: ['--range', 'MAT 11:28'], pages: 2, ex: false },
-    { id: 'rom-1', url: 'https://moreskosh.com/ja/ROM/1', node: ['--range', 'ROM 1'], pages: 40, ex: false },
+    { id: 'rom-1', url: 'https://moreskosh.com/ja/ROM/1', node: ['--range', 'ROM 1'], pages: 41, ex: false }  /* #619：候補の箇所を各候補の語義に載せるので 40→41 */,
     { id: 'p1b-japanese-rev', url: 'https://moreskosh.com/ja/search/羊飼い', node: ['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p1b-japanese-rev.hits.json')], pages: 1, ex: true },
     { id: 'p5b-strong-multi', url: 'https://moreskosh.com/ja/search/G4412', node: ['--hits', path.join(ROOT, 'docs/samples/ngsd-pdf/patterns/p5b-strong-multi.hits.json')], pages: 3, ex: true },
     /* #445：代表例（#482 で口語訳つき）。λόγος 全7語義＝2 ページ、κατά 全14語義＝2 ページ */

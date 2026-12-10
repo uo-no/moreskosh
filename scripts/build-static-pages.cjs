@@ -116,23 +116,33 @@ for (const b of books) {
 const greekOf = new Map();
 for (const c of chapters) for (const v of c.verses) greekOf.set(c.book.key + ' ' + c.ch + ':' + v.v, v.greek);
 
-/* 対応表（sense-map-gi：globalIdx → "Strong:senseId"）を見出し語ごと・語義ごとにまとめる（本文順） */
+/* 対応表（sense-map-gi：globalIdx → "Strong:senseId"）を見出し語ごと・語義ごとにまとめる（本文順）。
+   NTSDB 0.5.0：値が "Strong:1|2" のトークンは複数割り振り（候補の集合）。件数は按分（1件を候補数で割って各語義に配る。
+   内部は分母 SHARE_DEN の整数）。候補のトークンは語義の代表例には使わない（確定した用例だけを例に出す） */
+const SHARE_DEN = 420;
 const senseMap = readJson('assets/data/igsd/sense-map-gi.json');
-const assigned = new Map(); // Strong → {forms:Map, senses:Map(senseId → {verses, seen})}
+const assigned = new Map(); // Strong → {count, multi, forms:Map, senses:Map(senseId → {count(分母 SHARE_DEN), verses, seen})}
 for (const gi of Object.keys(senseMap).sort((a, b) => Number(a) - Number(b))) {
-  const [strong, sid] = senseMap[gi].split(':');
+  const [strong, sidStr] = senseMap[gi].split(':');
+  const sids = String(sidStr).split('|');
   const tk = tokenByGi.get(gi);
   if (!tk || !pageHas.has(strong)) { console.error(`STOP: sense-map-gi ${gi} → ${senseMap[gi]} が本文か index に無い`); process.exit(2); }
-  if (!assigned.has(strong)) assigned.set(strong, { count: 0, forms: new Map(), senses: new Map() });
+  if (!assigned.has(strong)) assigned.set(strong, { count: 0, multi: 0, forms: new Map(), senses: new Map() });
   const a = assigned.get(strong);
   a.count++;
+  if (sids.length > 1) a.multi++;
   a.forms.set(tk.form, (a.forms.get(tk.form) || 0) + 1);
-  if (!a.senses.has(sid)) a.senses.set(sid, { count: 0, verses: [], seen: new Set() });
-  const sv = a.senses.get(sid);
-  sv.count++;
-  const vk = `${tk.book} ${tk.ch}:${tk.v}`;
-  if (!sv.seen.has(vk)) { sv.seen.add(vk); sv.verses.push({ book: tk.book, ch: tk.ch, v: tk.v }); }
+  for (const sid of sids) {
+    if (!a.senses.has(sid)) a.senses.set(sid, { count: 0, verses: [], seen: new Set() });
+    const sv = a.senses.get(sid);
+    sv.count += SHARE_DEN / sids.length;
+    if (sids.length > 1) continue;
+    const vk = `${tk.book} ${tk.ch}:${tk.v}`;
+    if (!sv.seen.has(vk)) { sv.seen.add(vk); sv.verses.push({ book: tk.book, ch: tk.ch, v: tk.v }); }
+  }
 }
+/* 按分の件数の表示（小数は2桁まで。整数はそのまま） */
+const fmtCount = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
 /* #488：競合のある用例（日本語の語ページ用）。Strong → Map(語義 → Map(節キー → { entry, assigned:bool }))。
    読みテキスト型は割り当て側の語義にだけ、語義参照型は割り当て側と競合する語義の両方に置く（双方向） */
@@ -148,7 +158,8 @@ for (const vid of Object.keys(divided.tokens)) {
   const d = divided.tokens[vid];
   const e = divided.entries[d.entry];
   const tk = tokenByGi.get(String(d.gi));
-  if (!tk || senseMap[String(d.gi)] !== `${d.strong}:${d.sense}` || e.strong !== d.strong || e.sense !== d.sense) { console.error(`STOP: divided.json の ${vid} が本文・対応表と食い違う（build-igsd-divided.cjs を再実行）`); process.exit(2); }
+  const dv0 = String(senseMap[String(d.gi)] || '');
+  if (!tk || dv0.split(':')[0] !== d.strong || !dv0.split(':')[1].split('|').includes(d.sense) || e.strong !== d.strong || e.sense !== d.sense) { console.error(`STOP: divided.json の ${vid} が本文・対応表と食い違う（build-igsd-divided.cjs を再実行）`); process.exit(2); }
   const x = { book: tk.book, ch: tk.ch, v: tk.v };
   addDivided(d.strong, d.sense, x, e, true);
   if (e.kind === 'sense') addDivided(d.strong, e.rivalSense, x, e, false);
@@ -207,7 +218,8 @@ const T = {
   ja: {
     siteName: 'Bible Green', htmlLang: 'ja',
     wordTitle: (lemma, g, tr) => `${lemma}（${g}）ギリシャ語新約の語｜Bible Green`.replace('（）', ''),
-    freq: '新約での出現', freqUnit: '回', senses: '語義（NTSDB）', forms: '出現形', formsMore: (n) => `ほか ${n} 形`,
+    freq: '新約での出現', freqUnit: '回', senses: '語義（NTSDB）',
+    multiNote: (n) => `うち ${n} 回は語義を1つに決めず、複数の語義の候補として示しています（確定した語義ではありません）。語義ごとの回数は、その ${n} 回を候補の数で割って配った値を含みます。`, forms: '出現形', formsMore: (n) => `ほか ${n} 形`,
     readVerse: (bk, c, v) => `${bk} ${c}:${v} を詳しく読む`, allUses: 'この語の用例をすべて見る',
     readChapter: '意味を見ながら読む', prev: '前の章', next: '次の章', chapterWords: 'この章の頻出語',
     chapterHead: (bk, c) => `${bk} ${c}章`, verseLabel: (v) => `${v}節`, greekLabel: 'ギリシャ語', tr: { JA1955: '口語訳' },
@@ -219,7 +231,8 @@ const T = {
   },
   en: {
     siteName: 'Bible Green', htmlLang: 'en',
-    freq: 'Occurrences in the New Testament', freqUnit: '', senses: 'Senses (NTSDB)', forms: 'Forms in the text', formsMore: (n) => `and ${n} more forms`,
+    freq: 'Occurrences in the New Testament', freqUnit: '', senses: 'Senses (NTSDB)',
+    multiNote: (n) => `Of these, ${n} ${n === '1' ? 'is' : 'are'} not assigned to a single sense but kept as candidates for several senses (not a settled sense). The per-sense counts include ${n === '1' ? 'it' : 'them'}, divided equally among the candidates.`, forms: 'Forms in the text', formsMore: (n) => `and ${n} more forms`,
     readVerse: (bk, c, v) => `Read ${bk} ${c}:${v} closely`, allUses: 'See every use of this word',
     readChapter: 'Read with the meanings', prev: 'Previous chapter', next: 'Next chapter', chapterWords: 'Frequent words in this chapter',
     chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Greek', credits: 'Sources', home: 'Bible Green',
@@ -231,7 +244,8 @@ const T = {
   },
   es: {
     siteName: 'Bible Green', htmlLang: 'es',
-    freq: 'Apariciones en el Nuevo Testamento', freqUnit: '', senses: 'Acepciones (NTSDB)', forms: 'Formas en el texto', formsMore: (n) => `y ${n} formas más`,
+    freq: 'Apariciones en el Nuevo Testamento', freqUnit: '', senses: 'Acepciones (NTSDB)',
+    multiNote: (n) => `De ellas, ${n} no se asigna${n === '1' ? '' : 'n'} a una sola acepción, sino que se mantiene${n === '1' ? '' : 'n'} como candidata${n === '1' ? '' : 's'} a varias (no es una acepción establecida). Los recuentos por acepción la${n === '1' ? '' : 's'} incluyen, repartida${n === '1' ? '' : 's'} a partes iguales entre las candidatas.`, forms: 'Formas en el texto', formsMore: (n) => `y ${n} formas más`,
     readVerse: (bk, c, v) => `Leer ${bk} ${c}:${v} en detalle`, allUses: 'Ver todos los usos de esta palabra',
     readChapter: 'Leer con los significados', prev: 'Capítulo anterior', next: 'Capítulo siguiente', chapterWords: 'Palabras frecuentes en este capítulo',
     chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Griego', credits: 'Fuentes', home: 'Bible Green',
@@ -243,7 +257,8 @@ const T = {
   },
   sv: {
     siteName: 'Bible Green', htmlLang: 'sv',
-    freq: 'Förekomster i Nya testamentet', freqUnit: '', senses: 'Betydelser (NTSDB)', forms: 'Former i texten', formsMore: (n) => `och ${n} former till`,
+    freq: 'Förekomster i Nya testamentet', freqUnit: '', senses: 'Betydelser (NTSDB)',
+    multiNote: (n) => `Av dessa är ${n} inte knutna till en enda betydelse utan står kvar som kandidater för flera (ingen fastställd betydelse). Antalen per betydelse inkluderar dem, jämnt fördelade mellan kandidaterna.`, forms: 'Former i texten', formsMore: (n) => `och ${n} former till`,
     readVerse: (bk, c, v) => `Läs ${bk} ${c}:${v} närmare`, allUses: 'Se alla förekomster av ordet',
     readChapter: 'Läs med betydelserna', prev: 'Föregående kapitel', next: 'Nästa kapitel', chapterWords: 'Vanliga ord i kapitlet',
     chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Grekiska', credits: 'Källor', home: 'Bible Green',
@@ -407,7 +422,7 @@ function buildWord(lang, rep) {
   const data = readLemma(rep);
   const lemma = nfc(entry.lemma);
   const tr = translit(lemma);
-  const a = assigned.get(rep) || { count: 0, forms: new Map(), senses: new Map() };
+  const a = assigned.get(rep) || { count: 0, multi: 0, forms: new Map(), senses: new Map() };
   if (a.count !== entry.total) { console.error(`STOP: ${rep} の index total(${entry.total}) と対応表(${a.count})が一致しない`); process.exit(2); }
   const count = a.count.toLocaleString('en-US');
   const lk = lang === 'ja' ? '' : '_' + lang;
@@ -423,7 +438,7 @@ function buildWord(lang, rep) {
   if (src) parts.push(`<p class="sp-note">${esc(src)}</p>`);
   // 主ボタン（全用例へ）は見出し語ブロックの直後に置く（#437：表示順と HTML の順番を一致させる）
   parts.push(`<p class="sp-bridge"><a href="/${lang}/search/${encodeURIComponent(lemma)}">${esc(t.allUses)}</a></p>`);
-  parts.push(`<section><h2>${t.freq}</h2><p class="sp-num">${count}${t.freqUnit}</p></section>`);
+  parts.push(`<section><h2>${t.freq}</h2><p class="sp-num">${count}${t.freqUnit}</p>${a.multi ? `<p class="sp-note sp-multi">${esc(t.multiNote(a.multi.toLocaleString('en-US')))}</p>` : ''}</section>`);
 
   // NGSD の語義（用例は対応表で語義ごとに）
   const labels = [];
@@ -434,7 +449,7 @@ function buildWord(lang, rep) {
     labels.push(label);
     const sv = a.senses.get(String(s.id));
     const cnt = (entry.senses.find((x) => String(x.id) === String(s.id)) || {}).count;
-    if ((sv ? sv.count : 0) !== cnt) { console.error(`STOP: ${rep} 語義 ${s.id} の件数が index と対応表で一致しない`); process.exit(2); }
+    if ((sv ? sv.count : 0) !== Math.round(cnt * SHARE_DEN)) { console.error(`STOP: ${rep} 語義 ${s.id} の件数が index と対応表で一致しない`); process.exit(2); }
     let ex = sv ? pickExamples(sv.verses) : [];
     /* #488：競合のある用例は、代表の3例に入っていなくても必ず載せる（本文の順）。語義参照型は競合する語義側にも載せる */
     const dm = dv && dv.get(String(s.id));
@@ -455,7 +470,7 @@ function buildWord(lang, rep) {
       reasonShown.add(d.entry);
       return d.entry.reason.ja;
     };
-    return `<li><strong>${esc(label)}</strong> <span class="sp-cnt">(${Number(cnt).toLocaleString('en-US')})</span>${def ? `<br>${esc(def)}` : ''}${s.layers ? `<br><span class="sp-note">${esc(attestText(lang, s.layers))}</span>` : ''}${ex.length ? `<ul class="sp-ex">${ex.map((x) => exampleItem(lang, x, exNote(x), exReason(x))).join('')}</ul>` : ''}</li>`;
+    return `<li><strong>${esc(label)}</strong> <span class="sp-cnt">(${fmtCount(cnt)})</span>${def ? `<br>${esc(def)}` : ''}${s.layers ? `<br><span class="sp-note">${esc(attestText(lang, s.layers))}</span>` : ''}${ex.length ? `<ul class="sp-ex">${ex.map((x) => exampleItem(lang, x, exNote(x), exReason(x))).join('')}</ul>` : ''}</li>`;
   });
   parts.push(`<section><h2>${t.senses}</h2><ol>${items.join('')}</ol></section>`);
 

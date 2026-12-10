@@ -44,10 +44,32 @@
  "idioms": [],
  "assignments": {
   "n42012033012": "1",
-  "n58001011010": "1",
-  "n58008013005": "2",
-  "n58008013010": "2"
+  "n58001011010": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（古びる／古いものとする）による。"
+ "layer_notes": "語義区分は用法（古びる／古いものとする）による。",
+ "assignment_sources": {
+  "n42012033012": "cite:1",
+  "n58001011010": "cite:1"
+ },
+ "multi_assignments": {
+  "n58008013005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  },
+  "n58008013010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  }
+ }
 }

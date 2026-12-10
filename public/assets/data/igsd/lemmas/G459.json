@@ -45,14 +45,59 @@
  "assignments": {
   "n42022037015": "1",
   "n44002023012": "1",
-  "n46009021002": "2",
-  "n46009021004": "2",
-  "n46009021007": "2",
-  "n46009021015": "2",
   "n53002008005": "1",
   "n54001009008": "1",
   "n61002008015": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（不法／律法の外）による。"
+ "layer_notes": "語義区分は用法（不法／律法の外）による。",
+ "assignment_sources": {
+  "n42022037015": "cite:1",
+  "n44002023012": "cite:1",
+  "n53002008005": "gloss",
+  "n54001009008": "gloss",
+  "n61002008015": "gloss"
+ },
+ "multi_assignments": {
+  "n46009021002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n46009021004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n46009021007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n46009021015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  }
+ }
 }

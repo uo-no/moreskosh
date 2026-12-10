@@ -41,5 +41,9 @@
    "form": "φαρμακείᾳ",
    "reason": "lemma はデータの lemma 欄でも φαρμακεία で別語。φαρμακεία は別項目として本帯の後続ウェーブで扱う。"
   }
- ]
+ ],
+ "assignment_sources": {
+  "n66009021011": "single"
+ },
+ "multi_assignments": {}
 }

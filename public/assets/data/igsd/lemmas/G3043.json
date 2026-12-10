@@ -47,5 +47,10 @@
   "n66015006015": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（灯心／亜麻布）による。"
+ "layer_notes": "語義区分は用法（灯心／亜麻布）による。",
+ "assignment_sources": {
+  "n40012020006": "cite:1",
+  "n66015006015": "cite:1"
+ },
+ "multi_assignments": {}
 }

@@ -37,5 +37,10 @@
    "form": "ἐνορκίζω",
    "reason": "形 ἐνορκίζω の lemma はデータの lemma 欄でも ἐνορκίζω で別語。番号の扱いは別途データ修正で扱う。"
   }
- ]
+ ],
+ "assignment_sources": {
+  "n41005007016": "cite:1",
+  "n44019013023": "cite:1"
+ },
+ "multi_assignments": {}
 }

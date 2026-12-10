@@ -94,19 +94,93 @@
  ],
  "idioms": [],
  "assignments": {
-  "n40019005013": "2",
-  "n42010011005": "3",
-  "n42015015003": "4",
-  "n44005013006": "1",
   "n44008029009": "1",
   "n44009026006": "1",
-  "n44010028012": "1",
-  "n44017034004": "1",
   "n45012009007": "3",
-  "n46006016006": "2",
-  "n46006017003": "2",
-  "n66018005002": "5"
+  "n66018005002": "5",
+  "n44010028012": "1",
+  "n44017034004": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法による。"
+ "layer_notes": "語義区分は用法による。",
+ "assignment_sources": {
+  "n44008029009": "cite:1",
+  "n44009026006": "cite:1",
+  "n45012009007": "cite:1",
+  "n66018005002": "cite:1",
+  "n44010028012": "ln-sense",
+  "n44017034004": "ln-sense"
+ },
+ "multi_assignments": {
+  "n42010011005": {
+   "senses": [
+    "1",
+    "3",
+    "5"
+   ],
+   "counts": {
+    "1": 7,
+    "3": 1,
+    "5": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n40019005013": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44005013006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42015015003": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46006016006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n46006017003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
 }

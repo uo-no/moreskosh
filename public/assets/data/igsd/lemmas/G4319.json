@@ -37,5 +37,10 @@
    "form": "προσαιτῶν",
    "reason": "lemma はデータの lemma 欄でも προσαιτέω で別語。"
   }
- ]
+ ],
+ "assignment_sources": {
+  "n41010046022": "cite:1",
+  "n43009008011": "cite:1"
+ },
+ "multi_assignments": {}
 }

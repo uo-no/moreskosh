@@ -36,5 +36,11 @@
   "G5228",
   "G1537",
   "G4053"
- ]
+ ],
+ "assignment_sources": {
+  "n49003020007": "single",
+  "n52003010004": "single",
+  "n52005013004": "single"
+ },
+ "multi_assignments": {}
 }

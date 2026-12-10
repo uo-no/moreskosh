@@ -44,11 +44,44 @@
  "idioms": [],
  "assignments": {
   "n40026043012": "2",
-  "n42009032009": "2",
-  "n47001008021": "1",
-  "n47005004009": "1",
-  "n54005016010": "1"
+  "n42009032009": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（重荷を負わせる／重くなる）による。"
+ "layer_notes": "語義区分は用法（重荷を負わせる／重くなる）による。",
+ "assignment_sources": {
+  "n40026043012": "cite:1",
+  "n42009032009": "cite:1"
+ },
+ "multi_assignments": {
+  "n47001008021": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n54005016010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n47005004009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  }
+ }
 }

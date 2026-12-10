@@ -62,10 +62,36 @@
  "assignments": {
   "n42003022008": "1",
   "n42009029008": "1",
-  "n43005037016": "1",
-  "n47005007007": "3",
-  "n52005022003": "2"
+  "n43005037016": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（姿・形／種類／見えるところ）による。"
+ "layer_notes": "語義区分は用法（姿・形／種類／見えるところ）による。",
+ "assignment_sources": {
+  "n42003022008": "cite:1",
+  "n42009029008": "gloss",
+  "n43005037016": "cite:1"
+ },
+ "multi_assignments": {
+  "n47005007007": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  },
+  "n52005022003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln",
+   "division": 2,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
 }

@@ -44,10 +44,34 @@
  "idioms": [],
  "assignments": {
   "n58006016010": "1",
-  "n58007007004": "1",
-  "n58012003011": "2",
-  "n65001011018": "2"
+  "n58007007004": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（論争／敵対・反逆）による。"
+ "layer_notes": "語義区分は用法（論争／敵対・反逆）による。",
+ "assignment_sources": {
+  "n58006016010": "cite:1",
+  "n58007007004": "cite:1"
+ },
+ "multi_assignments": {
+  "n58012003011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n65001011018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  }
+ }
 }

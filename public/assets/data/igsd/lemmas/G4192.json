@@ -49,5 +49,12 @@
   "n66021004020": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（苦痛／労苦）による。"
+ "layer_notes": "語義区分は用法（苦痛／労苦）による。",
+ "assignment_sources": {
+  "n51004013007": "cite:1",
+  "n66016010026": "cite:1",
+  "n66016011009": "cite:1",
+  "n66021004020": "gloss"
+ },
+ "multi_assignments": {}
 }

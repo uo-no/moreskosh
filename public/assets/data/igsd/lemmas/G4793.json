@@ -43,10 +43,25 @@
  ],
  "idioms": [],
  "assignments": {
-  "n46002013016": "2",
   "n47010012006": "1",
   "n47010012019": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法による。コリント第一2:13 の解釈は決定しない。"
+ "layer_notes": "語義区分は用法による。コリント第一2:13 の解釈は決定しない。",
+ "assignment_sources": {
+  "n47010012006": "gloss",
+  "n47010012019": "gloss"
+ },
+ "multi_assignments": {
+  "n46002013016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  }
+ }
 }

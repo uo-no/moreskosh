@@ -37,5 +37,10 @@
    "form": "βελόνης",
    "reason": "形 βελόνης の lemma はデータの lemma 欄でも βελόνη で別語。番号の扱いは別途データ修正で扱う。"
   }
- ]
+ ],
+ "assignment_sources": {
+  "n40019024010": "cite:2",
+  "n41010025008": "cite:2"
+ },
+ "multi_assignments": {}
 }

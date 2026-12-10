@@ -60,22 +60,95 @@
  ],
  "idioms": [],
  "assignments": {
+  "n44018014027": "1",
+  "n42009041017": "1",
   "n40017017018": "1",
   "n41009019016": "1",
-  "n42009041017": "1",
-  "n44018014027": "1",
-  "n46004012010": "3",
-  "n47011001002": "1",
-  "n47011001009": "1",
-  "n47011004026": "2",
-  "n47011019003": "2",
-  "n47011020001": "2",
   "n49004002008": "1",
   "n51003013001": "1",
-  "n53001004027": "3",
-  "n55004003009": "2",
-  "n58013022005": "2"
+  "n58013022005": "2",
+  "n47011001002": "1",
+  "n47011001009": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は目的語（人／教え・言動／苦難）による。"
+ "layer_notes": "語義区分は目的語（人／教え・言動／苦難）による。",
+ "assignment_sources": {
+  "n44018014027": "cite:1",
+  "n42009041017": "cite:1",
+  "n40017017018": "cite:2",
+  "n41009019016": "cite:2",
+  "n49004002008": "cite:2",
+  "n51003013001": "cite:2",
+  "n58013022005": "cite:1",
+  "n47011001002": "ln-sense",
+  "n47011001009": "ln-sense"
+ },
+ "multi_assignments": {
+  "n46004012010": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 2,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n55004003009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 2,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n47011020001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n47011019003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n47011004026": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n53001004027": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
 }

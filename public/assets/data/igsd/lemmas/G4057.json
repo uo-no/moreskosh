@@ -44,10 +44,27 @@
  "idioms": [],
  "assignments": {
   "n40027023010": "2",
-  "n41010026003": "2",
   "n41015014012": "2",
-  "n44026011011": "1"
+  "n41010026003": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（猛烈に／ますます）による。"
+ "layer_notes": "語義区分は用法（猛烈に／ますます）による。",
+ "assignment_sources": {
+  "n40027023010": "cite:1",
+  "n41015014012": "cite:1",
+  "n41010026003": "cite:1"
+ },
+ "multi_assignments": {
+  "n44026011011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 4,
+   "current": "1",
+   "by": "multi-conflict"
+  }
+ }
 }

@@ -105,12 +105,37 @@ function main() {
   const coreSenseMapCount = Object.keys(coreSenseMap).length;
 
   // Cross-check: lemma-file assignments must agree with the sense-map.
+  // Since 0.5.0 a lemma file has two kinds of assignment (see the 0.5.0 CHANGELOG entry):
+  //   assignments       {token: senseId}               single decisions -> sense-map "<Strong>:<id>"
+  //   multi_assignments {token: {senses: [...], by}}   candidate sets   -> sense-map "<Strong>:<id1>|<id2>" (ids ascending)
+  // The two never share a token. Both are cross-checked, and the breakdown is recorded in export.json.
+  const assignmentBreakdown = () => ({ single: 0, multi: 0, multiBy: {}, total: 0 });
+  const lemmaAssignmentEntries = (lemma, label) => {
+    const out = [];
+    const single = lemma.assignments || {};
+    for (const [tok, sid] of Object.entries(single)) out.push([tok, String(sid), null]);
+    for (const [tok, m] of Object.entries(lemma.multi_assignments || {})) {
+      if (Object.prototype.hasOwnProperty.call(single, tok)) fail(`${label}: token ${tok} is in both assignments and multi_assignments`);
+      const ids = (m && Array.isArray(m.senses) ? m.senses : []).map(String);
+      if (ids.length < 2 || new Set(ids).size !== ids.length) fail(`${label}: multi_assignments ${tok} must list two or more distinct senses`);
+      if (!m.by) fail(`${label}: multi_assignments ${tok} has no 'by' tag`);
+      out.push([tok, ids.sort((a, b) => Number(a) - Number(b)).join('|'), m.by]);
+    }
+    return out;
+  };
+  const tally = (b, by) => {
+    b.total++;
+    if (by === null) b.single++;
+    else { b.multi++; b.multiBy[by] = (b.multiBy[by] || 0) + 1; }
+  };
   let lemmaAssignCount = 0;
+  const coreBreakdown = assignmentBreakdown();
   const lemmaTokens = new Set();
   for (const e of coreEntries) {
     const lemma = JSON.parse(fs.readFileSync(path.join(dataDir, 'lemmas', e.strong + '.json'), 'utf8'));
-    for (const [tok, sid] of Object.entries(lemma.assignments || {})) {
+    for (const [tok, sid, by] of lemmaAssignmentEntries(lemma, e.strong)) {
       lemmaAssignCount++;
+      tally(coreBreakdown, by);
       lemmaTokens.add(tok);
       const expect = e.strong + ':' + sid;
       if (coreSenseMap[tok] !== expect) fail(`assignment mismatch at ${tok}: lemma file ${expect} vs sense-map ${coreSenseMap[tok]}`);
@@ -128,12 +153,14 @@ function main() {
   }
   const extSenseMapCount = Object.keys(extSenseMap).length;
   let extAssignCount = 0;
+  const extBreakdown = assignmentBreakdown();
   const extLemmaTokens = new Set();
   const extLemmaFileOnly = [];
   for (const e of extEntries) {
     const lemma = JSON.parse(fs.readFileSync(path.join(dataDir, 'lemmas', e.strong + '.json'), 'utf8'));
-    for (const [tok, sid] of Object.entries(lemma.assignments || {})) {
+    for (const [tok, sid, by] of lemmaAssignmentEntries(lemma, e.strong)) {
       extAssignCount++;
+      tally(extBreakdown, by);
       extLemmaTokens.add(tok);
       const expect = e.strong + ':' + sid;
       if (extSenseMap[tok] === undefined) extLemmaFileOnly.push(tok + '=' + expect);
@@ -141,6 +168,19 @@ function main() {
     }
   }
   const extSenseMapOnly = Object.keys(extSenseMap).filter((tok) => !extLemmaTokens.has(tok)).map((tok) => tok + '=' + extSenseMap[tok]);
+
+  // The assignment breakdown must account for every assignment: single + multi = total, the per-tag
+  // counts sum to multi, and the sense-map's candidate-set values ('|') match the multi count.
+  for (const [label, b, map] of [['core', coreBreakdown, coreSenseMap], ['extended', extBreakdown, extSenseMap]]) {
+    const byTag = Object.values(b.multiBy).reduce((n, x) => n + x, 0);
+    if (b.single + b.multi !== b.total || byTag !== b.multi) fail(`${label} assignment breakdown does not add up: ${JSON.stringify(b)}`);
+  }
+  const multiInMap = (map, tokens) => Object.keys(map).filter((tok) => tokens.has(tok) && String(map[tok]).includes('|')).length;
+  if (multiInMap(coreSenseMap, lemmaTokens) !== coreBreakdown.multi) fail('core multi-assignment count differs between lemma files and sense-map');
+  if (multiInMap(extSenseMap, extLemmaTokens) !== extBreakdown.multi) fail('extended multi-assignment count differs between lemma files and sense-map');
+  const sortTags = (b) => Object.assign(b, { multiBy: Object.fromEntries(Object.keys(b.multiBy).sort().map((k) => [k, b.multiBy[k]])) });
+  sortTags(coreBreakdown);
+  sortTags(extBreakdown);
 
   // ---- staging ----
   const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'ntsdb-export-'));
@@ -322,8 +362,14 @@ function main() {
     exporter: { script: 'scripts/export-ntsdb-data.cjs', scriptVersion: config.scriptVersion, configVersion: config.configVersion },
     source: { repo: config.source.repo, commit: sourceCommit, branch: sourceBranch, dataDir: config.source.dataDir, workingTreeDirty: sourceDirty },
     layers: {
-      core: { lemmas: coreEntries.length, senses: coreSenseCount, senseMapEntries: coreSenseMapCount, lemmaFileAssignments: lemmaAssignCount, senseMapOnlyTokens: senseMapOnly },
-      extended: { exported: true, lemmas: extEntries.length, senses: extSenseCount, senseMapEntries: extSenseMapCount, lemmaFileAssignments: extAssignCount, senseMapOnlyTokens: extSenseMapOnly, lemmaFileOnlyTokens: extLemmaFileOnly },
+      core: { lemmas: coreEntries.length, senses: coreSenseCount, senseMapEntries: coreSenseMapCount, lemmaFileAssignments: lemmaAssignCount, assignmentBreakdown: coreBreakdown, senseMapOnlyTokens: senseMapOnly },
+      extended: { exported: true, lemmas: extEntries.length, senses: extSenseCount, senseMapEntries: extSenseMapCount, lemmaFileAssignments: extAssignCount, assignmentBreakdown: extBreakdown, senseMapOnlyTokens: extSenseMapOnly, lemmaFileOnlyTokens: extLemmaFileOnly },
+      assignments: {
+        total: coreBreakdown.total + extBreakdown.total,
+        single: coreBreakdown.single + extBreakdown.single,
+        multi: coreBreakdown.multi + extBreakdown.multi,
+        note: 'single = assignments (one sense); multi = multi_assignments (a candidate set of senses, not a settled sense). The two never share a token.',
+      },
       reverse: { files: config.include.reverse, scope: 'all 4,800 lemmas (generated from the full index)' },
       properNouns: { exported: true, entries: properNounEntries, file: 'proper-nouns/identifications.json' },
       divided: { exported: true, entries: dividedEntries, tokens: dividedTokens, file: 'divided/divided.json' },
@@ -359,8 +405,13 @@ made on the app side and arrive with the next export.
 
 For each Greek headword (lemma) of the New Testament, NTSDB records a set
 of senses (definitions in Japanese, English, Spanish and Swedish) and an
-assignment of exactly one sense to every occurrence (token) of that word
-in the New Testament. Token IDs refer to the SBLGNT-based tokenisation
+assignment for every occurrence (token) of that word in the New
+Testament. Most occurrences are assigned exactly one sense
+(\`assignments\`); since v0.5.0, an occurrence that the evidence does not
+settle on one sense is recorded with its set of candidate senses instead
+(\`multi_assignments\`; in sense-map.json the value is
+\`"<Strong>:<id1>|<id2>"\`). A candidate set is not a settled sense. Each
+single assignment also records how it was decided (\`assignment_sources\`). Token IDs refer to the SBLGNT-based tokenisation
 used by moreSkosh; no base text is included in this repository.
 
 ## Layers
@@ -371,7 +422,7 @@ used by moreSkosh; no base text is included in this repository.
 | \`extended/\` | Rights layer B: the 4,318 low-frequency lemmas | **exported** (see \`extended/README.md\`) |
 | \`reverse/\` | Reverse dictionaries (JA/EN/ES/SV): meaning → headword. Generated from the full index (all 4,800 lemmas) | exported |
 | \`proper-nouns/\` | Proper-noun identification data: who/what each name refers to, with Japanese rendering variants | exported (see \`proper-nouns/README.md\`) |
-| \`divided/\` | Occurrences whose reading genuinely divides: the rival readings and the reason for the assignment, for 63 senses / 91 tokens (Japanese) | exported (see \`divided/README.md\`) |
+| \`divided/\` | Occurrences whose reading genuinely divides: the rival readings and the reason for the assignment, for 61 senses / 88 tokens (Japanese) | exported (see \`divided/README.md\`) |
 | \`provenance/\` | \`SOURCES.md\` (sources and rights per layer) and \`manifest.json\` (the export filter that produced this release, in machine-readable form) | — |
 
 ## Versions
@@ -536,6 +587,50 @@ Contact: moreSkosh
 
 const CHANGELOG_MD = `# Changelog
 
+## 0.5.0 — assignment sources and multiple (candidate-set) assignments
+
+A format addition to the lemma files and the sense maps. Headwords
+(4,800), senses (7,062) and the text of every sense are unchanged;
+the per-language versions in versions.json stay as they were.
+
+- \`assignment_sources\` (NEW): for each single assignment, a tag
+  recording how it was decided (\`cite:N\`, \`gloss\`, \`ln\`, \`sdgnt\`,
+  \`single\`, \`ln-sense\`, \`ln-role\`, \`single-sense\`, \`multi\`).
+- \`multi_assignments\` (NEW): an occurrence that the evidence does not
+  settle on one sense is recorded with its set of candidate senses,
+  \`{token: {senses: [...], by: tag, ...}}\`, instead of a single sense.
+  Tags: \`multi\`, \`multi-div\`, \`multi-conflict\` (keeps \`rule_sense\`,
+  \`rule_by\` and \`current\`), \`multi-lemma\`, \`multi-inventory\` (keeps
+  \`class\` A1/NONE and, where present, \`attested\` / \`thin\`). A
+  candidate set is not a settled sense.
+- \`assignments\` now holds the single decisions only. The two never
+  share a token, and together they cover exactly the tokens assigned
+  before (97,165; none added, none lost).
+- sense-map.json: a candidate-set token has the value
+  \`"<Strong>:<id1>|<id2>"\` (ids ascending, separated by \`|\`); single
+  tokens are unchanged.
+- index.json: a sense's \`count\` now shares out each candidate-set
+  token equally among its candidates (1/k each), so a count can be
+  fractional (rounded to four decimals; the counts of a headword still
+  sum exactly to its \`total\`).
+- Scope: only the 4,526 headwords with NT frequency 50 or less change;
+  the 274 more frequent headwords are unchanged. In that band (26,010
+  tokens): single 20,668; multiple 5,342 (multi 974, multi-div 2,501,
+  multi-conflict 803, multi-lemma 571, multi-inventory 493); undecided 0.
+- Assignments overall (export.json \`layers.assignments\`): 97,165 =
+  single 91,823 + multiple 5,342 (core 76,107 + 2,509; extended
+  15,716 + 2,833).
+- No single assignment changes its value. 229 tokens have a candidate
+  set that does not include their former sense; 56 tokens whose single
+  decision disagreed with the former value are kept as \`multi-conflict\`
+  with both senses as candidates (each carries a note in the data).
+- divided/: two senses (G1024 sense 3, G1907 sense 3) are no longer
+  listed, because at their places the former sense is no longer among
+  the candidates; 61 senses / 88 tokens remain. See
+  \`_meta.droppedByMulti\` in divided.json.
+- export.json records the assignment breakdown per layer
+  (\`assignmentBreakdown\`) and in total (\`layers.assignments\`).
+
 ## License revision — 2026-12-04
 
 The terms of use (LICENSE) were revised on 2026-12-04. A new section 5
@@ -695,8 +790,9 @@ no meaning for users of this export.
 const DIVIDED_README = `# divided/ — occurrences whose reading divides
 
 \`divided.json\` records the places where the reading of an occurrence
-genuinely divides. NTSDB assigns exactly one sense to every occurrence;
-for these 63 senses (91 tokens) a rival reading is a real possibility,
+genuinely divides. NTSDB assigns a sense (or, since v0.5.0, a set of
+candidate senses) to every occurrence; for these 61 senses (88 tokens) a
+rival reading is a real possibility,
 so the data carries the rivals openly, together with a short Japanese
 reason for the assignment that was made.
 
@@ -731,12 +827,17 @@ the public-facing summary for the exported layers.
 | Layer | Content | Origin | Rights position |
 | --- | --- | --- | --- |
 | core/ (senses & definitions, JA/EN/ES/SV) | Sense divisions and definitions for the 482 core lemmas | Created by the project: programmatic collation of all NT occurrences, AI-assisted drafts, human determination. For the core 482 only, Abbott-Smith's (public domain) sense divisions were used as a starting hypothesis and re-tested against every occurrence | Project's own work |
-| core/sense-map.json | Token→sense assignments for the core lemmas | The project's own determinations, one sense per occurrence | Project's own work |
+| core/sense-map.json | Token→sense assignments for the core lemmas | The project's own determinations: one sense per occurrence, or (since v0.5.0) a set of candidate senses where one sense is not settled | Project's own work |
 | reverse/ | Meaning→headword dictionaries | Generated mechanically from the published index | Derived from the project's own data |
 | extended/ | Low-frequency band (4,316 lemmas) | Project's work, but collation involved GLAUx (CC BY-SA 4.0) | Included from v0.2.0 (see the attribution note below) |
 | proper-nouns/ | Identifications and rendering variants | Project's work; variants verified against published translations | Included from v0.2.0 |
 
 Attribution for the extended layer: LXX・教父の裏づけ判定は GLAUx（Alek Keersmaekers, KU Leuven, CC BY-SA 4.0）のコーパスに基づく — the LXX / Apostolic-Fathers attestation checks behind this band's sense-basis tags are based on the GLAUx corpus (Alek Keersmaekers, KU Leuven, CC BY-SA 4.0). Only attestation facts were taken from GLAUx, which has no sense divisions or definitions of its own; the project's rights inventory (2026-12-01) concluded that its share-alike condition does not reach these senses.
+
+The per-token \`assignment_sources\` tags and the \`by\` tags of
+\`multi_assignments\` (v0.5.0) name the method by which an assignment was
+decided (for example \`cite:N\`, \`gloss\`, \`ln-sense\`); they are labels
+only, and no third-party text or data is included with them.
 
 Not included in this repository, by design of the export filter:
 

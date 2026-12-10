@@ -44,9 +44,24 @@
  "idioms": [],
  "assignments": {
   "n42001054001": "1",
-  "n44020035008": "1",
-  "n54006002022": "2"
+  "n44020035008": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（助ける／あずかる）による。"
+ "layer_notes": "語義区分は用法（助ける／あずかる）による。",
+ "assignment_sources": {
+  "n42001054001": "cite:1",
+  "n44020035008": "cite:1"
+ },
+ "multi_assignments": {
+  "n54006002022": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  }
+ }
 }

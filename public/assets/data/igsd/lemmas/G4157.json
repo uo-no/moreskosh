@@ -47,5 +47,10 @@
   "n44017025013": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（息／風）による。"
+ "layer_notes": "語義区分は用法（息／風）による。",
+ "assignment_sources": {
+  "n44002002010": "cite:1",
+  "n44017025013": "cite:1"
+ },
+ "multi_assignments": {}
 }

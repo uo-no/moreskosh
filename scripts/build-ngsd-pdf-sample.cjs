@@ -89,7 +89,7 @@ if (!OUT) { console.error('usage: (--range "ROM 1:1" | --hits <hits.json>) --out
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(PUB, p), 'utf8'));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const nfc = (s) => String(s).normalize('NFC');
-const num = (n) => Number(n).toLocaleString(SV ? 'sv-SE' : 'en-US');
+const num = (n) => Number(n).toLocaleString(SV ? 'sv-SE' : 'en-US', { maximumFractionDigits: 2 }); // count は按分で小数になり得る（NTSDB 0.5.0）
 
 require(path.join(PUB, 'assets/js/translit.js'));
 const translit = globalThis.Translit.of;
@@ -197,7 +197,8 @@ if (HITS) {
 const refLabel = (t) => (HITS ? `${SV ? SVI['book.' + t.book] : bookByKey.get(t.book).name} ${t.chapter}:${t.verse}` : `${CH}:${t.verse}`);
 /* 用例ごとの確信度は印字しない（ユーザー決定 2026-12-01、キュー #435）。hits.json に conf があっても無視する */
 const confOf = () => '';
-const hereLi = (t) => `<li${HITS ? ' class="lg"' : ''}><span class="ref">${esc(refLabel(t))}</span>${confOf(t)} <span class="gk" lang="grc">${kwic(t)}</span></li>`;
+/* cand：複数割り振りの用例（この語義は候補の1つ）。組版部品（booklet-builder.js）の hereLi と同じ形 */
+const hereLi = (t, cand) => `<li${HITS ? ' class="lg"' : ''}><span class="ref">${esc(refLabel(t))}</span>${confOf(t)}${cand ? ' <span class="cand" title="複数の語義の候補です。確定した語義ではありません。">候補</span>' : ''} <span class="gk" lang="grc">${kwic(t)}</span></li>`;
 
 /* ───────── ラベル表（品詞は app/ui/app-shell.js の pos、形態は scripts/build-static-pages.cjs の MORPH.ja と同じ） ───────── */
 const POS = SV ? SVT.pos : { noun: '名詞', adj: '形容詞', verb: '動詞', prep: '前置詞', conj: '接続詞', det: '限定詞', pron: '代名詞', adv: '副詞', ptcl: '添語', num: '数詞', intj: '間投詞' };
@@ -265,7 +266,8 @@ for (const t of rangeTokens) {
   if (!entries.has(key)) entries.set(key, { key, ngsd: !!sm, strong: sm ? key : t.strong, strongsX: new Set(), lemmaIds: new Set(), lemma: sm ? nfc(igsdByStrong.get(key).lemma) : nfc(t.lemma), toks: [] });
   const e = entries.get(key);
   if (!sm) { e.strongsX.add(t.strong); e.lemmaIds.add(t.lemmaId); }
-  e.toks.push({ t, sense: sm ? sm.split(':')[1] : null });
+  const sv = sm ? sm.split(':')[1] : null; // 複数割り振り（NTSDB 0.5.0）の "1|2" は候補の集合
+  e.toks.push({ t, sense: sv, senses: sv ? sv.split('|') : [] });
 }
 
 /* 収録順：範囲内での初出順（各レンマの最初のトークンの位置。節、次いで章ファイル内の配列順）。
@@ -354,21 +356,21 @@ function entryHtml(e) {
     h.push(`<div class="hw"><span class="gk lemma" lang="grc">${esc(e.lemma)}</span> <span class="tr">${esc(tr)}</span> <span class="meta">${esc(e.strong)}${strongs.length ? `（${esc(strongs.join('・'))} を含む）` : ''}　<span class="nw">${pos ? esc(pos) + '　' : ''}${SV ? `${SVT.nt} ${num(idx.total)} ${SVT.times}` : `新約 ${num(idx.total)}回`}</span></span></div>`);
 
     /* 中心の語義：範囲モードは番号順。--hits はヒット件数の多い順（同数は番号順）。allSenses は全語義（番号順） */
-    const hitN = (sid) => e.toks.filter((x) => x.sense === sid).length;
+    const hitN = (sid) => e.toks.filter((x) => x.senses.includes(sid)).length;
     const revIds = HITS ? revBy(e.strong) : [];
     const central = ALL_SENSES ? data.senses.map((x) => String(x.id))
-      : [...new Set([...revIds, ...[...new Set(e.toks.map((x) => x.sense))].sort((a, b) => (HITS ? hitN(b) - hitN(a) : 0) || Number(a) - Number(b))])];
+      : [...new Set([...revIds, ...[...new Set(e.toks.flatMap((x) => x.senses))].sort((a, b) => (HITS ? hitN(b) - hitN(a) : 0) || Number(a) - Number(b))])];
     for (const sid of central) {
       const s = data.senses.find((x) => String(x.id) === sid);
       const cnt = idx.senses.find((x) => String(x.id) === sid).count;
       if (!s.def) omitted.noDef.push(`${e.strong}:${sid}`);
-      const here = NO_HERE ? [] : e.toks.filter((x) => x.sense === sid);
+      const here = NO_HERE ? [] : e.toks.filter((x) => x.senses.includes(sid));
       const sLabel = SV ? s.label_sv : s.label, sDef = SV ? s.def_sv : s.def;
       if (SV && (!sLabel || (s.def && !sDef))) { console.error(`STOP: label_sv/def_sv が無い ${e.strong}:${sid}`); process.exit(2); }
       h.push(`<div class="cs"><p class="cl"><span class="sn">${esc(sid)}</span><span class="lb">${esc(sLabel)}</span> <span class="cnt">${SV ? `${SVT.nt} ${num(cnt)} ${SVT.times}` : `新約 ${num(cnt)}回`}</span>${tagHtml(data, s)}</p>` +
         (s.def ? `<p class="df">${esc(sDef)}</p>` : '') + (EX ? exHtml(e.strong, sid) : '') +
-        (here.length ? `<ul class="here">${here.map((x) => hereLi(x.t)).join('')}</ul>` : '') +
-        (DIVIDED ? BB.dividedLines(DIVIDED, here.map((x) => Number(x.t.globalIdx)), data, (gi) => refLabel(here.find((x) => Number(x.t.globalIdx) === gi).t)) : '') + '</div>');
+        (here.length ? `<ul class="here">${here.map((x) => hereLi(x.t, x.senses.length > 1)).join('')}</ul>` : '') +
+        (DIVIDED ? BB.dividedLines(DIVIDED, here.map((x) => Number(x.t.globalIdx)), data, (gi) => refLabel(here.find((x) => Number(x.t.globalIdx) === gi).t), sid) : '') + '</div>');
     }
     const others = data.senses.filter((s) => !central.includes(String(s.id)));
     if (others.length) {
@@ -449,6 +451,7 @@ ${TX ? '.ents' : 'main'} { -webkit-column-count: 2; -webkit-column-gap: 7mm; -we
 .cl .sn { display: inline-block; min-width: 3.6mm; height: 3.6mm; line-height: 3.6mm; text-align: center; font-size: 6.8pt; color: #fff; background: var(--accent); border-radius: 0.8mm; margin-right: 1.2mm; vertical-align: 0.3mm; padding: 0 0.6mm; }
 .cl .lb { font-weight: 700; font-size: 9.4pt; }
 .cnt { font-size: 7pt; color: var(--sub); }
+.cand { font-size: 6.5pt; color: var(--sub); border: 0.2mm solid var(--sub); border-radius: 0.6mm; padding: 0 0.6mm; }
 .df { margin-top: 0.4mm !important; text-align: justify; }
 .rl { font-size: 7.8pt; margin-top: 0.6mm !important; }
 .rl .refs { color: var(--sub); font-size: 7pt; }

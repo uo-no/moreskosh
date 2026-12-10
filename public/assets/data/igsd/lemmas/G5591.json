@@ -43,13 +43,61 @@
  ],
  "idioms": [],
  "assignments": {
-  "n46002014001": "1",
-  "n46015044003": "1",
-  "n46015044010": "1",
-  "n46015046008": "1",
-  "n59003015010": "2",
-  "n65001019005": "2"
+  "n59003015010": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（魂に属する・自然的／この世的）による。"
+ "layer_notes": "語義区分は用法（魂に属する・自然的／この世的）による。",
+ "assignment_sources": {
+  "n59003015010": "cite:1"
+ },
+ "multi_assignments": {
+  "n46002014001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2"
+  },
+  "n46015044003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n46015044010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n46015046008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n65001019005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2"
+  }
+ }
 }

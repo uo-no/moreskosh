@@ -49,5 +49,12 @@
   "n66009017008": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（幻／見かけ）による。"
+ "layer_notes": "語義区分は用法（幻／見かけ）による。",
+ "assignment_sources": {
+  "n44002017031": "cite:1",
+  "n66004003005": "cite:2",
+  "n66004003016": "cite:2",
+  "n66009017008": "cite:1"
+ },
+ "multi_assignments": {}
 }

@@ -42,13 +42,58 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n54001006004": "1",
-  "n54005015004": "1",
-  "n54006020006": "1",
-  "n55004004013": "1",
-  "n58012013012": "2"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（それる・離れる／脱臼）による。"
+ "layer_notes": "語義区分は用法（それる・離れる／脱臼）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n54001006004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n54005015004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n54006020006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n55004004013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n58012013012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 1
+  }
+ }
 }

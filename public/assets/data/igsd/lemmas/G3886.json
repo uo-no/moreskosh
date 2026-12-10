@@ -44,11 +44,29 @@
  "idioms": [],
  "assignments": {
   "n42005018010": "1",
-  "n42005024018": "1",
   "n44008007013": "1",
   "n44009033016": "1",
-  "n58012012007": "2"
+  "n42005024018": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（麻痺／弱り）による。"
+ "layer_notes": "語義区分は用法（麻痺／弱り）による。",
+ "assignment_sources": {
+  "n42005018010": "cite:2",
+  "n44008007013": "cite:2",
+  "n44009033016": "cite:2",
+  "n42005024018": "cite:1"
+ },
+ "multi_assignments": {
+  "n58012012007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
 }

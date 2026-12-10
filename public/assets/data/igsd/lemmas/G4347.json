@@ -37,5 +37,10 @@
    "form": "προσεκλίθη",
    "reason": "形 προσεκλίθη の lemma はデータの lemma 欄でも προσκλίνομαι で別語。"
   }
- ]
+ ],
+ "assignment_sources": {
+  "n41010007012": "single-sense",
+  "n49005031011": "single-sense"
+ },
+ "multi_assignments": {}
 }

@@ -12,6 +12,10 @@
  *
  * 対象トークン：各見出し語の assignments のうち、(1) LIST の語義に割り当てられ、(2) LIST の箇所（書 章:節）に含まれるもの。
  *   機械的に導出する（推測で足さない）。LIST の箇所に該当トークンが一つも無ければ停止する（割り当てを変えないため）。
+ *   NTSDB 0.5.0（複数割り振り）：multi_assignments のトークンは、候補の集合に LIST の語義を含むときだけ対象にする
+ *   （候補の集合は sense-map-gi の値 "<Strong>:<id1>|<id2>" と一致することを確かめる）。
+ *   LIST の語義が候補の集合から外れたために箇所のトークンが無くなったものは停止せず、その箇所を対象から外して
+ *   _meta.droppedByMulti に記録する。箇所が1つも残らない項目は entries に出さない（暫定。#619 の未解決事項）。
  *
  * 競合の形（kind）：
  *   - 'reading'（読みテキスト型）：readings に候補の読み（LIST の「競合」を ／ で分けたもの。割り当て側の読みも含む。
@@ -204,6 +208,7 @@ for (const b of books) {
 const senseMapGi = readPub('assets/data/igsd/sense-map-gi.json');
 
 const entries = [];
+const droppedByMulti = [];
 const tokens = {};
 let total = 0;
 for (const [strong, sense, rival, refsStr] of LIST) {
@@ -229,17 +234,30 @@ for (const [strong, sense, rival, refsStr] of LIST) {
   const refSet = new Set(refs);
   const vids = [];
   const perRef = new Map(refs.map((r) => [r, 0]));
-  for (const [vid, sid] of Object.entries(data.assignments || {})) {
+  const multiRefs = new Set(); // 複数割り振りで LIST の語義が候補から外れたトークンのある箇所
+  const all = Object.entries(data.assignments || {}).map(([vid, sid]) => [vid, [String(sid)], false]);
+  for (const [vid, m] of Object.entries(data.multi_assignments || {})) all.push([vid, (m.senses || []).map(String).sort((a, b) => Number(a) - Number(b)), true]);
+  for (const [vid, sids, isMulti] of all) {
     const t = tokByVid.get(vid);
     if (!t) stop(`${strong} の assignments の ${vid} が本文に無い`);
     const ref = `${t.book} ${t.ch}:${t.v}`;
     if (!refSet.has(ref)) continue;
-    if (String(sid) !== sense) { console.error(`注意：${strong} ${ref} の ${vid} は語義 ${sid} に割り当て（LIST は語義 ${sense}）。対象にしない`); continue; }
-    if (senseMapGi[String(t.gi)] !== `${strong}:${sense}`) stop(`${strong} ${vid}（gi ${t.gi}）の sense-map-gi が ${senseMapGi[String(t.gi)]}（期待 ${strong}:${sense}）`);
+    if (!sids.includes(sense)) {
+      console.error(`注意：${strong} ${ref} の ${vid} は語義 ${sids.join('|')} に割り当て（LIST は語義 ${sense}）。対象にしない`);
+      if (isMulti) multiRefs.add(ref);
+      continue;
+    }
+    if (senseMapGi[String(t.gi)] !== `${strong}:${sids.join('|')}`) stop(`${strong} ${vid}（gi ${t.gi}）の sense-map-gi が ${senseMapGi[String(t.gi)]}（期待 ${strong}:${sids.join('|')}）`);
     vids.push(vid);
     perRef.set(ref, perRef.get(ref) + 1);
   }
-  for (const [r, n] of perRef) if (!n) stop(`${strong} 語義 ${sense} の箇所 ${r} に割り当てられたトークンが無い`);
+  for (const [r, n] of perRef) {
+    if (n) continue;
+    if (!multiRefs.has(r)) stop(`${strong} 語義 ${sense} の箇所 ${r} に割り当てられたトークンが無い`);
+    droppedByMulti.push({ strong, sense, ref: r });
+    e.refs = e.refs.filter((x) => x !== r);
+  }
+  if (!e.refs.length) { console.error(`注意：${strong} 語義 ${sense} は箇所が残らないため項目に出さない（複数割り振りの候補から外れた）`); continue; }
   vids.sort((a, b) => tokByVid.get(a).gi - tokByVid.get(b).gi);
   e.tokens = vids;
   entries.push(e);
@@ -267,6 +285,7 @@ const out = {
     reason: '理由（キュー #491）：項目（語義）単位で、候補がなぜ分かれるか。言語別のキー（現在は ja のみ）',
     entries: entries.length,
     tokens: total,
+    droppedByMulti: { note: 'NTSDB 0.5.0 の複数割り振りで LIST の語義が候補の集合から外れ、対象から外した箇所（暫定）', refs: droppedByMulti },
   },
   entries,
   tokens: sortedTokens,

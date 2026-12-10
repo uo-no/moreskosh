@@ -1,4 +1,16 @@
 import json, glob, os, re, unicodedata, html, collections
+from fractions import Fraction
+# NTSDB 0.5.0：lemma ファイルの割り当ては assignments（単一決定 {token: senseId}）と multi_assignments（複数割り振り＝候補の集合
+# {token: {senses: [...], by, ...}}）の2つ。両者は重ならない。用例（トークン）の数は両方の合計。
+# 語義ごとの件数は按分（複数トークン1件を候補数で割って各語義に配る）。代表例は確定した用例（単一）だけから選び、
+# 候補の用例は語義ごとの「候補の箇所」に別に並べる（どれか1つに決めない）。
+def all_tokens(d):
+    return list(d['assignments']) + list(d.get('multi_assignments') or {})
+def multi_of(d):
+    return {k: [str(x) for x in m['senses']] for k, m in (d.get('multi_assignments') or {}).items()}
+def fmt_cnt(x):
+    # 按分で小数になり得る件数の表示：整数はカンマ区切り、小数は2桁まで（末尾の0は落とす）
+    return f'{int(x):,}' if x == int(x) else f'{float(x):,.2f}'.rstrip('0').rstrip('.')
 base = os.path.expanduser('~/workspace/bible-app/ntsdb')
 src = os.path.expanduser('~/workspace/bible-app/ntsdb-src')
 out_dir = os.path.expanduser('~/workspace/bible-app/2026-11-24-ngsd-dictionary/fulldict-edition')
@@ -124,7 +136,7 @@ def tokkey(k): return (int(k[1:3]), int(k[3:6]), int(k[6:9]), int(k[9:12]))
 def pos_of(d):
     # 品詞：その見出し語に割り当てられた用例のトークンの class の最頻値（同数なら新約で先に出る class）。割り当てが無ければ出さない
     c = collections.Counter(); first = {}
-    for k in sorted(d['assignments'], key=tokkey):
+    for k in sorted(all_tokens(d), key=tokkey):
         t = tok_by_key.get(k)
         if t is None: raise SystemExit(f'STOP: 割り当ての用例が本文に無い：{d["strong"]} {k}')
         cl = t.get('class') or ''
@@ -136,13 +148,16 @@ def pos_of(d):
 index_path = f'{base}/index.json'
 index_by_strong = {e['strong']: e for e in json.load(open(index_path))} if os.path.exists(index_path) else None
 def counts_of(d):
-    cnt = collections.Counter(d['assignments'].values())
-    total = len(d['assignments'])
+    cnt = collections.Counter({k: Fraction(v) for k, v in collections.Counter(d['assignments'].values()).items()})
+    for sids in multi_of(d).values():
+        for x in sids: cnt[x] += Fraction(1, len(sids))
+    total = len(all_tokens(d))
+    if sum(cnt.values()) != total: raise SystemExit(f'STOP: 語義の按分件数の合計が用例数と一致しない：{d["strong"]}')
     if index_by_strong is not None and d['senses']:
         e = index_by_strong.get(d['strong'])
         if e is None: raise SystemExit(f'STOP: index に見出し語が無い：{d["strong"]}')
         ic = {str(s['id']): s['count'] for s in e['senses']}
-        if e['total'] != total or any(ic.get(str(s['id'])) != cnt.get(s['id'], 0) for s in d['senses']):
+        if e['total'] != total or any(abs(ic.get(str(s['id']), -1) - cnt.get(s['id'], 0)) > Fraction(1, 10000) for s in d['senses']):
             raise SystemExit(f'STOP: index の件数が割り当てと食い違う：{d["strong"]}')
         return ic, e['total']
     return {str(s['id']): cnt.get(s['id'], 0) for s in d['senses']}, total
@@ -199,7 +214,8 @@ def grouped_refs(toks):
         by_book.setdefault(int(k[1:3]), []).append(f"{int(k[3:6])}:{int(k[6:9])}")
     return '；'.join(f"{BOOKS[b]} {', '.join(vs)}" for b, vs in by_book.items())
 total_senses = sum(len(d['senses']) for d in lemmas)
-total_assign = sum(len(d['assignments']) for d in lemmas)
+total_assign = sum(len(all_tokens(d)) for d in lemmas)
+total_multi = sum(len(d.get('multi_assignments') or {}) for d in lemmas)
 parts = ['''<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><style>
 @page { size: A4; margin: 14mm; }
 body { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif; font-size: 9.5pt; line-height: 1.45; column-count: 2; column-gap: 8mm; margin: 0; }
@@ -282,12 +298,19 @@ for d in lemmas:
     by_sense = {}
     for k, v in d['assignments'].items():
         by_sense.setdefault(v, []).append(k)
+    cand_by_sense = {}
+    for k, sids in multi_of(d).items():
+        for x in sids: cand_by_sense.setdefault(x, []).append(k)
     for s in d['senses']:
         sense_count += 1
         toks = sorted(by_sense.get(s['id'], []), key=lambda k: (int(k[1:3]), int(k[3:6]), int(k[6:9])))
         refs = grouped_refs(toks)
         refs_html = f'<span class="ex"><span class="k">出現箇所</span> <span class="refs">{refs}</span></span>' if refs else '<span class="refs"></span>'
-        p = f'<p class="sense"><span class="marker">〔{strong}-{s["id"]}〕</span> <span class="label">{s["id"]}. {html.escape(s["label"])}</span> <span class="cnt">{sense_cnt[str(s["id"])]:,}回</span> {html.escape(s["def"])}{example_html(toks) or "<br>"}{refs_html}'
+        ctoks = sorted(cand_by_sense.get(s['id'], []), key=lambda k: (int(k[1:3]), int(k[3:6]), int(k[6:9])))
+        if ctoks:
+            # 複数割り振りの用例：この語義は候補の1つ（確定ではない）。件数は按分で数えている
+            refs_html += f'<br><span class="ex"><span class="k">候補の箇所</span> <span class="refs">{grouped_refs(ctoks)}</span></span>'
+        p = f'<p class="sense"><span class="marker">〔{strong}-{s["id"]}〕</span> <span class="label">{s["id"]}. {html.escape(s["label"])}</span> <span class="cnt">{fmt_cnt(sense_cnt[str(s["id"])])}回</span> {html.escape(s["def"])}{example_html(toks) or "<br>"}{refs_html}'
         note = div_by_sense.get((strong, str(s['id'])))
         if note:
             p += f'<br><span class="divided">{html.escape(note)}</span>'
@@ -304,8 +327,12 @@ for d in lemmas:
 if cur_letter is not None: parts.append('</div></section>')
 parts.append('</body></html>')
 open(f'{out_dir}/fulldict-ja.html', 'w').write('\n'.join(parts))
-print('entries:', len(lemmas), '| senses:', sense_count, '| assignments:', total_assign, '| divided notes:', len(div_by_sense))
+print('entries:', len(lemmas), '| senses:', sense_count, '| assignments:', total_assign, f'(single {total_assign - total_multi} + multi {total_multi})', '| divided notes:', len(div_by_sense))
 print('examples:', ex_stats['with'], '| senses without example:', ex_stats['none'], '| examples without JA1955:', ex_stats['no_ja'])
 print('etymology lines:', ety_count, '| etymology.json entries:', len(etymology))
 print('pronoun/article entries (#532):', pron_stats['entries'], '| tokens:', f"{pron_stats['tokens']:,}", '| ' + '、'.join(f"{d['lemma']} {len(d['pron_toks'])}" for d in lemmas if d.get('pron_toks')))
+# 分布の合計：全見出し語の語義別件数（按分）の合計 ＝ 用例数の合計（語義を持つ見出し語）。食い違えば停止する
+dist_sum = sum(sum(counts_of(d)[0].values()) for d in lemmas if d['senses'] and not d.get('pron_toks'))
+if abs(dist_sum - count_sum) > 1e-6: raise SystemExit(f'STOP: 語義別件数の合計 {float(dist_sum)} が用例数の合計 {count_sum} と一致しない')
+print('distribution (sum of sense counts):', f'{float(dist_sum):,.4f}', '= counts (sum of totals)' if abs(dist_sum - count_sum) <= 1e-6 else '')
 print('counts (sum of totals):', count_sum, '| idioms entries:', idiom_count, '| index:', 'used' if index_by_strong is not None else 'not found (counted from assignments)')

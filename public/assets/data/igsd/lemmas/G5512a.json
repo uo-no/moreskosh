@@ -36,5 +36,9 @@
    "form": "ἐχλεύαζον",
    "reason": "形 ἐχλεύαζον の lemma はデータの lemma 欄でも χλευάζω で別語。χλευάζω は頻度1の別項目として扱う。"
   }
- ]
+ ],
+ "assignment_sources": {
+  "n44002013003": "single"
+ },
+ "multi_assignments": {}
 }

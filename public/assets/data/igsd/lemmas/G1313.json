@@ -49,5 +49,12 @@
   "n58009010007": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（すぐれた／さまざまな）による。"
+ "layer_notes": "語義区分は用法（すぐれた／さまざまな）による。",
+ "assignment_sources": {
+  "n45012006010": "cite:1",
+  "n58001004007": "cite:1",
+  "n58008006003": "gloss",
+  "n58009010007": "cite:1"
+ },
+ "multi_assignments": {}
 }

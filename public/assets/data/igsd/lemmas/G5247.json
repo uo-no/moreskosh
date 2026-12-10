@@ -42,10 +42,26 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n46002001009": "1",
-  "n54002002007": "2"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法による。"
+ "layer_notes": "語義区分は用法による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n46002001009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n54002002007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  }
+ }
 }

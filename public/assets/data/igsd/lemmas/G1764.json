@@ -45,12 +45,48 @@
  "assignments": {
   "n45008038013": "1",
   "n46003022014": "1",
-  "n46007026008": "1",
   "n48001004015": "1",
-  "n53002002026": "2",
-  "n55003001008": "2",
   "n58009009007": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（現在の状態／到来・切迫）による。"
+ "layer_notes": "語義区分は用法（現在の状態／到来・切迫）による。",
+ "assignment_sources": {
+  "n45008038013": "cite:1",
+  "n46003022014": "cite:1",
+  "n48001004015": "cite:1",
+  "n58009009007": "cite:1"
+ },
+ "multi_assignments": {
+  "n46007026008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n55003001008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n53002002026": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
 }

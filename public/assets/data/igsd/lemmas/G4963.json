@@ -47,5 +47,10 @@
   "n44023012005": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（騒ぎ／共謀）による。"
+ "layer_notes": "語義区分は用法（騒ぎ／共謀）による。",
+ "assignment_sources": {
+  "n44019040020": "cite:1",
+  "n44023012005": "cite:1"
+ },
+ "multi_assignments": {}
 }

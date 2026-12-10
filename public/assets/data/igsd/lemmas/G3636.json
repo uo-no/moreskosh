@@ -44,9 +44,24 @@
  "idioms": [],
  "assignments": {
   "n40025026011": "1",
-  "n45012011004": "1",
-  "n50003001015": "2"
+  "n45012011004": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法による。"
+ "layer_notes": "語義区分は用法による。",
+ "assignment_sources": {
+  "n40025026011": "cite:1",
+  "n45012011004": "cite:1"
+ },
+ "multi_assignments": {
+  "n50003001015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  }
+ }
 }

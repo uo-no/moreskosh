@@ -154,7 +154,8 @@ function verify({ idx, result }) {
     if (cover.size !== total) errs.push(`${lang}: 被覆 ${cover.size}/${total}`);
     for (const e of idx) {
       const sum = e.senses.reduce((n, s) => n + (bySense[e.strong + ":" + s.id] || 0), 0);
-      if (sum !== e.total) errs.push(`${lang}: count 不一致 ${e.strong} ${sum}≠${e.total}`);
+      // count は按分（NTSDB 0.5.0）で小数点以下4桁の値になり得る。浮動小数の加算誤差だけを許す
+      if (Math.abs(sum - e.total) > 1e-6) errs.push(`${lang}: count 不一致 ${e.strong} ${sum}≠${e.total}`);
     }
     stats[lang] = { headwords: Object.keys(hw).length, postings, covered: cover.size };
   }

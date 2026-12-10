@@ -42,11 +42,42 @@
   }
  ],
  "idioms": [],
- "assignments": {
-  "n42001048002": "1",
-  "n42009038012": "1",
-  "n59002003001": "2"
- },
+ "assignments": {},
  "unresolved": [],
- "layer_notes": "語義区分は用法（顧みる／特別に注目する）による。"
+ "layer_notes": "語義区分は用法（顧みる／特別に注目する）による。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n42009038012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n42001048002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n59002003001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  }
+ }
 }

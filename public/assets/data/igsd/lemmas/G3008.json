@@ -48,5 +48,11 @@
   "n58010011008": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（祭儀／一般の奉仕）による。"
+ "layer_notes": "語義区分は用法（祭儀／一般の奉仕）による。",
+ "assignment_sources": {
+  "n44013002001": "cite:1",
+  "n45015027020": "cite:1",
+  "n58010011008": "cite:1"
+ },
+ "multi_assignments": {}
 }

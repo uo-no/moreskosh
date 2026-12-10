@@ -43,23 +43,117 @@
  ],
  "idioms": [],
  "assignments": {
-  "n40006019015": "1",
   "n40006020015": "1",
-  "n40024043012": "2",
-  "n42012033019": "1",
-  "n42012039012": "2",
+  "n40006019015": "1",
   "n43010001020": "1",
-  "n43010008006": "1",
-  "n43010010002": "1",
   "n43012006013": "1",
+  "n42012033019": "1",
+  "n43010010002": "1",
   "n46006010002": "1",
-  "n52005002009": "2",
-  "n52005004013": "2",
-  "n60004015009": "1",
-  "n61003010006": "2",
-  "n66003003017": "2",
-  "n66016015004": "2"
+  "n60004015009": "1"
  },
  "unresolved": [],
- "layer_notes": "語義は同一で、用例の区分のみ。"
+ "layer_notes": "語義は同一で、用例の区分のみ。",
+ "assignment_sources": {
+  "n40006020015": "cite:1",
+  "n40006019015": "cite:1",
+  "n43010001020": "cite:1",
+  "n43012006013": "cite:1",
+  "n42012033019": "cite:2",
+  "n43010010002": "cite:2",
+  "n46006010002": "ln-sense",
+  "n60004015009": "ln-sense"
+ },
+ "multi_assignments": {
+  "n43010008006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n66003003017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40024043012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 2,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n42012039012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 2,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66016015004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n52005004013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n52005002009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n61003010006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
 }

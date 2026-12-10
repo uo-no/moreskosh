@@ -48,5 +48,11 @@
   "n66002017027": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（票／小石）による。"
+ "layer_notes": "語義区分は用法（票／小石）による。",
+ "assignment_sources": {
+  "n44026010025": "cite:1",
+  "n66002017022": "cite:2",
+  "n66002017027": "cite:2"
+ },
+ "multi_assignments": {}
 }

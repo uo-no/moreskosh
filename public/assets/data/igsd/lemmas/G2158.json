@@ -45,10 +45,35 @@
  "assignments": {
   "n41015043006": "2",
   "n44013050009": "2",
-  "n44017012012": "2",
-  "n46007035017": "1",
-  "n46012024003": "1"
+  "n44017012012": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（品位／身分）による。"
+ "layer_notes": "語義区分は用法（品位／身分）による。",
+ "assignment_sources": {
+  "n41015043006": "cite:1",
+  "n44013050009": "cite:1",
+  "n44017012012": "ln"
+ },
+ "multi_assignments": {
+  "n46007035017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  },
+  "n46012024003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "2",
+   "thin": "2"
+  }
+ }
 }

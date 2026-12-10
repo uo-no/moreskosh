@@ -43,15 +43,45 @@
  ],
  "idioms": [],
  "assignments": {
-  "n40012036007": "2",
   "n40020003012": "1",
   "n40020006018": "1",
   "n54005013004": "1",
   "n54005013012": "1",
   "n56001012014": "1",
-  "n59002020013": "2",
-  "n61001008008": "2"
+  "n59002020013": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（怠惰／役に立たない）による。"
+ "layer_notes": "語義区分は用法（怠惰／役に立たない）による。",
+ "assignment_sources": {
+  "n40020003012": "cite:1",
+  "n40020006018": "cite:1",
+  "n54005013004": "gloss",
+  "n54005013012": "gloss",
+  "n56001012014": "cite:1",
+  "n59002020013": "cite:1"
+ },
+ "multi_assignments": {
+  "n40012036007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 4,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n61001008008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 4,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
 }

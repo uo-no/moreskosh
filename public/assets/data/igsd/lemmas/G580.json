@@ -47,5 +47,10 @@
   "n45011015004": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（喪失／拒絶）による。"
+ "layer_notes": "語義区分は用法（喪失／拒絶）による。",
+ "assignment_sources": {
+  "n44027022007": "cite:1",
+  "n45011015004": "cite:1"
+ },
+ "multi_assignments": {}
 }

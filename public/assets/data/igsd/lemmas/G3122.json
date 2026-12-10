@@ -40,5 +40,20 @@
   "n61002010001": "1"
  },
  "unresolved": [],
- "layer_notes": "単一語義。"
+ "layer_notes": "単一語義。",
+ "assignment_sources": {
+  "n44020038002": "single-sense",
+  "n44025026016": "single-sense",
+  "n44026003001": "single-sense",
+  "n48006010011": "single-sense",
+  "n50004022006": "single-sense",
+  "n54004010017": "single-sense",
+  "n54005008007": "single-sense",
+  "n54005017008": "single-sense",
+  "n55004013014": "single-sense",
+  "n56001010009": "single-sense",
+  "n57001016009": "single-sense",
+  "n61002010001": "single-sense"
+ },
+ "multi_assignments": {}
 }

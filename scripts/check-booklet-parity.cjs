@@ -70,6 +70,8 @@ for (const [axis, name] of [['pos', 'POS'], ['case', 'CASE'], ['num', 'NUM'], ['
 }
 const igsdIndex = readJson(path.join(PUB, 'assets/data/igsd/index.json'));
 const senseMap = readJson(path.join(PUB, 'assets/data/igsd/sense-map-gi.json'));
+/* 確定した用例（単一の割り当て。値に「|」の無いもの）のある語義 "G…:id" の集合（#445 の代表例の照合用） */
+const settledSenses = new Set(Object.values(senseMap).filter((v) => !String(v).includes('|')));
 const stats = readJson(path.join(PUB, 'assets/data/booklet/nt-stats.json'));
 const raw = readJson(path.join(PAT, 'harness-raw.json'));
 const summary = readJson(path.join(PAT, 'hits.json'));
@@ -101,7 +103,21 @@ for (const s of summary) {
   const committed = path.join(PAT, s.id + '.html');
   ok(fs.existsSync(committed) && normGen(fs.readFileSync(committed, 'utf8')) === normGen(sh), `${s.id}：作り直したサンプル（patterns/${s.id}.html）がサンプル生成器の出力と同一（生成日を除く）`);
   const nSense = (sh.match(/<span class="sn">/g) || []).length, nEx = (sh.match(/<p class="ex">/g) || []).length;
-  ok(nSense === nEx, `${s.id}：全文の語義 ${nSense}・代表例 ${nEx}（#445：全文の語義ごとに1つ）`);
+  /* NTSDB 0.5.0：代表例は確定した用例（単一の割り当て）だけから選ぶ。確定した用例が新約に1つも無い語義（候補としてだけ
+     現れる語義）には代表例が無い（静寂）。全文の語義ごとに「確定した用例がある ⇔ 代表例が1つ」を確かめる */
+  const exMismatch = [];
+  let nSettled = 0;
+  for (const ent of sh.split('<div class="hw">').slice(1)) {
+    const st = (/<span class="meta">(G\d+[a-z]?)/.exec(ent) || [])[1];
+    for (const blk of ent.split('<div class="cs">').slice(1)) {
+      const sid = (/<span class="sn">([^<]+)<\/span>/.exec(blk) || [])[1];
+      if (!sid) continue;
+      const settled = settledSenses.has(`${st}:${sid}`);
+      if (settled) nSettled++;
+      if (settled !== blk.includes('<p class="ex">')) exMismatch.push(`${st}:${sid}`);
+    }
+  }
+  ok(nSettled === nEx && !exMismatch.length, `${s.id}：全文の語義 ${nSense}（確定した用例のある語義 ${nSettled}）・代表例 ${nEx}（#445：確定した用例のある全文の語義ごとに1つ）${exMismatch.length ? '（不一致：' + exMismatch.slice(0, 5).join(', ') + '）' : ''}`);
 }
 
 /* 3. 印刷用ビュー：追加部分を除けば通常の HTML と同じ */
@@ -192,6 +208,7 @@ for (const [range, id] of [['ROM 1:1', 'rom-1-1'], ['MAT 11:28', 'mat-11-28'], [
 
 /* 5. #482 代表例の口語訳 */
 const exFiles = [];
+let exTotal = 0;
 for (const w of ['G3056', 'G2596']) { run('build-booklet.cjs', ['--word', w, '--out', path.join(TMP, 'w-' + w), '--date', DATE]); exFiles.push(['単語 ' + w, path.join(TMP, 'w-' + w + '.html')]); }
 for (const s of summary) exFiles.push([s.id, path.join(TMP, 'b-' + s.id + '.html')]);
 const books = readJson(path.join(PUB, 'books.json')).NT;
@@ -215,9 +232,13 @@ for (const [label, f] of exFiles) {
     if (unesc(jaH) !== want) bad.push(`${bn} ${c}:${v} 日本語の太字が対応する区間と違う`);
   }
   const nEx = (h.match(/<p class="ex">/g) || []).length;
-  ok(exs.length === nEx && nEx > 0 && !bad.length, `${label}：代表例 ${nEx} 件すべてに口語訳（元の語順）、太字は該当語に対応する区間${bad.length ? '（' + bad.slice(0, 3).join(' / ') + '）' : ''}`);
+  /* NTSDB 0.5.0：確定した用例のある語義が1つも無いパターン（候補としてだけ当たる語義）では代表例 0 件もあり得る。
+     空振りの照合にならないよう、代表例の総数が 0 でないことは全ファイルの合計で確かめる（下） */
+  exTotal += nEx;
+  ok(exs.length === nEx && !bad.length, `${label}：代表例 ${nEx} 件すべてに口語訳（元の語順）、太字は該当語に対応する区間${bad.length ? '（' + bad.slice(0, 3).join(' / ') + '）' : ''}`);
 }
 
+ok(exTotal > 0, `代表例の口語訳：照合した代表例の合計 ${exTotal} 件（0 件でない）`);
 console.log(fail ? `\nCHECK: FAIL（${fail} 件）` : '\nCHECK: PASS');
 fs.rmSync(TMP, { recursive: true, force: true });
 process.exit(fail ? 1 : 0);

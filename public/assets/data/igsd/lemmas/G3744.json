@@ -61,12 +61,49 @@
  "idioms": [],
  "assignments": {
   "n43012003029": "1",
-  "n47002014014": "2",
-  "n47002016003": "2",
-  "n47002016010": "2",
   "n49005002022": "3",
   "n50004018013": "3"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（におい／福音の香り／供え物の香り）による。"
+ "layer_notes": "語義区分は用法（におい／福音の香り／供え物の香り）による。",
+ "assignment_sources": {
+  "n43012003029": "cite:1",
+  "n49005002022": "cite:1",
+  "n50004018013": "cite:1"
+ },
+ "multi_assignments": {
+  "n47002014014": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "rule_sense": "3",
+   "rule_by": "multi",
+   "current": "2",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n47002016003": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "rule_sense": "3",
+   "rule_by": "multi",
+   "current": "2",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n47002016010": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "rule_sense": "3",
+   "rule_by": "multi",
+   "current": "2",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  }
+ }
 }

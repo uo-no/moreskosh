@@ -24,6 +24,10 @@
  *
  * 語義の選択・補完・推論はしない。sense-map に書かれた割り当てを数えるだけ。
  *
+ * 複数割り振り（NTSDB 0.5.0）：sense-map の値 "<Strong>:<id1>|<id2>" は候補の集合。按分で数える
+ * （1件を候補数で割って各語義に配る）。内部は分母 420（候補数 2〜7 の最小公倍数）の整数で数えて
+ * 照合し、出力は小数点以下4桁に丸めた値（単一のみの組は従来どおり整数）。
+ *
  * 使い方:
  *   node scripts/build-igsd-sense-distribution.cjs [--index F] [--sense-map F] [--bible-data-dir D]
  *                                                  [--author-map F] [--out-dir D] [--expect-total N]
@@ -124,7 +128,9 @@ function build(opts) {
     byBook.set(e.strong, sb);
     byAuthor.set(e.strong, sa);
   }
-  const inc = (m, k) => m.set(k, (m.get(k) || 0) + 1);
+  // 分母 DEN の整数で数える（単一 1 件 = DEN、k 候補の1件 = DEN/k ずつ）
+  const DEN = 420;
+  const inc = (m, k, w) => m.set(k, (m.get(k) || 0) + w);
 
   const entries = Object.entries(senseMap);
   let countedBook = 0;
@@ -132,7 +138,7 @@ function build(opts) {
   for (const [verseId, val] of entries) {
     const i = String(val).indexOf(":");
     const strong = i < 0 ? String(val) : String(val).slice(0, i);
-    const senseId = i < 0 ? "" : String(val).slice(i + 1);
+    const senseIds = i < 0 ? [""] : String(val).slice(i + 1).split("|");
     const book = bookByVerse.get(verseId);
     const author = book ? am.authorByBook.get(book) : undefined;
     if (!book || !author) {
@@ -140,12 +146,14 @@ function build(opts) {
       continue;
     }
     const sb = byBook.get(strong);
-    if (!sb || !sb.has(senseId)) {
+    if (!sb || senseIds.some((x) => !sb.has(x)) || DEN % senseIds.length !== 0) {
       mismatches.unknownSense.push({ verseId, value: val });
       continue;
     }
-    inc(sb.get(senseId), book);
-    inc(byAuthor.get(strong).get(senseId), author);
+    for (const senseId of senseIds) {
+      inc(sb.get(senseId), book, DEN / senseIds.length);
+      inc(byAuthor.get(strong).get(senseId), author, DEN / senseIds.length);
+    }
     countedBook++;
     countedAuthor++;
   }
@@ -161,11 +169,12 @@ function build(opts) {
       const nb = sum(byBook.get(e.strong).get(sid));
       const na = sum(byAuthor.get(e.strong).get(sid));
       lemmaSum += nb;
-      if (nb !== s.count || na !== s.count) {
-        mismatches.sense.push({ strong: e.strong, lemma: e.lemma, sense: sid, index: s.count, byBook: nb, byAuthor: na });
+      // index の count は小数点以下4桁の丸め。分母 DEN の整数に戻して厳密に照合する
+      if (nb !== Math.round(s.count * DEN) || na !== Math.round(s.count * DEN)) {
+        mismatches.sense.push({ strong: e.strong, lemma: e.lemma, sense: sid, index: s.count, byBook: nb / DEN, byAuthor: na / DEN });
       }
     }
-    if (lemmaSum !== e.total) {
+    if (lemmaSum !== e.total * DEN) {
       mismatches.lemma.push({ strong: e.strong, lemma: e.lemma, index: e.total, aggregated: lemmaSum });
     }
   }
@@ -198,7 +207,7 @@ function build(opts) {
       for (const s of e.senses) {
         const m = perStrong.get(e.strong).get(String(s.id));
         const o = {};
-        for (const g of order) if (m.get(g)) o[g] = m.get(g);
+        for (const g of order) if (m.get(g)) o[g] = Math.round((m.get(g) / DEN) * 10000) / 10000;
         senses[String(s.id)] = o;
       }
       lemmas[e.strong] = { lemma: e.lemma, senses };
@@ -210,7 +219,7 @@ function build(opts) {
   const common = {
     source: ["public/assets/data/igsd/index.json", "public/assets/data/igsd/sense-map.json"],
     generatedBy: "scripts/build-igsd-sense-distribution.cjs",
-    note: "sense-map.json の割り当てを数えた用例数。0 件の組は省略。語義の選択・補完はしていない。",
+    note: "sense-map.json の割り当てを数えた用例数。複数割り振り（候補の集合）は按分（1件を候補数で割って各語義に配る）で、小数になり得る。0 件の組は省略。語義の選択・補完はしていない。",
   };
   const outBook = {
     meta: { ...common, unit: "book", groups: books, reconciliation },

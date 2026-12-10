@@ -47,5 +47,10 @@
   "n45004004012": "2"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法による。"
+ "layer_notes": "語義区分は用法による。",
+ "assignment_sources": {
+  "n40006012005": "cite:1",
+  "n45004004012": "cite:1"
+ },
+ "multi_assignments": {}
 }

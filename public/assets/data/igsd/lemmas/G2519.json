@@ -26,9 +26,14 @@
  ],
  "idioms": [],
  "assignments": {
-  "n40023010003": "1",
-  "n40023010005": "1"
+  "n40023010005": "1",
+  "n40023010003": "1"
  },
  "unresolved": [],
- "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。"
+ "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。",
+ "assignment_sources": {
+  "n40023010005": "gloss",
+  "n40023010003": "single-sense"
+ },
+ "multi_assignments": {}
 }
