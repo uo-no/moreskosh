@@ -1,0 +1,347 @@
+{
+ "lemma": "σήμερον",
+ "lemmaId": "grc:G4594",
+ "strong": "G4594",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "今日",
+   "label_en": "today",
+   "label_es": "hoy",
+   "label_sv": "i dag",
+   "def": "今日。発話や出来事の当日を指す副詞。σήμερον καὶ αὔριον（今日も明日も）、ἐχθὲς καὶ σήμερον、τῇ σήμερον ἡμέρᾳ（今日この日に）、冠詞を伴う ἡ σήμερον（今日のこと）など。",
+   "def_en": "An adverb referring to the day of speaking or of the event: σήμερον καὶ αὔριον (today and tomorrow), ἐχθὲς καὶ σήμερον, τῇ σήμερον ἡμέρᾳ (on this very day), ἡ σήμερον (today's matter) with the article, etc.",
+   "def_es": "Adverbio que se refiere al día en que se habla o del acontecimiento: σήμερον καὶ αὔριον (hoy y mañana), ἐχθὲς καὶ σήμερον, τῇ σήμερον ἡμέρᾳ (en este mismo día), ἡ σήμερον (el asunto de hoy) con artículo, etc.",
+   "def_sv": "Adverb som syftar på dagen för talet eller händelsen: σήμερον καὶ αὔριον (i dag och i morgon), ἐχθὲς καὶ σήμερον, τῇ σήμερον ἡμέρᾳ (på just denna dag), ἡ σήμερον (dagens sak) med artikel osv."
+  },
+  {
+   "id": "2",
+   "label": "今日に至るまで（μέχρι／ἄχρι／ἕως τῆς σήμερον）",
+   "label_en": "to this day (μέχρι / ἄχρι / ἕως τῆς σήμερον)",
+   "label_es": "hasta el día de hoy (μέχρι / ἄχρι / ἕως τῆς σήμερον)",
+   "label_sv": "till denna dag (μέχρι / ἄχρι / ἕως τῆς σήμερον)",
+   "def": "今日に至るまで。μέχρι／ἄχρι／ἕως τῆς σήμερον（ἡμέρας）の形で、過去から語り手の時点（今日）までの継続を述べる。",
+   "def_en": "In the forms μέχρι／ἄχρι／ἕως τῆς σήμερον (ἡμέρας), states continuation from the past up to the speaker's present (today).",
+   "def_es": "En las formas μέχρι／ἄχρι／ἕως τῆς σήμερον (ἡμέρας), expresa continuación desde el pasado hasta el presente de quien habla (hoy).",
+   "def_sv": "I formerna μέχρι／ἄχρι／ἕως τῆς σήμερον (ἡμέρας) uttrycker det fortsättning från det förflutna fram till talarens nutid (i dag)."
+  },
+  {
+   "id": "3",
+   "label": "聖句の引用中の「今日」",
+   "label_en": "\"today\" in a scriptural quotation",
+   "label_es": "«hoy» en una cita de la Escritura",
+   "label_sv": "»i dag» i ett skriftcitat",
+   "def": "今日。詩2:7（「わたしは今日あなたを生んだ」）や詩95:7（「今日、もし御声を聞くなら」）の引用・解説の中で用いられる「今日」。",
+   "def_en": "\"Today\" used in quotation and exposition of Ps 2:7 (\"today I have begotten you\") and Ps 95:7 (\"today, if you hear his voice\").",
+   "def_es": "«Hoy» usado en la cita y exposición de SAL 2:7 («yo te he engendrado hoy») y SAL 95:7 («si oyereis hoy su voz»).",
+   "def_sv": "”I dag” använt i citat och utläggning av PSA 2:7 (”i dag har jag fött dig”) och PSA 95:7 (”om ni i dag hör hans röst”)."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40006011008": "1",
+  "n40011023026": "2",
+  "n40006030007": "1",
+  "n42004021007": "1",
+  "n42012028008": "1",
+  "n42013032015": "1",
+  "n42013033004": "1",
+  "n59004013005": "1",
+  "n58004007005": "3",
+  "n58003013010": "3",
+  "n58003007008": "3",
+  "n58003015004": "3",
+  "n58004007014": "3",
+  "n58013008005": "1",
+  "n44004009003": "1",
+  "n44020026006": "1",
+  "n44027033015": "1",
+  "n45011008020": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40006011008": "cite:1",
+  "n40011023026": "cite:1",
+  "n40006030007": "cite:1",
+  "n42004021007": "cite:1",
+  "n42012028008": "cite:1",
+  "n42013032015": "cite:1",
+  "n42013033004": "cite:1",
+  "n59004013005": "cite:1",
+  "n58004007005": "cite:1",
+  "n58003013010": "cite:1",
+  "n58003007008": "cite:1",
+  "n58003015004": "cite:1",
+  "n58004007014": "cite:1",
+  "n58013008005": "cite:1",
+  "n44004009003": "cite:1",
+  "n44020026006": "cite:1",
+  "n44027033015": "cite:1",
+  "n45011008020": "cite:1"
+ },
+ "multi_assignments": {
+  "n47003014009": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 5,
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40028015018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n47003015003": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 5,
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n41014030011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40027019023": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40021028015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40016003003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42023043007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42022061023": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42022034009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42002011004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42019009008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42019005016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44026029023": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44026002015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44024021017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44022003034": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42005026016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44019040008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44013033024": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n58001005012": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 5,
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n58005005020": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 5,
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40027008010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

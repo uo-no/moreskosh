@@ -1,0 +1,226 @@
+{
+ "lemma": "καινός",
+ "lemmaId": "grc:G2537",
+ "strong": "G2537",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "新しい（新たな・これまでと異なる）",
+   "label_en": "new (fresh / different from before)",
+   "label_es": "nuevo (reciente / distinto de antes)",
+   "label_sv": "ny (färsk / annorlunda än förut)",
+   "def": "新しい。これまでになかったもの、新たに現れたもの、あるいは前のものと異なるもの。καινὴ διαθήκη・ὄνομα καινόν・ᾠδὴ καινή・καινὴ κτίσις・ἐντολὴ καινή など。",
+   "def_en": "What has not existed before, what has newly appeared, or what differs from the earlier: καινὴ διαθήκη, ὄνομα καινόν, ᾠδὴ καινή, καινὴ κτίσις, ἐντολὴ καινή, etc.",
+   "def_es": "Lo que no ha existido antes, lo que ha aparecido de nuevo, o lo que difiere de lo anterior: καινὴ διαθήκη, ὄνομα καινόν, ᾠδὴ καινή, καινὴ κτίσις, ἐντολὴ καινή, etc.",
+   "def_sv": "Det som inte har funnits förut, det som nyss har uppenbarats, eller det som skiljer sig från det tidigare: καινὴ διαθήκη, ὄνομα καινόν, ᾠδὴ καινή, καινὴ κτίσις, ἐντολὴ καινή osv."
+  },
+  {
+   "id": "2",
+   "label": "新しい（まだ使われていない）",
+   "label_en": "new (not yet used)",
+   "label_es": "nuevo (aún no usado)",
+   "label_sv": "ny (ännu inte använd)",
+   "def": "新しい。衣・皮袋・墓など、まだ使用されていない物について、新品であることを述べる。",
+   "def_en": "Says of clothing, wineskins, tombs, and the like that they are new, that is, not yet used.",
+   "def_es": "Dice de vestidos, odres, sepulcros y semejantes que son nuevos, es decir, aún sin usar.",
+   "def_sv": "Säger om kläder, vinsäckar, gravar och liknande att de är nya, dvs. ännu oanvända."
+  },
+  {
+   "id": "3",
+   "label": "より新しい（比較級）",
+   "label_en": "newer (comparative)",
+   "label_es": "más nuevo (comparativo)",
+   "label_sv": "nyare (komparativ)",
+   "def": "より新しい。καινότερον の形。使17:21 で、「何か新しいこと」を求める人々について述べられる。",
+   "def_en": "In the form καινότερον. In ACT 17:21, it is said of people who seek \"something newer\".",
+   "def_es": "En la forma καινότερον. En ACT 17:21, se dice de las personas que buscan «algo más nuevo».",
+   "def_sv": "I formen καινότερον. I APG 17:21 sägs det om människor som söker ”något nyare”."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40009017029": "2",
+  "n41002022029": "2",
+  "n42005038006": "2",
+  "n40013052024": "1",
+  "n41014025021": "1",
+  "n66021005009": "1",
+  "n66021001007": "1",
+  "n66021001004": "1",
+  "n66005009004": "1",
+  "n66003012052": "1",
+  "n66002017029": "1",
+  "n49002015016": "1",
+  "n42005036023": "2",
+  "n40026029024": "1",
+  "n40027060006": "2",
+  "n41001027013": "1",
+  "n44017019014": "1",
+  "n47005017006": "1",
+  "n48006015009": "1",
+  "n66003012036": "1",
+  "n42005036035": "2",
+  "n42005036012": "2",
+  "n43019041014": "2",
+  "n42022020013": "1",
+  "n44017021018": "3",
+  "n43013034002": "1",
+  "n41016017015": "1",
+  "n62002007004": "1",
+  "n62002008003": "1",
+  "n63001005009": "1",
+  "n66021002007": "1",
+  "n66014003005": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40009017029": "cite:3",
+  "n41002022029": "cite:3",
+  "n42005038006": "cite:3",
+  "n40013052024": "cite:1",
+  "n41014025021": "cite:1",
+  "n66021005009": "cite:1",
+  "n66021001007": "cite:1",
+  "n66021001004": "cite:1",
+  "n66005009004": "cite:1",
+  "n66003012052": "cite:1",
+  "n66002017029": "cite:1",
+  "n49002015016": "cite:1",
+  "n42005036023": "cite:1",
+  "n40026029024": "cite:1",
+  "n40027060006": "cite:1",
+  "n41001027013": "cite:2",
+  "n44017019014": "cite:2",
+  "n47005017006": "cite:1",
+  "n48006015009": "cite:1",
+  "n66003012036": "cite:1",
+  "n42005036035": "cite:1",
+  "n42005036012": "cite:1",
+  "n43019041014": "cite:1",
+  "n42022020013": "cite:1",
+  "n44017021018": "cite:1",
+  "n43013034002": "cite:1",
+  "n41016017015": "ln-sense",
+  "n62002007004": "ln-sense",
+  "n62002008003": "ln-sense",
+  "n63001005009": "ln-sense",
+  "n66021002007": "multi",
+  "n66014003005": "multi"
+ },
+ "multi_assignments": {
+  "n61003013006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n61003013001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n58008013004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n47005017013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n46011025013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n41002021018": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n58009015005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n47003006006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n58008008022": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 23,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n49004024004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 2,
+   "current": "1",
+   "by": "multi-conflict"
+  }
+ }
+}

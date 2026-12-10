@@ -1,0 +1,214 @@
+{
+ "lemma": "γραφή",
+ "lemmaId": "grc:G1124",
+ "strong": "G1124",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "聖書（ἡ γραφή／αἱ γραφαί）",
+   "label_en": "Scripture (ἡ γραφή / αἱ γραφαί)",
+   "label_es": "la Escritura (ἡ γραφή / αἱ γραφαί)",
+   "label_sv": "Skriften (ἡ γραφή / αἱ γραφαί)",
+   "def": "聖書。定冠詞をともなう ἡ γραφή・αἱ γραφαί として、書かれたもの＝聖書を指す。「聖書が言う」「聖書が成就する」「聖書を読む・調べる」の形で現れ、特定の箇所の引用と総称とのどちらにもなる。",
+   "def_en": "With the definite article, ἡ γραφή or αἱ γραφαί refers to what is written, that is, Scripture. Appears in \"Scripture says\", \"Scripture is fulfilled\", \"read / search the Scriptures\", and may mean either a quotation from a particular passage or Scripture in general.",
+   "def_es": "Con artículo definido, ἡ γραφή o αἱ γραφαί se refiere a lo escrito, es decir, la Escritura. Aparece en «la Escritura dice», «la Escritura se cumple», «leer / escudriñar las Escrituras», y puede significar una cita de un pasaje particular o la Escritura en general.",
+   "def_sv": "Med bestämd artikel avser ἡ γραφή eller αἱ γραφαί det skrivna, dvs. Skriften. Förekommer i ”Skriften säger”, ”Skriften uppfylls”, ”läsa / utforska Skrifterna”, och kan betyda både ett citat ur ett visst ställe och Skriften i allmänhet.",
+   "note": "マタ21:42、マタ26:54、ルカ24:27、ヨハ5:39、ヨハ7:38、使17:11、ロマ4:3、ロマ15:4、コリ一15:3-4、ガラ3:8、ヤコ2:23。"
+  },
+  {
+   "id": "2",
+   "label": "聖書の特定の箇所",
+   "label_en": "a particular passage of Scripture",
+   "label_es": "un pasaje particular de la Escritura",
+   "label_sv": "ett särskilt skriftställe",
+   "def": "聖書の特定の箇所。指示詞・ἑτέρα・ἐν γραφῇ などで、聖書の一つの箇所を特定して指す用法。",
+   "def_en": "With a demonstrative, ἑτέρα, ἐν γραφῇ and the like, singles out one passage of Scripture.",
+   "def_es": "Con un demostrativo, ἑτέρα, ἐν γραφῇ y semejantes, señala un solo pasaje de la Escritura.",
+   "def_sv": "Med demonstrativ, ἑτέρα, ἐν γραφῇ och liknande pekas ett enskilt skriftställe ut.",
+   "note": "マコ12:10（τὴν γραφὴν ταύτην）、ルカ4:21、ヨハ19:37（ἑτέρα γραφή）、使8:32・35、ペテ一2:6。"
+  },
+  {
+   "id": "3",
+   "label": "聖なる書き物（冠詞なし・形容語つき）",
+   "label_en": "sacred writing (without article, with modifier)",
+   "label_es": "escrito sagrado (sin artículo, con modificador)",
+   "label_sv": "helig skrift (utan artikel, med bestämning)",
+   "def": "聖なる書き物。冠詞を伴わず、形容語をつけて「聖なる書き物」と述べる用法。",
+   "def_en": "Without the article and with a modifier, speaks of a \"sacred writing\".",
+   "def_es": "Sin artículo y con un modificador, habla de un «escrito sagrado».",
+   "def_sv": "Utan artikel och med en bestämning talar den om en ”helig skrift”.",
+   "note": "ロマ1:2（ἐν γραφαῖς ἁγίαις）。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n45001002008": "3",
+  "n44018024018": "1",
+  "n42024027015": "1",
+  "n40021042009": "1",
+  "n40022029011": "1",
+  "n41012024012": "1",
+  "n42024032023": "1",
+  "n42024045009": "1",
+  "n43005039003": "1",
+  "n44017011020": "1",
+  "n46015003018": "1",
+  "n46015004013": "1",
+  "n61003016027": "1",
+  "n40026054005": "1",
+  "n40026056008": "1",
+  "n41014049018": "1",
+  "n43007038008": "1",
+  "n43007042003": "1",
+  "n43010035017": "1",
+  "n43013018013": "1",
+  "n43017012030": "1",
+  "n43019024016": "1",
+  "n43019028013": "1",
+  "n43019036006": "1",
+  "n45004003004": "1",
+  "n45009017004": "1",
+  "n45010011004": "1",
+  "n45011002018": "1",
+  "n48003008004": "1",
+  "n48003022004": "1",
+  "n48004030005": "1",
+  "n54005018004": "1",
+  "n59002023004": "1",
+  "n59004005006": "1",
+  "n44017002018": "1",
+  "n44018028010": "1",
+  "n45015004018": "1",
+  "n43020009005": "1",
+  "n44001016006": "1",
+  "n59002008008": "1",
+  "n43002022016": "1",
+  "n61001020007": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n45001002008": "cite:1",
+  "n44018024018": "gloss",
+  "n42024027015": "gloss",
+  "n40021042009": "cite:1",
+  "n40022029011": "cite:1",
+  "n41012024012": "cite:1",
+  "n42024032023": "cite:1",
+  "n42024045009": "cite:1",
+  "n43005039003": "cite:1",
+  "n44017011020": "cite:1",
+  "n46015003018": "cite:1",
+  "n46015004013": "cite:1",
+  "n61003016027": "cite:1",
+  "n40026054005": "cite:1",
+  "n40026056008": "cite:1",
+  "n41014049018": "cite:1",
+  "n43007038008": "cite:3",
+  "n43007042003": "cite:3",
+  "n43010035017": "cite:3",
+  "n43013018013": "cite:3",
+  "n43017012030": "cite:3",
+  "n43019024016": "cite:3",
+  "n43019028013": "cite:3",
+  "n43019036006": "cite:3",
+  "n45004003004": "cite:3",
+  "n45009017004": "cite:3",
+  "n45010011004": "cite:3",
+  "n45011002018": "cite:3",
+  "n48003008004": "cite:3",
+  "n48003022004": "cite:3",
+  "n48004030005": "cite:3",
+  "n54005018004": "cite:3",
+  "n59002023004": "cite:3",
+  "n59004005006": "cite:3",
+  "n44017002018": "cite:1",
+  "n44018028010": "cite:1",
+  "n45015004018": "cite:1",
+  "n43020009005": "ln",
+  "n44001016006": "ln",
+  "n59002008008": "ln",
+  "n43002022016": "ln",
+  "n61001020007": "ln"
+ },
+ "multi_assignments": {
+  "n42004021010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 13,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n43019037004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:3",
+   "division": 13,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n55003016002": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:3",
+   "division": 13,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n41012010003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln",
+   "division": 13,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n60002006004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln",
+   "division": 13,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n44008032005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln",
+   "division": 13,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n44008035012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln",
+   "division": 13,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

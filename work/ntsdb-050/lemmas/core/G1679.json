@@ -1,0 +1,173 @@
+{
+ "lemma": "ἐλπίζω",
+ "lemmaId": "grc:G1679",
+ "strong": "G1679",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "望む・期待する",
+   "label_en": "to hope / expect",
+   "label_es": "esperar / aguardar",
+   "label_sv": "att hoppas / vänta sig",
+   "def": "将来のことを望む、見込みをもつ、〜と期待する。",
+   "def_en": "To hope for what is future, to have expectations, to expect that…",
+   "def_es": "Esperar lo futuro, tener expectativas, esperar que…",
+   "def_sv": "Hoppas på det framtida, ha förväntningar, vänta sig att…"
+  },
+  {
+   "id": "2",
+   "label": "望みを置く・信頼する",
+   "label_en": "to place hope in / trust",
+   "label_es": "poner la esperanza en / confiar",
+   "label_sv": "att sätta sitt hopp till / lita på",
+   "def": "望みを置く。神・キリストなどの対象に望みをかけ、頼る（ἐπί／εἰς＋対象）。",
+   "def_en": "To set one's hope on an object such as God or Christ and rely on them (ἐπί／εἰς + object).",
+   "def_es": "Poner la esperanza en un objeto como Dios o Cristo y confiar en él (ἐπί／εἰς + objeto).",
+   "def_sv": "Sätta sitt hopp till ett föremål som Gud eller Kristus och lita på honom (ἐπί／εἰς + objekt)."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n47001013013": "1",
+  "n47005011012": "1",
+  "n47013006001": "1",
+  "n45015024007": "1",
+  "n46016007009": "1",
+  "n57001022007": "1",
+  "n45008025006": "1",
+  "n44026007012": "1",
+  "n42006034006": "1",
+  "n42023008023": "1",
+  "n42024021003": "1",
+  "n43005045018": "2",
+  "n47001010011": "2",
+  "n60001013010": "2",
+  "n44024026003": "1",
+  "n45008024015": "1",
+  "n50002019001": "1",
+  "n50002023004": "1",
+  "n63001012012": "1",
+  "n64001014001": "1",
+  "n54003014004": "1",
+  "n58011001004": "1",
+  "n46013007006": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n47001013013": "gloss",
+  "n47005011012": "gloss",
+  "n47013006001": "gloss",
+  "n45015024007": "cite:1",
+  "n46016007009": "cite:1",
+  "n57001022007": "cite:1",
+  "n45008025006": "cite:1",
+  "n44026007012": "cite:1",
+  "n42006034006": "cite:1",
+  "n42023008023": "cite:1",
+  "n42024021003": "cite:1",
+  "n43005045018": "cite:1",
+  "n47001010011": "cite:1",
+  "n60001013010": "cite:1",
+  "n44024026003": "cite:1",
+  "n45008024015": "cite:1",
+  "n50002019001": "gloss",
+  "n50002023004": "gloss",
+  "n63001012012": "gloss",
+  "n64001014001": "gloss",
+  "n54003014004": "gloss",
+  "n58011001004": "cite:1",
+  "n46013007006": "ln-sense"
+ },
+ "multi_assignments": {
+  "n47008005004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n54004010008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n54005005007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n54006017011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n60003005009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n40012021006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 2,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n45015012018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 2,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n46015019008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 2,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

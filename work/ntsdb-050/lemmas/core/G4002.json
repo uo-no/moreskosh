@@ -1,0 +1,151 @@
+{
+ "lemma": "πέντε",
+ "lemmaId": "grc:G4002",
+ "strong": "G4002",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "五",
+   "label_en": "five",
+   "label_es": "cinco",
+   "label_sv": "fem",
+   "def": "基数詞「五」。πέντε ἄρτοι、πέντε τάλαντα、πέντε ἀδελφοί、πέντε μῆνες、πέντε ἡμέραι など、名詞に添えて数を述べる。",
+   "def_en": "The cardinal number \"five\": πέντε ἄρτοι, πέντε τάλαντα, πέντε ἀδελφοί, πέντε μῆνες, πέντε ἡμέραι, etc., stating a number with a noun.",
+   "def_es": "El numeral cardinal «cinco»: πέντε ἄρτοι, πέντε τάλαντα, πέντε ἀδελφοί, πέντε μῆνες, πέντε ἡμέραι, etc., que expresa un número con un sustantivo.",
+   "def_sv": "Grundtalet ”fem”: πέντε ἄρτοι, πέντε τάλαντα, πέντε ἀδελφοί, πέντε μῆνες, πέντε ἡμέραι osv., som uttrycker ett tal med ett substantiv."
+  },
+  {
+   "id": "2",
+   "label": "合成数の一部（二十五・七十五・五千・五万など）",
+   "label_en": "part of a compound number (25, 75, 5,000, 50,000, etc.)",
+   "label_es": "parte de un número compuesto (25, 75, 5.000, 50.000, etc.)",
+   "label_sv": "del av ett sammansatt tal (25, 75, 5 000, 50 000 osv.)",
+   "def": "合成数の一部。εἴκοσι πέντε（二十五）、ἑβδομήκοντα πέντε（七十五）、χιλιάδες πέντε（五千）、μυριάδες πέντε（五万）のように、他の数詞と組み合わされて大きな数をなす。",
+   "def_en": "Combined with other numerals to form large numbers: εἴκοσι πέντε (twenty-five), ἑβδομήκοντα πέντε (seventy-five), χιλιάδες πέντε (five thousand), μυριάδες πέντε (fifty thousand).",
+   "def_es": "Combinado con otros numerales para formar números grandes: εἴκοσι πέντε (veinticinco), ἑβδομήκοντα πέντε (setenta y cinco), χιλιάδες πέντε (cinco mil), μυριάδες πέντε (cincuenta mil).",
+   "def_sv": "Kombinerat med andra räkneord för att bilda stora tal: εἴκοσι πέντε (tjugofem), ἑβδομήκοντα πέντε (sjuttiofem), χιλιάδες πέντε (fem tusen), μυριάδες πέντε (femtio tusen)."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n46014019005": "1",
+  "n44020006020": "1",
+  "n44024001003": "1",
+  "n43004018001": "1",
+  "n43005002014": "1",
+  "n43006009006": "1",
+  "n43006013010": "1",
+  "n42001024015": "1",
+  "n42012006002": "1",
+  "n42012052006": "1",
+  "n42014019007": "1",
+  "n42016028003": "1",
+  "n42019018011": "1",
+  "n42019019009": "1",
+  "n42009013018": "1",
+  "n42009016004": "1",
+  "n40014017010": "1",
+  "n40014019011": "1",
+  "n40016009006": "1",
+  "n40025002001": "1",
+  "n40025002008": "1",
+  "n40025015005": "1",
+  "n40025016004": "1",
+  "n40025016013": "1",
+  "n40025020005": "1",
+  "n40025020010": "1",
+  "n40025020014": "1",
+  "n40025020020": "1",
+  "n41006038013": "1",
+  "n41006041004": "1",
+  "n41008019003": "1",
+  "n66017010002": "1",
+  "n66009005012": "1",
+  "n66009010020": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n46014019005": "cite:1",
+  "n44020006020": "cite:1",
+  "n44024001003": "cite:1",
+  "n43004018001": "cite:1",
+  "n43005002014": "cite:1",
+  "n43006009006": "cite:1",
+  "n43006013010": "cite:1",
+  "n42001024015": "cite:1",
+  "n42012006002": "cite:1",
+  "n42012052006": "cite:1",
+  "n42014019007": "cite:1",
+  "n42016028003": "cite:1",
+  "n42019018011": "cite:1",
+  "n42019019009": "cite:1",
+  "n42009013018": "cite:1",
+  "n42009016004": "cite:1",
+  "n40014017010": "cite:1",
+  "n40014019011": "cite:1",
+  "n40016009006": "cite:1",
+  "n40025002001": "cite:1",
+  "n40025002008": "cite:1",
+  "n40025015005": "cite:1",
+  "n40025016004": "cite:1",
+  "n40025016013": "cite:1",
+  "n40025020005": "cite:1",
+  "n40025020010": "cite:1",
+  "n40025020014": "cite:1",
+  "n40025020020": "cite:1",
+  "n41006038013": "cite:1",
+  "n41006041004": "cite:1",
+  "n41008019003": "cite:1",
+  "n66017010002": "cite:1",
+  "n66009005012": "cite:1",
+  "n66009010020": "cite:1"
+ },
+ "multi_assignments": {
+  "n44004004016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 2,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n44019019022": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln",
+   "division": 2,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n44007014016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln",
+   "division": 2,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n43006019006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln",
+   "division": 2,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

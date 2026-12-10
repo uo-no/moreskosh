@@ -1,0 +1,197 @@
+{
+ "lemma": "περιτομή",
+ "lemmaId": "grc:G4061",
+ "strong": "G4061",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "割礼",
+   "label_en": "circumcision",
+   "label_es": "circuncisión",
+   "label_sv": "omskärelse",
+   "def": "割礼。ユダヤ人男子が受ける割礼という儀式・しるし、またそれを受けている（受けていない）という身分。",
+   "def_en": "The ritual and sign of circumcision that Jewish males undergo, and the status of being (or not being) circumcised.",
+   "def_es": "El rito y la señal de la circuncisión que reciben los varones judíos, y la condición de estar (o no estar) circuncidado.",
+   "def_sv": "Den rit och det tecken som omskärelsen utgör för judiska män, och tillståndet att vara (eller inte vara) omskuren."
+  },
+  {
+   "id": "2",
+   "label": "割礼の者（割礼を受けた人々）",
+   "label_en": "the circumcised (people who were circumcised)",
+   "label_es": "los circuncidados (personas que fueron circuncidadas)",
+   "label_sv": "de omskurna (människor som omskurits)",
+   "def": "割礼の者。οἱ ἐκ περιτομῆς の形などで、割礼を受けた人々、すなわちユダヤ人（ユダヤ人信者）の側を指す。",
+   "def_en": "In forms such as οἱ ἐκ περιτομῆς, refers to the circumcised, that is, the Jewish (Jewish-believer) side.",
+   "def_es": "En formas como οἱ ἐκ περιτομῆς, se refiere a los circuncidados, es decir, al lado judío (de los creyentes judíos).",
+   "def_sv": "I former som οἱ ἐκ περιτομῆς syftar det på de omskurna, dvs. den judiska (judiskt troende) sidan."
+  },
+  {
+   "id": "3",
+   "label": "心の割礼・キリストにある割礼",
+   "label_en": "circumcision of the heart / circumcision in Christ",
+   "label_es": "circuncisión del corazón / circuncisión en Cristo",
+   "label_sv": "hjärtats omskärelse / omskärelse i Kristus",
+   "def": "心の割礼。肉の割礼に対して、心・霊において受ける割礼、またキリストにあって与えられる割礼。",
+   "def_en": "Against circumcision of the flesh, a circumcision received in the heart and spirit, and circumcision given in Christ.",
+   "def_es": "Frente a la circuncisión de la carne, una circuncisión recibida en el corazón y en el espíritu, y la circuncisión dada en Cristo.",
+   "def_sv": "I motsats till köttets omskärelse, en omskärelse som tas emot i hjärtat och anden, och den omskärelse som ges i Kristus."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n43007022007": "1",
+  "n43007023002": "1",
+  "n45002026015": "1",
+  "n48005011005": "1",
+  "n49002011016": "2",
+  "n45004011004": "1",
+  "n44007008005": "1",
+  "n45004012007": "2",
+  "n44010045005": "2",
+  "n44011002012": "2",
+  "n48002012022": "2",
+  "n56001010013": "2",
+  "n48005006006": "1",
+  "n45002029008": "3",
+  "n45002028016": "1",
+  "n45002025014": "1",
+  "n45002025001": "1",
+  "n45003030007": "2",
+  "n45004009007": "2",
+  "n48002009032": "2",
+  "n45004010005": "1",
+  "n45004010012": "1",
+  "n50003005001": "1",
+  "n48002008008": "2",
+  "n48002007013": "2",
+  "n45004012003": "2",
+  "n51002011005": "3",
+  "n51002011016": "3",
+  "n51003011007": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n43007022007": "cite:3",
+  "n43007023002": "cite:3",
+  "n45002026015": "cite:3",
+  "n48005011005": "cite:3",
+  "n49002011016": "cite:1",
+  "n45004011004": "cite:1",
+  "n44007008005": "cite:1",
+  "n45004012007": "cite:1",
+  "n44010045005": "cite:1",
+  "n44011002012": "cite:3",
+  "n48002012022": "cite:3",
+  "n56001010013": "cite:3",
+  "n48005006006": "cite:1",
+  "n45002029008": "cite:1",
+  "n45002028016": "cite:1",
+  "n45002025014": "cite:1",
+  "n45002025001": "cite:1",
+  "n45003030007": "cite:2",
+  "n45004009007": "cite:2",
+  "n48002009032": "cite:2",
+  "n45004010005": "cite:2",
+  "n45004010012": "cite:2",
+  "n50003005001": "cite:2",
+  "n48002008008": "gloss",
+  "n48002007013": "cite:1",
+  "n45004012003": "cite:1",
+  "n51002011005": "cite:2",
+  "n51002011016": "cite:2",
+  "n51003011007": "cite:1"
+ },
+ "multi_assignments": {
+  "n45003001012": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 7,
+    "3": 4
+   },
+   "by": "multi"
+  },
+  "n45015008006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 7,
+    "3": 4
+   },
+   "by": "multi"
+  },
+  "n45002027015": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 7,
+    "3": 4
+   },
+   "by": "multi"
+  },
+  "n50003003005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 7,
+    "3": 4
+   },
+   "by": "multi"
+  },
+  "n48006015003": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 7,
+    "3": 4
+   },
+   "by": "multi"
+  },
+  "n46007019002": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 7,
+    "3": 4
+   },
+   "by": "multi"
+  },
+  "n51004011009": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "rule_sense": "3",
+   "rule_by": "cite:1",
+   "division": 14,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

@@ -1,0 +1,278 @@
+{
+ "lemma": "ἑτοιμάζω",
+ "lemmaId": "grc:G2090",
+ "strong": "G2090",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "備える・用意する",
+   "label_en": "to prepare / make ready",
+   "label_es": "preparar / disponer",
+   "label_sv": "att bereda / göra i ordning",
+   "def": "備える。食事・過越・場所・宿・武具など、必要なものを前もって用意する。τόπον ἑτοιμάσαι、τὸ πάσχα ἑτοιμάζειν、ἀρώματα ἡτοίμασαν、ξενίαν ἑτοίμαζε など。",
+   "def_en": "To get ready beforehand what is needed: a meal, the Passover, a place, lodging, equipment: τόπον ἑτοιμάσαι, τὸ πάσχα ἑτοιμάζειν, ἀρώματα ἡτοίμασαν, ξενίαν ἑτοίμαζε, etc.",
+   "def_es": "Disponer de antemano lo que se necesita: una comida, la Pascua, un lugar, un alojamiento, equipo: τόπον ἑτοιμάσαι, τὸ πάσχα ἑτοιμάζειν, ἀρώματα ἡτοίμασαν, ξενίαν ἑτοίμαζε, etc.",
+   "def_sv": "Göra i ordning i förväg det som behövs: en måltid, påsken, en plats, ett härbärge, utrustning: τόπον ἑτοιμάσαι, τὸ πάσχα ἑτοιμάζειν, ἀρώματα ἡτοίμασαν, ξενίαν ἑτοίμαζε osv."
+  },
+  {
+   "id": "2",
+   "label": "あらかじめ備えられている（受動で）",
+   "label_en": "to be prepared beforehand (passive)",
+   "label_es": "estar preparado de antemano (pasivo)",
+   "label_sv": "att vara beredd på förhand (passiv)",
+   "def": "（受動で）あらかじめ備えられている。受動（多くは完了分詞）で、あるもの・人・場所がすでに備えられている状態を述べる。ἡτοιμασμένην βασιλείαν、οἷς ἡτοίμασται、τόπον ἡτοιμασμένον、ἡτοιμασμένην ὡς νύμφην など。",
+   "def_en": "In the passive (mostly the perfect participle), states that a thing, person, or place has already been prepared: ἡτοιμασμένην βασιλείαν, οἷς ἡτοίμασται, τόπον ἡτοιμασμένον, ἡτοιμασμένην ὡς νύμφην, etc.",
+   "def_es": "En pasivo (sobre todo el participio perfecto), declara que una cosa, persona o lugar ya ha sido preparado: ἡτοιμασμένην βασιλείαν, οἷς ἡτοίμασται, τόπον ἡτοιμασμένον, ἡτοιμασμένην ὡς νύμφην, etc.",
+   "def_sv": "I passiv (mest perfekt particip) säger det att en sak, person eller plats redan har blivit berett: ἡτοιμασμένην βασιλείαν, οἷς ἡτοίμασται, τόπον ἡτοιμασμένον, ἡτοιμασμένην ὡς νύμφην osv."
+  },
+  {
+   "id": "3",
+   "label": "道・民を備える（主のために）",
+   "label_en": "to prepare the way / a people (for the Lord)",
+   "label_es": "preparar el camino / un pueblo (para el Señor)",
+   "label_sv": "att bereda väg / ett folk (för Herren)",
+   "def": "（主のために）道・民を備える。ἑτοιμάσατε τὴν ὁδὸν κυρίου、ἑτοιμάσαι κυρίῳ λαὸν の形で、主の到来に向けて道や民を整える。",
+   "def_en": "In the forms ἑτοιμάσατε τὴν ὁδὸν κυρίου and ἑτοιμάσαι κυρίῳ λαὸν, to make ready the way or the people for the Lord's coming.",
+   "def_es": "En las formas ἑτοιμάσατε τὴν ὁδὸν κυρίου y ἑτοιμάσαι κυρίῳ λαὸν, preparar el camino o el pueblo para la venida del Señor.",
+   "def_sv": "I formerna ἑτοιμάσατε τὴν ὁδὸν κυρίου och ἑτοιμάσαι κυρίῳ λαὸν, bereda väg eller folk för Herrens ankomst."
+  },
+  {
+   "id": "4",
+   "label": "自分を整える（再帰）",
+   "label_en": "to prepare oneself (reflexive)",
+   "label_es": "prepararse (reflexivo)",
+   "label_sv": "att göra sig i ordning (reflexivt)",
+   "def": "自分を整える。ἑτοιμάζω ἑαυτόν の形で、自分自身が備えをする。",
+   "def_en": "In the form ἑτοιμάζω ἑαυτόν, to make preparations oneself.",
+   "def_es": "En la forma ἑτοιμάζω ἑαυτόν, hacer uno mismo los preparativos.",
+   "def_sv": "I formen ἑτοιμάζω ἑαυτόν, själv göra förberedelser."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n41010040016": "2",
+  "n40020023023": "2",
+  "n42012020018": "1",
+  "n58011016017": "2",
+  "n42022013008": "1",
+  "n40022004013": "1",
+  "n40026019011": "1",
+  "n41014016016": "1",
+  "n55002021020": "2",
+  "n66009015007": "2",
+  "n41014012019": "1",
+  "n40026017014": "1",
+  "n42009052014": "1",
+  "n42003004014": "3",
+  "n40003003016": "3",
+  "n41001003006": "3",
+  "n42022009007": "1",
+  "n42022008008": "1",
+  "n41014015011": "1",
+  "n57001022004": "1",
+  "n42017008005": "1",
+  "n42001076012": "3",
+  "n43014002018": "1",
+  "n43014003005": "1",
+  "n42012047014": "1",
+  "n66012006012": "2",
+  "n40025041018": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n41010040016": "cite:1",
+  "n40020023023": "cite:1",
+  "n42012020018": "cite:1",
+  "n58011016017": "cite:1",
+  "n42022013008": "cite:2",
+  "n40022004013": "cite:2",
+  "n40026019011": "cite:2",
+  "n41014016016": "cite:2",
+  "n55002021020": "cite:1",
+  "n66009015007": "cite:1",
+  "n41014012019": "cite:1",
+  "n40026017014": "cite:1",
+  "n42009052014": "cite:1",
+  "n42003004014": "cite:2",
+  "n40003003016": "cite:2",
+  "n41001003006": "cite:2",
+  "n42022009007": "gloss",
+  "n42022008008": "cite:1",
+  "n41014015011": "cite:1",
+  "n57001022004": "cite:1",
+  "n42017008005": "gloss",
+  "n42001076012": "cite:1",
+  "n43014002018": "cite:2",
+  "n43014003005": "cite:2",
+  "n42012047014": "gloss",
+  "n66012006012": "cite:1",
+  "n40025041018": "cite:1"
+ },
+ "multi_assignments": {
+  "n42023056003": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi"
+  },
+  "n42024001014": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi"
+  },
+  "n42022012008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi"
+  },
+  "n66021002016": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n40025034017": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi"
+  },
+  "n66009007008": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n66008006010": {
+   "senses": [
+    "4",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "4": 2,
+    "1": 1,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 16
+  },
+  "n44023023008": {
+   "senses": [
+    "4",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "4": 2,
+    "1": 1,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 16
+  },
+  "n42001017021": {
+   "senses": [
+    "4",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "4": 2,
+    "1": 1,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 16
+  },
+  "n66019007019": {
+   "senses": [
+    "4",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "4": 2,
+    "1": 1,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 16
+  },
+  "n42002031002": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 12,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n46002009019": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 9,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66016012021": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "rule_sense": "3",
+   "rule_by": "cite:2",
+   "division": 14,
+   "current": "1",
+   "by": "multi-conflict"
+  }
+ }
+}

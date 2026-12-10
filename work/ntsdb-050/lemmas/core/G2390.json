@@ -1,0 +1,151 @@
+{
+ "lemma": "ἰάομαι",
+ "lemmaId": "grc:G2390",
+ "strong": "G2390",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "癒す・治す（身体の病）",
+   "label_en": "to heal / cure (bodily illness)",
+   "label_es": "sanar / curar (enfermedad del cuerpo)",
+   "label_sv": "att bota / hela (kroppslig sjukdom)",
+   "def": "病気・傷を癒す、また治る。",
+   "def_en": "To heal illness or a wound; to be cured.",
+   "def_es": "Sanar una enfermedad o herida; ser curado.",
+   "def_sv": "Bota en sjukdom eller ett sår; bli botad."
+  },
+  {
+   "id": "2",
+   "label": "霊的に癒す・回復させる",
+   "label_en": "to heal spiritually / restore",
+   "label_es": "sanar espiritualmente / restaurar",
+   "label_sv": "att hela andligen / återupprätta",
+   "def": "霊的に癒す。罪・背きからの立ち直りを与える、いやす。",
+   "def_en": "To give restoration from sin and rebellion; to heal.",
+   "def_es": "Dar restauración del pecado y la rebelión; sanar.",
+   "def_sv": "Ge upprättelse från synd och uppror; hela."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n59005016011": "2",
+  "n58012013013": "2",
+  "n41005029014": "1",
+  "n42006018006": "1",
+  "n40008008021": "1",
+  "n40008013013": "1",
+  "n40015028018": "1",
+  "n42007007012": "1",
+  "n42009042020": "1",
+  "n42005017035": "1",
+  "n42009002010": "1",
+  "n43004047020": "1",
+  "n43005013003": "1",
+  "n44009034007": "1",
+  "n42017015007": "1",
+  "n42014004006": "1",
+  "n42022051013": "1",
+  "n44028008023": "1",
+  "n42009011022": "1",
+  "n42008047025": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n59005016011": "cite:1",
+  "n58012013013": "cite:1",
+  "n41005029014": "cite:1",
+  "n42006018006": "cite:1",
+  "n40008008021": "cite:3",
+  "n40008013013": "cite:3",
+  "n40015028018": "cite:3",
+  "n42007007012": "cite:3",
+  "n42009042020": "cite:3",
+  "n42005017035": "cite:2",
+  "n42009002010": "cite:2",
+  "n43004047020": "cite:2",
+  "n43005013003": "cite:1",
+  "n44009034007": "cite:1",
+  "n42017015007": "multi",
+  "n42014004006": "multi",
+  "n42022051013": "multi",
+  "n44028008023": "multi",
+  "n42009011022": "multi",
+  "n42008047025": "multi"
+ },
+ "multi_assignments": {
+  "n40013015033": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43012040022": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n44028027033": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42006019014": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n44010038018": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n60002024024": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 5
+  }
+ }
+}

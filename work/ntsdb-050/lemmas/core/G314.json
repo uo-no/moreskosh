@@ -1,0 +1,211 @@
+{
+ "lemma": "ἀναγινώσκω",
+ "lemmaId": "grc:G314",
+ "strong": "G314",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "読む",
+   "label_en": "to read",
+   "label_es": "leer",
+   "label_sv": "att läsa",
+   "def": "文書・聖書・手紙を読む。自分で読む、また読んで理解する。",
+   "def_en": "To read a document, Scripture, or a letter; to read for oneself and understand.",
+   "def_es": "Leer un documento, la Escritura o una carta; leer por uno mismo y comprender.",
+   "def_sv": "Läsa ett dokument, Skriften eller ett brev; läsa själv och förstå."
+  },
+  {
+   "id": "2",
+   "label": "朗読する・読み上げられる",
+   "label_en": "to read aloud / be read aloud",
+   "label_es": "leer en voz alta / ser leído en voz alta",
+   "label_sv": "att läsa högt / bli uppläst",
+   "def": "朗読する。会衆の前で読み上げる、読み上げられる（礼拝・集会での朗読）。",
+   "def_en": "To read aloud before an assembly; to be read aloud (in worship or gatherings).",
+   "def_es": "Leer en voz alta ante una asamblea; ser leído en voz alta (en el culto o en reuniones).",
+   "def_sv": "Läsa högt inför en församling; bli uppläst (i gudstjänst eller sammankomster)."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n51004016015": "2",
+  "n51004016003": "2",
+  "n42006003010": "1",
+  "n51004016023": "2",
+  "n42010026012": "1",
+  "n42004016024": "2",
+  "n41012010005": "1",
+  "n40022031008": "1",
+  "n43019020006": "1",
+  "n40019004006": "1",
+  "n40021016015": "1",
+  "n40012005003": "1",
+  "n40021042006": "1",
+  "n41012026008": "1",
+  "n40012003006": "1",
+  "n41002025005": "1",
+  "n44008032007": "1",
+  "n44008030017": "1",
+  "n44008028011": "1",
+  "n44008030007": "1",
+  "n44013027021": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n51004016015": "cite:1",
+  "n51004016003": "cite:1",
+  "n42006003010": "cite:1",
+  "n51004016023": "cite:1",
+  "n42010026012": "cite:1",
+  "n42004016024": "cite:1",
+  "n41012010005": "cite:1",
+  "n40022031008": "cite:2",
+  "n43019020006": "cite:2",
+  "n40019004006": "cite:1",
+  "n40021016015": "cite:1",
+  "n40012005003": "cite:2",
+  "n40021042006": "cite:2",
+  "n41012026008": "cite:2",
+  "n40012003006": "cite:2",
+  "n41002025005": "cite:2",
+  "n44008032007": "cite:1",
+  "n44008030017": "cite:1",
+  "n44008028011": "cite:1",
+  "n44008030007": "cite:1",
+  "n44013027021": "cite:1"
+ },
+ "multi_assignments": {
+  "n47003015006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n47001013009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40024015019": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n41013014013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n44015021018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n44015031001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n44023034001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n47003002013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n49003004004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n52005027005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 5,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66001003003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 5,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

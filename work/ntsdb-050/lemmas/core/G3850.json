@@ -1,0 +1,304 @@
+{
+ "lemma": "παραβολή",
+ "lemmaId": "grc:G3850",
+ "strong": "G3850",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "譬え・たとえ話",
+   "label_en": "parable / illustration",
+   "label_es": "parábola / ilustración",
+   "label_sv": "liknelse / bildspråk",
+   "def": "譬え。物語や比較の形で語られる、まとまりのある譬え。種まき・毒麦・ぶどう園の話など、イエスが語る譬え話を中心に、ἐν παραβολαῖς λαλεῖν の形でも現れる。",
+   "def_en": "A coherent illustration told as a story or comparison. Centered on the parables Jesus tells (the sower, the weeds, the vineyard); also appears in the form ἐν παραβολαῖς λαλεῖν.",
+   "def_es": "Una ilustración coherente contada como relato o comparación. Se centra en las parábolas que cuenta Jesús (el sembrador, la cizaña, la viña); aparece también en la forma ἐν παραβολαῖς λαλεῖν.",
+   "def_sv": "En sammanhängande illustration berättad som historia eller jämförelse. Kretsar kring de liknelser Jesus berättar (sådden, ogräset, vingården); förekommer också i formen ἐν παραβολαῖς λαλεῖν.",
+   "note": "マタ13:3、マタ13:24、マコ4:2、マコ12:1、ルカ8:4、ルカ15:3、ルカ20:9。"
+  },
+  {
+   "id": "2",
+   "label": "格言・短い比喩的な言葉",
+   "label_en": "proverb / short figurative saying",
+   "label_es": "proverbio / dicho figurado breve",
+   "label_sv": "ordspråk / kort bildligt yttrande",
+   "def": "格言。物語の形をとらず、ことわざ風の言葉や短い比喩的発言を指して「パラボレー」と呼ぶ用法。",
+   "def_en": "A use naming a proverb-like saying or short figurative remark \"parable\", without the form of a story.",
+   "def_es": "Uso que llama «parábola» a un dicho de tipo proverbio o a una breve observación figurada, sin forma de relato.",
+   "def_sv": "Bruk som kallar ett ordspråksliknande yttrande eller en kort bildlig anmärkning för ”liknelse”, utan berättelseform.",
+   "note": "ルカ4:23（ἰατρέ, θεράπευσον σεαυτόν）、ルカ6:39、マタ15:15、マコ7:17。"
+  },
+  {
+   "id": "3",
+   "label": "型・象徴",
+   "label_en": "type / symbol",
+   "label_es": "tipo / símbolo",
+   "label_sv": "förebild / symbol",
+   "def": "型。現在の時に対する象徴・型として語られる用法。ヘブライ書に現れる。",
+   "def_en": "A use in which something is spoken of as a symbol or type for the present time. Appears in Hebrews.",
+   "def_es": "Uso en que algo se habla como símbolo o tipo para el tiempo presente. Aparece en Hebreos.",
+   "def_sv": "Bruk där något omtalas som symbol eller förebild för den nuvarande tiden. Förekommer i Hebreerbrevet.",
+   "note": "ヘブ9:9、ヘブ11:19（ἐν παραβολῇ）。"
+  }
+ ],
+ "idioms": [
+  {
+   "form": "ἐν παραβολαῖς λαλεῖν",
+   "gloss": "譬えで語る（定型表現）",
+   "refs": [
+    "MAT 13:3",
+    "MAT 13:10",
+    "MAT 13:13",
+    "MAT 13:34",
+    "MRK 3:23",
+    "MRK 12:1"
+   ]
+  }
+ ],
+ "assignments": {
+  "n41004002005": "1",
+  "n41004033003": "1",
+  "n40013010010": "1",
+  "n41012001005": "1",
+  "n40013018005": "1",
+  "n40013031002": "1",
+  "n40013033002": "1",
+  "n40013036019": "1",
+  "n40021033002": "1",
+  "n41004013007": "1",
+  "n41012012015": "1",
+  "n42005036004": "1",
+  "n42012016003": "1",
+  "n42012041009": "1",
+  "n42013006005": "1",
+  "n42014007006": "1",
+  "n42015003006": "1",
+  "n42018001003": "1",
+  "n42018009018": "1",
+  "n42019011007": "1",
+  "n42020009008": "1",
+  "n42020019028": "1",
+  "n42021029003": "1",
+  "n40013024002": "1",
+  "n40013034012": "1",
+  "n41004034003": "1",
+  "n42008004014": "1",
+  "n40013053008": "1",
+  "n40021045009": "1",
+  "n41004010015": "1",
+  "n41004013013": "1",
+  "n41004030013": "1",
+  "n42004023009": "2",
+  "n42008009011": "1",
+  "n42008011005": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n41004002005": "cite:1",
+  "n41004033003": "cite:1",
+  "n40013010010": "cite:1",
+  "n41012001005": "cite:1",
+  "n40013018005": "cite:2",
+  "n40013031002": "cite:2",
+  "n40013033002": "cite:2",
+  "n40013036019": "cite:2",
+  "n40021033002": "cite:2",
+  "n41004013007": "cite:2",
+  "n41012012015": "cite:2",
+  "n42005036004": "cite:2",
+  "n42012016003": "cite:2",
+  "n42012041009": "cite:2",
+  "n42013006005": "cite:2",
+  "n42014007006": "cite:2",
+  "n42015003006": "cite:2",
+  "n42018001003": "cite:2",
+  "n42018009018": "cite:2",
+  "n42019011007": "cite:2",
+  "n42020009008": "cite:2",
+  "n42020019028": "cite:2",
+  "n42021029003": "cite:2",
+  "n40013024002": "gloss",
+  "n40013034012": "cite:1",
+  "n41004034003": "cite:1",
+  "n42008004014": "cite:1",
+  "n40013053008": "cite:1",
+  "n40021045009": "cite:1",
+  "n41004010015": "cite:1",
+  "n41004013013": "cite:1",
+  "n41004030013": "gloss",
+  "n42004023009": "cite:1",
+  "n42008009011": "cite:1",
+  "n42008011005": "cite:1"
+ },
+ "multi_assignments": {
+  "n42008010017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 36,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40013034007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 36,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40013035011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 36,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n41004011017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 36,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40013013004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 36,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40022001008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 36,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40013003006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 36,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n41003023005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 36,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n58011019014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 37,
+    "2": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n40024032007": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41013028007": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n58009009002": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n40015015010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 7,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n41007017015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 7,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n42006039004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 7,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

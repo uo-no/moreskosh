@@ -1,0 +1,165 @@
+{
+ "lemma": "ὀπίσω",
+ "lemmaId": "grc:G3694",
+ "strong": "G3694",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "〜のあとに従って（追随）",
+   "label_en": "to follow after (accompanying)",
+   "label_es": "seguir tras (acompañando)",
+   "label_sv": "att följa efter (som följeslagare)",
+   "def": "〜のあとに従って。「わたしのあとに従う」「〜のあとについて行く」のように、人・もののあとに付き従う、またその後を追う。",
+   "def_en": "To follow after a person or thing, as in \"follow after me\" and \"go after…\"; also to go after someone.",
+   "def_es": "Seguir a una persona o cosa, como en «seguir tras mí» e «ir tras…»; también ir tras alguien.",
+   "def_sv": "Följa efter en person eller sak, som i ”följa efter mig” och ”gå efter…”; också gå efter någon."
+  },
+  {
+   "id": "2",
+   "label": "後ろに・後方へ",
+   "label_en": "behind / backward",
+   "label_es": "detrás / hacia atrás",
+   "label_sv": "bakom / bakåt",
+   "def": "後ろに。位置・方向として、後ろに、後ろのほうへ、背後に。εἰς τὰ ὀπίσω の形を含む。",
+   "def_en": "As position or direction: behind, backward, at the back. Includes the form εἰς τὰ ὀπίσω.",
+   "def_es": "Como posición o dirección: detrás, hacia atrás, a la espalda. Incluye la forma εἰς τὰ ὀπίσω.",
+   "def_sv": "Som läge eller riktning: bakom, bakåt, i ryggen. Inbegriper formen εἰς τὰ ὀπίσω."
+  },
+  {
+   "id": "3",
+   "label": "あとから来る者",
+   "label_en": "one who comes after",
+   "label_es": "el que viene después",
+   "label_sv": "den som kommer efter",
+   "def": "あとから来る者。ὁ ὀπίσω μου ἐρχόμενος の形で、自分のあとから来る者、時間的に後に来る者。",
+   "def_en": "In the form ὁ ὀπίσω μου ἐρχόμενος, one who comes after me, one who comes later in time.",
+   "def_es": "En la forma ὁ ὀπίσω μου ἐρχόμενος, el que viene después de mí, el que viene más tarde en el tiempo.",
+   "def_sv": "I formen ὁ ὀπίσω μου ἐρχόμενος, den som kommer efter mig, den som kommer senare i tiden."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40003011011": "3",
+  "n41001007008": "3",
+  "n43001015013": "3",
+  "n43001027002": "3",
+  "n43001030007": "3",
+  "n40004019005": "1",
+  "n41001017007": "1",
+  "n54005015005": "1",
+  "n43012019015": "1",
+  "n41001020018": "1",
+  "n40010038010": "1",
+  "n40016024011": "1",
+  "n41008034014": "1",
+  "n42009023008": "1",
+  "n42014027009": "1",
+  "n43006066011": "2",
+  "n43018006010": "2",
+  "n42017031030": "2",
+  "n42009062015": "2",
+  "n41013016010": "2",
+  "n40024018008": "2",
+  "n42007038003": "2",
+  "n66013003023": "1",
+  "n61002010004": "1",
+  "n65001007017": "1",
+  "n44020030013": "1",
+  "n44005037015": "1",
+  "n42021008023": "1",
+  "n42019014010": "1",
+  "n43020014006": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40003011011": "cite:4",
+  "n41001007008": "cite:4",
+  "n43001015013": "cite:4",
+  "n43001027002": "cite:4",
+  "n43001030007": "cite:4",
+  "n40004019005": "cite:2",
+  "n41001017007": "cite:2",
+  "n54005015005": "cite:2",
+  "n43012019015": "cite:1",
+  "n41001020018": "cite:1",
+  "n40010038010": "cite:1",
+  "n40016024011": "cite:1",
+  "n41008034014": "cite:1",
+  "n42009023008": "cite:1",
+  "n42014027009": "cite:1",
+  "n43006066011": "cite:1",
+  "n43018006010": "cite:1",
+  "n42017031030": "gloss",
+  "n42009062015": "cite:1",
+  "n41013016010": "cite:1",
+  "n40024018008": "cite:1",
+  "n42007038003": "cite:1",
+  "n66013003023": "cite:1",
+  "n61002010004": "ln-sense",
+  "n65001007017": "ln-sense",
+  "n44020030013": "ln-sense",
+  "n44005037015": "ln-sense",
+  "n42021008023": "ln-sense",
+  "n42019014010": "ln-sense",
+  "n43020014006": "multi"
+ },
+ "multi_assignments": {
+  "n50003013011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n66012015009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n66001010010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 14,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n40016023008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 14,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n41008033014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 14,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

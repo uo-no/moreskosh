@@ -1,0 +1,370 @@
+{
+ "lemma": "δεύτερος",
+ "lemmaId": "grc:G1208",
+ "strong": "G1208",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "第二の（順序）",
+   "label_en": "second (order)",
+   "label_es": "segundo (orden)",
+   "label_sv": "andra (ordning)",
+   "def": "第二の。順序や列挙の中で、一番目の次に来るもの。「第二の人」「第二の戒め」「第二の幕屋」「二番目の天使」など。",
+   "def_en": "What comes next after the first in an order or list: \"the second man\", \"the second commandment\", \"the second tent\", \"the second angel\", etc.",
+   "def_es": "Lo que viene después del primero en un orden o lista: «el segundo hombre», «el segundo mandamiento», «el segundo tabernáculo», «el segundo ángel», etc.",
+   "def_sv": "Det som kommer efter det första i en ordning eller uppräkning: ”den andre mannen”, ”det andra budet”, ”det andra tältet”, ”den andre ängeln” osv."
+  },
+  {
+   "id": "2",
+   "label": "二度目に・再び（回数）",
+   "label_en": "a second time / again (occurrence)",
+   "label_es": "por segunda vez / otra vez (ocasión)",
+   "label_sv": "för andra gången / igen (tillfälle)",
+   "def": "二度目に。同じことがもう一度起こること。ἐκ δευτέρου や τὸ δεύτερον の形で、「二度目に」「再び」と回数を述べる副詞的用法。",
+   "def_en": "The same thing happening once more. In the forms ἐκ δευτέρου and τὸ δεύτερον, an adverbial use meaning \"a second time\" or \"again\".",
+   "def_es": "Lo mismo que sucede una vez más. En las formas ἐκ δευτέρου y τὸ δεύτερον, uso adverbial que significa «por segunda vez» o «otra vez».",
+   "def_sv": "Samma sak som sker en gång till. I formerna ἐκ δευτέρου och τὸ δεύτερον adverbiell användning med betydelsen ”för andra gången” eller ”åter”."
+  },
+  {
+   "id": "3",
+   "label": "第二の死",
+   "label_en": "the second death",
+   "label_es": "la muerte segunda",
+   "label_sv": "den andra döden",
+   "def": "第二の死。「第二の死」という定型表現。黙示録で、火の池に投げ込まれることを指して用いられる。",
+   "def_en": "The set expression \"the second death\". In Revelation it refers to being thrown into the lake of fire.",
+   "def_es": "La expresión fija «la muerte segunda». En Apocalipsis se refiere a ser arrojado al lago de fuego.",
+   "def_sv": "Det fasta uttrycket ”den andra döden”. I Uppenbarelseboken syftar det på att kastas i eldsjön."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40021030004": "1",
+  "n42012038004": "1",
+  "n44013033018": "1",
+  "n40022026004": "1",
+  "n40022039001": "1",
+  "n41012021003": "1",
+  "n41012031001": "1",
+  "n42019018004": "1",
+  "n42020030003": "1",
+  "n46015047008": "1",
+  "n66004007010": "1",
+  "n66008008003": "1",
+  "n66011014004": "1",
+  "n66014008003": "1",
+  "n66016003003": "1",
+  "n66021019017": "1",
+  "n41014072004": "2",
+  "n43009024006": "2",
+  "n44010015005": "2",
+  "n44011009005": "2",
+  "n58009028013": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40021030004": "cite:1",
+  "n42012038004": "cite:1",
+  "n44013033018": "cite:1",
+  "n40022026004": "cite:2",
+  "n40022039001": "cite:2",
+  "n41012021003": "cite:2",
+  "n41012031001": "cite:2",
+  "n42019018004": "cite:2",
+  "n42020030003": "cite:2",
+  "n46015047008": "cite:2",
+  "n66004007010": "cite:2",
+  "n66008008003": "cite:2",
+  "n66011014004": "cite:2",
+  "n66014008003": "cite:2",
+  "n66016003003": "cite:2",
+  "n66021019017": "cite:2",
+  "n41014072004": "cite:4",
+  "n43009024006": "cite:4",
+  "n44010015005": "cite:4",
+  "n44011009005": "cite:4",
+  "n58009028013": "cite:4"
+ },
+ "multi_assignments": {
+  "n43021016004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 20,
+    "2": 5
+   },
+   "by": "multi"
+  },
+  "n65001005017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 20,
+    "2": 5
+   },
+   "by": "multi-lemma"
+  },
+  "n40026042003": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n58008007010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n66002011020": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n66006003010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n43003004020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n43004054004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n44012010006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46012028012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n47013002007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n56003010006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n58009003004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n58009007004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n58010009015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n61003001004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n66006003007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n47001015011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n66019003002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n44007013004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 6,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66020006015": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 1,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n66020014017": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 1,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n66021008036": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 1,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
+}

@@ -1,0 +1,424 @@
+{
+ "lemma": "καυχάομαι",
+ "lemmaId": "grc:G2744",
+ "strong": "G2744",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "誇る・自慢する",
+   "label_en": "to boast / brag",
+   "label_es": "jactarse / presumir",
+   "label_sv": "att berömma sig / skryta",
+   "def": "人・行い・立場・持ち物などについて誇る、自慢する。本人の立場・人間的な資格に基づく誇りを含む。",
+   "def_en": "To boast or brag about a person, deed, status, or possession; includes pride based on one's own standing or human qualifications.",
+   "def_es": "Jactarse o presumir de una persona, obra, posición o posesión; incluye el orgullo basado en la propia posición o en cualidades humanas.",
+   "def_sv": "Berömma sig eller skryta över en person, gärning, ställning eller ägodel; inbegriper stolthet som bygger på den egna ställningen eller mänskliga kvalifikationer."
+  },
+  {
+   "id": "2",
+   "label": "主にあって誇る・喜ぶ",
+   "label_en": "to boast / rejoice in the Lord",
+   "label_es": "gloriarse / regocijarse en el Señor",
+   "label_sv": "att berömma sig / glädjas i Herren",
+   "def": "主にあって誇る。神・キリスト・十字架・苦難や弱さの中に、確信と喜びをもって誇る、またそれを喜びとする。ἐν κυρίῳ / ἐν θεῷ / ἐν Χριστῷ などを伴う。",
+   "def_en": "To boast with confidence and joy in God, Christ, the cross, or in suffering and weakness, or to take joy in it; accompanied by ἐν κυρίῳ / ἐν θεῷ / ἐν Χριστῷ and the like.",
+   "def_es": "Gloriarse con confianza y gozo en Dios, en Cristo, en la cruz, o en el sufrimiento y la debilidad, o tomar gozo en ello; acompañado de ἐν κυρίῳ / ἐν θεῷ / ἐν Χριστῷ y semejantes.",
+   "def_sv": "Berömma sig med tillförsikt och glädje i Gud, Kristus, korset, eller i lidande och svaghet, eller glädjas däråt; åtföljt av ἐν κυρίῳ / ἐν θεῷ / ἐν Χριστῷ och liknande."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n47011016022": "1",
+  "n49002009007": "1",
+  "n45005002017": "2",
+  "n45005003006": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n47011016022": "cite:1",
+  "n49002009007": "cite:1",
+  "n45005002017": "cite:1",
+  "n45005003006": "cite:1"
+ },
+ "multi_assignments": {
+  "n45005011006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n46001031005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n47010017003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n47007014007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n47010015005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n47011012016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n47012001001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n47012005004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n59001009001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n47012006004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n47011030002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n47011018003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n47010013007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n47010008006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n47009002009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n46004007016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n47011030008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n47011018007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n47010016013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n46001031008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n47010017006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n46001029003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n45002017010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n46003021003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n47012009018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n59004016003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n47005012019": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n50003003011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 13,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n47012005009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n48006014005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n48006013017": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n45002023004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  }
+ }
+}

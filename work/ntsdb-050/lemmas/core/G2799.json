@@ -1,0 +1,460 @@
+{
+ "lemma": "κλαίω",
+ "lemmaId": "grc:G2799",
+ "strong": "G2799",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "泣く・涙を流す",
+   "label_en": "to weep / shed tears",
+   "label_es": "llorar / derramar lágrimas",
+   "label_sv": "att gråta / fälla tårar",
+   "def": "声や涙をもって泣く。οἱ κλαίοντες ὡς μὴ κλαίοντες、ἔκλαυσεν πικρῶς、κλαίειν μετὰ κλαιόντων、μὴ κλαῖε など。",
+   "def_en": "To cry with voice or tears: οἱ κλαίοντες ὡς μὴ κλαίοντες, ἔκλαυσεν πικρῶς, κλαίειν μετὰ κλαιόντων, μὴ κλαῖε, etc.",
+   "def_es": "Llorar con voz o con lágrimas: οἱ κλαίοντες ὡς μὴ κλαίοντες, ἔκλαυσεν πικρῶς, κλαίειν μετὰ κλαιόντων, μὴ κλαῖε, etc.",
+   "def_sv": "Gråta med röst eller tårar: οἱ κλαίοντες ὡς μὴ κλαίοντες, ἔκλαυσεν πικρῶς, κλαίειν μετὰ κλαιόντων, μὴ κλαῖε osv."
+  },
+  {
+   "id": "2",
+   "label": "死を悼んで泣く・哀悼する",
+   "label_en": "to mourn the dead / lament",
+   "label_es": "llorar a los muertos / lamentar",
+   "label_sv": "att sörja de döda / klaga",
+   "def": "死を悼んで泣く。死者や死にゆく者を悼んで泣く場面。ヨハ11・20章の墓での涙、ルカ7:13・8:52、マタ2:18（ラケルが子らのために）、マコ5:38–39 など。",
+   "def_en": "Scenes of weeping in mourning for the dead or dying: tears at the tomb in JHN 11 and 20, LUK 7:13 and 8:52, MAT 2:18 (Rachel for her children), MRK 5:38–39, etc.",
+   "def_es": "Escenas de llanto por duelo de muertos o moribundos: las lágrimas junto al sepulcro en JHN 11 y 20, LUK 7:13 y 8:52, MAT 2:18 (Raquel por sus hijos), MRK 5:38–39, etc.",
+   "def_sv": "Scener där man gråter i sorg över döda eller döende: tårarna vid graven i JHN 11 och 20, LUK 7:13 och 8:52, MAT 2:18 (Rakel över sina barn), MRK 5:38–39 osv."
+  },
+  {
+   "id": "3",
+   "label": "嘆く（悲しみ・悔い・裁き・滅びを）",
+   "label_en": "to lament (sorrow / regret / judgment / destruction)",
+   "label_es": "lamentarse (tristeza / arrepentimiento / juicio / destrucción)",
+   "label_sv": "att jämra sig (sorg / ånger / dom / förstörelse)",
+   "def": "悲嘆・悔い・裁きの予告・町や世の滅びなどを嘆く。κλαύσατε ὀλολύζοντες（ヤコ5:1）、πενθήσετε καὶ κλαύσετε、ἔκλαυσεν ἐπ᾽ αὐτήν（ルカ19:41）、黙18章の嘆きなど。",
+   "def_en": "To lament sorrow, regret, announced judgment, or the destruction of a city or the world: κλαύσατε ὀλολύζοντες (JAS 5:1), πενθήσετε καὶ κλαύσετε, ἔκλαυσεν ἐπ᾽ αὐτήν (LUK 19:41), the laments of Revelation 18, etc.",
+   "def_es": "Lamentar la tristeza, el pesar, el juicio anunciado o la destrucción de una ciudad o del mundo: κλαύσατε ὀλολύζοντες (JAS 5:1), πενθήσετε καὶ κλαύσετε, ἔκλαυσεν ἐπ᾽ αὐτήν (LUK 19:41), los lamentos de REV 18, etc.",
+   "def_sv": "Jämra sig över sorg, ånger, förutsagd dom eller en stads eller världens undergång: κλαύσατε ὀλολύζοντες (JAK 5:1), πενθήσετε καὶ κλαύσετε, ἔκλαυσεν ἐπ᾽ αὐτήν (LUK 19:41), klagosångerna i UPP 18 osv."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40002018010": "2",
+  "n45012015004": "1",
+  "n66005004003": "3",
+  "n43016020006": "3",
+  "n42023028017": "3",
+  "n66018009002": "3",
+  "n66018011006": "3",
+  "n42022062004": "1",
+  "n40026075019": "1",
+  "n42019041007": "3",
+  "n45012015006": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40002018010": "cite:1",
+  "n45012015004": "cite:1",
+  "n66005004003": "cite:1",
+  "n43016020006": "cite:1",
+  "n42023028017": "cite:1",
+  "n66018009002": "cite:1",
+  "n66018011006": "cite:1",
+  "n42022062004": "cite:2",
+  "n40026075019": "cite:2",
+  "n42019041007": "cite:1",
+  "n45012015006": "cite:1"
+ },
+ "multi_assignments": {
+  "n43020011008": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 6,
+    "1": 4,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42008052011": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42023028011": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n41014072028": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n43020011011": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 6,
+    "1": 4,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n41016010010": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n46007030003": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n46007030006": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n42006021009": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n42007038008": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n44021013007": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n44009039018": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n66018015017": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n66018019010": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n66005005009": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n42006025015": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n42007013013": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n42007032021": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n43011031031": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n59004009005": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n43011033006": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n43011033012": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n41005038012": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n43020013007": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n43020015006": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n42008052001": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n41005039008": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 10,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n59005001005": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "3",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n50003018011": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "3",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  }
+ }
+}

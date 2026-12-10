@@ -1,0 +1,361 @@
+{
+ "lemma": "βούλομαι",
+ "lemmaId": "grc:G1014",
+ "strong": "G1014",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "望む・欲する",
+   "label_en": "to want / wish",
+   "label_es": "querer / desear",
+   "label_sv": "att vilja / önska",
+   "def": "人が望む、〜しようとする、〜したい。ἐβουλόμην πρὸς ὑμᾶς ἐλθεῖν、βούλεσθε ἀπολύσω（釈放しようか）、ἐβούλετο συμπαραλαβεῖν、οἱ βουλόμενοι πλουτεῖν など。",
+   "def_en": "A person wants, intends, or wishes to do something: ἐβουλόμην πρὸς ὑμᾶς ἐλθεῖν, βούλεσθε ἀπολύσω (shall I release…?), ἐβούλετο συμπαραλαβεῖν, οἱ βουλόμενοι πλουτεῖν, etc.",
+   "def_es": "Una persona quiere, se propone o desea hacer algo: ἐβουλόμην πρὸς ὑμᾶς ἐλθεῖν, βούλεσθε ἀπολύσω (¿queréis que suelte…?), ἐβούλετο συμπαραλαβεῖν, οἱ βουλόμενοι πλουτεῖν, etc.",
+   "def_sv": "En människa vill, avser eller önskar göra något: ἐβουλόμην πρὸς ὑμᾶς ἐλθεῖν, βούλεσθε ἀπολύσω (ska jag frige…?), ἐβούλετο συμπαραλαβεῖν, οἱ βουλόμενοι πλουτεῖν osv."
+  },
+  {
+   "id": "2",
+   "label": "御心とする（神・キリストが）",
+   "label_en": "to will (God / Christ: his will)",
+   "label_es": "querer (Dios / Cristo: su voluntad)",
+   "label_sv": "att vilja (Gud / Kristus: hans vilja)",
+   "def": "（神・キリストが）御心とする。神やキリストの意志・ご決意として用いる。καθὼς βούλεται（御霊が）、μὴ βουλόμενός τινας ἀπολέσθαι、βουληθεὶς ἀπεκύησεν ἡμᾶς、ᾧ ἐὰν βούληται ὁ υἱός、εἰ βούλει παρένεγκε（ルカ22:42）。",
+   "def_en": "Used of the will or decision of God or Christ: καθὼς βούλεται (the Spirit), μὴ βουλόμενός τινας ἀπολέσθαι, βουληθεὶς ἀπεκύησεν ἡμᾶς, ᾧ ἐὰν βούληται ὁ υἱός, εἰ βούλει παρένεγκε (LUK 22:42).",
+   "def_es": "Se usa de la voluntad o decisión de Dios o de Cristo: καθὼς βούλεται (el Espíritu), μὴ βουλόμενός τινας ἀπολέσθαι, βουληθεὶς ἀπεκύησεν ἡμᾶς, ᾧ ἐὰν βούληται ὁ υἱός, εἰ βούλει παρένεγκε (LUK 22:42).",
+   "def_sv": "Används om Guds eller Kristi vilja eller beslut: καθὼς βούλεται (Anden), μὴ βουλόμενός τινας ἀπολέσθαι, βουληθεὶς ἀπεκύησεν ἡμᾶς, ᾧ ἐὰν βούληται ὁ υἱός, εἰ βούλει παρένεγκε (LUK 22:42)."
+  },
+  {
+   "id": "3",
+   "label": "〜と願う・〜してほしい（書き手の述べ方）",
+   "label_en": "to desire / want (the writer's way of putting it)",
+   "label_es": "desear / querer (modo de expresarse del autor)",
+   "label_sv": "att önska / vilja (skribentens sätt att uttrycka sig)",
+   "def": "〜と願う。βούλομαι ＋不定詞／対格不定詞の形で、書き手が自分の意向・指示を述べる。βούλομαι οὖν προσεύχεσθαι τοὺς ἄνδρας、γινώσκειν ὑμᾶς βούλομαι、περὶ τούτων βούλομαί σε διαβεβαιοῦσθαι。",
+   "def_en": "In the form βούλομαι + infinitive / accusative with infinitive, the writer states their own wish or instruction: βούλομαι οὖν προσεύχεσθαι τοὺς ἄνδρας, γινώσκειν ὑμᾶς βούλομαι, περὶ τούτων βούλομαί σε διαβεβαιοῦσθαι.",
+   "def_es": "En la forma βούλομαι + infinitivo / acusativo con infinitivo, el autor expresa su propio deseo o instrucción: βούλομαι οὖν προσεύχεσθαι τοὺς ἄνδρας, γινώσκειν ὑμᾶς βούλομαι, περὶ τούτων βούλομαί σε διαβεβαιοῦσθαι.",
+   "def_sv": "I formen βούλομαι + infinitiv / ackusativ med infinitiv uttrycker skribenten sin egen önskan eller instruktion: βούλομαι οὖν προσεύχεσθαι τοὺς ἄνδρας, γινώσκειν ὑμᾶς βούλομαι, περὶ τούτων βούλομαί σε διαβεβαιοῦσθαι."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n56003008007": "3",
+  "n44015037003": "1",
+  "n44028018004": "1",
+  "n44005033006": "1",
+  "n44018015020": "1",
+  "n44022030004": "1",
+  "n44023028001": "1",
+  "n44025022006": "1",
+  "n44005028020": "1",
+  "n42022042004": "2",
+  "n41015015004": "1",
+  "n44018027001": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n56003008007": "cite:1",
+  "n44015037003": "cite:1",
+  "n44028018004": "cite:1",
+  "n44005033006": "cite:1",
+  "n44018015020": "gloss",
+  "n44022030004": "cite:1",
+  "n44023028001": "cite:1",
+  "n44025022006": "cite:1",
+  "n44005028020": "cite:1",
+  "n42022042004": "cite:1",
+  "n41015015004": "cite:1",
+  "n44018027001": "multi"
+ },
+ "multi_assignments": {
+  "n46012011015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n50001012004": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n65001005004": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n63001012006": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n54006009003": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n47001017003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n61003009015": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n64001010027": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44012004013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44019030003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44027043004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n59001018001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n57001013003": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n59004004016": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 11,
+    "2": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n54002008001": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n54005014001": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n44017020009": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n43018039012": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n47001015005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n40001019013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n44025020010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n59003004021": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n42010022031": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n40011027029": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n58006017004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

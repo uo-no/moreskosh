@@ -1,0 +1,300 @@
+{
+ "lemma": "μάρτυς",
+ "lemmaId": "grc:G3144",
+ "strong": "G3144",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "証人（法廷・立証の証人）",
+   "label_en": "witness (in court / proving a case)",
+   "label_es": "testigo (en un tribunal / que prueba una causa)",
+   "label_sv": "vittne (i domstol / som styrker en sak)",
+   "def": "出来事や言葉の真実性を立証するために立てられる証人。「二人または三人の証人の口によって」など。",
+   "def_en": "A witness set up to establish the truth of an event or a statement: \"by the mouth of two or three witnesses\", etc.",
+   "def_es": "Un testigo presentado para establecer la verdad de un hecho o de una declaración: «por boca de dos o tres testigos», etc.",
+   "def_sv": "Ett vittne som ställs upp för att styrka en händelses eller ett uttalandes sanning: ”på två eller tre vittnens ord” osv."
+  },
+  {
+   "id": "2",
+   "label": "証人（見たこと・知ったことを証言する者）",
+   "label_en": "witness (one who testifies to what he saw or knew)",
+   "label_es": "testigo (el que da testimonio de lo que vio o supo)",
+   "label_sv": "vittne (den som vittnar om vad han sett eller vetat)",
+   "def": "証人。見聞きした出来事（イエスの復活・業・苦難）の目撃者・証言者としての証人。",
+   "def_en": "A witness as eyewitness and testifier to events seen and heard (Jesus' resurrection, works, suffering).",
+   "def_es": "Un testigo como testigo ocular y declarante de hechos vistos y oídos (la resurrección de Jesús, sus obras, su sufrimiento).",
+   "def_sv": "Ett vittne som ögonvittne och berättare om det som setts och hörts (Jesu uppståndelse, gärningar, lidande)."
+  },
+  {
+   "id": "3",
+   "label": "殉教者（死に至るまで証言した者）",
+   "label_en": "martyr (one who bore witness unto death)",
+   "label_es": "mártir (el que dio testimonio hasta la muerte)",
+   "label_sv": "martyr (den som vittnade intill döden)",
+   "def": "殉教者。証言のゆえに殺された者。",
+   "def_en": "One who was killed because of their testimony.",
+   "def_es": "Quien fue muerto a causa de su testimonio.",
+   "def_sv": "Den som dödades på grund av sitt vittnesbörd."
+  },
+  {
+   "id": "4",
+   "label": "証人としての神（人）",
+   "label_en": "God (a person) as witness",
+   "label_es": "Dios (una persona) como testigo",
+   "label_sv": "Gud (en person) som vittne",
+   "def": "証人としての神。自分の言葉・思いが真実であることの証人として、神（や聞き手）を呼ぶ表現。",
+   "def_en": "An expression calling God (or the listeners) as witness that one's words and thoughts are true.",
+   "def_es": "Una expresión que llama a Dios (o a los oyentes) como testigo de que las propias palabras y pensamientos son verdaderos.",
+   "def_sv": "Ett uttryck som åkallar Gud (eller åhörarna) som vittne till att ens ord och tankar är sanna."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n41014063013": "1",
+  "n54005019013": "1",
+  "n54006012021": "1",
+  "n40018016016": "1",
+  "n44001008013": "2",
+  "n42024048003": "2",
+  "n44001022013": "2",
+  "n44026016018": "2",
+  "n44006013003": "1",
+  "n66011003005": "2",
+  "n58010028011": "1",
+  "n66002013026": "3",
+  "n60005001009": "2",
+  "n66001005006": "2",
+  "n66003014014": "2",
+  "n45001009001": "4",
+  "n50001008001": "4",
+  "n44022020008": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n41014063013": "cite:1",
+  "n54005019013": "cite:1",
+  "n54006012021": "cite:1",
+  "n40018016016": "cite:1",
+  "n44001008013": "cite:1",
+  "n42024048003": "cite:1",
+  "n44001022013": "cite:1",
+  "n44026016018": "cite:1",
+  "n44006013003": "cite:1",
+  "n66011003005": "cite:1",
+  "n58010028011": "cite:1",
+  "n66002013026": "cite:1",
+  "n60005001009": "cite:1",
+  "n66001005006": "cite:1",
+  "n66003014014": "cite:1",
+  "n45001009001": "cite:1",
+  "n50001008001": "cite:1",
+  "n44022020008": "cite:1"
+ },
+ "multi_assignments": {
+  "n55002002008": {
+   "senses": [
+    "1",
+    "2",
+    "4"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 2,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n47013001009": {
+   "senses": [
+    "1",
+    "2",
+    "4"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 2,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n40026065014": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n52002010002": {
+   "senses": [
+    "1",
+    "2",
+    "4"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 2,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n44013031017": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n44010039003": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n44007058009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n44005032004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n44002032011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n66017006016": {
+   "senses": [
+    "2",
+    "1",
+    "3",
+    "4"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 9,
+    "3": 2,
+    "4": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n58012001009": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "counts": {
+    "2": 2,
+    "4": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44010041006": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "counts": {
+    "2": 2,
+    "4": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n52002005015": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "counts": {
+    "2": 2,
+    "4": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42011048002": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n44003015015": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n44022015003": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n47001023003": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 5,
+   "current": "4",
+   "by": "multi-conflict"
+  }
+ }
+}

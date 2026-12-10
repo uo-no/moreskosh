@@ -1,0 +1,266 @@
+{
+ "lemma": "θυσία",
+ "lemmaId": "grc:G2378",
+ "strong": "G2378",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "いけにえ・供え物",
+   "label_en": "sacrifice / offering",
+   "label_es": "sacrificio / ofrenda",
+   "label_sv": "offer / offergåva",
+   "def": "いけにえ。動物などを神に献げる供え物、儀礼のいけにえ。",
+   "def_en": "An offering of an animal or other item given to God; a ritual sacrifice.",
+   "def_es": "Una ofrenda de un animal u otro objeto que se da a Dios; un sacrificio ritual.",
+   "def_sv": "En gåva av ett djur eller något annat som ges till Gud; ett rituellt offer."
+  },
+  {
+   "id": "2",
+   "label": "キリストの犠牲",
+   "label_en": "Christ's sacrifice",
+   "label_es": "el sacrificio de Cristo",
+   "label_sv": "Kristi offer",
+   "def": "キリストの犠牲。キリストが自らを献げた、ただ一度の犠牲。",
+   "def_en": "The one sacrifice that Christ made of himself.",
+   "def_es": "El único sacrificio que Cristo hizo de sí mismo.",
+   "def_sv": "Det enda offer som Kristus bar fram av sig själv."
+  },
+  {
+   "id": "3",
+   "label": "霊的ないけにえ",
+   "label_en": "spiritual sacrifice",
+   "label_es": "sacrificio espiritual",
+   "label_sv": "andligt offer",
+   "def": "霊的ないけにえ。信徒の生活・賛美・奉仕・施しなど、神に献げる霊的な供え物。",
+   "def_en": "A spiritual offering to God, such as believers' lives, praise, service, and almsgiving.",
+   "def_es": "Una ofrenda espiritual a Dios, como la vida, la alabanza, el servicio y la limosna de los creyentes.",
+   "def_sv": "En andlig offergåva till Gud, som de troendes liv, lovsång, tjänst och allmosor."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n58013015005": "3",
+  "n58010005007": "1",
+  "n45012001014": "3",
+  "n44007041009": "1",
+  "n42002024004": "1",
+  "n40009013010": "1",
+  "n40012007010": "1",
+  "n58007027015": "1",
+  "n58005001019": "1",
+  "n44007042022": "1",
+  "n58009009013": "1",
+  "n58013016010": "3",
+  "n58009026021": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n58013015005": "cite:1",
+  "n58010005007": "cite:1",
+  "n45012001014": "cite:1",
+  "n44007041009": "cite:1",
+  "n42002024004": "cite:1",
+  "n40009013010": "cite:1",
+  "n40012007010": "cite:1",
+  "n58007027015": "cite:1",
+  "n58005001019": "cite:1",
+  "n44007042022": "cite:1",
+  "n58009009013": "cite:1",
+  "n58013016010": "cite:1",
+  "n58009026021": "cite:1"
+ },
+ "multi_assignments": {
+  "n58011004003": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n58010012007": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n50004018015": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n60002005014": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n58010011014": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n58010008004": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n58008003010": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n46010018010": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n50002017007": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n58010001019": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n58010026016": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n41012033032": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42013001020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n58009023017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n49005002018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 4,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

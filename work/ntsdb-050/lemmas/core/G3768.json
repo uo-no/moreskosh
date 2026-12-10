@@ -1,0 +1,100 @@
+{
+ "lemma": "οὔπω",
+ "lemmaId": "grc:G3768",
+ "strong": "G3768",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "まだ〜ない（時が来ていない）",
+   "label_en": "not yet (the time has not come)",
+   "label_es": "todavía no (no ha llegado el tiempo)",
+   "label_sv": "ännu inte (tiden har inte kommit)",
+   "def": "まだ〜ない。まだ起こっていない、まだ来ていない、まだ実現していない。",
+   "def_en": "Has not yet happened, has not yet come, has not yet been realized.",
+   "def_es": "No ha sucedido todavía, no ha llegado todavía, no se ha realizado todavía.",
+   "def_sv": "Har ännu inte hänt, har ännu inte kommit, har ännu inte förverkligats."
+  },
+  {
+   "id": "2",
+   "label": "まだ〜しないのか（叱責）",
+   "label_en": "not yet (rebuke: do you still not…?)",
+   "label_es": "todavía no (reproche: ¿aún no…?)",
+   "label_sv": "ännu inte (tillrättavisning: förstår ni fortfarande inte…?)",
+   "def": "まだ〜しないのか。「まだ分からないのか」「まだ信仰がないのか」と、理解・信仰の欠如をとがめる。",
+   "def_en": "\"Do you still not understand?\", \"Do you still have no faith?\": rebukes the lack of understanding or faith.",
+   "def_es": "«¿Todavía no entendéis?», «¿Todavía no tenéis fe?»: reprende la falta de comprensión o de fe.",
+   "def_sv": "”Förstår ni fortfarande inte?”, ”Har ni fortfarande ingen tro?”: tillrättavisar brist på förståelse eller tro."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n66017012012": "1",
+  "n62003002007": "1",
+  "n58012004001": "1",
+  "n58002008019": "1",
+  "n46008002006": "1",
+  "n43011030001": "1",
+  "n43008057009": "1",
+  "n43007008017": "1",
+  "n43007006010": "1",
+  "n43006017016": "1",
+  "n43007030013": "1",
+  "n43008020017": "1",
+  "n66017010009": "1",
+  "n43003024001": "1",
+  "n43007039014": "1",
+  "n43020017007": "1",
+  "n46003002006": "1",
+  "n43002004011": "1",
+  "n41013007013": "1",
+  "n40024006015": "1",
+  "n40016009001": "2",
+  "n41008017011": "2",
+  "n41004040007": "2",
+  "n41011002022": "1",
+  "n42023053016": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n66017012012": "gloss",
+  "n62003002007": "gloss",
+  "n58012004001": "gloss",
+  "n58002008019": "gloss",
+  "n46008002006": "gloss",
+  "n43011030001": "gloss",
+  "n43008057009": "gloss",
+  "n43007008017": "gloss",
+  "n43007006010": "gloss",
+  "n43006017016": "gloss",
+  "n43007030013": "gloss",
+  "n43008020017": "gloss",
+  "n66017010009": "gloss",
+  "n43003024001": "gloss",
+  "n43007039014": "gloss",
+  "n43020017007": "gloss",
+  "n46003002006": "gloss",
+  "n43002004011": "cite:1",
+  "n41013007013": "cite:1",
+  "n40024006015": "cite:1",
+  "n40016009001": "cite:1",
+  "n41008017011": "cite:1",
+  "n41004040007": "cite:1",
+  "n41011002022": "cite:2",
+  "n42023053016": "cite:2"
+ },
+ "multi_assignments": {
+  "n41008021004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

@@ -1,0 +1,132 @@
+{
+ "lemma": "εὐθέως",
+ "lemmaId": "grc:G2112",
+ "strong": "G2112",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "すぐに・直ちに",
+   "label_en": "immediately / at once",
+   "label_es": "inmediatamente / en seguida",
+   "label_sv": "genast / omedelbart",
+   "def": "すぐに。直前の出来事・動作のあとに間を置かず、すぐに続くことを示す副詞。",
+   "def_en": "An adverb showing that something follows immediately, without a gap, after the preceding event or action.",
+   "def_es": "Adverbio que muestra que algo sigue inmediatamente, sin intervalo, al acontecimiento o acción anterior.",
+   "def_sv": "Adverb som visar att något följer omedelbart, utan mellanrum, på den föregående händelsen eller handlingen."
+  },
+  {
+   "id": "2",
+   "label": "まもなく・近いうちに",
+   "label_en": "soon / shortly",
+   "label_es": "pronto / en breve",
+   "label_sv": "snart / inom kort",
+   "def": "まもなく。近い将来に起こることを示す。",
+   "def_en": "Shows that something will happen in the near future.",
+   "def_es": "Muestra que algo sucederá en un futuro próximo.",
+   "def_sv": "Visar att något kommer att ske i en nära framtid."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40004020003": "1",
+  "n40004022003": "1",
+  "n40008003011": "1",
+  "n40013005013": "1",
+  "n40014022002": "1",
+  "n40014031001": "1",
+  "n40020034010": "1",
+  "n40024029001": "1",
+  "n40025015020": "1",
+  "n40026049002": "1",
+  "n40027048002": "1",
+  "n42005013011": "1",
+  "n42012036018": "1",
+  "n42012054012": "1",
+  "n42014005015": "1",
+  "n42021009016": "1",
+  "n43006021009": "1",
+  "n43018027006": "1",
+  "n44009018002": "1",
+  "n44009020002": "1",
+  "n44009034016": "1",
+  "n44012010028": "1",
+  "n44016010006": "1",
+  "n44017010004": "1",
+  "n44017014001": "1",
+  "n44021030021": "1",
+  "n44022029001": "1",
+  "n48001016013": "1",
+  "n59001024007": "1",
+  "n66004002001": "1",
+  "n42017007017": "1",
+  "n43005009002": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40004020003": "cite:3",
+  "n40004022003": "cite:3",
+  "n40008003011": "cite:3",
+  "n40013005013": "cite:3",
+  "n40014022002": "cite:3",
+  "n40014031001": "cite:3",
+  "n40020034010": "cite:3",
+  "n40024029001": "cite:3",
+  "n40025015020": "cite:3",
+  "n40026049002": "cite:3",
+  "n40027048002": "cite:3",
+  "n42005013011": "cite:3",
+  "n42012036018": "cite:3",
+  "n42012054012": "cite:3",
+  "n42014005015": "cite:3",
+  "n42021009016": "cite:3",
+  "n43006021009": "cite:3",
+  "n43018027006": "cite:3",
+  "n44009018002": "cite:3",
+  "n44009020002": "cite:3",
+  "n44009034016": "cite:3",
+  "n44012010028": "cite:3",
+  "n44016010006": "cite:3",
+  "n44017010004": "cite:3",
+  "n44017014001": "cite:3",
+  "n44021030021": "cite:3",
+  "n44022029001": "cite:3",
+  "n48001016013": "cite:3",
+  "n59001024007": "cite:3",
+  "n66004002001": "cite:3",
+  "n42017007017": "gloss",
+  "n43005009002": "gloss"
+ },
+ "multi_assignments": {
+  "n40021002011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  },
+  "n40026074012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  },
+  "n64001014003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln",
+   "division": 4,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

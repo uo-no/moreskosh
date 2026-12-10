@@ -1,0 +1,151 @@
+{
+ "lemma": "γαμέω",
+ "lemmaId": "grc:G1060",
+ "strong": "G1060",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "結婚する",
+   "label_en": "to marry",
+   "label_es": "casarse",
+   "label_sv": "att gifta sig",
+   "def": "結婚する。男が妻をめとる、女が嫁ぐ、夫婦となる。",
+   "def_en": "For a man to take a wife, for a woman to be given in marriage, to become husband and wife.",
+   "def_es": "Que un hombre tome mujer, que una mujer sea dada en matrimonio, hacerse marido y mujer.",
+   "def_sv": "Att en man tar hustru, att en kvinna ges i äktenskap, att bli man och hustru."
+  },
+  {
+   "id": "2",
+   "label": "離縁のあとで別の相手と結婚する",
+   "label_en": "to remarry after divorce",
+   "label_es": "volver a casarse tras el divorcio",
+   "label_sv": "att gifta om sig efter skilsmässa",
+   "def": "離縁のあとで別の相手と結婚する。離縁した者・離縁された者と結婚する、離縁して別の者と結婚する、という文脈。",
+   "def_en": "In contexts of marrying a divorced person, or of divorcing and marrying another.",
+   "def_es": "En contextos de casarse con una persona divorciada, o de divorciarse y casarse con otra.",
+   "def_sv": "I sammanhang där man gifter sig med en frånskild, eller skiljer sig och gifter sig med en annan."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40019009015": "2",
+  "n41010011011": "2",
+  "n41010012008": "2",
+  "n40019010017": "1",
+  "n40022030006": "1",
+  "n41012025007": "1",
+  "n42020034011": "1",
+  "n42020035015": "1",
+  "n46007009005": "1",
+  "n46007009009": "1",
+  "n46007028004": "1",
+  "n46007036022": "1",
+  "n54005011010": "1",
+  "n54005014004": "1",
+  "n41006017024": "1",
+  "n42014020005": "1",
+  "n46007039019": "1",
+  "n42017027003": "1",
+  "n54004003002": "1",
+  "n46007028009": "1",
+  "n46007033003": "1",
+  "n46007034026": "1",
+  "n46007010003": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40019009015": "cite:1",
+  "n41010011011": "cite:1",
+  "n41010012008": "cite:1",
+  "n40019010017": "cite:2",
+  "n40022030006": "cite:2",
+  "n41012025007": "cite:2",
+  "n42020034011": "cite:2",
+  "n42020035015": "cite:2",
+  "n46007009005": "cite:2",
+  "n46007009009": "cite:2",
+  "n46007028004": "cite:2",
+  "n46007036022": "cite:2",
+  "n54005011010": "cite:2",
+  "n54005014004": "cite:2",
+  "n41006017024": "cite:2",
+  "n42014020005": "cite:2",
+  "n46007039019": "cite:2",
+  "n42017027003": "cite:1",
+  "n54004003002": "gloss",
+  "n46007028009": "multi",
+  "n46007033003": "multi",
+  "n46007034026": "multi",
+  "n46007010003": "multi"
+ },
+ "multi_assignments": {
+  "n40019009021": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n40022025010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n40024038014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n42016018008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n42016018016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n40005032022": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 5,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "lemma": "ἐκεῖθεν",
+ "lemmaId": "grc:G1564",
+ "strong": "G1564",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "そこから",
+   "label_en": "from there",
+   "label_es": "de allí",
+   "label_sv": "därifrån",
+   "def": "そこから。その場所から離れて。移動の出発点。",
+   "def_en": "Away from that place. The starting point of a movement.",
+   "def_es": "Lejos de aquel lugar. El punto de partida de un movimiento.",
+   "def_sv": "Bort från den platsen. Utgångspunkten för en rörelse."
+  },
+  {
+   "id": "2",
+   "label": "あちら側（向こう側）",
+   "label_en": "the other side (one of two sides)",
+   "label_es": "el otro lado (uno de los dos lados)",
+   "label_sv": "andra sidan (en av två sidor)",
+   "def": "あちら側。ἐντεῦθεν καὶ ἐκεῖθεν（こちら側とあちら側）の形で、向こう側を指す。",
+   "def_en": "In the form ἐντεῦθεν καὶ ἐκεῖθεν (\"on this side and on that\"), one of the two sides.",
+   "def_es": "En la forma ἐντεῦθεν καὶ ἐκεῖθεν («a este lado y a aquel»), uno de los dos lados.",
+   "def_sv": "I formen ἐντεῦθεν καὶ ἐκεῖθεν (”på denna sida och på den”), en av de två sidorna."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40004021003": "1",
+  "n40009009005": "1",
+  "n40009027003": "1",
+  "n40011001013": "1",
+  "n40012009003": "1",
+  "n40012015006": "1",
+  "n40013053011": "1",
+  "n40014013006": "1",
+  "n40015021003": "1",
+  "n40015029003": "1",
+  "n40019015007": "1",
+  "n41006001003": "1",
+  "n41006010014": "1",
+  "n41006011012": "1",
+  "n41007024001": "1",
+  "n41010001002": "1",
+  "n42009004010": "1",
+  "n42016026022": "1",
+  "n43004043007": "1",
+  "n43011054012": "1",
+  "n44013004012": "1",
+  "n44027012013": "1",
+  "n40005026007": "1",
+  "n42012059006": "1",
+  "n44018007003": "1",
+  "n44020013011": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40004021003": "cite:2",
+  "n40009009005": "cite:2",
+  "n40009027003": "cite:2",
+  "n40011001013": "cite:2",
+  "n40012009003": "cite:2",
+  "n40012015006": "cite:2",
+  "n40013053011": "cite:2",
+  "n40014013006": "cite:2",
+  "n40015021003": "cite:2",
+  "n40015029003": "cite:2",
+  "n40019015007": "cite:2",
+  "n41006001003": "cite:2",
+  "n41006010014": "cite:2",
+  "n41006011012": "cite:2",
+  "n41007024001": "cite:2",
+  "n41010001002": "cite:2",
+  "n42009004010": "cite:2",
+  "n42016026022": "cite:2",
+  "n43004043007": "cite:2",
+  "n43011054012": "cite:2",
+  "n44013004012": "cite:2",
+  "n44027012013": "cite:2",
+  "n40005026007": "ln",
+  "n42012059006": "ln",
+  "n44018007003": "ln",
+  "n44020013011": "ln"
+ },
+ "multi_assignments": {
+  "n66022002011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

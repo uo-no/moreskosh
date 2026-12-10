@@ -1,0 +1,184 @@
+{
+ "lemma": "πλήν",
+ "lemmaId": "grc:G4133",
+ "strong": "G4133",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "ただし・しかし",
+   "label_en": "but / however",
+   "label_es": "pero / sin embargo",
+   "label_sv": "men / dock",
+   "def": "ただし。前の話を受けて、話題を転じたり、補足したり、留保をつけたりする接続詞的な副詞。",
+   "def_en": "A conjunctive adverb that takes up what was said before and shifts the topic, adds to it, or qualifies it.",
+   "def_es": "Adverbio conjuntivo que retoma lo dicho antes y cambia de tema, añade o matiza.",
+   "def_sv": "Konjunktionellt adverb som tar upp det som sagts förut och byter ämne, lägger till eller gör förbehåll."
+  },
+  {
+   "id": "2",
+   "label": "〜のほかには・〜を除いて",
+   "label_en": "except / apart from",
+   "label_es": "excepto / aparte de",
+   "label_sv": "utom / förutom",
+   "def": "〜のほかには。除外を示す（前置詞的）。",
+   "def_en": "Marks exclusion (prepositional).",
+   "def_es": "Marca exclusión (preposicional).",
+   "def_sv": "Markerar undantag (prepositionellt)."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40011022001": "1",
+  "n40011024001": "1",
+  "n40018007012": "1",
+  "n40026064007": "1",
+  "n42006024001": "1",
+  "n42006035001": "1",
+  "n42010014001": "1",
+  "n42011041001": "1",
+  "n42012031001": "1",
+  "n42019027001": "1",
+  "n42022021001": "1",
+  "n42023028014": "1",
+  "n40026039022": "1",
+  "n42010011016": "1",
+  "n41012032018": "2",
+  "n43008010008": "2",
+  "n44020023001": "1",
+  "n44008001032": "2",
+  "n49005033001": "1",
+  "n50003016001": "1",
+  "n66002025001": "1",
+  "n46011011001": "1",
+  "n50004014001": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40011022001": "cite:4",
+  "n40011024001": "cite:4",
+  "n40018007012": "cite:4",
+  "n40026064007": "cite:4",
+  "n42006024001": "cite:4",
+  "n42006035001": "cite:4",
+  "n42010014001": "cite:4",
+  "n42011041001": "cite:4",
+  "n42012031001": "cite:4",
+  "n42019027001": "cite:4",
+  "n42022021001": "cite:4",
+  "n42023028014": "cite:4",
+  "n40026039022": "gloss",
+  "n42010011016": "gloss",
+  "n41012032018": "cite:1",
+  "n43008010008": "cite:1",
+  "n44020023001": "cite:1",
+  "n44008001032": "cite:1",
+  "n49005033001": "cite:1",
+  "n50003016001": "cite:1",
+  "n66002025001": "cite:1",
+  "n46011011001": "multi",
+  "n50004014001": "multi"
+ },
+ "multi_assignments": {
+  "n42010020001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 16,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n42013033001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 16,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n42018008010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 16,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n42022042011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 16,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n44015028014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 16,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n42017001014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 22,
+    "2": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n42022022011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 22,
+    "2": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n44027022014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:4",
+   "division": 4,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n50001018003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 4,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

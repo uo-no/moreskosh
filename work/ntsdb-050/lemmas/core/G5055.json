@@ -1,0 +1,261 @@
+{
+ "lemma": "τελέω",
+ "lemmaId": "grc:G5055",
+ "strong": "G5055",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "終える・成し遂げる",
+   "label_en": "to finish / complete",
+   "label_es": "terminar / completar",
+   "label_sv": "att fullborda / avsluta",
+   "def": "話・務め・走路などを終える、完了する。",
+   "def_en": "To finish and complete a speech, a task, a course, and the like.",
+   "def_es": "Terminar y completar un discurso, una tarea, una carrera y semejantes.",
+   "def_sv": "Avsluta och fullborda ett tal, en uppgift, ett lopp och liknande."
+  },
+  {
+   "id": "2",
+   "label": "成就する（預言・定め）",
+   "label_en": "to be fulfilled (prophecy / decree)",
+   "label_es": "cumplirse (profecía / decreto)",
+   "label_sv": "att uppfyllas (profetia / beslut)",
+   "def": "預言・定められたことが成就する、実現する。",
+   "def_en": "A prophecy or what has been ordained is fulfilled and realized.",
+   "def_es": "Una profecía o lo ordenado se cumple y se realiza.",
+   "def_sv": "En profetia eller det som förordnats uppfylls och förverkligas."
+  },
+  {
+   "id": "3",
+   "label": "果たす・納める（行う）",
+   "label_en": "to carry out / pay (do)",
+   "label_es": "llevar a cabo / pagar (hacer)",
+   "label_sv": "att utföra / betala (göra)",
+   "def": "果たす。律法を実行する、税を納める、欲を満たす、義務を果たす。",
+   "def_en": "To carry out the law, pay a tax, satisfy a desire, discharge an obligation.",
+   "def_es": "Cumplir la ley, pagar un impuesto, satisfacer un deseo, saldar una obligación.",
+   "def_sv": "Utföra lagen, betala en skatt, tillfredsställa ett begär, fullgöra en skyldighet."
+  },
+  {
+   "id": "4",
+   "label": "満ちる（期間が終わる）",
+   "label_en": "to be completed (a period ends)",
+   "label_es": "completarse (termina un período)",
+   "label_sv": "att fullbordas (en tid tar slut)",
+   "def": "千年などの定められた期間が満ちる。",
+   "def_en": "A fixed period such as a thousand years is completed.",
+   "def_es": "Un período fijado, como mil años, se completa.",
+   "def_sv": "En fastställd period som tusen år fullbordas."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n43019030009": "1",
+  "n43019028009": "1",
+  "n40010023019": "1",
+  "n40017024019": "3",
+  "n45013006006": "3",
+  "n42012050010": "1",
+  "n55004007007": "1",
+  "n40007028004": "1",
+  "n40011001004": "1",
+  "n40013053004": "1",
+  "n40019001004": "1",
+  "n40026001004": "1",
+  "n47012009014": "1",
+  "n66015008024": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n43019030009": "cite:1",
+  "n43019028009": "cite:1",
+  "n40010023019": "cite:1",
+  "n40017024019": "cite:2",
+  "n45013006006": "cite:2",
+  "n42012050010": "cite:1",
+  "n55004007007": "ln-sense",
+  "n40007028004": "ln-sense",
+  "n40011001004": "ln-sense",
+  "n40013053004": "ln-sense",
+  "n40019001004": "ln-sense",
+  "n40026001004": "ln-sense",
+  "n47012009014": "ln-sense",
+  "n66015008024": "ln-sense"
+ },
+ "multi_assignments": {
+  "n66015001021": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 16,
+    "3": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n66020007003": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 16,
+    "3": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n66020003020": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 16,
+    "3": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n66020005008": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 16,
+    "3": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n66011007003": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "3": 4,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n42002039003": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "3": 4,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n44013029003": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "3": 4,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n45002027009": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "3": 4,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n48005016010": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "3": 4,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n59002008004": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "3": 4,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n42018031013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 9,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n42022037009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66017017025": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66010007014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

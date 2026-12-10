@@ -1,0 +1,302 @@
+{
+ "lemma": "ἐπιτίθημι",
+ "lemmaId": "grc:G2007",
+ "strong": "G2007",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "置く・載せる（上に）",
+   "label_en": "to place (on) / lay on",
+   "label_es": "poner (sobre) / imponer",
+   "label_sv": "att lägga (på) / lägga på",
+   "def": "物を何かの上に置く・載せる。ἐπέθηκαν ἐπ᾽ αὐτῶν τὰ ἱμάτια、ἐπιτίθησιν ἐπὶ τοὺς ὤμους、στέφανον ἐπέθηκαν、πηλὸν ἐπέθηκεν など。",
+   "def_en": "To place or lay an object on something: ἐπέθηκαν ἐπ᾽ αὐτῶν τὰ ἱμάτια, ἐπιτίθησιν ἐπὶ τοὺς ὤμους, στέφανον ἐπέθηκαν, πηλὸν ἐπέθηκεν, etc.",
+   "def_es": "Poner o colocar un objeto sobre algo: ἐπέθηκαν ἐπ᾽ αὐτῶν τὰ ἱμάτια, ἐπιτίθησιν ἐπὶ τοὺς ὤμους, στέφανον ἐπέθηκαν, πηλὸν ἐπέθηκεν, etc.",
+   "def_sv": "Lägga eller placera ett föremål på något: ἐπέθηκαν ἐπ᾽ αὐτῶν τὰ ἱμάτια, ἐπιτίθησιν ἐπὶ τοὺς ὤμους, στέφανον ἐπέθηκαν, πηλὸν ἐπέθηκεν osv."
+  },
+  {
+   "id": "2",
+   "label": "手を置く",
+   "label_en": "to lay on hands",
+   "label_es": "imponer las manos",
+   "label_sv": "att lägga händerna på",
+   "def": "手を置く。ἐπιτίθημι τὰς χεῖρας の形で、癒し・祝福・任命・聖霊の授与のために手を置く。",
+   "def_en": "In the form ἐπιτίθημι τὰς χεῖρας, to lay hands on someone for healing, blessing, appointment, or giving the Holy Spirit.",
+   "def_es": "En la forma ἐπιτίθημι τὰς χεῖρας, imponer las manos a alguien para sanar, bendecir, designar o dar el Espíritu Santo.",
+   "def_sv": "I formen ἐπιτίθημι τὰς χεῖρας, lägga händerna på någon för att bota, välsigna, utse eller ge den helige Ande."
+  },
+  {
+   "id": "3",
+   "label": "負わせる・加える（重荷・打撃・災いを）",
+   "label_en": "to lay on / inflict (burden / blow / harm)",
+   "label_es": "imponer / infligir (carga / golpe / daño)",
+   "label_sv": "att lägga på / tillfoga (börda / slag / skada)",
+   "def": "相手に重荷・負担・打撃・災いを負わせる。ζυγὸν／βάρος ἐπιτιθέναι、πληγὰς ἐπιτιθέναι、τὸν σταυρὸν ἐπέθηκαν、ἐπιθήσει ὁ θεὸς τὰς πληγάς。",
+   "def_en": "To lay a burden, load, blow, or calamity on another: ζυγὸν／βάρος ἐπιτιθέναι, πληγὰς ἐπιτιθέναι, τὸν σταυρὸν ἐπέθηκαν, ἐπιθήσει ὁ θεὸς τὰς πληγάς.",
+   "def_es": "Echar sobre otro una carga, un peso, un golpe o una calamidad: ζυγὸν／βάρος ἐπιτιθέναι, πληγὰς ἐπιτιθέναι, τὸν σταυρὸν ἐπέθηκαν, ἐπιθήσει ὁ θεὸς τὰς πληγάς.",
+   "def_sv": "Lägga en börda, en last, ett slag eller en olycka på en annan: ζυγὸν／βάρος ἐπιτιθέναι, πληγὰς ἐπιτιθέναι, τὸν σταυρὸν ἐπέθηκαν, ἐπιθήσει ὁ θεὸς τὰς πληγάς."
+  },
+  {
+   "id": "4",
+   "label": "付け加える",
+   "label_en": "to add",
+   "label_es": "añadir",
+   "label_sv": "att lägga till",
+   "def": "付け加える。書物に何かを付け加える（黙22:18）。",
+   "def_en": "To add something to a book (REV 22:18).",
+   "def_es": "Añadir algo a un libro (REV 22:18).",
+   "def_sv": "Lägga till något i en bok (UPP 22:18)."
+  },
+  {
+   "id": "5",
+   "label": "名を付ける",
+   "label_en": "to give a name",
+   "label_es": "poner nombre",
+   "label_sv": "att ge ett namn",
+   "def": "名を付ける。ἐπέθηκεν ὄνομα の形で、人に名を与える（ペトロ、ボアネルゲス）。",
+   "def_en": "In the form ἐπέθηκεν ὄνομα, to give a person a name (Peter, Boanerges).",
+   "def_es": "En la forma ἐπέθηκεν ὄνομα, dar un nombre a una persona (Pedro, Boanerges).",
+   "def_sv": "I formen ἐπέθηκεν ὄνομα, ge en människa ett namn (Petrus, Boanerges)."
+  },
+  {
+   "id": "6",
+   "label": "襲いかかる・危害を加える（中動）",
+   "label_en": "to attack / do harm (middle)",
+   "label_es": "atacar / hacer daño (voz media)",
+   "label_sv": "att anfalla / skada (medium)",
+   "def": "襲いかかる。中動で、人に対して攻撃をしかける。οὐδεὶς ἐπιθήσεταί σοι τοῦ κακῶσαί σε。",
+   "def_en": "In the middle voice, to launch an attack against a person: οὐδεὶς ἐπιθήσεταί σοι τοῦ κακῶσαί σε.",
+   "def_es": "En voz media, lanzar un ataque contra una persona: οὐδεὶς ἐπιθήσεταί σοι τοῦ κακῶσαί σε.",
+   "def_sv": "I medium, gå till angrepp mot en person: οὐδεὶς ἐπιθήσεταί σοι τοῦ κακῶσαί σε."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n54005022004": "2",
+  "n41005023014": "2",
+  "n41007032011": "2",
+  "n44013003006": "2",
+  "n44028008019": "2",
+  "n40019015002": "2",
+  "n44016023003": "3",
+  "n44018010008": "6",
+  "n44028003009": "1",
+  "n44028010009": "1",
+  "n44008017002": "2",
+  "n41008025003": "2",
+  "n40019013008": "2",
+  "n44008019010": "2",
+  "n40009018020": "2",
+  "n44009017010": "2",
+  "n43019002008": "1",
+  "n40027037002": "1",
+  "n40021007008": "1",
+  "n40027029006": "1",
+  "n42010030022": "3",
+  "n42004040022": "2",
+  "n41006005012": "2",
+  "n41003016006": "5",
+  "n41003017013": "5",
+  "n66022018018": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n54005022004": "cite:1",
+  "n41005023014": "cite:1",
+  "n41007032011": "cite:1",
+  "n44013003006": "cite:1",
+  "n44028008019": "cite:1",
+  "n40019015002": "cite:1",
+  "n44016023003": "cite:1",
+  "n44018010008": "cite:1",
+  "n44028003009": "gloss",
+  "n44028010009": "cite:1",
+  "n44008017002": "cite:1",
+  "n41008025003": "cite:1",
+  "n40019013008": "cite:1",
+  "n44008019010": "cite:1",
+  "n40009018020": "cite:1",
+  "n44009017010": "gloss",
+  "n43019002008": "cite:1",
+  "n40027037002": "gloss",
+  "n40021007008": "cite:1",
+  "n40027029006": "cite:1",
+  "n42010030022": "cite:1",
+  "n42004040022": "cite:1",
+  "n41006005012": "cite:1",
+  "n41003016006": "cite:1",
+  "n41003017013": "cite:1",
+  "n66022018018": "gloss"
+ },
+ "multi_assignments": {
+  "n44019006002": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 13,
+    "1": 4
+   },
+   "by": "multi"
+  },
+  "n44006006008": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 13,
+    "1": 4
+   },
+   "by": "multi"
+  },
+  "n42013013002": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 13,
+    "1": 4
+   },
+   "by": "multi"
+  },
+  "n42023026012": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 13,
+    "1": 4
+   },
+   "by": "multi"
+  },
+  "n44009012010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 13,
+    "1": 4
+   },
+   "by": "multi"
+  },
+  "n41008023018": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 13,
+    "1": 4
+   },
+   "by": "multi"
+  },
+  "n66022018015": {
+   "senses": [
+    "2",
+    "1",
+    "3",
+    "5",
+    "6"
+   ],
+   "counts": {
+    "2": 14,
+    "3": 3,
+    "6": 1,
+    "1": 6,
+    "5": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n44015010007": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 3,
+    "2": 1,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n44015028011": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 3,
+    "2": 1,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n41016018014": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 3,
+    "2": 1,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n40023004006": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 3,
+    "2": 1,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n43009015015": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 3,
+    "2": 1,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42015005003": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 3,
+    "2": 1,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 2
+  }
+ }
+}

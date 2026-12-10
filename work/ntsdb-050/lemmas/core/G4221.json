@@ -1,0 +1,202 @@
+{
+ "lemma": "ποτήριον",
+ "lemmaId": "grc:G4221",
+ "strong": "G4221",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "杯・コップ",
+   "label_en": "cup",
+   "label_es": "copa",
+   "label_sv": "bägare",
+   "def": "杯。飲み物を飲む器、またその器に入った飲み物。",
+   "def_en": "A vessel for drinking, and the drink contained in it.",
+   "def_es": "Un recipiente para beber, y la bebida que contiene.",
+   "def_sv": "Ett kärl att dricka ur, och drycken i det."
+  },
+  {
+   "id": "2",
+   "label": "聖餐の杯（主の杯）",
+   "label_en": "the cup of communion (the Lord's cup)",
+   "label_es": "la copa de la comunión (la copa del Señor)",
+   "label_sv": "nattvardens bägare (Herrens bägare)",
+   "def": "聖餐の杯。主の晩餐・聖餐で用いられる杯、また異教の食卓の杯との対比。",
+   "def_en": "The cup used at the Lord's Supper (communion), also in contrast with the cup of a pagan table.",
+   "def_es": "La copa usada en la Cena del Señor (la comunión), también en contraste con la copa de una mesa pagana.",
+   "def_sv": "Bägaren som används vid Herrens måltid (nattvarden), också i kontrast till bägaren vid ett hedniskt bord."
+  },
+  {
+   "id": "3",
+   "label": "運命の杯（苦難・神の怒り）",
+   "label_en": "cup of destiny (suffering / God's wrath)",
+   "label_es": "copa del destino (sufrimiento / ira de Dios)",
+   "label_sv": "ödesbägare (lidande / Guds vrede)",
+   "def": "運命の杯。飲むべき苦難・運命、神の怒りの杯の比喩。",
+   "def_en": "A figure for the suffering or destiny one must drink, and for the cup of God's wrath.",
+   "def_es": "Imagen del sufrimiento o destino que se ha de beber, y de la copa de la ira de Dios.",
+   "def_sv": "Bild av det lidande eller öde man ska dricka, och av Guds vredes bägare."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n66017004018": "1",
+  "n42022020003": "2",
+  "n41009041006": "1",
+  "n40010042009": "1",
+  "n40020022013": "3",
+  "n40020023005": "3",
+  "n41010038013": "3",
+  "n41010039012": "3",
+  "n43018011014": "3",
+  "n66016019027": "3",
+  "n40023025012": "1",
+  "n40023026008": "1",
+  "n42011039014": "1",
+  "n41007004017": "1",
+  "n41014036011": "3",
+  "n42022042008": "3",
+  "n42022020011": "2",
+  "n46010016002": "2",
+  "n46011025011": "2",
+  "n66014010016": "3",
+  "n40026039020": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n66017004018": "cite:1",
+  "n42022020003": "cite:1",
+  "n41009041006": "cite:1",
+  "n40010042009": "cite:1",
+  "n40020022013": "cite:3",
+  "n40020023005": "cite:3",
+  "n41010038013": "cite:3",
+  "n41010039012": "cite:3",
+  "n43018011014": "cite:3",
+  "n66016019027": "cite:3",
+  "n40023025012": "cite:3",
+  "n40023026008": "cite:3",
+  "n42011039014": "cite:3",
+  "n41007004017": "cite:1",
+  "n41014036011": "cite:1",
+  "n42022042008": "cite:1",
+  "n42022020011": "cite:1",
+  "n46010016002": "cite:1",
+  "n46011025011": "cite:1",
+  "n66014010016": "cite:1",
+  "n40026039020": "ln"
+ },
+ "multi_assignments": {
+  "n46011027010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n46011026010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n46011025004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n46010021007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n46010021003": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n41014023003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n42022017003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n40026027003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 2
+   },
+   "by": "multi"
+  },
+  "n66018006017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4
+   },
+   "by": "multi"
+  },
+  "n46011028014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:3",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

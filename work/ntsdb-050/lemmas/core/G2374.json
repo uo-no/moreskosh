@@ -1,0 +1,226 @@
+{
+ "lemma": "θύρα",
+ "lemmaId": "grc:G2374",
+ "strong": "G2374",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "戸・扉・出入り口",
+   "label_en": "door / gate / entrance",
+   "label_es": "puerta / entrada",
+   "label_sv": "dörr / port / ingång",
+   "def": "戸。家・部屋・牢・墓・神殿などの戸や出入り口。ἡ θύρα κέκλεισται、κρούειν τὴν θύραν、λίθον τῇ θύρᾳ τοῦ μνημείου、αἱ θύραι τῆς φυλακῆς など。",
+   "def_en": "The doorway or door of a house, room, prison, tomb, temple, and so on: ἡ θύρα κέκλεισται, κρούειν τὴν θύραν, λίθον τῇ θύρᾳ τοῦ μνημείου, αἱ θύραι τῆς φυλακῆς, etc.",
+   "def_es": "La puerta o entrada de una casa, aposento, cárcel, sepulcro, templo, etc.: ἡ θύρα κέκλεισται, κρούειν τὴν θύραν, λίθον τῇ θύρᾳ τοῦ μνημείου, αἱ θύραι τῆς φυλακῆς, etc.",
+   "def_sv": "Dörren eller ingången till ett hus, ett rum, ett fängelse, en grav, ett tempel osv.: ἡ θύρα κέκλεισται, κρούειν τὴν θύραν, λίθον τῇ θύρᾳ τοῦ μνημείου, αἱ θύραι τῆς φυλακῆς osv."
+  },
+  {
+   "id": "2",
+   "label": "門・戸口（入るための）（比喩）",
+   "label_en": "gate / doorway (figurative: entry)",
+   "label_es": "puerta / entrada (figurado: acceso)",
+   "label_sv": "port / dörröppning (bildligt: ingång)",
+   "def": "（入るための）門。羊の囲いの戸口（ヨハ10章）や狭い戸口（ルカ13:24）のように、入る道。ἐγώ εἰμι ἡ θύρα、διὰ τῆς στενῆς θύρας。",
+   "def_en": "Refers to the way in, as the door of the sheepfold (JHN 10) and the narrow door (LUK 13:24): ἐγώ εἰμι ἡ θύρα, διὰ τῆς στενῆς θύρας.",
+   "def_es": "Se refiere al acceso, como la puerta del redil (JHN 10) y la puerta estrecha (LUK 13:24): ἐγώ εἰμι ἡ θύρα, διὰ τῆς στενῆς θύρας.",
+   "def_sv": "Syftar på vägen in, som fårfållans dörr (JHN 10) och den trånga porten (LUK 13:24): ἐγώ εἰμι ἡ θύρα, διὰ τῆς στενῆς θύρας."
+  },
+  {
+   "id": "3",
+   "label": "ἐπὶ θύραις（すぐ近くに）",
+   "label_en": "ἐπὶ θύραις (right at the door)",
+   "label_es": "ἐπὶ θύραις (a las puertas)",
+   "label_sv": "ἐπὶ θύραις (alldeles intill dörren)",
+   "def": "ἐγγύς ἐστιν ἐπὶ θύραις、ὁ κριτὴς πρὸ τῶν θυρῶν ἕστηκεν の形で、出来事や時がすぐ近くに迫っていることを述べる。",
+   "def_en": "In the forms ἐγγύς ἐστιν ἐπὶ θύραις and ὁ κριτὴς πρὸ τῶν θυρῶν ἕστηκεν, says that something is close at hand.",
+   "def_es": "En las formas ἐγγύς ἐστιν ἐπὶ θύραις y ὁ κριτὴς πρὸ τῶν θυρῶν ἕστηκεν, dice que algo está cercano.",
+   "def_sv": "I formerna ἐγγύς ἐστιν ἐπὶ θύραις och ὁ κριτὴς πρὸ τῶν θυρῶν ἕστηκεν säger det att något är nära förestående."
+  },
+  {
+   "id": "4",
+   "label": "開かれた機会（福音のための）",
+   "label_en": "open door (opportunity for the gospel)",
+   "label_es": "puerta abierta (oportunidad para el evangelio)",
+   "label_sv": "öppen dörr (tillfälle för evangeliet)",
+   "def": "（福音のための）開かれた機会。θύραν ἀνοίγειν の形で、宣教・言葉の働きの機会が開かれる。θύρα μοι ἀνέῳγεν μεγάλη、ἤνοιξεν τοῖς ἔθνεσιν θύραν πίστεως など。",
+   "def_en": "In the form θύραν ἀνοίγειν, an opportunity for preaching and the work of the word is opened: θύρα μοι ἀνέῳγεν μεγάλη, ἤνοιξεν τοῖς ἔθνεσιν θύραν πίστεως, etc.",
+   "def_es": "En la forma θύραν ἀνοίγειν, se abre una oportunidad para la predicación y la obra de la palabra: θύρα μοι ἀνέῳγεν μεγάλη, ἤνοιξεν τοῖς ἔθνεσιν θύραν πίστεως, etc.",
+   "def_sv": "I formen θύραν ἀνοίγειν öppnas ett tillfälle för förkunnelse och ordets verk: θύρα μοι ἀνέῳγεν μεγάλη, ἤνοιξεν τοῖς ἔθνεσιν θύραν πίστεως osv."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n42011007011": "1",
+  "n40025010020": "1",
+  "n66004001006": "1",
+  "n42013024006": "2",
+  "n44012006025": "1",
+  "n66003008009": "4",
+  "n40006006013": "1",
+  "n42013025018": "1",
+  "n44014027019": "4",
+  "n51004003011": "4",
+  "n44012013005": "1",
+  "n44021030024": "1",
+  "n44016026016": "1",
+  "n44016027010": "1",
+  "n44005019008": "1",
+  "n44003002017": "1",
+  "n44005009024": "1",
+  "n43020019012": "1",
+  "n43020026019": "1",
+  "n44005023016": "1",
+  "n59005009014": "3",
+  "n43010001010": "2",
+  "n43010002006": "2",
+  "n43018016007": "1",
+  "n40024033013": "3",
+  "n41013029013": "3",
+  "n41002002011": "1",
+  "n41001033009": "1",
+  "n41011004008": "1",
+  "n41016003012": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n42011007011": "cite:2",
+  "n40025010020": "cite:2",
+  "n66004001006": "cite:2",
+  "n42013024006": "cite:1",
+  "n44012006025": "cite:1",
+  "n66003008009": "cite:1",
+  "n40006006013": "cite:1",
+  "n42013025018": "cite:1",
+  "n44014027019": "cite:1",
+  "n51004003011": "cite:1",
+  "n44012013005": "cite:1",
+  "n44021030024": "cite:1",
+  "n44016026016": "cite:1",
+  "n44016027010": "cite:1",
+  "n44005019008": "cite:1",
+  "n44003002017": "cite:1",
+  "n44005009024": "cite:1",
+  "n43020019012": "cite:2",
+  "n43020026019": "cite:2",
+  "n44005023016": "cite:1",
+  "n59005009014": "cite:1",
+  "n43010001010": "cite:1",
+  "n43010002006": "cite:1",
+  "n43018016007": "cite:1",
+  "n40024033013": "cite:2",
+  "n41013029013": "cite:2",
+  "n41002002011": "cite:1",
+  "n41001033009": "cite:1",
+  "n41011004008": "multi",
+  "n41016003012": "multi"
+ },
+ "multi_assignments": {
+  "n47002012012": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 1,
+    "4": 1
+   },
+   "by": "multi"
+  },
+  "n42013025010": {
+   "senses": [
+    "1",
+    "2",
+    "4"
+   ],
+   "counts": {
+    "1": 12,
+    "2": 1,
+    "4": 1
+   },
+   "by": "multi"
+  },
+  "n66003020005": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 1,
+    "4": 1
+   },
+   "by": "multi"
+  },
+  "n66003020017": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 1,
+    "4": 1
+   },
+   "by": "multi"
+  },
+  "n43010007015": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 14
+  },
+  "n43010009004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 14
+  },
+  "n40027060019": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 14
+  },
+  "n41015046024": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 14
+  },
+  "n46016009001": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 3,
+   "current": "4",
+   "by": "multi-conflict"
+  }
+ }
+}

@@ -1,0 +1,603 @@
+{
+ "lemma": "ἁμαρτωλός",
+ "lemmaId": "grc:G268",
+ "strong": "G268",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "罪人と呼ばれる者（社会的・宗教的な呼称）",
+   "label_en": "one called a \"sinner\" (social / religious label)",
+   "label_es": "el llamado «pecador» (etiqueta social / religiosa)",
+   "label_sv": "den som kallas »syndare» (social / religiös beteckning)",
+   "def": "罪人と呼ばれる者。τελῶναι と並べられ、あるいは周囲の人々から「罪人」と名指しされる者。イエスが交わりを持つこと、または一部の者の評価として語られる。",
+   "def_en": "One named a \"sinner\" by those around, often listed with τελῶναι; said of those with whom Jesus keeps company, or as the judgment of some.",
+   "def_es": "El llamado «pecador» por quienes lo rodean, a menudo junto a τελῶναι; se dice de aquellos con quienes Jesús se relaciona, o como juicio de algunos.",
+   "def_sv": "Den som av omgivningen kallas ”syndare”, ofta tillsammans med τελῶναι; sagt om dem som Jesus umgås med, eller som somligas omdöme.",
+   "note": "マタ9:10-11、マタ11:19、マコ2:15-16、ルカ5:30、ルカ7:34・37・39、ルカ15:1-2、ルカ19:7、ヨハ9:16・24-25。"
+  },
+  {
+   "id": "2",
+   "label": "罪人（神の前における者）",
+   "label_en": "sinner (before God)",
+   "label_es": "pecador (ante Dios)",
+   "label_sv": "syndare (inför Gud)",
+   "def": "神に対して罪を負う者としての「罪人」。義人（δίκαιοι）と対比され、あるいは人間一般・不敬虔な者として語られる。",
+   "def_en": "A \"sinner\" as one who bears guilt before God; contrasted with the righteous (δίκαιοι), or used of people in general or of the ungodly.",
+   "def_es": "El «pecador» como quien carga con culpa ante Dios; en contraste con los justos (δίκαιοι), o dicho de los seres humanos en general o de los impíos.",
+   "def_sv": "”Syndaren” som den som bär skuld inför Gud; i kontrast till de rättfärdiga (δίκαιοι), eller sagt om människor i allmänhet eller om de ogudaktiga.",
+   "note": "マタ9:13、ルカ5:8、ルカ15:7、ルカ18:13、ロマ3:7、ロマ5:8・19、テモ一1:9・15、ヘブ7:26、ヤコ4:8、ペテ一4:18。"
+  },
+  {
+   "id": "3",
+   "label": "異邦人（ユダヤ人から見た「罪人」）",
+   "label_en": "Gentile (a \"sinner\" from a Jewish viewpoint)",
+   "label_es": "gentil (un «pecador» desde la perspectiva judía)",
+   "label_sv": "hedning (en »syndare» ur judiskt perspektiv)",
+   "def": "異邦人。ガラ2:15 で ἐξ ἐθνῶν と対にされ、ユダヤ人から見た異邦人の呼称として述べられる。",
+   "def_en": "In GAL 2:15, paired with ἐξ ἐθνῶν: a name for Gentiles from the Jewish point of view.",
+   "def_es": "En GAL 2:15, emparejado con ἐξ ἐθνῶν: nombre de los gentiles desde el punto de vista judío.",
+   "def_sv": "I GAL 2:15, parat med ἐξ ἐθνῶν: beteckning på hedningarna ur judiskt perspektiv.",
+   "note": "ガラ2:15。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {},
+ "unresolved": [],
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n40009011015": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n40011019019": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n40026045026": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n41002016011": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n41002016023": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n42005030020": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n42007034019": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n43009031003": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n45005008012": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n58007026013": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n58012003008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n42006034014": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n54001009014": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n59004008009": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n40009010013": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41002015013": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42006032014": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42006033013": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42006034013": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42013002010": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42015001010": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n48002015008": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n48002017010": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n65001015027": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n40009013017": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41002017023": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42005032006": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42015002012": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n54001015015": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41008038017": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42005008015": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42007037009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42007039027": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43009024023": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43009025005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n45003007020": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n60004018010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42015007012": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42015010013": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42018013026": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42019007008": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42024007012": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43009016024": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n45007013025": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n59005020005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n41014041027": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n45005019009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 12,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  }
+ }
+}

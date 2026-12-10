@@ -1,0 +1,147 @@
+{
+ "lemma": "μυστήριον",
+ "lemmaId": "grc:G3466",
+ "strong": "G3466",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "奥義（神の隠された計画）",
+   "label_en": "mystery (God's hidden plan)",
+   "label_es": "misterio (el plan oculto de Dios)",
+   "label_sv": "hemlighet (Guds dolda plan)",
+   "def": "奥義。隠されていて、今示された神の計画・救いの真理。",
+   "def_en": "God's plan and saving truth that was hidden and has now been revealed.",
+   "def_es": "El plan de Dios y la verdad salvadora que estuvo oculta y ahora ha sido revelada.",
+   "def_sv": "Guds plan och frälsande sanning som var dold och nu har uppenbarats."
+  },
+  {
+   "id": "2",
+   "label": "象徴の秘められた意味",
+   "label_en": "hidden meaning of a symbol",
+   "label_es": "significado oculto de un símbolo",
+   "label_sv": "symbolens dolda betydelse",
+   "def": "象徴の秘められた意味。幻の象徴の隠された意味、名に込められた秘密。",
+   "def_en": "The hidden meaning of a symbol in a vision, or a secret contained in a name.",
+   "def_es": "El significado oculto de un símbolo en una visión, o un secreto contenido en un nombre.",
+   "def_sv": "Den dolda betydelsen hos en symbol i en syn, eller en hemlighet som ryms i ett namn."
+  },
+  {
+   "id": "3",
+   "label": "御霊による奥義・秘義",
+   "label_en": "mystery given by the Spirit",
+   "label_es": "misterio dado por el Espíritu",
+   "label_sv": "hemlighet given av Anden",
+   "def": "御霊による奥義。御霊によって語られる、人には悟れない事柄。",
+   "def_en": "Matters spoken by the Spirit that people cannot grasp.",
+   "def_es": "Asuntos que habla el Espíritu y que las personas no pueden comprender.",
+   "def_sv": "Ting som Anden talar och som människor inte kan fatta."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40013011011": "1",
+  "n42008010008": "1",
+  "n41004011006": "1",
+  "n45011025008": "1",
+  "n46002007006": "1",
+  "n49003004011": "1",
+  "n49005032002": "1",
+  "n49003003006": "1",
+  "n51001027012": "1",
+  "n49003009008": "1",
+  "n51002002020": "1",
+  "n49001009004": "1",
+  "n49006019017": "1",
+  "n51001026002": "1",
+  "n51004003016": "1",
+  "n54003009003": "1",
+  "n46015051002": "1",
+  "n46004001010": "1",
+  "n66010007016": "1",
+  "n54003016008": "1",
+  "n53002007003": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40013011011": "cite:2",
+  "n42008010008": "cite:2",
+  "n41004011006": "cite:1",
+  "n45011025008": "cite:1",
+  "n46002007006": "cite:1",
+  "n49003004011": "cite:1",
+  "n49005032002": "cite:1",
+  "n49003003006": "cite:1",
+  "n51001027012": "cite:1",
+  "n49003009008": "cite:1",
+  "n51002002020": "cite:1",
+  "n49001009004": "ln-sense",
+  "n49006019017": "ln-sense",
+  "n51001026002": "ln-sense",
+  "n51004003016": "ln-sense",
+  "n54003009003": "ln-sense",
+  "n46015051002": "ln-sense",
+  "n46004001010": "ln-sense",
+  "n66010007016": "ln-sense",
+  "n54003016008": "ln-sense",
+  "n53002007003": "ln-sense"
+ },
+ "multi_assignments": {
+  "n66017007013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n46013002008": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n46014002016": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n66017005008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66001020002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "lemma": "προφητεύω",
+ "lemmaId": "grc:G4395",
+ "strong": "G4395",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "預言する",
+   "label_en": "to prophesy",
+   "label_es": "profetizar",
+   "label_sv": "att profetera",
+   "def": "預言する。神の霊感によって神のことばを語る、告げる。",
+   "def_en": "To speak or declare God's word through the inspiration of God.",
+   "def_es": "Hablar o declarar la palabra de Dios por inspiración de Dios.",
+   "def_sv": "Tala eller förkunna Guds ord genom Guds ingivelse."
+  },
+  {
+   "id": "2",
+   "label": "言い当てる（嘲りの要求）",
+   "label_en": "to say who it was (a mocking demand)",
+   "label_es": "decir quién fue (exigencia burlona)",
+   "label_sv": "att säga vem det var (ett hånfullt krav)",
+   "def": "言い当てる。「預言してみろ」と、打った者を言い当てるよう嘲って求める。",
+   "def_en": "To mockingly demand, \"Prophesy!\", asking the person to say who struck them.",
+   "def_es": "Exigir burlonamente: «¡Profetiza!», pidiendo a la persona que diga quién la golpeó.",
+   "def_sv": "Hånfullt kräva: ”Profetera!”, och be personen säga vem som slog henne."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n66011003008": "1",
+  "n66010011007": "1",
+  "n46014031006": "1",
+  "n46014024004": "1",
+  "n46014005010": "1",
+  "n44002018022": "1",
+  "n46013009008": "1",
+  "n46014001011": "1",
+  "n44002017019": "1",
+  "n40007022014": "1",
+  "n46014039006": "1",
+  "n43011051013": "1",
+  "n42001067010": "1",
+  "n41007006006": "1",
+  "n40015007003": "1",
+  "n44019006018": "1",
+  "n40011013010": "1",
+  "n65001014001": "1",
+  "n44021009007": "1",
+  "n60001010014": "1",
+  "n46011004005": "1",
+  "n46011005006": "1",
+  "n46014003003": "1",
+  "n46014004008": "1",
+  "n46014005014": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n66011003008": "cite:1",
+  "n66010011007": "cite:1",
+  "n46014031006": "gloss",
+  "n46014024004": "gloss",
+  "n46014005010": "gloss",
+  "n44002018022": "gloss",
+  "n46013009008": "gloss",
+  "n46014001011": "gloss",
+  "n44002017019": "cite:1",
+  "n40007022014": "cite:2",
+  "n46014039006": "cite:2",
+  "n43011051013": "cite:1",
+  "n42001067010": "cite:1",
+  "n41007006006": "cite:1",
+  "n40015007003": "cite:1",
+  "n44019006018": "cite:1",
+  "n40011013010": "cite:1",
+  "n65001014001": "ln-sense",
+  "n44021009007": "ln-sense",
+  "n60001010014": "ln-sense",
+  "n46011004005": "ln-sense",
+  "n46011005006": "ln-sense",
+  "n46014003003": "ln-sense",
+  "n46014004008": "ln-sense",
+  "n46014005014": "ln-sense"
+ },
+ "multi_assignments": {
+  "n42022064006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n40026068002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n41014065017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

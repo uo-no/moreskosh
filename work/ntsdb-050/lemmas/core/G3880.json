@@ -1,0 +1,215 @@
+{
+ "lemma": "παραλαμβάνω",
+ "lemmaId": "grc:G3880",
+ "strong": "G3880",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "連れて行く・伴う",
+   "label_en": "to take along / accompany",
+   "label_es": "llevar consigo / acompañar",
+   "label_sv": "att ta med sig / följa med",
+   "def": "連れて行く。人を自分のもとへ、あるいは自分に伴って連れて行く。同行させる・連れ出す・拘束して引き取る場合を含む。受動で「連れて行かれる」ともなる。",
+   "def_en": "To take a person to oneself or along with oneself. Includes having someone accompany, taking them out, and taking them into custody. In the passive, \"to be taken along\".",
+   "def_es": "Tomar a una persona consigo o llevarla consigo. Incluye hacer que alguien acompañe, sacarlo, y tomarlo bajo custodia. En pasivo, «ser llevado».",
+   "def_sv": "Ta en person till sig eller med sig. Inbegriper att låta någon följa med, ta ut honom, och ta honom i förvar. I passiv, ”bli bortförd”.",
+   "note": "マタ2:13、マタ4:5、マタ17:1、マコ5:40、ルカ9:28、使16:33、ヨハ14:3、ヨハ19:16。"
+  },
+  {
+   "id": "2",
+   "label": "迎え入れる",
+   "label_en": "to take in / receive",
+   "label_es": "acoger / recibir",
+   "label_sv": "att ta emot / välkomna",
+   "def": "迎え入れる。人を自分のもとに受け入れる・引き取る。",
+   "def_en": "To receive and take in a person to oneself.",
+   "def_es": "Recibir y acoger a una persona consigo.",
+   "def_sv": "Ta emot och ta in en person hos sig.",
+   "note": "マタ1:20（παραλαβεῖν Μαρίαν τὴν γυναῖκά σου）、マタ1:24、ヨハ1:11。"
+  },
+  {
+   "id": "3",
+   "label": "受け取る（伝えられたものを）",
+   "label_en": "to receive (what was handed down)",
+   "label_es": "recibir (lo transmitido)",
+   "label_sv": "att ta emot (det som förts vidare)",
+   "def": "受け取る。教え・伝承・務め・国など、他から手渡されたものを受け取る。παραδίδωμι（伝える）と対になる。",
+   "def_en": "To receive what has been handed on by another: teaching, tradition, a ministry, a kingdom. Paired with παραδίδωμι (to hand on).",
+   "def_es": "Recibir lo que ha sido transmitido por otro: enseñanza, tradición, ministerio, reino. Se empareja con παραδίδωμι (transmitir).",
+   "def_sv": "Ta emot det som har förts vidare av en annan: lära, tradition, tjänst, rike. Parat med παραδίδωμι (föra vidare).",
+   "note": "マコ7:4、コリ一11:23、コリ一15:1・3、ガラ1:9・12、コロ2:6、テサ一2:13、テサ二3:6、ヘブ12:28。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n43014003011": "1",
+  "n40001020018": "2",
+  "n40002013014": "1",
+  "n40002020003": "1",
+  "n40018016005": "1",
+  "n43019016008": "1",
+  "n40004005002": "1",
+  "n40004008002": "1",
+  "n41014033002": "1",
+  "n40002014004": "1",
+  "n40002021004": "1",
+  "n40012045004": "1",
+  "n40020017007": "1",
+  "n40024040008": "1",
+  "n40024041007": "1",
+  "n42017034013": "1",
+  "n42017035009": "1",
+  "n42009028011": "1",
+  "n41004036005": "1",
+  "n51002006003": "3",
+  "n48001009013": "3",
+  "n41007004014": "3",
+  "n43001011010": "2",
+  "n44015039012": "1",
+  "n44021024002": "1",
+  "n48001012006": "3",
+  "n51004017008": "3",
+  "n58012028004": "3",
+  "n41005040008": "1",
+  "n40017001005": "1",
+  "n41009002005": "1",
+  "n44023018004": "1",
+  "n44021032003": "1",
+  "n42009010010": "1",
+  "n44016033002": "1",
+  "n40026037002": "1",
+  "n40027027006": "1",
+  "n44021026004": "1",
+  "n52004001013": "3",
+  "n50004009005": "3",
+  "n46015003008": "3",
+  "n42011026004": "1",
+  "n52002013011": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n43014003011": "cite:1",
+  "n40001020018": "cite:1",
+  "n40002013014": "cite:2",
+  "n40002020003": "cite:2",
+  "n40018016005": "cite:2",
+  "n43019016008": "cite:1",
+  "n40004005002": "cite:2",
+  "n40004008002": "cite:2",
+  "n41014033002": "cite:1",
+  "n40002014004": "cite:2",
+  "n40002021004": "cite:2",
+  "n40012045004": "cite:1",
+  "n40020017007": "cite:1",
+  "n40024040008": "cite:3",
+  "n40024041007": "cite:3",
+  "n42017034013": "cite:3",
+  "n42017035009": "cite:3",
+  "n42009028011": "cite:1",
+  "n41004036005": "cite:1",
+  "n51002006003": "cite:1",
+  "n48001009013": "cite:1",
+  "n41007004014": "cite:1",
+  "n43001011010": "cite:1",
+  "n44015039012": "cite:1",
+  "n44021024002": "gloss",
+  "n48001012006": "cite:1",
+  "n51004017008": "cite:1",
+  "n58012028004": "cite:1",
+  "n41005040008": "ln-sense",
+  "n40017001005": "ln-sense",
+  "n41009002005": "ln-sense",
+  "n44023018004": "ln-sense",
+  "n44021032003": "ln-sense",
+  "n42009010010": "ln-sense",
+  "n44016033002": "ln-sense",
+  "n40026037002": "ln-sense",
+  "n40027027006": "ln-sense",
+  "n44021026004": "ln-sense",
+  "n52004001013": "ln-sense",
+  "n50004009005": "ln-sense",
+  "n46015003008": "ln-sense",
+  "n42011026004": "ln-sense",
+  "n52002013011": "ln-sense"
+ },
+ "multi_assignments": {
+  "n40001024016": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n41010032022": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 31,
+    "2": 2,
+    "3": 10
+   },
+   "by": "multi-lemma"
+  },
+  "n42018031001": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 31,
+    "2": 2,
+    "3": 10
+   },
+   "by": "multi-lemma"
+  },
+  "n46011023003": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 31,
+    "2": 2,
+    "3": 10
+   },
+   "by": "multi-lemma"
+  },
+  "n46015001012": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 31,
+    "2": 2,
+    "3": 10
+   },
+   "by": "multi-lemma"
+  },
+  "n53003006025": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 31,
+    "2": 2,
+    "3": 10
+   },
+   "by": "multi-lemma"
+  }
+ }
+}

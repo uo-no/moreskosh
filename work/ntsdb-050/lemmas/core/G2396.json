@@ -1,0 +1,393 @@
+{
+ "lemma": "ἴδε",
+ "lemmaId": "grc:G2396",
+ "strong": "G2396",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "見よ（指し示す）",
+   "label_en": "behold (pointing)",
+   "label_es": "he aquí (señalando)",
+   "label_sv": "se (pekande)",
+   "def": "見よ。目の前の人・ものに注意を向けさせて、指し示す。",
+   "def_en": "Directs attention to a person or thing in front of one, pointing it out.",
+   "def_es": "Dirige la atención hacia una persona o cosa que se tiene delante, señalándola.",
+   "def_sv": "Riktar uppmärksamheten mot en person eller sak framför en och pekar ut den."
+  },
+  {
+   "id": "2",
+   "label": "ほら・ご覧（注意を促す）",
+   "label_en": "look / see here (calling attention)",
+   "label_es": "mira / ve aquí (llamando la atención)",
+   "label_sv": "se / titta här (väcker uppmärksamhet)",
+   "def": "ほら。相手の注意を引いて、これから述べることや驚きを強調する。",
+   "def_en": "Draws the listener's attention and stresses what is about to be said, or one's surprise.",
+   "def_es": "Atrae la atención del oyente y subraya lo que está por decirse, o la propia sorpresa.",
+   "def_sv": "Väcker åhörarens uppmärksamhet och betonar det som ska sägas, eller ens förvåning."
+  }
+ ],
+ "idioms": [],
+ "assignments": {},
+ "unresolved": [],
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n45011022001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n40025020018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n40025022014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n40025025011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41015004011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41016006017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43005014013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43011036005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n40026065015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41003034009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41015035007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43001029011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43001047013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43003026020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43011003009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43019014014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43019026016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43019027005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41002024006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41011021008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41013001014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41013021007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41013021011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43001036007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43007026002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43012019012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43016029005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43018021010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43019004010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n48005002001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 19,
+    "2": 10
+   },
+   "by": "multi-div",
+   "division": 5
+  }
+ }
+}

@@ -1,0 +1,296 @@
+{
+ "lemma": "διακονία",
+ "lemmaId": "grc:G1248",
+ "strong": "G1248",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "奉仕・務め（職務としての奉仕）",
+   "label_en": "service / ministry (service as an office)",
+   "label_es": "servicio / ministerio (servicio como oficio)",
+   "label_sv": "tjänst / ämbete (tjänst som uppdrag)",
+   "def": "奉仕。神・主から与えられた務め、教会での奉仕、福音・言葉の働き、霊的な賜物としての奉仕。",
+   "def_en": "A service given by God or the Lord: service in the church, the work of the gospel and of the word, service as a spiritual gift.",
+   "def_es": "Un servicio dado por Dios o por el Señor: servicio en la iglesia, la obra del evangelio y de la palabra, servicio como don espiritual.",
+   "def_sv": "En tjänst given av Gud eller Herren: tjänst i församlingen, evangeliets och ordets verk, tjänst som andlig gåva."
+  },
+  {
+   "id": "2",
+   "label": "給仕・日々の世話",
+   "label_en": "serving / daily care",
+   "label_es": "servicio / atención diaria",
+   "label_sv": "uppassning / dagligt omsorgsarbete",
+   "def": "給仕。食事の世話や日々の配給など、身近な世話・給仕。",
+   "def_en": "Close care and serving, such as caring for meals and daily distribution.",
+   "def_es": "Atención y servicio cercanos, como el cuidado de las comidas y de la distribución diaria.",
+   "def_sv": "Närstående omsorg och uppassning, som skötsel av måltider och den dagliga utdelningen."
+  },
+  {
+   "id": "3",
+   "label": "援助・救援金の奉仕",
+   "label_en": "aid / service of relief funds",
+   "label_es": "ayuda / servicio de la colecta",
+   "label_sv": "hjälp / tjänst med understödsinsamlingen",
+   "def": "エルサレムの聖徒たちへの援助、献金を届ける奉仕。",
+   "def_en": "Aid for the saints in Jerusalem; the service of bringing the collection.",
+   "def_es": "Ayuda a los santos de Jerusalén; el servicio de llevar la colecta.",
+   "def_sv": "Hjälp till de heliga i Jerusalem; tjänsten att föra fram insamlingen."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n42010040007": "2",
+  "n44001017011": "1",
+  "n44001025005": "1",
+  "n44021019017": "1",
+  "n44020024016": "1",
+  "n45011013015": "1",
+  "n47004001005": "1",
+  "n47005018017": "1",
+  "n51004017006": "1",
+  "n55004005011": "1",
+  "n47011008009": "1",
+  "n58001014007": "1",
+  "n49004012008": "1",
+  "n66002019013": "1",
+  "n45012007005": "1",
+  "n46012005003": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n42010040007": "cite:1",
+  "n44001017011": "cite:2",
+  "n44001025005": "cite:2",
+  "n44021019017": "cite:2",
+  "n44020024016": "cite:2",
+  "n45011013015": "cite:2",
+  "n47004001005": "cite:2",
+  "n47005018017": "cite:2",
+  "n51004017006": "cite:2",
+  "n55004005011": "cite:2",
+  "n47011008009": "cite:1",
+  "n58001014007": "cite:1",
+  "n49004012008": "cite:1",
+  "n66002019013": "cite:1",
+  "n45012007005": "ln-sense",
+  "n46012005003": "ln-sense"
+ },
+ "multi_assignments": {
+  "n44006001020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 16
+   },
+   "by": "multi-lemma"
+  },
+  "n44006004007": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47003009004": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n45012007002": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46016015016": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n54001012017": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n45015031011": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47003007004": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47003008005": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47006003010": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47003009012": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47009001005": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47009013005": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47009012003": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n55004011016": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44011029011": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44012025010": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 10,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47008004012": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 6,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
+}

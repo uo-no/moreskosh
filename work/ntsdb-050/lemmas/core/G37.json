@@ -1,0 +1,160 @@
+{
+ "lemma": "ἁγιάζω",
+ "lemmaId": "grc:G37",
+ "strong": "G37",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "聖別する・聖なるものとする",
+   "label_en": "to set apart / consecrate",
+   "label_es": "apartar / consagrar",
+   "label_sv": "att avskilja / viga",
+   "def": "聖別する。神のために取り分ける、献げる、儀礼的に清くする、聖なるものと定める。",
+   "def_en": "To set apart for God, dedicate, make ritually clean, or declare holy.",
+   "def_es": "Apartar para Dios, dedicar, hacer ritualmente limpio o declarar santo.",
+   "def_sv": "Avskilja åt Gud, viga, göra rituellt ren eller förklara helig."
+  },
+  {
+   "id": "2",
+   "label": "聖なるものとして崇める",
+   "label_en": "to hallow / honor as holy",
+   "label_es": "santificar / honrar como santo",
+   "label_sv": "att hålla helig / hedra som helig",
+   "def": "神の名を聖なるものとして崇める、尊ぶ。",
+   "def_en": "To honor and revere God's name as holy.",
+   "def_es": "Honrar y reverenciar el nombre de Dios como santo.",
+   "def_sv": "Hedra och vörda Guds namn som heligt."
+  },
+  {
+   "id": "3",
+   "label": "聖なる者とする（聖化）",
+   "label_en": "to make holy (sanctification)",
+   "label_es": "hacer santo (santificación)",
+   "label_sv": "att göra helig (helgelse)",
+   "def": "聖なる者とする。信徒を罪から分かち、聖なる者とする、聖なる者とされている状態。",
+   "def_en": "To separate believers from sin and make them holy; the state of having been made holy.",
+   "def_es": "Separar a los creyentes del pecado y hacerlos santos; el estado de quien ha sido hecho santo.",
+   "def_sv": "Skilja de troende från synden och göra dem heliga; tillståndet hos den som gjorts helig."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40006009011": "2",
+  "n42011002008": "2",
+  "n58002011007": "3",
+  "n40023017014": "1",
+  "n40023019011": "1",
+  "n43010036004": "1",
+  "n43017017001": "3",
+  "n52005023007": "3",
+  "n58013012005": "3",
+  "n43017019011": "3",
+  "n58010010004": "3",
+  "n44020032023": "3",
+  "n46001002005": "3",
+  "n58009013014": "1",
+  "n49005026003": "3",
+  "n55002021012": "1",
+  "n58002011004": "3",
+  "n60003015005": "2",
+  "n66022011019": "3",
+  "n44026018027": "3",
+  "n46006011008": "3",
+  "n58010014009": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40006009011": "cite:2",
+  "n42011002008": "cite:2",
+  "n58002011007": "cite:1",
+  "n40023017014": "cite:1",
+  "n40023019011": "cite:1",
+  "n43010036004": "cite:1",
+  "n43017017001": "cite:2",
+  "n52005023007": "cite:2",
+  "n58013012005": "cite:2",
+  "n43017019011": "cite:2",
+  "n58010010004": "cite:2",
+  "n44020032023": "cite:1",
+  "n46001002005": "cite:1",
+  "n58009013014": "cite:1",
+  "n49005026003": "cite:1",
+  "n55002021012": "gloss",
+  "n58002011004": "cite:1",
+  "n60003015005": "gloss",
+  "n66022011019": "cite:1",
+  "n44026018027": "ln",
+  "n46006011008": "ln",
+  "n58010014009": "ln"
+ },
+ "multi_assignments": {
+  "n46007014001": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 3,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n46007014011": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 3,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n54004005001": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 3,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n58010029021": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 4,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n43017019005": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "rule_sense": "3",
+   "rule_by": "cite:2",
+   "division": 9,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n45015016023": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "rule_sense": "3",
+   "rule_by": "cite:2",
+   "division": 9,
+   "current": "1",
+   "by": "multi-conflict"
+  }
+ }
+}

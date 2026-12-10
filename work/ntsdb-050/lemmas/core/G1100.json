@@ -1,0 +1,530 @@
+{
+ "lemma": "γλῶσσα",
+ "lemmaId": "grc:G1100",
+ "strong": "G1100",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "舌（身体の器官）",
+   "label_en": "tongue (bodily organ)",
+   "label_es": "lengua (órgano del cuerpo)",
+   "label_sv": "tunga (kroppsorgan)",
+   "def": "口の中にある身体器官としての舌。",
+   "def_en": "The tongue as a bodily organ in the mouth.",
+   "def_es": "La lengua como órgano del cuerpo dentro de la boca.",
+   "def_sv": "Tungan som kroppsorgan i munnen.",
+   "note": "マコ7:33、マコ7:35、ルカ16:24、黙16:10。"
+  },
+  {
+   "id": "2",
+   "label": "舌（発話・言葉の器官として）",
+   "label_en": "tongue (organ of speech)",
+   "label_es": "lengua (órgano del habla)",
+   "label_sv": "tunga (talorgan)",
+   "def": "話す・語る・告白する・欺く働きを担う器官としての舌。発話そのものを舌で言い表す用法。",
+   "def_en": "The tongue as the seat of speaking, declaring, confessing, or deceiving; speech itself expressed by the tongue.",
+   "def_es": "La lengua como sede del hablar, declarar, confesar o engañar; el habla misma expresada por la lengua.",
+   "def_sv": "Tungan som säte för att tala, förkunna, bekänna eller bedra; själva talet uttryckt genom tungan.",
+   "note": "ルカ1:64、使2:26、ロマ3:13、ロマ14:11（πᾶσα γλῶσσα ἐξομολογήσεται）、ピリ2:11、ヤコ1:26、ヤコ3:5-8、ペテ一3:10、ヨハ一3:18。"
+  },
+  {
+   "id": "3",
+   "label": "言語・言語を持つ民族",
+   "label_en": "language / people with a language",
+   "label_es": "idioma / pueblo con una lengua",
+   "label_sv": "språk / folk med ett språk",
+   "def": "人々が用いる言語、またそれによって区別される民族の呼称。φυλή・λαός・ἔθνος と並べて列挙される。",
+   "def_en": "The language people use, and the name of a people distinguished by it; listed with φυλή, λαός, ἔθνος.",
+   "def_es": "El idioma que usa un pueblo, y el nombre de un pueblo distinguido por él; se enumera junto con φυλή, λαός, ἔθνος.",
+   "def_sv": "Det språk som ett folk använder, och namnet på ett folk som särskiljs genom det; uppräknas tillsammans med φυλή, λαός, ἔθνος.",
+   "note": "黙5:9、黙7:9、黙10:11、黙11:9、黙13:7、黙14:6、黙17:15。使2:11（ταῖς ἡμετέραις γλώσσαις）。"
+  },
+  {
+   "id": "4",
+   "label": "異言（γλώσσαις λαλεῖν）",
+   "label_en": "tongues (γλώσσαις λαλεῖν)",
+   "label_es": "lenguas (γλώσσαις λαλεῖν)",
+   "label_sv": "tungor (γλώσσαις λαλεῖν)",
+   "def": "異言。λαλεῖν／προσεύχεσθαι と結びつき、1コリ12-14章などで霊の賜物として語られる発話。ἑρμηνεία と対になる。",
+   "def_en": "Linked with λαλεῖν／προσεύχεσθαι, speech spoken of as a gift of the Spirit in 1CO 12–14 and elsewhere; paired with ἑρμηνεία.",
+   "def_es": "Unida a λαλεῖν／προσεύχεσθαι, habla que se menciona como don del Espíritu en 1CO 12–14 y otros pasajes; se empareja con ἑρμηνεία.",
+   "def_sv": "Knutet till λαλεῖν／προσεύχεσθαι, tal som nämns som Andens gåva i 1KO 12–14 m.fl.; parat med ἑρμηνεία.",
+   "note": "マコ16:17、使10:46、使19:6、コリ一12:10・28・30、コリ一13:1、コリ一14:2-39。"
+  },
+  {
+   "id": "5",
+   "label": "炎のような舌",
+   "label_en": "tongues like fire",
+   "label_es": "lenguas como de fuego",
+   "label_sv": "tungor som av eld",
+   "def": "炎のような舌。聖霊降臨の場面で、火のように分かれて現れた舌の形をしたもの。",
+   "def_en": "In the Pentecost scene, tongue-shaped things that appeared divided like fire.",
+   "def_es": "En la escena de Pentecostés, cosas con forma de lengua que aparecieron repartidas como de fuego.",
+   "def_sv": "I pingstscenen, tungformade ting som visade sig fördelade som av eld.",
+   "note": "使2:3。"
+  }
+ ],
+ "idioms": [
+  {
+   "form": "γλώσσαις λαλεῖν",
+   "gloss": "異言で語る（定型表現）",
+   "refs": [
+    "MRK 16:17",
+    "ACT 10:46",
+    "ACT 19:6",
+    "1CO 12:30",
+    "1CO 14:5",
+    "1CO 14:6",
+    "1CO 14:18",
+    "1CO 14:23",
+    "1CO 14:39"
+   ]
+  }
+ ],
+ "assignments": {
+  "n44010046005": "4",
+  "n44019006016": "4",
+  "n44002011013": "3",
+  "n44002004010": "3",
+  "n44002003005": "5",
+  "n66005009030": "3",
+  "n66007009021": "3",
+  "n66013007022": "3",
+  "n66014006025": "3",
+  "n46012030008": "4",
+  "n41016017013": "4",
+  "n46012028024": "4",
+  "n46014002004": "4",
+  "n66010011013": "3",
+  "n66011009009": "3",
+  "n66017015019": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n44010046005": "cite:1",
+  "n44019006016": "cite:1",
+  "n44002011013": "cite:1",
+  "n44002004010": "cite:1",
+  "n44002003005": "cite:1",
+  "n66005009030": "cite:1",
+  "n66007009021": "cite:1",
+  "n66013007022": "gloss",
+  "n66014006025": "gloss",
+  "n46012030008": "ln",
+  "n41016017013": "ln",
+  "n46012028024": "ln",
+  "n46014002004": "ln",
+  "n66010011013": "ln-sense",
+  "n66011009009": "ln-sense",
+  "n66017015019": "ln-sense"
+ },
+ "multi_assignments": {
+  "n42016024023": {
+   "senses": [
+    "3",
+    "4",
+    "5"
+   ],
+   "counts": {
+    "4": 6,
+    "3": 23,
+    "5": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n59003008003": {
+   "senses": [
+    "3",
+    "4",
+    "5"
+   ],
+   "counts": {
+    "4": 6,
+    "3": 23,
+    "5": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n45014011014": {
+   "senses": [
+    "3",
+    "4",
+    "5"
+   ],
+   "counts": {
+    "4": 6,
+    "3": 23,
+    "5": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n50002011003": {
+   "senses": [
+    "3",
+    "4",
+    "5"
+   ],
+   "counts": {
+    "4": 6,
+    "3": 23,
+    "5": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46012010011": {
+   "senses": [
+    "3",
+    "4",
+    "5"
+   ],
+   "counts": {
+    "4": 6,
+    "3": 23,
+    "5": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46012010014": {
+   "senses": [
+    "3",
+    "4",
+    "5"
+   ],
+   "counts": {
+    "4": 6,
+    "3": 23,
+    "5": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46013008010": {
+   "senses": [
+    "3",
+    "4",
+    "5"
+   ],
+   "counts": {
+    "4": 6,
+    "3": 23,
+    "5": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n59003005004": {
+   "senses": [
+    "3",
+    "4",
+    "5"
+   ],
+   "counts": {
+    "4": 6,
+    "3": 23,
+    "5": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n59003006003": {
+   "senses": [
+    "3",
+    "4",
+    "5"
+   ],
+   "counts": {
+    "4": 6,
+    "3": 23,
+    "5": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n59003006010": {
+   "senses": [
+    "3",
+    "4",
+    "5"
+   ],
+   "counts": {
+    "4": 6,
+    "3": 23,
+    "5": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n62003018007": {
+   "senses": [
+    "3",
+    "4",
+    "5"
+   ],
+   "counts": {
+    "4": 6,
+    "3": 23,
+    "5": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n41007033021": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n41007035011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42001064009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n44002026010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n45003013007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n59001026008": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n60003010012": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n66016010022": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n46014009006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n46013001003": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "cite:1",
+   "division": 4,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46014039012": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46014023013": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46014005018": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46014005006": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46014018007": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46014006008": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46014004003": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46014013004": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46014014004": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46014019019": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46014027002": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46014022003": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n46014026014": {
+   "senses": [
+    "3",
+    "4"
+   ],
+   "rule_sense": "3",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  }
+ }
+}

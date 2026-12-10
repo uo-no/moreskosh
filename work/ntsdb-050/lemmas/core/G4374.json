@@ -1,0 +1,203 @@
+{
+ "lemma": "προσφέρω",
+ "lemmaId": "grc:G4374",
+ "strong": "G4374",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "連れて来る・差し出す（人を）",
+   "label_en": "to bring / present (a person)",
+   "label_es": "traer / presentar (una persona)",
+   "label_sv": "att föra fram / frambära (en person)",
+   "def": "連れて来る。病人・子ども・被告などの人を、人のもとへ連れて来る・差し出す。",
+   "def_en": "To bring or present a person (sick people, children, accused) to someone.",
+   "def_es": "Traer o presentar a una persona (enfermos, niños, acusados) ante alguien.",
+   "def_sv": "Föra fram eller ställa fram en person (sjuka, barn, anklagade) inför någon.",
+   "note": "マタ4:24、マタ8:16、マタ9:2、マタ14:35、マタ19:13、マコ2:4、マコ10:13、ルカ18:15、ルカ23:14。"
+  },
+  {
+   "id": "2",
+   "label": "差し出す（物を）",
+   "label_en": "to bring / present (a thing)",
+   "label_es": "traer / presentar (una cosa)",
+   "label_sv": "att föra fram / frambära (en sak)",
+   "def": "差し出す。贈り物・金銭・飲み物などの物を、人に差し出す・持って来る。",
+   "def_en": "To bring or present to someone things such as gifts, money, and drink.",
+   "def_es": "Traer o presentar a alguien cosas como regalos, dinero y bebida.",
+   "def_sv": "Föra fram eller ge någon saker som gåvor, pengar och dryck.",
+   "note": "マタ2:11、マタ22:19、マタ25:20、ルカ23:36、ヨハ19:29、使8:18。"
+  },
+  {
+   "id": "3",
+   "label": "献げる（神に）",
+   "label_en": "to offer (to God)",
+   "label_es": "ofrecer (a Dios)",
+   "label_sv": "att offra (åt Gud)",
+   "def": "献げる。供え物・いけにえ・祈り・自身を、神に献げる。レビ的な献げ物（δῶρα καὶ θυσίαι）に関する語で、ヘブライ書に集中する。",
+   "def_en": "To offer to God sacrifices, prayers, or oneself. A word for Levitical offerings (δῶρα καὶ θυσίαι), concentrated in Hebrews.",
+   "def_es": "Ofrecer a Dios sacrificios, oraciones o a uno mismo. Palabra para las ofrendas levíticas (δῶρα καὶ θυσίαι), concentrada en Hebreos.",
+   "def_sv": "Frambära offer, böner eller sig själv åt Gud. Ett ord för levitiska offergåvor (δῶρα καὶ θυσίαι), koncentrerat till Hebreerbrevet.",
+   "note": "マタ5:23-24、マタ8:4、マコ1:44、使7:42、ヨハ16:2、ヘブ5:1・3、ヘブ8:3、ヘブ9:14・25・28、ヘブ10:11-12、ヘブ11:4・17。"
+  },
+  {
+   "id": "4",
+   "label": "扱う・ふるまう（中動・受動）",
+   "label_en": "to treat / deal with (middle / passive)",
+   "label_es": "tratar / portarse con (voz media / pasiva)",
+   "label_sv": "att behandla / uppträda mot (medium / passiv)",
+   "def": "扱う。προσφέρεται として、人に対して「ふるまう」「扱う」の意で用いられる。",
+   "def_en": "As προσφέρεται, used in the sense of \"behave toward\" or \"deal with\" a person.",
+   "def_es": "Como προσφέρεται, usado en el sentido de «portarse con» o «tratar a» una persona.",
+   "def_sv": "Som προσφέρεται, använt med betydelsen ”uppträda mot” eller ”behandla” en person.",
+   "note": "ヘブ12:7。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40012022002": "1",
+  "n40019013002": "1",
+  "n40004024011": "1",
+  "n40014035016": "1",
+  "n40017016002": "1",
+  "n40005023003": "3",
+  "n58010001021": "3",
+  "n58009025004": "3",
+  "n58008003019": "3",
+  "n58008003006": "3",
+  "n58005001015": "3",
+  "n41001044015": "3",
+  "n58005003013": "3",
+  "n40005024019": "3",
+  "n40008004016": "3",
+  "n40025020008": "2",
+  "n40022019009": "2",
+  "n41002004004": "1",
+  "n41010013002": "1",
+  "n42018015001": "1",
+  "n42005014014": "3",
+  "n42023036009": "2",
+  "n43016002014": "3",
+  "n43019029012": "2",
+  "n44007042023": "3",
+  "n58009009014": "3",
+  "n44021026026": "3",
+  "n58008004013": "3",
+  "n58011017002": "3",
+  "n58011017010": "3",
+  "n58012007007": "4",
+  "n42023014004": "1",
+  "n40018024005": "1",
+  "n40009002003": "1",
+  "n40009032005": "1",
+  "n40008016004": "1",
+  "n58009014012": "3",
+  "n58010008019": "3",
+  "n58011004007": "3",
+  "n58009028006": "3",
+  "n58010002005": "3",
+  "n58010012006": "3",
+  "n58010011013": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40012022002": "cite:1",
+  "n40019013002": "cite:1",
+  "n40004024011": "cite:1",
+  "n40014035016": "cite:1",
+  "n40017016002": "cite:1",
+  "n40005023003": "cite:1",
+  "n58010001021": "gloss",
+  "n58009025004": "gloss",
+  "n58008003019": "gloss",
+  "n58008003006": "gloss",
+  "n58005001015": "gloss",
+  "n41001044015": "gloss",
+  "n58005003013": "gloss",
+  "n40005024019": "cite:1",
+  "n40008004016": "cite:1",
+  "n40025020008": "cite:1",
+  "n40022019009": "cite:1",
+  "n41002004004": "cite:1",
+  "n41010013002": "cite:1",
+  "n42018015001": "cite:1",
+  "n42005014014": "cite:1",
+  "n42023036009": "cite:1",
+  "n43016002014": "cite:1",
+  "n43019029012": "cite:1",
+  "n44007042023": "cite:1",
+  "n58009009014": "cite:1",
+  "n44021026026": "cite:1",
+  "n58008004013": "gloss",
+  "n58011017002": "cite:1",
+  "n58011017010": "cite:1",
+  "n58012007007": "cite:1",
+  "n42023014004": "ln-sense",
+  "n40018024005": "ln-sense",
+  "n40009002003": "ln-sense",
+  "n40009032005": "ln-sense",
+  "n40008016004": "ln-sense",
+  "n58009014012": "ln-sense",
+  "n58010008019": "ln-sense",
+  "n58011004007": "ln-sense",
+  "n58009028006": "ln-sense",
+  "n58010002005": "ln-sense",
+  "n58010012006": "ln-sense",
+  "n58010011013": "ln-sense"
+ },
+ "multi_assignments": {
+  "n58005007024": {
+   "senses": [
+    "3",
+    "1",
+    "2",
+    "4"
+   ],
+   "counts": {
+    "3": 27,
+    "1": 13,
+    "2": 4,
+    "4": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n58009007015": {
+   "senses": [
+    "3",
+    "1",
+    "2",
+    "4"
+   ],
+   "counts": {
+    "3": 27,
+    "1": 13,
+    "2": 4,
+    "4": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n40002011023": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "rule_sense": "3",
+   "rule_by": "cite:1",
+   "division": 9,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n44008018016": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "rule_sense": "3",
+   "rule_by": "cite:1",
+   "division": 9,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

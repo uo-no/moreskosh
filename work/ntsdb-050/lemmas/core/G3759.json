@@ -1,0 +1,235 @@
+{
+ "lemma": "οὐαί",
+ "lemmaId": "grc:G3759",
+ "strong": "G3759",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "災いあれ（宣告）",
+   "label_en": "woe (pronouncement)",
+   "label_es": "ay (pronunciamiento)",
+   "label_sv": "ve (förkunnelse)",
+   "def": "災いあれ。与格や対格の相手に対して「災いあれ」と宣告する感嘆詞。οὐαί σοι／ὑμῖν の形で、叱責・裁きの言葉として現れる。",
+   "def_en": "An interjection that pronounces \"woe\" on the person addressed in the dative or accusative. Appears in the forms οὐαί σοι／ὑμῖν as words of rebuke and judgment.",
+   "def_es": "Interjección que pronuncia «ay» sobre la persona a quien se dirige, en dativo o acusativo. Aparece en las formas οὐαί σοι／ὑμῖν como palabras de reprensión y de juicio.",
+   "def_sv": "Interjektion som uttalar ”ve” över den tilltalade i dativ eller ackusativ. Förekommer i formerna οὐαί σοι／ὑμῖν som ord av tillrättavisning och dom.",
+   "note": "マタ11:21、マタ18:7、マタ23:13-29、ルカ6:24-26、ルカ11:42-52、コリ一9:16、ユダ11、黙8:13、黙12:12。"
+  },
+  {
+   "id": "2",
+   "label": "嘆き・憐れみの叫び",
+   "label_en": "lament / cry of pity",
+   "label_es": "lamento / grito de compasión",
+   "label_sv": "klagan / medlidandets rop",
+   "def": "嘆き。悲しみ・同情・嘆きを表す叫びとして用いられる。妊婦への言葉（οὐαὶ ταῖς ἐν γαστρὶ ἐχούσαις）や、黙18章のバビロンの崩壊を嘆く οὐαὶ οὐαί。",
+   "def_en": "Used as a cry of sorrow, sympathy, or lament: the words to pregnant women (οὐαὶ ταῖς ἐν γαστρὶ ἐχούσαις), and οὐαὶ οὐαί in the lament over Babylon's fall in Revelation 18.",
+   "def_es": "Se usa como grito de tristeza, compasión o lamento: las palabras a las embarazadas (οὐαὶ ταῖς ἐν γαστρὶ ἐχούσαις), y οὐαὶ οὐαί en el lamento por la caída de Babilonia en REV 18.",
+   "def_sv": "Används som rop av sorg, medlidande eller klagan: orden till de havande (οὐαὶ ταῖς ἐν γαστρὶ ἐχούσαις), och οὐαὶ οὐαί i klagan över Babylons fall i UPP 18.",
+   "note": "マタ24:19、マコ13:17、ルカ21:23、黙18:10・16・19。"
+  },
+  {
+   "id": "3",
+   "label": "災い（名詞・出来事）",
+   "label_en": "woe (noun: an event)",
+   "label_es": "ay (sustantivo: un acontecimiento)",
+   "label_sv": "ve (substantiv: en händelse)",
+   "def": "災い。冠詞を伴い、到来する出来事としての「災い」を数える用法。",
+   "def_en": "With the article, counts \"woes\" as events that are coming.",
+   "def_es": "Con artículo, cuenta los «ayes» como acontecimientos que vienen.",
+   "def_sv": "Med artikel räknas ”veden” som händelser som kommer.",
+   "note": "黙9:12、黙11:14。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n66018010011": "2",
+  "n66018016002": "2",
+  "n66018019014": "2",
+  "n66008013014": "1",
+  "n66008013013": "1",
+  "n65001011001": "1",
+  "n46009016012": "1",
+  "n42017001015": "1",
+  "n42011046008": "1",
+  "n42006026001": "1",
+  "n40023013001": "1",
+  "n40026024011": "1",
+  "n41014021012": "1",
+  "n40018007001": "1",
+  "n40018007013": "1",
+  "n42006025008": "1",
+  "n42022022012": "1",
+  "n66008013015": "1",
+  "n66012012011": "1",
+  "n40011021001": "1",
+  "n40011021004": "1",
+  "n40023015001": "1",
+  "n40023016001": "1",
+  "n40023023001": "1",
+  "n40023025001": "1",
+  "n40023027001": "1",
+  "n40023029001": "1",
+  "n42006024002": "1",
+  "n42006025001": "1",
+  "n42010013001": "1",
+  "n42010013004": "1",
+  "n42011042002": "1",
+  "n42011043001": "1",
+  "n42011044001": "1",
+  "n42011047001": "1",
+  "n42011052001": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n66018010011": "cite:3",
+  "n66018016002": "cite:3",
+  "n66018019014": "cite:3",
+  "n66008013014": "cite:1",
+  "n66008013013": "cite:1",
+  "n65001011001": "gloss",
+  "n46009016012": "gloss",
+  "n42017001015": "gloss",
+  "n42011046008": "gloss",
+  "n42006026001": "cite:1",
+  "n40023013001": "cite:1",
+  "n40026024011": "cite:1",
+  "n41014021012": "cite:1",
+  "n40018007001": "gloss",
+  "n40018007013": "gloss",
+  "n42006025008": "gloss",
+  "n42022022012": "gloss",
+  "n66008013015": "gloss",
+  "n66012012011": "gloss",
+  "n40011021001": "cite:3",
+  "n40011021004": "cite:3",
+  "n40023015001": "cite:3",
+  "n40023016001": "cite:3",
+  "n40023023001": "cite:3",
+  "n40023025001": "cite:3",
+  "n40023027001": "cite:3",
+  "n40023029001": "cite:3",
+  "n42006024002": "cite:3",
+  "n42006025001": "cite:3",
+  "n42010013001": "cite:3",
+  "n42010013004": "cite:3",
+  "n42011042002": "cite:3",
+  "n42011043001": "cite:3",
+  "n42011044001": "cite:3",
+  "n42011047001": "cite:3",
+  "n42011052001": "cite:3"
+ },
+ "multi_assignments": {
+  "n66009012010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 10,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n40024019001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n41013017001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n42021023001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66009012002": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n66011014002": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n66011014008": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n66018010012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66018016003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66018019015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

@@ -1,0 +1,396 @@
+{
+ "lemma": "ἔρημος",
+ "lemmaId": "grc:G2048",
+ "strong": "G2048",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "荒野（名詞的用法）",
+   "label_en": "wilderness (as noun)",
+   "label_es": "desierto (como sustantivo)",
+   "label_sv": "öken (som substantiv)",
+   "def": "荒野。ἡ ἔρημος として、人の住まない広い野を指す名詞的用法。洗礼者の宣教、イエスの試み、イスラエルの荒野の旅などの場面で現れる。",
+   "def_en": "As ἡ ἔρημος, a noun for the wide uninhabited country. Appears in scenes such as the Baptist's preaching, Jesus' temptation, and Israel's wilderness journey.",
+   "def_es": "Como ἡ ἔρημος, sustantivo para el extenso territorio sin habitantes. Aparece en escenas como la predicación del Bautista, la tentación de Jesús y la peregrinación de Israel por el desierto.",
+   "def_sv": "Som ἡ ἔρημος, substantiv för det vidsträckta obebodda landet. Förekommer i scener som döparens förkunnelse, Jesu frestelse och Israels ökenvandring.",
+   "note": "マタ3:1、マタ4:1、マコ1:12-13、ルカ3:2、ヨハ6:31、使7:30-44、ヘブ3:8、黙12:6。"
+  },
+  {
+   "id": "2",
+   "label": "人けのない（場所を修飾）",
+   "label_en": "deserted (modifying a place)",
+   "label_es": "desierto (referido a un lugar)",
+   "label_sv": "öde (om en plats)",
+   "def": "人けのない。τόπος などを修飾して、人気のない場所を述べる形容詞的用法。",
+   "def_en": "An adjective modifying τόπος and the like, describing a place with no people.",
+   "def_es": "Adjetivo que modifica a τόπος y semejantes, que describe un lugar sin gente.",
+   "def_sv": "Adjektiv som bestämmer τόπος och liknande och beskriver en plats utan människor.",
+   "note": "マタ14:13、マコ1:35、マコ6:31-32、ルカ4:42、ルカ9:12。"
+  },
+  {
+   "id": "3",
+   "label": "荒れ果てた・住む者のない",
+   "label_en": "desolate / uninhabited",
+   "label_es": "desolado / deshabitado",
+   "label_sv": "ödelagd / obebodd",
+   "def": "荒れ果てた。家・住居・女などについて、荒れ果てて住む者のいない状態を述べる。",
+   "def_en": "Said of a house, dwelling, or woman: in a state of desolation, with no one living there.",
+   "def_es": "Dicho de una casa, morada o mujer: en estado de desolación, sin nadie que habite en ella.",
+   "def_sv": "Sagt om ett hus, en boning eller en kvinna: i ett tillstånd av ödslighet, utan någon som bor där.",
+   "note": "マタ23:38、使1:20、ガラ4:27。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n43003014009": "1",
+  "n42001080012": "1",
+  "n41001004007": "1",
+  "n40003003015": "1",
+  "n41001003005": "1",
+  "n42003004013": "1",
+  "n40003001013": "1",
+  "n43006049007": "1",
+  "n44007030009": "1",
+  "n40014013010": "2",
+  "n41001035010": "2",
+  "n41006031010": "2",
+  "n41006032007": "2",
+  "n42004042007": "2",
+  "n40014015009": "2",
+  "n41006035013": "2",
+  "n48004027019": "3",
+  "n44008026024": "2",
+  "n43006031009": "1",
+  "n43001023007": "1",
+  "n43011054018": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n43003014009": "cite:1",
+  "n42001080012": "cite:1",
+  "n41001004007": "cite:1",
+  "n40003003015": "cite:2",
+  "n41001003005": "cite:2",
+  "n42003004013": "cite:2",
+  "n40003001013": "cite:1",
+  "n43006049007": "cite:1",
+  "n44007030009": "cite:1",
+  "n40014013010": "cite:2",
+  "n41001035010": "cite:2",
+  "n41006031010": "cite:2",
+  "n41006032007": "cite:2",
+  "n42004042007": "cite:2",
+  "n40014015009": "cite:1",
+  "n41006035013": "cite:1",
+  "n48004027019": "cite:1",
+  "n44008026024": "ln-role",
+  "n43006031009": "multi",
+  "n43001023007": "multi",
+  "n43011054018": "multi"
+ },
+ "multi_assignments": {
+  "n44007042029": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n44007038010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n44007036018": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n44007044011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n42005016007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n42015004020": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n42003002016": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n42004001017": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n44013018009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n46010005014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi"
+  },
+  "n58003008017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi"
+  },
+  "n58003017015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi"
+  },
+  "n41001013005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n40024026008": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n40004001007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n40011007016": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n41001012009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n42007024017": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n44021038017": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n66012006007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi"
+  },
+  "n66012014016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi"
+  },
+  "n66017003005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi"
+  },
+  "n42008029032": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 7
+   },
+   "by": "multi"
+  },
+  "n40023038007": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44001020010": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n41001045022": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42009012030": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 3
+  }
+ }
+}

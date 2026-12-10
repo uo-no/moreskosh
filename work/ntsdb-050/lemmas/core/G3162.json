@@ -1,0 +1,164 @@
+{
+ "lemma": "μάχαιρα",
+ "lemmaId": "grc:G3162",
+ "strong": "G3162",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "剣（武器）",
+   "label_en": "sword (weapon)",
+   "label_es": "espada (arma)",
+   "label_sv": "svärd (vapen)",
+   "def": "武器としての剣・短剣、剣による処刑・戦い。",
+   "def_en": "A sword or dagger as a weapon; execution or battle by the sword.",
+   "def_es": "Una espada o daga como arma; la ejecución o la batalla a espada.",
+   "def_sv": "Ett svärd eller en dolk som vapen; avrättning eller strid med svärd."
+  },
+  {
+   "id": "2",
+   "label": "分裂・争いの象徴としての剣",
+   "label_en": "sword as a symbol of division / strife",
+   "label_es": "espada como símbolo de división / contienda",
+   "label_sv": "svärd som symbol för splittring / strid",
+   "def": "分裂・争いの象徴としての剣。平和ではなく争い・殺し合いをもたらすものとしての剣。",
+   "def_en": "The sword as what brings strife and killing rather than peace.",
+   "def_es": "La espada como lo que trae contienda y muerte en lugar de paz.",
+   "def_sv": "Svärdet som det som medför strid och dråp i stället för frid."
+  },
+  {
+   "id": "3",
+   "label": "刑罰の権威としての剣",
+   "label_en": "sword as the authority to punish",
+   "label_es": "espada como autoridad para castigar",
+   "label_sv": "svärd som makt att straffa",
+   "def": "刑罰の権威としての剣。為政者が悪を行う者に加える刑罰の権威の象徴。",
+   "def_en": "A symbol of the authority to punish that rulers bring upon wrongdoers.",
+   "def_es": "Símbolo de la autoridad para castigar que los gobernantes ejercen sobre los malhechores.",
+   "def_sv": "Symbol för den makt att straffa som styresmän utövar över illgärningsmän."
+  },
+  {
+   "id": "4",
+   "label": "神のことばの剣",
+   "label_en": "the sword of God's word",
+   "label_es": "la espada de la palabra de Dios",
+   "label_sv": "Guds ords svärd",
+   "def": "神のことばの剣。御霊の剣、神のことばの鋭さの比喩。",
+   "def_en": "A figure for the sword of the Spirit and the sharpness of God's word.",
+   "def_es": "Imagen de la espada del Espíritu y de la agudeza de la palabra de Dios.",
+   "def_sv": "Bild av Andens svärd och Guds ords skärpa."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40026047017": "1",
+  "n40026055015": "1",
+  "n41014043016": "1",
+  "n41014048012": "1",
+  "n42022052021": "1",
+  "n58004012013": "4",
+  "n49006017009": "4",
+  "n44016027015": "1",
+  "n43018011009": "1",
+  "n43018010005": "1",
+  "n42022036023": "1",
+  "n41014047008": "1",
+  "n40026052020": "1",
+  "n42022049013": "1",
+  "n44012002007": "1",
+  "n66013010011": "1",
+  "n66013010015": "1",
+  "n58011037005": "1",
+  "n58011034006": "1",
+  "n42021024004": "1",
+  "n66013014033": "1",
+  "n40026052018": "1",
+  "n40026052008": "1",
+  "n40026051012": "1",
+  "n42022038006": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40026047017": "cite:3",
+  "n40026055015": "cite:3",
+  "n41014043016": "cite:3",
+  "n41014048012": "cite:3",
+  "n42022052021": "cite:3",
+  "n58004012013": "cite:1",
+  "n49006017009": "cite:1",
+  "n44016027015": "cite:1",
+  "n43018011009": "cite:1",
+  "n43018010005": "cite:1",
+  "n42022036023": "cite:1",
+  "n41014047008": "cite:1",
+  "n40026052020": "cite:1",
+  "n42022049013": "cite:1",
+  "n44012002007": "cite:1",
+  "n66013010011": "cite:1",
+  "n66013010015": "cite:1",
+  "n58011037005": "cite:1",
+  "n58011034006": "cite:1",
+  "n42021024004": "cite:1",
+  "n66013014033": "cite:1",
+  "n40026052018": "ln-role",
+  "n40026052008": "multi",
+  "n40026051012": "multi",
+  "n42022038006": "multi"
+ },
+ "multi_assignments": {
+  "n40010034015": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n45008035021": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n45013004019": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n66006004026": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 6,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

@@ -1,0 +1,150 @@
+{
+ "lemma": "ἥλιος",
+ "lemmaId": "grc:G2246",
+ "strong": "G2246",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "太陽",
+   "label_en": "sun",
+   "label_es": "sol",
+   "label_sv": "sol",
+   "def": "天体としての太陽、またその昇り・沈み。",
+   "def_en": "The sun as a heavenly body; its rising and setting.",
+   "def_es": "El sol como cuerpo celeste; su salida y su puesta.",
+   "def_sv": "Solen som himlakropp; dess uppgång och nedgång."
+  },
+  {
+   "id": "2",
+   "label": "日の出る方（東）",
+   "label_en": "direction of sunrise (east)",
+   "label_es": "dirección de la salida del sol (oriente)",
+   "label_sv": "solens uppgångsriktning (öster)",
+   "def": "日の出る方。ἀπὸ ἀνατολῆς ἡλίου の形で、日の昇る方、東。",
+   "def_en": "In the form ἀπὸ ἀνατολῆς ἡλίου, the direction where the sun rises: the east.",
+   "def_es": "En la forma ἀπὸ ἀνατολῆς ἡλίου, la dirección por donde sale el sol: el oriente.",
+   "def_sv": "I formen ἀπὸ ἀνατολῆς ἡλίου, den riktning där solen går upp: öster."
+  },
+  {
+   "id": "3",
+   "label": "太陽の熱・照りつけ",
+   "label_en": "heat of the sun / scorching",
+   "label_es": "calor del sol / ardor",
+   "label_sv": "solens hetta / bränning",
+   "def": "太陽の熱・焼けつく光。",
+   "def_en": "The heat and scorching light of the sun.",
+   "def_es": "El calor y la luz ardiente del sol.",
+   "def_sv": "Solens hetta och brännande ljus."
+  }
+ ],
+ "idioms": [
+  {
+   "form": "ἀπὸ ἀνατολῆς ἡλίου",
+   "gloss": "日の昇る方から（東から）",
+   "refs": [
+    "REV 7:2",
+    "REV 16:12"
+   ]
+  }
+ ],
+ "assignments": {
+  "n66012001011": "1",
+  "n66016008010": "1",
+  "n44013011014": "1",
+  "n40005045012": "1",
+  "n66022005014": "1",
+  "n66021023008": "1",
+  "n46015041003": "1",
+  "n66008012011": "1",
+  "n44027020003": "1",
+  "n44026013013": "1",
+  "n42023045002": "1",
+  "n42004040004": "1",
+  "n41016002014": "1",
+  "n40013006001": "1",
+  "n66009002020": "1",
+  "n66010001025": "1",
+  "n66007016013": "3",
+  "n66006012015": "1",
+  "n66001016025": "1",
+  "n49004026006": "1",
+  "n44002020002": "1",
+  "n41004006005": "1",
+  "n41001032007": "1",
+  "n40024029010": "1",
+  "n41013024011": "1",
+  "n40017002012": "1",
+  "n40013043007": "1",
+  "n42021025005": "1",
+  "n66019017008": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n66012001011": "gloss",
+  "n66016008010": "gloss",
+  "n44013011014": "cite:1",
+  "n40005045012": "cite:1",
+  "n66022005014": "gloss",
+  "n66021023008": "gloss",
+  "n46015041003": "gloss",
+  "n66008012011": "gloss",
+  "n44027020003": "cite:1",
+  "n44026013013": "gloss",
+  "n42023045002": "gloss",
+  "n42004040004": "cite:1",
+  "n41016002014": "gloss",
+  "n40013006001": "cite:1",
+  "n66009002020": "gloss",
+  "n66010001025": "gloss",
+  "n66007016013": "cite:1",
+  "n66006012015": "gloss",
+  "n66001016025": "cite:1",
+  "n49004026006": "cite:1",
+  "n44002020002": "cite:1",
+  "n41004006005": "gloss",
+  "n41001032007": "cite:1",
+  "n40024029010": "gloss",
+  "n41013024011": "gloss",
+  "n40017002012": "gloss",
+  "n40013043007": "gloss",
+  "n42021025005": "cite:1",
+  "n66019017008": "cite:1"
+ },
+ "multi_assignments": {
+  "n66016012029": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 11,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n66007002008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 5,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n59001011004": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 2,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
+}

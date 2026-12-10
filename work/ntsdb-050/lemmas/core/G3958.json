@@ -1,0 +1,462 @@
+{
+ "lemma": "πάσχω",
+ "lemmaId": "grc:G3958",
+ "strong": "G3958",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "苦しみを受ける・苦難にあう",
+   "label_en": "to suffer / undergo hardship",
+   "label_es": "padecer / sufrir adversidad",
+   "label_sv": "att lida / utstå svårighet",
+   "def": "苦しみを受ける。迫害・不正・痛み・苦難などを被る。信徒・使徒・一般の人が苦しみを受ける場合。πάσχειν ὑπέρ〜、πολλὰ παθεῖν、οὐδὲν κακὸν παθεῖν など。",
+   "def_en": "To undergo persecution, injustice, pain, or hardship. Where believers, apostles, or people in general receive suffering: πάσχειν ὑπέρ…, πολλὰ παθεῖν, οὐδὲν κακὸν παθεῖν, etc.",
+   "def_es": "Soportar persecución, injusticia, dolor o adversidad. Donde los creyentes, los apóstoles o las personas en general reciben sufrimiento: πάσχειν ὑπέρ…, πολλὰ παθεῖν, οὐδὲν κακὸν παθεῖν, etc.",
+   "def_sv": "Utstå förföljelse, orättvisa, smärta eller nöd. Där troende, apostlar eller människor i allmänhet får lida: πάσχειν ὑπέρ…, πολλὰ παθεῖν, οὐδὲν κακὸν παθεῖν osv."
+  },
+  {
+   "id": "2",
+   "label": "受難（メシア・キリストが苦しみを受ける）",
+   "label_en": "the Messiah / Christ's suffering (passion)",
+   "label_es": "el Mesías / el sufrimiento de Cristo (pasión)",
+   "label_sv": "Messias / Kristi lidande (passion)",
+   "def": "受難。キリスト・人の子・メシアについて、πολλὰ παθεῖν（多くの苦しみを受ける）、δεῖ παθεῖν（苦しみを受けねばならない）などの形で述べられる用法。",
+   "def_en": "A use said of Christ, the Son of Man, or the Messiah, in forms such as πολλὰ παθεῖν (to suffer many things) and δεῖ παθεῖν (it is necessary to suffer).",
+   "def_es": "Uso dicho de Cristo, del Hijo del Hombre o del Mesías, en formas como πολλὰ παθεῖν (padecer muchas cosas) y δεῖ παθεῖν (es necesario padecer).",
+   "def_sv": "Bruk som sägs om Kristus, Människosonen eller Messias, i former som πολλὰ παθεῖν (lida mycket) och δεῖ παθεῖν (det är nödvändigt att lida)."
+  },
+  {
+   "id": "3",
+   "label": "病んで苦しむ",
+   "label_en": "to be ill / suffer from illness",
+   "label_es": "estar enfermo / padecer una enfermedad",
+   "label_sv": "att vara sjuk / lida av sjukdom",
+   "def": "病んで苦しむ。マタ17:15 の κακῶς πάσχει。病の状態で苦しむことを述べる。",
+   "def_en": "MAT 17:15, κακῶς πάσχει: states suffering from a condition of illness.",
+   "def_es": "MAT 17:15, κακῶς πάσχει: expresa el sufrimiento de un estado de enfermedad.",
+   "def_sv": "MAT 17:15, κακῶς πάσχει: uttrycker att man lider av ett sjukdomstillstånd."
+  },
+  {
+   "id": "4",
+   "label": "経験する（恵み・良いことを）",
+   "label_en": "to experience (grace / good things)",
+   "label_es": "experimentar (gracia / cosas buenas)",
+   "label_sv": "att erfara (nåd / goda ting)",
+   "def": "良いこと・恵みを経験する。ガラ3:4 のみ。",
+   "def_en": "To experience good things and grace. GAL 3:4 only.",
+   "def_es": "Experimentar cosas buenas y gracia. Solo GAL 3:4.",
+   "def_sv": "Erfara goda ting och nåd. Endast GAL 3:4."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40017012025": "2",
+  "n40016021018": "2",
+  "n58009026005": "2",
+  "n44028005010": "1",
+  "n42013002018": "1",
+  "n40027019022": "1",
+  "n41005026003": "1",
+  "n66002010005": "1",
+  "n44009016012": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40017012025": "cite:1",
+  "n40016021018": "cite:1",
+  "n58009026005": "cite:1",
+  "n44028005010": "cite:1",
+  "n42013002018": "cite:1",
+  "n40027019022": "cite:1",
+  "n41005026003": "cite:1",
+  "n66002010005": "cite:1",
+  "n44009016012": "cite:1"
+ },
+ "multi_assignments": {
+  "n46012026003": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n60003018007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n60002021008": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n58013012015": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n52002014021": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n60002019011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n60002023005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n60004001013": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n60004001003": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n60005010017": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n60004015005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n60003017010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n60003014004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n55001012006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42024026004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42024046007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n44003018011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n44017003008": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n41008031012": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n41009012021": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42009022009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42017025006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n60002020013": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n60004019004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42022015016": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n47001006026": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n50001029018": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n44001003008": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n53001005018": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n58002018004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n58005008007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 11,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n40017015012": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n48003004002": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  }
+ }
+}

@@ -1,0 +1,272 @@
+{
+ "lemma": "ἔλεος",
+ "lemmaId": "grc:G1656",
+ "strong": "G1656",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "あわれみ（神のあわれみ）",
+   "label_en": "mercy (God's mercy)",
+   "label_es": "misericordia (la misericordia de Dios)",
+   "label_sv": "barmhärtighet (Guds barmhärtighet)",
+   "def": "神が人に示すあわれみ、慈しみ。",
+   "def_en": "Mercy and loving-kindness that God shows to people.",
+   "def_es": "Misericordia y bondad que Dios muestra a las personas.",
+   "def_sv": "Barmhärtighet och godhet som Gud visar människor."
+  },
+  {
+   "id": "2",
+   "label": "あわれみ（人が示す）",
+   "label_en": "mercy (shown by people)",
+   "label_es": "misericordia (mostrada por las personas)",
+   "label_sv": "barmhärtighet (som människor visar)",
+   "def": "人が人に示すあわれみ、思いやり。",
+   "def_en": "Mercy and compassion that one person shows another.",
+   "def_es": "Misericordia y compasión que una persona muestra a otra.",
+   "def_sv": "Barmhärtighet och medkänsla som en människa visar en annan."
+  },
+  {
+   "id": "3",
+   "label": "あわれみ（祝福の挨拶として）",
+   "label_en": "\"mercy\" as a blessing greeting",
+   "label_es": "«misericordia» como saludo de bendición",
+   "label_sv": "»barmhärtighet» som välsignande hälsning",
+   "def": "あわれみ。「恵み・あわれみ・平安」と並ぶ挨拶・祈りのことば。",
+   "def_en": "A word of greeting and prayer, listed with \"grace\" and \"peace\" (\"grace, mercy, and peace\").",
+   "def_es": "Palabra de saludo y de oración, enumerada con «gracia» y «paz» («gracia, misericordia y paz»).",
+   "def_sv": "Ett hälsnings- och bönord, uppräknat med ”nåd” och ”frid” (”nåd, barmhärtighet och frid”)."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n59002013008": "2",
+  "n42010037007": "2",
+  "n42001072002": "1",
+  "n42001058013": "1",
+  "n59002013010": "2",
+  "n48006016011": "3",
+  "n42001050003": "1",
+  "n45015009005": "1",
+  "n45009023011": "1",
+  "n42001078003": "1",
+  "n42001054006": "1",
+  "n49002004007": "1",
+  "n45011031008": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n59002013008": "cite:1",
+  "n42010037007": "cite:1",
+  "n42001072002": "cite:1",
+  "n42001058013": "cite:1",
+  "n59002013010": "cite:1",
+  "n48006016011": "cite:1",
+  "n42001050003": "cite:1",
+  "n45015009005": "cite:1",
+  "n45009023011": "cite:1",
+  "n42001078003": "cite:1",
+  "n42001054006": "cite:1",
+  "n49002004007": "cite:1",
+  "n45011031008": "cite:1"
+ },
+ "multi_assignments": {
+  "n60001003016": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n56003005014": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n55001018006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n55001016002": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n65001021008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n40023023027": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n58004016011": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n40009013006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n40012007006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n65001002001": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n54001002007": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n55001002005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n63001003005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n59003017014": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 4,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 7
+  }
+ }
+}

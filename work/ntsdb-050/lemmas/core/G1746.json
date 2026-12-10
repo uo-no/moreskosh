@@ -1,0 +1,205 @@
+{
+ "lemma": "ἐνδύω",
+ "lemmaId": "grc:G1746",
+ "strong": "G1746",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "着る・着せる",
+   "label_en": "to put on / clothe",
+   "label_es": "vestir / revestir",
+   "label_sv": "att klä på / iklä",
+   "def": "着る。衣服を身につける、着せる。",
+   "def_en": "To put on or dress in clothing.",
+   "def_es": "Ponerse o vestirse con ropa.",
+   "def_sv": "Ta på sig eller klä sig i kläder."
+  },
+  {
+   "id": "2",
+   "label": "身につける（比喩）",
+   "label_en": "to put on (figurative)",
+   "label_es": "revestirse (figurado)",
+   "label_sv": "att ikläda sig (bildligt)",
+   "def": "身につける。徳・キリスト・武具・力・不死などを、衣のように身につける。",
+   "def_en": "To put on virtue, Christ, armor, strength, immortality, and the like, as one puts on clothing.",
+   "def_es": "Revestirse de virtud, de Cristo, de armadura, de fuerza, de inmortalidad y semejantes, como uno se pone la ropa.",
+   "def_sv": "Ikläda sig dygd, Kristus, rustning, kraft, odödlighet och liknande, som man tar på sig kläder."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40022011012": "1",
+  "n40027031010": "1",
+  "n41015020010": "1",
+  "n42015022015": "1",
+  "n41001006005": "1",
+  "n66015006014": "1",
+  "n51003012001": "2",
+  "n48003027007": "2",
+  "n49006011001": "2",
+  "n45013014002": "2",
+  "n45013012014": "2",
+  "n42024049020": "2",
+  "n66001013009": "1",
+  "n46015054006": "2",
+  "n46015054012": "2",
+  "n47005003004": "2",
+  "n66019014013": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40022011012": "cite:1",
+  "n40027031010": "cite:3",
+  "n41015020010": "cite:3",
+  "n42015022015": "cite:3",
+  "n41001006005": "cite:1",
+  "n66015006014": "cite:1",
+  "n51003012001": "cite:1",
+  "n48003027007": "cite:1",
+  "n49006011001": "cite:1",
+  "n45013014002": "cite:1",
+  "n45013012014": "cite:1",
+  "n42024049020": "cite:1",
+  "n66001013009": "cite:1",
+  "n46015054006": "multi",
+  "n46015054012": "multi",
+  "n47005003004": "multi",
+  "n66019014013": "multi"
+ },
+ "multi_assignments": {
+  "n40006025017": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42012022021": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n46015053012": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n46015053006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n49004024002": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n41006009006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42008027019": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n52005008006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n49006014010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n51003010002": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n44012021006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 6
+   },
+   "by": "multi-div",
+   "division": 5
+  }
+ }
+}

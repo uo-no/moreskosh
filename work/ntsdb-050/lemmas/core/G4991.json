@@ -1,0 +1,241 @@
+{
+ "lemma": "σωτηρία",
+ "lemmaId": "grc:G4991",
+ "strong": "G4991",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "救い・救済",
+   "label_en": "salvation / deliverance",
+   "label_es": "salvación / liberación",
+   "label_sv": "frälsning / räddning",
+   "def": "神による救い。福音・信仰・終わりの日に関わるものとして語られ、σωτηρίαν ἔχειν／εἰς σωτηρίαν／ἡμέρα σωτηρίας の形で現れる。",
+   "def_en": "Salvation by God. Spoken of in connection with the gospel, faith, and the last day, and appears in forms such as σωτηρίαν ἔχειν／εἰς σωτηρίαν／ἡμέρα σωτηρίας.",
+   "def_es": "Salvación de parte de Dios. Se habla de ella en relación con el evangelio, la fe y el último día, y aparece en formas como σωτηρίαν ἔχειν／εἰς σωτηρίαν／ἡμέρα σωτηρίας.",
+   "def_sv": "Frälsning från Gud. Omtalas i samband med evangeliet, tron och den sista dagen, och förekommer i former som σωτηρίαν ἔχειν／εἰς σωτηρίαν／ἡμέρα σωτηρίας.",
+   "note": "ルカ19:9、ヨハ4:22、使4:12、ロマ1:16、ロマ10:10、コリ二6:2、エペ1:13、ヘブ2:3、ペテ一1:5・9、ユダ3。"
+  },
+  {
+   "id": "2",
+   "label": "救出・助かること（具体的な危難からの）",
+   "label_en": "rescue / being saved (from a specific danger)",
+   "label_es": "rescate / ser salvado (de un peligro concreto)",
+   "label_sv": "räddning / att bli frälst (från en konkret fara)",
+   "def": "救出。敵・難破・洪水など、具体的な危難から助け出されること。",
+   "def_en": "Being helped out of a concrete danger such as enemies, shipwreck, or flood.",
+   "def_es": "Ser ayudado a salir de un peligro concreto como enemigos, naufragio o inundación.",
+   "def_sv": "Att bli hjälpt ut ur en konkret fara som fiender, skeppsbrott eller översvämning.",
+   "note": "ルカ1:71、使7:25、使27:34、ヘブ11:7。"
+  },
+  {
+   "id": "3",
+   "label": "救い（神に帰される賛美の語）",
+   "label_en": "salvation (a word of praise ascribed to God)",
+   "label_es": "salvación (palabra de alabanza atribuida a Dios)",
+   "label_sv": "frälsning (ett lovord till Gud)",
+   "def": "救い。ἡ σωτηρία τῷ θεῷ のように、神に帰される賛美・勝利の宣言のなかで用いられる。",
+   "def_en": "Used in declarations of praise or victory ascribed to God, as in ἡ σωτηρία τῷ θεῷ.",
+   "def_es": "Se usa en declaraciones de alabanza o de victoria atribuidas a Dios, como en ἡ σωτηρία τῷ θεῷ.",
+   "def_sv": "Används i lov- eller segerförklaringar som tillskrivs Gud, som i ἡ σωτηρία τῷ θεῷ.",
+   "note": "黙7:10、黙12:10、黙19:1。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n49001013013": "1",
+  "n44016017022": "1",
+  "n47006002020": "1",
+  "n44013026017": "1",
+  "n42001077004": "1",
+  "n42001069004": "1",
+  "n60001005009": "1",
+  "n42019009009": "1",
+  "n43004022012": "1",
+  "n44004012008": "1",
+  "n45011011014": "1",
+  "n45001016011": "1",
+  "n45010010010": "1",
+  "n47007010008": "1",
+  "n53002013021": "1",
+  "n55003015013": "1",
+  "n58001014013": "1",
+  "n60001009007": "1",
+  "n60002002014": "1",
+  "n58005009009": "1",
+  "n58002010021": "1",
+  "n58002003006": "1",
+  "n60001010003": "1",
+  "n58006009010": "1",
+  "n47006002010": "1",
+  "n47001006009": "1",
+  "n41016008051": "1",
+  "n61003015007": "1",
+  "n50002012028": "1",
+  "n44013047016": "1",
+  "n45010001017": "1",
+  "n65001003011": "1",
+  "n55002010011": "1",
+  "n52005009012": "1",
+  "n52005008014": "1",
+  "n50001028016": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n49001013013": "cite:1",
+  "n44016017022": "cite:1",
+  "n47006002020": "cite:1",
+  "n44013026017": "cite:1",
+  "n42001077004": "cite:1",
+  "n42001069004": "cite:1",
+  "n60001005009": "cite:1",
+  "n42019009009": "cite:1",
+  "n43004022012": "cite:3",
+  "n44004012008": "cite:3",
+  "n45011011014": "cite:3",
+  "n45001016011": "cite:1",
+  "n45010010010": "cite:1",
+  "n47007010008": "cite:1",
+  "n53002013021": "cite:1",
+  "n55003015013": "cite:1",
+  "n58001014013": "cite:1",
+  "n60001009007": "cite:1",
+  "n60002002014": "cite:1",
+  "n58005009009": "cite:1",
+  "n58002010021": "cite:1",
+  "n58002003006": "cite:1",
+  "n60001010003": "ln-sense",
+  "n58006009010": "ln-sense",
+  "n47006002010": "ln-sense",
+  "n47001006009": "ln-sense",
+  "n41016008051": "ln-sense",
+  "n61003015007": "ln-sense",
+  "n50002012028": "ln-sense",
+  "n44013047016": "ln-sense",
+  "n45010001017": "ln-sense",
+  "n65001003011": "ln-sense",
+  "n55002010011": "ln-sense",
+  "n52005009012": "ln-sense",
+  "n52005008014": "ln-sense",
+  "n50001028016": "ln-sense"
+ },
+ "multi_assignments": {
+  "n45013011018": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 16
+  },
+  "n66007010007": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 16
+  },
+  "n58009028021": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 16
+  },
+  "n44007025013": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n50001019008": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n58011007012": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42001071001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66012010012": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n66019001015": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n44027034011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

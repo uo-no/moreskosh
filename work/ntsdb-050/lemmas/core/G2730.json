@@ -1,0 +1,377 @@
+{
+ "lemma": "κατοικέω",
+ "lemmaId": "grc:G2730",
+ "strong": "G2730",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "住む・住みつく",
+   "label_en": "to dwell / settle",
+   "label_es": "habitar / establecerse",
+   "label_sv": "att bo / slå sig ned",
+   "def": "住む。人や霊が、ある場所に居を定めて住む。「ナザレに住んだ」「悪霊が入りこんで住みつく」「サタンの住むところ」など。",
+   "def_en": "A person or spirit takes up residence in a place: \"settled in Nazareth\", \"an evil spirit enters and settles\", \"where Satan lives\", etc.",
+   "def_es": "Una persona o un espíritu fija residencia en un lugar: «se estableció en Nazaret», «un espíritu malo entra y se instala», «donde habita Satanás», etc.",
+   "def_sv": "En människa eller ande tar bostad på en plats: ”bosatte sig i Nasaret”, ”en ond ande går in och slår sig ned”, ”där Satan bor” osv."
+  },
+  {
+   "id": "2",
+   "label": "住民（〜に住む者）",
+   "label_en": "inhabitant (one who lives in)",
+   "label_es": "habitante (el que vive en)",
+   "label_sv": "invånare (den som bor i)",
+   "def": "住民。分詞形で「〜に住む人々」を表し、ある土地・町の住民を述べる用法。「エルサレムに住む人々」「地に住む者たち」など。",
+   "def_en": "With a participle, \"those living in…\": the inhabitants of a land or town: \"those living in Jerusalem\", \"those who dwell on the earth\".",
+   "def_es": "Con un participio, «los que habitan en…»: los habitantes de una tierra o ciudad: «los que viven en Jerusalén», «los que moran en la tierra».",
+   "def_sv": "Med particip, ”de som bor i…”: invånarna i ett land eller en stad: ”de som bor i Jerusalem”, ”de som bor på jorden”."
+  },
+  {
+   "id": "3",
+   "label": "宿る・住まわれる",
+   "label_en": "to dwell in / indwell",
+   "label_es": "morar en / habitar en",
+   "label_sv": "att bo i / vara boende i",
+   "def": "宿る。神・キリスト・神性の満ち満ちたものなどが、ある場所や人の内に宿り、住まわれる。",
+   "def_en": "God, Christ, the fullness of deity, and the like take up residence in a place or person and dwell there.",
+   "def_es": "Dios, Cristo, la plenitud de la deidad y semejantes fijan residencia en un lugar o persona y moran allí.",
+   "def_sv": "Gud, Kristus, gudomens fullhet och liknande tar bostad i en plats eller person och bor där."
+  }
+ ],
+ "idioms": [
+  {
+   "form": "οἱ κατοικοῦντες ἐπὶ τῆς γῆς",
+   "gloss": "地に住む者たち（黙示録の定型表現）",
+   "refs": [
+    "REV 3:10",
+    "REV 6:10",
+    "REV 8:13",
+    "REV 11:10",
+    "REV 13:8",
+    "REV 13:14",
+    "REV 17:8"
+   ]
+  }
+ ],
+ "assignments": {
+  "n40002023003": "1",
+  "n40004013006": "1",
+  "n44007002024": "1",
+  "n44017026008": "1",
+  "n40023021013": "3",
+  "n42013004026": "2",
+  "n44001019006": "2",
+  "n44001020015": "2",
+  "n44013027003": "2",
+  "n66017008022": "2",
+  "n44007004006": "1",
+  "n44007004026": "1",
+  "n66002013003": "1",
+  "n51001019008": "3",
+  "n44022012013": "2",
+  "n66002013038": "1",
+  "n66003010025": "2",
+  "n66011010023": "2",
+  "n66013014004": "2",
+  "n66008013017": "2",
+  "n66013012019": "2",
+  "n66017002011": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40002023003": "cite:1",
+  "n40004013006": "cite:1",
+  "n44007002024": "cite:1",
+  "n44017026008": "cite:1",
+  "n40023021013": "cite:1",
+  "n42013004026": "cite:1",
+  "n44001019006": "cite:1",
+  "n44001020015": "cite:1",
+  "n44013027003": "cite:1",
+  "n66017008022": "cite:1",
+  "n44007004006": "cite:1",
+  "n44007004026": "cite:1",
+  "n66002013003": "cite:1",
+  "n51001019008": "cite:1",
+  "n44022012013": "cite:1",
+  "n66002013038": "cite:1",
+  "n66003010025": "cite:1",
+  "n66011010023": "cite:1",
+  "n66013014004": "cite:1",
+  "n66008013017": "cite:1",
+  "n66013012019": "cite:1",
+  "n66017002011": "cite:1"
+ },
+ "multi_assignments": {
+  "n44017024022": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 5,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44002005005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 5,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44002009008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 5,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44002014019": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 5,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44004016017": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 5,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n66013014020": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 2
+   },
+   "by": "multi"
+  },
+  "n44007048007": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 5,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44009022010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 5,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44009032013": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 5,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44009035006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 5,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44011029014": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 5,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44019010010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 5,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44019017011": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 6,
+    "2": 5,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n51002009004": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n61003013015": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n66006010023": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 2
+   },
+   "by": "multi"
+  },
+  "n66011010003": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 2
+   },
+   "by": "multi"
+  },
+  "n66013008006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 2
+   },
+   "by": "multi"
+  },
+  "n40012045014": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 11
+  },
+  "n42011026012": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 11
+  },
+  "n49003017001": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 11
+  },
+  "n58011009011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 5,
+   "current": "1",
+   "by": "multi-conflict"
+  }
+ }
+}

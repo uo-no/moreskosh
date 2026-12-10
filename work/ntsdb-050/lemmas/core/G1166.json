@@ -1,0 +1,371 @@
+{
+ "lemma": "δείκνυμι",
+ "lemmaId": "grc:G1166",
+ "strong": "G1166",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "見せる・指し示す",
+   "label_en": "to show / point out",
+   "label_es": "mostrar / señalar",
+   "label_sv": "att visa / peka ut",
+   "def": "目に見える物・場所・体の部分などを見せる、指し示す。",
+   "def_en": "To show a visible object, a place, a part of the body, and the like; to point out.",
+   "def_es": "Mostrar un objeto visible, un lugar, una parte del cuerpo y semejantes; señalar.",
+   "def_sv": "Visa ett synligt föremål, en plats, en kroppsdel och liknande; peka ut."
+  },
+  {
+   "id": "2",
+   "label": "示して知らせる（啓示）",
+   "label_en": "to make known by showing (revelation)",
+   "label_es": "dar a conocer mostrando (revelación)",
+   "label_sv": "att tillkännage genom att visa (uppenbarelse)",
+   "def": "示して知らせる。幻や啓示、教えによって神・御使いなどが示して知らせる。",
+   "def_en": "God, an angel, or another being shows and makes known through a vision, a revelation, or teaching.",
+   "def_es": "Dios, un ángel u otro ser muestra y da a conocer mediante una visión, una revelación o una enseñanza.",
+   "def_sv": "Gud, en ängel eller annan varelse visar och gör känt genom en syn, en uppenbarelse eller en undervisning."
+  },
+  {
+   "id": "3",
+   "label": "行いで示す・証明する",
+   "label_en": "to show by deeds / prove",
+   "label_es": "mostrar con obras / demostrar",
+   "label_sv": "att visa med gärningar / bevisa",
+   "def": "行いで示す。しるしや行いによって証拠を示す、証明する。",
+   "def_en": "To show evidence or prove by signs or deeds.",
+   "def_es": "Mostrar evidencia o demostrar mediante señales u obras.",
+   "def_sv": "Visa bevis eller bevisa genom tecken eller gärningar."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n59002018020": "3",
+  "n59003013007": "3",
+  "n59002018010": "3",
+  "n43014009024": "2",
+  "n43014008005": "2",
+  "n40016021006": "2",
+  "n44010028019": "2",
+  "n43005020017": "2",
+  "n43005020009": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n59002018020": "cite:1",
+  "n59003013007": "cite:1",
+  "n59002018010": "cite:1",
+  "n43014009024": "cite:1",
+  "n43014008005": "cite:1",
+  "n40016021006": "cite:1",
+  "n44010028019": "cite:1",
+  "n43005020017": "multi",
+  "n43005020009": "multi"
+ },
+ "multi_assignments": {
+  "n42020024001": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n42005014009": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n41014015004": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n42022012003": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n40008004012": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n41001044011": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n66001001009": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n66022006023": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n66022008021": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n40004008011": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 7,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42004005004": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 7,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42024040004": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 7,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43020020004": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 7,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n66021010012": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 7,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n66022001002": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 7,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n66004001027": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 7,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n66017001019": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 7,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n66021009026": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 7,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n44007003023": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 7,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n46012031013": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 7,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43002018010": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 7,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n58008005024": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 7,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43010032008": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 7,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n54006015004": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "rule_sense": "3",
+   "rule_by": "multi",
+   "current": "2",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  }
+ }
+}

@@ -1,0 +1,260 @@
+{
+ "lemma": "παρίστημι",
+ "lemmaId": "grc:G3936",
+ "strong": "G3936",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "そばに立つ・居合わせる",
+   "label_en": "to stand by / be present",
+   "label_es": "estar presente / estar al lado",
+   "label_sv": "att stå bredvid / vara närvarande",
+   "def": "そばに立つ。人・存在が誰かのそばに、あるいは前に立つ（自動詞）。οἱ παρεστῶτες（居合わせた人々）、ὁ παρεστηκὼς ἐνώπιον τοῦ θεοῦ、παρέστη μοι（そばに立った）、Καίσαρί σε δεῖ παραστῆναι など。",
+   "def_en": "A person or being standing by or before someone (intransitive): οἱ παρεστῶτες (those standing by), ὁ παρεστηκὼς ἐνώπιον τοῦ θεοῦ, παρέστη μοι (stood by me), Καίσαρί σε δεῖ παραστῆναι, etc.",
+   "def_es": "Una persona o ser que está al lado de alguien o delante de él (intransitivo): οἱ παρεστῶτες (los que estaban presentes), ὁ παρεστηκὼς ἐνώπιον τοῦ θεοῦ, παρέστη μοι (estuvo a mi lado), Καίσαρί σε δεῖ παραστῆναι, etc.",
+   "def_sv": "En person eller varelse som står bredvid eller inför någon (intransitivt): οἱ παρεστῶτες (de närvarande), ὁ παρεστηκὼς ἐνώπιον τοῦ θεοῦ, παρέστη μοι (stod vid min sida), Καίσαρί σε δεῖ παραστῆναι osv."
+  },
+  {
+   "id": "2",
+   "label": "差し出す・引き合わせる・献じる",
+   "label_en": "to present / bring before / offer",
+   "label_es": "presentar / traer ante / ofrecer",
+   "label_sv": "att framställa / föra fram / frambära",
+   "def": "差し出す。人・物・自分自身を、ある者の前に出す・置く・献げる（他動詞）。παραστῆσαι τῷ κυρίῳ、παραστήσατε ἑαυτοὺς τῷ θεῷ、παρέστησεν ἑαυτὸν ζῶντα、παραστῆσαι ὑμᾶς ἁγίους καὶ ἀμώμους など。",
+   "def_en": "To bring forward, place before, or offer a person, thing, or oneself to someone (transitive): παραστῆσαι τῷ κυρίῳ, παραστήσατε ἑαυτοὺς τῷ θεῷ, παρέστησεν ἑαυτὸν ζῶντα, παραστῆσαι ὑμᾶς ἁγίους καὶ ἀμώμους, etc.",
+   "def_es": "Presentar, poner delante u ofrecer a una persona, cosa o a uno mismo ante alguien (transitivo): παραστῆσαι τῷ κυρίῳ, παραστήσατε ἑαυτοὺς τῷ θεῷ, παρέστησεν ἑαυτὸν ζῶντα, παραστῆσαι ὑμᾶς ἁγίους καὶ ἀμώμους, etc.",
+   "def_sv": "Föra fram, ställa fram eller frambära en person, sak eller sig själv inför någon (transitivt): παραστῆσαι τῷ κυρίῳ, παραστήσατε ἑαυτοὺς τῷ θεῷ, παρέστησεν ἑαυτὸν ζῶντα, παραστῆσαι ὑμᾶς ἁγίους καὶ ἀμώμους osv."
+  },
+  {
+   "id": "3",
+   "label": "立証する・示す",
+   "label_en": "to prove / demonstrate",
+   "label_es": "probar / demostrar",
+   "label_sv": "att bevisa / visa",
+   "def": "立証する。使24:13 の παραστῆσαι δύνανταί σοι περὶ ὧν…。訴えの内容を事実として示す、の用法。",
+   "def_en": "ACT 24:13, παραστῆσαι δύνανταί σοι περὶ ὧν…: the use of showing the content of a charge as fact.",
+   "def_es": "ACT 24:13, παραστῆσαι δύνανταί σοι περὶ ὧν…: el uso de mostrar el contenido de una acusación como un hecho.",
+   "def_sv": "APG 24:13, παραστῆσαι δύνανταί σοι περὶ ὧν…: bruket att visa innehållet i en anklagelse som faktum."
+  },
+  {
+   "id": "4",
+   "label": "用意する・差し向ける",
+   "label_en": "to provide / put at someone's disposal",
+   "label_es": "proveer / poner a disposición",
+   "label_sv": "att anskaffa / ställa till förfogande",
+   "def": "用意する。必要なもの・助けを用意し、提供する。παραστήσει μοι πλείω δώδεκα λεγεῶνας、κτήνη παραστῆσαι。",
+   "def_en": "To make ready and send needed things or help: παραστήσει μοι πλείω δώδεκα λεγεῶνας, κτήνη παραστῆσαι.",
+   "def_es": "Disponer y enviar lo necesario o ayuda: παραστήσει μοι πλείω δώδεκα λεγεῶνας, κτήνη παραστῆσαι.",
+   "def_sv": "Göra i ordning och sända det som behövs eller hjälp: παραστήσει μοι πλείω δώδεκα λεγεῶνας, κτήνη παραστῆσαι."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n41014047005": "1",
+  "n42019024003": "1",
+  "n41014069010": "1",
+  "n41014070010": "1",
+  "n42001019011": "1",
+  "n42002022017": "2",
+  "n45012001010": "2",
+  "n47011002013": "2",
+  "n43018022006": "1",
+  "n44001010014": "1",
+  "n44004010030": "1",
+  "n44004026001": "1",
+  "n44023002007": "1",
+  "n44024013002": "3",
+  "n45014010018": "1",
+  "n44027024008": "1",
+  "n51001022013": "2",
+  "n45006013011": "2",
+  "n45006016005": "2",
+  "n45006013002": "2",
+  "n45006019026": "2",
+  "n45006019011": "2",
+  "n49005027002": "2",
+  "n41004029011": "1",
+  "n45016002010": "1",
+  "n55004017005": "1",
+  "n41015035004": "1",
+  "n41015039006": "1",
+  "n43019026009": "1",
+  "n44023004003": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n41014047005": "cite:1",
+  "n42019024003": "cite:1",
+  "n41014069010": "cite:1",
+  "n41014070010": "cite:1",
+  "n42001019011": "cite:1",
+  "n42002022017": "cite:1",
+  "n45012001010": "cite:1",
+  "n47011002013": "cite:1",
+  "n43018022006": "cite:1",
+  "n44001010014": "cite:1",
+  "n44004010030": "cite:1",
+  "n44004026001": "cite:1",
+  "n44023002007": "cite:1",
+  "n44024013002": "cite:1",
+  "n45014010018": "cite:1",
+  "n44027024008": "cite:1",
+  "n51001022013": "cite:1",
+  "n45006013011": "cite:2",
+  "n45006016005": "cite:2",
+  "n45006013002": "cite:2",
+  "n45006019026": "cite:2",
+  "n45006019011": "cite:1",
+  "n49005027002": "cite:1",
+  "n41004029011": "cite:1",
+  "n45016002010": "cite:1",
+  "n55004017005": "ln",
+  "n41015035004": "ln-sense",
+  "n41015039006": "ln-sense",
+  "n43019026009": "ln-sense",
+  "n44023004003": "ln-sense"
+ },
+ "multi_assignments": {
+  "n44001003003": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 11,
+    "1": 19,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n44009041014": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 11,
+    "1": 19,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n44009039013": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 11,
+    "1": 19,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n44023033012": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 11,
+    "1": 19,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n44027023001": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 11,
+    "1": 19,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46008008005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 11,
+    "1": 19,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n47004014013": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 11,
+    "1": 19,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n55002015004": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 11,
+    "1": 19,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n44023024003": {
+   "senses": [
+    "4",
+    "2"
+   ],
+   "counts": {
+    "4": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n51001028015": {
+   "senses": [
+    "4",
+    "2"
+   ],
+   "counts": {
+    "4": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40026053011": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 5,
+   "current": "4",
+   "by": "multi-conflict"
+  }
+ }
+}

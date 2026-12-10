@@ -1,0 +1,341 @@
+{
+ "lemma": "τιμή",
+ "lemmaId": "grc:G5092",
+ "strong": "G5092",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "敬意・尊重",
+   "label_en": "respect / honor",
+   "label_es": "respeto / honra",
+   "label_sv": "aktning / ära",
+   "def": "敬意。人に対して示す敬い・尊重。πάσης τιμῆς ἀξίους、ἀπονέμοντες τιμήν、τιμὴν περισσοτέραν、τῷ τὴν τιμὴν τὴν τιμήν（ロマ13:7）など。",
+   "def_en": "Respect and honor paid to a person: πάσης τιμῆς ἀξίους, ἀπονέμοντες τιμήν, τιμὴν περισσοτέραν, τῷ τὴν τιμὴν τὴν τιμήν (ROM 13:7), etc.",
+   "def_es": "Respeto y honra que se tributan a una persona: πάσης τιμῆς ἀξίους, ἀπονέμοντες τιμήν, τιμὴν περισσοτέραν, τῷ τὴν τιμὴν τὴν τιμήν (ROM 13:7), etc.",
+   "def_sv": "Respekt och ära som visas en människa: πάσης τιμῆς ἀξίους, ἀπονέμοντες τιμήν, τιμὴν περισσοτέραν, τῷ τὴν τιμὴν τὴν τιμήν (ROM 13:7) osv."
+  },
+  {
+   "id": "2",
+   "label": "誉れ・栄誉",
+   "label_en": "honor / glory",
+   "label_es": "honra / gloria",
+   "label_sv": "ära / härlighet",
+   "def": "誉れ。δόξα（栄光）、δύναμις（力）などと並べて述べられる誉れ・栄誉。δόξα καὶ τιμή、ἡ εὐλογία καὶ ἡ τιμή、τιμὴ καὶ κράτος など。",
+   "def_en": "Honor and distinction listed with δόξα (glory), δύναμις (power), and the like: δόξα καὶ τιμή, ἡ εὐλογία καὶ ἡ τιμή, τιμὴ καὶ κράτος, etc.",
+   "def_es": "Honra y distinción enumeradas con δόξα (gloria), δύναμις (poder) y semejantes: δόξα καὶ τιμή, ἡ εὐλογία καὶ ἡ τιμή, τιμὴ καὶ κράτος, etc.",
+   "def_sv": "Ära och utmärkelse som räknas upp med δόξα (härlighet), δύναμις (makt) och liknande: δόξα καὶ τιμή, ἡ εὐλογία καὶ ἡ τιμή, τιμὴ καὶ κράτος osv."
+  },
+  {
+   "id": "3",
+   "label": "値・代価・代金",
+   "label_en": "price / value / payment",
+   "label_es": "precio / valor / pago",
+   "label_sv": "pris / värde / betalning",
+   "def": "物や土地の値、売って得た代金、買い取りの代価。τιμὴ αἵματος、ἀπὸ τῆς τιμῆς τοῦ χωρίου、τιμῆς ἠγοράσθητε など。",
+   "def_en": "The price of a thing or land, the money gained by selling, the price paid in buying: τιμὴ αἵματος, ἀπὸ τῆς τιμῆς τοῦ χωρίου, τιμῆς ἠγοράσθητε, etc.",
+   "def_es": "El precio de una cosa o de un terreno, el dinero obtenido por vender, el precio pagado al comprar: τιμὴ αἵματος, ἀπὸ τῆς τιμῆς τοῦ χωρίου, τιμῆς ἠγοράσθητε, etc.",
+   "def_sv": "Priset på en sak eller mark, de pengar man får vid försäljning, det pris som betalas vid köp: τιμὴ αἵματος, ἀπὸ τῆς τιμῆς τοῦ χωρίου, τιμῆς ἠγοράσθητε osv."
+  },
+  {
+   "id": "4",
+   "label": "尊い用途（εἰς τιμήν）",
+   "label_en": "honorable use (εἰς τιμήν)",
+   "label_es": "uso honroso (εἰς τιμήν)",
+   "label_sv": "hedrande bruk (εἰς τιμήν)",
+   "def": "尊い用途。σκεῦος εἰς τιμήν／εἰς ἀτιμίαν の形で、器の用途が尊いか卑しいかの対で用いられる。",
+   "def_en": "In the forms σκεῦος εἰς τιμήν／εἰς ἀτιμίαν, used in the pairing of whether a vessel's use is honorable or dishonorable.",
+   "def_es": "En las formas σκεῦος εἰς τιμήν／εἰς ἀτιμίαν, se usa en el par de si el uso de un vaso es honroso o deshonroso.",
+   "def_sv": "I formerna σκεῦος εἰς τιμήν／εἰς ἀτιμίαν används det i paret om ett kärls bruk är hedrande eller föraktligt."
+  },
+  {
+   "id": "5",
+   "label": "報酬・謝礼",
+   "label_en": "fee / payment",
+   "label_es": "paga / retribución",
+   "label_sv": "betalning / ersättning",
+   "def": "働きに対して支払われる報酬・謝礼。Ⅰテモ5:17 のみ（長老への『二重の』報酬）。",
+   "def_en": "Payment or reward given for work. 1TI 5:17 only (the \"double\" honorarium for elders).",
+   "def_es": "Pago o recompensa dado por el trabajo. Solo 1TI 5:17 (el honorario «doble» de los ancianos).",
+   "def_sv": "Betalning eller lön som ges för arbete. Endast 1TI 5:17 (de äldstes ”dubbla” arvode)."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40027006016": "3",
+  "n40027009016": "3",
+  "n45002007009": "2",
+  "n66004009008": "2",
+  "n66004011014": "2",
+  "n66005012020": "2",
+  "n44004034018": "3",
+  "n44005002005": "3",
+  "n44005003024": "3",
+  "n44007016013": "3",
+  "n45002010004": "2",
+  "n54001017010": "2",
+  "n54006016016": "2",
+  "n66005013039": "2",
+  "n66007012016": "2",
+  "n58002007009": "2",
+  "n58002009017": "2",
+  "n46006020003": "3",
+  "n46007023001": "3",
+  "n51002023016": "3",
+  "n44028010004": "1",
+  "n60001007021": "2",
+  "n44019019016": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40027006016": "cite:1",
+  "n40027009016": "cite:1",
+  "n45002007009": "cite:3",
+  "n66004009008": "cite:3",
+  "n66004011014": "cite:3",
+  "n66005012020": "cite:3",
+  "n44004034018": "cite:1",
+  "n44005002005": "cite:1",
+  "n44005003024": "cite:1",
+  "n44007016013": "cite:1",
+  "n45002010004": "cite:1",
+  "n54001017010": "cite:1",
+  "n54006016016": "cite:1",
+  "n66005013039": "cite:1",
+  "n66007012016": "cite:1",
+  "n58002007009": "cite:2",
+  "n58002009017": "cite:2",
+  "n46006020003": "gloss",
+  "n46007023001": "gloss",
+  "n51002023016": "cite:1",
+  "n44028010004": "cite:1",
+  "n60001007021": "ln-sense",
+  "n44019019016": "ln-sense"
+ },
+ "multi_assignments": {
+  "n55002020021": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 10,
+    "2": 18,
+    "1": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n60002007004": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 10,
+    "2": 18,
+    "1": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n54005017006": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 10,
+    "2": 18,
+    "1": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n58005004007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n45012010007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n58003003011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 11
+  },
+  "n43004044011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 11
+  },
+  "n45009021017": {
+   "senses": [
+    "4",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "4": 2,
+    "1": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 14
+  },
+  "n46012023009": {
+   "senses": [
+    "4",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "4": 2,
+    "1": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 14
+  },
+  "n55002021011": {
+   "senses": [
+    "4",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "4": 2,
+    "1": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 14
+  },
+  "n61001017006": {
+   "senses": [
+    "4",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "4": 2,
+    "1": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 14
+  },
+  "n66021026007": {
+   "senses": [
+    "4",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "4": 2,
+    "1": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 14
+  },
+  "n60003007013": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n45013007024": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n46012024018": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n45013007022": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n52004004011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n54006001010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  }
+ }
+}

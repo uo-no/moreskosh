@@ -1,0 +1,265 @@
+{
+ "lemma": "πνευματικός",
+ "lemmaId": "grc:G4152",
+ "strong": "G4152",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "御霊による・御霊に属する",
+   "label_en": "of the Spirit / belonging to the Spirit",
+   "label_es": "del Espíritu / perteneciente al Espíritu",
+   "label_sv": "från Anden / tillhörande Anden",
+   "def": "御霊による。聖霊から来る、聖霊に属する賜物・歌・知恵・祝福など。",
+   "def_en": "Gifts, songs, wisdom, blessings, and the like that come from, and belong to, the Holy Spirit.",
+   "def_es": "Dones, cantos, sabiduría, bendiciones y semejantes que vienen del Espíritu Santo y le pertenecen.",
+   "def_sv": "Gåvor, sånger, vishet, välsignelser och liknande som kommer från den helige Ande och tillhör honom."
+  },
+  {
+   "id": "2",
+   "label": "御霊に導かれた人（霊的な人）",
+   "label_en": "person led by the Spirit (spiritual person)",
+   "label_es": "persona guiada por el Espíritu (persona espiritual)",
+   "label_sv": "människa ledd av Anden (andlig människa)",
+   "def": "御霊に導かれた人。御霊に導かれて歩む者、御霊に属する人。",
+   "def_en": "One who walks led by the Spirit, a person belonging to the Spirit.",
+   "def_es": "Quien anda guiado por el Espíritu, persona que pertenece al Espíritu.",
+   "def_sv": "Den som vandrar ledd av Anden, en människa som hör till Anden."
+  },
+  {
+   "id": "3",
+   "label": "霊的な勢力",
+   "label_en": "spiritual forces",
+   "label_es": "fuerzas espirituales",
+   "label_sv": "andliga makter",
+   "def": "霊的な勢力。目に見えない霊的な悪の勢力、天にいる霊的な存在。",
+   "def_en": "Invisible spiritual forces of evil, and spiritual beings in the heavens.",
+   "def_es": "Fuerzas espirituales invisibles del mal, y seres espirituales en los cielos.",
+   "def_sv": "Osynliga andliga makter av ondska, och andliga väsen i himlarna."
+  },
+  {
+   "id": "4",
+   "label": "復活の体（御霊のからだ）",
+   "label_en": "resurrection body (body of the Spirit)",
+   "label_es": "cuerpo de la resurrección (cuerpo del Espíritu)",
+   "label_sv": "uppståndelsekropp (Andens kropp)",
+   "def": "復活の体。復活のからだ、御霊に属する新しいからだ。",
+   "def_en": "The resurrection body, the new body that belongs to the Spirit.",
+   "def_es": "El cuerpo de la resurrección, el cuerpo nuevo que pertenece al Espíritu.",
+   "def_sv": "Uppståndelsekroppen, den nya kropp som tillhör Anden."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n45001011010": "1",
+  "n46002013015": "1",
+  "n46014001007": "1",
+  "n51001009028": "1",
+  "n49001003017": "1",
+  "n45015027010": "1",
+  "n46002015003": "2",
+  "n46014037007": "2",
+  "n48006001011": "2",
+  "n49006012026": "3",
+  "n46012001004": "1",
+  "n49005019008": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n45001011010": "cite:1",
+  "n46002013015": "cite:1",
+  "n46014001007": "cite:1",
+  "n51001009028": "cite:1",
+  "n49001003017": "cite:1",
+  "n45015027010": "cite:1",
+  "n46002015003": "cite:1",
+  "n46014037007": "cite:1",
+  "n48006001011": "cite:1",
+  "n49006012026": "cite:1",
+  "n46012001004": "ln",
+  "n49005019008": "ln-sense"
+ },
+ "multi_assignments": {
+  "n45007014006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46003001008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46009011005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46010003005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46010004005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46010004011": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46015044006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46015044013": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46015046005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46015046011": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n60002005008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n51003016019": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n60002005013": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 4,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n46002013014": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln",
+   "division": 11,
+   "current": "1",
+   "by": "multi-conflict"
+  }
+ }
+}

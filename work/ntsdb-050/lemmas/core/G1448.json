@@ -1,0 +1,258 @@
+{
+ "lemma": "ἐγγίζω",
+ "lemmaId": "grc:G1448",
+ "strong": "G1448",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "近づく（人・場所・物に）",
+   "label_en": "to come near (to a person / place / thing)",
+   "label_es": "acercarse (a una persona / un lugar / una cosa)",
+   "label_sv": "att komma nära (en person / plats / sak)",
+   "def": "人・場所・物に近づく。（時が迫るのではなく、場所としての近さ。）ἤγγισεν τῇ πύλῃ、ἐγγίζων τῇ Δαμασκῷ、ἤγγισεν τῷ Ἰησοῦ、ὁ παραδιδούς ἤγγικεν など。",
+   "def_en": "Drawing near spatially to a person, place, or thing: ἤγγισεν τῇ πύλῃ, ἐγγίζων τῇ Δαμασκῷ, ἤγγισεν τῷ Ἰησοῦ, ὁ παραδιδούς ἤγγικεν, etc.",
+   "def_es": "Acercarse espacialmente a una persona, un lugar o una cosa: ἤγγισεν τῇ πύλῃ, ἐγγίζων τῇ Δαμασκῷ, ἤγγισεν τῷ Ἰησοῦ, ὁ παραδιδούς ἤγγικεν, etc.",
+   "def_sv": "Närma sig rumsligt en person, plats eller sak: ἤγγισεν τῇ πύλῃ, ἐγγίζων τῇ Δαμασκῷ, ἤγγισεν τῷ Ἰησοῦ, ὁ παραδιδούς ἤγγικεν osv."
+  },
+  {
+   "id": "2",
+   "label": "神に近づく",
+   "label_en": "to draw near to God",
+   "label_es": "acercarse a Dios",
+   "label_sv": "att nalkas Gud",
+   "def": "神に近づく。ἐγγίζειν τῷ θεῷ の形で、神に近づく。ヤコ4:8、ヘブ7:19。",
+   "def_en": "In the form ἐγγίζειν τῷ θεῷ, drawing near to God. JAS 4:8, HEB 7:19.",
+   "def_es": "En la forma ἐγγίζειν τῷ θεῷ, acercarse a Dios. JAS 4:8, HEB 7:19.",
+   "def_sv": "I formen ἐγγίζειν τῷ θεῷ, att nalkas Gud. JAK 4:8, HEB 7:19."
+  },
+  {
+   "id": "3",
+   "label": "時・出来事が近づく・迫る",
+   "label_en": "to draw near (of time / events)",
+   "label_es": "acercarse (el tiempo / los acontecimientos)",
+   "label_sv": "att nalkas (tid / händelser)",
+   "def": "時・日・出来事・到来するものが間近に迫る。ἤγγικεν ἡ βασιλεία、ἤγγικεν ὁ καιρός／ἡ ὥρα／ἡ ἡμέρα／τὸ τέλος など。",
+   "def_en": "A time, day, event, or something coming draws close: ἤγγικεν ἡ βασιλεία, ἤγγικεν ὁ καιρός／ἡ ὥρα／ἡ ἡμέρα／τὸ τέλος, etc.",
+   "def_es": "Un tiempo, un día, un acontecimiento o algo que viene se aproxima: ἤγγικεν ἡ βασιλεία, ἤγγικεν ὁ καιρός／ἡ ὥρα／ἡ ἡμέρα／τὸ τέλος, etc.",
+   "def_sv": "En tid, en dag, en händelse eller något kommande närmar sig: ἤγγικεν ἡ βασιλεία, ἤγγικεν ὁ καιρός／ἡ ὥρα／ἡ ἡμέρα／τὸ τέλος osv."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n42010009010": "3",
+  "n41001015008": "3",
+  "n40003002004": "3",
+  "n40004017010": "3",
+  "n40026045015": "3",
+  "n40021001003": "1",
+  "n42024028002": "1",
+  "n42018035005": "1",
+  "n42007012003": "1",
+  "n42015025013": "1",
+  "n42022047016": "1",
+  "n41011001003": "1",
+  "n42019029004": "1",
+  "n42012033021": "1",
+  "n44023015026": "1",
+  "n42019037001": "1",
+  "n42021008020": "3",
+  "n42021028012": "3",
+  "n42022001001": "3",
+  "n44009003007": "1",
+  "n59005008013": "3",
+  "n45013012007": "3",
+  "n58007019012": "2",
+  "n59004008001": "2",
+  "n59004008005": "2",
+  "n58010025016": "3",
+  "n40021034003": "3",
+  "n44007017003": "3",
+  "n60004007005": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n42010009010": "cite:1",
+  "n41001015008": "cite:1",
+  "n40003002004": "cite:1",
+  "n40004017010": "cite:1",
+  "n40026045015": "cite:1",
+  "n40021001003": "cite:1",
+  "n42024028002": "cite:1",
+  "n42018035005": "cite:1",
+  "n42007012003": "cite:1",
+  "n42015025013": "cite:1",
+  "n42022047016": "cite:1",
+  "n41011001003": "cite:1",
+  "n42019029004": "cite:1",
+  "n42012033021": "cite:1",
+  "n44023015026": "cite:1",
+  "n42019037001": "cite:1",
+  "n42021008020": "cite:1",
+  "n42021028012": "cite:1",
+  "n42022001001": "cite:1",
+  "n44009003007": "cite:1",
+  "n59005008013": "cite:1",
+  "n45013012007": "cite:1",
+  "n58007019012": "cite:3",
+  "n59004008001": "cite:3",
+  "n59004008005": "cite:3",
+  "n58010025016": "cite:1",
+  "n40021034003": "ln-sense",
+  "n44007017003": "ln-sense",
+  "n60004007005": "ln-sense"
+ },
+ "multi_assignments": {
+  "n42019041003": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n42015001004": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n42024015012": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44010009009": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44022006006": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n40010007006": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 3,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42010011020": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 3,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42021020011": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 3,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n40026046004": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 3,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n41014042007": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 3,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42018040010": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 3,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44021033002": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 3,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n50002030008": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "multi",
+   "current": "1",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  }
+ }
+}

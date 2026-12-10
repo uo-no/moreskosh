@@ -1,0 +1,330 @@
+{
+ "lemma": "περισσεύω",
+ "lemmaId": "grc:G4052",
+ "strong": "G4052",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "豊かにあふれる・増し加わる",
+   "label_en": "to overflow / abound",
+   "label_es": "sobreabundar / abundar",
+   "label_sv": "att flöda över / vara rik på",
+   "def": "恵み・愛・喜び・慰め・信仰などが豊かにあふれ、増し加わる。ἵνα περισσεύητε μᾶλλον、περισσεύει ἡ παράκλησις、περισσεύσαι τῇ ἀγάπῃ、ἐπερίσσευσεν εἰς ἡμᾶς（恵みが）、ἐπερίσσευον τῷ ἀριθμῷ など。",
+   "def_en": "Grace, love, joy, comfort, faith, and the like are richly overflowing and increasing: ἵνα περισσεύητε μᾶλλον, περισσεύει ἡ παράκλησις, περισσεύσαι τῇ ἀγάπῃ, ἐπερίσσευσεν εἰς ἡμᾶς (grace), ἐπερίσσευον τῷ ἀριθμῷ, etc.",
+   "def_es": "La gracia, el amor, el gozo, el consuelo, la fe y semejantes abundan ricamente y aumentan: ἵνα περισσεύητε μᾶλλον, περισσεύει ἡ παράκλησις, περισσεύσαι τῇ ἀγάπῃ, ἐπερίσσευσεν εἰς ἡμᾶς (la gracia), ἐπερίσσευον τῷ ἀριθμῷ, etc.",
+   "def_sv": "Nåd, kärlek, glädje, tröst, tro och liknande flödar rikligt och ökar: ἵνα περισσεύητε μᾶλλον, περισσεύει ἡ παράκλησις, περισσεύσαι τῇ ἀγάπῃ, ἐπερίσσευσεν εἰς ἡμᾶς (nåden), ἐπερίσσευον τῷ ἀριθμῷ osv."
+  },
+  {
+   "id": "2",
+   "label": "余る・残る",
+   "label_en": "to be left over / remain",
+   "label_es": "sobrar / quedar",
+   "label_sv": "att bli över / återstå",
+   "def": "余る。必要を満たしたうえで残る。τὸ περισσεῦον τῶν κλασμάτων（余ったパン屑）、ἐκ τοῦ περισσεύοντος αὐτοῖς（彼らの有り余る中から）。",
+   "def_en": "To be left over after needs are met: τὸ περισσεῦον τῶν κλασμάτων (the leftover scraps), ἐκ τοῦ περισσεύοντος αὐτοῖς (out of their surplus).",
+   "def_es": "Sobrar tras haberse cubierto las necesidades: τὸ περισσεῦον τῶν κλασμάτων (lo que sobró de los pedazos), ἐκ τοῦ περισσεύοντος αὐτοῖς (de lo que les sobra).",
+   "def_sv": "Bli över sedan behoven tillgodosetts: τὸ περισσεῦον τῶν κλασμάτων (det som blev över av bitarna), ἐκ τοῦ περισσεύοντος αὐτοῖς (av deras överflöd)."
+  },
+  {
+   "id": "3",
+   "label": "有り余るほど持つ",
+   "label_en": "to have more than enough",
+   "label_es": "tener más que suficiente",
+   "label_sv": "att ha mer än nog",
+   "def": "有り余るほど持つ。物・財を必要以上に持つ。περισσεύονται ἄρτων、περισσεύειν καὶ ὑστερεῖσθαι、περισσεύω πεπλήρωμαι、ἐν τῷ περισσεύειν τινί（持ち物が多い）、περισσευθήσεται（さらに与えられる）。",
+   "def_en": "To have goods and wealth beyond what is needed: περισσεύονται ἄρτων, περισσεύειν καὶ ὑστερεῖσθαι, περισσεύω πεπλήρωμαι, ἐν τῷ περισσεύειν τινί (having many possessions), περισσευθήσεται (more will be given).",
+   "def_es": "Tener bienes y riquezas más allá de lo necesario: περισσεύονται ἄρτων, περισσεύειν καὶ ὑστερεῖσθαι, περισσεύω πεπλήρωμαι, ἐν τῷ περισσεύειν τινί (tener muchas posesiones), περισσευθήσεται (se le dará más).",
+   "def_sv": "Ha varor och rikedom utöver vad som behövs: περισσεύονται ἄρτων, περισσεύειν καὶ ὑστερεῖσθαι, περισσεύω πεπλήρωμαι, ἐν τῷ περισσεύειν τινί (att ha många ägodelar), περισσευθήσεται (det ska ges mer)."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n46015058008": "1",
+  "n51002007012": "1",
+  "n49001008002": "1",
+  "n43006012010": "2",
+  "n42009017009": "2",
+  "n40013012007": "3",
+  "n40025029007": "3",
+  "n40014020009": "2",
+  "n40015037008": "2",
+  "n40005020007": "1",
+  "n45015013017": "1",
+  "n46008008012": "1",
+  "n47001005003": "1",
+  "n47001005014": "1",
+  "n47003009010": "1",
+  "n47009008017": "1",
+  "n50001026005": "1",
+  "n47004015015": "1",
+  "n47009012017": "1",
+  "n45005015039": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n46015058008": "cite:1",
+  "n51002007012": "cite:1",
+  "n49001008002": "cite:1",
+  "n43006012010": "cite:1",
+  "n42009017009": "cite:1",
+  "n40013012007": "cite:1",
+  "n40025029007": "cite:1",
+  "n40014020009": "cite:1",
+  "n40015037008": "cite:1",
+  "n40005020007": "cite:1",
+  "n45015013017": "cite:1",
+  "n46008008012": "gloss",
+  "n47001005003": "multi",
+  "n47001005014": "multi",
+  "n47003009010": "multi",
+  "n47009008017": "multi",
+  "n50001026005": "multi",
+  "n47004015015": "multi",
+  "n47009012017": "multi",
+  "n45005015039": "multi"
+ },
+ "multi_assignments": {
+  "n47009008007": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n43006013015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n46014012015": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 5,
+    "3": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n52003012007": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 5,
+    "3": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n52004001028": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 5,
+    "3": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n52004010018": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 5,
+    "3": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n47008002017": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 5,
+    "3": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n47008007005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 5,
+    "3": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n47008007027": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 5,
+    "3": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n50001009012": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 5,
+    "3": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n44016005009": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n42012015015": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n42021004006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n41012044005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n45003007011": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n50004012006": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 14,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n42015017011": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "rule_sense": "2",
+   "rule_by": "multi",
+   "current": "3",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n50004012018": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "3",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n50004018005": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "3",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  }
+ }
+}
