@@ -208,7 +208,7 @@ function _mobileInspectorDetail(greek, rawMorph, ref, lemma) {
     /* 統語論ラベルを非同期注入（_buildSyntaxLabelHTML を desktop と共用）。 */
     _fillMvvSyntaxSlot(_scopeWords, AppState.inspect.data?.ref || ref);
     /* StudyPanel parity: Usage trends / Etymology / Abbott-Smith を非同期注入。 */
-    _fillMvvLevel2Slot(_mvvResolvedId);
+    _fillMvvLevel2Slot(_mvvResolvedId, _tokenVerseIdForRef(AppState.inspect.data?.ref || ref));
 }
 
 /* Phase F-3: 語A解析中に語Bへ移動した場合、古い非同期結果の誤注入を防ぐ世代カウンタ。
@@ -381,7 +381,7 @@ async function _fillMvvSyntaxSlot(words, targetRef) {
  * Desktop _renderReadingNotes の同名セクションと同じデータ・HTML 構造を使う。
  * 世代管理は _mvvLevel2Gen で stale 注入を防ぐ。 */
 let _mvvLevel2Gen = 0;
-async function _fillMvvLevel2Slot(resolvedId) {
+async function _fillMvvLevel2Slot(resolvedId, verseId) {
     const etmSlot = document.getElementById('mvv-etymology-slot');
     const abbSlot = document.getElementById('mvv-abbott-slot');
     if (!etmSlot && !abbSlot) return;
@@ -402,8 +402,11 @@ async function _fillMvvLevel2Slot(resolvedId) {
         const _abbottDigitsMvv = resolvedId ? resolvedId.replace(/^grc:G/i, '') : '';
         let abbottSmithText = '';
         const _inNtsdbMvv = await ntsdbHasEntry(resolvedId);   /* #429: NTSDB 収録語は Abbott-Smith 本文を出さない */
+        let ntsdbSensesHTML = '';   /* #620: このトークンの NTSDB の語義（無ければ ''＝従来どおりリンクのみ） */
         if (_inNtsdbMvv) {
             abbottSmithText = '';
+            ntsdbSensesHTML = await ntsdbTokenSensesHTML(resolvedId, verseId);
+            if (myGen !== _mvvLevel2Gen) return;
         } else if (_enUiAbbottMvv && _abbottDigitsMvv) {
             await loadDict(_abbottDigitsMvv);
             abbottSmithText = (I18N.lang === 'es' && abbottSmithDict?.[_abbottDigitsMvv]?.descriptionEs) || (I18N.lang === 'sv' && abbottSmithDict?.[_abbottDigitsMvv]?.descriptionSv) || abbottSmithDict?.[_abbottDigitsMvv]?.descriptionEn || '';   /* #121: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
@@ -421,7 +424,7 @@ async function _fillMvvLevel2Slot(resolvedId) {
 
         /* Abbott-Smith full text */
         const abbottFullHTML = _inNtsdbMvv
-            ? `<div class="rn-dict-full-section" data-study-section="abbott">${ntsdbWordLinkHTML(resolvedId)}</div>`
+            ? `<div class="rn-dict-full-section" data-study-section="abbott">${ntsdbSensesHTML}${ntsdbWordLinkHTML(resolvedId)}</div>`
             : abbottSmithText
             ? `<div class="rn-dict-full-section" data-study-section="abbott">
                    <div class="rn-dict-full-text">${_enUiAbbottMvv ? _renderDictionaryLinkedText(abbottSmithText) : _renderAbbottFullText(abbottSmithText)}</div>

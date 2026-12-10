@@ -1237,6 +1237,10 @@ async function _renderReadingNotes(p) {
     const _enUiAbbott = window.I18N && I18N.lang !== 'ja';
     const _abbottDigits = resolvedId ? resolvedId.replace(/^grc:G/i, '') : '';
     const _inNtsdb = await ntsdbHasEntry(resolvedId);   /* #429: NTSDB 収録語は Abbott-Smith 本文を出さない */
+    /* #620: NTSDB 収録語では、このトークンの語義（単一＝その語義／複数割り振り＝候補すべて＋注記）をその場で出す。無ければ '' */
+    const ntsdbSensesHTML = _inNtsdb
+        ? await ntsdbTokenSensesHTML(resolvedId, _tokenVerseIdForRef(ref))
+        : '';
     if (!_inNtsdb && _enUiAbbott && _abbottDigits) await loadDict(_abbottDigits);
     const abbottSmithText = _inNtsdb ? '' : _enUiAbbott
         ? ((I18N.lang === 'es' && abbottSmithDict?.[_abbottDigits]?.descriptionEs) || (I18N.lang === 'sv' && abbottSmithDict?.[_abbottDigits]?.descriptionSv) || abbottSmithDict?.[_abbottDigits]?.descriptionEn || '')   /* #107: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
@@ -1366,7 +1370,7 @@ async function _renderReadingNotes(p) {
 
     /* ── Abbott-Smith full text (Level 2) ── */
     const abbottFullHTML = _inNtsdb
-        ? `<div class="rn-dict-full-section">${ntsdbWordLinkHTML(resolvedId)}</div>`
+        ? `<div class="rn-dict-full-section">${ntsdbSensesHTML}${ntsdbWordLinkHTML(resolvedId)}</div>`
         : abbottSmithText
         ? `<div class="rn-dict-full-section">
                <div class="rn-dict-full-text">${_enUiAbbott ? _renderDictionaryLinkedText(abbottSmithText) : _renderAbbottFullText(abbottSmithText)}</div>
@@ -2015,6 +2019,22 @@ const activeVEl = document.getElementById('active-v');
 /* SP-3: StudyTarget v0 setter — 「何を調べているか」を記録する最小helper。
    ref = "JHN 3:1!1" 形式。falsy なら null（guard）。
    inspect.data / studyOrigin は変更しない。 */
+/* #620: 語パネルで開いているトークンの verseId（NTSDB の割り当てのキー）。inspect.data → studyTarget →
+   表示中の語の配列（ref で照合）の順に引く。引けなければ ''（語義はその場に出さず、従来どおりリンクのみ） */
+function _tokenVerseIdForRef(ref) {
+    const d = AppState.inspect && AppState.inspect.data;
+    if (d && d.verseId && (!ref || d.ref === ref)) return String(d.verseId);
+    const st = AppState.studyTarget;
+    if (st && st.verseId && (!ref || st.ref === ref)) return String(st.verseId);
+    if (!ref) return '';
+    for (const arr of [typeof _wlvActiveScopeWords !== 'undefined' ? _wlvActiveScopeWords : null,
+                       typeof _wlvWordCache !== 'undefined' ? _wlvWordCache : null]) {
+        if (!Array.isArray(arr)) continue;
+        const t = arr.find(w => w && w.ref === ref);
+        if (t && t.verseId) return String(t.verseId);
+    }
+    return '';
+}
 function _setStudyTarget(ref, verseId) {
     AppState.studyTarget = ref ? { type: 'TOKEN', ref, verseId: verseId || '' } : null;
 }
