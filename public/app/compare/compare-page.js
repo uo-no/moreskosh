@@ -1987,10 +1987,19 @@
     /* 語義の名前は今の辞書から引く（保存していない） */
     await ensureLemmas([...new Set(cards.filter((x) => x.strong && x.sense_no != null).map((x) => x.strong))]);
     if (gen !== S.gen) return;
-    const senseOf = (x) => {
+    /* #638：sense_no は「3」（確定）または「1|2」（候補の集合）。null は語義の割り当てなし／旧い保存（そのまま表示できる） */
+    const idsOf = (x) => (x.sense_no == null || x.sense_no === '' ? [] : String(x.sense_no).split('|'));
+    const senseOf = (x, id) => {
       const lem = x.strong ? _lemmaDone.get(x.strong) : null;
-      const s = lem && Array.isArray(lem.senses) && x.sense_no != null ? lem.senses.find((y) => String(y.id) === String(x.sense_no)) : null;
+      const s = lem && Array.isArray(lem.senses) ? lem.senses.find((y) => String(y.id) === String(id)) : null;
       return s ? s.label || '' : '';
+    };
+    const senseHtml = (x) => {
+      const ids = idsOf(x);
+      if (ids.length > 1) return ids.map((id) => { const l = senseOf(x, id); return `<span class="cmp-badge is-cand" title="${esc(CD.SENSE_CANDIDATES_NOTE)}">語義 ${esc(id)}（候補）</span>${l ? `<b class="cmp-sense-l">${esc(l)}</b>` : ''}`; }).join('');
+      if (!ids.length) return '';
+      const l = senseOf(x, ids[0]);
+      return `<span class="cmp-badge">語義 ${esc(ids[0])}</span>${l ? `<b class="cmp-sense-l">${esc(l)}</b>` : ''}`;
     };
     const vtext = (x) => esc(CD.collectedVerseText(x));
     let h = `<p class="cmp-coll-lead">${esc(collPlaceText())} で集めたもの（${items.length}件）</p>`;
@@ -2000,10 +2009,9 @@
     if (cards.length) {
       h += '<h3 class="cmp-coll-h">語カード</h3><ul class="cmp-coll-list">';
       for (const x of cards) {
-        const label = senseOf(x);
         h += `<li class="cmp-coll-i is-card" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><span class="cmp-coll-v">${vtext(x)}</span><span class="cmp-gk-l">${esc(x.lemma)}</span>`
           + (x.strong ? `<span class="cmp-badge">${esc(x.strong)}</span>` : '')
-          + (x.sense_no != null ? `<span class="cmp-badge">語義 ${esc(x.sense_no)}</span>${label ? `<b class="cmp-sense-l">${esc(label)}</b>` : ''}` : '')
+          + senseHtml(x)
           + (x.strong ? `<a class="cmp-wordlink" href="/ja/word/${esc(x.strong)}/" target="_blank" rel="noopener">語ページへ</a>` : '')
           + `<span class="cmp-mine-act"><button type="button" data-coll="del" data-id="${esc(x.id)}">外す</button></span></li>`;
       }

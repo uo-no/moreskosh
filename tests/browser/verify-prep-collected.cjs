@@ -291,6 +291,27 @@ function scriptureSamples() {
     await ctx.close();
   }
 
+  /* ───── J（#638）：候補の集合の語カードは候補の語義すべてを「候補」として出す。旧い保存（sense_no が null）もそのまま表示 ───── */
+  {
+    const dbj = { rows: [
+      { id: 'j1', kind: 'word_card', book: 'HEB', chapter: 6, verse: 17, verse_end: null, lemma: 'βούλομαι', strong: 'G1014', sense_no: '1|2', citation: null, body: null, created_at: '2026-12-10T00:00:00Z' },
+      { id: 'j2', kind: 'word_card', book: 'HEB', chapter: 6, verse: 17, verse_end: null, lemma: 'θεός', strong: 'G2316', sense_no: '1', citation: null, body: null, created_at: '2026-12-10T00:00:01Z' },
+      { id: 'j3', kind: 'word_card', book: 'HEB', chapter: 6, verse: 17, verse_end: null, lemma: 'βούλομαι', strong: 'G1014', sense_no: null, citation: null, body: null, created_at: '2026-12-10T00:00:02Z' },
+    ] };
+    const { ctx, page } = await newPage(browser, dbj);
+    await page.goto(`${base}/prep/compare?ref=HEB.6.17-17`);
+    await settle(page);
+    await page.click('#cmp-bar .cmp-coll-chip').catch(() => {});
+    await page.waitForFunction(() => document.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-coll-i').length >= 3, null, { timeout: 15000 }).catch(() => {});
+    const r = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-coll-i.is-card')].map((li) => ({ id: li.dataset.id, badges: [...li.querySelectorAll('.cmp-badge')].map((b) => b.textContent + (b.classList.contains('is-cand') ? '*' : '')) })));
+    const by = (id) => (r.find((x) => x.id === id) || {}).badges || [];
+    check('J 候補の語カード：語義1・語義2が両方「（候補）」として出る', by('j1').includes('語義 1（候補）*') && by('j1').includes('語義 2（候補）*'), JSON.stringify(r));
+    check('J 単一の語カードは従来どおり（候補の印なし）', by('j2').includes('語義 1') && !by('j2').some((x) => /候補/.test(x)), JSON.stringify(r));
+    check('J sense_no が null の旧い保存は語義のバッジなしでそのまま出る', by('j3').length === 1 && by('j3')[0] === 'G1014', JSON.stringify(r));
+    check('J 画面のエラーなし', !page.errors.length, page.errors.join(' | '));
+    await ctx.close();
+  }
+
   await browser.close();
   srv.close();
   const failed = results.filter((r) => !r.ok).length;

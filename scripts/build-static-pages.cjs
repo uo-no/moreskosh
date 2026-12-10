@@ -133,12 +133,14 @@ for (const gi of Object.keys(senseMap).sort((a, b) => Number(a) - Number(b))) {
   if (sids.length > 1) a.multi++;
   a.forms.set(tk.form, (a.forms.get(tk.form) || 0) + 1);
   for (const sid of sids) {
-    if (!a.senses.has(sid)) a.senses.set(sid, { count: 0, verses: [], seen: new Set() });
+    if (!a.senses.has(sid)) a.senses.set(sid, { count: 0, verses: [], seen: new Set(), candVerses: [], candSeen: new Set() });
     const sv = a.senses.get(sid);
     sv.count += SHARE_DEN / sids.length;
-    if (sids.length > 1) continue;
+    /* #637：候補の用例の節は candVerses に別に持つ（確定した用例の verses には混ぜない）。代表例に使うのは、確定した用例が無い語義だけ */
+    const cand = sids.length > 1;
     const vk = `${tk.book} ${tk.ch}:${tk.v}`;
-    if (!sv.seen.has(vk)) { sv.seen.add(vk); sv.verses.push({ book: tk.book, ch: tk.ch, v: tk.v }); }
+    const seen = cand ? sv.candSeen : sv.seen;
+    if (!seen.has(vk)) { seen.add(vk); (cand ? sv.candVerses : sv.verses).push({ book: tk.book, ch: tk.ch, v: tk.v }); }
   }
 }
 /* 按分の件数の表示（小数は2桁まで。整数はそのまま） */
@@ -216,6 +218,7 @@ function morphLabel(lang, key) {
 
 const T = {
   ja: {
+    candNote: '候補として現れる箇所',
     siteName: 'Bible Green', htmlLang: 'ja',
     wordTitle: (lemma, g, tr) => `${lemma}（${g}）ギリシャ語新約の語｜Bible Green`.replace('（）', ''),
     freq: '新約での出現', freqUnit: '回', senses: '語義（NTSDB）',
@@ -230,6 +233,7 @@ const T = {
     dictLang: 'en',
   },
   en: {
+    candNote: 'Passage where this appears as a candidate sense',
     siteName: 'Bible Green', htmlLang: 'en',
     freq: 'Occurrences in the New Testament', freqUnit: '', senses: 'Senses (NTSDB)',
     multiNote: (n) => `Of these, ${n} ${n === '1' ? 'is' : 'are'} not assigned to a single sense but kept as candidates for several senses (not a settled sense). The per-sense counts include ${n === '1' ? 'it' : 'them'}, divided equally among the candidates.`, forms: 'Forms in the text', formsMore: (n) => `and ${n} more forms`,
@@ -243,6 +247,7 @@ const T = {
     dictLang: 'en',
   },
   es: {
+    candNote: 'Pasaje donde aparece como acepción candidata',
     siteName: 'Bible Green', htmlLang: 'es',
     freq: 'Apariciones en el Nuevo Testamento', freqUnit: '', senses: 'Acepciones (NTSDB)',
     multiNote: (n) => `De ellas, ${n} no se asigna${n === '1' ? '' : 'n'} a una sola acepción, sino que se mantiene${n === '1' ? '' : 'n'} como candidata${n === '1' ? '' : 's'} a varias (no es una acepción establecida). Los recuentos por acepción la${n === '1' ? '' : 's'} incluyen, repartida${n === '1' ? '' : 's'} a partes iguales entre las candidatas.`, forms: 'Formas en el texto', formsMore: (n) => `y ${n} formas más`,
@@ -256,6 +261,7 @@ const T = {
     dictLang: 'es',
   },
   sv: {
+    candNote: 'Ställe där den förekommer som kandidatbetydelse',
     siteName: 'Bible Green', htmlLang: 'sv',
     freq: 'Förekomster i Nya testamentet', freqUnit: '', senses: 'Betydelser (NTSDB)',
     multiNote: (n) => `Av dessa är ${n} inte knutna till en enda betydelse utan står kvar som kandidater för flera (ingen fastställd betydelse). Antalen per betydelse inkluderar dem, jämnt fördelade mellan kandidaterna.`, forms: 'Former i texten', formsMore: (n) => `och ${n} former till`,
@@ -408,12 +414,12 @@ function dividedNote(d, labelOf) {
   if (e.kind === 'reading') return `（読みが分かれる${e.axis ? `（${e.axis}）` : ''}：${e.readings.map((r) => r.ja).join('／')}）`;
   return d.assigned ? `（語義${e.rivalSense}「${labelOf(e.rivalSense)}」とも読める）` : `（語義${e.sense}に割り当て。こちらでも読める）`;
 }
-function exampleItem(lang, x, note, reason) {
+function exampleItem(lang, x, note, reason, candNote) {
   const t = T[lang];
   const vt = (trans[lang][x.book + ' ' + x.ch] || {})[String(x.v)];
   const gk = greekOf.get(`${x.book} ${x.ch}:${x.v}`);
   const bn = bookName(lang, bookByKey.get(x.book));
-  return `<li><p class="sp-ref">${esc(bn)} ${x.ch}:${x.v}</p><p class="sp-greek" lang="grc">${esc(gk)}</p>${vt ? `<p class="sp-trans">${esc(vt)}</p>` : ''}${note ? `<p class="sp-note sp-divided">${esc(note)}</p>` : ''}${reason ? `<p class="sp-note sp-reason">理由：${esc(reason)}</p>` : ''}<p><a href="${refUrl(lang, x)}">${esc(t.readVerse(bn, x.ch, x.v))}</a></p></li>`;
+  return `<li><p class="sp-ref">${esc(bn)} ${x.ch}:${x.v}${candNote ? ` <span class="sp-note sp-cand">${esc(candNote)}</span>` : ''}</p><p class="sp-greek" lang="grc">${esc(gk)}</p>${vt ? `<p class="sp-trans">${esc(vt)}</p>` : ''}${note ? `<p class="sp-note sp-divided">${esc(note)}</p>` : ''}${reason ? `<p class="sp-note sp-reason">理由：${esc(reason)}</p>` : ''}<p><a href="${refUrl(lang, x)}">${esc(t.readVerse(bn, x.ch, x.v))}</a></p></li>`;
 }
 
 function buildWord(lang, rep) {
@@ -460,7 +466,9 @@ function buildWord(lang, rep) {
       const cmp = (a, b) => { const p = pos(a), q = pos(b); return p[0] - q[0] || p[1] - q[1] || p[2] - q[2]; };
       ex = [...ex, ...[...dm.values()].map((d) => d.x).filter((x) => !have.has(key(x)))].sort(cmp);
     }
-    if (!ex.length) omitted.senseExamples.push(`${lang}:${rep}:${s.id}`);
+    /* #637：確定した用例が無く候補としてだけ現れる語義には、候補の用例を1件、注記つきで出す（確定した用例とは言わない） */
+    const candEx = !ex.length && sv && sv.candVerses.length ? pickExamples(sv.candVerses).slice(0, 1) : [];
+    if (!ex.length && !candEx.length) omitted.senseExamples.push(`${lang}:${rep}:${s.id}`);
     const exNote = (x) => { const d = dm && dm.get(`${x.book} ${x.ch}:${x.v}`); return d ? dividedNote(d, labelOf) : ''; };
     /* #491：理由は項目（語義）単位なので、この語義の用例の並びで項目ごとに最初の注記の直後に1回だけ出す（日本語のみ） */
     const reasonShown = new Set();
@@ -470,7 +478,7 @@ function buildWord(lang, rep) {
       reasonShown.add(d.entry);
       return d.entry.reason.ja;
     };
-    return `<li><strong>${esc(label)}</strong> <span class="sp-cnt">(${fmtCount(cnt)})</span>${def ? `<br>${esc(def)}` : ''}${s.layers ? `<br><span class="sp-note">${esc(attestText(lang, s.layers))}</span>` : ''}${ex.length ? `<ul class="sp-ex">${ex.map((x) => exampleItem(lang, x, exNote(x), exReason(x))).join('')}</ul>` : ''}</li>`;
+    return `<li><strong>${esc(label)}</strong> <span class="sp-cnt">(${fmtCount(cnt)})</span>${def ? `<br>${esc(def)}` : ''}${s.layers ? `<br><span class="sp-note">${esc(attestText(lang, s.layers))}</span>` : ''}${ex.length ? `<ul class="sp-ex">${ex.map((x) => exampleItem(lang, x, exNote(x), exReason(x))).join('')}</ul>` : ''}${candEx.length ? `<ul class="sp-ex sp-ex-cand">${candEx.map((x) => exampleItem(lang, x, '', '', t.candNote)).join('')}</ul>` : ''}</li>`;
   });
   parts.push(`<section><h2>${t.senses}</h2><ol>${items.join('')}</ol></section>`);
 

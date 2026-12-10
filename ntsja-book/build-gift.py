@@ -152,7 +152,8 @@ def align_segs(b, ch, v):
     x = _align_cache[(b, ch)].get(str(v))
     return x['segments'] if x and isinstance(x.get('segments'), list) else None
 ex_stats = {'with': 0, 'none': 0, 'no_ja': 0}
-def example_html(toks):
+def example_html(toks, cand=False):
+    # #637：cand=True は候補（複数割り振り）の用例。確定した用例が無い語義にだけ使い、見出しを「候補として現れる箇所」にする
     if not toks:
         ex_stats['none'] += 1
         return ''
@@ -170,7 +171,7 @@ def example_html(toks):
     else:
         ex_stats['no_ja'] += 1
     ex_stats['with'] += 1
-    return f'<span class="ex"><span class="k">代表例</span> <span class="exref">{BOOKS[vk[0]]} {vk[1]}:{vk[2]}</span> <span class="gk" lang="grc">{gk}</span>{ja}</span>'
+    return f'<span class="ex"><span class="k">{"候補として現れる箇所" if cand else "代表例"}</span> <span class="exref">{BOOKS[vk[0]]} {vk[1]}:{vk[2]}</span> <span class="gk" lang="grc">{gk}</span>{ja}</span>'
 def grouped_refs(toks):
     by_book = collections.OrderedDict()
     for k in toks:
@@ -271,7 +272,7 @@ for d in lemmas:
         if ctoks:
             # 複数割り振りの用例：この語義は候補の1つ（確定ではない）。件数は按分で数えている
             refs_html += f'<br><span class="ex"><span class="k">候補の箇所</span> <span class="refs">{grouped_refs(ctoks)}</span></span>'
-        p = f'<p class="sense"><span class="marker">〔{strong}-{s["id"]}〕</span> <span class="label">{s["id"]}. {html.escape(s["label"])}</span> <span class="cnt">{fmt_cnt(sense_cnt[str(s["id"])])}回</span> {html.escape(s["def"])}{example_html(toks) or "<br>"}{refs_html}'
+        p = f'<p class="sense"><span class="marker">〔{strong}-{s["id"]}〕</span> <span class="label">{s["id"]}. {html.escape(s["label"])}</span> <span class="cnt">{fmt_cnt(sense_cnt[str(s["id"])])}回</span> {html.escape(s["def"])}{example_html(toks) or (example_html(ctoks, cand=True) if ctoks else "") or "<br>"}{refs_html}'
         note = div_by_sense.get((strong, str(s['id'])))
         if note:
             p += f'<br><span class="divided">{html.escape(note)}</span>'
