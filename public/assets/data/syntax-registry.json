@@ -4471,7 +4471,7 @@
               "certainty": "provisional",
               "audit_disposition": "retain_redefined",
               "audit_ref": "docs/content-platform/participle-first-pass-audit-v0.1.md",
-              "description_ja": "分詞が主語などについて述語の役割を担う用法。εἰμί などと組み合わさる場合は、迂言的な動詞表現との関係も確認する。",
+              "description_ja": "分詞が主語などについて述語の役割を担う用法。εἰμί などと組み合わさる場合は、複合時制との関係も確認する。",
               "hint_en": "When a copula verb such as εἰμί and a participle appear together.",
               "hint_ja": "εἰμί 等のコプラ動詞と分詞が共に現れる場合。",
               "detection": {
@@ -4516,11 +4516,11 @@
               "example_verse": "MAT 3:15",
               "example_greek": "πρέπον ἐστὶν ἡμῖν",
               "example_gloss": "「わたしたちにはふさわしいことである」——πρέπον がコプラの述語分詞",
-              "description_en": "The participle functions as a predicate, making an assertion about the subject. When combined with εἰμί or a similar copula, consider whether the construction forms a periphrastic verb phrase rather than a simple predicate.",
+              "description_en": "The participle functions as a predicate, making an assertion about the subject. When combined with εἰμί or a similar copula, consider whether the construction forms a compound tense rather than a simple predicate.",
               "label_es": "Participio predicativo",
               "label_sv": "Predikativt particip",
-              "description_es": "El participio funciona como un predicado, haciendo una afirmación acerca del sujeto. Cuando se combina con εἰμί o una cópula similar, considera si la construcción forma una frase verbal perifrástica en lugar de un predicado simple.",
-              "description_sv": "Participet fungerar som predikat och gör ett påstående om subjektet. I kombination med εἰμί eller en liknande kopula bör man överväga om konstruktionen bildar en perifrastisk verbfras snarare än ett enkelt predikat.",
+              "description_es": "El participio funciona como un predicado, haciendo una afirmación acerca del sujeto. Cuando se combina con εἰμί o una cópula similar, considera si la construcción forma un tiempo compuesto en lugar de un predicado simple.",
+              "description_sv": "Participet fungerar som predikat och gör ett påstående om subjektet. I kombination med εἰμί eller en liknande kopula bör man överväga om konstruktionen bildar ett sammansatt tempus snarare än ett enkelt predikat.",
               "hint_es": "Cuando un verbo copulativo como εἰμί y un participio aparecen juntos.",
               "hint_sv": "När ett kopulaverb som εἰμί och ett particip förekommer tillsammans."
             }
@@ -5486,7 +5486,7 @@
               "status": "replaced",
               "replaced_by": "participle.structural_axes.construction.periphrastic",
               "audit_ref": "docs/content-platform/participle-first-pass-audit-v0.1.md",
-              "audit_note_ja": "一次監査の処置は retain_redefined：コプラ＋分詞の述語構造として扱い、機能タイプではなく構造の注釈軸として記録・表示する。本タイプは候補生成から外し、構造は participle.structural_axes.construction（形 periphrastic）として記録する。述語的分詞（participle.predicate）の候補と競合する箇所では構造表示を出さない（凍結仕様 決定3）。",
+              "audit_note_ja": "一次監査の処置は retain_redefined：コプラ＋分詞の述語構造として扱い、機能タイプではなく構造の注釈軸として記録・表示する。本タイプは候補生成から外し、構造は participle.structural_axes.construction（形 periphrastic）として記録する。述語的分詞（participle.predicate・暫定）の候補との競合は、構造表示を止める理由にしない（凍結仕様 決定3の見直し、#641）。構造欄は「コプラ＋分詞」という形の事実だけを示し、述語的読みか複合時制としての読みかは候補欄の暫定候補と文脈判断に委ねる。構造軸の形は読書支援文（single_action 等）を生成しない。form 名 periphrastic は旧タイプ名の残置（内部名）であり、表示上の主張ではない（画面ラベルは「コプラ＋分詞」）。",
               "description_ja": "分詞がεἰμί などの動詞と組み合わさり、ひとまとまりの動詞表現を作る用法。時制・相などの意味は構文全体から判断する。",
               "hint_en": "When a form of εἰμί and a participle (especially a perfect participle) stand in sequence.",
               "hint_ja": "εἰμί の活用形＋分詞（特に完了分詞）が連続する場合。",
