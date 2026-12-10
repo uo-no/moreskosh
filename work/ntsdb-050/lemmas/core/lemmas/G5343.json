@@ -1,0 +1,236 @@
+{
+ "lemma": "φεύγω",
+ "lemmaId": "grc:G5343",
+ "strong": "G5343",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "逃げる・逃げ去る",
+   "label_en": "to flee / run away",
+   "label_es": "huir / escapar",
+   "label_sv": "att fly / rymma",
+   "def": "逃げる。危険・迫害・裁きなどから逃れる、逃げ去る。",
+   "def_en": "To escape or run away from danger, persecution, judgment, and the like.",
+   "def_es": "Escapar o huir del peligro, la persecución, el juicio y semejantes.",
+   "def_sv": "Fly eller rymma undan fara, förföljelse, dom och liknande."
+  },
+  {
+   "id": "2",
+   "label": "避ける・遠ざかる",
+   "label_en": "to avoid / shun",
+   "label_es": "evitar / apartarse de",
+   "label_sv": "att undvika / hålla sig borta från",
+   "def": "避ける。悪・偶像・淫行から離れて遠ざかる。",
+   "def_en": "To keep away from and distance oneself from evil, idols, and sexual immorality.",
+   "def_es": "Mantenerse alejado y apartarse del mal, de los ídolos y de la inmoralidad sexual.",
+   "def_sv": "Hålla sig borta och ta avstånd från ondska, avgudar och sexuell omoral."
+  },
+  {
+   "id": "3",
+   "label": "消え去る",
+   "label_en": "to vanish",
+   "label_es": "desvanecerse",
+   "label_sv": "att försvinna",
+   "def": "地・島などが消え去る。",
+   "def_en": "For the earth, islands, and the like to disappear.",
+   "def_es": "La tierra, las islas y semejantes desaparecen.",
+   "def_sv": "Jorden, öarna och liknande försvinner."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n66009006020": "1",
+  "n40024016006": "1",
+  "n40002013022": "1",
+  "n40010023009": "1",
+  "n41013014020": "1",
+  "n42021021006": "1",
+  "n40003007020": "1",
+  "n42003007014": "1",
+  "n41016008003": "1",
+  "n44027030005": "1",
+  "n58011034004": "1",
+  "n66012006004": "1",
+  "n66020011015": "3",
+  "n41014050004": "1",
+  "n40026056017": "1",
+  "n41014052007": "1",
+  "n40023033005": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n66009006020": "cite:1",
+  "n40024016006": "cite:1",
+  "n40002013022": "cite:3",
+  "n40010023009": "cite:3",
+  "n41013014020": "cite:3",
+  "n42021021006": "cite:3",
+  "n40003007020": "cite:2",
+  "n42003007014": "cite:2",
+  "n41016008003": "cite:1",
+  "n44027030005": "cite:1",
+  "n58011034004": "cite:1",
+  "n66012006004": "cite:1",
+  "n66020011015": "cite:1",
+  "n41014050004": "ln-sense",
+  "n40026056017": "ln-sense",
+  "n41014052007": "ln-sense",
+  "n40023033005": "ln-sense"
+ },
+ "multi_assignments": {
+  "n43010005007": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n46010014004": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n59004007010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n66016020004": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n44007029001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n40008033004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n41005014005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n42008034007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n43010012022": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n46006018001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n54006011007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n55002022005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 3
+   },
+   "by": "multi-div",
+   "division": 1
+  }
+ }
+}

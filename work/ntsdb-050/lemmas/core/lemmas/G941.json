@@ -1,0 +1,185 @@
+{
+ "lemma": "βαστάζω",
+ "lemmaId": "grc:G941",
+ "strong": "G941",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "運ぶ・持つ",
+   "label_en": "to carry / bear",
+   "label_es": "llevar / cargar",
+   "label_sv": "att bära / ha med sig",
+   "def": "物・人を持ち上げて運ぶ、担ぐ、支える。",
+   "def_en": "To lift up and carry a thing or person; to shoulder; to support.",
+   "def_es": "Levantar y llevar una cosa o a una persona; cargar al hombro; sostener.",
+   "def_sv": "Lyfta och bära en sak eller person; bära på axeln; stödja."
+  },
+  {
+   "id": "2",
+   "label": "担う・負う・耐える",
+   "label_en": "to bear / endure",
+   "label_es": "sobrellevar / soportar",
+   "label_sv": "att bära / uthärda",
+   "def": "重荷・弱さ・責めを担う、負う、耐え忍ぶ。",
+   "def_en": "To carry, bear, or endure a burden, a weakness, or a charge.",
+   "def_es": "Llevar, cargar o soportar una carga, una debilidad o una acusación.",
+   "def_sv": "Bära, dra eller utstå en börda, en svaghet eller en anklagelse."
+  },
+  {
+   "id": "3",
+   "label": "身に帯びる（名・しるし）",
+   "label_en": "to bear (a name / a mark)",
+   "label_es": "llevar (un nombre / una marca)",
+   "label_sv": "att bära (ett namn / ett märke)",
+   "def": "身に帯びる。名・しるしを身に負って運ぶ。",
+   "def_en": "To carry a name or a mark on one's body.",
+   "def_es": "Llevar un nombre o una marca en el cuerpo.",
+   "def_sv": "Bära ett namn eller ett märke på sin kropp."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40003011023": "1",
+  "n42010004002": "1",
+  "n40008017018": "2",
+  "n41014013020": "1",
+  "n42022010016": "1",
+  "n43019017002": "1",
+  "n42007014008": "1",
+  "n43010031001": "1",
+  "n43012006021": "1",
+  "n44003002010": "1",
+  "n44021035008": "1",
+  "n44015010022": "2",
+  "n45015001010": "2",
+  "n48006002004": "2",
+  "n45011018012": "1",
+  "n66017007020": "1",
+  "n43020015020": "1",
+  "n48006005006": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40003011023": "cite:1",
+  "n42010004002": "cite:1",
+  "n40008017018": "cite:1",
+  "n41014013020": "cite:1",
+  "n42022010016": "cite:1",
+  "n43019017002": "cite:1",
+  "n42007014008": "cite:1",
+  "n43010031001": "cite:1",
+  "n43012006021": "cite:1",
+  "n44003002010": "cite:1",
+  "n44021035008": "cite:1",
+  "n44015010022": "gloss",
+  "n45015001010": "gloss",
+  "n48006002004": "gloss",
+  "n45011018012": "cite:1",
+  "n66017007020": "ln",
+  "n43020015020": "multi",
+  "n48006005006": "multi"
+ },
+ "multi_assignments": {
+  "n40020012014": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n42011027021": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 6
+   },
+   "by": "multi-lemma"
+  },
+  "n42014027003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 6
+   },
+   "by": "multi-lemma"
+  },
+  "n44009015015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 6
+   },
+   "by": "multi-lemma"
+  },
+  "n43016012009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 4,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n48005010015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 4,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n48006017017": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "rule_sense": "2",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n66002002016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 4,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66002003005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 4,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

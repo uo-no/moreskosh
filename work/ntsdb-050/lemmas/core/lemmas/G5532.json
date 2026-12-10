@@ -1,0 +1,383 @@
+{
+ "lemma": "χρεία",
+ "lemmaId": "grc:G5532",
+ "strong": "G5532",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "必要とする（χρείαν ἔχειν）",
+   "label_en": "to have need (χρείαν ἔχειν)",
+   "label_es": "tener necesidad (χρείαν ἔχειν)",
+   "label_sv": "att ha behov av (χρείαν ἔχειν)",
+   "def": "必要とする。χρείαν ἔχειν の形で、あるものを「必要とする」「必要がある」ことを述べる。属格・不定詞・ἵνα 節と結びつく。否定形では「必要がない」を表す。",
+   "def_en": "In the form χρείαν ἔχειν, states that one \"needs\" or \"has need of\" something. Combined with the genitive, an infinitive, and ἵνα clauses. Negated: \"has no need\".",
+   "def_es": "En la forma χρείαν ἔχειν, dice que uno «necesita» o «tiene necesidad de» algo. Se combina con el genitivo, un infinitivo y cláusulas con ἵνα. En negativo: «no tiene necesidad».",
+   "def_sv": "I formen χρείαν ἔχειν säger det att man ”behöver” eller ”har behov av” något. Kombineras med genitiv, infinitiv och ἵνα-satser. Nekat: ”har inget behov”.",
+   "note": "マタ9:12、マタ21:3、マコ2:25、ヨハ13:10、コリ一12:21、テサ一4:9、ヘブ5:12、ヨハ一2:27、黙21:23。"
+  },
+  {
+   "id": "2",
+   "label": "必要・不足・困窮",
+   "label_en": "need / lack / want",
+   "label_es": "necesidad / carencia / escasez",
+   "label_sv": "behov / brist / nöd",
+   "def": "満たされるべき必要、足りないもの、困窮そのものを名詞として指す。",
+   "def_en": "A need that is to be met, what is lacking, and want itself, referred to as a noun.",
+   "def_es": "Una necesidad que ha de ser cubierta, lo que falta, y la escasez misma, referida como sustantivo.",
+   "def_sv": "Ett behov som ska tillgodoses, det som fattas, och själva nöden, omtalat som substantiv.",
+   "note": "ルカ10:42、使20:34、使28:10、ロマ12:13、エペ4:29、ピリ2:25、ピリ4:16・19、テト3:14、ヘブ7:11。"
+  },
+  {
+   "id": "3",
+   "label": "務め・役目",
+   "label_en": "duty / task",
+   "label_es": "deber / tarea",
+   "label_sv": "uppgift / åliggande",
+   "def": "任じられる用向き・務め。",
+   "def_en": "Refers to an errand or duty assigned.",
+   "def_es": "Se refiere a un encargo o deber asignado.",
+   "def_sv": "Syftar på ett tilldelat ärende eller uppdrag.",
+   "note": "使6:3（ἐπὶ τῆς χρείας ταύτης）。"
+  }
+ ],
+ "idioms": [
+  {
+   "form": "χρείαν ἔχειν",
+   "gloss": "必要とする・必要がある（定型表現）",
+   "refs": [
+    "MAT 3:14",
+    "MAT 6:8",
+    "MAT 9:12",
+    "MAT 21:3",
+    "MRK 11:3",
+    "LUK 19:31",
+    "JHN 13:10",
+    "1TH 4:9",
+    "HEB 5:12",
+    "1JN 2:27",
+    "REV 21:23"
+   ]
+  }
+ ],
+ "assignments": {
+  "n43013010009": "1",
+  "n66003017010": "1",
+  "n44002045015": "1",
+  "n44004035014": "1",
+  "n41002025010": "1",
+  "n40021003012": "1",
+  "n41011003014": "1",
+  "n42019031015": "1",
+  "n42019034008": "1",
+  "n62003017014": "1",
+  "n40006008011": "1",
+  "n43013029016": "1",
+  "n42010042004": "2",
+  "n44006003017": "3",
+  "n44020034005": "2",
+  "n45012013002": "2",
+  "n44028010013": "2",
+  "n49004029017": "2",
+  "n50002025018": "2",
+  "n50004016011": "2",
+  "n56003014012": "2",
+  "n58007011018": "2",
+  "n58010036004": "1",
+  "n49004028018": "1",
+  "n43002025004": "1",
+  "n46012024006": "1",
+  "n62002027014": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n43013010009": "cite:1",
+  "n66003017010": "cite:1",
+  "n44002045015": "cite:1",
+  "n44004035014": "cite:1",
+  "n41002025010": "cite:1",
+  "n40021003012": "cite:1",
+  "n41011003014": "cite:1",
+  "n42019031015": "cite:1",
+  "n42019034008": "cite:1",
+  "n62003017014": "cite:1",
+  "n40006008011": "cite:2",
+  "n43013029016": "cite:2",
+  "n42010042004": "cite:1",
+  "n44006003017": "cite:1",
+  "n44020034005": "cite:2",
+  "n45012013002": "cite:2",
+  "n44028010013": "cite:1",
+  "n49004029017": "cite:1",
+  "n50002025018": "cite:1",
+  "n50004016011": "cite:1",
+  "n56003014012": "cite:1",
+  "n58007011018": "cite:1",
+  "n58010036004": "cite:1",
+  "n49004028018": "ln-role",
+  "n43002025004": "ln-role",
+  "n46012024006": "ln-role",
+  "n62002027014": "ln-role"
+ },
+ "multi_assignments": {
+  "n66022005009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 16,
+    "2": 8
+   },
+   "by": "multi"
+  },
+  "n46012021009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4
+   },
+   "by": "multi"
+  },
+  "n46012021019": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4
+   },
+   "by": "multi"
+  },
+  "n50004019007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4
+   },
+   "by": "multi"
+  },
+  "n42022071008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n52004012009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4
+   },
+   "by": "multi"
+  },
+  "n42009011019": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n40026065012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n41014063011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n40009012006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n41002017009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n42005031009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n42015007021": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 3
+   },
+   "by": "multi"
+  },
+  "n66021023005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 16,
+    "2": 8
+   },
+   "by": "multi"
+  },
+  "n40003014008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n40014016007": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n43016030008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n52001008030": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n52004009006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n52005001010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n58005012010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n58005012026": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 17,
+    "2": 9,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  }
+ }
+}

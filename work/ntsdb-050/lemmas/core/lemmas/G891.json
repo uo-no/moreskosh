@@ -1,0 +1,294 @@
+{
+ "lemma": "ἄχρι",
+ "lemmaId": "grc:G891",
+ "strong": "G891",
+ "status": "final",
+ "updated": "2026-12-02",
+ "senses": [
+  {
+   "id": "1",
+   "label": "〜まで（時の終点）",
+   "label_en": "until (end point in time)",
+   "label_es": "hasta (punto final en el tiempo)",
+   "label_sv": "till (slutpunkt i tid)",
+   "def": "〜まで。属格を伴い、時間の終点を述べる前置詞。「この日に至るまで」「終わりまで」などの形で現れる。",
+   "def_en": "A preposition with the genitive marking an end point in time. Appears in forms such as \"until this day\" and \"until the end\".",
+   "def_es": "Preposición con genitivo que marca un punto final en el tiempo. Aparece en formas como «hasta este día» y «hasta el fin».",
+   "def_sv": "Preposition med genitiv som anger en slutpunkt i tid. Förekommer i uttryck som ”till denna dag” och ”till slutet”.",
+   "note": "ルカ4:13、使2:29、使23:1、使26:22、ロマ8:22、コリ二3:14、ピリ1:5-6、黙2:26。"
+  },
+  {
+   "id": "2",
+   "label": "〜するときまで（接続詞的）",
+   "label_en": "until (conjunctive: until the time when)",
+   "label_es": "hasta que (conjuntivo: hasta el tiempo en que)",
+   "label_sv": "tills (konjunktion: tills den tid då)",
+   "def": "〜するときまで。οὗ・ἧς ἡμέρας などに続く節をともない、ある出来事が起こるときまで、と述べる接続詞的用法。",
+   "def_en": "A conjunctive use, with a clause following οὗ, ἧς ἡμέρας and the like: until the time when something happens.",
+   "def_es": "Uso conjuntivo, con una oración que sigue a οὗ, ἧς ἡμέρας y semejantes: hasta el tiempo en que sucede algo.",
+   "def_sv": "Konjunktionell användning, med en sats efter οὗ, ἧς ἡμέρας och liknande: tills den tid då något sker.",
+   "note": "マタ24:38、ルカ1:20、ルカ21:24、使7:18、ロマ11:25、コリ一11:26、コリ一15:25、黙7:3、黙20:3・5。"
+  },
+  {
+   "id": "3",
+   "label": "〜に至るまで（場所・程度の終点）",
+   "label_en": "as far as (end point of place / degree)",
+   "label_es": "hasta (punto final de lugar / grado)",
+   "label_sv": "ända till (slutpunkt i rum / grad)",
+   "def": "〜に至るまで。場所の到達点、あるいは程度の限度（「死に至るまで」）を述べる前置詞。",
+   "def_en": "A preposition marking the end point of place, or the limit of degree (\"even to death\").",
+   "def_es": "Preposición que marca el punto final de un lugar, o el límite de un grado («hasta la muerte»).",
+   "def_sv": "Preposition som anger slutpunkt i rum, eller gräns för grad (”intill döden”).",
+   "note": "マコ16:8、使11:5、使13:6、使22:4、使28:15、コリ二10:13-14、ヘブ4:12、黙2:10、黙12:11、黙18:5。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n44002029025": "1",
+  "n44026022008": "1",
+  "n46004011001": "1",
+  "n40024038017": "2",
+  "n58004012017": "3",
+  "n44022004006": "3",
+  "n44011005026": "3",
+  "n66015008023": "2",
+  "n66017017024": "2",
+  "n66020003019": "2",
+  "n66020005007": "2",
+  "n66007003012": "2",
+  "n66002010024": "3",
+  "n58006011014": "1",
+  "n66002026007": "1",
+  "n48004002007": "1",
+  "n45008022010": "1",
+  "n45001013015": "1",
+  "n44020011013": "1",
+  "n44003021006": "1",
+  "n42004013010": "1",
+  "n44013006006": "3",
+  "n44028015012": "3",
+  "n47010013021": "3",
+  "n47010014010": "3",
+  "n44013011015": "1",
+  "n44020006018": "1",
+  "n66014020014": "3",
+  "n66018005006": "3",
+  "n41016008039": "3",
+  "n47003014006": "1",
+  "n50001006012": "1",
+  "n50001005012": "1",
+  "n45005013001": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n44002029025": "cite:1",
+  "n44026022008": "cite:1",
+  "n46004011001": "cite:1",
+  "n40024038017": "cite:1",
+  "n58004012017": "cite:1",
+  "n44022004006": "cite:1",
+  "n44011005026": "cite:1",
+  "n66015008023": "cite:1",
+  "n66017017024": "cite:1",
+  "n66020003019": "cite:1",
+  "n66020005007": "cite:1",
+  "n66007003012": "cite:1",
+  "n66002010024": "cite:1",
+  "n58006011014": "cite:2",
+  "n66002026007": "cite:2",
+  "n48004002007": "cite:1",
+  "n45008022010": "cite:1",
+  "n45001013015": "cite:1",
+  "n44020011013": "cite:1",
+  "n44003021006": "cite:1",
+  "n42004013010": "cite:1",
+  "n44013006006": "gloss",
+  "n44028015012": "gloss",
+  "n47010013021": "gloss",
+  "n47010014010": "gloss",
+  "n44013011015": "cite:1",
+  "n44020006018": "cite:1",
+  "n66014020014": "cite:1",
+  "n66018005006": "ln-sense",
+  "n41016008039": "ln-sense",
+  "n47003014006": "multi",
+  "n50001006012": "multi",
+  "n50001005012": "multi",
+  "n45005013001": "multi"
+ },
+ "multi_assignments": {
+  "n66012011023": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 5,
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n42001020009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42017027005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42021024017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44001002001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44007018001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n66002025005": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 5,
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n44022022004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44023001017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44027033001": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 21,
+    "2": 6,
+    "3": 11
+   },
+   "by": "multi-lemma"
+  },
+  "n58003013007": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 21,
+    "2": 6,
+    "3": 11
+   },
+   "by": "multi-lemma"
+  },
+  "n45011025022": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "2",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n46011026017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "2",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n46015025005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "2",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n48003019009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "2",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  }
+ }
+}

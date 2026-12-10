@@ -1,0 +1,458 @@
+{
+ "lemma": "ἅπας",
+ "lemmaId": "grc:G537",
+ "strong": "G537",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "すべての（修飾）",
+   "label_en": "all (modifying)",
+   "label_es": "todo (modificando)",
+   "label_sv": "all (bestämning)",
+   "def": "すべての。名詞を修飾して「全体の・すべての」の意を示す。",
+   "def_en": "Modifies a noun to mean \"whole\" or \"all\".",
+   "def_es": "Modifica a un sustantivo con el sentido de «entero» o «todo».",
+   "def_sv": "Bestämmer ett substantiv med betydelsen ”hel” eller ”all”."
+  },
+  {
+   "id": "2",
+   "label": "すべての人・みな",
+   "label_en": "everyone / all people",
+   "label_es": "todos / toda la gente",
+   "label_sv": "alla människor / var och en",
+   "def": "すべての人。名詞的に、人々の全員を指す。",
+   "def_en": "Used as a noun for all the people, everyone.",
+   "def_es": "Usado como sustantivo para todas las personas, todos.",
+   "def_sv": "Används substantiviskt om alla människor, var och en."
+  },
+  {
+   "id": "3",
+   "label": "すべてのこと・すべてのもの",
+   "label_en": "everything / all things",
+   "label_es": "todo / todas las cosas",
+   "label_sv": "allt / alla ting",
+   "def": "すべてのこと。中性で、すべての事柄・もの全体を指す。",
+   "def_en": "In the neuter, refers to all matters or things as a whole.",
+   "def_es": "En neutro, se refiere a todos los asuntos o cosas en conjunto.",
+   "def_sv": "I neutrum syftar det på alla ting eller förhållanden som helhet."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n44002044011": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n44002044011": "cite:1"
+ },
+ "multi_assignments": {
+  "n40028011015": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "3"
+  },
+  "n41008025017": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "3"
+  },
+  "n44010008003": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "3"
+  },
+  "n49006013017": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "3"
+  },
+  "n44011010009": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "3"
+  },
+  "n54001016013": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "3"
+  },
+  "n40006032017": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44027033010": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42009015006": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43004025017": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42003021006": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n41016015008": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n40024039010": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n41001027003": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n41011032008": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42004040005": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42008037004": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42019048010": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42020006008": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42021015014": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44004031013": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44005012018": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44005016019": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44016003023": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44016028012": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n59003002004": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42019037013": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42023001003": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44025024017": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 12,
+    "1": 9
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42004006011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n42005026004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  }
+ }
+}

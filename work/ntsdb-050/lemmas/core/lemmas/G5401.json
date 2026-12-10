@@ -1,0 +1,394 @@
+{
+ "lemma": "φόβος",
+ "lemmaId": "grc:G5401",
+ "strong": "G5401",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "恐れ・恐怖",
+   "label_en": "fear / terror",
+   "label_es": "temor / terror",
+   "label_sv": "fruktan / skräck",
+   "def": "脅威・危険・驚きなどに対して人が抱く恐れ、またその恐れに駆られている状態。ἀπὸ τοῦ φόβου・διὰ τὸν φόβον τῶν Ἰουδαίων のように原因として示される場合を含む。",
+   "def_en": "Fear felt by a person toward a threat, danger, or surprise, and the state of being driven by that fear. Includes cases where it is shown as the cause, as in ἀπὸ τοῦ φόβου and διὰ τὸν φόβον τῶν Ἰουδαίων.",
+   "def_es": "Temor que siente una persona ante una amenaza, peligro o sorpresa, y el estado de ser movido por ese temor. Incluye los casos en que se muestra como causa, como en ἀπὸ τοῦ φόβου y διὰ τὸν φόβον τῶν Ἰουδαίων.",
+   "def_sv": "Fruktan som en människa känner inför hot, fara eller överraskning, och tillståndet att drivas av den fruktan. Inbegriper fall där den anges som orsak, som i ἀπὸ τοῦ φόβου och διὰ τὸν φόβον τῶν Ἰουδαίων.",
+   "note": "マタ14:26、マタ28:4、ヨハ7:13、ヨハ20:19、ロマ8:15、ヘブ2:15、ヨハ一4:18、黙18:10。"
+  },
+  {
+   "id": "2",
+   "label": "畏れ（神・主への）",
+   "label_en": "reverent fear (of God / the Lord)",
+   "label_es": "temor reverente (a Dios / al Señor)",
+   "label_sv": "vördnadsfull fruktan (för Gud / Herren)",
+   "def": "神・主・キリストを対象とする畏れ。φόβος θεοῦ／κυρίου／Χριστοῦ の形、あるいは ἐν φόβῳ として現れる。",
+   "def_en": "Reverent fear directed at God, the Lord, or Christ. Appears in the form φόβος θεοῦ／κυρίου／Χριστοῦ, or as ἐν φόβῳ.",
+   "def_es": "Temor reverente dirigido a Dios, al Señor o a Cristo. Aparece en la forma φόβος θεοῦ／κυρίου／Χριστοῦ, o como ἐν φόβῳ.",
+   "def_sv": "Vördnadsfull fruktan riktad mot Gud, Herren eller Kristus. Förekommer i formen φόβος θεοῦ／κυρίου／Χριστοῦ, eller som ἐν φόβῳ.",
+   "note": "使9:31、ロマ3:18、コリ二5:11、コリ二7:1、エペ5:21、ペテ一1:17。"
+  },
+  {
+   "id": "3",
+   "label": "畏怖（出来事に際して臨む畏れ）",
+   "label_en": "awe (coming upon people at an event)",
+   "label_es": "pavor reverente (que sobreviene a la gente ante un suceso)",
+   "label_sv": "bävan (som kommer över folk vid en händelse)",
+   "def": "畏怖。神の働き・奇跡・裁きなどの出来事に際し、周囲の人々の上に臨む畏れ。ἐγένετο／ἐπέπεσεν φόβος（μέγας）の形で現れる。",
+   "def_en": "Awe that comes upon the people around on the occasion of an act of God, a miracle, or a judgment. Appears in the form ἐγένετο／ἐπέπεσεν φόβος (μέγας).",
+   "def_es": "Pavor reverente que viene sobre las personas de alrededor con ocasión de un acto de Dios, un milagro o un juicio. Aparece en la forma ἐγένετο／ἐπέπεσεν φόβος (μέγας).",
+   "def_sv": "Bävan som kommer över människorna omkring vid en Guds gärning, ett under eller en dom. Förekommer i formen ἐγένετο／ἐπέπεσεν φόβος (μέγας).",
+   "note": "ルカ1:65、ルカ5:26、ルカ7:16、使2:43、使5:5・11、使19:17、黙11:11。"
+  },
+  {
+   "id": "4",
+   "label": "敬意・尊敬",
+   "label_en": "respect / honor",
+   "label_es": "respeto / honra",
+   "label_sv": "aktning / ära",
+   "def": "敬意。ロマ13:7 で、τιμή と並べて、相手に払うべき敬意として述べられる。",
+   "def_en": "In ROM 13:7, set alongside τιμή as the respect owed to another.",
+   "def_es": "En ROM 13:7, puesto junto a τιμή como el respeto que se debe a otro.",
+   "def_sv": "I ROM 13:7 ställt vid sidan av τιμή som den aktning som man är skyldig en annan.",
+   "note": "ロマ13:7（τῷ τὸν φόβον τὸν φόβον）。"
+  }
+ ],
+ "idioms": [
+  {
+   "form": "μετὰ φόβου καὶ τρόμου",
+   "gloss": "恐れとおののきをもって（定型表現）",
+   "refs": [
+    "2CO 7:15",
+    "EPH 6:5",
+    "PHP 2:12"
+   ]
+  }
+ ],
+ "assignments": {
+  "n42021026004": "1",
+  "n40014026018": "1",
+  "n41004041003": "1",
+  "n42002009013": "1",
+  "n45008015008": "1",
+  "n47007011018": "1",
+  "n43007013009": "1",
+  "n43019038018": "1",
+  "n43020019020": "1",
+  "n66018010006": "1",
+  "n66018015013": "1",
+  "n44009031019": "2",
+  "n47007001018": "2",
+  "n60001017013": "2",
+  "n45003018003": "2",
+  "n45013003006": "1",
+  "n45013007017": "4",
+  "n45013007019": "4",
+  "n49005021004": "2",
+  "n47005011004": "2",
+  "n40028008008": "1",
+  "n40028004004": "1",
+  "n42008037015": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n42021026004": "cite:1",
+  "n40014026018": "cite:1",
+  "n41004041003": "cite:1",
+  "n42002009013": "cite:1",
+  "n45008015008": "cite:1",
+  "n47007011018": "cite:1",
+  "n43007013009": "cite:1",
+  "n43019038018": "cite:1",
+  "n43020019020": "cite:1",
+  "n66018010006": "cite:1",
+  "n66018015013": "cite:1",
+  "n44009031019": "cite:1",
+  "n47007001018": "cite:1",
+  "n60001017013": "cite:1",
+  "n45003018003": "cite:1",
+  "n45013003006": "cite:1",
+  "n45013007017": "cite:2",
+  "n45013007019": "cite:2",
+  "n49005021004": "cite:1",
+  "n47005011004": "ln-sense",
+  "n40028008008": "multi",
+  "n40028004004": "multi",
+  "n42008037015": "multi"
+ },
+ "multi_assignments": {
+  "n47007015016": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n49006005009": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n50002012023": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n46002003006": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n58002015005": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n65001023011": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n62004018014": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n54005020010": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n47007005020": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n60003014010": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n42001012006": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42001065005": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42007016003": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n44005005012": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n44005011003": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n44019017016": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n62004018001": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n62004018017": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n66011011023": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n44002043005": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n60002018006": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n60003002004": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n60003016005": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n42005026011": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "3",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  }
+ }
+}

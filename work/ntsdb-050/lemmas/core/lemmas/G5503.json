@@ -1,0 +1,165 @@
+{
+ "lemma": "χήρα",
+ "lemmaId": "grc:G5503",
+ "strong": "G5503",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "やもめ（夫を失った女）",
+   "label_en": "widow (a woman who lost her husband)",
+   "label_es": "viuda (mujer que perdió a su marido)",
+   "label_sv": "änka (kvinna som förlorat sin man)",
+   "def": "やもめ。夫に先立たれた女性。",
+   "def_en": "A woman whose husband has died.",
+   "def_es": "Una mujer cuyo marido ha muerto.",
+   "def_sv": "En kvinna vars man har dött."
+  },
+  {
+   "id": "2",
+   "label": "教会が世話をする寡婦",
+   "label_en": "widow supported by the church",
+   "label_es": "viuda sostenida por la iglesia",
+   "label_sv": "änka som församlingen försörjer",
+   "def": "教会が世話をする寡婦。教会の登録・支援の対象となる寡婦。",
+   "def_en": "A widow who is enrolled for and supported by the church.",
+   "def_es": "Una viuda que está inscrita y sostenida por la iglesia.",
+   "def_sv": "En änka som är inskriven och försörjs av församlingen."
+  },
+  {
+   "id": "3",
+   "label": "孤独・無力な者の比喩",
+   "label_en": "figure of the lonely / helpless",
+   "label_es": "figura del solitario / desvalido",
+   "label_sv": "bild av den ensamma / hjälplösa",
+   "def": "孤独。「私はやもめではない」と誇るバビロンのように、孤独・無力さの比喩。",
+   "def_en": "A figure for loneliness and helplessness, as in Babylon boasting \"I am not a widow\".",
+   "def_es": "Imagen de soledad y desamparo, como en Babilonia que se jacta: «no soy viuda».",
+   "def_sv": "En bild av ensamhet och hjälplöshet, som i Babylon som skryter ”jag är inte änka”."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n41012040006": "1",
+  "n42020047006": "1",
+  "n66018007022": "3",
+  "n54005004004": "1",
+  "n42021003008": "1",
+  "n42018003001": "1",
+  "n42007012020": "1",
+  "n42002037003": "1",
+  "n41012043013": "1",
+  "n41012042004": "1",
+  "n42004025007": "1",
+  "n44009039017": "1",
+  "n42004026015": "1",
+  "n42018005008": "1",
+  "n42021002004": "1",
+  "n44009041013": "1",
+  "n54005016005": "1",
+  "n59001027015": "1",
+  "n46007008007": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n41012040006": "cite:1",
+  "n42020047006": "cite:1",
+  "n66018007022": "cite:1",
+  "n54005004004": "gloss",
+  "n42021003008": "gloss",
+  "n42018003001": "gloss",
+  "n42007012020": "gloss",
+  "n42002037003": "cite:1",
+  "n41012043013": "cite:1",
+  "n41012042004": "gloss",
+  "n42004025007": "cite:1",
+  "n44009039017": "cite:1",
+  "n42004026015": "cite:1",
+  "n42018005008": "cite:1",
+  "n42021002004": "cite:1",
+  "n44009041013": "cite:1",
+  "n54005016005": "cite:1",
+  "n59001027015": "cite:1",
+  "n46007008007": "multi"
+ },
+ "multi_assignments": {
+  "n54005009001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n54005005004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n44006001024": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n54005003001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n54005003005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n54005011003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n54005016016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "2",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  }
+ }
+}

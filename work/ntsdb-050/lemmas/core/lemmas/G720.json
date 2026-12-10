@@ -1,0 +1,321 @@
+{
+ "lemma": "ἀρνέομαι",
+ "lemmaId": "grc:G720",
+ "strong": "G720",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "否認する・知らないと言う",
+   "label_en": "to deny / say one does not know",
+   "label_es": "negar / decir que no se conoce",
+   "label_sv": "att förneka / säga att man inte känner",
+   "def": "否認する。事実・関係を否定する、「知らない」と言う、否定する。",
+   "def_en": "To deny a fact or a relationship; to say \"I do not know\"; to disown.",
+   "def_es": "Negar un hecho o una relación; decir «no lo conozco»; desconocer.",
+   "def_sv": "Förneka ett faktum eller ett förhållande; säga ”jag känner inte”; vägra kännas vid."
+  },
+  {
+   "id": "2",
+   "label": "主・神を否認する・捨てる",
+   "label_en": "to deny / forsake the Lord / God",
+   "label_es": "negar / abandonar al Señor / a Dios",
+   "label_sv": "att förneka / svika Herren / Gud",
+   "def": "主・神を否認する。キリスト・神・信仰・主権者を否認する、背く、真理を拒む。",
+   "def_en": "To disown Christ, God, the faith, or the sovereign; to turn away; to reject the truth.",
+   "def_es": "Desconocer a Cristo, a Dios, la fe o al soberano; apartarse; rechazar la verdad.",
+   "def_sv": "Förneka Kristus, Gud, tron eller härskaren; vända sig bort; avvisa sanningen."
+  },
+  {
+   "id": "3",
+   "label": "退ける・拒む（自分を捨てる）",
+   "label_en": "to reject / refuse (deny oneself)",
+   "label_es": "rechazar / renunciar (negarse a sí mismo)",
+   "label_sv": "att avvisa / vägra (förneka sig själv)",
+   "def": "退ける。自分を捨てる、欲を退ける、地位・名を辞退する。",
+   "def_en": "To deny oneself, renounce desires, decline a position or a name.",
+   "def_es": "Negarse a sí mismo, renunciar a los deseos, declinar un puesto o un nombre.",
+   "def_sv": "Förneka sig själv, avstå från begär, avböja en ställning eller ett namn."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40026070003": "1",
+  "n42008045009": "1",
+  "n42009023011": "3",
+  "n56002012004": "3",
+  "n58011024005": "3",
+  "n43018027003": "1",
+  "n43018025019": "1",
+  "n43013038019": "1",
+  "n41014068003": "1",
+  "n42022057003": "1",
+  "n40026072003": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40026070003": "cite:1",
+  "n42008045009": "cite:1",
+  "n42009023011": "cite:1",
+  "n56002012004": "cite:1",
+  "n58011024005": "cite:1",
+  "n43018027003": "ln-sense",
+  "n43018025019": "ln-sense",
+  "n43013038019": "ln-sense",
+  "n41014068003": "ln-sense",
+  "n42022057003": "ln-sense",
+  "n40026072003": "ln-sense"
+ },
+ "multi_assignments": {
+  "n42012009003": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n44007035005": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n54005008013": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n66003008027": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n55002012008": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n56001016007": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n66002013016": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n55002013006": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n55003005008": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n61002001023": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n65001004030": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n40010033004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n40010033009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n43001020005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n44004016023": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n55002012006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 7
+  },
+  "n41014070004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n44003014007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n44003013023": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n62002022008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n62002022020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n62002023003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}
