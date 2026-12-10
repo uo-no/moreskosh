@@ -366,7 +366,7 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
   {
     /* 別の端末でアカウント側が新しくなっている：端末へ反映し、1回だけ読み込み直す */
     const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now(), extra: { acct_save_target_v1: JSON.stringify({ prep: 'account' }), compare_config_v1: JSON.stringify({ layout: '2v', font: 1 }) } });
-    state.remoteSetting = { key: 'prep.compare_config', value: { layout: '3h', font: 2 }, updated_at: '2026-12-08T05:00:00Z' };
+    state.remoteSetting = { key: 'prep.compare_config', value: { uiv: 615, layout: '3h', font: 2 }   /* #615：インスペクタ版の構成（それより前の構成は初回に標準レイアウトへ戻る） */, updated_at: '2026-12-08T05:00:00Z' };
     let loads = 0;
     page.on('load', () => { loads++; });
     await page.goto(base + '/prep/compare?ref=ROM.1.1-3');

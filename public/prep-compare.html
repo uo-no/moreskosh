@@ -82,6 +82,18 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-tmenu .cmp-tm-units { padding-bottom: var(--space-sm); border-bottom: 1px solid var(--border-soft); }
 .cmp-pane-t { font-size: var(--text-caption); font-weight: var(--weight-semibold); padding: 2px var(--space-xs); }
 .cmp-pane-t .cmp-note { font-weight: normal; margin-left: var(--space-xs); }
+/* #615：インスペクタ（右面）のタブ［語｜分布｜集めたもの］と、分布タブの中のチップ［著者｜共起｜構文｜意味領域］。現在値は常に押下状態 */
+.cmp-insp-h { flex-wrap: wrap; row-gap: 2px; }
+.cmp-itabs { display: inline-flex; gap: 2px; flex: 0 1 auto; min-width: 0; }
+.cmp-itab { font: inherit; font-size: var(--text-caption); color: var(--text-sub); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 2px var(--space-sm); min-height: 30px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: var(--space-xs); }
+.cmp-itab:hover { color: var(--text-main); }
+.cmp-itab.on { color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: var(--weight-semibold); }
+.cmp-itab-n { display: inline-block; min-width: 1.4em; padding: 0 var(--space-xs); border-radius: 999px; background: var(--accent-light); color: var(--accent-dark); font-weight: var(--weight-semibold); text-align: center; }
+.cmp-itab-n[hidden] { display: none; }
+.cmp-ichips { display: flex; flex-wrap: wrap; gap: var(--space-xs); flex: 1 0 100%; order: 3; padding: 2px 0; }
+.cmp-ichip { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 1px var(--space-sm); min-height: 26px; cursor: pointer; white-space: nowrap; }
+.cmp-ichip:hover { border-color: var(--accent-mid); }
+.cmp-ichip.on { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); font-weight: var(--weight-semibold); }
 .cmp-x { margin-left: auto; border: none; background: none; color: var(--text-sub); font-size: var(--text-body); cursor: pointer; padding: 0 var(--space-xs); line-height: 1; }
 .cmp-x:hover { color: var(--text-main); }
 .cmp-body { flex: 1; min-height: 0; overflow: auto; padding: var(--space-sm) var(--space-md) var(--space-xl); outline: none; }
