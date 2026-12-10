@@ -111,8 +111,6 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-about .pdf-about-more { margin-top: var(--space-sm); }
 .pdf-about-more a { color: var(--accent); }
 .pdf-about-more a + a { margin-left: var(--space-md); }
-/* アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（面の右上に小さく） */
-.pdf-acct-row { display: flex; justify-content: flex-end; margin: 0 0 var(--space-sm); min-height: 1.5em; }
 /* 保存した冊子（#591） */
 .pdf-saved { margin-top: var(--space-xl); }
 .pdf-saved h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); margin: 0 0 var(--space-sm); }
@@ -133,6 +131,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
     <a href="/" aria-label="聖書リーダーへ" title="聖書リーダーへ"><img src="/favicon.svg" alt="" width="28" height="28" draggable="false"></a>
     <a href="/search" aria-label="Greekn（検索）" title="Greekn（検索）"><span class="pdf-badge" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6.75" cy="6.75" r="4.25"/><path d="M10 10l3.5 3.5"/></svg></span></a>
     <span class="cur" aria-current="page" aria-label="Make PDF（このページ）" title="Make PDF（このページ）" role="img"><span class="pdf-badge" aria-hidden="true">PDF</span></span>
+    <span data-account-header></span>
 </nav></header>
 <div class="page pdf-page">
     <div class="pdf-head">
@@ -143,7 +142,6 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
         </div>
     </div>
     <p class="pdf-intro">聖書の箇所や単語、URLを入力するだけで、その箇所に登場する語をまとめた辞書をPDFにできます。<span class="pdf-limit-note">必要な分だけを取り出して使う形にしています。印刷は1日3ページまでです。</span></p>
-    <div class="pdf-acct-row"><span data-account-badge></span></div>
     <main class="pdf-surface">
         <section class="pdf-in">
             <form class="pdf-form" id="pdf-form" autocomplete="off">
@@ -167,7 +165,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
             </div>
         </section>
     </main>
-    <section class="pdf-saved" id="pdf-saved" aria-labelledby="pdf-saved-h" hidden>
+    <section class="pdf-saved" id="pdf-saved" aria-labelledby="pdf-saved-h">
         <h2 id="pdf-saved-h">保存した冊子</h2>
         <p class="hint">ログイン中に印刷した冊子は、アカウントに保存されます。「開いて印刷」で、同じ冊子をもう一度、印刷画面から PDF に保存できます（今日の印刷分には数えません）。</p>
         <p class="hint">保存できるのは最新50冊までです。超えると古いものから自動で削除されます。</p>

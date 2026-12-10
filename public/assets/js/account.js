@@ -200,7 +200,8 @@
     const t = readJson(TARGET_KEY, {});
     /* /pdf（キュー #591）は、ログイン中は生成した冊子を保存するのが既定（仕様：ログイン中は再ダウンロードできる）。「この端末」を選んだときだけ保存しない。
        /prep は従来どおり既定が端末内（設定同期のため） */
-    if (service === 'pdf') return t[service] === 'device' ? 'device' : 'account';
+    /* #628：/pdf の保存先はアカウントに統一（セレクト廃止）。過去に端末内を選んだ値が残っていても、ここでは使わない（値そのものは消さない） */
+    if (service === 'pdf') return 'account';
     return t[service] === 'account' ? 'account' : 'device';
   }
   function getSaveTarget(service) { return current.user ? getSaveTargetSetting(service) : 'device'; }

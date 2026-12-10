@@ -15,6 +15,19 @@
 .acct-badge select { font: inherit; color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 0 var(--space-xs); }
 .acct-badge .acct-dot { width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--border); display: inline-block; }
 .acct-badge.is-in .acct-dot { background: var(--accent); }
+
+/* #628：/pdf のヘッダー右端のアカウント表示（ログイン中＝丸いアバター＋メニュー、未ログイン＝「ログイン」ボタン） */
+.acct-head { position: relative; display: inline-flex; align-items: center; }
+.acct-head-login { font: inherit; font-size: var(--text-caption); color: var(--accent); background: transparent; border: 1px solid var(--border); border-radius: var(--radius-s); padding: 0 var(--space-sm); min-height: 32px; min-width: 0; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
+.pdf-apps a.acct-head-login { min-width: 0; min-height: 32px; }
+.acct-head-login:hover { background: var(--bg-panel); }
+.acct-head-avatar { width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; background: var(--accent); color: var(--bg-card); font: inherit; font-size: var(--text-body); font-weight: var(--weight-semibold); text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.acct-head-avatar:focus-visible, .acct-head-login:focus-visible, .acct-head-menu a:focus-visible, .acct-head-menu button:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
+.acct-head-menu { position: absolute; top: calc(100% + var(--space-xs)); right: 0; z-index: 30; min-width: 14em; max-width: 80vw; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-m); padding: var(--space-xs) 0; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.acct-head-menu .who { padding: var(--space-sm) var(--space-md); font-size: var(--text-caption); color: var(--text-sub); overflow-wrap: anywhere; border-bottom: 1px solid var(--border-soft); }
+.acct-head-menu a, .acct-head-menu button { display: block; width: 100%; box-sizing: border-box; text-align: left; font: inherit; font-size: var(--text-body); color: var(--text-main); background: transparent; border: 0; padding: var(--space-sm) var(--space-md); cursor: pointer; text-decoration: none; }
+.acct-head-menu a:hover, .acct-head-menu button:hover { background: var(--bg-panel); }
+.acct-head-menu[hidden] { display: none; }
 `;
   function ensureStyle() {
     if (document.getElementById(STYLE_ID)) return;
@@ -48,6 +61,43 @@
     el.querySelector('[data-acct-target]').addEventListener('change', (ev) => { A.setSaveTarget(service, ev.target.value); });
   }
 
+  /* #628：ヘッダー右端のアカウント表示（/pdf 用）。ログイン中は頭文字のアバター→メニュー（メールアドレス・アカウント・ログアウト）、未ログインは「ログイン」ボタン */
+  function renderHead(el, st) {
+    el.classList.add('acct-head');
+    if (!st || !st.ready) { el.innerHTML = ''; return; }
+    if (!st.user) {
+      el.innerHTML = `<a class="acct-head-login" href="${esc(accountHref())}" data-acct-login>ログイン</a>`;
+      return;
+    }
+    const email = st.user.email || '';
+    const ini = (email.trim().charAt(0) || '?');
+    el.innerHTML = `<button type="button" class="acct-head-avatar" aria-haspopup="menu" aria-expanded="false" aria-label="アカウントのメニュー" data-acct-avatar>${esc(ini)}</button>`
+      + `<div class="acct-head-menu" role="menu" hidden data-acct-menu><div class="who" data-acct-email>${esc(email)}</div>`
+      + `<a role="menuitem" href="${esc(accountHref())}" data-acct-account>アカウント</a>`
+      + `<button type="button" role="menuitem" data-acct-logout>ログアウト</button></div>`;
+    const btn = el.querySelector('[data-acct-avatar]');
+    const menu = el.querySelector('[data-acct-menu]');
+    const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    btn.addEventListener('click', (ev) => { ev.stopPropagation(); const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); });
+    menu.addEventListener('click', (ev) => ev.stopPropagation());
+    el.querySelector('[data-acct-logout]').addEventListener('click', async () => {
+      close();
+      try { await window.Account.signOut('local'); } catch (_) { /* 失敗しても表示は今のまま（静寂） */ }
+    });
+    const onDoc = () => { if (!el.isConnected) { document.removeEventListener('click', onDoc); return; } close(); };
+    document.addEventListener('click', onDoc);
+    el.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { close(); btn.focus(); } });
+  }
+  const headMounted = new Set();
+  function mountHeader(el) {
+    const A = window.Account;
+    if (!el || !A) return;
+    ensureStyle();
+    headMounted.add(el);
+    A.onChange((st) => { if (el.isConnected) renderHead(el, st); });
+    A.init().then((st) => { if (el.isConnected) renderHead(el, st); });
+  }
+
   let subscribed = false;
   function mount(el, service) {
     const A = window.Account;
@@ -62,5 +112,5 @@
     A.init().then((st) => { if (el.isConnected) render(el, service, st); });
   }
 
-  window.AccountBadge = { mount };
+  window.AccountBadge = { mount, mountHeader };
 })();
