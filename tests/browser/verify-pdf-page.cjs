@@ -119,7 +119,11 @@ const ok = (cond, label, extra) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${l
 /* #445：代表例の数。ex：true なら全文の語義（<span class="sn">）ごとに1つ、false なら0。
    NTSDB 0.5.0（#619）：代表例は確定した用例（単一の割り当て）だけから選ぶので、確定した用例が新約に無い語義（候補としてだけ
    現れる語義）には代表例が無い。全文の語義ごとに「確定した用例がある ⇔ 代表例が1つ」を確かめる（check-booklet-parity と同じ） */
-const SETTLED = new Set(Object.values(JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/igsd/sense-map-gi.json'), 'utf8'))).filter((v) => !String(v).includes('|')));
+const SENSE_MAP_VALUES = Object.values(JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/igsd/sense-map-gi.json'), 'utf8')));
+const SETTLED = new Set(SENSE_MAP_VALUES.filter((v) => !String(v).includes('|')));
+/* #637：候補（複数割り振り「G…:1|2」）として現れる語義。確定した用例が無くこれにだけ入る語義には「候補として現れる箇所」が1つ付く */
+const CANDIDATE = new Set();
+for (const v of SENSE_MAP_VALUES) { const [st, ids] = String(v).split(':'); if (ids && ids.includes('|')) for (const id of ids.split('|')) CANDIDATE.add(`${st}:${id}`); }
 const exCount = (html) => {
   const c = { sn: (html.match(/<span class="sn">/g) || []).length, ex: (html.match(/<p class="ex">/g) || []).length, settled: 0, mismatch: [] };
   for (const ent of html.split('<div class="hw">').slice(1)) {
@@ -128,14 +132,17 @@ const exCount = (html) => {
       const sid = (/<span class="sn">([^<]+)<\/span>/.exec(blk) || [])[1];
       if (!sid) continue;
       const settled = SETTLED.has(`${st}:${sid}`);
-      if (settled) c.settled++;
-      if (settled !== blk.includes('<p class="ex">')) c.mismatch.push(`${st}:${sid}`);
+      const candOnly = !settled && CANDIDATE.has(`${st}:${sid}`);
+      if (settled || candOnly) c.settled++;
+      const label = (/<p class="ex"><span class="k">([^<]+)<\/span>/.exec(blk) || [])[1];
+      const n = (blk.match(/<p class="ex">/g) || []).length;
+      if (n !== (settled || candOnly ? 1 : 0) || (settled && label !== '代表例') || (candOnly && label !== '候補として現れる箇所')) c.mismatch.push(`${st}:${sid}`);
     }
   }
   return c;
 };
 const exOk = (html, want) => { const c = exCount(html); return want ? c.sn > 0 && c.ex === c.settled && !c.mismatch.length : c.ex === 0 && !/\.ex \{/.test(html); };
-const exLabel = (html, want) => { const c = exCount(html); return want ? `代表例：全文の語義 ${c.sn}（確定した用例のある語義 ${c.settled}）・代表例 ${c.ex}${c.mismatch.length ? '（不一致：' + c.mismatch.slice(0, 5).join(', ') + '）' : ''}` : `代表例なし（${c.ex}）`; };
+const exLabel = (html, want) => { const c = exCount(html); return want ? `代表例：全文の語義 ${c.sn}（例のある語義 ${c.settled}）・代表例 ${c.ex}${c.mismatch.length ? '（不一致：' + c.mismatch.slice(0, 5).join(', ') + '）' : ''}` : `代表例なし（${c.ex}）`; };
 const normDate = (s) => s.replace(/<dt>生成日<\/dt><dd>\d{4}-\d{2}-\d{2}<\/dd>/, '<dt>生成日</dt><dd>DATE</dd>');
 
 /* #483：明示的なページ組の形を印刷メディアで調べる（枠の数・段組の要素の数・段の帯の数・枠の下端を越える帯の数） */

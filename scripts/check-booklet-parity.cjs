@@ -72,6 +72,13 @@ const igsdIndex = readJson(path.join(PUB, 'assets/data/igsd/index.json'));
 const senseMap = readJson(path.join(PUB, 'assets/data/igsd/sense-map-gi.json'));
 /* 確定した用例（単一の割り当て。値に「|」の無いもの）のある語義 "G…:id" の集合（#445 の代表例の照合用） */
 const settledSenses = new Set(Object.values(senseMap).filter((v) => !String(v).includes('|')));
+/* #637：候補（複数割り振り「G…:1|2」）として現れる語義 "G…:id" の集合。確定した用例が無く、これにだけ入る語義には
+   「候補として現れる箇所」の例が1つ付く */
+const candidateSenses = new Set();
+for (const v of Object.values(senseMap)) {
+  const [st, ids] = String(v).split(':');
+  if (ids && ids.includes('|')) for (const id of ids.split('|')) candidateSenses.add(`${st}:${id}`);
+}
 const stats = readJson(path.join(PUB, 'assets/data/booklet/nt-stats.json'));
 const raw = readJson(path.join(PAT, 'harness-raw.json'));
 const summary = readJson(path.join(PAT, 'hits.json'));
@@ -103,8 +110,9 @@ for (const s of summary) {
   const committed = path.join(PAT, s.id + '.html');
   ok(fs.existsSync(committed) && normGen(fs.readFileSync(committed, 'utf8')) === normGen(sh), `${s.id}：作り直したサンプル（patterns/${s.id}.html）がサンプル生成器の出力と同一（生成日を除く）`);
   const nSense = (sh.match(/<span class="sn">/g) || []).length, nEx = (sh.match(/<p class="ex">/g) || []).length;
-  /* NTSDB 0.5.0：代表例は確定した用例（単一の割り当て）だけから選ぶ。確定した用例が新約に1つも無い語義（候補としてだけ
-     現れる語義）には代表例が無い（静寂）。全文の語義ごとに「確定した用例がある ⇔ 代表例が1つ」を確かめる */
+  /* NTSDB 0.5.0：代表例は確定した用例（単一の割り当て）だけから選ぶ。#637：確定した用例が新約に1つも無く、候補としてだけ
+     現れる語義には、候補の用例から1件を「候補として現れる箇所」の見出しで出す（代表例とは言わない）。どちらも無い語義は静寂。
+     全文の語義ごとに「確定した用例がある ⇔ 代表例が1つ」「確定が無く候補にある ⇔ 候補として現れる箇所が1つ」を確かめる */
   const exMismatch = [];
   let nSettled = 0;
   for (const ent of sh.split('<div class="hw">').slice(1)) {
@@ -113,11 +121,14 @@ for (const s of summary) {
       const sid = (/<span class="sn">([^<]+)<\/span>/.exec(blk) || [])[1];
       if (!sid) continue;
       const settled = settledSenses.has(`${st}:${sid}`);
-      if (settled) nSettled++;
-      if (settled !== blk.includes('<p class="ex">')) exMismatch.push(`${st}:${sid}`);
+      const candOnly = !settled && candidateSenses.has(`${st}:${sid}`);
+      if (settled || candOnly) nSettled++;
+      const exCount = (blk.match(/<p class="ex">/g) || []).length;
+      const label = (/<p class="ex"><span class="k">([^<]+)<\/span>/.exec(blk) || [])[1];
+      if (exCount !== (settled || candOnly ? 1 : 0) || (settled && label !== '代表例') || (candOnly && label !== '候補として現れる箇所')) exMismatch.push(`${st}:${sid}`);
     }
   }
-  ok(nSettled === nEx && !exMismatch.length, `${s.id}：全文の語義 ${nSense}（確定した用例のある語義 ${nSettled}）・代表例 ${nEx}（#445：確定した用例のある全文の語義ごとに1つ）${exMismatch.length ? '（不一致：' + exMismatch.slice(0, 5).join(', ') + '）' : ''}`);
+  ok(nSettled === nEx && !exMismatch.length, `${s.id}：全文の語義 ${nSense}（例のある語義 ${nSettled}）・代表例 ${nEx}（#445・#637：確定した用例のある語義は代表例、候補としてだけ現れる語義は候補として現れる箇所を、語義ごとに1つ）${exMismatch.length ? '（不一致：' + exMismatch.slice(0, 5).join(', ') + '）' : ''}`);
 }
 
 /* 3. 印刷用ビュー：追加部分を除けば通常の HTML と同じ */
@@ -216,7 +227,7 @@ const keyOfName = new Map(books.map((b) => [b.name, b.key]));
 for (const [label, f] of exFiles) {
   const h = fs.readFileSync(f, 'utf8');
   ok(!/<section class="tx">/.test(h), `${label}：本文ブロックは付かない（箇所中心形のみ）`);
-  const exs = [...h.matchAll(/<p class="ex"><span class="k">代表例<\/span><span class="ref">(\S+) (\d+):(\d+)<\/span> <span class="gk" lang="grc">([\s\S]*?)<\/span>(<span class="exja">([\s\S]*?)<\/span>)?<\/p>/g)];
+  const exs = [...h.matchAll(/<p class="ex"><span class="k">(?:代表例|候補として現れる箇所)<\/span><span class="ref">(\S+) (\d+):(\d+)<\/span> <span class="gk" lang="grc">([\s\S]*?)<\/span>(<span class="exja">([\s\S]*?)<\/span>)?<\/p>/g)];
   const bad = [];
   for (const e of exs) {
     const [, bn, c, v, gk, , jaH] = e;

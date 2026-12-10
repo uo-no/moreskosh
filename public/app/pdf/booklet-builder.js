@@ -98,6 +98,8 @@
      - 候補：その語義に sense-map-gi で割り当てられた新約の用例（globalIdx）の節。未決定（lemmas の unresolved）は sense-map-gi に入らない。
        複数割り振り（NTSDB 0.5.0：値 "G…:1|2"＝候補の集合）の用例は、どの語義の代表例にもしない（確定した用例だけから選ぶ）
      - 選び方：節本文の字数が最も短い節。同じ字数なら新約の書（books.json の順）・章・節の順で最初の節
+     - #637：確定した用例が1件も無く、候補（複数割り振り）としてだけ現れる語義には、候補の用例の節から同じ規則で1件選び、
+       「候補として現れる箇所」の見出しで出す（確定した用例とは言わない）。確定した用例のある語義の選び方は変えない
      - 節本文：その節のトークンを本文の順に「NFC の語形＋after（句読点）」とし、半角空白1つで連結した文字列（用例行の組み立てと同じ）。
        字数はその文字列の Unicode コードポイント数（空白・句読点を含む）
      - 表示：箇所（書名 章:節）とその節のギリシャ語本文の全文。その語義が割り当てられた語（globalIdx が指すトークン）をすべて太字。
@@ -111,7 +113,7 @@
 .ex .ref { font-size: 7pt; color: var(--accent); font-family: "Noto Serif CJK JP", serif; margin-right: 1.4mm; }
 .ex .exja { display: block; font-size: 8.2pt; }
 `;
-  const EX_HOWTO = '各語義の「代表例」は、その語義が割り当てられた新約の用例のうち節の本文（空白・句読点を含む字数）が最も短い節で、同じ字数なら新約の書・章・節の順で最初の節です。その語義が割り当てられた語を太字にしています。ギリシャ語の下にその節の口語訳（1955）を添え、太字の語にアラインメントで対応する部分も太字にしています。';
+  const EX_HOWTO = '各語義の「代表例」は、その語義が割り当てられた新約の用例のうち節の本文（空白・句読点を含む字数）が最も短い節で、同じ字数なら新約の書・章・節の順で最初の節です。確定した用例が1件も無く候補としてだけ現れる語義には、候補の用例から同じ規則で1件を選び、「候補として現れる箇所」として示しています。その語義が割り当てられた語を太字にしています。ギリシャ語の下にその節の口語訳（1955）を添え、太字の語にアラインメントで対応する部分も太字にしています。';
 
   /* 新約の節の索引：[書, 章, 節, 先頭の globalIdx, 節本文の字数]（新約の書・章・節の順）。
      chapterTokens(書, 章) → その章の bible_data トークン。節の globalIdx が連続していなければ停止する */
@@ -146,25 +148,35 @@
     const V = verseIndex.verses;
     const order = new Map(books.map((b, i) => [b.key, i]));
     const byKey = new Map(keys.map((k) => [k, new Map()])); // 語義 → Map(節の番号 → [globalIdx])
+    const candByKey = new Map(keys.map((k) => [k, new Map()])); // #637：語義 → 候補（複数割り振り）の用例の Map(節の番号 → [globalIdx])
     const vOf = (gi) => { // gi を含む節（先頭の globalIdx が gi 以下で最大のもの）
       let lo = 0, hi = V.length - 1;
       if (!(gi >= V[0][3] && gi < verseIndex.ntTokens)) stop(`節の索引に無い globalIdx：${gi}`);
       while (lo < hi) { const m2 = (lo + hi + 1) >> 1; if (V[m2][3] <= gi) lo = m2; else hi = m2 - 1; }
       return lo;
     };
-    for (const gi of Object.keys(senseMap)) {
-      const m = byKey.get(senseMap[gi]);
-      if (!m) continue;
-      const vi = vOf(Number(gi));
+    const add = (m, gi) => {
+      const vi = vOf(gi);
       if (!m.has(vi)) m.set(vi, []);
-      m.get(vi).push(Number(gi));
+      m.get(vi).push(gi);
+    };
+    for (const gi of Object.keys(senseMap)) {
+      const v = senseMap[gi];
+      const m = byKey.get(v);
+      if (m) { add(m, Number(gi)); continue; }
+      /* 複数割り振り "G…:1|2"：候補に含まれる語義ごとに候補の用例として持つ（確定した用例の選び方には混ぜない） */
+      const [strong, ids] = String(v).split(':');
+      if (!ids || !ids.includes('|')) continue;
+      for (const id of ids.split('|')) { const cm = candByKey.get(`${strong}:${id}`); if (cm) add(cm, Number(gi)); }
     }
     const cmp = (a, b) => V[a][4] - V[b][4] || order.get(V[a][0]) - order.get(V[b][0]) || V[a][1] - V[b][1] || V[a][2] - V[b][2];
-    for (const [k, m] of byKey) {
+    for (const [k, single] of byKey) {
+      const cand = !single.size; // 確定した用例が無い語義だけ、候補の用例から選ぶ（#637）
+      const m = cand ? candByKey.get(k) : single;
       if (!m.size) continue; // 用例なし：何も出さない
       const best = [...m.keys()].sort(cmp)[0];
       const [book, ch, verse, , len] = V[best];
-      out.set(k, { key: k, book, ch, verse, len, gis: m.get(best).sort((a, b) => a - b) });
+      out.set(k, { key: k, book, ch, verse, len, cand, gis: m.get(best).sort((a, b) => a - b) });
     }
     return out;
   }
@@ -183,7 +195,7 @@
       const boldIdx = new Set(toks.filter((u) => bold.has(Number(u.globalIdx))).map((u) => Number(u.tokenIndex)));
       ja = `<span class="exja">${segs.map((s) => ((s.tokens || []).some((k) => boldIdx.has(k)) ? `<b>${esc(s.t)}</b>` : esc(s.t))).join('')}</span>`;
     }
-    return `<p class="ex"><span class="k">代表例</span><span class="ref">${esc(bookName)} ${esc(pick.ch)}:${esc(pick.verse)}</span> <span class="gk" lang="grc">${gk}</span>${ja}</p>`;
+    return `<p class="ex"><span class="k">${pick.cand ? '候補として現れる箇所' : '代表例'}</span><span class="ref">${esc(bookName)} ${esc(pick.ch)}:${esc(pick.verse)}</span> <span class="gk" lang="grc">${gk}</span>${ja}</p>`;
   }
 
   /* ───────── 判断が分かれる箇所（キュー #488、ユーザー決定 2026-12-02・03） ─────────
@@ -601,7 +613,7 @@
           const here = NO_HERE ? [] : e.toks.filter((x) => x.senses.includes(sid));
           /* #488：箇所中心形はこの箇所の該当トークン、単語中心形は代表例の該当トークン */
           const dv = MODE === 'range' ? dividedLines(D.divided, here.map((x) => Number(x.t.globalIdx)), data, (gi, d) => refLabel(here.find((x) => Number(x.t.globalIdx) === gi).t), sid)
-            : WORD && EX ? (() => { const p = P.examples.get(`${e.strong}:${sid}`); return p ? dividedLines(D.divided, p.gis, data, () => '') : ''; })() : '';
+            : WORD && EX ? (() => { const p = P.examples.get(`${e.strong}:${sid}`); return p && !p.cand ? dividedLines(D.divided, p.gis, data, () => '') : ''; })() : '';
           h.push(`<div class="cs"><p class="cl"><span class="sn">${esc(sid)}</span><span class="lb">${esc(s.label)}</span> <span class="cnt">${`新約 ${num(cnt)}回`}</span>${tagHtml(data, s)}</p>` +
             (s.def ? `<p class="df">${esc(s.def)}</p>` : '') + (EX ? exHtml(e.strong, sid) : '') +
             (here.length ? `<ul class="here">${here.map((x) => hereLi(x.t, x.multi)).join('')}</ul>` : '') + dv + '</div>');
