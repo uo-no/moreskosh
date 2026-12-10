@@ -419,39 +419,38 @@
   const forPrint = (html) => (isIOS ? S.forIOSPrint(html) : html);
   /* #485：iOS の別ウィンドウ印刷の文書には、印刷後にタブを閉じる案内（画面表示だけ・閉じるボタン付き）と afterprint での自動クローズを足す。Firefox は従来のまま */
   const forWindow = (html) => (isIOS ? S.withCloseNote(S.forIOSPrint(html)) : html);
-  function printInWindow() {
-    if (!currentHtml) return false;
-    const w = window.open('', '_blank');
-    if (!w) return false;
+  /* #630：html を渡すとその HTML を、省略すると現在のプレビュー（currentHtml）を載せる。pre は、タップの直後に先に開いておいた空のウィンドウ。
+     onFail は、印刷画面を出せなかったとき（print() の例外）に呼ぶ。枠を戻すために使う */
+  function printInWindow(html, pre, onFail) {
+    const src = html || currentHtml;
+    const w = pre || (src ? window.open('', '_blank') : null);
+    if (!src || !w) { if (w) { try { w.close(); } catch (_) { /* noop */ } } return false; }
     try {
       w.document.open();
-      w.document.write(forWindow(currentHtml));
+      w.document.write(forWindow(src));
       w.document.close();
     } catch (_) { try { w.close(); } catch (__) { /* noop */ } return false; }
     const go = async () => {
-      try { await w.document.fonts.ready; } catch (_) { /* noop */ }
-      w.addEventListener('afterprint', () => { try { w.close(); } catch (_) { /* noop */ } }, { once: true });
-      w.focus();
-      w.print();
+      /* フォントの読み込みが終わらないと print() まで進めないので、待つのは最長1.5秒（#630） */
+      try { await Promise.race([w.document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (_) { /* noop */ }
+      try {
+        w.addEventListener('afterprint', () => { try { w.close(); } catch (_) { /* noop */ } }, { once: true });
+        w.focus();
+        w.print();
+      } catch (_) { try { w.close(); } catch (__) { /* noop */ } if (onFail) onFail(); }
     };
     if (w.document.readyState === 'complete') go(); else w.addEventListener('load', go, { once: true });
     return true;
   }
 
   /* 今日の分だけを印刷するとき（プレビューとは別の HTML）：Firefox は別ウィンドウ、他は隠し iframe で印刷する */
-  function printHtml(html, title) {
-    if (useWindowPrint) {
-      const prev = currentHtml;
-      currentHtml = html;
-      const okWin = printInWindow();
-      currentHtml = prev;
-      if (okWin) return;
-    }
-    printInIframe(html, title);
+  function printHtml(html, title, pre, onFail) {
+    if (useWindowPrint && printInWindow(html, pre, onFail)) return;
+    printInIframe(html, title, onFail);
   }
 
   /* 隠し iframe での印刷（今日の分だけの印刷、iOS で別ウィンドウを開けないとき） */
-  function printInIframe(html, title) {
+  function printInIframe(html, title, onFail) {
     const fr = document.createElement('iframe');
     fr.setAttribute('aria-hidden', 'true');
     fr.tabIndex = -1;
@@ -463,8 +462,7 @@
       try { await fr.contentDocument.fonts.ready; } catch (_) { /* noop */ }
       document.title = title || old;
       w.addEventListener('afterprint', done, { once: true });
-      w.focus();
-      w.print();
+      try { w.focus(); w.print(); } catch (_) { done(); if (onFail) onFail(); return; }
       setTimeout(done, 60000);
     }, { once: true });
     fr.srcdoc = forPrint(html);
@@ -494,6 +492,9 @@
       return;
     }
     const partial = !dec.whole;
+    /* #630：iOS・Firefox の別ウィンドウ印刷は、タップ直後に（組版・保存などの処理より前に）ウィンドウを開く。あとで開くと、iOS のポップアップ判定に外れうる */
+    const pre = partial && useWindowPrint ? window.open('', '_blank') : null;
+    const prevProg = Q.progressOf(st, cur.key);
     const range = dec.from === dec.to ? `${dec.from}` : `${dec.from}〜${dec.to}`;
     const html = partial ? S.build(cur.html, dec, `全体 ${range} / ${cur.info.pages}ページ　`) : cur.html;
     Q.addUsed(st, day, dec.pages);
@@ -502,7 +503,18 @@
     if (!dec.final && Q.usedToday(st, day) >= Q.DAILY_PAGES) showCut(Q.TEXT_CUT_A);
     window.__pdfPrint = { from: dec.from, to: dec.to, pages: dec.pages, final: dec.final, whole: dec.whole, clean: dec.clean, resumed: dec.resumed, i0: dec.i0, i1: dec.i1, leaves: cur.info.leaves.length, overrun: !!dec.overrun, html };
     recordHistory(dec.pages, html);
-    if (partial) { printHtml(html, currentTitle); return; }
+    if (partial) {
+      /* 印刷画面を出せなかったときは、数えた枠と続きの位置を元に戻す（#630：枠だけ消費される状態を作らない） */
+      const undo = () => {
+        Q.addUsed(st, day, -dec.pages);
+        Q.setProgress(st, cur.key, prevProg ? { leaf: prevProg.leaf, page: prevProg.page, sig: prevProg.sig, total: prevProg.total } : null);
+        window.__pdfPrint = null;
+        renderQuota();
+        showCut('印刷画面を開けませんでした。今日の枠は減っていません。もう一度お試しください。');
+      };
+      printHtml(html, currentTitle, pre, undo);
+      return;
+    }
     printWhole();
   }
 
