@@ -467,6 +467,17 @@
       return data === true;
     },
   };
+  /* ───────── /pdf の印刷上限なしの印（#633）：pdf_print_unlimited に自分の行があるか。付け外しは運営者（SQL Editor）だけ。
+     読めない（表が無い・通信失敗・未ログイン）ときは false ＝通常の枠で動く（印刷を止めない） */
+  const pdfUnlimited = {
+    async has() {
+      try {
+        if (!current.user) return false;
+        const { data, error } = await getClient().from('pdf_print_unlimited').select('user_id').maybeSingle();
+        return !error && !!data;
+      } catch (_) { return false; }
+    },
+  };
   /* ───────── /prep の有料化（#594）：Stripe のサブスクリプション ─────────
      状態は Supabase の subscriptions（自分の行を読むだけ。書くのは Worker が Stripe の通知を受けて）。
      申し込み・お支払いの管理（解約）は Worker の /api/billing/* が Stripe の画面の URL を返し、そこへ移る。カード情報はこのサイトを通らない */
@@ -602,7 +613,7 @@
     signInWithGoogle, signInWithEmail, signOut,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, viewed, settings, pdfHistory, student, billing, prepAccess,
+    collected, viewed, settings, pdfHistory, student, billing, prepAccess, pdfUnlimited,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用

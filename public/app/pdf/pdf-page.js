@@ -117,12 +117,17 @@
   /* 残量のバー（#477）：印刷したページ数だけマスを埋め、残りのページ数をラベルに出す。ページを開いたときも保存済みの状態を反映する */
   /* 試用モード（#480）：クエリ trial=family2026 で有効化し localStorage に保存。以後は上限なし（印刷は一括・数えない・続きを使わない） */
   let trial = false;
+  /* #633：ログイン中で、アカウントに「印刷上限なし」の印があるとき。試用モードと同じ扱い（数えない・続きを使わない・常に全体を印刷）。
+     印は非同期に読むので、読めるまで・読めなかったときは通常の枠。端末ローカルの試用（trial）とは別に持つ */
+  let acctUnlimited = false;
+  const noLimit = () => trial || acctUnlimited;
   function renderQuota() {
-    if (trial) {
+    if (noLimit()) {
       $('pdf-meter').hidden = true;
       $('pdf-quota-label').textContent = Q.TEXT_TRIAL;
       return;
     }
+    $('pdf-meter').hidden = false;
     const used = Math.min(Q.DAILY_PAGES, Q.usedToday(store(), Q.today()));
     const left = Q.DAILY_PAGES - used;
     [...$('pdf-meter').children].forEach((c, i) => c.classList.toggle('on', i < used));
@@ -487,9 +492,9 @@
     if (!cur) return;
     if (isStandalone()) { showCut(Q.TEXT_STANDALONE); return; }
     const st = store(), day = Q.today();
-    if (trial) { // 試用（#480）：分割せず・数えず・続きを読み書きせず、常に全体を印刷する。使い切りの保存状態でも印刷できる
+    if (noLimit()) { // 試用（#480）・アカウントの印（#633）：分割せず・数えず・続きを読み書きせず、常に全体を印刷する。使い切りの保存状態でも印刷できる
       $('pdf-limit').hidden = true;
-      window.__pdfPrint = { trial: true, from: 1, to: cur.info.pages, pages: cur.info.pages, final: true, whole: true, html: cur.html };
+      window.__pdfPrint = { trial: !!trial, unlimited: noLimit(),  from: 1, to: cur.info.pages, pages: cur.info.pages, final: true, whole: true, html: cur.html };
       recordHistory(cur.info.pages, cur.html);
       printWhole();
       return;
@@ -607,6 +612,17 @@
     try { await window.Account.pdfHistory.remove(row); setSavedMsg(''); await refreshSaved(); } catch (_) { setSavedMsg('削除できませんでした。接続を確かめて、もう一度お試しください。'); btn.disabled = false; }
   }
   if (window.Account && savedBox) { window.Account.onChange(() => refreshSaved()); window.Account.init(); }
+  /* #633：ログイン状態が変わるたびに印を読み直す（ログアウト・別アカウントでは外れる）。読めなければ通常の枠 */
+  if (window.Account && window.Account.pdfUnlimited) {
+    let seq = 0;
+    window.Account.onChange(async (st) => {
+      const n = ++seq;
+      const v = st && st.user ? await window.Account.pdfUnlimited.has() : false;
+      if (n !== seq || v === acctUnlimited) return;
+      acctUnlimited = v;
+      renderQuota();
+    });
+  }
 
   /* 冊子全体の印刷（プレビューの iframe／Firefox は別ウィンドウ）。通常は一括で収まるときの経路、試用モードは常にこちら */
   function printWhole() {
