@@ -261,6 +261,7 @@
     dictVerse: null,      /* 辞書に出している節 */
     gen: 0,               /* 描画世代（古い非同期の描画を捨てる） */
     ot: false,            /* #595：旧約の箇所（自分の訳文のレーンだけ） */
+    revealVid: null,      /* #616：語を押した直後（語タブで該当行を出して点滅させる対象） */
     mineMgr: false,       /* #603：本文の面で「取り込んだ訳の管理」を開いている（この画面を開いている間だけ） */
   };
 
@@ -595,7 +596,9 @@
     const head = S.ot
       ? '<span class="cmp-pane-t">自分の訳文<span class="cmp-note">（旧約の箇所では、このレーンだけを出します）</span></span>'
       : `${unitSel}${close}`;
-    pane.innerHTML = `<header class="cmp-pane-h${g.id === 'text' ? '' : ' cmp-insp-h'}">${head}</header><div class="cmp-body" tabindex="-1"></div>`;
+    /* #616：辞書の面は、開いている語の見出しの帯（スクロールしない）を本文の上に置く */
+    const wsel = unit === 'dict' && !S.ot ? '<div class="cmp-wsel" role="status" aria-label="開いている語" hidden></div>' : '';
+    pane.innerHTML = `<header class="cmp-pane-h${g.id === 'text' ? '' : ' cmp-insp-h'}">${head}</header>${wsel}<div class="cmp-body" tabindex="-1"></div>`;
     const body = $('.cmp-body', pane);
     renderUnit(unit, body, gen);
     return pane;
@@ -658,7 +661,10 @@
       if (gen === S.gen) body.innerHTML = failHtml('この面を表示できませんでした。');
       console.error(e);
     }
-    if (gen === S.gen) applyHighlights();
+    if (gen === S.gen) {
+      applyHighlights();
+      if (unit === 'dict' && S.revealVid) revealSelected(body);   /* #616：語を押して語タブに切り替えたとき */
+    }
   }
 
   const versesTokens = (v) => S.range.filter((t) => Number(t.verse) === v);
@@ -2048,13 +2054,43 @@
 
   /* ───────── 選択とハイライト ───────── */
   /* lane：この語を押した面の表示単位（枠2「見たもの」の「見たレーン」。キーボードの前後移動など面が決まらないときは渡さず、記録しない） */
-  function selectToken(vid, { fromDict = false, lane = null } = {}) {
+  /* reveal（#616）：本文・構造・役割の面で語を押したとき。PC ではインスペクタを「語」タブにし（閉じていれば出し）、該当行まで送って展開し、
+     一瞬の枠の点滅で開いた場所を示す */
+  function selectToken(vid, { fromDict = false, lane = null, reveal = false } = {}) {
     const t = S.byVid.get(vid);
     if (!t) return;
     if (lane) recordViewed(t, lane);
     S.selVid = vid;
     S.selVerse = Number(t.verse);
+    S.revealVid = reveal ? vid : null;
+    if (reveal && !isMobile() && !S.ot && (inspIdx() < 0 || cfg.insp.tab !== 'dict')) {
+      /* 語タブの面を作り直す。描き終わりに renderUnit が該当行を出す（revealSelected） */
+      openInspector({ tab: 'dict' });
+      applyHighlights();
+      return;
+    }
     syncDict({ scroll: !fromDict });
+    applyHighlights();
+  }
+  /* #616：辞書の面で選んだ語の行を表示位置に送り、押した直後なら枠を一瞬点滅させる */
+  function revealSelected(body) {
+    if (!S.selVid) return;
+    const card = body.querySelector(`.cmp-card[data-vid="${CSS.escape(S.selVid)}"], .cmp-acard[data-vid="${CSS.escape(S.selVid)}"]`);
+    if (!card) return;
+    const br = body.getBoundingClientRect(), cr = card.getBoundingClientRect();
+    body.scrollTop += (cr.top - br.top) - 8;
+    if (S.revealVid === S.selVid && card.classList.contains('cmp-card')) {
+      S.revealVid = null;
+      card.classList.remove('cmp-flash');
+      void card.offsetWidth;   /* 続けて押しても点滅をやり直す */
+      card.classList.add('cmp-flash');
+      setTimeout(() => card.classList.remove('cmp-flash'), 1000);
+    }
+  }
+  /* #616：選択を外す（語の見出しの「× 閉じる」）。カードを畳み、本文側の語の枠も消す。節の選択はそのまま */
+  function clearToken() {
+    S.selVid = null;
+    S.revealVid = null;
     applyHighlights();
   }
   function selectVerse(v) {
@@ -2075,13 +2111,7 @@
       else if (unit === 'domains') { if (body.dataset.v !== String(S.selVerse)) await renderDomains(body, S.gen); }
       else if (S.dictVerse !== S.selVerse || !body.querySelector('.cmp-cards')) await renderDict(body, S.gen);
       applyHighlights();
-      if (scroll && S.selVid) {
-        const card = body.querySelector(`.cmp-card[data-vid="${CSS.escape(S.selVid)}"], .cmp-acard[data-vid="${CSS.escape(S.selVid)}"]`);
-        if (card) {
-          const br = body.getBoundingClientRect(), cr = card.getBoundingClientRect();
-          body.scrollTop += (cr.top - br.top) - 8;
-        }
-      }
+      if (scroll && S.selVid) revealSelected(body);
     }
   }
   function applyHighlights() {
@@ -2105,12 +2135,28 @@
       if (open) fillGrammar(card);
     });
     main.querySelectorAll('.cmp-acard').forEach((card) => card.classList.toggle('cmp-sel', !!S.selVid && card.dataset.vid === S.selVid));
+    /* #616：「1節を選ぶ」の数字ボタンは押下状態を持つ（選択中の節が分かる） */
+    main.querySelectorAll('.cmp-vh').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === S.selVerse)));
+    updateWordBars();
+  }
+  /* #616：辞書の面の上部（見出しのすぐ下・スクロールしない帯）に、開いている語の見出しと「× 閉じる」 */
+  function updateWordBars() {
+    const t = S.selVid ? S.byVid.get(S.selVid) : null;
+    const c = t ? _dictCards.get(S.selVid) : null;
+    main.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-wsel').forEach((bar) => {
+      if (!t) { bar.hidden = true; bar.innerHTML = ''; return; }
+      const lemma = c && c.lemma ? c.lemma : (t.lemma || '');
+      bar.innerHTML = `<span class="cmp-wsel-v">${esc(S.ref.ch)}:${esc(t.verse)}</span><span class="cmp-wsel-gk">${esc(c ? c.text : t.text || '')}</span>${lemma ? `<span class="cmp-wsel-l">${esc(lemma)}</span>` : ''}`
+        + '<button type="button" class="cmp-wsel-x" data-act="wsel-close" aria-label="開いている語を閉じる（選択を外す）">× 閉じる</button>';
+      bar.hidden = false;
+    });
   }
 
   /* 面の中のクリック：リーダー部品の既定の動作（StudyPanel を開く等）は捕捉段階で止め、この画面の選択に置き換える */
   main.addEventListener('click', (e) => {
     const pane = e.target.closest('.cmp-pane');
     if (!pane) return;
+    if (e.target.closest('.cmp-wsel-x')) { e.stopPropagation(); e.preventDefault(); clearToken(); return; }
     if (e.target.closest('a, select, .cmp-pane-h')) {
       const x = e.target.closest('[data-act="close"]');
       if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); return; }
@@ -2183,7 +2229,7 @@
     if (tok) {
       e.stopPropagation(); e.preventDefault();
       const t = S.byTid.get(String(Number(tok.dataset.tokenId)));
-      if (t) selectToken(t.verseId, { lane: pane.dataset.unit });
+      if (t) selectToken(t.verseId, { lane: pane.dataset.unit, reveal: true });   /* #616：インスペクタを語タブにして該当行を開く */
       return;
     }
     const vh = e.target.closest('.cmp-vh, .da-ref');
@@ -2193,8 +2239,9 @@
       if (Number.isFinite(v)) selectVerse(v);
       return;
     }
+    /* #616：訳文の箱はクリックしても何もしない（選択を変えない。見た目もクリック不可） */
     const tr = e.target.closest('.cmp-tr[data-v]');
-    if (tr) { e.stopPropagation(); selectVerse(Number(tr.dataset.v)); return; }
+    if (tr) { e.stopPropagation(); return; }
     const sec = e.target.closest('.cmp-role section.sd-sentence');
     if (sec) {
       e.stopPropagation(); e.preventDefault();
