@@ -160,11 +160,13 @@ function _mobileInspectorDetail(greek, rawMorph, ref, lemma) {
         translationNode.remove();
     }
 
-    /* 構造軸（冠詞付き不定詞）: desktop と同じ共通ヘルパーで検出し、
+    /* 構造軸（冠詞付き不定詞・分詞構文 #640）: desktop と同じ共通ヘルパーで検出し、
        「原文から確認できる情報」に形の事実として渡す。 */
     let _mvvStructureText = '';
-    if (_mvvRm.mood === 'infinitive') {
-        const _mvvStructFn = window.App?.syntax?.articularInfinitiveStructure;
+    if (_mvvRm.mood === 'infinitive' || _mvvRm.mood === 'participle') {
+        const _mvvStructFn = _mvvRm.mood === 'participle'
+            ? window.App?.syntax?.participleStructure
+            : window.App?.syntax?.articularInfinitiveStructure;
         const _mvvScope = _wlvActiveScopeWords || _wlvWordCache;
         if (typeof _mvvStructFn === 'function' && Array.isArray(_mvvScope)) {
             const _mvvStructIdx = _mvvScope.findIndex(t => t.ref === _mvvRef);

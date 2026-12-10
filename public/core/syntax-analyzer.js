@@ -1778,6 +1778,247 @@ function articularInfinitiveStructure(tokens, targetIdx) {
     };
 }
 
+// ── 分詞の構造軸（construction）: 共通ヘルパー（#640） ──────────────
+//
+// 凍結仕様「分詞カテゴリ：構造軸と意味候補の分離」第3節。形から機械的に
+// 決まる範囲だけを厳格条件で判定し、満たさなければ null（表示なし）に倒す。
+// 確度は持たない。判定は desktop / mobile / analyze() の structural で共用する。
+
+const _PTC_POSTPOSITIVE = new Set(['δέ', 'γάρ', 'οὖν', 'τε', 'τέ', 'μέν']);
+const _PTC_QUANTIFIERS  = new Set(['πᾶς', 'ἅπας']);
+const _PTC_RELATIVES    = new Set(['ὅς', 'ὅστις', 'ὅσος', 'οἷος']);
+// 属格絶対の句の直前に来てよい接続詞から外すもの（比較・選択の接続詞は
+// 直前の動詞・名詞に属格をつなぐ形になりやすい：ἤκουσα ὡς σάλπιγγος …）
+const _PTC_GA_NON_OPENERS = new Set(['ὡς', 'ὥσπερ', 'καθώς', 'ἤ', 'ὡσεί']);
+
+/**
+ * 分詞の構造判定用の品詞。_resolveEntryPos は代名詞の形態コード 'P-…'
+ * （μου = P-1GS 等）を前置詞 'P' と解釈してしまうため、ここでは class を
+ * 優先して代名詞を 'R'、前置詞を 'P' に分ける（#479・#480 の 'P' 衝突の前例）。
+ */
+function _ptcStructPos(t) {
+    if (!t || typeof t !== 'object') return '';
+    const cls = String(t.class ?? '').toLowerCase();
+    if (cls === 'pron' || cls === 'pronoun') return 'R';
+    if (cls === 'prep' || cls === 'preposition' || t.morph === 'PREP') return 'P';
+    if (cls === 'conj' || cls === 'conjunction') return 'C';
+    return _resolveEntryPos(t);
+}
+
+/** 格・性・数がすべて値を持ち、すべて一致するか（同形異義で揺れる箇所は一致としない） */
+function _ptcAgrees(a, b) {
+    return !!a && !!b && !!a.case && !!a.gender && !!a.number
+        && a.case === b.case && a.gender === b.gender && a.number === b.number;
+}
+
+function _ptcWord(t) {
+    return (typeof cleanText === 'function' ? cleanText(t) : (t?.word ?? t?.text ?? '')) || '';
+}
+
+/** substantival：冠詞＋分詞が名詞句の核（被修飾語がない） */
+function _ptcSubstantival(tokens, i, ctx, m) {
+    if (ctx.prevPos !== 'T') return null;
+    if (!CheckEvaluator.eval('article_agrees_case_gender_number()', ctx)) return null;
+    if (CheckEvaluator.eval('ptc_in_attributive_position()', ctx)) return null;
+    // 冠詞の前4語〜分詞の後4語（節内）に格・性・数の一致する名詞・代名詞・
+    // 形容詞があれば、それを修飾する形容詞用法の可能性が残るため出さない
+    // （1CO 1:2 τῇ ἐκκλησίᾳ … τῇ οὔσῃ、JHN 8:16 ὁ πέμψας με πατήρ 等）。
+    // 量化詞 πᾶς（πᾶς ὁ πιστεύων）は被修飾語ではないので数えない。
+    const ai = i - 1;
+    const lo = Math.max(ctx.clauseStart ?? 0, ai - 4);
+    const hi = Math.min(ctx.clauseEnd ?? tokens.length - 1, i + 4);
+    for (let j = lo; j <= hi; j++) {
+        if (j === ai || j === i) continue;
+        const t = tokens[j];
+        const p = _ptcStructPos(t);
+        if (!['N', 'R', 'A'].includes(p)) continue;
+        if (p === 'A' && _PTC_QUANTIFIERS.has(t.lemma ?? '')) continue;
+        const tm = typeof decodeMorph === 'function' ? (decodeMorph(t) || {}) : {};
+        if (_ptcAgrees(tm, m)) return null;
+    }
+    return { articleWord: _ptcWord(tokens[ai]) };
+}
+
+/** periphrastic：コプラ εἰμί（定形）＋分詞（現在・完了、主格、冠詞なし）が隣接 */
+function _ptcPeriphrastic(tokens, i, ctx, m) {
+    if (m.case !== 'nominative') return null;
+    if (!['present', 'perfect'].includes(m.tense)) return null;
+    // 冠詞なし（後置小辞を挟んだ冠詞 τοῖς δὲ σῳζομένοις も含めて除く）
+    if ([i - 1, i - 2].some(k => k >= 0 && _ptcStructPos(tokens[k]) === 'T')) return null;
+    const s = ctx.clauseStart ?? 0, e = ctx.clauseEnd ?? tokens.length - 1;
+    for (const k of [i - 1, i + 1, i - 2, i + 2]) {
+        if (k < s || k > e) continue;
+        const c = tokens[k];
+        if ((c?.lemma ?? '') !== 'εἰμί') continue;
+        const cm = typeof decodeMorph === 'function' ? (decodeMorph(c) || {}) : {};
+        if (!cm.mood || cm.mood === 'participle' || cm.mood === 'infinitive') continue;
+        if (cm.number !== m.number) continue;
+        // 1語を挟む場合は、後置小辞か副詞だけを許す（ἦν γὰρ διδάσκων）
+        if (Math.abs(k - i) === 2) {
+            const mid = tokens[(k + i) / 2];
+            if (!_PTC_POSTPOSITIVE.has(mid?.lemma ?? '') && _ptcStructPos(mid) !== 'D') continue;
+        }
+        return { copulaWord: _ptcWord(c), copulaBefore: k < i };
+    }
+    return null;
+}
+
+/** genitive_absolute：属格主語＋属格分詞（冠詞なし）が主節から独立した句を作る */
+function _ptcGenitiveAbsolute(tokens, i, ctx, m) {
+    if (m.case !== 'genitive') return null;
+    // 直前の品詞は ctx.prevPos（代名詞 P-… を前置詞と取り違える）ではなく
+    // _ptcStructPos で見る（MAT 9:18 αὐτοῦ λαλοῦντος の αὐτοῦ = P-GSM）
+    const prevP = i > 0 ? _ptcStructPos(tokens[i - 1]) : '';
+    if (prevP === 'T' || prevP === 'P') return null;
+    // 冠詞と分詞の間に後置小辞・副詞が挟まる形（τῶν τε σεβομένων、
+    // τοῦ νῦν ἐνεργοῦντος — EPH 2:2）は冠詞付きの限定・実体用法なので除く
+    for (let k = i - 1, n = 0; k >= 0 && n < 3; k--, n++) {
+        const tk = tokens[k];
+        if (_ptcStructPos(tk) === 'T') return null;
+        if (!_PTC_POSTPOSITIVE.has(tk?.lemma ?? '') && _ptcStructPos(tk) !== 'D') break;
+    }
+    if (CheckEvaluator.eval('ptc_in_attributive_position()', ctx)) return null;
+    const s = ctx.clauseStart ?? 0, e = ctx.clauseEnd ?? tokens.length - 1;
+    // 属格主語：±3語以内（節内）の、格・性・数の一致する名詞・代名詞（関係代名詞を除く）。
+    // 間に挟まってよいのは冠詞・後置小辞・副詞・属格の語だけ。
+    let sj = -1;
+    for (let d = 1; d <= 3 && sj < 0; d++) {
+        for (const j of [i - d, i + d]) {
+            if (j < s || j > e) continue;
+            const t = tokens[j];
+            if (!['N', 'R'].includes(_ptcStructPos(t))) continue;
+            if (_PTC_RELATIVES.has(t.lemma ?? '')) continue;
+            const tm = typeof decodeMorph === 'function' ? (decodeMorph(t) || {}) : {};
+            if (!_ptcAgrees(tm, m)) continue;
+            let gapOk = true;
+            for (let q = Math.min(i, j) + 1; q < Math.max(i, j); q++) {
+                const tq = tokens[q];
+                const pq = _ptcStructPos(tq);
+                const qm = typeof decodeMorph === 'function' ? (decodeMorph(tq) || {}) : {};
+                if (pq === 'T' || pq === 'D' || _PTC_POSTPOSITIVE.has(tq?.lemma ?? '') ||
+                    qm.case === 'genitive') continue;
+                gapOk = false; break;
+            }
+            if (gapOk) { sj = j; break; }
+        }
+    }
+    if (sj < 0) return null;
+    // 句の先頭（主語の冠詞を含む）
+    let start = Math.min(i, sj);
+    if (sj < i && start > 0 && _ptcStructPos(tokens[start - 1]) === 'T') start--;
+    // 句の直前（後置小辞・副詞を飛ばした先）は、節の切れ目か、比較以外の接続詞に
+    // 限る。名詞・前置詞・動詞の直後なら、属格がそれに依存する形（λόγου ζῶντος、
+    // ἤκουσα φωνῆς λεγούσης 等）の可能性が残るため出さない。
+    // 分詞の目的語・与格になる代名詞（Ταῦτα αὐτοῦ λαλοῦντος αὐτοῖς — MAT 9:18）は
+    // 句の内側として飛ばす。名詞は飛ばさない（属格の依存先になり得るため）。
+    const skippable = t => {
+        if (_PTC_POSTPOSITIVE.has(t?.lemma ?? '') || _ptcStructPos(t) === 'D') return true;
+        if (_ptcStructPos(t) !== 'R' || _PTC_RELATIVES.has(t?.lemma ?? '')) return false;
+        const tm = typeof decodeMorph === 'function' ? (decodeMorph(t) || {}) : {};
+        return tm.case === 'accusative' || tm.case === 'dative';
+    };
+    let k = start - 1;
+    while (k >= s && skippable(tokens[k])) k--;
+    if (k >= s) {
+        const tk = tokens[k];
+        if (_ptcStructPos(tk) !== 'C' || _PTC_GA_NON_OPENERS.has(tk.lemma ?? '') ||
+            _PTC_POSTPOSITIVE.has(tk.lemma ?? '')) return null;
+    }
+    // 既存の信号（凍結仕様 3.2-3）
+    if (!CheckEvaluator.eval('context_has_genitive_noun()', ctx)) return null;
+    if (!CheckEvaluator.eval('genitive_subject_differs_from_main_subject()', ctx)) return null;
+    // 主語の語形は冠詞を含めて添える（前置：句の先頭から主語まで、
+    // 後置：主語の直前の冠詞から主語まで — τοῦ Ἡρῴδου）
+    const subjFrom = (sj < i) ? start
+        : ((sj - 1 > i && _ptcStructPos(tokens[sj - 1]) === 'T') ? sj - 1 : sj);
+    const subjectWords = tokens.slice(subjFrom, sj + 1)
+        .filter(t => !_PTC_POSTPOSITIVE.has(t?.lemma ?? ''))
+        .map(_ptcWord).filter(Boolean).join(' ');
+    return { subjectWord: subjectWords, subjectBefore: sj < i };
+}
+
+/**
+ * 分詞の構造判定（内部）。抑止した場合も理由つきで返す（回帰・実測用）。
+ * @returns {null | {form, suppressed?:string, ...}}
+ */
+function _participleStructureDetect(tokens, targetIdx) {
+    if (!Array.isArray(tokens) || targetIdx == null || targetIdx < 0) return null;
+    const target = tokens[targetIdx];
+    if (!target || typeof decodeMorph !== 'function') return null;
+    const m = decodeMorph(target) || {};
+    if (m.mood !== 'participle') return null;
+    let ctx;
+    try { ctx = ContextBuilder.build(target, tokens, targetIdx); } catch (_) { return null; }
+
+    const sub = _ptcSubstantival(tokens, targetIdx, ctx, m);
+    if (sub) return { form: 'substantival', ...sub };
+
+    const ga = _ptcGenitiveAbsolute(tokens, targetIdx, ctx, m);
+    if (ga) return { form: 'genitive_absolute', ...ga };
+
+    const per = _ptcPeriphrastic(tokens, targetIdx, ctx, m);
+    if (per) {
+        // 決定3：述語的分詞（participle.predicate）の候補と競合する場合は出さない。
+        // 競合の判定は predicate の必須信号（registry: participle.predicate の
+        // copula_present = context_has_copula()）と冠詞なし条件をそのまま使う。
+        // 迂言の厳格条件（εἰμί 定形・冠詞なし）を満たす箇所では predicate の条件も
+        // 常に満たされるため、形の上で両者を切り分ける判定は成立しない。
+        // 誤表示を避ける側に倒し、迂言の構造表示は出さない。
+        const predicateCompetes =
+            CheckEvaluator.eval('context_has_copula()', ctx) &&
+            CheckEvaluator.eval("NOT prev_pos_eq('T')", ctx);
+        if (predicateCompetes) return { form: 'periphrastic', ...per, suppressed: 'predicate_competition' };
+        return { form: 'periphrastic', ...per };
+    }
+    return null;
+}
+
+/**
+ * 分詞の構造（構造軸 construction）を返す。厳格条件を満たさなければ null。
+ * 構造は意味関係（時間・理由など）とは別の軸の「形の事実」で、確度は持たない。
+ * 語形を括弧内に添える（冠詞付き不定詞の表示に揃える：凍結仕様 決定5）。
+ * @returns {null | {form:'substantival'|'periphrastic'|'genitive_absolute',
+ *                   label_ja:string, label_en:string, label_es:string}}
+ */
+function participleStructure(tokens, targetIdx) {
+    const d = _participleStructureDetect(tokens, targetIdx);
+    if (!d || d.suppressed) return null;
+    if (d.form === 'substantival') {
+        const w = d.articleWord;
+        return {
+            form: 'substantival', articleWord: w,
+            label_ja: `冠詞＋分詞（名詞句：${w}＋分詞）`,
+            label_en: `Article + participle (noun phrase: ${w} + participle)`,
+            label_es: `Artículo + participio (frase nominal: ${w} + participio)`,
+        };
+    }
+    if (d.form === 'periphrastic') {
+        const w = d.copulaWord;
+        const ja = d.copulaBefore ? `${w}＋分詞` : `分詞＋${w}`;
+        const en = d.copulaBefore ? `${w} + participle` : `participle + ${w}`;
+        const es = d.copulaBefore ? `${w} + participio` : `participio + ${w}`;
+        return {
+            form: 'periphrastic', copulaWord: w,
+            label_ja: `コプラ＋分詞（迂言構文：${ja}）`,
+            label_en: `Copula + participle (periphrastic: ${en})`,
+            label_es: `Cópula + participio (perifrástico: ${es})`,
+        };
+    }
+    if (d.form === 'genitive_absolute') {
+        const w = d.subjectWord;
+        const ja = d.subjectBefore ? `${w}＋分詞` : `分詞＋${w}`;
+        const en = d.subjectBefore ? `${w} + participle` : `participle + ${w}`;
+        const es = d.subjectBefore ? `${w} + participio` : `participio + ${w}`;
+        return {
+            form: 'genitive_absolute', subjectWord: w,
+            label_ja: `属格主語＋属格分詞（属格絶対：${ja}）`,
+            label_en: `Genitive subject + genitive participle (genitive absolute: ${en})`,
+            label_es: `Sujeto en genitivo + participio en genitivo (genitivo absoluto: ${es})`,
+        };
+    }
+    return null;
+}
+
 // [前置詞][(後置小辞)*][冠詞][(μή/対格主語)*][不定詞] パターン
 // （διὰ τό / ἐν τῷ / μετὰ δὲ τό 等 — μετὰ **δὲ** τὸ ἐγερθῆναι の
 //   後置小辞介在にも対応する）
@@ -3945,7 +4186,7 @@ class SyntaxAnalyzer {
         const context = this._buildContextSummary(ctx);
 
         // 7. 構造軸（機能候補とは別の「形の事実」）。レジストリに軸の定義が
-        // あるカテゴリだけが対象（現在は infinitive.articular のみ）。
+        // あるカテゴリだけが対象（infinitive.articular と participle.construction）。
         // 確度は持たず、候補の絞り込みにも使わない。
         let structural = [];
         if (ctx.morph?.mood === 'infinitive') {
@@ -3953,6 +4194,12 @@ class SyntaxAnalyzer {
             if (axes.some(a => a.id === 'articular')) {
                 const st = articularInfinitiveStructure(tokens, targetIdx);
                 if (st) structural = [{ axis: 'articular', ...st }];
+            }
+        } else if (ctx.morph?.mood === 'participle') {
+            const axes = this.registry.getCategory('participle')?.structural_axes ?? [];
+            if (axes.some(a => a.id === 'construction')) {
+                const st = participleStructure(tokens, targetIdx);
+                if (st) structural = [{ axis: 'construction', ...st }];
             }
         }
 
@@ -4038,6 +4285,7 @@ if (typeof window !== 'undefined') {
     /* 構造軸の検出（パネルの「原文から確認できる情報」表示用に公開。
        pipeline を介さず形態的事実だけを返す軽量ヘルパー） */
     window.App.syntax.articularInfinitiveStructure = articularInfinitiveStructure;
+    window.App.syntax.participleStructure = participleStructure;
 
     /* 互換エイリアス（既存の window.SyntaxAnalyzer 参照を壊さない） */
     window.SyntaxAnalyzer = window.App.syntax.Analyzer;
@@ -4048,6 +4296,7 @@ if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
         SyntaxAnalyzer, RegistryLoader, CheckEvaluator, CandidateNormalizer,
         ContextBuilder, articularInfinitiveStructure,
+        participleStructure, _participleStructureDetect,
     };
 }
 

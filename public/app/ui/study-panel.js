@@ -625,6 +625,40 @@ function _syntaxPairBlockHTML(rawIdSet) {
     return '';
 }
 
+/* 分詞の未解決タイプ（#640、凍結仕様 4.3）：候補としては出さず、その箇所を
+   開いたときだけ「未解決」と示す。タイプ名と、監査で判断がつかなかった理由を
+   短く添える。文脈導線（前後の節）は流用するが、「候補：◯◯」の言い方と
+   タイプの見分け方ヒント（候補として検討する前提の文）は添えない。 */
+const _PTC_UNRESOLVED_REASON_JA = {
+    'participle.adverbial_temporal': '時制だけでは時間関係が決まりません。',
+    'participle.adverbial_causal':   'οὖν・γάρ などの接続語があるだけでは、理由の関係は決まりません。',
+    'participle.adverbial_means':    '主動詞との意味関係が、手段かどうかまで確かめられていません。',
+    'participle.redundant':          '決まった言い回し（「答えて言った」など）か、独立した付帯状況かが分かれます。',
+};
+async function _syntaxPtcUnresolvedHTML(targets, targetRef, registry) {
+    if (!Array.isArray(targets) || !targets.length) return '';
+    const _isEs = window.I18N && I18N.lang === 'es';
+    const _isEn = window.I18N && I18N.contentLang === 'en';
+    const lines = targets.map(c => {
+        /* タイプ名は登録簿の label_* を使う（候補オブジェクトは label_es を持たない） */
+        const def = registry?.getType?.(c.id) || {};
+        const name = _isEs ? (def.label_es || c.label_es || def.label_en || c.label_en || c.label_ja)
+            : _isEn ? (def.label_en || c.label_en || c.label_ja) : (def.label_ja || c.label_ja);
+        const key = 'panel.ptcUnresolvedReason.' + String(c.id).replace(/^participle\./, '');
+        const reason = _T(key, _PTC_UNRESOLVED_REASON_JA[c.id] || '');
+        const sep = (_isEs || _isEn) ? ': ' : '：';
+        return `<div class="rn-syntax-description">${_escH(name)}${reason ? sep + _escH(reason) : ''}</div>`;
+    }).join('');
+    let ctxBlock = '';
+    const m = /^([A-Za-z0-9]+)\s+(\d+):(\d+)/.exec(String(targetRef || ''));
+    if (m) {
+        const chapterTokens = await _fetchSyntaxChapterTokens(m[1], m[2]);
+        if (chapterTokens) ctxBlock = _syntaxContextBlockHTML(chapterTokens, targetRef, '');
+    }
+    const note = _T('panel.ptcUnresolved', '未解決：この分詞の用法は、監査で判断がついていないため、候補として示していません。');
+    return `<div class="rn-syntax-item rn-syntax-unresolved"><div class="rn-syntax-context-note">${_escH(note)}</div>${lines}${ctxBlock}</div>`;
+}
+
 async function _buildSyntaxLabelHTML(words, targetRef) {
     if (!words || !words.length || !targetRef) return '';
     const targetIdx = words.findIndex(t => t.ref === targetRef);
@@ -638,8 +672,20 @@ async function _buildSyntaxLabelHTML(words, targetRef) {
     if (!output || !Array.isArray(output.candidates) || !output.candidates.length) return '';
     /* 0.60 以上かつ非 stub の候補を、スコア順に並べて重複排除 */
     const CONF_MEDIUM = 0.60;
+    /* 分詞の未解決タイプ（登録簿 certainty=unresolved、#640）は候補一覧に出さない。
+       該当箇所では候補の代わりに「未解決」の表示を別ブロックで添える。
+       他カテゴリの未解決タイプは従来どおり（下の AUDIT_UNRESOLVED_IDS）。 */
+    const _isPtcUnresolved = id => typeof id === 'string' && id.startsWith('participle.')
+        && pipeline.sa?.registry?.getType?.(id)?.certainty === 'unresolved';
+    const ptcUnresolvedShown = [];
+    for (const c of output.candidates) {
+        if (c.confidence >= CONF_MEDIUM && c.status !== 'stub' && !c.display_exempt && c.label_ja &&
+            _isPtcUnresolved(c.id) && !ptcUnresolvedShown.some(x => x.id === c.id)) ptcUnresolvedShown.push(c);
+    }
+    ptcUnresolvedShown.sort((a, b) => b.confidence - a.confidence);
     const candidates = output.candidates
         .filter(c => c.confidence >= CONF_MEDIUM && c.status !== 'stub' && !c.display_exempt && c.label_ja)
+        .filter(c => !_isPtcUnresolved(c.id))
         .sort((a, b) => b.confidence - a.confidence);
     const seen = new Set();
     const unique = candidates.filter(c => {
@@ -647,7 +693,8 @@ async function _buildSyntaxLabelHTML(words, targetRef) {
         seen.add(c.label_ja);
         return true;
     });
-    /* 監査（一次監査台帳）で unresolved とされたタイプ。表示候補に出たとき、
+    /* 監査（一次監査台帳）で unresolved とされたタイプ（分詞の4件を除く。分詞は
+       登録簿の certainty で判定し、候補ではなく「未解決」表示にする — #640）。表示候補に出たとき、
        文脈で判断が分かれる用法であることを小さく添える。根拠のない断定を避ける
        ための注記で、スコアの説明ではない。読み分けブロックが付く組み合わせでは
        そちらが説明を担うため、対象 id は注記を出さない。 */
@@ -661,8 +708,6 @@ async function _buildSyntaxLabelHTML(words, targetRef) {
         'genitive.material', 'genitive.means', 'genitive.place',
         'infinitive.means',
         'nominative.nominative_absolute', 'nominative.pendens', 'nominative.vocative_nominative',
-        'participle.adverbial_causal', 'participle.adverbial_means',
-        'participle.adverbial_temporal', 'participle.redundant',
         'particle.rhetorical_particle', 'preposition.adverbial_pp',
         'verb.aorist_gnomic', 'verb.dramatic_aorist', 'verb.future_gnomic',
         'verb.gnomic_present', 'verb.imperative_ingressive', 'verb.imperfect_iterative',
@@ -679,6 +724,14 @@ async function _buildSyntaxLabelHTML(words, targetRef) {
         const topRaw = (output.candidates || [])
             .filter(c => c.status !== 'stub' && c.label_ja)
             .sort((x, y) => y.confidence - x.confidence)[0];
+        /* 分詞の未解決（#640）：(a) 未解決タイプが表示候補に入っていた、または
+           (b) 表示候補が無く最上位候補が未解決タイプ、のときだけ未解決表示を出す。 */
+        const ptcTargets = ptcUnresolvedShown.length
+            ? ptcUnresolvedShown
+            : (topRaw && _isPtcUnresolved(topRaw.id) ? [topRaw] : []);
+        if (ptcTargets.length) {
+            return `<div class="rn-syntax-candidates">${await _syntaxPtcUnresolvedHTML(ptcTargets, targetRef, pipeline.sa?.registry)}</div>`;
+        }
         if (topRaw && AUDIT_UNRESOLVED_IDS.has(topRaw.id)) {
             const m = /^([A-Za-z0-9]+)\s+(\d+):(\d+)/.exec(String(targetRef || ''));
             let ctxBlock = '';
@@ -1167,7 +1220,11 @@ async function _buildSyntaxLabelHTML(words, targetRef) {
     /* 識別不能ペアの読み分け（単位B / G5）: 候補が表示される場合も、ペアが
        揃っていれば読み分けを末尾に足す（既存の読み分けとは独立に付く）。 */
     comparisonHTML += _syntaxPairBlockHTML(rawIds);
-    return `<div class="rn-syntax-candidates">${tiedNotice}${primaryHTML}${otherHTML}${comparisonHTML}</div>`;
+    /* 分詞の未解決（#640・決定6）：他の候補は通常どおり出し、未解決表示は別ブロックで添える */
+    const ptcUnresolvedHTML = ptcUnresolvedShown.length
+        ? await _syntaxPtcUnresolvedHTML(ptcUnresolvedShown, targetRef, pipeline.sa?.registry)
+        : '';
+    return `<div class="rn-syntax-candidates">${tiedNotice}${primaryHTML}${otherHTML}${comparisonHTML}${ptcUnresolvedHTML}</div>`;
 }
 
 async function _renderReadingNotes(p) {
@@ -1293,11 +1350,14 @@ async function _renderReadingNotes(p) {
     if (p.number) morphRows.push({ k:_T('morph.number', '数'),   v: JPN_FULL.number[p.number] || p.number, core:false });
     if (p.gender) morphRows.push({ k:_T('morph.gender', '性'),   v: JPN_FULL.gender[p.gender] || p.gender, core:false });
 
-    /* 構造軸（冠詞付き不定詞）: 機能候補とは別の「形の事実」として、
+    /* 構造軸（冠詞付き不定詞・分詞構文）: 機能候補とは別の「形の事実」として、
        原文から確認できる情報に1行置く。検出は syntax-analyzer の共通
        ヘルパー（desktop / mobile 共用、確度なし）。 */
-    if (p.mood === 'infinitive' && Array.isArray(_wlvWordCache)) {
-        const _structFn = window.App?.syntax?.articularInfinitiveStructure;
+    if ((p.mood === 'infinitive' || p.mood === 'participle') && Array.isArray(_wlvWordCache)) {
+        /* 分詞は構造軸 construction（#640：冠詞＋分詞／迂言／属格絶対） */
+        const _structFn = p.mood === 'participle'
+            ? window.App?.syntax?.participleStructure
+            : window.App?.syntax?.articularInfinitiveStructure;
         const _structIdx = _wlvWordCache.findIndex(t => t.ref === ref);
         const _struct = (typeof _structFn === 'function' && _structIdx >= 0)
             ? _structFn(_wlvWordCache, _structIdx) : null;
