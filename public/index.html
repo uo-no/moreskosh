@@ -4904,6 +4904,15 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
 /* NTSDB 収録語：Abbott-Smith 本文の代わりに置く語のページへの導線（#429） */
 .rn-ntsdb-word-link { font-size: var(--text-caption); color: var(--highlight); text-decoration: none; }
 .rn-ntsdb-word-link:hover { text-decoration: underline; }
+/* #620：このトークンの NTSDB の語義（単一＝その語義／複数割り振り＝候補すべて＋未確定の注記）。語のページへの導線の上に置く */
+.rn-ntsdb-senses { margin: 0 0 var(--space-xs); }
+.rn-ntsdb-here { font-size: var(--text-caption); color: var(--text-sub); margin-bottom: 2px; }
+.rn-ntsdb-note { font-size: var(--text-caption); color: var(--text-sub); margin: 0 0 var(--space-xs); }
+.rn-ntsdb-sense + .rn-ntsdb-sense { margin-top: var(--space-xs); }
+.rn-ntsdb-sense-no { font-size: var(--text-caption); color: var(--text-sub); }
+.rn-ntsdb-senses[data-ntsdb="multi"] .rn-ntsdb-sense-no { border: 1px solid var(--accent); border-radius: 3px; padding: 0 4px; }
+.rn-ntsdb-sense-label { font-weight: 600; }
+.rn-ntsdb-sense-def { margin: 2px 0 0; line-height: 1.7; }
 /* 辞書全文の項目表。モバイル・デスクトップ共通。 */
 .rn-dict-full-section .rn-dict-full-table {
     width: 100%;

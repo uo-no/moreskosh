@@ -65,18 +65,58 @@ function _ntsdbCanonicalDigits(lemmaId) {
     const digits = String(lemmaId || '').replace(/^grc:G/i, '');
     return Object.prototype.hasOwnProperty.call(_ntsdbAliasMap, 'G' + digits) ? _ntsdbAliasMap['G' + digits].slice(1) : digits;
 }
-function ntsdbHasEntry(lemmaId) {
+/* #620：収録判定で取得した lemma ファイルの内容を使い回す（収録語なら内容、未収録・取得失敗は null） */
+function _ntsdbLemmaData(lemmaId) {
     const raw = String(lemmaId || '').replace(/^grc:G/i, '');
-    if (!/^\d+[a-z]?$/i.test(raw)) return Promise.resolve(false);
+    if (!/^\d+[a-z]?$/i.test(raw)) return Promise.resolve(null);
     if (!_ntsdbMembership.has(raw)) {
         _ntsdbMembership.set(raw, _ntsdbLoadAliases().then(() => {
             const digits = _ntsdbCanonicalDigits(raw);
             return fetch('../assets/data/igsd/lemmas/G' + digits + '.json')
                 .then(r => (r.ok ? r.json() : null))
-                .then(d => !!(d && d.lemmaId === 'grc:G' + digits));
-        }).catch(() => false));
+                .then(d => ((d && d.lemmaId === 'grc:G' + digits) ? d : null));
+        }).catch(() => null));
     }
     return _ntsdbMembership.get(raw);
+}
+function ntsdbHasEntry(lemmaId) {
+    return _ntsdbLemmaData(lemmaId).then(d => !!d);
+}
+/* #620：本文の語パネル「語義・語彙資料」に、タップしたトークンの NTSDB の語義をその場で出す。
+   出典は語のページと同じ lemma ファイルの senses（ラベル・定義。UI 言語分、無ければ日本語）。
+   単一の割り当て（assignments）＝その語義だけ。複数割り振り（multi_assignments）＝候補の語義すべてと未確定の注記。
+   どちらにも無いトークン（識別項目など）・未収録語・取得失敗は ''（従来どおりリンクのみ。静寂）。
+   件数（按分）は語のページの役割なので出さない。 */
+async function ntsdbTokenSensesHTML(lemmaId, verseId) {
+    if (!verseId) return '';
+    let d = null;
+    try { d = await _ntsdbLemmaData(lemmaId); } catch (_) { d = null; }
+    if (!d || !Array.isArray(d.senses)) return '';
+    const vid = String(verseId);
+    const single = d.assignments && Object.prototype.hasOwnProperty.call(d.assignments, vid) ? d.assignments[vid] : null;
+    const multi = (single == null && d.multi_assignments && d.multi_assignments[vid]) || null;
+    let ids;
+    if (single != null) ids = [String(single)];
+    else if (multi && Array.isArray(multi.senses) && multi.senses.length > 1) ids = [...new Set(multi.senses.map(String))].sort((a, b) => Number(a) - Number(b));
+    else return '';
+    const lang = (window.I18N && I18N.lang) || 'ja';
+    const lk = { en: '_en', es: '_es', sv: '_sv' }[lang] || '';
+    const pick = (s, f) => s[f + lk] || s[f] || '';
+    const senses = ids.map(id => d.senses.find(s => String(s.id) === id)).filter(Boolean);
+    if (senses.length !== ids.length) return '';   /* 語義が引けない割り当ては出さない（静寂） */
+    const isMulti = senses.length > 1;
+    const items = senses.map(s => {
+        const label = pick(s, 'label'), def = pick(s, 'def');
+        return `<div class="rn-ntsdb-sense" data-sense="${_escH(String(s.id))}">`
+            + `<div class="rn-ntsdb-sense-head"><span class="rn-ntsdb-sense-no">${_escH(_T('panel.ntsdbSenseNo', '語義 {n}').replace('{n}', String(s.id)))}</span>`
+            + (label ? ` <span class="rn-ntsdb-sense-label">${_escH(label)}</span>` : '') + '</div>'
+            + (def ? `<p class="rn-ntsdb-sense-def">${_escH(def)}</p>` : '')
+            + '</div>';
+    }).join('');
+    const head = isMulti
+        ? `<p class="rn-ntsdb-note">${_escH(_T('panel.ntsdbCandidatesNote', 'この箇所の語義は1つに確定していません。候補を示しています。'))}</p>`
+        : `<div class="rn-ntsdb-here">${_escH(_T('panel.ntsdbSenseHere', 'この箇所の語義'))}</div>`;
+    return `<div class="rn-ntsdb-senses" data-ntsdb="${isMulti ? 'multi' : 'single'}">${head}${items}</div>`;
 }
 function ntsdbWordLinkHTML(lemmaId) {
     const digits = _ntsdbCanonicalDigits(lemmaId);
