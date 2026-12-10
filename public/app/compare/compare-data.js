@@ -777,8 +777,11 @@
       verse,
       lemma: card.lemma,
       strong: strong || null,
-      /* 候補の集合（複数割り振り）は語義番号を持たない（どれか1つに決めない） */
-      sense_no: card.kind === 'sense' && card.sense && !card.sense.multi ? String(card.sense.id) : null,
+      /* 候補の集合（複数割り振り、#638）は候補の語義番号を「1|2」（昇順、sense-map の値と同じ書き方）で持つ。どれか1つには決めない。
+         単一は従来どおり1つの番号。語義の割り当てが無いカードは null */
+      sense_no: card.kind === 'sense' && card.sense
+        ? (card.sense.multi ? card.sense.candidates.map((x) => String(x.id)).sort((a, b) => Number(a) - Number(b)).join('|') : String(card.sense.id))
+        : null,
       citation: null,
     };
   }

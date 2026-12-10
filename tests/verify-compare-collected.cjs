@@ -43,6 +43,17 @@ if (plain) {
   const q = CD.wordCardPointer(plain, ref);
   check('語義の割り当てが無い語：語義番号は null、Strong は正規化したもの（あれば）', q && q.sense_no === null && q.strong === (plain.linkStrong || plain.strong), JSON.stringify(q));
 }
+/* #638：候補の集合（複数割り振り）のカードは、候補の語義番号を「1|2」（昇順）で持つ。単一・割り当てなしは従来どおり */
+{
+  const hebRef = { book: 'HEB', ch: 6, from: 17, to: 17 };
+  const hebToks = JSON.parse(fs.readFileSync(path.join(ROOT, 'bible_data/nt/HEB/6.json'), 'utf8')).filter((t) => Number(t.verse) === 17);
+  const hebCards = CD.buildCards(hebToks, { senseMap, alias, lemmaOf });
+  const bou = hebCards.find((c) => c.lemma === 'βούλομαι' || c.lemma === 'βούλομαι'.normalize('NFD'));
+  const bp = bou ? CD.wordCardPointer(bou, hebRef) : null;
+  check('候補の集合（ヘブル6:17 βούλομαι、候補は語義1と2）：語義番号は「1|2」、Strong は G1014', !!bou && bou.sense && bou.sense.multi === true && bp && bp.sense_no === '1|2' && bp.strong === 'G1014', JSON.stringify(bp));
+  check('候補の語カードのポインタも欄は同じ（ラベル・定義を含まない）', bp && JSON.stringify(Object.keys(bp).sort()) === JSON.stringify(KEYS) && !Object.values(bp).map(String).join('\n').includes(bou.sense.label));
+  check('同じ語カードの判定は候補の集合でも働く（「1|2」と「1」は別）', bp && CD.sameWordCard(bp, Object.assign({ id: 'x' }, bp)) && !CD.sameWordCard(bp, Object.assign({}, bp, { sense_no: '1' })));
+}
 check('見出し語の無いカード・箇所の無いときは null', CD.wordCardPointer({ verse: 1, lemma: '' }, ref) === null && CD.wordCardPointer(sense, null) === null);
 
 check('同じ語カードの判定（箇所・見出し語・Strong・語義番号）', CD.sameWordCard(p, Object.assign({ id: 'x', created_at: 't' }, p)) && !CD.sameWordCard(p, Object.assign({}, p, { verse: 2 })) && !CD.sameWordCard(p, Object.assign({}, p, { sense_no: '9' })));
