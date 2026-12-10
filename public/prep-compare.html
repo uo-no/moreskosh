@@ -70,6 +70,12 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-pane-h .cmp-unit { font-weight: normal; }
 /* 本文の面のメニュー（#603 追加仕様）：単位＋本文の材料 */
 .cmp-tmenu-b { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: transparent; border: 1px solid transparent; border-radius: var(--radius-s); padding: 2px var(--space-xs); min-height: 30px; cursor: pointer; }
+.cmp-seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-s); overflow: hidden; flex: 0 1 auto; min-width: 0; }
+.cmp-seg-b { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 0; border-right: 1px solid var(--border-soft); padding: 2px var(--space-xs); min-height: 28px; cursor: pointer; white-space: nowrap; }
+.cmp-seg-b:last-child { border-right: 0; }
+.cmp-seg-b.on { background: var(--accent); color: #fff; font-weight: var(--weight-semibold); }
+.cmp-nav-d { font-size: 10px; color: var(--text-sub); margin: 0 4px; white-space: nowrap; font-weight: normal; }
+@media (max-width: 720px) { .cmp-nav-d { display: none; } }
 .cmp-tmenu-b:hover, .cmp-tmenu-b[aria-expanded="true"] { border-color: var(--border); background: var(--bg); }
 .cmp-tmenu { position: absolute; left: var(--space-xs); top: 100%; z-index: 20; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); width: min(320px, calc(100vw - 2 * var(--space-md))); max-height: 70vh; overflow: auto; font-size: var(--text-caption); }
 .cmp-tmenu[hidden] { display: none; }
