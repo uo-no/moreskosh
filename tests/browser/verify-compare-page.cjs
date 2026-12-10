@@ -1692,6 +1692,55 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     }
   }
 
+  /* ───── #618（UIUX-5）：訳文の密度、役割図の横切断の解消、面の境界 ───── */
+  {
+    const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7');
+    const snap = () => page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-unit="text"] .cmp-body'); const br = b.getBoundingClientRect(); const vs = [...b.querySelectorAll('.cmp-verse')]; return { d: window.__compare.config.density, mats: window.__compare.config.mats.join(), tr: [...b.querySelectorAll('.cmp-verse[data-v="1"] .cmp-tr')].map((x) => x.dataset.code).join(), gk: b.querySelectorAll('.cmp-gk').length, vis: vs.filter((v) => v.getBoundingClientRect().bottom <= br.bottom).length, n: vs.length, sh: b.scrollHeight, ch: b.clientHeight, on: [...document.querySelectorAll('.cmp-dens-b.on')].map((x) => x.textContent).join(), segs: document.querySelectorAll('.cmp-dens-b').length }; });
+    const a = await snap();
+    await page.click('.cmp-dens-b[data-dens="one"]'); await settle(page);
+    const o = await snap();
+    await page.click('.cmp-dens-b[data-dens="hide"]'); await settle(page);
+    const h = await snap();
+    check('#618-1 密度切替 [全訳｜1訳のみ｜訳文を隠す]（既定は全訳・現在値が押下状態）', a.d === 'all' && a.on === '全訳' && a.tr === 'JA1955,WEB' && a.segs === 3, JSON.stringify(a));
+    check('#618-1 「1訳のみ」は選択中の先頭の訳だけ。材料の選択は変えない', o.d === 'one' && o.on === '1訳のみ' && o.tr === 'JA1955' && o.mats === a.mats && o.gk === a.gk, JSON.stringify(o));
+    check('#618-1 「訳文を隠す」でギリシャ語だけになり、1画面に収まる節が増える', h.d === 'hide' && h.tr === '' && h.gk > 0 && h.vis === h.n && h.vis > a.vis, JSON.stringify({ a: { vis: a.vis, sh: a.sh, n: a.n }, h: { vis: h.vis, sh: h.sh, n: h.n, ch: h.ch } }));
+    await page.reload(); await settle(page);
+    const r = await snap();
+    check('#618-1 密度は再読み込みで復元され、「訳文を選ぶ」の選択とは独立に保存される', r.d === 'hide' && r.mats === a.mats && JSON.parse(await page.evaluate(() => localStorage.getItem('compare_config_v1'))).density === 'hide', JSON.stringify(r));
+    await ctx.close();
+    /* 役割図：狭い面でも最右端の語まで横スクロールで届き、スクロールバーが常時見える */
+    /* 既定のヘッドレスはスクロールバーを隠す（--hide-scrollbars）ので、この検査だけ隠さない起動で、帯が実際に出ることを測る */
+    const sbBrowser = signInBrowser(await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }));
+    const rctx = await sbBrowser.newContext({ viewport: PC });
+    await rctx.addInitScript((v) => localStorage.setItem('compare_config_v1', v), cfgOf({ layout: '2h', panes: ['role', 'dict'], sizes: { '2h': { cols: [0.15, 0.85] } } }));
+    const rpage = await rctx.newPage();
+    rpage.errors = [];
+    rpage.on('pageerror', (e) => rpage.errors.push(e.message));
+    await rpage.goto(base + '/prep/compare?ref=ROM.1.1-7');
+    const rr = { page: rpage, ctx: { close: async () => { await rctx.close(); await sbBrowser.close(); } } };
+    await rr.page.waitForSelector('.cmp-role .role-svg', { timeout: 20000 });
+    const ro = await rr.page.evaluate(async () => {
+      const b = document.querySelector('.cmp-pane[data-unit="role"] .cmp-body');
+      const svgs = [...b.querySelectorAll('.role-svg')];
+      const wide = b.scrollWidth > b.clientWidth + 1;
+      const bar = b.offsetHeight - b.clientHeight;   /* 横スクロールの帯の高さ（常時表示なら > 0） */
+      b.scrollLeft = b.scrollWidth;
+      await new Promise((r) => setTimeout(r, 100));
+      const br = b.getBoundingClientRect();
+      const right = Math.max(...svgs.map((s) => s.getBoundingClientRect().right));
+      return { wide, bar, reach: right <= br.right + 1, sw: b.scrollWidth, cw: b.clientWidth, right: Math.round(right), br: Math.round(br.right) };
+    });
+    await rr.page.screenshot({ path: (process.env.CMP_SHOT || '/tmp/cmp-618-boundary.png').replace('.png', '-role.png') });
+    check('#618-2 役割図：狭い面で横スクロールの帯が常時見え、最右端まで到達できる', ro.wide && ro.bar > 0 && ro.reach && !rr.page.errors.length, JSON.stringify(ro) + rr.page.errors.join('|'));
+    await rr.ctx.close();
+    /* 面の境界：上下2面（左が上下2段＋右1面）。ヘッダーに緑の帯の背景と上の太い線 */
+    const bd = await open(PC, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: cfgOf({ layout: 'L2R1', panes: ['text', 'da', 'dict'] }) } });
+    const bi = await bd.page.evaluate(() => [...document.querySelectorAll('.cmp-pane')].map((p) => { const h = p.querySelector('.cmp-pane-h'); const cs = getComputedStyle(h); const hb = h.getBoundingClientRect(); return { u: p.dataset.unit, bg: cs.backgroundColor, bgBody: getComputedStyle(p.querySelector('.cmp-body')).backgroundColor, top: cs.borderTopWidth, y: Math.round(hb.top) }; }));
+    await bd.page.screenshot({ path: process.env.CMP_SHOT || '/tmp/cmp-618-boundary.png' });
+    check('#618-3 面ヘッダーに帯の背景（本体と異なる緑の薄色）と上の線があり、上下の面の境目が判別できる', bi.length === 3 && bi.every((x) => x.bg !== x.bgBody && parseFloat(x.top) >= 3) && bi.filter((x) => x.u !== 'dict').length === 2 && new Set(bi.map((x) => x.y)).size >= 2, JSON.stringify(bi));
+    await bd.ctx.close();
+  }
+
   await browser.close();
   srv.close();
   const fail = results.filter((r) => !r.ok);

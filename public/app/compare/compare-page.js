@@ -70,6 +70,7 @@
      分布タブの中のチップ［著者｜共起｜構文｜意味領域］（cfg.insp.dist）で決まる。インスペクタ以外の面は本文ジャンルの単位だけ
      （辞書・分布・集めたものを左の面に置くことはできない。意図した削減）。モバイルは下部ナビのまま（面の見出しはタブとチップ）。 */
   const INSP = 'insp';
+  const DENSITIES = [{ id: 'all', label: '全訳' }, { id: 'one', label: '1訳のみ' }, { id: 'hide', label: '訳文を隠す' }];
   const TEXT_UNITS = GENRES[0].units;   /* text・da・role・na28 */
   const TEXT_FILL = ['text', 'da', 'na28', 'role'];
   const INSP_TABS = [{ id: 'dict', label: '語' }, { id: 'dist', label: '分布' }, { id: 'collected', label: '集めたもの' }];
@@ -106,6 +107,7 @@
     uiv: UI_VERSION,
     sizes: { '2h': { cols: [0.55, 0.45] } },
     mats: ['greek', 'tr:JA1955', 'tr:WEB'],   /* 本文の材料（#603） */
+    density: 'all',           /* #618：訳文の密度（all＝全訳／one＝1訳のみ／hide＝訳文を隠す）。「訳文を選ぶ」の選択（mats）とは独立 */
     textLayout: 'stack',      /* stack＝段組（節ごとに材料の行を縦に）／ columns＝列並び（ギリシャ語と各訳を横の列に。材料がギリシャ語と訳だけのとき） */
     dictFilter: 'all',        /* all＝全トークン／ assigned＝割り当て済みの語だけ */
     font: 1,                  /* 本文系の面の文字サイズ（0/1/2） */
@@ -140,6 +142,7 @@
     out.m.lower = legacyUnit(out.m.lower);
     if (![0, 1, 2].includes(out.font)) out.font = 1;
     if (!['stack', 'columns'].includes(out.textLayout)) out.textLayout = 'stack';
+    if (!DENSITIES.some((d) => d.id === out.density)) out.density = 'all';
     if (!['all', 'assigned'].includes(out.dictFilter)) out.dictFilter = 'all';
     syncLegacy(out);
     /* 移行は一度だけ：読み替えた構成を端末へ書き戻す（アカウントへの送信はしない。次に構成を変えたときに上がる） */
@@ -433,6 +436,18 @@
     }
     return out;
   }
+  /* #618：訳文の密度を材料に適用する（設定 cfg.mats は変えない）。one＝選択中の先頭の訳（orderedMats の順で最初の訳・取り込んだ訳）だけ、
+     hide＝訳をすべて隠す。ギリシャ語・語順は残す。残るものが無いときはギリシャ語を出す */
+  function densityMats(mats) {
+    const isTr = (k) => isTrMat(k) || isMineMat(k);
+    let out = mats;
+    if (cfg.density === 'one') { const first = mats.find(isTr); out = mats.filter((k) => !isTr(k) || k === first); }
+    else if (cfg.density === 'hide') out = mats.filter((k) => !isTr(k));
+    return out.length ? out : [MAT_GREEK];
+  }
+  function densityHtml() {
+    return `<div class="cmp-seg cmp-dens" role="group" aria-label="訳文の密度">${DENSITIES.map((d) => `<button type="button" class="cmp-dens-b${d.id === cfg.density ? ' on' : ''}" data-dens="${d.id}" aria-pressed="${d.id === cfg.density}">${esc(d.label)}</button>`).join('')}</div>`;
+  }
   /* 列並びは、材料がギリシャ語と訳だけのときだけ */
   const columnsAllowed = (mats) => mats.every((k) => k === MAT_GREEK || isTrMat(k));
   /* 取り込み（貼る・取り込む）で新しく現れた訳名は、本文の材料にも加える（取り込んだ訳がすぐ本文に並ぶように）。旧約の箇所では加えない */
@@ -587,7 +602,7 @@
       ? `<div class="cmp-seg" role="group" aria-label="本文の読み方">${inG.map((u) => `<button type="button" class="cmp-seg-b${u === unit ? ' on' : ''}" data-seg="${u}" aria-pressed="${u === unit}">${esc(SEG_LABEL[u] || UNIT_LABEL[u])}</button>`).join('')}</div>` : '';
     /* 本文ジャンルの面は、単位の select の代わりにメニュー（単位＋本文の材料）を出す（#603 追加仕様） */
     const unitSel = g.id === 'text'
-      ? `${seg}${unit === 'text' ? `<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="本文に並べる訳文を選ぶ">訳文を選ぶ<span aria-hidden="true"> ▾</span></button><div class="cmp-tmenu" role="group" aria-label="訳文を選ぶ" hidden>${textMenuHtml(unit, idx)}</div>` : ''}`
+      ? `${seg}${unit === 'text' ? `${densityHtml()}<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="本文に並べる訳文を選ぶ">訳文を選ぶ<span aria-hidden="true"> ▾</span></button><div class="cmp-tmenu" role="group" aria-label="訳文を選ぶ" hidden>${textMenuHtml(unit, idx)}</div>` : ''}`
       : inspHeadHtml(unit);
     const mob = isMobile();
     /* 左の先頭の本文面は固定（閉じない）。インスペクタを閉じると本文だけの1面になる */
@@ -683,7 +698,7 @@
      列並び（textLayout＝columns）は、材料がギリシャ語と訳だけのとき（PC）だけ。
      語順の行は語順チップ（WordOrderRenderer._wlvChipsHTML）を節ごとに、取り込んだ訳の行は旧「自分の訳文」の節セル（mineCellHtml）をそのまま使う */
   async function renderText(body, gen) {
-    const mats = orderedMats();
+    const mats = densityMats(orderedMats());
     const codes = mats.filter(isTrMat).map((k) => k.slice(3));
     const trs = await Promise.all(codes.map((c) => getJson(trUrl(c, S.ref.book, S.ref.ch))));
     if (gen !== S.gen) return;
@@ -2160,6 +2175,8 @@
     if (e.target.closest('a, select, .cmp-pane-h')) {
       const x = e.target.closest('[data-act="close"]');
       if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); return; }
+      const dn = e.target.closest('[data-dens]');
+      if (dn) { e.preventDefault(); setDensity(dn.dataset.dens); return; }
       const sg = e.target.closest('.cmp-seg-b');
       if (sg) { e.preventDefault(); if (!sg.classList.contains('on')) setPaneUnit(Number(pane.dataset.idx), sg.dataset.seg); return; }
       /* #615：インスペクタのタブ・分布のチップ */
@@ -2324,6 +2341,12 @@
     const panes = visibleUnits().map((u, i) => (cfg.panes[i] === INSP ? INSP : u)).filter((_, i) => i !== idx);
     const layout = panes.length >= 3 ? (cfg.layout === '4' ? 'L2R1' : '3h') : panes.length === 2 ? '2h' : '1';
     setConfig({ layout, panes: normalizePanes(panes, layout) }, { rerender: 'all' });
+  }
+  /* #618：訳文の密度を替える。本文の面だけ描き直し、押下状態を全ての密度ボタンへ反映する */
+  function setDensity(id) {
+    if (!DENSITIES.some((d) => d.id === id) || id === cfg.density) return;
+    setConfig({ density: id }, { rerender: 'text' });
+    document.querySelectorAll('.cmp-dens .cmp-dens-b').forEach((b) => { const on = b.dataset.dens === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   }
   function setLayout(lid) {
     if (!LAYOUTS[lid]) return;
