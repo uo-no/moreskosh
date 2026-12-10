@@ -2555,7 +2555,7 @@
     "strong": "G1024",
     "sense": "1",
     "qualifier": "時間",
-    "count": 2.8334
+    "count": 2.5834
    },
    {
     "strong": "G3397",
@@ -4350,7 +4350,7 @@
    {
     "strong": "G1907",
     "sense": "2",
-    "count": 2
+    "count": 1.8333
    },
    {
     "strong": "G1961",
@@ -12817,7 +12817,7 @@
     "strong": "G1907",
     "sense": "3",
     "qualifier": "解釈が分かれる",
-    "count": 0
+    "count": 0.3333
    },
    {
     "strong": "G2192",
@@ -26173,7 +26173,7 @@
     "strong": "G1024",
     "sense": "2",
     "qualifier": "量・距離",
-    "count": 2.8333
+    "count": 2.5833
    },
    {
     "strong": "G3641",
@@ -26187,7 +26187,7 @@
     "strong": "G1024",
     "sense": "3",
     "qualifier": "解釈が分かれる",
-    "count": 0
+    "count": 0.5833
    }
   ],
   "少しの間": [
@@ -26195,7 +26195,7 @@
     "strong": "G1024",
     "sense": "3",
     "qualifier": "解釈が分かれる",
-    "count": 0
+    "count": 0.5833
    }
   ],
   "少し先へ": [
@@ -26736,7 +26736,7 @@
     "strong": "G1907",
     "sense": "3",
     "qualifier": "解釈が分かれる",
-    "count": 0
+    "count": 0.3333
    },
    {
     "strong": "G3936",
@@ -39814,7 +39814,7 @@
    {
     "strong": "G1907",
     "sense": "1",
-    "count": 3
+    "count": 2.8334
    }
   ],
   "注意を向ける": [
@@ -44279,7 +44279,7 @@
    {
     "strong": "G1907",
     "sense": "1",
-    "count": 3
+    "count": 2.8334
    },
    {
     "strong": "G1914",
@@ -47516,7 +47516,7 @@
    {
     "strong": "G1024",
     "sense": "4",
-    "count": 1.3333
+    "count": 1.25
    }
   ],
   "粒": [

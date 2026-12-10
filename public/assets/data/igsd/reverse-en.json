@@ -566,13 +566,13 @@
     "strong": "G1024",
     "sense": "2",
     "qualifier": "amount, distance",
-    "count": 2.8333
+    "count": 2.5833
    },
    {
     "strong": "G1024",
     "sense": "3",
     "qualifier": "disputed",
-    "count": 0
+    "count": 0.5833
    },
    {
     "strong": "G3641",
@@ -639,7 +639,7 @@
     "strong": "G1024",
     "sense": "1",
     "qualifier": "time",
-    "count": 2.8334
+    "count": 2.5834
    },
    {
     "strong": "G3641",
@@ -5074,7 +5074,7 @@
    {
     "strong": "G1024",
     "sense": "4",
-    "count": 1.3333
+    "count": 1.25
    },
    {
     "strong": "G3641",
@@ -13180,7 +13180,7 @@
     "strong": "G1024",
     "sense": "3",
     "qualifier": "disputed",
-    "count": 0
+    "count": 0.5833
    },
    {
     "strong": "G3397",
@@ -44010,7 +44010,7 @@
     "strong": "G1907",
     "sense": "3",
     "qualifier": "disputed",
-    "count": 0
+    "count": 0.3333
    }
   ],
   "to hold fast, to be devoted": [
@@ -46704,7 +46704,7 @@
    {
     "strong": "G1907",
     "sense": "1",
-    "count": 3
+    "count": 2.8334
    }
   ],
   "to pay back": [
@@ -50921,7 +50921,7 @@
    {
     "strong": "G1907",
     "sense": "2",
-    "count": 2
+    "count": 1.8333
    }
   ],
   "to stay, to remain": [

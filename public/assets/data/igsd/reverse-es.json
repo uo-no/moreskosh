@@ -5405,7 +5405,7 @@
     "strong": "G1907",
     "sense": "3",
     "qualifier": "discutido",
-    "count": 0
+    "count": 0.3333
    }
   ],
   "asirse firmemente": [
@@ -7222,7 +7222,7 @@
    {
     "strong": "G1024",
     "sense": "4",
-    "count": 1.3333
+    "count": 1.25
    },
    {
     "strong": "G3641",
@@ -42127,7 +42127,7 @@
     "strong": "G1024",
     "sense": "3",
     "qualifier": "discutido",
-    "count": 0
+    "count": 0.5833
    },
    {
     "strong": "G4314",
@@ -44844,7 +44844,7 @@
    {
     "strong": "G1907",
     "sense": "2",
-    "count": 2
+    "count": 1.8333
    },
    {
     "strong": "G1961",
@@ -53060,7 +53060,7 @@
    {
     "strong": "G1907",
     "sense": "1",
-    "count": 3
+    "count": 2.8334
    }
   ],
   "tener de menos": [
@@ -54967,13 +54967,13 @@
     "strong": "G1024",
     "sense": "2",
     "qualifier": "cantidad, distancia",
-    "count": 2.8333
+    "count": 2.5833
    },
    {
     "strong": "G1024",
     "sense": "3",
     "qualifier": "discutido",
-    "count": 0
+    "count": 0.5833
    },
    {
     "strong": "G3641",
@@ -55003,7 +55003,7 @@
     "strong": "G1024",
     "sense": "1",
     "qualifier": "tiempo",
-    "count": 2.8334
+    "count": 2.5834
    }
   ],
   "un solo cuerpo": [
