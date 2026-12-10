@@ -92,10 +92,17 @@
     'L2R1': { label: '左が上下2段＋右1面', cols: 2, rows: 2, areas: [['a', 'b'], ['c', 'b']] },
     'R2L1': { label: '右が上下2段＋左1面', cols: 2, rows: 2, areas: [['a', 'b'], ['a', 'c']] },
     '4': { label: '4分割（田型）', cols: 2, rows: 2, areas: [['a', 'b'], ['c', 'd']] },
+    '2c': { label: '比較（2面）', cols: 2, rows: 1, areas: [['a', 'b']] },   /* #617：本文の2面（インスペクタなし）。本文面は最大2面・左配置 */
   };
-  const LAYOUT_ORDER = ['1', '2h', '3h', 'L2R1', 'R2L1', '4'];
+  /* #617：レイアウトは名前付きプリセットのドロップダウンで選ぶ。本文面は最大2面・左配置の制約（#615 引き継ぎ）を満たす3つだけを出す。
+     3h・L2R1・R2L1・4 の定義は、保存済みの構成を読めるように残す（プリセットには出さない。残すかどうかは本人の確認待ち） */
+  const PRESETS = [
+    { id: '2h', label: '標準（本文＋道具）' },
+    { id: '1', label: '本文ワイド' },
+    { id: '2c', label: '比較（2面）' },
+  ];
   /* 各配置でインスペクタを置く面の番号（右側の面。1面はインスペクタなし＝本文だけ） */
-  const INSP_SLOT = { '1': -1, '2h': 1, '3h': 2, 'L2R1': 1, 'R2L1': 1, '4': 1 };
+  const INSP_SLOT = { '1': -1, '2h': 1, '3h': 2, 'L2R1': 1, 'R2L1': 1, '4': 1, '2c': -1 };
   const paneCount = (lid) => new Set(LAYOUTS[lid].areas.flat()).size;
   const MOBILE_NAV = ['text', 'dict', 'dist', 'collected'];   /* モバイルの下部ナビ＝ジャンル（#603 追加仕様） */
 
@@ -382,7 +389,7 @@
       <div class="cmp-bar-tools">
         ${S.ot || mob ? '' : collChipHtml()}
         <span class="cmp-acct" data-account-badge></span>
-        ${mob || S.ot ? '' : `<div class="cmp-layouts" role="group" aria-label="面の配置">${LAYOUT_ORDER.map((lid) => `<button type="button" class="cmp-lay${lid === cfg.layout ? ' on' : ''}" data-layout="${lid}" title="${esc(LAYOUTS[lid].label)}" aria-label="${esc(LAYOUTS[lid].label)}" aria-pressed="${lid === cfg.layout}">${layoutIcon(lid)}</button>`).join('')}</div>`}
+        ${mob || S.ot ? '' : presetHtml()}
         ${S.ot ? '' : '<button type="button" class="cmp-btn" data-act="settings" aria-haspopup="true" aria-expanded="false">表示</button>'}
         ${mob && !S.ot ? `<button type="button" class="cmp-btn cmp-split${cfg.m.split ? ' on' : ''}" data-act="split" aria-pressed="${cfg.m.split}" title="上下に分割">${splitIcon()}<span>分割</span></button>` : ''}
       </div>
@@ -392,18 +399,12 @@
     if (ab && window.AccountBadge) window.AccountBadge.mount(ab, 'prep');
     updateCollNote();
   }
-  function layoutIcon(lid) {
-    const L = LAYOUTS[lid];
-    const cells = [];
-    const W = 18, H = 14;
-    const names = [...new Set(L.areas.flat())];
-    for (const n of names) {
-      let r0 = 99, r1 = -1, c0 = 99, c1 = -1;
-      L.areas.forEach((row, ri) => row.forEach((a, ci) => { if (a === n) { r0 = Math.min(r0, ri); r1 = Math.max(r1, ri); c0 = Math.min(c0, ci); c1 = Math.max(c1, ci); } }));
-      const cw = W / L.cols, rh = H / L.rows;
-      cells.push(`<rect x="${(c0 * cw + 1).toFixed(1)}" y="${(r0 * rh + 1).toFixed(1)}" width="${((c1 - c0 + 1) * cw - 2).toFixed(1)}" height="${((r1 - r0 + 1) * rh - 2).toFixed(1)}" rx="1"/>`);
-    }
-    return `<svg viewBox="0 0 ${W} ${H}" width="22" height="17" aria-hidden="true">${cells.join('')}</svg>`;
+  /* #617：配置のプリセット（名前で選ぶ。現在値が選択状態で見える）。プリセット以外の旧配置は「旧配置」として現在値だけ表示する */
+  function presetHtml() {
+    const known = PRESETS.some((p) => p.id === cfg.layout);
+    const opts = PRESETS.map((p) => `<option value="${p.id}"${p.id === cfg.layout ? ' selected' : ''}>${esc(p.label)}</option>`).join('');
+    const legacy = known ? '' : `<option value="" selected disabled>旧配置（${esc(LAYOUTS[cfg.layout].label)}）</option>`;
+    return `<label class="cmp-preset"><span class="cmp-preset-l">配置</span><select id="cmp-preset" aria-label="面の配置（プリセット）">${legacy}${opts}</select></label>`;
   }
   function splitIcon() {
     return '<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><rect x="1" y="1" width="12" height="5" rx="1"/><rect x="1" y="8" width="12" height="5" rx="1"/></svg>';
@@ -595,13 +596,44 @@
     const close = (!mob && cfg.panes.length > 1 && idx > 0) ? `<button type="button" class="cmp-x" data-act="close" aria-label="${closeLabel}" title="${closeLabel}">×</button>` : '';
     const head = S.ot
       ? '<span class="cmp-pane-t">自分の訳文<span class="cmp-note">（旧約の箇所では、このレーンだけを出します）</span></span>'
-      : `${unitSel}${close}`;
+      : `${unitSel}${close}${addPaneHtml(idx)}`;
     /* #616：辞書の面は、開いている語の見出しの帯（スクロールしない）を本文の上に置く */
     const wsel = unit === 'dict' && !S.ot ? '<div class="cmp-wsel" role="status" aria-label="開いている語" hidden></div>' : '';
     pane.innerHTML = `<header class="cmp-pane-h${g.id === 'text' ? '' : ' cmp-insp-h'}">${head}</header>${wsel}<div class="cmp-body" tabindex="-1"></div>`;
     const body = $('.cmp-body', pane);
     renderUnit(unit, body, gen);
     return pane;
+  }
+
+  /* #617：面の復活の恒常導線。本文だけの1面（インスペクタを閉じた後など）のとき、その面のヘッダー末尾に「＋ 面を追加」を出す。
+     押すと直前に閉じた配置（無ければ標準）へ戻る。PC のみ。2面そろっているときは出さない */
+  function addPaneHtml(idx) {
+    if (isMobile() || S.ot || cfg.panes.length !== 1 || idx !== 0) return '';
+    return '<button type="button" class="cmp-add" data-act="add-pane" title="面を追加（標準：本文＋道具）">＋ 面を追加</button>';
+  }
+  function addPane() {
+    if (cfg.panes.length !== 1) return;
+    const lid = PRESETS.some((p) => p.id === S.lastMulti && p.id !== '1') ? S.lastMulti : '2h';
+    setLayout(lid);
+  }
+  /* #617：面を閉じた直後の「元に戻す」トースト（数秒で消える） */
+  let toastTimer = 0;
+  function showUndoToast(prev) {
+    hideToast();
+    const el = document.createElement('div');
+    el.className = 'cmp-toast'; el.id = 'cmp-toast'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span>面を閉じました</span><button type="button" class="cmp-toast-b">元に戻す</button>';
+    el.querySelector('button').addEventListener('click', () => {
+      hideToast();
+      setConfig({ layout: prev.layout, panes: prev.panes, insp: prev.insp }, { rerender: 'all' });
+    });
+    document.body.appendChild(el);
+    toastTimer = setTimeout(hideToast, 7000);
+  }
+  function hideToast() {
+    clearTimeout(toastTimer);
+    const el = document.getElementById('cmp-toast');
+    if (el) el.remove();
   }
 
   /* #615：インスペクタの見出し。タブ［語｜分布｜集めたもの］（集めたものには件数）と、分布タブのときだけチップ［著者｜共起｜構文｜意味領域］。
@@ -2160,6 +2192,7 @@
     if (e.target.closest('a, select, .cmp-pane-h')) {
       const x = e.target.closest('[data-act="close"]');
       if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); return; }
+      if (e.target.closest('[data-act="add-pane"]')) { e.preventDefault(); addPane(); return; }
       const sg = e.target.closest('.cmp-seg-b');
       if (sg) { e.preventDefault(); if (!sg.classList.contains('on')) setPaneUnit(Number(pane.dataset.idx), sg.dataset.seg); return; }
       /* #615：インスペクタのタブ・分布のチップ */
@@ -2320,6 +2353,12 @@
   /* 面を閉じる（非表示）：残りの単位の順を保って、面の少ない配置へ */
   /* #615：インスペクタを閉じると本文だけの1面（先頭の本文面）。本文面を閉じたときは、残りの面数の配置へ（インスペクタは右側に残る） */
   function closePane(idx) {
+    const prev = { layout: cfg.layout, panes: cfg.panes.slice(), insp: Object.assign({}, cfg.insp) };
+    S.lastMulti = cfg.layout;
+    closePaneNow(idx);
+    showUndoToast(prev);
+  }
+  function closePaneNow(idx) {
     if (idx === inspIdx()) { setConfig({ layout: '1', panes: normalizePanes(cfg.panes, '1') }, { rerender: 'all' }); return; }
     const panes = visibleUnits().map((u, i) => (cfg.panes[i] === INSP ? INSP : u)).filter((_, i) => i !== idx);
     const layout = panes.length >= 3 ? (cfg.layout === '4' ? 'L2R1' : '3h') : panes.length === 2 ? '2h' : '1';
@@ -2346,9 +2385,8 @@
   /* ───────── 箇所バーの操作 ───────── */
   const bar = $('#cmp-bar');
   bar.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-act], [data-layout]');
+    const b = e.target.closest('[data-act]');
     if (!b) return;
-    if (b.dataset.layout) { setLayout(b.dataset.layout); return; }
     const act = b.dataset.act;
     if (act === 'prev' || act === 'next') shift(act === 'next' ? 1 : -1);
     else if (act === 'settings') {
@@ -2360,6 +2398,7 @@
   });
   bar.addEventListener('change', (e) => {
     const t = e.target;
+    if (t.id === 'cmp-preset') { if (t.value) setLayout(t.value); return; }
     if (t.id === 'cmp-book') navigate({ book: t.value, ch: 1, from: 1, to: Infinity });
     else if (t.id === 'cmp-ch') navigate({ book: S.ref.book, ch: Number(t.value), from: 1, to: Infinity });
     else if (t.id === 'cmp-vf') { const f = Number(t.value); navigate({ book: S.ref.book, ch: S.ref.ch, from: f, to: Math.max(f, S.ref.to) }); }
@@ -2665,7 +2704,7 @@
 
   /* 検証用の窓口（画面からは使わない） */
   window.__compare = {
-    state: S, get config() { return cfg; }, selectToken, selectVerse, visibleUnits, orderedMats,
+    state: S, get config() { return cfg; }, setLayout, selectToken, selectVerse, visibleUnits, orderedMats,
     /* ジャンルごとの、今の箇所で選べる単位（#603） */
     genres: () => GENRES.map((g) => ({ id: g.id, label: g.label, units: g.units.filter(unitAvailable) })),
     /* #615：インスペクタの面の番号（無ければ -1）と、その中身 */

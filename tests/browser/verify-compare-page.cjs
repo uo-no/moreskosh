@@ -242,7 +242,7 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
   {
     const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7');
     /* #615：横3並び＝本文ジャンルの2面＋右のインスペクタ。本文ジャンルの面どうしで並び替える（2面目を本文にすると、本文だった1面目と入れ替わる） */
-    await page.click('[data-layout="3h"]');
+    await page.evaluate(() => window.__compare.setLayout('3h'));   /* #617：旧配置はプリセットに出さない。検証用の窓口で切り替える */
     await settle(page);
     await setUnit(page, 1, 'text');
     const swapped = await page.evaluate(() => window.__compare.visibleUnits());
@@ -304,7 +304,7 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7');
     const counts = {};
     for (const lid of ['1', '2h', '3h', 'L2R1', 'R2L1', '4']) {
-      await page.click(`[data-layout="${lid}"]`);
+      await page.evaluate((l) => window.__compare.setLayout(l), lid);
       await settle(page);
       counts[lid] = await page.$$eval('.cmp-pane', (ps) => ps.filter((p) => p.getBoundingClientRect().width > 50 && p.getBoundingClientRect().height > 50).length);
     }
@@ -331,7 +331,7 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     const sz = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).sizes['4']);
     check('改訂2 区切りをドラッグで動かし、比率を保存', sz && sz.cols && sz.cols[0] > sz.cols[1], JSON.stringify(sz));
     /* 列並び：本文1面（節番号＋ギリシャ語＋2訳＝4セル）で、各節の段の上端が列をまたいで揃う */
-    await page.click('[data-layout="1"]');
+    await page.selectOption('#cmp-preset', '1');
     await settle(page);
     await setUnit(page, 0, 'text');
     await page.click('[data-act="settings"]');
@@ -1690,6 +1690,43 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
       check('#614 segmented で読み方を替えられ、本文以外の単位では材料の段を出さない', m3.u === 'da' && m3.b.startsWith('文の構造') && m3.mat === 0 && m3.da > 0 && !m.page.errors.length, JSON.stringify(m3));
       await m.ctx.close();
     }
+  }
+
+  /* ───── #617（UIUX-4）：配置は名前付きプリセット、閉じた面の復活導線 ───── */
+  {
+    const { ctx, page } = await open(PC, '/prep/compare?ref=ROM.1.1-7');
+    const info = () => page.evaluate(() => { const s = document.querySelector('#cmp-preset'); return { n: document.querySelectorAll('.cmp-lay').length, opts: [...s.options].map((o) => o.textContent), cur: s.options[s.selectedIndex].textContent, layout: window.__compare.config.layout, u: window.__compare.visibleUnits().join(), toast: !!document.querySelector('#cmp-toast'), add: !!document.querySelector('[data-act="add-pane"]') }; });
+    const a = await info();
+    check('#617-1 プリセットが名前で選べ、現在値が分かる（既定＝標準）', a.n === 0 && a.opts.join() === '標準（本文＋道具）,本文ワイド,比較（2面）' && a.cur === '標準（本文＋道具）' && a.layout === '2h', JSON.stringify(a));
+    await page.selectOption('#cmp-preset', '2c'); await settle(page);
+    const b = await info();
+    const bp = await page.$$eval('.cmp-pane', (ps) => ps.map((p) => ({ u: p.dataset.unit, x: Math.round(p.getBoundingClientRect().left) })));
+    check('#617-1 比較（2面）：本文ジャンルの2面・インスペクタなし・左から並ぶ', b.cur === '比較（2面）' && b.layout === '2c' && !/dict|author|collected/.test(b.u) && bp.length === 2 && bp[0].x < bp[1].x, JSON.stringify({ b, bp }));
+    await page.selectOption('#cmp-preset', '1'); await settle(page);
+    const c = await info();
+    check('#617-1 本文ワイド：本文1面。「＋ 面を追加」が出る', c.cur === '本文ワイド' && c.u === 'text' && c.add, JSON.stringify(c));
+    await page.click('[data-act="add-pane"]'); await settle(page);
+    const d = await info();
+    check('#617-2 「＋ 面を追加」で面が戻る（標準）', d.layout === '2h' && d.u.split(',').length === 2 && !d.add, JSON.stringify(d));
+    await page.click('.cmp-pane[data-idx="1"] [data-act="close"]'); await settle(page);
+    const e = await info();
+    check('#617-2 面を閉じた直後に「元に戻す」トーストと「＋ 面を追加」', e.toast && e.add && e.layout === '1', JSON.stringify(e));
+    await page.click('#cmp-toast .cmp-toast-b'); await settle(page);
+    const f = await info();
+    check('#617-2 「元に戻す」で閉じる前の面（インスペクタ含む）に戻り、トーストは消える', !f.toast && f.layout === '2h' && f.u === d.u, JSON.stringify(f));
+    /* 幅調整ドラッグ（従来どおり） */
+    const g = await page.$('.cmp-gutter.is-v'); const gb = await g.boundingBox();
+    await page.mouse.move(gb.x + gb.width / 2, gb.y + 20); await page.mouse.down();
+    await page.mouse.move(gb.x + 120, gb.y + 20, { steps: 5 }); await page.mouse.up();
+    const sz = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).sizes['2h']);
+    check('#617-3 幅調整ドラッグが従来どおり動き、比率を保存', sz && sz.cols[0] !== 0.55 && Math.abs(sz.cols[0] + sz.cols[1] - 1) < 1e-6, JSON.stringify(sz));
+    await page.reload(); await settle(page);
+    check('#617 再読み込みで配置を復元・エラーなし', (await info()).layout === '2h' && !page.errors.length, page.errors.join('|'));
+    await ctx.close();
+    const lg = await open(PC, '/prep/compare?ref=ROM.1.1-7', { storage: { compare_config_v1: cfgOf({ layout: '3h', panes: ['text', 'da', 'insp'] }) } });
+    const lc = await lg.page.evaluate(() => { const s = document.querySelector('#cmp-preset'); return s.options[s.selectedIndex].textContent; });
+    check('#617 旧配置の保存済み構成は壊れず、「旧配置（…）」として現在値を示す', /^旧配置/.test(lc) && !lg.page.errors.length, lc);
+    await lg.ctx.close();
   }
 
   await browser.close();

@@ -45,12 +45,14 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-btn { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 30px; cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-xs); }
 .cmp-btn:hover { background: var(--bg-panel); }
 .cmp-btn.on { background: var(--accent-light); border-color: var(--accent-mid); }
-.cmp-btn svg, .cmp-lay svg { fill: none; stroke: currentColor; stroke-width: 1.2; }
+.cmp-btn svg { fill: none; stroke: currentColor; stroke-width: 1.2; }
 .cmp-nav { font-size: var(--text-body); min-width: 30px; justify-content: center; }
-.cmp-layouts { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-s); overflow: hidden; }
-.cmp-lay { background: var(--bg); border: none; border-right: 1px solid var(--border-soft); padding: 4px 6px; cursor: pointer; color: var(--text-sub); display: inline-flex; }
-.cmp-lay:last-child { border-right: none; }
-.cmp-lay.on { background: var(--accent-light); color: var(--accent-dark); }
+.cmp-preset { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-preset select { min-height: 30px; }
+.cmp-add { margin-left: auto; font: inherit; font-size: var(--text-caption); color: var(--accent-dark); background: var(--bg); border: 1px solid var(--accent-mid); border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 26px; cursor: pointer; white-space: nowrap; }
+.cmp-add:hover { background: var(--accent-light); }
+.cmp-toast { position: fixed; left: 50%; bottom: var(--space-lg); transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: var(--space-md); background: var(--text-main); color: var(--bg); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); font-size: var(--text-caption); }
+.cmp-toast-b { font: inherit; color: var(--bg); background: transparent; border: 1px solid currentColor; border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 28px; cursor: pointer; font-weight: var(--weight-semibold); }
 .cmp-settings { position: absolute; right: var(--space-md); top: 100%; z-index: 20; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); width: min(360px, calc(100vw - 2 * var(--space-md))); max-height: 70vh; overflow: auto; font-size: var(--text-caption); }
 .cmp-settings fieldset, .cmp-tmenu fieldset { border: none; margin: 0 0 var(--space-sm); padding: 0; }
 .cmp-settings legend, .cmp-tmenu legend { font-weight: var(--weight-semibold); margin-bottom: var(--space-xs); padding: 0; }
