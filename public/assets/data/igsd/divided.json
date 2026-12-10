@@ -6,30 +6,40 @@
    "sense": "語義参照型：rivalSense は同じ見出し語の競合する語義の番号"
   },
   "reason": "理由（キュー #491）：項目（語義）単位で、候補がなぜ分かれるか。言語別のキー（現在は ja のみ）",
-  "entries": 61,
-  "tokens": 88,
+  "entries": 63,
+  "tokens": 91,
   "droppedByMulti": {
-   "note": "NTSDB 0.5.0 の複数割り振りで LIST の語義が候補の集合から外れ、対象から外した箇所（暫定）",
-   "refs": [
-    {
-     "strong": "G1024",
-     "sense": "3",
-     "ref": "HEB 2:7"
-    },
-    {
-     "strong": "G1024",
-     "sense": "3",
-     "ref": "HEB 2:9"
-    },
-    {
-     "strong": "G1907",
-     "sense": "3",
-     "ref": "PHP 2:16"
-    }
-   ]
+   "note": "NTSDB 0.5.0 の複数割り振りで LIST の語義が候補の集合から外れ、対象から外した箇所。#619 で外れた3箇所は #622 で語義3を候補に戻して復活済み（lemma ファイルの restored）",
+   "refs": []
   }
  },
  "entries": [
+  {
+   "strong": "G1024",
+   "lemma": "βραχύς",
+   "sense": "3",
+   "label": "少しの間／少しだけ（解釈が分かれる）",
+   "refs": [
+    "HEB 2:7",
+    "HEB 2:9"
+   ],
+   "kind": "reading",
+   "readings": [
+    {
+     "ja": "「少しの間」（時）"
+    },
+    {
+     "ja": "「少しだけ」（程度）"
+    }
+   ],
+   "reason": {
+    "ja": "詩篇8:6の引用。「低くされた」が期間を限る話（やがて栄光と尊さが与えられる）とも、程度の話（わずかに低い）とも読める。βραχύ τι の τι は程度の読みを支え、2:9の死から栄光への流れは時の読みを支える。"
+   },
+   "tokens": [
+    "n58002007003",
+    "n58002009003"
+   ]
+  },
   {
    "strong": "G1253",
    "lemma": "διάκρισις",
@@ -45,6 +55,30 @@
    },
    "tokens": [
     "n45014001009"
+   ]
+  },
+  {
+   "strong": "G1907",
+   "lemma": "ἐπέχω",
+   "sense": "3",
+   "label": "保つ・差し出す（解釈が分かれる）",
+   "refs": [
+    "PHP 2:16"
+   ],
+   "kind": "reading",
+   "readings": [
+    {
+     "ja": "「保つ」"
+    },
+    {
+     "ja": "「差し出す」"
+    }
+   ],
+   "reason": {
+    "ja": "λόγον ζωῆς（命の言葉）が目的語。言葉を「堅く保つ」なら信徒の保持、「差し出す・掲げる」なら世への提示になる。直前2:15の「世にあって星のように輝く」というイメージは提示の読みを支える。"
+   },
+   "tokens": [
+    "n50002016003"
    ]
   },
   {
@@ -1539,616 +1573,637 @@
    "ref": "MAT 6:11",
    "strong": "G1967",
    "sense": "1",
-   "entry": 26
+   "entry": 28
   },
   "n40006012012": {
    "gi": 2710,
    "ref": "MAT 6:12",
    "strong": "G3781",
    "sense": "1",
-   "entry": 39
+   "entry": 41
   },
   "n40006022014": {
    "gi": 2879,
    "ref": "MAT 6:22",
    "strong": "G573",
    "sense": "1",
-   "entry": 55
+   "entry": 57
   },
   "n40006027010": {
    "gi": 3004,
    "ref": "MAT 6:27",
    "strong": "G2244",
    "sense": "3",
-   "entry": 2
+   "entry": 4
   },
   "n40006027012": {
    "gi": 3006,
    "ref": "MAT 6:27",
    "strong": "G4083",
    "sense": "2",
-   "entry": 5
+   "entry": 7
   },
   "n40011012014": {
    "gi": 5779,
    "ref": "MAT 11:12",
    "strong": "G971",
    "sense": "1",
-   "entry": 58
+   "entry": 60
   },
   "n40011012016": {
    "gi": 5781,
    "ref": "MAT 11:12",
    "strong": "G973",
    "sense": "1",
-   "entry": 15
+   "entry": 17
   },
   "n40011012017": {
    "gi": 5782,
    "ref": "MAT 11:12",
    "strong": "G726",
    "sense": "1",
-   "entry": 57
+   "entry": 59
   },
   "n40024028009": {
    "gi": 14582,
    "ref": "MAT 24:28",
    "strong": "G105",
    "sense": "1",
-   "entry": 18
+   "entry": 20
   },
   "n41005036004": {
    "gi": 21358,
    "ref": "MRK 5:36",
    "strong": "G3878",
    "sense": "2",
-   "entry": 42
+   "entry": 44
   },
   "n41007003010": {
    "gi": 22508,
    "ref": "MRK 7:3",
    "strong": "G4435",
    "sense": "1",
-   "entry": 48
+   "entry": 50
   },
   "n41014003020": {
    "gi": 27462,
    "ref": "MRK 14:3",
    "strong": "G4101",
    "sense": "1",
-   "entry": 43
+   "entry": 45
   },
   "n41014072027": {
    "gi": 28607,
    "ref": "MRK 14:72",
    "strong": "G1911",
    "sense": "5",
-   "entry": 17
+   "entry": 19
   },
   "n42006011004": {
    "gi": 33951,
    "ref": "LUK 6:11",
    "strong": "G454",
    "sense": "1",
-   "entry": 49
+   "entry": 51
   },
   "n42011003005": {
    "gi": 38640,
    "ref": "LUK 11:3",
    "strong": "G1967",
    "sense": "1",
-   "entry": 26
+   "entry": 28
   },
   "n42011034013": {
    "gi": 39211,
    "ref": "LUK 11:34",
    "strong": "G573",
    "sense": "1",
-   "entry": 55
+   "entry": 57
   },
   "n42012025009": {
    "gi": 40011,
    "ref": "LUK 12:25",
    "strong": "G2244",
    "sense": "3",
-   "entry": 2
+   "entry": 4
   },
   "n42012025012": {
    "gi": 40014,
    "ref": "LUK 12:25",
    "strong": "G4083",
    "sense": "2",
-   "entry": 5
+   "entry": 7
   },
   "n42012055007": {
    "gi": 40530,
    "ref": "LUK 12:55",
    "strong": "G2742",
    "sense": "1",
-   "entry": 33
+   "entry": 35
   },
   "n42013011018": {
    "gi": 40804,
    "ref": "LUK 13:11",
    "strong": "G3838",
    "sense": "1",
-   "entry": 40
+   "entry": 42
   },
   "n42016016019": {
    "gi": 42759,
    "ref": "LUK 16:16",
    "strong": "G971",
    "sense": "1",
-   "entry": 58
+   "entry": 60
   },
   "n42017021013": {
    "gi": 43360,
    "ref": "LUK 17:21",
    "strong": "G1787",
    "sense": "1",
-   "entry": 23
+   "entry": 25
   },
   "n42017037017": {
    "gi": 43602,
    "ref": "LUK 17:37",
    "strong": "G105",
    "sense": "1",
-   "entry": 18
+   "entry": 20
   },
   "n43001018015": {
    "gi": 49312,
    "ref": "JHN 1:18",
    "strong": "G1834",
    "sense": "2",
-   "entry": 24
+   "entry": 26
   },
   "n43011033013": {
    "gi": 57795,
    "ref": "JHN 11:33",
    "strong": "G1690",
    "sense": "2",
-   "entry": 21
+   "entry": 23
   },
   "n43011038004": {
    "gi": 57846,
    "ref": "JHN 11:38",
    "strong": "G1690",
    "sense": "2",
-   "entry": 21
+   "entry": 23
   },
   "n43012003008": {
    "gi": 58255,
    "ref": "JHN 12:3",
    "strong": "G4101",
    "sense": "1",
-   "entry": 43
+   "entry": 45
   },
   "n44008026012": {
    "gi": 69801,
    "ref": "ACT 8:26",
    "strong": "G3314",
    "sense": "1",
-   "entry": 38
+   "entry": 40
   },
   "n44013048016": {
    "gi": 73577,
    "ref": "ACT 13:48",
    "strong": "G5021",
    "sense": "3",
-   "entry": 9
+   "entry": 11
   },
   "n44019033005": {
    "gi": 77320,
    "ref": "ACT 19:33",
    "strong": "G4822",
    "sense": "3",
-   "entry": 51
+   "entry": 53
   },
   "n45001004002": {
    "gi": 83129,
    "ref": "ROM 1:4",
    "strong": "G3724",
    "sense": "2",
-   "entry": 4
+   "entry": 6
   },
   "n45003003004": {
    "gi": 84118,
    "ref": "ROM 3:3",
    "strong": "G569",
    "sense": "2",
-   "entry": 11
+   "entry": 13
   },
   "n45003009005": {
    "gi": 84233,
    "ref": "ROM 3:9",
    "strong": "G3843",
    "sense": "1",
-   "entry": 41
+   "entry": 43
   },
   "n45003025002": {
    "gi": 84412,
    "ref": "ROM 3:25",
    "strong": "G4388",
    "sense": "2",
-   "entry": 46
+   "entry": 48
   },
   "n45003025005": {
    "gi": 84415,
    "ref": "ROM 3:25",
    "strong": "G2435",
    "sense": "2",
-   "entry": 30
+   "entry": 32
   },
   "n45008015012": {
    "gi": 86437,
    "ref": "ROM 8:15",
    "strong": "G5206",
    "sense": "1",
-   "entry": 60
+   "entry": 62
   },
   "n45008023018": {
    "gi": 86563,
    "ref": "ROM 8:23",
    "strong": "G5206",
    "sense": "1",
-   "entry": 60
+   "entry": 62
   },
   "n45009004006": {
    "gi": 86883,
    "ref": "ROM 9:4",
    "strong": "G5206",
    "sense": "1",
-   "entry": 60
+   "entry": 62
   },
   "n45011012010": {
    "gi": 87900,
    "ref": "ROM 11:12",
    "strong": "G2275",
    "sense": "1",
-   "entry": 28
+   "entry": 30
   },
   "n45012001021": {
    "gi": 88296,
    "ref": "ROM 12:1",
    "strong": "G3050",
    "sense": "1",
-   "entry": 36
+   "entry": 38
   },
   "n45012016012": {
    "gi": 88503,
    "ref": "ROM 12:16",
    "strong": "G5011",
    "sense": "1",
-   "entry": 53
+   "entry": 55
   },
   "n45012016013": {
    "gi": 88504,
    "ref": "ROM 12:16",
    "strong": "G4879",
    "sense": "2",
-   "entry": 52
+   "entry": 54
   },
   "n45014001009": {
    "gi": 88858,
    "ref": "ROM 14:1",
    "strong": "G1253",
    "sense": "2",
-   "entry": 0
+   "entry": 1
   },
   "n46002013016": {
    "gi": 90891,
    "ref": "1CO 2:13",
    "strong": "G4793",
    "sense": "2",
-   "entry": 50
+   "entry": 52
   },
   "n46006002019": {
    "gi": 91878,
    "ref": "1CO 6:2",
    "strong": "G2922",
    "sense": "1",
-   "entry": 35
+   "entry": 37
   },
   "n46006004004": {
    "gi": 91890,
    "ref": "1CO 6:4",
    "strong": "G2922",
    "sense": "1",
-   "entry": 35
+   "entry": 37
   },
   "n46016022009": {
    "gi": 96947,
    "ref": "1CO 16:22",
    "strong": "G3134",
    "sense": "1",
-   "entry": 37
+   "entry": 39
   },
   "n46016022010": {
    "gi": 96948,
    "ref": "1CO 16:22",
    "strong": "G3134",
    "sense": "1",
-   "entry": 37
+   "entry": 39
   },
   "n47002005013": {
    "gi": 97542,
    "ref": "2CO 2:5",
    "strong": "G1912",
    "sense": "2",
-   "entry": 1
+   "entry": 3
   },
   "n47002014007": {
    "gi": 97664,
    "ref": "2CO 2:14",
    "strong": "G2358",
    "sense": "1",
-   "entry": 29
+   "entry": 31
   },
   "n47003018009": {
    "gi": 98020,
    "ref": "2CO 3:18",
    "strong": "G2734",
    "sense": "1",
-   "entry": 32
+   "entry": 34
   },
   "n47006005012": {
    "gi": 98762,
    "ref": "2CO 6:5",
    "strong": "G3521",
    "sense": "2",
-   "entry": 59
+   "entry": 61
   },
   "n47011027012": {
    "gi": 100707,
    "ref": "2CO 11:27",
    "strong": "G3521",
    "sense": "2",
-   "entry": 59
+   "entry": 61
   },
   "n48002011012": {
    "gi": 101987,
    "ref": "GAL 2:11",
    "strong": "G2607",
    "sense": "1",
-   "entry": 31
+   "entry": 33
   },
   "n48004003009": {
    "gi": 102674,
    "ref": "GAL 4:3",
    "strong": "G4747",
    "sense": "2",
-   "entry": 8
+   "entry": 10
   },
   "n48004005008": {
    "gi": 102705,
    "ref": "GAL 4:5",
    "strong": "G5206",
    "sense": "1",
-   "entry": 60
+   "entry": 62
   },
   "n48004009018": {
    "gi": 102769,
    "ref": "GAL 4:9",
    "strong": "G4747",
    "sense": "2",
-   "entry": 8
+   "entry": 10
   },
   "n48005012003": {
    "gi": 103215,
    "ref": "GAL 5:12",
    "strong": "G609",
    "sense": "2",
-   "entry": 56
+   "entry": 58
   },
   "n49001005004": {
    "gi": 103736,
    "ref": "EPH 1:5",
    "strong": "G5206",
    "sense": "1",
-   "entry": 60
+   "entry": 62
   },
   "n49004013022": {
    "gi": 104929,
    "ref": "EPH 4:13",
    "strong": "G2244",
    "sense": "3",
-   "entry": 2
+   "entry": 4
   },
   "n50001013012": {
    "gi": 106282,
    "ref": "PHP 1:13",
    "strong": "G4232",
    "sense": "2",
-   "entry": 6
+   "entry": 8
   },
   "n50002006007": {
    "gi": 106654,
    "ref": "PHP 2:6",
    "strong": "G725",
    "sense": "1",
-   "entry": 13
+   "entry": 15
+  },
+  "n50002016003": {
+   "gi": 106797,
+   "ref": "PHP 2:16",
+   "strong": "G1907",
+   "sense": "3",
+   "entry": 2
   },
   "n50003020004": {
    "gi": 107313,
    "ref": "PHP 3:20",
    "strong": "G4175",
    "sense": "1",
-   "entry": 44
+   "entry": 46
   },
   "n51001015008": {
    "gi": 107949,
    "ref": "COL 1:15",
    "strong": "G4416",
    "sense": "2",
-   "entry": 47
+   "entry": 49
   },
   "n51001018013": {
    "gi": 108009,
    "ref": "COL 1:18",
    "strong": "G4416",
    "sense": "2",
-   "entry": 47
+   "entry": 49
   },
   "n51002008021": {
    "gi": 108379,
    "ref": "COL 2:8",
    "strong": "G4747",
    "sense": "2",
-   "entry": 8
+   "entry": 10
   },
   "n51002015010": {
    "gi": 108500,
    "ref": "COL 2:15",
    "strong": "G2358",
    "sense": "1",
-   "entry": 29
+   "entry": 31
   },
   "n51002020007": {
    "gi": 108582,
    "ref": "COL 2:20",
    "strong": "G4747",
    "sense": "2",
-   "entry": 8
+   "entry": 10
   },
   "n52002007003": {
    "gi": 109596,
    "ref": "1TH 2:7",
    "strong": "G922",
    "sense": "3",
-   "entry": 12
+   "entry": 14
   },
   "n52004004006": {
    "gi": 110191,
    "ref": "1TH 4:4",
    "strong": "G4632",
    "sense": "4",
-   "entry": 16
+   "entry": 18
   },
   "n52004004007": {
    "gi": 110192,
    "ref": "1TH 4:4",
    "strong": "G2932",
    "sense": "2",
-   "entry": 3
+   "entry": 5
   },
   "n53002002026": {
    "gi": 111035,
    "ref": "2TH 2:2",
    "strong": "G1764",
    "sense": "2",
-   "entry": 22
+   "entry": 24
   },
   "n54002012007": {
    "gi": 112033,
    "ref": "1TI 2:12",
    "strong": "G831",
    "sense": "1",
-   "entry": 14
+   "entry": 16
   },
   "n54005004019": {
    "gi": 112541,
    "ref": "1TI 5:4",
    "strong": "G4269",
    "sense": "1",
-   "entry": 45
+   "entry": 47
   },
   "n55002013002": {
    "gi": 113628,
    "ref": "2TI 2:13",
    "strong": "G569",
    "sense": "2",
-   "entry": 11
+   "entry": 13
+  },
+  "n58002007003": {
+   "gi": 115749,
+   "ref": "HEB 2:7",
+   "strong": "G1024",
+   "sense": "3",
+   "entry": 0
+  },
+  "n58002009003": {
+   "gi": 115784,
+   "ref": "HEB 2:9",
+   "strong": "G1024",
+   "sense": "3",
+   "entry": 0
   },
   "n58007025006": {
    "gi": 117443,
    "ref": "HEB 7:25",
    "strong": "G3838",
    "sense": "1",
-   "entry": 40
+   "entry": 42
   },
   "n58008001001": {
    "gi": 117524,
    "ref": "HEB 8:1",
    "strong": "G2774",
    "sense": "2",
-   "entry": 34
+   "entry": 36
   },
   "n58009016008": {
    "gi": 118096,
    "ref": "HEB 9:16",
    "strong": "G1303",
    "sense": "2",
-   "entry": 19
+   "entry": 21
   },
   "n58009017012": {
    "gi": 118108,
    "ref": "HEB 9:17",
    "strong": "G1303",
    "sense": "2",
-   "entry": 19
+   "entry": 21
   },
   "n58011001005": {
    "gi": 118859,
    "ref": "HEB 11:1",
    "strong": "G5287",
    "sense": "3",
-   "entry": 10
+   "entry": 12
   },
   "n59001003004": {
    "gi": 120360,
    "ref": "JAS 1:3",
    "strong": "G1383",
    "sense": "1",
-   "entry": 20
+   "entry": 22
   },
   "n59003005012": {
    "gi": 121236,
    "ref": "JAS 3:5",
    "strong": "G2245",
    "sense": "1",
-   "entry": 27
+   "entry": 29
   },
   "n59003005014": {
    "gi": 121238,
    "ref": "JAS 3:5",
    "strong": "G2245",
    "sense": "1",
-   "entry": 27
+   "entry": 29
   },
   "n60001007003": {
    "gi": 122170,
    "ref": "1PE 1:7",
    "strong": "G1383",
    "sense": "1",
-   "entry": 20
+   "entry": 22
   },
   "n60002002005": {
    "gi": 122495,
    "ref": "1PE 2:2",
    "strong": "G3050",
    "sense": "1",
-   "entry": 36
+   "entry": 38
   },
   "n60003021015": {
    "gi": 123215,
    "ref": "1PE 3:21",
    "strong": "G1906",
    "sense": "1",
-   "entry": 25
+   "entry": 27
   },
   "n65001004007": {
    "gi": 127502,
    "ref": "JUD 1:4",
    "strong": "G4270",
    "sense": "3",
-   "entry": 7
+   "entry": 9
   },
   "n66006008006": {
    "gi": 130316,
    "ref": "REV 6:8",
    "strong": "G5515",
    "sense": "1",
-   "entry": 54
+   "entry": 56
   }
  },
  "byGi": {
@@ -2214,6 +2269,7 @@
   "104929": "n49004013022",
   "106282": "n50001013012",
   "106654": "n50002006007",
+  "106797": "n50002016003",
   "107313": "n50003020004",
   "107949": "n51001015008",
   "108009": "n51001018013",
@@ -2227,6 +2283,8 @@
   "112033": "n54002012007",
   "112541": "n54005004019",
   "113628": "n55002013002",
+  "115749": "n58002007003",
+  "115784": "n58002009003",
   "117443": "n58007025006",
   "117524": "n58008001001",
   "118096": "n58009016008",

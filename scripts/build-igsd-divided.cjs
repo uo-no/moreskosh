@@ -15,7 +15,9 @@
  *   NTSDB 0.5.0（複数割り振り）：multi_assignments のトークンは、候補の集合に LIST の語義を含むときだけ対象にする
  *   （候補の集合は sense-map-gi の値 "<Strong>:<id1>|<id2>" と一致することを確かめる）。
  *   LIST の語義が候補の集合から外れたために箇所のトークンが無くなったものは停止せず、その箇所を対象から外して
- *   _meta.droppedByMulti に記録する。箇所が1つも残らない項目は entries に出さない（暫定。#619 の未解決事項）。
+ *   _meta.droppedByMulti に記録する。箇所が1つも残らない項目は entries に出さない。
+ *   #619 で外れた3箇所（G1024 語義3 HEB 2:7・2:9、G1907 語義3 PHP 2:16）は、#622（2026-12-10 本人の決定）で語義3を
+ *   候補に戻した（lemma ファイルの multi_assignments に restored: ["3"] と記録）ので、現在 droppedByMulti は空。
  *
  * 競合の形（kind）：
  *   - 'reading'（読みテキスト型）：readings に候補の読み（LIST の「競合」を ／ で分けたもの。割り当て側の読みも含む。
@@ -285,7 +287,7 @@ const out = {
     reason: '理由（キュー #491）：項目（語義）単位で、候補がなぜ分かれるか。言語別のキー（現在は ja のみ）',
     entries: entries.length,
     tokens: total,
-    droppedByMulti: { note: 'NTSDB 0.5.0 の複数割り振りで LIST の語義が候補の集合から外れ、対象から外した箇所（暫定）', refs: droppedByMulti },
+    droppedByMulti: { note: 'NTSDB 0.5.0 の複数割り振りで LIST の語義が候補の集合から外れ、対象から外した箇所。#619 で外れた3箇所は #622 で語義3を候補に戻して復活済み（lemma ファイルの restored）', refs: droppedByMulti },
   },
   entries,
   tokens: sortedTokens,

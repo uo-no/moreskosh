@@ -75,13 +75,17 @@
   "n50002016003": {
    "senses": [
     "1",
-    "2"
+    "2",
+    "3"
    ],
    "counts": {
     "1": 2,
     "2": 1
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "restored": [
+    "3"
+   ]
   },
   "n54004016001": {
    "senses": [

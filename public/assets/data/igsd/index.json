@@ -569,7 +569,7 @@
         "label_en": "a short while (time)",
         "label_es": "un rato (tiempo)",
         "label_sv": "en kort stund (tid)",
-        "count": 2.8334
+        "count": 2.5834
       },
       {
         "id": "2",
@@ -577,7 +577,7 @@
         "label_en": "a little (amount, distance)",
         "label_es": "un poco (cantidad, distancia)",
         "label_sv": "lite (mängd, avstånd)",
-        "count": 2.8333
+        "count": 2.5833
       },
       {
         "id": "3",
@@ -585,7 +585,7 @@
         "label_en": "for a little while / a little (disputed)",
         "label_es": "por poco tiempo / un poco (discutido)",
         "label_sv": "för en liten tid / föga (omtvistat)",
-        "count": 0
+        "count": 0.5833
       },
       {
         "id": "4",
@@ -593,7 +593,7 @@
         "label_en": "briefly",
         "label_es": "brevemente",
         "label_sv": "i korthet",
-        "count": 1.3333
+        "count": 1.25
       }
     ],
     "total": 7
@@ -21270,7 +21270,7 @@
         "label_en": "to pay attention, to notice",
         "label_es": "tener cuidado, estar atento",
         "label_sv": "att ge akt",
-        "count": 3
+        "count": 2.8334
       },
       {
         "id": "2",
@@ -21278,7 +21278,7 @@
         "label_en": "to stay on",
         "label_es": "quedarse",
         "label_sv": "att dröja kvar",
-        "count": 2
+        "count": 1.8333
       },
       {
         "id": "3",
@@ -21286,7 +21286,7 @@
         "label_en": "to hold fast or to hold forth (disputed)",
         "label_es": "asir o presentar (discutido)",
         "label_sv": "att hålla fast eller att hålla fram (omtvistat)",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 5
