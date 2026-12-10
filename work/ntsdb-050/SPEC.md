@@ -14,7 +14,7 @@ sense-map の表現は (i) 集合をそのまま載せる。分布・件数の�
 - 件数（対象帯 26,010 件）：単一 20,668 ／ 複数 5,342（multi 974、multi-div 2,501、multi-conflict 803、multi-lemma 571、multi-inventory 493）／未決定 0。
 - 実質変更は 285 件のみ：現行値が候補集合の外に出る 229 件（`switch-impact.md`）＋ 単一→対立に回した 56 件（データ内に note つき）。
 
-## 2. ペイロード（このブランチ work/ntsdb-050-migration）
+## 2. ペイロード（このブランチ work/ntsdb-050-payload）
 
 - `work/ntsdb-050/lemmas/core/*.json`（482）、`work/ntsdb-050/lemmas/extended/*.json`（4,318）
 - リポジトリの `public/assets/data/igsd/lemmas/` は1ディレクトリ構成なので、core と extended をファイル名で合流させる（名前の重複は無いことを確認済み）。
