@@ -5,7 +5,7 @@
 ## 範囲
 
 - **対象**：リーダー（読書モード。`index.html` が返るすべての URL：`/`、`/ROM/1`、`/ROM/1/5/WEB`、`/en/JHN/3` など）。
-- **対象外（SW は応答に介入しない＝キャッシュもしない）**：検索（`/search…`・`/ja/search…`・`/search-tool`）、語のページ（`/{ja,en,es,sv}/word/…`）、静的な書ページ（`/{ja,en,es}/book/…`）、`/pdf`（Make PDF の生成）、`/about-ntsdb`・`/ntsdb-license`、`/prep/…`（#552 の SW が受け持つ）。
+- **対象外（SW は応答に介入しない＝キャッシュもしない）**：検索（`/search…`・`/ja/search…`・`/search-tool`）、語のページ（`/{ja,en,es,sv}/word/…`）、静的な書ページ（`/{ja,en,es}/book/…`）、`/pdf`（Make PDF の生成）、`/about-ntsdb`・`/ntsdb-divided`・`/ntsdb-license`、`/prep/…`（#552 の SW が受け持つ）。
   - 検索をオフラインで開くと、ブラウザの「接続なし」の画面になる（SW が何も返さない）。キャッシュ済みの範囲だけの部分的な結果を、完全な結果のように出すことはない（受け入れテストで確認）。「オフラインでは検索できません」の専用表示は付けていない（仕様の「必要なら」の範囲として見送り）。
 
 ## ファイル
