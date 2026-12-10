@@ -763,7 +763,7 @@
   }
   /* メモ・自分の訳文の行。body は前後の空白だけ落とす（中身は変えない）。空・上限超えは null */
   function noteRow(kind, ref, from, to, body) {
-    if (kind !== 'memo' && kind !== 'translation') return null;
+    if (kind !== 'memo') return null;   /* 自分の訳文はアカウントへ送らない（本人決定 2026-12-10・#613）。既存の translation 行は表示・削除だけ残す */
     const text = String(body == null ? '' : body).replace(/^\s+|\s+$/g, '');
     if (!text || text.length > COLLECT_BODY_MAX) return null;
     const f = Number(from), t = Number(to);

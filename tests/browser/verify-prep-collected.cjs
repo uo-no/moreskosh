@@ -166,7 +166,7 @@ function scriptureSamples() {
     check('C 「集めたもの」の面に語カード（見出し語・Strong・語義番号・辞書から引いた語義の名前）',
       shown.includes(card.lemma) && shown.includes(post.body.strong) && shown.includes(card.sense) && shown.includes(card.label), shown);
     check('C 「自分の訳文」レーンを移行しない旨の断り・本文を保存しない旨の注記がある',
-      await page.$eval(lane, (b) => /これまでどおりこの端末だけに置き、アカウントには上げません/.test(b.textContent) && /聖書の本文や訳文は保存しません/.test(b.textContent)).catch(() => false));
+      await page.$eval(lane, (b) => b.textContent.includes('自分の訳文：この端末だけに保存します。アカウントには上げません。') && b.textContent.includes('語カード・メモ：アカウントに保存します。') && !b.textContent.includes('保存先の設定にかかわらず') && !b.textContent.includes('これまでどおりこの端末だけに置き') && /聖書の本文や訳文は保存しません/.test(b.textContent)).catch(() => false));
 
     /* メモ（1–3節）と自分の訳文（2節） */
     await page.selectOption(`${lane} .cmp-coll-kind`, 'memo');
@@ -175,18 +175,12 @@ function scriptureSamples() {
     await page.fill(`${lane} .cmp-coll-form .cmp-coll-in`, '  呼ばれた使徒：召しの順序を見る。\n二行目のメモ  ');
     await page.click(`${lane} [data-coll="save"]`);
     await page.waitForFunction((l) => /メモを保存しました/.test(document.querySelector(l).textContent), lane, { timeout: 5000 }).catch(() => {});
-    await page.selectOption(`${lane} .cmp-coll-kind`, 'translation');
-    await page.selectOption(`${lane} .cmp-coll-f`, '2');
-    await page.selectOption(`${lane} .cmp-coll-t`, '2');
-    await page.fill(`${lane} .cmp-coll-form .cmp-coll-in`, '（私訳）これは前もって約束されたもの');
-    await page.click(`${lane} [data-coll="save"]`);
-    await page.waitForFunction((l) => /自分の訳文を保存しました/.test(document.querySelector(l).textContent), lane, { timeout: 5000 }).catch(() => {});
     const posts = collWrites(db).filter((r) => r.method === 'POST').map((r) => r.body);
     const memo = posts.find((b) => b.kind === 'memo');
     const tr = posts.find((b) => b.kind === 'translation');
+    check('C 自分の訳文は選べず、アカウントへ送られない（#613）', !(await page.$(`${lane} .cmp-coll-kind option[value="translation"]`)) && !tr);
     check('C メモを節の範囲つきで保存（前後の空白だけ落とし、中身は変えない）',
       memo && memo.verse === 1 && memo.verse_end === 3 && memo.body === '呼ばれた使徒：召しの順序を見る。\n二行目のメモ' && memo.book === 'ROM' && memo.chapter === 1, JSON.stringify(memo));
-    check('C 自分の訳文を保存（1節だけなら verse_end なし）', tr && tr.verse === 2 && tr.verse_end == null && tr.body === '（私訳）これは前もって約束されたもの', JSON.stringify(tr));
     check('C 本文が空なら保存しない', await (async () => {
       const n = collWrites(db).length;
       await page.fill(`${lane} .cmp-coll-form .cmp-coll-in`, '   ');
@@ -202,10 +196,10 @@ function scriptureSamples() {
     await settle(page);
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="collected"] .cmp-coll-i'), null, { timeout: 10000 }).catch(() => {});
     const back = await page.$$eval(`${lane} .cmp-coll-i`, (lis) => lis.map((li) => li.textContent));
-    check('D 開き直すと、集めたもの（語カード・メモ・自分の訳文）が面に戻ってくる（構成に面が残る）',
-      collReads(db).length === before + 1 && back.length === 3 && back.some((t) => t.includes(card.lemma)) && back.some((t) => t.includes('召しの順序')) && back.some((t) => t.includes('前もって約束')), back.join(' / '));
-    check('D 箇所バーの件数が 3、辞書のカードは「集めました」のまま',
-      (await chipCount(page)) === 3 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.disabled).catch(() => false)));
+    check('D 開き直すと、集めたもの（語カード・メモ）が面に戻ってくる（構成に面が残る）',
+      collReads(db).length === before + 1 && back.length === 2 && back.some((t) => t.includes(card.lemma)) && back.some((t) => t.includes('召しの順序')), back.join(' / '));
+    check('D 箇所バーの件数が 2、辞書のカードは「集めました」のまま',
+      (await chipCount(page)) === 2 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.disabled).catch(() => false)));
 
     /* E：本文が保存データに無い */
     const sent = collWrites(db).map((r) => r.raw).join('\n') + '\n' + db.log.map((r) => r.search).join('\n');
@@ -221,7 +215,7 @@ function scriptureSamples() {
     await settle(page);
     const n5 = await chipCount(page);
     const lane5 = await page.$$eval(`${lane} .cmp-coll-i`, (l) => l.length).catch(() => -1);
-    check('F 範囲の外（5–7節）では件数に入れず面にも出さない（同じ章なので読み直さない）', n5 === 0 && lane5 === 0 && /ほかの節にも、集めたものが3件/.test(await page.textContent(lane)) && collReads(db).length === before + 1, `件数=${n5} 面=${lane5}`);
+    check('F 範囲の外（5–7節）では件数に入れず面にも出さない（同じ章なので読み直さない）', n5 === 0 && lane5 === 0 && /ほかの節にも、集めたものが2件/.test(await page.textContent(lane)) && collReads(db).length === before + 1, `件数=${n5} 面=${lane5}`);
     await page.selectOption('#cmp-ch', '2');
     await settle(page);
     await page.waitForTimeout(400);
@@ -230,7 +224,7 @@ function scriptureSamples() {
     await page.goto(`${base}/prep/compare?ref=${REF}`);
     await settle(page);
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="collected"] .cmp-coll-i'), null, { timeout: 10000 }).catch(() => {});
-    check('F 元の箇所に戻ると出る', (await chipCount(page)) === 3);
+    check('F 元の箇所に戻ると出る', (await chipCount(page)) === 2);
 
     /* G：書き直し・削除・外す */
     const memoLi = `${lane} .cmp-coll-i.is-note:has-text("召しの順序")`;
@@ -244,7 +238,7 @@ function scriptureSamples() {
     await page.waitForFunction((l) => /削除しました/.test(document.querySelector(l).textContent), lane, { timeout: 5000 }).catch(() => {});
     await page.click(`${lane} .cmp-coll-i.is-card [data-coll="del"]`);
     await page.waitForFunction((l) => /語カードを外しました/.test(document.querySelector(l).textContent), lane, { timeout: 5000 }).catch(() => {});
-    check('G 削除・外すで表から消え、件数が 1 に', db.rows.length === 1 && db.rows[0].kind === 'translation' && (await chipCount(page)) === 1 && collWrites(db).filter((r) => r.method === 'DELETE').length === 2);
+    check('G 削除・外すで表から消え、件数が 0 に', db.rows.length === 0 && (await chipCount(page)) === 0 && collWrites(db).filter((r) => r.method === 'DELETE').length === 2);
     check('A〜G 画面のエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' | '));
     await ctx.close();
   }
