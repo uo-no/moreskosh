@@ -1,0 +1,41 @@
+{
+ "lemma": "ἀπασπάζομαι",
+ "lemmaId": "grc:G575+782",
+ "strong": "G575+782",
+ "status": "final",
+ "collation": "extended",
+ "updated": "2026-12-02",
+ "senses": [
+  {
+   "id": "1",
+   "label": "別れを告げる",
+   "label_en": "to take leave of",
+   "label_es": "despedirse de",
+   "label_sv": "ta farväl av",
+   "def": "別れを告げる。別れのあいさつをする。『互いに別れを告げた』。",
+   "def_en": "To say farewell: “we took leave of one another”.",
+   "def_es": "Despedirse: «nos despedimos unos de otros».",
+   "def_sv": "Att säga farväl: ”vi tog farväl av varandra”.",
+   "layers": {
+    "nt": 1,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "使徒21:6（ἀπησπασάμεθα ἀλλήλους）。用例は新約のみ。語義は新約の文脈と、構成要素（ἀπό＋ἀσπάζομαι）から立てた。単一語義。LXX・教父の代表例では確認していない。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n44021006001": "1"
+ },
+ "unresolved": [],
+ "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。",
+ "strongs": [
+  "G575",
+  "G782"
+ ],
+ "assignment_sources": {
+  "n44021006001": "single"
+ },
+ "multi_assignments": {}
+}
