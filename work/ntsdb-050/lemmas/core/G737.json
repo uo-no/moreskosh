@@ -1,0 +1,484 @@
+{
+ "lemma": "ἄρτι",
+ "lemmaId": "grc:G737",
+ "strong": "G737",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "今・いま",
+   "label_en": "now / at present",
+   "label_es": "ahora / al presente",
+   "label_sv": "nu / för närvarande",
+   "def": "今。話している時点（現在）を示す。「いま〜している」「今は〜」という時の副詞。",
+   "def_en": "An adverb marking the present moment of speaking: \"now doing\", \"now is…\".",
+   "def_es": "Adverbio que marca el momento presente de quien habla: «ahora hago», «ahora es…».",
+   "def_sv": "Adverb som anger talögonblicket: ”nu gör jag”, ”nu är…”."
+  },
+  {
+   "id": "2",
+   "label": "今から（ἀπ᾽ ἄρτι）",
+   "label_en": "from now on (ἀπ᾽ ἄρτι)",
+   "label_es": "de ahora en adelante (ἀπ᾽ ἄρτι)",
+   "label_sv": "från och med nu (ἀπ᾽ ἄρτι)",
+   "def": "今から。ἀπ᾽ ἄρτι の形で、今この時点から先を指す。",
+   "def_en": "In the form ἀπ᾽ ἄρτι, points forward from this moment onward.",
+   "def_es": "En la forma ἀπ᾽ ἄρτι, señala hacia adelante desde este momento.",
+   "def_sv": "I formen ἀπ᾽ ἄρτι pekar det framåt från detta ögonblick."
+  },
+  {
+   "id": "3",
+   "label": "今に至るまで（ἕως ἄρτι ほか）",
+   "label_en": "until now (ἕως ἄρτι, etc.)",
+   "label_es": "hasta ahora (ἕως ἄρτι, etc.)",
+   "label_sv": "till nu (ἕως ἄρτι m.fl.)",
+   "def": "今に至るまで。ἕως ἄρτι、ἄχρι τῆς ἄρτι ὥρας などの形で、過去から現在までの継続を示す。",
+   "def_en": "In the forms ἕως ἄρτι and ἄχρι τῆς ἄρτι ὥρας, marks continuation from the past up to now.",
+   "def_es": "En las formas ἕως ἄρτι y ἄχρι τῆς ἄρτι ὥρας, marca la continuación desde el pasado hasta ahora.",
+   "def_sv": "I formerna ἕως ἄρτι och ἄχρι τῆς ἄρτι ὥρας anger det fortsättning från det förflutna till nu."
+  },
+  {
+   "id": "4",
+   "label": "たった今・ちょうど",
+   "label_en": "just now / right now",
+   "label_es": "ahora mismo / hace un momento",
+   "label_sv": "alldeles nyss / just nu",
+   "def": "たった今。ついさっき起きたばかりのことを示す。",
+   "def_en": "Marks something that has only just happened.",
+   "def_es": "Marca algo que acaba de suceder.",
+   "def_sv": "Anger något som alldeles nyss har hänt."
+  }
+ ],
+ "idioms": [
+  {
+   "form": "ἀπ᾽ ἄρτι",
+   "gloss": "今から（この時点から先）",
+   "refs": [
+    "MAT 23:39",
+    "MAT 26:29",
+    "MAT 26:64",
+    "JHN 13:19",
+    "JHN 14:7",
+    "REV 14:13"
+   ]
+  },
+  {
+   "form": "ἕως ἄρτι",
+   "gloss": "今に至るまで",
+   "refs": [
+    "MAT 11:12",
+    "JHN 2:10",
+    "JHN 5:17",
+    "JHN 16:24",
+    "1CO 4:13",
+    "1CO 8:7",
+    "1CO 15:6",
+    "1JN 2:9"
+   ]
+  }
+ ],
+ "assignments": {},
+ "unresolved": [],
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n60001008007": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n60001006005": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n48001010001": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n46016007005": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n46015006013": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n46013012003": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n43016031004": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n43016024002": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n43013019002": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n46013012013": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n43013007012": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n43005017009": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n40026064011": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n40026029008": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n40023039009": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n40011012009": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n43013037012": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n46008007012": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n40026053013": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n43014007011": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n66014013017": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n48004020006": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "4": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40003015009": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "4": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40009018016": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "4": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n48001009004": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "3": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n43009025014": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "3": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n43009019019": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "3": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n43013033025": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "3": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n46004013011": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "3": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n62002009017": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "3": 2
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n43002010022": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n43016012010": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n52003006001": {
+   "senses": [
+    "1",
+    "4",
+    "3"
+   ],
+   "counts": {
+    "4": 1,
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n53002007011": {
+   "senses": [
+    "1",
+    "4",
+    "3"
+   ],
+   "counts": {
+    "4": 1,
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n66012010009": {
+   "senses": [
+    "1",
+    "4",
+    "3"
+   ],
+   "counts": {
+    "4": 1,
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n46004011003": {
+   "senses": [
+    "1",
+    "4",
+    "3"
+   ],
+   "counts": {
+    "4": 1,
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  }
+ }
+}

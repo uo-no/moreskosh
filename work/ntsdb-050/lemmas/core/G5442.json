@@ -1,0 +1,213 @@
+{
+ "lemma": "φυλάσσω",
+ "lemmaId": "grc:G5442",
+ "strong": "G5442",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "見張る・守る・保護する",
+   "label_en": "to watch over / guard / protect",
+   "label_es": "vigilar / guardar / proteger",
+   "label_sv": "att vaka över / vakta / skydda",
+   "def": "見張る。番をする、監視する、危険から守る、預かったものを守り保つ。",
+   "def_en": "To keep watch, to monitor, to protect from danger, to keep and preserve what was entrusted.",
+   "def_es": "Vigilar, controlar, proteger del peligro, guardar y conservar lo que se ha confiado.",
+   "def_sv": "Hålla vakt, övervaka, skydda från fara, hålla och bevara det som anförtrotts."
+  },
+  {
+   "id": "2",
+   "label": "守る・遵守する",
+   "label_en": "to keep / observe",
+   "label_es": "guardar / observar",
+   "label_sv": "att hålla / följa",
+   "def": "律法・戒め・言葉・取り決めを守る、従う。",
+   "def_en": "To keep or obey the law, commandments, words, and agreements.",
+   "def_es": "Guardar u obedecer la ley, los mandamientos, las palabras y los acuerdos.",
+   "def_sv": "Hålla eller lyda lagen, buden, orden och överenskommelser."
+  },
+  {
+   "id": "3",
+   "label": "用心する・避ける",
+   "label_en": "to beware of / avoid",
+   "label_es": "guardarse de / evitar",
+   "label_sv": "att akta sig för / undvika",
+   "def": "用心する。（中動）悪・偶像・人から身を守る、警戒して避ける。",
+   "def_en": "(Middle) To guard oneself against evil, idols, or people; to be on guard and avoid.",
+   "def_es": "(Voz media) Guardarse del mal, de los ídolos o de las personas; estar en guardia y evitar.",
+   "def_sv": "(Medium) Vakta sig mot ondska, avgudar eller människor; vara på sin vakt och undvika."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n41010020008": "2",
+  "n42018021006": "2",
+  "n42002008011": "1",
+  "n42008029021": "1",
+  "n42012015007": "3",
+  "n43012025021": "1",
+  "n44012004011": "1",
+  "n53003003010": "1",
+  "n54006020005": "1",
+  "n55001012022": "1",
+  "n55001014004": "1",
+  "n44022020017": "1",
+  "n44023035016": "1",
+  "n42011021005": "1",
+  "n43017012016": "1",
+  "n44016004008": "2",
+  "n54005021014": "2",
+  "n44021024028": "2",
+  "n44028016014": "1",
+  "n61002005011": "1",
+  "n65001024004": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n41010020008": "cite:1",
+  "n42018021006": "cite:1",
+  "n42002008011": "cite:1",
+  "n42008029021": "cite:1",
+  "n42012015007": "cite:1",
+  "n43012025021": "cite:1",
+  "n44012004011": "cite:1",
+  "n53003003010": "cite:1",
+  "n54006020005": "cite:1",
+  "n55001012022": "cite:1",
+  "n55001014004": "cite:1",
+  "n44022020017": "cite:1",
+  "n44023035016": "cite:1",
+  "n42011021005": "ln-sense",
+  "n43017012016": "ln-sense",
+  "n44016004008": "ln-sense",
+  "n54005021014": "ln-sense",
+  "n44021024028": "ln-sense",
+  "n44028016014": "ln-sense",
+  "n61002005011": "ln-sense",
+  "n65001024004": "ln-sense"
+ },
+ "multi_assignments": {
+  "n62005021002": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 15,
+    "3": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n44007053010": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n40019020007": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n42011028013": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n43012047010": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n48006013007": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n44021025009": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n45002026009": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n55004015004": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n61003017005": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 10
+  }
+ }
+}

@@ -1,0 +1,164 @@
+{
+ "lemma": "ἀδικέω",
+ "lemmaId": "grc:G91",
+ "strong": "G91",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "不正を行う・不当に扱う",
+   "label_en": "to do wrong / treat unjustly",
+   "label_es": "hacer mal / tratar injustamente",
+   "label_sv": "att göra orätt / behandla orättvist",
+   "def": "不正を行う。人に不義・不当な扱いをする、損害を与える、悪を行う。",
+   "def_en": "To do wrong or treat someone unjustly; to cause harm; to do evil.",
+   "def_es": "Hacer injusticia o tratar injustamente a alguien; causar daño; hacer el mal.",
+   "def_sv": "Göra orätt mot eller behandla någon orättvist; vålla skada; göra ont."
+  },
+  {
+   "id": "2",
+   "label": "不当な扱いを受ける",
+   "label_en": "to be wronged / be treated unjustly",
+   "label_es": "ser agraviado / ser tratado injustamente",
+   "label_sv": "att bli orättvist behandlad",
+   "def": "不当な扱いを受ける。不正・害を受ける（受動）。",
+   "def_en": "To suffer injustice or harm (passive).",
+   "def_es": "Sufrir injusticia o daño (pasivo).",
+   "def_sv": "Utsättas för orätt eller skada (passiv)."
+  },
+  {
+   "id": "3",
+   "label": "傷つける・害を加える",
+   "label_en": "to hurt / harm",
+   "label_es": "dañar / perjudicar",
+   "label_sv": "att skada / göra illa",
+   "def": "傷つける。人・被造物（草・木・地・海）に危害を加える。",
+   "def_en": "To harm people or creatures (grass, trees, the earth, the sea).",
+   "def_es": "Dañar a personas o criaturas (la hierba, los árboles, la tierra, el mar).",
+   "def_sv": "Skada människor eller varelser (gräset, träden, jorden, havet)."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40020013009": "1",
+  "n42010019024": "3",
+  "n66007002023": "3",
+  "n66007003003": "3",
+  "n66009004006": "3",
+  "n66011005006": "3",
+  "n66011005023": "3",
+  "n44007024004": "2",
+  "n44007026018": "1",
+  "n44007027003": "1",
+  "n44025011004": "1",
+  "n48004012013": "1",
+  "n66022011002": "1",
+  "n66009010016": "3",
+  "n66009019027": "3",
+  "n66022011003": "1",
+  "n44025010017": "1",
+  "n46006008003": "1",
+  "n47007012009": "1",
+  "n51003025003": "1",
+  "n51003025006": "1",
+  "n66006006026": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40020013009": "cite:1",
+  "n42010019024": "cite:1",
+  "n66007002023": "cite:1",
+  "n66007003003": "cite:1",
+  "n66009004006": "cite:1",
+  "n66011005006": "cite:1",
+  "n66011005023": "cite:1",
+  "n44007024004": "cite:1",
+  "n44007026018": "cite:1",
+  "n44007027003": "cite:1",
+  "n44025011004": "cite:1",
+  "n48004012013": "cite:1",
+  "n66022011002": "cite:1",
+  "n66009010016": "cite:1",
+  "n66009019027": "cite:1",
+  "n66022011003": "cite:1",
+  "n44025010017": "ln-sense",
+  "n46006008003": "ln-sense",
+  "n47007012009": "ln-sense",
+  "n51003025003": "ln-sense",
+  "n51003025006": "ln-sense",
+  "n66006006026": "multi"
+ },
+ "multi_assignments": {
+  "n61002013001": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 9,
+    "1": 2
+   },
+   "by": "multi"
+  },
+  "n46006007017": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n47007002004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n57001018004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n47007012013": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 9
+  },
+  "n66002011015": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "rule_sense": "3",
+   "rule_by": "cite:1",
+   "division": 14,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

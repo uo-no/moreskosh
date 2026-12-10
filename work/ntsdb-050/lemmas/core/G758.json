@@ -1,0 +1,261 @@
+{
+ "lemma": "ἄρχων",
+ "lemmaId": "grc:G758",
+ "strong": "G758",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "支配者・指導者・役人",
+   "label_en": "ruler / leader / official",
+   "label_es": "gobernante / líder / autoridad",
+   "label_sv": "härskare / ledare / ämbetsman",
+   "def": "人間の支配者・指導者。ユダヤの議員や指導者（οἱ ἄρχοντες τῶν Ἰουδαίων）、会堂司（ἄρχων τῆς συναγωγῆς）、異邦人の支配者、役人、民の長など。",
+   "def_en": "A human ruler or leader: Jewish councillors and leaders (οἱ ἄρχοντες τῶν Ἰουδαίων), the synagogue ruler (ἄρχων τῆς συναγωγῆς), Gentile rulers, officials, heads of a people, and so on.",
+   "def_es": "Un gobernante o líder humano: miembros del concilio y líderes judíos (οἱ ἄρχοντες τῶν Ἰουδαίων), el principal de la sinagoga (ἄρχων τῆς συναγωγῆς), gobernantes gentiles, funcionarios, jefes de un pueblo, etc.",
+   "def_sv": "En mänsklig härskare eller ledare: judiska rådsmedlemmar och ledare (οἱ ἄρχοντες τῶν Ἰουδαίων), synagogföreståndaren (ἄρχων τῆς συναγωγῆς), hednaherrar, ämbetsmän, folkhövdingar osv."
+  },
+  {
+   "id": "2",
+   "label": "頭（悪霊・この世の）",
+   "label_en": "ruler (of demons / of this world)",
+   "label_es": "príncipe (de los demonios / de este mundo)",
+   "label_sv": "furste (över demonerna / denna världen)",
+   "def": "（悪霊・この世の）頭。悪霊の頭（ὁ ἄρχων τῶν δαιμονίων）、この世の支配者（ὁ ἄρχων τοῦ κόσμου τούτου）、空中の権威の支配者（エペ2:2）。",
+   "def_en": "The ruler of demons (ὁ ἄρχων τῶν δαιμονίων), the ruler of this world (ὁ ἄρχων τοῦ κόσμου τούτου), the ruler of the authority of the air (EPH 2:2).",
+   "def_es": "El príncipe de los demonios (ὁ ἄρχων τῶν δαιμονίων), el príncipe de este mundo (ὁ ἄρχων τοῦ κόσμου τούτου), el príncipe de la potestad del aire (EPH 2:2).",
+   "def_sv": "Demonernas furste (ὁ ἄρχων τῶν δαιμονίων), denna världens furste (ὁ ἄρχων τοῦ κόσμου τούτου), luftens makts furste (EFE 2:2).",
+   "note": "1コリ2:6・2:8 の ἄρχοντες τοῦ αἰῶνος τούτου は、BDAG が超越的な支配者の義（1c）に置く見解を多く紹介する一方、人間の指導者とする読みも文献付きで残している。本辞書では語義2に置く。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n45013003003": "1",
+  "n40020025010": "1",
+  "n44004026008": "1",
+  "n44003017012": "1",
+  "n44007027012": "1",
+  "n44007035010": "1",
+  "n44007035017": "1",
+  "n44023005014": "1",
+  "n49002002013": "2",
+  "n40009018006": "1",
+  "n42008041010": "1",
+  "n43012031009": "2",
+  "n43016011006": "2",
+  "n43003001010": "1",
+  "n42011015009": "2",
+  "n40012024016": "2",
+  "n40009034007": "2",
+  "n41003022016": "2",
+  "n42012058009": "1",
+  "n42014001011": "1",
+  "n40009023009": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n45013003003": "cite:1",
+  "n40020025010": "cite:1",
+  "n44004026008": "cite:1",
+  "n44003017012": "cite:1",
+  "n44007027012": "cite:3",
+  "n44007035010": "cite:3",
+  "n44007035017": "cite:3",
+  "n44023005014": "cite:1",
+  "n49002002013": "cite:1",
+  "n40009018006": "cite:1",
+  "n42008041010": "cite:1",
+  "n43012031009": "cite:1",
+  "n43016011006": "cite:1",
+  "n43003001010": "cite:1",
+  "n42011015009": "cite:3",
+  "n40012024016": "cite:3",
+  "n40009034007": "cite:3",
+  "n41003022016": "cite:3",
+  "n42012058009": "cite:1",
+  "n42014001011": "cite:1",
+  "n40009023009": "cite:1"
+ },
+ "multi_assignments": {
+  "n42024020009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 4
+   },
+   "by": "multi"
+  },
+  "n42023035010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 4
+   },
+   "by": "multi"
+  },
+  "n44013027008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 4
+   },
+   "by": "multi"
+  },
+  "n44014005012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 4
+   },
+   "by": "multi"
+  },
+  "n44004005009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 4
+   },
+   "by": "multi"
+  },
+  "n42023013008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 4
+   },
+   "by": "multi"
+  },
+  "n44004008009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 11,
+    "2": 4
+   },
+   "by": "multi"
+  },
+  "n46002006015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 12,
+    "2": 6
+   },
+   "by": "multi"
+  },
+  "n46002008004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 12,
+    "2": 6
+   },
+   "by": "multi"
+  },
+  "n44016019025": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 10
+   },
+   "by": "multi-lemma"
+  },
+  "n42018018005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43014030011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66001005015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43012042006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "multi",
+   "current": "1",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n43007048005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "multi",
+   "current": "1",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n43007026013": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "multi",
+   "current": "1",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  }
+ }
+}

@@ -1,0 +1,249 @@
+{
+ "lemma": "φρονέω",
+ "lemmaId": "grc:G5426",
+ "strong": "G5426",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "思う・考える・心を向ける",
+   "label_en": "to think / set one's mind on",
+   "label_es": "pensar / poner la mente en",
+   "label_sv": "att tänka / rikta sitt sinne på",
+   "def": "思う。考える、思い定める、思いを向ける、考えをもつ。",
+   "def_en": "To think, to settle one's mind, to set one's thoughts on, to hold a view.",
+   "def_es": "Pensar, fijar la mente, poner el pensamiento en algo, tener una opinión.",
+   "def_sv": "Tänka, bestämma sitt sinne, rikta sina tankar på något, ha en åsikt."
+  },
+  {
+   "id": "2",
+   "label": "心を一つにする",
+   "label_en": "to be of one mind",
+   "label_es": "tener un mismo sentir",
+   "label_sv": "att vara av samma sinne",
+   "def": "心を一つにする。τὸ αὐτὸ φρονεῖν の形で、同じ思いをもつ、心を合わせる。",
+   "def_en": "In the form τὸ αὐτὸ φρονεῖν, to have the same mind, to be united in heart.",
+   "def_es": "En la forma τὸ αὐτὸ φρονεῖν, tener el mismo sentir, estar unidos de corazón.",
+   "def_sv": "I formen τὸ αὐτὸ φρονεῖν, ha samma sinne, vara ett i hjärtat."
+  },
+  {
+   "id": "3",
+   "label": "心にかける・気遣う",
+   "label_en": "to care about / be concerned for",
+   "label_es": "interesarse por / preocuparse por",
+   "label_sv": "att bry sig om / vara angelägen om",
+   "def": "心にかけて気遣う、思いやる。",
+   "def_en": "To take to heart and be concerned, to care for.",
+   "def_es": "Tomar a pecho y preocuparse, cuidar de.",
+   "def_sv": "Ta till sig och bry sig, ta hand om."
+  }
+ ],
+ "idioms": [
+  {
+   "form": "τὸ αὐτὸ φρονεῖν",
+   "gloss": "同じ思いをもつ・心を一つにする",
+   "refs": [
+    "ROM 12:16",
+    "ROM 15:5",
+    "2CO 13:11",
+    "PHP 2:2",
+    "PHP 4:2"
+   ]
+  }
+ ],
+ "assignments": {
+  "n40016023016": "1",
+  "n41008033019": "1",
+  "n44028022007": "1",
+  "n45008005009": "1",
+  "n48005010010": "1",
+  "n45012003021": "1",
+  "n45012003019": "1",
+  "n45014006002": "1",
+  "n45014006006": "1",
+  "n51003002003": "1",
+  "n50003019020": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40016023016": "cite:1",
+  "n41008033019": "cite:1",
+  "n44028022007": "cite:1",
+  "n45008005009": "cite:1",
+  "n48005010010": "cite:1",
+  "n45012003021": "cite:1",
+  "n45012003019": "cite:1",
+  "n45014006002": "cite:1",
+  "n45014006006": "cite:1",
+  "n51003002003": "cite:1",
+  "n50003019020": "ln-sense"
+ },
+ "multi_assignments": {
+  "n45011020012": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n45012016005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n45012016009": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n45015005013": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n46013011007": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n50001007006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n50003015005": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n50003015010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n50002002008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n50002002016": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n50002005002": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n50004002008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n50004010013": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n50004010017": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n47013011008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

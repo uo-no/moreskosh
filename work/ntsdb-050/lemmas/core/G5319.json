@@ -1,0 +1,488 @@
+{
+ "lemma": "φανερόω",
+ "lemmaId": "grc:G5319",
+ "strong": "G5319",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "明らかにする・示す",
+   "label_en": "to reveal / make known",
+   "label_es": "revelar / dar a conocer",
+   "label_sv": "att uppenbara / göra känt",
+   "def": "明らかにする。隠れていた事柄・人・思いを、主語が明るみに出して示す（能動）。",
+   "def_en": "The subject brings to light and shows what was hidden, a person, or a thought (active).",
+   "def_es": "El sujeto saca a la luz y muestra lo que estaba oculto, una persona o un pensamiento (activo).",
+   "def_sv": "Subjektet för fram i ljuset och visar det som var dolt, en person eller en tanke (aktiv).",
+   "note": "ヨハ2:11、ヨハ17:6、ロマ1:19、コリ一4:5、コリ二2:14、コロ4:4、テト1:3。"
+  },
+  {
+   "id": "2",
+   "label": "明らかになる",
+   "label_en": "to become known",
+   "label_es": "llegar a ser conocido",
+   "label_sv": "att bli känd",
+   "def": "明らかになる。事柄・働き・義などが、隠れた状態から明らかになる（受動）。",
+   "def_en": "A matter, work, righteousness, and the like come to light from a hidden state (passive).",
+   "def_es": "Un asunto, obra, justicia y semejantes salen a la luz desde un estado oculto (pasivo).",
+   "def_sv": "En sak, ett verk, rättfärdighet och liknande kommer i dagen ur ett dolt tillstånd (passiv).",
+   "note": "マコ4:22、ヨハ3:21、ロマ3:21、コリ二4:10-11、エペ5:13、コロ1:26、ヘブ9:8、ヨハ一2:19、ヨハ一4:9。"
+  },
+  {
+   "id": "3",
+   "label": "姿を現す（顕現）",
+   "label_en": "to appear in person (manifestation)",
+   "label_es": "manifestarse en persona (manifestación)",
+   "label_sv": "att visa sig personligen (uppenbarelse)",
+   "def": "姿を現す。人格的な主体（イエス・キリスト、命として語られるもの）が目に見える形で現れる。",
+   "def_en": "A personal subject (Jesus Christ, or what is spoken of as life) appears in visible form.",
+   "def_es": "Un sujeto personal (Jesucristo, o lo que se habla como vida) aparece en forma visible.",
+   "def_sv": "Ett personligt subjekt (Jesus Kristus, eller det som omtalas som liv) visar sig i synlig form.",
+   "note": "マコ16:12・14、ヨハ21:1・14、コロ3:4、テモ一3:16、ヘブ9:26、ペテ一1:20、ペテ一5:4、ヨハ一1:2、ヨハ一3:5・8。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n43001031007": "3",
+  "n41016012008": "3",
+  "n41016014007": "3",
+  "n43021014004": "3",
+  "n58009026023": "3",
+  "n43007004016": "1",
+  "n51003004004": "3",
+  "n62002028009": "3",
+  "n62003002014": "3",
+  "n51003004013": "3",
+  "n54003016010": "3",
+  "n60001020006": "3",
+  "n60005004002": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n43001031007": "cite:1",
+  "n41016012008": "cite:3",
+  "n41016014007": "cite:3",
+  "n43021014004": "cite:3",
+  "n58009026023": "cite:3",
+  "n43007004016": "cite:1",
+  "n51003004004": "cite:1",
+  "n62002028009": "cite:1",
+  "n62003002014": "cite:1",
+  "n51003004013": "cite:1",
+  "n54003016010": "ln-sense",
+  "n60001020006": "ln-sense",
+  "n60005004002": "ln-sense"
+ },
+ "multi_assignments": {
+  "n62004009003": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n43009003012": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n46004005020": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n47002014018": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n47003003001": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n47005010005": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n47005011011": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n47005011019": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n47007012017": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n47011006014": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n55001010001": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n45003021007": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n51001026014": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n41004022008": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n43003021011": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n43021001003": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n43021001015": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n62001002004": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n62001002022": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n62003002008": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n62003005005": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n62003008017": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n66003018019": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n66015004027": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n49005013008": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n58009008008": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 6
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n43002011013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n43017006001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n47004010020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n47004011017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n56001003001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n45001019014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n62002019020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n49005014004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 1
+  },
+  "n51004004002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 1
+  }
+ }
+}

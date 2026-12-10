@@ -1,0 +1,214 @@
+{
+ "lemma": "ἀποκαλύπτω",
+ "lemmaId": "grc:G601",
+ "strong": "G601",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "啓示する・明らかに示す",
+   "label_en": "to reveal / disclose",
+   "label_es": "revelar / descubrir",
+   "label_sv": "att uppenbara / avslöja",
+   "def": "啓示する。神・子が隠されていた事柄を人に示す、知らせる。",
+   "def_en": "God or the Son shows and makes known to people what was hidden.",
+   "def_es": "Dios o el Hijo muestra y da a conocer a las personas lo que estaba oculto.",
+   "def_sv": "Gud eller Sonen visar och gör känt för människor det som var dolt."
+  },
+  {
+   "id": "2",
+   "label": "暴かれる・明るみに出る",
+   "label_en": "to be exposed / come to light",
+   "label_es": "ser descubierto / salir a la luz",
+   "label_sv": "att avslöjas / komma i dagen",
+   "def": "暴かれる。隠されていた思い・行いが明らかにされる。",
+   "def_en": "Hidden thoughts or deeds are brought out into the open.",
+   "def_es": "Pensamientos u obras ocultos son sacados a la luz.",
+   "def_sv": "Dolda tankar eller gärningar bringas fram i ljuset."
+  },
+  {
+   "id": "3",
+   "label": "現れる・あらわされる",
+   "label_en": "to be revealed",
+   "label_es": "ser revelado",
+   "label_sv": "att uppenbaras",
+   "def": "現れる。終わりの時にキリスト・栄光・不法の者などが現される。",
+   "def_en": "At the end time, Christ, glory, the lawless one, and others appear.",
+   "def_es": "En el tiempo del fin, Cristo, la gloria, el inicuo y otros se manifiestan.",
+   "def_sv": "Vid tidens slut uppenbaras Kristus, härligheten, den laglöse och andra."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n46002010003": "1",
+  "n49003005012": "1",
+  "n45001018001": "1",
+  "n43012038021": "1",
+  "n42017030011": "3",
+  "n40011025026": "1",
+  "n42010021029": "1",
+  "n40010026011": "2",
+  "n42012002007": "2",
+  "n46003013013": "2",
+  "n40011027032": "1",
+  "n42010022034": "1",
+  "n48001016001": "1",
+  "n50003015016": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n46002010003": "cite:1",
+  "n49003005012": "cite:1",
+  "n45001018001": "cite:1",
+  "n43012038021": "cite:1",
+  "n42017030011": "cite:1",
+  "n40011025026": "cite:2",
+  "n42010021029": "cite:2",
+  "n40010026011": "cite:1",
+  "n42012002007": "cite:1",
+  "n46003013013": "cite:1",
+  "n40011027032": "cite:3",
+  "n42010022034": "cite:3",
+  "n48001016001": "cite:3",
+  "n50003015016": "cite:3"
+ },
+ "multi_assignments": {
+  "n60005001018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n60001012002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n60001005011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n46014030004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n45008018015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n48003023015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42002035011": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n45001017006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 8,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40016017016": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n53002003016": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 7,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n53002008003": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 7,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n53002006008": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 7,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
+}

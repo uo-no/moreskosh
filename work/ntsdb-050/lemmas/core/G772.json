@@ -1,0 +1,279 @@
+{
+ "lemma": "ἀσθενής",
+ "lemmaId": "grc:G772",
+ "strong": "G772",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "病気の・病人",
+   "label_en": "sick / ill person",
+   "label_es": "enfermo / persona enferma",
+   "label_sv": "sjuk / sjuk människa",
+   "def": "病気の。病気にかかっている者、病人。",
+   "def_en": "One who is sick; a sick person.",
+   "def_es": "Alguien que está enfermo; un enfermo.",
+   "def_sv": "Den som är sjuk; en sjuk människa."
+  },
+  {
+   "id": "2",
+   "label": "弱い（体・人間的な弱さ）",
+   "label_en": "weak (bodily / human weakness)",
+   "label_es": "débil (cuerpo / debilidad humana)",
+   "label_sv": "svag (kropp / mänsklig svaghet)",
+   "def": "からだ・肉・人・律法などが力に欠けて弱い、弱い者。",
+   "def_en": "Lacking strength: a weak body, flesh, person, or law; those who are weak.",
+   "def_es": "Que carece de fuerza: un cuerpo, una carne, una persona o una ley débil; los débiles.",
+   "def_sv": "Som saknar kraft: en svag kropp, kött, människa eller lag; de svaga."
+  },
+  {
+   "id": "3",
+   "label": "信仰・良心の弱い人",
+   "label_en": "person weak in faith / conscience",
+   "label_es": "persona débil en la fe / en la conciencia",
+   "label_sv": "människa svag i tron / samvetet",
+   "def": "良心・信仰が弱い人。",
+   "def_en": "A person whose conscience or faith is weak.",
+   "def_es": "Persona cuya conciencia o fe es débil.",
+   "def_sv": "Människa vars samvete eller tro är svag."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40025043012": "1",
+  "n40025044018": "1",
+  "n42009002012": "1",
+  "n42010009006": "1",
+  "n44005015008": "1",
+  "n44005016011": "1",
+  "n40026041016": "2",
+  "n41014038016": "2",
+  "n46004010011": "2",
+  "n44004009008": "1",
+  "n45005006006": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40025043012": "cite:3",
+  "n40025044018": "cite:3",
+  "n42009002012": "cite:3",
+  "n42010009006": "cite:3",
+  "n44005015008": "cite:3",
+  "n44005016011": "cite:3",
+  "n40026041016": "cite:2",
+  "n41014038016": "cite:2",
+  "n46004010011": "cite:2",
+  "n44004009008": "cite:1",
+  "n45005006006": "cite:1"
+ },
+ "multi_assignments": {
+  "n46001025012": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46001027015": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46008007022": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46008009012": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46008010016": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n52005014013": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46009022003": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46009022007": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n48004009015": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46011030006": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47010010014": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n58007018010": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46012022009": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n60003007008": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "3": 5,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46009022004": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:2",
+   "division": 5,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
+}

@@ -1,0 +1,221 @@
+{
+ "lemma": "βιβλίον",
+ "lemmaId": "grc:G975",
+ "strong": "G975",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "巻物・書物",
+   "label_en": "scroll / book",
+   "label_es": "rollo / libro",
+   "label_sv": "bokrulle / bok",
+   "def": "書かれた巻物・書物、文書。聖書の巻物、手紙、封印された巻物を含む。",
+   "def_en": "A written scroll or book, a document; includes scrolls of Scripture, letters, and sealed scrolls.",
+   "def_es": "Un rollo o libro escrito, un documento; incluye rollos de la Escritura, cartas y rollos sellados.",
+   "def_sv": "En skriven bokrulle eller bok, ett dokument; inbegriper Skriftens rullar, brev och förseglade rullar."
+  },
+  {
+   "id": "2",
+   "label": "離縁状（βιβλίον ἀποστασίου）",
+   "label_en": "certificate of divorce (βιβλίον ἀποστασίου)",
+   "label_es": "carta de divorcio (βιβλίον ἀποστασίου)",
+   "label_sv": "skilsmässobrev (βιβλίον ἀποστασίου)",
+   "def": "離縁状。離縁を証する文書。",
+   "def_en": "A document certifying divorce.",
+   "def_es": "Un documento que certifica el divorcio.",
+   "def_sv": "Ett dokument som intygar skilsmässa."
+  },
+  {
+   "id": "3",
+   "label": "天の書（命の書・行いの記録）",
+   "label_en": "heavenly book (book of life / record of deeds)",
+   "label_es": "libro celestial (libro de la vida / registro de obras)",
+   "label_sv": "himmelsk bok (livets bok / förteckning över gärningar)",
+   "def": "天の書。命の書、人の行いが記された天の記録の書。",
+   "def_en": "The book of life, the heavenly record in which people's deeds are written.",
+   "def_es": "El libro de la vida, el registro celestial en el que están escritas las obras de las personas.",
+   "def_sv": "Livets bok, den himmelska förteckning där människors gärningar är skrivna."
+  }
+ ],
+ "idioms": [
+  {
+   "form": "βιβλίον ἀποστασίου",
+   "gloss": "離縁状",
+   "refs": [
+    "MAT 19:7",
+    "MRK 10:4"
+   ]
+  }
+ ],
+ "assignments": {
+  "n40019007008": "2",
+  "n41010004006": "2",
+  "n42004017004": "1",
+  "n66006014006": "1",
+  "n42004017011": "1",
+  "n42004020004": "1",
+  "n66005001011": "1",
+  "n66005002013": "1",
+  "n66005003017": "1",
+  "n66005004011": "1",
+  "n66005005024": "1",
+  "n66005008005": "1",
+  "n66005009010": "1",
+  "n66010008018": "1",
+  "n43020030019": "1",
+  "n48003010023": "1",
+  "n58009019028": "1",
+  "n58010007007": "1",
+  "n66001011006": "1",
+  "n66022007013": "1",
+  "n66022009021": "1",
+  "n66022010011": "1",
+  "n66022018011": "1",
+  "n66022019009": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40019007008": "cite:1",
+  "n41010004006": "cite:1",
+  "n42004017004": "cite:1",
+  "n66006014006": "cite:1",
+  "n42004017011": "cite:2",
+  "n42004020004": "cite:2",
+  "n66005001011": "cite:2",
+  "n66005002013": "cite:2",
+  "n66005003017": "cite:2",
+  "n66005004011": "cite:2",
+  "n66005005024": "cite:2",
+  "n66005008005": "cite:2",
+  "n66005009010": "cite:2",
+  "n66010008018": "cite:2",
+  "n43020030019": "cite:2",
+  "n48003010023": "cite:2",
+  "n58009019028": "cite:1",
+  "n58010007007": "gloss",
+  "n66001011006": "cite:1",
+  "n66022007013": "gloss",
+  "n66022009021": "gloss",
+  "n66022010011": "gloss",
+  "n66022018011": "gloss",
+  "n66022019009": "gloss"
+ },
+ "multi_assignments": {
+  "n43021025023": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 20,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n55004013013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 20,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n66013008018": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n66021027020": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n66022018029": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n66022019034": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n66017008033": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 4,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n66020012019": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 4,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n66020012015": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "3",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n66020012034": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "3",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  }
+ }
+}
