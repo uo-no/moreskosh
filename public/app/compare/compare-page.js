@@ -56,6 +56,7 @@
     { id: 'collected', label: '集めたもの' },
   ];
   const UNIT_LABEL = Object.fromEntries(UNITS.map((u) => [u.id, u.label]));
+  const SEG_LABEL = { text: '本文', da: '文の構造', role: '語の役割', na28: '底本の違い' };   /* #614：読み方の segmented control の短い名前 */
   const GENRES = [
     { id: 'text', label: '本文', units: ['text', 'da', 'role', 'na28'] },
     { id: 'dict', label: '辞書', units: ['dict'] },
@@ -327,12 +328,12 @@
     const mob = isMobile();
     $('#cmp-bar').innerHTML = `
       <div class="cmp-bar-place">
-        <button type="button" class="cmp-btn cmp-nav" data-act="prev" aria-label="前の範囲" title="前の範囲">‹</button>
+        <button type="button" class="cmp-btn cmp-nav" data-act="prev" aria-label="前の範囲${navDest(-1) ? '（' + navDest(-1) + '）' : ''}" title="前の範囲">‹${navDestHtml(-1)}</button>
         <select id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（自分の訳文だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select>
         <select id="cmp-ch" aria-label="章">${Array.from({ length: b ? b.chapters : 1 }, (_, i) => `<option value="${i + 1}"${i + 1 === r.ch ? ' selected' : ''}>${i + 1}章</option>`).join('')}</select>
         <select id="cmp-vf" aria-label="開始節">${vOpts(r.from)}</select><span class="cmp-dash">–</span>
         <select id="cmp-vt" aria-label="終了節">${vOpts(r.to)}</select><span class="cmp-unit-s">節</span>
-        <button type="button" class="cmp-btn cmp-nav" data-act="next" aria-label="次の範囲" title="次の範囲">›</button>
+        <button type="button" class="cmp-btn cmp-nav" data-act="next" aria-label="次の範囲${navDest(1) ? '（' + navDest(1) + '）' : ''}" title="次の範囲">${navDestHtml(1)}›</button>
       </div>
       <div class="cmp-bar-tools">
         ${S.ot || mob ? '' : collChipHtml()}
@@ -400,15 +401,13 @@
   }
   /* 本文の面のメニュー（#603 追加仕様）：上段＝本文ジャンルの単位、下段＝本文の材料（単位が本文のときだけ） */
   function textMenuHtml(unit, idx) {
-    const inG = genreOf('text').units.filter(unitAvailable);
-    const units = `<fieldset class="cmp-tm-units"><legend>この面の表示</legend>${inG.map((u) => `<label><input type="radio" class="cmp-tu" name="cmp-tu-${idx}" value="${u}"${u === unit ? ' checked' : ''}> ${esc(UNIT_LABEL[u])}</label>`).join('')}</fieldset>`;
-    if (unit !== 'text') return units;
+    if (unit !== 'text') return '';
     const sel = new Set(cfg.mats);
     /* off＝この章に本文が無い訳：チェック不可（disabled・未チェック）にし、理由をその行に出す（チェックが入っているのに出ない状態を作らない） */
     const box = (k, label, note, off) => `<label${off ? ' class="is-off"' : ''}><input type="checkbox" name="cmp-mat" value="${esc(k)}"${!off && sel.has(k) ? ' checked' : ''}${off ? ' disabled' : ''}> ${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</label>`;
     const here = mineChapterLabels();
     const away = cfg.mats.filter(isMineMat).map((k) => k.slice(5)).filter((l) => !here.includes(l));
-    return `${units}
+    return `
       <fieldset class="cmp-mats"><legend>本文の材料（選んだものを節ごとに並べる）</legend>
         ${box(MAT_GREEK, 'ギリシャ語')}${box(MAT_WO, '語順')}
         <p class="cmp-mat-g">訳</p>
@@ -536,9 +535,12 @@
     const g = genreOf(unit);
     const genreSel = `<select class="cmp-genre" aria-label="この面のジャンル">${GENRES.filter((x) => x.units.some(unitAvailable)).map((x) => `<option value="${x.id}"${x.id === g.id ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select>`;
     const inG = g.units.filter(unitAvailable);
+    /* #614：本文ジャンルの面は、読み方を segmented control（現在値が常に押下状態）にし、第2ボタンは「訳文を選ぶ」（本文の単位のときだけ） */
+    const seg = g.id === 'text'
+      ? `<div class="cmp-seg" role="group" aria-label="本文の読み方">${inG.map((u) => `<button type="button" class="cmp-seg-b${u === unit ? ' on' : ''}" data-seg="${u}" aria-pressed="${u === unit}">${esc(SEG_LABEL[u] || UNIT_LABEL[u])}</button>`).join('')}</div>` : '';
     /* 本文ジャンルの面は、単位の select の代わりにメニュー（単位＋本文の材料）を出す（#603 追加仕様） */
     const unitSel = g.id === 'text'
-      ? `<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="表示と本文の材料を選ぶ">${esc(UNIT_LABEL[unit])}<span aria-hidden="true"> ▾</span></button><div class="cmp-tmenu" role="group" aria-label="この面の表示と本文の材料" hidden>${textMenuHtml(unit, idx)}</div>`
+      ? `${seg}${unit === 'text' ? `<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="本文に並べる訳文を選ぶ">訳文を選ぶ<span aria-hidden="true"> ▾</span></button><div class="cmp-tmenu" role="group" aria-label="訳文を選ぶ" hidden>${textMenuHtml(unit, idx)}</div>` : ''}`
       : inG.length > 1 ? `<select class="cmp-unit" aria-label="この面の表示">${inG.map((u) => `<option value="${u}"${u === unit ? ' selected' : ''}>${esc(UNIT_LABEL[u])}</option>`).join('')}</select>` : '';
     const mob = isMobile();
     const close = (!mob && cfg.panes.length > 1) ? '<button type="button" class="cmp-x" data-act="close" aria-label="この面を閉じる" title="この面を閉じる">×</button>' : '';
@@ -2029,6 +2031,8 @@
     if (e.target.closest('a, select, .cmp-pane-h')) {
       const x = e.target.closest('[data-act="close"]');
       if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); return; }
+      const sg = e.target.closest('.cmp-seg-b');
+      if (sg) { e.preventDefault(); if (!sg.classList.contains('on')) setPaneUnit(Number(pane.dataset.idx), sg.dataset.seg); return; }
       /* 本文の面のメニュー（#603 追加仕様） */
       const mb = e.target.closest('.cmp-tmenu-b');
       if (mb) {
@@ -2233,6 +2237,18 @@
     }
   });
 
+  /* 前／次の範囲の行き先（常時テキスト）。前の章の末尾へ戻るときは節数が非同期でしか分からないので「章末」までとする */
+  function navDest(dir) {
+    if (!S.ref) return '';
+    const bk = bookList().find((b) => b.key === S.ref.book);
+    const last = S.chapterVerses[S.chapterVerses.length - 1];
+    const n = CD.shiftRange(S.ref, dir, last, bk ? bk.chapters : 1);
+    if (!n) return '';
+    const nm = bk ? bk.name : S.ref.book;
+    if (n.fromEnd) return `${nm} ${n.ch}章の終わり`;
+    return `${nm} ${n.ch}:${n.from}${n.to !== n.from ? '–' + n.to : ''}`;
+  }
+  const navDestHtml = (dir) => { const t = navDest(dir); return t ? `<span class="cmp-nav-d">${esc(t)}</span>` : ''; };
   async function shift(dir) {
     const bk = bookList().find((b) => b.key === S.ref.book);
     const last = S.chapterVerses[S.chapterVerses.length - 1];
@@ -2307,7 +2323,13 @@
 
   /* ───────── キーボード：左右で前後の語へ（努力目標） ───────── */
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {   /* 本文の面のメニューを閉じ、開いたボタンへ戻す */
+    if (e.key === 'Escape') {   /* 本文の面のメニュー・「表示」パネルを閉じ、開いたボタンへ戻す */
+      const sp = $('#cmp-settings');
+      if (sp && !sp.hidden) {
+        sp.hidden = true;
+        const sb = bar.querySelector('[data-act="settings"]');
+        if (sb) { sb.setAttribute('aria-expanded', 'false'); sb.focus(); }
+      }
       const open = e.target.closest && e.target.closest('.cmp-tmenu:not([hidden])');
       closeTextMenus();
       if (open) { const b = open.parentElement.querySelector('.cmp-tmenu-b'); if (b) b.focus(); }
