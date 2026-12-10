@@ -519,6 +519,64 @@
     async portal() { requireUser(); location.assign(await billingApi('portal')); },
   };
 
+  /* ───────── /pdf の有料分（#634）：ページ分のクレジット ─────────
+     台帳は Supabase の pdf_credit_ledger（自分の行を読むだけ）。残高・累計支払額・使い放題は DB の pdf_credit_status() が台帳から導出する。
+     消費・復元は DB の関数（pdf_credit_consume／pdf_credit_restore。自分の分だけ・1回10ページ分まで・同じ generation_id は二重に引かない）。
+     購入は Worker の /api/billing/pdf-checkout が Stripe の画面（都度払い）の URL を返し、そこへ移る。記録は Stripe の通知（webhook）で Worker が書く。
+     無料枠を先に使う判断は画面側（app/pdf/pdf-quota.js の planPaid）。画面の表示（残高・パック・表記）は #635 */
+  const PDF_LEDGER_COLS = 'id,kind,pages,yen_paid,pack,generation_id,created_at';
+  const pdfCredits = {
+    PACKS: Object.freeze({
+      p25: Object.freeze({ price: 1000, pages: 25, bonus: 0 }),
+      p90: Object.freeze({ price: 3000, pages: 75, bonus: 15 }),
+      unlimited: Object.freeze({ price: 15000, pages: 0, bonus: 0, unlimited: true }),
+    }),
+    PRICE_PER_PAGE: 40,
+    UNLIMITED_AT_YEN: 18000,
+    /* 自分の残高 { balance, yen_paid, unlimited }。未ログイン・読めない（表が無い・通信失敗）ときは null（＝有料分なしで動く） */
+    async status() {
+      try {
+        if (!current.user) return null;
+        const { data, error } = await getClient().rpc('pdf_credit_status');
+        if (error) return null;
+        const r = Array.isArray(data) ? data[0] : data;
+        if (!r) return null;
+        return { balance: Number(r.balance) || 0, yen_paid: Number(r.yen_paid) || 0, unlimited: r.unlimited === true };
+      } catch (_) { return null; }
+    },
+    /* 有料分を引く。generationId は1回の生成（印刷の操作）ごとの UUID。返り値 { granted, balance, unlimited, replayed }。失敗は例外 */
+    async consume(generationId, pages) {
+      requireUser();
+      const { data, error } = await getClient().rpc('pdf_credit_consume', { p_generation_id: generationId, p_pages: pages });
+      if (error) throw error;
+      const r = Array.isArray(data) ? data[0] : data;
+      return { granted: Number(r && r.granted) || 0, balance: Number(r && r.balance) || 0, unlimited: !!(r && r.unlimited), replayed: !!(r && r.replayed) };
+    },
+    /* 生成に失敗したとき、その生成で引いた分を戻す（pages を省くと残り全部）。返り値 { restored, balance }。失敗は例外 */
+    async restore(generationId, pages) {
+      requireUser();
+      const args = { p_generation_id: generationId };
+      if (pages != null) args.p_pages = pages;
+      const { data, error } = await getClient().rpc('pdf_credit_restore', args);
+      if (error) throw error;
+      const r = Array.isArray(data) ? data[0] : data;
+      return { restored: Number(r && r.restored) || 0, balance: Number(r && r.balance) || 0 };
+    },
+    /* 購入・消費の履歴（新しい順。/account の表示は #635） */
+    async history(limit) {
+      requireUser();
+      const { data, error } = await getClient().from('pdf_credit_ledger').select(PDF_LEDGER_COLS).order('created_at', { ascending: false }).limit(limit || 100);
+      if (error) throw error;
+      return data || [];
+    },
+    /* パックの購入：Stripe の申し込み画面（都度払い）へ移る。pack：'p25' | 'p90' | 'unlimited'。returnPath：戻る /pdf の道（既定は今の /pdf） */
+    async checkout(pack, returnPath) {
+      requireUser();
+      const rp = returnPath || (typeof location !== 'undefined' && /^\/pdf(\/|$)/.test(location.pathname) ? location.pathname + location.search : '/pdf');
+      location.assign(await billingApi('pdf-checkout', { pack, returnPath: rp }));
+    },
+  };
+
   /* ───────── /prep を使える条件（#594。判定はここ1か所） ─────────
      ログイン済み、かつ（学生の申告が有効な間＝student.isStudent()）または（サブスクが有効な間）。学生は Stripe を通さない。
      結果は { allowed, reason: 'student'|'subscription'|'none'|'signed_out', until, cached }。
@@ -613,7 +671,7 @@
     signInWithGoogle, signInWithEmail, signOut,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, viewed, settings, pdfHistory, student, billing, prepAccess, pdfUnlimited,
+    collected, viewed, settings, pdfHistory, student, billing, prepAccess, pdfUnlimited, pdfCredits,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用

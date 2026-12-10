@@ -4,7 +4,8 @@
  * DOM に依存しない（Node の検証からも使う）。ページの数え方・冊子の切り出しは app/pdf/page-split.js（ブラウザ）が担当し、
  * ここは「今日あと何ページ作れるか」「どこからどこまでを今回の冊子にするか」を決めるだけ。
  *
- * 考え方（ブラウザ側の緩い実装。ユーザーが保存データを消せば枠は戻る。登録・ライブラリ・課金は持たない）：
+ * 考え方（ブラウザ側の緩い実装。ユーザーが保存データを消せば枠は戻る。登録・ライブラリは持たない。
+ *   有料分（#634）は planPaid で無料枠の後に割り振るだけで、引き落としはサーバー（docs/development/pdf-credit.md））：
  *   - 冊子は一括で組み、印刷レイアウトのページ数を測る（page-split.js）。1ページ＝一括生成で数えた A4 の1ページ。
  *   - 今回の冊子は、一括生成のページの切れ目で区切る。そうすると、分割した冊子のページ数の合計は一括生成のページ数に等しい
  *     （区切りの前後で流れ方が変わらないため）。
@@ -84,6 +85,41 @@
     return tail(i1, to, false);
   }
 
+  /* ───────── 有料分（キュー #634）：無料枠を先に使い、その後に有料分 ─────────
+     planPaid(info, prog, used, daily, credit) → { dec, free, paid, need, unlimited }
+       credit：{ balance, unlimited } または null（未ログイン・読めない）。null・残高0（使い放題でない）なら decide と同じ（paid=0）。
+       dec：今回印刷する範囲（decide の結果と同じ形）。free：今回使う無料枠のページ数（addUsed に足す数）。paid：今回引く有料分。
+       need：無料枠の後に残るページ数（使い放題・上限の判断用）。
+     規則（凍結仕様）：
+       - 無料枠で最後まで収まるなら有料分は使わない（decide のまま）。
+       - 1回の生成で引く有料分は最大 MAX_PAID_PER_GEN（10）ページ分。残りが多くても、10ページ分を引いて最後まで印刷する（料金の上限。生成の大きさの上限は章まで）。
+       - 残高が足りなければ、無料枠＋残高で作れる分まで（続き方式。区切りは decide と同じ）。引くのは実際に有料分になったページ数まで。
+       - 使い放題（¥15,000 一括・累計 ¥18,000）：無料枠を使った後、有料分を引かずに最後まで（paid=0・unlimited=true）。
+     引き落としの正はサーバー（pdf_credit_consume）。引けた数が足りなければ、その数を残高として planPaid をやり直す */
+  const MAX_PAID_PER_GEN = 10;
+  const PRICE_PER_PAGE = 40;
+  function planPaid(info, prog, used, daily, credit) {
+    daily = daily == null ? DAILY_PAGES : daily;
+    const free = decide(info, prog, used, daily);
+    const plain = { dec: free, free: free.kind === 'chunk' ? free.pages : 0, paid: 0, need: 0, unlimited: false };
+    const bal = credit ? Math.max(0, Math.floor(Number(credit.balance) || 0)) : 0;
+    const unl = !!(credit && credit.unlimited);
+    if (!credit || (!unl && bal <= 0)) return plain;
+    if (free.kind === 'chunk' && free.final) return plain;
+    const freeLeft = Math.max(0, daily - (used || 0));
+    const all = decide(info, prog, 0, Infinity);           // 続きの位置から最後まで
+    const need = Math.max(0, all.pages - freeLeft);
+    if (need <= 0) return plain;
+    if (unl) return { dec: all, free: Math.min(freeLeft, all.pages), paid: 0, need, unlimited: true };
+    const charge = Math.min(need, MAX_PAID_PER_GEN);
+    if (bal >= charge) return { dec: all, free: freeLeft, paid: charge, need, unlimited: false };
+    const d = decide(info, prog, used, daily + bal);
+    if (d.kind !== 'chunk') return plain;
+    const paid = Math.min(bal, Math.max(0, d.pages - freeLeft));
+    if (paid <= 0) return plain;
+    return { dec: d, free: Math.min(freeLeft, d.pages), paid, need, unlimited: false };
+  }
+
   /* ───────── 保存（ブラウザの localStorage。使えないときは枠なしで続ける＝緩い実装） ───────── */
   function readJson(storage, key) {
     try { const s = storage.getItem(key); return s ? JSON.parse(s) : null; } catch (_) { return null; }
@@ -126,5 +162,5 @@
   const TEXT_TRIAL = '試用中（上限なし）';
   const TEXT_NOTE = '必要な分だけを取り出して使う形にしています。印刷は1日3ページまでです。';
 
-  return { DAILY_PAGES, USAGE_KEY, PROGRESS_KEY, LEAF_SEL, today, decide, usedToday, addUsed, progressOf, setProgress, keyOf, TEXT_CUT_A, TEXT_CUT_B, TEXT_STANDALONE, TEXT_DONE, textLeft, TEXT_NOTE, TRIAL_KEY, TRIAL_TOKEN, TEXT_TRIAL, isTrial };
+  return { MAX_PAID_PER_GEN, PRICE_PER_PAGE, planPaid, DAILY_PAGES, USAGE_KEY, PROGRESS_KEY, LEAF_SEL, today, decide, usedToday, addUsed, progressOf, setProgress, keyOf, TEXT_CUT_A, TEXT_CUT_B, TEXT_STANDALONE, TEXT_DONE, textLeft, TEXT_NOTE, TRIAL_KEY, TRIAL_TOKEN, TEXT_TRIAL, isTrial };
 });

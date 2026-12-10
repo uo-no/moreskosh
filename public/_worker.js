@@ -6,6 +6,7 @@
  *    URL は変えない。env.WORDS_ORIGIN で中継先を差し替えられる。
  * 2. 言語別 OGP の書き換え（/en, /es, /sv）。
  * 3. /prep の有料化（キュー #594）：/api/billing/*（申し込み・お支払いの管理・Stripe からの通知）。
+ *    /pdf の有料化の基盤（キュー #634）：/api/billing/pdf-checkout（ページ分のパックの都度払い）と、同じ webhook でのクレジットの記録。
  * 4. それ以外は静的アセットをそのまま返す。
  *
  * 呼び出されるパスは public/_routes.json の include に限る。
@@ -143,6 +144,8 @@ function billingConfig(env) {
         serviceKey: env.SUPABASE_SERVICE_ROLE_KEY || '',
         supabaseUrl: env.SUPABASE_URL || SUPABASE_URL,
         prices: { monthly: env.STRIPE_PRICE_MONTHLY || '', yearly: env.STRIPE_PRICE_YEARLY || '' },
+        /* #634：/pdf のパック（都度払い・税込）。price_… は秘密ではない */
+        pdfPrices: { p25: env.STRIPE_PRICE_PDF_P25 || '', p90: env.STRIPE_PRICE_PDF_P90 || '', unlimited: env.STRIPE_PRICE_PDF_UNLIMITED || '' },
     };
     if (!/^(sk|rk)_(test|live)_/.test(key) || !cfg.serviceKey) return { error: 'billing_not_configured' };
     if (/^(sk|rk)_live_/.test(key) && env.BILLING_ALLOW_LIVE !== '1') return { error: 'live_billing_disabled' };
@@ -291,6 +294,8 @@ async function billingWebhook(request, env) {
     let event;
     try { event = JSON.parse(raw); } catch (_) { return jsonRes(400, { error: 'bad_payload' }); }
     const obj = (event.data && event.data.object) || {};
+    /* #634：/pdf のパック（都度払い）。サブスクとは別に処理する */
+    if (/^checkout\.session\.(completed|async_payment_succeeded)$/.test(event.type) && obj.mode === 'payment') return pdfCreditWebhook(cfg, obj);
     let subId = null;
     if (event.type === 'checkout.session.completed' && obj.mode === 'subscription') subId = obj.subscription;
     else if (/^customer\.subscription\.(created|updated|deleted|paused|resumed)$/.test(event.type)) subId = obj.id;
@@ -314,6 +319,103 @@ async function billingWebhook(request, env) {
     return jsonRes(200, { received: true });
 }
 
+/*
+ * /pdf の有料化の基盤（キュー #634）：ページ分のクレジットの都度払い
+ *
+ *   POST /api/billing/pdf-checkout  { pack: 'p25' | 'p90' | 'unlimited', returnPath?: '/pdf…' }
+ *     ログイン中の利用者の Stripe Checkout（都度払い・mode=payment）を作り、その URL を返す。
+ *     metadata に user_id・パック（pack）・kind=pdf_credit を入れる。戻り先は returnPath（/pdf で始まる同じサイトの道だけ。既定は /pdf）に
+ *     credit=success／credit=cancel を足したもの（購入後に元の冊子へ戻れるように。画面側の扱いは #635）。
+ *     既に使い放題なら 409。顧客は /prep と同じ Stripe の顧客を使い回す（subscriptions の stripe_customer_id）。
+ *   webhook（/api/billing/webhook）：checkout.session.completed／async_payment_succeeded で mode=payment・kind=pdf_credit のものを、
+ *     Stripe から Checkout を取り直し（line_items つき）、支払い済み・JPY・パックの価格が合うときだけ、
+ *     Supabase の pdf_credit_record_purchase（service_role だけが呼べる）で台帳に purchase（p90 は bonus も）を記録する。
+ *     同じ Checkout の再送は、台帳の一意制約（stripe_session_id）で何も足さない。
+ *   パックの中身（ページ数・ボーナス）は DB 側の関数が決める。ここではパック名と実際に払った金額（amount_total）を渡すだけ。
+ * 環境変数：STRIPE_PRICE_PDF_P25（¥1,000）・STRIPE_PRICE_PDF_P90（¥3,000）・STRIPE_PRICE_PDF_UNLIMITED（¥15,000）。どれも price_…（秘密ではない）。
+ */
+const PDF_PACKS = Object.freeze({ p25: { yen: 1000 }, p90: { yen: 3000 }, unlimited: { yen: 15000 } });
+/* 戻り先：/pdf で始まる同じサイトの道だけ（それ以外は /pdf）。credit=… は付け直す */
+function pdfReturnPath(p, result) {
+    let u;
+    try { u = new URL(typeof p === 'string' && p ? p : '/pdf', 'https://x.invalid'); } catch (_) { u = new URL('/pdf', 'https://x.invalid'); }
+    if (u.origin !== 'https://x.invalid' || !/^\/pdf(\/|$)/.test(u.pathname) || typeof p !== 'string' || !p.startsWith('/') || p.startsWith('//')) u = new URL('/pdf', 'https://x.invalid');
+    u.searchParams.delete('credit');
+    u.searchParams.set('credit', result);
+    u.hash = '';
+    return u.pathname + u.search;
+}
+/* 自分の残高（利用者自身のトークンで pdf_credit_status を呼ぶ）。読めなければ null */
+async function pdfCreditStatus(cfg, user) {
+    const res = await fetch(cfg.supabaseUrl + '/rest/v1/rpc/pdf_credit_status', { method: 'POST', headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${user.token}`, 'Content-Type': 'application/json' }, body: '{}' });
+    if (!res.ok) return null;
+    const d = await res.json().catch(() => null);
+    return Array.isArray(d) ? d[0] || null : d;
+}
+
+async function pdfCheckout(request, env) {
+    const cfg = billingConfig(env);
+    if (cfg.error) return jsonRes(503, { error: cfg.error });
+    const user = await authUser(request, cfg);
+    if (!user) return jsonRes(401, { error: 'not_signed_in' });
+    const body = await request.json().catch(() => ({}));
+    const pack = body && body.pack;
+    if (!Object.prototype.hasOwnProperty.call(PDF_PACKS, pack)) return jsonRes(400, { error: 'invalid_pack' });
+    const price = cfg.pdfPrices[pack];
+    if (!price) return jsonRes(503, { error: 'billing_not_configured' });
+    const st = await pdfCreditStatus(cfg, user);
+    if (st && st.unlimited) return jsonRes(409, { error: 'already_unlimited' });
+    let row = await getSubRow(cfg, user.id);
+    let customer = row && row.stripe_customer_id;
+    if (!customer) {
+        const c = await stripe(cfg, 'POST', '/customers', { email: user.email || undefined, metadata: { user_id: user.id } }, `cus-${user.id}`);
+        customer = c.id;
+        await upsertSubRow(cfg, { user_id: user.id, stripe_customer_id: customer });
+    }
+    const base = sameOriginBase(request);
+    const meta = { kind: 'pdf_credit', user_id: user.id, pack };
+    const session = await stripe(cfg, 'POST', '/checkout/sessions', {
+        mode: 'payment',
+        customer,
+        client_reference_id: user.id,
+        line_items: [{ price, quantity: 1 }],
+        payment_intent_data: { metadata: meta },
+        metadata: meta,
+        locale: 'ja',
+        success_url: base + pdfReturnPath(body.returnPath, 'success'),
+        cancel_url: base + pdfReturnPath(body.returnPath, 'cancel'),
+    });
+    return jsonRes(200, { url: session.url });
+}
+
+async function pdfCreditWebhook(cfg, obj) {
+    if (!obj.id || !/^cs_[A-Za-z0-9_]+$/.test(obj.id)) return jsonRes(200, { received: true, ignored: 'no_session' });
+    /* 届いた中身ではなく、Stripe から Checkout を取り直す（支払いの状態・金額・品目） */
+    const s = await stripe(cfg, 'GET', `/checkout/sessions/${encodeURIComponent(obj.id)}`, { expand: ['line_items'] });
+    const meta = s.metadata || {};
+    if (meta.kind !== 'pdf_credit') return jsonRes(200, { received: true, ignored: 'not_pdf_credit' });
+    if (s.payment_status !== 'paid') return jsonRes(200, { received: true, ignored: 'unpaid' });   // 後払い（コンビニ等）は async_payment_succeeded で記録
+    const pack = meta.pack;
+    if (!Object.prototype.hasOwnProperty.call(PDF_PACKS, pack)) return jsonRes(200, { received: true, ignored: 'unknown_pack' });
+    const userId = meta.user_id || s.client_reference_id || null;
+    if (!userId) return jsonRes(200, { received: true, ignored: 'unknown_user' });
+    if (String(s.currency || '').toLowerCase() !== 'jpy') return jsonRes(200, { received: true, ignored: 'currency' });
+    const items = (s.line_items && s.line_items.data) || [];
+    const want = cfg.pdfPrices[pack];
+    if (want && !items.some((it) => it.price && it.price.id === want)) return jsonRes(200, { received: true, ignored: 'price_mismatch' });
+    const pi = typeof s.payment_intent === 'string' ? s.payment_intent : (s.payment_intent && s.payment_intent.id) || null;
+    try {
+        const inserted = await sbAdmin(cfg, 'POST', 'rpc/pdf_credit_record_purchase', {
+            p_user: userId, p_pack: pack, p_yen_paid: Number(s.amount_total) || 0, p_session_id: s.id, p_payment_intent_id: pi && /^pi_[A-Za-z0-9_]+$/.test(pi) ? pi : null,
+        });
+        return jsonRes(200, { received: true, credited: inserted === true });
+    } catch (e) {
+        /* 退会済み（auth.users に無い）利用者の通知は、書く先が無いので受け取っただけにする（返金は手作業。docs/development/pdf-credit.md） */
+        if (e.status === 409 || e.status === 400) return jsonRes(200, { received: true, ignored: 'no_user_row' });
+        throw e;
+    }
+}
+
 async function billing(request, env, url) {
     if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST' } });
     /* 申し込み・管理は同じサイトの画面からだけ（Origin を確かめる）。通知は Stripe から（署名で確かめる） */
@@ -324,6 +426,7 @@ async function billing(request, env, url) {
     try {
         if (url.pathname === '/api/billing/checkout') return await billingCheckout(request, env);
         if (url.pathname === '/api/billing/portal') return await billingPortal(request, env);
+        if (url.pathname === '/api/billing/pdf-checkout') return await pdfCheckout(request, env);
         if (url.pathname === '/api/billing/webhook') return await billingWebhook(request, env);
     } catch (_) {
         return jsonRes(502, { error: 'upstream' });
@@ -331,7 +434,7 @@ async function billing(request, env, url) {
     return jsonRes(404, { error: 'not_found' });
 }
 
-export const _billing = { verifyStripeSignature, rowFromSubscription, formEncode };  // 検証用
+export const _billing = { verifyStripeSignature, rowFromSubscription, formEncode, PDF_PACKS, pdfReturnPath };  // 検証用
 
 export default {
     async fetch(request, env) {

@@ -16,7 +16,10 @@
  *
  * 1日3ページの制限（#466・#474）：プレビュー（生成）は無制限。残量は「印刷・PDF に保存」の下の3分割バーに常時出し、打ち切りの瞬間だけ文A・文B（#477）。印刷（PDF 化）の時点で、印刷レイアウトのページ数（app/pdf/page-split.js）と
  *   その日の累計から、今日の残りのページ数までだけを印刷する。残りは、別の日にもう一度印刷すると続きから（app/pdf/pdf-quota.js）。ブラウザの localStorage だけで数える緩い実装。
- *   課金・ライブラリは入れない。有料化の選択肢は出さない。
+ *   ライブラリは入れない。
+ * 有料分（#634）：ログイン中で、アカウントにページ分のクレジット（残高）か使い放題があるときだけ、無料枠を使い切った先を有料分で印刷する
+ *   （判断は app/pdf/pdf-quota.js の planPaid、引き落としはサーバーの pdf_credit_consume。1回の生成で引くのは10ページ分まで。印刷画面を出せなければ戻す）。
+ *   未ログイン・残高0・残高を読めないときは従来どおり（無料枠だけ）。残高・パックの表示と購入の導線は #635。
  * アカウント基盤（#580）：登録は任意。ログイン状態の表示はヘッダー右端（アバター／「ログイン」。assets/js/account-badge.js の mountHeader）。保存先はアカウントに統一（#628。セレクトは廃止）。
  *   ログイン中だけ、印刷の操作ごとに生成履歴（日時・冊子の題・/pdf?url=…・ページ数）をアカウントへ記録する。
  *   PDF はブラウザの印刷で作るため、PDF 実体（ファイル）はこの画面では受け取れず保存しない（pdf_path は空）。1日3ページの制限は従来どおり端末内で数える。
@@ -121,6 +124,10 @@
      印は非同期に読むので、読めるまで・読めなかったときは通常の枠。端末ローカルの試用（trial）とは別に持つ */
   let acctUnlimited = false;
   const noLimit = () => trial || acctUnlimited;
+  /* #634：ログイン中のクレジット { balance, yen_paid, unlimited }。読めるまで・読めない・未ログインは null（有料分なし＝従来どおり）。
+     引き落としの正はサーバー。ここは印刷の範囲を決める見込みにだけ使う */
+  let acctCredit = null;
+  let printing = false;
   function renderQuota() {
     if (noLimit()) {
       $('pdf-meter').hidden = true;
@@ -499,6 +506,12 @@
       printWhole();
       return;
     }
+    if (printing) return;
+    /* #634：クレジット（残高・使い放題）があり、無料枠だけでは最後まで印刷できないときは有料分の経路へ。それ以外は従来どおり */
+    if (acctCredit && window.Account && window.Account.pdfCredits) {
+      const plan = Q.planPaid(cur.info, Q.progressOf(st, cur.key), Q.usedToday(st, day), Q.DAILY_PAGES, acctCredit);
+      if (plan.paid > 0 || plan.unlimited) { printPaid(plan, st, day); return; }
+    }
     const dec = Q.decide(cur.info, Q.progressOf(st, cur.key), Q.usedToday(st, day), Q.DAILY_PAGES);
     $('pdf-limit').hidden = true;
     if (dec.kind === 'limit') {
@@ -534,6 +547,72 @@
       return;
     }
     printWhole();
+  }
+
+  /* 有料分の印刷（#634）：無料枠を先に使い、残りを有料分で。サーバーで引けた数が見込みより少なければ、その数で範囲を決め直す。
+     iOS・Firefox の別ウィンドウ印刷は、タップ直後（サーバーへの問い合わせより前）にウィンドウを開いておく（#630 と同じ理由）。
+     印刷画面を出せなかったとき（#630・#631 の判定と同じ：print() の例外・失敗の知らせ）は、無料枠・続きの位置・引いた有料分を戻す */
+  const newGenerationId = () => {
+    try { if (crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (_) { /* noop */ }
+    const b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+    const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  };
+  async function printPaid(plan0, st, day) {
+    printing = true;
+    $('pdf-limit').hidden = true;
+    const A = window.Account.pdfCredits;
+    const pre = useWindowPrint ? window.open('', '_blank') : null;
+    const closePre = () => { if (pre) { try { pre.close(); } catch (_) { /* noop */ } } };
+    const gen = newGenerationId();
+    const prog = Q.progressOf(st, cur.key);
+    const used = Q.usedToday(st, day);
+    let plan = plan0, r = null;
+    try {
+      const want = plan0.unlimited ? Math.min(plan0.need, Q.MAX_PAID_PER_GEN) : plan0.paid;
+      try { r = await A.consume(gen, want); } catch (_) { r = null; }
+      if (r) acctCredit = Object.assign({}, acctCredit, { balance: r.balance, unlimited: r.unlimited });
+      /* サーバーでは使い放題だった（見込みは残高で決めていた）：使い放題として決め直す（引いていない） */
+      if (r && r.unlimited && !plan0.unlimited) plan = Q.planPaid(cur.info, prog, used, Q.DAILY_PAGES, { balance: 0, unlimited: true });
+      if (!(r && r.unlimited) && !(r && !plan0.unlimited && r.granted >= plan0.paid)) {
+        /* 引けた数（通信の失敗は 0）を残高として決め直す。決め直した有料分が引けた数より少なければ、差を戻す */
+        const got = r ? r.granted : 0;
+        plan = Q.planPaid(cur.info, prog, used, Q.DAILY_PAGES, { balance: got, unlimited: false });
+        if (got > plan.paid) A.restore(gen, got - plan.paid).then((x) => { acctCredit = Object.assign({}, acctCredit, { balance: x.balance }); }).catch(() => { /* noop */ });
+        if (plan.dec.kind === 'limit') {
+          closePre();
+          const hasRest = !!(prog && prog.sig === cur.info.sig && Number.isInteger(prog.leaf) && prog.leaf > 0 && prog.leaf < cur.info.leaves.length);
+          showCut(hasRest ? Q.TEXT_CUT_A : Q.TEXT_CUT_B);
+          renderQuota();
+          return;
+        }
+      }
+      const dec = plan.dec;
+      const paid = r && r.unlimited ? 0 : plan.paid;
+      const free = plan.paid > 0 || plan.unlimited ? plan.free : dec.pages;
+      const partial = !dec.whole;
+      const range = dec.from === dec.to ? `${dec.from}` : `${dec.from}〜${dec.to}`;
+      const html = partial ? S.build(cur.html, dec, `全体 ${range} / ${cur.info.pages}ページ　`) : cur.html;
+      Q.addUsed(st, day, free);
+      Q.setProgress(st, cur.key, dec.final ? null : { leaf: dec.next.leaf, page: dec.next.page, sig: cur.info.sig, total: cur.info.pages });
+      renderQuota();
+      if (!dec.final) showCut(Q.TEXT_CUT_A);
+      window.__pdfPrint = { from: dec.from, to: dec.to, pages: dec.pages, final: dec.final, whole: dec.whole, clean: dec.clean, resumed: dec.resumed, i0: dec.i0, i1: dec.i1, leaves: cur.info.leaves.length, overrun: !!dec.overrun, html,
+        free, paid, generationId: gen, unlimitedPaid: !!(r && r.unlimited) };
+      recordHistory(dec.pages, html);
+      const undo = () => {
+        Q.addUsed(st, day, -free);
+        Q.setProgress(st, cur.key, prog ? { leaf: prog.leaf, page: prog.page, sig: prog.sig, total: prog.total } : null);
+        if (paid > 0) A.restore(gen).then((x) => { acctCredit = Object.assign({}, acctCredit, { balance: x.balance }); }).catch(() => { /* noop */ });
+        window.__pdfPrint = null;
+        renderQuota();
+        showCut('印刷画面を開けませんでした。今日の枠は減っていません。もう一度お試しください。');
+      };
+      if (pre || !dec.whole) printHtml(html, currentTitle, pre, undo);
+      else printWhole();
+    } finally {
+      printing = false;
+    }
   }
 
   /* アカウント基盤（#580）・保存と再ダウンロード（#591）：ログイン中で保存先が「アカウント」（/pdf の既定）のときだけ、印刷した冊子の
@@ -621,6 +700,17 @@
       if (n !== seq || v === acctUnlimited) return;
       acctUnlimited = v;
       renderQuota();
+    });
+  }
+
+  /* #634：ログイン状態が変わるたびにクレジットを読み直す（ログアウト・別アカウントでは null）。読めなければ null＝従来どおり */
+  if (window.Account && window.Account.pdfCredits) {
+    let seq = 0;
+    window.Account.onChange(async (st) => {
+      const n = ++seq;
+      const v = st && st.user ? await window.Account.pdfCredits.status() : null;
+      if (n !== seq) return;
+      acctCredit = v;
     });
   }
 
