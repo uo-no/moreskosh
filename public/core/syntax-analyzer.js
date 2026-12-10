@@ -1938,8 +1938,8 @@ function _ptcGenitiveAbsolute(tokens, i, ctx, m) {
 }
 
 /**
- * 分詞の構造判定（内部）。抑止した場合も理由つきで返す（回帰・実測用）。
- * @returns {null | {form, suppressed?:string, ...}}
+ * 分詞の構造判定（内部）。
+ * @returns {null | {form, ...}}
  */
 function _participleStructureDetect(tokens, targetIdx) {
     if (!Array.isArray(tokens) || targetIdx == null || targetIdx < 0) return null;
@@ -1958,16 +1958,13 @@ function _participleStructureDetect(tokens, targetIdx) {
 
     const per = _ptcPeriphrastic(tokens, targetIdx, ctx, m);
     if (per) {
-        // 決定3：述語的分詞（participle.predicate）の候補と競合する場合は出さない。
-        // 競合の判定は predicate の必須信号（registry: participle.predicate の
-        // copula_present = context_has_copula()）と冠詞なし条件をそのまま使う。
-        // 迂言の厳格条件（εἰμί 定形・冠詞なし）を満たす箇所では predicate の条件も
-        // 常に満たされるため、形の上で両者を切り分ける判定は成立しない。
-        // 誤表示を避ける側に倒し、迂言の構造表示は出さない。
-        const predicateCompetes =
-            CheckEvaluator.eval('context_has_copula()', ctx) &&
-            CheckEvaluator.eval("NOT prev_pos_eq('T')", ctx);
-        if (predicateCompetes) return { form: 'periphrastic', ...per, suppressed: 'predicate_competition' };
+        // 決定3の見直し（#641）：述語的分詞（participle.predicate・暫定）の候補との競合は、
+        // 構造表示を止める理由にしない。構造欄は「コプラ＋分詞」という形の事実だけを示し、
+        // 述語的読みか複合時制としての読みかは候補欄の暫定候補と文脈判断に委ねる。
+        // 厳格条件（_ptcPeriphrastic）自体は変更しない。
+        // form 名 'periphrastic' は旧タイプ名の残置（内部名）であり、表示上の主張ではない
+        // （画面には「迂言」「periphrastic」を出さない）。
+        // 構造軸の形は解釈文（single_action 等の読書支援文）を生成しない。
         return { form: 'periphrastic', ...per };
     }
     return null;
@@ -1993,15 +1990,18 @@ function participleStructure(tokens, targetIdx) {
         };
     }
     if (d.form === 'periphrastic') {
+        // 括弧内は実際の並びに合わせる（#641 凍結仕様 1.1）：
+        // コプラ前置＝「ἔσται＋分詞」、分詞前置＝「πρέπον＋ἐστίν」（分詞の語形そのもの）。
         const w = d.copulaWord;
-        const ja = d.copulaBefore ? `${w}＋分詞` : `分詞＋${w}`;
-        const en = d.copulaBefore ? `${w} + participle` : `participle + ${w}`;
-        const es = d.copulaBefore ? `${w} + participio` : `participio + ${w}`;
+        const pw = _ptcWord(tokens[targetIdx]) || '分詞';
+        const ja = d.copulaBefore ? `${w}＋分詞` : `${pw}＋${w}`;
+        const en = d.copulaBefore ? `${w} + participle` : `${pw} + ${w}`;
+        const es = d.copulaBefore ? `${w} + participio` : `${pw} + ${w}`;
         return {
             form: 'periphrastic', copulaWord: w,
-            label_ja: `コプラ＋分詞（迂言構文：${ja}）`,
-            label_en: `Copula + participle (periphrastic: ${en})`,
-            label_es: `Cópula + participio (perifrástico: ${es})`,
+            label_ja: `コプラ＋分詞（${ja}）`,
+            label_en: `Copula + participle (${en})`,
+            label_es: `Cópula + participio (${es})`,
         };
     }
     if (d.form === 'genitive_absolute') {

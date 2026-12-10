@@ -5,14 +5,13 @@
  *
  * 凍結仕様「分詞カテゴリ：構造軸と意味候補の分離」第5節の代表例・否定的確認を
  * 本番と同じ analyzer（public/core/syntax-analyzer.js）と形態デコーダで確かめる。
- *   - 構造3件：substantival／genitive_absolute は構造ラベルが出る。periphrastic は
- *     決定3（述語候補との競合で出さない）により、構造ラベルが出ないことを確かめる。
+ *   - 構造3件：substantival／genitive_absolute／periphrastic（コプラ＋分詞）は構造ラベルが出る。
+ *     periphrastic は #641 で決定3（競合抑止）を見直し、形の事実として述語候補と併存して出る。
  *   - 置換（replaced）3件は候補に立たない。
  *   - 意味候補10件は台帳の代表例で候補（0.60 以上）に出る。
  *   - 未解決4件は登録簿で certainty=unresolved。
  *   - 否定的確認：形容詞用法・述語的分詞・属格名詞を修飾する分詞・無冠詞の副詞的分詞に
  *     構造ラベルが出ない。冠詞付き不定詞の構造ラベルは従来どおり。
- *   - 決定3の競合判定が predicate の必須信号と同じ check を使っていること（ドリフト防止）。
  *   - NT 全体の到達範囲（件数）を表示する（値は変わり得るので検査はしない）。
  *
  * 使い方: node scripts/participle-structure-regression.cjs [--counts]
@@ -87,11 +86,6 @@ console.log('── 登録簿');
     types.find(t => t.id === 'participle.adverbial_purpose_result')?.audit_disposition === 'split');
   check('genitive.absolute（属格カテゴリ側）は変更なし（active）',
     registry.categories.genitive.subcategories.flatMap(s => s.types).find(t => t.id === 'genitive.absolute')?.status === 'active');
-  // 決定3の競合判定は predicate の必須信号と同じ check を使う（ドリフト防止）
-  const pred = types.find(t => t.id === 'participle.predicate');
-  const reqChecks = (pred.detection.required_signals || []).map(id => pred.detection.conditions.find(c => c.id === id)?.check);
-  check('participle.predicate の必須信号の check が context_has_copula() のまま（競合判定と一致）',
-    JSON.stringify(reqChecks) === JSON.stringify(['context_has_copula()']), JSON.stringify(reqChecks));
 }
 
 console.log('── 構造3件（代表例）');
@@ -106,8 +100,13 @@ console.log('── 構造3件（代表例）');
 {
   const r = at('MAT 16:19', 'δεδεμένον');
   check('MAT 16:19 ἔσται δεδεμένον: 迂言の厳格条件には当たる（内部判定）', r.raw?.form === 'periphrastic');
-  check('MAT 16:19: 述語候補と競合するため構造ラベルは出さない（決定3）',
-    r.st === null && r.raw?.suppressed === 'predicate_competition' && ids(r.out).includes('participle.predicate'));
+  check('MAT 16:19: 述語候補と併存して構造ラベルが出る（決定3の見直し・#641）',
+    r.st?.form === 'periphrastic' && !r.raw?.suppressed && ids(r.out).includes('participle.predicate'));
+  check('MAT 16:19: 文言（コプラ前置・JA/EN/ES）',
+    r.st?.label_ja === 'コプラ＋分詞（ἔσται＋分詞）' && r.st?.label_en === 'Copula + participle (ἔσται + participle)' &&
+    r.st?.label_es === 'Cópula + participio (ἔσται + participio)', JSON.stringify(r.st));
+  check('MAT 16:19: ラベルに迂言/periphrastic/perifrástico を含まない',
+    !/迂言|periphrastic|perifrástico/i.test(`${r.st?.label_ja}${r.st?.label_en}${r.st?.label_es}`));
   check('MAT 16:19: 候補一覧に迂言が出ない', !ids(r.out).includes('participle.periphrastic'));
 }
 {
@@ -132,7 +131,8 @@ for (const [ref, word, id] of [
 ]) {
   const r = at(ref, word);
   check(`${ref} ${word}: ${id} が表示候補`, shown(r.out).includes(id), shown(r.out).join(', '));
-  check(`${ref} ${word}: 構造ラベルと混ざらない（structural なし）`, r.st === null, JSON.stringify(r.st));
+  if (ref === 'MAT 3:15') check(`${ref} ${word}: 意味候補（暫定）と構造ラベル（形）が別欄で併存（#641）`, r.st?.form === 'periphrastic');
+  else check(`${ref} ${word}: 構造ラベルと混ざらない（structural なし）`, r.st === null, JSON.stringify(r.st));
 }
 
 console.log('── 未解決4件（代表例）');
@@ -150,8 +150,28 @@ for (const [ref, word, id] of [
 console.log('── 否定的確認');
 {
   check('JHN 4:11 τὸ ζῶν（形容詞用法）: substantival が出ない', at('JHN 4:11', 'ζῶν').st === null);
-  check('MAT 3:15 πρέπον ἐστίν（述語的分詞）: periphrastic が出ない', at('MAT 3:15', 'πρέπον').st === null);
+  {
+    const r = at('MAT 3:15', 'πρέπον');
+    check('MAT 3:15 πρέπον ἐστίν: 形ラベル（分詞前置）が出る・解釈名を含まない',
+      r.st?.form === 'periphrastic' && r.st.label_ja === 'コプラ＋分詞（πρέπον＋ἐστὶν）' &&
+      r.st.label_en === 'Copula + participle (πρέπον + ἐστὶν)' && r.st.label_es === 'Cópula + participio (πρέπον + ἐστὶν)', JSON.stringify(r.st));
+    check('MAT 3:15: 述語候補（暫定）が併存', ids(r.out).includes('participle.predicate'));
+  }
   check('MAT 2:7 καλέσας（無冠詞の副詞的分詞）: 構造ラベルが出ない', at('MAT 2:7', 'καλέσας').st === null);
+  // #641 の否定的確認（確認箇所はコーパスから選定）
+  for (const [ref, word, note] of [
+    ['1CO 10:18', 'ἐσθίοντες', 'コプラが±2語を超えて遠い（εἰμί との距離6語）'],
+    ['1CO 13:1', 'ἠχῶν', 'γέγονα＋分詞（γίνομαι は対象外）'],
+    ['ACT 8:13', 'βαπτισθεὶς', 'アオリスト分詞＋ ἦν（時制の外れ）'],
+    ['1CO 9:3', 'ἀνακρίνουσίν', '与格分詞＋ ἐστιν（格の外れ）'],
+    ['1CO 1:2', 'οὔσῃ', 'コプラ自身の分詞形（ὤν）'],
+  ]) {
+    check(`${ref} ${word}: ${note} → コプラ＋分詞のラベルが出ない`, at(ref, word).st?.form !== 'periphrastic');
+  }
+  {
+    const r = at('1CO 13:1', 'ἠχῶν');
+    console.log('  記録  1CO 13:1 ἠχῶν: 構造=' + (r.st?.form ?? 'null') + ' / 述語候補=' + (ids(r.out).includes('participle.predicate') ? '立つ' : '立たない'));
+  }
   // 属格名詞を修飾する分詞（コーパスから選定）
   for (const [ref, word, note] of [
     ['ACT 22:7', 'λεγούσης', 'ἤκουσα φωνῆς λεγούσης'],
@@ -187,7 +207,7 @@ if (process.argv.includes('--counts')) {
         if ((decodeMorph(t) || {}).mood !== 'participle') return;
         ptc++;
         const d = _participleStructureDetect(vt, i);
-        if (d) { const k = d.form + (d.suppressed ? '（抑止）' : ''); counts[k] = (counts[k] || 0) + 1; }
+        if (d) { const k = d.form; counts[k] = (counts[k] || 0) + 1; }
       });
     }
   }
