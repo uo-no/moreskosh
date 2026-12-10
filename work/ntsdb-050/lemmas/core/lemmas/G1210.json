@@ -1,0 +1,203 @@
+{
+ "lemma": "δέω",
+ "lemmaId": "grc:G1210",
+ "strong": "G1210",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "縛る・つなぐ（物・動物・遺体）",
+   "label_en": "to bind / tie (things, animals, bodies)",
+   "label_es": "atar / amarrar (cosas, animales, cuerpos)",
+   "label_sv": "att binda / knyta (ting, djur, kroppar)",
+   "def": "縛る。ひもや布で、物・動物・束・遺体などを縛り、つなぐ。「ろばがつながれている」「毒麦を束ねる」「亜麻布で巻く」など。",
+   "def_en": "To bind and tie things, animals, bundles, bodies, and the like with cords or cloth: \"the donkey is tied\", \"bind the weeds in bundles\", \"wrap in linen\", etc.",
+   "def_es": "Atar y amarrar cosas, animales, manojos, cuerpos y semejantes con cuerdas o telas: «el asno está atado», «atad la cizaña en manojos», «envolver en lienzo», etc.",
+   "def_sv": "Binda och knyta ting, djur, knippen, kroppar och liknande med rep eller tyg: ”åsnan är bunden”, ”bind ogräset i knippen”, ”linda i linne” osv."
+  },
+  {
+   "id": "2",
+   "label": "人を縛る・捕らえる",
+   "label_en": "to bind / arrest a person",
+   "label_es": "atar / prender a una persona",
+   "label_sv": "att binda / gripa en människa",
+   "def": "人を縛る。人を縄・鎖などで縛って拘束する。逮捕・連行・投獄される場面で現れる用法。",
+   "def_en": "To bind a person with ropes or chains and hold them. Appears in scenes of arrest, being led away, and imprisonment.",
+   "def_es": "Atar a una persona con cuerdas o cadenas y retenerla. Aparece en escenas de arresto, de ser llevado y de encarcelamiento.",
+   "def_sv": "Binda en person med rep eller kedjor och hålla fast honom. Förekommer i scener av gripande, bortförande och fängslande."
+  },
+  {
+   "id": "3",
+   "label": "義務・約束で縛られる",
+   "label_en": "to be bound by obligation / promise",
+   "label_es": "estar atado por obligación / promesa",
+   "label_sv": "att vara bunden av förpliktelse / löfte",
+   "def": "義務・約束で縛られる。人が法・結婚・霊の導きなどによって拘束されている。",
+   "def_en": "A person held and bound by law, marriage, the Spirit's leading, and the like.",
+   "def_es": "Una persona retenida y atada por la ley, el matrimonio, la guía del Espíritu y semejantes.",
+   "def_sv": "En person som hålls och binds av lag, äktenskap, Andens ledning och liknande."
+  },
+  {
+   "id": "4",
+   "label": "超自然的な存在を縛る",
+   "label_en": "to bind a supernatural being",
+   "label_es": "atar a un ser sobrenatural",
+   "label_sv": "att binda en övernaturlig varelse",
+   "def": "超自然的な存在を縛る。悪霊・サタン・天使など、人間を超える存在を縛ること、またその状態。",
+   "def_en": "To bind demons, Satan, angels, and other beings beyond human; also the state of being bound.",
+   "def_es": "Atar a demonios, a Satanás, a ángeles y a otros seres que superan lo humano; también el estado de estar atado.",
+   "def_sv": "Binda demoner, Satan, änglar och andra varelser bortom det mänskliga; också tillståndet att vara bunden."
+  },
+  {
+   "id": "5",
+   "label": "縛る（天で縛られる）",
+   "label_en": "to bind (bound in heaven)",
+   "label_es": "atar (atado en los cielos)",
+   "label_sv": "att binda (bunden i himlen)",
+   "def": "縛る。「地で縛るものは天でも縛られている」という、縛ると解くの対で述べられる用法。",
+   "def_en": "\"Whatever you bind on earth is bound in heaven\": a use stated in pair with \"binding and loosing\".",
+   "def_es": "«Todo lo que atéis en la tierra, será atado en el cielo»: uso expresado en pareja con «atar y desatar».",
+   "def_sv": "”Allt vad ni binder på jorden är bundet i himlen”: användning uttryckt i par med ”binda och lösa”."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40013030020": "1",
+  "n40014003007": "2",
+  "n41005004008": "2",
+  "n41006017010": "2",
+  "n43018012016": "2",
+  "n44021013017": "2",
+  "n44021033009": "2",
+  "n40016019012": "5",
+  "n40018018006": "5",
+  "n40016019017": "5",
+  "n40018018011": "5",
+  "n40021002014": "1",
+  "n41011002018": "1",
+  "n41011004006": "1",
+  "n42019030012": "1",
+  "n40022013007": "2",
+  "n40027002002": "2",
+  "n41015001017": "2",
+  "n44012006018": "2",
+  "n44022029023": "2",
+  "n44021011033": "2",
+  "n44009014008": "2",
+  "n41005003015": "2",
+  "n42013016007": "4",
+  "n43011044004": "1",
+  "n66009014014": "4",
+  "n44009021026": "2",
+  "n44009002021": "2",
+  "n43018024006": "2",
+  "n43019040008": "1",
+  "n44020022004": "3",
+  "n45007002008": "3",
+  "n46007027001": "3",
+  "n46007039002": "3",
+  "n51004003022": "2",
+  "n41015007009": "2",
+  "n44022005027": "2",
+  "n44024027021": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40013030020": "cite:1",
+  "n40014003007": "cite:2",
+  "n41005004008": "cite:2",
+  "n41006017010": "cite:2",
+  "n43018012016": "cite:2",
+  "n44021013017": "cite:2",
+  "n44021033009": "cite:2",
+  "n40016019012": "cite:1",
+  "n40018018006": "cite:1",
+  "n40016019017": "cite:1",
+  "n40018018011": "cite:1",
+  "n40021002014": "cite:4",
+  "n41011002018": "cite:4",
+  "n41011004006": "cite:4",
+  "n42019030012": "cite:4",
+  "n40022013007": "gloss",
+  "n40027002002": "cite:1",
+  "n41015001017": "cite:1",
+  "n44012006018": "cite:1",
+  "n44022029023": "cite:1",
+  "n44021011033": "gloss",
+  "n44009014008": "cite:1",
+  "n41005003015": "cite:1",
+  "n42013016007": "cite:1",
+  "n43011044004": "cite:1",
+  "n66009014014": "cite:1",
+  "n44009021026": "cite:1",
+  "n44009002021": "cite:1",
+  "n43018024006": "cite:1",
+  "n43019040008": "cite:1",
+  "n44020022004": "cite:1",
+  "n45007002008": "cite:1",
+  "n46007027001": "cite:1",
+  "n46007039002": "cite:1",
+  "n51004003022": "cite:1",
+  "n41015007009": "multi",
+  "n44022005027": "multi",
+  "n44024027021": "multi"
+ },
+ "multi_assignments": {
+  "n55002009014": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "counts": {
+    "2": 22,
+    "4": 1
+   },
+   "by": "multi"
+  },
+  "n66020002016": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:2",
+   "division": 11,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n44021011011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 12,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n40012029019": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:2",
+   "division": 11,
+   "current": "4",
+   "by": "multi-conflict"
+  },
+  "n41003027019": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:2",
+   "division": 11,
+   "current": "4",
+   "by": "multi-conflict"
+  }
+ }
+}

@@ -1,0 +1,173 @@
+{
+ "lemma": "πλανάω",
+ "lemmaId": "grc:G4105",
+ "strong": "G4105",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "惑わす・欺く（他動）",
+   "label_en": "to lead astray / deceive (transitive)",
+   "label_es": "extraviar / engañar (transitivo)",
+   "label_sv": "att föra vilse / bedra (transitivt)",
+   "def": "惑わす。他者を誤った考えや道に導き、惑わす。πολλοὺς πλανήσουσιν、βλέπετε μή τις ὑμᾶς πλανήσῃ、ὁ πλανῶν τὴν οἰκουμένην、ἑαυτοὺς πλανῶμεν（自分を欺く）など。",
+   "def_en": "To lead others into wrong thinking or a wrong path and mislead them: πολλοὺς πλανήσουσιν, βλέπετε μή τις ὑμᾶς πλανήσῃ, ὁ πλανῶν τὴν οἰκουμένην, ἑαυτοὺς πλανῶμεν (we deceive ourselves), etc.",
+   "def_es": "Llevar a otros a un pensamiento o camino equivocado y extraviarlos: πολλοὺς πλανήσουσιν, βλέπετε μή τις ὑμᾶς πλανήσῃ, ὁ πλανῶν τὴν οἰκουμένην, ἑαυτοὺς πλανῶμεν (nos engañamos a nosotros mismos), etc.",
+   "def_sv": "Leda andra in i fel tänkande eller fel väg och föra dem vilse: πολλοὺς πλανήσουσιν, βλέπετε μή τις ὑμᾶς πλανήσῃ, ὁ πλανῶν τὴν οἰκουμένην, ἑαυτοὺς πλανῶμεν (vi bedrar oss själva) osv."
+  },
+  {
+   "id": "2",
+   "label": "惑わされる・誤る・道を踏み外す",
+   "label_en": "to be led astray / err / go astray",
+   "label_es": "ser extraviado / errar / descarriarse",
+   "label_sv": "att föras vilse / fela / gå vilse",
+   "def": "惑わされる。受動・中動で、自分が欺かれる、あるいは考えや歩みが誤った方向に進む。μὴ πλανᾶσθε（惑わされるな）、πλανᾶσθε μὴ εἰδότες τὰς γραφάς、πρόβατα πλανώμενα（迷う羊のよう）、ἀεὶ πλανῶνται τῇ καρδίᾳ など。",
+   "def_en": "In the passive and middle, to be deceived oneself, or for one's thinking or walk to go wrong: μὴ πλανᾶσθε (do not be deceived), πλανᾶσθε μὴ εἰδότες τὰς γραφάς, πρόβατα πλανώμενα (like straying sheep), ἀεὶ πλανῶνται τῇ καρδίᾳ, etc.",
+   "def_es": "En pasivo y medio, ser engañado uno mismo, o que el pensamiento o la conducta se equivoque: μὴ πλανᾶσθε (no os engañéis), πλανᾶσθε μὴ εἰδότες τὰς γραφάς, πρόβατα πλανώμενα (como ovejas descarriadas), ἀεὶ πλανῶνται τῇ καρδίᾳ, etc.",
+   "def_sv": "I passiv och medium, bli bedragen själv, eller att ens tänkande eller vandel går fel: μὴ πλανᾶσθε (låt er inte vilseledas), πλανᾶσθε μὴ εἰδότες τὰς γραφάς, πρόβατα πλανώμενα (som vilsegångna får), ἀεὶ πλανῶνται τῇ καρδίᾳ osv."
+  },
+  {
+   "id": "3",
+   "label": "さまよう・迷い出る（文字どおり）",
+   "label_en": "to wander / stray (literal)",
+   "label_es": "vagar / extraviarse (literal)",
+   "label_sv": "att vandra / irra (bokstavligt)",
+   "def": "さまよう。羊や人が、場所や道を離れてさまよう。πλανηθῇ ἓν ἐξ αὐτῶν（一匹が迷い出る）、ἐπὶ ἐρημίαις πλανώμενοι。",
+   "def_en": "Sheep or people leave a place or road and wander: πλανηθῇ ἓν ἐξ αὐτῶν (one of them goes astray), ἐπὶ ἐρημίαις πλανώμενοι.",
+   "def_es": "Ovejas o personas dejan un lugar o camino y vagan: πλανηθῇ ἓν ἐξ αὐτῶν (una de ellas se extravía), ἐπὶ ἐρημίαις πλανώμενοι.",
+   "def_sv": "Får eller människor lämnar en plats eller väg och irrar: πλανηθῇ ἓν ἐξ αὐτῶν (ett av dem går vilse), ἐπὶ ἐρημίαις πλανώμενοι."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n66018023035": "2",
+  "n42021008006": "2",
+  "n43007047009": "2",
+  "n59001016002": "2",
+  "n48006007002": "2",
+  "n62001008008": "1",
+  "n62003007003": "1",
+  "n40024005015": "1",
+  "n40024011006": "1",
+  "n40024024013": "1",
+  "n41013006013": "1",
+  "n66020003015": "1",
+  "n66020008003": "1",
+  "n62002026006": "1",
+  "n55003013012": "2",
+  "n56003003008": "2",
+  "n58003010011": "2",
+  "n58005002006": "2",
+  "n59005019007": "2",
+  "n43007012021": "1",
+  "n40024004011": "1",
+  "n41013005011": "1",
+  "n66013014002": "1",
+  "n66002020017": "1",
+  "n40022029007": "2",
+  "n41012024008": "2",
+  "n41012027008": "2",
+  "n55003013010": "1",
+  "n66012009018": "1",
+  "n66019020018": "1",
+  "n66020010005": "1",
+  "n46006009011": "2",
+  "n46015033002": "2",
+  "n61002015004": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n66018023035": "cite:1",
+  "n42021008006": "cite:1",
+  "n43007047009": "cite:1",
+  "n59001016002": "cite:1",
+  "n48006007002": "cite:1",
+  "n62001008008": "cite:4",
+  "n62003007003": "cite:4",
+  "n40024005015": "cite:4",
+  "n40024011006": "cite:4",
+  "n40024024013": "cite:4",
+  "n41013006013": "cite:4",
+  "n66020003015": "cite:4",
+  "n66020008003": "cite:4",
+  "n62002026006": "gloss",
+  "n55003013012": "cite:1",
+  "n56003003008": "cite:1",
+  "n58003010011": "cite:1",
+  "n58005002006": "cite:1",
+  "n59005019007": "cite:1",
+  "n43007012021": "cite:4",
+  "n40024004011": "cite:4",
+  "n41013005011": "cite:4",
+  "n66013014002": "cite:4",
+  "n66002020017": "cite:4",
+  "n40022029007": "cite:3",
+  "n41012024008": "cite:3",
+  "n41012027008": "cite:3",
+  "n55003013010": "ln",
+  "n66012009018": "ln",
+  "n66019020018": "ln",
+  "n66020010005": "ln",
+  "n46006009011": "ln-sense",
+  "n46015033002": "ln-sense",
+  "n61002015004": "ln-sense"
+ },
+ "multi_assignments": {
+  "n58011038009": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n40018012011": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n40018012027": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n40018013021": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n60002025005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

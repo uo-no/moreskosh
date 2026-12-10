@@ -1,0 +1,228 @@
+{
+ "lemma": "παράκλησις",
+ "lemmaId": "grc:G3874",
+ "strong": "G3874",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "慰め・励まし",
+   "label_en": "comfort / encouragement",
+   "label_es": "consuelo / ánimo",
+   "label_sv": "tröst / uppmuntran",
+   "def": "苦難の中の慰め、励まし、安らぎ、力づけ。",
+   "def_en": "Comfort, encouragement, relief, and strengthening in affliction.",
+   "def_es": "Consuelo, ánimo, alivio y fortalecimiento en la aflicción.",
+   "def_sv": "Tröst, uppmuntran, lindring och styrkande i nöd."
+  },
+  {
+   "id": "2",
+   "label": "勧め・勧告",
+   "label_en": "exhortation",
+   "label_es": "exhortación",
+   "label_sv": "förmaning",
+   "def": "語りかける勧め、勧告の言葉、説教。",
+   "def_en": "A word of exhortation, an address of encouragement, a sermon.",
+   "def_es": "Una palabra de exhortación, una alocución de ánimo, un sermón.",
+   "def_sv": "Ett förmanande ord, ett uppmuntrande tal, en predikan."
+  },
+  {
+   "id": "3",
+   "label": "願い・懇請",
+   "label_en": "request / plea",
+   "label_es": "petición / ruego",
+   "label_sv": "begäran / enträgen bön",
+   "def": "願い。切に願うこと、強い願い。",
+   "def_en": "A strong request, an earnest plea.",
+   "def_es": "Una petición fuerte, un ruego ardiente.",
+   "def_sv": "En enträgen begäran, en ivrig bön."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n42002025018": "1",
+  "n42006024009": "1",
+  "n53002016018": "1",
+  "n45015005008": "1",
+  "n45015004016": "1",
+  "n44004036013": "2",
+  "n44009031024": "1",
+  "n47007004013": "1",
+  "n47007007012": "1",
+  "n47007013007": "1",
+  "n58013022009": "2",
+  "n44013015024": "2",
+  "n47001003018": "1",
+  "n47001004020": "1",
+  "n47001006007": "1",
+  "n47001006015": "1",
+  "n47001007018": "1",
+  "n47001005017": "1",
+  "n47008017004": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n42002025018": "cite:1",
+  "n42006024009": "cite:1",
+  "n53002016018": "cite:1",
+  "n45015005008": "cite:1",
+  "n45015004016": "cite:1",
+  "n44004036013": "cite:1",
+  "n44009031024": "cite:1",
+  "n47007004013": "cite:1",
+  "n47007007012": "cite:1",
+  "n47007013007": "cite:1",
+  "n58013022009": "cite:1",
+  "n44013015024": "cite:1",
+  "n47001003018": "gloss",
+  "n47001004020": "gloss",
+  "n47001006007": "gloss",
+  "n47001006015": "gloss",
+  "n47001007018": "gloss",
+  "n47001005017": "gloss",
+  "n47008017004": "gloss"
+ },
+ "multi_assignments": {
+  "n58012005004": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n44015031006": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n45012008006": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n54004013007": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n46014003008": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n57001007006": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n58006018012": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n47008004003": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n50002001004": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n52002003003": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 4,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  }
+ }
+}

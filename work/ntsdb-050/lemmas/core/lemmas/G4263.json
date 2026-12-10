@@ -1,0 +1,266 @@
+{
+ "lemma": "πρόβατον",
+ "lemmaId": "grc:G4263",
+ "strong": "G4263",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "羊（動物として）",
+   "label_en": "sheep (as an animal)",
+   "label_es": "oveja (como animal)",
+   "label_sv": "får (som djur)",
+   "def": "動物としての羊。πρόβατα καὶ βόες（神殿で売買される羊と牛）、穴に落ちた羊（安息日）、百匹の羊を持つ人の譬え、ἐν ἐνδύμασι προβάτων（羊の皮）、黙示録の商品の羊など。",
+   "def_en": "The sheep as an animal: πρόβατα καὶ βόες (the temple traders), the sheep that falls into a pit (on the Sabbath), the parable of the man with a hundred sheep, ἐν ἐνδύμασι προβάτων (sheep's clothing), the sheep among the goods in Revelation, etc.",
+   "def_es": "La oveja como animal: πρόβατα καὶ βόες (los mercaderes del templo), la oveja que cae en un hoyo (en sábado), la parábola del hombre con cien ovejas, ἐν ἐνδύμασι προβάτων (vestidos de ovejas), las ovejas entre las mercancías de Apocalipsis, etc.",
+   "def_sv": "Fåret som djur: πρόβατα καὶ βόες (handlarna i templet), fåret som faller i en grop (på sabbaten), liknelsen om mannen med hundra får, ἐν ἐνδύμασι προβάτων (fårakläder), fåren bland varorna i Uppenbarelseboken osv."
+  },
+  {
+   "id": "2",
+   "label": "羊（民・弟子・信者を指す比喩）",
+   "label_en": "sheep (figurative for people / disciples / believers)",
+   "label_es": "oveja (figurado para personas / discípulos / creyentes)",
+   "label_sv": "får (bildligt om människor / lärjungar / troende)",
+   "def": "羊飼いと羊の像で、神の民・イエスの弟子・信じる者たち・イスラエルを指す。τὰ πρόβατά μου（ヨハ10・21章）、τὰ πρόβατα τὰ ἀπολωλότα οἴκου Ἰσραήλ、羊と山羊の分離、羊が散らされる、ポイメーンと羊など。",
+   "def_en": "In the image of shepherd and sheep, refers to God's people, Jesus' disciples, believers, Israel: τὰ πρόβατά μου (JHN 10 and 21), τὰ πρόβατα τὰ ἀπολωλότα οἴκου Ἰσραήλ, the separation of sheep and goats, sheep being scattered, ποιμήν and sheep, etc.",
+   "def_es": "Con la imagen del pastor y las ovejas, se refiere al pueblo de Dios, a los discípulos de Jesús, a los creyentes, a Israel: τὰ πρόβατά μου (JHN 10 y 21), τὰ πρόβατα τὰ ἀπολωλότα οἴκου Ἰσραήλ, la separación de ovejas y cabritos, ovejas dispersadas, ποιμήν y ovejas, etc.",
+   "def_sv": "I bilden av herde och får syftar det på Guds folk, Jesu lärjungar, de troende, Israel: τὰ πρόβατά μου (JHN 10 och 21), τὰ πρόβατα τὰ ἀπολωλότα οἴκου Ἰσραήλ, skiljandet av får och getter, får som skingras, ποιμήν och får osv."
+  },
+  {
+   "id": "3",
+   "label": "ὡς πρόβατα（羊のように）",
+   "label_en": "ὡς πρόβατα (like sheep)",
+   "label_es": "ὡς πρόβατα (como ovejas)",
+   "label_sv": "ὡς πρόβατα (som får)",
+   "def": "ὡς πρόβατα の比較の形で、人が羊にたとえられる。ὡς πρόβατα ἐν μέσῳ λύκων、ὡς πρόβατα μὴ ἔχοντα ποιμένα、ὡς πρόβατον ἐπὶ σφαγήν など。",
+   "def_en": "In the comparative form ὡς πρόβατα, people are likened to sheep: ὡς πρόβατα ἐν μέσῳ λύκων, ὡς πρόβατα μὴ ἔχοντα ποιμένα, ὡς πρόβατον ἐπὶ σφαγήν, etc.",
+   "def_es": "En la forma comparativa ὡς πρόβατα, las personas son comparadas con ovejas: ὡς πρόβατα ἐν μέσῳ λύκων, ὡς πρόβατα μὴ ἔχοντα ποιμένα, ὡς πρόβατον ἐπὶ σφαγήν, etc.",
+   "def_sv": "I den jämförande formen ὡς πρόβατα liknas människor vid får: ὡς πρόβατα ἐν μέσῳ λύκων, ὡς πρόβατα μὴ ἔχοντα ποιμένα, ὡς πρόβατον ἐπὶ σφαγήν osv."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n41014027016": "2",
+  "n58013020013": "2",
+  "n43010001015": "2",
+  "n43010002010": "2",
+  "n40025033005": "2",
+  "n40010006006": "2",
+  "n40015024011": "2",
+  "n43010007017": "2",
+  "n43010011017": "2",
+  "n43010013010": "2",
+  "n43010015017": "2",
+  "n43010026010": "2",
+  "n43010008015": "2",
+  "n43010012011": "2",
+  "n43010027002": "2",
+  "n43010012020": "2",
+  "n43010016003": "2",
+  "n43021016022": "2",
+  "n43021017037": "2",
+  "n43010004011": "2",
+  "n43010003007": "2",
+  "n40026031023": "2",
+  "n40025032018": "2",
+  "n43010003015": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n41014027016": "cite:1",
+  "n58013020013": "cite:1",
+  "n43010001015": "cite:1",
+  "n43010002010": "cite:1",
+  "n40025033005": "cite:1",
+  "n40010006006": "cite:1",
+  "n40015024011": "cite:1",
+  "n43010007017": "cite:3",
+  "n43010011017": "cite:3",
+  "n43010013010": "cite:3",
+  "n43010015017": "cite:3",
+  "n43010026010": "cite:3",
+  "n43010008015": "cite:2",
+  "n43010012011": "cite:2",
+  "n43010027002": "cite:2",
+  "n43010012020": "cite:1",
+  "n43010016003": "cite:1",
+  "n43021016022": "cite:1",
+  "n43021017037": "cite:1",
+  "n43010004011": "ln-sense",
+  "n43010003007": "ln-sense",
+  "n40026031023": "ln-sense",
+  "n40025032018": "ln-sense",
+  "n43010003015": "ln-sense"
+ },
+ "multi_assignments": {
+  "n40009036014": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n41006034013": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40007015011": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n45008036012": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 5,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n40012012005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 5,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n40018012009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n44008032011": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n60002025004": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n40012011012": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n40010016006": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n42015006019": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n43002014010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n43002015013": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n42015004007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n66018013022": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "1",
+   "by": "multi-conflict"
+  }
+ }
+}

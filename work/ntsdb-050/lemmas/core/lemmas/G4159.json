@@ -1,0 +1,236 @@
+{
+ "lemma": "πόθεν",
+ "lemmaId": "grc:G4159",
+ "strong": "G4159",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "どこから（出所・場所）",
+   "label_en": "from where (origin / place)",
+   "label_es": "de dónde (origen / lugar)",
+   "label_sv": "varifrån (ursprung / plats)",
+   "def": "どこから来たのか、どこの出身か、場所の由来。",
+   "def_en": "Where from: where someone came from, where they are from, the origin of a place.",
+   "def_es": "De dónde: de dónde vino alguien, de dónde es, el origen de un lugar.",
+   "def_sv": "Varifrån: varifrån någon kom, varifrån han är, en plats ursprung."
+  },
+  {
+   "id": "2",
+   "label": "由来・調達先（どこから得るか）",
+   "label_en": "source / supply (from where one gets it)",
+   "label_es": "fuente / provisión (de dónde se obtiene)",
+   "label_sv": "källa / tillgång (varifrån man får det)",
+   "def": "由来。知恵・権威・パン・争いなど、事柄の源・調達先・原因を尋ねる。",
+   "def_en": "Asks about the source, supply, or cause of a matter such as wisdom, authority, bread, or conflict.",
+   "def_es": "Pregunta por la fuente, provisión o causa de un asunto como la sabiduría, la autoridad, el pan o los conflictos.",
+   "def_sv": "Frågar efter källan, tillgången eller orsaken till en sak som vishet, auktoritet, bröd eller strider."
+  },
+  {
+   "id": "3",
+   "label": "どうして（反語的）",
+   "label_en": "how (rhetorical)",
+   "label_es": "cómo (retórico)",
+   "label_sv": "hur (retoriskt)",
+   "def": "「どうして〜」と、その可能性・理由を修辞的に問う。",
+   "def_en": "\"How is it that…?\": rhetorically asks about the possibility or reason.",
+   "def_es": "«¿Cómo es que…?»: pregunta retóricamente por la posibilidad o el motivo.",
+   "def_sv": "”Hur kommer det sig att…?”: frågar retoriskt efter möjligheten eller skälet."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40013027018": "2",
+  "n43003008014": "1",
+  "n40013056010": "2",
+  "n43004011014": "2",
+  "n40013054018": "2",
+  "n41006002015": "2",
+  "n43008014018": "1",
+  "n43008014027": "1",
+  "n66007013019": "1",
+  "n42020007005": "2",
+  "n43007027013": "1",
+  "n42013025030": "1",
+  "n59004001001": "2",
+  "n66002005003": "1",
+  "n59004001004": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40013027018": "cite:1",
+  "n43003008014": "cite:1",
+  "n40013056010": "cite:1",
+  "n43004011014": "cite:1",
+  "n40013054018": "cite:2",
+  "n41006002015": "cite:2",
+  "n43008014018": "cite:1",
+  "n43008014027": "cite:1",
+  "n66007013019": "cite:1",
+  "n42020007005": "cite:1",
+  "n43007027013": "cite:1",
+  "n42013025030": "cite:1",
+  "n59004001001": "cite:1",
+  "n66002005003": "cite:1",
+  "n59004001004": "cite:1"
+ },
+ "multi_assignments": {
+  "n43006005018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n43019009011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42013027007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 2
+   },
+   "by": "multi"
+  },
+  "n43002009013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n43007027004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n43007028015": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n43009029012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n43009030017": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 4,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40021025005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 2
+   },
+   "by": "multi"
+  },
+  "n41012037007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 8
+   },
+   "by": "multi-lemma"
+  },
+  "n43001048004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 8
+   },
+   "by": "multi-lemma"
+  },
+  "n41008004008": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 1,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 11
+  },
+  "n42001043002": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 1,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 11
+  },
+  "n40015033006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 5,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

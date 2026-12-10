@@ -1,0 +1,346 @@
+{
+ "lemma": "καθαρός",
+ "lemmaId": "grc:G2513",
+ "strong": "G2513",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "清い（汚れのない）",
+   "label_en": "clean (without impurity)",
+   "label_es": "limpio (sin impureza)",
+   "label_sv": "ren (utan orenhet)",
+   "def": "清い。汚れのない、儀礼的・物質的に清い、清潔な。",
+   "def_en": "Without impurity; ritually or materially clean, tidy.",
+   "def_es": "Sin impureza; ritual o materialmente limpio, aseado.",
+   "def_sv": "Utan orenhet; rituellt eller materiellt ren, snygg."
+  },
+  {
+   "id": "2",
+   "label": "清い（心・良心）",
+   "label_en": "pure (heart / conscience)",
+   "label_es": "puro (corazón / conciencia)",
+   "label_sv": "ren (hjärta / samvete)",
+   "def": "清い。心・良心・人格が清く、汚れや偽りがない。",
+   "def_en": "A heart, conscience, or character that is pure, without stain or falseness.",
+   "def_es": "Un corazón, conciencia o carácter puro, sin mancha ni falsedad.",
+   "def_sv": "Ett hjärta, samvete eller karaktär som är rent, utan fläck eller svek."
+  },
+  {
+   "id": "3",
+   "label": "潔白な（責任がない）",
+   "label_en": "innocent (not responsible)",
+   "label_es": "inocente (sin responsabilidad)",
+   "label_sv": "oskyldig (utan ansvar)",
+   "def": "潔白な。「私の血の責任はない」のように、責任から解かれている、潔白である。",
+   "def_en": "Free of responsibility, innocent, as in \"I am innocent of your blood\".",
+   "def_es": "Libre de responsabilidad, inocente, como en «estoy limpio de vuestra sangre».",
+   "def_sv": "Fri från ansvar, oskyldig, som i ”jag är oskyldig till ert blod”."
+  },
+  {
+   "id": "4",
+   "label": "純粋な・混じりけのない",
+   "label_en": "pure / unmixed",
+   "label_es": "puro / sin mezcla",
+   "label_sv": "ren / oblandad",
+   "def": "純粋な。金・亜麻布などが純粋で混じりけがない。",
+   "def_en": "Pure and unmixed, as of gold or linen.",
+   "def_es": "Puro y sin mezcla, como el oro o el lino.",
+   "def_sv": "Rent och oblandat, som guld eller linne."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n59001027002": "2",
+  "n40005008003": "2",
+  "n45014020011": "1",
+  "n42011041009": "1",
+  "n44020026009": "3",
+  "n44018006019": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n59001027002": "cite:1",
+  "n40005008003": "cite:1",
+  "n45014020011": "cite:1",
+  "n42011041009": "cite:1",
+  "n44020026009": "cite:1",
+  "n44018006019": "cite:1"
+ },
+ "multi_assignments": {
+  "n54003009007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n55001003010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n66021018015": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2,
+    "3": 2
+   },
+   "by": "multi-lemma"
+  },
+  "n56001015011": {
+   "senses": [
+    "4",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 3,
+    "4": 4
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n56001015002": {
+   "senses": [
+    "4",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 3,
+    "4": 4
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n40027059010": {
+   "senses": [
+    "4",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 3,
+    "4": 4
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n54001005009": {
+   "senses": [
+    "4",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 3,
+    "4": 4
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n55002022018": {
+   "senses": [
+    "4",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 3,
+    "4": 4
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n56001015004": {
+   "senses": [
+    "4",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 3,
+    "4": 4
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n66019008008": {
+   "senses": [
+    "4",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 3,
+    "4": 4
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n66019014016": {
+   "senses": [
+    "4",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 3,
+    "4": 4
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n66021018012": {
+   "senses": [
+    "4",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 3,
+    "4": 4
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n66021021022": {
+   "senses": [
+    "4",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 3,
+    "4": 4
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n40023026018": {
+   "senses": [
+    "2",
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 4,
+    "4": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43013010017": {
+   "senses": [
+    "2",
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 4,
+    "4": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43013010021": {
+   "senses": [
+    "2",
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 4,
+    "4": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43013011012": {
+   "senses": [
+    "2",
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 4,
+    "4": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43015003003": {
+   "senses": [
+    "2",
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 4,
+    "4": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n58010022019": {
+   "senses": [
+    "2",
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 4,
+    "4": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66015006016": {
+   "senses": [
+    "2",
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 4,
+    "4": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  }
+ }
+}

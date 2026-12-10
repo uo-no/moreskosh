@@ -1,0 +1,276 @@
+{
+ "lemma": "τυφλός",
+ "lemmaId": "grc:G5185",
+ "strong": "G5185",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "盲目の（身体的）",
+   "label_en": "blind (physically)",
+   "label_es": "ciego (físicamente)",
+   "label_sv": "blind (kroppsligt)",
+   "def": "盲目の。目が見えない状態。形容詞または名詞的に「盲人」を指す。癒しの対象としても語られる。",
+   "def_en": "Being unable to see. As an adjective or noun it refers to a \"blind person\". Also spoken of as one who is healed.",
+   "def_es": "No poder ver. Como adjetivo o sustantivo se refiere a un «ciego». También se habla de él como alguien que es sanado.",
+   "def_sv": "Att inte kunna se. Som adjektiv eller substantiv syftar det på en ”blind”. Omtalas också som en som blir botad.",
+   "note": "マタ9:27、マコ8:22、マコ10:46、ルカ7:22、ヨハ9:1、使13:11。"
+  },
+  {
+   "id": "2",
+   "label": "見えない（比喩的）",
+   "label_en": "unseeing (figurative)",
+   "label_es": "que no ve (figurado)",
+   "label_sv": "seende utan att se (bildligt)",
+   "def": "見えない。理解・洞察・霊的状態について「見えない」と言う比喩的な用法。指導者や人々を指して用いられる。",
+   "def_en": "A figurative use saying that a person \"cannot see\" in understanding, insight, or spiritual state. Used of leaders and of people.",
+   "def_es": "Uso figurado que dice que una persona «no ve» en comprensión, discernimiento o estado espiritual. Se usa de líderes y de personas.",
+   "def_sv": "Bildligt bruk som säger att en människa ”inte ser” i förståelse, insikt eller andligt tillstånd. Används om ledare och om människor.",
+   "note": "マタ15:14、マタ23:16-26、ヨハ9:39-41、ロマ2:19、ペテ二1:9、黙3:17。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40009027009": "1",
+  "n40009028009": "1",
+  "n40011005001": "1",
+  "n40012022005": "1",
+  "n40020030004": "1",
+  "n40021014004": "1",
+  "n41010046021": "1",
+  "n41010051013": "1",
+  "n42006039008": "1",
+  "n42007022012": "1",
+  "n42018035009": "1",
+  "n43009002017": "1",
+  "n43009018010": "1",
+  "n43009019014": "1",
+  "n43009020017": "1",
+  "n43009024009": "1",
+  "n43009025012": "1",
+  "n44013011010": "1",
+  "n40015030010": "1",
+  "n40015031014": "1",
+  "n41008022008": "1",
+  "n41010049011": "1",
+  "n42006039009": "1",
+  "n42014013009": "1",
+  "n42014021033": "1",
+  "n43009001005": "1",
+  "n43009013008": "1",
+  "n41008023006": "1",
+  "n43005003007": "1",
+  "n43009032010": "1",
+  "n43010021012": "1",
+  "n43011037014": "1",
+  "n42004018017": "1",
+  "n42007021015": "1",
+  "n43009017004": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40009027009": "cite:3",
+  "n40009028009": "cite:3",
+  "n40011005001": "cite:3",
+  "n40012022005": "cite:3",
+  "n40020030004": "cite:3",
+  "n40021014004": "cite:3",
+  "n41010046021": "cite:3",
+  "n41010051013": "cite:3",
+  "n42006039008": "cite:3",
+  "n42007022012": "cite:3",
+  "n42018035009": "cite:3",
+  "n43009002017": "cite:3",
+  "n43009018010": "cite:3",
+  "n43009019014": "cite:3",
+  "n43009020017": "cite:3",
+  "n43009024009": "cite:3",
+  "n43009025012": "cite:3",
+  "n44013011010": "cite:3",
+  "n40015030010": "cite:2",
+  "n40015031014": "cite:2",
+  "n41008022008": "cite:2",
+  "n41010049011": "cite:2",
+  "n42006039009": "cite:2",
+  "n42014013009": "cite:2",
+  "n42014021033": "cite:2",
+  "n43009001005": "cite:2",
+  "n43009013008": "cite:2",
+  "n41008023006": "cite:1",
+  "n43005003007": "cite:1",
+  "n43009032010": "cite:1",
+  "n43010021012": "cite:1",
+  "n43011037014": "cite:1",
+  "n42004018017": "cite:1",
+  "n42007021015": "cite:1",
+  "n43009017004": "cite:1"
+ },
+ "multi_assignments": {
+  "n40015014007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:3",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n43009041006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:3",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n40015014003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:3",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n43009039021": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:3",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n43009040016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:3",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n61001009006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:3",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66003017025": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:3",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n40015014006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n45002019006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n40015014009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n40023016004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n40023017003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n40023019001": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n40023024002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n40023026002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 1,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

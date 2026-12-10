@@ -1,0 +1,365 @@
+{
+ "lemma": "ἀληθινός",
+ "lemmaId": "grc:G228",
+ "strong": "G228",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "まことの・本物の",
+   "label_en": "true / genuine",
+   "label_es": "verdadero / genuino",
+   "label_sv": "sann / äkta",
+   "def": "まことの。影・模造に対して、本物の、実体としての。",
+   "def_en": "Genuine, real, as opposed to a shadow or imitation.",
+   "def_es": "Genuino, real, frente a la sombra o la imitación.",
+   "def_sv": "Äkta, verklig, i motsats till skugga eller efterbildning."
+  },
+  {
+   "id": "2",
+   "label": "真実な・偽りのない",
+   "label_en": "true / without falsehood",
+   "label_es": "fiel a la verdad / sin falsedad",
+   "label_sv": "sann / utan svek",
+   "def": "真実な。言葉・証言・道が真実である、偽りがない。",
+   "def_en": "Words, testimony, or a way that is true and without falsehood.",
+   "def_es": "Palabras, testimonio o camino que son verdaderos y sin falsedad.",
+   "def_sv": "Ord, vittnesbörd eller väg som är sann och utan svek."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n66019009021": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n66019009021": "cite:1"
+ },
+ "multi_assignments": {
+  "n42016011011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43001009005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n62005020031": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66021005021": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66022006009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66003014018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66015003029": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66003007014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n62002008022": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43015001006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66016007012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66019002002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66019011018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43004023009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43004037007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43007028024": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43008016010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43019035006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43006032031": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43017003012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n52001009024": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n62005020021": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n58008002008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n58009024010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n58010022003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n62005020016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66006010013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 14,
+    "2": 13
+   },
+   "by": "multi-div",
+   "division": 3
+  }
+ }
+}

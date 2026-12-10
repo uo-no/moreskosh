@@ -1,0 +1,198 @@
+{
+ "lemma": "οὐκέτι",
+ "lemmaId": "grc:G3765",
+ "strong": "G3765",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "もはや〜ない",
+   "label_en": "no longer",
+   "label_es": "ya no",
+   "label_sv": "inte längre",
+   "def": "もはや〜ない。それまで続いていたこと・成り立っていたことが、ある時点以後は成り立たなくなる。時間的な終結。",
+   "def_en": "What had continued or held until then no longer holds from a certain point on. A temporal ending.",
+   "def_es": "Lo que había continuado o se mantenía hasta entonces ya no se sostiene a partir de cierto punto. Un final temporal.",
+   "def_sv": "Det som hade pågått eller gällt tills dess gäller inte längre från en viss punkt. Ett tidsligt slut.",
+   "note": "マタ19:6、マコ9:8、ヨハ6:66、ヨハ15:15、使20:25、ロマ6:9、ガラ2:20、ガラ4:7、エペ2:19、黙10:6。"
+  },
+  {
+   "id": "2",
+   "label": "〜ならば、もはや〜でない（論理的帰結）",
+   "label_en": "if so, no longer (logical consequence)",
+   "label_es": "si es así, ya no (consecuencia lógica)",
+   "label_sv": "om så, inte längre (logisk följd)",
+   "def": "〜ならば。条件・前提を述べたうえで、それなら「もはや〜ではあり得ない」と結論する用法。",
+   "def_en": "After stating a condition or premise, concludes that in that case it can \"no longer be…\".",
+   "def_es": "Tras enunciar una condición o premisa, concluye que en ese caso «ya no puede ser…».",
+   "def_sv": "Efter att ha angett ett villkor eller en premiss drar den slutsatsen att det då ”inte längre kan vara…”.",
+   "note": "ロマ11:6、ロマ14:15、ガラ3:18、ヘブ10:18。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40019006002": "1",
+  "n41007012001": "1",
+  "n41009008004": "1",
+  "n41010008009": "1",
+  "n42015019001": "1",
+  "n42015021014": "1",
+  "n42020040001": "1",
+  "n43004042006": "1",
+  "n43006066013": "1",
+  "n43011054004": "1",
+  "n43014019007": "1",
+  "n43014030001": "1",
+  "n43015015001": "1",
+  "n43016010010": "1",
+  "n43016016003": "1",
+  "n43016021017": "1",
+  "n43016025009": "1",
+  "n43017011002": "1",
+  "n45006009011": "1",
+  "n45007017003": "1",
+  "n47005016018": "1",
+  "n48002020003": "1",
+  "n48003025005": "1",
+  "n48004007002": "1",
+  "n49002019003": "1",
+  "n57001016001": "1",
+  "n40022046016": "1",
+  "n41012034021": "1",
+  "n66018014023": "1",
+  "n41005003011": "1",
+  "n66018011017": "1",
+  "n41014025005": "1",
+  "n44008039016": "1",
+  "n44020025007": "1",
+  "n66010006034": "1",
+  "n45006009007": "1",
+  "n41015005004": "1",
+  "n43021006019": "1",
+  "n44020038009": "1",
+  "n47001023014": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40019006002": "cite:8",
+  "n41007012001": "cite:8",
+  "n41009008004": "cite:8",
+  "n41010008009": "cite:8",
+  "n42015019001": "cite:8",
+  "n42015021014": "cite:8",
+  "n42020040001": "cite:8",
+  "n43004042006": "cite:8",
+  "n43006066013": "cite:8",
+  "n43011054004": "cite:8",
+  "n43014019007": "cite:8",
+  "n43014030001": "cite:8",
+  "n43015015001": "cite:8",
+  "n43016010010": "cite:8",
+  "n43016016003": "cite:8",
+  "n43016021017": "cite:8",
+  "n43016025009": "cite:8",
+  "n43017011002": "cite:8",
+  "n45006009011": "cite:8",
+  "n45007017003": "cite:8",
+  "n47005016018": "cite:8",
+  "n48002020003": "cite:8",
+  "n48003025005": "cite:8",
+  "n48004007002": "cite:8",
+  "n49002019003": "cite:8",
+  "n57001016001": "cite:8",
+  "n40022046016": "cite:1",
+  "n41012034021": "cite:1",
+  "n66018014023": "cite:1",
+  "n41005003011": "cite:1",
+  "n66018011017": "cite:1",
+  "n41014025005": "cite:1",
+  "n44008039016": "cite:1",
+  "n44020025007": "gloss",
+  "n66010006034": "gloss",
+  "n45006009007": "cite:1",
+  "n41015005004": "ln-sense",
+  "n43021006019": "ln-sense",
+  "n44020038009": "ln-sense",
+  "n47001023014": "ln-sense"
+ },
+ "multi_assignments": {
+  "n45007020008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:8",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n45011006004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:8",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n45011006010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:8",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n45014015009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:8",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n48003018007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:8",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n58010018005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:8",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n58010026012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:8",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

@@ -1,0 +1,502 @@
+{
+ "lemma": "ἔμπροσθεν",
+ "lemmaId": "grc:G1715",
+ "strong": "G1715",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "〜の前で・面前で",
+   "label_en": "in front of / in the presence of",
+   "label_es": "delante de / en presencia de",
+   "label_sv": "framför / inför",
+   "def": "〜の前で。人・神・法廷などの目の前、また証人・聞き手・裁き手のいる所で、ということを述べる前置詞（属格支配）。告白・否認・栄光・裁きの場面で現れる。",
+   "def_en": "A preposition (with the genitive) for \"before the eyes of\" a person, God, or a court, or where witnesses, hearers, or judges are present. Appears in scenes of confession, denial, glory, and judgment.",
+   "def_es": "Preposición (con genitivo) para «ante los ojos de» una persona, Dios o un tribunal, o donde están presentes testigos, oyentes o jueces. Aparece en escenas de confesión, negación, gloria y juicio.",
+   "def_sv": "Preposition (med genitiv) för ”inför ögonen på” en person, Gud eller en domstol, eller där vittnen, åhörare eller domare är närvarande. Förekommer i scener av bekännelse, förnekelse, härlighet och dom.",
+   "note": "マタ5:16、マタ10:32-33、マタ26:70、マタ27:11、ルカ12:8、使10:4、コリ二5:10、テサ一1:3、ヨハ一3:19。"
+  },
+  {
+   "id": "2",
+   "label": "〜の前に（空間的位置・方向）",
+   "label_en": "in front of (spatial position / direction)",
+   "label_es": "delante de (posición espacial / dirección)",
+   "label_sv": "framför (rumsligt läge / riktning)",
+   "def": "〜の前に。物理的な位置として「前に」「前方に」を述べる前置詞（属格支配）。",
+   "def_en": "A preposition (with the genitive) for physical position, \"in front of\" or \"ahead of\".",
+   "def_es": "Preposición (con genitivo) para la posición física, «delante de» o «frente a».",
+   "def_sv": "Preposition (med genitiv) för fysiskt läge, ”framför” eller ”före”.",
+   "note": "マタ5:24、マタ7:6、マタ11:10、ヨハ10:4、ルカ14:2、使18:17、黙19:10。"
+  },
+  {
+   "id": "3",
+   "label": "前方に・先に（副詞的用法）",
+   "label_en": "ahead / forward (adverbial use)",
+   "label_es": "adelante / hacia el frente (uso adverbial)",
+   "label_sv": "framåt / före (adverbiell användning)",
+   "def": "前方に。属格を伴わず、副詞として「前方に」「前の方へ」を述べる。",
+   "def_en": "Without a genitive, as an adverb meaning \"ahead\" or \"to the front\".",
+   "def_es": "Sin genitivo, como adverbio que significa «adelante» o «hacia el frente».",
+   "def_sv": "Utan genitiv, som adverb med betydelsen ”framåt” eller ”åt framsidan”.",
+   "note": "ルカ19:4（εἰς τὸ ἔμπροσθεν）、ルカ19:28、ピリ3:13、黙4:6。"
+  },
+  {
+   "id": "4",
+   "label": "〜より上にある（序列で）",
+   "label_en": "above (in rank)",
+   "label_es": "por encima (en rango)",
+   "label_sv": "över (i rang)",
+   "def": "（序列で）〜より上にある。序列のうえで〜より上位にあること。ヨハネ福音書で、バプテスマのヨハネが、自分より後に来るイエスについて語る用法。「私より先におられたから」という根拠の言葉が添えられる。",
+   "def_en": "Higher in rank than another. In John's Gospel, used by John the Baptist of Jesus, who comes after him; accompanied by the reason, \"because he was before me\".",
+   "def_es": "Superior en rango a otro. En el Evangelio de Juan, lo dice Juan el Bautista de Jesús, que viene después de él; va acompañado del motivo, «porque era antes que yo».",
+   "def_sv": "Högre i rang än en annan. I Johannesevangeliet sagt av Johannes döparen om Jesus, som kommer efter honom; åtföljt av skälet ”ty han var före mig”.",
+   "note": "ヨハ1:15、ヨハ1:30。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n43001015016": "4",
+  "n40026070004": "1",
+  "n48002014015": "1",
+  "n40011026008": "1",
+  "n42010021039": "1",
+  "n42005019025": "2",
+  "n42014002007": "2",
+  "n42019004005": "3",
+  "n42019028005": "3",
+  "n50003013015": "3",
+  "n43001030012": "4",
+  "n52002019014": "1",
+  "n66004006023": "3",
+  "n66019010003": "2",
+  "n66022008015": "2",
+  "n40018014005": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n43001015016": "cite:1",
+  "n40026070004": "cite:1",
+  "n48002014015": "cite:1",
+  "n40011026008": "cite:2",
+  "n42010021039": "cite:2",
+  "n42005019025": "cite:1",
+  "n42014002007": "gloss",
+  "n42019004005": "cite:1",
+  "n42019028005": "cite:1",
+  "n50003013015": "cite:1",
+  "n43001030012": "cite:1",
+  "n52002019014": "gloss",
+  "n66004006023": "cite:1",
+  "n66019010003": "cite:1",
+  "n66022008015": "cite:1",
+  "n40018014005": "ln"
+ },
+ "multi_assignments": {
+  "n62003019010": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n40027029019": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40017002003": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n41009002026": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40006002007": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40011010020": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42007027019": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40005016006": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40005024006": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40006001008": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40007006012": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40010032007": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40010032014": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40010033006": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40010033012": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n40027011005": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42012008010": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42012008021": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42021036017": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44010004025": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n47005010007": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n52003009018": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n40023013014": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n43010004006": {
+   "senses": [
+    "4",
+    "2"
+   ],
+   "counts": {
+    "4": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n52001003022": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "counts": {
+    "4": 2,
+    "1": 6,
+    "2": 5,
+    "3": 4
+   },
+   "by": "multi-lemma"
+  },
+  "n52003013010": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "counts": {
+    "4": 2,
+    "1": 6,
+    "2": 5,
+    "3": 4
+   },
+   "by": "multi-lemma"
+  },
+  "n43012037006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 19
+  },
+  "n41002012009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 19
+  },
+  "n42019027018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 19
+  },
+  "n40025032003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 14
+  },
+  "n44018017008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 14
+  },
+  "n43003028016": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 10,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
+}

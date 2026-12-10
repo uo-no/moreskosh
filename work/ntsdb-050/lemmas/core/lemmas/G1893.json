@@ -1,0 +1,163 @@
+{
+ "lemma": "ἐπεί",
+ "lemmaId": "grc:G1893",
+ "strong": "G1893",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "〜なので（理由）",
+   "label_en": "since / because (reason)",
+   "label_es": "puesto que / porque (razón)",
+   "label_sv": "eftersom / därför att (skäl)",
+   "def": "〜なので。「〜だから」「〜であるので」と理由・根拠を示す接続詞。",
+   "def_en": "A conjunction giving reason or ground: \"because\", \"since\".",
+   "def_es": "Conjunción que da razón o fundamento: «porque», «puesto que».",
+   "def_sv": "Konjunktion som anger skäl eller grund: ”eftersom”, ”då”."
+  },
+  {
+   "id": "2",
+   "label": "さもなければ（反実の帰結）",
+   "label_en": "otherwise (consequence contrary to fact)",
+   "label_es": "de otro modo (consecuencia contraria a los hechos)",
+   "label_sv": "annars (följd som strider mot fakta)",
+   "def": "さもなければ。「そうでなければ」「さもないと」と、前の事柄が成り立たない場合の不都合な帰結を導く。",
+   "def_en": "\"Otherwise\": introduces the unwelcome consequence that would follow if the previous matter were denied.",
+   "def_es": "«De otro modo»: introduce la consecuencia desagradable que seguiría si se negara el asunto anterior.",
+   "def_sv": "”Annars”: inleder den obehagliga följd som skulle uppstå om det föregående förnekades."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40018032017": "1",
+  "n40021046008": "1",
+  "n41015042005": "1",
+  "n43013029004": "1",
+  "n43019031004": "1",
+  "n58011011014": "1",
+  "n58005011010": "1",
+  "n58005002007": "1",
+  "n42001034010": "1",
+  "n45003006003": "2",
+  "n58010002001": "2",
+  "n58009026001": "2",
+  "n46015029001": "2",
+  "n46014016001": "2",
+  "n46007014019": "2",
+  "n45011022021": "2",
+  "n45011006007": "2",
+  "n40027006015": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40018032017": "cite:3",
+  "n40021046008": "cite:3",
+  "n41015042005": "cite:3",
+  "n43013029004": "cite:3",
+  "n43019031004": "cite:3",
+  "n58011011014": "cite:3",
+  "n58005011010": "cite:1",
+  "n58005002007": "cite:1",
+  "n42001034010": "cite:1",
+  "n45003006003": "cite:1",
+  "n58010002001": "cite:1",
+  "n58009026001": "cite:1",
+  "n46015029001": "gloss",
+  "n46014016001": "gloss",
+  "n46007014019": "gloss",
+  "n45011022021": "cite:1",
+  "n45011006007": "cite:1",
+  "n40027006015": "multi"
+ },
+ "multi_assignments": {
+  "n58009017006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 10,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n58006013007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 10,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n47013003001": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 10,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n47011018001": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 10,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n46014012004": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 10,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n46005010015": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 10,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n58002014001": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 7,
+   "current": "1",
+   "by": "multi-conflict"
+  },
+  "n58004006001": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 7,
+   "current": "1",
+   "by": "multi-conflict"
+  }
+ }
+}

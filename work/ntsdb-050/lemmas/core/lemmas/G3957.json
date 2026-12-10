@@ -1,0 +1,296 @@
+{
+ "lemma": "πάσχα",
+ "lemmaId": "grc:G3957",
+ "strong": "G3957",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "過越の祭り（祭りの時）",
+   "label_en": "Passover (the festival season)",
+   "label_es": "Pascua (la fiesta)",
+   "label_sv": "påsk (högtiden)",
+   "def": "過越の祭り、またその祭りの時期。",
+   "def_en": "The Passover festival, and the season of that festival.",
+   "def_es": "La fiesta de la Pascua, y el tiempo de esa fiesta.",
+   "def_sv": "Påskhögtiden, och högtidens tid."
+  },
+  {
+   "id": "2",
+   "label": "過越の食事・過越を守る",
+   "label_en": "Passover meal / keeping the Passover",
+   "label_es": "cena de Pascua / celebrar la Pascua",
+   "label_sv": "påskmåltid / att fira påsk",
+   "def": "過越の食事を準備する・食べる、過越の祭りを守る。",
+   "def_en": "To prepare or eat the Passover meal, or to keep the Passover festival.",
+   "def_es": "Preparar o comer la cena de Pascua, o celebrar la fiesta de la Pascua.",
+   "def_sv": "Förbereda eller äta påskmåltiden, eller fira påskhögtiden."
+  },
+  {
+   "id": "3",
+   "label": "過越の小羊",
+   "label_en": "Passover lamb",
+   "label_es": "cordero de la Pascua",
+   "label_sv": "påskalamm",
+   "def": "過越の小羊。過越のためにほふられる小羊、すなわちキリストの比喩。",
+   "def_en": "The lamb slaughtered for the Passover, a figure for Christ.",
+   "def_es": "El cordero inmolado para la Pascua, imagen de Cristo.",
+   "def_sv": "Lammet som slaktas till påsk, en bild av Kristus."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40026017018": "2",
+  "n42022011017": "2",
+  "n42022015009": "2",
+  "n42022008011": "2",
+  "n42022007011": "3",
+  "n42002041013": "1",
+  "n43011055018": "1",
+  "n43012001008": "1",
+  "n43013001006": "1",
+  "n43019014005": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40026017018": "cite:3",
+  "n42022011017": "cite:3",
+  "n42022015009": "cite:3",
+  "n42022008011": "cite:1",
+  "n42022007011": "cite:1",
+  "n42002041013": "cite:2",
+  "n43011055018": "cite:2",
+  "n43012001008": "cite:2",
+  "n43013001006": "cite:2",
+  "n43019014005": "cite:2"
+ },
+ "multi_assignments": {
+  "n41014012009": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 3,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n46005007015": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 3,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n40026002007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n41014001004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42022001009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n43002013005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n43006004005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n43011055005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n40026019013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n41014016018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n42022013010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n43018028027": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n40026018026": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n41014014019": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n58011028004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n44012004016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n41014012023": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n43002023009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n43018039011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 8
+   },
+   "by": "multi-div",
+   "division": 2
+  }
+ }
+}

@@ -1,0 +1,198 @@
+{
+ "lemma": "πλῆθος",
+ "lemmaId": "grc:G4128",
+ "strong": "G4128",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "群衆・大勢の人々",
+   "label_en": "crowd / multitude of people",
+   "label_es": "multitud / muchedumbre de personas",
+   "label_sv": "skara / folkmassa",
+   "def": "群衆。集まった多くの人々、民衆。",
+   "def_en": "Many people gathered, a mass of people.",
+   "def_es": "Muchas personas reunidas, una masa de gente.",
+   "def_sv": "Många människor samlade, en folkmassa."
+  },
+  {
+   "id": "2",
+   "label": "会衆・信徒の全体",
+   "label_en": "congregation / the whole body of believers",
+   "label_es": "congregación / el conjunto de los creyentes",
+   "label_sv": "församling / hela de troendes skara",
+   "def": "会衆。集会・教会の全体、信徒全員。",
+   "def_en": "The whole of an assembly or church, all the believers.",
+   "def_es": "El conjunto de una asamblea o iglesia, todos los creyentes.",
+   "def_sv": "Hela en församling eller kyrka, alla de troende."
+  },
+  {
+   "id": "3",
+   "label": "多数・大量",
+   "label_en": "great number / large quantity",
+   "label_es": "gran número / gran cantidad",
+   "label_sv": "stort antal / stor mängd",
+   "def": "多数。魚・薪・星・罪など、物の数・量の多さ。",
+   "def_en": "Largeness of the number or quantity of things such as fish, firewood, stars, and sins.",
+   "def_es": "Gran número o cantidad de cosas como peces, leña, estrellas y pecados.",
+   "def_sv": "Stort antal eller stor mängd av ting som fiskar, ved, stjärnor och synder."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n44002006008": "1",
+  "n41003007014": "1",
+  "n42006017015": "1",
+  "n42002013007": "1",
+  "n42005006005": "3",
+  "n43005003004": "1",
+  "n43021006025": "3",
+  "n44005014007": "1",
+  "n44014001025": "1",
+  "n44021036004": "1",
+  "n44028003007": "3",
+  "n58011012015": "3",
+  "n59005020017": "3",
+  "n60004008012": "3",
+  "n42019037015": "1",
+  "n42023027005": "1",
+  "n41003008017": "1",
+  "n42008037006": "1",
+  "n44005016005": "1",
+  "n44014004004": "1",
+  "n44019009012": "1",
+  "n44025024019": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n44002006008": "cite:1",
+  "n41003007014": "cite:1",
+  "n42006017015": "cite:1",
+  "n42002013007": "cite:1",
+  "n42005006005": "cite:1",
+  "n43005003004": "cite:1",
+  "n43021006025": "cite:1",
+  "n44005014007": "cite:1",
+  "n44014001025": "cite:1",
+  "n44021036004": "cite:1",
+  "n44028003007": "cite:1",
+  "n58011012015": "cite:1",
+  "n59005020017": "cite:1",
+  "n60004008012": "cite:1",
+  "n42019037015": "ln-sense",
+  "n42023027005": "ln-sense",
+  "n41003008017": "ln-sense",
+  "n42008037006": "ln-sense",
+  "n44005016005": "ln-sense",
+  "n44014004004": "ln-sense",
+  "n44019009012": "ln-sense",
+  "n44025024019": "ln-sense"
+ },
+ "multi_assignments": {
+  "n44017004017": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 2
+   },
+   "by": "multi"
+  },
+  "n42001010004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 17
+  },
+  "n44004032003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 17
+  },
+  "n42023001005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 16
+  },
+  "n44015012005": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 16
+  },
+  "n44023007014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 16
+  },
+  "n44006002006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n44006005008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n44015030011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

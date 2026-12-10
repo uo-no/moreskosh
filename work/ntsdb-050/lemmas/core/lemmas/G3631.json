@@ -1,0 +1,250 @@
+{
+ "lemma": "οἶνος",
+ "lemmaId": "grc:G3631",
+ "strong": "G3631",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "ぶどう酒（飲み物・産物）",
+   "label_en": "wine (drink / produce)",
+   "label_es": "vino (bebida / producto)",
+   "label_sv": "vin (dryck / produkt)",
+   "def": "ぶどう酒。飲料・商品・薬・婚礼の酒など、ぶどうから造った酒。新しいぶどう酒の譬えを含む。",
+   "def_en": "An alcoholic drink made from grapes: as a drink, a commodity, a medicine, or wedding wine. Includes the parable of new wine.",
+   "def_es": "Bebida alcohólica hecha de uvas: como bebida, mercancía, medicina o vino de boda. Incluye la parábola del vino nuevo.",
+   "def_sv": "En alkoholhaltig dryck gjord av druvor: som dryck, handelsvara, medicin eller bröllopsvin. Inbegriper liknelsen om det nya vinet."
+  },
+  {
+   "id": "2",
+   "label": "怒りと淫行のぶどう酒（黙示的比喩）",
+   "label_en": "wine of wrath and immorality (apocalyptic image)",
+   "label_es": "vino de la ira y de la inmoralidad (imagen apocalíptica)",
+   "label_sv": "vin av vrede och otukt (apokalyptisk bild)",
+   "def": "怒りと淫行のぶどう酒。神の怒りの杯、バビロンの淫行のぶどう酒など、黙示録の比喩としてのぶどう酒。",
+   "def_en": "Wine as an apocalyptic figure: the cup of God's wrath, the wine of Babylon's immorality, and so on.",
+   "def_es": "El vino como figura apocalíptica: la copa de la ira de Dios, el vino de la inmoralidad de Babilonia, etc.",
+   "def_sv": "Vinet som apokalyptisk bild: Guds vredes bägare, Babylons otuktsvin osv."
+  },
+  {
+   "id": "3",
+   "label": "酔いの戒め（酒に溺れること）",
+   "label_en": "warning against drunkenness",
+   "label_es": "advertencia contra la embriaguez",
+   "label_sv": "varning för fylleri",
+   "def": "酔いの戒め。酒に溺れること、飲み過ぎを戒める文脈。",
+   "def_en": "A context warning against being given to wine and drinking too much.",
+   "def_es": "Un contexto que advierte contra entregarse al vino y beber demasiado.",
+   "def_sv": "Ett sammanhang som varnar för att ge sig hän åt vin och dricka för mycket."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40009017003": "1",
+  "n40009017025": "1",
+  "n41002022004": "1",
+  "n41002022025": "1",
+  "n42005037004": "1",
+  "n42005038002": "1",
+  "n40009017017": "1",
+  "n41002022014": "1",
+  "n45014021008": "1",
+  "n43002010020": "1",
+  "n43002010009": "1",
+  "n43002009008": "1",
+  "n43002003011": "1",
+  "n42010034010": "1",
+  "n42001015008": "1",
+  "n42007033011": "1",
+  "n43004046013": "1",
+  "n66018013012": "1",
+  "n40027034004": "1",
+  "n41002022019": "1",
+  "n42005037014": "1",
+  "n41015023005": "1",
+  "n43002003003": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40009017003": "cite:2",
+  "n40009017025": "cite:2",
+  "n41002022004": "cite:2",
+  "n41002022025": "cite:2",
+  "n42005037004": "cite:2",
+  "n42005038002": "cite:2",
+  "n40009017017": "cite:1",
+  "n41002022014": "cite:1",
+  "n45014021008": "gloss",
+  "n43002010020": "gloss",
+  "n43002010009": "gloss",
+  "n43002009008": "gloss",
+  "n43002003011": "cite:1",
+  "n42010034010": "gloss",
+  "n42001015008": "cite:1",
+  "n42007033011": "cite:1",
+  "n43004046013": "cite:1",
+  "n66018013012": "cite:1",
+  "n40027034004": "gloss",
+  "n41002022019": "gloss",
+  "n42005037014": "gloss",
+  "n41015023005": "gloss",
+  "n43002003003": "cite:1"
+ },
+ "multi_assignments": {
+  "n66006006024": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n66014008015": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n66014010006": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n66016019029": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n66017002016": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n66018003004": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n66019015028": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n49005018004": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n54003008007": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n54005023004": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n56002003009": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 6,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 4
+  }
+ }
+}

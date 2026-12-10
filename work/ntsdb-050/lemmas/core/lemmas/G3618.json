@@ -1,0 +1,157 @@
+{
+ "lemma": "οἰκοδομέω",
+ "lemmaId": "grc:G3618",
+ "strong": "G3618",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "建てる・建築する",
+   "label_en": "to build / construct",
+   "label_es": "edificar / construir",
+   "label_sv": "att bygga / uppföra",
+   "def": "家・塔・町・会堂・神殿・墓などを実際に建てる。οἰκοδομεῖν οἶκον／πύργον／οἰκίαν、οἱ οἰκοδομοῦντες（建築する者たち）、神殿を建て直すという言葉（マタ26:61 ほか）。",
+   "def_en": "To actually build a house, tower, city, synagogue, temple, tomb, and the like: οἰκοδομεῖν οἶκον／πύργον／οἰκίαν, οἱ οἰκοδομοῦντες (the builders), the saying about rebuilding the temple (MAT 26:61 and elsewhere).",
+   "def_es": "Edificar efectivamente una casa, torre, ciudad, sinagoga, templo, sepulcro y semejantes: οἰκοδομεῖν οἶκον／πύργον／οἰκίαν, οἱ οἰκοδομοῦντες (los edificadores), el dicho sobre reedificar el templo (MAT 26:61 y otros).",
+   "def_sv": "Faktiskt bygga ett hus, torn, stad, synagoga, tempel, grav och liknande: οἰκοδομεῖν οἶκον／πύργον／οἰκίαν, οἱ οἰκοδομοῦντες (byggmästarna), ordet om att bygga upp templet igen (MAT 26:61 m.fl.)."
+  },
+  {
+   "id": "2",
+   "label": "築き上げる・徳を高める（人・共同体を）",
+   "label_en": "to build up / edify (people / community)",
+   "label_es": "edificar / fortalecer (personas / comunidad)",
+   "label_sv": "att bygga upp / uppbygga (människor / församling)",
+   "def": "（人・共同体を）築き上げる。人や共同体の信仰・成長を促し、強める。ἡ ἀγάπη οἰκοδομεῖ、ἑαυτὸν／ἐκκλησίαν οἰκοδομεῖ、οἰκοδομεῖτε εἷς τὸν ἕνα など。",
+   "def_en": "To support and strengthen the faith and growth of a person or community: ἡ ἀγάπη οἰκοδομεῖ, ἑαυτὸν／ἐκκλησίαν οἰκοδομεῖ, οἰκοδομεῖτε εἷς τὸν ἕνα, etc.",
+   "def_es": "Apoyar y fortalecer la fe y el crecimiento de una persona o comunidad: ἡ ἀγάπη οἰκοδομεῖ, ἑαυτὸν／ἐκκλησίαν οἰκοδομεῖ, οἰκοδομεῖτε εἷς τὸν ἕνα, etc.",
+   "def_sv": "Stödja och stärka en människas eller en gemenskaps tro och växt: ἡ ἀγάπη οἰκοδομεῖ, ἑαυτὸν／ἐκκλησίαν οἰκοδομεῖ, οἰκοδομεῖτε εἷς τὸν ἕνα osv."
+  },
+  {
+   "id": "3",
+   "label": "築く（比喩として）",
+   "label_en": "to build (figurative)",
+   "label_es": "edificar (figurado)",
+   "label_sv": "att bygga (bildligt)",
+   "def": "（比喩として）築く。建築の像を用いて、教会・働き・生き方などを築く。οἰκοδομήσω μου τὴν ἐκκλησίαν、οἰκοδομεῖσθε οἶκος πνευματικός、ἐπ᾽ ἀλλότριον θεμέλιον οἰκοδομῶ など。",
+   "def_en": "Using the image of building to build up the church, a work, a way of life: οἰκοδομήσω μου τὴν ἐκκλησίαν, οἰκοδομεῖσθε οἶκος πνευματικός, ἐπ᾽ ἀλλότριον θεμέλιον οἰκοδομῶ, etc.",
+   "def_es": "Con la imagen de la construcción, edificar la iglesia, una obra, un modo de vivir: οἰκοδομήσω μου τὴν ἐκκλησίαν, οἰκοδομεῖσθε οἶκος πνευματικός, ἐπ᾽ ἀλλότριον θεμέλιον οἰκοδομῶ, etc.",
+   "def_sv": "Med byggnadens bild bygga upp församlingen, ett verk, ett levnadssätt: οἰκοδομήσω μου τὴν ἐκκλησίαν, οἰκοδομεῖσθε οἶκος πνευματικός, ἐπ᾽ ἀλλότριον θεμέλιον οἰκοδομῶ osv."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n46010023012": "2",
+  "n60002007013": "1",
+  "n42020017016": "1",
+  "n40021042014": "1",
+  "n41012010010": "1",
+  "n52005011005": "2",
+  "n44020032016": "2",
+  "n40021033020": "1",
+  "n41012001017": "1",
+  "n42007005010": "1",
+  "n42006048033": "1",
+  "n40007024016": "1",
+  "n40007026017": "1",
+  "n42004029019": "1",
+  "n44007047003": "1",
+  "n42014028007": "1",
+  "n42012018011": "1",
+  "n42014030007": "1",
+  "n41014058020": "1",
+  "n45015020014": "3",
+  "n42011048018": "1",
+  "n44007049014": "1",
+  "n48002018007": "3",
+  "n42006048004": "1",
+  "n42006049010": "1",
+  "n40027040011": "1",
+  "n41015029018": "1",
+  "n44009031015": "2",
+  "n46014004005": "2",
+  "n46014004010": "2",
+  "n46014017010": "2",
+  "n46008001016": "2",
+  "n46008010018": "2",
+  "n42011047004": "1",
+  "n40023029008": "1",
+  "n42017028013": "1",
+  "n40026061014": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n46010023012": "gloss",
+  "n60002007013": "cite:3",
+  "n42020017016": "cite:3",
+  "n40021042014": "cite:3",
+  "n41012010010": "cite:3",
+  "n52005011005": "cite:1",
+  "n44020032016": "cite:1",
+  "n40021033020": "cite:2",
+  "n41012001017": "cite:2",
+  "n42007005010": "cite:1",
+  "n42006048033": "cite:1",
+  "n40007024016": "cite:2",
+  "n40007026017": "cite:2",
+  "n42004029019": "cite:1",
+  "n44007047003": "cite:1",
+  "n42014028007": "cite:1",
+  "n42012018011": "cite:1",
+  "n42014030007": "cite:1",
+  "n41014058020": "cite:1",
+  "n45015020014": "cite:1",
+  "n42011048018": "cite:1",
+  "n44007049014": "cite:1",
+  "n48002018007": "cite:1",
+  "n42006048004": "cite:1",
+  "n42006049010": "cite:1",
+  "n40027040011": "cite:1",
+  "n41015029018": "cite:1",
+  "n44009031015": "cite:1",
+  "n46014004005": "ln-sense",
+  "n46014004010": "ln-sense",
+  "n46014017010": "ln-sense",
+  "n46008001016": "ln-sense",
+  "n46008010018": "ln-sense",
+  "n42011047004": "multi",
+  "n40023029008": "multi",
+  "n42017028013": "multi",
+  "n40026061014": "multi"
+ },
+ "multi_assignments": {
+  "n60002005006": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n43002020009": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 23,
+    "3": 2
+   },
+   "by": "multi"
+  },
+  "n40016018014": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 15,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
+}

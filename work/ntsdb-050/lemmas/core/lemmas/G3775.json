@@ -1,0 +1,169 @@
+{
+ "lemma": "οὖς",
+ "lemmaId": "grc:G3775",
+ "strong": "G3775",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "耳（身体の器官）",
+   "label_en": "ear (bodily organ)",
+   "label_es": "oído (órgano del cuerpo)",
+   "label_sv": "öra (kroppsorgan)",
+   "def": "人の耳そのもの。触れる・切り落とされる・ふさがれるなど、身体の部位として語られる。",
+   "def_en": "A person's ear itself. Spoken of as a part of the body: touched, cut off, stopped up, and the like.",
+   "def_es": "La oreja de una persona. Se habla de ella como parte del cuerpo: tocada, cortada, tapada y semejantes.",
+   "def_sv": "En människas öra självt. Omtalas som en kroppsdel: berörd, avhuggen, tilltäppt och liknande."
+  },
+  {
+   "id": "2",
+   "label": "聞き分ける耳・聞く力",
+   "label_en": "ear that discerns / ability to hear",
+   "label_es": "oído que discierne / capacidad de oír",
+   "label_sv": "öra som urskiljer / förmåga att höra",
+   "def": "聞き分ける耳。「耳のある者は聞け」「耳が鈍い」「割礼を受けていない耳」のように、聞いて悟る・従う能力や態度を表す耳。",
+   "def_en": "The ear as the ability or attitude to hear, understand, and obey: \"let anyone with ears hear\", \"dull of hearing\", \"uncircumcised ears\".",
+   "def_es": "El oído como capacidad o actitud de oír, comprender y obedecer: «el que tiene oídos, oiga», «tardo para oír», «oídos incircuncisos».",
+   "def_sv": "Örat som förmåga eller hållning att höra, förstå och lyda: ”den som har öron, han höre”, ”tung i hörseln”, ”oomskurna öron”."
+  },
+  {
+   "id": "3",
+   "label": "耳に入る・耳に届く",
+   "label_en": "to reach the ears / be heard",
+   "label_es": "llegar a los oídos / ser oído",
+   "label_sv": "att nå öronen / bli hörd",
+   "def": "耳に入る。εἰς τὰ ὦτα / ἐν τοῖς ὠσίν / πρὸς τὸ οὖς などの形で、話が誰かの耳に入る・届くことを示す。",
+   "def_en": "In the forms εἰς τὰ ὦτα／ἐν τοῖς ὠσίν／πρὸς τὸ οὖς and the like, shows that a story comes into or reaches someone's ear.",
+   "def_es": "En las formas εἰς τὰ ὦτα／ἐν τοῖς ὠσίν／πρὸς τὸ οὖς y semejantes, muestra que una noticia llega al oído de alguien.",
+   "def_sv": "I formerna εἰς τὰ ὦτα／ἐν τοῖς ὠσίν／πρὸς τὸ οὖς och liknande visar det att ett budskap når någons öra."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n42012003016": "3",
+  "n40010027015": "3",
+  "n45011008014": "2",
+  "n41008018006": "2",
+  "n41007033015": "1",
+  "n40011015003": "2",
+  "n40013009003": "2",
+  "n40013043016": "2",
+  "n41004009005": "2",
+  "n41004023004": "2",
+  "n42008008019": "2",
+  "n42014035014": "2",
+  "n40013015010": "2",
+  "n44028027010": "2",
+  "n44007051007": "2",
+  "n40013015024": "2",
+  "n59005004023": "3",
+  "n42001044012": "3",
+  "n44028027024": "2",
+  "n42004021014": "3",
+  "n42009044005": "3",
+  "n66002007003": "2",
+  "n66002011003": "2",
+  "n66002017003": "2",
+  "n66002029003": "2",
+  "n66003006003": "2",
+  "n66003013003": "2",
+  "n66003022003": "2",
+  "n66013009004": "2",
+  "n42022050014": "1",
+  "n46012016005": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n42012003016": "cite:1",
+  "n40010027015": "cite:1",
+  "n45011008014": "cite:1",
+  "n41008018006": "cite:1",
+  "n41007033015": "cite:1",
+  "n40011015003": "cite:4",
+  "n40013009003": "cite:4",
+  "n40013043016": "cite:4",
+  "n41004009005": "cite:4",
+  "n41004023004": "cite:4",
+  "n42008008019": "cite:4",
+  "n42014035014": "cite:4",
+  "n40013015010": "cite:2",
+  "n44028027010": "cite:2",
+  "n44007051007": "cite:1",
+  "n40013015024": "cite:1",
+  "n59005004023": "cite:1",
+  "n42001044012": "cite:1",
+  "n44028027024": "cite:1",
+  "n42004021014": "cite:1",
+  "n42009044005": "cite:1",
+  "n66002007003": "cite:4",
+  "n66002011003": "cite:4",
+  "n66002017003": "cite:4",
+  "n66002029003": "cite:4",
+  "n66003006003": "cite:4",
+  "n66003013003": "cite:4",
+  "n66003022003": "cite:4",
+  "n66013009004": "cite:4",
+  "n42022050014": "cite:1",
+  "n46012016005": "gloss"
+ },
+ "multi_assignments": {
+  "n40013016010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 10,
+    "1": 2
+   },
+   "by": "multi"
+  },
+  "n44011022007": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n60003012007": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 3,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44007057007": {
+   "senses": [
+    "2",
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 6,
+    "2": 22,
+    "1": 4
+   },
+   "by": "multi-lemma"
+  },
+  "n46002009009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 2,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

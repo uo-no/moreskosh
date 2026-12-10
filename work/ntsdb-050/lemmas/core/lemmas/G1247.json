@@ -1,0 +1,508 @@
+{
+ "lemma": "διακονέω",
+ "lemmaId": "grc:G1247",
+ "strong": "G1247",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "世話をする・給仕する（食事・身の回りの）",
+   "label_en": "to serve / wait on (meals, personal needs)",
+   "label_es": "servir / atender (comidas, necesidades personales)",
+   "label_sv": "att tjäna / passa upp (måltider, personliga behov)",
+   "def": "食卓の給仕や身の回りの世話をする。ἡ Μάρθα διηκόνει、πυρετός ... διηκόνει αὐτοῖς、ἄγγελοι διηκόνουν αὐτῷ、γυναῖκες ἠκολούθουν καὶ διηκόνουν αὐτῷ、ὁ διακονῶν（ルカ22:26–27）、διακονεῖν τραπέζαις など。",
+   "def_en": "To wait at table and care for personal needs: ἡ Μάρθα διηκόνει, πυρετός ... διηκόνει αὐτοῖς, ἄγγελοι διηκόνουν αὐτῷ, γυναῖκες ἠκολούθουν καὶ διηκόνουν αὐτῷ, ὁ διακονῶν (LUK 22:26–27), διακονεῖν τραπέζαις, etc.",
+   "def_es": "Servir a la mesa y atender las necesidades personales: ἡ Μάρθα διηκόνει, πυρετός ... διηκόνει αὐτοῖς, ἄγγελοι διηκόνουν αὐτῷ, γυναῖκες ἠκολούθουν καὶ διηκόνουν αὐτῷ, ὁ διακονῶν (LUK 22:26–27), διακονεῖν τραπέζαις, etc.",
+   "def_sv": "Passa upp vid bordet och sköta personliga behov: ἡ Μάρθα διηκόνει, πυρετός ... διηκόνει αὐτοῖς, ἄγγελοι διηκόνουν αὐτῷ, γυναῖκες ἠκολούθουν καὶ διηκόνουν αὐτῷ, ὁ διακονῶν (LUK 22:26–27), διακονεῖν τραπέζαις osv."
+  },
+  {
+   "id": "2",
+   "label": "仕える・奉仕する",
+   "label_en": "to serve / minister",
+   "label_es": "servir / ministrar",
+   "label_sv": "att tjäna / betjäna",
+   "def": "人・キリスト・聖徒に対して仕え、務めを果たす。οὐκ ἦλθεν διακονηθῆναι ἀλλὰ διακονῆσαι（マタ20:28）、ἐμοί τις διακονῇ（ヨハ12:26）、διακονήσαντες τοῖς ἁγίοις、οἱ καλῶς διακονήσαντες（1テモ3:13）、χάρισμα ... διακονοῦντες など。",
+   "def_en": "To serve and carry out a service for people, Christ, or the saints: οὐκ ἦλθεν διακονηθῆναι ἀλλὰ διακονῆσαι (MAT 20:28), ἐμοί τις διακονῇ (JHN 12:26), διακονήσαντες τοῖς ἁγίοις, οἱ καλῶς διακονήσαντες (1TI 3:13), χάρισμα ... διακονοῦντες, etc.",
+   "def_es": "Servir y cumplir un servicio a personas, a Cristo o a los santos: οὐκ ἦλθεν διακονηθῆναι ἀλλὰ διακονῆσαι (MAT 20:28), ἐμοί τις διακονῇ (JHN 12:26), διακονήσαντες τοῖς ἁγίοις, οἱ καλῶς διακονήσαντες (1TI 3:13), χάρισμα ... διακονοῦντες, etc.",
+   "def_sv": "Tjäna och utföra en tjänst åt människor, Kristus eller de heliga: οὐκ ἦλθεν διακονηθῆναι ἀλλὰ διακονῆσαι (MAT 20:28), ἐμοί τις διακονῇ (JHN 12:26), διακονήσαντες τοῖς ἁγίοις, οἱ καλῶς διακονήσαντες (1TI 3:13), χάρισμα ... διακονοῦντες osv."
+  },
+  {
+   "id": "3",
+   "label": "取り扱う・取り次ぐ（援助金・手紙を）",
+   "label_en": "to administer / deliver (relief funds, a letter)",
+   "label_es": "administrar / entregar (fondos de ayuda, una carta)",
+   "label_sv": "att förvalta / överlämna (hjälpmedel, ett brev)",
+   "def": "（援助金・手紙を）取り扱う。援助金の収集と運搬、書簡の作成などを務めとして行う。τῇ χάριτι ταύτῃ τῇ διακονουμένῃ ὑφ᾽ ἡμῶν、ἐπιστολὴ Χριστοῦ διακονηθεῖσα ὑφ᾽ ἡμῶν、πορεύομαι εἰς Ἰερουσαλὴμ διακονῶν τοῖς ἁγίοις。",
+   "def_en": "To handle as a task the collecting and carrying of relief funds, the writing of a letter, and the like: τῇ χάριτι ταύτῃ τῇ διακονουμένῃ ὑφ᾽ ἡμῶν, ἐπιστολὴ Χριστοῦ διακονηθεῖσα ὑφ᾽ ἡμῶν, πορεύομαι εἰς Ἰερουσαλὴμ διακονῶν τοῖς ἁγίοις.",
+   "def_es": "Encargarse como tarea de recoger y llevar fondos de ayuda, de escribir una carta y semejantes: τῇ χάριτι ταύτῃ τῇ διακονουμένῃ ὑφ᾽ ἡμῶν, ἐπιστολὴ Χριστοῦ διακονηθεῖσα ὑφ᾽ ἡμῶν, πορεύομαι εἰς Ἰερουσαλὴμ διακονῶν τοῖς ἁγίοις.",
+   "def_sv": "Som uppdrag sköta insamling och framförande av understöd, skrivande av ett brev och liknande: τῇ χάριτι ταύτῃ τῇ διακονουμένῃ ὑφ᾽ ἡμῶν, ἐπιστολὴ Χριστοῦ διακονηθεῖσα ὑφ᾽ ἡμῶν, πορεύομαι εἰς Ἰερουσαλὴμ διακονῶν τοῖς ἁγίοις."
+  }
+ ],
+ "idioms": [],
+ "assignments": {},
+ "unresolved": [],
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n60001012008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n54003010007": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n54003013004": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n55001018017": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n44019022008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n42022026019": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n42022027008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n42022027020": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "NONE"
+  },
+  "n60004010008": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n58006010023": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n60004011009": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n43012026004": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n43012026021": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n44006002019": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n58006010019": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n45015025006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n42004039014": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n40008015014": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n41001031014": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n40004011011": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n41001013020": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n47003003006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n47008019017": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n47008020012": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n42008003013": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n40025044024": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n40027055016": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n41015041010": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 7,
+    "1": 9,
+    "3": 4
+   },
+   "by": "multi-div",
+   "division": 6
+  },
+  "n43012002009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n42010040022": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n42012037021": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n42017008010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40020028010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n41010045011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n57001013011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40020028008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n41010045009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 4
+  }
+ }
+}

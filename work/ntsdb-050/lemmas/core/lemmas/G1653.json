@@ -1,0 +1,513 @@
+{
+ "lemma": "ἐλεάω",
+ "lemmaId": "grc:G1653",
+ "strong": "G1653",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "あわれむ",
+   "label_en": "to have mercy",
+   "label_es": "tener misericordia",
+   "label_sv": "att förbarma sig",
+   "def": "あわれむ。人・神が、苦しむ人にあわれみをかける、情けをかける。",
+   "def_en": "A person or God shows mercy and compassion to one who suffers.",
+   "def_es": "Una persona o Dios muestra misericordia y compasión a quien sufre.",
+   "def_sv": "En människa eller Gud visar barmhärtighet och medkänsla mot den som lider."
+  },
+  {
+   "id": "2",
+   "label": "あわれみを受ける",
+   "label_en": "to receive mercy",
+   "label_es": "recibir misericordia",
+   "label_sv": "att få barmhärtighet",
+   "def": "あわれみを受ける。あわれみを向けられる、あわれまれた者となる（受動）。",
+   "def_en": "To be shown mercy; to become one who has received mercy (passive).",
+   "def_es": "Ser objeto de misericordia; llegar a ser quien ha recibido misericordia (pasivo).",
+   "def_sv": "Bli föremål för barmhärtighet; bli en som fått barmhärtighet (passiv)."
+  },
+  {
+   "id": "3",
+   "label": "『あわれんでください』（懇願）",
+   "label_en": "\"Have mercy\" (plea)",
+   "label_es": "«Ten misericordia» (súplica)",
+   "label_sv": "»Förbarma dig» (bön)",
+   "def": "『あわれんでください』。Κύριε ἐλέησον のように、助けを求める叫びの命令形。",
+   "def_en": "An imperative cry asking for help, as in Κύριε ἐλέησον.",
+   "def_es": "Un grito imperativo para pedir ayuda, como en Κύριε ἐλέησον.",
+   "def_sv": "Ett imperativt rop om hjälp, som i Κύριε ἐλέησον."
+  }
+ ],
+ "idioms": [
+  {
+   "form": "Κύριε, ἐλέησον",
+   "gloss": "主よ、あわれんでください（懇願の叫び）",
+   "refs": [
+    "MAT 9:27",
+    "MAT 15:22",
+    "MAT 17:15",
+    "MAT 20:30",
+    "MAT 20:31",
+    "MRK 10:47",
+    "MRK 10:48",
+    "LUK 17:13",
+    "LUK 18:38",
+    "LUK 18:39"
+   ]
+  }
+ ],
+ "assignments": {},
+ "unresolved": [],
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n40005007006": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n45011031013": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40009027013": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40015022012": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40017015004": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40020030016": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40020031014": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n41010047015": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n41010048014": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n42016024007": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n42017013008": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n42018038007": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n42018039015": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n45009015005": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n45011032012": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n65001022004": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n65001023009": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40018033005": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n40018033012": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n41005019025": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n50002027009": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n45009015008": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n45009018005": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n45011030010": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n54001013010": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n54001016004": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n45009016011": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n45012008016": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46007025013": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n47004001008": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n60002010011": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n60002010014": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "2": 9,
+    "3": 11,
+    "1": 12
+   },
+   "by": "multi-div",
+   "division": 4
+  }
+ }
+}

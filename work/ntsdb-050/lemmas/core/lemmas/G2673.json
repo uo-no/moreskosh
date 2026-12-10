@@ -1,0 +1,384 @@
+{
+ "lemma": "καταργέω",
+ "lemmaId": "grc:G2673",
+ "strong": "G2673",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "無効にする・廃する",
+   "label_en": "to nullify / abolish",
+   "label_es": "anular / abolir",
+   "label_sv": "att upphäva / avskaffa",
+   "def": "律法・約束・信仰・つまずきなどを無効にする、廃する。",
+   "def_en": "To nullify or abolish the law, a promise, faith, a stumbling block, and the like.",
+   "def_es": "Anular o abolir la ley, una promesa, la fe, un tropiezo y semejantes.",
+   "def_sv": "Upphäva eller avskaffa lagen, ett löfte, tron, en stötesten och liknande."
+  },
+  {
+   "id": "2",
+   "label": "滅ぼす・無力にする",
+   "label_en": "to destroy / render powerless",
+   "label_es": "destruir / dejar sin poder",
+   "label_sv": "att förgöra / göra maktlös",
+   "def": "滅ぼす。力・敵・死・罪のからだ・支配者を無力にする、滅ぼす。",
+   "def_en": "To make powerless or destroy power, an enemy, death, the body of sin, rulers.",
+   "def_es": "Dejar sin poder o destruir un poder, un enemigo, la muerte, el cuerpo de pecado, los gobernantes.",
+   "def_sv": "Göra maktlös eller förgöra en makt, en fiende, döden, syndens kropp, härskare."
+  },
+  {
+   "id": "3",
+   "label": "廃れる・過ぎ去る",
+   "label_en": "to pass away / cease",
+   "label_es": "pasar / cesar",
+   "label_sv": "att upphöra / försvinna",
+   "def": "預言・知識・部分的なもの・古い栄光などが廃れる、過ぎ去る。",
+   "def_en": "Prophecy, knowledge, what is partial, an old glory, and the like pass away or cease.",
+   "def_es": "La profecía, el conocimiento, lo parcial, una gloria antigua y semejantes pasan o cesan.",
+   "def_sv": "Profetia, kunskap, det ofullkomliga, en gammal härlighet och liknande upphör eller försvinner."
+  },
+  {
+   "id": "4",
+   "label": "関係を断たれる・解かれる",
+   "label_en": "to be severed / released from",
+   "label_es": "ser separado / liberado de",
+   "label_sv": "att bli skild / lösgjord från",
+   "def": "関係を断たれる。律法・キリストとのつながりから解かれる、断たれる。",
+   "def_en": "To be released or cut off from the law or from connection with Christ.",
+   "def_es": "Ser liberado o cortado de la ley o de la conexión con Cristo.",
+   "def_sv": "Bli lösgjord eller avskuren från lagen eller från sambandet med Kristus."
+  },
+  {
+   "id": "5",
+   "label": "役立たずにする",
+   "label_en": "to make useless",
+   "label_es": "hacer inútil",
+   "label_sv": "att göra oduglig",
+   "def": "役立たずにする。土地をふさいで無駄にする。",
+   "def_en": "To make a piece of land useless by taking up its space.",
+   "def_es": "Inutilizar un terreno ocupando su espacio.",
+   "def_sv": "Göra ett stycke mark oanvändbart genom att ta upp dess utrymme."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n45004014011": "1",
+  "n45007002015": "4",
+  "n45007006003": "4",
+  "n48005004001": "4",
+  "n48005011012": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n45004014011": "cite:1",
+  "n45007002015": "cite:2",
+  "n45007006003": "cite:2",
+  "n48005004001": "cite:1",
+  "n48005011012": "cite:1"
+ },
+ "multi_assignments": {
+  "n45006006010": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 4,
+    "4": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n46013008014": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 4,
+    "4": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n46013010009": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 4,
+    "4": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n46013011016": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 4,
+    "4": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n46015026003": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 4,
+    "4": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n47003007032": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 4,
+    "4": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n47003013022": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 4,
+    "4": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n55001010012": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 4,
+    "4": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n42013007027": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "counts": {
+    "5": 1,
+    "1": 4,
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n45003003014": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "counts": {
+    "5": 1,
+    "1": 4,
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n45003031003": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "counts": {
+    "5": 1,
+    "1": 4,
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n48003017021": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "counts": {
+    "5": 1,
+    "1": 4,
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46006013017": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "counts": {
+    "5": 1,
+    "1": 4,
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n53002008017": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "counts": {
+    "5": 1,
+    "1": 4,
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n58002014019": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "counts": {
+    "5": 1,
+    "1": 4,
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n49002015007": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "counts": {
+    "5": 1,
+    "1": 4,
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46002006020": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "counts": {
+    "5": 1,
+    "1": 4,
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46013008008": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "counts": {
+    "5": 1,
+    "1": 4,
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47003011004": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "counts": {
+    "5": 1,
+    "1": 4,
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47003014026": {
+   "senses": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "counts": {
+    "5": 1,
+    "1": 4,
+    "2": 4,
+    "3": 3
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46001028018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n46015024013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

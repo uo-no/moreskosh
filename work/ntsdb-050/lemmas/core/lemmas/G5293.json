@@ -1,0 +1,306 @@
+{
+ "lemma": "ὑποτάσσω",
+ "lemmaId": "grc:G5293",
+ "strong": "G5293",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "従う・服する（自ら）",
+   "label_en": "to submit / be subject (voluntarily)",
+   "label_es": "someterse / estar sujeto (voluntariamente)",
+   "label_sv": "att underordna sig / vara underställd (frivilligt)",
+   "def": "秩序や権威に対して自ら従う、あるいは従うよう求められる。γυναῖκες ὑποτασσόμεναι、δούλους ὑποτάσσεσθαι、ὑποτάγητε πάσῃ ἀνθρωπίνῃ κτίσει、ἐξουσίαις ὑποτασσέσθω、ὑποτάγητε τῷ θεῷ、νόμῳ τοῦ θεοῦ οὐχ ὑποτάσσεται など。",
+   "def_en": "To submit oneself to an order or authority, or to be asked to do so: γυναῖκες ὑποτασσόμεναι, δούλους ὑποτάσσεσθαι, ὑποτάγητε πάσῃ ἀνθρωπίνῃ κτίσει, ἐξουσίαις ὑποτασσέσθω, ὑποτάγητε τῷ θεῷ, νόμῳ τοῦ θεοῦ οὐχ ὑποτάσσεται, etc.",
+   "def_es": "Someterse a un orden o autoridad, o que se pida hacerlo: γυναῖκες ὑποτασσόμεναι, δούλους ὑποτάσσεσθαι, ὑποτάγητε πάσῃ ἀνθρωπίνῃ κτίσει, ἐξουσίαις ὑποτασσέσθω, ὑποτάγητε τῷ θεῷ, νόμῳ τοῦ θεοῦ οὐχ ὑποτάσσεται, etc.",
+   "def_sv": "Underordna sig en ordning eller auktoritet, eller bli ombedd att göra det: γυναῖκες ὑποτασσόμεναι, δούλους ὑποτάσσεσθαι, ὑποτάγητε πάσῃ ἀνθρωπίνῃ κτίσει, ἐξουσίαις ὑποτασσέσθω, ὑποτάγητε τῷ θεῷ, νόμῳ τοῦ θεοῦ οὐχ ὑποτάσσεται osv."
+  },
+  {
+   "id": "2",
+   "label": "服させる・従わせる（他動）",
+   "label_en": "to subject / bring into subjection (transitive)",
+   "label_es": "sujetar / someter (transitivo)",
+   "label_sv": "att underordna / lägga under (transitivt)",
+   "def": "服させる。主語が、対象をあるものの下に従わせる。πάντα ὑπέταξεν ὑπὸ τοὺς πόδας αὐτοῦ、ὁ ὑποτάξας、ὑποτάξαι τὰ πάντα。",
+   "def_en": "The subject brings an object under another: πάντα ὑπέταξεν ὑπὸ τοὺς πόδας αὐτοῦ, ὁ ὑποτάξας, ὑποτάξαι τὰ πάντα.",
+   "def_es": "El sujeto pone un objeto bajo otro: πάντα ὑπέταξεν ὑπὸ τοὺς πόδας αὐτοῦ, ὁ ὑποτάξας, ὑποτάξαι τὰ πάντα.",
+   "def_sv": "Subjektet lägger ett objekt under ett annat: πάντα ὑπέταξεν ὑπὸ τοὺς πόδας αὐτοῦ, ὁ ὑποτάξας, ὑποτάξαι τὰ πάντα."
+  },
+  {
+   "id": "3",
+   "label": "服している・従わされている（受動）",
+   "label_en": "to be subject / be subjected (passive)",
+   "label_es": "estar sujeto / ser sometido (pasivo)",
+   "label_sv": "att vara underordnad / bli underlagd (passiv)",
+   "def": "服している。万物・霊・天使・被造物などが、すでに従わされている状態。πάντα ὑποτέτακται、τὰ δαιμόνια ὑποτάσσεται ἡμῖν、ὑποταγέντων αὐτῷ ἀγγέλων、ἡ κτίσις ὑπετάγη。",
+   "def_en": "A state in which all things, spirits, angels, creation, and the like have already been made subject: πάντα ὑποτέτακται, τὰ δαιμόνια ὑποτάσσεται ἡμῖν, ὑποταγέντων αὐτῷ ἀγγέλων, ἡ κτίσις ὑπετάγη.",
+   "def_es": "Un estado en que todas las cosas, espíritus, ángeles, la creación y semejantes ya han sido sometidos: πάντα ὑποτέτακται, τὰ δαιμόνια ὑποτάσσεται ἡμῖν, ὑποταγέντων αὐτῷ ἀγγέλων, ἡ κτίσις ὑπετάγη.",
+   "def_sv": "Ett tillstånd där alla ting, andar, änglar, skapelsen och liknande redan har blivit underlagda: πάντα ὑποτέτακται, τὰ δαιμόνια ὑποτάσσεται ἡμῖν, ὑποταγέντων αὐτῷ ἀγγέλων, ἡ κτίσις ὑπετάγη."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n45008007015": "1",
+  "n59004007001": "1",
+  "n46016016004": "1",
+  "n51003018003": "1",
+  "n49005021001": "1",
+  "n49005024005": "1",
+  "n58012009015": "1",
+  "n56002009004": "1",
+  "n56003001005": "1",
+  "n42002051011": "1",
+  "n56002005005": "1",
+  "n46014032005": "1",
+  "n46014034013": "1",
+  "n60002013001": "1",
+  "n60002018003": "1",
+  "n60003001003": "1",
+  "n60003005014": "1",
+  "n60005005003": "1",
+  "n45010003017": "1",
+  "n45013001005": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n45008007015": "cite:1",
+  "n59004007001": "cite:1",
+  "n46016016004": "cite:1",
+  "n51003018003": "cite:1",
+  "n49005021001": "cite:1",
+  "n49005024005": "cite:1",
+  "n58012009015": "cite:2",
+  "n56002009004": "cite:2",
+  "n56003001005": "cite:2",
+  "n42002051011": "cite:1",
+  "n56002005005": "cite:1",
+  "n46014032005": "ln-sense",
+  "n46014034013": "ln-sense",
+  "n60002013001": "ln-sense",
+  "n60002018003": "ln-sense",
+  "n60003001003": "ln-sense",
+  "n60003005014": "ln-sense",
+  "n60005005003": "ln-sense",
+  "n45010003017": "ln-sense",
+  "n45013001005": "ln-sense"
+ },
+ "multi_assignments": {
+  "n46015027013": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n58002005004": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n46015028011": {
+   "senses": [
+    "3",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 2
+  },
+  "n45008020006": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n49001022003": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n58002008024": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n45008020012": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n45013005003": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "3": 2,
+    "2": 2,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42010017013": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 5,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n42010020010": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 5,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n46015027003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n46015027018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n58002008002": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n46015028003": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n46015028013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n60003022009": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n58002008010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n50003021021": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln-sense",
+   "division": null,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

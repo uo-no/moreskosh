@@ -1,0 +1,165 @@
+{
+ "lemma": "θυγάτηρ",
+ "lemmaId": "grc:G2364",
+ "strong": "G2364",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "娘",
+   "label_en": "daughter",
+   "label_es": "hija",
+   "label_sv": "dotter",
+   "def": "実の娘、女の子。",
+   "def_en": "One's own daughter, a girl.",
+   "def_es": "La propia hija, una niña.",
+   "def_sv": "Den egna dottern, en flicka."
+  },
+  {
+   "id": "2",
+   "label": "娘よ（呼びかけ）",
+   "label_en": "\"Daughter!\" (address)",
+   "label_es": "«¡Hija!» (vocativo)",
+   "label_sv": "»Dotter!» (tilltal)",
+   "def": "娘よ。「娘よ」と呼びかける。",
+   "def_en": "A call of address: \"daughter!\"",
+   "def_es": "Una llamada de vocativo: «¡hija!»",
+   "def_sv": "Ett tilltalsrop: ”dotter!”"
+  },
+  {
+   "id": "3",
+   "label": "子・子孫（比喩）",
+   "label_en": "child / descendant (figurative)",
+   "label_es": "hijo / descendiente (figurado)",
+   "label_sv": "barn / ättling (bildligt)",
+   "def": "神の子ら、またアロン・アブラハムの子孫を指す「娘」。",
+   "def_en": "\"Daughters\" as children of God, or as descendants of Aaron or Abraham.",
+   "def_es": "Las «hijas» como hijos de Dios, o como descendientes de Aarón o de Abraham.",
+   "def_sv": "”Döttrar” som Guds barn, eller som ättlingar till Aron eller Abraham."
+  },
+  {
+   "id": "4",
+   "label": "シオンの娘",
+   "label_en": "daughter of Zion",
+   "label_es": "hija de Sión",
+   "label_sv": "Sions dotter",
+   "def": "都・民の擬人化としての「シオンの娘」。",
+   "def_en": "\"The daughter of Zion\", a personification of a city or people.",
+   "def_es": "«La hija de Sión», personificación de una ciudad o pueblo.",
+   "def_sv": "”Sions dotter”, en personifiering av en stad eller ett folk."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40009018014": "1",
+  "n40014006008": "1",
+  "n40015022018": "1",
+  "n40015028020": "1",
+  "n41005035011": "1",
+  "n42002036005": "1",
+  "n42008042002": "1",
+  "n42008049013": "1",
+  "n42012053013": "1",
+  "n44007021007": "1",
+  "n40010035010": "1",
+  "n40010037017": "1",
+  "n42012053011": "1",
+  "n41005034005": "2",
+  "n42008048005": "2",
+  "n41006022004": "1",
+  "n41007026018": "1",
+  "n41007029012": "1",
+  "n58011024008": "1",
+  "n42001005021": "3",
+  "n42013016003": "3",
+  "n44002017025": "1",
+  "n44021009004": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40009018014": "cite:3",
+  "n40014006008": "cite:3",
+  "n40015022018": "cite:3",
+  "n40015028020": "cite:3",
+  "n41005035011": "cite:3",
+  "n42002036005": "cite:3",
+  "n42008042002": "cite:3",
+  "n42008049013": "cite:3",
+  "n42012053013": "cite:3",
+  "n44007021007": "cite:3",
+  "n40010035010": "gloss",
+  "n40010037017": "gloss",
+  "n42012053011": "gloss",
+  "n41005034005": "cite:2",
+  "n42008048005": "cite:2",
+  "n41006022004": "cite:1",
+  "n41007026018": "cite:1",
+  "n41007029012": "cite:1",
+  "n58011024008": "cite:1",
+  "n42001005021": "cite:1",
+  "n42013016003": "cite:1",
+  "n44002017025": "cite:1",
+  "n44021009004": "ln"
+ },
+ "multi_assignments": {
+  "n40021005003": {
+   "senses": [
+    "4",
+    "2"
+   ],
+   "counts": {
+    "4": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 13
+  },
+  "n42023028008": {
+   "senses": [
+    "4",
+    "2"
+   ],
+   "counts": {
+    "4": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 13
+  },
+  "n43012015003": {
+   "senses": [
+    "4",
+    "2"
+   ],
+   "counts": {
+    "4": 2,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 13
+  },
+  "n40009022010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 4,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n47006018013": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "ln",
+   "division": 4,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
+}

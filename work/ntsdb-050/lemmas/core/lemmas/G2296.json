@@ -1,0 +1,325 @@
+{
+ "lemma": "θαυμάζω",
+ "lemmaId": "grc:G2296",
+ "strong": "G2296",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "驚く・驚嘆する",
+   "label_en": "to be amazed / marvel",
+   "label_es": "asombrarse / maravillarse",
+   "label_sv": "att förundras / häpna",
+   "def": "驚く。目にしたこと・聞いたことに驚き、感嘆する。群衆・弟子たち・イエスなどが驚く典型的な用法。",
+   "def_en": "To be astonished and filled with wonder at what one has seen or heard. The most typical use, where crowds, disciples, or Jesus marvel.",
+   "def_es": "Quedar asombrado y lleno de admiración ante lo que se ha visto u oído. El uso más típico, donde las multitudes, los discípulos o Jesús se maravillan.",
+   "def_sv": "Bli häpen och full av förundran över det man har sett eller hört. Det mest typiska bruket, där folkskaror, lärjungar eller Jesus förundras."
+  },
+  {
+   "id": "2",
+   "label": "感嘆する・称賛する",
+   "label_en": "to admire / praise",
+   "label_es": "admirar / elogiar",
+   "label_sv": "att beundra / prisa",
+   "def": "感嘆する。人や力あるものに感嘆して、敬服・賛美の念を抱く。驚きの対象に向けた、称賛の色合いを持つ用法。",
+   "def_en": "To feel admiration and praise toward a person or something powerful; a use with a note of commendation toward the object of wonder.",
+   "def_es": "Sentir admiración y alabanza hacia una persona o algo poderoso; uso con un matiz de elogio hacia el objeto del asombro.",
+   "def_sv": "Känna beundran och lovprisning inför en person eller något mäktigt; användning med en ton av erkännande mot föremålet för förundran."
+  },
+  {
+   "id": "3",
+   "label": "意外に思う・不審に思う",
+   "label_en": "to be surprised / find strange",
+   "label_es": "sorprenderse / extrañarse",
+   "label_sv": "att bli förvånad / finna märkligt",
+   "def": "意外に思う。予想と違うことに驚き、いぶかる。「驚くな」と戒めたり、「驚いている」と非難したりする用法。",
+   "def_en": "To be surprised and puzzled at something unexpected; used where one is told \"do not be surprised\", or is reproached for being surprised.",
+   "def_es": "Sorprenderse y quedar perplejo ante algo inesperado; se usa donde se dice «no os asombréis», o se reprocha el asombro.",
+   "def_sv": "Bli förvånad och förbryllad över något oväntat; används där det sägs ”häpna inte”, eller där man klandras för att man häpnar."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n42007009006": "1",
+  "n40008010005": "1",
+  "n42002018005": "1",
+  "n41006006002": "3",
+  "n41005020016": "1",
+  "n40008027004": "1",
+  "n40021020005": "1",
+  "n42008025010": "1",
+  "n42011038005": "3",
+  "n41015044004": "3",
+  "n66017007008": "1",
+  "n66017006019": "1",
+  "n66013003019": "2",
+  "n44002007004": "1",
+  "n43003007002": "3",
+  "n43004027009": "3",
+  "n48001006001": "3",
+  "n42001063011": "1",
+  "n42002033009": "1",
+  "n44013041005": "1",
+  "n43007021011": "3",
+  "n43005020022": "1",
+  "n44003012012": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n42007009006": "cite:1",
+  "n40008010005": "cite:1",
+  "n42002018005": "cite:1",
+  "n41006006002": "cite:1",
+  "n41005020016": "cite:1",
+  "n40008027004": "cite:1",
+  "n40021020005": "cite:1",
+  "n42008025010": "cite:1",
+  "n42011038005": "cite:1",
+  "n41015044004": "cite:1",
+  "n66017007008": "cite:1",
+  "n66017006019": "cite:1",
+  "n66013003019": "cite:1",
+  "n44002007004": "cite:1",
+  "n43003007002": "cite:2",
+  "n43004027009": "cite:2",
+  "n48001006001": "cite:2",
+  "n42001063011": "cite:1",
+  "n42002033009": "cite:1",
+  "n44013041005": "gloss",
+  "n43007021011": "cite:1",
+  "n43005020022": "cite:1",
+  "n44003012012": "cite:1"
+ },
+ "multi_assignments": {
+  "n53001010009": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 15,
+    "3": 7,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42004022006": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n40022022003": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n40015031004": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n40009033009": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n40027014010": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n41015005008": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n42011014015": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n62003013002": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 15,
+    "3": 7,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42001021009": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n66017008020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44004013017": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n43007015001": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 3,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n42009043011": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n42020026011": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n42024041009": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 3
+   },
+   "by": "multi"
+  },
+  "n65001016016": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 15,
+    "3": 7,
+    "2": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n42024012019": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43005028002": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n44007031005": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  }
+ }
+}

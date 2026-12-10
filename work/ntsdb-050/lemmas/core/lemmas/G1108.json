@@ -1,0 +1,425 @@
+{
+ "lemma": "γνῶσις",
+ "lemmaId": "grc:G1108",
+ "strong": "G1108",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "神・キリストについての知識",
+   "label_en": "knowledge of God / Christ",
+   "label_es": "conocimiento de Dios / de Cristo",
+   "label_sv": "kunskap om Gud / Kristus",
+   "def": "神・キリスト・救いについての知識、またその知識を得ること。",
+   "def_en": "Knowledge about God, Christ, and salvation; also the knowing of that knowledge.",
+   "def_es": "Conocimiento acerca de Dios, de Cristo y de la salvación; también el hecho de conocer ese conocimiento.",
+   "def_sv": "Kunskap om Gud, Kristus och frälsningen; också själva att känna den kunskapen."
+  },
+  {
+   "id": "2",
+   "label": "賜物・徳目としての知識",
+   "label_en": "knowledge as a gift / virtue",
+   "label_es": "conocimiento como don / virtud",
+   "label_sv": "kunskap som gåva / dygd",
+   "def": "賜物・徳目としての知識。信徒がもつ知識、御霊の賜物としての知識、徳目の一つとしての知識。",
+   "def_en": "Knowledge held by believers, knowledge as a gift of the Spirit, knowledge as one of the virtues.",
+   "def_es": "Conocimiento que tienen los creyentes, conocimiento como don del Espíritu, conocimiento como una de las virtudes.",
+   "def_sv": "Kunskap som de troende har, kunskap som Andens gåva, kunskap som en av dygderna."
+  },
+  {
+   "id": "3",
+   "label": "偽りの知識",
+   "label_en": "false knowledge",
+   "label_es": "falso conocimiento",
+   "label_sv": "falsk kunskap",
+   "def": "偽りの知識。「偽って知識と呼ばれるもの」。",
+   "def_en": "\"What is falsely called knowledge.\"",
+   "def_es": "«Lo que falsamente se llama conocimiento».",
+   "def_sv": "”Det som med orätt kallas kunskap”."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n42001077003": "1",
+  "n45011033007": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n42001077003": "cite:1",
+  "n45011033007": "cite:1"
+ },
+ "multi_assignments": {
+  "n50003008012": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1"
+  },
+  "n60003007006": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "by": "multi-inventory",
+   "class": "A1",
+   "attested": "1",
+   "thin": "1"
+  },
+  "n42011052010": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n51002003010": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n49003019006": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n47004006019": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n47010005007": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n47002014016": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46012008013": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n45015014018": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n45002020009": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46001005012": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46008011008": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46014006022": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n47006006004": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n47008007010": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n47011006010": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n61001006004": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46008001008": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46008010008": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46013002013": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n61001005020": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46008001011": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46008007006": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46013008013": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n54006020014": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n61003018006": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 7,
+    "2": 17,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 4
+  }
+ }
+}

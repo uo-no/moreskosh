@@ -1,0 +1,179 @@
+{
+ "lemma": "ἱερεύς",
+ "lemmaId": "grc:G2409",
+ "strong": "G2409",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "祭司",
+   "label_en": "priest",
+   "label_es": "sacerdote",
+   "label_sv": "präst",
+   "def": "祭司。神殿で神に仕えいけにえをささげる者。レビ系の祭司、また異教の祭司。",
+   "def_en": "One who serves God in the temple and offers sacrifices: Levitical priests, and also pagan priests.",
+   "def_es": "Quien sirve a Dios en el templo y ofrece sacrificios: sacerdotes levíticos, y también sacerdotes paganos.",
+   "def_sv": "Den som tjänar Gud i templet och frambär offer: levitiska präster, och även hednapräster."
+  },
+  {
+   "id": "2",
+   "label": "メルキゼデクにならう祭司（キリスト）",
+   "label_en": "priest after the order of Melchizedek (Christ)",
+   "label_es": "sacerdote según el orden de Melquisedec (Cristo)",
+   "label_sv": "präst av Melkisedeks ordning (Kristus)",
+   "def": "メルキゼデクにならう祭司。メルキゼデクとその系統の永遠の祭司、すなわちキリストの祭司職。",
+   "def_en": "The eternal priest after Melchizedek and his line, that is, the priesthood of Christ.",
+   "def_es": "El sacerdote eterno según Melquisedec y su linaje, es decir, el sacerdocio de Cristo.",
+   "def_sv": "Den eviga prästen efter Melkisedek och hans släkte, dvs. Kristi prästämbete."
+  },
+  {
+   "id": "3",
+   "label": "神に仕える祭司（信徒）",
+   "label_en": "priest serving God (believers)",
+   "label_es": "sacerdote que sirve a Dios (los creyentes)",
+   "label_sv": "präst som tjänar Gud (de troende)",
+   "def": "神に仕える祭司。神の民・信徒が神の祭司となること。",
+   "def_en": "God's people and believers becoming priests to God.",
+   "def_es": "El pueblo de Dios y los creyentes que llegan a ser sacerdotes para Dios.",
+   "def_sv": "Guds folk och de troende som blir präster åt Gud."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40008004014": "1",
+  "n41001044013": "1",
+  "n42005014012": "1",
+  "n40012004027": "1",
+  "n42017014009": "1",
+  "n40012005011": "1",
+  "n44004001010": "1",
+  "n58007020013": "1",
+  "n58007023007": "1",
+  "n58009006014": "1",
+  "n66001006005": "3",
+  "n42006004028": "1",
+  "n41002026024": "1",
+  "n43001019014": "1",
+  "n58005006007": "2",
+  "n58007003018": "2",
+  "n58007017005": "2",
+  "n58007021016": "2",
+  "n42001005009": "1",
+  "n42010031004": "1",
+  "n44006007020": "1",
+  "n58007014014": "1",
+  "n58007011025": "2",
+  "n58010021002": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40008004014": "cite:2",
+  "n41001044013": "cite:2",
+  "n42005014012": "cite:2",
+  "n40012004027": "gloss",
+  "n42017014009": "gloss",
+  "n40012005011": "gloss",
+  "n44004001010": "gloss",
+  "n58007020013": "gloss",
+  "n58007023007": "gloss",
+  "n58009006014": "gloss",
+  "n66001006005": "cite:1",
+  "n42006004028": "gloss",
+  "n41002026024": "cite:1",
+  "n43001019014": "cite:1",
+  "n58005006007": "cite:1",
+  "n58007003018": "cite:1",
+  "n58007017005": "cite:1",
+  "n58007021016": "cite:1",
+  "n42001005009": "cite:1",
+  "n42010031004": "cite:1",
+  "n44006007020": "gloss",
+  "n58007014014": "gloss",
+  "n58007011025": "cite:1",
+  "n58010021002": "cite:1"
+ },
+ "multi_assignments": {
+  "n58010011004": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n58007015012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44014013003": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n58007001007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 2
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66020006022": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 4,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n66005010009": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 4,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n58008004010": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 4,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

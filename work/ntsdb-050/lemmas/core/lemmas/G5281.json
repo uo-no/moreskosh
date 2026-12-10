@@ -1,0 +1,220 @@
+{
+ "lemma": "ὑπομονή",
+ "lemmaId": "grc:G5281",
+ "strong": "G5281",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "耐え忍ぶこと（苦難の中の忍耐）",
+   "label_en": "endurance (perseverance in suffering)",
+   "label_es": "aguante (perseverancia en el sufrimiento)",
+   "label_sv": "uthållighet (att härda ut i lidande)",
+   "def": "耐え忍ぶこと。苦難・迫害・試練の下で踏みとどまること、耐え抜くこと。",
+   "def_en": "Standing firm and enduring through suffering, persecution, and trial.",
+   "def_es": "Mantenerse firme y soportar en medio del sufrimiento, la persecución y la prueba.",
+   "def_sv": "Hålla stånd och härda ut genom lidande, förföljelse och prövning."
+  },
+  {
+   "id": "2",
+   "label": "粘り強さ・辛抱強さ（徳目）",
+   "label_en": "steadfastness / patience (virtue)",
+   "label_es": "constancia / paciencia (virtud)",
+   "label_sv": "ståndaktighet / tålamod (dygd)",
+   "def": "粘り強さ。善を行い続ける持続、また信仰の徳目として並べられる辛抱強さ。",
+   "def_en": "Persistence in continuing to do good, and patience listed as a virtue of faith.",
+   "def_es": "Perseverancia en seguir haciendo el bien, y paciencia enumerada como virtud de la fe.",
+   "def_sv": "Uthållighet i att fortsätta göra gott, och tålamod som uppräknas som trons dygd."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n66001009014": "1",
+  "n42021019003": "1",
+  "n47006004010": "1",
+  "n45002007004": "2",
+  "n59005011006": "1",
+  "n59001003009": "1",
+  "n45005003014": "1",
+  "n45005004003": "1",
+  "n59001004003": "1",
+  "n66013010020": "1",
+  "n66014012003": "1",
+  "n45008025008": "1",
+  "n58012001018": "1",
+  "n58010036001": "1",
+  "n45015004012": "1",
+  "n45015005005": "1",
+  "n66002002010": "1",
+  "n66002003002": "1",
+  "n66003010006": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n66001009014": "cite:1",
+  "n42021019003": "cite:1",
+  "n47006004010": "cite:1",
+  "n45002007004": "cite:1",
+  "n59005011006": "gloss",
+  "n59001003009": "gloss",
+  "n45005003014": "cite:1",
+  "n45005004003": "cite:2",
+  "n59001004003": "cite:2",
+  "n66013010020": "cite:2",
+  "n66014012003": "cite:2",
+  "n45008025008": "cite:1",
+  "n58012001018": "cite:1",
+  "n58010036001": "cite:1",
+  "n45015004012": "gloss",
+  "n45015005005": "gloss",
+  "n66002002010": "cite:2",
+  "n66002003002": "cite:1",
+  "n66003010006": "cite:1"
+ },
+ "multi_assignments": {
+  "n47001006019": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 15,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n47012012011": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 15,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n61001006016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 15,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n52001003014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 15,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n53001004014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 15,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n53003005016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 15,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n61001006012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 15,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n42008015022": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n55003010018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n56002002012": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n54006011014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "gloss",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n51001011013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n66002019016": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:2",
+   "division": 3,
+   "current": "2",
+   "by": "multi-conflict"
+  }
+ }
+}

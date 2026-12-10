@@ -1,0 +1,271 @@
+{
+ "lemma": "ἐχθρός",
+ "lemmaId": "grc:G2190",
+ "strong": "G2190",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "敵",
+   "label_en": "enemy",
+   "label_es": "enemigo",
+   "label_sv": "fiende",
+   "def": "敵対する者、憎む相手、迫害者。",
+   "def_en": "One who is hostile, a person one hates, a persecutor.",
+   "def_es": "Quien es hostil, una persona a la que se odia, un perseguidor.",
+   "def_sv": "Den som är fientlig, en människa man hatar, en förföljare."
+  },
+  {
+   "id": "2",
+   "label": "神に敵対する者",
+   "label_en": "one hostile to God",
+   "label_es": "enemigo de Dios",
+   "label_sv": "Guds fiende",
+   "def": "神に敵対する者。神・十字架・福音に敵対している者、神との敵対関係にある者。",
+   "def_en": "One who is hostile to God, the cross, or the gospel; one in a relationship of enmity with God.",
+   "def_es": "Quien es hostil a Dios, a la cruz o al evangelio; quien está en relación de enemistad con Dios.",
+   "def_sv": "Den som är fientlig mot Gud, korset eller evangeliet; den som står i ett fiendskapsförhållande till Gud."
+  },
+  {
+   "id": "3",
+   "label": "悪の勢力としての敵（悪魔・死）",
+   "label_en": "enemy as an evil power (devil / death)",
+   "label_es": "enemigo como poder maligno (diablo / muerte)",
+   "label_sv": "fiende som ond makt (djävulen / döden)",
+   "def": "悪の勢力としての敵。悪魔・死など、神の民に敵対する悪の勢力。",
+   "def_en": "An evil power hostile to God's people, such as the devil or death.",
+   "def_es": "Un poder maligno hostil al pueblo de Dios, como el diablo o la muerte.",
+   "def_sv": "En ond makt som är fientlig mot Guds folk, som djävulen eller döden."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40005043011": "1",
+  "n53003015004": "1",
+  "n66011005016": "1",
+  "n45011028005": "2",
+  "n45005010003": "2",
+  "n45012020005": "1",
+  "n48004016002": "1",
+  "n59004004021": "2",
+  "n40013039003": "3",
+  "n40013028005": "1",
+  "n42001071003": "1",
+  "n42001074004": "1",
+  "n42010019018": "3",
+  "n44013010011": "1",
+  "n51001021007": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40005043011": "cite:1",
+  "n53003015004": "cite:1",
+  "n66011005016": "cite:1",
+  "n45011028005": "cite:1",
+  "n45005010003": "cite:1",
+  "n45012020005": "cite:2",
+  "n48004016002": "cite:2",
+  "n59004004021": "cite:1",
+  "n40013039003": "cite:1",
+  "n40013028005": "cite:1",
+  "n42001071003": "cite:2",
+  "n42001074004": "cite:2",
+  "n42010019018": "cite:1",
+  "n44013010011": "cite:1",
+  "n51001021007": "cite:1"
+ },
+ "multi_assignments": {
+  "n50003018014": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n46015025010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n42019027003": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 2
+   },
+   "by": "multi"
+  },
+  "n40005044007": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 2
+   },
+   "by": "multi"
+  },
+  "n40022044014": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 2
+   },
+   "by": "multi"
+  },
+  "n41012036022": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 2
+   },
+   "by": "multi"
+  },
+  "n42006027008": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 2
+   },
+   "by": "multi"
+  },
+  "n42006035004": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 2
+   },
+   "by": "multi"
+  },
+  "n42020043005": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 2
+   },
+   "by": "multi"
+  },
+  "n44002035005": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 2
+   },
+   "by": "multi"
+  },
+  "n58001013016": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n58010013007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 4,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n66011012024": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "1": 9,
+    "2": 4,
+    "3": 2
+   },
+   "by": "multi"
+  },
+  "n42019043009": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 2
+   },
+   "by": "multi"
+  },
+  "n40010036002": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 5,
+    "3": 2
+   },
+   "by": "multi"
+  },
+  "n46015026002": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n40013025010": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 1,
+    "1": 1
+   },
+   "by": "multi-div",
+   "division": 8
+  }
+ }
+}

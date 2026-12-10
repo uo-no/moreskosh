@@ -1,0 +1,201 @@
+{
+ "lemma": "μέλος",
+ "lemmaId": "grc:G3196",
+ "strong": "G3196",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "体の部分・肢体",
+   "label_en": "body part / member",
+   "label_es": "miembro del cuerpo",
+   "label_sv": "kroppsdel / lem",
+   "def": "体の部分。人の体の部分・器官（手・目・舌など）と、それらの働き。体の比喩の前提としての体の肢体を含む。",
+   "def_en": "A part or organ of a person's body (hand, eye, tongue, etc.), and its function. Includes bodily members as the basis of the body metaphor.",
+   "def_es": "Una parte u órgano del cuerpo de una persona (mano, ojo, lengua, etc.), y su función. Incluye los miembros del cuerpo como base de la metáfora del cuerpo.",
+   "def_sv": "En del eller ett organ av en människas kropp (hand, öga, tunga osv.) och dess funktion. Inbegriper kroppens lemmar som grund för kroppsmetaforen."
+  },
+  {
+   "id": "2",
+   "label": "キリストの体の一員",
+   "label_en": "member of Christ's body",
+   "label_es": "miembro del cuerpo de Cristo",
+   "label_sv": "lem på Kristi kropp",
+   "def": "キリストの体の一員。信徒がキリストの体の肢体、また互いの一員であること。",
+   "def_en": "Believers as members of Christ's body and members of one another.",
+   "def_es": "Los creyentes como miembros del cuerpo de Cristo y miembros los unos de los otros.",
+   "def_sv": "De troende som lemmar på Kristi kropp och lemmar av varandra."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40005029023": "1",
+  "n40005030022": "1",
+  "n45006013004": "1",
+  "n45006013021": "1",
+  "n45006019013": "1",
+  "n45006019028": "1",
+  "n45012004007": "1",
+  "n46012012008": "1",
+  "n46012018007": "1",
+  "n51003005004": "1",
+  "n45007005018": "1",
+  "n45007023007": "1",
+  "n45007023027": "1",
+  "n59003006014": "1",
+  "n49005030002": "2",
+  "n46012014008": "1",
+  "n46012019007": "1",
+  "n59003005006": "1",
+  "n46012026005": "1",
+  "n46012026012": "1",
+  "n45012004011": "1",
+  "n46012012014": "1",
+  "n46012020005": "1",
+  "n46012022006": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40005029023": "cite:2",
+  "n40005030022": "cite:2",
+  "n45006013004": "cite:5",
+  "n45006013021": "cite:5",
+  "n45006019013": "cite:5",
+  "n45006019028": "cite:5",
+  "n45012004007": "cite:5",
+  "n46012012008": "cite:5",
+  "n46012018007": "cite:5",
+  "n51003005004": "cite:5",
+  "n45007005018": "cite:1",
+  "n45007023007": "cite:1",
+  "n45007023027": "cite:1",
+  "n59003006014": "cite:1",
+  "n49005030002": "cite:1",
+  "n46012014008": "cite:1",
+  "n46012019007": "cite:1",
+  "n59003005006": "cite:1",
+  "n46012026005": "gloss",
+  "n46012026012": "gloss",
+  "n45012004011": "ln-sense",
+  "n46012012014": "ln-sense",
+  "n46012020005": "ln-sense",
+  "n46012022006": "ln-sense"
+ },
+ "multi_assignments": {
+  "n46012027007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n46012026009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n46006015007": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n46006015013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n46006015018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 2,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n59004001018": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 23,
+    "2": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n45012005014": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46012025015": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n46012026016": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 4
+  },
+  "n49004025015": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 4
+  }
+ }
+}

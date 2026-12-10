@@ -1,0 +1,203 @@
+{
+ "lemma": "ὁμολογέω",
+ "lemmaId": "grc:G3670",
+ "strong": "G3670",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "信仰を公に告白する",
+   "label_en": "to confess faith publicly",
+   "label_es": "confesar la fe públicamente",
+   "label_sv": "att offentligt bekänna tron",
+   "def": "信仰を公に告白する。キリスト・神・主を人々の前で公に告白する、信仰を言い表す。",
+   "def_en": "To confess Christ, God, or the Lord publicly before people; to express faith.",
+   "def_es": "Confesar públicamente ante las personas a Cristo, a Dios o al Señor; expresar la fe.",
+   "def_sv": "Offentligt bekänna Kristus, Gud eller Herren inför människor; uttrycka tro."
+  },
+  {
+   "id": "2",
+   "label": "明言する・認める",
+   "label_en": "to declare / admit",
+   "label_es": "declarar / admitir",
+   "label_sv": "att förklara / erkänna",
+   "def": "事実・立場を明言する、認める、公言する。",
+   "def_en": "To state a fact or position plainly, admit, declare openly.",
+   "def_es": "Declarar claramente un hecho o una postura, admitir, declarar abiertamente.",
+   "def_sv": "Tydligt uttala ett faktum eller ett ståndpunkt, erkänna, öppet förklara."
+  },
+  {
+   "id": "3",
+   "label": "罪を告白する",
+   "label_en": "to confess sin",
+   "label_es": "confesar el pecado",
+   "label_sv": "att bekänna synd",
+   "def": "罪を告白する。自分の罪を言い表す。",
+   "def_en": "To declare one's own sins.",
+   "def_es": "Declarar los propios pecados.",
+   "def_sv": "Bekänna sina egna synder."
+  },
+  {
+   "id": "4",
+   "label": "約束する",
+   "label_en": "to promise",
+   "label_es": "prometer",
+   "label_sv": "att lova",
+   "def": "誓って約束する、約束したことを言う。",
+   "def_en": "To promise on oath; to say what one has promised.",
+   "def_es": "Prometer bajo juramento; decir lo que se ha prometido.",
+   "def_sv": "Lova under ed; säga vad man har lovat."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40007023003": "2",
+  "n40010032004": "1",
+  "n42012008007": "1",
+  "n42012008018": "1",
+  "n40010032010": "1",
+  "n40014007004": "4",
+  "n43009022019": "1",
+  "n54006012015": "1",
+  "n45010009003": "1",
+  "n44007017009": "4",
+  "n44024014001": "2",
+  "n56001016002": "2",
+  "n58011013017": "2",
+  "n58013015015": "1",
+  "n62004015003": "1",
+  "n62004002011": "1",
+  "n45010010008": "1",
+  "n62002023011": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n40007023003": "cite:1",
+  "n40010032004": "cite:2",
+  "n42012008007": "cite:2",
+  "n42012008018": "cite:1",
+  "n40010032010": "cite:1",
+  "n40014007004": "cite:1",
+  "n43009022019": "cite:1",
+  "n54006012015": "cite:1",
+  "n45010009003": "cite:1",
+  "n44007017009": "cite:1",
+  "n44024014001": "cite:1",
+  "n56001016002": "cite:1",
+  "n58011013017": "cite:1",
+  "n58013015015": "cite:1",
+  "n62004015003": "ln-sense",
+  "n62004002011": "ln-sense",
+  "n45010010008": "ln-sense",
+  "n62002023011": "ln-sense"
+ },
+ "multi_assignments": {
+  "n44023008014": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n62004003006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n66003005021": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "2": 1,
+    "1": 2
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n43001020002": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43001020007": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n43012042016": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n62001009002": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  },
+  "n63001007010": {
+   "senses": [
+    "2",
+    "1",
+    "3"
+   ],
+   "counts": {
+    "2": 2,
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 5
+  }
+ }
+}

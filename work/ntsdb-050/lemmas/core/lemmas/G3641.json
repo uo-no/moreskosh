@@ -1,0 +1,365 @@
+{
+ "lemma": "ὀλίγος",
+ "lemmaId": "grc:G3641",
+ "strong": "G3641",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "少ない・わずかな（数・量）",
+   "label_en": "few / small (number / amount)",
+   "label_es": "pocos / poco (número / cantidad)",
+   "label_sv": "få / liten (antal / mängd)",
+   "def": "数や量が少ないこと。οἱ ἐργάται ὀλίγοι（働き手は少ない）、ὀλίγοι οἱ σῳζόμενοι、ὀλίγα ἰχθύδια、οἴνῳ ὀλίγῳ（少しのぶどう酒）など。形容詞用法のほか、名詞的（ὀλίγοι「少数の者」・ὀλίγα「わずかなこと」）にも用いる。",
+   "def_en": "Small number or amount: οἱ ἐργάται ὀλίγοι (the workers are few), ὀλίγοι οἱ σῳζόμενοι, ὀλίγα ἰχθύδια, οἴνῳ ὀλίγῳ (a little wine), etc. Besides the adjective use, also used as a noun (ὀλίγοι \"a few people\", ὀλίγα \"a few things\").",
+   "def_es": "Número o cantidad pequeños: οἱ ἐργάται ὀλίγοι (los obreros son pocos), ὀλίγοι οἱ σῳζόμενοι, ὀλίγα ἰχθύδια, οἴνῳ ὀλίγῳ (un poco de vino), etc. Además del uso adjetival, se usa también como sustantivo (ὀλίγοι «unos pocos», ὀλίγα «unas pocas cosas»).",
+   "def_sv": "Litet antal eller liten mängd: οἱ ἐργάται ὀλίγοι (skördearbetarna är få), ὀλίγοι οἱ σῳζόμενοι, ὀλίγα ἰχθύδια, οἴνῳ ὀλίγῳ (lite vin) osv. Förutom adjektivbruket används det också substantiviskt (ὀλίγοι ”några få”, ὀλίγα ”några få saker”)."
+  },
+  {
+   "id": "2",
+   "label": "しばらく・短い間（時間）",
+   "label_en": "a short while (time)",
+   "label_es": "poco tiempo (tiempo)",
+   "label_sv": "en kort stund (tid)",
+   "def": "しばらく。ὀλίγον（副詞・対格）や πρὸς ὀλίγον、πρὸς ὀλίγας ἡμέρας の形で、時間が短いことを述べる。",
+   "def_en": "In the forms ὀλίγον (adverb, accusative), πρὸς ὀλίγον, and πρὸς ὀλίγας ἡμέρας, states that time is short.",
+   "def_es": "En las formas ὀλίγον (adverbio, acusativo), πρὸς ὀλίγον y πρὸς ὀλίγας ἡμέρας, dice que el tiempo es corto.",
+   "def_sv": "I formerna ὀλίγον (adverb, ackusativ), πρὸς ὀλίγον och πρὸς ὀλίγας ἡμέρας säger det att tiden är kort."
+  },
+  {
+   "id": "3",
+   "label": "少し・わずか（距離・程度）",
+   "label_en": "a little / slight (distance / degree)",
+   "label_es": "un poco / leve (distancia / grado)",
+   "label_sv": "lite / litet (avstånd / grad)",
+   "def": "少し。ὀλίγον が「少しだけ（先へ）」「少ししか〜しない」のように、距離や程度の小ささを述べる。",
+   "def_en": "ὀλίγον states smallness of distance or degree: \"a little (farther)\", \"only a little\".",
+   "def_es": "ὀλίγον expresa pequeñez de distancia o grado: «un poco (más adelante)», «solo un poco».",
+   "def_sv": "ὀλίγον uttrycker litenhet i avstånd eller grad: ”en liten bit (längre)”, ”bara lite”."
+  },
+  {
+   "id": "4",
+   "label": "少なくない・かなりの（οὐκ ὀλίγος）",
+   "label_en": "not a few / considerable (οὐκ ὀλίγος)",
+   "label_es": "no pocos / considerable (οὐκ ὀλίγος)",
+   "label_sv": "inte få / avsevärd (οὐκ ὀλίγος)",
+   "def": "少なくない。οὐκ ὀλίγος の否定形で、「少なくない」すなわち「かなりの数・量・程度」を述べる（緩叙法）。",
+   "def_en": "The negated form οὐκ ὀλίγος, \"not a few\", that is, \"a considerable number, amount, or degree\" (litotes).",
+   "def_es": "La forma negada οὐκ ὀλίγος, «no pocos», es decir, «un número, cantidad o grado considerable» (litotes).",
+   "def_sv": "Den nekade formen οὐκ ὀλίγος, ”inte få”, dvs. ”ett avsevärt antal, en avsevärd mängd eller grad” (litotes)."
+  },
+  {
+   "id": "5",
+   "label": "手短に（ἐν ὀλίγῳ／δι᾽ ὀλίγων）",
+   "label_en": "briefly (ἐν ὀλίγῳ / δι᾽ ὀλίγων)",
+   "label_es": "brevemente (ἐν ὀλίγῳ / δι᾽ ὀλίγων)",
+   "label_sv": "kortfattat (ἐν ὀλίγῳ / δι᾽ ὀλίγων)",
+   "def": "手短に。ἐν ὀλίγῳ、δι᾽ ὀλίγων の形で、簡潔に述べる（手紙の記述の仕方）。",
+   "def_en": "In the forms ἐν ὀλίγῳ and δι᾽ ὀλίγων, to speak in few words (a way of writing a letter).",
+   "def_es": "En las formas ἐν ὀλίγῳ y δι᾽ ὀλίγων, hablar en pocas palabras (una manera de escribir una carta).",
+   "def_sv": "I formerna ἐν ὀλίγῳ och δι᾽ ὀλίγων, tala med få ord (ett sätt att skriva ett brev)."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n42013023007": "1",
+  "n44017004024": "4",
+  "n44017012016": "4",
+  "n60005010016": "2",
+  "n66017010014": "2",
+  "n44012018007": "4",
+  "n49003003010": "5",
+  "n59004014016": "2",
+  "n40007014015": "1",
+  "n40022014005": "1",
+  "n42010042001": "1",
+  "n42005003016": "3",
+  "n41001019003": "3",
+  "n42007047016": "1",
+  "n66002014005": "1",
+  "n40025021012": "1",
+  "n40025023012": "1",
+  "n41006031014": "2",
+  "n44026028008": "2",
+  "n44026029010": "2",
+  "n60001006004": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n42013023007": "cite:1",
+  "n44017004024": "cite:2",
+  "n44017012016": "cite:2",
+  "n60005010016": "cite:1",
+  "n66017010014": "cite:1",
+  "n44012018007": "cite:1",
+  "n49003003010": "cite:1",
+  "n59004014016": "cite:1",
+  "n40007014015": "cite:1",
+  "n40022014005": "cite:1",
+  "n42010042001": "cite:1",
+  "n42005003016": "cite:2",
+  "n41001019003": "cite:2",
+  "n42007047016": "cite:1",
+  "n66002014005": "cite:1",
+  "n40025021012": "cite:1",
+  "n40025023012": "cite:1",
+  "n41006031014": "cite:1",
+  "n44026028008": "cite:2",
+  "n44026029010": "cite:2",
+  "n60001006004": "ln-role"
+ },
+ "multi_assignments": {
+  "n60003020016": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 7,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n60005012010": {
+   "senses": [
+    "2",
+    "5"
+   ],
+   "counts": {
+    "2": 2,
+    "5": 1
+   },
+   "by": "multi"
+  },
+  "n54005023005": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n47008015011": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44014028005": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44019024014": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n44019023009": {
+   "senses": [
+    "4",
+    "1"
+   ],
+   "counts": {
+    "4": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n42012048010": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 6,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n41008007004": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 6,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n40015034014": {
+   "senses": [
+    "1",
+    "4"
+   ],
+   "counts": {
+    "1": 6,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n66012012028": {
+   "senses": [
+    "3",
+    "1",
+    "2"
+   ],
+   "counts": {
+    "3": 2,
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi"
+  },
+  "n54004008006": {
+   "senses": [
+    "4",
+    "1"
+   ],
+   "counts": {
+    "4": 1,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n44015002007": {
+   "senses": [
+    "1",
+    "4",
+    "2"
+   ],
+   "counts": {
+    "4": 2,
+    "2": 1,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44027020013": {
+   "senses": [
+    "1",
+    "4",
+    "2"
+   ],
+   "counts": {
+    "4": 2,
+    "2": 1,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n58012010005": {
+   "senses": [
+    "1",
+    "4",
+    "2"
+   ],
+   "counts": {
+    "4": 2,
+    "2": 1,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n40009037013": {
+   "senses": [
+    "1",
+    "4",
+    "2"
+   ],
+   "counts": {
+    "4": 2,
+    "2": 1,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42010002012": {
+   "senses": [
+    "1",
+    "4",
+    "2"
+   ],
+   "counts": {
+    "4": 2,
+    "2": 1,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66003004003": {
+   "senses": [
+    "1",
+    "4",
+    "2"
+   ],
+   "counts": {
+    "4": 2,
+    "2": 1,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n41006005010": {
+   "senses": [
+    "1",
+    "4",
+    "2"
+   ],
+   "counts": {
+    "4": 2,
+    "2": 1,
+    "1": 4
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42007047018": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 8,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
+}

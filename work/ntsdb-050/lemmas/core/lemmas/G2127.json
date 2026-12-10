@@ -1,0 +1,188 @@
+{
+ "lemma": "εὐλογέω",
+ "lemmaId": "grc:G2127",
+ "strong": "G2127",
+ "status": "final",
+ "updated": "2026-11-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "祝福する・祝福される",
+   "label_en": "to bless / be blessed",
+   "label_es": "bendecir / ser bendecido",
+   "label_sv": "att välsigna / bli välsignad",
+   "def": "祝福する。人に祝福を宣し、あるいは恵みを授ける。また受身でその祝福を受ける。εὐλογεῖτε τοὺς διώκοντας、ὁ εὐλογήσας ἡμᾶς、εὐλογεῖσθαι など。",
+   "def_en": "To pronounce a blessing on a person, or to grant favor; also, in the passive, to receive that blessing: εὐλογεῖτε τοὺς διώκοντας, ὁ εὐλογήσας ἡμᾶς, εὐλογεῖσθαι, etc.",
+   "def_es": "Pronunciar una bendición sobre una persona, o conceder favor; también, en pasivo, recibir esa bendición: εὐλογεῖτε τοὺς διώκοντας, ὁ εὐλογήσας ἡμᾶς, εὐλογεῖσθαι, etc.",
+   "def_sv": "Uttala en välsignelse över en människa, eller skänka välvilja; också, i passiv, få den välsignelsen: εὐλογεῖτε τοὺς διώκοντας, ὁ εὐλογήσας ἡμᾶς, εὐλογεῖσθαι osv."
+  },
+  {
+   "id": "2",
+   "label": "神をほめたたえる",
+   "label_en": "to praise God",
+   "label_es": "alabar a Dios",
+   "label_sv": "att lova Gud",
+   "def": "神をほめたたえる。神を対象として、ほめたたえる。εὐλογῶν τὸν θεόν、εὐλογοῦμεν τὸν κύριον καὶ πατέρα。",
+   "def_en": "To praise God, with God as the object: εὐλογῶν τὸν θεόν, εὐλογοῦμεν τὸν κύριον καὶ πατέρα.",
+   "def_es": "Alabar a Dios, con Dios como objeto: εὐλογῶν τὸν θεόν, εὐλογοῦμεν τὸν κύριον καὶ πατέρα.",
+   "def_sv": "Lova Gud, med Gud som objekt: εὐλογῶν τὸν θεόν, εὐλογοῦμεν τὸν κύριον καὶ πατέρα."
+  },
+  {
+   "id": "3",
+   "label": "祝福されている（εὐλογημένος）",
+   "label_en": "blessed (εὐλογημένος)",
+   "label_es": "bendito (εὐλογημένος)",
+   "label_sv": "välsignad (εὐλογημένος)",
+   "def": "祝福されている。受動完了分詞 εὐλογημένος／η／οι の形で、人について『祝福されている』と述べたり、呼びかけたりする形。「εὐλογημένος ὁ ἐρχόμενος ἐν ὀνόματι κυρίου」など。",
+   "def_en": "In the passive perfect participle εὐλογημένος／η／οι, a form for saying or calling out that a person is \"blessed\": \"εὐλογημένος ὁ ἐρχόμενος ἐν ὀνόματι κυρίου\", etc.",
+   "def_es": "En el participio perfecto pasivo εὐλογημένος／η／οι, forma para decir o proclamar que una persona es «bendita»: «εὐλογημένος ὁ ἐρχόμενος ἐν ὀνόματι κυρίου», etc.",
+   "def_sv": "I perfekt passivt particip εὐλογημένος／η／οι, en form för att säga eller ropa att någon är ”välsignad”: ”εὐλογημένος ὁ ἐρχόμενος ἐν ὀνόματι κυρίου” osv."
+  },
+  {
+   "id": "4",
+   "label": "食物・杯を祝福する",
+   "label_en": "to bless food / the cup",
+   "label_es": "bendecir el alimento / la copa",
+   "label_sv": "att välsigna mat / bägaren",
+   "def": "食物・杯を祝福する。パン・魚・杯を前にして εὐλογεῖν と述べられる用法。εὐλογήσας ἔκλασεν、τὸ ποτήριον ὃ εὐλογοῦμεν など。",
+   "def_en": "Used with εὐλογεῖν before bread, fish, or a cup: εὐλογήσας ἔκλασεν, τὸ ποτήριον ὃ εὐλογοῦμεν, etc.",
+   "def_es": "Se usa con εὐλογεῖν ante el pan, el pescado o una copa: εὐλογήσας ἔκλασεν, τὸ ποτήριον ὃ εὐλογοῦμεν, etc.",
+   "def_sv": "Används med εὐλογεῖν inför bröd, fisk eller en bägare: εὐλογήσας ἔκλασεν, τὸ ποτήριον ὃ εὐλογοῦμεν osv."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n42009016014": "4",
+  "n40014019021": "4",
+  "n41006041014": "4",
+  "n42024030012": "4",
+  "n58007001022": "1",
+  "n40021009016": "3",
+  "n40023039013": "3",
+  "n41011009009": "3",
+  "n41011010001": "3",
+  "n42013035018": "3",
+  "n42019038002": "3",
+  "n43012013014": "3",
+  "n40025034011": "3",
+  "n40026026009": "4",
+  "n41014022006": "4",
+  "n41008007006": "4",
+  "n49001003012": "1",
+  "n42001064013": "2",
+  "n42024053008": "2",
+  "n42002034002": "1",
+  "n42024050012": "1",
+  "n58007006014": "1",
+  "n58007007010": "1",
+  "n58011020005": "1",
+  "n58011021008": "1",
+  "n42006028001": "1",
+  "n45012014001": "1",
+  "n45012014004": "1",
+  "n46004012008": "1",
+  "n44003026011": "1",
+  "n59003009003": "2",
+  "n48003009005": "1",
+  "n58006014004": "1",
+  "n58006014005": "1",
+  "n60003009012": "1",
+  "n46014016003": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n42009016014": "cite:1",
+  "n40014019021": "cite:3",
+  "n41006041014": "cite:3",
+  "n42024030012": "cite:3",
+  "n58007001022": "cite:1",
+  "n40021009016": "cite:5",
+  "n40023039013": "cite:5",
+  "n41011009009": "cite:5",
+  "n41011010001": "cite:5",
+  "n42013035018": "cite:5",
+  "n42019038002": "cite:5",
+  "n43012013014": "cite:5",
+  "n40025034011": "cite:1",
+  "n40026026009": "cite:1",
+  "n41014022006": "cite:1",
+  "n41008007006": "cite:1",
+  "n49001003012": "cite:1",
+  "n42001064013": "cite:1",
+  "n42024053008": "cite:1",
+  "n42002034002": "cite:3",
+  "n42024050012": "cite:3",
+  "n58007006014": "cite:3",
+  "n58007007010": "cite:3",
+  "n58011020005": "cite:3",
+  "n58011021008": "cite:3",
+  "n42006028001": "cite:2",
+  "n45012014001": "cite:2",
+  "n45012014004": "cite:2",
+  "n46004012008": "cite:2",
+  "n44003026011": "cite:1",
+  "n59003009003": "cite:1",
+  "n48003009005": "cite:1",
+  "n58006014004": "cite:1",
+  "n58006014005": "cite:1",
+  "n60003009012": "multi",
+  "n46014016003": "multi"
+ },
+ "multi_assignments": {
+  "n42024051005": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 6,
+    "1": 3
+   },
+   "by": "multi"
+  },
+  "n42001042007": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 14,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n42001042012": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 14,
+   "current": "3",
+   "by": "multi-conflict"
+  },
+  "n42002028009": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "cite:1",
+   "division": 8,
+   "current": "2",
+   "by": "multi-conflict"
+  },
+  "n46010016006": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "rule_sense": "2",
+   "rule_by": "cite:1",
+   "division": 3,
+   "current": "4",
+   "by": "multi-conflict"
+  }
+ }
+}

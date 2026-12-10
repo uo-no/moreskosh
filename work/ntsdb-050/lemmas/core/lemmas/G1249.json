@@ -1,0 +1,321 @@
+{
+ "lemma": "διάκονος",
+ "lemmaId": "grc:G1249",
+ "strong": "G1249",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "召使い・給仕",
+   "label_en": "servant / attendant",
+   "label_es": "siervo / servidor",
+   "label_sv": "tjänare / betjänt",
+   "def": "召使い。主人・王に仕える者、食卓の給仕、一般の仕える者。",
+   "def_en": "One who serves a master or king; a table attendant; any servant.",
+   "def_es": "Quien sirve a un amo o rey; un camarero de mesa; cualquier siervo.",
+   "def_sv": "Den som tjänar en herre eller kung; en bordsuppassare; vilken tjänare som helst."
+  },
+  {
+   "id": "2",
+   "label": "神・キリストの奉仕者",
+   "label_en": "servant of God / Christ",
+   "label_es": "siervo de Dios / de Cristo",
+   "label_sv": "Guds / Kristi tjänare",
+   "def": "神・キリストの奉仕者。福音・教会・主に仕える働き人、宣教者。",
+   "def_en": "A worker who serves the gospel, the church, or the Lord; a missionary.",
+   "def_es": "Un obrero que sirve al evangelio, a la iglesia o al Señor; un misionero.",
+   "def_sv": "En medarbetare som tjänar evangeliet, församlingen eller Herren; en missionär."
+  },
+  {
+   "id": "3",
+   "label": "教会の奉仕職（執事）",
+   "label_en": "church office (deacon)",
+   "label_es": "oficio de la iglesia (diácono)",
+   "label_sv": "kyrkligt ämbete (diakon)",
+   "def": "教会の奉仕職。教会で任命された奉仕職、執事。",
+   "def_en": "A service office appointed in the church; deacon.",
+   "def_es": "Un cargo de servicio designado en la iglesia; diácono.",
+   "def_sv": "Ett tjänsteämbete som tillsätts i församlingen; diakon."
+  },
+  {
+   "id": "4",
+   "label": "神に仕える者としての為政者",
+   "label_en": "ruler as one who serves God",
+   "label_es": "gobernante como quien sirve a Dios",
+   "label_sv": "styresman som Guds tjänare",
+   "def": "神に仕える者としての為政者。神の権威を代行する為政者。",
+   "def_en": "A ruler who acts on God's authority.",
+   "def_es": "Un gobernante que actúa con la autoridad de Dios.",
+   "def_sv": "En styresman som handlar med Guds auktoritet."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n49003007003": "2",
+  "n45013004003": "4",
+  "n45013004023": "4",
+  "n43012026014": "1",
+  "n45015008004": "2",
+  "n45016001010": "2",
+  "n51001025004": "2",
+  "n51001023032": "2",
+  "n51001007014": "2"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n49003007003": "cite:1",
+  "n45013004003": "cite:2",
+  "n45013004023": "cite:2",
+  "n43012026014": "cite:1",
+  "n45015008004": "cite:1",
+  "n45016001010": "cite:1",
+  "n51001025004": "cite:1",
+  "n51001023032": "cite:1",
+  "n51001007014": "cite:1"
+ },
+ "multi_assignments": {
+  "n54004006007": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "counts": {
+    "2": 5,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n40022013006": {
+   "senses": [
+    "2",
+    "4",
+    "1"
+   ],
+   "counts": {
+    "2": 5,
+    "4": 2,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n47003006005": {
+   "senses": [
+    "2",
+    "4"
+   ],
+   "counts": {
+    "2": 5,
+    "4": 2
+   },
+   "by": "multi"
+  },
+  "n50001001020": {
+   "senses": [
+    "2",
+    "4",
+    "1"
+   ],
+   "counts": {
+    "2": 6,
+    "4": 2,
+    "1": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n54003008001": {
+   "senses": [
+    "2",
+    "4",
+    "1"
+   ],
+   "counts": {
+    "2": 6,
+    "4": 2,
+    "1": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n54003012001": {
+   "senses": [
+    "2",
+    "4",
+    "1"
+   ],
+   "counts": {
+    "2": 6,
+    "4": 2,
+    "1": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n48002017014": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n40020026016": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n40023011007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n41009035019": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n41010043017": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43002005006": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n43002009017": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46003005009": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47006004008": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47011015007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47011015011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n47011023001": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n49006021020": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n51004007013": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 8,
+    "1": 6
+   },
+   "by": "multi-div",
+   "division": 3
+  }
+ }
+}

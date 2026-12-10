@@ -1,0 +1,152 @@
+{
+ "lemma": "παρρησία",
+ "lemmaId": "grc:G3954",
+ "strong": "G3954",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "公然と・はっきりと",
+   "label_en": "openly / plainly",
+   "label_es": "abiertamente / claramente",
+   "label_sv": "öppet / tydligt",
+   "def": "隠さず公然と、はっきりと、率直に語る・現れる。",
+   "def_en": "To speak or appear openly, without hiding, plainly and frankly.",
+   "def_es": "Hablar o aparecer abiertamente, sin ocultarse, con claridad y franqueza.",
+   "def_sv": "Tala eller framträda öppet, utan att dölja sig, tydligt och frimodigt."
+  },
+  {
+   "id": "2",
+   "label": "大胆さ・勇気",
+   "label_en": "boldness / courage",
+   "label_es": "osadía / valor",
+   "label_sv": "frimodighet / mod",
+   "def": "恐れずに語る・行動する大胆さ。",
+   "def_en": "Boldness in speaking and acting without fear.",
+   "def_es": "Osadía para hablar y actuar sin temor.",
+   "def_sv": "Frimodighet att tala och handla utan fruktan."
+  },
+  {
+   "id": "3",
+   "label": "確信（神の前での大胆な確信）",
+   "label_en": "confidence (bold confidence before God)",
+   "label_es": "confianza (confianza osada ante Dios)",
+   "label_sv": "tillförsikt (frimodig tillförsikt inför Gud)",
+   "def": "確信。神に近づく、また裁きの日に立つことへの揺るがない確信。",
+   "def_en": "Unshaken confidence in approaching God and in standing on the day of judgment.",
+   "def_es": "Confianza inquebrantable al acercarse a Dios y al presentarse en el día del juicio.",
+   "def_sv": "Orubblig tillförsikt när man nalkas Gud och när man träder fram på domens dag."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n43011054005": "1",
+  "n43007013003": "1",
+  "n43007026003": "1",
+  "n43018020005": "1",
+  "n43007004011": "1",
+  "n41008032002": "1",
+  "n43010024022": "1",
+  "n43011014007": "1",
+  "n43016025015": "1",
+  "n58004016004": "3",
+  "n44002029006": "1",
+  "n54003013011": "2",
+  "n49003012005": "3",
+  "n44004029016": "2",
+  "n44004031024": "2",
+  "n44028031016": "2",
+  "n47003012006": "2",
+  "n49006019014": "2",
+  "n50001020014": "2",
+  "n47007004003": "2",
+  "n51002015009": "1",
+  "n58003006015": "3",
+  "n58010019004": "3",
+  "n58010035005": "3",
+  "n62002028011": "3",
+  "n62003021008": "3",
+  "n62004017009": "3"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n43011054005": "gloss",
+  "n43007013003": "cite:2",
+  "n43007026003": "cite:2",
+  "n43018020005": "cite:2",
+  "n43007004011": "cite:1",
+  "n41008032002": "cite:1",
+  "n43010024022": "cite:1",
+  "n43011014007": "cite:1",
+  "n43016025015": "cite:1",
+  "n58004016004": "cite:1",
+  "n44002029006": "cite:1",
+  "n54003013011": "gloss",
+  "n49003012005": "cite:1",
+  "n44004029016": "gloss",
+  "n44004031024": "gloss",
+  "n44028031016": "gloss",
+  "n47003012006": "cite:1",
+  "n49006019014": "cite:1",
+  "n50001020014": "cite:1",
+  "n47007004003": "gloss",
+  "n51002015009": "cite:1",
+  "n58003006015": "cite:1",
+  "n58010019004": "cite:1",
+  "n58010035005": "cite:1",
+  "n62002028011": "cite:1",
+  "n62003021008": "cite:1",
+  "n62004017009": "cite:1"
+ },
+ "multi_assignments": {
+  "n57001008005": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "3": 8,
+    "2": 6,
+    "1": 1
+   },
+   "by": "multi"
+  },
+  "n43016029008": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44004013006": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "counts": {
+    "1": 1,
+    "2": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n62005014005": {
+   "senses": [
+    "2",
+    "3"
+   ],
+   "rule_sense": "2",
+   "rule_by": "gloss",
+   "division": 8,
+   "current": "3",
+   "by": "multi-conflict"
+  }
+ }
+}

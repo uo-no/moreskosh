@@ -1,0 +1,123 @@
+{
+ "lemma": "δυνατός",
+ "lemmaId": "grc:G1415",
+ "strong": "G1415",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "力のある・有力な",
+   "label_en": "powerful / influential",
+   "label_es": "poderoso / influyente",
+   "label_sv": "mäktig / inflytelserik",
+   "def": "力・能力・影響力のある者、また力ある手段。",
+   "def_en": "A person with strength, ability, or influence; also a powerful means.",
+   "def_es": "Persona con fuerza, capacidad o influencia; también un medio poderoso.",
+   "def_sv": "Människa med kraft, förmåga eller inflytande; också ett kraftfullt medel."
+  },
+  {
+   "id": "2",
+   "label": "可能な",
+   "label_en": "possible",
+   "label_es": "posible",
+   "label_sv": "möjlig",
+   "def": "可能な。事柄が可能である、起こりうる（εἰ δυνατόν、πάντα δυνατά）。",
+   "def_en": "A matter is possible and can happen (εἰ δυνατόν, πάντα δυνατά).",
+   "def_es": "Un asunto es posible y puede suceder (εἰ δυνατόν, πάντα δυνατά).",
+   "def_sv": "En sak är möjlig och kan ske (εἰ δυνατόν, πάντα δυνατά)."
+  },
+  {
+   "id": "3",
+   "label": "〜することができる",
+   "label_en": "to be able to",
+   "label_es": "poder / ser capaz de",
+   "label_sv": "att kunna",
+   "def": "〜することができる。人・神が〜する能力がある（＋不定詞）。",
+   "def_en": "A person or God has the ability to do something (+ infinitive).",
+   "def_es": "Una persona o Dios tiene capacidad para hacer algo (+ infinitivo).",
+   "def_sv": "En människa eller Gud har förmåga att göra något (+ infinitiv)."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n44002024013": "2",
+  "n41014036007": "2",
+  "n41010027015": "2",
+  "n42018027008": "2",
+  "n41013022015": "2",
+  "n45012018002": "2",
+  "n48004015011": "2",
+  "n41009023010": "2",
+  "n40026039014": "2",
+  "n41014035012": "2",
+  "n44020016019": "2",
+  "n40024024015": "2",
+  "n40019026016": "2",
+  "n42001049006": "1",
+  "n42014031015": "3",
+  "n45004021006": "3",
+  "n45011023009": "3",
+  "n55001012017": "3",
+  "n56001009009": "3",
+  "n58011019007": "3",
+  "n59003002014": "3",
+  "n42024019018": "1",
+  "n44018024014": "1",
+  "n44007022009": "1",
+  "n46001026015": "1",
+  "n44011017022": "3",
+  "n44025005006": "1",
+  "n45009022012": "1",
+  "n45015001005": "1",
+  "n47012010019": "1",
+  "n47013009008": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n44002024013": "cite:1",
+  "n41014036007": "gloss",
+  "n41010027015": "cite:1",
+  "n42018027008": "cite:1",
+  "n41013022015": "cite:3",
+  "n45012018002": "cite:3",
+  "n48004015011": "cite:3",
+  "n41009023010": "cite:1",
+  "n40026039014": "gloss",
+  "n41014035012": "gloss",
+  "n44020016019": "gloss",
+  "n40024024015": "cite:1",
+  "n40019026016": "cite:1",
+  "n42001049006": "cite:1",
+  "n42014031015": "cite:5",
+  "n45004021006": "cite:5",
+  "n45011023009": "cite:5",
+  "n55001012017": "cite:5",
+  "n56001009009": "cite:5",
+  "n58011019007": "cite:5",
+  "n59003002014": "cite:5",
+  "n42024019018": "cite:1",
+  "n44018024014": "cite:1",
+  "n44007022009": "cite:1",
+  "n46001026015": "cite:1",
+  "n44011017022": "cite:1",
+  "n44025005006": "cite:1",
+  "n45009022012": "cite:1",
+  "n45015001005": "cite:1",
+  "n47012010019": "cite:1",
+  "n47013009008": "cite:1"
+ },
+ "multi_assignments": {
+  "n47010004010": {
+   "senses": [
+    "3",
+    "1"
+   ],
+   "counts": {
+    "3": 5,
+    "1": 4
+   },
+   "by": "multi"
+  }
+ }
+}

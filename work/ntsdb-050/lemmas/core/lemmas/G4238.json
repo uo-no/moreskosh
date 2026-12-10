@@ -1,0 +1,396 @@
+{
+ "lemma": "πράσσω",
+ "lemmaId": "grc:G4238",
+ "strong": "G4238",
+ "status": "final",
+ "updated": "2026-11-25",
+ "senses": [
+  {
+   "id": "1",
+   "label": "行う・実行する",
+   "label_en": "to do / practice",
+   "label_es": "hacer / practicar",
+   "label_sv": "att göra / utöva",
+   "def": "行為や務めを行う、実行する（善悪を問わない中立的な用法）。τὰ ἴδια πράσσειν、ἔργα πράσσοντας、τοῦτο πράσσω、νόμον πράσσῃς、τί μέλλετε πράσσειν など。",
+   "def_en": "To do or carry out an act or task (neutral, whether good or bad): τὰ ἴδια πράσσειν, ἔργα πράσσοντας, τοῦτο πράσσω, νόμον πράσσῃς, τί μέλλετε πράσσειν, etc.",
+   "def_es": "Hacer o llevar a cabo un acto o tarea (neutro, sea bueno o malo): τὰ ἴδια πράσσειν, ἔργα πράσσοντας, τοῦτο πράσσω, νόμον πράσσῃς, τί μέλλετε πράσσειν, etc.",
+   "def_sv": "Göra eller utföra en handling eller uppgift (neutralt, vare sig god eller ond): τὰ ἴδια πράσσειν, ἔργα πράσσοντας, τοῦτο πράσσω, νόμον πράσσῃς, τί μέλλετε πράσσειν osv."
+  },
+  {
+   "id": "2",
+   "label": "行う（悪事・罪を）",
+   "label_en": "to do (evil / sin)",
+   "label_es": "hacer (mal / pecado)",
+   "label_sv": "att göra (ont / synd)",
+   "def": "悪い行い・罪・死に値することを行う。τὰ φαῦλα πράσσων、ἄξιον θανάτου πέπραχα、οἱ τὰ τοιαῦτα πράσσοντες、τὸ κακὸν πράσσοντι、οὐδὲν ἄτοπον ἔπραξεν など。",
+   "def_en": "To do evil deeds, sin, or what deserves death: τὰ φαῦλα πράσσων, ἄξιον θανάτου πέπραχα, οἱ τὰ τοιαῦτα πράσσοντες, τὸ κακὸν πράσσοντι, οὐδὲν ἄτοπον ἔπραξεν, etc.",
+   "def_es": "Hacer obras malas, pecar, o lo que merece la muerte: τὰ φαῦλα πράσσων, ἄξιον θανάτου πέπραχα, οἱ τὰ τοιαῦτα πράσσοντες, τὸ κακὸν πράσσοντι, οὐδὲν ἄτοπον ἔπραξεν, etc.",
+   "def_sv": "Göra onda gärningar, synda, eller det som är dödsvärt: τὰ φαῦλα πράσσων, ἄξιον θανάτου πέπραχα, οἱ τὰ τοιαῦτα πράσσοντες, τὸ κακὸν πράσσοντι, οὐδὲν ἄτοπον ἔπραξεν osv."
+  },
+  {
+   "id": "3",
+   "label": "〜である（暮らし向きが）",
+   "label_en": "to fare (be in a condition)",
+   "label_es": "estar (en cierta condición)",
+   "label_sv": "att ha det (i ett visst tillstånd)",
+   "def": "（暮らし向きが）〜である。εὖ πράσσειν／τί πράσσω の形で、人の状態・暮らし向きを述べる。εὖ πράξετε（元気で）、τί πράσσω（私がどうしているか）。",
+   "def_en": "In the forms εὖ πράσσειν／τί πράσσω, states a person's condition and circumstances: εὖ πράξετε (you will fare well), τί πράσσω (how I am doing).",
+   "def_es": "En las formas εὖ πράσσειν／τί πράσσω, expresa la condición y circunstancias de una persona: εὖ πράξετε (os irá bien), τί πράσσω (cómo estoy).",
+   "def_sv": "I formerna εὖ πράσσειν／τί πράσσω uttrycks en människas tillstånd och omständigheter: εὖ πράξετε (det ska gå er väl), τί πράσσω (hur jag har det)."
+  },
+  {
+   "id": "4",
+   "label": "取り立てる・徴収する",
+   "label_en": "to exact / collect",
+   "label_es": "exigir / cobrar",
+   "label_sv": "att kräva in / driva in",
+   "def": "税や利息を取り立てる。τὸ διατεταγμένον πράσσετε（定められた以上を取り立てるな）、σὺν τόκῳ ἔπραξα。",
+   "def_en": "To exact tax or interest: τὸ διατεταγμένον πράσσετε (do not collect more than what was appointed), σὺν τόκῳ ἔπραξα.",
+   "def_es": "Exigir impuesto o interés: τὸ διατεταγμένον πράσσετε (no cobréis más de lo establecido), σὺν τόκῳ ἔπραξα.",
+   "def_sv": "Kräva in skatt eller ränta: τὸ διατεταγμένον πράσσετε (kräv inte mer än vad som bestämts), σὺν τόκῳ ἔπραξα."
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n44019036013": "1",
+  "n44015029014": "3",
+  "n52004011005": "1",
+  "n44019019006": "1",
+  "n49006021010": "3",
+  "n42003013012": "4",
+  "n45002025007": "1",
+  "n46009017005": "1",
+  "n47005010021": "1",
+  "n50004009013": "1",
+  "n45009011005": "1"
+ },
+ "unresolved": [],
+ "assignment_sources": {
+  "n44019036013": "cite:1",
+  "n44015029014": "cite:1",
+  "n52004011005": "gloss",
+  "n44019019006": "cite:1",
+  "n49006021010": "cite:1",
+  "n42003013012": "cite:1",
+  "n45002025007": "cite:1",
+  "n46009017005": "multi",
+  "n47005010021": "multi",
+  "n50004009013": "multi",
+  "n45009011005": "multi"
+ },
+ "multi_assignments": {
+  "n44026009015": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44016028009": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44025025008": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n42023041014": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44017007011": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44025011008": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n44026031014": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n42023041008": {
+   "senses": [
+    "1",
+    "3"
+   ],
+   "counts": {
+    "1": 2,
+    "3": 1
+   },
+   "by": "multi"
+  },
+  "n42019023017": {
+   "senses": [
+    "1",
+    "3",
+    "4"
+   ],
+   "counts": {
+    "1": 12,
+    "3": 2,
+    "4": 1
+   },
+   "by": "multi-lemma"
+  },
+  "n45007015011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n44026020029": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n45002002015": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n45002003011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n44026026024": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n43005029014": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n42023015015": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 8
+  },
+  "n44005035015": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n42022023016": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n44003017008": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n48005021017": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n45001032011": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n43003020005": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n45001032023": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "1": 3,
+    "2": 4
+   },
+   "by": "multi-div",
+   "division": 10
+  },
+  "n47012021028": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "2",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n45002001020": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "2",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n45007019013": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "2",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  },
+  "n45013004031": {
+   "senses": [
+    "1",
+    "2"
+   ],
+   "rule_sense": "1",
+   "rule_by": "multi",
+   "current": "2",
+   "by": "multi-conflict",
+   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
+  }
+ }
+}
