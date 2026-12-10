@@ -161,7 +161,8 @@ function scriptureSamples() {
     await settle(page);
     const lane = '.cmp-pane[data-unit="collected"] .cmp-body';
     const units = await page.evaluate(() => window.__compare.visibleUnits().join());
-    check('C 箇所バーの「集めたもの」で面を足す（本文・辞書の面は残す）', units === 'text,dict,collected', units);
+    /* #615：面を足さず・置き換えず、右のインスペクタの「集めたもの」タブを開く（左の本文面は残る） */
+    check('C 箇所バーの「集めたもの」でインスペクタの「集めたもの」タブを開く（本文の面は残す・面は増えない）', units === 'text,collected' && (await page.$$('.cmp-pane')).length === 2, units);
     const shown = await page.$eval(`${lane} .cmp-coll-i.is-card`, (li) => li.textContent).catch(() => '');
     check('C 「集めたもの」の面に語カード（見出し語・Strong・語義番号・辞書から引いた語義の名前）',
       shown.includes(card.lemma) && shown.includes(post.body.strong) && shown.includes(card.sense) && shown.includes(card.label), shown);
@@ -198,8 +199,13 @@ function scriptureSamples() {
     const back = await page.$$eval(`${lane} .cmp-coll-i`, (lis) => lis.map((li) => li.textContent));
     check('D 開き直すと、集めたもの（語カード・メモ）が面に戻ってくる（構成に面が残る）',
       collReads(db).length === before + 1 && back.length === 2 && back.some((t) => t.includes(card.lemma)) && back.some((t) => t.includes('召しの順序')), back.join(' / '));
-    check('D 箇所バーの件数が 2、辞書のカードは「集めました」のまま',
-      (await chipCount(page)) === 2 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.disabled).catch(() => false)));
+    /* #615：辞書は語タブ。タブの件数も 2 */
+    const tabN = await page.$eval('.cmp-itab[data-itab="collected"] .cmp-itab-n', (b) => (b.hidden ? 0 : Number(b.textContent))).catch(() => -1);
+    await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
+    check('D 箇所バーの件数とインスペクタのタブの件数が 2、辞書のカード（語タブ）は「集めました」のまま',
+      (await chipCount(page)) === 2 && tabN === 2 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.disabled).catch(() => false)));
+
+    await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="collected"]'); await settle(page);   /* 以下は「集めたもの」タブで見る */
 
     /* E：本文が保存データに無い */
     const sent = collWrites(db).map((r) => r.raw).join('\n') + '\n' + db.log.map((r) => r.search).join('\n');
@@ -246,7 +252,7 @@ function scriptureSamples() {
   /* ───── H：読み込みに失敗 ───── */
   {
     const dbf = { rows: [], fail: true };
-    const { ctx, page } = await newPage(browser, dbf, { extra: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['text', 'collected'] }) } });
+    const { ctx, page } = await newPage(browser, dbf, { extra: { compare_config_v1: JSON.stringify({ uiv: 615, layout: '2h', panes: ['text', 'insp'], insp: { tab: 'collected' } }) } });
     await page.goto(`${base}/prep/compare?ref=${REF}`);
     await page.waitForFunction(() => /読み込めませんでした/.test((document.querySelector('.cmp-pane[data-unit="collected"] .cmp-body') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
     const t = await page.textContent('.cmp-pane[data-unit="collected"] .cmp-body').catch(() => '');

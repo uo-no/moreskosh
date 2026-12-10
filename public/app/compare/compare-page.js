@@ -24,7 +24,8 @@
  *   - 節見出しを押す → 選択節が替わり、辞書はその節のカード一覧に差し替わる
  *   - スクロール位置の強制同期はしない（辞書の該当カードへの移動だけ）
  *
- * 面の見出しは「ジャンル → 単位」の2段（#603）。本文は1つの単位で、ギリシャ語・語順・各訳・取り込んだ訳を「材料」として選ぶ（下の「表示単位と配置」）。
+ * 面はジャンルで組み立てない（#615）：標準は「左＝本文（固定）／右＝インスペクタ」。インスペクタはタブ［語｜分布｜集めたもの］、分布タブの中はチップ［著者｜共起｜構文｜意味領域］。
+ * 本文ジャンルの面の読み方は segmented（#614）。本文は1つの単位で、ギリシャ語・語順・各訳・取り込んだ訳を「材料」として選ぶ（下の「表示単位と配置」）。
  * 構成（面の配置・各面の表示単位・本文の材料・絞り込み・文字サイズ・区切りの比率）は localStorage に自動保存し、次回復元する。
  * 枠1「集めたもの」（#589）：語カード（ポインタだけ）・自分のメモ・自分の訳文を箇所ごとにアカウントへ保存し、同じ箇所を開くと戻ってくる
  *   （下の「枠1『集めたもの』」。保存は account.js の Account.collected。本文は保存しない）。
@@ -64,6 +65,18 @@
     { id: 'collected', label: '集めたもの', units: ['collected'] },
   ];
   const genreOf = (unit) => GENRES.find((g) => g.units.includes(unit)) || GENRES[0];
+  /* #615（UIUX-2）：PC の面はジャンルで組み立てない。標準は「左＝本文（固定）／右＝インスペクタ」。
+     インスペクタは cfg.panes の中の 'insp' という印で置き、中身はタブ［語｜分布｜集めたもの］（cfg.insp.tab）と、
+     分布タブの中のチップ［著者｜共起｜構文｜意味領域］（cfg.insp.dist）で決まる。インスペクタ以外の面は本文ジャンルの単位だけ
+     （辞書・分布・集めたものを左の面に置くことはできない。意図した削減）。モバイルは下部ナビのまま（面の見出しはタブとチップ）。 */
+  const INSP = 'insp';
+  const TEXT_UNITS = GENRES[0].units;   /* text・da・role・na28 */
+  const TEXT_FILL = ['text', 'da', 'na28', 'role'];
+  const INSP_TABS = [{ id: 'dict', label: '語' }, { id: 'dist', label: '分布' }, { id: 'collected', label: '集めたもの' }];
+  const DIST_CHIPS = [{ id: 'author', label: '著者' }, { id: 'cooc', label: '共起' }, { id: 'syntax', label: '構文' }, { id: 'domains', label: '意味領域' }];
+  const DIST_UNITS = DIST_CHIPS.map((c) => c.id);
+  const INSP_UNITS = ['dict', ...DIST_UNITS, 'collected'];
+  const UI_VERSION = 615;   /* この版より前に保存された構成は、初回だけ標準レイアウトで開き直す（#615 仕様5） */
   /* 本文の材料：greek（ギリシャ語）・wo（語順で読む）・tr:<訳コード>・mine:<取り込んだ訳の訳名> */
   const MAT_GREEK = 'greek';
   const MAT_WO = 'wo';
@@ -81,13 +94,16 @@
     '4': { label: '4分割（田型）', cols: 2, rows: 2, areas: [['a', 'b'], ['c', 'd']] },
   };
   const LAYOUT_ORDER = ['1', '2h', '3h', 'L2R1', 'R2L1', '4'];
+  /* 各配置でインスペクタを置く面の番号（右側の面。1面はインスペクタなし＝本文だけ） */
+  const INSP_SLOT = { '1': -1, '2h': 1, '3h': 2, 'L2R1': 1, 'R2L1': 1, '4': 1 };
   const paneCount = (lid) => new Set(LAYOUTS[lid].areas.flat()).size;
-  const FILL_ORDER = ['text', 'dict', 'da', 'na28', 'author', 'cooc', 'syntax', 'domains'];
   const MOBILE_NAV = ['text', 'dict', 'dist', 'collected'];   /* モバイルの下部ナビ＝ジャンル（#603 追加仕様） */
 
   const DEFAULT_CONFIG = {
     layout: '2h',
-    panes: ['text', 'dict'],
+    panes: ['text', INSP],
+    insp: { tab: 'dict', dist: 'author' },   /* #615：インスペクタのタブと、分布タブのチップ */
+    uiv: UI_VERSION,
     sizes: { '2h': { cols: [0.55, 0.45] } },
     mats: ['greek', 'tr:JA1955', 'tr:WEB'],   /* 本文の材料（#603） */
     textLayout: 'stack',      /* stack＝段組（節ごとに材料の行を縦に）／ columns＝列並び（ギリシャ語と各訳を横の列に。材料がギリシャ語と訳だけのとき） */
@@ -108,8 +124,18 @@
     if (!LAYOUTS[out.layout]) out.layout = DEFAULT_CONFIG.layout;
     out.mats = migrated ? matsFromLegacy(c) : c.mats.filter((k, i, a) => validMat(k) && a.indexOf(k) === i);
     if (!out.mats.length) out.mats = DEFAULT_CONFIG.mats.slice();
-    /* 旧単位（greek・tr:<訳>・mine・wo）の面は本文（text）に読み替える。重なりは normalizePanes（FILL_ORDER）で解く */
-    out.panes = normalizePanes((Array.isArray(out.panes) ? out.panes : []).map(legacyUnit), paneCount(out.layout));
+    /* 旧単位（greek・tr:<訳>・mine・wo）の面は本文（text）に読み替える。重なりは normalizePanes（TEXT_FILL）で解く */
+    out.panes = normalizePanes((Array.isArray(out.panes) ? out.panes : []).map(legacyUnit), out.layout);
+    out.insp = normalizeInsp(c.insp);
+    /* #615 仕様5：インスペクタより前の構成（ジャンルで組んだ面）は、初回だけ標準レイアウト（左＝本文／右＝インスペクタの語タブ）で開く。
+       材料・文字サイズ・幅などの見せ方の設定はそのまま。モバイルの構成（m）も変えない */
+    const resetLayout = c.uiv !== UI_VERSION;
+    if (resetLayout) {
+      out.layout = DEFAULT_CONFIG.layout;
+      out.panes = DEFAULT_CONFIG.panes.slice();
+      out.insp = Object.assign({}, DEFAULT_CONFIG.insp);
+      out.uiv = UI_VERSION;
+    }
     out.m.lane = legacyUnit(out.m.lane);
     out.m.lower = legacyUnit(out.m.lower);
     if (![0, 1, 2].includes(out.font)) out.font = 1;
@@ -117,9 +143,18 @@
     if (!['all', 'assigned'].includes(out.dictFilter)) out.dictFilter = 'all';
     syncLegacy(out);
     /* 移行は一度だけ：読み替えた構成を端末へ書き戻す（アカウントへの送信はしない。次に構成を変えたときに上がる） */
-    if (migrated) { try { localStorage.setItem(STORE_KEY, JSON.stringify(out)); } catch (_) { /* 静寂 */ } }
+    if (migrated || resetLayout) { try { localStorage.setItem(STORE_KEY, JSON.stringify(out)); } catch (_) { /* 静寂 */ } }
     return out;
   }
+  function normalizeInsp(x) {
+    const o = x && typeof x === 'object' ? x : {};
+    return {
+      tab: INSP_TABS.some((t) => t.id === o.tab) ? o.tab : DEFAULT_CONFIG.insp.tab,
+      dist: DIST_UNITS.includes(o.dist) ? o.dist : DEFAULT_CONFIG.insp.dist,
+    };
+  }
+  /* インスペクタの今の中身（表示単位） */
+  const inspUnit = () => (cfg.insp.tab === 'dist' ? cfg.insp.dist : cfg.insp.tab);
   /* 旧単位 → 新単位（本文の統合で消えた単位は text） */
   function legacyUnit(u) {
     if (typeof u !== 'string') return u;
@@ -178,11 +213,16 @@
     /* アカウント基盤（#580）：保存先が「アカウント」のときだけ、構成（設定同期）をアカウントへも上げる */
     if (window.Account) window.Account.notifyLocalChange(STORE_KEY);
   }
-  function normalizePanes(panes, n) {
-    const valid = new Set(UNITS.map((u) => u.id));
+  /* #615：面の並びを配置に合わせる。インスペクタは配置ごとの右側の面（INSP_SLOT）に1つだけ、ほかの面は本文ジャンルの単位
+     （保存済みの順を保ち、足りなければ TEXT_FILL の順で補う）。辞書・分布・集めたものが残っていた面は本文ジャンルで埋める */
+  function normalizePanes(panes, lid) {
+    const n = paneCount(lid);
+    const slot = INSP_SLOT[lid];
+    const texts = [];
+    for (const p of Array.isArray(panes) ? panes : []) if (TEXT_UNITS.includes(p) && !texts.includes(p)) texts.push(p);
+    for (const p of TEXT_FILL) if (!texts.includes(p)) texts.push(p);
     const out = [];
-    for (const p of Array.isArray(panes) ? panes : []) if (valid.has(p) && !out.includes(p) && out.length < n) out.push(p);
-    for (const p of FILL_ORDER) { if (out.length >= n) break; if (!out.includes(p)) out.push(p); }
+    for (let i = 0; i < n; i++) out.push(i === slot ? INSP : texts.shift());
     return out;
   }
   function sizesFor(lid) {
@@ -308,8 +348,11 @@
       if (low === up || !unitAvailable(low)) low = up === 'dict' ? 'text' : 'dict';
       return [up, low];
     }
-    return cfg.panes.map((p) => (unitAvailable(p) ? p : null)).map((p, i, arr) => p || FILL_ORDER.find((f) => !arr.includes(f) && unitAvailable(f)));
+    /* #615：インスペクタの面は今のタブ（分布ならチップ）の単位。本文ジャンルの面で選べない単位（役割の非公開箇所）は本文ジャンルで埋める */
+    return cfg.panes.map((p) => (p === INSP ? inspUnit() : unitAvailable(p) ? p : null))
+      .map((p, i, arr) => p || TEXT_FILL.find((f) => !arr.includes(f) && unitAvailable(f)));
   }
+  const inspIdx = () => (isMobile() || S.ot ? -1 : cfg.panes.indexOf(INSP));
 
   /* ───────── 箇所バー ───────── */
   /* #595：旧約39書も並べる（ot＝true）。旧約は経路C（bible.com の共有）の貼り付けと「自分の訳文」のレーンだけで使う */
@@ -529,11 +572,14 @@
     const pane = document.createElement('section');
     pane.className = 'cmp-pane';
     pane.style.gridArea = area;
+    pane.dataset.area = area;
     pane.dataset.unit = unit;
     pane.dataset.idx = String(idx);
-    /* #603：ジャンル（1段目）と、そのジャンル内の単位（2段目）。ジャンル内に単位が1つだけなら2段目は出さない */
+    /* #615：ジャンルのセレクトは撤去。本文ジャンルの面は読み方の segmented、それ以外（PC のインスペクタ、モバイルの辞書・分布・集めたもの）は
+       タブ［語｜分布｜集めたもの］＋分布タブの中のチップ */
     const g = genreOf(unit);
-    const genreSel = `<select class="cmp-genre" aria-label="この面のジャンル">${GENRES.filter((x) => x.units.some(unitAvailable)).map((x) => `<option value="${x.id}"${x.id === g.id ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select>`;
+    const isInsp = idx === inspIdx();
+    if (isInsp) pane.dataset.insp = '1';
     const inG = g.units.filter(unitAvailable);
     /* #614：本文ジャンルの面は、読み方を segmented control（現在値が常に押下状態）にし、第2ボタンは「訳文を選ぶ」（本文の単位のときだけ） */
     const seg = g.id === 'text'
@@ -541,16 +587,52 @@
     /* 本文ジャンルの面は、単位の select の代わりにメニュー（単位＋本文の材料）を出す（#603 追加仕様） */
     const unitSel = g.id === 'text'
       ? `${seg}${unit === 'text' ? `<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="本文に並べる訳文を選ぶ">訳文を選ぶ<span aria-hidden="true"> ▾</span></button><div class="cmp-tmenu" role="group" aria-label="訳文を選ぶ" hidden>${textMenuHtml(unit, idx)}</div>` : ''}`
-      : inG.length > 1 ? `<select class="cmp-unit" aria-label="この面の表示">${inG.map((u) => `<option value="${u}"${u === unit ? ' selected' : ''}>${esc(UNIT_LABEL[u])}</option>`).join('')}</select>` : '';
+      : inspHeadHtml(unit);
     const mob = isMobile();
-    const close = (!mob && cfg.panes.length > 1) ? '<button type="button" class="cmp-x" data-act="close" aria-label="この面を閉じる" title="この面を閉じる">×</button>' : '';
+    /* 左の先頭の本文面は固定（閉じない）。インスペクタを閉じると本文だけの1面になる */
+    const closeLabel = isInsp ? 'インスペクタを閉じる（本文だけにする）' : 'この面を閉じる';
+    const close = (!mob && cfg.panes.length > 1 && idx > 0) ? `<button type="button" class="cmp-x" data-act="close" aria-label="${closeLabel}" title="${closeLabel}">×</button>` : '';
     const head = S.ot
       ? '<span class="cmp-pane-t">自分の訳文<span class="cmp-note">（旧約の箇所では、このレーンだけを出します）</span></span>'
-      : `${genreSel}${unitSel}${close}`;
-    pane.innerHTML = `<header class="cmp-pane-h">${head}</header><div class="cmp-body" tabindex="-1"></div>`;
+      : `${unitSel}${close}`;
+    pane.innerHTML = `<header class="cmp-pane-h${g.id === 'text' ? '' : ' cmp-insp-h'}">${head}</header><div class="cmp-body" tabindex="-1"></div>`;
     const body = $('.cmp-body', pane);
     renderUnit(unit, body, gen);
     return pane;
+  }
+
+  /* #615：インスペクタの見出し。タブ［語｜分布｜集めたもの］（集めたものには件数）と、分布タブのときだけチップ［著者｜共起｜構文｜意味領域］。
+     どちらも現在値が常に押下状態で見える */
+  function inspHeadHtml(unit) {
+    const tab = DIST_UNITS.includes(unit) ? 'dist' : unit;
+    const n = collInRange().length;
+    const tabs = INSP_TABS.map((t) => {
+      const on = t.id === tab;
+      const badge = t.id === 'collected' ? `<span class="cmp-itab-n"${n ? '' : ' hidden'} aria-label="${n}件">${n}</span>` : '';
+      return `<button type="button" role="tab" class="cmp-itab${on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${on}">${esc(t.label)}${badge}</button>`;
+    }).join('');
+    const chips = tab === 'dist'
+      ? `<div class="cmp-ichips" role="group" aria-label="分布の種類">${DIST_CHIPS.map((c) => `<button type="button" class="cmp-ichip${c.id === unit ? ' on' : ''}" data-idist="${c.id}" aria-pressed="${c.id === unit}" title="${esc(UNIT_LABEL[c.id])}">${esc(c.label)}</button>`).join('')}</div>`
+      : '';
+    return `<div class="cmp-itabs" role="tablist" aria-label="インスペクタ">${tabs}</div>${chips}`;
+  }
+  /* インスペクタのタブ・チップを替える。PC はインスペクタの中身（cfg.insp）だけを替え、面の並びは変えない。モバイルはその面の単位を替える */
+  function setInspView(idx, { tab, dist }) {
+    const cur = visibleUnits()[idx];
+    const nextTab = tab || (DIST_UNITS.includes(cur) ? 'dist' : cur);
+    const nextDist = dist || (DIST_UNITS.includes(cur) ? cur : cfg.insp.dist);
+    if (idx !== inspIdx()) { setPaneUnit(idx, nextTab === 'dist' ? nextDist : nextTab); return; }
+    if (nextTab === cfg.insp.tab && nextDist === cfg.insp.dist) return;
+    setConfig({ insp: { tab: nextTab, dist: nextDist } });
+    replaceInspPane();
+  }
+  /* インスペクタの面だけを作り直す（左の本文面はそのまま。スクロール位置も選択も保つ） */
+  function replaceInspPane() {
+    const i = inspIdx();
+    const old = i >= 0 ? main.querySelector(`.cmp-pane[data-idx="${i}"]`) : null;
+    if (!old) { renderBar(); renderLayout(); return; }
+    const pane = buildPane(visibleUnits()[i], old.dataset.area, i, S.gen);
+    old.replaceWith(pane);
   }
 
   /* ───────── 表示単位の描画 ───────── */
@@ -1778,7 +1860,7 @@
   /* 箇所バーの「集めたもの（件数）」。押すと「集めたもの」の面を出す */
   function collChipHtml() {
     const n = collInRange().length;
-    return `<button type="button" class="cmp-btn cmp-coll-chip${n ? ' is-has' : ''}" data-act="collected" title="この箇所で集めたもの（語カード・メモ・自分の訳文）を出します">集めたもの${n ? `<span class="cmp-coll-n" aria-label="${n}件">${n}</span>` : ''}</button>`;
+    return `<button type="button" class="cmp-btn cmp-coll-chip${n ? ' is-has' : ''}" data-act="collected" title="この箇所で集めたもの（語カード・メモ・自分の訳文）を、右のインスペクタの「集めたもの」タブに出します">集めたもの${n ? `<span class="cmp-coll-n" aria-label="${n}件">${n}</span>` : ''}</button>`;
   }
   /* モバイル：箇所バーに余白が無く、下部ナビは2項目（本文・辞書）に固定なので、集めたものがあるときだけ箇所バーの下に1行で知らせる。
      「集めたもの」の面を出しているときは出さない */
@@ -1809,6 +1891,9 @@
       if (h) b.outerHTML = h; else b.remove();
     });
     main.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-body').forEach((body) => renderCollected(body, S.gen, msg));
+    /* #615：インスペクタの「集めたもの」タブの件数 */
+    const n = collInRange().length;
+    main.querySelectorAll('.cmp-itab-n').forEach((b) => { b.textContent = String(n); b.hidden = !n; b.setAttribute('aria-label', `${n}件`); });
   }
   /* 「集めたもの」の面を出す（もう出ていればそこへ移るだけ） */
   function openCollected() {
@@ -1816,10 +1901,8 @@
     const i = units.indexOf('collected');
     if (i >= 0) { const pane = main.querySelector(`.cmp-pane[data-idx="${i}"]`); if (pane) pane.scrollIntoView({ block: 'nearest' }); return; }
     if (isMobile()) { setPaneUnit(0, 'collected'); return; }
-    /* PC：面が1〜2なら1面足す（集める元の辞書の面を残す）。3面以上なら最後の面と入れ替える */
-    if (units.length === 1) { setConfig({ layout: '2h', panes: [units[0], 'collected'] }, { rerender: 'all' }); return; }
-    if (units.length === 2) { setConfig({ layout: '3h', panes: [units[0], units[1], 'collected'] }, { rerender: 'all' }); return; }
-    setPaneUnit(units.length - 1, 'collected');
+    /* #615（PC）：面を置き換えず、インスペクタの「集めたもの」タブを開く（インスペクタを閉じていたら右に出す） */
+    openInspector({ tab: 'collected' });
   }
   function collVerseOpts(sel) { return S.verses.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${v}</option>`).join(''); }
   const COLL_NOTES = [
@@ -2033,6 +2116,11 @@
       if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); return; }
       const sg = e.target.closest('.cmp-seg-b');
       if (sg) { e.preventDefault(); if (!sg.classList.contains('on')) setPaneUnit(Number(pane.dataset.idx), sg.dataset.seg); return; }
+      /* #615：インスペクタのタブ・分布のチップ */
+      const it = e.target.closest('.cmp-itab');
+      if (it) { e.preventDefault(); if (!it.classList.contains('on')) setInspView(Number(pane.dataset.idx), { tab: it.dataset.itab }); return; }
+      const ic = e.target.closest('.cmp-ichip');
+      if (ic) { e.preventDefault(); if (!ic.classList.contains('on')) setInspView(Number(pane.dataset.idx), { tab: 'dist', dist: ic.dataset.idist }); return; }
       /* 本文の面のメニュー（#603 追加仕様） */
       const mb = e.target.closest('.cmp-tmenu-b');
       if (mb) {
@@ -2121,8 +2209,7 @@
   main.addEventListener('change', (e) => {
     const pane = e.target.closest('.cmp-pane');
     if (!pane) return;
-    if (e.target.matches('.cmp-genre')) setPaneGenre(Number(pane.dataset.idx), e.target.value);
-    else if (e.target.matches('.cmp-unit')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
+    if (e.target.matches('.cmp-unit')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
     else if (e.target.matches('.cmp-tu')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
     else if (e.target.name === 'cmp-mat') {
       const menu = e.target.closest('.cmp-tmenu');
@@ -2144,20 +2231,29 @@
       setConfig({ m }, { rerender: 'all' });
       return;
     }
-    const panes = visibleUnits();
+    /* #615（PC）：インスペクタの単位（辞書・分布・集めたもの）はインスペクタのタブで出す。本文ジャンルの単位はインスペクタ以外の面どうしで入れ替える */
+    if (INSP_UNITS.includes(unit)) { openInspector(DIST_UNITS.includes(unit) ? { tab: 'dist', dist: unit } : { tab: unit }); return; }
+    if (!TEXT_UNITS.includes(unit)) return;
+    if (idx === inspIdx()) idx = cfg.panes.findIndex((p) => p !== INSP);
+    const panes = visibleUnits().map((u, i) => (cfg.panes[i] === INSP ? INSP : u));
     const j = panes.indexOf(unit);
     if (j >= 0 && j !== idx) panes[j] = panes[idx];
     panes[idx] = unit;
     setConfig({ panes }, { rerender: 'all' });
   }
-  /* ジャンルを替える（#603）：そのジャンルの単位のうち、他の面に出ていない最初のもの（全部出ていれば先頭と入れ替え） */
-  function setPaneGenre(idx, gid) {
-    const g = GENRES.find((x) => x.id === gid);
-    if (!g) return;
-    const units = g.units.filter(unitAvailable);
-    if (!units.length) return;
-    const others = visibleUnits().filter((_, i) => i !== idx);
-    setPaneUnit(idx, units.find((u) => !others.includes(u)) || units[0]);
+  /* #615：インスペクタを出して、指定のタブ（分布ならチップも）を開く。インスペクタを閉じていたら標準の配置（左＝本文／右＝インスペクタ）に戻す。
+     左の本文面は置き換えない */
+  function openInspector({ tab, dist } = {}) {
+    const insp = { tab: tab || cfg.insp.tab, dist: dist || cfg.insp.dist };
+    if (inspIdx() < 0) {
+      const lid = cfg.layout === '1' ? '2h' : cfg.layout;
+      setConfig({ insp, layout: lid, panes: normalizePanes(cfg.panes, lid) }, { rerender: 'all' });
+    } else if (insp.tab !== cfg.insp.tab || insp.dist !== cfg.insp.dist) {
+      setConfig({ insp });
+      replaceInspPane();
+    }
+    const pane = main.querySelector(`.cmp-pane[data-idx="${inspIdx()}"]`);
+    if (pane) pane.scrollIntoView({ block: 'nearest' });
   }
   /* 取り込んだ訳の管理を本文の面の中で開く／閉じる（#603）。本文の面が出ていなければ、先頭の面を本文にする */
   function openMineMgr() {
@@ -2175,14 +2271,16 @@
     rerenderUnits('text');
   }
   /* 面を閉じる（非表示）：残りの単位の順を保って、面の少ない配置へ */
+  /* #615：インスペクタを閉じると本文だけの1面（先頭の本文面）。本文面を閉じたときは、残りの面数の配置へ（インスペクタは右側に残る） */
   function closePane(idx) {
-    const panes = visibleUnits().filter((_, i) => i !== idx);
+    if (idx === inspIdx()) { setConfig({ layout: '1', panes: normalizePanes(cfg.panes, '1') }, { rerender: 'all' }); return; }
+    const panes = visibleUnits().map((u, i) => (cfg.panes[i] === INSP ? INSP : u)).filter((_, i) => i !== idx);
     const layout = panes.length >= 3 ? (cfg.layout === '4' ? 'L2R1' : '3h') : panes.length === 2 ? '2h' : '1';
-    setConfig({ layout, panes: panes.slice(0, paneCount(layout)) }, { rerender: 'all' });
+    setConfig({ layout, panes: normalizePanes(panes, layout) }, { rerender: 'all' });
   }
   function setLayout(lid) {
     if (!LAYOUTS[lid]) return;
-    setConfig({ layout: lid, panes: normalizePanes(visibleUnits(), paneCount(lid)) }, { rerender: 'all' });
+    setConfig({ layout: lid, panes: normalizePanes(visibleUnits().map((u, i) => (cfg.panes[i] === INSP ? INSP : u)), lid) }, { rerender: 'all' });
   }
 
   function setConfig(patch, { rerender } = {}) {
@@ -2523,5 +2621,7 @@
     state: S, get config() { return cfg; }, selectToken, selectVerse, visibleUnits, orderedMats,
     /* ジャンルごとの、今の箇所で選べる単位（#603） */
     genres: () => GENRES.map((g) => ({ id: g.id, label: g.label, units: g.units.filter(unitAvailable) })),
+    /* #615：インスペクタの面の番号（無ければ -1）と、その中身 */
+    inspector: () => ({ idx: inspIdx(), tab: cfg.insp.tab, dist: cfg.insp.dist, unit: inspIdx() >= 0 ? inspUnit() : null }),
   };
 })();
