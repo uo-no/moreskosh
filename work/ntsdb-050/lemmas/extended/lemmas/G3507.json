@@ -1,0 +1,418 @@
+{
+ "lemma": "νεφέλη",
+ "lemmaId": "grc:G3507",
+ "strong": "G3507",
+ "status": "final",
+ "collation": "extended",
+ "updated": "2026-12-02",
+ "senses": [
+  {
+   "id": "1",
+   "label": "雲（空の雲）",
+   "label_en": "cloud (in the sky)",
+   "label_es": "nube (en el cielo)",
+   "label_sv": "moln (på himlen)",
+   "def": "空に現れる雲。天気のしるしとして見える雲、水を含まない雲のたとえ。",
+   "def_en": "A cloud that appears in the sky: a cloud seen as a sign of the weather, or the image of a cloud that holds no water.",
+   "def_es": "Una nube que aparece en el cielo: la nube que se ve como señal del tiempo, o la imagen de una nube sin agua.",
+   "def_sv": "Ett moln som syns på himlen: ett moln som är tecken på vädret, eller bilden av ett moln utan vatten.",
+   "layers": {
+    "nt": 2,
+    "lxx": "attested",
+    "fathers": "none"
+   },
+   "note": "ルカ12:54（西に雲が出るのを見る）、ユダ12（水のない雲）。LXX 列王上18:44・伝道者11:4・ヨブ37:11 に並行。"
+  },
+  {
+   "id": "2",
+   "label": "神の臨在を示す雲",
+   "label_en": "cloud of God’s presence",
+   "label_es": "nube de la presencia de Dios",
+   "label_sv": "moln som visar Guds närvaro",
+   "def": "神の臨在を示す雲。神が人々と共におられるしるしとなる雲。山上で人々を覆い、その中から声が響く雲、荒野で民を導き覆った雲。",
+   "def_en": "A cloud that marks God’s presence with his people: the cloud that overshadows people on the mountain and from which a voice sounds, and the cloud that led and covered the people in the wilderness.",
+   "def_es": "Una nube que señala la presencia de Dios con su pueblo: la nube que cubre con su sombra a las personas en el monte y de la cual sale una voz, y la nube que guió y cubrió al pueblo en el desierto.",
+   "def_sv": "Ett moln som visar Guds närvaro hos sitt folk: molnet som överskuggar människor på berget och ur vilket en röst hörs, och molnet som ledde och täckte folket i öknen.",
+   "layers": {
+    "nt": 9,
+    "lxx": "attested",
+    "fathers": "none"
+   },
+   "note": "マタイ17:5（2）、マルコ9:7（2）、ルカ9:34-35（3）：変貌の山で人々を覆い、その中から声が響く。Ⅰコリント10:1-2（2）：荒野の雲。LXX 出エジプト13:21・列王上8:10-11・民数記12:5 に並行。1コリ10 は荒野の雲として本語義に置いた（境界例）。"
+  },
+  {
+   "id": "3",
+   "label": "天から来る者・天に上る者に伴う雲",
+   "label_en": "cloud accompanying one who comes from or goes up to heaven",
+   "label_es": "nube que acompaña al que viene del cielo o sube al cielo",
+   "label_sv": "moln som åtföljer den som kommer från himlen eller stiger upp till himlen",
+   "def": "天から来る者・天に上る者に伴う雲。人の子の来臨、昇天、主との出会い、天への引き上げに伴って現れる雲。『雲のうちに来る』『雲に包まれて上る』。",
+   "def_en": "A cloud that appears with the coming of the Son of Man, an ascension, the meeting with the Lord, or being taken up to heaven: “coming in a cloud”, “going up in the cloud”.",
+   "def_es": "Una nube que aparece con la venida del Hijo del Hombre, una ascensión, el encuentro con el Señor o el ser llevado al cielo: «viniendo en una nube», «subiendo en la nube».",
+   "def_sv": "Ett moln som visar sig vid Människosonens ankomst, en uppstigning, mötet med Herren eller upptagandet till himlen: ”kommande i ett moln”, ”uppstigande i molnet”.",
+   "layers": {
+    "nt": 14,
+    "lxx": "attested",
+    "fathers": "none"
+   },
+   "note": "マタイ24:30・26:64、マルコ13:26・14:62、ルカ21:27、使徒1:9、Ⅰテサロニケ4:17、黙示録1:7・10:1・11:12・14:14-16（14:14は2）。LXX ダニエル7:13 に並行。黙示録10:1（雲をまとう天使）は天から降る者に伴う雲として本語義に置いた（境界例）。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {},
+ "unresolved": [],
+ "layer_notes": "七十人訳の用例は代表例（出エジプト13:21、列王上8:10-11、ダニエル7:13 など）で確認。教父の用例は未確認（この作業環境に教父コーパスが無い）。新約に無い用法は代表例の範囲では見当たらない。",
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n46010001014": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42012054008": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42009034018": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66010001011": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66014014010": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n44001009008": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42009034006": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n40017005005": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n41009007003": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66014014005": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42009035006": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n40017005014": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n41009007011": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66014015016": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66014016007": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n40024030030": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n40026064026": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n41014062022": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66001007005": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n46010002009": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n42021027010": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n66011012019": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n52004017012": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n41013026010": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n65001012013": {
+   "senses": [
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 9,
+    "1": 2,
+    "3": 14
+   },
+   "by": "multi-div",
+   "division": 3
+  }
+ }
+}
