@@ -67,15 +67,15 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 /* 面 */
 .cmp-main { flex: 1; min-height: 0; display: grid; }
 .cmp-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--border-soft); background: var(--bg); }
-.cmp-pane-h { position: relative; display: flex; align-items: center; gap: var(--space-xs); padding: 2px var(--space-xs); border-bottom: 1px solid var(--border-soft); background: var(--bg-panel); }
+.cmp-pane-h { position: relative; display: flex; align-items: center; gap: var(--space-xs); padding: 2px var(--space-xs); border-top: 3px solid var(--accent-mid); border-bottom: 1px solid var(--border); background: var(--accent-light); }   /* #618：面ヘッダーを緑の帯にし、上下の面の境目を一目で分かるようにする */
 .cmp-pane-h .cmp-genre, .cmp-pane-h .cmp-unit { flex: 0 1 auto; min-width: 0; max-width: 100%; border-color: transparent; background: transparent; font-weight: var(--weight-semibold); }
 .cmp-pane-h .cmp-unit { font-weight: normal; }
 /* 本文の面のメニュー（#603 追加仕様）：単位＋本文の材料 */
 .cmp-tmenu-b { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: transparent; border: 1px solid transparent; border-radius: var(--radius-s); padding: 2px var(--space-xs); min-height: 30px; cursor: pointer; }
 .cmp-seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-s); overflow: hidden; flex: 0 1 auto; min-width: 0; }
-.cmp-seg-b { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 0; border-right: 1px solid var(--border-soft); padding: 2px var(--space-xs); min-height: 28px; cursor: pointer; white-space: nowrap; }
-.cmp-seg-b:last-child { border-right: 0; }
-.cmp-seg-b.on { background: var(--accent); color: #fff; font-weight: var(--weight-semibold); }
+.cmp-seg-b, .cmp-dens-b { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 0; border-right: 1px solid var(--border-soft); padding: 2px var(--space-xs); min-height: 28px; cursor: pointer; white-space: nowrap; }
+.cmp-seg-b:last-child, .cmp-dens-b:last-child { border-right: 0; }
+.cmp-seg-b.on, .cmp-dens-b.on { background: var(--accent); color: #fff; font-weight: var(--weight-semibold); }
 .cmp-nav-d { font-size: 10px; color: var(--text-sub); margin: 0 4px; white-space: nowrap; font-weight: normal; }
 @media (max-width: 720px) { .cmp-nav-d { display: none; } }
 .cmp-tmenu-b:hover, .cmp-tmenu-b[aria-expanded="true"] { border-color: var(--border); background: var(--bg); }
@@ -99,7 +99,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-x { margin-left: auto; border: none; background: none; color: var(--text-sub); font-size: var(--text-body); cursor: pointer; padding: 0 var(--space-xs); line-height: 1; }
 .cmp-x:hover { color: var(--text-main); }
 .cmp-body { flex: 1; min-height: 0; overflow: auto; padding: var(--space-sm) var(--space-md) var(--space-xl); outline: none; }
-.cmp-gutter { background: var(--bg-panel); }
+.cmp-gutter { background: var(--border); }
 .cmp-gutter.is-v { cursor: col-resize; }
 .cmp-gutter.is-h { cursor: row-resize; }
 .cmp-gutter:hover, .cmp-gutter.dragging { background: var(--accent-mid); }
@@ -358,6 +358,13 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-root .wlv-chip .dp-tense-perfect { text-decoration-line: underline; text-decoration-style: wavy; text-underline-offset: 3px; }
 .cmp-root .wlv-chip .dp-voice-middle::after, .cmp-root .wlv-chip .dp-voice-passive::after { content: '*'; font-size: var(--text-caption); color: var(--highlight); opacity: var(--opacity-secondary); margin-left: var(--space-xs); vertical-align: super; }
 .cmp-root .sd-view { padding: var(--space-sm) 0 var(--space-xl); min-width: 0; overflow-x: auto; }
+/* #618：役割図は面の幅より広いことがある。右端で黙って切れないよう、横スクロールの帯を面の下端に常時表示する
+   （図が縦に長いと図自身の帯は下の方にしか出ないため、スクロールは面の本体で受ける） */
+.cmp-pane[data-unit="role"] .cmp-body { overflow-x: scroll; overflow-y: auto; scrollbar-width: auto; scrollbar-color: var(--accent-mid) var(--bg-panel); }
+.cmp-pane[data-unit="role"] .cmp-body::-webkit-scrollbar { height: 12px; width: 12px; }
+.cmp-pane[data-unit="role"] .cmp-body::-webkit-scrollbar-track { background: var(--bg-panel); }
+.cmp-pane[data-unit="role"] .cmp-body::-webkit-scrollbar-thumb { background: var(--accent-mid); border-radius: 6px; border: 2px solid var(--bg-panel); }
+.cmp-pane[data-unit="role"] .cmp-role .sd-view { overflow-x: visible; width: max-content; min-width: 100%; }
 .cmp-root .sd-empty { padding: var(--space-lg); color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-root .sd-sentence { margin-bottom: var(--space-xl); padding-left: var(--space-sm); }
 .cmp-root .sd-sentence-ref { font-size: var(--text-caption); color: var(--text-sub); font-weight: 400; margin-bottom: var(--space-xs); letter-spacing: 0.02em; }
