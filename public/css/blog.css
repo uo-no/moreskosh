@@ -1,0 +1,55 @@
+/* ブログ（/ja/blog/…）用。生成器 scripts/build-blog.cjs の出力が /css/static-pages.css の後に読む（キュー #623）。
+   値は css/tokens.css のトークンのみ。static-pages.css の h2（小さなラベル）を、記事本文では読み物の見出しに戻す。 */
+
+/* パンくず */
+.bl-crumbs ol{list-style:none;margin:0 0 var(--space-lg);padding:0;display:flex;flex-wrap:wrap;gap:var(--space-xs);font-size:var(--text-caption);color:var(--text-sub)}
+.bl-crumbs li+li::before{content:"›";margin-right:var(--space-xs);color:var(--text-hint)}
+
+/* シリーズのラベル・導入文・空の索引 */
+.bl-series{margin:0 0 var(--space-xs);font-size:var(--text-caption);font-weight:var(--weight-semibold);letter-spacing:var(--tracking-label);color:var(--accent)}
+.bl-lead{margin-top:var(--space-sm);color:var(--text-sub);font-size:var(--text-body)}
+.bl-empty{color:var(--text-sub);font-size:var(--text-body)}
+
+/* 記事の一覧（トップ・クラスタ索引） */
+.bl-list{list-style:none;margin:var(--space-md) 0 0;padding:0;border-top:1px solid var(--border)}
+.bl-list>li{padding:var(--space-md) 0;border-bottom:1px solid var(--border)}
+.bl-list .bl-title{font-size:var(--text-body-lg);font-weight:var(--weight-semibold);line-height:1.5}
+.bl-list .bl-desc{margin-top:var(--space-xs);font-size:var(--text-body);color:var(--text-sub)}
+.bl-main>section{margin-top:var(--space-xl)}
+.bl-series-intro p{font-size:var(--text-body);color:var(--text-sub)}
+.bl-series-intro ul,.bl-bridge ul,.bl-related ul{margin:var(--space-sm) 0 0;padding-left:1.4em;font-size:var(--text-body)}
+.bl-series-intro li+li,.bl-bridge li+li,.bl-related li+li{margin-top:var(--space-xs)}
+
+/* 記事本文 */
+.bl-article{font-size:var(--text-body-lg);line-height:1.9}
+.bl-article h1{margin-bottom:var(--space-lg)}
+.bl-article h2{margin:var(--space-xl) 0 var(--space-sm);font-size:var(--text-title);font-weight:var(--weight-bold);letter-spacing:normal;color:var(--text);line-height:1.5}
+.bl-article h3{margin:var(--space-lg) 0 var(--space-sm);font-size:var(--text-body-lg);font-weight:var(--weight-bold);color:var(--text);line-height:1.5}
+.bl-article p+p,.bl-article p+ul,.bl-article p+ol,.bl-article ul+p,.bl-article ol+p{margin-top:var(--space-md)}
+.bl-article ul,.bl-article ol{margin:var(--space-sm) 0;padding-left:1.4em}
+.bl-article li{margin:var(--space-sm) 0}
+.bl-article li ul,.bl-article li ol{margin:var(--space-xs) 0}
+.bl-article blockquote{margin:var(--space-md) 0;padding:var(--space-sm) var(--space-md);border-left:3px solid var(--accent-mid);background:var(--bg-panel);border-radius:0 var(--radius-s) var(--radius-s) 0}
+.bl-article blockquote p{font-family:var(--font-prose)}
+.bl-article hr{margin:var(--space-xl) 0;border:0;border-top:1px solid var(--border)}
+.bl-article code{font-size:0.9em;padding:0 var(--space-xs);background:var(--bg-inset);border-radius:var(--radius-s)}
+.bl-grc{font-family:var(--font-greek);font-size:1.12em}
+
+/* 判断ケース：見出し直下の「答えの要約」 */
+.bl-answer{padding:var(--space-md);background:var(--accent-light);border-radius:var(--radius-m);font-size:var(--text-body-lg)}
+
+/* 表：狭い画面では表だけを横にスクロールさせ、ページは崩さない */
+.bl-table{margin:var(--space-md) 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.bl-table table{border-collapse:collapse;min-width:100%;font-size:var(--text-body)}
+.bl-table th,.bl-table td{padding:var(--space-xs) var(--space-sm);border-bottom:1px solid var(--border);text-align:left;vertical-align:top;line-height:1.6}
+.bl-table th{font-weight:var(--weight-semibold);white-space:nowrap;background:var(--bg-panel)}
+
+/* FAQ（可視テキスト） */
+.bl-faq dl{margin:var(--space-sm) 0 0}
+.bl-faq dt{font-weight:var(--weight-semibold);font-size:var(--text-body)}
+.bl-faq dd{margin:var(--space-xs) 0 var(--space-md);color:var(--text-sub);font-size:var(--text-body)}
+
+@media (max-width:600px){
+  .bl-article h2{font-size:var(--text-body-lg)}
+  .bl-table table{font-size:var(--text-caption)}
+}
