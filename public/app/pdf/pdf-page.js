@@ -477,8 +477,15 @@
 
   /* 1日3ページの制限（#466・#474）：印刷（PDF 化）の操作をした時点で、その日の累計ページ数と今回の冊子のページ数で判定する。
      上限を超えるときは今日の分（上限まで）だけを印刷し、残りは翌日に回す（続き方式）。印刷のたびに数える */
+  /* #632：ホーム画面に追加したウェブアプリ（standalone）では iOS の仕様で印刷シートが出ない。印刷の処理に入らず、枠・続きに触れず、案内だけを出す。
+     iOS Safari の navigator.standalone と display-mode: standalone の両方を見る。通常のブラウザでは常に false */
+  const isStandalone = () => {
+    try { if (navigator.standalone === true) return true; } catch (_) { /* noop */ }
+    try { return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); } catch (_) { return false; }
+  };
   function printBooklet() {
     if (!cur) return;
+    if (isStandalone()) { showCut(Q.TEXT_STANDALONE); return; }
     const st = store(), day = Q.today();
     if (trial) { // 試用（#480）：分割せず・数えず・続きを読み書きせず、常に全体を印刷する。使い切りの保存状態でも印刷できる
       $('pdf-limit').hidden = true;
@@ -581,6 +588,7 @@
     renderSaved();
   }
   async function openSaved(row, btn) {
+    if (isStandalone()) { setSavedMsg(Q.TEXT_STANDALONE); return; } /* #632：枠に触れない経路だが、同じ制限を受ける */
     btn.disabled = true;
     setSavedMsg('保存した冊子を開いています…');
     try {
