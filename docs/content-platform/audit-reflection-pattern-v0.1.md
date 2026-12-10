@@ -49,3 +49,33 @@
 - 検証例：PHP 1:21（ζῆν・ἀποθανεῖν、構造のみ）、MAT 13:3（目的＋τοῦ）、
   MAT 13:4（時＋読み分け＋ἐν τῷ）、MAT 26:32（時＋μετὰ τό、δὲ 介在）、
   MAT 6:24（冠詞なし → 構造なし、補語のみ）、回帰 ROM 1:1 / JHN 2:17 / ROM 8:35。
+
+## 適用例：分詞（2026-12-10、キュー #640）
+
+- 凍結仕様：「分詞カテゴリ：構造軸と意味候補の分離 凍結仕様（確定版）」（Notion キュー #640 に全文）。
+  監査根拠は監査ブランチの participle-first-pass-audit-v0.1.md／ledger-v0.1.csv。
+- レジストリ差分：participle カテゴリに `structural_axes: [construction]`
+  （forms: substantival / periphrastic / genitive_absolute）。
+  `participle.substantival`・`participle.periphrastic`・`participle.genitive_absolute` を
+  `status: "replaced"`（`replaced_by: "participle.structural_axes.construction.<form>"`）。
+  意味候補10件に `certainty: "provisional"`、未解決4件
+  （adverbial_temporal / adverbial_causal / adverbial_means / redundant）に
+  `certainty: "unresolved"` と `audit_disposition`・`audit_ref` を付与。
+  属格カテゴリ側の `genitive.absolute` は変更せず、二重登録が残る（決定7）。
+- 検出：`participleStructure(tokens, idx)`（window.App.syntax にも公開）。
+  厳格条件を満たさなければ null。代名詞の形態コード 'P-…' と前置詞 'P' の衝突を
+  避けるため、品詞は class を優先する `_ptcStructPos` で見る（MAT 9:18 αὐτοῦ は P-GSM）。
+  迂言（periphrastic）は、述語的分詞（participle.predicate）の必須信号
+  `context_has_copula()` が厳格条件の箇所で常に成り立ち、形の上で切り分けられないため、
+  決定3に従い構造表示を出さない（内部判定 `_participleStructureDetect` は
+  `suppressed: "predicate_competition"` を返す）。
+- 到達範囲（NT、分詞 6657 語）：substantival 829、genitive_absolute 170、
+  periphrastic 153（全件抑止）。回帰は `scripts/participle-structure-regression.cjs`。
+- 表示：構造は「構造」行（desktop の形態グリッド／mobile の「構造：…」）。
+  未解決4件は候補一覧に出さず、該当箇所でのみ「未解決」ブロックを別に添える
+  （他の候補は通常どおり）。他カテゴリ30件の未解決表示は従来どおり。
+- 生成への影響（手順2・4の確認結果）：置換した3タイプは表示しきい値を超える候補
+  （substantival 1399 語・periphrastic 643 語・genitive_absolute 450 語で確度0.40以上）
+  だったため、不定詞の例と違い、reading-policy.json 経由の読書支援文
+  （identification / single_action / background）と、phrase-analyzer の
+  phrase.genitive_absolute（分詞アンカー）に影響が出る。扱いは #640 の結果欄を参照。
