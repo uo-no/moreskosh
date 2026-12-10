@@ -49,7 +49,7 @@ check('同じ語カードの判定（箇所・見出し語・Strong・語義番�
 
 const m = CD.noteRow('memo', ref, 2, 4, '  一行目\n二行目  ');
 check('メモの行：範囲つき・前後の空白だけ落とす（中身は変えない）', JSON.stringify(m) === JSON.stringify({ kind: 'memo', book: 'ROM', chapter: 1, verse: 2, verse_end: 4, body: '一行目\n二行目' }), JSON.stringify(m));
-check('訳文の行：1節なら verse_end は null', CD.noteRow('translation', ref, 3, 3, 'x').verse_end === null);
+check('自分の訳文の行は作らない（アカウントへ送らない・#613）', CD.noteRow('translation', ref, 3, 3, 'x') === null);
 check('空・上限超え・語カードの種類は作らない', CD.noteRow('memo', ref, 1, 1, '  \n ') === null && CD.noteRow('memo', ref, 1, 1, 'あ'.repeat(CD.COLLECT_BODY_MAX + 1)) === null && CD.noteRow('word_card', ref, 1, 1, 'x') === null);
 
 const items = [

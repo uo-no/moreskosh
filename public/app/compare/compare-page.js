@@ -404,7 +404,8 @@
     const units = `<fieldset class="cmp-tm-units"><legend>この面の表示</legend>${inG.map((u) => `<label><input type="radio" class="cmp-tu" name="cmp-tu-${idx}" value="${u}"${u === unit ? ' checked' : ''}> ${esc(UNIT_LABEL[u])}</label>`).join('')}</fieldset>`;
     if (unit !== 'text') return units;
     const sel = new Set(cfg.mats);
-    const box = (k, label, note) => `<label><input type="checkbox" name="cmp-mat" value="${esc(k)}"${sel.has(k) ? ' checked' : ''}> ${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</label>`;
+    /* off＝この章に本文が無い訳：チェック不可（disabled・未チェック）にし、理由をその行に出す（チェックが入っているのに出ない状態を作らない） */
+    const box = (k, label, note, off) => `<label${off ? ' class="is-off"' : ''}><input type="checkbox" name="cmp-mat" value="${esc(k)}"${!off && sel.has(k) ? ' checked' : ''}${off ? ' disabled' : ''}> ${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</label>`;
     const here = mineChapterLabels();
     const away = cfg.mats.filter(isMineMat).map((k) => k.slice(5)).filter((l) => !here.includes(l));
     return `${units}
@@ -413,7 +414,7 @@
         <p class="cmp-mat-g">訳</p>
         ${CD.TRANSLATIONS.map((t) => box('tr:' + t.code, t.label)).join('')}
         <p class="cmp-mat-g">取り込んだ訳</p>
-        ${here.map((l) => box('mine:' + l, l)).join('')}${away.map((l) => box('mine:' + l, l, '（この章には未取り込み）')).join('')}
+        ${here.map((l) => box('mine:' + l, l)).join('')}${away.map((l) => box('mine:' + l, l, '（この章には未取り込みのため選べません）', true)).join('')}
         ${here.length || away.length ? '' : '<p class="cmp-note">この章に取り込んだ訳はまだありません。</p>'}
         <p class="cmp-mat-act"><button type="button" class="cmp-btn" data-act="mine-mgr">訳文を取り込む・管理する</button></p>
         ${cfg.mats.length > MATS_SOFT_MAX ? `<p class="cmp-note cmp-mat-many" role="status">並列は${MATS_SOFT_MAX}件までが見やすい目安です</p>` : ''}
@@ -1821,8 +1822,8 @@
   function collVerseOpts(sel) { return S.verses.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${v}</option>`).join(''); }
   const COLL_NOTES = [
     '語カードは、見出し語・Strong 番号・語義番号・箇所だけを保存します。聖書の本文や訳文は保存しません。語義の名前は、表示のたびに辞書から引きます。',
-    '「自分の訳文」には、自分で書いた訳だけを保存してください。「自分の訳文」レーンに貼った訳文は、これまでどおりこの端末だけに置き、アカウントには上げません。',
-    '集めたものは、保存先の設定（この端末／アカウント）にかかわらず、アカウントに保存します。',
+    '自分の訳文：この端末だけに保存します。アカウントには上げません。',
+    '語カード・メモ：アカウントに保存します。',
   ];
   async function renderCollected(body, gen, msg) {
     body.classList.add('cmp-coll');
@@ -1877,7 +1878,7 @@
     const outside = COLL.items.length - items.length;
     if (outside > 0) h += `<p class="cmp-mine-note">この章のほかの節にも、集めたものが${outside}件あります（その節を開くと出ます）。</p>`;
     h += `<div class="cmp-coll-form"><h3 class="cmp-coll-h">加える</h3><div class="cmp-coll-frow">`
-      + '<select class="cmp-coll-kind" aria-label="加えるもの"><option value="memo">自分のメモ</option><option value="translation">自分の訳文</option></select>'
+      + '<select class="cmp-coll-kind" aria-label="加えるもの"><option value="memo">自分のメモ</option></select>'
       + `<select class="cmp-coll-f" aria-label="開始節">${collVerseOpts(S.ref.from)}</select><span>–</span><select class="cmp-coll-t" aria-label="終了節">${collVerseOpts(S.ref.to)}</select><span>節</span></div>`
       + `<textarea class="cmp-mine-in cmp-coll-in" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="本文（自分で書いたもの）" placeholder="自分で書いたメモ・訳"></textarea>`
       + '<span class="cmp-mine-act"><button type="button" data-coll="save">保存する</button></span></div>';
@@ -1909,11 +1910,12 @@
       } else if (act === 'save') {
         const form = btn.closest('.cmp-coll-form');
         const f = Number(form.querySelector('.cmp-coll-f').value), t = Number(form.querySelector('.cmp-coll-t').value);
-        const row = CD.noteRow(form.querySelector('.cmp-coll-kind').value, S.ref, Math.min(f, t), Math.max(f, t), form.querySelector('.cmp-coll-in').value);
+        /* 自分の訳文はアカウントへ送らない（本人決定 2026-12-10）。種類はメモに固定する */
+        const row = CD.noteRow('memo', S.ref, Math.min(f, t), Math.max(f, t), form.querySelector('.cmp-coll-in').value);
         if (!row) { collMsg(btn, '本文を書いてから保存してください。'); btn.disabled = false; return; }
         const saved = await A1.collected.add(row);
         if (COLL.key === key) COLL.items.push(saved);
-        collRefresh(row.kind === 'memo' ? 'メモを保存しました。' : '自分の訳文を保存しました。');
+        collRefresh('メモを保存しました。');
       } else if (act === 'update') {
         const li = btn.closest('.cmp-coll-i');
         const x = COLL.items.find((y) => y.id === btn.dataset.id);
