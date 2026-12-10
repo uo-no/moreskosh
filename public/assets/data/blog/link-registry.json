@@ -1,0 +1,8 @@
+{
+ "_meta": {
+  "description": "ブログ記事へのリンクレジストリ（キュー #623）。公開済み記事のみ。byStrong：Strong 番号→記事 URL の配列、byChapter：\"BOOK 章\"→記事 URL の配列。生成物：scripts/build-blog.cjs。直接編集しない。",
+  "origin": "https://moreskosh.com"
+ },
+ "byStrong": {},
+ "byChapter": {}
+}

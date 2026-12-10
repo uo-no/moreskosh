@@ -1,0 +1,38 @@
+{
+  "_comment": "ブログ生成器（scripts/build-blog.cjs、キュー #623）の設定。表示名・説明文・クラスタ・判断ケース記事の節の見出しはここで変える（コードを変えない）。",
+  "lang": "ja",
+  "blogLabel": "ブログ",
+  "emptyText": "公開済みの記事はまだありません。",
+  "series": {
+    "category": {
+      "label": "文法カテゴリー",
+      "description": "ギリシャ語の文法項目を1つずつ取り上げ、新約の実例で形・働き・紛らわしい点をたどる記事です。クラスタ（不定詞など）ごとに順に読めます。"
+    },
+    "case": {
+      "label": "判断ケース",
+      "description": "1つの箇所の1つの語について、語義の候補と判断材料を並べ、何が決め手になりうるか、なぜ確定しないかを示す記事です。",
+      "indexTitle": "判断ケース"
+    }
+  },
+  "clusters": [
+    { "id": "infinitive", "label": "不定詞", "description": "新約ギリシャ語の不定詞を、形・働き・紛らわしい点の順に読むシリーズです。" }
+  ],
+  "caseSections": ["その箇所の本文と語の位置", "候補の語義", "判断材料", "何が決め手になりうるか・なぜ確定しないか", "NTSDB での扱い"],
+  "labels": {
+    "bridge": "原文をアプリで読む",
+    "bridgeLink": "{book} {chapter}:{verse} をアプリで原文から読む",
+    "related": "関連リンク",
+    "prevArticle": "前の記事",
+    "nextArticle": "次の記事",
+    "wordPage": "{lemma}（{strong}）の語ページ",
+    "chapterPage": "{book} {chapter}章のギリシャ語本文",
+    "faq": "よくある質問",
+    "seriesIndex": "記事一覧",
+    "credits": "出典"
+  },
+  "credits": [
+    "ギリシャ語本文：SBLGNT（© SBL / Faithlife、CC BY 4.0）",
+    "語義：NTSDB（本プロジェクト作成）"
+  ],
+  "publisherName": "Bible Green"
+}
