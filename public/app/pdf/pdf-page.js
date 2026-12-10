@@ -17,8 +17,8 @@
  * 1日3ページの制限（#466・#474）：プレビュー（生成）は無制限。残量は「印刷・PDF に保存」の下の3分割バーに常時出し、打ち切りの瞬間だけ文A・文B（#477）。印刷（PDF 化）の時点で、印刷レイアウトのページ数（app/pdf/page-split.js）と
  *   その日の累計から、今日の残りのページ数までだけを印刷する。残りは、別の日にもう一度印刷すると続きから（app/pdf/pdf-quota.js）。ブラウザの localStorage だけで数える緩い実装。
  *   課金・ライブラリは入れない。有料化の選択肢は出さない。
- * アカウント基盤（#580）：登録は任意。ログイン状態の表示と保存先の切り替え（端末内→アカウント）を面の右上に置き（assets/js/account-badge.js）、
- *   保存先が「アカウント」のときだけ、印刷の操作ごとに生成履歴（日時・冊子の題・/pdf?url=…・ページ数）をアカウントへ記録する。
+ * アカウント基盤（#580）：登録は任意。ログイン状態の表示はヘッダー右端（アバター／「ログイン」。assets/js/account-badge.js の mountHeader）。保存先はアカウントに統一（#628。セレクトは廃止）。
+ *   ログイン中だけ、印刷の操作ごとに生成履歴（日時・冊子の題・/pdf?url=…・ページ数）をアカウントへ記録する。
  *   PDF はブラウザの印刷で作るため、PDF 実体（ファイル）はこの画面では受け取れず保存しない（pdf_path は空）。1日3ページの制限は従来どおり端末内で数える。
  * 計測値は window.__pdfMetrics に置く（画面には出さない）。
  */
@@ -522,16 +522,21 @@
   const setSavedMsg = (t) => { const m = $('pdf-saved-msg'); if (m) { m.textContent = t || ''; m.hidden = !t; } };
   function renderSaved() {
     const A = window.Account;
-    const st = A && A.user();
-    savedBox.hidden = !st;
-    if (!st) return;
+    if (!A || !savedBox) return;
+    const st = A.user();
     const ul = $('pdf-saved-list');
     ul.textContent = '';
+    /* #628：保存先はアカウントに統一。未ログインでは保存せず、ログインすると保存できる旨の案内を出す（印刷・無料枠は従来どおり） */
+    if (!st) {
+      savedBox.hidden = false;
+      $('pdf-saved-empty').hidden = false;
+      $('pdf-saved-empty').textContent = 'ログインすると、印刷した冊子をアカウントに保存して、あとで開き直せます。ログインしなくても印刷できます（この場合、冊子は保存されません）。';
+      return;
+    }
+    savedBox.hidden = false;
     const rows = savedRows.filter((r) => A.pdfHistory.isBooklet(r));
     $('pdf-saved-empty').hidden = rows.length > 0;
-    $('pdf-saved-empty').textContent = A.getSaveTarget('pdf') === 'account'
-      ? 'まだありません。冊子を印刷すると、ここに保存されます。'
-      : '保存先が「この端末」のため、保存していません。保存先を「アカウント」にすると、印刷した冊子がここに残ります。';
+    $('pdf-saved-empty').textContent = 'まだありません。冊子を印刷すると、ここに保存されます。';
     for (const r of rows) {
       const li = document.createElement('li');
       const label = document.createElement('span');
@@ -595,7 +600,7 @@
     setTimeout(restore, 60000);
   }
 
-  { const ab = document.querySelector('[data-account-badge]'); if (ab && window.AccountBadge) window.AccountBadge.mount(ab, 'pdf'); }
+  { const ah = document.querySelector('[data-account-header]'); if (ah && window.AccountBadge) window.AccountBadge.mountHeader(ah); }
   trial = Q.isTrial(store(), location.search);
   renderQuota();
   $('pdf-form').addEventListener('submit', (ev) => { ev.preventDefault(); generate($('pdf-url').value); });

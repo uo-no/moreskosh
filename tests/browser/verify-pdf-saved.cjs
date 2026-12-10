@@ -4,13 +4,13 @@
  *
  * 本番の _redirects・_headers（CSP）を再現して配信し、Supabase（履歴の表・Storage）は Playwright の模擬（メモリ上）で受ける。
  * 確かめること：
- *   1. 登録なし：保存の欄は出ない。印刷しても Supabase へ何も送らない（従来どおり・保存しない）
+ *   1. 登録なし：保存の欄にログインを促す案内が出る（#628）。印刷しても Supabase へ何も送らない（従来どおり・保存しない）
  *   2. ログイン中（既定＝アカウント）：印刷の操作で冊子の印刷用 HTML を Storage へ上げ、履歴を1件残す。無料枠はこの印刷で消費
  *   3. 開き直すと「保存した冊子」に出る。「開いて印刷」で保存した HTML がそのまま取り出され、印刷の経路に渡る
  *   4. 再ダウンロードは無料枠を消費しない・履歴も保存も増やさない（pdf_quota_v1・pdf_progress_v1 不変、書き込み 0 件）
  *   5. 無料枠が尽きた日でも、保存した冊子は開いて印刷できる
  *   6. 削除は Storage と履歴の両方から消す
- *   7. 保存先を「この端末」にすると保存しない
+ *   7. 過去に端末内（device）を選んだ値が残っていても、保存先はアカウントに統一（#628。値は消さない）
  *   8. Storage に上げられなくても、印刷は止まらず履歴は残る（保存した冊子としては出ない）
  *   9. 画面のエラーなし・CSP の拒否なし
  * 実行：node tests/browser/verify-pdf-saved.cjs
@@ -80,9 +80,9 @@ const writes = (log) => log.filter((l) => /^(POST|PUT|PATCH|DELETE) \/(rest\/v1\
     {
       const st = {}; const { ctx, page } = await newPage(browser, { session: false, st });
       await generate(page, base);
-      const hidden = !(await vis(page, '#pdf-saved'));
+      const guide = (await vis(page, '#pdf-saved-empty')) && /ログインすると/.test(await page.textContent('#pdf-saved-empty')) && (await page.$$('#pdf-saved-list li')).length === 0;
       await page.click('#pdf-print'); await page.waitForTimeout(500);
-      check('1 登録なし：保存の欄は出ない・印刷しても履歴・Storage へ何も送らない（従来どおり）', hidden && writes(st.log).length === 0 && !!(await quota(page)), st.log.join(','));
+      check('1 登録なし：保存の欄にログインで保存できる旨の案内・印刷しても履歴・Storage へ何も送らない・無料枠は従来どおり', guide && writes(st.log).length === 0 && !!(await quota(page)), st.log.join(','));
       errs.push(...page.errors, ...page.csp); await ctx.close();
     }
     /* 2〜6 ログイン中（既定） */
@@ -121,7 +121,8 @@ const writes = (log) => log.filter((l) => /^(POST|PUT|PATCH|DELETE) \/(rest\/v1\
     {
       const st = {}; const { ctx, page } = await newPage(browser, { target: 'device', st });
       await generate(page, base); await page.click('#pdf-print'); await page.waitForTimeout(600);
-      check('7 保存先「この端末」：保存も記録もしない', writes(st.log).length === 0 && st.rows.length === 0, st.log.join(','));
+      const kept = await page.evaluate(() => localStorage.getItem('acct_save_target_v1'));
+      check('7 過去に「この端末」を選んだ値が残っていても、アカウントに保存する（保存先セレクトは無い。値は消さない）', st.rows.length === 1 && Object.keys(st.files).length === 1 && !(await page.$('[data-acct-target]')) && /device/.test(kept || ''), `rows=${st.rows.length} kept=${kept}`);
       errs.push(...page.errors, ...page.csp); await ctx.close();
     }
     /* 8 Storage 失敗 */

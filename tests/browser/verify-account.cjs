@@ -315,9 +315,9 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
   {
     const { ctx, page } = await newPage(browser, base);
     await page.goto(base + '/pdf'); await settle(page, 600);
-    const t = await page.textContent('[data-account-badge]');
-    const href = await page.$eval('[data-account-badge] a', (a) => a.getAttribute('href'));
-    check('H /pdf 未ログイン：「保存先：この端末」とログインの入口（戻り先付き）。登録なしでも使える', /保存先：この端末/.test(t) && href === '/account?return=%2Fpdf' && await visible(page, '#pdf-form'), `${t} ${href}`);
+    const t = (await page.textContent('[data-account-header]')).trim();
+    const href = await page.$eval('[data-account-header] a', (a) => a.getAttribute('href'));
+    check('H /pdf 未ログイン：ヘッダー右端に「ログイン」ボタン（戻り先付き）。本文側に保存先の行は無い。登録なしでも使える', t === 'ログイン' && href === '/account?return=%2Fpdf' && !(await page.$('[data-account-badge]')) && await visible(page, '#pdf-form'), `${t} ${href}`);
     check('H /pdf 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
     await ctx.close();
   }
@@ -327,13 +327,21 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     await page.goto(base + '/pdf?url=' + encodeURIComponent('ローマ 1:1'));
     await page.waitForFunction(() => !document.getElementById('pdf-result').hidden, null, { timeout: 60000 });
     await settle(page, 400);
-    const sel = await page.$eval('[data-account-badge] select', (s) => s.value).catch(() => null);
+    const sel = (await page.$('[data-acct-target]')) ? 'selector' : 'account';
     await page.click('#pdf-print'); await settle(page, 600);
     const posts = state.log.filter((r) => r.path === '/rest/v1/pdf_history' && r.method === 'POST');
     if (target === 'device') {
-      check('H /pdf ログイン中：「この端末」を選んだときは、印刷しても記録・保存しない', sel === 'device' && posts.length === 0 && !(state.uploads || []).length, `選択=${sel} 記録=${posts.length}`);
+      check('H /pdf ログイン中：過去に「この端末」を選んだ値が残っていても、アカウントに保存する（#628）', sel === 'account' && posts.length === 1, `選択=${sel} 記録=${posts.length}`);
     } else if (target === 'default') {
-      check('H /pdf ログイン中：保存先の既定は「アカウント」（#591）', sel === 'account' && posts.length === 1, `選択=${sel} 記録=${posts.length}`);
+      check('H /pdf ログイン中：保存先はアカウント（セレクトなし。#591・#628）', sel === 'account' && posts.length === 1, `選択=${sel} 記録=${posts.length}`);
+      const av = (await page.textContent('[data-acct-avatar]')).trim();
+      const rowGone = !(await page.$('.pdf-acct-row')) && !(await page.$('[data-account-badge]'));
+      await page.click('[data-acct-avatar]');
+      const em = (await page.textContent('[data-acct-email]')).trim();
+      const ah = await page.$eval('[data-acct-account]', (a) => a.getAttribute('href'));
+      check('H /pdf ログイン中：ヘッダー右端にアバター（頭文字）、メニューにメール・アカウント(/account)・ログアウト。本文側に行なし', av.length === 1 && em.charAt(0).toUpperCase() === av.toUpperCase() && ah.startsWith('/account') && rowGone && !!(await page.$('[data-acct-logout]')), `${av} ${em} ${ah}`);
+      await page.click('[data-acct-logout]'); await settle(page, 600);
+      check('H /pdf ログアウト：ヘッダーが「ログイン」ボタンに戻る', (await page.textContent('[data-account-header]')).trim() === 'ログイン');
     } else {
       const b = posts[0] && posts[0].body;
       check('H /pdf 保存先「アカウント」：印刷の操作で冊子の印刷用 HTML を Storage へ保存し、生成履歴（冊子の題・/pdf?url=…・ページ数・保存先）を記録', sel === 'account' && posts.length === 1 && b.target_url.startsWith('/pdf?url=') && b.target_label && Number.isInteger(b.pages) && /^11111111-2222-3333-4444-555555555555\/.+\.html$/.test(b.pdf_path || '') && (state.uploads || []).length === 1, JSON.stringify(b));
