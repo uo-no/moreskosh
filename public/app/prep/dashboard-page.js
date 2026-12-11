@@ -61,7 +61,7 @@
   const VIEWED_SHOW = 20;
   function renderViewed(rows) {
     const el = $('dsh-viewed');
-    if (!rows.length) { el.innerHTML = emptyP('まだありません。作業台で語を選ぶと、ここに並びます。'); return; }
+    if (!rows.length) { el.innerHTML = emptyP('まだありません。ワークスペースで語を選ぶと、ここに並びます。'); return; }
     const seen = new Map();   /* 書.章.節 → { book, ch, v, lemmas[] }（最初に出たもの＝最も新しい順） */
     for (const r of rows) {
       const k = `${r.book}.${r.chapter}.${r.verse}`;
@@ -77,7 +77,7 @@
   const KIND_LABEL = { word_card: '語カード', memo: 'メモ', translation: '訳文' };
   function renderCollected(items) {
     const el = $('dsh-coll');
-    if (!items.length) { el.innerHTML = emptyP('まだありません。作業台の辞書の「集める」や、「集めたもの」の面のメモから足せます。'); return; }
+    if (!items.length) { el.innerHTML = emptyP('まだありません。ワークスペースの辞書の「集める」や、「集めたもの」の面のメモから足せます。'); return; }
     const groups = new Map();   /* 書.章 → { book, ch, from, to, n:{kind:件数} }（書・章の順：listAll の並び） */
     for (const x of items) {
       const k = `${x.book}.${x.chapter}`;
@@ -109,7 +109,7 @@
       h += '<p class="dsh-sub">この端末の「自分の訳文」（アカウントには上げていません）</p><ul class="dsh-list">' + local.map((x) =>
         `<li><a href="${esc(placeHref(x.book, x.ch))}">${esc(placeText(x.book, x.ch))}</a><span class="dsh-meta">${esc(x.labels.join('・'))}（${x.verses}節）</span></li>`).join('') + '</ul>';
     }
-    el.innerHTML = h || emptyP('まだありません。作業台の「自分の訳文」レーンに貼るか、「集めたもの」の面で訳文を書くと、ここに並びます。');
+    el.innerHTML = h || emptyP('まだありません。ワークスペースの「自分の訳文」レーンに貼るか、「集めたもの」の面で訳文を書くと、ここに並びます。');
   }
   /* この端末の「自分の訳文」（作業台の compare_texts_v2。形：{ "書.章": { entries: [{ label, verses: { 節: 本文 } }] } }）。
      読むだけ（書き換えない）。旧形式（compare_mytext_v1）しか無い端末は、作業台を一度開くと写される */
@@ -159,8 +159,8 @@
       el.textContent = 'ご利用プランの状態を確かめられませんでした。時間をおいて開き直してください。';
     } else {
       el.textContent = sub && sub.status
-        ? 'ご利用プランは終了しています。作業台をまた使うには、アカウント設定から申し込んでください。集めたものの書き出しは、アカウント設定からいつでもできます。'
-        : '作業台は、ご利用プラン（月 ¥1,000・年 ¥9,800）でお使いいただけます。学生の方は、申告だけで無料です。申し込みと学生の申告は、アカウント設定からできます。';
+        ? 'ご利用プランは終了しています。ワークスペースをまた使うには、アカウント設定から申し込んでください。集めたものの書き出しは、アカウント設定からいつでもできます。'
+        : 'ワークスペースは、ご利用プラン（月 ¥1,000・年 ¥9,800）でお使いいただけます。学生の方は、申告だけで無料です。申し込みと学生の申告は、アカウント設定からできます。';
     }
   }
 
@@ -177,7 +177,7 @@
     const nav = $('dsh-nav');
     if (!nav || !window.PrepNav) return;
     const lp = lastPlace();
-    const why = 'まだ箇所を開いていません。上の「箇所を開く」から作業台を開くと使えます。';
+    const why = 'まだ箇所を開いていません。上の「箇所を開く」からワークスペースを開くと使えます。';
     nav.innerHTML = window.PrepNav.html({
       current: 'home',
       href: Object.assign({ home: '/prep/dashboard' }, lp ? { text: lp + '#m=text', word: lp + '#m=word', collected: lp + '#m=collected' } : {}),
