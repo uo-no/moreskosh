@@ -171,7 +171,7 @@ function scriptureSamples() {
       await page.$eval(lane, (b) => b.textContent.includes('自分の訳文：この端末だけに保存します。アカウントには上げません。') && b.textContent.includes('語カード・メモ：アカウントに保存します。') && !b.textContent.includes('保存先の設定にかかわらず') && !b.textContent.includes('これまでどおりこの端末だけに置き') && /聖書の本文や訳文は保存しません/.test(b.textContent)).catch(() => false));
 
     /* メモ（1–3節）と自分の訳文（2節） */
-    await page.selectOption(`${lane} .cmp-coll-kind`, 'memo');
+    await page.click(`${lane} .cmp-coll-kb[data-kind="memo"]`);   /* #661：入口は［自分のメモ｜自分の訳文］のボタン */
     await page.selectOption(`${lane} .cmp-coll-f`, '1');
     await page.selectOption(`${lane} .cmp-coll-t`, '3');
     await page.fill(`${lane} .cmp-coll-form .cmp-coll-in`, '  呼ばれた使徒：召しの順序を見る。\n二行目のメモ  ');
@@ -180,7 +180,7 @@ function scriptureSamples() {
     const posts = collWrites(db).filter((r) => r.method === 'POST').map((r) => r.body);
     const memo = posts.find((b) => b.kind === 'memo');
     const tr = posts.find((b) => b.kind === 'translation');
-    check('C 自分の訳文は選べず、アカウントへ送られない（#613）', !(await page.$(`${lane} .cmp-coll-kind option[value="translation"]`)) && !tr);
+    check('C 自分の訳文はアカウントへ送られない（#613。#661：訳文の入口は端末保存のレーンへつなぐだけで、この欄から訳文の種類では保存しない）', !(await page.$(`${lane} .cmp-coll-kind option[value="translation"]`)) && !tr);
     check('C メモを節の範囲つきで保存（前後の空白だけ落とし、中身は変えない）',
       memo && memo.verse === 1 && memo.verse_end === 3 && memo.body === '呼ばれた使徒：召しの順序を見る。\n二行目のメモ' && memo.book === 'ROM' && memo.chapter === 1, JSON.stringify(memo));
     check('C 本文が空なら保存しない', await (async () => {
@@ -200,13 +200,13 @@ function scriptureSamples() {
     const back = await page.$$eval(`${lane} .cmp-coll-i`, (lis) => lis.map((li) => li.textContent));
     check('D 開き直すと、集めたもの（語カード・メモ）が面に戻ってくる（構成に面が残る）',
       collReads(db).length === before + 1 && back.length === 2 && back.some((t) => t.includes(card.lemma)) && back.some((t) => t.includes('召しの順序')), back.join(' / '));
-    /* #615：辞書は語タブ。#647：「集めたもの」の入口（件数）は箇所バーの1か所だけで、右の面のタブには出さない */
-    const tabN = await page.$$eval('.cmp-itab[data-itab="collected"]', (a) => a.length);
+    /* #615：辞書は語タブ。#661：右の面に「集めたもの」タブ（件数つき）があり、箇所バーと同じ件数 */
+    const tabN = await page.$eval('.cmp-itab[data-itab="collected"] .cmp-itab-n', (b) => (b.hidden ? 0 : Number(b.textContent))).catch(() => -1);
     await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
-    check('D 箇所バーの件数が 2（右の面に「集めたもの」タブは無い。#647）、辞書のカード（語義タブ）は「集めました」のまま',
-      (await chipCount(page)) === 2 && tabN === 0 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.disabled).catch(() => false)));
+    check('D 箇所バーの件数が 2（右の面の「集めたもの」タブの件数も 2。#661）、辞書のカード（語義タブ）は「集めました」のまま',
+      (await chipCount(page)) === 2 && tabN === 2 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.disabled).catch(() => false)));
 
-    await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);   /* 以下は右の面の「集めたもの」で見る（#647：入口は箇所バー） */
+    await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);   /* 以下は右の面の「集めたもの」で見る（#661：箇所バーのショートカットからも同じタブに着く） */
 
     /* E：本文が保存データに無い */
     const sent = collWrites(db).map((r) => r.raw).join('\n') + '\n' + db.log.map((r) => r.search).join('\n');

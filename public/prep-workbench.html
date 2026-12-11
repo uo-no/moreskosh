@@ -372,6 +372,16 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-coll-frow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-coll-frow select { font: inherit; }
 .cmp-coll .cmp-mine-note { margin-top: var(--space-xs); }
+/* 「加える」の入口（#661）：自分のメモ／自分の訳文の2つ。保存先の凍結文言は入口の直下 */
+.cmp-coll-kinds { display: inline-flex; gap: var(--space-xs); flex-wrap: wrap; }
+.cmp-coll-kb { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); padding: 2px var(--space-md); min-height: 30px; cursor: pointer; }
+.cmp-coll-kb:hover { background: var(--bg-panel); }
+.cmp-coll-kb.on { background: var(--accent-light); border-color: var(--accent-mid); color: var(--accent-dark); font-weight: var(--weight-semibold); }
+.cmp-coll-kb:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cmp-coll-dest .cmp-mine-note { margin: 0; }
+.cmp-coll-sub { display: flex; flex-direction: column; gap: var(--space-xs); }
+.cmp-coll-sub[hidden] { display: none; }
+.cmp-coll-guide { margin: 0; font-size: var(--text-caption); color: var(--text-sub); }
 
 /* モバイル（#646）：画面は分割せず1面だけ。面の切り替えは下部ナビ（css/prep-nav.css・app/prep/prep-nav.js。ダッシュボードと共通）。
    下部ナビは画面の列（flex）の最後の段なので、本文や操作ボタンには重ならない。下に出る知らせ（.cmp-toast）は下部ナビの上へ上げる */

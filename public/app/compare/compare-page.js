@@ -74,9 +74,12 @@
   const DENSITIES = [{ id: 'all', label: '全訳', short: '全訳' }, { id: 'one', label: '1訳のみ', short: '1訳のみ' }, { id: 'hide', label: '訳文を隠す', short: '隠す' }];
   const TEXT_UNITS = GENRES[0].units;   /* text・da・role・na28 */
   const TEXT_FILL = ['text', 'da', 'na28', 'role'];
-  /* #647：右の面のタブは［語義｜分布］。「集めたもの」の入口は箇所バーの1か所だけにし（モバイルは下部ナビ）、タブには出さない。
-     「語」は左の「語の役割」と名前が重なるため、辞書のタブは中身の名前「語義」にする（言葉は候補で、本人の確認で決める） */
-  const INSP_TABS = [{ id: 'dict', label: '語義' }, { id: 'dist', label: '分布' }];
+  /* #661：PC の右の面のタブは、語の選択状態にかかわらず［集めたもの｜語義｜分布］の3つに固定する（#647 で外した「集めたもの」を戻す。
+     語を選ぶと語義へ移る便利さはそのまま。集めたものへは1操作で戻れる）。箇所バーの「集めたもの（件数）」は同じタブを開くショートカット。
+     モバイルは下部ナビに「集めたもの」があるので、面の見出しのタブは［語義｜分布］だけ（MOBILE_TABS）。
+     「語」は左の「語の役割」と名前が重なるため、辞書のタブは中身の名前「語義」にする（#647） */
+  const INSP_TABS = [{ id: 'collected', label: '集めたもの' }, { id: 'dict', label: '語義' }, { id: 'dist', label: '分布' }];
+  const MOBILE_TABS = INSP_TABS.filter((t) => t.id !== 'collected');
   const DIST_CHIPS = [{ id: 'author', label: '著者' }, { id: 'cooc', label: '共起' }, { id: 'syntax', label: '構文' }, { id: 'domains', label: '意味領域' }];
   const DIST_UNITS = DIST_CHIPS.map((c) => c.id);
   const INSP_UNITS = ['dict', ...DIST_UNITS, 'collected'];
@@ -171,7 +174,7 @@
   function normalizeInsp(x) {
     const o = x && typeof x === 'object' ? x : {};
     return {
-      tab: INSP_TABS.some((t) => t.id === o.tab) || o.tab === 'collected' ? o.tab : DEFAULT_CONFIG.insp.tab,   /* #647：集めたものはタブには無いが、右の面の中身としては残す */
+      tab: INSP_TABS.some((t) => t.id === o.tab) ? o.tab : DEFAULT_CONFIG.insp.tab,
       dist: DIST_UNITS.includes(o.dist) ? o.dist : DEFAULT_CONFIG.insp.dist,
     };
   }
@@ -675,24 +678,23 @@
     if (el) el.remove();
   }
 
-  /* #615：インスペクタの見出し。タブ［語｜分布｜集めたもの］（集めたものには件数）と、分布タブのときだけチップ［著者｜共起｜構文｜意味領域］。
+  /* #615：インスペクタの見出し。タブ［集めたもの｜語義｜分布］（#661。集めたものには件数）と、分布タブのときだけチップ［著者｜共起｜構文｜意味領域］。
      どちらも現在値が常に押下状態で見える */
   function inspHeadHtml(unit) {
     const tab = DIST_UNITS.includes(unit) ? 'dist' : unit;
-    /* #646：モバイルは下部ナビに「集めたもの」（件数つき）があるので、「集めたもの」の面は名前だけ。
-       #647：PC も「集めたもの」の入口は箇所バーの1か所だけ（タブには出さない）。開いている間は面の名前を出し、
-       ［語義｜分布］のタブ（どちらも押されていない状態）で戻れるようにする */
+    /* #646：モバイルは下部ナビに「集めたもの」（件数つき）があるので、「集めたもの」の面は名前だけ・語の面のタブは［語義｜分布］ */
     const mob = isMobile();
     if (mob && tab === 'collected') return '<span class="cmp-pane-t">集めたもの</span>';
-    const title = tab === 'collected' ? '<span class="cmp-pane-t cmp-insp-t">集めたもの</span>' : '';
-    const tabs = INSP_TABS.map((t) => {
+    const tabs = (mob ? MOBILE_TABS : INSP_TABS).map((t) => {
       const on = t.id === tab;
-      return `<button type="button" role="tab" class="cmp-itab${on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${on}">${esc(t.label)}</button>`;
+      const n = t.id === 'collected' ? collInRange().length : 0;
+      const badge = t.id === 'collected' ? `<span class="cmp-itab-n" aria-label="${n}件"${n ? '' : ' hidden'}>${n || ''}</span>` : '';
+      return `<button type="button" role="tab" class="cmp-itab${on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${on}">${esc(t.label)}${badge}</button>`;
     }).join('');
     const chips = tab === 'dist'
       ? `<div class="cmp-ichips" role="group" aria-label="分布の種類">${DIST_CHIPS.map((c) => `<button type="button" class="cmp-ichip${c.id === unit ? ' on' : ''}" data-idist="${c.id}" aria-pressed="${c.id === unit}" title="${esc(UNIT_LABEL[c.id])}">${esc(c.label)}</button>`).join('')}</div>`
       : '';
-    return `${title}<div class="cmp-itabs" role="tablist" aria-label="語義・分布">${tabs}</div>${chips}`;
+    return `<div class="cmp-itabs" role="tablist" aria-label="${mob ? '語義・分布' : '集めたもの・語義・分布'}">${tabs}</div>${chips}`;
   }
   /* インスペクタのタブ・チップを替える。PC はインスペクタの中身（cfg.insp）だけを替え、面の並びは変えない。モバイルはその面の単位を替える */
   function setInspView(idx, { tab, dist }) {
@@ -1917,7 +1919,7 @@
      「自分の訳文」レーン（#550。貼った訳文を端末内だけに置く）とは別のもの。あのレーンは「どこにも送信されません」と約束しているので、
        中身をアカウントへ移すことはしない（移行なし）。この面の注記でそのことを断る。
      失敗の扱い：読み込めない・保存できないときは、その旨を出すだけ（画面の他の面は止めない）。 */
-  const COLL = { key: null, items: [], state: 'idle', gen: 0, editing: null };   /* state：idle｜loading｜ready｜error */
+  const COLL = { key: null, items: [], state: 'idle', gen: 0, editing: null, addKind: 'memo' };   /* addKind（#661）：「加える」の入口（memo｜translation） */   /* state：idle｜loading｜ready｜error */
   const _dictCards = new Map();   /* 辞書の面に出しているカード（verseId → カード）。「集める」のポインタを作るため */
   const acct = () => window.Account || null;
   const collKey = () => (S.ref ? `${S.ref.book}.${S.ref.ch}` : null);
@@ -1941,7 +1943,7 @@
     }
     collRefresh();
   }
-  /* 箇所バーの「集めたもの（件数）」。押すと「集めたもの」の面を出す */
+  /* 箇所バーの「集めたもの（件数）」。押すと右の面の「集めたもの」タブを開く（#661：タブと同じ場所・同じ状態に着く） */
   function collChipHtml() {
     const n = collInRange().length;
     const open = inspIdx() >= 0 && cfg.insp.tab === 'collected';   /* #647：右の面に出しているあいだは押下状態 */
@@ -1950,6 +1952,9 @@
   function syncCollChip() {
     const chip = $('#cmp-bar .cmp-coll-chip');
     if (chip) chip.outerHTML = collChipHtml();
+    /* #661：右の面の「集めたもの」タブの件数もそろえる */
+    const n = collInRange().length;
+    main.querySelectorAll('.cmp-itab[data-itab="collected"] .cmp-itab-n').forEach((b) => { b.textContent = n ? String(n) : ''; b.setAttribute('aria-label', `${n}件`); b.hidden = !n; });
   }
   /* 辞書のカードの「集める」ボタン（語の無いカードには出さない） */
   function collBtnHtml(c) {
@@ -1982,6 +1987,9 @@
   function collVerseOpts(sel) { return S.verses.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${v}</option>`).join(''); }
   const COLL_NOTES = [
     '語カードは、見出し語・Strong 番号・語義番号・箇所だけを保存します。聖書の本文や訳文は保存しません。語義の名前は、表示のたびに辞書から引きます。',
+  ];
+  /* #661：保存先の凍結文言（本人決定。一字一句変えない）。「加える」の入口の直下に、保存の前に読める形で出す */
+  const COLL_DEST = [
     '自分の訳文：この端末だけに保存します。アカウントには上げません。',
     '語カード・メモ：アカウントに保存します。',
   ];
@@ -2045,11 +2053,20 @@
     }
     const outside = COLL.items.length - items.length;
     if (outside > 0) h += `<p class="cmp-mine-note">この章のほかの節にも、集めたものが${outside}件あります（その節を開くと出ます）。</p>`;
-    h += `<div class="cmp-coll-form"><h3 class="cmp-coll-h">加える</h3><div class="cmp-coll-frow">`
-      + '<select class="cmp-coll-kind" aria-label="加えるもの"><option value="memo">自分のメモ</option></select>'
+    /* #661：「加える」の入口は2つ。自分のメモ＝アカウントへ保存（この欄）。自分の訳文＝既存の自分の訳文レーン（この端末だけ。openMineMgr）へ
+       つなぐだけで、訳文をアカウントへ送る経路は作らない。入口の直下に保存先の凍結文言2行を出す */
+    const kind = COLL.addKind === 'translation' ? 'translation' : 'memo';
+    const kbtn = (k, label) => `<button type="button" class="cmp-coll-kb${kind === k ? ' on' : ''}" data-coll="kind" data-kind="${k}" aria-pressed="${kind === k}">${label}</button>`;
+    h += `<div class="cmp-coll-form"><h3 class="cmp-coll-h">加える</h3>`
+      + `<div class="cmp-coll-kinds" role="group" aria-label="加えるもの">${kbtn('memo', '自分のメモ')}${kbtn('translation', '自分の訳文')}</div>`
+      + `<div class="cmp-coll-dest">${COLL_DEST.map((t) => `<p class="cmp-mine-note">${esc(t)}</p>`).join('')}</div>`
+      + `<div class="cmp-coll-sub" data-kind="memo"${kind === 'memo' ? '' : ' hidden'}><div class="cmp-coll-frow">`
       + `<select class="cmp-coll-f" aria-label="開始節">${collVerseOpts(S.ref.from)}</select><span>–</span><select class="cmp-coll-t" aria-label="終了節">${collVerseOpts(S.ref.to)}</select><span>節</span></div>`
-      + `<textarea class="cmp-mine-in cmp-coll-in" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="本文（自分で書いたもの）" placeholder="自分で書いたメモ・訳"></textarea>`
-      + '<span class="cmp-mine-act"><button type="button" data-coll="save">保存する</button></span></div>';
+      + `<textarea class="cmp-mine-in cmp-coll-in" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="メモの本文（自分で書いたもの）" placeholder="自分で書いたメモ"></textarea>`
+      + '<span class="cmp-mine-act"><button type="button" data-coll="save">メモを保存する</button></span></div>'
+      + `<div class="cmp-coll-sub" data-kind="translation"${kind === 'translation' ? '' : ' hidden'}>`
+      + '<p class="cmp-coll-guide">自分の訳文は、本文の面の「自分の訳文」の画面で、訳名をつけて節ごとに貼ります。</p>'
+      + '<span class="cmp-mine-act"><button type="button" data-coll="mine">自分の訳文の画面を開く</button></span></div></div>';
     h += COLL_NOTES.map((t) => `<p class="cmp-mine-note">${esc(t)}</p>`).join('');
     body.innerHTML = h;
   }
@@ -2062,6 +2079,16 @@
     const A1 = acct();
     const act = btn.dataset.coll;
     if (act === 'reload') { loadCollected(true); collRefresh(); return; }
+    /* #661：「加える」の入口の切り替え（書きかけの本文は消さない。描き直さずに表示だけ替える） */
+    if (act === 'kind') {
+      COLL.addKind = btn.dataset.kind === 'translation' ? 'translation' : 'memo';
+      const form = btn.closest('.cmp-coll-form');
+      form.querySelectorAll('.cmp-coll-kb').forEach((b) => { const on = b.dataset.kind === COLL.addKind; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      form.querySelectorAll('.cmp-coll-sub').forEach((d) => { d.hidden = d.dataset.kind !== COLL.addKind; });
+      return;
+    }
+    /* #661：自分の訳文は既存の自分の訳文レーン（この端末の localStorage だけ）で貼る。アカウントへは何も送らない */
+    if (act === 'mine') { openMineMgr(); return; }
     if (!A1 || !collReady()) return;
     if (act === 'edit') { COLL.editing = btn.dataset.id; collRefresh(); return; }
     if (act === 'edit-cancel') { COLL.editing = null; collRefresh(); return; }
@@ -2076,7 +2103,7 @@
         if (COLL.key === key) COLL.items.push(row);
         collRefresh('語カードを集めました。');
       } else if (act === 'save') {
-        const form = btn.closest('.cmp-coll-form');
+        const form = btn.closest('.cmp-coll-sub');
         const f = Number(form.querySelector('.cmp-coll-f').value), t = Number(form.querySelector('.cmp-coll-t').value);
         /* 自分の訳文はアカウントへ送らない（本人決定 2026-12-10）。種類はメモに固定する */
         const row = CD.noteRow('memo', S.ref, Math.min(f, t), Math.max(f, t), form.querySelector('.cmp-coll-in').value);

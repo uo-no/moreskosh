@@ -82,7 +82,7 @@ const SP = { width: 390, height: 844 };
     const head = await page.$eval('.cmp-pane[data-insp="1"] .cmp-dict-ref', (e) => e.textContent);
     check('M3 右の面の見出しは中身の名前と節番号だけ（「1節」）', head === '1節', head);
     const tabs = await page.$$eval('.cmp-pane[data-insp="1"] .cmp-itab', (bs) => bs.map((x) => x.textContent.trim() + (x.classList.contains('on') ? '*' : '')).join('|'));
-    check('M4 右の面のタブは［語義｜分布］（「集めたもの」タブなし）', tabs === '語義*|分布', tabs);
+    check('M4 右の面のタブは［集めたもの｜語義｜分布］（#661：集めたものタブを固定）', tabs === '集めたもの|語義*|分布', tabs);
     const segs = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-seg-b', (bs) => bs.map((x) => x.textContent.trim()).join('|'));
     check('M4 左の読み方の名前（本文の違い）', segs === '本文|文の構造|語の役割|本文の違い', segs);
     /* M2：アイコンのメニュー */
@@ -127,8 +127,8 @@ const SP = { width: 390, height: 844 };
     await page.keyboard.press('Escape');
     /* M4：集めたものはバーから */
     await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);
-    const co = await page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), title: (document.querySelector('.cmp-pane[data-insp="1"] .cmp-insp-t') || {}).textContent, pressed: document.querySelector('#cmp-bar .cmp-coll-chip').getAttribute('aria-pressed'), lead: (document.querySelector('.cmp-coll-lead') || {}).textContent }));
-    check('M4 「集めたもの」（箇所バー）で右の面に出る。面の名前が出て、ボタンは押下状態', co.units === 'text,collected' && co.title === '集めたもの' && co.pressed === 'true', JSON.stringify(co));
+    const co = await page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), title: (document.querySelector('.cmp-pane[data-insp="1"] .cmp-itab.on') || {}).textContent, pressed: document.querySelector('#cmp-bar .cmp-coll-chip').getAttribute('aria-pressed'), lead: (document.querySelector('.cmp-coll-lead') || {}).textContent }));
+    check('M4 「集めたもの」（箇所バー）で右の面に出る。「集めたもの」タブが押下状態になり、ボタンも押下状態（#661）', co.units === 'text,collected' && co.title === '集めたもの' && co.pressed === 'true', JSON.stringify(co));
     check('M3 集めたものの面でも書名を繰り返さない', /^この箇所で集めたもの/.test(co.lead || ''), co.lead);
     /* M6：案内 */
     const h1 = await page.evaluate(() => ({ shown: !document.getElementById('cmp-hint').hidden, x: (document.querySelector('#cmp-hint .cmp-hint-x') || {}).textContent, cls: (document.querySelector('#cmp-hint .cmp-hint-x') || {}).className }));
