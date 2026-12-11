@@ -163,7 +163,7 @@ async function iosModel(browser, html, base, W) {
   await page.goto(base + '/pdf');
   const text0 = await page.evaluate(() => document.body.innerText);
   ok(text0.includes(FROZEN_NOTE), '1. ページ側の説明文が凍結文案どおり');
-  const text0m = await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll('#pdf-buy, #pdf-buy-hint, #pdf-balance, #pdf-credit-msg, #pdf-plan').forEach((e) => e.remove()); return c.textContent; });
+  const text0m = await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll('#pdf-buy, #pdf-buy-hint, #pdf-pricing-link, #pdf-balance, #pdf-credit-msg, #pdf-plan').forEach((e) => e.remove()); return c.textContent; });
   ok(!/有料|購入|プラン|課金|アップグレード|サブスク|登録|ライブラリ/.test(text0m.replace(/Passage Dictionary File/g, '')), '1. 有料化・登録・ライブラリの語がない（#635 の購入欄・案内を除くページ）');
   const limitText = await page.evaluate(() => ({ hidden: document.getElementById('pdf-limit').hidden, label: document.getElementById('pdf-quota-label').textContent.trim() }));
   ok(limitText.hidden && limitText.label === '今日の印刷分 あと3ページ', '1. 開いた時点では打ち切りの文は出ず、バーのラベルは残量3ページ（#477）');
@@ -275,7 +275,7 @@ async function iosModel(browser, html, base, W) {
   const pv = await page.evaluate(() => !document.getElementById('pdf-result').hidden);
   ok(pv, '上限：プレビューは出ている（制限は印刷時のみ）');
   /* #635：有料化の欄（購入・残高・購入の案内）は意図して足した。それ以外の面（印刷・打ち切りの文・説明）には有料化の語を出さない */
-  const textL = await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll('#pdf-buy, #pdf-buy-hint, #pdf-balance, #pdf-credit-msg, #pdf-plan').forEach((e) => e.remove()); return c.textContent; });
+  const textL = await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll('#pdf-buy, #pdf-buy-hint, #pdf-pricing-link, #pdf-balance, #pdf-credit-msg, #pdf-plan').forEach((e) => e.remove()); return c.textContent; });
   ok(!/有料|購入|プラン|課金|アップグレード|サブスク|登録|ライブラリ/.test(textL.replace(/Passage Dictionary File/g, '')), '上限：有料化の選択肢が出ていない');
   ok(csp.length === 0, 'CSP のエラーなし', csp[0] || '');
 
