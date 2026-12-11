@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
 const { serve, PUB } = require('./lib/pdf-static-server.cjs');
 
 /* #653 項目8：冒頭の説明文は本人の最終文（一字も変えない）。旧い説明文は冒頭から外す */
-const CORE = '原語と訳を見比べ、語義の分布を確かめ、必要なものを集めて原稿へ。説教者のためのワークスペースです。';
+const CORE = '原語と訳を見比べ、語義の分布を確かめ、必要なものを集めて原稿へ。みことばを語る者のためのワークスペースです。';
 const OLD_CORE = '魚の門は、都に糧が運び込まれる門でした。';
 const NEH = '魚の門はハッセナアの子らが建て、その梁を置き、そのとびらと横木と貫の木とを設けた。';
 const shotsIdx = process.argv.indexOf('--shots');
@@ -85,6 +85,10 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       varLabel: document.querySelector('.fg-var .x')?.textContent,
       varSrc: document.querySelectorAll('.fg-var .fg-lab')[1]?.textContent,
       bars: [...document.querySelectorAll('.fg-bars')].map((d) => [...d.querySelectorAll('dt')].map((t, i) => [t.textContent, Number(d.querySelectorAll('.v')[i].textContent)])),
+      h2s: [...document.querySelectorAll('h2')].map((e) => e.textContent),
+      priceStudent: document.querySelectorAll('.fg-prices > div')[2]?.textContent.replace(/\s/g, ''),
+      priceShapes: [...document.querySelectorAll('.fg-prices dd')].map((d) => d.children.length),
+      priceNotes: [...document.querySelectorAll('.fg-prices > div')].map((d) => d.querySelector('.fg-note')?.textContent || ''),
       addTitles: [...document.querySelectorAll('.fg-addc h3')].map((e) => e.textContent),
       addText: document.querySelector('.fg-add')?.textContent || '',
       noHave: [...document.querySelectorAll('.fg-nohave li')].map((e) => e.textContent),
@@ -119,18 +123,18 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     const ja134 = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/JHN/1.json'), 'utf8')).verses['34'];
     const web134 = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/WEB/JHN/1.json'), 'utf8')).verses['34'];
     const na = JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/na28-judgments.json'), 'utf8')).items.find((i) => i.book === 'JHN' && i.loc === '1:34');
-    check('V2 本文の違いの見本：JHN 1:34 の読み（データと一致）と口語訳・WEB の本文。「NA28」の語は出さない（#655）', na && info.varWords[0] === na.sbl && info.varWords[1] === na.na28 && info.var134[0] === ja134 && info.var134[1] === web134 && (info.text.match(/NA28/g) || []).length === 1 && info.text.includes('底本は SBLGNT。NA28 と読みが分かれる箇所も、その場で確かめられます。') && info.varLabel === '別の読み' && info.varSrc === '別の読み' && !info.text.includes('入れ替え'), JSON.stringify(info.varWords));
+    check('V2 本文の違いの見本：JHN 1:34 の読み（データと一致）と口語訳・WEB の本文。ラベルは「NA28」（#658：本人判定 na28-judgments.json）', na && info.varWords[0] === na.sbl && info.varWords[1] === na.na28 && info.var134[0] === ja134 && info.var134[1] === web134 && (info.text.match(/NA28/g) || []).length === 2 && info.varSrc === 'NA28' && info.text.includes('底本は SBLGNT。NA28 と読みが分かれる箇所も、その場で確かめられます。') && info.varLabel === '別の読み' && !info.text.includes('入れ替え'), JSON.stringify(info.varWords));
     let n3056 = 0;
     for (const b of fs.readdirSync(path.join(PUB, 'bible_data/nt'))) for (const f of fs.readdirSync(path.join(PUB, 'bible_data/nt', b))) { if (f.endsWith('.json')) n3056 += JSON.parse(fs.readFileSync(path.join(PUB, 'bible_data/nt', b, f), 'utf8')).filter((t) => t.strong === 'G3056').length; }
     check('V3 λόγος の 330 が bible_data の G3056 の語数と一致', info.cnt === String(n3056) && info.text.includes('330'), `data=${n3056}`);
-    check('V4 「今の学び方に、どう足すか」：研究ソフトを使っている方・紙で学んでいる方の2枚。持たないもの（蔵書の幅・任意の構文検索・旧約）を正直に残す。比較表は無い（#655 追補）', info.addTitles.length === 2 && info.addTitles[0].includes('研究ソフト') && info.addTitles[1].includes('紙') && info.noHave.length === 3 && info.noHave[0].startsWith('蔵書の幅') && info.noHave[1] === '任意の構文検索' && info.noHave[2].startsWith('旧約') && !document_has_table(info) && info.text.includes('今の学び方に、どう足すか') && !/劣|遅れ|不十分|古い/.test(info.addText), JSON.stringify(info.addTitles));
+    check('V4 「今の学び方に、どう足すか」：研究ソフトを使っている方・紙で学んでいる方の2枚。持たないもの（蔵書の幅・任意の構文検索・旧約）を正直に残す。比較表は無い（#655 追補）', info.addTitles.length === 2 && info.addTitles[0].includes('研究ソフト') && info.addTitles[1].includes('紙') && info.noHave.length === 3 && info.noHave[0].startsWith('蔵書の幅') && info.noHave[1] === '任意の構文検索' && info.noHave[2].startsWith('旧約') && !document_has_table(info) && info.h2s.includes('置き換えるための道具ではありません。今の学び方の、机の横に置いて使います。') && !info.text.includes('今の学び方に、どう足すか') && info.text.split('置き換えるための道具ではありません。').length === 2 && !/劣|遅れ|不十分|古い/.test(info.addText), JSON.stringify(info.addTitles));
     check('V4b 3: ログイン案内は「パスワードは要りません。Google、またはメールで届くリンクで入れます。」（冒頭・最下部の両方）', info.ctaNotes.length === 2 && info.ctaNotes.every((t) => t === 'パスワードは要りません。Google、またはメールで届くリンクで入れます。') && !info.text.includes('ログインは次の画面で行います'), JSON.stringify(info.ctaNotes));
     check('V4c 分布の図は λόγος 330 回全体の著者別。値の合計が 330 で、大きな数字と一致。実データ（sense-by-author.json の G3056）と一致', (() => { const sa = JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/igsd/sense-by-author.json'), 'utf8')); const tot = {}; for (const sn of Object.values(sa.lemmas.G3056.senses)) for (const [k, v] of Object.entries(sn)) tot[k] = (tot[k] || 0) + v; const lab = Object.fromEntries(sa.meta.groups.map((g) => [g.label, g.id])); const rows = info.bars[0]; return rows.reduce((x, [, v]) => x + v, 0) === 330 && rows.every(([l, v]) => v === (tot[lab[l]] || 0)); })() && info.text.includes('語義 7「言（ロゴス・神の言）」は 6 回'), JSON.stringify(info.bars));
     check('V5 FAQ：学生・解約後・取り込んだ訳文の保存先・AI・スマホ・読むことと検索（#655）', info.faq.length === 6 && ['証明書類', '書き出せます', 'あなたの端末の中だけに保存します。私たちのサーバーには送られません。ブラウザのデータを消すと、取り込んだ本文も消えます。', 'AI が聖書を翻訳することはありません', 'スマホ', '登録なしで無料'].every((w) => info.faqText.includes(w)), JSON.stringify(info.faq));
     check('V6 黒い帯の面は1つ（どんな道具か）（#655）', info.dark.length === 1 && /fg-what/.test(info.dark[0]), JSON.stringify(info.dark));
     check('V7 01：訳文に権利があるため提供できない理由を書き、「自由に使える」等の書き方をしない。保存先の文は FAQ と同じ言い方（#655 追補）', info.text.includes('訳文には権利があるため、FishGate からは提供できません。だから、お手元の聖書の本文を貼り付けて取り込める形にしました。') && !/自由に使える|どんな訳でも|何でも取り込/.test(info.text) && info.fine === '取り込んだ本文は、あなたの端末の中だけに保存します。私たちのサーバーには送られません。ブラウザのデータを消すと、取り込んだ本文も消えます。');
     check('G 価格（月 ¥1,000・年 ¥9,800）', info.text.includes('¥1,000') && info.text.includes('¥9,800'));
-    check('H 学生は無料・登録が必要・申告3項目', info.text.includes('無料（登録が必要です）') && ['学校名', '学年', '卒業年月'].every((w) => info.text.includes(w)));
+    check('H 学生は無料・登録が必要・申告3項目', info.priceStudent === '学生無料' && info.priceShapes.every((n) => n === 2 || n === 1) && info.priceNotes.join('|') === '（税込）|（税込）|' && info.text.includes('アカウントの登録をして') && ['学校名', '学年', '卒業年月'].every((w) => info.text.includes(w)));
     check('I 「読むことと検索は無料のまま」を明記', info.text.includes('読むことと検索は無料のまま'));
     check('J CTA は /prep/dashboard。旧 /prep/compare への参照なし', info.ctas.includes('/prep/dashboard') && !info.ctas.some((h) => /compare/.test(h || '')), info.ctas.join(' '));
     check('K フッターに /privacy・/terms・/tokushoho（#650）', info.ctas.includes('/privacy') && info.ctas.includes('/terms') && info.ctas.includes('/tokushoho'));
