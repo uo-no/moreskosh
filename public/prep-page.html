@@ -143,11 +143,13 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 /* セクション共通。見出しの背後にグレーの光（#655） */
 .fg-sec { padding: calc(var(--space-8) * 1.5) 0; position: relative; overflow-x: clip; }
 .fg-sec h2 { position: relative; font-size: clamp(calc(var(--text-display) * 1.25), 6vw, calc(var(--text-display) * 2.75)); font-weight: var(--weight-bold); line-height: 1.1; letter-spacing: -0.03em; margin: 0; }
+/* #658：「今の学び方に、どう足すか」節は見出しが2文になったため、PC 幅でも各文が1行に収まる大きさにする */
+.fg-sec h2#fg4 { font-size: clamp(calc(var(--text-display) * 1.25), 4.2vw, calc(var(--text-display) * 1.9)); line-height: 1.25; text-wrap: balance; }
+.fg-sec h2#fg4 .fg-ph { display: inline; }
 .fg-glow { position: relative; isolation: isolate; }
 .fg-glow::before { content: ""; position: absolute; left: -6%; top: 50%; width: min(620px, 90vw); height: 260px; transform: translateY(-50%); z-index: -1; pointer-events: none;
   background: radial-gradient(50% 50% at 40% 50%, rgba(0,0,0,0.09), rgba(0,0,0,0) 70%); filter: blur(8px); }
 .fg-center .fg-glow::before { left: 50%; transform: translate(-50%, -50%); }
-.fg-lead { margin: var(--space-lg) 0 0; max-width: 34em; font-size: clamp(var(--text-body-lg), 1.8vw, var(--text-title)); color: var(--text-sub); line-height: 1.8; }
 
 /* ── 2. できること（4つ）：番号を大きく、見本（実データ）を大きく ── */
 .fg-feat { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-8); align-items: center; padding: calc(var(--space-8) * 1.5) 0 0; }
@@ -234,10 +236,10 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-dark .fg-bgword2 { position: absolute; right: -4%; bottom: -6%; font-family: var(--font-greek); font-size: clamp(calc(var(--text-display) * 3), 18vw, calc(var(--text-display) * 9)); line-height: 1; color: rgba(255,255,255,0.045); white-space: nowrap; pointer-events: none; user-select: none; }
 .fg-dark .fg-glow::before { background: radial-gradient(50% 50% at 40% 50%, rgba(255,255,255,0.12), rgba(255,255,255,0) 70%); }
 .fg-what .fg-in { position: relative; }
-.fg-what p { margin: var(--space-lg) 0 0; max-width: 32em; font-size: clamp(var(--text-body-lg), 2vw, var(--text-headline)); color: #bdbdbd; line-height: 1.9; }
+.fg-what p { text-wrap: pretty; margin: var(--space-lg) 0 0; max-width: min(100%, 48em); font-size: clamp(var(--text-body-lg), 1.7vw, var(--text-headline)); color: #bdbdbd; line-height: 1.9; }
 /* 名の由来：ネヘミヤ記 3:3（口語訳の本文そのまま。#653 項目8）。飾りではなく引用として、左の線と出典で示す */
-.fg-quote { margin: var(--space-7) 0 0; max-width: 32em; padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); border-left: 2px solid rgba(255,255,255,0.6); }
-.fg-quote p { margin: 0; max-width: none; font-size: clamp(var(--text-body-lg), 2vw, var(--text-headline)); color: #ffffff; line-height: 1.8; }
+.fg-quote { margin: var(--space-7) 0 0; max-width: 100%; padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); border-left: 2px solid rgba(255,255,255,0.6); }
+.fg-quote p { margin: 0; max-width: none; font-size: clamp(var(--text-body-lg), 1.7vw, var(--text-headline)); color: #ffffff; line-height: 1.8; }
 .fg-quote figcaption { margin-top: var(--space-sm); font-size: var(--text-body); color: #8c8c8c; }
 .fg-what .fg-quote + p { margin-top: var(--space-7); }
 .fg-what .fg-ai { margin-top: var(--space-8); max-width: none; font-size: clamp(var(--text-headline), 4.6vw, calc(var(--text-display) * 2)); font-weight: var(--weight-bold); line-height: 1.3; letter-spacing: -0.02em; }
@@ -327,7 +329,6 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-wpane + .fg-wpane { display: none; } /* ワークスペースもスマホ幅では1画面に1つの面だけを出す（#646） */
   .fg-win .hide-sp { display: none; }
   .fg-sec { padding: var(--space-8) 0; }
-  .fg-lead { margin-top: var(--space-md); line-height: 1.7; }
   .fg-feat { grid-template-columns: 1fr; gap: var(--space-lg); padding-top: var(--space-8); }
   .fg-feat.rev { grid-template-columns: 1fr; }
   .fg-feat.rev .fg-ftext { order: 0; }
@@ -376,7 +377,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
         <div class="fg-in">
             <h1 class="fg-grad fg-r">FishGate</h1>
             <p class="fg-copy fg-grad fg-r"><span class="fg-ph">語るに備える、</span><span class="fg-ph">その側に。</span></p>
-            <p class="fg-core fg-r"><span class="fg-ph">原語と訳を見比べ、</span><span class="fg-ph">語義の分布を確かめ、</span><span class="fg-ph">必要なものを集めて原稿へ。</span><span class="fg-ph">説教者のための</span><span class="fg-ph">ワークスペースです。</span></p>
+            <p class="fg-core fg-r"><span class="fg-ph">原語と訳を見比べ、</span><span class="fg-ph">語義の分布を確かめ、</span><span class="fg-ph">必要なものを集めて原稿へ。</span><span class="fg-ph">みことばを語る者のための</span><span class="fg-ph">ワークスペースです。</span></p>
             <div class="fg-act fg-r">
                 <a class="fg-btn" href="/prep/dashboard">あなただけのワークスペースをつくろう</a>
                 <p><span class="fg-ph">パスワードは要りません。</span><span class="fg-ph">Google、またはメールで届くリンクで入れます。</span></p>
@@ -549,8 +550,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
          相手を貶めない。FishGate が持たないもの（蔵書の幅・任意の構文検索・旧約）は正直に残す。 -->
     <section class="fg-sec" aria-labelledby="fg4">
         <div class="fg-in">
-            <div class="fg-glow fg-r"><h2 id="fg4" class="fg-grad"><span class="fg-ph">今の学び方に、</span><span class="fg-ph">どう足すか</span></h2></div>
-            <p class="fg-lead fg-r"><span class="fg-ph">置き換えるための道具ではありません。</span><span class="fg-ph">今の学び方の、机の横に置いて使います。</span></p>
+            <div class="fg-glow fg-r"><h2 id="fg4" class="fg-grad"><span class="fg-ph">置き換えるための道具ではありません。</span><span class="fg-ph">今の学び方の、机の横に置いて使います。</span></h2></div>
             <div class="fg-add">
                 <div class="fg-addc fg-r">
                     <h3>研究ソフトを使っている方へ</h3>
@@ -593,7 +593,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <dl class="fg-prices">
                 <div class="fg-r"><dt>月額</dt><dd><span class="fg-num fg-grad">¥1,000</span><span class="fg-note">（税込）</span></dd></div>
                 <div class="fg-r"><dt>年額</dt><dd><span class="fg-num fg-grad">¥9,800</span><span class="fg-note">（税込）</span></dd></div>
-                <div class="fg-r"><dt>学生</dt><dd><span class="fg-num fg-grad">無料</span><span class="fg-note">（登録が必要です）</span></dd></div>
+                <div class="fg-r"><dt>学生</dt><dd><span class="fg-num fg-grad">無料</span></dd></div>
             </dl>
             <p class="fg-price-more fg-r"><b>学生の方：</b>神学生・社会人学生を含め、学生であれば無料でお使いいただけます。アカウントの登録をして、学校名・学年・卒業年月の3つをご自分で申告してください。証明書類や収入の確認は求めません。</p>
             <div class="fg-free">
