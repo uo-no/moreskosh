@@ -222,7 +222,7 @@ function expected(vid) {
     const { ctx, page } = await open({ width: 390, height: 844 }, '/prep/rom/1-1-7');
     const t = expected('n45001001010').t;
     await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t.tokenId)}"]`); await settle(page);
-    await page.click('#cmp-mnav button:has-text("辞書")'); await settle(page);
+    await page.click('#cmp-mnav [data-pnav="word"]'); await settle(page);   /* #646：下部ナビの［語］ */
     const r = await readCard(page, 'n45001001010', '.cmp-pane[data-unit="dict"]');
     check('J モバイル幅：本文で語を押して辞書のレーンへ移ると、開いたカードに「構文の候補」と判断軸が出る', r.open && r.visible && axisOk(r, ['genitive']) && !page.errors.length, `軸=${r.axes.map((a) => a.key).join(',')} エラー=${page.errors.join(' | ')}`);
     await ctx.close();

@@ -20,7 +20,7 @@
  */
 'use strict';
 
-const SHELL_VERSION = 3;
+const SHELL_VERSION = 4;
 const DATA_VERSION = 1;
 const SHELL_PREFIX = 'prep-shell-v';
 const DATA_PREFIX = 'prep-data-v';
@@ -42,6 +42,7 @@ const SHELL = [
   '/css/tokens.css',
   '/css/layout.css',
   '/css/components.css',
+  '/css/prep-nav.css',
   '/assets/js/shared-ui.js',
   '/app/compare/compare-prelude.js',
   '/assets/js/i18n.js',
@@ -80,6 +81,7 @@ const SHELL = [
   '/assets/js/account.js',
   '/assets/js/account-badge.js',
   '/app/compare/compare-data.js',
+  '/app/prep/prep-nav.js',
   '/app/compare/compare-page.js',
   '/app/compare/compare-offline.js',
   '/assets/data/rk-availability.json',

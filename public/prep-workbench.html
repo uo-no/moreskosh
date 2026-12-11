@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- FishGate の作業台（#643。旧 /prep/compare＝比較表示 Phase A、キュー #543 を箇所URLへ移したもの）。
      配信は /prep/{書名コード}/{範囲}（例 /prep/luk/1-1-2。_redirects で書き換え）。ログイン必須。
      sitemap に載せない。検索エンジンにも索引させない。 -->
@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/prep-nav.css">
 <style>
 /* FishGate は BibleGreen から独立した別サービス。色は無彩色のみ＝白黒とグレー階調（#644・#645）。
    共有の css/tokens.css は変えず、このページに閉じてトークンを上書きする（読書画面の緑はそのまま）。
@@ -336,13 +337,11 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-coll-frow select { font: inherit; }
 .cmp-coll .cmp-mine-note { margin-top: var(--space-xs); }
 
-/* モバイル：下部ナビ（レーン選択専用）と上下分割 */
-.cmp-mnav { display: none; }
-.cmp-main.is-mobile + .cmp-mnav, .cmp-mnav:not(:empty) { display: flex; border-top: 1px solid var(--border); background: var(--bg); padding-bottom: env(safe-area-inset-bottom); }
-.cmp-mnav button { flex: 1; font: inherit; font-size: var(--text-caption); background: none; border: none; padding: var(--space-sm) 0; min-height: 48px; color: var(--text-sub); cursor: pointer; }
-.cmp-mnav button.on { color: var(--accent-dark); font-weight: var(--weight-semibold); box-shadow: inset 0 2px 0 var(--accent); }
-.cmp-split { margin-left: auto; }
+/* モバイル（#646）：画面は分割せず1面だけ。面の切り替えは下部ナビ（css/prep-nav.css・app/prep/prep-nav.js。ダッシュボードと共通）。
+   下部ナビは画面の列（flex）の最後の段なので、本文や操作ボタンには重ならない。下に出る知らせ（.cmp-toast）は下部ナビの上へ上げる */
 @media (max-width: 760px) {
+  .cmp-root { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); box-sizing: border-box; }
+  body:has(.cmp-mnav:not(:empty)) .cmp-toast { bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--space-sm)); }
   .cmp-bar { padding: var(--space-xs) var(--space-sm); }
   .cmp-bar-place { flex: 1 1 auto; flex-wrap: nowrap; }
   #cmp-book { max-width: 7.5em; }
@@ -431,7 +430,7 @@ body:has(.cmp-gate) { background: #f4f4f5; }
 .cmp-dash-link { font-size: var(--text-caption); color: var(--accent-dark); text-decoration: none; white-space: nowrap; }
 .cmp-dash-link:hover { text-decoration: underline; }
 /* 狭い画面：導線を足した分で道具の行が幅を超えるときは、行の中で折り返す（横にはみ出さない） */
-@media (max-width: 760px) { .cmp-bar-tools { flex: 1 1 auto; max-width: 100%; justify-content: flex-end; } .cmp-bar-tools .cmp-split { margin-left: 0; } }
+@media (max-width: 760px) { .cmp-bar-tools { flex: 1 1 auto; max-width: 100%; justify-content: flex-end; } }
 </style>
 </head>
 <body>
@@ -439,9 +438,8 @@ body:has(.cmp-gate) { background: #f4f4f5; }
   <header class="cmp-bar" id="cmp-bar" aria-label="箇所"></header>
   <div class="cmp-hint cmp-span" id="cmp-span" role="group" aria-label="章ごとの表示" hidden></div>
   <div class="cmp-hint" id="cmp-hint" role="note" hidden></div>
-  <div class="cmp-hint cmp-coll-note" id="cmp-coll-note" role="status" hidden></div>
   <main class="cmp-main" id="cmp-main"></main>
-  <nav class="cmp-mnav" id="cmp-mnav" aria-label="レーン"></nav>
+  <nav class="cmp-mnav pnav" id="cmp-mnav" aria-label="画面の切り替え"></nav>
 </div>
 
 <!-- リーダーの描画部品（読み込むだけ。boot.js・モバイル画面・ガイド等の起動系は読み込まない） -->
@@ -485,6 +483,7 @@ body:has(.cmp-gate) { background: #f4f4f5; }
 <script src="/assets/js/account-badge.js"></script>
 <!-- 作業台 -->
 <script src="/app/compare/compare-data.js"></script>
+<script src="/app/prep/prep-nav.js"></script>
 <script src="/app/compare/compare-page.js"></script>
 <!-- オフライン化（#552）：/prep/sw.js を scope=/prep/ で登録する（この画面だけ） -->
 <script src="/app/compare/compare-offline.js"></script>

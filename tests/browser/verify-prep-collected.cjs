@@ -277,16 +277,16 @@ function scriptureSamples() {
     const { ctx, page } = await newPage(browser, dbm, { vp: { width: 390, height: 844 } });
     await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
-    await page.waitForFunction(() => document.querySelector('#cmp-coll-note:not([hidden]) [data-coll-open]'), null, { timeout: 10000 }).catch(() => {});
-    const note = await page.evaluate(() => ({ chip: !!document.querySelector('#cmp-bar .cmp-coll-chip'), note: (document.querySelector('#cmp-coll-note') || {}).textContent || '', nav: [...document.querySelectorAll('#cmp-mnav button')].map((b) => b.textContent.trim()).join(), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
-    check('I モバイル：箇所バーには足さず、「この箇所で集めたもの：2件」の知らせ。下部ナビは4ジャンル（#603 追加仕様）のまま足さない・はみ出しなし',
-      !note.chip && /この箇所で集めたもの：2件/.test(note.note) && note.nav === '本文,辞書,分布,集めたもの' && note.sw <= note.cw, JSON.stringify(note));
-    await page.click('#cmp-coll-note [data-coll-open]');
+    await page.waitForFunction(() => document.querySelector('#cmp-mnav [data-pnav="collected"] .pnav-n'), null, { timeout: 10000 }).catch(() => {});
+    const note = await page.evaluate(() => ({ chip: !!document.querySelector('#cmp-bar .cmp-coll-chip'), note: !!document.querySelector('#cmp-coll-note'), badge: (document.querySelector('#cmp-mnav [data-pnav="collected"] .pnav-n') || {}).textContent || '', nav: [...document.querySelectorAll('#cmp-mnav .pnav-l')].map((b) => b.textContent.trim()).join(), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+    check('I モバイル：箇所バーには足さず、下部ナビ（#646：ホーム・本文・語・集めたもの）の「集めたもの」に件数 2 を添える（知らせの行は無い）・はみ出しなし',
+      !note.chip && !note.note && note.badge === '2' && note.nav === 'ホーム,本文,語,集めたもの' && note.sw <= note.cw, JSON.stringify(note));
+    await page.click('#cmp-mnav [data-pnav="collected"]');
     await settle(page);
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="collected"] .cmp-coll-i'), null, { timeout: 10000 }).catch(() => {});
     const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, n: document.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-coll-i').length, label: (document.querySelector('.cmp-pane[data-unit="collected"] .cmp-sense-l') || {}).textContent || '' }));
-    const noteHidden = await page.$eval('#cmp-coll-note', (e) => e.hidden);
-    check('I 「開く」で「集めたもの」の面が出て（知らせは消える）、横にはみ出さない', m.n === 2 && m.sw <= m.cw && !!m.label && noteHidden, JSON.stringify(m));
+    const navOn = await page.$eval('#cmp-mnav .pnav-i.on', (e) => e.dataset.pnav);
+    check('I 下部ナビの［集めたもの］で「集めたもの」の面が1面で出て（現在地の印が移る）、横にはみ出さない', m.n === 2 && m.sw <= m.cw && !!m.label && navOn === 'collected' && (await page.$$('.cmp-pane')).length === 1, JSON.stringify(m));
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'collected-mobile.png') });
     check('I 画面のエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' | '));
     await ctx.close();
