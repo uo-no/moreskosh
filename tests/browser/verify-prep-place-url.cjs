@@ -143,7 +143,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       const { ctx, page } = await open(browser, base + u, { token: 'token-a' });
       const ok = await opened(page);
       const r = ok ? await refOf(page) : '';
-      check(`A ${u} は ${want} で作業台を開く（URL は ${wantPath}）`, ok && r === want && pathOf(page) === wantPath, `${r} ${pathOf(page)}`);
+      check(`A ${u} は ${want} でワークスペースを開く（URL は ${wantPath}）`, ok && r === want && pathOf(page) === wantPath, `${r} ${pathOf(page)}`);
       if (u === '/prep/luk/1-1-2') {
         await page.selectOption('#cmp-vt', '4');
         await page.waitForFunction(() => window.__compare.state.ref.to === 4, null, { timeout: 15000 }).catch(() => {});
@@ -157,7 +157,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         check('A 章を替えると章のみの形 /prep/luk/2 になる', pathOf(page) === '/prep/luk/2', pathOf(page));
         check('A 箇所バーにダッシュボードへの導線', (await page.getAttribute('#cmp-bar .cmp-dash-link', 'href')) === '/prep/dashboard');
         check('A タイトルは FishGate（compare の名が無い）', /^FishGate：/.test(await page.title()) && !/compare|比較/.test(await page.title()), await page.title());
-        check('A 作業台に noindex', /noindex/.test(await robots(page)), await robots(page));
+        check('A ワークスペースに noindex', /noindex/.test(await robots(page)), await robots(page));
         check('A 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
         const deep = page.reqs.filter((u) => /^\/prep\/(?!sw\.js)[^?]*\.(json|js|css)(\?|$)/.test(new URL(u).pathname + '?'));   /* 先頭の /prep/ だけを見る（/app/prep/… は部品の正しい置き場、#646） */
         check('A 箇所URLの階層でも、データ・部品の取得は /prep/ の下にずれない（<base href="/">）', !deep.length, deep.slice(0, 3).join(' '));
@@ -191,7 +191,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     await page.click('#cmp-bar .cmp-coll-chip');
     await page.waitForFunction(() => /MARK643T/.test(document.body.textContent), null, { timeout: 15000 }).catch(() => {});
     const body = await page.textContent('body');
-    check('D 作業台に、その箇所の自分の訳文（2:1–2）が出る', /MARK643T/.test(body), '');
+    check('D ワークスペースに、その箇所の自分の訳文（2:1–2）が出る', /MARK643T/.test(body), '');
     check('D 範囲外（2:10）のメモは出ない', !/範囲外のメモ/.test(body), '');
     await page.selectOption('#cmp-vt', '2');
     await page.waitForFunction(() => window.__compare.state.ref.to === 2, null, { timeout: 15000 }).catch(() => {});
@@ -205,7 +205,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     await a.page.click('#cmp-bar .cmp-coll-chip');
     await a.page.waitForFunction(() => /MARK643A/.test(document.body.textContent), null, { timeout: 15000 }).catch(() => {});
     const ta = await a.page.textContent('body');
-    check('D A さんの作業台（ルカ 1:1–3）に A さんのメモが出て、B さんのメモは出ない', /MARK643A/.test(ta) && !/MARK643B/.test(ta), '');
+    check('D A さんのワークスペース（ルカ 1:1–3）に A さんのメモが出て、B さんのメモは出ない', /MARK643A/.test(ta) && !/MARK643B/.test(ta), '');
     await a.ctx.close();
     const b = await open(browser, base + '/prep/luk/1-1-3', { token: 'token-b' });
     await opened(b.page);
@@ -258,7 +258,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         await page.selectOption('#dsh-book', 'JHN');
         await page.fill('#dsh-ch', '3');
         await Promise.all([page.waitForURL('**/prep/jhn/3', { timeout: 15000 }).catch(() => {}), page.click('#dsh-open button[type="submit"]')]);
-        check('E 「作業台を開く」で /prep/jhn/3 へ', pathOf(page) === '/prep/jhn/3' && (await opened(page)) && (await refOf(page)) === 'JHN.3.1-36', pathOf(page));
+        check('E 「ワークスペースを開く」で /prep/jhn/3 へ', pathOf(page) === '/prep/jhn/3' && (await opened(page)) && (await refOf(page)) === 'JHN.3.1-36', pathOf(page));
       } else {
         check('H スマホ幅（390px）：ダッシュボードが横にはみ出さない', await noOverflow(page));
         await shot(page, 'dashboard-sp.png');
@@ -267,7 +267,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     }
     const sp = await open(browser, base + '/prep/luk/1-1-2-3', { token: 'token-a', vp: SP });
     await opened(sp.page);
-    check('H スマホ幅（390px）：章またぎの作業台が横にはみ出さない', await noOverflow(sp.page));
+    check('H スマホ幅（390px）：章またぎのワークスペースが横にはみ出さない', await noOverflow(sp.page));
     await shot(sp.page, 'span-sp.png');
     await sp.ctx.close();
   }
@@ -276,7 +276,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
   {
     for (const u of ['/prep/compare', '/prep/compare/', '/prep/compare?ref=ROM.1.1-7', '/build/compare', '/build/compare/']) {
       const r = await httpGet(base, u);
-      check(`F ${u} は作業台を配信しない（転送もしない）`, r.status !== 301 && r.status !== 302 && !/id="cmp-root"/.test(r.body) && !/prep-workbench|prep\/compare/.test(r.headers.location || ''), `${r.status} ${r.headers.location || ''}`);
+      check(`F ${u} はワークスペースを配信しない（転送もしない）`, r.status !== 301 && r.status !== 302 && !/id="cmp-root"/.test(r.body) && !/prep-workbench|prep\/compare/.test(r.headers.location || ''), `${r.status} ${r.headers.location || ''}`);
     }
     const sw = await httpGet(base, '/prep/sw.js');
     check('F /prep/sw.js は従来どおり配信（JS・no-cache）', sw.status === 200 && /javascript/.test(sw.headers['content-type'] || '') && sw.headers['cache-control'] === 'no-cache', `${sw.status} ${sw.headers['content-type']}`);
@@ -299,10 +299,10 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     const wb = fs.readFileSync(path.join(PUB, 'prep-workbench.html'), 'utf8');
     const db = fs.readFileSync(path.join(PUB, 'prep-dashboard.html'), 'utf8');
     const visibleText = (h) => h.replace(/<!--[\s\S]*?-->/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
-    check('G 作業台・ダッシュボードの HTML（タイトル・ホーム画面名・本文）に compare／比較表示 の名が無い', !/compare|比較表示|比較画面/i.test(visibleText(wb).replace(/\/app\/compare\/[\w.-]+/g, '')) && !/compare|比較表示|比較画面/i.test(visibleText(db)));
+    check('G ワークスペース・ダッシュボードの HTML（タイトル・ホーム画面名・本文）に compare／比較表示 の名が無い', !/compare|比較表示|比較画面/i.test(visibleText(wb).replace(/\/app\/compare\/[\w.-]+/g, '')) && !/compare|比較表示|比較画面/i.test(visibleText(db)));
     const pageJs = fs.readFileSync(path.join(PUB, 'app/compare/compare-page.js'), 'utf8');
     const strings = (pageJs.match(/(['`])(?:(?!\1)[^\\]|\\.)*\1/g) || []).filter((s) => /[ぁ-んァ-ン一-龥]/.test(s));
-    check('G 作業台の画面の文言に 比較表示／比較画面／compare の名が無い', !strings.some((s) => /比較表示|比較画面|compare/i.test(s)), strings.filter((s) => /比較表示|比較画面|compare/i.test(s)).slice(0, 3).join(' '));
+    check('G ワークスペースの画面の文言に 比較表示／比較画面／compare の名が無い', !strings.some((s) => /比較表示|比較画面|compare/i.test(s)), strings.filter((s) => /比較表示|比較画面|compare/i.test(s)).slice(0, 3).join(' '));
   }
 
   /* ───── I：白黒化と表記（#644）。FishGate は BibleGreen から独立。共有 tokens.css は不変、読書画面の緑はそのまま ───── */
@@ -328,7 +328,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       await opened(w.page);
       const wt = await w.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); const out = {}; for (const k of ['--accent', '--accent-light', '--accent-mid', '--border', '--border-strong', '--bg', '--bg-panel', '--text', '--text-sub', '--text-hint', '--link', '--core', '--mod', '--adv', '--rule', '--structural-function-fill', '--structural-construction-fill']) { t.style.color = `var(${k})`; out[k] = getComputedStyle(t).color; } t.remove(); return out; });
       const h = await w.page.evaluate(() => ({ title: document.title, app: (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content, dash: (document.querySelector('.cmp-dash-link') || {}).textContent, pane: getComputedStyle(document.querySelector('.cmp-pane-h')).backgroundColor, bar: getComputedStyle(document.querySelector('.cmp-pane-h')).borderTopColor }));
-      check(`I 作業台（${nm}）：色トークンがすべて無彩色（緑・ベージュなし）`, Object.values(wt).every(gray), JSON.stringify(wt));
+      check(`I ワークスペース（${nm}）：色トークンがすべて無彩色（緑・ベージュなし）`, Object.values(wt).every(gray), JSON.stringify(wt));
       /* #645：グレー階調。語リンクは紫紅でなく下線で示す。選択中タブは黒い塊でなく濃い灰。背景・文字・枠は階調の範囲 */
       const g2 = await w.page.evaluate(() => {
         const a = document.createElement('a'); a.className = 'cmp-wordlink'; a.href = '#'; a.textContent = '語ページへ'; document.querySelector('.cmp-root, body').appendChild(a);
@@ -338,14 +338,14 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         return out;
       });
       const lum = (c) => rgb(c)[0];
-      check(`I 作業台（${nm}）：語リンクは無彩色の濃い灰で下線つき（紫紅でない）`, gray(g2.link) && lum(g2.link) <= 0x33 && /underline/.test(g2.deco), JSON.stringify({ c: g2.link, d: g2.deco }));
-      check(`I 作業台（${nm}）：選択中タブは黒い塊でなく濃い灰（#333 付近）`, gray(g2.tab) && lum(g2.tab) >= 0x2a && lum(g2.tab) <= 0x50, g2.tab);
-      check(`I 作業台（${nm}）：背景は純白でない（#fafafa 付近）、本文の文字は純黒でない（#1a1a1a 付近）`, gray(g2.body) && lum(g2.body) >= 0xf5 && lum(g2.body) < 255 && gray(g2.text) && lum(g2.text) >= 0x14 && lum(g2.text) <= 0x28, `${g2.body} / ${g2.text}`);
-      check(`I 作業台（${nm}）：面ヘッダーの帯・上線が無彩色`, gray(h.pane) && gray(h.bar), `${h.pane} / ${h.bar}`);
+      check(`I ワークスペース（${nm}）：語リンクは無彩色の濃い灰で下線つき（紫紅でない）`, gray(g2.link) && lum(g2.link) <= 0x33 && /underline/.test(g2.deco), JSON.stringify({ c: g2.link, d: g2.deco }));
+      check(`I ワークスペース（${nm}）：選択中タブは黒い塊でなく濃い灰（#333 付近）`, gray(g2.tab) && lum(g2.tab) >= 0x2a && lum(g2.tab) <= 0x50, g2.tab);
+      check(`I ワークスペース（${nm}）：背景は純白でない（#fafafa 付近）、本文の文字は純黒でない（#1a1a1a 付近）`, gray(g2.body) && lum(g2.body) >= 0xf5 && lum(g2.body) < 255 && gray(g2.text) && lum(g2.text) >= 0x14 && lum(g2.text) <= 0x28, `${g2.body} / ${g2.text}`);
+      check(`I ワークスペース（${nm}）：面ヘッダーの帯・上線が無彩色`, gray(h.pane) && gray(h.bar), `${h.pane} / ${h.bar}`);
       /* #646：スマホ幅ではバーのダッシュボードへの導線（FishGate）を出さず、下部ナビの［ホーム］がその役目 */
       const homeHref = await w.page.getAttribute('#cmp-mnav a[data-pnav="home"]', 'href').catch(() => null);
-      check(`I 作業台（${nm}）：タイトル・ホーム画面名・バーのヘッダーに FishGate（スマホは下部ナビのホームがダッシュボードへ）`, /^FishGate：/.test(h.title) && h.app === 'FishGate' && (vp === SP ? !h.dash && homeHref === '/prep/dashboard' : h.dash === 'ホーム（ダッシュボード）'), JSON.stringify(h));   /* #647：PC のダッシュボードへの導線はアイコンのメニューの先頭 */
-      check(`I 作業台（${nm}）：BibleGreen のリンクが無く、横にはみ出さない`, !(await w.page.$('a[href="/"]')) && (await noOverflow(w.page)));
+      check(`I ワークスペース（${nm}）：タイトル・ホーム画面名・バーのヘッダーに FishGate（スマホは下部ナビのホームがダッシュボードへ）`, /^FishGate：/.test(h.title) && h.app === 'FishGate' && (vp === SP ? !h.dash && homeHref === '/prep/dashboard' : h.dash === 'ホーム（ダッシュボード）'), JSON.stringify(h));   /* #647：PC のダッシュボードへの導線はアイコンのメニューの先頭 */
+      check(`I ワークスペース（${nm}）：BibleGreen のリンクが無く、横にはみ出さない`, !(await w.page.$('a[href="/"]')) && (await noOverflow(w.page)));
       await shot(w.page, `644-workbench-${nm}.png`);
       await w.ctx.close();
     }
@@ -393,12 +393,12 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     await d0.page.goto(base + '/prep/dashboard');
     await ready(d0.page);
     const n1 = await navOf(d0.page);
-    check('J 作業台で箇所を開いた後は、本文・語・集めたものが最後の箇所（/prep/luk/1-1-2）のその面へのリンクになる', n1[1].href === '/prep/luk/1-1-2#m=text' && n1[2].href === '/prep/luk/1-1-2#m=word' && n1[3].href === '/prep/luk/1-1-2#m=collected' && n1.every((x) => !x.off), JSON.stringify(n1));
+    check('J ワークスペースで箇所を開いた後は、本文・語・集めたものが最後の箇所（/prep/luk/1-1-2）のその面へのリンクになる', n1[1].href === '/prep/luk/1-1-2#m=text' && n1[2].href === '/prep/luk/1-1-2#m=word' && n1[3].href === '/prep/luk/1-1-2#m=collected' && n1.every((x) => !x.off), JSON.stringify(n1));
     for (const [id, unit] of [['word', 'dict'], ['collected', 'collected'], ['text', 'text']]) {
       await d0.page.click(`#dsh-nav [data-pnav="${id}"]`);
       await opened(d0.page);
       const st = await d0.page.evaluate(() => ({ u: window.__compare.visibleUnits().join(), p: location.pathname + location.hash, on: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav, panes: document.querySelectorAll('.cmp-pane').length }));
-      check(`J ダッシュボードの［${id === 'word' ? '語' : id === 'text' ? '本文' : '集めたもの'}］で作業台のその面が1面で開き、下部ナビの現在地も同じ（URL は箇所のパスに戻る）`, st.u === unit && st.on === id && st.panes === 1 && st.p === '/prep/luk/1-1-2', JSON.stringify(st));
+      check(`J ダッシュボードの［${id === 'word' ? '語' : id === 'text' ? '本文' : '集めたもの'}］でワークスペースのその面が1面で開き、下部ナビの現在地も同じ（URL は箇所のパスに戻る）`, st.u === unit && st.on === id && st.panes === 1 && st.p === '/prep/luk/1-1-2', JSON.stringify(st));
       await d0.page.click('#cmp-mnav [data-pnav="home"]');
       await ready(d0.page);
     }

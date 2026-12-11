@@ -1807,7 +1807,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     for (const [w, h] of [[1000, 800], [700, 800], [390, 800], [1400, 900]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(150); }
     const resizeErrs = page.errors.slice(before);
     const shell = await page.evaluate(() => ({ nav: !!document.getElementById('nav-sidebar'), fn: typeof window.closeSidebar }));
-    check('#621 作業台でウィンドウをリサイズしてもエラーが出ない（#nav-sidebar は無いページ）', !shell.nav && shell.fn === 'function' && resizeErrs.length === 0, JSON.stringify({ shell, resizeErrs }));
+    check('#621 ワークスペースでウィンドウをリサイズしてもエラーが出ない（#nav-sidebar は無いページ）', !shell.nav && shell.fn === 'function' && resizeErrs.length === 0, JSON.stringify({ shell, resizeErrs }));
     await ctx.close();
   }
 
