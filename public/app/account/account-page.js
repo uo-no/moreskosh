@@ -52,6 +52,7 @@
       loadPdfs();
       loadStudentStatus();
       loadBilling();
+      loadCredit();
     } else {
       $('acct-confirm').hidden = true;
       if ($('acct-email-form').hidden) $('acct-email-open').hidden = false;
@@ -226,8 +227,49 @@
     ul.hidden = false;
   }
 
+  /* ───────── MakePDF のページ分（#635）：残高・累計の支払い・使い放題・購入と使用の履歴。読めなければ静かに「確かめられませんでした」 ───────── */
+  const CU = window.PdfCreditUi;
+  let creditNow = null;
+  async function loadCredit() {
+    const bal = $('acct-credit-balance'), paid = $('acct-credit-paid'), unl = $('acct-credit-unlimited'), ul = $('acct-credit-history');
+    if (!A.pdfCredits || !CU) { $('acct-credit').hidden = true; return; }
+    const st = await A.pdfCredits.status();
+    creditNow = st;
+    if (!st) {
+      bal.textContent = '残高を確かめられませんでした。時間をおいて開き直してください。';
+      paid.textContent = '—'; unl.textContent = '—'; ul.hidden = true;
+      return;
+    }
+    bal.textContent = `${st.balance}ページ分`;
+    paid.textContent = CU.yen(st.yen_paid) + '（税込）';
+    unl.textContent = st.unlimited ? '使い放題です（有料分は引きません）' : `いいえ（お支払いの累計が ${CU.yen(A.pdfCredits.UNLIMITED_AT_YEN)} に達すると、使い放題になります）`;
+    $('acct-credit-buy').hidden = !!st.unlimited;
+    let rows = [];
+    try { rows = await A.pdfCredits.history(30); } catch (_) { /* 履歴が読めなくても残高は出す */ }
+    ul.textContent = '';
+    for (const r of rows) {
+      const li = document.createElement('li');
+      const t = document.createElement('span');
+      t.textContent = CU.historyLine(r);
+      const d = document.createElement('time');
+      d.dateTime = r.created_at;
+      d.textContent = new Date(r.created_at).toLocaleString('ja-JP');
+      li.append(t, d);
+      ul.appendChild(li);
+    }
+    ul.hidden = rows.length === 0;
+  }
+
   /* ───────── 退会（確認1段） ───────── */
-  $('acct-delete').addEventListener('click', () => { $('acct-confirm').hidden = false; $('acct-delete-go').focus(); });
+  $('acct-delete').addEventListener('click', async () => {
+    $('acct-confirm').hidden = false; $('acct-delete-go').focus();
+    /* 未使用のページ分があるときは、削除すると消えることを、残高とともに明示する（#635） */
+    let st = creditNow;
+    try { if (A.pdfCredits) st = (await A.pdfCredits.status()) || creditNow; } catch (_) { /* 前に読めた値で */ }
+    const w = CU ? CU.deleteWarn(st) : null;
+    $('acct-delete-credit').textContent = w || '';
+    $('acct-delete-credit').hidden = !w;
+  });
   $('acct-delete-cancel').addEventListener('click', () => { $('acct-confirm').hidden = true; });
   $('acct-delete-go').addEventListener('click', async (ev) => {
     busy(ev.currentTarget, true);
