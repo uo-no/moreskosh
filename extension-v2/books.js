@@ -105,13 +105,11 @@
     const m = rest.match(/^[^\d]{0,12}(\d+)(?:\s*[:：.章\/_-]\s*(\d+))?/);
     return makeRef(b.code, m ? m[1] : "1", m && m[2] ? m[2] : "1");
   }
-  // moreskosh：/{BOOK}/{CH}[/{VERSE}]…（先頭に言語 /ja・/en・/es が付くこともある）、/prep/compare?ref=BOOK.CH.FROM[-TO]
+  // moreskosh：/{BOOK}/{CH}[/{VERSE}]…（先頭に言語 /ja・/en・/es が付くこともある）、
+  // /prep の作業台の箇所URL（#643）/prep/{書名コード小文字}/{章}[-{節}[-…]]（範囲の始めの章・節を箇所とする）
   function parseMoreskosh(u) {
-    const ref = u.searchParams.get("ref");
-    if (ref) {
-      const m = ref.match(/^([0-9A-Za-z]{3})\.(\d+)(?:\.(\d+))?/);
-      return m ? makeRef(m[1], m[2], m[3]) : null;
-    }
+    const pm = safeDecode(u.pathname).match(/^\/prep\/([0-9a-z]{3})\/(\d+)(?:-(\d+))?(?:-\d+){0,2}\/?$/i);
+    if (pm) return makeRef(pm[1], pm[2], pm[3]);
     const segs = safeDecode(u.pathname).split("/").filter(Boolean);
     if (segs.length && /^(ja|en|es)$/i.test(segs[0])) segs.shift();
     if (segs.length < 2 || !/^\d+$/.test(segs[1])) return null;

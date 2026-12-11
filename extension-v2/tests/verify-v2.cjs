@@ -332,7 +332,7 @@ function morphCopyCheck() {
 
   /* 10（#566）. 「/prep で開く」・出典・配布向けの文面・訳文を読み取らないこと */
   const footer = await page.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; const a = r.querySelector('.open-prep'); return { href: a.getAttribute('href'), target: a.target, rel: a.rel, text: a.textContent, credit: r.querySelector('.credit').textContent, inPanel: !!a.closest('.panel') }; });
-  check('パネルに「/prep で開く」のリンクボタンがあり、表示中の箇所（ルカ 2:1）の /prep/compare?ref=LUK.2.1 を新しいタブ（noopener）で開く設定', footer.text === '/prep で開く' && footer.href === 'https://moreskosh.com/prep/compare?ref=LUK.2.1' && footer.target === '_blank' && /noopener/.test(footer.rel) && footer.inPanel, JSON.stringify(footer));
+  check('パネルに「/prep で開く」のリンクボタンがあり、表示中の箇所（ルカ 2:1）の箇所URL /prep/luk/2-1（#643）を新しいタブ（noopener）で開く設定', footer.text === '/prep で開く' && footer.href === 'https://moreskosh.com/prep/luk/2-1' && footer.target === '_blank' && /noopener/.test(footer.rel) && footer.inPanel, JSON.stringify(footer));
   await page.locator(`${P} [data-act="next"]`).click(); await waitTitle('ルカ 2:2');
   await page.locator(`${P} [data-act="next"]`).click(); await waitTitle('ルカ 2:3');
   const href3 = await page.locator(`${P} .open-prep`).getAttribute('href');
@@ -340,7 +340,7 @@ function morphCopyCheck() {
   const [opened] = await Promise.all([ctx.waitForEvent('page', { timeout: 15000 }), page.locator(`${P} .open-prep`).click()]);
   await opened.waitForLoadState('domcontentloaded');
   const openedUrl = opened.url();
-  check('箇所を動かすとリンクも追従し、押すと新しいタブでそのURL（ルカ 2:3）が開く。元のタブはそのまま', href3 === 'https://moreskosh.com/prep/compare?ref=LUK.2.3' && openedUrl === href3 && !pagesBefore.has(opened) && page.url().startsWith('https://prs.app/'), `${href3} → ${openedUrl}`);
+  check('箇所を動かすとリンクも追従し、押すと新しいタブでそのURL（ルカ 2:3）が開く。元のタブはそのまま', href3 === 'https://moreskosh.com/prep/luk/2-3' && openedUrl === href3 && !pagesBefore.has(opened) && page.url().startsWith('https://prs.app/'), `${href3} → ${openedUrl}`);
   await opened.close();
   check('出典がパネルの末尾に出る（SBLGNT／MACULA Greek・© Biblica, Inc.・CC BY 4.0・docs/DATA_LICENSE.md）', ['SBL Greek New Testament (SBLGNT)', 'MACULA Greek Linguistic Datasets', '© Biblica, Inc.', 'docs/DATA_LICENSE.md'].every((k) => footer.credit.includes(k)) && (footer.credit.match(/CC BY 4\.0/g) || []).length === 2, footer.credit);
   const readme = fs.readFileSync(path.join(EXT, 'README.md'), 'utf8');
@@ -522,7 +522,7 @@ function morphCopyCheck() {
     check('パネルを開くと、まず選択画面が出る（読む画面の本文は隠れている）。箇所はページの URL から自動で入り（ルカ 2:1）、箇所の選択も出ている', h1.ref === 'ルカ 2:1' && h1.title === 'ルカ 2:1' && h1.pick && (await vis(yv, '.hub')) && !(await vis(yv, '.bd')), JSON.stringify(h1));
     check('bible.com の選択画面に、行き先が4つ（単独表示・1節で比較・章を並べて比較・/prep で開く）', JSON.stringify(h1.buttons) === JSON.stringify(['単独表示', '1節で比較', '章を並べて比較', '/prep で開く']), JSON.stringify(h1.buttons));
     const l1 = await hrefs(yv);
-    check('1節で比較／章を並べて比較／/prep のリンクの URL（bible.com の実物で確認した形）', l1.verse === BCV && l1.par === BCP && l1.prep === 'https://moreskosh.com/prep/compare?ref=LUK.2.1', JSON.stringify(l1));
+    check('1節で比較／章を並べて比較／/prep のリンクの URL（bible.com の実物で確認した形）', l1.verse === BCV && l1.par === BCP && l1.prep === 'https://moreskosh.com/prep/luk/2-1', JSON.stringify(l1));
     const tgt = await yv.evaluate(() => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.hub [data-link]')].map((a) => a.target + ':' + a.rel));
     check('（#582）「1節で比較」「章を並べて比較」のリンクは新しいタブを指定しない（target なし）。「/prep で開く」だけが従来どおり新しいタブ（noopener）', tgt.length === 3 && tgt.filter((t) => t.startsWith('_blank:')).length === 1 && tgt.filter((t) => t.startsWith('_blank:'))[0].includes('noopener'), tgt.join(' '));
     const ctSrc582 = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
@@ -1142,7 +1142,7 @@ function morphCopyCheck() {
       await ip.waitForFunction(() => !!document.querySelector('#gva2-root').shadowRoot.querySelector('[data-act="imp-send"]'), null, { timeout: 5000 });
       const [prepTab] = await Promise.all([ctx.waitForEvent('page', { timeout: 10000 }).catch(() => null), ip.locator(`${R2} [data-act="imp-send"]`).click()]);
       const clip = await ip.evaluate(() => navigator.clipboard.readText().catch(() => null));
-      check('（#564）「/prep へ送る」は残っている：送る文（#559 と同じ）をクリップボードに入れ、/prep/compare?ref=LUK.2.1-5 を新しいタブで開く', !!prepTab && prepTab.url() === 'https://moreskosh.com/prep/compare?ref=LUK.2.1-5' && clip === v1Text.prs['1-5'], `${prepTab && prepTab.url()} ${clip === v1Text.prs['1-5']}`);
+      check('（#564）「/prep へ送る」は残っている：送る文（#559 と同じ）をクリップボードに入れ、/prep/luk/2-1-5（箇所URL、#643）を新しいタブで開く', !!prepTab && prepTab.url() === 'https://moreskosh.com/prep/luk/2-1-5' && clip === v1Text.prs['1-5'], `${prepTab && prepTab.url()} ${clip === v1Text.prs['1-5']}`);
       if (prepTab) await prepTab.close();
       check('（#564）確認でページ側にエラーなし', !ip.errs.length, ip.errs.join(' | '));
       await ip.close();
@@ -1224,7 +1224,7 @@ function morphCopyCheck() {
       }, req);
       const want = X.bridgePayload(SEED, MEMOS, 'LUK', 2);
       const bp = await ctx.newPage();
-      await bp.goto('https://moreskosh.pages.dev/prep/compare?ref=LUK.2.1-5');
+      await bp.goto('https://moreskosh.pages.dev/prep/luk/2-1-5');
       await bp.waitForTimeout(500);
       const g1 = await talk(bp, [{ id: 'r1', book: 'LUK', chapter: 2 }, { id: 'r2', book: 'LUK', chapter: 99 }]);
       const hello = g1.filter((x) => x.data.type === 'hello');
@@ -1260,12 +1260,12 @@ function morphCopyCheck() {
       await np.goto('https://moreskosh.pages.dev/ja/LUK/2');
       await np.waitForTimeout(500);
       const g5 = await talk(np, [{ id: 'r5', book: 'LUK', chapter: 2 }]);
-      await np.goto('https://evil.example/prep/compare');
+      await np.goto('https://evil.example/prep/luk/2-1');
       await np.waitForTimeout(500);
       const g6 = await talk(np, [{ id: 'r6', book: 'LUK', chapter: 2 }]);
       check('（#565 守る線）moreskosh の /prep 以外のページ・他のサイトの /prep 風のページでは、合図に応じない', g5.length === 0 && g6.length === 0, JSON.stringify({ g5: g5.length, g6: g6.length }));
       // プレビュー（*.moreskosh.pages.dev の /prep）では応じる
-      await np.goto(`${PREVIEW}/prep/compare?ref=LUK.2.1`);
+      await np.goto(`${PREVIEW}/prep/luk/2-1`);
       await np.waitForTimeout(500);
       const g7 = await talk(np, [{ id: 'r7', book: 'LUK', chapter: 2 }]);
       const rep7 = g7.find((x) => x.data.type === 'reply');
