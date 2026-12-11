@@ -93,7 +93,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     check('F4 「FishGate は、説教の材料が入ってくる場所です。」を使わない（#653 項目8）', !info.text.includes('説教の材料が入ってくる場所です'));
     const web = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/WEB/JHN/1.json'), 'utf8')).verses['1'];
     const ja = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/JHN/1.json'), 'utf8')).verses['1'];
-    check('F5 見比べる見本は口語訳（従来どおり 1:1 の冒頭の句）＋WEB（1:1 全体、実データの文字列）。文語訳なし（#653 項目9）', info.sample.length === 2 && info.sample[0][1] === '口語訳' && info.sample[0][0] === '初めに言があった。' && ja.startsWith(info.sample[0][0]) && info.sample[1][0] === web && info.sample[1][1] === 'WEB' && !info.text.includes('文語訳') && !info.text.includes('太初に言あり'), JSON.stringify(info.sample));
+    check('F5 見比べる見本は口語訳＋WEB。どちらも 1:1 の冒頭の句（実データの文字列の先頭）。文語訳なし（#653 項目9）', info.sample.length === 2 && info.sample[0][1] === '口語訳' && info.sample[0][0] === '初めに言があった。' && ja.startsWith(info.sample[0][0]) && info.sample[1][0] === 'In the beginning was the Word,' && web.startsWith(info.sample[1][0]) && info.sample[1][1] === 'WEB' && !info.text.includes('文語訳') && !info.text.includes('太初に言あり'), JSON.stringify(info.sample));
     check('G 価格（月 ¥1,000・年 ¥9,800）', info.text.includes('¥1,000') && info.text.includes('¥9,800'));
     check('H 学生は無料・登録が必要・申告3項目', info.text.includes('無料（登録が必要です）') && ['学校名', '学年', '卒業年月'].every((w) => info.text.includes(w)));
     check('I 「読むことと検索は無料のまま」を明記', info.text.includes('読むことと検索は無料のまま'));
