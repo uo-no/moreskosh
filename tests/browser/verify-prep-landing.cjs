@@ -11,6 +11,11 @@
  *   - PC 幅とスマホ幅で横にはみ出さない。
  *   - #650（方向性 v2）：フッターに /tokushoho、ボタン（/prep/dashboard へのリンク）は1つだけ、「AI が聖書を翻訳することはありません。」を明記、
  *     prefers-reduced-motion: reduce では動きを付けない（.fg-motion なし・全要素が不透明度1）、動きありでもスクロールすれば全部見える。
+ *   - #653（v3）：冒頭の小さな行（魚の門／英語の行）なし。ボタンは冒頭と最下部の2つで、文言「あなただけのワークスペースをつくろう」・行き先 /prep/dashboard が同じ。
+ *     冒頭のボタンはスマホ幅でも最初の画面に入る。ワークスペースの再現の中身は白のまま（黒くしない）。
+ *     項目8：冒頭は FishGate → コピー → 説明文 → CTA の順。ネヘミヤ記 3:3 の引用が口語訳の本文（translations/JA1955）と一字一句一致。
+ *     ワークスペースの再現では、節ごとのギリシャ語本文に「SBLGNT」のラベル（口語訳・WEB のラベルと同じ大きさ）。PC 幅・スマホ幅とも。
+ *     「FishGate は、説教の材料が入ってくる場所です。」は使わない。項目9：見比べる見本は口語訳＋WEB（実データと一致）、文語訳なし。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -20,7 +25,10 @@ const http = require('http');
 const { chromium } = require('playwright');
 const { serve, PUB } = require('./lib/pdf-static-server.cjs');
 
-const CORE = '魚の門は、都に糧が運び込まれる門でした。FishGate は、説教の材料が入ってくる場所です。原語と訳を見比べ、必要なものを集め、原稿へ運ぶ。書く場所ではなく、備える門です。';
+/* #653 項目8：冒頭の説明文は本人の最終文（一字も変えない）。旧い説明文は冒頭から外す */
+const CORE = '原語と訳を見比べ、語義の分布を確かめ、必要なものを集めて原稿へ。説教者のためのワークスペースです。';
+const OLD_CORE = '魚の門は、都に糧が運び込まれる門でした。';
+const NEH = '魚の門はハッセナアの子らが建て、その梁を置き、そのとびらと横木と貫の木とを設けた。';
 const shotsIdx = process.argv.indexOf('--shots');
 const SHOTS = shotsIdx > 0 ? process.argv[shotsIdx + 1] : null;
 
@@ -63,21 +71,38 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     const info = await page.evaluate(() => ({
       h1: document.querySelector('h1')?.textContent.trim(),
       core: document.querySelector('.fg-core')?.textContent,
+      heroOrder: [...document.querySelector('.fg-hero > .fg-in').children].map((e) => e.tagName === 'H1' ? 'h1' : e.className.split(' ')[0]),
+      quote: document.querySelector('.fg-what .fg-quote p')?.textContent,
+      quoteCite: document.querySelector('.fg-what .fg-quote figcaption')?.textContent,
+      sample: [...document.querySelectorAll('.fg-trs .fg-tr')].map((e) => [e.firstChild.textContent, e.querySelector('small').textContent]),
       copy: document.querySelector('.fg-copy')?.textContent,
       text: document.body.innerText,
       canonical: document.querySelector('link[rel=canonical]')?.href,
       robots: document.querySelector('meta[name=robots]')?.content || null,
       ctas: [...document.querySelectorAll('a')].map((a) => a.getAttribute('href')),
       btns: document.querySelectorAll('a.fg-btn, button').length,
+      btnTexts: [...document.querySelectorAll('a.fg-btn')].map((a) => [a.textContent.trim(), a.getAttribute('href')]),
+      heroBtn: !!document.querySelector('.fg-hero a.fg-btn'),
+      eyebrow: !!document.querySelector('.fg-eyebrow'),
+      winBg: getComputedStyle(document.querySelector('.fg-win')).backgroundColor,
     }));
-    check('E 見出しは FishGate、コピー「語るに備える、その側に。」、魚の門と英語の行を併記。副題「説教の備え」と旧英語の行は無い（#651）', info.h1 === 'FishGate' && info.copy === '語るに備える、その側に。' && info.text.includes('魚の門') && info.text.includes('Beside you as you prepare to preach.') && !info.text.includes('説教の備え') && !info.text.includes('sermon prep, beside your desk'), info.h1 + ' / ' + info.copy);
-    check('F 核の説明文が一字一句一致', info.core === CORE, info.core);
+    check('E 見出しは FishGate、コピー「語るに備える、その側に。」。冒頭の小さな行（魚の門／英語の行）は無い（#653）。副題「説教の備え」と旧英語の行も無い（#651）', info.h1 === 'FishGate' && info.copy === '語るに備える、その側に。' && !info.eyebrow && !info.text.includes('Beside you as you prepare to preach.') && !info.text.includes('説教の備え') && !info.text.includes('sermon prep, beside your desk'), info.h1 + ' / ' + info.copy);
+    check('F 冒頭の説明文が本人の最終文と一字一句一致。旧い説明文は無い（#653 項目8）', info.core === CORE && !info.text.includes(OLD_CORE), info.core);
+    check('F2 冒頭の順：FishGate → コピー → 説明文 → CTA（#653 項目8）', JSON.stringify(info.heroOrder.filter((c) => ['h1', 'fg-copy', 'fg-core', 'fg-act'].includes(c))) === JSON.stringify(['h1', 'fg-copy', 'fg-core', 'fg-act']), info.heroOrder.join(' '));
+    const neh = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/NEH/3.json'), 'utf8')).verses['3'];
+    check('F3 ネヘミヤ記 3:3 の引用が口語訳の本文と一字一句一致。出典「― ネヘミヤ記 3:3（口語訳）」（#653 項目8）', info.quote === NEH && info.quote === neh && info.quoteCite === '― ネヘミヤ記 3:3（口語訳）', info.quote);
+    check('F4 「FishGate は、説教の材料が入ってくる場所です。」を使わない（#653 項目8）', !info.text.includes('説教の材料が入ってくる場所です'));
+    const web = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/WEB/JHN/1.json'), 'utf8')).verses['1'];
+    const ja = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/JHN/1.json'), 'utf8')).verses['1'];
+    check('F5 見比べる見本は口語訳＋WEB。どちらも 1:1 の冒頭の句（実データの文字列の先頭）。文語訳なし（#653 項目9）', info.sample.length === 2 && info.sample[0][1] === '口語訳' && info.sample[0][0] === '初めに言があった。' && ja.startsWith(info.sample[0][0]) && info.sample[1][0] === 'In the beginning was the Word,' && web.startsWith(info.sample[1][0]) && info.sample[1][1] === 'WEB' && !info.text.includes('文語訳') && !info.text.includes('太初に言あり'), JSON.stringify(info.sample));
     check('G 価格（月 ¥1,000・年 ¥9,800）', info.text.includes('¥1,000') && info.text.includes('¥9,800'));
     check('H 学生は無料・登録が必要・申告3項目', info.text.includes('無料（登録が必要です）') && ['学校名', '学年', '卒業年月'].every((w) => info.text.includes(w)));
     check('I 「読むことと検索は無料のまま」を明記', info.text.includes('読むことと検索は無料のまま'));
     check('J CTA は /prep/dashboard。旧 /prep/compare への参照なし', info.ctas.includes('/prep/dashboard') && !info.ctas.some((h) => /compare/.test(h || '')), info.ctas.join(' '));
     check('K フッターに /privacy・/terms・/tokushoho（#650）', info.ctas.includes('/privacy') && info.ctas.includes('/terms') && info.ctas.includes('/tokushoho'));
-    check('K2 ボタンは1つ（/prep/dashboard へのリンクは1本だけ）', info.ctas.filter((h) => h === '/prep/dashboard').length === 1 && info.btns === 1, info.ctas.join(' '));
+    check('K2 ボタンは冒頭と最下部の2つ。どちらも「あなただけのワークスペースをつくろう」→ /prep/dashboard（#653）', info.btns === 2 && info.heroBtn && info.ctas.filter((h) => h === '/prep/dashboard').length === 2 && info.btnTexts.every(([t, h]) => t === 'あなただけのワークスペースをつくろう' && h === '/prep/dashboard') && !info.text.includes('FishGate をはじめる'), JSON.stringify(info.btnTexts));
+    check('K4 未実装の機能（アンケート・2週間無料）を書かない（#653）', !/アンケート|2週間|２週間|無料期間|無料体験/.test(info.text));
+    check('K5 ワークスペースの再現の中身は白のまま（#653）', info.winBg === 'rgb(250, 250, 250)', info.winBg);
     check('K3 「AI が聖書を翻訳することはありません。」を明記', info.text.includes('AI が聖書を翻訳することはありません。'));
     check('L noindex なし（meta robots・X-Robots-Tag とも）', info.robots === null && !(await raw(base, '/prep')).headers['x-robots-tag']);
     const sitemap = fs.readFileSync(path.join(PUB, 'sitemap-core.xml'), 'utf8');
@@ -104,6 +129,16 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       await page.goto(base + '/prep', { waitUntil: 'networkidle' });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       check(`R ${label}幅（${w}px）で横にはみ出さない`, over <= 0, `はみ出し=${over}px`);
+      const hb = await page.evaluate(() => { const r = document.querySelector('.fg-hero a.fg-btn').getBoundingClientRect(); return { bottom: r.bottom, h: r.height }; });
+      check(`R2 ${label}幅で冒頭のボタンが最初の画面に入り、1行で収まる（#653）`, hb.bottom <= h && hb.h < 70, JSON.stringify(hb));
+      /* #653：ワークスペースの再現で、見えている節のギリシャ語本文すべてに「SBLGNT」のラベル。大きさ・色は口語訳・WEB のラベルと同じ */
+      const lb = await page.evaluate(() => {
+        const vis = (e) => e.getClientRects().length > 0;
+        const tr = getComputedStyle(document.querySelector('.fg-wv .t small'));
+        const gs = [...document.querySelectorAll('.fg-wv .g')].filter(vis);
+        return { n: gs.length, ok: gs.every((g) => { const sm = g.querySelector('span > small'); if (!sm || !vis(sm) || sm.textContent !== 'SBLGNT') return false; const cs = getComputedStyle(sm); return cs.fontSize === tr.fontSize && cs.color === tr.color; }) };
+      });
+      check(`R3 ${label}幅：再現の節ごとのギリシャ語本文に「SBLGNT」（口語訳・WEB のラベルと同じ大きさ・色）（#653）`, lb.n === 3 && lb.ok, JSON.stringify(lb));
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `prep-landing-${w}.png`), fullPage: true }); }
     }
 
