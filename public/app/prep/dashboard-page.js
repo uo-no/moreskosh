@@ -7,6 +7,7 @@
  *   - 集めた箇所（枠1「集めたもの」collected_items を章ごとに束ね、種類ごとの件数を添える）
  *   - 自分の訳文（アカウントに保存した訳文＝collected_items の translation と、この端末の「自分の訳文」レーン compare_texts_v2 の章）
  *   - ご利用の状態（判定は Account.prepAccess() の1か所＝/account・作業台と同じ）と /account への導線
+ *   - スマホ幅の下部ナビ（#646。作業台と同じ4項目：ホーム／本文／語／集めたもの。部品は app/prep/prep-nav.js）
  * 統計や飾りは足さない。新しいテーブルは作らない（アカウント基盤 supabase/migrations/20261208000000_account_base.sql の上に載せる）。
  * 未ログインではデータを読まず、ログインの案内だけを出す。
  */
@@ -159,11 +160,33 @@
     }
   }
 
+  /* ───────── 下部ナビ（#646） ─────────
+     ホームはこの画面（現在地）。本文・語・集めたものは、最後に作業台で開いた箇所（作業台が端末に残す prep_last_place_v1）の
+     その面へ移る（#m=… で面を伝える。作業台は起動時に1回だけ読む）。まだ箇所を開いていない端末では押せない印にし、理由を添える */
+  const PLACE_RE = /^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}$/;
+  function lastPlace() {
+    let v = null;
+    try { v = localStorage.getItem('prep_last_place_v1'); } catch (_) { v = null; }
+    return typeof v === 'string' && PLACE_RE.test(v) ? v : null;
+  }
+  function renderNav() {
+    const nav = $('dsh-nav');
+    if (!nav || !window.PrepNav) return;
+    const lp = lastPlace();
+    const why = 'まだ箇所を開いていません。上の「箇所を開く」から作業台を開くと使えます。';
+    nav.innerHTML = window.PrepNav.html({
+      current: 'home',
+      href: Object.assign({ home: '/prep/dashboard' }, lp ? { text: lp + '#m=text', word: lp + '#m=word', collected: lp + '#m=collected' } : {}),
+      disabled: lp ? {} : { text: why, word: why, collected: why },
+    });
+  }
+
   /* ───────── 起動 ───────── */
   function showGate(notice) {
     $('dsh-loading').hidden = true;
     $('dsh-in').hidden = true;
     $('dsh-gate').hidden = false;
+    if ($('dsh-nav')) $('dsh-nav').innerHTML = '';
     if (notice) $('dsh-gate-text').textContent = notice;
     document.title = 'FishGate ― 説教の備え：ログイン';
   }
@@ -173,6 +196,7 @@
     $('dsh-in').hidden = false;
     document.title = 'FishGate ― 説教の備え：ダッシュボード';
     setupOpen();
+    renderNav();
     const local = localTranslations();
     await Promise.all([
       A.viewed.list().then(renderViewed, () => { $('dsh-viewed').innerHTML = failP; }),

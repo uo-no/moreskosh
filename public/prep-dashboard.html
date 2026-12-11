@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- FishGate のダッシュボード（/prep/dashboard、#643）。ログイン後の起点：最近見た箇所・集めた箇所・自分の訳文・ご利用の状態。
      ログイン必須。sitemap に載せない。検索エンジンにも索引させない。統計や飾りは足さない（平たい一覧だけ）。 -->
 <meta name="robots" content="noindex, nofollow">
@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/prep-nav.css">
 <style>
 /* FishGate は BibleGreen から独立した別サービス。色は無彩色のみ＝白黒とグレー階調（#644・#645）。
    共有の css/tokens.css は変えず、このページに閉じてトークンを上書きする（読書画面の緑はそのまま）。
@@ -68,6 +69,12 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-gate p { margin: 0 0 var(--space-md); }
 .dsh-foot { font-size: var(--text-caption); color: var(--text-sub); margin: var(--space-lg) 0 0; padding-top: var(--space-md); border-top: 1px solid var(--border-soft); }
 .dsh-foot a { color: var(--accent-dark); }
+/* スマホ幅の下部ナビ（#646。作業台と共通の css/prep-nav.css）。画面の下端に固定し、最後の行が隠れないよう本文の下に同じ高さの余白を取る */
+.dsh-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; }
+@media (max-width: 760px) {
+  body:has(.dsh-nav:not(:empty)) .dsh-page { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--space-xl)); }
+  .dsh-top .in, .dsh-page { padding-left: max(var(--space-md), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-md), env(safe-area-inset-right, 0px)); }
+}
 </style>
 </head>
 <body>
@@ -120,10 +127,12 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
         <p class="dsh-foot"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a></p>
     </div>
 </main>
+<nav class="pnav dsh-nav" id="dsh-nav" aria-label="画面の切り替え"></nav>
 <script src="/assets/js/shared-ui.js"></script>
 <script src="/app/state/book-data.js"></script>
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
+<script src="/app/prep/prep-nav.js"></script>
 <script src="/app/prep/dashboard-page.js"></script>
 </body>
 </html>

@@ -37,6 +37,7 @@
   const CD = window.CompareData;
   const STORE_KEY = 'compare_config_v1';
   const MOBILE_Q = window.matchMedia('(max-width: 760px)');
+  const LAST_PLACE_KEY = 'prep_last_place_v1';   /* #646：最後に開いた箇所のパス（端末だけ。ダッシュボードの下部ナビが読む） */
   const esc = (s) => (typeof _escH === 'function' ? _escH(s) : String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
 
   /* ───────── 表示単位と配置 ───────── */
@@ -105,7 +106,10 @@
   /* 各配置でインスペクタを置く面の番号（右側の面。1面はインスペクタなし＝本文だけ） */
   const INSP_SLOT = { '1': -1, '2h': 1, '3h': 2, 'L2R1': 1, 'R2L1': 1, '4': 1, '2c': -1 };
   const paneCount = (lid) => new Set(LAYOUTS[lid].areas.flat()).size;
-  const MOBILE_NAV = ['text', 'dict', 'dist', 'collected'];   /* モバイルの下部ナビ＝ジャンル（#603 追加仕様） */
+  /* #646：モバイルの下部ナビ（app/prep/prep-nav.js の4項目：ホーム／本文／語／集めたもの）。ホームはダッシュボードへのリンク。
+     ほかの3項目は、押すとその項目の単位を1面だけで出す（画面は分割しない）。分布は「語」の面の見出しのタブ［語｜分布］で選ぶ */
+  const MOBILE_NAV = { text: TEXT_UNITS, word: ['dict', ...DIST_UNITS], collected: ['collected'] };
+  const mobileNavOf = (unit) => Object.keys(MOBILE_NAV).find((k) => MOBILE_NAV[k].includes(unit)) || 'text';
 
   const DEFAULT_CONFIG = {
     layout: '2h',
@@ -354,11 +358,8 @@
     /* #595：旧約の箇所は、持ち込み本文のレーン（自分の訳文）だけを出す（原語・辞書など新約側のデータは無い） */
     if (S.ot) return ['mine'];
     if (isMobile()) {
-      const up = unitAvailable(cfg.m.lane) ? cfg.m.lane : 'text';
-      if (!cfg.m.split) return [up];
-      let low = cfg.m.lower;
-      if (low === up || !unitAvailable(low)) low = up === 'dict' ? 'text' : 'dict';
-      return [up, low];
+      /* #646：スマホは分割しない（1画面に1つの面）。保存済みの構成の m.split・m.lower は読み捨てる（構成は書き換えない） */
+      return [unitAvailable(cfg.m.lane) ? cfg.m.lane : 'text'];
     }
     /* #615：インスペクタの面は今のタブ（分布ならチップ）の単位。本文ジャンルの面で選べない単位（役割の非公開箇所）は本文ジャンルで埋める */
     return cfg.panes.map((p) => (p === INSP ? inspUnit() : unitAvailable(p) ? p : null))
@@ -392,17 +393,15 @@
       </div>
       <div class="cmp-bar-tools">
         ${S.ot || mob ? '' : collChipHtml()}
-        <a class="cmp-dash-link" href="/prep/dashboard" title="ダッシュボード（最近見た箇所・集めた箇所・自分の訳文）">FishGate</a>
+        ${mob ? '' : '<a class="cmp-dash-link" href="/prep/dashboard" title="ダッシュボード（最近見た箇所・集めた箇所・自分の訳文）">FishGate</a>'}
         <span class="cmp-acct" data-account-badge></span>
         ${mob || S.ot ? '' : presetHtml()}
         ${S.ot ? '' : '<button type="button" class="cmp-btn" data-act="settings" aria-haspopup="true" aria-expanded="false">表示</button>'}
-        ${mob && !S.ot ? `<button type="button" class="cmp-btn cmp-split${cfg.m.split ? ' on' : ''}" data-act="split" aria-pressed="${cfg.m.split}" title="上下に分割">${splitIcon()}<span>分割</span></button>` : ''}
       </div>
       <div class="cmp-settings" id="cmp-settings" hidden>${settingsHtml()}</div>`;
     /* アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（端末内→アカウント）だけ */
     const ab = $('#cmp-bar [data-account-badge]');
     if (ab && window.AccountBadge) window.AccountBadge.mount(ab, 'prep');
-    updateCollNote();
   }
   /* #617：配置のプリセット（名前で選ぶ。現在値が選択状態で見える）。プリセット以外の旧配置は「旧配置」として現在値だけ表示する */
   function presetHtml() {
@@ -410,9 +409,6 @@
     const opts = PRESETS.map((p) => `<option value="${p.id}"${p.id === cfg.layout ? ' selected' : ''}>${esc(p.label)}</option>`).join('');
     const legacy = known ? '' : `<option value="" selected disabled>旧配置（${esc(LAYOUTS[cfg.layout].label)}）</option>`;
     return `<label class="cmp-preset"><span class="cmp-preset-l">配置</span><select id="cmp-preset" aria-label="面の配置（プリセット）">${legacy}${opts}</select></label>`;
-  }
-  function splitIcon() {
-    return '<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><rect x="1" y="1" width="12" height="5" rx="1"/><rect x="1" y="8" width="12" height="5" rx="1"/></svg>';
   }
   /* ───────── 本文の材料（#603） ───────── */
   /* 今の章で取り込み済みの訳の訳名（比較セットの順、続いてセット外） */
@@ -523,7 +519,7 @@
   function renderLayout() {
     const gen = ++S.gen;
     main.innerHTML = '';
-    main.className = 'cmp-main' + (isMobile() ? ' is-mobile' + (cfg.m.split ? ' is-split' : '') : '');
+    main.className = 'cmp-main' + (isMobile() ? ' is-mobile' : '');
     root.classList.toggle('cmp-fs-0', cfg.font === 0);
     root.classList.toggle('cmp-fs-2', cfg.font === 2);
     const units = visibleUnits();
@@ -532,15 +528,15 @@
       main.style.gridTemplateColumns = '';
       main.style.gridTemplateRows = '1fr';
       main.style.gridTemplateAreas = '"a"';
-      $('#cmp-mnav').innerHTML = '';
+      if (isMobile()) renderMobileNav(); else $('#cmp-mnav').innerHTML = '';
       main.appendChild(buildPane('mine', 'a', 0, gen));
       return;
     }
     if (isMobile()) {
       main.style.gridTemplateColumns = '';
-      main.style.gridTemplateRows = cfg.m.split ? '1fr 1fr' : '1fr';
-      main.style.gridTemplateAreas = cfg.m.split ? '"a" "b"' : '"a"';
-      units.forEach((u, i) => main.appendChild(buildPane(u, 'ab'[i], i, gen)));
+      main.style.gridTemplateRows = '1fr';
+      main.style.gridTemplateAreas = '"a"';
+      main.appendChild(buildPane(units[0], 'a', 0, gen));
       renderMobileNav();
       return;
     }
@@ -658,7 +654,11 @@
   function inspHeadHtml(unit) {
     const tab = DIST_UNITS.includes(unit) ? 'dist' : unit;
     const n = collInRange().length;
-    const tabs = INSP_TABS.map((t) => {
+    /* #646：モバイルは下部ナビに「集めたもの」（件数つき）があるので、面の見出しのタブには出さない。
+       「語」の面は［語｜分布］のタブ、「集めたもの」の面は名前だけ */
+    const mob = isMobile();
+    if (mob && tab === 'collected') return '<span class="cmp-pane-t">集めたもの</span>';
+    const tabs = INSP_TABS.filter((t) => !(mob && t.id === 'collected')).map((t) => {
       const on = t.id === tab;
       const badge = t.id === 'collected' ? `<span class="cmp-itab-n"${n ? '' : ' hidden'} aria-label="${n}件">${n}</span>` : '';
       return `<button type="button" role="tab" class="cmp-itab${on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${on}">${esc(t.label)}${badge}</button>`;
@@ -1928,17 +1928,6 @@
     const n = collInRange().length;
     return `<button type="button" class="cmp-btn cmp-coll-chip${n ? ' is-has' : ''}" data-act="collected" title="この箇所で集めたもの（語カード・メモ・自分の訳文）を、右のインスペクタの「集めたもの」タブに出します">集めたもの${n ? `<span class="cmp-coll-n" aria-label="${n}件">${n}</span>` : ''}</button>`;
   }
-  /* モバイル：箇所バーに余白が無く、下部ナビは2項目（本文・辞書）に固定なので、集めたものがあるときだけ箇所バーの下に1行で知らせる。
-     「集めたもの」の面を出しているときは出さない */
-  function updateCollNote() {
-    const el = $('#cmp-coll-note');
-    if (!el) return;
-    const n = collInRange().length;
-    const show = !gated && !!S.ref && !S.ot && isMobile() && n > 0 && !visibleUnits().includes('collected');
-    el.hidden = !show;
-    el.innerHTML = show ? `<span>この箇所で集めたもの：${n}件</span><button type="button" class="cmp-btn" data-coll-open>開く</button>` : '';
-  }
-  $('#cmp-coll-note') && $('#cmp-coll-note').addEventListener('click', (e) => { if (e.target.closest('[data-coll-open]')) openCollected(); });
   /* 辞書のカードの「集める」ボタン（語の無いカードには出さない） */
   function collBtnHtml(c) {
     const ptr = CD.wordCardPointer(c, S.ref);
@@ -1950,7 +1939,7 @@
   function collRefresh(msg) {
     const chip = $('#cmp-bar .cmp-coll-chip');
     if (chip) chip.outerHTML = collChipHtml();
-    updateCollNote();
+    if (isMobile() && !gated && S.ref) renderMobileNav();   /* #646：下部ナビの「集めたもの」の件数 */
     main.querySelectorAll('.cmp-coll-add[data-vid]').forEach((b) => {
       const c = _dictCards.get(b.dataset.vid);
       const h = c ? collBtnHtml(c) : '';
@@ -2439,7 +2428,6 @@
       p.hidden = !p.hidden;
       b.setAttribute('aria-expanded', String(!p.hidden));
     } else if (act === 'collected') openCollected();
-    else if (act === 'split') setConfig({ m: Object.assign({}, cfg.m, { split: !cfg.m.split }) }, { rerender: 'all' });
   });
   bar.addEventListener('change', (e) => {
     const t = e.target;
@@ -2493,25 +2481,29 @@
     navigate(n);
   }
 
-  /* ───────── モバイルの下部ナビ（上段のジャンル選択：本文・辞書・分布・集めたもの） ───────── */
+  /* ───────── モバイルの下部ナビ（#646：ホーム／本文／語／集めたもの。1画面に1つの面を出して切り替える） ───────── */
   function renderMobileNav() {
     const nav = $('#cmp-mnav');
-    const upG = genreOf(visibleUnits()[0]).id;
-    nav.innerHTML = GENRES.filter((g) => MOBILE_NAV.includes(g.id) && g.units.some(unitAvailable))
-      .map((g) => `<button type="button" data-genre="${g.id}" class="${g.id === upG ? 'on' : ''}" aria-pressed="${g.id === upG}">${esc(g.label)}</button>`).join('');
+    if (!window.PrepNav) { nav.innerHTML = ''; return; }
+    const off = '旧約の箇所では、自分の訳文だけを出します';
+    nav.hidden = false;
+    nav.innerHTML = window.PrepNav.html({
+      current: S.ot ? 'text' : mobileNavOf(visibleUnits()[0]),
+      href: { home: '/prep/dashboard' },
+      badge: S.ot ? {} : { collected: collInRange().length },
+      disabled: S.ot ? { word: off, collected: off } : {},
+    });
+  }
+  /* 下部ナビの項目を開く。すでにその項目の面なら何もしない（語の面の［語｜分布］は面の見出しで選ぶ） */
+  function openMobileNav(id) {
+    const units = (MOBILE_NAV[id] || []).filter(unitAvailable);
+    if (!units.length || S.ot) return;
+    if (units.includes(visibleUnits()[0])) return;
+    setConfig({ m: Object.assign({}, cfg.m, { lane: units[0] }) }, { rerender: 'all' });
   }
   $('#cmp-mnav').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-genre]');
-    if (!b) return;
-    const g = GENRES.find((x) => x.id === b.dataset.genre);
-    const units = g ? g.units.filter(unitAvailable) : [];
-    if (!units.length) return;
-    const [up, low] = visibleUnits();
-    if (units.includes(up)) return;   /* すでにそのジャンル。単位は面の見出しで選ぶ */
-    /* 上段のジャンルだけを替える。単位は下段に出ていない最初のもの。下段の選択（m.lower）はそのまま
-       （上段と同じになったときだけ visibleUnits が既定＝辞書、上段が辞書なら本文を出す） */
-    const lane = units.find((u) => u !== low) || units[0];
-    setConfig({ m: Object.assign({}, cfg.m, { lane }) }, { rerender: 'all' });
+    const b = e.target.closest('button[data-pnav]');
+    if (b) openMobileNav(b.dataset.pnav);
   });
 
   /* ───────── 区切りのドラッグ（比率は配置ごとに保存） ───────── */
@@ -2635,7 +2627,10 @@
        章またぎで開いている間は、章またぎのパスのまま。章全体を開いているときは章のみの形（/prep/luk/1） */
     const cv = S.chapterVerses;
     const whole = cv.length && S.ref.from === cv[0] && S.ref.to === cv[cv.length - 1];
-    history.replaceState(null, '', S.span ? CD.placePath(S.span) : CD.placePath(S.ref, whole));
+    const path = S.span ? CD.placePath(S.span) : CD.placePath(S.ref, whole);
+    history.replaceState(null, '', path);
+    /* #646：最後に開いた箇所（端末だけ）。ダッシュボードの下部ナビの「本文・語・集めたもの」が、ここへ戻る先に使う */
+    try { localStorage.setItem(LAST_PLACE_KEY, path); } catch (_) { /* 静寂 */ }
     const bk = bookList().find((b) => b.key === S.ref.book);
     document.title = `FishGate：${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
     await window._rkAvailPromise;
@@ -2659,6 +2654,14 @@
      リーダー（本文を読む）と検索はこの画面の外で、ログインなしのまま（ここでは何も変えない）
      箇所は URL のパス（/prep/{書名コード}/{範囲}、#643）から読む。読めないもの・存在しない箇所は、ダッシュボードへ戻る案内にする */
   const place = CD.parsePlacePath(location.pathname, bookList());
+  /* #646：ダッシュボードの下部ナビから来たとき（#m=text|word|collected）は、スマホ幅ならその項目の面で開く。
+     読むのは起動の1回だけ（箇所URLへの書き換えで消える）。起動時は構成を保存しない（アカウントとの設定同期の前後関係を変えないため）。
+     次に構成を変えたときに、ほかの設定と一緒に保存される */
+  const navHash = /^#m=(text|word|collected)$/.exec(location.hash);
+  if (navHash && isMobile()) {
+    const want = MOBILE_NAV[navHash[1]];
+    if (!want.includes(cfg.m.lane)) { cfg = Object.assign({}, cfg, { m: Object.assign({}, cfg.m, { lane: want[0] }) }); }
+  }
   const A = window.Account;
   let gated = false;
   let gateKind = '';  /* 'login'：ログインの案内／'plan'：ご利用プランの案内 */
@@ -2757,7 +2760,7 @@
     navigate(spanSegment(c), { keepSpan: true });
   });
   function hideChrome() {
-    for (const id of ['#cmp-bar', '#cmp-span', '#cmp-mnav', '#cmp-hint', '#cmp-coll-note']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
+    for (const id of ['#cmp-bar', '#cmp-span', '#cmp-mnav', '#cmp-hint']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
     main.className = 'cmp-main';
     main.style.cssText = '';
   }
