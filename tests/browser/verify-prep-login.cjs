@@ -136,6 +136,39 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     await ctx.close();
   }
 
+  /* ───── C2：入口ページ（/prep）の CTA → dashboard の案内 → /account。ログイン後の戻り先は /prep/dashboard（#657）。
+     戻り先の指定が無いときの既定（/account）は変えない ───── */
+  {
+    const { ctx, page, state } = await newPage(browser);
+    await page.goto(base + '/prep');
+    await page.click('a.fg-btn >> nth=0');
+    await page.waitForSelector('#dsh-login', { state: 'visible', timeout: 15000 }).catch(() => null);
+    check('C2 CTA → /prep/dashboard で、未ログインの案内が出る', new URL(page.url()).pathname === '/prep/dashboard' && (await visible(page, '#dsh-gate')), page.url());
+    await page.click('#dsh-login');
+    await page.waitForSelector('#acct-signin:not([hidden])', { timeout: 15000 }).catch(() => null);
+    await page.click('#acct-email-open');
+    await page.fill('#acct-email', 'reader@example.com');
+    await page.click('#acct-email-go');
+    await page.waitForTimeout(600);
+    const otp = state.log.find((r) => r.path === '/auth/v1/otp');
+    check('C2 メールで届くリンクの戻り先が /prep/dashboard', otp && new URLSearchParams(otp.search).get('redirect_to') === base + '/prep/dashboard', otp ? decodeURIComponent(otp.search) : 'なし');
+    const nav = page.waitForRequest((r) => r.url().startsWith(SB + '/auth/v1/authorize'));
+    await page.click('#acct-google');
+    const ar = new URL((await nav).url());
+    check('C2 Google の戻り先も /prep/dashboard', ar.searchParams.get('redirect_to') === base + '/prep/dashboard', ar.searchParams.get('redirect_to'));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await newPage(browser);
+    await page.goto(base + '/account');
+    await page.waitForSelector('#acct-signin:not([hidden])', { timeout: 15000 }).catch(() => null);
+    const nav = page.waitForRequest((r) => r.url().startsWith(SB + '/auth/v1/authorize'));
+    await page.click('#acct-google');
+    const ar = new URL((await nav).url());
+    check('C2 戻り先の指定が無いときの既定は /account のまま', ar.searchParams.get('redirect_to') === base + '/account', ar.searchParams.get('redirect_to'));
+    await ctx.close();
+  }
+
   /* ───── D：ログイン中・ログアウト ───── */
   {
     const { ctx, page, state } = await newPage(browser, { session: sessionJson(), lastUsed: Date.now() - DAY });

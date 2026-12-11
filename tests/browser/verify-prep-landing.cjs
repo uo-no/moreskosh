@@ -52,7 +52,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     /* ── 配信（_redirects） ── */
     for (const p of ['/prep', '/prep/']) {
       const r = await raw(base, p);
-      check(`A ${p} が入口ページ（prep-page.html）を 200 で返す`, r.status === 200 && r.body.includes('<title>FishGate ― 語るに備える、その側に。｜魚の門</title>'), `status=${r.status}`);
+      check(`A ${p} が入口ページ（prep-page.html）を 200 で返す`, r.status === 200 && r.body.includes('<title>FishGate ― 語るに備える、その側に。</title>'), `status=${r.status}`);
     }
     for (const p of ['/fish-gate', '/fish-gate/']) {
       const r = await raw(base, p);
@@ -195,7 +195,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
 
     /* /fish-gate をブラウザで開くと /prep の入口ページに着く */
     await page.goto(base + '/fish-gate', { waitUntil: 'networkidle' });
-    check('S ブラウザで /fish-gate を開くと /prep の入口ページに着く', new URL(page.url()).pathname === '/prep' && (await page.title()) === 'FishGate ― 語るに備える、その側に。｜魚の門', page.url());
+    check('S ブラウザで /fish-gate を開くと /prep の入口ページに着く', new URL(page.url()).pathname === '/prep' && (await page.title()) === 'FishGate ― 語るに備える、その側に。', page.url());
   } finally {
     await browser.close();
     srv.close();
