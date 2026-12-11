@@ -396,9 +396,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const { ctx, page } = await open(SP, '/prep/rom/1-1-7');
     const nav = await page.evaluate(() => ({ l: [...document.querySelectorAll('#cmp-mnav .pnav-l')].map((b) => b.textContent.trim()), ico: document.querySelectorAll('#cmp-mnav .pnav-i svg.pnav-ico').length, home: (document.querySelector('#cmp-mnav a[data-pnav="home"]') || {}).getAttribute?.('href'), cur: [...document.querySelectorAll('#cmp-mnav [aria-current="page"]')].map((b) => b.dataset.pnav) }));
     const spBody = await page.evaluate(() => /教父|データ準備中/.test(document.body.textContent) || !!document.querySelector('[data-unit="fathers"], .cmp-fathers'));
-    const noSplit = await page.evaluate(() => ({ split: document.querySelectorAll('[data-act="split"], .cmp-split').length, dash: document.querySelectorAll('#cmp-bar .cmp-dash-link').length, note: !!document.querySelector('#cmp-coll-note') }));
+    const noSplit = await page.evaluate(() => ({ split: document.querySelectorAll('[data-act="split"], .cmp-split').length, dash: document.querySelectorAll('#cmp-bar .cmp-dash-link').length, brand: (document.querySelector('#cmp-bar .cmp-brand') || { getAttribute: () => '' }).getAttribute('href'), note: !!document.querySelector('#cmp-coll-note') }));
     check('5 （#646）下部ナビは4項目（ホーム・本文・語・集めたもの）、アイコンと文字の両方、ホームはダッシュボードへ、現在地は本文。教父なし', nav.l.join() === 'ホーム,本文,語,集めたもの' && nav.ico === 4 && nav.home === '/prep/dashboard' && nav.cur.join() === 'text' && !spBody, JSON.stringify(nav));
-    check('5 （#646）分割ボタンが無く、箇所バーにダッシュボードの導線を重ねない（ホームは下部ナビ）。集めたものの知らせの行も無い', noSplit.split === 0 && noSplit.dash === 0 && !noSplit.note, JSON.stringify(noSplit));
+    check('5 （#646）分割ボタンが無く、集めたものの知らせの行も無い。ホームは下部ナビと上部左の FishGate だけ（#660。メニューの導線は無い）', noSplit.split === 0 && noSplit.dash === 0 && noSplit.brand === '/prep/dashboard' && !noSplit.note, JSON.stringify(noSplit));
     const trs = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr', (xs) => xs.map((x) => x.dataset.code));
     const mh = await page.evaluate(() => ({ g: !!document.querySelector('.cmp-pane .cmp-genre'), u: !!document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu-b') && !document.querySelector('.cmp-pane[data-unit="text"] .cmp-unit'), mtr: !!document.querySelector('.cmp-mtr') }));
     check('5 モバイルの本文も材料どおり（既定：ギリシャ語＋口語訳＋WEB）。面の見出しは本文のメニュー（#615：ジャンルのセレクトは撤去）', trs.join() === 'JA1955,WEB' && !mh.g && mh.u && !mh.mtr, trs.join() + JSON.stringify(mh));
@@ -431,8 +431,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await sv.ctx.close();
     /* PC は現行の分割のまま。下部ナビは出さない */
     const pc = await open(PC, '/prep/rom/1-1-7');
-    const pcu = await pc.page.evaluate(() => ({ u: window.__compare.visibleUnits(), panes: document.querySelectorAll('.cmp-pane').length, nav: getComputedStyle(document.querySelector('#cmp-mnav')).display, navItems: document.querySelectorAll('#cmp-mnav .pnav-i').length, dash: document.querySelectorAll('#cmp-bar .cmp-dash-link').length }));
-    check('5 （#646）PC 幅は現行の分割（本文＋インスペクタ）のまま、下部ナビは出さない', JSON.stringify(pcu.u) === '["text","dict"]' && pcu.panes === 2 && pcu.nav === 'none' && pcu.navItems === 0 && pcu.dash === 1, JSON.stringify(pcu));
+    const pcu = await pc.page.evaluate(() => ({ u: window.__compare.visibleUnits(), panes: document.querySelectorAll('.cmp-pane').length, nav: getComputedStyle(document.querySelector('#cmp-mnav')).display, navItems: document.querySelectorAll('#cmp-mnav .pnav-i').length, dash: document.querySelectorAll('#cmp-bar .cmp-brand[href="/prep/dashboard"]').length }));
+    check('5 （#646）PC 幅は現行の分割（本文＋インスペクタ）のまま、下部ナビは出さない（ホームは上部左の FishGate。#660）', JSON.stringify(pcu.u) === '["text","dict"]' && pcu.panes === 2 && pcu.nav === 'none' && pcu.navItems === 0 && pcu.dash === 1, JSON.stringify(pcu));
     await pc.ctx.close();
   }
 
@@ -1353,9 +1353,11 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await ctx.close();
   }
 
-  /* ───── #567：箇所を指定して開いた時の受け取り（#643 から箇所URL） ───── */
+  /* ───── #567：箇所を指定して開いた時の受け取り（#643 から箇所URL） ─────
+     #660 から最初の訪問では順路の案内が先に出る（一度に1行）。ここでは順路の案内を閉じた後の端末として開く */
+  const FLOW_DONE = { storage: { prep_hint_flow_done_v1: '1' } };
   {
-    const { ctx, page } = await open(PC, '/prep/luk/2-3');
+    const { ctx, page } = await open(PC, '/prep/luk/2-3', FLOW_DONE);
     const a = await page.evaluate(() => ({ ref: location.pathname, hint: !document.getElementById('cmp-hint').hidden, txt: document.getElementById('cmp-hint').textContent, units: window.__compare.visibleUnits(), v: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse')].map((e) => e.dataset.v).join(',') }));
     check('567 /prep/luk/2-3：対象の箇所（3節）が初期表示され、案内が出る（#647：案内では箇所名を繰り返さない）', a.v === '3' && a.hint && /自分の訳文/.test(a.txt) && !/ルカ|2:3/.test(a.txt), JSON.stringify(a));
     check('567 案内に「拡張から」等の出所は書かない（未決のため）', !/拡張/.test(a.txt));
@@ -1371,12 +1373,12 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await n.page.waitForSelector('[data-gate-dashboard]', { timeout: 20000 });
     check('567 箇所が読み取れない URL（/prep/xyz/1）では案内を出さない（ダッシュボードへ戻る案内だけ）', await n.page.evaluate(() => document.getElementById('cmp-hint').hidden && !!document.querySelector('[data-gate-dashboard]')), '');
     await n.ctx.close();
-    const m = await open(SP, '/prep/luk/2-3');
+    const m = await open(SP, '/prep/luk/2-3', FLOW_DONE);
     await m.page.click('#cmp-hint [data-hint="mine"]');
     await settle(m.page);
     check('567 モバイルでも案内から取り込みの画面に移れる', await m.page.evaluate(() => !!document.querySelector('.cmp-pane[data-view="mine"] textarea.cmp-mine-in')), '');
     await m.ctx.close();
-    const c = await open(PC, '/prep/luk/2-3');
+    const c = await open(PC, '/prep/luk/2-3', FLOW_DONE);
     await c.page.click('#cmp-hint [data-hint="close"]');
     check('567 「閉じる」で案内が消え、面は変わらない', await c.page.evaluate(() => document.getElementById('cmp-hint').hidden && !document.querySelector('.cmp-pane[data-view="mine"]')), '');
     await c.ctx.close();

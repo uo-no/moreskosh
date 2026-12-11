@@ -20,7 +20,7 @@
  */
 'use strict';
 
-const SHELL_VERSION = 4;
+const SHELL_VERSION = 5;
 const DATA_VERSION = 1;
 const SHELL_PREFIX = 'prep-shell-v';
 const DATA_PREFIX = 'prep-data-v';
@@ -80,6 +80,7 @@ const SHELL = [
   '/assets/vendor/supabase/supabase.js',
   '/assets/js/account.js',
   '/assets/js/account-badge.js',
+  '/app/account/account-export.js',
   '/app/compare/compare-data.js',
   '/app/prep/prep-nav.js',
   '/app/compare/compare-page.js',
