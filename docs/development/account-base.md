@@ -69,8 +69,8 @@
 
 1. **SQL を流す**：SQL Editor に `supabase/migrations/` の各ファイル（`20261208000000_account_base.sql` → `20261208010000_pdf_booklet_html.sql`（#591）→ `20261209000000_inactivity_notice.sql`（#592）→ `20261209010000_student_declaration.sql`（#599）→ `20261209030000_billing.sql`（#594。Stripe の設定とあわせて [billing.md](billing.md) §2））の全文を、この順に貼って実行する（どれも何度実行してもよい）。
 2. **URL の設定**（Authentication → URL Configuration）：
-   - Site URL：`https://moreskosh.pages.dev`
-   - Redirect URLs：`https://moreskosh.pages.dev/**`（プレビュー環境で試すなら、その URL も足す）
+   - Site URL：`https://moreskosh.com`
+   - Redirect URLs：`https://moreskosh.com/**`（プレビュー環境で試すなら、その URL も足す）
 3. **Google ログイン**（Authentication → Sign In / Providers → Google）：Google Cloud で OAuth クライアント（Web アプリ）を作り、承認済みのリダイレクト URI に `https://qtybsbykpkdkpbfvxnwa.supabase.co/auth/v1/callback` を入れる。Client ID／Client Secret を Supabase に登録して有効にする（この Client Secret は Supabase の管理画面にだけ入れ、リポジトリには置かない）。
 4. **メールリンク**（Providers → Email）：
    - Email provider を有効、「Confirm email」を有効（未検証アドレスでの紐づけを防ぐ）。

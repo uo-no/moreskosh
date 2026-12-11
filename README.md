@@ -1,7 +1,7 @@
 # moreskosh
 
 ギリシャ語新約聖書・七十人訳（LXX）を、原語に触れながら読み進めるための**静的Webアプリ**。
-サーバーもビルドも持たず、ブラウザ上でそのまま動作する。本番: https://moreskosh.pages.dev
+サーバーもビルドも持たず、ブラウザ上でそのまま動作する。本番: https://moreskosh.com
 
 **「1タップで、翻訳の向こう側へ。One tap, BEYOND TRANSLATION.」**
 

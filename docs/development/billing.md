@@ -68,7 +68,7 @@ Stripe → POST /api/billing/webhook（署名を確かめ、Stripe から最新�
 2. 商品カタログで商品「/prep の利用」を作り、価格を2つ作る：**¥1,000・毎月**、**¥9,800・毎年**（通貨 JPY・定期）。それぞれの価格 ID（`price_…`）を控える。
 3. 開発者 → API キーで **シークレットキー（`sk_test_…`）★** を控える。
 4. 開発者 → Webhook → エンドポイントを追加：
-   - URL：`https://moreskosh.pages.dev/api/billing/webhook`（プレビューで試すなら、そのプレビューの URL）
+   - URL：`https://moreskosh.com/api/billing/webhook`（プレビューで試すなら、そのプレビューの URL）
    - 送るイベント：`checkout.session.completed`、`customer.subscription.created`、`customer.subscription.updated`、`customer.subscription.deleted`
    - 作ったエンドポイントの **署名シークレット（`whsec_…`）★** を控える。
 5. 設定 → Billing → カスタマーポータル：有効にし、「サブスクリプションのキャンセル」を許可（既定の「請求期間の終了時」でよい）。カードの更新・請求書の履歴も許可。戻り先は既定のままでよい（Worker が `/account` を指定する）。

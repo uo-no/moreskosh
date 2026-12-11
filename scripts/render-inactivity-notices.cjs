@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 
 const TEMPLATE = path.join(__dirname, '..', 'supabase', 'templates', 'inactivity-notice-ja.txt');
-const SITE_URL = 'https://moreskosh.pages.dev';
+const SITE_URL = 'https://moreskosh.com';
 const ACCOUNT_URL = SITE_URL + '/account';
 
 /* 日本時間の「2029年12月9日」 */
@@ -83,7 +83,7 @@ function selftest() {
   const m = render(tpl, row);
   assert.strictEqual(m.to, 'a@example.com');
   assert.ok(m.subject.includes('2029年12月9日'), '件名に削除予定日');
-  assert.ok(m.body.includes('2026年12月9日') && m.body.includes('https://moreskosh.pages.dev/account'), '本文に最終利用日と /account');
+  assert.ok(m.body.includes('2026年12月9日') && m.body.includes('https://moreskosh.com/account'), '本文に最終利用日と /account');
   assert.ok(!/\{\{/.test(m.subject + m.body), '差し込み漏れがない');
   assert.strictEqual(jaDate('2029-12-08T20:00:00Z'), '2029年12月9日', '日付は日本時間');
   const csv = 'user_id,email,last_active_at,delete_after\n' + `${row.user_id},"a@example.com",${row.last_active_at},${row.delete_after}\n`;

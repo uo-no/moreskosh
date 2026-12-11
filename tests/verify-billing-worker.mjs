@@ -22,7 +22,7 @@ import crypto from 'crypto';
 
 const worker = (await import('../public/_worker.js')).default;
 const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
-const ORIGIN = 'https://moreskosh.pages.dev';
+const ORIGIN = 'https://moreskosh.com';
 const ENV = {
   STRIPE_SECRET_KEY: 'sk_test_dummy', STRIPE_WEBHOOK_SECRET: 'whsec_testsecret', SUPABASE_SERVICE_ROLE_KEY: 'service-role-dummy',
   STRIPE_PRICE_MONTHLY: 'price_month', STRIPE_PRICE_YEARLY: 'price_year',
