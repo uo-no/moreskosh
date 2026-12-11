@@ -727,13 +727,12 @@
   /* ───────── 残高・購入の表示（#635） ─────────
      表示だけ。割り振りの判断は Q.planPaid、引き落としはサーバー（#634）。購入は Account.pdfCredits.checkout（Stripe の都度払い）。
      購入の前に、その時点の累計払い額を端末に控え（PENDING_KEY）、戻ってきたら残高が増えたかで「反映中」か「反映済み」かを出す。再読み込みしても続きを確かめる */
-  const PENDING_KEY = 'pdf_credit_pending_v1';
   const loggedIn = () => !!(window.Account && window.Account.user && window.Account.user());
-  const loginHref = () => '/account?return=' + encodeURIComponent(location.pathname + location.search);
-  const readPending = () => { try { const p = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null'); return p && Date.now() - p.ts < 864e5 ? p : null; } catch (_) { return null; } };
-  const writePending = (p) => { try { if (p) localStorage.setItem(PENDING_KEY, JSON.stringify(p)); else localStorage.removeItem(PENDING_KEY); } catch (_) { /* 使えなくても続ける */ } };
+  const loginHref = (ret) => '/account?return=' + encodeURIComponent(ret || location.pathname + location.search);
+  const readPending = U.readPending, writePending = U.writePending; // 控えは購入ページ（/pdf/pricing）が書く。同じキー
+  /* 購入ページへ：今の冊子（url=…）を持たせ、購入後の「← Make PDF に戻る」で元の冊子に戻れるようにする */
+  function pricingHref() { const u = new URLSearchParams(location.search).get('url'); return '/pdf/pricing' + (u ? '?url=' + encodeURIComponent(u) : ''); }
   function creditMsg(t) { const e = $('pdf-credit-msg'); e.textContent = t || ''; e.hidden = !t; }
-  function buyMsg(t) { const e = $('pdf-buy-msg'); e.textContent = t || ''; e.hidden = !t; }
 
   function renderCredit() {
     if (!U) return;
@@ -751,10 +750,9 @@
     }
     $('pdf-plan').textContent = pt || '';
     $('pdf-plan').hidden = !pt;
-    /* パック一覧：使い放題なら購入の導線を隠す。未ログインは「ログインして購入」 */
-    $('pdf-packs').hidden = unl;
-    $('pdf-buy-unlimited').hidden = !unl;
-    document.querySelectorAll('[data-buy]').forEach((b) => { b.textContent = user ? '購入する' : 'ログインして購入'; });
+    /* 使い放題なら購入ページへのリンクを隠す（パック一覧は /pdf/pricing） */
+    $('pdf-pricing-link').parentNode.hidden = unl;
+    $('pdf-pricing-link').setAttribute('href', pricingHref());
     if (!$('pdf-buy-hint').hidden) renderBuyHint();
   }
   function renderBuyHint() {
@@ -764,32 +762,8 @@
     $('pdf-buy-hint-text').textContent = U.BUY_LEAD + (user ? '' : U.BUY_NEED_LOGIN);
     const go = $('pdf-buy-hint-go');
     go.textContent = user ? 'ページ分を購入する' : 'ログインして購入';
-    go.setAttribute('href', user ? '#pdf-buy' : loginHref());
+    go.setAttribute('href', user ? pricingHref() : loginHref(pricingHref()));
     h.hidden = false;
-  }
-  $('pdf-buy-hint-go').addEventListener('click', (ev) => {
-    if (!loggedIn()) return; // 未ログインは /account へのリンクのまま
-    ev.preventDefault();
-    const sec = $('pdf-buy');
-    try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { sec.scrollIntoView(); }
-    const first = sec.querySelector('[data-buy]'); if (first) first.focus({ preventScroll: true });
-  });
-  document.querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => buy(b.dataset.buy, b)));
-  async function buy(pack, btn) {
-    if (!loggedIn()) { location.href = loginHref(); return; }
-    const A = window.Account.pdfCredits;
-    if (!A) return;
-    buyMsg('');
-    btn.disabled = true;
-    try {
-      const st = await A.status();
-      writePending({ ts: Date.now(), pack, yen_paid: st ? st.yen_paid : 0, balance: st ? st.balance : 0, unlimited: !!(st && st.unlimited) });
-      await A.checkout(pack); // Stripe の画面へ移る（戻りは今の /pdf?url=… ＋ credit=success|cancel）
-    } catch (e) {
-      writePending(null);
-      buyMsg(U.errText(e));
-      btn.disabled = false;
-    }
   }
   /* 購入から戻った直後の表示（credit=success|cancel）。クエリは外す（url= など他の条件は残す＝元の冊子に戻れる） */
   (function takeReturn() {

@@ -3,6 +3,8 @@
  *
  * 基盤（台帳・Stripe・残高API）は #634（docs/development/pdf-credit.md）。ここは画面に出す文だけを持つ。
  * 割り振りの判断は pdf-quota.js の planPaid（無料枠が先・有料分は1回10ページ分まで）。ここでは数えない。
+
+ * 購入の欄そのものは /pdf/pricing（pdf-pricing-page.html・app/pdf/pdf-pricing.js。キュー #659）。/pdf には残高・見込み・購入ページへのリンクだけが残る。
  * 返金の文言は凍結（キュー #635）。一字一句変えない。
  */
 (function (root, factory) {
@@ -67,6 +69,11 @@
     return '購入の画面を開けませんでした。時間をおいて、もう一度お試しください。';
   }
 
+  /* 購入の前に控えた値（購入ページ /pdf/pricing が書き、/pdf も読む。同じキー）。24時間で失効。使えない環境では何もしない */
+  const PENDING_KEY = 'pdf_credit_pending_v1';
+  function readPending() { try { const p = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null'); return p && Date.now() - p.ts < 864e5 ? p : null; } catch (_) { return null; } }
+  function writePending(p) { try { if (p) localStorage.setItem(PENDING_KEY, JSON.stringify(p)); else localStorage.removeItem(PENDING_KEY); } catch (_) { /* 使えなくても続ける */ } }
+
   /* 購入の反映の確認：購入前に控えた値（pending）と今の残高を比べる。反映済みなら true */
   function reflected(pending, credit) {
     if (!pending || !credit) return false;
@@ -96,5 +103,5 @@
     return null;
   }
 
-  return { REFUND_TEXT, PACKS, yen, balanceText, planText, showBuy, BUY_LEAD, BUY_NEED_LOGIN, TEXT_PENDING, TEXT_PENDING_LATE, TEXT_CANCEL, textReflected, errText, reflected, historyLine, deleteWarn, KIND_JA };
+  return { REFUND_TEXT, PACKS, yen, balanceText, planText, showBuy, BUY_LEAD, BUY_NEED_LOGIN, TEXT_PENDING, TEXT_PENDING_LATE, TEXT_CANCEL, textReflected, errText, PENDING_KEY, readPending, writePending, reflected, historyLine, deleteWarn, KIND_JA };
 });

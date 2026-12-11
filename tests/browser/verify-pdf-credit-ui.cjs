@@ -4,7 +4,8 @@
  *
  * 本番の _redirects・_headers（CSP）を再現して配信し、Supabase（残高・消費・復元・台帳）と /api/billing/pdf-checkout は Playwright の模擬で受ける。
  * 確かめること（基準 → 検証）：
- *   A  /pdf 未ログイン：パック一覧（¥1,000／¥3,000／¥15,000・税込）・返金文言（凍結・一字一句）・特商法リンク・「ログインして購入」・残高は出さない
+ *   （キュー #659：購入欄は /pdf から /pdf/pricing へ移した。A・D・E・F は /pdf/pricing で、/pdf には購入欄が無くリンクだけが残ることを A0 で確かめる）
+ *   A  /pdf/pricing 未ログイン：パック一覧（¥1,000／¥3,000／¥15,000・税込）・返金文言（凍結・一字一句）・特商法リンク・「ログインして購入」・残高は出さない
  *   B  未ログインで無料枠の上限：従来の文A（凍結）に、ログイン導線つきの購入の案内が添わる（文言は暫定・ユーザー確認待ち）
  *   C  ログイン・残高あり：残高の表示・生成前の「無料枠 n ページ＋有料分 m ページ分を使います」
  *   D  残高不足：続き方式のまま、購入の導線が出る
@@ -29,6 +30,7 @@ const results = [];
 const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 const QS = 'moreskosh.com/ROM/1';
 const Q = '/pdf?url=' + encodeURIComponent(QS);
+const P = '/pdf/pricing?url=' + encodeURIComponent(QS); // 購入ページ（キュー #659）
 /* 凍結：返金の文言（キュー #635）。コピーして書き換えない（テストの側に原文を置く） */
 const REFUND = '購入したページ分は期限なく使えます。生成が完了した分の返金には応じません。生成に失敗した場合は、引いたページ分を戻します。未使用のまま誤って購入した場合は、購入から8日以内にご連絡いただければ未使用分を返金します。サービスを終了する場合は、未使用分を払い戻します。';
 const CUT_A = '今日の分（3ページ）はここまでです。残りは明日、続きから印刷できます。';
@@ -101,6 +103,10 @@ async function printOnce(page) {
       const st = { balance: 50, base };
       const { ctx, page } = await newPage(browser, st, { login: false });
       await page.goto(base + '/pdf'); await page.waitForTimeout(800);
+      check('A0 /pdf：購入欄（パック・返金文言・購入ボタン）は無く、無料枠の案内と「ページ分の購入はこちら」→ /pdf/pricing だけが残る', !(await page.$('#pdf-buy')) && !(await page.$('#pdf-packs')) && !(await page.$('[data-buy]')) && !/¥1,000|返金|Stripe|特定商取引/.test(await page.evaluate(() => document.body.textContent)) && /1日3ページまで/.test((await txt(page, '.pdf-intro')) || '') && (await txt(page, '#pdf-pricing-link')) === 'ページ分の購入はこちら' && (await page.getAttribute('#pdf-pricing-link', 'href')) === '/pdf/pricing');
+      await page.goto(base + '/pdf/pricing'); await page.waitForTimeout(800);
+      const pt = await page.title();
+      check('A0 /pdf/pricing：配信（末尾スラッシュも）・title・canonical・「← Make PDF に戻る」', (await (await page.goto(base + '/pdf/pricing/')).status()) === 200 && /ページ分の購入.*Make PDF/.test(pt) && (await page.$eval('link[rel=canonical]', (l) => l.href)) === 'https://moreskosh.com/pdf/pricing' && (await page.getAttribute('#pdf-back', 'href')) === '/pdf', pt);
       const lis = await page.$$eval('#pdf-packs li', (ls) => ls.map((l) => ({ id: l.dataset.pack, t: l.textContent.replace(/\s+/g, ' ').trim() })));
       check('A パック一覧：25ページ分 ¥1,000／90ページ分（75＋ボーナス15）¥3,000／使い放題 ¥15,000、すべて税込', lis.length === 3 && /25ページ分.*¥1,000.*税込/.test(lis[0].t) && /90ページ分.*75ページ分＋ボーナス15ページ分.*¥3,000.*税込/.test(lis[1].t) && /使い放題.*¥15,000.*税込/.test(lis[2].t), JSON.stringify(lis.map((l) => l.id)));
       const acc = await page.evaluate(() => ({ p: window.Account.pdfCredits.PACKS, per: window.Account.pdfCredits.PRICE_PER_PAGE, cap: window.Account.pdfCredits.UNLIMITED_AT_YEN }));
@@ -127,7 +133,7 @@ async function printOnce(page) {
       const hint = await txt(page, '#pdf-buy-hint-text');
       const href = await page.getAttribute('#pdf-buy-hint-go', 'href');
       check('B 上限：従来の文B（凍結）のまま', cut === CUT_B || cut === CUT_A, cut);
-      check('B 上限：購入の案内（有料で今日のうちに続きを作れる旨・ログインが要る旨）とログイン導線', /今日のうちに続きを作れます/.test(hint || '') && /ログインが必要/.test(hint || '') && /^\/account\?return=/.test(href || '') && decodeURIComponent(href).includes('url=moreskosh.com'), `${hint} | ${href}`);
+      check('B 上限：購入の案内（有料で今日のうちに続きを作れる旨・ログインが要る旨）とログイン導線', /今日のうちに続きを作れます/.test(hint || '') && /ログインが必要/.test(hint || '') && /^\/account\?return=/.test(href || '') && decodeURIComponent(href).includes('/pdf/pricing?url=moreskosh.com'), `${hint} | ${href}`);
       check('B 上限：クレジットの RPC を呼ばない（未ログイン）', st.calls.status === 0 && st.calls.consume.length === 0);
       errs.push(...page.errors, ...page.csp); await ctx.close();
     }
@@ -138,9 +144,11 @@ async function printOnce(page) {
       await page.goto(base + Q); await ready(page);
       check('C 残高の表示（ログイン時）', (await txt(page, '#pdf-balance')) === 'ページ分の残高 50ページ分', await txt(page, '#pdf-balance'));
       check('C 生成前：「無料枠 3 ページ＋有料分 10 ページ分を使います」', (await txt(page, '#pdf-plan')) === '無料枠 3 ページ＋有料分 10 ページ分を使います', await txt(page, '#pdf-plan'));
-      check('C ボタンは「購入する」', (await page.$$eval('[data-buy]', (bs) => bs.map((b) => b.textContent))).every((l) => l === '購入する'));
+      check('C /pdf には購入ボタンが無く、残高・見込み・購入ページへのリンクだけ', !(await page.$('[data-buy]')) && (await page.getAttribute('#pdf-pricing-link', 'href')) === P);
       await printOnce(page);
       check('C 印刷後は消費され、購入の案内は出ない（最後まで印刷できた）', st.calls.consume.length === 1 && st.balance === 40 && !(await vis(page, '#pdf-buy-hint')), JSON.stringify({ c: st.calls.consume.length, b: st.balance }));
+      await page.goto(base + P); await page.waitForFunction(() => /ページ分$/.test(document.getElementById('pdf-balance').textContent), null, { timeout: 15000 });
+      check('C /pdf/pricing（ログイン時）：残高の表示・ボタンは「購入する」', (await txt(page, '#pdf-balance')) === 'ページ分の残高 40ページ分' && (await page.$$eval('[data-buy]', (bs) => bs.map((b) => b.textContent))).every((l) => l === '購入する'), await txt(page, '#pdf-balance'));
       errs.push(...page.errors, ...page.csp); await ctx.close();
     }
     /* D. 残高不足 */
@@ -155,8 +163,8 @@ async function printOnce(page) {
       check('D 続き方式を維持：途中までの印刷・続きの保存・文A（凍結）', cut === CUT_A && (await page.evaluate(() => localStorage.getItem('pdf_progress_v1'))) !== null, cut);
       check('D 購入の導線（ログイン済みは「ページ分を購入する」）が出る', (await txt(page, '#pdf-buy-hint-go')) === 'ページ分を購入する' && /今日のうちに続きを作れます/.test((await txt(page, '#pdf-buy-hint-text')) || '') && !/ログインが必要/.test((await txt(page, '#pdf-buy-hint-text')) || ''));
       await page.click('#pdf-buy-hint-go');
-      await page.waitForTimeout(600);
-      check('D 導線を押すと、購入欄へ移る（URL に # を足さない）', (await page.$eval('#pdf-buy', (e) => { const r = e.getBoundingClientRect(); return r.top < innerHeight; })) && !page.url().includes('#'));
+      await page.waitForURL(/\/pdf\/pricing\?url=/, { timeout: 10000 });
+      check('D 導線を押すと、購入ページ /pdf/pricing へ移る（元の冊子の url= を持つ）・購入欄が見え、「← Make PDF に戻る」は元の冊子へ', (await vis(page, '#pdf-buy')) && decodeURIComponent(page.url()).includes(QS) && decodeURIComponent(await page.getAttribute('#pdf-back', 'href')).includes('/pdf?url=' + QS), page.url());
       errs.push(...page.errors, ...page.csp); await ctx.close();
     }
     /* E. 使い放題 */
@@ -164,29 +172,33 @@ async function printOnce(page) {
       const st = { balance: 0, yen_paid: 15000, unlimited: true, base };
       const { ctx, page } = await newPage(browser, st, { used: 1 });
       await page.goto(base + Q); await ready(page);
-      check('E 使い放題：パック一覧を隠し、案内文を出す・残高欄は「使い放題」', !(await vis(page, '#pdf-packs')) && (await vis(page, '#pdf-buy-unlimited')) && (await txt(page, '#pdf-balance')) === '使い放題');
+      check('E 使い放題：残高欄は「使い放題」', (await txt(page, '#pdf-balance')) === '使い放題');
       check('E 生成前：使い放題で最後まで印刷（有料分は引かない）', /^無料枠 2 ページ＋使い放題で、最後まで印刷します（有料分は引きません）$/.test((await txt(page, '#pdf-plan')) || ''), await txt(page, '#pdf-plan'));
       await printOnce(page);
-      check('E 印刷後も購入の案内は出ない', !(await vis(page, '#pdf-buy-hint')));
+      check('E 印刷後も購入の案内は出ない・/pdf の購入ページへのリンクも隠れる', !(await vis(page, '#pdf-buy-hint')) && !(await vis(page, '#pdf-pricing-link')));
+      await page.goto(base + P); await page.waitForFunction(() => /使い放題/.test(document.getElementById('pdf-balance').textContent), null, { timeout: 15000 });
+      check('E /pdf/pricing：パック一覧を隠し、案内文を出す・残高欄は「使い放題」', !(await vis(page, '#pdf-packs')) && (await vis(page, '#pdf-buy-unlimited')) && (await txt(page, '#pdf-balance')) === '使い放題');
       errs.push(...page.errors, ...page.csp); await ctx.close();
     }
     /* F. 購入 → 戻り → 反映 → 元の冊子 */
     {
       const st = { balance: 0, yen_paid: 0, base };
       const { ctx, page } = await newPage(browser, st);
-      await page.goto(base + Q); await ready(page);
+      await page.goto(base + P);
       await Promise.all([page.waitForNavigation({ timeout: 15000 }), page.click('[data-buy="p25"]')]);
       await page.waitForFunction(() => !location.search.includes('credit='), null, { timeout: 15000 });
       const body = st.calls.checkout[0] || {};
-      check('F 購入：pack=p25 を送り、戻り先に元の冊子（url=…）が入る', body.pack === 'p25' && /^\/pdf\?url=/.test(body.returnPath || '') && decodeURIComponent(body.returnPath).includes(QS), JSON.stringify(body));
-      check('F 戻り：credit= を URL から外し、url= は残す（元の冊子に戻る）', page.url().includes('url=') && !page.url().includes('credit='), page.url());
-      await ready(page);
-      check('F 戻り：元の冊子が自動で生成される', await vis(page, '#pdf-result'));
+      check('F 購入：pack=p25 を送り、戻り先に元の冊子（url=…）が入る', body.pack === 'p25' && /^\/pdf\/pricing\?url=/.test(body.returnPath || '') && decodeURIComponent(body.returnPath).includes(QS), JSON.stringify(body));
+      check('F 戻り：購入ページに戻り、credit= を URL から外し、url= は残す', /\/pdf\/pricing\?/.test(page.url()) && page.url().includes('url=') && !page.url().includes('credit='), page.url());
       check('F 戻り：残高がまだ増えていない間は「反映中」', /反映しています/.test((await txt(page, '#pdf-credit-msg')) || ''), await txt(page, '#pdf-credit-msg'));
       st.balance = 25; st.yen_paid = 1000;
       await page.waitForFunction(() => /残高に反映しました/.test((document.getElementById('pdf-credit-msg').textContent || '')), null, { timeout: 15000 });
-      check('F 反映：残高に反映した旨と、残高の表示・生成前の見込み', /残高 25ページ分/.test((await txt(page, '#pdf-credit-msg')) || '') && (await txt(page, '#pdf-balance')) === 'ページ分の残高 25ページ分' && /有料分 10 ページ分/.test((await txt(page, '#pdf-plan')) || ''));
+      check('F 反映：残高に反映した旨と、残高の表示', /残高 25ページ分/.test((await txt(page, '#pdf-credit-msg')) || '') && (await txt(page, '#pdf-balance')) === 'ページ分の残高 25ページ分');
       check('F 反映後は控えを消す（再読み込みで「反映中」を出さない）', (await page.evaluate(() => localStorage.getItem('pdf_credit_pending_v1'))) === null);
+      await page.click('#pdf-back');
+      await page.waitForURL(/\/pdf\?url=/, { timeout: 10000 });
+      await ready(page);
+      check('F 「← Make PDF に戻る」で /pdf の元の冊子が自動で生成され、生成前の見込みが出る', await vis(page, '#pdf-result') && decodeURIComponent(page.url()).includes(QS) && /有料分 10 ページ分/.test((await txt(page, '#pdf-plan')) || ''), page.url());
       await printOnce(page);
       check('F 購入後に元の冊子から続きを生成：有料分が引かれる', st.calls.consume.length === 1 && st.balance === 15, JSON.stringify({ c: st.calls.consume.length, b: st.balance }));
       errs.push(...page.errors, ...page.csp); await ctx.close();
@@ -195,16 +207,16 @@ async function printOnce(page) {
       /* 取消し・再読み込みでの確認 */
       const st = { balance: 0, yen_paid: 0, base, checkoutResult: 'cancel' };
       const { ctx, page } = await newPage(browser, st);
-      await page.goto(base + Q); await ready(page);
+      await page.goto(base + P);
       await Promise.all([page.waitForNavigation({ timeout: 15000 }), page.click('[data-buy="p90"]')]);
       await page.waitForFunction(() => !location.search.includes('credit=') && /完了していません/.test(document.getElementById('pdf-credit-msg').textContent), null, { timeout: 15000 });
-      check('F 取り消し：「お支払いは完了していません」・控えなし・URL から外れる', (await page.evaluate(() => localStorage.getItem('pdf_credit_pending_v1'))) === null && page.url().includes('url='));
+      check('F 取り消し：「お支払いは完了していません」・控えなし・URL から外れる', (await page.evaluate(() => localStorage.getItem('pdf_credit_pending_v1'))) === null && page.url().includes('url=') && /\/pdf\/pricing/.test(page.url()));
       errs.push(...page.errors, ...page.csp); await ctx.close();
     }
     {
       const st = { balance: 0, yen_paid: 0, base };
       const { ctx, page } = await newPage(browser, st);
-      await page.goto(base + '/pdf?credit=success'); await page.waitForTimeout(1500);
+      await page.goto(base + '/pdf/pricing?credit=success'); await page.waitForTimeout(1500);
       check('F 反映が遅れる間は「反映中」が出る（控えは残る）', /反映しています/.test((await txt(page, '#pdf-credit-msg')) || '') && (await page.evaluate(() => localStorage.getItem('pdf_credit_pending_v1'))) !== null);
       st.balance = 25; st.yen_paid = 1000;
       await page.reload(); await page.waitForTimeout(2500);
@@ -214,7 +226,7 @@ async function printOnce(page) {
     {
       const st = { balance: 0, yen_paid: 15000, unlimited: true, base };
       const { ctx, page } = await newPage(browser, st);
-      await page.goto(base + Q); await ready(page);
+      await page.goto(base + P); await page.waitForFunction(() => /使い放題/.test(document.getElementById('pdf-balance').textContent), null, { timeout: 15000 });
       check('F 使い放題の人には購入ボタンが見えない（Checkout へ進む道がない）', !(await vis(page, '[data-buy="p25"]')) && !(await vis(page, '[data-buy="unlimited"]')) && st.calls.checkout.length === 0);
       errs.push(...page.errors, ...page.csp); await ctx.close();
     }
