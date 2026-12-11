@@ -140,7 +140,7 @@
       if (!search) return null;
       return parseReferenceText(search.split(";")[0]);
     }
-    if (host === "moreskosh.pages.dev") return parseMoreskosh(u);
+    if (host === "moreskosh.com" || host === "moreskosh.pages.dev") return parseMoreskosh(u);
     return null;
   }
 

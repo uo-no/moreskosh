@@ -1,5 +1,5 @@
 // moreskosh ギリシャ語並列パネル（拡張 v2）— /prep との橋渡し（#565 仕様1・5）
-// moreskosh.pages.dev（とそのプレビュー *.moreskosh.pages.dev）の /prep ページでだけ動く。
+// moreskosh.com・moreskosh.pages.dev（とそのプレビュー *.moreskosh.pages.dev）の /prep ページでだけ動く。
 // ページが合図（window.postMessage）を送ったときだけ、その章の保存分（訳 gva2_texts）と観察メモ（#568）をページへ返す。
 //   - 応じるのは、同じウィンドウ（e.source === window）・同じオリジン（e.origin === location.origin）・
 //     許可したページ（GVA2Transfer.bridgeAllowed）からの合図だけ。返事の宛先も location.origin に限る（他のオリジンには届かない）
