@@ -9,6 +9,8 @@
  *   - /fish-gate・/fish-gate/ は 301 で /prep。
  *   - 既存の書き換え（/prep/dashboard・箇所URL・/prep/sw.js・/privacy・/terms・/pdf・/search・/* フォールバック）が壊れていない。
  *   - PC 幅とスマホ幅で横にはみ出さない。
+ *   - #650（方向性 v2）：フッターに /tokushoho、ボタン（/prep/dashboard へのリンク）は1つだけ、「AI が聖書を翻訳することはありません。」を明記、
+ *     prefers-reduced-motion: reduce では動きを付けない（.fg-motion なし・全要素が不透明度1）、動きありでもスクロールすれば全部見える。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -65,6 +67,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       canonical: document.querySelector('link[rel=canonical]')?.href,
       robots: document.querySelector('meta[name=robots]')?.content || null,
       ctas: [...document.querySelectorAll('a')].map((a) => a.getAttribute('href')),
+      btns: document.querySelectorAll('a.fg-btn, button').length,
     }));
     check('E 見出しは FishGate ― 説教の備え、魚の門と英語の行を併記', info.h1 === 'FishGate ― 説教の備え' && info.text.includes('魚の門') && info.text.includes('FishGate — sermon prep, beside your desk.'));
     check('F 核の説明文が一字一句一致', info.core === CORE, info.core);
@@ -72,7 +75,9 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     check('H 学生は無料・登録が必要・申告3項目', info.text.includes('無料（登録が必要です）') && ['学校名', '学年', '卒業年月'].every((w) => info.text.includes(w)));
     check('I 「読むことと検索は無料のまま」を明記', info.text.includes('読むことと検索は無料のまま'));
     check('J CTA は /prep/dashboard。旧 /prep/compare への参照なし', info.ctas.includes('/prep/dashboard') && !info.ctas.some((h) => /compare/.test(h || '')), info.ctas.join(' '));
-    check('K フッターに /privacy・/terms', info.ctas.includes('/privacy') && info.ctas.includes('/terms'));
+    check('K フッターに /privacy・/terms・/tokushoho（#650）', info.ctas.includes('/privacy') && info.ctas.includes('/terms') && info.ctas.includes('/tokushoho'));
+    check('K2 ボタンは1つ（/prep/dashboard へのリンクは1本だけ）', info.ctas.filter((h) => h === '/prep/dashboard').length === 1 && info.btns === 1, info.ctas.join(' '));
+    check('K3 「AI が聖書を翻訳することはありません。」を明記', info.text.includes('AI が聖書を翻訳することはありません。'));
     check('L noindex なし（meta robots・X-Robots-Tag とも）', info.robots === null && !(await raw(base, '/prep')).headers['x-robots-tag']);
     const sitemap = fs.readFileSync(path.join(PUB, 'sitemap-core.xml'), 'utf8');
     check('M canonical と sitemap-core.xml の /prep が一致', info.canonical === 'https://moreskosh.com/prep' && sitemap.includes('<loc>https://moreskosh.com/prep</loc>'));
@@ -99,6 +104,21 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       check(`R ${label}幅（${w}px）で横にはみ出さない`, over <= 0, `はみ出し=${over}px`);
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `prep-landing-${w}.png`), fullPage: true }); }
+    }
+
+    /* ── 動き（#650）：reduce では付けない。動きありでもスクロールすれば全部現れる ── */
+    for (const rm of ['reduce', 'no-preference']) {
+      const mp = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: rm });
+      await mp.goto(base + '/prep', { waitUntil: 'networkidle' });
+      if (rm === 'no-preference') {
+        const H = await mp.evaluate(() => document.body.scrollHeight);
+        for (let y = 0; y < H; y += 300) { await mp.evaluate((v) => window.scrollTo(0, v), y); await mp.waitForTimeout(40); }
+        await mp.waitForTimeout(1600);
+      }
+      const st = await mp.evaluate(() => ({ motion: document.documentElement.classList.contains('fg-motion'), hidden: [...document.querySelectorAll('.fg-r, .fg-stage')].filter((e) => getComputedStyle(e).opacity !== '1').length, anim: getComputedStyle(document.querySelector('.fg-bgword span')).animationName }));
+      if (rm === 'reduce') check('T prefers-reduced-motion: reduce では動きを付けない', !st.motion && st.hidden === 0 && st.anim === 'none', JSON.stringify(st));
+      else check('U 動きありでもスクロールすれば全部見える', st.motion && st.hidden === 0, JSON.stringify(st));
+      await mp.close();
     }
 
     /* /fish-gate をブラウザで開くと /prep の入口ページに着く */
