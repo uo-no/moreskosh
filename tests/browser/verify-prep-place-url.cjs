@@ -18,7 +18,7 @@
  *   G. noindex：ダッシュボードと作業台に robots noindex。sitemap に /prep/dashboard・箇所URL が無い。利用者の目に触れる面に
  *      compare／比較表示 の名が無い（タイトル・ホーム画面名・画面内の名称）
  *   H. PC 幅とスマホ幅（390px）で横にはみ出さない。画面のエラー・CSP の拒否なし
- *   I. 白黒化と表記（#644）：ダッシュボード・作業台・各案内が無彩色、タイトルとヘッダーに FishGate、BibleGreen のロゴ・リンクなし。
+ *   I. 白黒化と表記（#644）・グレー階調と --link（#645）：ダッシュボード・作業台・各案内が無彩色、タイトルとヘッダーに FishGate、BibleGreen のロゴ・リンクなし。
  *      共有 tokens.css と読書画面の緑は不変
  *
  * 実行：node tests/browser/verify-prep-place-url.cjs  （SHOTS=<dir> で画面のスクリーンショットを保存）
@@ -312,6 +312,8 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       await d.page.waitForFunction(() => !document.getElementById('dsh-in').hidden, null, { timeout: 15000 });
       const btn = await styleOf(d.page, '.dsh-btn', 'backgroundColor');
       const toks = await d.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); const out = {}; for (const k of ['--accent', '--accent-light', '--accent-mid', '--border', '--bg-panel', '--text-sub']) { t.style.color = `var(${k})`; out[k] = getComputedStyle(t).color; } t.remove(); return out; });
+      const dl = await d.page.evaluate(() => { const a = document.querySelector('.dsh-list a'); return a ? { c: getComputedStyle(a).color, d: getComputedStyle(a).textDecorationLine } : null; });
+      check(`I ダッシュボード（${nm}）：一覧のリンクは無彩色で下線つき、背景は純白でない`, (!dl || (gray(dl.c) && /underline/.test(dl.d))) && gray(await styleOf(d.page, 'body', 'backgroundColor')) && rgb(await styleOf(d.page, 'body', 'backgroundColor'))[0] < 255, JSON.stringify(dl));
       check(`I ダッシュボード（${nm}）：主ボタンの背景が黒（緑でない）`, gray(btn) && rgb(btn)[0] < 40, btn);
       check(`I ダッシュボード（${nm}）：アクセント・枠線・面の色がすべて無彩色（緑・ベージュなし）`, Object.values(toks).every(gray), JSON.stringify(toks));
       check(`I ダッシュボード（${nm}）：タイトル・見出しに FishGate、BibleGreen への導線なし`, /FishGate/.test(await d.page.title()) && /FishGate/.test(await d.page.textContent('.dsh-top h1')) && !(await d.page.$('a[href="/"], a[href="/index.html"]')) && !/BibleGreen/i.test(await d.page.evaluate(() => document.body.innerText)), await d.page.title());
@@ -321,9 +323,21 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
 
       const w = await open(browser, base + '/prep/luk/1-1-2', { token: 'token-a', vp });
       await opened(w.page);
-      const wt = await w.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); const out = {}; for (const k of ['--accent', '--accent-light', '--accent-mid', '--border', '--bg-panel', '--text-sub', '--structural-function-fill', '--structural-construction-fill']) { t.style.color = `var(${k})`; out[k] = getComputedStyle(t).color; } t.remove(); return out; });
+      const wt = await w.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); const out = {}; for (const k of ['--accent', '--accent-light', '--accent-mid', '--border', '--border-strong', '--bg', '--bg-panel', '--text', '--text-sub', '--text-hint', '--link', '--core', '--mod', '--adv', '--rule', '--structural-function-fill', '--structural-construction-fill']) { t.style.color = `var(${k})`; out[k] = getComputedStyle(t).color; } t.remove(); return out; });
       const h = await w.page.evaluate(() => ({ title: document.title, app: (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content, dash: (document.querySelector('.cmp-dash-link') || {}).textContent, pane: getComputedStyle(document.querySelector('.cmp-pane-h')).backgroundColor, bar: getComputedStyle(document.querySelector('.cmp-pane-h')).borderTopColor }));
       check(`I 作業台（${nm}）：色トークンがすべて無彩色（緑・ベージュなし）`, Object.values(wt).every(gray), JSON.stringify(wt));
+      /* #645：グレー階調。語リンクは紫紅でなく下線で示す。選択中タブは黒い塊でなく濃い灰。背景・文字・枠は階調の範囲 */
+      const g2 = await w.page.evaluate(() => {
+        const a = document.createElement('a'); a.className = 'cmp-wordlink'; a.href = '#'; a.textContent = '語ページへ'; document.querySelector('.cmp-root, body').appendChild(a);
+        const wl = getComputedStyle(a); const out = { link: wl.color, deco: wl.textDecorationLine }; a.remove();
+        const on = document.querySelector('.cmp-seg-b.on'); out.tab = on ? getComputedStyle(on).backgroundColor : '';
+        out.body = getComputedStyle(document.body).backgroundColor; out.text = getComputedStyle(document.body).color;
+        return out;
+      });
+      const lum = (c) => rgb(c)[0];
+      check(`I 作業台（${nm}）：語リンクは無彩色の濃い灰で下線つき（紫紅でない）`, gray(g2.link) && lum(g2.link) <= 0x33 && /underline/.test(g2.deco), JSON.stringify({ c: g2.link, d: g2.deco }));
+      check(`I 作業台（${nm}）：選択中タブは黒い塊でなく濃い灰（#333 付近）`, gray(g2.tab) && lum(g2.tab) >= 0x2a && lum(g2.tab) <= 0x50, g2.tab);
+      check(`I 作業台（${nm}）：背景は純白でない（#fafafa 付近）、本文の文字は純黒でない（#1a1a1a 付近）`, gray(g2.body) && lum(g2.body) >= 0xf5 && lum(g2.body) < 255 && gray(g2.text) && lum(g2.text) >= 0x14 && lum(g2.text) <= 0x28, `${g2.body} / ${g2.text}`);
       check(`I 作業台（${nm}）：面ヘッダーの帯・上線が無彩色`, gray(h.pane) && gray(h.bar), `${h.pane} / ${h.bar}`);
       check(`I 作業台（${nm}）：タイトル・ホーム画面名・バーのヘッダーに FishGate`, /^FishGate：/.test(h.title) && h.app === 'FishGate' && h.dash === 'FishGate', JSON.stringify(h));
       check(`I 作業台（${nm}）：BibleGreen のリンクが無く、横にはみ出さない`, !(await w.page.$('a[href="/"]')) && (await noOverflow(w.page)));
