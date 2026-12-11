@@ -16,6 +16,9 @@
  *     項目8：冒頭は FishGate → コピー → 説明文 → CTA の順。ネヘミヤ記 3:3 の引用が口語訳の本文（translations/JA1955）と一字一句一致。
  *     ワークスペースの再現では、節ごとのギリシャ語本文に「SBLGNT」のラベル（口語訳・WEB のラベルと同じ大きさ）。PC 幅・スマホ幅とも。
  *     「FishGate は、説教の材料が入ってくる場所です。」は使わない。項目9：見比べる見本は口語訳＋WEB（実データと一致）、文語訳なし。
+ *   - #655（v4）：できることは4つ（いつもの訳を取り込んで並べる／分布で見る／本文の違い／集めて原稿へ）。見本は実データ（口語訳＋WEB・ヨハネ1章）と一致。
+ *     「NA28」の語を出さない。比較表（研究ソフトとの違い：蔵書の幅・任意の構文検索・旧約は「持たない」と明記）、FAQ（学生・解約後・取り込んだ訳文の保存先・
+ *     AI・スマホ・読むことと検索）。黒い帯の面は1つ。330 は λόγος（G3056）の語数と一致。スマホ幅でも背景のギリシャ語が見える。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -74,7 +77,16 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       heroOrder: [...document.querySelector('.fg-hero > .fg-in').children].map((e) => e.tagName === 'H1' ? 'h1' : e.className.split(' ')[0]),
       quote: document.querySelector('.fg-what .fg-quote p')?.textContent,
       quoteCite: document.querySelector('.fg-what .fg-quote figcaption')?.textContent,
-      sample: [...document.querySelectorAll('.fg-trs .fg-tr')].map((e) => [e.firstChild.textContent, e.querySelector('small').textContent]),
+      sample: [...document.querySelectorAll('.fg-feat')[0].querySelectorAll('.fg-cmp-t')].map((e) => [e.lastElementChild.textContent, e.querySelector('.fg-lab').textContent]),
+      feats: [...document.querySelectorAll('.fg-feat h3')].map((e) => e.textContent),
+      featCards: document.querySelectorAll('.fg-feat .fg-card').length,
+      var134: [...document.querySelectorAll('.fg-feat')[2].querySelectorAll('.fg-cmp-t')].map((e) => e.lastElementChild.textContent),
+      varWords: [...document.querySelectorAll('.fg-var .w')].map((e) => e.textContent),
+      cnt: document.querySelector('[data-count]')?.dataset.count,
+      table: [...document.querySelectorAll('.fg-table tbody tr')].map((tr) => [tr.querySelector('th').textContent, tr.querySelector('td.fg-us').textContent]),
+      faq: [...document.querySelectorAll('.fg-faq summary')].map((e) => e.textContent),
+      faqText: document.querySelector('.fg-faq')?.textContent || '',
+      dark: [...document.querySelectorAll('section')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(11, 11, 11)').map((e) => e.className),
       copy: document.querySelector('.fg-copy')?.textContent,
       text: document.body.innerText,
       canonical: document.querySelector('link[rel=canonical]')?.href,
@@ -94,7 +106,20 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     check('F4 「FishGate は、説教の材料が入ってくる場所です。」を使わない（#653 項目8）', !info.text.includes('説教の材料が入ってくる場所です'));
     const web = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/WEB/JHN/1.json'), 'utf8')).verses['1'];
     const ja = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/JHN/1.json'), 'utf8')).verses['1'];
-    check('F5 見比べる見本は口語訳＋WEB。どちらも 1:1 の冒頭の句（実データの文字列の先頭）。文語訳なし（#653 項目9）', info.sample.length === 2 && info.sample[0][1] === '口語訳' && info.sample[0][0] === '初めに言があった。' && ja.startsWith(info.sample[0][0]) && info.sample[1][0] === 'In the beginning was the Word,' && web.startsWith(info.sample[1][0]) && info.sample[1][1] === 'WEB' && !info.text.includes('文語訳') && !info.text.includes('太初に言あり'), JSON.stringify(info.sample));
+    check('F5 見比べる見本は口語訳＋WEB。どちらも 1:1 の本文そのまま（実データと一致）。文語訳なし（#653 項目9・#655）', info.sample.length === 2 && info.sample[0][1] === '口語訳' && info.sample[0][0] === ja && info.sample[1][0] === web && info.sample[1][1] === 'WEB' && !info.text.includes('文語訳') && !info.text.includes('太初に言あり'), JSON.stringify(info.sample));
+    check('V1 できることは4つ（#655）。各項目に見本の板', JSON.stringify(info.feats) === JSON.stringify(['いつもの訳を、取り込んで並べる', '語を、辞書だけでなく分布で見る', '本文の違いを見る', '集めて、原稿へ運ぶ']) && info.featCards === 4, JSON.stringify(info.feats));
+    const ja134 = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/JHN/1.json'), 'utf8')).verses['34'];
+    const web134 = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/WEB/JHN/1.json'), 'utf8')).verses['34'];
+    const na = JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/na28-judgments.json'), 'utf8')).items.find((i) => i.book === 'JHN' && i.loc === '1:34');
+    check('V2 本文の違いの見本：JHN 1:34 の読み（データと一致）と口語訳・WEB の本文。「NA28」の語は出さない（#655）', na && info.varWords[0] === na.sbl && info.varWords[1] === na.na28 && info.var134[0] === ja134 && info.var134[1] === web134 && !/NA28/.test(info.text), JSON.stringify(info.varWords));
+    let n3056 = 0;
+    for (const b of fs.readdirSync(path.join(PUB, 'bible_data/nt'))) for (const f of fs.readdirSync(path.join(PUB, 'bible_data/nt', b))) { if (f.endsWith('.json')) n3056 += JSON.parse(fs.readFileSync(path.join(PUB, 'bible_data/nt', b, f), 'utf8')).filter((t) => t.strong === 'G3056').length; }
+    check('V3 λόγος の 330 が bible_data の G3056 の語数と一致', info.cnt === String(n3056) && info.text.includes('330'), `data=${n3056}`);
+    const tb = Object.fromEntries(info.table);
+    check('V4 比較表：蔵書の幅・任意の構文検索・旧約は「持たない」。1節ずつの比較・分布・説教準備の流れ・始め方・料金の行（#655）', ['蔵書の幅', '任意の構文検索', '旧約'].every((k) => (tb[k] || '').startsWith('持たない')) && ['1節ずつの比較', '語の分布', '説教準備の流れ', '始め方', '料金'].every((k) => tb[k]) && /インストール不要/.test(tb['始め方']) && /¥1,000/.test(tb['料金']) && /学生は無料/.test(tb['料金']), JSON.stringify(info.table));
+    check('V5 FAQ：学生・解約後・取り込んだ訳文の保存先・AI・スマホ・読むことと検索（#655）', info.faq.length === 6 && ['証明書類', '書き出せます', 'この端末のブラウザにだけ', 'アカウントには上げず', 'AI が聖書を翻訳することはありません', 'スマホ', '登録なしで無料'].every((w) => info.faqText.includes(w)), JSON.stringify(info.faq));
+    check('V6 黒い帯の面は1つ（どんな道具か）（#655）', info.dark.length === 1 && /fg-what/.test(info.dark[0]), JSON.stringify(info.dark));
+    check('V7 取り込んだ訳文の権利に触れる書き方をしない（#655）', !/自由に使える|どんな訳でも|著作権|権利/.test(info.text));
     check('G 価格（月 ¥1,000・年 ¥9,800）', info.text.includes('¥1,000') && info.text.includes('¥9,800'));
     check('H 学生は無料・登録が必要・申告3項目', info.text.includes('無料（登録が必要です）') && ['学校名', '学年', '卒業年月'].every((w) => info.text.includes(w)));
     check('I 「読むことと検索は無料のまま」を明記', info.text.includes('読むことと検索は無料のまま'));
@@ -139,6 +164,8 @@ const raw = (base, p) => new Promise((resolve, reject) => {
         return { n: gs.length, ok: gs.every((g) => { const sm = g.querySelector('span > small'); if (!sm || !vis(sm) || sm.textContent !== 'SBLGNT') return false; const cs = getComputedStyle(sm); return cs.fontSize === tr.fontSize && cs.color === tr.color; }) };
       });
       check(`R3 ${label}幅：再現の節ごとのギリシャ語本文に「SBLGNT」（口語訳・WEB のラベルと同じ大きさ・色）（#653）`, lb.n === 3 && lb.ok, JSON.stringify(lb));
+      const bgw = await page.evaluate(() => { const e = document.querySelector('.fg-bgword'); const cs = getComputedStyle(e); return { disp: cs.display, a: parseFloat((cs.color.match(/[\d.]+\)$/) || ['0'])[0]), h: e.getBoundingClientRect().height }; });
+      check(`R4 ${label}幅：背景の薄いギリシャ語が出ている（#655）`, bgw.disp !== 'none' && bgw.a > 0 && bgw.h > 200, JSON.stringify(bgw));
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `prep-landing-${w}.png`), fullPage: true }); }
     }
 
