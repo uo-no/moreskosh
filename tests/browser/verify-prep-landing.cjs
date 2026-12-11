@@ -40,7 +40,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     /* ── 配信（_redirects） ── */
     for (const p of ['/prep', '/prep/']) {
       const r = await raw(base, p);
-      check(`A ${p} が入口ページ（prep-page.html）を 200 で返す`, r.status === 200 && r.body.includes('<title>FishGate ― 説教の備え｜魚の門</title>'), `status=${r.status}`);
+      check(`A ${p} が入口ページ（prep-page.html）を 200 で返す`, r.status === 200 && r.body.includes('<title>FishGate ― 語るに備える、その側に。｜魚の門</title>'), `status=${r.status}`);
     }
     for (const p of ['/fish-gate', '/fish-gate/']) {
       const r = await raw(base, p);
@@ -63,13 +63,14 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     const info = await page.evaluate(() => ({
       h1: document.querySelector('h1')?.textContent.trim(),
       core: document.querySelector('.fg-core')?.textContent,
+      copy: document.querySelector('.fg-copy')?.textContent,
       text: document.body.innerText,
       canonical: document.querySelector('link[rel=canonical]')?.href,
       robots: document.querySelector('meta[name=robots]')?.content || null,
       ctas: [...document.querySelectorAll('a')].map((a) => a.getAttribute('href')),
       btns: document.querySelectorAll('a.fg-btn, button').length,
     }));
-    check('E 見出しは FishGate ― 説教の備え、魚の門と英語の行を併記', info.h1 === 'FishGate ― 説教の備え' && info.text.includes('魚の門') && info.text.includes('FishGate — sermon prep, beside your desk.'));
+    check('E 見出しは FishGate、コピー「語るに備える、その側に。」、魚の門と英語の行を併記。副題「説教の備え」と旧英語の行は無い（#651）', info.h1 === 'FishGate' && info.copy === '語るに備える、その側に。' && info.text.includes('魚の門') && info.text.includes('Beside you as you prepare to preach.') && !info.text.includes('説教の備え') && !info.text.includes('sermon prep, beside your desk'), info.h1 + ' / ' + info.copy);
     check('F 核の説明文が一字一句一致', info.core === CORE, info.core);
     check('G 価格（月 ¥1,000・年 ¥9,800）', info.text.includes('¥1,000') && info.text.includes('¥9,800'));
     check('H 学生は無料・登録が必要・申告3項目', info.text.includes('無料（登録が必要です）') && ['学校名', '学年', '卒業年月'].every((w) => info.text.includes(w)));
@@ -123,7 +124,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
 
     /* /fish-gate をブラウザで開くと /prep の入口ページに着く */
     await page.goto(base + '/fish-gate', { waitUntil: 'networkidle' });
-    check('S ブラウザで /fish-gate を開くと /prep の入口ページに着く', new URL(page.url()).pathname === '/prep' && (await page.title()) === 'FishGate ― 説教の備え｜魚の門', page.url());
+    check('S ブラウザで /fish-gate を開くと /prep の入口ページに着く', new URL(page.url()).pathname === '/prep' && (await page.title()) === 'FishGate ― 語るに備える、その側に。｜魚の門', page.url());
   } finally {
     await browser.close();
     srv.close();

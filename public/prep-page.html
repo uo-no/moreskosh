@@ -6,7 +6,7 @@
 <!-- FishGate の入口ページ（/prep、キュー #642）。公開の説明ページ：noindex を付けない。sitemap-core.xml に載せる。
      見せ方は #649 で LP として大きく見せ、#650 で「方向性 v2」（白ベースに Apple の大きさ＋Linear の光・奥行き・動き）に作り直した。
      文面の核は #642 のまま。CTA は /prep/dashboard の1つだけ（ログインはそちらで行う）。 -->
-<title>FishGate ― 説教の備え｜魚の門</title>
+<title>FishGate ― 語るに備える、その側に。｜魚の門</title>
 <meta name="description" content="FishGate（魚の門）は、説教の備えのための道具です。原語と訳を見比べ、必要なものを集め、原稿へ運ぶ。月 ¥1,000・年 ¥9,800、学生は無料。読むことと検索は無料のままです。">
 <link rel="canonical" href="https://moreskosh.com/prep">
 <link rel="icon" type="image/svg+xml" href="/icons/build-icon.svg">
@@ -69,8 +69,8 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-eyebrow b { font-weight: var(--weight-semibold); color: var(--text-main); }
 .fg-eyebrow span { display: block; margin-top: var(--space-xs); font-size: var(--text-caption); color: var(--text-hint); letter-spacing: 0.04em; }
 .fg-hero h1 { font-size: clamp(calc(var(--text-display) * 1.4), 8.6vw, calc(var(--text-display) * 4)); font-weight: var(--weight-bold); line-height: 1.04; letter-spacing: -0.035em; margin: 0; padding-bottom: 0.08em; }
-.fg-hero h1 .fg-l1, .fg-hero h1 .fg-l2 { display: block; }
-.fg-hero h1 .fg-dash { color: transparent; -webkit-text-fill-color: rgba(0,0,0,0.25); }
+/* コピー「語るに備える、その側に。」（#651）：副題ではなくコピーとして見出しの下に大きく置く。句の切れ目でだけ折り返す */
+.fg-copy { margin: var(--space-lg) 0 0; font-size: clamp(calc(var(--text-display) * 1.1), 5.2vw, calc(var(--text-display) * 2.4)); font-weight: var(--weight-bold); line-height: 1.25; letter-spacing: -0.02em; padding-bottom: 0.08em; }
 .fg-core { max-width: 34em; margin: var(--space-7) auto 0; font-size: clamp(var(--text-body-lg), 2vw, var(--text-headline)); color: var(--text-sub); line-height: 1.95; text-align: left; }
 
 /* ── 製品画面：作業台を黒い島として浮かせる ── */
@@ -232,8 +232,9 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
             <span>καὶ θεὸς ἦν ὁ λόγος.</span>
         </div>
         <div class="fg-in">
-            <p class="fg-eyebrow fg-r"><b>魚の門</b><span lang="en">FishGate — sermon prep, beside your desk.</span></p>
-            <h1 class="fg-grad fg-r"><span class="fg-l1">FishGate</span><span class="fg-l2"><span class="fg-dash"> ― </span>説教の備え</span></h1>
+            <p class="fg-eyebrow fg-r"><b>魚の門</b><span lang="en">Beside you as you prepare to preach.</span></p>
+            <h1 class="fg-grad fg-r">FishGate</h1>
+            <p class="fg-copy fg-grad fg-r"><span class="fg-ph">語るに備える、</span><span class="fg-ph">その側に。</span></p>
             <p class="fg-core fg-r">魚の門は、都に糧が運び込まれる門でした。FishGate は、説教の材料が入ってくる場所です。原語と訳を見比べ、必要なものを集め、原稿へ運ぶ。書く場所ではなく、備える門です。</p>
 
             <!-- 作業台の画面は「実物に近い再現」で見せる（スクリーンショットではない）。理由：画面の文字（本文・訳・語義）が
