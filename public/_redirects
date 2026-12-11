@@ -22,6 +22,10 @@
 /account/ /account-page 200
 /account/student /account-student-page 200
 /account/student/ /account-student-page 200
+/prep /prep-page 200
+/prep/ /prep-page 200
+/fish-gate /prep 301
+/fish-gate/ /prep 301
 /prep/dashboard /prep-dashboard 200
 /prep/dashboard/ /prep-dashboard 200
 /prep/:book/:range /prep-workbench 200

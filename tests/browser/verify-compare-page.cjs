@@ -1544,8 +1544,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     walk(path.join(ROOT, 'words'));
     const redir = fs.readFileSync(path.join(PUB, '_redirects'), 'utf8').split('\n').map((l) => l.trim()).filter((l) => /^\/(prep|build)\//.test(l));
     /* #643：/prep/compare は完全廃止（書き換え・転送とも無し）。/build/compare の転送も消した。規則はダッシュボードと箇所URLの書き換えだけ */
-    const want = ['/prep/dashboard /prep-dashboard 200', '/prep/dashboard/ /prep-dashboard 200', '/prep/:book/:range /prep-workbench 200', '/prep/:book/:range/ /prep-workbench 200'];
-    check('9 公開側のファイルに旧 /prep/compare への参照なし。_redirects の /prep の規則はダッシュボードと箇所URLだけ（#643）', hits.length === 0 && redir.length === 4 && want.every((w, i) => redir[i] === w), `参照=${hits.join(' ') || 'なし'} 規則=${redir.join(' ／ ')}`);
+    /* #642：入口ページ /prep/ の書き換えが1行加わる（/prep は正規表現の対象外） */
+    const want = ['/prep/ /prep-page 200', '/prep/dashboard /prep-dashboard 200', '/prep/dashboard/ /prep-dashboard 200', '/prep/:book/:range /prep-workbench 200', '/prep/:book/:range/ /prep-workbench 200'];
+    check('9 公開側のファイルに旧 /prep/compare への参照なし。_redirects の /prep/ の規則は入口・ダッシュボード・箇所URLだけ（#642・#643）', hits.length === 0 && redir.length === want.length && want.every((w, i) => redir[i] === w), `参照=${hits.join(' ') || 'なし'} 規則=${redir.join(' ／ ')}`);
     /* 素のステータスコード（末尾に ! を付けない。! 付きは Cloudflare Pages で無言で無効になる） */
     check('547 /build/compare の転送は残っていない（#643）。規則は素のコード', !redir.some((l) => l.startsWith('/build/')) && redir.every((l) => l.split(/\s+/).length === 3 && /\s\d+$/.test(l)));
     check('547 実ファイルは prep-workbench.html で、旧名 prep-compare.html・build-compare.html は残っていない', fs.existsSync(path.join(PUB, 'prep-workbench.html')) && !fs.existsSync(path.join(PUB, 'prep-compare.html')) && !fs.existsSync(path.join(PUB, 'build-compare.html')));
