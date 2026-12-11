@@ -200,13 +200,13 @@ function scriptureSamples() {
     const back = await page.$$eval(`${lane} .cmp-coll-i`, (lis) => lis.map((li) => li.textContent));
     check('D 開き直すと、集めたもの（語カード・メモ）が面に戻ってくる（構成に面が残る）',
       collReads(db).length === before + 1 && back.length === 2 && back.some((t) => t.includes(card.lemma)) && back.some((t) => t.includes('召しの順序')), back.join(' / '));
-    /* #615：辞書は語タブ。タブの件数も 2 */
-    const tabN = await page.$eval('.cmp-itab[data-itab="collected"] .cmp-itab-n', (b) => (b.hidden ? 0 : Number(b.textContent))).catch(() => -1);
+    /* #615：辞書は語タブ。#647：「集めたもの」の入口（件数）は箇所バーの1か所だけで、右の面のタブには出さない */
+    const tabN = await page.$$eval('.cmp-itab[data-itab="collected"]', (a) => a.length);
     await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
-    check('D 箇所バーの件数とインスペクタのタブの件数が 2、辞書のカード（語タブ）は「集めました」のまま',
-      (await chipCount(page)) === 2 && tabN === 2 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.disabled).catch(() => false)));
+    check('D 箇所バーの件数が 2（右の面に「集めたもの」タブは無い。#647）、辞書のカード（語義タブ）は「集めました」のまま',
+      (await chipCount(page)) === 2 && tabN === 0 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.disabled).catch(() => false)));
 
-    await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="collected"]'); await settle(page);   /* 以下は「集めたもの」タブで見る */
+    await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);   /* 以下は右の面の「集めたもの」で見る（#647：入口は箇所バー） */
 
     /* E：本文が保存データに無い */
     const sent = collWrites(db).map((r) => r.raw).join('\n') + '\n' + db.log.map((r) => r.search).join('\n');

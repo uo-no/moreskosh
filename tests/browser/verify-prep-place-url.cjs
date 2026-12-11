@@ -248,7 +248,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         const tr = await page.textContent('#dsh-tr');
         check('E 自分の訳文：アカウントの訳文（本文の頭）と、この端末の分（訳名）', /MARK643T/.test(tr) && /新改訳2017/.test(tr) && (await page.$$eval('#dsh-tr a', (as) => as.map((a) => a.getAttribute('href')))).join() === '/prep/luk/2-1-2,/prep/rom/8', tr.replace(/\s+/g, ' ').slice(0, 160));
         const plan = await page.textContent('#dsh-plan');
-        check('E ご利用の状態（/account と同じ判定）と /account への導線', /月額プランをご利用中です/.test(plan) && (await page.$$('a[href="/account"]')).length >= 2, plan);
+        check('E ご利用の状態（/account と同じ判定）と /account への導線（#647：導線は右上のアカウントのアイコンのメニューの1か所。ご利用中は欄にボタンを重ねない）', /月額プランをご利用中です/.test(plan) && (await page.$$('#dsh-menu [data-account-badge] a[href^="/account"]')).length === 1 && await page.$eval('#dsh-plan-go', (a) => a.hidden), plan);
         check('E 他人のデータは出ない', !/MARK643B/.test(await page.textContent('body')));
         check('E 統計や飾りなし（見出しは5つ：箇所を開く・最近見た箇所・集めた箇所・自分の訳文・ご利用の状態）', JSON.stringify(await page.$$eval('#dsh-in h2', (hs) => hs.map((h) => h.textContent))) === JSON.stringify(['箇所を開く', '最近見た箇所', '集めた箇所', '自分の訳文', 'ご利用の状態']));
         check('E タイトルに FishGate・ダッシュボード（compare の名が無い）', (await page.title()) === 'FishGate ― 説教の備え：ダッシュボード');
@@ -344,7 +344,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       check(`I 作業台（${nm}）：面ヘッダーの帯・上線が無彩色`, gray(h.pane) && gray(h.bar), `${h.pane} / ${h.bar}`);
       /* #646：スマホ幅ではバーのダッシュボードへの導線（FishGate）を出さず、下部ナビの［ホーム］がその役目 */
       const homeHref = await w.page.getAttribute('#cmp-mnav a[data-pnav="home"]', 'href').catch(() => null);
-      check(`I 作業台（${nm}）：タイトル・ホーム画面名・バーのヘッダーに FishGate（スマホは下部ナビのホームがダッシュボードへ）`, /^FishGate：/.test(h.title) && h.app === 'FishGate' && (vp === SP ? !h.dash && homeHref === '/prep/dashboard' : h.dash === 'FishGate'), JSON.stringify(h));
+      check(`I 作業台（${nm}）：タイトル・ホーム画面名・バーのヘッダーに FishGate（スマホは下部ナビのホームがダッシュボードへ）`, /^FishGate：/.test(h.title) && h.app === 'FishGate' && (vp === SP ? !h.dash && homeHref === '/prep/dashboard' : h.dash === 'ホーム（ダッシュボード）'), JSON.stringify(h));   /* #647：PC のダッシュボードへの導線はアイコンのメニューの先頭 */
       check(`I 作業台（${nm}）：BibleGreen のリンクが無く、横にはみ出さない`, !(await w.page.$('a[href="/"]')) && (await noOverflow(w.page)));
       await shot(w.page, `644-workbench-${nm}.png`);
       await w.ctx.close();

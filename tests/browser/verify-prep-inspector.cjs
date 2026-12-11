@@ -56,7 +56,7 @@ const DISTS = { author: '著者', cooc: '共起', syntax: '構文', domains: '�
     const L = await layoutOf(page);
     const [a, b] = L.panes;
     check('AC1 初期表示：左=本文（面0）／右=インスペクタ（面1・語タブ）', L.panes.length === 2 && a.unit === 'text' && !a.insp && b.insp && b.unit === 'dict' && b.left > a.left && L.insp.tab === 'dict', JSON.stringify(L));
-    check('AC1 インスペクタのタブは［語｜分布｜集めたもの］で、語タブが押下状態', L.tabs === '語*|分布|集めたもの', L.tabs);
+    check('AC1 インスペクタのタブは［語義｜分布］で、語義タブが押下状態（#647：「集めたもの」の入口は箇所バーだけ・辞書のタブ名は「語義」）', L.tabs === '語義*|分布', L.tabs);
     check('AC1 ジャンルのセレクトがどこにも無い', L.genre === 0);
     check('AC1 左の先頭の本文面には閉じるボタンが無い（固定）', !(await page.$('.cmp-pane[data-idx="0"] .cmp-x')));
     await shot(page, 'ac1-initial');
@@ -75,7 +75,7 @@ const DISTS = { author: '著者', cooc: '共起', syntax: '構文', domains: '�
     check(`AC1 保存済みの${name}：初回は標準レイアウト（左=本文／右=インスペクタの語タブ）で開く`, L.units === 'text,dict' && L.panes[1].insp && saved.layout === '2h' && saved.panes.join() === 'text,insp' && saved.uiv === 615, JSON.stringify(L) + ' saved=' + JSON.stringify({ layout: saved.layout, panes: saved.panes }));
     check(`AC1 保存済みの${name}：文字サイズの設定は残る・エラーなし`, saved.font === 2 && page.errors.length === 0, page.errors.join(' / '));
     /* 2回目以降は、利用者が組んだ構成のまま開く（毎回は戻さない） */
-    await page.click('#cmp-bar [data-layout="L2R1"]'); await settle(page);
+    await page.evaluate(() => window.__compare.setLayout('L2R1')); await settle(page);   /* #617 で配置ボタン（data-layout）は撤去済み。検証用の窓口で替える（#647 で修正） */
     await page.reload(); await settle(page);
     const L2 = await layoutOf(page);
     check(`AC1 保存済みの${name}：標準に戻すのは初回だけ（配置を替えて開き直すとその配置）`, L2.panes.length === 3 && L2.panes.filter((p) => p.insp).length === 1 && L2.panes.filter((p) => !p.insp).every((p) => ['text', 'da', 'role', 'na28'].includes(p.unit)), JSON.stringify(L2.panes));
@@ -109,7 +109,7 @@ const DISTS = { author: '著者', cooc: '共起', syntax: '構文', domains: '�
     check('AC2 分布タブ・チップの切り替えで左の本文面は置き換わらない', await page.evaluate(() => document.querySelector('.cmp-pane[data-idx="0"]').__keep === 1));
     /* 本文の読み方4種（左の面の segmented）も到達可能 */
     const segs = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-seg-b', (bs) => bs.map((b) => b.dataset.seg).join());
-    check('AC4 本文の読み方（本文・文の構造・語の役割・底本の違い）が左の面から選べる', segs === 'text,da,role,na28', segs);
+    check('AC4 本文の読み方（本文・文の構造・語の役割・本文の違い）が左の面から選べる', segs === 'text,da,role,na28', segs);
     /* 語を押すと語タブ以外のときも選択が分布に連動する（従来どおり） */
     await page.click(`${P} .cmp-ichip[data-idist="author"]`).catch(() => {}); await settle(page);
     await page.click(`${P} .cmp-itab[data-itab="dist"]`).catch(() => {});
@@ -129,17 +129,13 @@ const DISTS = { author: '著者', cooc: '共起', syntax: '構文', domains: '�
     await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);
     let L = await layoutOf(page);
     const kept = await page.evaluate(() => document.querySelector('.cmp-pane[data-idx="0"]').__keep === 1);
-    check('AC3 「集めたもの」ボタン：面は置き換わらず（左の本文面はそのまま・面の数も同じ）、インスペクタの「集めたもの」タブが開く', kept && L.units === 'text,collected' && L.panes.length === 2 && L.tabs === '語|分布|集めたもの*', JSON.stringify(L));
+    check('AC3 「集めたもの」ボタン：面は置き換わらず（左の本文面はそのまま・面の数も同じ）、インスペクタに「集めたもの」が開く（#647：面の名前「集めたもの」＋［語義｜分布］で戻れる・ボタンは押下状態）', kept && L.units === 'text,collected' && L.panes.length === 2 && L.tabs === '語義|分布' && await page.$eval('.cmp-pane[data-insp="1"] .cmp-insp-t', (e) => e.textContent) === '集めたもの' && await page.$eval('#cmp-bar .cmp-coll-chip', (b) => b.getAttribute('aria-pressed')) === 'true', JSON.stringify(L));
     const empty = await page.$eval('.cmp-pane[data-insp="1"] .cmp-body', (b) => b.textContent);
     check('AC4 集めたもの：空状態の文言が出る', empty.includes('この箇所で集めたものは、まだありません。'), empty.slice(0, 80));
     await shot(page, 'ac3-collected-tab');
-    /* 件数バッジ：件数があるときボタンとタブに出る（模擬の1件） */
-    const badge = await page.evaluate(() => {
-      const chip = document.querySelector('#cmp-bar .cmp-coll-chip');
-      const tab = document.querySelector('.cmp-itab[data-itab="collected"] .cmp-itab-n');
-      return { chipHasSlot: !!chip, tabHidden: tab ? tab.hidden : null };
-    });
-    check('AC3 件数0のときはタブの件数を出さない（ボタンは常にある）', badge.chipHasSlot && badge.tabHidden === true, JSON.stringify(badge));
+    /* #647：件数は箇所バーのボタンの1か所だけ（右の面のタブには出さない） */
+    const badge = await page.evaluate(() => ({ chipHasSlot: !!document.querySelector('#cmp-bar .cmp-coll-chip'), tabs: document.querySelectorAll('.cmp-itab[data-itab="collected"], .cmp-itab-n').length }));
+    check('AC3 件数の表示は箇所バーのボタンだけ（ボタンは常にある）', badge.chipHasSlot && badge.tabs === 0, JSON.stringify(badge));
     /* 閉じれば本文作業に戻れる：インスペクタの × → 本文だけ。もう一度ボタンでタブが開く */
     await page.click('.cmp-pane[data-insp="1"] .cmp-x'); await settle(page);
     L = await layoutOf(page);
@@ -150,10 +146,10 @@ const DISTS = { author: '著者', cooc: '共起', syntax: '構文', domains: '�
     check('AC3 本文だけの状態でも語を選べる（エラーなし）', (await page.$$('.cmp-pane[data-idx="0"] .cmp-sel')).length > 0 && page.errors.length === 0, page.errors.join(' / '));
     await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);
     L = await layoutOf(page);
-    check('AC3 閉じたあとで「集めたもの」ボタン：右にインスペクタが戻り「集めたもの」タブ', L.units === 'text,collected' && L.panes[1].insp, JSON.stringify(L));
+    check('AC3 閉じたあとで「集めたもの」ボタン：右にインスペクタが戻り「集めたもの」を出す', L.units === 'text,collected' && L.panes[1].insp, JSON.stringify(L));
     await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
     L = await layoutOf(page);
-    check('AC3 語タブへ戻せる', L.units === 'text,dict' && L.tabs === '語*|分布|集めたもの', JSON.stringify(L));
+    check('AC3 語義タブへ戻せる（ボタンの押下状態も外れる）', L.units === 'text,dict' && L.tabs === '語義*|分布' && await page.$eval('#cmp-bar .cmp-coll-chip', (b) => b.getAttribute('aria-pressed')) === 'false', JSON.stringify(L));
     check('AC3 ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }

@@ -144,6 +144,7 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     check('D ログイン中は従来どおり開く（案内は出ない）', ok && !(await gateShown(page)) && /ログイン中/.test(await page.textContent('#cmp-bar [data-account-badge]')));
     const acctHref = await page.$eval('#cmp-bar [data-account-badge] a', (a) => a.getAttribute('href'));
     check('D 箇所バーの「アカウント」は /account?return=<この箇所>', acctHref === '/account?return=' + encodeURIComponent(PREP), acctHref);
+    await page.click('#cmp-bar [data-act="settings"]');   /* #647：アカウント設定への入口はアイコンのメニューの中 */
     await page.click('#cmp-bar [data-account-badge] a');
     await page.waitForSelector('#acct-in:not([hidden])', { timeout: 15000 }).catch(() => null);
     await page.click('#acct-out-local');

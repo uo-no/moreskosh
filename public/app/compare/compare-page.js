@@ -49,7 +49,7 @@
     { id: 'text', label: '本文' },
     { id: 'da', label: '文の構造で読む' },
     { id: 'role', label: '語の役割で読む' },
-    { id: 'na28', label: '底本の違い（SBLGNT／NA28）' },
+    { id: 'na28', label: '本文の違い（SBLGNT／NA28）' },
     { id: 'dict', label: '辞書（NTSJA）' },
     { id: 'author', label: '著者別の語義分布' },
     { id: 'cooc', label: '語別の共起分布' },
@@ -58,7 +58,7 @@
     { id: 'collected', label: '集めたもの' },
   ];
   const UNIT_LABEL = Object.fromEntries(UNITS.map((u) => [u.id, u.label]));
-  const SEG_LABEL = { text: '本文', da: '文の構造', role: '語の役割', na28: '底本の違い' };   /* #614：読み方の segmented control の短い名前 */
+  const SEG_LABEL = { text: '本文', da: '文の構造', role: '語の役割', na28: '本文の違い' };   /* #614：読み方の segmented control の短い名前（#647：底本の違い→本文の違い。言葉は候補で、本人の確認で決める） */
   const GENRES = [
     { id: 'text', label: '本文', units: ['text', 'da', 'role', 'na28'] },
     { id: 'dict', label: '辞書', units: ['dict'] },
@@ -71,10 +71,12 @@
      分布タブの中のチップ［著者｜共起｜構文｜意味領域］（cfg.insp.dist）で決まる。インスペクタ以外の面は本文ジャンルの単位だけ
      （辞書・分布・集めたものを左の面に置くことはできない。意図した削減）。モバイルは下部ナビのまま（面の見出しはタブとチップ）。 */
   const INSP = 'insp';
-  const DENSITIES = [{ id: 'all', label: '全訳' }, { id: 'one', label: '1訳のみ' }, { id: 'hide', label: '訳文を隠す' }];
+  const DENSITIES = [{ id: 'all', label: '全訳', short: '全訳' }, { id: 'one', label: '1訳のみ', short: '1訳のみ' }, { id: 'hide', label: '訳文を隠す', short: '隠す' }];
   const TEXT_UNITS = GENRES[0].units;   /* text・da・role・na28 */
   const TEXT_FILL = ['text', 'da', 'na28', 'role'];
-  const INSP_TABS = [{ id: 'dict', label: '語' }, { id: 'dist', label: '分布' }, { id: 'collected', label: '集めたもの' }];
+  /* #647：右の面のタブは［語義｜分布］。「集めたもの」の入口は箇所バーの1か所だけにし（モバイルは下部ナビ）、タブには出さない。
+     「語」は左の「語の役割」と名前が重なるため、辞書のタブは中身の名前「語義」にする（言葉は候補で、本人の確認で決める） */
+  const INSP_TABS = [{ id: 'dict', label: '語義' }, { id: 'dist', label: '分布' }];
   const DIST_CHIPS = [{ id: 'author', label: '著者' }, { id: 'cooc', label: '共起' }, { id: 'syntax', label: '構文' }, { id: 'domains', label: '意味領域' }];
   const DIST_UNITS = DIST_CHIPS.map((c) => c.id);
   const INSP_UNITS = ['dict', ...DIST_UNITS, 'collected'];
@@ -98,10 +100,11 @@
   };
   /* #617：レイアウトは名前付きプリセットのドロップダウンで選ぶ。本文面は最大2面・左配置の制約（#615 引き継ぎ）を満たす3つだけを出す。
      3h・L2R1・R2L1・4 の定義は、保存済みの構成を読めるように残す（プリセットには出さない。残すかどうかは本人の確認待ち） */
+  /* #647：名前は何が並ぶかが言葉から分かるものにする（候補。本人の確認で決める）。旧：標準（本文＋道具）／本文ワイド／比較（2面） */
   const PRESETS = [
-    { id: '2h', label: '標準（本文＋道具）' },
-    { id: '1', label: '本文ワイド' },
-    { id: '2c', label: '比較（2面）' },
+    { id: '2h', label: '本文と語義・分布（2面）' },
+    { id: '1', label: '本文だけ（1面）' },
+    { id: '2c', label: '本文を2つ並べる（2面）' },
   ];
   /* 各配置でインスペクタを置く面の番号（右側の面。1面はインスペクタなし＝本文だけ） */
   const INSP_SLOT = { '1': -1, '2h': 1, '3h': 2, 'L2R1': 1, 'R2L1': 1, '4': 1, '2c': -1 };
@@ -116,7 +119,7 @@
     panes: ['text', INSP],
     insp: { tab: 'dict', dist: 'author' },   /* #615：インスペクタのタブと、分布タブのチップ */
     uiv: UI_VERSION,
-    sizes: { '2h': { cols: [0.55, 0.45] } },
+    sizes: {},                /* #647：分割の初期値は同じ幅（50:50）。区切りをドラッグした比率だけを配置ごとに保存する */
     mats: ['greek', 'tr:JA1955', 'tr:WEB'],   /* 本文の材料（#603） */
     density: 'all',           /* #618：訳文の密度（all＝全訳／one＝1訳のみ／hide＝訳文を隠す）。「訳文を選ぶ」の選択（mats）とは独立 */
     textLayout: 'stack',      /* stack＝段組（節ごとに材料の行を縦に）／ columns＝列並び（ギリシャ語と各訳を横の列に。材料がギリシャ語と訳だけのとき） */
@@ -155,15 +158,20 @@
     if (!['stack', 'columns'].includes(out.textLayout)) out.textLayout = 'stack';
     if (!DENSITIES.some((d) => d.id === out.density)) out.density = 'all';
     if (!['all', 'assigned'].includes(out.dictFilter)) out.dictFilter = 'all';
+    /* #647：#646 までの既定値（横2分割の 0.55:0.45）は構成と一緒に保存されていたため、ドラッグした値と区別できない形で残っている。
+       ちょうどこの値のものは旧既定値とみなして捨て、同じ幅で開く（ドラッグで決めた比率はこの値にまずならないので、そのまま使う） */
+    const s2h = out.sizes['2h'];
+    const oldDefault = s2h && Array.isArray(s2h.cols) && s2h.cols.length === 2 && s2h.cols[0] === 0.55 && s2h.cols[1] === 0.45 && !s2h.rows;
+    if (oldDefault) { out.sizes = Object.assign({}, out.sizes); delete out.sizes['2h']; }
     syncLegacy(out);
     /* 移行は一度だけ：読み替えた構成を端末へ書き戻す（アカウントへの送信はしない。次に構成を変えたときに上がる） */
-    if (migrated || resetLayout) { try { localStorage.setItem(STORE_KEY, JSON.stringify(out)); } catch (_) { /* 静寂 */ } }
+    if (migrated || resetLayout || oldDefault) { try { localStorage.setItem(STORE_KEY, JSON.stringify(out)); } catch (_) { /* 静寂 */ } }
     return out;
   }
   function normalizeInsp(x) {
     const o = x && typeof x === 'object' ? x : {};
     return {
-      tab: INSP_TABS.some((t) => t.id === o.tab) ? o.tab : DEFAULT_CONFIG.insp.tab,
+      tab: INSP_TABS.some((t) => t.id === o.tab) || o.tab === 'collected' ? o.tab : DEFAULT_CONFIG.insp.tab,   /* #647：集めたものはタブには無いが、右の面の中身としては残す */
       dist: DIST_UNITS.includes(o.dist) ? o.dist : DEFAULT_CONFIG.insp.dist,
     };
   }
@@ -384,31 +392,37 @@
     const mob = isMobile();
     $('#cmp-bar').innerHTML = `
       <div class="cmp-bar-place">
-        <button type="button" class="cmp-btn cmp-nav" data-act="prev" aria-label="前の範囲${navDest(-1) ? '（' + navDest(-1) + '）' : ''}" title="前の範囲">‹${navDestHtml(-1)}</button>
+        <button type="button" class="cmp-btn cmp-nav" data-act="prev" aria-label="${navTitle(-1)}" title="${navTitle(-1)}">‹</button>
         <select id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（自分の訳文だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select>
         <select id="cmp-ch" aria-label="章">${Array.from({ length: b ? b.chapters : 1 }, (_, i) => `<option value="${i + 1}"${i + 1 === r.ch ? ' selected' : ''}>${i + 1}章</option>`).join('')}</select>
         <select id="cmp-vf" aria-label="開始節">${vOpts(r.from)}</select><span class="cmp-dash">–</span>
         <select id="cmp-vt" aria-label="終了節">${vOpts(r.to)}</select><span class="cmp-unit-s">節</span>
-        <button type="button" class="cmp-btn cmp-nav" data-act="next" aria-label="次の範囲${navDest(1) ? '（' + navDest(1) + '）' : ''}" title="次の範囲">${navDestHtml(1)}›</button>
+        <button type="button" class="cmp-btn cmp-nav" data-act="next" aria-label="${navTitle(1)}" title="${navTitle(1)}">›</button>
       </div>
       <div class="cmp-bar-tools">
         ${S.ot || mob ? '' : collChipHtml()}
-        ${mob ? '' : '<a class="cmp-dash-link" href="/prep/dashboard" title="ダッシュボード（最近見た箇所・集めた箇所・自分の訳文）">FishGate</a>'}
-        <span class="cmp-acct" data-account-badge></span>
-        ${mob || S.ot ? '' : presetHtml()}
-        ${S.ot ? '' : '<button type="button" class="cmp-btn" data-act="settings" aria-haspopup="true" aria-expanded="false">表示</button>'}
+        <button type="button" class="cmp-btn cmp-menu-b" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="メニュー（画面の並び・表示・アカウント）" title="画面の並び・表示・アカウント">${MENU_ICON}</button>
       </div>
-      <div class="cmp-settings" id="cmp-settings" hidden>${settingsHtml()}</div>`;
-    /* アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（端末内→アカウント）だけ */
+      <div class="cmp-settings" id="cmp-settings" role="group" aria-label="メニュー" hidden>${menuHtml()}</div>`;
+    /* アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（端末内→アカウント）だけ。#647 からメニューの中に縦に置く */
     const ab = $('#cmp-bar [data-account-badge]');
-    if (ab && window.AccountBadge) window.AccountBadge.mount(ab, 'prep');
+    if (ab && window.AccountBadge) window.AccountBadge.mount(ab, 'prep', { layout: 'menu' });
+  }
+  /* #647：上部に常に出すのは、箇所指定・集めたもの（件数）・このアイコンだけ。ホーム・画面の並び・表示・アカウント（ログイン状態・保存先・
+     アカウント設定）はアイコンのメニューにまとめる。モバイルのホームは下部ナビにあるので、メニューには出さない */
+  const MENU_ICON = '<svg class="cmp-menu-ico" viewBox="0 0 14 14" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.6"/><path d="M1.8 13c0-3 2.3-4.8 5.2-4.8s5.2 1.8 5.2 4.8z"/></svg>';
+  function menuHtml() {
+    const mob = isMobile();
+    const home = mob ? '' : '<p class="cmp-menu-sec"><a class="cmp-dash-link" href="/prep/dashboard">ホーム（ダッシュボード）</a></p>';
+    const view = S.ot ? '' : `<div class="cmp-menu-sec">${mob ? '' : presetHtml()}<div id="cmp-view">${settingsHtml()}</div></div>`;
+    return `${home}${view}<div class="cmp-menu-sec cmp-acct" data-account-badge></div>`;
   }
   /* #617：配置のプリセット（名前で選ぶ。現在値が選択状態で見える）。プリセット以外の旧配置は「旧配置」として現在値だけ表示する */
   function presetHtml() {
     const known = PRESETS.some((p) => p.id === cfg.layout);
     const opts = PRESETS.map((p) => `<option value="${p.id}"${p.id === cfg.layout ? ' selected' : ''}>${esc(p.label)}</option>`).join('');
-    const legacy = known ? '' : `<option value="" selected disabled>旧配置（${esc(LAYOUTS[cfg.layout].label)}）</option>`;
-    return `<label class="cmp-preset"><span class="cmp-preset-l">配置</span><select id="cmp-preset" aria-label="面の配置（プリセット）">${legacy}${opts}</select></label>`;
+    const legacy = known ? '' : `<option value="" selected disabled>以前の並び（${esc(LAYOUTS[cfg.layout].label)}）</option>`;
+    return `<fieldset class="cmp-preset"><legend>画面の並び</legend><select id="cmp-preset" aria-label="画面の並び">${legacy}${opts}</select></fieldset>`;
   }
   /* ───────── 本文の材料（#603） ───────── */
   /* 今の章で取り込み済みの訳の訳名（比較セットの順、続いてセット外） */
@@ -444,6 +458,12 @@
     else if (cfg.density === 'hide') out = mats.filter((k) => !isTr(k));
     return out.length ? out : [MAT_GREEK];
   }
+  /* #647：訳文の操作（出し方＝全訳／1訳のみ／隠す、並べる訳文を選ぶ、自分の訳文の取り込み）は「訳文」のメニュー1か所にまとめる。
+     ボタンには今の出し方を添える */
+  function tmenuLabelHtml() {
+    const d = DENSITIES.find((x) => x.id === cfg.density) || DENSITIES[0];
+    return `訳文<span class="cmp-tmenu-cur">（${esc(d.short)}）</span><span aria-hidden="true"> ▾</span>`;
+  }
   function densityHtml() {
     return `<div class="cmp-seg cmp-dens" role="group" aria-label="訳文の密度">${DENSITIES.map((d) => `<button type="button" class="cmp-dens-b${d.id === cfg.density ? ' on' : ''}" data-dens="${d.id}" aria-pressed="${d.id === cfg.density}">${esc(d.label)}</button>`).join('')}</div>`;
   }
@@ -466,14 +486,15 @@
     const here = mineChapterLabels();
     const away = cfg.mats.filter(isMineMat).map((k) => k.slice(5)).filter((l) => !here.includes(l));
     return `
-      <fieldset class="cmp-mats"><legend>本文の材料（選んだものを節ごとに並べる）</legend>
+      <fieldset class="cmp-tm-dens"><legend>訳文の出し方</legend>${densityHtml()}</fieldset>
+      <fieldset class="cmp-mats"><legend>並べるもの（選んだものを節ごとに並べる）</legend>
         ${box(MAT_GREEK, 'ギリシャ語')}${box(MAT_WO, '語順')}
         <p class="cmp-mat-g">訳</p>
         ${CD.TRANSLATIONS.map((t) => box('tr:' + t.code, t.label)).join('')}
         <p class="cmp-mat-g">取り込んだ訳</p>
         ${here.map((l) => box('mine:' + l, l)).join('')}${away.map((l) => box('mine:' + l, l, '（この章には未取り込みのため選べません）', true)).join('')}
         ${here.length || away.length ? '' : '<p class="cmp-note">この章に取り込んだ訳はまだありません。</p>'}
-        <p class="cmp-mat-act"><button type="button" class="cmp-btn" data-act="mine-mgr">訳文を取り込む・管理する</button></p>
+        <p class="cmp-mat-act"><button type="button" class="cmp-btn" data-act="mine-mgr">自分の訳文を取り込む・管理する</button></p>
         ${cfg.mats.length > MATS_SOFT_MAX ? `<p class="cmp-note cmp-mat-many" role="status">並列は${MATS_SOFT_MAX}件までが見やすい目安です</p>` : ''}
       </fieldset>`;
   }
@@ -510,7 +531,7 @@
       </fieldset>`;
   }
   function refreshSettings() {
-    const p = $('#cmp-settings');
+    const p = $('#cmp-view');
     if (p) p.innerHTML = settingsHtml();
     refreshTextMenus();
   }
@@ -601,7 +622,7 @@
       ? `<div class="cmp-seg" role="group" aria-label="本文の読み方">${inG.map((u) => `<button type="button" class="cmp-seg-b${u === unit ? ' on' : ''}" data-seg="${u}" aria-pressed="${u === unit}">${esc(SEG_LABEL[u] || UNIT_LABEL[u])}</button>`).join('')}</div>` : '';
     /* 本文ジャンルの面は、単位の select の代わりにメニュー（単位＋本文の材料）を出す（#603 追加仕様） */
     const unitSel = g.id === 'text'
-      ? `${seg}${unit === 'text' ? `${densityHtml()}<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="本文に並べる訳文を選ぶ">訳文を選ぶ<span aria-hidden="true"> ▾</span></button><div class="cmp-tmenu" role="group" aria-label="訳文を選ぶ" hidden>${textMenuHtml(unit, idx)}</div>` : ''}`
+      ? `${seg}${unit === 'text' ? `<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="訳文の出し方・並べる訳文・自分の訳文の取り込み">${tmenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="訳文" hidden>${textMenuHtml(unit, idx)}</div>` : ''}`
       : inspHeadHtml(unit);
     const mob = isMobile();
     /* 左の先頭の本文面は固定（閉じない）。インスペクタを閉じると本文だけの1面になる */
@@ -622,7 +643,7 @@
      押すと直前に閉じた配置（無ければ標準）へ戻る。PC のみ。2面そろっているときは出さない */
   function addPaneHtml(idx) {
     if (isMobile() || S.ot || cfg.panes.length !== 1 || idx !== 0) return '';
-    return '<button type="button" class="cmp-add" data-act="add-pane" title="面を追加（標準：本文＋道具）">＋ 面を追加</button>';
+    return '<button type="button" class="cmp-add" data-act="add-pane" title="面を追加（本文と語義・分布の2面に戻す）">＋ 面を追加</button>';
   }
   function addPane() {
     if (cfg.panes.length !== 1) return;
@@ -653,20 +674,20 @@
      どちらも現在値が常に押下状態で見える */
   function inspHeadHtml(unit) {
     const tab = DIST_UNITS.includes(unit) ? 'dist' : unit;
-    const n = collInRange().length;
-    /* #646：モバイルは下部ナビに「集めたもの」（件数つき）があるので、面の見出しのタブには出さない。
-       「語」の面は［語｜分布］のタブ、「集めたもの」の面は名前だけ */
+    /* #646：モバイルは下部ナビに「集めたもの」（件数つき）があるので、「集めたもの」の面は名前だけ。
+       #647：PC も「集めたもの」の入口は箇所バーの1か所だけ（タブには出さない）。開いている間は面の名前を出し、
+       ［語義｜分布］のタブ（どちらも押されていない状態）で戻れるようにする */
     const mob = isMobile();
     if (mob && tab === 'collected') return '<span class="cmp-pane-t">集めたもの</span>';
-    const tabs = INSP_TABS.filter((t) => !(mob && t.id === 'collected')).map((t) => {
+    const title = tab === 'collected' ? '<span class="cmp-pane-t cmp-insp-t">集めたもの</span>' : '';
+    const tabs = INSP_TABS.map((t) => {
       const on = t.id === tab;
-      const badge = t.id === 'collected' ? `<span class="cmp-itab-n"${n ? '' : ' hidden'} aria-label="${n}件">${n}</span>` : '';
-      return `<button type="button" role="tab" class="cmp-itab${on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${on}">${esc(t.label)}${badge}</button>`;
+      return `<button type="button" role="tab" class="cmp-itab${on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${on}">${esc(t.label)}</button>`;
     }).join('');
     const chips = tab === 'dist'
       ? `<div class="cmp-ichips" role="group" aria-label="分布の種類">${DIST_CHIPS.map((c) => `<button type="button" class="cmp-ichip${c.id === unit ? ' on' : ''}" data-idist="${c.id}" aria-pressed="${c.id === unit}" title="${esc(UNIT_LABEL[c.id])}">${esc(c.label)}</button>`).join('')}</div>`
       : '';
-    return `<div class="cmp-itabs" role="tablist" aria-label="インスペクタ">${tabs}</div>${chips}`;
+    return `${title}<div class="cmp-itabs" role="tablist" aria-label="語義・分布">${tabs}</div>${chips}`;
   }
   /* インスペクタのタブ・チップを替える。PC はインスペクタの中身（cfg.insp）だけを替え、面の並びは変えない。モバイルはその面の単位を替える */
   function setInspView(idx, { tab, dist }) {
@@ -685,6 +706,7 @@
     if (!old) { renderBar(); renderLayout(); return; }
     const pane = buildPane(visibleUnits()[i], old.dataset.area, i, S.gen);
     old.replaceWith(pane);
+    syncCollChip();
   }
 
   /* ───────── 表示単位の描画 ───────── */
@@ -840,8 +862,7 @@
     _dictCards.clear();
     for (const c of cards) _dictCards.set(c.vid, c);
     const nAssigned = cards.filter((c) => c.kind === 'sense').length;
-    const bk = bookList().find((b) => b.key === S.ref.book);
-    let h = `<div class="cmp-dict-h"><span class="cmp-dict-ref">${esc(bk ? bk.name : S.ref.book)} ${S.ref.ch}:${v}</span><span class="cmp-dict-n">${cards.length}語（語義の割り当て ${nAssigned}）</span>
+    let h = `<div class="cmp-dict-h"><span class="cmp-dict-ref">${v}節</span><span class="cmp-dict-n">${cards.length}語（語義の割り当て ${nAssigned}）</span>
       <span class="cmp-dict-f" role="group" aria-label="辞書に出す語"><button type="button" data-df="all" class="${cfg.dictFilter === 'all' ? 'on' : ''}" aria-pressed="${cfg.dictFilter === 'all'}">全トークン</button><button type="button" data-df="assigned" class="${cfg.dictFilter === 'assigned' ? 'on' : ''}" aria-pressed="${cfg.dictFilter === 'assigned'}">割り当て済みだけ</button></span></div><ol class="cmp-cards">`;
     for (const c of shown) h += cardHtml(c);
     h += '</ol>';
@@ -868,9 +889,8 @@
       .filter((c) => c.kind === 'sense'))
       .map((c) => Object.assign(c, { dist: CD.senseByAuthor(data, c.sense.strong, c.sense.id) }))
       .filter((c) => c.dist);
-    const bk = bookList().find((b) => b.key === S.ref.book);
     const n = (x) => Number(x).toLocaleString('ja-JP');
-    let h = `<div class="cmp-dict-h cmp-author-h"><span class="cmp-dict-ref">著者：${esc(author.label)}</span><span class="cmp-dict-n">総用例 ${n(sum.total)}・見出し語 ${n(sum.lemmas)}</span><span class="cmp-dict-n">${esc(bk ? bk.name : S.ref.book)} ${S.ref.ch}:${v}（語義の割り当て ${cards.length}）</span></div>`;
+    let h = `<div class="cmp-dict-h cmp-author-h"><span class="cmp-dict-ref">著者：${esc(author.label)}</span><span class="cmp-dict-n">総用例 ${n(sum.total)}・見出し語 ${n(sum.lemmas)}</span><span class="cmp-dict-n">${v}節（語義の割り当て ${cards.length}）</span></div>`;
     if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>'; return; }
     h += '<ol class="cmp-acards">';
     for (const c of cards) {
@@ -905,9 +925,8 @@
         const content = !!t && COOC_CLASSES.has(t.class);
         return Object.assign(c, { content, cooc: content ? CD.coocFor(data, c.strong, { limit: COOC_TOP, indexMap: _indexMap, alias, lang }) : null });
       });
-    const bk = bookList().find((b) => b.key === S.ref.book);
     const n = (x) => Number(x).toLocaleString('ja-JP');
-    let h = `<div class="cmp-dict-h cmp-cooc-h"><span class="cmp-dict-ref">${esc(bk ? bk.name : S.ref.book)} ${S.ref.ch}:${v}</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（総用例は語ごとに表示）</span><span class="cmp-dict-n">単位：文（編集句読点 . · ; で区切る）・上位${COOC_TOP}件</span></div>`;
+    let h = `<div class="cmp-dict-h cmp-cooc-h"><span class="cmp-dict-ref">${v}節</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（総用例は語ごとに表示）</span><span class="cmp-dict-n">単位：文（編集句読点 . · ; で区切る）・上位${COOC_TOP}件</span></div>`;
     if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>'; return; }
     h += '<ol class="cmp-acards">';
     for (const c of cards) {
@@ -949,9 +968,8 @@
     const cards = CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
       .filter((c) => c.kind === 'sense')
       .map((c) => Object.assign(c, { tok: S.byVid.get(c.vid) || null, syn: CD.syntaxFor(data, c.strong) }));
-    const bk = bookList().find((b) => b.key === S.ref.book);
     const n = (x) => Number(x).toLocaleString('ja-JP');
-    let h = `<div class="cmp-dict-h cmp-syn-h"><span class="cmp-dict-ref">${esc(bk ? bk.name : S.ref.book)} ${S.ref.ch}:${v}</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（総用例は語ごとに表示）</span><span class="cmp-dict-n">確定＝本文データの値を数えたもの／構文候補＝ルール判定の候補</span></div>`;
+    let h = `<div class="cmp-dict-h cmp-syn-h"><span class="cmp-dict-ref">${v}節</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（総用例は語ごとに表示）</span><span class="cmp-dict-n">確定＝本文データの値を数えたもの／構文候補＝ルール判定の候補</span></div>`;
     if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>'; return; }
     /* 横棒の行。rows＝[{ label, count, key? }]、d＝割合の母数（0 なら割合を出さない） */
     const distHtml = (rows, d, { cand = false, gk = false, aria = '' } = {}) => {
@@ -1029,9 +1047,8 @@
     const cards = CD.expandCandidates(CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
       .filter((c) => c.kind === 'sense'))
       .map((c) => { const sid = `${c.sense.strong}:${c.sense.id}`; return Object.assign(c, { sid, dom: CD.domainFor(data, sid) }); });
-    const bk = bookList().find((b) => b.key === S.ref.book);
     const n = (x) => Number(x).toLocaleString('ja-JP');
-    let h = `<div class="cmp-dict-h cmp-dom-h"><span class="cmp-dict-ref">${esc(bk ? bk.name : S.ref.book)} ${S.ref.ch}:${v}</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（意味領域あり ${cards.filter((c) => c.dom).length}）</span></div>`;
+    let h = `<div class="cmp-dict-h cmp-dom-h"><span class="cmp-dict-ref">${v}節</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（意味領域あり ${cards.filter((c) => c.dom).length}）</span></div>`;
     if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>' + domCreditHtml(); return; }
     h += '<ol class="cmp-acards">';
     for (const c of cards) {
@@ -1901,10 +1918,6 @@
   const collKey = () => (S.ref ? `${S.ref.book}.${S.ref.ch}` : null);
   const collReady = () => COLL.state === 'ready' && COLL.key === collKey();
   const collInRange = () => (collReady() ? CD.collectedForRange(COLL.items, S.ref) : []);
-  function collPlaceText() {
-    const bk = bookList().find((b) => b.key === S.ref.book);
-    return `${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
-  }
   async function loadCollected(force) {
     const A1 = acct();
     const key = collKey();
@@ -1926,7 +1939,12 @@
   /* 箇所バーの「集めたもの（件数）」。押すと「集めたもの」の面を出す */
   function collChipHtml() {
     const n = collInRange().length;
-    return `<button type="button" class="cmp-btn cmp-coll-chip${n ? ' is-has' : ''}" data-act="collected" title="この箇所で集めたもの（語カード・メモ・自分の訳文）を、右のインスペクタの「集めたもの」タブに出します">集めたもの${n ? `<span class="cmp-coll-n" aria-label="${n}件">${n}</span>` : ''}</button>`;
+    const open = inspIdx() >= 0 && cfg.insp.tab === 'collected';   /* #647：右の面に出しているあいだは押下状態 */
+    return `<button type="button" class="cmp-btn cmp-coll-chip${n ? ' is-has' : ''}${open ? ' on' : ''}" data-act="collected" aria-pressed="${open}" title="この箇所で集めたもの（語カード・メモ・自分の訳文）を右の面に出します">集めたもの${n ? `<span class="cmp-coll-n" aria-label="${n}件">${n}</span>` : ''}</button>`;
+  }
+  function syncCollChip() {
+    const chip = $('#cmp-bar .cmp-coll-chip');
+    if (chip) chip.outerHTML = collChipHtml();
   }
   /* 辞書のカードの「集める」ボタン（語の無いカードには出さない） */
   function collBtnHtml(c) {
@@ -1937,8 +1955,7 @@
   }
   /* 読み込み・追加・削除のあとで、バーの件数・カードのボタン・「集めたもの」の面を今の状態にそろえる */
   function collRefresh(msg) {
-    const chip = $('#cmp-bar .cmp-coll-chip');
-    if (chip) chip.outerHTML = collChipHtml();
+    syncCollChip();
     if (isMobile() && !gated && S.ref) renderMobileNav();   /* #646：下部ナビの「集めたもの」の件数 */
     main.querySelectorAll('.cmp-coll-add[data-vid]').forEach((b) => {
       const c = _dictCards.get(b.dataset.vid);
@@ -1946,9 +1963,6 @@
       if (h) b.outerHTML = h; else b.remove();
     });
     main.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-body').forEach((body) => renderCollected(body, S.gen, msg));
-    /* #615：インスペクタの「集めたもの」タブの件数 */
-    const n = collInRange().length;
-    main.querySelectorAll('.cmp-itab-n').forEach((b) => { b.textContent = String(n); b.hidden = !n; b.setAttribute('aria-label', `${n}件`); });
     if (S.span) renderSpan();
   }
   /* 「集めたもの」の面を出す（もう出ていればそこへ移るだけ） */
@@ -1994,7 +2008,7 @@
       return `<span class="cmp-badge">語義 ${esc(ids[0])}</span>${l ? `<b class="cmp-sense-l">${esc(l)}</b>` : ''}`;
     };
     const vtext = (x) => esc(CD.collectedVerseText(x));
-    let h = `<p class="cmp-coll-lead">${esc(collPlaceText())} で集めたもの（${items.length}件）</p>`;
+    let h = `<p class="cmp-coll-lead">この箇所で集めたもの（${items.length}件）</p>`;   /* #647：箇所名は画面の題だけに出す */
     if (msg) h += `<p class="cmp-mine-msg cmp-coll-msg" role="status">${esc(msg)}</p>`;
     else h += '<p class="cmp-mine-msg cmp-coll-msg" role="status" hidden></p>';
     if (!items.length) h += '<p class="cmp-empty">この箇所で集めたものは、まだありません。辞書の語の「集める」や、下の欄から加えられます。</p>';
@@ -2367,7 +2381,7 @@
   function openMineMgr() {
     S.mineMgr = true;
     const hint = $('#cmp-hint');
-    if (hint) hint.hidden = true;   /* 取り込みへの案内は役目を終える */
+    if (hint && !hint.hidden) { hint.hidden = true; try { localStorage.setItem(HINT_DONE_KEY, '1'); } catch (_) { /* 静寂 */ } }   /* 取り込みへの案内は役目を終える（#647：再表示しない） */
     closeTextMenus();
     const p = $('#cmp-settings');
     if (p && !p.hidden) { p.hidden = true; const b = bar.querySelector('[data-act="settings"]'); if (b) b.setAttribute('aria-expanded', 'false'); }
@@ -2397,6 +2411,7 @@
     if (!DENSITIES.some((d) => d.id === id) || id === cfg.density) return;
     setConfig({ density: id }, { rerender: 'text' });
     document.querySelectorAll('.cmp-dens .cmp-dens-b').forEach((b) => { const on = b.dataset.dens === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    document.querySelectorAll('.cmp-tmenu-b').forEach((b) => { b.innerHTML = tmenuLabelHtml(); });
   }
   function setLayout(lid) {
     if (!LAYOUTS[lid]) return;
@@ -2465,7 +2480,8 @@
     if (n.fromEnd) return `${nm} ${n.ch}章の終わり`;
     return `${nm} ${n.ch}:${n.from}${n.to !== n.from ? '–' + n.to : ''}`;
   }
-  const navDestHtml = (dir) => { const t = navDest(dir); return t ? `<span class="cmp-nav-d">${esc(t)}</span>` : ''; };
+  /* #647：箇所名は画面の題（箇所指定）の1か所だけに出す。前／次の行き先は、ボタンの文字にせず、名前（読み上げ）と吹き出しに入れる */
+  const navTitle = (dir) => { const t = navDest(dir); return esc((dir < 0 ? '前の範囲' : '次の範囲') + (t ? '（' + t + '）' : '')); };
   async function shift(dir) {
     const bk = bookList().find((b) => b.key === S.ref.book);
     const last = S.chapterVerses[S.chapterVerses.length - 1];
@@ -2821,22 +2837,24 @@
     }, () => showLoginGate({ err: true, text: 'ログインの状態を確かめられませんでした。時間をおいて開き直してください。' }));
   }
 
-  /* 受け取りの案内：?ref= で開き、「自分の訳文」がまだ見えていない時だけ、貼り付け先への導線を一度だけ静かに示す。
-     ref の意味（箇所）は変えない。訳文の取得はしない（貼るのは利用者自身） */
+  /* 受け取りの案内：箇所を開いた時、「自分の訳文」がまだ見えていない時だけ、貼り付け先への導線を静かに示す。
+     ref の意味（箇所）は変えない。訳文の取得はしない（貼るのは利用者自身）。
+     #647：箇所名は画面の題（箇所指定）にあるので、案内では繰り返さない。閉じるか「取り込みの画面を開く」を押したら、この端末では再表示しない。
+     閉じる操作は面の「×」と同じ形にそろえる */
+  const HINT_DONE_KEY = 'prep_hint_mine_done_v1';
+  function hintDone() { try { return localStorage.getItem(HINT_DONE_KEY) === '1'; } catch (_) { return false; } }
   function showArrivalHint(hasRef) {
     const el = $('#cmp-hint');
-    if (!el || !hasRef || !S.ref || S.ot || cfg.mats.some(isMineMat)) return;
-    const bk = bookList().find((b) => b.key === S.ref.book);
-    const sp = S.span;   /* 章またぎで開いたときは、URL の範囲（1:1–2:3）で示す（#643） */
-    const place = sp ? `${bk ? bk.name : sp.book} ${sp.ch}:${sp.from}–${sp.ch2}:${sp.to2}` : `${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
-    el.innerHTML = `<span>${esc(place)} を開きました。自分の訳文をここに貼るには、</span>`
+    if (!el || !hasRef || !S.ref || S.ot || cfg.mats.some(isMineMat) || hintDone()) return;
+    el.innerHTML = '<span>自分の訳文を並べて見比べるには、</span>'
       + '<button type="button" class="cmp-btn" data-hint="mine">取り込みの画面を開く</button>'
-      + '<button type="button" class="cmp-btn cmp-hint-x" data-hint="close" aria-label="案内を閉じる">閉じる</button>';
+      + '<button type="button" class="cmp-x cmp-hint-x" data-hint="close" aria-label="案内を閉じる（次からは出しません）" title="閉じる（次からは出しません）">×</button>';
     el.hidden = false;
     el.onclick = (e) => {
       const b = e.target.closest('[data-hint]');
       if (!b) return;
       el.hidden = true;
+      try { localStorage.setItem(HINT_DONE_KEY, '1'); } catch (_) { /* 保存できない環境では次回も出る（静寂） */ }
       if (b.dataset.hint === 'mine') openMineMgr();
     };
   }
