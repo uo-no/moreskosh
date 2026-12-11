@@ -210,13 +210,13 @@
     if ($('dsh-nav')) $('dsh-nav').innerHTML = '';
     if ($('dsh-acct')) $('dsh-acct').hidden = true;
     if (notice) $('dsh-gate-text').textContent = notice;
-    document.title = 'FishGate ― 説教の備え：ログイン';
+    document.title = 'FishGate：ログイン';
   }
   async function showDashboard() {
     $('dsh-loading').hidden = true;
     $('dsh-gate').hidden = true;
     $('dsh-in').hidden = false;
-    document.title = 'FishGate ― 説教の備え：ダッシュボード';
+    document.title = 'FishGate：ダッシュボード';
     setupOpen();
     setupAccountMenu();
     renderNav();
