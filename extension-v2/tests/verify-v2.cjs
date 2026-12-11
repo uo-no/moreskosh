@@ -110,7 +110,7 @@ function morphCopyCheck() {
   await ctx.route('https://prs.app/**', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fixHtml('prs') }));
   await ctx.route('https://www.bible.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fixHtml('yv') }));
   await ctx.route('https://www.biblegateway.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fixHtml('bg') }));
-  await ctx.route('https://moreskosh.pages.dev/**', async (r) => {
+  await ctx.route(/^https:\/\/moreskosh\.(com|pages\.dev)\/.*/, async (r) => {
     const u = new URL(r.request().url());
     reqs.push(`${r.request().method()} ${u.pathname}`);
     const m = u.pathname.match(/^\/bible_data\/nt\/([0-9A-Z]{3})\/(\d+)\.json$/);
@@ -323,16 +323,16 @@ function morphCopyCheck() {
 
   /* 9. 通信と権限 */
   const manifest = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8'));
-  check('manifest：V3、権限は storage と identity・identity.email（#564 の有効化の判定）だけ、host_permissions は moreskosh.pages.dev だけ',
-    manifest.manifest_version === 3 && JSON.stringify(manifest.permissions) === '["storage","identity","identity.email"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]', '');
+  check('manifest：V3、権限は storage と identity・identity.email（#564 の有効化の判定）だけ、host_permissions は moreskosh.com と moreskosh.pages.dev（旧）だけ',
+    manifest.manifest_version === 3 && JSON.stringify(manifest.permissions) === '["storage","identity","identity.email"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.com/*","https://moreskosh.pages.dev/*"]', '');
   const ext = [...new Set(external)];
-  check('外部への通信は moreskosh.pages.dev の bible_data/nt（章）と assets/data/igsd（辞書・#571）への GET だけ', ext.length > 0 && ext.every((u) => /^GET https:\/\/moreskosh\.pages\.dev\/(bible_data\/nt\/[0-9A-Z]{3}\/\d+\.json|assets\/data\/igsd\/(strong-alias\.json|lemmas\/G\d+[a-z]?\.json))$/.test(u)), ext.join(' '));
+  check('外部への通信は moreskosh.pages.dev の bible_data/nt（章）と assets/data/igsd（辞書・#571）への GET だけ', ext.length > 0 && ext.every((u) => /^GET https:\/\/moreskosh\.com\/(bible_data\/nt\/[0-9A-Z]{3}\/\d+\.json|assets\/data\/igsd\/(strong-alias\.json|lemmas\/G\d+[a-z]?\.json))$/.test(u)), ext.join(' '));
   check('ページ側にエラーなし', !errors.length, errors.join(' | '));
 
 
   /* 10（#566）. 「/prep で開く」・出典・配布向けの文面・訳文を読み取らないこと */
   const footer = await page.evaluate(() => { const r = document.querySelector('#gva2-root').shadowRoot; const a = r.querySelector('.open-prep'); return { href: a.getAttribute('href'), target: a.target, rel: a.rel, text: a.textContent, credit: r.querySelector('.credit').textContent, inPanel: !!a.closest('.panel') }; });
-  check('パネルに「/prep で開く」のリンクボタンがあり、表示中の箇所（ルカ 2:1）の /prep/compare?ref=LUK.2.1 を新しいタブ（noopener）で開く設定', footer.text === '/prep で開く' && footer.href === 'https://moreskosh.pages.dev/prep/compare?ref=LUK.2.1' && footer.target === '_blank' && /noopener/.test(footer.rel) && footer.inPanel, JSON.stringify(footer));
+  check('パネルに「/prep で開く」のリンクボタンがあり、表示中の箇所（ルカ 2:1）の /prep/compare?ref=LUK.2.1 を新しいタブ（noopener）で開く設定', footer.text === '/prep で開く' && footer.href === 'https://moreskosh.com/prep/compare?ref=LUK.2.1' && footer.target === '_blank' && /noopener/.test(footer.rel) && footer.inPanel, JSON.stringify(footer));
   await page.locator(`${P} [data-act="next"]`).click(); await waitTitle('ルカ 2:2');
   await page.locator(`${P} [data-act="next"]`).click(); await waitTitle('ルカ 2:3');
   const href3 = await page.locator(`${P} .open-prep`).getAttribute('href');
@@ -340,7 +340,7 @@ function morphCopyCheck() {
   const [opened] = await Promise.all([ctx.waitForEvent('page', { timeout: 15000 }), page.locator(`${P} .open-prep`).click()]);
   await opened.waitForLoadState('domcontentloaded');
   const openedUrl = opened.url();
-  check('箇所を動かすとリンクも追従し、押すと新しいタブでそのURL（ルカ 2:3）が開く。元のタブはそのまま', href3 === 'https://moreskosh.pages.dev/prep/compare?ref=LUK.2.3' && openedUrl === href3 && !pagesBefore.has(opened) && page.url().startsWith('https://prs.app/'), `${href3} → ${openedUrl}`);
+  check('箇所を動かすとリンクも追従し、押すと新しいタブでそのURL（ルカ 2:3）が開く。元のタブはそのまま', href3 === 'https://moreskosh.com/prep/compare?ref=LUK.2.3' && openedUrl === href3 && !pagesBefore.has(opened) && page.url().startsWith('https://prs.app/'), `${href3} → ${openedUrl}`);
   await opened.close();
   check('出典がパネルの末尾に出る（SBLGNT／MACULA Greek・© Biblica, Inc.・CC BY 4.0・docs/DATA_LICENSE.md）', ['SBL Greek New Testament (SBLGNT)', 'MACULA Greek Linguistic Datasets', '© Biblica, Inc.', 'docs/DATA_LICENSE.md'].every((k) => footer.credit.includes(k)) && (footer.credit.match(/CC BY 4\.0/g) || []).length === 2, footer.credit);
   const readme = fs.readFileSync(path.join(EXT, 'README.md'), 'utf8');
@@ -348,8 +348,8 @@ function morphCopyCheck() {
     ['SBL Greek New Testament (SBLGNT)、CC BY 4.0', 'MACULA Greek Linguistic Datasets（© Biblica, Inc.）、CC BY 4.0', 'docs/DATA_LICENSE.md', '利用者のデータの収集・送信はしません', '公開データ', '訳文を読み取ることはしません'].every((k) => readme.includes(k)), '');
   check('manifest：配布向けの名前・説明（日本語、45字・132字以内、訳文を読み取らない旨）、権限は最小のまま、content_scripts は対象3サイト＋moreskosh（＋#565 の橋渡しはプレビューの /prep だけ）',
     /[ぁ-んァ-ン一-龥]/.test(manifest.name) && manifest.name.length <= 45 && manifest.description.length <= 132 && manifest.description.includes('収集・送信しません')
-    && JSON.stringify(manifest.permissions) === '["storage","identity","identity.email"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]'
-    && JSON.stringify(manifest.content_scripts.map((c) => c.matches)) === '[["*://prs.app/*","*://*.prs.app/*","*://*.bible.com/*","*://*.biblegateway.com/*","https://moreskosh.pages.dev/*"],["https://*.moreskosh.pages.dev/prep/*"]]'
+    && JSON.stringify(manifest.permissions) === '["storage","identity","identity.email"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.com/*","https://moreskosh.pages.dev/*"]'
+    && JSON.stringify(manifest.content_scripts.map((c) => c.matches)) === '[["*://prs.app/*","*://*.prs.app/*","*://*.bible.com/*","*://*.biblegateway.com/*","https://moreskosh.com/*","https://moreskosh.pages.dev/*"],["https://*.moreskosh.pages.dev/prep/*"]]'
     && JSON.stringify(manifest.content_scripts[1].exclude_matches) === '["https://moreskosh.pages.dev/*"]' && manifest.content_scripts[1].js.join() === 'books.js,importer.js,transfer.js,store.js,bridge.js'
     && !manifest.background.persistent && !manifest.web_accessible_resources, `${manifest.name}（${manifest.name.length}字）／説明 ${manifest.description.length}字`);
   const png = (f) => { const b = fs.readFileSync(path.join(EXT, 'icons', f)); return b.slice(1, 4).toString() === 'PNG' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
@@ -522,7 +522,7 @@ function morphCopyCheck() {
     check('パネルを開くと、まず選択画面が出る（読む画面の本文は隠れている）。箇所はページの URL から自動で入り（ルカ 2:1）、箇所の選択も出ている', h1.ref === 'ルカ 2:1' && h1.title === 'ルカ 2:1' && h1.pick && (await vis(yv, '.hub')) && !(await vis(yv, '.bd')), JSON.stringify(h1));
     check('bible.com の選択画面に、行き先が4つ（単独表示・1節で比較・章を並べて比較・/prep で開く）', JSON.stringify(h1.buttons) === JSON.stringify(['単独表示', '1節で比較', '章を並べて比較', '/prep で開く']), JSON.stringify(h1.buttons));
     const l1 = await hrefs(yv);
-    check('1節で比較／章を並べて比較／/prep のリンクの URL（bible.com の実物で確認した形）', l1.verse === BCV && l1.par === BCP && l1.prep === 'https://moreskosh.pages.dev/prep/compare?ref=LUK.2.1', JSON.stringify(l1));
+    check('1節で比較／章を並べて比較／/prep のリンクの URL（bible.com の実物で確認した形）', l1.verse === BCV && l1.par === BCP && l1.prep === 'https://moreskosh.com/prep/compare?ref=LUK.2.1', JSON.stringify(l1));
     const tgt = await yv.evaluate(() => [...document.querySelector('#gva2-root').shadowRoot.querySelectorAll('.hub [data-link]')].map((a) => a.target + ':' + a.rel));
     check('（#582）「1節で比較」「章を並べて比較」のリンクは新しいタブを指定しない（target なし）。「/prep で開く」だけが従来どおり新しいタブ（noopener）', tgt.length === 3 && tgt.filter((t) => t.startsWith('_blank:')).length === 1 && tgt.filter((t) => t.startsWith('_blank:'))[0].includes('noopener'), tgt.join(' '));
     const ctSrc582 = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
@@ -829,7 +829,7 @@ function morphCopyCheck() {
       check('（#583）ON の追随で、ページ側にエラーなし', ![origin, tYv, tBg, tNew].some((p) => p.errs.length), [origin, tYv, tBg, tNew].map((p) => p.errs.join(' | ')).join(' / '));
       await tNew.close();
       await sw.evaluate(async () => { const u = (await chrome.storage.sync.get('gva2_ui')).gva2_ui || {}; await chrome.storage.sync.set({ gva2_ui: { ...u, align: false } }); });
-      const permsSame = JSON.stringify(manifest.permissions) === '["storage","identity","identity.email"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.pages.dev/*"]' && !manifest.permissions.includes('tabs');
+      const permsSame = JSON.stringify(manifest.permissions) === '["storage","identity","identity.email"]' && JSON.stringify(manifest.host_permissions) === '["https://moreskosh.com/*","https://moreskosh.pages.dev/*"]' && !manifest.permissions.includes('tabs');
       const ctSrc = fs.readFileSync(path.join(EXT, 'content.js'), 'utf8');
       check('タブを揃えるための権限は増やしていない（tabs なし・host は moreskosh だけ）。移動は location.assign による URL の書き換えだけで、クリック・スクロールの模倣は使わない', permsSame && /location\.assign\(url\)/.test(ctSrc) && !/dispatchEvent|scrollIntoView|elementFromPoint/.test(ctSrc.replace(/\/\/.*$/gm, '')) && (ctSrc.match(/\.click\(\)/g) || []).length === 3 && (ctSrc.match(/\ba\.click\(\)/g) || []).length === 2 && /querySelector\("\.xfer-file"\)\.click\(\)/.test(ctSrc) /* メモ一覧と訳文（#565）の書き出しの a.click()、読み込みのファイル選択（パネル内の input）だけ */, '');
       check('複数タブの確認でページ側にエラーなし', ![origin, tYv, tBg, tVer, tMk].some((p) => p.errs.length), '');
@@ -1142,7 +1142,7 @@ function morphCopyCheck() {
       await ip.waitForFunction(() => !!document.querySelector('#gva2-root').shadowRoot.querySelector('[data-act="imp-send"]'), null, { timeout: 5000 });
       const [prepTab] = await Promise.all([ctx.waitForEvent('page', { timeout: 10000 }).catch(() => null), ip.locator(`${R2} [data-act="imp-send"]`).click()]);
       const clip = await ip.evaluate(() => navigator.clipboard.readText().catch(() => null));
-      check('（#564）「/prep へ送る」は残っている：送る文（#559 と同じ）をクリップボードに入れ、/prep/compare?ref=LUK.2.1-5 を新しいタブで開く', !!prepTab && prepTab.url() === 'https://moreskosh.pages.dev/prep/compare?ref=LUK.2.1-5' && clip === v1Text.prs['1-5'], `${prepTab && prepTab.url()} ${clip === v1Text.prs['1-5']}`);
+      check('（#564）「/prep へ送る」は残っている：送る文（#559 と同じ）をクリップボードに入れ、/prep/compare?ref=LUK.2.1-5 を新しいタブで開く', !!prepTab && prepTab.url() === 'https://moreskosh.com/prep/compare?ref=LUK.2.1-5' && clip === v1Text.prs['1-5'], `${prepTab && prepTab.url()} ${clip === v1Text.prs['1-5']}`);
       if (prepTab) await prepTab.close();
       check('（#564）確認でページ側にエラーなし', !ip.errs.length, ip.errs.join(' | '));
       await ip.close();

@@ -23,11 +23,11 @@
 - **メモ**：表示中の節のメモを書ける欄（節を動かすとその節のメモに替わる。メモのある節には ✎ の目印）。保存先は `chrome.storage.sync` で、1件＝1項目（項目名は `gva2m|` ＋キー。1項目の上限約8KBに収まる単位）、キーは「箇所｜表示方法｜訳の組」（例 `LUK.2.7|gloss|yv:1819`）、値は本人の文章だけ。表示方法は対応表示（gloss）かギリシャ語のみ（greek）、訳の組は閲覧中サイトの URL から読む（bible.com の版 ID、PRS・BibleGateway の版コード。URL に無ければ「-」）。別の組み合わせのメモは、同じ節の「別のメモ」から開ける。「一覧をコピー」「一覧を保存」で全メモをテキストに書き出せる（読み込みは未実装）。
 - **同期の容量**（#569）：`chrome.storage.sync` は全体約100KB・1項目約8KB・512項目が上限。使用量が約80%を超える、または同期に載らないメモがあるときは、メモ欄の下に使用量と「この端末だけにあるメモ」の件数を出す。上限を超える保存は、同期せずこの端末（`gva2_memo`）に残し、「同期せず、この端末だけに保存しました」と表示する（黙って捨てない）。拡張の更新・起動時に、以前の `chrome.storage.local` のメモ・設定を載る分だけ sync へ移す（載らない分は local に残る。何度走っても同じ結果）
 - **訳文の取り込みと比較**（#564。**本人のアカウントでだけ有効**。下の「取り込みの有効化」を参照）：対応サイト（PRS・YouVersion・BibleGateway）の単独表示で、ヘッダーの「⇩」から取り込み欄を開く。節チップで範囲を選び（1回目＝開始、2回目＝終了）、「この範囲を取り込む」で表示中の章のその範囲だけを読み取り、プレビューを出す（取れなかった節は明示、1節も取れなければ止める）。抽出の規則は #559（私用版 v1）と同じ（`importer.js` の「v1 から移植」の区間は v1 の `extension/content.js` をそのまま写したもの）。訳名は出典ラベル行（1行目）から自動で入る（/prep の `mineDetectLabel` と同じ規則。訳名欄を触った後は上書きしない。ラベル行は本文に入れない）。「保存する」で `chrome.storage.local` の `gva2_texts` に、/prep の `compare_texts_v2` と同じ形（`{ "LUK.2": { entries: [{ label, verses: { 節: 本文 } }], set: [訳名…] } }`）で保存する（同期しない）。比較セットは章ごとに、各訳の「取り込み済み（n節）／まだ」、↑で並べ替え、セットから外す／加える、削除、まだ取り込んでいない訳名を予定として加える、ができる。比較表示には、比較セットの順に訳の行を積み、無い節は「（未入力）」。節番号を押すと、その節のブロック全体がハイライトされる。「/prep へ送る」（クリップボードに入れて /prep を開く。#559 と同じ）も残してある
-- **/prep への受け渡し**（#565）：同じ端末の moreskosh の /prep 比較画面で「拡張から受け取る」を押すと、その章の保存分（訳）と観察メモを /prep に渡す。応じるのは moreskosh.pages.dev（とそのプレビュー `*.moreskosh.pages.dev`）の `/prep` 以下のページが合図を送ったときだけで、同じウィンドウ・同じオリジンからの合図にだけ、そのオリジン宛てに返す（`bridge.js`）。他のサイト・他のオリジンには渡さない
+- **/prep への受け渡し**（#565）：同じ端末の moreskosh の /prep 比較画面で「拡張から受け取る」を押すと、その章の保存分（訳）と観察メモを /prep に渡す。応じるのは moreskosh.com・moreskosh.pages.dev（とそのプレビュー `*.moreskosh.pages.dev`）の `/prep` 以下のページが合図を送ったときだけで、同じウィンドウ・同じオリジンからの合図にだけ、そのオリジン宛てに返す（`bridge.js`）。他のサイト・他のオリジンには渡さない
 - **訳文の書き出し・読み込み**（#565。本人のアカウントでだけ）：選択画面の「訳文の書き出し・読み込み」で、保存分（この章／全部）を JSON ファイルに書き出せる。別の端末では、そのファイルをファイル選択か貼り付けで読み込む。形式が違えば何も取り込まない。同じ章に同じ訳名で本文の違う訳があれば、本人が「上書きする」（読み込んだ節で上書き、読み込みに無い節は残す）／「別名で加える」（訳名（読み込み））／「やめる」を選ぶ。ファイルの形：`{ "format": "moreskosh-texts", "version": 1, "exported", "scope", "texts": { "LUK.2": { entries, set } } }`
-- **/prep で開く**：パネル下のボタンで、表示中の箇所の moreskosh 比較画面（`https://moreskosh.pages.dev/prep/compare?ref=LUK.2.1` の形）を新しいタブで開く
+- **/prep で開く**：パネル下のボタンで、表示中の箇所の moreskosh 比較画面（`https://moreskosh.com/prep/compare?ref=LUK.2.1` の形）を新しいタブで開く
 
-対応は新約のみ。対応サイトは prs.app、bible.com、biblegateway.com、moreskosh.pages.dev。
+対応は新約のみ。対応サイトは prs.app、bible.com、biblegateway.com、moreskosh.com（と旧ホスト moreskosh.pages.dev）。
 
 ## できないこと
 
@@ -37,7 +37,7 @@
 ## プライバシー
 
 - 利用者のデータの収集・送信はしません。
-- ネットワークに出るのは、moreskosh の公開データを取得する GET だけです：章の本文（`https://moreskosh.pages.dev/bible_data/nt/<書>/<章>.json`）と、語の詳細で「詳しく」を押したときの辞書（`https://moreskosh.pages.dev/assets/data/igsd/lemmas/G<番号>.json`、別名の番号を直す `igsd/strong-alias.json`）。閲覧中のページの内容・URL・利用状況は送りません。
+- ネットワークに出るのは、moreskosh の公開データを取得する GET だけです：章の本文（`https://moreskosh.com/bible_data/nt/<書>/<章>.json`）と、語の詳細で「詳しく」を押したときの辞書（`https://moreskosh.com/assets/data/igsd/lemmas/G<番号>.json`、別名の番号を直す `igsd/strong-alias.json`）。閲覧中のページの内容・URL・利用状況は送りません。
 - 「/prep で開く」は、リンクを新しいタブで開くだけです（箇所が URL に入ります）。
 - 保存するのは、メモ（節ごと）、タブを揃える依頼（箇所だけ）、パネルの表示（右に固定／フローティング）・幅・位置・開閉状態・節の同期の ON／OFF、最後に開いた箇所だけです。
   - メモとパネルの設定は `chrome.storage.sync`（同じ Google アカウントの Chrome 同士で同期。Chrome の仕組みで、自前サーバーは使いません）に置きます。同期に載らない分のメモだけは、この端末の `chrome.storage.local`（`gva2_memo`）に残します。
@@ -45,7 +45,7 @@
   - 同期するのは本人のメモと設定だけで、訳文は扱いません。
 - 取り込んだ訳文（本人のアカウントのときだけ）は、「保存する」を押したときだけ `chrome.storage.local`（`gva2_texts`、この端末のブラウザ内）に置きます。同期・送信はしません。端末の外に出るのは、本人が書き出したファイルだけです。
 - /prep への受け渡し（#565）は、同じ端末のブラウザの中のやりとり（postMessage）で、moreskosh の /prep のページにだけ渡します。サーバーへは送りません。
-- 権限は `storage`・`identity`・`identity.email` と、`host_permissions` の `https://moreskosh.pages.dev/*` だけです。`identity`・`identity.email` は、下の「取り込みの有効化」の判定にだけ使います（インストール時に「メールアドレスの読み取り」の確認が出ます）。
+- 権限は `storage`・`identity`・`identity.email` と、`host_permissions` の `https://moreskosh.com/*` と `https://moreskosh.pages.dev/*`（旧ホスト）だけです。`identity`・`identity.email` は、下の「取り込みの有効化」の判定にだけ使います（インストール時に「メールアドレスの読み取り」の確認が出ます）。
 
 ## 取り込みの有効化（#564 仕様6）
 
@@ -72,7 +72,7 @@
 
 | ファイル | 役割 |
 | --- | --- |
-| `manifest.json` | MV3。content script の対象は prs.app／bible.com／biblegateway.com／moreskosh.pages.dev（プレビュー `*.moreskosh.pages.dev/prep` には橋渡しだけ） |
+| `manifest.json` | MV3。content script の対象は prs.app／bible.com／biblegateway.com／moreskosh.com・moreskosh.pages.dev（プレビュー `*.moreskosh.pages.dev/prep` には橋渡しだけ） |
 | `background.js` | 開閉（アイコン・ショートカット）と章データの取得 |
 | `books.js` | 書の一覧・章数、URL → 箇所の解析（v1 の parsePageUrl を流用し、moreskosh の URL を追加） |
 | `view.js` | 章データの整形（pickChapter）と比較表示の HTML（DOM に触れない純粋な関数） |
@@ -96,4 +96,4 @@ chrome://extensions を開き、「デベロッパーモード」を ON にし�
 node extension-v2/tests/verify-v2.cjs
 ```
 
-既定では章データを本番（moreskosh.pages.dev）から取得する。`MOCK=1` を付けると、リポジトリの `public/bible_data` を返して確かめる。対応サイトのページは中身のない HTML に差し替えるので、サイトそのものには接続しない。
+既定では章データを本番（moreskosh.com）から取得する。`MOCK=1` を付けると、リポジトリの `public/bible_data` を返して確かめる。対応サイトのページは中身のない HTML に差し替えるので、サイトそのものには接続しない。

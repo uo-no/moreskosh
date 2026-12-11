@@ -26,7 +26,7 @@
   const NAV_KEY = "gva2_navreq";
   const PAGE_ID = Math.random().toString(36).slice(2);
   // 同じ箇所で moreskosh の /prep 比較画面を開く（?ref=BOOK.CH.VERSE）。リンクを開くだけで、送るデータは無い
-  const PREP_URL = "https://moreskosh.pages.dev/prep/compare";
+  const PREP_URL = "https://moreskosh.com/prep/compare";
   // データの出典（README と同じ文面。根拠は moreskosh の docs/DATA_LICENSE.md §2・§7）
   const CREDIT = "ギリシャ語テキスト：SBL Greek New Testament (SBLGNT)、CC BY 4.0。形態・解析データ：MACULA Greek Linguistic Datasets（© Biblica, Inc.）、CC BY 4.0。語義：NTSDB (New Testament Sense Database), moreSkosh。出典の詳細は moreskosh リポジトリの docs/DATA_LICENSE.md。";
   const PANEL_NAME = "moreskosh ギリシャ語並列パネル";

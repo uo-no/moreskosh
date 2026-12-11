@@ -15,6 +15,7 @@
     "identity.email"
   ],
   "host_permissions": [
+    "https://moreskosh.com/*",
     "https://moreskosh.pages.dev/*"
   ],
   "action": {
@@ -35,6 +36,7 @@
         "*://*.prs.app/*",
         "*://*.bible.com/*",
         "*://*.biblegateway.com/*",
+        "https://moreskosh.com/*",
         "https://moreskosh.pages.dev/*"
       ],
       "js": [

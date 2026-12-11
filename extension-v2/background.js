@@ -1,10 +1,10 @@
 // moreskosh ギリシャ語並列パネル（拡張 v2）— サービスワーカー
 // ・ツールバーアイコン／Alt+Shift+G で、対応サイトのタブのパネルを開閉する
 // ・章データの取得：moreskosh の bible_data を GET するだけ（送信はしない）。ページ側から直接取得させないので、
-//   閲覧中サイトの CSP・CORS の影響を受けない（host_permissions は moreskosh.pages.dev だけ）
+//   閲覧中サイトの CSP・CORS の影響を受けない（host_permissions は moreskosh.com と moreskosh.pages.dev だけ）
 importScripts("books.js", "view.js", "store.js", "importer.js");
 
-const DATA_BASE = "https://moreskosh.pages.dev/bible_data/nt";
+const DATA_BASE = "https://moreskosh.com/bible_data/nt";
 
 async function toggle(tab) {
   if (!tab || tab.id == null) return;
@@ -52,7 +52,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 // 統合された別名の Strong（例 G1510 → G2258）は igsd/strong-alias.json で正規の番号に直してから引く（アプリの data-loaders.js と同じ規則）。
 // 返すのは日本語の語義（id・label・def）だけ。用例ごとの割り当て（assignments）は返さない：この箇所の語義を断定しないため。
 // 辞書に無い語・取得の失敗は data: null（パネルは静かに1行表示へ戻る）
-const IGSD_BASE = "https://moreskosh.pages.dev/assets/data/igsd";
+const IGSD_BASE = "https://moreskosh.com/assets/data/igsd";
 let aliasPromise = null;
 function loadAliases() {
   if (!aliasPromise) {

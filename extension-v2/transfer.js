@@ -158,13 +158,13 @@
     return { key, entries: ch.entries.filter((e) => Object.keys(e.verses).length), set: ch.set, memos: list };
   }
 
-  /* 受け渡しに応じてよいページか：moreskosh.pages.dev（とそのプレビュー *.moreskosh.pages.dev）の https で、パスが /prep 以下だけ */
+  /* 受け渡しに応じてよいページか：moreskosh.com・moreskosh.pages.dev（とそのプレビュー *.moreskosh.pages.dev）の https で、パスが /prep 以下だけ */
   function bridgeAllowed(origin, pathname) {
     let u;
     try { u = new URL(origin); } catch (e) { return false; }
     if (u.protocol !== "https:" || u.port) return false;
     const h = u.hostname;
-    const hostOk = h === "moreskosh.pages.dev" || /^[a-z0-9-]+\.moreskosh\.pages\.dev$/.test(h);
+    const hostOk = h === "moreskosh.com" || h === "moreskosh.pages.dev" || /^[a-z0-9-]+\.moreskosh\.pages\.dev$/.test(h);
     return hostOk && /^\/prep(?:\/|$)/.test(String(pathname || ""));
   }
 
