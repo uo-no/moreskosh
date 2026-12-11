@@ -25,8 +25,13 @@
   // （タブの一覧を読む権限は要らない。クリックやスクロールの模倣はしない。ページは再読み込みになる）
   const NAV_KEY = "gva2_navreq";
   const PAGE_ID = Math.random().toString(36).slice(2);
-  // 同じ箇所で moreskosh の /prep 比較画面を開く（?ref=BOOK.CH.VERSE）。リンクを開くだけで、送るデータは無い
-  const PREP_URL = "https://moreskosh.com/prep/compare";
+  // 同じ箇所で moreskosh の /prep 作業台を開く。リンクを開くだけで、送るデータは無い
+  // 作業台の URL は箇所URL（#643）：/prep/{書名コード小文字}/{章}-{節}、範囲は /prep/{書}/{章}-{始め}-{終わり}（旧 /prep/compare?ref= は廃止）
+  const PREP_URL = "https://moreskosh.com/prep";
+  function prepPlaceUrl(book, chapter, from, to) {
+    const b = `${PREP_URL}/${String(book).toLowerCase()}/${Number(chapter)}-${Number(from)}`;
+    return to != null && Number(to) > Number(from) ? `${b}-${Number(to)}` : b;
+  }
   // データの出典（README と同じ文面。根拠は moreskosh の docs/DATA_LICENSE.md §2・§7）
   const CREDIT = "ギリシャ語テキスト：SBL Greek New Testament (SBLGNT)、CC BY 4.0。形態・解析データ：MACULA Greek Linguistic Datasets（© Biblica, Inc.）、CC BY 4.0。語義：NTSDB (New Testament Sense Database), moreSkosh。出典の詳細は moreskosh リポジトリの docs/DATA_LICENSE.md。";
   const PANEL_NAME = "moreskosh ギリシャ語並列パネル";
@@ -261,7 +266,7 @@
   <div class="par"><select class="par-a" aria-label="左の訳">${BC_VERSIONS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select> と <select class="par-b" aria-label="右の訳">${BC_VERSIONS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></div>` : ""}
   <button type="button" class="dest" data-act="align" aria-pressed="false">タブを揃える：<span class="al-st">OFF</span><small>ONの間、このタブで箇所が移ると（サイトで章を移る・パネルで箇所を変える）、開いている bible.com・PRS・BibleGateway の他のタブも自動で同じ箇所へ移動します。OFFの間は、パネルの「移動」を押したときだけ揃えます（各タブの訳は変わらず、ページは読み込み直しになります）</small></button>
   <button type="button" class="dest" data-act="hide" aria-pressed="false">メニュー・広告を隠す：<span class="hd-st">OFF</span><small>ONの間、サイトのメニュー・広告・バナー・フッターを非表示にします（本文は隠しません。OFFで元に戻ります）。</small></button>
-  <a class="dest" data-link="prep" href="${PREP_URL}" target="_blank" rel="noopener noreferrer">/prep で開く<small>この箇所で moreskosh の比較画面を開きます</small></a>
+  <a class="dest" data-link="prep" href="${PREP_URL}" target="_blank" rel="noopener noreferrer">/prep で開く<small>この箇所で moreskosh の作業台を開きます</small></a>
   <p class="reg" hidden></p>
   <div class="xfer" hidden></div>
 </div>
@@ -585,7 +590,7 @@
   }
   function syncLinks() {
     if (!els || !cur) return;
-    const prepUrl = `${PREP_URL}?ref=${cur.book}.${cur.chapter}.${cur.verse}`;
+    const prepUrl = prepPlaceUrl(cur.book, cur.chapter, cur.verse);
     els.prep.href = prepUrl;
     els.hubRef.textContent = refTitle(cur);
     if (memoOverride && memoOverride.split("|")[0] !== refKeyOf(cur)) memoOverride = null; // 節が変わったら、別の組み合わせの表示は閉じる
@@ -885,7 +890,7 @@
   async function sendToPrep() {
     const res = imp && imp.result;
     if (!res || !res.verses.length) return;
-    const url = `${PREP_URL}?ref=${res.book}.${res.chapter}.${res.from}${res.to > res.from ? "-" + res.to : ""}`;
+    const url = prepPlaceUrl(res.book, res.chapter, res.from, res.to);
     let ok = false;
     try { await navigator.clipboard.writeText(I.importText(res)); ok = true; } catch (e) { ok = false; }
     if (!imp || imp.result !== res) return;
