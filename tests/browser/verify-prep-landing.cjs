@@ -11,6 +11,8 @@
  *   - PC 幅とスマホ幅で横にはみ出さない。
  *   - #650（方向性 v2）：フッターに /tokushoho、ボタン（/prep/dashboard へのリンク）は1つだけ、「AI が聖書を翻訳することはありません。」を明記、
  *     prefers-reduced-motion: reduce では動きを付けない（.fg-motion なし・全要素が不透明度1）、動きありでもスクロールすれば全部見える。
+ *   - #653（v3）：冒頭の小さな行（魚の門／英語の行）なし。ボタンは冒頭と最下部の2つで、文言「あなただけのワークスペースをつくろう」・行き先 /prep/dashboard が同じ。
+ *     冒頭のボタンはスマホ幅でも最初の画面に入る。ワークスペースの再現の中身は白のまま（黒くしない）。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -69,15 +71,21 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       robots: document.querySelector('meta[name=robots]')?.content || null,
       ctas: [...document.querySelectorAll('a')].map((a) => a.getAttribute('href')),
       btns: document.querySelectorAll('a.fg-btn, button').length,
+      btnTexts: [...document.querySelectorAll('a.fg-btn')].map((a) => [a.textContent.trim(), a.getAttribute('href')]),
+      heroBtn: !!document.querySelector('.fg-hero a.fg-btn'),
+      eyebrow: !!document.querySelector('.fg-eyebrow'),
+      winBg: getComputedStyle(document.querySelector('.fg-win')).backgroundColor,
     }));
-    check('E 見出しは FishGate、コピー「語るに備える、その側に。」、魚の門と英語の行を併記。副題「説教の備え」と旧英語の行は無い（#651）', info.h1 === 'FishGate' && info.copy === '語るに備える、その側に。' && info.text.includes('魚の門') && info.text.includes('Beside you as you prepare to preach.') && !info.text.includes('説教の備え') && !info.text.includes('sermon prep, beside your desk'), info.h1 + ' / ' + info.copy);
+    check('E 見出しは FishGate、コピー「語るに備える、その側に。」。冒頭の小さな行（魚の門／英語の行）は無い（#653）。副題「説教の備え」と旧英語の行も無い（#651）', info.h1 === 'FishGate' && info.copy === '語るに備える、その側に。' && !info.eyebrow && !info.text.includes('Beside you as you prepare to preach.') && !info.text.includes('説教の備え') && !info.text.includes('sermon prep, beside your desk'), info.h1 + ' / ' + info.copy);
     check('F 核の説明文が一字一句一致', info.core === CORE, info.core);
     check('G 価格（月 ¥1,000・年 ¥9,800）', info.text.includes('¥1,000') && info.text.includes('¥9,800'));
     check('H 学生は無料・登録が必要・申告3項目', info.text.includes('無料（登録が必要です）') && ['学校名', '学年', '卒業年月'].every((w) => info.text.includes(w)));
     check('I 「読むことと検索は無料のまま」を明記', info.text.includes('読むことと検索は無料のまま'));
     check('J CTA は /prep/dashboard。旧 /prep/compare への参照なし', info.ctas.includes('/prep/dashboard') && !info.ctas.some((h) => /compare/.test(h || '')), info.ctas.join(' '));
     check('K フッターに /privacy・/terms・/tokushoho（#650）', info.ctas.includes('/privacy') && info.ctas.includes('/terms') && info.ctas.includes('/tokushoho'));
-    check('K2 ボタンは1つ（/prep/dashboard へのリンクは1本だけ）', info.ctas.filter((h) => h === '/prep/dashboard').length === 1 && info.btns === 1, info.ctas.join(' '));
+    check('K2 ボタンは冒頭と最下部の2つ。どちらも「あなただけのワークスペースをつくろう」→ /prep/dashboard（#653）', info.btns === 2 && info.heroBtn && info.ctas.filter((h) => h === '/prep/dashboard').length === 2 && info.btnTexts.every(([t, h]) => t === 'あなただけのワークスペースをつくろう' && h === '/prep/dashboard') && !info.text.includes('FishGate をはじめる'), JSON.stringify(info.btnTexts));
+    check('K4 未実装の機能（アンケート・2週間無料）を書かない（#653）', !/アンケート|2週間|２週間|無料期間|無料体験/.test(info.text));
+    check('K5 ワークスペースの再現の中身は白のまま（#653）', info.winBg === 'rgb(250, 250, 250)', info.winBg);
     check('K3 「AI が聖書を翻訳することはありません。」を明記', info.text.includes('AI が聖書を翻訳することはありません。'));
     check('L noindex なし（meta robots・X-Robots-Tag とも）', info.robots === null && !(await raw(base, '/prep')).headers['x-robots-tag']);
     const sitemap = fs.readFileSync(path.join(PUB, 'sitemap-core.xml'), 'utf8');
@@ -104,6 +112,8 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       await page.goto(base + '/prep', { waitUntil: 'networkidle' });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       check(`R ${label}幅（${w}px）で横にはみ出さない`, over <= 0, `はみ出し=${over}px`);
+      const hb = await page.evaluate(() => { const r = document.querySelector('.fg-hero a.fg-btn').getBoundingClientRect(); return { bottom: r.bottom, h: r.height }; });
+      check(`R2 ${label}幅で冒頭のボタンが最初の画面に入り、1行で収まる（#653）`, hb.bottom <= h && hb.h < 70, JSON.stringify(hb));
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `prep-landing-${w}.png`), fullPage: true }); }
     }
 
