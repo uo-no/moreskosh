@@ -142,7 +142,7 @@ function expected(vid) {
 
   /* ───── B〜F・H・I（ROM 1） ───── */
   {
-    const { ctx, page } = await open({ width: 1400, height: 900 }, '/prep/compare?ref=ROM.1.1-18');
+    const { ctx, page } = await open({ width: 1400, height: 900 }, '/prep/rom/1-1-18');
     check('I 既定の表示ではレジストリ・軸データを取得しない', !page.reqs.some((u) => /syntax-registry|grammar-axes/.test(u)), page.reqs.filter((u) => /syntax-registry|grammar-axes/.test(u)).join(' '));
     const SIX = [
       ['genitive', 'n45001001010', 'ROM 1:1 θεοῦ（主語的・目的語的属格）'],
@@ -207,8 +207,8 @@ function expected(vid) {
 
   /* ───── B（複数の点に当たる語） ───── */
   for (const [url, vid, keys, label] of [
-    ['/prep/compare?ref=ACT.1.8', 'n44001008004', ['participle', 'genitive'], 'ACT 1:8 ἐπελθόντος（属格絶対分詞＋主語的・目的語的属格）'],
-    ['/prep/compare?ref=MAT.11.17', 'n40011017001', ['dative', 'tense'], 'MAT 11:17 λέγουσιν（間接目的語与格＋歴史的現在）'],
+    ['/prep/act/1-8', 'n44001008004', ['participle', 'genitive'], 'ACT 1:8 ἐπελθόντος（属格絶対分詞＋主語的・目的語的属格）'],
+    ['/prep/mat/11-17', 'n40011017001', ['dative', 'tense'], 'MAT 11:17 λέγουσιν（間接目的語与格＋歴史的現在）'],
   ]) {
     const { ctx, page } = await open({ width: 1400, height: 900 }, url);
     const e = expected(vid); const r = await tapAndRead(page, vid);
@@ -219,7 +219,7 @@ function expected(vid) {
 
   /* ───── J：モバイル ───── */
   {
-    const { ctx, page } = await open({ width: 390, height: 844 }, '/prep/compare?ref=ROM.1.1-7');
+    const { ctx, page } = await open({ width: 390, height: 844 }, '/prep/rom/1-1-7');
     const t = expected('n45001001010').t;
     await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t.tokenId)}"]`); await settle(page);
     await page.click('#cmp-mnav button:has-text("辞書")'); await settle(page);

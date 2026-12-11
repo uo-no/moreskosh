@@ -1,6 +1,6 @@
 /*
  * /prep のオフライン化：Service Worker の登録（キュー #552）。
- * 登録するのはこの画面（/prep/compare）だけ。scope は /prep/ に限り、リーダー等の他の面は制御しない。
+ * 登録するのはこの画面（作業台 /prep/{書名コード}/{範囲}、#643）だけ。scope は /prep/ に限り、リーダー等の他の面は制御しない。
  * SW 本体と版の持ち方は /prep/sw.js、運用（版上げの手順）は docs/development/comparison-view-phase-a.md。
  */
 (function () {

@@ -1,5 +1,5 @@
 /*
- * compare-data.js — 説教ビルダー比較表示 Phase A（/prep/compare、キュー #543）のデータ部。
+ * compare-data.js — FishGate の作業台（旧 /prep/compare＝比較表示 Phase A、キュー #543）のデータ部。
  *
  * DOM・window に依存しない（ブラウザでは window.CompareData、Node では module.exports）。
  * ここに置くのは「箇所の解析」「辞書カードの組み立て」だけ。取得（fetch）と描画は compare-page.js。
@@ -69,6 +69,51 @@
     return `${r.book}.${r.ch}.${r.from}-${r.to}`;
   }
 
+  /* 箇所URL（#643）：/prep/{書名コード小文字}/{範囲}。範囲は「-」で区切った数を位置で読む。
+       章のみ        /prep/luk/1          → { book:'LUK', ch:1, from:1, to:Infinity }
+       1節           /prep/luk/1-1        → { ch:1, from:1, to:1 }
+       同章内の範囲  /prep/luk/1-1-2      → { ch:1, from:1, to:2 }
+       章またぎ      /prep/luk/1-1-2-3    → { ch:1, from:1, to:Infinity, ch2:2, to2:3 }（1:1 から 2:3 まで）
+     4つ目の形で終わりの章が始めの章と同じなら、同章内の範囲として読む。書名・章が無いもの、数の形でないもの、
+     終わりが始めより前のものは null（呼び出し側は壊れたページにせず、ダッシュボードへ戻る案内を出す）。
+     節が章に実在するかは章の本文を読んでから確かめる（ここでは書・章の数だけ）。 */
+  const PLACE_PREFIX = '/prep/';
+  function parsePlacePath(pathname, books) {
+    let p = String(pathname || '');
+    if (!p.startsWith(PLACE_PREFIX)) return null;
+    p = p.slice(PLACE_PREFIX.length).replace(/\/$/, '');
+    const seg = p.split('/');
+    if (seg.length !== 2) return null;
+    const code = seg[0];
+    if (!/^[1-3]?[a-z]{2,3}$/.test(code)) return null;
+    const key = code.toUpperCase();
+    const book = (books || []).find((b) => b.key === key);
+    if (!book) return null;
+    if (!/^\d{1,3}(?:-\d{1,3}){0,3}$/.test(seg[1])) return null;
+    const n = seg[1].split('-').map(Number);
+    if (n.some((x) => !(x >= 1))) return null;
+    const chs = Number(book.chapters);
+    const okCh = (c) => c >= 1 && c <= chs;
+    const [ch, a, b, c] = n;
+    if (!okCh(ch)) return null;
+    if (n.length === 1) return { book: key, ch, from: 1, to: Infinity };
+    if (n.length === 2) return { book: key, ch, from: a, to: a };
+    if (n.length === 3) return b >= a ? { book: key, ch, from: a, to: b } : null;
+    /* 章またぎ：n = [始めの章, 始めの節, 終わりの章, 終わりの節] */
+    if (!okCh(b) || b < ch) return null;
+    if (b === ch) return c >= a ? { book: key, ch, from: a, to: c } : null;
+    return { book: key, ch, from: a, to: Infinity, ch2: b, to2: c };
+  }
+  /* 箇所 → パス。whole が真なら章のみの形（/prep/luk/1）。ch2 があれば章またぎの形 */
+  function placePath(r, whole) {
+    if (!r) return '';
+    const b = `${PLACE_PREFIX}${String(r.book).toLowerCase()}/`;
+    if (r.ch2 != null && r.ch2 > r.ch) return `${b}${r.ch}-${r.from}-${r.ch2}-${r.to2}`;
+    if (whole) return `${b}${r.ch}`;
+    if (r.from === r.to) return `${b}${r.ch}-${r.from}`;
+    return `${b}${r.ch}-${r.from}-${r.to}`;
+  }
+
   /* 章のトークン（bible_data）から節番号の一覧（数値・昇順）。chapter/verse/tokenIndex は文字列なので数に直す */
   function verseNumbers(tokens) {
     const set = new Set();
@@ -83,6 +128,14 @@
     const from = Math.min(Math.max(1, r.from), last);
     const to = Math.min(r.to === Infinity ? last : r.to, last);
     return Object.assign({}, r, { from, to: Math.max(from, to) });
+  }
+
+  /* URL で指定された範囲が章に実在するか（#643）：始めの節・終わりの節（Infinity は章末）が章の節の範囲に収まる。
+     丸めて開くことはしない（存在しない範囲は「見つからない」案内にする） */
+  function rangeExists(r, verses) {
+    if (!r || !verses || !verses.length) return false;
+    const first = verses[0], last = verses[verses.length - 1];
+    return r.from >= first && r.from <= last && (r.to === Infinity || (r.to >= r.from && r.to <= last));
   }
 
   /* 前後の範囲（同じ長さ）。章をまたぐときは needChapter を返し、呼び出し側が章の節数を確かめてから決める */
@@ -827,7 +880,7 @@
     indexByStrong, senseLabelsOf, coocFor,
     parseMyText, parseImported, segVerses, resolveBookName, countChars, splitByWeights, BIBLECOM_VERSIONS, BIBLECOM_BOOK_ALIAS,
     TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
-    parseRef, formatRef, verseNumbers, clampRange, shiftRange,
+    parseRef, formatRef, parsePlacePath, placePath, rangeExists, verseNumbers, clampRange, shiftRange,
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
     buildCards, lemmaStrongsFor, expandCandidates, SENSE_CANDIDATES_NOTE,
     COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,

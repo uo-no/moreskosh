@@ -3,21 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- 説教ビルダー：比較表示 Phase A（/prep/compare、キュー #543）。
-     非公開（2026-12-05 本人指示）：公開側の画面からの導線は付けない。sitemap にも載せない。検索エンジンにも索引させない。 -->
+<!-- FishGate の作業台（#643。旧 /prep/compare＝比較表示 Phase A、キュー #543 を箇所URLへ移したもの）。
+     配信は /prep/{書名コード}/{範囲}（例 /prep/luk/1-1-2。_redirects で書き換え）。ログイン必須。
+     sitemap に載せない。検索エンジンにも索引させない。 -->
 <meta name="robots" content="noindex, nofollow">
-<title>/prep</title>
-<!-- タイトルは仮に「/prep」（名称は未定。パスと揃える。#548）。ファビコンはこのページだけ専用アイコン（#546 の build-icon.svg）。 -->
+<!-- リーダーの部品は相対パス（../assets/…・../bible_data/…）で取得する（index.html と同じく <base href="/"> が前提）。
+     箇所URL（/prep/luk/1-1-2）は階層が深いので、基準をルートに固定する（#643） -->
+<base href="/">
+<title>FishGate ― 説教の備え</title>
+<!-- タイトルは「/prep」（パスと揃える。#548）。ファビコンはこのページだけ専用アイコン（#546 の build-icon.svg）。 -->
 <link rel="icon" type="image/svg+xml" href="/icons/build-icon.svg">
 <!-- /build は独立したサービスとして、BibleGreen とは別のアイコン・ホーム画面名を持つ（#546）。この画面の head だけに効く。 -->
 <link rel="apple-touch-icon" href="/icons/build-apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="/prep">
+<meta name="apple-mobile-web-app-title" content="FishGate">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
 <style>
-/* 比較表示の画面。色・余白・角丸は tokens.css のトークンのみ。
+/* FishGate は BibleGreen から独立した別サービス。色は無彩色のみ＝白黒とグレー階調（#644・#645）。
+   共有の css/tokens.css は変えず、このページに閉じてトークンを上書きする（読書画面の緑はそのまま）。
+   エイリアス（--accent-dark・--border-soft 等）は tokens.css 側で元のトークンを参照しているので、ここで元の値を替えれば追随する */
+:root {
+    --bg: #fafafa; --bg-panel: #f2f2f2; --bg-inset: #f5f5f5;
+    --text: #1a1a1a; --text-sub: #666666; --text-hint: #8c8c8c;
+    --accent: #333333; --accent-light: rgba(0,0,0,0.04); --accent-mid: rgba(0,0,0,0.14);
+    --border: #e5e5e5; --border-strong: #d0d0d0;
+    --focus-ring: #111111;
+    --link: #333333; --core: #333333; --mod: #555555; --adv: #777777;
+    --color-positive: #444444; --color-caution: #666666; --color-negative: #1a1a1a;
+    --structural-function-fill: #f0f0f0; --structural-function-ink: #333333;
+    --structural-construction-fill: #e8e8e8; --structural-construction-ink: #333333;
+    --structural-morphology-fill: #f4f4f4; --structural-morphology-ink: #333333;
+    --fg-strong: #111111;   /* 純黒は一番大事な操作（主ボタン）だけ */
+    --rule: #b3b3b3;        /* カードの左罫など、縞に見えない細い線 */
+}
+</style>
+<style>
+/* 作業台の画面。色・余白・角丸は tokens.css のトークンのみ。
    画面全体は固定の高さ（箇所バー＋面＋モバイルの下部ナビ）で、各面が独立してスクロールする。 */
 html, body { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text-main); font-family: var(--font-ui); overflow: hidden; }
@@ -146,7 +169,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-dict-f button.on { background: var(--accent-light); color: var(--accent-dark); }
 .cmp-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
 .cmp-card { border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg); }
-.cmp-card.is-sense { border-left: 3px solid var(--accent); }
+.cmp-card.is-sense { border-left: 2px solid var(--rule); }
 .cmp-card.is-plain, .cmp-card.is-proper { background: var(--bg-panel); }
 .cmp-card-h { width: 100%; display: flex; align-items: baseline; gap: var(--space-sm); font: inherit; text-align: left; background: none; border: none; padding: var(--space-xs) var(--space-sm); cursor: pointer; color: inherit; }
 .cmp-card-gk { font-family: var(--font-greek); font-size: var(--text-body-lg); }
@@ -224,7 +247,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-na28-n { margin: var(--space-xs) 0 0; }
 /* 著者プロファイル（#548）：語義ごとの著者別の用例数。横棒は語義内の最大件数を基準にした長さ。今の書の著者を強調 */
 .cmp-acards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
-.cmp-acard { border: 1px solid var(--border-soft); border-left: 3px solid var(--accent); border-radius: var(--radius-m); background: var(--bg); padding-bottom: var(--space-xs); }
+.cmp-acard { border: 1px solid var(--border-soft); border-left: 2px solid var(--rule); border-radius: var(--radius-m); background: var(--bg); padding-bottom: var(--space-xs); }
 .cmp-acard.cmp-sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .cmp-acard-h { width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); font: inherit; text-align: left; background: none; border: none; padding: var(--space-xs) var(--space-sm); cursor: pointer; color: inherit; }
 .cmp-acard-lem { font-size: var(--text-caption); color: var(--text-sub); }
@@ -290,7 +313,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-sense-d { margin: var(--space-xs) 0 0; line-height: 1.7; }
 .cmp-fb { color: var(--text-sub); display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .cmp-fb-id { color: var(--text-main); }
-.cmp-wordlink { display: inline-block; margin-top: var(--space-xs); color: var(--link); font-size: var(--text-caption); }
+.cmp-wordlink { display: inline-block; margin-top: var(--space-xs); color: var(--link); font-size: var(--text-caption); text-decoration: underline; text-underline-offset: 2px; }
 .cmp-coll-chip.is-has { border-color: var(--accent-mid); color: var(--accent-dark); }
 .cmp-coll-n { display: inline-block; min-width: 1.4em; padding: 0 var(--space-xs); border-radius: 999px; background: var(--accent-light); color: var(--accent-dark); font-weight: var(--weight-semibold); text-align: center; }
 /* 枠1「集めたもの」（#589） */
@@ -301,7 +324,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-coll-h { margin: var(--space-md) 0 var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-sub); }
 .cmp-coll-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
 .cmp-coll-i { border: 1px solid var(--border); border-radius: var(--radius-s); padding: var(--space-xs) var(--space-sm); font-size: var(--text-caption); }
-.cmp-coll-i.is-card { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); border-left: 3px solid var(--accent); }
+.cmp-coll-i.is-card { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); border-left: 2px solid var(--rule); }
 .cmp-coll-i.is-card .cmp-gk-l { font-size: var(--text-body); }
 .cmp-coll-i.is-card .cmp-wordlink { margin-top: 0; }
 .cmp-coll-i .cmp-mine-act { margin-left: auto; }
@@ -337,7 +360,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
   .cmp-pane { border-left: none; border-right: none; }
 }
 
-/* ───── リーダーの読書モード部品の見た目（index.html の <style> の該当規則の写し。比較表示の中だけに効く） ─────
+/* ───── リーダーの読書モード部品の見た目（index.html の <style> の該当規則の写し。作業台の中だけに効く） ─────
    語順チップ（.wlv-chip）・ギリシャ語の語（.gk-word）・動詞の視覚文法（.dp-*）・文の構造（.da-*）・語の役割（.role-*／.sd-*）。
    値は index.html と同じ。リーダー側の規則を変えたときはここも揃える。 */
 .cmp-root .wlv-flow-stream { display: flex; flex-wrap: wrap; gap: var(--rhythm-micro); align-items: baseline; line-height: 2.6; }
@@ -396,16 +419,25 @@ body:has(.cmp-gate) { background: #f4f4f5; }
 .cmp-gate p { font-size: 13.5px; color: var(--gate-sub); line-height: 1.7; margin: 0; }
 .cmp-gate .cmp-gate-msg { font-size: var(--text-body); color: var(--text-main); padding: var(--space-sm) var(--space-md); border-radius: 12px; background: var(--gate-banner); border: 1px solid var(--gate-line); text-align: center; margin-bottom: var(--space-xs); }
 .cmp-gate .cmp-gate-msg.err { border-color: var(--color-negative); color: var(--color-negative); }
-.cmp-gate-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; box-sizing: border-box; margin-top: var(--space-sm); font-size: 15px; font-weight: var(--weight-bold); letter-spacing: 0.04em; border-radius: var(--radius-pill); border: 1px solid var(--accent); background: var(--accent); color: #fff; text-decoration: none; }
+.cmp-gate-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; box-sizing: border-box; margin-top: var(--space-sm); font-size: 15px; font-weight: var(--weight-bold); letter-spacing: 0.04em; border-radius: var(--radius-pill); border: 1px solid var(--fg-strong); background: var(--fg-strong); color: #fff; text-decoration: none; }
 .cmp-gate-btn.sub { background: #fff; color: var(--accent); }
 .cmp-gate-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .cmp-gate .cmp-gate-sub { margin-top: 28px; }
 .cmp-gate-sub a { color: var(--accent); }
+/* 章またぎの箇所（#643）：章ごとに開くボタンの行。開いている章は .on */
+.cmp-span-n { color: var(--text-sub); }
+.cmp-span .cmp-btn .cmp-coll-n { margin-left: 2px; }
+/* 箇所バーのダッシュボードへの導線（#643） */
+.cmp-dash-link { font-size: var(--text-caption); color: var(--accent-dark); text-decoration: none; white-space: nowrap; }
+.cmp-dash-link:hover { text-decoration: underline; }
+/* 狭い画面：導線を足した分で道具の行が幅を超えるときは、行の中で折り返す（横にはみ出さない） */
+@media (max-width: 760px) { .cmp-bar-tools { flex: 1 1 auto; max-width: 100%; justify-content: flex-end; } .cmp-bar-tools .cmp-split { margin-left: 0; } }
 </style>
 </head>
 <body>
 <div class="cmp-root" id="cmp-root">
   <header class="cmp-bar" id="cmp-bar" aria-label="箇所"></header>
+  <div class="cmp-hint cmp-span" id="cmp-span" role="group" aria-label="章ごとの表示" hidden></div>
   <div class="cmp-hint" id="cmp-hint" role="note" hidden></div>
   <div class="cmp-hint cmp-coll-note" id="cmp-coll-note" role="status" hidden></div>
   <main class="cmp-main" id="cmp-main"></main>
@@ -451,7 +483,7 @@ body:has(.cmp-gate) { background: #f4f4f5; }
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
 <script src="/assets/js/account-badge.js"></script>
-<!-- 比較表示 -->
+<!-- 作業台 -->
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/compare/compare-page.js"></script>
 <!-- オフライン化（#552）：/prep/sw.js を scope=/prep/ で登録する（この画面だけ） -->
