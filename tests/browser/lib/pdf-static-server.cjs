@@ -56,12 +56,14 @@ function parseRedirects() {
 const REDIRECTS = parseRedirects();
 const isFile = (rel) => { const f = path.join(PUB, rel); return f.startsWith(PUB) && fs.existsSync(f) && fs.statSync(f).isFile(); };
 const stripHtml = (rel) => (rel.endsWith('/index.html') ? rel.slice(0, -'index.html'.length) : rel.replace(/\.html$/, ''));
-/* → { file } で 200、{ location } で 308、{} で 404 */
+/* → { file } で 200、{ location } で 308（{ location, code } なら _redirects に書かれたコード）、{} で 404 */
 function resolvePath(p) {
   if (isFile(p)) return p.endsWith('.html') ? { location: stripHtml(p) } : { file: p };
   for (const r of REDIRECTS) {
     if (!matchPath(r.from, p)) continue;
     const t = r.to;
+    /* 転送（301 など。#642 の /fish-gate → /prep）：書かれたコードと行き先をそのまま返す */
+    if (/^30[1278]$/.test(r.code || '')) return { location: t, code: Number(r.code) };
     if (t.endsWith('.html')) {
       if (t === '/index.html' && isFile(t)) return { file: t };
       return { location: stripHtml(t) };
@@ -76,7 +78,7 @@ function serve() {
   const srv = http.createServer((req, res) => {
     const reqPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     const rv = resolvePath(reqPath);
-    if (rv.location) { const q = new URL(req.url, 'http://x').search; res.writeHead(308, { Location: rv.location + q }); res.end(); return; }
+    if (rv.location) { const q = new URL(req.url, 'http://x').search; res.writeHead(rv.code || 308, { Location: rv.location + q }); res.end(); return; }
     if (!rv.file) { res.writeHead(404); res.end(); return; }
     const f = path.join(PUB, rv.file);
     const hs = { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' };

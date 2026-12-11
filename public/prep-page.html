@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- FishGate の入口ページ（/prep、キュー #642）。公開の説明ページ：noindex を付けない。sitemap-core.xml に載せる。
+     派手な LP にしない。文字だけの平たい説明。比較画面のスクリーンショットには依存しない。
+     CTA は /prep/dashboard（ログインはそちらで行う）。 -->
+<title>FishGate ― 説教の備え｜魚の門</title>
+<meta name="description" content="FishGate（魚の門）は、説教の備えのための道具です。原語と訳を見比べ、必要なものを集め、原稿へ運ぶ。月 ¥1,000・年 ¥9,800、学生は無料。読むことと検索は無料のままです。">
+<link rel="canonical" href="https://moreskosh.com/prep">
+<link rel="icon" type="image/svg+xml" href="/icons/build-icon.svg">
+<link rel="apple-touch-icon" href="/icons/build-apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<style>
+/* FishGate は BibleGreen から独立した別サービス。色は無彩色のみ＝白黒とグレー階調（#642 追記、/prep/dashboard と同じ方針）。
+   共有の css/tokens.css は変えず、このページに閉じてトークンを上書きする（読書画面の緑はそのまま）。
+   エイリアス（--text-main・--border-soft 等）は tokens.css 側で元のトークンを参照しているので、ここで元の値を替えれば追随する。
+   背景は白、文字は黒・灰、アクセントは黒、枠線は中立の灰。 */
+:root {
+    --bg: #ffffff; --bg-panel: #f2f2f2; --bg-inset: #f5f5f5;
+    --text: #1a1a1a; --text-sub: #555555; --text-hint: #8c8c8c;
+    --accent: #111111; --accent-light: rgba(0,0,0,0.04); --accent-mid: rgba(0,0,0,0.14);
+    --border: #e5e5e5; --border-strong: #d0d0d0;
+    --focus-ring: #111111;
+}
+</style>
+<style>
+/* 1カラムの読み物（/privacy・/terms と同じ作り）。色・余白・文字はトークンのみ */
+body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var(--text-main); }
+.fg-top { border-bottom: 1px solid var(--border-soft); }
+.fg-top .in { max-width: 720px; margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
+.fg-top b { font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.fg-top a { color: var(--accent); text-decoration: none; font-size: var(--text-caption); }
+.fg-top a:hover { text-decoration: underline; }
+.fg-page { max-width: 720px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
+.fg-page h1 { font-size: var(--text-headline); font-weight: var(--weight-semibold); line-height: 1.4; margin: 0; }
+.fg-sub { margin: var(--space-xs) 0 0; color: var(--text-sub); font-size: var(--text-body); line-height: 1.8; }
+.fg-core { margin: var(--space-lg) 0 0; padding: var(--space-md) 0 var(--space-md) var(--space-md); border-left: 2px solid var(--text); font-size: var(--text-body-lg); color: var(--text-main); line-height: 2; }
+.fg-page section { margin-top: var(--space-xl); }
+.fg-page h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0 0 var(--space-sm); }
+.fg-page p, .fg-page li { font-size: var(--text-body); color: var(--text-sub); line-height: 1.8; }
+.fg-page p { margin: 0; }
+.fg-page p + p, .fg-page p + ul, .fg-page ul + p { margin-top: var(--space-sm); }
+.fg-page ul { margin: 0; padding-left: var(--space-lg); }
+.fg-page li + li { margin-top: var(--space-xs); }
+.fg-page b { color: var(--text-main); font-weight: var(--weight-semibold); }
+.fg-page a { color: var(--accent); }
+.fg-price { width: 100%; border-collapse: collapse; font-size: var(--text-body); }
+.fg-price th, .fg-price td { text-align: left; vertical-align: top; padding: var(--space-xs) var(--space-sm); border-top: 1px solid var(--border-soft); color: var(--text-sub); line-height: 1.7; }
+.fg-price tr:last-child th, .fg-price tr:last-child td { border-bottom: 1px solid var(--border-soft); }
+.fg-price th { color: var(--text-main); font-weight: var(--weight-semibold); white-space: nowrap; width: 8em; }
+.fg-page p.fg-after-table { margin-top: var(--space-md); }
+.fg-cta { margin-top: var(--space-xl); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); }
+.fg-cta a.fg-btn { display: inline-block; padding: var(--space-sm) var(--space-lg); background: var(--text); color: var(--bg); border-radius: var(--radius-m); text-decoration: none; font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.fg-cta a.fg-btn:hover { opacity: 0.85; }
+.fg-cta a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.fg-cta p { font-size: var(--text-caption); }
+.fg-foot { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--border-soft); font-size: var(--text-caption); color: var(--text-sub); display: flex; gap: var(--space-md); flex-wrap: wrap; }
+.fg-foot a { color: var(--accent); }
+@media (max-width: 600px) {
+  .fg-page h1 { font-size: var(--text-title); }
+  .fg-core { font-size: var(--text-body); }
+}
+</style>
+</head>
+<body>
+<header class="fg-top"><div class="in">
+    <b>FishGate</b>
+    <a href="/prep/dashboard">はじめる →</a>
+</div></header>
+<main class="fg-page">
+    <h1>FishGate ― 説教の備え</h1>
+    <p class="fg-sub">魚の門<br><span lang="en">FishGate — sermon prep, beside your desk.</span></p>
+
+    <p class="fg-core">魚の門は、都に糧が運び込まれる門でした。FishGate は、説教の材料が入ってくる場所です。原語と訳を見比べ、必要なものを集め、原稿へ運ぶ。書く場所ではなく、備える門です。</p>
+
+    <section aria-labelledby="fg1">
+        <h2 id="fg1">できること</h2>
+        <ul>
+            <li><b>原語と訳を見比べる：</b>説教する箇所を開き、ギリシャ語の本文と、いくつかの訳を並べて読めます。</li>
+            <li><b>語義の分布を見る：</b>気になる語が、新約聖書のほかの箇所でどの語義で使われているかの分布を見られます。</li>
+            <li><b>必要なものを集める：</b>気になった語や箇所を、箇所ごとに集めておけます。見た箇所の記録も残ります。</li>
+            <li><b>自分の訳文とメモ：</b>箇所ごとに、自分の訳文とメモを書いて残せます。</li>
+            <li><b>原稿へ運ぶ：</b>集めたものやメモは、コピーや書き出しで、ご自分の原稿へそのまま運べます。</li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="fg2">
+        <h2 id="fg2">どんな道具か</h2>
+        <p>説教の準備をする机の横に開いておく道具です。何でもそろった研究ソフトの代わりではありません。</p>
+        <p>説教を書くエディタでもありません。原稿は、ご自分の使い慣れた場所で書いてください。FishGate は、そこへ運ぶ材料を備える場所です。</p>
+        <p>AI が聖書を翻訳することはありません。</p>
+    </section>
+
+    <section aria-labelledby="fg3">
+        <h2 id="fg3">料金</h2>
+        <table class="fg-price">
+            <tbody>
+                <tr><th>月額</th><td>¥1,000（税込）</td></tr>
+                <tr><th>年額</th><td>¥9,800（税込）</td></tr>
+                <tr><th>学生</th><td>無料（登録が必要です）</td></tr>
+            </tbody>
+        </table>
+        <p class="fg-after-table"><b>学生の方：</b>神学生・社会人学生を含め、学生であれば無料でお使いいただけます。アカウントの登録をして、学校名・学年・卒業年月の3つをご自分で申告してください。証明書類や収入の確認は求めません。</p>
+        <p><b>読むことと検索は無料のまま</b>です。聖書本文を読むこと、単語を調べること、検索することは、これまでどおり登録なしで使えます。有料なのは FishGate だけです。</p>
+    </section>
+
+    <div class="fg-cta">
+        <a class="fg-btn" href="/prep/dashboard">FishGate をはじめる</a>
+        <p>ログインは次の画面で行います（Google またはメールのリンク）。</p>
+    </div>
+
+    <div class="fg-foot">
+        <a href="/privacy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+    </div>
+</main>
+</body>
+</html>
