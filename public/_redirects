@@ -6,6 +6,8 @@
 /search/* /search-tool 200
 /pdf /pdf-page 200
 /pdf/ /pdf-page 200
+/pdf/pricing /pdf-pricing-page 200
+/pdf/pricing/ /pdf-pricing-page 200
 /about-ntsdb /about-ntsdb-page 200
 /about-ntsdb/ /about-ntsdb-page 200
 /ntsdb-divided /ntsdb-divided-page 200

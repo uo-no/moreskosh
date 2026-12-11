@@ -127,19 +127,8 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-buy-hint { width: 100%; font-size: var(--text-caption); color: var(--text-main); line-height: 1.7; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); }
 .pdf-buy-hint p { margin: 0; }
 .pdf-buy-hint .pdf-btn { text-decoration: none; display: inline-block; padding: var(--space-xs) var(--space-md); font-size: var(--text-caption); }
-.pdf-buy { margin-top: var(--space-xl); }
-.pdf-buy h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); margin: 0 0 var(--space-sm); }
-.pdf-buy p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-sm); }
-.pdf-buy a { color: var(--accent); }
-.pdf-packs { list-style: none; margin: 0 0 var(--space-md); padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
-.pdf-packs li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); padding: var(--space-sm) var(--space-md); }
-.pdf-packs .lab { flex: 1 1 14em; min-width: 0; color: var(--text-main); font-size: var(--text-body); }
-.pdf-packs .lab small { display: block; font-size: var(--text-caption); color: var(--text-sub); }
-.pdf-packs .price { color: var(--text-main); font-size: var(--text-body); white-space: nowrap; }
-.pdf-packs .price small { font-size: var(--text-caption); color: var(--text-sub); }
-.pdf-packs .pdf-btn { padding: var(--space-xs) var(--space-md); font-size: var(--text-caption); }
-.pdf-refund { color: var(--text-main) !important; }
-.pdf-buy-msg { color: var(--text-main) !important; }
+.pdf-buy-link { margin: calc(-1 * var(--space-sm)) 0 var(--space-lg); font-size: var(--text-caption); line-height: 1.7; }
+.pdf-buy-link a { color: var(--accent); }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -163,6 +152,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
         </div>
     </div>
     <p class="pdf-intro">聖書の箇所や単語、URLを入力するだけで、その箇所に登場する語をまとめた辞書をPDFにできます。<span class="pdf-limit-note">必要な分だけを取り出して使う形にしています。印刷は1日3ページまでです。</span></p>
+    <p class="pdf-buy-link"><a id="pdf-pricing-link" href="/pdf/pricing">ページ分の購入はこちら</a></p>
     <p class="pdf-credit-msg" id="pdf-credit-msg" role="status" aria-live="polite" hidden></p>
     <main class="pdf-surface">
         <section class="pdf-in">
@@ -182,7 +172,7 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
                     <button class="pdf-btn" id="pdf-print" type="button">印刷・PDF に保存</button>
                     <p class="pdf-plan" id="pdf-plan" role="status" hidden></p>
                     <p class="pdf-limit" id="pdf-limit" role="status" hidden></p>
-                    <div class="pdf-buy-hint" id="pdf-buy-hint" hidden><p id="pdf-buy-hint-text"></p><a class="pdf-btn" id="pdf-buy-hint-go" href="#pdf-buy"></a></div>
+                    <div class="pdf-buy-hint" id="pdf-buy-hint" hidden><p id="pdf-buy-hint-text"></p><a class="pdf-btn" id="pdf-buy-hint-go" href="/pdf/pricing"></a></div>
                     <p class="hint">印刷画面の「送信先」で「PDF に保存」を選ぶと PDF になります。用紙は A4 です。</p>
                 </div>
                 <iframe class="pdf-preview" id="pdf-preview" title="冊子のプレビュー"></iframe>
@@ -196,19 +186,6 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
         <p class="pdf-status" id="pdf-saved-msg" role="status" hidden></p>
         <ul class="pdf-saved-list" id="pdf-saved-list"></ul>
         <p class="hint" id="pdf-saved-empty" hidden></p>
-    </section>
-    <section class="pdf-buy" id="pdf-buy" aria-labelledby="pdf-buy-h">
-        <h2 id="pdf-buy-h">ページ分の購入</h2>
-        <p>印刷は、1日3ページまで無料です（登録なし・毎日リセット）。それを超える分は、ページ分を購入すると、今日のうちに続きを作れます。無料枠を先に使い、そのあとに有料分を使います。有料分は1ページ分あたり ¥40（税込）で、1回の生成で引くのは最大10ページ分（¥400相当）までです。保存した冊子を開き直して印刷するときは、何も使いません。購入にはログインが必要です。</p>
-        <ul class="pdf-packs" id="pdf-packs">
-            <li data-pack="p25"><span class="lab">25ページ分<small>25ページ分</small></span><span class="price">¥1,000 <small>（税込）</small></span><button class="pdf-btn sub" type="button" data-buy="p25">購入する</button></li>
-            <li data-pack="p90"><span class="lab">90ページ分<small>75ページ分＋ボーナス15ページ分</small></span><span class="price">¥3,000 <small>（税込）</small></span><button class="pdf-btn sub" type="button" data-buy="p90">購入する</button></li>
-            <li data-pack="unlimited"><span class="lab">使い放題（買い切り）<small>将来のデータ更新も含みます。お支払いの累計が ¥18,000 に達したときも、以降は使い放題です</small></span><span class="price">¥15,000 <small>（税込）</small></span><button class="pdf-btn sub" type="button" data-buy="unlimited">購入する</button></li>
-        </ul>
-        <p class="pdf-buy-msg" id="pdf-buy-msg" role="status" hidden></p>
-        <p id="pdf-buy-unlimited" hidden>使い放題です。有料分は引きません。</p>
-        <p class="pdf-refund" id="pdf-refund">購入したページ分は期限なく使えます。生成が完了した分の返金には応じません。生成に失敗した場合は、引いたページ分を戻します。未使用のまま誤って購入した場合は、購入から8日以内にご連絡いただければ未使用分を返金します。サービスを終了する場合は、未使用分を払い戻します。</p>
-        <p>お支払いは Stripe の画面で行い、カード情報はこのサイトでは預かりません。残高と購入の履歴は、<a href="/account">アカウント</a>で確かめられます。販売者・価格・返金などは、<a href="/tokushoho">特定商取引法に基づく表記</a>に載せています（<a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a>）。</p>
     </section>
     <section class="pdf-howto" aria-labelledby="pdf-howto-h">
         <h2 id="pdf-howto-h">使い方</h2>

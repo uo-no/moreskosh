@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ページ分の購入｜Make PDF（Passage Dictionary File）</title>
+<meta name="description" content="Make PDF のページ分（25ページ分・90ページ分・使い放題）の購入ページです。">
+<link rel="canonical" href="https://moreskosh.com/pdf/pricing">
+<!-- OGP / Twitter Card -->
+<meta property="og:type"         content="website">
+<meta property="og:url"          content="https://moreskosh.com/pdf/pricing">
+<meta property="og:title"        content="ページ分の購入｜Make PDF（Passage Dictionary File）｜Bible Green">
+<meta property="og:description"  content="Make PDF のページ分（25ページ分・90ページ分・使い放題）の購入ページです。">
+<meta property="og:image"        content="https://moreskosh.com/assets/ogp.png">
+<meta property="og:locale"       content="ja_JP">
+<meta property="og:site_name"    content="Bible Green">
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:title"       content="ページ分の購入｜Make PDF（Passage Dictionary File）｜Bible Green">
+<meta name="twitter:description" content="Make PDF のページ分（25ページ分・90ページ分・使い放題）の購入ページです。">
+<meta name="twitter:image"       content="https://moreskosh.com/assets/ogp.png">
+<meta name="apple-mobile-web-app-title" content="MakePDF">
+<link rel="icon" type="image/svg+xml" href="/icons/pdf-icon.svg">
+<link rel="apple-touch-icon" href="/icons/pdf-apple-touch-icon.png">
+<link rel="manifest" href="/manifest-pdf.webmanifest">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<style>
+/* /pdf/pricing（キュー #659）：/pdf から分けた、ページ分の購入欄。見た目・色・余白は /pdf（pdf-page.html）と同じ tokens.css のトークンのみ。
+   購入の画面ロジックは app/pdf/pdf-pricing.js、文言と判断は app/pdf/pdf-credit-ui.js。 */
+body { background: var(--bg); font-family: var(--font-ui); color: var(--text-main); }
+.pdf-top { border-bottom: 1px solid var(--border-soft); }
+.pdf-top .in { max-width: 960px; margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; gap: var(--space-md); }
+.pdf-mark-link { display: inline-flex; align-items: center; gap: var(--space-sm); color: inherit; text-decoration: none; }
+.pdf-mark { display: inline-flex; align-items: center; gap: var(--space-sm); color: var(--text-main); margin: 0; font: inherit; }
+.pdf-mark .name { display: flex; flex-direction: column; line-height: 1.25; }
+.pdf-mark .name b { font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.pdf-mark .name small { font-size: var(--text-caption); font-weight: var(--weight-regular); color: var(--text-sub); }
+.pdf-mark .sq { display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 var(--space-xs); border-radius: var(--radius-s); background: var(--accent); color: var(--bg); font-size: 0.6875rem; font-weight: var(--weight-bold); letter-spacing: 0.02em; }
+.pdf-top { position: relative; }
+@media (min-width: 701px) { .pdf-top .in { min-height: 55px; } }
+.pdf-apps { position: absolute; top: 0; bottom: 0; right: var(--space-lg); display: flex; align-items: center; gap: var(--space-sm); }
+@media (max-width: 700px) { .pdf-apps { right: var(--space-md); } }
+.pdf-apps a, .pdf-apps .cur { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 44px; position: relative; -webkit-tap-highlight-color: transparent; }
+.pdf-apps img { display: block; width: 28px; height: 28px; }
+.pdf-badge { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 20px; border-radius: var(--radius-s); background: var(--accent); color: var(--bg); font-size: 10px; font-weight: var(--weight-bold); letter-spacing: 0.02em; line-height: 1; }
+.pdf-apps a:hover { opacity: 0.8; }
+.pdf-apps a:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
+.pdf-page { max-width: 960px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
+.pdf-lead { font-size: var(--text-title); font-weight: var(--weight-semibold); color: var(--text-main); line-height: 1.4; margin: 0; }
+.pdf-btn { font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); cursor: pointer; }
+.pdf-btn[disabled] { opacity: 0.5; cursor: default; }
+.pdf-btn.sub { background: var(--bg-card); color: var(--accent); }
+.pdf-btn:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
+.pdf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); }
+@media (max-width: 640px) { .pdf-head { flex-direction: column; align-items: flex-start; } }
+.pdf-balance { font-size: var(--text-caption); color: var(--text-main); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); padding: 0 var(--space-sm); line-height: 1.8; }
+.pdf-credit-msg { font-size: var(--text-caption); color: var(--text-main); line-height: 1.7; margin: calc(-1 * var(--space-sm)) 0 var(--space-md); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg-panel); }
+.pdf-buy { margin-top: var(--space-xl); }
+.pdf-back { margin: var(--space-xl) 0 0; font-size: var(--text-caption); line-height: 1.7; }
+.pdf-back a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header class="pdf-top"><div class="in">
+    <h1 class="pdf-mark"><a class="pdf-mark-link" href="/pdf"><span class="sq" aria-hidden="true">PDF</span><span class="name"><b>Make PDF</b><small>Passage Dictionary File</small></span></a></h1>
+</div>
+<nav class="pdf-apps" aria-label="アプリの切り替え">
+    <a href="/" aria-label="聖書リーダーへ" title="聖書リーダーへ"><img src="/favicon.svg" alt="" width="28" height="28" draggable="false"></a>
+    <a href="/search" aria-label="Greekn（検索）" title="Greekn（検索）"><span class="pdf-badge" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6.75" cy="6.75" r="4.25"/><path d="M10 10l3.5 3.5"/></svg></span></a>
+    <a href="/pdf" aria-label="Make PDFへ" title="Make PDFへ"><span class="pdf-badge" aria-hidden="true">PDF</span></a>
+    <span data-account-header></span>
+</nav></header>
+<div class="page pdf-page">
+    <div class="pdf-head">
+        <h2 class="pdf-lead" id="pdf-pricing-h">ページ分の購入</h2>
+        <span class="pdf-balance" id="pdf-balance" hidden></span>
+    </div>
+    <p class="pdf-credit-msg" id="pdf-credit-msg" role="status" aria-live="polite" hidden></p>
+    <section class="pdf-buy" id="pdf-buy" aria-labelledby="pdf-pricing-h">
+        <p>印刷は、1日3ページまで無料です（登録なし・毎日リセット）。それを超える分は、ページ分を購入すると、今日のうちに続きを作れます。無料枠を先に使い、そのあとに有料分を使います。有料分は1ページ分あたり ¥40（税込）で、1回の生成で引くのは最大10ページ分（¥400相当）までです。保存した冊子を開き直して印刷するときは、何も使いません。購入にはログインが必要です。</p>
+        <ul class="pdf-packs" id="pdf-packs">
+            <li data-pack="p25"><span class="lab">25ページ分<small>25ページ分</small></span><span class="price">¥1,000 <small>（税込）</small></span><button class="pdf-btn sub" type="button" data-buy="p25">購入する</button></li>
+            <li data-pack="p90"><span class="lab">90ページ分<small>75ページ分＋ボーナス15ページ分</small></span><span class="price">¥3,000 <small>（税込）</small></span><button class="pdf-btn sub" type="button" data-buy="p90">購入する</button></li>
+            <li data-pack="unlimited"><span class="lab">使い放題（買い切り）<small>将来のデータ更新も含みます。お支払いの累計が ¥18,000 に達したときも、以降は使い放題です</small></span><span class="price">¥15,000 <small>（税込）</small></span><button class="pdf-btn sub" type="button" data-buy="unlimited">購入する</button></li>
+        </ul>
+        <p class="pdf-buy-msg" id="pdf-buy-msg" role="status" hidden></p>
+        <p id="pdf-buy-unlimited" hidden>使い放題です。有料分は引きません。</p>
+        <p class="pdf-refund" id="pdf-refund">購入したページ分は期限なく使えます。生成が完了した分の返金には応じません。生成に失敗した場合は、引いたページ分を戻します。未使用のまま誤って購入した場合は、購入から8日以内にご連絡いただければ未使用分を返金します。サービスを終了する場合は、未使用分を払い戻します。</p>
+        <p>お支払いは Stripe の画面で行い、カード情報はこのサイトでは預かりません。残高と購入の履歴は、<a href="/account">アカウント</a>で確かめられます。販売者・価格・返金などは、<a href="/tokushoho">特定商取引法に基づく表記</a>に載せています（<a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a>）。</p>
+    </section>
+    <p class="pdf-back"><a id="pdf-back" href="/pdf">← Make PDF に戻る</a></p>
+</div>
+<script src="/app/pdf/pdf-credit-ui.js"></script>
+<script src="/assets/vendor/supabase/supabase.js"></script>
+<script src="/assets/js/account.js"></script>
+<script src="/assets/js/account-badge.js"></script>
+<script src="/app/pdf/pdf-pricing.js"></script>
+</body>
+</html>
