@@ -371,6 +371,13 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-coll-ed, .cmp-coll-form { display: flex; flex-direction: column; gap: var(--space-xs); margin-top: var(--space-xs); }
 .cmp-coll-frow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-coll-frow select { font: inherit; }
+/* #662：メモの対象の表示と、手で変える欄 */
+.cmp-coll-tgt { display: flex; flex-direction: column; gap: var(--space-xs); }
+.cmp-coll-tgt p { margin: 0; }
+.cmp-coll-tgt-main { font-size: var(--text-body); color: var(--text-main); }
+.cmp-coll-selnow b { color: var(--text-main); }
+.cmp-coll-widen { font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-coll-widen summary { cursor: pointer; }
 .cmp-coll .cmp-mine-note { margin-top: var(--space-xs); }
 /* 「加える」の入口（#661）：自分のメモ／自分の訳文の2つ。保存先の凍結文言は入口の直下 */
 .cmp-coll-kinds { display: inline-flex; gap: var(--space-xs); flex-wrap: wrap; }

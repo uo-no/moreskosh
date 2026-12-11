@@ -172,6 +172,7 @@ function scriptureSamples() {
 
     /* メモ（1–3節）と自分の訳文（2節） */
     await page.click(`${lane} .cmp-coll-kb[data-kind="memo"]`);   /* #661：入口は［自分のメモ｜自分の訳文］のボタン */
+    await page.click(`${lane} .cmp-coll-widen summary`);   /* #662：節の欄は「対象の節を手で変える」の中 */
     await page.selectOption(`${lane} .cmp-coll-f`, '1');
     await page.selectOption(`${lane} .cmp-coll-t`, '3');
     await page.fill(`${lane} .cmp-coll-form .cmp-coll-in`, '  呼ばれた使徒：召しの順序を見る。\n二行目のメモ  ');
