@@ -13,6 +13,8 @@
  *     prefers-reduced-motion: reduce では動きを付けない（.fg-motion なし・全要素が不透明度1）、動きありでもスクロールすれば全部見える。
  *   - #653（v3）：冒頭の小さな行（魚の門／英語の行）なし。ボタンは冒頭と最下部の2つで、文言「あなただけのワークスペースをつくろう」・行き先 /prep/dashboard が同じ。
  *     冒頭のボタンはスマホ幅でも最初の画面に入る。ワークスペースの再現の中身は白のまま（黒くしない）。
+ *     項目8：冒頭は FishGate → コピー → 説明文 → CTA の順。ネヘミヤ記 3:3 の引用が口語訳の本文（translations/JA1955）と一字一句一致。
+ *     「FishGate は、説教の材料が入ってくる場所です。」は使わない。項目9：見比べる見本は口語訳＋WEB（実データと一致）、文語訳なし。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -22,7 +24,10 @@ const http = require('http');
 const { chromium } = require('playwright');
 const { serve, PUB } = require('./lib/pdf-static-server.cjs');
 
-const CORE = '魚の門は、都に糧が運び込まれる門でした。FishGate は、説教の材料が入ってくる場所です。原語と訳を見比べ、必要なものを集め、原稿へ運ぶ。書く場所ではなく、備える門です。';
+/* #653 項目8：冒頭の説明文は本人の最終文（一字も変えない）。旧い説明文は冒頭から外す */
+const CORE = '原語と訳を見比べ、語義の分布を確かめ、必要なものを集めて原稿へ。説教者のためのワークスペースです。';
+const OLD_CORE = '魚の門は、都に糧が運び込まれる門でした。';
+const NEH = '魚の門はハッセナアの子らが建て、その梁を置き、そのとびらと横木と貫の木とを設けた。';
 const shotsIdx = process.argv.indexOf('--shots');
 const SHOTS = shotsIdx > 0 ? process.argv[shotsIdx + 1] : null;
 
@@ -65,6 +70,10 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     const info = await page.evaluate(() => ({
       h1: document.querySelector('h1')?.textContent.trim(),
       core: document.querySelector('.fg-core')?.textContent,
+      heroOrder: [...document.querySelector('.fg-hero > .fg-in').children].map((e) => e.tagName === 'H1' ? 'h1' : e.className.split(' ')[0]),
+      quote: document.querySelector('.fg-what .fg-quote p')?.textContent,
+      quoteCite: document.querySelector('.fg-what .fg-quote figcaption')?.textContent,
+      sample: [...document.querySelectorAll('.fg-trs .fg-tr')].map((e) => [e.firstChild.textContent, e.querySelector('small').textContent]),
       copy: document.querySelector('.fg-copy')?.textContent,
       text: document.body.innerText,
       canonical: document.querySelector('link[rel=canonical]')?.href,
@@ -77,7 +86,14 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       winBg: getComputedStyle(document.querySelector('.fg-win')).backgroundColor,
     }));
     check('E 見出しは FishGate、コピー「語るに備える、その側に。」。冒頭の小さな行（魚の門／英語の行）は無い（#653）。副題「説教の備え」と旧英語の行も無い（#651）', info.h1 === 'FishGate' && info.copy === '語るに備える、その側に。' && !info.eyebrow && !info.text.includes('Beside you as you prepare to preach.') && !info.text.includes('説教の備え') && !info.text.includes('sermon prep, beside your desk'), info.h1 + ' / ' + info.copy);
-    check('F 核の説明文が一字一句一致', info.core === CORE, info.core);
+    check('F 冒頭の説明文が本人の最終文と一字一句一致。旧い説明文は無い（#653 項目8）', info.core === CORE && !info.text.includes(OLD_CORE), info.core);
+    check('F2 冒頭の順：FishGate → コピー → 説明文 → CTA（#653 項目8）', JSON.stringify(info.heroOrder.filter((c) => ['h1', 'fg-copy', 'fg-core', 'fg-act'].includes(c))) === JSON.stringify(['h1', 'fg-copy', 'fg-core', 'fg-act']), info.heroOrder.join(' '));
+    const neh = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/NEH/3.json'), 'utf8')).verses['3'];
+    check('F3 ネヘミヤ記 3:3 の引用が口語訳の本文と一字一句一致。出典「― ネヘミヤ記 3:3（口語訳）」（#653 項目8）', info.quote === NEH && info.quote === neh && info.quoteCite === '― ネヘミヤ記 3:3（口語訳）', info.quote);
+    check('F4 「FishGate は、説教の材料が入ってくる場所です。」を使わない（#653 項目8）', !info.text.includes('説教の材料が入ってくる場所です'));
+    const web = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/WEB/JHN/1.json'), 'utf8')).verses['1'];
+    const ja = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/JHN/1.json'), 'utf8')).verses['1'];
+    check('F5 見比べる見本は口語訳（従来どおり 1:1 の冒頭の句）＋WEB（1:1 全体、実データの文字列）。文語訳なし（#653 項目9）', info.sample.length === 2 && info.sample[0][1] === '口語訳' && info.sample[0][0] === '初めに言があった。' && ja.startsWith(info.sample[0][0]) && info.sample[1][0] === web && info.sample[1][1] === 'WEB' && !info.text.includes('文語訳') && !info.text.includes('太初に言あり'), JSON.stringify(info.sample));
     check('G 価格（月 ¥1,000・年 ¥9,800）', info.text.includes('¥1,000') && info.text.includes('¥9,800'));
     check('H 学生は無料・登録が必要・申告3項目', info.text.includes('無料（登録が必要です）') && ['学校名', '学年', '卒業年月'].every((w) => info.text.includes(w)));
     check('I 「読むことと検索は無料のまま」を明記', info.text.includes('読むことと検索は無料のまま'));

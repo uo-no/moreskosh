@@ -7,7 +7,10 @@
      見せ方は #649 で LP として大きく見せ、#650 で「方向性 v2」（白ベースに Apple の大きさ＋Linear の光・奥行き・動き）に作り直した。
      文面の核は #642 のまま。CTA は /prep/dashboard（ログインはそちらで行う）。
      #653（v3）：冒頭の小さな行（魚の門／英語の行）を外し、冒頭にも CTA を置いた（行き先は最下部と同じ /prep/dashboard）。
-     ワークスペースの再現は灰の帯の上に置いて周囲でコントラストを作り、できること以下の余白と文字を締めた。 -->
+     ワークスペースの再現は灰の帯の上に置いて周囲でコントラストを作り、できること以下の余白と文字を締めた。
+     #653 項目8：冒頭は FishGate → コピー → 説明文（本人の最終文）→ CTA の順。旧い冒頭説明文（魚の門は、都に糧が…）は外し、
+     名の由来はネヘミヤ記 3:3（口語訳の本文そのまま）の引用として「どんな道具か」に置いた。
+     #653 項目9：「原語と訳を見比べる」の見本は口語訳＋WEB（ワークスペースの再現と揃える）。 -->
 <title>FishGate ― 語るに備える、その側に。｜魚の門</title>
 <meta name="description" content="FishGate（魚の門）は、説教の備えのための道具です。原語と訳を見比べ、必要なものを集め、原稿へ運ぶ。月 ¥1,000・年 ¥9,800、学生は無料。読むことと検索は無料のままです。">
 <link rel="canonical" href="https://moreskosh.com/prep">
@@ -70,7 +73,7 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-hero h1 { font-size: clamp(calc(var(--text-display) * 1.4), 8.6vw, calc(var(--text-display) * 4)); font-weight: var(--weight-bold); line-height: 1.04; letter-spacing: -0.035em; margin: 0; padding-bottom: 0.08em; }
 /* コピー「語るに備える、その側に。」（#651）：副題ではなくコピーとして見出しの下に大きく置く。句の切れ目でだけ折り返す */
 .fg-copy { margin: var(--space-lg) 0 0; font-size: clamp(calc(var(--text-display) * 1.1), 5.2vw, calc(var(--text-display) * 2.4)); font-weight: var(--weight-bold); line-height: 1.25; letter-spacing: -0.02em; padding-bottom: 0.08em; }
-.fg-core { max-width: 34em; margin: var(--space-7) auto 0; font-size: clamp(var(--text-body-lg), 2vw, var(--text-headline)); color: var(--text-sub); line-height: 1.95; text-align: left; }
+.fg-core { max-width: 30em; margin: var(--space-lg) auto 0; font-size: clamp(var(--text-body-lg), 2vw, var(--text-headline)); color: var(--text-sub); line-height: 1.8; }
 
 /* ── 製品画面：ワークスペースを黒い島として浮かせる ──
    #653：再現の中身は実画面どおり白のまま（黒くしない）。コントラストは周囲で作る：
@@ -152,6 +155,11 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 /* ── 3. どんな道具か ── */
 .fg-what p { margin: var(--space-lg) 0 0; max-width: 32em; font-size: clamp(var(--text-body-lg), 2vw, var(--text-headline)); color: var(--text-sub); line-height: 1.9; }
 .fg-what h2 + p { margin-top: var(--space-7); }
+/* 名の由来：ネヘミヤ記 3:3（口語訳の本文そのまま。#653 項目8）。飾りではなく引用として、左の線と出典で示す */
+.fg-quote { margin: var(--space-7) 0 0; max-width: 32em; padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); border-left: 2px solid rgba(0,0,0,0.5); }
+.fg-quote p { margin: 0; max-width: none; font-size: clamp(var(--text-body-lg), 2vw, var(--text-headline)); color: var(--text-main); line-height: 1.8; }
+.fg-quote figcaption { margin-top: var(--space-sm); font-size: var(--text-body); color: var(--text-hint); }
+.fg-what .fg-quote + p { margin-top: var(--space-7); }
 .fg-what .fg-ai { margin-top: var(--space-8); max-width: none; font-size: clamp(var(--text-headline), 4.6vw, calc(var(--text-display) * 2)); font-weight: var(--weight-bold); line-height: 1.3; letter-spacing: -0.02em; }
 
 /* 大きな一文は句の切れ目でだけ折り返す（「ませ／ん。」のような折れ方をさせない） */
@@ -209,7 +217,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-bgword { font-size: 22vw; }
   .fg-act { margin-top: var(--space-lg); }
   a.fg-btn { max-width: 100%; box-sizing: border-box; font-size: var(--text-body-lg); letter-spacing: 0; padding: var(--space-md) var(--space-lg); }
-  .fg-core { margin-top: var(--space-xl); line-height: 1.85; }
+  .fg-core { margin-top: var(--space-md); line-height: 1.75; }
   .fg-band { margin-top: var(--space-xl); padding: var(--space-8) 0 var(--space-xl); background: linear-gradient(180deg, rgba(0,0,0,0) 0, #ebebeb calc(var(--space-8) * 0.75), #e0e0e0 100%); }
   .fg-stage { padding: 10px; border-radius: var(--radius-l); }
   .fg-win { border-radius: calc(var(--radius-m) * 1.25); font-size: 13px; }
@@ -231,6 +239,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-pair { grid-template-columns: 1fr; gap: var(--space-xl); padding-top: var(--space-7); }
   .fg-what p { margin-top: var(--space-md); line-height: 1.8; }
   .fg-what h2 + p { margin-top: var(--space-lg); }
+  .fg-quote { margin-top: var(--space-lg); padding-left: var(--space-md); }
+  .fg-what .fg-quote + p { margin-top: var(--space-lg); }
   .fg-what .fg-ai { margin-top: var(--space-xl); }
   .fg-prices { grid-template-columns: 1fr; gap: var(--space-lg); margin-top: var(--space-xl); }
   .fg-prices dt { margin-bottom: var(--space-xs); }
@@ -256,11 +266,11 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
         <div class="fg-in">
             <h1 class="fg-grad fg-r">FishGate</h1>
             <p class="fg-copy fg-grad fg-r"><span class="fg-ph">語るに備える、</span><span class="fg-ph">その側に。</span></p>
+            <p class="fg-core fg-r"><span class="fg-ph">原語と訳を見比べ、</span><span class="fg-ph">語義の分布を確かめ、</span><span class="fg-ph">必要なものを集めて原稿へ。</span><span class="fg-ph">説教者のための</span><span class="fg-ph">ワークスペースです。</span></p>
             <div class="fg-act fg-r">
                 <a class="fg-btn" href="/prep/dashboard">あなただけのワークスペースをつくろう</a>
                 <p><span class="fg-ph">ログインは次の画面で行います</span><span class="fg-ph">（Google またはメールのリンク）。</span></p>
             </div>
-            <p class="fg-core fg-r">魚の門は、都に糧が運び込まれる門でした。FishGate は、説教の材料が入ってくる場所です。原語と訳を見比べ、必要なものを集め、原稿へ運ぶ。書く場所ではなく、備える門です。</p>
 
             <!-- 作業台の画面は「実物に近い再現」で見せる（スクリーンショットではない）。理由：画面の文字（本文・訳・語義）が
                  本文データ・訳文データ・語義データそのままで、どの幅でもにじまず読めること、画像の取り直しが要らないこと。
@@ -310,7 +320,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 
     <!-- 実物として出す文字列は本文データ・訳文データのまま：
          ギリシャ語 = public/bible_data/nt/JHN/1.json の 1:1・1:14（語の並びと句読点）、
-         口語訳 = public/translations/JA1955/JHN/1.json、文語訳 = public/translations/BUN/JHN/1.json、
+         口語訳 = public/translations/JA1955/JHN/1.json、WEB = public/translations/WEB/JHN/1.json（#653 で文語訳から WEB へ）、
          λόγος の 330 = bible_data の新約全体で strong G3056 の語数（2026-12-11 集計）。
          自分の訳文・原稿の見本は置かない（こちらで訳文を作って見せることになるため）。 -->
     <section class="fg-sec" aria-labelledby="fg1">
@@ -323,7 +333,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                     <span class="fg-greek fg-grad" lang="grc">Ἐν ἀρχῇ ἦν ὁ λόγος,</span>
                     <span class="fg-trs">
                         <span class="fg-tr">初めに言があった。<small>口語訳</small></span>
-                        <span class="fg-tr">太初に言あり、<small>文語訳</small></span>
+                        <span class="fg-tr" lang="en">In the beginning was the Word, and the Word was with God, and the Word was God.<small>WEB</small></span>
                     </span>
                 </div>
                 <div class="fg-r">
@@ -370,6 +380,11 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
     <section class="fg-sec fg-what" aria-labelledby="fg2">
         <div class="fg-in">
             <h2 id="fg2" class="fg-grad fg-r">どんな道具か</h2>
+            <!-- 引用は public/translations/JA1955/NEH/3.json の 3節そのまま（一字も変えない） -->
+            <figure class="fg-quote fg-r">
+                <p>魚の門はハッセナアの子らが建て、その梁を置き、そのとびらと横木と貫の木とを設けた。</p>
+                <figcaption>― ネヘミヤ記 3:3（口語訳）</figcaption>
+            </figure>
             <p class="fg-r">説教の準備をする机の横に開いておく道具です。何でもそろった研究ソフトの代わりではありません。</p>
             <p class="fg-r">説教を書くエディタでもありません。原稿は、ご自分の使い慣れた場所で書いてください。FishGate は、そこへ運ぶ材料を備える場所です。</p>
             <p class="fg-ai fg-grad fg-r"><span class="fg-ph">AI が聖書を</span><span class="fg-ph">翻訳することはありません。</span></p>
