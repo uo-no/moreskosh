@@ -53,7 +53,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(PUB, rel), 'utf8'));
 
 /* 取得してよい場所（既存の静的データとページの部品だけ）。これ以外への取得は FAIL */
-const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/, COLLECTED_READ, VIEWED_WRITE, ACCESS_CHECK];  /* ACCESS_CHECK：/prep を使える条件の確認（#594）。COLLECTED_READ：集めたもの（#589）の読み込み。lib/account-session.cjs が空で返す */
+const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* 箇所 URL（#643）＝ページ自体 */ /^\/prep\/sw\.js$/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/, COLLECTED_READ, VIEWED_WRITE, ACCESS_CHECK];  /* ACCESS_CHECK：/prep を使える条件の確認（#594）。COLLECTED_READ：集めたもの（#589）の読み込み。lib/account-session.cjs が空で返す */
 
 (async () => {
   const srv = await serve();
@@ -1281,7 +1281,7 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     await page.waitForFunction(() => document.querySelectorAll('.cmp-card').length && document.querySelector('.cmp-na28 li') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
     await page.waitForTimeout(1500);   /* 初回分の引き渡し（prep-cache-urls）を待つ */
     const st = await page.evaluate(async (shellKey) => {
-      const reg = await navigator.serviceWorker.getRegistration();
+      const reg = await navigator.serviceWorker.getRegistration(location.href);  /* 作業台は <base href="/">（#643）。引数なしは base URL＝/ で解決され scope 外になる */
       const keys = (await caches.keys()).sort();
       const has = async (k, u) => !!(await (await caches.open(k)).match(u));
       return {
@@ -1353,7 +1353,11 @@ const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|
     const b = await page.evaluate(() => ({ hint: !document.getElementById('cmp-hint').hidden, units: window.__compare.visibleUnits(), mine: !!document.querySelector('.cmp-pane[data-unit="text"][data-view="mine"] textarea.cmp-mine-in'), q: location.pathname }));
     check('567 （#603）案内の「取り込みの画面を開く」で本文の面に取り込みの画面が出て、案内は閉じ、ref は変わらない', !b.hint && b.units.includes('text') && b.mine && b.q === '/prep/luk/2-3', JSON.stringify(b));
     await ctx.close();
-    const n = await open(PC, '/prep/xyz/1');
+    /* 見つからない箇所は面を出さず案内だけ（#643）：open() の面待ちは使わず、案内の出現を待つ */
+    const nctx = await browser.newContext({ viewport: PC });
+    const n = { ctx: nctx, page: await nctx.newPage() };
+    await n.page.goto(base + '/prep/xyz/1');
+    await n.page.waitForSelector('[data-gate-dashboard]', { timeout: 20000 });
     check('567 箇所が読み取れない URL（/prep/xyz/1）では案内を出さない（ダッシュボードへ戻る案内だけ）', await n.page.evaluate(() => document.getElementById('cmp-hint').hidden && !!document.querySelector('[data-gate-dashboard]')), '');
     await n.ctx.close();
     const m = await open(SP, '/prep/luk/2-3');

@@ -99,7 +99,7 @@ const allErrors = [];
     const st = await prepState(page);
     check('A 申し込み前：/prep は本文を読み込まず「ご利用プランが必要です」', st.gate === 'ご利用プランが必要です' && !st.pane && !st.bible, JSON.stringify(st));
     const links = await page.$$eval('.cmp-gate a', (a) => a.map((x) => x.getAttribute('href')));
-    check('A 案内からご利用プラン（/account・戻り先付き）と学生の申告へ行ける。ログインの案内ではない', links.some((h) => h.startsWith('/account?return=%2Fprep%2Fcompare') && h.endsWith('#acct-billing')) && links.includes('/account/student') && !(await page.$('[data-gate-login]')), links.join(' '));
+    check('A 案内からご利用プラン（/account・戻り先付き）と学生の申告へ行ける。ログインの案内ではない', links.some((h) => h.startsWith('/account?return=%2Fprep%2From%2F1-1-7') && h.endsWith('#acct-billing')) && links.includes('/account/student') && !(await page.$('[data-gate-login]')), links.join(' '));
     await page.goto(base + '/account');
     await settle(page, 900);
     check('A /account：申し込みボタン（月 ¥1,000・年 ¥9,800）が出て、管理・解約は出ない', (await visible(page, '#acct-buy-monthly')) && (await visible(page, '#acct-buy-yearly')) && !(await visible(page, '#acct-portal')) && /ご利用プランでお使いいただけます/.test(await page.textContent('#acct-billing-status')), await page.textContent('#acct-billing-status'));
