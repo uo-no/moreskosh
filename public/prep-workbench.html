@@ -293,6 +293,11 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-adist { list-style: none; margin: 0; padding: 0 var(--space-sm); display: grid; grid-template-columns: auto 1fr auto; gap: 2px var(--space-sm); align-items: center; font-size: var(--text-caption); }
 .cmp-adist-r { display: contents; color: var(--text-sub); }
 .cmp-adist-r.is-cur { color: var(--text-main); font-weight: var(--weight-semibold); }
+/* #663：分布で選んだ語を先頭に固定し、節内のほかの語は折りたたみに回す */
+.cmp-pinned { margin-bottom: var(--space-sm); }
+.cmp-rest > summary { cursor: pointer; font-size: var(--text-caption); color: var(--text-sub); padding: var(--space-xs) 0; }
+.cmp-rest[open] > summary { margin-bottom: var(--space-sm); }
+.cmp-legend { flex: 1 0 100%; }
 .cmp-adist-bar { display: block; height: 8px; background: var(--bg-panel); border-radius: var(--radius-s); overflow: hidden; }
 .cmp-adist-bar > span { display: block; height: 100%; background: var(--text-hint); }
 .cmp-adist-r.is-cur .cmp-adist-bar > span { background: var(--accent); }

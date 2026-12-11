@@ -175,7 +175,9 @@
     const o = x && typeof x === 'object' ? x : {};
     return {
       tab: INSP_TABS.some((t) => t.id === o.tab) ? o.tab : DEFAULT_CONFIG.insp.tab,
-      dist: DIST_UNITS.includes(o.dist) ? o.dist : DEFAULT_CONFIG.insp.dist,
+      /* #663：分布の初期チップは左端。利用者が自分でチップを選んだ（distPicked）ときだけ、その選択を次回も持ち越す */
+      dist: o.distPicked && DIST_UNITS.includes(o.dist) ? o.dist : DIST_CHIPS[0].id,
+      distPicked: !!o.distPicked && DIST_UNITS.includes(o.dist),
     };
   }
   /* インスペクタの今の中身（表示単位） */
@@ -704,7 +706,7 @@
     const nextDist = dist || (DIST_UNITS.includes(cur) ? cur : cfg.insp.dist);
     if (idx !== inspIdx()) { setPaneUnit(idx, nextTab === 'dist' ? nextDist : nextTab); return; }
     if (nextTab === cfg.insp.tab && nextDist === cfg.insp.dist) return;
-    setConfig({ insp: { tab: nextTab, dist: nextDist } });
+    setConfig({ insp: { tab: nextTab, dist: nextDist, distPicked: !!(cfg.insp.distPicked || dist) } });
     replaceInspPane();
   }
   /* インスペクタの面だけを作り直す（左の本文面はそのまま。スクロール位置も選択も保つ） */
@@ -880,6 +882,19 @@
   /* 著者プロファイル（#548）：選択節（未選択なら範囲の先頭節）の語のうち、語義の割り当て済みの語だけをカード化し、
      その語義の著者別の用例数（sense-by-author.json）を横棒と件数で出す。解釈・評価の文章は書かない（数と分布だけ）。
      割り当ての取得は辞書の面と同じ経路（sense-map＋strong-alias＋lemmas → CompareData.buildCards の kind='sense'）。 */
+  /* #663：利用者向けの数は小数を出さない（表示だけ。データ・計算は変えない）。0 より大きく 1 未満（0.5 など、割り当てを分けた用例の取り分）は
+     四捨五入で 0 や 1 に変わってしまうので「1未満」と書く */
+  const numJa = (x) => { const v = Number(x); if (!isFinite(v)) return '0'; if (v > 0 && v < 1) return '1未満'; return Math.round(v).toLocaleString('ja-JP'); };
+  /* #663：分布の語の並び。選んだ語（S.selVid）があれば、その語のグラフを先頭に固定して見える位置に置き、節内のほかの語は
+     その下の折りたたみ（開閉は利用者の操作だけ）に回す。選んだ語が無い（または割り当てが無い）ときは、本文順のまま全部を出す。
+     items＝[{ vid, html }] */
+  function pinnedListHtml(items) {
+    const pin = S.selVid ? items.filter((i) => i.vid === S.selVid) : [];
+    if (!pin.length || pin.length === items.length) return `<ol class="cmp-acards">${items.map((i) => i.html).join('')}</ol>`;
+    const rest = items.filter((i) => i.vid !== S.selVid);
+    return `<ol class="cmp-acards cmp-pinned">${pin.map((i) => i.html).join('')}</ol>`
+      + `<details class="cmp-rest"><summary>この節のほかの語（${rest.length}）</summary><ol class="cmp-acards">${rest.map((i) => i.html).join('')}</ol></details>`;
+  }
   const _authorSummary = new Map();
   async function renderAuthor(body, gen) {
     const v = S.selVerse != null ? S.selVerse : S.verses[0];
@@ -888,6 +903,7 @@
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
     body.dataset.v = String(v);
+    body.dataset.sel = S.selVid || '';
     if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
     const author = CD.authorOfBook(data, S.ref.book);
     if (!author) { body.innerHTML = '<p class="cmp-empty">この書の著者は著者別データにありません。</p>'; return; }
@@ -897,17 +913,17 @@
       .filter((c) => c.kind === 'sense'))
       .map((c) => Object.assign(c, { dist: CD.senseByAuthor(data, c.sense.strong, c.sense.id) }))
       .filter((c) => c.dist);
-    const n = (x) => Number(x).toLocaleString('ja-JP');
-    let h = `<div class="cmp-dict-h cmp-author-h"><span class="cmp-dict-ref">著者：${esc(author.label)}</span><span class="cmp-dict-n">総用例 ${n(sum.total)}・見出し語 ${n(sum.lemmas)}</span><span class="cmp-dict-n">${v}節（語義の割り当て ${cards.length}）</span></div>`;
+    const n = numJa;
+    let h = `<div class="cmp-dict-h cmp-author-h"><span class="cmp-dict-ref">著者：${esc(author.label)}</span><span class="cmp-dict-n">総用例 ${n(sum.total)}・見出し語 ${n(sum.lemmas)}</span><span class="cmp-dict-n">${v}節（語義の割り当て ${cards.length}）</span><span class="cmp-dict-n cmp-legend">太字＝この書の著者（${esc(author.label)}）</span></div>`;
     if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>'; return; }
-    h += '<ol class="cmp-acards">';
+    const items = [];
     for (const c of cards) {
       const max = Math.max(1, ...c.dist.map((d) => d.count));
       const all = c.dist.reduce((x, d) => x + d.count, 0);
-      h += `<li class="cmp-acard" data-vid="${esc(c.vid)}"><button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span>${candBadge(c)}<b class="cmp-sense-l">${esc(c.sense.label)}</b><span class="cmp-acard-all">計 ${n(all)}</span></button>`
-        + `<ol class="cmp-adist" aria-label="この語義の著者別の用例数">${c.dist.map((d) => `<li class="cmp-adist-r${d.id === author.id ? ' is-cur' : ''}" data-author="${esc(d.id)}"><span class="cmp-adist-l">${esc(d.label)}</span><span class="cmp-adist-bar"><span style="width:${(d.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(d.count)}</span></li>`).join('')}</ol></li>`;
+      items.push({ vid: c.vid, html: `<li class="cmp-acard" data-vid="${esc(c.vid)}"><button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span>${candBadge(c)}<b class="cmp-sense-l">${esc(c.sense.label)}</b><span class="cmp-acard-all">計 ${n(all)}</span></button>`
+        + `<ol class="cmp-adist" aria-label="この語義の著者別の用例数">${c.dist.map((d) => `<li class="cmp-adist-r${d.id === author.id ? ' is-cur' : ''}" data-author="${esc(d.id)}"><span class="cmp-adist-l">${esc(d.label)}</span><span class="cmp-adist-bar"><span style="width:${(d.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(d.count)}</span></li>`).join('')}</ol></li>` });
     }
-    body.innerHTML = h + '</ol>';
+    body.innerHTML = h + pinnedListHtml(items);
   }
   /* 語別の共起分布（#549）：選択節（未選択なら範囲の先頭節）の語義の割り当て済みの語ごとに1行。
      同じ文（編集句読点 . · ; で区切った近似）に一緒に出る内容語（名詞・動詞・形容詞）の上位8件を横棒＋件数で出す。
@@ -923,6 +939,7 @@
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
     body.dataset.v = String(v);
+    body.dataset.sel = S.selVid || '';
     if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
     if (!_indexMap && index) _indexMap = CD.indexByStrong(index);
     const lang = (window.I18N && window.I18N.lang) || 'ja';
@@ -933,10 +950,10 @@
         const content = !!t && COOC_CLASSES.has(t.class);
         return Object.assign(c, { content, cooc: content ? CD.coocFor(data, c.strong, { limit: COOC_TOP, indexMap: _indexMap, alias, lang }) : null });
       });
-    const n = (x) => Number(x).toLocaleString('ja-JP');
+    const n = numJa;
     let h = `<div class="cmp-dict-h cmp-cooc-h"><span class="cmp-dict-ref">${v}節</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（総用例は語ごとに表示）</span><span class="cmp-dict-n">単位：文（編集句読点 . · ; で区切る）・上位${COOC_TOP}件</span></div>`;
     if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>'; return; }
-    h += '<ol class="cmp-acards">';
+    const items = [];
     for (const c of cards) {
       const head = `<button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span><span class="cmp-badge">${esc(c.strong)}</span>${c.cooc ? `<span class="cmp-acard-all">総用例 ${n(c.cooc.total)}</span>` : ''}</button>`;
       let b;
@@ -949,9 +966,9 @@
           return `<li class="cmp-adist-r" data-strong="${esc(p.strong)}"><span class="cmp-adist-l cmp-cdist-l"${lab ? ` title="${esc(lab)}"` : ''}><span class="cmp-gk-l">${esc(p.lemma)}</span>${lab ? `<span class="cmp-cdist-s">${esc(lab)}</span>` : ''}</span><span class="cmp-adist-bar"><span style="width:${(p.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(p.count)}</span></li>`;
         }).join('')}</ol>`;
       }
-      h += `<li class="cmp-acard cmp-ccard" data-vid="${esc(c.vid)}" data-strong="${esc(c.strong)}">${head}${b}</li>`;
+      items.push({ vid: c.vid, html: `<li class="cmp-acard cmp-ccard" data-vid="${esc(c.vid)}" data-strong="${esc(c.strong)}">${head}${b}</li>` });
     }
-    body.innerHTML = h + '</ol>';
+    body.innerHTML = h + pinnedListHtml(items);
   }
   /* 構文パターンの分布（#551）：選択節（未選択なら範囲の先頭節）の語義の割り当て済みの語ごとに1枚。
      2層に分けて出す（本人決定）：
@@ -971,12 +988,13 @@
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
     body.dataset.v = String(v);
+    body.dataset.sel = S.selVid || '';
     if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
     const lang = (window.I18N && window.I18N.lang) || 'ja';
     const cards = CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
       .filter((c) => c.kind === 'sense')
       .map((c) => Object.assign(c, { tok: S.byVid.get(c.vid) || null, syn: CD.syntaxFor(data, c.strong) }));
-    const n = (x) => Number(x).toLocaleString('ja-JP');
+    const n = numJa;
     let h = `<div class="cmp-dict-h cmp-syn-h"><span class="cmp-dict-ref">${v}節</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（総用例は語ごとに表示）</span><span class="cmp-dict-n">確定＝本文データの値を数えたもの／構文候補＝ルール判定の候補</span></div>`;
     if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>'; return; }
     /* 横棒の行。rows＝[{ label, count, key? }]、d＝割合の母数（0 なら割合を出さない） */
@@ -987,7 +1005,7 @@
     };
     const sec = (title, note, inner, cls) => inner ? `<div class="cmp-syn-sec${cls ? ' ' + cls : ''}"><div class="cmp-syn-t">${esc(title)}${note ? `<span class="cmp-syn-tn">${esc(note)}</span>` : ''}</div>${inner}</div>` : '';
     const sumOf = (o) => Object.values(o || {}).reduce((a, x) => a + Number(x), 0);
-    h += '<ol class="cmp-acards">';
+    const items = [];
     for (const c of cards) {
       const syn = c.syn;
       const cls = c.tok ? c.tok.class : '';
@@ -1031,9 +1049,9 @@
         cand = `<section class="cmp-syn-cand" aria-label="構文候補"><div class="cmp-syn-ch">構文候補<span class="cmp-syn-tag">候補</span><span class="cmp-syn-tn">判定した用例 ${n(syn.total)}</span></div><p class="cmp-syn-note">${esc(SYN_CAND_NOTE)}</p>`
           + (rows.length ? distHtml(rows, 0, { cand: true, aria: '構文候補と候補件数' }) : '<p class="cmp-cooc-none">2件以上の候補はありません。</p>') + '</section>';
       }
-      h += `<li class="cmp-acard cmp-scard" data-vid="${esc(c.vid)}" data-strong="${esc(c.strong)}">${head}<div class="cmp-syn-fixed">${fixed}</div>${cand}</li>`;
+      items.push({ vid: c.vid, html: `<li class="cmp-acard cmp-scard" data-vid="${esc(c.vid)}" data-strong="${esc(c.strong)}">${head}<div class="cmp-syn-fixed">${fixed}</div>${cand}</li>` });
     }
-    body.innerHTML = h + '</ol>';
+    body.innerHTML = h + pinnedListHtml(items);
   }
   /* 意味領域の分布（#557）：選択節（未選択なら範囲の先頭節）の語義の割り当て済みの語ごとに1枚。
      主表示＝その語義の領域パス（上位領域 › 小領域の日本語訳）＋Louw-Nida 番号（参照用・小さく）。
@@ -1050,15 +1068,16 @@
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
     body.dataset.v = String(v);
+    body.dataset.sel = S.selVid || '';
     if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
     if (!_indexMap && index) _indexMap = CD.indexByStrong(index);
     const cards = CD.expandCandidates(CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
       .filter((c) => c.kind === 'sense'))
       .map((c) => { const sid = `${c.sense.strong}:${c.sense.id}`; return Object.assign(c, { sid, dom: CD.domainFor(data, sid) }); });
-    const n = (x) => Number(x).toLocaleString('ja-JP');
+    const n = numJa;
     let h = `<div class="cmp-dict-h cmp-dom-h"><span class="cmp-dict-ref">${v}節</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（意味領域あり ${cards.filter((c) => c.dom).length}）</span></div>`;
     if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>' + domCreditHtml(); return; }
-    h += '<ol class="cmp-acards">';
+    const items = [];
     for (const c of cards) {
       const head = `<button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span>${candBadge(c)}<b class="cmp-sense-l">${esc(c.sense.label)}</b></button>`;
       let b;
@@ -1081,9 +1100,9 @@
       if (others.length) {
         b += `<div class="cmp-dom-others"><span class="cmp-dom-ot">この語の他の語義</span>${others.map((o) => `<span class="cmp-dom-o" data-sid="${esc(o.id)}">語義 ${esc(o.num)}：${esc(o.dom.sub ? o.dom.sub.ja : o.dom.top.ja)}</span>`).join('')}</div>`;
       }
-      h += `<li class="cmp-acard cmp-dcard" data-vid="${esc(c.vid)}" data-sid="${esc(c.sid)}">${head}${b}</li>`;
+      items.push({ vid: c.vid, html: `<li class="cmp-acard cmp-dcard" data-vid="${esc(c.vid)}" data-sid="${esc(c.sid)}">${head}${b}</li>` });
     }
-    body.innerHTML = h + '</ol>' + domCreditHtml();
+    body.innerHTML = h + pinnedListHtml(items) + domCreditHtml();
   }
   /* 自分の訳文（#550、#561 で訳名つきの複数保持＋比較セット＋並列表示）：利用者が自分の持っている訳文を、自分の準備のために貼る面。
      本文はこの端末の localStorage（TEXTS_KEY）にだけ置く。取得・送信・共有はしない。貼られた本文は生成・改変しない（節に分けて並べるだけ）。
@@ -2260,6 +2279,7 @@
     S.selVid = null;
     S.revealVid = null;
     applyHighlights();
+    syncDict({ scroll: false });   /* #663：分布の先頭固定も外す */
   }
   function selectVerse(v) {
     if (!S.verses.includes(v)) return;
@@ -2275,10 +2295,10 @@
     const bodies = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body, .cmp-pane[data-unit="author"] .cmp-body, .cmp-pane[data-unit="cooc"] .cmp-body, .cmp-pane[data-unit="syntax"] .cmp-body, .cmp-pane[data-unit="domains"] .cmp-body')];
     for (const body of bodies) {
       const unit = body.closest('.cmp-pane').dataset.unit;
-      if (unit === 'author') { if (body.dataset.v !== String(S.selVerse)) await renderAuthor(body, S.gen); }
-      else if (unit === 'cooc') { if (body.dataset.v !== String(S.selVerse)) await renderCooc(body, S.gen); }
-      else if (unit === 'syntax') { if (body.dataset.v !== String(S.selVerse)) await renderSyntax(body, S.gen); }
-      else if (unit === 'domains') { if (body.dataset.v !== String(S.selVerse)) await renderDomains(body, S.gen); }
+      if (unit === 'author') { if (body.dataset.v !== String(S.selVerse) || (body.dataset.sel || '') !== (S.selVid || '')) await renderAuthor(body, S.gen); }
+      else if (unit === 'cooc') { if (body.dataset.v !== String(S.selVerse) || (body.dataset.sel || '') !== (S.selVid || '')) await renderCooc(body, S.gen); }
+      else if (unit === 'syntax') { if (body.dataset.v !== String(S.selVerse) || (body.dataset.sel || '') !== (S.selVid || '')) await renderSyntax(body, S.gen); }
+      else if (unit === 'domains') { if (body.dataset.v !== String(S.selVerse) || (body.dataset.sel || '') !== (S.selVid || '')) await renderDomains(body, S.gen); }
       else if (S.dictVerse !== S.selVerse || !body.querySelector('.cmp-cards')) await renderDict(body, S.gen);
       applyHighlights();
       if (scroll && S.selVid) revealSelected(body);
@@ -2393,7 +2413,7 @@
     if (acard) {
       e.stopPropagation();
       if (e.target.closest('.cmp-acard-h')) {
-        if (S.selVid === acard.dataset.vid) { S.selVid = null; applyHighlights(); }
+        if (S.selVid === acard.dataset.vid) { S.selVid = null; applyHighlights(); syncDict({ scroll: false }); }
         else selectToken(acard.dataset.vid, { fromDict: true, lane: pane.dataset.unit });
       }
       return;
@@ -2465,11 +2485,11 @@
   /* #615：インスペクタを出して、指定のタブ（分布ならチップも）を開く。インスペクタを閉じていたら標準の配置（左＝本文／右＝インスペクタ）に戻す。
      左の本文面は置き換えない */
   function openInspector({ tab, dist } = {}) {
-    const insp = { tab: tab || cfg.insp.tab, dist: dist || cfg.insp.dist };
+    const insp = { tab: tab || cfg.insp.tab, dist: dist || cfg.insp.dist, distPicked: !!(cfg.insp.distPicked || dist) };
     if (inspIdx() < 0) {
       const lid = cfg.layout === '1' ? '2h' : cfg.layout;
       setConfig({ insp, layout: lid, panes: normalizePanes(cfg.panes, lid) }, { rerender: 'all' });
-    } else if (insp.tab !== cfg.insp.tab || insp.dist !== cfg.insp.dist) {
+    } else if (insp.tab !== cfg.insp.tab || insp.dist !== cfg.insp.dist || insp.distPicked !== !!cfg.insp.distPicked) {
       setConfig({ insp });
       replaceInspPane();
     }
