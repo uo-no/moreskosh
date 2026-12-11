@@ -284,6 +284,7 @@
     byVid: new Map(),     /* verseId → token */
     selVid: null,         /* 選択トークン（verseId） */
     selVerse: null,       /* 選択節（番号） */
+    selMade: false,       /* #662：利用者が節・語を選んだか（箇所を開いた直後の先頭節は「選んだ」に数えない） */
     dictVerse: null,      /* 辞書に出している節 */
     gen: 0,               /* 描画世代（古い非同期の描画を捨てる） */
     ot: false,            /* #595：旧約の箇所（自分の訳文のレーンだけ） */
@@ -1801,6 +1802,13 @@
   /* 貼り付けた1行目が拡張機能のラベルの形なら、訳名欄を訳名で埋める（本人が訳名欄を触った後は触らない） */
   main.addEventListener('input', (e) => {
     const t = e.target;
+    /* #662：書き始めたら、そのときの対象で固定する（あとで別の節を選んでも無言では変わらない） */
+    if (t.matches('.cmp-coll-sub[data-kind="memo"] .cmp-coll-in')) {
+      const tg = collTarget();
+      COLL.draft.text = t.value;
+      if (!COLL.draft.locked && t.value) { COLL.draft.locked = true; COLL.draft.from = tg.from; COLL.draft.to = tg.to; collSyncTarget(); }
+      return;
+    }
     if (mineReviewInput(t)) return;
     if (t.matches('.cmp-mine-label')) { t.dataset.auto = 'off'; return; }
     if (!t.matches('.cmp-mine-in')) return;
@@ -1919,7 +1927,7 @@
      「自分の訳文」レーン（#550。貼った訳文を端末内だけに置く）とは別のもの。あのレーンは「どこにも送信されません」と約束しているので、
        中身をアカウントへ移すことはしない（移行なし）。この面の注記でそのことを断る。
      失敗の扱い：読み込めない・保存できないときは、その旨を出すだけ（画面の他の面は止めない）。 */
-  const COLL = { key: null, items: [], state: 'idle', gen: 0, editing: null, addKind: 'memo' };   /* addKind（#661）：「加える」の入口（memo｜translation） */   /* state：idle｜loading｜ready｜error */
+  const COLL = { key: null, items: [], state: 'idle', gen: 0, editing: null, addKind: 'memo', draft: { text: '', locked: false, from: null, to: null } };   /* addKind（#661）：「加える」の入口（memo｜translation） */   /* state：idle｜loading｜ready｜error */
   const _dictCards = new Map();   /* 辞書の面に出しているカード（verseId → カード）。「集める」のポインタを作るため */
   const acct = () => window.Account || null;
   const collKey = () => (S.ref ? `${S.ref.book}.${S.ref.ch}` : null);
@@ -1932,6 +1940,7 @@
     if (!force && COLL.key === key && (COLL.state === 'ready' || COLL.state === 'loading')) return;
     const g = ++COLL.gen;
     COLL.key = key; COLL.items = []; COLL.state = 'loading'; COLL.editing = null;
+    COLL.draft = { text: '', locked: false, from: null, to: null };   /* 別の章を開いたら書きかけは持ち越さない */
     try {
       const rows = await A1.collected.listByPlace(S.ref.book, S.ref.ch);
       if (g !== COLL.gen) return;
@@ -1993,6 +2002,50 @@
     '自分の訳文：この端末だけに保存します。アカウントには上げません。',
     '語カード・メモ：アカウントに保存します。',
   ];
+  /* #662：書きかけメモの対象範囲。
+       ・書き始める前：選択中の節（利用者が選んでいなければ、いま開いている箇所全体）に追随する。
+       ・書き始めた後（または手で範囲を触った後）：固定（draft.locked）。別の節を選んでも無言では変えない。変えるのは「N節に変える」を押したときだけ。 */
+  const collRangeText = (a, b) => (b > a ? `${a}–${b}節` : `${a}節`);
+  function collTarget() {
+    const d = COLL.draft;
+    const ok = (v) => S.verses.includes(v);
+    if (d.locked && ok(d.from) && ok(d.to)) return { from: d.from, to: d.to, locked: true };
+    if (S.selMade && ok(S.selVerse)) return { from: S.selVerse, to: S.selVerse, locked: false, sel: true };
+    return { from: S.ref.from, to: S.ref.to, locked: false, sel: false };
+  }
+  /* 対象の読める表示（保存前に読める形）。選択中の節との食い違いがあれば、明示操作のボタンを添える */
+  function collTargetHtml() {
+    const t = collTarget();
+    const word = collRangeText(t.from, t.to);
+    const whole = t.from === S.ref.from && t.to === S.ref.to && S.verses.length > 1;
+    let h;
+    if (t.locked) h = `<p class="cmp-coll-tgt-main">対象：<b>${esc(word)}</b>にメモ${whole ? '（この箇所全体）' : ''}</p>`;
+    else if (t.sel) h = `<p class="cmp-coll-tgt-main">対象：<b>${esc(word)}</b>にメモ</p>`;
+    else h = `<p class="cmp-coll-tgt-main">対象：<b>この箇所全体（${esc(word)}）</b>にメモ</p><p class="cmp-mine-note">節を選んでいません。節を選ぶと、その節が対象になります。</p>`;
+    if (t.locked && S.selMade && !(S.selVerse === t.from && S.selVerse === t.to) && S.verses.includes(S.selVerse)) {
+      h += `<p class="cmp-mine-note">いま選んでいる節は${esc(collRangeText(S.selVerse, S.selVerse))}です。書きかけのメモの対象は、そのままです。</p>`
+        + `<span class="cmp-mine-act"><button type="button" data-coll="retarget">${esc(collRangeText(S.selVerse, S.selVerse))}に変える</button></span>`;
+    }
+    return h;
+  }
+  /* 節の選択が変わったとき、書きかけの文は消さずに、対象の表示・節の欄・見出しの「選択中」だけをそろえる */
+  function collSyncTarget() {
+    const t = collTarget();
+    main.querySelectorAll('.cmp-coll-form .cmp-coll-tgt').forEach((el) => { el.innerHTML = collTargetHtml(); });
+    main.querySelectorAll('.cmp-coll-form .cmp-coll-f').forEach((el) => { el.value = String(t.from); });
+    main.querySelectorAll('.cmp-coll-form .cmp-coll-t').forEach((el) => { el.value = String(t.to); });
+    main.querySelectorAll('.cmp-coll-selnow').forEach((el) => { el.innerHTML = collSelNowHtml(); });
+  }
+  function collSelNowHtml() {
+    return S.selMade && S.verses.includes(S.selVerse) ? `選択中の節：<b>${esc(collRangeText(S.selVerse, S.selVerse))}</b>` : '選択中の節：なし（この箇所全体）';
+  }
+  /* 節欄の値（手で広げたとき）を書きかけの対象として固定する */
+  function collRangeInput(el) {
+    const form = el.closest('.cmp-coll-sub');
+    const f = Number(form.querySelector('.cmp-coll-f').value), t = Number(form.querySelector('.cmp-coll-t').value);
+    COLL.draft.locked = true; COLL.draft.from = Math.min(f, t); COLL.draft.to = Math.max(f, t);
+    collSyncTarget();
+  }
   async function renderCollected(body, gen, msg) {
     body.classList.add('cmp-coll');
     if (!collReady()) {
@@ -2021,7 +2074,7 @@
       return `<span class="cmp-badge">語義 ${esc(ids[0])}</span>${l ? `<b class="cmp-sense-l">${esc(l)}</b>` : ''}`;
     };
     const vtext = (x) => esc(CD.collectedVerseText(x));
-    let h = `<p class="cmp-coll-lead">この箇所で集めたもの（${items.length}件）</p>`;   /* #647：箇所名は画面の題だけに出す */
+    let h = `<p class="cmp-coll-lead">この箇所で集めたもの（${items.length}件）</p><p class="cmp-coll-lead cmp-coll-selnow">${collSelNowHtml()}</p>`;   /* #647：箇所名は画面の題だけに出す */
     if (msg) h += `<p class="cmp-mine-msg cmp-coll-msg" role="status">${esc(msg)}</p>`;
     else h += '<p class="cmp-mine-msg cmp-coll-msg" role="status" hidden></p>';
     if (!items.length) h += '<p class="cmp-empty">この箇所で集めたものは、まだありません。辞書の語の「集める」や、下の欄から加えられます。</p>';
@@ -2045,7 +2098,7 @@
         h += `<li class="cmp-coll-i is-note" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><div class="cmp-coll-ih"><span class="cmp-coll-v">${vtext(x)}</span>`
           + (editing ? '' : `<span class="cmp-mine-act"><button type="button" data-coll="edit" data-id="${esc(x.id)}">書き直す</button><button type="button" data-coll="del" data-id="${esc(x.id)}">削除</button></span>`) + '</div>'
           + (editing
-            ? `<div class="cmp-coll-ed"><textarea class="cmp-mine-in cmp-coll-in" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="${title}を書き直す">${esc(x.body)}</textarea><span class="cmp-mine-act"><button type="button" data-coll="update" data-id="${esc(x.id)}">保存する</button><button type="button" data-coll="edit-cancel">やめる</button></span></div>`
+            ? `<div class="cmp-coll-ed"><p class="cmp-mine-note">対象は${esc(vtext(x))}のままです（書き直しでは変わりません）。</p><textarea class="cmp-mine-in cmp-coll-in" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="${title}を書き直す">${esc(x.body)}</textarea><span class="cmp-mine-act"><button type="button" data-coll="update" data-id="${esc(x.id)}">保存する</button><button type="button" data-coll="edit-cancel">やめる</button></span></div>`
             : `<div class="cmp-coll-body">${esc(x.body)}</div>`)
           + '</li>';
       }
@@ -2056,13 +2109,15 @@
     /* #661：「加える」の入口は2つ。自分のメモ＝アカウントへ保存（この欄）。自分の訳文＝既存の自分の訳文レーン（この端末だけ。openMineMgr）へ
        つなぐだけで、訳文をアカウントへ送る経路は作らない。入口の直下に保存先の凍結文言2行を出す */
     const kind = COLL.addKind === 'translation' ? 'translation' : 'memo';
+    const tgt = collTarget();
     const kbtn = (k, label) => `<button type="button" class="cmp-coll-kb${kind === k ? ' on' : ''}" data-coll="kind" data-kind="${k}" aria-pressed="${kind === k}">${label}</button>`;
     h += `<div class="cmp-coll-form"><h3 class="cmp-coll-h">加える</h3>`
       + `<div class="cmp-coll-kinds" role="group" aria-label="加えるもの">${kbtn('memo', '自分のメモ')}${kbtn('translation', '自分の訳文')}</div>`
       + `<div class="cmp-coll-dest">${COLL_DEST.map((t) => `<p class="cmp-mine-note">${esc(t)}</p>`).join('')}</div>`
-      + `<div class="cmp-coll-sub" data-kind="memo"${kind === 'memo' ? '' : ' hidden'}><div class="cmp-coll-frow">`
-      + `<select class="cmp-coll-f" aria-label="開始節">${collVerseOpts(S.ref.from)}</select><span>–</span><select class="cmp-coll-t" aria-label="終了節">${collVerseOpts(S.ref.to)}</select><span>節</span></div>`
-      + `<textarea class="cmp-mine-in cmp-coll-in" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="メモの本文（自分で書いたもの）" placeholder="自分で書いたメモ"></textarea>`
+      + `<div class="cmp-coll-sub" data-kind="memo"${kind === 'memo' ? '' : ' hidden'}><div class="cmp-coll-tgt" role="status">${collTargetHtml()}</div>`
+      + `<details class="cmp-coll-widen"><summary>対象の節を手で変える</summary><div class="cmp-coll-frow">`
+      + `<select class="cmp-coll-f" aria-label="開始節">${collVerseOpts(tgt.from)}</select><span>–</span><select class="cmp-coll-t" aria-label="終了節">${collVerseOpts(tgt.to)}</select><span>節</span></div></details>`
+      + `<textarea class="cmp-mine-in cmp-coll-in" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="メモの本文（自分で書いたもの）" placeholder="自分で書いたメモ">${esc(COLL.draft.text)}</textarea>`
       + '<span class="cmp-mine-act"><button type="button" data-coll="save">メモを保存する</button></span></div>'
       + `<div class="cmp-coll-sub" data-kind="translation"${kind === 'translation' ? '' : ' hidden'}>`
       + '<p class="cmp-coll-guide">自分の訳文は、本文の面の「自分の訳文」の画面で、訳名をつけて節ごとに貼ります。</p>'
@@ -2087,6 +2142,11 @@
       form.querySelectorAll('.cmp-coll-sub').forEach((d) => { d.hidden = d.dataset.kind !== COLL.addKind; });
       return;
     }
+    /* #662：書きかけメモの対象を、いま選んでいる節に変える（利用者の明示操作） */
+    if (act === 'retarget') {
+      if (S.selMade && S.verses.includes(S.selVerse)) { COLL.draft.locked = true; COLL.draft.from = COLL.draft.to = S.selVerse; collSyncTarget(); }
+      return;
+    }
     /* #661：自分の訳文は既存の自分の訳文レーン（この端末の localStorage だけ）で貼る。アカウントへは何も送らない */
     if (act === 'mine') { openMineMgr(); return; }
     if (!A1 || !collReady()) return;
@@ -2104,13 +2164,15 @@
         collRefresh('語カードを集めました。');
       } else if (act === 'save') {
         const form = btn.closest('.cmp-coll-sub');
-        const f = Number(form.querySelector('.cmp-coll-f').value), t = Number(form.querySelector('.cmp-coll-t').value);
+        /* #662：対象は画面に示している対象（collTarget）。節欄の値を読み直さない */
+        const tg = collTarget();
         /* 自分の訳文はアカウントへ送らない（本人決定 2026-12-10）。種類はメモに固定する */
-        const row = CD.noteRow('memo', S.ref, Math.min(f, t), Math.max(f, t), form.querySelector('.cmp-coll-in').value);
+        const row = CD.noteRow('memo', S.ref, tg.from, tg.to, form.querySelector('.cmp-coll-in').value);
         if (!row) { collMsg(btn, '本文を書いてから保存してください。'); btn.disabled = false; return; }
         const saved = await A1.collected.add(row);
         if (COLL.key === key) COLL.items.push(saved);
-        collRefresh('メモを保存しました。');
+        COLL.draft = { text: '', locked: false, from: null, to: null };
+        collRefresh(`${collRangeText(tg.from, tg.to)}にメモを保存しました。`);
       } else if (act === 'update') {
         const li = btn.closest('.cmp-coll-i');
         const x = COLL.items.find((y) => y.id === btn.dataset.id);
@@ -2166,6 +2228,7 @@
     if (lane) recordViewed(t, lane);
     S.selVid = vid;
     S.selVerse = Number(t.verse);
+    S.selMade = true;
     S.revealVid = reveal ? vid : null;
     if (reveal && !isMobile() && !S.ot && (inspIdx() < 0 || cfg.insp.tab !== 'dict')) {
       /* 語タブの面を作り直す。描き終わりに renderUnit が該当行を出す（revealSelected） */
@@ -2175,6 +2238,7 @@
     }
     syncDict({ scroll: !fromDict });
     applyHighlights();
+    collSyncTarget();
   }
   /* #616：辞書の面で選んだ語の行を表示位置に送り、押した直後なら枠を一瞬点滅させる */
   function revealSelected(body) {
@@ -2201,8 +2265,10 @@
     if (!S.verses.includes(v)) return;
     S.selVid = null;
     S.selVerse = v;
+    S.selMade = true;
     syncDict({ scroll: false });
     applyHighlights();
+    collSyncTarget();
   }
   /* 辞書の面：選択節が替わったら差し替え、選択トークンのカードを表示位置に出して展開する */
   async function syncDict({ scroll }) {
@@ -2361,6 +2427,7 @@
   }, true);
 
   main.addEventListener('change', (e) => {
+    if (e.target.matches('.cmp-coll-f, .cmp-coll-t')) { collRangeInput(e.target); return; }
     const pane = e.target.closest('.cmp-pane');
     if (!pane) return;
     if (e.target.matches('.cmp-unit')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
@@ -2760,6 +2827,7 @@
     S.byVid = new Map();
     S.selVid = null;
     S.selVerse = S.verses[0];
+    S.selMade = false;
     S.dictVerse = null;
     return true;
   }
@@ -2785,6 +2853,7 @@
     S.byVid = new Map(tokens.map((t) => [t.verseId, t]));
     S.selVid = null;
     S.selVerse = S.verses[0];
+    S.selMade = false;
     S.dictVerse = null;
     /* リーダー部品が AppState.location を参照する箇所（語の役割で読む等）のために、この画面の中でだけ現在地を入れる */
     try {
