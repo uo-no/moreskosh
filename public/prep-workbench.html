@@ -149,6 +149,8 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-tr { font-family: var(--font-prose); font-size: var(--cmp-tr, var(--text-body)); line-height: 1.8; margin-top: var(--space-xs); padding: 0 var(--space-xs); border-radius: var(--radius-s); cursor: default; }   /* #616：訳文の箱はクリック不可の見た目 */
 .cmp-tr.cmp-vsel { background: var(--highlight-light); }
 .cmp-tr-tag { font-family: var(--font-ui); font-size: var(--text-hint, var(--text-caption)); color: var(--text-sub); margin-right: var(--space-xs); }
+/* #654：ギリシャ語の行の「SBLGNT」札は、訳の札（口語訳・WEB）と同じ大きさ（訳文の文字サイズ）にそろえる */
+.cmp-gk > .cmp-tr-tag { font-size: var(--cmp-tr, var(--text-body)); }
 .cmp-wo-row { margin-top: var(--space-xs); }
 .cmp-wo-row > .cmp-tr-tag { display: block; }
 .cmp-mine-entry, .cmp-mine-back { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); padding-bottom: var(--space-sm); margin-bottom: var(--space-sm); border-bottom: 1px solid var(--border-soft); }
