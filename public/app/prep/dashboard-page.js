@@ -6,7 +6,8 @@
  *   - 最近見た箇所（枠2「見たもの」viewed_items。新しい順、同じ節は1つにまとめる）
  *   - 集めた箇所（枠1「集めたもの」collected_items を章ごとに束ね、種類ごとの件数を添える）
  *   - 自分の訳文（アカウントに保存した訳文＝collected_items の translation と、この端末の「自分の訳文」レーン compare_texts_v2 の章）
- *   - ご利用の状態（判定は Account.prepAccess() の1か所＝/account・作業台と同じ）と /account への導線
+ *   - ご利用の状態（判定は Account.prepAccess() の1か所＝/account・作業台と同じ）。/account への入口は右上のアカウントのアイコン
+ *     （#647。作業台と同じ形）にまとめ、この欄のボタンは使えない状態（申し込み・申告が要る）のときだけ出す
  *   - スマホ幅の下部ナビ（#646。作業台と同じ4項目：ホーム／本文／語／集めたもの。部品は app/prep/prep-nav.js）
  * 統計や飾りは足さない。新しいテーブルは作らない（アカウント基盤 supabase/migrations/20261208000000_account_base.sql の上に載せる）。
  * 未ログインではデータを読まず、ログインの案内だけを出す。
@@ -143,6 +144,9 @@
     try { acc = await A.prepAccess(); } catch (_) { acc = { allowed: false, reason: 'unknown' }; }
     let sub = acc.subscription || null;
     if (!sub && acc.reason !== 'subscription') { try { sub = await A.billing.get(); } catch (_) { /* 読めなくても表示は続ける */ } }
+    /* #647：アカウント設定への入口は右上のアイコンのメニューにある。ここのボタンは、申し込み・申告が要るとき（使えない状態）だけ出す */
+    const go = $('dsh-plan-go');
+    if (go) go.hidden = acc.reason === 'student' || acc.reason === 'subscription';
     if (acc.reason === 'student') {
       el.textContent = `学生の申告により、/prep を無料で使えます${acc.until ? `（${ymd(acc.until)}まで）` : ''}。`;
     } else if (acc.reason === 'subscription') {
@@ -181,12 +185,30 @@
     });
   }
 
+  /* ───────── アカウントのアイコンのメニュー（#647。作業台と同じ形） ───────── */
+  function setupAccountMenu() {
+    const box = $('dsh-acct');
+    const btn = $('dsh-menu-b');
+    const menu = $('dsh-menu');
+    if (!box || !btn || !menu) return;
+    box.hidden = false;
+    const badge = menu.querySelector('[data-account-badge]');
+    if (badge && window.AccountBadge) window.AccountBadge.mount(badge, 'prep', { layout: 'menu' });
+    if (box.dataset.ready) return;
+    box.dataset.ready = '1';
+    const close = (focus) => { if (menu.hidden) return; menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (focus) btn.focus(); };
+    btn.addEventListener('click', () => { menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); });
+    document.addEventListener('click', (e) => { if (!box.contains(e.target)) close(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
+  }
+
   /* ───────── 起動 ───────── */
   function showGate(notice) {
     $('dsh-loading').hidden = true;
     $('dsh-in').hidden = true;
     $('dsh-gate').hidden = false;
     if ($('dsh-nav')) $('dsh-nav').innerHTML = '';
+    if ($('dsh-acct')) $('dsh-acct').hidden = true;
     if (notice) $('dsh-gate-text').textContent = notice;
     document.title = 'FishGate ― 説教の備え：ログイン';
   }
@@ -196,6 +218,7 @@
     $('dsh-in').hidden = false;
     document.title = 'FishGate ― 説教の備え：ダッシュボード';
     setupOpen();
+    setupAccountMenu();
     renderNav();
     const local = localTranslations();
     await Promise.all([

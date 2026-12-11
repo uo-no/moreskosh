@@ -90,7 +90,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
     const b2 = await cardState(page, paul.vid);
     check('AC1 語タブを下までスクロールした後でも、押した語（Παῦλος）の行まで戻って展開している', b2.open && b2.inView, JSON.stringify(b2));
     /* 集めたものタブからも */
-    await page.click(`${INSP} .cmp-itab[data-itab="collected"]`); await settle(page);
+    await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);   /* #647：「集めたもの」の入口は箇所バー */
     const v3 = await tokOf(page, 3);
     await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${v3.tid}"]`); await settle(page);
     const c = await cardState(page, v3.vid);
@@ -162,7 +162,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
       shadow: getComputedStyle(document.querySelector('.cmp-pane[data-idx="0"] .cmp-vh[data-v="4"]')).boxShadow,
       head: document.querySelector('.cmp-pane[data-insp="1"] .cmp-dict-ref').textContent,
     }));
-    check('仕様3 「1節を選ぶ」（4）：押下状態が見え（その節だけ aria-pressed・枠）、辞書の見出しが 1:4 に連動', v.pressed === '4' && v.shadow !== 'none' && /1:4$/.test(v.head), JSON.stringify(v));
+    check('仕様3 「1節を選ぶ」（4）：押下状態が見え（その節だけ aria-pressed・枠）、辞書の見出しが 4節 に連動（#647：見出しは節番号だけ）', v.pressed === '4' && v.shadow !== 'none' && /^4節$/.test(v.head), JSON.stringify(v));
     check('AC3/AC4 ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }

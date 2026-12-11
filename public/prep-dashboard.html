@@ -43,6 +43,14 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-top h1 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0; }
 .dsh-top a { color: var(--accent-dark); font-size: var(--text-caption); text-decoration: none; }
 .dsh-top a:hover { text-decoration: underline; }
+/* #647：アカウントは右上のアイコン1つ（作業台と同じ形）。押すとログイン状態・保存先・アカウント設定への入口が出る */
+.dsh-acct { position: relative; }
+.dsh-menu-b { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; min-height: 30px; padding: 2px var(--space-sm); font: inherit; color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-pill); cursor: pointer; }
+.dsh-menu-b svg { fill: currentColor; }
+.dsh-menu-b:hover, .dsh-menu-b[aria-expanded="true"] { background: var(--accent-light); border-color: var(--accent-mid); }
+.dsh-menu-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.dsh-menu { position: absolute; right: 0; top: calc(100% + var(--space-xs)); z-index: 20; width: min(280px, calc(100vw - 2 * var(--space-md))); box-sizing: border-box; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); font-size: var(--text-caption); }
+.dsh-menu .acct-m-link { font-size: var(--text-caption); }
 .dsh-page { box-sizing: border-box; max-width: calc(640px + 2 * var(--space-md)); margin: 0 auto; padding: var(--space-md) var(--space-md) var(--space-xl); }
 .dsh-sec { padding: var(--space-lg) 0; }
 .dsh-sec + .dsh-sec { border-top: 1px solid var(--border-soft); }
@@ -80,7 +88,10 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 <body>
 <header class="dsh-top"><div class="in">
     <h1>FishGate ― 説教の備え <span class="dsh-meta">ダッシュボード</span></h1>
-    <a href="/account" id="dsh-account">アカウント設定</a>
+    <div class="dsh-acct" id="dsh-acct" hidden>
+        <button type="button" class="dsh-menu-b" id="dsh-menu-b" aria-haspopup="true" aria-expanded="false" aria-controls="dsh-menu" aria-label="メニュー（アカウント）" title="アカウント"><svg viewBox="0 0 14 14" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.6"/><path d="M1.8 13c0-3 2.3-4.8 5.2-4.8s5.2 1.8 5.2 4.8z"/></svg></button>
+        <div class="dsh-menu" id="dsh-menu" role="group" aria-label="アカウント" hidden><div data-account-badge></div></div>
+    </div>
 </div></header>
 <main class="dsh-page" id="dsh-main">
     <p class="dsh-loading" id="dsh-loading">読み込んでいます…</p>
@@ -121,7 +132,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
         <section class="dsh-sec" aria-labelledby="dsh-plan-h">
             <h2 id="dsh-plan-h">ご利用の状態</h2>
             <p class="dsh-state" id="dsh-plan">確かめています…</p>
-            <a class="dsh-btn sub" href="/account">アカウント設定を開く</a>
+            <a class="dsh-btn sub" id="dsh-plan-go" href="/account" hidden>アカウント設定を開く</a>
         </section>
 
         <p class="dsh-foot"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a></p>
@@ -132,6 +143,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 <script src="/app/state/book-data.js"></script>
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
+<script src="/assets/js/account-badge.js"></script>
 <script src="/app/prep/prep-nav.js"></script>
 <script src="/app/prep/dashboard-page.js"></script>
 </body>

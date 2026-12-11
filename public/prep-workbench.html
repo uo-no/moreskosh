@@ -50,17 +50,18 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 /* 箇所バー */
 .cmp-bar { position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border-soft); background: var(--bg); }
 .cmp-bar-place, .cmp-bar-tools { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
-/* #607：バーの整理。左＝箇所（移動）、右＝面の道具（集めたもの・配置・表示）、いちばん右＝アカウントのまとまり。
-   まとまりの間は縦の区切りで分け、アカウントの戻り先は「アカウント」をピル型のボタンで示す（動作は変えない） */
+/* #647：上部に常に出すのは、左＝箇所指定、右＝集めたもの（件数）とアイコンのメニューだけ。
+   ホーム・画面の並び・表示・アカウント（ログイン状態・保存先・アカウント設定）はアイコンのメニュー（#cmp-settings）にまとめる */
 .cmp-bar-tools { gap: var(--space-sm); }
-.cmp-bar-tools > .cmp-acct { order: 9; margin-left: var(--space-xs); padding-left: var(--space-sm); border-left: 1px solid var(--border); }
-.cmp-bar-tools > .cmp-acct:empty { display: none; }
-.cmp-bar .cmp-acct { gap: var(--space-sm); }
-.cmp-bar .cmp-acct .acct-dot { margin-right: calc(-1 * var(--space-xs)); }
-.cmp-bar .cmp-acct label { color: var(--text-sub); }
-.cmp-bar .cmp-acct a { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 30px; padding: 2px var(--space-sm); border: 1px solid var(--accent-mid); border-radius: var(--radius-pill); background: var(--accent-light); color: var(--accent-dark); font-weight: var(--weight-semibold); text-decoration: none; }
-.cmp-bar .cmp-acct a::before { content: ""; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--cmp-acct-ico) center / contain no-repeat; mask: var(--cmp-acct-ico) center / contain no-repeat; --cmp-acct-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='4.6' r='2.6'/%3E%3Cpath d='M1.8 13c0-3 2.3-4.8 5.2-4.8s5.2 1.8 5.2 4.8z'/%3E%3C/svg%3E"); }
-.cmp-bar .cmp-acct a:hover { background: var(--accent-mid); text-decoration: none; }
+.cmp-menu-b { min-width: 34px; justify-content: center; border-radius: var(--radius-pill); }
+.cmp-menu-b[aria-expanded="true"] { background: var(--accent-light); border-color: var(--accent-mid); }
+.cmp-menu-ico { fill: currentColor; stroke: none; }
+.cmp-btn svg.cmp-menu-ico { fill: currentColor; stroke: none; }
+.cmp-menu-sec { margin: 0; padding: var(--space-sm) 0; }
+.cmp-menu-sec + .cmp-menu-sec { border-top: 1px solid var(--border-soft); }
+.cmp-menu-sec:first-child { padding-top: var(--space-xs); }
+.cmp-menu-sec:last-child { padding-bottom: var(--space-xs); }
+.cmp-menu-sec .cmp-preset select { min-height: 30px; }
 .cmp-bar select, .cmp-pane-h select { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-xs); min-height: 30px; }
 .cmp-dash, .cmp-unit-s { font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-hint { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border-soft); background: var(--accent-light); font-size: var(--text-caption); color: var(--text-main); }
@@ -71,13 +72,11 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-btn.on { background: var(--accent-light); border-color: var(--accent-mid); }
 .cmp-btn svg { fill: none; stroke: currentColor; stroke-width: 1.2; }
 .cmp-nav { font-size: var(--text-body); min-width: 30px; justify-content: center; }
-.cmp-preset { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); }
-.cmp-preset select { min-height: 30px; }
 .cmp-add { margin-left: auto; font: inherit; font-size: var(--text-caption); color: var(--accent-dark); background: var(--bg); border: 1px solid var(--accent-mid); border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 26px; cursor: pointer; white-space: nowrap; }
 .cmp-add:hover { background: var(--accent-light); }
 .cmp-toast { position: fixed; left: 50%; bottom: var(--space-lg); transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: var(--space-md); background: var(--text-main); color: var(--bg); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); font-size: var(--text-caption); }
 .cmp-toast-b { font: inherit; color: var(--bg); background: transparent; border: 1px solid currentColor; border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 28px; cursor: pointer; font-weight: var(--weight-semibold); }
-.cmp-settings { position: absolute; right: var(--space-md); top: 100%; z-index: 20; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); width: min(360px, calc(100vw - 2 * var(--space-md))); max-height: 70vh; overflow: auto; font-size: var(--text-caption); }
+.cmp-settings { position: absolute; right: var(--space-sm); top: 100%; z-index: 20; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); width: min(360px, calc(100vw - 2 * var(--space-md))); max-height: 70vh; overflow: auto; font-size: var(--text-caption); }
 .cmp-settings fieldset, .cmp-tmenu fieldset { border: none; margin: 0 0 var(--space-sm); padding: 0; }
 .cmp-settings legend, .cmp-tmenu legend { font-weight: var(--weight-semibold); margin-bottom: var(--space-xs); padding: 0; }
 .cmp-settings label, .cmp-tmenu label { display: block; padding: 2px 0; }
@@ -100,8 +99,10 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .cmp-seg-b, .cmp-dens-b { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 0; border-right: 1px solid var(--border-soft); padding: 2px var(--space-xs); min-height: 28px; cursor: pointer; white-space: nowrap; }
 .cmp-seg-b:last-child, .cmp-dens-b:last-child { border-right: 0; }
 .cmp-seg-b.on, .cmp-dens-b.on { background: var(--accent); color: #fff; font-weight: var(--weight-semibold); }
-.cmp-nav-d { font-size: 10px; color: var(--text-sub); margin: 0 4px; white-space: nowrap; font-weight: normal; }
-@media (max-width: 720px) { .cmp-nav-d { display: none; } }
+/* #647：「訳文」のメニューのボタンには今の出し方を添える。メニューの中の出し方の切り替え */
+.cmp-tmenu-cur { color: var(--text-sub); }
+.cmp-tmenu .cmp-tm-dens { padding-bottom: var(--space-sm); border-bottom: 1px solid var(--border-soft); }
+.cmp-insp-t { padding-right: var(--space-sm); }
 .cmp-tmenu-b:hover, .cmp-tmenu-b[aria-expanded="true"] { border-color: var(--border); background: var(--bg); }
 .cmp-tmenu { position: absolute; left: var(--space-xs); top: 100%; z-index: 20; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); width: min(320px, calc(100vw - 2 * var(--space-md))); max-height: 70vh; overflow: auto; font-size: var(--text-caption); }
 .cmp-tmenu[hidden] { display: none; }
@@ -344,17 +345,12 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
   body:has(.cmp-mnav:not(:empty)) .cmp-toast { bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--space-sm)); }
   .cmp-bar { padding: var(--space-xs) var(--space-sm); }
   .cmp-bar-place { flex: 1 1 auto; flex-wrap: nowrap; }
-  #cmp-book { max-width: 7.5em; }
+  .cmp-bar-place { min-width: 0; }
+  #cmp-book { max-width: 9em; min-width: 0; }   /* #647：右はアイコンだけになったので、書名を少し広く見せる */
   .cmp-bar select { padding: 2px 0; }
   .cmp-unit-s { display: none; }
   .cmp-bar-tools { flex: 0 0 auto; margin-left: auto; }
   .cmp-bar-tools { gap: var(--space-xs); }
-  .cmp-bar-tools > .cmp-acct { margin-left: 0; padding-left: var(--space-xs); }
-  .cmp-bar .cmp-acct { gap: var(--space-xs); }
-  .cmp-bar .cmp-acct > span[title] { display: none; }
-  .cmp-bar .cmp-acct label { font-size: 0; }
-  .cmp-bar .cmp-acct label select { font-size: var(--text-caption); }
-  .cmp-bar .cmp-acct a { padding: 2px var(--space-xs); }
   .cmp-body { padding: var(--space-xs) var(--space-sm) var(--space-lg); }
   .cmp-pane { border-left: none; border-right: none; }
 }
@@ -426,11 +422,8 @@ body:has(.cmp-gate) { background: #f4f4f5; }
 /* 章またぎの箇所（#643）：章ごとに開くボタンの行。開いている章は .on */
 .cmp-span-n { color: var(--text-sub); }
 .cmp-span .cmp-btn .cmp-coll-n { margin-left: 2px; }
-/* 箇所バーのダッシュボードへの導線（#643） */
-.cmp-dash-link { font-size: var(--text-caption); color: var(--accent-dark); text-decoration: none; white-space: nowrap; }
-.cmp-dash-link:hover { text-decoration: underline; }
-/* 狭い画面：導線を足した分で道具の行が幅を超えるときは、行の中で折り返す（横にはみ出さない） */
-@media (max-width: 760px) { .cmp-bar-tools { flex: 1 1 auto; max-width: 100%; justify-content: flex-end; } }
+/* ダッシュボードへの導線（#643。#647 からアイコンのメニューの先頭。モバイルは下部ナビの「ホーム」） */
+.cmp-dash-link { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -477,7 +470,7 @@ body:has(.cmp-gate) { background: #f4f4f5; }
 <script src="/app/ui/word-detail.js"></script>
 <script src="/app/ui/app-shell.js"></script>
 <script src="/app/ui/reading-support.js"></script>
-<!-- アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え -->
+<!-- アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（#647 からアイコンのメニューの中） -->
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
 <script src="/assets/js/account-badge.js"></script>

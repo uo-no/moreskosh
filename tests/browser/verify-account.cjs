@@ -357,12 +357,13 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     await settle(page, 600);
     check('I /prep ログイン中：箇所バーにログイン状態と保存先（既定は「この端末」）', /ログイン中/.test(await page.textContent('#cmp-bar [data-account-badge]')) && (await page.$eval('#cmp-bar [data-account-badge] select', (s) => s.value)) === 'device');
     check('I /prep 保存先「この端末」のあいだはアカウントへ上げない', !state.log.some((r) => r.path === '/rest/v1/user_settings'));
+    await page.click('#cmp-bar [data-act="settings"]');   /* #647：ログイン状態・保存先はアイコンのメニューの中 */
     await page.selectOption('#cmp-bar [data-account-badge] select', 'account'); await settle(page, 800);
     const up = state.log.filter((r) => r.path === '/rest/v1/user_settings' && r.method === 'POST');
     check('I /prep 「アカウント」に切り替えると、アカウントに無い構成を端末から上げる（prep.compare_config）', up.length === 1 && up[0].body.key === 'prep.compare_config' && up[0].body.value && typeof up[0].body.value === 'object', up.map((r) => JSON.stringify(r.body).slice(0, 80)).join(' '));
     /* 構成を変える（文字サイズ）と、まとめてアカウントへ上げる */
     const before = state.log.filter((r) => r.path === '/rest/v1/user_settings' && r.method === 'POST').length;
-    await page.click('#cmp-bar [data-act="settings"]');
+    if (await page.$eval('#cmp-settings', (e) => e.hidden)) await page.click('#cmp-bar [data-act="settings"]');
     const fontInputs = await page.$$('#cmp-settings input[name="cmp-fs"]');
     if (fontInputs.length) { await fontInputs[2].check(); }
     await settle(page, 2200);
