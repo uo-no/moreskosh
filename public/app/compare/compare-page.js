@@ -771,7 +771,7 @@
     body.classList.add('cmp-textlike');
     const columns = !isMobile() && cfg.textLayout === 'columns' && multi && columnsAllowed(mats);
     if (columns) {
-      const heads = mats.map((k) => (k === MAT_GREEK ? 'ギリシャ語' : TR_BY_CODE[k.slice(3)].short));
+      const heads = mats.map((k) => (k === MAT_GREEK ? 'ギリシャ語（SBLGNT）' : TR_BY_CODE[k.slice(3)].short));
       const n = heads.length;
       let h = `<div class="cmp-cols" style="grid-template-columns: 2.5em repeat(${n}, minmax(0, 1fr));"><div class="cmp-col-h"></div>${heads.map((x) => `<div class="cmp-col-h">${esc(x)}</div>`).join('')}`;
       for (const v of S.verses) {
@@ -788,7 +788,7 @@
     for (const v of S.verses) {
       h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
       for (const k of mats) {
-        if (k === MAT_GREEK) h += `<div class="cmp-gk" data-v="${v}">${greekHtml(v)}</div>`;
+        if (k === MAT_GREEK) h += `<div class="cmp-gk" data-v="${v}">${tag('SBLGNT')}${greekHtml(v)}</div>`;
         else if (k === MAT_WO) h += `<div class="cmp-wo-row" data-v="${v}">${tag('語順')}${woHtml(v)}</div>`;
         else if (isTrMat(k)) { const c = k.slice(3); h += `<div class="cmp-tr" data-v="${v}" data-code="${c}">${tag(TR_BY_CODE[c].short)}${trCell(trAt[c], v)}</div>`; }
         else { const l = k.slice(5); h += `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(l)}">${tag(l)}${mineCellHtml(ents[l], v)}</div>`; }

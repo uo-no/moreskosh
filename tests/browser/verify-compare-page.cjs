@@ -1620,7 +1620,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         const r = await open(PC, '/prep/rom/1-1-3', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text', 'dict'], mats }), compare_texts_v2: V2 } });
         const x = await r.page.evaluate(() => {
           const b = document.querySelector('.cmp-pane[data-unit="text"] .cmp-body');
-          return { secs: b.querySelectorAll('.cmp-verse').length, tags: b.querySelectorAll('.cmp-tr-tag').length, v1: [...b.querySelectorAll('.cmp-verse[data-v="1"] .cmp-verse-b > *')].map((el) => (el.classList.contains('cmp-gk') ? 'GK' : el.classList.contains('cmp-wo-row') ? 'WO' : el.dataset.label || el.dataset.code) + ':' + (el.querySelector('.cmp-missing') ? '-' : '+')), entry: !!b.querySelector('[data-mine="mgr"]'), chips: b.querySelectorAll('.wlv-chip').length, gk: b.querySelectorAll('.cmp-gk [data-token-id]').length };
+          return { secs: b.querySelectorAll('.cmp-verse').length, tags: b.querySelectorAll('.cmp-tr-tag').length, v1: [...b.querySelectorAll('.cmp-verse[data-v="1"] .cmp-verse-b > *')].map((el) => (el.classList.contains('cmp-gk') ? 'GK' : el.classList.contains('cmp-wo-row') ? 'WO' : el.dataset.label || el.dataset.code) + ':' + (el.querySelector('.cmp-missing') ? '-' : '+')), entry: !!b.querySelector('[data-mine="mgr"]'), chips: b.querySelectorAll('.wlv-chip').length, gk: b.querySelectorAll('.cmp-gk [data-token-id]').length, gkTags: [...b.querySelectorAll('.cmp-gk > .cmp-tr-tag')].map((el) => el.textContent), gkLine: (() => { const g = b.querySelector('.cmp-verse[data-v="1"] .cmp-gk'), t = g && g.querySelector('.cmp-tr-tag'), w = g && g.querySelector('.gk-word'), r = b.querySelector('.cmp-verse[data-v="1"] .cmp-tr .cmp-tr-tag'); if (!t || !w || !r) return null; const tb = t.getBoundingClientRect(), wb = w.getBoundingClientRect(), cs = (e) => getComputedStyle(e); return { same: Math.abs((tb.top + tb.bottom) / 2 - (wb.top + wb.bottom) / 2) < 10, fs: cs(t).fontSize === cs(r).fontSize, col: cs(t).color === cs(r).color, bg: cs(t).backgroundColor === 'rgba(0, 0, 0, 0)', gkBigger: parseFloat(cs(w).fontSize) > parseFloat(cs(t).fontSize) }; })() };
         });
         x.errors = r.page.errors.slice();
         await r.ctx.close();
@@ -1638,8 +1638,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       check('#603 この章に取り込んでいない訳名は並べない（全節「（未入力）」の行を出さない）。それしか選んでいないときだけは「（未入力）」の行で出す',
         away.v1.join() === 'GK:+' && away.tags === 0 && !away.entry && awayOnly.v1.join() === '不在の訳:-' && awayOnly.secs === 3 && ![away, awayOnly].some((x) => x.errors.length), JSON.stringify({ away, awayOnly }));
       const all = await one(['mine:乙', 'tr:WEB', 'wo', 'mine:新改訳2017', 'greek', 'tr:JA1955']);
-      check('#603 複数の材料は1節＝1ブロックに固定の順で積む（ギリシャ語・語順・訳は TRANSLATIONS の順・取り込んだ訳は比較セットの順）。選んだ順には依らない',
-        all.v1.join() === 'GK:+,WO:+,JA1955:+,WEB:+,新改訳2017:+,乙:-' && all.tags === 3 * 5 && all.entry && !all.errors.length, JSON.stringify(all));
+      check('#603・#654 複数の材料は1節＝1ブロックに固定の順で積む（ギリシャ語・語順・訳は TRANSLATIONS の順・取り込んだ訳は比較セットの順）。選んだ順には依らない。ギリシャ語の行には訳と同じ札で「SBLGNT」が本文の頭に同じ行で付く（札は訳の札と同じ大きさ・色・箱なし、本文の大きさは札より大きいまま）',
+        all.v1.join() === 'GK:+,WO:+,JA1955:+,WEB:+,新改訳2017:+,乙:-' && all.tags === 3 * 6 && all.gkTags.join() === 'SBLGNT,SBLGNT,SBLGNT' && JSON.stringify(all.gkLine) === '{"same":true,"fs":true,"col":true,"bg":true,"gkBigger":true}' && all.entry && !all.errors.length, JSON.stringify(all));
     }
     /* 3. 旧設定の移行：greek・tr・mine・wo の面を含む構成でも開き、面は text に、材料は面の中身に読み替わる（重なりは FILL_ORDER で解く） */
     {
