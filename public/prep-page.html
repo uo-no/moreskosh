@@ -182,7 +182,9 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-big .fg-lemma { font-family: var(--font-greek); font-size: clamp(calc(var(--text-display) * 1.3), 6vw, calc(var(--text-display) * 3)); line-height: 1; }
 .fg-count { display: block; font-size: var(--text-body-lg); color: var(--text-sub); text-align: right; }
 .fg-count b { display: inline-block; font-size: clamp(calc(var(--text-display) * 2.6), 15vw, calc(var(--text-display) * 7.5)); font-weight: var(--weight-bold); line-height: 0.9; letter-spacing: -0.06em; margin: 0 0.06em; vertical-align: -0.08em; font-variant-numeric: tabular-nums; }
-.fg-sense { margin: var(--space-lg) 0 var(--space-sm); display: flex; align-items: baseline; gap: var(--space-sm); flex-wrap: wrap; font-size: var(--text-body); }
+.fg-sense { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--text-body); color: var(--text-sub); }
+.fg-sense-s { margin: var(--space-md) 0 0; font-size: var(--text-caption); color: var(--text-hint); line-height: 1.6; }
+.fg-sense-s .gk { font-family: var(--font-greek); }
 .fg-sense .gk { font-family: var(--font-greek); font-size: var(--text-title); }
 .fg-sense em { font-style: normal; padding: 1px 8px; border-radius: var(--radius-s); background: #efefef; }
 .fg-sense .n { margin-left: auto; color: var(--text-sub); }
@@ -218,18 +220,14 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-out span { display: block; padding: var(--space-sm); border-radius: var(--radius-pill); background: #111; color: #fff; text-align: center; font-size: var(--text-body); font-weight: var(--weight-semibold); box-shadow: 0 10px 24px -12px rgba(0,0,0,0.6); }
 .fg-out small { display: block; text-align: center; font-size: var(--text-caption); color: var(--text-hint); }
 
-/* ── 3. 比較表：研究ソフトとの違い（正直に。持たないものは持たないと書く） ── */
-.fg-tablewrap { margin-top: var(--space-7); border-radius: calc(var(--radius-l) * 1.25); border: 1px solid rgba(0,0,0,0.1); background: #fff; box-shadow: 0 40px 80px -40px rgba(0,0,0,0.3); overflow: hidden; }
-.fg-table { width: 100%; border-collapse: collapse; font-size: var(--text-body-lg); line-height: 1.6; }
-.fg-table th, .fg-table td { padding: var(--space-md) var(--space-lg); text-align: left; vertical-align: top; border-bottom: 1px solid #ececec; }
-.fg-table tr:last-child th, .fg-table tr:last-child td { border-bottom: none; }
-.fg-table thead th { font-size: var(--text-body); color: var(--text-sub); font-weight: var(--weight-semibold); background: #fafafa; }
-.fg-table thead th.fg-us { background: #111; color: #fff; font-size: var(--text-body-lg); }
-.fg-table tbody th { width: 22%; font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
-.fg-table td.fg-us { width: 42%; background: #f6f6f6; color: var(--text-main); font-weight: var(--weight-semibold); }
-.fg-table td { color: var(--text-sub); }
-.fg-table .no { color: var(--text-hint); font-weight: 400; }
-.fg-table-note { margin: var(--space-md) 0 0; font-size: var(--text-body); color: var(--text-hint); }
+/* ── 3. 今の学び方に、どう足すか（#655 追補。比較表から組み替え） ── */
+.fg-add { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); margin-top: var(--space-7); }
+.fg-addc { padding: clamp(var(--space-md), 2.4vw, var(--space-xl)); border-radius: calc(var(--radius-l) * 1.25); background: #fff; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 40px 80px -40px rgba(0,0,0,0.3), 0 12px 24px -16px rgba(0,0,0,0.18); }
+.fg-addc h3 { margin: 0; font-size: clamp(var(--text-title), 2.2vw, var(--text-headline)); font-weight: var(--weight-bold); line-height: 1.3; letter-spacing: -0.01em; }
+.fg-addc p { margin: var(--space-md) 0 0; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
+.fg-nohave { margin-top: var(--space-lg); padding: var(--space-lg) clamp(var(--space-md), 2.4vw, var(--space-xl)); border-radius: var(--radius-l); border: 1.5px dashed rgba(0,0,0,0.3); background: #f6f6f6; }
+.fg-nohave b { display: block; font-size: var(--text-body-lg); }
+.fg-nohave ul { margin: var(--space-sm) 0 0; padding: 0 0 0 1.2em; color: var(--text-sub); font-size: var(--text-body-lg); line-height: 1.9; }
 
 /* ── 4. どんな道具か：黒い帯の面（#655 で料金ではなくこちらを黒にした） ── */
 .fg-dark { background: radial-gradient(60% 50% at 30% 0%, #2a2a2a 0%, #0b0b0b 60%), #0b0b0b; color: #f2f2f2; overflow: hidden; }
@@ -344,17 +342,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-var { grid-template-columns: 1fr; gap: var(--space-sm); padding: var(--space-md); }
   .fg-flow { grid-template-columns: 1fr; }
   .fg-arrow { text-align: center; transform: rotate(90deg); }
-  .fg-tablewrap { margin-top: var(--space-xl); }
-  .fg-table, .fg-table thead, .fg-table tbody, .fg-table tr, .fg-table th, .fg-table td { display: block; width: auto !important; }
-  .fg-table thead { display: none; }
-  .fg-table tbody tr { padding: var(--space-md); border-bottom: 1px solid #ececec; }
-  .fg-table tbody th, .fg-table td { padding: 0; border: none; }
-  .fg-table tbody th { margin-bottom: var(--space-xs); }
-  .fg-table td { font-size: var(--text-body); }
-  .fg-table td.fg-us { padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-s); margin-bottom: var(--space-xs); }
-  .fg-table td::before { display: block; font-size: var(--text-caption); color: var(--text-hint); font-weight: 400; }
-  .fg-table td.fg-us::before { content: "FishGate"; }
-  .fg-table td.fg-them::before { content: "研究ソフト"; }
+  .fg-add { grid-template-columns: 1fr; margin-top: var(--space-xl); gap: var(--space-md); }
+  .fg-addc p { margin-top: var(--space-sm); line-height: 1.75; }
   .fg-what p { margin-top: var(--space-md); line-height: 1.8; }
   .fg-quote { margin-top: var(--space-lg); padding-left: var(--space-md); }
   .fg-what .fg-quote + p { margin-top: var(--space-lg); }
@@ -390,7 +379,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <p class="fg-core fg-r"><span class="fg-ph">原語と訳を見比べ、</span><span class="fg-ph">語義の分布を確かめ、</span><span class="fg-ph">必要なものを集めて原稿へ。</span><span class="fg-ph">説教者のための</span><span class="fg-ph">ワークスペースです。</span></p>
             <div class="fg-act fg-r">
                 <a class="fg-btn" href="/prep/dashboard">あなただけのワークスペースをつくろう</a>
-                <p><span class="fg-ph">ログインは次の画面で行います</span><span class="fg-ph">（Google またはメールのリンク）。</span></p>
+                <p><span class="fg-ph">パスワードは要りません。</span><span class="fg-ph">Google、またはメールで届くリンクで入れます。</span></p>
             </div>
 
             <!-- ワークスペースの画面は「実物に近い再現」で見せる（スクリーンショットではない）。理由：画面の文字（本文・訳・語義）が
@@ -459,10 +448,10 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <div class="fg-feat">
                 <div class="fg-ftext fg-r">
                     <span class="fg-fno" aria-hidden="true">01</span>
-                    <h3><span class="fg-ph">いつもの訳を、</span><span class="fg-ph">取り込んで並べる</span></h3>
-                    <p>ご自分がいつも使っている訳の本文を貼り付けるだけで取り込めます。節ごとに分けて、ギリシャ語の本文の下に1節ずつ並べて見比べられます。</p>
-                    <p>SBLGNT・口語訳・WEB と、取り込んだ訳。読み比べたい訳を選んで並べます。</p>
-                    <p class="fg-fine">取り込んだ本文は、この端末のブラウザにだけ保存され、どこにも送信されません。</p>
+                    <h3><span class="fg-ph">いつもの聖書の本文を、</span><span class="fg-ph">取り込んで並べる</span></h3>
+                    <p>訳文には権利があるため、FishGate からは提供できません。だから、お手元の聖書の本文を貼り付けて取り込める形にしました。節ごとに分けて、ギリシャ語の本文の下に1節ずつ並べて見比べられます。</p>
+                    <p>SBLGNT・口語訳・WEB と、取り込んだ本文。読み比べたいものを選んで並べます。</p>
+                    <p class="fg-fine">取り込んだ本文は、あなたの端末の中だけに保存します。私たちのサーバーには送られません。ブラウザのデータを消すと、取り込んだ本文も消えます。</p>
                 </div>
                 <div class="fg-card fg-r">
                     <span class="fg-ref">ヨハネの福音書 1:1</span>
@@ -470,7 +459,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                         <div class="fg-cmp-g" lang="grc"><span class="fg-lab">SBLGNT</span>Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος.</div>
                         <div class="fg-cmp-t"><span class="fg-lab">口語訳</span><span>初めに言があった。言は神と共にあった。言は神であった。</span></div>
                         <div class="fg-cmp-t" lang="en"><span class="fg-lab">WEB</span><span>In the beginning was the Word, and the Word was with God, and the Word was God.</span></div>
-                        <div class="fg-cmp-mine"><span class="fg-lab">あなたの訳</span><span>手元の訳文を貼ると、ここに節ごとに並びます</span></div>
+                        <div class="fg-cmp-mine"><span class="fg-lab">あなたの本文</span><span>手元の本文を貼ると、ここに節ごとに並びます</span></div>
                     </div>
                 </div>
             </div>
@@ -479,7 +468,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                 <div class="fg-ftext fg-r">
                     <span class="fg-fno" aria-hidden="true">02</span>
                     <h3><span class="fg-ph">語を、</span><span class="fg-ph">辞書だけでなく</span><span class="fg-ph">分布で見る</span></h3>
-                    <p>気になる語が、新約聖書のほかの箇所でどの語義で使われているか。著者ごとの偏り、一緒に現れる語、構文の形、意味領域まで、その場で確かめられます。</p>
+                    <p>気になる語が、新約聖書のほかの箇所でどう使われているか。330 回の用例が、どの著者に多いか。一緒に現れる語、構文の形、意味領域まで、その場で確かめられます。</p>
                     <ul class="fg-chips" aria-label="分布の種類"><li>語義</li><li>著者</li><li>共起</li><li>構文</li><li>意味領域</li></ul>
                 </div>
                 <div class="fg-card fg-r">
@@ -487,18 +476,19 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                         <span class="fg-lemma fg-grad" lang="grc">λόγος</span>
                         <span class="fg-count">新約聖書に <b class="fg-grad" data-count="330">330</b> 回</span>
                     </div>
-                    <div class="fg-sense"><span class="gk" lang="grc">λόγος</span><em>語義 7</em><b>言（ロゴス・神の言）</b><span class="n">ヨハネ 1:1 ― 著者別　計 6</span></div>
+                    <p class="fg-sense"><span>著者別の用例数（新約全体 330 回）</span></p>
                     <dl class="fg-bars">
-                        <dt>マタイ</dt><dd class="bar"><i style="width:0"></i></dd><dd class="v">0</dd>
-                        <dt>マルコ</dt><dd class="bar"><i style="width:0"></i></dd><dd class="v">0</dd>
-                        <dt>ルカ</dt><dd class="bar"><i style="width:0"></i></dd><dd class="v">0</dd>
-                        <dt class="me">ヨハネ</dt><dd class="bar"><i style="width:100%"></i></dd><dd class="v me">6</dd>
-                        <dt>パウロ</dt><dd class="bar"><i style="width:0"></i></dd><dd class="v">0</dd>
-                        <dt>著者不詳</dt><dd class="bar"><i style="width:0"></i></dd><dd class="v">0</dd>
-                        <dt>ヤコブ</dt><dd class="bar"><i style="width:0"></i></dd><dd class="v">0</dd>
-                        <dt>ペテロ</dt><dd class="bar"><i style="width:0"></i></dd><dd class="v">0</dd>
-                        <dt>ユダ</dt><dd class="bar"><i style="width:0"></i></dd><dd class="v">0</dd>
+                        <dt>マタイ</dt><dd class="bar"><i style="width:34%"></i></dd><dd class="v">33</dd>
+                        <dt>マルコ</dt><dd class="bar"><i style="width:24%"></i></dd><dd class="v">24</dd>
+                        <dt>ルカ</dt><dd class="bar"><i style="width:100%"></i></dd><dd class="v">98</dd>
+                        <dt>ヨハネ</dt><dd class="bar"><i style="width:66%"></i></dd><dd class="v">65</dd>
+                        <dt>パウロ</dt><dd class="bar"><i style="width:85%"></i></dd><dd class="v">83</dd>
+                        <dt>著者不詳</dt><dd class="bar"><i style="width:12%"></i></dd><dd class="v">12</dd>
+                        <dt>ヤコブ</dt><dd class="bar"><i style="width:5%"></i></dd><dd class="v">5</dd>
+                        <dt>ペテロ</dt><dd class="bar"><i style="width:10%"></i></dd><dd class="v">10</dd>
+                        <dt>ユダ</dt><dd class="bar"><i style="width:0%"></i></dd><dd class="v">0</dd>
                     </dl>
+                    <p class="fg-sense-s"><span class="gk" lang="grc">λόγος</span> 語義 7「言（ロゴス・神の言）」は 6 回で、すべてヨハネ（ヨハネ 1:1 の例）。</p>
                     <div class="fg-dists">
                         <div><b>共起</b><span class="gk" lang="grc">θεός</span> 76・<span class="gk" lang="grc">πᾶς</span> 62・<span class="gk" lang="grc">ἀκούω</span> 56</div>
                         <div><b>構文（格）</b>対格 153・主格 78・与格 61・属格 38</div>
@@ -510,16 +500,16 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <div class="fg-feat">
                 <div class="fg-ftext fg-r">
                     <span class="fg-fno" aria-hidden="true">03</span>
-                    <h3>本文の違いを見る</h3>
-                    <p>写本によって読みが分かれる箇所（異読）が、本文のすぐ横で見えます。どの語が入れ替わり、加わり、欠けているのかを、ギリシャ語のまま確かめられます。</p>
+                    <h3><span class="fg-ph">写本ごとの</span><span class="fg-ph">違いを見る</span></h3>
+                    <p>底本は SBLGNT。NA28 と読みが分かれる箇所も、その場で確かめられます。どの語が入れ替わり、加わり、欠けているのかを、ギリシャ語のまま見られます。</p>
                 </div>
                 <div class="fg-card fg-r">
                     <span class="fg-ref">ヨハネの福音書 1:34</span>
                     <div class="fg-var-g" lang="grc">κἀγὼ ἑώρακα, καὶ μεμαρτύρηκα ὅτι οὗτός ἐστιν ὁ <mark>ἐκλεκτὸς</mark> τοῦ θεοῦ.</div>
                     <div class="fg-var">
                         <div><span class="w" lang="grc">ἐκλεκτὸς</span><span class="fg-lab">SBLGNT</span></div>
-                        <span class="x">入れ替え</span>
-                        <div><span class="w" lang="grc">υἱὸς</span><span class="fg-lab">異読</span></div>
+                        <span class="x">別の読み</span>
+                        <div><span class="w" lang="grc">υἱὸς</span><span class="fg-lab">別の読み</span></div>
                     </div>
                     <div class="fg-cmp">
                         <div class="fg-cmp-t"><span class="fg-lab">口語訳</span><span>わたしはそれを見たので、このかたこそ神の子であると、あかしをしたのである」。</span></div>
@@ -555,28 +545,30 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
         </div>
     </section>
 
-    <!-- 比較表（#655）。研究ソフトを貶めない。FishGate が持たないもの（蔵書の幅・任意の構文検索・旧約）は持たないと書く。
-         相手の欄は製品ごとに違うことを前提に、一般的な言い方にとどめる。 -->
+    <!-- 「今の学び方に、どう足すか」（#655 追補）。比較表を、研究ソフトを使っている方・紙で学んでいる方への「足し方」に組み替えた。
+         相手を貶めない。FishGate が持たないもの（蔵書の幅・任意の構文検索・旧約）は正直に残す。 -->
     <section class="fg-sec" aria-labelledby="fg4">
         <div class="fg-in">
-            <div class="fg-glow fg-r"><h2 id="fg4" class="fg-grad"><span class="fg-ph">研究ソフトとの</span><span class="fg-ph">違い</span></h2></div>
-            <p class="fg-lead fg-r">Logos や Accordance のような研究ソフトは、聖書研究のための大きな環境です。FishGate は、説教の準備の机の横で使う、もっと小さな道具です。</p>
-            <div class="fg-tablewrap fg-r">
-                <table class="fg-table">
-                    <thead><tr><th scope="col"><span class="fg-ph">比べるところ</span></th><th scope="col" class="fg-us">FishGate</th><th scope="col"><span class="fg-ph">研究ソフト</span><span class="fg-ph">（Logos / Accordance など）</span></th></tr></thead>
-                    <tbody>
-                        <tr><th scope="row">1節ずつの比較</th><td class="fg-us">ギリシャ語の本文の下に、口語訳・WEB と、取り込んだ自分の訳文を節ごとに並べる</td><td class="fg-them">持っている訳・版を並べて読める</td></tr>
-                        <tr><th scope="row">語の分布</th><td class="fg-us">語義・著者・共起・構文・意味領域の分布を、開いている箇所からその場で</td><td class="fg-them">製品と蔵書により、さまざまな語の調べ方がある</td></tr>
-                        <tr><th scope="row">説教準備の流れ</th><td class="fg-us">箇所ごとに集めて、メモと訳文を添え、書き出して原稿へ</td><td class="fg-them">研究全般のための幅広い機能</td></tr>
-                        <tr><th scope="row">蔵書の幅</th><td class="fg-us"><span class="no">持たない（注解書・辞典の蔵書はない）</span></td><td class="fg-them">注解書・辞典など、大きな蔵書を持てる</td></tr>
-                        <tr><th scope="row">任意の構文検索</th><td class="fg-us"><span class="no">持たない</span></td><td class="fg-them">条件を組み立てて構文を検索できる</td></tr>
-                        <tr><th scope="row">旧約</th><td class="fg-us"><span class="no">持たない（本文は新約ギリシャ語）</span></td><td class="fg-them">旧約の原語本文も扱える</td></tr>
-                        <tr><th scope="row">始め方</th><td class="fg-us">ブラウザで開くだけ。インストール不要</td><td class="fg-them">製品により、アプリやデータの用意が要る</td></tr>
-                        <tr><th scope="row">料金</th><td class="fg-us">月 ¥1,000・年 ¥9,800（税込）。学生は無料。読むことと検索は無料のまま</td><td class="fg-them">製品・パッケージにより異なる</td></tr>
-                    </tbody>
-                </table>
+            <div class="fg-glow fg-r"><h2 id="fg4" class="fg-grad"><span class="fg-ph">今の学び方に、</span><span class="fg-ph">どう足すか</span></h2></div>
+            <p class="fg-lead fg-r"><span class="fg-ph">置き換えるための道具ではありません。</span><span class="fg-ph">今の学び方の、机の横に置いて使います。</span></p>
+            <div class="fg-add">
+                <div class="fg-addc fg-r">
+                    <h3>研究ソフトを使っている方へ</h3>
+                    <p>Logos や Accordance のような研究ソフトは、蔵書の幅と検索の自由度が強みです。FishGate はそれを置き換えません。説教の準備の机の横で、1節ずつの見比べ、語の分布の確認、集めたものの原稿への書き出しを、手早くするために使えます。</p>
+                </div>
+                <div class="fg-addc fg-r">
+                    <h3>紙の聖書で学んでいる方へ</h3>
+                    <p>紙の聖書や注解書は、そのままで。開いた箇所のギリシャ語と、お手元の本文を1節ずつ並べ、語がほかの箇所でどう使われているかを、手元で確かめられます。インストールは要らず、ブラウザで開くだけです。</p>
+                </div>
             </div>
-            <p class="fg-table-note fg-r">研究ソフトの欄は、一般的な特徴を書いたものです。できることは製品・版・蔵書によって異なります。</p>
+            <div class="fg-nohave fg-r">
+                <b>FishGate が持たないもの</b>
+                <ul>
+                    <li>蔵書の幅（注解書・辞典などの蔵書）</li>
+                    <li>任意の構文検索</li>
+                    <li>旧約（本文は新約ギリシャ語）</li>
+                </ul>
+            </div>
         </div>
     </section>
 
@@ -626,12 +618,12 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                     <p>解約しても、アカウントとご自分の持ち物（集めたもの・メモ・自分の訳文）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。</p>
                 </details>
                 <details>
-                    <summary>取り込んだ自分の訳文は、どこに保存されますか？</summary>
-                    <p>この端末のブラウザにだけ保存します。アカウントには上げず、どこにも送信しません。ブラウザのデータを消すと、取り込んだ本文も消えます。</p>
+                    <summary>取り込んだ本文は、どこに保存されますか？</summary>
+                    <p>あなたの端末の中だけに保存します。私たちのサーバーには送られません。ブラウザのデータを消すと、取り込んだ本文も消えます。</p>
                 </details>
                 <details>
                     <summary>AI が聖書を翻訳するのですか？</summary>
-                    <p>いいえ。AI が聖書を翻訳することはありません。並ぶ訳は、口語訳・WEB と、ご自分で取り込んだ訳文です。</p>
+                    <p>いいえ。AI が聖書を翻訳することはありません。並ぶ訳は、口語訳・WEB と、ご自分で取り込んだ本文です。</p>
                 </details>
                 <details>
                     <summary>スマホでも使えますか？</summary>
@@ -650,7 +642,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <div class="fg-ctabox fg-r">
                 <div class="fg-glow"><h2 id="fg6" class="fg-grad"><span class="fg-ph">語るに備える、</span><span class="fg-ph">その側に。</span></h2></div>
                 <a class="fg-btn" href="/prep/dashboard">あなただけのワークスペースをつくろう</a>
-                <p><span class="fg-ph">ログインは次の画面で行います</span><span class="fg-ph">（Google またはメールのリンク）。</span></p>
+                <p><span class="fg-ph">パスワードは要りません。</span><span class="fg-ph">Google、またはメールで届くリンクで入れます。</span></p>
             </div>
         </div>
     </section>
