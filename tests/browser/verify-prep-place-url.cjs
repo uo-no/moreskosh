@@ -155,7 +155,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         await page.selectOption('#cmp-ch', '2');
         await page.waitForFunction(() => window.__compare.state.ref.ch === 2, null, { timeout: 15000 }).catch(() => {});
         check('A 章を替えると章のみの形 /prep/luk/2 になる', pathOf(page) === '/prep/luk/2', pathOf(page));
-        check('A 箇所バーにダッシュボードへの導線', (await page.getAttribute('#cmp-bar .cmp-dash-link', 'href')) === '/prep/dashboard');
+        check('A 箇所バーにダッシュボードへの導線（#660：上部左の FishGate）', (await page.getAttribute('#cmp-bar .cmp-brand', 'href')) === '/prep/dashboard');
         check('A タイトルは FishGate（compare の名が無い）', /^FishGate：/.test(await page.title()) && !/compare|比較/.test(await page.title()), await page.title());
         check('A ワークスペースに noindex', /noindex/.test(await robots(page)), await robots(page));
         check('A 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
@@ -327,7 +327,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       const w = await open(browser, base + '/prep/luk/1-1-2', { token: 'token-a', vp });
       await opened(w.page);
       const wt = await w.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); const out = {}; for (const k of ['--accent', '--accent-light', '--accent-mid', '--border', '--border-strong', '--bg', '--bg-panel', '--text', '--text-sub', '--text-hint', '--link', '--core', '--mod', '--adv', '--rule', '--structural-function-fill', '--structural-construction-fill']) { t.style.color = `var(${k})`; out[k] = getComputedStyle(t).color; } t.remove(); return out; });
-      const h = await w.page.evaluate(() => ({ title: document.title, app: (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content, dash: (document.querySelector('.cmp-dash-link') || {}).textContent, pane: getComputedStyle(document.querySelector('.cmp-pane-h')).backgroundColor, bar: getComputedStyle(document.querySelector('.cmp-pane-h')).borderTopColor }));
+      const h = await w.page.evaluate(() => ({ title: document.title, app: (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content, dash: (document.querySelector('#cmp-bar .cmp-brand') || { getAttribute: () => '' }).getAttribute('href'), brand: (document.querySelector('#cmp-bar .cmp-brand-n') || {}).textContent, pane: getComputedStyle(document.querySelector('.cmp-pane-h')).backgroundColor, bar: getComputedStyle(document.querySelector('.cmp-pane-h')).borderTopColor }));
       check(`I ワークスペース（${nm}）：色トークンがすべて無彩色（緑・ベージュなし）`, Object.values(wt).every(gray), JSON.stringify(wt));
       /* #645：グレー階調。語リンクは紫紅でなく下線で示す。選択中タブは黒い塊でなく濃い灰。背景・文字・枠は階調の範囲 */
       const g2 = await w.page.evaluate(() => {
@@ -342,9 +342,9 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       check(`I ワークスペース（${nm}）：選択中タブは黒い塊でなく濃い灰（#333 付近）`, gray(g2.tab) && lum(g2.tab) >= 0x2a && lum(g2.tab) <= 0x50, g2.tab);
       check(`I ワークスペース（${nm}）：背景は純白でない（#fafafa 付近）、本文の文字は純黒でない（#1a1a1a 付近）`, gray(g2.body) && lum(g2.body) >= 0xf5 && lum(g2.body) < 255 && gray(g2.text) && lum(g2.text) >= 0x14 && lum(g2.text) <= 0x28, `${g2.body} / ${g2.text}`);
       check(`I ワークスペース（${nm}）：面ヘッダーの帯・上線が無彩色`, gray(h.pane) && gray(h.bar), `${h.pane} / ${h.bar}`);
-      /* #646：スマホ幅ではバーのダッシュボードへの導線（FishGate）を出さず、下部ナビの［ホーム］がその役目 */
+      /* #646：スマホ幅は下部ナビの［ホーム］がダッシュボードへ。#660 から PC・スマホとも上部左の「FishGate」もダッシュボードへの導線 */
       const homeHref = await w.page.getAttribute('#cmp-mnav a[data-pnav="home"]', 'href').catch(() => null);
-      check(`I ワークスペース（${nm}）：タイトル・ホーム画面名・バーのヘッダーに FishGate（スマホは下部ナビのホームがダッシュボードへ）`, /^FishGate：/.test(h.title) && h.app === 'FishGate' && (vp === SP ? !h.dash && homeHref === '/prep/dashboard' : h.dash === 'ホーム（ダッシュボード）'), JSON.stringify(h));   /* #647：PC のダッシュボードへの導線はアイコンのメニューの先頭 */
+      check(`I ワークスペース（${nm}）：タイトル・ホーム画面名・バーのヘッダーに FishGate（スマホは下部ナビのホームがダッシュボードへ）`, /^FishGate：/.test(h.title) && h.app === 'FishGate' && h.brand === 'FishGate' && h.dash === '/prep/dashboard' && (vp !== SP || homeHref === '/prep/dashboard'), JSON.stringify(h));
       check(`I ワークスペース（${nm}）：BibleGreen のリンクが無く、横にはみ出さない`, !(await w.page.$('a[href="/"]')) && (await noOverflow(w.page)));
       await shot(w.page, `644-workbench-${nm}.png`);
       await w.ctx.close();

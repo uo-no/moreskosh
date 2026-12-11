@@ -3,12 +3,14 @@
  * verify-prep-menu.cjs — FishGate 作業台の整理（キュー #647：メニューの重複解消＋分割初期値50:50＋見出し・タイトル）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium（ログイン中）で確かめる。
- *   M1. 上部に常に出るのは、箇所指定・集めたもの（件数）・アイコンのメニューだけ（PC）。スマホは箇所指定とアイコンだけ（集めたものは下部ナビ）
- *   M2. 畳んだ操作（ホーム・画面の並び・表示・ログイン状態・保存先・アカウント設定）がアイコンのメニューからすべて届く。Esc で閉じる
+ *   M1. 上部に常に出るのは、FishGate（ホーム）・箇所指定・集めたもの（件数）・書き出す・アイコンのメニューだけ（PC）。
+ *       スマホは FishGate・箇所指定・書き出す・アイコン（集めたものは下部ナビ）。#660 で FishGate と書き出すを足した
+ *   M2. 畳んだ操作（画面の並び・表示・ログイン状態・保存先・アカウント設定）がアイコンのメニューからすべて届く。Esc で閉じる。
+ *       ホームは #660 から上部左の「FishGate」（メニューには重ねない）
  *   M3. 箇所名は画面の題（箇所指定）の1か所だけ：前／次のボタン・案内・右の面の見出し・集めたものの面に書名が出ない
  *   M4. 右の面のタブは［語義｜分布］。「集めたもの」の入口は箇所バーだけ
  *   M5. 訳文の操作（出し方・並べるもの・自分の訳文の取り込み）は「訳文」のメニュー1か所。ボタンに今の出し方が出る
- *   M6. 案内の行は閉じたら再表示しない。閉じる操作は面と同じ「×」
+ *   M6. 案内の行は閉じたら再表示しない。閉じる操作は面と同じ「×」（#660 から最初の案内は順路の案内。その後に自分の訳文の案内）
  *   M7. 分割の初期値は50:50。#646 までの既定値（0.55:0.45）が保存されていても50:50で開く。ドラッグで決めた比率はそのまま
  *   M8. ダッシュボード：アカウントは右上のアイコン1つ（メニューにアカウント設定）。ご利用中なら「ご利用の状態」の欄にボタンを重ねない
  *
@@ -70,9 +72,9 @@ const SP = { width: 390, height: 844 };
     await settle(page);
     await page.waitForFunction(() => document.querySelector('#cmp-bar .cmp-coll-chip'), null, { timeout: 10000 }).catch(() => {});
     const b = await barVisible(page);
-    check('M1 PC：上部の右に常に出るのは「集めたもの」とアイコンのメニューだけ', b.tools.join() === 'collected,settings', JSON.stringify(b.tools));
-    check('M1 PC：上部の操作は箇所指定（前／書／章／節／次）・集めたもの・メニューだけ（配置・表示・保存先・アカウントの常時表示なし）',
-      b.ctrls.join() === 'prev,cmp-book,cmp-ch,cmp-vf,cmp-vt,next,collected,settings', JSON.stringify(b.ctrls));
+    check('M1 PC：上部の右に常に出るのは「集めたもの」「書き出す」とアイコンのメニューだけ（#660）', b.tools.join() === 'collected,export,settings', JSON.stringify(b.tools));
+    check('M1 PC：上部の操作は FishGate（ホーム）・箇所指定（前／書／章／節／次）・集めたもの・書き出す・メニューだけ（配置・表示・保存先・アカウントの常時表示なし）',
+      b.ctrls.join() === 'cmp-brand,prev,cmp-book,cmp-ch,cmp-vf,cmp-vt,next,collected,export,settings', JSON.stringify(b.ctrls));
     const rep = await placeRepeats(page);
     check('M3 PC：書名は箇所指定のセレクトの1か所だけ（前／次・案内・右の面の見出しに出ない）', rep.length === 0, JSON.stringify(rep));
     const nav = await page.$$eval('#cmp-bar .cmp-nav', (bs) => bs.map((x) => ({ t: x.textContent.trim(), title: x.title })));
@@ -100,7 +102,7 @@ const SP = { width: 390, height: 844 };
         legends: [...p.querySelectorAll('legend')].map((l) => l.textContent),
       };
     });
-    check('M2 メニューにホーム（ダッシュボード）への導線', m.open && m.home === '/prep/dashboard', JSON.stringify(m));
+    check('M2 ホーム（ダッシュボード）は上部左の FishGate にあり、メニューには重ねない（#660）', m.open && m.home === null && await page.getAttribute('#cmp-bar .cmp-brand', 'href') === '/prep/dashboard', JSON.stringify(m));
     check('M2 メニューに画面の並び（3つのプリセット）', m.preset.join() === '本文と語義・分布（2面）,本文だけ（1面）,本文を2つ並べる（2面）' && m.legends[0] === '画面の並び', JSON.stringify(m.preset));
     check('M2 メニューに表示（本文の並べ方・文字サイズ・辞書に出す語）', m.names === 'cmp-tl,cmp-fs,cmp-df', m.names);
     check('M2 メニューにログイン状態・保存先・アカウント設定', /ログイン中/.test(m.acct) && /reader@example\.com/.test(m.acct) && m.target === 'device' && /アカウント設定/.test(m.acct) && m.acctHref === '/account?return=' + encodeURIComponent('/prep/luk/1-1-2'), JSON.stringify({ acct: m.acct, target: m.target, href: m.acctHref }));
@@ -133,7 +135,12 @@ const SP = { width: 390, height: 844 };
     check('M6 案内の閉じる操作は面と同じ「×」', h1.shown && h1.x === '×' && /cmp-x/.test(h1.cls), JSON.stringify(h1));
     await page.click('#cmp-hint [data-hint="close"]');
     await page.reload(); await settle(page);
-    check('M6 閉じた案内は開き直しても再表示しない', await page.evaluate(() => document.getElementById('cmp-hint').hidden && localStorage.getItem('prep_hint_mine_done_v1') === '1'));
+    /* #660：順路の案内を閉じると、次は自分の訳文の案内（一度に1行だけ）。それも閉じれば何も出ない */
+    const h2 = await page.evaluate(() => ({ shown: !document.getElementById('cmp-hint').hidden, t: document.getElementById('cmp-hint').textContent }));
+    check('M6 順路の案内を閉じた後は、自分の訳文の案内が1行だけ出る', h2.shown && /自分の訳文/.test(h2.t) && !/語を押すと/.test(h2.t), JSON.stringify(h2));
+    await page.click('#cmp-hint [data-hint="close"]');
+    await page.reload(); await settle(page);
+    check('M6 閉じた案内は開き直しても再表示しない', await page.evaluate(() => document.getElementById('cmp-hint').hidden && localStorage.getItem('prep_hint_mine_done_v1') === '1' && localStorage.getItem('prep_hint_flow_done_v1') === '1'));
     check('M1〜M6 PC：ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }
@@ -161,7 +168,7 @@ const SP = { width: 390, height: 844 };
     const { ctx, page } = await open('/prep/luk/1-1-2', SP);
     await settle(page);
     const b = await barVisible(page);
-    check('M1 スマホ：上部は箇所指定とアイコンのメニューだけ（集めたもの・ホームは下部ナビ）', b.tools.join() === 'settings' && b.ctrls.join() === 'prev,cmp-book,cmp-ch,cmp-vf,cmp-vt,next,settings', JSON.stringify(b));
+    check('M1 スマホ：上部は FishGate・箇所指定・書き出す・アイコンのメニューだけ（集めたものは下部ナビ。#660）', b.tools.join() === 'export,settings' && b.ctrls.join() === 'cmp-brand,prev,cmp-book,cmp-ch,cmp-vf,cmp-vt,next,export,settings', JSON.stringify(b));
     await page.click('#cmp-bar [data-act="settings"]');
     await page.waitForTimeout(300);
     await shot(page, 'sp-menu');

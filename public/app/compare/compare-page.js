@@ -390,7 +390,10 @@
     const bookOpts = (list) => list.map((x) => `<option value="${x.key}"${x.key === r.book ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
     const vOpts = (sel) => S.chapterVerses.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${v}</option>`).join('');
     const mob = isMobile();
+    /* #660：上部は3つの区画。左＝FishGate（ホーム＝ダッシュボードへの導線）、中央＝箇所指定、右＝集めたもの（件数）・書き出す・アカウント。
+       順路（読む→集める→書き出す）が左から右へ読めるように、主作業の出口「書き出す」だけを黒いピルにする */
     $('#cmp-bar').innerHTML = `
+      <a class="cmp-brand" href="/prep/dashboard" title="ホーム（ダッシュボード）：続きの箇所・集めた箇所"><b class="cmp-brand-n">FishGate</b><span class="cmp-brand-h">ホーム</span></a>
       <div class="cmp-bar-place">
         <button type="button" class="cmp-btn cmp-nav" data-act="prev" aria-label="${navTitle(-1)}" title="${navTitle(-1)}">‹</button>
         <select id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（自分の訳文だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select>
@@ -401,21 +404,22 @@
       </div>
       <div class="cmp-bar-tools">
         ${S.ot || mob ? '' : collChipHtml()}
+        <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="集めたメモ・訳文を、テキストや Word に書き出します">書き出す</button>
         <button type="button" class="cmp-btn cmp-menu-b" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="メニュー（画面の並び・表示・アカウント）" title="画面の並び・表示・アカウント">${MENU_ICON}</button>
       </div>
-      <div class="cmp-settings" id="cmp-settings" role="group" aria-label="メニュー" hidden>${menuHtml()}</div>`;
+      <div class="cmp-settings" id="cmp-settings" role="group" aria-label="メニュー" hidden>${menuHtml()}</div>
+      <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>`;
     /* アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（端末内→アカウント）だけ。#647 からメニューの中に縦に置く */
     const ab = $('#cmp-bar [data-account-badge]');
     if (ab && window.AccountBadge) window.AccountBadge.mount(ab, 'prep', { layout: 'menu' });
   }
-  /* #647：上部に常に出すのは、箇所指定・集めたもの（件数）・このアイコンだけ。ホーム・画面の並び・表示・アカウント（ログイン状態・保存先・
-     アカウント設定）はアイコンのメニューにまとめる。モバイルのホームは下部ナビにあるので、メニューには出さない */
+  /* #647：画面の並び・表示・アカウント（ログイン状態・保存先・アカウント設定）はアイコンのメニューにまとめる。
+     #660：ホームは上部左の「FishGate」に出したので、メニューには重ねない（モバイルは下部ナビにもある） */
   const MENU_ICON = '<svg class="cmp-menu-ico" viewBox="0 0 14 14" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.6"/><path d="M1.8 13c0-3 2.3-4.8 5.2-4.8s5.2 1.8 5.2 4.8z"/></svg>';
   function menuHtml() {
     const mob = isMobile();
-    const home = mob ? '' : '<p class="cmp-menu-sec"><a class="cmp-dash-link" href="/prep/dashboard">ホーム（ダッシュボード）</a></p>';
     const view = S.ot ? '' : `<div class="cmp-menu-sec">${mob ? '' : presetHtml()}<div id="cmp-view">${settingsHtml()}</div></div>`;
-    return `${home}${view}<div class="cmp-menu-sec cmp-acct" data-account-badge></div>`;
+    return `${view}<div class="cmp-menu-sec cmp-acct" data-account-badge></div>`;
   }
   /* #617：配置のプリセット（名前で選ぶ。現在値が選択状態で見える）。プリセット以外の旧配置は「旧配置」として現在値だけ表示する */
   function presetHtml() {
@@ -541,6 +545,7 @@
     const gen = ++S.gen;
     main.innerHTML = '';
     main.className = 'cmp-main' + (isMobile() ? ' is-mobile' : '');
+    main.dataset.panes = String(S.ot || isMobile() ? 1 : new Set(LAYOUTS[cfg.layout].areas.flat()).size);   /* #660：1面のときだけ訳文の行長に上限 */
     root.classList.toggle('cmp-fs-0', cfg.font === 0);
     root.classList.toggle('cmp-fs-2', cfg.font === 2);
     const units = visibleUnits();
@@ -2381,7 +2386,7 @@
   function openMineMgr() {
     S.mineMgr = true;
     const hint = $('#cmp-hint');
-    if (hint && !hint.hidden) { hint.hidden = true; try { localStorage.setItem(HINT_DONE_KEY, '1'); } catch (_) { /* 静寂 */ } }   /* 取り込みへの案内は役目を終える（#647：再表示しない） */
+    if (hint && !hint.hidden && hint.dataset.kind === 'mine') { hint.hidden = true; try { localStorage.setItem(HINT_DONE_KEY, '1'); } catch (_) { /* 静寂 */ } }   /* 取り込みへの案内は役目を終える（#647：再表示しない） */
     closeTextMenus();
     const p = $('#cmp-settings');
     if (p && !p.hidden) { p.hidden = true; const b = bar.querySelector('[data-act="settings"]'); if (b) b.setAttribute('aria-expanded', 'false'); }
@@ -2431,6 +2436,123 @@
     });
   }
 
+  /* ───────── 書き出す（#660）─────────
+     新しい書き出し方式は作らない。アカウント設定の「データの書き出し」（#592・#601。app/account/account-page.js）と同じ処理＝
+     Account.exportData() の結果を、AccountExport.toText／toDocx（読み返せる形）か JSON（全部の控え）にして保存させるだけ。
+     対象は箇所ではなく、アカウントに保存した持ち物の全部。それをパネルの見出しの下に書く。
+     開いたときに件数だけ数える（collected.listAll）。数えられないときも、書き出しの操作は止めない（押したときの失敗はその旨を出す）。
+     書き出せるもの（自分のメモ・自分の訳文）が無いときは、ボタンを押せなくして、何を集めると書き出せるかを出す。
+     アカウント設定側の「データの書き出し」はそのまま残す（ここからもリンクする） */
+  const EXP = { state: 'idle', gen: 0, n: null, msg: '', busy: '' };   /* state：idle｜loading｜ready｜error */
+  function exportCounts(rows) {
+    const n = { memo: 0, translation: 0, card: 0 };
+    for (const r of rows || []) {
+      if (r.kind === 'memo') n.memo++;
+      else if (r.kind === 'translation') n.translation++;
+      else if (r.kind === 'word_card') n.card++;
+    }
+    return n;
+  }
+  function exportHtml() {
+    const n = EXP.n;
+    const notes = n ? n.memo + n.translation : 0;
+    let h = '<h2 class="cmp-exp-h" id="cmp-export-h">書き出す</h2>'
+      + '<p class="cmp-exp-lead">対象は、アカウントに保存した持ち物の全部です（この箇所だけではありません。すべての箇所の分をまとめます）。</p>';
+    if (EXP.state === 'loading') h += '<p class="cmp-note" role="status">書き出せるものを数えています…</p>';
+    else if (EXP.state === 'error') h += '<p class="cmp-note" role="status">件数を確かめられませんでした。書き出しはそのまま試せます。</p>';
+    else if (n) {
+      const parts = [`自分のメモ ${n.memo}件`];
+      if (n.translation) parts.push(`自分の訳文 ${n.translation}件`);
+      parts.push(`語カード ${n.card}件`);
+      h += `<p class="cmp-exp-n" role="status">いま入るもの：${parts.join('・')}</p>`;
+    }
+    const empty = EXP.state === 'ready' && n && !notes && !n.card;
+    if (empty) {
+      h += '<p class="cmp-exp-empty">まだ書き出せるものがありません。語を押して語義の「集める」を押すか、「集めたもの」の「加える」から自分のメモを書くと、ここから書き出せます。</p>';
+      if (!S.ot) h += '<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="coll">集めたものを開く</button></p>';
+    } else {
+      const noNotes = EXP.state === 'ready' && n && !notes;
+      const dis = (k) => (EXP.busy || (noNotes && k !== 'json') ? ' disabled' : '') + (EXP.busy === k ? ' aria-busy="true"' : '');
+      h += '<div class="cmp-exp-g">'
+        + `<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="txt"${dis('txt')}>テキストで書き出す</button><button type="button" class="cmp-btn" data-exp="docx"${dis('docx')}>Word で書き出す</button></p>`
+        + `<p class="cmp-note">${noNotes ? 'テキスト・Word に入るのは自分のメモと自分の訳文です。まだ無いので、いまは語カードを「全部の控え」で書き出せます。' : '自分のメモ・自分の訳文を、箇所ごとに並べます。聖書本文は含みません。'}</p></div>`
+        + '<div class="cmp-exp-g">'
+        + `<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="json"${dis('json')}>全部の控えを書き出す</button></p>`
+        + '<p class="cmp-note">語カード・見たもの・設定なども入った、機械用の控え（JSON）です。</p></div>';
+    }
+    h += '<p class="cmp-note">本文の面の「自分の訳文」はこの端末だけに保存しているので、ここには入りません。</p>';
+    if (EXP.msg) h += `<p class="cmp-exp-msg" role="alert">${esc(EXP.msg)}</p>`;
+    h += '<p class="cmp-exp-foot"><a class="cmp-exp-link" href="/account#acct-export-h">アカウント設定の「データの書き出し」</a>にも同じ書き出しがあります。</p>';
+    return h;
+  }
+  function renderExport() {
+    const p = $('#cmp-export');
+    if (p) p.innerHTML = exportHtml();
+  }
+  async function openExport() {
+    const p = $('#cmp-export');
+    if (!p) return;
+    const sp = $('#cmp-settings');
+    if (sp && !sp.hidden) { sp.hidden = true; const sb = bar.querySelector('[data-act="settings"]'); if (sb) sb.setAttribute('aria-expanded', 'false'); }
+    EXP.msg = ''; EXP.busy = ''; EXP.n = null; EXP.state = 'loading';
+    const g = ++EXP.gen;
+    renderExport();
+    p.hidden = false;
+    const b = bar.querySelector('[data-act="export"]');
+    if (b) b.setAttribute('aria-expanded', 'true');
+    const A1 = acct();
+    try {
+      if (!A1 || !A1.user()) throw new Error('no user');
+      const rows = await A1.collected.listAll();
+      if (g !== EXP.gen) return;
+      EXP.n = exportCounts(rows); EXP.state = 'ready';
+    } catch (_) {
+      if (g !== EXP.gen) return;
+      EXP.state = 'error';
+    }
+    if (!p.hidden) renderExport();
+  }
+  function closeExport(focus) {
+    const p = $('#cmp-export');
+    if (!p || p.hidden) return;
+    p.hidden = true;
+    EXP.gen++;
+    const b = bar.querySelector('[data-act="export"]');
+    if (b) { b.setAttribute('aria-expanded', 'false'); if (focus) b.focus(); }
+  }
+  function exportStamp() {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function exportDownload(name, content, type) {
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  /* 形と名前はアカウント設定（account-page.js の runExport）と同じ */
+  async function runExportKind(kind) {
+    const A1 = acct();
+    const AE = window.AccountExport;
+    if (!A1 || (kind !== 'json' && !AE)) throw new Error('unavailable');
+    const data = await A1.exportData();
+    if (kind === 'json') exportDownload(`moreskosh-account-${exportStamp()}.json`, JSON.stringify(data, null, 2), 'application/json');
+    else if (kind === 'txt') exportDownload(`moreskosh-notes-${exportStamp()}.txt`, '﻿' + AE.toText(data), 'text/plain;charset=utf-8');
+    else if (kind === 'docx') exportDownload(`moreskosh-notes-${exportStamp()}.docx`, AE.toDocx(data), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  }
+  $('#cmp-bar').addEventListener('click', async (e) => {
+    const b = e.target.closest('#cmp-export [data-exp]');
+    if (!b || b.disabled) return;
+    const kind = b.dataset.exp;
+    if (kind === 'coll') { closeExport(); openCollected(); return; }
+    EXP.busy = kind; EXP.msg = '';
+    renderExport();
+    try { await runExportKind(kind); } catch (_) { EXP.msg = '書き出せませんでした。接続を確かめて、もう一度押してください。'; }
+    EXP.busy = '';
+    renderExport();
+  });
+
   /* ───────── 箇所バーの操作 ───────── */
   const bar = $('#cmp-bar');
   bar.addEventListener('click', (e) => {
@@ -2440,9 +2562,11 @@
     if (act === 'prev' || act === 'next') shift(act === 'next' ? 1 : -1);
     else if (act === 'settings') {
       const p = $('#cmp-settings');
+      closeExport();
       p.hidden = !p.hidden;
       b.setAttribute('aria-expanded', String(!p.hidden));
     } else if (act === 'collected') openCollected();
+    else if (act === 'export') { if ($('#cmp-export').hidden) openExport(); else closeExport(true); }
   });
   bar.addEventListener('change', (e) => {
     const t = e.target;
@@ -2459,6 +2583,11 @@
     root.classList.toggle('cmp-fs-0', cfg.font === 0);
     root.classList.toggle('cmp-fs-2', cfg.font === 2);
   }
+  /* #660：「書き出す」のパネルは、外を押し始めたときに閉じる（click ではなく pointerdown で見る。書き出しの保存に使う一時リンクの
+     click や、パネルの中の描き直しで外れた要素を「外」と取り違えないため） */
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('#cmp-export, [data-act="export"]')) closeExport();
+  });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.cmp-tmenu, .cmp-tmenu-b')) closeTextMenus();
     const p = $('#cmp-settings');
@@ -2560,7 +2689,9 @@
 
   /* ───────── キーボード：左右で前後の語へ（努力目標） ───────── */
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {   /* 本文の面のメニュー・「表示」パネルを閉じ、開いたボタンへ戻す */
+    if (e.key === 'Escape') {   /* 本文の面のメニュー・「表示」パネル・「書き出す」を閉じ、開いたボタンへ戻す */
+      const ep = $('#cmp-export');
+      if (ep && !ep.hidden) closeExport(true);
       const sp = $('#cmp-settings');
       if (sp && !sp.hidden) {
         sp.hidden = true;
@@ -2843,9 +2974,28 @@
      閉じる操作は面の「×」と同じ形にそろえる */
   const HINT_DONE_KEY = 'prep_hint_mine_done_v1';
   function hintDone() { try { return localStorage.getItem(HINT_DONE_KEY) === '1'; } catch (_) { return false; } }
+  /* #660：初回だけの順路の案内（1行）。閉じたらこの端末では再表示しない。出している間は、上の「自分の訳文」の案内を出さない
+     （案内は一度に1行だけ。本文を押し下げ続けない）。旧約の箇所（語を押せない）では出さない */
+  const FLOW_HINT_KEY = 'prep_hint_flow_done_v1';
+  const FLOW_HINT_TEXT = '語を押すと語義が出ます。気になるものは集めて、最後に書き出せます。';
+  function flowHintDone() { try { return localStorage.getItem(FLOW_HINT_KEY) === '1'; } catch (_) { return false; } }
+  function showFlowHint(el) {
+    el.innerHTML = `<span class="cmp-hint-t">${esc(FLOW_HINT_TEXT)}</span>`
+      + '<button type="button" class="cmp-x cmp-hint-x" data-hint="close" aria-label="案内を閉じる（次からは出しません）" title="閉じる（次からは出しません）">×</button>';
+    el.dataset.kind = 'flow';
+    el.hidden = false;
+    el.onclick = (e) => {
+      if (!e.target.closest('[data-hint="close"]')) return;
+      el.hidden = true;
+      try { localStorage.setItem(FLOW_HINT_KEY, '1'); } catch (_) { /* 保存できない環境では次回も出る（静寂） */ }
+    };
+  }
   function showArrivalHint(hasRef) {
     const el = $('#cmp-hint');
-    if (!el || !hasRef || !S.ref || S.ot || cfg.mats.some(isMineMat) || hintDone()) return;
+    if (!el || !hasRef || !S.ref || S.ot) return;
+    if (!flowHintDone()) { showFlowHint(el); return; }
+    if (cfg.mats.some(isMineMat) || hintDone()) return;
+    el.dataset.kind = 'mine';
     el.innerHTML = '<span>自分の訳文を並べて見比べるには、</span>'
       + '<button type="button" class="cmp-btn" data-hint="mine">取り込みの画面を開く</button>'
       + '<button type="button" class="cmp-x cmp-hint-x" data-hint="close" aria-label="案内を閉じる（次からは出しません）" title="閉じる（次からは出しません）">×</button>';
