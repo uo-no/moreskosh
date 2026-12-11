@@ -154,6 +154,8 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         check('A タイトルは /prep（compare の名が無い）', /^\/prep：/.test(await page.title()) && !/compare|比較/.test(await page.title()), await page.title());
         check('A 作業台に noindex', /noindex/.test(await robots(page)), await robots(page));
         check('A 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
+        const deep = page.reqs.filter((u) => /\/prep\/(?!sw\.js)[^?]*\.(json|js|css)(\?|$)/.test(new URL(u).pathname + '?'));
+        check('A 箇所URLの階層でも、データ・部品の取得は /prep/ の下にずれない（<base href="/">）', !deep.length, deep.slice(0, 3).join(' '));
         await shot(page, 'workbench-pc.png');
       }
       await ctx.close();
