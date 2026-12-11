@@ -1113,7 +1113,7 @@ Future Convenience
 
 現在フェーズ：
 
-**本番公開中・正式リリース前**（moreskosh.pages.dev で公開。データ出典・ライセンス整理が完了するまでは Pre-Release の扱いを併記する）
+**本番公開中・正式リリース前**（moreskosh.com で公開。データ出典・ライセンス整理が完了するまでは Pre-Release の扱いを併記する）
 
 基本読書・検索・URL共有は動作。多言語化は JA / EN が本番稼働中、ES（RVR1909）が展開中。
 
