@@ -114,6 +114,8 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-wv .g b { flex: none; font-family: var(--font-ui); font-weight: 400; font-size: 13px; color: #666; min-width: 1.4em; padding-top: 2px; }
 .fg-wv .t { margin: 6px 0 0 calc(1.4em + 10px); padding: 3px 6px; font-size: 14px; color: #333; }
 .fg-wv .t small { font-size: 13px; color: #888; margin-right: 6px; }
+/* 本文の底本ラベル（#653）：口語訳・WEB のラベルと同じ小ささ・色で、節ごとのギリシャ語本文の頭に添える */
+.fg-wv .g small { font-family: var(--font-ui); font-size: 13px; color: #888; margin-right: 6px; }
 .fg-wv.cur .t { background: #f1f1f1; border-radius: 3px; }
 .fg-wv.cur .g b { border: 1px solid #333; border-radius: 3px; text-align: center; color: #111; }
 .fg-whead { display: flex; align-items: baseline; gap: 10px; padding: 12px 16px 8px; }
@@ -286,13 +288,13 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                         <div class="fg-wmain">
                             <div class="fg-wpane">
                                 <div class="fg-wtabs"><span class="on">本文</span><span>文の構造</span><span class="hide-sp">語の役割</span><span class="hide-sp">本文の違い</span><span class="dim hide-sp">訳文（全訳）</span></div>
-                                <div class="fg-wv cur" lang="grc"><div class="g"><b>1</b><span>Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος.</span></div>
+                                <div class="fg-wv cur" lang="grc"><div class="g"><b>1</b><span><small>SBLGNT</small>Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος.</span></div>
                                     <div class="t" lang="ja"><small>口語訳</small>初めに言があった。言は神と共にあった。言は神であった。</div>
                                     <div class="t" lang="en"><small>WEB</small>In the beginning was the Word, and the Word was with God, and the Word was God.</div></div>
-                                <div class="fg-wv" lang="grc"><div class="g"><b>2</b><span>οὗτος ἦν ἐν ἀρχῇ πρὸς τὸν θεόν.</span></div>
+                                <div class="fg-wv" lang="grc"><div class="g"><b>2</b><span><small>SBLGNT</small>οὗτος ἦν ἐν ἀρχῇ πρὸς τὸν θεόν.</span></div>
                                     <div class="t" lang="ja"><small>口語訳</small>この言は初めに神と共にあった。</div>
                                     <div class="t" lang="en"><small>WEB</small>The same was in the beginning with God.</div></div>
-                                <div class="fg-wv" lang="grc"><div class="g"><b>3</b><span>πάντα δι’ αὐτοῦ ἐγένετο, καὶ χωρὶς αὐτοῦ ἐγένετο οὐδὲ ἕν. ὃ γέγονεν</span></div>
+                                <div class="fg-wv" lang="grc"><div class="g"><b>3</b><span><small>SBLGNT</small>πάντα δι’ αὐτοῦ ἐγένετο, καὶ χωρὶς αὐτοῦ ἐγένετο οὐδὲ ἕν. ὃ γέγονεν</span></div>
                                     <div class="t" lang="ja"><small>口語訳</small>すべてのものは、これによってできた。できたもののうち、一つとしてこれによらないものはなかった。</div>
                                     <div class="t" lang="en"><small>WEB</small>All things were made through him. Without him, nothing was made that has been made.</div></div>
                             </div>

@@ -14,6 +14,7 @@
  *   - #653（v3）：冒頭の小さな行（魚の門／英語の行）なし。ボタンは冒頭と最下部の2つで、文言「あなただけのワークスペースをつくろう」・行き先 /prep/dashboard が同じ。
  *     冒頭のボタンはスマホ幅でも最初の画面に入る。ワークスペースの再現の中身は白のまま（黒くしない）。
  *     項目8：冒頭は FishGate → コピー → 説明文 → CTA の順。ネヘミヤ記 3:3 の引用が口語訳の本文（translations/JA1955）と一字一句一致。
+ *     ワークスペースの再現では、節ごとのギリシャ語本文に「SBLGNT」のラベル（口語訳・WEB のラベルと同じ大きさ）。PC 幅・スマホ幅とも。
  *     「FishGate は、説教の材料が入ってくる場所です。」は使わない。項目9：見比べる見本は口語訳＋WEB（実データと一致）、文語訳なし。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
@@ -130,6 +131,14 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       check(`R ${label}幅（${w}px）で横にはみ出さない`, over <= 0, `はみ出し=${over}px`);
       const hb = await page.evaluate(() => { const r = document.querySelector('.fg-hero a.fg-btn').getBoundingClientRect(); return { bottom: r.bottom, h: r.height }; });
       check(`R2 ${label}幅で冒頭のボタンが最初の画面に入り、1行で収まる（#653）`, hb.bottom <= h && hb.h < 70, JSON.stringify(hb));
+      /* #653：ワークスペースの再現で、見えている節のギリシャ語本文すべてに「SBLGNT」のラベル。大きさ・色は口語訳・WEB のラベルと同じ */
+      const lb = await page.evaluate(() => {
+        const vis = (e) => e.getClientRects().length > 0;
+        const tr = getComputedStyle(document.querySelector('.fg-wv .t small'));
+        const gs = [...document.querySelectorAll('.fg-wv .g')].filter(vis);
+        return { n: gs.length, ok: gs.every((g) => { const sm = g.querySelector('span > small'); if (!sm || !vis(sm) || sm.textContent !== 'SBLGNT') return false; const cs = getComputedStyle(sm); return cs.fontSize === tr.fontSize && cs.color === tr.color; }) };
+      });
+      check(`R3 ${label}幅：再現の節ごとのギリシャ語本文に「SBLGNT」（口語訳・WEB のラベルと同じ大きさ・色）（#653）`, lb.n === 3 && lb.ok, JSON.stringify(lb));
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `prep-landing-${w}.png`), fullPage: true }); }
     }
 
