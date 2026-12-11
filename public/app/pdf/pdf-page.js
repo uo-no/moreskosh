@@ -28,7 +28,7 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const B = window.BookletBuilder, R = window.PdfRequest, Q = window.PdfQuota, S = window.PdfPageSplit;
+  const B = window.BookletBuilder, R = window.PdfRequest, Q = window.PdfQuota, S = window.PdfPageSplit, U = window.PdfCreditUi;
   const SEARCH_TIMEOUT_MS = 180000;
 
   /* 取得（同じファイルは1回だけ）。計測用に件数・時間・転送量を数える */
@@ -132,6 +132,7 @@
     if (noLimit()) {
       $('pdf-meter').hidden = true;
       $('pdf-quota-label').textContent = Q.TEXT_TRIAL;
+      renderCredit();
       return;
     }
     $('pdf-meter').hidden = false;
@@ -141,8 +142,14 @@
     const label = left > 0 ? Q.textLeft(left) : Q.TEXT_DONE;
     $('pdf-quota-label').textContent = label;
     $('pdf-meter').setAttribute('aria-label', label);
+    renderCredit();
   }
-  function showCut(text) { const e = $('pdf-limit'); e.textContent = text; e.hidden = false; }
+  /* 打ち切りの文。buy を true にすると、続きを今日のうちに作る購入の導線（#635）も添える（使い放題・上限なしでは出さない） */
+  function showCut(text, buy) {
+    const e = $('pdf-limit'); e.textContent = text; e.hidden = false;
+    if (buy) renderBuyHint(); else $('pdf-buy-hint').hidden = true;
+  }
+  function hideCut() { $('pdf-limit').hidden = true; $('pdf-buy-hint').hidden = true; }
 
   let busy = false;
   async function generate(input, pre) {
@@ -152,7 +159,7 @@
     $('pdf-error').hidden = true;
     $('pdf-result').hidden = true;
     $('pdf-choices').hidden = true;
-    $('pdf-limit').hidden = true;
+    hideCut();
     M = { start: performance.now(), files: 0, bytes: 0, fetchMs: 0, searchMs: 0, buildMs: 0, renderMs: 0, totalMs: 0 };
     window.__pdfMetrics = null;
     try {
@@ -310,6 +317,7 @@
 
       const tr = performance.now();
       await showPreview({ html, title: out.title });
+      renderCredit(); // #635：生成前の見込み（無料枠＋有料分）を、できた冊子に合わせて出す
       M.renderMs = performance.now() - tr;
       M.totalMs = performance.now() - M.start;
       M.kind = req.kind; M.headwords = out.stats.headwords; M.tokens = out.stats.tokens; M.htmlBytes = out.html.length;
@@ -500,7 +508,7 @@
     if (isStandalone()) { showCut(Q.TEXT_STANDALONE); return; }
     const st = store(), day = Q.today();
     if (noLimit()) { // 試用（#480）・アカウントの印（#633）：分割せず・数えず・続きを読み書きせず、常に全体を印刷する。使い切りの保存状態でも印刷できる
-      $('pdf-limit').hidden = true;
+      hideCut();
       window.__pdfPrint = { trial: !!trial, unlimited: noLimit(),  from: 1, to: cur.info.pages, pages: cur.info.pages, final: true, whole: true, html: cur.html };
       recordHistory(cur.info.pages, cur.html);
       printWhole();
@@ -513,12 +521,12 @@
       if (plan.paid > 0 || plan.unlimited) { printPaid(plan, st, day); return; }
     }
     const dec = Q.decide(cur.info, Q.progressOf(st, cur.key), Q.usedToday(st, day), Q.DAILY_PAGES);
-    $('pdf-limit').hidden = true;
+    hideCut();
     if (dec.kind === 'limit') {
       /* 文A：この冊子に続き（未印刷分）が残っている／文B：この冊子はまだ1ページも印刷しておらず、押した時点で残量が0 */
       const prog = Q.progressOf(st, cur.key);
       const hasRest = !!(prog && prog.sig === cur.info.sig && Number.isInteger(prog.leaf) && prog.leaf > 0 && prog.leaf < cur.info.leaves.length);
-      showCut(hasRest ? Q.TEXT_CUT_A : Q.TEXT_CUT_B);
+      showCut(hasRest ? Q.TEXT_CUT_A : Q.TEXT_CUT_B, true);
       renderQuota();
       return;
     }
@@ -531,7 +539,7 @@
     Q.addUsed(st, day, dec.pages);
     Q.setProgress(st, cur.key, dec.final ? null : { leaf: dec.next.leaf, page: dec.next.page, sig: cur.info.sig, total: cur.info.pages });
     renderQuota();
-    if (!dec.final && Q.usedToday(st, day) >= Q.DAILY_PAGES) showCut(Q.TEXT_CUT_A);
+    if (!dec.final && Q.usedToday(st, day) >= Q.DAILY_PAGES) showCut(Q.TEXT_CUT_A, true);
     window.__pdfPrint = { from: dec.from, to: dec.to, pages: dec.pages, final: dec.final, whole: dec.whole, clean: dec.clean, resumed: dec.resumed, i0: dec.i0, i1: dec.i1, leaves: cur.info.leaves.length, overrun: !!dec.overrun, html };
     recordHistory(dec.pages, html);
     if (partial) {
@@ -560,7 +568,7 @@
   };
   async function printPaid(plan0, st, day) {
     printing = true;
-    $('pdf-limit').hidden = true;
+    hideCut();
     const A = window.Account.pdfCredits;
     const pre = useWindowPrint ? window.open('', '_blank') : null;
     const closePre = () => { if (pre) { try { pre.close(); } catch (_) { /* noop */ } } };
@@ -582,7 +590,7 @@
         if (plan.dec.kind === 'limit') {
           closePre();
           const hasRest = !!(prog && prog.sig === cur.info.sig && Number.isInteger(prog.leaf) && prog.leaf > 0 && prog.leaf < cur.info.leaves.length);
-          showCut(hasRest ? Q.TEXT_CUT_A : Q.TEXT_CUT_B);
+          showCut(hasRest ? Q.TEXT_CUT_A : Q.TEXT_CUT_B, true);
           renderQuota();
           return;
         }
@@ -596,7 +604,7 @@
       Q.addUsed(st, day, free);
       Q.setProgress(st, cur.key, dec.final ? null : { leaf: dec.next.leaf, page: dec.next.page, sig: cur.info.sig, total: cur.info.pages });
       renderQuota();
-      if (!dec.final) showCut(Q.TEXT_CUT_A);
+      if (!dec.final) showCut(Q.TEXT_CUT_A, true);
       window.__pdfPrint = { from: dec.from, to: dec.to, pages: dec.pages, final: dec.final, whole: dec.whole, clean: dec.clean, resumed: dec.resumed, i0: dec.i0, i1: dec.i1, leaves: cur.info.leaves.length, overrun: !!dec.overrun, html,
         free, paid, generationId: gen, unlimitedPaid: !!(r && r.unlimited) };
       recordHistory(dec.pages, html);
@@ -711,7 +719,103 @@
       const v = st && st.user ? await window.Account.pdfCredits.status() : null;
       if (n !== seq) return;
       acctCredit = v;
+      renderCredit();
+      settlePending();
     });
+  }
+
+  /* ───────── 残高・購入の表示（#635） ─────────
+     表示だけ。割り振りの判断は Q.planPaid、引き落としはサーバー（#634）。購入は Account.pdfCredits.checkout（Stripe の都度払い）。
+     購入の前に、その時点の累計払い額を端末に控え（PENDING_KEY）、戻ってきたら残高が増えたかで「反映中」か「反映済み」かを出す。再読み込みしても続きを確かめる */
+  const PENDING_KEY = 'pdf_credit_pending_v1';
+  const loggedIn = () => !!(window.Account && window.Account.user && window.Account.user());
+  const loginHref = () => '/account?return=' + encodeURIComponent(location.pathname + location.search);
+  const readPending = () => { try { const p = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null'); return p && Date.now() - p.ts < 864e5 ? p : null; } catch (_) { return null; } };
+  const writePending = (p) => { try { if (p) localStorage.setItem(PENDING_KEY, JSON.stringify(p)); else localStorage.removeItem(PENDING_KEY); } catch (_) { /* 使えなくても続ける */ } };
+  function creditMsg(t) { const e = $('pdf-credit-msg'); e.textContent = t || ''; e.hidden = !t; }
+  function buyMsg(t) { const e = $('pdf-buy-msg'); e.textContent = t || ''; e.hidden = !t; }
+
+  function renderCredit() {
+    if (!U) return;
+    const user = loggedIn();
+    const unl = !!(user && acctCredit && acctCredit.unlimited);
+    /* 残高（ログイン中で読めたときだけ） */
+    const bt = user ? U.balanceText(acctCredit) : null;
+    $('pdf-balance').textContent = bt || '';
+    $('pdf-balance').hidden = !bt;
+    /* 生成前の見込み：無料枠だけでは最後まで印刷できず、有料分を使う（または使い放題）ときだけ */
+    let pt = null;
+    if (user && acctCredit && cur && !noLimit() && window.Account && window.Account.pdfCredits) {
+      const st = store();
+      pt = U.planText(Q.planPaid(cur.info, Q.progressOf(st, cur.key), Q.usedToday(st, Q.today()), Q.DAILY_PAGES, acctCredit));
+    }
+    $('pdf-plan').textContent = pt || '';
+    $('pdf-plan').hidden = !pt;
+    /* パック一覧：使い放題なら購入の導線を隠す。未ログインは「ログインして購入」 */
+    $('pdf-packs').hidden = unl;
+    $('pdf-buy-unlimited').hidden = !unl;
+    document.querySelectorAll('[data-buy]').forEach((b) => { b.textContent = user ? '購入する' : 'ログインして購入'; });
+    if (!$('pdf-buy-hint').hidden) renderBuyHint();
+  }
+  function renderBuyHint() {
+    const h = $('pdf-buy-hint');
+    if (!U || !U.showBuy({ unlimited: !!(acctCredit && acctCredit.unlimited), noLimit: noLimit() })) { h.hidden = true; return; }
+    const user = loggedIn();
+    $('pdf-buy-hint-text').textContent = U.BUY_LEAD + (user ? '' : U.BUY_NEED_LOGIN);
+    const go = $('pdf-buy-hint-go');
+    go.textContent = user ? 'ページ分を購入する' : 'ログインして購入';
+    go.setAttribute('href', user ? '#pdf-buy' : loginHref());
+    h.hidden = false;
+  }
+  $('pdf-buy-hint-go').addEventListener('click', (ev) => {
+    if (!loggedIn()) return; // 未ログインは /account へのリンクのまま
+    ev.preventDefault();
+    const sec = $('pdf-buy');
+    try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { sec.scrollIntoView(); }
+    const first = sec.querySelector('[data-buy]'); if (first) first.focus({ preventScroll: true });
+  });
+  document.querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => buy(b.dataset.buy, b)));
+  async function buy(pack, btn) {
+    if (!loggedIn()) { location.href = loginHref(); return; }
+    const A = window.Account.pdfCredits;
+    if (!A) return;
+    buyMsg('');
+    btn.disabled = true;
+    try {
+      const st = await A.status();
+      writePending({ ts: Date.now(), pack, yen_paid: st ? st.yen_paid : 0, balance: st ? st.balance : 0, unlimited: !!(st && st.unlimited) });
+      await A.checkout(pack); // Stripe の画面へ移る（戻りは今の /pdf?url=… ＋ credit=success|cancel）
+    } catch (e) {
+      writePending(null);
+      buyMsg(U.errText(e));
+      btn.disabled = false;
+    }
+  }
+  /* 購入から戻った直後の表示（credit=success|cancel）。クエリは外す（url= など他の条件は残す＝元の冊子に戻れる） */
+  (function takeReturn() {
+    const q = new URLSearchParams(location.search);
+    const r = q.get('credit');
+    if (!r) return;
+    q.delete('credit');
+    try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '')); } catch (_) { /* noop */ }
+    if (r === 'cancel') { writePending(null); creditMsg(U.TEXT_CANCEL); return; }
+    if (r === 'success') { if (!readPending()) writePending({ ts: Date.now() }); creditMsg(U.TEXT_PENDING); }
+  })();
+  /* 購入の反映を確かめる：最長30秒（3秒おき）。反映されなければ「少し時間がかかっています」を出して、控えは残す（再読み込みで続きを確かめる） */
+  let settling = false;
+  async function settlePending() {
+    const pend = readPending();
+    if (!pend || settling || !loggedIn() || !window.Account.pdfCredits) return;
+    settling = true;
+    try {
+      creditMsg(U.TEXT_PENDING);
+      for (let i = 0; i < 10; i++) {
+        const v = i === 0 ? acctCredit : await window.Account.pdfCredits.status();
+        if (U.reflected(pend, v)) { acctCredit = v; writePending(null); renderCredit(); creditMsg(U.textReflected(v)); return; }
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+      creditMsg(U.TEXT_PENDING_LATE);
+    } finally { settling = false; }
   }
 
   /* 冊子全体の印刷（プレビューの iframe／Firefox は別ウィンドウ）。通常は一括で収まるときの経路、試用モードは常にこちら */
