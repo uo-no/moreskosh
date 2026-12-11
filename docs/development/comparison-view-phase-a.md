@@ -496,4 +496,4 @@ bible.com の共有（経路C）は本文に節の境目の印が無い。#575 �
 ### 検証（#661）
 
 - `tests/browser/verify-prep-collected-entry.cjs`（新規）24/24：タブ固定（初期・語を押した後・分布タブ）、語を選んだ状態から1操作で集めたもの、箇所バーとタブで同じ状態・同じ件数、入口2つと凍結文言（保存ボタンより前）、メモ欄に「訳」を含めない、書きかけが消えない、訳文の入口で端末のレーンが開き取り込みは `compare_texts_v2` にだけ入る（collected_items への書き込み0件・要求に訳文の文字列なし）、メモは従来どおり kind＝memo、静的検査（`noteRow` は memo だけ）、既存の語カード・メモ・以前の訳文・端末の訳文がそのまま出る、スマホ幅で下部ナビ不変・語を選んだ後に1操作で集めたもの・訳文の入口に届く・横はみ出しなし。
-- 既存の検査を新仕様に直した：`verify-prep-inspector.cjs`（AC1・AC3）、`verify-prep-menu.cjs`（M4）、`verify-prep-collected.cjs`（C の入口をボタンに、D のタブ件数）。
+- 既存の検査を新仕様に直した：`verify-compare-page.cjs`（#603 の全単位への到達：集めたものもタブで開く）、`verify-prep-inspector.cjs`（AC1・AC3）、`verify-prep-menu.cjs`（M4）、`verify-prep-collected.cjs`（C の入口をボタンに、D のタブ件数）。
