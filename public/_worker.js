@@ -114,7 +114,7 @@ async function ogp(request, env) {
 /*
  * /prep の有料化（キュー #594）：Stripe のサブスクリプション
  *
- * 価格：一般は月 ¥1,000・年 ¥9,800（Stripe の価格 ID を環境変数で渡す）。学生は #599 の申告で無料（ここは通らない）。
+ * 価格：一般は月 ¥1,000・年 ¥9,800（Stripe の価格 ID を環境変数で渡す）。学生は #599 の申告で無料、モニターは #665 の運営者の付与で無料（どちらもここは通らない）。
  * 売るのはサイト内での /prep の利用。読むことと検索は無料のまま。
  *
  *   POST /api/billing/checkout  { plan: 'monthly' | 'yearly' }  ログイン中の利用者の Stripe Checkout（定期支払い）を作り、その URL を返す
@@ -205,6 +205,14 @@ async function isStudent(cfg, user) {
     return (await res.json().catch(() => false)) === true;
 }
 
+/* 無料モニター付与が有効か（#665 の is_monitor()。利用者自身のトークンで呼ぶ）。モニターも Stripe を通さない。
+   関数がまだ無い（マイグレーション未実行）・読めないときは false（＝従来どおり申し込める） */
+async function isMonitor(cfg, user) {
+    const res = await fetch(cfg.supabaseUrl + '/rest/v1/rpc/is_monitor', { method: 'POST', headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${user.token}`, 'Content-Type': 'application/json' }, body: '{}' });
+    if (!res.ok) return false;
+    return (await res.json().catch(() => false)) === true;
+}
+
 function sameOriginBase(request) { return new URL(request.url).origin; }
 
 async function billingCheckout(request, env) {
@@ -217,6 +225,7 @@ async function billingCheckout(request, env) {
     const price = cfg.prices[plan];
     if (!price) return jsonRes(400, { error: 'invalid_plan' });
     if (await isStudent(cfg, user)) return jsonRes(409, { error: 'student' });
+    if (await isMonitor(cfg, user)) return jsonRes(409, { error: 'monitor' });
     let row = await getSubRow(cfg, user.id);
     if (row && LIVE_STATUSES.includes(row.status) && row.status !== 'incomplete') return jsonRes(409, { error: 'already_subscribed' });
     let customer = row && row.stripe_customer_id;

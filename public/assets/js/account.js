@@ -475,6 +475,27 @@
       return data === true;
     },
   };
+  /* ───────── FishGate（/prep）の無料モニター付与（#665）：monitor_grants に自分の行があり、期限日（日本時間）が今日以後。
+     付ける・延ばす・取り消すのは運営者（SQL Editor）だけ。利用者は読むだけ。判定は DB の is_monitor()（期限が過ぎても記録は残る）。
+     表・関数がまだ無い（マイグレーション未実行＝404）ときは「付与なし」として扱い、学生・サブスクの判定を止めない ───────── */
+  const MONITOR_COLS = 'expires_on,granted_at';
+  const notDeployed = (error, status) => status === 404 || ['PGRST202', 'PGRST205', '42P01', '42883'].includes(error && error.code);
+  const monitor = {
+    /* 自分の付与（無ければ null）{ expires_on: 'YYYY-MM-DD', granted_at } */
+    async get() {
+      requireUser();
+      const { data, error, status } = await getClient().from('monitor_grants').select(MONITOR_COLS).maybeSingle();
+      if (error) { if (notDeployed(error, status)) return null; throw error; }
+      return data;
+    },
+    /* 今、モニターの扱いか（/prep を使える条件 prepAccess() が読む） */
+    async isMonitor() {
+      requireUser();
+      const { data, error, status } = await getClient().rpc('is_monitor');
+      if (error) { if (notDeployed(error, status)) return false; throw error; }
+      return data === true;
+    },
+  };
   /* ───────── /pdf の印刷上限なしの印（#633）：pdf_print_unlimited に自分の行があるか。付け外しは運営者（SQL Editor）だけ。
      読めない（表が無い・通信失敗・未ログイン）ときは false ＝通常の枠で動く（印刷を止めない） */
   const pdfUnlimited = {
@@ -586,9 +607,12 @@
   };
 
   /* ───────── /prep を使える条件（#594。判定はここ1か所） ─────────
-     ログイン済み、かつ（学生の申告が有効な間＝student.isStudent()）または（サブスクが有効な間）。学生は Stripe を通さない。
-     結果は { allowed, reason: 'student'|'subscription'|'none'|'signed_out', until, cached }。
-     オフライン（#552）や通信の失敗では、この端末で前に確かめた「使える」の結果を、その期限（卒業月の末日・期間の終わり）まで使う。
+     ログイン済み、かつ（モニター付与が有効な間＝monitor.isMonitor()。#665）または（学生の申告が有効な間＝student.isStudent()）
+     または（サブスクが有効な間）。モニターと学生は Stripe を通さない。
+     重なったときの reason（表示）の優先順位は monitor → student → subscription（無料の理由を先に。サブスクが残っていれば
+     /account は「お支払いの管理・解約」も出す）。将来の条件（例：無料トライアル）はこの並びに1つ足す。
+     結果は { allowed, reason: 'monitor'|'student'|'subscription'|'none'|'signed_out', until, cached }。
+     オフライン（#552）や通信の失敗では、この端末で前に確かめた「使える」の結果を、その期限（モニターの期限日・卒業月の末日・期間の終わり）まで使う。
      画面の出し分けにしか効かない（データの範囲は RLS が決める） */
   const ACCESS_KEY = 'acct_prep_access_v1';
   async function prepAccess() {
@@ -602,8 +626,11 @@
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return cachedOk() || { allowed: false, reason: 'offline' };
     let res;
     try {
-      const [stu, sub] = await Promise.all([student.isStudent(), billing.get()]);
-      if (stu) {
+      const [mon, stu, sub] = await Promise.all([monitor.isMonitor(), student.isStudent(), billing.get()]);
+      if (mon) {
+        const g = await monitor.get().catch(() => null);
+        res = { allowed: true, reason: 'monitor', until: g && g.expires_on ? g.expires_on + 'T23:59:59+09:00' : null, subscription: sub };
+      } else if (stu) {
         const d = await student.get().catch(() => null);
         res = { allowed: true, reason: 'student', until: d && d.student_until ? d.student_until + 'T23:59:59+09:00' : null };
       } else if (subIsActive(sub)) {
@@ -679,7 +706,7 @@
     signInWithGoogle, signInWithEmail, signOut,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, viewed, settings, pdfHistory, student, billing, prepAccess, pdfUnlimited, pdfCredits,
+    collected, viewed, settings, pdfHistory, student, monitor, billing, prepAccess, pdfUnlimited, pdfCredits,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用

@@ -56,7 +56,7 @@ function mockSupabase(ctx, db) {
     const p = u.pathname;
     if (p === '/rest/v1/rpc/touch_last_active') return json(200, null);
     /* /prep を使える条件の確認（#594）：サブスクが有効な利用者として答える（lib/account-session.cjs の ACTIVE_SUB） */
-    if (p === '/rest/v1/rpc/is_student') return json(200, false);
+    if (p === '/rest/v1/rpc/is_student' || p === '/rest/v1/rpc/is_monitor') return json(200, false);
     if (p === '/rest/v1/subscriptions') return json(200, ACTIVE_SUB());
     if (p === '/rest/v1/user_settings') return json(406, { code: 'PGRST116', message: 'no rows' });
     if (p === '/rest/v1/collected_items') {

@@ -146,8 +146,10 @@
     if (!sub && acc.reason !== 'subscription') { try { sub = await A.billing.get(); } catch (_) { /* 読めなくても表示は続ける */ } }
     /* #647：アカウント設定への入口は右上のアイコンのメニューにある。ここのボタンは、申し込み・申告が要るとき（使えない状態）だけ出す */
     const go = $('dsh-plan-go');
-    if (go) go.hidden = acc.reason === 'student' || acc.reason === 'subscription';
-    if (acc.reason === 'student') {
+    if (go) go.hidden = acc.reason === 'monitor' || acc.reason === 'student' || acc.reason === 'subscription';
+    if (acc.reason === 'monitor') {
+      el.textContent = `モニターとして、/prep を無料で使えます${acc.until ? `（${ymd(acc.until)}まで）` : ''}。`;
+    } else if (acc.reason === 'student') {
       el.textContent = `学生の申告により、/prep を無料で使えます${acc.until ? `（${ymd(acc.until)}まで）` : ''}。`;
     } else if (acc.reason === 'subscription') {
       const p = A.billing.PLANS[sub && sub.plan];

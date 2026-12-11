@@ -36,6 +36,7 @@
     if (code === 'billing_not_configured' || code === 'live_billing_disabled') return 'お申し込みの受け付けは、まだ始まっていません。';
     if (code === 'already_subscribed') return 'すでにご利用プランが有効です。';
     if (code === 'student') return '学生の申告が有効なので、お申し込みは要りません（無料で使えます）。';
+    if (code === 'monitor') return 'モニターとしてご利用中なので、お申し込みは要りません（無料で使えます）。';
     if (code === 'otp_expired') return 'ログイン用のリンクの期限が切れているか、すでに使われています。もう一度リンクを送ってください。';
     return 'うまくいきませんでした。時間をおいてもう一度お試しください。';
   }
@@ -105,7 +106,11 @@
     let sub = acc.subscription || null;
     if (!sub && acc.reason !== 'subscription') { try { sub = await A.billing.get(); } catch (_) { /* 読めなくても表示は続ける */ } }
     plans.hidden = true; manage.hidden = true;
-    if (acc.reason === 'student') {
+    if (acc.reason === 'monitor') {
+      /* #665：運営者が付けた無料モニター。申し込みボタンは出さない（期限が過ぎたら下の「申し込み」の表示に自動で戻る） */
+      st.textContent = `モニターとして、/prep を無料で使えます${acc.until ? `（${ymd(acc.until)}まで）` : ''}。`;
+      if (sub && sub.status && sub.status !== 'canceled') manage.hidden = false;  /* 付与の前からのサブスクを止められるように */
+    } else if (acc.reason === 'student') {
       st.textContent = `学生の申告により、/prep を無料で使えます${acc.until ? `（${ymd(acc.until)}まで）` : ''}。`;
       if (sub && sub.status && sub.status !== 'canceled') manage.hidden = false;  /* 申告の前からのサブスクを止められるように */
     } else if (acc.reason === 'subscription') {

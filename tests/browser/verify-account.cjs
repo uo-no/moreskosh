@@ -56,6 +56,7 @@ function mockSupabase(ctx, state) {
     if (p === '/rest/v1/rpc/touch_last_active') return json(200, null);
     /* /prep を使える条件の確認（#594）：既定はサブスクが有効な利用者。state.sub＝null で「申し込みなし」、state.isStudentNow で学生 */
     if (p === '/rest/v1/rpc/is_student') return json(200, !!state.isStudentNow);
+    if (p === '/rest/v1/rpc/is_monitor') return json(200, false);  /* #665 */
     if (p === '/rest/v1/subscriptions') {
       const sub = state.sub === undefined ? { status: 'active', plan: 'monthly', current_period_end: new Date(Date.now() + 20 * 86400e3).toISOString(), cancel_at_period_end: false, updated_at: '2026-12-09T00:00:00Z' } : state.sub;
       return json(200, sub ? [sub] : []);

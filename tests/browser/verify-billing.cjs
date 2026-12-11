@@ -14,6 +14,8 @@
  *   E. 書き出し専用：期間が終わった（canceled）ら /prep は案内に戻り（「終了しています」）、/account から書き出し（テキスト・全部の控え）はそのまま
  *   F. 学生：申告が有効なら Stripe を通さずに /prep が開き、/account は「学生の申告により無料」で申し込みボタンを出さない
  *   G. 退会：続いているサブスクがあれば止め、解約を先に案内する
+ *   I. 無料モニター（#665）：付与が有効なら /prep が開き、/account・ホームは「モニターとして無料（期限）」で申し込みを出さない。
+ *      期限切れは通常の案内に戻り、書き出しはできる。重なったときの表示の優先は モニター → 学生 → サブスク
  *   H. 画面のエラー・CSP の拒否なし
  *
  * 実行：node tests/browser/verify-billing.cjs
@@ -45,6 +47,9 @@ async function newPage(browser, base, state) {
     if (p === '/auth/v1/user') return json(200, USER);
     if (p === '/rest/v1/rpc/touch_last_active') return json(200, null);
     if (p === '/rest/v1/rpc/is_student') return json(200, !!state.student);
+    /* #665：無料モニター。state.monitor が無いケースは、マイグレーション未実行（404）のまま＝付与なしとして動くことも兼ねて確かめる */
+    if (p === '/rest/v1/rpc/is_monitor' && state.monitor) return json(200, state.monitor.active);
+    if (p === '/rest/v1/monitor_grants' && state.monitor) return json(200, [{ expires_on: state.monitor.expires_on, granted_at: '2026-12-12T00:00:00Z' }]);
     if (p === '/rest/v1/student_declarations') return state.student ? json(200, { school: 'X', grade: '2年', graduation_ym: '2027-03-01', student_until: '2027-03-31', declared_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' }) : json(200, []);
     if (p === '/rest/v1/subscriptions') return json(200, state.sub ? [state.sub] : []);  /* maybeSingle は配列で受ける（無ければ []） */
     if (p === '/rest/v1/rpc/delete_my_account') return state.sub && !state.sub.cancel_at_period_end && state.sub.status === 'active' ? json(400, { code: 'P0001', message: 'subscription active', hint: '先に解約' }) : json(200, null);
@@ -193,6 +198,66 @@ const allErrors = [];
     await settle(page, 900);
     check('F 学生：/account は「学生の申告により、/prep を無料で使えます（2027年3月31日まで）」で、申し込みボタンを出さない', /学生の申告により、\/prep を無料で使えます（2027年3月31日まで）/.test(await page.textContent('#acct-billing-status')) && !(await visible(page, '#acct-buy-monthly')), await page.textContent('#acct-billing-status'));
     check('F 学生：/api/billing（Stripe）には一度も行かない', !(state.api || []).length);
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+
+  /* ───── I：無料モニター（#665。運営者が付与・期限1年。Stripe を通さない） ───── */
+  {
+    const state = { sub: null, monitor: { active: true, expires_on: '2027-12-12' } };
+    const { ctx, page } = await newPage(browser, base, state);
+    await page.goto(base + PREP);
+    const st = await prepState(page);
+    check('I モニター：付与が有効ならサブスクも学生の申告もなしで /prep が開く', st.pane && !st.gate && st.bible, JSON.stringify(st));
+    await page.goto(base + '/account');
+    await settle(page, 900);
+    const t = await page.textContent('#acct-billing-status');
+    check('I モニター：/account は「モニターとして、/prep を無料で使えます（2027年12月12日まで）」で、申し込みボタンも管理・解約も出さない', /^モニターとして、\/prep を無料で使えます（2027年12月12日まで）。$/.test(t) && !(await visible(page, '#acct-buy-monthly')) && !(await visible(page, '#acct-portal')), t);
+    await page.goto(base + '/prep/dashboard');
+    await page.waitForFunction(() => { const e = document.getElementById('dsh-plan'); return e && /無料|ご利用|確かめられません/.test(e.textContent); }, null, { timeout: 15000 }).catch(() => null);
+    const dt = await page.textContent('#dsh-plan').catch(() => '');
+    check('I モニター：ホーム（/prep/dashboard）も同じ言い方で、申し込みへのボタンを出さない', /モニターとして、\/prep を無料で使えます（2027年12月12日まで）/.test(dt) && !(await visible(page, '#dsh-plan-go')), dt);
+    check('I モニター：/api/billing（Stripe）には一度も行かない', !(state.api || []).length);
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+  {
+    /* 期限切れ：行は残るが is_monitor() が false。通常の案内（課金画面）に戻り、書き出しはそのまま */
+    const state = { sub: null, monitor: { active: false, expires_on: '2026-12-01' }, collected: [{ id: 'c1', kind: 'memo', book: 'ROM', chapter: 1, verse: 1, body: 'モニター中のメモ', created_at: '2026-12-08T00:00:00Z', updated_at: '2026-12-08T00:00:00Z' }] };
+    const { ctx, page } = await newPage(browser, base, state);
+    await page.goto(base + PREP);
+    const st = await prepState(page);
+    check('I モニター期限切れ：/prep は本文を読み込まず「ご利用プランが必要です」に戻る', st.gate === 'ご利用プランが必要です' && !st.pane && !st.bible, JSON.stringify(st));
+    await page.goto(base + '/account');
+    await settle(page, 900);
+    const t = await page.textContent('#acct-billing-status');
+    check('I モニター期限切れ：/account は通常の案内と申し込みボタンに戻る（モニターの表示は出ない）', /ご利用プランでお使いいただけます/.test(t) && !/モニター/.test(t) && (await visible(page, '#acct-buy-monthly')), t);
+    const dl = page.waitForEvent('download');
+    await page.click('#acct-export-txt');
+    const txt = fs.readFileSync(await (await dl).path(), 'utf8');
+    check('I モニター期限切れ：集めたもの・メモの書き出しは従来どおりできる', txt.includes('モニター中のメモ'), `txt=${txt.length}B`);
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+  {
+    /* 重なり：モニター＋学生＋有効なサブスク。表示はモニターを先に（無料の理由が先）、サブスクが残っているので管理・解約は出す */
+    const state = { sub: subRow(), student: true, monitor: { active: true, expires_on: '2027-12-12' } };
+    const { ctx, page } = await newPage(browser, base, state);
+    await page.goto(base + '/account');
+    await settle(page, 900);
+    const t = await page.textContent('#acct-billing-status');
+    check('I 重なり（モニター＋学生＋サブスク）：表示の優先はモニター。申し込みボタンは出さず、続いているサブスクの「管理・解約」は出す', /^モニターとして/.test(t) && !(await visible(page, '#acct-buy-monthly')) && (await visible(page, '#acct-portal')), t);
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+  {
+    /* 重なり：学生＋有効なサブスク（モニターなし）は従来どおり学生の表示（優先順位 monitor → student → subscription の後半） */
+    const state = { sub: subRow(), student: true, monitor: { active: false, expires_on: '2026-12-01' } };
+    const { ctx, page } = await newPage(browser, base, state);
+    await page.goto(base + '/account');
+    await settle(page, 900);
+    const t = await page.textContent('#acct-billing-status');
+    check('I 重なり（期限切れモニター＋学生＋サブスク）：期限切れのモニターは表示に出ず、学生の表示になる', /^学生の申告により/.test(t) && (await visible(page, '#acct-portal')), t);
     allErrors.push(...page.errors, ...page.csp);
     await ctx.close();
   }
