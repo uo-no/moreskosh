@@ -516,7 +516,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#548 既定の構成では著者データを取得しない', !page.reqs.some((u) => u.includes('sense-by-author')), '');
     const title = await page.title();
     const head = await page.evaluate(() => ({ icon: document.querySelector('link[rel="icon"]').getAttribute('href'), app: document.querySelector('meta[name="apple-mobile-web-app-title"]').content, touch: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }));
-    check('#548 タイトル「/prep：ローマ人への手紙 1:1–7」、ホーム画面名「/prep」', title === '/prep：ローマ人への手紙 1:1–7' && head.app === '/prep', `${title} / ${head.app}`);
+    check('#548 タイトル「FishGate：ローマ人への手紙 1:1–7」、ホーム画面名「FishGate」', title === 'FishGate：ローマ人への手紙 1:1–7' && head.app === 'FishGate', `${title} / ${head.app}`);
     check('#548 ファビコンは build-icon.svg（apple-touch-icon は #546 のまま）', head.icon === '/icons/build-icon.svg' && head.touch === '/icons/build-apple-touch-icon.png' && fs.existsSync(path.join(PUB, 'icons/build-icon.svg')), JSON.stringify(head));
     await setUnit(page, 1, 'author');
     check('#548 単位名「著者別の語義分布」', (await page.$eval('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="author"]', (o) => o.title)) === '著者別の語義分布', '');

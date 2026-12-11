@@ -165,13 +165,13 @@
     $('dsh-in').hidden = true;
     $('dsh-gate').hidden = false;
     if (notice) $('dsh-gate-text').textContent = notice;
-    document.title = '/prep：ログイン';
+    document.title = 'FishGate ― 説教の備え：ログイン';
   }
   async function showDashboard() {
     $('dsh-loading').hidden = true;
     $('dsh-gate').hidden = true;
     $('dsh-in').hidden = false;
-    document.title = '/prep：ダッシュボード';
+    document.title = 'FishGate ― 説教の備え：ダッシュボード';
     setupOpen();
     const local = localTranslations();
     await Promise.all([

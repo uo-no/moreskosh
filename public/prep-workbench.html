@@ -10,16 +10,31 @@
 <!-- リーダーの部品は相対パス（../assets/…・../bible_data/…）で取得する（index.html と同じく <base href="/"> が前提）。
      箇所URL（/prep/luk/1-1-2）は階層が深いので、基準をルートに固定する（#643） -->
 <base href="/">
-<title>/prep</title>
+<title>FishGate ― 説教の備え</title>
 <!-- タイトルは「/prep」（パスと揃える。#548）。ファビコンはこのページだけ専用アイコン（#546 の build-icon.svg）。 -->
 <link rel="icon" type="image/svg+xml" href="/icons/build-icon.svg">
 <!-- /build は独立したサービスとして、BibleGreen とは別のアイコン・ホーム画面名を持つ（#546）。この画面の head だけに効く。 -->
 <link rel="apple-touch-icon" href="/icons/build-apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="/prep">
+<meta name="apple-mobile-web-app-title" content="FishGate">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
+<style>
+/* FishGate は BibleGreen から独立した別サービス。色は白黒のみ（#644）。
+   共有の css/tokens.css は変えず、このページに閉じてトークンを上書きする（読書画面の緑はそのまま）。
+   エイリアス（--accent-dark・--border-soft 等）は tokens.css 側で元のトークンを参照しているので、ここで元の値を替えれば追随する */
+:root {
+    --bg-panel: #f5f5f5; --bg-inset: #fafafa;
+    --text: #111111; --text-sub: #555555; --text-hint: #888888;
+    --accent: #111111; --accent-light: rgba(0,0,0,0.05); --accent-mid: rgba(0,0,0,0.18);
+    --border: #e0e0e0; --border-strong: #c4c4c4;
+    --color-positive: #333333; --color-caution: #666666; --color-negative: #111111;
+    --structural-function-fill: #eeeeee; --structural-function-ink: #222222;
+    --structural-construction-fill: #e4e4e4; --structural-construction-ink: #222222;
+    --structural-morphology-fill: #f2f2f2; --structural-morphology-ink: #222222;
+}
+</style>
 <style>
 /* 作業台の画面。色・余白・角丸は tokens.css のトークンのみ。
    画面全体は固定の高さ（箇所バー＋面＋モバイルの下部ナビ）で、各面が独立してスクロールする。 */

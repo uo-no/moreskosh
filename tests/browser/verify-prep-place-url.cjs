@@ -18,6 +18,8 @@
  *   G. noindex：ダッシュボードと作業台に robots noindex。sitemap に /prep/dashboard・箇所URL が無い。利用者の目に触れる面に
  *      compare／比較表示 の名が無い（タイトル・ホーム画面名・画面内の名称）
  *   H. PC 幅とスマホ幅（390px）で横にはみ出さない。画面のエラー・CSP の拒否なし
+ *   I. 白黒化と表記（#644）：ダッシュボード・作業台・各案内が無彩色、タイトルとヘッダーに FishGate、BibleGreen のロゴ・リンクなし。
+ *      共有 tokens.css と読書画面の緑は不変
  *
  * 実行：node tests/browser/verify-prep-place-url.cjs  （SHOTS=<dir> で画面のスクリーンショットを保存）
  */
@@ -151,7 +153,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         await page.waitForFunction(() => window.__compare.state.ref.ch === 2, null, { timeout: 15000 }).catch(() => {});
         check('A 章を替えると章のみの形 /prep/luk/2 になる', pathOf(page) === '/prep/luk/2', pathOf(page));
         check('A 箇所バーにダッシュボードへの導線', (await page.getAttribute('#cmp-bar .cmp-dash-link', 'href')) === '/prep/dashboard');
-        check('A タイトルは /prep（compare の名が無い）', /^\/prep：/.test(await page.title()) && !/compare|比較/.test(await page.title()), await page.title());
+        check('A タイトルは FishGate（compare の名が無い）', /^FishGate：/.test(await page.title()) && !/compare|比較/.test(await page.title()), await page.title());
         check('A 作業台に noindex', /noindex/.test(await robots(page)), await robots(page));
         check('A 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
         const deep = page.reqs.filter((u) => /\/prep\/(?!sw\.js)[^?]*\.(json|js|css)(\?|$)/.test(new URL(u).pathname + '?'));
@@ -246,7 +248,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         check('E ご利用の状態（/account と同じ判定）と /account への導線', /月額プランをご利用中です/.test(plan) && (await page.$$('a[href="/account"]')).length >= 2, plan);
         check('E 他人のデータは出ない', !/MARK643B/.test(await page.textContent('body')));
         check('E 統計や飾りなし（見出しは5つ：箇所を開く・最近見た箇所・集めた箇所・自分の訳文・ご利用の状態）', JSON.stringify(await page.$$eval('#dsh-in h2', (hs) => hs.map((h) => h.textContent))) === JSON.stringify(['箇所を開く', '最近見た箇所', '集めた箇所', '自分の訳文', 'ご利用の状態']));
-        check('E タイトル /prep：ダッシュボード（compare の名が無い）', (await page.title()) === '/prep：ダッシュボード');
+        check('E タイトルに FishGate・ダッシュボード（compare の名が無い）', (await page.title()) === 'FishGate ― 説教の備え：ダッシュボード');
         check('E 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
         check('E 読み込むのは自分の一覧だけ（書き込みなし）', !log.some((r) => r.method !== 'GET' && r.method !== 'OPTIONS' && !/touch_last_active|is_student/.test(r.path)), log.filter((r) => r.method !== 'GET').map((r) => r.method + r.path).join(' '));
         await shot(page, 'dashboard-pc.png');
@@ -298,6 +300,55 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     const pageJs = fs.readFileSync(path.join(PUB, 'app/compare/compare-page.js'), 'utf8');
     const strings = (pageJs.match(/(['`])(?:(?!\1)[^\\]|\\.)*\1/g) || []).filter((s) => /[ぁ-んァ-ン一-龥]/.test(s));
     check('G 作業台の画面の文言に 比較表示／比較画面／compare の名が無い', !strings.some((s) => /比較表示|比較画面|compare/i.test(s)), strings.filter((s) => /比較表示|比較画面|compare/i.test(s)).slice(0, 3).join(' '));
+  }
+
+  /* ───── I：白黒化と表記（#644）。FishGate は BibleGreen から独立。共有 tokens.css は不変、読書画面の緑はそのまま ───── */
+  {
+    const rgb = (c) => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); return m ? [+m[1], +m[2], +m[3]] : null; };
+    const gray = (c) => { const v = rgb(c); return !!v && Math.max(...v) - Math.min(...v) <= 6; };   /* 無彩色（R≈G≈B） */
+    const styleOf = (page, sel, prop) => page.$eval(sel, (e, p) => getComputedStyle(e)[p], prop);
+    for (const [vp, nm] of [[PC, 'PC'], [SP, 'スマホ']]) {
+      const d = await open(browser, base + '/prep/dashboard', { token: 'token-a', vp });
+      await d.page.waitForFunction(() => !document.getElementById('dsh-in').hidden, null, { timeout: 15000 });
+      const btn = await styleOf(d.page, '.dsh-btn', 'backgroundColor');
+      const toks = await d.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); const out = {}; for (const k of ['--accent', '--accent-light', '--accent-mid', '--border', '--bg-panel', '--text-sub']) { t.style.color = `var(${k})`; out[k] = getComputedStyle(t).color; } t.remove(); return out; });
+      check(`I ダッシュボード（${nm}）：主ボタンの背景が黒（緑でない）`, gray(btn) && rgb(btn)[0] < 40, btn);
+      check(`I ダッシュボード（${nm}）：アクセント・枠線・面の色がすべて無彩色（緑・ベージュなし）`, Object.values(toks).every(gray), JSON.stringify(toks));
+      check(`I ダッシュボード（${nm}）：タイトル・見出しに FishGate、BibleGreen への導線なし`, /FishGate/.test(await d.page.title()) && /FishGate/.test(await d.page.textContent('.dsh-top h1')) && !(await d.page.$('a[href="/"], a[href="/index.html"]')) && !/BibleGreen/i.test(await d.page.evaluate(() => document.body.innerText)), await d.page.title());
+      check(`I ダッシュボード（${nm}）：横にはみ出さない`, await noOverflow(d.page));
+      await shot(d.page, `644-dashboard-${nm}.png`);
+      await d.ctx.close();
+
+      const w = await open(browser, base + '/prep/luk/1-1-2', { token: 'token-a', vp });
+      await opened(w.page);
+      const wt = await w.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); const out = {}; for (const k of ['--accent', '--accent-light', '--accent-mid', '--border', '--bg-panel', '--text-sub', '--structural-function-fill', '--structural-construction-fill']) { t.style.color = `var(${k})`; out[k] = getComputedStyle(t).color; } t.remove(); return out; });
+      const h = await w.page.evaluate(() => ({ title: document.title, app: (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content, dash: (document.querySelector('.cmp-dash-link') || {}).textContent, pane: getComputedStyle(document.querySelector('.cmp-pane-h')).backgroundColor, bar: getComputedStyle(document.querySelector('.cmp-pane-h')).borderTopColor }));
+      check(`I 作業台（${nm}）：色トークンがすべて無彩色（緑・ベージュなし）`, Object.values(wt).every(gray), JSON.stringify(wt));
+      check(`I 作業台（${nm}）：面ヘッダーの帯・上線が無彩色`, gray(h.pane) && gray(h.bar), `${h.pane} / ${h.bar}`);
+      check(`I 作業台（${nm}）：タイトル・ホーム画面名・バーのヘッダーに FishGate`, /^FishGate：/.test(h.title) && h.app === 'FishGate' && h.dash === 'FishGate', JSON.stringify(h));
+      check(`I 作業台（${nm}）：BibleGreen のリンクが無く、横にはみ出さない`, !(await w.page.$('a[href="/"]')) && (await noOverflow(w.page)));
+      await shot(w.page, `644-workbench-${nm}.png`);
+      await w.ctx.close();
+    }
+    /* ログイン案内・見つからない箇所・プランの案内：白黒で、ロゴ（BibleGreen）・本文を読むリンクなし。戻り先表示は従来どおり */
+    const g = await open(browser, base + '/prep/luk/1-1-2');
+    await g.page.waitForSelector('[data-gate-login]', { timeout: 15000 });
+    const gt = await g.page.evaluate(() => { const b = document.querySelector('.cmp-gate-btn'); return { bg: getComputedStyle(b).backgroundColor, logo: !!document.querySelector('.cmp-gate-logo, .cmp-gate img'), home: !!document.querySelector('.cmp-gate a[href="/"]'), href: b.getAttribute('href'), title: document.title, text: document.querySelector('.cmp-gate').textContent }; });
+    check('I ログイン案内：ボタンが黒、ロゴ・BibleGreen へのリンクなし、タイトルに FishGate、戻り先は従来どおり', gray(gt.bg) && rgb(gt.bg)[0] < 40 && !gt.logo && !gt.home && /^FishGate：/.test(gt.title) && gt.href === '/account?return=%2Fprep%2Fluk%2F1-1-2' && /ルカの福音書 1:1–2/.test(gt.text), JSON.stringify({ bg: gt.bg, logo: gt.logo, home: gt.home, href: gt.href, title: gt.title }));
+    await shot(g.page, '644-login-gate.png');
+    await g.ctx.close();
+    const nf = await open(browser, base + '/prep/xyz/1', { token: 'token-a' });
+    await nf.page.waitForSelector('[data-gate-dashboard]', { timeout: 15000 });
+    check('I 見つからない箇所の案内：ボタンが黒、BibleGreen へのリンクなし、タイトルに FishGate', await nf.page.evaluate(() => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(document.querySelector('.cmp-gate-btn')).backgroundColor); return +m[1] < 40 && m[1] === m[2] && m[2] === m[3] && !document.querySelector('.cmp-gate a[href="/"]') && /^FishGate：/.test(document.title); }));
+    await nf.ctx.close();
+    /* 共有 tokens.css は不変。読書画面（/）の緑はそのまま */
+    const tk = fs.readFileSync(path.join(PUB, 'css/tokens.css'), 'utf8');
+    check('I 共有 tokens.css の --accent は緑のまま（BibleGreen 読書画面は不変）', /--accent:\s*#2c4f34/.test(tk));
+    const rdr = await open(browser, base + '/');
+    await rdr.page.waitForLoadState('domcontentloaded');
+    const racc = await rdr.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); t.style.color = 'var(--accent)'; const c = getComputedStyle(t).color; t.remove(); return c; });
+    check('I 読書画面（/）の --accent は緑のまま', rgb(racc) && rgb(racc)[1] > rgb(racc)[0], racc);
+    await rdr.ctx.close();
   }
 
   await browser.close();

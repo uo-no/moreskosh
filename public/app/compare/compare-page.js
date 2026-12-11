@@ -392,7 +392,7 @@
       </div>
       <div class="cmp-bar-tools">
         ${S.ot || mob ? '' : collChipHtml()}
-        <a class="cmp-dash-link" href="/prep/dashboard" title="最近見た箇所・集めた箇所・自分の訳文の一覧">ダッシュボード</a>
+        <a class="cmp-dash-link" href="/prep/dashboard" title="ダッシュボード（最近見た箇所・集めた箇所・自分の訳文）">FishGate</a>
         <span class="cmp-acct" data-account-badge></span>
         ${mob || S.ot ? '' : presetHtml()}
         ${S.ot ? '' : '<button type="button" class="cmp-btn" data-act="settings" aria-haspopup="true" aria-expanded="false">表示</button>'}
@@ -2637,7 +2637,7 @@
     const whole = cv.length && S.ref.from === cv[0] && S.ref.to === cv[cv.length - 1];
     history.replaceState(null, '', S.span ? CD.placePath(S.span) : CD.placePath(S.ref, whole));
     const bk = bookList().find((b) => b.key === S.ref.book);
-    document.title = `/prep：${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
+    document.title = `FishGate：${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
     await window._rkAvailPromise;
     renderBar();
     renderSpan();
@@ -2693,9 +2693,9 @@
       <h1 id="cmp-gate-h">この箇所は見つかりませんでした</h1>
       <p>URL の書名か範囲が、聖書の箇所として読み取れませんでした。範囲は /prep/luk/1-1-2（ルカ 1:1–2）の形で指定します。</p>
       <a class="cmp-gate-btn" href="/prep/dashboard" data-gate-dashboard>ダッシュボードへ戻る</a>
-      <p class="cmp-gate-sub">本文を読むことと検索は、ログインなしで使えます。<br><a href="/">本文を読む</a></p>
+      <p class="cmp-gate-sub">本文を読むことと検索は、ログインなしで使えます。</p>
     </section>`;
-    document.title = '/prep：箇所が見つかりません';
+    document.title = 'FishGate：箇所が見つかりません';
   }
 
   /* ───────── 章またぎの箇所（#643） ─────────
@@ -2772,12 +2772,12 @@
       <h1 id="cmp-gate-h">${offline ? 'ご利用の状態を確かめられません' : 'ご利用プランが必要です'}</h1>
       ${offline
         ? '<p>ご利用プランの状態を確かめられませんでした。通信できるところで開き直してください。</p>'
-        : `<p>/prep は、ご利用プラン（月 ¥1,000・年 ¥9,800）でお使いいただけます。学生の方は、申告だけで無料です。${ended ? 'ご利用プランは終了しています。' : ''}</p>
+        : `<p>FishGate は、ご利用プラン（月 ¥1,000・年 ¥9,800）でお使いいただけます。学生の方は、申告だけで無料です。${ended ? 'ご利用プランは終了しています。' : ''}</p>
       <a class="cmp-gate-btn" href="/account?return=${encodeURIComponent(back)}#acct-billing" data-gate-plan>ご利用プランを見る</a>
       <a class="cmp-gate-btn sub" href="/account/student" data-gate-student>学生の申告</a>`}
-      <p class="cmp-gate-sub">これまでに保存したものは、<a href="/account">アカウント</a>からいつでも書き出せます。<br>本文を読むことと検索は、無料で使えます。<a href="/">本文を読む</a></p>
+      <p class="cmp-gate-sub">これまでに保存したものは、<a href="/account">アカウント</a>からいつでも書き出せます。<br>本文を読むことと検索は、無料で使えます。</p>
     </section>`;
-    document.title = '/prep：ご利用プラン';
+    document.title = 'FishGate：ご利用プラン';
   }
   function showLoginGate(notice) {
     gated = true; gateKind = 'login';
@@ -2785,14 +2785,13 @@
     const back = location.pathname + location.search;
     const place = placeLabel();
     main.innerHTML = `<section class="cmp-gate" aria-labelledby="cmp-gate-h">
-      <img class="cmp-gate-logo" src="/favicon.svg" alt="" width="52" height="52">
       <h1 id="cmp-gate-h">ログインが必要です</h1>
       ${notice ? `<p class="cmp-gate-msg${notice.err ? ' err' : ''}" role="status">${esc(notice.text)}</p>` : ''}
-      <p>/prep はログインしてお使いいただけます。${place ? `ログインすると、${esc(place)} に戻ります。` : 'ログインすると、この画面に戻ります。'}</p>
+      <p>FishGate はログインしてお使いいただけます。${place ? `ログインすると、${esc(place)} に戻ります。` : 'ログインすると、この画面に戻ります。'}</p>
       <a class="cmp-gate-btn" href="/account?return=${encodeURIComponent(back)}" data-gate-login>ログイン</a>
-      <p class="cmp-gate-sub">本文を読むことと検索は、ログインなしで使えます。<br><a href="/">本文を読む</a></p>
+      <p class="cmp-gate-sub">本文を読むことと検索は、ログインなしで使えます。</p>
     </section>`;
-    document.title = '/prep：ログイン';
+    document.title = 'FishGate：ログイン';
   }
   function gateNotice() {
     const err = A.takeAuthError();
