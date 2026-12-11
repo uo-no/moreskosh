@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-prep-word-tab.cjs — /prep/compare の単語クリックで語タブを自動表示し、閉じ方を明示する（キュー #616・UIUX-3）のブラウザ検証
+ * verify-prep-word-tab.cjs — 作業台（旧 /prep/compare）の単語クリックで語タブを自動表示し、閉じ方を明示する（キュー #616・UIUX-3）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium（PC 幅・ログイン中）で確かめる。
  * 番号は #616 の受け入れ条件に対応する。
@@ -66,7 +66,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
 
   /* ───── AC1 ───── */
   {
-    const { ctx, page } = await open('/prep/compare?ref=ROM.1.1-7', { layout: '2h', panes: ['text', 'insp'], insp: { tab: 'dist', dist: 'syntax' } });
+    const { ctx, page } = await open('/prep/rom/1-1-7', { layout: '2h', panes: ['text', 'insp'], insp: { tab: 'dist', dist: 'syntax' } });
     const paul = await tokOf(page, 1, 'Παῦλος');
     await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${paul.tid}"]`);
     await page.waitForTimeout(150);
@@ -106,7 +106,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
 
   /* ───── AC2：左下の構造面（文の構造で読む）の日本語の語 ───── */
   {
-    const { ctx, page } = await open('/prep/compare?ref=ROM.1.1-7', { layout: 'L2R1', panes: ['text', 'insp', 'da'], insp: { tab: 'dist', dist: 'author' } });
+    const { ctx, page } = await open('/prep/rom/1-1-7', { layout: 'L2R1', panes: ['text', 'insp', 'da'], insp: { tab: 'dist', dist: 'author' } });
     const da = '.cmp-pane[data-idx="2"]';
     const unit = await page.$eval(da, (p) => p.dataset.unit);
     /* 構造面の日本語の語（ギリシャ語の語形ではなく日本語の読みを持つ語の要素）。1:1 以外の節の語を選ぶ */
@@ -133,7 +133,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
 
   /* ───── AC3・AC4・仕様3 ───── */
   {
-    const { ctx, page } = await open('/prep/compare?ref=ROM.1.1-7');
+    const { ctx, page } = await open('/prep/rom/1-1-7');
     const t = await tokOf(page, 2);
     check('AC3 何も選んでいないときは語の見出しの帯を出さない', (await cardState(page, t.vid)).bar === null);
     await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${t.tid}"]`); await settle(page);

@@ -20,8 +20,8 @@
 /account/ /account-page 200
 /account/student /account-student-page 200
 /account/student/ /account-student-page 200
-/prep/compare /prep-compare 200
-/prep/compare/ /prep/compare 301
-/build/compare /prep/compare 301
-/build/compare/ /prep/compare 301
+/prep/dashboard /prep-dashboard 200
+/prep/dashboard/ /prep-dashboard 200
+/prep/:book/:range /prep-workbench 200
+/prep/:book/:range/ /prep-workbench 200
 /* /index.html 200

@@ -229,7 +229,7 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     const post = state.log.find((l) => l.method === 'POST' && l.path === '/rest/v1/student_declarations');
     check('K3 申告：3項目だけを送る（月初の日付）', post && JSON.stringify(Object.keys(post.body).sort()) === JSON.stringify(['grade', 'graduation_ym', 'school']) && post.body.graduation_ym === '2027-03-01', JSON.stringify(post && post.body));
     check('K4 申告後：期限の表示と取り消しボタン', /2027年3月31日まで/.test(await page.textContent('#acct-student-status')) && await visible(page, '#acct-st-cancel'));
-    check('K4b 申告成功：完了の表示と「/prep を開く」の導線（#608）', await visible(page, '#acct-st-done') && (await page.getAttribute('#acct-st-prep', 'href')) === '/prep' && /申告を受け付けました/.test(await page.textContent('#acct-st-done-text')));
+    check('K4b 申告成功：完了の表示と「/prep を開く」の導線（#608）', await visible(page, '#acct-st-done') && (await page.getAttribute('#acct-st-prep', 'href')) === '/prep/dashboard' && /申告を受け付けました/.test(await page.textContent('#acct-st-done-text')));
     await page.fill('#acct-st-ym', '2027-02');
     await page.click('#acct-st-save');
     await settle(page, 700);
@@ -352,7 +352,7 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
   /* ───── I：/prep（設定同期） ───── */
   {
     const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now(), extra: { compare_config_v1: JSON.stringify({ layout: '2v', font: 1 }) } });
-    await page.goto(base + '/prep/compare?ref=ROM.1.1-3');
+    await page.goto(base + '/prep/rom/1-1-3');
     await page.waitForFunction(() => window.__compare && !document.querySelector('.cmp-loading'), null, { timeout: 30000 });
     await settle(page, 600);
     check('I /prep ログイン中：箇所バーにログイン状態と保存先（既定は「この端末」）', /ログイン中/.test(await page.textContent('#cmp-bar [data-account-badge]')) && (await page.$eval('#cmp-bar [data-account-badge] select', (s) => s.value)) === 'device');
@@ -377,7 +377,7 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     state.remoteSetting = { key: 'prep.compare_config', value: { uiv: 615, layout: '3h', font: 2 }   /* #615：インスペクタ版の構成（それより前の構成は初回に標準レイアウトへ戻る） */, updated_at: '2026-12-08T05:00:00Z' };
     let loads = 0;
     page.on('load', () => { loads++; });
-    await page.goto(base + '/prep/compare?ref=ROM.1.1-3');
+    await page.goto(base + '/prep/rom/1-1-3');
     await page.waitForTimeout(3000);
     await page.waitForFunction(() => window.__compare && !document.querySelector('.cmp-loading'), null, { timeout: 30000 });
     const cfg = await page.evaluate(() => window.__compare.config);

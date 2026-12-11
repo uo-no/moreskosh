@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-prep-inspector.cjs — /prep/compare の右面をタブ式インスペクタにする（キュー #615・UIUX-2）のブラウザ検証
+ * verify-prep-inspector.cjs — 作業台（旧 /prep/compare）の右面をタブ式インスペクタにする（キュー #615・UIUX-2）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium（PC 幅・ログイン中）で確かめる。
  * 番号は #615 の受け入れ条件に対応する。
@@ -52,7 +52,7 @@ const DISTS = { author: '著者', cooc: '共起', syntax: '構文', domains: '�
 
   /* ───── AC1：初期表示 ───── */
   {
-    const { ctx, page } = await open('/prep/compare?ref=ROM.1.1-7');
+    const { ctx, page } = await open('/prep/rom/1-1-7');
     const L = await layoutOf(page);
     const [a, b] = L.panes;
     check('AC1 初期表示：左=本文（面0）／右=インスペクタ（面1・語タブ）', L.panes.length === 2 && a.unit === 'text' && !a.insp && b.insp && b.unit === 'dict' && b.left > a.left && L.insp.tab === 'dict', JSON.stringify(L));
@@ -69,7 +69,7 @@ const DISTS = { author: '著者', cooc: '共起', syntax: '構文', domains: '�
     ['旧4面（分布・集めたものが左）', { layout: '4', panes: ['author', 'collected', 'cooc', 'text'], font: 2 }],
     ['壊れた値', { layout: 'zzz', panes: 'x', insp: 7, font: 2, mats: 3 }],
   ]) {
-    const { ctx, page } = await open('/prep/compare?ref=ROM.1.1-7', { compare_config_v1: JSON.stringify(conf) });
+    const { ctx, page } = await open('/prep/rom/1-1-7', { compare_config_v1: JSON.stringify(conf) });
     const L = await layoutOf(page);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')));
     check(`AC1 保存済みの${name}：初回は標準レイアウト（左=本文／右=インスペクタの語タブ）で開く`, L.units === 'text,dict' && L.panes[1].insp && saved.layout === '2h' && saved.panes.join() === 'text,insp' && saved.uiv === 615, JSON.stringify(L) + ' saved=' + JSON.stringify({ layout: saved.layout, panes: saved.panes }));
@@ -84,7 +84,7 @@ const DISTS = { author: '著者', cooc: '共起', syntax: '構文', domains: '�
 
   /* ───── AC2・AC4：4分布にタブ→チップの2クリック以内／ROM 1:1–7 の情報 ───── */
   {
-    const { ctx, page } = await open('/prep/compare?ref=ROM.1.1-7');
+    const { ctx, page } = await open('/prep/rom/1-1-7');
     const P = '.cmp-pane[data-insp="1"]';
     const textPane = await page.$('.cmp-pane[data-idx="0"]');
     await page.evaluate(() => { document.querySelector('.cmp-pane[data-idx="0"]').__keep = 1; });
@@ -123,7 +123,7 @@ const DISTS = { author: '著者', cooc: '共起', syntax: '構文', domains: '�
 
   /* ───── AC3：「集めたもの」ボタン ───── */
   {
-    const { ctx, page } = await open('/prep/compare?ref=ROM.1.1-7');
+    const { ctx, page } = await open('/prep/rom/1-1-7');
     await page.waitForFunction(() => document.querySelector('#cmp-bar .cmp-coll-chip'), null, { timeout: 10000 }).catch(() => {});
     await page.evaluate(() => { document.querySelector('.cmp-pane[data-idx="0"]').__keep = 1; });
     await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);

@@ -6,7 +6,7 @@
  * 横取りして模擬する（実プロジェクトには接続しない）。
  *
  * 確かめること：
- *   A. 未ログインで /prep/compare?ref=… を開くと、本文・訳・辞書のデータを読まずにログインの案内だけが出る（箇所バー・下部ナビも出ない）
+ *   A. 未ログインで作業台の箇所URL（/prep/rom/1-1-7。#643 で /prep/compare?ref=… から移行）を開くと、本文・訳・辞書のデータを読まずにログインの案内だけが出る（箇所バー・下部ナビも出ない）
  *   B. 案内の「ログイン」は /account?return=<元の箇所>。/account からのログイン（メールリンク・Google）の戻り先が元の箇所
  *   C. ログインから戻る（#access_token=… 付きで元の箇所に来る）と、ログイン済みになり元の箇所がそのまま開く（URL からトークンは消える）
  *   D. ログイン中は従来どおり開く。ログアウト（/account の「この端末でログアウト」・画面を開いたままのログアウト）で案内に切り替わる
@@ -23,12 +23,13 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { placeUrl } = require('./lib/place-url.cjs');
 const { STORAGE_KEY, USER, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
 const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
 const DAY = 24 * 60 * 60 * 1000;
 const REF = 'ROM.1.1-7';
-const PREP = '/prep/compare?ref=' + REF;
+const PREP = placeUrl(REF);
 const SHOTS = process.env.SHOTS || '';
 
 const results = [];
@@ -100,7 +101,7 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     const href = await page.$eval('[data-gate-login]', (a) => a.getAttribute('href'));
     check('B 「ログイン」は /account?return=<元の箇所>', href === '/account?return=' + encodeURIComponent(PREP), href);
     check('B 案内に戻り先の箇所を示す', /ローマ.* 1:1–7 に戻ります/.test(await page.textContent('.cmp-gate')), await page.textContent('.cmp-gate p:not(.cmp-gate-sub)'));
-    check('A URL の箇所（?ref=）はそのまま', new URL(page.url()).search === '?ref=' + REF, page.url());
+    check('A URL の箇所（箇所URL、#643）はそのまま', new URL(page.url()).pathname === PREP && !new URL(page.url()).search, page.url());
     check('A・B 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
     await shot(page, 'gate-pc.png');
     await page.click('[data-gate-login]');
@@ -111,7 +112,7 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     await page.click('#acct-email-go');
     await page.waitForTimeout(600);
     const otp = state.log.find((r) => r.path === '/auth/v1/otp');
-    check('B メールリンクの戻り先が元の箇所（/prep/compare?ref=…）', otp && new URLSearchParams(otp.search).get('redirect_to') === base + PREP, otp ? decodeURIComponent(otp.search) : 'なし');
+    check('B メールリンクの戻り先が元の箇所（箇所URL）', otp && new URLSearchParams(otp.search).get('redirect_to') === base + PREP, otp ? decodeURIComponent(otp.search) : 'なし');
     const nav = page.waitForRequest((r) => r.url().startsWith(SB + '/auth/v1/authorize'));
     await page.click('#acct-google');
     const ar = new URL((await nav).url());
@@ -129,7 +130,7 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     const st = await page.evaluate((k) => ({ stored: !!localStorage.getItem(k), url: location.href, user: window.Account && window.Account.user() }), STORAGE_KEY);
     check('C ログインから戻ると、ログイン済みになり元の箇所が開く', ok && !(await gateShown(page)) && st.stored && st.user && st.user.email === USER.email, JSON.stringify({ ok, stored: st.stored }));
     check('C 開いた箇所は元の箇所（ROM 1:1–7）', ok && JSON.stringify(await page.evaluate(() => window.__compare.state.ref)) === JSON.stringify({ book: 'ROM', ch: 1, from: 1, to: 7 }));
-    check('C URL からトークンが消え、?ref= は残る', !/access_token/.test(st.url) && new URL(st.url).search === '?ref=' + REF, st.url);
+    check('C URL からトークンが消え、箇所URLは残る', !/access_token/.test(st.url) && new URL(st.url).pathname === PREP, st.url);
     check('C 利用者の確認（/auth/v1/user）を経ている', state.log.some((r) => r.path === '/auth/v1/user'));
     check('C 画面のエラーなし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
     await ctx.close();
@@ -151,7 +152,7 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     check('D /account で「この端末でログアウト」（scope=local）', lo.length === 1 && /scope=local/.test(lo[0].search) && !(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)));
     await page.click('#acct-back');
     await page.waitForSelector('.cmp-gate', { timeout: 15000 }).catch(() => null);
-    check('D ログアウト後に戻ると /prep は開けず、案内が出る', (await gateShown(page)) && !(await page.$('.cmp-pane')) && new URL(page.url()).search === '?ref=' + REF);
+    check('D ログアウト後に戻ると /prep は開けず、案内が出る', (await gateShown(page)) && !(await page.$('.cmp-pane')) && new URL(page.url()).pathname === PREP && !new URL(page.url()).search);
     await ctx.close();
   }
   {
@@ -189,7 +190,7 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     await page.goto(base + PREP + '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
     await page.waitForSelector('.cmp-gate', { timeout: 15000 }).catch(() => null);
     check('F リンク切れ：案内に理由を出す', (await gateShown(page)) && /期限が切れているか、すでに使われています/.test(await page.textContent('.cmp-gate')));
-    check('F URL のエラー情報を消し、?ref= は残す', !/error/.test(page.url()) && new URL(page.url()).search === '?ref=' + REF, page.url());
+    check('F URL のエラー情報を消し、箇所URLは残す', !/error/.test(page.url()) && new URL(page.url()).pathname === PREP && !new URL(page.url()).search, page.url());
     await ctx.close();
   }
 

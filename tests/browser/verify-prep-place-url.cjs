@@ -1,0 +1,306 @@
+#!/usr/bin/env node
+/**
+ * verify-prep-place-url.cjs — FishGate のダッシュボード＋箇所URL作業台（キュー #643）のブラウザ検証
+ *
+ * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、Supabase への通信は Playwright で
+ * 横取りして模擬する（実プロジェクトには接続しない。行は RLS の後の「自分の行」を、アクセストークンごとに分けて返す）。
+ *
+ * 確かめること：
+ *   A. 箇所URL：/prep/luk/1・/prep/luk/1-1・/prep/luk/1-1-2 がそれぞれの箇所で作業台を開き、画面内で箇所を移ると URL が追随する
+ *   B. 章またぎ：/prep/luk/1-1-2-3 は始めの章（1:1–章末）で開き、章ごとのボタンで 2:1–3 へ移れる。その間 URL は章またぎのまま。
+ *      集めたものは範囲の章すべてから引く（章ごとの件数）。箇所バーで別の範囲を開くと章またぎを解く
+ *   C. 存在しない書名・範囲・逆向きの範囲は、壊れたページにせずダッシュボードへ戻る案内を出す
+ *   D. その箇所の自分のメモ・集めたもの・訳文が作業台に出る。別アカウントでは他人のデータが出ない
+ *   E. ダッシュボード：未ログインではログインの案内（データを読まない）。ログイン中は最近見た箇所・集めた箇所・自分の訳文
+ *      （アカウント分と端末内の分）・ご利用の状態・/account への導線。箇所を開くフォームで作業台へ
+ *   F. 廃止：/prep/compare・/build/compare は作業台を配信しない（転送もしない）。他の書き換え（/privacy・/terms・/pdf・/search・
+ *      /account・/* フォールバック）と /prep/sw.js の配信は壊れていない
+ *   G. noindex：ダッシュボードと作業台に robots noindex。sitemap に /prep/dashboard・箇所URL が無い。利用者の目に触れる面に
+ *      compare／比較表示 の名が無い（タイトル・ホーム画面名・画面内の名称）
+ *   H. PC 幅とスマホ幅（390px）で横にはみ出さない。画面のエラー・CSP の拒否なし
+ *
+ * 実行：node tests/browser/verify-prep-place-url.cjs  （SHOTS=<dir> で画面のスクリーンショットを保存）
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const { chromium } = require('playwright');
+const { serve, PUB } = require('./lib/pdf-static-server.cjs');
+const { STORAGE_KEY, USER, ACTIVE_SUB } = require('./lib/account-session.cjs');
+
+const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
+const SHOTS = process.env.SHOTS || '';
+const PC = { width: 1280, height: 860 };
+const SP = { width: 390, height: 844 };
+
+const results = [];
+const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
+
+/* 利用者ごとの行（RLS の後の自分の行）。トークンで分ける */
+const OWNER_B = { id: '99999999-8888-7777-6666-555555555555', aud: 'authenticated', role: 'authenticated', email: 'other@example.com', app_metadata: { provider: 'google', providers: ['google'] }, user_metadata: {}, created_at: '2026-12-01T00:00:00Z' };
+const T = (n) => new Date(Date.UTC(2026, 11, 10, 0, 0, n)).toISOString();
+const DB = {
+  'token-a': {
+    collected: [
+      { id: 'a1', kind: 'memo', book: 'LUK', chapter: 1, verse: 1, verse_end: 2, lemma: null, strong: null, sense_no: null, citation: null, body: 'Aのメモ：序文の宛先MARK643A', created_at: T(1), updated_at: T(1) },
+      { id: 'a2', kind: 'word_card', book: 'LUK', chapter: 1, verse: 3, verse_end: null, lemma: 'καθεξῆς', strong: 'G2517', sense_no: null, citation: null, body: null, created_at: T(2), updated_at: T(2) },
+      { id: 'a3', kind: 'translation', book: 'LUK', chapter: 2, verse: 1, verse_end: 2, lemma: null, strong: null, sense_no: null, citation: null, body: 'Aの訳文：そのころ勅令が出たMARK643T', created_at: T(3), updated_at: T(3) },
+      { id: 'a4', kind: 'memo', book: 'LUK', chapter: 2, verse: 10, verse_end: null, lemma: null, strong: null, sense_no: null, citation: null, body: '範囲外のメモ', created_at: T(4), updated_at: T(4) },
+      { id: 'a5', kind: 'memo', book: 'ROM', chapter: 8, verse: 28, verse_end: null, lemma: null, strong: null, sense_no: null, citation: null, body: 'ローマのメモ', created_at: T(5), updated_at: T(5) },
+    ],
+    viewed: [
+      { id: 2, viewed_at: T(20), book: 'LUK', chapter: 2, verse: 1, lemma: 'δόγμα', strong: 'G1378', lane: 'text' },
+      { id: 1, viewed_at: T(10), book: 'ROM', chapter: 8, verse: 28, lemma: 'ἀγαπάω', strong: 'G25', lane: 'text' },
+    ],
+    user: USER,
+  },
+  'token-b': {
+    collected: [{ id: 'b1', kind: 'memo', book: 'LUK', chapter: 1, verse: 1, verse_end: null, lemma: null, strong: null, sense_no: null, citation: null, body: 'Bの私的なメモMARK643B', created_at: T(1), updated_at: T(1) }],
+    viewed: [],
+    user: OWNER_B,
+  },
+};
+const session = (token, user) => {
+  const now = Math.floor(Date.now() / 1000);
+  return JSON.stringify({ access_token: token, refresh_token: 'r-' + token, token_type: 'bearer', expires_in: 3600, expires_at: now + 3600, user });
+};
+
+function mockSupabase(ctx, log) {
+  return ctx.route(SB + '/**', async (route) => {
+    const req = route.request();
+    const u = new URL(req.url());
+    const cors = { 'access-control-allow-origin': '*' };
+    const json = (status, data) => route.fulfill({ status, contentType: 'application/json', headers: cors, body: JSON.stringify(data) });
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: Object.assign({ 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, cors) });
+    const tok = String(req.headers()['authorization'] || '').replace(/^Bearer\s+/i, '');
+    const me = DB[tok];
+    log.push({ method: req.method(), path: u.pathname, search: u.search, tok });
+    const p = u.pathname;
+    if (p === '/auth/v1/user') return me ? json(200, me.user) : json(401, {});
+    if (p === '/rest/v1/rpc/touch_last_active') return json(200, null);
+    if (p === '/rest/v1/rpc/is_student') return json(200, false);
+    if (p === '/rest/v1/subscriptions') return json(200, ACTIVE_SUB());
+    if (p === '/rest/v1/user_settings') return json(406, { code: 'PGRST116', message: 'no rows' });
+    if (!me) return json(401, { message: 'no session' });
+    if (p === '/rest/v1/collected_items' && req.method() === 'GET') {
+      const f = (k) => u.searchParams.getAll(k);
+      let rows = me.collected.slice();
+      for (const v of f('book')) if (v.startsWith('eq.')) rows = rows.filter((r) => r.book === v.slice(3));
+      for (const v of f('chapter')) {
+        const n = Number(v.slice(v.indexOf('.') + 1));
+        if (v.startsWith('eq.')) rows = rows.filter((r) => r.chapter === n);
+        if (v.startsWith('gte.')) rows = rows.filter((r) => r.chapter >= n);
+        if (v.startsWith('lte.')) rows = rows.filter((r) => r.chapter <= n);
+      }
+      return json(200, rows);
+    }
+    if (p === '/rest/v1/viewed_items') return req.method() === 'GET' ? json(200, me.viewed) : route.fulfill({ status: 201, headers: cors });
+    return json(404, { message: 'not mocked: ' + p });
+  });
+}
+
+async function open(browser, url, { vp, token, storage } = {}) {
+  const ctx = await browser.newContext({ viewport: vp || PC });
+  const log = [];
+  await mockSupabase(ctx, log);
+  const seed = {};
+  if (token) { seed[STORAGE_KEY] = session(token, DB[token].user); seed.acct_last_used_v1 = String(Date.now()); seed.acct_last_touch_v1 = String(Date.now()); }
+  Object.assign(seed, storage || {});
+  await ctx.addInitScript((s) => {
+    try { if (sessionStorage.getItem('__seeded')) return; sessionStorage.setItem('__seeded', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); } catch (_) { /* about:blank */ }
+  }, seed);
+  const page = await ctx.newPage();
+  page.errors = []; page.csp = []; page.reqs = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  page.on('console', (m) => { const t = m.text(); if (/Content Security Policy|Refused to/.test(t)) page.csp.push(t); });
+  page.on('request', (r) => page.reqs.push(r.url()));
+  const res = await page.goto(url);
+  return { ctx, page, log, res };
+}
+const opened = (page) => page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 }).then(() => true, () => false);
+const refOf = (page) => page.evaluate(() => { const r = window.__compare.state.ref; return r ? `${r.book}.${r.ch}.${r.from}-${r.to}` : ''; });
+const pathOf = (page) => new URL(page.url()).pathname;
+const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+const robots = (page) => page.$eval('meta[name="robots"]', (m) => m.content).catch(() => '');
+async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name) }); }
+const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { let b = ''; r.on('data', (c) => { b += c; }); r.on('end', () => res({ status: r.statusCode, headers: r.headers, body: b })); }));
+
+(async () => {
+  const srv = await serve();
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const browser = await chromium.launch();
+
+  /* ───── A：箇所URL ───── */
+  {
+    const cases = [['/prep/luk/1', 'LUK.1.1-80', '/prep/luk/1'], ['/prep/luk/1-1', 'LUK.1.1-1', '/prep/luk/1-1'], ['/prep/luk/1-1-2', 'LUK.1.1-2', '/prep/luk/1-1-2'], ['/prep/1co/13-4-7/', '1CO.13.4-7', '/prep/1co/13-4-7']];
+    for (const [u, want, wantPath] of cases) {
+      const { ctx, page } = await open(browser, base + u, { token: 'token-a' });
+      const ok = await opened(page);
+      const r = ok ? await refOf(page) : '';
+      check(`A ${u} は ${want} で作業台を開く（URL は ${wantPath}）`, ok && r === want && pathOf(page) === wantPath, `${r} ${pathOf(page)}`);
+      if (u === '/prep/luk/1-1-2') {
+        await page.selectOption('#cmp-vt', '4');
+        await page.waitForFunction(() => window.__compare.state.ref.to === 4, null, { timeout: 15000 }).catch(() => {});
+        check('A 箇所バーで終わりの節を 4 にすると、URL が /prep/luk/1-1-4 に追随する', pathOf(page) === '/prep/luk/1-1-4', pathOf(page));
+        const h0 = await page.evaluate(() => history.length);
+        await page.click('[data-act="next"]');
+        await page.waitForFunction(() => window.__compare.state.ref.from === 5, null, { timeout: 15000 }).catch(() => {});
+        check('A 次の範囲へ移ると URL も /prep/luk/1-5-8 に追随する（履歴は積まない）', pathOf(page) === '/prep/luk/1-5-8' && (await page.evaluate(() => history.length)) === h0, pathOf(page));
+        await page.selectOption('#cmp-ch', '2');
+        await page.waitForFunction(() => window.__compare.state.ref.ch === 2, null, { timeout: 15000 }).catch(() => {});
+        check('A 章を替えると章のみの形 /prep/luk/2 になる', pathOf(page) === '/prep/luk/2', pathOf(page));
+        check('A 箇所バーにダッシュボードへの導線', (await page.getAttribute('#cmp-bar .cmp-dash-link', 'href')) === '/prep/dashboard');
+        check('A タイトルは /prep（compare の名が無い）', /^\/prep：/.test(await page.title()) && !/compare|比較/.test(await page.title()), await page.title());
+        check('A 作業台に noindex', /noindex/.test(await robots(page)), await robots(page));
+        check('A 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
+        await shot(page, 'workbench-pc.png');
+      }
+      await ctx.close();
+    }
+    /* 旧約（自分の訳文だけの書）も箇所URLで開く */
+    const ot = await open(browser, base + '/prep/gen/1-1-3', { token: 'token-a' });
+    await ot.page.waitForFunction(() => window.__compare && window.__compare.state.ref, null, { timeout: 30000 }).catch(() => {});
+    check('A 旧約 /prep/gen/1-1-3 も開く', (await refOf(ot.page)) === 'GEN.1.1-3' && pathOf(ot.page) === '/prep/gen/1-1-3', await refOf(ot.page));
+    await ot.ctx.close();
+  }
+
+  /* ───── B・D：章またぎと、箇所に束ねた自分のデータ ───── */
+  {
+    const { ctx, page, log } = await open(browser, base + '/prep/luk/1-1-2-3', { token: 'token-a' });
+    const ok = await opened(page);
+    check('B /prep/luk/1-1-2-3 は始めの章（1:1–80）で開く', ok && (await refOf(page)) === 'LUK.1.1-80', await refOf(page).catch(() => ''));
+    check('B URL は章またぎのパスのまま', pathOf(page) === '/prep/luk/1-1-2-3', pathOf(page));
+    await page.waitForFunction(() => /この範囲で集めたもの/.test((document.querySelector('#cmp-span') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
+    const span = await page.$eval('#cmp-span', (e) => ({ hidden: e.hidden, text: e.textContent, btns: [...e.querySelectorAll('[data-span-ch]')].map((b) => b.textContent.replace(/\s+/g, ' ').trim()) })).catch(() => null);
+    check('B 章ごとのボタン（1章 1節–・2章 1–3節）が出る', span && !span.hidden && span.btns.length === 2 && /^1章 1節–/.test(span.btns[0]) && /^2章 1–3節/.test(span.btns[1]), JSON.stringify(span && span.btns));
+    check('B 集めたものは範囲の章すべてから引く（1章2件＋2章1件＝3件。範囲外の2:10とローマは数えない）', span && /この範囲で集めたもの：3件/.test(span.text) && /2$/.test(span.btns[0]) && /1$/.test(span.btns[1]), span && span.text);
+    check('B 章をまたいで引く要求（chapter=gte.1&chapter=lte.2）', log.some((r) => r.path === '/rest/v1/collected_items' && /chapter=gte\.1/.test(r.search) && /chapter=lte\.2/.test(r.search)), '');
+    await page.click('#cmp-span [data-span-ch="2"]');
+    await page.waitForFunction(() => window.__compare.state.ref.ch === 2, null, { timeout: 20000 }).catch(() => {});
+    await opened(page);
+    check('B 「2章」で 2:1–3 を開き、URL は章またぎのまま', (await refOf(page)) === 'LUK.2.1-3' && pathOf(page) === '/prep/luk/1-1-2-3', `${await refOf(page)} ${pathOf(page)}`);
+    /* D：その箇所の自分のデータ（集めたもの：インスペクタのタブ） */
+    await page.click('#cmp-bar .cmp-coll-chip');
+    await page.waitForFunction(() => /MARK643T/.test(document.body.textContent), null, { timeout: 15000 }).catch(() => {});
+    const body = await page.textContent('body');
+    check('D 作業台に、その箇所の自分の訳文（2:1–2）が出る', /MARK643T/.test(body), '');
+    check('D 範囲外（2:10）のメモは出ない', !/範囲外のメモ/.test(body), '');
+    await page.selectOption('#cmp-vt', '2');
+    await page.waitForFunction(() => window.__compare.state.ref.to === 2, null, { timeout: 15000 }).catch(() => {});
+    check('B 箇所バーで別の範囲を開くと章またぎを解き、URL は /prep/luk/2-1-2', pathOf(page) === '/prep/luk/2-1-2' && (await page.$eval('#cmp-span', (e) => e.hidden)), pathOf(page));
+    check('B・D 画面のエラーなし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
+    await shot(page, 'span-pc.png');
+    await ctx.close();
+
+    const a = await open(browser, base + '/prep/luk/1-1-3', { token: 'token-a' });
+    await opened(a.page);
+    await a.page.click('#cmp-bar .cmp-coll-chip');
+    await a.page.waitForFunction(() => /MARK643A/.test(document.body.textContent), null, { timeout: 15000 }).catch(() => {});
+    const ta = await a.page.textContent('body');
+    check('D A さんの作業台（ルカ 1:1–3）に A さんのメモが出て、B さんのメモは出ない', /MARK643A/.test(ta) && !/MARK643B/.test(ta), '');
+    await a.ctx.close();
+    const b = await open(browser, base + '/prep/luk/1-1-3', { token: 'token-b' });
+    await opened(b.page);
+    await b.page.click('#cmp-bar .cmp-coll-chip');
+    await b.page.waitForFunction(() => /MARK643B/.test(document.body.textContent), null, { timeout: 15000 }).catch(() => {});
+    const tb = await b.page.textContent('body');
+    check('D 同じ URL を B さんが開くと、B さんのメモだけが出る（A さんのものは出ない）', /MARK643B/.test(tb) && !/MARK643A/.test(tb) && !/MARK643T/.test(tb), '');
+    await b.ctx.close();
+  }
+
+  /* ───── C：存在しない書名・範囲 ───── */
+  {
+    for (const u of ['/prep/xyz/1', '/prep/luk/99', '/prep/luk/1-100', '/prep/luk/1-5-3', '/prep/luk/2-1-1-3', '/prep/luk/1-1-2-99', '/prep/luk/abc', '/prep/LUK/1']) {
+      const { ctx, page } = await open(browser, base + u, { token: 'token-a' });
+      await page.waitForSelector('.cmp-gate', { timeout: 20000 }).catch(() => null);
+      const g = await page.$('[data-gate-dashboard]');
+      check(`C ${u}：壊れたページにせず「ダッシュボードへ戻る」の案内`, !!g && (await g.getAttribute('href')) === '/prep/dashboard' && !(await page.$('.cmp-pane')) && !page.errors.length, page.errors.join(' / '));
+      await ctx.close();
+    }
+  }
+
+  /* ───── E：ダッシュボード ───── */
+  {
+    const g = await open(browser, base + '/prep/dashboard');
+    await g.page.waitForSelector('#dsh-gate:not([hidden])', { timeout: 15000 }).catch(() => null);
+    check('E 未ログイン：ログインの案内（戻り先は /prep/dashboard）', (await g.page.isVisible('#dsh-gate')) && (await g.page.getAttribute('#dsh-login', 'href')) === '/account?return=%2Fprep%2Fdashboard');
+    check('E 未ログイン：アカウントのデータを読まない', !g.log.some((r) => /collected_items|viewed_items/.test(r.path)), '');
+    check('E ダッシュボードに noindex', /noindex/.test(await robots(g.page)), await robots(g.page));
+    await g.ctx.close();
+
+    const local = JSON.stringify({ 'ROM.8': { entries: [{ label: '新改訳2017', verses: { 28: 'ローマ8:28の端末内の訳' } }], set: ['新改訳2017'] } });
+    for (const [vp, nm] of [[PC, 'pc'], [SP, 'sp']]) {
+      const { ctx, page, log } = await open(browser, base + '/prep/dashboard', { token: 'token-a', vp, storage: { compare_texts_v2: local } });
+      await page.waitForFunction(() => !document.getElementById('dsh-in').hidden && !document.querySelector('#dsh-main .dsh-loading:not([hidden])') && !/確かめています/.test(document.getElementById('dsh-plan').textContent), null, { timeout: 15000 }).catch(() => {});
+      if (nm === 'pc') {
+        const viewed = await page.$$eval('#dsh-viewed a', (as) => as.map((a) => [a.textContent, a.getAttribute('href')]));
+        check('E 最近見た箇所：新しい順に、箇所URLへのリンク', JSON.stringify(viewed) === JSON.stringify([['ルカの福音書 2:1', '/prep/luk/2-1'], ['ローマ人への手紙 8:28', '/prep/rom/8-28']]), JSON.stringify(viewed));
+        const coll = await page.$$eval('#dsh-coll li', (ls) => ls.map((l) => [l.querySelector('a').getAttribute('href'), l.querySelector('.dsh-meta').textContent]));
+        check('E 集めた箇所：章ごとに束ね、範囲のリンクと種類ごとの件数', JSON.stringify(coll) === JSON.stringify([['/prep/luk/1-1-3', '語カード 1・メモ 1'], ['/prep/luk/2-1-10', 'メモ 1・訳文 1'], ['/prep/rom/8-28', 'メモ 1']]), JSON.stringify(coll));
+        const tr = await page.textContent('#dsh-tr');
+        check('E 自分の訳文：アカウントの訳文（本文の頭）と、この端末の分（訳名）', /MARK643T/.test(tr) && /新改訳2017/.test(tr) && (await page.$$eval('#dsh-tr a', (as) => as.map((a) => a.getAttribute('href')))).join() === '/prep/luk/2-1-2,/prep/rom/8', tr.replace(/\s+/g, ' ').slice(0, 160));
+        const plan = await page.textContent('#dsh-plan');
+        check('E ご利用の状態（/account と同じ判定）と /account への導線', /月額プランをご利用中です/.test(plan) && (await page.$$('a[href="/account"]')).length >= 2, plan);
+        check('E 他人のデータは出ない', !/MARK643B/.test(await page.textContent('body')));
+        check('E 統計や飾りなし（見出しは5つ：箇所を開く・最近見た箇所・集めた箇所・自分の訳文・ご利用の状態）', JSON.stringify(await page.$$eval('#dsh-in h2', (hs) => hs.map((h) => h.textContent))) === JSON.stringify(['箇所を開く', '最近見た箇所', '集めた箇所', '自分の訳文', 'ご利用の状態']));
+        check('E タイトル /prep：ダッシュボード（compare の名が無い）', (await page.title()) === '/prep：ダッシュボード');
+        check('E 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
+        check('E 読み込むのは自分の一覧だけ（書き込みなし）', !log.some((r) => r.method !== 'GET' && r.method !== 'OPTIONS' && !/touch_last_active|is_student/.test(r.path)), log.filter((r) => r.method !== 'GET').map((r) => r.method + r.path).join(' '));
+        await shot(page, 'dashboard-pc.png');
+        await page.selectOption('#dsh-book', 'JHN');
+        await page.fill('#dsh-ch', '3');
+        await Promise.all([page.waitForURL('**/prep/jhn/3', { timeout: 15000 }).catch(() => {}), page.click('#dsh-open button[type="submit"]')]);
+        check('E 「作業台を開く」で /prep/jhn/3 へ', pathOf(page) === '/prep/jhn/3' && (await opened(page)) && (await refOf(page)) === 'JHN.3.1-36', pathOf(page));
+      } else {
+        check('H スマホ幅（390px）：ダッシュボードが横にはみ出さない', await noOverflow(page));
+        await shot(page, 'dashboard-sp.png');
+      }
+      await ctx.close();
+    }
+    const sp = await open(browser, base + '/prep/luk/1-1-2-3', { token: 'token-a', vp: SP });
+    await opened(sp.page);
+    check('H スマホ幅（390px）：章またぎの作業台が横にはみ出さない', await noOverflow(sp.page));
+    await shot(sp.page, 'span-sp.png');
+    await sp.ctx.close();
+  }
+
+  /* ───── F：廃止と他の配信 ───── */
+  {
+    for (const u of ['/prep/compare', '/prep/compare/', '/prep/compare?ref=ROM.1.1-7', '/build/compare', '/build/compare/']) {
+      const r = await httpGet(base, u);
+      check(`F ${u} は作業台を配信しない（転送もしない）`, r.status !== 301 && r.status !== 302 && !/id="cmp-root"/.test(r.body) && !/prep-workbench|prep\/compare/.test(r.headers.location || ''), `${r.status} ${r.headers.location || ''}`);
+    }
+    const sw = await httpGet(base, '/prep/sw.js');
+    check('F /prep/sw.js は従来どおり配信（JS・no-cache）', sw.status === 200 && /javascript/.test(sw.headers['content-type'] || '') && sw.headers['cache-control'] === 'no-cache', `${sw.status} ${sw.headers['content-type']}`);
+    for (const [u, mark] of [['/privacy', 'プライバシー'], ['/terms', '利用規約'], ['/pdf', '<title>'], ['/search', '<title>'], ['/account', '<title>'], ['/luk/1', 'id="app"']]) {
+      const r = await httpGet(base, u);
+      check(`F ${u} は従来どおり 200`, r.status === 200 && r.body.includes(mark) && !/id="cmp-root"/.test(r.body), String(r.status));
+    }
+    const dash = await httpGet(base, '/prep/dashboard/');
+    check('F /prep/dashboard/（末尾 /）もダッシュボード', dash.status === 200 && /dsh-main/.test(dash.body), String(dash.status));
+  }
+
+  /* ───── G：静的な確認 ───── */
+  {
+    const sm = fs.readdirSync(PUB).filter((f) => /^sitemap.*\.xml$/.test(f)).map((f) => fs.readFileSync(path.join(PUB, f), 'utf8')).join('\n');
+    check('G sitemap に /prep/dashboard・箇所URL・/prep/compare が無い', !/\/prep\/(dashboard|compare|[1-3]?[a-z]{2,3}\/)/.test(sm));
+    const red = fs.readFileSync(path.join(PUB, '_redirects'), 'utf8');
+    check('G _redirects：/prep/compare・/build/compare の行が無く、! 強制フラグも無い', !/\/prep\/compare|\/build\/compare/.test(red) && !/\s\d+!/.test(red));
+    const lines = red.split('\n').map((l) => l.trim()).filter(Boolean);
+    check('G _redirects：ダッシュボード・箇所URLの書き換えは末尾の /* より前', lines.indexOf('/prep/:book/:range /prep-workbench 200') >= 0 && lines.indexOf('/prep/dashboard /prep-dashboard 200') < lines.indexOf('/prep/:book/:range /prep-workbench 200') && lines[lines.length - 1] === '/* /index.html 200');
+    const wb = fs.readFileSync(path.join(PUB, 'prep-workbench.html'), 'utf8');
+    const db = fs.readFileSync(path.join(PUB, 'prep-dashboard.html'), 'utf8');
+    const visibleText = (h) => h.replace(/<!--[\s\S]*?-->/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
+    check('G 作業台・ダッシュボードの HTML（タイトル・ホーム画面名・本文）に compare／比較表示 の名が無い', !/compare|比較表示|比較画面/i.test(visibleText(wb).replace(/\/app\/compare\/[\w.-]+/g, '')) && !/compare|比較表示|比較画面/i.test(visibleText(db)));
+    const pageJs = fs.readFileSync(path.join(PUB, 'app/compare/compare-page.js'), 'utf8');
+    const strings = (pageJs.match(/(['`])(?:(?!\1)[^\\]|\\.)*\1/g) || []).filter((s) => /[ぁ-んァ-ン一-龥]/.test(s));
+    check('G 作業台の画面の文言に 比較表示／比較画面／compare の名が無い', !strings.some((s) => /比較表示|比較画面|compare/i.test(s)), strings.filter((s) => /比較表示|比較画面|compare/i.test(s)).slice(0, 3).join(' '));
+  }
+
+  await browser.close();
+  srv.close();
+  const fail = results.filter((r) => !r.ok);
+  console.log(`\n${results.length - fail.length}/${results.length} PASS`);
+  process.exit(fail.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });

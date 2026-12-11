@@ -26,6 +26,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { placeUrl } = require('./lib/place-url.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -130,7 +131,7 @@ function scriptureSamples() {
   /* ───── A〜E：集める → 保存 → 開き直す → 戻ってくる ───── */
   {
     const { ctx, page } = await newPage(browser, db, { extra: { compare_texts_v2: JSON.stringify({ 'ROM.1': { entries: [{ label: '貼った訳', verses: { 1: MINE_MARK } }], set: ['貼った訳'] } }) } });
-    await page.goto(`${base}/prep/compare?ref=${REF}`);
+    await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
     await page.waitForFunction(() => document.querySelector('#cmp-bar .cmp-coll-chip') && document.querySelector('.cmp-coll-add:not([disabled])'), null, { timeout: 10000 }).catch(() => {});
     const reads = collReads(db);
@@ -227,7 +228,7 @@ function scriptureSamples() {
     await page.waitForTimeout(400);
     const n2 = await chipCount(page);
     check('F 別の章（ローマ2章）では出ない（その章の一覧を読む）', n2 === 0 && collReads(db).some((r) => /chapter=eq\.2/.test(r.search)));
-    await page.goto(`${base}/prep/compare?ref=${REF}`);
+    await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="collected"] .cmp-coll-i'), null, { timeout: 10000 }).catch(() => {});
     check('F 元の箇所に戻ると出る', (await chipCount(page)) === 2);
@@ -253,7 +254,7 @@ function scriptureSamples() {
   {
     const dbf = { rows: [], fail: true };
     const { ctx, page } = await newPage(browser, dbf, { extra: { compare_config_v1: JSON.stringify({ uiv: 615, layout: '2h', panes: ['text', 'insp'], insp: { tab: 'collected' } }) } });
-    await page.goto(`${base}/prep/compare?ref=${REF}`);
+    await page.goto(`${base}${placeUrl(REF)}`);
     await page.waitForFunction(() => /読み込めませんでした/.test((document.querySelector('.cmp-pane[data-unit="collected"] .cmp-body') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
     const t = await page.textContent('.cmp-pane[data-unit="collected"] .cmp-body').catch(() => '');
     const textOk = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-verse', (l) => l.length).catch(() => 0);
@@ -274,7 +275,7 @@ function scriptureSamples() {
       { id: 'm2', kind: 'memo', book: 'ROM', chapter: 1, verse: 1, verse_end: 7, body: 'とても長いメモ'.repeat(40), created_at: '2026-12-08T00:00:01Z' },
     ] };
     const { ctx, page } = await newPage(browser, dbm, { vp: { width: 390, height: 844 } });
-    await page.goto(`${base}/prep/compare?ref=${REF}`);
+    await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
     await page.waitForFunction(() => document.querySelector('#cmp-coll-note:not([hidden]) [data-coll-open]'), null, { timeout: 10000 }).catch(() => {});
     const note = await page.evaluate(() => ({ chip: !!document.querySelector('#cmp-bar .cmp-coll-chip'), note: (document.querySelector('#cmp-coll-note') || {}).textContent || '', nav: [...document.querySelectorAll('#cmp-mnav button')].map((b) => b.textContent.trim()).join(), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
@@ -299,7 +300,7 @@ function scriptureSamples() {
       { id: 'j3', kind: 'word_card', book: 'HEB', chapter: 6, verse: 17, verse_end: null, lemma: 'βούλομαι', strong: 'G1014', sense_no: null, citation: null, body: null, created_at: '2026-12-10T00:00:02Z' },
     ] };
     const { ctx, page } = await newPage(browser, dbj);
-    await page.goto(`${base}/prep/compare?ref=HEB.6.17-17`);
+    await page.goto(`${base}/prep/heb/6-17`);
     await settle(page);
     await page.click('#cmp-bar .cmp-coll-chip').catch(() => {});
     await page.waitForFunction(() => document.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-coll-i').length >= 3, null, { timeout: 15000 }).catch(() => {});

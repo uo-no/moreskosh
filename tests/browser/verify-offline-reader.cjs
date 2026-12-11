@@ -182,7 +182,7 @@ const SP = { width: 390, height: 844 };
     await sp.goto(base + '/search?q=%CE%BB%CF%8C%CE%B3%CE%BF%CF%82');
     await sp.waitForTimeout(4000);
     const pp = await ctx.newPage();
-    await pp.goto(base + '/prep/compare?ref=MAT.5.1-3');
+    await pp.goto(base + '/prep/mat/5-1-3');
     await pp.waitForTimeout(4000);
     const s2 = await cacheState(sp);
     const all = Object.entries(s2.list).filter(([k]) => /^app-/.test(k)).flatMap(([, v]) => v);

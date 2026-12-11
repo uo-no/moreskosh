@@ -21,6 +21,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { placeUrl } = require('./lib/place-url.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -92,7 +93,7 @@ const writes = (db, table, methods) => db.log.filter((r) => r.path === '/rest/v1
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db);
-    await page.goto(`${base}/prep/compare?ref=${REF}`);
+    await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
     const tokId = (n) => page.$$eval('.cmp-pane[data-unit="text"] [data-token-id]', (els, i) => els[i] && els[i].dataset.tokenId, n);
     const byId = (id) => toks.find((t) => String(Number(t.tokenId)) === String(Number(id)));
@@ -161,7 +162,7 @@ const writes = (db, table, methods) => db.log.filter((r) => r.path === '/rest/v1
   {
     const db = { rows: [], fail: true };
     const { ctx, page } = await newPage(browser, db);
-    await page.goto(`${base}/prep/compare?ref=${REF}`);
+    await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
     const id = await page.$$eval('.cmp-pane[data-unit="text"] [data-token-id]', (els) => els[1].dataset.tokenId);
     await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${id}"]`);
@@ -179,7 +180,7 @@ const writes = (db, table, methods) => db.log.filter((r) => r.path === '/rest/v1
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db);
-    await page.goto(`${base}/prep/compare?ref=GEN.1.1-3`);
+    await page.goto(`${base}/prep/gen/1-1-3`);
     await settle(page);
     await page.waitForTimeout(500);
     check('F 旧約の箇所（語の選択が無い）では記録しない', db.rows.length === 0 && !page.errors.length, page.errors.join(' | '));

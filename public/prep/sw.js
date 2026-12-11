@@ -1,5 +1,6 @@
 /*
- * /prep の Service Worker（キュー #552）。scope は /prep/ に限る。登録するのは prep-compare.html（/prep/compare）だけ。
+ * /prep の Service Worker（キュー #552）。scope は /prep/ に限る。登録するのは作業台 prep-workbench.html（箇所URL /prep/{書名コード}/{範囲}、#643）だけ。
+ * ダッシュボード（/prep/dashboard）・入口ページ（/prep）のナビゲーションには介入しない（ネットからそのまま）。
  * リーダー・検索・語ページ・/pdf はこの SW の制御外（scope の外のページは制御しない）。
  *
  * キャッシュは2層（名前は「面-役割-版」。後からルートの共通 SW（#553）の役割別バケツへ寄せられる形）：
@@ -19,17 +20,20 @@
  */
 'use strict';
 
-const SHELL_VERSION = 2;
+const SHELL_VERSION = 3;
 const DATA_VERSION = 1;
 const SHELL_PREFIX = 'prep-shell-v';
 const DATA_PREFIX = 'prep-data-v';
 const SHELL_CACHE = SHELL_PREFIX + SHELL_VERSION;
 const DATA_CACHE = DATA_PREFIX + DATA_VERSION;
 
-/* 画面の入口（ナビゲーションは ?ref= の違いを無視してこれ1つで返す） */
-const ENTRY = '/prep/compare';
+/* 画面の入口：作業台の HTML を返す代表の URL（#643）。箇所URL（/prep/luk/1-1-2 等）のナビゲーションは、
+   箇所の違いを無視してすべて同じ HTML なので、キャッシュはこのキー1つで持つ。 */
+const ENTRY = '/prep/rom/1';
+/* 箇所URLの形（書名コード小文字・範囲は数と「-」。末尾の / は許す）。中身の妥当性は画面側（compare-data.js の parsePlacePath）が見る */
+const PLACE_PATH = /^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/;
 
-/* シェル：prep-compare.html が読み込むファイルと同じ並び（tests/browser/verify-compare-page.cjs が一致を検査する）＋専用アイコン＋小さな全体データ */
+/* シェル：prep-workbench.html が読み込むファイルと同じ並び（tests/browser/verify-compare-page.cjs が一致を検査する）＋専用アイコン＋小さな全体データ */
 const SHELL = [
   ENTRY,
   '/icons/build-icon.svg',
@@ -146,7 +150,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
-    if (url.pathname === ENTRY) event.respondWith(shellFirstNetwork(req, ENTRY));
+    if (PLACE_PATH.test(url.pathname)) event.respondWith(shellFirstNetwork(req, ENTRY));
     return;
   }
   if (SHELL_SET.has(url.pathname) && !url.search) { event.respondWith(shellFirstNetwork(req, url.pathname)); return; }

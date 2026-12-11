@@ -1,5 +1,5 @@
 /*
- * compare-page.js — 説教ビルダー比較表示 Phase A（/prep/compare、キュー #543）の画面。
+ * compare-page.js — FishGate の作業台（/prep/{書名コード}/{範囲}、#643。旧 /prep/compare＝比較表示 Phase A、キュー #543）の画面。
  *
  * 位置づけ：研究モード（作る側の道具）。読書モード（リーダー）の表示・動作は変えない。
  * 非公開：公開側の画面からの導線は無い。URL を知っている場合だけ届く（sitemap にも載せない）。
@@ -260,6 +260,7 @@
   /* ───────── 実行時の状態 ───────── */
   const S = {
     ref: null,            /* { book, ch, from, to } */
+    span: null,           /* 章またぎの箇所（#643）：{ book, ch, from, ch2, to2 }。開いているのはその中の1章（ref） */
     tokens: [],           /* 章の全トークン */
     range: [],            /* 範囲内のトークン */
     verses: [],           /* 範囲内の節番号 */
@@ -391,6 +392,7 @@
       </div>
       <div class="cmp-bar-tools">
         ${S.ot || mob ? '' : collChipHtml()}
+        <a class="cmp-dash-link" href="/prep/dashboard" title="最近見た箇所・集めた箇所・自分の訳文の一覧">ダッシュボード</a>
         <span class="cmp-acct" data-account-badge></span>
         ${mob || S.ot ? '' : presetHtml()}
         ${S.ot ? '' : '<button type="button" class="cmp-btn" data-act="settings" aria-haspopup="true" aria-expanded="false">表示</button>'}
@@ -1958,6 +1960,7 @@
     /* #615：インスペクタの「集めたもの」タブの件数 */
     const n = collInRange().length;
     main.querySelectorAll('.cmp-itab-n').forEach((b) => { b.textContent = String(n); b.hidden = !n; b.setAttribute('aria-label', `${n}件`); });
+    if (S.span) renderSpan();
   }
   /* 「集めたもの」の面を出す（もう出ていればそこへ移るだけ） */
   function openCollected() {
@@ -2577,9 +2580,10 @@
     const c = rd && isObj(rd.chapters) ? rd.chapters[String(ch)] : null;
     return isObj(c) ? Object.keys(c).map(Number).filter((n) => n > 0).sort((a, b) => a - b) : [];
   }
-  async function navigateOT(r) {
+  async function navigateOT(r, strict) {
     const vs = await otVerses(r.book, r.ch);
     if (!vs.length) { showError(isOffline() ? 'オフラインのため、この箇所は開けません。まだ端末に保存されていない箇所です。接続してから開いてください。' : 'この箇所の節のデータを読み込めませんでした。'); return false; }
+    if (strict && !CD.rangeExists(r, vs)) { showNotFound(); return false; }
     S.ot = true;
     S.tokens = [];
     S.chapterVerses = vs;
@@ -2593,13 +2597,18 @@
     S.dictVerse = null;
     return true;
   }
-  async function navigate(r) {
+  /* opts.keepSpan：章またぎの箇所（S.span）の中の章を開くとき（#643）。それ以外の移動（箇所バー・前後・集めたものから等）では
+     章またぎを解いて、開いた1章の範囲を箇所とする。opts.strict：URL から開くとき。節が章に無ければ、丸めずに「見つからない」案内にする */
+  async function navigate(r, opts) {
+    const o = opts || {};
+    if (!o.keepSpan) S.span = null;
     if (isOT(r.book)) {
-      if (!(await navigateOT(r))) return;
+      if (!(await navigateOT(r, o.strict))) return;
       return navigateDone();
     }
     const tokens = await getJson(chapterUrl(r.book, r.ch));
     if (!Array.isArray(tokens) || !tokens.length) { showError(isOffline() ? 'オフラインのため、この箇所は開けません。まだ端末に保存されていない箇所です。接続してから開いてください。' : 'この箇所の本文データを読み込めませんでした。'); return; }
+    if (o.strict && !CD.rangeExists(r, CD.verseNumbers(tokens))) { showNotFound(); return; }
     S.ot = false;
     S.tokens = tokens;
     S.chapterVerses = CD.verseNumbers(tokens);
@@ -2622,13 +2631,16 @@
   }
   async function navigateDone() {
     if (gated) return;  /* 読み込みの途中でログアウトした：案内のままにする（#588） */
-    const url = new URL(location.href);
-    url.searchParams.set('ref', CD.formatRef(S.ref));
-    history.replaceState(null, '', url.pathname + url.search);
+    /* 箇所URL（#643）：画面の中で箇所を移ると、URL もその箇所のパスに替える（履歴は積まない）。
+       章またぎで開いている間は、章またぎのパスのまま。章全体を開いているときは章のみの形（/prep/luk/1） */
+    const cv = S.chapterVerses;
+    const whole = cv.length && S.ref.from === cv[0] && S.ref.to === cv[cv.length - 1];
+    history.replaceState(null, '', S.span ? CD.placePath(S.span) : CD.placePath(S.ref, whole));
     const bk = bookList().find((b) => b.key === S.ref.book);
     document.title = `/prep：${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
     await window._rkAvailPromise;
     renderBar();
+    renderSpan();
     renderLayout();
     loadCollected();
   }
@@ -2644,26 +2656,108 @@
      ログインの確認（Account.init）は箇所の読み込みより先に済ませる。navigateDone が URL を書き換えると、
      ログインから戻ったときの URL の一時的な情報（#access_token=…）が読まれる前に消えてしまうため。
      未ログインなら本文・訳・辞書のデータは読み込まず、ログインの案内だけを出す。ログイン後は ?return= で同じ箇所へ戻る。
-     リーダー（本文を読む）と検索はこの画面の外で、ログインなしのまま（ここでは何も変えない） */
-  const qs = new URLSearchParams(location.search).get('ref');
+     リーダー（本文を読む）と検索はこの画面の外で、ログインなしのまま（ここでは何も変えない）
+     箇所は URL のパス（/prep/{書名コード}/{範囲}、#643）から読む。読めないもの・存在しない箇所は、ダッシュボードへ戻る案内にする */
+  const place = CD.parsePlacePath(location.pathname, bookList());
   const A = window.Account;
   let gated = false;
   let gateKind = '';  /* 'login'：ログインの案内／'plan'：ご利用プランの案内 */
-  function start() {
-    const r0 = CD.parseRef(qs || 'ROM.1.1-7', bookList());
-    if (!r0) showError('箇所の指定が読み取れませんでした（例：?ref=ROM.1.1-7）。');
-    else {
-      navigate(r0).then(() => showArrivalHint(!!qs));
+  async function start() {
+    if (!place) { showNotFound(); return; }
+    if (place.ch2 != null) {
+      /* 章またぎ：終わりの章に終わりの節があるかを先に確かめ、始めの章から開く */
+      const vs2 = isOT(place.book) ? await otVerses(place.book, place.ch2) : CD.verseNumbers(await getJson(chapterUrl(place.book, place.ch2)));
+      if (!vs2.length) { showError(isOffline() ? 'オフラインのため、この箇所は開けません。まだ端末に保存されていない箇所です。接続してから開いてください。' : 'この箇所の本文データを読み込めませんでした。'); return; }
+      if (!CD.rangeExists({ from: 1, to: place.to2 }, vs2)) { showNotFound(); return; }
+      S.span = { book: place.book, ch: place.ch, from: place.from, ch2: place.ch2, to2: place.to2 };
+      loadSpanCollected();
+      await navigate(spanSegment(place.ch), { keepSpan: true, strict: true });
+    } else {
+      await navigate(place, { strict: true });
     }
+    showArrivalHint(true);
   }
   function placeLabel() {
-    const r = qs ? CD.parseRef(qs, bookList()) : null;
+    const r = place;
     if (!r) return '';
     const bk = bookList().find((b) => b.key === r.book);
+    if (r.ch2 != null) return `${bk ? bk.name : r.book} ${r.ch}:${r.from}–${r.ch2}:${r.to2}`;
+    if (r.to === Infinity) return `${bk ? bk.name : r.book} ${r.ch}章`;
     return `${bk ? bk.name : r.book} ${r.ch}:${r.from}${r.to !== r.from ? '–' + r.to : ''}`;
   }
+  /* 存在しない書名・範囲（#643）：壊れたページにせず、ダッシュボードへ戻る案内を出す */
+  function showNotFound() {
+    gated = true; gateKind = 'notfound';
+    hideChrome();
+    main.innerHTML = `<section class="cmp-gate" aria-labelledby="cmp-gate-h">
+      <h1 id="cmp-gate-h">この箇所は見つかりませんでした</h1>
+      <p>URL の書名か範囲が、聖書の箇所として読み取れませんでした。範囲は /prep/luk/1-1-2（ルカ 1:1–2）の形で指定します。</p>
+      <a class="cmp-gate-btn" href="/prep/dashboard" data-gate-dashboard>ダッシュボードへ戻る</a>
+      <p class="cmp-gate-sub">本文を読むことと検索は、ログインなしで使えます。<br><a href="/">本文を読む</a></p>
+    </section>`;
+    document.title = '/prep：箇所が見つかりません';
+  }
+
+  /* ───────── 章またぎの箇所（#643） ─────────
+     作業台は1章ずつ開く（面・レーンは1章の範囲で動く）。章またぎの URL（/prep/luk/1-1-2-3）で開いたときは、
+     範囲に含まれる章を並べた行を箇所バーの下に出し、押すとその章の分（始めの章は始めの節から章末、終わりの章は1節から終わりの節）を開く。
+     その間 URL は章またぎのパスのまま。箇所バー・前後の移動で別の範囲を開くと、章またぎを解く。
+     集めたもの（語カード・メモ・自分の訳文）は、範囲の章すべてから引いて、章ごとの件数を添える */
+  function spanSegment(c) {
+    const sp = S.span;
+    if (c === sp.ch) return { book: sp.book, ch: c, from: sp.from, to: Infinity };
+    if (c === sp.ch2) return { book: sp.book, ch: c, from: 1, to: sp.to2 };
+    return { book: sp.book, ch: c, from: 1, to: Infinity };
+  }
+  const SPAN = { key: '', items: null };
+  async function loadSpanCollected() {
+    const A1 = acct();
+    const sp = S.span;
+    if (!sp || !A1 || !A1.user() || isOT(sp.book) || !A1.collected.listByChapters) return;
+    const key = `${sp.book}.${sp.ch}-${sp.ch2}`;
+    SPAN.key = key; SPAN.items = null;
+    try {
+      const rows = await A1.collected.listByChapters(sp.book, sp.ch, sp.ch2);
+      if (SPAN.key !== key) return;
+      SPAN.items = Array.isArray(rows) ? rows : [];
+    } catch (_) { if (SPAN.key === key) SPAN.items = null; }
+    renderSpan();
+  }
+  function spanSegmentCount(c) {
+    const seg = spanSegment(c);
+    /* 開いている章は、追加・削除がすぐ映る「集めたもの」の読み込み分を使う */
+    if (S.ref && S.ref.ch === c && collReady()) return CD.collectedForRange(COLL.items, seg).length;
+    return SPAN.items ? CD.collectedForRange(SPAN.items, seg).length : 0;
+  }
+  function renderSpan() {
+    const el = $('#cmp-span');
+    if (!el) return;
+    const sp = S.span;
+    if (!sp || gated || !S.ref) { el.hidden = true; el.innerHTML = ''; return; }
+    const bk = bookList().find((b) => b.key === sp.book);
+    let total = 0;
+    let h = `<span>${esc(bk ? bk.name : sp.book)} ${sp.ch}:${sp.from}–${sp.ch2}:${sp.to2} は${sp.ch2 - sp.ch + 1}章にわたります。章ごとに開きます：</span>`;
+    for (let c = sp.ch; c <= sp.ch2; c++) {
+      const seg = spanSegment(c);
+      const on = S.ref.ch === c;
+      const n = spanSegmentCount(c);
+      total += n;
+      const vs = seg.to === Infinity ? `${seg.from}節–` : `${seg.from}–${seg.to}節`;
+      h += `<button type="button" class="cmp-btn${on ? ' on' : ''}" data-span-ch="${c}" aria-pressed="${on}">${c}章 <span class="cmp-span-n">${vs}</span>${n ? `<span class="cmp-coll-n" aria-label="集めたもの${n}件">${n}</span>` : ''}</button>`;
+    }
+    if (SPAN.items) h += `<span class="cmp-span-n">この範囲で集めたもの：${total}件</span>`;
+    el.innerHTML = h;
+    el.hidden = false;
+  }
+  $('#cmp-span') && $('#cmp-span').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-span-ch]');
+    if (!b || !S.span) return;
+    const c = Number(b.dataset.spanCh);
+    if (S.ref && S.ref.ch === c) return;
+    navigate(spanSegment(c), { keepSpan: true });
+  });
   function hideChrome() {
-    for (const id of ['#cmp-bar', '#cmp-mnav', '#cmp-hint', '#cmp-coll-note']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
+    for (const id of ['#cmp-bar', '#cmp-span', '#cmp-mnav', '#cmp-hint', '#cmp-coll-note']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
     main.className = 'cmp-main';
     main.style.cssText = '';
   }
@@ -2731,7 +2825,8 @@
     const el = $('#cmp-hint');
     if (!el || !hasRef || !S.ref || S.ot || cfg.mats.some(isMineMat)) return;
     const bk = bookList().find((b) => b.key === S.ref.book);
-    const place = `${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
+    const sp = S.span;   /* 章またぎで開いたときは、URL の範囲（1:1–2:3）で示す（#643） */
+    const place = sp ? `${bk ? bk.name : sp.book} ${sp.ch}:${sp.from}–${sp.ch2}:${sp.to2}` : `${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
     el.innerHTML = `<span>${esc(place)} を開きました。自分の訳文をここに貼るには、</span>`
       + '<button type="button" class="cmp-btn" data-hint="mine">取り込みの画面を開く</button>'
       + '<button type="button" class="cmp-btn cmp-hint-x" data-hint="close" aria-label="案内を閉じる">閉じる</button>';

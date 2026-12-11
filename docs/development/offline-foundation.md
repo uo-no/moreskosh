@@ -57,7 +57,7 @@
 
 - ブラウザは、より具体的な scope の SW を優先する。`/prep/…` は `/prep/sw.js` が制御し、それ以外は `/sw.js` が制御する。`/prep/sw.js` が入る前の端末では `/sw.js` が `/prep/compare` を制御することがあるが、この SW は `/prep` の画面にもその取得にも介入しないので、従来どおり（ネットのみ）になる。
 - キャッシュ名は重ならない（`app-*` と `prep-*`）。互いの activate は自分の接頭辞の旧版だけを消す（受け入れテストで `prep-*` が残ることを確認）。
-- 1つの土台へ寄せるときは：`/sw.js` の受け持ちに `/prep/compare` を加え（入口とシェルの一覧を足す）、`prep-shell-*`→`app-shell`、`prep-data-*`→`app-text`／`app-dict`（同じ規則で振り分け）に引き取る。`/prep/sw.js` は、登録解除（`self.registration.unregister()`）と `prep-*` の削除だけをする中身に差し替えて残し、すでに入っている端末から外す。`compare-offline.js` の登録先を `/sw.js` に変える。
+- 1つの土台へ寄せるときは：`/sw.js` の受け持ちに作業台の箇所URL（#643。旧 `/prep/compare`）を加え（入口とシェルの一覧を足す）、`prep-shell-*`→`app-shell`、`prep-data-*`→`app-text`／`app-dict`（同じ規則で振り分け）に引き取る。`/prep/sw.js` は、登録解除（`self.registration.unregister()`）と `prep-*` の削除だけをする中身に差し替えて残し、すでに入っている端末から外す。`compare-offline.js` の登録先を `/sw.js` に変える。
 
 ## 版上げの手順
 

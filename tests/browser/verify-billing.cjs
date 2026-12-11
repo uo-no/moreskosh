@@ -25,7 +25,7 @@ const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, USER, sessionJson } = require('./lib/account-session.cjs');
 
 const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
-const PREP = '/prep/compare?ref=ROM.1.1-7';
+const PREP = '/prep/rom/1-1-7';
 const DAY = 86400e3;
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };

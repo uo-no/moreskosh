@@ -224,6 +224,14 @@
       if (error) throw error;
       return data;
     },
+    /* 章またぎの箇所（#643）：書の chFrom 章から chTo 章までをまとめて引く */
+    async listByChapters(book, chFrom, chTo) {
+      requireUser();
+      const { data, error } = await getClient().from('collected_items').select(COLLECTED_COLS).eq('book', book).gte('chapter', chFrom).lte('chapter', chTo)
+        .order('chapter').order('verse').order('created_at');
+      if (error) throw error;
+      return data;
+    },
     async listAll() {
       requireUser();
       const { data, error } = await getClient().from('collected_items').select(COLLECTED_COLS).order('book').order('chapter').order('verse').order('created_at');

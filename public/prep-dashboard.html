@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- FishGate のダッシュボード（/prep/dashboard、#643）。ログイン後の起点：最近見た箇所・集めた箇所・自分の訳文・ご利用の状態。
+     ログイン必須。sitemap に載せない。検索エンジンにも索引させない。統計や飾りは足さない（平たい一覧だけ）。 -->
+<meta name="robots" content="noindex, nofollow">
+<title>/prep：ダッシュボード</title>
+<link rel="icon" type="image/svg+xml" href="/icons/build-icon.svg">
+<link rel="apple-touch-icon" href="/icons/build-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="/prep">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<style>
+/* 1カラムの読み物の作り。色・余白・文字は tokens.css のトークンのみ */
+body { margin: 0; background: var(--bg); color: var(--text-main); font-family: var(--font-ui); }
+[hidden] { display: none !important; }
+.dsh-top { border-bottom: 1px solid var(--border-soft); }
+.dsh-top .in { box-sizing: border-box; max-width: calc(640px + 2 * var(--space-md)); margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
+.dsh-top h1 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0; }
+.dsh-top a { color: var(--accent-dark); font-size: var(--text-caption); text-decoration: none; }
+.dsh-top a:hover { text-decoration: underline; }
+.dsh-page { box-sizing: border-box; max-width: calc(640px + 2 * var(--space-md)); margin: 0 auto; padding: var(--space-md) var(--space-md) var(--space-xl); }
+.dsh-sec { padding: var(--space-lg) 0; }
+.dsh-sec + .dsh-sec { border-top: 1px solid var(--border-soft); }
+.dsh-sec h2 { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); margin: 0 0 var(--space-sm); }
+.dsh-sec p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-sm); }
+.dsh-list { list-style: none; margin: 0; padding: 0; }
+.dsh-list li { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); padding: var(--space-xs) 0; border-bottom: 1px solid var(--border-soft); font-size: var(--text-body); }
+.dsh-list li:last-child { border-bottom: 0; }
+.dsh-list a { color: var(--accent-dark); text-decoration: none; font-weight: var(--weight-semibold); }
+.dsh-list a:hover { text-decoration: underline; }
+.dsh-meta { font-size: var(--text-caption); color: var(--text-sub); }
+.dsh-body { flex-basis: 100%; font-size: var(--text-caption); color: var(--text-main); white-space: pre-wrap; overflow-wrap: anywhere; }
+.dsh-empty, .dsh-loading { font-size: var(--text-caption); color: var(--text-sub); margin: 0; }
+.dsh-sub { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-sub); margin: var(--space-md) 0 var(--space-xs); }
+.dsh-open { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.dsh-open select, .dsh-open input { font: inherit; font-size: var(--text-body); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-xs); min-height: 34px; box-sizing: border-box; }
+.dsh-open input { width: 5em; }
+.dsh-btn { font: inherit; font-size: var(--text-body); color: #fff; background: var(--accent); border: 1px solid var(--accent); border-radius: var(--radius-pill); padding: 0 var(--space-md); min-height: 34px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.dsh-btn.sub { color: var(--accent-dark); background: var(--bg); }
+.dsh-btn:focus-visible, .dsh-open select:focus-visible, .dsh-open input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.dsh-state { font-size: var(--text-body); color: var(--text-main); margin: 0 0 var(--space-sm); line-height: 1.7; }
+.dsh-gate { text-align: center; padding: var(--space-xl) 0; }
+.dsh-gate h2 { font-size: var(--text-body-lg); margin: 0 0 var(--space-sm); }
+.dsh-gate p { margin: 0 0 var(--space-md); }
+.dsh-foot { font-size: var(--text-caption); color: var(--text-sub); margin: var(--space-lg) 0 0; padding-top: var(--space-md); border-top: 1px solid var(--border-soft); }
+.dsh-foot a { color: var(--accent-dark); }
+</style>
+</head>
+<body>
+<header class="dsh-top"><div class="in">
+    <h1>ダッシュボード</h1>
+    <a href="/account" id="dsh-account">アカウント設定</a>
+</div></header>
+<main class="dsh-page" id="dsh-main">
+    <p class="dsh-loading" id="dsh-loading">読み込んでいます…</p>
+
+    <section class="dsh-gate" id="dsh-gate" hidden aria-labelledby="dsh-gate-h">
+        <h2 id="dsh-gate-h">ログインが必要です</h2>
+        <p id="dsh-gate-text">/prep はログインしてお使いいただけます。ログインすると、この画面に戻ります。</p>
+        <a class="dsh-btn" id="dsh-login" href="/account?return=%2Fprep%2Fdashboard">ログイン</a>
+        <p class="dsh-foot">本文を読むことと検索は、ログインなしで使えます。<a href="/">本文を読む</a></p>
+    </section>
+
+    <div id="dsh-in" hidden>
+        <section class="dsh-sec" aria-labelledby="dsh-open-h">
+            <h2 id="dsh-open-h">箇所を開く</h2>
+            <form class="dsh-open" id="dsh-open">
+                <select id="dsh-book" aria-label="書"></select>
+                <input id="dsh-ch" type="number" min="1" value="1" inputmode="numeric" aria-label="章">
+                <span class="dsh-meta">章</span>
+                <button class="dsh-btn" type="submit">作業台を開く</button>
+            </form>
+        </section>
+
+        <section class="dsh-sec" aria-labelledby="dsh-viewed-h">
+            <h2 id="dsh-viewed-h">最近見た箇所</h2>
+            <div id="dsh-viewed"><p class="dsh-loading">読み込んでいます…</p></div>
+        </section>
+
+        <section class="dsh-sec" aria-labelledby="dsh-coll-h">
+            <h2 id="dsh-coll-h">集めた箇所</h2>
+            <div id="dsh-coll"><p class="dsh-loading">読み込んでいます…</p></div>
+        </section>
+
+        <section class="dsh-sec" aria-labelledby="dsh-tr-h">
+            <h2 id="dsh-tr-h">自分の訳文</h2>
+            <div id="dsh-tr"><p class="dsh-loading">読み込んでいます…</p></div>
+        </section>
+
+        <section class="dsh-sec" aria-labelledby="dsh-plan-h">
+            <h2 id="dsh-plan-h">ご利用の状態</h2>
+            <p class="dsh-state" id="dsh-plan">確かめています…</p>
+            <a class="dsh-btn sub" href="/account">アカウント設定を開く</a>
+        </section>
+
+        <p class="dsh-foot"><a href="/">本文を読む</a>・<a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a></p>
+    </div>
+</main>
+<script src="/assets/js/shared-ui.js"></script>
+<script src="/app/state/book-data.js"></script>
+<script src="/assets/vendor/supabase/supabase.js"></script>
+<script src="/assets/js/account.js"></script>
+<script src="/app/prep/dashboard-page.js"></script>
+</body>
+</html>

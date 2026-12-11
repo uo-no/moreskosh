@@ -50,7 +50,8 @@ function parseHeaders() {
   return rules;
 }
 const HEADER_RULES = parseHeaders();
-const matchPath = (pat, p) => new RegExp('^' + pat.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$').test(p);
+/* * は任意の文字列（splat）、:名前 は1つのパスの区切り（placeholder。Cloudflare Pages の _redirects と同じ。#643） */
+const matchPath = (pat, p) => new RegExp('^' + pat.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/:[A-Za-z]\w*/g, '[^/]+') + '$').test(p);
 function headersFor(p) {
   const h = new Map();
   for (const r of HEADER_RULES) {

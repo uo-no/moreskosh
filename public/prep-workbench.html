@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- 説教ビルダー：比較表示 Phase A（/prep/compare、キュー #543）。
-     非公開（2026-12-05 本人指示）：公開側の画面からの導線は付けない。sitemap にも載せない。検索エンジンにも索引させない。 -->
+<!-- FishGate の作業台（#643。旧 /prep/compare＝比較表示 Phase A、キュー #543 を箇所URLへ移したもの）。
+     配信は /prep/{書名コード}/{範囲}（例 /prep/luk/1-1-2。_redirects で書き換え）。ログイン必須。
+     sitemap に載せない。検索エンジンにも索引させない。 -->
 <meta name="robots" content="noindex, nofollow">
 <title>/prep</title>
-<!-- タイトルは仮に「/prep」（名称は未定。パスと揃える。#548）。ファビコンはこのページだけ専用アイコン（#546 の build-icon.svg）。 -->
+<!-- タイトルは「/prep」（パスと揃える。#548）。ファビコンはこのページだけ専用アイコン（#546 の build-icon.svg）。 -->
 <link rel="icon" type="image/svg+xml" href="/icons/build-icon.svg">
 <!-- /build は独立したサービスとして、BibleGreen とは別のアイコン・ホーム画面名を持つ（#546）。この画面の head だけに効く。 -->
 <link rel="apple-touch-icon" href="/icons/build-apple-touch-icon.png">
@@ -17,7 +18,7 @@
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
 <style>
-/* 比較表示の画面。色・余白・角丸は tokens.css のトークンのみ。
+/* 作業台の画面。色・余白・角丸は tokens.css のトークンのみ。
    画面全体は固定の高さ（箇所バー＋面＋モバイルの下部ナビ）で、各面が独立してスクロールする。 */
 html, body { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text-main); font-family: var(--font-ui); overflow: hidden; }
@@ -337,7 +338,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
   .cmp-pane { border-left: none; border-right: none; }
 }
 
-/* ───── リーダーの読書モード部品の見た目（index.html の <style> の該当規則の写し。比較表示の中だけに効く） ─────
+/* ───── リーダーの読書モード部品の見た目（index.html の <style> の該当規則の写し。作業台の中だけに効く） ─────
    語順チップ（.wlv-chip）・ギリシャ語の語（.gk-word）・動詞の視覚文法（.dp-*）・文の構造（.da-*）・語の役割（.role-*／.sd-*）。
    値は index.html と同じ。リーダー側の規則を変えたときはここも揃える。 */
 .cmp-root .wlv-flow-stream { display: flex; flex-wrap: wrap; gap: var(--rhythm-micro); align-items: baseline; line-height: 2.6; }
@@ -401,11 +402,20 @@ body:has(.cmp-gate) { background: #f4f4f5; }
 .cmp-gate-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .cmp-gate .cmp-gate-sub { margin-top: 28px; }
 .cmp-gate-sub a { color: var(--accent); }
+/* 章またぎの箇所（#643）：章ごとに開くボタンの行。開いている章は .on */
+.cmp-span-n { color: var(--text-sub); }
+.cmp-span .cmp-btn .cmp-coll-n { margin-left: 2px; }
+/* 箇所バーのダッシュボードへの導線（#643） */
+.cmp-dash-link { font-size: var(--text-caption); color: var(--accent-dark); text-decoration: none; white-space: nowrap; }
+.cmp-dash-link:hover { text-decoration: underline; }
+/* 狭い画面：導線を足した分で道具の行が幅を超えるときは、行の中で折り返す（横にはみ出さない） */
+@media (max-width: 760px) { .cmp-bar-tools { flex: 1 1 auto; max-width: 100%; justify-content: flex-end; } .cmp-bar-tools .cmp-split { margin-left: 0; } }
 </style>
 </head>
 <body>
 <div class="cmp-root" id="cmp-root">
   <header class="cmp-bar" id="cmp-bar" aria-label="箇所"></header>
+  <div class="cmp-hint cmp-span" id="cmp-span" role="group" aria-label="章ごとの表示" hidden></div>
   <div class="cmp-hint" id="cmp-hint" role="note" hidden></div>
   <div class="cmp-hint cmp-coll-note" id="cmp-coll-note" role="status" hidden></div>
   <main class="cmp-main" id="cmp-main"></main>
@@ -451,7 +461,7 @@ body:has(.cmp-gate) { background: #f4f4f5; }
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
 <script src="/assets/js/account-badge.js"></script>
-<!-- 比較表示 -->
+<!-- 作業台 -->
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/compare/compare-page.js"></script>
 <!-- オフライン化（#552）：/prep/sw.js を scope=/prep/ で登録する（この画面だけ） -->

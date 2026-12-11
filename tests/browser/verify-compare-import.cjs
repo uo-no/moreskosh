@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-compare-import.cjs — 持ち込みテキストのレーン（キュー #575）のブラウザ検証（/prep/compare の「自分の訳文」の面）
+ * verify-compare-import.cjs — 持ち込みテキストのレーン（キュー #575）のブラウザ検証（作業台＝旧 /prep/compare の「自分の訳文」の面）
  *
  * public/ を本番の _redirects・_headers の再現で配信し（tests/browser/lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
  *   A：新改訳アプリのコピー（引用符・1節1行・末尾の参照行・権利の一文）→ 確認画面 → 保存。訳名の既定値は権利の一文から。権利の一文は保存しない
@@ -19,6 +19,7 @@
 const { chromium } = require('playwright');
 const { signInBrowser, COLLECTED_READ, VIEWED_WRITE, ACCESS_CHECK } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { placeUrl } = require('./lib/place-url.cjs');
 const fs = require('fs');
 const path = require('path');
 const RULER = path.join(__dirname, '..', '..', 'public', 'assets', 'data', 'compare-ruler');
@@ -63,7 +64,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   page.on('dialog', (d) => d.accept());
   const settle = () => page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 }).then(() => page.waitForTimeout(250));
   async function openRef(ref) {
-    await page.goto(`${base}/prep/compare?ref=${ref}`);
+    await page.goto(`${base}${placeUrl(ref)}`);
     await settle();
     if (!(await page.$(MINE))) { await openMgrMenu(page); await settle(); }
   }
@@ -84,7 +85,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   const msg = () => page.$eval(`${MINE} .cmp-mine-msg`, (p) => p.textContent);
 
   /* ───── A ───── */
-  await page.goto(base + '/prep/compare?ref=2CO.5.1-4');
+  await page.goto(base + '/prep/2co/5-1-4');
   await page.evaluate(() => localStorage.removeItem('compare_texts_v2'));
   await openRef('2CO.5.1-4');
   await paste(SAMPLE_A);
@@ -123,8 +124,8 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   check('B 今の章（2CO.5）の分は変わらない', JSON.stringify(st2['2CO.5']) === JSON.stringify(stA['2CO.5']) && st2['MAT.1'] && st2['MAT.1'].entries[0].label === 'ESV');
   await goB.click(); await settle();
   const laneB = await laneRows();
-  const urlB = await page.evaluate(() => location.search);
-  check('B 「その箇所を開く」で MAT 1:1–3 に移り、3節が並ぶ', urlB.includes('MAT.1.1-3') && JSON.stringify(laneB.map((r) => r[0])) === '["1","2","3"]' && laneB.every((r) => r[1].includes('試し文')), `${urlB} ${JSON.stringify(laneB)}`);
+  const urlB = await page.evaluate(() => location.pathname);
+  check('B 「その箇所を開く」で MAT 1:1–3 に移り、3節が並ぶ', urlB === '/prep/mat/1-1-3' && JSON.stringify(laneB.map((r) => r[0])) === '["1","2","3"]' && laneB.every((r) => r[1].includes('試し文')), `${urlB} ${JSON.stringify(laneB)}`);
 
   /* ───── C：文字数による割り振り（#587）／かたまりのまま／境目を置いて分ける ───── */
   const importRv = async () => { await page.click(`${MINE} [data-mine="import"]`); await page.waitForSelector(`${MINE} .cmp-mine-rv`, { timeout: 10000 }); await page.waitForTimeout(100); };
@@ -260,12 +261,12 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     check('#595 別の箇所なので「その箇所を開く」が出る', !!goO);
     await goO.click(); await settle();
     const ui = await page.evaluate(() => ({
-      q: location.search, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit),
+      q: location.pathname, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit),
       head: (document.querySelector('.cmp-pane-h') || {}).textContent || '', unitSel: !!document.querySelector('.cmp-unit, .cmp-genre'),
       book: document.querySelector('#cmp-book').value, title: document.title,
     }));
     const laneO = await laneRows();
-    check('#595 旧約の箇所を開くと、自分の訳文のレーンだけが出る（面の選択なし）', ui.q.includes('GEN.1.1-3') && JSON.stringify(ui.panes) === '["mine"]' && !ui.unitSel && ui.head.includes('旧約') && ui.book === 'GEN' && ui.title.includes('創世記 1:1–3'), JSON.stringify(ui));
+    check('#595 旧約の箇所を開くと、自分の訳文のレーンだけが出る（面の選択なし）', ui.q === '/prep/gen/1-1-3' && JSON.stringify(ui.panes) === '["mine"]' && !ui.unitSel && ui.head.includes('旧約') && ui.book === 'GEN' && ui.title.includes('創世記 1:1–3'), JSON.stringify(ui));
     check('#595 旧約のレーンに保存した3節が並ぶ', JSON.stringify(laneO) === JSON.stringify([['1', gT[0]], ['2', gT[1]], ['3', gT[2]]]), JSON.stringify(laneO));
     const cfgKept = await page.evaluate(() => window.__compare.config.panes.length);
     check('#595 旧約を開いても保存済みの面の配置は変えない', cfgKept >= 2, String(cfgKept));
@@ -288,23 +289,23 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     await page.click(`${MINE} [data-mine="rv-back"]`); await page.waitForTimeout(100);
     /* 書の選択に旧約、章の移動 */
     await page.selectOption('#cmp-ch', '2');
-    await page.waitForFunction(() => location.search.includes('GEN.2'), null, { timeout: 20000 }); await settle();
-    const ch2 = await page.evaluate(() => ({ q: location.search, n: document.querySelectorAll('#cmp-vt option').length, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
-    check('#595 旧約で章を移れる（GEN 2・25節）', ch2.q.includes('GEN.2.1-25') && ch2.n === 25 && ch2.panes === 'mine', JSON.stringify(ch2));
+    await page.waitForFunction(() => location.pathname.startsWith('/prep/gen/2'), null, { timeout: 20000 }); await settle();
+    const ch2 = await page.evaluate(() => ({ q: location.pathname, n: document.querySelectorAll('#cmp-vt option').length, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
+    check('#595 旧約で章を移れる（GEN 2・25節）', ch2.q === '/prep/gen/2' && ch2.n === 25 && ch2.panes === 'mine', JSON.stringify(ch2));
     await page.click('[data-act="prev"]');
-    await page.waitForFunction(() => location.search.includes('GEN.1.'), null, { timeout: 20000 }); await settle();
-    const pv = await page.evaluate(() => location.search);
-    check('#595 旧約で前の範囲へ（章をまたぐ：GEN 1 の末尾）', pv.includes('GEN.1.7-31'), pv);
+    await page.waitForFunction(() => location.pathname.startsWith('/prep/gen/1-'), null, { timeout: 20000 }); await settle();
+    const pv = await page.evaluate(() => location.pathname);
+    check('#595 旧約で前の範囲へ（章をまたぐ：GEN 1 の末尾）', pv === '/prep/gen/1-7-31', pv);
     await page.selectOption('#cmp-book', 'ROM');
-    await page.waitForFunction(() => location.search.includes('ROM.1'), null, { timeout: 20000 }); await settle();
-    const back = await page.evaluate(() => ({ q: location.search, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit) }));
-    check('#595 新約に戻すと保存済みの面の配置で開く', back.q.includes('ROM.1') && back.panes.length >= 2 && back.panes.includes('text'), JSON.stringify(back));
+    await page.waitForFunction(() => location.pathname.startsWith('/prep/rom/1'), null, { timeout: 20000 }); await settle();
+    const back = await page.evaluate(() => ({ q: location.pathname, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit) }));
+    check('#595 新約に戻すと保存済みの面の配置で開く', back.q === '/prep/rom/1' && back.panes.length >= 2 && back.panes.includes('text'), JSON.stringify(back));
   }
 
   /* ───── モバイル幅 ───── */
   const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const mp = await m.newPage();
-  await mp.goto(`${base}/prep/compare?ref=2CO.5.1-4`);
+  await mp.goto(`${base}/prep/2co/5-1-4`);
   await mp.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
   const mine = await mp.evaluate(() => {
     const b = [...document.querySelectorAll('#cmp-mnav button')].find((x) => x.textContent.includes('自分の訳文'));
@@ -325,7 +326,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     mobileOk = ov && ov.w <= ov.cw + 1 && ov.doc <= 391; mobileDetail = JSON.stringify(ov);
   }
   check('モバイル幅（390px）：確認画面が横にはみ出さない', mobileOk, mobileDetail);
-  await mp.goto(`${base}/prep/compare?ref=PSA.23.1-6`);
+  await mp.goto(`${base}/prep/psa/23-1-6`);
   await mp.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
   const mo = await mp.evaluate(() => ({ panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), nav: document.querySelectorAll('#cmp-mnav button').length, doc: document.documentElement.scrollWidth }));
   check('#595 モバイル幅：旧約は自分の訳文のレーンだけ（下部ナビなし・はみ出しなし）', mo.panes === 'mine' && mo.nav === 0 && mo.doc <= 391, JSON.stringify(mo));

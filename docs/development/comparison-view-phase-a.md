@@ -1,4 +1,6 @@
-# 説教ビルダー：比較表示 Phase A（/prep/compare）実装記録
+# 説教ビルダー：比較表示 Phase A（現在は FishGate の作業台 /prep/{書名コード}/{範囲}）実装記録
+
+> #643（2026-12-11）で URL を箇所URL（`/prep/luk/1-1-2` 等）へ移し、`/prep/compare` は完全に廃止した。ダッシュボード `/prep/dashboard` を新設。詳細は末尾の「#643」の節。以下の各節の `/prep/compare`・`prep-compare.html` は当時の記録。
 
 キュー #543（2026-12-05）。凍結仕様「説教ビルダー：比較表示 Phase A 仕様（2026-12-05 凍結）」＋改訂2（並列表示のレイアウト全パターン）＋改訂3（読み方モードを表示単位に）の実装。
 
@@ -11,11 +13,12 @@
 
 | ファイル | 役割 |
 |---|---|
-| `public/prep-compare.html` | 画面の殻（HTML/CSS）。リーダーの描画部品を読み込む（boot.js・モバイル画面・ガイド等の起動系は読み込まない） |
+| `public/prep-workbench.html` | 画面の殻（HTML/CSS。#643 で `prep-compare.html` から改名）。リーダーの描画部品を読み込む（boot.js・モバイル画面・ガイド等の起動系は読み込まない） |
 | `public/app/compare/compare-prelude.js` | リーダー部品より前に読む準備（日本語で動かす／StudyPanel 用の関数の空実装） |
 | `public/app/compare/compare-data.js` | DOM 非依存：箇所の解析、辞書カードの組み立て、形態の日本語ラベル |
 | `public/app/compare/compare-page.js` | 画面：面の配置・表示単位・選択連動・構成の保存 |
-| `public/_redirects` | `/prep/compare` → `prep-compare.html` の書き換えと、旧パス `/build/compare` からの 301（catch-all の前） |
+| `public/_redirects` | 箇所URL `/prep/:book/:range` → `prep-workbench.html`、`/prep/dashboard` → `prep-dashboard.html` の書き換え（catch-all の前。#643。旧 `/prep/compare`・`/build/compare` の規則は削除） |
+| `public/prep-dashboard.html`・`public/app/prep/dashboard-page.js` | ダッシュボード（#643） |
 | `public/app/compare/compare-offline.js` | オフライン化（#552）：`/prep/sw.js` を scope=`/prep/` で登録する（この画面だけ） |
 | `public/prep/sw.js` | オフライン化（#552）の Service Worker（シェルとデータの2層キャッシュ） |
 | `tests/browser/verify-compare-page.cjs` | 受け入れ条件のブラウザ検証 |
@@ -231,7 +234,7 @@ bible.com の共有（経路C）は本文に節の境目の印が無い。#575 �
 - 本人決定：/prep/compare をオフラインでも開けるようにする。オフライン対応の対象はリーダーと /prep のみ（検索・語ページ・Make PDF の生成は対象外）。リーダー分と全体の土台（ルート SW）は #553。
 - **Service Worker**：`public/prep/sw.js`（配信 URL `/prep/sw.js`）。scope は `/prep/` に限る。登録は `public/app/compare/compare-offline.js` の1か所で、これを読み込むのは `prep-compare.html` だけ。リーダー（`/ROM/1` など）・検索・語ページ・/pdf は scope の外で、制御されない（受け入れテストで確認）。
 - **キャッシュは2層**（名前は「面-役割-版」）：
-  1. シェル `prep-shell-v{SHELL_VERSION}`：入口 `/prep/compare`（`?ref=` は無視して1つ）、画面が読み込む CSS・JS（`prep-compare.html` と同じ並び）、専用アイコン2つ、小さな全体データ（`rk-availability.json`・`na28-judgments.json`）。install で先読みする。
+  1. シェル `prep-shell-v{SHELL_VERSION}`：入口（#643 から代表の箇所URL `/prep/rom/1`。箇所URLのナビゲーションはすべてこのキーで返す。当初は `/prep/compare`）、画面が読み込む CSS・JS（`prep-workbench.html` と同じ並び）、専用アイコン2つ、小さな全体データ（`rk-availability.json`・`na28-judgments.json`）。install で先読みする。
   2. データ `prep-data-v{DATA_VERSION}`：`/bible_data/`・`/translations/`・`/assets/data/`・`/assets/fonts/` の実行時キャッシュ（cache-first）。開いた章・面の分だけが残る。全データの先読みはしない。SW が画面を制御する前（初回の表示）に取得済みだった分は、画面が `performance` の記録から URL を SW に渡し、データ層に入れる（初回に開いた章も次からオフラインで開ける）。
 - **シェルの取得はネット優先**（判断を含むので記録する）：オンラインなら常にネットから取って先読み分を更新し、つながらないときだけキャッシュを返す。シェルの JS の大半はリーダーと共有の部品（`core/`・`app/`）で、リーダー側の変更のたびに /prep の版を上げるのは忘れやすい。キャッシュ優先にすると、上げ忘れたときに古い部品が残り続ける事故になるため。データは仕様どおりキャッシュ優先。
 - **オフライン時の見せ方**：SW は、つながらずキャッシュにも無い取得に `X-Prep-Offline: 1` 付きの 503 を返す。画面（`compare-page.js` の `getJson`）はこの印か `navigator.onLine === false` を見て、失敗の文言を「接続が必要」の短い表示に替える（箇所が開けない／面が出せない／訳が出せない）。失敗した取得は画面内のキャッシュに残さないので、つながれば開き直しで取り直せる。
@@ -240,7 +243,7 @@ bible.com の共有（経路C）は本文に節の境目の印が無い。#575 �
 
 ### 版上げの手順
 
-- **シェルの版（`SHELL_VERSION`）**：`prep-compare.html` の読み込み（CSS・JS）を足す・外す・名前を変えるときは、`sw.js` の `SHELL` の一覧を同じ並びに直し、`SHELL_VERSION` を1つ上げる（一覧と画面の不一致は `verify-compare-page.cjs` が FAIL にする）。中身だけの変更はネット優先なので上げなくても届くが、端末のシェルを強制的に入れ替えたいときにも上げてよい。上げると activate で旧い `prep-shell-*` だけが消え、`prep-data-*` と他のキャッシュには触らない。
+- **シェルの版（`SHELL_VERSION`）**：`prep-workbench.html`（#643 以前は `prep-compare.html`）の読み込み（CSS・JS）を足す・外す・名前を変えるときは、`sw.js` の `SHELL` の一覧を同じ並びに直し、`SHELL_VERSION` を1つ上げる（一覧と画面の不一致は `verify-compare-page.cjs` が FAIL にする）。中身だけの変更はネット優先なので上げなくても届くが、端末のシェルを強制的に入れ替えたいときにも上げてよい。上げると activate で旧い `prep-shell-*` だけが消え、`prep-data-*` と他のキャッシュには触らない。
 - **データの版（`DATA_VERSION`）**：当面 1 で固定。データの更新で、端末に残った古いデータと新しい画面の組み合わせが不整合になるとき（例：画面が新しい項目を前提にするデータの更新、章の JSON の形の変更）にだけ上げる。上げると activate で旧い `prep-data-*` が消え、利用者が開いた章は次に開いたときに取り直される。
 - **sw.js 自体**：`_headers` で `Cache-Control: no-cache`（毎回再検証）にしてあるので、版を上げた sw.js はブラウザの既定の更新確認ですぐ届く。新しい SW は待たずに有効化し（`skipWaiting`）、開いている画面も引き取る（`clients.claim`）。
 - 版を上げたら `node tests/browser/verify-compare-page.cjs` を流す（キャッシュ名は sw.js の定数から組み立てて検査する）。
@@ -410,3 +413,39 @@ bible.com の共有（経路C）は本文に節の境目の印が無い。#575 �
 - 既存の検査を直した：`verify-compare-page.cjs` の #548・#549・#551・#557 の選択連動（本文の語のクリック → 選択そのもの）、#550・#561・#565 の訳文・メモの行のクリック（節を選ぶ → 選択が変わらない／節番号で選ぶ）。
 - 回帰（2026-12-10）：`verify-compare-page.cjs` 212/214（落ちるのは main と同じ #552 の SW 登録の2項目だけ）、`verify-prep-inspector.cjs` 35/35、`verify-prep-collected.cjs` 27/27、`verify-compare-import.cjs` 53/53、`verify-prep-viewed.cjs` 15/15、`verify-prep-login.cjs` 35/35、`verify-account.cjs` 61/61。
 - 観察（この変更とは無関係）：PC で画面の大きさを変えると、リーダー部品 `app/ui/app-shell.js` の closeSidebar が null を参照して例外を出す（/prep/compare に該当の要素が無いため）。
+
+## FishGate のダッシュボード＋箇所URL作業台（#643、2026-12-11）
+
+本人決定（2026-12-11）の URL 構造：`/prep`（入口ページ、#642）／`/prep/dashboard`（ダッシュボード）／`/prep/{book}/{range}`（作業台）。`/prep/compare` は完全廃止（転送も残さない。利用者は本人のみで、ホーム画面アイコンは本人が貼り直す）。`/build/compare` の転送も削除。
+
+### 箇所URL
+
+- 書名コードは内部コードの小文字（`luk`・`1co`・`gen`）。範囲は「-」で区切った数を位置で読む：章のみ `/prep/luk/1`、1節 `/prep/luk/1-1`、同章内 `/prep/luk/1-1-2`、章またぎ `/prep/luk/1-1-2-3`（1:1–2:3）。章またぎの形で終わりの章が始めと同じなら同章内として読む。
+- 解析・組み立ては `compare-data.js` の `parsePlacePath`・`placePath`（DOM 非依存）。節が章に実在するかは章を読んでから `rangeExists` で確かめ、URL から開くときは丸めない。読めない書名・範囲・逆向きの範囲・章に無い節は、壊れたページにせず「この箇所は見つかりませんでした」＋「ダッシュボードへ戻る」の案内（`showNotFound`）。
+- 画面の中で箇所を移ると `history.replaceState` で URL をその箇所のパスに替える（履歴は積まない＝従来の `?ref=` と同じ）。章全体を開いているときは章のみの形。
+- **章またぎの表示（設計判断）**：作業台の面・レーンはすべて1章の範囲で動く作り（`S.ref = { book, ch, from, to }`、節番号は章内の数）。章をまたいだ1画面の表示は、レーン全体の作り替え（比較レーン自体の機能追加）になるため範囲外とし、**範囲に含まれる章を1章ずつ開く**形にした：箇所バーの下に章ごとのボタン（始めの章は始めの節から章末、終わりの章は1節から終わりの節）を出し、押すとその章の分を開く。その間 URL は章またぎのパスのまま（`S.span`）。箇所バー・前後の移動で別の範囲を開くと章またぎを解く。集めたものは範囲の章すべてから引き（`Account.collected.listByChapters`、`chapter=gte.&chapter=lte.`）、章ごとの件数と合計を添える。
+- その箇所のアカウント内データ（語カード・メモ・訳文）は既存の「集めたもの」（#589）の面・インスペクタのタブで同じ画面に出る。URL が含むのは箇所だけで、中身は RLS により開いた人の自分の行だけ。
+- 内部ファイル名：画面の殻は `prep-compare.html` → `prep-workbench.html` に改名（直の URL `/prep-compare` が残らないように）。`public/app/compare/` 配下の JS（`compare-*.js`）は改名していない（利用者の目に触れない内部名。参照の多いファイル名を変えると回帰の範囲が広がるため）。localStorage のキー名（`compare_*`）も既存データのため不変。
+- 箇所バーにダッシュボードへの導線（「ダッシュボード」）を足した。狭い画面では道具の行を行内で折り返す（横にはみ出さない）。
+
+### ダッシュボード（/prep/dashboard）
+
+- `public/prep-dashboard.html`（noindex）＋ `public/app/prep/dashboard-page.js`。ログイン必須（未ログインはデータを読まず、`/account?return=/prep/dashboard` へのログインの案内）。
+- 中身は最小限：箇所を開く（書・章 → 作業台）、最近見た箇所（`viewed_items` の新しい順、同じ節は1つ、20件まで）、集めた箇所（`collected_items` を章ごとに束ね、範囲のリンクと種類ごとの件数）、自分の訳文（アカウントの `translation` の本文の頭と、この端末の「自分の訳文」レーン `compare_texts_v2` の章・訳名）、ご利用の状態（`Account.prepAccess()`＝/account・作業台と同じ判定、言い方も /account に揃えた）、/account への導線。統計や飾りは足さない。新しいテーブルは作らない。
+- 学生の申告完了画面の「/prep を開く」は `/prep/dashboard` へ向けた。
+
+### ルーティングとオフライン
+
+- `_redirects`：`/prep/dashboard`・`/prep/dashboard/` → `/prep-dashboard`（200）、`/prep/:book/:range`・`/prep/:book/:range/` → `/prep-workbench`（200）。Cloudflare Pages の placeholder（`:名前`＝1つのパスの区切り）を使い、1段の `/prep/compare` や `/prep/sw.js` には当たらない（`/prep/compare` は末尾の `/*` でリーダーへ落ちる＝作業台を配信しない）。予約語 `dashboard` は1段なので書名コードと衝突しない。ステータスは素の数字（`!` なし）。検証用の静的配信（`tests/browser/lib/pdf-static-server.cjs`・`verify-pdf-page.cjs`）にも placeholder の解釈を足した。
+- `/prep/sw.js`：入口を `/prep/rom/1`（作業台の HTML を返す代表の URL）にし、箇所URLの形（`PLACE_PATH`）のナビゲーションをすべてそのキーで返す。ダッシュボード・入口ページのナビゲーションには介入しない。シェルの読み込み一覧は不変だが、入口が変わったので `SHELL_VERSION` を 2 → 3 に上げた。
+- #642（入口ページ `/prep`・`/fish-gate` 転送）は本項目の実行時点で未着手。#642 で入口ページを作るとき、CTA は `/prep/compare` ではなく `/prep/dashboard` へ向ける（#643 仕様）。`/prep`・`/prep/` の行は、上の `/prep/:book/:range` と衝突しない（段数が違う）。
+
+### 拡張機能（ブランチ work/prep-extension-v2）
+
+- 「/prep で開く」「/prep へ送る」の行き先を `/prep/{書}/{章}-{節}[-{終わり}]` に変えた。moreskosh の URL 解析に箇所URLを足した。受け渡しの許可（/prep 以下）は不変。サイト側とは別の PR（work/prep-extension-v2 宛て）。
+
+### 検証（#643）
+
+- `tests/browser/verify-prep-place-url.cjs`（新規）：箇所URLの4形と追随、章またぎ（章ごとのボタン・範囲の章すべてから引く・解除）、見つからない箇所8種、別アカウントで他人のデータが出ないこと、ダッシュボード（未ログイン・各一覧・状態・フォーム）、/prep/compare・/build/compare が作業台を配信しないこと、他の配信、noindex・sitemap・利用者の目に触れる面の名称、スマホ幅。
+- 既存の検証（`verify-compare-page.cjs` ほか10本）の URL を箇所URLに更新（`tests/browser/lib/place-url.cjs`）。結果は PR に記載。
+
