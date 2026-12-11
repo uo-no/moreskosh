@@ -84,7 +84,7 @@ function mockSupabase(ctx, log) {
     const p = u.pathname;
     if (p === '/auth/v1/user') return me ? json(200, me.user) : json(401, {});
     if (p === '/rest/v1/rpc/touch_last_active') return json(200, null);
-    if (p === '/rest/v1/rpc/is_student') return json(200, false);
+    if (p === '/rest/v1/rpc/is_student' || p === '/rest/v1/rpc/is_monitor') return json(200, false);
     if (p === '/rest/v1/subscriptions') return json(200, ACTIVE_SUB());
     if (p === '/rest/v1/user_settings') return json(406, { code: 'PGRST116', message: 'no rows' });
     if (!me) return json(401, { message: 'no session' });
@@ -253,7 +253,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         check('E 統計や飾りなし（見出しは5つ：箇所を開く・最近見た箇所・集めた箇所・自分の訳文・ご利用の状態）', JSON.stringify(await page.$$eval('#dsh-in h2', (hs) => hs.map((h) => h.textContent))) === JSON.stringify(['箇所を開く', '最近見た箇所', '集めた箇所', '自分の訳文', 'ご利用の状態']));
         check('E タイトルに FishGate・ダッシュボード（compare の名が無い）', (await page.title()) === 'FishGate：ダッシュボード');
         check('E 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
-        check('E 読み込むのは自分の一覧だけ（書き込みなし）', !log.some((r) => r.method !== 'GET' && r.method !== 'OPTIONS' && !/touch_last_active|is_student/.test(r.path)), log.filter((r) => r.method !== 'GET').map((r) => r.method + r.path).join(' '));
+        check('E 読み込むのは自分の一覧だけ（書き込みなし）', !log.some((r) => r.method !== 'GET' && r.method !== 'OPTIONS' && !/touch_last_active|is_student|is_monitor/.test(r.path)), log.filter((r) => r.method !== 'GET').map((r) => r.method + r.path).join(' '));
         await shot(page, 'dashboard-pc.png');
         await page.selectOption('#dsh-book', 'JHN');
         await page.fill('#dsh-ch', '3');

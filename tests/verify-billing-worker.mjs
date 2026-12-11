@@ -5,7 +5,7 @@
  * Worker をそのまま import し、Stripe と Supabase への通信は globalThis.fetch の差し替えで模擬する（実際の Stripe・Supabase には接続しない）。
  * 確かめること：
  *   A. 設定が無い・本番の鍵（sk_live_）で許可（BILLING_ALLOW_LIVE=1）が無いときは 503 で何もしない（本番の課金は合図まで有効化しない）
- *   B. 申し込み：未ログインは 401／学生は 409（Stripe を通さない）／月・年の価格で Checkout を作る（顧客を作り user_id を結びつける・戻り先は /account）／既に有効なら 409／他のサイトからは 403
+ *   B. 申し込み：未ログインは 401／学生・無料モニター（#665）は 409（Stripe を通さない）／月・年の価格で Checkout を作る（顧客を作り user_id を結びつける・戻り先は /account）／既に有効なら 409／他のサイトからは 403
  *   C. お支払いの管理・解約：顧客があればカスタマーポータルの URL（戻り先 /account）／無ければ 404
  *   D. 通知：署名が無い・違う・古い（5分超）は 400 で書かない／正しい署名なら Stripe から最新の状態を取り直して subscriptions に書く
  *      （申し込み完了→active、解約予約→cancel_at_period_end、期間終了→canceled。期間の終わりは新しい API 版の items 側にも対応）
@@ -44,6 +44,10 @@ function mock(state) {
     if (url.origin === SB) {
       if (url.pathname === '/auth/v1/user') return h.get('Authorization') === 'Bearer good-token' ? j(200, USER) : j(401, { msg: 'bad' });
       if (url.pathname === '/rest/v1/rpc/is_student') return j(200, !!state.student);
+      if (url.pathname === '/rest/v1/rpc/is_monitor') {  /* #665。monitorMissing：マイグレーション未実行（関数が無い＝404） */
+        assert.strictEqual(h.get('Authorization'), 'Bearer good-token', 'モニターの判定は利用者自身のトークンで読む');
+        return state.monitorMissing ? j(404, { code: 'PGRST202' }) : j(200, !!state.monitor);
+      }
       if (url.pathname === '/rest/v1/rpc/pdf_credit_status') {
         assert.strictEqual(h.get('Authorization'), 'Bearer good-token', '残高は利用者自身のトークンで読む');
         return j(200, [state.credit || { balance: 0, yen_paid: 0, unlimited: false }]);
@@ -125,6 +129,15 @@ await ok('B 申し込み：学生は 409（Stripe を通さない）・知らな
   assert.ok(!s.calls.some((c) => c.url.startsWith('https://api.stripe.com')), 'Stripe に問い合わせない');
   const s2 = {}; mock(s2);
   assert.strictEqual((await call(req('/api/billing/checkout', { body: '{"plan":"weekly"}' }))).status, 400);
+});
+await ok('B 申し込み：無料モニター（#665）は 409（Stripe を通さない）。判定の関数が無い（未実行）なら従来どおり申し込める', async () => {
+  const s = { monitor: true }; mock(s);
+  const r = await call(req('/api/billing/checkout', { body: '{"plan":"monthly"}' }));
+  assert.strictEqual(r.status, 409); assert.strictEqual(r.data.error, 'monitor');
+  assert.ok(!s.calls.some((c) => c.url.startsWith('https://api.stripe.com')), 'Stripe に問い合わせない');
+  const s2 = { monitorMissing: true }; mock(s2);
+  const r2 = await call(req('/api/billing/checkout', { body: '{"plan":"monthly"}' }));
+  assert.strictEqual(r2.status, 200, '関数が無くても申し込みは止めない');
 });
 await ok('B 申し込み（月 ¥1,000）：顧客を作って user_id を結びつけ、定期支払いの Checkout の URL を返す。戻り先は /account', async () => {
   const s = {}; mock(s);
@@ -268,4 +281,4 @@ await ok('F 通知：サブスクの申し込み完了は従来どおり subscri
   assert.strictEqual(s.row.status, 'active'); assert.ok(!s.ledger); assert.ok(!s.sessionGetQuery);
 });
 
-console.log(`\n${n}/19 PASS`);
+console.log(`\n${n}/20 PASS`);

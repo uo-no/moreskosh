@@ -36,6 +36,8 @@ Stripe → POST /api/billing/webhook（署名を確かめ、Stripe から最新�
 - 解約の予約（ポータルの既定は「期間の終わりに解約」）をしても、期間の終わりまでは有効。期間が終わると Stripe が `customer.subscription.deleted` を通知し、`canceled` になって /prep は案内に戻る。通知が遅れても、期間の終わりを過ぎれば無効になる。
 - `past_due`（支払いの失敗）は無効として扱う（ポータルでカードを直すと `active` に戻る）。
 - 学生：`student.isStudent()`（#599 の `is_student()`）が true なら、サブスクを見ずに使える。Worker も学生の申し込みは 409 で断る。
+- 無料モニター（#665）：`monitor.isMonitor()`（`is_monitor()`）が true なら、サブスクを見ずに使える。Worker もモニターの申し込みは 409 で断る。付与・期限・運用は §5。
+- 重なったときの表示の優先（`prepAccess()` の `reason`）：モニター → 学生 → サブスク。サブスクが残っていれば、どの表示でも「お支払いの管理・解約」は出す。
 
 ### 1.2 オフライン（#552）
 
@@ -109,7 +111,8 @@ Stripe → POST /api/billing/webhook（署名を確かめ、Stripe から最新�
 
 - サーバー：`node tests/verify-billing-worker.mjs`（Worker を直接呼び、Stripe と Supabase は fetch の差し替えで模擬。署名の検証・本番の鍵の拒否・学生の拒否・Checkout とポータルの中身・通知の反映）。
 - DB：`supabase/tests/billing_test.sql`（stub → account_base → billing の後。RLS・書き込み不可・有効の規則・退会の止め）。
-- ブラウザ：`node tests/browser/verify-billing.cjs`（申し込む → 利用できる → 解約予約 → 期間終了で書き出し専用、学生、退会の止め）。
+- ブラウザ：`node tests/browser/verify-billing.cjs`（申し込む → 利用できる → 解約予約 → 期間終了で書き出し専用、学生、退会の止め、無料モニター（#665）の有効・期限切れ・重なり）。
+- DB（#665）：`supabase/tests/monitor_grant_test.sql`（stub → account_base → `20261212000000_monitor_grant.sql` の後。本人だけ読める・本人も書けない・期限日まで有効・期限切れで無効・運営者の一覧・匿名不可・退会で消える・再実行してよい）。
 - 既存の /prep の検証は「サブスクが有効な利用者」で流す（`tests/browser/lib/account-session.cjs` の `ACCESS_CHECK`・`ACTIVE_SUB`）。オフラインは `verify-prep-login.cjs` の G・G2。
 - ※ 実際の Stripe・Cloudflare での動作（テストモードの一通り）は、2 の設定の後に本人の確認が要る。
 
@@ -122,3 +125,73 @@ Stripe → POST /api/billing/webhook（署名を確かめ、Stripe から最新�
 - DB 側での書き込みの制限（解約後に枠1・枠2・設定へ書けないようにする RLS）：今は /prep の入口の出し分けで止めている（解約後は /prep を開けないので書く画面が無い）。必要なら別アクション（FUTURE）。
 - 書き出し（全部の控え＝JSON）にサブスクの記録を入れるか：#601 で中身を変えないと決めたため入れていない（記録の正本は Stripe）。
 - /privacy・/terms の文面の確定（2.5-3）。
+
+## 5. 無料モニター（キュー #665、2026-12-12）
+
+**Change Type**: FEATURE。紹介者への無料モニターの依頼のため、カード登録なしで運営者が /prep（FishGate）を使えるようにする手続き。
+
+- 決定（本人、2026-12-12）：運営者が SQL Editor で付ける。期限は付与から1年（期限日の当日・日本時間まで有効）。学生の申告の流用は記録が嘘になるので使わない。Stripe の100%クーポンはカード入力の画面を通るので使わない。
+- 置き場所：`supabase/migrations/20261212000000_monitor_grant.sql`（表 `monitor_grants`・判定 `is_monitor()`・運営者の一覧 `monitor_grants_admin`）。`/pdf` の `pdf_print_unlimited`（#633）と同じ「別表・利用者は自分の行を読むだけ」の形。`profiles` の列にすると本人が自分に印を付けられるので使わない。
+- 期限が過ぎると、`/prep` は通常の案内（ご利用プランが必要です）に、`/account` は申し込みの表示に自動で戻る（行は消さない）。集めたもの・メモ・自分の訳文の書き出しは、期限後も解約後と同じくいつでもできる。
+- 表がまだ無い（マイグレーション未実行）ときは、画面も Worker も「付与なし」として動く（学生・サブスクの判定を止めない）。
+
+### 5.1 判定の箇所（/prep を使えるか・申し込めるかを決めているところ）
+
+| 箇所 | 役目 | #665 の変更 |
+|---|---|---|
+| `public/assets/js/account.js` の `Account.prepAccess()` | /prep を使える条件の唯一の組み立て（/prep の入口・ホーム・/account が読む） | モニター付与を3つ目の条件として追加（優先：モニター → 学生 → サブスク） |
+| `public/app/compare/compare-page.js`（/prep の入口） | `prepAccess().allowed` で本文を開くか案内を出すか | 変更なし（`prepAccess()` を読むだけ） |
+| `public/app/prep/dashboard-page.js`（/prep/dashboard） | ご利用の状態の表示・申し込みへのボタンの出し分け | モニターの表示を追加・ボタンを出さない |
+| `public/app/account/account-page.js`（/account） | ご利用プランの欄の表示・申し込みボタン | モニターの表示を追加・申し込みボタンを出さない・Worker の 409 の文 |
+| `public/_worker.js` の `/api/billing/checkout` | 学生（`is_student()`）は申し込みを 409 で断る | モニター（`is_monitor()`）も 409 で断る（二重の支払いを防ぐ） |
+| DB `has_active_subscription()` | 「サブスクが有効か」だけを答える関数（画面の `billing.isActive` と同じ規則） | 変更なし。どの RLS・関数からも参照されておらず、/prep の可否を決めていない。サブスクの意味を保つため、モニターは別の関数 `is_monitor()` で答える |
+| DB の RLS（枠1・枠2・設定など） | 本人の行だけ読み書き（サブスクの有無は見ない） | 変更なし（§4 のとおり、可否は入口の出し分けで決めている） |
+
+### 5.2 運用の手順（運営者）
+
+1. 相手に、moreskosh.com でアカウントを登録（ログイン）してもらう。
+2. 相手から、登録したメールアドレスを運営者へ知らせてもらう。
+3. 運営者が Supabase の SQL Editor で、以下を実行する（`'相手のメールアドレス'` を置き換える）。
+
+付与（今日から1年。既に付与があれば何もしない）：
+
+```sql
+insert into public.monitor_grants (user_id, note)
+select id, '紹介：○○' from auth.users where email = '相手のメールアドレス'
+on conflict (user_id) do nothing
+returning user_id, expires_on;
+```
+
+結果が0行なら、そのメールアドレスのアカウントがまだ無い（登録の前・綴りの違い）か、既に付与がある（一覧で確かめる）。
+
+延長（今日から1年に延ばす。日付を直接指定してもよい：`expires_on = '2028-03-31'`）：
+
+```sql
+update public.monitor_grants
+   set expires_on = ((now() at time zone 'Asia/Tokyo')::date + interval '1 year')::date
+ where user_id = (select id from auth.users where email = '相手のメールアドレス')
+returning user_id, expires_on;
+```
+
+取り消し（その場で終わる。持ち物は消えない）：
+
+```sql
+delete from public.monitor_grants
+ where user_id = (select id from auth.users where email = '相手のメールアドレス')
+returning user_id;
+```
+
+一覧（誰が・いつまで・今有効か）：
+
+```sql
+select * from public.monitor_grants_admin;
+```
+
+- 反映：相手の画面は、次に /prep・/account を開いたときに変わる（取り消しも同じ。オフラインの端末は、前に確かめた期限まで前の結果を使う：§1.2）。
+- 退会すると付与の行も消える（on delete cascade）。
+- 秘密の値は使わない（SQL Editor は運営者のログインで開く）。
+
+### 5.3 法務ページ
+
+- /terms・/privacy は変更していない。/terms 第8条は「学生の方は、申告により無料で使えます」という料金・無料の条件の記述で、運営者が個別に無料の利用を認める手続きはそれと食い違わない（一般の料金・学生の条件は変えていない）。/privacy の預かる範囲は「サブスクの状態」等で、`monitor_grants` が持つのは期限・付与日時・運営者の控え（利用者の画面には出さない）だけ。食い違いが出る書き方は無いので触らない。
+
