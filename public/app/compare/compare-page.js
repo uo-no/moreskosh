@@ -91,13 +91,16 @@
   const MAT_WO = 'wo';
   const isMineMat = (k) => typeof k === 'string' && k.startsWith('mine:') && k.length > 5;
   const isTrMat = (k) => typeof k === 'string' && k.startsWith('tr:') && CD.TR_CODES.includes(k.slice(3));
-  const validMat = (k) => k === MAT_GREEK || k === MAT_WO || isTrMat(k) || isMineMat(k);
+  /* #666 追記（本人の決定）：文の構造（da）・語の役割（role）も「1節ずつ比較して読む」の材料に入れる */
+  const MAT_DA = 'da';
+  const MAT_ROLE = 'role';
+  const validMat = (k) => k === MAT_GREEK || k === MAT_WO || k === MAT_DA || k === MAT_ROLE || isTrMat(k) || isMineMat(k);
   const MATS_SOFT_MAX = 5;   /* 並列はこの数までが見やすい目安（硬い上限は置かない） */
   /* #666：「○○を読む」の選択肢。材料（ギリシャ語・語順・各訳・取り込んだ訳／自分の訳文）に、文の構造（da）・語の役割（role）を加えたもの */
-  const READ_DA = 'da';
-  const READ_ROLE = 'role';
+  const READ_DA = MAT_DA;
+  const READ_ROLE = MAT_ROLE;
   const READ_NAMES = { greek: 'ギリシャ語', wo: '語順', da: '文の構造', role: '語の役割' };
-  const validRead = (k) => validMat(k) || k === READ_DA || k === READ_ROLE;
+  const validRead = validMat;
   const READ_VERSION = 666;   /* この版より前に保存された構成（面の単位×訳文の密度）は、一度だけ二本立ての形へ読み替える */
   /* 面の配置（PC）。areas は面の並び（a,b,c,d＝panes[0..3]） */
   const LAYOUTS = {
@@ -518,7 +521,7 @@
     for (const e of ch.entries) if (!r.includes(e.label)) r.push(e.label);
     return r;
   }
-  /* 選ばれた材料を固定の順に並べる：ギリシャ語、語順、各訳（TRANSLATIONS の順）、取り込んだ訳（比較セットの順）。
+  /* 選ばれた材料を固定の順に並べる：ギリシャ語、語順、文の構造、語の役割、各訳（TRANSLATIONS の順）、取り込んだ訳（比較セットの順）。
      取り込んだ訳は章ごとの保存なので、この章に取り込んでいない訳名は並べない（全節「（未入力）」の行を出さない）。
      ただし、それで材料が1つも残らないときだけは、選んだ順で並べる（白い面にしない） */
   function orderedMats() {
@@ -526,6 +529,8 @@
     const out = [];
     if (sel.has(MAT_GREEK)) out.push(MAT_GREEK);
     if (sel.has(MAT_WO)) out.push(MAT_WO);
+    if (sel.has(MAT_DA)) out.push(MAT_DA);
+    if (sel.has(MAT_ROLE) && roleAvailableHere()) out.push(MAT_ROLE);   /* 語の役割は公開可の箇所だけ（選択は残す） */
     for (const t of CD.TRANSLATIONS) if (sel.has('tr:' + t.code)) out.push('tr:' + t.code);
     const mineSel = cfg.mats.filter(isMineMat);
     if (mineSel.length) {
@@ -569,10 +574,11 @@
     const box = (k, label, note, off) => `<label${off ? ' class="is-off"' : ''}><input type="checkbox" name="cmp-mat" value="${esc(k)}"${!off && sel.has(k) ? ' checked' : ''}${off ? ' disabled' : ''}> ${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</label>`;
     const here = mineChapterLabels();
     const away = cfg.mats.filter(isMineMat).map((k) => k.slice(5)).filter((l) => !here.includes(l));
+    const roleOff = !!window._rkAvail && !roleAvailableHere();   /* 公開可否を読み込む前は選べるものとして出す */
     return `
       <fieldset class="cmp-mats"><legend>比べるもの（選んだものを1節ずつ並べる）</legend>
         <p class="cmp-mat-pre"><button type="button" class="cmp-btn" data-act="mats-all-tr">全ての訳文を選ぶ</button></p>
-        ${box(MAT_GREEK, 'ギリシャ語')}${box(MAT_WO, '語順')}
+        ${box(MAT_GREEK, 'ギリシャ語')}${box(MAT_WO, '語順')}${box(MAT_DA, '文の構造')}${roleOff ? box(MAT_ROLE, '語の役割', '（この章ではまだ利用できません）', true) : box(MAT_ROLE, '語の役割')}
         <p class="cmp-mat-g">訳文</p>
         ${CD.TRANSLATIONS.map((t) => box('tr:' + t.code, t.label)).join('')}
         <p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>
@@ -609,7 +615,7 @@
       <fieldset><legend>本文の並べ方</legend>
         <label><input type="radio" name="cmp-tl" value="stack"${tl === 'stack' ? ' checked' : ''}> 段組（節ごとに材料の行を積む）</label>
         <label><input type="radio" name="cmp-tl" value="columns"${tl === 'columns' ? ' checked' : ''}${colsOk ? '' : ' disabled'}> 列並び（ギリシャ語と各訳を横の列に）</label>
-        ${colsOk ? '' : '<p class="cmp-note cmp-tl-note">語順・取り込んだ訳を含むときは段組で並べます（列並びは材料がギリシャ語と訳だけのとき）。</p>'}
+        ${colsOk ? '' : '<p class="cmp-note cmp-tl-note">語順・文の構造・語の役割・取り込んだ訳を含むときは段組で並べます（列並びは材料がギリシャ語と訳だけのとき）。</p>'}
       </fieldset>
       <fieldset><legend>本文の文字サイズ</legend>
         ${['小', '中', '大'].map((l, i) => `<label><input type="radio" name="cmp-fs" value="${i}"${cfg.font === i ? ' checked' : ''}> ${l}</label>`).join('')}
@@ -949,10 +955,13 @@
      列並び（textLayout＝columns）は、材料がギリシャ語と訳だけのとき（PC）だけ。
      語順の行は語順チップ（WordOrderRenderer._wlvChipsHTML）を節ごとに、取り込んだ訳の行は旧「自分の訳文」の節セル（mineCellHtml）をそのまま使う */
   async function renderText(body, gen) {
+    if (cfg.mats.includes(MAT_ROLE)) await window._rkAvailPromise;
+    if (gen !== S.gen) return;
     const om = orderedMats();
     const mats = om.length ? om : [MAT_GREEK];
     const codes = mats.filter(isTrMat).map((k) => k.slice(3));
-    const trs = await Promise.all(codes.map((c) => getJson(trUrl(c, S.ref.book, S.ref.ch))));
+    const needSd = mats.includes(MAT_DA) || mats.includes(MAT_ROLE);
+    const [trs, sd] = await Promise.all([Promise.all(codes.map((c) => getJson(trUrl(c, S.ref.book, S.ref.ch)))), needSd ? _loadSrChapter(S.ref.book, S.ref.ch) : null]);
     if (gen !== S.gen) return;
     const trAt = Object.fromEntries(codes.map((c, i) => [c, i]));
     const trText = (i, v) => { const d = trs[i]; const t = d && d.verses ? d.verses[String(v)] : null; return t == null ? null : String(t); };
@@ -986,6 +995,8 @@
       for (const k of mats) {
         if (k === MAT_GREEK) h += `<div class="cmp-gk" data-v="${v}">${tag('SBLGNT')}${greekHtml(v)}</div>`;
         else if (k === MAT_WO) h += `<div class="cmp-wo-row" data-v="${v}">${tag('語順')}${woHtml(v)}</div>`;
+        else if (k === MAT_DA) h += `<div class="cmp-da-row" data-v="${v}">${tag('文の構造')}${sd ? '<div class="cmp-da"></div>' : '<span class="cmp-missing">（この章の構文データがありません）</span>'}</div>`;
+        else if (k === MAT_ROLE) h += `<div class="cmp-role-row" data-v="${v}">${tag('語の役割')}${sd ? '<div class="cmp-role"><div class="sd-view role-reading-view"></div></div>' : '<span class="cmp-missing">（この章の構文データがありません）</span>'}</div>`;
         else if (isTrMat(k)) { const c = k.slice(3); h += `<div class="cmp-tr" data-v="${v}" data-code="${c}">${tag(TR_BY_CODE[c].short)}${trCell(trAt[c], v)}</div>`; }
         else { const l = k.slice(5); h += `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(l)}">${tag(l)}${mineCellHtml(ents[l], v)}</div>`; }
       }
@@ -993,6 +1004,57 @@
       h += '</div></section>';
     }
     body.innerHTML = h;
+    if (!sd) return;
+    /* 文の構造：リーダーの renderDAReadingView にその節のトークンだけを渡す（節をまたぐ文は、その節の部分だけが出る） */
+    if (mats.includes(MAT_DA)) body.querySelectorAll('.cmp-da-row[data-v] .cmp-da').forEach((box) => renderDAReadingView(box, sd, versesTokens(Number(box.parentElement.dataset.v))));
+    if (mats.includes(MAT_ROLE)) await roleRows(body, sd, gen);
+  }
+
+  /* #666 追記：語の役割を1節ずつの並びに置く。語の役割の図は文が単位で、節では切れない。
+     そこで章の図をリーダーの _renderRoleReadingView で描き、各文の図を、その文が始まる節の行に置く（範囲の前から続く文は範囲の先頭の節の行）。
+     文が始まらない節の行には、どの節の行の文に含まれるかを1行で示す（図を複製しない・切り分けない） */
+  async function roleRows(body, sd, gen) {
+    const slots = new Map([...body.querySelectorAll('.cmp-role-row[data-v] .role-reading-view')].map((el) => [Number(el.closest('.cmp-role-row').dataset.v), el]));
+    if (!slots.size) return;
+    const starts = Array.isArray(sd.sentences) ? sd.sentences.map((x) => verseOfRef(x.ref)) : [];
+    const spanOf = (i) => ({ st: starts[i], en: i + 1 < starts.length ? starts[i + 1] : Infinity });
+    const inRange = ({ st, en }) => st <= S.ref.to && en >= S.ref.from;
+    const target = ({ st }) => Math.max(st, S.ref.from);
+    const placed = new Set();
+    starts.forEach((_, i) => { const sp = spanOf(i); if (inRange(sp)) placed.add(target(sp)); });
+    for (const [v, slot] of slots) {
+      if (placed.has(v)) continue;
+      let from = null;
+      starts.forEach((_, i) => { const sp = spanOf(i); if (inRange(sp) && target(sp) < v && sp.en >= v) from = target(sp); });
+      slot.closest('.cmp-role').outerHTML = from != null
+        ? `<p class="cmp-note cmp-role-cont">${from}節の行の文に含まれます</p>` : '<span class="cmp-missing">（この節の図はありません）</span>';
+      slots.delete(v);
+    }
+    /* 描画用の箱：見えないが幅は節の行と同じ（図の折り返し幅が行の幅に合う）。描き終えるまで本文の中に置く */
+    const first = slots.values().next().value;
+    const holder = document.createElement('div');
+    holder.className = 'cmp-role-holder';
+    holder.setAttribute('aria-hidden', 'true');
+    if (first) holder.style.width = first.closest('.cmp-role').clientWidth + 'px';
+    body.appendChild(holder);
+    let n = 0;
+    const move = () => {
+      holder.querySelectorAll('section.sd-sentence').forEach((sec) => {
+        const i = n++;
+        const sp = spanOf(i);
+        const slot = inRange(sp) ? slots.get(target(sp)) : null;
+        if (!slot) { sec.remove(); return; }
+        sec.dataset.vs = String(sp.st);
+        sec.dataset.ve = String(sp.en);
+        slot.appendChild(sec);
+      });
+      applyHighlights();
+    };
+    const mo = new MutationObserver(move);
+    mo.observe(holder, { childList: true, subtree: true });
+    await _renderRoleReadingView(holder, sd, S.tokens);
+    if (gen !== S.gen) { mo.disconnect(); return; }
+    move();
   }
 
   /* #666：「○○を読む」。選んだ1つを、箇所の範囲まるごと通して出す（節ごとに区切って並べない）。節番号は文の中に小さく置き、押すとその節を選ぶ。
@@ -2748,6 +2810,8 @@
     else if (e.target.name === 'cmp-mat') {
       const menu = e.target.closest('.cmp-tmenu');
       const on = [...menu.querySelectorAll('input[name="cmp-mat"]:checked')].map((x) => x.value).filter(validMat);
+      /* 語の役割を出せない章で選べなくしていても、選んであった状態は残す（出せる章へ移れば並ぶ） */
+      if (cfg.mats.includes(MAT_ROLE) && menu.querySelector(`input[name="cmp-mat"][value="${MAT_ROLE}"]:disabled`)) on.push(MAT_ROLE);
       if (!on.length) { e.target.checked = true; return; } /* 材料は最低1つ */
       setConfig({ mats: on }, { rerender: 'text' });
       refreshSettings();   /* 目安文・列並びの可否・取り込んだ訳の行を写し直す（メニューは開いたまま） */

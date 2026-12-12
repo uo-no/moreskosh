@@ -1707,8 +1707,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       const mg = await r.page.evaluate(() => ({ view: document.querySelector('.cmp-pane[data-unit="text"]').dataset.view, set: !!document.querySelector('.cmp-pane[data-view="mine"] .cmp-mine-set'), dict: !!document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card') }));
       await r.page.click('.cmp-pane[data-view="mine"] [data-mine="mgr-close"]'); await settle(r.page);
       const bk = await r.page.evaluate(() => ({ view: document.querySelector('.cmp-pane[data-unit="text"]').dataset.view || '', rows: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-mine-t').length }));
-      check('#603 本文の面のメニューの材料に取り込んだ訳名が並び、選ぶと本文の面に管理の入口が出る。入口から本文の面の中で管理を開き、「本文に戻る」で戻る',
-        !e0 && !!e1 && JSON.stringify(opt) === JSON.stringify(['greek', 'wo', 'tr:JA1955', 'tr:BUN', 'tr:WEB', 'tr:KARLXII1873', 'tr:RVR1909', 'mine:新改訳2017']) && mg.view === 'mine' && mg.set && mg.dict && bk.view === '' && bk.rows === 3 && !r.page.errors.length, JSON.stringify({ opt, mg, bk }) + r.page.errors.join('|'));
+      check('#603 本文の面のメニューの材料に取り込んだ訳名が並び（#666 追記：文の構造・語の役割も材料）、選ぶと本文の面に管理の入口が出る。入口から本文の面の中で管理を開き、「本文に戻る」で戻る',
+        !e0 && !!e1 && JSON.stringify(opt) === JSON.stringify(['greek', 'wo', 'da', 'role', 'tr:JA1955', 'tr:BUN', 'tr:WEB', 'tr:KARLXII1873', 'tr:RVR1909', 'mine:新改訳2017']) && mg.view === 'mine' && mg.set && mg.dict && bk.view === '' && bk.rows === 3 && !r.page.errors.length, JSON.stringify({ opt, mg, bk }) + r.page.errors.join('|'));
       /* 材料は最低1つ：最後の1つは外せない（管理を開くとメニューは閉じるので開き直す） */
       for (const v of ['greek', 'mine:新改訳2017']) await setMat(r.page, v, false).catch(() => {});
       await openTMenu(r.page);
@@ -1831,6 +1831,77 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const none = await page.evaluate(() => ({ mats: window.__compare.config.mats.join(), tr: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-tr').length, gk: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-gk').length }));
     check('#666 訳文のチェックをすべて外すと訳文は出ない（ギリシャ語だけが1節ずつ）', none.mats === 'greek' && none.tr === 0 && none.gk === 7, JSON.stringify(none));
     check('#666 二本立ての操作でエラーなし', !page.errors.length, page.errors.join('|'));
+    await ctx.close();
+  }
+  /* ───── #666 追記（本人の決定）：文の構造・語の役割も「1節ずつ比較して読む」の材料。1節ずつ訳文等と並び、語の選択が効く ───── */
+  {
+    const { ctx, page } = await open(PC, '/prep/mat/6-25-27');
+    await page.waitForFunction(() => window._rkAvail, null, { timeout: 20000 });
+    await setMat(page, 'da'); await setMat(page, 'role');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-role-row section.sd-sentence').length > 0, null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const sents = readJson('assets/data/sr/MAT/6.json');
+    const starts = (sents.sentences || []).map((x) => Number(String(x.ref).match(/:(\d+)/)[1]));
+    const want = starts.filter((st, i) => st <= 27 && (i + 1 < starts.length ? starts[i + 1] : Infinity) >= 25).length;
+    const toks = readJson('bible_data/nt/MAT/6.json').filter((t) => Number(t.verse) >= 25 && Number(t.verse) <= 27);
+    const r = await page.evaluate(() => {
+      const p = document.querySelector('.cmp-pane[data-unit="text"]');
+      return {
+        mats: window.__compare.config.mats.join(), om: window.__compare.orderedMats().join(),
+        rows: [...p.querySelectorAll('.cmp-verse')].map((sec) => {
+          const b = sec.querySelector('.cmp-verse-b');
+          const da = [...b.querySelectorAll('.cmp-da-row .wlv-chip[data-token-id]')].map((c) => c.dataset.tokenId);
+          return { v: Number(sec.dataset.v), order: [...b.children].map((c) => c.className.split(' ')[0]).join(','), da, role: b.querySelectorAll('.cmp-role-row section.sd-sentence').length, cont: (b.querySelector('.cmp-role-cont') || {}).textContent || '' };
+        }),
+        holder: p.querySelectorAll('.cmp-role-holder section.sd-sentence').length,
+      };
+    });
+    const byTid = new Map(toks.map((t) => [String(Number(t.tokenId)), Number(t.verse)]));
+    const daOk = r.rows.length === 3 && r.rows.every((x) => x.da.length > 0 && x.da.every((tid) => byTid.get(String(Number(tid))) === x.v));
+    const orderOk = r.rows.every((x) => /^cmp-gk,cmp-da-row,cmp-role-row,cmp-tr/.test(x.order));
+    const roleN = r.rows.reduce((a, x) => a + x.role, 0);
+    const roleOk = roleN === want && r.holder === 0 && r.rows.every((x) => x.role > 0 || /^\d+節の行の文に含まれます$/.test(x.cont));
+    check('#666 追記 比較のタブで文の構造・語の役割をチェックすると、1節ずつギリシャ語・訳文と並ぶ（ギリシャ語→文の構造→語の役割→訳文の順）', orderOk && /da,role/.test(r.om), JSON.stringify(r.rows.map((x) => x.order)));
+    check('#666 追記 文の構造の行は、その節の語だけ（節をまたぐ文はその節の部分）', daOk, JSON.stringify(r.rows.map((x) => [x.v, x.da.length])));
+    check('#666 追記 語の役割の行：文の図を始まる節の行に1回ずつ置き（複製しない）、文が始まらない節はどの行の文に含まれるかを1行で示す', roleOk, JSON.stringify({ want, roleN, rows: r.rows.map((x) => [x.v, x.role, x.cont]) }));
+    /* 語の選択：文の構造の行の語を押すと、その語が選ばれ語義が開く */
+    const tid = r.rows[1].da[2];
+    await page.click(`.cmp-pane[data-unit="text"] .cmp-verse[data-v="${r.rows[1].v}"] .cmp-da-row .wlv-chip[data-token-id="${tid}"]`); await settle(page);
+    const sel = await page.evaluate(() => { const S = window.__compare.state; const t = S.byVid.get(S.selVid); return { tid: t ? String(Number(t.tokenId)) : null, v: S.selVerse, open: !!document.querySelector('.cmp-card.is-open'), hl: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-sel').length }; });
+    check('#666 追記 文の構造の行の語を押すと、その語が選ばれ（本文の各行で強調）、語義が開く', sel.tid === String(Number(tid)) && sel.v === r.rows[1].v && sel.open && sel.hl >= 2, JSON.stringify(sel));
+    const sec = await page.$('.cmp-pane[data-unit="text"] .cmp-role-row section.sd-sentence');
+    await sec.click({ position: { x: 5, y: 5 } }); await settle(page);
+    const rv = await page.evaluate(() => ({ v: window.__compare.state.selVerse, vs: Number(document.querySelector('.cmp-pane[data-unit="text"] .cmp-role-row section.sd-sentence').dataset.vs) }));
+    check('#666 追記 語の役割の図を押すと、その文の節が選ばれる（範囲の前から続く文は範囲の先頭の節）', rv.v === Math.max(rv.vs, 25), JSON.stringify(rv));
+    check('#666 追記 比較のタブの文の構造・語の役割でエラーなし', !page.errors.length, page.errors.join('|'));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open(SP, '/prep/rom/1-1-7');
+    await page.waitForFunction(() => window._rkAvail, null, { timeout: 20000 });
+    await setMat(page, 'da');
+    const m = await page.evaluate(() => { const i = document.querySelector('.cmp-tmenu input[value="role"]'); return { roleOff: i.disabled, note: i.closest('label').textContent.trim() }; });
+    await setMat(page, 'tr:WEB', false);
+    await page.keyboard.press('Escape'); await settle(page);
+    const r = await page.evaluate(() => ({
+      mats: window.__compare.config.mats.join(),
+      da: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse')].map((s) => s.querySelectorAll('.cmp-da-row .wlv-chip').length),
+      role: document.querySelectorAll('.cmp-role-row').length,
+      sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+      wide: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-da-row')].filter((x) => x.scrollWidth > x.clientWidth + 1).length,
+    }));
+    check('#666 追記 モバイル：文の構造は1節ずつ並び、横にはみ出さない。語の役割はこの章（スマホでは未公開）では選べない旨をメニューに出す', m.roleOff && /この章ではまだ利用できません/.test(m.note) && r.da.length === 7 && r.da.every((n) => n > 0) && r.role === 0 && r.sw <= r.cw && r.wide === 0 && !page.errors.length, JSON.stringify({ m, r }) + page.errors.join('|'));
+    await ctx.close();
+  }
+  {
+    /* 語の役割を選んであった構成で、語の役割を出せない箇所（スマホ幅）でほかの材料を替えても、選んであった語の役割は消えない */
+    const CFG = JSON.stringify({ rv: 666, mats: ['greek', 'role', 'tr:JA1955'] });
+    const { ctx, page } = await open(SP, '/prep/rom/1-1-7', { storage: { compare_config_v1: CFG } });
+    await page.waitForFunction(() => window._rkAvail, null, { timeout: 20000 });
+    await setMat(page, 'tr:WEB');
+    const k = await page.evaluate(() => window.__compare.config.mats.join());
+    check('#666 追記 語の役割を出せない箇所でほかの材料を替えても、語の役割の選択は残る', /role/.test(k) && /tr:WEB/.test(k), k);
     await ctx.close();
   }
   /* ───── #666：語の選択・タブの切り替えで選択節と本文の位置を保つ（#664 の位置の保持と同じ控え） ───── */

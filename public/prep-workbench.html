@@ -192,6 +192,16 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-gk > .cmp-tr-tag + .jp-section, .cmp-gk > .cmp-tr-tag + .jp-section > .jp-text { display: inline; }
 .cmp-wo-row { margin-top: var(--space-xs); }
 .cmp-wo-row > .cmp-tr-tag { display: block; }
+/* #666 追記：比較タブの文の構造・語の役割の行。節番号は行の左の番号で示すので、図の中の番号は出さない（文の構造は節の部分だけ） */
+.cmp-da-row, .cmp-role-row { margin-top: var(--space-xs); }
+.cmp-da-row > .cmp-tr-tag, .cmp-role-row > .cmp-tr-tag { display: block; }
+.cmp-root .cmp-da-row .da-view { padding: 0; }
+.cmp-root .cmp-da-row .da-sentence { padding: 0; border-bottom: 0; }
+.cmp-root .cmp-da-row .da-sentence .da-ref { display: none; }
+.cmp-role-row .cmp-role { overflow-x: auto; max-width: 100%; }
+.cmp-role-row .role-svg text.vnum { display: none; }
+.cmp-role-row .cmp-role-cont { margin: 0; }
+.cmp-role-holder { height: 0; overflow: hidden; visibility: hidden; }
 .cmp-mine-entry, .cmp-mine-back { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); padding-bottom: var(--space-sm); margin-bottom: var(--space-sm); border-bottom: 1px solid var(--border-soft); }
 .cmp-mine-back .cmp-note { margin: 0; }
 .cmp-cols { display: grid; gap: 0 var(--space-md); align-items: start; }
