@@ -83,8 +83,8 @@ const SP = { width: 390, height: 844 };
     check('M3 右の面の見出しは中身の名前と節番号だけ（「1節」）', head === '1節', head);
     const tabs = await page.$$eval('.cmp-pane[data-insp="1"] .cmp-itab', (bs) => bs.map((x) => x.textContent.trim() + (x.classList.contains('on') ? '*' : '')).join('|'));
     check('M4 右の面のタブは［集めたもの｜語義｜分布］（#661：集めたものタブを固定）', tabs === '集めたもの|語義*|分布', tabs);
-    const segs = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-seg-b', (bs) => bs.map((x) => x.textContent.trim()).join('|'));
-    check('M4 左の読み方の名前（本文の違い）', segs === '本文|文の構造|語の役割|本文の違い', segs);
+    const segs = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-rtab', (bs) => bs.map((x) => x.textContent.trim()).join('|'));
+    check('M4 左のタブの名前（#666：［○○を読む｜1節ずつ比較して読む］。1つ目は選んでいるもの＝既定はギリシャ語）', segs === 'ギリシャ語を読む|1節ずつ比較して読む', segs);
     /* M2：アイコンのメニュー */
     await page.click('#cmp-bar [data-act="settings"]');
     await page.waitForTimeout(300);
@@ -112,18 +112,18 @@ const SP = { width: 390, height: 844 };
     await page.click('#cmp-bar [data-act="settings"]');
     await page.keyboard.press('Escape');
     check('M2 Esc でメニューが閉じる', await page.$eval('#cmp-settings', (e) => e.hidden));
-    /* M5：訳文のメニュー */
+    /* M5：比べるもののメニュー（#666：訳文の出し方の切り替えは外し、「全ての訳文を選ぶ」を置いた） */
     const tb = await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (x) => x.textContent.replace('▾', '').trim());
-    const visDens = await page.$$eval('.cmp-dens-b', (bs) => bs.filter((x) => x.offsetWidth).length);
-    check('M5 訳文のボタンは1つ（「訳文（全訳）」）。出し方の切り替えは常時は出さない', tb === '訳文（全訳）' && visDens === 0, JSON.stringify({ tb, visDens }));
+    const visDens = await page.$$eval('.cmp-dens-b, [data-dens]', (bs) => bs.length);
+    check('M5 比較のタブのボタンは1つ（「比べるもの（3）」）。訳文の出し方の切り替えは無い（#666）', tb === '比べるもの（3）' && visDens === 0, JSON.stringify({ tb, visDens }));
     await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b');
-    const tm = await page.evaluate(() => { const m = document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu'); return { open: !m.hidden, dens: m.querySelectorAll('.cmp-dens-b').length, mats: m.querySelectorAll('input[name="cmp-mat"]').length, mgr: m.querySelectorAll('[data-act="mine-mgr"]').length }; });
-    check('M5 訳文のメニューに出し方（3つ）・並べるもの・自分の訳文の取り込み', tm.open && tm.dens === 3 && tm.mats >= 6 && tm.mgr === 1, JSON.stringify(tm));
-    await page.click('.cmp-dens-b[data-dens="one"]'); await settle(page);
+    const tm = await page.evaluate(() => { const m = document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu'); return { open: !m.hidden, dens: m.querySelectorAll('.cmp-dens-b, [data-dens]').length, all: m.querySelectorAll('[data-act="mats-all-tr"]').length, mats: m.querySelectorAll('input[name="cmp-mat"]').length, mgr: m.querySelectorAll('[data-act="mine-mgr"]').length }; });
+    check('M5 比べるもののメニューに「全ての訳文を選ぶ」・比べるもの・自分の訳文の取り込み（出し方の切り替えなし）', tm.open && tm.dens === 0 && tm.all === 1 && tm.mats >= 6 && tm.mgr === 1, JSON.stringify(tm));
+    await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mats-all-tr"]'); await settle(page);
     const tb2 = await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (x) => x.textContent.replace('▾', '').trim());
     const trs = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr', (a) => a.length);
-    check('M5 出し方を替えるとボタンに今の出し方が出て、本文も替わる', tb2 === '訳文（1訳のみ）' && trs === 1, JSON.stringify({ tb2, trs }));
-    await page.click('.cmp-dens-b[data-dens="all"]'); await settle(page);
+    check('M5 「全ての訳文を選ぶ」でボタンの数と本文も替わる', tb2 === '比べるもの（6）' && trs === 5, JSON.stringify({ tb2, trs }));
+    for (const c of ['BUN', 'KARLXII1873', 'RVR1909']) { await page.uncheck(`.cmp-pane[data-unit="text"] .cmp-tmenu input[name="cmp-mat"][value="tr:${c}"]`); await settle(page); }
     await page.keyboard.press('Escape');
     /* M4：集めたものはバーから */
     await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);

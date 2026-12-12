@@ -78,7 +78,7 @@ const DISTS = { author: '著者', cooc: '共起', syntax: '構文', domains: '�
     await page.evaluate(() => window.__compare.setLayout('L2R1')); await settle(page);   /* #617 で配置ボタン（data-layout）は撤去済み。検証用の窓口で替える（#647 で修正） */
     await page.reload(); await settle(page);
     const L2 = await layoutOf(page);
-    check(`AC1 保存済みの${name}：標準に戻すのは初回だけ（配置を替えて開き直すとその配置）`, L2.panes.length === 3 && L2.panes.filter((p) => p.insp).length === 1 && L2.panes.filter((p) => !p.insp).every((p) => ['text', 'da', 'role', 'na28'].includes(p.unit)), JSON.stringify(L2.panes));
+    check(`AC1 保存済みの${name}：標準に戻すのは初回だけ（配置を替えて開き直すとその配置）`, L2.panes.length === 3 && L2.panes.filter((p) => p.insp).length === 1 && L2.panes.filter((p) => !p.insp).every((p) => ['read', 'text'].includes(p.unit)), JSON.stringify(L2.panes));
     await ctx.close();
   }
 
@@ -107,9 +107,13 @@ const DISTS = { author: '著者', cooc: '共起', syntax: '構文', domains: '�
       if (id === 'syntax') await shot(page, 'ac2-dist-syntax');
     }
     check('AC2 分布タブ・チップの切り替えで左の本文面は置き換わらない', await page.evaluate(() => document.querySelector('.cmp-pane[data-idx="0"]').__keep === 1));
-    /* 本文の読み方4種（左の面の segmented）も到達可能 */
-    const segs = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-seg-b', (bs) => bs.map((b) => b.dataset.seg).join());
-    check('AC4 本文の読み方（本文・文の構造・語の役割・本文の違い）が左の面から選べる', segs === 'text,da,role,na28', segs);
+    /* 本文の読み方（#666：左の面のタブ［○○を読む｜1節ずつ比較して読む］と、「○○を読む」のプルダウンで文の構造・語の役割）も到達可能。本文の違いは本文の下の注釈 */
+    const segs = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-rtab', (bs) => bs.map((b) => b.dataset.rtab).join());
+    await page.click('.cmp-pane[data-idx="0"] .cmp-rtab[data-rtab="read"]'); await settle(page);
+    const ropts = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-read-sel option', (os) => os.map((o) => o.value));
+    const note = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-na28-note', (xs) => xs.length);
+    await page.click('.cmp-pane[data-idx="0"] .cmp-rtab[data-rtab="text"]'); await settle(page);
+    check('AC4 本文の読み方（読む・比較のタブ、プルダウンに文の構造・語の役割、本文の違いは注釈）が左の面から選べる（#666）', segs === 'read,text' && ropts.includes('da') && ropts.includes('role') && note === 1, JSON.stringify({ segs, ropts, note }));
     /* 語を押すと語タブ以外のときも選択が分布に連動する（従来どおり） */
     await page.click(`${P} .cmp-ichip[data-idist="author"]`).catch(() => {}); await settle(page);
     await page.click(`${P} .cmp-itab[data-itab="dist"]`).catch(() => {});

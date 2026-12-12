@@ -122,13 +122,18 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-pane-h .cmp-unit { font-weight: normal; }
 /* 本文の面のメニュー（#603 追加仕様）：単位＋本文の材料 */
 .cmp-tmenu-b { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: transparent; border: 1px solid transparent; border-radius: var(--radius-s); padding: 2px var(--space-xs); min-height: 30px; cursor: pointer; }
-.cmp-seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-s); overflow: hidden; flex: 0 1 auto; min-width: 0; }
-.cmp-seg-b, .cmp-dens-b { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 0; border-right: 1px solid var(--border-soft); padding: 2px var(--space-xs); min-height: 28px; cursor: pointer; white-space: nowrap; }
-.cmp-seg-b:last-child, .cmp-dens-b:last-child { border-right: 0; }
-.cmp-seg-b.on, .cmp-dens-b.on { background: var(--accent); color: #fff; font-weight: var(--weight-semibold); }
-/* #647：「訳文」のメニューのボタンには今の出し方を添える。メニューの中の出し方の切り替え */
+/* #666：本文の面のタブ［○○を読む｜1節ずつ比較して読む］（インスペクタのタブと同じ形）と、その下の操作（読むものの選択／比べるもののメニュー）。
+   タブと操作は1行に置き、幅が足りなければ操作を次の行へ送る */
+.cmp-text-h { flex-wrap: wrap; row-gap: 2px; }
+.cmp-rtabs { display: inline-flex; gap: 2px; flex: 0 1 auto; min-width: 0; }
+.cmp-rtab { font: inherit; font-size: var(--text-caption); color: var(--text-sub); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 2px var(--space-sm); min-height: 30px; cursor: pointer; white-space: nowrap; }
+.cmp-rtab:hover { color: var(--text-main); }
+.cmp-rtab.on { color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: var(--weight-semibold); }
+.cmp-rctl { display: inline-flex; align-items: center; min-width: 0; flex: 0 1 auto; }
+.cmp-rctl .cmp-read-sel { max-width: 100%; }
+/* 「比べるもの」のメニューのボタンには、いくつ選んでいるかを添える */
 .cmp-tmenu-cur { color: var(--text-sub); }
-.cmp-tmenu .cmp-tm-dens { padding-bottom: var(--space-sm); border-bottom: 1px solid var(--border-soft); }
+.cmp-tmenu .cmp-mat-pre { margin: 0 0 var(--space-xs); }
 .cmp-insp-t { padding-right: var(--space-sm); }
 .cmp-tmenu-b:hover, .cmp-tmenu-b[aria-expanded="true"] { border-color: var(--border); background: var(--bg); }
 .cmp-tmenu { position: absolute; left: var(--space-xs); top: 100%; z-index: 20; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); width: min(320px, calc(100vw - 2 * var(--space-md))); max-height: 70vh; overflow: auto; font-size: var(--text-caption); }
@@ -155,7 +160,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-x.cmp-x-l:hover { color: var(--text-main); border-color: var(--accent); }
 .cmp-body { flex: 1; min-height: 0; overflow: auto; padding: var(--space-sm) var(--space-md) var(--space-xl); outline: none; }
 /* #660：1面表示の本文は、行が長くなりすぎないよう幅に上限（約 44 字分）を付けて中央に置く。2面以上・語の役割の図は変えない */
-.cmp-main[data-panes="1"] .cmp-pane[data-unit="text"] .cmp-body { padding-left: max(var(--space-md), calc((100% - 44em) / 2)); padding-right: max(var(--space-md), calc((100% - 44em) / 2)); }
+.cmp-main[data-panes="1"] .cmp-pane[data-unit="text"] .cmp-body, .cmp-main[data-panes="1"] .cmp-pane[data-unit="read"]:not([data-read="role"]):not([data-read="da"]) .cmp-body { padding-left: max(var(--space-md), calc((100% - 44em) / 2)); padding-right: max(var(--space-md), calc((100% - 44em) / 2)); }
 .cmp-gutter { background: var(--border); }
 .cmp-gutter.is-v { cursor: col-resize; }
 .cmp-gutter.is-h { cursor: row-resize; }
@@ -285,6 +290,20 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-na28-r dt { color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-na28-r dd { margin: 0; }
 .cmp-na28-n { margin: var(--space-xs) 0 0; }
+/* #666：本文の違いは本文の下の注釈（どちらのタブでも）。折りたためる（既定は開く） */
+.cmp-na28-note { margin-top: var(--space-lg); padding-top: var(--space-sm); border-top: 1px solid var(--border); font-size: var(--text-caption); }
+.cmp-na28-s { cursor: pointer; font-weight: var(--weight-semibold); color: var(--text-sub); padding: var(--space-xs) 0; }
+.cmp-na28-d[open] > .cmp-na28-s { margin-bottom: var(--space-sm); }
+.cmp-na28-none { margin: 0; color: var(--text-sub); }
+.cmp-na28-note .cmp-gk-l { font-family: var(--font-greek); font-size: var(--text-body); }
+/* #666：「○○を読む」は範囲を通して1つの流れで出す（節番号は文の中に小さく置く） */
+.cmp-run { margin: 0; }
+.cmp-run-gk { font-family: var(--font-greek); font-size: var(--cmp-gk, var(--text-body-lg)); line-height: 2; }
+.cmp-run-tr { font-family: var(--font-prose); font-size: var(--cmp-tr, var(--text-body)); line-height: 1.9; }
+.cmp-run-v { border-radius: var(--radius-s); }
+.cmp-run-tr .cmp-run-v.cmp-vsel { background: var(--highlight-light); }
+.cmp-vh.cmp-vh-in { display: inline; min-width: 0; padding: 0 2px; vertical-align: super; font-family: var(--font-ui); font-size: var(--text-caption); line-height: 1; text-align: left; }
+.cmp-run-wo .cmp-run-v { align-self: flex-start; }
 /* 著者プロファイル（#548）：語義ごとの著者別の用例数。横棒は語義内の最大件数を基準にした長さ。今の書の著者を強調 */
 .cmp-acards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
 .cmp-acard { border: 1px solid var(--border); border-left: 2px solid var(--rule); border-radius: var(--radius-s); background: var(--bg); padding-bottom: var(--space-xs); }
@@ -440,11 +459,11 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-root .sd-view { padding: var(--space-sm) 0 var(--space-xl); min-width: 0; overflow-x: auto; }
 /* #618：役割図は面の幅より広いことがある。右端で黙って切れないよう、横スクロールの帯を面の下端に常時表示する
    （図が縦に長いと図自身の帯は下の方にしか出ないため、スクロールは面の本体で受ける） */
-.cmp-pane[data-unit="role"] .cmp-body { overflow-x: scroll; overflow-y: auto; scrollbar-width: auto; scrollbar-color: var(--accent-mid) var(--bg-panel); }
-.cmp-pane[data-unit="role"] .cmp-body::-webkit-scrollbar { height: 12px; width: 12px; }
-.cmp-pane[data-unit="role"] .cmp-body::-webkit-scrollbar-track { background: var(--bg-panel); }
-.cmp-pane[data-unit="role"] .cmp-body::-webkit-scrollbar-thumb { background: var(--accent-mid); border-radius: 6px; border: 2px solid var(--bg-panel); }
-.cmp-pane[data-unit="role"] .cmp-role .sd-view { overflow-x: visible; width: max-content; min-width: 100%; }
+.cmp-pane[data-read="role"] .cmp-body { overflow-x: scroll; overflow-y: auto; scrollbar-width: auto; scrollbar-color: var(--accent-mid) var(--bg-panel); }
+.cmp-pane[data-read="role"] .cmp-body::-webkit-scrollbar { height: 12px; width: 12px; }
+.cmp-pane[data-read="role"] .cmp-body::-webkit-scrollbar-track { background: var(--bg-panel); }
+.cmp-pane[data-read="role"] .cmp-body::-webkit-scrollbar-thumb { background: var(--accent-mid); border-radius: 6px; border: 2px solid var(--bg-panel); }
+.cmp-pane[data-read="role"] .cmp-role .sd-view { overflow-x: visible; width: max-content; min-width: 100%; }
 .cmp-root .sd-empty { padding: var(--space-lg); color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-root .sd-sentence { margin-bottom: var(--space-xl); padding-left: var(--space-sm); }
 .cmp-root .sd-sentence-ref { font-size: var(--text-caption); color: var(--text-sub); font-weight: 400; margin-bottom: var(--space-xs); letter-spacing: 0.02em; }
