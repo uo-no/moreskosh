@@ -25,7 +25,8 @@
  *   - スクロール位置の強制同期はしない（辞書の該当カードへの移動だけ）
  *
  * 面はジャンルで組み立てない（#615）：標準は「左＝本文（固定）／右＝インスペクタ」。インスペクタはタブ［語｜分布｜集めたもの］、分布タブの中はチップ［著者｜共起｜構文｜意味領域］。
- * 本文ジャンルの面の読み方は segmented（#614）。本文は1つの単位で、ギリシャ語・語順・各訳・取り込んだ訳を「材料」として選ぶ（下の「表示単位と配置」）。
+ * 本文ジャンルの面はタブ［○○を読む｜1節ずつ比較して読む］（#666）。比較はギリシャ語・語順・各訳・取り込んだ訳を「材料」として選ぶ（下の「表示単位と配置」）。
+ * 本文の違いは、どちらのタブでも本文の下の注釈（#666）。
  * 構成（面の配置・各面の表示単位・本文の材料・絞り込み・文字サイズ・区切りの比率）は localStorage に自動保存し、次回復元する。
  * 枠1「集めたもの」（#589）：語カード（ポインタだけ）・自分のメモ・自分の訳文を箇所ごとにアカウントへ保存し、同じ箇所を開くと戻ってくる
  *   （下の「枠1『集めたもの』」。保存は account.js の Account.collected。本文は保存しない）。
@@ -45,11 +46,13 @@
      ギリシャ語・語順・各訳・取り込んだ訳は「材料」（cfg.mats）として設定パネルで選ぶ（1つなら単一表示、2つ以上なら節ごとに並列）。
      旧単位の greek・tr:<訳>・mine・wo は本文の材料に移った（保存済みの構成は loadConfig で text に読み替える）。 */
   const TR_BY_CODE = Object.fromEntries(CD.TRANSLATIONS.map((t) => [t.code, t]));
+  /* #666：本文の面は2つのタブ。read＝「○○を読む」（1つだけ選んで範囲を通して読む。cfg.read）、
+     text＝「1節ずつ比較して読む」（材料 cfg.mats を節ごとに並べる。#603 の本文の単位をそのまま使う）。
+     旧単位の da（文の構造）・role（語の役割）は「○○を読む」の選択肢に、na28（本文の違い）はどちらのタブでも本文の下の注釈に移った
+     （保存済みの構成は loadConfig の readFromLegacy で一度だけ読み替える） */
   const UNITS = [
-    { id: 'text', label: '本文' },
-    { id: 'da', label: '文の構造で読む' },
-    { id: 'role', label: '語の役割で読む' },
-    { id: 'na28', label: '本文の違い（SBLGNT／NA28）' },
+    { id: 'read', label: '読む' },
+    { id: 'text', label: '1節ずつ比較して読む' },
     { id: 'dict', label: '辞書（NTSJA）' },
     { id: 'author', label: '著者別の語義分布' },
     { id: 'cooc', label: '語別の共起分布' },
@@ -58,9 +61,9 @@
     { id: 'collected', label: '集めたもの' },
   ];
   const UNIT_LABEL = Object.fromEntries(UNITS.map((u) => [u.id, u.label]));
-  const SEG_LABEL = { text: '本文', da: '文の構造', role: '語の役割', na28: '本文の違い' };   /* #614：読み方の segmented control の短い名前（#647：底本の違い→本文の違い。言葉は候補で、本人の確認で決める） */
+  const TAB2_LABEL = '1節ずつ比較して読む';
   const GENRES = [
-    { id: 'text', label: '本文', units: ['text', 'da', 'role', 'na28'] },
+    { id: 'text', label: '本文', units: ['read', 'text'] },
     { id: 'dict', label: '辞書', units: ['dict'] },
     { id: 'dist', label: '分布', units: ['author', 'cooc', 'syntax', 'domains'] },
     { id: 'collected', label: '集めたもの', units: ['collected'] },
@@ -71,9 +74,8 @@
      分布タブの中のチップ［著者｜共起｜構文｜意味領域］（cfg.insp.dist）で決まる。インスペクタ以外の面は本文ジャンルの単位だけ
      （辞書・分布・集めたものを左の面に置くことはできない。意図した削減）。モバイルは下部ナビのまま（面の見出しはタブとチップ）。 */
   const INSP = 'insp';
-  const DENSITIES = [{ id: 'all', label: '全訳', short: '全訳' }, { id: 'one', label: '1訳のみ', short: '1訳のみ' }, { id: 'hide', label: '訳文を隠す', short: '隠す' }];
-  const TEXT_UNITS = GENRES[0].units;   /* text・da・role・na28 */
-  const TEXT_FILL = ['text', 'da', 'na28', 'role'];
+  const TEXT_UNITS = GENRES[0].units;   /* read・text */
+  const TEXT_FILL = ['text', 'read'];
   /* #661：PC の右の面のタブは、語の選択状態にかかわらず［集めたもの｜語義｜分布］の3つに固定する（#647 で外した「集めたもの」を戻す。
      語を選ぶと語義へ移る便利さはそのまま。集めたものへは1操作で戻れる）。箇所バーの「集めたもの（件数）」は同じタブを開くショートカット。
      モバイルは下部ナビに「集めたもの」があるので、面の見出しのタブは［語義｜分布］だけ（MOBILE_TABS）。
@@ -89,8 +91,17 @@
   const MAT_WO = 'wo';
   const isMineMat = (k) => typeof k === 'string' && k.startsWith('mine:') && k.length > 5;
   const isTrMat = (k) => typeof k === 'string' && k.startsWith('tr:') && CD.TR_CODES.includes(k.slice(3));
-  const validMat = (k) => k === MAT_GREEK || k === MAT_WO || isTrMat(k) || isMineMat(k);
+  /* #666 追記（本人の決定）：文の構造（da）・語の役割（role）も「1節ずつ比較して読む」の材料に入れる */
+  const MAT_DA = 'da';
+  const MAT_ROLE = 'role';
+  const validMat = (k) => k === MAT_GREEK || k === MAT_WO || k === MAT_DA || k === MAT_ROLE || isTrMat(k) || isMineMat(k);
   const MATS_SOFT_MAX = 5;   /* 並列はこの数までが見やすい目安（硬い上限は置かない） */
+  /* #666：「○○を読む」の選択肢。材料（ギリシャ語・語順・各訳・取り込んだ訳／自分の訳文）に、文の構造（da）・語の役割（role）を加えたもの */
+  const READ_DA = MAT_DA;
+  const READ_ROLE = MAT_ROLE;
+  const READ_NAMES = { greek: 'ギリシャ語', wo: '語順', da: '文の構造', role: '語の役割' };
+  const validRead = validMat;
+  const READ_VERSION = 666;   /* この版より前に保存された構成（面の単位×訳文の密度）は、一度だけ二本立ての形へ読み替える */
   /* 面の配置（PC）。areas は面の並び（a,b,c,d＝panes[0..3]） */
   const LAYOUTS = {
     '1': { label: '1面', cols: 1, rows: 1, areas: [['a']] },
@@ -112,6 +123,9 @@
   /* 各配置でインスペクタを置く面の番号（右側の面。1面はインスペクタなし＝本文だけ） */
   const INSP_SLOT = { '1': -1, '2h': 1, '3h': 2, 'L2R1': 1, 'R2L1': 1, '4': 1, '2c': -1 };
   const paneCount = (lid) => new Set(LAYOUTS[lid].areas.flat()).size;
+  /* #666：本文の面の単位は2つ（読む・比較）だけなので、本文の面が3つ要る配置（田型。プリセットには出していない旧配置）は、
+     面を閉じたときと同じ形（左が上下2段＋右1面）で開く */
+  const fitLayout = (lid) => (LAYOUTS[lid] && paneCount(lid) - (INSP_SLOT[lid] >= 0 ? 1 : 0) > TEXT_UNITS.length ? 'L2R1' : lid);
   /* #646：モバイルの下部ナビ（app/prep/prep-nav.js の4項目：ホーム／本文／語／集めたもの）。ホームはダッシュボードへのリンク。
      ほかの3項目は、押すとその項目の単位を1面だけで出す（画面は分割しない）。分布は「語」の面の見出しのタブ［語｜分布］で選ぶ */
   const MOBILE_NAV = { text: TEXT_UNITS, word: ['dict', ...DIST_UNITS], collected: ['collected'] };
@@ -123,8 +137,9 @@
     insp: { tab: 'dict', dist: 'author' },   /* #615：インスペクタのタブと、分布タブのチップ */
     uiv: UI_VERSION,
     sizes: {},                /* #647：分割の初期値は同じ幅（50:50）。区切りをドラッグした比率だけを配置ごとに保存する */
-    mats: ['greek', 'tr:JA1955', 'tr:WEB'],   /* 本文の材料（#603） */
-    density: 'all',           /* #618：訳文の密度（all＝全訳／one＝1訳のみ／hide＝訳文を隠す）。「訳文を選ぶ」の選択（mats）とは独立 */
+    mats: ['greek', 'tr:JA1955', 'tr:WEB'],   /* 「1節ずつ比較して読む」の材料（#603） */
+    read: 'greek',            /* #666：「○○を読む」で選んでいるもの（validRead） */
+    rv: READ_VERSION,
     textLayout: 'stack',      /* stack＝段組（節ごとに材料の行を縦に）／ columns＝列並び（ギリシャ語と各訳を横の列に。材料がギリシャ語と訳だけのとき） */
     dictFilter: 'all',        /* all＝全トークン／ assigned＝割り当て済みの語だけ */
     font: 1,                  /* 本文系の面の文字サイズ（0/1/2） */
@@ -141,8 +156,21 @@
     out.m = Object.assign({}, DEFAULT_CONFIG.m, c.m || {});
     out.sizes = Object.assign({}, DEFAULT_CONFIG.sizes, c.sizes || {});
     if (!LAYOUTS[out.layout]) out.layout = DEFAULT_CONFIG.layout;
+    const fitted = fitLayout(out.layout);
+    if (fitted !== out.layout) out.layout = fitted;
     out.mats = migrated ? matsFromLegacy(c) : c.mats.filter((k, i, a) => validMat(k) && a.indexOf(k) === i);
     if (!out.mats.length) out.mats = DEFAULT_CONFIG.mats.slice();
+    /* #666：二本立てより前の構成（面の単位 text・da・role・na28 × 訳文の密度）は、一度だけ「○○を読む」／「1節ずつ比較して読む」へ読み替える */
+    const readMig = c.rv !== READ_VERSION;
+    if (readMig) {
+      const r = migrateRead(c, out.mats);
+      out.panes = r.panes; out.read = r.read;
+      out.m.lane = r.lane;
+      if (TEXT_UNITS.includes(r.lane)) out.m.text = r.lane;
+      out.rv = READ_VERSION;
+    }
+    delete out.density;
+    if (!validRead(out.read)) out.read = DEFAULT_CONFIG.read;
     /* 旧単位（greek・tr:<訳>・mine・wo）の面は本文（text）に読み替える。重なりは normalizePanes（TEXT_FILL）で解く */
     out.panes = normalizePanes((Array.isArray(out.panes) ? out.panes : []).map(legacyUnit), out.layout);
     out.insp = normalizeInsp(c.insp);
@@ -159,7 +187,6 @@
     out.m.lower = legacyUnit(out.m.lower);
     if (![0, 1, 2].includes(out.font)) out.font = 1;
     if (!['stack', 'columns'].includes(out.textLayout)) out.textLayout = 'stack';
-    if (!DENSITIES.some((d) => d.id === out.density)) out.density = 'all';
     if (!['all', 'assigned'].includes(out.dictFilter)) out.dictFilter = 'all';
     /* #647：#646 までの既定値（横2分割の 0.55:0.45）は構成と一緒に保存されていたため、ドラッグした値と区別できない形で残っている。
        ちょうどこの値のものは旧既定値とみなして捨て、同じ幅で開く（ドラッグで決めた比率はこの値にまずならないので、そのまま使う） */
@@ -168,7 +195,7 @@
     if (oldDefault) { out.sizes = Object.assign({}, out.sizes); delete out.sizes['2h']; }
     syncLegacy(out);
     /* 移行は一度だけ：読み替えた構成を端末へ書き戻す（アカウントへの送信はしない。次に構成を変えたときに上がる） */
-    if (migrated || resetLayout || oldDefault) { try { localStorage.setItem(STORE_KEY, JSON.stringify(out)); } catch (_) { /* 静寂 */ } }
+    if (migrated || resetLayout || oldDefault || readMig) { try { localStorage.setItem(STORE_KEY, JSON.stringify(out)); } catch (_) { /* 静寂 */ } }
     return out;
   }
   function normalizeInsp(x) {
@@ -186,6 +213,42 @@
   function legacyUnit(u) {
     if (typeof u !== 'string') return u;
     return (u === 'greek' || u === 'mine' || u === 'wo' || u.startsWith('tr:')) ? 'text' : u;
+  }
+  /* #666：旧い本文の面1つ（単位 u・密度 density）を、二本立てのどちらのタブ（と「○○を読む」の選択）にするか。
+       文の構造／語の役割 → 「○○を読む」でそれ。本文の違い → 「○○を読む」でギリシャ語（違いは注釈として常に出る）。
+       本文 × 訳文を隠す → ギリシャ語。本文 × 1訳のみ → その訳（旧画面と同じく、材料のうち先頭の訳）。本文 × 全訳 → 比較（材料はそのまま）。
+     本文ジャンルでない単位（辞書・分布など）は null */
+  function readFromLegacy(u, density, mats) {
+    const x = legacyUnit(u);
+    if (x === 'da' || x === 'role') return { unit: 'read', read: x };
+    if (x === 'na28') return { unit: 'read', read: MAT_GREEK };
+    if (x === 'read' || x === 'text') {
+      if (x === 'read') return { unit: 'read', read: null };
+      if (density === 'hide') return { unit: 'read', read: MAT_GREEK };
+      if (density === 'one') {
+        const first = CD.TRANSLATIONS.map((t) => 'tr:' + t.code).find((k) => mats.includes(k)) || mats.find(isMineMat);
+        return { unit: 'read', read: first || MAT_GREEK };
+      }
+      return { unit: 'text' };
+    }
+    return null;
+  }
+  /* #666：保存済みの構成（c）の面の並び・モバイルの面を読み替える。「○○を読む」の選択は1つなので、PC の面で先に決まったものを優先し、
+     2つ目以降の「読む」面は比較の面にする（同じ単位は2面に置かない）。材料（mats）・取り込んだ訳は変えない */
+  function migrateRead(c, mats) {
+    const density = typeof c.density === 'string' ? c.density : 'all';
+    let read = validRead(c.read) ? c.read : null;
+    const panes = (Array.isArray(c.panes) ? c.panes : DEFAULT_CONFIG.panes).map((p) => {
+      const r = readFromLegacy(p, density, mats);
+      if (!r) return p;
+      if (r.unit === 'read') { if (read && r.read && read !== r.read) return 'text'; if (r.read) read = r.read; }
+      return r.unit;
+    });
+    const m = c.m && typeof c.m === 'object' ? c.m : {};
+    const rl = readFromLegacy(typeof m.lane === 'string' ? m.lane : 'text', density, mats);
+    if (rl && rl.unit === 'read' && rl.read && !read) read = rl.read;
+    const lane = rl ? rl.unit : m.lane;
+    return { panes, read: read || DEFAULT_CONFIG.read, lane };
   }
   /* 旧構成（mats が無い）から材料を作る（#603 仕様3）：
      text＝ギリシャ語＋trs の訳、greek＝ギリシャ語、tr:<訳>＝その訳、wo＝語順、mine＝比較セットの訳名すべて（無ければ取り込み済みの訳名）。
@@ -291,7 +354,8 @@
     gen: 0,               /* 描画世代（古い非同期の描画を捨てる） */
     ot: false,            /* #595：旧約の箇所（自分の訳文のレーンだけ） */
     revealVid: null,      /* #616：語を押した直後（語タブで該当行を出して点滅させる対象） */
-    mineMgr: false,       /* #603：本文の面で「取り込んだ訳の管理」を開いている（この画面を開いている間だけ） */
+    mineMgr: false,       /* #603：本文の面で「取り込んだ訳の管理」を開いている（この画面を開いている間だけ。#666：先頭の本文の面＝mgrUnit に出す） */
+    na28Closed: false,    /* #666：本文の下の「本文の違い」の注釈を閉じた（この画面を開いている間だけ。既定は開く） */
     anchors: null,        /* #664：レイアウトを組み直す前に控えた本文の位置（{ gen, map: { 単位 → 位置 } }）。描き終えた面から当てて消す */
   };
 
@@ -356,10 +420,23 @@
   window._roleReadingAvailableFor = rkAvailable;
   const roleAvailableHere = () => !!S.ref && rkAvailable(S.ref.book, S.ref.ch);
   function unitAvailable(id) {
-    if (!UNIT_LABEL[id]) return false;   /* 削除済みの単位（旧構成の使徒教父など）は無いものとして扱う */
-    if (id === 'role') return roleAvailableHere();
-    return true;
+    return !!UNIT_LABEL[id];   /* 削除済みの単位（旧構成の使徒教父など）は無いものとして扱う */
   }
+  /* #666：「○○を読む」でいま出すもの。語の役割は公開可の箇所だけ、取り込んだ訳はこの章に取り込んだものだけ。
+     出せないときはギリシャ語を出す（保存した選択 cfg.read は変えない。出せる箇所へ移れば戻る） */
+  function readNow() {
+    const k = cfg.read;
+    if (k === READ_ROLE && !roleAvailableHere()) return MAT_GREEK;
+    if (isMineMat(k) && !mineChapterLabels().includes(k.slice(5))) return MAT_GREEK;
+    return validRead(k) ? k : MAT_GREEK;
+  }
+  function readName(k) {
+    if (READ_NAMES[k]) return READ_NAMES[k];
+    if (isTrMat(k)) return TR_BY_CODE[k.slice(3)].short;
+    if (isMineMat(k)) return k.slice(5);
+    return READ_NAMES.greek;
+  }
+  const readTabLabel = () => `${readName(readNow())}を読む`;
 
   /* ───────── DOM ───────── */
   const $ = (sel, el) => (el || document).querySelector(sel);
@@ -444,7 +521,7 @@
     for (const e of ch.entries) if (!r.includes(e.label)) r.push(e.label);
     return r;
   }
-  /* 選ばれた材料を固定の順に並べる：ギリシャ語、語順、各訳（TRANSLATIONS の順）、取り込んだ訳（比較セットの順）。
+  /* 選ばれた材料を固定の順に並べる：ギリシャ語、語順、文の構造、語の役割、各訳（TRANSLATIONS の順）、取り込んだ訳（比較セットの順）。
      取り込んだ訳は章ごとの保存なので、この章に取り込んでいない訳名は並べない（全節「（未入力）」の行を出さない）。
      ただし、それで材料が1つも残らないときだけは、選んだ順で並べる（白い面にしない） */
   function orderedMats() {
@@ -452,6 +529,8 @@
     const out = [];
     if (sel.has(MAT_GREEK)) out.push(MAT_GREEK);
     if (sel.has(MAT_WO)) out.push(MAT_WO);
+    if (sel.has(MAT_DA)) out.push(MAT_DA);
+    if (sel.has(MAT_ROLE) && roleAvailableHere()) out.push(MAT_ROLE);   /* 語の役割は公開可の箇所だけ（選択は残す） */
     for (const t of CD.TRANSLATIONS) if (sel.has('tr:' + t.code)) out.push('tr:' + t.code);
     const mineSel = cfg.mats.filter(isMineMat);
     if (mineSel.length) {
@@ -460,23 +539,22 @@
     }
     return out;
   }
-  /* #618：訳文の密度を材料に適用する（設定 cfg.mats は変えない）。one＝選択中の先頭の訳（orderedMats の順で最初の訳・取り込んだ訳）だけ、
-     hide＝訳をすべて隠す。ギリシャ語・語順は残す。残るものが無いときはギリシャ語を出す */
-  function densityMats(mats) {
-    const isTr = (k) => isTrMat(k) || isMineMat(k);
-    let out = mats;
-    if (cfg.density === 'one') { const first = mats.find(isTr); out = mats.filter((k) => !isTr(k) || k === first); }
-    else if (cfg.density === 'hide') out = mats.filter((k) => !isTr(k));
-    return out.length ? out : [MAT_GREEK];
-  }
-  /* #647：訳文の操作（出し方＝全訳／1訳のみ／隠す、並べる訳文を選ぶ、自分の訳文の取り込み）は「訳文」のメニュー1か所にまとめる。
-     ボタンには今の出し方を添える */
+  /* #666：「1節ずつ比較して読む」の材料メニューのボタン。今いくつ選んでいるかを添える（旧「訳文（全訳）▾」の置き換え） */
   function tmenuLabelHtml() {
-    const d = DENSITIES.find((x) => x.id === cfg.density) || DENSITIES[0];
-    return `訳文<span class="cmp-tmenu-cur">（${esc(d.short)}）</span><span aria-hidden="true"> ▾</span>`;
+    return `比べるもの<span class="cmp-tmenu-cur">（${orderedMats().length || cfg.mats.length}）</span><span aria-hidden="true"> ▾</span>`;
   }
-  function densityHtml() {
-    return `<div class="cmp-seg cmp-dens" role="group" aria-label="訳文の密度">${DENSITIES.map((d) => `<button type="button" class="cmp-dens-b${d.id === cfg.density ? ' on' : ''}" data-dens="${d.id}" aria-pressed="${d.id === cfg.density}">${esc(d.label)}</button>`).join('')}</div>`;
+  /* #666：「○○を読む」の選択（1つだけ）。選択肢：ギリシャ語／語順／文の構造／語の役割（公開可の箇所だけ）／各翻訳／この章に取り込んだ訳（自分の訳文）。
+     取り込み・管理（どの訳を使えるか・取り込み・削除）への入口も同じプルダウンの末尾に置く（選ぶと管理の画面を開く） */
+  const READ_MGR = '__mgr';
+  function readSelectHtml() {
+    const cur = readNow();
+    const opt = (k, label) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(label)}</option>`;
+    const gk = [MAT_GREEK, MAT_WO, READ_DA].concat(roleAvailableHere() ? [READ_ROLE] : []).map((k) => opt(k, READ_NAMES[k])).join('');
+    const trs = CD.TRANSLATIONS.map((t) => opt('tr:' + t.code, t.label)).join('');
+    const mine = mineChapterLabels().map((l) => opt('mine:' + l, l)).join('');
+    return `<select class="cmp-read-sel" aria-label="読むもの（1つ選ぶ）">`
+      + `<optgroup label="原文">${gk}</optgroup><optgroup label="翻訳">${trs}</optgroup>`
+      + `<optgroup label="自分の訳文・取り込んだ訳">${mine}<option value="${READ_MGR}">自分の訳文を取り込む・管理する…</option></optgroup></select>`;
   }
   /* 列並びは、材料がギリシャ語と訳だけのときだけ */
   const columnsAllowed = (mats) => mats.every((k) => k === MAT_GREEK || isTrMat(k));
@@ -488,7 +566,7 @@
     cfg = Object.assign({}, cfg, { mats: cfg.mats.concat(add) });
     saveConfig();
   }
-  /* 本文の面のメニュー（#603 追加仕様）：上段＝本文ジャンルの単位、下段＝本文の材料（単位が本文のときだけ） */
+  /* 「1節ずつ比較して読む」の材料メニュー（#603 追加仕様、#666 で密度の切り替えを外し「全ての訳文を選ぶ」を置いた） */
   function textMenuHtml(unit, idx) {
     if (unit !== 'text') return '';
     const sel = new Set(cfg.mats);
@@ -496,16 +574,18 @@
     const box = (k, label, note, off) => `<label${off ? ' class="is-off"' : ''}><input type="checkbox" name="cmp-mat" value="${esc(k)}"${!off && sel.has(k) ? ' checked' : ''}${off ? ' disabled' : ''}> ${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</label>`;
     const here = mineChapterLabels();
     const away = cfg.mats.filter(isMineMat).map((k) => k.slice(5)).filter((l) => !here.includes(l));
+    const roleOff = !!window._rkAvail && !roleAvailableHere();   /* 公開可否を読み込む前は選べるものとして出す */
     return `
-      <fieldset class="cmp-tm-dens"><legend>訳文の出し方</legend>${densityHtml()}</fieldset>
-      <fieldset class="cmp-mats"><legend>並べるもの（選んだものを節ごとに並べる）</legend>
-        ${box(MAT_GREEK, 'ギリシャ語')}${box(MAT_WO, '語順')}
-        <p class="cmp-mat-g">訳</p>
+      <fieldset class="cmp-mats"><legend>比べるもの（選んだものを1節ずつ並べる）</legend>
+        <p class="cmp-mat-pre"><button type="button" class="cmp-btn" data-act="mats-all-tr">全ての訳文を選ぶ</button></p>
+        ${box(MAT_GREEK, 'ギリシャ語')}${box(MAT_WO, '語順')}${box(MAT_DA, '文の構造')}${roleOff ? box(MAT_ROLE, '語の役割', '（この章ではまだ利用できません）', true) : box(MAT_ROLE, '語の役割')}
+        <p class="cmp-mat-g">訳文</p>
         ${CD.TRANSLATIONS.map((t) => box('tr:' + t.code, t.label)).join('')}
-        <p class="cmp-mat-g">取り込んだ訳</p>
+        <p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>
         ${here.map((l) => box('mine:' + l, l)).join('')}${away.map((l) => box('mine:' + l, l, '（この章には未取り込みのため選べません）', true)).join('')}
         ${here.length || away.length ? '' : '<p class="cmp-note">この章に取り込んだ訳はまだありません。</p>'}
         <p class="cmp-mat-act"><button type="button" class="cmp-btn" data-act="mine-mgr">自分の訳文を取り込む・管理する</button></p>
+        <p class="cmp-note">訳文のチェックをすべて外すと、訳文は出ません。</p>
         ${cfg.mats.length > MATS_SOFT_MAX ? `<p class="cmp-note cmp-mat-many" role="status">並列は${MATS_SOFT_MAX}件までが見やすい目安です</p>` : ''}
       </fieldset>`;
   }
@@ -514,6 +594,10 @@
       const pane = m.closest('.cmp-pane');
       m.innerHTML = textMenuHtml(pane.dataset.unit, pane.dataset.idx);
     });
+    document.querySelectorAll('.cmp-pane .cmp-tmenu-b').forEach((b) => { b.innerHTML = tmenuLabelHtml(); });
+    /* 取り込んだ訳が増減したら「○○を読む」の選択肢とタブの名前も写し直す */
+    document.querySelectorAll('.cmp-pane .cmp-read-sel').forEach((x) => { x.outerHTML = readSelectHtml(); });
+    document.querySelectorAll('.cmp-pane .cmp-rtab[data-rtab="read"]').forEach((b) => { b.textContent = readTabLabel(); });
   }
   function closeTextMenus(except) {
     document.querySelectorAll('.cmp-pane .cmp-tmenu').forEach((m) => {
@@ -531,7 +615,7 @@
       <fieldset><legend>本文の並べ方</legend>
         <label><input type="radio" name="cmp-tl" value="stack"${tl === 'stack' ? ' checked' : ''}> 段組（節ごとに材料の行を積む）</label>
         <label><input type="radio" name="cmp-tl" value="columns"${tl === 'columns' ? ' checked' : ''}${colsOk ? '' : ' disabled'}> 列並び（ギリシャ語と各訳を横の列に）</label>
-        ${colsOk ? '' : '<p class="cmp-note cmp-tl-note">語順・取り込んだ訳を含むときは段組で並べます（列並びは材料がギリシャ語と訳だけのとき）。</p>'}
+        ${colsOk ? '' : '<p class="cmp-note cmp-tl-note">語順・文の構造・語の役割・取り込んだ訳を含むときは段組で並べます（列並びは材料がギリシャ語と訳だけのとき）。</p>'}
       </fieldset>
       <fieldset><legend>本文の文字サイズ</legend>
         ${['小', '中', '大'].map((l, i) => `<label><input type="radio" name="cmp-fs" value="${i}"${cfg.font === i ? ' checked' : ''}> ${l}</label>`).join('')}
@@ -628,13 +712,14 @@
     const g = genreOf(unit);
     const isInsp = idx === inspIdx();
     if (isInsp) pane.dataset.insp = '1';
-    const inG = g.units.filter(unitAvailable);
-    /* #614：本文ジャンルの面は、読み方を segmented control（現在値が常に押下状態）にし、第2ボタンは「訳文を選ぶ」（本文の単位のときだけ） */
-    const seg = g.id === 'text'
-      ? `<div class="cmp-seg" role="group" aria-label="本文の読み方">${inG.map((u) => `<button type="button" class="cmp-seg-b${u === unit ? ' on' : ''}" data-seg="${u}" aria-pressed="${u === unit}">${esc(SEG_LABEL[u] || UNIT_LABEL[u])}</button>`).join('')}</div>` : '';
-    /* 本文ジャンルの面は、単位の select の代わりにメニュー（単位＋本文の材料）を出す（#603 追加仕様） */
+    /* #666：本文ジャンルの面は、タブ［○○を読む｜1節ずつ比較して読む］（1つ目の名前は選んでいるものに追随する）。
+       「読む」のタブではプルダウンで1つだけ選び、「比較」のタブでは「比べるもの」のメニュー（複数選択のチェック）で材料を選ぶ */
+    const rtab = (u, label) => `<button type="button" role="tab" class="cmp-rtab${u === unit ? ' on' : ''}" data-rtab="${u}" aria-selected="${u === unit}">${esc(label)}</button>`;
+    const tabs = g.id === 'text'
+      ? `<div class="cmp-rtabs" role="tablist" aria-label="本文の読み方">${rtab('read', readTabLabel())}${rtab('text', TAB2_LABEL)}</div>` : '';
     const unitSel = g.id === 'text'
-      ? `${seg}${unit === 'text' ? `<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="訳文の出し方・並べる訳文・自分の訳文の取り込み">${tmenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="訳文" hidden>${textMenuHtml(unit, idx)}</div>` : ''}`
+      ? `${tabs}<div class="cmp-rctl">${unit === 'read' ? readSelectHtml()
+        : `<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="比べる読み方・訳文を選ぶ（複数）・自分の訳文の取り込み">${tmenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="比べるもの" hidden>${textMenuHtml(unit, idx)}</div>`}</div>`
       : inspHeadHtml(unit);
     const mob = isMobile();
     /* 左の先頭の本文面は固定（閉じない）。インスペクタを閉じると本文だけの1面になる */
@@ -651,7 +736,7 @@
       : `${unitSel}${close}${addPaneHtml(idx)}`;
     /* #616：辞書の面は、開いている語の見出しの帯（スクロールしない）を本文の上に置く */
     const wsel = unit === 'dict' && !S.ot ? '<div class="cmp-wsel" role="status" aria-label="開いている語" hidden></div>' : '';
-    pane.innerHTML = `<header class="cmp-pane-h${g.id === 'text' ? '' : ' cmp-insp-h'}">${head}</header>${wsel}<div class="cmp-body" tabindex="-1"></div>`;
+    pane.innerHTML = `<header class="cmp-pane-h${g.id === 'text' && !S.ot ? ' cmp-text-h' : g.id === 'text' ? '' : ' cmp-insp-h'}">${head}</header>${wsel}<div class="cmp-body" tabindex="-1"></div>`;
     const body = $('.cmp-body', pane);
     renderUnit(unit, body, gen);
     return pane;
@@ -725,10 +810,10 @@
        ・選択中の節は、当てた後も面の中に収まるようにする。
        ・節の印の無い面（読み込み中など）は scrollTop をそのまま控える。
      控えは描画世代（S.gen）つきで、その世代の描画にだけ使う（古い控えを後で当てない） */
-  const ANCHOR_UNITS = ['text', 'da', 'role', 'na28', 'mine'];
+  const ANCHOR_UNITS = ['read', 'text', 'mine'];
   function verseEls(body) {
     const out = [];
-    body.querySelectorAll('.cmp-verse[data-v], .cmp-cols .cmp-vh[data-v], .cmp-na28-i[data-v], .cmp-role section.sd-sentence[data-vs]:not([hidden])').forEach((el) => {
+    body.querySelectorAll('.cmp-verse[data-v], .cmp-cols .cmp-vh[data-v], .cmp-run-v[data-v], .cmp-role section.sd-sentence[data-vs]:not([hidden])').forEach((el) => {
       const from = Number(el.dataset.v || el.dataset.vs);
       if (!Number.isFinite(from)) return;
       const to = el.dataset.ve != null ? Number(el.dataset.ve) : from;
@@ -826,20 +911,23 @@
     body.innerHTML = '<p class="cmp-loading">読み込み中…</p>';
     /* 取り込んだ訳の管理（旧「自分の訳文」の画面）は、本文の面の中で開く（data-view="mine"）。旧約の箇所の面（unit＝mine）も同じ画面 */
     const pane = body.closest('.cmp-pane');
-    const inMine = unit === 'mine' || (unit === 'text' && S.mineMgr);
+    const inMine = unit === 'mine' || (S.mineMgr && unit === mgrUnit());
     if (pane) { if (inMine) pane.dataset.view = 'mine'; else delete pane.dataset.view; }
+    /* #666：「○○を読む」でいま出しているもの（語の役割の横スクロールの帯など、見た目の切り替えに使う） */
+    if (pane) { if (unit === 'read' && !inMine) pane.dataset.read = readNow(); else delete pane.dataset.read; }
+    body.classList.remove('cmp-textlike');
     try {
       if (inMine) renderMine(body);
       else if (unit === 'text') await renderText(body, gen);
+      else if (unit === 'read') await renderRead(body, gen);
       else if (unit === 'dict') await renderDict(body, gen);
       else if (unit === 'author') await renderAuthor(body, gen);
       else if (unit === 'cooc') await renderCooc(body, gen);
       else if (unit === 'syntax') await renderSyntax(body, gen);
       else if (unit === 'domains') await renderDomains(body, gen);
-      else if (unit === 'da') await renderDA(body, gen);
-      else if (unit === 'role') await renderRole(body, gen);
-      else if (unit === 'na28') await renderNa28(body, gen);
       else if (unit === 'collected') await renderCollected(body, gen);
+      /* #666：本文の違いは、どちらのタブでも本文の下に注釈として出す（取り込みの管理を開いている面には出さない） */
+      if (TEXT_UNITS.includes(unit) && !inMine && gen === S.gen) await appendNa28(body, gen);
     } catch (e) {
       if (gen === S.gen) body.innerHTML = failHtml('この面を表示できませんでした。');
       console.error(e);
@@ -867,9 +955,13 @@
      列並び（textLayout＝columns）は、材料がギリシャ語と訳だけのとき（PC）だけ。
      語順の行は語順チップ（WordOrderRenderer._wlvChipsHTML）を節ごとに、取り込んだ訳の行は旧「自分の訳文」の節セル（mineCellHtml）をそのまま使う */
   async function renderText(body, gen) {
-    const mats = densityMats(orderedMats());
+    if (cfg.mats.includes(MAT_ROLE)) await window._rkAvailPromise;
+    if (gen !== S.gen) return;
+    const om = orderedMats();
+    const mats = om.length ? om : [MAT_GREEK];
     const codes = mats.filter(isTrMat).map((k) => k.slice(3));
-    const trs = await Promise.all(codes.map((c) => getJson(trUrl(c, S.ref.book, S.ref.ch))));
+    const needSd = mats.includes(MAT_DA) || mats.includes(MAT_ROLE);
+    const [trs, sd] = await Promise.all([Promise.all(codes.map((c) => getJson(trUrl(c, S.ref.book, S.ref.ch)))), needSd ? _loadSrChapter(S.ref.book, S.ref.ch) : null]);
     if (gen !== S.gen) return;
     const trAt = Object.fromEntries(codes.map((c, i) => [c, i]));
     const trText = (i, v) => { const d = trs[i]; const t = d && d.verses ? d.verses[String(v)] : null; return t == null ? null : String(t); };
@@ -903,12 +995,110 @@
       for (const k of mats) {
         if (k === MAT_GREEK) h += `<div class="cmp-gk" data-v="${v}">${tag('SBLGNT')}${greekHtml(v)}</div>`;
         else if (k === MAT_WO) h += `<div class="cmp-wo-row" data-v="${v}">${tag('語順')}${woHtml(v)}</div>`;
+        else if (k === MAT_DA) h += `<div class="cmp-da-row" data-v="${v}">${tag('文の構造')}${sd ? '<div class="cmp-da"></div>' : '<span class="cmp-missing">（この章の構文データがありません）</span>'}</div>`;
+        else if (k === MAT_ROLE) h += `<div class="cmp-role-row" data-v="${v}">${tag('語の役割')}${sd ? '<div class="cmp-role"><div class="sd-view role-reading-view"></div></div>' : '<span class="cmp-missing">（この章の構文データがありません）</span>'}</div>`;
         else if (isTrMat(k)) { const c = k.slice(3); h += `<div class="cmp-tr" data-v="${v}" data-code="${c}">${tag(TR_BY_CODE[c].short)}${trCell(trAt[c], v)}</div>`; }
         else { const l = k.slice(5); h += `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(l)}">${tag(l)}${mineCellHtml(ents[l], v)}</div>`; }
       }
       if (mineLabs.length) h += mineMemoRows(v);
       h += '</div></section>';
     }
+    body.innerHTML = h;
+    if (!sd) return;
+    /* 文の構造：リーダーの renderDAReadingView にその節のトークンだけを渡す（節をまたぐ文は、その節の部分だけが出る） */
+    if (mats.includes(MAT_DA)) body.querySelectorAll('.cmp-da-row[data-v] .cmp-da').forEach((box) => renderDAReadingView(box, sd, versesTokens(Number(box.parentElement.dataset.v))));
+    if (mats.includes(MAT_ROLE)) await roleRows(body, sd, gen);
+  }
+
+  /* #666 追記：語の役割を1節ずつの並びに置く。語の役割の図は文が単位で、節では切れない。
+     そこで章の図をリーダーの _renderRoleReadingView で描き、各文の図を、その文が始まる節の行に置く（範囲の前から続く文は範囲の先頭の節の行）。
+     文が始まらない節の行には、どの節の行の文に含まれるかを1行で示す（図を複製しない・切り分けない） */
+  async function roleRows(body, sd, gen) {
+    const slots = new Map([...body.querySelectorAll('.cmp-role-row[data-v] .role-reading-view')].map((el) => [Number(el.closest('.cmp-role-row').dataset.v), el]));
+    if (!slots.size) return;
+    const starts = Array.isArray(sd.sentences) ? sd.sentences.map((x) => verseOfRef(x.ref)) : [];
+    const spanOf = (i) => ({ st: starts[i], en: i + 1 < starts.length ? starts[i + 1] : Infinity });
+    const inRange = ({ st, en }) => st <= S.ref.to && en >= S.ref.from;
+    const target = ({ st }) => Math.max(st, S.ref.from);
+    const placed = new Set();
+    starts.forEach((_, i) => { const sp = spanOf(i); if (inRange(sp)) placed.add(target(sp)); });
+    for (const [v, slot] of slots) {
+      if (placed.has(v)) continue;
+      let from = null;
+      starts.forEach((_, i) => { const sp = spanOf(i); if (inRange(sp) && target(sp) < v && sp.en >= v) from = target(sp); });
+      slot.closest('.cmp-role').outerHTML = from != null
+        ? `<p class="cmp-note cmp-role-cont">${from}節の行の文に含まれます</p>` : '<span class="cmp-missing">（この節の図はありません）</span>';
+      slots.delete(v);
+    }
+    /* 描画用の箱：見えないが幅は節の行と同じ（図の折り返し幅が行の幅に合う）。描き終えるまで本文の中に置く */
+    const first = slots.values().next().value;
+    const holder = document.createElement('div');
+    holder.className = 'cmp-role-holder';
+    holder.setAttribute('aria-hidden', 'true');
+    if (first) holder.style.width = first.closest('.cmp-role').clientWidth + 'px';
+    body.appendChild(holder);
+    let n = 0;
+    const move = () => {
+      holder.querySelectorAll('section.sd-sentence').forEach((sec) => {
+        const i = n++;
+        const sp = spanOf(i);
+        const slot = inRange(sp) ? slots.get(target(sp)) : null;
+        if (!slot) { sec.remove(); return; }
+        sec.dataset.vs = String(sp.st);
+        sec.dataset.ve = String(sp.en);
+        slot.appendChild(sec);
+      });
+      applyHighlights();
+    };
+    const mo = new MutationObserver(move);
+    mo.observe(holder, { childList: true, subtree: true });
+    await _renderRoleReadingView(holder, sd, S.tokens);
+    if (gen !== S.gen) { mo.disconnect(); return; }
+    move();
+  }
+
+  /* #666：「○○を読む」。選んだ1つを、箇所の範囲まるごと通して出す（節ごとに区切って並べない）。節番号は文の中に小さく置き、押すとその節を選ぶ。
+       ギリシャ語：リーダーのギリシャ語本文と同じ語の要素（.wlv-chip.gk-word と data-token-id。語を押すと語義が出る）を1つの段落に流す。
+       語順：語順チップを1つの流れに並べる。文の構造・語の役割：リーダーの部品をそのまま（もともと範囲を通して描く）。
+       各訳・取り込んだ訳：訳文を1つの段落に流す（取り込んだ訳の節の本文は旧「自分の訳文」の節セル mineCellHtml をそのまま使う） */
+  async function renderRead(body, gen) {
+    const k = readNow();
+    if (k === READ_DA) { await renderDA(body, gen); return; }
+    if (k === READ_ROLE) { await renderRole(body, gen); return; }
+    body.classList.add('cmp-textlike');
+    const vh = (v) => `<button type="button" class="cmp-vh cmp-vh-in" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button>`;
+    let h = '';
+    if (k === MAT_GREEK) {
+      h = '<p class="cmp-run cmp-run-gk gk-text">' + S.verses.map((v) => {
+        const words = versesTokens(v);
+        const { rep } = verseRep(v);
+        const inner = words.length ? rep.chips.map((c, i) => {
+          const tid = isFinite(Number(c.tokenId)) ? String(Number(c.tokenId)) : '';
+          return `<span class="wlv-chip gk-word" data-token-id="${tid}">${esc(c.greek)}</span>${esc((words[i] && words[i].after) || '')}`;
+        }).join(' ') : '<span class="cmp-missing">（この節の原語データはありません）</span>';
+        return `<span class="cmp-run-v" data-v="${v}">${vh(v)}${inner}</span>`;
+      }).join(' ') + '</p>';
+    } else if (k === MAT_WO) {
+      h = '<div class="cmp-run cmp-run-wo wlv-flow-stream">' + S.verses.map((v) => {
+        const { words, rep } = verseRep(v);
+        const inner = words.length ? WordOrderRenderer._wlvChipsHTML(rep.chips, { stopPropagation: false, showOnboardingAnchor: false }) : '<span class="cmp-missing">（この節の原語データはありません）</span>';
+        return `<span class="cmp-run-v" data-v="${v}">${vh(v)}</span>${inner}`;
+      }).join('') + '</div>';
+    } else if (isTrMat(k)) {
+      const d = await getJson(trUrl(k.slice(3), S.ref.book, S.ref.ch));
+      if (gen !== S.gen) return;
+      const miss = d == null && isOffline() ? '（オフラインのため、この訳は表示できません。接続してから開いてください）' : '（この訳にこの節はありません）';
+      h = '<p class="cmp-run cmp-run-tr">' + S.verses.map((v) => {
+        const t = d && d.verses ? d.verses[String(v)] : null;
+        return `<span class="cmp-run-v" data-v="${v}">${vh(v)}${t == null ? `<span class="cmp-missing">${miss}</span>` : esc(String(t))}</span>`;
+      }).join(' ') + '</p>';
+    } else if (isMineMat(k)) {
+      const l = k.slice(5);
+      const e = mineEntry(mineChapter(), l);
+      h = '<div class="cmp-mine-entry"><button type="button" class="cmp-btn" data-mine="mgr">取り込んだ訳の管理（貼る・貼り直す・比較セット）</button></div>'
+        + '<p class="cmp-run cmp-run-tr cmp-mine-t">' + S.verses.map((v) => `<span class="cmp-run-v" data-v="${v}">${vh(v)}${mineCellHtml(e, v)}</span>`).join(' ') + '</p>';
+    }
+    if (gen !== S.gen) return;
     body.innerHTML = h;
   }
 
@@ -1942,14 +2132,21 @@
     const p = det ? null : CD.parseImported(t.value, bookList());
     if (p && p.label) li.value = p.label;
   });
-  /* 底本の違い（#545）：範囲内の違いを、データにある読みと本人の一言だけで出す。印なし（no_effect）は違いの提示のみ（評価ラベルを付けない） */
-  async function renderNa28(body, gen) {
+  /* 本文の違い（#545。#666 で面の単位から、本文の下の注釈へ）：範囲内の違いを、データにある読みと本人の一言だけで出す。
+     印なし（no_effect）は違いの提示のみ（評価ラベルを付けない）。違いのある節だけを節番号つきで出し、折りたためる（既定は開く。
+     この画面を開いている間は、閉じた・開いたを覚えておく）。違いが無い範囲では1行で示す。データが読めないときは何も出さない（静寂） */
+  async function appendNa28(body, gen) {
     const data = await dictData.na28();
-    if (gen !== S.gen) return;
-    if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
+    if (gen !== S.gen || !data || !body.isConnected) return;
     const items = CD.na28ForRange(data, S.ref);
-    if (!items.length) { body.innerHTML = '<p class="cmp-empty">この範囲に底本の違いはありません。</p>'; return; }
-    let h = '<ol class="cmp-na28">';
+    const box = document.createElement('div');
+    box.className = 'cmp-na28-note';
+    if (!items.length) {
+      box.innerHTML = '<p class="cmp-na28-none">本文の違いはありません</p>';
+      body.appendChild(box);
+      return;
+    }
+    let h = `<details class="cmp-na28-d"${S.na28Closed ? '' : ' open'}><summary class="cmp-na28-s">本文の違い（${items.length}件）</summary><ol class="cmp-na28">`;
     for (const it of items) {
       const marked = it.judgment === 'affects';
       const vs = it.verseFrom === it.verseTo ? String(it.verseFrom) : `${it.verseFrom}–${it.verseTo}`;
@@ -1957,7 +2154,9 @@
         + `<dl class="cmp-na28-r"><dt>SBLGNT</dt><dd class="cmp-gk-l">${esc(it.sbl)}</dd><dt>NA28</dt><dd class="cmp-gk-l">${esc(it.na28)}</dd></dl>`
         + (marked && it.note ? `<p class="cmp-na28-n">${esc(it.note)}</p>` : '') + '</li>';
     }
-    body.innerHTML = h + '</ol>';
+    box.innerHTML = h + '</ol></details>';
+    box.querySelector('details').addEventListener('toggle', (e) => { S.na28Closed = !e.target.open; });
+    body.appendChild(box);
   }
   /* 語義のバッジ。候補の集合を展開したカード（著者別・意味領域）は「候補」と分かる形にする */
   function candBadge(c) {
@@ -2465,7 +2664,7 @@
     main.querySelectorAll('.cmp-vsel').forEach((el) => el.classList.remove('cmp-vsel'));
     if (tid) main.querySelectorAll(`[data-token-id="${tid}"]`).forEach((el) => el.classList.add('cmp-sel'));
     if (S.selVerse != null) {
-      main.querySelectorAll(`.cmp-tr[data-v="${S.selVerse}"], .cmp-vh[data-v="${S.selVerse}"], .cmp-na28-i[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));
+      main.querySelectorAll(`.cmp-tr[data-v="${S.selVerse}"], .cmp-vh[data-v="${S.selVerse}"], .cmp-run-v[data-v="${S.selVerse}"], .cmp-na28-i[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));
       main.querySelectorAll('.cmp-role section.sd-sentence[data-vs]').forEach((sec) => {
         if (Number(sec.dataset.vs) <= S.selVerse && Number(sec.dataset.ve) >= S.selVerse) sec.classList.add('cmp-vsel');
       });
@@ -2505,10 +2704,11 @@
       const x = e.target.closest('[data-act="close"]');
       if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); return; }
       if (e.target.closest('[data-act="add-pane"]')) { e.preventDefault(); addPane(); return; }
-      const dn = e.target.closest('[data-dens]');
-      if (dn) { e.preventDefault(); setDensity(dn.dataset.dens); return; }
-      const sg = e.target.closest('.cmp-seg-b');
-      if (sg) { e.preventDefault(); if (!sg.classList.contains('on')) setPaneUnit(Number(pane.dataset.idx), sg.dataset.seg); return; }
+      /* #666：本文の面のタブ［○○を読む｜1節ずつ比較して読む］ */
+      const rt = e.target.closest('.cmp-rtab');
+      if (rt) { e.preventDefault(); if (!rt.classList.contains('on')) setPaneUnit(Number(pane.dataset.idx), rt.dataset.rtab); return; }
+      /* メニューの中身は描き直すので、押したボタンは外れる。文書の「外を押したら閉じる」に届かせない（メニューは開いたまま） */
+      if (e.target.closest('.cmp-tmenu [data-act="mats-all-tr"]')) { e.preventDefault(); e.stopPropagation(); selectAllTranslations(); return; }
       /* #615：インスペクタのタブ・分布のチップ */
       const it = e.target.closest('.cmp-itab');
       if (it) { e.preventDefault(); if (!it.classList.contains('on')) setInspView(Number(pane.dataset.idx), { tab: it.dataset.itab }); return; }
@@ -2606,9 +2806,12 @@
     if (!pane) return;
     if (e.target.matches('.cmp-unit')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
     else if (e.target.matches('.cmp-tu')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
+    else if (e.target.matches('.cmp-read-sel')) setRead(e.target);
     else if (e.target.name === 'cmp-mat') {
       const menu = e.target.closest('.cmp-tmenu');
       const on = [...menu.querySelectorAll('input[name="cmp-mat"]:checked')].map((x) => x.value).filter(validMat);
+      /* 語の役割を出せない章で選べなくしていても、選んであった状態は残す（出せる章へ移れば並ぶ） */
+      if (cfg.mats.includes(MAT_ROLE) && menu.querySelector(`input[name="cmp-mat"][value="${MAT_ROLE}"]:disabled`)) on.push(MAT_ROLE);
       if (!on.length) { e.target.checked = true; return; } /* 材料は最低1つ */
       setConfig({ mats: on }, { rerender: 'text' });
       refreshSettings();   /* 目安文・列並びの可否・取り込んだ訳の行を写し直す（メニューは開いたまま） */
@@ -2618,12 +2821,25 @@
   });
 
   /* 面の表示単位を替える。同じ単位を2面に置かない（別の面で選んだら入れ替わる） */
+  /* #666：本文の面のタブを替えるときは、その面の本文の位置（と選択中の節）を、新しいタブの面へ引き継ぐ（#664 の位置の控えは単位ごとなので、
+     替わる2つの単位の控えを入れ替える） */
+  function tabAnchors(from, to) {
+    const a = captureAnchors();
+    if (!TEXT_UNITS.includes(from) || !TEXT_UNITS.includes(to) || from === to) return a;
+    const x = a[from], y = a[to];
+    delete a[from]; delete a[to];
+    if (x) a[to] = x;
+    if (y) a[from] = y;
+    return a;
+  }
   function setPaneUnit(idx, unit) {
     if (isMobile()) {
       const m = Object.assign({}, cfg.m);
+      const anchors = tabAnchors(visibleUnits()[0], unit);
       if (idx === 0) { if (unit === m.lower) m.lower = m.lane; m.lane = unit; }
       else { if (unit === m.lane) m.lane = m.lower; m.lower = unit; }
-      setConfig({ m }, { rerender: 'all' });
+      if (TEXT_UNITS.includes(unit)) m.text = unit;   /* #666：下部ナビの［本文］で戻るタブ */
+      setConfig({ m }, { rerender: 'all', anchors });
       return;
     }
     /* #615（PC）：インスペクタの単位（辞書・分布・集めたもの）はインスペクタのタブで出す。本文ジャンルの単位はインスペクタ以外の面どうしで入れ替える */
@@ -2631,10 +2847,11 @@
     if (!TEXT_UNITS.includes(unit)) return;
     if (idx === inspIdx()) idx = cfg.panes.findIndex((p) => p !== INSP);
     const panes = visibleUnits().map((u, i) => (cfg.panes[i] === INSP ? INSP : u));
+    const anchors = tabAnchors(panes[idx], unit);
     const j = panes.indexOf(unit);
     if (j >= 0 && j !== idx) panes[j] = panes[idx];
     panes[idx] = unit;
-    setConfig({ panes }, { rerender: 'all' });
+    setConfig({ panes }, { rerender: 'all', anchors });
   }
   /* #615：インスペクタを出して、指定のタブ（分布ならチップも）を開く。インスペクタを閉じていたら標準の配置（左＝本文／右＝インスペクタ）に戻す。
      左の本文面は置き換えない */
@@ -2651,6 +2868,8 @@
     if (pane) pane.scrollIntoView({ block: 'nearest' });
   }
   /* 取り込んだ訳の管理を本文の面の中で開く／閉じる（#603）。本文の面が出ていなければ、先頭の面を本文にする */
+  /* #666：取り込みの管理を出す本文の面（タブがどちらでも、先頭の本文の面に出す） */
+  const mgrUnit = () => visibleUnits().find((u) => TEXT_UNITS.includes(u)) || null;
   function openMineMgr() {
     S.mineMgr = true;
     const hint = $('#cmp-hint');
@@ -2658,7 +2877,7 @@
     closeTextMenus();
     const p = $('#cmp-settings');
     if (p && !p.hidden) { p.hidden = true; const b = bar.querySelector('[data-act="settings"]'); if (b) b.setAttribute('aria-expanded', 'false'); }
-    if (visibleUnits().includes('text')) rerenderUnits('text');
+    if (mgrUnit()) rerenderUnits('text');
     else setPaneUnit(0, 'text');
   }
   function closeMineMgr() {
@@ -2684,15 +2903,24 @@
     const layout = panes.length >= 3 ? (cfg.layout === '4' ? 'L2R1' : '3h') : panes.length === 2 ? '2h' : '1';
     setConfig({ layout, panes: normalizePanes(panes, layout) }, { rerender: 'all' });
   }
-  /* #618：訳文の密度を替える。本文の面だけ描き直し、押下状態を全ての密度ボタンへ反映する */
-  function setDensity(id) {
-    if (!DENSITIES.some((d) => d.id === id) || id === cfg.density) return;
-    setConfig({ density: id }, { rerender: 'text' });
-    document.querySelectorAll('.cmp-dens .cmp-dens-b').forEach((b) => { const on = b.dataset.dens === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-    document.querySelectorAll('.cmp-tmenu-b').forEach((b) => { b.innerHTML = tmenuLabelHtml(); });
+  /* #666：「○○を読む」の選択を替える。タブの名前も変わるので面を組み直す（本文の位置は控えて当て直す）。
+     末尾の「自分の訳文を取り込む・管理する…」は選択ではなく、取り込みの管理を開く（選択は元に戻す） */
+  function setRead(sel) {
+    const v = sel.value;
+    if (v === READ_MGR) { sel.value = readNow(); openMineMgr(); return; }
+    if (!validRead(v) || v === cfg.read) return;
+    setConfig({ read: v }, { rerender: 'all' });
+  }
+  /* #666：「全ての訳文を選ぶ」（旧「全訳」の置き換え）：各翻訳と、この章に取り込んだ訳をすべてチェックする。ギリシャ語・語順はそのまま */
+  function selectAllTranslations() {
+    const all = CD.TRANSLATIONS.map((t) => 'tr:' + t.code).concat(mineChapterLabels().map((l) => 'mine:' + l));
+    const mats = cfg.mats.filter((k) => !all.includes(k)).concat(all);
+    setConfig({ mats }, { rerender: 'text' });
+    refreshSettings();
   }
   function setLayout(lid) {
     if (!LAYOUTS[lid]) return;
+    lid = fitLayout(lid);
     setConfig({ layout: lid, panes: normalizePanes(visibleUnits().map((u, i) => (cfg.panes[i] === INSP ? INSP : u)), lid) }, { rerender: 'all' });
   }
 
@@ -2708,7 +2936,8 @@
     else if (rerender) rerenderUnits(rerender);
   }
   function rerenderUnits(kind) {
-    const match = (u) => u === kind;
+    /* #666：'text'（本文の材料・取り込んだ訳が変わった）は、本文の面の両タブ（read・text）を描き直す */
+    const match = (u) => u === kind || (kind === 'text' && TEXT_UNITS.includes(u));
     document.querySelectorAll('.cmp-pane').forEach((pane) => {
       if (match(pane.dataset.unit)) renderUnit(pane.dataset.unit, $('.cmp-body', pane), S.gen);
     });
@@ -2923,7 +3152,9 @@
     const units = (MOBILE_NAV[id] || []).filter(unitAvailable);
     if (!units.length || S.ot) return;
     if (units.includes(visibleUnits()[0])) return;
-    setConfig({ m: Object.assign({}, cfg.m, { lane: units[0] }) }, { rerender: 'all' });
+    /* #666：［本文］は最後に使っていたタブ（読む／比較）へ戻る */
+    const lane = id === 'text' && units.includes(cfg.m.text) ? cfg.m.text : id === 'text' ? 'text' : units[0];
+    setConfig({ m: Object.assign({}, cfg.m, { lane }) }, { rerender: 'all' });
   }
   $('#cmp-mnav').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-pnav]');
@@ -3302,7 +3533,7 @@
 
   /* 検証用の窓口（画面からは使わない） */
   window.__compare = {
-    state: S, get config() { return cfg; }, setLayout, selectToken, selectVerse, visibleUnits, orderedMats,
+    state: S, get config() { return cfg; }, setLayout, selectToken, selectVerse, visibleUnits, orderedMats, readNow,
     /* ジャンルごとの、今の箇所で選べる単位（#603） */
     genres: () => GENRES.map((g) => ({ id: g.id, label: g.label, units: g.units.filter(unitAvailable) })),
     /* #615：インスペクタの面の番号（無ければ -1）と、その中身 */

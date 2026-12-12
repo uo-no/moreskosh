@@ -333,13 +333,13 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       const g2 = await w.page.evaluate(() => {
         const a = document.createElement('a'); a.className = 'cmp-wordlink'; a.href = '#'; a.textContent = '語ページへ'; document.querySelector('.cmp-root, body').appendChild(a);
         const wl = getComputedStyle(a); const out = { link: wl.color, deco: wl.textDecorationLine }; a.remove();
-        const on = document.querySelector('.cmp-seg-b.on'); out.tab = on ? getComputedStyle(on).backgroundColor : '';
+        const on = document.querySelector('.cmp-rtab.on'); out.tab = on ? getComputedStyle(on).borderBottomColor : '';   /* #666：本文の面の選択中タブ（下線の色） */
         out.body = getComputedStyle(document.body).backgroundColor; out.text = getComputedStyle(document.body).color;
         return out;
       });
       const lum = (c) => rgb(c)[0];
       check(`I ワークスペース（${nm}）：語リンクは無彩色の濃い灰で下線つき（紫紅でない）`, gray(g2.link) && lum(g2.link) <= 0x33 && /underline/.test(g2.deco), JSON.stringify({ c: g2.link, d: g2.deco }));
-      check(`I ワークスペース（${nm}）：選択中タブは黒い塊でなく濃い灰（#333 付近）`, gray(g2.tab) && lum(g2.tab) >= 0x2a && lum(g2.tab) <= 0x50, g2.tab);
+      check(`I ワークスペース（${nm}）：選択中タブの印は黒でなく濃い灰（#333 付近）`, gray(g2.tab) && lum(g2.tab) >= 0x2a && lum(g2.tab) <= 0x50, g2.tab);
       check(`I ワークスペース（${nm}）：背景は純白でない（#fafafa 付近）、本文の文字は純黒でない（#1a1a1a 付近）`, gray(g2.body) && lum(g2.body) >= 0xf5 && lum(g2.body) < 255 && gray(g2.text) && lum(g2.text) >= 0x14 && lum(g2.text) <= 0x28, `${g2.body} / ${g2.text}`);
       check(`I ワークスペース（${nm}）：面ヘッダーの帯・上線が無彩色`, gray(h.pane) && gray(h.bar), `${h.pane} / ${h.bar}`);
       /* #646：スマホ幅は下部ナビの［ホーム］がダッシュボードへ。#660 から PC・スマホとも上部左の「FishGate」もダッシュボードへの導線 */

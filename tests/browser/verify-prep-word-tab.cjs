@@ -108,7 +108,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
   {
     const { ctx, page } = await open('/prep/rom/1-1-7', { layout: 'L2R1', panes: ['text', 'insp', 'da'], insp: { tab: 'dist', dist: 'author' } });
     const da = '.cmp-pane[data-idx="2"]';
-    const unit = await page.$eval(da, (p) => p.dataset.unit);
+    const unit = await page.$eval(da, (p) => p.dataset.read || p.dataset.unit);   /* #666：旧単位 da は「文の構造を読む」（data-read="da"）に読み替わる */
     /* 構造面の日本語の語（ギリシャ語の語形ではなく日本語の読みを持つ語の要素）。1:1 以外の節の語を選ぶ */
     const pick = await page.evaluate((sel) => {
       const els = [...document.querySelectorAll(`${sel} [data-token-id]`)].filter((el) => /[぀-ヿ一-鿿]/.test(el.textContent) && !/[Ͱ-Ͽἀ-῿]/.test(el.textContent));
