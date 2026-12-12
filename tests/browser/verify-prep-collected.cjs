@@ -246,6 +246,9 @@ function scriptureSamples() {
     await page.waitForFunction((l) => /削除しました/.test(document.querySelector(l).textContent), lane, { timeout: 5000 }).catch(() => {});
     await page.click(`${lane} .cmp-coll-i.is-card [data-coll="del"]`);
     await page.waitForFunction((l) => /語カードを外しました/.test(document.querySelector(l).textContent), lane, { timeout: 5000 }).catch(() => {});
+    /* #664：削除・外すは「取り消す」の知らせが消えたとき（次の知らせが出たとき・時間切れ）にサーバーへ送る */
+    await page.waitForFunction(() => !document.querySelector('#cmp-toast'), null, { timeout: 12000 }).catch(() => {});
+    await page.waitForTimeout(500);
     check('G 削除・外すで表から消え、件数が 0 に', db.rows.length === 0 && (await chipCount(page)) === 0 && collWrites(db).filter((r) => r.method === 'DELETE').length === 2);
     check('A〜G 画面のエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' | '));
     await ctx.close();

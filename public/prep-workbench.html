@@ -150,6 +150,9 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-ichip.on { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); font-weight: var(--weight-semibold); }
 .cmp-x { margin-left: auto; border: none; background: none; color: var(--text-sub); font-size: var(--text-body); cursor: pointer; padding: 0 var(--space-xs); line-height: 1; }
 .cmp-x:hover { color: var(--text-main); }
+/* #664：インスペクタの閉じる操作は結果（本文だけにする）を文字で出す。語の帯の「× 語を閉じる」と同じ形の小さなボタン */
+.cmp-x.cmp-x-l { flex: 0 0 auto; font: inherit; font-size: var(--text-caption); color: var(--text-sub); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 26px; white-space: nowrap; }
+.cmp-x.cmp-x-l:hover { color: var(--text-main); border-color: var(--accent); }
 .cmp-body { flex: 1; min-height: 0; overflow: auto; padding: var(--space-sm) var(--space-md) var(--space-xl); outline: none; }
 /* #660：1面表示の本文は、行が長くなりすぎないよう幅に上限（約 44 字分）を付けて中央に置く。2面以上・語の役割の図は変えない */
 .cmp-main[data-panes="1"] .cmp-pane[data-unit="text"] .cmp-body { padding-left: max(var(--space-md), calc((100% - 44em) / 2)); padding-right: max(var(--space-md), calc((100% - 44em) / 2)); }

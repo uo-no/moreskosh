@@ -292,6 +292,7 @@
     ot: false,            /* #595：旧約の箇所（自分の訳文のレーンだけ） */
     revealVid: null,      /* #616：語を押した直後（語タブで該当行を出して点滅させる対象） */
     mineMgr: false,       /* #603：本文の面で「取り込んだ訳の管理」を開いている（この画面を開いている間だけ） */
+    anchors: null,        /* #664：レイアウトを組み直す前に控えた本文の位置（{ gen, map: { 単位 → 位置 } }）。描き終えた面から当てて消す */
   };
 
   /* ───────── 取得（キャッシュ付き。表示する単位が要るときだけ呼ぶ） ───────── */
@@ -637,8 +638,14 @@
       : inspHeadHtml(unit);
     const mob = isMobile();
     /* 左の先頭の本文面は固定（閉じない）。インスペクタを閉じると本文だけの1面になる */
-    const closeLabel = isInsp ? 'インスペクタを閉じる（本文だけにする）' : 'この面を閉じる';
-    const close = (!mob && cfg.panes.length > 1 && idx > 0) ? `<button type="button" class="cmp-x" data-act="close" aria-label="${closeLabel}" title="${closeLabel}">×</button>` : '';
+    /* #664：閉じる操作は、何が起きるか（結果）をラベルで書く。インスペクタの「×」は「本文だけにする」と文字で出し、
+       語の帯の「× 語を閉じる」（選択を外すだけ）と見分けられるようにする。それ以外の面の「×」はツールチップで区別する */
+    const closeLabel = isInsp ? '右の面を閉じて、本文だけにする' : 'この面を閉じる';
+    const close = (!mob && cfg.panes.length > 1 && idx > 0)
+      ? (isInsp
+        ? `<button type="button" class="cmp-x cmp-x-l" data-act="close" aria-label="${closeLabel}" title="${closeLabel}"><span aria-hidden="true">×</span> 本文だけにする</button>`
+        : `<button type="button" class="cmp-x" data-act="close" aria-label="${closeLabel}" title="${closeLabel}">×</button>`)
+      : '';
     const head = S.ot
       ? '<span class="cmp-pane-t">自分の訳文<span class="cmp-note">（旧約の箇所では、このレーンだけを出します）</span></span>'
       : `${unitSel}${close}${addPaneHtml(idx)}`;
@@ -661,24 +668,119 @@
     const lid = PRESETS.some((p) => p.id === S.lastMulti && p.id !== '1') ? S.lastMulti : '2h';
     setLayout(lid);
   }
-  /* #617：面を閉じた直後の「元に戻す」トースト（数秒で消える） */
+  /* #664：知らせ（トースト）は画面に1つだけ。面を閉じた・集めた・外した・削除したの4つで同じ形（文＋「取り消す」）を使う。
+       ・新しい知らせを出すとき、古い知らせは消す（古い知らせの期限の処理＝保留中の削除の確定は、そのとき済ませる）。
+       ・kind：'pane'（面の開閉）｜'coll'（集めたもの）｜'info'。レイアウトが変わったら 'pane' の知らせを消す（面を足した後に
+         「面を閉じました」を残さない）。箇所を移ったら全部消す。
+       ・onExpire：取り消されずに消えたときの処理（保留中の削除をサーバーへ送る）。undo：「取り消す」を押したときの処理 */
+  const TOAST_MS = 7000;
   let toastTimer = 0;
-  function showUndoToast(prev) {
+  let toastCur = null;   /* { kind, onExpire } */
+  function showToast(text, { kind = 'info', undo = null, onExpire = null } = {}) {
     hideToast();
     const el = document.createElement('div');
-    el.className = 'cmp-toast'; el.id = 'cmp-toast'; el.setAttribute('role', 'status');
-    el.innerHTML = '<span>面を閉じました</span><button type="button" class="cmp-toast-b">元に戻す</button>';
-    el.querySelector('button').addEventListener('click', () => {
-      hideToast();
-      setConfig({ layout: prev.layout, panes: prev.panes, insp: prev.insp }, { rerender: 'all' });
-    });
+    el.className = 'cmp-toast'; el.id = 'cmp-toast'; el.setAttribute('role', 'status'); el.dataset.kind = kind;
+    el.innerHTML = `<span class="cmp-toast-t">${esc(text)}</span>` + (undo ? '<button type="button" class="cmp-toast-b">取り消す</button>' : '');
+    if (undo) {
+      el.querySelector('button').addEventListener('click', () => {
+        clearTimeout(toastTimer);
+        toastCur = null;   /* 取り消したので期限の処理（onExpire）はしない */
+        el.remove();
+        undo();
+      });
+    }
     document.body.appendChild(el);
-    toastTimer = setTimeout(hideToast, 7000);
+    toastCur = { kind, onExpire };
+    toastTimer = setTimeout(() => hideToast(), TOAST_MS);
   }
-  function hideToast() {
+  /* kind を渡したときは、その種類の知らせだけを消す */
+  function hideToast(kind) {
+    if (kind && !(toastCur && toastCur.kind === kind)) return;
     clearTimeout(toastTimer);
+    const cur = toastCur;
+    toastCur = null;
     const el = document.getElementById('cmp-toast');
     if (el) el.remove();
+    if (cur && cur.onExpire) cur.onExpire();
+  }
+  /* #617／#664：面を閉じた直後の知らせ。「取り消す」で面の配置・インスペクタの中身・選択（語・節）・本文の位置を閉じる前に戻す */
+  function showUndoToast(prev) {
+    showToast(prev.wasInsp ? '右の面を閉じて、本文だけにしました。' : '面を閉じました。', {
+      kind: 'pane',
+      undo: () => {
+        if (S.ref && prev.refKey === `${S.ref.book}.${S.ref.ch}.${S.ref.from}.${S.ref.to}`) {
+          if (prev.selVid == null || S.byVid.has(prev.selVid)) { S.selVid = prev.selVid; S.selVerse = prev.selVerse; S.selMade = prev.selMade; }
+        }
+        setConfig({ layout: prev.layout, panes: prev.panes, insp: prev.insp }, { rerender: 'all', anchors: prev.anchors });
+        collSyncTarget();
+      },
+    });
+  }
+
+  /* ───────── 本文の位置を保つ（#664）─────────
+     面の開閉・面の追加・配置の切り替え・分割幅の変更では、面を組み直す（または幅が変わって折り返しが変わる）ので、
+     そのままだと本文が先頭へ戻ったり、見ていた節がずれたりする。操作の前に、本文系の面ごとに「どの節が、面の上端から何 px の所にあるか」を控え、
+     組み直した後（描き終えたとき）に同じ所へ当てる。
+       ・アンカーは選択中の節（利用者が選んでいて、いま面の中に見えているとき）。選んでいない・見えていないときは、面の上端に見えている最初の節。
+       ・選択中の節は、当てた後も面の中に収まるようにする。
+       ・節の印の無い面（読み込み中など）は scrollTop をそのまま控える。
+     控えは描画世代（S.gen）つきで、その世代の描画にだけ使う（古い控えを後で当てない） */
+  const ANCHOR_UNITS = ['text', 'da', 'role', 'na28', 'mine'];
+  function verseEls(body) {
+    const out = [];
+    body.querySelectorAll('.cmp-verse[data-v], .cmp-cols .cmp-vh[data-v], .cmp-na28-i[data-v], .cmp-role section.sd-sentence[data-vs]:not([hidden])').forEach((el) => {
+      const from = Number(el.dataset.v || el.dataset.vs);
+      if (!Number.isFinite(from)) return;
+      const to = el.dataset.ve != null ? Number(el.dataset.ve) : from;
+      out.push({ el, from, to: Number.isFinite(to) ? to : from });
+    });
+    return out;
+  }
+  function captureAnchor(body) {
+    const br = body.getBoundingClientRect();
+    if (!br.height) return null;
+    const items = verseEls(body);
+    if (!items.length) return { top: body.scrollTop };
+    const seen = (r) => r.bottom > br.top + 1 && r.top < br.bottom - 1;
+    if (S.selMade && S.selVerse != null) {
+      const it = items.find((x) => x.from <= S.selVerse && S.selVerse <= x.to);
+      if (it) { const r = it.el.getBoundingClientRect(); if (seen(r)) return { v: S.selVerse, off: r.top - br.top, sel: true }; }
+    }
+    for (const it of items) {
+      const r = it.el.getBoundingClientRect();
+      if (r.bottom > br.top + 1) return { v: it.from, off: r.top - br.top, sel: false };
+    }
+    return { top: body.scrollTop };
+  }
+  function captureAnchors() {
+    const map = {};
+    main.querySelectorAll('.cmp-pane').forEach((pane) => {
+      const unit = pane.dataset.view === 'mine' ? 'mine' : pane.dataset.unit;
+      if (!ANCHOR_UNITS.includes(unit) || map[unit]) return;
+      const body = $('.cmp-body', pane);
+      const a = body ? captureAnchor(body) : null;
+      if (a) map[unit] = a;
+    });
+    return map;
+  }
+  function applyAnchor(body, a) {
+    if (!a) return;
+    if (a.top != null) { body.scrollTop = a.top; return; }
+    const it = verseEls(body).find((x) => x.from <= a.v && a.v <= x.to);
+    if (!it) return;
+    const br = body.getBoundingClientRect(), r = it.el.getBoundingClientRect();
+    let off = a.off;
+    if (a.sel) off = Math.max(0, Math.min(off, body.clientHeight - Math.min(r.height, 48)));   /* 選択中の節は面の中に収める */
+    body.scrollTop += (r.top - br.top) - off;
+  }
+  /* 描き終えた面に、控えた位置を当てる（renderUnit の最後から） */
+  function applyPendingAnchor(pane, body, gen) {
+    const A = S.anchors;
+    if (!A || A.gen !== gen || !pane) return;
+    const unit = pane.dataset.view === 'mine' ? 'mine' : pane.dataset.unit;
+    if (!A.map[unit]) return;
+    applyAnchor(body, A.map[unit]);
+    delete A.map[unit];
   }
 
   /* #615：インスペクタの見出し。タブ［集めたもの｜語義｜分布］（#661。集めたものには件数）と、分布タブのときだけチップ［著者｜共起｜構文｜意味領域］。
@@ -745,6 +847,7 @@
     if (gen === S.gen) {
       applyHighlights();
       if (unit === 'dict' && S.revealVid) revealSelected(body);   /* #616：語を押して語タブに切り替えたとき */
+      applyPendingAnchor(pane, body, gen);   /* #664：組み直す前の本文の位置へ */
     }
   }
 
@@ -1946,7 +2049,7 @@
      「自分の訳文」レーン（#550。貼った訳文を端末内だけに置く）とは別のもの。あのレーンは「どこにも送信されません」と約束しているので、
        中身をアカウントへ移すことはしない（移行なし）。この面の注記でそのことを断る。
      失敗の扱い：読み込めない・保存できないときは、その旨を出すだけ（画面の他の面は止めない）。 */
-  const COLL = { key: null, items: [], state: 'idle', gen: 0, editing: null, addKind: 'memo', draft: { text: '', locked: false, from: null, to: null } };   /* addKind（#661）：「加える」の入口（memo｜translation） */   /* state：idle｜loading｜ready｜error */
+  const COLL = { key: null, items: [], state: 'idle', gen: 0, editing: null, addKind: 'memo', draft: { text: '', locked: false, from: null, to: null }, pendingDel: new Map() };   /* pendingDel（#664）：取り消しを待っている削除（id → { x, idx, key }） */   /* addKind（#661）：「加える」の入口（memo｜translation） */   /* state：idle｜loading｜ready｜error */
   const _dictCards = new Map();   /* 辞書の面に出しているカード（verseId → カード）。「集める」のポインタを作るため */
   const acct = () => window.Account || null;
   const collKey = () => (S.ref ? `${S.ref.book}.${S.ref.ch}` : null);
@@ -1963,7 +2066,8 @@
     try {
       const rows = await A1.collected.listByPlace(S.ref.book, S.ref.ch);
       if (g !== COLL.gen) return;
-      COLL.items = Array.isArray(rows) ? rows : [];
+      /* #664：取り消しを待っている削除（まだサーバーにある行）は、一覧に戻さない */
+      COLL.items = Array.isArray(rows) ? rows.filter((x) => !COLL.pendingDel.has(x.id)) : [];
       COLL.state = 'ready';
     } catch (_) {
       if (g !== COLL.gen) return;
@@ -2149,6 +2253,48 @@
     const m = body && body.querySelector('.cmp-coll-msg');
     if (m) { m.textContent = text; m.hidden = !text; }
   }
+  /* #664：取り消しを待っている削除を、サーバーへ送る（知らせが取り消されずに消えたとき）。失敗したら行を画面に戻し、その旨を出す */
+  async function collCommitDelete(id) {
+    const p = COLL.pendingDel.get(id);
+    if (!p || p.sending) return;
+    p.sending = true;
+    try {
+      const A1 = acct();
+      if (!A1) throw new Error('no account');
+      await A1.collected.remove(id);
+      COLL.pendingDel.delete(id);
+    } catch (_) {
+      COLL.pendingDel.delete(id);
+      collRestore(p, '削除できませんでした（元に戻しました）。接続を確かめて、もう一度お試しください。');
+    }
+  }
+  /* 取り消し：削除を送らずに、同じ行を元の位置へ戻す */
+  function collUndoDelete(id) {
+    const p = COLL.pendingDel.get(id);
+    if (!p || p.sending) return;
+    COLL.pendingDel.delete(id);
+    collRestore(p, p.x.kind === 'word_card' ? '語カードを戻しました。' : `${p.x.kind === 'memo' ? 'メモ' : '訳文'}を戻しました。`);
+  }
+  function collRestore(p, msg) {
+    if (COLL.key === p.key && !COLL.items.some((y) => y.id === p.x.id)) COLL.items.splice(Math.min(p.idx, COLL.items.length), 0, p.x);
+    collRefresh(msg);
+    showToast(msg);
+  }
+  /* 「集める」の取り消し：いま加えた行だけをサーバーから消す */
+  async function collUndoAdd(row, key) {
+    try {
+      const A1 = acct();
+      if (!A1) throw new Error('no account');
+      await A1.collected.remove(row.id);
+      if (COLL.key === key) COLL.items = COLL.items.filter((y) => y.id !== row.id);
+      collRefresh('集めるのを取り消しました。');
+      showToast('集めるのを取り消しました。');
+    } catch (_) {
+      showToast('取り消せませんでした。接続を確かめて、「集めたもの」の「外す」から外してください。');
+    }
+  }
+  /* ページを離れるときは、取り消しを待っている削除をここで送る（届かなければ行は残る＝失われない） */
+  window.addEventListener('pagehide', () => hideToast());
   async function collAction(btn) {
     const A1 = acct();
     const act = btn.dataset.coll;
@@ -2181,6 +2327,8 @@
         const row = await A1.collected.add(ptr);
         if (COLL.key === key) COLL.items.push(row);
         collRefresh('語カードを集めました。');
+        /* #664：その場で取り消せる（取り消すと、いま加えた行だけを消す） */
+        showToast(`語カード（${ptr.lemma || ''}）を集めました。`, { kind: 'coll', undo: () => collUndoAdd(row, key) });
       } else if (act === 'save') {
         const form = btn.closest('.cmp-coll-sub');
         /* #662：対象は画面に示している対象（collTarget）。節欄の値を読み直さない */
@@ -2202,12 +2350,18 @@
         COLL.editing = null;
         collRefresh('書き直しを保存しました。');
       } else if (act === 'del') {
+        /* #664：外す・削除は確認ダイアログを出さずに画面からすぐ消し、「取り消す」付きの知らせを出す。サーバーからの削除は、
+           知らせが取り消されずに消えたとき（時間切れ・次の知らせ・箇所の移動・ページを閉じるとき）に送る（削除を遅らせる）。
+           取り消せば、同じ行（id・内容・対象範囲）を元の並びの位置に戻す。サーバーの行には触れていないので、何も失われない */
         const x = COLL.items.find((y) => y.id === btn.dataset.id);
         if (!x) return;
-        if (x.kind !== 'word_card' && !window.confirm(`この${x.kind === 'memo' ? 'メモ' : '訳文'}（${CD.collectedVerseText(x)}）をアカウントから削除します。`)) { btn.disabled = false; return; }
-        await A1.collected.remove(x.id);
-        if (COLL.key === key) COLL.items = COLL.items.filter((y) => y.id !== x.id);
-        collRefresh(x.kind === 'word_card' ? '語カードを外しました。' : '削除しました。');
+        const idx = COLL.items.indexOf(x);
+        COLL.items.splice(idx, 1);
+        COLL.pendingDel.set(x.id, { x, idx, key });
+        if (COLL.editing === x.id) COLL.editing = null;
+        const what = x.kind === 'word_card' ? `語カード（${x.lemma || ''}）を外しました。` : `${x.kind === 'memo' ? 'メモ' : '訳文'}（${CD.collectedVerseText(x)}）を削除しました。`;
+        collRefresh(what);
+        showToast(what, { kind: 'coll', undo: () => collUndoDelete(x.id), onExpire: () => collCommitDelete(x.id) });
       }
     } catch (_) {
       btn.disabled = false;
@@ -2274,7 +2428,7 @@
       setTimeout(() => card.classList.remove('cmp-flash'), 1000);
     }
   }
-  /* #616：選択を外す（語の見出しの「× 閉じる」）。カードを畳み、本文側の語の枠も消す。節の選択はそのまま */
+  /* #616：選択を外す（語の見出しの「× 語を閉じる」。#664 で文言を結果に合わせた）。カードを畳み、本文側の語の枠も消す。節の選択はそのまま */
   function clearToken() {
     S.selVid = null;
     S.revealVid = null;
@@ -2329,7 +2483,7 @@
     main.querySelectorAll('.cmp-vh').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === S.selVerse)));
     updateWordBars();
   }
-  /* #616：辞書の面の上部（見出しのすぐ下・スクロールしない帯）に、開いている語の見出しと「× 閉じる」 */
+  /* #616：辞書の面の上部（見出しのすぐ下・スクロールしない帯）に、開いている語の見出しと「× 語を閉じる」（#664） */
   function updateWordBars() {
     const t = S.selVid ? S.byVid.get(S.selVid) : null;
     const c = t ? _dictCards.get(S.selVid) : null;
@@ -2337,7 +2491,7 @@
       if (!t) { bar.hidden = true; bar.innerHTML = ''; return; }
       const lemma = c && c.lemma ? c.lemma : (t.lemma || '');
       bar.innerHTML = `<span class="cmp-wsel-v">${esc(S.ref.ch)}:${esc(t.verse)}</span><span class="cmp-wsel-gk">${esc(c ? c.text : t.text || '')}</span>${lemma ? `<span class="cmp-wsel-l">${esc(lemma)}</span>` : ''}`
-        + '<button type="button" class="cmp-wsel-x" data-act="wsel-close" aria-label="開いている語を閉じる（選択を外す）">× 閉じる</button>';
+        + '<button type="button" class="cmp-wsel-x" data-act="wsel-close" aria-label="語を閉じる（語の選択を外す。節の選択と面はそのまま）" title="語を閉じる（語の選択を外す。節の選択と面はそのまま）">× 語を閉じる</button>';
       bar.hidden = false;
     });
   }
@@ -2514,7 +2668,12 @@
   /* 面を閉じる（非表示）：残りの単位の順を保って、面の少ない配置へ */
   /* #615：インスペクタを閉じると本文だけの1面（先頭の本文面）。本文面を閉じたときは、残りの面数の配置へ（インスペクタは右側に残る） */
   function closePane(idx) {
-    const prev = { layout: cfg.layout, panes: cfg.panes.slice(), insp: Object.assign({}, cfg.insp) };
+    const prev = {
+      layout: cfg.layout, panes: cfg.panes.slice(), insp: Object.assign({}, cfg.insp), wasInsp: idx === inspIdx(),
+      /* #664：「取り消す」で選択と本文の位置も戻す */
+      selVid: S.selVid, selVerse: S.selVerse, selMade: S.selMade, refKey: S.ref ? `${S.ref.book}.${S.ref.ch}.${S.ref.from}.${S.ref.to}` : '',
+      anchors: captureAnchors(),
+    };
     S.lastMulti = cfg.layout;
     closePaneNow(idx);
     showUndoToast(prev);
@@ -2537,10 +2696,15 @@
     setConfig({ layout: lid, panes: normalizePanes(visibleUnits().map((u, i) => (cfg.panes[i] === INSP ? INSP : u)), lid) }, { rerender: 'all' });
   }
 
-  function setConfig(patch, { rerender } = {}) {
+  function setConfig(patch, { rerender, anchors } = {}) {
     cfg = Object.assign({}, cfg, patch);
     saveConfig();
-    if (rerender === 'all') { renderBar(); renderLayout(); }
+    if (rerender === 'all') {
+      /* #664：組み直す前の本文の位置を控え、次の描画世代で当てる。面の配置が変わったので、面を閉じた知らせは消す */
+      S.anchors = { gen: S.gen + 1, map: Object.assign({}, anchors || captureAnchors()) };
+      hideToast('pane');
+      renderBar(); renderLayout();
+    }
     else if (rerender) rerenderUnits(rerender);
   }
   function rerenderUnits(kind) {
@@ -2615,9 +2779,10 @@
     const b = bar.querySelector('[data-act="export"]');
     if (b) b.setAttribute('aria-expanded', 'true');
     const A1 = acct();
+    hideToast('coll');   /* #664：保留中の削除を確定してから数える（書き出しに、消したつもりの行を含めない） */
     try {
       if (!A1 || !A1.user()) throw new Error('no user');
-      const rows = await A1.collected.listAll();
+      const rows = (await A1.collected.listAll()).filter((x) => !COLL.pendingDel.has(x.id));
       if (g !== EXP.gen) return;
       EXP.n = exportCounts(rows); EXP.state = 'ready';
     } catch (_) {
@@ -2781,6 +2946,13 @@
     const sum = arr.reduce((x, y) => x + y, 0);
     g.setPointerCapture(e.pointerId);
     g.classList.add('dragging');
+    /* #664：幅が変わると本文の折り返しが変わるので、ドラッグの前の位置を控え、動かすたびに当て直す */
+    const anc = captureAnchors();
+    const reanchor = () => main.querySelectorAll('.cmp-pane').forEach((pane) => {
+      const a = anc[pane.dataset.view === 'mine' ? 'mine' : pane.dataset.unit];
+      const body = $('.cmp-body', pane);
+      if (a && body) applyAnchor(body, a);
+    });
     const move = (ev) => {
       const d = ((vertical ? ev.clientX : ev.clientY) - start) / total * sum;
       const min = 0.08 * sum;
@@ -2790,6 +2962,7 @@
       cfg.sizes = Object.assign({}, cfg.sizes, { [cfg.layout]: s });
       if (vertical) main.style.gridTemplateColumns = arr.map((f) => `minmax(0, ${f}fr)`).join(' 6px ');
       else main.style.gridTemplateRows = arr.map((f) => `minmax(0, ${f}fr)`).join(' 6px ');
+      reanchor();
     };
     const up = () => {
       g.removeEventListener('pointermove', move);
@@ -2897,6 +3070,8 @@
     const bk = bookList().find((b) => b.key === S.ref.book);
     document.title = `FishGate：${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
     await window._rkAvailPromise;
+    hideToast();   /* #664：箇所を移ったら古い知らせは消す（保留中の削除はここで確定する） */
+    S.anchors = null;
     renderBar();
     renderSpan();
     renderLayout();
