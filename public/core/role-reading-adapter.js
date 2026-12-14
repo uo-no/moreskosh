@@ -6,11 +6,25 @@
  * - type: clause→wg[class=cl], phrase.np→wg[class=np], phrase.pp→pp,
  *   phrase.adjp→adjp, phrase.vp→vp, group→wg[type=group], token→w
  * - construction.sourceRule → wg の rule 属性
- * - function.canonical → role 属性（SUBJECT=s, PREDICATE=v, COPULA=vc,
- *   OBJECT=o, OBJECT2=o2, INDIRECT_OBJECT=o2, COMPLEMENT=p。
- *   ADVERBIAL は節の SLOT ではないので付けない＝修飾として扱われる）
+ * - function.canonical → role 属性。wg と token（語）の両方に写す（#669。
+ *   Lowfat では w にも role があり、エディタはそれを読む。以前は wg だけを
+ *   写していたため、語に付いた述語・主語・目的語などが図に届いていなかった）。
+ *   写像は SR の build（scripts/build-sr.cjs の ROLE_FN）の逆で、Lowfat の
+ *   生の role 値に戻す：SUBJECT=s, PREDICATE=v, COPULA=vc, OBJECT=o,
+ *   OBJECT2=o2, INDIRECT_OBJECT=io, COMPLEMENT=p, ADVERBIAL=adv, AUX=aux。
+ *   配置側の SLOT は s/v/vc/o/o2/p だけなので、adv/io/aux は従来どおり
+ *   修飾として扱われる（エディタと同じ）。
+ *   UNRESOLVED（SR の R-4：Lowfat の role が既知の値でないもの）は role を
+ *   付けず、role-status="unresolved" の印だけを残す（未判定を埋めない）。
+ * - construction.canonical → construction 属性（APPOSITION, NOMINALIZED_CLAUSE,
+ *   GENITIVE_MOD 等。配置側が同格・名詞化節などの形を描き分けるための情報）。
+ * - flags → flags 属性（空白区切り）：APPOSITION(junction)=apposition,
+ *   NOMINALIZED(clauseType)=nominalized, PREDICATION=verbless=verbless,
+ *   PREDICATION=elided=elided。
  * - token の class は morph_raw の接頭辞から（N=noun, V=verb, A=adj, T=det,
- *   PREP=prep, CONJ=conj, ADV=adv, P/D/R=pron）
+ *   PREP=prep, CONJ=conj, ADV=adv, P/D/R=pron。#669 で写像漏れを埋めた：
+ *   PRT=adv, COND=conj, X/I/F/C/K/Q=pron, S=adj, HEB=ptcl, INJ=ptcl,
+ *   ARAM=noun。いずれも Lowfat の w@class で同じ接頭辞の語に最も多い値）
  * - rk-* オフセット（rk-offsets/{BOOK}.json）: 語は xml:id、wg は配下
  *   トークンの範囲キー「先頭ID…末尾ID」で引く。
  */
@@ -19,17 +33,45 @@
 
   var ROLE_MAP = {
     SUBJECT: 's', PREDICATE: 'v', COPULA: 'vc',
-    OBJECT: 'o', OBJECT2: 'o2', INDIRECT_OBJECT: 'o2', COMPLEMENT: 'p'
+    OBJECT: 'o', OBJECT2: 'o2', INDIRECT_OBJECT: 'io', COMPLEMENT: 'p',
+    ADVERBIAL: 'adv', AUX: 'aux'
+  };
+  var FLAG_MAP = {
+    'APPOSITION(junction)': 'apposition',
+    'NOMINALIZED(clauseType)': 'nominalized',
+    'PREDICATION=verbless': 'verbless',
+    'PREDICATION=elided': 'elided'
   };
   var MORPH_CLASS = {
     N: 'noun', V: 'verb', A: 'adj', T: 'det', PREP: 'prep',
-    CONJ: 'conj', ADV: 'adv', P: 'pron', D: 'pron', R: 'pron'
+    CONJ: 'conj', ADV: 'adv', P: 'pron', D: 'pron', R: 'pron',
+    PRT: 'adv', COND: 'conj',
+    X: 'pron', I: 'pron', F: 'pron', C: 'pron', K: 'pron', Q: 'pron',
+    S: 'adj', HEB: 'ptcl', INJ: 'ptcl', ARAM: 'noun'
   };
 
   function morphClass(morphRaw) {
     if (!morphRaw) return '';
     var prefix = String(morphRaw).split('-')[0];
     return MORPH_CLASS[prefix] || '';
+  }
+
+  /* 機能・構文種別・フラグを属性に写す（wg・語の共通）。 */
+  function applyStructure(shim, node) {
+    var fn = node.function && node.function.canonical;
+    if (fn && ROLE_MAP[fn]) shim.attrs['role'] = ROLE_MAP[fn];
+    else if (fn === 'UNRESOLVED') shim.attrs['role-status'] = 'unresolved';
+    var cons = node.construction && node.construction.canonical;
+    if (cons) shim.attrs['construction'] = cons;
+    var flags = node.flags;
+    if (flags && flags.length) {
+      var out = [];
+      for (var i = 0; i < flags.length; i++) {
+        var f = FLAG_MAP[flags[i]] || String(flags[i]).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        if (f && out.indexOf(f) === -1) out.push(f);
+      }
+      if (out.length) shim.attrs['flags'] = out.join(' ');
+    }
   }
 
   /* SR ノード → シム木。parent を設定し、トークンメタを tokenMeta に集める。 */
@@ -51,6 +93,7 @@
       if (id) shimW.attrs['xml:id'] = id;
       var mc = morphClass(ev.morph_raw);
       if (mc) shimW.attrs['class'] = mc;
+      applyStructure(shimW, node);
       tokenMeta.set(id, {
         id: id, text: node.text || '', ref: ev.ref || '',
         rawMorph: ev.morph_raw || ''
@@ -65,8 +108,7 @@
     }
     var rule = node.construction && node.construction.sourceRule;
     if (rule) shim.attrs['rule'] = rule;
-    var fn = node.function && node.function.canonical;
-    if (fn && ROLE_MAP[fn]) shim.attrs['role'] = ROLE_MAP[fn];
+    applyStructure(shim, node);
     var children = node.children || [];
     for (var i = 0; i < children.length; i++) {
       var c = buildShim(children[i], shim, tokenMeta, jaByRef);
@@ -123,5 +165,5 @@
     return { sentences: out };
   }
 
-  global.RoleReadingAdapter = { buildChapter: buildChapter };
+  global.RoleReadingAdapter = { buildChapter: buildChapter, ROLE_MAP: ROLE_MAP, MORPH_CLASS: MORPH_CLASS };
 })(window);

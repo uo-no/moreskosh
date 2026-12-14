@@ -53,6 +53,29 @@
   function A(n, a) { var v = n.attrs ? n.attrs[a] : undefined; return v === undefined ? null : v; }
   function kids(n) { return n.children || []; }
 
+  /* 頭・つなぎの判定では、機能（role 属性）を形態クラスからの推測より優先する（#669）。
+     role を持つ子（adv/io/aux 等。SLOT の role を持つ子がいれば clause 側で扱われる）は
+     その句の修飾要素であって頭ではないので、role の無い子から頭を選ぶ。
+     role の無い候補が無いときだけ従来の形態クラスによる選び方に戻る。 */
+  function pickHead(ks) {
+    var free = function (k) { return !A(k, 'role'); };
+    var hi = ks.findIndex(function (k) { return free(k) && k.tag === 'w' && !NONHEAD.has(A(k, 'class')); });
+    if (hi < 0) hi = ks.findIndex(function (k) { return free(k) && k.tag === 'wg'; });
+    if (hi < 0) hi = ks.findIndex(function (k) { return k.tag === 'w' && !NONHEAD.has(A(k, 'class')); });
+    if (hi < 0) hi = ks.findIndex(function (k) { return k.tag === 'wg'; });
+    if (hi < 0) hi = 0;
+    if (ks[hi] && ks[hi].tag === 'w' && A(ks[hi], 'class') === 'adj') {
+      var headFree = free(ks[hi]);
+      var ni = ks.findIndex(function (k) { return k.tag === 'w' && A(k, 'class') === 'noun' && (!headFree || free(k)); });
+      if (ni >= 0) hi = ni;
+    }
+    return hi;
+  }
+  /* 文・節を縦に積む（stack）かの判定。語は接続詞（role の無いもの）だけをつなぎとみなす。 */
+  function isClauseLike(k) {
+    return k.tag === 'w' ? (A(k, 'class') === 'conj' && !A(k, 'role')) : (A(k, 'class') === 'cl' || A(k, 'type') === 'group' || /Conj/.test(A(k, 'rule') || ''));
+  }
+
   function put(el, x, y) {
     var t = A(el, 'unicode') || el.text || '';
     var w = { el: el, id: A(el, 'xml:id') || el.id || ('w' + words.length), text: t, w: measure(t), x: x, y: y, ay: y, ax: x };
@@ -73,7 +96,7 @@
       if (!ks.length) _pr = { head: null, w: 0, h: 0 };
       else if (ks.some(function (k) { return SLOT[A(k, 'role')]; })) _pr = clause(ks, x, y);
       else {
-        var isCl = function (k) { return k.tag === 'w' ? A(k, 'class') === 'conj' : (A(k, 'class') === 'cl' || A(k, 'type') === 'group' || /Conj/.test(A(k, 'rule') || '')); };
+        var isCl = isClauseLike;
         if (n.tag === 'sentence' || (ks.some(function (k) { return k.tag === 'wg'; }) && ks.every(isCl))) _pr = stack(ks, x, y);
         else _pr = phrase(ks, x, y, pre);
       }
@@ -177,7 +200,7 @@
       if (extra.length && !vseen && lastH !== null) H = Math.max(H, lastH + hMods(extra));
       return H;
     }
-    var isCl = function (k) { return k.tag === 'w' ? A(k, 'class') === 'conj' : (A(k, 'class') === 'cl' || A(k, 'type') === 'group' || /Conj/.test(A(k, 'rule') || '')); };
+    var isCl = isClauseLike;
     if (n.tag === 'sentence' || (ks.some(function (k) { return k.tag === 'wg'; }) && ks.every(isCl))) {
       var cy = 0; for (var j = 0; j < ks.length; j++) { if (ks[j].tag === 'w') continue; var h2 = hgt(ks[j]); if (!h2) continue; cy += Math.max(h2, ROW) + 34; }
       return Math.max(cy - 34, ROW);
@@ -187,10 +210,7 @@
   function hPhrase(ks) {
     var pi = ks.findIndex(function (k) { return k.tag === 'w' && A(k, 'class') === 'prep'; });
     if (pi >= 0 && ks.length > 1) return Math.max(hPhrase(ks.filter(function (_, i) { return i !== pi; })), ROW);
-    var hi = ks.findIndex(function (k) { return k.tag === 'w' && !NONHEAD.has(A(k, 'class')); });
-    if (hi < 0) hi = ks.findIndex(function (k) { return k.tag === 'wg'; });
-    if (hi < 0) hi = 0;
-    if (hi >= 0 && ks[hi].tag === 'w' && A(ks[hi], 'class') === 'adj') { var ni = ks.findIndex(function (k) { return k.tag === 'w' && A(k, 'class') === 'noun'; }); if (ni >= 0) hi = ni; }
+    var hi = pickHead(ks);
     if (ks.length >= 2 && ks[0].parent && A(ks[0].parent, 'rule') === 'ofNPNP') hi = ks.length - 1;
     if (detInline && ks[hi] && ks[hi].tag === 'wg' && A(ks[hi], 'rule') === 'NPofNP') {
       var rest_ = ks.filter(function (_, i) { return i !== hi; });
@@ -230,10 +250,7 @@
       if (r.head) edges.push({ a: p.head, b: r.lead || r.head, kind: 'cont' });
       return { head: p.head, lead: p.head, tail: r.tail || r.head || p.head, w: p.w + 14 + r.w, h: Math.max(r.h, ROW) };
     }
-    var hi = ks.findIndex(function (k) { return k.tag === 'w' && !NONHEAD.has(A(k, 'class')); });
-    if (hi < 0) hi = ks.findIndex(function (k) { return k.tag === 'wg'; });
-    if (hi < 0) hi = 0;
-    if (hi >= 0 && ks[hi].tag === 'w' && A(ks[hi], 'class') === 'adj') { var ni = ks.findIndex(function (k) { return k.tag === 'w' && A(k, 'class') === 'noun'; }); if (ni >= 0) hi = ni; }
+    var hi = pickHead(ks);
     if (ks.length >= 2 && ks[0].parent && A(ks[0].parent, 'rule') === 'ofNPNP') hi = ks.length - 1;
     var rest = ks.filter(function (_, i) { return i !== hi; });
     var short = rest.filter(function (k) { return k.tag === 'w'; });
