@@ -4,5 +4,24 @@
   "origin": "https://moreskosh.com"
  },
  "byStrong": {},
- "byChapter": {}
+ "byChapter": {
+  "1TH 3": [
+   "/ja/blog/infinitive/purpose-and-result/"
+  ],
+  "LUK 14": [
+   "/ja/blog/infinitive/complementary-infinitive/"
+  ],
+  "MAT 13": [
+   "/ja/blog/infinitive/preposition-article-infinitive/"
+  ],
+  "MAT 16": [
+   "/ja/blog/infinitive/noun-infinitive/"
+  ],
+  "MAT 3": [
+   "/ja/blog/infinitive/noun-infinitive/"
+  ],
+  "PHP 1": [
+   "/ja/blog/infinitive/greek-infinitive/"
+  ]
+ }
 }
