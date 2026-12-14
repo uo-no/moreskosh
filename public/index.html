@@ -2568,7 +2568,7 @@ animation: ac-blink 1.2s ease-in-out infinite;
 #app .wlv-chip.gk-word.active { background: var(--accent-light); }
 #app .wlv-chip.gk-word:active { background: var(--accent-mid); }
 
-/* ── 静的ページ共通（まめ知識 / 出典・ポリシー） ── */
+/* ── 静的ページ共通（出典・ポリシー等） ── */
 .static-page {
     max-width: 44em;
     margin: 0 auto;
@@ -3009,12 +3009,6 @@ animation: ac-blink 1.2s ease-in-out infinite;
     font-weight: 700;
 }
 .static-page .aspect-desc { color: var(--text-sub); }
-.static-page .aspect-read {
-    display: block;
-    margin-top: var(--space-xs);
-    color: var(--highlight);
-    font-size: var(--text-body);
-}
 .static-page .back-wrap {
     text-align: center;
     margin-top: 40px;
@@ -3035,7 +3029,7 @@ animation: ac-blink 1.2s ease-in-out infinite;
 .static-page .back-btn:hover { opacity: var(--opacity-primary); }
 /* list-page（ハイライト・最近読んだ）の back-btn は本文プレビューを主役にするため
    緑の塗りつぶしを外し、薄い枠線＋控えめな文字色に止める。
-   他の静的ページ（まめ知識・ロードマップ等）は変更しない。 */
+   他の静的ページ（ロードマップ等）は変更しない。 */
 .static-page.list-page .back-btn {
     background: transparent;
     color: var(--text-sub);
@@ -3053,39 +3047,6 @@ animation: ac-blink 1.2s ease-in-out infinite;
     background: var(--accent-light);
     opacity: 1;
 }
-/* タブ（まめ知識） */
-.static-page .tabs {
-    display: flex;
-    gap: var(--space-xs);
-    margin-bottom: var(--space-md);
-    border-bottom: 2px solid var(--border-soft);
-    position: sticky;
-    top: 0;
-    background: var(--bg-paper);
-    z-index: 100;
-    padding-top: var(--space-sm);
-    overflow-x: auto;
-}
-.static-page .tab-btn {
-    padding: var(--space-sm) var(--space-md);
-    cursor: pointer;
-    border: none;
-    background: none;
-    color: var(--text-sub);
-    font-weight: 500;
-    font-family: inherit;
-    font-size: var(--text-body);
-    border-bottom: 2px solid transparent;
-    transition: color var(--transition-base), border-color var(--transition-base);
-    white-space: nowrap;
-}
-.static-page .tab-btn.active {
-    color: var(--highlight);
-    border-bottom-color: var(--highlight);
-}
-.static-page .tab-content { display: none; }
-.static-page .tab-content.active { display: block; animation: spFadeIn var(--transition-base); }
-@keyframes spFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: var(--opacity-primary); transform: translateY(0); } }
 /* ── モバイル（768px以下）静的ページ余白最適化 ── */
 @media (max-width: 768px) {
     /* 親コンテナの横 padding をゼロにして静的ページ側で制御 */
@@ -3096,13 +3057,6 @@ animation: ac-blink 1.2s ease-in-out infinite;
     /* 静的ページ本体：max-width を解除し、左右 14px 余白のみ */
     .static-page {
         max-width: none;
-        padding-left: 14px;
-        padding-right: 14px;
-    }
-    /* タブバーを画面幅いっぱいに広げる（sticky 背景も端まで届かせる） */
-    .static-page .tabs {
-        margin-left: -14px;
-        margin-right: -14px;
         padding-left: 14px;
         padding-right: 14px;
     }

@@ -477,7 +477,6 @@ const VIEW_LABELS = {
     recentVerses: '最近読んだ箇所',
     recentWords:  '最近見た単語',
     sourcePolicy: '出典・ポリシー',
-    knowledge:    'まめ知識',
     changelog:    '更新情報',
 };
 
@@ -1362,7 +1361,7 @@ async function showRoadmap() {
    技術用語（関数名・DOM・クラス名等）は含めない。
    ══════════════════════════════════════════ */
 
-/* Changelog画面。showAppInfo()/showMameKnowledge()と同じ .static-page 差し替え方式。
+/* Changelog画面。showAppInfo()と同じ .static-page 差し替え方式。
    story/changes は外部JSON（changelog.json）由来のため、entry系データと同じ規律として
    _escH() を必ず通してから描画する（生のテンプレートリテラル結合は禁止）。 */
 async function showChangelog() {
