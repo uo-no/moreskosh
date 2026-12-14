@@ -7,6 +7,12 @@
  *
  * シム木ノード: { tag:'sentence'|'wg'|'w', attrs:{...}, children:[], parent, text, id }
  * 座標の正は作業スペース側であり、本モジュールはその再現のみを行う。
+ *
+ * 下線回避（_avoidUnderlineRuns）は role-reading-layout-l3s.js（StudyPanel の局所図、
+ * 2026-11-05 承認）と同じ処理を写したもの（#669）。#669 で語の role を写すようになり、
+ * 述語→目的語・補語の線が折り返しをまたいで長く迂回する文が増えた。迂回の横移動が
+ * 同じ行の他の語の下線に重なる件数が増えたため、L3S と同じく、端点を動かさずに空いた
+ * レーンへ移す。2 つのファイルで同じ処理を持つので、変えるときは両方を揃える。
  */
 (function (global) {
   'use strict';
@@ -856,6 +862,205 @@
     return d + 'M' + (px + 9) + ',' + (py - 24) + 'L' + (px - 3) + ',' + py;
   }
 
+  /* ── 下線回避（案2） ─────────────────────────────────────────
+   * 水平な線分が「当事者でない語の下線と同一高さで重なる」または
+   * 「下線の直下（8以内）を並走する」場合に、空いている高さへ
+   * 迂回させる。同じ始点の語から同じ高さで出る区間は「共有の幹」
+   * として1本のレーンにまとめて移す。迂回先は字形ボックス・他の
+   * 下線・既配置の水平線と衝突しない候補から選び、文の表示範囲
+   * （語の上下20以内）に収まるものだけを使う。置けない場合は
+   * 元のまま残す。端点は動かさない。 */
+  function _avParse(d) {
+    var toks = d.match(/[MLVH]|-?\d+(?:\.\d+)?/g) || [];
+    var subs = [], cur = null, cmd = null, x = 0, y = 0, i = 0;
+    while (i < toks.length) {
+      var t = toks[i];
+      if (/^[MLVH]$/.test(t)) { cmd = t; i++; continue; }
+      var v = parseFloat(t);
+      if (cmd === 'M') { cur = [[v, parseFloat(toks[i + 1])]]; subs.push(cur); x = v; y = parseFloat(toks[i + 1]); i += 2; cmd = 'L'; }
+      else if (cmd === 'L') { cur.push([v, parseFloat(toks[i + 1])]); x = v; y = parseFloat(toks[i + 1]); i += 2; }
+      else if (cmd === 'H') { cur.push([v, y]); x = v; i++; }
+      else if (cmd === 'V') { cur.push([x, v]); y = v; i++; }
+      else i++;
+    }
+    return subs;
+  }
+  function _avPath(subs) {
+    return subs.map(function (pts) {
+      return pts.map(function (p, j) { return (j === 0 ? 'M' : 'L') + p[0] + ',' + p[1]; }).join('');
+    }).join('');
+  }
+  function _avUlSpan(w) { return [w.x - 3, w.x + w.w + 3 + (w.ew || 0)]; }
+  function _avOverlap(a1, a2, b1, b2) { return Math.min(a2, b2) - Math.max(a1, b1); }
+  function _avFlagOf(e, words, y1, xa, xb) {
+    var victim = null, kind = null;
+    for (var wi = 0; wi < words.length; wi++) {
+      var w = words[wi];
+      if (w === e.a || w === e.b) continue;
+      var us = _avUlSpan(w);
+      var ov = _avOverlap(xa, xb, us[0], us[1]);
+      if (ov <= 0) continue;
+      var dy = y1 - (w.y + 4);
+      if (Math.abs(dy) < 0.6 && ov > 10) return { victim: w, kind: 'coincident' };
+      if (dy > 0.6 && dy <= 8 && ov > 30 && !victim) { victim = w; kind = 'parallel'; }
+    }
+    return victim ? { victim: victim, kind: kind } : null;
+  }
+  function _avChannelOK(ny, spans, e, words, placedH) {
+    for (var si = 0; si < spans.length; si++) {
+      var sp = spans[si];
+      for (var wi = 0; wi < words.length; wi++) {
+        var w = words[wi];
+        var us = _avUlSpan(w);
+        var ov = _avOverlap(sp.xa, sp.xb, us[0], us[1]);
+        var uly = w.y + 4;
+        if (ov > 0) {
+          if (Math.abs(ny - uly) < 0.6) return false;
+          var dy = ny - uly;
+          if (dy > 0.6 && dy <= 8 && ov > 30) return false;
+        }
+        if (ny > w.y - 17 && ny < w.y - 0.5 && _avOverlap(sp.xa, sp.xb, w.x - 1, w.x + w.w + 1) > 0) return false;
+      }
+      var jxs = [sp.x1, sp.x2];
+      for (var ji = 0; ji < jxs.length; ji++) {
+        var jx = jxs[ji];
+        var ylo = Math.min(sp.oy, ny), yhi = Math.max(sp.oy, ny);
+        for (var wj = 0; wj < words.length; wj++) {
+          var w2 = words[wj];
+          if (w2 === e.a || w2 === e.b) continue;
+          if (jx > w2.x - 1 && jx < w2.x + w2.w + 1 && yhi > w2.y - 17 && ylo < w2.y + 4) return false;
+        }
+      }
+    }
+    for (var pi = 0; pi < placedH.length; pi++) {
+      var p = placedH[pi];
+      for (var sj = 0; sj < spans.length; sj++) {
+        var sp2 = spans[sj];
+        var ov2 = _avOverlap(sp2.xa, sp2.xb, p.x1, p.x2);
+        if (ov2 <= 0) continue;
+        if (Math.abs(ny - p.y) < 0.6) return false;
+        if (Math.abs(ny - p.y) <= 3 && ov2 > 30) return false;
+      }
+    }
+    return true;
+  }
+  function _avApplyMove(sub, j, ny) {
+    var p = sub[j], q = sub[j + 1];
+    var oy = p[1], x1 = p[0], x2 = q[0];
+    var verticalApproach = j > 0 && sub[j - 1][0] === x1;
+    var nextPt = j + 2 < sub.length ? sub[j + 2] : null;
+    var verticalDepart = nextPt && nextPt[0] === x2;
+    var out = [];
+    for (var k = 0; k < j; k++) out.push(sub[k]);
+    if (verticalApproach) out.push([x1, ny]);
+    else { out.push([x1, oy]); out.push([x1, ny]); }
+    out.push([x2, ny]);
+    if (nextPt) {
+      if (!verticalDepart) out.push([x2, oy]);
+      for (var k2 = j + 2; k2 < sub.length; k2++) out.push(sub[k2]);
+    } else {
+      out.push([x2, oy]);
+    }
+    sub.length = 0;
+    for (var m = 0; m < out.length; m++) sub.push(out[m]);
+  }
+  function _avRegisterMove(placedH, f, ny) {
+    for (var k = placedH.length - 1; k >= 0; k--) {
+      var p = placedH[k];
+      if (p.own === f.ei && Math.abs(p.y - f.y1) < 0.01 && p.x1 === f.xa && p.x2 === f.xb) placedH.splice(k, 1);
+    }
+    placedH.push({ y: ny, x1: f.xa, x2: f.xb, own: f.ei });
+  }
+  function _avoidUnderlineRuns(sent) {
+    var words = sent.words;
+    if (!words.length) return;
+    var minWY = Infinity, maxWY = -Infinity;
+    words.forEach(function (w) { if (w.y < minWY) minWY = w.y; if (w.y > maxWY) maxWY = w.y; });
+    var work = sent.edges.map(function (e, ei) { return { e: e, ei: ei, subs: _avParse(e.d || edgePath(e)), changed: false }; });
+    var placedH = [];
+    work.forEach(function (w) {
+      for (var si = 0; si < w.subs.length; si++) {
+        var sub = w.subs[si];
+        for (var j = 0; j + 1 < sub.length; j++) {
+          if (sub[j][1] === sub[j + 1][1] && sub[j][0] !== sub[j + 1][0]) {
+            placedH.push({ y: sub[j][1], x1: Math.min(sub[j][0], sub[j + 1][0]), x2: Math.max(sub[j][0], sub[j + 1][0]), own: w.ei });
+          }
+        }
+      }
+    });
+    var flagged = [];
+    work.forEach(function (w) {
+      w.subs.forEach(function (sub, si) {
+        for (var j = 0; j + 1 < sub.length; j++) {
+          var x1 = sub[j][0], y1 = sub[j][1], x2 = sub[j + 1][0], y2 = sub[j + 1][1];
+          if (y1 !== y2 || x1 === x2) continue;
+          var xa = Math.min(x1, x2), xb = Math.max(x1, x2);
+          var f = _avFlagOf(w.e, words, y1, xa, xb);
+          if (f) flagged.push({ ei: w.ei, si: si, j: j, y1: y1, xa: xa, xb: xb, x1: x1, x2: x2, kind: f.kind, aId: w.e.a.id, sub: sub });
+        }
+      });
+    });
+    var groups = new Map();
+    flagged.forEach(function (f) {
+      var key = f.aId + '@' + f.y1;
+      if (!groups.has(key)) groups.set(key, { key: key, items: [], kind: f.kind, y1: f.y1 });
+      groups.get(key).items.push(f);
+    });
+    function laneFor(items, kind, y1) {
+      var cands = kind === 'coincident' ? [12, 18, -24, 24, -30, 30, -36, 36] : [10, 16, -30, 22, -36, 28];
+      for (var ci = 0; ci < cands.length; ci++) {
+        var ny = y1 + cands[ci];
+        if (ny < minWY - 20 || ny > maxWY + 20) continue;
+        var spans = items.map(function (f) { return { xa: f.xa, xb: f.xb, x1: f.x1, x2: f.x2, oy: f.y1 }; });
+        var ok = true;
+        for (var fi = 0; fi < items.length; fi++) {
+          if (!_avChannelOK(ny, spans, work[items[fi].ei].e, words, placedH)) { ok = false; break; }
+        }
+        if (ok) return ny;
+      }
+      return null;
+    }
+    groups.forEach(function (g) {
+      var ny = laneFor(g.items, g.kind, g.y1);
+      if (ny === null) {
+        g.items.forEach(function (f) {
+          var single = laneFor([f], f.kind, f.y1);
+          if (single === null) return;
+          _avApplyMove(f.sub, f.j, single);
+          work[f.ei].changed = true;
+          _avRegisterMove(placedH, f, single);
+        });
+        return;
+      }
+      var sorted = g.items.slice().sort(function (a, b) { return (a.ei - b.ei) || (a.si - b.si) || (b.j - a.j); });
+      var lastSub = null;
+      sorted.forEach(function (f) {
+        var jj = f.j;
+        if (lastSub === f.sub) {
+          jj = -1;
+          for (var k = 0; k + 1 < f.sub.length; k++) {
+            if (f.sub[k][1] === f.sub[k + 1][1] && f.sub[k][1] === f.y1 &&
+                Math.min(f.sub[k][0], f.sub[k + 1][0]) === f.xa && Math.max(f.sub[k][0], f.sub[k + 1][0]) === f.xb) { jj = k; break; }
+          }
+          if (jj < 0) return;
+        }
+        _avApplyMove(f.sub, jj, ny);
+        work[f.ei].changed = true;
+        _avRegisterMove(placedH, f, ny);
+        lastSub = f.sub;
+      });
+    });
+    /* 読書モード側のガード（#669）：この迂回は下向きの経路を前提に作られており、
+       上の行へ戻る線（主語の末尾→上の行の補語など）では経路が崩れて語を横切ることがある。
+       回避後に字形との交差が増える線は、元の経路のまま残す。 */
+    var avBoxes = sent.words.filter(function (w) { return w.text; }).map(_inkBox);
+    work.forEach(function (w) {
+      if (!w.changed) return;
+      var nd = _avPath(w.subs);
+      if (_countHits(_parsePath(nd), avBoxes) <= _countHits(_parsePath(edgePath(w.e)), avBoxes)) w.e.d = nd;
+    });
+  }
+
   /* 章単位レイアウト: 文シム木の配列 → 文ごとの {words, edges, w, h, y0} */
   function layoutChapter(sentenceRoots, opts) {
     words = []; edges = []; EW = new Map(); HM = new Map(); GM = new Map(); b2Pairs = [];
@@ -870,7 +1075,7 @@
       cy += (r ? r.h : 0) + 70;
     }
     resolve();
-    for (var oi = 0; oi < out.length; oi++) _routeLongEdges(out[oi]);
+    for (var oi = 0; oi < out.length; oi++) { _routeLongEdges(out[oi]); _avoidUnderlineRuns(out[oi]); }
     return { sentences: out, height: cy };
   }
 
