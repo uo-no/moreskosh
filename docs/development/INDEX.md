@@ -280,6 +280,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [morph-rule-engine-v1-frozen.md](morph-rule-engine-v1-frozen.md)
 - [neighborhood-view-design.md](neighborhood-view-design.md)
 - [pdf-phase1.md](pdf-phase1.md)
+- [role-diagram-adapter.md](role-diagram-adapter.md)（文の関係図：変換側の機能情報の復元と計測、#669。`scripts/check-role-diagram.cjs` の使い方と変更前後の数値）
 - [pdf-credit.md](pdf-credit.md)（/pdf の有料化の基盤：クレジット台帳・Stripe 都度払い・残高API、#634。管理画面での設定・返金と年2回の残高確認の手順を含む）
 - [phase-N-ux-audit-freeze.md](phase-N-ux-audit-freeze.md)
 - [phrase-reading.md](phrase-reading.md)
