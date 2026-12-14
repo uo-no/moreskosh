@@ -47,8 +47,11 @@
   }
 
   /* 購入の導線を出すか：無料枠・残高を使い切って続きが残るとき。使い放題・試用・上限なしでは出さない */
+  /* 購入導線の表示スイッチ（キュー #673）。購入は2026-12-13から隠蔽中（/pdf/pricing は転送）。再開するときは true に戻す */
+  const PURCHASE_LINKS_VISIBLE = false;
+
   function showBuy(ctx) {
-    return !!ctx && !ctx.unlimited && !ctx.noLimit;
+    return PURCHASE_LINKS_VISIBLE && !!ctx && !ctx.unlimited && !ctx.noLimit;
   }
 
   /* 打ち切りの画面に添える文（文言は実装時にユーザー確認：キュー #635。ここは暫定案） */
@@ -103,5 +106,5 @@
     return null;
   }
 
-  return { REFUND_TEXT, PACKS, yen, balanceText, planText, showBuy, BUY_LEAD, BUY_NEED_LOGIN, TEXT_PENDING, TEXT_PENDING_LATE, TEXT_CANCEL, textReflected, errText, PENDING_KEY, readPending, writePending, reflected, historyLine, deleteWarn, KIND_JA };
+  return { PURCHASE_LINKS_VISIBLE, REFUND_TEXT, PACKS, yen, balanceText, planText, showBuy, BUY_LEAD, BUY_NEED_LOGIN, TEXT_PENDING, TEXT_PENDING_LATE, TEXT_CANCEL, textReflected, errText, PENDING_KEY, readPending, writePending, reflected, historyLine, deleteWarn, KIND_JA };
 });

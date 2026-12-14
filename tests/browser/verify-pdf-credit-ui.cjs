@@ -103,7 +103,7 @@ async function printOnce(page) {
       const st = { balance: 50, base };
       const { ctx, page } = await newPage(browser, st, { login: false });
       await page.goto(base + '/pdf'); await page.waitForTimeout(800);
-      check('A0 /pdf：購入欄（パック・返金文言・購入ボタン）は無く、無料枠の案内と「ページ分の購入はこちら」→ /pdf/pricing だけが残る', !(await page.$('#pdf-buy')) && !(await page.$('#pdf-packs')) && !(await page.$('[data-buy]')) && !/¥1,000|返金|Stripe|特定商取引/.test(await page.evaluate(() => document.body.textContent)) && /1日3ページまで/.test((await txt(page, '.pdf-intro')) || '') && (await txt(page, '#pdf-pricing-link')) === 'ページ分の購入はこちら' && (await page.getAttribute('#pdf-pricing-link', 'href')) === '/pdf/pricing');
+      check('A0 /pdf：購入欄（パック・返金文言・購入ボタン）は無く、無料枠の案内だけが残る。「ページ分の購入はこちら」は隠れている（#673。再開時は PURCHASE_LINKS_VISIBLE を true に）', !(await page.$('#pdf-buy')) && !(await page.$('#pdf-packs')) && !(await page.$('[data-buy]')) && !/¥1,000|返金|Stripe|特定商取引/.test(await page.evaluate(() => document.body.textContent)) && /1日3ページまで/.test((await txt(page, '.pdf-intro')) || '') && !(await vis(page, '#pdf-pricing-link')) && (await txt(page, '#pdf-pricing-link')) === 'ページ分の購入はこちら' && (await page.getAttribute('#pdf-pricing-link', 'href')) === '/pdf/pricing');
       await page.goto(base + '/pdf/pricing'); await page.waitForTimeout(800);
       const pt = await page.title();
       check('A0 /pdf/pricing：配信（末尾スラッシュも）・title・canonical・「← Make PDF に戻る」', (await (await page.goto(base + '/pdf/pricing/')).status()) === 200 && /ページ分の購入.*Make PDF/.test(pt) && (await page.$eval('link[rel=canonical]', (l) => l.href)) === 'https://moreskosh.com/pdf/pricing' && (await page.getAttribute('#pdf-back', 'href')) === '/pdf', pt);
@@ -133,7 +133,7 @@ async function printOnce(page) {
       const hint = await txt(page, '#pdf-buy-hint-text');
       const href = await page.getAttribute('#pdf-buy-hint-go', 'href');
       check('B 上限：従来の文B（凍結）のまま', cut === CUT_B || cut === CUT_A, cut);
-      check('B 上限：購入の案内（有料で今日のうちに続きを作れる旨・ログインが要る旨）とログイン導線', /今日のうちに続きを作れます/.test(hint || '') && /ログインが必要/.test(hint || '') && /^\/account\?return=/.test(href || '') && decodeURIComponent(href).includes('/pdf/pricing?url=moreskosh.com'), `${hint} | ${href}`);
+      check('B 上限：購入の案内は隠れている（#673。購入再開まで）', !(await vis(page, '#pdf-buy-hint')), `${hint} | ${href}`);
       check('B 上限：クレジットの RPC を呼ばない（未ログイン）', st.calls.status === 0 && st.calls.consume.length === 0);
       errs.push(...page.errors, ...page.csp); await ctx.close();
     }
@@ -161,8 +161,8 @@ async function printOnce(page) {
       await printOnce(page);
       const cut = await txt(page, '#pdf-limit');
       check('D 続き方式を維持：途中までの印刷・続きの保存・文A（凍結）', cut === CUT_A && (await page.evaluate(() => localStorage.getItem('pdf_progress_v1'))) !== null, cut);
-      check('D 購入の導線（ログイン済みは「ページ分を購入する」）が出る', (await txt(page, '#pdf-buy-hint-go')) === 'ページ分を購入する' && /今日のうちに続きを作れます/.test((await txt(page, '#pdf-buy-hint-text')) || '') && !/ログインが必要/.test((await txt(page, '#pdf-buy-hint-text')) || ''));
-      await page.click('#pdf-buy-hint-go');
+      check('D 購入の導線は隠れている（#673。購入再開まで）', !(await vis(page, '#pdf-buy-hint')));
+      await page.goto(base + '/pdf/pricing?url=' + encodeURIComponent(QS));
       await page.waitForURL(/\/pdf\/pricing\?url=/, { timeout: 10000 });
       check('D 導線を押すと、購入ページ /pdf/pricing へ移る（元の冊子の url= を持つ）・購入欄が見え、「← Make PDF に戻る」は元の冊子へ', (await vis(page, '#pdf-buy')) && decodeURIComponent(page.url()).includes(QS) && decodeURIComponent(await page.getAttribute('#pdf-back', 'href')).includes('/pdf?url=' + QS), page.url());
       errs.push(...page.errors, ...page.csp); await ctx.close();

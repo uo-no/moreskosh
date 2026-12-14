@@ -248,7 +248,7 @@
     bal.textContent = `${st.balance}ページ分`;
     paid.textContent = CU.yen(st.yen_paid) + '（税込）';
     unl.textContent = st.unlimited ? '使い放題です（有料分は引きません）' : `いいえ（お支払いの累計が ${CU.yen(A.pdfCredits.UNLIMITED_AT_YEN)} に達すると、使い放題になります）`;
-    $('acct-credit-buy').hidden = !!st.unlimited;
+    $('acct-credit-buy').hidden = !!st.unlimited || !CU.PURCHASE_LINKS_VISIBLE; // 購入再開まで隠す（#673）
     let rows = [];
     try { rows = await A.pdfCredits.history(30); } catch (_) { /* 履歴が読めなくても残高は出す */ }
     ul.textContent = '';
