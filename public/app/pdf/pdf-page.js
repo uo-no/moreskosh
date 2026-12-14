@@ -751,7 +751,7 @@
     $('pdf-plan').textContent = pt || '';
     $('pdf-plan').hidden = !pt;
     /* 使い放題なら購入ページへのリンクを隠す（パック一覧は /pdf/pricing） */
-    $('pdf-pricing-link').parentNode.hidden = unl;
+    $('pdf-pricing-link').parentNode.hidden = unl || !U.PURCHASE_LINKS_VISIBLE; // 購入再開まで隠す（#673）
     $('pdf-pricing-link').setAttribute('href', pricingHref());
     if (!$('pdf-buy-hint').hidden) renderBuyHint();
   }
