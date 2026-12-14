@@ -15,6 +15,11 @@
  *        2026-12 時点で rk-availability は全章 sp=false のため、342 は画面には出ていない）
  *      で配置し、線（edgePath）の線分が語の字形ボックスを横切る件数（線×語の組、
  *      その線の端の語を含む）と、水平な線分が語の下線に重なる件数を数える。
+ *      #670 から：線どうしの交差・重なり（端の語を共有しない2本の線の線分が内側で交わるか、
+ *      同じ直線上で 2px を超えて重なる組の数）、長い斜め線（水平でも垂直でもない 40px 超の線分の数）、
+ *      冠詞の印（laid.arts。名詞の下線の直下の薄い帯を箱とし、その名詞自身の線は数えない）も数える。
+ *      座標は配置エンジンの座標（原語の行・冠詞の帯を足す描画時の縦の伸ばし rkGeom の前）。
+ *      伸ばしは単調なので、交差の有無は描画後と同じ。
  *   3. 比較（--baseline <dir>）：別のアダプタ・レイアウト一式（例：変更前の
  *      public/core を書き出したディレクトリ）でも同じ計測をし、配置が変わった
  *      文の件数（語の座標または線の経路が1つでも違う文）を出す。
@@ -173,21 +178,51 @@ function pageMeasure(arg) {
         const res = L.layoutChapter(chap.sentences.map((s) => s.root), { spWrapW: cfg.wrap });
         const PADX = L.PADX;
         const per = [];
+        /* #670：線どうしの交差・重なり。端の語を共有しない2本の線について、線分が内側で交わる（端点の接触は除く）か、
+           同じ直線上で 2px を超えて重なる組を1と数える（線の組の数） */
+        function segX(a, b) {
+            const [x1, y1, x2, y2] = a, [x3, y3, x4, y4] = b;
+            const d = (x2 - x1) * (y4 - y3) - (y2 - y1) * (x4 - x3);
+            if (Math.abs(d) < 1e-9) {
+                /* 平行：同一直線上なら射影の重なり */
+                if (Math.abs((x3 - x1) * (y2 - y1) - (y3 - y1) * (x2 - x1)) > 1e-6 * (Math.abs(x2 - x1) + Math.abs(y2 - y1) + 1)) return false;
+                const h = Math.abs(x2 - x1) >= Math.abs(y2 - y1);
+                const [p1, p2, p3, p4] = h ? [x1, x2, x3, x4] : [y1, y2, y3, y4];
+                return Math.min(Math.max(p1, p2), Math.max(p3, p4)) - Math.max(Math.min(p1, p2), Math.min(p3, p4)) > 2;
+            }
+            const t = ((x3 - x1) * (y4 - y3) - (y3 - y1) * (x4 - x3)) / d;
+            const u = ((x3 - x1) * (y2 - y1) - (y3 - y1) * (x2 - x1)) / d;
+            const E = 0.02;
+            return t > E && t < 1 - E && u > E && u < 1 - E;
+        }
         res.sentences.forEach((laid, si) => {
-            const ws = laid.words.filter((w) => w.text);
-            let cross = 0, crossOwn = 0, ul = 0;
+            /* #670 以降、冠詞は名詞の下の小さな印（laid.arts）。字形の箱は名詞の下線の帯（y+4〜y+5）に置いて数える（変更前は独立の語として words に入る） */
+            const ws = laid.words.filter((w) => w.text).concat((laid.arts || []).map((a) => ({ x: a.x, w: a.w, y: a.y, art: true, text: a.text, host: a.host })));
+            let cross = 0, crossOwn = 0, ul = 0, lx = 0, diag = 0;
+            const segsOf = laid.edges.map((e) => parse(e.d || L.edgePath(e)));
+            for (let i = 0; i < laid.edges.length; i++) {
+                for (const s of segsOf[i]) if (s[0] !== s[2] && s[1] !== s[3] && Math.hypot(s[2] - s[0], s[3] - s[1]) > 40) diag++;
+                const ei = laid.edges[i];
+                for (let j = i + 1; j < laid.edges.length; j++) {
+                    const ej = laid.edges[j];
+                    if (ei.a === ej.a || ei.a === ej.b || ei.b === ej.a || ei.b === ej.b) continue;
+                    if (segsOf[i].some((a) => segsOf[j].some((b) => segX(a, b)))) lx++;
+                }
+            }
             for (const e of laid.edges) {
                 const segs = parse(e.d || L.edgePath(e));
                 for (const w of ws) {
-                    const box = { l: w.x - 1, r: w.x + w.w + 1, t: w.y - 19, b: w.y + 3 };
+                    const box = w.art ? { l: w.x, r: w.x + w.w, t: w.y + 4.2, b: w.y + 5 } : { l: w.x - 1, r: w.x + w.w + 1, t: w.y - 19, b: w.y + 3 };
+                    if (w.art && (w === e.a || w === e.b || (e.a && e.a === w.host) || (e.b && e.b === w.host))) continue;
                     if (segs.some((s) => hits(s, box))) { cross++; if (w === e.a || w === e.b) crossOwn++; }
+                    if (w.art) continue;
                     const uy = w.y + 4, ul0 = w.x - PADX, ul1 = w.x + w.w + PADX + (w.ew || 0);
                     if (w !== e.a && w !== e.b && segs.some((s) => s[1] === s[3] && Math.abs(s[1] - uy) <= 1 && Math.min(Math.max(s[0], s[2]), ul1) - Math.max(Math.min(s[0], s[2]), ul0) > 2)) ul++;
                 }
             }
             const sig = laid.words.map((w) => w.id + '@' + Math.round(w.x) + ',' + Math.round(w.y - laid.y0)).join(';') + '|' +
                 laid.edges.map((e) => e.kind + ':' + (e.a && e.a.id) + '>' + (e.b && e.b.id)).join(';');
-            per.push({ ref: chap.sentences[si].ref, cross, crossOwn, ul, sig, kinds: laid.edges.map((e) => e.kind) });
+            per.push({ ref: chap.sentences[si].ref, cross, crossOwn, ul, lx, diag, sig, kinds: laid.edges.map((e) => e.kind) });
         });
         out[cfg.name] = per;
     }
@@ -223,8 +258,9 @@ async function geometry(coreDir, chapters, browser) {
 }
 
 function summarize(per) {
-    const s = { sentences: per.length, cross: 0, crossOwn: 0, ul: 0, sentencesWithCross: 0, kinds: {} };
+    const s = { sentences: per.length, cross: 0, crossOwn: 0, ul: 0, lx: 0, diag: 0, sentencesWithCross: 0, sentencesWithLx: 0, kinds: {} };
     for (const p of per) {
+        s.lx += p.lx; s.diag += p.diag; if (p.lx) s.sentencesWithLx++;
         s.cross += p.cross; s.crossOwn += p.crossOwn; s.ul += p.ul; if (p.cross) s.sentencesWithCross++;
         for (const k of p.kinds) s.kinds[k] = (s.kinds[k] || 0) + 1;
     }
@@ -265,22 +301,25 @@ async function main() {
                     cur[cfg.name].forEach((p, i) => { const b = base[cfg.name][i]; if (!b || b.sig !== p.sig) changed.push(p.ref); });
                     g.changedSentences = changed.length;
                     g.changedSample = changed.slice(0, 20);
-                    let up = 0, down = 0; const crossUp = [], ulUp = [];
+                    let up = 0, down = 0, lxUpN = 0, lxDownN = 0; const crossUp = [], ulUp = [], lxUp = [];
                     cur[cfg.name].forEach((p, i) => {
                         const b = base[cfg.name][i]; if (!b) return;
                         if (p.cross > b.cross) { up++; crossUp.push(`${p.ref}(${b.cross}→${p.cross})`); } else if (p.cross < b.cross) down++;
                         if (p.ul > b.ul) ulUp.push(`${p.ref}(${b.ul}→${p.ul})`);
+                        if (p.lx > b.lx) { lxUpN++; lxUp.push(`${p.ref}(${b.lx}→${p.lx})`); } else if (p.lx < b.lx) lxDownN++;
                     });
                     g.sentencesCrossUp = up; g.sentencesCrossDown = down; g.crossUpRefs = crossUp; g.ulUpRefs = ulUp;
+                    g.sentencesLxUp = lxUpN; g.sentencesLxDown = lxDownN; g.lxUpRefs = lxUp;
                 }
                 result.geometry[cfg.name] = g;
                 console.log(`[幾何 ${cfg.name}] 文 ${g.current.sentences}`);
-                const line = (lbl, s) => console.log(`  ${lbl}: 線×語の交差 ${s.cross}（うち自分の端の語 ${s.crossOwn}）・交差のある文 ${s.sentencesWithCross}・下線への重なり ${s.ul}・線の種類 ${JSON.stringify(s.kinds)}`);
+                const line = (lbl, s) => console.log(`  ${lbl}: 線×語の交差 ${s.cross}（うち自分の端の語 ${s.crossOwn}）・交差のある文 ${s.sentencesWithCross}・下線への重なり ${s.ul}・線どうしの交差/重なり ${s.lx}（文 ${s.sentencesWithLx}）・長い斜め線（40px 超） ${s.diag}・線の種類 ${JSON.stringify(s.kinds)}`);
                 if (g.baseline) line('baseline', g.baseline);
                 line('current ', g.current);
                 if (base) {
                     console.log(`  配置が変わった文: ${g.changedSentences}（交差が増えた文 ${g.sentencesCrossUp}・減った文 ${g.sentencesCrossDown}）`);
                     if (g.crossUpRefs.length) console.log(`  交差が増えた文: ${g.crossUpRefs.slice(0, 30).join(' ')}${g.crossUpRefs.length > 30 ? ' …' : ''}`);
+                    console.log(`  線どうしの交差/重なりが増えた文 ${g.sentencesLxUp}・減った文 ${g.sentencesLxDown}${g.lxUpRefs.length ? '：' + g.lxUpRefs.slice(0, 20).join(' ') : ''}`);
                     if (g.ulUpRefs.length) console.log(`  下線への重なりが増えた文（${g.ulUpRefs.length}）: ${g.ulUpRefs.slice(0, 30).join(' ')}${g.ulUpRefs.length > 30 ? ' …' : ''}`);
                 }
             }

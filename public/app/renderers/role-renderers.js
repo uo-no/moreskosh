@@ -101,6 +101,8 @@ async function _renderRoleReadingView(app, srData, elData) {
     }
     const offsets = await _loadRkOffsets(book);
     if (!wrap.isConnected) return; /* 描画中に画面が切り替わった */
+    /* #670：凡例を図の近くに常時置く（StudyPanel・FishGate と同じ） */
+    wrap.insertAdjacentHTML('afterbegin', _rkLegendHTML());
 
     const bdTokenMap = (window.RKReadingAdapter && RKReadingAdapter.buildTokenMap)
         ? RKReadingAdapter.buildTokenMap(elData) : new Map();
@@ -170,59 +172,35 @@ async function _renderRoleReadingView(app, srData, elData) {
         secEl.setAttribute('data-ref', s.ref || '');
         const refText = (s.ref || '').replace(/^\S+\s+\d+:/, '');
         if (laid && laid.words.length) {
-            let minX = Infinity, maxX = -Infinity, minY = Infinity;
-            for (const w of laid.words) { minX = Math.min(minX, w.x); maxX = Math.max(maxX, w.x + w.w); minY = Math.min(minY, w.y); }
-            /* 節番号は他のモードと同様に、図の先頭行の先頭の語の左に置く
-               （従来は番号だけの行が図の上に1行あり、その分空白に見えた）。
-               SVG内のテキストとして先頭行のベースラインに揃える。 */
-            let anchorX = Infinity;
-            for (const w of laid.words) { if (w.y === minY) anchorX = Math.min(anchorX, w.x); }
-            const vbLeft = Math.min(minX - 18, anchorX - 52);
-            const vbRight = maxX + 18;
-            const svg = document.createElementNS(NS, 'svg');
-            svg.setAttribute('viewBox', `${vbLeft} ${laid.y0 - 36} ${vbRight - vbLeft} ${laid.h + 66}`);
-            svg.setAttribute('class', 'role-svg');
+            /* #670：RK の見せ方（2行の語・冠詞・前置詞の斜め線・節番号）は _rkDrawSentence に集約。
+               文の先頭が節の頭なら節番号は図の中の語に付くので、外の番号は付けない。 */
+            const tokIdOf = (w) => { const m = s.tokenMeta.get(w.id); const bd = m && m.ref ? _rkRefToBd.get(m.ref) : null; return bd && bd.tokenId != null ? String(Number(bd.tokenId)) : ''; };
+            const dr = _rkDrawSentence(laid, (e) => RoleReadingLayout.edgePath(e), { refOf: (w) => { const m = s.tokenMeta.get(w.id); return m && m.ref ? m.ref : ''; }, tokenIdOf: tokIdOf });
+            const svg = dr.svg, bb = dr.bbox;
+            const refVerse = (/:(\d+)/.exec(s.ref || '') || [])[1] || '';
+            const innerHasRef = laid.words.concat(laid.arts || []).some(w => w.vn && w.vn === refVerse);
+            let anchorX = Infinity, firstTop = Infinity;
+            for (const o of dr.geom.words) { if (o.top < firstTop - 0.5) { firstTop = o.top; anchorX = o.w.x; } else if (Math.abs(o.top - firstTop) <= 0.5) anchorX = Math.min(anchorX, o.w.x); }
+            const showOuter = !!refText && !innerHasRef;
+            const vbLeft = showOuter ? Math.min(bb.minX - 18, anchorX - 52) : bb.minX - 18;
+            const vbRight = bb.maxX + 18;
+            const vbTop = bb.minY - 12, vbH = (bb.maxY + 16) - vbTop;
+            svg.setAttribute('viewBox', `${vbLeft} ${vbTop} ${vbRight - vbLeft} ${vbH}`);
             /* 文字サイズは他のモードに合わせ、全ての文で固定倍率にする
                （倍率は描画前に textScale として算出済み）。 */
-            const extentW = vbRight - vbLeft;
             const scale = textScale;
-            svg.style.width = Math.round(extentW * scale) + 'px';
-            svg.style.height = Math.round((laid.h + 66) * scale) + 'px';
-            if (refText) {
+            svg.style.width = Math.round((vbRight - vbLeft) * scale) + 'px';
+            svg.style.height = Math.round(vbH * scale) + 'px';
+            if (showOuter) {
                 const vn = document.createElementNS(NS, 'text');
                 vn.setAttribute('class', 'vnum');
                 vn.setAttribute('x', String(anchorX - 16));
-                vn.setAttribute('y', String(minY));
+                vn.setAttribute('y', String(firstTop + 19));
                 vn.setAttribute('text-anchor', 'end');
                 vn.textContent = refText;
-                svg.appendChild(vn);
+                svg.insertBefore(vn, svg.firstChild);
             }
-            const _conn = _segConnectedWords(laid.words, laid.edges);
-            for (const e of laid.edges) {
-                if (e && e.b && _conn.wordSet.has(e.b) && !_conn.connected.has(e.b)) continue;
-                const p = document.createElementNS(NS, 'path');
-                p.setAttribute('d', RoleReadingLayout.edgePath(e));
-                p.setAttribute('class', 'e ' + e.kind);
-                svg.appendChild(p);
-            }
-            laid.words.forEach((w, wi) => {
-                const g = document.createElementNS(NS, 'g');
-                g.setAttribute('class', 'wn');
-                g.setAttribute('data-i', String(wi));
-                if (w.text) {
-                    const ul = document.createElementNS(NS, 'line');
-                    ul.setAttribute('x1', String(w.x - RoleReadingLayout.PADX));
-                    ul.setAttribute('x2', String(w.x + w.w + RoleReadingLayout.PADX + (w.ew || 0)));
-                    ul.setAttribute('y1', String(w.y + 4));
-                    ul.setAttribute('y2', String(w.y + 4));
-                    ul.setAttribute('class', 'ul');
-                    g.appendChild(ul);
-                }
-                const t = document.createElementNS(NS, 'text');
-                t.setAttribute('x', String(w.x));
-                t.setAttribute('y', String(w.y));
-                t.textContent = w.text;
-                g.appendChild(t);
+            for (const [g, w] of dr.wordEls) {
                 const meta = s.tokenMeta.get(w.id);
                 if (meta && meta.ref) {
                     g.style.cursor = 'pointer';
@@ -235,8 +213,7 @@ async function _renderRoleReadingView(app, srData, elData) {
                         openStudyPanel(meta.text, meta.rawMorph, meta.ref, (bd && bd.lemma) || '');
                     });
                 }
-                svg.appendChild(g);
-            });
+            }
             secEl.appendChild(svg);
         } else if (refText) {
             /* 図が無い文は従来どおり番号だけの行で示す */
@@ -281,6 +258,87 @@ function _roleTextScale() {
     return window._roleTextScaleCache;
 }
 
+
+/* ─────────────────────────────────────────────
+   #670：RK の見せ方で1文を SVG に描く（読書モード・FishGate・StudyPanel 共通）。
+   - 語は2行：グロスの下に原語を小さく常時併記（節の最初の語には節番号を原語の行の頭に小さく）。
+   - 冠詞は名詞の下の短い斜め線の上に小さく淡く。前置詞は小さく、目的語の線へ下りる斜め線の上に。
+   - 線の形：主語｜述語（下線を貫く縦線）、述語｜目的語（下線で止まる縦線）、述語＼補語、
+     修飾（頭の直下で短く斜め→縦→入口で斜め）、同格（二重線）、分詞（脚の付いた台座）、
+     節のつながり（破線）。凡例 _rkLegendHTML はこの形と同じ線で描く。
+   縦の座標は RoleReadingLayout.rkGeom（配置後に語の帯を伸ばす単調な写像）で決める。
+   返り値 { svg, bbox, geom, wordEls: Map(g → 配置の語) }。
+   ───────────────────────────────────────────── */
+function _rkDrawSentence(laid, edgePathFn, opts) {
+    opts = opts || {};
+    const NS = 'http://www.w3.org/2000/svg';
+    const G = RoleReadingLayout.rkGeom(laid);
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'role-svg rk');
+    const mk = (tag, attrs, parent) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, String(attrs[k])); (parent || svg).appendChild(el); return el; };
+    const f1 = (v) => String(Math.round(v * 10) / 10);
+    const conn = _segConnectedWords(laid.words, laid.edges);
+    for (const e of laid.edges) {
+        if (e && e.b && conn.wordSet.has(e.b) && !conn.connected.has(e.b)) continue;
+        const d = G.path(edgePathFn(e));
+        if (e.appos) { mk('path', { d, class: 'e appos-o' }); mk('path', { d, class: 'e appos-i' }); }
+        else mk('path', { d, class: 'e ' + e.kind });
+    }
+    const wordEls = new Map();
+    const tagWord = (g, w) => {
+        const ref = opts.refOf ? opts.refOf(w) : '';
+        if (ref) g.setAttribute('data-ref', ref);
+        const tid = opts.tokenIdOf ? opts.tokenIdOf(w) : '';
+        if (tid) g.setAttribute('data-token-id', tid);
+        if (opts.focusId && w.id === opts.focusId) g.classList.add('focus');
+        wordEls.set(g, w);
+    };
+    const gkText = (parent, x, y, vn, gk, cls) => {
+        if (!vn && !gk) return;
+        const t = mk('text', { x: f1(x), y: f1(y), class: cls }, parent);
+        if (vn) { const sp = document.createElementNS(NS, 'tspan'); sp.setAttribute('class', 'vn'); sp.textContent = vn + (gk ? ' ' : ''); t.appendChild(sp); }
+        if (gk) t.appendChild(document.createTextNode(gk));
+    };
+    G.words.forEach((o, wi) => {
+        const w = o.w;
+        const g = mk('g', { class: 'wn' + (w.fw === 'prep' ? ' fw' : ''), 'data-i': wi });
+        if (w.text) {
+            if (o.slant) mk('line', { x1: f1(o.slant[0]), y1: f1(o.slant[1]), x2: f1(o.slant[2]), y2: f1(o.slant[3]), class: 'ul' }, g);
+            else mk('line', { x1: f1(o.x1), x2: f1(o.x2), y1: f1(o.ul), y2: f1(o.ul), class: 'ul' }, g);
+            if (w.ptc) mk('path', { d: 'M' + f1(o.x1) + ',' + f1(o.ul) + 'v7M' + f1(o.x2) + ',' + f1(o.ul) + 'v7', class: 'ul ped' }, g);
+        }
+        mk('text', { x: f1(w.x), y: f1(o.glossY), class: 'gl' }, g).textContent = w.text;
+        if (w.text) gkText(g, w.x, o.gkY, w.vn, w.gk, 'gk');
+        tagWord(g, w);
+    });
+    G.arts.forEach((o) => {
+        const w = o.w;
+        const g = mk('g', { class: 'wn art' });
+        mk('line', { x1: f1(o.slant[0]), y1: f1(o.slant[1]), x2: f1(o.slant[2]), y2: f1(o.slant[3]), class: 'art-l' }, g);
+        gkText(g, o.x, o.y, w.vn, w.text, 'art-t');
+        tagWord(g, w);
+    });
+    return { svg, bbox: G.bbox, geom: G, wordEls };
+}
+
+/* #670：凡例。図の近くに常時小さく置く。線は _rkDrawSentence と同じ形・同じクラスで描く。 */
+function _rkLegendHTML() {
+    const L = (d, extra) => `<path d="${d}" class="e${extra ? ' ' + extra : ''}"/>`;
+    const U = (x1, x2, y) => `<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" class="ul"/>`;
+    const item = (svg, label) => `<li><svg viewBox="0 0 44 24" aria-hidden="true">${svg}</svg><span>${label}</span></li>`;
+    const items = [
+        item(U(2, 42, 14) + L('M22,3L22,21'), _T('rk.legendSV', '主語｜述語')),
+        item(U(2, 42, 14) + L('M22,3L22,14'), _T('rk.legendVO', '述語｜目的語')),
+        item(U(2, 42, 14) + L('M22,3L27,14'), _T('rk.legendVP', '述語＼補語')),
+        item(U(2, 22, 6) + L('M8,6L13,10V17L19,22') + U(19, 42, 22), _T('rk.legendMod', '修飾（頭の下から）')),
+        item(`<line x1="6" y1="13" x2="22" y2="22" class="ul"/>` + U(22, 42, 22) + `<text x="7" y="10" class="lg-fw">ἐν</text>`, _T('rk.legendPrep', '前置詞（斜め線の上）')),
+        item(U(2, 42, 9) + `<line x1="6" y1="9" x2="11" y2="17" class="art-l"/><text x="13" y="21" class="art-t">ὁ</text>`, _T('rk.legendArt', '冠詞（名詞の下に小さく）')),
+        item(U(2, 22, 6) + L('M7,6L12,10V17L18,22') + L('M10.5,6L15.5,10V17L20,20') + U(19, 42, 22), _T('rk.legendAppos', '同格（二重線）')),
+        item(U(6, 38, 12) + `<path d="M6,12v7M38,12v7" class="ul ped"/>`, _T('rk.legendPtc', '分詞（台座）')),
+        item(L('M10,4L10,12H32L32,22', 'dash'), _T('rk.legendDash', '節のつながり（破線）'))
+    ];
+    return `<div class="rk-legend"><ul>${items.join('')}</ul><p class="rk-legend-note">${_T('rk.legendNote', '各語の下の小さな文字は原語、その頭の数字は節番号です。')}</p></div>`;
+}
 
 /* ─────────────────────────────────────────────
    語の役割の局所表示（StudyPanel 第3層）:
@@ -345,65 +403,23 @@ async function _buildLocalRelationFrame(ref) {
     const result = RoleReadingLayoutL3S.layoutChapter([sentence.root], { spWrapW: null });
     const laid = result && result.sentences && result.sentences[0];
     if (!laid || !laid.words.length) return null;
-    const words = laid.words;
-    const _connF = _segConnectedWords(laid.words, laid.edges);
-    const edges = laid.edges.filter(e => !(e && e.b && _connF.wordSet.has(e.b) && !_connF.connected.has(e.b)));
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, center = null;
-    for (const w of words) {
-        minX = Math.min(minX, w.x); maxX = Math.max(maxX, w.x + w.w);
-        minY = Math.min(minY, w.y); maxY = Math.max(maxY, w.y);
-        if (w.id === centerId) center = w;
-    }
+    /* #670：描画は読書モードと共通の _rkDrawSentence（2行の語・冠詞・前置詞の斜め線・節番号・凡例と同じ線の形）。
+       選んだ語が冠詞のときは、冠詞の語を中心にする。 */
+    const dr = _rkDrawSentence(laid, (e) => RoleReadingLayoutL3S.edgePath(e), {
+        refOf: (w) => { const m = sentence.tokenMeta.get(w.id); return m && m.ref ? m.ref : ''; },
+        focusId: centerId
+    });
+    let center = null, centerTop = 0;
+    for (const o of dr.geom.words) if (o.w.id === centerId) { center = o.w; centerTop = o.top; }
+    for (const o of dr.geom.arts) if (o.w.id === centerId) { center = o.w; centerTop = o.y - 12; }
     if (!center) return null;
-    /* 線の経路が語より外へはみ出す場合（左端チャネルの分散など）も
-       表示範囲に含め、はみ出した線が枠端で切れないようにする。 */
-    for (const e of edges) {
-        const toks = RoleReadingLayoutL3S.edgePath(e).match(/[MLVH]|-?\d+(?:\.\d+)?/g) || [];
-        let pcmd = null;
-        for (let ti = 0; ti < toks.length; ti++) {
-            const tk = toks[ti];
-            if (/^[MLVH]$/.test(tk)) { pcmd = tk; continue; }
-            const v = parseFloat(tk);
-            if (pcmd === 'H') { minX = Math.min(minX, v); maxX = Math.max(maxX, v); }
-            else if (pcmd === 'M' || pcmd === 'L') { minX = Math.min(minX, v); maxX = Math.max(maxX, v); ti++; if (pcmd === 'M') pcmd = 'L'; }
-        }
-    }
-    minX -= 18; maxX += 18;
-    const top = minY - 40, widthU = maxX - minX, heightU = (maxY - minY) + 70;
-    const NS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(NS, 'svg');
+    const bb = dr.bbox;
+    const minX = bb.minX - 18, maxX = bb.maxX + 18;
+    const top = bb.minY - 22, widthU = maxX - minX, heightU = (bb.maxY + 30) - top;
+    const svg = dr.svg;
     svg.setAttribute('viewBox', `${minX} ${top} ${widthU} ${heightU}`);
-    svg.setAttribute('class', 'role-svg');
     svg.style.width = Math.round(widthU * scale) + 'px';
     svg.style.height = Math.round(heightU * scale) + 'px';
-    for (const e of edges) {
-        const p = document.createElementNS(NS, 'path');
-        p.setAttribute('d', RoleReadingLayoutL3S.edgePath(e));
-        p.setAttribute('class', 'e ' + e.kind);
-        svg.appendChild(p);
-    }
-    for (const w of words) {
-        const g = document.createElementNS(NS, 'g');
-        g.setAttribute('class', 'wn' + (w.id === centerId ? ' focus' : ''));
-        /* #469: 図の中の語タップで、その語を選択するための参照（表示には使わない） */
-        const _wMeta = sentence.tokenMeta.get(w.id);
-        if (_wMeta && _wMeta.ref) g.setAttribute('data-ref', _wMeta.ref);
-        if (w.text) {
-            const ul = document.createElementNS(NS, 'line');
-            ul.setAttribute('x1', String(w.x - RoleReadingLayoutL3S.PADX));
-            ul.setAttribute('x2', String(w.x + w.w + RoleReadingLayoutL3S.PADX + (w.ew || 0)));
-            ul.setAttribute('y1', String(w.y + 4));
-            ul.setAttribute('y2', String(w.y + 4));
-            ul.setAttribute('class', 'ul');
-            g.appendChild(ul);
-        }
-        const t = document.createElementNS(NS, 'text');
-        t.setAttribute('x', String(w.x));
-        t.setAttribute('y', String(w.y));
-        t.textContent = w.text;
-        g.appendChild(t);
-        svg.appendChild(g);
-    }
     const frame = document.createElement('div');
     frame.className = 'local-rel-frame';
     frame.appendChild(svg);
@@ -413,7 +429,7 @@ async function _buildLocalRelationFrame(ref) {
     frame._zoom = 1;
     frame._widthU = widthU;
     frame._heightU = heightU;
-    frame._centerU = { x: center.x + center.w / 2 - minX, y: center.y - top };
+    frame._centerU = { x: center.x + center.w / 2 - minX, y: centerTop + 20 - top };
     _attachPanScroll(frame);
     _attachLocalRelGestures(frame);
     _attachLocalRelWordTap(frame, ref);
@@ -795,13 +811,8 @@ async function _fillRelationSlot(slotId, ref) {
         head.innerHTML =
             '<div class="local-rel-title">' + _T('panel.relationsInSentence', '文の中での関係') + '</div>' +
             '<div class="local-rel-caption">' + _T('panel.localRelCaption', '選んだ語が、文のほかの語とどう関わっているか') + '</div>' +
-            '<details class="local-rel-legend"><summary>' + _T('panel.symbolGuide', '記号の見方') + '</summary>' +
-            '<ul>' +
-            '<li>' + _T('panel.localRelLegend1', '選んだ語は、緑色で太く表示されます') + '</li>' +
-            '<li>' + _T('panel.localRelLegend2', '線は、語と語がどう関わっているかを表します') + '</li>' +
-            '<li>' + _T('panel.localRelLegend3', '語のそばの小さな言葉（例：［冠詞］）は、その語の役割を表します') + '</li>' +
-            '<li>' + _T('panel.localRelLegend4', '枠はドラッグで動かせます。右下のボタンで、拡大・縮小と「選択中の語へ戻る」ができます') + '</li>' +
-            '</ul></details>';
+            _rkLegendHTML() +
+            '<p class="local-rel-usage">' + _T('panel.localRelUsage', '選んだ語は緑色で太く表示されます。図の中の語を押すと、その語を選びます。枠はドラッグで動かせます。右下のボタンは上から「大きく表示」「拡大」「縮小」「選択中の語へ戻る」です。') + '</p>';
         slot.appendChild(head);
         slot.appendChild(frame);
         _centerLocalRelationFrame(frame._frameEl);

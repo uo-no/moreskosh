@@ -5978,6 +5978,30 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
 .local-rel-bar-zoom .local-rel-bar-btn { width: 44px; height: 44px; border: none; box-shadow: none; }
 .local-rel-zoom-label { min-width: 56px; text-align: center; font: inherit; font-size: 14px; color: var(--text-main); font-variant-numeric: tabular-nums; cursor: pointer; background: none; border: none; padding: 6px 0; }
 .role-reading-view .role-svg .wn:hover text { fill: var(--accent); }
+/* #670：RK の見せ方（2行の語・冠詞・前置詞・同格・分詞の台座・節のつながり・節番号） */
+.role-reading-view .role-svg text.gk, .local-rel-frame .role-svg text.gk { font-size: 12.5px; fill: var(--text-sub); }
+.role-reading-view .role-svg .wn.fw text.gl, .local-rel-frame .role-svg .wn.fw text.gl { font-size: 15px; }
+.role-reading-view .role-svg .wn.fw text.gk, .local-rel-frame .role-svg .wn.fw text.gk { font-size: 11px; }
+.role-reading-view .role-svg text.art-t, .local-rel-frame .role-svg text.art-t { font-size: 11px; fill: var(--text-sub); opacity: .8; }
+.role-reading-view .role-svg .art-l, .local-rel-frame .role-svg .art-l { stroke: var(--text-sub); stroke-width: 1.2; opacity: .6; }
+.role-reading-view .role-svg tspan.vn, .local-rel-frame .role-svg tspan.vn { fill: var(--accent); font-weight: 700; }
+.role-reading-view .role-svg .ped, .local-rel-frame .role-svg .ped { fill: none; }
+.role-reading-view .role-svg .e.dash, .local-rel-frame .role-svg .e.dash { stroke-dasharray: 6 4; }
+.role-reading-view .role-svg .e.appos-o, .local-rel-frame .role-svg .e.appos-o { stroke-width: 5.4; }
+.role-reading-view .role-svg .e.appos-i, .local-rel-frame .role-svg .e.appos-i { stroke: var(--bg); stroke-width: 1.8; }
+.rk-legend { margin: 0 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); line-height: 1.5; }
+.rk-legend ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.rk-legend li { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.rk-legend svg { width: 33px; height: 18px; flex: none; overflow: visible; }
+.rk-legend .ul { stroke: var(--text-main); stroke-width: 1.4; }
+.rk-legend .e { stroke: var(--text-sub); stroke-width: 1.4; fill: none; }
+.rk-legend .e.dash { stroke-dasharray: 4 3; }
+.rk-legend .ped { fill: none; }
+.rk-legend .art-l { stroke: var(--text-sub); stroke-width: 1; opacity: .6; }
+.rk-legend text { font: 9px "GFS Didot","Palatino Linotype",Georgia,serif; fill: var(--text-sub); }
+.rk-legend .rk-legend-note { margin: 2px 0 0; }
+.local-rel-usage { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.5; margin: 2px 0 0; }
+.role-reading-view > .rk-legend { padding: var(--space-xs) var(--space-sm) 0; }
 
 
 /* ── DA_READING: 文の構造で読む ── */

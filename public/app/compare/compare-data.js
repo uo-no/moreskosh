@@ -9,9 +9,9 @@
  *   - 語義は sense-map（キー＝bible_data の verseId、値＝「G1401:1」＝Strong＋語義 ID）で引き、
  *     ラベルと定義は lemmas/<Strong>.json の senses から引く。新しい照合はしない（引くだけ）。
  *   - 割り当てのない語もカードを空にしない：
- *       ① 固有名詞（class=noun・type=proper）は proper-nouns の同定のうち、その節を refs に含むものだけ＋gloss
+ *       ① 固有名詞（class=noun・type=proper）は proper-nouns の同定のうち、その節を refs に含むものだけ＋グロス（#670 から bible_data の japanese。無いときだけ英語の gloss）
  *          （その節を含む同定が無ければ同定は出さない。どの人物かをこちらで決めない＝L-0）
- *       ② それ以外は bible_data の gloss＋形態だけ（淡い扱い）
+ *       ② それ以外は bible_data のグロス（同上）＋形態だけ（淡い扱い）
  */
 (function (root) {
   'use strict';
@@ -199,7 +199,8 @@
         strong: t.strong || '',
         morph: t.morph || '',
         morphText: morphTextOf ? (morphTextOf(t) || '') : '',
-        gloss: t.gloss || '',
+        /* #670：/prep は日本語の画面。英語の gloss（Paul・of Christ 等）ではなく、採用済みの Reading Japanese（bible_data.japanese）を出す。無いときだけ英語へ */
+        gloss: t.japanese || t.gloss || '',
         kind: 'plain',
         sense: null,
         proper: null,

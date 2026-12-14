@@ -482,6 +482,33 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-root .role-reading-view .role-svg text.vnum { font-size: 17px; fill: var(--text-sub); font-weight: 400; letter-spacing: 0.02em; }
 .cmp-root .role-reading-view .role-svg .ul { stroke: var(--text-main); stroke-width: 1.8; }
 .cmp-root .role-reading-view .role-svg .e { stroke: var(--text-sub); stroke-width: 1.8; fill: none; }
+/* #670：RK の見せ方（2行の語・冠詞・前置詞・同格・分詞の台座・節のつながり・節番号） */
+.cmp-root .role-reading-view .role-svg text.gk { font-size: 12.5px; fill: var(--text-sub); }
+.cmp-root .role-reading-view .role-svg .wn.fw text.gl { font-size: 15px; }
+.cmp-root .role-reading-view .role-svg .wn.fw text.gk { font-size: 11px; }
+.cmp-root .role-reading-view .role-svg text.art-t { font-size: 11px; fill: var(--text-sub); opacity: .8; }
+.cmp-root .role-reading-view .role-svg .art-l { stroke: var(--text-sub); stroke-width: 1.2; opacity: .6; }
+.cmp-root .role-reading-view .role-svg tspan.vn { fill: var(--accent); font-weight: 700; }
+.cmp-root .role-reading-view .role-svg .ped { fill: none; }
+.cmp-root .role-reading-view .role-svg .e.dash { stroke-dasharray: 6 4; }
+.cmp-root .role-reading-view .role-svg .e.appos-o { stroke-width: 5.4; }
+.cmp-root .role-reading-view .role-svg .e.appos-i { stroke: var(--bg); stroke-width: 1.8; }
+.cmp-root .rk-legend { margin: 0 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); line-height: 1.5; }
+.cmp-root .rk-legend ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.cmp-root .rk-legend li { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.cmp-root .rk-legend svg { width: 33px; height: 18px; flex: none; overflow: visible; }
+.cmp-root .rk-legend .ul { stroke: var(--text-main); stroke-width: 1.4; }
+.cmp-root .rk-legend .e { stroke: var(--text-sub); stroke-width: 1.4; fill: none; }
+.cmp-root .rk-legend .e.dash { stroke-dasharray: 4 3; }
+.cmp-root .rk-legend .ped { fill: none; }
+.cmp-root .rk-legend .art-l { stroke: var(--text-sub); stroke-width: 1; opacity: .6; }
+.cmp-root .rk-legend text { font: 9px "GFS Didot","Palatino Linotype",Georgia,serif; fill: var(--text-sub); }
+.cmp-root .rk-legend .rk-legend-note { margin: 2px 0 0; }
+.cmp-root .role-reading-view .role-svg .wn:hover text { fill: var(--accent); }
+.cmp-root .role-reading-view .role-svg .wn[data-token-id] { cursor: pointer; }
+.cmp-root .role-reading-view .role-svg .wn.cmp-sel text.gl { font-weight: 700; }
+.cmp-root .role-reading-view .role-svg .wn.cmp-sel .ul { stroke-width: 3; }
+.cmp-root .cmp-body > .rk-legend, .cmp-root .role-reading-view > .rk-legend { padding: var(--space-xs) var(--space-sm) 0; }
 .cmp-root .da-view { width: 100%; padding: var(--space-xs) 0 var(--space-xl); box-sizing: border-box; }
 .cmp-root .da-sentence { width: 100%; padding: var(--space-md) 0 var(--space-lg); border-bottom: 1px solid var(--border-soft); box-sizing: border-box; display: flex; align-items: baseline; }
 .cmp-root .da-sentence .da-ref { flex-shrink: 0; min-width: 20px; text-align: right; margin-right: var(--space-md); margin-bottom: 0; cursor: pointer; }
