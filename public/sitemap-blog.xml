@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 生成物（scripts/build-blog.cjs）。直接編集しない。公開済みのブログ URL。 -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://moreskosh.com/ja/blog/</loc>
+  </url>
+  <url>
+    <loc>https://moreskosh.com/ja/blog/infinitive/</loc>
+  </url>
+  <url>
+    <loc>https://moreskosh.com/ja/blog/infinitive/complementary-infinitive/</loc>
+  </url>
+  <url>
+    <loc>https://moreskosh.com/ja/blog/infinitive/greek-infinitive/</loc>
+  </url>
+  <url>
+    <loc>https://moreskosh.com/ja/blog/infinitive/noun-infinitive/</loc>
+  </url>
+  <url>
+    <loc>https://moreskosh.com/ja/blog/infinitive/preposition-article-infinitive/</loc>
+  </url>
+  <url>
+    <loc>https://moreskosh.com/ja/blog/infinitive/purpose-and-result/</loc>
+  </url>
+</urlset>
