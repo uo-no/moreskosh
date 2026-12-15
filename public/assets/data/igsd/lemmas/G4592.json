@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4592",
  "strong": "G4592",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "sign",
    "label_es": "señal",
    "label_sv": "tecken",
-   "def": "しるし。目に見える証拠・標識。奇跡としてのしるし、要求されるしるし、終わりのしるし、真正さのしるし（Ⅱテサロニケ 3:17）を含む。",
-   "def_en": "A visible proof or marker. Includes a sign as a miracle, a demanded sign, a sign of the end, and a sign of authenticity (2TH 3:17).",
-   "def_es": "Una prueba o marca visible. Incluye una señal como milagro, una señal exigida, una señal del fin y una señal de autenticidad (2TH 3:17).",
-   "def_sv": "Ett synligt bevis eller märke. Inbegriper ett tecken som under, ett krävt tecken, ett tecken på slutet och ett tecken på äkthet (2TH 3:17).",
+   "def": "しるし。目に見える証拠・標識。奇跡としてのしるし、要求されるしるし、終わりのしるし、真正さのしるし（Ⅱテサロニケ 3:17）を含む。あらかじめ決めた合図（マタイ 26:48）や目印（ルカ 2:12）、天に現れる象徴的なしるし（黙示録 12:1、12:3、15:1）も含む。",
+   "def_en": "A visible proof or marker. Includes a sign as a miracle, a demanded sign, a sign of the end, and a sign of authenticity (2TH 3:17). Includes a prearranged signal (MAT 26:48), an identifying sign (LUK 2:12), and symbolic signs appearing in heaven (REV 12:1, 12:3, 15:1).",
+   "def_es": "Una prueba o marca visible. Incluye una señal como milagro, una señal exigida, una señal del fin y una señal de autenticidad (2TH 3:17). Incluye una señal convenida de antemano (MAT 26:48), una señal de identificación (LUK 2:12) y señales simbólicas que aparecen en el cielo (REV 12:1, 12:3, 15:1).",
+   "def_sv": "Ett synligt bevis eller märke. Inbegriper ett tecken som under, ett krävt tecken, ett tecken på slutet och ett tecken på äkthet (2TH 3:17). Inbegriper ett i förväg bestämt tecken (MAT 26:48), ett igenkänningstecken (LUK 2:12) och symboliska tecken som visar sig i himlen (REV 12:1, 12:3, 15:1).",
    "note": ""
   }
  ],

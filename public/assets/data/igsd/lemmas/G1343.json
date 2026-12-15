@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1343",
  "strong": "G1343",
  "status": "final",
- "updated": "2026-11-10",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -15,7 +15,7 @@
    "def_en": "The status or quality of righteousness given by God to people through faith, not through works of the law. Appears as \"the righteousness of God\" and \"righteousness by faith,\" and carries the core of soteriology.",
    "def_es": "El estatus o la cualidad de justicia dada por Dios a las personas por medio de la fe, no por las obras de la ley. Aparece como «la justicia de Dios» y «la justicia por la fe», y es el núcleo de la soteriología.",
    "def_sv": "Den ställning eller egenskap av rättfärdighet som Gud ger människor genom tro, inte genom laglydnad. Förekommer som ”Guds rättfärdighet” och ”rättfärdighet av tro” och bär frälsningslärans kärna.",
-   "note": "δικαιοσύνη θεοῦ（ロマ1:17, 3:21-26, コリ二5:21）、ἡ ἐκ πίστεως δ.（ロマ9:30）、ἡ κατὰ πίστιν δ.（ヘブ11:7）、λογίζεσθαι εἰς δικαιοσύνην（ロマ4:3, ガラ3:6）が典型。対義として ἡ ἐκ νόμου δ.（ロマ10:5）、ἡ ἰδία δ.（ロマ10:3, フィリ3:9）が現れる。"
+   "note": "δικαιοσύνη θεοῦ（ロマ1:17, 3:21-26, コリ二5:21）、ἡ ἐκ πίστεως δ.（ロマ9:30）、ἡ κατὰ πίστιν δ.（ヘブ11:7）、λογίζεσθαι εἰς δικαιοσύνην（ロマ4:3, ガラ3:6）が典型。対義として ἡ ἐκ νόμου δ.（ロマ10:5）、ἡ ἰδία δ.（ロマ10:3, フィリ3:9）が現れる。δικαιοσύνη θεοῦ 型（ローマ1:17、3:21-22、10:3、Ⅱコリント5:21など）は、属格を「神自身の義」（神の性質・救いの働き）と読むか、「神から与えられる義」（信仰によって認められる義の地位）と読むか、両方を含むと読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",
@@ -23,11 +23,11 @@
    "label_en": "righteousness (ethical rightness / obedience to God)",
    "label_es": "justicia (rectitud ética / obediencia a Dios)",
    "label_sv": "rättfärdighet (etisk rättskaffenhet / lydnad mot Gud)",
-   "def": "義。神の意志に沿った目的・思考・行動の全体としての正しさ。個人の生き方や共同体の在り方に求められる倫理的性質を指し、「義に飢え渇く」「義を行う」「義のために迫害される」という文脈で現れる。",
-   "def_en": "Rightness of aim, thought, and conduct as a whole, in line with God's will. Refers to the ethical quality required of individual life and community, in contexts such as \"hunger and thirst for righteousness,\" \"to do righteousness,\" and \"persecuted for righteousness' sake.\"",
-   "def_es": "Rectitud de propósito, pensamiento y conducta en su conjunto, conforme a la voluntad de Dios. Se refiere a la cualidad ética que se exige a la vida individual y a la comunidad, en contextos como «tener hambre y sed de justicia», «practicar la justicia» y «perseguidos por causa de la justicia».",
-   "def_sv": "Rätt sikte, rätta tankar och rätt vandel i sin helhet, i överensstämmelse med Guds vilja. Avser den etiska kvalitet som krävs av den enskildes liv och av församlingen, i sammanhang som ”hungra och törsta efter rättfärdighet”, ”göra rättfärdighet” och ”förföljda för rättfärdighetens skull”.",
-   "note": "マタ3:15「すべての義を満たす」、マタ5:6「義に飢え渇く」、マタ5:10「義のために迫害される」、マタ21:32「義の道」、ロマ6:13「義の武器」、ヘブ5:13「義の言葉」が典型。ἐργάζεσθαι δ.（使10:35）、διώκειν δ.（テモ一6:11）、ζῆν τῇ δ.（ペテ一2:24）などの動詞句でも現れる。"
+   "def": "義。神の意志に沿った目的・思考・行動の全体としての正しさ。個人の生き方や共同体の在り方に求められる倫理的性質を指し、「義に飢え渇く」「義を行う」「義のために迫害される」という文脈で現れる。貧しい人への施し・分かち合いそのものを指す用法（マタイ 6:1、Ⅱコリント 9:9、9:10）も含む。",
+   "def_en": "Rightness of aim, thought, and conduct as a whole, in line with God's will. Refers to the ethical quality required of individual life and community, in contexts such as \"hunger and thirst for righteousness,\" \"to do righteousness,\" and \"persecuted for righteousness' sake.\" Includes righteousness as almsgiving and sharing with the poor (MAT 6:1, 2CO 9:9, 9:10).",
+   "def_es": "Rectitud de propósito, pensamiento y conducta en su conjunto, conforme a la voluntad de Dios. Se refiere a la cualidad ética que se exige a la vida individual y a la comunidad, en contextos como «tener hambre y sed de justicia», «practicar la justicia» y «perseguidos por causa de la justicia». Incluye la justicia como limosna y compartir con los pobres (MAT 6:1, 2CO 9:9, 9:10).",
+   "def_sv": "Rätt sikte, rätta tankar och rätt vandel i sin helhet, i överensstämmelse med Guds vilja. Avser den etiska kvalitet som krävs av den enskildes liv och av församlingen, i sammanhang som ”hungra och törsta efter rättfärdighet”, ”göra rättfärdighet” och ”förföljda för rättfärdighetens skull”. Inbegriper rättfärdighet som allmosa och delande med de fattiga (MAT 6:1, 2CO 9:9, 9:10).",
+   "note": "マタ3:15「すべての義を満たす」、マタ5:6「義に飢え渇く」、マタ5:10「義のために迫害される」、マタ21:32「義の道」、ロマ6:13「義の武器」、ヘブ5:13「義の言葉」が典型。ἐργάζεσθαι δ.（使10:35）、διώκειν δ.（テモ一6:11）、ζῆν τῇ δ.（ペテ一2:24）などの動詞句でも現れる。δικαιοσύνη θεοῦ 型（ローマ1:17、3:21-22、10:3、Ⅱコリント5:21など）は、属格を「神自身の義」（神の性質・救いの働き）と読むか、「神から与えられる義」（信仰によって認められる義の地位）と読むか、両方を含むと読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "3",

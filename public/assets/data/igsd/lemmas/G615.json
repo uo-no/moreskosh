@@ -3,7 +3,7 @@
  "lemmaId": "grc:G615",
  "strong": "G615",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -23,10 +23,10 @@
    "label_en": "to destroy (enmity)",
    "label_es": "destruir (la enemistad)",
    "label_sv": "att tillintetgöra (fiendskap)",
-   "def": "（敵意を）滅ぼす。エペソ 2:16 のみ。十字架によって敵意を殺す・滅ぼす。",
-   "def_en": "Only EPH 2:16: killing or destroying the enmity through the cross.",
-   "def_es": "Solo EPH 2:16: matar o destruir la enemistad por medio de la cruz.",
-   "def_sv": "Endast EPH 2:16: att döda eller tillintetgöra fiendskapen genom korset.",
+   "def": "（敵意を）滅ぼす。エペソ 2:16 のみ。十字架によって敵意を殺す・滅ぼす。罪や文字が人を殺す比喩用法（ローマ 7:11、Ⅱコリント 3:6）も含む。",
+   "def_en": "Only EPH 2:16: killing or destroying the enmity through the cross. Includes the figurative use in which sin or the letter kills a person (ROM 7:11, 2CO 3:6).",
+   "def_es": "Solo EPH 2:16: matar o destruir la enemistad por medio de la cruz. Incluye el uso figurado en que el pecado o la letra mata a una persona (ROM 7:11, 2CO 3:6).",
+   "def_sv": "Endast EPH 2:16: att döda eller tillintetgöra fiendskapen genom korset. Inbegriper den bildliga användningen där synden eller bokstaven dödar en människa (ROM 7:11, 2CO 3:6).",
    "note": ""
   }
  ],
@@ -86,9 +86,9 @@
   "n44023012017": "1",
   "n44023014016": "1",
   "n44027042009": "1",
-  "n45007011014": "1",
+  "n45007011014": "2",
   "n45011003005": "1",
-  "n47003006015": "1",
+  "n47003006015": "2",
   "n49002016013": "2",
   "n52002015005": "1",
   "n66002013032": "1",

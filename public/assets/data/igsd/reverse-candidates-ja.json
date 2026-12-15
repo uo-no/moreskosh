@@ -840,6 +840,12 @@
    "source": "def"
   },
   {
+   "candidate": "あらかじめ決めた合図や目印",
+   "strong": "G4592",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "あらかじめ知ること",
    "strong": "G4268",
    "sense": "1",
@@ -1680,6 +1686,12 @@
    "source": "def"
   },
   {
+   "candidate": "いけにえの対象とされる場合も含む",
+   "strong": "G1140",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "いけにえをささげるために造られた祭壇",
    "strong": "G2379",
    "sense": "3",
@@ -2358,6 +2370,12 @@
    "source": "def"
   },
   {
+   "candidate": "が諸国民",
+   "strong": "G5204",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "が起きた",
    "strong": "G1096",
    "sense": "1",
@@ -2390,6 +2408,12 @@
   {
    "candidate": "きびしく戒める",
    "strong": "G1690",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "きよさ",
+   "strong": "G2440",
    "sense": "1",
    "source": "def"
   },
@@ -2619,6 +2643,12 @@
    "candidate": "この世の神",
    "strong": "G165",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "この世の闇",
+   "strong": "G3571",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -3138,6 +3168,12 @@
    "source": "def"
   },
   {
+   "candidate": "しもべとしてのも含む",
+   "strong": "G27",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "しようと試みる・企てる",
    "strong": "G3985",
    "sense": "5",
@@ -3627,6 +3663,12 @@
    "candidate": "そしりが降りかかる",
    "strong": "G1968",
    "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "そしりを負う場合も含む",
+   "strong": "G5342",
+   "sense": "6",
    "source": "def"
   },
   {
@@ -4272,6 +4314,12 @@
    "source": "def"
   },
   {
+   "candidate": "たとえ話における愛する子と",
+   "strong": "G27",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "たとえ話のしもべを含む",
    "strong": "G1401",
    "sense": "1",
@@ -4566,6 +4614,12 @@
    "source": "def"
   },
   {
+   "candidate": "という人々の呼称も含む",
+   "strong": "G5399",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "という句の中の",
    "strong": "G2805",
    "sense": "2",
@@ -4598,6 +4652,12 @@
   {
    "candidate": "という句の中の語",
    "strong": "G5010",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "という叱責の定型も含む",
+   "strong": "G5217",
    "sense": "1",
    "source": "def"
   },
@@ -4635,6 +4695,12 @@
    "candidate": "という地名",
    "strong": "G1636",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "という地名も含む",
+   "strong": "G129",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -4794,6 +4860,12 @@
    "source": "def"
   },
   {
+   "candidate": "という終末論的な場所を指す用法も含む",
+   "strong": "G4442",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "という繰り返し",
    "strong": "G2250",
    "sense": "5",
@@ -4872,6 +4944,12 @@
    "source": "def"
   },
   {
+   "candidate": "としてイエス自身を指す用法は語義4",
+   "strong": "G740",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "として人々一般を指す場合も含む",
    "strong": "G5207",
    "sense": "3",
@@ -4886,6 +4964,12 @@
   {
    "candidate": "として神殿を指す場合",
    "strong": "G3624",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "として神殿を指す用法も含む",
+   "strong": "G5117",
    "sense": "1",
    "source": "def"
   },
@@ -4976,6 +5060,12 @@
   {
    "candidate": "とんでもない",
    "strong": "G3365",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "とキリストを指す称号も含む",
+   "strong": "G2078",
    "sense": "1",
    "source": "def"
   },
@@ -5166,6 +5256,12 @@
    "source": "def"
   },
   {
+   "candidate": "と神",
+   "strong": "G746",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "と行為を是認",
    "strong": "G2573",
    "sense": "3",
@@ -5193,6 +5289,12 @@
    "candidate": "と誇るバビロンのように",
    "strong": "G5503",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "と起点",
+   "strong": "G756",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -5745,6 +5847,12 @@
    "candidate": "のゆえに苦しむ・誇る・喜ぶ",
    "strong": "G5228",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "のような遅れ",
+   "strong": "G5550",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -6810,6 +6918,12 @@
    "source": "def"
   },
   {
+   "candidate": "ほめたたえられる",
+   "strong": "G1392",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "ほら穴",
    "strong": "G4693",
    "sense": "1",
@@ -7746,6 +7860,12 @@
    "source": "def"
   },
   {
+   "candidate": "みことば",
+   "strong": "G4687",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "みことばに仕える者",
    "strong": "G5257",
    "sense": "3",
@@ -7902,6 +8022,12 @@
    "source": "def"
   },
   {
+   "candidate": "もてなす場合も含む",
+   "strong": "G4863",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "もの",
    "strong": "G706",
    "sense": "1",
@@ -7950,6 +8076,12 @@
    "source": "def"
   },
   {
+   "candidate": "もはや遅れはない",
+   "strong": "G5550",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "もや",
    "strong": "G3658",
    "sense": "1",
@@ -7989,6 +8121,12 @@
    "candidate": "も含む",
    "strong": "G1909",
    "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "も含む",
+   "strong": "G4137",
+   "sense": "3",
    "source": "def"
   },
   {
@@ -8574,6 +8712,12 @@
    "source": "def"
   },
   {
+   "candidate": "イエスが父のもとへ行く",
+   "strong": "G5217",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "イエスが自分の死をとして語る文脈で用いられ",
    "strong": "G907",
    "sense": "3",
@@ -8583,6 +8727,12 @@
    "candidate": "イエスが自分を指す称号",
    "strong": "G5207",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "イエスが自分自身を指す自己提示",
+   "strong": "G740",
+   "sense": "4",
    "source": "def"
   },
   {
@@ -8666,6 +8816,12 @@
   {
    "candidate": "イエスを指す",
    "strong": "G5207",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "イエス自身が父から遣わされた者としてと呼ばれる場合も含む",
+   "strong": "G652",
    "sense": "1",
    "source": "def"
   },
@@ -8989,6 +9145,12 @@
   },
   {
    "candidate": "キリスト",
+   "strong": "G5457",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "キリスト",
    "strong": "G602",
    "sense": "2",
    "source": "def"
@@ -9006,6 +9168,12 @@
    "source": "def"
   },
   {
+   "candidate": "キリストが天に上る昇天も含む",
+   "strong": "G305",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "キリストが自らを献げた",
    "strong": "G2378",
    "sense": "2",
@@ -9014,6 +9182,12 @@
   {
    "candidate": "キリストが赦した",
    "strong": "G5483",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "キリストとしての神の知恵",
+   "strong": "G4678",
    "sense": "1",
    "source": "def"
   },
@@ -9057,6 +9231,12 @@
    "candidate": "キリストにあって満たされ完成している場合を含む",
    "strong": "G4137",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "キリストについて性質として述べる場合も含む",
+   "strong": "G1342",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -9241,8 +9421,20 @@
   },
   {
    "candidate": "キリストを指す称号",
+   "strong": "G1342",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "キリストを指す称号",
    "strong": "G4990",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "キリストを指す称号も含む",
+   "strong": "G746",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -9387,6 +9579,12 @@
    "candidate": "サタン",
    "strong": "G3985",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "サタン",
+   "strong": "G4352",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -10104,6 +10302,12 @@
    "source": "def"
   },
   {
+   "candidate": "モーセが会堂で読み上げられることや",
+   "strong": "G2784",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "モーセの戒めの体系ではなく",
    "strong": "G3551",
    "sense": "4",
@@ -10332,6 +10536,12 @@
    "source": "def"
   },
   {
+   "candidate": "ヨハネ6章で食べる対象として語られるパンもここに含む",
+   "strong": "G740",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "ヨハネによる洗礼から",
    "strong": "G907",
    "sense": "1",
@@ -10434,7 +10644,7 @@
    "source": "def"
   },
   {
-   "candidate": "ルカ 16:17 の律法の一画のみ",
+   "candidate": "ルカ 16:17 の律法の一画",
    "strong": "G4098",
    "sense": "5",
    "source": "def"
@@ -12114,6 +12324,12 @@
    "source": "def"
   },
   {
+   "candidate": "主の晩餐のパンも含む",
+   "strong": "G740",
+   "sense": "3",
+   "source": "def"
+  },
+  {
    "candidate": "主の来臨",
    "strong": "G1127",
    "sense": "2",
@@ -12122,6 +12338,12 @@
   {
    "candidate": "主の来臨以外の",
    "strong": "G3952",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "主の杯と悪霊の杯や",
+   "strong": "G4095",
    "sense": "2",
    "source": "def"
   },
@@ -12195,6 +12417,12 @@
    "candidate": "主人の召使いたち",
    "strong": "G3816",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "主人の喜びに入る",
+   "strong": "G5479",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -12840,6 +13068,12 @@
    "source": "def"
   },
   {
+   "candidate": "交わりの右手という合意のしるしも含む",
+   "strong": "G1188",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "交換",
    "strong": "G473",
    "sense": "1",
@@ -13188,6 +13422,12 @@
    "source": "def"
   },
   {
+   "candidate": "人そのものを指す用法も含む",
+   "strong": "G4383",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "人そのものを賜物",
    "strong": "G1325",
    "sense": "2",
@@ -13278,7 +13518,7 @@
    "source": "def"
   },
   {
-   "candidate": "人にも神にも用いる",
+   "candidate": "人にも神にも用い",
    "strong": "G1342",
    "sense": "1",
    "source": "def"
@@ -13668,6 +13908,12 @@
    "source": "def"
   },
   {
+   "candidate": "人の命令",
+   "strong": "G1785",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "人の善意",
    "strong": "G2107",
    "sense": "2",
@@ -13683,6 +13929,12 @@
    "candidate": "人の声で話すロバを含む",
    "strong": "G5456",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "人の子が探して救う",
+   "strong": "G622",
+   "sense": "4",
    "source": "def"
   },
   {
@@ -14637,6 +14889,12 @@
    "candidate": "人物",
    "strong": "G3173",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "人物そのものを光と同定する用法も含む",
+   "strong": "G5457",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -16560,6 +16818,12 @@
    "source": "def"
   },
   {
+   "candidate": "倉に集め入れる場合や",
+   "strong": "G4863",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "個々の不法行為",
    "strong": "G458",
    "sense": "2",
@@ -17436,6 +17700,12 @@
    "source": "def"
   },
   {
+   "candidate": "入る対象としての報い",
+   "strong": "G5479",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "入る権利",
    "strong": "G1529",
    "sense": "1",
@@ -17546,6 +17816,12 @@
   {
    "candidate": "公に宣べ伝える",
    "strong": "G2784",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "公に宣言する場合",
+   "strong": "G2896",
    "sense": "1",
    "source": "def"
   },
@@ -18312,6 +18588,12 @@
    "source": "def"
   },
   {
+   "candidate": "出自を指す複数形も含む",
+   "strong": "G129",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "出費",
    "strong": "G1160",
    "sense": "1",
@@ -18327,6 +18609,12 @@
    "candidate": "分かち前を持つ",
    "strong": "G2192",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "分かち合いそのものを指す用法も含む",
+   "strong": "G1343",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -18530,6 +18818,18 @@
   {
    "candidate": "列柱の廊下",
    "strong": "G4745",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "初めであり、最後である",
+   "strong": "G2078",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "初めであり、終わりである",
+   "strong": "G746",
    "sense": "1",
    "source": "def"
   },
@@ -20136,6 +20436,12 @@
    "source": "def"
   },
   {
+   "candidate": "収穫の比喩で集める場合も含む",
+   "strong": "G4863",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "収穫物",
    "strong": "G2326",
    "sense": "2",
@@ -20391,6 +20697,12 @@
    "candidate": "受動",
    "strong": "G4717",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "受動で",
+   "strong": "G1392",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -21336,6 +21648,12 @@
    "source": "def"
   },
   {
+   "candidate": "名詞的にも形容詞的にも用いられる",
+   "strong": "G4103",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "名詞的にも用いる",
    "strong": "G3641",
    "sense": "1",
@@ -21345,12 +21663,6 @@
    "candidate": "名詞的に用い",
    "strong": "G3397",
    "sense": "3",
-   "source": "def"
-  },
-  {
-   "candidate": "名詞的に用いられる場合",
-   "strong": "G4103",
-   "sense": "2",
    "source": "def"
   },
   {
@@ -21435,6 +21747,12 @@
    "candidate": "吟味の結果として",
    "strong": "G1381",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "否定されるも含む",
+   "strong": "G2098",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -21741,6 +22059,12 @@
    "candidate": "呼格を導く間投詞",
    "strong": "G5599",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "呼称",
+   "strong": "G1342",
+   "sense": "4",
    "source": "def"
   },
   {
@@ -22722,6 +23046,12 @@
    "source": "def"
   },
   {
+   "candidate": "地の果てのように",
+   "strong": "G2078",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "地の王たち",
    "strong": "G1093",
    "sense": "1",
@@ -23154,6 +23484,12 @@
    "source": "def"
   },
   {
+   "candidate": "場所の極限も含む",
+   "strong": "G2078",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "場所の由来",
    "strong": "G4159",
    "sense": "1",
@@ -23295,6 +23631,12 @@
    "candidate": "墓などを実際に建てる",
    "strong": "G3618",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "墓などを見張り",
+   "strong": "G5083",
+   "sense": "3",
    "source": "def"
   },
   {
@@ -23856,6 +24198,12 @@
    "source": "def"
   },
   {
+   "candidate": "大人の信者",
+   "strong": "G3813",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "大人の女性",
    "strong": "G1135",
    "sense": "1",
@@ -24024,6 +24372,12 @@
    "source": "def"
   },
   {
+   "candidate": "天から下って世にいのちを与える者として",
+   "strong": "G740",
+   "sense": "4",
+   "source": "def"
+  },
+  {
    "candidate": "天から降る場合",
    "strong": "G2597",
    "sense": "1",
@@ -24081,6 +24435,12 @@
    "candidate": "天に属するもの",
    "strong": "G2032",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "天に現れる象徴的なしるしも含む",
+   "strong": "G4592",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -24252,6 +24612,12 @@
    "source": "def"
   },
   {
+   "candidate": "天使など",
+   "strong": "G4352",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "天使の階級としての",
    "strong": "G2362",
    "sense": "3",
@@ -24379,6 +24745,12 @@
   },
   {
    "candidate": "失われた状態",
+   "strong": "G622",
+   "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "失われていた息子も含む",
    "strong": "G622",
    "sense": "4",
    "source": "def"
@@ -25104,6 +25476,12 @@
    "source": "def"
   },
   {
+   "candidate": "完了形でと状態を表す場合も含む",
+   "strong": "G3982",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "完全さ",
    "strong": "G1921",
    "sense": "3",
@@ -25315,6 +25693,12 @@
   },
   {
    "candidate": "実り",
+   "strong": "G4863",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "実り",
    "strong": "G591",
    "sense": "6",
    "source": "def"
@@ -25419,6 +25803,12 @@
    "candidate": "実行を伴わない",
    "strong": "G2756",
    "sense": "4",
+   "source": "def"
+  },
+  {
+   "candidate": "実詞用法も含む",
+   "strong": "G1699",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -26127,6 +26517,12 @@
    "candidate": "将来の完成のいずれの時点にも用いられる",
    "strong": "G4982",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "尊ばれる場合も含む",
+   "strong": "G1392",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -26886,6 +27282,12 @@
    "source": "def"
   },
   {
+   "candidate": "希望そのものとしてのキリストや",
+   "strong": "G1680",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "希望をしっかりと持ち続ける",
    "strong": "G2722",
    "sense": "1",
@@ -26900,6 +27302,12 @@
   {
    "candidate": "師について学び",
    "strong": "G3101",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "師の足もとに座って学ぶ姿勢も含む",
+   "strong": "G4228",
    "sense": "1",
    "source": "def"
   },
@@ -27044,6 +27452,12 @@
   {
    "candidate": "平和を保つ",
    "strong": "G1514",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "平和を受け入れる人を指す用法も含む",
+   "strong": "G1515",
    "sense": "1",
    "source": "def"
   },
@@ -27522,6 +27936,12 @@
    "source": "def"
   },
   {
+   "candidate": "弟子たちなど",
+   "strong": "G5457",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "弟子たちを呼ぶ",
    "strong": "G5455",
    "sense": "1",
@@ -27548,6 +27968,12 @@
   {
    "candidate": "弟子とする",
    "strong": "G3100",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "弟子への呼びかけや",
+   "strong": "G3813",
    "sense": "1",
    "source": "def"
   },
@@ -27794,6 +28220,12 @@
   {
    "candidate": "形容詞",
    "strong": "G1228",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "形容詞としてを表す用法も含む",
+   "strong": "G4103",
    "sense": "2",
    "source": "def"
   },
@@ -28268,6 +28700,12 @@
   {
    "candidate": "御子",
    "strong": "G2842",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "御座の前のも含む",
+   "strong": "G2281",
    "sense": "1",
    "source": "def"
   },
@@ -29088,6 +29526,12 @@
    "source": "def"
   },
   {
+   "candidate": "性質としてと述べる用法とは分ける",
+   "strong": "G1342",
+   "sense": "4",
+   "source": "def"
+  },
+  {
    "candidate": "性質としての悪さ",
    "strong": "G2556",
    "sense": "1",
@@ -29270,6 +29714,12 @@
   {
    "candidate": "恵みなどに富む",
    "strong": "G4147",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "恵みやいのちのことば",
+   "strong": "G1209",
    "sense": "2",
    "source": "def"
   },
@@ -29486,6 +29936,12 @@
   {
    "candidate": "悪事をなす者",
    "strong": "G2555",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "悪人たちを指す実詞用法も含む",
+   "strong": "G4190",
    "sense": "1",
    "source": "def"
   },
@@ -29823,6 +30279,12 @@
    "candidate": "愛が増し加わるための",
    "strong": "G1922",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "愛が決して滅びないことも含む",
+   "strong": "G4098",
+   "sense": "5",
    "source": "def"
   },
   {
@@ -31524,6 +31986,12 @@
    "source": "def"
   },
   {
+   "candidate": "救われる者と対比されるという人の区分も含む",
+   "strong": "G622",
+   "sense": "3",
+   "source": "def"
+  },
+  {
    "candidate": "救出する",
    "strong": "G4506",
    "sense": "1",
@@ -31737,6 +32205,12 @@
    "candidate": "教会で任命された奉仕職",
    "strong": "G1249",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "教会における教師の務め",
+   "strong": "G1320",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -32214,6 +32688,12 @@
    "source": "def"
   },
   {
+   "candidate": "敵対を解消して一つにする平和も含む",
+   "strong": "G1515",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "敵対者が",
    "strong": "G3985",
    "sense": "4",
@@ -32544,6 +33024,12 @@
    "source": "def"
   },
   {
+   "candidate": "旅人を迎え入れて宿を貸し",
+   "strong": "G4863",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "旅行用のマント",
    "strong": "G5341",
    "sense": "1",
@@ -32690,6 +33176,12 @@
   {
    "candidate": "日食や夜などの暗さ",
    "strong": "G4655",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "旧い時代を指す霊的",
+   "strong": "G3571",
    "sense": "1",
    "source": "def"
   },
@@ -33780,6 +34272,12 @@
    "source": "def"
   },
   {
+   "candidate": "本文自身が解釈する象徴用法も含む",
+   "strong": "G3735",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "本来の",
    "strong": "G5446",
    "sense": "1",
@@ -33866,6 +34364,12 @@
   {
    "candidate": "束ねる",
    "strong": "G1195",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "束縛から解かれる場合も含む",
+   "strong": "G630",
    "sense": "1",
    "source": "def"
   },
@@ -34014,6 +34518,12 @@
    "source": "def"
   },
   {
+   "candidate": "柱と見なされている人々も含む",
+   "strong": "G1380",
+   "sense": "4",
+   "source": "def"
+  },
+  {
    "candidate": "栄光ある存在",
    "strong": "G987",
    "sense": "2",
@@ -34053,6 +34563,12 @@
    "candidate": "栄光を与えられ",
    "strong": "G1392",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "栄誉の座や",
+   "strong": "G1188",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -34770,6 +35286,12 @@
    "source": "def"
   },
   {
+   "candidate": "死と昇天の言い方も含む",
+   "strong": "G5217",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "死など",
    "strong": "G2190",
    "sense": "3",
@@ -35193,6 +35715,12 @@
    "candidate": "比喩的な話",
    "strong": "G3942",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "比喩的に蒔く場合も含む",
+   "strong": "G4687",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -35700,6 +36228,12 @@
    "source": "def"
   },
   {
+   "candidate": "永遠の時代も含む",
+   "strong": "G5550",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "永遠の滅び",
    "strong": "G684",
    "sense": "1",
@@ -35810,6 +36344,12 @@
   {
    "candidate": "決められる",
    "strong": "G1379",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "決別を示すしるしも含む",
+   "strong": "G4228",
    "sense": "1",
    "source": "def"
   },
@@ -37494,6 +38034,12 @@
    "source": "def"
   },
   {
+   "candidate": "物でないものを受ける場合も含む",
+   "strong": "G1209",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "物については",
    "strong": "G3762",
    "sense": "1",
@@ -37932,6 +38478,12 @@
    "source": "def"
   },
   {
+   "candidate": "犠牲として献げられた血全般も含む",
+   "strong": "G129",
+   "sense": "3",
+   "source": "def"
+  },
+  {
    "candidate": "犯した事",
    "strong": "G265",
    "sense": "1",
@@ -38064,6 +38616,12 @@
    "source": "def"
   },
   {
+   "candidate": "猶予や",
+   "strong": "G5550",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "獄",
    "strong": "G1201",
    "sense": "1",
@@ -38076,9 +38634,21 @@
    "source": "def"
   },
   {
+   "candidate": "獄の霊たちへの宣言も含む",
+   "strong": "G2784",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "獄中の身",
    "strong": "G1199",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "獣とその像",
+   "strong": "G4352",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -38408,6 +38978,12 @@
   {
    "candidate": "理解し",
    "strong": "G3563",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "理解における子どものようなあり方の比喩も含む",
+   "strong": "G3813",
    "sense": "1",
    "source": "def"
   },
@@ -40266,6 +40842,12 @@
    "source": "def"
   },
   {
+   "candidate": "石や賃金のように無生物が叫ぶと擬人化する場合も含む",
+   "strong": "G2896",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "石を投げつける",
    "strong": "G3036",
    "sense": "1",
@@ -40542,6 +41124,12 @@
    "source": "def"
   },
   {
+   "candidate": "祈りの中で叫ぶ場合",
+   "strong": "G2896",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "祈りの内容",
    "strong": "G4335",
    "sense": "1",
@@ -40596,9 +41184,21 @@
    "source": "def"
   },
   {
+   "candidate": "祝宴の喜びも含む",
+   "strong": "G5479",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "祝宴を催す",
    "strong": "G2165",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "祝福された望みとしてのその現れも含む",
+   "strong": "G1680",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -40836,6 +41436,12 @@
    "source": "def"
   },
   {
+   "candidate": "神が弟子たちを守り保つ保護の用法も含む",
+   "strong": "G5083",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "神が恵みによって教会",
    "strong": "G5486",
    "sense": "1",
@@ -40892,6 +41498,18 @@
   {
    "candidate": "神たること",
    "strong": "G2320",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "神でないものへの礼拝も含む",
+   "strong": "G4352",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "神との和解としての平和",
+   "strong": "G1515",
    "sense": "1",
    "source": "def"
   },
@@ -41268,6 +41886,18 @@
    "source": "def"
   },
   {
+   "candidate": "神の右という権威",
+   "strong": "G1188",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "神の右に座って治め裁く用法も含む",
+   "strong": "G2521",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "神の名",
    "strong": "G987",
    "sense": "1",
@@ -41390,6 +42020,12 @@
   {
    "candidate": "神の怒りが終わりの時にあらわされること",
    "strong": "G602",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "神の怒りのぶどう酒を飲むことも含む",
+   "strong": "G4095",
    "sense": "2",
    "source": "def"
   },
@@ -42240,6 +42876,12 @@
    "source": "def"
   },
   {
+   "candidate": "福音によって人を生む霊的な父性も含む",
+   "strong": "G1080",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "福音に敵対している者",
    "strong": "G2190",
    "sense": "2",
@@ -42381,6 +43023,12 @@
    "candidate": "称号としての",
    "strong": "G3962",
    "sense": "5",
+   "source": "def"
+  },
+  {
+   "candidate": "称号としてのは語義4",
+   "strong": "G1342",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -43020,6 +43668,12 @@
    "source": "def"
   },
   {
+   "candidate": "範囲を示す用法も含む",
+   "strong": "G756",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "簡易な寝床",
    "strong": "G2895",
    "sense": "1",
@@ -43122,6 +43776,12 @@
    "source": "def"
   },
   {
+   "candidate": "約束されたもの自体やその成就",
+   "strong": "G1860",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "約束された衣の授与も含む",
    "strong": "G4016",
    "sense": "2",
@@ -43149,6 +43809,12 @@
    "candidate": "約束の地で",
    "strong": "G2923",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "約束の御霊も含む",
+   "strong": "G1860",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -43311,6 +43977,18 @@
    "candidate": "終末の戦い",
    "strong": "G4171",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "終末の衣を表す白い衣や",
+   "strong": "G2440",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "終末論的なの比喩も含む",
+   "strong": "G3571",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -43860,6 +44538,12 @@
    "source": "def"
   },
   {
+   "candidate": "罪や文字が人を殺す比喩用法も含む",
+   "strong": "G615",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "罪や死に支配される人間全体",
    "strong": "G4983",
    "sense": "2",
@@ -44100,6 +44784,12 @@
    "source": "def"
   },
   {
+   "candidate": "群衆を指す象徴用法も含む",
+   "strong": "G5204",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "義でない",
    "strong": "G94",
    "sense": "1",
@@ -44163,6 +44853,12 @@
    "candidate": "義の実",
    "strong": "G2590",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "義の実のように",
+   "strong": "G4687",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -44750,6 +45446,12 @@
   {
    "candidate": "職制としての範囲や長老との関係は決定しない",
    "strong": "G1985",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "肉と御霊",
+   "strong": "G4687",
    "sense": "1",
    "source": "def"
   },
@@ -46375,6 +47077,12 @@
   },
   {
    "candidate": "血統",
+   "strong": "G129",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "血統",
    "strong": "G3624",
    "sense": "3",
    "source": "def"
@@ -46736,6 +47444,12 @@
   {
    "candidate": "衣をはぎ取る",
    "strong": "G1562",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "衣を守るという象徴的な用法も含む",
+   "strong": "G2440",
    "sense": "1",
    "source": "def"
   },
@@ -47613,6 +48327,12 @@
    "candidate": "解釈は決定しない",
    "strong": "G2729",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "言いつけも含む",
+   "strong": "G1785",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -48522,6 +49242,12 @@
    "source": "def"
   },
   {
+   "candidate": "語る主体として擬人化された知恵",
+   "strong": "G4678",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "語る器官として",
    "strong": "G4750",
    "sense": "2",
@@ -48930,6 +49656,12 @@
    "source": "def"
   },
   {
+   "candidate": "警護する者たちも含む",
+   "strong": "G5083",
+   "sense": "3",
+   "source": "def"
+  },
+  {
    "candidate": "譬えや比喩で用いられる場合も",
    "strong": "G4690",
    "sense": "1",
@@ -49113,6 +49845,12 @@
    "candidate": "財産を食いつぶす",
    "strong": "G2719",
    "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "貧しい人への施し",
+   "strong": "G1343",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -49302,8 +50040,20 @@
    "source": "def"
   },
   {
+   "candidate": "賜物としての知恵のことばも含む",
+   "strong": "G4678",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "賜物として与えられるものを受け継ぐ",
    "strong": "G2816",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "賜物も含む",
+   "strong": "G1320",
    "sense": "1",
    "source": "def"
   },
@@ -49383,6 +50133,12 @@
    "candidate": "贖いの手段",
    "strong": "G2435",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "贖いをもたらすキリストの血と",
+   "strong": "G129",
+   "sense": "3",
    "source": "def"
   },
   {
@@ -49509,6 +50265,12 @@
    "candidate": "足などをつかんで握る",
    "strong": "G2902",
    "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "足のちりを払って拒絶",
+   "strong": "G4228",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -52182,6 +52944,12 @@
    "source": "def"
   },
   {
+   "candidate": "霊など",
+   "strong": "G1209",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "霊において受ける割礼",
    "strong": "G4061",
    "sense": "3",
@@ -52274,6 +53042,12 @@
   {
    "candidate": "霊的に目が開かれる場合を含む",
    "strong": "G455",
+   "sense": "2",
+   "source": "def"
+  },
+  {
+   "candidate": "霊的家族の母も含む",
+   "strong": "G3384",
    "sense": "2",
    "source": "def"
   },
@@ -52962,6 +53736,12 @@
    "source": "def"
   },
   {
+   "candidate": "食べ物としてのパンとは分ける",
+   "strong": "G740",
+   "sense": "4",
+   "source": "def"
+  },
+  {
    "candidate": "食べ物としての魚",
    "strong": "G2486",
    "sense": "1",
@@ -53019,6 +53799,12 @@
    "candidate": "食事の設定",
    "strong": "G2806",
    "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "食事や滞在に招く場合も含む",
+   "strong": "G2065",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -53096,6 +53882,12 @@
   {
    "candidate": "食料などを入れる旅行用の袋",
    "strong": "G4082",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "食物として避けるべき血も含む",
+   "strong": "G129",
    "sense": "1",
    "source": "def"
   },

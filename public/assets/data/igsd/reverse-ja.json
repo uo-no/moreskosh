@@ -834,6 +834,14 @@
     "count": 49
    }
   ],
+  "いのちのパン": [
+   {
+    "strong": "G740",
+    "sense": "4",
+    "qualifier": "称号",
+    "count": 7
+   }
+  ],
   "いのちの書": [
    {
     "strong": "G976",
@@ -7310,7 +7318,7 @@
     "strong": "G1080",
     "sense": "1",
     "qualifier": "子を",
-    "count": 50
+    "count": 49
    }
   ],
   "もう一つの": [
@@ -8733,7 +8741,7 @@
    {
     "strong": "G740",
     "sense": "1",
-    "count": 90
+    "count": 70
    }
   ],
   "パンくず": [
@@ -8754,7 +8762,7 @@
    {
     "strong": "G740",
     "sense": "3",
-    "count": 3
+    "count": 16
    }
   ],
   "パン種": [
@@ -12855,7 +12863,7 @@
    {
     "strong": "G5083",
     "sense": "2",
-    "count": 19
+    "count": 23
    }
   ],
   "保つこと": [
@@ -13104,7 +13112,7 @@
    {
     "strong": "G3982",
     "sense": "2",
-    "count": 21
+    "count": 27
    },
    {
     "strong": "G4100",
@@ -18926,7 +18934,7 @@
    {
     "strong": "G4863",
     "sense": "2",
-    "count": 5
+    "count": 12
    }
   ],
   "取る": [
@@ -23433,14 +23441,14 @@
    {
     "strong": "G622",
     "sense": "2",
-    "count": 24
+    "count": 22
    }
   ],
   "失われた": [
    {
     "strong": "G622",
     "sense": "4",
-    "count": 7
+    "count": 10
    }
   ],
   "失望させられない": [
@@ -24454,7 +24462,7 @@
    {
     "strong": "G5083",
     "sense": "2",
-    "count": 19
+    "count": 23
    }
   ],
   "守り保つ": [
@@ -24683,7 +24691,7 @@
    {
     "strong": "G4137",
     "sense": "2",
-    "count": 14
+    "count": 13
    }
   ],
   "完成に至らせる": [
@@ -27219,7 +27227,7 @@
    {
     "strong": "G1515",
     "sense": "1",
-    "count": 56
+    "count": 57
    }
   ],
   "平和な": [
@@ -27254,7 +27262,7 @@
    {
     "strong": "G1515",
     "sense": "2",
-    "count": 35
+    "count": 34
    }
   ],
   "平手で打つ": [
@@ -30050,7 +30058,7 @@
    {
     "strong": "G1380",
     "sense": "1",
-    "count": 40
+    "count": 39
    },
    {
     "strong": "G1380",
@@ -30702,7 +30710,7 @@
    {
     "strong": "G4190",
     "sense": "1",
-    "count": 61
+    "count": 60
    },
    {
     "strong": "G4190",
@@ -30758,7 +30766,7 @@
    {
     "strong": "G4190",
     "sense": "2",
-    "count": 10
+    "count": 11
    }
   ],
   "悪に耐える": [
@@ -30772,7 +30780,7 @@
    {
     "strong": "G4190",
     "sense": "1",
-    "count": 61
+    "count": 60
    }
   ],
   "悪の勢力としての敵": [
@@ -31391,7 +31399,7 @@
     "strong": "G27",
     "sense": "1",
     "qualifier": "者",
-    "count": 55
+    "count": 52
    },
    {
     "strong": "G5368",
@@ -31403,7 +31411,7 @@
    {
     "strong": "G27",
     "sense": "2",
-    "count": 6
+    "count": 9
    }
   ],
   "愛をもって互いに仕える": [
@@ -31878,7 +31886,7 @@
     "strong": "G4137",
     "sense": "5",
     "qualifier": "預言・律法を",
-    "count": 34
+    "count": 33
    },
    {
     "strong": "G5055",
@@ -33235,7 +33243,7 @@
    {
     "strong": "G5083",
     "sense": "3",
-    "count": 17
+    "count": 13
    }
   ],
   "拘置": [
@@ -33380,7 +33388,7 @@
    {
     "strong": "G5342",
     "sense": "1",
-    "count": 46
+    "count": 45
    }
   ],
   "持って来る": [
@@ -33394,7 +33402,7 @@
    {
     "strong": "G5342",
     "sense": "1",
-    "count": 46
+    "count": 45
    }
   ],
   "持つ": [
@@ -35297,7 +35305,7 @@
    {
     "strong": "G1080",
     "sense": "3",
-    "count": 14
+    "count": 15
    }
   ],
   "新しく造る": [
@@ -36437,7 +36445,7 @@
    {
     "strong": "G1380",
     "sense": "4",
-    "count": 3
+    "count": 4
    }
   ],
   "有効である": [
@@ -37272,7 +37280,7 @@
    {
     "strong": "G1392",
     "sense": "2",
-    "count": 1
+    "count": 18
    }
   ],
   "栄光を受ける": [
@@ -37286,7 +37294,7 @@
    {
     "strong": "G1392",
     "sense": "1",
-    "count": 60
+    "count": 43
    }
   ],
   "栄誉": [
@@ -38008,7 +38016,7 @@
    {
     "strong": "G1342",
     "sense": "1",
-    "count": 69
+    "count": 63
    },
    {
     "strong": "G2117",
@@ -38667,7 +38675,7 @@
    {
     "strong": "G615",
     "sense": "1",
-    "count": 73
+    "count": 71
    }
   ],
   "殺すこと": [
@@ -38721,13 +38729,13 @@
    {
     "strong": "G3384",
     "sense": "1",
-    "count": 81
+    "count": 75
    },
    {
     "strong": "G3384",
     "sense": "2",
     "qualifier": "比喩",
-    "count": 2
+    "count": 8
    }
   ],
   "母のない": [
@@ -40852,7 +40860,7 @@
     "strong": "G4137",
     "sense": "3",
     "qualifier": "時・期間が",
-    "count": 5
+    "count": 7
    },
    {
     "strong": "G4845",
@@ -40884,7 +40892,7 @@
    {
     "strong": "G4137",
     "sense": "2",
-    "count": 14
+    "count": 13
    }
   ],
   "満腹させる": [
@@ -41018,7 +41026,7 @@
    {
     "strong": "G622",
     "sense": "3",
-    "count": 22
+    "count": 23
    },
    {
     "strong": "G853",
@@ -41051,12 +41059,12 @@
     "strong": "G615",
     "sense": "2",
     "qualifier": "敵意を",
-    "count": 1
+    "count": 3
    },
    {
     "strong": "G622",
     "sense": "1",
-    "count": 37
+    "count": 35
    },
    {
     "strong": "G853",
@@ -44249,7 +44257,7 @@
    {
     "strong": "G5083",
     "sense": "3",
-    "count": 17
+    "count": 13
    }
   ],
   "監視下に置く": [
@@ -45423,7 +45431,7 @@
    {
     "strong": "G3982",
     "sense": "2",
-    "count": 21
+    "count": 27
    },
    {
     "strong": "G4135",
@@ -45825,7 +45833,7 @@
    {
     "strong": "G1080",
     "sense": "3",
-    "count": 14
+    "count": 15
    }
   ],
   "神が住まわれる場としての神殿": [
@@ -49146,7 +49154,15 @@
    {
     "strong": "G1342",
     "sense": "1",
-    "count": 69
+    "count": 63
+   }
+  ],
+  "義なる方": [
+   {
+    "strong": "G1342",
+    "sense": "4",
+    "qualifier": "称号",
+    "count": 6
    }
   ],
   "義の裁き": [
@@ -49311,7 +49327,7 @@
    {
     "strong": "G1380",
     "sense": "1",
-    "count": 40
+    "count": 39
    },
    {
     "strong": "G1689",
@@ -49389,7 +49405,7 @@
    {
     "strong": "G5342",
     "sense": "6",
-    "count": 2
+    "count": 3
    },
    {
     "strong": "G941",
@@ -51610,7 +51626,7 @@
    {
     "strong": "G4863",
     "sense": "2",
-    "count": 5
+    "count": 12
    },
    {
     "strong": "G597",
@@ -51745,19 +51761,19 @@
    {
     "strong": "G129",
     "sense": "1",
-    "count": 60
+    "count": 28
    },
    {
     "strong": "G129",
     "sense": "2",
     "qualifier": "流血と罪",
-    "count": 28
+    "count": 27
    },
    {
     "strong": "G129",
     "sense": "3",
     "qualifier": "犠牲・契約",
-    "count": 5
+    "count": 38
    }
   ],
   "血を分けた者": [
@@ -54708,7 +54724,7 @@
    {
     "strong": "G3982",
     "sense": "1",
-    "count": 29
+    "count": 23
    }
   ],
   "説得": [
@@ -60310,7 +60326,7 @@
    {
     "strong": "G4863",
     "sense": "1",
-    "count": 54
+    "count": 47
    },
    {
     "strong": "G4867",
@@ -60339,7 +60355,7 @@
    {
     "strong": "G4863",
     "sense": "1",
-    "count": 54
+    "count": 47
    },
    {
     "strong": "G4867",
@@ -61821,13 +61837,13 @@
    {
     "strong": "G4095",
     "sense": "1",
-    "count": 63
+    "count": 60
    },
    {
     "strong": "G4095",
     "sense": "2",
     "qualifier": "杯を",
-    "count": 9
+    "count": 12
    }
   ],
   "飲むこと": [

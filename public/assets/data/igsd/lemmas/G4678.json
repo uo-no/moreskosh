@@ -3,7 +3,7 @@
  "lemmaId": "sophia",
  "strong": "G4678",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "wisdom",
    "label_es": "sabiduría",
    "label_sv": "vishet",
-   "def": "知恵。",
-   "def_en": "Wisdom.",
-   "def_es": "Sabiduría.",
-   "def_sv": "Vishet.",
+   "def": "知恵。語る主体として擬人化された知恵、キリストとしての神の知恵、賜物としての知恵のことばも含む。",
+   "def_en": "Wisdom. Includes wisdom personified as one who speaks, Christ as the wisdom of God, and the word of wisdom as a gift.",
+   "def_es": "Sabiduría. Incluye la sabiduría personificada como quien habla, Cristo como sabiduría de Dios, y la palabra de sabiduría como don.",
+   "def_sv": "Vishet. Inbegriper visheten personifierad som den som talar, Kristus som Guds vishet och vishetens ord som gåva.",
    "note": ""
   }
  ],

@@ -3,7 +3,7 @@
  "lemmaId": "speiro",
  "strong": "G4687",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to sow",
    "label_es": "sembrar",
    "label_sv": "att så",
-   "def": "種を蒔く。",
-   "def_en": "To sow seed.",
-   "def_es": "Sembrar semilla.",
-   "def_sv": "Att så utsäde.",
+   "def": "種を蒔く。みことば、献金、肉と御霊、復活の体、義の実のように、比喩的に蒔く場合も含む。",
+   "def_en": "To sow seed. Includes sowing metaphorically: the word, giving, to the flesh and to the Spirit, the resurrection body, the fruit of righteousness.",
+   "def_es": "Sembrar semilla. Incluye sembrar metafóricamente: la palabra, la ofrenda, para la carne y para el Espíritu, el cuerpo de la resurrección, el fruto de justicia.",
+   "def_sv": "Att så utsäde. Inbegriper att så bildligt: ordet, givandet, till köttet och till Anden, uppståndelsekroppen, rättfärdighetens frukt.",
    "note": ""
   }
  ],

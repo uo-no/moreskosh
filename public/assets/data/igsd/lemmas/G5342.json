@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5342",
  "strong": "G5342",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -71,10 +71,10 @@
    "label_en": "to endure",
    "label_es": "soportar",
    "label_sv": "att uthärda",
-   "def": "耐える。ヘブル 12:20、ローマ 9:22。我慢して負う。",
-   "def_en": "HEB 12:20, ROM 9:22. To bear with patience.",
-   "def_es": "HEB 12:20, ROM 9:22. Soportar con paciencia.",
-   "def_sv": "HEB 12:20, ROM 9:22. Att tåla med tålamod.",
+   "def": "耐える。ヘブル 12:20、ローマ 9:22。我慢して負う。そしりを負う場合（ヘブル 13:13）も含む。",
+   "def_en": "HEB 12:20, ROM 9:22. To bear with patience. Includes bearing reproach (HEB 13:13).",
+   "def_es": "HEB 12:20, ROM 9:22. Soportar con paciencia. Incluye soportar el oprobio (HEB 13:13).",
+   "def_sv": "HEB 12:20, ROM 9:22. Att tåla med tålamod. Inbegriper att bära smälek (HEB 13:13).",
    "note": ""
   }
  ],
@@ -136,7 +136,7 @@
   "n58006001012": "5",
   "n58009016006": "1",
   "n58012020002": "6",
-  "n58013013011": "1",
+  "n58013013011": "6",
   "n60001013013": "1",
   "n61001017010": "3",
   "n61001018009": "3",

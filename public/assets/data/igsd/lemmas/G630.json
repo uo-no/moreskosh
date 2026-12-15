@@ -3,7 +3,7 @@
  "lemmaId": "grc:G630",
  "strong": "G630",
  "status": "final",
- "updated": "2026-11-26",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to release",
    "label_es": "soltar",
    "label_sv": "att frige",
-   "def": "釈放する。囚人・訴えられた者を自由にする。",
-   "def_en": "To set a prisoner or accused person free.",
-   "def_es": "Dejar libre a un preso o a un acusado.",
-   "def_sv": "Att frige en fånge eller anklagad person.",
+   "def": "釈放する。囚人・訴えられた者を自由にする。病・束縛から解かれる場合（ルカ 13:12）も含む。",
+   "def_en": "To set a prisoner or accused person free. Includes being released from sickness or bondage (LUK 13:12).",
+   "def_es": "Dejar libre a un preso o a un acusado. Incluye ser liberado de una enfermedad o atadura (LUK 13:12).",
+   "def_sv": "Att frige en fånge eller anklagad person. Inbegriper att befrias från sjukdom eller bundenhet (LUK 13:12).",
    "note": ""
   },
   {

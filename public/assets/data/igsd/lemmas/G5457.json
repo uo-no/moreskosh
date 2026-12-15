@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5457",
  "strong": "G5457",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "light",
    "label_es": "luz",
    "label_sv": "ljus",
-   "def": "自然の光と、真理・いのち・神の性質を表す光。光の子ら（エペソ 5:8）を含む。",
-   "def_en": "Natural light, and light representing truth, life, and the nature of God. Includes children of light (EPH 5:8).",
-   "def_es": "Luz natural, y luz que representa la verdad, la vida y la naturaleza de Dios. Incluye los hijos de luz (EPH 5:8).",
-   "def_sv": "Naturligt ljus, och ljus som representerar sanning, liv och Guds natur. Inbegriper ljusets barn (EPH 5:8).",
+   "def": "自然の光と、真理・いのち・神の性質を表す光。光の子ら（エペソ 5:8）を含む。キリスト・神・弟子たちなど、人物そのものを光と同定する用法も含む。",
+   "def_en": "Natural light, and light representing truth, life, and the nature of God. Includes children of light (EPH 5:8). Includes the use identifying a person as light, such as Christ, God, or the disciples.",
+   "def_es": "Luz natural, y luz que representa la verdad, la vida y la naturaleza de Dios. Incluye los hijos de luz (EPH 5:8). Incluye el uso que identifica a una persona como luz, como Cristo, Dios o los discípulos.",
+   "def_sv": "Naturligt ljus, och ljus som representerar sanning, liv och Guds natur. Inbegriper ljusets barn (EPH 5:8). Inbegriper användningen där en person identifieras som ljus, såsom Kristus, Gud eller lärjungarna.",
    "note": ""
   },
   {

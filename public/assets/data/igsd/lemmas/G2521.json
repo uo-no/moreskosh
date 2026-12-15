@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2521",
  "strong": "G2521",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to sit / be seated",
    "label_es": "sentarse / estar sentado",
    "label_sv": "att sitta / vara sittande",
-   "def": "座る。座っている。暗闇に座す（マタイ 4:16）のように、その状態にとどまる場合を含む（マタイ 4:16）のように、その状態にとどまる場合を含む。",
-   "def_en": "To be seated. Includes remaining in that state, as sitting in darkness (MAT 4:16).",
-   "def_es": "Estar sentado. Incluye permanecer en ese estado, como sentarse en tinieblas (MAT 4:16).",
-   "def_sv": "Att vara sittande. Inbegriper att förbli i det tillståndet, som att sitta i mörker (MAT 4:16).",
+   "def": "座る。座っている。暗闇に座す（マタイ 4:16）のように、その状態にとどまる場合を含む（マタイ 4:16）のように、その状態にとどまる場合を含む。御座・神の右に座って治め裁く用法（マタイ 19:28、26:64、黙示録 4:2 など）も含む。",
+   "def_en": "To be seated. Includes remaining in that state, as sitting in darkness (MAT 4:16). Includes sitting on the throne or at God's right hand to rule and judge (MAT 19:28, 26:64, REV 4:2, etc.).",
+   "def_es": "Estar sentado. Incluye permanecer en ese estado, como sentarse en tinieblas (MAT 4:16). Incluye sentarse en el trono o a la derecha de Dios para reinar y juzgar (MAT 19:28, 26:64, REV 4:2, etc.).",
+   "def_sv": "Att vara sittande. Inbegriper att förbli i det tillståndet, som att sitta i mörker (MAT 4:16). Inbegriper att sitta på tronen eller på Guds högra sida för att regera och döma (MAT 19:28, 26:64, REV 4:2 m.fl.).",
    "note": ""
   }
  ],

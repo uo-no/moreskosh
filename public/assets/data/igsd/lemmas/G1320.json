@@ -3,7 +3,7 @@
  "lemmaId": "didaskalos",
  "strong": "G1320",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "teacher",
    "label_es": "maestro",
    "label_sv": "lärare",
-   "def": "教師、先生（ラビ的呼称を含む）。",
-   "def_en": "A teacher (including the rabbinic title).",
-   "def_es": "Un maestro (incluye el título rabínico).",
-   "def_sv": "En lärare (inbegripet den rabbinska titeln).",
+   "def": "教師、先生（ラビ的呼称を含む）。教会における教師の務め・賜物も含む。",
+   "def_en": "A teacher (including the rabbinic title). Includes the teacher's office and gift in the church.",
+   "def_es": "Un maestro (incluye el título rabínico). Incluye el oficio y el don de maestro en la iglesia.",
+   "def_sv": "En lärare (inbegripet den rabbinska titeln). Inbegriper lärarens tjänst och gåva i församlingen.",
    "note": ""
   }
  ],

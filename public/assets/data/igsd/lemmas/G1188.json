@@ -3,7 +3,7 @@
  "lemmaId": "dexios",
  "strong": "G1188",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "right (hand / side)",
    "label_es": "derecho (mano / lado)",
    "label_sv": "höger (hand / sida)",
-   "def": "右の手、右側。",
-   "def_en": "The right hand, the right side.",
-   "def_es": "La mano derecha, el lado derecho.",
-   "def_sv": "Den högra handen, den högra sidan.",
+   "def": "右の手、右側。神の右という権威・栄誉の座や、交わりの右手という合意のしるしも含む。",
+   "def_en": "The right hand, the right side. Includes the right hand of God as the seat of authority and honour, and the right hand of fellowship as a sign of agreement.",
+   "def_es": "La mano derecha, el lado derecho. Incluye la diestra de Dios como sede de autoridad y honor, y la diestra de compañerismo como señal de acuerdo.",
+   "def_sv": "Den högra handen, den högra sidan. Inbegriper Guds högra hand som säte för makt och ära samt gemenskapens högra hand som tecken på överenskommelse.",
    "note": ""
   }
  ],

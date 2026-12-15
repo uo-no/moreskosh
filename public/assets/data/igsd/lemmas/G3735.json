@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3735",
  "strong": "G3735",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "mountain",
    "label_es": "monte",
    "label_sv": "berg",
-   "def": "山地・丘陵。固有名のある山も含む。",
-   "def_en": "Hill country, hills. Includes mountains with proper names.",
-   "def_es": "Región montañosa, colinas. Incluye montes con nombre propio.",
-   "def_sv": "Bergsbygd, kullar. Inbegriper berg med egennamn.",
+   "def": "山地・丘陵。固有名のある山も含む。本文自身が解釈する象徴用法（『七つの山』＝七人の王、黙示録 17:9）も含む。",
+   "def_en": "Hill country, hills. Includes mountains with proper names. Includes the symbolic use interpreted by the text itself (\"seven mountains\" = seven kings, REV 17:9).",
+   "def_es": "Región montañosa, colinas. Incluye montes con nombre propio. Incluye el uso simbólico interpretado por el propio texto («siete montes» = siete reyes, REV 17:9).",
+   "def_sv": "Bergsbygd, kullar. Inbegriper berg med egennamn. Inbegriper den symboliska användningen som texten själv tolkar (”sju berg” = sju kungar, REV 17:9).",
    "note": ""
   }
  ],

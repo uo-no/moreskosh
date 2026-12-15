@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5117",
  "strong": "G5117",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "in (place)",
    "label_es": "en (lugar)",
    "label_sv": "i (plats)",
-   "def": "物理的な場所。使徒 27:41 の浅瀬を含む。",
-   "def_en": "A physical place. Includes the shoal of ACT 27:41.",
-   "def_es": "Un lugar físico. Incluye el bajío de ACT 27:41.",
-   "def_sv": "En fysisk plats. Inbegriper grundet i ACT 27:41.",
+   "def": "物理的な場所。使徒 27:41 の浅瀬を含む。『聖なる場所』として神殿を指す用法（マタイ 24:15、使徒 6:13、21:28）も含む。",
+   "def_en": "A physical place. Includes the shoal of ACT 27:41. Includes \\\"the holy place\\\" referring to the temple (MAT 24:15, ACT 6:13, 21:28).",
+   "def_es": "Un lugar físico. Incluye el bajío de ACT 27:41. Incluye «el lugar santo» en referencia al templo (MAT 24:15, ACT 6:13, 21:28).",
+   "def_sv": "En fysisk plats. Inbegriper grundet i ACT 27:41. Inbegriper ”den heliga platsen” om templet (MAT 24:15, ACT 6:13, 21:28).",
    "note": ""
   },
   {

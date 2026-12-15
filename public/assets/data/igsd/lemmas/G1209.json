@@ -3,7 +3,7 @@
  "lemmaId": "dechomai",
  "strong": "G1209",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -23,10 +23,10 @@
    "label_en": "to accept",
    "label_es": "aceptar",
    "label_sv": "att mottaga",
-   "def": "手紙や物を（正式に）受け取る。",
-   "def_en": "To receive (formally) a letter or an object.",
-   "def_es": "Recibir (formalmente) una carta o un objeto.",
-   "def_sv": "Att (formellt) mottaga ett brev eller ett föremål.",
+   "def": "手紙や物を（正式に）受け取る。恵みやいのちのことば、霊など、物でないものを受ける場合も含む。",
+   "def_en": "To receive (formally) a letter or an object. Includes receiving what is not a thing: grace, the living oracles, a spirit.",
+   "def_es": "Recibir (formalmente) una carta o un objeto. Incluye recibir lo que no es una cosa: la gracia, las palabras de vida, el espíritu.",
+   "def_sv": "Att (formellt) mottaga ett brev eller ett föremål. Inbegriper att ta emot det som inte är ett föremål: nåd, livets ord, anden.",
    "note": ""
   },
   {

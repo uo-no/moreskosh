@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4137",
  "strong": "G4137",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -35,10 +35,10 @@
    "label_en": "(time / period) is fulfilled",
    "label_es": "cumplirse (el tiempo / el período)",
    "label_sv": "(tid / period) fullbordas",
-   "def": "（時・期間が）満ちる。定められた期間が終わりまで達する。歳月・日数・「時」についての用例。",
-   "def_en": "A set period reaching its end. Usages concerning years, days, and \"the time.\"",
-   "def_es": "Un período fijado que llega a su fin. Usos referidos a años, días y «el tiempo».",
-   "def_sv": "En bestämd period som når sitt slut. Användningar om år, dagar och ”tiden”.",
+   "def": "（時・期間が）満ちる。定められた期間が終わりまで達する。歳月・日数・「時」についての用例。『時が満ちた』（マルコ 1:15、ヨハネ 7:8）も含む。",
+   "def_en": "A set period reaching its end. Usages concerning years, days, and \"the time.\" Includes \\\"the time is fulfilled\\\" (MRK 1:15, JHN 7:8).",
+   "def_es": "Un período fijado que llega a su fin. Usos referidos a años, días y «el tiempo». Incluye «el tiempo se ha cumplido» (MRK 1:15, JHN 7:8).",
+   "def_sv": "En bestämd period som når sitt slut. Användningar om år, dagar och ”tiden”. Inbegriper ”tiden är fullbordad” (MRK 1:15, JHN 7:8).",
    "note": ""
   },
   {
@@ -84,7 +84,7 @@
   "n40026054003": "5",
   "n40026056006": "5",
   "n40027009002": "5",
-  "n41001015004": "2",
+  "n41001015004": "3",
   "n41014049016": "5",
   "n42001020022": "5",
   "n42002040007": "1",
@@ -96,7 +96,7 @@
   "n42022016011": "5",
   "n42024044019": "5",
   "n43003029030": "1",
-  "n43007008018": "5",
+  "n43007008018": "3",
   "n43012003026": "1",
   "n43012038007": "5",
   "n43013018014": "5",

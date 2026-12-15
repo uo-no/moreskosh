@@ -3,7 +3,7 @@
  "lemmaId": "kerysso",
  "strong": "G2784",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to proclaim",
    "label_es": "proclamar",
    "label_sv": "att förkunna",
-   "def": "公に宣べ伝える、宣教する。",
-   "def_en": "To proclaim publicly, to preach.",
-   "def_es": "Proclamar públicamente, predicar.",
-   "def_sv": "Att förkunna offentligt, att predika.",
+   "def": "公に宣べ伝える、宣教する。モーセ（律法）が会堂で読み上げられること（使徒 15:21）や、獄の霊たちへの宣言（Ⅰペテロ 3:19）も含む。",
+   "def_en": "To proclaim publicly, to preach. Includes Moses (the Law) being read aloud in the synagogues (ACT 15:21) and the proclamation to the spirits in prison (1PE 3:19).",
+   "def_es": "Proclamar públicamente, predicar. Incluye la lectura de Moisés (la Ley) en las sinagogas (ACT 15:21) y la proclamación a los espíritus en prisión (1PE 3:19).",
+   "def_sv": "Att förkunna offentligt, att predika. Inbegriper att Mose (lagen) läses upp i synagogorna (ACT 15:21) och förkunnelsen för andarna i fängelset (1PE 3:19).",
    "note": ""
   }
  ],

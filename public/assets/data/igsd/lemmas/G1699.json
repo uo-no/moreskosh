@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1699",
  "strong": "G1699",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "my",
    "label_es": "mi",
    "label_sv": "min",
-   "def": "私の。一人称の所有を表す。",
-   "def_en": "Expresses first-person possession.",
-   "def_es": "Expresa posesión de primera persona.",
-   "def_sv": "Uttrycker första personens ägande.",
+   "def": "私の。一人称の所有を表す。実詞用法『私のもの』（持ち物、私の羊たち）も含む。",
+   "def_en": "Expresses first-person possession. Includes the substantive use \"what is mine\" (possessions, my sheep).",
+   "def_es": "Expresa posesión de primera persona. Incluye el uso sustantivo «lo mío» (bienes, mis ovejas).",
+   "def_sv": "Uttrycker första personens ägande. Inbegriper den substantiviska användningen ”det som är mitt” (ägodelar, mina får).",
    "note": ""
   }
  ],

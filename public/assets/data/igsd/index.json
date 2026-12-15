@@ -1665,7 +1665,7 @@
         "label_en": "to beget",
         "label_es": "engendrar",
         "label_sv": "att avla (barn)",
-        "count": 50
+        "count": 49
       },
       {
         "id": "2",
@@ -1681,7 +1681,7 @@
         "label_en": "to be born again / born of God",
         "label_es": "nacer de nuevo / nacer de Dios",
         "label_sv": "att födas på nytt / födas av Gud",
-        "count": 14
+        "count": 15
       },
       {
         "id": "4",
@@ -6601,7 +6601,7 @@
         "label_en": "blood",
         "label_es": "sangre",
         "label_sv": "blod",
-        "count": 60
+        "count": 28
       },
       {
         "id": "2",
@@ -6609,7 +6609,7 @@
         "label_en": "blood (bloodshed and guilt)",
         "label_es": "sangre (derramamiento de sangre y culpa)",
         "label_sv": "blod (blodsutgjutelse och skuld)",
-        "count": 28
+        "count": 27
       },
       {
         "id": "3",
@@ -6617,7 +6617,7 @@
         "label_en": "blood (sacrifice / covenant)",
         "label_es": "sangre (sacrificio / pacto)",
         "label_sv": "blod (offer / förbund)",
-        "count": 5
+        "count": 38
       },
       {
         "id": "4",
@@ -7935,7 +7935,7 @@
         "label_en": "righteous",
         "label_es": "justo",
         "label_sv": "rättfärdig",
-        "count": 69
+        "count": 63
       },
       {
         "id": "2",
@@ -7952,6 +7952,14 @@
         "label_es": "ser justificado delante de Dios",
         "label_sv": "att förklaras rättfärdig inför Gud",
         "count": 4
+      },
+      {
+        "id": "4",
+        "label": "義なる方（称号）",
+        "label_en": "the Righteous One (title)",
+        "label_es": "el Justo (título)",
+        "label_sv": "den Rättfärdige (titel)",
+        "count": 6
       }
     ],
     "total": 79
@@ -8794,7 +8802,7 @@
         "label_en": "to think / suppose",
         "label_es": "pensar / suponer",
         "label_sv": "att tänka / mena",
-        "count": 40
+        "count": 39
       },
       {
         "id": "2",
@@ -8818,7 +8826,7 @@
         "label_en": "men of repute",
         "label_es": "hombres de renombre",
         "label_sv": "ansedda män",
-        "count": 3
+        "count": 4
       }
     ],
     "total": 62
@@ -9176,7 +9184,7 @@
         "label_en": "to glorify",
         "label_es": "glorificar",
         "label_sv": "att förhärliga",
-        "count": 60
+        "count": 43
       },
       {
         "id": "2",
@@ -9184,7 +9192,7 @@
         "label_en": "glorious",
         "label_es": "glorioso",
         "label_sv": "härlig",
-        "count": 1
+        "count": 18
       }
     ],
     "total": 61
@@ -11855,7 +11863,7 @@
         "label_en": "peace",
         "label_es": "paz",
         "label_sv": "frid",
-        "count": 56
+        "count": 57
       },
       {
         "id": "2",
@@ -11863,7 +11871,7 @@
         "label_en": "peace / well-being",
         "label_es": "paz / bienestar",
         "label_sv": "frid / välbefinnande",
-        "count": 35
+        "count": 34
       }
     ],
     "total": 91
@@ -39070,7 +39078,7 @@
         "label_en": "beloved (one)",
         "label_es": "amado",
         "label_sv": "älskad",
-        "count": 55
+        "count": 52
       },
       {
         "id": "2",
@@ -39078,7 +39086,7 @@
         "label_en": "beloved son",
         "label_es": "hijo amado",
         "label_sv": "älskad son",
-        "count": 6
+        "count": 9
       }
     ],
     "total": 61
@@ -52345,7 +52353,7 @@
         "label_en": "mother",
         "label_es": "madre",
         "label_sv": "moder",
-        "count": 81
+        "count": 75
       },
       {
         "id": "2",
@@ -52353,7 +52361,7 @@
         "label_en": "mother (figurative)",
         "label_es": "madre (figurado)",
         "label_sv": "moder (bildligt)",
-        "count": 2
+        "count": 8
       }
     ],
     "total": 83
@@ -66334,7 +66342,7 @@
         "label_en": "to persuade",
         "label_es": "persuadir",
         "label_sv": "att övertala",
-        "count": 29
+        "count": 23
       },
       {
         "id": "2",
@@ -66342,7 +66350,7 @@
         "label_en": "to be convinced / trust",
         "label_es": "estar convencido / confiar",
         "label_sv": "att vara förvissad / lita på",
-        "count": 21
+        "count": 27
       },
       {
         "id": "3",
@@ -69187,7 +69195,7 @@
         "label_en": "to drink",
         "label_es": "beber",
         "label_sv": "att dricka",
-        "count": 63
+        "count": 60
       },
       {
         "id": "2",
@@ -69195,7 +69203,7 @@
         "label_en": "to drink (a cup)",
         "label_es": "beber (una copa)",
         "label_sv": "att dricka (en kalk)",
-        "count": 9
+        "count": 12
       }
     ],
     "total": 72
@@ -70343,7 +70351,7 @@
         "label_en": "to complete / be filled",
         "label_es": "completar / ser lleno",
         "label_sv": "att fullborda / bli uppfylld",
-        "count": 14
+        "count": 13
       },
       {
         "id": "3",
@@ -70351,7 +70359,7 @@
         "label_en": "(time / period) is fulfilled",
         "label_es": "cumplirse (el tiempo / el período)",
         "label_sv": "(tid / period) fullbordas",
-        "count": 5
+        "count": 7
       },
       {
         "id": "4",
@@ -70367,7 +70375,7 @@
         "label_en": "to fulfill (prophecy / law)",
         "label_es": "cumplir (profecía / ley)",
         "label_sv": "att fullborda (profetia / lag)",
-        "count": 34
+        "count": 33
       }
     ],
     "total": 86
@@ -71912,7 +71920,7 @@
         "label_en": "evil / bad",
         "label_es": "malo / mal",
         "label_sv": "ond / dålig",
-        "count": 61
+        "count": 60
       },
       {
         "id": "2",
@@ -71920,7 +71928,7 @@
         "label_en": "the evil one",
         "label_es": "el maligno",
         "label_sv": "den onde",
-        "count": 10
+        "count": 11
       },
       {
         "id": "3",
@@ -86613,7 +86621,7 @@
         "label_en": "to gather",
         "label_es": "reunir / reunirse",
         "label_sv": "att samla / samlas",
-        "count": 54
+        "count": 47
       },
       {
         "id": "2",
@@ -86621,7 +86629,7 @@
         "label_en": "to collect / store up",
         "label_es": "recoger / almacenar",
         "label_sv": "att samla ihop / lägga upp",
-        "count": 5
+        "count": 12
       }
     ],
     "total": 59
@@ -91640,7 +91648,7 @@
         "label_en": "to be kept / preserved",
         "label_es": "ser guardado / preservado",
         "label_sv": "att bli bevarad / skyddad",
-        "count": 19
+        "count": 23
       },
       {
         "id": "3",
@@ -91648,7 +91656,7 @@
         "label_en": "to guard / detain",
         "label_es": "vigilar / custodiar",
         "label_sv": "att bevaka / hålla fången",
-        "count": 17
+        "count": 13
       }
     ],
     "total": 71
@@ -97691,7 +97699,7 @@
         "label_en": "to bring / carry",
         "label_es": "traer / llevar",
         "label_sv": "att bära fram / bära",
-        "count": 46
+        "count": 45
       },
       {
         "id": "2",
@@ -97731,7 +97739,7 @@
         "label_en": "to endure",
         "label_es": "soportar",
         "label_sv": "att uthärda",
-        "count": 2
+        "count": 3
       }
     ],
     "total": 66
@@ -105536,7 +105544,7 @@
         "label_en": "to kill",
         "label_es": "matar",
         "label_sv": "att döda",
-        "count": 73
+        "count": 71
       },
       {
         "id": "2",
@@ -105544,7 +105552,7 @@
         "label_en": "to destroy (enmity)",
         "label_es": "destruir (la enemistad)",
         "label_sv": "att tillintetgöra (fiendskap)",
-        "count": 1
+        "count": 3
       }
     ],
     "total": 74
@@ -105719,7 +105727,7 @@
         "label_en": "to destroy",
         "label_es": "destruir",
         "label_sv": "att förgöra",
-        "count": 37
+        "count": 35
       },
       {
         "id": "2",
@@ -105727,7 +105735,7 @@
         "label_en": "to lose",
         "label_es": "perder",
         "label_sv": "att förlora",
-        "count": 24
+        "count": 22
       },
       {
         "id": "3",
@@ -105735,7 +105743,7 @@
         "label_en": "to perish",
         "label_es": "perecer",
         "label_sv": "att förgås",
-        "count": 22
+        "count": 23
       },
       {
         "id": "4",
@@ -105743,7 +105751,7 @@
         "label_en": "lost",
         "label_es": "perdido",
         "label_sv": "förlorad",
-        "count": 7
+        "count": 10
       }
     ],
     "total": 90
@@ -108250,7 +108258,7 @@
         "label_en": "bread",
         "label_es": "pan",
         "label_sv": "bröd",
-        "count": 90
+        "count": 70
       },
       {
         "id": "2",
@@ -108266,7 +108274,15 @@
         "label_en": "breaking of bread",
         "label_es": "partimiento del pan",
         "label_sv": "brödets brytande",
-        "count": 3
+        "count": 16
+      },
+      {
+        "id": "4",
+        "label": "いのちのパン（称号）",
+        "label_en": "the bread of life (title)",
+        "label_es": "el pan de vida (título)",
+        "label_sv": "livets bröd (titel)",
+        "count": 7
       }
     ],
     "total": 97

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4190",
  "strong": "G4190",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "evil / bad",
    "label_es": "malo / mal",
    "label_sv": "ond / dålig",
-   "def": "悪い。道徳的に悪い性質・行為・状態。良心の悪さ（ヘブル 10:22）を含む。",
-   "def_en": "A morally bad quality, act, or state. Includes a bad conscience (HEB 10:22).",
-   "def_es": "Una cualidad, acto o estado moralmente malo. Incluye una mala conciencia (HEB 10:22).",
-   "def_sv": "En moraliskt dålig egenskap, handling eller tillstånd. Inbegriper ett dåligt samvete (HEB 10:22).",
+   "def": "悪い。道徳的に悪い性質・行為・状態。良心の悪さ（ヘブル 10:22）を含む。悪人たちを指す実詞用法も含む。",
+   "def_en": "A morally bad quality, act, or state. Includes a bad conscience (HEB 10:22). Includes the substantive use for evil people.",
+   "def_es": "Una cualidad, acto o estado moralmente malo. Incluye una mala conciencia (HEB 10:22). Incluye el uso sustantivo para referirse a personas malvadas.",
+   "def_sv": "En moraliskt dålig egenskap, handling eller tillstånd. Inbegriper ett dåligt samvete (HEB 10:22). Inbegriper den substantiviska användningen om onda människor.",
    "note": ""
   },
   {
@@ -73,7 +73,7 @@
   "n40012039007": "1",
   "n40012045010": "1",
   "n40012045033": "1",
-  "n40013019012": "1",
+  "n40013019012": "2",
   "n40013038024": "2",
   "n40013049014": "1",
   "n40015019007": "1",

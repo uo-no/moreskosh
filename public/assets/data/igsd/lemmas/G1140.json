@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1140",
  "strong": "G1140",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "demon",
    "label_es": "demonio",
    "label_sv": "demon",
-   "def": "人を苦しめる悪霊・悪魔。",
-   "def_en": "An evil spirit or demon that torments people.",
-   "def_es": "Un espíritu malo o demonio que atormenta a las personas.",
-   "def_sv": "En ond ande eller demon som plågar människor.",
+   "def": "人を苦しめる悪霊・悪魔。礼拝・いけにえの対象とされる場合も含む。",
+   "def_en": "An evil spirit or demon that torments people. Includes demons as objects of worship and sacrifice.",
+   "def_es": "Un espíritu malo o demonio que atormenta a las personas. Incluye a los demonios como objeto de culto y sacrificio.",
+   "def_sv": "En ond ande eller demon som plågar människor. Inbegriper demoner som föremål för tillbedjan och offer.",
    "note": ""
   },
   {

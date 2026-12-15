@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4103",
  "strong": "G4103",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -23,10 +23,10 @@
    "label_en": "believing / believer",
    "label_es": "creyente / el que cree",
    "label_sv": "troende / en troende",
-   "def": "キリストを信じる人（々）。名詞的に用いられる場合。",
-   "def_en": "Believing person(s) in Christ; used as a noun.",
-   "def_es": "Persona(s) que cree(n) en Cristo; se usa como sustantivo.",
-   "def_sv": "Troende person(er) i Kristus; används som substantiv.",
+   "def": "キリストを信じる人（々）。名詞的にも形容詞的にも用いられる。形容詞として『信じる』を表す用法も含む。",
+   "def_en": "Believing person(s) in Christ; used both as a noun and as an adjective. Includes the adjectival use meaning \"believing.\"",
+   "def_es": "Persona(s) que cree(n) en Cristo; se usa como sustantivo y como adjetivo. Incluye el uso adjetival con el sentido de «creyente».",
+   "def_sv": "Troende person(er) i Kristus; används både som substantiv och som adjektiv. Inbegriper den adjektiviska användningen med betydelsen ”troende”.",
    "note": ""
   }
  ],

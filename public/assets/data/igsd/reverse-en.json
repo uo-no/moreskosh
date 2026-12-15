@@ -3060,7 +3060,7 @@
    {
     "strong": "G4190",
     "sense": "1",
-    "count": 61
+    "count": 60
    },
    {
     "strong": "G4550",
@@ -3394,7 +3394,7 @@
    {
     "strong": "G4137",
     "sense": "2",
-    "count": 14
+    "count": 13
    },
    {
     "strong": "G5526",
@@ -4225,14 +4225,14 @@
     "strong": "G27",
     "sense": "1",
     "qualifier": "one",
-    "count": 55
+    "count": 52
    }
   ],
   "beloved son": [
    {
     "strong": "G27",
     "sense": "2",
-    "count": 6
+    "count": 9
    }
   ],
   "below": [
@@ -4613,19 +4613,19 @@
    {
     "strong": "G129",
     "sense": "1",
-    "count": 60
+    "count": 28
    },
    {
     "strong": "G129",
     "sense": "2",
     "qualifier": "bloodshed and guilt",
-    "count": 28
+    "count": 27
    },
    {
     "strong": "G129",
     "sense": "3",
     "qualifier": "sacrifice / covenant",
-    "count": 5
+    "count": 38
    }
   ],
   "blot": [
@@ -4849,7 +4849,7 @@
    {
     "strong": "G1080",
     "sense": "3",
-    "count": 14
+    "count": 15
    }
   ],
   "bosom, breast": [
@@ -4993,7 +4993,7 @@
    {
     "strong": "G740",
     "sense": "1",
-    "count": 90
+    "count": 70
    }
   ],
   "bread of the Presence": [
@@ -5035,7 +5035,7 @@
    {
     "strong": "G740",
     "sense": "3",
-    "count": 3
+    "count": 16
    }
   ],
   "breast": [
@@ -5842,7 +5842,7 @@
    {
     "strong": "G5342",
     "sense": "1",
-    "count": 46
+    "count": 45
    }
   ],
   "carry out": [
@@ -9401,7 +9401,7 @@
    {
     "strong": "G5083",
     "sense": "3",
-    "count": 17
+    "count": 13
    }
   ],
   "determine": [
@@ -11436,7 +11436,7 @@
    {
     "strong": "G4190",
     "sense": "1",
-    "count": 61
+    "count": 60
    },
    {
     "strong": "G4190",
@@ -14661,7 +14661,7 @@
    {
     "strong": "G1392",
     "sense": "2",
-    "count": 1
+    "count": 18
    },
    {
     "strong": "G2016",
@@ -18479,7 +18479,7 @@
     "strong": "G4137",
     "sense": "3",
     "qualifier": "time / period",
-    "count": 5
+    "count": 7
    }
   ],
   "is in session": [
@@ -20436,7 +20436,7 @@
    {
     "strong": "G622",
     "sense": "4",
-    "count": 7
+    "count": 10
    }
   ],
   "lot": [
@@ -21430,7 +21430,7 @@
    {
     "strong": "G1380",
     "sense": "4",
-    "count": 3
+    "count": 4
    }
   ],
   "merchant": [
@@ -22099,13 +22099,13 @@
    {
     "strong": "G3384",
     "sense": "1",
-    "count": 81
+    "count": 75
    },
    {
     "strong": "G3384",
     "sense": "2",
     "qualifier": "figurative",
-    "count": 2
+    "count": 8
    }
   ],
   "mother's womb": [
@@ -25364,12 +25364,12 @@
    {
     "strong": "G1515",
     "sense": "1",
-    "count": 56
+    "count": 57
    },
    {
     "strong": "G1515",
     "sense": "2",
-    "count": 35
+    "count": 34
    }
   ],
   "peaceable": [
@@ -26548,7 +26548,7 @@
    {
     "strong": "G5083",
     "sense": "2",
-    "count": 19
+    "count": 23
    }
   ],
   "pressure, mob gathering": [
@@ -28837,7 +28837,7 @@
    {
     "strong": "G1342",
     "sense": "1",
-    "count": 69
+    "count": 63
    }
   ],
   "righteous deed": [
@@ -32245,7 +32245,7 @@
    {
     "strong": "G4863",
     "sense": "2",
-    "count": 5
+    "count": 12
    }
   ],
   "storehouse": [
@@ -32735,7 +32735,7 @@
    {
     "strong": "G1380",
     "sense": "1",
-    "count": 40
+    "count": 39
    },
    {
     "strong": "G3543",
@@ -33719,6 +33719,14 @@
     "count": 13
    }
   ],
+  "the Righteous One": [
+   {
+    "strong": "G1342",
+    "sense": "4",
+    "qualifier": "title",
+    "count": 6
+   }
+  ],
   "the Rising One": [
    {
     "strong": "G395",
@@ -33757,6 +33765,14 @@
     "sense": "1",
     "qualifier": "seat of feeling",
     "count": 6.5
+   }
+  ],
+  "the bread of life": [
+   {
+    "strong": "G740",
+    "sense": "4",
+    "qualifier": "title",
+    "count": 7
    }
   ],
   "the circumcised": [
@@ -33837,7 +33853,7 @@
    {
     "strong": "G4190",
     "sense": "2",
-    "count": 10
+    "count": 11
    }
   ],
   "the firstborn": [
@@ -36089,7 +36105,7 @@
    {
     "strong": "G1080",
     "sense": "3",
-    "count": 14
+    "count": 15
    }
   ],
   "to be bound": [
@@ -36279,7 +36295,7 @@
    {
     "strong": "G3982",
     "sense": "2",
-    "count": 21
+    "count": 27
    },
    {
     "strong": "G4104",
@@ -36874,7 +36890,7 @@
    {
     "strong": "G5083",
     "sense": "2",
-    "count": 19
+    "count": 23
    }
   ],
   "to be kind": [
@@ -38061,7 +38077,7 @@
    {
     "strong": "G1080",
     "sense": "1",
-    "count": 50
+    "count": 49
    }
   ],
   "to begin": [
@@ -38573,7 +38589,7 @@
    {
     "strong": "G5342",
     "sense": "1",
-    "count": 46
+    "count": 45
    },
    {
     "strong": "G906",
@@ -39439,7 +39455,7 @@
    {
     "strong": "G4863",
     "sense": "2",
-    "count": 5
+    "count": 12
    }
   ],
   "to come": [
@@ -39720,7 +39736,7 @@
    {
     "strong": "G4137",
     "sense": "2",
-    "count": 14
+    "count": 13
    }
   ],
   "to conceive": [
@@ -40733,12 +40749,12 @@
     "strong": "G615",
     "sense": "2",
     "qualifier": "enmity",
-    "count": 1
+    "count": 3
    },
    {
     "strong": "G622",
     "sense": "1",
-    "count": 37
+    "count": 35
    }
   ],
   "to destroy utterly": [
@@ -41328,13 +41344,13 @@
    {
     "strong": "G4095",
     "sense": "1",
-    "count": 63
+    "count": 60
    },
    {
     "strong": "G4095",
     "sense": "2",
     "qualifier": "a cup",
-    "count": 9
+    "count": 12
    }
   ],
   "to drink only water": [
@@ -41556,7 +41572,7 @@
    {
     "strong": "G5342",
     "sense": "6",
-    "count": 2
+    "count": 3
    }
   ],
   "to endure want": [
@@ -42628,7 +42644,7 @@
     "strong": "G4137",
     "sense": "5",
     "qualifier": "prophecy / law",
-    "count": 34
+    "count": 33
    }
   ],
   "to fulfill, to accomplish": [
@@ -42667,7 +42683,7 @@
    {
     "strong": "G4863",
     "sense": "1",
-    "count": 54
+    "count": 47
    },
    {
     "strong": "G4867",
@@ -42982,7 +42998,7 @@
    {
     "strong": "G1392",
     "sense": "1",
-    "count": 60
+    "count": 43
    }
   ],
   "to gnash the teeth": [
@@ -43461,7 +43477,7 @@
    {
     "strong": "G5083",
     "sense": "3",
-    "count": 17
+    "count": 13
    }
   ],
   "to guard carefully": [
@@ -44514,7 +44530,7 @@
    {
     "strong": "G615",
     "sense": "1",
-    "count": 73
+    "count": 71
    }
   ],
   "to kindle": [
@@ -45437,7 +45453,7 @@
    {
     "strong": "G622",
     "sense": "2",
-    "count": 24
+    "count": 22
    }
   ],
   "to lose heart": [
@@ -46821,7 +46837,7 @@
    {
     "strong": "G622",
     "sense": "3",
-    "count": 22
+    "count": 23
    }
   ],
   "to perish with": [
@@ -46861,7 +46877,7 @@
    {
     "strong": "G3982",
     "sense": "1",
-    "count": 29
+    "count": 23
    }
   ],
   "to pervert, to turn away": [
@@ -52176,7 +52192,7 @@
    {
     "strong": "G1380",
     "sense": "1",
-    "count": 40
+    "count": 39
    },
    {
     "strong": "G3543",
@@ -54101,7 +54117,7 @@
    {
     "strong": "G3982",
     "sense": "2",
-    "count": 21
+    "count": 27
    },
    {
     "strong": "G4100",
@@ -56081,7 +56097,7 @@
    {
     "strong": "G1515",
     "sense": "2",
-    "count": 35
+    "count": 34
    }
   ],
   "west, sunset": [
@@ -60386,7 +60402,8 @@
    "breaking of bread",
    "morsel of bread",
    "something to eat with bread",
-   "table of the bread of the Presence"
+   "table of the bread of the Presence",
+   "the bread of life"
   ],
   "breadth,": [
    "breadth, width"
@@ -66983,6 +67000,7 @@
    "source of life",
    "span of life",
    "spring of life",
+   "the bread of life",
    "to come back to life",
    "to come to life again",
    "to live one’s life",
@@ -70810,6 +70828,7 @@
   "righteous": [
    "righteous deed",
    "righteous judgment",
+   "the Righteous One",
    "to count as righteous"
   ],
   "rightly": [

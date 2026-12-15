@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1427",
  "strong": "G1427",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "twelve",
    "label_es": "doce",
    "label_sv": "tolv",
-   "def": "十二。数詞。十二使徒・十二部族などを数える。",
-   "def_en": "A numeral. Counts the twelve apostles, the twelve tribes, etc.",
-   "def_es": "Un numeral. Cuenta los doce apóstoles, las doce tribus, etc.",
-   "def_sv": "Ett räkneord. Räknar de tolv apostlarna, de tolv stammarna o.s.v.",
+   "def": "十二。数詞。十二使徒・十二部族などを数える。οἱ δώδεκα『十二人』が使徒団の呼称として用いられる場合（人数が欠けていても用いる）も含む。",
+   "def_en": "A numeral. Counts the twelve apostles, the twelve tribes, etc. Includes οἱ δώδεκα, \"the Twelve,\" as a title for the apostolic group, used even when the number is incomplete.",
+   "def_es": "Un numeral. Cuenta los doce apóstoles, las doce tribus, etc. Incluye οἱ δώδεκα, «los Doce», como título del grupo apostólico, usado aun cuando el número está incompleto.",
+   "def_sv": "Ett räkneord. Räknar de tolv apostlarna, de tolv stammarna o.s.v. Inbegriper οἱ δώδεκα, ”de tolv”, som beteckning för apostlagruppen, använt även när antalet är ofullständigt.",
    "note": ""
   }
  ],
