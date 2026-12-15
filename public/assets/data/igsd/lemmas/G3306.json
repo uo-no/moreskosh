@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3306",
  "strong": "G3306",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -23,10 +23,10 @@
    "label_en": "to remain (continue)",
    "label_es": "permanecer (continuar)",
    "label_sv": "att förbli (fortsätta)",
-   "def": "関係や状態の中にとどまり続ける（キリストにとどまる、罪が残る）。",
-   "def_en": "To continue in a relationship or state (abide in Christ, sin remains).",
-   "def_es": "Continuar en una relación o estado (permanecer en Cristo, el pecado permanece).",
-   "def_sv": "Att fortsätta i ett förhållande eller tillstånd (förbli i Kristus, synden förblir).",
+   "def": "関係や状態の中にとどまり続ける（キリストにとどまる、罪が残る）。生き残る・生き続ける場合も含む。",
+   "def_en": "To continue in a relationship or state (abide in Christ, sin remains). Includes surviving, continuing to live.",
+   "def_es": "Continuar en una relación o estado (permanecer en Cristo, el pecado permanece). Incluye sobrevivir, seguir viviendo.",
+   "def_sv": "Att fortsätta i ett förhållande eller tillstånd (förbli i Kristus, synden förblir). Inbegriper att överleva, att fortsätta leva.",
    "note": ""
   },
   {

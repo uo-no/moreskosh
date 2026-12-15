@@ -3,7 +3,7 @@
  "lemmaId": "grc:G281",
  "strong": "G281",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -27,6 +27,18 @@
    "def_en": "The closing response of prayer and praise.",
    "def_es": "La respuesta final de la oración y la alabanza.",
    "def_sv": "Det avslutande svaret i bön och lovsång.",
+   "note": ""
+  },
+  {
+   "id": "3",
+   "label": "アーメンなる方（称号）",
+   "label_en": "the Amen (title)",
+   "label_es": "el Amén (título)",
+   "label_sv": "Amen (titel)",
+   "def": "アーメンなる方。真実な証人としてのキリストの称号（黙示録3:14）。",
+   "def_en": "\"The Amen,\" a title of Christ as the true witness (REV 3:14).",
+   "def_es": "«El Amén», título de Cristo como testigo verdadero (Ap 3:14).",
+   "def_sv": "”Amen”, en titel på Kristus som det sanna vittnet (Upp 3:14).",
    "note": ""
   }
  ],
@@ -154,7 +166,7 @@
   "n65001025027": "2",
   "n66001006022": "2",
   "n66001007025": "2",
-  "n66003014012": "2",
+  "n66003014012": "3",
   "n66005014006": "2",
   "n66007012002": "2",
   "n66007012031": "2",

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1831",
  "strong": "G1831",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to go out / come out",
    "label_es": "salir",
    "label_sv": "att gå ut / komma ut",
-   "def": "出て行く。内側から外へ出る。人・悪霊・言葉・知らせなどが出る場合も含む。",
-   "def_en": "To go out from inside. Includes people, demons, words, news, etc. going out.",
-   "def_es": "Salir desde dentro. Incluye que salgan personas, demonios, palabras, noticias, etc.",
-   "def_sv": "Att gå ut inifrån. Inbegriper att människor, demoner, ord, nyheter o.s.v. går ut.",
+   "def": "出て行く。内側から外へ出る。人・悪霊・言葉・知らせなどが出る場合も含む。集団から離れること、神から出て来ること（由来・派遣）の比喩も含む。",
+   "def_en": "To go out from inside. Includes people, demons, words, news, etc. going out. Includes the figures of leaving a group and of coming forth from God (origin, being sent).",
+   "def_es": "Salir desde dentro. Incluye que salgan personas, demonios, palabras, noticias, etc. Incluye las figuras de salir de un grupo y de proceder de Dios (origen, envío).",
+   "def_sv": "Att gå ut inifrån. Inbegriper att människor, demoner, ord, nyheter o.s.v. går ut. Inbegriper bilderna att lämna en grupp och att utgå från Gud (ursprung, sändning).",
    "note": "使徒 16:19「希望が消えた」、ヘブル 7:5「腰から出た（子孫として生まれた）」は転用。使徒 1:21 の「出入りした」は交わりの定型。"
   }
  ],

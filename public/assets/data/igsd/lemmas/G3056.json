@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3056",
  "strong": "G3056",
  "status": "final",
- "updated": "2026-11-10",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -47,11 +47,11 @@
    "label_en": "matter / issue",
    "label_es": "asunto / cuestión",
    "label_sv": "sak / fråga",
-   "def": "話題として取り上げられる事案・事柄・問題。法的な係争案件から日常的な話題まで幅広く現れる。",
-   "def_en": "A case, matter, or issue taken up as a topic. Appears widely, from legal disputes to everyday topics.",
-   "def_es": "Un caso, asunto o cuestión tratado como tema. Aparece ampliamente, desde disputas legales hasta temas cotidianos.",
-   "def_sv": "Ett ärende, en sak eller en fråga som tas upp som ämne. Förekommer i vitt skilda sammanhang, från rättstvister till vardagliga ämnen.",
-   "note": "マコ1:45、使8:21、使19:38、マタ21:24。"
+   "def": "話題として取り上げられる事案・事柄・問題。法的な係争案件から日常的な話題まで幅広く現れる。書物・記録を指す場合（使徒1:1「第一の書」）も含む。",
+   "def_en": "A case, matter, or issue taken up as a topic. Appears widely, from legal disputes to everyday topics. Includes a book or record (ACT 1:1, \"the first book\").",
+   "def_es": "Un caso, asunto o cuestión tratado como tema. Aparece ampliamente, desde disputas legales hasta temas cotidianos. Incluye un libro o registro (Hch 1:1, «el primer libro»).",
+   "def_sv": "Ett ärende, en sak eller en fråga som tas upp som ämne. Förekommer i vitt skilda sammanhang, från rättstvister till vardagliga ämnen. Inbegriper en bok eller skrift (Apg 1:1, ”den första boken”).",
+   "note": "マルコ5:36、9:10、使徒1:1（第一の書）、8:21、19:38。"
   },
   {
    "id": "5",

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G142",
  "strong": "G142",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to take up / lift",
    "label_es": "levantar / alzar",
    "label_sv": "att ta upp / lyfta",
-   "def": "取り上げる。拾う、担ぐ、十字架を取り上げる。",
-   "def_en": "To pick up, shoulder, take up the cross.",
-   "def_es": "Recoger, cargar al hombro, tomar la cruz.",
-   "def_sv": "Att ta upp, lägga på axeln, ta upp korset.",
+   "def": "取り上げる。拾う、担ぐ、十字架を取り上げる。錨を上げる（出航する、使徒27:13）も含む。",
+   "def_en": "To pick up, shoulder, take up the cross. Includes weighing anchor (setting sail, ACT 27:13).",
+   "def_es": "Recoger, cargar al hombro, tomar la cruz. Incluye levar anclas (hacerse a la mar, Hch 27:13).",
+   "def_sv": "Att ta upp, lägga på axeln, ta upp korset. Inbegriper att lätta ankar (segla iväg, Apg 27:13).",
    "note": ""
   },
   {

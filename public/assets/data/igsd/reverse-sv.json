@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02",
+ "generated": "2026-12-15",
  "scope": "final",
  "headwords": {
   "Abba": [
@@ -9,11 +9,27 @@
     "count": 3
    }
   ],
+  "Amen": [
+   {
+    "strong": "G281",
+    "sense": "3",
+    "qualifier": "titel",
+    "count": 1
+   }
+  ],
   "Arons stav": [
    {
     "strong": "G4464",
     "sense": "3",
     "count": 1
+   }
+  ],
+  "Davids son": [
+   {
+    "strong": "G5207",
+    "sense": "8",
+    "qualifier": "titel",
+    "count": 18
    }
   ],
   "Domaren": [
@@ -88,7 +104,7 @@
    {
     "strong": "G3551",
     "sense": "2",
-    "count": 11
+    "count": 9
    }
   ],
   "Gehenna": [
@@ -211,7 +227,7 @@
    {
     "strong": "G932",
     "sense": "1",
-    "count": 146
+    "count": 135
    }
   ],
   "Guds sigill": [
@@ -407,6 +423,13 @@
     "count": 18.5
    }
   ],
+  "Moseböckerna": [
+   {
+    "strong": "G3551",
+    "sense": "3",
+    "count": 13
+   }
+  ],
   "Människosonen": [
    {
     "strong": "G5207",
@@ -462,7 +485,7 @@
    {
     "strong": "G3551",
     "sense": "2",
-    "count": 11
+    "count": 9
    }
   ],
   "Stora rådet": [
@@ -897,7 +920,7 @@
    {
     "strong": "G281",
     "sense": "2",
-    "count": 28
+    "count": 27
    }
   ],
   "ametist": [
@@ -1085,7 +1108,7 @@
    {
     "strong": "G4012",
     "sense": "1",
-    "count": 253
+    "count": 254
    },
    {
     "strong": "G4012",
@@ -6969,7 +6992,7 @@
    {
     "strong": "G4160",
     "sense": "1",
-    "count": 438
+    "count": 434
    },
    {
     "strong": "G4160",
@@ -9795,7 +9818,7 @@
    {
     "strong": "G3708",
     "sense": "5",
-    "count": 14
+    "count": 13
    },
    {
     "strong": "G4876",
@@ -10771,7 +10794,7 @@
     "strong": "G3708",
     "sense": "1",
     "qualifier": "med ögonen",
-    "count": 383
+    "count": 384
    },
    {
     "strong": "G991",
@@ -13166,7 +13189,7 @@
     "strong": "G4160",
     "sense": "5",
     "qualifier": "tid",
-    "count": 1
+    "count": 5
    }
   ],
   "att tilldela": [
@@ -16972,7 +16995,7 @@
    {
     "strong": "G5207",
     "sense": "4",
-    "count": 41
+    "count": 23
    }
   ],
   "avkomling; barnbarn": [
@@ -18317,7 +18340,7 @@
    {
     "strong": "G3708",
     "sense": "5",
-    "count": 14
+    "count": 13
    }
   ],
   "besöka för att lära känna": [
@@ -20316,7 +20339,7 @@
    {
     "strong": "G40",
     "sense": "2",
-    "count": 60
+    "count": 61
    }
   ],
   "de heliga skrifterna": [
@@ -22158,6 +22181,13 @@
     "count": 1
    }
   ],
+  "edsformel": [
+   {
+    "strong": "G1487",
+    "sense": "5",
+    "count": 5
+   }
+  ],
   "effata": [
    {
     "strong": "G2188",
@@ -23095,7 +23125,7 @@
    {
     "strong": "G3624",
     "sense": "2",
-    "count": 27
+    "count": 22
    }
   ],
   "famn": [
@@ -25703,7 +25733,7 @@
    {
     "strong": "G4012",
     "sense": "2",
-    "count": 36
+    "count": 35
    },
    {
     "strong": "G5228",
@@ -27191,7 +27221,7 @@
    {
     "strong": "G4102",
     "sense": "1",
-    "count": 219
+    "count": 202
    }
   ],
   "förtrogen": [
@@ -27381,12 +27411,6 @@
     "count": 1
    },
    {
-    "strong": "G1487",
-    "sense": "5",
-    "qualifier": "ed",
-    "count": 1
-   },
-   {
     "strong": "G3843",
     "sense": "2",
     "count": 4.5
@@ -27513,7 +27537,7 @@
     "strong": "G444",
     "sense": "4",
     "qualifier": "personlig dimension",
-    "count": 3
+    "count": 5
    }
   ],
   "gammal sedan länge": [
@@ -29742,7 +29766,7 @@
    {
     "strong": "G40",
     "sense": "1",
-    "count": 159
+    "count": 158
    }
   ],
   "helig plats": [
@@ -30447,7 +30471,7 @@
     "strong": "G3624",
     "sense": "1",
     "qualifier": "byggnad / bostad",
-    "count": 75
+    "count": 80
    },
    {
     "strong": "G3624",
@@ -30502,7 +30526,7 @@
    {
     "strong": "G3624",
     "sense": "2",
-    "count": 27
+    "count": 22
    }
   ],
   "huslig": [
@@ -32508,6 +32532,13 @@
     "count": 4
    }
   ],
+  "jordiskt rike": [
+   {
+    "strong": "G932",
+    "sense": "2",
+    "count": 17
+   }
+  ],
   "jordstycke": [
    {
     "strong": "G5564",
@@ -33872,6 +33903,13 @@
     "count": 115
    }
   ],
+  "kungamakt": [
+   {
+    "strong": "G932",
+    "sense": "3",
+    "count": 10
+   }
+  ],
   "kungapalats": [
    {
     "strong": "G933",
@@ -34330,7 +34368,14 @@
    {
     "strong": "G3551",
     "sense": "1",
-    "count": 183
+    "count": 161
+   }
+  ],
+  "lag som princip": [
+   {
+    "strong": "G3551",
+    "sense": "4",
+    "count": 11
    }
   ],
   "lagenlig": [
@@ -37881,7 +37926,7 @@
     "strong": "G444",
     "sense": "1",
     "qualifier": "allmänt / mänskligheten",
-    "count": 314
+    "count": 312
    },
    {
     "strong": "G444",
@@ -38736,7 +38781,7 @@
     "strong": "G444",
     "sense": "4",
     "qualifier": "personlig dimension",
-    "count": 3
+    "count": 5
    }
   ],
   "ny skapelse": [
@@ -40095,7 +40140,7 @@
    {
     "strong": "G1487",
     "sense": "1",
-    "count": 373
+    "count": 369
    },
    {
     "strong": "G1909",
@@ -40106,7 +40151,7 @@
    {
     "strong": "G4012",
     "sense": "1",
-    "count": 253
+    "count": 254
    },
    {
     "strong": "G5228",
@@ -42797,13 +42842,6 @@
     "sense": "2",
     "qualifier": "andlig rikedom",
     "count": 2.5
-   }
-  ],
-  "rike": [
-   {
-    "strong": "G932",
-    "sense": "2",
-    "count": 16
    }
   ],
   "rikedom": [
@@ -50861,13 +50899,13 @@
    {
     "strong": "G4102",
     "sense": "1",
-    "count": 219
+    "count": 202
    },
    {
     "strong": "G4102",
     "sense": "2",
     "qualifier": "innehåll",
-    "count": 14
+    "count": 27
    }
   ],
   "troende": [
@@ -56577,7 +56615,7 @@
    {
     "strong": "G5207",
     "sense": "4",
-    "count": 41
+    "count": 23
    }
   ],
   "även": [
@@ -57727,6 +57765,13 @@
     "strong": "G3981",
     "sense": "1",
     "count": 1
+   }
+  ],
+  "övertygelse": [
+   {
+    "strong": "G4102",
+    "sense": "6",
+    "count": 4
    }
   ],
   "övervintring": [
@@ -59694,6 +59739,9 @@
   ],
   "darra": [
    "att darra"
+  ],
+  "davids": [
+   "Davids son"
   ],
   "deg,": [
    "deg, klump"
@@ -64446,6 +64494,9 @@
   "jordisk,": [
    "jordisk, av stoft"
   ],
+  "jordiskt": [
+   "jordiskt rike"
+  ],
   "jubelrop": [
    "att brista ut i jubelrop"
   ],
@@ -65134,6 +65185,7 @@
    "lada, förrådshus"
   ],
   "lag": [
+   "lag som princip",
    "utan lag"
   ],
   "laga": [
@@ -67300,6 +67352,9 @@
   "pressa ut, att angiva falskt": [
    "att pressa ut, att angiva falskt"
   ],
+  "princip": [
+   "lag som princip"
+  ],
   "pris": [
    "att sätta ett pris",
    "till varje pris"
@@ -67578,7 +67633,8 @@
    "vara rik på"
   ],
   "rike": [
-   "Guds rike"
+   "Guds rike",
+   "jordiskt rike"
   ],
   "rikedom": [
    "pengar, rikedom"
@@ -69036,6 +69092,7 @@
    "somna in"
   ],
   "son": [
+   "Davids son",
    "Guds Son",
    "älskad son"
   ],

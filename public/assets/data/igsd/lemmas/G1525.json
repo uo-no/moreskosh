@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1525",
  "strong": "G1525",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -23,10 +23,10 @@
    "label_en": "to enter (the kingdom / life, etc.)",
    "label_es": "entrar (en el reino / la vida, etc.)",
    "label_sv": "att ingå (i riket / livet o.s.v.)",
-   "def": "神の御国や救いの領域に入る。",
-   "def_en": "To enter the kingdom of God or the realm of salvation.",
-   "def_es": "Entrar en el reino de Dios o en el ámbito de la salvación.",
-   "def_sv": "Att komma in i Guds rike eller frälsningens sfär.",
+   "def": "神の御国や救いの領域に入る。試みに入る（誘惑に陥る）場合も含む。",
+   "def_en": "To enter the kingdom of God or the realm of salvation. Includes entering into temptation.",
+   "def_es": "Entrar en el reino de Dios o en el ámbito de la salvación. Incluye entrar en tentación.",
+   "def_sv": "Att komma in i Guds rike eller frälsningens sfär. Inbegriper att komma in i frestelse.",
    "note": "罪が世に入った（ローマ 5:12）など、物事が入り込む場合も含む。"
   },
   {

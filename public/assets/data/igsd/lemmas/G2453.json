@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2453",
  "strong": "G2453",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -15,7 +15,7 @@
    "def_en": "A person belonging to the Jewish people. Refers to Jews as an ethnic and religious group.",
    "def_es": "Una persona que pertenece al pueblo judío. Se refiere a los judíos como grupo étnico y religioso.",
    "def_sv": "En person som hör till det judiska folket. Avser judar som etnisk och religiös grupp.",
-   "note": "文脈によってはユダヤ地方の人を指す場合もある（使徒 2:14 の呼びかけ等）。"
+   "note": "文脈によってはユダヤ地方の人を指す場合もある（使徒 2:14 の呼びかけ等）。ヨハネ福音書では、文脈によって、民族一般ではなくイエスに敵対する当局者層を指すと読める場合がある（ヨハネ7:13、9:22、19:38、20:19等）。どこまでをそう読むかは文脈解釈により、本辞書では語義を分けない。"
   }
  ],
  "idioms": [],

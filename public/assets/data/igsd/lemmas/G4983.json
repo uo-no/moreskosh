@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4983",
  "strong": "G4983",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "body",
    "label_es": "cuerpo",
    "label_sv": "kropp",
-   "def": "肉体としての体。",
-   "def_en": "The body as the physical body.",
-   "def_es": "El cuerpo como cuerpo físico.",
-   "def_sv": "Kroppen som den fysiska kroppen.",
+   "def": "肉体としての体。死体・遺体も含む。",
+   "def_en": "The body as the physical body. Includes a dead body.",
+   "def_es": "El cuerpo como cuerpo físico. Incluye un cadáver.",
+   "def_sv": "Kroppen som den fysiska kroppen. Inbegriper en död kropp.",
    "note": "Ⅰコリント 15:40 の天の体もここ。"
   },
   {

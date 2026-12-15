@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2222",
  "strong": "G2222",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "life",
    "label_es": "vida",
    "label_sv": "liv",
-   "def": "いのち。生物の命、また神が与える永遠のいのち。",
-   "def_en": "The life of living things, and the eternal life God gives.",
-   "def_es": "La vida de los seres vivos, y la vida eterna que Dios da.",
-   "def_sv": "Levande varelsers liv, och det eviga liv som Gud ger.",
+   "def": "いのち。生物の命、また神が与える永遠のいのち。「いのちの書」「いのちの木」のように、具体物の名称に用いる場合も含む。",
+   "def_en": "The life of living things, and the eternal life God gives. Includes names of concrete things, such as \"the book of life\" and \"the tree of life.\"",
+   "def_es": "La vida de los seres vivos, y la vida eterna que Dios da. Incluye nombres de cosas concretas, como «el libro de la vida» y «el árbol de la vida».",
+   "def_sv": "Levande varelsers liv, och det eviga liv som Gud ger. Inbegriper namn på konkreta ting, såsom ”livets bok” och ”livets träd”.",
    "note": ""
   }
  ],

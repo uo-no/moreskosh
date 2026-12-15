@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1487",
  "strong": "G1487",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -55,15 +55,15 @@
   },
   {
    "id": "5",
-   "label": "確かに（誓い）",
-   "label_en": "surely (oath)",
-   "label_es": "ciertamente (juramento)",
-   "label_sv": "förvisso (ed)",
-   "def": "確かに。ヘブライ語法の誓いの言い方（ εἰ μήν ）。ヘブル 6:14 のみ。「必ず〜する」。",
-   "def_en": "A Hebraic oath formula (εἰ μήν). Only HEB 6:14: \"surely I will …\".",
-   "def_es": "Una fórmula hebraica de juramento (εἰ μήν). Solo HEB 6:14: «ciertamente yo …».",
-   "def_sv": "En hebreisk edsformel (εἰ μήν). Endast HEB 6:14: ”förvisso skall jag …”.",
-   "note": "ヘブル 6:14。"
+   "label": "誓いの言い方",
+   "label_en": "oath formula",
+   "label_es": "fórmula de juramento",
+   "label_sv": "edsformel",
+   "def": "誓いの言い方。肯定は εἰ μήν「必ず〜する」（ヘブル6:14）、否定は εἰ＋未来で「決して〜しない」（マルコ8:12、ヘブル3:11、4:3、4:5）。",
+   "def_en": "An oath formula. Affirmative εἰ μήν, \"surely I will …\" (HEB 6:14); negative εἰ with the future, \"they shall never …\" (MRK 8:12; HEB 3:11, 4:3, 4:5).",
+   "def_es": "Una fórmula de juramento. Afirmativa εἰ μήν, «ciertamente haré…» (Heb 6:14); negativa εἰ con futuro, «nunca…» (Mc 8:12; Heb 3:11, 4:3, 4:5).",
+   "def_sv": "En edsformel. Jakande εἰ μήν, ”sannerligen ska jag …” (Heb 6:14); nekande εἰ med futurum, ”aldrig ska de …” (Mark 8:12; Heb 3:11, 4:3, 4:5).",
+   "note": "ヘブル 6:14（肯定）、マルコ8:12、ヘブル3:11、4:3、4:5（否定）。"
   }
  ],
  "idioms": [
@@ -164,7 +164,7 @@
   "n41006004011": "2",
   "n41006005008": "2",
   "n41006008009": "2",
-  "n41008012016": "1",
+  "n41008012016": "5",
   "n41008014006": "2",
   "n41008023024": "1",
   "n41008034011": "1",
@@ -534,10 +534,10 @@
   "n57001017001": "1",
   "n57001018001": "1",
   "n58002002001": "1",
-  "n58003011007": "1",
+  "n58003011007": "5",
   "n58003018010": "2",
-  "n58004003015": "1",
-  "n58004005005": "1",
+  "n58004003015": "5",
+  "n58004005005": "5",
   "n58004008001": "1",
   "n58006009011": "4",
   "n58006014002": "5",

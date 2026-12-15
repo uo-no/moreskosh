@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4012",
  "strong": "G4012",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "about / concerning",
    "label_es": "acerca de / sobre",
    "label_sv": "om / angående",
-   "def": "〜について。話す・知る・書くなどの内容や話題を指す（属格）。",
-   "def_en": "Indicates the content or topic of speaking, knowing, writing, etc. (genitive).",
-   "def_es": "Indica el contenido o el tema de hablar, saber, escribir, etc. (genitivo).",
-   "def_sv": "Anger innehållet eller ämnet för att tala, veta, skriva o.s.v. (genitiv).",
+   "def": "〜について。話す・知る・書くなどの内容や話題を指す（属格）。定型 περὶ ἁμαρτίας（複数形 περὶ ἁμαρτιῶν を含む）は「罪のいけにえ」を指す祭儀用語。",
+   "def_en": "Indicates the content or topic of speaking, knowing, writing, etc. (genitive). The fixed phrase περὶ ἁμαρτίας (including plural περὶ ἁμαρτιῶν) is a cultic term for the sin offering.",
+   "def_es": "Indica el contenido o el tema de hablar, saber, escribir, etc. (genitivo). La expresión fija περὶ ἁμαρτίας (incluido el plural περὶ ἁμαρτιῶν) es un término cultual para la ofrenda por el pecado.",
+   "def_sv": "Anger innehållet eller ämnet för att tala, veta, skriva o.s.v. (genitiv). Den fasta frasen περὶ ἁμαρτίας (inklusive plural περὶ ἁμαρτιῶν) är en kultisk term för syndoffret.",
    "note": ""
   },
   {
@@ -303,7 +303,7 @@
   "n44028031009": "1",
   "n45001003001": "1",
   "n45001008010": "1",
-  "n45008003023": "2",
+  "n45008003023": "1",
   "n45014012004": "1",
   "n45015014008": "1",
   "n45015021007": "1",

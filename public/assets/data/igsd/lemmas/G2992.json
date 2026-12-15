@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2992",
  "strong": "G2992",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "people",
    "label_es": "pueblo / gente",
    "label_sv": "folk / människor",
-   "def": "イスラエルの民をはじめ、人々の集まり。",
-   "def_en": "A gathering of people, beginning with the people of Israel.",
-   "def_es": "Un conjunto de personas, empezando por el pueblo de Israel.",
-   "def_sv": "En samling människor, med början i Israels folk.",
+   "def": "イスラエルの民をはじめ、人々の集まり。神の民としての教会を指す転用も含む。",
+   "def_en": "A gathering of people, beginning with the people of Israel. Includes the transferred use for the church as God's people.",
+   "def_es": "Un conjunto de personas, empezando por el pueblo de Israel. Incluye el uso transferido para la iglesia como pueblo de Dios.",
+   "def_sv": "En samling människor, med början i Israels folk. Inbegriper den överförda användningen om församlingen som Guds folk.",
    "note": "諸国の民（複数）や、世論・圧力としての民衆（マルコ 14:2、ルカ 20:6 など）の場合を含む。"
   }
  ],

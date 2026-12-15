@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1453",
  "strong": "G1453",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -47,10 +47,10 @@
    "label_en": "to cause to stand / appear",
    "label_es": "hacer levantar / aparecer",
    "label_sv": "att låta stå upp / framträda",
-   "def": "立たせる。神が人を立て、預言者などが現れる。",
-   "def_en": "God raising up a person; prophets and others appearing.",
-   "def_es": "Dios que suscita a una persona; profetas y otros que aparecen.",
-   "def_sv": "Gud som låter en person uppstå; profeter och andra som träder fram.",
+   "def": "立たせる。神が人を立て、預言者などが現れる。建物を建てること、子孫を起こすことも含む。患難を起こす（ピリピ1:17）、救いの角を起こす（ルカ1:69）場合もここ。",
+   "def_en": "God raising up a person; prophets and others appearing. Includes raising a building and raising up descendants. Also raising up affliction (PHP 1:17) and a horn of salvation (LUK 1:69).",
+   "def_es": "Dios que suscita a una persona; profetas y otros que aparecen. Incluye levantar un edificio y suscitar descendencia. También suscitar aflicción (Flp 1:17) y un cuerno de salvación (Lc 1:69).",
+   "def_sv": "Gud som låter en person uppstå; profeter och andra som träder fram. Inbegriper att resa en byggnad och att uppväcka avkomma. Även att uppväcka lidande (Fil 1:17) och ett frälsningens horn (Luk 1:69).",
    "note": ""
   },
   {

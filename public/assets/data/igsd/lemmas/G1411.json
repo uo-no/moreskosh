@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1411",
  "strong": "G1411",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -35,10 +35,10 @@
    "label_en": "powers (mighty ones)",
    "label_es": "potestades (seres poderosos)",
    "label_sv": "krafter (mäktiga väsen)",
-   "def": "力ある者たち。天の諸力、支配や権威の序列。",
-   "def_en": "Heavenly powers; the ranks of rule and authority.",
-   "def_es": "Poderes celestiales; los rangos de dominio y autoridad.",
-   "def_sv": "Himmelska makter; styrelsernas och myndigheternas rangordningar.",
+   "def": "力ある者たち。天の諸力、支配や権威の序列。人物への称号「大いなる神の力」（使徒8:10）も含む。",
+   "def_en": "Heavenly powers; the ranks of rule and authority. Includes the title applied to a person, \"the great power of God\" (ACT 8:10).",
+   "def_es": "Poderes celestiales; los rangos de dominio y autoridad. Incluye el título aplicado a una persona, «el gran poder de Dios» (Hch 8:10).",
+   "def_sv": "Himmelska makter; styrelsernas och myndigheternas rangordningar. Inbegriper titeln på en person, ”Guds stora kraft” (Apg 8:10).",
    "note": ""
   },
   {

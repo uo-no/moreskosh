@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3767",
  "strong": "G3767",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -27,7 +27,7 @@
    "def_en": "Carries on from the flow of narrative or dialogue to the next scene or statement. Includes resumption after a digression and scene change: \"so,\" \"now.\"",
    "def_es": "Continúa desde el curso de la narración o del diálogo hacia la escena o declaración siguiente. Incluye la reanudación tras una digresión y el cambio de escena: «así que», «ahora bien».",
    "def_sv": "För vidare från berättelsens eller dialogens flöde till nästa scen eller yttrande. Inbegriper återupptagande efter en utvikning och scenbyte: ”så”, ”nu”.",
-   "note": "ヨハネの εἶπεν οὖν／λέγει οὖν（ヨハネ 4:46、18:12）、使徒行伝の μέν οὖν（使徒 2:41、9:31）、ヘブル 9:1 の話題再開。"
+   "note": "ヨハネの εἶπεν οὖν／λέγει οὖν（ヨハネ 4:46、18:12）、使徒の働きの μέν οὖν（使徒 2:41、9:31）、ヘブル 9:1 の話題再開。"
   }
  ],
  "idioms": [

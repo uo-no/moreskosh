@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5485",
  "strong": "G5485",
  "status": "final",
- "updated": "2026-11-10",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -23,10 +23,10 @@
    "label_en": "favor",
    "label_es": "favor",
    "label_sv": "ynnest",
-   "def": "好意。特定の人物や集団に向けられた好意・庇護的配慮。人間関係の恩顧（政治的配慮・社会的厚意）にも、神が特定の人物に示す格別の配慮にも用いられ、旧約の「目に恵みを見出す」（חֵן）用法を引き継ぐ。",
-   "def_en": "Goodwill and protective care directed toward a particular person or group. Used both of patronage in human relations (political consideration, social kindness) and of the special care God shows a particular person, carrying on the Old Testament usage \"to find favor in the eyes\" (חֵן).",
-   "def_es": "Buena voluntad y cuidado protector dirigidos a una persona o grupo en particular. Se usa tanto del patrocinio en las relaciones humanas (consideración política, amabilidad social) como del cuidado especial que Dios muestra a una persona determinada, continuando el uso veterotestamentario «hallar gracia a los ojos» (חֵן).",
-   "def_sv": "Välvilja och beskyddande omsorg riktad mot en viss person eller grupp. Används både om beskydd i mänskliga förhållanden (politiska hänsyn, social vänlighet) och om den särskilda omsorg Gud visar en viss person, och för vidare Gamla testamentets bruk ”att finna nåd i ens ögon” (חֵן).",
+   "def": "好意。特定の人物や集団に向けられた好意・庇護的配慮。人間関係の恩顧（政治的配慮・社会的厚意）にも、神が特定の人物に示す格別の配慮にも用いられ、旧約の「目に恵みを見出す」（חֵן）用法を引き継ぐ。集められた献金・贈り物そのものを指す場合も含む。",
+   "def_en": "Goodwill and protective care directed toward a particular person or group. Used both of patronage in human relations (political consideration, social kindness) and of the special care God shows a particular person, carrying on the Old Testament usage \"to find favor in the eyes\" (חֵן). Includes the collected gift or offering itself.",
+   "def_es": "Buena voluntad y cuidado protector dirigidos a una persona o grupo en particular. Se usa tanto del patrocinio en las relaciones humanas (consideración política, amabilidad social) como del cuidado especial que Dios muestra a una persona determinada, continuando el uso veterotestamentario «hallar gracia a los ojos» (חֵן). Incluye la colecta o el donativo mismo.",
+   "def_sv": "Välvilja och beskyddande omsorg riktad mot en viss person eller grupp. Används både om beskydd i mänskliga förhållanden (politiska hänsyn, social vänlighet) och om den särskilda omsorg Gud visar en viss person, och för vidare Gamla testamentets bruk ”att finna nåd i ens ögon” (חֵן). Inbegriper själva insamlingen eller gåvan.",
    "note": "ルカ2:52「神と人との前で恵みにおいて成長した」、使7:10「ヨセフにファラオの前で恵みを与えた」、使24:27「ユダヤ人の歓心を買おうとして」、使25:3「好意として要求した」が典型。"
   },
   {
