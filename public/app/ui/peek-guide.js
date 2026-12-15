@@ -1124,3 +1124,90 @@ function _wlvGetChipData(tokenId) {
     if (idx === -1) return null;
     return _wordToFlowChip(_wlvWordCache[idx], idx);
 }
+
+/* ══════════════════════════════════════════
+   #674 デッドクリック対策（Clarity 2026-12 の観察：語の span から外れた所・案内文へのタップ）
+   ══════════════════════════════════════════ */
+
+/* (1) 語タップの当たり判定のゆとり。
+   本文（.jp-text）・語順のチップ列（.wlv-flow-stream）・モバイル節ビューの訳文（.mvv-body）の中で、
+   語の要素から外れた所（チップ間のすき間・行と行の間）を押したとき、押した点から
+   縦 _WORD_TAP_SLOP_Y・横 _WORD_TAP_SLOP_X 以内に語があれば、その語を押したことにする。
+   横のゆとりは小さく取る：助詞・句読点など訳文の対応の無い文字そのものを押した場合まで
+   隣の語に寄せると、押していない語を選んだことになるため（その場合は従来どおり）。
+   ゆとりの中に語が無ければ何もしない（従来の動作のまま）。 */
+const _WORD_TAP_SLOP_X = 6;
+const _WORD_TAP_SLOP_Y = 14;
+const _WORD_TAP_CONTAINERS = '.jp-text, .wlv-flow-stream, .mvv-body';
+const _WORD_TAP_TARGETS = '.ja-seg[onclick], .wlv-chip[onclick]';
+const _WORD_TAP_SKIP = '.ja-seg, .wlv-chip, a, button, input, textarea, select, label, [role="button"], .v-num, .wlv-flow-caption';
+
+function _nearestWordTapTarget(container, x, y) {
+    let best = null, bestD = Infinity;
+    container.querySelectorAll(_WORD_TAP_TARGETS).forEach(el => {
+        for (const r of el.getClientRects()) {
+            if (!r.width || !r.height) continue;
+            const dx = Math.max(r.left - x, 0, x - r.right);
+            const dy = Math.max(r.top - y, 0, y - r.bottom);
+            if (dx > _WORD_TAP_SLOP_X || dy > _WORD_TAP_SLOP_Y) continue;
+            const d = dx * dx + dy * dy;
+            if (d < bestD) { bestD = d; best = el; }
+        }
+    });
+    return best;
+}
+
+document.addEventListener('click', function (e) {
+    /* 寄せた先へ送る el.click() は isTrusted=false なので、ここを再び通っても素通りする */
+    if (!e.isTrusted) return;
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest(_WORD_TAP_SKIP)) return;
+    const container = t.closest(_WORD_TAP_CONTAINERS);
+    if (!container) return;
+    const sel = window.getSelection ? window.getSelection() : null;
+    if (sel && !sel.isCollapsed) return;
+    const hit = _nearestWordTapTarget(container, e.clientX, e.clientY);
+    if (!hit) return;
+    e.stopPropagation();
+    e.preventDefault();
+    hit.click();
+}, true);
+
+/* (2) 「原語の順序」の案内文（wlv.tapHint）を押したとき、押せる語（チップ列）を短く示す。
+   #539 で押せない見た目に弱めた後も押されていたため、押したら「押すのはこちら」と応える形にする。
+   文言は不変。 */
+let _wlvCaptionCueTimer = null;
+function _wlvCaptionCue(captionEl) {
+    const section = captionEl && captionEl.closest ? captionEl.closest('.wlv-flow-section-compact') : null;
+    const stream = section ? section.querySelector('.wlv-flow-stream') : null;
+    if (!stream) return;
+    stream.classList.remove('wlv-flow-stream--cue');
+    void stream.offsetWidth;
+    stream.classList.add('wlv-flow-stream--cue');
+    if (_wlvCaptionCueTimer) clearTimeout(_wlvCaptionCueTimer);
+    _wlvCaptionCueTimer = setTimeout(() => {
+        stream.classList.remove('wlv-flow-stream--cue');
+        _wlvCaptionCueTimer = null;
+    }, 1200);
+}
+
+/* (3) モバイル節ビューの訳文の語を押したとき、下の「原語の順序」の同じ語を押したことにする
+   （訳文の区間 → 対応するトークン → そのチップ）。区間が複数の語に対応する場合は、
+   対応表に並ぶ先頭の語を選ぶ（どの語が選ばれたかはチップの選択と詳細で見える）。
+   対応する語のチップが見つからなければ何もしない。複数選択モード中は本文と同じ扱い。 */
+function _mvvSegClick(segEl, ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (!segEl || !segEl.dataset) return;
+    if (typeof _hlState !== 'undefined' && _hlState.multiSelectActive) { _jaSegClick(segEl, ev); return; }
+    const area = segEl.closest('#mobile-inspector-area');
+    if (!area) return;
+    const words = Array.isArray(_wlvWordCache) ? _wlvWordCache : [];
+    for (const ti of _jaSegTokenIdxList(segEl)) {
+        const w = words.find(x => Number(x.tokenIndex) === ti);
+        if (!w) continue;
+        const chip = [...area.querySelectorAll('.wlv-chip[data-token-id]')]
+            .find(c => String(c.dataset.tokenId) === String(w.tokenId));
+        if (chip) { chip.click(); return; }
+    }
+}

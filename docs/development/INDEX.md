@@ -270,6 +270,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [flow-tree-adapter-design.md](flow-tree-adapter-design.md)
 - [flow-tree-representation-schema.md](flow-tree-representation-schema.md)
 - [guide-mode-design.md](guide-mode-design.md)
+- [dead-click-674.md](dead-click-674.md)
 - [interrogative-relative-morph-rule-design.md](interrogative-relative-morph-rule-design.md)
 - [comparison-view-phase-a.md](comparison-view-phase-a.md)
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）

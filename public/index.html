@@ -4369,6 +4369,11 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     cursor: default;
     -webkit-tap-highlight-color: transparent;
 }
+/* #674: それでも案内文が押されていた（Clarity）。押したら押せる語（チップ列）を短く示して応える
+   （_wlvCaptionCue）。案内文自体の見た目は上のまま弱めておく。 */
+.wlv-flow-stream--cue .wlv-chip {
+    background: var(--accent-light);
+}
 
 /* chip stream: 補助モードではグロスを少し小さく */
 .wlv-flow-section-compact .wlv-chip-ja {
