@@ -1,20 +1,28 @@
 /*
- * dashboard-page.js — FishGate のダッシュボード（/prep/dashboard、キュー #643）
+ * dashboard-page.js — FishGate のダッシュボード（/prep/dashboard、キュー #643。#671 で作り直し）
  *
- * ログイン後の起点。中身は最小限の一覧だけ：
- *   - 箇所を開く（書・章 → 作業台 /prep/{書名コード}/{章}）
- *   - 最近見た箇所（枠2「見たもの」viewed_items。新しい順、同じ節は1つにまとめる）
- *   - 集めた箇所（枠1「集めたもの」collected_items を章ごとに束ね、種類ごとの件数を添える）
- *   - 自分の訳文（アカウントに保存した訳文＝collected_items の translation と、この端末の「自分の訳文」レーン compare_texts_v2 の章）
- *   - ご利用の状態（判定は Account.prepAccess() の1か所＝/account・作業台と同じ）。/account への入口は右上のアカウントのアイコン
- *     （#647。作業台と同じ形）にまとめ、この欄のボタンは使えない状態（申し込み・申告が要る）のときだけ出す
- *   - スマホ幅の下部ナビ（#646。作業台と同じ4項目：ホーム／本文／語／集めたもの。部品は app/prep/prep-nav.js）
- * 統計や飾りは足さない。新しいテーブルは作らない（アカウント基盤 supabase/migrations/20261208000000_account_base.sql の上に載せる）。
+ * 分析画面ではなく「前回の続きにすぐ戻れる入口」。形は Google ドキュメントのホームの3段（左レール・メニューは置かない）：
+ *   ① 上部バー：FishGate／箇所入力欄（箇所専用。語の検索とは混ぜない）／アカウントのアイコン（#647 の形のまま）
+ *      入力の表記解析は app/prep/place-input.js（書名は CompareData.resolveBookName、URL は CompareData.placePath）。
+ *      読めないときはエラーで止めず、書と章の選択（#643 の形）をその場に出す。
+ *   ② 灰色の帯：「テーマから開く」「語から開く」のカード（中身は app/prep/dashboard-picks.js の1か所）。
+ *      語カードはワークスペースへ #w=<Strong> を渡し、開いた範囲でその語を選んだ状態にする（compare-page.js の selectWordFromHash）。
+ *   ③ 白地：「最近の備え」＝記録（語カード・メモ。アカウントの collected_items）と自分の訳文のある箇所を、最近触った順に最大5件。
+ *      自分の訳文は別の欄にせず「自分の訳文あり」の印にまとめる（アカウントの訳文＝collected_items の translation、
+ *      この端末の訳文＝compare_texts_v2。端末の訳文は時刻を持たないので、時刻のあるものの後ろに書・章の順で並べる）。
+ *      先頭は「続きから」＝この端末の最後の箇所（prep_last_place_v1。作業台が残す）。アカウントへの保存は別項目（第2段）。
+ *      続きも記録も無い初めての面では、帯に見出し「今日は、どこを開きますか。」を出し、カードを主役にする（一覧は出さない）。
+ *      ご利用の状態は最後に小さく1行（判定は Account.prepAccess() の1か所のまま。申し込みのボタンは使えないときだけ）。
+ *   スマホ幅の下部ナビ（#646。ホーム／本文／語／記録。部品は app/prep/prep-nav.js）。
+ * 「最近見た箇所」（viewed_items）は #671 で表示から外した（データは消さない・読まない）。新しいテーブルは作らない。
  * 未ログインではデータを読まず、ログインの案内だけを出す。
  */
 (function () {
   'use strict';
   const A = window.Account;
+  const CD = window.CompareData;
+  const PI = window.PrepPlaceInput;
+  const PICKS = window.PrepPicks || { themes: [], words: [] };
   const $ = (id) => document.getElementById(id);
   const esc = (s) => _escH(s);
 
@@ -23,23 +31,37 @@
     ? SB_BOOKS.nt.map((b) => ({ key: b.key, name: b.name, chapters: b.ch })).concat((SB_BOOKS.ot || []).map((b) => ({ key: b.key, name: b.name, chapters: b.ch, ot: true })))
     : [];
   const bookOf = (key) => BOOKS.find((b) => b.key === key) || null;
-  const bookName = (key) => { const b = bookOf(key); return b ? b.name : key; };
-  /* 箇所URL（compare-data.js の placePath と同じ形。ここでは章・節・同章内の範囲だけを作る） */
+  const bookName = (key) => { const b = bookOf(key); return b ? (PI ? PI.shortName(b.name) : b.name) : key; };
+  /* 箇所URL（compare-data.js の placePath） */
   function placeHref(book, ch, from, to) {
-    const b = `/prep/${String(book).toLowerCase()}/${Number(ch)}`;
-    if (from == null) return b;
-    if (to == null || Number(to) === Number(from)) return `${b}-${Number(from)}`;
-    return `${b}-${Number(from)}-${Number(to)}`;
+    return CD.placePath({ book, ch: Number(ch), from: from == null ? 1 : Number(from), to: from == null ? Infinity : Number(to == null ? from : to) }, from == null);
   }
   function placeText(book, ch, from, to) {
     if (from == null) return `${bookName(book)} ${ch}章`;
     return `${bookName(book)} ${ch}:${from}${to != null && Number(to) !== Number(from) ? '–' + to : ''}`;
   }
+  function refText(r) {
+    if (r.ch2 != null) return `${bookName(r.book)} ${r.ch}:${r.from}–${r.ch2}:${r.to2}`;
+    return r.to === Infinity ? placeText(r.book, r.ch) : placeText(r.book, r.ch, r.from, r.to);
+  }
   const emptyP = (t) => `<p class="dsh-empty">${esc(t)}</p>`;
-  const failP = '<p class="dsh-empty">読み込めませんでした。接続を確かめて、開き直してください。</p>';
+  const failP = '<p class="dsh-empty">記録を読み込めませんでした。接続を確かめて、開き直してください。</p>';
 
-  /* ───────── 箇所を開く ───────── */
-  function setupOpen() {
+  /* ───────── ① 箇所入力（自由入力）と、読めないときの書・章の選択 ───────── */
+  function setupFind() {
+    const form = $('dsh-find');
+    const q = $('dsh-q');
+    form.hidden = false;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const s = q.value.trim();
+      const path = s && PI ? PI.toPath(s, BOOKS, CD) : null;
+      if (path) { location.assign(path); return; }
+      showPick(s);
+    });
+    setupPick();
+  }
+  function setupPick() {
     const sel = $('dsh-book');
     const opt = (b) => `<option value="${esc(b.key)}">${esc(b.name)}</option>`;
     sel.innerHTML = BOOKS.filter((b) => !b.ot).map(opt).join('')
@@ -55,61 +77,40 @@
       if (!b || !(c >= 1 && c <= b.chapters)) { ch.focus(); return; }
       location.assign(placeHref(b.key, c));
     });
+    $('dsh-pick-x').addEventListener('click', () => { $('dsh-pick').hidden = true; $('dsh-q').focus(); });
+  }
+  function showPick(s) {
+    const msg = $('dsh-pick-msg');
+    msg.textContent = s
+      ? `「${s}」を箇所として読み取れませんでした。書と章から選べます（入力の例：ルカ 1:1–2、ローマ 8章）。`
+      : '書と章から選べます（入力の例：ルカ 1:1–2、ローマ 8章）。';
+    const key = s && PI ? PI.bookOnly(s, BOOKS, CD) : null;
+    const sel = $('dsh-book');
+    if (key && bookOf(key)) { sel.value = key; sel.dispatchEvent(new Event('change')); }
+    $('dsh-pick').hidden = false;
+    sel.focus();
   }
 
-  /* ───────── 最近見た箇所 ───────── */
-  const VIEWED_SHOW = 20;
-  function renderViewed(rows) {
-    const el = $('dsh-viewed');
-    if (!rows.length) { el.innerHTML = emptyP('まだありません。ワークスペースで語を選ぶと、ここに並びます。'); return; }
-    const seen = new Map();   /* 書.章.節 → { book, ch, v, lemmas[] }（最初に出たもの＝最も新しい順） */
-    for (const r of rows) {
-      const k = `${r.book}.${r.chapter}.${r.verse}`;
-      let x = seen.get(k);
-      if (!x) { if (seen.size >= VIEWED_SHOW) continue; x = { book: r.book, ch: r.chapter, v: r.verse, lemmas: [] }; seen.set(k, x); }
-      if (r.lemma && !x.lemmas.includes(r.lemma)) x.lemmas.push(r.lemma);
-    }
-    el.innerHTML = '<ul class="dsh-list">' + [...seen.values()].map((x) =>
-      `<li><a href="${esc(placeHref(x.book, x.ch, x.v))}">${esc(placeText(x.book, x.ch, x.v))}</a>${x.lemmas.length ? `<span class="dsh-meta" lang="grc">${esc(x.lemmas.join('・'))}</span>` : ''}</li>`).join('') + '</ul>';
+  /* ───────── ② テーマから開く／語から開く ───────── */
+  function cardPlace(x) { return placeText(x.place.book, x.place.ch, x.place.from, x.place.to) + (x.from_only ? ' から' : ''); }
+  function renderCards() {
+    const href = (x) => CD.placePath(x.place);
+    $('dsh-themes').innerHTML = PICKS.themes.map((t) => `<li><a class="dsh-card" href="${esc(href(t))}">`
+      + `<span class="dsh-card-k">${esc(t.kind || '')}</span><span class="dsh-card-n">${esc(t.name)}</span>`
+      + `<span class="dsh-card-p">${esc(cardPlace(t))}</span><span class="dsh-card-l">${esc(t.line)}</span></a></li>`).join('');
+    $('dsh-words').innerHTML = PICKS.words.map((w) => `<li><a class="dsh-card" href="${esc(href(w) + '#w=' + w.strong)}">`
+      + `<span class="dsh-card-n">${esc(w.ja)}<span lang="grc">${esc(w.grc)}</span></span>`
+      + `<span class="dsh-card-p">${esc(cardPlace(w))}</span><span class="dsh-card-l">${esc(w.line)}</span></a></li>`).join('');
   }
 
-  /* ───────── 集めた箇所・自分の訳文（アカウント） ───────── */
-  const KIND_LABEL = { word_card: '語カード', memo: 'メモ', translation: '訳文' };
-  function renderCollected(items) {
-    const el = $('dsh-coll');
-    if (!items.length) { el.innerHTML = emptyP('まだありません。ワークスペースの辞書の「集める」や、「集めたもの」の面のメモから足せます。'); return; }
-    const groups = new Map();   /* 書.章 → { book, ch, from, to, n:{kind:件数} }（書・章の順：listAll の並び） */
-    for (const x of items) {
-      const k = `${x.book}.${x.chapter}`;
-      let g = groups.get(k);
-      if (!g) { g = { book: x.book, ch: x.chapter, from: Infinity, to: 0, n: {} }; groups.set(k, g); }
-      const a = Number(x.verse), b = Number(x.verse_end || x.verse);
-      if (a < g.from) g.from = a;
-      if (b > g.to) g.to = b;
-      g.n[x.kind] = (g.n[x.kind] || 0) + 1;
-    }
-    el.innerHTML = '<ul class="dsh-list">' + [...groups.values()].map((g) => {
-      const counts = Object.keys(KIND_LABEL).filter((k) => g.n[k]).map((k) => `${KIND_LABEL[k]} ${g.n[k]}`).join('・');
-      return `<li><a href="${esc(placeHref(g.book, g.ch, g.from, g.to))}">${esc(placeText(g.book, g.ch, g.from, g.to))}</a><span class="dsh-meta">${esc(counts)}</span></li>`;
-    }).join('') + '</ul>';
-  }
-  const SNIPPET = 80;
-  function renderTranslations(items, local) {
-    const el = $('dsh-tr');
-    const tr = items.filter((x) => x.kind === 'translation');
-    let h = '';
-    if (tr.length) {
-      h += '<p class="dsh-sub">アカウントに保存した訳文</p><ul class="dsh-list">' + tr.map((x) => {
-        const body = String(x.body || '');
-        const snip = body.length > SNIPPET ? body.slice(0, SNIPPET) + '…' : body;
-        return `<li><a href="${esc(placeHref(x.book, x.chapter, x.verse, x.verse_end))}">${esc(placeText(x.book, x.chapter, x.verse, x.verse_end))}</a><span class="dsh-body">${esc(snip)}</span></li>`;
-      }).join('') + '</ul>';
-    }
-    if (local.length) {
-      h += '<p class="dsh-sub">この端末の「自分の訳文」（アカウントには上げていません）</p><ul class="dsh-list">' + local.map((x) =>
-        `<li><a href="${esc(placeHref(x.book, x.ch))}">${esc(placeText(x.book, x.ch))}</a><span class="dsh-meta">${esc(x.labels.join('・'))}（${x.verses}節）</span></li>`).join('') + '</ul>';
-    }
-    el.innerHTML = h || emptyP('まだありません。ワークスペースの「自分の訳文」レーンに貼るか、「集めたもの」の面で訳文を書くと、ここに並びます。');
+  /* ───────── ③ 最近の備え（続きから＋記録・自分の訳文のある箇所） ───────── */
+  const RECENT_MAX = 5;
+  const KIND_LABEL = { word_card: '語カード', memo: 'メモ' };
+  const PLACE_RE = /^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}$/;
+  function lastPlace() {
+    let v = null;
+    try { v = localStorage.getItem('prep_last_place_v1'); } catch (_) { v = null; }
+    return typeof v === 'string' && PLACE_RE.test(v) ? v : null;
   }
   /* この端末の「自分の訳文」（作業台の compare_texts_v2。形：{ "書.章": { entries: [{ label, verses: { 節: 本文 } }] } }）。
      読むだけ（書き換えない）。旧形式（compare_mytext_v1）しか無い端末は、作業台を一度開くと写される */
@@ -121,19 +122,66 @@
     for (const [k, v] of Object.entries(d)) {
       const m = /^([1-3]?[A-Z]{2,3})\.(\d+)$/.exec(k);
       if (!m || !bookOf(m[1]) || !v || !Array.isArray(v.entries)) continue;
-      const labels = [];
-      let verses = 0;
-      for (const e of v.entries) {
-        if (!e || typeof e.label !== 'string' || !e.verses || typeof e.verses !== 'object') continue;
-        const n = Object.values(e.verses).filter((t) => typeof t === 'string' && t !== '').length;
-        if (!n) continue;
-        labels.push(e.label);
-        verses = Math.max(verses, n);
-      }
-      if (labels.length) out.push({ book: m[1], ch: Number(m[2]), labels, verses });
+      const has = v.entries.some((e) => e && e.verses && typeof e.verses === 'object' && Object.values(e.verses).some((t) => typeof t === 'string' && t !== ''));
+      if (has) out.push({ book: m[1], ch: Number(m[2]) });
     }
+    return out;
+  }
+  /* 箇所（書・章）ごとに束ねる：{ book, ch, from, to, n:{kind:件数}, tr, last(ミリ秒|0) } */
+  function recentGroups(items, local) {
+    const groups = new Map();
+    const get = (book, ch) => {
+      const k = `${book}.${ch}`;
+      let g = groups.get(k);
+      if (!g) { g = { book, ch: Number(ch), from: Infinity, to: 0, n: {}, tr: false, last: 0 }; groups.set(k, g); }
+      return g;
+    };
+    for (const x of items) {
+      if (!x || !bookOf(x.book)) continue;
+      const g = get(x.book, x.chapter);
+      const a = Number(x.verse), b = Number(x.verse_end || x.verse);
+      if (a < g.from) g.from = a;
+      if (b > g.to) g.to = b;
+      if (x.kind === 'translation') g.tr = true;
+      else g.n[x.kind] = (g.n[x.kind] || 0) + 1;
+      const t = Date.parse(x.updated_at || x.created_at || '') || 0;
+      if (t > g.last) g.last = t;
+    }
+    for (const x of local) get(x.book, x.ch).tr = true;
     const order = (b) => BOOKS.findIndex((x) => x.key === b);
-    return out.sort((a, b) => order(a.book) - order(b.book) || a.ch - b.ch);
+    return [...groups.values()].sort((a, b) => (b.last - a.last) || (order(a.book) - order(b.book)) || (a.ch - b.ch));
+  }
+  function md(ms) { const d = new Date(ms); return `${d.getMonth() + 1}月${d.getDate()}日`; }
+  function rowHtml(g, cont) {
+    const marks = (cont ? '<span class="dsh-mark">続きから</span>' : '') + (g.tr ? '<span class="dsh-mark sub">自分の訳文あり</span>' : '');
+    const counts = Object.keys(KIND_LABEL).filter((k) => g.n && g.n[k]).map((k) => `${KIND_LABEL[k]} ${g.n[k]}`).join('・');
+    const meta = g.metaText || counts;
+    const when = g.last ? md(g.last) : (g.tr && !counts ? 'この端末' : '');
+    return `<li><a class="dsh-item" href="${esc(g.href)}"><span class="dsh-item-p"><span class="dsh-item-t">${esc(g.text)}</span>${marks}</span>`
+      + (meta ? `<span class="dsh-item-m">${esc(meta)}</span>` : '')
+      + (when ? `<span class="dsh-item-w">${esc(when)}</span>` : '') + '</a></li>';
+  }
+  /* items：アカウントの記録（読めなかったときは null）。戻り値：初めての面か */
+  function renderRecent(items, local) {
+    const lp = lastPlace();
+    const cont = lp ? CD.parsePlacePath(lp, BOOKS) : null;
+    const groups = recentGroups(items || [], local).slice(0, RECENT_MAX);
+    groups.forEach((g) => { g.href = placeHref(g.book, g.ch, g.from === Infinity ? null : g.from, g.to); g.text = g.from === Infinity ? placeText(g.book, g.ch) : placeText(g.book, g.ch, g.from, g.to); });
+    let rows = groups.map((g) => ({ g, cont: false }));
+    if (cont) {
+      /* 続きの箇所と同じ章の記録があれば、その行を先頭に上げて印を付ける（開く先は最後に開いた範囲） */
+      const i = rows.findIndex((x) => x.g.book === cont.book && x.g.ch === cont.ch);
+      if (i >= 0) { const [x] = rows.splice(i, 1); x.cont = true; x.g.href = lp; x.g.text = refText(cont); rows.unshift(x); }
+      else rows.unshift({ g: { href: lp, text: refText(cont), n: {}, tr: false, last: 0, metaText: '最後に開いた箇所' }, cont: true });
+    }
+    const first = !rows.length && items !== null;
+    const el = $('dsh-recent');
+    if (items === null) el.innerHTML = (rows.length ? `<ul class="dsh-list">${rows.map((x) => rowHtml(x.g, x.cont)).join('')}</ul>` : '') + failP;
+    else el.innerHTML = rows.length ? `<ul class="dsh-list">${rows.map((x) => rowHtml(x.g, x.cont)).join('')}</ul>` : emptyP('まだありません。');
+    $('dsh-recent-sec').hidden = first;
+    $('dsh-hero').hidden = !first;
+    $('dsh-band').classList.toggle('is-first', first);
+    return first;
   }
 
   /* ───────── ご利用の状態（/account の表示と同じ判定・同じ言い方） ───────── */
@@ -166,20 +214,14 @@
     }
   }
 
-  /* ───────── 下部ナビ（#646） ─────────
-     ホームはこの画面（現在地）。本文・語・集めたものは、最後に作業台で開いた箇所（作業台が端末に残す prep_last_place_v1）の
-     その面へ移る（#m=… で面を伝える。作業台は起動時に1回だけ読む）。まだ箇所を開いていない端末では押せない印にし、理由を添える */
-  const PLACE_RE = /^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}$/;
-  function lastPlace() {
-    let v = null;
-    try { v = localStorage.getItem('prep_last_place_v1'); } catch (_) { v = null; }
-    return typeof v === 'string' && PLACE_RE.test(v) ? v : null;
-  }
+  /* ───────── 下部ナビ（#646。#671 で「集めたもの」→「記録」） ─────────
+     ホームはこの画面（現在地）。本文・語・記録は、最後に作業台で開いた箇所（prep_last_place_v1）のその面へ移る
+     （#m=… で面を伝える。作業台は起動時に1回だけ読む）。まだ箇所を開いていない端末では押せない印にし、理由を添える */
   function renderNav() {
     const nav = $('dsh-nav');
     if (!nav || !window.PrepNav) return;
     const lp = lastPlace();
-    const why = 'まだ箇所を開いていません。上の「箇所を開く」からワークスペースを開くと使えます。';
+    const why = 'まだ箇所を開いていません。上の入力欄かカードからワークスペースを開くと使えます。';
     nav.innerHTML = window.PrepNav.html({
       current: 'home',
       href: Object.assign({ home: '/prep/dashboard' }, lp ? { text: lp + '#m=text', word: lp + '#m=word', collected: lp + '#m=collected' } : {}),
@@ -209,6 +251,8 @@
     $('dsh-loading').hidden = true;
     $('dsh-in').hidden = true;
     $('dsh-gate').hidden = false;
+    if ($('dsh-find')) $('dsh-find').hidden = true;
+    if ($('dsh-pick')) $('dsh-pick').hidden = true;
     if ($('dsh-nav')) $('dsh-nav').innerHTML = '';
     if ($('dsh-acct')) $('dsh-acct').hidden = true;
     if (notice) $('dsh-gate-text').textContent = notice;
@@ -218,19 +262,18 @@
     $('dsh-loading').hidden = true;
     $('dsh-gate').hidden = true;
     $('dsh-in').hidden = false;
-    document.title = 'FishGate：ダッシュボード';
-    setupOpen();
+    document.title = 'FishGate';
+    setupFind();
     setupAccountMenu();
     renderNav();
+    renderCards();
     const local = localTranslations();
     await Promise.all([
-      A.viewed.list().then(renderViewed, () => { $('dsh-viewed').innerHTML = failP; }),
-      A.collected.listAll().then((items) => { const xs = Array.isArray(items) ? items : []; renderCollected(xs); renderTranslations(xs, local); },
-        () => { $('dsh-coll').innerHTML = failP; $('dsh-tr').innerHTML = failP; }),
+      A.collected.listAll().then((items) => renderRecent(Array.isArray(items) ? items : [], local), () => renderRecent(null, local)),
       renderPlan(),
     ]);
   }
-  if (!A) { showGate('ログインの機能を読み込めませんでした。時間をおいて開き直してください。'); return; }
+  if (!A || !CD) { showGate('ログインの機能を読み込めませんでした。時間をおいて開き直してください。'); return; }
   A.init().then((st) => {
     if (st && st.user) showDashboard(); else showGate(null);
     /* 開いている間にログアウトしたら案内に切り替え、案内の間にログインしたら開き直す */
