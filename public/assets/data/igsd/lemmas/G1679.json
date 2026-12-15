@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1679",
  "strong": "G1679",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "to place hope in / trust",
    "label_es": "poner la esperanza en / confiar",
    "label_sv": "att sätta sitt hopp till / lita på",
-   "def": "望みを置く。神・キリストなどの対象に望みをかけ、頼る（ἐπί／εἰς＋対象）。",
-   "def_en": "To set one's hope on an object such as God or Christ and rely on them (ἐπί／εἰς + object).",
-   "def_es": "Poner la esperanza en un objeto como Dios o Cristo y confiar en él (ἐπί／εἰς + objeto).",
-   "def_sv": "Sätta sitt hopp till ett föremål som Gud eller Kristus och lita på honom (ἐπί／εἰς + objekt)."
+   "def": "望みを置く。神・キリストなどの対象に望みをかけ、頼る（ἐπί／εἰς＋対象）。富のように神でない対象に望みを置く、戒められる信頼も含む（Ⅰテモテ6:17）。",
+   "def_en": "To set one's hope on an object such as God or Christ and rely on them (ἐπί／εἰς + object). Includes the warned-against trust of setting one's hope on riches rather than on God (1TI 6:17).",
+   "def_es": "Poner la esperanza en un objeto como Dios o Cristo y confiar en él (ἐπί／εἰς + objeto). Incluye la confianza reprendida de poner la esperanza en las riquezas y no en Dios (1TI 6:17).",
+   "def_sv": "Sätta sitt hopp till ett föremål som Gud eller Kristus och lita på honom (ἐπί／εἰς + objekt). Inbegriper den varnade förtröstan att sätta sitt hopp till rikedom i stället för till Gud (1TI 6:17)."
   }
  ],
  "idioms": [],
@@ -52,7 +52,8 @@
   "n64001014001": "1",
   "n54003014004": "1",
   "n58011001004": "1",
-  "n46013007006": "1"
+  "n46013007006": "1",
+  "n54006017011": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -78,7 +79,8 @@
   "n64001014001": "gloss",
   "n54003014004": "gloss",
   "n58011001004": "cite:1",
-  "n46013007006": "ln-sense"
+  "n46013007006": "ln-sense",
+  "n54006017011": "manual"
  },
  "multi_assignments": {
   "n47008005004": {
@@ -104,17 +106,6 @@
    "by": "multi"
   },
   "n54005005007": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 11,
-    "2": 2
-   },
-   "by": "multi"
-  },
-  "n54006017011": {
    "senses": [
     "1",
     "2"

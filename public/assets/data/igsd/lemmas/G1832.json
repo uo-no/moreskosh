@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1832",
  "strong": "G1832",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -25,7 +25,8 @@
    "def": "自由に許されている。個人として〜してよい、〜する自由・余地がある。",
    "def_en": "Allowed to do something as an individual; having the freedom or room to do it.",
    "def_es": "Tener permiso para hacer algo como individuo; tener libertad o margen para hacerlo.",
-   "def_sv": "Ha tillåtelse att göra något som enskild; ha frihet eller utrymme att göra det."
+   "def_sv": "Ha tillåtelse att göra något som enskild; ha frihet eller utrymme att göra det.",
+   "note": "Ⅰコリント6:12・10:23「すべてのことが許されている」が、コリント側のスローガンの引用と読むか、パウロ自身の言葉として限定を伴うと読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   }
  ],
  "idioms": [],

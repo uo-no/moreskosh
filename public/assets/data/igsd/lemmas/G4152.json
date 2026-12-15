@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4152",
  "strong": "G4152",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "of the Spirit / belonging to the Spirit",
    "label_es": "del Espíritu / perteneciente al Espíritu",
    "label_sv": "från Anden / tillhörande Anden",
-   "def": "御霊による。聖霊から来る、聖霊に属する賜物・歌・知恵・祝福など。",
-   "def_en": "Gifts, songs, wisdom, blessings, and the like that come from, and belong to, the Holy Spirit.",
-   "def_es": "Dones, cantos, sabiduría, bendiciones y semejantes que vienen del Espíritu Santo y le pertenecen.",
-   "def_sv": "Gåvor, sånger, vishet, välsignelser och liknande som kommer från den helige Ande och tillhör honom."
+   "def": "御霊による。聖霊から来る、聖霊に属する賜物・歌・知恵・祝福など。霊的な家・霊的なないけにえという、具体物を指す用法も含む（Ⅰペテロ2:5）。霊的な食物・霊的な飲み物・霊的な岩のように、マナや水や岩という具体物を指し、岩がキリストであると同定される用法も含む（Ⅰコリント10:3、4）。",
+   "def_en": "Gifts, songs, wisdom, blessings, and the like that come from, and belong to, the Holy Spirit. Includes concrete things: a spiritual house and spiritual sacrifices (1PE 2:5). Includes concrete things, spiritual food, spiritual drink, and the spiritual rock, with the rock identified as Christ (1CO 10:3, 4).",
+   "def_es": "Dones, cantos, sabiduría, bendiciones y semejantes que vienen del Espíritu Santo y le pertenecen. Incluye cosas concretas: una casa espiritual y sacrificios espirituales (1PE 2:5). Incluye cosas concretas, alimento espiritual, bebida espiritual y la roca espiritual, identificada la roca con Cristo (1CO 10:3, 4).",
+   "def_sv": "Gåvor, sånger, vishet, välsignelser och liknande som kommer från den helige Ande och tillhör honom. Inbegriper konkreta ting: ett andligt hus och andliga offer (1PE 2:5). Inbegriper konkreta ting, andlig mat, andlig dryck och den andliga klippan, där klippan identifieras som Kristus (1CO 10:3, 4)."
   },
   {
    "id": "2",
@@ -63,7 +63,12 @@
   "n48006001011": "2",
   "n49006012026": "3",
   "n46012001004": "1",
-  "n49005019008": "1"
+  "n49005019008": "1",
+  "n60002005008": "1",
+  "n60002005013": "1",
+  "n46010003005": "1",
+  "n46010004005": "1",
+  "n46010004011": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -78,7 +83,12 @@
   "n48006001011": "cite:1",
   "n49006012026": "cite:1",
   "n46012001004": "ln",
-  "n49005019008": "ln-sense"
+  "n49005019008": "ln-sense",
+  "n60002005008": "manual",
+  "n60002005013": "manual",
+  "n46010003005": "manual",
+  "n46010004005": "manual",
+  "n46010004011": "manual"
  },
  "multi_assignments": {
   "n45007014006": {
@@ -108,45 +118,6 @@
    "by": "multi-lemma"
   },
   "n46009011005": {
-   "senses": [
-    "1",
-    "2",
-    "3"
-   ],
-   "counts": {
-    "1": 8,
-    "2": 4,
-    "3": 1
-   },
-   "by": "multi-lemma"
-  },
-  "n46010003005": {
-   "senses": [
-    "1",
-    "2",
-    "3"
-   ],
-   "counts": {
-    "1": 8,
-    "2": 4,
-    "3": 1
-   },
-   "by": "multi-lemma"
-  },
-  "n46010004005": {
-   "senses": [
-    "1",
-    "2",
-    "3"
-   ],
-   "counts": {
-    "1": 8,
-    "2": 4,
-    "3": 1
-   },
-   "by": "multi-lemma"
-  },
-  "n46010004011": {
    "senses": [
     "1",
     "2",
@@ -211,33 +182,7 @@
    },
    "by": "multi-lemma"
   },
-  "n60002005008": {
-   "senses": [
-    "1",
-    "2",
-    "3"
-   ],
-   "counts": {
-    "1": 8,
-    "2": 4,
-    "3": 1
-   },
-   "by": "multi-lemma"
-  },
   "n51003016019": {
-   "senses": [
-    "1",
-    "2",
-    "3"
-   ],
-   "counts": {
-    "1": 8,
-    "2": 4,
-    "3": 1
-   },
-   "by": "multi-lemma"
-  },
-  "n60002005013": {
    "senses": [
     "1",
     "2",

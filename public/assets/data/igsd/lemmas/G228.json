@@ -3,7 +3,7 @@
  "lemmaId": "grc:G228",
  "strong": "G228",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "true / genuine",
    "label_es": "verdadero / genuino",
    "label_sv": "sann / äkta",
-   "def": "まことの。影・模造に対して、本物の、実体としての。",
-   "def_en": "Genuine, real, as opposed to a shadow or imitation.",
-   "def_es": "Genuino, real, frente a la sombra o la imitación.",
-   "def_sv": "Äkta, verklig, i motsats till skugga eller efterbildning."
+   "def": "まことの。影・模造に対して、本物の、実体としての。まことの光・まことのパン・まことのぶどうの木のように、イエス自身を指す用法や、まことの礼拝者も含む（ヨハネ1:9、6:32、15:1、4:23）。",
+   "def_en": "Genuine, real, as opposed to a shadow or imitation. Includes Jesus himself as the true light, true bread, and true vine, and also true worshipers (JHN 1:9; 6:32; 15:1; 4:23).",
+   "def_es": "Genuino, real, frente a la sombra o la imitación. Incluye a Jesús mismo como la luz verdadera, el pan verdadero y la vid verdadera, y también a los verdaderos adoradores (JHN 1:9; 6:32; 15:1; 4:23).",
+   "def_sv": "Äkta, verklig, i motsats till skugga eller efterbildning. Inbegriper Jesus själv som det sanna ljuset, det sanna brödet och den sanna vinstocken, och även sanna tillbedjare (JHN 1:9; 6:32; 15:1; 4:23)."
   },
   {
    "id": "2",
@@ -22,34 +22,46 @@
    "label_en": "true / without falsehood",
    "label_es": "fiel a la verdad / sin falsedad",
    "label_sv": "sann / utan svek",
-   "def": "真実な。言葉・証言・道が真実である、偽りがない。",
-   "def_en": "Words, testimony, or a way that is true and without falsehood.",
-   "def_es": "Palabras, testimonio o camino que son verdaderos y sin falsedad.",
-   "def_sv": "Ord, vittnesbörd eller väg som är sann och utan svek."
+   "def": "真実な。言葉・証言・道が真実である、偽りがない。神／キリストを指す称号「真実な方」は語義3。",
+   "def_en": "Words, testimony, or a way that is true and without falsehood. The title \"the True One\" for God / Christ is sense 3.",
+   "def_es": "Palabras, testimonio o camino que son verdaderos y sin falsedad. El título «el Verdadero» para Dios / Cristo es el sentido 3.",
+   "def_sv": "Ord, vittnesbörd eller väg som är sann och utan svek. Titeln ”den Sanne” för Gud / Kristus är betydelse 3."
+  },
+  {
+   "id": "3",
+   "label": "真実な方（称号）",
+   "label_en": "the True One (title)",
+   "label_es": "el Verdadero (título)",
+   "label_sv": "den Sanne (titel)",
+   "def": "真実な方。定冠詞を伴って神（黙示録6:10「聖なる真実な方」）／キリスト（黙示録3:7「聖なる真実な方」、19:11「忠実で真実な方」）を指す称号。言葉・証言・道が真実であること（語義2）とは分ける。",
+   "def_en": "\"The True One,\" a title with the article for God (REV 6:10, \"O Sovereign Lord, holy and true\") / Christ (REV 3:7, \"the holy one, the true one\"; REV 19:11, \"Faithful and True\"). Distinct from words, testimony, or a way being true (sense 2).",
+   "def_es": "«El Verdadero», título con artículo para Dios (Ap 6:10, «Soberano Señor, santo y verdadero») / Cristo (Ap 3:7, «el Santo, el Verdadero»; Ap 19:11, «Fiel y Verdadero»). Se distingue de que las palabras, el testimonio o el camino sean verdaderos (sentido 2).",
+   "def_sv": "”Den Sanne”, en titel med artikel för Gud (Upp 6:10, ”Herre, du helige och sanne”) / Kristus (Upp 3:7, ”den helige, den sanne”; Upp 19:11, ”Trovärdig och sann”). Skiljs från att ord, vittnesbörd eller väg är sanna (betydelse 2).",
+   "note": ""
   }
  ],
  "idioms": [],
  "assignments": {
-  "n66019009021": "2"
+  "n66019009021": "2",
+  "n43001009005": "1",
+  "n43006032031": "1",
+  "n43015001006": "1",
+  "n66003007014": "3",
+  "n66019011018": "3",
+  "n66006010013": "3"
  },
  "unresolved": [],
  "assignment_sources": {
-  "n66019009021": "cite:1"
+  "n66019009021": "cite:1",
+  "n43001009005": "manual",
+  "n43006032031": "manual",
+  "n43015001006": "manual",
+  "n66003007014": "manual",
+  "n66019011018": "manual",
+  "n66006010013": "manual"
  },
  "multi_assignments": {
   "n42016011011": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 14,
-    "2": 13
-   },
-   "by": "multi-div",
-   "division": 3
-  },
-  "n43001009005": {
    "senses": [
     "1",
     "2"
@@ -121,31 +133,7 @@
    "by": "multi-div",
    "division": 3
   },
-  "n66003007014": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 14,
-    "2": 13
-   },
-   "by": "multi-div",
-   "division": 3
-  },
   "n62002008022": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 14,
-    "2": 13
-   },
-   "by": "multi-div",
-   "division": 3
-  },
-  "n43015001006": {
    "senses": [
     "1",
     "2"
@@ -170,18 +158,6 @@
    "division": 3
   },
   "n66019002002": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 14,
-    "2": 13
-   },
-   "by": "multi-div",
-   "division": 3
-  },
-  "n66019011018": {
    "senses": [
     "1",
     "2"
@@ -242,18 +218,6 @@
    "division": 3
   },
   "n43019035006": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 14,
-    "2": 13
-   },
-   "by": "multi-div",
-   "division": 3
-  },
-  "n43006032031": {
    "senses": [
     "1",
     "2"
@@ -338,18 +302,6 @@
    "division": 3
   },
   "n62005020016": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 14,
-    "2": 13
-   },
-   "by": "multi-div",
-   "division": 3
-  },
-  "n66006010013": {
    "senses": [
     "1",
     "2"

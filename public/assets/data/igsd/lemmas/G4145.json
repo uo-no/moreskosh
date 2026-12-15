@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4145",
  "strong": "G4145",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -14,7 +14,8 @@
    "def": "金持ち。経済的に富んでいる者、金持ち。",
    "def_en": "A person who is economically wealthy; a rich person.",
    "def_es": "Persona económicamente rica; un rico.",
-   "def_sv": "En ekonomiskt förmögen människa; en rik."
+   "def_sv": "En ekonomiskt förmögen människa; en rik.",
+   "note": "Ⅱコリント8:9でキリストが「富んでいた」ことが、受肉前の状態を指すと読むか、地上の歩みとの対比として読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",
@@ -22,10 +23,10 @@
    "label_en": "rich in (spiritual wealth)",
    "label_es": "rico en (riqueza espiritual)",
    "label_sv": "rik på (andlig rikedom)",
-   "def": "信仰・憐れみ・天の豊かさに富む。",
-   "def_en": "Rich in faith, mercy, or heavenly wealth.",
-   "def_es": "Rico en fe, en misericordia o en riquezas celestiales.",
-   "def_sv": "Rik på tro, barmhärtighet eller himmelsk rikedom."
+   "def": "信仰・憐れみ・天の豊かさに富む。キリストが富んでいたのに貧しくなったことや、貧しいのに富んでいる、富んでいると言うのに貧しいという逆転も含む（Ⅱコリント8:9、黙示録2:9、3:17）。",
+   "def_en": "Rich in faith, mercy, or heavenly wealth. Includes Christ being rich yet becoming poor, and the reversal of being poor yet rich, or claiming to be rich yet being poor (2CO 8:9; REV 2:9; 3:17).",
+   "def_es": "Rico en fe, en misericordia o en riquezas celestiales. Incluye que Cristo, siendo rico, se hizo pobre, y la inversión de ser pobre pero rico, o decir ser rico pero ser pobre (2CO 8:9; REV 2:9; 3:17).",
+   "def_sv": "Rik på tro, barmhärtighet eller himmelsk rikedom. Inbegriper att Kristus var rik men blev fattig, och omvändningen att vara fattig men rik, eller säga sig vara rik men vara fattig (2CO 8:9; REV 2:9; 3:17)."
   }
  ],
  "idioms": [],
@@ -54,7 +55,8 @@
   "n42016019005": "1",
   "n42016001010": "1",
   "n41012041017": "1",
-  "n59005001004": "1"
+  "n59005001004": "1",
+  "n66002009009": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -82,21 +84,11 @@
   "n42016019005": "ln-sense",
   "n42016001010": "ln-sense",
   "n41012041017": "ln-sense",
-  "n59005001004": "ln-sense"
+  "n59005001004": "ln-sense",
+  "n66002009009": "manual"
  },
  "multi_assignments": {
   "n49002004004": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 25,
-    "2": 1
-   },
-   "by": "multi-lemma"
-  },
-  "n66002009009": {
    "senses": [
     "1",
     "2"

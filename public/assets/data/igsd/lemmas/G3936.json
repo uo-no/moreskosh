@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3936",
  "strong": "G3936",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to stand by / be present",
    "label_es": "estar presente / estar al lado",
    "label_sv": "att stå bredvid / vara närvarande",
-   "def": "そばに立つ。人・存在が誰かのそばに、あるいは前に立つ（自動詞）。οἱ παρεστῶτες（居合わせた人々）、ὁ παρεστηκὼς ἐνώπιον τοῦ θεοῦ、παρέστη μοι（そばに立った）、Καίσαρί σε δεῖ παραστῆναι など。",
-   "def_en": "A person or being standing by or before someone (intransitive): οἱ παρεστῶτες (those standing by), ὁ παρεστηκὼς ἐνώπιον τοῦ θεοῦ, παρέστη μοι (stood by me), Καίσαρί σε δεῖ παραστῆναι, etc.",
-   "def_es": "Una persona o ser que está al lado de alguien o delante de él (intransitivo): οἱ παρεστῶτες (los que estaban presentes), ὁ παρεστηκὼς ἐνώπιον τοῦ θεοῦ, παρέστη μοι (estuvo a mi lado), Καίσαρί σε δεῖ παραστῆναι, etc.",
-   "def_sv": "En person eller varelse som står bredvid eller inför någon (intransitivt): οἱ παρεστῶτες (de närvarande), ὁ παρεστηκὼς ἐνώπιον τοῦ θεοῦ, παρέστη μοι (stod vid min sida), Καίσαρί σε δεῖ παραστῆναι osv."
+   "def": "そばに立つ。人・存在が誰かのそばに、あるいは前に立つ（自動詞）。οἱ παρεστῶτες（居合わせた人々）、ὁ παρεστηκὼς ἐνώπιον τοῦ θεοῦ、παρέστη μοι（そばに立った）、Καίσαρί σε δεῖ παραστῆναι など。収穫の時のように、時や出来事が到来したことを述べる場合も含む（マルコ4:29）。",
+   "def_en": "A person or being standing by or before someone (intransitive): οἱ παρεστῶτες (those standing by), ὁ παρεστηκὼς ἐνώπιον τοῦ θεοῦ, παρέστη μοι (stood by me), Καίσαρί σε δεῖ παραστῆναι, etc. Includes a time or event having arrived, such as the time of harvest (MRK 4:29).",
+   "def_es": "Una persona o ser que está al lado de alguien o delante de él (intransitivo): οἱ παρεστῶτες (los que estaban presentes), ὁ παρεστηκὼς ἐνώπιον τοῦ θεοῦ, παρέστη μοι (estuvo a mi lado), Καίσαρί σε δεῖ παραστῆναι, etc. Incluye que un tiempo o acontecimiento ha llegado, como el tiempo de la siega (MRK 4:29).",
+   "def_sv": "En person eller varelse som står bredvid eller inför någon (intransitivt): οἱ παρεστῶτες (de närvarande), ὁ παρεστηκὼς ἐνώπιον τοῦ θεοῦ, παρέστη μοι (stod vid min sida), Καίσαρί σε δεῖ παραστῆναι osv. Inbegriper att en tid eller händelse har kommit, såsom skördetiden (MRK 4:29)."
   },
   {
    "id": "2",

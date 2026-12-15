@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1656",
  "strong": "G1656",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "mercy (God's mercy)",
    "label_es": "misericordia (la misericordia de Dios)",
    "label_sv": "barmhärtighet (Guds barmhärtighet)",
-   "def": "神が人に示すあわれみ、慈しみ。",
-   "def_en": "Mercy and loving-kindness that God shows to people.",
-   "def_es": "Misericordia y bondad que Dios muestra a las personas.",
-   "def_sv": "Barmhärtighet och godhet som Gud visar människor."
+   "def": "神が人に示すあわれみ、慈しみ。主イエス・キリストのあわれみを待ち望むことや、あわれみを受けるために恵みの御座に近づくことも含む（ユダ1:21、ヘブル4:16）。",
+   "def_en": "Mercy and loving-kindness that God shows to people. Includes waiting for the mercy of the Lord Jesus Christ and drawing near to the throne of grace to receive mercy (JUD 1:21; HEB 4:16).",
+   "def_es": "Misericordia y bondad que Dios muestra a las personas. Incluye esperar la misericordia del Señor Jesucristo y acercarse al trono de la gracia para recibir misericordia (JUD 1:21; HEB 4:16).",
+   "def_sv": "Barmhärtighet och godhet som Gud visar människor. Inbegriper att vänta på Herren Jesu Kristi barmhärtighet och att träda fram till nådens tron för att få barmhärtighet (JUD 1:21; HEB 4:16)."
   },
   {
    "id": "2",
@@ -53,7 +53,9 @@
   "n42001078003": "1",
   "n42001054006": "1",
   "n49002004007": "1",
-  "n45011031008": "1"
+  "n45011031008": "1",
+  "n65001021008": "1",
+  "n58004016011": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -69,7 +71,9 @@
   "n42001078003": "cite:1",
   "n42001054006": "cite:1",
   "n49002004007": "cite:1",
-  "n45011031008": "cite:1"
+  "n45011031008": "cite:1",
+  "n65001021008": "manual",
+  "n58004016011": "manual"
  },
  "multi_assignments": {
   "n60001003016": {
@@ -128,35 +132,7 @@
    "by": "multi-div",
    "division": 7
   },
-  "n65001021008": {
-   "senses": [
-    "1",
-    "2",
-    "3"
-   ],
-   "counts": {
-    "1": 6,
-    "2": 4,
-    "3": 4
-   },
-   "by": "multi-div",
-   "division": 7
-  },
   "n40023023027": {
-   "senses": [
-    "1",
-    "2",
-    "3"
-   ],
-   "counts": {
-    "1": 6,
-    "2": 4,
-    "3": 4
-   },
-   "by": "multi-div",
-   "division": 7
-  },
-  "n58004016011": {
    "senses": [
     "1",
     "2",

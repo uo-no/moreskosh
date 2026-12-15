@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5293",
  "strong": "G5293",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,11 @@
    "label_en": "to submit / be subject (voluntarily)",
    "label_es": "someterse / estar sujeto (voluntariamente)",
    "label_sv": "att underordna sig / vara underställd (frivilligt)",
-   "def": "秩序や権威に対して自ら従う、あるいは従うよう求められる。γυναῖκες ὑποτασσόμεναι、δούλους ὑποτάσσεσθαι、ὑποτάγητε πάσῃ ἀνθρωπίνῃ κτίσει、ἐξουσίαις ὑποτασσέσθω、ὑποτάγητε τῷ θεῷ、νόμῳ τοῦ θεοῦ οὐχ ὑποτάσσεται など。",
-   "def_en": "To submit oneself to an order or authority, or to be asked to do so: γυναῖκες ὑποτασσόμεναι, δούλους ὑποτάσσεσθαι, ὑποτάγητε πάσῃ ἀνθρωπίνῃ κτίσει, ἐξουσίαις ὑποτασσέσθω, ὑποτάγητε τῷ θεῷ, νόμῳ τοῦ θεοῦ οὐχ ὑποτάσσεται, etc.",
-   "def_es": "Someterse a un orden o autoridad, o que se pida hacerlo: γυναῖκες ὑποτασσόμεναι, δούλους ὑποτάσσεσθαι, ὑποτάγητε πάσῃ ἀνθρωπίνῃ κτίσει, ἐξουσίαις ὑποτασσέσθω, ὑποτάγητε τῷ θεῷ, νόμῳ τοῦ θεοῦ οὐχ ὑποτάσσεται, etc.",
-   "def_sv": "Underordna sig en ordning eller auktoritet, eller bli ombedd att göra det: γυναῖκες ὑποτασσόμεναι, δούλους ὑποτάσσεσθαι, ὑποτάγητε πάσῃ ἀνθρωπίνῃ κτίσει, ἐξουσίαις ὑποτασσέσθω, ὑποτάγητε τῷ θεῷ, νόμῳ τοῦ θεοῦ οὐχ ὑποτάσσεται osv."
+   "def": "秩序や権威に対して自ら従う、あるいは従うよう求められる。γυναῖκες ὑποτασσόμεναι、δούλους ὑποτάσσεσθαι、ὑποτάγητε πάσῃ ἀνθρωπίνῃ κτίσει、ἐξουσίαις ὑποτασσέσθω、ὑποτάγητε τῷ θεῷ、νόμῳ τοῦ θεοῦ οὐχ ὑποτάσσεται など。上下関係だけでなく、キリストを恐れて互いに従い合う相互の服従も含む（エペソ5:21）。",
+   "def_en": "To submit oneself to an order or authority, or to be asked to do so: γυναῖκες ὑποτασσόμεναι, δούλους ὑποτάσσεσθαι, ὑποτάγητε πάσῃ ἀνθρωπίνῃ κτίσει, ἐξουσίαις ὑποτασσέσθω, ὑποτάγητε τῷ θεῷ, νόμῳ τοῦ θεοῦ οὐχ ὑποτάσσεται, etc. Includes mutual submission to one another in reverence for Christ, not only submission within a hierarchy (EPH 5:21).",
+   "def_es": "Someterse a un orden o autoridad, o que se pida hacerlo: γυναῖκες ὑποτασσόμεναι, δούλους ὑποτάσσεσθαι, ὑποτάγητε πάσῃ ἀνθρωπίνῃ κτίσει, ἐξουσίαις ὑποτασσέσθω, ὑποτάγητε τῷ θεῷ, νόμῳ τοῦ θεοῦ οὐχ ὑποτάσσεται, etc. Incluye la sumisión mutua unos a otros en reverencia a Cristo, no solo la sumisión dentro de una jerarquía (EPH 5:21).",
+   "def_sv": "Underordna sig en ordning eller auktoritet, eller bli ombedd att göra det: γυναῖκες ὑποτασσόμεναι, δούλους ὑποτάσσεσθαι, ὑποτάγητε πάσῃ ἀνθρωπίνῃ κτίσει, ἐξουσίαις ὑποτασσέσθω, ὑποτάγητε τῷ θεῷ, νόμῳ τοῦ θεοῦ οὐχ ὑποτάσσεται osv. Inbegriper ömsesidig underordning under varandra i vördnad för Kristus, inte bara underordning inom en hierarki (EPH 5:21).",
+   "note": "Ⅰコリント15:28で子自身が万物を従わせた方に服することが、救いの働きにおける役割の秩序を指すと読むか、三位一体の関係そのものに関わると読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",

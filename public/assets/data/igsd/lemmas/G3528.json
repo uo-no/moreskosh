@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3528",
  "strong": "G3528",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,11 @@
    "label_en": "to overcome / conquer",
    "label_es": "vencer / conquistar",
    "label_sv": "att besegra / segra",
-   "def": "打ち勝つ。敵・悪・世・獣などに勝つ、征服する。",
-   "def_en": "To conquer or overcome enemies, evil, the world, the beast, and so on.",
-   "def_es": "Vencer o conquistar a enemigos, al mal, al mundo, a la bestia, etc.",
-   "def_sv": "Besegra eller erövra fiender, ondskan, världen, odjuret osv."
+   "def": "打ち勝つ。敵・悪・世・獣などに勝つ、征服する。逆に獣が聖徒たちに勝つ、悪の側の勝利も含む（黙示録11:7、13:7）。白い馬の乗り手が「勝ち進み、また勝つために」出て行く用法も含む（黙示録6:2）。",
+   "def_en": "To conquer or overcome enemies, evil, the world, the beast, and so on. Includes, in reverse, the beast conquering the saints, a victory on the side of evil (REV 11:7; 13:7). Includes the rider on the white horse going out \"conquering and to conquer\" (REV 6:2).",
+   "def_es": "Vencer o conquistar a enemigos, al mal, al mundo, a la bestia, etc. Incluye, a la inversa, que la bestia vence a los santos, una victoria del lado del mal (REV 11:7; 13:7). Incluye al jinete del caballo blanco que sale «venciendo y para vencer» (REV 6:2).",
+   "def_sv": "Besegra eller erövra fiender, ondskan, världen, odjuret osv. Inbegriper omvänt att vilddjuret besegrar de heliga, en seger på ondskans sida (REV 11:7; 13:7). Inbegriper ryttaren på den vita hästen som drar ut ”segrande och för att segra” (REV 6:2).",
+   "note": "黙示録6:2の白い馬の乗り手が誰かは、キリストと読むか、征服の象徴的な存在と読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",
@@ -54,7 +55,9 @@
   "n66017014009": "1",
   "n66011007019": "1",
   "n66013007010": "1",
-  "n66015002010": "1"
+  "n66015002010": "1",
+  "n66006002020": "1",
+  "n66006002023": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -71,7 +74,9 @@
   "n66017014009": "cite:1",
   "n66011007019": "cite:1",
   "n66013007010": "cite:1",
-  "n66015002010": "cite:1"
+  "n66015002010": "cite:1",
+  "n66006002020": "manual",
+  "n66006002023": "manual"
  },
  "multi_assignments": {
   "n62004004008": {
@@ -186,17 +191,6 @@
    },
    "by": "multi"
   },
-  "n66006002020": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 6,
-    "2": 4
-   },
-   "by": "multi"
-  },
   "n66003021002": {
    "senses": [
     "1",
@@ -210,18 +204,6 @@
    "division": 2
   },
   "n66003021014": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "2": 1,
-    "1": 2
-   },
-   "by": "multi-div",
-   "division": 2
-  },
-  "n66006002023": {
    "senses": [
     "1",
     "2"

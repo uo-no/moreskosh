@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1448",
  "strong": "G1448",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to come near (to a person / place / thing)",
    "label_es": "acercarse (a una persona / un lugar / una cosa)",
    "label_sv": "att komma nära (en person / plats / sak)",
-   "def": "人・場所・物に近づく。（時が迫るのではなく、場所としての近さ。）ἤγγισεν τῇ πύλῃ、ἐγγίζων τῇ Δαμασκῷ、ἤγγισεν τῷ Ἰησοῦ、ὁ παραδιδούς ἤγγικεν など。",
-   "def_en": "Drawing near spatially to a person, place, or thing: ἤγγισεν τῇ πύλῃ, ἐγγίζων τῇ Δαμασκῷ, ἤγγισεν τῷ Ἰησοῦ, ὁ παραδιδούς ἤγγικεν, etc.",
-   "def_es": "Acercarse espacialmente a una persona, un lugar o una cosa: ἤγγισεν τῇ πύλῃ, ἐγγίζων τῇ Δαμασκῷ, ἤγγισεν τῷ Ἰησοῦ, ὁ παραδιδούς ἤγγικεν, etc.",
-   "def_sv": "Närma sig rumsligt en person, plats eller sak: ἤγγισεν τῇ πύλῃ, ἐγγίζων τῇ Δαμασκῷ, ἤγγισεν τῷ Ἰησοῦ, ὁ παραδιδούς ἤγγικεν osv."
+   "def": "人・場所・物に近づく。（時が迫るのではなく、場所としての近さ。）ἤγγισεν τῇ πύλῃ、ἐγγίζων τῇ Δαμασκῷ、ἤγγισεν τῷ Ἰησοῦ、ὁ παραδιδούς ἤγγικεν など。死の間際まで近づく場合も含む（ピリピ2:30）。",
+   "def_en": "Drawing near spatially to a person, place, or thing: ἤγγισεν τῇ πύλῃ, ἐγγίζων τῇ Δαμασκῷ, ἤγγισεν τῷ Ἰησοῦ, ὁ παραδιδούς ἤγγικεν, etc. Includes drawing near to death, coming close to dying (PHP 2:30).",
+   "def_es": "Acercarse espacialmente a una persona, un lugar o una cosa: ἤγγισεν τῇ πύλῃ, ἐγγίζων τῇ Δαμασκῷ, ἤγγισεν τῷ Ἰησοῦ, ὁ παραδιδούς ἤγγικεν, etc. Incluye acercarse a la muerte, llegar al borde de morir (PHP 2:30).",
+   "def_sv": "Närma sig rumsligt en person, plats eller sak: ἤγγισεν τῇ πύλῃ, ἐγγίζων τῇ Δαμασκῷ, ἤγγισεν τῷ Ἰησοῦ, ὁ παραδιδούς ἤγγικεν osv. Inbegriper att komma nära döden, att vara nära att dö (PHP 2:30)."
   },
   {
    "id": "2",
@@ -69,7 +69,8 @@
   "n58010025016": "3",
   "n40021034003": "3",
   "n44007017003": "3",
-  "n60004007005": "3"
+  "n60004007005": "3",
+  "n50002030008": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -101,7 +102,8 @@
   "n58010025016": "cite:1",
   "n40021034003": "ln-sense",
   "n44007017003": "ln-sense",
-  "n60004007005": "ln-sense"
+  "n60004007005": "ln-sense",
+  "n50002030008": "manual"
  },
  "multi_assignments": {
   "n42019041003": {
@@ -242,17 +244,6 @@
    },
    "by": "multi-div",
    "division": 3
-  },
-  "n50002030008": {
-   "senses": [
-    "2",
-    "1"
-   ],
-   "rule_sense": "2",
-   "rule_by": "multi",
-   "current": "1",
-   "by": "multi-conflict",
-   "note": "D14 single-sense distribution; re-routed at staging for D16 consistency"
   }
  }
 }

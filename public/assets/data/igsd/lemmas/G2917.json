@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2917",
  "strong": "G2917",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -44,10 +44,10 @@
    "label_en": "God's decree / judgment",
    "label_es": "decreto / juicio de Dios",
    "label_sv": "Guds beslut / dom",
-   "def": "神の定め。神の判断・決定、裁きの定め。",
-   "def_en": "God's decision and decree, the ordained judgment.",
-   "def_es": "La decisión y el decreto de Dios, el juicio ordenado.",
-   "def_sv": "Guds beslut och dekret, den förordnade domen."
+   "def": "神の定め。神の判断・決定、裁きの定め。測り知れない神の裁きや、大淫婦への裁き、教理の項目としての永遠の裁きも含む（ローマ11:33、黙示録17:1、ヘブル6:2）。",
+   "def_en": "God's decision and decree, the ordained judgment. Includes God's unsearchable judgments, the judgment of the great prostitute, and eternal judgment as an item of teaching (ROM 11:33; REV 17:1; HEB 6:2).",
+   "def_es": "La decisión y el decreto de Dios, el juicio ordenado. Incluye los juicios inescrutables de Dios, el juicio de la gran ramera y el juicio eterno como punto de enseñanza (ROM 11:33; REV 17:1; HEB 6:2).",
+   "def_sv": "Guds beslut och dekret, den förordnade domen. Inbegriper Guds outgrundliga domar, domen över den stora skökan och den eviga domen som läropunkt (ROM 11:33; REV 17:1; HEB 6:2)."
   }
  ],
  "idioms": [],
@@ -69,7 +69,8 @@
   "n48005010017": "2",
   "n59003001010": "2",
   "n66020004009": "1",
-  "n46011029006": "2"
+  "n46011029006": "2",
+  "n45011033012": "4"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -90,7 +91,8 @@
   "n48005010017": "cite:1",
   "n59003001010": "cite:1",
   "n66020004009": "cite:1",
-  "n46011029006": "ln-role"
+  "n46011029006": "ln-role",
+  "n45011033012": "manual"
  },
  "multi_assignments": {
   "n46011034010": {
@@ -127,17 +129,6 @@
    "by": "multi"
   },
   "n45005016012": {
-   "senses": [
-    "2",
-    "1"
-   ],
-   "counts": {
-    "1": 8,
-    "2": 11
-   },
-   "by": "multi-lemma"
-  },
-  "n45011033012": {
    "senses": [
     "2",
     "1"

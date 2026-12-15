@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3631",
  "strong": "G3631",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "wine (drink / produce)",
    "label_es": "vino (bebida / producto)",
    "label_sv": "vin (dryck / produkt)",
-   "def": "ぶどう酒。飲料・商品・薬・婚礼の酒など、ぶどうから造った酒。新しいぶどう酒の譬えを含む。",
-   "def_en": "An alcoholic drink made from grapes: as a drink, a commodity, a medicine, or wedding wine. Includes the parable of new wine.",
-   "def_es": "Bebida alcohólica hecha de uvas: como bebida, mercancía, medicina o vino de boda. Incluye la parábola del vino nuevo.",
-   "def_sv": "En alkoholhaltig dryck gjord av druvor: som dryck, handelsvara, medicin eller bröllopsvin. Inbegriper liknelsen om det nya vinet."
+   "def": "ぶどう酒。飲料・商品・薬・婚礼の酒など、ぶどうから造った酒。新しいぶどう酒の譬えを含む。ぶどう酒を飲まないこと自体が使命・聖別された生き方のしるしになる用法も含む（ルカ1:15、7:33）。",
+   "def_en": "An alcoholic drink made from grapes: as a drink, a commodity, a medicine, or wedding wine. Includes the parable of new wine. Includes abstaining from wine itself as a sign of one's mission and consecrated way of life (LUK 1:15, 7:33).",
+   "def_es": "Bebida alcohólica hecha de uvas: como bebida, mercancía, medicina o vino de boda. Incluye la parábola del vino nuevo. Incluye la abstinencia del vino mismo como señal de la misión y de una vida consagrada (LUK 1:15, 7:33).",
+   "def_sv": "En alkoholhaltig dryck gjord av druvor: som dryck, handelsvara, medicin eller bröllopsvin. Inbegriper liknelsen om det nya vinet. Inbegriper avhållsamhet från vin i sig som tecken på uppdrag och ett avskilt levnadssätt (LUK 1:15, 7:33)."
   },
   {
    "id": "2",

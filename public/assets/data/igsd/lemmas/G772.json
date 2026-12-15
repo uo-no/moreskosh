@@ -3,7 +3,7 @@
  "lemmaId": "grc:G772",
  "strong": "G772",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "weak (bodily / human weakness)",
    "label_es": "débil (cuerpo / debilidad humana)",
    "label_sv": "svag (kropp / mänsklig svaghet)",
-   "def": "からだ・肉・人・律法などが力に欠けて弱い、弱い者。",
-   "def_en": "Lacking strength: a weak body, flesh, person, or law; those who are weak.",
-   "def_es": "Que carece de fuerza: un cuerpo, una carne, una persona o una ley débil; los débiles.",
-   "def_sv": "Som saknar kraft: en svag kropp, kött, människa eller lag; de svaga."
+   "def": "からだ・肉・人・律法などが力に欠けて弱い、弱い者。妻を指す「弱い器」や、世の弱く貧弱な諸要素を指す用法も含む（Ⅰペテロ3:7、ガラテヤ4:9）。",
+   "def_en": "Lacking strength: a weak body, flesh, person, or law; those who are weak. Includes the wife as the \"weaker vessel\" and the weak and worthless elementary principles of the world (1PE 3:7; GAL 4:9).",
+   "def_es": "Que carece de fuerza: un cuerpo, una carne, una persona o una ley débil; los débiles. Incluye a la esposa como «vaso más débil» y los débiles y pobres rudimentos del mundo (1PE 3:7; GAL 4:9).",
+   "def_sv": "Som saknar kraft: en svag kropp, kött, människa eller lag; de svaga. Inbegriper hustrun som det ”svagare kärlet” och världens svaga och fattiga grundprinciper (1PE 3:7; GAL 4:9)."
   },
   {
    "id": "3",
@@ -51,7 +51,9 @@
   "n41014038016": "2",
   "n46004010011": "2",
   "n44004009008": "1",
-  "n45005006006": "2"
+  "n45005006006": "2",
+  "n60003007008": "2",
+  "n48004009015": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -65,7 +67,9 @@
   "n41014038016": "cite:2",
   "n46004010011": "cite:2",
   "n44004009008": "cite:1",
-  "n45005006006": "cite:1"
+  "n45005006006": "cite:1",
+  "n60003007008": "manual",
+  "n48004009015": "manual"
  },
  "multi_assignments": {
   "n46001025012": {
@@ -180,20 +184,6 @@
    "by": "multi-div",
    "division": 3
   },
-  "n48004009015": {
-   "senses": [
-    "2",
-    "3",
-    "1"
-   ],
-   "counts": {
-    "2": 8,
-    "3": 5,
-    "1": 1
-   },
-   "by": "multi-div",
-   "division": 3
-  },
   "n46011030006": {
    "senses": [
     "2",
@@ -237,20 +227,6 @@
    "division": 3
   },
   "n46012022009": {
-   "senses": [
-    "2",
-    "3",
-    "1"
-   ],
-   "counts": {
-    "2": 8,
-    "3": 5,
-    "1": 1
-   },
-   "by": "multi-div",
-   "division": 3
-  },
-  "n60003007008": {
    "senses": [
     "2",
     "3",

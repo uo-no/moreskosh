@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5384",
  "strong": "G5384",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "friend",
    "label_es": "amigo",
    "label_sv": "vän",
-   "def": "親しい友、仲間。",
-   "def_en": "A close friend, a companion.",
-   "def_es": "Un amigo íntimo, un compañero.",
-   "def_sv": "En nära vän, en kamrat."
+   "def": "親しい友、仲間。不義の富で友を作ることや、敵対していた者どうしが友になる政治的和解も含む（ルカ16:9、23:12）。",
+   "def_en": "A close friend, a companion. Includes making friends by means of unrighteous wealth and former opponents becoming friends in political reconciliation (LUK 16:9; 23:12).",
+   "def_es": "Un amigo íntimo, un compañero. Incluye hacer amigos por medio de la riqueza injusta y que antiguos adversarios se hagan amigos en reconciliación política (LUK 16:9; 23:12).",
+   "def_sv": "En nära vän, en kamrat. Inbegriper att skaffa vänner med orättfärdig rikedom och att tidigare motståndare blir vänner i politisk försoning (LUK 16:9; 23:12)."
   },
   {
    "id": "2",
@@ -65,7 +65,8 @@
   "n42014012015": "1",
   "n42007006017": "1",
   "n42015029026": "1",
-  "n42021016011": "1"
+  "n42021016011": "1",
+  "n42023012003": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -82,7 +83,8 @@
   "n42014012015": "multi",
   "n42007006017": "multi",
   "n42015029026": "multi",
-  "n42021016011": "multi"
+  "n42021016011": "multi",
+  "n42023012003": "manual"
  },
  "multi_assignments": {
   "n64001015009": {
@@ -198,20 +200,6 @@
    "division": 2
   },
   "n42014010018": {
-   "senses": [
-    "1",
-    "4",
-    "2"
-   ],
-   "counts": {
-    "1": 5,
-    "4": 2,
-    "2": 1
-   },
-   "by": "multi-div",
-   "division": 2
-  },
-  "n42023012003": {
    "senses": [
     "1",
     "4",

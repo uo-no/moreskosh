@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1074",
  "strong": "G1074",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -14,7 +14,8 @@
    "def": "同時代の人々。ある時代に生きている人々。「この世代」「不信仰で曲がった世代」など、その時代の人々をまとめて指す用法。",
    "def_en": "The people living in a given age; used for the people of that time as a whole, such as \"this generation\" or \"an unbelieving and twisted generation\".",
    "def_es": "Las personas que viven en una época dada; se usa para la gente de ese tiempo en conjunto, como «esta generación» o «una generación incrédula y perversa».",
-   "def_sv": "De människor som lever under en viss tid; används om folket i den tiden som helhet, som ”denna generation” eller ”en vantrogen och vrång generation”."
+   "def_sv": "De människor som lever under en viss tid; används om folket i den tiden som helhet, som ”denna generation” eller ”en vantrogen och vrång generation”.",
+   "note": "使徒8:33「彼の世代」が同時代の人々を指すか子孫を指すか、またマタイ24:34「この世代」がどこまでの範囲を指すかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",

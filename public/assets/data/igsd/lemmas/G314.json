@@ -3,7 +3,7 @@
  "lemmaId": "grc:G314",
  "strong": "G314",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to read",
    "label_es": "leer",
    "label_sv": "att läsa",
-   "def": "文書・聖書・手紙を読む。自分で読む、また読んで理解する。",
-   "def_en": "To read a document, Scripture, or a letter; to read for oneself and understand.",
-   "def_es": "Leer un documento, la Escritura o una carta; leer por uno mismo y comprender.",
-   "def_sv": "Läsa ett dokument, Skriften eller ett brev; läsa själv och förstå."
+   "def": "文書・聖書・手紙を読む。自分で読む、また読んで理解する。信徒自身がキリストの手紙としてすべての人に読まれる用法も含む（Ⅱコリント3:2）。",
+   "def_en": "To read a document, Scripture, or a letter; to read for oneself and understand. Includes believers themselves being read by all as a letter of Christ (2CO 3:2).",
+   "def_es": "Leer un documento, la Escritura o una carta; leer por uno mismo y comprender. Incluye que los propios creyentes sean leídos por todos como carta de Cristo (2CO 3:2).",
+   "def_sv": "Läsa ett dokument, Skriften eller ett brev; läsa själv och förstå. Inbegriper att de troende själva läses av alla som ett Kristi brev (2CO 3:2)."
   },
   {
    "id": "2",
@@ -22,10 +22,10 @@
    "label_en": "to read aloud / be read aloud",
    "label_es": "leer en voz alta / ser leído en voz alta",
    "label_sv": "att läsa högt / bli uppläst",
-   "def": "朗読する。会衆の前で読み上げる、読み上げられる（礼拝・集会での朗読）。",
-   "def_en": "To read aloud before an assembly; to be read aloud (in worship or gatherings).",
-   "def_es": "Leer en voz alta ante una asamblea; ser leído en voz alta (en el culto o en reuniones).",
-   "def_sv": "Läsa högt inför en församling; bli uppläst (i gudstjänst eller sammankomster)."
+   "def": "朗読する。会衆の前で読み上げる、読み上げられる（礼拝・集会での朗読）。「モーセが読まれる」のように、人物名で律法（五書）を指してその朗読を表す用法も含む（Ⅱコリント3:15）。",
+   "def_en": "To read aloud before an assembly; to be read aloud (in worship or gatherings). Includes \"Moses is read,\" where the person's name stands for the Law (the Pentateuch) being read aloud (2CO 3:15).",
+   "def_es": "Leer en voz alta ante una asamblea; ser leído en voz alta (en el culto o en reuniones). Incluye «Moisés es leído», donde el nombre de la persona designa la Ley (el Pentateuco) que se lee en voz alta (2CO 3:15).",
+   "def_sv": "Läsa högt inför en församling; bli uppläst (i gudstjänst eller sammankomster). Inbegriper ”Mose läses”, där personnamnet står för lagen (Pentateuken) som läses högt (2CO 3:15)."
   }
  ],
  "idioms": [],
@@ -50,7 +50,9 @@
   "n44008030017": "1",
   "n44008028011": "1",
   "n44008030007": "1",
-  "n44013027021": "2"
+  "n44013027021": "2",
+  "n47003002013": "1",
+  "n47003015006": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -74,21 +76,11 @@
   "n44008030017": "cite:1",
   "n44008028011": "cite:1",
   "n44008030007": "cite:1",
-  "n44013027021": "cite:1"
+  "n44013027021": "cite:1",
+  "n47003002013": "manual",
+  "n47003015006": "manual"
  },
  "multi_assignments": {
-  "n47003015006": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "2": 3,
-    "1": 6
-   },
-   "by": "multi-div",
-   "division": 4
-  },
   "n47001013009": {
    "senses": [
     "1",
@@ -150,18 +142,6 @@
    "division": 4
   },
   "n44023034001": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "2": 3,
-    "1": 6
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n47003002013": {
    "senses": [
     "1",
     "2"

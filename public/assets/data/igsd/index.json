@@ -325,7 +325,7 @@
         "label_en": "to want / wish",
         "label_es": "querer / desear",
         "label_sv": "att vilja / önska",
-        "count": 22.3334
+        "count": 21.8334
       },
       {
         "id": "2",
@@ -333,7 +333,7 @@
         "label_en": "to will (God / Christ: his will)",
         "label_es": "querer (Dios / Cristo: su voluntad)",
         "label_sv": "att vilja (Gud / Kristus: hans vilja)",
-        "count": 8.3333
+        "count": 9.3333
       },
       {
         "id": "3",
@@ -341,7 +341,7 @@
         "label_en": "to desire / want (the writer's way of putting it)",
         "label_es": "desear / querer (modo de expresarse del autor)",
         "label_sv": "att önska / vilja (skribentens sätt att uttrycka sig)",
-        "count": 6.3333
+        "count": 5.8333
       }
     ],
     "total": 37
@@ -2249,7 +2249,7 @@
         "label_en": "tongue (organ of speech)",
         "label_es": "lengua (órgano del habla)",
         "label_sv": "tunga (talorgan)",
-        "count": 4.5
+        "count": 6.5
       },
       {
         "id": "3",
@@ -2257,7 +2257,7 @@
         "label_en": "language / people with a language",
         "label_es": "idioma / pueblo con una lengua",
         "label_sv": "språk / folk med ett språk",
-        "count": 19.6667
+        "count": 18
       },
       {
         "id": "4",
@@ -2265,7 +2265,7 @@
         "label_en": "tongues (γλώσσαις λαλεῖν)",
         "label_es": "lenguas (γλώσσαις λαλεῖν)",
         "label_sv": "tungor (γλώσσαις λαλεῖν)",
-        "count": 16.6667
+        "count": 17
       },
       {
         "id": "5",
@@ -2273,7 +2273,7 @@
         "label_en": "tongues like fire",
         "label_es": "lenguas como de fuego",
         "label_sv": "tungor som av eld",
-        "count": 4.6666
+        "count": 4
       }
     ],
     "total": 50
@@ -2464,7 +2464,7 @@
         "label_en": "knowledge of God / Christ",
         "label_es": "conocimiento de Dios / de Cristo",
         "label_sv": "kunskap om Gud / Kristus",
-        "count": 11
+        "count": 9.6667
       },
       {
         "id": "2",
@@ -2472,7 +2472,7 @@
         "label_en": "knowledge as a gift / virtue",
         "label_es": "conocimiento como don / virtud",
         "label_sv": "kunskap som gåva / dygd",
-        "count": 9
+        "count": 12.6667
       },
       {
         "id": "3",
@@ -2480,7 +2480,7 @@
         "label_en": "false knowledge",
         "label_es": "falso conocimiento",
         "label_sv": "falsk kunskap",
-        "count": 9
+        "count": 6.6666
       }
     ],
     "total": 29
@@ -2862,7 +2862,7 @@
         "label_en": "Scripture (ἡ γραφή / αἱ γραφαί)",
         "label_es": "la Escritura (ἡ γραφή / αἱ γραφαί)",
         "label_sv": "Skriften (ἡ γραφή / αἱ γραφαί)",
-        "count": 44.5
+        "count": 45
       },
       {
         "id": "2",
@@ -2878,7 +2878,7 @@
         "label_en": "sacred writing (without article, with modifier)",
         "label_es": "escrito sagrado (sin artículo, con modificador)",
         "label_sv": "helig skrift (utan artikel, med bestämning)",
-        "count": 1.5
+        "count": 1
       }
     ],
     "total": 49
@@ -3732,7 +3732,7 @@
         "label_en": "to show / point out",
         "label_es": "mostrar / señalar",
         "label_sv": "att visa / peka ut",
-        "count": 4.3334
+        "count": 10.3334
       },
       {
         "id": "2",
@@ -3740,7 +3740,7 @@
         "label_en": "to make known by showing (revelation)",
         "label_es": "dar a conocer mostrando (revelación)",
         "label_sv": "att tillkännage genom att visa (uppenbarelse)",
-        "count": 15.8333
+        "count": 12.8333
       },
       {
         "id": "3",
@@ -3748,7 +3748,7 @@
         "label_en": "to show by deeds / prove",
         "label_es": "mostrar con obras / demostrar",
         "label_sv": "att visa med gärningar / bevisa",
-        "count": 12.8333
+        "count": 9.8333
       }
     ],
     "total": 33
@@ -4622,7 +4622,7 @@
         "label_en": "second (order)",
         "label_es": "segundo (orden)",
         "label_sv": "andra (ordning)",
-        "count": 26.8334
+        "count": 27.3334
       },
       {
         "id": "2",
@@ -4630,7 +4630,7 @@
         "label_en": "a second time / again (occurrence)",
         "label_es": "por segunda vez / otra vez (ocasión)",
         "label_sv": "för andra gången / igen (tillfälle)",
-        "count": 14.3333
+        "count": 13.8333
       },
       {
         "id": "3",
@@ -4720,7 +4720,7 @@
         "label_en": "to bind / arrest a person",
         "label_es": "atar / prender a una persona",
         "label_sv": "att binda / gripa en människa",
-        "count": 23.5
+        "count": 24
       },
       {
         "id": "3",
@@ -4736,7 +4736,7 @@
         "label_en": "to bind a supernatural being",
         "label_es": "atar a un ser sobrenatural",
         "label_sv": "att binda en övernaturlig varelse",
-        "count": 4
+        "count": 3.5
       },
       {
         "id": "5",
@@ -5405,7 +5405,7 @@
         "label_en": "covenant",
         "label_es": "pacto",
         "label_sv": "förbund",
-        "count": 30.5
+        "count": 31
       },
       {
         "id": "2",
@@ -5413,7 +5413,7 @@
         "label_en": "will / testament",
         "label_es": "testamento",
         "label_sv": "testamente",
-        "count": 2.5
+        "count": 2
       }
     ],
     "total": 33
@@ -5547,7 +5547,7 @@
         "label_en": "service / ministry (service as an office)",
         "label_es": "servicio / ministerio (servicio como oficio)",
         "label_sv": "tjänst / ämbete (tjänst som uppdrag)",
-        "count": 24
+        "count": 25.5
       },
       {
         "id": "2",
@@ -5563,7 +5563,7 @@
         "label_en": "aid / service of relief funds",
         "label_es": "ayuda / servicio de la colecta",
         "label_sv": "hjälp / tjänst med understödsinsamlingen",
-        "count": 8.5
+        "count": 7
       }
     ],
     "total": 34
@@ -5582,7 +5582,7 @@
         "label_en": "servant / attendant",
         "label_es": "siervo / servidor",
         "label_sv": "tjänare / betjänt",
-        "count": 9.3334
+        "count": 8.8334
       },
       {
         "id": "2",
@@ -5590,7 +5590,7 @@
         "label_en": "servant of God / Christ",
         "label_es": "siervo de Dios / de Cristo",
         "label_sv": "Guds / Kristi tjänare",
-        "count": 15.3333
+        "count": 15.8333
       },
       {
         "id": "3",
@@ -7978,7 +7978,7 @@
         "label_en": "righteousness (given by God / justification)",
         "label_es": "justicia (dada por Dios / justificación)",
         "label_sv": "rättfärdighet (given av Gud / rättfärdiggörelse)",
-        "count": 30
+        "count": 36
       },
       {
         "id": "2",
@@ -7986,7 +7986,7 @@
         "label_en": "righteousness (ethical rightness / obedience to God)",
         "label_es": "justicia (rectitud ética / obediencia a Dios)",
         "label_sv": "rättfärdighet (etisk rättskaffenhet / lydnad mot Gud)",
-        "count": 57
+        "count": 51
       },
       {
         "id": "3",
@@ -8013,7 +8013,7 @@
         "label_en": "to count as righteous / be justified",
         "label_es": "contar por justo / ser justificado",
         "label_sv": "att räknas som rättfärdig / bli rättfärdiggjord",
-        "count": 30.5
+        "count": 30
       },
       {
         "id": "2",
@@ -8021,7 +8021,7 @@
         "label_en": "to recognize as right / be shown to be right",
         "label_es": "reconocer como justo / ser mostrado justo",
         "label_sv": "att erkänna som rätt / visas vara rätt",
-        "count": 8.5
+        "count": 9
       }
     ],
     "total": 39
@@ -9307,7 +9307,7 @@
         "label_en": "to serve the Lord / God",
         "label_es": "servir al Señor / a Dios",
         "label_sv": "att tjäna Herren / Gud",
-        "count": 10.25
+        "count": 9.25
       },
       {
         "id": "3",
@@ -9315,7 +9315,7 @@
         "label_en": "to be enslaved to (sin / desire / worldly power)",
         "label_es": "estar esclavizado a (pecado / deseo / poder del mundo)",
         "label_sv": "att vara slav under (synd / begär / världens makt)",
-        "count": 4.25
+        "count": 5.25
       },
       {
         "id": "4",
@@ -10439,7 +10439,7 @@
         "label_en": "to come near (to a person / place / thing)",
         "label_es": "acercarse (a una persona / un lugar / una cosa)",
         "label_sv": "att komma nära (en person / plats / sak)",
-        "count": 18.5
+        "count": 19
       },
       {
         "id": "2",
@@ -10447,7 +10447,7 @@
         "label_en": "to draw near to God",
         "label_es": "acercarse a Dios",
         "label_sv": "att nalkas Gud",
-        "count": 3.5
+        "count": 3
       },
       {
         "id": "3",
@@ -14920,7 +14920,7 @@
         "label_en": "to pour out / spill",
         "label_es": "derramar / verter",
         "label_sv": "att hälla ut / spilla",
-        "count": 3.8334
+        "count": 4
       },
       {
         "id": "2",
@@ -14928,7 +14928,7 @@
         "label_en": "to shed blood",
         "label_es": "derramar sangre",
         "label_sv": "att utgjuta blod",
-        "count": 8.3333
+        "count": 8
       },
       {
         "id": "3",
@@ -14936,7 +14936,7 @@
         "label_en": "to pour (spirit / love / wrath)",
         "label_es": "derramar (Espíritu / amor / ira)",
         "label_sv": "att utgjuta (ande / kärlek / vrede)",
-        "count": 14.8333
+        "count": 14
       },
       {
         "id": "4",
@@ -14944,7 +14944,7 @@
         "label_en": "to give oneself wholly over / throw oneself into",
         "label_es": "entregarse por completo / lanzarse a",
         "label_sv": "att ge sig helt hän / kasta sig in i",
-        "count": 0
+        "count": 1
       }
     ],
     "total": 27
@@ -15478,7 +15478,7 @@
         "label_en": "to have mercy",
         "label_es": "tener misericordia",
         "label_sv": "att förbarma sig",
-        "count": 10.6667
+        "count": 12.6667
       },
       {
         "id": "2",
@@ -15486,7 +15486,7 @@
         "label_en": "to receive mercy",
         "label_es": "recibir misericordia",
         "label_sv": "att få barmhärtighet",
-        "count": 10.6667
+        "count": 11.6667
       },
       {
         "id": "3",
@@ -15494,7 +15494,7 @@
         "label_en": "\"Have mercy\" (plea)",
         "label_es": "«Ten misericordia» (súplica)",
         "label_sv": "»Förbarma dig» (bön)",
-        "count": 10.6666
+        "count": 7.6666
       }
     ],
     "total": 32
@@ -15561,7 +15561,7 @@
         "label_en": "mercy (God's mercy)",
         "label_es": "misericordia (la misericordia de Dios)",
         "label_sv": "barmhärtighet (Guds barmhärtighet)",
-        "count": 13.6667
+        "count": 15
       },
       {
         "id": "2",
@@ -15569,7 +15569,7 @@
         "label_en": "mercy (shown by people)",
         "label_es": "misericordia (mostrada por las personas)",
         "label_sv": "barmhärtighet (som människor visar)",
-        "count": 7.6667
+        "count": 7
       },
       {
         "id": "3",
@@ -15577,7 +15577,7 @@
         "label_en": "\"mercy\" as a blessing greeting",
         "label_es": "«misericordia» como saludo de bendición",
         "label_sv": "»barmhärtighet» som välsignande hälsning",
-        "count": 5.6666
+        "count": 5
       }
     ],
     "total": 27
@@ -15875,7 +15875,7 @@
         "label_en": "to hope / expect",
         "label_es": "esperar / aguardar",
         "label_sv": "att hoppas / vänta sig",
-        "count": 24
+        "count": 23.5
       },
       {
         "id": "2",
@@ -15883,7 +15883,7 @@
         "label_en": "to place hope in / trust",
         "label_es": "poner la esperanza en / confiar",
         "label_sv": "att sätta sitt hopp till / lita på",
-        "count": 7
+        "count": 7.5
       }
     ],
     "total": 31
@@ -16634,7 +16634,7 @@
         "label_en": "in front of (spatial position / direction)",
         "label_es": "delante de (posición espacial / dirección)",
         "label_sv": "framför (rumsligt läge / riktning)",
-        "count": 14.6667
+        "count": 15.1667
       },
       {
         "id": "3",
@@ -16642,7 +16642,7 @@
         "label_en": "ahead / forward (adverbial use)",
         "label_es": "adelante / hacia el frente (uso adverbial)",
         "label_sv": "framåt / före (adverbiell användning)",
-        "count": 13.1666
+        "count": 12.6666
       },
       {
         "id": "4",
@@ -23994,7 +23994,7 @@
         "label_en": "to rebuke / warn",
         "label_es": "reprender / advertir",
         "label_sv": "att tillrättavisa / varna",
-        "count": 10.5
+        "count": 10
       },
       {
         "id": "2",
@@ -24002,7 +24002,7 @@
         "label_en": "to rebuke into silence",
         "label_es": "reprender hasta acallar",
         "label_sv": "att tillrättavisa till tystnad",
-        "count": 15.5
+        "count": 16
       },
       {
         "id": "3",
@@ -29178,7 +29178,7 @@
         "label_en": "to have come / be present",
         "label_es": "haber venido / estar presente",
         "label_sv": "att ha kommit / vara närvarande",
-        "count": 9.5
+        "count": 9
       },
       {
         "id": "2",
@@ -29186,7 +29186,7 @@
         "label_en": "to come / will come (future)",
         "label_es": "venir / vendrá (futuro)",
         "label_sv": "att komma / ska komma (framtid)",
-        "count": 17.5
+        "count": 18
       }
     ],
     "total": 27
@@ -29692,7 +29692,7 @@
         "label_en": "true (in accord with fact)",
         "label_es": "verdadero (conforme a los hechos)",
         "label_sv": "sann (i överensstämmelse med fakta)",
-        "count": 17
+        "count": 16
       },
       {
         "id": "2",
@@ -29700,7 +29700,7 @@
         "label_en": "truthful / speaking the truth (person / God)",
         "label_es": "veraz / que dice la verdad (persona / Dios)",
         "label_sv": "sanningsenlig / som talar sanning (person / Gud)",
-        "count": 9
+        "count": 8
       },
       {
         "id": "3",
@@ -29708,7 +29708,7 @@
         "label_en": "genuine (true food / drink)",
         "label_es": "genuino (verdadero alimento / bebida)",
         "label_sv": "äkta (sann mat / dryck)",
-        "count": 0
+        "count": 2
       }
     ],
     "total": 26
@@ -29939,7 +29939,15 @@
         "label_en": "true / without falsehood",
         "label_es": "fiel a la verdad / sin falsedad",
         "label_sv": "sann / utan svek",
-        "count": 14.5
+        "count": 11.5
+      },
+      {
+        "id": "3",
+        "label": "真実な方（称号）",
+        "label_en": "the True One (title)",
+        "label_es": "el Verdadero (título)",
+        "label_sv": "den Sanne (titel)",
+        "count": 3
       }
     ],
     "total": 28
@@ -30260,7 +30268,7 @@
         "label_en": "to be amazed / marvel",
         "label_es": "asombrarse / maravillarse",
         "label_sv": "att förundras / häpna",
-        "count": 24.5
+        "count": 24.1667
       },
       {
         "id": "2",
@@ -30268,7 +30276,7 @@
         "label_en": "to admire / praise",
         "label_es": "admirar / elogiar",
         "label_sv": "att beundra / prisa",
-        "count": 2.5
+        "count": 3.1667
       },
       {
         "id": "3",
@@ -30276,7 +30284,7 @@
         "label_en": "to be surprised / find strange",
         "label_es": "sorprenderse / extrañarse",
         "label_sv": "att bli förvånad / finna märkligt",
-        "count": 16
+        "count": 15.6666
       }
     ],
     "total": 43
@@ -31974,7 +31982,7 @@
         "label_en": "\"Daughter!\" (address)",
         "label_es": "«¡Hija!» (vocativo)",
         "label_sv": "»Dotter!» (tilltal)",
-        "count": 4
+        "count": 3.5
       },
       {
         "id": "3",
@@ -31990,7 +31998,7 @@
         "label_en": "daughter of Zion",
         "label_es": "hija de Sión",
         "label_sv": "Sions dotter",
-        "count": 1.5
+        "count": 2
       }
     ],
     "total": 28
@@ -32217,7 +32225,7 @@
         "label_en": "door / gate / entrance",
         "label_es": "puerta / entrada",
         "label_sv": "dörr / port / ingång",
-        "count": 25.3334
+        "count": 25.8334
       },
       {
         "id": "2",
@@ -32241,7 +32249,7 @@
         "label_en": "open door (opportunity for the gospel)",
         "label_es": "puerta abierta (oportunidad para el evangelio)",
         "label_sv": "öppen dörr (tillfälle för evangeliet)",
-        "count": 5.3333
+        "count": 4.8333
       }
     ],
     "total": 39
@@ -32515,7 +32523,7 @@
         "label_en": "to heal / cure (bodily illness)",
         "label_es": "sanar / curar (enfermedad del cuerpo)",
         "label_sv": "att bota / hela (kroppslig sjukdom)",
-        "count": 21
+        "count": 20.5
       },
       {
         "id": "2",
@@ -32523,7 +32531,7 @@
         "label_en": "to heal spiritually / restore",
         "label_es": "sanar espiritualmente / restaurar",
         "label_sv": "att hela andligen / återupprätta",
-        "count": 5
+        "count": 5.5
       }
     ],
     "total": 26
@@ -32933,7 +32941,7 @@
         "label_en": "temple (ἱερόν)",
         "label_es": "templo (ἱερόν)",
         "label_sv": "tempel (ἱερόν)",
-        "count": 43
+        "count": 42.5
       },
       {
         "id": "2",
@@ -32941,7 +32949,7 @@
         "label_en": "holy (adjective)",
         "label_es": "santo (adjetivo)",
         "label_sv": "helig (adjektiv)",
-        "count": 1
+        "count": 1.5
       }
     ],
     "total": 44
@@ -34458,7 +34466,7 @@
         "label_en": "clean (without impurity)",
         "label_es": "limpio (sin impureza)",
         "label_sv": "ren (utan orenhet)",
-        "count": 9
+        "count": 9.6667
       },
       {
         "id": "2",
@@ -34466,7 +34474,7 @@
         "label_en": "pure (heart / conscience)",
         "label_es": "puro (corazón / conciencia)",
         "label_sv": "ren (hjärta / samvete)",
-        "count": 9
+        "count": 10.6667
       },
       {
         "id": "3",
@@ -34482,7 +34490,7 @@
         "label_en": "pure / unmixed",
         "label_es": "puro / sin mezcla",
         "label_sv": "ren / oblandad",
-        "count": 5.6667
+        "count": 3.3333
       }
     ],
     "total": 26
@@ -34716,7 +34724,7 @@
         "label_en": "to sit / take a seat",
         "label_es": "sentarse / tomar asiento",
         "label_sv": "att sitta / ta plats",
-        "count": 18.5
+        "count": 18
       },
       {
         "id": "2",
@@ -34732,7 +34740,7 @@
         "label_en": "to take the seat (throne / seat of judgment / authority)",
         "label_es": "tomar asiento (trono / tribunal / autoridad)",
         "label_sv": "att slå sig ned (tron / domarsätet / maktens säte)",
-        "count": 24
+        "count": 24.5
       },
       {
         "id": "4",
@@ -38412,7 +38420,7 @@
         "label_en": "to nullify / abolish",
         "label_es": "anular / abolir",
         "label_sv": "att upphäva / avskaffa",
-        "count": 10
+        "count": 10.5
       },
       {
         "id": "2",
@@ -38436,7 +38444,7 @@
         "label_en": "to be severed / released from",
         "label_es": "ser separado / liberado de",
         "label_sv": "att bli skild / lösgjord från",
-        "count": 7
+        "count": 6.5
       },
       {
         "id": "5",
@@ -38607,7 +38615,7 @@
         "label_en": "one called a \"sinner\" (social / religious label)",
         "label_es": "el llamado «pecador» (etiqueta social / religiosa)",
         "label_sv": "den som kallas »syndare» (social / religiös beteckning)",
-        "count": 18.6667
+        "count": 17.6667
       },
       {
         "id": "2",
@@ -38615,7 +38623,7 @@
         "label_en": "sinner (before God)",
         "label_es": "pecador (ante Dios)",
         "label_sv": "syndare (inför Gud)",
-        "count": 18.6667
+        "count": 19.6667
       },
       {
         "id": "3",
@@ -44212,7 +44220,7 @@
         "label_en": "judgment / verdict",
         "label_es": "juicio / sentencia",
         "label_sv": "dom / domslut",
-        "count": 11.5
+        "count": 11
       },
       {
         "id": "2",
@@ -44220,7 +44228,7 @@
         "label_en": "sentence of condemnation / penalty",
         "label_es": "sentencia de condena / castigo",
         "label_sv": "fördömande dom / straff",
-        "count": 15
+        "count": 14.5
       },
       {
         "id": "3",
@@ -44236,7 +44244,7 @@
         "label_en": "God's decree / judgment",
         "label_es": "decreto / juicio de Dios",
         "label_sv": "Guds beslut / dom",
-        "count": 0
+        "count": 1
       }
     ],
     "total": 27
@@ -47597,7 +47605,7 @@
         "label_en": "to grieve / be sad",
         "label_es": "entristecerse / afligirse",
         "label_sv": "att sörja / bli bedrövad",
-        "count": 20.5
+        "count": 21
       },
       {
         "id": "2",
@@ -47605,7 +47613,7 @@
         "label_en": "to grieve / distress",
         "label_es": "entristecer / afligir",
         "label_sv": "att bedröva / plåga",
-        "count": 5.5
+        "count": 5
       }
     ],
     "total": 26
@@ -48814,7 +48822,7 @@
         "label_en": "testimony / witness",
         "label_es": "testimonio / testigo",
         "label_sv": "vittnesbörd / vittnesmål",
-        "count": 31
+        "count": 30.5
       },
       {
         "id": "2",
@@ -48822,7 +48830,7 @@
         "label_en": "reputation / good testimony",
         "label_es": "reputación / buen testimonio",
         "label_sv": "anseende / gott vittnesbörd",
-        "count": 0
+        "count": 1
       },
       {
         "id": "3",
@@ -48830,7 +48838,7 @@
         "label_en": "the testimony of Jesus (a set phrase in Revelation)",
         "label_es": "el testimonio de Jesús (frase fija en Apocalipsis)",
         "label_sv": "Jesu vittnesbörd (fast uttryck i Uppenbarelseboken)",
-        "count": 6
+        "count": 5.5
       }
     ],
     "total": 37
@@ -48905,7 +48913,7 @@
         "label_en": "witness (one who testifies to what he saw or knew)",
         "label_es": "testigo (el que da testimonio de lo que vio o supo)",
         "label_sv": "vittne (den som vittnar om vad han sett eller vetat)",
-        "count": 15.75
+        "count": 13.75
       },
       {
         "id": "3",
@@ -48922,6 +48930,14 @@
         "label_es": "Dios (una persona) como testigo",
         "label_sv": "Gud (en person) som vittne",
         "count": 5.25
+      },
+      {
+        "id": "5",
+        "label": "忠実な証人（称号）",
+        "label_en": "the faithful witness (title)",
+        "label_es": "el testigo fiel (título)",
+        "label_sv": "det trogna vittnet (titel)",
+        "count": 2
       }
     ],
     "total": 35
@@ -49953,7 +49969,7 @@
         "label_en": "body part / member",
         "label_es": "miembro del cuerpo",
         "label_sv": "kroppsdel / lem",
-        "count": 28
+        "count": 28.5
       },
       {
         "id": "2",
@@ -49961,7 +49977,7 @@
         "label_en": "member of Christ's body",
         "label_es": "miembro del cuerpo de Cristo",
         "label_sv": "lem på Kristi kropp",
-        "count": 6
+        "count": 5.5
       }
     ],
     "total": 34
@@ -52871,7 +52887,7 @@
         "label_en": "reward (from God)",
         "label_es": "recompensa (de parte de Dios)",
         "label_sv": "lön (från Gud)",
-        "count": 20
+        "count": 19.5
       },
       {
         "id": "2",
@@ -52879,7 +52895,7 @@
         "label_en": "wages / pay",
         "label_es": "salario / paga",
         "label_sv": "lön / betalning",
-        "count": 7
+        "count": 6.5
       },
       {
         "id": "3",
@@ -52887,7 +52903,7 @@
         "label_en": "reward for wrongdoing",
         "label_es": "paga de la injusticia",
         "label_sv": "lön för orättfärdighet",
-        "count": 2
+        "count": 3
       }
     ],
     "total": 29
@@ -55180,7 +55196,7 @@
         "label_en": "to overcome / conquer",
         "label_es": "vencer / conquistar",
         "label_sv": "att besegra / segra",
-        "count": 15.8334
+        "count": 16.8334
       },
       {
         "id": "2",
@@ -55188,7 +55204,7 @@
         "label_en": "the one who conquers (receiving the promise)",
         "label_es": "el que vence (que recibe la promesa)",
         "label_sv": "den som segrar (som får löftet)",
-        "count": 7.8333
+        "count": 6.8333
       },
       {
         "id": "3",
@@ -58337,7 +58353,7 @@
         "label_en": "to swear (a person swears)",
         "label_es": "jurar (una persona jura)",
         "label_sv": "att svära (en människa svär)",
-        "count": 17
+        "count": 17.5
       },
       {
         "id": "2",
@@ -58345,7 +58361,7 @@
         "label_en": "to swear (God swears)",
         "label_es": "jurar (Dios jura)",
         "label_sv": "att svära (Gud svär)",
-        "count": 9
+        "count": 8.5
       }
     ],
     "total": 26
@@ -59156,7 +59172,7 @@
         "label_en": "to follow after (accompanying)",
         "label_es": "seguir tras (acompañando)",
         "label_sv": "att följa efter (som följeslagare)",
-        "count": 19.5
+        "count": 18
       },
       {
         "id": "2",
@@ -59164,7 +59180,7 @@
         "label_en": "behind / backward",
         "label_es": "detrás / hacia atrás",
         "label_sv": "bakom / bakåt",
-        "count": 10.5
+        "count": 12
       },
       {
         "id": "3",
@@ -59306,7 +59322,7 @@
         "label_en": "to set apart / consecrate",
         "label_es": "apartar / consagrar",
         "label_sv": "att avskilja / viga",
-        "count": 8
+        "count": 7
       },
       {
         "id": "2",
@@ -59322,7 +59338,7 @@
         "label_en": "to make holy (sanctification)",
         "label_es": "hacer santo (santificación)",
         "label_sv": "att göra helig (helgelse)",
-        "count": 17
+        "count": 18
       }
     ],
     "total": 28
@@ -61147,7 +61163,7 @@
         "label_en": "ear that discerns / ability to hear",
         "label_es": "oído que discierne / capacidad de oír",
         "label_sv": "öra som urskiljer / förmåga att höra",
-        "count": 24.3333
+        "count": 23.8333
       },
       {
         "id": "3",
@@ -61155,7 +61171,7 @@
         "label_en": "to reach the ears / be heard",
         "label_es": "llegar a los oídos / ser oído",
         "label_sv": "att nå öronen / bli hörd",
-        "count": 7.3333
+        "count": 7.8333
       }
     ],
     "total": 36
@@ -63102,7 +63118,7 @@
         "label_en": "to arrive / come / be present",
         "label_es": "llegar / venir / estar presente",
         "label_sv": "att anlända / komma / vara närvarande",
-        "count": 33.5
+        "count": 33
       },
       {
         "id": "2",
@@ -63110,7 +63126,7 @@
         "label_en": "to appear / come (with a mission)",
         "label_es": "aparecer / venir (con una misión)",
         "label_sv": "att uppträda / komma (med ett uppdrag)",
-        "count": 3.5
+        "count": 3
       },
       {
         "id": "3",
@@ -63118,7 +63134,7 @@
         "label_en": "to stand by and support",
         "label_es": "estar al lado y apoyar",
         "label_sv": "att stå vid sidan och stödja",
-        "count": 0
+        "count": 1
       }
     ],
     "total": 37
@@ -63638,7 +63654,7 @@
         "label_en": "comfort / encouragement",
         "label_es": "consuelo / ánimo",
         "label_sv": "tröst / uppmuntran",
-        "count": 18.3334
+        "count": 17.3334
       },
       {
         "id": "2",
@@ -63655,6 +63671,14 @@
         "label_es": "petición / ruego",
         "label_sv": "begäran / enträgen bön",
         "count": 4.3333
+      },
+      {
+        "id": "4",
+        "label": "イスラエルの慰め",
+        "label_en": "the consolation of Israel",
+        "label_es": "el consuelo de Israel",
+        "label_sv": "Israels tröst",
+        "count": 1
       }
     ],
     "total": 29
@@ -68440,7 +68464,7 @@
         "label_en": "circumcision",
         "label_es": "circuncisión",
         "label_sv": "omskärelse",
-        "count": 16
+        "count": 15.6667
       },
       {
         "id": "2",
@@ -68448,7 +68472,7 @@
         "label_en": "the circumcised (people who were circumcised)",
         "label_es": "los circuncidados (personas que fueron circuncidadas)",
         "label_sv": "de omskurna (människor som omskurits)",
-        "count": 14.5
+        "count": 14.1667
       },
       {
         "id": "3",
@@ -68456,7 +68480,7 @@
         "label_en": "circumcision of the heart / circumcision in Christ",
         "label_es": "circuncisión del corazón / circuncisión en Cristo",
         "label_sv": "hjärtats omskärelse / omskärelse i Kristus",
-        "count": 5.5
+        "count": 6.1666
       }
     ],
     "total": 36
@@ -70609,7 +70633,7 @@
         "label_en": "rich person / wealthy",
         "label_es": "rico / adinerado",
         "label_sv": "rik människa / förmögen",
-        "count": 25.5
+        "count": 25
       },
       {
         "id": "2",
@@ -70617,7 +70641,7 @@
         "label_en": "rich in (spiritual wealth)",
         "label_es": "rico en (riqueza espiritual)",
         "label_sv": "rik på (andlig rikedom)",
-        "count": 2.5
+        "count": 3
       }
     ],
     "total": 28
@@ -70831,7 +70855,7 @@
         "label_en": "of the Spirit / belonging to the Spirit",
         "label_es": "del Espíritu / perteneciente al Espíritu",
         "label_sv": "från Anden / tillhörande Anden",
-        "count": 12.8334
+        "count": 16.1667
       },
       {
         "id": "2",
@@ -70839,7 +70863,7 @@
         "label_en": "person led by the Spirit (spiritual person)",
         "label_es": "persona guiada por el Espíritu (persona espiritual)",
         "label_sv": "människa ledd av Anden (andlig människa)",
-        "count": 7.8333
+        "count": 6.1667
       },
       {
         "id": "3",
@@ -70847,7 +70871,7 @@
         "label_en": "spiritual forces",
         "label_es": "fuerzas espirituales",
         "label_sv": "andliga makter",
-        "count": 5.3333
+        "count": 3.6666
       },
       {
         "id": "4",
@@ -72593,7 +72617,7 @@
         "label_en": "cup",
         "label_es": "copa",
         "label_sv": "bägare",
-        "count": 12
+        "count": 12.5
       },
       {
         "id": "2",
@@ -72601,7 +72625,7 @@
         "label_en": "the cup of communion (the Lord's cup)",
         "label_es": "la copa de la comunión (la copa del Señor)",
         "label_sv": "nattvardens bägare (Herrens bägare)",
-        "count": 9
+        "count": 8.5
       },
       {
         "id": "3",
@@ -72958,7 +72982,7 @@
         "label_en": "to do / practice",
         "label_es": "hacer / practicar",
         "label_sv": "att göra / utöva",
-        "count": 21.3334
+        "count": 20.3334
       },
       {
         "id": "2",
@@ -72966,7 +72990,7 @@
         "label_en": "to do (evil / sin)",
         "label_es": "hacer (mal / pecado)",
         "label_sv": "att göra (ont / synd)",
-        "count": 9
+        "count": 10
       },
       {
         "id": "3",
@@ -73137,11 +73161,11 @@
     "senses": [
       {
         "id": "1",
-        "label": "長老",
-        "label_en": "elder",
-        "label_es": "anciano",
-        "label_sv": "äldste",
-        "count": 60
+        "label": "教会の長老",
+        "label_en": "elder (church)",
+        "label_es": "anciano (iglesia)",
+        "label_sv": "äldste (församling)",
+        "count": 16
       },
       {
         "id": "2",
@@ -73158,6 +73182,30 @@
         "label_es": "mayor (hermano)",
         "label_sv": "äldre (broder)",
         "count": 1
+      },
+      {
+        "id": "4",
+        "label": "ユダヤの長老たち",
+        "label_en": "elders (Jewish leaders)",
+        "label_es": "ancianos (dirigentes judíos)",
+        "label_sv": "äldste (judiska ledare)",
+        "count": 30
+      },
+      {
+        "id": "5",
+        "label": "二十四人の長老",
+        "label_en": "the twenty-four elders",
+        "label_es": "los veinticuatro ancianos",
+        "label_sv": "de tjugofyra äldste",
+        "count": 12
+      },
+      {
+        "id": "6",
+        "label": "「長老」（自称）",
+        "label_en": "\"the elder\" (author's self-designation)",
+        "label_es": "«el anciano» (autodesignación del autor)",
+        "label_sv": "”den äldste” (författarens självbeteckning)",
+        "count": 2
       }
     ],
     "total": 66
@@ -75324,7 +75372,7 @@
         "label_en": "prayer",
         "label_es": "oración",
         "label_sv": "bön",
-        "count": 34
+        "count": 31
       },
       {
         "id": "2",
@@ -75332,7 +75380,7 @@
         "label_en": "place of prayer",
         "label_es": "lugar de oración",
         "label_sv": "bönehus",
-        "count": 2
+        "count": 5
       }
     ],
     "total": 36
@@ -81127,7 +81175,7 @@
         "label_en": "to cause to stumble",
         "label_es": "hacer tropezar",
         "label_sv": "att få att falla",
-        "count": 10
+        "count": 10.6667
       },
       {
         "id": "2",
@@ -81135,7 +81183,7 @@
         "label_en": "to stumble / fall away from faith",
         "label_es": "tropezar / apartarse de la fe",
         "label_sv": "att falla / avfalla från tron",
-        "count": 10
+        "count": 9.6667
       },
       {
         "id": "3",
@@ -81143,7 +81191,7 @@
         "label_en": "to take offense / be indignant",
         "label_es": "ofenderse / indignarse",
         "label_sv": "att ta anstöt / bli upprörd",
-        "count": 10
+        "count": 9.6666
       }
     ],
     "total": 30
@@ -82571,7 +82619,7 @@
         "label_en": "seed (of a plant)",
         "label_es": "semilla (de una planta)",
         "label_sv": "frö (av en växt)",
-        "count": 12.5
+        "count": 11
       },
       {
         "id": "2",
@@ -82579,7 +82627,7 @@
         "label_en": "offspring (by descent)",
         "label_es": "descendencia (por linaje)",
         "label_sv": "avkomma (genom börd)",
-        "count": 15.3334
+        "count": 13.5
       },
       {
         "id": "3",
@@ -82587,7 +82635,7 @@
         "label_en": "child for a dead brother (levirate marriage)",
         "label_es": "hijo para un hermano muerto (levirato)",
         "label_sv": "barn åt en död bror (svågeräktenskap)",
-        "count": 5.3333
+        "count": 5
       },
       {
         "id": "4",
@@ -82595,7 +82643,7 @@
         "label_en": "offspring who share in the promise",
         "label_es": "descendencia que participa de la promesa",
         "label_sv": "avkomma som har del i löftet",
-        "count": 9.8333
+        "count": 9.5
       },
       {
         "id": "5",
@@ -82604,6 +82652,14 @@
         "label_es": "simiente (de Dios) / fuente de vida",
         "label_sv": "säd (Guds) / livets källa",
         "count": 0
+      },
+      {
+        "id": "6",
+        "label": "「子孫」（キリスト自身）",
+        "label_en": "\"the seed\" (Christ himself)",
+        "label_es": "«la descendencia» (Cristo mismo)",
+        "label_sv": "”avkomman” (Kristus själv)",
+        "count": 4
       }
     ],
     "total": 43
@@ -87937,7 +87993,7 @@
         "label_en": "to understand / comprehend",
         "label_es": "entender / comprender",
         "label_sv": "att förstå / begripa",
-        "count": 23.5
+        "count": 23
       },
       {
         "id": "2",
@@ -87945,7 +88001,7 @@
         "label_en": "to discern / judge wisely",
         "label_es": "discernir / juzgar con sabiduría",
         "label_sv": "att urskilja / döma med förstånd",
-        "count": 2.5
+        "count": 3
       }
     ],
     "total": 26
@@ -97157,7 +97213,7 @@
         "label_en": "to appear / be seen",
         "label_es": "aparecer / ser visto",
         "label_sv": "att visa sig / synas",
-        "count": 14
+        "count": 13.5
       },
       {
         "id": "2",
@@ -97165,7 +97221,7 @@
         "label_en": "to shine / give light",
         "label_es": "brillar / dar luz",
         "label_sv": "att lysa / ge ljus",
-        "count": 9
+        "count": 10
       },
       {
         "id": "3",
@@ -97173,7 +97229,7 @@
         "label_en": "to seem / appear to be",
         "label_es": "parecer / aparentar ser",
         "label_sv": "att verka / synas vara",
-        "count": 8
+        "count": 7.5
       }
     ],
     "total": 31
@@ -97220,7 +97276,7 @@
         "label_en": "to reveal / make known",
         "label_es": "revelar / dar a conocer",
         "label_sv": "att uppenbara / göra känt",
-        "count": 11
+        "count": 10.5
       },
       {
         "id": "2",
@@ -97236,7 +97292,7 @@
         "label_en": "to appear in person (manifestation)",
         "label_es": "manifestarse en persona (manifestación)",
         "label_sv": "att visa sig personligen (uppenbarelse)",
-        "count": 25
+        "count": 25.5
       }
     ],
     "total": 48
@@ -98571,7 +98627,7 @@
         "label_en": "friend",
         "label_es": "amigo",
         "label_sv": "vän",
-        "count": 14.1667
+        "count": 14.8334
       },
       {
         "id": "2",
@@ -98579,7 +98635,7 @@
         "label_en": "friend of God / Christ",
         "label_es": "amigo de Dios / de Cristo",
         "label_sv": "Guds / Kristi vän",
-        "count": 6.1667
+        "count": 5.8333
       },
       {
         "id": "3",
@@ -98595,7 +98651,7 @@
         "label_en": "\"Friend!\" (address)",
         "label_es": "«¡Amigo!» (vocativo)",
         "label_sv": "»Vän!» (tilltal)",
-        "count": 2.6666
+        "count": 2.3333
       }
     ],
     "total": 29
@@ -98989,7 +99045,7 @@
         "label_en": "fear / terror",
         "label_es": "temor / terror",
         "label_sv": "fruktan / skräck",
-        "count": 25
+        "count": 24.5
       },
       {
         "id": "2",
@@ -98997,7 +99053,7 @@
         "label_en": "reverent fear (of God / the Lord)",
         "label_es": "temor reverente (a Dios / al Señor)",
         "label_sv": "vördnadsfull fruktan (för Gud / Herren)",
-        "count": 8
+        "count": 7
       },
       {
         "id": "3",
@@ -99013,7 +99069,7 @@
         "label_en": "respect / honor",
         "label_es": "respeto / honra",
         "label_sv": "aktning / ära",
-        "count": 8.5
+        "count": 10
       }
     ],
     "total": 47
@@ -100152,7 +100208,7 @@
         "label_en": "to call / summon / invite",
         "label_es": "llamar / convocar / invitar",
         "label_sv": "att kalla / kalla till sig / bjuda in",
-        "count": 22
+        "count": 20
       },
       {
         "id": "2",
@@ -100176,7 +100232,7 @@
         "label_en": "to call (by name / title)",
         "label_es": "llamar (por nombre / título)",
         "label_sv": "att kalla (vid namn / titel)",
-        "count": 1
+        "count": 3
       }
     ],
     "total": 43
@@ -101313,7 +101369,7 @@
         "label_en": "widow (a woman who lost her husband)",
         "label_es": "viuda (mujer que perdió a su marido)",
         "label_sv": "änka (kvinna som förlorat sin man)",
-        "count": 21.5
+        "count": 19
       },
       {
         "id": "2",
@@ -101321,7 +101377,7 @@
         "label_en": "widow supported by the church",
         "label_es": "viuda sostenida por la iglesia",
         "label_sv": "änka som församlingen försörjer",
-        "count": 3.5
+        "count": 6
       },
       {
         "id": "3",
@@ -105198,7 +105254,7 @@
         "label_en": "to reveal / disclose",
         "label_es": "revelar / descubrir",
         "label_sv": "att uppenbara / avslöja",
-        "count": 15.6667
+        "count": 16.1667
       },
       {
         "id": "2",
@@ -105206,7 +105262,7 @@
         "label_en": "to be exposed / come to light",
         "label_es": "ser descubierto / salir a la luz",
         "label_sv": "att avslöjas / komma i dagen",
-        "count": 7.1667
+        "count": 6.6667
       },
       {
         "id": "3",
@@ -107035,7 +107091,7 @@
         "label_en": "field / open country",
         "label_es": "campo / terreno abierto",
         "label_sv": "åker / öppet land",
-        "count": 11.5
+        "count": 10.5
       },
       {
         "id": "2",
@@ -107051,7 +107107,7 @@
         "label_en": "property / farmland (object of sale or ownership)",
         "label_es": "propiedad / tierra de cultivo (objeto de venta o posesión)",
         "label_sv": "egendom / jordbruksmark (föremål för försäljning eller ägande)",
-        "count": 18
+        "count": 19
       }
     ],
     "total": 36
@@ -107773,7 +107829,7 @@
         "label_en": "to deny / say one does not know",
         "label_es": "negar / decir que no se conoce",
         "label_sv": "att förneka / säga att man inte känner",
-        "count": 19
+        "count": 16
       },
       {
         "id": "2",
@@ -107781,7 +107837,7 @@
         "label_en": "to deny / forsake the Lord / God",
         "label_es": "negar / abandonar al Señor / a Dios",
         "label_sv": "att förneka / svika Herren / Gud",
-        "count": 5.5
+        "count": 11.5
       },
       {
         "id": "3",
@@ -107789,7 +107845,7 @@
         "label_en": "to reject / refuse (deny oneself)",
         "label_es": "rechazar / renunciar (negarse a sí mismo)",
         "label_sv": "att avvisa / vägra (förneka sig själv)",
-        "count": 8.5
+        "count": 5.5
       }
     ],
     "total": 33
@@ -107808,7 +107864,7 @@
         "label_en": "lamb (title of Christ)",
         "label_es": "cordero (título de Cristo)",
         "label_sv": "lamm (Kristi titel)",
-        "count": 29
+        "count": 28.5
       },
       {
         "id": "2",
@@ -107816,7 +107872,7 @@
         "label_en": "lamb (animal / flock)",
         "label_es": "cordero (animal / rebaño)",
         "label_sv": "lamm (djur / fårhjord)",
-        "count": 1
+        "count": 1.5
       }
     ],
     "total": 30
@@ -108651,7 +108707,7 @@
         "label_en": "ruler / leader / official",
         "label_es": "gobernante / líder / autoridad",
         "label_sv": "härskare / ledare / ämbetsman",
-        "count": 22
+        "count": 22.5
       },
       {
         "id": "2",
@@ -108659,7 +108715,7 @@
         "label_en": "ruler (of demons / of this world)",
         "label_es": "príncipe (de los demonios / de este mundo)",
         "label_sv": "furste (över demonerna / denna världen)",
-        "count": 15
+        "count": 14.5
       }
     ],
     "total": 37
@@ -108933,7 +108989,7 @@
         "label_en": "sick / ill person",
         "label_es": "enfermo / persona enferma",
         "label_sv": "sjuk / sjuk människa",
-        "count": 11.6667
+        "count": 11
       },
       {
         "id": "2",
@@ -108941,7 +108997,7 @@
         "label_en": "weak (bodily / human weakness)",
         "label_es": "débil (cuerpo / debilidad humana)",
         "label_sv": "svag (kropp / mänsklig svaghet)",
-        "count": 9.1667
+        "count": 10.5
       },
       {
         "id": "3",
@@ -108949,7 +109005,7 @@
         "label_en": "person weak in faith / conscience",
         "label_es": "persona débil en la fe / en la conciencia",
         "label_sv": "människa svag i tron / samvetet",
-        "count": 5.1666
+        "count": 4.5
       }
     ],
     "total": 26
@@ -112010,7 +112066,7 @@
         "label_en": "to be wronged / be treated unjustly",
         "label_es": "ser agraviado / ser tratado injustamente",
         "label_sv": "att bli orättvist behandlad",
-        "count": 3.5
+        "count": 4
       },
       {
         "id": "3",
@@ -112018,7 +112074,7 @@
         "label_en": "to hurt / harm",
         "label_es": "dañar / perjudicar",
         "label_sv": "att skada / göra illa",
-        "count": 10
+        "count": 9.5
       }
     ],
     "total": 28
@@ -113413,7 +113469,7 @@
         "label_en": "to blaspheme / defile God",
         "label_es": "blasfemar / profanar a Dios",
         "label_sv": "att häda / vanhelga Gud",
-        "count": 20
+        "count": 19
       },
       {
         "id": "2",
@@ -113421,7 +113477,7 @@
         "label_en": "to slander / revile / insult",
         "label_es": "calumniar / injuriar / insultar",
         "label_sv": "att smäda / förolämpa / förtala",
-        "count": 14
+        "count": 15
       }
     ],
     "total": 34

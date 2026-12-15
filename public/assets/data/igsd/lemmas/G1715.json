@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1715",
  "strong": "G1715",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -23,10 +23,10 @@
    "label_en": "in front of (spatial position / direction)",
    "label_es": "delante de (posición espacial / dirección)",
    "label_sv": "framför (rumsligt läge / riktning)",
-   "def": "〜の前に。物理的な位置として「前に」「前方に」を述べる前置詞（属格支配）。",
-   "def_en": "A preposition (with the genitive) for physical position, \"in front of\" or \"ahead of\".",
-   "def_es": "Preposición (con genitivo) para la posición física, «delante de» o «frente a».",
-   "def_sv": "Preposition (med genitiv) för fysiskt läge, ”framför” eller ”före”.",
+   "def": "〜の前に。物理的な位置として「前に」「前方に」を述べる前置詞（属格支配）。空間的な位置ではなく、遣わされる順序においてその方より先であることを述べる用法も含む（ヨハネ3:28）。",
+   "def_en": "A preposition (with the genitive) for physical position, \"in front of\" or \"ahead of\". Includes precedence in the order of being sent, not spatial position (JHN 3:28).",
+   "def_es": "Preposición (con genitivo) para la posición física, «delante de» o «frente a». Incluye la precedencia en el orden de ser enviado, no la posición espacial (JHN 3:28).",
+   "def_sv": "Preposition (med genitiv) för fysiskt läge, ”framför” eller ”före”. Inbegriper företräde i ordningen att bli utsänd, inte rumslig position (JHN 3:28).",
    "note": "マタ5:24、マタ7:6、マタ11:10、ヨハ10:4、ルカ14:2、使18:17、黙19:10。"
   },
   {
@@ -71,7 +71,8 @@
   "n66004006023": "3",
   "n66019010003": "2",
   "n66022008015": "2",
-  "n40018014005": "1"
+  "n40018014005": "1",
+  "n43003028016": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -90,7 +91,8 @@
   "n66004006023": "cite:1",
   "n66019010003": "cite:1",
   "n66022008015": "cite:1",
-  "n40018014005": "ln"
+  "n40018014005": "ln",
+  "n43003028016": "manual"
  },
  "multi_assignments": {
   "n62003019010": {
@@ -486,17 +488,6 @@
    },
    "by": "multi-div",
    "division": 14
-  },
-  "n43003028016": {
-   "senses": [
-    "2",
-    "3"
-   ],
-   "rule_sense": "2",
-   "rule_by": "cite:1",
-   "division": 10,
-   "current": "3",
-   "by": "multi-conflict"
   }
  }
 }

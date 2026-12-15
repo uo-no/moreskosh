@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2478",
  "strong": "G2478",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "strong / mighty",
    "label_es": "fuerte / poderoso",
    "label_sv": "stark / mäktig",
-   "def": "力のある者・強い者、天使・都・人・神。比較級（より強い）を含む。",
-   "def_en": "One with strength, a strong person, an angel, a city, a person, God. Includes the comparative (stronger).",
-   "def_es": "Quien tiene fuerza, una persona fuerte, un ángel, una ciudad, una persona, Dios. Incluye el comparativo (más fuerte).",
-   "def_sv": "Den som har styrka, en stark person, en ängel, en stad, en människa, Gud. Inbegriper komparativ (starkare)."
+   "def": "力のある者・強い者、天使・都・人・神。比較級（より強い）を含む。たとえの「強い者」（サタン）と、それを縛る「もっと強い者」（キリスト）を指す用法も含む（マタイ12:29、マルコ3:27、ルカ11:21、11:22）。",
+   "def_en": "One with strength, a strong person, an angel, a city, a person, God. Includes the comparative (stronger). Includes the parable's \"strong man\" (Satan) and the \"stronger one\" (Christ) who binds him (MAT 12:29, MRK 3:27, LUK 11:21, LUK 11:22).",
+   "def_es": "Quien tiene fuerza, una persona fuerte, un ángel, una ciudad, una persona, Dios. Incluye el comparativo (más fuerte). Incluye al «hombre fuerte» de la parábola (Satanás) y al «más fuerte» (Cristo) que lo ata (MAT 12:29, MRK 3:27, LUK 11:21, LUK 11:22).",
+   "def_sv": "Den som har styrka, en stark person, en ängel, en stad, en människa, Gud. Inbegriper komparativ (starkare). Inbegriper liknelsens ”starke man” (Satan) och den ”starkare” (Kristus) som binder honom (MAT 12:29, MRK 3:27, LUK 11:21, LUK 11:22)."
   },
   {
    "id": "2",

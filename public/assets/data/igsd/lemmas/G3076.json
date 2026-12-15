@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3076",
  "strong": "G3076",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to grieve / be sad",
    "label_es": "entristecerse / afligirse",
    "label_sv": "att sörja / bli bedrövad",
-   "def": "悲しむ、嘆く、心を痛める。",
-   "def_en": "To grieve, lament, be pained at heart.",
-   "def_es": "Entristecerse, lamentarse, doler en el corazón.",
-   "def_sv": "Sörja, klaga, ha ont i hjärtat."
+   "def": "悲しむ、嘆く、心を痛める。死んだ者について、望みのない人々のように悲しむなという死別の悲しみも含む（Ⅰテサロニケ4:13）。",
+   "def_en": "To grieve, lament, be pained at heart. Includes grief over the dead, not grieving as those who have no hope (1TH 4:13).",
+   "def_es": "Entristecerse, lamentarse, doler en el corazón. Incluye el duelo por los muertos, no entristecerse como los que no tienen esperanza (1TH 4:13).",
+   "def_sv": "Sörja, klaga, ha ont i hjärtat. Inbegriper sorg över de döda, att inte sörja som de som inte har något hopp (1TH 4:13)."
   },
   {
    "id": "2",
@@ -44,7 +44,8 @@
   "n40018031008": "1",
   "n41014019002": "1",
   "n47007009011": "1",
-  "n47007011008": "1"
+  "n47007011008": "1",
+  "n52004013012": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -62,22 +63,11 @@
   "n40018031008": "ln-sense",
   "n41014019002": "ln-sense",
   "n47007009011": "ln-sense",
-  "n47007011008": "ln-sense"
+  "n47007011008": "ln-sense",
+  "n52004013012": "manual"
  },
  "multi_assignments": {
   "n49004030003": {
-   "senses": [
-    "2",
-    "1"
-   ],
-   "counts": {
-    "2": 6,
-    "1": 5
-   },
-   "by": "multi-div",
-   "division": 8
-  },
-  "n52004013012": {
    "senses": [
     "2",
     "1"

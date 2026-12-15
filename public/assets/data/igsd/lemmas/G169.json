@@ -3,7 +3,7 @@
  "lemmaId": "grc:G169",
  "strong": "G169",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -25,7 +25,8 @@
    "def": "清くない。律法上・儀礼上清くないもの（食物・動物・人）。",
    "def_en": "What is unclean under the law or ritually (foods, animals, people).",
    "def_es": "Lo que es inmundo según la ley o el rito (alimentos, animales, personas).",
-   "def_sv": "Det som är orent enligt lagen eller riten (mat, djur, människor)."
+   "def_sv": "Det som är orent enligt lagen eller riten (mat, djur, människor).",
+   "note": "Ⅰコリント7:14で子どもたちが「汚れている」と言われることが、儀礼的な清さの問題を指すか、神の民としての身分の問題を指すかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "3",

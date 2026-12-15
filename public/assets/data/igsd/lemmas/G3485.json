@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3485",
  "strong": "G3485",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -14,7 +14,8 @@
    "def": "神殿。エルサレムの神殿の本殿・聖所。幕が裂けたり、中で香をたいたり、「壊して三日で建て直す」と言われたりする場として現れる。",
    "def_en": "The main sanctuary of the Jerusalem temple. Appears as the place where the curtain is torn, incense is burned, and of which it is said, \"destroy it and in three days I will raise it up\".",
    "def_es": "El santuario principal del templo de Jerusalén. Aparece como el lugar donde se rasga el velo, donde se quema incienso, y del cual se dice: «destruid este templo y en tres días lo levantaré».",
-   "def_sv": "Huvudhelgedomen i templet i Jerusalem. Förekommer som platsen där förhänget rämnar, där rökelse tänds, och om vilken det sägs: ”riv ned detta tempel och på tre dagar ska jag resa det”."
+   "def_sv": "Huvudhelgedomen i templet i Jerusalem. Förekommer som platsen där förhänget rämnar, där rökelse tänds, och om vilken det sägs: ”riv ned detta tempel och på tre dagar ska jag resa det”.",
+   "note": "黙示録11:1で測られる神殿と、Ⅱテサロニケ2:4の「神の神殿」が何を指すかは、地上の神殿と読むか、神の民・教会を指す象徴と読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",
@@ -44,10 +45,10 @@
    "label_en": "temple in heaven (Revelation)",
    "label_es": "templo en el cielo (Apocalipsis)",
    "label_sv": "tempel i himlen (Uppenbarelseboken)",
-   "def": "天にある神殿。天にある神の神殿。黙示録で、幻の中の神殿として現れる。",
-   "def_en": "God's temple in heaven. Appears in Revelation as the temple in a vision.",
-   "def_es": "El templo de Dios en el cielo. Aparece en Apocalipsis como el templo en una visión.",
-   "def_sv": "Guds tempel i himlen. Förekommer i Uppenbarelseboken som templet i en syn."
+   "def": "天にある神殿。天にある神の神殿。黙示録で、幻の中の神殿として現れる。神殿がなく、全能の神と小羊ご自身がその神殿であると言われる用法も含む（黙示録21:22）。",
+   "def_en": "God's temple in heaven. Appears in Revelation as the temple in a vision. Includes the statement that there is no temple, because the Lord God Almighty and the Lamb are its temple (REV 21:22).",
+   "def_es": "El templo de Dios en el cielo. Aparece en Apocalipsis como el templo en una visión. Incluye la afirmación de que no hay templo, porque el Señor Dios Todopoderoso y el Cordero son su templo (REV 21:22).",
+   "def_sv": "Guds tempel i himlen. Förekommer i Uppenbarelseboken som templet i en syn. Inbegriper utsagan att det inte finns något tempel, eftersom Herren Gud den Allsmäktige och Lammet är dess tempel (REV 21:22)."
   }
  ],
  "idioms": [],

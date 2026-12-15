@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4716",
  "strong": "G4716",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -36,7 +36,8 @@
    "def": "キリストの十字架の死、またその救いの出来事・福音の中心。",
    "def_en": "The death of Christ on the cross, and the saving event and heart of the gospel.",
    "def_es": "La muerte de Cristo en la cruz, y el acontecimiento salvador y corazón del evangelio.",
-   "def_sv": "Kristi död på korset, och frälsningshändelsen och evangeliets kärna."
+   "def_sv": "Kristi död på korset, och frälsningshändelsen och evangeliets kärna.",
+   "note": "Ⅰコリント1:18「十字架のことば」やガラテヤ6:14「十字架を誇る」が、福音全体への換喩としてどこまで広がるかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   }
  ],
  "idioms": [],

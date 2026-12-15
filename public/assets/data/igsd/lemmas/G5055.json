@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5055",
  "strong": "G5055",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to finish / complete",
    "label_es": "terminar / completar",
    "label_sv": "att fullborda / avsluta",
-   "def": "話・務め・走路などを終える、完了する。",
-   "def_en": "To finish and complete a speech, a task, a course, and the like.",
-   "def_es": "Terminar y completar un discurso, una tarea, una carrera y semejantes.",
-   "def_sv": "Avsluta och fullborda ett tal, en uppgift, ett lopp och liknande."
+   "def": "話・務め・走路などを終える、完了する。十字架上の「成し遂げられた」という宣言や、神の力が弱さの中で完全に現れる受動の型も含む（ヨハネ19:30、Ⅱコリント12:9）。",
+   "def_en": "To finish and complete a speech, a task, a course, and the like. Includes the declaration \"It is finished\" on the cross and God's power being made perfect in weakness (JHN 19:30; 2CO 12:9).",
+   "def_es": "Terminar y completar un discurso, una tarea, una carrera y semejantes. Incluye la declaración «Consumado es» en la cruz y que el poder de Dios se perfecciona en la debilidad (JHN 19:30; 2CO 12:9).",
+   "def_sv": "Avsluta och fullborda ett tal, en uppgift, ett lopp och liknande. Inbegriper förklaringen ”Det är fullbordat” på korset och att Guds kraft fullkomnas i svaghet (JHN 19:30; 2CO 12:9)."
   },
   {
    "id": "2",

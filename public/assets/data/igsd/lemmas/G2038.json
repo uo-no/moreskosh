@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2038",
  "strong": "G2038",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to work / labor",
    "label_es": "trabajar / laborar",
    "label_sv": "att arbeta / slita",
-   "def": "働く。仕事・労働に従事し、働く。ἐργάζεσθαι ταῖς χερσίν、νυκτὸς καὶ ἡμέρας ἐργαζόμενοι、εἰ τις οὐ θέλει ἐργάζεσθαι、ὁ ἐργαζόμενος（働く者）など。",
-   "def_en": "To engage in work and labor: ἐργάζεσθαι ταῖς χερσίν, νυκτὸς καὶ ἡμέρας ἐργαζόμενοι, εἰ τις οὐ θέλει ἐργάζεσθαι, ὁ ἐργαζόμενος (the one who works), etc.",
-   "def_es": "Dedicarse al trabajo y al esfuerzo: ἐργάζεσθαι ταῖς χερσίν, νυκτὸς καὶ ἡμέρας ἐργαζόμενοι, εἰ τις οὐ θέλει ἐργάζεσθαι, ὁ ἐργαζόμενος (el que trabaja), etc.",
-   "def_sv": "Ägna sig åt arbete och strävan: ἐργάζεσθαι ταῖς χερσίν, νυκτὸς καὶ ἡμέρας ἐργαζόμενοι, εἰ τις οὐ θέλει ἐργάζεσθαι, ὁ ἐργαζόμενος (den som arbetar) osv."
+   "def": "働く。仕事・労働に従事し、働く。ἐργάζεσθαι ταῖς χερσίν、νυκτὸς καὶ ἡμέρας ἐργαζόμενοι、εἰ τις οὐ θέλει ἐργάζεσθαι、ὁ ἐργαζόμενος（働く者）など。海で働く人々のように、船乗りとして海を仕事場にして生計を立てる場合も含む（黙示録18:17）。",
+   "def_en": "To engage in work and labor: ἐργάζεσθαι ταῖς χερσίν, νυκτὸς καὶ ἡμέρας ἐργαζόμενοι, εἰ τις οὐ θέλει ἐργάζεσθαι, ὁ ἐργαζόμενος (the one who works), etc. Includes those who work at sea and make their living as seafarers (REV 18:17).",
+   "def_es": "Dedicarse al trabajo y al esfuerzo: ἐργάζεσθαι ταῖς χερσίν, νυκτὸς καὶ ἡμέρας ἐργαζόμενοι, εἰ τις οὐ θέλει ἐργάζεσθαι, ὁ ἐργαζόμενος (el que trabaja), etc. Incluye a quienes trabajan en el mar y se ganan la vida como marineros (REV 18:17).",
+   "def_sv": "Ägna sig åt arbete och strävan: ἐργάζεσθαι ταῖς χερσίν, νυκτὸς καὶ ἡμέρας ἐργαζόμενοι, εἰ τις οὐ θέλει ἐργάζεσθαι, ὁ ἐργαζόμενος (den som arbetar) osv. Inbegriper dem som arbetar till sjöss och försörjer sig som sjömän (REV 18:17)."
   },
   {
    "id": "2",

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4061",
  "strong": "G4061",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -14,7 +14,8 @@
    "def": "割礼。ユダヤ人男子が受ける割礼という儀式・しるし、またそれを受けている（受けていない）という身分。",
    "def_en": "The ritual and sign of circumcision that Jewish males undergo, and the status of being (or not being) circumcised.",
    "def_es": "El rito y la señal de la circuncisión que reciben los varones judíos, y la condición de estar (o no estar) circuncidado.",
-   "def_sv": "Den rit och det tecken som omskärelsen utgör för judiska män, och tillståndet att vara (eller inte vara) omskuren."
+   "def_sv": "Den rit och det tecken som omskärelsen utgör för judiska män, och tillståndet att vara (eller inte vara) omskuren.",
+   "note": "ローマ2:27、3:1、Ⅰコリント7:19、ガラテヤ6:15など割礼の価値を論じる箇所では、割礼そのものを指すか、割礼の者・心の割礼と対比して読むかで、論証の読みが分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",
@@ -22,10 +23,10 @@
    "label_en": "the circumcised (people who were circumcised)",
    "label_es": "los circuncidados (personas que fueron circuncidadas)",
    "label_sv": "de omskurna (människor som omskurits)",
-   "def": "割礼の者。οἱ ἐκ περιτομῆς の形などで、割礼を受けた人々、すなわちユダヤ人（ユダヤ人信者）の側を指す。",
-   "def_en": "In forms such as οἱ ἐκ περιτομῆς, refers to the circumcised, that is, the Jewish (Jewish-believer) side.",
-   "def_es": "En formas como οἱ ἐκ περιτομῆς, se refiere a los circuncidados, es decir, al lado judío (de los creyentes judíos).",
-   "def_sv": "I former som οἱ ἐκ περιτομῆς syftar det på de omskurna, dvs. den judiska (judiskt troende) sidan."
+   "def": "割礼の者。οἱ ἐκ περιτομῆς の形などで、割礼を受けた人々、すなわちユダヤ人（ユダヤ人信者）の側を指す。「割礼の福音」のように、宣教の対象・担当領域を表示する定型も含む（ガラテヤ2:7〜9）。",
+   "def_en": "In forms such as οἱ ἐκ περιτομῆς, refers to the circumcised, that is, the Jewish (Jewish-believer) side. Includes the fixed usage marking the sphere or assignment of mission, as in 'the gospel of the circumcision' (GAL 2:7-9).",
+   "def_es": "En formas como οἱ ἐκ περιτομῆς, se refiere a los circuncidados, es decir, al lado judío (de los creyentes judíos). Incluye el uso fijo que marca el ámbito o encargo de la misión, como en «el evangelio de la circuncisión» (GAL 2:7-9).",
+   "def_sv": "I former som οἱ ἐκ περιτομῆς syftar det på de omskurna, dvs. den judiska (judiskt troende) sidan. Inbegriper det fasta bruket som markerar missionsfältet eller uppdraget, som i »omskärelsens evangelium» (GAL 2:7-9)."
   },
   {
    "id": "3",
@@ -33,10 +34,10 @@
    "label_en": "circumcision of the heart / circumcision in Christ",
    "label_es": "circuncisión del corazón / circuncisión en Cristo",
    "label_sv": "hjärtats omskärelse / omskärelse i Kristus",
-   "def": "心の割礼。肉の割礼に対して、心・霊において受ける割礼、またキリストにあって与えられる割礼。",
-   "def_en": "Against circumcision of the flesh, a circumcision received in the heart and spirit, and circumcision given in Christ.",
-   "def_es": "Frente a la circuncisión de la carne, una circuncisión recibida en el corazón y en el espíritu, y la circuncisión dada en Cristo.",
-   "def_sv": "I motsats till köttets omskärelse, en omskärelse som tas emot i hjärtat och anden, och den omskärelse som ges i Kristus."
+   "def": "心の割礼。肉の割礼に対して、心・霊において受ける割礼、またキリストにあって与えられる割礼。信者全体を「私たちが割礼の者だ」と同定する呼称的用法も含む（ピリピ3:3）。",
+   "def_en": "Against circumcision of the flesh, a circumcision received in the heart and spirit, and circumcision given in Christ. Includes the designation by which believers as a whole identify themselves as 'the circumcision' (PHP 3:3).",
+   "def_es": "Frente a la circuncisión de la carne, una circuncisión recibida en el corazón y en el espíritu, y la circuncisión dada en Cristo. Incluye la designación con la que los creyentes en conjunto se identifican como «la circuncisión» (PHP 3:3).",
+   "def_sv": "I motsats till köttets omskärelse, en omskärelse som tas emot i hjärtat och anden, och den omskärelse som ges i Kristus. Inbegriper beteckningen varmed de troende som helhet identifierar sig som »omskärelsen» (PHP 3:3)."
   }
  ],
  "idioms": [],
@@ -69,7 +70,8 @@
   "n45004012003": "2",
   "n51002011005": "3",
   "n51002011016": "3",
-  "n51003011007": "1"
+  "n51003011007": "1",
+  "n50003003005": "3"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -101,7 +103,8 @@
   "n45004012003": "cite:1",
   "n51002011005": "cite:2",
   "n51002011016": "cite:2",
-  "n51003011007": "cite:1"
+  "n51003011007": "cite:1",
+  "n50003003005": "manual"
  },
  "multi_assignments": {
   "n45003001012": {
@@ -131,19 +134,6 @@
    "by": "multi"
   },
   "n45002027015": {
-   "senses": [
-    "1",
-    "2",
-    "3"
-   ],
-   "counts": {
-    "1": 11,
-    "2": 7,
-    "3": 4
-   },
-   "by": "multi"
-  },
-  "n50003003005": {
    "senses": [
     "1",
     "2",

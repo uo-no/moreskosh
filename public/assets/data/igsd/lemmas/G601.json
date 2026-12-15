@@ -3,7 +3,7 @@
  "lemmaId": "grc:G601",
  "strong": "G601",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,11 @@
    "label_en": "to reveal / disclose",
    "label_es": "revelar / descubrir",
    "label_sv": "att uppenbara / avslöja",
-   "def": "啓示する。神・子が隠されていた事柄を人に示す、知らせる。",
-   "def_en": "God or the Son shows and makes known to people what was hidden.",
-   "def_es": "Dios o el Hijo muestra y da a conocer a las personas lo que estaba oculto.",
-   "def_sv": "Gud eller Sonen visar och gör känt för människor det som var dolt."
+   "def": "啓示する。神・子が隠されていた事柄を人に示す、知らせる。神の義や神の怒りそのものが現される用法も含む（ローマ1:17、18）。",
+   "def_en": "God or the Son shows and makes known to people what was hidden. Includes God's righteousness and God's wrath themselves being revealed (ROM 1:17, 18).",
+   "def_es": "Dios o el Hijo muestra y da a conocer a las personas lo que estaba oculto. Incluye que la justicia de Dios y la ira de Dios mismas son reveladas (ROM 1:17, 18).",
+   "def_sv": "Gud eller Sonen visar och gör känt för människor det som var dolt. Inbegriper att Guds rättfärdighet och Guds vrede själva uppenbaras (ROM 1:17, 18).",
+   "note": "ローマ1:17で現される「神の義」の意味内容は、神自身の義と読むか、神から与えられる義と読むか、両方を含むと読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",
@@ -54,7 +55,8 @@
   "n40011027032": "1",
   "n42010022034": "1",
   "n48001016001": "1",
-  "n50003015016": "1"
+  "n50003015016": "1",
+  "n45001017006": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -71,7 +73,8 @@
   "n40011027032": "cite:3",
   "n42010022034": "cite:3",
   "n48001016001": "cite:3",
-  "n50003015016": "cite:3"
+  "n50003015016": "cite:3",
+  "n45001017006": "manual"
  },
  "multi_assignments": {
   "n60005001018": {
@@ -150,17 +153,6 @@
     "1": 4,
     "2": 2,
     "3": 1
-   },
-   "by": "multi"
-  },
-  "n45001017006": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 8,
-    "2": 1
    },
    "by": "multi"
   },

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1208",
  "strong": "G1208",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "second (order)",
    "label_es": "segundo (orden)",
    "label_sv": "andra (ordning)",
-   "def": "第二の。順序や列挙の中で、一番目の次に来るもの。「第二の人」「第二の戒め」「第二の幕屋」「二番目の天使」など。",
-   "def_en": "What comes next after the first in an order or list: \"the second man\", \"the second commandment\", \"the second tent\", \"the second angel\", etc.",
-   "def_es": "Lo que viene después del primero en un orden o lista: «el segundo hombre», «el segundo mandamiento», «el segundo tabernáculo», «el segundo ángel», etc.",
-   "def_sv": "Det som kommer efter det första i en ordning eller uppräkning: ”den andre mannen”, ”det andra budet”, ”det andra tältet”, ”den andre ängeln” osv."
+   "def": "第二の。順序や列挙の中で、一番目の次に来るもの。「第二の人」「第二の戒め」「第二の幕屋」「二番目の天使」など。中性形で名詞化され、最初のものに代わって立てられる「第二のもの」、新しい秩序そのものを指す用法も含む（ヘブル10:9）。",
+   "def_en": "What comes next after the first in an order or list: \"the second man\", \"the second commandment\", \"the second tent\", \"the second angel\", etc. Includes the substantivized neuter “the second,” the new order itself set up in place of the first (HEB 10:9).",
+   "def_es": "Lo que viene después del primero en un orden o lista: «el segundo hombre», «el segundo mandamiento», «el segundo tabernáculo», «el segundo ángel», etc. Incluye el neutro sustantivado «lo segundo», el nuevo orden mismo establecido en lugar del primero (HEB 10:9).",
+   "def_sv": "Det som kommer efter det första i en ordning eller uppräkning: ”den andre mannen”, ”det andra budet”, ”det andra tältet”, ”den andre ängeln” osv. Inbegriper det substantiverade neutrum ”det andra”, den nya ordningen själv som upprättas i stället för den första (HEB 10:9)."
   },
   {
    "id": "2",
@@ -61,7 +61,8 @@
   "n43009024006": "2",
   "n44010015005": "2",
   "n44011009005": "2",
-  "n58009028013": "2"
+  "n58009028013": "2",
+  "n58010009015": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -85,7 +86,8 @@
   "n43009024006": "cite:4",
   "n44010015005": "cite:4",
   "n44011009005": "cite:4",
-  "n58009028013": "cite:4"
+  "n58009028013": "cite:4",
+  "n58010009015": "manual"
  },
  "multi_assignments": {
   "n43021016004": {
@@ -251,18 +253,6 @@
    "division": 4
   },
   "n58009007004": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "2": 4,
-    "1": 9
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n58010009015": {
    "senses": [
     "1",
     "2"

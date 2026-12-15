@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3874",
  "strong": "G3874",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "comfort / encouragement",
    "label_es": "consuelo / ánimo",
    "label_sv": "tröst / uppmuntran",
-   "def": "苦難の中の慰め、励まし、安らぎ、力づけ。",
-   "def_en": "Comfort, encouragement, relief, and strengthening in affliction.",
-   "def_es": "Consuelo, ánimo, alivio y fortalecimiento en la aflicción.",
-   "def_sv": "Tröst, uppmuntran, lindring och styrkande i nöd."
+   "def": "苦難の中の慰め、励まし、安らぎ、力づけ。ルカ2:25で「イスラエルの慰め」として待ち望まれる救いの到来は語義4。",
+   "def_en": "Comfort, encouragement, relief, and strengthening in affliction. The coming of salvation awaited as \"the consolation of Israel\" in Luke 2:25 is sense 4.",
+   "def_es": "Consuelo, ánimo, alivio y fortalecimiento en la aflicción. La llegada de la salvación esperada como «el consuelo de Israel» en Lucas 2:25 es el sentido 4.",
+   "def_sv": "Tröst, uppmuntran, lindring och styrkande i nöd. Frälsningens ankomst, väntad som ”Israels tröst” i Lukas 2:25, är betydelse 4."
   },
   {
    "id": "2",
@@ -22,10 +22,10 @@
    "label_en": "exhortation",
    "label_es": "exhortación",
    "label_sv": "förmaning",
-   "def": "語りかける勧め、勧告の言葉、説教。",
-   "def_en": "A word of exhortation, an address of encouragement, a sermon.",
-   "def_es": "Una palabra de exhortación, una alocución de ánimo, un sermón.",
-   "def_sv": "Ett förmanande ord, ett uppmuntrande tal, en predikan."
+   "def": "語りかける勧め、勧告の言葉、説教。「慰めの子」というバルナバの名の説明のように、人名の意味を説明する呼称的用法も含む（使徒の働き4:36）。",
+   "def_en": "A word of exhortation, an address of encouragement, a sermon. Includes the explanation of a personal name, Barnabas as \"son of encouragement\" (ACT 4:36).",
+   "def_es": "Una palabra de exhortación, una alocución de ánimo, un sermón. Incluye la explicación de un nombre personal, Bernabé como «hijo de consolación» (ACT 4:36).",
+   "def_sv": "Ett förmanande ord, ett uppmuntrande tal, en predikan. Inbegriper förklaringen av ett personnamn, Barnabas som ”tröstens son” (ACT 4:36)."
   },
   {
    "id": "3",
@@ -37,11 +37,23 @@
    "def_en": "A strong request, an earnest plea.",
    "def_es": "Una petición fuerte, un ruego ardiente.",
    "def_sv": "En enträgen begäran, en ivrig bön."
+  },
+  {
+   "id": "4",
+   "label": "イスラエルの慰め",
+   "label_en": "the consolation of Israel",
+   "label_es": "el consuelo de Israel",
+   "label_sv": "Israels tröst",
+   "def": "イスラエルの慰め。シメオンが待ち望んだ、イスラエルへの救いの到来（ルカ2:25）。苦難の中の慰め・励ましという人の状態（語義1）とは分ける。",
+   "def_en": "\"The consolation of Israel\": the coming of salvation to Israel that Simeon was waiting for (LUK 2:25). Distinct from comfort and encouragement in affliction as a human state (sense 1).",
+   "def_es": "«El consuelo de Israel»: la llegada de la salvación a Israel que Simeón esperaba (Lc 2:25). Se distingue del consuelo y el ánimo en la aflicción como estado humano (sentido 1).",
+   "def_sv": "”Israels tröst”: frälsningens ankomst till Israel, som Symeon väntade på (Luk 2:25). Skiljs från tröst och uppmuntran i nöd som ett mänskligt tillstånd (betydelse 1).",
+   "note": ""
   }
  ],
  "idioms": [],
  "assignments": {
-  "n42002025018": "1",
+  "n42002025018": "4",
   "n42006024009": "1",
   "n53002016018": "1",
   "n45015005008": "1",

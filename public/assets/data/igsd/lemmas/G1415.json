@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1415",
  "strong": "G1415",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "powerful / influential",
    "label_es": "poderoso / influyente",
    "label_sv": "mäktig / inflytelserik",
-   "def": "力・能力・影響力のある者、また力ある手段。",
-   "def_en": "A person with strength, ability, or influence; also a powerful means.",
-   "def_es": "Persona con fuerza, capacidad o influencia; también un medio poderoso.",
-   "def_sv": "Människa med kraft, förmåga eller inflytande; också ett kraftfullt medel."
+   "def": "力・能力・影響力のある者、また力ある手段。定冠詞付きで神を「力ある方」と呼ぶ呼称的用法も含む（ルカ1:49）。",
+   "def_en": "A person with strength, ability, or influence; also a powerful means. Includes the designation of God, with the article, as 'the Mighty One' (LUK 1:49).",
+   "def_es": "Persona con fuerza, capacidad o influencia; también un medio poderoso. Incluye la designación de Dios, con artículo, como «el Poderoso» (LUK 1:49).",
+   "def_sv": "Människa med kraft, förmåga eller inflytande; också ett kraftfullt medel. Inbegriper beteckningen på Gud, med artikel, som »den Mäktige» (LUK 1:49)."
   },
   {
    "id": "2",

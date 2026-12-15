@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5561",
  "strong": "G5561",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "field / countryside",
    "label_es": "campo / zona rural",
    "label_sv": "åker / landsbygd",
-   "def": "畑。町の外の土地、畑、郊外・田舎。",
-   "def_en": "Land outside a town, a field, the outskirts and countryside.",
-   "def_es": "Tierra fuera de una ciudad, un campo, las afueras y el campo.",
-   "def_sv": "Mark utanför en stad, en åker, utkanterna och landsbygden."
+   "def": "畑。町の外の土地、畑、郊外・田舎。白く色づいた畑が、刈り入れを待つ人々を指す比喩も含む（ヨハネ4:35）。",
+   "def_en": "Land outside a town, a field, the outskirts and countryside. Includes fields white for harvest as a metaphor for people awaiting the harvest (JHN 4:35).",
+   "def_es": "Tierra fuera de una ciudad, un campo, las afueras y el campo. Incluye los campos blancos para la siega como metáfora de personas que esperan la cosecha (JHN 4:35).",
+   "def_sv": "Mark utanför en stad, en åker, utkanterna och landsbygden. Inbegriper fälten som vitnat till skörd som bild för människor som väntar på skörden (JHN 4:35)."
   },
   {
    "id": "3",

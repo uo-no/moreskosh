@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4893",
  "strong": "G4893",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "conscience",
    "label_es": "conciencia",
    "label_sv": "samvete",
-   "def": "良心。行いの善悪を内側から判断し、証言し、とがめる内なる働き。",
-   "def_en": "The inner function that judges the rightness of one's acts from within, bears witness, and accuses.",
-   "def_es": "La función interior que juzga desde dentro la rectitud de los propios actos, da testimonio y acusa.",
-   "def_sv": "Den inre funktion som inifrån bedömer det rätta i ens handlingar, vittnar och anklagar."
+   "def": "良心。行いの善悪を内側から判断し、証言し、とがめる内なる働き。偶像の肉をめぐって弱い良心が汚れ、傷つけられるように、他者の行動によって良心が傷む用法も含む（Ⅰコリント8:7、8:10、8:12）。",
+   "def_en": "The inner function that judges the rightness of one's acts from within, bears witness, and accuses. Includes a weak conscience being defiled and wounded by another's conduct, as over food offered to idols (1CO 8:7, 1CO 8:10, 1CO 8:12).",
+   "def_es": "La función interior que juzga desde dentro la rectitud de los propios actos, da testimonio y acusa. Incluye que una conciencia débil sea contaminada y herida por la conducta de otro, como en el caso de lo sacrificado a los ídolos (1CO 8:7, 1CO 8:10, 1CO 8:12).",
+   "def_sv": "Den inre funktion som inifrån bedömer det rätta i ens handlingar, vittnar och anklagar. Inbegriper att ett svagt samvete orenas och såras av en annans handlande, som i fråga om avgudaoffer (1CO 8:7, 1CO 8:10, 1CO 8:12)."
   },
   {
    "id": "2",

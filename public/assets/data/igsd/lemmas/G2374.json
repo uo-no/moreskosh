@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2374",
  "strong": "G2374",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,11 @@
    "label_en": "door / gate / entrance",
    "label_es": "puerta / entrada",
    "label_sv": "dörr / port / ingång",
-   "def": "戸。家・部屋・牢・墓・神殿などの戸や出入り口。ἡ θύρα κέκλεισται、κρούειν τὴν θύραν、λίθον τῇ θύρᾳ τοῦ μνημείου、αἱ θύραι τῆς φυλακῆς など。",
-   "def_en": "The doorway or door of a house, room, prison, tomb, temple, and so on: ἡ θύρα κέκλεισται, κρούειν τὴν θύραν, λίθον τῇ θύρᾳ τοῦ μνημείου, αἱ θύραι τῆς φυλακῆς, etc.",
-   "def_es": "La puerta o entrada de una casa, aposento, cárcel, sepulcro, templo, etc.: ἡ θύρα κέκλεισται, κρούειν τὴν θύραν, λίθον τῇ θύρᾳ τοῦ μνημείου, αἱ θύραι τῆς φυλακῆς, etc.",
-   "def_sv": "Dörren eller ingången till ett hus, ett rum, ett fängelse, en grav, ett tempel osv.: ἡ θύρα κέκλεισται, κρούειν τὴν θύραν, λίθον τῇ θύρᾳ τοῦ μνημείου, αἱ θύραι τῆς φυλακῆς osv."
+   "def": "戸。家・部屋・牢・墓・神殿などの戸や出入り口。ἡ θύρα κέκλεισται、κρούειν τὴν θύραν、λίθον τῇ θύρᾳ τοῦ μνημείου、αἱ θύραι τῆς φυλακῆς など。キリストが戸口に立ってたたくように、訪れを戸口の比喩で述べる場合も含む（黙示録3:20）。",
+   "def_en": "The doorway or door of a house, room, prison, tomb, temple, and so on: ἡ θύρα κέκλεισται, κρούειν τὴν θύραν, λίθον τῇ θύρᾳ τοῦ μνημείου, αἱ θύραι τῆς φυλακῆς, etc. Includes the figure of a visit in which Christ stands at the door and knocks (REV 3:20).",
+   "def_es": "La puerta o entrada de una casa, aposento, cárcel, sepulcro, templo, etc.: ἡ θύρα κέκλεισται, κρούειν τὴν θύραν, λίθον τῇ θύρᾳ τοῦ μνημείου, αἱ θύραι τῆς φυλακῆς, etc. Incluye la figura de una visita en la que Cristo está a la puerta y llama (REV 3:20).",
+   "def_sv": "Dörren eller ingången till ett hus, ett rum, ett fängelse, en grav, ett tempel osv.: ἡ θύρα κέκλεισται, κρούειν τὴν θύραν, λίθον τῇ θύρᾳ τοῦ μνημείου, αἱ θύραι τῆς φυλακῆς osv. Inbegriper bilden av ett besök där Kristus står vid dörren och bultar (REV 3:20).",
+   "note": "黙示録3:20でたたかれる戸が何を指すかは、個人の心の戸と読むか、教会への呼びかけの比喩と読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",
@@ -81,7 +82,8 @@
   "n41002002011": "1",
   "n41001033009": "1",
   "n41011004008": "1",
-  "n41016003012": "1"
+  "n41016003012": "1",
+  "n66003020005": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -114,7 +116,8 @@
   "n41002002011": "cite:1",
   "n41001033009": "cite:1",
   "n41011004008": "multi",
-  "n41016003012": "multi"
+  "n41016003012": "multi",
+  "n66003020005": "manual"
  },
  "multi_assignments": {
   "n47002012012": {
@@ -137,17 +140,6 @@
    "counts": {
     "1": 12,
     "2": 1,
-    "4": 1
-   },
-   "by": "multi"
-  },
-  "n66003020005": {
-   "senses": [
-    "1",
-    "4"
-   ],
-   "counts": {
-    "1": 1,
     "4": 1
    },
    "by": "multi"

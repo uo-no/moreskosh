@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3618",
  "strong": "G3618",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "to build up / edify (people / community)",
    "label_es": "edificar / fortalecer (personas / comunidad)",
    "label_sv": "att bygga upp / uppbygga (människor / församling)",
-   "def": "（人・共同体を）築き上げる。人や共同体の信仰・成長を促し、強める。ἡ ἀγάπη οἰκοδομεῖ、ἑαυτὸν／ἐκκλησίαν οἰκοδομεῖ、οἰκοδομεῖτε εἷς τὸν ἕνα など。",
-   "def_en": "To support and strengthen the faith and growth of a person or community: ἡ ἀγάπη οἰκοδομεῖ, ἑαυτὸν／ἐκκλησίαν οἰκοδομεῖ, οἰκοδομεῖτε εἷς τὸν ἕνα, etc.",
-   "def_es": "Apoyar y fortalecer la fe y el crecimiento de una persona o comunidad: ἡ ἀγάπη οἰκοδομεῖ, ἑαυτὸν／ἐκκλησίαν οἰκοδομεῖ, οἰκοδομεῖτε εἷς τὸν ἕνα, etc.",
-   "def_sv": "Stödja och stärka en människas eller en gemenskaps tro och växt: ἡ ἀγάπη οἰκοδομεῖ, ἑαυτὸν／ἐκκλησίαν οἰκοδομεῖ, οἰκοδομεῖτε εἷς τὸν ἕνα osv."
+   "def": "（人・共同体を）築き上げる。人や共同体の信仰・成長を促し、強める。ἡ ἀγάπη οἰκοδομεῖ、ἑαυτὸν／ἐκκλησίαν οἰκοδομεῖ、οἰκοδομεῖτε εἷς τὸν ἕνα など。偶像の物を食べるよう促されるように、望ましくない方向へ「築き上げられる」場合も含む（Ⅰコリント8:10）。",
+   "def_en": "To support and strengthen the faith and growth of a person or community: ἡ ἀγάπη οἰκοδομεῖ, ἑαυτὸν／ἐκκλησίαν οἰκοδομεῖ, οἰκοδομεῖτε εἷς τὸν ἕνα, etc. Includes being \"built up\" in an undesirable direction, such as being emboldened to eat food offered to idols (1CO 8:10).",
+   "def_es": "Apoyar y fortalecer la fe y el crecimiento de una persona o comunidad: ἡ ἀγάπη οἰκοδομεῖ, ἑαυτὸν／ἐκκλησίαν οἰκοδομεῖ, οἰκοδομεῖτε εἷς τὸν ἕνα, etc. Incluye ser «edificado» en una dirección indeseable, como ser animado a comer lo sacrificado a los ídolos (1CO 8:10).",
+   "def_sv": "Stödja och stärka en människas eller en gemenskaps tro och växt: ἡ ἀγάπη οἰκοδομεῖ, ἑαυτὸν／ἐκκλησίαν οἰκοδομεῖ, οἰκοδομεῖτε εἷς τὸν ἕνα osv. Inbegriper att ”uppbyggas” i en oönskad riktning, såsom att uppmuntras att äta avgudaoffer (1CO 8:10)."
   },
   {
    "id": "3",

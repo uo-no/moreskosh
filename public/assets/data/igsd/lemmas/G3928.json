@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3928",
  "strong": "G3928",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -25,7 +25,8 @@
    "def": "場所を通り過ぎる、通り抜ける。",
    "def_en": "To pass by or go through a place.",
    "def_es": "Pasar junto a un lugar o atravesarlo.",
-   "def_sv": "Gå förbi eller genom en plats."
+   "def_sv": "Gå förbi eller genom en plats.",
+   "note": "マルコ6:48「そばを通り過ぎようとされた」に、神がそばを通り過ぎる顕現の定型を読み込むか、単なる移動の描写と読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "3",

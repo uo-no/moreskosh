@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3784",
  "strong": "G3784",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to owe / be in debt",
    "label_es": "deber / estar en deuda",
    "label_sv": "att vara skyldig / stå i skuld",
-   "def": "借りがある。金銭や物を借りている、返す義務がある。",
-   "def_en": "To have borrowed money or goods; to be under obligation to repay.",
-   "def_es": "Haber tomado prestado dinero o bienes; estar obligado a devolver.",
-   "def_sv": "Ha lånat pengar eller varor; vara skyldig att betala tillbaka."
+   "def": "借りがある。金銭や物を借りている、返す義務がある。罪を負債として語る用法（ルカ11:4）や、愛し合うことだけが残る継続する借り（ローマ13:8）も含む。",
+   "def_en": "To have borrowed money or goods; to be under obligation to repay. Includes speaking of sins as debts (LUK 11:4) and the continuing debt of loving one another (ROM 13:8).",
+   "def_es": "Haber tomado prestado dinero o bienes; estar obligado a devolver. Incluye hablar de los pecados como deudas (LUK 11:4) y la deuda permanente de amarse unos a otros (ROM 13:8).",
+   "def_sv": "Ha lånat pengar eller varor; vara skyldig att betala tillbaka. Inbegriper att tala om synder som skulder (LUK 11:4) och den bestående skulden att älska varandra (ROM 13:8)."
   },
   {
    "id": "2",

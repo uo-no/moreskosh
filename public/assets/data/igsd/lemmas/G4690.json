@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4690",
  "strong": "G4690",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "seed (of a plant)",
    "label_es": "semilla (de una planta)",
    "label_sv": "frö (av en växt)",
-   "def": "蒔かれる種・穀粒。譬えや比喩で用いられる場合も、種として述べられている用例。",
-   "def_en": "A seed or grain that is sown. Also includes uses in parables and figures where it is spoken of as a seed.",
-   "def_es": "Una semilla o grano que se siembra. También incluye usos en parábolas y figuras donde se habla como de una semilla.",
-   "def_sv": "Ett frö eller sädeskorn som sås. Inbegriper också bruk i liknelser och bilder där det omtalas som ett frö."
+   "def": "蒔かれる種・穀粒。譬えや比喩で用いられる場合も、種として述べられている用例。人が子をもうけるための身体的な種を指す場合も含む（ヘブル11:11）。",
+   "def_en": "A seed or grain that is sown. Also includes uses in parables and figures where it is spoken of as a seed. Includes the bodily seed by which a person begets a child (HEB 11:11).",
+   "def_es": "Una semilla o grano que se siembra. También incluye usos en parábolas y figuras donde se habla como de una semilla. Incluye la simiente corporal por la que una persona engendra un hijo (HEB 11:11).",
+   "def_sv": "Ett frö eller sädeskorn som sås. Inbegriper också bruk i liknelser och bilder där det omtalas som ett frö. Inbegriper den kroppsliga säd genom vilken en människa avlar ett barn (HEB 11:11)."
   },
   {
    "id": "2",
@@ -44,10 +44,10 @@
    "label_en": "offspring who share in the promise",
    "label_es": "descendencia que participa de la promesa",
    "label_sv": "avkomma som har del i löftet",
-   "def": "約束にあずかる子孫。アブラハムへの約束との関わりで語られる「子孫」。ローマ人への手紙・ガラテヤ人への手紙で、約束の受け手として述べられる。",
-   "def_en": "\"Offspring\" spoken of in relation to the promise to Abraham. In Romans and Galatians, stated as the recipients of the promise.",
-   "def_es": "«Descendencia» de la que se habla en relación con la promesa a Abraham. En Romanos y Gálatas, se dice de los receptores de la promesa.",
-   "def_sv": "”Avkomma” som omtalas i samband med löftet till Abraham. I Romarbrevet och Galaterbrevet sagt om löftets mottagare."
+   "def": "約束にあずかる子孫。アブラハムへの約束との関わりで語られる「子孫」。ローマ人への手紙・ガラテヤ人への手紙で、約束の受け手として述べられる。ただし、単数の子孫としてキリスト自身を指すガラテヤ3:16・3:19は語義6。",
+   "def_en": "\"Offspring\" spoken of in relation to the promise to Abraham. In Romans and Galatians, stated as the recipients of the promise. Galatians 3:16 and 3:19, where the singular seed is Christ himself, are sense 6.",
+   "def_es": "«Descendencia» de la que se habla en relación con la promesa a Abraham. En Romanos y Gálatas, se dice de los receptores de la promesa. Gálatas 3:16 y 3:19, donde la descendencia singular es Cristo mismo, son el sentido 6.",
+   "def_sv": "”Avkomma” som omtalas i samband med löftet till Abraham. I Romarbrevet och Galaterbrevet sagt om löftets mottagare. Galaterbrevet 3:16 och 3:19, där den ende avkomman är Kristus själv, är betydelse 6."
   },
   {
    "id": "5",
@@ -59,6 +59,18 @@
    "def_en": "The source of God's life, given to the one born of God and remaining in them. In 1JN 3:9, stated as the reason a child of God does not keep on sinning.",
    "def_es": "La fuente de la vida de Dios, dada al nacido de Dios y que permanece en él. En 1JN 3:9, se declara como la razón de que un hijo de Dios no siga pecando.",
    "def_sv": "Källan till Guds liv, given åt den som är född av Gud och som förblir i honom. I 1JO 3:9 anges det som skälet till att ett Guds barn inte fortsätter att synda."
+  },
+  {
+   "id": "6",
+   "label": "「子孫」（キリスト自身）",
+   "label_en": "\"the seed\" (Christ himself)",
+   "label_es": "«la descendencia» (Cristo mismo)",
+   "label_sv": "”avkomman” (Kristus själv)",
+   "def": "子孫。アブラハムに約束された単数の子孫として、キリスト自身を指す用法（ガラテヤ3:16、3:19「約束された子孫が来るまで」）。血統上の子孫の集団（語義2）や、約束にあずかる子孫（語義4）とは分ける。",
+   "def_en": "\"The seed\": Christ himself as the singular descendant promised to Abraham (GAL 3:16; 3:19, \"until the offspring should come to whom the promise had been made\"). Distinct from descendants by descent as a group (sense 2) and from the offspring who share in the promise (sense 4).",
+   "def_es": "«La descendencia»: Cristo mismo como el descendiente singular prometido a Abraham (Gá 3:16; 3:19, «hasta que viniera la descendencia a quien fue hecha la promesa»). Se distingue de la descendencia por linaje como grupo (sentido 2) y de la descendencia que participa de la promesa (sentido 4).",
+   "def_sv": "”Avkomman”: Kristus själv som den ende efterkommande som lovades Abraham (Gal 3:16; 3:19, ”tills avkomman kom, åt vilken löftet hade getts”). Skiljs från efterkommande genom börd som grupp (betydelse 2) och från den avkomma som har del i löftet (betydelse 4).",
+   "note": ""
   }
  ],
  "idioms": [],
@@ -71,7 +83,11 @@
   "n40013038010": "1",
   "n58011011008": "1",
   "n45009029011": "2",
-  "n46015038012": "1"
+  "n46015038012": "1",
+  "n48003016009": "6",
+  "n48003016015": "6",
+  "n48003016025": "6",
+  "n48003019013": "6"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -83,7 +99,11 @@
   "n40013038010": "cite:1",
   "n58011011008": "cite:1",
   "n45009029011": "cite:1",
-  "n46015038012": "ln-sense"
+  "n46015038012": "ln-sense",
+  "n48003016009": "manual",
+  "n48003016015": "manual",
+  "n48003016025": "manual",
+  "n48003019013": "manual"
  },
  "multi_assignments": {
   "n45009007013": {
@@ -120,39 +140,6 @@
    "by": "multi"
   },
   "n55002008008": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 1,
-    "2": 1
-   },
-   "by": "multi"
-  },
-  "n48003016025": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 1,
-    "2": 1
-   },
-   "by": "multi"
-  },
-  "n48003016009": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 1,
-    "2": 1
-   },
-   "by": "multi"
-  },
-  "n48003016015": {
    "senses": [
     "1",
     "2"
@@ -382,20 +369,6 @@
    "division": 16
   },
   "n45001003008": {
-   "senses": [
-    "3",
-    "4",
-    "2"
-   ],
-   "counts": {
-    "3": 6,
-    "4": 6,
-    "2": 4
-   },
-   "by": "multi-div",
-   "division": 16
-  },
-  "n48003019013": {
    "senses": [
     "3",
     "4",

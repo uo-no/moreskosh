@@ -3,7 +3,7 @@
  "lemmaId": "grc:G770",
  "strong": "G770",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "to be weak / be feeble",
    "label_es": "ser débil / estar flaco",
    "label_sv": "att vara svag / vara kraftlös",
-   "def": "力・信仰・良心などが弱い、または弱さを負っている。",
-   "def_en": "To lack strength, faith, or conscience; to bear weakness.",
-   "def_es": "Carecer de fuerza, de fe o de conciencia firme; cargar con debilidad.",
-   "def_sv": "Sakna kraft, tro eller fast samvete; bära svaghet."
+   "def": "力・信仰・良心などが弱い、または弱さを負っている。律法が肉によって弱くなったという律法の無力（ローマ8:3）や、助けの対象としての弱い人々（使徒の働き20:35）も含む。",
+   "def_en": "To lack strength, faith, or conscience; to bear weakness. Includes the law's powerlessness, weakened by the flesh (ROM 8:3), and weak people as those to be helped (ACT 20:35).",
+   "def_es": "Carecer de fuerza, de fe o de conciencia firme; cargar con debilidad. Incluye la impotencia de la ley, debilitada por la carne (ROM 8:3), y las personas débiles como destinatarias de ayuda (ACT 20:35).",
+   "def_sv": "Sakna kraft, tro eller fast samvete; bära svaghet. Inbegriper lagens maktlöshet, försvagad genom köttet (ROM 8:3), och svaga människor som dem man ska hjälpa (ACT 20:35)."
   }
  ],
  "idioms": [],

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1166",
  "strong": "G1166",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to show / point out",
    "label_es": "mostrar / señalar",
    "label_sv": "att visa / peka ut",
-   "def": "目に見える物・場所・体の部分などを見せる、指し示す。",
-   "def_en": "To show a visible object, a place, a part of the body, and the like; to point out.",
-   "def_es": "Mostrar un objeto visible, un lugar, una parte del cuerpo y semejantes; señalar.",
-   "def_sv": "Visa ett synligt föremål, en plats, en kroppsdel och liknande; peka ut."
+   "def": "目に見える物・場所・体の部分などを見せる、指し示す。清めの認定を受けるため、律法の手続きとして祭司に身を見せる提示も含む（マタイ8:4、マルコ1:44、ルカ5:14）。デナリ銀貨を見せること（ルカ20:24）や、部屋を案内して見せること（マルコ14:15、ルカ22:12）も含む。",
+   "def_en": "To show a visible object, a place, a part of the body, and the like; to point out. Includes presenting oneself to the priest as the legal procedure for being declared clean (MAT 8:4, MRK 1:44, LUK 5:14). Includes showing a denarius (LUK 20:24) and showing someone a room (MRK 14:15, LUK 22:12).",
+   "def_es": "Mostrar un objeto visible, un lugar, una parte del cuerpo y semejantes; señalar. Incluye presentarse al sacerdote como procedimiento legal para ser declarado limpio (MAT 8:4, MRK 1:44, LUK 5:14). Incluye mostrar un denario (LUK 20:24) y mostrar a alguien una habitación (MRK 14:15, LUK 22:12).",
+   "def_sv": "Visa ett synligt föremål, en plats, en kroppsdel och liknande; peka ut. Inbegriper att visa sig för prästen som det lagliga förfarandet för att förklaras ren (MAT 8:4, MRK 1:44, LUK 5:14). Inbegriper att visa en denar (LUK 20:24) och att visa någon ett rum (MRK 14:15, LUK 22:12)."
   },
   {
    "id": "2",
@@ -49,7 +49,13 @@
   "n40016021006": "2",
   "n44010028019": "2",
   "n43005020017": "2",
-  "n43005020009": "2"
+  "n43005020009": "2",
+  "n40008004012": "1",
+  "n41001044011": "1",
+  "n42005014009": "1",
+  "n42020024001": "1",
+  "n41014015004": "1",
+  "n42022012003": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -61,75 +67,15 @@
   "n40016021006": "cite:1",
   "n44010028019": "cite:1",
   "n43005020017": "multi",
-  "n43005020009": "multi"
+  "n43005020009": "multi",
+  "n40008004012": "manual",
+  "n41001044011": "manual",
+  "n42005014009": "manual",
+  "n42020024001": "manual",
+  "n41014015004": "manual",
+  "n42022012003": "manual"
  },
  "multi_assignments": {
-  "n42020024001": {
-   "senses": [
-    "2",
-    "3"
-   ],
-   "counts": {
-    "2": 4,
-    "3": 3
-   },
-   "by": "multi"
-  },
-  "n42005014009": {
-   "senses": [
-    "2",
-    "3"
-   ],
-   "counts": {
-    "2": 4,
-    "3": 3
-   },
-   "by": "multi"
-  },
-  "n41014015004": {
-   "senses": [
-    "2",
-    "3"
-   ],
-   "counts": {
-    "2": 4,
-    "3": 3
-   },
-   "by": "multi"
-  },
-  "n42022012003": {
-   "senses": [
-    "2",
-    "3"
-   ],
-   "counts": {
-    "2": 4,
-    "3": 3
-   },
-   "by": "multi"
-  },
-  "n40008004012": {
-   "senses": [
-    "2",
-    "3"
-   ],
-   "counts": {
-    "2": 4,
-    "3": 3
-   },
-   "by": "multi"
-  },
-  "n41001044011": {
-   "senses": [
-    "2",
-    "3"
-   ],
-   "counts": {
-    "2": 4,
-    "3": 3
-   },
-   "by": "multi"
-  },
   "n66001001009": {
    "senses": [
     "2",

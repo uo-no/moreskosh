@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1242",
  "strong": "G1242",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "covenant",
    "label_es": "pacto",
    "label_sv": "förbund",
-   "def": "契約。神と人との間に結ばれた契約（アブラハム・シナイ・新しい契約など）、またその契約のしるし・箱。",
-   "def_en": "A covenant made between God and people (with Abraham, at Sinai, the new covenant, etc.), and the sign of that covenant or its ark.",
-   "def_es": "Un pacto hecho entre Dios y las personas (con Abraham, en el Sinaí, el nuevo pacto, etc.), y la señal de ese pacto o su arca.",
-   "def_sv": "Ett förbund mellan Gud och människor (med Abraham, vid Sinai, det nya förbundet osv.), och förbundets tecken eller ark."
+   "def": "契約。神と人との間に結ばれた契約（アブラハム・シナイ・新しい契約など）、またその契約のしるし・箱。神と人との契約だけでなく、人同士の契約・約束一般も含む（ガラテヤ3:15）。朗読される「古い契約」として、旧約聖書そのものを指す用法も含む（IIコリント3:14）。",
+   "def_en": "A covenant made between God and people (with Abraham, at Sinai, the new covenant, etc.), and the sign of that covenant or its ark. Includes a covenant or agreement between people in general, not only the covenant between God and humans (GAL 3:15). Includes referring to the Old Testament itself as 'the old covenant' that is read aloud (2CO 3:14).",
+   "def_es": "Un pacto hecho entre Dios y las personas (con Abraham, en el Sinaí, el nuevo pacto, etc.), y la señal de ese pacto o su arca. Incluye un pacto o acuerdo entre personas en general, no solo el pacto entre Dios y los seres humanos (GAL 3:15). Incluye referirse al Antiguo Testamento mismo como «el antiguo pacto» que se lee en voz alta (2CO 3:14).",
+   "def_sv": "Ett förbund mellan Gud och människor (med Abraham, vid Sinai, det nya förbundet osv.), och förbundets tecken eller ark. Inbegriper ett förbund eller avtal mellan människor i allmänhet, inte bara förbundet mellan Gud och människor (GAL 3:15). Inbegriper att syfta på Gamla testamentet självt som »det gamla förbundet» som läses högt (2CO 3:14)."
   },
   {
    "id": "2",
@@ -61,7 +61,8 @@
   "n58009015017": "1",
   "n58009017001": "2",
   "n58009016003": "2",
-  "n58009020006": "1"
+  "n58009020006": "1",
+  "n48003015008": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -96,19 +97,8 @@
   "n58009015017": "gloss",
   "n58009017001": "gloss",
   "n58009016003": "gloss",
-  "n58009020006": "gloss"
+  "n58009020006": "gloss",
+  "n48003015008": "manual"
  },
- "multi_assignments": {
-  "n48003015008": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "rule_sense": "1",
-   "rule_by": "gloss",
-   "division": 9,
-   "current": "2",
-   "by": "multi-conflict"
-  }
- }
+ "multi_assignments": {}
 }

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4624",
  "strong": "G4624",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to cause to stumble",
    "label_es": "hacer tropezar",
    "label_sv": "att få att falla",
-   "def": "つまずかせる。人を罪・不信へ導き、つまずきの原因となる。",
-   "def_en": "To lead a person into sin or unbelief; to be the cause of stumbling; to be a stumbling block.",
-   "def_es": "Llevar a una persona al pecado o a la incredulidad; ser causa de tropiezo; ser piedra de tropiezo.",
-   "def_sv": "Leda en människa in i synd eller otro; vara orsak till fall; vara en stötesten."
+   "def": "つまずかせる。人を罪・不信へ導き、つまずきの原因となる。宮の税をめぐって相手の反発を招かないようにする配慮のように、罪や不信ではなく相手を不快にさせることを指す用法も含む（マタイ17:27）。",
+   "def_en": "To lead a person into sin or unbelief; to be the cause of stumbling; to be a stumbling block. Includes giving offense that provokes others' reaction, rather than leading into sin or unbelief, as in the care not to offend over the temple tax (MAT 17:27).",
+   "def_es": "Llevar a una persona al pecado o a la incredulidad; ser causa de tropiezo; ser piedra de tropiezo. Incluye ofender provocando la reacción de otros, en vez de llevar al pecado o a la incredulidad, como en el cuidado de no ofender por el impuesto del templo (MAT 17:27).",
+   "def_sv": "Leda en människa in i synd eller otro; vara orsak till fall; vara en stötesten. Inbegriper att väcka anstöt som framkallar andras reaktion, snarare än att leda till synd eller otro, som i omsorgen att inte stöta sig över tempelskatten (MAT 17:27)."
   },
   {
    "id": "2",
@@ -40,9 +40,13 @@
   }
  ],
  "idioms": [],
- "assignments": {},
+ "assignments": {
+  "n40017027004": "1"
+ },
  "unresolved": [],
- "assignment_sources": {},
+ "assignment_sources": {
+  "n40017027004": "manual"
+ },
  "multi_assignments": {
   "n40005029008": {
    "senses": [
@@ -227,20 +231,6 @@
    "division": 4
   },
   "n42007023007": {
-   "senses": [
-    "1",
-    "2",
-    "3"
-   ],
-   "counts": {
-    "1": 13,
-    "3": 6,
-    "2": 11
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n40017027004": {
    "senses": [
     "1",
     "2",

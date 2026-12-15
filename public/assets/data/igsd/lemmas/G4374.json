@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4374",
  "strong": "G4374",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -35,10 +35,10 @@
    "label_en": "to offer (to God)",
    "label_es": "ofrecer (a Dios)",
    "label_sv": "att offra (åt Gud)",
-   "def": "献げる。供え物・いけにえ・祈り・自身を、神に献げる。レビ的な献げ物（δῶρα καὶ θυσίαι）に関する語で、ヘブライ書に集中する。",
-   "def_en": "To offer to God sacrifices, prayers, or oneself. A word for Levitical offerings (δῶρα καὶ θυσίαι), concentrated in Hebrews.",
-   "def_es": "Ofrecer a Dios sacrificios, oraciones o a uno mismo. Palabra para las ofrendas levíticas (δῶρα καὶ θυσίαι), concentrada en Hebreos.",
-   "def_sv": "Frambära offer, böner eller sig själv åt Gud. Ett ord för levitiska offergåvor (δῶρα καὶ θυσίαι), koncentrerat till Hebreerbrevet.",
+   "def": "献げる。供え物・いけにえ・祈り・自身を、神に献げる。レビ的な献げ物（δῶρα καὶ θυσίαι）に関する語で、ヘブライ書に集中する。供え物ではなく、神への奉仕（λατρεία）そのものを献げると思う定型的な用法も含む（ヨハネ16:2）。",
+   "def_en": "To offer to God sacrifices, prayers, or oneself. A word for Levitical offerings (δῶρα καὶ θυσίαι), concentrated in Hebrews. Includes the set phrase λατρείαν προσφέρειν, to offer service or worship itself to God (JHN 16:2).",
+   "def_es": "Ofrecer a Dios sacrificios, oraciones o a uno mismo. Palabra para las ofrendas levíticas (δῶρα καὶ θυσίαι), concentrada en Hebreos. Incluye la expresión fija λατρείαν προσφέρειν, ofrecer a Dios el servicio o culto mismo (JHN 16:2).",
+   "def_sv": "Frambära offer, böner eller sig själv åt Gud. Ett ord för levitiska offergåvor (δῶρα καὶ θυσίαι), koncentrerat till Hebreerbrevet. Inbegriper det fasta uttrycket λατρείαν προσφέρειν, att frambära själva tjänsten eller tillbedjan åt Gud (JHN 16:2).",
    "note": "マタ5:23-24、マタ8:4、マコ1:44、使7:42、ヨハ16:2、ヘブ5:1・3、ヘブ8:3、ヘブ9:14・25・28、ヘブ10:11-12、ヘブ11:4・17。"
   },
   {

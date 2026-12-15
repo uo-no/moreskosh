@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3162",
  "strong": "G3162",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,11 @@
    "label_en": "sword (weapon)",
    "label_es": "espada (arma)",
    "label_sv": "svärd (vapen)",
-   "def": "武器としての剣・短剣、剣による処刑・戦い。",
-   "def_en": "A sword or dagger as a weapon; execution or battle by the sword.",
-   "def_es": "Una espada o daga como arma; la ejecución o la batalla a espada.",
-   "def_sv": "Ett svärd eller en dolk som vapen; avrättning eller strid med svärd."
+   "def": "武器としての剣・短剣、剣による処刑・戦い。「剣を取る者は剣で滅びる」という、暴力の報いを表す定型句も含む（マタイ26:52）。",
+   "def_en": "A sword or dagger as a weapon; execution or battle by the sword. Includes the saying \"all who take the sword will perish by the sword,\" expressing the retribution of violence (MAT 26:52).",
+   "def_es": "Una espada o daga como arma; la ejecución o la batalla a espada. Incluye el dicho «todos los que tomen la espada, a espada perecerán», que expresa la retribución de la violencia (MAT 26:52).",
+   "def_sv": "Ett svärd eller en dolk som vapen; avrättning eller strid med svärd. Inbegriper ordet ”alla som griper till svärd ska dödas med svärd”, som uttrycker våldets vedergällning (MAT 26:52).",
+   "note": "ルカ22:36〜38で剣を買うこと・二振りの剣が、文字どおりの備えを指すか、比喩として読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1994",
  "strong": "G1994",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "to return / go back",
    "label_es": "volver / regresar",
    "label_sv": "att vända tillbaka / återvända",
-   "def": "元の場所・持ち主・状態へ戻る、または戻される。",
-   "def_en": "To go back, or be brought back, to the original place, owner, or state.",
-   "def_es": "Regresar, o ser traído de vuelta, al lugar, dueño o estado original.",
-   "def_sv": "Gå tillbaka, eller föras tillbaka, till den ursprungliga platsen, ägaren eller tillståndet."
+   "def": "元の場所・持ち主・状態へ戻る、または戻される。神への立ち返りと逆方向に、弱く貧しい初歩の束縛へ逆戻りすることも含む（ガラテヤ4:9）。",
+   "def_en": "To go back, or be brought back, to the original place, owner, or state. Includes turning back again to the weak and worthless elementary principles, the reverse direction from turning to God (GAL 4:9).",
+   "def_es": "Regresar, o ser traído de vuelta, al lugar, dueño o estado original. Incluye volver de nuevo a los débiles y pobres rudimentos, en dirección contraria a volverse a Dios (GAL 4:9).",
+   "def_sv": "Gå tillbaka, eller föras tillbaka, till den ursprungliga platsen, ägaren eller tillståndet. Inbegriper att vända tillbaka till de svaga och fattiga grundsatserna, motsatt riktning mot att vända sig till Gud (GAL 4:9)."
   },
   {
    "id": "3",

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2364",
  "strong": "G2364",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -44,10 +44,10 @@
    "label_en": "daughter of Zion",
    "label_es": "hija de Sión",
    "label_sv": "Sions dotter",
-   "def": "都・民の擬人化としての「シオンの娘」。",
-   "def_en": "\"The daughter of Zion\", a personification of a city or people.",
-   "def_es": "«La hija de Sión», personificación de una ciudad o pueblo.",
-   "def_sv": "”Sions dotter”, en personifiering av en stad eller ett folk."
+   "def": "都・民の擬人化としての「シオンの娘」。「エルサレムの娘たち」のように、都の民を娘たちと呼ぶ同じ擬人化も含む（ルカ23:28）。",
+   "def_en": "\"The daughter of Zion\", a personification of a city or people. Includes the same personification in \"daughters of Jerusalem,\" the people of the city addressed as daughters (LUK 23:28).",
+   "def_es": "«La hija de Sión», personificación de una ciudad o pueblo. Incluye la misma personificación en «hijas de Jerusalén», el pueblo de la ciudad llamado hijas (LUK 23:28).",
+   "def_sv": "”Sions dotter”, en personifiering av en stad eller ett folk. Inbegriper samma personifiering i ”Jerusalems döttrar”, stadens folk tilltalat som döttrar (LUK 23:28)."
   }
  ],
  "idioms": [],
@@ -74,7 +74,8 @@
   "n42001005021": "3",
   "n42013016003": "3",
   "n44002017025": "1",
-  "n44021009004": "1"
+  "n44021009004": "1",
+  "n42023028008": "4"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -100,22 +101,11 @@
   "n42001005021": "cite:1",
   "n42013016003": "cite:1",
   "n44002017025": "cite:1",
-  "n44021009004": "ln"
+  "n44021009004": "ln",
+  "n42023028008": "manual"
  },
  "multi_assignments": {
   "n40021005003": {
-   "senses": [
-    "4",
-    "2"
-   ],
-   "counts": {
-    "4": 2,
-    "2": 1
-   },
-   "by": "multi-div",
-   "division": 13
-  },
-  "n42023028008": {
    "senses": [
     "4",
     "2"

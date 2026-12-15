@@ -3,7 +3,7 @@
  "lemmaId": "grc:G68",
  "strong": "G68",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "field / open country",
    "label_es": "campo / terreno abierto",
    "label_sv": "åker / öppet land",
-   "def": "作物を育てる畑、草花の生える野、また畑で働く場所。",
-   "def_en": "A field where crops grow, open country where grass and flowers grow, and the place where one works in the field.",
-   "def_es": "Un campo donde crece la cosecha, el campo abierto donde brotan hierbas y flores, y el lugar donde se trabaja en el campo.",
-   "def_sv": "En åker där grödor växer, öppen mark där gräs och blommor växer, och platsen där man arbetar på fältet."
+   "def": "作物を育てる畑、草花の生える野、また畑で働く場所。譬えの解釈で「畑は世である」と同定される象徴的用法も含む（マタイ13:38）。",
+   "def_en": "A field where crops grow, open country where grass and flowers grow, and the place where one works in the field. Includes the symbolic identification in the interpretation of the parable, 'the field is the world' (MAT 13:38).",
+   "def_es": "Un campo donde crece la cosecha, el campo abierto donde brotan hierbas y flores, y el lugar donde se trabaja en el campo. Incluye la identificación simbólica en la interpretación de la parábola: «el campo es el mundo» (MAT 13:38).",
+   "def_sv": "En åker där grödor växer, öppen mark där gräs och blommor växer, och platsen där man arbetar på fältet. Inbegriper den symboliska identifieringen i liknelsens utläggning: »åkern är världen» (MAT 13:38)."
   },
   {
    "id": "2",
@@ -33,10 +33,10 @@
    "label_en": "property / farmland (object of sale or ownership)",
    "label_es": "propiedad / tierra de cultivo (objeto de venta o posesión)",
    "label_sv": "egendom / jordbruksmark (föremål för försäljning eller ägande)",
-   "def": "所有地。買ったり売ったり、所有・譲渡の対象となる土地・農地。",
-   "def_en": "Land or farmland that is bought, sold, owned, or transferred.",
-   "def_es": "Tierra o terreno de cultivo que se compra, se vende, se posee o se transfiere.",
-   "def_sv": "Mark eller jordbruksmark som köps, säljs, ägs eller överlåts."
+   "def": "所有地。買ったり売ったり、所有・譲渡の対象となる土地・農地。「血の畑」と呼ばれる地名となり、外国人の墓地に使われる土地も含む（マタイ27:7、27:8、27:10）。",
+   "def_en": "Land or farmland that is bought, sold, owned, or transferred. Includes land that became known by the place-name 'Field of Blood' and was used as a burial place for strangers (MAT 27:7, 27:8, 27:10).",
+   "def_es": "Tierra o terreno de cultivo que se compra, se vende, se posee o se transfiere. Incluye el terreno que llegó a conocerse con el nombre de «Campo de Sangre» y se usó como sepultura para extranjeros (MAT 27:7, 27:8, 27:10).",
+   "def_sv": "Mark eller jordbruksmark som köps, säljs, ägs eller överlåts. Inbegriper mark som blev känd under ortnamnet »Blodsåkern» och användes som begravningsplats för främlingar (MAT 27:7, 27:8, 27:10)."
   }
  ],
  "idioms": [],
@@ -50,7 +50,11 @@
   "n41015021009": "2",
   "n42023026011": "2",
   "n42008034016": "2",
-  "n40022005010": "3"
+  "n40022005010": "3",
+  "n40027007008": "3",
+  "n40027008004": "3",
+  "n40027010006": "3",
+  "n40013038003": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -63,7 +67,11 @@
   "n41015021009": "cite:1",
   "n42023026011": "cite:1",
   "n42008034016": "cite:1",
-  "n40022005010": "ln-sense"
+  "n40022005010": "ln-sense",
+  "n40027007008": "manual",
+  "n40027008004": "manual",
+  "n40027010006": "manual",
+  "n40013038003": "manual"
  },
  "multi_assignments": {
   "n41006036008": {
@@ -267,30 +275,6 @@
    "by": "multi-div",
    "division": 4
   },
-  "n40013038003": {
-   "senses": [
-    "1",
-    "3"
-   ],
-   "counts": {
-    "1": 15,
-    "3": 7
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n40027008004": {
-   "senses": [
-    "1",
-    "3"
-   ],
-   "counts": {
-    "1": 15,
-    "3": 7
-   },
-   "by": "multi-div",
-   "division": 4
-  },
   "n40027008006": {
    "senses": [
     "1",
@@ -304,30 +288,6 @@
    "division": 4
   },
   "n40013044030": {
-   "senses": [
-    "1",
-    "3"
-   ],
-   "counts": {
-    "1": 15,
-    "3": 7
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n40027007008": {
-   "senses": [
-    "1",
-    "3"
-   ],
-   "counts": {
-    "1": 15,
-    "3": 7
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n40027010006": {
    "senses": [
     "1",
     "3"

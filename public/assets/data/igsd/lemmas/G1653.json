@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1653",
  "strong": "G1653",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to have mercy",
    "label_es": "tener misericordia",
    "label_sv": "att förbarma sig",
-   "def": "あわれむ。人・神が、苦しむ人にあわれみをかける、情けをかける。",
-   "def_en": "A person or God shows mercy and compassion to one who suffers.",
-   "def_es": "Una persona o Dios muestra misericordia y compasión a quien sufre.",
-   "def_sv": "En människa eller Gud visar barmhärtighet och medkänsla mot den som lider."
+   "def": "あわれむ。人・神が、苦しむ人にあわれみをかける、情けをかける。神があわれむ者を定める主権的な選び・救済史のあわれみ（ローマ9:15、9:18）と、それによって「あわれみを受けた者」へ身分が転じること（Iペテロ2:10）も含む。",
+   "def_en": "A person or God shows mercy and compassion to one who suffers. Includes God's sovereign mercy in election and salvation history, determining whom he has mercy on (ROM 9:15, 9:18), and the resulting change of status to 'those who have received mercy' (1PE 2:10).",
+   "def_es": "Una persona o Dios muestra misericordia y compasión a quien sufre. Incluye la misericordia soberana de Dios en la elección y la historia de la salvación, que determina de quién tiene misericordia (ROM 9:15, 9:18), y el consiguiente cambio de condición a «los que han recibido misericordia» (1PE 2:10).",
+   "def_sv": "En människa eller Gud visar barmhärtighet och medkänsla mot den som lider. Inbegriper Guds suveräna barmhärtighet i utkorelsen och frälsningshistorien, som avgör vem han förbarmar sig över (ROM 9:15, 9:18), och den därav följande ställningsförändringen till »dem som har fått barmhärtighet» (1PE 2:10)."
   },
   {
    "id": "2",
@@ -57,25 +57,31 @@
    ]
   }
  ],
- "assignments": {},
+ "assignments": {
+  "n45009015005": "1",
+  "n45009015008": "1",
+  "n45009016011": "1",
+  "n45009018005": "1",
+  "n45011030010": "2",
+  "n45011031013": "2",
+  "n45011032012": "1",
+  "n60002010011": "2",
+  "n60002010014": "2"
+ },
  "unresolved": [],
- "assignment_sources": {},
+ "assignment_sources": {
+  "n45009015005": "manual",
+  "n45009015008": "manual",
+  "n45009016011": "manual",
+  "n45009018005": "manual",
+  "n45011030010": "manual",
+  "n45011031013": "manual",
+  "n45011032012": "manual",
+  "n60002010011": "manual",
+  "n60002010014": "manual"
+ },
  "multi_assignments": {
   "n40005007006": {
-   "senses": [
-    "1",
-    "3",
-    "2"
-   ],
-   "counts": {
-    "2": 9,
-    "3": 11,
-    "1": 12
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n45011031013": {
    "senses": [
     "1",
     "3",
@@ -243,34 +249,6 @@
    "by": "multi-div",
    "division": 4
   },
-  "n45009015005": {
-   "senses": [
-    "1",
-    "3",
-    "2"
-   ],
-   "counts": {
-    "2": 9,
-    "3": 11,
-    "1": 12
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n45011032012": {
-   "senses": [
-    "1",
-    "3",
-    "2"
-   ],
-   "counts": {
-    "2": 9,
-    "3": 11,
-    "1": 12
-   },
-   "by": "multi-div",
-   "division": 4
-  },
   "n65001022004": {
    "senses": [
     "1",
@@ -355,48 +333,6 @@
    "by": "multi-div",
    "division": 4
   },
-  "n45009015008": {
-   "senses": [
-    "1",
-    "3",
-    "2"
-   ],
-   "counts": {
-    "2": 9,
-    "3": 11,
-    "1": 12
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n45009018005": {
-   "senses": [
-    "1",
-    "3",
-    "2"
-   ],
-   "counts": {
-    "2": 9,
-    "3": 11,
-    "1": 12
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n45011030010": {
-   "senses": [
-    "1",
-    "3",
-    "2"
-   ],
-   "counts": {
-    "2": 9,
-    "3": 11,
-    "1": 12
-   },
-   "by": "multi-div",
-   "division": 4
-  },
   "n54001013010": {
    "senses": [
     "1",
@@ -412,20 +348,6 @@
    "division": 4
   },
   "n54001016004": {
-   "senses": [
-    "1",
-    "3",
-    "2"
-   ],
-   "counts": {
-    "2": 9,
-    "3": 11,
-    "1": 12
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n45009016011": {
    "senses": [
     "1",
     "3",
@@ -468,34 +390,6 @@
    "division": 4
   },
   "n47004001008": {
-   "senses": [
-    "1",
-    "3",
-    "2"
-   ],
-   "counts": {
-    "2": 9,
-    "3": 11,
-    "1": 12
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n60002010011": {
-   "senses": [
-    "1",
-    "3",
-    "2"
-   ],
-   "counts": {
-    "2": 9,
-    "3": 11,
-    "1": 12
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n60002010014": {
    "senses": [
     "1",
     "3",

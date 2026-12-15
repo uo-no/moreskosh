@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1124",
  "strong": "G1124",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "Scripture (ἡ γραφή / αἱ γραφαί)",
    "label_es": "la Escritura (ἡ γραφή / αἱ γραφαί)",
    "label_sv": "Skriften (ἡ γραφή / αἱ γραφαί)",
-   "def": "聖書。定冠詞をともなう ἡ γραφή・αἱ γραφαί として、書かれたもの＝聖書を指す。「聖書が言う」「聖書が成就する」「聖書を読む・調べる」の形で現れ、特定の箇所の引用と総称とのどちらにもなる。",
-   "def_en": "With the definite article, ἡ γραφή or αἱ γραφαί refers to what is written, that is, Scripture. Appears in \"Scripture says\", \"Scripture is fulfilled\", \"read / search the Scriptures\", and may mean either a quotation from a particular passage or Scripture in general.",
-   "def_es": "Con artículo definido, ἡ γραφή o αἱ γραφαί se refiere a lo escrito, es decir, la Escritura. Aparece en «la Escritura dice», «la Escritura se cumple», «leer / escudriñar las Escrituras», y puede significar una cita de un pasaje particular o la Escritura en general.",
-   "def_sv": "Med bestämd artikel avser ἡ γραφή eller αἱ γραφαί det skrivna, dvs. Skriften. Förekommer i ”Skriften säger”, ”Skriften uppfylls”, ”läsa / utforska Skrifterna”, och kan betyda både ett citat ur ett visst ställe och Skriften i allmänhet.",
+   "def": "聖書。定冠詞をともなう ἡ γραφή・αἱ γραφαί として、書かれたもの＝聖書を指す。「聖書が言う」「聖書が成就する」「聖書を読む・調べる」の形で現れ、特定の箇所の引用と総称とのどちらにもなる。新約の言葉や文書自体が「聖書」として引用され、他の聖書と並べて語られる用法も含む（Ⅰテモテ5:18、Ⅱペテロ3:16）。冠詞も形容語も伴わないπᾶσα γραφή「聖書はすべて」の形で聖書全体を指す用法も含む（Ⅱテモテ3:16）。",
+   "def_en": "With the definite article, ἡ γραφή or αἱ γραφαί refers to what is written, that is, Scripture. Appears in \"Scripture says\", \"Scripture is fulfilled\", \"read / search the Scriptures\", and may mean either a quotation from a particular passage or Scripture in general. Includes cases where a New Testament saying or writing itself is quoted as Scripture and set alongside the other Scriptures (1TI 5:18; 2PE 3:16). Includes πᾶσα γραφή, “all Scripture,” without article or modifier, referring to Scripture as a whole (2TI 3:16).",
+   "def_es": "Con artículo definido, ἡ γραφή o αἱ γραφαί se refiere a lo escrito, es decir, la Escritura. Aparece en «la Escritura dice», «la Escritura se cumple», «leer / escudriñar las Escrituras», y puede significar una cita de un pasaje particular o la Escritura en general. Incluye los casos en que un dicho o escrito del Nuevo Testamento mismo se cita como Escritura y se pone junto a las demás Escrituras (1TI 5:18; 2PE 3:16). Incluye πᾶσα γραφή, «toda la Escritura», sin artículo ni modificador, en referencia a la Escritura en su conjunto (2TI 3:16).",
+   "def_sv": "Med bestämd artikel avser ἡ γραφή eller αἱ γραφαί det skrivna, dvs. Skriften. Förekommer i ”Skriften säger”, ”Skriften uppfylls”, ”läsa / utforska Skrifterna”, och kan betyda både ett citat ur ett visst ställe och Skriften i allmänhet. Inbegriper fall där ett nytestamentligt ord eller en nytestamentlig skrift själv citeras som Skrift och ställs vid sidan av de övriga Skrifterna (1TI 5:18; 2PE 3:16). Inbegriper πᾶσα γραφή, ”hela Skriften”, utan artikel eller bestämning, om Skriften som helhet (2TI 3:16).",
    "note": "マタ21:42、マタ26:54、ルカ24:27、ヨハ5:39、ヨハ7:38、使17:11、ロマ4:3、ロマ15:4、コリ一15:3-4、ガラ3:8、ヤコ2:23。"
   },
   {
@@ -85,7 +85,8 @@
   "n44001016006": "1",
   "n59002008008": "1",
   "n43002022016": "1",
-  "n61001020007": "1"
+  "n61001020007": "1",
+  "n55003016002": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -130,7 +131,8 @@
   "n44001016006": "ln",
   "n59002008008": "ln",
   "n43002022016": "ln",
-  "n61001020007": "ln"
+  "n61001020007": "ln",
+  "n55003016002": "manual"
  },
  "multi_assignments": {
   "n42004021010": {
@@ -153,17 +155,6 @@
    "rule_by": "cite:3",
    "division": 13,
    "current": "2",
-   "by": "multi-conflict"
-  },
-  "n55003016002": {
-   "senses": [
-    "1",
-    "3"
-   ],
-   "rule_sense": "1",
-   "rule_by": "cite:3",
-   "division": 13,
-   "current": "3",
    "by": "multi-conflict"
   },
   "n41012010003": {

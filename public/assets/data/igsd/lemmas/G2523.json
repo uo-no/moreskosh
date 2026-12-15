@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2523",
  "strong": "G2523",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -35,10 +35,10 @@
    "label_en": "to take the seat (throne / seat of judgment / authority)",
    "label_es": "tomar asiento (trono / tribunal / autoridad)",
    "label_sv": "att slå sig ned (tron / domarsätet / maktens säte)",
-   "def": "座に着く。王座・裁判の座・神の右・栄光の座など、権威を示す座に着く。ἐκ δεξιῶν／ἐν δεξιᾷ、ἐπὶ θρόνου、ἐπὶ βήματος の形で現れる。",
-   "def_en": "To take a seat that shows authority: the throne, the seat of judgment, God's right hand, the seat of glory. Appears in the forms ἐκ δεξιῶν／ἐν δεξιᾷ, ἐπὶ θρόνου, and ἐπὶ βήματος.",
-   "def_es": "Tomar un asiento que muestra autoridad: el trono, el tribunal, la diestra de Dios, el trono de gloria. Aparece en las formas ἐκ δεξιῶν／ἐν δεξιᾷ, ἐπὶ θρόνου y ἐπὶ βήματος.",
-   "def_sv": "Inta en plats som visar auktoritet: tronen, domarsätet, Guds högra sida, härlighetens tron. Förekommer i formerna ἐκ δεξιῶν／ἐν δεξιᾷ, ἐπὶ θρόνου och ἐπὶ βήματος.",
+   "def": "座に着く。王座・裁判の座・神の右・栄光の座など、権威を示す座に着く。ἐκ δεξιῶν／ἐν δεξιᾷ、ἐπὶ θρόνου、ἐπὶ βήματος の形で現れる。律法を教える権威を示す「モーセの座」に座る制度的な用法も含む（マタイ23:2）。",
+   "def_en": "To take a seat that shows authority: the throne, the seat of judgment, God's right hand, the seat of glory. Appears in the forms ἐκ δεξιῶν／ἐν δεξιᾷ, ἐπὶ θρόνου, and ἐπὶ βήματος. Includes sitting on “Moses’ seat,” the institutional seat of authority to teach the Law (MAT 23:2).",
+   "def_es": "Tomar un asiento que muestra autoridad: el trono, el tribunal, la diestra de Dios, el trono de gloria. Aparece en las formas ἐκ δεξιῶν／ἐν δεξιᾷ, ἐπὶ θρόνου y ἐπὶ βήματος. Incluye sentarse en «la cátedra de Moisés», el asiento institucional de autoridad para enseñar la Ley (MAT 23:2).",
+   "def_sv": "Inta en plats som visar auktoritet: tronen, domarsätet, Guds högra sida, härlighetens tron. Förekommer i formerna ἐκ δεξιῶν／ἐν δεξιᾷ, ἐπὶ θρόνου och ἐπὶ βήματος. Inbegriper att sitta på ”Mose stol”, den institutionella platsen med myndighet att undervisa i lagen (MAT 23:2).",
    "note": "マタ19:28、マタ20:21・23、マタ25:31、マコ16:19、ヨハ19:13、使12:21、使25:6、ヘブ1:3、ヘブ8:1、ヘブ10:12、黙3:21、黙20:4。"
   },
   {
@@ -82,7 +82,8 @@
   "n40020023010": "3",
   "n41010040003": "3",
   "n58012002027": "3",
-  "n53002004018": "3"
+  "n53002004018": "3",
+  "n40023002006": "3"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -112,7 +113,8 @@
   "n40020023010": "ln-sense",
   "n41010040003": "ln-sense",
   "n58012002027": "multi",
-  "n53002004018": "multi"
+  "n53002004018": "multi",
+  "n40023002006": "manual"
  },
  "multi_assignments": {
   "n44016013017": {
@@ -160,17 +162,6 @@
    "by": "multi"
   },
   "n40025031019": {
-   "senses": [
-    "1",
-    "3"
-   ],
-   "counts": {
-    "1": 9,
-    "3": 3
-   },
-   "by": "multi"
-  },
-  "n40023002006": {
    "senses": [
     "1",
     "3"

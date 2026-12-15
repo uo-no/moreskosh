@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1210",
  "strong": "G1210",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "to bind / arrest a person",
    "label_es": "atar / prender a una persona",
    "label_sv": "att binda / gripa en människa",
-   "def": "人を縛る。人を縄・鎖などで縛って拘束する。逮捕・連行・投獄される場面で現れる用法。",
-   "def_en": "To bind a person with ropes or chains and hold them. Appears in scenes of arrest, being led away, and imprisonment.",
-   "def_es": "Atar a una persona con cuerdas o cadenas y retenerla. Aparece en escenas de arresto, de ser llevado y de encarcelamiento.",
-   "def_sv": "Binda en person med rep eller kedjor och hålla fast honom. Förekommer i scener av gripande, bortförande och fängslande."
+   "def": "人を縛る。人を縄・鎖などで縛って拘束する。逮捕・連行・投獄される場面で現れる用法。人を縛ることではなく、神のことばが拘束されずに進むことを「縛られていない」と述べる比喩的な用法も含む（Ⅱテモテ2:9）。",
+   "def_en": "To bind a person with ropes or chains and hold them. Appears in scenes of arrest, being led away, and imprisonment. Includes the figurative use that the word of God is “not bound,” not restrained, rather than a person being bound (2TI 2:9).",
+   "def_es": "Atar a una persona con cuerdas o cadenas y retenerla. Aparece en escenas de arresto, de ser llevado y de encarcelamiento. Incluye el uso figurado de que la palabra de Dios «no está presa», no restringida, en lugar de una persona atada (2TI 2:9).",
+   "def_sv": "Binda en person med rep eller kedjor och hålla fast honom. Förekommer i scener av gripande, bortförande och fängslande. Inbegriper det bildliga bruket att Guds ord ”inte är bundet”, inte hämmat, i stället för att en människa binds (2TI 2:9)."
   },
   {
    "id": "3",
@@ -44,10 +44,10 @@
    "label_en": "to bind a supernatural being",
    "label_es": "atar a un ser sobrenatural",
    "label_sv": "att binda en övernaturlig varelse",
-   "def": "超自然的な存在を縛る。悪霊・サタン・天使など、人間を超える存在を縛ること、またその状態。",
-   "def_en": "To bind demons, Satan, angels, and other beings beyond human; also the state of being bound.",
-   "def_es": "Atar a demonios, a Satanás, a ángeles y a otros seres que superan lo humano; también el estado de estar atado.",
-   "def_sv": "Binda demoner, Satan, änglar och andra varelser bortom det mänskliga; också tillståndet att vara bunden."
+   "def": "超自然的な存在を縛る。悪霊・サタン・天使など、人間を超える存在を縛ること、またその状態。超自然的な存在を縛る方向だけでなく、サタンが人を縛って拘束する方向の用法も含む（ルカ13:16）。",
+   "def_en": "To bind demons, Satan, angels, and other beings beyond human; also the state of being bound. Includes the reverse direction, Satan binding and holding a person, not only a supernatural being being bound (LUK 13:16).",
+   "def_es": "Atar a demonios, a Satanás, a ángeles y a otros seres que superan lo humano; también el estado de estar atado. Incluye la dirección inversa, Satanás atando y reteniendo a una persona, no solo un ser sobrenatural atado (LUK 13:16).",
+   "def_sv": "Binda demoner, Satan, änglar och andra varelser bortom det mänskliga; också tillståndet att vara bunden. Inbegriper den omvända riktningen, att Satan binder och håller fast en människa, inte bara att en övernaturlig varelse binds (LUK 13:16)."
   },
   {
    "id": "5",
@@ -58,7 +58,8 @@
    "def": "縛る。「地で縛るものは天でも縛られている」という、縛ると解くの対で述べられる用法。",
    "def_en": "\"Whatever you bind on earth is bound in heaven\": a use stated in pair with \"binding and loosing\".",
    "def_es": "«Todo lo que atéis en la tierra, será atado en el cielo»: uso expresado en pareja con «atar y desatar».",
-   "def_sv": "”Allt vad ni binder på jorden är bundet i himlen”: användning uttryckt i par med ”binda och lösa”."
+   "def_sv": "”Allt vad ni binder på jorden är bundet i himlen”: användning uttryckt i par med ”binda och lösa”.",
+   "note": "マタイ16:19・18:18の「縛る・解く」の権威の内容は、教理の判定と読むか、教会の規律・赦しと読むか、その担い手の範囲を含めて解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   }
  ],
  "idioms": [],
@@ -100,7 +101,8 @@
   "n51004003022": "2",
   "n41015007009": "2",
   "n44022005027": "2",
-  "n44024027021": "2"
+  "n44024027021": "2",
+  "n55002009014": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -141,20 +143,10 @@
   "n51004003022": "cite:1",
   "n41015007009": "multi",
   "n44022005027": "multi",
-  "n44024027021": "multi"
+  "n44024027021": "multi",
+  "n55002009014": "manual"
  },
  "multi_assignments": {
-  "n55002009014": {
-   "senses": [
-    "2",
-    "4"
-   ],
-   "counts": {
-    "2": 22,
-    "4": 1
-   },
-   "by": "multi"
-  },
   "n66020002016": {
    "senses": [
     "2",

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2920",
  "strong": "G2920",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -15,7 +15,7 @@
    "def_en": "Judgment by God or Christ, especially the judgment of the last day. Appears in the form ἡμέρα κρίσεως and is spoken of as a judgment ending in a verdict of guilt and punishment.",
    "def_es": "El juicio de Dios o de Cristo, sobre todo el juicio del último día. Aparece en la forma ἡμέρα κρίσεως y se habla de él como un juicio que termina en veredicto de culpa y castigo.",
    "def_sv": "Guds eller Kristi dom, särskilt den sista dagens dom. Förekommer i formen ἡμέρα κρίσεως och omtalas som en dom som slutar i skuldfrågans dom och straff.",
-   "note": "マタ10:15、マタ12:41-42、ヨハ3:19、ヨハ5:22・24・29、ヘブ9:27、ペテ二2:9、ペテ二3:7、ヨハ一4:17、黙14:7、黙18:10。"
+   "note": "マタ10:15、マタ12:41-42、ヨハ3:19、ヨハ5:22・24・29、ヘブ9:27、ペテ二2:9、ペテ二3:7、ヨハ一4:17、黙14:7、黙18:10。ヨハネ12:31「今、この世の裁きがある」と、この世の支配者が追い出されることの関係は、十字架において世が裁かれたと読むか、支配者への裁きが宣言されたと読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",
@@ -23,10 +23,10 @@
    "label_en": "justice / fairness",
    "label_es": "justicia / equidad",
    "label_sv": "rättvisa / skälighet",
-   "def": "正義。裁きの内容としての正しさ、公正。ἔλεος・ἀγάπη と並べて、守るべき事柄として述べられる。",
-   "def_en": "The rightness that is the content of judgment, justice. Listed with ἔλεος and ἀγάπη as matters to be kept.",
-   "def_es": "La rectitud que es el contenido del juicio, la justicia. Se enumera con ἔλεος y ἀγάπη como cosas que deben guardarse.",
-   "def_sv": "Den rättfärdighet som är domens innehåll, rättvisa. Uppräknas med ἔλεος och ἀγάπη som sådant som ska hållas.",
+   "def": "正義。裁きの内容としての正しさ、公正。ἔλεος・ἀγάπη と並べて、守るべき事柄として述べられる。裁きにおいて正当な扱い・正義が取り去られ、不当に裁かれることを述べる用法も含む（使徒の働き8:33）。",
+   "def_en": "The rightness that is the content of judgment, justice. Listed with ἔλεος and ἀγάπη as matters to be kept. Includes justice or fair treatment being taken away in judgment, so that one is judged unjustly (ACT 8:33).",
+   "def_es": "La rectitud que es el contenido del juicio, la justicia. Se enumera con ἔλεος y ἀγάπη como cosas que deben guardarse. Incluye que la justicia o el trato justo sea quitado en el juicio, de modo que uno es juzgado injustamente (ACT 8:33).",
+   "def_sv": "Den rättfärdighet som är domens innehåll, rättvisa. Uppräknas med ἔλεος och ἀγάπη som sådant som ska hållas. Inbegriper att rättvisa eller rättvis behandling tas bort i domen, så att man döms orättvist (ACT 8:33).",
    "note": "マタ12:18・20、マタ23:23、ルカ11:42。"
   },
   {
