@@ -496,6 +496,37 @@
       return data === true;
     },
   };
+  /* ───────── FishGate（/prep）の2週間無料トライアル（#667）：trial_grants に自分の行があり、期限日（日本時間）が今日以後。
+     始めるのは本人（start()＝DB の start_trial()）。1アカウント1回で、2回目以降は何も変えずに既存の期限を返す（再開始・延長はできない）。
+     期間は開始日を含めて14日（期限日＝開始日＋13日）。期限が過ぎても記録は残る（「終了しました」の表示の根拠）。カードは取らない。
+     表・関数がまだ無い（マイグレーション未実行＝404）ときは「始められない・トライアルなし」として扱い、ほかの判定を止めない ───────── */
+  const TRIAL_COLS = 'started_at,expires_on';
+  const trial = {
+    /* 自分の記録（始めていなければ null）{ started_at, expires_on: 'YYYY-MM-DD' }。表が無い（未実行）ときは undefined */
+    async get() {
+      requireUser();
+      const { data, error, status } = await getClient().from('trial_grants').select(TRIAL_COLS).maybeSingle();
+      if (error) { if (notDeployed(error, status)) return undefined; throw error; }
+      return data;
+    },
+    /* 今、トライアル中か（/prep を使える条件 prepAccess() が読む） */
+    async isTrial() {
+      requireUser();
+      const { data, error, status } = await getClient().rpc('is_trial');
+      if (error) { if (notDeployed(error, status)) return false; throw error; }
+      return data === true;
+    },
+    /* 始める。戻り値 { expires_on: 'YYYY-MM-DD', started: 今回始めたか }。既に始めていた（期限切れを含む）なら started は false で期限は変わらない */
+    async start() {
+      requireUser();
+      const { data, error } = await getClient().rpc('start_trial');
+      if (error) throw error;
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row || !row.expires_on) throw Object.assign(new Error('trial_failed'), { code: 'trial_failed' });
+      ls.del(ACCESS_KEY);  /* 次の prepAccess() で確かめ直す */
+      return { expires_on: row.expires_on, started: row.started === true };
+    },
+  };
   /* ───────── /pdf の印刷上限なしの印（#633）：pdf_print_unlimited に自分の行があるか。付け外しは運営者（SQL Editor）だけ。
      読めない（表が無い・通信失敗・未ログイン）ときは false ＝通常の枠で動く（印刷を止めない） */
   const pdfUnlimited = {
@@ -608,11 +639,14 @@
 
   /* ───────── /prep を使える条件（#594。判定はここ1か所） ─────────
      ログイン済み、かつ（モニター付与が有効な間＝monitor.isMonitor()。#665）または（学生の申告が有効な間＝student.isStudent()）
-     または（サブスクが有効な間）。モニターと学生は Stripe を通さない。
-     重なったときの reason（表示）の優先順位は monitor → student → subscription（無料の理由を先に。サブスクが残っていれば
-     /account は「お支払いの管理・解約」も出す）。将来の条件（例：無料トライアル）はこの並びに1つ足す。
-     結果は { allowed, reason: 'monitor'|'student'|'subscription'|'none'|'signed_out', until, cached }。
-     オフライン（#552）や通信の失敗では、この端末で前に確かめた「使える」の結果を、その期限（モニターの期限日・卒業月の末日・期間の終わり）まで使う。
+     または（サブスクが有効な間）または（無料トライアルの間＝trial.isTrial()。#667）。モニター・学生・トライアルは Stripe を通さない。
+     重なったときの reason（表示）の優先順位は monitor → student → subscription → trial（無料の理由を先に。サブスクが残っていれば
+     /account は「お支払いの管理・解約」も出す。トライアル中に申し込んだら契約の表示を優先する）。将来の条件はこの並びに1つ足す。
+     結果は { allowed, reason: 'monitor'|'student'|'subscription'|'trial'|'none'|'signed_out', until, cached }。
+     使えないとき（reason 'none'）は trial: 'available'（まだ始めていない）|'used'（始めたことがある＝期限切れ）|'unavailable'（確かめられない・未実行）
+     を添える（画面の「2週間無料ではじめる」と「無料トライアルは終了しました。」の出し分け）。
+     オフライン（#552）や通信の失敗では、この端末で前に確かめた「使える」の結果を、その期限（モニターの期限日・卒業月の末日・期間の終わり・
+     トライアルの期限日）まで使う。
      画面の出し分けにしか効かない（データの範囲は RLS が決める） */
   const ACCESS_KEY = 'acct_prep_access_v1';
   async function prepAccess() {
@@ -626,7 +660,7 @@
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return cachedOk() || { allowed: false, reason: 'offline' };
     let res;
     try {
-      const [mon, stu, sub] = await Promise.all([monitor.isMonitor(), student.isStudent(), billing.get()]);
+      const [mon, stu, sub, tri] = await Promise.all([monitor.isMonitor(), student.isStudent(), billing.get(), trial.isTrial()]);
       if (mon) {
         const g = await monitor.get().catch(() => null);
         res = { allowed: true, reason: 'monitor', until: g && g.expires_on ? g.expires_on + 'T23:59:59+09:00' : null, subscription: sub };
@@ -635,8 +669,12 @@
         res = { allowed: true, reason: 'student', until: d && d.student_until ? d.student_until + 'T23:59:59+09:00' : null };
       } else if (subIsActive(sub)) {
         res = { allowed: true, reason: 'subscription', until: sub.current_period_end || null, subscription: sub };
+      } else if (tri) {
+        const t = await trial.get().catch(() => null);
+        res = { allowed: true, reason: 'trial', until: t && t.expires_on ? t.expires_on + 'T23:59:59+09:00' : null, subscription: sub };
       } else {
-        res = { allowed: false, reason: 'none', subscription: sub };
+        const t = await trial.get().catch(() => undefined);
+        res = { allowed: false, reason: 'none', subscription: sub, trial: t === undefined ? 'unavailable' : (t ? 'used' : 'available') };
       }
     } catch (_) {
       return cachedOk() || { allowed: false, reason: 'unknown' };
@@ -706,7 +744,7 @@
     signInWithGoogle, signInWithEmail, signOut,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, viewed, settings, pdfHistory, student, monitor, billing, prepAccess, pdfUnlimited, pdfCredits,
+    collected, viewed, settings, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用

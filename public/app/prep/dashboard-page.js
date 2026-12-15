@@ -194,8 +194,11 @@
     if (!sub && acc.reason !== 'subscription') { try { sub = await A.billing.get(); } catch (_) { /* 読めなくても表示は続ける */ } }
     /* #647：アカウント設定への入口は右上のアイコンのメニューにある。ここのボタンは、申し込み・申告が要るとき（使えない状態）だけ出す */
     const go = $('dsh-plan-go');
-    if (go) go.hidden = acc.reason === 'monitor' || acc.reason === 'student' || acc.reason === 'subscription';
-    if (acc.reason === 'monitor') {
+    if (go) go.hidden = acc.reason === 'monitor' || acc.reason === 'student' || acc.reason === 'subscription' || acc.reason === 'trial';
+    if (acc.reason === 'trial') {
+      /* #667：本人が始めた2週間無料トライアル。申し込みボタンは出さない（期限が過ぎたら下の案内に自動で戻る） */
+      el.textContent = `無料トライアル中です${acc.until ? `（${md(Date.parse(acc.until))}まで）` : ''}。カードの登録は要りません。終わったあとは月 ¥1,000 で続けられます。`;
+    } else if (acc.reason === 'monitor') {
       el.textContent = `モニターとして、/prep を無料で使えます${acc.until ? `（${ymd(acc.until)}まで）` : ''}。`;
     } else if (acc.reason === 'student') {
       el.textContent = `学生の申告により、/prep を無料で使えます${acc.until ? `（${ymd(acc.until)}まで）` : ''}。`;
@@ -211,6 +214,8 @@
       el.textContent = sub && sub.status
         ? 'ご利用プランは終了しています。ワークスペースをまた使うには、アカウント設定から申し込んでください。集めたものの書き出しは、アカウント設定からいつでもできます。'
         : 'ワークスペースは、ご利用プラン（月 ¥1,000・年 ¥9,800）でお使いいただけます。学生の方は、申告だけで無料です。申し込みと学生の申告は、アカウント設定からできます。';
+      /* #667：トライアルをまだ始めていない人には、試せることを添える（始めるのはワークスペースを開いたときの案内から） */
+      if (acc.reason === 'none' && acc.trial === 'available') el.textContent += '2週間無料で試せます。';
     }
   }
 

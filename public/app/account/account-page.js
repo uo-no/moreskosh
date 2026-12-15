@@ -106,7 +106,11 @@
     let sub = acc.subscription || null;
     if (!sub && acc.reason !== 'subscription') { try { sub = await A.billing.get(); } catch (_) { /* 読めなくても表示は続ける */ } }
     plans.hidden = true; manage.hidden = true;
-    if (acc.reason === 'monitor') {
+    if (acc.reason === 'trial') {
+      /* #667：本人が始めた2週間無料トライアル。申し込みボタンは出さない（期限が過ぎたら下の「申し込み」の表示に自動で戻る） */
+      st.textContent = `無料トライアル中です${acc.until ? `（${ymd(acc.until)}まで）` : ''}。カードの登録は要りません。終わったあとは月 ¥1,000 で続けられます。`;
+      if (sub && sub.status && sub.status !== 'canceled') manage.hidden = false;
+    } else if (acc.reason === 'monitor') {
       /* #665：運営者が付けた無料モニター。申し込みボタンは出さない（期限が過ぎたら下の「申し込み」の表示に自動で戻る） */
       st.textContent = `モニターとして、/prep を無料で使えます${acc.until ? `（${ymd(acc.until)}まで）` : ''}。`;
       if (sub && sub.status && sub.status !== 'canceled') manage.hidden = false;  /* 付与の前からのサブスクを止められるように */
@@ -126,6 +130,9 @@
       st.textContent = sub && sub.status
         ? 'ご利用プランは終了しています。/prep をまた使うには、もう一度申し込んでください。持ち物の書き出しは、このページからいつでもできます。'
         : '/prep は、ご利用プランでお使いいただけます。学生の方は、申告だけで無料です。';
+      /* #667：トライアルの状態を同じ言い方で添える（始めるのは /prep の案内から） */
+      if (acc.reason === 'none' && acc.trial === 'available') st.textContent += '2週間無料で試せます（/prep を開くと始められます）。';
+      else if (acc.reason === 'none' && acc.trial === 'used') st.textContent = '無料トライアルは終了しました。' + st.textContent;
       plans.hidden = false;
       if (sub && sub.status && ['past_due', 'unpaid', 'incomplete', 'paused'].includes(sub.status)) manage.hidden = false;
     }

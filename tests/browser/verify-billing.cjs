@@ -16,6 +16,10 @@
  *   G. 退会：続いているサブスクがあれば止め、解約を先に案内する
  *   I. 無料モニター（#665）：付与が有効なら /prep が開き、/account・ホームは「モニターとして無料（期限）」で申し込みを出さない。
  *      期限切れは通常の案内に戻り、書き出しはできる。重なったときの表示の優先は モニター → 学生 → サブスク
+ *   J. 2週間無料トライアル（#667）：未使用なら /prep の案内に「2週間無料ではじめる」（と添え書き）。押すと start_trial() で始まり、
+ *      開き直すとワークスペースが開く。ホーム・/account は「無料トライアル中です（期限）」で申し込みを出さない。期限切れ（15日目）は
+ *      案内に戻り「無料トライアルは終了しました。」でボタンを出さない（書き出しはできる）。学生・モニター・契約済みにはボタンを出さず、
+ *      既存の表示も変わらない。マイグレーション未実行（404）ならボタンを出さない。開始に失敗したら文を出して押し直せる
  *   H. 画面のエラー・CSP の拒否なし
  *
  * 実行：node tests/browser/verify-billing.cjs
@@ -31,6 +35,10 @@ const PREP = '/prep/rom/1-1-7';
 const DAY = 86400e3;
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
+/* 今日（日本時間）＋13日＝開始日を含めて14日目の最終日 */
+const jstDate = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
+const TRIAL_END = jstDate(Date.now() + 13 * DAY);
+const [TY, TM, TD] = TRIAL_END.split('-').map(Number);
 const subRow = (over) => Object.assign({ status: 'active', plan: 'monthly', current_period_end: new Date(Date.now() + 20 * DAY).toISOString(), cancel_at_period_end: false, updated_at: '2026-12-09T00:00:00Z' }, over);
 
 async function newPage(browser, base, state) {
@@ -50,6 +58,17 @@ async function newPage(browser, base, state) {
     /* #665：無料モニター。state.monitor が無いケースは、マイグレーション未実行（404）のまま＝付与なしとして動くことも兼ねて確かめる */
     if (p === '/rest/v1/rpc/is_monitor' && state.monitor) return json(200, state.monitor.active);
     if (p === '/rest/v1/monitor_grants' && state.monitor) return json(200, [{ expires_on: state.monitor.expires_on, granted_at: '2026-12-12T00:00:00Z' }]);
+    /* #667：無料トライアル。state.trial が無いケースは、マイグレーション未実行（404）＝ボタンを出さないことも兼ねて確かめる。
+       state.trial = { row: null | { started_at, expires_on }, active, fail } */
+    if (p === '/rest/v1/rpc/is_trial' && state.trial) return json(200, !!state.trial.active);
+    if (p === '/rest/v1/trial_grants' && state.trial) return json(200, state.trial.row ? [state.trial.row] : []);
+    if (p === '/rest/v1/rpc/start_trial' && state.trial) {
+      state.trialStarts = (state.trialStarts || 0) + 1;
+      if (state.trial.fail) return json(500, { message: 'boom' });
+      const started = !state.trial.row;
+      if (started) { state.trial.row = { started_at: new Date().toISOString(), expires_on: TRIAL_END }; state.trial.active = true; }
+      return json(200, [{ expires_on: state.trial.row.expires_on, started }]);
+    }
     if (p === '/rest/v1/student_declarations') return state.student ? json(200, { school: 'X', grade: '2年', graduation_ym: '2027-03-01', student_until: '2027-03-31', declared_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' }) : json(200, []);
     if (p === '/rest/v1/subscriptions') return json(200, state.sub ? [state.sub] : []);  /* maybeSingle は配列で受ける（無ければ []） */
     if (p === '/rest/v1/rpc/delete_my_account') return state.sub && !state.sub.cancel_at_period_end && state.sub.status === 'active' ? json(400, { code: 'P0001', message: 'subscription active', hint: '先に解約' }) : json(200, null);
@@ -259,6 +278,113 @@ const allErrors = [];
     const t = await page.textContent('#acct-billing-status');
     check('I 重なり（期限切れモニター＋学生＋サブスク）：期限切れのモニターは表示に出ず、学生の表示になる', /^学生の申告により/.test(t) && (await visible(page, '#acct-portal')), t);
     allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+
+  /* ───── J：2週間無料トライアル（#667。本人が始める・カード不要・Stripe を通さない） ───── */
+  {
+    const state = { sub: null, trial: { row: null, active: false } };
+    const { ctx, page } = await newPage(browser, base, state);
+    await page.goto(base + '/prep/dashboard');
+    await page.waitForFunction(() => { const e = document.getElementById('dsh-plan'); return e && /無料|ご利用|確かめられません/.test(e.textContent); }, null, { timeout: 15000 }).catch(() => null);
+    const d0 = await page.textContent('#dsh-plan').catch(() => '');
+    check('J 未使用：ホームの案内に「2週間無料で試せます。」が加わる', /ワークスペースは、ご利用プラン.*アカウント設定からできます。2週間無料で試せます。$/.test(d0) && (await visible(page, '#dsh-plan-go')), d0);
+    await page.goto(base + PREP);
+    const st0 = await prepState(page);
+    const btn = await page.$('[data-gate-trial]');
+    const note = await page.textContent('[data-gate-trial-note]').catch(() => '');
+    check('J 未使用：/prep の案内に「2週間無料ではじめる」と添え書き（カード不要・月 ¥1,000・学生は無料）が出る。終了の文は出ない',
+      st0.gate === 'ご利用プランが必要です' && !st0.pane && !st0.bible && btn && (await btn.textContent()) === '2週間無料ではじめる'
+      && note === 'カードの登録は要りません。終わったあとは月 ¥1,000 で続けられます。学生の方は申告だけで無料です。' && !/無料トライアルは終了しました/.test(await page.textContent('.cmp-gate')), JSON.stringify(st0) + ' ' + note);
+    await page.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/trial-gate.png' : '/dev/null' }).catch(() => null);
+    await Promise.all([page.waitForSelector('.cmp-pane', { timeout: 20000 }).catch(() => null), page.click('[data-gate-trial]')]);
+    const st1 = await prepState(page);
+    check('J 開始：押すと start_trial() を1回呼び、同じ箇所のワークスペースが開く', state.trialStarts === 1 && st1.pane && !st1.gate && st1.bible && new URL(page.url()).pathname === PREP, JSON.stringify(st1) + ' starts=' + state.trialStarts);
+    await page.goto(base + '/prep/dashboard');
+    await page.waitForFunction(() => { const e = document.getElementById('dsh-plan'); return e && /無料|ご利用|確かめられません/.test(e.textContent); }, null, { timeout: 15000 }).catch(() => null);
+    const d1 = await page.textContent('#dsh-plan').catch(() => '');
+    check('J トライアル中：ホームに期限日つきで「無料トライアル中です」。申し込みへのボタンは出さない',
+      d1 === `無料トライアル中です（${TM}月${TD}日まで）。カードの登録は要りません。終わったあとは月 ¥1,000 で続けられます。` && !(await visible(page, '#dsh-plan-go')), d1);
+    await page.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/trial-dashboard.png' : '/dev/null' }).catch(() => null);
+    await page.goto(base + '/account');
+    await settle(page, 900);
+    const t1 = await page.textContent('#acct-billing-status');
+    check('J トライアル中：/account も同じ言い方（期限日つき）で、申し込みボタンも管理・解約も出さない',
+      t1 === `無料トライアル中です（${TY}年${TM}月${TD}日まで）。カードの登録は要りません。終わったあとは月 ¥1,000 で続けられます。` && !(await visible(page, '#acct-buy-monthly')) && !(await visible(page, '#acct-portal')), t1);
+    check('J トライアル：/api/billing（Stripe）には一度も行かない', !(state.api || []).length);
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+  {
+    /* 期限切れ（15日目・日本時間）：行は残るが is_trial() が false。案内に戻り、終了の文を加え、ボタンは出さない。書き出しはそのまま */
+    const state = { sub: null, trial: { row: { started_at: '2026-11-01T00:00:00Z', expires_on: '2026-11-14' }, active: false }, collected: [{ id: 'c1', kind: 'memo', book: 'ROM', chapter: 1, verse: 1, body: 'トライアル中のメモ', created_at: '2026-11-08T00:00:00Z', updated_at: '2026-11-08T00:00:00Z' }] };
+    const { ctx, page } = await newPage(browser, base, state);
+    await page.goto(base + PREP);
+    const st = await prepState(page);
+    const p0 = await page.textContent('.cmp-gate p').catch(() => '');
+    check('J 期限切れ：/prep は本文を読み込まず案内に戻り、見出しの下の文に「無料トライアルは終了しました。」。開始ボタンは出ない',
+      st.gate === 'ご利用プランが必要です' && !st.pane && !st.bible && /学生の方は、申告だけで無料です。無料トライアルは終了しました。$/.test(p0) && !(await page.$('[data-gate-trial]')) && !(await page.$('[data-gate-trial-note]')), JSON.stringify(st) + ' ' + p0);
+    await page.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/trial-ended.png' : '/dev/null' }).catch(() => null);
+    await page.goto(base + '/prep/dashboard');
+    await page.waitForFunction(() => { const e = document.getElementById('dsh-plan'); return e && /無料|ご利用|確かめられません/.test(e.textContent); }, null, { timeout: 15000 }).catch(() => null);
+    const d = await page.textContent('#dsh-plan').catch(() => '');
+    check('J 期限切れ：ホームは通常の案内（「2週間無料で試せます。」も「トライアル中」も出ない）', /^ワークスペースは、ご利用プラン/.test(d) && !/2週間無料|トライアル中/.test(d), d);
+    await page.goto(base + '/account');
+    await settle(page, 900);
+    const t = await page.textContent('#acct-billing-status');
+    check('J 期限切れ：/account は「無料トライアルは終了しました。」と通常の案内・申し込みボタン', /^無料トライアルは終了しました。\/prep は、ご利用プランでお使いいただけます。/.test(t) && (await visible(page, '#acct-buy-monthly')), t);
+    const dl = page.waitForEvent('download');
+    await page.click('#acct-export-txt');
+    const txt = fs.readFileSync(await (await dl).path(), 'utf8');
+    check('J 期限切れ：集めたもの・メモの書き出しは従来どおりできる', txt.includes('トライアル中のメモ'), `txt=${txt.length}B`);
+    check('J 期限切れ：開始（start_trial）は呼ばれない', !state.trialStarts);
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+  for (const [label, extra, re] of [
+    ['学生', { student: true }, /^学生の申告により、\/prep を無料で使えます（2027年3月31日まで）。$/],
+    ['モニター', { monitor: { active: true, expires_on: '2027-12-12' } }, /^モニターとして、\/prep を無料で使えます（2027年12月12日まで）。$/],
+    ['契約済み', { sub: subRow() }, /^月額プランをご利用中です（次の更新：\d{4}年\d+月\d+日）。$/],
+  ]) {
+    /* 学生・モニター・契約済み（トライアル未使用）：/prep はそのまま開き（案内も開始ボタンも出ない）、/account・ホームの表示は従来のまま */
+    const state = Object.assign({ sub: null, trial: { row: null, active: false } }, extra);
+    const { ctx, page } = await newPage(browser, base, state);
+    await page.goto(base + PREP);
+    const st = await prepState(page);
+    await page.goto(base + '/account');
+    await settle(page, 900);
+    const t = await page.textContent('#acct-billing-status');
+    await page.goto(base + '/prep/dashboard');
+    await page.waitForFunction(() => { const e = document.getElementById('dsh-plan'); return e && /無料|ご利用|確かめられません/.test(e.textContent); }, null, { timeout: 15000 }).catch(() => null);
+    const d = await page.textContent('#dsh-plan').catch(() => '');
+    check(`J ${label}（トライアル未使用）：/prep は開き開始ボタンは出ない。/account・ホームの表示は従来のまま（トライアルの文なし）`,
+      st.pane && !st.gate && !(await page.$('[data-gate-trial]')) && re.test(t) && !/トライアル|2週間無料/.test(t + d) && !state.trialStarts, `${t} / ${d}`);
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+  {
+    /* マイグレーション未実行（trial_grants・is_trial が 404）：開始ボタンを出さない（押しても失敗するため）。ほかの表示は従来どおり */
+    const state = { sub: null };
+    const { ctx, page } = await newPage(browser, base, state);
+    await page.goto(base + PREP);
+    const st = await prepState(page);
+    const p0 = await page.textContent('.cmp-gate p').catch(() => '');
+    check('J 未実行（404）：案内は従来どおりで、開始ボタンも終了の文も出ない', st.gate === 'ご利用プランが必要です' && !(await page.$('[data-gate-trial]')) && !/トライアル/.test(p0), p0);
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+  {
+    /* 開始の失敗：文を出し、ボタンを押し直せる状態に戻す（案内のまま） */
+    const state = { sub: null, trial: { row: null, active: false, fail: true } };
+    const { ctx, page } = await newPage(browser, base, state);
+    await page.goto(base + PREP);
+    await prepState(page);
+    await page.click('[data-gate-trial]');
+    await page.waitForSelector('[data-gate-trial-err]:not([hidden])', { timeout: 10000 }).catch(() => null);
+    const err = await page.textContent('[data-gate-trial-err]').catch(() => '');
+    const dis = await page.$eval('[data-gate-trial]', (b) => b.disabled).catch(() => true);
+    check('J 開始の失敗：「はじめられませんでした…」を出し、ボタンは押し直せる。ワークスペースは開かない', /はじめられませんでした/.test(err) && !dis && !(await page.$('.cmp-pane')) && state.trialStarts === 1, err);
+    allErrors.push(...page.errors.filter((e) => !/boom/.test(e)), ...page.csp);
     await ctx.close();
   }
 

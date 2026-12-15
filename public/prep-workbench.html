@@ -537,6 +537,10 @@ body:has(.cmp-gate) { background: #f4f4f5; }
 .cmp-gate-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .cmp-gate .cmp-gate-sub { margin-top: 28px; }
 .cmp-gate-sub a { color: var(--accent); }
+/* #667：「2週間無料ではじめる」（button）と、その下の添え書き。ボタンは a の .cmp-gate-btn と同じ見た目にそろえる */
+button.cmp-gate-btn { font-family: inherit; cursor: pointer; }
+button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
+.cmp-gate .cmp-gate-note { font-size: 12.5px; }
 /* 章またぎの箇所（#643）：章ごとに開くボタンの行。開いている章は .on */
 .cmp-span-n { color: var(--text-sub); }
 .cmp-span .cmp-btn .cmp-coll-n { margin-left: 2px; }
