@@ -253,7 +253,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         check('E 統計や飾りなし（#671：見出しは3つ：テーマから開く・語から開く・最近の備え）', JSON.stringify(await page.$$eval('#dsh-in h2', (hs) => hs.filter((h) => h.offsetParent).map((h) => h.textContent))) === JSON.stringify(['テーマから開く', '語から開く', '最近の備え']));
         check('E タイトルに FishGate（#671：「ダッシュボード」の文字は外した。compare の名が無い）', (await page.title()) === 'FishGate');
         check('E 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
-        check('E 読み込むのは自分の一覧だけ（書き込みなし）', !log.some((r) => r.method !== 'GET' && r.method !== 'OPTIONS' && !/touch_last_active|is_student|is_monitor/.test(r.path)), log.filter((r) => r.method !== 'GET').map((r) => r.method + r.path).join(' '));
+        check('E 読み込むのは自分の一覧だけ（書き込みなし）', !log.some((r) => r.method !== 'GET' && r.method !== 'OPTIONS' && !/touch_last_active|is_student|is_monitor|is_trial/.test(r.path)), log.filter((r) => r.method !== 'GET').map((r) => r.method + r.path).join(' '));
         await shot(page, 'dashboard-pc.png');
         await page.fill('#dsh-q', 'ヨハネ 3章');
         await Promise.all([page.waitForURL('**/prep/jhn/3', { timeout: 15000 }).catch(() => {}), page.press('#dsh-q', 'Enter')]);

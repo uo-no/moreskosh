@@ -145,7 +145,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     check('J CTA は /prep/dashboard。旧 /prep/compare への参照なし', info.ctas.includes('/prep/dashboard') && !info.ctas.some((h) => /compare/.test(h || '')), info.ctas.join(' '));
     check('K フッターに /privacy・/terms・/tokushoho（#650）', info.ctas.includes('/privacy') && info.ctas.includes('/terms') && info.ctas.includes('/tokushoho'));
     check('K2 ボタンは冒頭と最下部の2つ。どちらも「あなただけのワークスペースをつくろう」→ /prep/dashboard（#653）', info.btns === 2 && info.heroBtn && info.ctas.filter((h) => h === '/prep/dashboard').length === 2 && info.btnTexts.every(([t, h]) => t === 'あなただけのワークスペースをつくろう' && h === '/prep/dashboard') && !info.text.includes('FishGate をはじめる'), JSON.stringify(info.btnTexts));
-    check('K4 未実装の機能（アンケート・2週間無料）を書かない（#653）', !/アンケート|2週間|２週間|無料期間|無料体験/.test(info.text));
+    check('K4 未実装の機能（アンケート）を書かない（#653。2週間無料は #667 で実装したので T1〜T3 で確かめる）', !/アンケート|無料期間|無料体験/.test(info.text));
     check('K5 ワークスペースの再現の中身は白のまま（#653）', info.winBg === 'rgb(250, 250, 250)', info.winBg);
     check('K3 「AI が聖書を翻訳することはありません。」を明記', info.text.includes('AI が聖書を翻訳することはありません。'));
     check('L noindex なし（meta robots・X-Robots-Tag とも）', info.robots === null && !(await raw(base, '/prep')).headers['x-robots-tag']);
