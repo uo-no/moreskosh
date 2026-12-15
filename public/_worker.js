@@ -7,7 +7,8 @@
  * 2. 言語別 OGP の書き換え（/en, /es, /sv）。
  * 3. /prep の有料化（キュー #594）：/api/billing/*（申し込み・お支払いの管理・Stripe からの通知）。
  *    /pdf の有料化の基盤（キュー #634）：/api/billing/pdf-checkout（ページ分のパックの都度払い）と、同じ webhook でのクレジットの記録。
- * 4. それ以外は静的アセットをそのまま返す。
+ * 4. 異常の記録と通知（キュー #672）：課金まわりで落ちたところを Supabase の ops_events に記録し、本番では Resend で運営者へメールする。
+ * 5. それ以外は静的アセットをそのまま返す。
  *
  * 呼び出されるパスは public/_routes.json の include に限る。
  */
@@ -295,13 +296,24 @@ function rowFromSubscription(sub, cfg, userId) {
     };
 }
 
-async function billingWebhook(request, env) {
+async function billingWebhook(request, env, report) {
     const cfg = billingConfig(env);
     if (cfg.error) return jsonRes(503, { error: cfg.error });
     const raw = await request.text();
-    if (!(await verifyStripeSignature(raw, request.headers.get('Stripe-Signature'), cfg.webhookSecret))) return jsonRes(400, { error: 'bad_signature' });
+    if (!(await verifyStripeSignature(raw, request.headers.get('Stripe-Signature'), cfg.webhookSecret))) {
+        /* #672：記録（本番では通知）。応答は従来どおり 400 */
+        if (report) await report('webhook_signature_failure', { has_signature_header: !!request.headers.get('Stripe-Signature') });
+        return jsonRes(400, { error: 'bad_signature' });
+    }
     let event;
     try { event = JSON.parse(raw); } catch (_) { return jsonRes(400, { error: 'bad_payload' }); }
+    /* #672：処理中の例外に通知の種類を添える（記録用。処理と応答は変えない） */
+    try { return await billingWebhookEvent(cfg, event); } catch (e) {
+        if (e && typeof e === 'object' && event && typeof event.type === 'string') e.opsEventType = event.type;
+        throw e;
+    }
+}
+async function billingWebhookEvent(cfg, event) {
     const obj = (event.data && event.data.object) || {};
     /* #634：/pdf のパック（都度払い）。サブスクとは別に処理する */
     if (/^checkout\.session\.(completed|async_payment_succeeded)$/.test(event.type) && obj.mode === 'payment') return pdfCreditWebhook(cfg, obj);
@@ -425,7 +437,7 @@ async function pdfCreditWebhook(cfg, obj) {
     }
 }
 
-async function billing(request, env, url) {
+async function billing(request, env, url, ctx) {
     if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST' } });
     /* 申し込み・管理は同じサイトの画面からだけ（Origin を確かめる）。通知は Stripe から（署名で確かめる） */
     if (url.pathname !== '/api/billing/webhook') {
@@ -436,19 +448,117 @@ async function billing(request, env, url) {
         if (url.pathname === '/api/billing/checkout') return await billingCheckout(request, env);
         if (url.pathname === '/api/billing/portal') return await billingPortal(request, env);
         if (url.pathname === '/api/billing/pdf-checkout') return await pdfCheckout(request, env);
-        if (url.pathname === '/api/billing/webhook') return await billingWebhook(request, env);
-    } catch (_) {
+        if (url.pathname === '/api/billing/webhook') return await billingWebhook(request, env, (kind, detail) => opsReport(env, ctx, url, kind, detail));
+    } catch (e) {
+        /* #672：記録（本番では通知）。応答は従来どおり 502 */
+        const kind = url.pathname === '/api/billing/webhook' ? 'webhook_processing_error' : 'billing_api_error';
+        await opsReport(env, ctx, url, kind, opsErrorDetail(e));
         return jsonRes(502, { error: 'upstream' });
     }
     return jsonRes(404, { error: 'not_found' });
 }
 
+/*
+ * 異常の記録と通知（キュー #672）
+ *
+ * 発火点は3つ（どれも課金まわり。認証は Supabase が直接受けるので Worker を通らない）：
+ *   webhook_signature_failure  Stripe からの通知の署名を確かめられなかった（応答 400 は従来どおり）
+ *   webhook_processing_error   通知の処理中の例外（サブスク・クレジット台帳の更新失敗を含む。応答 502 は従来どおり）
+ *   billing_api_error          申し込み・管理・パック購入の API の例外（応答 502 は従来どおり）
+ *
+ * 1. 記録：Supabase の ops_events（supabase/migrations/20261216000000_ops_events.sql）に1行足す（サービスキー。全件残す）。
+ * 2. 通知：本番だけ、Resend で ALERT_EMAIL へ1通。件名「[moreSkosh] <kind>」、本文は時刻・概要・ops_events の行 id だけ。
+ *    同じ kind の通知は1時間に1通まで（DB の ops_claim_notification が直近の通知済みの行で判定する）。送れなかったら印を戻す。
+ *    本番の判定：BILLING_ALLOW_LIVE=1（本番の課金の合図）か、本番のホスト（moreskosh.com・www.moreskosh.com・moreskosh.pages.dev）。
+ *    Preview（<ブランチ>.moreskosh.pages.dev など）では送らない（記録だけ）。RESEND_API_KEY・ALERT_EMAIL が無ければ送らない（記録だけ）。
+ * 3. detail・本文に秘密の値・個人情報（メールアドレスを含む）を入れない。例外の文言は伏せ字にして短く切る。
+ * 4. 記録・通知の失敗で本処理を落とさない：ctx.waitUntil で応答の後に回し、例外はすべて握る。応答コードは変えない。
+ */
+const RESEND_API = 'https://api.resend.com/emails';
+const ALERT_FROM = 'moreSkosh <noreply@moreskosh.com>';
+const OPS_PROD_HOSTS = ['moreskosh.com', 'www.moreskosh.com', 'moreskosh.pages.dev'];
+const OPS_SUMMARY = Object.freeze({
+    webhook_signature_failure: 'Stripe からの通知（/api/billing/webhook）の署名を確かめられなかった（署名なし・不一致・期限切れ）。応答は 400。',
+    webhook_processing_error: 'Stripe からの通知（/api/billing/webhook）の処理中に例外が起きた（サブスク・クレジット台帳の更新失敗を含む）。応答は 502。Stripe が再送する。',
+    billing_api_error: '課金・台帳の API（/api/billing/*）で例外が起きた。応答は 502。',
+});
+
+/* 例外の文言から秘密の値・個人情報らしいものを伏せ、短く切る */
+function opsScrub(s) {
+    return String(s == null ? '' : s)
+        .replace(/[^\s@'"<>(),;:]+@[^\s@'"<>(),;:]+/g, '[email]')
+        .replace(/\b(sk|rk|pk|whsec|sb_secret|sb_publishable)_[A-Za-z0-9_]+/g, '[key]')
+        .replace(/Bearer\s+\S+/gi, 'Bearer [token]')
+        .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[jwt]')
+        .slice(0, 200);
+}
+function opsErrorDetail(e) {
+    const d = {};
+    if (e && Number.isInteger(e.status)) d.status = e.status;
+    if (e && typeof e.opsEventType === 'string') d.event_type = opsScrub(e.opsEventType).slice(0, 80);
+    d.message = opsScrub(e && e.message !== undefined ? e.message : e);
+    return d;
+}
+function opsNotifyEnabled(env, url) {
+    if (!env.RESEND_API_KEY || !env.ALERT_EMAIL) return false;
+    return env.BILLING_ALLOW_LIVE === '1' || OPS_PROD_HOSTS.includes(url.hostname);
+}
+function opsJst(iso) {
+    const d = new Date(iso || Date.now());
+    if (Number.isNaN(d.getTime())) return String(iso);
+    const j = new Date(d.getTime() + 9 * 3600 * 1000).toISOString();
+    return j.slice(0, 10) + ' ' + j.slice(11, 19) + '（日本時間）';
+}
+function opsMail(kind, row) {
+    return {
+        subject: `[moreSkosh] ${kind}`,
+        text: `時刻：${opsJst(row.created_at)}\n概要：${OPS_SUMMARY[kind] || kind}\nops_events の行 id：${row.id}\n`,
+    };
+}
+async function opsRecordAndNotify(env, url, kind, detail) {
+    const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!serviceKey) return { recorded: false, notified: false };
+    const cfg = { serviceKey, supabaseUrl: env.SUPABASE_URL || SUPABASE_URL };
+    const rows = await sbAdmin(cfg, 'POST', 'ops_events?select=id,created_at', { kind, detail: Object.assign({ path: url.pathname }, detail || {}) }, { Prefer: 'return=representation' });
+    const row = Array.isArray(rows) ? rows[0] : rows;
+    if (!row || row.id == null) return { recorded: false, notified: false };
+    if (!opsNotifyEnabled(env, url)) return { recorded: true, notified: false };
+    const claimed = await sbAdmin(cfg, 'POST', 'rpc/ops_claim_notification', { p_id: row.id });
+    if (claimed !== true) return { recorded: true, notified: false, suppressed: true };
+    const mail = opsMail(kind, row);
+    let sent = false;
+    try {
+        const res = await fetch(RESEND_API, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ from: ALERT_FROM, to: [env.ALERT_EMAIL], subject: mail.subject, text: mail.text }),
+        });
+        sent = res.ok;
+    } catch (_) { sent = false; }
+    if (!sent) {
+        /* 送れなかった：印を戻し、次の発生で改めて通知できるようにする */
+        await sbAdmin(cfg, 'PATCH', `ops_events?id=eq.${encodeURIComponent(row.id)}`, { notified: false }, { Prefer: 'return=minimal' }).catch(() => {});
+    }
+    return { recorded: true, notified: sent };
+}
+/* 本処理から呼ぶ入口。例外は握る。ctx があれば応答の後に回し、無いとき（検証）はその場で待てるよう Promise を返す */
+function opsReport(env, ctx, url, kind, detail) {
+    let p;
+    try { p = opsRecordAndNotify(env, url, kind, detail).catch(() => ({ recorded: false, notified: false })); } catch (_) { return undefined; }
+    if (ctx && typeof ctx.waitUntil === 'function') {
+        try { ctx.waitUntil(p); return undefined; } catch (_) { /* 落とさない */ }
+    }
+    return p;
+}
+
+export const _ops = { opsScrub, opsErrorDetail, opsNotifyEnabled, opsMail, opsJst, opsRecordAndNotify, OPS_SUMMARY };  // 検証用
+
 export const _billing = { verifyStripeSignature, rowFromSubscription, formEncode, PDF_PACKS, pdfReturnPath };  // 検証用
 
 export default {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
         const url = new URL(request.url);
-        if (url.pathname.startsWith('/api/billing/')) return billing(request, env, url);
+        if (url.pathname.startsWith('/api/billing/')) return billing(request, env, url, ctx);
         if (WORD_PATH.test(url.pathname)) return relayWord(request, env, url);
         return ogp(request, env);
     },

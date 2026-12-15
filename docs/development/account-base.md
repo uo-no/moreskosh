@@ -19,6 +19,7 @@
 | `public/_headers` | 全体の CSP の `connect-src` に Supabase の URL を足す |
 | `supabase/tests/student_declaration_test.sql` | 学生の申告（#599）の DB 検証 |
 | `supabase/tests/billing_test.sql`・`tests/verify-billing-worker.mjs`・`tests/browser/verify-billing.cjs` | /prep の有料化（#594）の DB・Worker・ブラウザの検証（[billing.md](billing.md)） |
+| `supabase/tests/ops_events_test.sql`・`tests/verify-ops-events-worker.mjs` | 異常の記録と通知（#672）の DB・Worker の検証（[ops-events.md](ops-events.md)） |
 | `supabase/migrations/20261212000000_monitor_grant.sql`・`supabase/tests/monitor_grant_test.sql` | FishGate の無料モニター付与（#665）の表・判定と DB 検証（運用は [billing.md](billing.md) §5） |
 | `supabase/migrations/20261215000000_trial_grant.sql`・`supabase/tests/trial_grant_test.sql` | FishGate の2週間無料トライアル（#667）の表・開始・判定と DB 検証（運用は [billing.md](billing.md) §6） |
 | `tests/browser/verify-account.cjs` | ブラウザ検証（Supabase への通信は模擬） |
