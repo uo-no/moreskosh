@@ -281,6 +281,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [neighborhood-view-design.md](neighborhood-view-design.md)
 - [pdf-phase1.md](pdf-phase1.md)
 - [role-diagram-adapter.md](role-diagram-adapter.md)（文の関係図：変換側の機能情報の復元と計測、#669。`scripts/check-role-diagram.cjs` の使い方と変更前後の数値）
+- [role-diagram-rk.md](role-diagram-rk.md)（文の関係図：Reed-Kellogg の見せ方、#670。原語の併記・冠詞と前置詞の置き方・線の形・凡例・FishGate の連動と、NT 全体の幾何チェックの前後の数値）
 - [pdf-credit.md](pdf-credit.md)（/pdf の有料化の基盤：クレジット台帳・Stripe 都度払い・残高API、#634。管理画面での設定・返金と年2回の残高確認の手順を含む）
 - [phase-N-ux-audit-freeze.md](phase-N-ux-audit-freeze.md)
 - [phrase-reading.md](phrase-reading.md)

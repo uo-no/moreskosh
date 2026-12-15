@@ -41,6 +41,57 @@
   function A(n, a) { var v = n.attrs ? n.attrs[a] : undefined; return v === undefined ? null : v; }
   function kids(n) { return n.children || []; }
 
+  /* ── RK の見せ方（#670）────────────────────────────────────────
+   * 1. 語は2行：グロス（22）の下に原語を小さく（GK_S）常時併記する。幅は2行の広い方。
+   *    縦の余白は配置後に rkGeom（このファイルの末尾。L3S の結果にも使う）が語の帯を伸ばして作るので、
+   *    配置・経路の計算は従来の座標（字形 y-19..y+3、下線 y+4）のまま行う。
+   * 2. 冠詞は独立ノードにしない：名詞（頭）の下に短い斜め線で小さく淡く付ける
+   *    （art 語。行の配置・重なり解消・経路の障害物には入れない）。頭の下線は冠詞の
+   *    下まで伸ばし（ew）、頭からの修飾の線は冠詞の右から出す（sxOf）。
+   * 3. 前置詞は独立ノードにしない：小さく（PREP_S）書き、下線の代わりに目的語の線へ
+   *    下りる斜め線の上に置く。入ってくる線は斜め線の上端（tyOf）に着く。
+   * 4. 線の形：修飾は頭の直下で短く斜めに出て縦に落ち、入口で短く斜めに入る。
+   *    補語の区切りは「＼」（主語｜述語＼補語）。 */
+  var GK_S = 12.5 / 22, PREP_S = 15 / 22, PREP_GK_S = 11 / 22, ART_S = 11 / 22;
+  var PS = 7, ART_X = 9;
+  var pendingArt = null;
+  function gkOf(el) { var g = A(el, 'gk'); return g == null ? '' : String(g); }
+  function sxOf(a) { return a.x + (a.artEnd ? Math.min(a.artEnd + 4, a.w + (a.ew || 0)) : Math.min(14, a.w)); }
+  function tyOf(b) { return b.y + 4 - (b.slant ? PS : 0); }
+  function _tickSeg(kind, px, by) {
+    /* 補語の「＼」：足を px に置き、左上へ傾ける（足が接続先の語の字形に入らない） */
+    if (kind === 'vp') return [px - 10, by - 24, px, by];
+    return [px, by - 24, px, kind === 'sv' ? by + 10 : by];
+  }
+  function _tickD(kind, px, by) { var s = _tickSeg(kind, px, by); return 'M' + s[0] + ',' + s[1] + 'L' + s[2] + ',' + s[3]; }
+  function _flagged(k, f) { var v = k && A(k, 'flags'); return !!v && (' ' + v + ' ').indexOf(' ' + f + ' ') >= 0; }
+  /* 冠詞（det の語）を頭 host の下に付ける。返り値は頭の下に必要な幅（冠詞の右端）。 */
+  function attachArt(host, dets) {
+    var off = 0;
+    for (var i = 0; i < dets.length; i++) {
+      var d = dets[i];
+      if (EW.has(d)) continue;
+      var t = gkOf(d) || A(d, 'unicode') || d.text || '';
+      var aw = measure(t) * ART_S;
+      var w = { el: d, id: A(d, 'xml:id') || d.id || ('w' + words.length), text: t, gk: '', vn: A(d, 'vn'), w: aw,
+        x: host.x + ART_X + off, y: host.y, ay: host.y, ax: host.x + ART_X + off, art: true, host: host, adx: ART_X + off, ew: 0 };
+      if (w.vn) w.w += measure(w.vn + ' ') * ART_S;
+      words.push(w); EW.set(d, w);
+      off += w.w + 4;
+    }
+    if (off > 0) {
+      host.artEnd = ART_X + off - 4;
+      host.ew = Math.max(host.ew || 0, host.artEnd + 4 - host.w);
+    }
+    return host.artEnd || 0;
+  }
+  function _flushArt(dets, head) {
+    var left = dets.filter(function (d) { return !EW.has(d); });
+    if (!left.length) return;
+    if (pendingArt) pendingArt = pendingArt.filter(function (d) { return left.indexOf(d) < 0; });
+    if (head) attachArt(head, left);
+  }
+
   /* 頭・つなぎの判定では、機能（role 属性）を形態クラスからの推測より優先する（#669）。
      role を持つ子（adv/io/aux 等。SLOT の role を持つ子がいれば clause 側で扱われる）は
      その句の修飾要素であって頭ではないので、role の無い子から頭を選ぶ。
@@ -64,14 +115,26 @@
     return k.tag === 'w' ? (A(k, 'class') === 'conj' && !A(k, 'role')) : (A(k, 'class') === 'cl' || A(k, 'type') === 'group' || /Conj/.test(A(k, 'rule') || ''));
   }
 
-  function put(el, x, y) {
+  function put(el, x, y, opt) {
     var t = A(el, 'unicode') || el.text || '';
-    var w = { el: el, id: A(el, 'xml:id') || el.id || ('w' + words.length), text: t, w: measure(t), x: x, y: y, ay: y, ax: x };
+    var cls = A(el, 'class');
+    var gk = gkOf(el), vn = A(el, 'vn');
+    var fw = opt && opt.prep ? 'prep' : null;
+    var gS = fw ? PREP_S : 1, kS = fw ? PREP_GK_S : GK_S;
+    var gkLine = (gk && gk !== String(t).replace(/[,.;·:\u0387\u037E]+/g, '').trim() ? gk : '') + '';
+    var kw = measure((vn ? vn + ' ' : '') + gkLine) * kS;
+    var w = { el: el, id: A(el, 'xml:id') || el.id || ('w' + words.length), text: t, gk: gkLine, vn: vn, fw: fw, w: Math.max(measure(t) * gS, kw), x: x, y: y, ay: y, ax: x };
+    if (A(el, 'ptc') && (A(el, 'role') === 'v' || A(el, 'role') === 'vc')) w.ptc = true;
     var rx = A(el, 'rk-x'), ry = A(el, 'rk-y');
     if (rx !== null && ry !== null) { w.x = +rx; w.y = +ry; w.manual = true; }
     var rw = A(el, 'rk-w'); w.ew = rw !== null && isFinite(+rw) ? +rw : 0;
     words.push(w); EW.set(el, w);
-    return { head: w, tail: w, lead: w, w: w.w + 10, h: ROW };
+    var ext = w.w;
+    if (pendingArt && pendingArt.length && !fw && cls !== 'prep' && cls !== 'conj' && cls !== 'det') {
+      var dets = pendingArt; pendingArt = null;
+      ext = Math.max(ext, attachArt(w, dets));
+    }
+    return { head: w, tail: w, lead: w, w: ext + 10, h: ROW };
   }
 
   function place(n, x, y, pre) {
@@ -110,7 +173,7 @@
       }
       if (!first) {
         first = r.head; fl = conj ? conj.head : (r.lead || r.head);
-        var row = words.slice(n0).filter(function (w) { return w.ay === py; }); if (conj) row.push(conj.head);
+        var row = words.slice(n0).filter(function (w) { return w.ay === py && !w.art; }); if (conj) row.push(conj.head);
         tail = row.length ? row.reduce(function (m, w) { return w.x + w.w > m.x + m.w ? w : m; }, row[0]) : (r.tail || r.head);
       }
       GM.set(k, { nom: nom, py: py, floor: cy, conj: conj ? conj.head : null });
@@ -126,17 +189,27 @@
      ぶら下げると、見出し語が句の右寄りにある場合にグループ全体が見出し語
      より左へ流れ、線が重なる。見出し語からぶら下げれば、連なる語は
      1段ごとに右へ流れ、線は \ 方向にそろう。 */
+  /* 修飾として入る冠詞1語（冠詞＋句・冠詞＋分詞節など、頭の語の直前に並ばない冠詞）も独立の語にせず、頭の語の下の小さな印にする（#670） */
+  function _isLoneDet(k) { return k && k.tag === 'w' && A(k, 'class') === 'det'; }
   function mods(head, list, x, y0) {
+    if (head && !head.art) {
+      var dets = list.filter(_isLoneDet);
+      if (dets.length) { attachArt(head, dets); list = list.filter(function (k) { return !_isLoneDet(k); }); }
+    }
     var myWE = spWrapEff; var cy = y0, nom = y0, W = 0;
     for (var ki = 0; ki < list.length; ki++) {
       var k = list[ki];
-      var py = Math.max(nom + dyOf(k), cy); var px = x + IND + dxOf(k); var n0 = words.length; var r = place(k, px, py);
+      var py = Math.max(nom + dyOf(k), cy); var px = x + IND + dxOf(k);
+      if (head && head.artEnd) px = Math.max(px, sxOf(head) + 16 + dxOf(k));
+      var n0 = words.length; var r = place(k, px, py);
       if (!r.head) continue;
       var noInd = false;
       if (myWE !== null && x >= 0 && px - x + r.w > myWE) { var dx = x - px; words.slice(n0).forEach(function (w) { w.x += dx; if (!w.manual) w.ax += dx; }); noInd = true; }
-      edges.push({ a: head, b: r.lead || r.head, kind: 'mod', grp: k.tag === 'wg' ? k : null });
+      edges.push({ a: head, b: r.lead || r.head, kind: 'mod', grp: k.tag === 'wg' ? k : null, appos: _flagged(k, 'apposition') });
+      /* 修飾として入る前置詞句だけ、前置詞を斜め線の上に置く（文の基線に乗る前置詞句は平らなまま） */
+      if ((r.lead || r.head) && (r.lead || r.head).fw === 'prep') (r.lead || r.head).slant = true;
       if (k.tag === 'wg') GM.set(k, { nom: nom, py: py, floor: cy, conj: null });
-      W = Math.max(W, noInd ? r.w : IND + r.w); var hh = Math.max(r.h, ROW) + GAPV; cy = py + hh; nom += hh;
+      W = Math.max(W, noInd ? r.w : (px - x) + r.w); var hh = Math.max(r.h, ROW) + GAPV; cy = py + hh; nom += hh;
     }
     return { w: W, h: cy - y0 };
   }
@@ -177,7 +250,7 @@
   }
 
   function hgt(n) { if (HM.has(n)) return HM.get(n); var v = hgt_(n); HM.set(n, v); return v; }
-  function hMods(list) { var cy = 0; for (var i = 0; i < list.length; i++) { var h = hgt(list[i]); if (!h) continue; cy += Math.max(h, ROW) + GAPV; } return cy; }
+  function hMods(list) { var cy = 0; for (var i = 0; i < list.length; i++) { if (_isLoneDet(list[i])) continue; var h = hgt(list[i]); if (!h) continue; cy += Math.max(h, ROW) + GAPV; } return cy; }
   function hgt_(n) {
     if (n.tag === 'w') return ROW;
     var ks = kids(n); if (!ks.length) return 0;
@@ -227,7 +300,7 @@
     pre = pre || []; var myWE = spWrapEff;
     var pi = ks.findIndex(function (k) { return k.tag === 'w' && A(k, 'class') === 'prep'; });
     if (pi >= 0 && ks.length > 1) {
-      var n0 = words.length; var p = put(ks[pi], x, y); var nxX = x + p.w + 14;
+      var n0 = words.length; var p = put(ks[pi], x, y, { prep: true }); var nxX = x + p.w + 14;
       if (myWE !== null) { var _r = spWrapW - nxX; spWrapEff = _r > SP_MIN_WE ? _r : SP_MIN_WE; }
       var r = phrase(ks.filter(function (_, i) { return i !== pi; }), nxX, y); spWrapEff = myWE;
       if (spWrapW !== null && x >= 0 && nxX + r.w > spWrapW) {
@@ -249,26 +322,26 @@
     if (!hoist && pre.length === 0) {
       if (detInline && ks[hi].tag === 'w' && rest.length > 0 && rest.every(function (k) { return k.tag === 'w' && A(k, 'class') === 'det'; })) {
         var cx1 = x, firstDr1 = null;
-        for (var d1 = 0; d1 < rest.length; d1++) { var dr1 = put(rest[d1], cx1, y); if (!firstDr1) firstDr1 = dr1; cx1 += dr1.head.w + 14; }
-        var hr1 = place(ks[hi], cx1, y);
+        pendingArt = (pendingArt || []).concat(rest);
+        var hr1 = place(ks[hi], cx1, y); _flushArt(rest, hr1.head);
         if (b2UL && firstDr1) b2Pairs.push({ det: firstDr1.head, noun: hr1.head, el: null });
-        return { head: hr1.head, lead: EW.get(rest[0]) || hr1.head, tail: hr1.tail || hr1.head, w: cx1 - x + hr1.w, h: hr1.h, usedPre: true };
+        return { head: hr1.head, lead: hr1.lead || hr1.head, tail: hr1.tail || hr1.head, w: cx1 - x + hr1.w, h: hr1.h, usedPre: true };
       }
       if (detInline && ks[hi].tag === 'wg' && A(ks[hi], 'rule') === 'AdjpNp' && rest.length > 0 && rest.every(function (k) { return k.tag === 'w' && A(k, 'class') === 'det'; }) && kids(ks[hi]).every(function (c) { return c.tag === 'w'; })) {
         var cx2 = x, firstDr2 = null;
-        for (var d2 = 0; d2 < rest.length; d2++) { var dr2 = put(rest[d2], cx2, y); if (!firstDr2) firstDr2 = dr2; cx2 += dr2.head.w + 14; }
-        var hr2 = place(ks[hi], cx2, y);
+        pendingArt = (pendingArt || []).concat(rest);
+        var hr2 = place(ks[hi], cx2, y); _flushArt(rest, hr2.head);
         if (b2UL && firstDr2) b2Pairs.push({ det: firstDr2.head, noun: hr2.head, el: null });
-        return { head: hr2.head, lead: EW.get(rest[0]) || hr2.head, tail: hr2.tail || hr2.head, w: cx2 - x + hr2.w, h: hr2.h, usedPre: true };
+        return { head: hr2.head, lead: hr2.lead || hr2.head, tail: hr2.tail || hr2.head, w: cx2 - x + hr2.w, h: hr2.h, usedPre: true };
       }
       if (detInline && ks[hi].tag === 'wg' && A(ks[hi], 'rule') === 'NPofNP' && rest.length > 0 && rest.every(function (k) { return k.tag === 'w' && A(k, 'class') === 'det'; })) {
         var npKids = kids(ks[hi]); var npHead = npKids[0];
         if (npHead && npHead.tag === 'w' && !NONHEAD.has(A(npHead, 'class'))) {
           var cx3 = x, firstDr3 = null;
-          for (var d3 = 0; d3 < rest.length; d3++) { var dr3 = put(rest[d3], cx3, y); if (!firstDr3) firstDr3 = dr3; cx3 += dr3.head.w + 14; }
-          var hr3 = place(ks[hi], cx3, y);
+          pendingArt = (pendingArt || []).concat(rest);
+          var hr3 = place(ks[hi], cx3, y); _flushArt(rest, hr3.head);
           if (b2UL && firstDr3) b2Pairs.push({ det: firstDr3.head, noun: hr3.head, el: null });
-          return { head: hr3.head, lead: EW.get(rest[0]) || hr3.head, tail: hr3.tail || hr3.head, w: cx3 - x + hr3.w, h: hr3.h, usedPre: true };
+          return { head: hr3.head, lead: hr3.lead || hr3.head, tail: hr3.tail || hr3.head, w: cx3 - x + hr3.w, h: hr3.h, usedPre: true };
         }
       }
       if (detInline && ks[hi].tag === 'wg' && A(ks[hi], 'rule') === 'NPDetAdj' && rest.length > 0 && rest.every(function (k) { return k.tag === 'w' && A(k, 'class') === 'det'; })) {
@@ -276,25 +349,33 @@
         var npInner = npHead2 && npHead2.tag === 'wg' && A(npHead2, 'rule') === 'NPofNP' ? kids(npHead2)[0] : null;
         if ((npHead2 && npHead2.tag === 'w' && !NONHEAD.has(A(npHead2, 'class'))) || (npInner && npInner.tag === 'w' && !NONHEAD.has(A(npInner, 'class')))) {
           var cx4 = x, firstDr4 = null;
-          for (var d4 = 0; d4 < rest.length; d4++) { var dr4 = put(rest[d4], cx4, y); if (!firstDr4) firstDr4 = dr4; cx4 += dr4.head.w + 14; }
-          var hr4 = place(ks[hi], cx4, y);
+          pendingArt = (pendingArt || []).concat(rest);
+          var hr4 = place(ks[hi], cx4, y); _flushArt(rest, hr4.head);
           if (b2UL && firstDr4) b2Pairs.push({ det: firstDr4.head, noun: hr4.head, el: null });
-          return { head: hr4.head, lead: EW.get(rest[0]) || hr4.head, tail: hr4.tail || hr4.head, w: cx4 - x + hr4.w, h: hr4.h, usedPre: true };
+          return { head: hr4.head, lead: hr4.lead || hr4.head, tail: hr4.tail || hr4.head, w: cx4 - x + hr4.w, h: hr4.h, usedPre: true };
         }
       }
       if (detInline && ks[hi].tag === 'wg' && A(ks[hi], 'class') === 'cl' && rest.length > 0 && rest.every(function (k) { return k.tag === 'w' && A(k, 'class') === 'det'; })) {
         var cx5 = x, firstDr5 = null;
-        for (var d5 = 0; d5 < rest.length; d5++) { var dr5 = put(rest[d5], cx5, y); if (!firstDr5) firstDr5 = dr5; cx5 += dr5.head.w + 14; }
-        var hr5 = place(ks[hi], cx5, y);
+        pendingArt = (pendingArt || []).concat(rest);
+        var hr5 = place(ks[hi], cx5, y); _flushArt(rest, hr5.head);
         if (b2UL && firstDr5) b2Pairs.push({ det: firstDr5.head, noun: hr5.head, el: null });
-        return { head: hr5.head, lead: EW.get(rest[0]) || hr5.head, tail: hr5.tail || hr5.head, w: cx5 - x + hr5.w, h: hr5.h, usedPre: true };
+        return { head: hr5.head, lead: hr5.lead || hr5.head, tail: hr5.tail || hr5.head, w: cx5 - x + hr5.w, h: hr5.h, usedPre: true };
       }
-      var hr = place(ks[hi], x, y), m = mods(hr.head, rest, hr.head.x, y + hr.h);
+      /* 冠詞＋句（頭が語群）：頭の語を置く前に冠詞を予約し、頭の語の下に付けてから修飾を並べる（#670）。
+         前置詞句（冠詞＋前置詞句）は前置詞の下に付ける（mods の中で） */
+      var lone0 = ks[hi].tag === 'wg' && A(ks[hi], 'class') !== 'pp' ? rest.filter(_isLoneDet) : [];
+      if (lone0.length) pendingArt = (pendingArt || []).concat(lone0);
+      var hr = place(ks[hi], x, y); if (lone0.length) _flushArt(lone0, hr.head);
+      var m = mods(hr.head, rest, hr.head.x, y + hr.h);
       return { head: hr.head, lead: hr.lead || hr.head, tail: hr.tail || hr.head, w: Math.max(hr.w, (hr.head.x - x) + m.w), h: hr.h + m.h, usedPre: true };
     }
     var hr6, m6;
     if (isWg) {
+      var lone6 = A(ks[hi], 'class') !== 'pp' ? (hoist ? long : rest).filter(_isLoneDet) : [];
+      if (lone6.length) pendingArt = (pendingArt || []).concat(lone6);
       hr6 = place(ks[hi], x, y, pre.concat(hoist ? short : []));
+      if (lone6.length) _flushArt(lone6, hr6.head);
       if (hr6.usedPre) { m6 = mods(hr6.head, hoist ? long : rest, hr6.head.x, y + hr6.h); }
       else { m6 = mods(hr6.head, pre.concat(hoist ? short.concat(long) : rest), hr6.head.x, y + hr6.h); }
     } else {
@@ -305,7 +386,7 @@
 
   function resolve() {
     var R = function (w) { return { l: w.x - 6, r: w.x + w.w + 6, t: w.y - 26, b: w.y + 10 }; };
-    var au = words.filter(function (w) { return !w.manual; }).sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+    var au = words.filter(function (w) { return !w.manual && !w.art; }).sort(function (a, b) { return a.y - b.y || a.x - b.x; });
     var idx = new Map(au.map(function (w, i) { return [w, i]; }));
     for (var pass = 0; pass < 8; pass++) {
       var ch = false;
@@ -313,13 +394,14 @@
         var a = au[ai];
         for (var oi = 0; oi < words.length; oi++) {
           var o = words[oi];
-          if (o === a || (!o.manual && idx.get(o) > idx.get(a))) continue;
+          if (o === a || o.art || (!o.manual && idx.get(o) > idx.get(a))) continue;
           var p = R(a), q = R(o);
           if (p.l < q.r && q.l < p.r && p.t < q.b && q.t < p.b) { a.x = o.x + o.w + 14; ch = true; }
         }
       }
       if (!ch) break;
     }
+    words.forEach(function (w) { if (w.art) { w.x = w.host.x + w.adx; w.ax = w.x; w.y = w.host.y; w.ay = w.host.y; } });
   }
 
   /* ── 複数行エッジの迂回ルーティング ─────────────────────────────
@@ -330,6 +412,10 @@
    * 「横移動（アンダーライン高さ）→ 縦に降りる → 最後に斜め/横に入る」
    * 経路を e.d として事前計算する。直線より交差が減らない場合は直線のまま。 */
   function _inkBox(w) { return { l: w.x - 1, r: w.x + w.w + 1, t: w.y - 19, b: w.y + 3 }; }
+  /* 冠詞の印（名詞の下線の直下。斜めの短線＋小さな文字）の箱。配置の座標では下線の高さ y+4 の直下の薄い帯（#670）。
+     下線そのもの（y+4 の水平線）は当たりにしない */
+  function _artBox(w) { return { l: w.x - 8, r: w.x + w.w, t: w.y + 4.3, b: w.y + 6 }; }
+  function _obsBoxes(sent, onlyText) { return (onlyText ? sent.words.filter(function (w) { return w.text; }) : sent.words).map(_inkBox).concat((sent.arts || []).map(_artBox)); }
   function _segHits(x1, y1, x2, y2, r) {
     var inX = function (x) { return x >= r.l && x <= r.r; }, inY = function (y) { return y >= r.t && y <= r.b; };
     if (inX(x1) && inY(y1) || inX(x2) && inY(y2)) return true;
@@ -386,8 +472,8 @@
     var sRegV = [], sRegTopH = []; /* 反転S経路同士のレーン登録（文単位） */
     var sRegRetH = []; /* 反転Sの帰還横線レーン */
     var sTrunks = new Map(); /* 見出し語 -> 採用済みSの幹 [{XR, topY, reg}] */
-    var boxes = sent.words.map(_inkBox);
-    var blocks = sent.words.map(_blockBox);
+    var boxes = _obsBoxes(sent);
+    var blocks = sent.words.map(_blockBox).concat((sent.arts || []).map(_artBox));   /* 冠詞の印は字形・ブロック同じ箱（#670） */
     for (var ei = 0; ei < sent.edges.length; ei++) {
       var e = sent.edges[ei];
       var a = e.a, b = e.b, ay = a.y + 4, by = b.y + 4;
@@ -402,7 +488,7 @@
          左上へ斜めに届いてから、その左縁を短く降りてベースラインへ入る
          経路が交差ゼロで引ける場合はそちらを優先する（斜め+短い縦）。 */
       if (e.kind === 'mod' && dy >= 30) {
-        var sxN = a.x + Math.min(14, a.w);
+        var sxN = sxOf(a);
         var exN = b.x - PADX - 2, eyN = by > ay ? by - 24 : by + 22;
         /* 横に長い浅い斜めにならないよう、エントリー点が始点から
            140 以内のときだけ使う（折り返し幅ではチャネル迂回に任せる）。
@@ -410,7 +496,7 @@
            場合は使わない。連なる語への線は \ 方向（左上から右下）で
            入るのが原則で、/ で入ると同列の線と重なって見えるため、
            その場合は左側チャネル＋ \ 帰還（チャネル探索）に任せる。 */
-        if (Math.abs(exN - sxN) > 140 || exN < sxN - 6) exN = null;
+        if (Math.abs(exN - sxN) > 140 || exN < sxN - 6 || b.slant) exN = null;
         if (exN !== null) {
           var segsN = [[sxN, ay, exN, eyN], [exN, eyN, exN, by]];
           var cN = _count2(segsN, boxes, blocks);
@@ -434,9 +520,9 @@
           if (X !== ar) segs.push([ar, ay, X, ay]);
           segs.push([X, ay, X, by]);
           if (X !== bl) segs.push([X, by, bl, by]);
-          if (e.kind !== 'cont') segs.push([px, by - 24, px, e.kind === 'sv' ? by + 10 : by]);
+          if (e.kind !== 'cont') segs.push(_tickSeg(e.kind, px, by));
           var cc = _count2(segs, boxes, blocks);
-          if (_better2(cc, bestC)) { bestC = cc; winX = X; bestDD = 'M' + ar + ',' + ay + (X !== ar ? 'H' + X : '') + 'V' + by + (X !== bl ? 'H' + bl : '') + (e.kind !== 'cont' ? 'M' + px + ',' + (by - 24) + 'L' + px + ',' + (e.kind === 'sv' ? by + 10 : by) : ''); if (cc[0] === 0 && cc[1] === 0) break; }
+          if (_better2(cc, bestC)) { bestC = cc; winX = X; bestDD = 'M' + ar + ',' + ay + (X !== ar ? 'H' + X : '') + 'V' + by + (X !== bl ? 'H' + bl : '') + (e.kind !== 'cont' ? _tickD(e.kind, px, by) : ''); if (cc[0] === 0 && cc[1] === 0) break; }
         }
         /* 反転S（sv/vo/vp/cont）: 左チャネルが始点より左へ逆行する場合、
            mod と同条件で「右へ出て右側を降り、接続先の少し上で左へ寄せ、
@@ -459,10 +545,10 @@
               if (hConf7) continue;
               var px7 = Math.round((XR7 + XL7) / 2);
               var segs7 = [[ar, ay, XR7, ay], [XR7, ay, XR7, yS7], [XR7, yS7, XL7, yS7], [XL7, yS7, XL7, by], [XL7, by, bl, by]];
-              if (e.kind !== 'cont') segs7.push([px7, by - 24, px7, e.kind === 'sv' ? by + 10 : by]);
+              if (e.kind !== 'cont') segs7.push(_tickSeg(e.kind, px7, by));
               var cS7 = _count2(segs7, boxes, blocks);
               if (cS7[0] === 0 && cS7[1] === 0) {
-                e.d = 'M' + ar + ',' + ay + 'H' + XR7 + 'V' + yS7 + 'H' + XL7 + 'V' + by + 'H' + bl + (e.kind !== 'cont' ? 'M' + px7 + ',' + (by - 24) + 'L' + px7 + ',' + (e.kind === 'sv' ? by + 10 : by) : '');
+                e.d = 'M' + ar + ',' + ay + 'H' + XR7 + 'V' + yS7 + 'H' + XL7 + 'V' + by + 'H' + bl + (e.kind !== 'cont' ? _tickD(e.kind, px7, by) : '');
                 sRegV.push({ x: XR7, y1: ay, y2: yS7 });
                 sRegTopH.push({ y: ay, x1: ar, x2: XR7 });
                 sAdopted = true;
@@ -501,10 +587,10 @@
         /* 直交で解消しきれなければ、その結果を持ってチャネル経路へ進む */
       }
       var isMod = e.kind === 'mod';
-      var sx = isMod ? a.x + Math.min(14, a.w) : a.x + a.w / 2;
+      var sx = isMod ? sxOf(a) : a.x + a.w / 2;
       var sy = isMod ? ay : ay + 6;
       var tx = isMod ? b.x - PADX : b.x + b.w / 2;
-      var ty = isMod ? by : by - 24;
+      var ty = isMod ? tyOf(b) : by - 24;
       var others = boxes, othersB = blocks;
       var bestC2 = preC, bestD = preD;
       var yMid = isMod ? (by > ay ? by - 30 : by + 30) : ty;
@@ -787,8 +873,8 @@
     return { segs: segs, d: d };
   }
   function _separateCoincident(sent) {
-    var boxes = sent.words.map(_inkBox);
-    var blocks = sent.words.map(_blockBox);
+    var boxes = _obsBoxes(sent);
+    var blocks = sent.words.map(_blockBox).concat((sent.arts || []).map(_artBox));   /* 冠詞の印は字形・ブロック同じ箱（#670） */
     /* 全辺の確定経路を先に登録する（処理順に依存せず、後続の辺のレーンへ
        割り込む変換を防ぐ）。登録には辺の番号を持たせ、自己との重なりは除く。 */
     var regH = [], regV = [];
@@ -845,9 +931,12 @@
     if (e.d) return e.d;
     var a = e.a, b = e.b, ay = a.y + 4, by = b.y + 4;
     if (e.kind === 'mod') {
-      var sx = a.x + Math.min(14, a.w), tx = b.x - PADX;
-      if (Math.abs(tx - sx) > 150 && Math.abs(by - ay) > 40) return 'M' + sx + ',' + ay + 'V' + by + 'H' + tx;
-      return 'M' + sx + ',' + ay + 'L' + tx + ',' + by;
+      var sx = sxOf(a), tx = b.x - PADX, ty = tyOf(b);
+      /* 頭の直下で短く斜めに出て（5×7）、縦に落ち、入口で短く斜めに入る（#670）。 */
+      var T = sx + 5;
+      if (ty - ay >= 24 && tx - T >= 4 && tx - T <= 44) return 'M' + sx + ',' + ay + 'L' + T + ',' + (ay + 7) + 'V' + (ty - 12) + 'L' + tx + ',' + ty;
+      if (Math.abs(tx - sx) > 150 && Math.abs(ty - ay) > 40) return 'M' + sx + ',' + ay + 'V' + ty + 'H' + tx;
+      return 'M' + sx + ',' + ay + 'L' + tx + ',' + ty;
     }
     if (e.kind === 'dash') {
       var sx2 = a.x + a.w / 2, tx2 = b.x + b.w / 2;
@@ -859,7 +948,7 @@
     var px = (ar + bl) / 2, py = (ay + by) / 2;
     if (e.kind === 'sv') return d + 'M' + px + ',' + (py - 24) + 'L' + px + ',' + (py + 10);
     if (e.kind === 'vo') return d + 'M' + px + ',' + (py - 24) + 'L' + px + ',' + py;
-    return d + 'M' + (px + 9) + ',' + (py - 24) + 'L' + (px - 3) + ',' + py;
+    return d + _tickD('vp', px, py);
   }
 
   /* ── 下線回避（案2） ─────────────────────────────────────────
@@ -1053,7 +1142,7 @@
     /* 読書モード側のガード（#669）：この迂回は下向きの経路を前提に作られており、
        上の行へ戻る線（主語の末尾→上の行の補語など）では経路が崩れて語を横切ることがある。
        回避後に字形との交差が増える線は、元の経路のまま残す。 */
-    var avBoxes = sent.words.filter(function (w) { return w.text; }).map(_inkBox);
+    var avBoxes = _obsBoxes(sent, true);
     work.forEach(function (w) {
       if (!w.changed) return;
       var nd = _avPath(w.subs);
@@ -1063,7 +1152,7 @@
 
   /* 章単位レイアウト: 文シム木の配列 → 文ごとの {words, edges, w, h, y0} */
   function layoutChapter(sentenceRoots, opts) {
-    words = []; edges = []; EW = new Map(); HM = new Map(); GM = new Map(); b2Pairs = [];
+    words = []; edges = []; EW = new Map(); HM = new Map(); GM = new Map(); b2Pairs = []; pendingArt = null;
     spWrapW = opts && opts.spWrapW != null ? opts.spWrapW : null;
     spWrapEff = null;
     var out = [];
@@ -1075,13 +1164,111 @@
       cy += (r ? r.h : 0) + 70;
     }
     resolve();
+    /* 冠詞（art 語）は経路計算の語に入れず、文ごとに arts として別に持つ（#670） */
+    for (var si = 0; si < out.length; si++) { out[si].arts = out[si].words.filter(function (w) { return w.art; }); out[si].words = out[si].words.filter(function (w) { return !w.art; }); }
     for (var oi = 0; oi < out.length; oi++) { _routeLongEdges(out[oi]); _avoidUnderlineRuns(out[oi]); }
     return { sentences: out, height: cy };
+  }
+
+  /* ── rkGeom（#670）：配置後の縦の伸ばしと描画用の座標 ───────────────────
+   * 配置・経路は従来の座標（語の字形 y-19..y+3、下線 y+4）で計算済み。ここでは
+   * 各行の帯 [Y-19, Y+4] を DG だけ縦に伸ばして原語の行を入れ、冠詞のある行は
+   * 下線の下の帯 [Y+4, Y+10] を DA だけ伸ばして冠詞を入れる。写像 fy は単調な
+   * 区分線形なので、線と語の上下・交差の関係は配置時のまま保たれる（伸ばしで
+   * 新しい交差は生まれない）。線分は帯の境目で折って写す（縦線は縦のまま）。
+   * StudyPanel の局所図（L3S）の結果にも同じ関数を使う（エンジンに依らない）。 */
+  var DG = 15, DA = 10;
+  function rkGeom(laid) {
+    var rows = {}, arts = laid.arts || [];
+    laid.words.forEach(function (w) { if (!rows[w.y]) rows[w.y] = { y: w.y, art: false }; });
+    arts.forEach(function (a) { if (!rows[a.y]) rows[a.y] = { y: a.y, art: false }; rows[a.y].art = true; });
+    var iv = [];
+    Object.keys(rows).forEach(function (k) {
+      var r = rows[k];
+      iv.push({ s: r.y - 19, e: r.y + 4, add: DG });
+      iv.push({ s: r.y + 4, e: r.y + 10, add: r.art ? DA : 0 });
+    });
+    iv.sort(function (p, q) { return p.s - q.s || p.e - q.e; });
+    var mg = [];
+    iv.forEach(function (it) {
+      var last = mg[mg.length - 1];
+      if (last && it.s < last.e) { last.e = Math.max(last.e, it.e); last.add += it.add; }
+      else mg.push({ s: it.s, e: it.e, add: it.add });
+    });
+    mg = mg.filter(function (it) { return it.add > 0; });
+    function fy(y) {
+      var off = 0;
+      for (var i = 0; i < mg.length; i++) {
+        var it = mg[i];
+        if (y <= it.s) break;
+        if (y >= it.e) { off += it.add; continue; }
+        off += (y - it.s) * it.add / (it.e - it.s);
+        break;
+      }
+      return y + off;
+    }
+    var knots = [];
+    mg.forEach(function (it) { knots.push(it.s); knots.push(it.e); });
+    var bx = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+    function grow(x, y) { if (x < bx.minX) bx.minX = x; if (x > bx.maxX) bx.maxX = x; if (y < bx.minY) bx.minY = y; if (y > bx.maxY) bx.maxY = y; }
+    function fmt(v) { return Math.round(v * 10) / 10; }
+    function path(d) {
+      var toks = String(d || '').match(/[MLVH]|-?\d+(?:\.\d+)?/g) || [];
+      var out = '', cmd = null, x = 0, y = 0, i = 0;
+      var to = function (nx, ny) {
+        var y0 = y, x0 = x;
+        if (ny !== y0) {
+          var lo = Math.min(y0, ny), hi = Math.max(y0, ny);
+          var ks = knots.filter(function (k) { return k > lo && k < hi; });
+          if (ny < y0) ks.reverse();
+          ks.forEach(function (k) {
+            var t = (k - y0) / (ny - y0), kx = x0 + (nx - x0) * t;
+            if (nx !== x0) { out += 'L' + fmt(kx) + ',' + fmt(fy(k)); grow(kx, fy(k)); }
+          });
+        }
+        out += 'L' + fmt(nx) + ',' + fmt(fy(ny)); grow(nx, fy(ny));
+        x = nx; y = ny;
+      };
+      while (i < toks.length) {
+        var t = toks[i];
+        if (/^[MLVH]$/.test(t)) { cmd = t; i++; continue; }
+        var v = parseFloat(t);
+        if (cmd === 'M') { x = v; y = parseFloat(toks[i + 1]); i += 2; out += 'M' + fmt(x) + ',' + fmt(fy(y)); grow(x, fy(y)); cmd = 'L'; }
+        else if (cmd === 'L') { to(v, parseFloat(toks[i + 1])); i += 2; }
+        else if (cmd === 'H') { to(v, y); i++; }
+        else if (cmd === 'V') { to(x, v); i++; }
+        else i++;
+      }
+      return out;
+    }
+    var W = laid.words.map(function (w) {
+      var ul = fy(w.y + 4), top = fy(w.y - 19);
+      var o = { w: w, ul: ul, top: top, x1: w.x - PADX, x2: w.x + w.w + PADX + (w.ew || 0) };
+      if (w.fw === 'prep' && w.slant) {
+        /* 前置詞：下線の代わりに、入ってくる線の着く点（tyOf）から目的語の線へ下りる斜め線 */
+        var sy = fy(w.y + 4 - PS);
+        o.slant = [w.x - PADX, sy, w.x + w.w + PADX, ul];
+        o.gkY = sy - 3; o.glossY = o.gkY - 11;
+      } else {
+        o.gkY = ul - 4; o.glossY = w.fw === 'prep' ? o.gkY - 11 : ul - 19;
+      }
+      grow(o.x1, top); grow(o.x2, ul + (w.ptc ? 7 : 0));
+      return o;
+    });
+    var Ar = arts.map(function (a) {
+      var ul = fy(a.y + 4);
+      var o = { w: a, x: a.x, y: ul + 11, slant: [a.x - 7, ul, a.x - 2, ul + 9] };
+      grow(a.x - 7, ul); grow(a.x + a.w, ul + 14);
+      return o;
+    });
+    return { fy: fy, path: path, words: W, arts: Ar, bbox: bx };
   }
 
   global.RoleReadingLayout = {
     layoutChapter: layoutChapter,
     edgePath: edgePath,
+    rkGeom: rkGeom,
+    GK_S: GK_S, PREP_S: PREP_S, PREP_GK_S: PREP_GK_S, ART_S: ART_S,
     PADX: PADX,
     ROW: ROW
   };

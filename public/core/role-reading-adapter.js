@@ -91,6 +91,13 @@
         text: hasLabel ? (ja || '') : (node.text || ''), id: id
       };
       if (id) shimW.attrs['xml:id'] = id;
+      /* #670：原語をグロスの下に小さく常時併記する（句読点は図では外す）。
+         節の最初の語には節番号（vn）、分詞（形態の法が P）には ptc の印を付ける。 */
+      var gk = String(node.text || '').replace(/[,.;·:\u0387\u037E⸀-⸏]+/g, '').trim();
+      if (gk) shimW.attrs['gk'] = gk;
+      var rm = /:(\d+)!(\d+)$/.exec(ev.ref || '');
+      if (rm && rm[2] === '1') shimW.attrs['vn'] = rm[1];
+      if (/^V-[^-]*P(-|$)/.test(ev.morph_raw || '')) shimW.attrs['ptc'] = '1';
       var mc = morphClass(ev.morph_raw);
       if (mc) shimW.attrs['class'] = mc;
       applyStructure(shimW, node);

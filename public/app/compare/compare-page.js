@@ -1039,6 +1039,9 @@
     body.appendChild(holder);
     let n = 0;
     const move = () => {
+      /* #670：凡例は見えない描画用の箱から面の先頭へ移す */
+      const lg = holder.querySelector('.rk-legend');
+      if (lg) body.prepend(lg);
       holder.querySelectorAll('section.sd-sentence').forEach((sec) => {
         const i = n++;
         const sp = spanOf(i);
