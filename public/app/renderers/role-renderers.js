@@ -141,20 +141,12 @@ async function _renderRoleReadingView(app, srData, elData) {
             _rkLabelMap = enByRef;
         }
         chapter = RoleReadingAdapter.buildChapter(srData, offsets, _rkLabelMap);
-        /* PCでも横に長い文は下へ折り返す（スマホと同じ折り返し機構）。
-           折り返し幅は「表示カラム幅 ÷ 表示倍率」でレイアウト単位に換算する。 */
-        let wrapW;
-        if (window.innerWidth <= 900) {
-            wrapW = 342;
-        } else {
-            const availPx = (wrap.clientWidth > 0 ? wrap.clientWidth : 680) - 8;
-            wrapW = Math.round(availPx / textScale);
-            if (wrapW < 500) wrapW = 500;
-            if (wrapW > 1600) wrapW = 1600;
-        }
+        /* 折り返さない（StudyPanel の局所図と同じ spWrapW: null）。#681。
+           横に長い文は右へ流れ、見る側は横スクロール（パン）で追う。
+           幅・画面サイズ・語による分岐は持たない。 */
         result = RoleReadingLayout.layoutChapter(
             chapter.sentences.map(s => s.root),
-            { spWrapW: wrapW }
+            { spWrapW: null }
         );
     } catch (e) {
         const errEl = document.createElement('div');
