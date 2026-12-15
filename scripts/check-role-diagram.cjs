@@ -243,6 +243,7 @@ function pageMeasure(arg) {
 
 const CONFIGS = [
     { name: 'panel(L3S)', engine: 'RoleReadingLayoutL3S', wrap: null },
+    { name: 'reader-nowrap', engine: 'RoleReadingLayout', wrap: null }, /* #681：読書・FishGate の現行（折り返しなし） */
     { name: 'reader-pc(700)', engine: 'RoleReadingLayout', wrap: 700 },
     { name: 'reader-sp(342)', engine: 'RoleReadingLayout', wrap: 342 }
 ];

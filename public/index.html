@@ -3366,6 +3366,10 @@ display: none;
 .role-reading-view .sd-sentence {
     content-visibility: auto;
     contain-intrinsic-size: auto 800px;
+    /* #681：図は折り返さず右へ流れる。content-visibility は描画を文の箱で切るため、
+       箱を図の幅まで広げ、はみ出しは親（.sd-view の overflow-x:auto）の横スクロールで見る */
+    width: max-content;
+    min-width: 100%;
 }
 .sd-sentence-ref {
     font-size: var(--text-caption);
