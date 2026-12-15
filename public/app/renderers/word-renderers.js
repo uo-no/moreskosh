@@ -860,7 +860,7 @@ const WordOrderRenderer = {
         <div class="wlv-flow-section-compact">
             <div class="wlv-flow-head">
                 <span class="wlv-flow-label-compact">${_escH(_T('wlv.originalOrder', '原語の順序'))}</span>
-                <span class="wlv-flow-caption">${_escH(_T('wlv.tapHint', '気になる語をタップすると、その語の意味と働きが見られます'))}</span>
+                <span class="wlv-flow-caption" onclick="_wlvCaptionCue(this)">${_escH(_T('wlv.tapHint', '気になる語をタップすると、その語の意味と働きが見られます'))}</span>
             </div>
             <div class="wlv-flow-stream" id="wlv-flow-stream">
                 ${chipsHTML}

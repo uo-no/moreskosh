@@ -323,21 +323,20 @@ async function _renderMobileVerseArea(vNum, words) {
     const previous = inspector.querySelector('.mvv-inline-translation');
     if (previous) previous.remove();
     inspector.prepend(translation);
-    /* 訳文側にも保存ハイライトを出す（非同期でセグメント化＋塗布）。 */
+    /* 訳文を語の区間に組み直して押せるようにし、保存ハイライトも出す（非同期。#674）。 */
     _mvvPaintTranslationHighlights(translation, book ? book.key : '', ch, vNum, text);
 }
 
-/* モバイル節ビューの訳文側のハイライト: その節に保存ハイライトがある場合
-   のみ、訳文をアラインメントのセグメントで組み直して本文ビューと同じ
-   規則（セグメントのトークン集合が保存範囲と重なれば塗る）で塗る。
-   ハイライトが無い節・対応表が無い／本文と一致しない場合は、従来どおり
-   プレーンテキストのまま一切変更しない。 */
+/* モバイル節ビューの訳文：アラインメントのセグメントで組み直し、語を押せるようにする（#674）。
+   押すと下の「原語の順序」の同じ語を押したことになる（_mvvSegClick）。対応の無い区間
+   （助詞・句読点など）は従来どおりプレーンテキストで、押せる見た目にしない。
+   あわせて、その節に保存ハイライトがあれば本文ビューと同じ規則（セグメントのトークン集合が
+   保存範囲と重なれば塗る）で塗る。
+   対応表が無い／本文と一致しない場合は、従来どおりプレーンテキストのまま一切変更しない。
+   （#674 以前はハイライトのある節だけを組み直していたため、その節の訳文は押せそうな
+   見た目（.ja-seg のカーソル）で押しても反応しなかった。） */
 async function _mvvPaintTranslationHighlights(translationEl, bookKey, ch, vNum, text) {
     if (!translationEl || !bookKey || ch == null || vNum == null) return;
-    if (!window.App || !window.App.storage) return;
-    const has = window.App.storage.getHighlights().some(h => h && h.tokenStart != null
-        && String(h.book) === String(bookKey) && Number(h.chapter) === Number(ch) && Number(h.verse) === Number(vNum));
-    if (!has) return;
     const data = await _loadJaAlignForRender(_mvvDisplayTrans(), bookKey, ch);
     if (!data || !data.verses) return;
     const vdata = data.verses[String(vNum)];
@@ -347,10 +346,14 @@ async function _mvvPaintTranslationHighlights(translationEl, bookKey, ch, vNum, 
     if (!translationEl.isConnected) return;
     const body = translationEl.querySelector('.mvv-body');
     if (!body) return;
-    body.innerHTML = segs.map(s =>
-        `<span class="ja-seg" data-ja-book="${_escH(bookKey)}" data-ja-ch="${ch}" data-ja-v="${vNum}" data-ja-tokens="${(s.tokens || []).join(',')}">${_escH(s.t)}</span>`
-    ).join('');
-    if (typeof _applySegHighlightsIn === 'function') _applySegHighlightsIn(translationEl, bookKey, ch, vNum);
+    body.innerHTML = segs.map(s => {
+        const toks = (s.tokens || []).filter(n => Number.isFinite(Number(n)) && Number(n) >= 1);
+        if (!toks.length) return _escH(s.t);
+        return `<span class="ja-seg" data-ja-book="${_escH(bookKey)}" data-ja-ch="${ch}" data-ja-v="${vNum}" data-ja-tokens="${toks.join(',')}" onclick="_mvvSegClick(this,event)">${_escH(s.t)}</span>`;
+    }).join('');
+    const has = !!(window.App && window.App.storage) && window.App.storage.getHighlights().some(h => h && h.tokenStart != null
+        && String(h.book) === String(bookKey) && Number(h.chapter) === Number(ch) && Number(h.verse) === Number(vNum));
+    if (has && typeof _applySegHighlightsIn === 'function') _applySegHighlightsIn(translationEl, bookKey, ch, vNum);
 }
 
 /**
