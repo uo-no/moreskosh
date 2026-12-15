@@ -486,6 +486,30 @@
       var e = sent.edges[ei];
       var a = e.a, b = e.b, ay = a.y + 4, by = b.y + 4;
       var dy = Math.abs(by - ay);
+      /* 並列の語（同じ行の左右）を結ぶ破線（#680）：下線の下から出て上から入る形（既定）は、
+         横に並んだ2語のつながりが読み取りにくい。間に他の語が無ければ、下線の高さを横に結ぶ。
+         間に語があるときは従来の経路選びへ進む。 */
+      if (e.kind === 'dash' && dy <= 8 && b.x >= a.x + a.w + 8) {
+        var hzL = a.x + a.w + 4, hzR = b.x - 4, hzClear = true;
+        for (var hw = 0; hw < sent.words.length; hw++) {
+          var ow = sent.words[hw];
+          if (ow === a || ow === b || !ow.text) continue;
+          if (Math.abs(ow.y + 4 - ay) <= 8 && ow.x - 3 < hzR && ow.x + ow.w + 3 > hzL) { hzClear = false; break; }
+        }
+        /* 他の線がこの区間の下線の高さを横切るなら、線どうしの交差を増やさないため従来の経路に任せる */
+        for (var ho = 0; hzClear && ho < sent.edges.length; ho++) {
+          var oe = sent.edges[ho];
+          if (oe === e || oe.a === a || oe.a === b || oe.b === a || oe.b === b) continue;
+          var oseg = _parsePath(oe.d || edgePath(oe));
+          for (var hs = 0; hs < oseg.length; hs++) {
+            var sg = oseg[hs];
+            if (sg[1] === sg[3] || !((sg[1] < ay && sg[3] > ay) || (sg[1] > ay && sg[3] < ay))) continue;
+            var hx = sg[0] + (sg[2] - sg[0]) * (ay - sg[1]) / (sg[3] - sg[1]);
+            if (hx > hzL - 1 && hx < hzR + 1) { hzClear = false; break; }
+          }
+        }
+        if (hzClear) { e.d = 'M' + hzL + ',' + ay + 'H' + hzR; continue; }
+      }
       /* 端点の語も障害物に含めて既定経路を数える。到達の斜め線が
          自分自身の接続先の字形の角を切るケースをここで拾う。 */
       var defC = _count2(_defaultSegs(e), boxes, blocks);

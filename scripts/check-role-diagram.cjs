@@ -198,7 +198,7 @@ function pageMeasure(arg) {
         res.sentences.forEach((laid, si) => {
             /* #670 以降、冠詞は名詞の下の小さな印（laid.arts）。字形の箱は名詞の下線の帯（y+4〜y+5）に置いて数える（変更前は独立の語として words に入る） */
             const ws = laid.words.filter((w) => w.text).concat((laid.arts || []).map((a) => ({ x: a.x, w: a.w, y: a.y, art: true, text: a.text, host: a.host })));
-            let cross = 0, crossOwn = 0, ul = 0, lx = 0, diag = 0;
+            let cross = 0, crossOwn = 0, ul = 0, lx = 0, diag = 0, sr = 0, srBad = 0;
             const segsOf = laid.edges.map((e) => parse(e.d || L.edgePath(e)));
             for (let i = 0; i < laid.edges.length; i++) {
                 for (const s of segsOf[i]) if (s[0] !== s[2] && s[1] !== s[3] && Math.hypot(s[2] - s[0], s[3] - s[1]) > 40) diag++;
@@ -208,6 +208,18 @@ function pageMeasure(arg) {
                     if (ei.a === ej.a || ei.a === ej.b || ei.b === ej.a || ei.b === ej.b) continue;
                     if (segsOf[i].some((a) => segsOf[j].some((b) => segX(a, b)))) lx++;
                 }
+            }
+            /* #680：同じ行（基線の差 8px 以内）に左右に並ぶ2語を結ぶ破線＝節のつながり（sr）のうち、下線より下から出て
+               接続先の字の上に入る形（srBad＝並列の語どうしなのに下→上で結ぶ、読み取りにくい形）を数える */
+            for (let i = 0; i < laid.edges.length; i++) {
+                const e = laid.edges[i];
+                if (!e.a || !e.b || e.kind !== 'dash') continue;
+                if (Math.abs(e.a.y - e.b.y) > 8 || e.b.x < e.a.x + e.a.w) continue;
+                sr++;
+                const sg = segsOf[i];
+                if (!sg.length) continue;
+                const f = sg[0], l = sg[sg.length - 1];
+                if (f[1] > e.a.y + 4.5 && l[3] < e.b.y - 8) srBad++;
             }
             for (const e of laid.edges) {
                 const segs = parse(e.d || L.edgePath(e));
@@ -222,7 +234,7 @@ function pageMeasure(arg) {
             }
             const sig = laid.words.map((w) => w.id + '@' + Math.round(w.x) + ',' + Math.round(w.y - laid.y0)).join(';') + '|' +
                 laid.edges.map((e) => e.kind + ':' + (e.a && e.a.id) + '>' + (e.b && e.b.id)).join(';');
-            per.push({ ref: chap.sentences[si].ref, cross, crossOwn, ul, lx, diag, sig, kinds: laid.edges.map((e) => e.kind) });
+            per.push({ ref: chap.sentences[si].ref, cross, crossOwn, ul, lx, diag, sr, srBad, sig, kinds: laid.edges.map((e) => e.kind) });
         });
         out[cfg.name] = per;
     }
@@ -258,9 +270,9 @@ async function geometry(coreDir, chapters, browser) {
 }
 
 function summarize(per) {
-    const s = { sentences: per.length, cross: 0, crossOwn: 0, ul: 0, lx: 0, diag: 0, sentencesWithCross: 0, sentencesWithLx: 0, kinds: {} };
+    const s = { sentences: per.length, cross: 0, crossOwn: 0, ul: 0, lx: 0, diag: 0, sr: 0, srBad: 0, sentencesWithSrBad: 0, sentencesWithCross: 0, sentencesWithLx: 0, kinds: {} };
     for (const p of per) {
-        s.lx += p.lx; s.diag += p.diag; if (p.lx) s.sentencesWithLx++;
+        s.lx += p.lx; s.diag += p.diag; s.sr += p.sr; s.srBad += p.srBad; if (p.srBad) s.sentencesWithSrBad++; if (p.lx) s.sentencesWithLx++;
         s.cross += p.cross; s.crossOwn += p.crossOwn; s.ul += p.ul; if (p.cross) s.sentencesWithCross++;
         for (const k of p.kinds) s.kinds[k] = (s.kinds[k] || 0) + 1;
     }
@@ -313,7 +325,7 @@ async function main() {
                 }
                 result.geometry[cfg.name] = g;
                 console.log(`[幾何 ${cfg.name}] 文 ${g.current.sentences}`);
-                const line = (lbl, s) => console.log(`  ${lbl}: 線×語の交差 ${s.cross}（うち自分の端の語 ${s.crossOwn}）・交差のある文 ${s.sentencesWithCross}・下線への重なり ${s.ul}・線どうしの交差/重なり ${s.lx}（文 ${s.sentencesWithLx}）・長い斜め線（40px 超） ${s.diag}・線の種類 ${JSON.stringify(s.kinds)}`);
+                const line = (lbl, s) => console.log(`  ${lbl}: 線×語の交差 ${s.cross}（うち自分の端の語 ${s.crossOwn}）・交差のある文 ${s.sentencesWithCross}・下線への重なり ${s.ul}・線どうしの交差/重なり ${s.lx}（文 ${s.sentencesWithLx}）・長い斜め線（40px 超） ${s.diag}・同じ行に並ぶ2語を結ぶ破線 ${s.sr}（うち下→上で結ぶ形 ${s.srBad}・文 ${s.sentencesWithSrBad}）・線の種類 ${JSON.stringify(s.kinds)}`);
                 if (g.baseline) line('baseline', g.baseline);
                 line('current ', g.current);
                 if (base) {
