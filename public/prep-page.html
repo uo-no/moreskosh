@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- FishGate の入口ページ（/prep、キュー #642）。公開の説明ページ：noindex を付けない。sitemap-core.xml に載せる。
      見せ方は #649 で LP として大きく見せ、#650 で「方向性 v2」（白ベースに Apple の大きさ＋Linear の光・奥行き・動き）に作り直した。
-     文面の核は #642 のまま。CTA は /prep/dashboard（ログインはそちらで行う）。
+     文面の核は #642 のまま。CTA は /prep/start（#668：登録なしで3問に答える → 完成 → 保存して2週間無料。ログインはそちらで行う）。
      #653（v3）：冒頭の小さな行（魚の門／英語の行）を外し、冒頭にも CTA を置いた（行き先は最下部と同じ /prep/dashboard）。
      ワークスペースの再現は灰の帯の上に置いて周囲でコントラストを作り、できること以下の余白と文字を締めた。
      #653 項目8：冒頭は FishGate → コピー → 説明文（本人の最終文）→ CTA の順。旧い冒頭説明文（魚の門は、都に糧が…）は外し、
@@ -280,6 +280,7 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-cta h2 { margin-bottom: var(--space-xl); }
 .fg-act { margin-top: var(--space-xl); }
 .fg-act p, .fg-cta p { margin: var(--space-md) 0 0; font-size: var(--text-body); color: var(--text-sub); }
+.fg-act p.fg-steps, .fg-cta p.fg-steps { color: var(--text-sub); } /* #668：流れ（答える→完成する→保存して無料ではじめる）の1行 */
 .fg-act p.fg-trial, .fg-cta p.fg-trial { color: var(--text-main); font-weight: var(--weight-semibold); } /* #667：CTA の下の「カードは要りません。2週間無料で試せます。」 */
 a.fg-btn { position: relative; display: inline-block; padding: calc(var(--space-md) * 1.15) calc(var(--space-7) * 1.1); background: linear-gradient(180deg, #2b2b2b, #050505); color: #fff; border-radius: var(--radius-pill); text-decoration: none; font-size: var(--text-title); font-weight: var(--weight-semibold); letter-spacing: 0.01em;
   box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 18px 40px -12px rgba(0,0,0,0.5); transition: transform .25s ease, box-shadow .25s ease; }
@@ -380,8 +381,9 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <p class="fg-copy fg-grad fg-r"><span class="fg-ph">語るに備える、</span><span class="fg-ph">その側に。</span></p>
             <p class="fg-core fg-r"><span class="fg-ph">原語と訳を見比べ、</span><span class="fg-ph">語義の分布を確かめ、</span><span class="fg-ph">必要なものを集めて原稿へ。</span><span class="fg-ph">みことばを語る者のための</span><span class="fg-ph">ワークスペースです。</span></p>
             <div class="fg-act fg-r">
-                <a class="fg-btn" href="/prep/dashboard">あなただけのワークスペースをつくろう</a>
+                <a class="fg-btn" href="/prep/start">あなただけのワークスペースをつくろう</a>
                 <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">2週間無料で試せます。</span></p>
+                <p class="fg-steps"><span class="fg-ph">3つの質問に答えると、</span><span class="fg-ph">ワークスペースができます。</span><span class="fg-ph">保存して、2週間無料ではじめます。</span></p>
                 <p><span class="fg-ph">パスワードは要りません。</span><span class="fg-ph">Google、またはメールで届くリンクで入れます。</span></p>
             </div>
 
@@ -649,8 +651,9 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
         <div class="fg-in">
             <div class="fg-ctabox fg-r">
                 <div class="fg-glow"><h2 id="fg6" class="fg-grad"><span class="fg-ph">語るに備える、</span><span class="fg-ph">その側に。</span></h2></div>
-                <a class="fg-btn" href="/prep/dashboard">あなただけのワークスペースをつくろう</a>
+                <a class="fg-btn" href="/prep/start">あなただけのワークスペースをつくろう</a>
                 <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">2週間無料で試せます。</span></p>
+                <p class="fg-steps"><span class="fg-ph">3つの質問に答えると、</span><span class="fg-ph">ワークスペースができます。</span><span class="fg-ph">保存して、2週間無料ではじめます。</span></p>
                 <p><span class="fg-ph">パスワードは要りません。</span><span class="fg-ph">Google、またはメールで届くリンクで入れます。</span></p>
             </div>
         </div>

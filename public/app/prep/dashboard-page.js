@@ -190,6 +190,9 @@
     const el = $('dsh-plan');
     let acc;
     try { acc = await A.prepAccess(); } catch (_) { acc = { allowed: false, reason: 'unknown' }; }
+    /* #668：使える状態でワークスペースの入口（この画面）を開いたら、/prep/start の回答キーを消す（構成 compare_config_v1 は残す）。
+       学生の申告から直接ここへ来た人も同じ。登録の途中で離れた人（使えない状態）の回答は残す */
+    if (acc && acc.allowed) { try { localStorage.removeItem('prep_start_answers_v1'); } catch (_) { /* 静寂 */ } }
     let sub = acc.subscription || null;
     if (!sub && acc.reason !== 'subscription') { try { sub = await A.billing.get(); } catch (_) { /* 読めなくても表示は続ける */ } }
     /* #647：アカウント設定への入口は右上のアイコンのメニューにある。ここのボタンは、申し込み・申告が要るとき（使えない状態）だけ出す */

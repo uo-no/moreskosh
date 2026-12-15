@@ -93,7 +93,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       addTitles: [...document.querySelectorAll('.fg-addc h3')].map((e) => e.textContent),
       addText: document.querySelector('.fg-add')?.textContent || '',
       noHave: [...document.querySelectorAll('.fg-nohave li')].map((e) => e.textContent),
-      ctaNotes: [...document.querySelectorAll('.fg-act p:not(.fg-trial), .fg-cta p:not(.fg-trial)')].map((e) => e.textContent),
+      ctaNotes: [...document.querySelectorAll('.fg-act p:not(.fg-trial):not(.fg-steps), .fg-cta p:not(.fg-trial):not(.fg-steps)')].map((e) => e.textContent),
       ctaTrial: [...document.querySelectorAll('.fg-act p.fg-trial, .fg-cta p.fg-trial')].map((e) => e.textContent),
       priceTrial: document.querySelectorAll('.fg-prices > div')[3]?.textContent.replace(/\s/g, ''),
       fine: document.querySelector('.fg-fine')?.textContent,
@@ -142,9 +142,9 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     check('G 価格（月 ¥1,000・年 ¥9,800）', info.text.includes('¥1,000') && info.text.includes('¥9,800'));
     check('H 学生は無料・登録が必要・申告3項目', info.priceStudent === '学生無料' && info.priceShapes.every((n) => n === 2 || n === 1) && info.priceNotes.join('|') === '（税込）|（税込）||（カード不要）' && info.text.includes('アカウントの登録をして') && ['学校名', '学年', '卒業年月'].every((w) => info.text.includes(w)));
     check('I 「読むことと検索は無料のまま」を明記', info.text.includes('読むことと検索は無料のまま'));
-    check('J CTA は /prep/dashboard。旧 /prep/compare への参照なし', info.ctas.includes('/prep/dashboard') && !info.ctas.some((h) => /compare/.test(h || '')), info.ctas.join(' '));
+    check('J CTA は /prep/start（#668）。旧 /prep/compare への参照なし', info.ctas.includes('/prep/start') && !info.ctas.some((h) => /compare/.test(h || '')), info.ctas.join(' '));
     check('K フッターに /privacy・/terms・/tokushoho（#650）', info.ctas.includes('/privacy') && info.ctas.includes('/terms') && info.ctas.includes('/tokushoho'));
-    check('K2 ボタンは冒頭と最下部の2つ。どちらも「あなただけのワークスペースをつくろう」→ /prep/dashboard（#653）', info.btns === 2 && info.heroBtn && info.ctas.filter((h) => h === '/prep/dashboard').length === 2 && info.btnTexts.every(([t, h]) => t === 'あなただけのワークスペースをつくろう' && h === '/prep/dashboard') && !info.text.includes('FishGate をはじめる'), JSON.stringify(info.btnTexts));
+    check('K2 ボタンは冒頭と最下部の2つ。どちらも「あなただけのワークスペースをつくろう」→ /prep/start（#653・#668）', info.btns === 2 && info.heroBtn && info.ctas.filter((h) => h === '/prep/start').length === 2 && info.btnTexts.every(([t, h]) => t === 'あなただけのワークスペースをつくろう' && h === '/prep/start') && !info.text.includes('FishGate をはじめる'), JSON.stringify(info.btnTexts));
     check('K4 未実装の機能（アンケート）を書かない（#653。2週間無料は #667 で実装したので T1〜T3 で確かめる）', !/アンケート|無料期間|無料体験/.test(info.text));
     check('K5 ワークスペースの再現の中身は白のまま（#653）', info.winBg === 'rgb(250, 250, 250)', info.winBg);
     check('K3 「AI が聖書を翻訳することはありません。」を明記', info.text.includes('AI が聖書を翻訳することはありません。'));

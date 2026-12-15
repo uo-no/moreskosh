@@ -3551,13 +3551,19 @@
       try { localStorage.setItem(FLOW_HINT_KEY, '1'); } catch (_) { /* 保存できない環境では次回も出る（静寂） */ }
     };
   }
+  /* #668：/prep/start で「いつも使う訳を取り込む」を選んだ人に、ワークスペースを初めて開いたとき1回だけ、取り込みへの案内を出す。
+     印（prep_start_import_hint_v1）は /prep/start が置き、出した時点で消す。見た目と閉じ方は下の「自分の訳文」の案内と同じ（kind＝mine） */
+  const IMPORT_HINT_KEY = 'prep_start_import_hint_v1';
+  function importHintPending() { try { return localStorage.getItem(IMPORT_HINT_KEY) === '1'; } catch (_) { return false; } }
   function showArrivalHint(hasRef) {
     const el = $('#cmp-hint');
     if (!el || !hasRef || !S.ref || S.ot) return;
-    if (!flowHintDone()) { showFlowHint(el); return; }
-    if (cfg.mats.some(isMineMat) || hintDone()) return;
+    const fromStart = importHintPending();
+    if (fromStart) { try { localStorage.removeItem(IMPORT_HINT_KEY); } catch (_) { /* 静寂 */ } }
+    if (!fromStart && !flowHintDone()) { showFlowHint(el); return; }
+    if (!fromStart && (cfg.mats.some(isMineMat) || hintDone())) return;
     el.dataset.kind = 'mine';
-    el.innerHTML = '<span>自分の訳文を並べて見比べるには、</span>'
+    el.innerHTML = `<span>${fromStart ? 'いつも使う訳を取り込んで、原語と見比べられます。' : '自分の訳文を並べて見比べるには、'}</span>`
       + '<button type="button" class="cmp-btn" data-hint="mine">取り込みの画面を開く</button>'
       + '<button type="button" class="cmp-x cmp-hint-x" data-hint="close" aria-label="案内を閉じる（次からは出しません）" title="閉じる（次からは出しません）">×</button>';
     el.hidden = false;
