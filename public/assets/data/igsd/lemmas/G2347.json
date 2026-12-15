@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2347",
  "strong": "G2347",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -25,7 +25,8 @@
    "def": "終末の大患難。終わりの日に先立つ、前例のない大きな苦難。「大いなる患難」と呼ばれる用例。",
    "def_en": "The unprecedented great affliction that comes before the last days; a use called the \"great tribulation\".",
    "def_es": "La gran aflicción sin precedentes que viene antes de los últimos días; uso llamado la «gran tribulación».",
-   "def_sv": "Den aldrig tidigare skådade stora nöd som kommer före de sista dagarna; användning som kallas ”den stora nöden”."
+   "def_sv": "Den aldrig tidigare skådade stora nöd som kommer före de sista dagarna; användning som kallas ”den stora nöden”.",
+   "note": "マタイ24章や黙示録7:14の「大患難」の範囲は、終わりの直前の特定の期間を指すと読むか、教会の歴史全体にわたる苦難を含むと読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "3",

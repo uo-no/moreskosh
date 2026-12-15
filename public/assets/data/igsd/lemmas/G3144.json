@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3144",
  "strong": "G3144",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,11 @@
    "label_en": "witness (one who testifies to what he saw or knew)",
    "label_es": "testigo (el que da testimonio de lo que vio o supo)",
    "label_sv": "vittne (den som vittnar om vad han sett eller vetat)",
-   "def": "証人。見聞きした出来事（イエスの復活・業・苦難）の目撃者・証言者としての証人。",
-   "def_en": "A witness as eyewitness and testifier to events seen and heard (Jesus' resurrection, works, suffering).",
-   "def_es": "Un testigo como testigo ocular y declarante de hechos vistos y oídos (la resurrección de Jesús, sus obras, su sufrimiento).",
-   "def_sv": "Ett vittne som ögonvittne och berättare om det som setts och hörts (Jesu uppståndelse, gärningar, lidande)."
+   "def": "証人。見聞きした出来事（イエスの復活・業・苦難）の目撃者・証言者としての証人。キリスト自身を「忠実な証人」と呼ぶ称号用法は語義5。",
+   "def_en": "A witness as eyewitness and testifier to events seen and heard (Jesus' resurrection, works, suffering). The title \"the faithful witness\" for Christ himself is sense 5.",
+   "def_es": "Un testigo como testigo ocular y declarante de hechos vistos y oídos (la resurrección de Jesús, sus obras, su sufrimiento). El título «el testigo fiel» para Cristo mismo es el sentido 5.",
+   "def_sv": "Ett vittne som ögonvittne och berättare om det som setts och hörts (Jesu uppståndelse, gärningar, lidande). Titeln ”det trogna vittnet” för Kristus själv är betydelse 5.",
+   "note": "ヘブル12:1「雲のような証人たち」が、信仰を証言した者たちを指すか、見守る観客のように読むか、またルカ11:48の証人に承認の含みがあるかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "3",
@@ -48,6 +49,18 @@
    "def_en": "An expression calling God (or the listeners) as witness that one's words and thoughts are true.",
    "def_es": "Una expresión que llama a Dios (o a los oyentes) como testigo de que las propias palabras y pensamientos son verdaderos.",
    "def_sv": "Ett uttryck som åkallar Gud (eller åhörarna) som vittne till att ens ord och tankar är sanna."
+  },
+  {
+   "id": "5",
+   "label": "忠実な証人（称号）",
+   "label_en": "the faithful witness (title)",
+   "label_es": "el testigo fiel (título)",
+   "label_sv": "det trogna vittnet (titel)",
+   "def": "忠実な証人。キリストを指す称号（黙示録1:5「忠実な証人」、3:14「忠実で真実な証人」）。イエスの復活・業・苦難を見聞きして証言する者（語義2）とは分ける。",
+   "def_en": "\"The faithful witness,\" a title of Christ (REV 1:5; \"the faithful and true witness,\" REV 3:14). Distinct from one who testifies to Jesus' resurrection, works, and suffering (sense 2).",
+   "def_es": "«El testigo fiel», título de Cristo (Ap 1:5; «el testigo fiel y verdadero», Ap 3:14). Se distingue de quien da testimonio de la resurrección, las obras y el sufrimiento de Jesús (sentido 2).",
+   "def_sv": "”Det trogna vittnet”, en titel för Kristus (Upp 1:5; ”det trogna och sanna vittnet”, Upp 3:14). Skiljs från den som vittnar om Jesu uppståndelse, gärningar och lidande (betydelse 2).",
+   "note": ""
   }
  ],
  "idioms": [],
@@ -65,8 +78,8 @@
   "n58010028011": "1",
   "n66002013026": "3",
   "n60005001009": "2",
-  "n66001005006": "2",
-  "n66003014014": "2",
+  "n66001005006": "5",
+  "n66003014014": "5",
   "n45001009001": "4",
   "n50001008001": "4",
   "n44022020008": "3"

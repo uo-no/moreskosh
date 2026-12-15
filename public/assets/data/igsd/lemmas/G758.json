@@ -3,7 +3,7 @@
  "lemmaId": "grc:G758",
  "strong": "G758",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "ruler / leader / official",
    "label_es": "gobernante / líder / autoridad",
    "label_sv": "härskare / ledare / ämbetsman",
-   "def": "人間の支配者・指導者。ユダヤの議員や指導者（οἱ ἄρχοντες τῶν Ἰουδαίων）、会堂司（ἄρχων τῆς συναγωγῆς）、異邦人の支配者、役人、民の長など。",
-   "def_en": "A human ruler or leader: Jewish councillors and leaders (οἱ ἄρχοντες τῶν Ἰουδαίων), the synagogue ruler (ἄρχων τῆς συναγωγῆς), Gentile rulers, officials, heads of a people, and so on.",
-   "def_es": "Un gobernante o líder humano: miembros del concilio y líderes judíos (οἱ ἄρχοντες τῶν Ἰουδαίων), el principal de la sinagoga (ἄρχων τῆς συναγωγῆς), gobernantes gentiles, funcionarios, jefes de un pueblo, etc.",
-   "def_sv": "En mänsklig härskare eller ledare: judiska rådsmedlemmar och ledare (οἱ ἄρχοντες τῶν Ἰουδαίων), synagogföreståndaren (ἄρχων τῆς συναγωγῆς), hednaherrar, ämbetsmän, folkhövdingar osv."
+   "def": "人間の支配者・指導者。ユダヤの議員や指導者（οἱ ἄρχοντες τῶν Ἰουδαίων）、会堂司（ἄρχων τῆς συναγωγῆς）、異邦人の支配者、役人、民の長など。キリストを「地上の王たちの支配者」と呼ぶ呼称も含む（黙示録1:5）。",
+   "def_en": "A human ruler or leader: Jewish councillors and leaders (οἱ ἄρχοντες τῶν Ἰουδαίων), the synagogue ruler (ἄρχων τῆς συναγωγῆς), Gentile rulers, officials, heads of a people, and so on. Includes the title of Christ as ruler of the kings of the earth (REV 1:5).",
+   "def_es": "Un gobernante o líder humano: miembros del concilio y líderes judíos (οἱ ἄρχοντες τῶν Ἰουδαίων), el principal de la sinagoga (ἄρχων τῆς συναγωγῆς), gobernantes gentiles, funcionarios, jefes de un pueblo, etc. Incluye el título de Cristo como soberano de los reyes de la tierra (REV 1:5).",
+   "def_sv": "En mänsklig härskare eller ledare: judiska rådsmedlemmar och ledare (οἱ ἄρχοντες τῶν Ἰουδαίων), synagogföreståndaren (ἄρχων τῆς συναγωγῆς), hednaherrar, ämbetsmän, folkhövdingar osv. Inbegriper titeln på Kristus som härskare över jordens kungar (REV 1:5)."
   },
   {
    "id": "2",
@@ -51,7 +51,8 @@
   "n41003022016": "2",
   "n42012058009": "1",
   "n42014001011": "1",
-  "n40009023009": "1"
+  "n40009023009": "1",
+  "n66001005015": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -75,7 +76,8 @@
   "n41003022016": "cite:3",
   "n42012058009": "cite:1",
   "n42014001011": "cite:1",
-  "n40009023009": "cite:1"
+  "n40009023009": "cite:1",
+  "n66001005015": "manual"
  },
  "multi_assignments": {
   "n42024020009": {
@@ -201,18 +203,6 @@
    "division": 3
   },
   "n43014030011": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 2,
-    "2": 1
-   },
-   "by": "multi-div",
-   "division": 3
-  },
-  "n66001005015": {
    "senses": [
     "1",
     "2"

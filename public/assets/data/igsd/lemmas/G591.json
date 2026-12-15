@@ -3,7 +3,7 @@
  "lemmaId": "grc:G591",
  "strong": "G591",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to pay back / give back (what is owed)",
    "label_es": "devolver / pagar (lo que se debe)",
    "label_sv": "att betala tillbaka / ge igen (det som är skyldigt)",
-   "def": "返す。借り・負債・賃金・納めるべきものなど、相手に渡すべきものを返す・支払う・納める。",
-   "def_en": "To give back, pay, or render to another what is rightly due: a debt, wages, or something owed.",
-   "def_es": "Dar de vuelta, pagar o entregar a otro lo que se le debe con justicia: una deuda, un salario o algo que se adeuda.",
-   "def_sv": "Ge tillbaka, betala eller lämna till en annan det som rättmätigt tillkommer honom: en skuld, en lön eller något som är skyldigt.",
+   "def": "返す。借り・負債・賃金・納めるべきものなど、相手に渡すべきものを返す・支払う・納める。主に立てた誓いを果たして返す用法も含む（マタイ5:33）。",
+   "def_en": "To give back, pay, or render to another what is rightly due: a debt, wages, or something owed. Includes fulfilling to the Lord the oaths one has sworn (MAT 5:33).",
+   "def_es": "Dar de vuelta, pagar o entregar a otro lo que se le debe con justicia: una deuda, un salario o algo que se adeuda. Incluye cumplir al Señor los juramentos hechos (MAT 5:33).",
+   "def_sv": "Ge tillbaka, betala eller lämna till en annan det som rättmätigt tillkommer honom: en skuld, en lön eller något som är skyldigt. Inbegriper att inför Herren uppfylla de eder man har svurit (MAT 5:33).",
    "note": "マタ5:26、マタ18:25-34、マタ20:8、マタ22:21、ルカ7:42、ルカ10:35、ロマ13:7、コリ一7:3。"
   },
   {

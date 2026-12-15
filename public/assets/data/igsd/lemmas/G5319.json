@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5319",
  "strong": "G5319",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -35,10 +35,10 @@
    "label_en": "to appear in person (manifestation)",
    "label_es": "manifestarse en persona (manifestación)",
    "label_sv": "att visa sig personligen (uppenbarelse)",
-   "def": "姿を現す。人格的な主体（イエス・キリスト、命として語られるもの）が目に見える形で現れる。",
-   "def_en": "A personal subject (Jesus Christ, or what is spoken of as life) appears in visible form.",
-   "def_es": "Un sujeto personal (Jesucristo, o lo que se habla como vida) aparece en forma visible.",
-   "def_sv": "Ett personligt subjekt (Jesus Kristus, eller det som omtalas som liv) visar sig i synlig form.",
+   "def": "姿を現す。人格的な主体（イエス・キリスト、命として語られるもの）が目に見える形で現れる。キリストだけでなく、信者自身が栄光のうちに、またさばきの座の前に現れる用法も含む（コロサイ3:4、Ⅱコリント5:10）。",
+   "def_en": "A personal subject (Jesus Christ, or what is spoken of as life) appears in visible form. Includes believers themselves appearing in glory and before the judgment seat, not Christ alone (COL 3:4; 2CO 5:10).",
+   "def_es": "Un sujeto personal (Jesucristo, o lo que se habla como vida) aparece en forma visible. Incluye que los creyentes mismos aparezcan en gloria y ante el tribunal, no solo Cristo (COL 3:4; 2CO 5:10).",
+   "def_sv": "Ett personligt subjekt (Jesus Kristus, eller det som omtalas som liv) visar sig i synlig form. Inbegriper att de troende själva visar sig i härlighet och inför domarsätet, inte bara Kristus (COL 3:4; 2CO 5:10).",
    "note": "マコ16:12・14、ヨハ21:1・14、コロ3:4、テモ一3:16、ヘブ9:26、ペテ一1:20、ペテ一5:4、ヨハ一1:2、ヨハ一3:5・8。"
   }
  ],
@@ -56,7 +56,8 @@
   "n51003004013": "3",
   "n54003016010": "3",
   "n60001020006": "3",
-  "n60005004002": "3"
+  "n60005004002": "3",
+  "n47005010005": "3"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -72,7 +73,8 @@
   "n51003004013": "cite:1",
   "n54003016010": "ln-sense",
   "n60001020006": "ln-sense",
-  "n60005004002": "ln-sense"
+  "n60005004002": "ln-sense",
+  "n47005010005": "manual"
  },
  "multi_assignments": {
   "n62004009003": {
@@ -120,17 +122,6 @@
    "by": "multi"
   },
   "n47003003001": {
-   "senses": [
-    "3",
-    "1"
-   ],
-   "counts": {
-    "3": 1,
-    "1": 1
-   },
-   "by": "multi"
-  },
-  "n47005010005": {
    "senses": [
     "3",
     "1"

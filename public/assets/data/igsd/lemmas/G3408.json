@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3408",
  "strong": "G3408",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "reward (from God)",
    "label_es": "recompensa (de parte de Dios)",
    "label_sv": "lön (från Gud)",
-   "def": "天・神からの報い、報いを受けること。",
-   "def_en": "Reward from heaven or from God; receiving a reward.",
-   "def_es": "Recompensa del cielo o de Dios; recibir una recompensa.",
-   "def_sv": "Belöning från himlen eller från Gud; att få en belöning."
+   "def": "天・神からの報い、報いを受けること。偽善者が人からの称賛で報いを受け尽くすように、人に見られることで尽きてしまう報いも含む（マタイ6:2、6:5、6:16）。",
+   "def_en": "Reward from heaven or from God; receiving a reward. Includes the reward that is exhausted by human praise, as the hypocrites receive their reward in full from being seen by others (MAT 6:2, MAT 6:5, MAT 6:16).",
+   "def_es": "Recompensa del cielo o de Dios; recibir una recompensa. Incluye la recompensa que se agota con la alabanza humana, como los hipócritas que ya reciben su recompensa al ser vistos por los demás (MAT 6:2, MAT 6:5, MAT 6:16).",
+   "def_sv": "Belöning från himlen eller från Gud; att få en belöning. Inbegriper lönen som förbrukas genom människors beröm, som hycklarna som redan får sin lön genom att ses av andra (MAT 6:2, MAT 6:5, MAT 6:16)."
   },
   {
    "id": "2",
@@ -33,10 +33,10 @@
    "label_en": "reward for wrongdoing",
    "label_es": "paga de la injusticia",
    "label_sv": "lön för orättfärdighet",
-   "def": "不義の報い。不義によって得る報酬、悪の報い。",
-   "def_en": "Pay gained by unrighteousness; the reward of evil.",
-   "def_es": "Paga obtenida por la injusticia; el pago del mal.",
-   "def_sv": "Lön som vinns genom orättfärdighet; ondskans lön."
+   "def": "不義の報い。不義によって得る報酬、悪の報い。バラムの不義の報酬のように、不義によって得る報酬も含む（ユダ1:11）。",
+   "def_en": "Pay gained by unrighteousness; the reward of evil. Includes the wages of unrighteousness gained by Balaam (JUD 1:11).",
+   "def_es": "Paga obtenida por la injusticia; el pago del mal. Incluye el salario de la injusticia ganado por Balaam (JUD 1:11).",
+   "def_sv": "Lön som vinns genom orättfärdighet; ondskans lön. Inbegriper orättfärdighetens lön som Bileam vann (JUD 1:11)."
   }
  ],
  "idioms": [],
@@ -65,7 +65,8 @@
   "n54005018014": "2",
   "n44001018007": "3",
   "n45004004005": "2",
-  "n59005004003": "2"
+  "n59005004003": "2",
+  "n65001011014": "3"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -93,20 +94,10 @@
   "n54005018014": "cite:1",
   "n44001018007": "cite:1",
   "n45004004005": "cite:2",
-  "n59005004003": "cite:2"
+  "n59005004003": "cite:2",
+  "n65001011014": "manual"
  },
  "multi_assignments": {
-  "n65001011014": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 5,
-    "2": 2
-   },
-   "by": "multi"
-  },
   "n43004036003": {
    "senses": [
     "1",

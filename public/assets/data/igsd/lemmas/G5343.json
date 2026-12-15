@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5343",
  "strong": "G5343",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to flee / run away",
    "label_es": "huir / escapar",
    "label_sv": "att fly / rymma",
-   "def": "逃げる。危険・迫害・裁きなどから逃れる、逃げ去る。",
-   "def_en": "To escape or run away from danger, persecution, judgment, and the like.",
-   "def_es": "Escapar o huir del peligro, la persecución, el juicio y semejantes.",
-   "def_sv": "Fly eller rymma undan fara, förföljelse, dom och liknande."
+   "def": "逃げる。危険・迫害・裁きなどから逃れる、逃げ去る。死そのものが人から逃げ去る擬人化も含む（黙示録9:6）。",
+   "def_en": "To escape or run away from danger, persecution, judgment, and the like. Includes death itself fleeing from people, personified (REV 9:6).",
+   "def_es": "Escapar o huir del peligro, la persecución, el juicio y semejantes. Incluye la muerte misma huyendo de las personas, personificada (REV 9:6).",
+   "def_sv": "Fly eller rymma undan fara, förföljelse, dom och liknande. Inbegriper att döden själv flyr från människor, personifierad (REV 9:6)."
   },
   {
    "id": "2",

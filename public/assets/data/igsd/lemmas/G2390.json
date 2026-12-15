@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2390",
  "strong": "G2390",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "to heal spiritually / restore",
    "label_es": "sanar espiritualmente / restaurar",
    "label_sv": "att hela andligen / återupprätta",
-   "def": "霊的に癒す。罪・背きからの立ち直りを与える、いやす。",
-   "def_en": "To give restoration from sin and rebellion; to heal.",
-   "def_es": "Dar restauración del pecado y la rebelión; sanar.",
-   "def_sv": "Ge upprättelse från synd och uppror; hela."
+   "def": "霊的に癒す。罪・背きからの立ち直りを与える、いやす。キリストの傷によって癒されることや、足の悪い者が外れずに癒される共同体の比喩も含む（Ⅰペテロ2:24、ヘブル12:13）。",
+   "def_en": "To give restoration from sin and rebellion; to heal. Includes being healed by Christ's wounds and the lame being healed rather than put out of joint, as a picture of the community (1PE 2:24; HEB 12:13).",
+   "def_es": "Dar restauración del pecado y la rebelión; sanar. Incluye ser sanado por las heridas de Cristo y que el cojo sea sanado en vez de dislocarse, como imagen de la comunidad (1PE 2:24; HEB 12:13).",
+   "def_sv": "Ge upprättelse från synd och uppror; hela. Inbegriper att bli helad genom Kristi sår och att den lame helas i stället för att vrickas ur led, som bild för församlingen (1PE 2:24; HEB 12:13)."
   }
  ],
  "idioms": [],
@@ -49,7 +49,8 @@
   "n42022051013": "1",
   "n44028008023": "1",
   "n42009011022": "1",
-  "n42008047025": "1"
+  "n42008047025": "1",
+  "n60002024024": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -72,7 +73,8 @@
   "n42022051013": "multi",
   "n44028008023": "multi",
   "n42009011022": "multi",
-  "n42008047025": "multi"
+  "n42008047025": "multi",
+  "n60002024024": "manual"
  },
  "multi_assignments": {
   "n40013015033": {
@@ -124,18 +126,6 @@
    "division": 5
   },
   "n44010038018": {
-   "senses": [
-    "2",
-    "1"
-   ],
-   "counts": {
-    "2": 4,
-    "1": 2
-   },
-   "by": "multi-div",
-   "division": 5
-  },
-  "n60002024024": {
    "senses": [
     "2",
     "1"

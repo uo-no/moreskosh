@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5401",
  "strong": "G5401",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -47,10 +47,10 @@
    "label_en": "respect / honor",
    "label_es": "respeto / honra",
    "label_sv": "aktning / ära",
-   "def": "敬意。ロマ13:7 で、τιμή と並べて、相手に払うべき敬意として述べられる。",
-   "def_en": "In ROM 13:7, set alongside τιμή as the respect owed to another.",
-   "def_es": "En ROM 13:7, puesto junto a τιμή como el respeto que se debe a otro.",
-   "def_sv": "I ROM 13:7 ställt vid sidan av τιμή som den aktning som man är skyldig en annan.",
+   "def": "敬意。ロマ13:7 で、τιμή と並べて、相手に払うべき敬意として述べられる。主人や夫など人に対して払う畏れ・敬意ある振る舞い、「恐れとおののきをもって」仕える態度も含む（Ⅰペテロ2:18、3:2、エペソ6:5）。",
+   "def_en": "In ROM 13:7, set alongside τιμή as the respect owed to another. Includes reverent respect shown toward people such as masters or a husband, and serving “with fear and trembling” (1PE 2:18; 1PE 3:2; EPH 6:5).",
+   "def_es": "En ROM 13:7, puesto junto a τιμή como el respeto que se debe a otro. Incluye el respeto reverente mostrado hacia personas como los amos o el marido, y servir «con temor y temblor» (1PE 2:18; 1PE 3:2; EPH 6:5).",
+   "def_sv": "I ROM 13:7 ställt vid sidan av τιμή som den aktning som man är skyldig en annan. Inbegriper vördnadsfull aktning visad mot människor som herrar eller en make, och att tjäna ”med fruktan och bävan” (1PE 2:18; 1PE 3:2; EPH 6:5).",
    "note": "ロマ13:7（τῷ τὸν φόβον τὸν φόβον）。"
   }
  ],
@@ -88,7 +88,10 @@
   "n47005011004": "2",
   "n40028008008": "1",
   "n40028004004": "1",
-  "n42008037015": "1"
+  "n42008037015": "1",
+  "n60002018006": "4",
+  "n60003002004": "4",
+  "n49006005009": "4"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -114,21 +117,13 @@
   "n47005011004": "ln-sense",
   "n40028008008": "multi",
   "n40028004004": "multi",
-  "n42008037015": "multi"
+  "n42008037015": "multi",
+  "n60002018006": "manual",
+  "n60003002004": "manual",
+  "n49006005009": "manual"
  },
  "multi_assignments": {
   "n47007015016": {
-   "senses": [
-    "1",
-    "4"
-   ],
-   "counts": {
-    "1": 2,
-    "4": 2
-   },
-   "by": "multi"
-  },
-  "n49006005009": {
    "senses": [
     "1",
     "4"
@@ -344,28 +339,6 @@
    "rule_by": "ln-sense",
    "division": null,
    "current": "3",
-   "by": "multi-conflict"
-  },
-  "n60002018006": {
-   "senses": [
-    "2",
-    "4"
-   ],
-   "rule_sense": "2",
-   "rule_by": "ln-sense",
-   "division": null,
-   "current": "4",
-   "by": "multi-conflict"
-  },
-  "n60003002004": {
-   "senses": [
-    "2",
-    "4"
-   ],
-   "rule_sense": "2",
-   "rule_by": "ln-sense",
-   "division": null,
-   "current": "4",
    "by": "multi-conflict"
   },
   "n60003016005": {

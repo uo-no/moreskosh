@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3709",
  "strong": "G3709",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "God's wrath (judgment)",
    "label_es": "la ira de Dios (juicio)",
    "label_sv": "Guds vrede (dom)",
-   "def": "神の怒り。神（またキリスト）の怒り。終わりの日に現れる裁きとしての怒り、今すでに臨む怒りを含む。",
-   "def_en": "The anger of God (and of Christ): wrath as judgment appearing on the last day, and wrath already coming now.",
-   "def_es": "La ira de Dios (y de Cristo): ira como juicio que aparece en el último día, e ira que ya viene ahora.",
-   "def_sv": "Guds (och Kristi) vrede: vrede som dom som uppenbaras på den sista dagen, och vrede som redan kommer nu."
+   "def": "神の怒り。神（またキリスト）の怒り。終わりの日に現れる裁きとしての怒り、今すでに臨む怒りを含む。生まれながら「怒りの子ら」であるという身分を表す定型も含む（エペソ2:3）。",
+   "def_en": "The anger of God (and of Christ): wrath as judgment appearing on the last day, and wrath already coming now. Includes the fixed expression 'children of wrath' for one's inborn status (EPH 2:3).",
+   "def_es": "La ira de Dios (y de Cristo): ira como juicio que aparece en el último día, e ira que ya viene ahora. Incluye la expresión fija «hijos de ira» para la condición innata (EPH 2:3).",
+   "def_sv": "Guds (och Kristi) vrede: vrede som dom som uppenbaras på den sista dagen, och vrede som redan kommer nu. Inbegriper det fasta uttrycket »vredens barn» för den medfödda ställningen (EPH 2:3)."
   },
   {
    "id": "2",

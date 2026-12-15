@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2233",
  "strong": "G2233",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "leader / guide",
    "label_es": "guía / jefe",
    "label_sv": "ledare / vägvisare",
-   "def": "先に立って導く者、指導者、頭に立つ者。",
-   "def_en": "One who goes first and guides, a leader, one at the head.",
-   "def_es": "El que va primero y guía, un líder, el que está a la cabeza.",
-   "def_sv": "Den som går främst och leder, en ledare, den som står i spetsen."
+   "def": "先に立って導く者、指導者、頭に立つ者。教会の指導者たちや、預言引用でベツレヘムから出る支配者と呼ばれる者も含む（ヘブル13:7、17、24、マタイ2:6）。",
+   "def_en": "One who goes first and guides, a leader, one at the head. Includes leaders of the church and the ruler who comes from Bethlehem in the prophecy quotation (HEB 13:7, 17, 24; MAT 2:6).",
+   "def_es": "El que va primero y guía, un líder, el que está a la cabeza. Incluye a los dirigentes de la iglesia y al gobernante que sale de Belén en la cita profética (HEB 13:7, 17, 24; MAT 2:6).",
+   "def_sv": "Den som går främst och leder, en ledare, den som står i spetsen. Inbegriper församlingens ledare och den härskare som kommer från Betlehem i profetcitatet (HEB 13:7, 17, 24; MAT 2:6)."
   },
   {
    "id": "2",

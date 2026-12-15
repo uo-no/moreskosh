@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5316",
  "strong": "G5316",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "to shine / give light",
    "label_es": "brillar / dar luz",
    "label_sv": "att lysa / ge ljus",
-   "def": "光・星・灯・稲妻などが輝く、照らす。",
-   "def_en": "Light, a star, a lamp, lightning, and the like shine and give light.",
-   "def_es": "La luz, una estrella, una lámpara, un relámpago y semejantes brillan y dan luz.",
-   "def_sv": "Ljus, en stjärna, en lampa, en blixt och liknande lyser och ger ljus."
+   "def": "光・星・灯・稲妻などが輝く、照らす。稲妻が東から西へひらめく用法も含む（マタイ24:27）。",
+   "def_en": "Light, a star, a lamp, lightning, and the like shine and give light. Includes lightning flashing from east to west (MAT 24:27).",
+   "def_es": "La luz, una estrella, una lámpara, un relámpago y semejantes brillan y dan luz. Incluye el relámpago que resplandece del oriente al occidente (MAT 24:27).",
+   "def_sv": "Ljus, en stjärna, en lampa, en blixt och liknande lyser och ger ljus. Inbegriper blixten som lyser från öster till väster (MAT 24:27)."
   },
   {
    "id": "3",
@@ -65,7 +65,8 @@
   "n66001016026": "2",
   "n43005035008": "2",
   "n61001019013": "2",
-  "n60004018012": "1"
+  "n60004018012": "1",
+  "n40024027009": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -93,7 +94,8 @@
   "n66001016026": "cite:1",
   "n43005035008": "ln",
   "n61001019013": "ln",
-  "n60004018012": "multi"
+  "n60004018012": "multi",
+  "n40024027009": "manual"
  },
  "multi_assignments": {
   "n40013026010": {
@@ -119,17 +121,6 @@
    "by": "multi"
   },
   "n40002019008": {
-   "senses": [
-    "1",
-    "3"
-   ],
-   "counts": {
-    "1": 6,
-    "3": 1
-   },
-   "by": "multi"
-  },
-  "n40024027009": {
    "senses": [
     "1",
     "3"

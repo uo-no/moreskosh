@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5056",
  "strong": "G5056",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,11 +11,11 @@
    "label_en": "end / conclusion",
    "label_es": "fin / conclusión",
    "label_sv": "slut / avslutning",
-   "def": "物事や時代の終わり・最後。τὸ τέλος（終わり）、τὰ τέλη τῶν αἰώνων（時代の終わり）、τέλος ἔχειν（終わる）、ἡ ἀρχὴ καὶ τὸ τέλος（初めであり終わり）など。",
-   "def_en": "The end or last of a matter or age: τὸ τέλος (the end), τὰ τέλη τῶν αἰώνων (the ends of the ages), τέλος ἔχειν (to come to an end), ἡ ἀρχὴ καὶ τὸ τέλος (the beginning and the end), etc.",
-   "def_es": "El fin o lo último de un asunto o de una era: τὸ τέλος (el fin), τὰ τέλη τῶν αἰώνων (los fines de los siglos), τέλος ἔχειν (llegar a su fin), ἡ ἀρχὴ καὶ τὸ τέλος (el principio y el fin), etc.",
-   "def_sv": "Slutet eller det sista av en sak eller tidsålder: τὸ τέλος (slutet), τὰ τέλη τῶν αἰώνων (tidsåldrarnas slut), τέλος ἔχειν (komma till sitt slut), ἡ ἀρχὴ καὶ τὸ τέλος (begynnelsen och slutet) osv.",
-   "note": "ロマ10:4 の τέλος について、BDAG は主として「終わり」に置きつつ、「律法の目標であり、同時にその終わり」とも読む。"
+   "def": "物事や時代の終わり・最後。τὸ τέλος（終わり）、τὰ τέλη τῶν αἰώνων（時代の終わり）、τέλος ἔχειν（終わる）、ἡ ἀρχὴ καὶ τὸ τέλος（初めであり終わり）など。「初めであり、終わりである」のように、定冠詞を伴って神やキリストを指す称号として用いる場合も含む（黙示録21:6、22:13）。",
+   "def_en": "The end or last of a matter or age: τὸ τέλος (the end), τὰ τέλη τῶν αἰώνων (the ends of the ages), τέλος ἔχειν (to come to an end), ἡ ἀρχὴ καὶ τὸ τέλος (the beginning and the end), etc. Includes use as a title for God or Christ with the article, as in \"the beginning and the end\" (REV 21:6, 22:13).",
+   "def_es": "El fin o lo último de un asunto o de una era: τὸ τέλος (el fin), τὰ τέλη τῶν αἰώνων (los fines de los siglos), τέλος ἔχειν (llegar a su fin), ἡ ἀρχὴ καὶ τὸ τέλος (el principio y el fin), etc. Incluye el uso como título de Dios o de Cristo con artículo, como en «el principio y el fin» (REV 21:6, 22:13).",
+   "def_sv": "Slutet eller det sista av en sak eller tidsålder: τὸ τέλος (slutet), τὰ τέλη τῶν αἰώνων (tidsåldrarnas slut), τέλος ἔχειν (komma till sitt slut), ἡ ἀρχὴ καὶ τὸ τέλος (begynnelsen och slutet) osv. Inbegriper bruk som titel för Gud eller Kristus med artikel, som i ”begynnelsen och änden” (REV 21:6, 22:13).",
+   "note": "ロマ10:4 の τέλος について、BDAG は主として「終わり」に置きつつ、「律法の目標であり、同時にその終わり」とも読む。ローマ10:4のτέλοςは、キリストが律法の目標であると読むか、律法の終わりであると読むか、両方を含むと読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",
@@ -23,10 +23,10 @@
    "label_en": "to the end (εἰς / ἕως / μέχρι / ἄχρι τέλους)",
    "label_es": "hasta el fin (εἰς / ἕως / μέχρι / ἄχρι τέλους)",
    "label_sv": "till slutet (εἰς / ἕως / μέχρι / ἄχρι τέλους)",
-   "def": "終わりまで。εἰς τέλος、ἕως／μέχρι／ἄχρι τέλους の前置詞句で、終わりに至るまでの継続を述べる。",
-   "def_en": "In the prepositional phrases εἰς τέλος and ἕως／μέχρι／ἄχρι τέλους, states continuation until the end.",
-   "def_es": "En las frases preposicionales εἰς τέλος y ἕως／μέχρι／ἄχρι τέλους, expresa continuación hasta el fin.",
-   "def_sv": "I prepositionsuttrycken εἰς τέλος och ἕως／μέχρι／ἄχρι τέλους uttrycks fortsättning ända till slutet.",
+   "def": "終わりまで。εἰς τέλος、ἕως／μέχρι／ἄχρι τέλους の前置詞句で、終わりに至るまでの継続を述べる。εἰς τέλος が「完全に」（ヨハネ13:1）や「とうとう」（ルカ18:5）のように用いられる場合も含む。",
+   "def_en": "In the prepositional phrases εἰς τέλος and ἕως／μέχρι／ἄχρι τέλους, states continuation until the end. Includes εἰς τέλος used in the sense \"completely\" (JHN 13:1) or \"finally, in the end\" (LUK 18:5).",
+   "def_es": "En las frases preposicionales εἰς τέλος y ἕως／μέχρι／ἄχρι τέλους, expresa continuación hasta el fin. Incluye εἰς τέλος usado en el sentido de «completamente» (JHN 13:1) o «al fin, por fin» (LUK 18:5).",
+   "def_sv": "I prepositionsuttrycken εἰς τέλος och ἕως／μέχρι／ἄχρι τέλους uttrycks fortsättning ända till slutet. Inbegriper εἰς τέλος i betydelsen ”fullständigt” (JHN 13:1) eller ”till slut, slutligen” (LUK 18:5).",
    "note": "1テサ2:16 の εἰς τέλος は「徹底的に・完全に」（あるいは「永遠に」）の読みである（BDAG）。"
   },
   {

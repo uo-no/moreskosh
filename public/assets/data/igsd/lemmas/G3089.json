@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3089",
  "strong": "G3089",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -33,10 +33,10 @@
    "label_en": "to tear down / dissolve / annul",
    "label_es": "derribar / disolver / anular",
    "label_sv": "att riva ned / upplösa / upphäva",
-   "def": "取り壊す。建物・隔ての壁・万物・律法・聖書・安息日・働きなど、成り立っているものを壊す・崩す・廃する。λύειν τὸν ναόν、τὸ μεσότοιχον λύσας、τὰ ἔργα τοῦ διαβόλου、λυθῆναι ἡ γραφή、στοιχεῖα λυθήσεται など。",
-   "def_en": "To tear down or break up what stands: a building, a dividing wall, all things, the law, Scripture, the Sabbath, a work: λύειν τὸν ναόν, τὸ μεσότοιχον λύσας, τὰ ἔργα τοῦ διαβόλου, λυθῆναι ἡ γραφή, στοιχεῖα λυθήσεται, etc.",
-   "def_es": "Derribar o deshacer lo que está en pie: un edificio, un muro divisorio, todas las cosas, la ley, la Escritura, el sábado, una obra: λύειν τὸν ναόν, τὸ μεσότοιχον λύσας, τὰ ἔργα τοῦ διαβόλου, λυθῆναι ἡ γραφή, στοιχεῖα λυθήσεται, etc.",
-   "def_sv": "Riva ned eller bryta upp det som står: en byggnad, en skiljemur, alla ting, lagen, Skriften, sabbaten, ett verk: λύειν τὸν ναόν, τὸ μεσότοιχον λύσας, τὰ ἔργα τοῦ διαβόλου, λυθῆναι ἡ γραφή, στοιχεῖα λυθήσεται osv.",
+   "def": "取り壊す。建物・隔ての壁・万物・律法・聖書・安息日・働きなど、成り立っているものを壊す・崩す・廃する。λύειν τὸν ναόν、τὸ μεσότοιχον λύσας、τὰ ἔργα τοῦ διαβόλου、λυθῆναι ἡ γραφή、στοιχεῖα λυθήσεται など。死の苦しみを解いて終わらせる場合も含む（使徒の働き2:24）。",
+   "def_en": "To tear down or break up what stands: a building, a dividing wall, all things, the law, Scripture, the Sabbath, a work: λύειν τὸν ναόν, τὸ μεσότοιχον λύσας, τὰ ἔργα τοῦ διαβόλου, λυθῆναι ἡ γραφή, στοιχεῖα λυθήσεται, etc. Includes loosing and bringing to an end the pains of death (ACT 2:24).",
+   "def_es": "Derribar o deshacer lo que está en pie: un edificio, un muro divisorio, todas las cosas, la ley, la Escritura, el sábado, una obra: λύειν τὸν ναόν, τὸ μεσότοιχον λύσας, τὰ ἔργα τοῦ διαβόλου, λυθῆναι ἡ γραφή, στοιχεῖα λυθήσεται, etc. Incluye desatar y poner fin a los dolores de la muerte (ACT 2:24).",
+   "def_sv": "Riva ned eller bryta upp det som står: en byggnad, en skiljemur, alla ting, lagen, Skriften, sabbaten, ett verk: λύειν τὸν ναόν, τὸ μεσότοιχον λύσας, τὰ ἔργα τοῦ διαβόλου, λυθῆναι ἡ γραφή, στοιχεῖα λυθήσεται osv. Inbegriper att lösa och göra slut på dödens våndor (ACT 2:24).",
    "note": "使2:24 について BDAG は「解く」の系に置き、「（死の）苦しみを終わらせた」と解する。"
   },
   {

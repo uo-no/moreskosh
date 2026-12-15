@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2413",
  "strong": "G2413",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "holy (adjective)",
    "label_es": "santo (adjetivo)",
    "label_sv": "helig (adjektiv)",
-   "def": "聖なる。神のためにとり分けられたものであることを述べる形容詞的用法。「聖なる書物」など。",
-   "def_en": "An adjective use stating that a thing is set apart for God: \"holy writings\", etc.",
-   "def_es": "Uso adjetival que dice que una cosa está apartada para Dios: «escritos sagrados», etc.",
-   "def_sv": "Adjektivbruk som säger att en sak är avskild för Gud: ”heliga skrifter” osv."
+   "def": "聖なる。神のためにとり分けられたものであることを述べる形容詞的用法。「聖なる書物」など。中性複数形τὰ ἱεράで、神殿で仕える者が食べる聖なる物・供え物そのものを指す用法も含む（Ⅰコリント9:13）。",
+   "def_en": "An adjective use stating that a thing is set apart for God: \"holy writings\", etc. Includes the neuter plural τὰ ἱερά for the sacred things or offerings themselves, eaten by those who serve in the temple (1CO 9:13).",
+   "def_es": "Uso adjetival que dice que una cosa está apartada para Dios: «escritos sagrados», etc. Incluye el plural neutro τὰ ἱερά para las cosas sagradas u ofrendas mismas, comidas por quienes sirven en el templo (1CO 9:13).",
+   "def_sv": "Adjektivbruk som säger att en sak är avskild för Gud: ”heliga skrifter” osv. Inbegriper neutrum plural τὰ ἱερά för de heliga tingen eller offergåvorna själva, som äts av dem som tjänar i templet (1CO 9:13)."
   }
  ],
  "idioms": [],
@@ -71,7 +71,8 @@
   "n44022017012": "1",
   "n44024012005": "1",
   "n44024018008": "1",
-  "n44026021008": "1"
+  "n44026021008": "1",
+  "n46009013006": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -116,20 +117,11 @@
   "n44022017012": "ln",
   "n44024012005": "ln",
   "n44024018008": "ln",
-  "n44026021008": "ln"
+  "n44026021008": "ln",
+  "n46009013006": "manual"
  },
  "multi_assignments": {
   "n55003015005": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "by": "multi-inventory",
-   "class": "A1",
-   "attested": "1",
-   "thin": "1"
-  },
-  "n46009013006": {
    "senses": [
     "1",
     "2"

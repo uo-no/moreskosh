@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3404",
  "strong": "G3404",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -25,7 +25,8 @@
    "def": "（より）愛さない。ἀγαπάω との対比で、一方を選び他方を退ける言い方。τὸν ἕνα μισήσει καὶ τὸν ἕτερον ἀγαπήσει、οὐ μισεῖ τὸν πατέρα ἑαυτοῦ、ὁ μισῶν τὴν ψυχὴν αὐτοῦ。",
    "def_en": "In contrast with ἀγαπάω, a way of speaking that chooses one and sets the other aside: τὸν ἕνα μισήσει καὶ τὸν ἕτερον ἀγαπήσει, οὐ μισεῖ τὸν πατέρα ἑαυτοῦ, ὁ μισῶν τὴν ψυχὴν αὐτοῦ.",
    "def_es": "En contraste con ἀγαπάω, una manera de hablar que elige a uno y deja de lado al otro: τὸν ἕνα μισήσει καὶ τὸν ἕτερον ἀγαπήσει, οὐ μισεῖ τὸν πατέρα ἑαυτοῦ, ὁ μισῶν τὴν ψυχὴν αὐτοῦ.",
-   "def_sv": "I kontrast till ἀγαπάω, ett sätt att tala som väljer den ene och sätter den andre åt sidan: τὸν ἕνα μισήσει καὶ τὸν ἕτερον ἀγαπήσει, οὐ μισεῖ τὸν πατέρα ἑαυτοῦ, ὁ μισῶν τὴν ψυχὴν αὐτοῦ."
+   "def_sv": "I kontrast till ἀγαπάω, ett sätt att tala som väljer den ene och sätter den andre åt sidan: τὸν ἕνα μισήσει καὶ τὸν ἕτερον ἀγαπήσει, οὐ μισεῖ τὸν πατέρα ἑαυτοῦ, ὁ μισῶν τὴν ψυχὴν αὐτοῦ.",
+   "note": "ローマ9:13「エサウを憎んだ」が、選びにおいて後回しにされたことを指す言い方と読むか、より強い拒絶を指すと読むかで、選びの議論の中で解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "3",

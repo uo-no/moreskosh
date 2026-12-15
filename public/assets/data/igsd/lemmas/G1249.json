@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1249",
  "strong": "G1249",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,11 @@
    "label_en": "servant of God / Christ",
    "label_es": "siervo de Dios / de Cristo",
    "label_sv": "Guds / Kristi tjänare",
-   "def": "神・キリストの奉仕者。福音・教会・主に仕える働き人、宣教者。",
-   "def_en": "A worker who serves the gospel, the church, or the Lord; a missionary.",
-   "def_es": "Un obrero que sirve al evangelio, a la iglesia o al Señor; un misionero.",
-   "def_sv": "En medarbetare som tjänar evangeliet, församlingen eller Herren; en missionär."
+   "def": "神・キリストの奉仕者。福音・教会・主に仕える働き人、宣教者。キリスト自身が割礼の奉仕者となられたことや、「罪の奉仕者」という反語的用法も含む（ローマ15:8、ガラテヤ2:17）。",
+   "def_en": "A worker who serves the gospel, the church, or the Lord; a missionary. Includes Christ himself becoming a servant of the circumcision, and the rhetorical \"servant of sin\" (ROM 15:8, GAL 2:17).",
+   "def_es": "Un obrero que sirve al evangelio, a la iglesia o al Señor; un misionero. Incluye que Cristo mismo se hizo siervo de la circuncisión, y el retórico «siervo del pecado» (ROM 15:8, GAL 2:17).",
+   "def_sv": "En medarbetare som tjänar evangeliet, församlingen eller Herren; en missionär. Inbegriper att Kristus själv blev omskärelsens tjänare, och det retoriska ”syndens tjänare” (ROM 15:8, GAL 2:17).",
+   "note": "ローマ16:1のフィベが、教会の奉仕職（執事、語義3）に当たるか、奉仕者（語義2）にとどまるかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "3",
@@ -60,7 +61,8 @@
   "n45016001010": "2",
   "n51001025004": "2",
   "n51001023032": "2",
-  "n51001007014": "2"
+  "n51001007014": "2",
+  "n48002017014": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -72,7 +74,8 @@
   "n45016001010": "cite:1",
   "n51001025004": "cite:1",
   "n51001023032": "cite:1",
-  "n51001007014": "cite:1"
+  "n51001007014": "cite:1",
+  "n48002017014": "manual"
  },
  "multi_assignments": {
   "n54004006007": {
@@ -148,18 +151,6 @@
     "1": 1
    },
    "by": "multi-lemma"
-  },
-  "n48002017014": {
-   "senses": [
-    "2",
-    "1"
-   ],
-   "counts": {
-    "2": 8,
-    "1": 6
-   },
-   "by": "multi-div",
-   "division": 3
   },
   "n40020026016": {
    "senses": [

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3141",
  "strong": "G3141",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "testimony / witness",
    "label_es": "testimonio / testigo",
    "label_sv": "vittnesbörd / vittnesmål",
-   "def": "法廷や公の場での証言、また人や神が語る証し。ἡ μαρτυρία τοῦ θεοῦ、ἡ μαρτυρία μου、τὴν μαρτυρίαν οὐ λαμβάνετε、ψευδομαρτυρίαι（マコ14）、ἡ μαρτυρία αὕτη ἀληθής など。",
-   "def_en": "Testimony in court or public, and the witness that a person or God gives: ἡ μαρτυρία τοῦ θεοῦ, ἡ μαρτυρία μου, τὴν μαρτυρίαν οὐ λαμβάνετε, ψευδομαρτυρίαι (MRK 14), ἡ μαρτυρία αὕτη ἀληθής, etc.",
-   "def_es": "Testimonio en un tribunal o en público, y el testimonio que da una persona o Dios: ἡ μαρτυρία τοῦ θεοῦ, ἡ μαρτυρία μου, τὴν μαρτυρίαν οὐ λαμβάνετε, ψευδομαρτυρίαι (MRK 14), ἡ μαρτυρία αὕτη ἀληθής, etc.",
-   "def_sv": "Vittnesmål i domstol eller offentligt, och det vittnesbörd som en människa eller Gud ger: ἡ μαρτυρία τοῦ θεοῦ, ἡ μαρτυρία μου, τὴν μαρτυρίαν οὐ λαμβάνετε, ψευδομαρτυρίαι (MRK 14), ἡ μαρτυρία αὕτη ἀληθής osv."
+   "def": "法廷や公の場での証言、また人や神が語る証し。ἡ μαρτυρία τοῦ θεοῦ、ἡ μαρτυρία μου、τὴν μαρτυρίαν οὐ λαμβάνετε、ψευδομαρτυρίαι（マコ14）、ἡ μαρτυρία αὕτη ἀληθής など。証しのゆえに殺される、殉教に至る証しも含む（黙示録6:9、11:7、12:11）。",
+   "def_en": "Testimony in court or public, and the witness that a person or God gives: ἡ μαρτυρία τοῦ θεοῦ, ἡ μαρτυρία μου, τὴν μαρτυρίαν οὐ λαμβάνετε, ψευδομαρτυρίαι (MRK 14), ἡ μαρτυρία αὕτη ἀληθής, etc. Includes testimony that leads to martyrdom, being killed for the testimony (REV 6:9, 11:7, 12:11).",
+   "def_es": "Testimonio en un tribunal o en público, y el testimonio que da una persona o Dios: ἡ μαρτυρία τοῦ θεοῦ, ἡ μαρτυρία μου, τὴν μαρτυρίαν οὐ λαμβάνετε, ψευδομαρτυρίαι (MRK 14), ἡ μαρτυρία αὕτη ἀληθής, etc. Incluye el testimonio que lleva al martirio, ser muerto por el testimonio (REV 6:9, 11:7, 12:11).",
+   "def_sv": "Vittnesmål i domstol eller offentligt, och det vittnesbörd som en människa eller Gud ger: ἡ μαρτυρία τοῦ θεοῦ, ἡ μαρτυρία μου, τὴν μαρτυρίαν οὐ λαμβάνετε, ψευδομαρτυρίαι (MRK 14), ἡ μαρτυρία αὕτη ἀληθής osv. Inbegriper vittnesbörd som leder till martyrdöd, att dödas för vittnesbördet (REV 6:9, 11:7, 12:11)."
   },
   {
    "id": "2",
@@ -22,10 +22,10 @@
    "label_en": "reputation / good testimony",
    "label_es": "reputación / buen testimonio",
    "label_sv": "anseende / gott vittnesbörd",
-   "def": "評判。周囲の人々からの評価、よい評判。μαρτυρίαν καλὴν ἔχειν ἀπὸ τῶν ἔξωθεν（1テモ3:7）。",
-   "def_en": "The evaluation or good name given by those around: μαρτυρίαν καλὴν ἔχειν ἀπὸ τῶν ἔξωθεν (1TI 3:7).",
-   "def_es": "La evaluación o buen nombre que dan los que rodean: μαρτυρίαν καλὴν ἔχειν ἀπὸ τῶν ἔξωθεν (1TI 3:7).",
-   "def_sv": "Det omdöme eller goda namn som omgivningen ger: μαρτυρίαν καλὴν ἔχειν ἀπὸ τῶν ἔξωθεν (1TI 3:7)."
+   "def": "評判。周囲の人々からの評価、よい評判。μαρτυρίαν καλὴν ἔχειν ἀπὸ τῶν ἔξωθεν（1テモ3:7）。外部の人々から受けるよい評判としての証しも含む（Iテモテ3:7）。",
+   "def_en": "The evaluation or good name given by those around: μαρτυρίαν καλὴν ἔχειν ἀπὸ τῶν ἔξωθεν (1TI 3:7). Includes a good reputation or good report from outsiders (1TI 3:7).",
+   "def_es": "La evaluación o buen nombre que dan los que rodean: μαρτυρίαν καλὴν ἔχειν ἀπὸ τῶν ἔξωθεν (1TI 3:7). Incluye una buena reputación o buen testimonio de los de fuera (1TI 3:7).",
+   "def_sv": "Det omdöme eller goda namn som omgivningen ger: μαρτυρίαν καλὴν ἔχειν ἀπὸ τῶν ἔξωθεν (1TI 3:7). Inbegriper ett gott anseende eller gott vittnesbörd från utomstående (1TI 3:7)."
   },
   {
    "id": "3",
@@ -75,7 +75,8 @@
   "n44022018017": "1",
   "n43001007004": "1",
   "n42022071007": "1",
-  "n66012011015": "1"
+  "n66012011015": "1",
+  "n54003007004": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -113,20 +114,10 @@
   "n44022018017": "cite:1",
   "n43001007004": "cite:1",
   "n42022071007": "cite:1",
-  "n66012011015": "cite:1"
+  "n66012011015": "cite:1",
+  "n54003007004": "manual"
  },
  "multi_assignments": {
-  "n54003007004": {
-   "senses": [
-    "1",
-    "3"
-   ],
-   "counts": {
-    "3": 5,
-    "1": 31
-   },
-   "by": "multi-lemma"
-  },
   "n66019010031": {
    "senses": [
     "1",

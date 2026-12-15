@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4128",
  "strong": "G4128",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "crowd / multitude of people",
    "label_es": "multitud / muchedumbre de personas",
    "label_sv": "skara / folkmassa",
-   "def": "群衆。集まった多くの人々、民衆。",
-   "def_en": "Many people gathered, a mass of people.",
-   "def_es": "Muchas personas reunidas, una masa de gente.",
-   "def_sv": "Många människor samlade, en folkmassa."
+   "def": "群衆。集まった多くの人々、民衆。天の軍勢の大群のように、人でない天使の群れを指す用法も含む（ルカ2:13）。",
+   "def_en": "Many people gathered, a mass of people. Includes a host of angels, not only people, as in the multitude of the heavenly host (LUK 2:13).",
+   "def_es": "Muchas personas reunidas, una masa de gente. Incluye una hueste de ángeles, no solo personas, como en la multitud de las huestes celestiales (LUK 2:13).",
+   "def_sv": "Många människor samlade, en folkmassa. Inbegriper en skara av änglar, inte bara människor, som i den himmelska härskarans stora skara (LUK 2:13)."
   },
   {
    "id": "2",

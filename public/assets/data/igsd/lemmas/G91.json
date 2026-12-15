@@ -3,7 +3,7 @@
  "lemmaId": "grc:G91",
  "strong": "G91",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "to be wronged / be treated unjustly",
    "label_es": "ser agraviado / ser tratado injustamente",
    "label_sv": "att bli orättvist behandlad",
-   "def": "不当な扱いを受ける。不正・害を受ける（受動）。",
-   "def_en": "To suffer injustice or harm (passive).",
-   "def_es": "Sufrir injusticia o daño (pasivo).",
-   "def_sv": "Utsättas för orätt eller skada (passiv)."
+   "def": "不当な扱いを受ける。不正・害を受ける（受動）。第二の死によって害を受けないという約束の型も含む（黙示録2:11）。",
+   "def_en": "To suffer injustice or harm (passive). Includes the promise of not being harmed by the second death (REV 2:11).",
+   "def_es": "Sufrir injusticia o daño (pasivo). Incluye la promesa de no sufrir daño de la segunda muerte (REV 2:11).",
+   "def_sv": "Utsättas för orätt eller skada (passiv). Inbegriper löftet att inte skadas av den andra döden (REV 2:11)."
   },
   {
    "id": "3",
@@ -62,7 +62,8 @@
   "n47007012009": "1",
   "n51003025003": "1",
   "n51003025006": "1",
-  "n66006006026": "3"
+  "n66006006026": "3",
+  "n66002011015": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -87,7 +88,8 @@
   "n47007012009": "ln-sense",
   "n51003025003": "ln-sense",
   "n51003025006": "ln-sense",
-  "n66006006026": "multi"
+  "n66006006026": "multi",
+  "n66002011015": "manual"
  },
  "multi_assignments": {
   "n61002013001": {
@@ -148,17 +150,6 @@
    },
    "by": "multi-div",
    "division": 9
-  },
-  "n66002011015": {
-   "senses": [
-    "3",
-    "2"
-   ],
-   "rule_sense": "3",
-   "rule_by": "cite:1",
-   "division": 14,
-   "current": "2",
-   "by": "multi-conflict"
   }
  }
 }

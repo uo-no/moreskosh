@@ -3,7 +3,7 @@
  "lemmaId": "grc:G941",
  "strong": "G941",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to carry / bear",
    "label_es": "llevar / cargar",
    "label_sv": "att bära / ha med sig",
-   "def": "物・人を持ち上げて運ぶ、担ぐ、支える。",
-   "def_en": "To lift up and carry a thing or person; to shoulder; to support.",
-   "def_es": "Levantar y llevar una cosa o a una persona; cargar al hombro; sostener.",
-   "def_sv": "Lyfta och bära en sak eller person; bära på axeln; stödja."
+   "def": "物・人を持ち上げて運ぶ、担ぐ、支える。オリーブの根が枝を支える比喩や、獣が女を乗せて運ぶ幻の型も含む（ローマ11:18、黙示録17:7）。",
+   "def_en": "To lift up and carry a thing or person; to shoulder; to support. Includes the metaphor of the olive root supporting the branches and the beast carrying the woman in the vision (ROM 11:18; REV 17:7).",
+   "def_es": "Levantar y llevar una cosa o a una persona; cargar al hombro; sostener. Incluye la metáfora de la raíz del olivo que sostiene las ramas y la bestia que lleva a la mujer en la visión (ROM 11:18; REV 17:7).",
+   "def_sv": "Lyfta och bära en sak eller person; bära på axeln; stödja. Inbegriper bilden av olivträdets rot som bär grenarna och vilddjuret som bär kvinnan i synen (ROM 11:18; REV 17:7)."
   },
   {
    "id": "2",
@@ -22,10 +22,10 @@
    "label_en": "to bear / endure",
    "label_es": "sobrellevar / soportar",
    "label_sv": "att bära / uthärda",
-   "def": "重荷・弱さ・責めを担う、負う、耐え忍ぶ。",
-   "def_en": "To carry, bear, or endure a burden, a weakness, or a charge.",
-   "def_es": "Llevar, cargar o soportar una carga, una debilidad o una acusación.",
-   "def_sv": "Bära, dra eller utstå en börda, en svaghet eller en anklagelse."
+   "def": "重荷・弱さ・責めを担う、負う、耐え忍ぶ。イザヤ引用で、私たちの病そのものを負う用法も含む（マタイ8:17）。",
+   "def_en": "To carry, bear, or endure a burden, a weakness, or a charge. Includes bearing our diseases themselves, in the quotation from Isaiah (MAT 8:17).",
+   "def_es": "Llevar, cargar o soportar una carga, una debilidad o una acusación. Incluye cargar nuestras enfermedades mismas, en la cita de Isaías (MAT 8:17).",
+   "def_sv": "Bära, dra eller utstå en börda, en svaghet eller en anklagelse. Inbegriper att bära våra sjukdomar själva, i citatet från Jesaja (MAT 8:17)."
   },
   {
    "id": "3",

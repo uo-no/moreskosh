@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5443",
  "strong": "G5443",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,11 @@
    "label_en": "tribe (the twelve tribes of Israel)",
    "label_es": "tribu (las doce tribus de Israel)",
    "label_sv": "stam (Israels tolv stammar)",
-   "def": "イスラエルの部族、またその一つ。",
-   "def_en": "A tribe of Israel, or one of them.",
-   "def_es": "Una tribu de Israel, o una de ellas.",
-   "def_sv": "En av Israels stammar, eller en av dem."
+   "def": "イスラエルの部族、またその一つ。「ユダ族の獅子」のように、部族名がキリストを指す称号の一部になる用法も含む（黙示録5:5）。",
+   "def_en": "A tribe of Israel, or one of them. Includes the tribal name forming part of a title of Christ, \"the Lion of the tribe of Judah\" (REV 5:5).",
+   "def_es": "Una tribu de Israel, o una de ellas. Incluye el nombre de la tribu como parte de un título de Cristo, «el León de la tribu de Judá» (REV 5:5).",
+   "def_sv": "En av Israels stammar, eller en av dem. Inbegriper stamnamnet som del av en Kristustitel, ”Lejonet av Juda stam” (REV 5:5).",
+   "note": "ヤコブ1:1「離散している十二部族」の宛先が、ユダヤ人信徒を指すか、全信徒を神の民として指すかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4052",
  "strong": "G4052",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to overflow / abound",
    "label_es": "sobreabundar / abundar",
    "label_sv": "att flöda över / vara rik på",
-   "def": "恵み・愛・喜び・慰め・信仰などが豊かにあふれ、増し加わる。ἵνα περισσεύητε μᾶλλον、περισσεύει ἡ παράκλησις、περισσεύσαι τῇ ἀγάπῃ、ἐπερίσσευσεν εἰς ἡμᾶς（恵みが）、ἐπερίσσευον τῷ ἀριθμῷ など。",
-   "def_en": "Grace, love, joy, comfort, faith, and the like are richly overflowing and increasing: ἵνα περισσεύητε μᾶλλον, περισσεύει ἡ παράκλησις, περισσεύσαι τῇ ἀγάπῃ, ἐπερίσσευσεν εἰς ἡμᾶς (grace), ἐπερίσσευον τῷ ἀριθμῷ, etc.",
-   "def_es": "La gracia, el amor, el gozo, el consuelo, la fe y semejantes abundan ricamente y aumentan: ἵνα περισσεύητε μᾶλλον, περισσεύει ἡ παράκλησις, περισσεύσαι τῇ ἀγάπῃ, ἐπερίσσευσεν εἰς ἡμᾶς (la gracia), ἐπερίσσευον τῷ ἀριθμῷ, etc.",
-   "def_sv": "Nåd, kärlek, glädje, tröst, tro och liknande flödar rikligt och ökar: ἵνα περισσεύητε μᾶλλον, περισσεύει ἡ παράκλησις, περισσεύσαι τῇ ἀγάπῃ, ἐπερίσσευσεν εἰς ἡμᾶς (nåden), ἐπερίσσευον τῷ ἀριθμῷ osv."
+   "def": "恵み・愛・喜び・慰め・信仰などが豊かにあふれ、増し加わる。ἵνα περισσεύητε μᾶλλον、περισσεύει ἡ παράκλησις、περισσεύσαι τῇ ἀγάπῃ、ἐπερίσσευσεν εἰς ἡμᾶς（恵みが）、ἐπερίσσευον τῷ ἀριθμῷ など。他と比べて上回ることや、食べても食べなくても得にならないことを述べる比較の用法も含む（マタイ5:20、Ⅰコリント8:8）。",
+   "def_en": "Grace, love, joy, comfort, faith, and the like are richly overflowing and increasing: ἵνα περισσεύητε μᾶλλον, περισσεύει ἡ παράκλησις, περισσεύσαι τῇ ἀγάπῃ, ἐπερίσσευσεν εἰς ἡμᾶς (grace), ἐπερίσσευον τῷ ἀριθμῷ, etc. Includes comparative uses: surpassing others, and gaining no advantage whether one eats or not (MAT 5:20; 1CO 8:8).",
+   "def_es": "La gracia, el amor, el gozo, el consuelo, la fe y semejantes abundan ricamente y aumentan: ἵνα περισσεύητε μᾶλλον, περισσεύει ἡ παράκλησις, περισσεύσαι τῇ ἀγάπῃ, ἐπερίσσευσεν εἰς ἡμᾶς (la gracia), ἐπερίσσευον τῷ ἀριθμῷ, etc. Incluye usos comparativos: superar a otros, y no obtener ventaja comiendo o no comiendo (MAT 5:20; 1CO 8:8).",
+   "def_sv": "Nåd, kärlek, glädje, tröst, tro och liknande flödar rikligt och ökar: ἵνα περισσεύητε μᾶλλον, περισσεύει ἡ παράκλησις, περισσεύσαι τῇ ἀγάπῃ, ἐπερίσσευσεν εἰς ἡμᾶς (nåden), ἐπερίσσευον τῷ ἀριθμῷ osv. Inbegriper jämförande bruk: att överträffa andra, och att inte vinna någon fördel vare sig man äter eller inte (MAT 5:20; 1CO 8:8)."
   },
   {
    "id": "2",

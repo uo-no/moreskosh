@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1398",
  "strong": "G1398",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -33,10 +33,10 @@
    "label_en": "to be enslaved to (sin / desire / worldly power)",
    "label_es": "estar esclavizado a (pecado / deseo / poder del mundo)",
    "label_sv": "att vara slav under (synd / begär / världens makt)",
-   "def": "〜に隷属する。罪・欲・世の力・律法の下に奴隷として縛られる。",
-   "def_en": "To be bound as a slave under sin, desire, worldly powers, or the law.",
-   "def_es": "Estar atado como esclavo bajo el pecado, el deseo, los poderes del mundo o la ley.",
-   "def_sv": "Vara bunden som slav under synden, begäret, världens makter eller lagen."
+   "def": "〜に隷属する。罪・欲・世の力・律法の下に奴隷として縛られる。自分の腹に仕えるように、欲望そのものに仕える用法も含む（ローマ16:18）。",
+   "def_en": "To be bound as a slave under sin, desire, worldly powers, or the law. Includes serving one's own belly, that is, appetite itself (ROM 16:18).",
+   "def_es": "Estar atado como esclavo bajo el pecado, el deseo, los poderes del mundo o la ley. Incluye servir al propio vientre, es decir, al apetito mismo (ROM 16:18).",
+   "def_sv": "Vara bunden som slav under synden, begäret, världens makter eller lagen. Inbegriper att tjäna sin egen buk, det vill säga begäret självt (ROM 16:18)."
   },
   {
    "id": "4",
@@ -60,7 +60,7 @@
   "n48004009022": "3",
   "n48004008007": "3",
   "n45006006017": "3",
-  "n45016018009": "2",
+  "n45016018009": "3",
   "n45009012013": "1",
   "n45014018005": "2",
   "n49006007003": "2",

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2573",
  "strong": "G2573",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "well / rightly / fine (manner)",
    "label_es": "bien / correctamente / excelentemente (modo)",
    "label_sv": "väl / riktigt / fint (sätt)",
-   "def": "よく。行い・状態・扱いが適切であるさま。「よく建てられた」「うまく走った」「よく治める」など、出来ばえや品位を述べる。",
-   "def_en": "The manner of something being in good order: an act, state, or treatment. States quality or dignity, such as \"well built\", \"ran well\", \"rule well\".",
-   "def_es": "La manera de estar algo en buen orden: un acto, un estado o un trato. Expresa calidad o dignidad, como «bien edificado», «corrió bien», «gobernar bien».",
-   "def_sv": "Det sätt på vilket något är i god ordning: en handling, ett tillstånd eller en behandling. Uttrycker kvalitet eller värdighet, som ”väl byggt”, ”sprang väl”, ”styra väl”."
+   "def": "よく。行い・状態・扱いが適切であるさま。「よく建てられた」「うまく走った」「よく治める」など、出来ばえや品位を述べる。人々によく言われること（ルカ6:26）や、よい席へ「どうぞこちらへ」と勧める招きの定型（ヤコブ2:3）も含む。",
+   "def_en": "The manner of something being in good order: an act, state, or treatment. States quality or dignity, such as \"well built\", \"ran well\", \"rule well\". Includes being well spoken of by people (LUK 6:26) and the invitation to take a good seat, 'sit here in a good place' (JAS 2:3).",
+   "def_es": "La manera de estar algo en buen orden: un acto, un estado o un trato. Expresa calidad o dignidad, como «bien edificado», «corrió bien», «gobernar bien». Incluye ser bien hablado por la gente (LUK 6:26) y la invitación a ocupar un buen asiento, «siéntate aquí en un buen lugar» (JAS 2:3).",
+   "def_sv": "Det sätt på vilket något är i god ordning: en handling, ett tillstånd eller en behandling. Uttrycker kvalitet eller värdighet, som ”väl byggt”, ”sprang väl”, ”styra väl”. Inbegriper att talas väl om av människor (LUK 6:26) och inbjudan att ta en bra plats, »sätt dig här på en bra plats» (JAS 2:3)."
   },
   {
    "id": "2",
@@ -78,7 +78,9 @@
   "n58013018012": "1",
   "n41007009004": "1",
   "n41012028011": "2",
-  "n42020039008": "2"
+  "n42020039008": "2",
+  "n42006026003": "2",
+  "n59002003015": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -102,7 +104,9 @@
   "n58013018012": "cite:1",
   "n41007009004": "cite:1",
   "n41012028011": "ln-sense",
-  "n42020039008": "ln-sense"
+  "n42020039008": "ln-sense",
+  "n42006026003": "manual",
+  "n59002003015": "manual"
  },
  "multi_assignments": {
   "n54003013003": {
@@ -211,29 +215,6 @@
    },
    "by": "multi-div",
    "division": 4
-  },
-  "n59002003015": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 3,
-    "2": 2
-   },
-   "by": "multi-div",
-   "division": 4
-  },
-  "n42006026003": {
-   "senses": [
-    "2",
-    "1"
-   ],
-   "rule_sense": "2",
-   "rule_by": "cite:1",
-   "division": 5,
-   "current": "1",
-   "by": "multi-conflict"
   },
   "n54005017002": {
    "senses": [

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3419",
  "strong": "G3419",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "tomb / burial chamber",
    "label_es": "sepulcro / cámara sepulcral",
    "label_sv": "grav / gravkammare",
-   "def": "墓。死者を葬る場所。岩を掘った墓室・墓地を指す。ἐν μνημείῳ ἔθηκεν、τὸ μνημεῖον（イエスやラザロの墓）、ἐκ τῶν μνημείων（墓場から）など。",
-   "def_en": "A place where the dead are buried. Refers to a tomb chamber cut in rock, or a burial ground: ἐν μνημείῳ ἔθηκεν, τὸ μνημεῖον (the tomb of Jesus or Lazarus), ἐκ τῶν μνημείων (from the tombs), etc.",
-   "def_es": "Lugar donde se entierra a los muertos. Se refiere a una cámara sepulcral excavada en roca, o a un cementerio: ἐν μνημείῳ ἔθηκεν, τὸ μνημεῖον (el sepulcro de Jesús o de Lázaro), ἐκ τῶν μνημείων (de los sepulcros), etc.",
-   "def_sv": "Plats där de döda begravs. Syftar på en gravkammare uthuggen i berg, eller en begravningsplats: ἐν μνημείῳ ἔθηκεν, τὸ μνημεῖον (Jesu eller Lasarus grav), ἐκ τῶν μνημείων (ur gravarna) osv."
+   "def": "墓。死者を葬る場所。岩を掘った墓室・墓地を指す。ἐν μνημείῳ ἔθηκεν、τὸ μνημεῖον（イエスやラザロの墓）、ἐκ τῶν μνημείων（墓場から）など。目印のない墓に人々をたとえるように、人を墓にたとえる比喩も含む（ルカ11:44）。",
+   "def_en": "A place where the dead are buried. Refers to a tomb chamber cut in rock, or a burial ground: ἐν μνημείῳ ἔθηκεν, τὸ μνημεῖον (the tomb of Jesus or Lazarus), ἐκ τῶν μνημείων (from the tombs), etc. Includes the figure in which people are likened to unmarked tombs (LUK 11:44).",
+   "def_es": "Lugar donde se entierra a los muertos. Se refiere a una cámara sepulcral excavada en roca, o a un cementerio: ἐν μνημείῳ ἔθηκεν, τὸ μνημεῖον (el sepulcro de Jesús o de Lázaro), ἐκ τῶν μνημείων (de los sepulcros), etc. Incluye la figura en la que se compara a personas con sepulcros sin señal (LUK 11:44).",
+   "def_sv": "Plats där de döda begravs. Syftar på en gravkammare uthuggen i berg, eller en begravningsplats: ἐν μνημείῳ ἔθηκεν, τὸ μνημεῖον (Jesu eller Lasarus grav), ἐκ τῶν μνημείων (ur gravarna) osv. Inbegriper bilden där människor liknas vid omärkta gravar (LUK 11:44)."
   },
   {
    "id": "2",

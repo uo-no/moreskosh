@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5503",
  "strong": "G5503",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "widow supported by the church",
    "label_es": "viuda sostenida por la iglesia",
    "label_sv": "änka som församlingen försörjer",
-   "def": "教会が世話をする寡婦。教会の登録・支援の対象となる寡婦。",
-   "def_en": "A widow who is enrolled for and supported by the church.",
-   "def_es": "Una viuda que está inscrita y sostenida por la iglesia.",
-   "def_sv": "En änka som är inskriven och försörjs av församlingen."
+   "def": "教会が世話をする寡婦。教会の登録・支援の対象となる寡婦。日ごとの配給で見落とされた寡婦や、年齢などの登録基準を満たす「本当のやもめ」も含む（使徒の働き6:1、Ⅰテモテ5:3、5、9）。",
+   "def_en": "A widow who is enrolled for and supported by the church. Includes widows overlooked in the daily distribution and \"real widows\" meeting enrollment criteria such as age (ACT 6:1; 1TI 5:3, 5, 9).",
+   "def_es": "Una viuda que está inscrita y sostenida por la iglesia. Incluye a las viudas desatendidas en la distribución diaria y a las «viudas de verdad» que cumplen criterios de registro como la edad (ACT 6:1; 1TI 5:3, 5, 9).",
+   "def_sv": "En änka som är inskriven och försörjs av församlingen. Inbegriper änkor som förbisetts vid den dagliga utdelningen och ”verkliga änkor” som uppfyller kriterier för registrering, såsom ålder (ACT 6:1; 1TI 5:3, 5, 9)."
   },
   {
    "id": "3",
@@ -59,7 +59,12 @@
   "n44009041013": "1",
   "n54005016005": "1",
   "n59001027015": "1",
-  "n46007008007": "1"
+  "n46007008007": "1",
+  "n44006001024": "2",
+  "n54005003001": "2",
+  "n54005003005": "2",
+  "n54005005004": "2",
+  "n54005009001": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -81,64 +86,14 @@
   "n44009041013": "cite:1",
   "n54005016005": "cite:1",
   "n59001027015": "cite:1",
-  "n46007008007": "multi"
+  "n46007008007": "multi",
+  "n44006001024": "manual",
+  "n54005003001": "manual",
+  "n54005003005": "manual",
+  "n54005005004": "manual",
+  "n54005009001": "manual"
  },
  "multi_assignments": {
-  "n54005009001": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "rule_sense": "1",
-   "rule_by": "gloss",
-   "division": 1,
-   "current": "2",
-   "by": "multi-conflict"
-  },
-  "n54005005004": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "rule_sense": "1",
-   "rule_by": "gloss",
-   "division": 1,
-   "current": "2",
-   "by": "multi-conflict"
-  },
-  "n44006001024": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "rule_sense": "1",
-   "rule_by": "cite:1",
-   "division": 1,
-   "current": "2",
-   "by": "multi-conflict"
-  },
-  "n54005003001": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "rule_sense": "1",
-   "rule_by": "cite:1",
-   "division": 1,
-   "current": "2",
-   "by": "multi-conflict"
-  },
-  "n54005003005": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "rule_sense": "1",
-   "rule_by": "cite:1",
-   "division": 1,
-   "current": "2",
-   "by": "multi-conflict"
-  },
   "n54005011003": {
    "senses": [
     "1",

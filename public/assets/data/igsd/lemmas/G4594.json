@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4594",
  "strong": "G4594",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "today",
    "label_es": "hoy",
    "label_sv": "i dag",
-   "def": "今日。発話や出来事の当日を指す副詞。σήμερον καὶ αὔριον（今日も明日も）、ἐχθὲς καὶ σήμερον、τῇ σήμερον ἡμέρᾳ（今日この日に）、冠詞を伴う ἡ σήμερον（今日のこと）など。",
-   "def_en": "An adverb referring to the day of speaking or of the event: σήμερον καὶ αὔριον (today and tomorrow), ἐχθὲς καὶ σήμερον, τῇ σήμερον ἡμέρᾳ (on this very day), ἡ σήμερον (today's matter) with the article, etc.",
-   "def_es": "Adverbio que se refiere al día en que se habla o del acontecimiento: σήμερον καὶ αὔριον (hoy y mañana), ἐχθὲς καὶ σήμερον, τῇ σήμερον ἡμέρᾳ (en este mismo día), ἡ σήμερον (el asunto de hoy) con artículo, etc.",
-   "def_sv": "Adverb som syftar på dagen för talet eller händelsen: σήμερον καὶ αὔριον (i dag och i morgon), ἐχθὲς καὶ σήμερον, τῇ σήμερον ἡμέρᾳ (på just denna dag), ἡ σήμερον (dagens sak) med artikel osv."
+   "def": "今日。発話や出来事の当日を指す副詞。σήμερον καὶ αὔριον（今日も明日も）、ἐχθὲς καὶ σήμερον、τῇ σήμερον ἡμέρᾳ（今日この日に）、冠詞を伴う ἡ σήμερον（今日のこと）など。「昨日も今日も永遠に」のように、昨日や永遠と並べて現在そのものを指す場合も含む（ヘブル13:8）。",
+   "def_en": "An adverb referring to the day of speaking or of the event: σήμερον καὶ αὔριον (today and tomorrow), ἐχθὲς καὶ σήμερον, τῇ σήμερον ἡμέρᾳ (on this very day), ἡ σήμερον (today's matter) with the article, etc. Includes \"today\" set alongside yesterday and forever to refer to the present itself, as in \"yesterday and today and forever\" (HEB 13:8).",
+   "def_es": "Adverbio que se refiere al día en que se habla o del acontecimiento: σήμερον καὶ αὔριον (hoy y mañana), ἐχθὲς καὶ σήμερον, τῇ σήμερον ἡμέρᾳ (en este mismo día), ἡ σήμερον (el asunto de hoy) con artículo, etc. Incluye «hoy» puesto junto a ayer y para siempre para designar el presente mismo, como en «ayer y hoy y para siempre» (HEB 13:8).",
+   "def_sv": "Adverb som syftar på dagen för talet eller händelsen: σήμερον καὶ αὔριον (i dag och i morgon), ἐχθὲς καὶ σήμερον, τῇ σήμερον ἡμέρᾳ (på just denna dag), ἡ σήμερον (dagens sak) med artikel osv. Inbegriper ”i dag” ställt bredvid i går och i evighet för att beteckna själva nutiden, som i ”i går och i dag och i evighet” (HEB 13:8)."
   },
   {
    "id": "2",

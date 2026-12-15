@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2673",
  "strong": "G2673",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to nullify / abolish",
    "label_es": "anular / abolir",
    "label_sv": "att upphäva / avskaffa",
-   "def": "律法・約束・信仰・つまずきなどを無効にする、廃する。",
-   "def_en": "To nullify or abolish the law, a promise, faith, a stumbling block, and the like.",
-   "def_es": "Anular o abolir la ley, una promesa, la fe, un tropiezo y semejantes.",
-   "def_sv": "Upphäva eller avskaffa lagen, ett löfte, tron, en stötesten och liknande."
+   "def": "律法・約束・信仰・つまずきなどを無効にする、廃する。大人になって子どものときのものを捨てる、成長に伴う廃棄も含む（Ⅰコリント13:11）。",
+   "def_en": "To nullify or abolish the law, a promise, faith, a stumbling block, and the like. Includes putting away childish things on growing up (1CO 13:11).",
+   "def_es": "Anular o abolir la ley, una promesa, la fe, un tropiezo y semejantes. Incluye dejar las cosas de niño al hacerse adulto (1CO 13:11).",
+   "def_sv": "Upphäva eller avskaffa lagen, ett löfte, tron, en stötesten och liknande. Inbegriper att lägga bort det barnsliga när man blivit vuxen (1CO 13:11)."
   },
   {
    "id": "2",
@@ -67,7 +67,8 @@
   "n45007002015": "4",
   "n45007006003": "4",
   "n48005004001": "4",
-  "n48005011012": "1"
+  "n48005011012": "1",
+  "n46013011016": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -75,7 +76,8 @@
   "n45007002015": "cite:2",
   "n45007006003": "cite:2",
   "n48005004001": "cite:1",
-  "n48005011012": "cite:1"
+  "n48005011012": "cite:1",
+  "n46013011016": "manual"
  },
  "multi_assignments": {
   "n45006006010": {
@@ -101,17 +103,6 @@
    "by": "multi-lemma"
   },
   "n46013010009": {
-   "senses": [
-    "1",
-    "4"
-   ],
-   "counts": {
-    "1": 4,
-    "4": 3
-   },
-   "by": "multi-lemma"
-  },
-  "n46013011016": {
    "senses": [
     "1",
     "4"

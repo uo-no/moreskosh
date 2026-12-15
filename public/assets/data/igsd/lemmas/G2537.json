@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2537",
  "strong": "G2537",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "new (fresh / different from before)",
    "label_es": "nuevo (reciente / distinto de antes)",
    "label_sv": "ny (färsk / annorlunda än förut)",
-   "def": "新しい。これまでになかったもの、新たに現れたもの、あるいは前のものと異なるもの。καινὴ διαθήκη・ὄνομα καινόν・ᾠδὴ καινή・καινὴ κτίσις・ἐντολὴ καινή など。",
-   "def_en": "What has not existed before, what has newly appeared, or what differs from the earlier: καινὴ διαθήκη, ὄνομα καινόν, ᾠδὴ καινή, καινὴ κτίσις, ἐντολὴ καινή, etc.",
-   "def_es": "Lo que no ha existido antes, lo que ha aparecido de nuevo, o lo que difiere de lo anterior: καινὴ διαθήκη, ὄνομα καινόν, ᾠδὴ καινή, καινὴ κτίσις, ἐντολὴ καινή, etc.",
-   "def_sv": "Det som inte har funnits förut, det som nyss har uppenbarats, eller det som skiljer sig från det tidigare: καινὴ διαθήκη, ὄνομα καινόν, ᾠδὴ καινή, καινὴ κτίσις, ἐντολὴ καινή osv."
+   "def": "新しい。これまでになかったもの、新たに現れたもの、あるいは前のものと異なるもの。καινὴ διαθήκη・ὄνομα καινόν・ᾠδὴ καινή・καινὴ κτίσις・ἐντολὴ καινή など。「新しい人」のように、キリストにあって新しくされた人間像を指す定型表現も含む（エペソ2:15、4:24）。",
+   "def_en": "What has not existed before, what has newly appeared, or what differs from the earlier: καινὴ διαθήκη, ὄνομα καινόν, ᾠδὴ καινή, καινὴ κτίσις, ἐντολὴ καινή, etc. Includes the set expression \"the new man/humanity\", referring to the renewed human being in Christ (EPH 2:15, 4:24).",
+   "def_es": "Lo que no ha existido antes, lo que ha aparecido de nuevo, o lo que difiere de lo anterior: καινὴ διαθήκη, ὄνομα καινόν, ᾠδὴ καινή, καινὴ κτίσις, ἐντολὴ καινή, etc. Incluye la expresión fija «el hombre nuevo», que designa al ser humano renovado en Cristo (EPH 2:15, 4:24).",
+   "def_sv": "Det som inte har funnits förut, det som nyss har uppenbarats, eller det som skiljer sig från det tidigare: καινὴ διαθήκη, ὄνομα καινόν, ᾠδὴ καινή, καινὴ κτίσις, ἐντολὴ καινή osv. Inbegriper det fasta uttrycket ”den nya människan”, om den förnyade människan i Kristus (EPH 2:15, 4:24)."
   },
   {
    "id": "2",

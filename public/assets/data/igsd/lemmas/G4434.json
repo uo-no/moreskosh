@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4434",
  "strong": "G4434",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -25,7 +25,8 @@
    "def": "霊において貧しい。霊的な貧しさ、神の前での乏しさ。",
    "def_en": "Spiritual poverty; lack before God.",
    "def_es": "Pobreza espiritual; carencia ante Dios.",
-   "def_sv": "Andlig fattigdom; brist inför Gud."
+   "def_sv": "Andlig fattigdom; brist inför Gud.",
+   "note": "ルカ6:20「あなたがた貧しい者は幸い」とマタイ5:3「霊において貧しい者」の対応、また黙示録3:17「みじめで貧しい」の霊的貧しさの向きで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "3",

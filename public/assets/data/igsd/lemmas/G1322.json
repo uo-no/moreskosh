@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1322",
  "strong": "G1322",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,11 @@
    "label_en": "teaching (content / doctrine)",
    "label_es": "enseñanza (contenido / doctrina)",
    "label_sv": "undervisning (innehåll / lära)",
-   "def": "教えられた内容、教義、教えとしてのまとまり。",
-   "def_en": "What is taught: content, doctrine, a body of teaching.",
-   "def_es": "Lo que se enseña: contenido, doctrina, un cuerpo de enseñanza.",
-   "def_sv": "Det som undervisas: innehåll, lära, ett lärokomplex."
+   "def": "教えられた内容、教義、教えとしてのまとまり。集会で各自が持ってくる「教え」のように、礼拝の場で持ち寄られる寄与としての用法も含む（Ⅰコリント14:26）。",
+   "def_en": "What is taught: content, doctrine, a body of teaching. Includes a \"teaching\" that each person brings to the assembly as a contribution in worship (1CO 14:26).",
+   "def_es": "Lo que se enseña: contenido, doctrina, un cuerpo de enseñanza. Incluye una «enseñanza» que cada uno trae a la reunión como aportación en el culto (1CO 14:26).",
+   "def_sv": "Det som undervisas: innehåll, lära, ett lärokomplex. Inbegriper en ”undervisning” som var och en för med sig till sammankomsten som ett bidrag i gudstjänsten (1CO 14:26).",
+   "note": "Ⅱヨハネ1:9「キリストの教え」は、キリストが教えた教えと読むか、キリストについての教えと読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",

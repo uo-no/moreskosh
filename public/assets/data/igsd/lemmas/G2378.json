@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2378",
  "strong": "G2378",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "sacrifice / offering",
    "label_es": "sacrificio / ofrenda",
    "label_sv": "offer / offergåva",
-   "def": "いけにえ。動物などを神に献げる供え物、儀礼のいけにえ。",
-   "def_en": "An offering of an animal or other item given to God; a ritual sacrifice.",
-   "def_es": "Una ofrenda de un animal u otro objeto que se da a Dios; un sacrificio ritual.",
-   "def_sv": "En gåva av ett djur eller något annat som ges till Gud; ett rituellt offer."
+   "def": "いけにえ。動物などを神に献げる供え物、儀礼のいけにえ。偶像や天の軍勢など、神でない相手に献げられるいけにえも含む（使徒の働き7:41、42）。",
+   "def_en": "An offering of an animal or other item given to God; a ritual sacrifice. Includes sacrifices offered to recipients other than God, such as idols and the host of heaven (ACT 7:41, 42).",
+   "def_es": "Una ofrenda de un animal u otro objeto que se da a Dios; un sacrificio ritual. Incluye sacrificios ofrecidos a destinatarios que no son Dios, como ídolos y el ejército del cielo (ACT 7:41, 42).",
+   "def_sv": "En gåva av ett djur eller något annat som ges till Gud; ett rituellt offer. Inbegriper offer som bärs fram till andra än Gud, såsom avgudar och himlens härskara (ACT 7:41, 42)."
   },
   {
    "id": "2",

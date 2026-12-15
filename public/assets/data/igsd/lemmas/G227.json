@@ -3,7 +3,7 @@
  "lemmaId": "grc:G227",
  "strong": "G227",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -33,10 +33,10 @@
    "label_en": "genuine (true food / drink)",
    "label_es": "genuino (verdadero alimento / bebida)",
    "label_sv": "äkta (sann mat / dryck)",
-   "def": "本物の。「まことの食べ物」のように、本物であること。",
-   "def_en": "Being genuine, as in \"true food\".",
-   "def_es": "Ser genuino, como en «verdadero alimento».",
-   "def_sv": "Att vara äkta, som i ”sann mat”."
+   "def": "本物の。「まことの食べ物」のように、本物であること。まことの食物・まことの飲み物という用法も含む（ヨハネ6:55）。",
+   "def_en": "Being genuine, as in \"true food\". Includes true food and true drink (JHN 6:55).",
+   "def_es": "Ser genuino, como en «verdadero alimento». Incluye la verdadera comida y la verdadera bebida (JHN 6:55).",
+   "def_sv": "Att vara äkta, som i ”sann mat”. Inbegriper sann mat och sann dryck (JHN 6:55)."
   }
  ],
  "idioms": [],
@@ -62,7 +62,9 @@
   "n62002027030": "1",
   "n64001012020": "1",
   "n44012009008": "1",
-  "n43019035015": "1"
+  "n43019035015": "1",
+  "n43006055005": "3",
+  "n43006055012": "3"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -87,31 +89,11 @@
   "n62002027030": "cite:4",
   "n64001012020": "cite:4",
   "n44012009008": "cite:1",
-  "n43019035015": "ln"
+  "n43019035015": "ln",
+  "n43006055005": "manual",
+  "n43006055012": "manual"
  },
  "multi_assignments": {
-  "n43006055005": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "2": 7,
-    "1": 15
-   },
-   "by": "multi-lemma"
-  },
-  "n43006055012": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "2": 7,
-    "1": 15
-   },
-   "by": "multi-lemma"
-  },
   "n60005012017": {
    "senses": [
     "1",

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G987",
  "strong": "G987",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "to slander / revile / insult",
    "label_es": "calumniar / injuriar / insultar",
    "label_sv": "att smäda / förolämpa / förtala",
-   "def": "そしる。人（イエスを含む）、栄光ある存在、人の行い・教えについて、悪意をもって語る、侮辱する。",
-   "def_en": "To speak maliciously of, or insult, a person (including Jesus), a glorious being, or a person's deeds or teaching.",
-   "def_es": "Hablar con malicia de una persona (incluido Jesús), de un ser glorioso, o de las obras o enseñanza de alguien, o insultarlo.",
-   "def_sv": "Tala illvilligt om en människa (Jesus inräknad), en härlig varelse, eller någons gärningar eller lära, eller förolämpa."
+   "def": "そしる。人（イエスを含む）、栄光ある存在、人の行い・教えについて、悪意をもって語る、侮辱する。神のことばや善い行いがそしられる受動の用法も含む（ローマ14:16、テトス2:5）。",
+   "def_en": "To speak maliciously of, or insult, a person (including Jesus), a glorious being, or a person's deeds or teaching. Includes the passive use, in which God's word or a good deed is reviled (ROM 14:16, TIT 2:5).",
+   "def_es": "Hablar con malicia de una persona (incluido Jesús), de un ser glorioso, o de las obras o enseñanza de alguien, o insultarlo. Incluye el uso pasivo, en el que la palabra de Dios o una buena obra es difamada (ROM 14:16, TIT 2:5).",
+   "def_sv": "Tala illvilligt om en människa (Jesus inräknad), en härlig varelse, eller någons gärningar eller lära, eller förolämpa. Inbegriper det passiva bruket, där Guds ord eller en god gärning smädas (ROM 14:16, TIT 2:5)."
   }
  ],
  "idioms": [],
@@ -45,7 +45,11 @@
   "n54001020013": "1",
   "n44026011010": "1",
   "n61002010018": "2",
-  "n65001008014": "2"
+  "n65001008014": "2",
+  "n45003008004": "2",
+  "n45014016002": "2",
+  "n46010030006": "2",
+  "n56002005015": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -64,7 +68,11 @@
   "n54001020013": "gloss",
   "n44026011010": "cite:1",
   "n61002010018": "gloss",
-  "n65001008014": "gloss"
+  "n65001008014": "gloss",
+  "n45003008004": "manual",
+  "n45014016002": "manual",
+  "n46010030006": "manual",
+  "n56002005015": "manual"
  },
  "multi_assignments": {
   "n54006001022": {
@@ -108,39 +116,6 @@
    "counts": {
     "1": 5,
     "2": 2
-   },
-   "by": "multi"
-  },
-  "n45003008004": {
-   "senses": [
-    "2",
-    "1"
-   ],
-   "counts": {
-    "2": 3,
-    "1": 2
-   },
-   "by": "multi"
-  },
-  "n45014016002": {
-   "senses": [
-    "2",
-    "1"
-   ],
-   "counts": {
-    "2": 3,
-    "1": 2
-   },
-   "by": "multi"
-  },
-  "n46010030006": {
-   "senses": [
-    "2",
-    "1"
-   ],
-   "counts": {
-    "2": 3,
-    "1": 2
    },
    "by": "multi"
   },
@@ -227,18 +202,6 @@
    "division": 9
   },
   "n59002007003": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 4,
-    "2": 4
-   },
-   "by": "multi-div",
-   "division": 9
-  },
-  "n56002005015": {
    "senses": [
     "1",
     "2"

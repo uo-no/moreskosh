@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5092",
  "strong": "G5092",
  "status": "final",
- "updated": "2026-11-24",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "respect / honor",
    "label_es": "respeto / honra",
    "label_sv": "aktning / ära",
-   "def": "敬意。人に対して示す敬い・尊重。πάσης τιμῆς ἀξίους、ἀπονέμοντες τιμήν、τιμὴν περισσοτέραν、τῷ τὴν τιμὴν τὴν τιμήν（ロマ13:7）など。",
-   "def_en": "Respect and honor paid to a person: πάσης τιμῆς ἀξίους, ἀπονέμοντες τιμήν, τιμὴν περισσοτέραν, τῷ τὴν τιμὴν τὴν τιμήν (ROM 13:7), etc.",
-   "def_es": "Respeto y honra que se tributan a una persona: πάσης τιμῆς ἀξίους, ἀπονέμοντες τιμήν, τιμὴν περισσοτέραν, τῷ τὴν τιμὴν τὴν τιμήν (ROM 13:7), etc.",
-   "def_sv": "Respekt och ära som visas en människa: πάσης τιμῆς ἀξίους, ἀπονέμοντες τιμήν, τιμὴν περισσοτέραν, τῷ τὴν τιμὴν τὴν τιμήν (ROM 13:7) osv."
+   "def": "敬意。人に対して示す敬い・尊重。πάσης τιμῆς ἀξίους、ἀπονέμοντες τιμήν、τιμὴν περισσοτέραν、τῷ τὴν τιμὴν τὴν τιμήν（ロマ13:7）など。敬意として贈られる品々のように、具体的な贈り物の形で現れる敬意も含む（使徒の働き28:10）。",
+   "def_en": "Respect and honor paid to a person: πάσης τιμῆς ἀξίους, ἀπονέμοντες τιμήν, τιμὴν περισσοτέραν, τῷ τὴν τιμὴν τὴν τιμήν (ROM 13:7), etc. Includes honor shown in concrete form, such as gifts presented as a mark of respect (ACT 28:10).",
+   "def_es": "Respeto y honra que se tributan a una persona: πάσης τιμῆς ἀξίους, ἀπονέμοντες τιμήν, τιμὴν περισσοτέραν, τῷ τὴν τιμὴν τὴν τιμήν (ROM 13:7), etc. Incluye el honor mostrado en forma concreta, como los dones ofrecidos en señal de respeto (ACT 28:10).",
+   "def_sv": "Respekt och ära som visas en människa: πάσης τιμῆς ἀξίους, ἀπονέμοντες τιμήν, τιμὴν περισσοτέραν, τῷ τὴν τιμὴν τὴν τιμήν (ROM 13:7) osv. Inbegriper heder som visas i konkret form, såsom gåvor som ges som tecken på aktning (ACT 28:10)."
   },
   {
    "id": "2",
@@ -33,10 +33,10 @@
    "label_en": "price / value / payment",
    "label_es": "precio / valor / pago",
    "label_sv": "pris / värde / betalning",
-   "def": "物や土地の値、売って得た代金、買い取りの代価。τιμὴ αἵματος、ἀπὸ τῆς τιμῆς τοῦ χωρίου、τιμῆς ἠγοράσθητε など。",
-   "def_en": "The price of a thing or land, the money gained by selling, the price paid in buying: τιμὴ αἵματος, ἀπὸ τῆς τιμῆς τοῦ χωρίου, τιμῆς ἠγοράσθητε, etc.",
-   "def_es": "El precio de una cosa o de un terreno, el dinero obtenido por vender, el precio pagado al comprar: τιμὴ αἵματος, ἀπὸ τῆς τιμῆς τοῦ χωρίου, τιμῆς ἠγοράσθητε, etc.",
-   "def_sv": "Priset på en sak eller mark, de pengar man får vid försäljning, det pris som betalas vid köp: τιμὴ αἵματος, ἀπὸ τῆς τιμῆς τοῦ χωρίου, τιμῆς ἠγοράσθητε osv."
+   "def": "物や土地の値、売って得た代金、買い取りの代価。τιμὴ αἵματος、ἀπὸ τῆς τιμῆς τοῦ χωρίου、τιμῆς ἠγοράσθητε など。肉の放縦に対して効き目がないように、抽象的な価値や効き目の有無を述べる場合も含む（コロサイ2:23）。",
+   "def_en": "The price of a thing or land, the money gained by selling, the price paid in buying: τιμὴ αἵματος, ἀπὸ τῆς τιμῆς τοῦ χωρίου, τιμῆς ἠγοράσθητε, etc. Includes abstract value or effectiveness, such as having no value against indulgence of the flesh (COL 2:23).",
+   "def_es": "El precio de una cosa o de un terreno, el dinero obtenido por vender, el precio pagado al comprar: τιμὴ αἵματος, ἀπὸ τῆς τιμῆς τοῦ χωρίου, τιμῆς ἠγοράσθητε, etc. Incluye el valor o la eficacia en sentido abstracto, como no tener valor contra la indulgencia de la carne (COL 2:23).",
+   "def_sv": "Priset på en sak eller mark, de pengar man får vid försäljning, det pris som betalas vid köp: τιμὴ αἵματος, ἀπὸ τῆς τιμῆς τοῦ χωρίου, τιμῆς ἠγοράσθητε osv. Inbegriper abstrakt värde eller verkan, såsom att inte ha något värde mot köttets utsvävningar (COL 2:23)."
   },
   {
    "id": "4",
@@ -58,7 +58,8 @@
    "def": "働きに対して支払われる報酬・謝礼。Ⅰテモ5:17 のみ（長老への『二重の』報酬）。",
    "def_en": "Payment or reward given for work. 1TI 5:17 only (the \"double\" honorarium for elders).",
    "def_es": "Pago o recompensa dado por el trabajo. Solo 1TI 5:17 (el honorario «doble» de los ancianos).",
-   "def_sv": "Betalning eller lön som ges för arbete. Endast 1TI 5:17 (de äldstes ”dubbla” arvode)."
+   "def_sv": "Betalning eller lön som ges för arbete. Endast 1TI 5:17 (de äldstes ”dubbla” arvode).",
+   "note": "Ⅰテモテ5:17の「二重のτιμή」が、敬意を指すか、働きへの報酬を指すか、両方を含むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   }
  ],
  "idioms": [],

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3954",
  "strong": "G3954",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "openly / plainly",
    "label_es": "abiertamente / claramente",
    "label_sv": "öppet / tydligt",
-   "def": "隠さず公然と、はっきりと、率直に語る・現れる。",
-   "def_en": "To speak or appear openly, without hiding, plainly and frankly.",
-   "def_es": "Hablar o aparecer abiertamente, sin ocultarse, con claridad y franqueza.",
-   "def_sv": "Tala eller framträda öppet, utan att dölja sig, tydligt och frimodigt."
+   "def": "隠さず公然と、はっきりと、率直に語る・現れる。支配者たちを公然とさらしものにするように、他者を公の見せ物にする用法も含む（コロサイ2:15）。",
+   "def_en": "To speak or appear openly, without hiding, plainly and frankly. Includes making others a public spectacle, as the rulers and authorities are put to open shame (COL 2:15).",
+   "def_es": "Hablar o aparecer abiertamente, sin ocultarse, con claridad y franqueza. Incluye exponer a otros como espectáculo público, como los principados y potestades exhibidos públicamente (COL 2:15).",
+   "def_sv": "Tala eller framträda öppet, utan att dölja sig, tydligt och frimodigt. Inbegriper att göra andra till ett offentligt skådespel, som furstarna och väldigheterna ställs fram till öppen skam (COL 2:15)."
   },
   {
    "id": "2",

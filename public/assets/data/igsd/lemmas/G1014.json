@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1014",
  "strong": "G1014",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "to will (God / Christ: his will)",
    "label_es": "querer (Dios / Cristo: su voluntad)",
    "label_sv": "att vilja (Gud / Kristus: hans vilja)",
-   "def": "（神・キリストが）御心とする。神やキリストの意志・ご決意として用いる。καθὼς βούλεται（御霊が）、μὴ βουλόμενός τινας ἀπολέσθαι、βουληθεὶς ἀπεκύησεν ἡμᾶς、ᾧ ἐὰν βούληται ὁ υἱός、εἰ βούλει παρένεγκε（ルカ22:42）。",
-   "def_en": "Used of the will or decision of God or Christ: καθὼς βούλεται (the Spirit), μὴ βουλόμενός τινας ἀπολέσθαι, βουληθεὶς ἀπεκύησεν ἡμᾶς, ᾧ ἐὰν βούληται ὁ υἱός, εἰ βούλει παρένεγκε (LUK 22:42).",
-   "def_es": "Se usa de la voluntad o decisión de Dios o de Cristo: καθὼς βούλεται (el Espíritu), μὴ βουλόμενός τινας ἀπολέσθαι, βουληθεὶς ἀπεκύησεν ἡμᾶς, ᾧ ἐὰν βούληται ὁ υἱός, εἰ βούλει παρένεγκε (LUK 22:42).",
-   "def_sv": "Används om Guds eller Kristi vilja eller beslut: καθὼς βούλεται (Anden), μὴ βουλόμενός τινας ἀπολέσθαι, βουληθεὶς ἀπεκύησεν ἡμᾶς, ᾧ ἐὰν βούληται ὁ υἱός, εἰ βούλει παρένεγκε (LUK 22:42)."
+   "def": "（神・キリストが）御心とする。神やキリストの意志・ご決意として用いる。καθὼς βούλεται（御霊が）、μὴ βουλόμενός τινας ἀπολέσθαι、βουληθεὶς ἀπεκύησεν ἡμᾶς、ᾧ ἐὰν βούληται ὁ υἱός、εἰ βούλει παρένεγκε（ルカ22:42）。主がだれも滅びることを望まず、すべての人が悔い改めに進むことを望む御心も含む（IIペテロ3:9）。",
+   "def_en": "Used of the will or decision of God or Christ: καθὼς βούλεται (the Spirit), μὴ βουλόμενός τινας ἀπολέσθαι, βουληθεὶς ἀπεκύησεν ἡμᾶς, ᾧ ἐὰν βούληται ὁ υἱός, εἰ βούλει παρένεγκε (LUK 22:42). Includes the Lord's will that none should perish but that all should reach repentance (2PE 3:9).",
+   "def_es": "Se usa de la voluntad o decisión de Dios o de Cristo: καθὼς βούλεται (el Espíritu), μὴ βουλόμενός τινας ἀπολέσθαι, βουληθεὶς ἀπεκύησεν ἡμᾶς, ᾧ ἐὰν βούληται ὁ υἱός, εἰ βούλει παρένεγκε (LUK 22:42). Incluye la voluntad del Señor de que nadie perezca, sino que todos lleguen al arrepentimiento (2PE 3:9).",
+   "def_sv": "Används om Guds eller Kristi vilja eller beslut: καθὼς βούλεται (Anden), μὴ βουλόμενός τινας ἀπολέσθαι, βουληθεὶς ἀπεκύησεν ἡμᾶς, ᾧ ἐὰν βούληται ὁ υἱός, εἰ βούλει παρένεγκε (LUK 22:42). Inbegriper Herrens vilja att ingen ska gå förlorad utan att alla ska nå omvändelse (2PE 3:9)."
   },
   {
    "id": "3",
@@ -52,7 +52,8 @@
   "n44005028020": "1",
   "n42022042004": "2",
   "n41015015004": "1",
-  "n44018027001": "1"
+  "n44018027001": "1",
+  "n61003009015": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -67,7 +68,8 @@
   "n44005028020": "cite:1",
   "n42022042004": "cite:1",
   "n41015015004": "cite:1",
-  "n44018027001": "multi"
+  "n44018027001": "multi",
+  "n61003009015": "manual"
  },
  "multi_assignments": {
   "n46012011015": {
@@ -133,17 +135,6 @@
    "counts": {
     "1": 5,
     "2": 1
-   },
-   "by": "multi"
-  },
-  "n61003009015": {
-   "senses": [
-    "1",
-    "3"
-   ],
-   "counts": {
-    "1": 4,
-    "3": 1
    },
    "by": "multi"
   },

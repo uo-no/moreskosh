@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2513",
  "strong": "G2513",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "clean (without impurity)",
    "label_es": "limpio (sin impureza)",
    "label_sv": "ren (utan orenhet)",
-   "def": "清い。汚れのない、儀礼的・物質的に清い、清潔な。",
-   "def_en": "Without impurity; ritually or materially clean, tidy.",
-   "def_es": "Sin impureza; ritual o materialmente limpio, aseado.",
-   "def_sv": "Utan orenhet; rituellt eller materiellt ren, snygg."
+   "def": "清い。汚れのない、儀礼的・物質的に清い、清潔な。食物をめぐって「すべての物は清い」「清い人にはすべてが清い」と判定する用法も含む（ローマ14:20、テトス1:15）。",
+   "def_en": "Without impurity; ritually or materially clean, tidy. Includes judgments about food: \"all things are clean\" and \"to the pure all things are pure\" (ROM 14:20; TIT 1:15).",
+   "def_es": "Sin impureza; ritual o materialmente limpio, aseado. Incluye juicios sobre la comida: «todas las cosas son limpias» y «para los puros todo es puro» (ROM 14:20; TIT 1:15).",
+   "def_sv": "Utan orenhet; rituellt eller materiellt ren, snygg. Inbegriper omdömen om mat: ”allt är rent” och ”för de rena är allt rent” (ROM 14:20; TIT 1:15)."
   },
   {
    "id": "2",
@@ -22,10 +22,11 @@
    "label_en": "pure (heart / conscience)",
    "label_es": "puro (corazón / conciencia)",
    "label_sv": "ren (hjärta / samvete)",
-   "def": "清い。心・良心・人格が清く、汚れや偽りがない。",
-   "def_en": "A heart, conscience, or character that is pure, without stain or falseness.",
-   "def_es": "Un corazón, conciencia o carácter puro, sin mancha ni falsedad.",
-   "def_sv": "Ett hjärta, samvete eller karaktär som är rent, utan fläck eller svek."
+   "def": "清い。心・良心・人格が清く、汚れや偽りがない。イエスのことばによって清いとされる身分や、「あなたがたは清い。ただし全員ではない」という判定も含む（ヨハネ15:3、13:10、11）。",
+   "def_en": "A heart, conscience, or character that is pure, without stain or falseness. Includes being clean through Jesus' word, and the verdict \"you are clean, but not all of you\" (JHN 15:3; 13:10, 11).",
+   "def_es": "Un corazón, conciencia o carácter puro, sin mancha ni falsedad. Incluye ser limpio por la palabra de Jesús y el veredicto «estáis limpios, aunque no todos» (JHN 15:3; 13:10, 11).",
+   "def_sv": "Ett hjärta, samvete eller karaktär som är rent, utan fläck eller svek. Inbegriper att vara ren genom Jesu ord och omdömet ”ni är rena, men inte alla” (JHN 15:3; 13:10, 11).",
+   "note": "ヨハネ13:10〜11の「清い」がユダについて何を判定しているかは、信仰の有無を指すと読むか、共同体への帰属を指すと読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "3",
@@ -57,7 +58,14 @@
   "n45014020011": "1",
   "n42011041009": "1",
   "n44020026009": "3",
-  "n44018006019": "3"
+  "n44018006019": "3",
+  "n43015003003": "2",
+  "n43013010017": "2",
+  "n43013010021": "2",
+  "n43013011012": "2",
+  "n56001015002": "1",
+  "n56001015004": "1",
+  "n56001015011": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -66,7 +74,14 @@
   "n45014020011": "cite:1",
   "n42011041009": "cite:1",
   "n44020026009": "cite:1",
-  "n44018006019": "cite:1"
+  "n44018006019": "cite:1",
+  "n43015003003": "manual",
+  "n43013010017": "manual",
+  "n43013010021": "manual",
+  "n43013011012": "manual",
+  "n56001015002": "manual",
+  "n56001015004": "manual",
+  "n56001015011": "manual"
  },
  "multi_assignments": {
   "n54003009007": {
@@ -104,34 +119,6 @@
    },
    "by": "multi-lemma"
   },
-  "n56001015011": {
-   "senses": [
-    "4",
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 3,
-    "2": 3,
-    "4": 4
-   },
-   "by": "multi-div",
-   "division": 2
-  },
-  "n56001015002": {
-   "senses": [
-    "4",
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 3,
-    "2": 3,
-    "4": 4
-   },
-   "by": "multi-div",
-   "division": 2
-  },
   "n40027059010": {
    "senses": [
     "4",
@@ -161,20 +148,6 @@
    "division": 2
   },
   "n55002022018": {
-   "senses": [
-    "4",
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 3,
-    "2": 3,
-    "4": 4
-   },
-   "by": "multi-div",
-   "division": 2
-  },
-  "n56001015004": {
    "senses": [
     "4",
     "1",
@@ -245,62 +218,6 @@
    "division": 2
   },
   "n40023026018": {
-   "senses": [
-    "2",
-    "1",
-    "4"
-   ],
-   "counts": {
-    "1": 2,
-    "2": 4,
-    "4": 1
-   },
-   "by": "multi-div",
-   "division": 3
-  },
-  "n43013010017": {
-   "senses": [
-    "2",
-    "1",
-    "4"
-   ],
-   "counts": {
-    "1": 2,
-    "2": 4,
-    "4": 1
-   },
-   "by": "multi-div",
-   "division": 3
-  },
-  "n43013010021": {
-   "senses": [
-    "2",
-    "1",
-    "4"
-   ],
-   "counts": {
-    "1": 2,
-    "2": 4,
-    "4": 1
-   },
-   "by": "multi-div",
-   "division": 3
-  },
-  "n43013011012": {
-   "senses": [
-    "2",
-    "1",
-    "4"
-   ],
-   "counts": {
-    "1": 2,
-    "2": 4,
-    "4": 1
-   },
-   "by": "multi-div",
-   "division": 3
-  },
-  "n43015003003": {
    "senses": [
     "2",
     "1",

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3775",
  "strong": "G3775",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -33,10 +33,10 @@
    "label_en": "to reach the ears / be heard",
    "label_es": "llegar a los oídos / ser oído",
    "label_sv": "att nå öronen / bli hörd",
-   "def": "耳に入る。εἰς τὰ ὦτα / ἐν τοῖς ὠσίν / πρὸς τὸ οὖς などの形で、話が誰かの耳に入る・届くことを示す。",
-   "def_en": "In the forms εἰς τὰ ὦτα／ἐν τοῖς ὠσίν／πρὸς τὸ οὖς and the like, shows that a story comes into or reaches someone's ear.",
-   "def_es": "En las formas εἰς τὰ ὦτα／ἐν τοῖς ὠσίν／πρὸς τὸ οὖς y semejantes, muestra que una noticia llega al oído de alguien.",
-   "def_sv": "I formerna εἰς τὰ ὦτα／ἐν τοῖς ὠσίν／πρὸς τὸ οὖς och liknande visar det att ett budskap når någons öra."
+   "def": "耳に入る。εἰς τὰ ὦτα / ἐν τοῖς ὠσίν / πρὸς τὸ οὖς などの形で、話が誰かの耳に入る・届くことを示す。祈りに開かれた主の耳、神の耳を指す用法も含む（ヤコブ5:4、Iペテロ3:12）。",
+   "def_en": "In the forms εἰς τὰ ὦτα／ἐν τοῖς ὠσίν／πρὸς τὸ οὖς and the like, shows that a story comes into or reaches someone's ear. Includes the Lord's ears, God's ears open to prayer (JAS 5:4, 1PE 3:12).",
+   "def_es": "En las formas εἰς τὰ ὦτα／ἐν τοῖς ὠσίν／πρὸς τὸ οὖς y semejantes, muestra que una noticia llega al oído de alguien. Incluye los oídos del Señor, los oídos de Dios abiertos a la oración (JAS 5:4, 1PE 3:12).",
+   "def_sv": "I formerna εἰς τὰ ὦτα／ἐν τοῖς ὠσίν／πρὸς τὸ οὖς och liknande visar det att ett budskap når någons öra. Inbegriper Herrens öron, Guds öron öppna för bön (JAS 5:4, 1PE 3:12)."
   }
  ],
  "idioms": [],
@@ -71,7 +71,8 @@
   "n66003022003": "2",
   "n66013009004": "2",
   "n42022050014": "1",
-  "n46012016005": "1"
+  "n46012016005": "1",
+  "n60003012007": "3"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -105,7 +106,8 @@
   "n66003022003": "cite:4",
   "n66013009004": "cite:4",
   "n42022050014": "cite:1",
-  "n46012016005": "gloss"
+  "n46012016005": "gloss",
+  "n60003012007": "manual"
  },
  "multi_assignments": {
   "n40013016010": {
@@ -126,17 +128,6 @@
    ],
    "counts": {
     "3": 2,
-    "2": 1
-   },
-   "by": "multi"
-  },
-  "n60003012007": {
-   "senses": [
-    "3",
-    "2"
-   ],
-   "counts": {
-    "3": 3,
     "2": 1
    },
    "by": "multi"

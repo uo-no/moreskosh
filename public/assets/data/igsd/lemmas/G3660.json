@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3660",
  "strong": "G3660",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to swear (a person swears)",
    "label_es": "jurar (una persona jura)",
    "label_sv": "att svära (en människa svär)",
-   "def": "誓う。神・天・神殿などにかけて、また何かを証として誓う。",
-   "def_en": "To swear by God, heaven, the temple, and the like, or to swear to something as a witness.",
-   "def_es": "Jurar por Dios, el cielo, el templo y semejantes, o jurar algo con un testigo.",
-   "def_sv": "Svärja vid Gud, himlen, templet och liknande, eller svärja vid något som vittne."
+   "def": "誓う。神・天・神殿などにかけて、また何かを証として誓う。天使が創造主にかけて誓うように、被造者が神にかけて誓う用法も含む（黙示録10:6）。",
+   "def_en": "To swear by God, heaven, the temple, and the like, or to swear to something as a witness. Includes a creature swearing by God, as the angel swears by the Creator (REV 10:6).",
+   "def_es": "Jurar por Dios, el cielo, el templo y semejantes, o jurar algo con un testigo. Incluye que una criatura jura por Dios, como el ángel jura por el Creador (REV 10:6).",
+   "def_sv": "Svärja vid Gud, himlen, templet och liknande, eller svärja vid något som vittne. Inbegriper att en skapad varelse svär vid Gud, som ängeln svär vid Skaparen (REV 10:6)."
   },
   {
    "id": "2",
@@ -51,7 +51,8 @@
   "n58004003010": "2",
   "n42001073003": "2",
   "n41006023002": "1",
-  "n44002030008": "2"
+  "n44002030008": "2",
+  "n66010006002": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -76,7 +77,8 @@
   "n58004003010": "cite:1",
   "n42001073003": "cite:1",
   "n41006023002": "cite:1",
-  "n44002030008": "cite:1"
+  "n44002030008": "cite:1",
+  "n66010006002": "manual"
  },
  "multi_assignments": {
   "n40005036006": {
@@ -92,18 +94,6 @@
    "division": 14
   },
   "n40005034006": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 2,
-    "2": 1
-   },
-   "by": "multi-div",
-   "division": 14
-  },
-  "n66010006002": {
    "senses": [
     "1",
     "2"

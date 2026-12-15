@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2246",
  "strong": "G2246",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "sun",
    "label_es": "sol",
    "label_sv": "sol",
-   "def": "天体としての太陽、またその昇り・沈み。",
-   "def_en": "The sun as a heavenly body; its rising and setting.",
-   "def_es": "El sol como cuerpo celeste; su salida y su puesta.",
-   "def_sv": "Solen som himlakropp; dess uppgång och nedgång."
+   "def": "天体としての太陽、またその昇り・沈み。黙示の幻で女が太陽を衣としてまとう象徴的用法も含む（黙示録12:1）。",
+   "def_en": "The sun as a heavenly body; its rising and setting. Includes the apocalyptic image of the woman clothed with the sun (REV 12:1).",
+   "def_es": "El sol como cuerpo celeste; su salida y su puesta. Incluye la imagen apocalíptica de la mujer vestida del sol (REV 12:1).",
+   "def_sv": "Solen som himlakropp; dess uppgång och nedgång. Inbegriper den apokalyptiska bilden av kvinnan klädd i solen (REV 12:1)."
   },
   {
    "id": "2",

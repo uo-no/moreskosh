@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3196",
  "strong": "G3196",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "body part / member",
    "label_es": "miembro del cuerpo",
    "label_sv": "kroppsdel / lem",
-   "def": "体の部分。人の体の部分・器官（手・目・舌など）と、それらの働き。体の比喩の前提としての体の肢体を含む。",
-   "def_en": "A part or organ of a person's body (hand, eye, tongue, etc.), and its function. Includes bodily members as the basis of the body metaphor.",
-   "def_es": "Una parte u órgano del cuerpo de una persona (mano, ojo, lengua, etc.), y su función. Incluye los miembros del cuerpo como base de la metáfora del cuerpo.",
-   "def_sv": "En del eller ett organ av en människas kropp (hand, öga, tunga osv.) och dess funktion. Inbegriper kroppens lemmar som grund för kroppsmetaforen."
+   "def": "体の部分。人の体の部分・器官（手・目・舌など）と、それらの働き。体の比喩の前提としての体の肢体を含む。欲望・罪の働きそのものを「地上の肢体」と呼ぶ比喩用法も含む（コロサイ3:5、ヤコブ4:1）。",
+   "def_en": "A part or organ of a person's body (hand, eye, tongue, etc.), and its function. Includes bodily members as the basis of the body metaphor. Includes the figurative use calling desires and the workings of sin themselves 'members on the earth' (COL 3:5, JAS 4:1).",
+   "def_es": "Una parte u órgano del cuerpo de una persona (mano, ojo, lengua, etc.), y su función. Incluye los miembros del cuerpo como base de la metáfora del cuerpo. Incluye el uso figurado que llama a los deseos y a la obra del pecado mismos «miembros terrenales» (COL 3:5, JAS 4:1).",
+   "def_sv": "En del eller ett organ av en människas kropp (hand, öga, tunga osv.) och dess funktion. Inbegriper kroppens lemmar som grund för kroppsmetaforen. Inbegriper det bildliga bruket som kallar begären och syndens verk själva för »jordiska lemmar» (COL 3:5, JAS 4:1)."
   },
   {
    "id": "2",
@@ -53,7 +53,8 @@
   "n45012004011": "1",
   "n46012012014": "1",
   "n46012020005": "1",
-  "n46012022006": "1"
+  "n46012022006": "1",
+  "n59004001018": "1"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -80,7 +81,8 @@
   "n45012004011": "ln-sense",
   "n46012012014": "ln-sense",
   "n46012020005": "ln-sense",
-  "n46012022006": "ln-sense"
+  "n46012022006": "ln-sense",
+  "n59004001018": "manual"
  },
  "multi_assignments": {
   "n46012027007": {
@@ -137,17 +139,6 @@
     "2": 1
    },
    "by": "multi"
-  },
-  "n59004001018": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 23,
-    "2": 1
-   },
-   "by": "multi-lemma"
   },
   "n45012005014": {
    "senses": [

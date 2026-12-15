@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3670",
  "strong": "G3670",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to confess faith publicly",
    "label_es": "confesar la fe públicamente",
    "label_sv": "att offentligt bekänna tron",
-   "def": "信仰を公に告白する。キリスト・神・主を人々の前で公に告白する、信仰を言い表す。",
-   "def_en": "To confess Christ, God, or the Lord publicly before people; to express faith.",
-   "def_es": "Confesar públicamente ante las personas a Cristo, a Dios o al Señor; expresar la fe.",
-   "def_sv": "Offentligt bekänna Kristus, Gud eller Herren inför människor; uttrycka tro."
+   "def": "信仰を公に告白する。キリスト・神・主を人々の前で公に告白する、信仰を言い表す。御名を告白する唇の実が、賛美のいけにえとして献げられる型も含む（ヘブル13:15）。",
+   "def_en": "To confess Christ, God, or the Lord publicly before people; to express faith. Includes the fruit of lips confessing God's name, offered as a sacrifice of praise (HEB 13:15).",
+   "def_es": "Confesar públicamente ante las personas a Cristo, a Dios o al Señor; expresar la fe. Incluye el fruto de labios que confiesan el nombre de Dios, ofrecido como sacrificio de alabanza (HEB 13:15).",
+   "def_sv": "Offentligt bekänna Kristus, Gud eller Herren inför människor; uttrycka tro. Inbegriper frukten från läppar som bekänner Guds namn, buren fram som ett lovets offer (HEB 13:15)."
   },
   {
    "id": "2",

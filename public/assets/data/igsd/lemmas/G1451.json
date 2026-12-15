@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1451",
  "strong": "G1451",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -25,7 +25,8 @@
    "def": "時が近い、時期が迫っている（祭り・季節・終わりの時）。",
    "def_en": "Near in time; a time is at hand (a feast, a season, the end).",
    "def_es": "Cerca en el tiempo; un tiempo está a la mano (una fiesta, una estación, el fin).",
-   "def_sv": "Nära i tiden; en tidpunkt är nära (en högtid, en årstid, slutet)."
+   "def_sv": "Nära i tiden; en tidpunkt är nära (en högtid, en årstid, slutet).",
+   "note": "ピリピ4:5「主は近い」が、主の再臨の時の近さを指すか、主の臨在の近さを指すかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "3",
@@ -33,10 +34,10 @@
    "label_en": "near (relationship / state)",
    "label_es": "cerca (relación / estado)",
    "label_sv": "nära (relation / tillstånd)",
-   "def": "関係・状態として近い、まもなくそうなる状態にある。",
-   "def_en": "Near in relationship or state; in a state close to becoming so.",
-   "def_es": "Cerca en relación o estado; en un estado cercano a llegar a serlo.",
-   "def_sv": "Nära i relation eller tillstånd; i ett tillstånd som ligger nära att bli så."
+   "def": "関係・状態として近い、まもなくそうなる状態にある。「近い者たち」のように、「遠い者たち」（異邦人）と対になるユダヤ人を指す集団の呼び方も含む（エペソ2:17）。",
+   "def_en": "Near in relationship or state; in a state close to becoming so. Includes \"those who were near\" as a group designation for the Jews, in contrast to \"those who were far off,\" the Gentiles (EPH 2:17).",
+   "def_es": "Cerca en relación o estado; en un estado cercano a llegar a serlo. Incluye «los que estaban cerca» como designación colectiva de los judíos, en contraste con «los que estaban lejos», los gentiles (EPH 2:17).",
+   "def_sv": "Nära i relation eller tillstånd; i ett tillstånd som ligger nära att bli så. Inbegriper ”dem som var nära” som gruppbeteckning för judarna, i motsats till ”dem som var långt borta”, hedningarna (EPH 2:17)."
   }
  ],
  "idioms": [],

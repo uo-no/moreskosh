@@ -3,7 +3,7 @@
  "lemmaId": "grc:G721",
  "strong": "G721",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "lamb (animal / flock)",
    "label_es": "cordero (animal / rebaño)",
    "label_sv": "lamm (djur / fårhjord)",
-   "def": "動物としての子羊、羊の群れの比喩（弟子たち）。",
-   "def_en": "A lamb as an animal; a figure for a flock of sheep (the disciples).",
-   "def_es": "Un cordero como animal; imagen de un rebaño de ovejas (los discípulos).",
-   "def_sv": "Ett lamm som djur; bild av en fårhjord (lärjungarna)."
+   "def": "動物としての子羊、羊の群れの比喩（弟子たち）。二本の角を持つ獣が小羊のように見える偽装の姿も含む（黙示録13:11）。",
+   "def_en": "A lamb as an animal; a figure for a flock of sheep (the disciples). Includes the beast with two horns that looks like a lamb, a disguised appearance (REV 13:11).",
+   "def_es": "Un cordero como animal; imagen de un rebaño de ovejas (los discípulos). Incluye la bestia de dos cuernos que parece un cordero, una apariencia de disfraz (REV 13:11).",
+   "def_sv": "Ett lamm som djur; bild av en fårhjord (lärjungarna). Inbegriper vilddjuret med två horn som ser ut som ett lamm, en förklädd gestalt (REV 13:11)."
   }
  ],
  "idioms": [],
@@ -57,7 +57,8 @@
   "n66007010018": "1",
   "n66014004015": "1",
   "n66014004029": "1",
-  "n66021027024": "1"
+  "n66021027024": "1",
+  "n66013011014": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -88,7 +89,8 @@
   "n66007010018": "gloss",
   "n66014004015": "gloss",
   "n66014004029": "gloss",
-  "n66021027024": "ln"
+  "n66021027024": "ln",
+  "n66013011014": "manual"
  },
  "multi_assignments": {
   "n43021015029": {
@@ -98,17 +100,6 @@
    ],
    "rule_sense": "1",
    "rule_by": "cite:1",
-   "division": 4,
-   "current": "2",
-   "by": "multi-conflict"
-  },
-  "n66013011014": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "rule_sense": "1",
-   "rule_by": "gloss",
    "division": 4,
    "current": "2",
    "by": "multi-conflict"

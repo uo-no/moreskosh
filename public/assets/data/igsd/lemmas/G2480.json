@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2480",
  "strong": "G2480",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "to be effective / valid",
    "label_es": "ser eficaz / válido",
    "label_sv": "att vara verksam / giltig",
-   "def": "効力をもつ。効き目がある、有効である、通用する、力を及ぼす。",
-   "def_en": "To be effective, to be valid, to hold good, to exert force.",
-   "def_es": "Ser eficaz, ser válido, valer, ejercer fuerza.",
-   "def_sv": "Vara verksam, vara giltig, gälla, utöva kraft."
+   "def": "効力をもつ。効き目がある、有効である、通用する、力を及ぼす。塩が塩気を失って役に立たなくなることや、遺言が死によって効力をもつことも含む（マタイ5:13、ヘブル9:17）。",
+   "def_en": "To be effective, to be valid, to hold good, to exert force. Includes salt losing its usefulness and a will taking legal effect at death (MAT 5:13; HEB 9:17).",
+   "def_es": "Ser eficaz, ser válido, valer, ejercer fuerza. Incluye que la sal pierde su utilidad y que un testamento cobra vigencia legal con la muerte (MAT 5:13; HEB 9:17).",
+   "def_sv": "Vara verksam, vara giltig, gälla, utöva kraft. Inbegriper att salt förlorar sin användbarhet och att ett testamente får rättslig giltighet vid döden (MAT 5:13; HEB 9:17)."
   },
   {
    "id": "3",

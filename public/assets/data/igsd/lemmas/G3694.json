@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3694",
  "strong": "G3694",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "behind / backward",
    "label_es": "detrás / hacia atrás",
    "label_sv": "bakom / bakåt",
-   "def": "後ろに。位置・方向として、後ろに、後ろのほうへ、背後に。εἰς τὰ ὀπίσω の形を含む。",
-   "def_en": "As position or direction: behind, backward, at the back. Includes the form εἰς τὰ ὀπίσω.",
-   "def_es": "Como posición o dirección: detrás, hacia atrás, a la espalda. Incluye la forma εἰς τὰ ὀπίσω.",
-   "def_sv": "Som läge eller riktning: bakom, bakåt, i ryggen. Inbegriper formen εἰς τὰ ὀπίσω."
+   "def": "後ろに。位置・方向として、後ろに、後ろのほうへ、背後に。εἰς τὰ ὀπίσω の形を含む。「わたしの後ろに下がれ、サタン」という叱責の定型句も含む（マタイ16:23、マルコ8:33）。「後ろのもの」として過去の生き方を指す比喩用法も含む（ピリピ3:13）。",
+   "def_en": "As position or direction: behind, backward, at the back. Includes the form εἰς τὰ ὀπίσω. Includes the rebuke formula 'Get behind me, Satan' (MAT 16:23, MRK 8:33). Includes the figurative use for one's past way of life as 'what lies behind' (PHP 3:13).",
+   "def_es": "Como posición o dirección: detrás, hacia atrás, a la espalda. Incluye la forma εἰς τὰ ὀπίσω. Incluye la fórmula de reprensión «Apártate de mí, Satanás» (MAT 16:23, MRK 8:33). Incluye el uso figurado para la vida pasada como «lo que queda atrás» (PHP 3:13).",
+   "def_sv": "Som läge eller riktning: bakom, bakåt, i ryggen. Inbegriper formen εἰς τὰ ὀπίσω. Inbegriper tillrättavisningsformeln »Gå bort bakom mig, Satan» (MAT 16:23, MRK 8:33). Inbegriper det bildliga bruket om det förflutna livet som »det som ligger bakom» (PHP 3:13)."
   },
   {
    "id": "3",
@@ -70,7 +70,10 @@
   "n44005037015": "1",
   "n42021008023": "1",
   "n42019014010": "1",
-  "n43020014006": "2"
+  "n43020014006": "2",
+  "n40016023008": "2",
+  "n41008033014": "2",
+  "n50003013011": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -103,20 +106,12 @@
   "n44005037015": "ln-sense",
   "n42021008023": "ln-sense",
   "n42019014010": "ln-sense",
-  "n43020014006": "multi"
+  "n43020014006": "multi",
+  "n40016023008": "manual",
+  "n41008033014": "manual",
+  "n50003013011": "manual"
  },
  "multi_assignments": {
-  "n50003013011": {
-   "senses": [
-    "2",
-    "1"
-   ],
-   "counts": {
-    "2": 7,
-    "1": 3
-   },
-   "by": "multi"
-  },
   "n66012015009": {
    "senses": [
     "2",
@@ -129,28 +124,6 @@
    "by": "multi"
   },
   "n66001010010": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "rule_sense": "1",
-   "rule_by": "cite:1",
-   "division": 14,
-   "current": "2",
-   "by": "multi-conflict"
-  },
-  "n40016023008": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "rule_sense": "1",
-   "rule_by": "cite:1",
-   "division": 14,
-   "current": "2",
-   "by": "multi-conflict"
-  },
-  "n41008033014": {
    "senses": [
     "1",
     "2"

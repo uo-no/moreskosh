@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2090",
  "strong": "G2090",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "to be prepared beforehand (passive)",
    "label_es": "estar preparado de antemano (pasivo)",
    "label_sv": "att vara beredd på förhand (passiv)",
-   "def": "（受動で）あらかじめ備えられている。受動（多くは完了分詞）で、あるもの・人・場所がすでに備えられている状態を述べる。ἡτοιμασμένην βασιλείαν、οἷς ἡτοίμασται、τόπον ἡτοιμασμένον、ἡτοιμασμένην ὡς νύμφην など。",
-   "def_en": "In the passive (mostly the perfect participle), states that a thing, person, or place has already been prepared: ἡτοιμασμένην βασιλείαν, οἷς ἡτοίμασται, τόπον ἡτοιμασμένον, ἡτοιμασμένην ὡς νύμφην, etc.",
-   "def_es": "En pasivo (sobre todo el participio perfecto), declara que una cosa, persona o lugar ya ha sido preparado: ἡτοιμασμένην βασιλείαν, οἷς ἡτοίμασται, τόπον ἡτοιμασμένον, ἡτοιμασμένην ὡς νύμφην, etc.",
-   "def_sv": "I passiv (mest perfekt particip) säger det att en sak, person eller plats redan har blivit berett: ἡτοιμασμένην βασιλείαν, οἷς ἡτοίμασται, τόπον ἡτοιμασμένον, ἡτοιμασμένην ὡς νύμφην osv."
+   "def": "（受動で）あらかじめ備えられている。受動（多くは完了分詞）で、あるもの・人・場所がすでに備えられている状態を述べる。ἡτοιμασμένην βασιλείαν、οἷς ἡτοίμασται、τόπον ἡτοιμασμένον、ἡτοιμασμένην ὡς νύμφην など。神が都を備えたように、神が能動で備える場合も含む（ヘブル11:16）。",
+   "def_en": "In the passive (mostly the perfect participle), states that a thing, person, or place has already been prepared: ἡτοιμασμένην βασιλείαν, οἷς ἡτοίμασται, τόπον ἡτοιμασμένον, ἡτοιμασμένην ὡς νύμφην, etc. Includes God actively preparing something, as when God prepared a city (HEB 11:16).",
+   "def_es": "En pasivo (sobre todo el participio perfecto), declara que una cosa, persona o lugar ya ha sido preparado: ἡτοιμασμένην βασιλείαν, οἷς ἡτοίμασται, τόπον ἡτοιμασμένον, ἡτοιμασμένην ὡς νύμφην, etc. Incluye que Dios prepara activamente algo, como cuando preparó una ciudad (HEB 11:16).",
+   "def_sv": "I passiv (mest perfekt particip) säger det att en sak, person eller plats redan har blivit berett: ἡτοιμασμένην βασιλείαν, οἷς ἡτοίμασται, τόπον ἡτοιμασμένον, ἡτοιμασμένην ὡς νύμφην osv. Inbegriper att Gud aktivt bereder något, såsom när Gud beredde en stad (HEB 11:16)."
   },
   {
    "id": "3",

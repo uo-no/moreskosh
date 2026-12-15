@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3854",
  "strong": "G3854",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -33,10 +33,10 @@
    "label_en": "to stand by and support",
    "label_es": "estar al lado y apoyar",
    "label_sv": "att stå vid sidan och stödja",
-   "def": "そばについて支える。裁判の場でそばに立ち、支える。οὐδείς μοι παρεγένετο（2テモ4:16）。",
-   "def_en": "To stand by and support someone at a trial: οὐδείς μοι παρεγένετο (2TI 4:16).",
-   "def_es": "Estar al lado y apoyar a alguien en un juicio: οὐδείς μοι παρεγένετο (2TI 4:16).",
-   "def_sv": "Stå vid någons sida och stödja honom vid en rättegång: οὐδείς μοι παρεγένετο (2TI 4:16)."
+   "def": "そばについて支える。裁判の場でそばに立ち、支える。οὐδείς μοι παρεγένετο（2テモ4:16）。弁明の場でそばに立って支える用法も含む（IIテモテ4:16）。",
+   "def_en": "To stand by and support someone at a trial: οὐδείς μοι παρεγένετο (2TI 4:16). Includes standing by someone to support them at their defense (2TI 4:16).",
+   "def_es": "Estar al lado y apoyar a alguien en un juicio: οὐδείς μοι παρεγένετο (2TI 4:16). Incluye estar al lado de alguien para apoyarlo en su defensa (2TI 4:16).",
+   "def_sv": "Stå vid någons sida och stödja honom vid en rättegång: οὐδείς μοι παρεγένετο (2TI 4:16). Inbegriper att stå vid någons sida och stödja honom vid hans försvar (2TI 4:16)."
   }
  ],
  "idioms": [],
@@ -76,7 +76,8 @@
   "n42007020001": "1",
   "n44021018013": "1",
   "n44025007001": "1",
-  "n44009039007": "1"
+  "n44009039007": "1",
+  "n55004016008": "3"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -115,19 +116,8 @@
   "n42007020001": "ln-sense",
   "n44021018013": "ln-sense",
   "n44025007001": "ln-sense",
-  "n44009039007": "ln-sense"
+  "n44009039007": "ln-sense",
+  "n55004016008": "manual"
  },
- "multi_assignments": {
-  "n55004016008": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "counts": {
-    "1": 33,
-    "2": 3
-   },
-   "by": "multi-lemma"
-  }
- }
+ "multi_assignments": {}
 }

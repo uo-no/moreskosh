@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4395",
  "strong": "G4395",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to prophesy",
    "label_es": "profetizar",
    "label_sv": "att profetera",
-   "def": "預言する。神の霊感によって神のことばを語る、告げる。",
-   "def_en": "To speak or declare God's word through the inspiration of God.",
-   "def_es": "Hablar o declarar la palabra de Dios por inspiración de Dios.",
-   "def_sv": "Tala eller förkunna Guds ord genom Guds ingivelse."
+   "def": "預言する。神の霊感によって神のことばを語る、告げる。カイアファのように、本人の自覚や意図に反してことばが預言になる場合も含む（ヨハネ11:51）。",
+   "def_en": "To speak or declare God's word through the inspiration of God. Includes words becoming prophecy against the speaker's own awareness or intent, as with Caiaphas (JHN 11:51).",
+   "def_es": "Hablar o declarar la palabra de Dios por inspiración de Dios. Incluye palabras que se vuelven profecía contra la conciencia o intención del que habla, como en el caso de Caifás (JHN 11:51).",
+   "def_sv": "Tala eller förkunna Guds ord genom Guds ingivelse. Inbegriper att ord blir profetia mot talarens egen medvetenhet eller avsikt, som hos Kaifas (JHN 11:51)."
   },
   {
    "id": "2",

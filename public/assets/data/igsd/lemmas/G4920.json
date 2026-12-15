@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4920",
  "strong": "G4920",
  "status": "final",
- "updated": "2026-11-25",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -22,10 +22,10 @@
    "label_en": "to discern / judge wisely",
    "label_es": "discernir / juzgar con sabiduría",
    "label_sv": "att urskilja / döma med förstånd",
-   "def": "わきまえる。主の御心などを見分ける、賢明である。",
-   "def_en": "To discern the Lord's will and the like; to be wise.",
-   "def_es": "Discernir la voluntad del Señor y semejantes; ser sabio.",
-   "def_sv": "Urskilja Herrens vilja och liknande; vara vis."
+   "def": "わきまえる。主の御心などを見分ける、賢明である。自分たちを基準に自分たちと比べて悟らない、自己比較の愚かさを指す否定の型も含む（Ⅱコリント10:12）。",
+   "def_en": "To discern the Lord's will and the like; to be wise. Includes the negative form of measuring oneself by oneself and comparing oneself with oneself without understanding (2CO 10:12).",
+   "def_es": "Discernir la voluntad del Señor y semejantes; ser sabio. Incluye la forma negativa de medirse por uno mismo y compararse consigo mismo sin entendimiento (2CO 10:12).",
+   "def_sv": "Urskilja Herrens vilja och liknande; vara vis. Inbegriper den negativa formen att mäta sig med sig själv och jämföra sig med sig själv utan förstånd (2CO 10:12)."
   }
  ],
  "idioms": [],
@@ -54,7 +54,8 @@
   "n40013051001": "1",
   "n45003011004": "2",
   "n42018034005": "1",
-  "n40017013002": "1"
+  "n40017013002": "1",
+  "n47010012023": "2"
  },
  "unresolved": [],
  "assignment_sources": {
@@ -82,19 +83,8 @@
   "n40013051001": "cite:1",
   "n45003011004": "cite:1",
   "n42018034005": "multi",
-  "n40017013002": "multi"
+  "n40017013002": "multi",
+  "n47010012023": "manual"
  },
- "multi_assignments": {
-  "n47010012023": {
-   "senses": [
-    "2",
-    "1"
-   ],
-   "counts": {
-    "2": 1,
-    "1": 1
-   },
-   "by": "multi"
-  }
- }
+ "multi_assignments": {}
 }
