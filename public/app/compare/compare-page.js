@@ -354,6 +354,7 @@
     gen: 0,               /* 描画世代（古い非同期の描画を捨てる） */
     ot: false,            /* #595：旧約の箇所（自分の訳文のレーンだけ） */
     revealVid: null,      /* #616：語を押した直後（語タブで該当行を出して点滅させる対象） */
+    roleLayer: false,     /* #682：「語の役割で読む」の独立レイヤーを開いている（この画面を開いている間だけ。先頭の本文の面に出す。本文のタブ・選択は変えない） */
     mineMgr: false,       /* #603：本文の面で「取り込んだ訳の管理」を開いている（この画面を開いている間だけ。#666：先頭の本文の面＝mgrUnit に出す） */
     na28Closed: false,    /* #666：本文の下の「本文の違い」の注釈を閉じた（この画面を開いている間だけ。既定は開く） */
     anchors: null,        /* #664：レイアウトを組み直す前に控えた本文の位置（{ gen, map: { 単位 → 位置 } }）。描き終えた面から当てて消す */
@@ -700,6 +701,27 @@
     }
   }
 
+  /* #682：独立レイヤーを出す面か。先頭の本文の面（PC は先頭の非インスペクタ面、モバイルは本文を出している1面）で、
+     この章で語の役割が公開されているときだけ。出せない章へ移ったときは閉じる（公開可否は変えない） */
+  function layerFor(unit, idx) {
+    if (!S.roleLayer) return false;
+    if (S.ot || !roleAvailableHere()) { S.roleLayer = false; return false; }   /* 旧約・出せない章：閉じる */
+    if (idx !== (isMobile() ? 0 : cfg.panes.findIndex((p) => p !== INSP))) return false;   /* 先頭の本文の面以外は対象外（フラグは触らない） */
+    if (S.mineMgr || !TEXT_UNITS.includes(unit)) return false;   /* 取り込みの管理を開いている間・本文でない面（モバイルの語・記録）は出さない。フラグは残す */
+    return true;
+  }
+  /* 入口：「○○を読む」のタブの操作に並べる。公開可の章の、先頭の本文の面だけ */
+  function roleOpenHtml(idx) {
+    if (S.ot || !roleAvailableHere()) return '';
+    if (idx !== (isMobile() ? 0 : cfg.panes.findIndex((p) => p !== INSP))) return '';
+    return '<button type="button" class="cmp-role-open" data-act="role-open" title="文の関係図だけを大きく見る（本文のタブとは別の面）">語の役割で読む</button>';
+  }
+  function setRoleLayer(on) {
+    if (S.roleLayer === on) return;
+    S.roleLayer = on;
+    renderLayout();
+  }
+
   function buildPane(unit, area, idx, gen) {
     const pane = document.createElement('section');
     pane.className = 'cmp-pane';
@@ -718,10 +740,13 @@
     const tabs = g.id === 'text'
       ? `<div class="cmp-rtabs" role="tablist" aria-label="本文の読み方">${rtab('read', readTabLabel())}${rtab('text', TAB2_LABEL)}</div>` : '';
     const unitSel = g.id === 'text'
-      ? `${tabs}<div class="cmp-rctl">${unit === 'read' ? readSelectHtml()
-        : `<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="比べる読み方・訳文を選ぶ（複数）・自分の訳文の取り込み">${tmenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="比べるもの" hidden>${textMenuHtml(unit, idx)}</div>`}</div>`
+      ? `${tabs}<div class="cmp-rctl">${unit === 'read' ? readSelectHtml() + roleOpenHtml(idx)
+        : `<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="比べる読み方・訳文を選ぶ（複数）・自分の訳文の取り込み">${tmenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="比べるもの" hidden>${textMenuHtml(unit, idx)}</div>${roleOpenHtml(idx)}`}</div>`
       : inspHeadHtml(unit);
     const mob = isMobile();
+    /* #682：「語の役割で読む」の独立レイヤー。先頭の本文の面を、図だけの面に差し替える（本文のタブ・選択・材料は変えない。右の面はそのまま） */
+    const layerOn = layerFor(unit, idx);
+    if (layerOn) pane.dataset.layer = 'role';
     /* 左の先頭の本文面は固定（閉じない）。インスペクタを閉じると本文だけの1面になる */
     /* #664：閉じる操作は、何が起きるか（結果）をラベルで書く。インスペクタの「×」は「本文だけにする」と文字で出し、
        語の帯の「× 語を閉じる」（選択を外すだけ）と見分けられるようにする。それ以外の面の「×」はツールチップで区別する */
@@ -731,12 +756,14 @@
         ? `<button type="button" class="cmp-x cmp-x-l" data-act="close" aria-label="${closeLabel}" title="${closeLabel}"><span aria-hidden="true">×</span> 本文だけにする</button>`
         : `<button type="button" class="cmp-x" data-act="close" aria-label="${closeLabel}" title="${closeLabel}">×</button>`)
       : '';
-    const head = S.ot
+    const head = layerOn
+      ? '<button type="button" class="cmp-layer-back" data-act="role-back" title="本文のタブにもどる（図の語の選択は残る）">← 本文にもどる</button><span class="cmp-pane-t cmp-layer-t">語の役割で読む<span class="cmp-note">（図だけを大きく。横にパンして続きを見る）</span></span>'
+      : S.ot
       ? '<span class="cmp-pane-t">自分の訳文<span class="cmp-note">（旧約の箇所では、このレーンだけを出します）</span></span>'
       : `${unitSel}${close}${addPaneHtml(idx)}`;
     /* #616：辞書の面は、開いている語の見出しの帯（スクロールしない）を本文の上に置く */
     const wsel = unit === 'dict' && !S.ot ? '<div class="cmp-wsel" role="status" aria-label="開いている語" hidden></div>' : '';
-    pane.innerHTML = `<header class="cmp-pane-h${g.id === 'text' && !S.ot ? ' cmp-text-h' : g.id === 'text' ? '' : ' cmp-insp-h'}">${head}</header>${wsel}<div class="cmp-body" tabindex="-1"></div>`;
+    pane.innerHTML = `<header class="cmp-pane-h${layerOn ? ' cmp-layer-h' : ''}${g.id === 'text' && !S.ot ? ' cmp-text-h' : g.id === 'text' ? '' : ' cmp-insp-h'}">${head}</header>${wsel}<div class="cmp-body" tabindex="-1"></div>`;
     const body = $('.cmp-body', pane);
     renderUnit(unit, body, gen);
     return pane;
@@ -914,10 +941,12 @@
     const inMine = unit === 'mine' || (S.mineMgr && unit === mgrUnit());
     if (pane) { if (inMine) pane.dataset.view = 'mine'; else delete pane.dataset.view; }
     /* #666：「○○を読む」でいま出しているもの（語の役割の横スクロールの帯など、見た目の切り替えに使う） */
-    if (pane) { if (unit === 'read' && !inMine) pane.dataset.read = readNow(); else delete pane.dataset.read; }
+    const inLayer = !!pane && pane.dataset.layer === 'role' && !inMine;   /* #682 */
+    if (pane) { if (inLayer) pane.dataset.read = 'role'; else if (unit === 'read' && !inMine) pane.dataset.read = readNow(); else delete pane.dataset.read; }
     body.classList.remove('cmp-textlike');
     try {
       if (inMine) renderMine(body);
+      else if (inLayer) await renderRole(body, gen);
       else if (unit === 'text') await renderText(body, gen);
       else if (unit === 'read') await renderRead(body, gen);
       else if (unit === 'dict') await renderDict(body, gen);
@@ -927,7 +956,7 @@
       else if (unit === 'domains') await renderDomains(body, gen);
       else if (unit === 'collected') await renderCollected(body, gen);
       /* #666：本文の違いは、どちらのタブでも本文の下に注釈として出す（取り込みの管理を開いている面には出さない） */
-      if (TEXT_UNITS.includes(unit) && !inMine && gen === S.gen) await appendNa28(body, gen);
+      if (TEXT_UNITS.includes(unit) && !inMine && !inLayer && gen === S.gen) await appendNa28(body, gen);
     } catch (e) {
       if (gen === S.gen) body.innerHTML = failHtml('この面を表示できませんでした。');
       console.error(e);
@@ -2707,6 +2736,9 @@
       const x = e.target.closest('[data-act="close"]');
       if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); return; }
       if (e.target.closest('[data-act="add-pane"]')) { e.preventDefault(); addPane(); return; }
+      /* #682：語の役割で読む（独立レイヤー）への入口と戻り */
+      if (e.target.closest('[data-act="role-open"]')) { e.preventDefault(); setRoleLayer(true); return; }
+      if (e.target.closest('[data-act="role-back"]')) { e.preventDefault(); setRoleLayer(false); return; }
       /* #666：本文の面のタブ［○○を読む｜1節ずつ比較して読む］ */
       const rt = e.target.closest('.cmp-rtab');
       if (rt) { e.preventDefault(); if (!rt.classList.contains('on')) setPaneUnit(Number(pane.dataset.idx), rt.dataset.rtab); return; }
