@@ -28,6 +28,8 @@
 /prep/ /prep-page 200
 /fish-gate /prep 301
 /fish-gate/ /prep 301
+/prep/start /prep-start 200
+/prep/start/ /prep-start 200
 /prep/dashboard /prep-dashboard 200
 /prep/dashboard/ /prep-dashboard 200
 /prep/:book/:range /prep-workbench 200

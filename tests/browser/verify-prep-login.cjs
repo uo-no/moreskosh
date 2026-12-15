@@ -142,8 +142,12 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     const { ctx, page, state } = await newPage(browser);
     await page.goto(base + '/prep');
     await page.click('a.fg-btn >> nth=0');
+    await page.waitForSelector('#st-q1:not([hidden])', { timeout: 15000 }).catch(() => null);
+    check('C2 CTA → /prep/start（#668：登録なしで3問に答える面）が開く', new URL(page.url()).pathname === '/prep/start' && (await visible(page, '#st-q1')), page.url());
+    /* ダッシュボードの未ログイン案内（直接開いた場合）。CTA の行き先は #668 で /prep/start になった */
+    await page.goto(base + '/prep/dashboard');
     await page.waitForSelector('#dsh-login', { state: 'visible', timeout: 15000 }).catch(() => null);
-    check('C2 CTA → /prep/dashboard で、未ログインの案内が出る', new URL(page.url()).pathname === '/prep/dashboard' && (await visible(page, '#dsh-gate')), page.url());
+    check('C2 /prep/dashboard で、未ログインの案内が出る', new URL(page.url()).pathname === '/prep/dashboard' && (await visible(page, '#dsh-gate')), page.url());
     await page.click('#dsh-login');
     await page.waitForSelector('#acct-signin:not([hidden])', { timeout: 15000 }).catch(() => null);
     await page.click('#acct-email-open');
@@ -156,6 +160,30 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     await page.click('#acct-google');
     const ar = new URL((await nav).url());
     check('C2 Google の戻り先も /prep/dashboard', ar.searchParams.get('redirect_to') === base + '/prep/dashboard', ar.searchParams.get('redirect_to'));
+    await ctx.close();
+  }
+
+  /* ───── C2b（#668）：/prep/start の完成画面から登録する。戻り先は /prep/start（戻ってきたら「2週間無料ではじめる」を出す） ───── */
+  {
+    const { ctx, page, state } = await newPage(browser);
+    await page.goto(base + '/prep/start');
+    await page.waitForSelector('#st-q1:not([hidden])', { timeout: 15000 });
+    for (let i = 0; i < 3; i++) {
+      if (i === 1) await page.check('input[name=imp][value=later]');
+      if (i === 2) await page.check('input[name=look][value=dict]');
+      await page.click('#st-next');
+    }
+    await page.waitForSelector('#st-save', { state: 'visible', timeout: 15000 });
+    await page.click('#st-save');
+    await page.fill('#st-email', 'reader@example.com');
+    await page.click('#st-email-go');
+    await page.waitForTimeout(600);
+    const otp = state.log.find((r) => r.path === '/auth/v1/otp');
+    check('C2b /prep/start：メールで届くリンクの戻り先が /prep/start', otp && new URLSearchParams(otp.search).get('redirect_to') === base + '/prep/start', otp ? decodeURIComponent(otp.search) : 'なし');
+    const nav = page.waitForRequest((r) => r.url().startsWith(SB + '/auth/v1/authorize'));
+    await page.click('#st-google');
+    const ar = new URL((await nav).url());
+    check('C2b /prep/start：Google の戻り先も /prep/start', ar.searchParams.get('redirect_to') === base + '/prep/start', ar.searchParams.get('redirect_to'));
     await ctx.close();
   }
   {
