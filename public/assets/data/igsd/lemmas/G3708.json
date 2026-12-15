@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3708",
  "strong": "G3708",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to see (with the eyes)",
    "label_es": "ver (con los ojos)",
    "label_sv": "att se (med ögonen)",
-   "def": "目で見て認める。幻や現れを見ることも含む。神やキリストをこの目で見る場合もここに置く。",
-   "def_en": "To see and recognize with the eyes. Includes seeing visions and appearances. Seeing God or Christ with one's own eyes is also placed here.",
-   "def_es": "Ver y reconocer con los ojos. Incluye ver visiones y apariciones. Ver a Dios o a Cristo con los propios ojos también se coloca aquí.",
-   "def_sv": "Att se och känna igen med ögonen. Inbegriper att se syner och uppenbarelser. Att med egna ögon se Gud eller Kristus placeras också här.",
+   "def": "目で見て認める。幻や現れを見ることも含む。神やキリストをこの目で見る場合もここに置く。受動 ὤφθη は「現れる・姿を現す」（復活顕現など）。",
+   "def_en": "To see and recognize with the eyes. Includes seeing visions and appearances. Seeing God or Christ with one's own eyes is also placed here. The passive ὤφθη means \"to appear\" (resurrection appearances, etc.).",
+   "def_es": "Ver y reconocer con los ojos. Incluye ver visiones y apariciones. Ver a Dios o a Cristo con los propios ojos también se coloca aquí. El pasivo ὤφθη significa «aparecer» (apariciones de la resurrección, etc.).",
+   "def_sv": "Att se och känna igen med ögonen. Inbegriper att se syner och uppenbarelser. Att med egna ögon se Gud eller Kristus placeras också här. Passivformen ὤφθη betyder ”att visa sig” (uppståndelseuppenbarelser m.m.).",
    "note": "マタイ 2:2（星を）、マルコ 1:10（天が開けるのを）、ヨハネ 14:9（私を見た者は父を見た）。"
   },
   {
@@ -472,7 +472,7 @@
   "n58002008020": "1",
   "n58003009009": "1",
   "n58008005015": "3",
-  "n58009028016": "5",
+  "n58009028016": "1",
   "n58011005006": "4",
   "n58011013013": "1",
   "n58011023011": "1",

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02",
+ "generated": "2026-12-15",
  "scope": "final",
  "headwords": {
   "Aaron's rod": [
@@ -356,7 +356,7 @@
    {
     "strong": "G3551",
     "sense": "2",
-    "count": 11
+    "count": 9
    }
   ],
   "Passover": [
@@ -477,7 +477,15 @@
    {
     "strong": "G3551",
     "sense": "2",
-    "count": 11
+    "count": 9
+   }
+  ],
+  "Son of David": [
+   {
+    "strong": "G5207",
+    "sense": "8",
+    "qualifier": "title",
+    "count": 18
    }
   ],
   "Son of God": [
@@ -761,7 +769,7 @@
    {
     "strong": "G4012",
     "sense": "1",
-    "count": 253
+    "count": 254
    },
    {
     "strong": "G4012",
@@ -1760,7 +1768,7 @@
    {
     "strong": "G281",
     "sense": "2",
-    "count": 28
+    "count": 27
    }
   ],
   "amethyst": [
@@ -2916,6 +2924,13 @@
     "strong": "G2003",
     "sense": "2",
     "count": 1
+   }
+  ],
+  "authority to rule": [
+   {
+    "strong": "G932",
+    "sense": "3",
+    "count": 10
    }
   ],
   "avenger": [
@@ -7242,7 +7257,7 @@
    {
     "strong": "G4012",
     "sense": "1",
-    "count": 253
+    "count": 254
    },
    {
     "strong": "G5228",
@@ -7698,6 +7713,13 @@
     "strong": "G1995",
     "sense": "1",
     "count": 1
+   }
+  ],
+  "conviction": [
+   {
+    "strong": "G4102",
+    "sense": "6",
+    "count": 4
    }
   ],
   "convince of guilt": [
@@ -9238,7 +9260,7 @@
    {
     "strong": "G5207",
     "sense": "4",
-    "count": 41
+    "count": 23
    }
   ],
   "descendant; grandchild": [
@@ -10577,6 +10599,13 @@
     "count": 7
    }
   ],
+  "earthly kingdom": [
+   {
+    "strong": "G932",
+    "sense": "2",
+    "count": 17
+   }
+  ],
   "earthquake": [
    {
     "strong": "G4578",
@@ -11871,13 +11900,13 @@
    {
     "strong": "G4102",
     "sense": "1",
-    "count": 219
+    "count": 202
    },
    {
     "strong": "G4102",
     "sense": "2",
     "qualifier": "content",
-    "count": 14
+    "count": 27
    }
   ],
   "faithful": [
@@ -12032,7 +12061,7 @@
    {
     "strong": "G3624",
     "sense": "2",
-    "count": 27
+    "count": 22
    }
   ],
   "famine": [
@@ -13234,7 +13263,7 @@
    {
     "strong": "G4012",
     "sense": "2",
-    "count": 36
+    "count": 35
    },
    {
     "strong": "G5228",
@@ -16418,7 +16447,7 @@
    {
     "strong": "G40",
     "sense": "1",
-    "count": 159
+    "count": 158
    }
   ],
   "holy place": [
@@ -16649,7 +16678,7 @@
     "strong": "G3624",
     "sense": "1",
     "qualifier": "building / dwelling",
-    "count": 75
+    "count": 80
    },
    {
     "strong": "G3624",
@@ -16677,7 +16706,7 @@
    {
     "strong": "G3624",
     "sense": "2",
-    "count": 27
+    "count": 22
    }
   ],
   "household servant": [
@@ -16815,7 +16844,7 @@
     "strong": "G444",
     "sense": "1",
     "qualifier": "humankind",
-    "count": 314
+    "count": 312
    },
    {
     "strong": "G5207",
@@ -17036,7 +17065,7 @@
    {
     "strong": "G1487",
     "sense": "1",
-    "count": 373
+    "count": 369
    }
   ],
   "if ever": [
@@ -18956,17 +18985,11 @@
     "count": 115
    }
   ],
-  "kingdom": [
+  "kingdom of God": [
    {
     "strong": "G932",
     "sense": "1",
-    "qualifier": "of God",
-    "count": 146
-   },
-   {
-    "strong": "G932",
-    "sense": "2",
-    "count": 16
+    "count": 135
    }
   ],
   "kingship": [
@@ -18974,6 +18997,11 @@
     "strong": "G2362",
     "sense": "2",
     "count": 4
+   },
+   {
+    "strong": "G932",
+    "sense": "3",
+    "count": 10
    }
   ],
   "kinship": [
@@ -19365,7 +19393,14 @@
    {
     "strong": "G3551",
     "sense": "1",
-    "count": 183
+    "count": 161
+   }
+  ],
+  "law as principle": [
+   {
+    "strong": "G3551",
+    "sense": "4",
+    "count": 11
    }
   ],
   "law court, lawsuit": [
@@ -22666,7 +22701,7 @@
     "strong": "G444",
     "sense": "4",
     "qualifier": "personal dimension",
-    "count": 3
+    "count": 5
    }
   ],
   "new moon": [
@@ -23200,6 +23235,13 @@
     "strong": "G3728",
     "sense": "1",
     "count": 4
+   }
+  ],
+  "oath formula": [
+   {
+    "strong": "G1487",
+    "sense": "5",
+    "count": 5
    }
   ],
   "oath under a curse": [
@@ -23767,7 +23809,7 @@
    {
     "strong": "G5207",
     "sense": "4",
-    "count": 41
+    "count": 23
    }
   ],
   "offspring who share in the promise": [
@@ -23864,7 +23906,7 @@
     "strong": "G444",
     "sense": "4",
     "qualifier": "personal dimension",
-    "count": 3
+    "count": 5
    }
   ],
   "old self": [
@@ -29366,7 +29408,7 @@
    {
     "strong": "G40",
     "sense": "2",
-    "count": 60
+    "count": 61
    }
   ],
   "salt": [
@@ -32729,12 +32771,6 @@
     "count": 1
    },
    {
-    "strong": "G1487",
-    "sense": "5",
-    "qualifier": "oath",
-    "count": 1
-   },
-   {
     "strong": "G3843",
     "sense": "2",
     "count": 4.5
@@ -33605,6 +33641,14 @@
     "count": 10
    }
   ],
+  "the Amen": [
+   {
+    "strong": "G281",
+    "sense": "3",
+    "qualifier": "title",
+    "count": 1
+   }
+  ],
   "the Baptist": [
    {
     "strong": "G910",
@@ -33666,6 +33710,13 @@
     "sense": "1",
     "qualifier": "title of God",
     "count": 9
+   }
+  ],
+  "the Pentateuch": [
+   {
+    "strong": "G3551",
+    "sense": "3",
+    "count": 13
    }
   ],
   "the Rising One": [
@@ -41043,7 +41094,7 @@
    {
     "strong": "G4160",
     "sense": "1",
-    "count": 438
+    "count": 434
    },
    {
     "strong": "G4238",
@@ -45948,7 +45999,7 @@
    {
     "strong": "G3708",
     "sense": "5",
-    "count": 14
+    "count": 13
    },
    {
     "strong": "G4876",
@@ -49453,7 +49504,7 @@
     "strong": "G3708",
     "sense": "1",
     "qualifier": "with the eyes",
-    "count": 383
+    "count": 384
    },
    {
     "strong": "G826",
@@ -50637,7 +50688,7 @@
     "strong": "G4160",
     "sense": "5",
     "qualifier": "time",
-    "count": 1
+    "count": 5
    }
   ],
   "to spend besides": [
@@ -54060,7 +54111,7 @@
    {
     "strong": "G4102",
     "sense": "1",
-    "count": 219
+    "count": 202
    }
   ],
   "trustworthy": [
@@ -55533,7 +55584,7 @@
    {
     "strong": "G3708",
     "sense": "5",
-    "count": 14
+    "count": 13
    }
   ],
   "visitation": [
@@ -58307,6 +58358,9 @@
   "ambition,": [
    "selfish ambition, factionalism"
   ],
+  "amen": [
+   "the Amen"
+  ],
   "among": [
    "from among",
    "to count among",
@@ -58766,6 +58820,7 @@
    "authorities' wrath"
   ],
   "authority": [
+   "authority to rule",
    "dominion, authority",
    "sign of authority",
    "sword as the authority to punish",
@@ -62093,6 +62148,9 @@
    "daughter of Zion",
    "little daughter"
   ],
+  "david": [
+   "Son of David"
+  ],
   "dawn": [
    "early at dawn",
    "to dawn"
@@ -63042,6 +63100,9 @@
    "end of the earth",
    "under the earth",
    "vine of the earth"
+  ],
+  "earthly": [
+   "earthly kingdom"
   ],
   "earthy,": [
    "earthy, made of dust"
@@ -64225,6 +64286,9 @@
   "formerly": [
    "long ago, formerly"
   ],
+  "formula": [
+   "oath formula"
+  ],
   "forsake": [
    "forsake the Lord",
    "to forsake"
@@ -64820,6 +64884,7 @@
    "finger of God",
    "friend of God",
    "hating God",
+   "kingdom of God",
    "knowledge of God",
    "messenger of God",
    "one hostile to God",
@@ -66460,6 +66525,10 @@
    "to act like a king",
    "to reign as king"
   ],
+  "kingdom": [
+   "earthly kingdom",
+   "kingdom of God"
+  ],
   "kiss": [
    "to kiss"
   ],
@@ -66612,6 +66681,7 @@
    "about the law",
    "expert in the law",
    "giving of the law",
+   "law as principle",
    "law court, lawsuit",
    "tablets of the law",
    "teacher of the law",
@@ -68321,6 +68391,7 @@
    "to nurse, to suck"
   ],
   "oath": [
+   "oath formula",
    "oath under a curse",
    "to bind oneself by an oath",
    "to put under oath"
@@ -68988,6 +69059,9 @@
   "penalty": [
    "to pay the penalty"
   ],
+  "pentateuch": [
+   "the Pentateuch"
+  ],
   "people": [
    "a people",
    "all people",
@@ -69586,6 +69660,9 @@
   "priests": [
    "body of priests",
    "chief priests"
+  ],
+  "principle": [
+   "law as principle"
   ],
   "principles": [
    "elemental principles or spirits of the world"
@@ -70931,6 +71008,7 @@
    "to destroy, to ruin"
   ],
   "rule": [
+   "authority to rule",
    "to arbitrate; to rule",
    "to have authority, to rule",
    "to rule",
@@ -72227,6 +72305,7 @@
    "something to eat with bread"
   ],
   "son": [
+   "Son of David",
    "Son of God",
    "Son of Man",
    "beloved son",

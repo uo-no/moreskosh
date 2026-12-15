@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02",
+ "generated": "2026-12-15",
  "scope": "final",
  "headwords": {
   "Abba": [
@@ -13,7 +13,7 @@
    {
     "strong": "G3551",
     "sense": "2",
-    "count": 11
+    "count": 9
    }
   ],
   "Apocalipsis": [
@@ -71,7 +71,7 @@
    {
     "strong": "G3551",
     "sense": "2",
-    "count": 11
+    "count": 9
    }
   ],
   "Espíritu Santo": [
@@ -93,6 +93,14 @@
     "strong": "G86",
     "sense": "1",
     "count": 10
+   }
+  ],
+  "Hijo de David": [
+   {
+    "strong": "G5207",
+    "sense": "8",
+    "qualifier": "título",
+    "count": 18
    }
   ],
   "Hijo de Dios": [
@@ -1050,7 +1058,7 @@
    {
     "strong": "G4012",
     "sense": "1",
-    "count": 253
+    "count": 254
    },
    {
     "strong": "G5228",
@@ -3457,7 +3465,7 @@
    {
     "strong": "G281",
     "sense": "2",
-    "count": 28
+    "count": 27
    }
   ],
   "anarquía": [
@@ -5977,6 +5985,13 @@
     "strong": "G4173",
     "sense": "1",
     "count": 2
+   }
+  ],
+  "autoridad real": [
+   {
+    "strong": "G932",
+    "sense": "3",
+    "count": 10
    }
   ],
   "autoridades": [
@@ -8529,7 +8544,7 @@
     "strong": "G3624",
     "sense": "1",
     "qualifier": "edificio / morada",
-    "count": 75
+    "count": 80
    },
    {
     "strong": "G3624",
@@ -9232,12 +9247,6 @@
    {
     "strong": "G1222",
     "sense": "1",
-    "count": 1
-   },
-   {
-    "strong": "G1487",
-    "sense": "5",
-    "qualifier": "juramento",
     "count": 1
    },
    {
@@ -10940,7 +10949,7 @@
    {
     "strong": "G4102",
     "sense": "1",
-    "count": 219
+    "count": 202
    }
   ],
   "confianza, seguridad": [
@@ -12034,6 +12043,11 @@
     "strong": "G1650",
     "sense": "2",
     "count": 0.5
+   },
+   {
+    "strong": "G4102",
+    "sense": "6",
+    "count": 4
    }
   ],
   "convite": [
@@ -16319,7 +16333,7 @@
    {
     "strong": "G5207",
     "sense": "4",
-    "count": 41
+    "count": 23
    }
   ],
   "descendiente; nieto": [
@@ -19162,6 +19176,14 @@
     "count": 9
    }
   ],
+  "el Amén": [
+   {
+    "strong": "G281",
+    "sense": "3",
+    "qualifier": "título",
+    "count": 1
+   }
+  ],
   "el Bautista": [
    {
     "strong": "G910",
@@ -19200,6 +19222,13 @@
     "sense": "2",
     "qualifier": "pasión",
     "count": 18.5
+   }
+  ],
+  "el Pentateuco": [
+   {
+    "strong": "G3551",
+    "sense": "3",
+    "count": 13
    }
   ],
   "el Señor Dios": [
@@ -20337,7 +20366,7 @@
    {
     "strong": "G3708",
     "sense": "5",
-    "count": 14
+    "count": 13
    }
   ],
   "encontrarse": [
@@ -24419,7 +24448,7 @@
    {
     "strong": "G3624",
     "sense": "2",
-    "count": 27
+    "count": 22
    }
   ],
   "familia, linaje": [
@@ -24503,13 +24532,13 @@
    {
     "strong": "G4102",
     "sense": "1",
-    "count": 219
+    "count": 202
    },
    {
     "strong": "G4102",
     "sense": "2",
     "qualifier": "contenido",
-    "count": 14
+    "count": 27
    }
   ],
   "fechoría": [
@@ -25311,6 +25340,13 @@
     "strong": "G4673",
     "sense": "1",
     "count": 1
+   }
+  ],
+  "fórmula de juramento": [
+   {
+    "strong": "G1487",
+    "sense": "5",
+    "count": 5
    }
   ],
   "galardón": [
@@ -26559,7 +26595,7 @@
    {
     "strong": "G4160",
     "sense": "1",
-    "count": 438
+    "count": 434
    },
    {
     "strong": "G4160",
@@ -27902,7 +27938,7 @@
     "strong": "G444",
     "sense": "4",
     "qualifier": "dimensión personal",
-    "count": 3
+    "count": 5
    }
   ],
   "hombre viejo": [
@@ -27910,7 +27946,7 @@
     "strong": "G444",
     "sense": "4",
     "qualifier": "dimensión personal",
-    "count": 3
+    "count": 5
    }
   ],
   "hombres": [
@@ -31902,7 +31938,14 @@
    {
     "strong": "G3551",
     "sense": "1",
-    "count": 183
+    "count": 161
+   }
+  ],
+  "ley como principio": [
+   {
+    "strong": "G3551",
+    "sense": "4",
+    "count": 11
    }
   ],
   "león": [
@@ -32216,7 +32259,7 @@
    {
     "strong": "G5207",
     "sense": "4",
-    "count": 41
+    "count": 23
    }
   ],
   "lino": [
@@ -35089,7 +35132,7 @@
    {
     "strong": "G3624",
     "sense": "2",
-    "count": 27
+    "count": 22
    }
   ],
   "mientras": [
@@ -39604,7 +39647,7 @@
     "strong": "G4160",
     "sense": "5",
     "qualifier": "tiempo",
-    "count": 1
+    "count": 5
    },
    {
     "strong": "G5562",
@@ -41891,7 +41934,7 @@
    {
     "strong": "G4012",
     "sense": "2",
-    "count": 36
+    "count": 35
    },
    {
     "strong": "G5484",
@@ -46269,17 +46312,18 @@
     "count": 2
    }
   ],
-  "reino": [
+  "reino de Dios": [
    {
     "strong": "G932",
     "sense": "1",
-    "qualifier": "de Dios",
-    "count": 146
-   },
+    "count": 135
+   }
+  ],
+  "reino terrenal": [
    {
     "strong": "G932",
     "sense": "2",
-    "count": 16
+    "count": 17
    }
   ],
   "relación": [
@@ -48483,14 +48527,14 @@
    {
     "strong": "G40",
     "sense": "1",
-    "count": 159
+    "count": 158
    }
   ],
   "santos": [
    {
     "strong": "G40",
     "sense": "2",
-    "count": 60
+    "count": 61
    }
   ],
   "santuario": [
@@ -49693,7 +49737,7 @@
     "strong": "G444",
     "sense": "1",
     "qualifier": "humanidad",
-    "count": 314
+    "count": 312
    },
    {
     "strong": "G5207",
@@ -50614,7 +50658,7 @@
    {
     "strong": "G1487",
     "sense": "1",
-    "count": 373
+    "count": 369
    },
    {
     "strong": "G1487",
@@ -51375,7 +51419,7 @@
    {
     "strong": "G4012",
     "sense": "1",
-    "count": 253
+    "count": 254
    },
    {
     "strong": "G5228",
@@ -55869,7 +55913,7 @@
     "strong": "G3708",
     "sense": "1",
     "qualifier": "con los ojos",
-    "count": 383
+    "count": 384
    },
    {
     "strong": "G826",
@@ -56415,7 +56459,7 @@
    {
     "strong": "G3708",
     "sense": "5",
-    "count": 14
+    "count": 13
    }
   ],
   "visitar para conocer": [
@@ -58027,6 +58071,9 @@
    "amor fraternal",
    "servirse unos a otros por amor"
   ],
+  "amén": [
+   "el Amén"
+  ],
   "anatema,": [
    "anatema, maldito"
   ],
@@ -58554,6 +58601,7 @@
   ],
   "autoridad": [
    "autoridad de la ciudad",
+   "autoridad real",
    "ejercer autoridad",
    "ejercer autoridad sobre",
    "espada como autoridad para castigar",
@@ -60240,6 +60288,9 @@
    "darse cuenta",
    "darse la vuelta"
   ],
+  "david": [
+   "Hijo de David"
+  ],
   "dañar": [
    "hacer el mal, dañar",
    "maltratar, dañar"
@@ -60774,6 +60825,7 @@
    "oráculo, palabra de Dios",
    "profanar a Dios",
    "que lucha contra Dios",
+   "reino de Dios",
    "reverencia a Dios",
    "sacerdote que sirve a Dios",
    "sello de Dios",
@@ -62168,6 +62220,9 @@
   "fácil": [
    "más fácil"
   ],
+  "fórmula": [
+   "fórmula de juramento"
+  ],
   "gala": [
    "vestido de gala"
   ],
@@ -62657,6 +62712,7 @@
    "hija de Sión"
   ],
   "hijo": [
+   "Hijo de David",
    "Hijo de Dios",
    "Hijo del Hombre",
    "hijo amado",
@@ -63284,6 +63340,7 @@
    "juramentarse bajo maldición"
   ],
   "juramento": [
+   "fórmula de juramento",
    "juramento bajo maldición"
   ],
   "juro": [
@@ -63470,6 +63527,7 @@
    "acerca de la ley",
    "doctor de la ley",
    "intérprete de la ley",
+   "ley como principio",
    "promulgación de la ley",
    "quebrantar la ley",
    "recibir la ley",
@@ -65309,6 +65367,9 @@
    "pensar para sí",
    "suponer, pensar"
   ],
+  "pentateuco": [
+   "el Pentateuco"
+  ],
   "peor,": [
    "peor, menos"
   ],
@@ -65818,7 +65879,8 @@
   ],
   "principio": [
    "al principio",
-   "desde el principio"
+   "desde el principio",
+   "ley como principio"
   ],
   "principios": [
    "principios o espíritus elementales del mundo"
@@ -66233,6 +66295,7 @@
    "a razón de"
   ],
   "real": [
+   "autoridad real",
    "forma real",
    "funcionario real",
    "palacio real"
@@ -66428,6 +66491,10 @@
   "reinar": [
    "reinar como rey",
    "reinar juntamente"
+  ],
+  "reino": [
+   "reino de Dios",
+   "reino terrenal"
   ],
   "relación": [
    "relación con",
@@ -67829,7 +67896,8 @@
    "abrigar, cuidar con ternura"
   ],
   "terrenal": [
-   "mundano, terrenal"
+   "mundano, terrenal",
+   "reino terrenal"
   ],
   "terrenal,": [
    "terrenal, de polvo"

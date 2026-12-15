@@ -3,7 +3,7 @@
  "lemmaId": "grc:G40",
  "strong": "G40",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -23,10 +23,10 @@
    "label_en": "saints",
    "label_es": "santos",
    "label_sv": "de heliga",
-   "def": "聖徒たち。神の民を指す名としての「聖なる者たち」。手紙の宛先や迫害の対象など。",
-   "def_en": "\"The holy ones\" as a name for God's people: addressees of letters, those who are persecuted, etc.",
-   "def_es": "«Los santos» como nombre del pueblo de Dios: destinatarios de cartas, objeto de persecución, etc.",
-   "def_sv": "”De heliga” som benämning på Guds folk: mottagarna av breven, de förföljda o.s.v.",
+   "def": "聖徒たち。神の民を指す名としての「聖なる者たち」。手紙の宛先や迫害の対象など。天使たちを指す場合（ユダ1:14）も含む。",
+   "def_en": "\"The holy ones\" as a name for God's people: addressees of letters, those who are persecuted, etc. Includes angels (JUD 1:14).",
+   "def_es": "«Los santos» como nombre del pueblo de Dios: destinatarios de cartas, objeto de persecución, etc. Incluye a los ángeles (Jud 1:14).",
+   "def_sv": "”De heliga” som benämning på Guds folk: mottagarna av breven, de förföljda o.s.v. Inbegriper änglar (Jud 1:14).",
    "note": ""
   },
   {
@@ -249,7 +249,7 @@
   "n61003011010": "1",
   "n62002020007": "1",
   "n65001003022": "2",
-  "n65001014014": "1",
+  "n65001014014": "2",
   "n65001020007": "1",
   "n65001020012": "1",
   "n66003007012": "1",

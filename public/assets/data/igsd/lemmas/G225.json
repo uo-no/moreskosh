@@ -3,7 +3,7 @@
  "lemmaId": "grc:G225",
  "strong": "G225",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "truth",
    "label_es": "verdad",
    "label_sv": "sanning",
-   "def": "真理。ことの内容としての真実。",
-   "def_en": "Truth as the content of a matter.",
-   "def_es": "La verdad como contenido de un asunto.",
-   "def_sv": "Sanning som innehållet i en sak.",
+   "def": "真理。ことの内容としての真実。書簡で定冠詞付きで、福音の使信そのものを指す場合も含む。",
+   "def_en": "Truth as the content of a matter. In the letters, with the article, it can refer to the gospel message itself.",
+   "def_es": "La verdad como contenido de un asunto. En las cartas, con artículo, puede referirse al mensaje del evangelio mismo.",
+   "def_sv": "Sanning som innehållet i en sak. I breven, med artikel, kan det avse själva evangeliets budskap.",
    "note": ""
   },
   {

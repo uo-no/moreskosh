@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2064",
  "strong": "G2064",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -35,10 +35,10 @@
    "label_en": "to reach / appear",
    "label_es": "alcanzar / aparecer",
    "label_sv": "att nå fram / framträda",
-   "def": "ある状態に至る、明るみに出る。",
-   "def_en": "To reach a state, to come to light.",
-   "def_es": "Alcanzar un estado, salir a la luz.",
-   "def_sv": "Att nå ett tillstånd, att komma i dagen.",
+   "def": "ある状態に至る、明るみに出る。εἰς ἑαυτὸν ἐλθεῖν は「我に返る」（ルカ15:17）。",
+   "def_en": "To reach a state, to come to light. εἰς ἑαυτὸν ἐλθεῖν means \"to come to oneself\" (LUK 15:17).",
+   "def_es": "Alcanzar un estado, salir a la luz. εἰς ἑαυτὸν ἐλθεῖν significa «volver en sí» (Lc 15:17).",
+   "def_sv": "Att nå ett tillstånd, att komma i dagen. εἰς ἑαυτὸν ἐλθεῖν betyder ”att komma till besinning” (Luk 15:17).",
    "note": "マルコ 4:22（明るみに出る）、マルコ 5:26（かえって悪くなる）、Ⅰテモテ 2:4（真理を知るに至る）。"
   }
  ],

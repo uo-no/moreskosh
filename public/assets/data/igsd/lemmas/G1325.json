@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1325",
  "strong": "G1325",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -23,10 +23,10 @@
    "label_en": "to grant",
    "label_es": "conceder",
    "label_sv": "att skänka",
-   "def": "授ける。神や権威ある者が、権威・恵み・賜物・機会・命などを授ける。",
-   "def_en": "God or one in authority bestowing authority, grace, gifts, opportunity, life, etc.",
-   "def_es": "Dios o una autoridad que otorga potestad, gracia, dones, oportunidad, vida, etc.",
-   "def_sv": "Gud eller någon i myndighet som skänker myndighet, nåd, gåvor, tillfälle, liv o.s.v.",
+   "def": "授ける。神や権威ある者が、権威・恵み・賜物・機会・命などを授ける。人そのものを賜物・役職として与える場合（エフェソ4:11）も含む。",
+   "def_en": "God or one in authority bestowing authority, grace, gifts, opportunity, life, etc. Includes giving persons themselves as gifts or offices (EPH 4:11).",
+   "def_es": "Dios o una autoridad que otorga potestad, gracia, dones, oportunidad, vida, etc. Incluye dar a personas mismas como dones u oficios (Ef 4:11).",
+   "def_sv": "Gud eller någon i myndighet som skänker myndighet, nåd, gåvor, tillfälle, liv o.s.v. Inbegriper att ge personer själva som gåvor eller ämbeten (Ef 4:11).",
    "note": "マタイ 28:18（権威）、ヨハネ 1:12（子となる特権）、ヤコブ 4:6（恵み）、ルカ 12:32（御国）。"
   },
   {

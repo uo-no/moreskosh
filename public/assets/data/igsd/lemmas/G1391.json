@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1391",
  "strong": "G1391",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "glory",
    "label_es": "gloria",
    "label_sv": "härlighet",
-   "def": "栄光。神の栄えと輝き、また人が神から受ける栄光。",
-   "def_en": "The splendor and radiance of God, and the glory people receive from God.",
-   "def_es": "El esplendor y el resplandor de Dios, y la gloria que las personas reciben de Dios.",
-   "def_sv": "Guds glans och strålning, och den ära som människor får av Gud.",
+   "def": "栄光。神の栄えと輝き、また人が神から受ける栄光。地上の栄華、天体の輝きも含む。",
+   "def_en": "The splendor and radiance of God, and the glory people receive from God. Includes earthly splendor and the radiance of heavenly bodies.",
+   "def_es": "El esplendor y el resplandor de Dios, y la gloria que las personas reciben de Dios. Incluye el esplendor terrenal y el resplandor de los cuerpos celestes.",
+   "def_sv": "Guds glans och strålning, och den ära som människor får av Gud. Inbegriper jordisk prakt och himlakropparnas glans.",
    "note": ""
   },
   {

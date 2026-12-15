@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2288",
  "strong": "G2288",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "death",
    "label_es": "muerte",
    "label_sv": "död",
-   "def": "命の終わりとしての死。霊的な死の比喩を含む。",
-   "def_en": "Death as the end of life. Includes the figure of spiritual death.",
-   "def_es": "La muerte como fin de la vida. Incluye la figura de la muerte espiritual.",
-   "def_sv": "Döden som livets slut. Inbegriper bilden av andlig död.",
+   "def": "命の終わりとしての死。霊的な死の比喩を含む。黙示録の「第二の死」（火の池）も含む。",
+   "def_en": "Death as the end of life. Includes the figure of spiritual death. Includes \"the second death\" (the lake of fire) in Revelation.",
+   "def_es": "La muerte como fin de la vida. Incluye la figura de la muerte espiritual. Incluye «la segunda muerte» (el lago de fuego) en Apocalipsis.",
+   "def_sv": "Döden som livets slut. Inbegriper bilden av andlig död. Inbegriper ”den andra döden” (eldsjön) i Uppenbarelseboken.",
    "note": "黙示録 6:8、18:8 では疫病の意味で使われる場合を含む。"
   }
  ],

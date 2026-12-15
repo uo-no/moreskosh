@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2398",
  "strong": "G2398",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "one's own",
    "label_es": "propio",
    "label_sv": "ens egen",
-   "def": "その人に属するもの（自分の町、家畜、夫など）。",
-   "def_en": "What belongs to a person (one's own town, livestock, husband, etc.).",
-   "def_es": "Lo que pertenece a una persona (su propia ciudad, ganado, marido, etc.).",
-   "def_sv": "Det som tillhör en person (ens egen stad, boskap, man o.s.v.).",
+   "def": "その人に属するもの（自分の町、家畜、夫など）。名詞的用法で「自分の人々」「自分の家」も含む。",
+   "def_en": "What belongs to a person (one's own town, livestock, husband, etc.). In nominal use, includes \"one's own people\" and \"one's own home.\"",
+   "def_es": "Lo que pertenece a una persona (su propia ciudad, ganado, marido, etc.). En uso nominal, incluye «los suyos» y «su casa».",
+   "def_sv": "Det som tillhör en person (ens egen stad, boskap, man o.s.v.). I substantivisk användning inbegriper det ”de sina” och ”sitt hem”.",
    "note": ""
   },
   {

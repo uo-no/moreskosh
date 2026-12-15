@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2962",
  "strong": "G2962",
  "status": "final",
- "updated": "2026-11-10",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -23,10 +23,10 @@
    "label_en": "master / owner (human relations)",
    "label_es": "amo / dueño (relaciones humanas)",
    "label_sv": "husbonde / ägare (mänskliga förhållanden)",
-   "def": "主人。奴隷・使用人・財産に対して権限を持つ人間の主人または所有者。",
-   "def_en": "A human master or owner who has authority over slaves, servants, and property.",
-   "def_es": "Un amo o dueño humano que tiene autoridad sobre esclavos, siervos y bienes.",
-   "def_sv": "En mänsklig husbonde eller ägare som har myndighet över slavar, tjänare och egendom.",
+   "def": "主人。奴隷・使用人・財産に対して権限を持つ人間の主人または所有者。妻が夫を呼ぶ場合（Ⅰペテロ3:6）も含む。",
+   "def_en": "A human master or owner who has authority over slaves, servants, and property. Includes a wife addressing her husband (1PE 3:6).",
+   "def_es": "Un amo o dueño humano que tiene autoridad sobre esclavos, siervos y bienes. Incluye a una esposa que se dirige a su marido (1 P 3:6).",
+   "def_sv": "En mänsklig husbonde eller ägare som har myndighet över slavar, tjänare och egendom. Inbegriper en hustru som tilltalar sin man (1 Pet 3:6).",
    "note": "マタ10:24、マタ20:8（ぶどう園の主人）、エフェ6:5, 9、使16:16。"
   },
   {

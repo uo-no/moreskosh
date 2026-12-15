@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3624",
  "strong": "G3624",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "house (building / dwelling)",
    "label_es": "casa (edificio / morada)",
    "label_sv": "hus (byggnad / bostad)",
-   "def": "住む場所としての家。",
-   "def_en": "A house as a dwelling place.",
-   "def_es": "Una casa como lugar de residencia.",
-   "def_sv": "Ett hus som bostad.",
+   "def": "住む場所としての家。「神の家」として神殿を指す場合、また教会を指す場合も含む。",
+   "def_en": "A house as a dwelling place. Includes \"the house of God\" for the temple, and for the church.",
+   "def_es": "Una casa como lugar de residencia. Incluye «la casa de Dios» para el templo, y para la iglesia.",
+   "def_sv": "Ett hus som bostad. Inbegriper ”Guds hus” om templet, och om församlingen.",
    "note": ""
   },
   {
@@ -138,25 +138,25 @@
   "n54003004003": "2",
   "n54003005006": "2",
   "n54003012012": "2",
-  "n54003015009": "2",
+  "n54003015009": "1",
   "n54005004013": "2",
   "n55001016007": "2",
   "n55004019008": "2",
   "n56001011006": "2",
   "n57001002013": "1",
-  "n58003002011": "2",
+  "n58003002011": "1",
   "n58003003014": "1",
   "n58003004003": "1",
   "n58003005008": "1",
-  "n58003006007": "2",
-  "n58003006010": "2",
+  "n58003006007": "1",
+  "n58003006010": "1",
   "n58008008014": "3",
   "n58008008019": "3",
   "n58008010008": "3",
   "n58010021006": "1",
   "n58011007014": "2",
   "n60002005007": "1",
-  "n60004017010": "2"
+  "n60004017010": "1"
  },
  "unresolved": []
 }

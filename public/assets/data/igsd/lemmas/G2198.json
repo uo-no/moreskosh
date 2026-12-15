@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2198",
  "strong": "G2198",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to live",
    "label_es": "vivir",
    "label_sv": "att leva",
-   "def": "生きる。命があって存在する。「生ける神」もここ。",
-   "def_en": "To exist with life. \"The living God\" is also here.",
-   "def_es": "Existir con vida. «El Dios vivo» también está aquí.",
-   "def_sv": "Att existera med liv. ”Den levande Guden” hör också hit.",
+   "def": "生きる。命があって存在する。「生ける神」もここ。物や抽象物への修飾「生ける水・パン・石」「生けることば」も含む。",
+   "def_en": "To exist with life. \"The living God\" is also here. Includes modification of things and abstractions: \"living water, bread, stone,\" \"the living word.\"",
+   "def_es": "Existir con vida. «El Dios vivo» también está aquí. Incluye la modificación de cosas y abstracciones: «agua viva, pan vivo, piedra viva», «la palabra viva».",
+   "def_sv": "Att existera med liv. ”Den levande Guden” hör också hit. Inbegriper bestämningar till ting och abstraktioner: ”levande vatten, bröd, sten”, ”det levande ordet”.",
    "note": ""
   },
   {
