@@ -3318,7 +3318,7 @@
   MOBILE_Q.addEventListener('change', () => { if (S.ref && !gated) { renderBar(); renderLayout(); } });
 
   /* 起動：/prep はログインが必要（アカウント基盤の仕様 §6、キュー #588）。#594 から、ログインに加えて
-     「学生の申告が有効」か「サブスクが有効」が必要（#665 で「モニター付与が有効」を追加。判定は Account.prepAccess() の1か所）。使えないときは本文を読み込まず、
+     「学生の申告が有効」か「サブスクが有効」が必要（#665 で「モニター付与が有効」、#667 で「無料トライアル中」を追加。判定は Account.prepAccess() の1か所）。使えないときは本文を読み込まず、
      ご利用プランの案内を出す（解約後も、アカウントの持ち物は /account から書き出せる＝書き出し専用）。
      ログインの確認（Account.init）は箇所の読み込みより先に済ませる。navigateDone が URL を書き換えると、
      ログインから戻ったときの URL の一時的な情報（#access_token=…）が読まれる前に消えてしまうため。
@@ -3450,23 +3450,45 @@
     main.className = 'cmp-main';
     main.style.cssText = '';
   }
-  /* ご利用プランの案内（#594）：ログイン済みだが、学生の申告もサブスクも有効でないとき */
+  /* ご利用プランの案内（#594）：ログイン済みだが、モニター・学生の申告・サブスク・無料トライアルのどれも有効でないとき。
+     #667：トライアルをまだ始めていない（acc.trial === 'available'）ときだけ「2週間無料ではじめる」を出す。押すと start_trial() で始め、
+     成功したらこの箇所を開き直す。始めたことがある（期限切れ）ときはボタンを出さず、見出しの下の文に「無料トライアルは終了しました。」を加える */
   function showPlanGate(acc) {
     gated = true; gateKind = 'plan';
     hideChrome();
     const back = location.pathname + location.search;
     const ended = acc && acc.subscription && acc.subscription.status;  /* 申し込んだことがある＝解約後など */
     const offline = acc && (acc.reason === 'offline' || acc.reason === 'unknown');
+    const trialOk = !offline && acc && acc.trial === 'available';
+    const trialEnded = !offline && acc && acc.trial === 'used';
     main.innerHTML = `<section class="cmp-gate" aria-labelledby="cmp-gate-h">
       <h1 id="cmp-gate-h">${offline ? 'ご利用の状態を確かめられません' : 'ご利用プランが必要です'}</h1>
       ${offline
         ? '<p>ご利用プランの状態を確かめられませんでした。通信できるところで開き直してください。</p>'
-        : `<p>FishGate は、ご利用プラン（月 ¥1,000・年 ¥9,800）でお使いいただけます。学生の方は、申告だけで無料です。${ended ? 'ご利用プランは終了しています。' : ''}</p>
-      <a class="cmp-gate-btn" href="/account?return=${encodeURIComponent(back)}#acct-billing" data-gate-plan>ご利用プランを見る</a>
+        : `<p>FishGate は、ご利用プラン（月 ¥1,000・年 ¥9,800）でお使いいただけます。学生の方は、申告だけで無料です。${trialEnded ? '無料トライアルは終了しました。' : ''}${ended ? 'ご利用プランは終了しています。' : ''}</p>
+      ${trialOk ? `<button type="button" class="cmp-gate-btn" data-gate-trial>2週間無料ではじめる</button>
+      <p class="cmp-gate-note" data-gate-trial-note>カードの登録は要りません。終わったあとは月 ¥1,000 で続けられます。学生の方は申告だけで無料です。</p>
+      <p class="cmp-gate-msg err" data-gate-trial-err role="status" hidden></p>` : ''}
+      <a class="cmp-gate-btn${trialOk ? ' sub' : ''}" href="/account?return=${encodeURIComponent(back)}#acct-billing" data-gate-plan>ご利用プランを見る</a>
       <a class="cmp-gate-btn sub" href="/account/student" data-gate-student>学生の申告</a>`}
       <p class="cmp-gate-sub">これまでに保存したものは、<a href="/account">アカウント</a>からいつでも書き出せます。<br>本文を読むことと検索は、無料で使えます。</p>
     </section>`;
     document.title = 'FishGate：ご利用プラン';
+    const tb = main.querySelector('[data-gate-trial]');
+    if (tb) {
+      tb.addEventListener('click', async () => {
+        const err = main.querySelector('[data-gate-trial-err]');
+        tb.disabled = true; tb.textContent = 'はじめています…';
+        if (err) err.hidden = true;
+        try {
+          await A.trial.start();
+          location.reload();  /* 判定（prepAccess）からやり直して、この箇所のワークスペースを開く */
+        } catch (_) {
+          tb.disabled = false; tb.textContent = '2週間無料ではじめる';
+          if (err) { err.textContent = 'はじめられませんでした。時間をおいてもう一度お試しください。'; err.hidden = false; }
+        }
+      });
+    }
   }
   function showLoginGate(notice) {
     gated = true; gateKind = 'login';

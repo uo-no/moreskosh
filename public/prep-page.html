@@ -252,11 +252,11 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-price::before { /* 数字の背後の大きな光だまり */
   content: ""; position: absolute; left: 50%; top: 40%; width: min(1000px, 100%); height: 560px; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
   background: radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,0.08), rgba(0,0,0,0) 70%); }
-.fg-prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-lg); margin: var(--space-7) 0 0; }
+.fg-prices { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-evenly; gap: var(--space-lg); margin: var(--space-7) 0 0; }
 .fg-prices div { margin: 0; }
 .fg-prices dt { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); color: var(--text-sub); margin-bottom: var(--space-md); }
 .fg-prices dd { margin: 0; }
-.fg-prices .fg-num { font-size: clamp(calc(var(--text-display) * 1.6), 7.4vw, calc(var(--text-display) * 3.75)); font-weight: var(--weight-bold); line-height: 1.02; letter-spacing: -0.045em; }
+.fg-prices .fg-num { font-size: clamp(calc(var(--text-display) * 1.6), 6.4vw, calc(var(--text-display) * 3.75)); font-weight: var(--weight-bold); line-height: 1.02; letter-spacing: -0.045em; white-space: nowrap; } /* #667：4つ（月額・年額・学生・はじめの2週間）を1行に並べるため、7.4vw から縮め、折り返さない */
 .fg-prices .fg-note { font-size: var(--text-body); color: var(--text-hint); white-space: nowrap; }
 .fg-price-more { margin: var(--space-7) auto 0; max-width: 38em; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; text-align: left; }
 .fg-price-more b { color: var(--text-main); font-weight: var(--weight-semibold); }
@@ -280,6 +280,7 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-cta h2 { margin-bottom: var(--space-xl); }
 .fg-act { margin-top: var(--space-xl); }
 .fg-act p, .fg-cta p { margin: var(--space-md) 0 0; font-size: var(--text-body); color: var(--text-sub); }
+.fg-act p.fg-trial, .fg-cta p.fg-trial { color: var(--text-main); font-weight: var(--weight-semibold); } /* #667：CTA の下の「カードは要りません。2週間無料で試せます。」 */
 a.fg-btn { position: relative; display: inline-block; padding: calc(var(--space-md) * 1.15) calc(var(--space-7) * 1.1); background: linear-gradient(180deg, #2b2b2b, #050505); color: #fff; border-radius: var(--radius-pill); text-decoration: none; font-size: var(--text-title); font-weight: var(--weight-semibold); letter-spacing: 0.01em;
   box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 18px 40px -12px rgba(0,0,0,0.5); transition: transform .25s ease, box-shadow .25s ease; }
 a.fg-btn:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 26px 50px -14px rgba(0,0,0,0.55); }
@@ -380,6 +381,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <p class="fg-core fg-r"><span class="fg-ph">原語と訳を見比べ、</span><span class="fg-ph">語義の分布を確かめ、</span><span class="fg-ph">必要なものを集めて原稿へ。</span><span class="fg-ph">みことばを語る者のための</span><span class="fg-ph">ワークスペースです。</span></p>
             <div class="fg-act fg-r">
                 <a class="fg-btn" href="/prep/dashboard">あなただけのワークスペースをつくろう</a>
+                <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">2週間無料で試せます。</span></p>
                 <p><span class="fg-ph">パスワードは要りません。</span><span class="fg-ph">Google、またはメールで届くリンクで入れます。</span></p>
             </div>
 
@@ -594,6 +596,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                 <div class="fg-r"><dt>月額</dt><dd><span class="fg-num fg-grad">¥1,000</span><span class="fg-note">（税込）</span></dd></div>
                 <div class="fg-r"><dt>年額</dt><dd><span class="fg-num fg-grad">¥9,800</span><span class="fg-note">（税込）</span></dd></div>
                 <div class="fg-r"><dt>学生</dt><dd><span class="fg-num fg-grad">無料</span></dd></div>
+                <div class="fg-r"><dt>はじめの2週間</dt><dd><span class="fg-num fg-grad">無料</span><span class="fg-note">（カード不要）</span></dd></div>
             </dl>
             <p class="fg-price-more fg-r"><b>学生の方：</b>神学生・社会人学生を含め、学生であれば無料でお使いいただけます。アカウントの登録をして、学校名・学年・卒業年月の3つをご自分で申告してください。証明書類や収入の確認は求めません。</p>
             <div class="fg-free">
@@ -603,12 +606,17 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
         </div>
     </section>
 
-    <!-- よくある質問（#655）。答えは実装の事実の範囲：学生の申告（/account/student）、解約後の書き出し（/account の文言）、
+    <!-- よくある質問（#655）。#667 で無料トライアルの問い（開始は /prep の案内の「2週間無料ではじめる」＝start_trial()、開始日を含めて14日、1アカウント1回）を先頭に足した。
+         答えは実装の事実の範囲：学生の申告（/account/student）、解約後の書き出し（/account の文言）、
          取り込んだ訳文の保存先（app/compare/compare-page.js：この端末の localStorage のみ・送信しない）、スマホの下部ナビ（app/prep/prep-nav.js）。 -->
     <section class="fg-sec fg-center" aria-labelledby="fg5">
         <div class="fg-in">
             <div class="fg-glow fg-r"><h2 id="fg5" class="fg-grad">よくある質問</h2></div>
             <div class="fg-faq fg-r" style="text-align:left">
+                <details>
+                    <summary>無料トライアルはどう始まりますか？</summary>
+                    <p>アカウントを登録したあと、ワークスペースを開くと出る「2週間無料ではじめる」を押した日から、その日を含めて14日間お使いいただけます。カードの登録は要らず、終わっても自動で課金されることはありません。トライアルは1アカウントにつき1回です。</p>
+                </details>
                 <details>
                     <summary>学生が無料になる条件は？</summary>
                     <p>神学生・社会人学生を含め、学生であれば無料です。アカウントを登録して、学校名・学年・卒業年月の3つをご自分で申告するだけです。証明書類や収入の確認は求めません。</p>
@@ -642,6 +650,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <div class="fg-ctabox fg-r">
                 <div class="fg-glow"><h2 id="fg6" class="fg-grad"><span class="fg-ph">語るに備える、</span><span class="fg-ph">その側に。</span></h2></div>
                 <a class="fg-btn" href="/prep/dashboard">あなただけのワークスペースをつくろう</a>
+                <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">2週間無料で試せます。</span></p>
                 <p><span class="fg-ph">パスワードは要りません。</span><span class="fg-ph">Google、またはメールで届くリンクで入れます。</span></p>
             </div>
         </div>

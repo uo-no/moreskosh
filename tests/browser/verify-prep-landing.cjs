@@ -19,6 +19,7 @@
  *   - #655（v4）：できることは4つ（いつもの訳を取り込んで並べる／分布で見る／本文の違い／集めて原稿へ）。見本は実データ（口語訳＋WEB・ヨハネ1章）と一致。
  *     「NA28」の語を出さない。「今の学び方に、どう足すか」（研究ソフト・紙の両方への足し方。蔵書の幅・任意の構文検索・旧約は「持たない」と明記）、FAQ（学生・解約後・取り込んだ訳文の保存先・
  *     AI・スマホ・読むことと検索）。黒い帯の面は1つ。330 は λόγος（G3056）の語数と一致。スマホ幅でも背景のギリシャ語が見える。
+ *   - #667：料金の並び・CTA の下（2か所）・FAQ に2週間無料トライアル（T1〜T3）。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -92,7 +93,9 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       addTitles: [...document.querySelectorAll('.fg-addc h3')].map((e) => e.textContent),
       addText: document.querySelector('.fg-add')?.textContent || '',
       noHave: [...document.querySelectorAll('.fg-nohave li')].map((e) => e.textContent),
-      ctaNotes: [...document.querySelectorAll('.fg-act p, .fg-cta p')].map((e) => e.textContent),
+      ctaNotes: [...document.querySelectorAll('.fg-act p:not(.fg-trial), .fg-cta p:not(.fg-trial)')].map((e) => e.textContent),
+      ctaTrial: [...document.querySelectorAll('.fg-act p.fg-trial, .fg-cta p.fg-trial')].map((e) => e.textContent),
+      priceTrial: document.querySelectorAll('.fg-prices > div')[3]?.textContent.replace(/\s/g, ''),
       fine: document.querySelector('.fg-fine')?.textContent,
       varWords: [...document.querySelectorAll('.fg-var .w')].map((e) => e.textContent),
       cnt: document.querySelector('[data-count]')?.dataset.count,
@@ -130,16 +133,19 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     check('V4 「今の学び方に、どう足すか」：研究ソフトを使っている方・紙で学んでいる方の2枚。持たないもの（蔵書の幅・任意の構文検索・旧約）を正直に残す。比較表は無い（#655 追補）', info.addTitles.length === 2 && info.addTitles[0].includes('研究ソフト') && info.addTitles[1].includes('紙') && info.noHave.length === 3 && info.noHave[0].startsWith('蔵書の幅') && info.noHave[1] === '任意の構文検索' && info.noHave[2].startsWith('旧約') && !document_has_table(info) && info.h2s.includes('置き換えるための道具ではありません。今の学び方の、机の横に置いて使います。') && !info.text.includes('今の学び方に、どう足すか') && info.text.split('置き換えるための道具ではありません。').length === 2 && !/劣|遅れ|不十分|古い/.test(info.addText), JSON.stringify(info.addTitles));
     check('V4b 3: ログイン案内は「パスワードは要りません。Google、またはメールで届くリンクで入れます。」（冒頭・最下部の両方）', info.ctaNotes.length === 2 && info.ctaNotes.every((t) => t === 'パスワードは要りません。Google、またはメールで届くリンクで入れます。') && !info.text.includes('ログインは次の画面で行います'), JSON.stringify(info.ctaNotes));
     check('V4c 分布の図は λόγος 330 回全体の著者別。値の合計が 330 で、大きな数字と一致。実データ（sense-by-author.json の G3056）と一致', (() => { const sa = JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/igsd/sense-by-author.json'), 'utf8')); const tot = {}; for (const sn of Object.values(sa.lemmas.G3056.senses)) for (const [k, v] of Object.entries(sn)) tot[k] = (tot[k] || 0) + v; const lab = Object.fromEntries(sa.meta.groups.map((g) => [g.label, g.id])); const rows = info.bars[0]; return rows.reduce((x, [, v]) => x + v, 0) === 330 && rows.every(([l, v]) => v === (tot[lab[l]] || 0)); })() && info.text.includes('語義 7「言（ロゴス・神の言）」は 6 回'), JSON.stringify(info.bars));
-    check('V5 FAQ：学生・解約後・取り込んだ訳文の保存先・AI・スマホ・読むことと検索（#655）', info.faq.length === 6 && ['証明書類', '書き出せます', 'あなたの端末の中だけに保存します。私たちのサーバーには送られません。ブラウザのデータを消すと、取り込んだ本文も消えます。', 'AI が聖書を翻訳することはありません', 'スマホ', '登録なしで無料'].every((w) => info.faqText.includes(w)), JSON.stringify(info.faq));
+    check('V5 FAQ：学生・解約後・取り込んだ訳文の保存先・AI・スマホ・読むことと検索（#655）', info.faq.length === 7 && ['証明書類', '書き出せます', 'あなたの端末の中だけに保存します。私たちのサーバーには送られません。ブラウザのデータを消すと、取り込んだ本文も消えます。', 'AI が聖書を翻訳することはありません', 'スマホ', '登録なしで無料'].every((w) => info.faqText.includes(w)), JSON.stringify(info.faq));
     check('V6 黒い帯の面は1つ（どんな道具か）（#655）', info.dark.length === 1 && /fg-what/.test(info.dark[0]), JSON.stringify(info.dark));
     check('V7 01：訳文に権利があるため提供できない理由を書き、「自由に使える」等の書き方をしない。保存先の文は FAQ と同じ言い方（#655 追補）', info.text.includes('訳文には権利があるため、FishGate からは提供できません。だから、お手元の聖書の本文を貼り付けて取り込める形にしました。') && !/自由に使える|どんな訳でも|何でも取り込/.test(info.text) && info.fine === '取り込んだ本文は、あなたの端末の中だけに保存します。私たちのサーバーには送られません。ブラウザのデータを消すと、取り込んだ本文も消えます。');
+    check('T1 2週間無料トライアル（#667）：料金の並びに「はじめの2週間 無料（カード不要）」', info.priceTrial === 'はじめの2週間無料（カード不要）', info.priceTrial);
+    check('T2 2週間無料トライアル（#667）：CTA の下（冒頭・最下部の両方）に「カードは要りません。2週間無料で試せます。」', info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カードは要りません。2週間無料で試せます。'), JSON.stringify(info.ctaTrial));
+    check('T3 2週間無料トライアル（#667）：FAQ の先頭に「無料トライアルはどう始まりますか？」（登録のあと・押した日から14日間・カード不要・自動課金なし・1アカウント1回）', info.faq[0] === '無料トライアルはどう始まりますか？' && ['アカウントを登録したあと', 'その日を含めて14日間', 'カードの登録は要らず', '自動で課金されることはありません', '1アカウントにつき1回'].every((w) => info.faqText.includes(w)), info.faq[0]);
     check('G 価格（月 ¥1,000・年 ¥9,800）', info.text.includes('¥1,000') && info.text.includes('¥9,800'));
-    check('H 学生は無料・登録が必要・申告3項目', info.priceStudent === '学生無料' && info.priceShapes.every((n) => n === 2 || n === 1) && info.priceNotes.join('|') === '（税込）|（税込）|' && info.text.includes('アカウントの登録をして') && ['学校名', '学年', '卒業年月'].every((w) => info.text.includes(w)));
+    check('H 学生は無料・登録が必要・申告3項目', info.priceStudent === '学生無料' && info.priceShapes.every((n) => n === 2 || n === 1) && info.priceNotes.join('|') === '（税込）|（税込）||（カード不要）' && info.text.includes('アカウントの登録をして') && ['学校名', '学年', '卒業年月'].every((w) => info.text.includes(w)));
     check('I 「読むことと検索は無料のまま」を明記', info.text.includes('読むことと検索は無料のまま'));
     check('J CTA は /prep/dashboard。旧 /prep/compare への参照なし', info.ctas.includes('/prep/dashboard') && !info.ctas.some((h) => /compare/.test(h || '')), info.ctas.join(' '));
     check('K フッターに /privacy・/terms・/tokushoho（#650）', info.ctas.includes('/privacy') && info.ctas.includes('/terms') && info.ctas.includes('/tokushoho'));
     check('K2 ボタンは冒頭と最下部の2つ。どちらも「あなただけのワークスペースをつくろう」→ /prep/dashboard（#653）', info.btns === 2 && info.heroBtn && info.ctas.filter((h) => h === '/prep/dashboard').length === 2 && info.btnTexts.every(([t, h]) => t === 'あなただけのワークスペースをつくろう' && h === '/prep/dashboard') && !info.text.includes('FishGate をはじめる'), JSON.stringify(info.btnTexts));
-    check('K4 未実装の機能（アンケート・2週間無料）を書かない（#653）', !/アンケート|2週間|２週間|無料期間|無料体験/.test(info.text));
+    check('K4 未実装の機能（アンケート）を書かない（#653。2週間無料は #667 で実装したので T1〜T3 で確かめる）', !/アンケート|無料期間|無料体験/.test(info.text));
     check('K5 ワークスペースの再現の中身は白のまま（#653）', info.winBg === 'rgb(250, 250, 250)', info.winBg);
     check('K3 「AI が聖書を翻訳することはありません。」を明記', info.text.includes('AI が聖書を翻訳することはありません。'));
     check('L noindex なし（meta robots・X-Robots-Tag とも）', info.robots === null && !(await raw(base, '/prep')).headers['x-robots-tag']);
