@@ -3,7 +3,7 @@
  "lemmaId": "eschatos",
  "strong": "G2078",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "last / final",
    "label_es": "último / final",
    "label_sv": "sist / slutlig",
-   "def": "最後の、終わりの。",
-   "def_en": "Last, final.",
-   "def_es": "Último, final.",
-   "def_sv": "Sist, slutlig.",
+   "def": "最後の、終わりの。「初めであり、最後である」とキリストを指す称号も含む。地の果てのように、場所の極限も含む。",
+   "def_en": "Last, final. Includes the title of Christ, \"the first and the last.\" Includes the limit of place, as in the ends of the earth.",
+   "def_es": "Último, final. Incluye el título de Cristo, «el primero y el último». Incluye el límite de lugar, como los confines de la tierra.",
+   "def_sv": "Sist, slutlig. Inbegriper titeln på Kristus, \"den förste och den siste\". Inbegriper platsens gräns, som jordens yttersta gräns.",
    "note": ""
   },
   {

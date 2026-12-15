@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4228",
  "strong": "G4228",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "foot",
    "label_es": "pie",
    "label_sv": "fot",
-   "def": "体の足。足を洗う・足もとに置く・道をまっすぐにする比喩（ヘブル 12:13）を含む。",
-   "def_en": "The foot of the body. Includes washing feet, putting at the feet, and the figure of making straight paths (HEB 12:13).",
-   "def_es": "El pie del cuerpo. Incluye lavar los pies, poner a los pies y la figura de enderezar las sendas (HEB 12:13).",
-   "def_sv": "Kroppens fot. Inbegriper att tvätta fötter, att lägga vid fötterna och bilden av att göra raka stigar (HEB 12:13).",
+   "def": "体の足。足を洗う・足もとに置く・道をまっすぐにする比喩（ヘブル 12:13）を含む。師の足もとに座って学ぶ姿勢（ルカ 10:39、使徒 22:3）も含む。足のちりを払って拒絶・決別を示すしるし（マタイ 10:14、使徒 13:51 など）も含む。",
+   "def_en": "The foot of the body. Includes washing feet, putting at the feet, and the figure of making straight paths (HEB 12:13). Includes sitting at a teacher's feet to learn (LUK 10:39, ACT 22:3). Includes shaking the dust from the feet as a sign of rejection and separation (MAT 10:14, ACT 13:51, etc.).",
+   "def_es": "El pie del cuerpo. Incluye lavar los pies, poner a los pies y la figura de enderezar las sendas (HEB 12:13). Incluye sentarse a los pies del maestro para aprender (LUK 10:39, ACT 22:3). Incluye sacudir el polvo de los pies como señal de rechazo y separación (MAT 10:14, ACT 13:51, etc.).",
+   "def_sv": "Kroppens fot. Inbegriper att tvätta fötter, att lägga vid fötterna och bilden av att göra raka stigar (HEB 12:13). Inbegriper att sitta vid lärarens fötter för att lära (LUK 10:39, ACT 22:3). Inbegriper att skaka stoftet av fötterna som tecken på avvisande och brytning (MAT 10:14, ACT 13:51 m.fl.).",
    "note": ""
   },
   {

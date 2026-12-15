@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1785",
  "strong": "G1785",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "commandment",
    "label_es": "mandamiento",
    "label_sv": "bud / befallning",
-   "def": "戒め。神やキリストの命令・教え。",
-   "def_en": "A command or teaching of God or Christ.",
-   "def_es": "Un mandato o enseñanza de Dios o de Cristo.",
-   "def_sv": "Ett bud eller en undervisning från Gud eller Kristus.",
+   "def": "戒め。神やキリストの命令・教え。人の命令・指示・言いつけも含む。",
+   "def_en": "A command or teaching of God or Christ. Includes human commands, instructions, and orders.",
+   "def_es": "Un mandato o enseñanza de Dios o de Cristo. Incluye mandatos, instrucciones y órdenes de personas.",
+   "def_sv": "Ett bud eller en undervisning från Gud eller Kristus. Inbegriper människors befallningar, instruktioner och order.",
    "note": ""
   }
  ],

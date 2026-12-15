@@ -3,7 +3,7 @@
  "lemmaId": "dokeo",
  "strong": "G1380",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -47,10 +47,10 @@
    "label_en": "men of repute",
    "label_es": "hombres de renombre",
    "label_sv": "ansedda män",
-   "def": "有力者と見なされている人々。",
-   "def_en": "People regarded as influential.",
-   "def_es": "Personas consideradas influyentes.",
-   "def_sv": "Personer som anses inflytelserika.",
+   "def": "有力者と見なされている人々。柱と見なされている人々（ガラテヤ 2:9）も含む。",
+   "def_en": "People regarded as influential. Includes those regarded as pillars (GAL 2:9).",
+   "def_es": "Personas consideradas influyentes. Incluye a los considerados columnas (GAL 2:9).",
+   "def_sv": "Personer som anses inflytelserika. Inbegriper dem som anses vara pelare (GAL 2:9).",
    "note": "ガラテヤ 2。"
   }
  ],
@@ -109,7 +109,7 @@
   "n48002002019": "4",
   "n48002006004": "4",
   "n48002006021": "4",
-  "n48002009014": "1",
+  "n48002009014": "4",
   "n48006003003": "1",
   "n50003004010": "1",
   "n58004001011": "1",

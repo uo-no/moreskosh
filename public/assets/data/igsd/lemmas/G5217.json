@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5217",
  "strong": "G5217",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to go / depart",
    "label_es": "ir / partir",
    "label_sv": "att gå / avlägsna sig",
-   "def": "その場を離れて行く。帰る・歩み去る・向かう場合を含む。",
-   "def_en": "To leave a place and go. Includes going back, walking away, heading off.",
-   "def_es": "Dejar un lugar e irse. Incluye volver, alejarse caminando, dirigirse.",
-   "def_sv": "Att lämna en plats och gå. Inbegriper att gå tillbaka, gå bort, bege sig.",
+   "def": "その場を離れて行く。帰る・歩み去る・向かう場合を含む。イエスが父（遣わした方）のもとへ行く、死と昇天の言い方（ヨハネ 7:33、13:3、16:5 など）も含む。『下がれ、サタン』という叱責の定型（マタイ 4:10、16:23、マルコ 8:33）も含む。",
+   "def_en": "To leave a place and go. Includes going back, walking away, heading off. Includes Jesus going to the Father who sent him, his death and ascension (JHN 7:33, 13:3, 16:5, etc.). Includes the rebuke formula \\\"Get behind me, Satan\\\" (MAT 4:10, 16:23, MRK 8:33).",
+   "def_es": "Dejar un lugar e irse. Incluye volver, alejarse caminando, dirigirse. Incluye el ir de Jesús al Padre que lo envió, su muerte y ascensión (JHN 7:33, 13:3, 16:5, etc.). Incluye la fórmula de reprensión «Apártate de mí, Satanás» (MAT 4:10, 16:23, MRK 8:33).",
+   "def_sv": "Att lämna en plats och gå. Inbegriper att gå tillbaka, gå bort, bege sig. Inbegriper Jesu gående till Fadern som sände honom, hans död och himmelsfärd (JHN 7:33, 13:3, 16:5 m.fl.). Inbegriper tillrättavisningen ”Gå bort, Satan” (MAT 4:10, 16:23, MRK 8:33).",
    "note": ""
   }
  ],

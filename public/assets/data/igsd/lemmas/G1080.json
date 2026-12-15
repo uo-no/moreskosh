@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1080",
  "strong": "G1080",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to beget",
    "label_es": "engendrar",
    "label_sv": "att avla (barn)",
-   "def": "系図の「〜は〜をもうけた」。奴隷の子をもうける（ガラテヤ 4:24）を含む。",
-   "def_en": "\"X begot Y\" in genealogies. Includes bearing a child into slavery (GAL 4:24).",
-   "def_es": "«X engendró a Y» en las genealogías. Incluye dar a luz un hijo para la esclavitud (GAL 4:24).",
-   "def_sv": "”X födde Y” i släktregister. Inbegriper att föda ett barn till slaveri (GAL 4:24).",
+   "def": "系図の「〜は〜をもうけた」。奴隷の子をもうける（ガラテヤ 4:24）を含む。福音によって人を生む霊的な父性（Ⅰコリント 4:15、ピレモン 1:10）も含む。",
+   "def_en": "\"X begot Y\" in genealogies. Includes bearing a child into slavery (GAL 4:24). Includes spiritual fatherhood, begetting people through the gospel (1CO 4:15, PHM 1:10).",
+   "def_es": "«X engendró a Y» en las genealogías. Incluye dar a luz un hijo para la esclavitud (GAL 4:24). Incluye la paternidad espiritual, engendrar personas por el evangelio (1CO 4:15, PHM 1:10).",
+   "def_sv": "”X födde Y” i släktregister. Inbegriper att föda ett barn till slaveri (GAL 4:24). Inbegriper andligt faderskap, att föda människor genom evangeliet (1CO 4:15, PHM 1:10).",
    "note": ""
   },
   {
@@ -145,7 +145,7 @@
   "n61002012006": "2",
   "n62002029015": "3",
   "n62003009003": "3",
-  "n62003009024": "1",
+  "n62003009024": "3",
   "n62004007018": "3",
   "n62005001012": "3",
   "n62005001018": "3",

@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4098",
  "strong": "G4098",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -59,10 +59,10 @@
    "label_en": "to fail / become void",
    "label_es": "fallar / quedar sin efecto",
    "label_sv": "att förfalla / bli ogiltig",
-   "def": "無効になる。ルカ 16:17 の律法の一画のみ。",
-   "def_en": "Only the stroke of the law in LUK 16:17.",
-   "def_es": "Solo la tilde de la ley en LUK 16:17.",
-   "def_sv": "Endast lagens enda prick i LUK 16:17.",
+   "def": "無効になる。ルカ 16:17 の律法の一画。愛が決して滅びないこと（Ⅰコリント 13:8）も含む。",
+   "def_en": "The stroke of the law in LUK 16:17. Includes love never failing (1CO 13:8).",
+   "def_es": "La tilde de la ley en LUK 16:17. Incluye que el amor nunca deja de ser (1CO 13:8).",
+   "def_sv": "Lagens enda prick i LUK 16:17. Inbegriper att kärleken aldrig förgår (1CO 13:8).",
    "note": ""
   },
   {

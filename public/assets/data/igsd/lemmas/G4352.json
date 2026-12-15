@@ -3,7 +3,7 @@
  "lemmaId": "proskyneo",
  "strong": "G4352",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to worship",
    "label_es": "adorar",
    "label_sv": "att tillbe",
-   "def": "神を礼拝する。",
-   "def_en": "To worship God.",
-   "def_es": "Adorar a Dios.",
-   "def_sv": "Att tillbe Gud.",
+   "def": "神を礼拝する。サタン、偶像・悪霊、竜・獣とその像、天使など、神でないものへの礼拝も含む。",
+   "def_en": "To worship God. Includes worship directed to what is not God: Satan, idols and demons, the dragon, the beast and its image, and angels.",
+   "def_es": "Adorar a Dios. Incluye la adoración dirigida a lo que no es Dios: Satanás, los ídolos y demonios, el dragón, la bestia y su imagen, y los ángeles.",
+   "def_sv": "Att tillbe Gud. Inbegriper tillbedjan riktad till det som inte är Gud: Satan, avgudar och onda andar, draken, vilddjuret och dess bild samt änglar.",
    "note": ""
   },
   {

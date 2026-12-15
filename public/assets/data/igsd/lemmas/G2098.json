@@ -3,7 +3,7 @@
  "lemmaId": "grc:G2098",
  "strong": "G2098",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "gospel",
    "label_es": "evangelio",
    "label_sv": "evangelium",
-   "def": "福音。神の救いの良い知らせ、その内容と宣教。",
-   "def_en": "The good news of God's salvation, its content and proclamation.",
-   "def_es": "La buena noticia de la salvación de Dios, su contenido y su proclamación.",
-   "def_sv": "Det goda budskapet om Guds frälsning, dess innehåll och förkunnelse.",
+   "def": "福音。神の救いの良い知らせ、その内容と宣教。否定される『異なる福音』（偽りの教え）も含む。",
+   "def_en": "The good news of God's salvation, its content and proclamation. Includes a \"different gospel\" that is rejected as false teaching.",
+   "def_es": "La buena noticia de la salvación de Dios, su contenido y su proclamación. Incluye un «evangelio diferente» rechazado como falsa enseñanza.",
+   "def_sv": "Det goda budskapet om Guds frälsning, dess innehåll och förkunnelse. Inbegriper ett ”annat evangelium” som avvisas som falsk lära.",
    "note": ""
   }
  ],

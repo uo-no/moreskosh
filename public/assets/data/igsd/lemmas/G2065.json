@@ -3,7 +3,7 @@
  "lemmaId": "erotao",
  "strong": "G2065",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -23,10 +23,10 @@
    "label_en": "to ask / request",
    "label_es": "pedir / rogar",
    "label_sv": "att be / anhålla",
-   "def": "願う、頼む。",
-   "def_en": "To request, to ask for.",
-   "def_es": "Rogar, pedir.",
-   "def_sv": "Att anhålla, att be om.",
+   "def": "願う、頼む。食事や滞在に招く場合も含む。",
+   "def_en": "To request, to ask for. Includes inviting someone to a meal or to stay.",
+   "def_es": "Rogar, pedir. Incluye invitar a alguien a comer o a quedarse.",
+   "def_sv": "Att anhålla, att be om. Inbegriper att bjuda in någon till en måltid eller att stanna.",
    "note": "目上の者への願いを含む。"
   }
  ],

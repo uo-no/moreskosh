@@ -3,7 +3,7 @@
  "lemmaId": "grc:G5204",
  "strong": "G5204",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "water",
    "label_es": "agua",
    "label_sv": "vatten",
-   "def": "飲み水・川や海の水・洗いの水。象徴的な「生ける水」や、水と血（Ⅰヨハネ 5）も含む。",
-   "def_en": "Drinking water, the water of rivers and seas, washing water. Includes symbolic \"living water\" and water and blood (1JN 5).",
-   "def_es": "Agua potable, el agua de ríos y mares, agua para lavar. Incluye el «agua viva» simbólica y el agua y la sangre (1JN 5).",
-   "def_sv": "Dricksvatten, vattnet i floder och hav, tvättvatten. Inbegriper det symboliska ”levande vattnet” samt vatten och blod (1JN 5).",
+   "def": "飲み水・川や海の水・洗いの水。象徴的な「生ける水」や、水と血（Ⅰヨハネ 5）も含む。『多くの水』が諸国民・群衆を指す象徴用法（黙示録 17:1、17:15）も含む。",
+   "def_en": "Drinking water, the water of rivers and seas, washing water. Includes symbolic \"living water\" and water and blood (1JN 5). Includes the symbolic use of \"many waters\" for peoples and multitudes (REV 17:1, 17:15).",
+   "def_es": "Agua potable, el agua de ríos y mares, agua para lavar. Incluye el «agua viva» simbólica y el agua y la sangre (1JN 5). Incluye el uso simbólico de «muchas aguas» para referirse a pueblos y multitudes (REV 17:1, 17:15).",
+   "def_sv": "Dricksvatten, vattnet i floder och hav, tvättvatten. Inbegriper det symboliska ”levande vattnet” samt vatten och blod (1JN 5). Inbegriper den symboliska användningen av ”många vatten” om folk och skaror (REV 17:1, 17:15).",
    "note": ""
   }
  ],

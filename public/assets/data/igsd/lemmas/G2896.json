@@ -3,7 +3,7 @@
  "lemmaId": "krazo",
  "strong": "G2896",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to cry out",
    "label_es": "gritar",
    "label_sv": "att ropa",
-   "def": "叫ぶ、叫び声をあげる。",
-   "def_en": "To cry out, to raise a shout.",
-   "def_es": "Gritar, dar un grito.",
-   "def_sv": "Att ropa, att höja ett rop.",
+   "def": "叫ぶ、叫び声をあげる。公に宣言する場合、祈りの中で叫ぶ場合、石や賃金のように無生物が叫ぶと擬人化する場合も含む。",
+   "def_en": "To cry out, to raise a shout. Includes crying out in public proclamation, crying out in prayer, and personification, as when stones or wages cry out.",
+   "def_es": "Gritar, dar un grito. Incluye clamar en proclamación pública, clamar en oración y la personificación, como cuando claman las piedras o el jornal.",
+   "def_sv": "Att ropa, att höja ett rop. Inbegriper att ropa i offentlig förkunnelse, att ropa i bön och personifikation, som när stenar eller lön ropar.",
    "note": ""
   }
  ],

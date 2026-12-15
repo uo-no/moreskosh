@@ -3,7 +3,7 @@
  "lemmaId": "himation",
  "strong": "G2440",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "garment / clothing",
    "label_es": "vestido / ropa",
    "label_sv": "klädnad / kläder",
-   "def": "衣服一般。",
-   "def_en": "Clothing in general.",
-   "def_es": "Ropa en general.",
-   "def_sv": "Kläder i allmänhet.",
+   "def": "衣服一般。きよさ・終末の衣を表す白い衣や、衣を守るという象徴的な用法も含む。",
+   "def_en": "Clothing in general. Includes the symbolic white garments of purity and the end, and keeping one's garments.",
+   "def_es": "Ropa en general. Incluye las vestiduras blancas simbólicas de la pureza y del fin, y el guardar las vestiduras.",
+   "def_sv": "Kläder i allmänhet. Inbegriper de symboliska vita kläderna för renhet och den yttersta tiden samt att bevara sina kläder.",
    "note": ""
   },
   {

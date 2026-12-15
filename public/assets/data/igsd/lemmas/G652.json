@@ -3,7 +3,7 @@
  "lemmaId": "grc:G652",
  "strong": "G652",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,11 +11,11 @@
    "label_en": "apostle",
    "label_es": "apóstol",
    "label_sv": "apostel",
-   "def": "キリストに選ばれ遣わされた使徒の職。十二使徒とパウロら。",
-   "def_en": "The office of apostle, chosen and sent by Christ. The Twelve and Paul and others.",
-   "def_es": "El oficio de apóstol, elegido y enviado por Cristo. Los Doce, Pablo y otros.",
-   "def_sv": "Apostelns ämbete, som innehas av dem som utvalts och sänts av Kristus. De tolv och Paulus m.fl.",
-   "note": ""
+   "def": "キリストに選ばれ遣わされた使徒の職。十二使徒とパウロら。イエス自身が父から遣わされた者として「使徒」と呼ばれる場合（ヘブル3:1）も含む。",
+   "def_en": "The office of apostle, chosen and sent by Christ. The Twelve and Paul and others. Includes Jesus himself being called an apostle as the one sent by the Father (HEB 3:1).",
+   "def_es": "El oficio de apóstol, elegido y enviado por Cristo. Los Doce, Pablo y otros. Incluye el caso en que Jesús mismo es llamado apóstol como el enviado del Padre (Heb 3:1).",
+   "def_sv": "Apostelns ämbete, som innehas av dem som utvalts och sänts av Kristus. De tolv och Paulus m.fl. Inbegriper även att Jesus själv kallas apostel som den som sänts av Fadern (Heb 3:1).",
+   "note": "ローマ16:7「ἐπίσημοι ἐν τοῖς ἀποστόλοις」は、ユニアが使徒のうちに数えられ、その中で際立っていたと読むか、使徒たちによく知られていたと読むかで解釈が分かれる。本辞書では語義を分けず、判断は釈義に委ねる。"
   },
   {
    "id": "2",

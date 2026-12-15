@@ -3,7 +3,7 @@
  "lemmaId": "arche",
  "strong": "G746",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "beginning / first",
    "label_es": "principio / primero",
    "label_sv": "begynnelse / först",
-   "def": "初め、最初（初歩・基本を含む）。",
-   "def_en": "Beginning, first (including the elementary or basic).",
-   "def_es": "Comienzo, primero (incluye lo elemental o básico).",
-   "def_sv": "Begynnelse, först (inbegripet det elementära eller grundläggande).",
+   "def": "初め、最初（初歩・基本を含む）。「初めであり、終わりである」と神・キリストを指す称号も含む。",
+   "def_en": "Beginning, first (including the elementary or basic). Includes the title of God and Christ, \"the beginning and the end.\"",
+   "def_es": "Comienzo, primero (incluye lo elemental o básico). Incluye el título de Dios y de Cristo, «el principio y el fin».",
+   "def_sv": "Begynnelse, först (inbegripet det elementära eller grundläggande). Inbegriper titeln på Gud och Kristus, \"begynnelsen och änden\".",
    "note": ""
   },
   {

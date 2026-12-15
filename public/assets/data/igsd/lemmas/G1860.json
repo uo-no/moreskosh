@@ -3,7 +3,7 @@
  "lemmaId": "epangelia",
  "strong": "G1860",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "promise",
    "label_es": "promesa",
    "label_sv": "löfte",
-   "def": "（神の）約束。",
-   "def_en": "A promise (of God).",
-   "def_es": "Una promesa (de Dios).",
-   "def_sv": "Ett löfte (från Gud).",
+   "def": "（神の）約束。約束されたもの自体やその成就、約束の御霊も含む。",
+   "def_en": "A promise (of God). Includes the thing promised itself and its fulfilment, and the promised Spirit.",
+   "def_es": "Una promesa (de Dios). Incluye lo prometido mismo y su cumplimiento, y el Espíritu prometido.",
+   "def_sv": "Ett löfte (från Gud). Inbegriper det utlovade självt och dess uppfyllelse samt den utlovade Anden.",
    "note": ""
   },
   {

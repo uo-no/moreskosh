@@ -3,7 +3,7 @@
  "lemmaId": "nyx",
  "strong": "G3571",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "night",
    "label_es": "noche",
    "label_sv": "natt",
-   "def": "夜。",
-   "def_en": "Night.",
-   "def_es": "Noche.",
-   "def_sv": "Natt.",
+   "def": "夜。この世の闇・旧い時代を指す霊的・終末論的な『夜』の比喩も含む。",
+   "def_en": "Night. Includes the spiritual and eschatological metaphor of \"night\" for the darkness of this world and the old age.",
+   "def_es": "Noche. Incluye la metáfora espiritual y escatológica de la «noche» para la oscuridad de este mundo y la edad antigua.",
+   "def_sv": "Natt. Inbegriper den andliga och eskatologiska metaforen ”natt” för denna världens mörker och den gamla tidsåldern.",
    "note": ""
   }
  ],

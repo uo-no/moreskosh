@@ -3,7 +3,7 @@
  "lemmaId": "grc:G305",
  "strong": "G305",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "to go up / ascend",
    "label_es": "subir / ascender",
    "label_sv": "att gå upp / stiga upp",
-   "def": "上る。高い所へ移動する。船や馬車に乗り込む場合（使徒 8:31、ヨハネ 21:11）を含む。",
-   "def_en": "To move to a high place. Includes boarding a boat or carriage (ACT 8:31, JHN 21:11).",
-   "def_es": "Desplazarse a un lugar alto. Incluye subir a una barca o a un carruaje (ACT 8:31, JHN 21:11).",
-   "def_sv": "Att förflytta sig till en hög plats. Inbegriper att gå ombord på en båt eller vagn (ACT 8:31, JHN 21:11).",
+   "def": "上る。高い所へ移動する。船や馬車に乗り込む場合（使徒 8:31、ヨハネ 21:11）を含む。キリストが天に上る昇天（ヨハネ 6:62、20:17、エペソ 4:8〜10 など）も含む。",
+   "def_en": "To move to a high place. Includes boarding a boat or carriage (ACT 8:31, JHN 21:11). Includes Christ's ascension to heaven (JHN 6:62, 20:17, EPH 4:8-10, etc.).",
+   "def_es": "Desplazarse a un lugar alto. Incluye subir a una barca o a un carruaje (ACT 8:31, JHN 21:11). Incluye la ascensión de Cristo al cielo (JHN 6:62, 20:17, EPH 4:8-10, etc.).",
+   "def_sv": "Att förflytta sig till en hög plats. Inbegriper att gå ombord på en båt eller vagn (ACT 8:31, JHN 21:11). Inbegriper Kristi himmelsfärd (JHN 6:62, 20:17, EPH 4:8-10 m.fl.).",
    "note": ""
   },
   {

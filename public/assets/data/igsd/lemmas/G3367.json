@@ -3,7 +3,7 @@
  "lemmaId": "grc:G3367",
  "strong": "G3367",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "no one / nothing",
    "label_es": "nadie / nada",
    "label_sv": "ingen / ingenting",
-   "def": "だれも〜ない。否定の人・物。命令の「だれにも言うな」を含む。",
-   "def_en": "A negative person or thing. Includes the command \"tell no one.\"",
-   "def_es": "Una persona o cosa negativa. Incluye el mandato «no se lo digas a nadie».",
-   "def_sv": "En negativ person eller sak. Inbegriper befallningen ”säg inte något till någon”.",
+   "def": "だれも〜ない。否定の人・物。命令の「だれにも言うな」を含む。μηδέν の副詞的用法『少しも〜ない、何も思い煩うな』（ヤコブ 1:6、ピリピ 4:6）も含む。",
+   "def_en": "A negative person or thing. Includes the command \"tell no one.\" Includes the adverbial use of μηδέν, \\\"not at all\\\" (JAS 1:6, PHP 4:6).",
+   "def_es": "Una persona o cosa negativa. Incluye el mandato «no se lo digas a nadie». Incluye el uso adverbial de μηδέν, «en absoluto» (JAS 1:6, PHP 4:6).",
+   "def_sv": "En negativ person eller sak. Inbegriper befallningen ”säg inte något till någon”. Inbegriper den adverbiella användningen av μηδέν, ”inte alls” (JAS 1:6, PHP 4:6).",
    "note": ""
   }
  ],

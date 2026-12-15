@@ -3,7 +3,7 @@
  "lemmaId": "paidion",
  "strong": "G3813",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "child",
    "label_es": "niño",
    "label_sv": "barn",
-   "def": "子ども、幼子。",
-   "def_en": "A child, an infant.",
-   "def_es": "Un niño, un infante.",
-   "def_sv": "Ett barn, ett spädbarn.",
+   "def": "子ども、幼子。大人の信者・弟子への呼びかけや、理解における子どものようなあり方の比喩も含む。",
+   "def_en": "A child, an infant. Includes addressing adult believers or disciples as children, and the metaphor of being children in understanding.",
+   "def_es": "Un niño, un infante. Incluye dirigirse a creyentes o discípulos adultos como niños, y la metáfora de ser niños en el entendimiento.",
+   "def_sv": "Ett barn, ett spädbarn. Inbegriper att tilltala vuxna troende eller lärjungar som barn samt bildspråket om att vara barn i förståndet.",
    "note": ""
   }
  ],

@@ -3,7 +3,7 @@
  "lemmaId": "chronos",
  "strong": "G5550",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "time / period",
    "label_es": "tiempo / período",
    "label_sv": "tid / period",
-   "def": "時、期間、年月。",
-   "def_en": "Time, a period, years.",
-   "def_es": "Tiempo, un período, años.",
-   "def_sv": "Tid, en period, år.",
+   "def": "時、期間、年月。「もはや遅れはない」のような遅れ・猶予や、永遠の時代も含む。",
+   "def_en": "Time, a period, years. Includes delay or respite, as in \"there will be no more delay,\" and the eternal ages.",
+   "def_es": "Tiempo, un período, años. Incluye la demora o prórroga, como en «ya no habrá demora», y las edades eternas.",
+   "def_sv": "Tid, en period, år. Inbegriper dröjsmål eller anstånd, som i \"det ska inte längre dröja\", samt de eviga tiderna.",
    "note": ""
   }
  ],

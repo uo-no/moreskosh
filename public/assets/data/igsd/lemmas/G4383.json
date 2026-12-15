@@ -3,7 +3,7 @@
  "lemmaId": "grc:G4383",
  "strong": "G4383",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -23,10 +23,10 @@
    "label_en": "presence / face to face",
    "label_es": "presencia / cara a cara",
    "label_sv": "närvaro / ansikte mot ansikte",
-   "def": "面前。顔を合わせること、臨在の前にあること。「神の御前に現れる」（ヘブル 9:24）、「顔と顔とを合わせて」（Ⅰコリント 13:12）を含む。",
-   "def_en": "Meeting face to face, being in the presence. Includes \"to appear in the presence of God\" (HEB 9:24) and \"face to face\" (1CO 13:12).",
-   "def_es": "Encontrarse cara a cara, estar en presencia. Incluye «comparecer ante Dios» (HEB 9:24) y «cara a cara» (1CO 13:12).",
-   "def_sv": "Att mötas ansikte mot ansikte, att vara i närvaro. Inbegriper ”att träda fram inför Guds ansikte” (HEB 9:24) och ”ansikte mot ansikte” (1CO 13:12).",
+   "def": "面前。顔を合わせること、臨在の前にあること。「神の御前に現れる」（ヘブル 9:24）、「顔と顔とを合わせて」（Ⅰコリント 13:12）を含む。人そのものを指す用法（Ⅱコリント 1:11『多くの人々によって』）も含む。",
+   "def_en": "Meeting face to face, being in the presence. Includes \"to appear in the presence of God\" (HEB 9:24) and \"face to face\" (1CO 13:12). Includes the use referring to a person as such (2CO 1:11, \"by many persons\").",
+   "def_es": "Encontrarse cara a cara, estar en presencia. Incluye «comparecer ante Dios» (HEB 9:24) y «cara a cara» (1CO 13:12). Incluye el uso que se refiere a la persona misma (2CO 1:11, «por muchas personas»).",
+   "def_sv": "Att mötas ansikte mot ansikte, att vara i närvaro. Inbegriper ”att träda fram inför Guds ansikte” (HEB 9:24) och ”ansikte mot ansikte” (1CO 13:12). Inbegriper användningen om personen själv (2CO 1:11, ”av många personer”).",
    "note": ""
   },
   {

@@ -3,7 +3,7 @@
  "lemmaId": "chara",
  "strong": "G5479",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-15",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "joy",
    "label_es": "gozo",
    "label_sv": "glädje",
-   "def": "喜び。",
-   "def_en": "Joy.",
-   "def_es": "Gozo.",
-   "def_sv": "Glädje.",
+   "def": "喜び。「主人の喜びに入る」のように、入る対象としての報い・祝宴の喜びも含む。",
+   "def_en": "Joy. Includes the joy one enters, as in entering the master's joy: the reward and feast shared.",
+   "def_es": "Gozo. Incluye el gozo en el que se entra, como entrar en el gozo del señor: la recompensa y la fiesta compartida.",
+   "def_sv": "Glädje. Inbegriper den glädje man går in i, som att gå in i sin herres glädje: den delade lönen och festen.",
    "note": "喜びの源泉の用法。"
   }
  ],
