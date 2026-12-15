@@ -11,8 +11,9 @@
  *      集めたものは範囲の章すべてから引く（章ごとの件数）。箇所バーで別の範囲を開くと章またぎを解く
  *   C. 存在しない書名・範囲・逆向きの範囲は、壊れたページにせずダッシュボードへ戻る案内を出す
  *   D. その箇所の自分のメモ・集めたもの・訳文が作業台に出る。別アカウントでは他人のデータが出ない
- *   E. ダッシュボード：未ログインではログインの案内（データを読まない）。ログイン中は最近見た箇所・集めた箇所・自分の訳文
- *      （アカウント分と端末内の分）・ご利用の状態・/account への導線。箇所を開くフォームで作業台へ
+ *   E. ダッシュボード：未ログインではログインの案内（データを読まない）。ログイン中は最近の備え（#671：記録と自分の訳文のある箇所を
+ *      最近触った順に。訳文はアカウント分・端末内の分とも「自分の訳文あり」の印。最近見た箇所は出さない）・ご利用の状態・
+ *      /account への導線。箇所入力（#671）で作業台へ。画面の詳細は verify-prep-dashboard.cjs
  *   F. 廃止：/prep/compare・/build/compare は作業台を配信しない（転送もしない）。他の書き換え（/privacy・/terms・/pdf・/search・
  *      /account・/* フォールバック）と /prep/sw.js の配信は壊れていない
  *   G. noindex：ダッシュボードと作業台に robots noindex。sitemap に /prep/dashboard・箇所URL が無い。利用者の目に触れる面に
@@ -20,7 +21,7 @@
  *   H. PC 幅とスマホ幅（390px）で横にはみ出さない。画面のエラー・CSP の拒否なし
  *   I. 白黒化と表記（#644）・グレー階調と --link（#645）：ダッシュボード・作業台・各案内が無彩色、タイトルとヘッダーに FishGate、BibleGreen のロゴ・リンクなし。
  *      共有 tokens.css と読書画面の緑は不変
- *   J. スマホ表示（#646）：ダッシュボードにも作業台と同じ下部ナビ（ホーム／本文／語／集めたもの）。まだ箇所を開いていない端末では
+ *   J. スマホ表示（#646）：ダッシュボードにも作業台と同じ下部ナビ（ホーム／本文／語／記録。#671 で「集めたもの」から改称）。まだ箇所を開いていない端末では
  *      本文・語・集めたものは押せない印。作業台を開いた後は、最後に開いた箇所のその面へ移る。下部ナビは本文の最後の行を隠さず、
  *      無彩色。PC 幅では出さない
  *
@@ -241,24 +242,22 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       const { ctx, page, log } = await open(browser, base + '/prep/dashboard', { token: 'token-a', vp, storage: { compare_texts_v2: local } });
       await page.waitForFunction(() => !document.getElementById('dsh-in').hidden && !document.querySelector('#dsh-main .dsh-loading:not([hidden])') && !/確かめています/.test(document.getElementById('dsh-plan').textContent), null, { timeout: 15000 }).catch(() => {});
       if (nm === 'pc') {
-        const viewed = await page.$$eval('#dsh-viewed a', (as) => as.map((a) => [a.textContent, a.getAttribute('href')]));
-        check('E 最近見た箇所：新しい順に、箇所URLへのリンク', JSON.stringify(viewed) === JSON.stringify([['ルカの福音書 2:1', '/prep/luk/2-1'], ['ローマ人への手紙 8:28', '/prep/rom/8-28']]), JSON.stringify(viewed));
-        const coll = await page.$$eval('#dsh-coll li', (ls) => ls.map((l) => [l.querySelector('a').getAttribute('href'), l.querySelector('.dsh-meta').textContent]));
-        check('E 集めた箇所：章ごとに束ね、範囲のリンクと種類ごとの件数', JSON.stringify(coll) === JSON.stringify([['/prep/luk/1-1-3', '語カード 1・メモ 1'], ['/prep/luk/2-1-10', 'メモ 1・訳文 1'], ['/prep/rom/8-28', 'メモ 1']]), JSON.stringify(coll));
-        const tr = await page.textContent('#dsh-tr');
-        check('E 自分の訳文：アカウントの訳文（本文の頭）と、この端末の分（訳名）', /MARK643T/.test(tr) && /新改訳2017/.test(tr) && (await page.$$eval('#dsh-tr a', (as) => as.map((a) => a.getAttribute('href')))).join() === '/prep/luk/2-1-2,/prep/rom/8', tr.replace(/\s+/g, ' ').slice(0, 160));
+        /* #671：最近見た箇所（viewed_items）は表示から外した。記録と自分の訳文は「最近の備え」1つにまとめ、最近触った順（最大5件）。
+           訳文（アカウントの translation・この端末の compare_texts_v2）は「自分の訳文あり」の印 */
+        const rows = await page.$$eval('#dsh-recent .dsh-item', (as) => as.map((a) => [a.getAttribute('href'), (a.querySelector('.dsh-item-m') || {}).textContent || '', /自分の訳文あり/.test(a.textContent)]));
+        check('E 最近の備え（#671）：記録のある箇所を最近触った順に、範囲のリンクと種類ごとの件数・自分の訳文の印', JSON.stringify(rows) === JSON.stringify([['/prep/rom/8-28', 'メモ 1', true], ['/prep/luk/2-1-10', 'メモ 1', true], ['/prep/luk/1-1-3', '語カード 1・メモ 1', false]]), JSON.stringify(rows));
+        check('E 最近見た箇所（viewed_items）は読まない・出さない（#671）', !(await page.$('#dsh-viewed')) && !log.some((r) => /viewed_items/.test(r.path)), log.filter((r) => /viewed/.test(r.path)).map((r) => r.path).join(' '));
         const plan = await page.textContent('#dsh-plan');
         check('E ご利用の状態（/account と同じ判定）と /account への導線（#647：導線は右上のアカウントのアイコンのメニューの1か所。ご利用中は欄にボタンを重ねない）', /月額プランをご利用中です/.test(plan) && (await page.$$('#dsh-menu [data-account-badge] a[href^="/account"]')).length === 1 && await page.$eval('#dsh-plan-go', (a) => a.hidden), plan);
         check('E 他人のデータは出ない', !/MARK643B/.test(await page.textContent('body')));
-        check('E 統計や飾りなし（見出しは5つ：箇所を開く・最近見た箇所・集めた箇所・自分の訳文・ご利用の状態）', JSON.stringify(await page.$$eval('#dsh-in h2', (hs) => hs.map((h) => h.textContent))) === JSON.stringify(['箇所を開く', '最近見た箇所', '集めた箇所', '自分の訳文', 'ご利用の状態']));
-        check('E タイトルに FishGate・ダッシュボード（compare の名が無い）', (await page.title()) === 'FishGate：ダッシュボード');
+        check('E 統計や飾りなし（#671：見出しは3つ：テーマから開く・語から開く・最近の備え）', JSON.stringify(await page.$$eval('#dsh-in h2', (hs) => hs.filter((h) => h.offsetParent).map((h) => h.textContent))) === JSON.stringify(['テーマから開く', '語から開く', '最近の備え']));
+        check('E タイトルに FishGate（#671：「ダッシュボード」の文字は外した。compare の名が無い）', (await page.title()) === 'FishGate');
         check('E 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
         check('E 読み込むのは自分の一覧だけ（書き込みなし）', !log.some((r) => r.method !== 'GET' && r.method !== 'OPTIONS' && !/touch_last_active|is_student|is_monitor/.test(r.path)), log.filter((r) => r.method !== 'GET').map((r) => r.method + r.path).join(' '));
         await shot(page, 'dashboard-pc.png');
-        await page.selectOption('#dsh-book', 'JHN');
-        await page.fill('#dsh-ch', '3');
-        await Promise.all([page.waitForURL('**/prep/jhn/3', { timeout: 15000 }).catch(() => {}), page.click('#dsh-open button[type="submit"]')]);
-        check('E 「ワークスペースを開く」で /prep/jhn/3 へ', pathOf(page) === '/prep/jhn/3' && (await opened(page)) && (await refOf(page)) === 'JHN.3.1-36', pathOf(page));
+        await page.fill('#dsh-q', 'ヨハネ 3章');
+        await Promise.all([page.waitForURL('**/prep/jhn/3', { timeout: 15000 }).catch(() => {}), page.press('#dsh-q', 'Enter')]);
+        check('E 箇所入力（#671）「ヨハネ 3章」で /prep/jhn/3 へ', pathOf(page) === '/prep/jhn/3' && (await opened(page)) && (await refOf(page)) === 'JHN.3.1-36', pathOf(page));
       } else {
         check('H スマホ幅（390px）：ダッシュボードが横にはみ出さない', await noOverflow(page));
         await shot(page, 'dashboard-sp.png');
@@ -315,7 +314,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       await d.page.waitForFunction(() => !document.getElementById('dsh-in').hidden, null, { timeout: 15000 });
       const btn = await styleOf(d.page, '.dsh-btn', 'backgroundColor');
       const toks = await d.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); const out = {}; for (const k of ['--accent', '--accent-light', '--accent-mid', '--border', '--bg-panel', '--text-sub']) { t.style.color = `var(${k})`; out[k] = getComputedStyle(t).color; } t.remove(); return out; });
-      const dl = await d.page.evaluate(() => { const a = document.querySelector('.dsh-list a'); return a ? { c: getComputedStyle(a).color, d: getComputedStyle(a).textDecorationLine } : null; });
+      const dl = await d.page.evaluate(() => { const a = document.querySelector('.dsh-list .dsh-item-t'); return a ? { c: getComputedStyle(a).color, d: getComputedStyle(a).textDecorationLine } : null; });   /* #671：一覧は行全体のリンク。下線は箇所名に付ける */
       check(`I ダッシュボード（${nm}）：一覧のリンクは無彩色で下線つき、背景は純白でない`, (!dl || (gray(dl.c) && /underline/.test(dl.d))) && gray(await styleOf(d.page, 'body', 'backgroundColor')) && rgb(await styleOf(d.page, 'body', 'backgroundColor'))[0] < 255, JSON.stringify(dl));
       check(`I ダッシュボード（${nm}）：主ボタンの背景が黒（緑でない）`, gray(btn) && rgb(btn)[0] < 40, btn);
       check(`I ダッシュボード（${nm}）：アクセント・枠線・面の色がすべて無彩色（緑・ベージュなし）`, Object.values(toks).every(gray), JSON.stringify(toks));
@@ -380,9 +379,9 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     const d0 = await open(browser, base + '/prep/dashboard', { token: 'token-a', vp: SP });
     await ready(d0.page);
     const n0 = await navOf(d0.page);
-    check('J スマホのダッシュボードに下部ナビ4項目（ホーム・本文・語・集めたもの）、アイコンと文字、現在地はホーム', n0.map((x) => x.l).join() === 'ホーム,本文,語,集めたもの' && n0.every((x) => x.ico) && n0[0].cur === 'page' && n0[0].href === '/prep/dashboard', JSON.stringify(n0));
+    check('J スマホのダッシュボードに下部ナビ4項目（ホーム・本文・語・集めたもの）、アイコンと文字、現在地はホーム', n0.map((x) => x.l).join() === 'ホーム,本文,語,記録' && n0.every((x) => x.ico) && n0[0].cur === 'page' && n0[0].href === '/prep/dashboard', JSON.stringify(n0));
     check('J まだ箇所を開いていない端末では、本文・語・集めたものは押せない印（リンクにしない）', n0.slice(1).every((x) => x.off && !x.href), JSON.stringify(n0));
-    const geo = await d0.page.evaluate(() => { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); const n = document.getElementById('dsh-nav').getBoundingClientRect(); const last = [...document.querySelectorAll('#dsh-in > *')].filter((e) => e.offsetParent).pop().getBoundingClientRect(); const s = getComputedStyle(document.getElementById('dsh-nav')); return { navTop: Math.round(n.top), navBottom: Math.round(n.bottom), vh: window.innerHeight, lastBottom: Math.round(last.bottom), bg: s.backgroundColor, border: s.borderTopColor, on: getComputedStyle(document.querySelector('#dsh-nav .pnav-i.on')).color }; });
+    const geo = await d0.page.evaluate(() => { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); const n = document.getElementById('dsh-nav').getBoundingClientRect(); const last = [...document.querySelectorAll('#dsh-main > *')].filter((e) => e.offsetParent).pop().getBoundingClientRect();   /* #671：最後の行は白地（#dsh-main）の最後の要素。#dsh-main の下の余白が下部ナビの分 */ const s = getComputedStyle(document.getElementById('dsh-nav')); return { navTop: Math.round(n.top), navBottom: Math.round(n.bottom), vh: window.innerHeight, lastBottom: Math.round(last.bottom), bg: s.backgroundColor, border: s.borderTopColor, on: getComputedStyle(document.querySelector('#dsh-nav .pnav-i.on')).color }; });
     check('J 下部ナビは画面の下端に固定され、いちばん下までスクロールしても最後の行を隠さない', geo.navBottom === geo.vh && geo.lastBottom <= geo.navTop, JSON.stringify(geo));
     check('J 下部ナビは無彩色（白黒・グレー階調）', gray(geo.bg) && gray(geo.border) && gray(geo.on), JSON.stringify(geo));
     check('J スマホのダッシュボード：横にはみ出さない・エラーなし', (await noOverflow(d0.page)) && !d0.page.errors.length, d0.page.errors.join(' / '));

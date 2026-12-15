@@ -3334,6 +3334,19 @@
     const want = MOBILE_NAV[navHash[1]];
     if (!want.includes(cfg.m.lane)) { cfg = Object.assign({}, cfg, { m: Object.assign({}, cfg.m, { lane: want[0] }) }); }
   }
+  /* #671：ダッシュボードの「語から開く」カードから来たとき（#w=G＋Strong 番号）は、開いた範囲でその語の最初の出現を選んだ状態にする
+     （PC は右の面を語義タブで開き、スマホ幅は語の面で開く）。読むのは起動の1回だけ（箇所URLへの書き換えで消える）。
+     範囲にその語が無いときは何もしない（静寂）。見たもの（viewed_items）には記録しない（利用者が押した選択ではないため） */
+  const wordHash = /^#w=(G[0-9]{1,5})$/.exec(location.hash);
+  if (wordHash && isMobile() && !MOBILE_NAV.word.includes(cfg.m.lane)) {
+    cfg = Object.assign({}, cfg, { m: Object.assign({}, cfg.m, { lane: MOBILE_NAV.word[0] }) });
+  }
+  function selectWordFromHash() {
+    if (!wordHash || gated || S.ot || !Array.isArray(S.range)) return;
+    const want = wordHash[1];
+    const t = S.range.find((x) => x && String(x.strong || '').toUpperCase() === want);
+    if (t) selectToken(t.verseId, { reveal: true });
+  }
   const A = window.Account;
   let gated = false;
   let gateKind = '';  /* 'login'：ログインの案内／'plan'：ご利用プランの案内 */
@@ -3349,6 +3362,7 @@
       await navigate(spanSegment(place.ch), { keepSpan: true, strict: true });
     } else {
       await navigate(place, { strict: true });
+      selectWordFromHash();
     }
     showArrivalHint(true);
   }
