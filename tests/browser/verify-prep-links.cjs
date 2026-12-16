@@ -9,9 +9,9 @@
  *   K1. マタイ27:61 を含む範囲（27:57–61）の本文の下の注釈「並行箇所（N件）」に、マルコ15:47 とルカ23:55。箇所名＋本文の冒頭。
  *       語の対応が使える箇所は語の濃淡（完全／部分）。UBS の出典（CC BY-SA 4.0）
  *   K2. 「＋ 記録する」で記録へ入る（collected_items に kind＝parallel・citation＝MRK 15:47、本文は送らない）。押した後は「記録しました」、
- *       集めたものの件数が増え、集めたものの面に「記録した箇所」として出る
+ *       記録の件数が増え、記録の面に「記録した箇所」として出る
  *   K3. 箇所名を押すとこの画面でその箇所を開き（/prep/mrk/15-47）、箇所バーの「← 戻る」で元の箇所（/prep/mat/27-57-61）へ戻れる
- *   K4. 右の面のタブは［集めたもの｜語義｜分布｜相互参照］。相互参照は選択中の節（既定は範囲の先頭 27:57）。並行箇所に出ている箇所は
+ *   K4. 右の面のタブは［記録｜語義｜分布｜相互参照］。相互参照は選択中の節（既定は範囲の先頭 27:57）。並行箇所に出ている箇所は
  *       列で重ねて出さず印（「並行箇所に出ています」）だけ。OpenBible.info の出典（CC BY 4.0）
  *   K5. 節を変えると相互参照の列が追随する（27:60 → ISA 53:9 など）。つながりの無い節（27:59）は1行で「ありません」
  *   K6. 範囲を変えると並行箇所の注釈が追随する。並行箇所の無い範囲（ROM 1:1–6）は1行で「ありません」
@@ -131,15 +131,15 @@ const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map
     const after = await plTexts(page);
     check('K2 押した後は「記録しました」', (after.find((x) => /^マルコ\S* 15:47$/.test(x.ref)) || {}).rec === '記録しました');
     const chip = await page.$eval('#cmp-bar .cmp-coll-chip', (b) => b.textContent).catch(() => '');
-    check('K2 集めたものの件数が増える', /1/.test(chip), chip);
+    check('K2 記録の件数が増える', /1/.test(chip), chip);
     await page.click(`${INSP} .cmp-itab[data-itab="collected"]`);
     await page.waitForTimeout(500);
     const collTxt = await page.$eval(`${INSP} .cmp-body`, (b) => b.textContent).catch(() => '');
-    check('K2 集めたものの面に「記録した箇所」', /記録した箇所/.test(collTxt) && /マルコ\S* 15:47/.test(collTxt));
+    check('K2 記録の面に「記録した箇所」', /記録した箇所/.test(collTxt) && /マルコ\S* 15:47/.test(collTxt));
 
     /* K4 タブ・相互参照の列 */
     const tabs = await page.$$eval(`${INSP} .cmp-itab`, (bs) => bs.map((b) => b.dataset.itab).join('|'));
-    check('K4 右の面のタブ［集めたもの｜語義｜分布｜相互参照］', tabs === 'collected|dict|dist|xref', tabs);
+    check('K4 右の面のタブ［記録｜語義｜分布｜相互参照］', tabs === 'collected|dict|dist|xref', tabs);
     await page.click(`${INSP} .cmp-itab[data-itab="xref"]`);
     await page.waitForSelector(`${INSP} .cmp-xr`, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(500);

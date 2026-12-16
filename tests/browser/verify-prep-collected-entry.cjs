@@ -130,7 +130,7 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     await page.waitForFunction(() => document.querySelector('#cmp-bar .cmp-coll-n'), null, { timeout: 10000 }).catch(() => {});
     const t0 = await tabsOf(page);
     const nums = await page.evaluate(() => ({ chip: Number((document.querySelector('#cmp-bar .cmp-coll-n') || {}).textContent || 0), tab: Number((document.querySelector('.cmp-itab[data-itab="collected"] .cmp-itab-n') || {}).textContent || 0) }));
-    check('T1 初期表示：右の面のタブは［集めたもの｜語義｜分布｜相互参照］（#685）（語義が押下状態）', t0 === 'collected|dict*|dist|xref', t0);
+    check('T1 初期表示：右の面のタブは［記録｜語義｜分布｜相互参照］（#685）（語義が押下状態）', t0 === 'collected|dict*|dist|xref', t0);
     check('T2 件数は箇所バーと「集めたもの」タブで同じ（3件）', nums.chip === 3 && nums.tab === 3, JSON.stringify(nums));
 
     /* 集めたもの → 本文の語を押す（語義へ移る）→ タブは残り、1操作で集めたものへ */

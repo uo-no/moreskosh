@@ -232,14 +232,14 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
       await page.waitForTimeout(300);
       await page.click(`.cmp-card[data-vid="${vid}"] .cmp-coll-add`);
     }
-    await page.waitForFunction(() => /を集めました/.test((document.querySelector('#cmp-toast') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
+    await page.waitForFunction(() => /を記録しました/.test((document.querySelector('#cmp-toast') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
     const n0 = db.rows.length;
     const t1 = await layoutInfo(page);
     await page.click('#cmp-toast .cmp-toast-b').catch(() => {});
     await page.waitForFunction(() => /取り消しました/.test((document.querySelector('#cmp-toast') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
     const btnAfter = vid ? await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => ({ t: b.textContent, d: b.disabled })).catch(() => null) : null;
     check('U1 「集める」の直後に「取り消す」付きの知らせ。取り消すと加えた行だけが消え、ボタンは「集める」に戻る',
-      n0 === 6 && /を集めました/.test(t1.toast || '') && t1.toastKind === 'coll' && db.rows.length === 5 && dels(db).length === 1 && /^c\d+/.test(new URL('http://x' + dels(db)[0].search).searchParams.get('id').slice(3)) && btnAfter && btnAfter.t === '集める' && !btnAfter.d,
+      n0 === 6 && /を記録しました/.test(t1.toast || '') && t1.toastKind === 'coll' && db.rows.length === 5 && dels(db).length === 1 && /^c\d+/.test(new URL('http://x' + dels(db)[0].search).searchParams.get('id').slice(3)) && btnAfter && btnAfter.t === '＋ 記録する' && !btnAfter.d,
       JSON.stringify({ n0, t1, rows: db.rows.length, dels: dels(db).map((d) => d.search), btnAfter }));
 
     /* 集めたものを右の面に出す */

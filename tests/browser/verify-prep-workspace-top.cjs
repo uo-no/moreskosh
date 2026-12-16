@@ -30,7 +30,7 @@ const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 const PC = { width: 1400, height: 900 };
 const SP = { width: 390, height: 844 };
-const FLOW = '語を押すと語義が出ます。気になるものは集めて、最後に書き出せます。';
+const FLOW = '語を押すと語義が出ます。気になるものは記録して、最後に書き出せます。';
 
 const MEMO = { id: 'm1', kind: 'memo', book: 'ROM', chapter: 1, verse: 16, verse_end: null, lemma: null, strong: null, sense_no: null, citation: null, body: '福音は力である。', created_at: '2026-12-10T00:00:00Z', updated_at: '2026-12-10T00:00:00Z' };
 const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, verse_end: null, lemma: 'εὐαγγέλιον', strong: 'G2098', sense_no: '1', citation: null, body: null, created_at: '2026-12-10T00:00:00Z', updated_at: '2026-12-10T00:00:00Z' };
@@ -157,7 +157,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     check('V2 「書き出す」でパネルが開き、見出しは「書き出す」', e.open && e.role === 'dialog' && e.h === '書き出す' && e.expanded === 'true', JSON.stringify({ open: e.open, h: e.h }));
     check('V2 対象（アカウントの全部・この箇所だけではない）が見出しの下に読める', /アカウントに保存した持ち物の全部/.test(e.t) && /この箇所だけではありません/.test(e.t), e.t.slice(0, 120));
     check('V2 アカウント設定の「データの書き出し」へのリンクがある', /データの書き出し/.test(e.acct), e.acct);
-    check('V3 書き出せるものが無いとき：何を集めると書き出せるかを出し、ボタンは押せる形で並べない', /まだ書き出せるものがありません/.test(e.t) && /集める/.test(e.t) && /加える/.test(e.t) && e.txt === 'none' && e.docx === 'none' && e.json === 'none' && e.coll === 'on', JSON.stringify({ txt: e.txt, coll: e.coll }));
+    check('V3 書き出せるものが無いとき：何を集めると書き出せるかを出し、ボタンは押せる形で並べない', /まだ書き出せるものがありません/.test(e.t) && /記録する/.test(e.t) && /加える/.test(e.t) && e.txt === 'none' && e.docx === 'none' && e.json === 'none' && e.coll === 'on', JSON.stringify({ txt: e.txt, coll: e.coll }));
     await page.click('#cmp-export [data-exp="coll"]');
     await page.waitForTimeout(500);
     const c = await page.evaluate(() => ({ hidden: document.getElementById('cmp-export').hidden, insp: window.__compare.inspector() }));

@@ -58,7 +58,7 @@
     { id: 'cooc', label: '語別の共起分布' },
     { id: 'syntax', label: '構文パターンの分布' },
     { id: 'domains', label: '意味領域の分布' },
-    { id: 'collected', label: '集めたもの' },
+    { id: 'collected', label: '記録' },
     { id: 'xref', label: '相互参照' },   /* #685：選択中の節の相互参照（OpenBible.info）。PC の右の面のタブだけ */
   ];
   const UNIT_LABEL = Object.fromEntries(UNITS.map((u) => [u.id, u.label]));
@@ -67,7 +67,7 @@
     { id: 'text', label: '本文', units: ['read', 'text'] },
     { id: 'dict', label: '辞書', units: ['dict'] },
     { id: 'dist', label: '分布', units: ['author', 'cooc', 'syntax', 'domains'] },
-    { id: 'collected', label: '集めたもの', units: ['collected'] },
+    { id: 'collected', label: '記録', units: ['collected'] },
     { id: 'xref', label: '相互参照', units: ['xref'] },
   ];
   const genreOf = (unit) => GENRES.find((g) => g.units.includes(unit)) || GENRES[0];
@@ -82,9 +82,9 @@
      語を選ぶと語義へ移る便利さはそのまま。集めたものへは1操作で戻れる）。箇所バーの「集めたもの（件数）」は同じタブを開くショートカット。
      モバイルは下部ナビに「集めたもの」があるので、面の見出しのタブは［語義｜分布］だけ（MOBILE_TABS）。
      「語」は左の「語の役割」と名前が重なるため、辞書のタブは中身の名前「語義」にする（#647） */
-  /* #685：右の面のタブの並びは［記録｜語義｜分布｜相互参照］（名前の統一は #676。ここでは現行の表示「集めたもの」のまま）。
+  /* #685：右の面のタブの並びは［記録｜語義｜分布｜相互参照］。
      スマホ幅では下部ナビを増やさず、相互参照は本文の面の中の「相互参照」の節として出す（MOBILE_TABS には入れない） */
-  const INSP_TABS = [{ id: 'collected', label: '集めたもの' }, { id: 'dict', label: '語義' }, { id: 'dist', label: '分布' }, { id: 'xref', label: '相互参照' }];
+  const INSP_TABS = [{ id: 'collected', label: '記録' }, { id: 'dict', label: '語義' }, { id: 'dist', label: '分布' }, { id: 'xref', label: '相互参照' }];
   const MOBILE_TABS = INSP_TABS.filter((t) => t.id !== 'collected' && t.id !== 'xref');
   const DIST_CHIPS = [{ id: 'author', label: '著者' }, { id: 'cooc', label: '共起' }, { id: 'syntax', label: '構文' }, { id: 'domains', label: '意味領域' }];
   const DIST_UNITS = DIST_CHIPS.map((c) => c.id);
@@ -488,7 +488,7 @@
     /* #660：上部は3つの区画。左＝FishGate（ホーム＝ダッシュボードへの導線）、中央＝箇所指定、右＝集めたもの（件数）・書き出す・アカウント。
        順路（読む→集める→書き出す）が左から右へ読めるように、主作業の出口「書き出す」だけを黒いピルにする */
     $('#cmp-bar').innerHTML = `
-      <a class="cmp-brand" href="/prep/dashboard" title="ホーム（ダッシュボード）：続きの箇所・集めた箇所"><b class="cmp-brand-n">FishGate</b><span class="cmp-brand-h">ホーム</span></a>
+      <a class="cmp-brand" href="/prep/dashboard" title="ホーム（ダッシュボード）：続きの箇所・記録のある箇所"><b class="cmp-brand-n">FishGate</b><span class="cmp-brand-h">ホーム</span></a>
       <div class="cmp-bar-place">
         <button type="button" class="cmp-btn cmp-nav" data-act="prev" aria-label="${navTitle(-1)}" title="${navTitle(-1)}">‹</button>
         <select id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（自分の訳文だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select>
@@ -500,7 +500,7 @@
       </div>
       <div class="cmp-bar-tools">
         ${S.ot || mob ? '' : collChipHtml()}
-        <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="集めたメモ・訳文を、テキストや Word に書き出します">書き出す</button>
+        <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="記録したメモ・訳文を、テキストや Word に書き出します">書き出す</button>
         <button type="button" class="cmp-btn cmp-menu-b" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="メニュー（画面の並び・表示・アカウント）" title="画面の並び・表示・アカウント">${MENU_ICON}</button>
       </div>
       <div class="cmp-settings" id="cmp-settings" role="group" aria-label="メニュー" hidden>${menuHtml()}</div>
@@ -910,7 +910,7 @@
     const tab = DIST_UNITS.includes(unit) ? 'dist' : unit;
     /* #646：モバイルは下部ナビに「集めたもの」（件数つき）があるので、「集めたもの」の面は名前だけ・語の面のタブは［語義｜分布］ */
     const mob = isMobile();
-    if (mob && tab === 'collected') return '<span class="cmp-pane-t">集めたもの</span>';
+    if (mob && tab === 'collected') return '<span class="cmp-pane-t">記録</span>';
     const tabs = (mob ? MOBILE_TABS : INSP_TABS).map((t) => {
       const on = t.id === tab;
       const n = t.id === 'collected' ? collInRange().length : 0;
@@ -920,7 +920,7 @@
     const chips = tab === 'dist'
       ? `<div class="cmp-ichips" role="group" aria-label="分布の種類">${DIST_CHIPS.map((c) => `<button type="button" class="cmp-ichip${c.id === unit ? ' on' : ''}" data-idist="${c.id}" aria-pressed="${c.id === unit}" title="${esc(UNIT_LABEL[c.id])}">${esc(c.label)}</button>`).join('')}</div>`
       : '';
-    return `<div class="cmp-itabs" role="tablist" aria-label="${mob ? '語義・分布' : '集めたもの・語義・分布・相互参照'}">${tabs}</div>${chips}`;
+    return `<div class="cmp-itabs" role="tablist" aria-label="${mob ? '語義・分布' : '記録・語義・分布・相互参照'}">${tabs}</div>${chips}`;
   }
   /* インスペクタのタブ・チップを替える。PC はインスペクタの中身（cfg.insp）だけを替え、面の並びは変えない。モバイルはその面の単位を替える */
   function setInspView(idx, { tab, dist }) {
@@ -2467,7 +2467,7 @@
   function collChipHtml() {
     const n = collInRange().length;
     const open = inspIdx() >= 0 && cfg.insp.tab === 'collected';   /* #647：右の面に出しているあいだは押下状態 */
-    return `<button type="button" class="cmp-btn cmp-coll-chip${n ? ' is-has' : ''}${open ? ' on' : ''}" data-act="collected" aria-pressed="${open}" title="この箇所で集めたもの（語カード・メモ・自分の訳文）を右の面に出します">集めたもの${n ? `<span class="cmp-coll-n" aria-label="${n}件">${n}</span>` : ''}</button>`;
+    return `<button type="button" class="cmp-btn cmp-coll-chip${n ? ' is-has' : ''}${open ? ' on' : ''}" data-act="collected" aria-pressed="${open}" title="この箇所の記録（語カード・メモ・自分の訳文）を右の面に出します">記録${n ? `<span class="cmp-coll-n" aria-label="${n}件">${n}</span>` : ''}</button>`;
   }
   function syncCollChip() {
     const chip = $('#cmp-bar .cmp-coll-chip');
@@ -2481,7 +2481,7 @@
     const ptr = CD.wordCardPointer(c, S.ref);
     if (!ptr) return '';
     const done = collReady() && COLL.items.some((x) => CD.sameWordCard(x, ptr));
-    return `<button type="button" class="cmp-coll-add${done ? ' is-done' : ''}" data-coll="card" data-vid="${esc(c.vid)}"${done || !collReady() ? ' disabled' : ''}${!done && COLL.state === 'error' ? ' title="集めたものを読み込めていません（「集めたもの」の面の「読み込み直す」）"' : ''}>${done ? '集めました' : '集める'}</button>`;
+    return `<button type="button" class="cmp-coll-add${done ? ' is-done' : ''}" data-coll="card" data-vid="${esc(c.vid)}"${done || !collReady() ? ' disabled' : ''}${!done && COLL.state === 'error' ? ' title="記録を読み込めていません（「記録」の面の「読み込み直す」）"' : ''}>${done ? '記録済み' : '＋ 記録する'}</button>`;
   }
   /* 読み込み・追加・削除のあとで、バーの件数・カードのボタン・「集めたもの」の面を今の状態にそろえる */
   function collRefresh(msg) {
@@ -2566,7 +2566,7 @@
     body.classList.add('cmp-coll');
     if (!collReady()) {
       if (COLL.state === 'error' && COLL.key === collKey()) {
-        body.innerHTML = '<p class="cmp-empty">集めたものを読み込めませんでした。接続を確かめてください。</p><span class="cmp-mine-act"><button type="button" data-coll="reload">読み込み直す</button></span>';
+        body.innerHTML = '<p class="cmp-empty">記録を読み込めませんでした。接続を確かめてください。</p><span class="cmp-mine-act"><button type="button" data-coll="reload">読み込み直す</button></span>';
       } else body.innerHTML = '<p class="cmp-loading">読み込み中…</p>';
       return;
     }
@@ -2590,10 +2590,10 @@
       return `<span class="cmp-badge">語義 ${esc(ids[0])}</span>${l ? `<b class="cmp-sense-l">${esc(l)}</b>` : ''}`;
     };
     const vtext = (x) => esc(CD.collectedVerseText(x));
-    let h = `<p class="cmp-coll-lead">この箇所で集めたもの（${items.length}件）</p><p class="cmp-coll-lead cmp-coll-selnow">${collSelNowHtml()}</p>`;   /* #647：箇所名は画面の題だけに出す */
+    let h = `<p class="cmp-coll-lead">この箇所の記録（${items.length}件）</p><p class="cmp-coll-lead cmp-coll-selnow">${collSelNowHtml()}</p>`;   /* #647：箇所名は画面の題だけに出す */
     if (msg) h += `<p class="cmp-mine-msg cmp-coll-msg" role="status">${esc(msg)}</p>`;
     else h += '<p class="cmp-mine-msg cmp-coll-msg" role="status" hidden></p>';
-    if (!items.length) h += '<p class="cmp-empty">この箇所で集めたものは、まだありません。辞書の語の「集める」や、下の欄から加えられます。</p>';
+    if (!items.length) h += '<p class="cmp-empty">記録はまだありません。辞書の語の「＋ 記録する」や、下の欄から加えられます。</p>';
     if (cards.length) {
       h += '<h3 class="cmp-coll-h">語カード</h3><ul class="cmp-coll-list">';
       for (const x of cards) {
@@ -2634,7 +2634,7 @@
       h += '</ul>';
     }
     const outside = COLL.items.length - items.length;
-    if (outside > 0) h += `<p class="cmp-mine-note">この章のほかの節にも、集めたものが${outside}件あります（その節を開くと出ます）。</p>`;
+    if (outside > 0) h += `<p class="cmp-mine-note">この章のほかの節にも、記録が${outside}件あります（その節を開くと出ます）。</p>`;
     /* #661：「加える」の入口は2つ。自分のメモ＝アカウントへ保存（この欄）。自分の訳文＝既存の自分の訳文レーン（この端末だけ。openMineMgr）へ
        つなぐだけで、訳文をアカウントへ送る経路は作らない。入口の直下に保存先の凍結文言2行を出す */
     const kind = COLL.addKind === 'translation' ? 'translation' : 'memo';
@@ -2693,10 +2693,10 @@
       if (!A1) throw new Error('no account');
       await A1.collected.remove(row.id);
       if (COLL.key === key) COLL.items = COLL.items.filter((y) => y.id !== row.id);
-      collRefresh('集めるのを取り消しました。');
-      showToast('集めるのを取り消しました。');
+      collRefresh('記録を取り消しました。');
+      showToast('記録を取り消しました。');
     } catch (_) {
-      showToast('取り消せませんでした。接続を確かめて、「集めたもの」の「外す」から外してください。');
+      showToast('取り消せませんでした。接続を確かめて、「記録」の「外す」から外してください。');
     }
   }
   /* ページを離れるときは、取り消しを待っている削除をここで送る（届かなければ行は残る＝失われない） */
@@ -2732,9 +2732,9 @@
         if (!ptr || COLL.items.some((x) => CD.sameWordCard(x, ptr))) { collRefresh(); return; }
         const row = await A1.collected.add(ptr);
         if (COLL.key === key) COLL.items.push(row);
-        collRefresh('語カードを集めました。');
+        collRefresh('語カードを記録しました。');
         /* #664：その場で取り消せる（取り消すと、いま加えた行だけを消す） */
-        showToast(`語カード（${ptr.lemma || ''}）を集めました。`, { kind: 'coll', undo: () => collUndoAdd(row, key) });
+        showToast(`語カード（${ptr.lemma || ''}）を記録しました。`, { kind: 'coll', undo: () => collUndoAdd(row, key) });
       } else if (act === 'save') {
         const form = btn.closest('.cmp-coll-sub');
         /* #662：対象は画面に示している対象（collTarget）。節欄の値を読み直さない */
@@ -2774,7 +2774,7 @@
     } catch (_) {
       btn.disabled = false;
       collMsg(btn, '保存できませんでした。接続を確かめて、もう一度お試しください。');
-      if (act === 'card') btn.textContent = '集める（もう一度）';
+      if (act === 'card') btn.textContent = '＋ 記録する（もう一度）';
     }
   }
 
@@ -3190,8 +3190,8 @@
     }
     const empty = EXP.state === 'ready' && n && !notes && !n.card;
     if (empty) {
-      h += '<p class="cmp-exp-empty">まだ書き出せるものがありません。語を押して語義の「集める」を押すか、「集めたもの」の「加える」から自分のメモを書くと、ここから書き出せます。</p>';
-      if (!S.ot) h += '<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="coll">集めたものを開く</button></p>';
+      h += '<p class="cmp-exp-empty">まだ書き出せるものがありません。語を押して語義の「＋ 記録する」を押すか、「記録」の「加える」から自分のメモを書くと、ここから書き出せます。</p>';
+      if (!S.ot) h += '<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="coll">記録を開く</button></p>';
     } else {
       const noNotes = EXP.state === 'ready' && n && !notes;
       const dis = (k) => (EXP.busy || (noNotes && k !== 'json') ? ' disabled' : '') + (EXP.busy === k ? ' aria-busy="true"' : '');
@@ -3647,9 +3647,9 @@
       const n = spanSegmentCount(c);
       total += n;
       const vs = seg.to === Infinity ? `${seg.from}節–` : `${seg.from}–${seg.to}節`;
-      h += `<button type="button" class="cmp-btn${on ? ' on' : ''}" data-span-ch="${c}" aria-pressed="${on}">${c}章 <span class="cmp-span-n">${vs}</span>${n ? `<span class="cmp-coll-n" aria-label="集めたもの${n}件">${n}</span>` : ''}</button>`;
+      h += `<button type="button" class="cmp-btn${on ? ' on' : ''}" data-span-ch="${c}" aria-pressed="${on}">${c}章 <span class="cmp-span-n">${vs}</span>${n ? `<span class="cmp-coll-n" aria-label="記録${n}件">${n}</span>` : ''}</button>`;
     }
-    if (SPAN.items) h += `<span class="cmp-span-n">この範囲で集めたもの：${total}件</span>`;
+    if (SPAN.items) h += `<span class="cmp-span-n">この範囲の記録：${total}件</span>`;
     el.innerHTML = h;
     el.hidden = false;
   }
@@ -3753,7 +3753,7 @@
   /* #660：初回だけの順路の案内（1行）。閉じたらこの端末では再表示しない。出している間は、上の「自分の訳文」の案内を出さない
      （案内は一度に1行だけ。本文を押し下げ続けない）。旧約の箇所（語を押せない）では出さない */
   const FLOW_HINT_KEY = 'prep_hint_flow_done_v1';
-  const FLOW_HINT_TEXT = '語を押すと語義が出ます。気になるものは集めて、最後に書き出せます。';
+  const FLOW_HINT_TEXT = '語を押すと語義が出ます。気になるものは記録して、最後に書き出せます。';
   function flowHintDone() { try { return localStorage.getItem(FLOW_HINT_KEY) === '1'; } catch (_) { return false; } }
   function showFlowHint(el) {
     el.innerHTML = `<span class="cmp-hint-t">${esc(FLOW_HINT_TEXT)}</span>`

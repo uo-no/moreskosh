@@ -321,6 +321,23 @@ CCAT の配布条件（配布物の 0-readme.txt／0-user-declaration.txt）で�
 
 ---
 
+## 7-8. MACULA Hebrew・TVTMS（赤版・申命記、2026-12-16 キュー #684）
+
+### ■ 出典
+- MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/ （© 2022-2024 Biblica, Inc.、CC BY 4.0）。本文は Westminster Leningrad Codex、形態は OpenScriptures Hebrew Bible（CC BY 4.0）、英語グロスは Cherith Glosses（CC BY 4.0）に由来する。
+- TVTMS（節番号の対応）：Tyndale House Cambridge / STEPBible.org（CC BY 4.0）、https://github.com/STEPBible/STEPBible-Data
+
+### ■ 置き場と公開状態
+`hebrew/`（`public/` の外）。どの画面からも読まれず、公開 URL からは見えない。配信の置き場は表示の段階の前に決める。
+
+### ■ 加工内容
+申命記34章の MACULA lowfat XML を、緑版 bible_data と同型の章単位 JSON に変換した。属性の取捨・欄名の付け替え・語順への並べ直し・日本語訳の節番号の付加のみで、本文の文字は変えていない。詳細は `hebrew/README.md`。
+
+### ■ 収録しないもの
+意味領域（SDBH 由来の sdbh・lexdomain・coredomain・contextualdomain）、sensenumber、LXX 対応（greek・greekstrong）。権利確認まで表示・再配布しない（2026-12-15 決定）。素材の XML 自体もリポジトリに入れていない。TAHOT（STEPBible）は異読の件数を数えるのにだけ使い、ファイルは入れていない。
+
+---
+
 ## 8. 注意事項
 
 - 本データは研究・学習用途を想定している

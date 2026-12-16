@@ -82,7 +82,7 @@ const SP = { width: 390, height: 844 };
     const head = await page.$eval('.cmp-pane[data-insp="1"] .cmp-dict-ref', (e) => e.textContent);
     check('M3 右の面の見出しは中身の名前と節番号だけ（「1節」）', head === '1節', head);
     const tabs = await page.$$eval('.cmp-pane[data-insp="1"] .cmp-itab', (bs) => bs.map((x) => x.textContent.trim() + (x.classList.contains('on') ? '*' : '')).join('|'));
-    check('M4 右の面のタブは［集めたもの｜語義｜分布｜相互参照］（#685）（#661：集めたものタブを固定）', tabs === '集めたもの|語義*|分布|相互参照', tabs);
+    check('M4 右の面のタブは［記録｜語義｜分布｜相互参照］（#685）（#661：集めたものタブを固定）', tabs === '記録|語義*|分布|相互参照', tabs);
     const segs = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-rtab', (bs) => bs.map((x) => x.textContent.trim()).join('|'));
     check('M4 左のタブの名前（#666：［○○を読む｜1節ずつ比較して読む］。1つ目は選んでいるもの＝既定はギリシャ語）', segs === 'ギリシャ語を読む|1節ずつ比較して読む', segs);
     /* M2：アイコンのメニュー */
@@ -128,8 +128,8 @@ const SP = { width: 390, height: 844 };
     /* M4：集めたものはバーから */
     await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);
     const co = await page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), title: (document.querySelector('.cmp-pane[data-insp="1"] .cmp-itab.on') || {}).textContent, pressed: document.querySelector('#cmp-bar .cmp-coll-chip').getAttribute('aria-pressed'), lead: (document.querySelector('.cmp-coll-lead') || {}).textContent }));
-    check('M4 「集めたもの」（箇所バー）で右の面に出る。「集めたもの」タブが押下状態になり、ボタンも押下状態（#661）', co.units === 'text,collected' && co.title === '集めたもの' && co.pressed === 'true', JSON.stringify(co));
-    check('M3 集めたものの面でも書名を繰り返さない', /^この箇所で集めたもの/.test(co.lead || ''), co.lead);
+    check('M4 「集めたもの」（箇所バー）で右の面に出る。「集めたもの」タブが押下状態になり、ボタンも押下状態（#661）', co.units === 'text,collected' && co.title === '記録' && co.pressed === 'true', JSON.stringify(co));
+    check('M3 集めたものの面でも書名を繰り返さない', /^この箇所の記録/.test(co.lead || ''), co.lead);
     /* M6：案内 */
     const h1 = await page.evaluate(() => ({ shown: !document.getElementById('cmp-hint').hidden, x: (document.querySelector('#cmp-hint .cmp-hint-x') || {}).textContent, cls: (document.querySelector('#cmp-hint .cmp-hint-x') || {}).className }));
     check('M6 案内の閉じる操作は面と同じ「×」', h1.shown && h1.x === '×' && /cmp-x/.test(h1.cls), JSON.stringify(h1));
