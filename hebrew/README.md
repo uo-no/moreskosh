@@ -1,0 +1,89 @@
+# 赤版（ヘブライ語聖書）データ：申命記（キュー #684・段階0＋1）
+
+赤版は FishGate 内のフラグの内側で先に作り、説教準備で使って確かめてから公開を判断する（本人決定 2026-12-14）。このフォルダはその最初の割り当て単位である**申命記34章**の、棚卸し実測（段階0）と変換データ（段階1）を置く。
+
+**ここにあるものはどの画面からも読まれない。** `public/` の外に置いているので、公開 URL からは見えない。データ配信の置き場（フラグだけか、認証内の配信か、本人のアカウント限定か）は表示の段階（段階2）の前に決める。
+
+## ファイル
+
+| パス | 内容 |
+| --- | --- |
+| `data/DEU/<章>.json` | 申命記の章ごとのトークン（34ファイル）。形は下の「形式」 |
+| `data/DEU/verse-map.json` | 節番号の対応。ヘブライ語の「章:節」→ 日本語訳（口語訳・文語訳）の「章:節」。全959節 |
+| `inventory/DEU.json` | 棚卸しの実測値。各項目に数え方の定義（`def`）と値（`value`） |
+| `inventory/DEU.md` | 実測値の表（報告用） |
+| `tools/lib.cjs` | 素材の読み込み（MACULA lowfat XML・TVTMS） |
+| `tools/convert-deu.cjs` | 変換。`--check` で、再生成した結果と置いてあるファイルの一致を確かめる |
+| `tools/inventory-deu.cjs` | 実測。`inventory/` の2ファイルのうち JSON を書く（md は手で書いた報告） |
+| `tools/verify-deu.cjs` | 変換結果の検査（件数・識別子・残渣・収録しない欄・素材との一字一句の照合） |
+
+## 出典とライセンス
+
+- **本文・形態・lemma・Strong 番号・英語グロス**：MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/ （© 2022-2024 Biblica, Inc.、**CC BY 4.0**）。使った版はコミット `47db250bd55d0d8577f2a94fba114ef16c35b23c` の `WLC/lowfat/05-Deu-*-lowfat.xml`。MACULA の本文は Westminster Leningrad Codex、形態は OpenScriptures Hebrew Bible（CC BY 4.0）、英語グロスは Cherith Glosses（Andi Wu, Cherith Analytics, CC BY 4.0）に由来する。
+  - 変更点：属性の取捨（下の「収録しないもの」）と欄名の付け替え、トークンを xml:id の順に並べ直したこと、日本語訳の節番号を足したこと。本文の文字は一字も変えていない。
+- **節番号の対応**（`verse-map.json`）：TVTMS（Translators Versification Traditions with Methodology for Standardisation）, Tyndale House Cambridge / STEPBible.org（**CC BY 4.0**）、https://github.com/STEPBible/STEPBible-Data （コミット `5de0a47f35f0fc13dfe1430d104e5db8a4285f9c`）から作成。
+- **TAHOT**（STEPBible.org, CC BY 4.0）は異読の件数を数えるのにだけ使った。TAHOT のファイル自体は「コピーを他所に置かないでほしい」と求めているので、リポジトリには入れていない（件数と箇所の参照だけを `inventory/` に置く）。
+- 素材のファイル（XML・TSV）はリポジトリに入れていない。MACULA の素材には、権利確認まで再配布しない意味領域（SDBH）と LXX 対応が含まれるため。
+
+## 形式（`data/DEU/<章>.json`）
+
+緑版 `public/bible_data/nt/<書>/<章>.json` と同じく、章ごとにトークンの配列を持つ。トークンは **MACULA の xml:id の順（＝本文の語順）** に並ぶ。lowfat XML の要素の並びは構文木の順で、26節で本文の語順と違うため、並べ直している。
+
+| 欄 | 内容 |
+| --- | --- |
+| `corpusId` / `language` | `"OT"` / `"hbo"`（古典ヘブライ語） |
+| `tokenId` | **MACULA の xml:id そのもの**（例 `o050060010011`）。`o`＋書2桁＋章3桁＋節3桁＋語3桁＋形態素1桁。前置詞に吸収された冠詞は末尾に `ה` が付く（例 `o050010010111ה`）。**以後の語義割り当てはこの値に結び付けるので、変えない** |
+| `wordId` | 語単位への束ねキー＝`tokenId` の先頭12字（書・章・節・語番号）。同じ `wordId` の形態素が1つの語（接頭辞・本体・接尾辞）。マケフ（־）で結ばれた語は別の `wordId` |
+| `ref` | MACULA の ref（`DEU 6:1!2`＝6章1節の2語目） |
+| `book` / `chapter` / `verse` | 書・章・節。**ヘブライ語の節番号**（文字列） |
+| `chapterJa` / `verseJa` | 日本語訳（口語訳・文語訳）の章・節。ずれない節は `chapter`・`verse` と同じ |
+| `text` | 本文（母音記号・アクセント記号つき。MACULA の `<w>` の中身のまま。Unicode 正規化はしていない） |
+| `after` | 語の後ろに来る文字（空白・マケフ ־・ソフ・パスーク ׃・パセク ׀・段落記号 ס／פ）。MACULA の after のまま |
+| `elided` | 前置詞に吸収されて文字の無い冠詞なら `true`（`text` は空） |
+| `strong` | 拡張 Strong 番号。MACULA の strongnumberx に `H` を付けたもの（例 `H2050b`）。ギリシャ語の `G…` と区別するため。複合固有名詞の一部（29件）は MACULA に値が無く空 |
+| `lemma` / `strongLemma` | MACULA の lemma / stronglemma |
+| `morph` | 形態コード（OpenScriptures Hebrew Bible 方式。例 `Vqp3ms`） |
+| `pos` / `class` / `type` | 品詞・分類（MACULA の値のまま） |
+| `stem` | 語幹（qal・piel・hiphil 等。動詞のみ）。MACULA が `unknown: v`・`unknown: u` とする8件もそのまま |
+| `person` / `gender` / `number` / `state` | 人称・性・数・状態（絶対形／連語形）。MACULA の値のまま（`unknown: x` 等を含む） |
+| `role` | 構文上の役割（MACULA の role。付いているトークンだけ） |
+| `lang` | `H`（ヘブライ語）。申命記にアラム語は無い |
+| `english` / `gloss` | **英語グロス。語義割り当ての照合材料で、表示用ではない。** `english` は MACULA の english（Cherith Glosses。形態素単位、無いトークンがある）、`gloss` は MACULA の gloss（語の位置に合わせて句単位で付く値。`[is].the` のような形を含む） |
+| `japanese` | 日本語グロス欄。**空で始める**（段階3以降で埋める） |
+
+### 収録しないもの
+
+`sdbh`・`lexdomain`・`coredomain`・`contextualdomain`（意味領域）、`sensenumber`、`greek`・`greekstrong`（LXX 対応）は**収録しない**。意味領域と LXX 表示は権利確認が済むまで表示・再配布しない決定（2026-12-15）のため。棚卸しでは sensenumber の付いたトークンの**件数だけ**を数えた。
+
+あわせて、本段階で使わない `mandarin`・`frame`・`subjref`・`participantref`、素材に「**」の印や置換文字が混じる値のある `transliteration`、`text` と同じ文字を形態素の切り方だけ変えて持つ `unicode` も収録しない。変換器は許可リスト方式で、想定外の属性が素材に現れたら止まる。
+
+## 再生成
+
+```sh
+# 素材の取得（データファイルだけ。素材側のスクリプトは使わない）
+git clone --filter=blob:none --no-checkout https://github.com/Clear-Bible/macula-hebrew
+git -C macula-hebrew sparse-checkout set --no-cone '/WLC/lowfat/05-Deu-*' '/sources/Cherith/'
+git -C macula-hebrew checkout 47db250bd55d0d8577f2a94fba114ef16c35b23c
+git clone --filter=blob:none --no-checkout https://github.com/STEPBible/STEPBible-Data
+git -C STEPBible-Data sparse-checkout set --no-cone '/Translators Amalgamated OT+NT/TAHOT Gen-Deu*' '/Versification/TVTMS*'
+git -C STEPBible-Data checkout 5de0a47f35f0fc13dfe1430d104e5db8a4285f9c
+
+M=macula-hebrew/WLC/lowfat
+T="$(ls STEPBible-Data/Versification/TVTMS*.txt)"
+A="$(ls STEPBible-Data/Translators\ Amalgamated\ OT+NT/TAHOT\ Gen-Deu*.txt)"
+node hebrew/tools/convert-deu.cjs --macula $M --tvtms "$T"            # 変換（--check で一致確認）
+node hebrew/tools/verify-deu.cjs --macula $M                          # 検査
+node hebrew/tools/inventory-deu.cjs --macula $M --tahot "$A" --tvtms "$T" \
+     --cherith macula-hebrew/sources/Cherith/glosses/wlc-gloss.tsv   # 実測
+```
+
+`verify-deu.cjs` は `--macula` なしでも、置いてあるデータだけで件数・識別子・残渣・収録しない欄の検査ができる。
+
+## 素材について分かっていること（表示・割り当ての段階への申し送り）
+
+事実の記録で、判断はしていない。詳細は `inventory/DEU.md`。
+
+- **語間の区切りが欠ける箇所**：語末の形態素の `after` が空なのに次の語が続く箇所が96件ある（MACULA の節本文 `<p>` も同じく空白が無い）。十戒（5:6–19）に集中し、6:4（シェマー「שְׁמַ֖עיִשְׂרָאֵ֑ל」）も含む。パセク（׀）の after 76件は、前後に空白が無い。変換は素材のまま。表示の段階で語の区切りをどう扱うかを決める必要がある。
+- **複合固有名詞**：`<c>` でまとめられた複合名（קָדֵשׁ בַּרְנֵעַ 等）14箇所は、語ごとに別のトークン（計29）になり、lemma は名前全体（例 `קָדֵשׁ בַּרְנֵעַ`）、strong は空。
+- **代名詞接尾辞の lemma**：人称・性・数によらず `הוּא` が付く（5件は `מִן`）。区別は strong（接尾辞の字ごとの番号。例：ךָ は `H3509b`、כֶם は `H3641b`）と morph（例 `Sp2ms`）にある。
+- **lemma の表記揺れ**：同じ Strong 番号で母音記号の有無だけが違う lemma がある（`הָלַךְ`／`הלך`〈H1980〉、`חָיָה`／`חיה`〈H2421〉等）。
