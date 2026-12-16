@@ -38,6 +38,9 @@ const ITEMS = [
   { id: 'e', kind: 'word_card', book: 'MAT', chapter: 5, verse: 3, verse_end: null, updated_at: day(2) },
   { id: 'f', kind: 'word_card', book: 'EPH', chapter: 2, verse: 8, verse_end: null, updated_at: day(6) },
   { id: 'g', kind: 'memo', book: 'ACT', chapter: 2, verse: 1, verse_end: null, body: 'x', updated_at: day(7) },
+  { id: 'p1', kind: 'parallel', book: 'LUK', chapter: 1, verse: 2, verse_end: null, citation: 'MAT.5.3', updated_at: day(9) },   /* #709：並行箇所・相互参照・検索も件数に数える */
+  { id: 'x1', kind: 'xref', book: 'LUK', chapter: 1, verse: 2, verse_end: null, citation: 'ROM.8.28', updated_at: day(9) },
+  { id: 's1', kind: 'search', book: 'LUK', chapter: 1, verse: 2, verse_end: null, body: 'x', updated_at: day(9) },
   { id: 'h', kind: 'memo', book: 'REV', chapter: 1, verse: 1, verse_end: null, body: 'x', updated_at: day(8) },
 ];
 
@@ -113,7 +116,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
         && d.places.join('|') === 'ルカ 24:1–12|ローマ 1:1–7 から|マタイ 5:3–12|ヘブル 11:1 から|1ヨハネ 4:7–12 から|エペソ 1:3–14 から', JSON.stringify(d.themes.concat(d.words, d.places)));
       check('D3 語カードの行き先は代表箇所＋#w=Strong', d.wordHref.join() === '/prep/heb/11-1#w=G4102,/prep/1jn/4-7-12#w=G26,/prep/eph/1-3-14#w=G5485', d.wordHref.join());
       const hrefs = d.rows.map((x) => x.href);
-      check('D4 先頭は「続きから」（同じ章の記録があればその行に印。開く先は最後の範囲）', d.rows[0] && d.rows[0].href === '/prep/luk/1-1-4' && /続きから/.test(d.rows[0].p) && /ルカ 1:1–4/.test(d.rows[0].p) && /^語カード 1・メモ 1・\d+月\d+日$/.test(d.rows[0].m), JSON.stringify(d.rows[0]));
+      check('D4 先頭は「続きから」（同じ章の記録があればその行に印。開く先は最後の範囲）', d.rows[0] && d.rows[0].href === '/prep/luk/1-1-4' && /続きから/.test(d.rows[0].p) && /ルカ 1:1–4/.test(d.rows[0].p) && /^語カード 1・メモ 1・並行箇所 1・相互参照 1・検索から 1・\d+月\d+日$/.test(d.rows[0].m), JSON.stringify(d.rows[0]));
       check('D4 記録のある箇所は最近触った順に最大5件（続きからを含めて先頭＋4件）', JSON.stringify(hrefs) === JSON.stringify(['/prep/luk/1-1-4', '/prep/rom/8-28', '/prep/jhn/3-16', '/prep/mat/5-3', '/prep/eph/2-8']), JSON.stringify(hrefs));
       check('D4 訳文は別の欄にせず2行目の要約に「自分の訳文あり」（アカウントの訳文）', /^自分の訳文あり・\d+月\d+日$/.test(d.rows[2].m) && !/自分の訳文あり/.test(d.rows[1].m) && !/自分の訳文あり/.test(d.rows[2].p), d.rows.map((x) => x.m).join(' | '));
       check('D4 最近見た箇所（viewed_items）は読まず、欄も無い', reads.viewed === 0 && !d.viewedSec && reads.collected === 1, JSON.stringify(reads));

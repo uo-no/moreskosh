@@ -126,7 +126,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     const web = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/WEB/JHN/1.json'), 'utf8')).verses['1'];
     const ja = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/JHN/1.json'), 'utf8')).verses['1'];
     check('F5 見比べる見本は口語訳＋WEB。どちらも 1:1 の本文そのまま（実データと一致）。文語訳なし（#653 項目9・#655）', info.sample.length === 2 && info.sample[0][1] === '口語訳' && info.sample[0][0] === ja && info.sample[1][0] === web && info.sample[1][1] === 'WEB' && !info.text.includes('文語訳') && !info.text.includes('太初に言あり'), JSON.stringify(info.sample));
-    check('V1 できることは4つ（#655）。各項目に見本の板', JSON.stringify(info.feats) === JSON.stringify(['いつもの聖書の本文を、取り込んで並べる', '語を、辞書だけでなく分布で見る', '写本ごとの違いを見る', '集めて、原稿へ運ぶ']) && info.featCards === 4, JSON.stringify(info.feats));
+    check('V1 できることは4つ（#655）。各項目に見本の板', JSON.stringify(info.feats) === JSON.stringify(['いつもの聖書の本文を、取り込んで並べる', '語を、辞書だけでなく分布で見る', '写本ごとの違いを見る', '記録して、原稿へ運ぶ']) && info.featCards === 4, JSON.stringify(info.feats));
     const ja134 = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/JHN/1.json'), 'utf8')).verses['34'];
     const web134 = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/WEB/JHN/1.json'), 'utf8')).verses['34'];
     const na = JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/na28-judgments.json'), 'utf8')).items.find((i) => i.book === 'JHN' && i.loc === '1:34');
