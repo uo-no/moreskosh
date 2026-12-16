@@ -1490,6 +1490,39 @@
   const mineOwn = (e) => (e ? S.verses.filter((v) => typeof e.verses[String(v)] === 'string') : []);
   /* 本文のある節（合節で覆われる節も数える） */
   const mineHave = (e) => { if (!e) return []; const cov = mineCovered(e); return S.verses.filter((v) => typeof e.verses[String(v)] === 'string' || cov.has(v)); };
+  /* #689：「自分の訳としてコピーに入れる」の印。訳名ごと（章をまたいで同じ訳名に効く）に、この端末の localStorage にだけ置く。
+     形：["訳名", …]。最初は印なし（印の無い訳名は記録のコピーに入らない）。自分の訳か他の訳かを本文や訳名から推し量らない（本人の印だけで決める） */
+  const OWN_KEY = 'compare_own_labels_v1';
+  function ownLabels() {
+    try { const d = JSON.parse(localStorage.getItem(OWN_KEY) || '[]'); return new Set(Array.isArray(d) ? d.filter((x) => typeof x === 'string' && x) : []); } catch (_) { return new Set(); }
+  }
+  function ownSet(label, on) {
+    const s = ownLabels();
+    if (on) s.add(label); else s.delete(label);
+    try { localStorage.setItem(OWN_KEY, JSON.stringify([...s])); return true; } catch (_) { return false; }
+  }
+  /* #689：コピーに渡す分（印のある訳名の、いま開いている範囲の節だけ）。並びは比較セットの順、続いてセット外の訳 */
+  function mineOwnForCopy() {
+    if (!S.ref || S.ot) return [];
+    const own = ownLabels();
+    if (!own.size) return [];
+    const ch = mineChapter();
+    const labels = [...ch.set, ...ch.entries.map((e) => e.label)].filter((l, i, a) => own.has(l) && a.indexOf(l) === i);
+    const out = [];
+    for (const l of labels) {
+      const e = mineEntry(ch, l);
+      if (!e) continue;
+      const verses = [];
+      for (const v of S.verses) {
+        const t = e.verses[String(v)];
+        if (typeof t !== 'string' || t === '') continue;
+        const end = e.spans && e.spans[String(v)];
+        verses.push(end ? { v, end: Number(end), text: t } : { v, text: t });
+      }
+      if (verses.length) out.push({ label: l, verses });
+    }
+    return out;
+  }
   /* その訳の from〜to の節（と、そこから始まる合節）を消す */
   function mineClear(e, from, to) {
     for (const k of Object.keys(e.verses)) if (Number(k) >= from && Number(k) <= to) delete e.verses[k];
@@ -1573,6 +1606,9 @@
   /* 比較セットの一覧（各訳の取り込み状況）と、セット外の訳・セットへの追加 */
   function mineSetHtml(ch) {
     const btn = (act, label, text, aria) => `<button type="button" data-mine="${act}" data-label="${esc(label)}"${aria ? ` aria-label="${esc(aria)}" title="${esc(aria)}"` : ''}>${text}</button>`;
+    /* #689：訳名ごとの印（この端末だけ） */
+    const own = ownLabels();
+    const ownBox = (label) => `<label class="cmp-mine-own" title="${esc(`「${label}」を自分の訳としてコピーに入れる`)}"><input type="checkbox" class="cmp-mine-ownck" data-label="${esc(label)}"${own.has(label) ? ' checked' : ''} aria-label="${esc(`「${label}」を自分の訳としてコピーに入れる`)}">自分の訳としてコピーに入れる</label>`;
     let h = '<div class="cmp-mine-ctl"><span class="cmp-mine-sl">比較セット</span>';
     if (ch.set.length) {
       h += '<ol class="cmp-mine-set">';
@@ -1582,7 +1618,7 @@
           + btn('edit', l, n ? '貼り直す' : '貼る')
           + (n ? btn('delete', l, '削除', `「${l}」のこの箇所の分を削除`) : '')
           + (i > 0 ? btn('up', l, '↑', `「${l}」を前へ`) : '')
-          + btn('unset', l, '外す', `「${l}」を比較セットから外す`) + '</span></li>';
+          + btn('unset', l, '外す', `「${l}」を比較セットから外す`) + '</span>' + ownBox(l) + '</li>';
       });
       h += '</ol>';
     } else h += '<span class="cmp-mine-st is-none">（まだありません）</span>';
@@ -1591,10 +1627,11 @@
       h += '<ul class="cmp-mine-set cmp-mine-out">';
       for (const e of outside) {
         h += `<li data-label="${esc(e.label)}"><span class="cmp-mine-lab">${esc(e.label)}</span><span class="cmp-mine-st">セット外（${mineHave(e).length}節）</span><span class="cmp-mine-act">`
-          + btn('addset', e.label, 'セットに加える') + btn('edit', e.label, '貼り直す') + btn('delete', e.label, '削除', `「${e.label}」のこの箇所の分を削除`) + '</span></li>';
+          + btn('addset', e.label, 'セットに加える') + btn('edit', e.label, '貼り直す') + btn('delete', e.label, '削除', `「${e.label}」のこの箇所の分を削除`) + '</span>' + ownBox(e.label) + '</li>';
       }
       h += '</ul>';
     }
+    if (ch.set.length || outside.length) h += '<p class="cmp-mine-note cmp-mine-ownnote">印を付けた訳名だけが、記録のコピー（書式つき・Markdown）に入ります。印はこの端末だけに保存します。</p>';
     h += '<span class="cmp-mine-add"><input type="text" class="cmp-mine-addin" maxlength="60" placeholder="訳名" aria-label="比較セットに加える訳名">'
       + '<span class="cmp-mine-act"><button type="button" data-mine="plan">比較セットに加える</button></span></span></div>';
     return h;
@@ -2672,6 +2709,7 @@
     return CC.build({
       place: { label: placeText(S.ref), url: location.origin + CD.placePath(S.ref, whole) },
       items: collInRange(),
+      mine: mineOwnForCopy(),   /* #689：印のある訳名の分（この端末の localStorage から。どこへも送らない） */
       origin: location.origin,
       senseLabel: (strong, id) => {
         const lem = strong ? _lemmaDone.get(strong) : null;
@@ -3089,6 +3127,15 @@
 
   main.addEventListener('change', (e) => {
     if (e.target.matches('.cmp-coll-f, .cmp-coll-t')) { collRangeInput(e.target); return; }
+    /* #689：「自分の訳としてコピーに入れる」の印（この端末だけに保存。アカウントへは送らない） */
+    if (e.target.matches('.cmp-mine-ownck')) {
+      const label = e.target.dataset.label || '';
+      const on = e.target.checked;
+      if (!label || !ownSet(label, on)) { e.target.checked = !on; rerenderMine('印を保存できませんでした（このブラウザに保存できません）。'); return; }
+      rerenderMine(on ? `「${label}」を自分の訳にしました。記録のコピーに入ります。` : `「${label}」の印を外しました。記録のコピーには入りません。`);
+      collRefresh();
+      return;
+    }
     const pane = e.target.closest('.cmp-pane');
     if (!pane) return;
     if (e.target.matches('.cmp-unit')) setPaneUnit(Number(pane.dataset.idx), e.target.value);

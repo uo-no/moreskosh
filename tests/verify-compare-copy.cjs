@@ -11,6 +11,8 @@
  *   5. Markdown：箇所名は「## [..](..)」、語カード・記録した箇所は「- 」、リンクは [表示](URL)
  *   6. 記録した箇所は出典ごとの節。CC BY-SA の注記は並行箇所の節にだけ（書き出しと同じ文）
  *   7. 利用者の本文は変えない（記号もそのまま。HTML では逃がすだけ）
+ *   8. #689：印のある訳名の分（input.mine）は「自分の訳文」の節の、アカウントの訳文の後ろ。既定の訳名「自分の訳文」には括弧を添えない。
+ *      1節＝1行で「節番号 本文」、合節は「2–3 本文」。mine が無い・空なら従来と同一。mine だけでもコピーできる
  *
  * 実行：node tests/verify-compare-copy.cjs
  */
@@ -101,6 +103,24 @@ check('7 Markdown・プレーンでは本文を一字も変えない（記号も
 check('7 HTML では逃がすだけ（改行は <br>）', d.html.includes('<p>自分のメモ *そのまま* [x] &lt;b&gt;<br>2行目</p>'));
 check('7 用例・聖書本文は入れない（語カードの行に節本文が無い）', !/用例/.test(d.html + d.markdown + d.text));
 check('sourceText', CC.sourceText(null) === 'NTSJA（2026年版）' && CC.sourceText('NTSJA 2026年版 p.305') === 'NTSJA（2026年版）p.305');
+
+/* 8. #689：端末の「自分の訳文」レーンのうち、印のある訳名の分 */
+const MINE = [
+  { label: '私訳', verses: [{ v: 1, text: '多くの人が *手を付けた* ので' }, { v: 2, end: 3, text: '合節の本文' }] },
+  { label: '自分の訳文', verses: [{ v: 4, text: '既定の訳名の本文' }] },
+  { label: '空', verses: [] },
+];
+const dm = CC.build({ place, items, origin: ORIGIN, senseLabel, linkLabel, mine: MINE });
+const KM = ['### 自分の訳文', '**1節**', '自分の訳文の本文', '**1–3節（私訳）**', '1 多くの人が *手を付けた* ので\n2–3 合節の本文', '**4節**', '4 既定の訳名の本文', '### 自分のメモ'];
+check('8 Markdown：アカウントの訳文 → 印のある訳名（訳名を括弧で添える）→ 既定の訳名（括弧なし）→ 自分のメモ', asc(order(dm.markdown, KM)), JSON.stringify(order(dm.markdown, KM)));
+const KT = ['【自分の訳文】', '1節：', '自分の訳文の本文', '1–3節（私訳）：', '1 多くの人が *手を付けた* ので\n2–3 合節の本文', '4節：', '4 既定の訳名の本文', '【自分のメモ】'];
+check('8 プレーン：同じ並び', asc(order(dm.text, KT)), JSON.stringify(order(dm.text, KT)));
+check('8 HTML：同じ並び（本文は逃がすだけ、改行は <br>）', asc(order(dm.html, ['<h3>自分の訳文</h3>', '<strong>1–3節（私訳）</strong>', '1 多くの人が *手を付けた* ので<br>2–3 合節の本文', '<strong>4節</strong>', '<h3>自分のメモ</h3>'])), dm.html);
+check('8 既定の訳名「自分の訳文」には括弧を添えない・節の無い訳名は出さない', !dm.markdown.includes('（自分の訳文）') && !dm.markdown.includes('（空）'));
+check('8 mine が無い・空なら従来と同一', ['html', 'text', 'markdown'].every((k) => CC.build({ place, items, origin: ORIGIN, senseLabel, linkLabel, mine: [] })[k] === d[k]));
+const onlyMine = CC.build({ place, items: [], origin: ORIGIN, mine: [MINE[0]] });
+check('8 記録が無くても印のある訳文だけでコピーできる（自分の訳文の節だけ）', !!onlyMine && onlyMine.markdown.includes('### 自分の訳文') && !/自分のメモ|語カード|記録した/.test(onlyMine.markdown));
+check('8 印のある訳名に範囲の節が無ければ null のまま', CC.build({ place, items: [], origin: ORIGIN, mine: [MINE[2]] }) === null);
 
 const fail = results.filter((x) => !x).length;
 console.log(`\n${results.length - fail}/${results.length} PASS`);
