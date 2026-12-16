@@ -367,7 +367,6 @@
     otRead: null,         /* #705：「○○を読む」で選んでいるもの（'heb'｜'mine'＝自分の訳文｜'mine:訳名'）。null＝端末内の保存（compare_ot_read_v1）か既定のヘブライ語 */
     revealVid: null,      /* #616：語を押した直後（語タブで該当行を出して点滅させる対象） */
     roleLayer: false,     /* #682：「語の役割で読む」の独立レイヤーを開いている（この画面を開いている間だけ。先頭の本文の面に出す。本文のタブ・選択は変えない） */
-    mineMgr: false,       /* #603：本文の面で「取り込んだ訳の管理」を開いている（この画面を開いている間だけ。#666：先頭の本文の面＝mgrUnit に出す） */
     plClosed: false,      /* #685：本文の下の「並行箇所」の注釈を閉じた（この画面を開いている間だけ。既定は開く） */
     linkBack: null,       /* #685：並行箇所・相互参照から開いたときの、元の箇所（{ ref, span, label }）。箇所バーの「← 戻る」に使う。
                              #695：Greekn の検索から開いたときは、元の箇所で選んでいた語（sel：「節.語の位置」）も持つ */
@@ -730,7 +729,7 @@
     if (!S.roleLayer) return false;
     if (S.ot || !roleAvailableHere()) { S.roleLayer = false; return false; }   /* 旧約・出せない章：閉じる */
     if (idx !== (isMobile() ? 0 : cfg.panes.findIndex((p) => p !== INSP))) return false;   /* 先頭の本文の面以外は対象外（フラグは触らない） */
-    if (S.mineMgr || !TEXT_UNITS.includes(unit)) return false;   /* 取り込みの管理を開いている間・本文でない面（モバイルの語・記録）は出さない。フラグは残す */
+    if (!TEXT_UNITS.includes(unit)) return false;   /* 本文でない面（モバイルの語・記録）は出さない。フラグは残す */
     return true;
   }
   /* 入口：「○○を読む」のタブの操作に並べる。公開可の章の、先頭の本文の面だけ */
@@ -961,9 +960,9 @@
   /* ───────── 表示単位の描画 ───────── */
   async function renderUnit(unit, body, gen) {
     body.innerHTML = '<p class="cmp-loading">読み込み中…</p>';
-    /* 取り込んだ訳の管理（旧「自分の訳文」の画面）は、本文の面の中で開く（data-view="mine"）。旧約の箇所の面（unit＝mine）も同じ画面 */
+    /* 旧約の箇所の「自分の訳文」の面（unit＝mine、data-view="mine"）。#708：この面は表示だけで、入力（貼る・確認・管理）はポップアップの中 */
     const pane = body.closest('.cmp-pane');
-    const inMine = unit === 'mine' || (S.mineMgr && unit === mgrUnit());
+    const inMine = unit === 'mine';
     if (pane) { if (inMine) pane.dataset.view = 'mine'; else delete pane.dataset.view; }
     /* #666：「○○を読む」でいま出しているもの（語の役割の横スクロールの帯など、見た目の切り替えに使う） */
     const inLayer = !!pane && pane.dataset.layer === 'role' && !inMine;   /* #682 */
@@ -987,7 +986,7 @@
       if (TEXT_UNITS.includes(unit) && !inMine && !inLayer && gen === S.gen) await appendNa28(body, gen);
       /* #685：並行箇所も同じ形の注釈で、本文の違いの下に出す。旧約の箇所（自分の訳文のレーン）にも出す。
          右の面が無いところ（スマホ幅・旧約の箇所）では、相互参照をこの面の中の節として続けて出す */
-      const textFace = (TEXT_UNITS.includes(unit) && !inMine && !inLayer) || (S.ot && (unit === 'mine' || unit === 'otcmp') && !S.mineMgr);
+      const textFace = (TEXT_UNITS.includes(unit) && !inMine && !inLayer) || (S.ot && (unit === 'mine' || unit === 'otcmp'));
       if (textFace && gen === S.gen) {
         await appendParallels(body, gen);
         if ((isMobile() || S.ot) && gen === S.gen) await appendXrefSection(body, gen);
@@ -1035,8 +1034,8 @@
     const ents = Object.fromEntries(mineLabs.map((l) => [l, mineEntry(ch, l)]));
     const multi = mats.length > 1;
     const tag = (t) => (multi ? `<span class="cmp-tr-tag">${esc(t)}</span>` : '');
-    /* 取り込んだ訳を材料に含むときだけ、管理（貼る・貼り直す・比較セット）への入口を置く */
-    const entry = mineLabs.length ? '<div class="cmp-mine-entry"><button type="button" class="cmp-btn" data-mine="mgr">取り込んだ訳の管理（貼る・貼り直す・比較セット）</button></div>' : '';
+    /* 取り込んだ訳を材料に含むときだけ、入力のポップアップ（#708：貼る・貼り直す・比較セットはポップアップの中）を開くボタンを1つ置く */
+    const entry = mineLabs.length ? '<div class="cmp-mine-entry">' + MINE_POP_BTN + '</div>' : '';
     body.classList.add('cmp-textlike');
     const columns = !isMobile() && cfg.textLayout === 'columns' && multi && columnsAllowed(mats);
     if (columns) {
@@ -1109,7 +1108,7 @@
     } else if (isMineMat(k)) {
       const l = k.slice(5);
       const e = mineEntry(mineChapter(), l);
-      h = '<div class="cmp-mine-entry"><button type="button" class="cmp-btn" data-mine="mgr">取り込んだ訳の管理（貼る・貼り直す・比較セット）</button></div>'
+      h = '<div class="cmp-mine-entry">' + MINE_POP_BTN + '</div>'
         + '<p class="cmp-run cmp-run-tr cmp-mine-t">' + S.verses.map((v) => `<span class="cmp-run-v" data-v="${v}">${vh(v)}${mineCellHtml(e, v)}</span>`).join(' ') + '</p>';
     }
     if (gen !== S.gen) return;
@@ -1497,6 +1496,7 @@
     if (!textsSave(all)) return false;
     /* #603：この章に新しく現れた訳名は本文の材料にも加える（今開いている章のときだけ） */
     if (S.ref && key === mineChKey()) mineMatsAdd([...ch.set, ...entries.map((e) => e.label)].filter((l, i, a) => !before.has(l) && a.indexOf(l) === i));
+    if (S.ref && key === mineChKey()) mineLaneRefresh();   /* #708：研究画面の表示をその場で更新する */
     return true;
   }
   const mineEntry = (ch, label) => ch.entries.find((e) => e.label === label) || null;
@@ -1655,38 +1655,15 @@
       + '<span class="cmp-mine-act"><button type="button" data-mine="plan">比較セットに加える</button></span></span></div>';
     return h;
   }
-  /* 取り込んだ訳の管理画面（#603：本文の面の中で開く）。新約の箇所では先頭に「本文に戻る」を置く（旧約の箇所はこの画面だけの面なので置かない） */
-  function renderMine(body, opts) {
-    renderMineInner(body, opts);
-    if (!S.ot) body.insertAdjacentHTML('afterbegin', '<div class="cmp-mine-back"><button type="button" class="cmp-btn" data-mine="mgr-close">← 本文に戻る</button><span class="cmp-note">取り込んだ訳の管理</span></div>');
-  }
-  function renderMineInner(body, { edit = false, label = null, msg = '' } = {}) {
+  /* 「自分の訳文」の表示（#708：研究画面の面は表示だけ）。入力系（貼り付け欄・訳名欄・貼り方の説明・拡張から受け取る・確認と修正・比較セットの管理・保存／やめる）は
+     すべて入力のポップアップ（renderMinePop）の中にあり、ここに置くのは訳文の表示と、ポップアップを開くボタン「入れる／直す」1つだけ */
+  function renderMine(body) {
     body.classList.add('cmp-textlike');
-    if (mineReview) { body.innerHTML = mineReviewHtml(msg); return; }
     const ch = mineChapter();
     const refText = mineRefText();
-    const goBtn = mineGoto && mineGoto.msg === msg ? `<span class="cmp-mine-act"><button type="button" data-mine="goto" data-ref="${esc(mineGoto.ref)}">その箇所を開く</button></span>` : '';
-    const msgHtml = `<p class="cmp-mine-msg" role="status">${msg ? esc(msg) : ''}${goBtn}</p>`;
     const anyText = ch.entries.some((e) => mineHave(e).length);
-    if (!anyText || edit) {
-      let lab = label;
-      if (lab == null) lab = ch.set.find((l) => !mineHave(mineEntry(ch, l)).length) || (ch.entries.length || ch.set.length ? '' : MINE_DEFAULT_LABEL);
-      const e = mineEntry(ch, lab);
-      const have = mineOwn(e);
-      const pre = have.length ? have.map((v) => `${v} ${e.verses[String(v)]}`).join('\n') : '';
-      const auto = label != null && have.length ? 'off' : 'on';
-      const sum = mineReadSummary(pre, lab);
-      /* #697：貼り方の説明（2段落）は1行の案内＋折りたたみ「貼り方」に入れる（文面は落とさない）。主ボタンは1つで、読み取り結果で名前が変わる */
-      body.innerHTML = (ch.set.length || ch.entries.length ? mineSetHtml(ch) : '')
-        + `<div class="cmp-mine-ed"><p class="cmp-mine-guide">${refText} の訳文を貼ってください。アプリのコピーもそのまま貼れます。</p>`
-        + '<details class="cmp-mine-how"><summary>貼り方</summary>'
-        + `<p class="cmp-mine-guide">1節＝1行で、行の先頭に節番号（半角数字）を付けます（例「1 パウロは…」）。番号のない行は直前の節の続きになります。範囲外の節は取り込みません。訳名ごとに分けて保存し、同じ訳名で貼り直すと、この範囲の節が置き換わります。</p>`
-        + `<p class="cmp-mine-guide">アプリのコピーもそのまま貼れます：新改訳アプリ（末尾に「書名　章節」の行）、ESV アプリ（先頭に「Matthew 1:1-3」、本文に [1] [2]）、bible.com の共有（末尾に URL）は、箇所を読み取って割り振りの確認画面を出します。印の無い文は、今開いている章の開始節から1行＝1節で割り振る確認画面になります（割れない段落は割りません）。</p></details>`
-        + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label" maxlength="60" value="${esc(lab)}" data-auto="${auto}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
-        + `<textarea class="cmp-mine-in" rows="8" aria-label="自分の訳文（${refText}）" spellcheck="false">${esc(pre)}</textarea>`
-        + `<p class="cmp-mine-sum" role="status"${sum ? '' : ' hidden'}>${sum ? esc(sum.text) : ''}</p>`
-        + `<div class="cmp-mine-act"><button type="button" data-mine="import" class="is-primary">${sum && sum.review ? '確認して取り込む' : '取り込む'}</button>${anyText ? '<button type="button" data-mine="cancel">やめる</button>' : ''}${mineExtBtn()}</div>`
-        + `<p class="cmp-mine-note">${MINE_NOTE}</p>${msgHtml}${minePendingHtml()}</div>` + (edit ? '' : mineMemoList());
+    if (!anyText) {
+      body.innerHTML = `<div class="cmp-mine-entry cmp-mine-empty"><p class="cmp-mine-guide">${refText}：『入れる／直す』から貼ると、ここに節ごとに並びます。</p>${MINE_POP_BTN}</div>` + mineMemoList();
       return;
     }
     const view = mineView(ch);
@@ -1695,13 +1672,13 @@
       ? `<select class="cmp-mine-view" aria-label="表示する訳">${ch.set.length >= 2 ? `<option value="${MINE_SET_VIEW}"${view === MINE_SET_VIEW ? ' selected' : ''}>比較セットを並べる（${ch.set.length}訳）</option>` : ''}`
         + known.map((l) => `<option value="${esc(l)}"${view === l ? ' selected' : ''}>${esc(l)}だけ</option>`).join('') + '</select>'
       : '';
+    const open = `<span class="cmp-mine-act">${MINE_POP_BTN}</span>`;
     if (view !== MINE_SET_VIEW) {
       /* 1訳の表示（従来の形） */
       const e = mineEntry(ch, view);
       const have = mineHave(e);
-      let h = `<div class="cmp-dict-h cmp-mine-h"><span class="cmp-dict-ref">${refText}</span><span class="cmp-mine-lab">${esc(view)}</span><span class="cmp-dict-n">${have.length}／${S.verses.length}節</span>${viewSel}`
-        + `<span class="cmp-mine-act"><button type="button" data-mine="edit" data-label="${esc(view)}">貼り直す</button>${have.length ? `<button type="button" data-mine="delete" data-label="${esc(view)}">この箇所の分を削除</button>` : ''}<button type="button" data-mine="new">別の訳を取り込む</button>${mineExtBtn()}</span></div>`
-        + `<p class="cmp-mine-note">${MINE_NOTE}</p>${msgHtml}${minePendingHtml()}${mineMemoNote()}` + mineSetHtml(ch);
+      let h = `<div class="cmp-dict-h cmp-mine-h"><span class="cmp-dict-ref">${refText}</span><span class="cmp-mine-lab">${esc(view)}</span><span class="cmp-dict-n">${have.length}／${S.verses.length}節</span>${viewSel}${open}</div>`
+        + mineMemoNote();
       for (const v of S.verses) {
         h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`
           + `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(view)}">${mineCellHtml(e, v)}</div>${mineMemoRows(v)}</div></section>`;
@@ -1714,15 +1691,47 @@
     const labels = ch.set;
     const ents = labels.map((l) => mineEntry(ch, l));
     const cell = (i, v) => mineCellHtml(ents[i], v);
-    let h = `<div class="cmp-dict-h cmp-mine-h"><span class="cmp-dict-ref">${refText}</span><span class="cmp-dict-n">${labels.length}訳を並べる</span>${viewSel}`
-      + `<span class="cmp-mine-act"><button type="button" data-mine="new">別の訳を取り込む</button>${mineExtBtn()}</span></div>`
-      + `<p class="cmp-mine-note">${MINE_NOTE}</p>${msgHtml}${minePendingHtml()}${mineMemoNote()}` + mineSetHtml(ch);
+    let h = `<div class="cmp-dict-h cmp-mine-h"><span class="cmp-dict-ref">${refText}</span><span class="cmp-dict-n">${labels.length}訳を並べる</span>${viewSel}${open}</div>`
+      + mineMemoNote();
     for (const v of S.verses) {
       h += `<section class="cmp-verse cmp-mine-par" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
       labels.forEach((l, i) => { h += `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(l)}"><span class="cmp-tr-tag">${esc(l)}</span>${cell(i, v)}</div>`; });
       h += mineMemoRows(v) + '</div></section>';
     }
     body.innerHTML = h;
+  }
+  /* 入力のポップアップの中身（#708）。確認画面（mineReview）の間はその画面、それ以外は比較セットの管理と貼り付け画面（#697 の形のまま）。
+     label＝貼り付け画面の訳名（null＝比較セットのうち未取り込みの最初の訳、無ければ空。何も無い章は既定の訳名）。
+     draft＝描き直す前に貼り付け欄・訳名欄にあった内容（比較セットの操作などで描き直しても、貼りかけの文を消さない） */
+  function mineEditorHtml(label, msg, draft) {
+    const ch = mineChapter();
+    const refText = mineRefText();
+    const anyText = ch.entries.some((x) => mineHave(x).length);
+    const goBtn = mineGoto && mineGoto.msg === msg ? `<span class="cmp-mine-act"><button type="button" data-mine="goto" data-ref="${esc(mineGoto.ref)}">その箇所を開く</button></span>` : '';
+    const msgHtml = `<p class="cmp-mine-msg" role="status">${msg ? esc(msg) : ''}${goBtn}</p>`;
+    let lab = label;
+    if (lab == null) lab = ch.set.find((l) => !mineHave(mineEntry(ch, l)).length) || (ch.entries.length || ch.set.length ? '' : MINE_DEFAULT_LABEL);
+    const e = mineEntry(ch, lab);
+    const have = mineOwn(e);
+    const pre = have.length ? have.map((v) => `${v} ${e.verses[String(v)]}`).join('\n') : '';
+    let auto = label != null && have.length ? 'off' : 'on';
+    /* 既定の値（defaultValue）は貼り直す前の文。いまの値が既定と違えば「未保存の内容がある」（minePopDirty） */
+    const cur = draft ? draft.text : pre;
+    const curLab = draft ? draft.label : lab;
+    if (draft) auto = draft.auto;
+    const sum = mineReadSummary(cur, curLab);
+    /* #697：貼り方の説明（2段落）は1行の案内＋折りたたみ「貼り方」に入れる（文面は落とさない）。主ボタンは1つで、読み取り結果で名前が変わる。
+       「やめる」は #697 のまま、取り込み済みの訳があるときだけ。#708：押すとポップアップを閉じる（未保存の内容があれば確かめる） */
+    return (ch.set.length || ch.entries.length ? mineSetHtml(ch) : '')
+      + `<div class="cmp-mine-ed"><p class="cmp-mine-guide">${refText} の訳文を貼ってください。アプリのコピーもそのまま貼れます。</p>`
+      + '<details class="cmp-mine-how"><summary>貼り方</summary>'
+      + `<p class="cmp-mine-guide">1節＝1行で、行の先頭に節番号（半角数字）を付けます（例「1 パウロは…」）。番号のない行は直前の節の続きになります。範囲外の節は取り込みません。訳名ごとに分けて保存し、同じ訳名で貼り直すと、この範囲の節が置き換わります。</p>`
+      + `<p class="cmp-mine-guide">アプリのコピーもそのまま貼れます：新改訳アプリ（末尾に「書名　章節」の行）、ESV アプリ（先頭に「Matthew 1:1-3」、本文に [1] [2]）、bible.com の共有（末尾に URL）は、箇所を読み取って割り振りの確認画面を出します。印の無い文は、今開いている章の開始節から1行＝1節で割り振る確認画面になります（割れない段落は割りません）。</p></details>`
+      + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label" maxlength="60" value="${esc(lab)}" data-auto="${auto}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
+      + `<textarea class="cmp-mine-in" rows="8" aria-label="自分の訳文（${refText}）" spellcheck="false">${esc(pre)}</textarea>`
+      + `<p class="cmp-mine-sum" role="status"${sum ? '' : ' hidden'}>${sum ? esc(sum.text) : ''}</p>`
+      + `<div class="cmp-mine-act cmp-mine-edbar"><button type="button" data-mine="import" class="is-primary">${sum && sum.review ? '確認して取り込む' : '取り込む'}</button>${anyText ? '<button type="button" data-mine="cancel">やめる</button>' : ''}${mineExtBtn()}</div>`
+      + `<p class="cmp-mine-note">${MINE_NOTE}</p>${msgHtml}${minePendingHtml()}${mineMemoNote()}</div>`;
   }
   /* #697：貼った時点の読み取り結果の要約（1行）。review＝確認画面を挟む形か（主ボタンの名前を「確認して取り込む」にする）。
      判定は取り込み（mineImport）と同じ道筋：書き出しの見出し（mineDetectLabel）→ アプリのコピー・bible.com の共有（parseImported）→ 節番号つきの行。
@@ -1812,7 +1821,8 @@
     if (r.outOfRange.length) parts.push(`範囲外の節（${r.outOfRange.join('・')}）は取り込んでいません。`);
     if (r.orphan) parts.push(`最初の節番号より前の${r.orphan}行は取り込んでいません。`);
     mineViewSel = null;
-    rerenderMine(parts.join(''));
+    MP.label = null;
+    rerenderMine(parts.join(''), { fresh: true });
   }
 
   /* ───────── 割り振りの確認画面（#575） ─────────
@@ -2038,12 +2048,8 @@
       const raw = R.raw;
       const label = R.label;
       mineReview = null;
-      document.querySelectorAll('.cmp-pane[data-view="mine"] .cmp-body').forEach((b) => {
-        renderMine(b, { edit: true, label });
-        const ta = b.querySelector('.cmp-mine-in');
-        if (ta) ta.value = raw;
-      });
-      applyHighlights();
+      MP.label = label;
+      renderMinePop('', { text: raw, label, auto: 'off' });
       return;
     }
     if (act === 'rv-save') { mineReviewSave(); return; }
@@ -2099,11 +2105,11 @@
   /* 確認画面の描き直し。top＝1節ずつの枠を画面に入れる／keep＝「直す」を開いたかたまりを画面に入れる（一覧のスクロール位置は保つ） */
   function mineReviewRerender(top, keep, msg) {
     rerenderMine(msg || '');
-    document.querySelectorAll('.cmp-pane[data-view="mine"] .cmp-body').forEach((b) => {
-      const el = top ? b.querySelector('.cmp-mine-step, .cmp-mine-rv-sum')
-        : (keep != null && keep >= 0 ? b.querySelector(`.cmp-mine-rows li[data-i="${keep}"], .cmp-mine-step`) : null);
-      if (el && el.scrollIntoView) el.scrollIntoView({ block: top ? 'start' : 'nearest' });
-    });
+    const b = MP.body;
+    if (!b || !MP.open) return;
+    const el = top ? b.querySelector('.cmp-mine-step, .cmp-mine-rv-sum')
+      : (keep != null && keep >= 0 ? b.querySelector(`.cmp-mine-rows li[data-i="${keep}"], .cmp-mine-step`) : null);
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: top ? 'start' : 'nearest' });
   }
   function mineReviewSave() {
     const R = mineReview;
@@ -2144,11 +2150,15 @@
     if (skipped) parts.push(`範囲外の${skipped}つは保存していません。`);
     const here = key === mineChKey();
     if (!here) parts.push('今開いている箇所とは別の箇所です。');
+    /* #708：別の箇所に保存した訳名も本文の材料に加える（「その箇所を開く」で移った先の研究画面に、その訳が並ぶように。
+       以前はその箇所でも取り込みの管理の画面が開いたままになり、そこで表示していた） */
+    if (!here) mineMatsAdd([label]);
     mineReview = null;
     mineViewSel = null;
     const msg = parts.join('');
     mineGoto = here ? null : { msg, ref: `${R.book}.${R.ch}.${a}-${b}` };
-    rerenderMine(msg);
+    MP.label = null;
+    rerenderMine(msg, { fresh: true });
   }
   /* 削除はその訳のこの箇所の分だけ。章に何も残らなければ、その訳を比較セットからも外す */
   function mineDelete(label) {
@@ -2175,10 +2185,241 @@
     if (!mineStore(ch)) return;
     rerenderMine('');
   }
-  function rerenderMine(msg) {
-    document.querySelectorAll('.cmp-pane[data-view="mine"] .cmp-body').forEach((b) => renderMine(b, { msg }));
+  /* 入力のポップアップを描き直す（開いているときだけ）。fresh＝保存の後（貼りかけの文を引き継がない）。
+     研究画面の表示は、保存（mineStore）のたびに mineLaneRefresh が描き直す */
+  function rerenderMine(msg, { fresh = false } = {}) {
+    if (MP.open) renderMinePop(msg, fresh ? null : minePopDraft());
     refreshSettings();
-    applyHighlights();
+  }
+
+  /* ───────── 自分の訳文の入力のポップアップ（#708）─────────
+     Notion のページピークの形：PC は中央のポップアップ（背景は薄暗く、研究画面はそのまま残る）、スマホは全画面シート。
+     中身は #697 の入力フロー（貼る → 読み取り要約 → 訳名 →（必要なとき）確認 → 保存）と比較セットの管理・拡張から受け取る・端末内保存の注意文で、
+     文言・判定・保存（compare_texts_v2、parseImported）は変えない。変えたのは入れ物だけ。
+     開く：「入れる／直す」（研究画面の面のボタン）・メニューの「自分の訳文を取り込む・管理する」・取り込みの案内。フォーカスはポップアップの中へ。
+     閉じる：×・Esc・（PC）背景のクリック・「やめる」。貼った文や直しかけの内容が未保存なら、消える前に確かめる（控えは端末に置かない）。
+     閉じたらフォーカスは開いたボタンへ戻す。研究画面の箇所・選択・スクロール位置は変えない（保存したときだけ、その場で表示を描き直す） */
+  const MINE_POP_BTN = '<button type="button" class="cmp-btn cmp-mine-popb" data-mine="pop" aria-haspopup="dialog">入れる／直す</button>';
+  const MP = { el: null, body: null, open: false, label: null, back: null, backKey: null, inert: [], ask: null };
+  function minePopEnsure() {
+    if (MP.el) return MP.el;
+    const el = document.createElement('div');
+    el.className = 'cmp-mpop';
+    el.id = 'cmp-mpop';
+    el.hidden = true;
+    el.innerHTML = '<div class="cmp-mpop-bg" data-mpop="bg"></div>'
+      + '<div class="cmp-mpop-dlg" role="dialog" aria-modal="true" aria-labelledby="cmp-mpop-h" tabindex="-1">'
+      + '<div class="cmp-mpop-head"><h2 class="cmp-mpop-t" id="cmp-mpop-h">自分の訳文を入れる／直す</h2><span class="cmp-mpop-ref"></span>'
+      + '<button type="button" class="cmp-x cmp-mpop-x" data-mpop="close" aria-label="閉じる" title="閉じる（Esc）">×</button></div>'
+      /* 未保存の内容を消す前の確認（ポップアップの中に出す。「戻る」なら内容はそのまま） */
+      + '<div class="cmp-mpop-cf" role="alertdialog" aria-labelledby="cmp-mpop-cf-t" hidden><p class="cmp-mpop-cf-t" id="cmp-mpop-cf-t"></p>'
+      + '<span class="cmp-mine-act"><button type="button" data-mpop="cf-ok" class="is-primary"></button><button type="button" data-mpop="cf-no">戻る</button></span></div>'
+      + '<div class="cmp-mpop-b cmp-textlike"></div></div>';
+    document.body.appendChild(el);
+    MP.el = el;
+    MP.body = el.querySelector('.cmp-mpop-b');
+    el.addEventListener('click', (e) => {
+      const c = e.target.closest('[data-mpop]');
+      if (c) {
+        const k = c.dataset.mpop;
+        if (k === 'close' || (k === 'bg' && !isMobile())) { e.preventDefault(); minePopRequestClose(); }
+        else if (k === 'cf-ok') { e.preventDefault(); const f = MP.ask && MP.ask.ok; minePopAskHide(false); if (f) f(); }
+        else if (k === 'cf-no') { e.preventDefault(); minePopAskHide(true); }
+        return;
+      }
+      if (MP.ask) return;   /* 確認を出している間は、中の操作を受けない（「消して閉じる」か「戻る」を選ぶ） */
+      const mb = e.target.closest('[data-mine]');
+      if (mb) { e.stopPropagation(); mineAction(mb, MP.body); }
+    });
+    el.addEventListener('input', (e) => mineInput(e.target));
+    el.addEventListener('change', (e) => mineChange(e.target));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (MP.ask) minePopAskHide(true); else minePopRequestClose(); return; }
+      if (e.key !== 'Tab') return;
+      /* フォーカスはポップアップの外へ抜けない（背景は inert にしてあるが、ブラウザの外枠へ抜ける Tab も中で回す） */
+      const dlg = el.querySelector('.cmp-mpop-dlg');
+      const f = [...dlg.querySelectorAll('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
+        .filter((x) => !x.disabled && !x.hidden && x.offsetParent !== null && !x.closest('[inert]'));
+      if (!f.length) { e.preventDefault(); dlg.focus(); return; }
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === dlg)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    if (window.visualViewport) {
+      const vv = () => minePopFit();
+      window.visualViewport.addEventListener('resize', vv);
+      window.visualViewport.addEventListener('scroll', vv);
+    }
+    return el;
+  }
+  /* スマホ：キーボードが出ても保存ボタンが見えるよう、シートの高さを見えている範囲（visualViewport）に合わせる */
+  function minePopFit() {
+    if (!MP.open || !MP.el) return;
+    const dlg = MP.el.querySelector('.cmp-mpop-dlg');
+    const vv = window.visualViewport;
+    if (isMobile() && vv) { dlg.style.top = vv.offsetTop + 'px'; dlg.style.height = vv.height + 'px'; }
+    else { dlg.style.top = ''; dlg.style.height = ''; }
+  }
+  function renderMinePop(msg, draft) {
+    if (!MP.body) return;
+    MP.el.querySelector('.cmp-mpop-ref').textContent = S.ref ? mineRefPlain() : '';
+    /* 押したボタンが描き直しで替わるので、同じ操作のボタンへフォーカスを当て直す（キーボードで続けて操作できる） */
+    const a = document.activeElement;
+    const was = a && MP.body.contains(a) && a.dataset && a.dataset.mine ? a.dataset.mine : '';
+    if (mineReview) MP.body.innerHTML = mineReviewHtml(msg || '');
+    else {
+      MP.body.innerHTML = mineEditorHtml(MP.label, msg || '', draft);
+      if (draft) {
+        const ta = MP.body.querySelector('.cmp-mine-in');
+        const li = MP.body.querySelector('.cmp-mine-ed .cmp-mine-label');
+        if (ta) ta.value = draft.text;
+        if (li) li.value = draft.label;
+      }
+    }
+    /* 描き直しで押したボタンが消えたら、フォーカスはポップアップ自身へ（外へ落とさない。Esc・Tab が効き続ける） */
+    if (MP.open && !MP.el.contains(document.activeElement)) {
+      const same = was ? MP.body.querySelector(`[data-mine="${CSS.escape(was)}"]:not([disabled])`) : null;
+      if (same) { same.focus({ preventScroll: true }); return; }
+      MP.el.querySelector('.cmp-mpop-dlg').focus({ preventScroll: true });
+    }
+  }
+  /* 描き直す前の貼り付け欄・訳名欄（貼りかけのときだけ） */
+  function minePopDraft() {
+    if (!MP.open || mineReview || !MP.body) return null;
+    const ta = MP.body.querySelector('.cmp-mine-in');
+    const li = MP.body.querySelector('.cmp-mine-ed .cmp-mine-label');
+    if (!ta || ta.value === ta.defaultValue) return null;
+    return { text: ta.value, label: li ? li.value : '', auto: li ? li.dataset.auto : 'on' };
+  }
+  /* 未保存の内容がある：確認画面の途中（貼った文を割り振っている）か、貼り付け欄が開いたときの文と違う */
+  function minePopDirty() {
+    if (!MP.open) return false;
+    if (mineReview) return true;
+    const ta = MP.body && MP.body.querySelector('.cmp-mine-in');
+    return !!ta && ta.value.trim() !== ta.defaultValue.trim();
+  }
+  const MINE_POP_CONFIRM = '貼った内容はまだ保存していません。閉じると消えます。';
+  /* ポップアップの中の確認：text の一文と「okLabel」「戻る」。戻るなら何もしない（内容はそのまま、フォーカスは元の場所へ） */
+  function minePopAsk(text, okLabel, ok) {
+    const cf = MP.el.querySelector('.cmp-mpop-cf');
+    MP.ask = { ok, from: document.activeElement };
+    cf.querySelector('.cmp-mpop-cf-t').textContent = text;
+    cf.querySelector('[data-mpop="cf-ok"]').textContent = okLabel;
+    cf.hidden = false;
+    MP.body.setAttribute('aria-hidden', 'true');
+    MP.body.inert = true;
+    cf.querySelector('[data-mpop="cf-no"]').focus();
+  }
+  function minePopAskHide(back) {
+    if (!MP.ask) return;
+    const from = MP.ask.from;
+    MP.ask = null;
+    MP.el.querySelector('.cmp-mpop-cf').hidden = true;
+    MP.body.removeAttribute('aria-hidden');
+    MP.body.inert = false;
+    if (back && from && from.isConnected && MP.el.contains(from)) from.focus();
+  }
+  function openMinePop(back) {
+    if (!S.ref) return;
+    minePopEnsure();
+    MP.back = back && back.isConnected ? back : null;
+    const pane = MP.back && MP.back.closest && MP.back.closest('.cmp-pane');
+    MP.backKey = pane ? pane.dataset.unit : null;
+    if (!MP.open) {
+      MP.open = true;
+      MP.label = null;
+      minePending = minePending && minePending.key === mineChKey() ? minePending : null;
+      /* 背景は操作できない（支援技術にもモーダルとして伝わる）。この画面の外枠（cmp-root）を inert にする */
+      MP.inert = [...document.body.children].filter((x) => x !== MP.el && !x.inert && x.tagName !== 'SCRIPT');
+      MP.inert.forEach((x) => { x.inert = true; });
+      document.documentElement.classList.add('cmp-mpop-on');
+    }
+    MP.el.hidden = false;
+    MP.el.classList.toggle('is-mobile', isMobile());
+    renderMinePop('');
+    minePopFit();
+    MP.body.scrollTop = 0;
+    const f = MP.body.querySelector('.cmp-mine-in') || MP.body.querySelector('button, input, select, textarea');
+    (f || MP.el.querySelector('.cmp-mpop-dlg')).focus({ preventScroll: true });
+  }
+  /* 閉じる操作（×・Esc・背景・やめる）。未保存の内容があれば確かめ、やめれば内容は残す */
+  function minePopRequestClose() {
+    if (!MP.open || MP.ask) return;
+    if (minePopDirty()) { minePopAsk(MINE_POP_CONFIRM, '消して閉じる', () => minePopClose()); return; }
+    minePopClose();
+  }
+  /* 閉じる（確かめない）。restore＝開いたボタンへフォーカスを戻す（箇所を移るときは戻さない） */
+  function minePopClose({ restore = true } = {}) {
+    if (!MP.open) return;
+    minePopAskHide(false);
+    MP.open = false;
+    mineReview = null;
+    mineGoto = null;
+    MP.label = null;
+    MP.body.innerHTML = '';
+    MP.el.hidden = true;
+    MP.inert.forEach((x) => { x.inert = false; });
+    MP.inert = [];
+    document.documentElement.classList.remove('cmp-mpop-on');
+    if (restore) minePopRestoreFocus();
+  }
+  /* 開いたボタンへ戻す。保存で面を描き直して元のボタンが無くなっていたら、同じ面（無ければ最初）の「入れる／直す」へ */
+  function minePopRestoreFocus() {
+    let b = MP.back && MP.back.isConnected && MP.back.offsetParent !== null ? MP.back : null;
+    if (!b) {
+      const pane = MP.backKey ? main.querySelector(`.cmp-pane[data-unit="${CSS.escape(MP.backKey)}"]`) : null;
+      b = (pane && pane.querySelector('[data-mine="pop"]')) || main.querySelector('[data-mine="pop"]');
+    }
+    MP.back = null;
+    if (b) b.focus({ preventScroll: true });
+  }
+  function mineRefPlain() {
+    const bk = bookList().find((x) => x.key === S.ref.book);
+    return `${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from === S.ref.to ? S.ref.from : `${S.ref.from}–${S.ref.to}`}`;
+  }
+  /* 保存したとき、研究画面の表示（旧約の「自分の訳文」・「1節ずつ比較して読む」の面、新約の本文の面）を、その場で描き直す。
+     ページは読み込み直さない。本文の位置は描き直す前に控えて当て直す（#664 の作法） */
+  /* 「自分の訳文」の操作（data-mine）。研究画面の面からは「入れる／直す」（pop）だけ、それ以外はポップアップの中から来る */
+  const MINE_POP_SWITCH = '貼りかけの内容はまだ保存していません。別の訳の貼り付けに替えると消えます。';
+  function mineAction(mb, body) {
+    const act = mb.dataset.mine;
+    const label = mb.dataset.label;
+    if (act === 'pop' || act === 'mgr') { openMineMgr(mb); return; }
+    if (act === 'cancel') { minePopRequestClose(); return; }
+    if (act === 'edit' || act === 'new') {
+      const go = () => {
+        MP.label = act === 'new' ? '' : (label == null ? null : label);
+        renderMinePop('');
+        const ta = MP.body && MP.body.querySelector('.cmp-mine-in');
+        if (ta) ta.focus();
+      };
+      if (minePopDirty()) minePopAsk(MINE_POP_SWITCH, '消して替える', go); else go();
+      return;
+    }
+    if (act === 'import') mineImport(body);
+    else if (act === 'review') mineImport(body, { review: true });
+    else if (act.startsWith('rv-')) mineReviewOp(act, Number(mb.dataset.i), body);
+    else if (act === 'goto' && mb.dataset.ref) { const r = CD.parseRef(mb.dataset.ref, bookList()); mineGoto = null; minePopClose({ restore: false }); if (r) navigate(r); }
+    else if (act === 'delete' && label != null && window.confirm('「' + label + '」のこの箇所（' + S.ref.book + ' ' + S.ref.ch + ':' + S.ref.from + '–' + S.ref.to + '）の貼った本文を、この端末から削除します。')) mineDelete(label);
+    else if (act === 'up' || act === 'unset' || act === 'addset' || act === 'plan') mineSetOp(act, label, body);
+    else if (act === 'ext') extReceive();
+    else if ((act === 'ext-over' || act === 'ext-rename') && minePending) extApply(minePending.key, minePending.payload, act === 'ext-over' ? 'overwrite' : 'rename');
+    else if (act === 'ext-cancel') { minePending = null; rerenderMine('受け取りをやめました（何も変えていません）。'); }
+  }
+  let mineLaneQueued = false;
+  function mineLaneRefresh() {
+    if (mineLaneQueued) return;
+    mineLaneQueued = true;
+    queueMicrotask(() => {
+      mineLaneQueued = false;
+      if (!S.ref) return;
+      S.anchors = { gen: S.gen, map: captureAnchors() };
+      const want = (u) => u === 'mine' || u === 'otcmp' || TEXT_UNITS.includes(u);
+      document.querySelectorAll('.cmp-pane').forEach((pane) => {
+        if (want(pane.dataset.unit)) renderUnit(pane.dataset.unit, $('.cmp-body', pane), S.gen);
+      });
+      refreshSettings();
+    });
   }
 
   /* ───────── 拡張機能との橋渡し（#565。同じ端末の拡張機能 v2 から、この章の保存分と観察メモを受け取る） ─────────
@@ -2323,10 +2564,15 @@
       if (!COLL.draft.locked && t.value) { COLL.draft.locked = true; COLL.draft.from = tg.from; COLL.draft.to = tg.to; collSyncTarget(); }
       return;
     }
+    mineInput(t);
+  });
+  /* 入力のポップアップ（#708）の中の入力：確認画面の下書き・訳名欄・貼り付け欄 */
+  function mineInput(t) {
     if (mineReviewInput(t)) return;
     if (t.matches('.cmp-mine-label')) { t.dataset.auto = 'off'; mineEdSummary(t.closest('.cmp-mine-ed')); return; }
     if (!t.matches('.cmp-mine-in')) return;
     const ed = t.closest('.cmp-mine-ed');
+    if (!ed) return;
     const li = ed && ed.querySelector('.cmp-mine-label');
     if (li && li.dataset.auto !== 'off') {
       const det = mineDetectLabel(t.value);
@@ -2338,7 +2584,7 @@
       }
     }
     mineEdSummary(ed);   /* #697：読み取り結果の要約と主ボタンの名前 */
-  });
+  }
   /* 本文の違い（#545。#666 で面の単位から、本文の下の注釈へ）：範囲内の違いを、データにある読みと本人の一言だけで出す。
      印なし（no_effect）は違いの提示のみ（評価ラベルを付けない）。違いのある節だけを節番号つきで出し、折りたためる（既定は開く。
      この画面を開いている間は、閉じた・開いたを覚えておく）。違いが無い範囲では1行で示す。データが読めないときは何も出さない（静寂） */
@@ -3107,7 +3353,7 @@
       return;
     }
     /* #661：自分の訳文は既存の自分の訳文レーン（この端末の localStorage だけ）で貼る。アカウントへは何も送らない */
-    if (act === 'mine') { openMineMgr(); return; }
+    if (act === 'mine') { openMineMgr(btn); return; }
     if (!A1 || !collReady()) return;
     if (act === 'edit') { COLL.editing = btn.dataset.id; collRefresh(); return; }
     if (act === 'edit-cancel') { COLL.editing = null; collRefresh(); return; }
@@ -3526,7 +3772,8 @@
         mb.setAttribute('aria-expanded', String(!menu.hidden));
         return;
       }
-      if (e.target.closest('.cmp-tmenu [data-act="mine-mgr"]')) openMineMgr();
+      const mm = e.target.closest('.cmp-tmenu [data-act="mine-mgr"]');
+      if (mm) openMineMgr(mm);
       return;
     }
     const lk = e.target.closest('[data-link]');
@@ -3537,27 +3784,7 @@
     if (cb) { e.stopPropagation(); collAction(cb); return; }
     if (e.target.closest('.cmp-coll-form, .cmp-coll-ed, .cmp-coll-copyfb')) { e.stopPropagation(); return; }
     const mb = e.target.closest('[data-mine]');
-    if (mb) {
-      e.stopPropagation();
-      const body = mb.closest('.cmp-body');
-      const act = mb.dataset.mine;
-      const label = mb.dataset.label;
-      if (act === 'mgr') openMineMgr();
-      else if (act === 'mgr-close') closeMineMgr();
-      else if (act === 'import') mineImport(body);
-      else if (act === 'review') mineImport(body, { review: true });
-      else if (act.startsWith('rv-')) mineReviewOp(act, Number(mb.dataset.i), body);
-      else if (act === 'goto' && mb.dataset.ref) { const r = CD.parseRef(mb.dataset.ref, bookList()); mineGoto = null; if (r) navigate(r); }
-      else if (act === 'edit') renderMine(body, { edit: true, label: label == null ? null : label });
-      else if (act === 'new') renderMine(body, { edit: true, label: '' });
-      else if (act === 'cancel') { renderMine(body); applyHighlights(); }
-      else if (act === 'delete' && label != null && window.confirm('「' + label + '」のこの箇所（' + S.ref.book + ' ' + S.ref.ch + ':' + S.ref.from + '–' + S.ref.to + '）の貼った本文を、この端末から削除します。')) mineDelete(label);
-      else if (act === 'up' || act === 'unset' || act === 'addset' || act === 'plan') mineSetOp(act, label, body);
-      else if (act === 'ext') extReceive();
-      else if ((act === 'ext-over' || act === 'ext-rename') && minePending) extApply(minePending.key, minePending.payload, act === 'ext-over' ? 'overwrite' : 'rename');
-      else if (act === 'ext-cancel') { minePending = null; rerenderMine('受け取りをやめました（何も変えていません）。'); }
-      return;
-    }
+    if (mb) { e.stopPropagation(); mineAction(mb, mb.closest('.cmp-body')); return; }
     if (e.target.closest('.cmp-mine-ed, .cmp-mine-ctl, .cmp-mine-pend')) { e.stopPropagation(); return; }
     const df = e.target.closest('[data-df]');
     if (df) { e.stopPropagation(); setConfig({ dictFilter: df.dataset.df }, { rerender: 'dict' }); return; }
@@ -3609,15 +3836,6 @@
 
   main.addEventListener('change', (e) => {
     if (e.target.matches('.cmp-coll-f, .cmp-coll-t')) { collRangeInput(e.target); return; }
-    /* #689：「自分の訳としてコピーに入れる」の印（この端末だけに保存。アカウントへは送らない） */
-    if (e.target.matches('.cmp-mine-ownck')) {
-      const label = e.target.dataset.label || '';
-      const on = e.target.checked;
-      if (!label || !ownSet(label, on)) { e.target.checked = !on; rerenderMine('印を保存できませんでした（このブラウザに保存できません）。'); return; }
-      rerenderMine(on ? `「${label}」を自分の訳にしました。記録のコピーに入ります。` : `「${label}」の印を外しました。記録のコピーには入りません。`);
-      collRefresh();
-      return;
-    }
     const pane = e.target.closest('.cmp-pane');
     if (!pane) return;
     if (e.target.matches('.cmp-unit')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
@@ -3632,9 +3850,21 @@
       setConfig({ mats: on }, { rerender: 'text' });
       refreshSettings();   /* 目安文・列並びの可否・取り込んだ訳の行を写し直す（メニューは開いたまま） */
     }
-    else if (e.target.matches('.cmp-mine-start') && mineReview) { const n = Math.floor(Number(e.target.value)); if (n >= 1 && n !== mineReview.start) { mineReview.start = n; rerenderMine(''); } }
-    else if (e.target.matches('.cmp-mine-view')) { mineViewSel = { key: mineChKey(), view: e.target.value }; rerenderMine(''); }
+    else if (e.target.matches('.cmp-mine-view')) { mineViewSel = { key: mineChKey(), view: e.target.value }; mineLaneRefresh(); }
   });
+  /* 入力のポップアップ（#708）の中の変更：「自分の訳としてコピーに入れる」の印・確認画面の開始節 */
+  function mineChange(t) {
+    /* #689：「自分の訳としてコピーに入れる」の印（この端末だけに保存。アカウントへは送らない） */
+    if (t.matches('.cmp-mine-ownck')) {
+      const label = t.dataset.label || '';
+      const on = t.checked;
+      if (!label || !ownSet(label, on)) { t.checked = !on; rerenderMine('印を保存できませんでした（このブラウザに保存できません）。'); return; }
+      rerenderMine(on ? `「${label}」を自分の訳にしました。記録のコピーに入ります。` : `「${label}」の印を外しました。記録のコピーには入りません。`);
+      collRefresh();
+      return;
+    }
+    if (t.matches('.cmp-mine-start') && mineReview) { const n = Math.floor(Number(t.value)); if (n >= 1 && n !== mineReview.start) { mineReview.start = n; rerenderMine(''); } }
+  }
 
   /* 面の表示単位を替える。同じ単位を2面に置かない（別の面で選んだら入れ替わる） */
   /* #666：本文の面のタブを替えるときは、その面の本文の位置（と選択中の節）を、新しいタブの面へ引き継ぐ（#664 の位置の控えは単位ごとなので、
@@ -3683,22 +3913,20 @@
     const pane = main.querySelector(`.cmp-pane[data-idx="${inspIdx()}"]`);
     if (pane) pane.scrollIntoView({ block: 'nearest' });
   }
-  /* 取り込んだ訳の管理を本文の面の中で開く／閉じる（#603）。本文の面が出ていなければ、先頭の面を本文にする */
-  /* #666：取り込みの管理を出す本文の面（タブがどちらでも、先頭の本文の面に出す） */
-  const mgrUnit = () => visibleUnits().find((u) => TEXT_UNITS.includes(u)) || null;
-  function openMineMgr() {
-    S.mineMgr = true;
+  /* 取り込んだ訳の管理を開く。#708：本文の面の中ではなく、入力のポップアップ（PC は中央、スマホは全画面シート）で開く。
+     本文の面・箇所・選択・スクロール位置はそのまま。trigger＝閉じたときにフォーカスを戻す要素（メニューの中のボタンなら、そのメニューの開閉ボタン） */
+  function openMineMgr(trigger) {
     const hint = $('#cmp-hint');
     if (hint && !hint.hidden && hint.dataset.kind === 'mine') { hint.hidden = true; try { localStorage.setItem(HINT_DONE_KEY, '1'); } catch (_) { /* 静寂 */ } }   /* 取り込みへの案内は役目を終える（#647：再表示しない） */
+    let back = trigger || document.activeElement;
+    const menu = back && back.closest && back.closest('.cmp-tmenu');
+    if (menu) back = menu.parentElement.querySelector('.cmp-tmenu-b') || back;
+    const sp = $('#cmp-settings');
+    if (sp && !sp.hidden && back && sp.contains(back)) back = bar.querySelector('[data-act="settings"]') || back;
     closeTextMenus();
-    const p = $('#cmp-settings');
-    if (p && !p.hidden) { p.hidden = true; const b = bar.querySelector('[data-act="settings"]'); if (b) b.setAttribute('aria-expanded', 'false'); }
-    if (mgrUnit()) rerenderUnits('text');
-    else setPaneUnit(0, 'text');
-  }
-  function closeMineMgr() {
-    S.mineMgr = false;
-    rerenderUnits('text');
+    if (sp && !sp.hidden) { sp.hidden = true; const b = bar.querySelector('[data-act="settings"]'); if (b) b.setAttribute('aria-expanded', 'false'); }
+    if (back && back.closest && back.closest('#cmp-hint')) back = null;   /* 案内は閉じたので、戻す先は「入れる／直す」のボタン（minePopRestoreFocus） */
+    openMinePop(back);
   }
   /* 面を閉じる（非表示）：残りの単位の順を保って、面の少ない配置へ */
   /* #615：インスペクタを閉じると本文だけの1面（先頭の本文面）。本文面を閉じたときは、残りの面数の配置へ（インスペクタは右側に残る） */
@@ -3723,7 +3951,7 @@
      末尾の「自分の訳文を取り込む・管理する…」は選択ではなく、取り込みの管理を開く（選択は元に戻す） */
   function setRead(sel) {
     const v = sel.value;
-    if (v === READ_MGR) { sel.value = readNow(); openMineMgr(); return; }
+    if (v === READ_MGR) { sel.value = readNow(); openMineMgr(sel); return; }
     if (!validRead(v) || v === cfg.read) return;
     setConfig({ read: v }, { rerender: 'all' });
   }
@@ -4142,7 +4370,6 @@
     if (S.otLane === nextLane && (!nextRead || otReadNow() === nextRead)) return;
     S.otLane = nextLane;
     if (nextRead) otReadSave(nextRead);
-    S.mineMgr = false;
     renderLayout();
   }
   /* ───────── #705：旧約の「○○を読む」で読むものの選択 ─────────
@@ -4178,7 +4405,6 @@
     if (v.startsWith('mine:')) mineViewSel = { key: mineChKey(), view: v.slice(5) };   /* 取り込んだ訳の面で、その訳を出す */
     otReadSave(v);
     S.otLane = 'read';
-    S.mineMgr = false;
     renderLayout();
   }
 
@@ -4218,7 +4444,7 @@
         <p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>
         ${n.all.map((l) => box('mine:' + l, l, n.labels.includes(l))).join('')}
         ${n.all.length ? '' : '<p class="cmp-note">この章に取り込んだ訳はまだありません。</p>'}
-        <p class="cmp-mat-act"><button type="button" class="cmp-btn" data-otlane="mine">自分の訳文を取り込む・管理する</button></p>
+        <p class="cmp-mat-act"><button type="button" class="cmp-btn" data-act="mine-mgr">自分の訳文を取り込む・管理する</button></p>
       </fieldset>`;
   }
   function otLanesFromMenu(input) {
@@ -4259,7 +4485,7 @@
         h += failHtml(`ヘブライ語本文を読み込めませんでした${why ? `（${why}）` : ''}。時間をおいて開き直してください。ほかの行はそのまま使えます。`);
       }
     }
-    if (!n.all.length) h += '<p class="cmp-note cmp-otcmp-none">この章に取り込んだ訳はまだありません。「自分の訳文」で貼ると、ここに節ごとに並びます。 <button type="button" class="cmp-btn" data-otlane="mine">自分の訳文を取り込む</button></p>';
+    if (!n.all.length) h += '<p class="cmp-note cmp-otcmp-none">この章に取り込んだ訳はまだありません。『入れる／直す』から貼ると、ここに節ごとに並びます。 ' + MINE_POP_BTN + '</p>';
     for (const v of S.verses) {
       h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
       if (n.heb) {
@@ -4345,6 +4571,7 @@
      章またぎを解いて、開いた1章の範囲を箇所とする。opts.strict：URL から開くとき。節が章に無ければ、丸めずに「見つからない」案内にする */
   async function navigate(r, opts) {
     const o = opts || {};
+    if (MP.open) minePopClose({ restore: false });   /* #708：箇所を移るときは入力のポップアップを閉じる（その箇所の入力なので） */
     if (!o.keepSpan) S.span = null;
     if (!o.keepSpan) S.linkBack = o.linkBack || null;   /* #685：並行箇所・相互参照から開いたときだけ、元の箇所を持つ */
     if (!o.keepSpan) { S.searchBack = o.searchBack || null; S.searchHit = o.searchHit || ''; }   /* #695：検索結果から開いたときだけ（他の操作で移ると消える） */

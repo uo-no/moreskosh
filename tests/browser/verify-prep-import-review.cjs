@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
  * verify-prep-import-review.cjs — FishGate 取り込み確認の整理（キュー #697）のブラウザ検証（作業台の「自分の訳文」の取り込み）
+ * #708 以降、入力は「入れる／直す」で開く入力のポップアップの中で行う（研究画面の面は表示だけ）。
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
  *   A. 旧約のアプリコピー：申命記6:1–25 の新改訳アプリ型コピーを貼ると、訳名欄に「新改訳2017」、要約に箇所と節数、取り込まない行2行。
@@ -29,7 +30,9 @@ const SHOTS = process.env.SHOTS || '';
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
-const MINE = '.cmp-pane[data-view="mine"]';
+/* #708：入力（貼り付け・確認・修正）は入力のポップアップの中。研究画面の面（LANE）は表示だけ */
+const MINE = '#cmp-mpop';
+const LANE = '.cmp-pane[data-view="mine"]';
 const MARK = '試し文';
 const vt = (v) => `試し文の${v}節。`;
 const DEU_OK = '"' + Array.from({ length: 25 }, (_, i) => vt(i + 1)).join('\n') + '"\n申命記 6章1～25節\n聖書 新改訳2017©2017新日本聖書刊行会';
@@ -67,6 +70,7 @@ const DEU_BROKEN = '"' + BROKEN.join('\n') + '"\n申命記 6章1～25節\n聖書
   async function openPaste(pg, ref) {
     await pg.goto(`${base}${placeUrl(ref)}`);
     await settle(pg);
+    await pg.click(`${LANE} [data-mine="pop"]`);
     await pg.waitForSelector(`${MINE} textarea.cmp-mine-in`, { timeout: 10000 });
   }
   const store = (pg) => pg.evaluate(() => JSON.parse(localStorage.getItem('compare_texts_v2') || '{}'));
@@ -123,11 +127,11 @@ const DEU_BROKEN = '"' + BROKEN.join('\n') + '"\n申命記 6章1～25節\n聖書
   const st = await store(page);
   const e = st['DEU.6'] && st['DEU.6'].entries.find((x) => x.label === '新改訳2017');
   check('A 保存：申命記6章に「新改訳2017」として25節（権利の一文は保存しない）', e && Object.keys(e.verses).length === 25 && e.verses['1'] === vt(1) && e.verses['25'] === vt(25) && !JSON.stringify(st).includes('刊行会'), e ? Object.keys(e.verses).length : 'none');
-  const lane = await page.$$eval(`${MINE} .cmp-mine-t`, (xs) => xs.map((x) => [x.dataset.v, x.textContent]));
+  const lane = await page.$$eval(`${LANE} .cmp-mine-t`, (xs) => xs.map((x) => [x.dataset.v, x.textContent]));
   check('A 保存後：25節がその訳として並ぶ', lane.length === 25 && lane[5][0] === '6' && lane[5][1] === vt(6), JSON.stringify(lane.slice(0, 2)));
 
   /* B：ESV アプリ型の旧約 */
-  await page.click(`${MINE} .cmp-mine-h [data-mine="new"]`);
+  /* 保存の後もポップアップは開いたまま、続けて別の訳を貼れる（貼り付け欄は空） */
   await page.fill(`${MINE} textarea.cmp-mine-in`, 'Deuteronomy 6:4-6\nThe Greatest Commandment\n[4] Verse four 試し文. [5] Verse five 試し文.\n[6] Verse six 試し文.\nESV');
   const pb = await page.evaluate((M) => ({ label: document.querySelector(`${M} .cmp-mine-label`).value, sum: document.querySelector(`${M} .cmp-mine-sum`).textContent }), MINE);
   check('B ESV アプリ型の旧約：訳名 ESV・箇所 申命記6:4–6・3節', pb.label === 'ESV' && pb.sum === 'ESV・申命記6:4–6・3節として読み取りました。取り込まない行3行。', JSON.stringify(pb));
