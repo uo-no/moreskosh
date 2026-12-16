@@ -277,6 +277,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [red-edition-deu-display.md](red-edition-deu-display.md)（赤版・申命記の基盤表示（段階2、本人のアカウント限定）、#693。本人の判定の別表・非公開バケットでの配信・節番号の表示・本人の作業の順序）
 - [fishgate-copy.md](fishgate-copy.md)（FishGate Phase A・A5：記録の書式つきコピー・Markdown コピー、#686。中身の並び・失敗時・判断事項（出典のページ番号・自分の訳文の範囲）・未確認の実機確認）
 - [fishgate-import-review.md](fishgate-import-review.md)（FishGate 取り込み確認の整理、#697。旧約のアプリコピー（経路A・B）の判定、貼り付け画面の要約と主ボタン1つ、確認画面の要約・1節ずつ・一覧と「直す」・判断事項（次とつなぐの意味））
+- [fishgate-mine-popup.md](fishgate-mine-popup.md)（FishGate 自分の訳文の入力をポップアップへ、#708。変更前のレーンの入力要素の調査・研究画面は表示と「入れる／直す」だけ・ポップアップの開閉とフォーカス・未保存の確認・新しい文言と i18n の扱い）
 - [fishgate-highlights.md](fishgate-highlights.md)（FishGate Phase A・A2：ハイライト連動、#692。端末の線の実測と表への対応・取り込みの規則・記録タブの出し方・保存先の説明の場所の一覧・ダッシュボードの数え方・DB の本人作業の順序）
 - [fishgate-greekn.md](fishgate-greekn.md)（FishGate Phase A・A3：Greekn 連動、#695。Greekn・ワークスペースの URL と状態の実測・URL の約束（戻りの2段）・記録の形（kind search と語カード）・未ログインの案内・DB の本人作業の順序）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）

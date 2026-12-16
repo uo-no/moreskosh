@@ -324,6 +324,30 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-mine-rv[data-mode="list"] > .cmp-mine-act:not(.cmp-mine-rv-bar) { margin-top: var(--space-sm); }
 .cmp-mine-pend { margin: var(--space-xs) 0 var(--space-sm); padding: var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius-s); font-size: var(--text-caption); color: var(--text-main); }
 .cmp-mine-pend p { margin: 0 0 var(--space-xs); line-height: 1.7; }
+/* #708：自分の訳文の入力のポップアップ。PC は中央（背景は薄暗く、研究画面はそのまま残る）、スマホは全画面シート。
+   中身（貼り付け画面・確認画面）は #697 の形のまま。主な操作の帯は、スクロール位置・キーボードの表示によらず見える（下に固定） */
+.cmp-mine-h .cmp-mine-act .cmp-mine-popb { font-size: var(--text-caption); }
+.cmp-mine-empty .cmp-mine-guide { flex: 1 1 16em; }
+.cmp-mpop { position: fixed; inset: 0; z-index: 60; }
+.cmp-mpop[hidden] { display: none; }
+.cmp-mpop-bg { position: absolute; inset: 0; background: color-mix(in srgb, var(--text-main) 38%, transparent); }
+.cmp-mpop-dlg { position: absolute; left: 50%; top: 6vh; transform: translateX(-50%); width: min(720px, calc(100vw - 2 * var(--space-lg))); max-height: 88vh; display: flex; flex-direction: column; background: var(--bg); color: var(--text-main); border-radius: var(--radius-m); box-shadow: var(--shadow-card); overflow: hidden; }
+.cmp-mpop-dlg:focus { outline: none; }
+.cmp-mpop-head { display: flex; align-items: baseline; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border-bottom: 1px solid var(--border); }
+.cmp-mpop-t { margin: 0; font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.cmp-mpop-ref { font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-mpop-x { font-size: var(--text-body-lg); padding: var(--space-xs) var(--space-sm); }
+.cmp-mpop-x:focus-visible, .cmp-mpop button:focus-visible, .cmp-mpop summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cmp-mpop-cf { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); padding: var(--space-sm) var(--space-md); border-bottom: 1px solid var(--border); background: var(--bg-inset); font-size: var(--text-caption); }
+.cmp-mpop-cf[hidden] { display: none; }
+.cmp-mpop-cf-t { margin: 0; flex: 1 1 16em; line-height: 1.7; color: var(--text-main); }
+.cmp-mpop-b[inert] { opacity: 0.55; }
+.cmp-mpop-b { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--space-md); }
+.cmp-mpop-b:has(.cmp-mine-rv-bar) { padding-bottom: 0; }
+.cmp-mpop .cmp-mine-edbar, .cmp-mpop .cmp-mine-rv-main, .cmp-mpop .cmp-mine-step-nav { position: sticky; bottom: calc(-1 * var(--space-md)); z-index: 1; flex-wrap: wrap; padding: var(--space-sm) 0; background: var(--bg); }
+.cmp-mpop.is-mobile .cmp-mpop-dlg { left: 0; top: 0; transform: none; width: 100%; height: 100%; max-height: none; border-radius: 0; box-shadow: none; }
+.cmp-mpop.is-mobile .cmp-mpop-b { padding: var(--space-sm) var(--space-md) var(--space-md); }
+.cmp-mpop.is-mobile .cmp-mine-act button { min-height: 36px; }
 .cmp-na28 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
 .cmp-na28-i { border: 1px solid var(--border, currentColor); border-radius: var(--radius-s); padding: var(--space-sm); }
 .cmp-na28-i.is-marked { border-left: 3px solid var(--accent-dark); }

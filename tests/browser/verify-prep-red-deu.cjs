@@ -303,7 +303,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     await page.selectOption('.cmp-otread-sel', 'mine');
     await settle(page);
     const mb = await page.$eval('.cmp-pane .cmp-body', (b) => b.textContent);
-    check('E 取得に失敗しても、自分の訳文のタブは使える', /申命記 6:1–25 の訳文を貼ってください/.test(mb), mb.slice(0, 40));
+    check('E 取得に失敗しても、自分の訳文のタブは使える（#708：表示の面に「入れる／直す」）', /申命記 6:1–25：『入れる／直す』から貼ると、ここに節ごとに並びます。/.test(mb) && !!(await page.$('.cmp-pane [data-mine="pop"]')), mb.slice(0, 40));
     await ctx.close();
   }
 
@@ -451,7 +451,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('H4 タブ「ヘブライ語を読む」（章をまとめて読む）は従来どおり使える', sameText(page, rd, expected(6, 1, 25)) && !(await page.$('.cmp-heb-row')));
     await page.selectOption('.cmp-otread-sel', 'mine');
     await settle(page);
-    check('H4 プルダウン「自分の訳文」は従来の取り込み・管理の面', !!(await page.$('.cmp-pane[data-unit="mine"] .cmp-mine-set')) && !(await page.$('.red-w')));
+    check('H4 プルダウン「自分の訳文」は自分の訳文の面（#708：表示と「入れる／直す」。取り込み・管理は入力のポップアップ）', !!(await page.$('.cmp-pane[data-unit="mine"] [data-mine="pop"]')) && !(await page.$('.cmp-pane[data-unit="mine"] .cmp-mine-set, .cmp-pane[data-unit="mine"] textarea')) && !(await page.$('.red-w')));
     check('H ページのエラーが無い（6章）', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }
@@ -483,9 +483,9 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const got = await cmpShown(page);
     const none = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-body', (b) => (b.querySelector('.cmp-otcmp-none') || {}).textContent || '');
     check('H6 取り込んだ訳が無い章：ヘブライ語だけが節ごとに並び（札なし）、取り込みへの1行が出る', got.length === 5 && hebMatches(got, 5) && got.every((g) => !g.rows.length && !g.tags.length) && /取り込んだ訳はまだありません/.test(none), none);
-    await page.click('.cmp-otcmp-none [data-otlane="mine"]');
-    await settle(page);
-    check('H6 その1行のボタンで「自分の訳文を読む」のタブ（取り込みの画面）に移る', (await tabs(page))[0].on && (await tabs(page))[0].text === '自分の訳文を読む' && /申命記 5:1–5 の訳文を貼ってください/.test(await page.$eval('.cmp-pane .cmp-body', (b) => b.textContent)));
+    await page.click('.cmp-otcmp-none [data-mine="pop"]');
+    await page.waitForTimeout(200);
+    check('H6 （#708）その1行の「入れる／直す」で入力のポップアップが開き、その箇所の訳文を貼れる（比較の面はそのまま）', (await tabs(page))[1].on && /申命記 5:1–5 の訳文を貼ってください/.test(await page.$eval('#cmp-mpop:not([hidden]) .cmp-mpop-b', (b) => b.textContent)));
     await ctx.close();
   }
   {

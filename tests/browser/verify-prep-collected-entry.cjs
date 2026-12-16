@@ -10,7 +10,7 @@
  *   T2. 箇所バーの「集めたもの（件数）」は、右の面のタブと同じ場所・同じ状態に着く。件数はタブとバーで同じ
  *   T3. 「加える」に「自分のメモ」「自分の訳文」の2つの入口。保存の前（入口の直下）に凍結文言（#692 から3行）がそのまま読める。
  *       メモの欄のプレースホルダ・説明に「訳」を含めない（保存先の取り違えを招かない）
- *   T4. 「自分の訳文」の入口は既存の自分の訳文レーン（この端末の localStorage compare_texts_v2）へつなぐだけ：
+ *   T4. 「自分の訳文」の入口は既存の自分の訳文（この端末の localStorage compare_texts_v2。#708 から入力のポップアップ）へつなぐだけ：
  *       そこで訳文を取り込んでも collected_items への書き込みは1件も増えず、送った要求に訳文の文字列が無い。
  *       コード上も、集めたものへ訳文（kind＝translation）を書く経路が無い（静的検査）
  *   T5. 既存のメモ・語カード・自分の訳文（以前の保存。kind＝translation）・端末の自分の訳文がそのまま表示される
@@ -193,11 +193,10 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     /* T4：自分の訳文レーンで取り込む → 端末だけに入り、アカウントへは何も送らない */
     const w0 = collWrites(db).length;
     await page.click(`${lane} [data-coll="mine"]`); await settle(page);
-    const mineOpen = await page.evaluate(() => { const p = document.querySelector('.cmp-pane[data-idx="0"]'); return { view: p.dataset.view || null, text: p.textContent.includes('端末の訳文OLD661') }; });
-    check('T4 「自分の訳文の画面を開く」で本文の面に既存の自分の訳文レーン（端末保存）が開く・端末の訳文がそのまま出る', mineOpen.view === 'mine' && mineOpen.text, JSON.stringify(mineOpen));
+    const mineOpen = await page.evaluate(() => { const p = document.querySelector('.cmp-pane[data-idx="0"]'); const pop = document.querySelector('#cmp-mpop:not([hidden])'); return { view: p.dataset.view || null, pop: !!pop, set: pop ? [...pop.querySelectorAll('.cmp-mine-set li')].map((li) => li.dataset.label + ':' + li.querySelector('.cmp-mine-st').textContent) : [] }; });
+    check('T4 （#708）「自分の訳文の画面を開く」で既存の自分の訳文（端末保存）の入力のポップアップが開き、端末の訳文がそのまま数えられる（本文の面はそのまま）', mineOpen.view === null && mineOpen.pop && JSON.stringify(mineOpen.set) === '["貼った訳:取り込み済み（1節）"]', JSON.stringify(mineOpen));
     await shot(page, 'pc-mine-lane');
-    const P0 = '.cmp-pane[data-idx="0"] .cmp-body';
-    await page.click(`${P0} [data-mine="new"]`);
+    const P0 = '#cmp-mpop';
     await page.fill(`${P0} .cmp-mine-label`, '入口から661');
     await page.fill(`${P0} .cmp-mine-ed .cmp-mine-in`, `3 ${MINE_NEW}`);
     await page.click(`${P0} [data-mine="import"]`);
@@ -239,8 +238,8 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     await page.$eval('.cmp-coll-form', (f) => f.scrollIntoView({ block: 'center' }));
     await shot(page, 'sp-add-translation');
     await page.click('[data-coll="mine"]'); await settle(page);
-    const m = await page.evaluate(() => { const p = document.querySelector('.cmp-pane'); return { units: window.__compare.visibleUnits().join(), view: p.dataset.view || null, old: p.textContent.includes('端末の訳文OLD661'), nav: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav }; });
-    check('T6 スマホ：「自分の訳文の画面を開く」で本文の面に自分の訳文レーンが開く（下部ナビは「本文」）', m.units === 'text' && m.view === 'mine' && m.old && m.nav === 'text', JSON.stringify(m));
+    const m = await page.evaluate(() => { const pop = document.querySelector('#cmp-mpop:not([hidden])'); const r = pop && pop.querySelector('.cmp-mpop-dlg').getBoundingClientRect(); return { pop: !!pop, full: !!r && r.width >= window.innerWidth - 1 && r.height >= window.innerHeight - 1, old: !!pop && pop.textContent.includes('貼った訳'), units: window.__compare.visibleUnits().join() }; });
+    check('T6 （#708）スマホ：「自分の訳文の画面を開く」で入力のポップアップが全画面シートで開き、端末の訳文（貼った訳）の管理に届く。下の面は変えない', m.pop && m.full && m.old && m.units === 'collected', JSON.stringify(m));
     await shot(page, 'sp-mine-lane');
     check('T6 スマホ：集めたもの（アカウント）への書き込みなし・ページのエラー・CSP の拒否なし', collWrites(db).length === 0 && page.errors.length === 0 && page.csp.length === 0, page.errors.concat(page.csp).join(' / '));
     await ctx.close();

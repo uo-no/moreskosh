@@ -302,11 +302,11 @@ async function openCollected(page) {
     page.on('request', onReq);
     await page.check('.cmp-mine-ownck[data-label="私訳"]');
     await page.waitForTimeout(400);
-    const msg = await page.textContent('.cmp-pane[data-view="mine"] .cmp-mine-msg').catch(() => '');
+    const msg = await page.textContent('#cmp-mpop .cmp-mine-msg').catch(() => '');   /* #708：管理は入力のポップアップの中 */
     const stored = await page.evaluate(() => localStorage.getItem('compare_own_labels_v1'));
     check('M 印を付けると一言が出て、compare_own_labels_v1 にだけ保存される', msg.trim() === '「私訳」を自分の訳にしました。記録のコピーに入ります。' && stored === '["私訳"]', `${msg} / ${stored}`);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'pc-own-mark.png') });
-    await page.click('[data-mine="mgr-close"]').catch(() => {});
+    await page.click('#cmp-mpop [data-mpop="close"]').catch(() => {});
     await settle(page);
     if (!(await page.$(`${PANE} .cmp-coll-copy`))) await openCollected(page);
     const m1 = await copyMd(page);
@@ -336,8 +336,8 @@ async function openCollected(page) {
     await page.waitForFunction(() => document.querySelector('.cmp-mine-ownck'), null, { timeout: 10000 }).catch(() => {});
     await page.uncheck('.cmp-mine-ownck[data-label="私訳"]');
     await page.waitForTimeout(300);
-    const msg2 = await page.textContent('.cmp-pane[data-view="mine"] .cmp-mine-msg').catch(() => '');
-    await page.click('[data-mine="mgr-close"]').catch(() => {});
+    const msg2 = await page.textContent('#cmp-mpop .cmp-mine-msg').catch(() => '');
+    await page.click('#cmp-mpop [data-mpop="close"]').catch(() => {});
     await settle(page);
     if (!(await page.$(PANE))) await openCollected(page);
     await page.waitForTimeout(300);
