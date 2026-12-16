@@ -60,3 +60,22 @@
 # オフライン化の土台（キュー #553）：ルートの Service Worker は毎回再検証させ、版を上げた sw.js がすぐ届くようにする。
 /sw.js
   Cache-Control: no-cache
+
+# 静的 JS・CSS は毎回サーバーへ確認させる（キュー #704）。HTML は既に毎回確認だが、JS・CSS は Cloudflare Pages 既定の
+# max-age=14400（4時間）が効き、デプロイ直後に新しい HTML と古い JS・CSS が組み合わさっていた。ETag 再検証なので変更が無ければ 304 で軽い。
+# 対象は JS・CSS を配信するパスのみ。データ JSON（/assets/data/*.json）・画像・フォント（woff2）・bible_data は触らない（従来のキャッシュのまま）。
+# /sw.js と /prep/sw.js は上で no-cache 指定済みのため、重ならないようディレクトリ単位で列挙している。
+/app/*
+  Cache-Control: public, max-age=0, must-revalidate
+/core/*
+  Cache-Control: public, max-age=0, must-revalidate
+/css/*
+  Cache-Control: public, max-age=0, must-revalidate
+/assets/js/*
+  Cache-Control: public, max-age=0, must-revalidate
+/assets/vendor/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+/assets/fonts/fonts.css
+  Cache-Control: public, max-age=0, must-revalidate
+/assets/data/*.js
+  Cache-Control: public, max-age=0, must-revalidate
