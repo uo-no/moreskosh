@@ -7,7 +7,9 @@
  * 回答は端末内（localStorage の prep_start_answers_v1）だけに置く。登録前はどこにも送らない。回答時刻は持たない。
  * 回答は、ワークスペースの構成（compare_config_v1）の mats・read・insp へ変換して書く（形は app/compare/compare-page.js の loadConfig が読む形）。
  *   mats の並び：ギリシャ語 → 日本語 → 英語 → その他（スウェーデン語・スペイン語）。read の初期値はギリシャ語、無ければ選んだ訳の先頭。
- *   Q3：語義を確かめる → insp.tab='dict'／使い方の分布まで見る → insp.tab='dist'・insp.dist='author'。
+ *   Q3（#700：「横に何を置くか」。回答は side）：tool（調べるソフトの横）→ 左面「1節ずつ比較して読む」・右面 語義／paper（紙の聖書・注解書の横）→ 左面「○○を読む」・右面 語義（分布は著者別が最初）／
+ *       see（まず見てみたい）→ 左面「○○を読む」・右面 語義。Q3 は最初に開く面だけを決め、Q1 の材料（mats・read）は替えない。
+ *       旧 Q3（look＝dict／dist）の回答が残る端末：完了済みは look のまま完成画面から再開でき、構成は書き換えない。未完了の旧 look は捨てて答え直す。
  * 既に構成が保存された端末では、書き換える前に確認する（変えない選択もできる）。
  * ワークスペース（dashboard）を開く直前に回答キーを削除する（構成は残す）。登録の途中で離れたときは回答キーを残し、完成画面から再開する。
  * 既に使える状態（学生・モニター・契約・トライアル中）のアカウントでは、アンケートを出さず dashboard へ送る。
@@ -26,7 +28,8 @@
   const OTHERS = ['sv', 'es', 'own'];
 
   /* ───────── 回答（端末内だけ） ───────── */
-  function defaults() { return { v: 1, step: 1, langs: ['ja', 'grc'], others: [], imp: null, look: null, done: false, applied: false }; }
+  function defaults() { return { v: 1, step: 1, langs: ['ja', 'grc'], others: [], imp: null, side: null, look: null, done: false, applied: false }; }
+  const SIDES = ['tool', 'paper', 'see'];
   function readAnswers() {
     let o = null;
     try { o = JSON.parse(localStorage.getItem(ANS_KEY) || 'null'); } catch (_) { o = null; }
@@ -36,8 +39,10 @@
     d.langs = Array.isArray(o.langs) ? o.langs.filter((x, i, a) => LANGS.includes(x) && a.indexOf(x) === i) : d.langs;
     d.others = Array.isArray(o.others) ? o.others.filter((x, i, a) => OTHERS.includes(x) && a.indexOf(x) === i) : [];
     d.imp = o.imp === 'yes' || o.imp === 'later' ? o.imp : null;
-    d.look = o.look === 'dict' || o.look === 'dist' ? o.look : null;
-    d.done = o.done === true && d.langs.length > 0 && d.imp !== null && d.look !== null;
+    d.side = SIDES.includes(o.side) ? o.side : null;
+    /* 旧 Q3（look）は、完了済みの回答でだけ持ち越す（完成画面から再開するため）。未完了の旧 look は捨てる */
+    d.look = d.side === null && o.done === true && (o.look === 'dict' || o.look === 'dist') ? o.look : null;
+    d.done = o.done === true && d.langs.length > 0 && d.imp !== null && (d.side !== null || d.look !== null);
     d.applied = o.applied === true;
     return d;
   }
@@ -55,8 +60,12 @@
     if (has('en')) mats.push(TR_OF.en);
     if (oth.includes('sv')) mats.push(TR_OF.sv);
     if (oth.includes('es')) mats.push(TR_OF.es);
-    const insp = a.look === 'dist' ? { tab: 'dist', dist: 'author', distPicked: true } : { tab: 'dict' };
-    return { mats, read: mats.includes('greek') ? 'greek' : (mats[0] || null), insp };
+    /* #700：Q3 は最初に開く面だけを決める（左面の初期タブ left と右面 insp）。材料（mats・read）には触れない。
+       tool＝左面「1節ずつ比較して読む」（text）／それ以外＝「○○を読む」（read）。右面は常に語義（dict）。paper は分布を開いたとき著者別が最初に出る（insp.dist='author'） */
+    const left = a.side === 'tool' ? 'text' : 'read';
+    const insp = a.side === 'paper' ? { tab: 'dict', dist: 'author', distPicked: true }
+      : a.look === 'dist' ? { tab: 'dist', dist: 'author', distPicked: true } : { tab: 'dict' };
+    return { mats, read: mats.includes('greek') ? 'greek' : (mats[0] || null), insp, left };
   }
   function readConfig() {
     let c = null;
@@ -70,6 +79,20 @@
     const c = cur || { layout: '2h', panes: ['text', 'insp'], uiv: 615, rv: 666 };
     if (p.mats.length) { c.mats = p.mats; c.read = p.read; }
     c.insp = p.insp;
+    /* 左面の初期タブ：構成の panes（左の本文面の単位。read／text）と、スマホの本文の初期タブ（m.lane）に持つ。新しい項目は足さない。
+       配置・インスペクタの位置・ほかの面の単位は触らない（もう一方の本文面が left を持っていたら入れ替える） */
+    if (p.left) {
+      const panes = Array.isArray(c.panes) ? c.panes.slice() : ['text', 'insp'];
+      const isText = (x) => x === 'text' || x === 'read';
+      const i = panes.findIndex(isText);
+      if (i >= 0) {
+        const j = panes.findIndex((x, k) => k !== i && x === p.left);
+        if (j >= 0) panes[j] = panes[i];
+        panes[i] = p.left;
+        c.panes = panes;
+      }
+      c.m = Object.assign({}, c.m || {}, { lane: p.left });
+    }
     try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (_) { /* 静寂 */ }
   }
 
@@ -84,6 +107,7 @@
     $('st-nav').hidden = which === 'done';
     $('st-done').hidden = which !== 'done';
     $('st-prog').textContent = which === 'done' ? '完成' : `${which} / 3`;
+    syncBar(which);
     document.title = which === 'done' ? 'FishGate：ワークスペースができました' : `FishGate：はじめの3問（${which} / 3）`;
     if (which !== 'done') {
       $('st-back').hidden = which === 1;
@@ -91,6 +115,17 @@
       renderStep(which);
     }
   }
+  /* #700：進捗バー。質問画面（1〜3）だけに出す。点いている区切りの数＝今の問数。区切りは装飾（読み上げは progressbar 全体で「3問中○問目」） */
+  function syncBar(which) {
+    const bar = $('st-bar');
+    const n = which === 1 || which === 2 || which === 3 ? which : 0;
+    bar.hidden = n === 0;
+    if (!n) return;
+    bar.setAttribute('aria-valuenow', String(n));
+    bar.setAttribute('aria-valuetext', `3問中${n}問目`);
+    bar.querySelectorAll('i').forEach((el, k) => el.classList.toggle('on', k < n));
+  }
+  const IMP_CONFIRM = { yes: '取り込みはワークスペースの中で行います。ここでは選ぶだけなので、このまま進んでください。', later: 'あとからいつでも取り込めます。' };
   function msg(id, text, err) { const el = $(id); el.textContent = text || ''; el.classList.toggle('err', !!err); }
 
   function renderStep(n) {
@@ -100,8 +135,9 @@
       $('st-other').hidden = !ans.langs.includes('other');
     } else if (n === 2) {
       document.querySelectorAll('input[name=imp]').forEach((i) => { i.checked = ans.imp === i.value; });
+      $('st-q2-confirm').textContent = IMP_CONFIRM[ans.imp] || '';
     } else {
-      document.querySelectorAll('input[name=look]').forEach((i) => { i.checked = ans.look === i.value; });
+      document.querySelectorAll('input[name=side]').forEach((i) => { i.checked = ans.side === i.value; });
       $('st-overwrite').hidden = true;
     }
     syncNext();
@@ -111,7 +147,7 @@
     let ok = true, why = '';
     if (n === 1) { ok = ans.langs.length > 0; why = ok ? '' : '使う言語を1つ以上選んでください。'; }
     if (n === 2) { ok = ans.imp !== null; why = ok ? '' : 'どちらかを選んでください。'; }
-    if (n === 3) { ok = ans.look !== null; why = ok ? '' : 'どちらかを選んでください。'; }
+    if (n === 3) { ok = ans.side !== null; why = ok ? '' : 'どちらかを選んでください。'; }
     $('st-next').disabled = !ok;
     msg(`st-q${n}-msg`, why, false);
   }
@@ -128,8 +164,8 @@
     ans.others = [...document.querySelectorAll('input[name=other]:checked')].map((x) => x.value);
     saveAnswers(ans);
   }));
-  document.querySelectorAll('input[name=imp]').forEach((i) => i.addEventListener('change', () => { ans.imp = i.value; saveAnswers(ans); syncNext(); }));
-  document.querySelectorAll('input[name=look]').forEach((i) => i.addEventListener('change', () => { ans.look = i.value; $('st-overwrite').hidden = true; pendingTarget = null; saveAnswers(ans); syncNext(); }));
+  document.querySelectorAll('input[name=imp]').forEach((i) => i.addEventListener('change', () => { ans.imp = i.value; $('st-q2-confirm').textContent = IMP_CONFIRM[ans.imp] || ''; saveAnswers(ans); syncNext(); }));
+  document.querySelectorAll('input[name=side]').forEach((i) => i.addEventListener('change', () => { ans.side = i.value; ans.look = null; $('st-overwrite').hidden = true; pendingTarget = null; saveAnswers(ans); syncNext(); }));
 
   $('st-back').addEventListener('click', () => { if (ans.step > 1) { ans.step -= 1; saveAnswers(ans); show(ans.step); } });
   $('st-next').addEventListener('click', () => {
@@ -153,7 +189,7 @@
     saveAnswers(ans);
     showDone();
   }
-  $('st-redo').addEventListener('click', () => { ans.done = false; ans.step = 1; saveAnswers(ans); show(1); });
+  $('st-redo').addEventListener('click', () => { ans.done = false; ans.look = null; ans.step = 1; saveAnswers(ans); show(1); });
 
   /* ───────── 完成画面 ───────── */
   const MAT_LABEL = { greek: 'ギリシャ語', wo: '語順', da: '文の構造', role: '語の役割' };
@@ -169,7 +205,13 @@
     let mats = cfg && Array.isArray(cfg.mats) ? cfg.mats : planOf(ans).mats;
     let tab = cfg && cfg.insp && cfg.insp.tab ? cfg.insp.tab : planOf(ans).insp.tab;
     const out = mats.map(matLabel).filter(Boolean);
-    if (tab === 'dist') out.push('分布');
+    /* Q3 の回答（side）をこの画面が構成へ書いたときは、回答に対応するチップ（比較／語義／分布）。
+       「変えない」を選んだとき・旧回答（look）は、端末の今の構成の右の面のタブから（従来どおり） */
+    if (ans.side && ans.applied) {
+      if (ans.side === 'tool') out.push('比較', '語義');
+      else if (ans.side === 'paper') out.push('語義', '分布');
+      else out.push('語義');
+    } else if (tab === 'dist') out.push('分布');
     else if (tab === 'dict') out.push('語義');
     return out;
   }

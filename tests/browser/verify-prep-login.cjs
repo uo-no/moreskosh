@@ -170,7 +170,7 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     await page.waitForSelector('#st-q1:not([hidden])', { timeout: 15000 });
     for (let i = 0; i < 3; i++) {
       if (i === 1) await page.check('input[name=imp][value=later]');
-      if (i === 2) await page.check('input[name=look][value=dict]');
+      if (i === 2) await page.check('input[name=side][value=see]');
       await page.click('#st-next');
     }
     await page.waitForSelector('#st-save', { state: 'visible', timeout: 15000 });
