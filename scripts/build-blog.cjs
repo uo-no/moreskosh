@@ -109,6 +109,11 @@ function inline(text) {
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${u}">${t}</a>`);
   return greekSpans(s);
 }
+// 書式なしの表示テキスト（説明文・パンくず・FAQ など）。エスケープしてギリシャ文字の連なりだけを span にする（キュー #675）
+const plain = (text) => greekSpans(esc(text));
+// 表のセルの見た目の字数（** と ` とリンクの記法を除く）。SHORT_CELL 字以下のセルだけの列は折り返さない
+const SHORT_CELL = 8;
+const visibleLength = (cell) => Array.from(cell.replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1').replace(/\*\*|`/g, '').trim()).length;
 const indentOf = (l) => /^ */.exec(l)[0].length;
 const LIST_RE = /^( *)([-*]|\d+\.)\s+(.*)$/;
 function renderList(lines, start) {
@@ -168,7 +173,10 @@ function markdown(src, where) {
       i += 2;
       const rows = [];
       while (i < lines.length && lines[i].trim().startsWith('|')) { rows.push(splitRow(lines[i])); i++; }
-      out.push({ type: 'table', html: `<div class="bl-table"><table><thead><tr>${head.map((c) => `<th scope="col">${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` });
+      // 本文のセルがすべて短い列（「判定」など）は折り返さない（キュー #675。見た目は blog.css の .bl-short）
+      const short = head.map((_, ci) => rows.length > 0 && rows.every((r) => visibleLength(r[ci] || '') <= SHORT_CELL));
+      const td = (c, ci) => `<td${short[ci] ? ' class="bl-short"' : ''}>${inline(c)}</td>`;
+      out.push({ type: 'table', html: `<div class="bl-table"><table><thead><tr>${head.map((c) => `<th scope="col">${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map(td).join('')}</tr>`).join('')}</tbody></table></div>` });
       continue;
     }
     if (LIST_RE.test(line)) { const r = renderList(lines, i); out.push({ type: 'list', html: r.html }); i = r.next; continue; }
@@ -289,13 +297,13 @@ ${cfg.credits.map((c) => `<li>${esc(c)}</li>`).join('\n')}
 }
 const pageTitle = (t) => `${t}｜${cfg.blogLabel}｜Bible Green`;
 function crumbs(list) { // [{name, url}]
-  return `<nav class="bl-crumbs" aria-label="パンくずリスト"><ol>${list.map((c, i) => `<li>${i < list.length - 1 ? `<a href="${c.url}">${esc(c.name)}</a>` : `<span aria-current="page">${esc(c.name)}</span>`}</li>`).join('')}</ol></nav>`;
+  return `<nav class="bl-crumbs" aria-label="パンくずリスト"><ol>${list.map((c, i) => `<li>${i < list.length - 1 ? `<a href="${c.url}">${plain(c.name)}</a>` : `<span aria-current="page">${plain(c.name)}</span>`}</li>`).join('')}</ol></nav>`;
 }
 function breadcrumbLd(list) {
   return { '@type': 'BreadcrumbList', itemListElement: list.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: ORIGIN + c.url })) };
 }
 function articleItem(a) {
-  return `<li><p class="bl-series">${esc(seriesLabel(a))}</p><p class="bl-title"><a href="${a.url}">${inline(a.fm.title)}</a></p><p class="bl-desc">${esc(a.fm.description)}</p></li>`;
+  return `<li><p class="bl-series">${esc(seriesLabel(a))}</p><p class="bl-title"><a href="${a.url}">${inline(a.fm.title)}</a></p><p class="bl-desc">${plain(a.fm.description)}</p></li>`;
 }
 const articleList = (list) => (list.length ? `<ul class="bl-list">${list.map(articleItem).join('')}</ul>` : `<p class="bl-empty">${esc(cfg.emptyText)}</p>`);
 
@@ -360,7 +368,7 @@ function buildCase(a) {
     `</article>`,
     bridgeSection(a),
     relatedSection(a, null),
-    `<section class="bl-faq"><h2>${esc(L.faq)}</h2><dl>${faq.map((x) => `<dt>${esc(x.q)}</dt><dd>${esc(x.a)}</dd>`).join('')}</dl></section>`,
+    `<section class="bl-faq"><h2>${esc(L.faq)}</h2><dl>${faq.map((x) => `<dt>${plain(x.q)}</dt><dd>${plain(x.a)}</dd>`).join('')}</dl></section>`,
   ].filter(Boolean).join('\n');
   const faqLd = { '@type': 'FAQPage', mainEntity: faq.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) };
   return shell({ title: pageTitle(a.fm.title), desc: a.fm.description, canon: a.url, ogType: 'article', jsonld: articleLd(a, list, [faqLd]), body });
@@ -369,8 +377,8 @@ function buildCase(a) {
 /* ───────── 索引 ───────── */
 function buildTop() {
   const seriesBlocks = [
-    `<section class="bl-series-intro"><h2>${esc(cfg.series.category.label)}</h2><p>${esc(cfg.series.category.description)}</p><ul>${cfg.clusters.map((c) => `<li><a href="${BLOG_URL}${c.id}/">${esc(c.label)}</a></li>`).join('')}</ul></section>`,
-    `<section class="bl-series-intro"><h2>${esc(cfg.series.case.label)}</h2><p>${esc(cfg.series.case.description)}</p><ul><li><a href="${BLOG_URL}case/">${esc(cfg.series.case.indexTitle)}</a></li></ul></section>`,
+    `<section class="bl-series-intro"><h2>${esc(cfg.series.category.label)}</h2><p>${plain(cfg.series.category.description)}</p><ul>${cfg.clusters.map((c) => `<li><a href="${BLOG_URL}${c.id}/">${esc(c.label)}</a></li>`).join('')}</ul></section>`,
+    `<section class="bl-series-intro"><h2>${esc(cfg.series.case.label)}</h2><p>${plain(cfg.series.case.description)}</p><ul><li><a href="${BLOG_URL}case/">${esc(cfg.series.case.indexTitle)}</a></li></ul></section>`,
   ];
   const all = [...published].sort(byDateDesc);
   const body = [`<h1>${esc(cfg.blogLabel)}</h1>`, `<section class="bl-index"><h2>${esc(L.seriesIndex)}</h2>${articleList(all)}</section>`, ...seriesBlocks].join('\n');
@@ -380,14 +388,14 @@ function buildTop() {
 function buildCluster(c) {
   const list = clusterArticles(c.id);
   const crumbList = [{ name: 'Bible Green', url: `/${LANG}` }, { name: cfg.blogLabel, url: BLOG_URL }, { name: c.label, url: `${BLOG_URL}${c.id}/` }];
-  const body = [crumbs(crumbList), `<p class="bl-series">${esc(cfg.series.category.label)}</p>`, `<h1>${esc(c.label)}</h1>`, `<p class="bl-lead">${esc(c.description)}</p>`,
+  const body = [crumbs(crumbList), `<p class="bl-series">${esc(cfg.series.category.label)}</p>`, `<h1>${esc(c.label)}</h1>`, `<p class="bl-lead">${plain(c.description)}</p>`,
     list.length ? `<ol class="bl-list">${list.map(articleItem).join('')}</ol>` : `<p class="bl-empty">${esc(cfg.emptyText)}</p>`].join('\n');
   return { html: shell({ title: pageTitle(c.label), desc: c.description, canon: `${BLOG_URL}${c.id}/`, ogType: 'website', body, noindex: !list.length }), count: list.length };
 }
 function buildCaseIndex() {
   const list = caseArticles();
   const crumbList = [{ name: 'Bible Green', url: `/${LANG}` }, { name: cfg.blogLabel, url: BLOG_URL }, { name: cfg.series.case.indexTitle, url: `${BLOG_URL}case/` }];
-  const body = [crumbs(crumbList), `<h1>${esc(cfg.series.case.indexTitle)}</h1>`, `<p class="bl-lead">${esc(cfg.series.case.description)}</p>`, articleList(list)].join('\n');
+  const body = [crumbs(crumbList), `<h1>${esc(cfg.series.case.indexTitle)}</h1>`, `<p class="bl-lead">${plain(cfg.series.case.description)}</p>`, articleList(list)].join('\n');
   return { html: shell({ title: pageTitle(cfg.series.case.indexTitle), desc: cfg.series.case.description, canon: `${BLOG_URL}case/`, ogType: 'website', body, noindex: !list.length }), count: list.length };
 }
 
