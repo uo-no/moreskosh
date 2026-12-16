@@ -44,7 +44,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { signInBrowser, COLLECTED_READ, VIEWED_WRITE, ACCESS_CHECK } = require('./lib/account-session.cjs');
+const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, ACCESS_CHECK } = require('./lib/account-session.cjs');
 const { serve, PUB, ROOT } = require('./lib/pdf-static-server.cjs');
 const { placeUrl } = require('./lib/place-url.cjs');
 
@@ -53,7 +53,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(PUB, rel), 'utf8'));
 
 /* 取得してよい場所（既存の静的データとページの部品だけ）。これ以外への取得は FAIL */
-const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* 箇所 URL（#643）＝ページ自体 */ /^\/prep\/sw\.js$/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/, COLLECTED_READ, VIEWED_WRITE, ACCESS_CHECK];  /* ACCESS_CHECK：/prep を使える条件の確認（#594）。COLLECTED_READ：集めたもの（#589）の読み込み。lib/account-session.cjs が空で返す */
+const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* 箇所 URL（#643）＝ページ自体 */ /^\/prep\/sw\.js$/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, ACCESS_CHECK];  /* HIGHLIGHTS_READ：ハイライト（#692）の読み込み。ACCESS_CHECK：/prep を使える条件の確認（#594）。COLLECTED_READ：集めたもの（#589）の読み込み。lib/account-session.cjs が空で返す */
 
 (async () => {
   const srv = await serve();
@@ -797,7 +797,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         heads: [...b.querySelectorAll('.cmp-verse[data-v="1"] .cmp-tr-tag')].map((el) => el.textContent),
         rows: [1, 2, 3, 4, 5].map((v) => [...b.querySelectorAll(`.cmp-mine-t[data-v="${v}"]`)].map((el) => `${el.dataset.label}:${body(el)}`)),
         hsc: b.scrollWidth <= b.clientWidth + 1 && ![...b.querySelectorAll('*')].some((el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1),
-        st: [...b.querySelectorAll('.cmp-mine-set li')].map((li) => li.textContent.replace(/(貼り直す|貼る|削除|↑|外す)/g, '').trim()),
+        st: [...b.querySelectorAll('.cmp-mine-set li')].map((li) => li.textContent.replace(/(貼り直す|貼る|削除|↑|外す|自分の訳としてコピーに入れる)/g, '').trim()),
         view: (b.querySelector('.cmp-mine-view') || {}).value,
         store: JSON.parse(localStorage.getItem('compare_texts_v2')),
       };

@@ -17,6 +17,13 @@
  *   I. スマホ幅（390px）：記録の面に2つのボタンが出て、横にはみ出さない。コピーできる
  *   J. 画面のエラー・CSP の拒否なし
  *   K. 本物のクリップボード（Chromium）でも、書いた形のまま読み戻せる
+ *   #689（本文の面の「自分の訳文」レーン＝この端末だけ。印のある訳名だけをコピーに入れる）
+ *   L. 印が無いうちは、レーンの訳文はコピーに入らない（従来どおり）
+ *   M. 取り込みの管理画面の各訳名に「自分の訳としてコピーに入れる」のチェックと注記が出る。印は compare_own_labels_v1 にだけ保存し、通信しない
+ *   N. 印を付けた訳名だけが「自分の訳文」の節に入る（訳名を括弧で添える・1節＝1行・合節は範囲・範囲外の節は入れない）。印の無い訳（新改訳2017）は入らない
+ *   O. 記録（アカウント）が無い箇所でも、印のある訳文があればコピーのボタンが出る
+ *   P. 未ログインでは、印があってもコピーのボタンを出さない
+ *   Q. スマホ幅（390px）：管理画面のチェックが横にはみ出さない
  *
  * 実行：node tests/browser/verify-prep-copy.cjs  （SHOTS=<dir> で画面のスクリーンショットを保存）
  */
@@ -69,12 +76,14 @@ function mockSupabase(ctx, db) {
   });
 }
 
-async function newPage(browser, db, { vp, clip = 'ok' } = {}) {
+async function newPage(browser, db, { vp, clip = 'ok', seed = null, login = true } = {}) {
   const ctx = await browser.newContext({ viewport: vp || { width: 1400, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1 });
   if (clip === 'real') await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
   await mockSupabase(ctx, db);
-  await ctx.addInitScript(({ key, s, clip: mode }) => {
-    if (!localStorage.getItem(key)) {
+  await ctx.addInitScript(({ key, s, clip: mode, seed: sd, login: li }) => {
+    /* #689：端末のレーン・印を最初の1回だけ置く */
+    if (sd && !sessionStorage.getItem('__seeded')) { sessionStorage.setItem('__seeded', '1'); for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v); }
+    if (li && !localStorage.getItem(key)) {
       localStorage.setItem(key, s);
       const now = String(Date.now());
       localStorage.setItem('acct_last_used_v1', now);
@@ -97,7 +106,7 @@ async function newPage(browser, db, { vp, clip = 'ok' } = {}) {
     };
     Object.defineProperty(navigator, 'clipboard', { configurable: true, get: () => fake });
     if (mode === 'deny') document.execCommand = () => false;
-  }, { key: STORAGE_KEY, s: sessionJson(), clip });
+  }, { key: STORAGE_KEY, s: sessionJson(), clip, seed, login });
   const page = await ctx.newPage();
   page.errors = []; page.csp = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
@@ -250,6 +259,125 @@ async function openCollected(page) {
     const r2 = await page.evaluate(() => navigator.clipboard.readText()).catch((e) => 'ERR ' + e);
     check('K 本物のクリップボード：書式つきは text/html と text/plain、Markdown は text/plain で読み戻せる',
       /<h2><a href=/.test(r1['text/html'] || '') && /^ローマ人への手紙 1:1–7\n/.test(r1['text/plain'] || '') && /^## \[ローマ人への手紙 1:1–7\]/.test(r2), JSON.stringify(r1).slice(0, 200) + ' / ' + String(r2).slice(0, 80));
+    await ctx.close();
+  }
+
+  /* ───── #689：端末の「自分の訳文」レーンと「自分の訳としてコピーに入れる」の印 ───── */
+  const LANE = JSON.stringify({
+    'ROM.1': {
+      entries: [
+        { label: '私訳', verses: { 1: '私訳の1節MARK689', 3: '私訳の合節MARK689', 9: '範囲外の節MARK689' }, spans: { 3: 4 } },
+        { label: '新改訳2017', verses: { 1: '他の訳の本文MARK689' } },
+      ],
+      set: ['新改訳2017', '私訳'],
+    },
+    'ROM.2': { entries: [{ label: '私訳', verses: { 1: '二章の私訳MARK689' } }], set: ['私訳'] },
+  });
+  const OWN_LABEL = '自分の訳としてコピーに入れる';
+  const copyMd = async (page) => {
+    await page.evaluate(() => { window.__clip = []; });
+    await page.click(`${PANE} [data-coll="copy-md"]`);
+    await page.waitForTimeout(500);
+    return page.evaluate(() => (window.__clip[0] || {})['text/plain'] || '');
+  };
+  {
+    const db = { rows: ROWS() };
+    const { ctx, page } = await newPage(browser, db, { seed: { compare_texts_v2: LANE } });
+    await page.goto(`${base}${placeUrl(REF)}`);
+    await settle(page);
+    await openCollected(page);
+    await page.waitForFunction((sel) => document.querySelector(`${sel} .cmp-coll-copy`), PANE, { timeout: 10000 }).catch(() => {});
+    const m0 = await copyMd(page);
+    check('L 印が無いうちは、レーンの訳文はコピーに入らない', m0.includes(TR_MARK) && !/MARK689/.test(m0), m0);
+
+    /* 取り込みの管理画面を開く（記録タブの「自分の訳文の画面を開く」） */
+    await page.evaluate(() => document.querySelector('[data-coll="mine"]').click());
+    await page.waitForFunction(() => document.querySelector('.cmp-mine-ownck'), null, { timeout: 10000 }).catch(() => {});
+    const boxes = await page.$$eval('.cmp-mine-own', (l) => l.map((x) => ({ t: x.textContent.trim(), label: x.querySelector('input').dataset.label, on: x.querySelector('input').checked, aria: x.querySelector('input').getAttribute('aria-label') })));
+    const note = await page.textContent('.cmp-mine-ownnote').catch(() => '');
+    check('M 管理画面：各訳名に「自分の訳としてコピーに入れる」のチェック（最初は印なし）と注記',
+      boxes.length === 2 && boxes.every((b) => b.t === OWN_LABEL && !b.on) && boxes.some((b) => b.aria === `「私訳」を${OWN_LABEL}`) && note === '印を付けた訳名だけが、記録のコピー（書式つき・Markdown）に入ります。印はこの端末だけに保存します。', JSON.stringify(boxes) + ' ' + note);
+    const reqs = [];
+    const onReq = (r) => reqs.push(r.url());
+    page.on('request', onReq);
+    await page.check('.cmp-mine-ownck[data-label="私訳"]');
+    await page.waitForTimeout(400);
+    const msg = await page.textContent('.cmp-pane[data-view="mine"] .cmp-mine-msg').catch(() => '');
+    const stored = await page.evaluate(() => localStorage.getItem('compare_own_labels_v1'));
+    check('M 印を付けると一言が出て、compare_own_labels_v1 にだけ保存される', msg.trim() === '「私訳」を自分の訳にしました。記録のコピーに入ります。' && stored === '["私訳"]', `${msg} / ${stored}`);
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'pc-own-mark.png') });
+    await page.click('[data-mine="mgr-close"]').catch(() => {});
+    await settle(page);
+    if (!(await page.$(`${PANE} .cmp-coll-copy`))) await openCollected(page);
+    const m1 = await copyMd(page);
+    await page.evaluate(() => { window.__clip = []; });
+    await page.click(`${PANE} [data-coll="copy-html"]`);
+    await page.waitForTimeout(500);
+    const h1 = await page.evaluate(() => window.__clip[0] || {});
+    page.off('request', onReq);
+    const iT = m1.indexOf('### 自分の訳文'), iA = m1.indexOf(TR_MARK), iL = m1.indexOf('**1–4節（私訳）**'), iMemo = m1.indexOf('### 自分のメモ');
+    check('N Markdown：印のある「私訳」だけが「自分の訳文」の節の、アカウントの訳文の後ろに入る（訳名を括弧・1節＝1行・合節は範囲）',
+      iT >= 0 && iT < iA && iA < iL && iL < iMemo && m1.includes('1 私訳の1節MARK689\n3–4 私訳の合節MARK689'), m1);
+    check('N 範囲外の節・印の無い訳（新改訳2017）・訳名の既定でない括弧の誤用は入らない', !m1.includes('範囲外の節MARK689') && !m1.includes('他の訳の本文MARK689') && !m1.includes('（新改訳2017）'), m1);
+    check('N 書式つき（HTML・プレーン）にも同じく入る', (h1['text/html'] || '').includes('<strong>1–4節（私訳）</strong>') && (h1['text/html'] || '').includes('1 私訳の1節MARK689<br>3–4 私訳の合節MARK689') && (h1['text/plain'] || '').includes('1–4節（私訳）：\n1 私訳の1節MARK689'), JSON.stringify(h1).slice(0, 300));
+    check('N 印を付ける・コピーする操作で通信が起きない（レーンの訳文はどこへも送らない）', reqs.length === 0 && !db.log.some((x) => /MARK689/.test(x.raw)), reqs.join(' | '));
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'pc-own-copy.png') });
+
+    /* O：記録の無い章（ROM 2）でも、印のある訳文があればコピーできる */
+    await page.goto(`${base}${placeUrl('ROM.2.1-5')}`);
+    await settle(page);
+    await openCollected(page);
+    await page.waitForFunction((sel) => document.querySelector(`${sel} .cmp-coll-copy`), PANE, { timeout: 10000 }).catch(() => {});
+    const m2 = await copyMd(page);
+    check('O 記録が無い箇所でも、印のある訳文があればコピーのボタンが出て、その訳文だけが入る', (await btnTexts(page)).length === 2 && m2.includes('**1節（私訳）**') && m2.includes('1 二章の私訳MARK689') && !/自分のメモ|語カード/.test(m2), m2);
+
+    /* 印を外すと入らなくなる */
+    await page.evaluate(() => document.querySelector('[data-coll="mine"]').click());
+    await page.waitForFunction(() => document.querySelector('.cmp-mine-ownck'), null, { timeout: 10000 }).catch(() => {});
+    await page.uncheck('.cmp-mine-ownck[data-label="私訳"]');
+    await page.waitForTimeout(300);
+    const msg2 = await page.textContent('.cmp-pane[data-view="mine"] .cmp-mine-msg').catch(() => '');
+    await page.click('[data-mine="mgr-close"]').catch(() => {});
+    await settle(page);
+    if (!(await page.$(PANE))) await openCollected(page);
+    await page.waitForTimeout(300);
+    check('O 印を外すと一言が出て、この箇所ではコピーのボタンが出なくなる（空のコピーを成功にしない）', msg2.trim() === '「私訳」の印を外しました。記録のコピーには入りません。' && (await btnTexts(page)).length === 0, msg2);
+    check('J #689 PC：画面のエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' | '));
+    await ctx.close();
+  }
+  /* P：未ログイン */
+  {
+    const db = { rows: ROWS() };
+    const { ctx, page } = await newPage(browser, db, { login: false, seed: { compare_texts_v2: LANE, compare_own_labels_v1: '["私訳"]' } });
+    await page.goto(`${base}${placeUrl(REF)}`);
+    await settle(page);
+    await page.click('#cmp-bar .cmp-coll-chip').catch(() => {});
+    await page.waitForTimeout(800);
+    const n = await page.$$eval('.cmp-coll-copy', (l) => l.length);
+    check('P 未ログインでは、印があってもコピーのボタンを出さない', n === 0, String(n));
+    await ctx.close();
+  }
+  /* Q：スマホ幅の管理画面 */
+  {
+    const db = { rows: ROWS() };
+    const { ctx, page } = await newPage(browser, db, { vp: { width: 390, height: 844 }, seed: { compare_texts_v2: LANE, compare_own_labels_v1: '["私訳"]' } });
+    await page.goto(`${base}${placeUrl(REF)}`);
+    await settle(page);
+    await page.waitForFunction(() => document.querySelector('#cmp-mnav [data-pnav="collected"]'), null, { timeout: 10000 }).catch(() => {});
+    await page.click('#cmp-mnav [data-pnav="collected"]');
+    await settle(page);
+    await page.evaluate(() => document.querySelector('[data-coll="mine"]').click());
+    await page.waitForFunction(() => document.querySelector('.cmp-mine-ownck'), null, { timeout: 10000 }).catch(() => {});
+    await page.$eval('.cmp-mine-ctl', (e) => e.scrollIntoView({ block: 'start' })).catch(() => {});
+    await page.waitForTimeout(300);
+    const g = await page.evaluate(() => {
+      const cw = document.documentElement.clientWidth;
+      const ls = [...document.querySelectorAll('.cmp-mine-own')];
+      return { n: ls.length, on: ls.filter((x) => x.querySelector('input').checked).length, sw: document.documentElement.scrollWidth, cw, over: ls.some((x) => x.getBoundingClientRect().right > cw + 1) };
+    });
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mobile-own-mark.png') });
+    check('Q スマホ幅：管理画面のチェックが出て（印は保存どおり）、横にはみ出さない', g.n === 2 && g.on === 1 && g.sw <= g.cw && !g.over, JSON.stringify(g));
+    check('J #689 スマホ幅：画面のエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' | '));
     await ctx.close();
   }
 

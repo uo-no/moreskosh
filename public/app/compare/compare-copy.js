@@ -5,7 +5,8 @@
  * 形は2つだけ：
  *   ・書式つき（Word・Pages・Google ドキュメント向け）：html（最小限の要素だけ。色・フォントの指定なし）＋ text（プレーンで読める形）
  *   ・Markdown（Notion・Obsidian 向け）：markdown（text/plain として入れる）
- * 並び（両形共通。無い項目は節ごと出さない）：箇所名（FishGate のその箇所へのリンク）→ 自分の訳文 → 自分のメモ → 語カード → 記録した相互参照 → 記録した並行箇所。
+ * 並び（両形共通。無い項目は節ごと出さない）：箇所名（FishGate のその箇所へのリンク）→ 自分の訳文 → 自分のメモ → 語カード → 記録した節（#692：ハイライトから記録したもの）→ 記録した相互参照 → 記録した並行箇所。
+ * 記録に昇格していないハイライトは出さない（コピーは原稿へ渡すために選んだものの出口。#692）。
  * 記録した箇所は出典ごとの節に分け、並行箇所の節だけに CC BY-SA 4.0 の注記を付ける（注記の文は書き出し＝account-export.js の LINK_SECTIONS をそのまま使う）。
  *
  * ここでは並べて文字にするだけ。利用者の書いた本文は一字も変えない（改行の統一と前後の空行を落とすだけ）。語義の名前は呼び出し側が今の辞書から引いて渡す。
@@ -13,6 +14,10 @@
  * 出典のページ番号は、記録の行に入っている場合だけ付ける（いまは辞書 PDF のページ番号のデータが無く、語カードの citation は null。推測で埋めない）。
  * リンクは既存の URL（箇所＝/prep/…、語ページ＝/ja/word/<Strong>/）だけ。語義ごとのアンカーは語ページに無いので付けない。
  * DOM にもネットワークにも触れない（Node からも呼べる）。クリップボードへの書き込みは compare-page.js が行う。
+ *
+ * #689：本文の面の「自分の訳文」レーン（この端末だけに保存）のうち、本人が「自分の訳としてコピーに入れる」に印を付けた訳名の分を、
+ * input.mine で受け取り、「自分の訳文」の節の、アカウントにある訳文の後ろに並べる。印の無い訳名はここへ渡されない（判別は本人の印だけ。推し量らない）。
+ * 訳名が既定の「自分の訳文」以外なら、節範囲の後に訳名を括弧で添える（例「1–2節（私訳）」）。本文は1節＝1行で「節番号 本文」（合節は「2–3 本文」）。
  */
 (function (root) {
   'use strict';
@@ -30,8 +35,26 @@
   const mdLinkText = (s) => String(s).replace(/([\\[\]])/g, '\\$1');
   const verseText = (x) => {
     const a = Number(x.verse), b = Number(x.verse_end || x.verse);
-    return b > a ? `${a}–${b}節` : `${a}節`;
+    return (b > a ? `${a}–${b}節` : `${a}節`) + (x.mineLabel ? `（${x.mineLabel}）` : '');
   };
+  /* #689：レーンの既定の訳名（compare-page.js の MINE_DEFAULT_LABEL と同じ）。この訳名には括弧の訳名を添えない */
+  const MINE_DEFAULT_LABEL = '自分の訳文';
+  /* #689：印のある訳名1つ → 「自分の訳文」の節の1行（記録の行と同じ形 { verse, verse_end, body }）。範囲の節が1つも無ければ null */
+  function mineRow(m) {
+    const lines = (m && Array.isArray(m.verses) ? m.verses : [])
+      .filter((x) => x && Number.isInteger(Number(x.v)) && typeof x.text === 'string' && x.text.trim() !== '');
+    if (!lines.length) return null;
+    const first = Number(lines[0].v);
+    const last = Math.max(...lines.map((x) => Number(x.end || x.v)));
+    const label = typeof m.label === 'string' ? m.label : '';
+    return {
+      kind: 'translation',
+      verse: first,
+      verse_end: last,
+      mineLabel: label && label !== MINE_DEFAULT_LABEL ? label : '',
+      body: lines.map((x) => `${x.v}${Number(x.end) > Number(x.v) ? `–${x.end}` : ''} ${x.text}`).join('\n'),
+    };
+  }
   const bodyLines = (s) => String(s).replace(/\r\n?/g, '\n').replace(/^\n+|\n+$/g, '').split('\n');
 
   /* 出典の表記：「NTSJA（2026年版）」、記録の行にページ番号があれば「NTSJA（2026年版）p.12」 */
@@ -47,6 +70,7 @@
    *   origin：語ページの URL に付けるオリジン（例 https://moreskosh.com）
    *   senseLabel(strong, id)：語義の名前（今の辞書から。無ければ ''）
    *   linkLabel(citation)：記録した箇所の表示名（「マルコの福音書 15:47」）
+   *   mine（#689・省略可）：印のある訳名の分 [{ label: 訳名, verses: [{ v: 節, end: 合節の終わり（無ければ省略）, text: 本文 }] }]（範囲の節だけ・節の順）
    * 戻り値：{ label, html, text, markdown }。コピーできる中身が無ければ null（空のコピーを成功にしない）。
    */
   function build(input) {
@@ -56,14 +80,17 @@
     const senseLabel = (input && input.senseLabel) || (() => '');
     const linkLabel = (input && input.linkLabel) || ((c) => String(c));
     const hasBody = (x) => typeof x.body === 'string' && x.body.trim() !== '';
+    const mine = ((input && Array.isArray(input.mine)) ? input.mine : []).map(mineRow).filter(Boolean);
     const notes = [['translation', '自分の訳文'], ['memo', '自分のメモ']]
-      .map(([kind, title]) => ({ title, rows: items.filter((x) => x.kind === kind && hasBody(x)) }))
+      .map(([kind, title]) => ({ title, rows: items.filter((x) => x.kind === kind && hasBody(x)).concat(kind === 'translation' ? mine : []) }))
       .filter((g) => g.rows.length);
     const cards = items.filter((x) => x.kind === 'word_card' && x.lemma);
+    /* #692：ハイライトから記録した節（箇所だけ。本文は持たない） */
+    const passages = items.filter((x) => x.kind === 'passage');
     const links = linkSections()
       .map((sec) => ({ title: sec.title, notice: sec.notice, rows: items.filter((x) => x.kind === sec.kind && typeof x.citation === 'string' && x.citation) }))
       .filter((sec) => sec.rows.length);
-    if (!notes.length && !cards.length && !links.length) return null;
+    if (!notes.length && !cards.length && !passages.length && !links.length) return null;
 
     /* 語カード1件 → { head（見出し語・Strong・語義）, source, url } */
     const cardParts = (x) => {
@@ -96,6 +123,11 @@
       }
       H.push('</ul>');
     }
+    if (passages.length) {
+      H.push('<h3>記録した節</h3>', '<ul>');
+      for (const x of passages) H.push(`<li>${htmlEsc(verseText(x))}</li>`);
+      H.push('</ul>');
+    }
     for (const sec of links) {
       H.push(`<h3>${htmlEsc(sec.title)}</h3>`, ...sec.notice.map((n) => `<p>${htmlEsc(n)}</p>`), '<ul>');
       for (const x of sec.rows) H.push(`<li>${htmlEsc(verseText(x))} → ${htmlEsc(linkLabel(x.citation))}</li>`);
@@ -116,6 +148,10 @@
         T.push(`・${c.verse} ${c.lemma}${c.strong ? `（${c.strong}）` : ''}${c.senses ? ` ${c.senses}` : ''}${c.source ? ` — 出典：${c.source}` : ''}${c.url ? ` ${c.url}` : ''}`);
       }
     }
+    if (passages.length) {
+      T.push('', '【記録した節】');
+      for (const x of passages) T.push(`・${verseText(x)}`);
+    }
     for (const sec of links) {
       T.push('', `【${sec.title}】`, ...sec.notice);
       for (const x of sec.rows) T.push(`・${verseText(x)} → ${linkLabel(x.citation)}`);
@@ -134,6 +170,10 @@
         const src = c.source ? `出典：${c.url ? `[${mdLinkText(c.source)}](${c.url})` : c.source}` : (c.url ? `[語ページ](${c.url})` : '');
         M.push(`- ${c.verse} **${c.lemma}**${c.strong ? `（${c.strong}）` : ''}${c.senses ? ` ${c.senses}` : ''}${src ? ` — ${src}` : ''}`);
       }
+    }
+    if (passages.length) {
+      M.push('', '### 記録した節', '');
+      for (const x of passages) M.push(`- ${verseText(x)}`);
     }
     for (const sec of links) {
       M.push('', `### ${sec.title}`, '');

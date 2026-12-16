@@ -90,7 +90,7 @@ async function answer(page, { langs, others, imp, look }) {
     const lp = await get('/prep');
     const ctas = [...lp.body.matchAll(/<a class="fg-btn" href="([^"]+)">([^<]+)<\/a>/g)];
     check('S1 LP の CTA 2か所は「あなただけのワークスペースをつくろう」→ /prep/start', ctas.length === 2 && ctas.every((m) => m[1] === '/prep/start' && m[2] === 'あなただけのワークスペースをつくろう'), JSON.stringify(ctas.map((m) => m.slice(1))));
-    check('S1 LP の CTA の下に #667 の文言と流れの1行', (lp.body.match(/カードは要りません。<\/span><span class="fg-ph">2週間無料で試せます。/g) || []).length === 2 && (lp.body.match(/3つの質問に答えると、/g) || []).length === 2);
+    check('S1 LP の CTA の下に #667（#694 で無料案内に揃えた）の文言と流れの1行', (lp.body.match(/カードは要りません。<\/span><span class="fg-ph">すぐに試せます。/g) || []).length === 2 && (lp.body.match(/3つの質問に答えると、<\/span><span class="fg-ph">ワークスペースができます。<\/span><span class="fg-ph">保存して、はじめます。/g) || []).length === 2);
     check('S1 LP に /prep/dashboard への CTA が残っていない', !/class="fg-btn" href="\/prep\/dashboard"/.test(lp.body));
 
     /* ── S2〜S4 未ログイン ── */

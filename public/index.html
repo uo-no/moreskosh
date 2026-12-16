@@ -2637,6 +2637,10 @@ animation: ac-blink 1.2s ease-in-out infinite;
     white-space: nowrap;
 }
 .list-item-empty { color: var(--text-sub); font-size: var(--text-body); }
+/* #692：ハイライト一覧の上の1行（アカウントの読み込みの状態・未登録のときのログインの案内） */
+.hl-sync-line { color: var(--text-sub); font-size: var(--text-caption); margin: 0 0 var(--space-sm); }
+.hl-sync-line.is-error { color: var(--text-main); }
+.hl-sync-line a { color: var(--link, var(--accent)); margin-left: var(--space-xs); }
 .list-item-actions {
     flex-shrink: 0;
     display: flex;
@@ -6800,6 +6804,8 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
 <script src="../app/boot.js" defer></script>
 <script src="../assets/js/app-config.js" defer></script>
 <script src="../assets/js/app-storage.js" defer></script>
+<!-- #692：ハイライトのアカウント保存（ログインの情報があるときだけ account.js を後から読み込む） -->
+<script src="../assets/js/highlight-sync.js" defer></script>
 <script src="../assets/js/shared-insight.js" defer></script>
 <script src="../assets/js/onboarding.js" defer></script>
 <!-- オフライン化の土台（#553）：ルートの Service Worker（/sw.js）の登録と、オフラインで開けない章の表示 -->

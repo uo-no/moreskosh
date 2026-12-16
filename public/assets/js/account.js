@@ -35,6 +35,7 @@
   const EXPIRED_KEY = 'acct_idle_expired_v1';       // 無活動で切ったことの記録（次の画面で一度だけ知らせる）
   const TARGET_KEY = 'acct_save_target_v1';         // { prep: 'device'|'account', pdf: … }
   const SYNC_KEY = 'acct_settings_sync_v1';         // 設定同期：{ [設定キー]: 端末に反映したサーバー側の updated_at }
+  const HL_CACHE_KEY = 'hl_account_cache_v1';       // #692：読書モードが写しておくアカウントのハイライト（highlight-sync.js）。ログアウト・退会で消す
   const PDF_BUCKET = 'pdf-exports';
   const BOOKLET_MAX_COUNT = 50;                  /* 保存できる冊子の数（#606）。超えたら作成日時の古い順に自動で削除 */
   const BOOKLET_MAX_BYTES = 20 * 1024 * 1024;   /* Storage のバケツの1ファイル上限（DB 側の設定と同じ） */
@@ -189,6 +190,7 @@
     ls.del(LAST_TOUCH_KEY);
     ls.del(SYNC_KEY);
     ls.del(ACCESS_KEY);
+    ls.del(HL_CACHE_KEY);
     if (error && s === 'global') throw error;
     setUser(null);
   }
@@ -257,6 +259,59 @@
       requireUser();
       const { error } = await getClient().from('collected_items').delete().eq('id', id);
       if (error) throw error;
+    },
+  };
+
+  /* ───────── ハイライト（#692。記録とは別の表 highlights。1つの対象（書・章・節・トークン位置）に1行） ─────────
+     row：{ book, chapter, verse, token_start, token_end, color, surface }。節単位は token_start・token_end・surface が null。
+     読み書きは対象で決まる（id は昇格の印を付けるときだけ使う）。同じ対象への書き込みは on_conflict で同じ行に入る（後に書いた方が残る） */
+  const HL_COLS = 'id,book,chapter,verse,token_start,token_end,color,surface,promoted_item_id,created_at,updated_at';
+  const HL_CONFLICT = 'user_id,book,chapter,verse,token_start,token_end';
+  const hlRow = (r) => pick(r, ['book', 'chapter', 'verse', 'token_start', 'token_end', 'color', 'surface']);
+  const hlTarget = (q, t) => {
+    q = q.eq('book', t.book).eq('chapter', t.chapter).eq('verse', t.verse);
+    return t.token_start == null ? q.is('token_start', null).is('token_end', null) : q.eq('token_start', t.token_start).eq('token_end', t.token_end);
+  };
+  const highlights = {
+    async list() {
+      requireUser();
+      const { data, error } = await getClient().from('highlights').select(HL_COLS).order('book').order('chapter').order('verse').order('token_start', { nullsFirst: true });
+      if (error) throw error;
+      return data;
+    },
+    /* 引く・色を替える（同じ対象があれば色を上書き） */
+    async put(row) {
+      requireUser();
+      const { data, error } = await getClient().from('highlights').upsert(hlRow(row), { onConflict: HL_CONFLICT }).select(HL_COLS).single();
+      if (error) throw error;
+      return data;
+    },
+    /* 端末からの取り込み：無い対象だけを作る（既にある対象には触れない） */
+    async insertMissing(rows) {
+      requireUser();
+      if (!rows.length) return [];
+      const { data, error } = await getClient().from('highlights').upsert(rows.map(hlRow), { onConflict: HL_CONFLICT, ignoreDuplicates: true }).select(HL_COLS);
+      if (error) throw error;
+      return data || [];
+    },
+    async setColor(id, color) {
+      requireUser();
+      const { data, error } = await getClient().from('highlights').update({ color }).eq('id', id).select(HL_COLS).single();
+      if (error) throw error;
+      return data;
+    },
+    /* 消す（対象で指定） */
+    async remove(target) {
+      requireUser();
+      const { error } = await hlTarget(getClient().from('highlights').delete(), target);
+      if (error) throw error;
+    },
+    /* 昇格の印（記録の id。null で外す） */
+    async setPromoted(id, itemId) {
+      requireUser();
+      const { data, error } = await getClient().from('highlights').update({ promoted_item_id: itemId || null }).eq('id', id).select(HL_COLS).single();
+      if (error) throw error;
+      return data;
     },
   };
 
@@ -741,14 +796,14 @@
     return out;
   }
 
-  /* ───────── 書き出し（#592：自分の持ち物＝枠1・枠2・設定・/pdf の生成履歴のすべて。機械用の控え（JSON）の中身）
+  /* ───────── 書き出し（#592：自分の持ち物＝枠1・枠2・設定・/pdf の生成履歴のすべて。#692 からハイライトも。機械用の控え（JSON）の中身）
      読み返せる形（.txt・Word）は画面側（app/account/account-export.js）がこの結果から作る。保存した冊子の HTML 自体は /pdf から開く ───────── */
   async function exportData() {
     const u = requireUser();
-    const [items, seen, sets, pdfs, stu] = await Promise.all([collected.listAll(), viewed.list(), settings.listAll(), pdfHistory.list(), student.get()]);
+    const [items, seen, sets, pdfs, stu, hls] = await Promise.all([collected.listAll(), viewed.list(), settings.listAll(), pdfHistory.list(), student.get(), highlights.list()]);
     return {
       format: 'moreskosh-account-export',
-      version: 2,
+      version: 3,
       exported_at: new Date().toISOString(),
       account: { email: u.email },
       collected: items,
@@ -756,6 +811,7 @@
       settings: sets,
       pdf_history: pdfs,
       student_declaration: stu,  // #599：申告していなければ null
+      highlights: hls,           // #692：ハイライト（記録に昇格していないものも含む。色だけ。聖書本文は含まない）
     };
   }
 
@@ -770,7 +826,7 @@
     const { error } = await getClient().rpc('delete_my_account');
     if (error) throw error;
     try { await getClient().auth.signOut({ scope: 'local' }); } catch (_) { /* 利用者は既に無い */ }
-    for (const k of [LAST_USED_KEY, LAST_TOUCH_KEY, SYNC_KEY, TARGET_KEY, EXPIRED_KEY, ACCESS_KEY]) ls.del(k);
+    for (const k of [LAST_USED_KEY, LAST_TOUCH_KEY, SYNC_KEY, TARGET_KEY, EXPIRED_KEY, ACCESS_KEY, HL_CACHE_KEY]) ls.del(k);
     setUser(null);
   }
 
@@ -783,7 +839,7 @@
     signInWithGoogle, signInWithEmail, signOut,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, viewed, settings, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
+    collected, highlights, viewed, settings, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用

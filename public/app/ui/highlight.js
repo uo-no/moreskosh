@@ -1,4 +1,11 @@
 const HL_COLORS = ['yellow', 'blue', 'green', 'red'];
+
+/* 線の置き場所（#692）：ログイン中はアカウント（highlight-sync.js の App.highlights）、未登録は端末（App.storage）。
+   どちらも getHighlights / addHighlight / removeHighlight / updateHighlightColor の同じ名前で使う。 */
+function _hlStore() {
+    if (!window.App) return null;
+    return window.App.highlights || window.App.storage || null;
+}
 function _hlColorNames() {
     return { yellow: _T('hl.yellow', '黄'), blue: _T('hl.blue', '青'), green: _T('hl.green', '緑'), red: _T('hl.red', '赤') };
 }
@@ -64,8 +71,8 @@ function _hlPaintChip(chip, color) {
    is painted when its token set overlaps a saved word highlight for
    the verse (later highlights win). */
 function _applySegHighlightsIn(rootEl, book, ch, vNum) {
-    if (!rootEl || !window.App || !window.App.storage) return;
-    const highlights = window.App.storage.getHighlights().filter(function (h) {
+    if (!rootEl || !_hlStore()) return;
+    const highlights = _hlStore().getHighlights().filter(function (h) {
         return h && h.tokenStart != null
             && String(h.book) === String(book)
             && Number(h.chapter) === Number(ch)
@@ -92,8 +99,8 @@ function _applySegHighlightsIn(rootEl, book, ch, vNum) {
    here — the flow is a single-verse list, not a verse block. */
 function _applyPanelFlowHighlights(rootEl, words, book, ch, vNum) {
     if (!rootEl || !Array.isArray(words) || !words.length) return;
-    if (!window.App || !window.App.storage) return;
-    const highlights = window.App.storage.getHighlights().filter(function (h) {
+    if (!_hlStore()) return;
+    const highlights = _hlStore().getHighlights().filter(function (h) {
         return h && h.tokenStart != null
             && String(h.book) === String(book)
             && Number(h.chapter) === Number(ch)
@@ -409,23 +416,23 @@ function _hlColorSelected(color) {
        テキストのドラッグ操作になり、ピッカーが開かなくなるため解除する。 */
     _hlClearNativeSelection();
     /* 保存処理に進めない場合も、確定前の選択表示だけは残さない。 */
-    if (!entry || !window.App || !window.App.storage) {
+    if (!entry || !_hlStore()) {
         document.querySelectorAll('.wlv-chip.hl-multi-selected').forEach(c => c.classList.remove('hl-multi-selected'));
         return;
     }
     const entries = entry._isBatch ? entry.entries : [entry];
     entries.forEach(item => {
         if (color === null) {
-            if (item._isExisting) window.App.storage.removeHighlight(item);
+            if (item._isExisting) _hlStore().removeHighlight(item);
         } else {
             _hlState.lastUsedColor = color;
-            if (item._isExisting) window.App.storage.updateHighlightColor(item, color);
+            if (item._isExisting) _hlStore().updateHighlightColor(item, color);
             else {
                 const toSave = Object.assign({}, item);
                 delete toSave._isExisting;
                 delete toSave.tokenId;
                 toSave.color = color;
-                window.App.storage.addHighlight(toSave);
+                _hlStore().addHighlight(toSave);
             }
         }
     });
@@ -541,8 +548,8 @@ function _hlCancelSelection() {
 /* ── ハイライト検索ヘルパー ── */
 
 function _hlFindExisting(book, chapter, verse, tokenStart, tokenEnd) {
-    if (!window.App || !window.App.storage) return null;
-    const list = window.App.storage.getHighlights();
+    if (!_hlStore()) return null;
+    const list = _hlStore().getHighlights();
     const sameVerse = h =>
         h.book === String(book) &&
         Number(h.chapter) === Number(chapter) &&
@@ -574,8 +581,8 @@ function _hlFindExisting(book, chapter, verse, tokenStart, tokenEnd) {
 /* ── DOM 適用（Phase G）── */
 
 function _applyHighlights() {
-    if (!window.App || !window.App.storage) return;
-    const highlights = window.App.storage.getHighlights();
+    if (!_hlStore()) return;
+    const highlights = _hlStore().getHighlights();
 
     /* Clear stale classes before reapplying the saved state, including when empty. */
     document.querySelectorAll('.verse-block').forEach(block => {
@@ -795,7 +802,7 @@ async function _hlRenderHighlightList(app) {
     if (!app) return;
     const token = ++_hlRenderToken;
 
-    const highlights = window.App?.storage?.getHighlights() || [];
+    const highlights = (_hlStore() ? _hlStore().getHighlights() : []);
     const bookmarks  = window.App?.storage?.getBookmarks()  || [];
 
     /* フィルタ適用 */
@@ -876,6 +883,7 @@ async function _hlRenderHighlightList(app) {
     app.innerHTML = `
         <div class="static-page list-page">
             <section>
+                ${_hlSyncLineHtml()}
                 ${tabsHtml}
                 ${rowsHtml}
             </section>
@@ -884,6 +892,23 @@ async function _hlRenderHighlightList(app) {
                 <button class="back-btn" onclick="renderCurrentPage()">${_T('ui.backToText', '本文に戻る')}</button>
             </div>
         </div>`;
+}
+
+/* #692：一覧の上の1行。ログイン中の読み込み・取り込み・失敗はその旨を出す（成功したことにしない）。
+   未登録の間は、蓄積が見えるこの場所にだけログインの案内を1行（日本語の画面だけ。/account と FishGate は日本語のみのため）。 */
+function _hlSyncLineHtml() {
+    const HS = window.HighlightSync;
+    const st = HS ? HS.status() : { mode: 'device', state: 'idle' };
+    let text = '', cls = 'hl-sync-line';
+    if (st.mode === 'account') {
+        if (st.state === 'loading' || st.state === 'importing') text = _T('hl.acctLoading', 'アカウントのハイライトを読み込んでいます…');
+        else if (st.state === 'syncing') text = _T('hl.acctSyncing', '前回読み込んだハイライトを表示しています。アカウントと照らし合わせています…');
+        else if (st.state === 'error') { text = st.cached ? _T('hl.acctErrorCached', 'アカウントのハイライトを読み込めませんでした。前回読み込んだものを表示しています。') : _T('hl.acctError', 'アカウントのハイライトを読み込めませんでした。この端末に残っている線を表示しています。'); cls += ' is-error'; }
+        if (!text) return '';
+        return `<p class="${cls}" role="status">${_escH(text)}</p>`;
+    }
+    if (window.I18N && I18N.lang && I18N.lang !== 'ja') return '';
+    return `<p class="${cls}">ログインすると、ハイライトをアカウントに保存し、別の端末や FishGate の記録からも見られます。<a href="/account">ログイン</a></p>`;
 }
 
 function _hlSetFilter(color) {
@@ -1128,3 +1153,20 @@ document.addEventListener('selectionchange', function () {
     if (Date.now() - _hlLastTouchAt > 3000) return;
     _hlScheduleTouchTextSelection(300);
 });
+
+/* #692：ログイン中はアカウントの線を読み込み（highlight-sync.js）、変わったら描き直す。
+   知らせ（取り込んだ件数・保存できなかったこと）は画面下のトーストで出す。 */
+(function _hlStartSync() {
+    const HS = window.HighlightSync;
+    if (!HS) return;
+    HS.onChange(function () {
+        try { _applyHighlights(); } catch (_) { /* 描き直せなくても次の描画で反映される */ }
+        if (typeof AppState !== 'undefined' && AppState.ui && AppState.ui.view === 'highlights') {
+            _hlRenderHighlightList(document.getElementById('bible-text-area'));
+        }
+    });
+    HS.onNotice(function (text, kind) {
+        if (typeof _showToast === 'function') _showToast(text, kind === 'info' ? 2500 : 7000);
+    });
+    HS.startReader();
+})();

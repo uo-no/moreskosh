@@ -300,6 +300,16 @@
     else if (A.takeIdleExpiredNotice()) msg('30日間お使いがなかったため、ログアウトしました。もう一度ログインしてください。');
     show(st);
     if (st && st.user) billingNotice();
+    if (st && st.user) importHighlights();
     A.onChange(show);
   });
+  /* #692：ログインしたとき、この端末のハイライトのうち未取り込みのものをアカウントへ取り込み、件数を1回だけ知らせる（highlight-sync.js）。
+     取り込むものが無ければ何も出さない。失敗はその旨を出す（取り込んだことにしない。次に開いたときにもう一度試す） */
+  async function importHighlights() {
+    const HS = window.HighlightSync;
+    if (!HS) return;
+    const r = await HS.importLocal(A);
+    if (r.message) msg(r.message);
+    else if (r.error) msg('この端末のハイライトを、アカウントへ取り込めませんでした。次に開いたときにもう一度試します。', true);
+  }
 })();
