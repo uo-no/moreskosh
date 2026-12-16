@@ -1037,7 +1037,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       };
     }));
     check('#551 ROM 1:1 の割り当て済みの語ごとに1枚', cards.length === v1Assigned.length, `枚数=${cards.length}`);
-    const sepBad = cards.filter((c) => !c.candHead.startsWith('構文候補') || c.candNote !== 'StudyPanel と同じルール判定による候補の分布です。確定した用法ではありません。' || (c.candRows.length && !c.candIsOutline) || c.fixedHasCand || c.fixedText.includes('構文候補'));
+    const sepBad = cards.filter((c) => !c.candHead.startsWith('構文候補') || c.candNote !== 'ルール判定による候補の分布です。確定した用法ではありません。' || (c.candRows.length && !c.candIsOutline) || c.fixedHasCand || c.fixedText.includes('構文候補'));
     const withCand = cards.filter((c) => c.candRows.length);
     check('#551 確定ブロックと候補ブロックが分かれて出る（候補は小見出し「構文候補」＋注記＋輪郭だけの横棒、確定ブロックに候補は混ざらない）', !sepBad.length && withCand.length > 0 && withCand.every((c) => c.candBarBg === 'rgba(0, 0, 0, 0)' && (!c.fixedBarBg || c.fixedBarBg !== 'rgba(0, 0, 0, 0)')) && cards.some((c) => c.fixedBarBg && c.fixedBarBg !== 'rgba(0, 0, 0, 0)'), `不備=${sepBad.map((c) => c.vid).join(',') || 'なし'} 候補あり=${withCand.length}/${cards.length} 候補の棒=${withCand[0] && withCand[0].candBarBg} 確定の棒=${withCand[0] && withCand[0].fixedBarBg}`);
     const dataBad = [];

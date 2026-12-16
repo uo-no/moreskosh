@@ -139,14 +139,24 @@
   }
 
   /* 前後の範囲（同じ長さ）。章をまたぐときは needChapter を返し、呼び出し側が章の節数を確かめてから決める */
+  /* 前／次の範囲（#707 A4：前後対称）。どちらも「いまの範囲の長さを保ったまま、同じ幅だけ」動く。
+     章の端で幅が足りないときは、短くせず、範囲を章の端に寄せて同じ長さにする（前後とも）。
+     章をまたぐときは、次の章の頭から同じ長さ（前の章は末尾から同じ長さ＝fromEnd。節数は呼び出し側が非同期で求める）。
+     先頭の章の頭・末尾の章の末では null（呼び出し側がボタンを無効にする） */
   function shiftRange(r, dir, lastVerse, chapters) {
     const len = r.to - r.from + 1;
     if (dir > 0) {
-      if (r.to < lastVerse) return Object.assign({}, r, { from: r.to + 1, to: Math.min(r.to + len, lastVerse) });
+      if (r.to < lastVerse) {
+        const from = Math.min(r.to + 1, Math.max(1, lastVerse - len + 1));
+        return Object.assign({}, r, { from, to: Math.min(from + len - 1, lastVerse) });
+      }
       if (r.ch < chapters) return Object.assign({}, r, { ch: r.ch + 1, from: 1, to: len });
       return null;
     }
-    if (r.from > 1) return Object.assign({}, r, { from: Math.max(1, r.from - len), to: r.from - 1 });
+    if (r.from > 1) {
+      const from = Math.max(1, r.from - len);
+      return Object.assign({}, r, { from, to: Math.min(from + len - 1, lastVerse) });
+    }
     if (r.ch > 1) return Object.assign({}, r, { ch: r.ch - 1, from: -len, to: -1, fromEnd: true });
     return null;
   }
