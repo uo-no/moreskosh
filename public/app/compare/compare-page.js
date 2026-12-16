@@ -1675,12 +1675,17 @@
       const have = mineOwn(e);
       const pre = have.length ? have.map((v) => `${v} ${e.verses[String(v)]}`).join('\n') : '';
       const auto = label != null && have.length ? 'off' : 'on';
+      const sum = mineReadSummary(pre, lab);
+      /* #697：貼り方の説明（2段落）は1行の案内＋折りたたみ「貼り方」に入れる（文面は落とさない）。主ボタンは1つで、読み取り結果で名前が変わる */
       body.innerHTML = (ch.set.length || ch.entries.length ? mineSetHtml(ch) : '')
-        + `<div class="cmp-mine-ed"><p class="cmp-mine-guide">${refText} の訳文を貼ってください。1節＝1行で、行の先頭に節番号（半角数字）を付けます（例「1 パウロは…」）。番号のない行は直前の節の続きになります。範囲外の節は取り込みません。訳名ごとに分けて保存し、同じ訳名で貼り直すと、この範囲の節が置き換わります。</p>`
-        + `<p class="cmp-mine-guide">アプリのコピーもそのまま貼れます：新改訳アプリ（末尾に「書名　章節」の行）、ESV アプリ（先頭に「Matthew 1:1-3」、本文に [1] [2]）、bible.com の共有（末尾に URL）は、箇所を読み取って割り振りの確認画面を出します。印の無い文は、今開いている章の開始節から1行＝1節で割り振る確認画面になります（割れない段落は割りません）。</p>`
+        + `<div class="cmp-mine-ed"><p class="cmp-mine-guide">${refText} の訳文を貼ってください。アプリのコピーもそのまま貼れます。</p>`
+        + '<details class="cmp-mine-how"><summary>貼り方</summary>'
+        + `<p class="cmp-mine-guide">1節＝1行で、行の先頭に節番号（半角数字）を付けます（例「1 パウロは…」）。番号のない行は直前の節の続きになります。範囲外の節は取り込みません。訳名ごとに分けて保存し、同じ訳名で貼り直すと、この範囲の節が置き換わります。</p>`
+        + `<p class="cmp-mine-guide">アプリのコピーもそのまま貼れます：新改訳アプリ（末尾に「書名　章節」の行）、ESV アプリ（先頭に「Matthew 1:1-3」、本文に [1] [2]）、bible.com の共有（末尾に URL）は、箇所を読み取って割り振りの確認画面を出します。印の無い文は、今開いている章の開始節から1行＝1節で割り振る確認画面になります（割れない段落は割りません）。</p></details>`
         + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label" maxlength="60" value="${esc(lab)}" data-auto="${auto}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
         + `<textarea class="cmp-mine-in" rows="8" aria-label="自分の訳文（${refText}）" spellcheck="false">${esc(pre)}</textarea>`
-        + `<div class="cmp-mine-act"><button type="button" data-mine="import">取り込む</button><button type="button" data-mine="review" title="節番号つきの行も、保存の前に割り振りを確かめて直せます">確かめてから取り込む</button>${anyText ? '<button type="button" data-mine="cancel">やめる</button>' : ''}${mineExtBtn()}</div>`
+        + `<p class="cmp-mine-sum" role="status"${sum ? '' : ' hidden'}>${sum ? esc(sum.text) : ''}</p>`
+        + `<div class="cmp-mine-act"><button type="button" data-mine="import" class="is-primary">${sum && sum.review ? '確認して取り込む' : '取り込む'}</button>${anyText ? '<button type="button" data-mine="cancel">やめる</button>' : ''}${mineExtBtn()}</div>`
         + `<p class="cmp-mine-note">${MINE_NOTE}</p>${msgHtml}${minePendingHtml()}</div>` + (edit ? '' : mineMemoList());
       return;
     }
@@ -1718,6 +1723,46 @@
       h += mineMemoRows(v) + '</div></section>';
     }
     body.innerHTML = h;
+  }
+  /* #697：貼った時点の読み取り結果の要約（1行）。review＝確認画面を挟む形か（主ボタンの名前を「確認して取り込む」にする）。
+     判定は取り込み（mineImport）と同じ道筋：書き出しの見出し（mineDetectLabel）→ アプリのコピー・bible.com の共有（parseImported）→ 節番号つきの行。
+     空なら null（何も出さない） */
+  function mineSegSpan(segs) { return segs.reduce((a, x) => a + (x.gap | 0) + Math.max(1, x.n | 0), 0); }
+  function mineReadSummary(text, typed) {
+    if (!String(text || '').trim()) return null;
+    const det = mineDetectLabel(text);
+    const p = det ? null : CD.parseImported(text, bookList());
+    if (!p || p.route === 'num') {
+      const r = CD.parseMyText(det ? det.rest : text, S.verses);
+      const n = Object.keys(r.byVerse).length;
+      if (!n) return { review: false, text: '範囲内の節番号の付いた行が見つかりません。' };
+      const parts = [`${[(typed || '').trim() || (det && det.name) || '', '節番号つきの行'].filter(Boolean).join('・')}として${n}節を読み取りました。`];
+      if (r.outOfRange.length) parts.push(`範囲外の節（${r.outOfRange.join('・')}）は取り込みません。`);
+      if (r.orphan) parts.push(`最初の節番号より前の${r.orphan}行は取り込みません。`);
+      return { review: false, text: parts.join('') };
+    }
+    if (!p.segs.length) return { review: true, text: '貼った文に本文が見つかりません。' };
+    const drop = p.dropped.length ? `取り込まない行${p.dropped.length}行。` : '';
+    const label = (typed || '').trim() || p.label;
+    if (!p.ref) return { review: true, text: `印の無い文として${p.segs.length}行を読み取りました。確認画面で節に割り振ります。${drop}` };
+    const where = `${mineBookName(p.ref.book)}${p.ref.ch}:${p.ref.from === p.ref.to ? p.ref.from : `${p.ref.from}–${p.ref.to}`}`;
+    const head = [label, where].filter(Boolean).join('・');
+    if (p.route === 'C') return { review: true, text: `${head}を読み取りました（bible.com の共有。節の境目は確認画面で確かめます）。${drop}` };
+    const span = p.ref.to - p.ref.from + 1;
+    const occ = mineSegSpan(p.segs);
+    return { review: true, text: occ === span && p.segs.length === span ? `${head}・${span}節として読み取りました。${drop}` : `${head}を読み取りました。範囲は${span}節、かたまりは${p.segs.length}個です。${drop}` };
+  }
+  /* 入力のたびに要約と主ボタンの名前を差し替える（入力中の本文・訳名には触れない） */
+  function mineEdSummary(ed) {
+    const ta = ed && ed.querySelector('.cmp-mine-in');
+    const sp = ed && ed.querySelector('.cmp-mine-sum');
+    if (!ta || !sp) return;
+    const li = ed.querySelector('.cmp-mine-label');
+    const sum = mineReadSummary(ta.value, li ? li.value : '');   /* 取り込みと同じく、訳名欄の今の値を先に使う */
+    sp.hidden = !sum;
+    sp.textContent = sum ? sum.text : '';
+    const b = ed.querySelector('[data-mine="import"]');
+    if (b) b.textContent = sum && sum.review ? '確認して取り込む' : '取り込む';
   }
   /* 入力欄の下の一文だけを差し替える（入力中の本文は消さない） */
   function mineEdMsg(body, msg) {
@@ -1851,8 +1896,30 @@
       auto: auto ? { how: auto.how, code: auto.code || '', ot: !!auto.ot } : null,
     };
     if (auto) mineReview.segs = auto.parts.map((t) => ({ text: t, n: 1, gap: 0 }));
+    /* #697：見せ方。sum＝要約だけ（節数がぴったりのとき）／step＝1節ずつ（スマホの既定）／list＝一覧（PC の既定）。
+       idx＝1節ずつで見ているかたまり、fix＝「直す」を開いているかたまり（-1＝閉じている）、checked＝1節ずつ最後まで見た */
+    mineReview.mode = mineReviewFit(mineReview).fit ? 'sum' : (isMobile() ? 'step' : 'list');
+    mineReview.idx = 0;
+    mineReview.fix = -1;
+    mineReview.checked = false;
     mineGoto = null;
     rerenderMine('');
+  }
+  /* #697：節数が読み取った範囲とぴったり合っているか。合っていれば要約からそのまま保存できる。
+     ぴったり＝箇所が貼った文から読めた（A・B・C）・開始節が範囲の始め・最後のかたまりが範囲の終わりで終わる（範囲外のかたまりが無い）・
+     空きも合節も無い（かたまりの数＝範囲の節数）。bible.com の共有は、この訳の文字数の記録に沿って割れたときだけ（割合の見当や、割らないかたまりは確かめる）。
+     note＝合わないときの1行 */
+  function mineReviewFit(R) {
+    const vs = CD.segVerses(R.segs, R.start);
+    if (!R.fixed) return { fit: false, note: `箇所が貼った文から読めないため、開始節から順に割り振りました（かたまり${R.segs.length}個）。確かめてから保存してください。` };
+    const span = R.limit - R.from + 1;
+    const exact = vs.length > 0 && R.start === R.from && vs[vs.length - 1].to === R.limit && R.segs.every((x) => !x.gap && x.n === 1) && R.segs.length === span;
+    if (!exact) {
+      if (R.segs.length !== span) return { fit: false, note: `範囲は${span}節、かたまりは${R.segs.length}個です。確かめてから保存してください。` };
+      return { fit: false, note: '割り振りに空き・合節・範囲外のかたまりがあります。確かめてから保存してください。' };
+    }
+    if (R.route === 'C' && !(R.auto && R.auto.how === 'measured')) return { fit: false, note: '節の境目は見当です。確かめてから保存してください。' };
+    return { fit: true, note: `${span}節が範囲とぴったり合っています。` };
   }
   function mineBookName(key) { const bk = bookList().find((b) => b.key === key); return bk ? bk.name : key; }
   const mineRangeText = (a, b) => (a === b ? `${a}節` : `${a}–${b}節`);
@@ -1867,27 +1934,31 @@
     if (R.auto && R.auto.how === 'ruler') return `bible.com の共有には節の境目の印がないため、${(R.auto.ot ? RULER_OT_JA : RULER_JA)[R.auto.code] || R.auto.code}の節の長さの割合で見当をつけ、文末の句読点に合わせて割り振りました。訳も版も違うので、境目がずれていないか必ず確かめてください。${rec}`;
     return `bible.com の共有には節の境目の印がありません。範囲のかたまりのまま保存するか、本文の中にカーソルを置いて「ここで分ける」で境目を置いてください。${rec}`;
   }
+  /* #697：確認画面。先頭に要約（訳名・箇所・節数・保存先・取り込まない行）。その下は見せ方（R.mode）ごと：
+     sum＝主ボタン「このまま保存」（節数がぴったりのとき）／step＝1節ずつ（進捗・節番号・本文は表示だけ。「直す」で書き換えと5つの操作）／
+     list＝一覧（行ごとの「直す」で開く。保存ボタンは画面下に固定）。修正の5つの操作と条件つきの表示は #575 のまま */
   function mineReviewHtml(msg) {
     const R = mineReview;
     const vs = CD.segVerses(R.segs, R.start);
+    const fit = mineReviewFit(R);
+    const mob = isMobile();
     const where = R.fixed
-      ? `${esc(mineBookName(R.book))} ${R.ch}章 ${mineRangeText(R.from, R.limit)}（貼った文から読み取った箇所）`
+      ? `${esc(mineBookName(R.book))} ${R.ch}章 ${mineRangeText(R.from, R.limit)}`
       : `${esc(mineBookName(R.book))} ${R.ch}章（今開いている章。別の章なら、先に箇所を移ってから貼り直してください）`;
-    let h = '<div class="cmp-mine-ed cmp-mine-rv">'
-      + `<p class="cmp-mine-guide">割り振りの確認：形は「${esc(MINE_ROUTE_JA[R.route] || R.route)}」、保存先は ${where}。自動の割り振りは下書きです。ずれていたら直してから保存してください。</p>`
-      + (R.route === 'C' ? `<p class="cmp-mine-guide">${mineAutoNote(R)}</p>` : '')
-      + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label cmp-mine-rv-label" maxlength="60" value="${esc(R.label)}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
-      + `<label class="cmp-mine-lrow"><span>開始節</span><input type="number" class="cmp-mine-start" min="1" max="${R.limit || 200}" value="${R.start}" aria-label="最初のかたまりの節"></label>`
-      + '<ol class="cmp-mine-rows">';
-    const btn = (act, i, text, title) => `<button type="button" data-mine="${act}" data-i="${i}"${title ? ` title="${esc(title)}"` : ''}>${text}</button>`;
-    R.segs.forEach((sg, i) => {
+    const btn = (act, i, text, title, cls) => `<button type="button" data-mine="${act}"${i == null ? '' : ` data-i="${i}"`}${cls ? ` class="${cls}"` : ''}${title ? ` title="${esc(title)}"` : ''}>${text}</button>`;
+    const vText = (i) => {
       const v = vs[i];
+      const sg = R.segs[i];
       const out = R.limit != null && v.from > R.limit;
       const over = !out && R.limit != null && v.to > R.limit;
-      const vt = out ? '範囲外（保存しない）' : mineRangeText(v.from, over ? R.limit : v.to) + (sg.gap ? `（前の${sg.gap}節は空ける）` : '');
-      h += `<li data-i="${i}" class="${out ? 'is-out' : ''}"><span class="cmp-mine-rv-v">${esc(vt)}</span>`
-        + `<textarea class="cmp-mine-rv-t" data-i="${i}" rows="${Math.min(6, Math.max(2, Math.ceil(sg.text.length / 40)))}" aria-label="${esc(vt)}の本文" spellcheck="false">${esc(sg.text)}</textarea>`
-        + '<span class="cmp-mine-act">'
+      return { out, text: out ? '範囲外（保存しない）' : mineRangeText(v.from, over ? R.limit : v.to) + (sg.gap ? `（前の${sg.gap}節は空ける）` : '') };
+    };
+    const rows = (t) => Math.min(8, Math.max(2, Math.ceil(t.length / 32)));
+    /* 「直す」を開いたかたまりの本文（書き換えと「ここで分ける」のカーソルに使う）と5つの操作 */
+    const fixHtml = (i, vt) => {
+      const sg = R.segs[i];
+      return `<textarea class="cmp-mine-rv-t" data-i="${i}" rows="${rows(sg.text)}" aria-label="${esc(vt)}の本文" spellcheck="false">${esc(sg.text)}</textarea>`
+        + '<span class="cmp-mine-act cmp-mine-fixops">'
         + btn('rv-gap+', i, '前に1節空ける', 'この訳がこの前の節を欠いているとき')
         + (sg.gap ? btn('rv-gap-', i, '空きを詰める') : '')
         + btn('rv-n+', i, '次の節も含める', '合節：このかたまりが次の節までを占める')
@@ -1895,15 +1966,60 @@
         + (i < R.segs.length - 1 ? btn('rv-join', i, '次とつなぐ') : '')
         + btn('rv-split', i, 'ここで分ける', '本文の中のカーソルの位置で2つに分けます')
         + btn('rv-drop', i, '除く', 'このかたまりを保存しない')
-        + '</span></li>';
-    });
-    h += '</ol>';
-    if (R.dropped.length) {
-      h += `<details class="cmp-mine-drop"><summary>取り込まない行（${R.dropped.length}行：参照行・権利の一文・見出し・URL）</summary><ul>`
-        + R.dropped.map((l) => `<li>${esc(l)}</li>`).join('') + '</ul></details>';
+        + '</span>';
+    };
+    const textHtml = (i) => `<div class="cmp-mine-rv-x">${esc(R.segs[i].text)}</div>`;
+    /* ── 要約 */
+    let h = `<div class="cmp-mine-ed cmp-mine-rv" data-mode="${R.mode}">`
+      + '<div class="cmp-mine-rv-sum">'
+      + `<p class="cmp-mine-guide">割り振りの確認（${esc(MINE_ROUTE_JA[R.route] || R.route)}）</p>`
+      + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label cmp-mine-rv-label" maxlength="60" value="${esc(R.label)}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
+      + `<dl class="cmp-mine-rv-dl"><dt>箇所</dt><dd>${where}</dd>`
+      + `<dt>節数</dt><dd>${R.fixed ? `${R.limit - R.from + 1}節の範囲に、かたまり${R.segs.length}個` : `かたまり${R.segs.length}個`}</dd>`
+      + '<dt>保存先</dt><dd>この端末のブラウザだけ</dd></dl>'
+      /* 開始節は、箇所が貼った文から読めないとき（印の無い文・節番号つきの行）だけ */
+      + (R.fixed ? '' : `<label class="cmp-mine-lrow"><span>開始節</span><input type="number" class="cmp-mine-start" min="1" max="${R.limit || 200}" value="${R.start}" aria-label="最初のかたまりの節"></label>`)
+      + (R.dropped.length
+        ? `<details class="cmp-mine-drop"><summary>取り込まない行（${R.dropped.length}行：参照行・権利の一文・見出し・URL）</summary><ul>${R.dropped.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></details>`
+        : '')
+      + (R.route === 'C' ? `<p class="cmp-mine-guide">${mineAutoNote(R)}</p>` : '')
+      + `<p class="cmp-mine-fit${fit.fit ? ' is-fit' : ''}">${esc(fit.note)}</p>`
+      + '</div>';
+    const back = btn('rv-back', null, '貼り直しに戻る');
+    if (R.mode === 'sum') {
+      const look = mob ? btn('rv-mode-step', null, '1節ずつ確かめる') : btn('rv-mode-list', null, '一覧で確かめる');
+      const other = mob ? btn('rv-mode-list', null, '一覧で見る') : btn('rv-mode-step', null, '1節ずつ確かめる');
+      h += '<div class="cmp-mine-act cmp-mine-rv-main">'
+        + btn('rv-save', null, fit.fit && !R.checked ? 'このまま保存' : 'この割り振りで保存', '', 'is-primary') + look + other + back + '</div>';
+    } else if (R.mode === 'step') {
+      const i = Math.min(Math.max(0, R.idx), R.segs.length - 1);
+      const vt = vText(i);
+      const open = R.fix === i;
+      h += `<div class="cmp-mine-step${vt.out ? ' is-out' : ''}" data-i="${i}">`
+        + `<div class="cmp-mine-step-h"><span class="cmp-mine-step-p">${i + 1}/${R.segs.length}</span><span class="cmp-mine-rv-v">${esc(vt.text)}</span></div>`
+        + (open ? fixHtml(i, vt.text) : textHtml(i))
+        + '<div class="cmp-mine-act cmp-mine-step-nav">'
+        + `<button type="button" data-mine="rv-prev"${i ? '' : ' disabled'}>← 前へ</button>`
+        + btn('rv-fix', i, open ? '直すを閉じる' : '直す')
+        + btn('rv-next', null, i < R.segs.length - 1 ? '合っている、次へ' : '合っている、保存へ', '', 'is-primary')
+        + '</div></div>'
+        + `<div class="cmp-mine-act cmp-mine-rv-sub">${btn('rv-mode-sum', null, '要約と保存へ')}${btn('rv-mode-list', null, '一覧で見る')}${back}</div>`;
+    } else {
+      h += '<ol class="cmp-mine-rows">';
+      R.segs.forEach((sg, i) => {
+        const vt = vText(i);
+        const open = R.fix === i;
+        h += `<li data-i="${i}" class="${vt.out ? 'is-out' : ''}${open ? ' is-fix' : ''}"><div class="cmp-mine-rv-h"><span class="cmp-mine-rv-v">${esc(vt.text)}</span>`
+          + `<span class="cmp-mine-act">${btn('rv-fix', i, open ? '閉じる' : '直す')}</span></div>`
+          + (open ? fixHtml(i, vt.text) : textHtml(i)) + '</li>';
+      });
+      h += `</ol><div class="cmp-mine-act">${back}</div>`
+        /* 保存ボタンは画面下に固定（スクロール位置によらず見える） */
+        + '<div class="cmp-mine-act cmp-mine-rv-bar">'
+        + btn('rv-save', null, 'この割り振りで保存', '', 'is-primary')
+        + (mob ? btn('rv-mode-step', null, '1節ずつ見る') : '') + btn('rv-mode-sum', null, '要約へ') + '</div>';
     }
-    h += '<div class="cmp-mine-act"><button type="button" data-mine="rv-save">この割り振りで保存</button><button type="button" data-mine="rv-back">貼り直しに戻る</button></div>'
-      + `<p class="cmp-mine-note">${MINE_NOTE}</p><p class="cmp-mine-msg" role="status">${msg ? esc(msg) : ''}</p></div>`;
+    h += `<p class="cmp-mine-msg" role="status">${msg ? esc(msg) : ''}</p></div>`;
     return h;
   }
   /* 確認画面の入力（訳名・開始節・本文）を下書きへ写す（描き直さない） */
@@ -1931,6 +2047,28 @@
       return;
     }
     if (act === 'rv-save') { mineReviewSave(); return; }
+    /* #697：見せ方の切り替えと1節ずつの移動 */
+    if (act === 'rv-mode-sum' || act === 'rv-mode-step' || act === 'rv-mode-list') {
+      R.mode = act.slice(8);
+      R.fix = -1;
+      if (R.mode === 'step') R.idx = Math.min(Math.max(0, R.idx), R.segs.length - 1);
+      mineReviewRerender(R.mode === 'step');
+      return;
+    }
+    if (act === 'rv-prev' || act === 'rv-next') {
+      R.fix = -1;
+      if (act === 'rv-prev') R.idx = Math.max(0, R.idx - 1);
+      else if (R.idx < R.segs.length - 1) R.idx++;
+      else { R.mode = 'sum'; R.checked = true; }   /* 最後の節の次は要約と保存 */
+      mineReviewRerender(true);
+      return;
+    }
+    if (act === 'rv-fix') {
+      R.fix = R.fix === i ? -1 : i;
+      if (R.mode === 'step') R.idx = i;
+      mineReviewRerender(false, R.fix);
+      return;
+    }
     if (!sg) return;
     if (act === 'rv-gap+') sg.gap++;
     else if (act === 'rv-gap-' && sg.gap > 0) sg.gap--;
@@ -1946,13 +2084,26 @@
       const at = ta ? ta.selectionStart : -1;
       const a = sg.text.slice(0, at).trim();
       const b = sg.text.slice(at).trim();
-      if (!(at > 0) || !a || !b) { rerenderMine('分ける位置に、本文の中のカーソルを置いてから押してください。'); return; }
+      if (!(at > 0) || !a || !b) { R.fix = i; mineReviewRerender(false, i, '分ける位置に、本文の中のカーソルを置いてから押してください。'); return; }
       R.segs.splice(i, 1, { text: a, n: 1, gap: sg.gap }, { text: b, n: Math.max(1, sg.n - 1), gap: 0 });
     } else if (act === 'rv-drop') {
       R.dropped.push(sg.text);
       R.segs.splice(i, 1);
     } else return;
-    rerenderMine('');
+    /* #697：操作の後は同じかたまり（除いたときは次のかたまり）に留まる。進捗と節番号は描き直しで割り振りに追随する */
+    if (!R.segs.length) { R.mode = 'sum'; R.fix = -1; R.idx = 0; mineReviewRerender(false); return; }
+    R.idx = Math.min(i, R.segs.length - 1);
+    R.fix = act === 'rv-drop' ? -1 : Math.min(i, R.segs.length - 1);
+    mineReviewRerender(false, R.fix);
+  }
+  /* 確認画面の描き直し。top＝1節ずつの枠を画面に入れる／keep＝「直す」を開いたかたまりを画面に入れる（一覧のスクロール位置は保つ） */
+  function mineReviewRerender(top, keep, msg) {
+    rerenderMine(msg || '');
+    document.querySelectorAll('.cmp-pane[data-view="mine"] .cmp-body').forEach((b) => {
+      const el = top ? b.querySelector('.cmp-mine-step, .cmp-mine-rv-sum')
+        : (keep != null && keep >= 0 ? b.querySelector(`.cmp-mine-rows li[data-i="${keep}"], .cmp-mine-step`) : null);
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: top ? 'start' : 'nearest' });
+    });
   }
   function mineReviewSave() {
     const R = mineReview;
@@ -2173,15 +2324,20 @@
       return;
     }
     if (mineReviewInput(t)) return;
-    if (t.matches('.cmp-mine-label')) { t.dataset.auto = 'off'; return; }
+    if (t.matches('.cmp-mine-label')) { t.dataset.auto = 'off'; mineEdSummary(t.closest('.cmp-mine-ed')); return; }
     if (!t.matches('.cmp-mine-in')) return;
-    const li = t.closest('.cmp-mine-ed') && t.closest('.cmp-mine-ed').querySelector('.cmp-mine-label');
-    if (!li || li.dataset.auto === 'off') return;
-    const det = mineDetectLabel(t.value);
-    if (det && det.name) { li.value = det.name; return; }
-    /* #575：アプリのコピーの権利の一文・bible.com の URL・ESV の略号から読めた訳名 */
-    const p = det ? null : CD.parseImported(t.value, bookList());
-    if (p && p.label) li.value = p.label;
+    const ed = t.closest('.cmp-mine-ed');
+    const li = ed && ed.querySelector('.cmp-mine-label');
+    if (li && li.dataset.auto !== 'off') {
+      const det = mineDetectLabel(t.value);
+      if (det && det.name) li.value = det.name;
+      else {
+        /* #575：アプリのコピーの権利の一文・bible.com の URL・ESV の略号から読めた訳名 */
+        const p = det ? null : CD.parseImported(t.value, bookList());
+        if (p && p.label) li.value = p.label;
+      }
+    }
+    mineEdSummary(ed);   /* #697：読み取り結果の要約と主ボタンの名前 */
   });
   /* 本文の違い（#545。#666 で面の単位から、本文の下の注釈へ）：範囲内の違いを、データにある読みと本人の一言だけで出す。
      印なし（no_effect）は違いの提示のみ（評価ラベルを付けない）。違いのある節だけを節番号つきで出し、折りたためる（既定は開く。

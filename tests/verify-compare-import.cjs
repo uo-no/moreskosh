@@ -153,8 +153,47 @@ check('countChars：空白・改行・引用符・括弧を数えない。句読
   check('#595 C 旧約：39書すべての書コードを読む', all39);
   check('#595 新約だけの書の一覧では旧約の共有は自動経路にしない（従来どおり）', CD.parseImported('「試し文。」\nhttps://bible.com/bible/1819/gen.1.1-2.新共同訳', BOOKS).route !== 'C');
   check('#595 C 新約は旧約を足しても同じ', J(CD.parseImported('「一節の試し文。二節の試し文。」\nhttps://bible.com/bible/1820/1pe.2.1-2.口語訳', WITH_OT).ref) === J({ book: '1PE', ch: 2, from: 1, to: 2 }));
-  check('#595 経路A は新約のまま（旧約の書名は読まない）', CD.parseImported('"一節の試し文。\n二節の試し文。"\n創世記　1章1～2節\n聖書 新改訳2017©2017新日本聖書刊行会', WITH_OT).route === 'plain');
-  check('#595 経路B は新約のまま', CD.parseImported('Genesis 1:1-2\n[1] One 試し文. [2] Two 試し文.', WITH_OT).route !== 'B');
+  /* #697：経路A・B も旧約を読む（#595 では新約に限っていた） */
+  {
+    /* 本人が 2026-12-16 に iPhone の新改訳アプリから貼った形（申命記6:1–25）。本文は試し文に置き換え */
+    const body = Array.from({ length: 25 }, (_, i) => `試し文その${i + 1}。`);
+    body[0] = '"' + body[0];
+    body[24] += '"';
+    const t = body.join('\n') + '\n申命記 6章1～25節\n聖書 新改訳2017©2017新日本聖書刊行会';
+    const r = CD.parseImported(t, WITH_OT);
+    check('#697 A 旧約：申命記6:1–25 は経路A', r.route === 'A', r.route);
+    check('#697 A 旧約：箇所 DEU 6:1–25', J(r.ref) === J({ book: 'DEU', ch: 6, from: 1, to: 25 }), r.ref);
+    check('#697 A 旧約：訳名は新改訳2017', r.label === '新改訳2017', r.label);
+    check('#697 A 旧約：25のかたまり・引用符を落とす', r.segs.length === 25 && r.segs[0].text === "試し文その1。" && r.segs[24].text === "試し文その25。", r.segs.length);
+    check('#697 A 旧約：参照行と権利の一文は取り込まない行に入り、本文に入らない', J(r.dropped) === J(['申命記 6章1～25節', '聖書 新改訳2017©2017新日本聖書刊行会']) && !r.segs.some((x) => /申命記|©|刊行会/.test(x.text)), r.dropped);
+    /* 参照行の区切りが全角空白のときも同じ */
+    const r2 = CD.parseImported('"一節の試し文。\n二節の試し文。"\n創世記　1章1～2節\n聖書 新改訳2017©2017新日本聖書刊行会', WITH_OT);
+    check('#697 A 旧約：創世記（全角空白）', r2.route === 'A' && J(r2.ref) === J({ book: 'GEN', ch: 1, from: 1, to: 2 }), r2);
+    /* 「第一」の付く旧約の書 */
+    const r3 = CD.parseImported('"一節の試し文。"\nサムエル記 第一　3章10節', WITH_OT);
+    check('#697 A 旧約：サムエル記 第一', r3.route === 'A' && J(r3.ref) === J({ book: '1SA', ch: 3, from: 10, to: 10 }), r3);
+    /* 新約だけの書の一覧（旧約を含めない呼び出し）では、旧約の書名は従来どおり読まない */
+    check('#697 A 新約だけの一覧では旧約の書名を読まない', CD.parseImported(t, BOOKS).route === 'plain');
+  }
+  {
+    const t = 'Deuteronomy 6:4-6\nThe Greatest Commandment\n[4] Verse four 試し文. [5] Verse five 試し文.\n[6] Verse six 試し文.\nESV';
+    const r = CD.parseImported(t, WITH_OT);
+    check('#697 B 旧約：Deuteronomy 6:4-6', r.route === 'B' && J(r.ref) === J({ book: 'DEU', ch: 6, from: 4, to: 6 }) && r.label === 'ESV', r);
+    check('#697 B 旧約：3節・見出しは落とす', J(r.segs.map((x) => x.text)) === J(['Verse four 試し文.', 'Verse five 試し文.', 'Verse six 試し文.']) && r.dropped.includes('The Greatest Commandment'), r.segs);
+    const g = CD.parseImported('Genesis 1:1-2\n[1] One 試し文. [2] Two 試し文.', WITH_OT);
+    check('#697 B 旧約：Genesis', g.route === 'B' && g.ref.book === 'GEN', g.route);
+    const ab = [['1 Samuel 3:10', '1SA'], ['Song of Solomon 2:1', 'SNG'], ['Psalm 23:1', 'PSA'], ['Ps. 23:1', 'PSA'], ['Judges 6:12', 'JDG'], ['Jude 1:3', 'JUD'], ['Ezek 37:1', 'EZK'], ['Phil 2:5', 'PHP']];
+    const bad = ab.filter(([h, k]) => { const x = CD.parseImported(`${h}\n[${h.split(':')[1]}] 試し文.`, WITH_OT); return !(x.route === 'B' && x.ref.book === k); });
+    check('#697 B 旧約：英語の書名・略称（新約の綴りと取り違えない）', !bad.length, bad);
+  }
+  {
+    /* 旧約を足しても新約の判定は変わらない（経路A・B） */
+    const a = CD.parseImported('"二節の試し文。\n三節の試し文。"\nコリント人への手紙 第二　5章2～3節\n聖書 新改訳2017©2017新日本聖書刊行会', WITH_OT);
+    const b = CD.parseImported('Matthew 1:1-3\nThe Genealogy of Jesus Christ\n[1] Verse one test text.\n[2] Verse two test text, [3] and verse three test text.\nESV', WITH_OT);
+    check('#697 旧約を足しても新約の A・B は同じ', a.route === 'A' && J(a.ref) === J({ book: '2CO', ch: 5, from: 2, to: 3 }) && b.route === 'B' && J(b.ref) === J({ book: 'MAT', ch: 1, from: 1, to: 3 }));
+    const ALL_EN = WITH_OT.every((x) => CD.parseImported(`${x.key} 1:1\n[1] 試し文.`, WITH_OT).ref?.book === x.key);
+    check('#697 B 66書すべて書のキー（例 DEU 1:1）でも読む', ALL_EN);
+  }
   /* 物差し：口語訳1955 の旧約（リポジトリ内の本文）を数えた値が、生成データと一致する。本文は生成データに無い */
   const RD = path.join(__dirname, '..', 'public', 'assets', 'data', 'compare-ruler');
   const ja = JSON.parse(fs.readFileSync(path.join(RD, 'JA1955', 'GEN.json'), 'utf8'));

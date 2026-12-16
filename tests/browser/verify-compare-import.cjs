@@ -74,7 +74,13 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     await pg.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mine-mgr"]');
   }
   const store = () => page.evaluate(() => JSON.parse(localStorage.getItem('compare_texts_v2') || '{}'));
-  const rvRows = () => page.$$eval(`${MINE} .cmp-mine-rows li`, (lis) => lis.map((li) => [li.querySelector('.cmp-mine-rv-v').textContent, li.querySelector('textarea').value]));
+  /* #697：確認画面は要約・1節ずつ・一覧の3つの見せ方。行を読むときは一覧に切り替える（本文は表示だけ、「直す」を開いた行は textarea） */
+  const toList = async (pg = page) => { if (!(await pg.$(`${MINE} .cmp-mine-rv[data-mode="list"]`))) { await pg.click(`${MINE} [data-mine="rv-mode-list"]`); await pg.waitForTimeout(80); } };
+  const rvRows = async () => { await toList(); return page.$$eval(`${MINE} .cmp-mine-rows li`, (lis) => lis.map((li) => [li.querySelector('.cmp-mine-rv-v').textContent, li.querySelector('textarea') ? li.querySelector('textarea').value : li.querySelector('.cmp-mine-rv-x').textContent])); };
+  /* 修正の操作：一覧でその行の「直す」を開いてから押す */
+  const openFix = async (i, pg = page) => { await toList(pg); if (!(await pg.$(`${MINE} .cmp-mine-rows li.is-fix[data-i="${i}"]`))) { await pg.click(`${MINE} .cmp-mine-rows li[data-i="${i}"] [data-mine="rv-fix"]`); await pg.waitForTimeout(80); } };
+  const rvOp = async (act, i) => { await openFix(i); await page.click(`${MINE} [data-mine="${act}"][data-i="${i}"]`); await page.waitForTimeout(100); };
+  const rvFill = async (i, text) => { await openFix(i); await page.fill(`${MINE} .cmp-mine-rv-t[data-i="${i}"]`, text); };
   const laneRows = (label) => page.$$eval(`${MINE} .cmp-mine-t${label ? `[data-label="${label}"]` : ''}`, (els) => els.map((el) => [el.dataset.v, el.textContent]));
   async function paste(text, { label } = {}) {
     const ed = await page.$(`${MINE} .cmp-mine-h [data-mine="new"]`);
@@ -92,7 +98,8 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   const labA = await page.$eval(`${MINE} .cmp-mine-label`, (el) => el.value);
   check('A 訳名の既定値が権利の一文から入る（新改訳2017）', labA === '新改訳2017', labA);
   await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
-  const rvA = await page.evaluate((M) => ({ guide: document.querySelector(`${M} .cmp-mine-rv .cmp-mine-guide`).textContent, drop: [...document.querySelectorAll(`${M} .cmp-mine-drop li`)].map((l) => l.textContent) }), MINE);
+  const rvA = await page.evaluate((M) => ({ guide: document.querySelector(`${M} .cmp-mine-rv .cmp-mine-rv-sum`).textContent, drop: [...document.querySelectorAll(`${M} .cmp-mine-drop li`)].map((l) => l.textContent), mode: document.querySelector(`${M} .cmp-mine-rv`).dataset.mode, save: (document.querySelector(`${M} [data-mine="rv-save"]`) || {}).textContent }), MINE);
+  check('#697 A 節数が範囲とぴったりなら要約から「このまま保存」（修正ボタンは出ていない）', rvA.mode === 'sum' && rvA.save === 'このまま保存' && !(await page.$(`${MINE} [data-mine="rv-gap+"]`)), JSON.stringify(rvA));
   const rowsA = await rvRows();
   check('A 確認画面：形・保存先（2コリント 5章 2–3節）を出す', rvA.guide.includes('新改訳アプリのコピー') && rvA.guide.includes('コリント人への手紙 第二 5章 2–3節'), rvA.guide);
   check('A 確認画面：1行＝1節で 2節・3節に割り振る', JSON.stringify(rowsA) === JSON.stringify([['2節', '二節の試し文。'], ['3節', '三節の試し文。']]), JSON.stringify(rowsA));
@@ -114,7 +121,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   await page.fill(`${MINE} .cmp-mine-label`, 'ESV');
   await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
   const rowsB = await rvRows();
-  const guideB = await page.$eval(`${MINE} .cmp-mine-rv .cmp-mine-guide`, (p) => p.textContent);
+  const guideB = await page.$eval(`${MINE} .cmp-mine-rv .cmp-mine-rv-sum`, (p) => p.textContent);
   check('B 確認画面：ESV の形・保存先（マタイ 1章 1–3節）。見出しを除き [n] で3つに割る（同じ段落の [2][3] も）', guideB.includes('ESV アプリのコピー') && guideB.includes('マタイの福音書 1章 1–3節') && JSON.stringify(rowsB.map((r) => r[0])) === '["1節","2節","3節"]' && rowsB[2][1] === 'and verse three 試し文.', `${labB}|${JSON.stringify(rowsB)}`);
   await page.click(`${MINE} [data-mine="rv-save"]`); await page.waitForTimeout(200);
   const mB = await msg();
@@ -129,7 +136,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
 
   /* ───── C：文字数による割り振り（#587）／かたまりのまま／境目を置いて分ける ───── */
   const importRv = async () => { await page.click(`${MINE} [data-mine="import"]`); await page.waitForSelector(`${MINE} .cmp-mine-rv`, { timeout: 10000 }); await page.waitForTimeout(100); };
-  const rvGuide = () => page.$$eval(`${MINE} .cmp-mine-rv .cmp-mine-guide`, (ps) => ps.map((p) => p.textContent).join(' '));
+  const rvGuide = () => page.$eval(`${MINE} .cmp-mine-rv .cmp-mine-rv-sum`, (p) => p.textContent);
   const cc = () => page.evaluate(() => JSON.parse(localStorage.getItem('compare_charcounts_v1') || 'null'));
   await openRef('1PE.2.1-3');
   await paste(SAMPLE_C1);
@@ -138,10 +145,10 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   const rowsC = await rvRows();
   const gC = await rvGuide();
   check('#587 段階2：記録が無ければ口語訳1955の割合で見当をつけ、文末に合わせて割る（下書き）', labC === '口語訳' && JSON.stringify(rowsC) === JSON.stringify([['1節', '一節の試し文。'], ['2節', '二節の試し文。']]) && gC.includes('口語訳（1955年版）の節の長さの割合') && gC.includes('必ず確かめて'), `${labC} ${JSON.stringify(rowsC)} ${gC}`);
-  await page.click(`${MINE} [data-mine="rv-join"][data-i="0"]`); await page.waitForTimeout(100);
+  await rvOp('rv-join', 0);
   const rowsCj = await rvRows();
   check('C 「次とつなぐ」で範囲のかたまり（1–2節）に戻せる', JSON.stringify(rowsCj) === JSON.stringify([['1–2節', '一節の試し文。\n二節の試し文。']]), JSON.stringify(rowsCj));
-  await page.fill(`${MINE} .cmp-mine-rv-t[data-i="0"]`, '一節の試し文。二節の試し文。');
+  await rvFill(0, '一節の試し文。二節の試し文。');
   await page.click(`${MINE} [data-mine="rv-save"]`); await page.waitForTimeout(200);
   const laneC = await laneRows();
   check('C かたまりのまま保存：1節に「1–2節」の札と本文、2節は「1節の本文に含む」', laneC[0][1] === '1–2節一節の試し文。二節の試し文。' && laneC[1][1] === '（1節の本文に含む）' && laneC[2][1] === '（未入力）', JSON.stringify(laneC));
@@ -153,10 +160,12 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   check('#587 合節のかたまりは文字数を記録しない', !cc0 || !cc0.versions['bible.com:1820'] || !cc0.versions['bible.com:1820'].counts['1PE.2'] || !Object.keys(cc0.versions['bible.com:1820'].counts['1PE.2']).length, JSON.stringify(cc0));
   await paste(SAMPLE_C2);
   await importRv();
-  await page.click(`${MINE} [data-mine="rv-join"][data-i="0"]`); await page.waitForTimeout(100);
-  await page.fill(`${MINE} .cmp-mine-rv-t[data-i="0"]`, '一節の別の試し文。二節の別の試し文。');
+  await rvOp('rv-join', 0);
+  await rvFill(0, '一節の別の試し文。二節の別の試し文。');
   await page.evaluate((M) => { const ta = document.querySelector(`${M} .cmp-mine-rv-t[data-i="0"]`); const at = ta.value.indexOf('。') + 1; ta.focus(); ta.setSelectionRange(at, at); }, MINE);
   await page.click(`${MINE} [data-mine="rv-split"][data-i="0"]`); await page.waitForTimeout(150);
+  const fixKept = await page.$(`${MINE} .cmp-mine-rows li.is-fix[data-i="0"]`);
+  check('#697 「ここで分ける」の後も同じ行の「直す」が開いたまま', !!fixKept);
   const rowsC2 = await rvRows();
   check('C 「ここで分ける」で 1節・2節に境目を置ける', JSON.stringify(rowsC2) === JSON.stringify([['1節', '一節の別の試し文。'], ['2節', '二節の別の試し文。']]), JSON.stringify(rowsC2));
   await page.click(`${MINE} [data-mine="rv-save"]`); await page.waitForTimeout(200);
@@ -188,18 +197,18 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   /* ───── 手動（印の無い文） ───── */
   await paste(SAMPLE_PLAIN, { label: '私訳' });
   await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
-  const g0 = await page.$eval(`${MINE} .cmp-mine-rv .cmp-mine-guide`, (p) => p.textContent);
+  const g0 = await page.$eval(`${MINE} .cmp-mine-rv .cmp-mine-rv-sum`, (p) => p.textContent);
   const r0 = await rvRows();
   check('手動：今開いている章の開始節（1）から1行＝1節。段落は割らない', g0.includes('印の無い文') && g0.includes('今開いている章') && JSON.stringify(r0.map((r) => r[0])) === '["1節","2節","3節","4節"]' && r0[0][1] === '一つ目の段落の試し文。文が二つある。', JSON.stringify(r0));
   await page.fill(`${MINE} .cmp-mine-start`, '2'); await page.dispatchEvent(`${MINE} .cmp-mine-start`, 'change'); await page.waitForTimeout(150);
   const r1 = (await rvRows()).map((r) => r[0]);
-  await page.click(`${MINE} [data-mine="rv-gap+"][data-i="1"]`); await page.waitForTimeout(100);
+  await rvOp('rv-gap+', 1);
   const r2 = (await rvRows()).map((r) => r[0]);
-  await page.click(`${MINE} [data-mine="rv-gap-"][data-i="1"]`); await page.waitForTimeout(100);
-  await page.click(`${MINE} [data-mine="rv-n+"][data-i="0"]`); await page.waitForTimeout(100);
+  await rvOp('rv-gap-', 1);
+  await rvOp('rv-n+', 0);
   const r3 = (await rvRows()).map((r) => r[0]);
-  await page.click(`${MINE} [data-mine="rv-drop"][data-i="3"]`); await page.waitForTimeout(100);
-  await page.click(`${MINE} [data-mine="rv-join"][data-i="1"]`); await page.waitForTimeout(100);
+  await rvOp('rv-drop', 3);
+  await rvOp('rv-join', 1);
   const r4 = await rvRows();
   check('手動：開始節を 2 にすると全体がずれる', JSON.stringify(r1) === '["2節","3節","4節","5節"]', JSON.stringify(r1));
   check('手動：「前に1節空ける」で節の飛びを吸収（3節を空けて 4節から）', JSON.stringify(r2) === '["2節","4節（前の1節は空ける）","5節","6節"]', JSON.stringify(r2));
@@ -221,13 +230,18 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
   const nm = { rv: !!(await page.$(`${MINE} .cmp-mine-rv`)), msg: await msg() };
   check('#550 節番号つきの行は従来どおり確認画面なしで保存', !nm.rv && nm.msg === '「番号つき」として2節を取り込みました。', JSON.stringify(nm));
+  /* #697：主ボタンは1つ（「確かめてから取り込む」は無くした）。節番号つきの行は「取り込む」、確認画面を挟む形は「確認して取り込む」 */
   await paste('2 二節の番号つき試し文\n3 三節の番号つき試し文', { label: '番号つき2' });
-  await page.click(`${MINE} [data-mine="review"]`); await page.waitForTimeout(200);
-  const nr = await rvRows();
-  check('#550 「確かめてから取り込む」で番号つきも確認画面へ（2節・3節）', JSON.stringify(nr.map((r) => r[0])) === '["2節","3節"]', JSON.stringify(nr));
+  const nb = await page.evaluate((M) => ({ btns: [...document.querySelectorAll(`${M} .cmp-mine-ed .cmp-mine-act button`)].filter((b) => !b.hidden).map((b) => b.textContent), sum: document.querySelector(`${M} .cmp-mine-sum`).textContent }), MINE);
+  check('#697 節番号つき：主ボタン「取り込む」1つ・要約「番号つき2・節番号つきの行として2節」', JSON.stringify(nb.btns) === JSON.stringify(['取り込む', 'やめる']) && nb.sum === '番号つき2・節番号つきの行として2節を読み取りました。', JSON.stringify(nb));
+  const PL2 = '二節の印の無い試し文。\n三節の印の無い試し文。';
+  await page.fill(`${MINE} textarea.cmp-mine-in`, PL2);
+  const nb2 = await page.$eval(`${MINE} [data-mine="import"]`, (b) => b.textContent);
+  check('#697 印の無い文に貼り替えると主ボタンは「確認して取り込む」', nb2 === '確認して取り込む', nb2);
+  await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
   await page.click(`${MINE} [data-mine="rv-back"]`); await page.waitForTimeout(150);
   const back = await page.evaluate((M) => ({ ta: (document.querySelector(`${M} textarea.cmp-mine-in`) || {}).value, rv: !!document.querySelector(`${M} .cmp-mine-rv`) }), MINE);
-  check('「貼り直しに戻る」で入力欄に貼った文が残る（保存しない）', !back.rv && back.ta === '2 二節の番号つき試し文\n3 三節の番号つき試し文' && !(await store())['1PE.2'].entries.some((e) => e.label === '番号つき2'), JSON.stringify(back));
+  check('「貼り直しに戻る」で入力欄に貼った文が残る（保存しない）', !back.rv && back.ta === PL2 && !(await store())['1PE.2'].entries.some((e) => e.label === '番号つき2'), JSON.stringify(back));
 
   /* ───── 削除は合節もいっしょに消す ───── */
   await page.click(`${MINE} [data-mine="cancel"]`); await page.waitForTimeout(150);
