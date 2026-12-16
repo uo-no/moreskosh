@@ -234,6 +234,32 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       check('D6 スマホ：読めない入力では書・章の選択が入力欄のすぐ上（固定）に出る。閉じると消える', Math.abs(k.pb - k.ft) <= 1 && k.pos === 'fixed' && (await (async () => { await page.click('#dsh-pick-x'); return !(await page.isVisible('#dsh-pick')); })()), JSON.stringify(k));
       await ctx.close();
     }
+    /* #702：キーボード相当（visualViewport の高さが縮んだ状態）ではボトムナビを隠し、入力欄はキーボードのすぐ上。戻すと元どおり */
+    {
+      const { ctx, page } = await open(browser, SP, { last: '/prep/rom/8', items: ITEMS });
+      await page.addInitScript(() => {
+        const t = new EventTarget();
+        const vv = { height: innerHeight, offsetTop: 0, addEventListener: (...a) => t.addEventListener(...a), removeEventListener: (...a) => t.removeEventListener(...a) };
+        Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+        window.__kb = (h) => { vv.height = innerHeight - h; t.dispatchEvent(new Event('resize')); };
+      });
+      await page.goto(base + '/prep/dashboard');
+      await waitReady(page);
+      const st = () => page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const nav = document.getElementById('dsh-nav'); return { navVis: getComputedStyle(nav).visibility, navHref: Array.from(nav.querySelectorAll('a')).length, fb: Math.round(r('#dsh-find').bottom), nt: Math.round(r('#dsh-nav').top), vh: innerHeight, over: document.documentElement.scrollWidth - innerWidth }; });
+      const a = await st();
+      await page.evaluate(() => window.__kb(300));
+      await page.waitForTimeout(100);
+      const b = await st();
+      await shot(page, 'dashboard-sp-keyboard.png');
+      await page.evaluate(() => window.__kb(0));
+      await page.waitForTimeout(100);
+      const c = await st();
+      check('#702 キーボードなし：ナビ表示、入力欄はナビ直上', a.navVis === 'visible' && Math.abs(a.fb - a.nt) <= 1 && a.over <= 0, JSON.stringify(a));
+      check('#702 キーボード相当：ナビは見えず、入力欄はキーボードのすぐ上。ナビの部品は残る', b.navVis === 'hidden' && b.navHref === a.navHref && Math.abs(b.fb - (b.vh - 300)) <= 1 && b.over <= 0, JSON.stringify(b));
+      check('#702 戻すとナビが再び見え、入力欄はナビ直上に戻る', c.navVis === 'visible' && c.fb === a.fb && Math.abs(c.fb - c.nt) <= 1, JSON.stringify(c));
+      check('#702 エラーなし', page.errors.length === 0, page.errors.join(' | '));
+      await ctx.close();
+    }
     /* D9：使えない状態（ご利用プラン終了）→ 一覧の下に案内とボタン。スマホ */
     {
       const sub = { status: 'canceled', plan: 'monthly', current_period_end: new Date(Date.now() - 86400e3).toISOString(), cancel_at_period_end: false, updated_at: '2026-12-09T00:00:00Z' };

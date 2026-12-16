@@ -64,15 +64,17 @@
     setupPick();
     followKeyboard();
   }
-  /* #698：スマホでキーボードが出たら、入力欄をキーボードの上へ（ボトムナビはキーボードの下に隠れる）。visualViewport が無い環境では何もしない */
+  /* #698：スマホでキーボードが出たら、入力欄をキーボードの上へ（#702：ボトムナビは隠す）。visualViewport が無い環境では何もしない */
   function followKeyboard() {
     const vv = window.visualViewport;
     if (!vv) return;
-    const root = document.documentElement.style;
+    const el = document.documentElement;
+    const root = el.style;
     const upd = () => {
       const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-      if (kb > 80) { root.setProperty('--dsh-kb', kb + 'px'); root.setProperty('--dsh-nav-hide', '56px'); }
-      else { root.removeProperty('--dsh-kb'); root.removeProperty('--dsh-nav-hide'); }
+      /* #702：キーボードありの間はボトムナビを表示だけ隠す（クラスで CSS が切り替える。部品・リンクは変えない） */
+      if (kb > 80) { root.setProperty('--dsh-kb', kb + 'px'); root.setProperty('--dsh-nav-hide', '56px'); el.classList.add('dsh-kb-open'); }
+      else { root.removeProperty('--dsh-kb'); root.removeProperty('--dsh-nav-hide'); el.classList.remove('dsh-kb-open'); }
     };
     vv.addEventListener('resize', upd);
     vv.addEventListener('scroll', upd);

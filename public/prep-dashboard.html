@@ -134,6 +134,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
   .dsh-top .in { grid-template-columns: 1fr auto; grid-template-areas: "brand acct"; gap: var(--space-sm); min-height: 0; }
   /* #698：入力欄はボトムナビ（56px＋safe-area）のすぐ上に固定。キーボード時は --dsh-kb（JS が visualViewport から設定）だけ持ち上げる */
   .dsh-find { position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom, 0px) - var(--dsh-nav-hide, 0px) + var(--dsh-kb, 0px)); z-index: 11; box-sizing: border-box; padding: var(--space-sm) max(var(--space-md), env(safe-area-inset-right, 0px)) var(--space-sm) max(var(--space-md), env(safe-area-inset-left, 0px)); background: var(--bg); border-top: 1px solid var(--border); box-shadow: 0 -2px 8px rgba(0,0,0,0.06); }
+  .dsh-kb-open .dsh-nav { visibility: hidden; } /* #702：キーボード表示中はボトムナビを隠す（表示のみ） */
   .dsh-find-ico { left: calc(max(var(--space-md), env(safe-area-inset-left, 0px)) + var(--space-md)); }
   .dsh-find input { min-height: 44px; font-size: var(--text-body-lg); }
   .dsh-pick { position: fixed; left: 0; right: 0; z-index: 11; bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 60px - var(--dsh-nav-hide, 0px) + var(--dsh-kb, 0px)); border-top: 1px solid var(--border); border-bottom: 0; box-shadow: 0 -2px 8px rgba(0,0,0,0.06); max-height: 50vh; overflow-y: auto; }
