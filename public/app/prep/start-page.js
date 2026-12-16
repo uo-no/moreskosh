@@ -6,7 +6,7 @@
  *
  * 回答は端末内（localStorage の prep_start_answers_v1）だけに置く。登録前はどこにも送らない。回答時刻は持たない。
  * 回答は、ワークスペースの構成（compare_config_v1）の mats・read・insp へ変換して書く（形は app/compare/compare-page.js の loadConfig が読む形）。
- *   mats の並び：ギリシャ語 → 日本語 → 英語 → その他（スウェーデン語・スペイン語）。read の初期値はギリシャ語、無ければ選んだ訳の先頭。
+ *   mats の並び：ギリシャ語 → 日本語 → 英語。read の初期値はギリシャ語、無ければ選んだ訳の先頭。
  *   Q3（#700：「横に何を置くか」。回答は side）：tool（調べるソフトの横）→ 左面「1節ずつ比較して読む」・右面 語義／paper（紙の聖書・注解書の横）→ 左面「○○を読む」・右面 語義（分布は著者別が最初）／
  *       see（まず見てみたい）→ 左面「○○を読む」・右面 語義。Q3 は最初に開く面だけを決め、Q1 の材料（mats・read）は替えない。
  *       旧 Q3（look＝dict／dist）の回答が残る端末：完了済みは look のまま完成画面から再開でき、構成は書き換えない。未完了の旧 look は捨てて答え直す。
@@ -24,11 +24,11 @@
   const IMPORT_HINT_KEY = 'prep_start_import_hint_v1';   /* Q2「取り込む」の人に、ワークスペースを初めて開いたとき1回だけ案内を出す印（compare-page.js が読む） */
   const DASH = '/prep/dashboard';
   const $ = (id) => document.getElementById(id);
-  const LANGS = ['ja', 'en', 'grc', 'other'];
-  const OTHERS = ['sv', 'es', 'own'];
+  const LANGS = ['ja', 'en', 'grc'];
+  const OLD_LANGS = ['other'];   /* 旧 Q1「その他」（#703 で外した）。端末に残る旧回答の読み取りだけに使う */
 
   /* ───────── 回答（端末内だけ） ───────── */
-  function defaults() { return { v: 1, step: 1, langs: ['ja', 'grc'], others: [], imp: null, side: null, look: null, done: false, applied: false }; }
+  function defaults() { return { v: 1, step: 1, langs: ['ja', 'grc'], imp: null, side: null, look: null, done: false, applied: false }; }
   const SIDES = ['tool', 'paper', 'see'];
   function readAnswers() {
     let o = null;
@@ -37,29 +37,29 @@
     const d = defaults();
     d.step = [1, 2, 3].includes(o.step) ? o.step : 1;
     d.langs = Array.isArray(o.langs) ? o.langs.filter((x, i, a) => LANGS.includes(x) && a.indexOf(x) === i) : d.langs;
-    d.others = Array.isArray(o.others) ? o.others.filter((x, i, a) => OTHERS.includes(x) && a.indexOf(x) === i) : [];
+    /* #703：旧回答の other／others は捨てる。ただし other だけで完了していた旧回答も、完成画面から再開できるよう完了の判定には数える */
+    const hadLang = d.langs.length > 0 || (Array.isArray(o.langs) && o.langs.some((x) => OLD_LANGS.includes(x)));
     d.imp = o.imp === 'yes' || o.imp === 'later' ? o.imp : null;
     d.side = SIDES.includes(o.side) ? o.side : null;
     /* 旧 Q3（look）は、完了済みの回答でだけ持ち越す（完成画面から再開するため）。未完了の旧 look は捨てる */
     d.look = d.side === null && o.done === true && (o.look === 'dict' || o.look === 'dist') ? o.look : null;
-    d.done = o.done === true && d.langs.length > 0 && d.imp !== null && (d.side !== null || d.look !== null);
+    d.done = o.done === true && hadLang && d.imp !== null && (d.side !== null || d.look !== null);
     d.applied = o.applied === true;
+    /* 未完了で Q1 の選択が空（旧回答で other だけ等）なら、Q1 から選び直す */
+    if (!d.done && d.langs.length === 0) d.step = 1;
     return d;
   }
   function saveAnswers(a) { try { localStorage.setItem(ANS_KEY, JSON.stringify(a)); } catch (_) { /* 保存できない環境でも、この画面の中では続けられる（静寂） */ } }
   function clearAnswers() { try { localStorage.removeItem(ANS_KEY); } catch (_) { /* 静寂 */ } }
 
   /* ───────── 回答 → 構成 ───────── */
-  const TR_OF = { ja: 'tr:JA1955', en: 'tr:WEB', sv: 'tr:KARLXII1873', es: 'tr:RVR1909' };
+  const TR_OF = { ja: 'tr:JA1955', en: 'tr:WEB' };
   function planOf(a) {
     const has = (x) => a.langs.includes(x);
-    const oth = has('other') ? a.others : [];
     const mats = [];
     if (has('grc')) mats.push('greek');
     if (has('ja')) mats.push(TR_OF.ja);
     if (has('en')) mats.push(TR_OF.en);
-    if (oth.includes('sv')) mats.push(TR_OF.sv);
-    if (oth.includes('es')) mats.push(TR_OF.es);
     /* #700：Q3 は最初に開く面だけを決める（左面の初期タブ left と右面 insp）。材料（mats・read）には触れない。
        tool＝左面「1節ずつ比較して読む」（text）／それ以外＝「○○を読む」（read）。右面は常に語義（dict）。paper は分布を開いたとき著者別が最初に出る（insp.dist='author'） */
     const left = a.side === 'tool' ? 'text' : 'read';
@@ -73,7 +73,7 @@
     return c && typeof c === 'object' && !Array.isArray(c) ? c : null;
   }
   /* 構成へ書く。既にある構成は、材料・「読む」の選択・右の面の初期タブだけを替え、ほかの設定（配置・文字サイズ等）は触らない。
-     材料が1つも決まらなかったとき（その他だけを選んだ等）は、材料と「読む」を書かない（未判定を埋めない） */
+     材料が1つも決まらなかったとき（旧回答で other だけ等）は、材料と「読む」を書かない（未判定を埋めない） */
   function writeConfig(p) {
     const cur = readConfig();
     const c = cur || { layout: '2h', panes: ['text', 'insp'], uiv: 615, rv: 666 };
@@ -131,8 +131,6 @@
   function renderStep(n) {
     if (n === 1) {
       document.querySelectorAll('input[name=lang]').forEach((i) => { i.checked = ans.langs.includes(i.value); });
-      document.querySelectorAll('input[name=other]').forEach((i) => { i.checked = ans.others.includes(i.value); });
-      $('st-other').hidden = !ans.langs.includes('other');
     } else if (n === 2) {
       document.querySelectorAll('input[name=imp]').forEach((i) => { i.checked = ans.imp === i.value; });
       $('st-q2-confirm').textContent = IMP_CONFIRM[ans.imp] || '';
@@ -147,7 +145,7 @@
     let ok = true, why = '';
     if (n === 1) { ok = ans.langs.length > 0; why = ok ? '' : '使う言語を1つ以上選んでください。'; }
     if (n === 2) { ok = ans.imp !== null; why = ok ? '' : 'どちらかを選んでください。'; }
-    if (n === 3) { ok = ans.side !== null; why = ok ? '' : 'どちらかを選んでください。'; }
+    if (n === 3) { ok = ans.side !== null; why = ok ? '' : 'どれか1つ選んでください。'; }
     $('st-next').disabled = !ok;
     msg(`st-q${n}-msg`, why, false);
   }
@@ -155,14 +153,7 @@
   /* ───────── 入力 ───────── */
   document.querySelectorAll('input[name=lang]').forEach((i) => i.addEventListener('change', () => {
     ans.langs = [...document.querySelectorAll('input[name=lang]:checked')].map((x) => x.value);
-    if (!ans.langs.includes('other')) ans.others = [];
-    $('st-other').hidden = !ans.langs.includes('other');
-    if (!ans.langs.includes('other')) document.querySelectorAll('input[name=other]').forEach((x) => { x.checked = false; });
     saveAnswers(ans); syncNext();
-  }));
-  document.querySelectorAll('input[name=other]').forEach((i) => i.addEventListener('change', () => {
-    ans.others = [...document.querySelectorAll('input[name=other]:checked')].map((x) => x.value);
-    saveAnswers(ans);
   }));
   document.querySelectorAll('input[name=imp]').forEach((i) => i.addEventListener('change', () => { ans.imp = i.value; $('st-q2-confirm').textContent = IMP_CONFIRM[ans.imp] || ''; saveAnswers(ans); syncNext(); }));
   document.querySelectorAll('input[name=side]').forEach((i) => i.addEventListener('change', () => { ans.side = i.value; ans.look = null; $('st-overwrite').hidden = true; pendingTarget = null; saveAnswers(ans); syncNext(); }));
