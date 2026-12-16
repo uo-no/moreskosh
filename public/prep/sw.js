@@ -20,7 +20,7 @@
  */
 'use strict';
 
-const SHELL_VERSION = 6;   /* 6：#685 で compare-links.js を加えた */
+const SHELL_VERSION = 7;   /* 6：#685 で compare-links.js を加えた。7：#686 で compare-copy.js を加えた */
 const DATA_VERSION = 1;
 const SHELL_PREFIX = 'prep-shell-v';
 const DATA_PREFIX = 'prep-data-v';
@@ -83,6 +83,7 @@ const SHELL = [
   '/app/account/account-export.js',
   '/app/compare/compare-data.js',
   '/app/compare/compare-links.js',
+  '/app/compare/compare-copy.js',
   '/app/prep/prep-nav.js',
   '/app/compare/compare-page.js',
   '/app/compare/compare-offline.js',
