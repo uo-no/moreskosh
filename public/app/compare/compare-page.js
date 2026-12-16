@@ -4045,7 +4045,7 @@
         h += failHtml(`ヘブライ語本文を読み込めませんでした${why ? `（${why}）` : ''}。時間をおいて開き直してください。ほかの行はそのまま使えます。`);
       }
     }
-    if (!n.all.length) h += '<p class="cmp-note cmp-otcmp-none">この章に取り込んだ訳はまだありません。「自分の訳文」のタブで貼ると、ここに節ごとに並びます。 <button type="button" class="cmp-btn" data-otlane="mine">自分の訳文を取り込む</button></p>';
+    if (!n.all.length) h += '<p class="cmp-note cmp-otcmp-none">この章に取り込んだ訳はまだありません。「自分の訳文」で貼ると、ここに節ごとに並びます。 <button type="button" class="cmp-btn" data-otlane="mine">自分の訳文を取り込む</button></p>';
     for (const v of S.verses) {
       h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
       if (n.heb) {
