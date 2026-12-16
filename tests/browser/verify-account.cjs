@@ -84,6 +84,7 @@ function mockSupabase(ctx, state) {
       if (one) return state.student ? json(200, state.student) : route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: 'null' });
       return json(200, state.student ? [state.student] : []);
     }
+    if (p === '/rest/v1/highlights') return json(200, req.method() === 'GET' ? (state.highlights || []) : []);   /* #692 */
     if (p === '/rest/v1/pdf_history') {
       if (req.method() === 'POST') return json(201, Object.assign({ id: 'h1', created_at: '2026-12-08T00:00:00Z', pdf_path: null }, body));
       return json(200, state.pdfs || []);
@@ -174,7 +175,7 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     await page.click('#acct-export');
     const file = await (await dl).path();
     const data = JSON.parse(require('fs').readFileSync(file, 'utf8'));
-    check('F 書き出し JSON（機械用の控え）：枠1・枠2・設定・生成履歴のすべて（#592）', data.format === 'moreskosh-account-export' && data.version === 2 && data.collected.length === 4 && data.collected[0].lemma === 'εὐαγγέλιον' && data.viewed.length === 1 && data.viewed[0].lemma === 'δύναμις' && data.settings[0].key === 'prep.compare_config' && data.pdf_history[0].target_label === 'ローマ 1:1' && JSON.stringify(Object.keys(data)) === JSON.stringify(['format', 'version', 'exported_at', 'account', 'collected', 'viewed', 'settings', 'pdf_history', 'student_declaration']) && data.student_declaration === null, Object.keys(data).join(','));
+    check('F 書き出し JSON（機械用の控え）：枠1・枠2・設定・生成履歴・ハイライトのすべて（#592・#692）', data.format === 'moreskosh-account-export' && data.version === 3 && data.collected.length === 4 && data.collected[0].lemma === 'εὐαγγέλιον' && data.viewed.length === 1 && data.viewed[0].lemma === 'δύναμις' && data.settings[0].key === 'prep.compare_config' && data.pdf_history[0].target_label === 'ローマ 1:1' && JSON.stringify(Object.keys(data)) === JSON.stringify(['format', 'version', 'exported_at', 'account', 'collected', 'viewed', 'settings', 'pdf_history', 'student_declaration', 'highlights']) && data.student_declaration === null && Array.isArray(data.highlights), Object.keys(data).join(','));
     const dl2 = page.waitForEvent('download');
     await page.click('#acct-export-txt');
     const d2 = await dl2;

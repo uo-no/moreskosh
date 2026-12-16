@@ -5,7 +5,8 @@
  * 形は2つだけ：
  *   ・書式つき（Word・Pages・Google ドキュメント向け）：html（最小限の要素だけ。色・フォントの指定なし）＋ text（プレーンで読める形）
  *   ・Markdown（Notion・Obsidian 向け）：markdown（text/plain として入れる）
- * 並び（両形共通。無い項目は節ごと出さない）：箇所名（FishGate のその箇所へのリンク）→ 自分の訳文 → 自分のメモ → 語カード → 記録した相互参照 → 記録した並行箇所。
+ * 並び（両形共通。無い項目は節ごと出さない）：箇所名（FishGate のその箇所へのリンク）→ 自分の訳文 → 自分のメモ → 語カード → 記録した節（#692：ハイライトから記録したもの）→ 記録した相互参照 → 記録した並行箇所。
+ * 記録に昇格していないハイライトは出さない（コピーは原稿へ渡すために選んだものの出口。#692）。
  * 記録した箇所は出典ごとの節に分け、並行箇所の節だけに CC BY-SA 4.0 の注記を付ける（注記の文は書き出し＝account-export.js の LINK_SECTIONS をそのまま使う）。
  *
  * ここでは並べて文字にするだけ。利用者の書いた本文は一字も変えない（改行の統一と前後の空行を落とすだけ）。語義の名前は呼び出し側が今の辞書から引いて渡す。
@@ -60,10 +61,12 @@
       .map(([kind, title]) => ({ title, rows: items.filter((x) => x.kind === kind && hasBody(x)) }))
       .filter((g) => g.rows.length);
     const cards = items.filter((x) => x.kind === 'word_card' && x.lemma);
+    /* #692：ハイライトから記録した節（箇所だけ。本文は持たない） */
+    const passages = items.filter((x) => x.kind === 'passage');
     const links = linkSections()
       .map((sec) => ({ title: sec.title, notice: sec.notice, rows: items.filter((x) => x.kind === sec.kind && typeof x.citation === 'string' && x.citation) }))
       .filter((sec) => sec.rows.length);
-    if (!notes.length && !cards.length && !links.length) return null;
+    if (!notes.length && !cards.length && !passages.length && !links.length) return null;
 
     /* 語カード1件 → { head（見出し語・Strong・語義）, source, url } */
     const cardParts = (x) => {
@@ -96,6 +99,11 @@
       }
       H.push('</ul>');
     }
+    if (passages.length) {
+      H.push('<h3>記録した節</h3>', '<ul>');
+      for (const x of passages) H.push(`<li>${htmlEsc(verseText(x))}</li>`);
+      H.push('</ul>');
+    }
     for (const sec of links) {
       H.push(`<h3>${htmlEsc(sec.title)}</h3>`, ...sec.notice.map((n) => `<p>${htmlEsc(n)}</p>`), '<ul>');
       for (const x of sec.rows) H.push(`<li>${htmlEsc(verseText(x))} → ${htmlEsc(linkLabel(x.citation))}</li>`);
@@ -116,6 +124,10 @@
         T.push(`・${c.verse} ${c.lemma}${c.strong ? `（${c.strong}）` : ''}${c.senses ? ` ${c.senses}` : ''}${c.source ? ` — 出典：${c.source}` : ''}${c.url ? ` ${c.url}` : ''}`);
       }
     }
+    if (passages.length) {
+      T.push('', '【記録した節】');
+      for (const x of passages) T.push(`・${verseText(x)}`);
+    }
     for (const sec of links) {
       T.push('', `【${sec.title}】`, ...sec.notice);
       for (const x of sec.rows) T.push(`・${verseText(x)} → ${linkLabel(x.citation)}`);
@@ -134,6 +146,10 @@
         const src = c.source ? `出典：${c.url ? `[${mdLinkText(c.source)}](${c.url})` : c.source}` : (c.url ? `[語ページ](${c.url})` : '');
         M.push(`- ${c.verse} **${c.lemma}**${c.strong ? `（${c.strong}）` : ''}${c.senses ? ` ${c.senses}` : ''}${src ? ` — ${src}` : ''}`);
       }
+    }
+    if (passages.length) {
+      M.push('', '### 記録した節', '');
+      for (const x of passages) M.push(`- ${verseText(x)}`);
     }
     for (const sec of links) {
       M.push('', `### ${sec.title}`, '');

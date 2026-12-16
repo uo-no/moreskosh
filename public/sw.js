@@ -27,7 +27,7 @@
  */
 'use strict';
 
-const APP_VERSION = 1;
+const APP_VERSION = 2;   /* 2：#692 で highlight-sync.js を加えた */
 const TEXT_VERSION = 1;
 const DICT_VERSION = 1;
 const BUCKETS = { shell: 'app-shell-v', text: 'app-text-v', dict: 'app-dict-v' };
@@ -97,6 +97,7 @@ const SHELL = [
   '/app/boot.js',
   '/assets/js/app-config.js',
   '/assets/js/app-storage.js',
+  '/assets/js/highlight-sync.js',
   '/assets/js/shared-insight.js',
   '/assets/js/onboarding.js',
   '/app/ui/offline.js',

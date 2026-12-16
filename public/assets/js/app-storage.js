@@ -46,6 +46,12 @@
             tokenEnd:   te,
             color:      entry.color === 'pink' ? 'red' : (HL_VALID_COLORS.indexOf(entry.color) !== -1 ? entry.color : 'yellow'),
             createdAt:  entry.createdAt != null ? entry.createdAt : Date.now(),
+            /* #692：アカウントへの取り込みの印。updatedAt＝最後に色を付けた・替えた時刻（無い旧データは createdAt と同じ扱い）、
+               importedFor＝取り込んだアカウント（利用者 id）の一覧。取り込み後も端末の線は消さずに控えとして残し、この印で二度取り込まない。
+               importInvalid＝取り込みの検証で対象が見つからなかった（本文データに無い節・語）。端末には残し、再取り込みはしない */
+            updatedAt:  entry.updatedAt != null ? entry.updatedAt : (entry.createdAt != null ? entry.createdAt : Date.now()),
+            importedFor: Array.isArray(entry.importedFor) ? entry.importedFor.filter(function (x) { return typeof x === 'string' && x; }) : [],
+            importInvalid: entry.importInvalid === true,
         };
     }
 
@@ -150,6 +156,10 @@
     function addHighlight(h) {
         var entry = migrateHighlightEntry(h);
         if (!entry) return;
+        /* 新しく引いた線はまだどのアカウントにも取り込んでいない */
+        entry.updatedAt = Date.now();
+        entry.importedFor = [];
+        entry.importInvalid = false;
         var state = ensureState();
         state.highlights = state.highlights.filter(function (x) {
             return !_hlSameIdentity(x, entry);
@@ -182,6 +192,24 @@
         });
         if (!existing) return;
         existing.color = color;
+        /* 色を替えた線は、次のログインでもう一度取り込みの対象にする（アカウント側と色が違えば新しい方を残す） */
+        existing.updatedAt = Date.now();
+        existing.importedFor = [];
+        existing.importInvalid = false;
+        return saveUserData();
+    }
+
+    /* #692：取り込みの印を付ける。list の各対象（書・章・節・トークン位置）に、利用者 uid を importedFor に足す。
+       invalid が true なら importInvalid も付ける（対象が本文データに無かったもの）。線そのものは消さない */
+    function markHighlightsImported(list, uid, invalid) {
+        if (!Array.isArray(list) || !list.length || !uid) return;
+        var state = ensureState();
+        list.forEach(function (h) {
+            var existing = state.highlights.find(function (x) { return _hlSameIdentity(x, h); });
+            if (!existing) return;
+            if (existing.importedFor.indexOf(uid) === -1) existing.importedFor.push(String(uid));
+            if (invalid) existing.importInvalid = true;
+        });
         return saveUserData();
     }
 
@@ -401,6 +429,7 @@
             removeHighlight: removeHighlight,
             getHighlights: getHighlights,
             updateHighlightColor: updateHighlightColor,
+            markHighlightsImported: markHighlightsImported,
         };
     }
 

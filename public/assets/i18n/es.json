@@ -687,5 +687,13 @@
   "search.glossNtOnly": "La búsqueda por glosa en inglés cubre solo el Nuevo Testamento (la Septuaginta no tiene glosas en inglés).",
   "search.gloss.matched": "Glosa en inglés: {g}",
   "search.gloss.matchedEs": "Glosa en español: {g}",
-  "search.glossNtOnlyEs": "La búsqueda por glosa en español cubre solo el Nuevo Testamento (la Septuaginta no tiene glosas en español)."
+  "search.glossNtOnlyEs": "La búsqueda por glosa en español cubre solo el Nuevo Testamento (la Septuaginta no tiene glosas en español).",
+  "hl.acctLoading": "Cargando los resaltados de tu cuenta…",
+  "hl.acctSyncing": "Se muestran los resaltados cargados la última vez. Comprobando con tu cuenta…",
+  "hl.acctError": "No se pudieron cargar los resaltados de tu cuenta. Se muestran los guardados en este dispositivo.",
+  "hl.acctErrorCached": "No se pudieron cargar los resaltados de tu cuenta. Se muestran los cargados la última vez.",
+  "hl.acctWait": "Los resaltados de tu cuenta todavía se están cargando. Vuelve a intentarlo cuando terminen.",
+  "hl.acctUnavailable": "No se pudieron cargar los resaltados de tu cuenta, así que no se puede guardar. Comprueba la conexión.",
+  "hl.saveFailed": "No se pudo guardar el resaltado en tu cuenta (se ha deshecho). Comprueba la conexión e inténtalo de nuevo.",
+  "hl.importFailed": "No se pudieron pasar los resaltados de este dispositivo a tu cuenta. Se volverá a intentar la próxima vez."
 }

@@ -351,7 +351,8 @@ async function _mvvPaintTranslationHighlights(translationEl, bookKey, ch, vNum, 
         if (!toks.length) return _escH(s.t);
         return `<span class="ja-seg" data-ja-book="${_escH(bookKey)}" data-ja-ch="${ch}" data-ja-v="${vNum}" data-ja-tokens="${toks.join(',')}" onclick="_mvvSegClick(this,event)">${_escH(s.t)}</span>`;
     }).join('');
-    const has = !!(window.App && window.App.storage) && window.App.storage.getHighlights().some(h => h && h.tokenStart != null
+    const hlStore = window.App && (window.App.highlights || window.App.storage);   /* #692：ログイン中はアカウントの線 */
+    const has = !!hlStore && hlStore.getHighlights().some(h => h && h.tokenStart != null
         && String(h.book) === String(bookKey) && Number(h.chapter) === Number(ch) && Number(h.verse) === Number(vNum));
     if (has && typeof _applySegHighlightsIn === 'function') _applySegHighlightsIn(translationEl, bookKey, ch, vNum);
 }

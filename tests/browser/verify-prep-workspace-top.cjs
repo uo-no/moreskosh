@@ -50,7 +50,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
       const p = new URL(req.url()).pathname;
       const json = (d) => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(d) });
       if (p === '/rest/v1/collected_items') return json(collected || []);
-      if (p === '/rest/v1/viewed_items' || p === '/rest/v1/user_settings' || p === '/rest/v1/pdf_history') return json([]);
+      if (p === '/rest/v1/viewed_items' || p === '/rest/v1/user_settings' || p === '/rest/v1/pdf_history' || p === '/rest/v1/highlights') return json([]);   /* highlights：#692 */
       if (p === '/rest/v1/student_declarations') return /vnd\.pgrst\.object/.test(req.headers().accept || '') ? route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: 'null' }) : json([]);
       return route.fallback();
     });
@@ -189,7 +189,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     check('V4 中身は既存の書き出しと同じ形（表題・箇所・自分のメモの本文そのまま）', /moreskosh 書き出し：自分のメモと自分の訳文/.test(txt) && /ローマ人への手紙 1:16/.test(txt) && txt.includes('福音は力である。'), txt.slice(0, 160).replace(/\s+/g, ' '));
     const [dj] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.click('#cmp-export [data-exp="json"]')]);
     const j = JSON.parse(fs.readFileSync(await dj.path(), 'utf8'));
-    check('V4 全部の控えは既存と同じ形式（moreskosh-account-export v2・集めたもの2件）', /^moreskosh-account-\d{8}\.json$/.test(dj.suggestedFilename()) && j.format === 'moreskosh-account-export' && j.version === 2 && j.collected.length === 2, dj.suggestedFilename());
+    check('V4 全部の控えは既存と同じ形式（moreskosh-account-export v3＝#692 でハイライトを追加・集めたもの2件）', /^moreskosh-account-\d{8}\.json$/.test(dj.suggestedFilename()) && j.format === 'moreskosh-account-export' && j.version === 3 && j.collected.length === 2 && Array.isArray(j.highlights), dj.suggestedFilename());
     const [dd] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.click('#cmp-export [data-exp="docx"]')]);
     const buf = fs.readFileSync(await dd.path());
     check('V4 Word で書き出す（.docx・ZIP の先頭）', /^moreskosh-notes-\d{8}\.docx$/.test(dd.suggestedFilename()) && buf[0] === 0x50 && buf[1] === 0x4b, dd.suggestedFilename());

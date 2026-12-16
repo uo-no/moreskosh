@@ -105,7 +105,7 @@
 
   /* ───────── ③ 最近の備え（続きから＋記録・自分の訳文のある箇所） ───────── */
   const RECENT_MAX = 5;
-  const KIND_LABEL = { word_card: '語カード', memo: 'メモ' };
+  const KIND_LABEL = { word_card: '語カード', memo: 'メモ', passage: '記録した節' };   /* #692：ハイライトから記録した節も記録として数える（ハイライト自体は数えない） */
   const PLACE_RE = /^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}$/;
   function lastPlace() {
     let v = null;

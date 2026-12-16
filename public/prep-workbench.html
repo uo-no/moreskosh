@@ -458,6 +458,20 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-coll-kb:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .cmp-coll-dest .cmp-mine-note { margin: 0; }
 .cmp-coll-sub { display: flex; flex-direction: column; gap: var(--space-xs); }
+/* #692：ハイライト（記録タブの中の節）。色は読書モードと同じ4色（tokens.css の --hl-*）。記録の束（.cmp-coll-i）とは枠の形を分ける */
+.cmp-hl-here { margin-bottom: var(--space-sm); }
+.cmp-hl-i { border: 1px dashed var(--border); border-radius: var(--radius-s); padding: var(--space-xs) var(--space-sm); font-size: var(--text-caption); }
+.cmp-hl-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); }
+.cmp-hl-h .cmp-gk-l { font-size: var(--text-body); }
+.cmp-hl-h .cmp-hl-rec { margin-left: auto; }
+.cmp-hl-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; align-self: center; background: var(--border); }
+.cmp-hl-dot.is-yellow { background: var(--hl-yellow); }
+.cmp-hl-dot.is-blue { background: var(--hl-blue); }
+.cmp-hl-dot.is-green { background: var(--hl-green); }
+.cmp-hl-dot.is-red { background: var(--hl-red); }
+.cmp-hl-empty { margin: 0; font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-hl-d summary { cursor: pointer; font-size: var(--text-caption); color: var(--text-main); margin-bottom: var(--space-xs); }
+.cmp-coll-i.is-passage { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); }
 .cmp-coll-sub[hidden] { display: none; }
 .cmp-coll-guide { margin: 0; font-size: var(--text-caption); color: var(--text-sub); }
 
@@ -631,6 +645,9 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
 <script src="/assets/js/account-badge.js"></script>
+<!-- #692：ハイライト（端末の線の取り込み・アカウントの線の一覧） -->
+<script src="/assets/js/app-storage.js"></script>
+<script src="/assets/js/highlight-sync.js"></script>
 <!-- 書き出しの読み返せる形（.txt・Word）。アカウント設定と同じもの（#660：上部の「書き出す」） -->
 <script src="/app/account/account-export.js"></script>
 <!-- 作業台 -->

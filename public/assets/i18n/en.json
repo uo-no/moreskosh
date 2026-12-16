@@ -684,5 +684,13 @@
   "search.glossNtOnly": "English-gloss search covers the New Testament only (the Septuagint has no English glosses).",
   "search.gloss.matched": "English gloss: {g}",
   "search.gloss.matchedEs": "Spanish gloss: {g}",
-  "search.glossNtOnlyEs": "Spanish-gloss search covers the New Testament only (the Septuagint has no Spanish glosses)."
+  "search.glossNtOnlyEs": "Spanish-gloss search covers the New Testament only (the Septuagint has no Spanish glosses).",
+  "hl.acctLoading": "Loading the highlights in your account…",
+  "hl.acctSyncing": "Showing the highlights loaded last time. Checking them against your account…",
+  "hl.acctError": "Could not load the highlights in your account. Showing the highlights kept on this device.",
+  "hl.acctErrorCached": "Could not load the highlights in your account. Showing the ones loaded last time.",
+  "hl.acctWait": "Your account’s highlights are still loading. Please try again once they have loaded.",
+  "hl.acctUnavailable": "Your account’s highlights could not be loaded, so this cannot be saved. Please check your connection.",
+  "hl.saveFailed": "Could not save the highlight to your account (it has been undone). Please check your connection and try again.",
+  "hl.importFailed": "Could not bring this device’s highlights into your account. It will be tried again next time."
 }
