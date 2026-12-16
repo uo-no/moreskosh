@@ -286,6 +286,14 @@ a.fg-btn { position: relative; display: inline-block; padding: calc(var(--space-
   box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 18px 40px -12px rgba(0,0,0,0.5); transition: transform .25s ease, box-shadow .25s ease; }
 a.fg-btn:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 26px 50px -14px rgba(0,0,0,0.55); }
 a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+/* ── 8. しないこと（キュー #688）：宣言の短い版。最終 CTA の後・フッターの前。文面は 2026-12-16 確定の凍結文。全文は /about ── */
+.fg-not .fg-in { max-width: 860px; }
+.fg-not h2#fg7 { font-size: var(--text-title); line-height: 1.4; letter-spacing: 0; color: var(--text-main); }
+.fg-not p, .fg-not li { font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
+.fg-not p { margin: var(--space-md) 0 0; }
+.fg-not ul { margin: var(--space-md) 0 0; padding-left: var(--space-lg); }
+.fg-not li + li { margin-top: var(--space-xs); }
+.fg-not a { color: var(--text-main); }
 .fg-foot { margin-top: var(--space-8); padding: var(--space-lg) 0 var(--space-xl); border-top: 1px solid rgba(0,0,0,0.08); font-size: var(--text-caption); color: var(--text-sub); display: flex; gap: var(--space-lg); flex-wrap: wrap; justify-content: center; }
 .fg-foot a { color: var(--text-sub); text-decoration: none; }
 .fg-foot a:hover { color: var(--text-main); text-decoration: underline; }
@@ -656,6 +664,23 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                 <p class="fg-steps"><span class="fg-ph">3つの質問に答えると、</span><span class="fg-ph">ワークスペースができます。</span><span class="fg-ph">保存して、2週間無料ではじめます。</span></p>
                 <p><span class="fg-ph">パスワードは要りません。</span><span class="fg-ph">Google、またはメールで届くリンクで入れます。</span></p>
             </div>
+        </div>
+    </section>
+
+    <!-- しないこと（キュー #688）：宣言の短い版。凍結文（2026-12-16 確定）を一字も変えずに置く。全文は /about（about-page.html）。
+         このページは日本語のみ（i18n の仕組みを持たない）ため、他言語での出し分けは無い。 -->
+    <section class="fg-sec fg-not" aria-labelledby="fg7">
+        <div class="fg-in">
+            <h2 id="fg7">moreSkoshがしないこと</h2>
+            <p>moreSkoshは、できることを増やす前に、しないことを決めています。</p>
+            <ul>
+                <li>AIに聖書を訳させたり、解釈や霊的な答えを出させたりしません。表示するのは、出典を確認できる人間の訳文と原語です。</li>
+                <li>読むことと検索は無料です。BibleGreen本体に広告は入れません。</li>
+                <li>子ども向けの版や機能は作りません。</li>
+                <li>あなたの訳文・メモ・記録は、解約した後も持ち出せます。自分の訳文は、この端末だけに保存します。</li>
+            </ul>
+            <p>しないことを決めるのは、読む人の判断と、自分の仕事を守るためです。</p>
+            <p><a href="/about">全文を読む</a></p>
         </div>
     </section>
 </main>
