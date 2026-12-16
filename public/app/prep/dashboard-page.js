@@ -60,6 +60,20 @@
       showPick(s);
     });
     setupPick();
+    followKeyboard();
+  }
+  /* #698：スマホでキーボードが出たら、入力欄をキーボードの上へ（ボトムナビはキーボードの下に隠れる）。visualViewport が無い環境では何もしない */
+  function followKeyboard() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement.style;
+    const upd = () => {
+      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      if (kb > 80) { root.setProperty('--dsh-kb', kb + 'px'); root.setProperty('--dsh-nav-hide', '56px'); }
+      else { root.removeProperty('--dsh-kb'); root.removeProperty('--dsh-nav-hide'); }
+    };
+    vv.addEventListener('resize', upd);
+    vv.addEventListener('scroll', upd);
   }
   function setupPick() {
     const sel = $('dsh-book');
