@@ -432,6 +432,10 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-coll-i.is-card .cmp-gk-l { font-size: var(--text-body); }
 .cmp-coll-i.is-card .cmp-wordlink { margin-top: 0; }
 .cmp-coll-i .cmp-mine-act { margin-left: auto; }
+.cmp-coll-copy { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+.cmp-coll-copy .cmp-btn { white-space: normal; text-align: left; }
+.cmp-coll-copyfb { display: flex; flex-direction: column; gap: var(--space-xs); margin-top: var(--space-xs); }
+.cmp-coll-copyta { font-size: var(--text-caption); }
 .cmp-coll-ih { display: flex; align-items: baseline; gap: var(--space-sm); }
 .cmp-coll-v { color: var(--text-sub); white-space: nowrap; }
 .cmp-coll-body { margin-top: var(--space-xs); white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-prose); font-size: var(--text-body); line-height: 1.8; color: var(--text-main); }
@@ -632,6 +636,7 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 <!-- 作業台 -->
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/compare/compare-links.js"></script>
+<script src="/app/compare/compare-copy.js"></script>
 <script src="/app/prep/prep-nav.js"></script>
 <script src="/app/compare/compare-page.js"></script>
 <!-- オフライン化（#552）：/prep/sw.js を scope=/prep/ で登録する（この画面だけ） -->

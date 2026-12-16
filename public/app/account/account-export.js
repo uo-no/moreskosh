@@ -217,7 +217,7 @@
     ]);
   }
 
-  const api = { toText, toDocx, _buildDoc: buildDoc };
+  const api = { toText, toDocx, _buildDoc: buildDoc, LINK_SECTIONS };   /* #686：FishGate のコピー（compare-copy.js）が同じ注記を使う */
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AccountExport = api;
 })(typeof window !== 'undefined' ? window : globalThis);

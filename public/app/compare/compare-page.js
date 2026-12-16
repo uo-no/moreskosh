@@ -2633,6 +2633,13 @@
       }
       h += '</ul>';
     }
+    /* #686：箇所の記録を原稿へ渡すコピー（2形だけ）。コピーできる中身が無い箇所では出さない */
+    if (collCopyDoc()) {
+      h += '<div class="cmp-coll-copy" role="group" aria-label="この箇所の記録をコピー">'
+        + '<button type="button" class="cmp-btn" data-coll="copy-html">書式つきでコピー（Word・Pages向け）</button>'
+        + '<button type="button" class="cmp-btn" data-coll="copy-md">Markdownでコピー（Notion・Obsidian向け）</button></div>'
+        + '<div class="cmp-coll-copyfb" hidden></div>';
+    }
     const outside = COLL.items.length - items.length;
     if (outside > 0) h += `<p class="cmp-mine-note">この章のほかの節にも、記録が${outside}件あります（その節を開くと出ます）。</p>`;
     /* #661：「加える」の入口は2つ。自分のメモ＝アカウントへ保存（この欄）。自分の訳文＝既存の自分の訳文レーン（この端末だけ。openMineMgr）へ
@@ -2653,6 +2660,69 @@
       + '<span class="cmp-mine-act"><button type="button" data-coll="mine">自分の訳文の画面を開く</button></span></div></div>';
     h += COLL_NOTES.map((t) => `<p class="cmp-mine-note">${esc(t)}</p>`).join('');
     body.innerHTML = h;
+  }
+  /* #686：コピーの中身（compare-copy.js）。記録タブに出ている行（collInRange）と同じものを、語義の名前は読み込み済みの辞書から引いて並べる。
+     クリップボードへ渡すだけで、どこへも送らない（自分の訳文もこの端末の外へは出ない） */
+  function collCopyDoc() {
+    const CC = window.CompareCopy;
+    if (!CC || !S.ref) return null;
+    const cv = S.chapterVerses;
+    const whole = cv.length && S.ref.from === cv[0] && S.ref.to === cv[cv.length - 1];
+    const names = bookNames();
+    return CC.build({
+      place: { label: placeText(S.ref), url: location.origin + CD.placePath(S.ref, whole) },
+      items: collInRange(),
+      origin: location.origin,
+      senseLabel: (strong, id) => {
+        const lem = strong ? _lemmaDone.get(strong) : null;
+        const sn = lem && Array.isArray(lem.senses) ? lem.senses.find((y) => String(y.id) === String(id)) : null;
+        return sn ? sn.label || '' : '';
+      },
+      linkLabel: (c) => (CL ? CL.displayLabel(c, names) : c),
+    });
+  }
+  /* クリップボードへ書く。成功したら true。拒否・非対応は false（成功にしない）。
+     書式つき：text/html と text/plain の両方。Markdown：text/plain だけ。
+     Clipboard API が使えないブラウザでは、copy イベントで同じ型を入れる旧い方法を試す */
+  async function collCopyWrite(fmt, doc) {
+    const plain = fmt === 'md' ? doc.markdown : doc.text;
+    const nav = navigator.clipboard;
+    try {
+      if (fmt === 'html' && nav && typeof nav.write === 'function' && typeof ClipboardItem === 'function') {
+        await nav.write([new ClipboardItem({ 'text/html': new Blob([doc.html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]);
+        return true;
+      }
+      if (fmt === 'md' && nav && typeof nav.writeText === 'function') { await nav.writeText(plain); return true; }
+    } catch (_) { /* 下の旧い方法へ */ }
+    let ok = false;
+    const onCopy = (e) => {
+      if (!e.clipboardData) return;
+      e.clipboardData.setData('text/plain', plain);
+      if (fmt === 'html') e.clipboardData.setData('text/html', doc.html);
+      e.preventDefault();
+      ok = true;
+    };
+    document.addEventListener('copy', onCopy, true);
+    try { ok = document.execCommand('copy') && ok; } catch (_) { ok = false; }
+    document.removeEventListener('copy', onCopy, true);
+    return ok;
+  }
+  async function collCopy(btn, fmt) {
+    const doc = collCopyDoc();
+    const body = btn.closest('.cmp-body');
+    const fb = body && body.querySelector('.cmp-coll-copyfb');
+    if (fb) { fb.hidden = true; fb.innerHTML = ''; }
+    if (!doc) return;
+    const how = fmt === 'md' ? 'Markdownで' : '書式つきで';
+    if (await collCopyWrite(fmt, doc)) { showToast(`${doc.label}の記録を${how}コピーしました。`); return; }
+    /* 書けなかった：成功にしない。選んで手でコピーできる形で出す */
+    if (!fb) return;
+    fb.innerHTML = '<p class="cmp-mine-note" role="status">コピーできませんでした（このブラウザでは自動でコピーできません）。下の文を選んでコピーしてください。</p>'
+      + `<textarea class="cmp-mine-in cmp-coll-copyta" rows="8" readonly aria-label="コピーする文（${esc(how)}）">${esc(fmt === 'md' ? doc.markdown : doc.text)}</textarea>`
+      + '<span class="cmp-mine-act"><button type="button" data-coll="copy-close">閉じる</button></span>';
+    fb.hidden = false;
+    const ta = fb.querySelector('textarea');
+    try { ta.focus(); ta.select(); } catch (_) { /* 選べなくても文は見える */ }
   }
   function collMsg(el, text) {
     const body = el && el.closest('.cmp-body');
@@ -2705,6 +2775,8 @@
     const A1 = acct();
     const act = btn.dataset.coll;
     if (act === 'reload') { loadCollected(true); collRefresh(); return; }
+    if (act === 'copy-html' || act === 'copy-md') { collCopy(btn, act === 'copy-md' ? 'md' : 'html'); return; }
+    if (act === 'copy-close') { const fb = btn.closest('.cmp-coll-copyfb'); if (fb) { fb.hidden = true; fb.innerHTML = ''; } return; }
     /* #661：「加える」の入口の切り替え（書きかけの本文は消さない。描き直さずに表示だけ替える） */
     if (act === 'kind') {
       COLL.addKind = btn.dataset.kind === 'translation' ? 'translation' : 'memo';
@@ -2943,7 +3015,7 @@
     if (lk) { e.stopPropagation(); e.preventDefault(); linkAction(lk); return; }
     const cb = e.target.closest('[data-coll]');
     if (cb) { e.stopPropagation(); collAction(cb); return; }
-    if (e.target.closest('.cmp-coll-form, .cmp-coll-ed')) { e.stopPropagation(); return; }
+    if (e.target.closest('.cmp-coll-form, .cmp-coll-ed, .cmp-coll-copyfb')) { e.stopPropagation(); return; }
     const mb = e.target.closest('[data-mine]');
     if (mb) {
       e.stopPropagation();
