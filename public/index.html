@@ -4275,6 +4275,15 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
 html:not([lang="ja"]) .guide-entry,
 html:not([lang="ja"]) #guide-open-btn { display: none; }
 @media (max-width: 900px) { #guide-open-btn { display: none; } }
+/* #687「最初の10秒」：「使い方」ピルの入口自体に添える一文（開かなくても読める）。
+   ピルと同じ条件で出す（日本語 UI・901px 以上）。状態は持たない常時表示。 */
+.guide-entry-group { display: inline-flex; align-items: center; gap: var(--space-sm); flex-shrink: 0; }
+.guide-entry-note {
+    font-size: var(--text-caption); color: var(--text-sub); line-height: 1.4;
+    white-space: nowrap;
+}
+html:not([lang="ja"]) .guide-entry-group { display: none; }
+@media (max-width: 900px) { .guide-entry-group { display: none; } }
 
 html.guide-side .main-layout { width: calc(100% - var(--guide-side-w)); }
 html.guide-side #bottom-depth-panel { right: var(--guide-side-w); width: auto; }
@@ -6466,8 +6475,9 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                     <span class="material-symbols-outlined" style="font-size: var(--text-body-lg);vertical-align:middle;">info</span><span style="font-size: var(--text-caption);margin-left: var(--space-xs);font-family:inherit;color:var(--text-sub);" data-i18n="panel.backToReading">読解に戻る</span>
                 </button>
                 <!-- #539 使い方ガイドを開く（PC）。≤900px では隠し、⋯ メニューの項目から開く。
-                     ガイド文言は v1 で日本語のみのため、日本語 UI 以外では出さない。 -->
-                <button type="button" id="guide-open-btn" class="guide-entry" onclick="GuideMode.open('reader')" title="使い方ガイドを開く"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6.5C10.3 5.2 8 4.7 4 4.7v12.6c4 0 6.3.5 8 1.8 1.7-1.3 4-1.8 8-1.8V4.7c-4 0-6.3.5-8 1.8z"/><path d="M12 6.5v12.6"/></svg><span>使い方</span></button>
+                     ガイド文言は v1 で日本語のみのため、日本語 UI 以外では出さない。
+                     #687 ピルの左に入口の一文を添える（ピルと一体で出し入れする）。 -->
+                <span class="guide-entry-group"><span class="guide-entry-note" data-i18n="ui.guideEntryNote">語をタップすると、原語と語義が見られます</span><button type="button" id="guide-open-btn" class="guide-entry" onclick="GuideMode.open('reader')" title="使い方ガイドを開く"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6.5C10.3 5.2 8 4.7 4 4.7v12.6c4 0 6.3.5 8 1.8 1.7-1.3 4-1.8 8-1.8V4.7c-4 0-6.3.5-8 1.8z"/><path d="M12 6.5v12.6"/></svg><span>使い方</span></button></span>
                 <!-- 言語トグル: PC はヘッダー右端に常時表示（≤900px では CSS で隠し、FAB メニュー内に出す） -->
                 <div id="header-lang-toggle">
                     <div class="lang-dd " data-lang-dd>
