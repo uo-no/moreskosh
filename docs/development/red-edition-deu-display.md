@@ -14,6 +14,8 @@
   - 利用者（authenticated）は自分の行を読むことだけができる。付ける・外す・書き換えるのは SQL Editor（運営者）だけ。利用者が自分に印を付けられる形（profiles の列など）にはしていない。
   - 匿名は表・判定・データのどれにも触れない。退会で消える（on delete cascade）。
   - 判定の関数 `public.has_red_edition_access()`（security invoker）。運営者向けの一覧 `public.red_edition_access_admin`（API からは読めない）。
+- 画面の判定（#696 で変更）：`Account.redEdition.has()` は、まず表 `red_edition_access` の自分の行を読む（RLS で自分の行だけ。#633 と同じ形）。表を読めなかったときだけ `has_red_edition_access()` を呼ぶ。どちらでも判定できないときは false（入口を出さない）。
+  - 経緯：2026-12-16 の本番で、表・一覧・バケットはあるのに、API（PostgREST）からこの関数だけが見えず（`PGRST202`、匿名での問い合わせで実測。同じ形の `is_student()` 等は「権限なし」＝関数はある、と返る）、本人でも判定が false になって入口が出なかった。表を読む形は関数の見え方に左右されない。データの読み取り（Storage の RLS）は DB の中で関数を使うので、API の見え方とは別。
 
 ## 2. データ配信の経路
 
@@ -72,5 +74,5 @@ Supabase Storage 非公開バケット red-edition の DEU/<日本語訳の章>.
 
 - DB：`supabase/tests/red_edition_test.sql`（stub-supabase.sql → 20261208000000_account_base.sql → 20261216030000_red_edition.sql → このファイル）。ALL PASS（13 項目）。
 - 配信用ファイル：`node hebrew/tools/build-deu-delivery.cjs --check`（34 ファイルが再生成の結果と一致）。
-- ブラウザ：`tests/browser/verify-prep-red-deu.cjs`（61 項目）。入口と取得（本人／ほかのアカウント／未実行／未ログイン／新約・ほかの旧約）、公開配信に無いこと、確認箇所（1章・3:1・5章・6章と 6:4・日本語訳 12:32〜13章・32章）、語の詳細、英語グロスが出ないこと、失敗時、スマホ幅。スクリーンショットは `dev/red-deu-693/screenshots/`。
+- ブラウザ：`tests/browser/verify-prep-red-deu.cjs`（61 項目。#696 で 70 項目：関数が API から見えない状態・表を読めない状態・どちらも答えない状態の判定と、失敗時の文に止まった段を添えること）。入口と取得（本人／ほかのアカウント／未実行／未ログイン／新約・ほかの旧約）、公開配信に無いこと、確認箇所（1章・3:1・5章・6章と 6:4・日本語訳 12:32〜13章・32章）、語の詳細、英語グロスが出ないこと、失敗時、スマホ幅。スクリーンショットは `dev/red-deu-693/screenshots/`。
 - 未確認：実際の Supabase（SQL 実行・データ配置の後に本人）、iPhone 実機での書体と表示。
