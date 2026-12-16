@@ -361,6 +361,8 @@
     dictVerse: null,      /* 辞書に出している節 */
     gen: 0,               /* 描画世代（古い非同期の描画を捨てる） */
     ot: false,            /* #595：旧約の箇所（自分の訳文のレーンだけ） */
+    heb: null,            /* #693：赤版（本人のアカウントだけ）。旧約の箇所でヘブライ語本文を出すとき { data, sel }、読めなかったとき { error }。出さないときは null */
+    otLane: 'heb',        /* #693：旧約の面のタブ（'heb'＝ヘブライ語｜'mine'＝自分の訳文）。heb が null のときは常に自分の訳文 */
     revealVid: null,      /* #616：語を押した直後（語タブで該当行を出して点滅させる対象） */
     roleLayer: false,     /* #682：「語の役割で読む」の独立レイヤーを開いている（この画面を開いている間だけ。先頭の本文の面に出す。本文のタブ・選択は変えない） */
     mineMgr: false,       /* #603：本文の面で「取り込んだ訳の管理」を開いている（この画面を開いている間だけ。#666：先頭の本文の面＝mgrUnit に出す） */
@@ -458,8 +460,9 @@
 
   /* 今の画面で表示している単位（PC＝面の割り当て、モバイル＝単独 or 上下分割） */
   function visibleUnits() {
-    /* #595：旧約の箇所は、持ち込み本文のレーン（自分の訳文）だけを出す（原語・辞書など新約側のデータは無い） */
-    if (S.ot) return ['mine'];
+    /* #595：旧約の箇所は、持ち込み本文のレーン（自分の訳文）だけを出す（原語・辞書など新約側のデータは無い）。
+       #693：本人のアカウントで赤版を読める書（申命記）は、同じ1面のタブ［ヘブライ語｜自分の訳文］で切り替える */
+    if (S.ot) return [S.heb && S.otLane === 'heb' ? 'heb' : 'mine'];
     if (isMobile()) {
       /* #646：スマホは分割しない（1画面に1つの面）。保存済みの構成の m.split・m.lower は読み捨てる（構成は書き換えない） */
       return [unitAvailable(cfg.m.lane) ? cfg.m.lane : 'text'];
@@ -656,7 +659,7 @@
       main.style.gridTemplateRows = '1fr';
       main.style.gridTemplateAreas = '"a"';
       if (isMobile()) renderMobileNav(); else $('#cmp-mnav').innerHTML = '';
-      main.appendChild(buildPane('mine', 'a', 0, gen));
+      main.appendChild(buildPane(units[0], 'a', 0, gen));
       return;
     }
     if (isMobile()) {
@@ -767,6 +770,8 @@
       : '';
     const head = layerOn
       ? '<button type="button" class="cmp-layer-back" data-act="role-back" title="本文のタブにもどる（図の語の選択は残る）">← 本文にもどる</button><span class="cmp-pane-t cmp-layer-t">語の役割で読む<span class="cmp-note">（図だけを大きく。横にパンして続きを見る）</span></span>'
+      : S.ot && S.heb
+      ? otLaneTabsHtml(unit)
       : S.ot
       ? '<span class="cmp-pane-t">自分の訳文<span class="cmp-note">（旧約の箇所では、このレーンだけを出します）</span></span>'
       : `${unitSel}${close}${addPaneHtml(idx)}`;
@@ -955,6 +960,7 @@
     body.classList.remove('cmp-textlike');
     try {
       if (inMine) renderMine(body);
+      else if (unit === 'heb') renderHeb(body);
       else if (inLayer) await renderRole(body, gen);
       else if (unit === 'text') await renderText(body, gen);
       else if (unit === 'read') await renderRead(body, gen);
@@ -2982,6 +2988,12 @@
     const pane = e.target.closest('.cmp-pane');
     if (!pane) return;
     if (e.target.closest('.cmp-wsel-x')) { e.stopPropagation(); e.preventDefault(); clearToken(); return; }
+    /* #693：旧約の面のタブ［ヘブライ語｜自分の訳文］と、ヘブライ語の語チップ・詳細を閉じる */
+    const ol = e.target.closest('[data-otlane]');
+    if (ol) { e.preventDefault(); setOtLane(ol.dataset.otlane); return; }
+    const rw = e.target.closest('[data-red-w]');
+    if (rw && S.heb && S.heb.data) { e.preventDefault(); selectHebWord(S.heb.sel === rw.dataset.redW ? null : rw.dataset.redW); return; }
+    if (e.target.closest('[data-red="close"]') && S.heb) { e.preventDefault(); selectHebWord(null); return; }
     if (e.target.closest('a, select, .cmp-pane-h')) {
       const x = e.target.closest('[data-act="close"]');
       if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); return; }
@@ -3519,6 +3531,48 @@
     selectToken(S.range[j].verseId);
   });
 
+  /* ───────── 赤版（ヘブライ語本文、#693。本人のアカウントだけ） ─────────
+     入口（旧約の面のタブ「ヘブライ語」）は、Account.redEdition.has()（DB の has_red_edition_access()）が true のときだけ出す。
+     データは非公開バケットから読む（RLS が印のある利用者だけに許す）。印が無い・判定できない書・アカウントでは何もしない（従来の旧約の面のまま）。
+     読めなかったときは「ヘブライ語」のタブに失敗の文を出し、自分の訳文のタブはそのまま使える */
+  async function loadHeb(book, ch) {
+    const RE = A && A.redEdition;
+    if (!RE || !RE.BOOKS[book] || !A.user()) return null;
+    if (!(await RE.has())) return null;
+    try { return { data: await RE.chapter(book, ch), sel: null }; } catch (_) { return { error: true, sel: null }; }
+  }
+  function otLaneTabsHtml(unit) {
+    const tab = (id, label) => `<button type="button" role="tab" class="cmp-rtab${id === unit ? ' on' : ''}" data-otlane="${id}" aria-selected="${id === unit}">${esc(label)}</button>`;
+    return `<div class="cmp-rtabs" role="tablist" aria-label="旧約の本文">${tab('heb', 'ヘブライ語')}${tab('mine', '自分の訳文')}</div>`;
+  }
+  function setOtLane(lane) {
+    if (!S.ot || !S.heb || (lane !== 'heb' && lane !== 'mine') || S.otLane === lane) return;
+    S.otLane = lane;
+    S.mineMgr = false;
+    renderLayout();
+  }
+  function renderHeb(body) {
+    const RR = window.RedReader;
+    if (!RR || !S.heb || S.heb.error || !S.heb.data) {
+      body.innerHTML = failHtml('ヘブライ語本文を読み込めませんでした。時間をおいて開き直してください。');
+      return;
+    }
+    const d = S.heb.data;
+    const det = S.heb.sel ? RR.detailHtml(d, S.heb.sel) : '';
+    body.innerHTML = `<div class="red-view">${RR.textHtml(d, S.ref.from, S.ref.to, S.heb.sel)}${RR.sourceHtml(d)}</div>${det}`;
+  }
+  function selectHebWord(id) {
+    if (!S.heb) return;
+    S.heb.sel = id || null;
+    const body = main.querySelector('.cmp-pane[data-unit="heb"] .cmp-body');
+    if (!body) return;
+    const top = body.scrollTop;
+    renderHeb(body);
+    body.scrollTop = top;
+    const det = body.querySelector('.red-detail');
+    if (det) det.focus({ preventScroll: true });
+  }
+
   /* ───────── 箇所の読み込み ───────── */
   /* #595：旧約の章の節番号は、物差しのデータ（口語訳1955 の旧約の節ごとの文字数）から取る。原語のデータは読まない */
   async function otVerses(book, ch) {
@@ -3531,6 +3585,7 @@
     if (!vs.length) { showError(isOffline() ? 'オフラインのため、この箇所は開けません。まだ端末に保存されていない箇所です。接続してから開いてください。' : 'この箇所の節のデータを読み込めませんでした。'); return false; }
     if (strict && !CD.rangeExists(r, vs)) { showNotFound(); return false; }
     S.ot = true;
+    S.heb = await loadHeb(r.book, r.ch);
     S.tokens = [];
     S.chapterVerses = vs;
     S.ref = CD.clampRange(r, vs);
@@ -3558,6 +3613,7 @@
     if (!Array.isArray(tokens) || !tokens.length) { showError(isOffline() ? 'オフラインのため、この箇所は開けません。まだ端末に保存されていない箇所です。接続してから開いてください。' : 'この箇所の本文データを読み込めませんでした。'); return; }
     if (o.strict && !CD.rangeExists(r, CD.verseNumbers(tokens))) { showNotFound(); return; }
     S.ot = false;
+    S.heb = null;
     S.tokens = tokens;
     S.chapterVerses = CD.verseNumbers(tokens);
     S.ref = CD.clampRange(r, S.chapterVerses);

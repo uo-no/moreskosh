@@ -171,5 +171,7 @@
     --font-greek:      'Gentium Plus', serif;
     /* 日本語の地の文に混ざるギリシャ語（ブログ記事、キュー #675）。Noto Sans JP の本文と字面・線の太さが揃う Noto Serif を先に置く */
     --font-greek-inline: 'Noto Serif', 'Gentium Plus', serif;
+    /* 赤版（ヘブライ語本文、キュー #693）。母音記号・アクセント記号を描ける書体を先に置く。Web フォントは配っていない（端末の書体を使う） */
+    --font-hebrew:     'SBL Hebrew', 'Ezra SIL', 'Taamey Frank CLM', 'Noto Serif Hebrew', 'Times New Roman', serif;
     --surface:         var(--bg-panel);
 }
