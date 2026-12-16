@@ -1660,6 +1660,18 @@ body.is-lobby .s-search-title {
     text-align: center;
     margin-bottom: var(--s-sp-5);
 }
+/* #687 目的の一文：ロビーだけ。見出しとの主従を崩さないよう小さく、検索窓の上に置く。
+   クレジット行（.s-credit）より控えめにならない程度（同じ大きさ・不透明度は上げる） */
+.s-search-purpose { display: none; }
+body.is-lobby .s-search-title { margin-bottom: var(--s-sp-2); }
+body.is-lobby .s-search-purpose {
+    display: block;
+    text-align: center;
+    font-size: var(--s-ts-sm);
+    line-height: 1.5;
+    color: var(--s-text-sub);
+    margin-bottom: var(--s-sp-5);
+}
 body.is-lobby .search-input-wrap {
     max-width: 584px;
     margin-left: auto;
@@ -2305,6 +2317,8 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
 <div class="s-search-block" id="s-search-block">
     <div class="s-head-row">
     <div class="s-search-title logo-home-btn" onclick="_returnToLobby()" title="検索のはじめに戻る" data-i18n-title="search.title.home" data-i18n="search.title">Greekn</div>
+    <!-- #687 目的の一文：ロビー（検索前）だけ、見出し直下・検索窓より上に小さく出す -->
+    <div class="s-search-purpose" data-i18n="search.purpose">語を引いて、意味の分布と用例を見る</div>
 
     <!-- Search input -->
     <div class="search-input-wrap">
