@@ -1,6 +1,15 @@
 /* ブログ（/ja/blog/…）用。生成器 scripts/build-blog.cjs の出力が /css/static-pages.css の後に読む（キュー #623）。
    値は css/tokens.css のトークンのみ。static-pages.css の h2（小さなラベル）を、記事本文では読み物の見出しに戻す。 */
 
+/* ギリシャ語（生成器が <span lang="grc" class="bl-grc"> で囲む。記事本文・表・索引の説明文・パンくず・FAQ）（キュー #675）
+   Gentium Plus は Noto Sans JP の本文の横では字面が小さく線が細く見えるため、Noto Serif を使う。
+   書体ファイルは /pdf の冊子用に自前配信済みの部分集合（assets/fonts/notoserif/、OFL 1.1、ギリシャ文字・ラテン文字）で、追加の容量・外部リクエストはない。
+   端末に Noto Serif があればそれを使う。本文よりわずかに大きくし、行の高さは周りの行間（line-height の倍率）をそのまま継ぐ。 */
+@font-face{font-family:'Noto Serif';src:local('Noto Serif'),local('NotoSerif-Regular'),url(/assets/fonts/notoserif/NotoSerif-Regular.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Noto Serif';src:local('Noto Serif Bold'),local('NotoSerif-Bold'),url(/assets/fonts/notoserif/NotoSerif-Bold.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Noto Serif';src:local('Noto Serif Italic'),local('NotoSerif-Italic'),url(/assets/fonts/notoserif/NotoSerif-Italic.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
+.bl-grc{font-family:var(--font-greek-inline);font-size:1.06em;letter-spacing:0.01em}
+
 /* パンくず */
 .bl-crumbs ol{list-style:none;margin:0 0 var(--space-lg);padding:0;display:flex;flex-wrap:wrap;gap:var(--space-xs);font-size:var(--text-caption);color:var(--text-sub)}
 .bl-crumbs li+li::before{content:"›";margin-right:var(--space-xs);color:var(--text-hint)}
@@ -33,15 +42,20 @@
 .bl-article blockquote p{font-family:var(--font-prose)}
 .bl-article hr{margin:var(--space-xl) 0;border:0;border-top:1px solid var(--border)}
 .bl-article code{font-size:0.9em;padding:0 var(--space-xs);background:var(--bg-inset);border-radius:var(--radius-s)}
-.bl-grc{font-family:var(--font-greek);font-size:1.12em}
 
 /* 判断ケース：見出し直下の「答えの要約」 */
 .bl-answer{padding:var(--space-md);background:var(--accent-light);border-radius:var(--radius-m);font-size:var(--text-body-lg)}
 
-/* 表：狭い画面では表だけを横にスクロールさせ、ページは崩さない */
+/* 表：狭い画面では表だけを横にスクロールさせ、ページは崩さない
+   列幅は自動配分のまま、どの列にも最小幅（約6字）を持たせる（キュー #675）。
+   日本語はどの字の間でも折り返せるため、自動配分では短い列（「判定」など）が1〜2字幅まで縮み、縦に折り返していた。
+   最小幅で短い列を読める幅に保ち、残りの幅は長い説明の列が取る。
+   さらに、本文のセルがすべて8字以下の列には生成器が .bl-short を付け、その列は折り返さない（「手段に傾く」「文脈で判断する」が1行になる）。
+   記事ごとの指定は要らない。 */
 .bl-table{margin:var(--space-md) 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .bl-table table{border-collapse:collapse;min-width:100%;font-size:var(--text-body)}
-.bl-table th,.bl-table td{padding:var(--space-xs) var(--space-sm);border-bottom:1px solid var(--border);text-align:left;vertical-align:top;line-height:1.6}
+.bl-table th,.bl-table td{min-width:6em;padding:var(--space-xs) var(--space-sm);border-bottom:1px solid var(--border);text-align:left;vertical-align:top;line-height:1.7}
+.bl-table td.bl-short{white-space:nowrap}
 .bl-table th{font-weight:var(--weight-semibold);white-space:nowrap;background:var(--bg-panel)}
 
 /* FAQ（可視テキスト） */
