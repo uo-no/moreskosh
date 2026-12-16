@@ -95,22 +95,12 @@ a.st-link { display: inline-block; }
             <li><label class="st-opt"><input type="checkbox" name="lang" value="ja"> 日本語</label></li>
             <li><label class="st-opt"><input type="checkbox" name="lang" value="en"> 英語</label></li>
             <li><label class="st-opt"><input type="checkbox" name="lang" value="grc"> ギリシャ語</label></li>
-            <li><label class="st-opt"><input type="checkbox" name="lang" value="other"> その他</label></li>
         </ul>
-        <div class="st-sub" id="st-other" hidden>
-            <p class="st-sublead">その他：当てはまるものを選んでください。</p>
-            <ul class="st-opts">
-                <li><label class="st-opt"><input type="checkbox" name="other" value="sv"> スウェーデン語</label></li>
-                <li><label class="st-opt"><input type="checkbox" name="other" value="es"> スペイン語</label></li>
-                <li><label class="st-opt"><input type="checkbox" name="other" value="own"> 自分の訳を取り込む</label></li>
-            </ul>
-        </div>
         <p class="st-msg" id="st-q1-msg" role="status" aria-live="polite"></p>
     </section>
 
     <section class="st-step" id="st-q2" hidden aria-labelledby="st-q2-h">
-        <h1 id="st-q2-h">いつも使う訳を取り込みますか</h1>
-        <p class="st-lead">取り込みは、ワークスペースの中でいつでもできます。</p>
+        <h1 id="st-q2-h">いつも使う訳を取り込みますか？</h1>
         <ul class="st-opts">
             <li><label class="st-opt"><input type="radio" name="imp" value="yes"> 取り込む</label></li>
             <li><label class="st-opt"><input type="radio" name="imp" value="later"> あとで</label></li>
@@ -120,10 +110,10 @@ a.st-link { display: inline-block; }
     </section>
 
     <section class="st-step" id="st-q3" hidden aria-labelledby="st-q3-h">
-        <h1 id="st-q3-h">学びや説教の準備で、横に何を置きますか</h1>
+        <h1 id="st-q3-h">聖書研究で、横に何を置きますか？</h1>
         <p class="st-lead">一番近いものを選んでください。最初に開く画面が変わります。あとからいつでも切り替えられます。</p>
         <ul class="st-opts">
-            <li><label class="st-opt"><input type="radio" name="side" value="tool"> <span class="st-opt-body"><span>Logosなど、調べるソフトの横に</span><span class="st-opt-note">1節ずつの比較と、語の意味から開きます</span></span></label></li>
+            <li><label class="st-opt"><input type="radio" name="side" value="tool"> <span class="st-opt-body"><span>すでにお使いの聖書研究のソフトの横に</span><span class="st-opt-note">1節ずつの比較と、語の意味から開きます</span></span></label></li>
             <li><label class="st-opt"><input type="radio" name="side" value="paper"> <span class="st-opt-body"><span>紙の聖書や注解書の横に</span><span class="st-opt-note">本文と、語の意味・使われ方から開きます</span></span></label></li>
             <li><label class="st-opt"><input type="radio" name="side" value="see"> <span class="st-opt-body"><span>まず、何ができるか見てみたい</span><span class="st-opt-note">基本の形で開きます。本文と語の意味から、ほかの画面も切り替えられます</span></span></label></li>
         </ul>
@@ -145,7 +135,7 @@ a.st-link { display: inline-block; }
     <section class="st-done" id="st-done" hidden aria-labelledby="st-done-h">
         <h1 id="st-done-h">あなたのワークスペースができました</h1>
         <ul class="st-chips" id="st-chips" aria-label="選んだ材料"></ul>
-        <p class="st-note">文語訳・語順表示・分布の各チップは、ワークスペースの画面から追加・切り替えできます。</p>
+        <p class="st-note">材料や、最初に開く画面は、ワークスペースの中でいつでも変えられます。</p>
         <p class="st-note" id="st-import-note" hidden>訳の取り込みは、ワークスペースの中でできます。</p>
 
         <div id="st-acct-wait"><p class="st-loading">登録の状態を確かめています…</p></div>
@@ -163,18 +153,18 @@ a.st-link { display: inline-block; }
                 </form>
             </div>
             <p class="st-msg" id="st-login-msg" role="status" aria-live="polite"></p>
-            <p class="st-note"><a class="st-link" id="st-student" href="/account/student">学生の方は、申告だけで無料です</a>（申告には、先に登録が要ります）</p>
+            <p class="st-note"><a class="st-link" id="st-student" href="/account/student">学生の方は、登録のあと申告だけで無料です</a></p>
         </div>
 
         <div id="st-in" hidden>
             <div class="st-act">
                 <button type="button" class="st-btn wide" id="st-trial" hidden>2週間無料ではじめる</button>
-                <p class="st-note" id="st-trial-note" hidden>カードの登録は要りません。終わったあとは月 ¥1,000 で続けられます。</p>
+                <p class="st-note" id="st-trial-note" hidden>カードは要りません。</p>
                 <p class="st-note" id="st-used-note" hidden>無料トライアルは終了しています。ご利用プランは、アカウント設定から申し込めます。</p>
                 <p class="st-msg err" id="st-in-msg" role="status" aria-live="polite" hidden></p>
                 <a class="st-btn sub wide" id="st-plan" href="/account#acct-billing" hidden>アカウント設定を開く</a>
             </div>
-            <p class="st-note"><a class="st-link" href="/account/student">学生の方は、申告だけで無料です</a></p>
+            <p class="st-note"><a class="st-link" href="/account/student">学生の方は、登録のあと申告だけで無料です</a></p>
         </div>
 
         <p class="st-foot"><button type="button" class="st-link" id="st-redo">答えなおす</button></p>
