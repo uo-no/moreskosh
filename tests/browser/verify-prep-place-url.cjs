@@ -179,10 +179,10 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     const ok = await opened(page);
     check('B /prep/luk/1-1-2-3 は始めの章（1:1–80）で開く', ok && (await refOf(page)) === 'LUK.1.1-80', await refOf(page).catch(() => ''));
     check('B URL は章またぎのパスのまま', pathOf(page) === '/prep/luk/1-1-2-3', pathOf(page));
-    await page.waitForFunction(() => /この範囲で集めたもの/.test((document.querySelector('#cmp-span') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => /この範囲の記録/.test((document.querySelector('#cmp-span') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
     const span = await page.$eval('#cmp-span', (e) => ({ hidden: e.hidden, text: e.textContent, btns: [...e.querySelectorAll('[data-span-ch]')].map((b) => b.textContent.replace(/\s+/g, ' ').trim()) })).catch(() => null);
     check('B 章ごとのボタン（1章 1節–・2章 1–3節）が出る', span && !span.hidden && span.btns.length === 2 && /^1章 1節–/.test(span.btns[0]) && /^2章 1–3節/.test(span.btns[1]), JSON.stringify(span && span.btns));
-    check('B 集めたものは範囲の章すべてから引く（1章2件＋2章1件＝3件。範囲外の2:10とローマは数えない）', span && /この範囲で集めたもの：3件/.test(span.text) && /2$/.test(span.btns[0]) && /1$/.test(span.btns[1]), span && span.text);
+    check('B 集めたものは範囲の章すべてから引く（1章2件＋2章1件＝3件。範囲外の2:10とローマは数えない）', span && /この範囲の記録：3件/.test(span.text) && /2$/.test(span.btns[0]) && /1$/.test(span.btns[1]), span && span.text);
     check('B 章をまたいで引く要求（chapter=gte.1&chapter=lte.2）', log.some((r) => r.path === '/rest/v1/collected_items' && /chapter=gte\.1/.test(r.search) && /chapter=lte\.2/.test(r.search)), '');
     await page.click('#cmp-span [data-span-ch="2"]');
     await page.waitForFunction(() => window.__compare.state.ref.ch === 2, null, { timeout: 20000 }).catch(() => {});
