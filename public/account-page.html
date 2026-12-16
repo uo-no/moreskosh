@@ -176,7 +176,7 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
 
         <section class="acct-card acct-danger" aria-labelledby="acct-delete-h">
             <h2 id="acct-delete-h">退会</h2>
-            <p>アカウントと、預かったデータ（記録（語カード・メモ・訳文）・見たもの・設定・PDF の生成履歴と保存した冊子・ページ分の残高と購入・使用の記録）をその場ですべて削除します。元に戻せません。</p>
+            <p>アカウントと、預かったデータ（記録（語カード・メモ・訳文）・ハイライト・見たもの・設定・PDF の生成履歴と保存した冊子・ページ分の残高と購入・使用の記録）をその場ですべて削除します。元に戻せません。</p>
             <div class="acct-row"><button class="acct-btn danger" id="acct-delete" type="button">退会する</button></div>
             <div class="acct-confirm" id="acct-confirm" hidden>
                 <p>本当に退会しますか？ 削除したデータは復旧できません。</p>
@@ -198,6 +198,9 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
 </main>
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
+<!-- #692：ログインしたとき、この端末のハイライトをアカウントへ取り込む -->
+<script src="/assets/js/app-storage.js"></script>
+<script src="/assets/js/highlight-sync.js"></script>
 <script src="/app/state/book-data.js"></script>
 <script src="/app/pdf/pdf-credit-ui.js"></script>
 <script src="/app/account/account-export.js"></script>

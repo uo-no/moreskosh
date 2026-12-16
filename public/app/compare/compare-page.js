@@ -2517,6 +2517,7 @@
   const COLL_DEST = [
     '自分の訳文：この端末だけに保存します。アカウントには上げません。',
     '語カード・メモ：アカウントに保存します。',
+    'ハイライト：アカウントに保存します。未登録の間はこの端末に保存し、ログイン時に取り込みます。',   /* #692（本人確定の文面） */
   ];
   /* #662：書きかけメモの対象範囲。
        ・書き始める前：選択中の節（利用者が選んでいなければ、いま開いている箇所全体）に追随する。
@@ -2593,6 +2594,7 @@
     let h = `<p class="cmp-coll-lead">この箇所の記録（${items.length}件）</p><p class="cmp-coll-lead cmp-coll-selnow">${collSelNowHtml()}</p>`;   /* #647：箇所名は画面の題だけに出す */
     if (msg) h += `<p class="cmp-mine-msg cmp-coll-msg" role="status">${esc(msg)}</p>`;
     else h += '<p class="cmp-mine-msg cmp-coll-msg" role="status" hidden></p>';
+    h += hlHereHtml();   /* #692：この箇所のハイライト（再浮上）。無い箇所では節ごと出さない */
     if (!items.length) h += '<p class="cmp-empty">記録はまだありません。辞書の語の「＋ 記録する」や、下の欄から加えられます。</p>';
     if (cards.length) {
       h += '<h3 class="cmp-coll-h">語カード</h3><ul class="cmp-coll-list">';
@@ -2614,6 +2616,16 @@
         h += `<li class="cmp-coll-i is-link" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><span class="cmp-coll-v">${vtext(x)}</span>`
           + `<span class="cmp-badge">${x.kind === 'parallel' ? '並行箇所' : '相互参照'}</span>`
           + `<button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(x.citation)}">${esc(CL ? CL.displayLabel(x.citation, names) : x.citation)}</button>`
+          + `<span class="cmp-mine-act"><button type="button" data-coll="del" data-id="${esc(x.id)}">外す</button></span></li>`;
+      }
+      h += '</ul>';
+    }
+    /* #692：ハイライトから記録した節（節単位・複数語の範囲のハイライトの昇格） */
+    const passages = items.filter((x) => x.kind === 'passage');
+    if (passages.length) {
+      h += '<h3 class="cmp-coll-h">記録した節</h3><ul class="cmp-coll-list">';
+      for (const x of passages) {
+        h += `<li class="cmp-coll-i is-passage" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><span class="cmp-coll-v">${vtext(x)}</span><span class="cmp-badge">ハイライトから</span>`
           + `<span class="cmp-mine-act"><button type="button" data-coll="del" data-id="${esc(x.id)}">外す</button></span></li>`;
       }
       h += '</ul>';
@@ -2658,8 +2670,15 @@
       + `<div class="cmp-coll-sub" data-kind="translation"${kind === 'translation' ? '' : ' hidden'}>`
       + '<p class="cmp-coll-guide">自分の訳文は、本文の面の「自分の訳文」の画面で、訳名をつけて節ごとに貼ります。</p>'
       + '<span class="cmp-mine-act"><button type="button" data-coll="mine">自分の訳文の画面を開く</button></span></div></div>';
+    h += hlAllHtml();   /* #692：ハイライトの一覧（記録の箇所の束には混ぜない） */
     h += COLL_NOTES.map((t) => `<p class="cmp-mine-note">${esc(t)}</p>`).join('');
     body.innerHTML = h;
+    hlFillTexts(body.querySelector('.cmp-hl-here'), gen);
+    const all = body.querySelector('.cmp-hl-d');
+    if (all) {
+      if (all.open) hlFillTexts(all, gen);
+      all.addEventListener('toggle', () => { HLS.open = all.open; if (all.open) hlFillTexts(all, S.gen); });
+    }
   }
   /* #686：コピーの中身（compare-copy.js）。記録タブに出ている行（collInRange）と同じものを、語義の名前は読み込み済みの辞書から引いて並べる。
      クリップボードへ渡すだけで、どこへも送らない（自分の訳文もこの端末の外へは出ない） */
@@ -2739,6 +2758,7 @@
       if (!A1) throw new Error('no account');
       await A1.collected.remove(id);
       COLL.pendingDel.delete(id);
+      hlUnmarkItem(id);   /* #692：昇格の印はサーバー側で外れる（on delete set null）。手元の写しもそろえる */
     } catch (_) {
       COLL.pendingDel.delete(id);
       collRestore(p, '削除できませんでした（元に戻しました）。接続を確かめて、もう一度お試しください。');
@@ -2749,7 +2769,7 @@
     const p = COLL.pendingDel.get(id);
     if (!p || p.sending) return;
     COLL.pendingDel.delete(id);
-    collRestore(p, p.x.kind === 'word_card' ? '語カードを戻しました。' : CD.LINK_KINDS.includes(p.x.kind) ? '記録した箇所を戻しました。' : `${p.x.kind === 'memo' ? 'メモ' : '訳文'}を戻しました。`);
+    collRestore(p, p.x.kind === 'word_card' ? '語カードを戻しました。' : CD.LINK_KINDS.includes(p.x.kind) ? '記録した箇所を戻しました。' : p.x.kind === 'passage' ? '記録した節を戻しました。' : `${p.x.kind === 'memo' ? 'メモ' : '訳文'}を戻しました。`);
   }
   function collRestore(p, msg) {
     if (COLL.key === p.key && !COLL.items.some((y) => y.id === p.x.id)) COLL.items.splice(Math.min(p.idx, COLL.items.length), 0, p.x);
@@ -2763,6 +2783,7 @@
       if (!A1) throw new Error('no account');
       await A1.collected.remove(row.id);
       if (COLL.key === key) COLL.items = COLL.items.filter((y) => y.id !== row.id);
+      hlUnmarkItem(row.id);
       collRefresh('記録を取り消しました。');
       showToast('記録を取り消しました。');
     } catch (_) {
@@ -2839,6 +2860,7 @@
         if (COLL.editing === x.id) COLL.editing = null;
         const what = x.kind === 'word_card' ? `語カード（${x.lemma || ''}）を外しました。`
           : CD.LINK_KINDS.includes(x.kind) ? `記録した箇所（${CL ? CL.displayLabel(x.citation, bookNames()) : x.citation}）を外しました。`
+          : x.kind === 'passage' ? `記録した節（${CD.collectedVerseText(x)}）を外しました。`
           : `${x.kind === 'memo' ? 'メモ' : '訳文'}（${CD.collectedVerseText(x)}）を削除しました。`;
         collRefresh(what);
         showToast(what, { kind: 'coll', undo: () => collUndoDelete(x.id), onExpire: () => collCommitDelete(x.id) });
@@ -2847,6 +2869,201 @@
       btn.disabled = false;
       collMsg(btn, '保存できませんでした。接続を確かめて、もう一度お試しください。');
       if (act === 'card') btn.textContent = '＋ 記録する（もう一度）';
+    }
+  }
+
+  /* ───────── ハイライト（キュー #692・Phase A A2 ハイライト連動）─────────
+     読書モードで引いた線（アカウントの highlights。highlight-sync.js）を、記録タブの中に節を分けて出す（記録の箇所の束には混ぜない）。
+       ・この箇所のハイライト：開いている範囲の線を、記録タブの上部に出す（再浮上）。無い箇所では節ごと出さない。
+       ・ハイライト：すべての線の一覧（書・章・節・語の位置の順）。押すとその箇所をこの画面で開く（元の箇所へは箇所バーの「← 戻る」）。
+     1件＝色の印＋箇所＋対象の語（語単位のとき。表層形）＋本文の冒頭（口語訳1955）＋「＋ 記録する」。色は読書モードと同じ4色のまま。
+     昇格：「＋ 記録する」で記録を1件作り、その箇所の束に入れる（1語の線＝語カード、節単位・複数語の範囲＝記録した節）。線に昇格の印
+       （promoted_item_id）を付け、二度作らない。同じ語カード・同じ節の記録が既にあれば新しく作らず、それに印を付ける。線は消えない。
+     七十人訳の線は節の番号が口語訳と違うことがあるため、この画面では開かず記録もしない（一覧には出す）。
+     ログインの時に、端末に残っている未取り込みの線を取り込み、件数を1回だけ知らせる（highlight-sync.js の importLocal）。 */
+  const HS = window.HighlightSync || null;
+  const HLS = { state: 'idle', items: [], gen: 0, open: false, busy: new Set() };   /* state：idle｜loading｜ready｜error */
+  const HL_COLOR_JA = { yellow: '黄', blue: '青', green: '緑', red: '赤' };
+  const hlKey = (h) => (HS ? HS.keyOf(h) : `${h.book}|${h.chapter}|${h.verse}|${h.tokenStart == null ? '' : h.tokenStart}|${h.tokenEnd == null ? '' : h.tokenEnd}`);
+  const hlIsNT = (h) => !isOT(h.book);
+  async function hlStartup() {
+    const A1 = acct();
+    if (!HS || !A1 || !A1.user()) return;
+    const imp = await HS.importLocal(A1);
+    if (imp.rows) { HLS.items = imp.rows.map(HS.fromRow); HLS.state = 'ready'; hlRefresh(); }
+    if (imp.message) showToast(imp.message);
+    else if (imp.error) showToast('この端末のハイライトを、アカウントへ取り込めませんでした。次に開いたときにもう一度試します。');
+  }
+  async function loadHighlights(force) {
+    const A1 = acct();
+    if (!HS || !A1 || !A1.user() || !A1.highlights) return;
+    if (!force && HLS.state !== 'idle') return;
+    const g = ++HLS.gen;
+    HLS.state = 'loading';
+    try {
+      const items = await HS.listAccount(A1);
+      if (g !== HLS.gen) return;
+      HLS.items = items; HLS.state = 'ready';
+    } catch (_) {
+      if (g !== HLS.gen) return;
+      HLS.state = 'error';
+    }
+    hlRefresh();
+  }
+  function hlRefresh() {
+    main.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-body').forEach((body) => { if (collReady()) renderCollected(body, S.gen); });
+  }
+  function hlUnmarkItem(itemId) {
+    let hit = false;
+    for (const h of HLS.items) if (h.promotedItemId === itemId) { h.promotedItemId = null; hit = true; }
+    if (hit) hlRefresh();
+  }
+  /* 範囲の中の記録に、この線の昇格先と同じものがあるか（印が付いていない古い記録・別の入口から作った記録を含む） */
+  function hlRecorded(h) {
+    if (h.promotedItemId) return true;
+    if (!collReady() || COLL.key !== `${h.book}.${h.chapter}`) return false;
+    const one = h.tokenStart != null && Number(h.tokenEnd) === Number(h.tokenStart);
+    if (one) return false;   /* 1語の線は語（見出し語）が分かってから照らし合わせる（押したとき） */
+    return COLL.items.some((x) => x.kind === 'passage' && Number(x.verse) === Number(h.verse));
+  }
+  function hlItemHtml(h, here) {
+    const names = bookNames();
+    const place = `${names[h.book] || h.book} ${h.chapter}:${h.verse}`;
+    const nt = hlIsNT(h);
+    const k = hlKey(h);
+    const done = hlRecorded(h);
+    const busy = HLS.busy.has(k);
+    const target = h.tokenStart == null
+      ? '<span class="cmp-badge">節全体</span>'
+      : `<span class="cmp-gk-l cmp-hl-w" data-hl-w="${esc(k)}">${esc(h.surface || '')}</span>`;
+    const head = here
+      ? `<span class="cmp-coll-v">${esc(h.verse)}節</span>`
+      : (nt ? `<button type="button" class="cmp-link-go" data-hl="go" data-key="${esc(k)}" title="${esc(place)}を開く（元の箇所へは箇所バーの「← 戻る」で戻れます）">${esc(place)}</button>` : `<span class="cmp-coll-v">${esc(place)}</span><span class="cmp-badge">七十人訳</span>`);
+    const rec = !nt ? ''
+      : `<button type="button" class="cmp-coll-add cmp-hl-rec${done ? ' is-done' : ''}" data-hl="rec" data-key="${esc(k)}"${done || busy ? ' disabled' : ''}>${done ? '記録済み' : '＋ 記録する'}</button>`;
+    return `<li class="cmp-hl-i" data-key="${esc(k)}" data-color="${esc(h.color)}"><div class="cmp-hl-h">`
+      + `<span class="cmp-hl-dot is-${esc(h.color)}" role="img" aria-label="${esc(HL_COLOR_JA[h.color] || '')}" title="${esc(HL_COLOR_JA[h.color] || '')}"></span>`
+      + `${head}${target}${rec}</div>`
+      + (nt ? `<p class="cmp-link-t cmp-hl-t" data-hl-snip="${esc(k)}"></p>` : '')
+      + '</li>';
+  }
+  /* この箇所のハイライト（再浮上）。無ければ ''（節を出さない） */
+  function hlHereHtml() {
+    if (HLS.state === 'idle') loadHighlights();
+    if (HLS.state !== 'ready' || !S.ref) return '';
+    const list = CD.highlightsForRange(HLS.items, S.ref);
+    if (!list.length) return '';
+    return `<section class="cmp-hl-here" aria-label="この箇所のハイライト"><h3 class="cmp-coll-h">この箇所のハイライト（${list.length}件）</h3>`
+      + `<ul class="cmp-coll-list cmp-hl-list">${list.map((h) => hlItemHtml(h, true)).join('')}</ul></section>`;
+  }
+  /* ハイライトの一覧（すべて）。空・読み込み中・失敗はその旨を1行で */
+  function hlAllHtml() {
+    let h = '<section class="cmp-hl-all" aria-label="ハイライト"><h3 class="cmp-coll-h">ハイライト</h3>';
+    if (HLS.state === 'loading' || HLS.state === 'idle') h += '<p class="cmp-hl-empty" role="status">ハイライトを読み込んでいます…</p>';
+    else if (HLS.state === 'error') h += '<p class="cmp-hl-empty" role="status">ハイライトを読み込めませんでした。接続を確かめてください。</p><span class="cmp-mine-act"><button type="button" data-hl="reload">読み込み直す</button></span>';
+    else if (!HLS.items.length) h += '<p class="cmp-hl-empty">ハイライトはまだありません。読書モードで本文の語や節に色をつけると、ここに出ます。</p>';
+    else {
+      const order = {};
+      bookList().forEach((b, i) => { order[b.key] = i; });
+      const list = HS.sortList(HLS.items, order);
+      h += `<details class="cmp-hl-d"${HLS.open ? ' open' : ''}><summary>すべてのハイライト（${list.length}件）</summary>`
+        + `<ul class="cmp-coll-list cmp-hl-list">${list.map((x) => hlItemHtml(x, false)).join('')}</ul>`
+        + '<p class="cmp-mine-note">「＋ 記録する」で記録に入れたものだけが、コピーと書き出し（テキスト・Word）に出ます。線は記録しても残ります。</p></details>';
+    }
+    return h + '</section>';
+  }
+  /* 本文の冒頭（口語訳1955）と、表層形の無い語の線の語（ギリシャ語）を後から埋める（新約の線だけ） */
+  async function hlFillTexts(box, gen) {
+    if (!box || !HS) return;
+    const byKey = new Map(HLS.items.map((h) => [hlKey(h), h]));
+    const jobs = [];
+    box.querySelectorAll('[data-hl-snip]').forEach((el) => {
+      if (el.dataset.filled) return;
+      const h = byKey.get(el.dataset.hlSnip);
+      if (!h) return;
+      el.dataset.filled = '1';
+      jobs.push(getJson(trUrl('JA1955', h.book, h.chapter)).then((d) => {
+        if (gen !== S.gen) return;
+        const t = d && d.verses ? d.verses[String(h.verse)] : '';
+        if (t) el.textContent = CL ? CL.snippet(t, 48) : String(t).slice(0, 48); else el.remove();
+      }));
+    });
+    box.querySelectorAll('[data-hl-w]').forEach((el) => {
+      if (el.textContent) return;
+      const h = byKey.get(el.dataset.hlW);
+      if (!h || !hlIsNT(h)) return;
+      jobs.push(getJson(chapterUrl(h.book, h.chapter)).then((toks) => {
+        if (gen !== S.gen) return;
+        const v = HS.verifyOne(Array.isArray(toks) ? toks : null, h);
+        if (v && v.ok && v.surface) el.textContent = v.surface;
+        else el.textContent = `語${h.tokenStart}${h.tokenEnd !== h.tokenStart ? '–' + h.tokenEnd : ''}`;
+      }));
+    });
+    await Promise.all(jobs);
+  }
+  async function hlAction(btn) {
+    const act = btn.dataset.hl;
+    if (act === 'reload') { loadHighlights(true); hlRefresh(); return; }
+    const h = HLS.items.find((x) => hlKey(x) === btn.dataset.key);
+    if (!h) return;
+    if (act === 'go') {
+      if (!hlIsNT(h)) return;
+      linkGo(`${h.book} ${h.chapter}:${h.verse}`);
+      return;
+    }
+    if (act === 'rec') await hlPromote(h, btn);
+  }
+  /* 昇格：記録を1件作って（または既にある同じ記録を使って）線に印を付ける。線は消さない */
+  async function hlPromote(h, btn) {
+    const A1 = acct();
+    if (!A1 || !A1.user() || !hlIsNT(h) || h.promotedItemId) return;
+    const k = hlKey(h);
+    if (HLS.busy.has(k)) return;
+    HLS.busy.add(k);
+    btn.disabled = true;
+    const place = `${(bookNames()[h.book]) || h.book} ${h.chapter}:${h.verse}`;
+    try {
+      let tok = null;
+      if (h.tokenStart != null && Number(h.tokenEnd) === Number(h.tokenStart)) {
+        const toks = await getJson(chapterUrl(h.book, h.chapter));
+        tok = Array.isArray(toks) ? toks.find((t) => Number(t.verse) === Number(h.verse) && Number(t.tokenIndex) === Number(h.tokenStart)) : null;
+        if (!tok) throw new Error('token');
+      }
+      const row = CD.highlightRecordRow(h, tok);
+      if (!row) throw new Error('row');
+      /* 同じ記録が既にあれば、それを使う（その章の記録を読む。開いている章なら手元の一覧） */
+      const chKey = `${h.book}.${h.chapter}`;
+      const rows = collReady() && COLL.key === chKey ? COLL.items : await A1.collected.listByPlace(h.book, h.chapter, h.verse);
+      let item = (rows || []).find((x) => CD.sameHighlightRecord(x, row));
+      let made = false;
+      if (!item) { item = await A1.collected.add(row); made = true; }
+      const saved = await A1.highlights.setPromoted(h.id, item.id);
+      Object.assign(h, HS.fromRow(saved));
+      if (made && COLL.key === chKey && !COLL.items.some((y) => y.id === item.id)) COLL.items.push(item);
+      HLS.busy.delete(k);
+      const what = row.kind === 'word_card' ? `語カード（${row.lemma}）` : `${place}（記録した節）`;
+      collRefresh(made ? `${what}を記録しました。` : `${what}は記録済みでした。ハイライトに記録済みの印を付けました。`);
+      if (made) showToast(`ハイライトから${what}を記録しました。`, { kind: 'coll', undo: () => hlUndoPromote(h, item, chKey) });
+      else showToast(`${what}は記録済みでした。ハイライトに記録済みの印を付けました。`);
+    } catch (_) {
+      HLS.busy.delete(k);
+      btn.disabled = false;
+      btn.textContent = '＋ 記録する（もう一度）';
+      showToast('記録できませんでした。接続を確かめて、もう一度お試しください。');
+    }
+  }
+  /* 昇格の取り消し：いま作った記録だけを消す（線の印はサーバー側で外れる） */
+  async function hlUndoPromote(h, item, chKey) {
+    try {
+      const A1 = acct();
+      if (!A1) throw new Error('no account');
+      await A1.collected.remove(item.id);
+      if (COLL.key === chKey) COLL.items = COLL.items.filter((y) => y.id !== item.id);
+      if (h.promotedItemId === item.id) h.promotedItemId = null;
+      collRefresh('記録を取り消しました。');
+      showToast('記録を取り消しました。');
+    } catch (_) {
+      showToast('取り消せませんでした。接続を確かめて、「記録」の「外す」から外してください。');
     }
   }
 
@@ -3013,6 +3230,8 @@
     }
     const lk = e.target.closest('[data-link]');
     if (lk) { e.stopPropagation(); e.preventDefault(); linkAction(lk); return; }
+    const hb = e.target.closest('[data-hl]');
+    if (hb) { e.stopPropagation(); e.preventDefault(); hlAction(hb); return; }
     const cb = e.target.closest('[data-coll]');
     if (cb) { e.stopPropagation(); collAction(cb); return; }
     if (e.target.closest('.cmp-coll-form, .cmp-coll-ed, .cmp-coll-copyfb')) { e.stopPropagation(); return; }
@@ -3237,12 +3456,13 @@
      アカウント設定側の「データの書き出し」はそのまま残す（ここからもリンクする） */
   const EXP = { state: 'idle', gen: 0, n: null, msg: '', busy: '' };   /* state：idle｜loading｜ready｜error */
   function exportCounts(rows) {
-    const n = { memo: 0, translation: 0, card: 0, link: 0 };
+    const n = { memo: 0, translation: 0, card: 0, link: 0, passage: 0 };
     for (const r of rows || []) {
       if (r.kind === 'memo') n.memo++;
       else if (r.kind === 'translation') n.translation++;
       else if (r.kind === 'word_card') n.card++;
       else if (CD.LINK_KINDS.includes(r.kind)) n.link++;   /* #685：記録した箇所（並行箇所・相互参照） */
+      else if (r.kind === 'passage') n.passage++;   /* #692：ハイライトから記録した節（語カードと同じく「全部の控え」にだけ入る） */
     }
     return n;
   }
@@ -3258,9 +3478,10 @@
       if (n.translation) parts.push(`自分の訳文 ${n.translation}件`);
       if (n.link) parts.push(`記録した箇所 ${n.link}件`);
       parts.push(`語カード ${n.card}件`);
+      if (n.passage) parts.push(`記録した節 ${n.passage}件`);
       h += `<p class="cmp-exp-n" role="status">いま入るもの：${parts.join('・')}</p>`;
     }
-    const empty = EXP.state === 'ready' && n && !notes && !n.card;
+    const empty = EXP.state === 'ready' && n && !notes && !n.card && !n.passage;
     if (empty) {
       h += '<p class="cmp-exp-empty">まだ書き出せるものがありません。語を押して語義の「＋ 記録する」を押すか、「記録」の「加える」から自分のメモを書くと、ここから書き出せます。</p>';
       if (!S.ot) h += '<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="coll">記録を開く</button></p>';
@@ -3273,7 +3494,7 @@
         + (n && n.link ? '<p class="cmp-note">記録した箇所（相互参照・並行箇所）は、後ろの節にまとめます。並行箇所は別の節に分け、CC BY-SA 4.0 の注記を付けます。</p>' : '') + '</div>'
         + '<div class="cmp-exp-g">'
         + `<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="json"${dis('json')}>全部の控えを書き出す</button></p>`
-        + '<p class="cmp-note">語カード・見たもの・設定なども入った、機械用の控え（JSON）です。</p></div>';
+        + '<p class="cmp-note">語カード・ハイライト・見たもの・設定なども入った、機械用の控え（JSON）です。</p></div>';
     }
     h += '<p class="cmp-note">本文の面の「自分の訳文」はこの端末だけに保存しているので、ここには入りません。</p>';
     if (EXP.msg) h += `<p class="cmp-exp-msg" role="alert">${esc(EXP.msg)}</p>`;
@@ -3805,7 +4026,7 @@
     A.init().then(async (st) => {
       if (st && st.user) {
         const acc = await A.prepAccess();
-        if (acc.allowed) start(); else showPlanGate(acc);
+        if (acc.allowed) { start(); hlStartup(); } else showPlanGate(acc);
       } else showLoginGate(gateNotice());
       /* 開いている間にログアウトした（別のタブ・/account を含む）ら案内に切り替え、ログインの案内の間にログインしたら開き直す */
       A.onChange((s) => {

@@ -8,7 +8,7 @@
  * 受け入れ条件との対応：
  *   T1. PC：右の面のタブは、語の選択状態にかかわらず［集めたもの｜語義｜分布］の3つ。語を押した直後も残り、「集めたもの」へ1操作で戻れる
  *   T2. 箇所バーの「集めたもの（件数）」は、右の面のタブと同じ場所・同じ状態に着く。件数はタブとバーで同じ
- *   T3. 「加える」に「自分のメモ」「自分の訳文」の2つの入口。保存の前（入口の直下）に凍結文言2行がそのまま読める。
+ *   T3. 「加える」に「自分のメモ」「自分の訳文」の2つの入口。保存の前（入口の直下）に凍結文言（#692 から3行）がそのまま読める。
  *       メモの欄のプレースホルダ・説明に「訳」を含めない（保存先の取り違えを招かない）
  *   T4. 「自分の訳文」の入口は既存の自分の訳文レーン（この端末の localStorage compare_texts_v2）へつなぐだけ：
  *       そこで訳文を取り込んでも collected_items への書き込みは1件も増えず、送った要求に訳文の文字列が無い。
@@ -31,7 +31,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
 const REF = 'ROM.1.1-7';
 const SHOTS = process.env.SHOTS || '';
-const FROZEN = ['自分の訳文：この端末だけに保存します。アカウントには上げません。', '語カード・メモ：アカウントに保存します。'];
+/* 凍結文言。#692 で3行目（ハイライト）を本人決定の文で追加（既存2行は変えない） */
+const FROZEN = ['自分の訳文：この端末だけに保存します。アカウントには上げません。', '語カード・メモ：アカウントに保存します。', 'ハイライト：アカウントに保存します。未登録の間はこの端末に保存し、ログイン時に取り込みます。'];
 const MINE_OLD = '端末の訳文OLD661';
 const MINE_NEW = '端末へ取り込む訳文NEW661';
 
@@ -172,7 +173,7 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
       return { kinds, dest, before, ph: ta.placeholder, label: ta.getAttribute('aria-label'), formText: f.querySelector('.cmp-coll-sub[data-kind="memo"]').textContent };
     }, INSP);
     check('T3 「加える」に［自分のメモ｜自分の訳文］の2つの入口（初めは自分のメモ）', form.kinds.join('|') === '自分のメモ*|自分の訳文', form.kinds.join('|'));
-    check('T3 入口の直下（保存ボタンより前）に凍結文言2行がそのまま出る', JSON.stringify(form.dest) === JSON.stringify(FROZEN) && form.before, JSON.stringify(form));
+    check('T3 入口の直下（保存ボタンより前）に凍結文言3行（#692 でハイライトの行を追加）がそのまま出る', JSON.stringify(form.dest) === JSON.stringify(FROZEN) && form.before, JSON.stringify(form));
     check('T3 メモの欄のプレースホルダ・説明に「訳」を含めない', !/訳/.test(form.ph) && !/訳/.test(form.label) && !/訳/.test(form.formText), JSON.stringify({ ph: form.ph, label: form.label }));
     await page.fill(`${lane} .cmp-coll-sub[data-kind="memo"] .cmp-coll-in`, '書きかけ661');
     await shot(page, 'pc-add-memo');
@@ -183,7 +184,7 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
       const f = document.querySelector(`${sel} .cmp-coll-form`);
       return { memoHidden: f.querySelector('.cmp-coll-sub[data-kind="memo"]').hidden, trShown: !f.querySelector('.cmp-coll-sub[data-kind="translation"]').hidden, btn: (f.querySelector('[data-coll="mine"]') || {}).textContent, pressed: f.querySelector('.cmp-coll-kb[data-kind="translation"]').getAttribute('aria-pressed'), dest: [...f.querySelectorAll('.cmp-coll-dest .cmp-mine-note')].filter((p) => p.offsetParent).map((p) => p.textContent) };
     }, INSP);
-    check('T3 「自分の訳文」を選ぶと、訳文の画面への入口が出て、凍結文言2行はそのまま読める', tr.memoHidden && tr.trShown && tr.pressed === 'true' && tr.btn === '自分の訳文の画面を開く' && JSON.stringify(tr.dest) === JSON.stringify(FROZEN), JSON.stringify(tr));
+    check('T3 「自分の訳文」を選ぶと、訳文の画面への入口が出て、凍結文言3行はそのまま読める', tr.memoHidden && tr.trShown && tr.pressed === 'true' && tr.btn === '自分の訳文の画面を開く' && JSON.stringify(tr.dest) === JSON.stringify(FROZEN), JSON.stringify(tr));
     await shot(page, 'pc-add-translation');
     await page.click(`${lane} .cmp-coll-kb[data-kind="memo"]`);
     check('T3 入口を切り替えても、書きかけのメモは消えない', (await page.inputValue(`${lane} .cmp-coll-sub[data-kind="memo"] .cmp-coll-in`)) === '書きかけ661');
@@ -231,7 +232,7 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     await shot(page, 'sp-word');
     await page.click('#cmp-mnav [data-pnav="collected"]'); await settle(page);
     const c = await page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), on: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav, kinds: [...document.querySelectorAll('.cmp-coll-kb')].map((b) => b.textContent).join('|'), dest: [...document.querySelectorAll('.cmp-coll-dest .cmp-mine-note')].map((p) => p.textContent) }));
-    check('T6 スマホ：語を選んだ後でも下部ナビ1回で「集めたもの」へ。入口2つと凍結文言2行がある', c.units === 'collected' && c.on === 'collected' && c.kinds === '自分のメモ|自分の訳文' && JSON.stringify(c.dest) === JSON.stringify(FROZEN), JSON.stringify(c));
+    check('T6 スマホ：語を選んだ後でも下部ナビ1回で「集めたもの」へ。入口2つと凍結文言3行がある', c.units === 'collected' && c.on === 'collected' && c.kinds === '自分のメモ|自分の訳文' && JSON.stringify(c.dest) === JSON.stringify(FROZEN), JSON.stringify(c));
     const over = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     check('T6 スマホ：横にはみ出さない', !over);
     await page.click('.cmp-coll-kb[data-kind="translation"]');

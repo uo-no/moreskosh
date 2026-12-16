@@ -817,7 +817,8 @@
    *   メモ・自分の訳文は本人が書いたものだけを body に持つ。箇所（書・章・節の範囲）で束ねる。
    */
   /* #685：parallel（並行箇所の注釈から記録した箇所）・xref（相互参照の列から記録した箇所）。どちらも箇所の表記（citation）だけを持つ。本文は持たない */
-  const COLLECT_KINDS = ['word_card', 'memo', 'translation', 'parallel', 'xref'];
+  /* #692：passage（ハイライトから記録した節）。節単位・複数語の範囲のハイライトを「＋ 記録する」で昇格したときの記録。箇所だけを持つ */
+  const COLLECT_KINDS = ['word_card', 'memo', 'translation', 'parallel', 'xref', 'passage'];
   const LINK_KINDS = ['parallel', 'xref'];
   const COLLECT_BODY_MAX = 20000;   /* DB の check（collected_items.body）と同じ上限 */
   /* 辞書カード（buildCards の1枚）→ 保存する語カードのポインタ。語の無いカード（見出し語・Strong が無い）は null */
@@ -872,6 +873,34 @@
     return !!a && !!b && LINK_KINDS.includes(a.kind) && a.kind === b.kind && a.book === b.book
       && Number(a.chapter) === Number(b.chapter) && Number(a.verse) === Number(b.verse) && a.citation === b.citation;
   }
+  /* #692：ハイライトの昇格で作る記録。1語のハイライト（token が1つ）は語カード（その語の見出し語・Strong。語義番号は持たない＝
+     語義を1つに決めない）、節単位・複数語の範囲は「記録した節」（passage）。tok＝1語のときのその語のトークン（bible_data の1件） */
+  function highlightRecordRow(h, tok) {
+    if (!h || !h.book) return null;
+    const ch = Number(h.chapter), v = Number(h.verse);
+    if (!Number.isInteger(ch) || ch < 1 || !Number.isInteger(v) || v < 1) return null;
+    const one = h.tokenStart != null && Number(h.tokenEnd == null ? h.tokenStart : h.tokenEnd) === Number(h.tokenStart);
+    if (one) {
+      if (!tok || !tok.lemma) return null;
+      return { kind: 'word_card', book: String(h.book), chapter: ch, verse: v, lemma: tok.lemma, strong: tok.strong || null, sense_no: null, citation: null };
+    }
+    return { kind: 'passage', book: String(h.book), chapter: ch, verse: v };
+  }
+  /* 昇格で作る行と同じものが既に記録にあるか。語カードは箇所・見出し語・Strong が同じなら、語義番号を問わず同じとみなす
+     （辞書から語義つきで記録済みの語を、ハイライトからもう1枚作らない） */
+  function sameHighlightRecord(a, b) {
+    if (!a || !b || a.kind !== b.kind) return false;
+    const n = (x) => (x == null || x === '' ? null : String(x));
+    if (a.kind === 'word_card') return a.book === b.book && Number(a.chapter) === Number(b.chapter) && Number(a.verse) === Number(b.verse) && a.lemma === b.lemma && n(a.strong) === n(b.strong);
+    return a.kind === 'passage' && a.book === b.book && Number(a.chapter) === Number(b.chapter) && Number(a.verse) === Number(b.verse);
+  }
+  /* ハイライト（highlight-sync.js の形）のうち、範囲 r（{ book, ch, from, to }）の節にあるもの。節順→節単位を先→語の位置順 */
+  function highlightsForRange(list, r) {
+    if (!Array.isArray(list) || !r) return [];
+    return list.filter((h) => h && h.book === r.book && Number(h.chapter) === Number(r.ch) && Number(h.verse) >= r.from && Number(h.verse) <= r.to)
+      .sort((a, b) => a.verse - b.verse || (a.tokenStart == null ? 0 : a.tokenStart) - (b.tokenStart == null ? 0 : b.tokenStart));
+  }
+
   /* 集めたもの（章の一覧）のうち、範囲 r（{ book, ch, from, to }）と節が重なるもの。節順→種類（語カード・メモ・訳文）→作成順 */
   function collectedForRange(items, r) {
     if (!Array.isArray(items) || !r) return [];
@@ -902,6 +931,7 @@
     buildCards, lemmaStrongsFor, expandCandidates, SENSE_CANDIDATES_NOTE,
     COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,
     LINK_KINDS, linkRow, sameLink,
+    highlightRecordRow, sameHighlightRecord, highlightsForRange,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CompareData = api;

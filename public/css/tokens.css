@@ -155,6 +155,12 @@
     --transition-base: var(--duration-base) var(--ease-out);
     --transition-slow: var(--duration-slow) var(--ease-out);
 
+    /* ── ハイライトの4色（読書モードの線の色と同じ値。#692 で FishGate の一覧・再浮上が使う。色の意味づけは持たない） ── */
+    --hl-yellow: #fccc00;
+    --hl-blue:   #004c97;
+    --hl-green:  #15722c;
+    --hl-red:    #eb6100;
+
     /* ── Aliases: backward compat for index.html / search-tool.html ── */
     --bg-paper:        var(--bg);
     --bg-sidebar:      var(--bg-inset);

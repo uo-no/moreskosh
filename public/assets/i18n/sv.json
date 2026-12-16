@@ -700,5 +700,13 @@
   "search.gloss.matchedEs": "Spansk glosa: {g}",
   "search.gloss.matchedSv": "Svensk glosa: {g}",
   "search.glossSvScope": "Sökning på svenska glosor omfattar bara Nya testamentet (Septuaginta har inga svenska glosor).",
-  "search.glossNtOnlyEs": "Sökning på spanska glosor omfattar bara Nya testamentet (Septuaginta har inga spanska glosor)."
+  "search.glossNtOnlyEs": "Sökning på spanska glosor omfattar bara Nya testamentet (Septuaginta har inga spanska glosor).",
+  "hl.acctLoading": "Läser in markeringarna i ditt konto…",
+  "hl.acctSyncing": "Visar markeringarna som lästes in förra gången. Jämför med ditt konto…",
+  "hl.acctError": "Det gick inte att läsa in markeringarna i ditt konto. Visar markeringarna som finns på den här enheten.",
+  "hl.acctErrorCached": "Det gick inte att läsa in markeringarna i ditt konto. Visar dem som lästes in förra gången.",
+  "hl.acctWait": "Markeringarna i ditt konto läses fortfarande in. Försök igen när de har lästs in.",
+  "hl.acctUnavailable": "Markeringarna i ditt konto kunde inte läsas in, så detta kan inte sparas. Kontrollera anslutningen.",
+  "hl.saveFailed": "Det gick inte att spara markeringen i ditt konto (den har ångrats). Kontrollera anslutningen och försök igen.",
+  "hl.importFailed": "Det gick inte att föra över enhetens markeringar till ditt konto. Det provas igen nästa gång."
 }
