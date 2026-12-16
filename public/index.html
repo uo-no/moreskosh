@@ -3810,7 +3810,7 @@ details[open] .study-summary::before {
 .word-peek-head--sel.is-selected .word-peek-greek { color: var(--text-main); }
 .word-peek-greek { font-family: "GFS Didot", "Palatino Linotype", Georgia, serif; font-size: 14px; font-weight: 600; color: var(--text-sub); }
 .word-peek-lemma { font-size: var(--text-caption); color: var(--text-sub); }
-/* #86 関連する箇所（節パネル）。既存の読書メモ／異読の折りたたみと同じ作り。 */
+/* #86 並行箇所（節パネル。#685 で「関連する箇所」から改称）。既存の読書メモ／異読の折りたたみと同じ作り。 */
 .rel-passages .rel-section { display: flex; gap: var(--space-sm); align-items: baseline; padding: var(--space-xs) 0; }
 .rel-passages .rel-kind { flex: 0 0 auto; font-size: var(--text-caption); color: var(--text-sub); min-width: 3em; }
 .rel-passages .rel-list { flex: 1 1 auto; min-width: 0; font-size: var(--text-body); line-height: 1.9; }
@@ -3818,6 +3818,8 @@ details[open] .study-summary::before {
 .rel-passages .rel-ref-plain { text-decoration: none; }
 .rel-passages .rel-sep { color: var(--text-sub); }
 .rel-passages .rel-source { margin-top: var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); opacity: var(--opacity-secondary); }
+.rel-passages .rel-fg { margin-top: var(--space-xs); font-size: var(--text-caption); }
+.rel-passages .rel-fg-link { color: var(--text-sub); text-decoration: underline; text-decoration-color: var(--border-soft); text-underline-offset: 3px; }
 /* #80 音訳: 小さく・斜体・控えめ（言語非依存） */
 .translit { font-style: italic; font-size: var(--text-caption); color: var(--text-sub); opacity: var(--opacity-secondary); font-weight: 400; }
 .word-peek-glosses { margin-top: 2px; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.5; }

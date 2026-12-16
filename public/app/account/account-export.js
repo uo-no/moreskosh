@@ -32,6 +32,30 @@
 
   const KIND_LABEL = { translation: '自分の訳文', memo: '自分のメモ' };
 
+  /* #685：FishGate で記録した箇所（並行箇所・相互参照）。メモ・訳文の後ろに、出典ごとの節に分けて置く。
+     並行箇所は UBS Parallel Passage Database（CC BY-SA 4.0）に基づく箇所の組み合わせなので、別の節に分け、その節だけに CC BY-SA の注記を付ける
+     （BY-SA が他の部分に及ばないようにする）。どちらも記録が無ければ節ごと出さない（従来の書き出しと同じ中身）。 */
+  const LINK_SECTIONS = [
+    {
+      kind: 'xref',
+      title: '記録した相互参照',
+      notice: ['出典：OpenBible.info（https://www.openbible.info/labs/cross-references/）、CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）。箇所の組み合わせだけを書き出しています。聖書本文は含みません。'],
+    },
+    {
+      kind: 'parallel',
+      title: '記録した並行箇所',
+      notice: [
+        'この節の箇所の組み合わせは、UBS Parallel Passage Database（© 2023 United Bible Societies）に基づき、CC BY-SA 4.0（https://creativecommons.org/licenses/by-sa/4.0/）で提供されます。出典：https://github.com/ubsicap/ubs-open-license',
+        '変更：moreskosh の節番号に合わせ、利用者が記録した組み合わせだけを抜き出しています。CC BY-SA 4.0 が及ぶのはこの節だけです。',
+      ],
+    },
+  ];
+  /* "MRK 15:47" → 「マルコの福音書 15:47」（範囲の「-」は「–」） */
+  function linkLabel(citation, name) {
+    const m = /^([1-3]?[A-Z]{2,3}) (.+)$/.exec(String(citation || ''));
+    return m ? `${name[m[1]] || m[1]} ${m[2].replace(/-/g, '–')}` : String(citation || '');
+  }
+
   /* 共通の組み立て：{ title, meta[], intro, empty, places:[{ ref, entries:[{ label, body(行の配列) }] }] } */
   function buildDoc(data) {
     const { order, name } = bookTable();
@@ -60,12 +84,19 @@
       }
       return { ref, entries };
     });
+    const linkRows = ((data && data.collected) || []).filter((r) => LINK_SECTIONS.some((x) => x.kind === r.kind) && typeof r.citation === 'string');
+    const links = LINK_SECTIONS.map((sec) => {
+      const rows = linkRows.filter((r) => r.kind === sec.kind)
+        .sort((a, b) => ord(a.book) - ord(b.book) || String(a.book).localeCompare(String(b.book)) || a.chapter - b.chapter || a.verse - b.verse || String(a.created_at).localeCompare(String(b.created_at)));
+      return { title: sec.title, notice: sec.notice, lines: rows.map((r) => `${name[r.book] || r.book} ${r.chapter}:${r.verse} → ${linkLabel(r.citation, name)}`) };
+    }).filter((sec) => sec.lines.length);
     return {
       title: 'moreskosh 書き出し：自分のメモと自分の訳文',
       meta,
       intro: '箇所ごとに、自分のメモと自分の訳文を並べたものです。聖書本文は含みません。語カード・見たもの・設定・PDF の生成履歴・学生の申告は、「全部の控え」に入っています。',
       empty: '自分のメモ・自分の訳文は、まだありません。',
       places,
+      links,
     };
   }
 
@@ -79,6 +110,7 @@
       out.push(RULE, p.ref, RULE, '');
       for (const e of p.entries) out.push(`【${e.label}】`, ...e.body, '');
     }
+    for (const sec of d.links) out.push(RULE, sec.title, RULE, '', ...sec.notice, '', ...sec.lines, '');
     return out.join('\r\n');
   }
 
@@ -99,6 +131,11 @@
         ps.push(para(e.label, 'Heading2'));
         for (const line of e.body) ps.push(para(line));
       }
+    }
+    for (const sec of d.links) {
+      ps.push(para(sec.title, 'Heading1'));
+      for (const n of sec.notice) ps.push(para(n));
+      for (const line of sec.lines) ps.push(para(line));
     }
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
       '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + ps.join('') +

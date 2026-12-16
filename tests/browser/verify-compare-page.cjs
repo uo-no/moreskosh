@@ -302,7 +302,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     /* 非表示の単位のデータは取得しない：旧構成の「訳のみ（BUN）」の1面＝本文（材料は文語訳だけ）で開く */
     const only = cfgOf({ layout: '1', panes: ['tr:BUN'], trs: ['JA1955', 'WEB'] });   /* #615：インスペクタ版の1面（本文だけ）として保存済み */
     const r2 = await open(PC, '/prep/rom/1-1-7', { storage: { compare_config_v1: only } });
-    const got = r2.page.reqs.filter((u) => /\/(translations|assets\/data\/(igsd|proper-nouns|sr))\//.test(u));
+    /* #685：本文の下の「並行箇所」の注釈は、並行する他の書の冒頭（口語訳）を取りに行く。これは見えている注釈のためなので除き、開いている書（ROM）の分だけを数える */
+    const got = r2.page.reqs.filter((u) => /\/(translations|assets\/data\/(igsd|proper-nouns|sr))\//.test(u) && !/\/translations\/JA1955\/(?!ROM\/)/.test(u));
     const c2 = await r2.page.evaluate(() => ({ u: window.__compare.visibleUnits(), mats: window.__compare.config.mats, gk: document.querySelectorAll('.cmp-gk').length, tag: document.querySelectorAll('.cmp-tr-tag').length }));
     check('6 非表示の単位は取得しない（旧「訳のみ BUN」→ 本文・材料は文語訳だけ：辞書・他の訳・構文を取得しない）', got.length === 1 && /translations\/BUN\/ROM\/1\.json$/.test(got[0]) && JSON.stringify(c2.u) === '["text"]' && c2.mats.join() === 'tr:BUN' && c2.gk === 0 && c2.tag === 0, got.join(' ') + JSON.stringify(c2));
     await r2.ctx.close();
@@ -523,9 +524,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const lv = await l.page.$$eval('.cmp-pane[data-unit="text"] .cmp-na28-note .cmp-na28-v', (xs) => xs.map((x) => x.textContent));
     check('#545 節範囲の項目（LUK 22:19–20）が 22:20 の範囲にも出る', lv.join() === '22:19–20', lv.join());
     await l.ctx.close();
-    /* #666：どちらのタブでも本文の下に「本文の違い（N件）」。違いのある節だけを節番号つきで出し、折りたためる（既定は開く。タブを替えても閉じたまま） */
+    /* #666：どちらのタブでも本文の下に「本文の違い（N件）」（#685：その後ろに続くのは並行箇所・相互参照の注釈だけ）。違いのある節だけを節番号つきで出し、折りたためる（既定は開く。タブを替えても閉じたまま） */
     const h = await open(PC, '/prep/mat/6-25-27');
-    const t1 = await h.page.evaluate(() => { const d = document.querySelector('.cmp-pane[data-unit="text"] .cmp-na28-note details'); return d ? { s: d.querySelector('summary').textContent, open: d.open, items: [...d.querySelectorAll('.cmp-na28-v')].map((x) => x.textContent).join(), last: d.closest('.cmp-body').lastElementChild === d.parentElement } : null; });
+    const t1 = await h.page.evaluate(() => { const d = document.querySelector('.cmp-pane[data-unit="text"] .cmp-na28-note details'); return d ? { s: d.querySelector('summary').textContent, open: d.open, items: [...d.querySelectorAll('.cmp-na28-v')].map((x) => x.textContent).join(), last: [...d.closest('.cmp-body').children].slice([...d.closest('.cmp-body').children].indexOf(d.parentElement) + 1).every((x) => x.matches('.cmp-face-note')) } : null; });
     const exp = J.items.filter((i) => /^MAT 6:2[5-7]$/.test(i.ref)).length;
     await h.page.click('.cmp-pane[data-unit="text"] .cmp-na28-s'); await h.page.waitForTimeout(150);
     await setUnit(h.page, 0, 'read'); await settle(h.page);

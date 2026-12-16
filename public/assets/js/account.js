@@ -238,7 +238,8 @@
       if (error) throw error;
       return data;
     },
-    /* item：{ kind:'word_card', book, chapter, verse, lemma, strong, sense_no, citation } ／ { kind:'memo'|'translation', book, chapter, verse, body } */
+    /* item：{ kind:'word_card', book, chapter, verse, lemma, strong, sense_no, citation } ／ { kind:'memo'|'translation', book, chapter, verse, body }
+       ／ #685：{ kind:'parallel'|'xref', book, chapter, verse, citation }（citation＝行き先の箇所の表記。本文は持たない） */
     async add(item) {
       requireUser();
       const row = pick(item, ['kind', 'book', 'chapter', 'verse', 'verse_end', 'lemma', 'strong', 'sense_no', 'citation', 'body']);

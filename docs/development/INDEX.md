@@ -273,6 +273,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [dead-click-674.md](dead-click-674.md)
 - [interrogative-relative-morph-rule-design.md](interrogative-relative-morph-rule-design.md)
 - [comparison-view-phase-a.md](comparison-view-phase-a.md)
+- [fishgate-links.md](fishgate-links.md)（FishGate Phase A・A1：並行箇所（UBS）と相互参照（OpenBible.info）、#685。生成レポートの数値・相互参照の既定件数の根拠・読書モードの「関連する箇所」との整理・DB の本人作業）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）
 - [morph-gap-resolution-design.md](morph-gap-resolution-design.md)

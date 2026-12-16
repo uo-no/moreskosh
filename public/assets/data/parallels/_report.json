@@ -1,0 +1,68 @@
+{
+ "source": "UBS Parallel Passage Database (ParallelPassages.xml)",
+ "groups": 2193,
+ "verseEntries": 5266,
+ "rangeEntries": 655,
+ "parseFailed": [],
+ "groupsNtOnly": 760,
+ "groupsOtOnly": 1184,
+ "groupsMixed": 249,
+ "langGRK": 2478,
+ "langHEB": 2788,
+ "books": 60,
+ "otRenumbered": 170,
+ "droppedNoTarget": [
+  {
+   "ref": "1CH 16:12",
+   "why": "口語訳1955 に対応する節が無い"
+  },
+  {
+   "ref": "PSA 105:5",
+   "why": "口語訳1955 に対応する節が無い"
+  },
+  {
+   "ref": "MRK 15:28",
+   "why": "bible_data/nt に節が無い"
+  },
+  {
+   "ref": "MRK 11:26",
+   "why": "bible_data/nt に節が無い"
+  },
+  {
+   "ref": "MRK 7:16",
+   "why": "bible_data/nt に節が無い"
+  },
+  {
+   "ref": "MAT 18:11",
+   "why": "bible_data/nt に節が無い"
+  },
+  {
+   "ref": "MAT 23:14",
+   "why": "bible_data/nt に節が無い"
+  },
+  {
+   "ref": "LUK 23:17",
+   "why": "bible_data/nt に節が無い"
+  },
+  {
+   "ref": "MRK 9:44",
+   "why": "bible_data/nt に節が無い"
+  },
+  {
+   "ref": "MRK 9:46",
+   "why": "bible_data/nt に節が無い"
+  }
+ ],
+ "groupsDroppedToOne": 2,
+ "align": {
+  "grkEntries": 2470,
+  "grkMatched": 2229,
+  "grkMatchRate": 90.2,
+  "hebEntries": 2786,
+  "note": "新約（GRK）の箇所だけを数える。一致＝UBS の数字の長さが bible_data/nt のその箇所の語数の合計と同じ。旧約（HEB）はアプリにヘブライ語のトークンが無いため、語単位の表示に使わない（箇所単位の表示）。"
+ },
+ "psalmTitleOffsetOddities": [],
+ "droppedNoTargetCount": 10,
+ "outputFiles": 60,
+ "outputBytes": 1321827
+}

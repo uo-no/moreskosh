@@ -816,7 +816,9 @@
    *   引用ポインタ（citation：「NTSJA 2026年版 p.○○」）は、ページ番号のデータがまだ無いので null（推測で埋めない）。
    *   メモ・自分の訳文は本人が書いたものだけを body に持つ。箇所（書・章・節の範囲）で束ねる。
    */
-  const COLLECT_KINDS = ['word_card', 'memo', 'translation'];
+  /* #685：parallel（並行箇所の注釈から記録した箇所）・xref（相互参照の列から記録した箇所）。どちらも箇所の表記（citation）だけを持つ。本文は持たない */
+  const COLLECT_KINDS = ['word_card', 'memo', 'translation', 'parallel', 'xref'];
+  const LINK_KINDS = ['parallel', 'xref'];
   const COLLECT_BODY_MAX = 20000;   /* DB の check（collected_items.body）と同じ上限 */
   /* 辞書カード（buildCards の1枚）→ 保存する語カードのポインタ。語の無いカード（見出し語・Strong が無い）は null */
   function wordCardPointer(card, ref) {
@@ -856,6 +858,20 @@
     const row = { kind, book: ref.book, chapter: Number(ref.ch), verse: f, verse_end: Number.isInteger(t) && t > f ? t : null, body: text };
     return row;
   }
+  /* #685：記録した箇所（並行箇所・相互参照）の行。起点は開いている箇所の節（verse）、行き先は箇所の表記（citation。"MRK 15:47" など）。
+     表記が箇所の形でないもの・長すぎるものは null */
+  function linkRow(kind, ref, verse, citation) {
+    if (!LINK_KINDS.includes(kind) || !ref || !ref.book) return null;
+    const v = Number(verse);
+    const c = String(citation == null ? '' : citation).trim();
+    if (!Number.isInteger(v) || v < 1 || !/^[1-3]?[A-Z]{2,3} \d+:[\d,\-:; ]+$/.test(c) || c.length > 64) return null;
+    return { kind, book: ref.book, chapter: Number(ref.ch), verse: v, citation: c };
+  }
+  /* 同じ記録（種類・起点の箇所・行き先が同じ）か */
+  function sameLink(a, b) {
+    return !!a && !!b && LINK_KINDS.includes(a.kind) && a.kind === b.kind && a.book === b.book
+      && Number(a.chapter) === Number(b.chapter) && Number(a.verse) === Number(b.verse) && a.citation === b.citation;
+  }
   /* 集めたもの（章の一覧）のうち、範囲 r（{ book, ch, from, to }）と節が重なるもの。節順→種類（語カード・メモ・訳文）→作成順 */
   function collectedForRange(items, r) {
     if (!Array.isArray(items) || !r) return [];
@@ -885,6 +901,7 @@
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
     buildCards, lemmaStrongsFor, expandCandidates, SENSE_CANDIDATES_NOTE,
     COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,
+    LINK_KINDS, linkRow, sameLink,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CompareData = api;
