@@ -275,6 +275,10 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-mine-set li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); }
 .cmp-mine-set .cmp-mine-lab { color: var(--text-main); }
 .cmp-mine-st.is-none { color: var(--text-hint); }
+/* #689 「自分の訳としてコピーに入れる」の印（訳名ごと・この端末だけ） */
+.cmp-mine-own { display: inline-flex; align-items: center; gap: var(--space-xs); color: var(--text-sub); cursor: pointer; }
+.cmp-mine-own input { margin: 0; }
+.cmp-mine-ownnote { flex: 1 1 100%; }
 .cmp-mine-add { display: inline-flex; align-items: baseline; gap: var(--space-xs); }
 .cmp-mine-ed + .cmp-mine-ctl, .cmp-mine-ctl + .cmp-mine-ed { margin-top: var(--space-sm); }
 /* #565 拡張機能から受け取った観察メモ・受け取りの重なりの選択 */
