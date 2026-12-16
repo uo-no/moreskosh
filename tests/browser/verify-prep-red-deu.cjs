@@ -18,6 +18,9 @@
  *   F. スマホ幅：同じタブと本文、詳細が画面内に出る。下部ナビは増えない。
  *   G. #696 の再発防止：本番で起きた「表はあるのに関数が API から見えない（PGRST202）」状態でも、本人には本文が出る。
  *      表を読めないときは関数で判定する。どちらでも判定できないときは何も出さない（印の有無が分からないため）。
+ *   H. #701「1節ずつ比較して読む」：タブ［ヘブライ語｜1節ずつ比較して読む｜自分の訳文］。ヘブライ語と取り込んだ訳（端末内 compare_texts_v2 に置く）が
+ *      節ごとに同じブロックに並ぶ。日本語訳 12:32〜13章（ヘブライ語の番号がずれる節）でも、同じ節が同じブロックに並ぶ。語を押すと詳細。
+ *      比べるもの（チェック）でヘブライ語・訳を出し入れでき、最低1つは残る。既定はヘブライ語を出す。取得に失敗してもほかの行は出る。PC 幅とスマホ幅。
  *
  * 実行：node tests/browser/verify-prep-red-deu.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -57,6 +60,8 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const ctx = await browser.newContext({ viewport: o.viewport || PC });
     const log = { rpc: 0, tbl: 0, obj: [] };
     const judge = o.judge || 'ok';
+    /* #701：取り込んだ訳・比べるものの選択を端末内に置いておく（最初の読み込みのときだけ。開き直しでは消さない） */
+    if (o.store) await ctx.addInitScript((st) => { for (const [k, v] of Object.entries(st)) if (localStorage.getItem(k) == null) localStorage.setItem(k, JSON.stringify(v)); }, o.store);
     if (who !== 'signedout') await signInContext(ctx);
     else await ctx.route(SB + '/**', (route) => route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
     await ctx.route(SB + '/**', (route) => {
@@ -140,7 +145,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
   {
     const { ctx, page, log } = await open('/prep/deu/6', 'owner');
     const t = await tabs(page);
-    check('A1 本人：旧約の面にタブ［ヘブライ語｜自分の訳文］が出て、ヘブライ語が選ばれている', t.length === 2 && t[0].id === 'heb' && t[0].on && t[1].id === 'mine' && !t[1].on, JSON.stringify(t));
+    check('A1 本人：旧約の面にタブ［ヘブライ語｜1節ずつ比較して読む｜自分の訳文］が出て、ヘブライ語が選ばれている（#701 で比較のタブを足した）', t.length === 3 && t[0].id === 'heb' && t[0].on && t[1].id === 'otcmp' && !t[1].on && t[1].text === '1節ずつ比較して読む' && t[2].id === 'mine' && !t[2].on, JSON.stringify(t));
     check('A1 本人：判定（印の表）を1回読み、日本語訳の章のデータ（DEU/6.json）だけを取りに行く', log.tbl === 1 && log.rpc === 0 && JSON.stringify(log.obj) === '["DEU/6.json"]', JSON.stringify(log));
     check('A1 本人：ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
     await shot(page, 'pc-deu-6');
@@ -240,7 +245,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
       await settle(page);
       const mineHead = await tabs(page);
       const mineBody = await page.$eval('.cmp-pane .cmp-body', (b) => b.textContent);
-      check('A6 タブ「自分の訳文」で従来の自分の訳文の面に切り替わる（ヘブライ語の本文は出ない）', mineHead[1].on && !(await page.$('.red-text')) && mineBody.length > 0, mineBody.slice(0, 60));
+      check('A6 タブ「自分の訳文」で従来の自分の訳文の面に切り替わる（ヘブライ語の本文は出ない）', mineHead[2].on && !(await page.$('.red-text')) && mineBody.length > 0, mineBody.slice(0, 60));
       await page.click('[data-otlane="heb"]');
       await settle(page);
       check('A6 タブ「ヘブライ語」に戻すと本文が出て、開いていた語の詳細も戻る', !!(await page.$('.red-text')) && !!(await page.$('.red-detail')));
@@ -308,7 +313,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const t = await tabs(page);
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (xs) => xs.map((x) => x.textContent.trim()).filter(Boolean));
     const got = await shown(page);
-    check('F スマホ幅：タブ［ヘブライ語｜自分の訳文］と本文（6:1–9）が出る', t.length === 2 && t[0].on && got.length === 9 && sameText(page, got, expected(6, 1, 9)), `${got.length}節`);
+    check('F スマホ幅：タブ［ヘブライ語｜1節ずつ比較して読む｜自分の訳文］と本文（6:1–9）が出る', t.length === 3 && t[0].on && got.length === 9 && sameText(page, got, expected(6, 1, 9)), `${got.length}節`);
     check('F スマホ幅：下部ナビは4項目のまま', nav.length === 4, nav.join(' / '));
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check('F スマホ幅：横にはみ出さない', over <= 0, `${over}px`);
@@ -326,7 +331,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const { ctx, page, log } = await open('/prep/deu/6', 'owner', { judge: 'rpcHidden' });
     const t = await tabs(page);
     const got = await shown(page);
-    check('G1 関数が API から見えない（本番の状態）でも、本人にはタブと申命記 6 章の本文（語チップ）が出る', t.length === 2 && t[0].on && sameText(page, got, expected(6, 1, Infinity)) && JSON.stringify(log.obj) === '["DEU/6.json"]', `節 ${got.length}、${JSON.stringify(log)}`);
+    check('G1 関数が API から見えない（本番の状態）でも、本人にはタブと申命記 6 章の本文（語チップ）が出る', t.length === 3 && t[0].on && sameText(page, got, expected(6, 1, Infinity)) && JSON.stringify(log.obj) === '["DEU/6.json"]', `節 ${got.length}、${JSON.stringify(log)}`);
     const d = await detailOf(page, got[3].chips[0].id);
     check('G1 語を押すと語形情報と「未割り当て」が出る', d.dl['Strong 番号'] === 'H8085' && d.dl['語義'] === '未割り当て' && d.rows.length >= 1, JSON.stringify(d.dl));
     check('G1 ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
@@ -340,7 +345,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
   }
   {
     const { ctx, page, log } = await open('/prep/deu/6', 'owner', { judge: 'tableFail' });
-    check('G3 表を読めないときは関数で判定し、本人には本文が出る', (await tabs(page)).length === 2 && !!(await page.$('.red-w')) && log.tbl === 1 && log.rpc === 1, JSON.stringify(log));
+    check('G3 表を読めないときは関数で判定し、本人には本文が出る', (await tabs(page)).length === 3 && !!(await page.$('.red-w')) && log.tbl === 1 && log.rpc === 1, JSON.stringify(log));
     await ctx.close();
   }
   {
@@ -352,6 +357,175 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const { ctx, page, log } = await open('/prep/deu/6', 'owner', { judge: 'bothFail' });
     const head = await page.$eval('.cmp-pane .cmp-pane-h', (h) => h.textContent);
     check('G4 表も関数も答えないとき（印の有無が分からない）は、入口もデータの取得も無く、従来の自分の訳文の面のまま', (await tabs(page)).length === 0 && log.obj.length === 0 && /自分の訳文/.test(head), JSON.stringify(log));
+    await ctx.close();
+  }
+  /* ───── H. #701 1節ずつ比較して読む ───── */
+  /* 取り込んだ訳（端末内）。申命記 6章：2訳。日本語訳 12:30–32・13:1–3：1訳（節番号は日本語訳の番号） */
+  const KO = '新改訳2017';
+  const MY = '自分の訳文';
+  const vtext = (lab, ch, v) => `${lab}の${ch}:${v}`;
+  const mk = (lab, ch, vs) => ({ label: lab, verses: Object.fromEntries(vs.map((v) => [String(v), vtext(lab, ch, v)])) });
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const STORE = {
+    compare_texts_v2: {
+      'DEU.6': { entries: [mk(KO, 6, range(1, 25)), mk(MY, 6, range(1, 9))], set: [KO, MY] },
+      'DEU.12': { entries: [mk(KO, 12, [30, 31, 32])], set: [KO] },
+      'DEU.13': { entries: [mk(KO, 13, [1, 2, 3])], set: [KO] },
+    },
+  };
+  /* 比較の面：節ブロックごとの { v, heb: { he, chips } | null, hebMiss, rows: [{ label, text }] } */
+  const cmpShown = (page) => page.$$eval('.cmp-pane[data-unit="otcmp"] .cmp-verse[data-v]', (ss) => ss.map((s) => {
+    const hr = s.querySelector('.cmp-heb-row');
+    return {
+      v: Number(s.dataset.v),
+      heb: hr && hr.querySelector('.red-v') ? { he: (hr.querySelector('.red-vh') || {}).textContent || '', chips: [...hr.querySelectorAll('.red-w')].map((b) => ({ id: b.dataset.redW, text: b.textContent })), dir: hr.querySelector('.red-text').getAttribute('dir') } : null,
+      hebMiss: hr && !hr.querySelector('.red-v') ? hr.textContent : '',
+      rows: [...s.querySelectorAll('.cmp-mine-t')].map((r) => ({ label: r.dataset.label, text: (r.lastChild || {}).textContent || '' })),
+      tags: [...s.querySelectorAll('.cmp-tr-tag')].map((t) => t.textContent),
+    };
+  }));
+  const toCmp = async (page) => { await page.click('[data-otlane="otcmp"]'); await settle(page); };
+  /* 節ブロックのヘブライ語がデータのその節（日本語訳の番号）と一致し、［ヘブライ語 章:節］がずれる節にだけ付く */
+  const hebMatches = (got, ch) => got.every((g) => {
+    const w = expected(ch, g.v, g.v)[0];
+    return w && g.heb && JSON.stringify(g.heb.chips) === JSON.stringify(w.chips) && g.heb.he === (w.hc ? `［ヘブライ語 ${w.hc}:${w.hv}］` : '') && g.heb.dir === 'rtl';
+  });
+  {
+    const { ctx, page, log } = await open('/prep/deu/6', 'owner', { store: STORE });
+    await toCmp(page);
+    const t = await tabs(page);
+    const got = await cmpShown(page);
+    check('H1 タブ「1節ずつ比較して読む」で比較の面に切り替わる（データの取り直しは無い）', t[1].on && got.length === 25 && JSON.stringify(log.obj) === '["DEU/6.json"]', `${got.length}節 ${JSON.stringify(log.obj)}`);
+    check('H1 既定でヘブライ語の行が出て、全25節のヘブライ語がその節のデータ（語チップ）と一致する（右から左）', got.every((g) => g.heb) && hebMatches(got, 6));
+    check('H1 取り込んだ訳（比較セットの順：新改訳2017・自分の訳文）が、同じ節のブロックに並ぶ', got.every((g) => g.rows.length === 2 && g.rows[0].label === KO && g.rows[0].text === vtext(KO, 6, g.v) && g.rows[1].label === MY && (g.v <= 9 ? g.rows[1].text === vtext(MY, 6, g.v) : /未入力/.test(g.rows[1].text))), JSON.stringify(got[9].rows));
+    check('H1 行の札：ヘブライ語・訳名', got.every((g) => JSON.stringify(g.tags) === JSON.stringify(['ヘブライ語', KO, MY])), JSON.stringify(got[0].tags));
+    const menuBtn = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b', (b) => b.textContent);
+    check('H1 見出しに「比べるもの（3）」のメニュー', /比べるもの（3）/.test(menuBtn), menuBtn);
+    const note = await page.$eval('.cmp-pane[data-unit="otcmp"] .red-note', (p) => p.textContent);
+    check('H1 本文の上に節番号の決まりの1行、下に出典', /節番号は日本語訳（口語訳）の番号です/.test(note) && !!(await page.$('.cmp-pane[data-unit="otcmp"] .red-src')));
+    await shot(page, 'pc-deu-6-compare');
+    /* 語の詳細（6:4 の4語目 אֱלֹהֵ֖ינוּ） */
+    const v4 = got.find((g) => g.v === 4);
+    const top0 = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-body', (b) => { b.scrollTop = 300; return b.scrollTop; });
+    const d = await detailOf(page, v4.heb.chips[3].id);
+    const after = await page.evaluate(() => ({ top: document.querySelector('.cmp-pane[data-unit="otcmp"] .cmp-body').scrollTop, on: [...document.querySelectorAll('.red-w.on')].map((b) => b.dataset.redW), last: document.querySelector('.cmp-pane[data-unit="otcmp"] .cmp-body').lastElementChild.className }));
+    check('H2 比較の面で語を押すと、詳細（形態素の内訳・lemma・Strong・未割り当て）が下に出る', d.word === 'אֱלֹהֵ֖ינוּ' && d.rows.length === 2 && d.dl['Strong 番号'] === 'H0430' && d.dl['語義'] === '未割り当て' && d.inView, JSON.stringify(d.dl));
+    check('H2 押した語にだけ印が付き、面は描き直さない（スクロール位置を保つ）。詳細は本文の末尾', after.on.length === 1 && after.on[0] === v4.heb.chips[3].id && after.top === top0 && /red-detail/.test(after.last), JSON.stringify(after));
+    check('H2 英語グロスが出ていない', englishLeak(d.text, dist(6).verses.find((v) => v.v === 4).words[3].m.map((m) => m.id)).length === 0);
+    await shot(page, 'pc-deu-6-compare-detail');
+    await page.click('[data-red="close"]');
+    await page.waitForTimeout(100);
+    check('H2 「×」で詳細を閉じ、印も消える', !(await page.$('.red-detail')) && !(await page.$('.red-w.on')));
+    /* 比べるもの：ヘブライ語を外す → 訳だけ。開き直しても選択が残る。戻す */
+    await page.click('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b');
+    const boxes = await page.$$eval('input[name="cmp-otmat"]', (xs) => xs.map((x) => ({ v: x.value, c: x.checked })));
+    check('H3 比べるもの：ヘブライ語と、この章に取り込んだ訳（新改訳2017・自分の訳文）のチェック。既定はすべて入っている', JSON.stringify(boxes) === JSON.stringify([{ v: 'heb', c: true }, { v: 'mine:' + KO, c: true }, { v: 'mine:' + MY, c: true }]), JSON.stringify(boxes));
+    await shot(page, 'pc-deu-6-compare-menu');
+    await page.click('input[name="cmp-otmat"][value="heb"]');
+    await settle(page);
+    let g2 = await cmpShown(page);
+    check('H3 ヘブライ語を外すと、ヘブライ語の行が消え、訳の行は残る（メニューは開いたまま）', g2.length === 25 && g2.every((g) => !g.heb && !g.hebMiss && g.rows.length === 2) && !(await page.$('.cmp-pane[data-unit="otcmp"] .red-note')) && !(await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu', (m) => m.hidden)));
+    await page.click(`input[name="cmp-otmat"][value="mine:${MY}"]`);
+    await settle(page);
+    await page.click(`input[name="cmp-otmat"][value="mine:${KO}"]`);
+    await settle(page);
+    const last = await page.$$eval('input[name="cmp-otmat"]', (xs) => xs.map((x) => x.checked));
+    g2 = await cmpShown(page);
+    check('H3 すべては外せない（最後の1つは残る）。1つだけのときは札を付けない', JSON.stringify(last) === '[false,true,false]' && g2.every((g) => g.rows.length === 1 && g.rows[0].label === KO && g.tags.length === 0), JSON.stringify(last));
+    await page.reload();
+    await settle(page);
+    await toCmp(page);
+    g2 = await cmpShown(page);
+    check('H3 選択は端末に残る（開き直しても 新改訳2017 だけ）', g2.every((g) => !g.heb && g.rows.length === 1 && g.rows[0].label === KO));
+    await page.click('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b');
+    await page.click('input[name="cmp-otmat"][value="heb"]');
+    await settle(page);
+    await page.click(`input[name="cmp-otmat"][value="mine:${MY}"]`);
+    await settle(page);
+    g2 = await cmpShown(page);
+    check('H3 戻すと、ヘブライ語と2訳が並ぶ', g2.every((g) => g.heb && g.rows.length === 2) && hebMatches(g2, 6));
+    /* 章を読む「ヘブライ語」のタブは従来どおり */
+    await page.click('[data-otlane="heb"]');
+    await settle(page);
+    const rd = await shown(page);
+    check('H4 タブ「ヘブライ語」（章をまとめて読む）は従来どおり使える', sameText(page, rd, expected(6, 1, 25)) && !(await page.$('.cmp-heb-row')));
+    await page.click('[data-otlane="mine"]');
+    await settle(page);
+    check('H4 タブ「自分の訳文」は従来の取り込み・管理の面', !!(await page.$('.cmp-pane[data-unit="mine"] .cmp-mine-set')) && !(await page.$('.red-w')));
+    check('H ページのエラーが無い（6章）', page.errors.length === 0, page.errors.join(' / '));
+    await ctx.close();
+  }
+  {
+    /* 節番号のずれ：日本語訳 12:32＝ヘブライ語 13:1、日本語訳 13:n＝ヘブライ語 13:n+1 */
+    const { ctx, page } = await open('/prep/deu/12-28-32', 'owner', { store: STORE });
+    await toCmp(page);
+    const got = await cmpShown(page);
+    const b32 = got.find((g) => g.v === 32);
+    check('H5 日本語訳 12:28–32：ヘブライ語がその節のデータと一致し、12:32 のブロックにヘブライ語 13:1（אֵ֣ת…）と訳の 12:32 が並ぶ', got.length === 5 && hebMatches(got, 12) && b32.heb.he === '［ヘブライ語 13:1］' && b32.heb.chips[0].text === 'אֵ֣ת' && b32.rows[0].text === vtext(KO, 12, 32), `${b32.heb.he} ${b32.rows[0].text}`);
+    check('H5 12:28–31 はずれない（［ヘブライ語 …］が付かない）', got.filter((g) => g.v < 32).every((g) => g.heb.he === ''));
+    await shot(page, 'pc-deu-12-32-compare');
+    await ctx.close();
+    const o13 = await open('/prep/deu/13', 'owner', { store: STORE });
+    await toCmp(o13.page);
+    const g13 = await cmpShown(o13.page);
+    check('H5 日本語訳 13章：18節すべてで、ブロックのヘブライ語が［ヘブライ語 13:n+1］の本文と一致し、訳の 13:1–3 が同じブロックに並ぶ', g13.length === 18 && hebMatches(g13, 13) && g13.every((g) => g.heb.he === `［ヘブライ語 13:${g.v + 1}］`) && [1, 2, 3].every((v) => g13[v - 1].rows[0].text === vtext(KO, 13, v)) && /未入力/.test(g13[3].rows[0].text), `${g13[0].heb.he} ${g13[0].rows[0].text}`);
+    /* 13:1（＝ヘブライ語 13:2）の語の詳細に両方の番号 */
+    const d = await detailOf(o13.page, g13[0].heb.chips[0].id);
+    check('H5 日本語訳 13:1 の語の詳細に、日本語訳とヘブライ語の両方の番号（13:1［ヘブライ語 13:2］）', /13:1/.test(d.text) && /ヘブライ語 13:2/.test(d.text));
+    await shot(o13.page, 'pc-deu-13-compare');
+    check('H5 ページのエラーが無い（12・13章）', page.errors.length === 0 && o13.page.errors.length === 0, o13.page.errors.join(' / '));
+    await o13.ctx.close();
+  }
+  {
+    /* 取り込んだ訳が無い章：ヘブライ語だけが並び、取り込みへの1行 */
+    const { ctx, page } = await open('/prep/deu/5-1-5', 'owner', { store: STORE });
+    await toCmp(page);
+    const got = await cmpShown(page);
+    const none = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-body', (b) => (b.querySelector('.cmp-otcmp-none') || {}).textContent || '');
+    check('H6 取り込んだ訳が無い章：ヘブライ語だけが節ごとに並び（札なし）、取り込みへの1行が出る', got.length === 5 && hebMatches(got, 5) && got.every((g) => !g.rows.length && !g.tags.length) && /取り込んだ訳はまだありません/.test(none), none);
+    await page.click('.cmp-otcmp-none [data-otlane="mine"]');
+    await settle(page);
+    check('H6 その1行のボタンで「自分の訳文」のタブ（取り込みの画面）に移る', (await tabs(page))[2].on && /申命記 5:1–5 の訳文を貼ってください/.test(await page.$eval('.cmp-pane .cmp-body', (b) => b.textContent)));
+    await ctx.close();
+  }
+  {
+    /* 取得に失敗：比較の面のヘブライ語の行に失敗を出し、訳の行は使える */
+    const { ctx, page } = await open('/prep/deu/6', 'owner', { store: STORE, storage: 'fail' });
+    await toCmp(page);
+    const got = await cmpShown(page);
+    const body = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-body', (b) => b.textContent);
+    check('H7 取得に失敗：比較の面の先頭に失敗の文（止まった段つき）、各節のヘブライ語の行は「読み込めませんでした」で、成功したことにしない', /ヘブライ語本文を読み込めませんでした（データを取得できませんでした）/.test(body) && got.every((g) => !g.heb && /読み込めませんでした/.test(g.hebMiss)) && !(await page.$('.red-w')), body.slice(0, 80));
+    check('H7 取得に失敗しても、取り込んだ訳の行は節ごとに並ぶ', got.length === 25 && got.every((g) => g.rows.length === 2 && g.rows[0].text === vtext(KO, 6, g.v)));
+    await shot(page, 'pc-deu-6-compare-fail');
+    await ctx.close();
+  }
+  {
+    /* スマホ幅 */
+    const { ctx, page } = await open('/prep/deu/6-1-9', 'owner', { store: STORE, viewport: PHONE });
+    await toCmp(page);
+    const got = await cmpShown(page);
+    const nav = await page.$$eval('#cmp-mnav [data-pnav]', (xs) => xs.map((x) => x.textContent.trim()).filter(Boolean));
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const headOver = await page.$eval('.cmp-pane .cmp-pane-h', (h) => h.scrollWidth - h.clientWidth);
+    check('H8 スマホ幅：比較の面にヘブライ語と2訳が節ごとに並ぶ（6:1–9）', got.length === 9 && hebMatches(got, 6) && got.every((g) => g.rows.length === 2), `${got.length}節`);
+    check('H8 スマホ幅：横にはみ出さない（見出しのタブとメニューも）。下部ナビは4項目のまま', over <= 0 && headOver <= 0 && nav.length === 4, `${over}px / 見出し ${headOver}px / ${nav.join(' / ')}`);
+    await shot(page, 'phone-deu-6-compare');
+    const d = await detailOf(page, got[3].heb.chips[3].id);
+    check('H8 スマホ幅：比較の面で語を押すと、詳細が画面内に出る', d.inView && d.rows.length === 2 && d.dl['語義'] === '未割り当て', JSON.stringify({ inView: d.inView }));
+    await shot(page, 'phone-deu-6-compare-detail');
+    await page.click('[data-red="close"]');
+    await page.click('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b');
+    const mOver = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu', (m) => { const r = m.getBoundingClientRect(); return { l: r.left, r: r.right, w: window.innerWidth, hidden: m.hidden }; });
+    check('H8 スマホ幅：比べるもののメニューが画面内に開く', !mOver.hidden && mOver.l >= 0 && mOver.r <= mOver.w, JSON.stringify(mOver));
+    await shot(page, 'phone-deu-6-compare-menu');
+    check('H8 スマホ幅：ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
+    await ctx.close();
+  }
+  for (const who of ['other', 'signedout']) {
+    /* 印の無いアカウント・未ログイン：比較のタブも入口も出ない */
+    const { ctx, page } = await open('/prep/deu/6', who, { store: STORE });
+    const ids = await page.$$eval('[data-otlane]', (bs) => bs.map((b) => b.dataset.otlane));
+    check(`H9 ${who === 'other' ? 'ほかのアカウント' : '未ログイン'}：比較のタブ・ヘブライ語の行は出ない`, ids.length === 0 && !(await page.$('.cmp-heb-row, .red-w, [data-unit="otcmp"]')), JSON.stringify(ids));
     await ctx.close();
   }
   /* 新約は本人でも判定を呼ばない（判定の経路を変えても、新約の面に問い合わせが増えない） */

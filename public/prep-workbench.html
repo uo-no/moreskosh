@@ -629,6 +629,13 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 .red-d-ms th { color: var(--text-sub); font-weight: normal; }
 .red-ml { color: var(--text-sub); }
 .red-none { color: var(--text-hint); }
+/* #701：旧約の「1節ずつ比較して読む」。ヘブライ語の行（札は行の上、本文の範囲だけ右から左）と取り込んだ訳の行を節のブロックに積む */
+.cmp-pane[data-unit="otcmp"] .cmp-body { padding-bottom: 0; }
+.cmp-heb-row { margin-bottom: var(--space-xs); padding: 0 var(--space-xs); }
+.cmp-heb-row > .cmp-tr-tag { display: block; font-size: var(--cmp-tr, var(--text-body)); }   /* 札の大きさは訳の札にそろえる（#654 の SBLGNT と同じ） */
+.cmp-heb-row .red-text { line-height: 1.9; }
+.cmp-heb-row .red-v { margin: 0; }
+.cmp-otcmp-none { margin: 0 0 var(--space-sm); }
 @media (max-width: 760px) {
   .red-detail { max-height: 60%; margin: 0 calc(-1 * var(--space-sm)); padding: var(--space-sm); }
 }
