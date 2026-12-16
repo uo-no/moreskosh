@@ -104,6 +104,8 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       dark: [...document.querySelectorAll('section')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(11, 11, 11)').map((e) => e.className),
       copy: document.querySelector('.fg-copy')?.textContent,
       text: document.body.innerText,
+      /* #688：「しないこと」宣言の短い版（section.fg-not）は凍結文で moreSkosh・BibleGreen の名を含む。N はその外側で確かめる */
+      textOutsideNot: (() => { const c = document.body.cloneNode(true); c.querySelectorAll('section.fg-not').forEach((e) => e.remove()); return c.textContent; })(),
       canonical: document.querySelector('link[rel=canonical]')?.href,
       robots: document.querySelector('meta[name=robots]')?.content || null,
       ctas: [...document.querySelectorAll('a')].map((a) => a.getAttribute('href')),
@@ -151,7 +153,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     check('L noindex なし（meta robots・X-Robots-Tag とも）', info.robots === null && !(await raw(base, '/prep')).headers['x-robots-tag']);
     const sitemap = fs.readFileSync(path.join(PUB, 'sitemap-core.xml'), 'utf8');
     check('M canonical と sitemap-core.xml の /prep が一致', info.canonical === 'https://moreskosh.com/prep' && sitemap.includes('<loc>https://moreskosh.com/prep</loc>'));
-    check('N BibleGreen の名称・読書画面へのリンクを置かない', !/BibleGreen|moreSkosh/.test(info.text) && !info.ctas.includes('/'));
+    check('N BibleGreen の名称・読書画面へのリンクを置かない（#688 の宣言ブロックは除く）', !/BibleGreen|moreSkosh/.test(info.textOutsideNot) && !info.ctas.includes('/'));
     /* 無彩色のみ：見えている要素の文字色・背景色・枠線色に彩度のある色がない */
     const chroma = await page.evaluate(() => {
       const bad = [];

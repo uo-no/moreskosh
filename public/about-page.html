@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>moreSkoshがしないこと</title>
+<meta name="description" content="moreSkoshは、できることを増やす前に、しないことを決めています。">
+<link rel="canonical" href="https://moreskosh.com/about">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<style>
+/* /about（キュー #688）：「しないこと」宣言の全文版。文面は 2026-12-16 確定の凍結文で、一字も変えない。
+   体裁は /privacy・/terms と同じ1カラムの読み物。色・余白・文字は tokens.css のトークンのみ。 */
+body { background: var(--bg); font-family: var(--font-ui); color: var(--text-main); }
+.lg-top { border-bottom: 1px solid var(--border-soft); }
+.lg-top .in { max-width: 720px; margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
+.lg-top b { font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.lg-top a { color: var(--accent); text-decoration: none; font-size: var(--text-caption); }
+.lg-page { max-width: 720px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
+.lg-page h1 { font-size: var(--text-title); font-weight: var(--weight-semibold); line-height: 1.4; margin: 0; }
+.lg-page p.lg-lead { margin: var(--space-md) 0 0; }
+.lg-page section { margin-top: var(--space-xl); }
+.lg-page h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); line-height: 1.6; margin: 0 0 var(--space-sm); }
+.lg-page p { font-size: var(--text-body); color: var(--text-sub); line-height: 1.8; margin: 0; }
+.lg-page p + p { margin-top: var(--space-sm); }
+.lg-page p.lg-keep { margin-top: var(--space-md); padding-left: var(--space-sm); border-left: 2px solid var(--border-soft); color: var(--text-main); }
+.lg-keep b { font-weight: var(--weight-semibold); }
+.lg-page a { color: var(--accent); }
+.lg-foot { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--border-soft); font-size: var(--text-caption); color: var(--text-sub); display: flex; gap: var(--space-md); flex-wrap: wrap; }
+.lg-foot a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header class="lg-top"><div class="in">
+    <b>moreSkosh</b>
+    <a href="/">← 読む画面へ</a>
+</div></header>
+<main class="lg-page">
+    <h1>moreSkoshがしないこと</h1>
+
+    <p class="lg-lead">人間はアナログに作られました。デジタルで置き換えてよいものと、置き換えてはならないものがあります。moreSkoshは、その線引きを先に決めてから作ります。</p>
+
+    <section aria-labelledby="a1">
+        <h2 id="a1">1. AIに、聖書の翻訳と解釈の答えを出させません。</h2>
+        <p>訳文の一語一語は解釈の判断であり、その判断は、名を明かした人間が引き受けます。表示する本文は、人の手で訳され、出典を確認できる既存の翻訳と、原典テキストだけです。聖書の言葉の引用は、生成ではなく取得です。確定したテキストからそのまま取り出します。</p>
+        <p>AIは周辺の道具として使います。検索の補助、整列や索引づくりの下作業、辞書データの下書き、コードや画面、運用の道具立てです。ただし、出典を辿れる形で示せないものは出しません。流暢さが、正確さの代わりになることはありません。</p>
+        <p class="lg-keep"><b>守るもの：</b>翻訳の判断を引き受ける人間と、読む人が自分で確かめられる道筋です。</p>
+    </section>
+
+    <section aria-labelledby="a2">
+        <h2 id="a2">2. LogosやAccordanceの代わりにはなりません。</h2>
+        <p>蔵書を持ちません。説教原稿を書くエディタを持ちません。注釈を束ねて売りません。欠けているのではなく、置いていないのです。すでに使っている道具と並べて開く、横の道具として作ります。</p>
+        <p class="lg-keep"><b>守るもの：</b>一つの道具にすべてを集める便利さではなく、「翻訳の向こう側へ」一タップで届くことです。</p>
+    </section>
+
+    <section aria-labelledby="a3">
+        <h2 id="a3">3. 読むことと検索を、有料にしません。</h2>
+        <p>本文を読むことと、語を検索することは無料です。BibleGreen本体に広告もアフィリエイトも入れません。説教の備えのような作業場には料金をいただくことがありますが、読むことへの入口は閉じません。</p>
+        <p class="lg-keep"><b>守るもの：</b>読む時間そのものを、売り物や広告の場所にしないことです。</p>
+    </section>
+
+    <section aria-labelledby="a4">
+        <h2 id="a4">4. 子ども向けの版や機能は作りません。</h2>
+        <p>moreSkoshは、大人の読みと働きのためのものです。子どもがデジタルに触れる必要はありません。</p>
+        <p class="lg-keep"><b>守るもの：</b>デジタルで置き換えなくてよいものを、置き換えないことです。</p>
+    </section>
+
+    <section aria-labelledby="a5">
+        <h2 id="a5">5. あなたの仕事を囲い込みません。</h2>
+        <p>あなたの訳文、メモ、記録は、解約した後も持ち出せます。続ける理由が、持ち出せないことになってはいけません。自分の訳文はこの端末だけに保存し、アカウントには上げません。語カードとメモはアカウントに保存します。</p>
+        <p class="lg-keep"><b>守るもの：</b>作った人の手元に、自分の仕事が残ることです。</p>
+    </section>
+
+    <div class="lg-foot">
+        <a href="/privacy">プライバシーポリシー</a>
+        <a href="/terms">利用規約</a>
+        <a href="/tokushoho">特定商取引法に基づく表記</a>
+        <a href="/">読む画面へ</a>
+    </div>
+</main>
+</body>
+</html>
