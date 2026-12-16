@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- FishGate の入口ページ（/prep、キュー #642）。公開の説明ページ：noindex を付けない。sitemap-core.xml に載せる。
      見せ方は #649 で LP として大きく見せ、#650 で「方向性 v2」（白ベースに Apple の大きさ＋Linear の光・奥行き・動き）に作り直した。
-     文面の核は #642 のまま。CTA は /prep/start（#668：登録なしで3問に答える → 完成 → 保存して2週間無料。ログインはそちらで行う）。
+     文面の核は #642 のまま。CTA は /prep/start（#668：登録なしで3問に答える → 完成 → 保存してはじめる。ログインはそちらで行う）。
+     #694：公開ページから料金の提示と試用前提の文面を外し、無料案内（「現在のご案内」）に揃えた。課金の仕組みと金額は非公開の面で現行のまま。
      #653（v3）：冒頭の小さな行（魚の門／英語の行）を外し、冒頭にも CTA を置いた（行き先は最下部と同じ /prep/dashboard）。
      ワークスペースの再現は灰の帯の上に置いて周囲でコントラストを作り、できること以下の余白と文字を締めた。
      #653 項目8：冒頭は FishGate → コピー → 説明文（本人の最終文）→ CTA の順。旧い冒頭説明文（魚の門は、都に糧が…）は外し、
@@ -13,9 +14,9 @@
      #653 項目9：「原語と訳を見比べる」の見本は口語訳＋WEB（ワークスペースの再現と揃える）。
      #655（v4）：派手さと情報の厚み。ワークスペースの再現を傾けて浮かせて主役にし、できることを4つ（いつもの訳を取り込んで並べる／
      分布で見る／本文の違い／集めて原稿へ）に組み直して各項目に実データの見本を付け、研究ソフトとの比較表・よくある質問を足した。
-     黒い帯の面は「どんな道具か」。冒頭（FishGate → コピー → 説明文 → CTA）と CTA の文言・行き先・価格は変えない。 -->
+     黒い帯の面は「どんな道具か」。冒頭（FishGate → コピー → 説明文 → CTA）と CTA の文言・行き先は変えない。 -->
 <title>FishGate ― 語るに備える、その側に。</title>
-<meta name="description" content="FishGate（魚の門）は、説教の備えのための道具です。いつもの訳を取り込んで原語と1節ずつ見比べ、語義の分布と本文の違いを確かめ、記録を原稿へ運ぶ。月 ¥1,000・年 ¥9,800、学生は無料。読むことと検索は無料のままです。">
+<meta name="description" content="FishGate（魚の門）は、説教の備えのための道具です。いつもの訳を取り込んで原語と1節ずつ見比べ、語義の分布と本文の違いを確かめ、記録を原稿へ運ぶ。現在、紹介を受けた方へ無料でご案内しています。読むことと検索は無料のままです。">
 <link rel="canonical" href="https://moreskosh.com/prep">
 <link rel="icon" type="image/svg+xml" href="/icons/build-icon.svg">
 <link rel="apple-touch-icon" href="/icons/build-apple-touch-icon.png">
@@ -40,7 +41,7 @@
 /* 入口ページの見せ方（#650 方向性 v2 → #655 v4）。初めて来る人の面なので、dashboard・ワークスペースの静けさとは分けて、入口だけ派手にする。
    色は無彩色だけ（白黒とグレー階調）。派手さは色ではなく「動き・光・黒の面・大きな数字・画面を大きく」で作る（#655）：
      - 主役の絵はワークスペース画面の再現そのもの。傾けて浮かせ、影と光で立体にする（中身は実画面に忠実なまま）。
-     - 見出しの背後にグレーの光、スクロールで浮かび上がる動き、大きな数字（λόγος の 330・料金）、黒い帯の面を1つ（「どんな道具か」）。
+     - 見出しの背後にグレーの光、スクロールで浮かび上がる動き、大きな数字（λόγος の 330）、黒い帯の面を1つ（「どんな道具か」）。
      - 背景の薄いギリシャ語はスマホでも見せる。
    大きさ・余白は tokens.css のトークンから calc() で導き、新しいトークンは定義しない（tokens.css は変えない）。
    動きは prefers-reduced-motion: reduce では一切付けない（現れる動き・数の繰り上がりは app/prep/landing.js。JS が無くても全部見える）。 */
@@ -247,22 +248,11 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 /* 大きな一文は句の切れ目でだけ折り返す（「ませ／ん。」のような折れ方をさせない） */
 .fg-ph { display: inline-block; }
 
-/* ── 5. 料金：数字が主役 ── */
+/* ── 5. 現在のご案内（#694）：料金の提示を外し、「しないこと」と同じ静かな文章の組み方にした。大きな数字は出さない ── */
 .fg-center { text-align: center; }
-.fg-price::before { /* 数字の背後の大きな光だまり */
-  content: ""; position: absolute; left: 50%; top: 40%; width: min(1000px, 100%); height: 560px; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,0.08), rgba(0,0,0,0) 70%); }
-.fg-prices { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-evenly; gap: var(--space-lg); margin: var(--space-7) 0 0; }
-.fg-prices div { margin: 0; }
-.fg-prices dt { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); color: var(--text-sub); margin-bottom: var(--space-md); }
-.fg-prices dd { margin: 0; }
-.fg-prices .fg-num { font-size: clamp(calc(var(--text-display) * 1.6), 6.4vw, calc(var(--text-display) * 3.75)); font-weight: var(--weight-bold); line-height: 1.02; letter-spacing: -0.045em; white-space: nowrap; } /* #667：4つ（月額・年額・学生・はじめの2週間）を1行に並べるため、7.4vw から縮め、折り返さない */
-.fg-prices .fg-note { font-size: var(--text-body); color: var(--text-hint); white-space: nowrap; }
-.fg-price-more { margin: var(--space-7) auto 0; max-width: 38em; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; text-align: left; }
-.fg-price-more b { color: var(--text-main); font-weight: var(--weight-semibold); }
-.fg-free { margin-top: calc(var(--space-8) * 1.25); }
-.fg-free .fg-bigline { margin: 0; font-size: clamp(calc(var(--text-display) * 1.15), 5.4vw, calc(var(--text-display) * 2.5)); font-weight: var(--weight-bold); line-height: 1.2; letter-spacing: -0.03em; padding-bottom: 0.06em; }
-.fg-free .fg-small { max-width: 34em; margin: var(--space-lg) auto 0; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
+.fg-guide .fg-in { max-width: 860px; }
+.fg-guide h2#fg3 { font-size: var(--text-title); line-height: 1.4; letter-spacing: 0; color: var(--text-main); }
+.fg-guide p { margin: var(--space-md) 0 0; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
 
 /* ── 6. よくある質問：details/summary（JS なしで開閉） ── */
 .fg-faq { max-width: 860px; margin: var(--space-7) auto 0; border-top: 1px solid rgba(0,0,0,0.12); }
@@ -281,7 +271,7 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-act { margin-top: var(--space-xl); }
 .fg-act p, .fg-cta p { margin: var(--space-md) 0 0; font-size: var(--text-body); color: var(--text-sub); }
 .fg-act p.fg-steps, .fg-cta p.fg-steps { color: var(--text-sub); } /* #668：流れ（答える→完成する→保存して無料ではじめる）の1行 */
-.fg-act p.fg-trial, .fg-cta p.fg-trial { color: var(--text-main); font-weight: var(--weight-semibold); } /* #667：CTA の下の「カードは要りません。2週間無料で試せます。」 */
+.fg-act p.fg-trial, .fg-cta p.fg-trial { color: var(--text-main); font-weight: var(--weight-semibold); } /* #667・#694：CTA の下の「カードは要りません。すぐに試せます。」 */
 a.fg-btn { position: relative; display: inline-block; padding: calc(var(--space-md) * 1.15) calc(var(--space-7) * 1.1); background: linear-gradient(180deg, #2b2b2b, #050505); color: #fff; border-radius: var(--radius-pill); text-decoration: none; font-size: var(--text-title); font-weight: var(--weight-semibold); letter-spacing: 0.01em;
   box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 18px 40px -12px rgba(0,0,0,0.5); transition: transform .25s ease, box-shadow .25s ease; }
 a.fg-btn:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 26px 50px -14px rgba(0,0,0,0.55); }
@@ -359,11 +349,6 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-quote { margin-top: var(--space-lg); padding-left: var(--space-md); }
   .fg-what .fg-quote + p { margin-top: var(--space-lg); }
   .fg-what .fg-ai { margin-top: var(--space-xl); }
-  .fg-prices { grid-template-columns: 1fr; gap: var(--space-lg); margin-top: var(--space-xl); }
-  .fg-prices dt { margin-bottom: var(--space-xs); }
-  .fg-prices .fg-num { font-size: calc(var(--text-display) * 1.75); }
-  .fg-price-more { margin-top: var(--space-xl); line-height: 1.75; }
-  .fg-free { margin-top: var(--space-8); }
   .fg-faq { margin-top: var(--space-xl); }
   .fg-faq summary { padding: var(--space-md) 0; }
   .fg-faq details p { margin-bottom: var(--space-md); line-height: 1.75; }
@@ -390,8 +375,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <p class="fg-core fg-r"><span class="fg-ph">原語と訳を見比べ、</span><span class="fg-ph">語義の分布を確かめ、</span><span class="fg-ph">必要なものを集めて原稿へ。</span><span class="fg-ph">みことばを語る者のための</span><span class="fg-ph">ワークスペースです。</span></p>
             <div class="fg-act fg-r">
                 <a class="fg-btn" href="/prep/start">あなただけのワークスペースをつくろう</a>
-                <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">2週間無料で試せます。</span></p>
-                <p class="fg-steps"><span class="fg-ph">3つの質問に答えると、</span><span class="fg-ph">ワークスペースができます。</span><span class="fg-ph">保存して、2週間無料ではじめます。</span></p>
+                <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">すぐに試せます。</span></p>
+                <p class="fg-steps"><span class="fg-ph">3つの質問に答えると、</span><span class="fg-ph">ワークスペースができます。</span><span class="fg-ph">保存して、はじめます。</span></p>
                 <p><span class="fg-ph">パスワードは要りません。</span><span class="fg-ph">Google、またはメールで届くリンクで入れます。</span></p>
             </div>
 
@@ -599,41 +584,32 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
         </div>
     </section>
 
-    <section class="fg-sec fg-price fg-center" aria-labelledby="fg3">
+    <!-- 現在のご案内（#694）：本人決定 2026-12-16「有料は公開せず、紹介するのは無料での案内」。文面は確定文（変えない）。
+         学生申告の詳しい説明（学校名・学年・卒業年月）は FAQ 側に残す。 -->
+    <section class="fg-sec fg-guide" aria-labelledby="fg3">
         <div class="fg-in">
-            <div class="fg-glow fg-r"><h2 id="fg3" class="fg-grad">料金</h2></div>
-            <dl class="fg-prices">
-                <div class="fg-r"><dt>月額</dt><dd><span class="fg-num fg-grad">¥1,000</span><span class="fg-note">（税込）</span></dd></div>
-                <div class="fg-r"><dt>年額</dt><dd><span class="fg-num fg-grad">¥9,800</span><span class="fg-note">（税込）</span></dd></div>
-                <div class="fg-r"><dt>学生</dt><dd><span class="fg-num fg-grad">無料</span></dd></div>
-                <div class="fg-r"><dt>はじめの2週間</dt><dd><span class="fg-num fg-grad">無料</span><span class="fg-note">（カード不要）</span></dd></div>
-            </dl>
-            <p class="fg-price-more fg-r"><b>学生の方：</b>神学生・社会人学生を含め、学生であれば無料でお使いいただけます。アカウントの登録をして、学校名・学年・卒業年月の3つをご自分で申告してください。証明書類や収入の確認は求めません。</p>
-            <div class="fg-free">
-                <p class="fg-bigline fg-grad fg-r"><span class="fg-ph">読むことと検索は</span><span class="fg-ph">無料のままです。</span></p>
-                <p class="fg-small fg-r">聖書本文を読むこと、単語を調べること、検索することは、これまでどおり登録なしで使えます。有料なのは FishGate だけです。</p>
-            </div>
+            <h2 id="fg3">現在のご案内</h2>
+            <p>FishGateは現在、紹介を受けた方へ無料でご案内しています。</p>
+            <p>学生の方も無料です。申告のみで、証明書類は要りません。</p>
+            <p>読むことと検索は、無料のままです。</p>
+            <p>聖書本文を読むこと、単語を調べること、検索することは、登録なしで使えます。</p>
         </div>
     </section>
 
-    <!-- よくある質問（#655）。#667 で無料トライアルの問い（開始は /prep の案内の「2週間無料ではじめる」＝start_trial()、開始日を含めて14日、1アカウント1回）を先頭に足した。
-         答えは実装の事実の範囲：学生の申告（/account/student）、解約後の書き出し（/account の文言）、
+    <!-- よくある質問（#655）。#667 で先頭に足した試用の開始の問いは、#694 で外した（公開ページは無料案内に揃える）。
+         答えは実装の事実の範囲：学生の申告（/account/student）、利用をやめた後の書き出し（/account の文言）、
          取り込んだ訳文の保存先（app/compare/compare-page.js：この端末の localStorage のみ・送信しない）、スマホの下部ナビ（app/prep/prep-nav.js）。 -->
     <section class="fg-sec fg-center" aria-labelledby="fg5">
         <div class="fg-in">
             <div class="fg-glow fg-r"><h2 id="fg5" class="fg-grad">よくある質問</h2></div>
             <div class="fg-faq fg-r" style="text-align:left">
                 <details>
-                    <summary>無料トライアルはどう始まりますか？</summary>
-                    <p>アカウントを登録したあと、ワークスペースを開くと出る「2週間無料ではじめる」を押した日から、その日を含めて14日間お使いいただけます。カードの登録は要らず、終わっても自動で課金されることはありません。トライアルは1アカウントにつき1回です。</p>
-                </details>
-                <details>
                     <summary>学生が無料になる条件は？</summary>
                     <p>神学生・社会人学生を含め、学生であれば無料です。アカウントを登録して、学校名・学年・卒業年月の3つをご自分で申告するだけです。証明書類や収入の確認は求めません。</p>
                 </details>
                 <details>
-                    <summary>解約したら、記録はどうなりますか？</summary>
-                    <p>解約しても、アカウントとご自分の持ち物（記録・メモ・自分の訳文）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。</p>
+                    <summary>利用をやめたら、記録はどうなりますか？</summary>
+                    <p>利用をやめても、アカウントとご自分の持ち物（記録・メモ・自分の訳文）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。</p>
                 </details>
                 <details>
                     <summary>取り込んだ本文は、どこに保存されますか？</summary>
@@ -649,7 +625,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                 </details>
                 <details>
                     <summary>聖書を読むことや検索も、有料になりますか？</summary>
-                    <p>なりません。聖書本文を読むこと、単語を調べること、検索することは、これまでどおり登録なしで無料です。有料なのは FishGate だけです。</p>
+                    <p>なりません。聖書本文を読むこと、単語を調べること、検索することは、これまでどおり登録なしで無料です。</p>
                 </details>
             </div>
         </div>
@@ -660,8 +636,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <div class="fg-ctabox fg-r">
                 <div class="fg-glow"><h2 id="fg6" class="fg-grad"><span class="fg-ph">語るに備える、</span><span class="fg-ph">その側に。</span></h2></div>
                 <a class="fg-btn" href="/prep/start">あなただけのワークスペースをつくろう</a>
-                <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">2週間無料で試せます。</span></p>
-                <p class="fg-steps"><span class="fg-ph">3つの質問に答えると、</span><span class="fg-ph">ワークスペースができます。</span><span class="fg-ph">保存して、2週間無料ではじめます。</span></p>
+                <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">すぐに試せます。</span></p>
+                <p class="fg-steps"><span class="fg-ph">3つの質問に答えると、</span><span class="fg-ph">ワークスペースができます。</span><span class="fg-ph">保存して、はじめます。</span></p>
                 <p><span class="fg-ph">パスワードは要りません。</span><span class="fg-ph">Google、またはメールで届くリンクで入れます。</span></p>
             </div>
         </div>
