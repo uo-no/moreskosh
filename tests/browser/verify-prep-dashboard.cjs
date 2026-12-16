@@ -10,7 +10,7 @@
  *   D4. 普段の面：続きから（端末の最後の箇所）が先頭。記録・自分の訳文のある箇所を最近触った順に最大5件。訳文は「自分の訳文あり」の印。
  *       最近見た箇所（viewed_items）は読まない・出さない
  *   D5. 初めての面（続きも記録も無い）：見出し「今日は、どこを開きますか。」と1行。一覧は出さない。崩れない
- *   D6. スマホ幅：入力欄は上部バーの下、カードは横スクロール、下部ナビ（ホーム／本文／語／記録）。はみ出しなし
+ *   D6. スマホ幅：入力欄はボトムナビのすぐ上に固定（#698）、カードは横スクロール、下部ナビ（ホーム／本文／語／記録）。はみ出しなし
  *   D7. 記録の読み込みに失敗しても、続きからと失敗の1行を出して崩れない。ご利用の状態は最後に1行
  *
  * 実行：node tests/browser/verify-prep-dashboard.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -183,14 +183,28 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const m = await page.evaluate(() => {
         const r = (s) => document.querySelector(s).getBoundingClientRect();
         const cards = document.getElementById('dsh-themes');
-        return { below: r('#dsh-q').top > r('.dsh-brand').bottom, wide: r('#dsh-q').width > innerWidth * 0.6, scroll: cards.scrollWidth > cards.clientWidth, ox: getComputedStyle(cards).overflowX,
+        return { below: Math.abs(r('#dsh-find').bottom - r('#dsh-nav').top) <= 1 && getComputedStyle(document.getElementById('dsh-find')).position === 'fixed', wide: r('#dsh-q').width > innerWidth * 0.6, scroll: cards.scrollWidth > cards.clientWidth, ox: getComputedStyle(cards).overflowX,
           over: document.documentElement.scrollWidth - innerWidth, nav: Array.from(document.querySelectorAll('#dsh-nav .pnav-l')).map((e) => e.textContent), navHref: Array.from(document.querySelectorAll('#dsh-nav a')).map((a) => a.getAttribute('href')),
           firstRow: document.querySelector('#dsh-recent .dsh-item').getAttribute('href'), recentTop: Math.round(r('#dsh-recent-h').top) };
       });
-      check('D6 スマホ：入力欄は上部バーの下（全幅）、カードは横スクロール、はみ出しなし', m.below && m.wide && m.scroll && m.ox === 'auto' && m.over <= 0, JSON.stringify(m));
+      check('D6 スマホ：入力欄はボトムナビのすぐ上に固定（全幅）、カードは横スクロール、はみ出しなし', m.below && m.wide && m.scroll && m.ox === 'auto' && m.over <= 0, JSON.stringify(m));
       check('D6 スマホ：下部ナビは［ホーム｜本文｜語｜記録］、本文・語・記録は最後の箇所へ', m.nav.join() === 'ホーム,本文,語,記録' && m.navHref.join() === '/prep/dashboard,/prep/rom/8#m=text,/prep/rom/8#m=word,/prep/rom/8#m=collected', JSON.stringify(m));
       check('D6 スマホ：「続きから」（ローマ 8章、記録あり）が一覧の先頭で、1画面目に入る', m.firstRow === '/prep/rom/8' && m.recentTop < 844, JSON.stringify(m));
       check('D6 スマホ：エラーなし', page.errors.length === 0, page.errors.join(' | '));
+      /* #698：スクロール後も同じ位置／末尾で最後の行・ご利用の状態・フッターが入力欄に隠れない／横スクロールなし */
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(150);
+      await shot(page, 'dashboard-sp-end.png');
+      const e = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return { fb: Math.round(r('#dsh-find').bottom), nt: Math.round(r('#dsh-nav').top), foot: Math.round(r('#dsh-main .dsh-foot').bottom), ft: Math.round(r('#dsh-find').top), over: document.documentElement.scrollWidth - innerWidth }; });
+      check('D6 スマホ：スクロール末尾でも入力欄は位置を保ち、フッターは入力欄の上に出る。横スクロールなし', Math.abs(e.fb - e.nt) <= 1 && e.foot <= e.ft && e.over <= 0, JSON.stringify(e));
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.fill('#dsh-q', 'ルカ 99');
+      await shot(page, 'dashboard-sp-typing.png');
+      await page.click('#dsh-find .dsh-btn');
+      await page.waitForSelector('#dsh-pick:not([hidden])');
+      await shot(page, 'dashboard-sp-pick.png');
+      const k = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return { pb: Math.round(r('#dsh-pick').bottom), ft: Math.round(r('#dsh-find').top), pos: getComputedStyle(document.getElementById('dsh-pick')).position }; });
+      check('D6 スマホ：読めない入力では書・章の選択が入力欄のすぐ上（固定）に出る。閉じると消える', Math.abs(k.pb - k.ft) <= 1 && k.pos === 'fixed' && (await (async () => { await page.click('#dsh-pick-x'); return !(await page.isVisible('#dsh-pick')); })()), JSON.stringify(k));
       await ctx.close();
     }
     /* D7：記録の読み込みに失敗 */
