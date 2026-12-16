@@ -4284,6 +4284,18 @@ html:not([lang="ja"]) #guide-open-btn { display: none; }
 }
 html:not([lang="ja"]) .guide-entry-group { display: none; }
 @media (max-width: 900px) { .guide-entry-group { display: none; } }
+/* #691「最初の10秒」モバイル：着地した章の本文先頭に同じ一文を置く（column-renderers.js が生成）。
+   モバイル幅（≤900px）・日本語 UI のみ。常時表示（状態は持たない）。押せる物ではないので操作は素通しにする。 */
+.first10s-tap-note { display: none; }
+@media (max-width: 900px) {
+    html[lang="ja"] .first10s-tap-note {
+        display: block;
+        padding: var(--space-sm) var(--space-md) 0;
+        font-size: var(--text-caption); color: var(--text-sub); line-height: 1.4;
+        pointer-events: none; user-select: none; -webkit-user-select: none;
+    }
+}
+@media print { .first10s-tap-note { display: none !important; } }
 
 html.guide-side .main-layout { width: calc(100% - var(--guide-side-w)); }
 html.guide-side #bottom-depth-panel { right: var(--guide-side-w); width: auto; }

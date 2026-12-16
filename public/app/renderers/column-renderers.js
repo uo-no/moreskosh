@@ -305,6 +305,14 @@ app.innerHTML = '';
         _cbHdr.setAttribute('aria-hidden', 'true');
         _cbHdr.textContent  = '· · ·';
         _cb.appendChild(_cbHdr);
+        /* #691「最初の10秒」：着地した章の先頭に入口の一文を置く（スクロールで流れて消える）。
+           表示はモバイル幅（≤900px）・日本語 UI のみ（CSS 側で出し分ける。状態は持たない常時表示）。
+           続きの章（chapter-scroll.js の自動読み込み）には付けない。
+           文はデスクトップの「使い方」ピル脇（#687）と同じ。日本語 UI 専用のため辞書を引かない。 */
+        const _cbNote = document.createElement('div');
+        _cbNote.className   = 'first10s-tap-note';
+        _cbNote.textContent = '語をタップすると、原語と語義が見られます';
+        _cb.appendChild(_cbNote);
         return _cb;
     })() : null;
 
