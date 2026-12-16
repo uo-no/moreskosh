@@ -32,7 +32,13 @@
  *   node scripts/check-role-diagram.cjs                       # 現行 public/core のみ
  *   node scripts/check-role-diagram.cjs --baseline /path/old  # 変更前と比較
  *   node scripts/check-role-diagram.cjs --book JHN --chapter 1
- *   オプション: --skip <ref,ref>（幾何チェックから外す文。既定 LUK 3:23）、--core <dir>（既定 public/core）、--out <file.json>、--no-geometry、--progress（章ごとの所要時間）
+ *   オプション: --skip <ref,ref>（幾何チェックから外す文。既定なし）、--core <dir>（既定 public/core）、--out <file.json>、--no-geometry、--progress（章ごとの所要時間）
+ *
+ * 章の SR はページへ JSON の文字列で渡し、ページ内で JSON.parse する（#710）。
+ * page.evaluate にオブジェクトのまま渡すと、Playwright の引数の受け渡しが入れ子の深い値で
+ * 返らなくなる（実測：{children:[…]} の入れ子 58 段で 5ms、59 段で 15 秒待っても返らない）。
+ * LUK 3:23（系図）の SR 木は深さ 156（NT で次に深い文は 33）で、#669 で「配置が終わらない」と
+ * 記録したのはこの受け渡しだった。配置エンジン自体は同じ文を数十ミリ秒で配置する。
  */
 'use strict';
 
@@ -56,9 +62,9 @@ const ONLY_CH = arg('--chapter', null);
 const OUT = arg('--out', null);
 const GEOMETRY = !hasFlag('--no-geometry');
 const PROGRESS = hasFlag('--progress');
-/* 配置エンジンが終わらない文（変更前から。#669 で確認：LUK 3:23 の系図は 3 つの設定すべてで
-   応答が返らない）。幾何チェックからだけ外し、結果に除外した文として出す。到達率には含める。 */
-const SKIP_GEOMETRY = new Set((arg('--skip', 'LUK 3:23')).split(',').map((x) => x.trim()).filter(Boolean));
+/* 幾何チェックから外す文（指定したときだけ。結果に除外した文として出す。到達率には含める）。
+   #669 では LUK 3:23 を既定で外していたが、原因は配置エンジンではなく SR の受け渡しだった（#710。冒頭の注記）。 */
+const SKIP_GEOMETRY = new Set((arg('--skip', '')).split(',').map((x) => x.trim()).filter(Boolean));
 
 /* ── データ ─────────────────────────────────────────────── */
 function listChapters() {
@@ -141,9 +147,10 @@ function reach(coreDir, chapters) {
 }
 
 /* ── 2. 幾何チェック（Chromium 上でレイアウト） ─────────────── */
-/* ページ内で実行する計測関数。引数: SR 章, ラベル, 設定。 */
+/* ページ内で実行する計測関数。引数: SR 章（JSON 文字列）, 日本語ラベル, 設定。 */
 function pageMeasure(arg) {
-    const { sr, ja, configs } = arg;
+    const { ja, configs } = arg;
+    const sr = JSON.parse(arg.srJson);   /* #710：オブジェクトのまま渡さない（冒頭の注記） */
     const jaMap = new Map(Object.entries(ja));
     const chap = window.RoleReadingAdapter.buildChapter(sr, null, jaMap);
     function parse(d) {
@@ -261,7 +268,7 @@ async function geometry(coreDir, chapters, browser) {
         const sr = loadSr(c);
         const keep = (sr.sentences || []).filter((x) => !SKIP_GEOMETRY.has(x.ref));
         if (keep.length !== (sr.sentences || []).length) skipped.push(...sr.sentences.filter((x) => SKIP_GEOMETRY.has(x.ref)).map((x) => x.ref));
-        const r = await page.evaluate(pageMeasure, { sr: Object.assign({}, sr, { sentences: keep }), ja: loadJa(c), configs: CONFIGS });
+        const r = await page.evaluate(pageMeasure, { srJson: JSON.stringify(Object.assign({}, sr, { sentences: keep })), ja: loadJa(c), configs: CONFIGS });
         if (PROGRESS) process.stderr.write(`${c.book} ${c.ch} ${Date.now() - t0}ms\n`);
         for (const k of Object.keys(r)) all[k].push(...r[k]);
     }
@@ -305,7 +312,7 @@ async function main() {
             const cur = await geometry(CORE, chapters, browser);
             const base = BASE ? await geometry(BASE, chapters, browser) : null;
             result.geometry = { skipped: cur.skipped };
-            if (cur.skipped.length) console.log(`[幾何] 除外した文（配置が終わらない）: ${cur.skipped.join(', ')}`);
+            if (cur.skipped.length) console.log(`[幾何] 除外した文（--skip）: ${cur.skipped.join(', ')}`);
             for (const cfg of CONFIGS) {
                 const g = { current: summarize(cur[cfg.name]) };
                 if (base) {
