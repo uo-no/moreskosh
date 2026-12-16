@@ -2,6 +2,7 @@
  * red-reader.js — 赤版（ヘブライ語聖書）の章を読む面と、語の詳細（キュー #693、段階2：基盤表示）。window.RedReader を公開する。
  *
  * 位置づけ：FishGate の作業台（compare-page.js）の旧約の箇所で、本人のアカウント（red_edition_access に行がある）だけに出す「ヘブライ語」のタブの中身。
+ * #701：「1節ずつ比較して読む」のタブのヘブライ語の行（verseRowHtml）も、同じ語チップ（chipsHtml）と詳細（detailHtml）を使う。
  * データは Account.redEdition.chapter() が非公開バケットから読む、日本語訳の章ごとのファイル（hebrew/tools/build-deu-delivery.cjs の生成物）。
  *
  * 決めごと
@@ -59,29 +60,49 @@
   }
   const hebRef = (data, v) => (v.hc ? `${v.hc}:${v.hv}` : `${data.chapter}:${v.v}`);
 
+  /* 1節の語チップ（と語の後ろの文字）。selId：選んでいる語の wordId */
+  function chipsHtml(v, selId) {
+    let h = '';
+    for (const w of v.words) {
+      const tx = wordText(w);
+      if (!tx) continue;
+      const on = w.id === selId;
+      h += `<button type="button" class="red-w${on ? ' on' : ''}" data-red-w="${esc(w.id)}" aria-pressed="${on}">${esc(tx)}</button>`;
+      const tr = trailing(w);
+      if (tr) h += `<span class="red-p" aria-hidden="true">${esc(tr)}</span>`;
+      if (!/־$/.test(tr)) h += ' ';   /* マケフ（־）で結ばれた語は詰める（語のチップは別のまま） */
+    }
+    return h;
+  }
+  const hebMark = (v) => (v.hc ? `<span class="red-vh" title="ヘブライ語本文の節番号">［ヘブライ語 ${esc(v.hc)}:${esc(v.hv)}］</span>` : '');
+  /* 本文の上の1行（節番号の決まりと、語を押すと出るもの） */
+  function noteHtml(vs) {
+    const shifted = vs.some((v) => v.hc);
+    return `<p class="red-note">節番号は日本語訳（口語訳）の番号です。${shifted ? 'ヘブライ語本文の番号が違う節には、［ヘブライ語 章:節］を添えています。' : ''}語を押すと、形と形態素の内訳が出ます。</p>`;
+  }
+
   /* 本文（RTL）。selId：選んでいる語の wordId */
   function textHtml(data, from, to, selId) {
     const vs = versesIn(data, from, to);
     if (!vs.length) return '<p class="cmp-empty">この範囲のヘブライ語本文はありません。</p>';
-    const shifted = vs.some((v) => v.hc);
-    let h = `<p class="red-note">節番号は日本語訳（口語訳）の番号です。${shifted ? 'ヘブライ語本文の番号が違う節には、［ヘブライ語 章:節］を添えています。' : ''}語を押すと、形と形態素の内訳が出ます。</p>`;
+    let h = noteHtml(vs);
     h += '<div class="red-text" dir="rtl" lang="hbo">';
     for (const v of vs) {
-      const he = v.hc ? `<span class="red-vh" title="ヘブライ語本文の節番号">［ヘブライ語 ${esc(v.hc)}:${esc(v.hv)}］</span>` : '';
-      h += `<p class="red-v" data-v="${v.v}"><span class="red-vn" dir="ltr" lang="ja"><span class="red-vj">${esc(v.v)}</span>${he}</span> `;
-      for (const w of v.words) {
-        const tx = wordText(w);
-        if (!tx) continue;
-        const on = w.id === selId;
-        h += `<button type="button" class="red-w${on ? ' on' : ''}" data-red-w="${esc(w.id)}" aria-pressed="${on}">${esc(tx)}</button>`;
-        const tr = trailing(w);
-        if (tr) h += `<span class="red-p" aria-hidden="true">${esc(tr)}</span>`;
-        if (!/־$/.test(tr)) h += ' ';   /* マケフ（־）で結ばれた語は詰める（語のチップは別のまま） */
-      }
+      h += `<p class="red-v" data-v="${v.v}"><span class="red-vn" dir="ltr" lang="ja"><span class="red-vj">${esc(v.v)}</span>${hebMark(v)}</span> `;
+      h += chipsHtml(v, selId);
       h += '</p>';
     }
     h += '</div>';
     return h;
+  }
+
+  /* #701：「1節ずつ比較して読む」の1節分（日本語訳の節番号 vNum の行）。節番号は比較の節の見出しが持つので、ここでは出さない。
+     ヘブライ語本文の番号が違う節だけ［ヘブライ語 章:節］を添える。データにその節が無ければ null（呼び出し側が「無い」と出す） */
+  function verseRowHtml(data, vNum, selId) {
+    const v = versesIn(data, vNum, vNum)[0];
+    if (!v) return null;
+    const he = v.hc ? `<span class="red-vn" dir="ltr" lang="ja">${hebMark(v)}</span> ` : '';
+    return `<div class="red-text" dir="rtl" lang="hbo"><p class="red-v" data-v="${v.v}">${he}${chipsHtml(v, selId)}</p></div>`;
   }
 
   function findWord(data, id) {
@@ -133,5 +154,5 @@
     return `<p class="red-src">本文・形態：${esc(s.text || '')}。節の対応：${esc(s.versification || '')}。</p>`;
   }
 
-  window.RedReader = { textHtml, detailHtml, sourceHtml, roles, wordText, versesIn, findWord, _name: name };
+  window.RedReader = { textHtml, verseRowHtml, noteHtml, detailHtml, sourceHtml, roles, wordText, versesIn, findWord, _name: name };
 })();
