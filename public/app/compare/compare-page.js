@@ -53,7 +53,7 @@
   const UNITS = [
     { id: 'read', label: '読む' },
     { id: 'text', label: '1節ずつ比較して読む' },
-    { id: 'dict', label: '辞書（NTSJA）' },
+    { id: 'dict', label: '語義' },
     { id: 'author', label: '著者別の語義分布' },
     { id: 'cooc', label: '語別の共起分布' },
     { id: 'syntax', label: '構文パターンの分布' },
@@ -499,12 +499,12 @@
     $('#cmp-bar').innerHTML = `
       <a class="cmp-brand" href="/prep/dashboard" title="ホーム（ダッシュボード）：続きの箇所・記録のある箇所"><b class="cmp-brand-n">FishGate</b><span class="cmp-brand-h">ホーム</span></a>
       <div class="cmp-bar-place">
-        <button type="button" class="cmp-btn cmp-nav" data-act="prev" aria-label="${navTitle(-1)}" title="${navTitle(-1)}">‹</button>
+        <button type="button" class="cmp-btn cmp-nav" data-act="prev" aria-label="${navTitle(-1)}" title="${navTitle(-1)}"${navDest(-1) ? '' : ' disabled'}>‹</button>
         <select id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（自分の訳文だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select>
         <select id="cmp-ch" aria-label="章">${Array.from({ length: b ? b.chapters : 1 }, (_, i) => `<option value="${i + 1}"${i + 1 === r.ch ? ' selected' : ''}>${i + 1}章</option>`).join('')}</select>
         <select id="cmp-vf" aria-label="開始節">${vOpts(r.from)}</select><span class="cmp-dash">–</span>
         <select id="cmp-vt" aria-label="終了節">${vOpts(r.to)}</select><span class="cmp-unit-s">節</span>
-        <button type="button" class="cmp-btn cmp-nav" data-act="next" aria-label="${navTitle(1)}" title="${navTitle(1)}">›</button>
+        <button type="button" class="cmp-btn cmp-nav" data-act="next" aria-label="${navTitle(1)}" title="${navTitle(1)}"${navDest(1) ? '' : ' disabled'}>›</button>
         ${S.searchBack ? `<span class="cmp-bar-break" aria-hidden="true"></span><a class="cmp-btn cmp-linkback cmp-searchback" href="${esc(S.searchBack)}" data-search-back title="検索結果に戻る（Greekn）" aria-label="検索結果に戻る"><span>← 検索<span class="cmp-linkback-l">結果に戻る</span></span></a>` : ''}
         ${S.linkBack ? `<button type="button" class="cmp-btn cmp-linkback" data-act="link-back" title="${esc(S.linkBack.label)}へ戻る（並行箇所・相互参照・検索から開く前の箇所）" aria-label="${esc(S.linkBack.label)}へ戻る">← <span class="cmp-linkback-l">${esc(S.linkBack.label)}へ</span>戻る</button>` : ''}
       </div>
@@ -1183,7 +1183,7 @@
       <span class="cmp-dict-f" role="group" aria-label="辞書に出す語"><button type="button" data-df="all" class="${cfg.dictFilter === 'all' ? 'on' : ''}" aria-pressed="${cfg.dictFilter === 'all'}">全トークン</button><button type="button" data-df="assigned" class="${cfg.dictFilter === 'assigned' ? 'on' : ''}" aria-pressed="${cfg.dictFilter === 'assigned'}">割り当て済みだけ</button></span></div><ol class="cmp-cards">`;
     for (const c of shown) h += cardHtml(c);
     h += '</ol>';
-    if (!shown.length) h += '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>';
+    if (!shown.length) h += `<p class="cmp-empty">この節には語義の割り当て済みの語がありません。${cfg.dictFilter === 'assigned' ? '「全トークン」を押すと、この節のすべての語が出ます。' : '本文の別の節の番号を押してください。'}</p>`;
     body.innerHTML = h;
   }
   /* 著者プロファイル（#548）：選択節（未選択なら範囲の先頭節）の語のうち、語義の割り当て済みの語だけをカード化し、
@@ -1222,7 +1222,7 @@
       .filter((c) => c.dist);
     const n = numJa;
     let h = `<div class="cmp-dict-h cmp-author-h"><span class="cmp-dict-ref">著者：${esc(author.label)}</span><span class="cmp-dict-n">総用例 ${n(sum.total)}・見出し語 ${n(sum.lemmas)}</span><span class="cmp-dict-n">${v}節（語義の割り当て ${cards.length}）</span><span class="cmp-dict-n cmp-legend">太字＝この書の著者（${esc(author.label)}）</span></div>`;
-    if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>'; return; }
+    if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。本文の別の節の番号を押してください。</p>'; return; }
     const items = [];
     for (const c of cards) {
       const max = Math.max(1, ...c.dist.map((d) => d.count));
@@ -1259,7 +1259,7 @@
       });
     const n = numJa;
     let h = `<div class="cmp-dict-h cmp-cooc-h"><span class="cmp-dict-ref">${v}節</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（総用例は語ごとに表示）</span><span class="cmp-dict-n">単位：文（編集句読点 . · ; で区切る）・上位${COOC_TOP}件</span></div>`;
-    if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>'; return; }
+    if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。本文の別の節の番号を押してください。</p>'; return; }
     const items = [];
     for (const c of cards) {
       const head = `<button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span><span class="cmp-badge">${esc(c.strong)}</span>${c.cooc ? `<span class="cmp-acard-all">総用例 ${n(c.cooc.total)}</span>` : ''}</button>`;
@@ -1285,7 +1285,7 @@
        候補層（小見出し「構文候補」と注記を必ず付け、横棒を輪郭だけにして確定と見分けられるようにする）＝
          StudyPanel と同じ表示基準で SyntaxAnalyzer の候補を数えたもの（1用例が複数の候補に数えられる）
      数と割合はデータのまま出すだけ（評価・解釈の文は足さない）。 */
-  const SYN_CAND_NOTE = 'StudyPanel と同じルール判定による候補の分布です。確定した用法ではありません。';
+  const SYN_CAND_NOTE = 'ルール判定による候補の分布です。確定した用法ではありません。';
   const SYN_NOMINAL = new Set(['noun', 'adj']);
   const SYN_PPSENT_NOTE = '同じ文に出る前置詞句です。その語の補語とは限りません。';
   async function renderSyntax(body, gen) {
@@ -1303,7 +1303,7 @@
       .map((c) => Object.assign(c, { tok: S.byVid.get(c.vid) || null, syn: CD.syntaxFor(data, c.strong) }));
     const n = numJa;
     let h = `<div class="cmp-dict-h cmp-syn-h"><span class="cmp-dict-ref">${v}節</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（総用例は語ごとに表示）</span><span class="cmp-dict-n">確定＝本文データの値を数えたもの／構文候補＝ルール判定の候補</span></div>`;
-    if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>'; return; }
+    if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。本文の別の節の番号を押してください。</p>'; return; }
     /* 横棒の行。rows＝[{ label, count, key? }]、d＝割合の母数（0 なら割合を出さない） */
     const distHtml = (rows, d, { cand = false, gk = false, aria = '' } = {}) => {
       if (!rows.length) return '';
@@ -1383,7 +1383,7 @@
       .map((c) => { const sid = `${c.sense.strong}:${c.sense.id}`; return Object.assign(c, { sid, dom: CD.domainFor(data, sid) }); });
     const n = numJa;
     let h = `<div class="cmp-dict-h cmp-dom-h"><span class="cmp-dict-ref">${v}節</span><span class="cmp-dict-n">語義の割り当て ${cards.length}語（意味領域あり ${cards.filter((c) => c.dom).length}）</span></div>`;
-    if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。</p>' + domCreditHtml(); return; }
+    if (!cards.length) { body.innerHTML = h + '<p class="cmp-empty">この節には語義の割り当て済みの語がありません。本文の別の節の番号を押してください。</p>' + domCreditHtml(); return; }
     const items = [];
     for (const c of cards) {
       const head = `<button type="button" class="cmp-acard-h"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span>${candBadge(c)}<b class="cmp-sense-l">${esc(c.sense.label)}</b></button>`;
@@ -2304,7 +2304,7 @@
     if (gen !== S.gen || !xd || v == null) return null;
     const list = CL.markDupes(CL.xrefsForVerse(xd, S.ref.ch, v), pd ? CL.parallelsForRange(pd, S.ref) : []);
     const where = `${S.ref.ch}:${v}`;
-    if (!list.length) return `<p class="cmp-na28-none">${esc(where)} には相互参照がありません</p><p class="cmp-link-src">${esc(CL.XREF_NOTICE)}</p>`;
+    if (!list.length) return `<p class="cmp-na28-none">${esc(where)} には相互参照がありません</p><p class="cmp-note">本文の別の節の番号や語を押すと、その節の相互参照に切り替わります。</p><p class="cmp-link-src">${esc(CL.XREF_NOTICE)}</p>`;
     const key = `${S.ref.book}.${where}`;
     const all = S.xrefMore === key;
     const shown = all ? list : list.slice(0, CL.XREF_DEFAULT);
@@ -2499,7 +2499,7 @@
         + c.sense.candidates.map((x) => `<div class="cmp-sense-c" data-sense="${esc(x.id)}"><span class="cmp-badge is-cand">語義 ${esc(x.id)}</span><b class="cmp-sense-l">${esc(x.label)}</b><p class="cmp-sense-d">${esc(x.def)}</p></div>`).join('')
         + '</div>';
     } else if (c.kind === 'sense') {
-      sense = `<div class="cmp-sense"><span class="cmp-badge" title="NTSJA で語義が割り当て済み">語義 ${esc(c.sense.id)}</span><b class="cmp-sense-l">${esc(c.sense.label)}</b><p class="cmp-sense-d">${esc(c.sense.def)}</p></div>`;
+      sense = `<div class="cmp-sense"><span class="cmp-badge" title="語義が割り当て済み">語義 ${esc(c.sense.id)}</span><b class="cmp-sense-l">${esc(c.sense.label)}</b><p class="cmp-sense-d">${esc(c.sense.def)}</p></div>`;
     } else if (c.kind === 'proper') {
       sense = `<div class="cmp-fb"><span class="cmp-badge is-fb">固有名詞</span>${c.proper && c.proper.length ? c.proper.map((x) => `<span class="cmp-fb-id">${esc(x)}</span>`).join('') : ''}<span class="cmp-fb-g">${esc(c.gloss)}</span></div>`;
     } else {
@@ -2732,7 +2732,7 @@
     if (msg) h += `<p class="cmp-mine-msg cmp-coll-msg" role="status">${esc(msg)}</p>`;
     else h += '<p class="cmp-mine-msg cmp-coll-msg" role="status" hidden></p>';
     h += hlHereHtml();   /* #692：この箇所のハイライト（再浮上）。無い箇所では節ごと出さない */
-    if (!items.length) h += '<p class="cmp-empty">記録はまだありません。辞書の語の「＋ 記録する」や、下の欄から加えられます。</p>';
+    if (!items.length) h += '<p class="cmp-empty">記録はまだありません。本文の語を押して、語義の「＋ 記録する」を押すか、下の欄から加えられます。</p>';
     if (cards.length) {
       h += '<h3 class="cmp-coll-h">語カード</h3><ul class="cmp-coll-list">';
       for (const x of cards) {
@@ -3785,7 +3785,7 @@
     return `${nm} ${n.ch}:${n.from}${n.to !== n.from ? '–' + n.to : ''}`;
   }
   /* #647：箇所名は画面の題（箇所指定）の1か所だけに出す。前／次の行き先は、ボタンの文字にせず、名前（読み上げ）と吹き出しに入れる */
-  const navTitle = (dir) => { const t = navDest(dir); return esc((dir < 0 ? '前の範囲' : '次の範囲') + (t ? '（' + t + '）' : '')); };
+  const navTitle = (dir) => { const t = navDest(dir); return esc((dir < 0 ? '前の範囲' : '次の範囲') + (t ? '（' + t + '）' : '（ありません。この書の' + (dir < 0 ? '初め' : '終わり') + 'です）')); };
   async function shift(dir) {
     const bk = bookList().find((b) => b.key === S.ref.book);
     const last = S.chapterVerses[S.chapterVerses.length - 1];
@@ -3889,12 +3889,70 @@
       return;
     }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    if (e.target.closest('input, select, textarea') || !S.selVid) return;
+    if (e.target.closest('input, select, textarea, [data-token-id]') || !S.selVid) return;   /* 語の上のときは下の「語の面のキーボード操作」が扱う */
     const i = S.range.findIndex((t) => t.verseId === S.selVid);
     const j = i + (e.key === 'ArrowRight' ? 1 : -1);
     if (i < 0 || j < 0 || j >= S.range.length) return;
     e.preventDefault();
     selectToken(S.range[j].verseId);
+  });
+
+  /* ───────── 語の面のキーボード操作（FishGate Phase A・A4、#707）─────────
+     ギリシャ語の語（[data-token-id]）は、面（.cmp-body）ごとに Tab の止まり場を1つだけ持つ（選択中の語があればそこ、無ければ先頭の語）。
+     面の中は ←／→（と Home／End）で前後の語へフォーカスを動かし、Enter／Space で選ぶ（クリックと同じ処理に流す）。
+     語の数だけ Tab を押す形にはしない。クリック・タップの挙動・見た目は変えない（tabindex と role を足すだけ）。
+     描き直しで要素が入れ替わるので、MutationObserver で付け直し、Enter／Space で選んだ直後は同じ語へフォーカスを戻す */
+  const WORD_SEL = '[data-token-id]';
+  const KB = { keep: null, raf: 0 };
+  function syncWordStops() {
+    KB.raf = 0;
+    main.querySelectorAll('.cmp-body').forEach((body) => {
+      const words = [...body.querySelectorAll(WORD_SEL)].filter((w) => w.dataset.tokenId);
+      if (!words.length) return;
+      const act = words.find((w) => w === document.activeElement) || words.find((w) => w.classList.contains('cmp-sel')) || words[0];
+      words.forEach((w) => {
+        if (!w.hasAttribute('role')) w.setAttribute('role', 'button');
+        const want = w === act ? '0' : '-1';
+        if (w.getAttribute('tabindex') !== want) w.setAttribute('tabindex', want);
+      });
+    });
+    if (KB.keep) {
+      const k = KB.keep;
+      KB.keep = null;
+      const pane = main.querySelector(`.cmp-pane[data-unit="${CSS.escape(k.unit)}"]`);
+      const el = pane && pane.querySelector(`[data-token-id="${CSS.escape(k.tid)}"]`);
+      if (el && document.activeElement !== el) el.focus({ preventScroll: true });
+    }
+  }
+  new MutationObserver(() => { if (!KB.raf) KB.raf = requestAnimationFrame(syncWordStops); }).observe(main, { childList: true, subtree: true });
+  main.addEventListener('focusin', (e) => {
+    const w = e.target.closest && e.target.closest(WORD_SEL + '[tabindex]');
+    if (!w) return;
+    const body = w.closest('.cmp-body');
+    if (body) body.querySelectorAll(WORD_SEL + '[tabindex="0"]').forEach((o) => { if (o !== w) o.setAttribute('tabindex', '-1'); });
+    w.setAttribute('tabindex', '0');
+  });
+  main.addEventListener('keydown', (e) => {
+    const w = e.target.closest && e.target.closest(WORD_SEL + '[tabindex]');
+    if (!w || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault(); e.stopPropagation();
+      const pane = w.closest('.cmp-pane');
+      KB.keep = { tid: w.dataset.tokenId, unit: pane ? pane.dataset.unit : '' };
+      w.click();
+      if (KB.keep) setTimeout(() => { KB.keep = null; }, 800);
+      return;
+    }
+    const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'Home' ? 'first' : e.key === 'End' ? 'last' : 0;
+    if (!dir) return;
+    const body = w.closest('.cmp-body');
+    const words = body ? [...body.querySelectorAll(WORD_SEL + '[tabindex]')] : [];
+    const i = words.indexOf(w);
+    const j = dir === 'first' ? 0 : dir === 'last' ? words.length - 1 : i + dir;
+    e.preventDefault(); e.stopPropagation();
+    if (j < 0 || j >= words.length || j === i) return;
+    words[j].focus();
+    words[j].scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
 
   /* ───────── 赤版（ヘブライ語本文、#693。本人のアカウントだけ） ─────────

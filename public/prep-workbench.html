@@ -621,6 +621,8 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 .red-w:hover { background: var(--accent-light); }
 .red-w.on { background: var(--accent-mid); border-color: var(--accent); }
 .red-w:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* #707 A4：ギリシャ語の語のキーボードフォーカス（Tab で面に入り、←→で語を移る。選択中の語の色とは別に、輪郭で位置を示す） */
+.cmp-body [data-token-id]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm, 3px); }
 .red-p { color: var(--text-sub); }
 .red-src { margin: var(--space-md) 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-hint); }
 .red-detail { position: sticky; bottom: 0; max-height: 50%; overflow: auto; margin: 0 calc(-1 * var(--space-md)); padding: var(--space-sm) var(--space-md) var(--space-md); background: var(--bg-panel); border-top: 2px solid var(--accent); outline: none; }
