@@ -12,8 +12,8 @@ LP の CTA「あなただけのワークスペースをつくろう」→ `/prep
 
 | キー | 中身 | 消える時 |
 | --- | --- | --- |
-| `prep_start_answers_v1` | Q1 言語（ja/en/grc/other）・その他（sv/es/own）・Q2（yes/later）・Q3（dict/dist）・step・done・applied。回答時刻は持たない | dashboard（使える状態）を開く直前。`/prep/start` 経由（トライアル開始・既に使える状態）と、dashboard-page.js が使える状態で開かれたとき（学生の申告から直接来た人）。登録の途中で離れた人（使えない状態）は残り、完成画面から再開する |
-| `compare_config_v1`（既存） | ワークスペース構成。回答は `mats`・`read`・`insp` へ変換して書く（既にある構成は、この3つだけ替える） | 消さない |
+| `prep_start_answers_v1` | Q1 言語（ja/en/grc/other）・その他（sv/es/own）・Q2（yes/later）・Q3（`side`：tool/paper/see。#700）・step・done・applied。回答時刻は持たない | dashboard（使える状態）を開く直前。`/prep/start` 経由（トライアル開始・既に使える状態）と、dashboard-page.js が使える状態で開かれたとき（学生の申告から直接来た人）。登録の途中で離れた人（使えない状態）は残り、完成画面から再開する |
+| `compare_config_v1`（既存） | ワークスペース構成。回答は `mats`・`read`・`insp`・左面の初期タブ（`panes` の本文面の単位と `m.lane`）へ変換して書く（既にある構成は、この項目だけ替える） | 消さない |
 | `prep_start_import_hint_v1` | Q2「取り込む」の人に、ワークスペースを初めて開いたとき取り込み案内を1回だけ出す印 | 案内を出した時点（compare-page.js の showArrivalHint） |
 
 アンケートの回答・集計のためのテーブル・列は足さない。サーバーに届くのは、登録後に「保存先＝アカウント」を選んだ場合の構成（`user_settings` の `prep.compare_config`）だけで、既存の仕組みのまま。
@@ -22,8 +22,23 @@ LP の CTA「あなただけのワークスペースをつくろう」→ `/prep
 
 - 日本語→`tr:JA1955`、英語→`tr:WEB`、ギリシャ語→`greek`、スウェーデン語→`tr:KARLXII1873`、スペイン語→`tr:RVR1909`。並びは ギリシャ語 → 日本語 → 英語 → その他。
 - `read`：ギリシャ語があれば `greek`、なければ並びの先頭。材料が1つも決まらないとき（その他だけを選び、追加を選ばない等）は `mats`・`read` を書かない（未判定を埋めない）。
-- Q3：語義を確かめる→`insp.tab='dict'`。使い方の分布まで見る→`insp.tab='dist'`・`insp.dist='author'`。
+- Q3（#700で差し替え。「学びや説教の準備で、横に何を置きますか」。最初に開く面だけを決め、Q1 の `mats`・`read` は替えない）：
+
+  | 選択肢（`side`） | 左面の初期タブ（`panes` の本文面・`m.lane`） | 右面（`insp`） | 完成画面のチップ |
+  | --- | --- | --- | --- |
+  | Logosなど、調べるソフトの横に（`tool`） | `text`＝1節ずつ比較して読む | `{tab:'dict'}` | 比較・語義 |
+  | 紙の聖書や注解書の横に（`paper`） | `read`＝○○を読む | `{tab:'dict', dist:'author', distPicked:true}` | 語義・分布 |
+  | まず、何ができるか見てみたい（`see`） | `read` | `{tab:'dict'}` | 語義 |
+
+  左面の初期タブは新しい項目を足さず、構成が既に持つ `panes`（左の本文面の単位）と `m.lane`（スマホの本文の初期タブ）に書く。この項目の無い既存構成は現行の既定（`panes=['text','insp']`＝比較）で開く。`user_settings` の `prep.compare_config` は構成そのものを同期するので、同じ形でそろう。もう一方の本文面（比較2面）が同じ単位を持つときは入れ替える。
+- 旧 Q3（`look`＝dict／dist）の回答が残る端末：完了済みは `look` のまま完成画面から再開でき、構成は書き換えない（チップは今の構成の右面から）。未完了の旧 `look` は捨てて、新しい Q3 で答え直す（「答えなおす」でも旧 `look` を消す）。
+- 検証メッセージ（Q3 未選択）の文言は「どちらかを選んでください。」のまま（#700 の仕様で変えない。選択肢が3つになった後の言い回しは別途）。
 - 既に構成がある端末は、書く前に確認する（「今のワークスペースの並びを、回答に合わせて変えますか」。変えない選択もできる）。この画面が書いた構成（`applied`）は確認なしで書き直す。
+
+## 画面の補助表示（#700）
+
+- 進捗バー：見出し行（FishGate・「n / 3」）の直下・質問文の上。等しい3つの区切り（高さ6px・両端丸め）で、点灯数＝今の問数。無彩色（点灯 `--accent`／消灯 `--border-strong`）。質問画面（Q1〜Q3）だけに出し、完成画面・読み込み中には出さない。点灯は約250msの背景色遷移（`prefers-reduced-motion` では遷移なし）。`role=progressbar`＋`aria-valuetext="3問中○問目"`、区切りは `aria-hidden`。
+- Q2 の確認文：選択肢の下に小さい灰色で1行（`aria-live=polite`）。「取り込む」→「取り込みはワークスペースの中で行います。ここでは選ぶだけなので、このまま進んでください。」／「あとで」→「あとからいつでも取り込めます。」。未選択では出ない。出入りで「進む」が跳ねないよう、3行ぶんの高さを確保。質問の下の既存説明文・完成画面の注記・ワークスペース初回の案内は残す。
 
 ## 仕様どおり・仕様の外（結果欄にも記載）
 
@@ -33,4 +48,4 @@ LP の CTA「あなただけのワークスペースをつくろう」→ `/prep
 
 ## 検証
 
-`tests/browser/verify-prep-start.cjs`（S1〜S10）。既存の verify-prep-landing・verify-prep-login・verify-compare-page は CTA の行き先と `_redirects` の期待値だけ更新。
+`tests/browser/verify-prep-start.cjs`（S1〜S11。S11 が #700：進捗バー・Q2 確認文・Q3・旧回答）。既存の verify-prep-landing・verify-prep-login・verify-compare-page は CTA の行き先と `_redirects` の期待値だけ更新。

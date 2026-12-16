@@ -12,7 +12,9 @@
  *      この端末の訳文＝compare_texts_v2。端末の訳文は時刻を持たないので、時刻のあるものの後ろに書・章の順で並べる）。
  *      先頭は「続きから」＝この端末の最後の箇所（prep_last_place_v1。作業台が残す）。アカウントへの保存は別項目（第2段）。
  *      続きも記録も無い初めての面では、帯に見出し「今日は、どこを開きますか。」を出し、カードを主役にする（一覧は出さない）。
- *      ご利用の状態は最後に小さく1行（判定は Account.prepAccess() の1か所のまま。申し込みのボタンは使えないときだけ）。
+ *      ご利用の状態の1行と利用規約・プライバシーポリシーは右上のアカウントメニューの中（#699）。判定は Account.prepAccess() の1か所のまま。
+ *      一覧の下には、使えない状態（申し込み・申告が要る／確かめられない）のときだけ、同じ案内と「アカウント設定を開く」ボタンを残す。
+ *      「最近の備え」は Claude の「最近のセッション」に寄せた形（#699）：小さい灰色の見出し・2行の行（箇所名／灰色の要約）・区切り線なし。
  *   スマホ幅の下部ナビ（#646。ホーム／本文／語／記録。部品は app/prep/prep-nav.js）。
  * 「最近見た箇所」（viewed_items）は #671 で表示から外した（データは消さない・読まない）。新しいテーブルは作らない。
  * 未ログインではデータを読まず、ログインの案内だけを出す。
@@ -60,6 +62,20 @@
       showPick(s);
     });
     setupPick();
+    followKeyboard();
+  }
+  /* #698：スマホでキーボードが出たら、入力欄をキーボードの上へ（ボトムナビはキーボードの下に隠れる）。visualViewport が無い環境では何もしない */
+  function followKeyboard() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement.style;
+    const upd = () => {
+      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      if (kb > 80) { root.setProperty('--dsh-kb', kb + 'px'); root.setProperty('--dsh-nav-hide', '56px'); }
+      else { root.removeProperty('--dsh-kb'); root.removeProperty('--dsh-nav-hide'); }
+    };
+    vv.addEventListener('resize', upd);
+    vv.addEventListener('scroll', upd);
   }
   function setupPick() {
     const sel = $('dsh-book');
@@ -152,14 +168,14 @@
     return [...groups.values()].sort((a, b) => (b.last - a.last) || (order(a.book) - order(b.book)) || (a.ch - b.ch));
   }
   function md(ms) { const d = new Date(ms); return `${d.getMonth() + 1}月${d.getDate()}日`; }
+  /* #699：行は2行だけ。1行目＝箇所名（＋「続きから」を小さい灰色の文字で添える）。2行目＝灰色の1行で、中身・自分の訳文・日付を「・」でつなぐ */
   function rowHtml(g, cont) {
-    const marks = (cont ? '<span class="dsh-mark">続きから</span>' : '') + (g.tr ? '<span class="dsh-mark sub">自分の訳文あり</span>' : '');
     const counts = Object.keys(KIND_LABEL).filter((k) => g.n && g.n[k]).map((k) => `${KIND_LABEL[k]} ${g.n[k]}`).join('・');
-    const meta = g.metaText || counts;
     const when = g.last ? md(g.last) : (g.tr && !counts ? 'この端末' : '');
-    return `<li><a class="dsh-item" href="${esc(g.href)}"><span class="dsh-item-p"><span class="dsh-item-t">${esc(g.text)}</span>${marks}</span>`
-      + (meta ? `<span class="dsh-item-m">${esc(meta)}</span>` : '')
-      + (when ? `<span class="dsh-item-w">${esc(when)}</span>` : '') + '</a></li>';
+    const meta = [g.metaText || counts, g.tr ? '自分の訳文あり' : '', when].filter(Boolean).join('・');
+    return `<li><a class="dsh-item" href="${esc(g.href)}"><span class="dsh-item-p"><span class="dsh-item-t">${esc(g.text)}</span>`
+      + (cont ? '<span class="dsh-item-c">続きから</span>' : '') + '</span>'
+      + (meta ? `<span class="dsh-item-m">${esc(meta)}</span>` : '') + '</a></li>';
   }
   /* items：アカウントの記録（読めなかったときは null）。戻り値：初めての面か */
   function renderRecent(items, local) {
@@ -196,8 +212,8 @@
     let sub = acc.subscription || null;
     if (!sub && acc.reason !== 'subscription') { try { sub = await A.billing.get(); } catch (_) { /* 読めなくても表示は続ける */ } }
     /* #647：アカウント設定への入口は右上のアイコンのメニューにある。ここのボタンは、申し込み・申告が要るとき（使えない状態）だけ出す */
-    const go = $('dsh-plan-go');
-    if (go) go.hidden = acc.reason === 'monitor' || acc.reason === 'student' || acc.reason === 'subscription' || acc.reason === 'trial';
+    /* #699：ご利用の状態の1行はアカウントのメニューの中（#dsh-plan）。使えない状態のときだけ、同じ案内とボタンを一覧の下（#dsh-plan-warn）にも残す */
+    const usable = acc.reason === 'monitor' || acc.reason === 'student' || acc.reason === 'subscription' || acc.reason === 'trial';
     if (acc.reason === 'trial') {
       /* #667：本人が始めた2週間無料トライアル。申し込みボタンは出さない（期限が過ぎたら下の案内に自動で戻る） */
       el.textContent = `無料トライアル中です${acc.until ? `（${md(Date.parse(acc.until))}まで）` : ''}。カードの登録は要りません。終わったあとは月 ¥1,000 で続けられます。`;
@@ -219,6 +235,12 @@
         : 'ワークスペースは、ご利用プラン（月 ¥1,000・年 ¥9,800）でお使いいただけます。学生の方は、申告だけで無料です。申し込みと学生の申告は、アカウント設定からできます。';
       /* #667：トライアルをまだ始めていない人には、試せることを添える（始めるのはワークスペースを開いたときの案内から） */
       if (acc.reason === 'none' && acc.trial === 'available') el.textContent += '2週間無料で試せます。';
+    }
+    const warn = $('dsh-plan-warn');
+    if (warn) {
+      warn.hidden = usable;
+      const t = $('dsh-plan-note');
+      if (t) t.textContent = usable ? '' : el.textContent;
     }
   }
 

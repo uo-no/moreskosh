@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- FishGate のダッシュボード（/prep/dashboard、#643。#671 で「前回の続きにすぐ戻れる入口」に作り直した）。
-     上部バーの箇所入力・テーマと語のカード・最近の備え（先頭に続きから）・ご利用の状態（最後に小さく1行）。
+     上部バーの箇所入力・テーマと語のカード・最近の備え（先頭に続きから）・ご利用の状態（アカウントメニューの中。使えないときだけ一覧の下にも案内）。
      ログイン必須。sitemap に載せない。検索エンジンにも索引させない。統計や飾りは足さない。 -->
 <meta name="robots" content="noindex, nofollow">
 <title>FishGate</title>
@@ -103,25 +103,24 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 
 /* ③ 白地：最近の備え */
 .dsh-page { padding-top: var(--space-lg); padding-bottom: var(--space-xl); }
-.dsh-sec h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0 0 var(--space-xs); }
+/* #699：Claude の「最近のセッション」に寄せた行形（PC・スマホ共通）。見出し＝小さい灰色の通常の太さ。行は2行（箇所名／灰色の要約）、区切り線なし、間隔広め */
+.dsh-sec h2 { font-size: var(--text-caption); font-weight: normal; color: var(--text-sub); margin: 0 0 var(--space-xs); }
 .dsh-list { list-style: none; margin: 0; padding: 0; }
-.dsh-list li { border-bottom: 1px solid var(--border); }
-.dsh-list li:last-child { border-bottom: 0; }
-.dsh-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "place when" "meta when"; column-gap: var(--space-md); align-items: center; padding: var(--space-3) var(--space-sm); margin: 0 calc(-1 * var(--space-sm)); color: var(--text-main); text-decoration: none; border-radius: var(--radius-s); }
+.dsh-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: var(--space-md) var(--space-sm); margin: 0 calc(-1 * var(--space-sm)); color: var(--text-main); text-decoration: none; border-radius: var(--radius-s); }
 .dsh-item:hover { background: var(--accent-light); }
 .dsh-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-.dsh-item-p { grid-area: place; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); }
-/* #645：一覧のリンクは無彩色で下線つき（行全体が押せる形なので、下線は箇所名に淡く付ける） */
-.dsh-item-t { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
-.dsh-item:hover .dsh-item-t { text-decoration-color: currentColor; }
-.dsh-item-m { grid-area: meta; font-size: var(--text-caption); color: var(--text-sub); }
-.dsh-item-w { grid-area: when; font-size: var(--text-caption); color: var(--text-sub); white-space: nowrap; }
-.dsh-mark { display: inline-flex; align-items: center; font-size: var(--text-caption); font-weight: var(--weight-semibold); line-height: 1.6; padding: 0 var(--space-sm); border-radius: var(--radius-pill); color: var(--bg); background: var(--fg-strong); }
-.dsh-mark.sub { color: var(--text-main); background: var(--bg-panel); border: 1px solid var(--border); font-weight: normal; }
+.dsh-item-p { display: flex; align-items: baseline; gap: var(--space-sm); min-width: 0; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
+.dsh-item-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsh-item-c { flex: none; font-size: var(--text-caption); font-weight: normal; color: var(--text-sub); white-space: nowrap; }
+.dsh-item-m { font-size: var(--text-caption); color: var(--text-sub); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dsh-boot { padding-top: var(--space-lg); }
 .dsh-empty, .dsh-loading { font-size: var(--text-caption); color: var(--text-sub); margin: 0; line-height: 1.7; }
-.dsh-plan { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); margin: var(--space-xl) 0 0; padding-top: var(--space-md); border-top: 1px solid var(--border); }
+.dsh-plan { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); margin: var(--space-lg) 0 0; padding-top: var(--space-md); border-top: 1px solid var(--border); }
 .dsh-state { font-size: var(--text-caption); color: var(--text-sub); margin: 0; line-height: 1.7; flex: 1 1 18em; }
+.dsh-menu-plan { margin-top: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--border); }
+.dsh-menu-plan .dsh-state { flex: none; }
+.dsh-menu-links { margin: var(--space-xs) 0 0; font-size: var(--text-caption); color: var(--text-sub); }
+.dsh-menu-links a { color: var(--text-sub); }
 .dsh-foot { font-size: var(--text-caption); color: var(--text-sub); margin: var(--space-md) 0 0; }
 .dsh-foot a { color: var(--text-sub); }
 .dsh-gate { text-align: center; padding: var(--space-xl) 0; }
@@ -132,14 +131,18 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; }
 @media (max-width: 760px) {
   .dsh-wrap { padding-left: max(var(--space-md), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-md), env(safe-area-inset-right, 0px)); }
-  .dsh-top .in { grid-template-columns: 1fr auto; grid-template-areas: "brand acct" "find find"; gap: var(--space-sm); min-height: 0; }
+  .dsh-top .in { grid-template-columns: 1fr auto; grid-template-areas: "brand acct"; gap: var(--space-sm); min-height: 0; }
+  /* #698：入力欄はボトムナビ（56px＋safe-area）のすぐ上に固定。キーボード時は --dsh-kb（JS が visualViewport から設定）だけ持ち上げる */
+  .dsh-find { position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom, 0px) - var(--dsh-nav-hide, 0px) + var(--dsh-kb, 0px)); z-index: 11; box-sizing: border-box; padding: var(--space-sm) max(var(--space-md), env(safe-area-inset-right, 0px)) var(--space-sm) max(var(--space-md), env(safe-area-inset-left, 0px)); background: var(--bg); border-top: 1px solid var(--border); box-shadow: 0 -2px 8px rgba(0,0,0,0.06); }
+  .dsh-find-ico { left: calc(max(var(--space-md), env(safe-area-inset-left, 0px)) + var(--space-md)); }
   .dsh-find input { min-height: 44px; font-size: var(--text-body-lg); }
+  .dsh-pick { position: fixed; left: 0; right: 0; z-index: 11; bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 60px - var(--dsh-nav-hide, 0px) + var(--dsh-kb, 0px)); border-top: 1px solid var(--border); border-bottom: 0; box-shadow: 0 -2px 8px rgba(0,0,0,0.06); max-height: 50vh; overflow-y: auto; }
+  body:has(#dsh-find:not([hidden])) .dsh-page { padding-bottom: calc(56px + 60px + env(safe-area-inset-bottom, 0px) + var(--space-xl)); }
   .dsh-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-md); gap: var(--space-sm); margin: 0 calc(-1 * var(--space-md)); padding: 0 var(--space-md) var(--space-xs); scrollbar-width: none; }
   .dsh-cards::-webkit-scrollbar { display: none; }
   .dsh-cards > li { flex: 0 0 72%; max-width: 260px; scroll-snap-align: start; }
   .dsh-band .in { padding-bottom: var(--space-md); }
   .dsh-hero h2 { font-size: var(--text-title); }
-  .dsh-item { grid-template-columns: minmax(0, 1fr); grid-template-areas: "place" "meta" "when"; }
   body:has(.dsh-nav:not(:empty)) .dsh-page { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--space-xl)); }
 }
 </style>
@@ -154,7 +157,8 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
     </form>
     <div class="dsh-acct" id="dsh-acct" hidden>
         <button type="button" class="dsh-menu-b" id="dsh-menu-b" aria-haspopup="true" aria-expanded="false" aria-controls="dsh-menu" aria-label="メニュー（アカウント）" title="アカウント"><svg viewBox="0 0 14 14" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.6"/><path d="M1.8 13c0-3 2.3-4.8 5.2-4.8s5.2 1.8 5.2 4.8z"/></svg></button>
-        <div class="dsh-menu" id="dsh-menu" role="group" aria-label="アカウント" hidden><div data-account-badge></div></div>
+        <div class="dsh-menu" id="dsh-menu" role="group" aria-label="アカウント" hidden><div data-account-badge></div>
+            <div class="dsh-menu-plan"><p class="dsh-state" id="dsh-plan">確かめています…</p><p class="dsh-menu-links"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a></p></div></div>
     </div>
 </div></header>
 
@@ -202,11 +206,10 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
             <div id="dsh-recent"><p class="dsh-loading">読み込んでいます…</p></div>
         </section>
 
-        <div class="dsh-plan" aria-label="ご利用の状態">
-            <p class="dsh-state" id="dsh-plan">確かめています…</p>
-            <a class="dsh-btn sub" id="dsh-plan-go" href="/account" hidden>アカウント設定を開く</a>
+        <div class="dsh-plan" id="dsh-plan-warn" aria-label="ご利用の状態" hidden>
+            <p class="dsh-state" id="dsh-plan-note"></p>
+            <a class="dsh-btn sub" id="dsh-plan-go" href="/account">アカウント設定を開く</a>
         </div>
-        <p class="dsh-foot"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a></p>
     </main>
 </div>
 <nav class="pnav dsh-nav" id="dsh-nav" aria-label="画面の切り替え"></nav>
