@@ -92,7 +92,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     });
     check('V1 左に「FishGate」とホーム（行き先は /prep/dashboard）', L.brandText === 'FishGate ホーム' && L.brandHref === '/prep/dashboard' && L.brand.l < L.place.l, JSON.stringify({ t: L.brandText, h: L.brandHref }));
     check('V1 箇所指定は中央（中心のずれが 40px 以内）', Math.abs(L.place.cx - (L.bar.l + L.bar.r) / 2) <= 40, JSON.stringify({ place: L.place.cx, bar: (L.bar.l + L.bar.r) / 2 }));
-    check('V1 右は「集めたもの」「書き出す」アカウントの順で、箇所指定より右', L.tools.join() === 'collected,export,settings' && L.exportText === '書き出す' && L.place.r < L.toolsBox.l, JSON.stringify(L.tools));
+    check('V1 右は「集めたもの」「検索」（#695）「書き出す」アカウントの順で、箇所指定より右', L.tools.join() === 'collected,search,export,settings' && L.exportText === '書き出す' && L.place.r < L.toolsBox.l, JSON.stringify(L.tools));
     /* V6：初回の案内 */
     const h = await page.evaluate(() => ({ shown: !document.getElementById('cmp-hint').hidden, t: (document.querySelector('#cmp-hint .cmp-hint-t') || {}).textContent, x: (document.querySelector('#cmp-hint .cmp-hint-x') || {}).textContent, rows: Math.round(document.getElementById('cmp-hint').getBoundingClientRect().height) }));
     check('V6 初回は本文の上に順路の案内（凍結文言どおり）と閉じる「×」', h.shown && h.t === FLOW && h.x === '×', JSON.stringify(h));
