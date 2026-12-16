@@ -1,0 +1,2680 @@
+{
+  "book": "DEU",
+  "generatedFrom": {
+    "macula": "Clear-Bible/macula-hebrew WLC/lowfat/05-Deu-*-lowfat.xml",
+    "tahot": "STEPBible/STEPBible-Data \"Translators Amalgamated OT+NT/TAHOT Gen-Deu …\"",
+    "tvtms": "STEPBible/STEPBible-Data \"Versification/TVTMS …\"",
+    "cherith": "Clear-Bible/macula-hebrew sources/Cherith/glosses/wlc-gloss.tsv"
+  },
+  "items": {
+    "tokens": {
+      "def": "MACULA lowfat の <w> 要素の数（形態素単位。前置詞に吸収された冠詞 ה を空の要素として含む）",
+      "value": 23175
+    },
+    "tokensElidedArticle": {
+      "def": "本文に文字の無い <w>（xml:id が「ה」で終わる。前置詞＋冠詞 בַּ 等で吸収された冠詞）",
+      "value": 316
+    },
+    "tokensWithText": {
+      "def": "文字のある <w>",
+      "value": 22859
+    },
+    "orthographicWords": {
+      "def": "wordId（xml:id の先頭12字＝書・章・節・語番号）の異なり数。マケフ（־）で結ばれた語は別の語として数える",
+      "value": 14295
+    },
+    "verses": {
+      "def": "<milestone unit=\"verse\"> の数（ヘブライ語の節番号体系）",
+      "value": 959
+    },
+    "chapters": {
+      "def": "ファイル（章）の数",
+      "value": 34
+    },
+    "tokensPerChapter": {
+      "def": "章ごとの <w> の数",
+      "value": {
+        "1": 1093,
+        "2": 832,
+        "3": 743,
+        "4": 1313,
+        "5": 763,
+        "6": 538,
+        "7": 701,
+        "8": 476,
+        "9": 813,
+        "10": 538,
+        "11": 828,
+        "12": 860,
+        "13": 537,
+        "14": 578,
+        "15": 577,
+        "16": 537,
+        "17": 576,
+        "18": 476,
+        "19": 534,
+        "20": 517,
+        "21": 577,
+        "22": 688,
+        "23": 514,
+        "24": 532,
+        "25": 424,
+        "26": 570,
+        "27": 486,
+        "28": 1666,
+        "29": 727,
+        "30": 590,
+        "31": 879,
+        "32": 903,
+        "33": 524,
+        "34": 265
+      }
+    },
+    "versesPerChapter": {
+      "def": "章ごとの節の数（ヘブライ語の節番号体系）",
+      "value": {
+        "1": 46,
+        "2": 37,
+        "3": 29,
+        "4": 49,
+        "5": 33,
+        "6": 25,
+        "7": 26,
+        "8": 20,
+        "9": 29,
+        "10": 22,
+        "11": 32,
+        "12": 31,
+        "13": 19,
+        "14": 29,
+        "15": 23,
+        "16": 22,
+        "17": 20,
+        "18": 22,
+        "19": 21,
+        "20": 20,
+        "21": 23,
+        "22": 29,
+        "23": 26,
+        "24": 22,
+        "25": 19,
+        "26": 19,
+        "27": 26,
+        "28": 69,
+        "29": 28,
+        "30": 20,
+        "31": 30,
+        "32": 52,
+        "33": 29,
+        "34": 12
+      }
+    },
+    "tokensPerBatchPlan": {
+      "def": "工程案の6バッチ（章の範囲）ごとの <w> の数（工程案の表は Cherith グロス表の行数で数えたもの）",
+      "value": {
+        "1-4": 3981,
+        "5-10": 3829,
+        "11-16": 3917,
+        "17-23": 3882,
+        "24-28": 3678,
+        "29-34": 3888
+      }
+    },
+    "compoundProperNames": {
+      "def": "<c> 要素（複合固有名詞）の数と一覧。名前全体が1つの unicode 値で、語ごとに <w> が分かれる",
+      "value": {
+        "cElements": 14,
+        "groups": 14,
+        "extraTokens": 15,
+        "list": [
+          {
+            "ref": "DEU 1:1",
+            "name": "דִ֥י זָהָֽב",
+            "tokens": 2
+          },
+          {
+            "ref": "DEU 1:2",
+            "name": "קָדֵ֥שׁ בַּרְנֵֽעַ",
+            "tokens": 2
+          },
+          {
+            "ref": "DEU 1:19",
+            "name": "קָדֵ֥שׁ בַּרְנֵֽעַ",
+            "tokens": 2
+          },
+          {
+            "ref": "DEU 2:8",
+            "name": "עֶצְיֹ֣נ גָּ֑בֶר",
+            "tokens": 2
+          },
+          {
+            "ref": "DEU 2:14",
+            "name": "קָּדֵ֣שׁ בַּרְנֵ֗עַ",
+            "tokens": 2
+          },
+          {
+            "ref": "DEU 3:29",
+            "name": "בֵּ֥ית פְּעֽוֹר",
+            "tokens": 2
+          },
+          {
+            "ref": "DEU 4:3",
+            "name": "בַ֣עַל פְּע֑וֹר",
+            "tokens": 2
+          },
+          {
+            "ref": "DEU 4:3",
+            "name": "בַֽעַל־פְּע֔וֹר",
+            "tokens": 2
+          },
+          {
+            "ref": "DEU 4:46",
+            "name": "בֵּ֣ית פְּע֔וֹר",
+            "tokens": 2
+          },
+          {
+            "ref": "DEU 9:22",
+            "name": "קִבְרֹ֖ת הַֽתַּאֲוָ֑ה",
+            "tokens": 2
+          },
+          {
+            "ref": "DEU 9:23",
+            "name": "קָּדֵ֤שׁ בַּרְנֵ֙עַ֙",
+            "tokens": 2
+          },
+          {
+            "ref": "DEU 10:6",
+            "name": "בְּאֵרֹ֥ת בְּנֵי־יַעֲקָ֖ן",
+            "tokens": 3
+          },
+          {
+            "ref": "DEU 23:5",
+            "name": "אֲרַ֥מ נַהֲרַ֖יִם",
+            "tokens": 2
+          },
+          {
+            "ref": "DEU 34:6",
+            "name": "בֵּ֣ית פְּע֑וֹר",
+            "tokens": 2
+          }
+        ]
+      }
+    },
+    "cherithComparison": {
+      "def": "Cherith グロス表（macula-hebrew/sources/Cherith/glosses/wlc-gloss.tsv）の申命記の行数（ID が 05 で始まる行）と、節ごとの件数の差",
+      "value": {
+        "cherithRows": 23160,
+        "cherithEmptySurface": 316,
+        "maculaTokens": 23175,
+        "difference": 15,
+        "versesWithDifference": [
+          {
+            "verse": "1:1",
+            "macula": 33,
+            "cherith": 32
+          },
+          {
+            "verse": "1:2",
+            "macula": 11,
+            "cherith": 10
+          },
+          {
+            "verse": "1:19",
+            "macula": 36,
+            "cherith": 35
+          },
+          {
+            "verse": "2:8",
+            "macula": 29,
+            "cherith": 28
+          },
+          {
+            "verse": "2:14",
+            "macula": 36,
+            "cherith": 35
+          },
+          {
+            "verse": "3:29",
+            "macula": 8,
+            "cherith": 7
+          },
+          {
+            "verse": "4:3",
+            "macula": 28,
+            "cherith": 26
+          },
+          {
+            "verse": "4:46",
+            "macula": 31,
+            "cherith": 30
+          },
+          {
+            "verse": "9:22",
+            "macula": 14,
+            "cherith": 13
+          },
+          {
+            "verse": "9:23",
+            "macula": 39,
+            "cherith": 38
+          },
+          {
+            "verse": "10:6",
+            "macula": 22,
+            "cherith": 20
+          },
+          {
+            "verse": "23:5",
+            "macula": 38,
+            "cherith": 37
+          },
+          {
+            "verse": "34:6",
+            "macula": 25,
+            "cherith": 24
+          }
+        ]
+      }
+    },
+    "lemmas": {
+      "def": "lemma 属性の異なり数（全 <w>）",
+      "value": 1426
+    },
+    "strongnumberx": {
+      "def": "strongnumberx 属性の異なり数（属性の無い <w> は数えない）",
+      "value": 1467
+    },
+    "tokensWithoutStrongnumberx": {
+      "def": "strongnumberx 属性の無い <w> の数と内訳（class/type）",
+      "value": {
+        "total": 29,
+        "byClassType": {
+          "noun/proper": 29
+        }
+      }
+    },
+    "lemmaStrongPairs": {
+      "def": "(lemma, strongnumberx) の組の異なり数",
+      "value": 1496
+    },
+    "lemmasWithMultipleStrong": {
+      "def": "2つ以上の strongnumberx を持つ lemma（件数と一覧）",
+      "value": {
+        "count": 55,
+        "list": [
+          {
+            "lemma": "הוּא",
+            "strongs": [
+              "H1886d",
+              "H1930a",
+              "H1931",
+              "H2004",
+              "H2050c",
+              "H2967a",
+              "H3509b",
+              "H3641b",
+              "H3963a",
+              "H5089a",
+              "H5105a",
+              "H5105b",
+              "H5204a"
+            ],
+            "tokens": 2990
+          },
+          {
+            "lemma": "לְ",
+            "strongs": [
+              "H3807a",
+              "H3807z"
+            ],
+            "tokens": 1132
+          },
+          {
+            "lemma": "אֵת",
+            "strongs": [
+              "H0853",
+              "H0854"
+            ],
+            "tokens": 680
+          },
+          {
+            "lemma": "מִן",
+            "strongs": [
+              "H3641b",
+              "H4480"
+            ],
+            "tokens": 379
+          },
+          {
+            "lemma": "עַם",
+            "strongs": [
+              "H5971",
+              "H5971a"
+            ],
+            "tokens": 107
+          },
+          {
+            "lemma": "ה",
+            "strongs": [
+              "H1886c",
+              "H1886j"
+            ],
+            "tokens": 70
+          },
+          {
+            "lemma": "רָאָה",
+            "strongs": [
+              "H7200",
+              "H7201"
+            ],
+            "tokens": 69
+          },
+          {
+            "lemma": "אַתָּה",
+            "strongs": [
+              "H0859",
+              "H0859b"
+            ],
+            "tokens": 66
+          },
+          {
+            "lemma": "עָבַר",
+            "strongs": [
+              "H5674",
+              "H5674a"
+            ],
+            "tokens": 49
+          },
+          {
+            "lemma": "יָרֵא",
+            "strongs": [
+              "H3372",
+              "H3373"
+            ],
+            "tokens": 39
+          },
+          {
+            "lemma": "טוֹב",
+            "strongs": [
+              "H2895",
+              "H2896"
+            ],
+            "tokens": 27
+          },
+          {
+            "lemma": "לֵוִי",
+            "strongs": [
+              "H3878",
+              "H3881"
+            ],
+            "tokens": 26
+          },
+          {
+            "lemma": "קָרָא",
+            "strongs": [
+              "H7121",
+              "H7122"
+            ],
+            "tokens": 24
+          },
+          {
+            "lemma": "רַב",
+            "strongs": [
+              "H7227",
+              "H7237"
+            ],
+            "tokens": 23
+          },
+          {
+            "lemma": "רָבָה",
+            "strongs": [
+              "H7235",
+              "H7235b"
+            ],
+            "tokens": 20
+          },
+          {
+            "lemma": "רֹאשׁ",
+            "strongs": [
+              "H7218",
+              "H7219"
+            ],
+            "tokens": 20
+          },
+          {
+            "lemma": "אַף",
+            "strongs": [
+              "H0637",
+              "H0639"
+            ],
+            "tokens": 20
+          },
+          {
+            "lemma": "עָנָה",
+            "strongs": [
+              "H6030",
+              "H6031"
+            ],
+            "tokens": 19
+          },
+          {
+            "lemma": "אַרְבַּע",
+            "strongs": [
+              "H0702",
+              "H0705"
+            ],
+            "tokens": 18
+          },
+          {
+            "lemma": "אֵל",
+            "strongs": [
+              "H0410",
+              "H0410a",
+              "H0411"
+            ],
+            "tokens": 17
+          },
+          {
+            "lemma": "בָּעַר",
+            "strongs": [
+              "H1197",
+              "H1197a"
+            ],
+            "tokens": 16
+          },
+          {
+            "lemma": "צוּר",
+            "strongs": [
+              "H6696",
+              "H6696a",
+              "H6697"
+            ],
+            "tokens": 14
+          },
+          {
+            "lemma": "שֶׁבַע",
+            "strongs": [
+              "H7651",
+              "H7657"
+            ],
+            "tokens": 13
+          },
+          {
+            "lemma": "שָׁלֹשׁ",
+            "strongs": [
+              "H7969",
+              "H7970"
+            ],
+            "tokens": 11
+          },
+          {
+            "lemma": "אֶלֶף",
+            "strongs": [
+              "H0504",
+              "H0505",
+              "H0505a"
+            ],
+            "tokens": 10
+          },
+          {
+            "lemma": "נָדַח",
+            "strongs": [
+              "H5080",
+              "H5080a"
+            ],
+            "tokens": 10
+          },
+          {
+            "lemma": "טָמֵא",
+            "strongs": [
+              "H2930",
+              "H2931"
+            ],
+            "tokens": 10
+          },
+          {
+            "lemma": "מָוֶת",
+            "strongs": [
+              "H4191",
+              "H4194"
+            ],
+            "tokens": 9
+          },
+          {
+            "lemma": "מוּל",
+            "strongs": [
+              "H4135",
+              "H4136"
+            ],
+            "tokens": 8
+          },
+          {
+            "lemma": "לָחַם",
+            "strongs": [
+              "H3898",
+              "H3898a"
+            ],
+            "tokens": 8
+          },
+          {
+            "lemma": "חַי",
+            "strongs": [
+              "H2416",
+              "H2416a"
+            ],
+            "tokens": 8
+          },
+          {
+            "lemma": "שָׂבֵעַ",
+            "strongs": [
+              "H7646",
+              "H7649"
+            ],
+            "tokens": 8
+          },
+          {
+            "lemma": "שָׁלֵם",
+            "strongs": [
+              "H7999",
+              "H8003"
+            ],
+            "tokens": 7
+          },
+          {
+            "lemma": "גּוּר",
+            "strongs": [
+              "H1481",
+              "H1481b",
+              "H1482"
+            ],
+            "tokens": 6
+          },
+          {
+            "lemma": "שָׁבַר",
+            "strongs": [
+              "H7665",
+              "H7666"
+            ],
+            "tokens": 6
+          },
+          {
+            "lemma": "מַסָּה",
+            "strongs": [
+              "H4531",
+              "H4532"
+            ],
+            "tokens": 6
+          },
+          {
+            "lemma": "רִיב",
+            "strongs": [
+              "H7378",
+              "H7379"
+            ],
+            "tokens": 5
+          },
+          {
+            "lemma": "מָלֵא",
+            "strongs": [
+              "H4390",
+              "H4392"
+            ],
+            "tokens": 5
+          },
+          {
+            "lemma": "שֵׁשׁ",
+            "strongs": [
+              "H8337",
+              "H8346"
+            ],
+            "tokens": 5
+          },
+          {
+            "lemma": "צַר",
+            "strongs": [
+              "H6862",
+              "H6862a"
+            ],
+            "tokens": 5
+          },
+          {
+            "lemma": "יָשַׁע",
+            "strongs": [
+              "H3467",
+              "H3467a"
+            ],
+            "tokens": 5
+          },
+          {
+            "lemma": "סוּף",
+            "strongs": [
+              "H5488",
+              "H5489"
+            ],
+            "tokens": 4
+          },
+          {
+            "lemma": "קָדֵשׁ",
+            "strongs": [
+              "H6945",
+              "H6946"
+            ],
+            "tokens": 4
+          },
+          {
+            "lemma": "עָרַף",
+            "strongs": [
+              "H6201",
+              "H6202"
+            ],
+            "tokens": 4
+          },
+          {
+            "lemma": "שִׂיד",
+            "strongs": [
+              "H7874",
+              "H7875"
+            ],
+            "tokens": 4
+          },
+          {
+            "lemma": "חָלַץ",
+            "strongs": [
+              "H2502",
+              "H2502a"
+            ],
+            "tokens": 3
+          },
+          {
+            "lemma": "דִּין",
+            "strongs": [
+              "H1777",
+              "H1779"
+            ],
+            "tokens": 3
+          },
+          {
+            "lemma": "זָנָה",
+            "strongs": [
+              "H2181",
+              "H2185"
+            ],
+            "tokens": 3
+          },
+          {
+            "lemma": "עֶלְיוֹן",
+            "strongs": [
+              "H5945",
+              "H5945a"
+            ],
+            "tokens": 3
+          },
+          {
+            "lemma": "עָנֹג",
+            "strongs": [
+              "H6026",
+              "H6028"
+            ],
+            "tokens": 3
+          },
+          {
+            "lemma": "יָנַק",
+            "strongs": [
+              "H3126",
+              "H3243"
+            ],
+            "tokens": 3
+          },
+          {
+            "lemma": "שָׁנַן",
+            "strongs": [
+              "H8150",
+              "H8150a"
+            ],
+            "tokens": 2
+          },
+          {
+            "lemma": "קָסַם",
+            "strongs": [
+              "H7080",
+              "H7081"
+            ],
+            "tokens": 2
+          },
+          {
+            "lemma": "יָבָם",
+            "strongs": [
+              "H2992",
+              "H2993"
+            ],
+            "tokens": 2
+          },
+          {
+            "lemma": "קָנָה",
+            "strongs": [
+              "H7069",
+              "H7069a"
+            ],
+            "tokens": 2
+          }
+        ]
+      }
+    },
+    "strongsWithMultipleLemma": {
+      "def": "2つ以上の lemma を持つ strongnumberx（件数と一覧）",
+      "value": {
+        "count": 20,
+        "list": [
+          {
+            "strong": "H3807a",
+            "lemmas": [
+              "לְ",
+              "לָמָה"
+            ],
+            "tokens": 1129
+          },
+          {
+            "strong": "H3641b",
+            "lemmas": [
+              "הוּא",
+              "מִן"
+            ],
+            "tokens": 336
+          },
+          {
+            "strong": "H1980",
+            "lemmas": [
+              "הָלַךְ",
+              "הלך"
+            ],
+            "tokens": 53
+          },
+          {
+            "strong": "H4191",
+            "lemmas": [
+              "מָוֶת",
+              "מוּת"
+            ],
+            "tokens": 47
+          },
+          {
+            "strong": "H1992",
+            "lemmas": [
+              "הֵם",
+              "הֵמָּה"
+            ],
+            "tokens": 22
+          },
+          {
+            "strong": "H4421",
+            "lemmas": [
+              "מִלְחֶמֶת",
+              "מִלְחָמָה"
+            ],
+            "tokens": 18
+          },
+          {
+            "strong": "H2421",
+            "lemmas": [
+              "חָיָה",
+              "חיה"
+            ],
+            "tokens": 18
+          },
+          {
+            "strong": "H2416",
+            "lemmas": [
+              "חַי",
+              "חַיִּים"
+            ],
+            "tokens": 18
+          },
+          {
+            "strong": "H7931",
+            "lemmas": [
+              "שֵׁכֶן",
+              "שָׁכַן"
+            ],
+            "tokens": 12
+          },
+          {
+            "strong": "H4467",
+            "lemmas": [
+              "מַמְלֶכֶת",
+              "מַמְלָכָה"
+            ],
+            "tokens": 7
+          },
+          {
+            "strong": "H5117",
+            "lemmas": [
+              "נוּחַ",
+              "נוח"
+            ],
+            "tokens": 7
+          },
+          {
+            "strong": "H6062",
+            "lemmas": [
+              "עֲנָק",
+              "עָנָק"
+            ],
+            "tokens": 6
+          },
+          {
+            "strong": "H7122",
+            "lemmas": [
+              "קָרָא",
+              "קרא"
+            ],
+            "tokens": 6
+          },
+          {
+            "strong": "H7379",
+            "lemmas": [
+              "רִיב",
+              "רִיבָה"
+            ],
+            "tokens": 5
+          },
+          {
+            "strong": "H7999",
+            "lemmas": [
+              "שָׁלֵם",
+              "שָׁלַם"
+            ],
+            "tokens": 5
+          },
+          {
+            "strong": "H0113",
+            "lemmas": [
+              "אָדֹון",
+              "אָדוֹן"
+            ],
+            "tokens": 4
+          },
+          {
+            "strong": "H4399",
+            "lemmas": [
+              "מְלֶאכֶת",
+              "מְלָאכָה"
+            ],
+            "tokens": 3
+          },
+          {
+            "strong": "H2992",
+            "lemmas": [
+              "יָבַם",
+              "יָבָם"
+            ],
+            "tokens": 3
+          },
+          {
+            "strong": "H7080",
+            "lemmas": [
+              "קֶסֶם",
+              "קָסַם"
+            ],
+            "tokens": 2
+          },
+          {
+            "strong": "H7378",
+            "lemmas": [
+              "רִיב",
+              "ריב"
+            ],
+            "tokens": 2
+          }
+        ]
+      }
+    },
+    "lemmaFrequencyBands": {
+      "def": "lemma の申命記内出現数の帯ごとの lemma 数（全 <w>）",
+      "value": {
+        "1": 584,
+        "2-4": 433,
+        "5-9": 176,
+        "10-19": 92,
+        "20-49": 89,
+        "50-99": 26,
+        "100+": 26
+      }
+    },
+    "topLemmas": {
+      "def": "出現数の多い lemma 上位30（lemma・pos・数）",
+      "value": [
+        {
+          "lemma": "הוּא",
+          "pos": "suffix/pronoun",
+          "tokens": 2990
+        },
+        {
+          "lemma": "וְ",
+          "pos": "conjunction",
+          "tokens": 2130
+        },
+        {
+          "lemma": "הַ",
+          "pos": "particle",
+          "tokens": 1700
+        },
+        {
+          "lemma": "לְ",
+          "pos": "preposition",
+          "tokens": 1132
+        },
+        {
+          "lemma": "בְּ",
+          "pos": "preposition",
+          "tokens": 867
+        },
+        {
+          "lemma": "אֵת",
+          "pos": "particle/preposition",
+          "tokens": 680
+        },
+        {
+          "lemma": "אֲשֶׁר",
+          "pos": "particle",
+          "tokens": 584
+        },
+        {
+          "lemma": "יהוה",
+          "pos": "noun",
+          "tokens": 548
+        },
+        {
+          "lemma": "לֹא",
+          "pos": "particle",
+          "tokens": 412
+        },
+        {
+          "lemma": "מִן",
+          "pos": "preposition/suffix",
+          "tokens": 379
+        },
+        {
+          "lemma": "אֱלֹהִים",
+          "pos": "noun",
+          "tokens": 374
+        },
+        {
+          "lemma": "כֹּל",
+          "pos": "noun",
+          "tokens": 359
+        },
+        {
+          "lemma": "כִּי",
+          "pos": "conjunction",
+          "tokens": 276
+        },
+        {
+          "lemma": "עַל",
+          "pos": "preposition",
+          "tokens": 208
+        },
+        {
+          "lemma": "אֶל",
+          "pos": "preposition",
+          "tokens": 207
+        },
+        {
+          "lemma": "אֶרֶץ",
+          "pos": "noun",
+          "tokens": 197
+        },
+        {
+          "lemma": "נָתַן",
+          "pos": "verb",
+          "tokens": 176
+        },
+        {
+          "lemma": "הָיָה",
+          "pos": "verb",
+          "tokens": 171
+        },
+        {
+          "lemma": "יוֹם",
+          "pos": "noun",
+          "tokens": 167
+        },
+        {
+          "lemma": "עָשָׂה",
+          "pos": "verb",
+          "tokens": 163
+        },
+        {
+          "lemma": "כְּ",
+          "pos": "preposition",
+          "tokens": 142
+        },
+        {
+          "lemma": "אָמַר",
+          "pos": "verb",
+          "tokens": 142
+        },
+        {
+          "lemma": "פָּנֶה",
+          "pos": "noun",
+          "tokens": 132
+        },
+        {
+          "lemma": "בֵּן",
+          "pos": "noun",
+          "tokens": 127
+        },
+        {
+          "lemma": "עַם",
+          "pos": "noun",
+          "tokens": 107
+        },
+        {
+          "lemma": "בּוֹא",
+          "pos": "verb",
+          "tokens": 106
+        },
+        {
+          "lemma": "דָּבָר",
+          "pos": "noun",
+          "tokens": 96
+        },
+        {
+          "lemma": "שָׁמַע",
+          "pos": "verb",
+          "tokens": 91
+        },
+        {
+          "lemma": "אִישׁ",
+          "pos": "noun",
+          "tokens": 90
+        },
+        {
+          "lemma": "צָוָה",
+          "pos": "verb",
+          "tokens": 88
+        }
+      ]
+    },
+    "verbTokens": {
+      "def": "pos が verb の <w> の数",
+      "value": 3553
+    },
+    "stemDistribution": {
+      "def": "動詞（pos=verb）の stem 属性ごとの <w> の数。\"unknown: v\"・\"unknown: u\" は MACULA の値のまま（morph の2文字目はそれぞれ v・u）",
+      "value": {
+        "qal": 2512,
+        "hiphil": 438,
+        "piel": 374,
+        "niphal": 158,
+        "hithpael": 34,
+        "hophal": 11,
+        "pual": 8,
+        "unknown: v": 7,
+        "poel": 5,
+        "polel": 3,
+        "hithpolel": 1,
+        "nithpael": 1,
+        "unknown: u": 1
+      }
+    },
+    "verbLemmasByStemCount": {
+      "def": "動詞の (lemma, strongnumberx) ごとに、申命記内で現れる語幹の種類数で分けた数",
+      "value": {
+        "verbLemmas": 461,
+        "byStemKinds": {
+          "1": 355,
+          "2": 89,
+          "3": 14,
+          "4": 3
+        }
+      }
+    },
+    "verbLemmasMultiStem": {
+      "def": "申命記内で2つ以上の語幹で現れる動詞（lemma・Strong・語幹ごとの数）。出現数順",
+      "value": [
+        {
+          "lemma": "הָיָה",
+          "strong": "H1961",
+          "stems": {
+            "qal": 169,
+            "niphal": 2
+          },
+          "tokens": 171
+        },
+        {
+          "lemma": "עָשָׂה",
+          "strong": "H6213",
+          "stems": {
+            "qal": 160,
+            "niphal": 3
+          },
+          "tokens": 163
+        },
+        {
+          "lemma": "אָמַר",
+          "strong": "H0559",
+          "stems": {
+            "qal": 140,
+            "hiphil": 2
+          },
+          "tokens": 142
+        },
+        {
+          "lemma": "בּוֹא",
+          "strong": "H0935",
+          "stems": {
+            "qal": 84,
+            "hiphil": 22
+          },
+          "tokens": 106
+        },
+        {
+          "lemma": "שָׁמַע",
+          "strong": "H8085",
+          "stems": {
+            "qal": 86,
+            "hiphil": 4,
+            "niphal": 1
+          },
+          "tokens": 91
+        },
+        {
+          "lemma": "אָכַל",
+          "strong": "H0398",
+          "stems": {
+            "qal": 76,
+            "hiphil": 2,
+            "niphal": 2
+          },
+          "tokens": 80
+        },
+        {
+          "lemma": "שָׁמַר",
+          "strong": "H8104",
+          "stems": {
+            "qal": 60,
+            "niphal": 13
+          },
+          "tokens": 73
+        },
+        {
+          "lemma": "יָרַשׁ",
+          "strong": "H3423",
+          "stems": {
+            "qal": 63,
+            "hiphil": 7,
+            "piel": 1
+          },
+          "tokens": 71
+        },
+        {
+          "lemma": "דָבַר",
+          "strong": "H1696",
+          "stems": {
+            "piel": 69,
+            "qal": 1
+          },
+          "tokens": 70
+        },
+        {
+          "lemma": "רָאָה",
+          "strong": "H7200",
+          "stems": {
+            "qal": 56,
+            "hiphil": 6,
+            "niphal": 5,
+            "hophal": 1
+          },
+          "tokens": 68
+        },
+        {
+          "lemma": "יָצָא",
+          "strong": "H3318",
+          "stems": {
+            "qal": 34,
+            "hiphil": 32
+          },
+          "tokens": 66
+        },
+        {
+          "lemma": "עָבַר",
+          "strong": "H5674",
+          "stems": {
+            "qal": 46,
+            "hiphil": 2
+          },
+          "tokens": 48
+        },
+        {
+          "lemma": "יָדַע",
+          "strong": "H3045",
+          "stems": {
+            "qal": 43,
+            "hiphil": 2,
+            "niphal": 1
+          },
+          "tokens": 46
+        },
+        {
+          "lemma": "מוּת",
+          "strong": "H4191",
+          "stems": {
+            "qal": 35,
+            "hophal": 7,
+            "hiphil": 4
+          },
+          "tokens": 46
+        },
+        {
+          "lemma": "בָּרַךְ",
+          "strong": "H1288",
+          "stems": {
+            "piel": 28,
+            "qal": 9,
+            "hithpael": 1,
+            "pual": 1
+          },
+          "tokens": 39
+        },
+        {
+          "lemma": "הלך",
+          "strong": "H1980",
+          "stems": {
+            "qal": 34,
+            "hiphil": 4
+          },
+          "tokens": 38
+        },
+        {
+          "lemma": "יָרֵא",
+          "strong": "H3372",
+          "stems": {
+            "qal": 31,
+            "niphal": 6
+          },
+          "tokens": 37
+        },
+        {
+          "lemma": "שׁוּב",
+          "strong": "H7725",
+          "stems": {
+            "qal": 21,
+            "hiphil": 14
+          },
+          "tokens": 35
+        },
+        {
+          "lemma": "קוּם",
+          "strong": "H6965",
+          "stems": {
+            "qal": 21,
+            "hiphil": 14
+          },
+          "tokens": 35
+        },
+        {
+          "lemma": "עָבַד",
+          "strong": "H5647",
+          "stems": {
+            "qal": 31,
+            "hophal": 2,
+            "niphal": 1,
+            "pual": 1
+          },
+          "tokens": 35
+        },
+        {
+          "lemma": "עָלָה",
+          "strong": "H5927",
+          "stems": {
+            "qal": 24,
+            "hiphil": 8
+          },
+          "tokens": 32
+        },
+        {
+          "lemma": "שָׁמַד",
+          "strong": "H8045",
+          "stems": {
+            "hiphil": 20,
+            "niphal": 9
+          },
+          "tokens": 29
+        },
+        {
+          "lemma": "מָצָא",
+          "strong": "H4672",
+          "stems": {
+            "qal": 16,
+            "niphal": 9
+          },
+          "tokens": 25
+        },
+        {
+          "lemma": "אָבַד",
+          "strong": "H0006",
+          "stems": {
+            "qal": 14,
+            "hiphil": 6,
+            "piel": 4
+          },
+          "tokens": 24
+        },
+        {
+          "lemma": "שָׁלַח",
+          "strong": "H7971",
+          "stems": {
+            "piel": 16,
+            "qal": 6
+          },
+          "tokens": 22
+        },
+        {
+          "lemma": "קָרָא",
+          "strong": "H7121",
+          "stems": {
+            "qal": 19,
+            "niphal": 3
+          },
+          "tokens": 22
+        },
+        {
+          "lemma": "שָׂנֵא",
+          "strong": "H8130",
+          "stems": {
+            "qal": 18,
+            "piel": 2
+          },
+          "tokens": 20
+        },
+        {
+          "lemma": "רָבָה",
+          "strong": "H7235",
+          "stems": {
+            "qal": 10,
+            "hiphil": 9
+          },
+          "tokens": 19
+        },
+        {
+          "lemma": "יָטַב",
+          "strong": "H3190",
+          "stems": {
+            "hiphil": 10,
+            "qal": 9
+          },
+          "tokens": 19
+        },
+        {
+          "lemma": "לָמַד",
+          "strong": "H3925",
+          "stems": {
+            "piel": 10,
+            "qal": 7
+          },
+          "tokens": 17
+        },
+        {
+          "lemma": "כָּרַת",
+          "strong": "H3772",
+          "stems": {
+            "qal": 15,
+            "hiphil": 2
+          },
+          "tokens": 17
+        },
+        {
+          "lemma": "יָסַף",
+          "strong": "H3254",
+          "stems": {
+            "hiphil": 11,
+            "qal": 4
+          },
+          "tokens": 15
+        },
+        {
+          "lemma": "הָלַךְ",
+          "strong": "H1980",
+          "stems": {
+            "qal": 14,
+            "hithpael": 1
+          },
+          "tokens": 15
+        },
+        {
+          "lemma": "סוּר",
+          "strong": "H5493",
+          "stems": {
+            "qal": 12,
+            "hiphil": 3
+          },
+          "tokens": 15
+        },
+        {
+          "lemma": "חָיָה",
+          "strong": "H2421",
+          "stems": {
+            "qal": 11,
+            "piel": 3
+          },
+          "tokens": 14
+        },
+        {
+          "lemma": "שָׁכַח",
+          "strong": "H7911",
+          "stems": {
+            "qal": 13,
+            "niphal": 1
+          },
+          "tokens": 14
+        },
+        {
+          "lemma": "קָרַב",
+          "strong": "H7126",
+          "stems": {
+            "qal": 12,
+            "hiphil": 1
+          },
+          "tokens": 13
+        },
+        {
+          "lemma": "יָרַד",
+          "strong": "H3381",
+          "stems": {
+            "qal": 10,
+            "hiphil": 2
+          },
+          "tokens": 12
+        },
+        {
+          "lemma": "שָׁחַת",
+          "strong": "H7843",
+          "stems": {
+            "hiphil": 9,
+            "piel": 2
+          },
+          "tokens": 11
+        },
+        {
+          "lemma": "שָׁכַן",
+          "strong": "H7931",
+          "stems": {
+            "piel": 6,
+            "qal": 5
+          },
+          "tokens": 11
+        },
+        {
+          "lemma": "חָלַל",
+          "strong": "H2490",
+          "stems": {
+            "hiphil": 7,
+            "piel": 3
+          },
+          "tokens": 10
+        },
+        {
+          "lemma": "נוּס",
+          "strong": "H5127",
+          "stems": {
+            "qal": 9,
+            "hiphil": 1
+          },
+          "tokens": 10
+        },
+        {
+          "lemma": "בָּנָה",
+          "strong": "H1129",
+          "stems": {
+            "qal": 9,
+            "niphal": 1
+          },
+          "tokens": 10
+        },
+        {
+          "lemma": "שָׂמַח",
+          "strong": "H8055",
+          "stems": {
+            "qal": 9,
+            "piel": 1
+          },
+          "tokens": 10
+        },
+        {
+          "lemma": "חָזַק",
+          "strong": "H2388",
+          "stems": {
+            "qal": 5,
+            "hiphil": 2,
+            "piel": 2
+          },
+          "tokens": 9
+        },
+        {
+          "lemma": "שָׁאַר",
+          "strong": "H7604",
+          "stems": {
+            "niphal": 5,
+            "hiphil": 4
+          },
+          "tokens": 9
+        },
+        {
+          "lemma": "נָגַד",
+          "strong": "H5046",
+          "stems": {
+            "hiphil": 8,
+            "hophal": 1
+          },
+          "tokens": 9
+        },
+        {
+          "lemma": "נָטָה",
+          "strong": "H5186",
+          "stems": {
+            "qal": 6,
+            "hiphil": 3
+          },
+          "tokens": 9
+        },
+        {
+          "lemma": "מָרָה",
+          "strong": "H4784",
+          "stems": {
+            "hiphil": 6,
+            "qal": 2
+          },
+          "tokens": 8
+        },
+        {
+          "lemma": "נָחַל",
+          "strong": "H5157",
+          "stems": {
+            "hiphil": 7,
+            "qal": 1
+          },
+          "tokens": 8
+        },
+        {
+          "lemma": "נָדַח",
+          "strong": "H5080",
+          "stems": {
+            "hiphil": 4,
+            "niphal": 4
+          },
+          "tokens": 8
+        },
+        {
+          "lemma": "חוה",
+          "strong": "H7812a",
+          "stems": {
+            "unknown: v": 7,
+            "hithpael": 1
+          },
+          "tokens": 8
+        },
+        {
+          "lemma": "יָלַד",
+          "strong": "H3205",
+          "stems": {
+            "qal": 4,
+            "hiphil": 2,
+            "niphal": 2
+          },
+          "tokens": 8
+        },
+        {
+          "lemma": "נָפַל",
+          "strong": "H5307",
+          "stems": {
+            "qal": 4,
+            "hithpael": 3,
+            "hiphil": 1
+          },
+          "tokens": 8
+        },
+        {
+          "lemma": "דָּבַק",
+          "strong": "H1692",
+          "stems": {
+            "qal": 6,
+            "hiphil": 1
+          },
+          "tokens": 7
+        },
+        {
+          "lemma": "אָסַף",
+          "strong": "H0622",
+          "stems": {
+            "qal": 4,
+            "niphal": 2,
+            "hithpael": 1
+          },
+          "tokens": 7
+        },
+        {
+          "lemma": "מָכַר",
+          "strong": "H4376",
+          "stems": {
+            "qal": 5,
+            "hithpael": 1,
+            "niphal": 1
+          },
+          "tokens": 7
+        },
+        {
+          "lemma": "אָמַן",
+          "strong": "H0539",
+          "stems": {
+            "hiphil": 3,
+            "niphal": 3
+          },
+          "tokens": 6
+        },
+        {
+          "lemma": "חָטָא",
+          "strong": "H2398",
+          "stems": {
+            "qal": 5,
+            "hiphil": 1
+          },
+          "tokens": 6
+        },
+        {
+          "lemma": "אָמֵץ",
+          "strong": "H0553",
+          "stems": {
+            "piel": 3,
+            "qal": 3
+          },
+          "tokens": 6
+        },
+        {
+          "lemma": "כָּעַס",
+          "strong": "H3707",
+          "stems": {
+            "hiphil": 5,
+            "piel": 1
+          },
+          "tokens": 6
+        },
+        {
+          "lemma": "סָתַר",
+          "strong": "H5641",
+          "stems": {
+            "hiphil": 4,
+            "niphal": 2
+          },
+          "tokens": 6
+        },
+        {
+          "lemma": "שָׁפַךְ",
+          "strong": "H8210",
+          "stems": {
+            "qal": 4,
+            "niphal": 2
+          },
+          "tokens": 6
+        },
+        {
+          "lemma": "אָרַשׂ",
+          "strong": "H0781",
+          "stems": {
+            "pual": 4,
+            "piel": 2
+          },
+          "tokens": 6
+        },
+        {
+          "lemma": "בִּין",
+          "strong": "H0995",
+          "stems": {
+            "niphal": 2,
+            "qal": 2,
+            "polel": 1
+          },
+          "tokens": 5
+        },
+        {
+          "lemma": "נָכַר",
+          "strong": "H5234",
+          "stems": {
+            "hiphil": 4,
+            "piel": 1
+          },
+          "tokens": 5
+        },
+        {
+          "lemma": "קָצַף",
+          "strong": "H7107",
+          "stems": {
+            "hiphil": 3,
+            "qal": 2
+          },
+          "tokens": 5
+        },
+        {
+          "lemma": "זָרַע",
+          "strong": "H2232",
+          "stems": {
+            "qal": 3,
+            "niphal": 2
+          },
+          "tokens": 5
+        },
+        {
+          "lemma": "עָבַט",
+          "strong": "H5670",
+          "stems": {
+            "hiphil": 3,
+            "qal": 2
+          },
+          "tokens": 5
+        },
+        {
+          "lemma": "רָעַע",
+          "strong": "H7489",
+          "stems": {
+            "qal": 4,
+            "hiphil": 1
+          },
+          "tokens": 5
+        },
+        {
+          "lemma": "קָשָׁה",
+          "strong": "H7185",
+          "stems": {
+            "hiphil": 2,
+            "qal": 2
+          },
+          "tokens": 4
+        },
+        {
+          "lemma": "נוּחַ",
+          "strong": "H5117",
+          "stems": {
+            "hiphil": 3,
+            "qal": 1
+          },
+          "tokens": 4
+        },
+        {
+          "lemma": "קָדַשׁ",
+          "strong": "H6942",
+          "stems": {
+            "piel": 2,
+            "hiphil": 1,
+            "qal": 1
+          },
+          "tokens": 4
+        },
+        {
+          "lemma": "מָחָה",
+          "strong": "H4229",
+          "stems": {
+            "qal": 3,
+            "niphal": 1
+          },
+          "tokens": 4
+        },
+        {
+          "lemma": "קָבַר",
+          "strong": "H6912",
+          "stems": {
+            "qal": 3,
+            "niphal": 1
+          },
+          "tokens": 4
+        },
+        {
+          "lemma": "כּוּן",
+          "strong": "H3559",
+          "stems": {
+            "niphal": 2,
+            "hiphil": 1,
+            "polel": 1
+          },
+          "tokens": 4
+        },
+        {
+          "lemma": "נָצַל",
+          "strong": "H5337",
+          "stems": {
+            "hiphil": 3,
+            "niphal": 1
+          },
+          "tokens": 4
+        },
+        {
+          "lemma": "נָשַׁךְ",
+          "strong": "H5391a",
+          "stems": {
+            "hiphil": 3,
+            "qal": 1
+          },
+          "tokens": 4
+        },
+        {
+          "lemma": "לָוָה",
+          "strong": "H3867a",
+          "stems": {
+            "hiphil": 3,
+            "qal": 1
+          },
+          "tokens": 4
+        },
+        {
+          "lemma": "סָבַב",
+          "strong": "H5437",
+          "stems": {
+            "qal": 2,
+            "poel": 1
+          },
+          "tokens": 3
+        },
+        {
+          "lemma": "חָנַן",
+          "strong": "H2603",
+          "stems": {
+            "qal": 2,
+            "hithpael": 1
+          },
+          "tokens": 3
+        },
+        {
+          "lemma": "אָוָה",
+          "strong": "H0183",
+          "stems": {
+            "piel": 2,
+            "hithpael": 1
+          },
+          "tokens": 3
+        },
+        {
+          "lemma": "קָבַץ",
+          "strong": "H6908",
+          "stems": {
+            "piel": 2,
+            "qal": 1
+          },
+          "tokens": 3
+        },
+        {
+          "lemma": "נשׁא",
+          "strong": "H5378",
+          "stems": {
+            "hiphil": 2,
+            "qal": 1
+          },
+          "tokens": 3
+        },
+        {
+          "lemma": "פָּלָא",
+          "strong": "H6381",
+          "stems": {
+            "niphal": 2,
+            "hiphil": 1
+          },
+          "tokens": 3
+        },
+        {
+          "lemma": "כִּפֶּר",
+          "strong": "H3722",
+          "stems": {
+            "piel": 2,
+            "nithpael": 1
+          },
+          "tokens": 3
+        },
+        {
+          "lemma": "גָּלָה",
+          "strong": "H1540",
+          "stems": {
+            "piel": 2,
+            "niphal": 1
+          },
+          "tokens": 3
+        },
+        {
+          "lemma": "רָפָא",
+          "strong": "H7495",
+          "stems": {
+            "niphal": 2,
+            "qal": 1
+          },
+          "tokens": 3
+        },
+        {
+          "lemma": "קָנָא",
+          "strong": "H7065",
+          "stems": {
+            "hiphil": 2,
+            "piel": 1
+          },
+          "tokens": 3
+        },
+        {
+          "lemma": "מָסַס",
+          "strong": "H4549",
+          "stems": {
+            "hiphil": 1,
+            "niphal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "כָּתַת",
+          "strong": "H3807",
+          "stems": {
+            "hiphil": 1,
+            "qal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "שָׁבַר",
+          "strong": "H7666",
+          "stems": {
+            "hiphil": 1,
+            "qal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "חיל",
+          "strong": "H2342a",
+          "stems": {
+            "polel": 1,
+            "qal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "כָּבֵד",
+          "strong": "H3513",
+          "stems": {
+            "niphal": 1,
+            "piel": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "נָתַץ",
+          "strong": "H5422",
+          "stems": {
+            "piel": 1,
+            "qal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "שָׁמַט",
+          "strong": "H8058",
+          "stems": {
+            "hiphil": 1,
+            "qal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "נָדַח",
+          "strong": "H5080a",
+          "stems": {
+            "niphal": 1,
+            "qal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "יָשַׁע",
+          "strong": "H3467",
+          "stems": {
+            "hiphil": 1,
+            "niphal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "טָמֵא",
+          "strong": "H2930",
+          "stems": {
+            "piel": 1,
+            "unknown: u": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "קָרָא",
+          "strong": "H7122",
+          "stems": {
+            "niphal": 1,
+            "qal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "קָלָה",
+          "strong": "H7034",
+          "stems": {
+            "hiphil": 1,
+            "niphal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "נָצַב",
+          "strong": "H5324",
+          "stems": {
+            "hiphil": 1,
+            "niphal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "סָפָה",
+          "strong": "H5595",
+          "stems": {
+            "hiphil": 1,
+            "qal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "נָאַץ",
+          "strong": "H5006",
+          "stems": {
+            "piel": 1,
+            "qal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "רָכַב",
+          "strong": "H7392",
+          "stems": {
+            "hiphil": 1,
+            "qal": 1
+          },
+          "tokens": 2
+        },
+        {
+          "lemma": "יָנַק",
+          "strong": "H3243",
+          "stems": {
+            "hiphil": 1,
+            "qal": 1
+          },
+          "tokens": 2
+        }
+      ]
+    },
+    "pos": {
+      "def": "pos 属性ごとの <w> の数",
+      "value": {
+        "noun": 6129,
+        "verb": 3553,
+        "particle": 3539,
+        "preposition": 3240,
+        "suffix": 3032,
+        "conjunction": 2513,
+        "adjective": 505,
+        "pronoun": 492,
+        "adverb": 172
+      }
+    },
+    "class": {
+      "def": "class 属性ごとの <w> の数",
+      "value": {
+        "noun": 6161,
+        "verb": 3514,
+        "pron": 3239,
+        "prep": 3204,
+        "cj": 2579,
+        "art": 1700,
+        "adv": 701,
+        "om": 654,
+        "rel": 584,
+        "adj": 545,
+        "num": 130,
+        "x": 128,
+        "ij": 22,
+        "ptcl": 14
+      }
+    },
+    "type": {
+      "def": "type 属性ごとの <w> の数",
+      "value": {
+        "(なし)": 5925,
+        "common": 4970,
+        "pronominal": 2904,
+        "definite article": 1700,
+        "proper": 1084,
+        "yiqtol": 970,
+        "direct object marker": 656,
+        "weqatal": 632,
+        "relative": 584,
+        "qatal": 543,
+        "negative": 462,
+        "infinitive construct": 452,
+        "participle active": 395,
+        "adjective": 373,
+        "personal": 312,
+        "wayyiqtol": 255,
+        "demonstrative": 220,
+        "cardinal number": 121,
+        "imperative": 110,
+        "participle passive": 82,
+        "gentilic": 75,
+        "directional he": 66,
+        "infinitive absolute": 63,
+        "paragogic nun": 58,
+        "affirmation": 54,
+        "interrogative": 41,
+        "jussive": 29,
+        "cohortative": 22,
+        "ordinal number": 11,
+        "paragogic he": 4,
+        "exhortation": 1,
+        "interjection": 1
+      }
+    },
+    "morphHead": {
+      "def": "morph の先頭（品詞＋下位分類の2字。C・D・R は1字、Rd は2字）ごとの <w> の数（OSHB の形態コード）",
+      "value": {
+        "Nc": 4970,
+        "R": 2924,
+        "Sp": 2904,
+        "C": 2513,
+        "Vq": 2512,
+        "Td": 1700,
+        "Np": 1084,
+        "To": 656,
+        "Tr": 584,
+        "Tn": 462,
+        "Vh": 438,
+        "Vp": 374,
+        "Aa": 373,
+        "Rd": 316,
+        "Pp": 312,
+        "Pd": 180,
+        "D": 172,
+        "VN": 158,
+        "Ac": 121,
+        "Ng": 75,
+        "Sd": 66,
+        "Sn": 58,
+        "Ta": 54,
+        "Ti": 41,
+        "Tm": 40,
+        "Vt": 34,
+        "Ao": 11,
+        "VH": 11,
+        "VP": 8,
+        "Vv": 7,
+        "Vm": 5,
+        "Sh": 4,
+        "Vo": 3,
+        "Te": 1,
+        "Tj": 1,
+        "VD": 1,
+        "Vr": 1,
+        "Vu": 1
+      }
+    },
+    "prefixes": {
+      "def": "接頭辞のトークン数。定義：同じ wordId の中で、後ろに接尾辞以外の文字のある形態素が続く形態素。C＝接続詞、R＝前置詞、Rd＝前置詞（冠詞を吸収した形。必ず語頭）、Td＝冠詞（文字あり）、articleElided＝吸収されて文字の無い冠詞、Ti＝疑問の ה、Tr＝関係詞 שֶׁ。other はそれ以外の morph",
+      "value": {
+        "conjunction": 2130,
+        "preposition": 1690,
+        "prepositionWithArticle": 316,
+        "article": 1384,
+        "articleElided": 316,
+        "interrogativeHe": 12,
+        "relativeShe": 0,
+        "other": {}
+      }
+    },
+    "standaloneParticles": {
+      "def": "接頭辞でない（独立した語、またはマケフで結ばれた別の語として現れる）接続詞・前置詞・冠詞のトークン数",
+      "value": {
+        "conjunction": 383,
+        "preposition": 1234,
+        "article": 0
+      }
+    },
+    "suffixes": {
+      "def": "接尾辞のトークン数（morph が S で始まる <w>）。Sp＝代名詞接尾辞、Sd＝方向の ה、Sn＝付加の נ、Sh＝付加の ה",
+      "value": {
+        "total": 3032,
+        "byMorph": {
+          "Sp": 2904,
+          "Sd": 66,
+          "Sn": 58,
+          "Sh": 4
+        }
+      }
+    },
+    "pronominalSuffixLemma": {
+      "def": "代名詞接尾辞（Sp）の lemma と strongnumberx の内訳（lemma は人称によらず הוּא が付く等、目録の単位に関わる事実）",
+      "value": {
+        "lemma": {
+          "הוּא": 2899,
+          "מִן": 5
+        },
+        "strongnumberx": {
+          "H3509b": 1234,
+          "H2050c": 526,
+          "H3641b": 336,
+          "H3963a": 301,
+          "H1886d": 170,
+          "H2967a": 116,
+          "H5105a": 107,
+          "H5105b": 52,
+          "H1930a": 34,
+          "H5204a": 16,
+          "H5089a": 9,
+          "H2004": 3
+        }
+      }
+    },
+    "properNouns": {
+      "def": "固有名詞のトークン数（morph が Np）と lemma の異なり数。type=proper の数も併記",
+      "value": {
+        "tokens": 1084,
+        "lemmas": 126,
+        "typeProper": 1084
+      }
+    },
+    "gentilicNouns": {
+      "def": "民族名・地名形容（morph が Ng、type=gentilic）のトークン数と lemma の異なり数",
+      "value": {
+        "tokens": 75,
+        "lemmas": 22
+      }
+    },
+    "sensenumber": {
+      "def": "sensenumber 属性を持つ <w> の数と割合（分母は全 <w>、および文字のある <w>）",
+      "value": {
+        "tokens": 8257,
+        "pctOfAll": 35.63,
+        "pctOfWithText": 36.12,
+        "byPos": {
+          "noun": 4549,
+          "verb": 3332,
+          "adjective": 369,
+          "particle": 5,
+          "adverb": 2
+        }
+      }
+    },
+    "sdbh": {
+      "def": "参考：sdbh 属性（SDBH の語義コード）を持つ <w> の数と割合（分母は全 <w>）",
+      "value": {
+        "tokens": 10923,
+        "pctOfAll": 47.13
+      }
+    },
+    "tahotRows": {
+      "def": "TAHOT（Gen-Deu ファイル）の申命記の行数（ヘブライ語の語単位。接頭辞・接尾辞は同じ行に入る）",
+      "value": 14300
+    },
+    "tahotTextType": {
+      "def": "TAHOT の本文種別ごとの行数（L＝レニングラード写本、Q＝ケレ〈括弧内の K/k がケティブ。大文字は意味の違う異読、小文字は綴りだけの違い〉、X＝七十人訳に基づき BHS の欄外から補った語、括弧内のその他の文字は異読の出典）",
+      "value": {
+        "L": 14188,
+        "L(p)": 61,
+        "Q(k)": 15,
+        "L(abh)": 13,
+        "Q(K)": 11,
+        "X": 6,
+        "L(b+p)": 3,
+        "L(P)": 1,
+        "LAB(h)": 1,
+        "LB(ah)": 1
+      }
+    },
+    "ketivQere": {
+      "def": "ケティブ／ケレ：本文種別が Q で始まる行（TAHOT は本文にケレを採り、ケティブを異読として持つ）",
+      "value": {
+        "total": 26,
+        "meaningful_QK": 11,
+        "spellingOnly_Qk": 15,
+        "list": [
+          {
+            "ref": "Deu.2.33#08",
+            "type": "Q(K)"
+          },
+          {
+            "ref": "Deu.5.10#06",
+            "type": "Q(K)"
+          },
+          {
+            "ref": "Deu.7.9#14",
+            "type": "Q(K)"
+          },
+          {
+            "ref": "Deu.8.2#21",
+            "type": "Q(K)"
+          },
+          {
+            "ref": "Deu.13.15(13.16)#06",
+            "type": "Q(K)"
+          },
+          {
+            "ref": "Deu.21.7#05",
+            "type": "Q(K)"
+          },
+          {
+            "ref": "Deu.22.15#03",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.22.15#08",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.22.16#03",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.22.20#09",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.22.21#03",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.22.23#03",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.22.24#13",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.22.25#06",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.22.26#01",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.22.26#06",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.22.27#05",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.22.28#04",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.22.29#06",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.27.10#07",
+            "type": "Q(K)"
+          },
+          {
+            "ref": "Deu.28.27#05",
+            "type": "Q(K)"
+          },
+          {
+            "ref": "Deu.28.30#05",
+            "type": "Q(K)"
+          },
+          {
+            "ref": "Deu.29.23(29.22)#19",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.32.13#03",
+            "type": "Q(k)"
+          },
+          {
+            "ref": "Deu.33.2#15",
+            "type": "Q(K)"
+          },
+          {
+            "ref": "Deu.33.9#11",
+            "type": "Q(K)"
+          }
+        ]
+      }
+    },
+    "lxxAdditions": {
+      "def": "TAHOT の X 行（七十人訳に基づく補い。WLC／MACULA には無い語）",
+      "value": {
+        "total": 6,
+        "refs": [
+          "Deu.30.16#0001",
+          "Deu.30.16#0002",
+          "Deu.30.16#0003",
+          "Deu.30.16#0004",
+          "Deu.30.16#0005",
+          "Deu.30.16#0006"
+        ]
+      }
+    },
+    "tahotVariantColumns": {
+      "def": "TAHOT の「Meaning Variants」欄・「Spelling Variants」欄が空でない行の数",
+      "value": {
+        "meaningVariants": 12,
+        "spellingVariants": 105
+      }
+    },
+    "maculaKetivQere": {
+      "def": "MACULA lowfat にケティブ／ケレを示す属性があるか（<w> の属性名を全件で確認）",
+      "value": {
+        "attributeNames": [
+          "after",
+          "class",
+          "coredomain",
+          "english",
+          "frame",
+          "gender",
+          "gloss",
+          "greek",
+          "greekstrong",
+          "lang",
+          "lemma",
+          "lexdomain",
+          "mandarin",
+          "morph",
+          "number",
+          "participantref",
+          "person",
+          "pos",
+          "ref",
+          "role",
+          "sdbh",
+          "sensenumber",
+          "state",
+          "stem",
+          "stronglemma",
+          "strongnumberx",
+          "subjref",
+          "transliteration",
+          "type",
+          "unicode",
+          "xml:id"
+        ],
+        "hasKetivQereAttribute": false
+      }
+    },
+    "verseMapping": {
+      "def": "ヘブライ語の節番号 → 日本語訳（英語 KJV 系）の節番号。TVTMS の凝縮表（$Deu.… の塊）の English KJV 列と Hebrew 列から作成し、ずれる節だけを挙げる。日本語訳との照合は public/translations の JA1955（口語訳）・BUN（文語訳）の節の集合との一致",
+      "value": {
+        "tvtmsBlocks": [
+          {
+            "title": "$Deu.5:17-5:18",
+            "rows": [
+              "OneToOne | Deu.5:17 | Deu.5:17 | Deu.5:17 | Deu.5:18",
+              "OneToOne | Deu.5:18 | Deu.5:18 | Deu.5:18 | Deu.5:17"
+            ]
+          },
+          {
+            "title": "$Deu.12:32--13:18",
+            "rows": [
+              "OneToOne | Deu.12:32 | Deu.13:1 | Deu.12:32 | Deu.12:32",
+              "OneToOne | Deu.13:1-18 | Deu.13:2-19 | Deu.13:1-18 | Deu.13:1-18"
+            ]
+          },
+          {
+            "title": "$Deu.14:14-14:29",
+            "rows": [
+              "OneToOne | Deu.14:14 | Deu.14:14 | Deu.14:14 | Deu.14:14",
+              "MergedPrevVerse | Deu.14:15 | Deu.14:15 | Deu.14:15 | Absent [=Deu.14:14]",
+              "OneToOne | Deu.14:16-29 | Deu.14:16-29 | Deu.14:16-29 | Deu.14:15-28"
+            ]
+          },
+          {
+            "title": "$Deu.22:30--23:25",
+            "rows": [
+              "OneToOne | Deu.22:30 | Deu.23:1 | Deu.22:30 | Deu.22:30 | Deu.22:30",
+              "OneToOne | Deu.23:1-23 | Deu.23:2-24 | Deu.23:1-23 | Deu.23:1-23 | Deu.23:1-23",
+              "OneToOne | Deu.23:24 | Deu.23:25 | Deu.23:24 | Deu.23:24 | Deu.24:2",
+              "OneToOne | Deu.23:25 | Deu.23:26 | Deu.23:25 | Deu.23:25 | Deu.24:1",
+              "OneToOne | Deu.24:1-22 | Deu.24:1-22 | Deu.24:1-22 | Deu.24:1-22 | Deu.24:3-24"
+            ]
+          },
+          {
+            "title": "$Deu.29:1-29:29",
+            "rows": [
+              "OneToOne | Deu.29:1 | Deu.28:69 | Deu.29:1 | Deu.29:1",
+              "OneToOne | Deu.29:2-29 | Deu.29:1-28 | Deu.29:2-29 | Deu.29:2-29"
+            ]
+          }
+        ],
+        "shifted": {
+          "13:1": "12:32",
+          "13:2": "13:1",
+          "13:3": "13:2",
+          "13:4": "13:3",
+          "13:5": "13:4",
+          "13:6": "13:5",
+          "13:7": "13:6",
+          "13:8": "13:7",
+          "13:9": "13:8",
+          "13:10": "13:9",
+          "13:11": "13:10",
+          "13:12": "13:11",
+          "13:13": "13:12",
+          "13:14": "13:13",
+          "13:15": "13:14",
+          "13:16": "13:15",
+          "13:17": "13:16",
+          "13:18": "13:17",
+          "13:19": "13:18",
+          "23:1": "22:30",
+          "23:2": "23:1",
+          "23:3": "23:2",
+          "23:4": "23:3",
+          "23:5": "23:4",
+          "23:6": "23:5",
+          "23:7": "23:6",
+          "23:8": "23:7",
+          "23:9": "23:8",
+          "23:10": "23:9",
+          "23:11": "23:10",
+          "23:12": "23:11",
+          "23:13": "23:12",
+          "23:14": "23:13",
+          "23:15": "23:14",
+          "23:16": "23:15",
+          "23:17": "23:16",
+          "23:18": "23:17",
+          "23:19": "23:18",
+          "23:20": "23:19",
+          "23:21": "23:20",
+          "23:22": "23:21",
+          "23:23": "23:22",
+          "23:24": "23:23",
+          "23:25": "23:24",
+          "23:26": "23:25",
+          "28:69": "29:1",
+          "29:1": "29:2",
+          "29:2": "29:3",
+          "29:3": "29:4",
+          "29:4": "29:5",
+          "29:5": "29:6",
+          "29:6": "29:7",
+          "29:7": "29:8",
+          "29:8": "29:9",
+          "29:9": "29:10",
+          "29:10": "29:11",
+          "29:11": "29:12",
+          "29:12": "29:13",
+          "29:13": "29:14",
+          "29:14": "29:15",
+          "29:15": "29:16",
+          "29:16": "29:17",
+          "29:17": "29:18",
+          "29:18": "29:19",
+          "29:19": "29:20",
+          "29:20": "29:21",
+          "29:21": "29:22",
+          "29:22": "29:23",
+          "29:23": "29:24",
+          "29:24": "29:25",
+          "29:25": "29:26",
+          "29:26": "29:27",
+          "29:27": "29:28",
+          "29:28": "29:29"
+        },
+        "shiftedCount": 74,
+        "ranges": [
+          {
+            "hebrew": "13:1",
+            "ja": "12:32"
+          },
+          {
+            "hebrew": "13:2-19",
+            "ja": "13:1-18"
+          },
+          {
+            "hebrew": "23:1",
+            "ja": "22:30"
+          },
+          {
+            "hebrew": "23:2-26",
+            "ja": "23:1-25"
+          },
+          {
+            "hebrew": "28:69",
+            "ja": "29:1"
+          },
+          {
+            "hebrew": "29:1-28",
+            "ja": "29:2-29"
+          }
+        ],
+        "greekOnly": "5:17-18（十戒の殺人・姦淫の順）と 14:14-29（14:15 の有無）は Greek 列だけが違う。英語・ヘブライ語・日本語訳は同じ番号",
+        "checkJA1955": {
+          "jaVerses": 959,
+          "mappedVerses": 959,
+          "onlyInJa": [],
+          "onlyInMapped": []
+        },
+        "checkBUN": {
+          "jaVerses": 959,
+          "mappedVerses": 959,
+          "onlyInJa": [],
+          "onlyInMapped": []
+        }
+      }
+    },
+    "verseMappingVsTahot": {
+      "def": "TAHOT の参照「英語の節(ヘブライ語の節)」と上の対応表の照合（TAHOT に出る全節）",
+      "value": {
+        "tahotVerses": 959,
+        "mismatches": []
+      }
+    }
+  }
+}
