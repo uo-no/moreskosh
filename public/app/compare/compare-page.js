@@ -3807,8 +3807,13 @@
     const RE = A && A.redEdition;
     if (!RE || !RE.BOOKS[book] || !A.user()) return null;
     if (!(await RE.has())) return null;
-    try { return { data: await RE.chapter(book, ch), sel: null }; } catch (_) { return { error: true, sel: null }; }
+    try { return { data: await RE.chapter(book, ch), sel: null }; } catch (e) { return { error: (e && e.code) || 'red_fetch_failed', sel: null }; }
   }
+  /* #696：読めなかったとき、どの段で止まったかを添える（ここに来るのは判定が true の本人だけ。ほかのアカウントには何も出さない） */
+  const HEB_FAIL_JA = {
+    red_fetch_failed: 'データを取得できませんでした',
+    red_bad_data: 'データの形を読めませんでした',
+  };
   function otLaneTabsHtml(unit) {
     const tab = (id, label) => `<button type="button" role="tab" class="cmp-rtab${id === unit ? ' on' : ''}" data-otlane="${id}" aria-selected="${id === unit}">${esc(label)}</button>`;
     return `<div class="cmp-rtabs" role="tablist" aria-label="旧約の本文">${tab('heb', 'ヘブライ語')}${tab('mine', '自分の訳文')}</div>`;
@@ -3822,7 +3827,8 @@
   function renderHeb(body) {
     const RR = window.RedReader;
     if (!RR || !S.heb || S.heb.error || !S.heb.data) {
-      body.innerHTML = failHtml('ヘブライ語本文を読み込めませんでした。時間をおいて開き直してください。');
+      const why = S.heb && HEB_FAIL_JA[S.heb.error];
+      body.innerHTML = failHtml(`ヘブライ語本文を読み込めませんでした${why ? `（${why}）` : ''}。時間をおいて開き直してください。`);
       return;
     }
     const d = S.heb.data;

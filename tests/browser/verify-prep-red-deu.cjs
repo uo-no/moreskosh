@@ -4,7 +4,8 @@
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
  * Supabase は Playwright で横取りする（実プロジェクトには接続しない）：
- *   - 判定 POST /rest/v1/rpc/has_red_edition_access：本人＝true、ほかのアカウント＝false。
+ *   - 判定（#696 から）：まず GET /rest/v1/red_edition_access（RLS で自分の行だけ）。本人＝自分の行1件、ほかのアカウント＝0件。
+ *     表を読めなかったときだけ POST /rest/v1/rpc/has_red_edition_access：本人＝true、ほかのアカウント＝false。
  *   - データ GET /storage/v1/object/red-edition/DEU/<章>.json：本人には hebrew/dist/DEU/<章>.json を返し、ほかは 400（本番の RLS で拒まれた形）。
  *     本番で拒まれること自体は DB 検証（supabase/tests/red_edition_test.sql）が確かめる。ここでは「画面が取りに行かない・入口が出ない」を確かめる。
  *
@@ -15,6 +16,8 @@
  *   D. 語の詳細：本文の形・lemma・Strong 番号（H…）・形態・語幹（動詞）・形態素の内訳・「未割り当て」。英語グロスは出ない。
  *   E. 読めなかったとき：ヘブライ語のタブに失敗の文、自分の訳文のタブは使える。
  *   F. スマホ幅：同じタブと本文、詳細が画面内に出る。下部ナビは増えない。
+ *   G. #696 の再発防止：本番で起きた「表はあるのに関数が API から見えない（PGRST202）」状態でも、本人には本文が出る。
+ *      表を読めないときは関数で判定する。どちらでも判定できないときは何も出さない（印の有無が分からないため）。
  *
  * 実行：node tests/browser/verify-prep-red-deu.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -34,6 +37,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
 const PC = { width: 1400, height: 900 };
 const PHONE = { width: 390, height: 844 };
 const RPC = /\/rest\/v1\/rpc\/has_red_edition_access$/;
+const TBL = /\/rest\/v1\/red_edition_access(\?|$)/;
 const OBJ = /\/storage\/v1\/object\/red-edition\/(.+)$/;
 const dist = (ch) => JSON.parse(fs.readFileSync(path.join(DIST, `${ch}.json`), 'utf8'));
 /* 素材側（#684 の変換データ）の英語グロス。画面に出ていないことの照合にだけ使う */
@@ -45,20 +49,30 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
   const base = `http://127.0.0.1:${srv.address().port}`;
   const browser = await chromium.launch();
 
-  /* who：'owner'（本人）｜'other'（ほかのアカウント）｜'undeployed'（判定の関数が無い）｜'signedout'。storage：'ok'｜'fail' */
+  /* who：'owner'（本人）｜'other'（ほかのアカウント）｜'undeployed'（表も判定の関数も無い）｜'signedout'。storage：'ok'｜'fail'
+     judge（#696。本人・ほかのアカウントでの判定の経路の状態）：'ok'（表を読める。既定）｜'rpcHidden'（表は読めるが関数が API から見えない＝本番 2026-12-16 の状態）
+       ｜'tableFail'（表を読めず、関数は答える）｜'bothFail'（表も関数も答えない） */
   async function open(url, who, opts) {
     const o = opts || {};
     const ctx = await browser.newContext({ viewport: o.viewport || PC });
-    const log = { rpc: 0, obj: [] };
+    const log = { rpc: 0, tbl: 0, obj: [] };
+    const judge = o.judge || 'ok';
     if (who !== 'signedout') await signInContext(ctx);
     else await ctx.route(SB + '/**', (route) => route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
     await ctx.route(SB + '/**', (route) => {
       const req = route.request();
       const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
       if (req.method() === 'OPTIONS') return route.fallback();
+      if (TBL.test(req.url()) && req.method() === 'GET') {
+        log.tbl++;
+        if (who === 'undeployed' || judge === 'tableFail' || judge === 'bothFail') return route.fulfill({ status: 404, contentType: 'application/json', headers: cors, body: JSON.stringify({ code: 'PGRST205', message: "Could not find the table 'public.red_edition_access' in the schema cache" }) });
+        const auth = req.headers().authorization || '';
+        const mine = who === 'owner' && /^Bearer test-access-token$/.test(auth);
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: mine ? JSON.stringify([{ user_id: 'owner' }]) : '[]' });
+      }
       if (RPC.test(req.url())) {
         log.rpc++;
-        if (who === 'undeployed') return route.fulfill({ status: 404, contentType: 'application/json', headers: cors, body: JSON.stringify({ code: 'PGRST202', message: 'not found' }) });
+        if (who === 'undeployed' || judge === 'rpcHidden' || judge === 'bothFail') return route.fulfill({ status: 404, contentType: 'application/json', headers: cors, body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.has_red_edition_access without parameters in the schema cache' }) });
         return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: who === 'owner' ? 'true' : 'false' });
       }
       const m = OBJ.exec(req.url().split('?')[0]);
@@ -127,7 +141,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const { ctx, page, log } = await open('/prep/deu/6', 'owner');
     const t = await tabs(page);
     check('A1 本人：旧約の面にタブ［ヘブライ語｜自分の訳文］が出て、ヘブライ語が選ばれている', t.length === 2 && t[0].id === 'heb' && t[0].on && t[1].id === 'mine' && !t[1].on, JSON.stringify(t));
-    check('A1 本人：判定を1回呼び、日本語訳の章のデータ（DEU/6.json）だけを取りに行く', log.rpc === 1 && JSON.stringify(log.obj) === '["DEU/6.json"]', JSON.stringify(log));
+    check('A1 本人：判定（印の表）を1回読み、日本語訳の章のデータ（DEU/6.json）だけを取りに行く', log.tbl === 1 && log.rpc === 0 && JSON.stringify(log.obj) === '["DEU/6.json"]', JSON.stringify(log));
     check('A1 本人：ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
     await shot(page, 'pc-deu-6');
     await ctx.close();
@@ -137,7 +151,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const t = await tabs(page);
     const head = await page.$eval('.cmp-pane .cmp-pane-h', (h) => h.textContent);
     const heb = await page.$$('.red-text, .red-w');
-    check(`A2 ${who === 'other' ? 'ほかのアカウント' : '判定の関数が無い（未実行）'}：タブも本文も出ず、従来の「自分の訳文」だけの面`, t.length === 0 && heb.length === 0 && /自分の訳文/.test(head) && /このレーンだけ/.test(head), head);
+    check(`A2 ${who === 'other' ? 'ほかのアカウント' : '表も判定の関数も無い（未実行）'}：タブも本文も出ず、従来の「自分の訳文」だけの面`, t.length === 0 && heb.length === 0 && /自分の訳文/.test(head) && /このレーンだけ/.test(head), head);
     check(`A2 ${who === 'other' ? 'ほかのアカウント' : '判定の関数が無い'}：データを取りに行かない`, log.obj.length === 0, JSON.stringify(log));
     if (who === 'other') await shot(page, 'pc-deu-6-other-account');
     await ctx.close();
@@ -145,7 +159,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
   {
     const { ctx, page, log } = await open('/prep/deu/6', 'signedout');
     const gate = await page.$eval('main', (m) => m.textContent);
-    check('A3 未ログイン：ログインの案内だけで、判定もデータの取得も無い', /ログインが必要です/.test(gate) && log.rpc === 0 && log.obj.length === 0 && !(await page.$('.red-w')), JSON.stringify(log));
+    check('A3 未ログイン：ログインの案内だけで、判定もデータの取得も無い', /ログインが必要です/.test(gate) && log.rpc === 0 && log.tbl === 0 && log.obj.length === 0 && !(await page.$('.red-w')), JSON.stringify(log));
     await ctx.close();
   }
   {
@@ -154,7 +168,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('A4 本人でも、新約の箇所は従来どおり（タブ・ヘブライ語は出ない）', t.length === 0 && !(await page.$('.red-text')));
     await ctx.close();
     const g = await open('/prep/gen/1', 'owner');
-    check('A4 本人でも、申命記以外の旧約は従来どおり（判定もデータの取得もしない）', (await tabs(g.page)).length === 0 && g.log.rpc === 0 && g.log.obj.length === 0, JSON.stringify(g.log));
+    check('A4 本人でも、申命記以外の旧約は従来どおり（判定もデータの取得もしない）', (await tabs(g.page)).length === 0 && g.log.rpc === 0 && g.log.tbl === 0 && g.log.obj.length === 0, JSON.stringify(g.log));
     await g.ctx.close();
   }
   {
@@ -280,6 +294,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const { ctx, page } = await open('/prep/deu/6', 'owner', { storage: 'fail' });
     const body = await page.$eval('.cmp-pane .cmp-body', (b) => b.textContent);
     check('E 取得に失敗：ヘブライ語のタブに失敗の文が出る（成功したことにしない）', /ヘブライ語本文を読み込めませんでした/.test(body) && !(await page.$('.red-w')), body.slice(0, 50));
+    check('E 取得に失敗：どの段で止まったか（データを取得できなかった）が文に添えられる', /（データを取得できませんでした）/.test(body), body.slice(0, 60));
     await page.click('[data-otlane="mine"]');
     await settle(page);
     const mb = await page.$eval('.cmp-pane .cmp-body', (b) => b.textContent);
@@ -302,6 +317,48 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('F スマホ幅：語を押すと詳細が画面内に出る（形態素の内訳・未割り当て）', d.inView && d.rows.length === 2 && d.dl['語義'] === '未割り当て', JSON.stringify({ inView: d.inView }));
     await shot(page, 'phone-deu-6-4-detail');
     check('F スマホ幅：ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
+    await ctx.close();
+  }
+
+  /* ───── G. #696 の再発防止：判定の経路 ───── */
+  {
+    /* 本番 2026-12-16 の状態：表 red_edition_access に本人の行はあるが、関数 has_red_edition_access が API から見えない（PGRST202） */
+    const { ctx, page, log } = await open('/prep/deu/6', 'owner', { judge: 'rpcHidden' });
+    const t = await tabs(page);
+    const got = await shown(page);
+    check('G1 関数が API から見えない（本番の状態）でも、本人にはタブと申命記 6 章の本文（語チップ）が出る', t.length === 2 && t[0].on && sameText(page, got, expected(6, 1, Infinity)) && JSON.stringify(log.obj) === '["DEU/6.json"]', `節 ${got.length}、${JSON.stringify(log)}`);
+    const d = await detailOf(page, got[3].chips[0].id);
+    check('G1 語を押すと語形情報と「未割り当て」が出る', d.dl['Strong 番号'] === 'H8085' && d.dl['語義'] === '未割り当て' && d.rows.length >= 1, JSON.stringify(d.dl));
+    check('G1 ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
+    await shot(page, 'pc-deu-6-rpc-hidden');
+    await ctx.close();
+  }
+  {
+    const { ctx, page, log } = await open('/prep/deu/6', 'other', { judge: 'rpcHidden' });
+    check('G2 同じ状態で、ほかのアカウント（表に自分の行が無い）にはタブも本文も出ず、データも取りに行かない', (await tabs(page)).length === 0 && !(await page.$('.red-w')) && log.obj.length === 0, JSON.stringify(log));
+    await ctx.close();
+  }
+  {
+    const { ctx, page, log } = await open('/prep/deu/6', 'owner', { judge: 'tableFail' });
+    check('G3 表を読めないときは関数で判定し、本人には本文が出る', (await tabs(page)).length === 2 && !!(await page.$('.red-w')) && log.tbl === 1 && log.rpc === 1, JSON.stringify(log));
+    await ctx.close();
+  }
+  {
+    const { ctx, page, log } = await open('/prep/deu/6', 'other', { judge: 'tableFail' });
+    check('G3 表を読めず関数が false のアカウントには何も出ない', (await tabs(page)).length === 0 && !(await page.$('.red-w')) && log.obj.length === 0, JSON.stringify(log));
+    await ctx.close();
+  }
+  {
+    const { ctx, page, log } = await open('/prep/deu/6', 'owner', { judge: 'bothFail' });
+    const head = await page.$eval('.cmp-pane .cmp-pane-h', (h) => h.textContent);
+    check('G4 表も関数も答えないとき（印の有無が分からない）は、入口もデータの取得も無く、従来の自分の訳文の面のまま', (await tabs(page)).length === 0 && log.obj.length === 0 && /自分の訳文/.test(head), JSON.stringify(log));
+    await ctx.close();
+  }
+  /* 新約は本人でも判定を呼ばない（判定の経路を変えても、新約の面に問い合わせが増えない） */
+  {
+    const { ctx, page, log } = await open('/prep/luk/1-1-2', 'owner');
+    const nt = await page.$$('.cmp-pane');
+    check('G5 新約（ルカ 1:1–2）：本人でも判定・データ取得は無く、面は従来どおり', log.tbl === 0 && log.rpc === 0 && log.obj.length === 0 && nt.length >= 1 && (await tabs(page)).length === 0, JSON.stringify(log));
     await ctx.close();
   }
 
