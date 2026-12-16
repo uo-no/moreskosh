@@ -103,7 +103,7 @@ const firstDiff = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); 
       const sec = document.querySelector('section.fg-not');
       if (!sec) return null;
       const cta = document.querySelector('section.fg-cta');
-      const price = document.querySelector('section.fg-price');
+      const price = document.querySelector('section.fg-guide'); /* #694：料金欄は「現在のご案内」に替わった */
       const foot = document.querySelector('footer.fg-foot');
       const after = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
       return {
@@ -119,7 +119,7 @@ const firstDiff = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); 
     if (lp) {
       check(`C 短い版が凍結文と一字一句一致（${SHORT.length} ブロック、末尾は「全文を読む」）`, JSON.stringify(lp.blocks) === JSON.stringify(SHORT), firstDiff(lp.blocks, SHORT));
       check('C 「全文を読む」は /about へのリンク', lp.link === '全文を読む');
-      check('C 置き場所：料金・最終 CTA の後、フッターの前', lp.order);
+      check('C 置き場所：現在のご案内・最終 CTA の後、フッターの前', lp.order);
       check('C 最終 CTA（/prep/start）・フッター（/privacy・/terms・/tokushoho）は従来どおり', lp.ctaHref === '/prep/start' && ['/privacy', '/terms', '/tokushoho'].every((h) => lp.foot.includes(h)), `${lp.ctaHref} ${lp.foot.join(' ')}`);
       check('C 画像・装飾の追加なし', lp.imgs === 0);
       if (shots) await pp.locator('section.fg-not').screenshot({ path: path.join(shots, 'prep-not-desktop.png') });
