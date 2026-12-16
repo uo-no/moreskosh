@@ -290,6 +290,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [pdf-phase1.md](pdf-phase1.md)
 - [role-diagram-adapter.md](role-diagram-adapter.md)（文の関係図：変換側の機能情報の復元と計測、#669。`scripts/check-role-diagram.cjs` の使い方と変更前後の数値）
 - [role-diagram-rk.md](role-diagram-rk.md)（文の関係図：Reed-Kellogg の見せ方、#670。原語の併記・冠詞と前置詞の置き方・線の形・凡例・FishGate の連動と、NT 全体の幾何チェックの前後の数値）
+- [role-diagram-luk-3-23.md](role-diagram-luk-3-23.md)（文の関係図：LUK 3:23 の「配置が終わらない」の切り分け、#710。原因は計測スクリプトの SR の受け渡し。面ごとの描画時間の実測）
 - [pdf-credit.md](pdf-credit.md)（/pdf の有料化の基盤：クレジット台帳・Stripe 都度払い・残高API、#634。管理画面での設定・返金と年2回の残高確認の手順を含む）
 - [ops-events.md](ops-events.md)（異常の記録と通知：課金まわりの Worker の失敗を ops_events に記録し、本番では Resend で通知。1時間に1通の抑制、#672。本人の設定と運用の SQL を含む）
 - [phase-N-ux-audit-freeze.md](phase-N-ux-audit-freeze.md)
