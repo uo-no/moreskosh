@@ -20,7 +20,7 @@
  */
 'use strict';
 
-const SHELL_VERSION = 5;
+const SHELL_VERSION = 6;   /* 6：#685 で compare-links.js を加えた */
 const DATA_VERSION = 1;
 const SHELL_PREFIX = 'prep-shell-v';
 const DATA_PREFIX = 'prep-data-v';
@@ -82,6 +82,7 @@ const SHELL = [
   '/assets/js/account-badge.js',
   '/app/account/account-export.js',
   '/app/compare/compare-data.js',
+  '/app/compare/compare-links.js',
   '/app/prep/prep-nav.js',
   '/app/compare/compare-page.js',
   '/app/compare/compare-offline.js',

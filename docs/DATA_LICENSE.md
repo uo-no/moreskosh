@@ -218,7 +218,33 @@ CC BY-SA 4.0（クリエイティブ・コモンズ 表示-継承 4.0 国際）�
 
 ### ■ 生成物・表示
 - 生成物：`public/assets/data/related-passages.json`（直接編集しない）。
-- 表示：リーダーの「関連する箇所」に出典行を表示（`public/app/ui/related-passages.js`）。アプリ情報ページの出典表にも記載。
+- 表示：リーダーの「並行箇所」（#685 で「関連する箇所」から改称）に出典行を表示（`public/app/ui/related-passages.js`）。アプリ情報ページの出典表にも記載。
+
+### ■ FishGate の並行箇所（#685）
+- 加工内容：グループをそのまま書ごとに持ち直し、旧約の節番号をヘブライ語本文（MT）の番号から口語訳1955 の番号へ合わせた（`scripts/lib/versification-mt-en.cjs`）。語の対応の数字（0〜5）は UBS のまま持ち、数字の長さが本プロジェクトのトークン数と一致する新約の箇所に印を付けた（`scripts/build-fishgate-parallels.cjs`）。
+- 生成物：`public/assets/data/parallels/<書>.json`・`_index.json`・`_report.json`（直接編集しない。`_notice` に CC BY-SA 4.0 と変更内容を明記）。
+- 表示：FishGate の本文の下の注釈「並行箇所」に出典行（CC BY-SA 4.0）。
+- 書き出し：記録した並行箇所は、書き出し（.txt／.docx）で他の部分と別の節に分け、その節だけに CC BY-SA 4.0 の注記を付ける（`public/app/account/account-export.js`）。BY-SA が他の部分（利用者のメモ・相互参照）に及ばないようにするため。
+
+---
+
+## 7-3b. 相互参照データ（OpenBible.info Cross References、#685）
+
+### ■ 出典
+OpenBible.info の Cross References（https://www.openbible.info/labs/cross-references/）。入手元：https://a.openbible.info/data/cross-references.zip（`cross_references.txt`。取得時のヘッダ：`#www.openbible.info CC-BY 2026-12-14`）。土台はパブリックドメインの Treasury of Scripture Knowledge で、利用者の投票による重みが付いている。
+
+### ■ ライセンス
+CC BY 4.0（クリエイティブ・コモンズ 表示 4.0 国際）。ライセンス原文：https://creativecommons.org/licenses/by/4.0/
+
+### ■ 加工内容
+- 起点の節の書ごとに分け、節ごとに投票の多い順（同数は聖書の順）に並べた（`scripts/build-openbible-xrefs.cjs`）。
+- 節番号は英語訳（KJV 系）の番号から本プロジェクトの番号へ合わせた（新約は `bible_data/nt`、旧約は口語訳1955。既知のずれ 2CO 13:13–14 → 13:12–13 を吸収）。本プロジェクトに無い節を含むリンクと、投票数が負のリンクは落とし、件数を `_report.json` に出した。
+- 派生物には CC BY 4.0 と変更内容を `_notice` に明記。
+
+### ■ 生成物・表示
+- 生成物：`public/assets/data/xrefs/<書>.json`・`_index.json`・`_report.json`（直接編集しない）。
+- 表示：FishGate の右の面の「相互参照」（スマホ幅・旧約の箇所では本文の面の中の節）に出典行。読書モード（リーダー）には出さない。
+- 書き出し：記録した相互参照は、書き出しで出典（CC BY 4.0）を付けた節にまとめる。
 
 ---
 

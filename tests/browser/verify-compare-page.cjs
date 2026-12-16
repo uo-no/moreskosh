@@ -83,7 +83,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   /* #615：PC の面はジャンルで組み立てない。本文ジャンルの単位は面の読み方（segmented）で、辞書・分布・集めたものは右のインスペクタの
      タブ［語｜分布｜集めたもの］（分布はチップ）で選ぶ（idx は本文ジャンルの面の番号。インスペクタの単位では無視）。
      モバイルの辞書・分布・集めたものの面も、見出しは同じタブとチップ */
-  const INSP_TAB = { dict: 'dict', author: 'dist', cooc: 'dist', syntax: 'dist', domains: 'dist', collected: 'collected' };
+  const INSP_TAB = { dict: 'dict', author: 'dist', cooc: 'dist', syntax: 'dist', domains: 'dist', collected: 'collected', xref: 'xref' };
   async function setUnit(page, idx, unit) {
     if (INSP_TAB[unit]) {
       const P = (await page.$('.cmp-pane[data-insp="1"]')) ? '.cmp-pane[data-insp="1"]' : `.cmp-pane[data-idx="${idx}"]`;
@@ -302,7 +302,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     /* 非表示の単位のデータは取得しない：旧構成の「訳のみ（BUN）」の1面＝本文（材料は文語訳だけ）で開く */
     const only = cfgOf({ layout: '1', panes: ['tr:BUN'], trs: ['JA1955', 'WEB'] });   /* #615：インスペクタ版の1面（本文だけ）として保存済み */
     const r2 = await open(PC, '/prep/rom/1-1-7', { storage: { compare_config_v1: only } });
-    const got = r2.page.reqs.filter((u) => /\/(translations|assets\/data\/(igsd|proper-nouns|sr))\//.test(u));
+    /* #685：本文の下の「並行箇所」の注釈は、並行する他の書の冒頭（口語訳）を取りに行く。これは見えている注釈のためなので除き、開いている書（ROM）の分だけを数える */
+    const got = r2.page.reqs.filter((u) => /\/(translations|assets\/data\/(igsd|proper-nouns|sr))\//.test(u) && !/\/translations\/JA1955\/(?!ROM\/)/.test(u));
     const c2 = await r2.page.evaluate(() => ({ u: window.__compare.visibleUnits(), mats: window.__compare.config.mats, gk: document.querySelectorAll('.cmp-gk').length, tag: document.querySelectorAll('.cmp-tr-tag').length }));
     check('6 非表示の単位は取得しない（旧「訳のみ BUN」→ 本文・材料は文語訳だけ：辞書・他の訳・構文を取得しない）', got.length === 1 && /translations\/BUN\/ROM\/1\.json$/.test(got[0]) && JSON.stringify(c2.u) === '["text"]' && c2.mats.join() === 'tr:BUN' && c2.gk === 0 && c2.tag === 0, got.join(' ') + JSON.stringify(c2));
     await r2.ctx.close();
@@ -523,9 +524,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const lv = await l.page.$$eval('.cmp-pane[data-unit="text"] .cmp-na28-note .cmp-na28-v', (xs) => xs.map((x) => x.textContent));
     check('#545 節範囲の項目（LUK 22:19–20）が 22:20 の範囲にも出る', lv.join() === '22:19–20', lv.join());
     await l.ctx.close();
-    /* #666：どちらのタブでも本文の下に「本文の違い（N件）」。違いのある節だけを節番号つきで出し、折りたためる（既定は開く。タブを替えても閉じたまま） */
+    /* #666：どちらのタブでも本文の下に「本文の違い（N件）」（#685：その後ろに続くのは並行箇所・相互参照の注釈だけ）。違いのある節だけを節番号つきで出し、折りたためる（既定は開く。タブを替えても閉じたまま） */
     const h = await open(PC, '/prep/mat/6-25-27');
-    const t1 = await h.page.evaluate(() => { const d = document.querySelector('.cmp-pane[data-unit="text"] .cmp-na28-note details'); return d ? { s: d.querySelector('summary').textContent, open: d.open, items: [...d.querySelectorAll('.cmp-na28-v')].map((x) => x.textContent).join(), last: d.closest('.cmp-body').lastElementChild === d.parentElement } : null; });
+    const t1 = await h.page.evaluate(() => { const d = document.querySelector('.cmp-pane[data-unit="text"] .cmp-na28-note details'); return d ? { s: d.querySelector('summary').textContent, open: d.open, items: [...d.querySelectorAll('.cmp-na28-v')].map((x) => x.textContent).join(), last: [...d.closest('.cmp-body').children].slice([...d.closest('.cmp-body').children].indexOf(d.parentElement) + 1).every((x) => x.matches('.cmp-face-note')) } : null; });
     const exp = J.items.filter((i) => /^MAT 6:2[5-7]$/.test(i.ref)).length;
     await h.page.click('.cmp-pane[data-unit="text"] .cmp-na28-s'); await h.page.waitForTimeout(150);
     await setUnit(h.page, 0, 'read'); await settle(h.page);
@@ -1586,12 +1587,13 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   /* ───── #603：ジャンル2段の面の見出し・本文の統合（材料）・旧設定の移行 ───── */
   {
     /* 1. PC・モバイルとも、ジャンル → 単位の2段で全単位に辿り着ける（本文の統合で消えた単位は無い） */
-    const WANT = { text: ['read', 'text'], dict: ['dict'], dist: ['author', 'cooc', 'syntax', 'domains'], collected: ['collected'] };
+    const WANT = { text: ['read', 'text'], dict: ['dict'], dist: ['author', 'cooc', 'syntax', 'domains'], collected: ['collected'], xref: ['xref'] };
     for (const [vp, name, roleOk] of [[PC, 'PC', true], [SP, 'モバイル', false]]) {
       const { ctx, page } = await open(vp, '/prep/rom/1-1-7');
       const gs = await page.evaluate(() => window.__compare.genres());
       const reached = [];
       for (const g of gs) for (const u of g.units) {
+        if (u === 'xref' && name === 'モバイル') continue;   /* #685：スマホ幅の相互参照はタブではなく本文の面の中の節（verify-prep-links K9） */
         await setUnit(page, 0, u);
         /* #615：本文ジャンルは左の面の読み方（segmented）、辞書・分布・集めたものはインスペクタ（モバイルはその面）のタブ＋分布のチップ。ジャンルのセレクトは無い */
         const h = await page.evaluate((uu) => {
@@ -1603,9 +1605,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         const ok = h.u === u && h.genre === 0 && (g.id === 'text' ? h.seg : g.id === 'dist' ? h.tab === 'dist' && h.chip === u : g.id === 'collected' && name === 'モバイル' ? !h.tab && h.nav === 'collected' : h.tab === g.id && !h.chip);   /* #661（PC）：集めたものも右の面のタブで開く */
         if (ok) reached.push(u);
       }
-      const want = Object.values(WANT).flat().filter((u) => roleOk || u !== 'role');
+      const want = Object.values(WANT).flat().filter((u) => (roleOk || u !== 'role') && (name === 'PC' || u !== 'xref'));
       const gl = gs.map((g) => `${g.id}:${g.label}`).join(',');
-      check(`#603 ${name}：本文の読み方・インスペクタのタブ［集めたもの｜語義｜分布］＋分布のチップで全単位に辿り着ける（#615・#661）`, gl === 'text:本文,dict:辞書,dist:分布,collected:記録' && JSON.stringify(reached) === JSON.stringify(want) && gs.every((g) => JSON.stringify(g.units) === JSON.stringify(WANT[g.id].filter((u) => roleOk || u !== 'role'))), `${gl} 到達=${reached.join(',')}`);
+      check(`#603 ${name}：本文の読み方・インスペクタのタブ［集めたもの｜語義｜分布］＋分布のチップで全単位に辿り着ける（#615・#661）`, gl === 'text:本文,dict:辞書,dist:分布,collected:記録,xref:相互参照' && JSON.stringify(reached) === JSON.stringify(want) && gs.every((g) => JSON.stringify(g.units) === JSON.stringify(WANT[g.id].filter((u) => roleOk || u !== 'role'))), `${gl} 到達=${reached.join(',')}`);
       const gone = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane-h select:not(.cmp-read-sel) option')].map((o) => o.value).filter((v) => v === 'greek' || v === 'mine' || v === 'wo' || v.startsWith('tr:')));
       check(`#603 ${name}：面の選択肢に旧単位（ギリシャ語のみ・訳のみ・自分の訳文・語順で読む）が無い（#666：「○○を読む」のプルダウンの選択肢は除く）`, !gone.length && !page.errors.length, gone.join(',') + page.errors.join('|'));
       await ctx.close();

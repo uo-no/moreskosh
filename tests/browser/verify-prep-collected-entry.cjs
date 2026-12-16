@@ -130,7 +130,7 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     await page.waitForFunction(() => document.querySelector('#cmp-bar .cmp-coll-n'), null, { timeout: 10000 }).catch(() => {});
     const t0 = await tabsOf(page);
     const nums = await page.evaluate(() => ({ chip: Number((document.querySelector('#cmp-bar .cmp-coll-n') || {}).textContent || 0), tab: Number((document.querySelector('.cmp-itab[data-itab="collected"] .cmp-itab-n') || {}).textContent || 0) }));
-    check('T1 初期表示：右の面のタブは［集めたもの｜語義｜分布］（語義が押下状態）', t0 === 'collected|dict*|dist', t0);
+    check('T1 初期表示：右の面のタブは［記録｜語義｜分布｜相互参照］（#685）（語義が押下状態）', t0 === 'collected|dict*|dist|xref', t0);
     check('T2 件数は箇所バーと「集めたもの」タブで同じ（3件）', nums.chip === 3 && nums.tab === 3, JSON.stringify(nums));
 
     /* 集めたもの → 本文の語を押す（語義へ移る）→ タブは残り、1操作で集めたものへ */
@@ -138,14 +138,14 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     const tok = await tokOf(page, 2);
     await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${tok.tid}"]`); await settle(page);
     const t1 = await tabsOf(page);
-    check('T1 語を押すと語義タブへ移るが、「集めたもの」タブは残る', t1 === 'collected|dict*|dist' && (await state(page)).units === 'text,dict', t1);
+    check('T1 語を押すと語義タブへ移るが、「集めたもの」タブは残る', t1 === 'collected|dict*|dist|xref' && (await state(page)).units === 'text,dict', t1);
     await shot(page, 'pc-word-selected-tabs');
     await page.click(`${INSP} .cmp-itab[data-itab="collected"]`); await settle(page);
     const s1 = await state(page);
-    check('T1 語を選んだ状態から「集めたもの」タブ1回で集めたものに戻れる（語の選択は保たれる）', s1.units === 'text,collected' && (await tabsOf(page)) === 'collected*|dict|dist' && await page.evaluate((v) => window.__compare.state.selVid === v, tok.vid), JSON.stringify(s1));
+    check('T1 語を選んだ状態から「集めたもの」タブ1回で集めたものに戻れる（語の選択は保たれる）', s1.units === 'text,collected' && (await tabsOf(page)) === 'collected*|dict|dist|xref' && await page.evaluate((v) => window.__compare.state.selVid === v, tok.vid), JSON.stringify(s1));
     /* 分布タブでも残る */
     await page.click(`${INSP} .cmp-itab[data-itab="dist"]`); await settle(page);
-    check('T1 分布タブでも「集めたもの」タブは残る', (await tabsOf(page)) === 'collected|dict|dist*');
+    check('T1 分布タブでも「集めたもの」タブは残る', (await tabsOf(page)) === 'collected|dict|dist*|xref');
 
     /* T2：箇所バーのショートカットはタブと同じ状態に着く */
     await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);

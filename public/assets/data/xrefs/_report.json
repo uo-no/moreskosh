@@ -1,0 +1,204 @@
+{
+ "source": "OpenBible.info cross_references.txt",
+ "header": "From Verse\tTo Verse\tVotes\t#www.openbible.info CC-BY 2026-12-14",
+ "linksInFile": 344799,
+ "linksKept": 343041,
+ "droppedNegativeVotes": 1171,
+ "keptZeroVotes": 2141,
+ "droppedFromVerseMissing": 249,
+ "droppedToVerseMissing": 319,
+ "droppedCrossBookRange": 18,
+ "droppedOther": 0,
+ "droppedDuplicate": 1,
+ "kjvFixApplied": 78,
+ "missingSamples": {
+  "ROM 16:25": 94,
+  "ROM 16:26": 67,
+  "PSA 63:5": 57,
+  "PSA 106:21": 45,
+  "PSA 65:2": 39,
+  "ISA 4:3": 39,
+  "ROM 16:27": 36,
+  "PSA 105:5": 32,
+  "NUM 15:4": 26,
+  "PSA 89:50": 25,
+  "PSA 58:4": 23,
+  "1CH 16:12": 20,
+  "PSA 49:8": 17,
+  "PSA 76:8": 17,
+  "PRO 26:18": 10,
+  "ACT 19:41": 10,
+  "PSA 132:3": 7,
+  "PSA 132:4": 4
+ },
+ "perVerse": {
+  "versesWithLinks": 29319,
+  "mean": 11.7,
+  "p10": 3,
+  "p25": 5,
+  "median": 10,
+  "p75": 16,
+  "p90": 23,
+  "max": 97,
+  "shareAtMost5": 25.5,
+  "shareAtMost10": 54.1,
+  "shareAtMost15": 74.7,
+  "shareAtMost20": 86.4
+ },
+ "voteDecay": [
+  {
+   "rank": 1,
+   "meanRatioToTop": 1,
+   "verses": 29300
+  },
+  {
+   "rank": 2,
+   "meanRatioToTop": 0.796,
+   "verses": 28296
+  },
+  {
+   "rank": 3,
+   "meanRatioToTop": 0.676,
+   "verses": 26914
+  },
+  {
+   "rank": 4,
+   "meanRatioToTop": 0.596,
+   "verses": 25325
+  },
+  {
+   "rank": 5,
+   "meanRatioToTop": 0.538,
+   "verses": 23605
+  },
+  {
+   "rank": 6,
+   "meanRatioToTop": 0.491,
+   "verses": 21847
+  },
+  {
+   "rank": 7,
+   "meanRatioToTop": 0.455,
+   "verses": 20098
+  },
+  {
+   "rank": 8,
+   "meanRatioToTop": 0.427,
+   "verses": 18351
+  },
+  {
+   "rank": 9,
+   "meanRatioToTop": 0.403,
+   "verses": 16724
+  },
+  {
+   "rank": 10,
+   "meanRatioToTop": 0.381,
+   "verses": 15006
+  },
+  {
+   "rank": 11,
+   "meanRatioToTop": 0.362,
+   "verses": 13468
+  },
+  {
+   "rank": 12,
+   "meanRatioToTop": 0.345,
+   "verses": 12023
+  },
+  {
+   "rank": 13,
+   "meanRatioToTop": 0.331,
+   "verses": 10684
+  },
+  {
+   "rank": 14,
+   "meanRatioToTop": 0.319,
+   "verses": 9481
+  },
+  {
+   "rank": 15,
+   "meanRatioToTop": 0.306,
+   "verses": 8417
+  },
+  {
+   "rank": 16,
+   "meanRatioToTop": 0.295,
+   "verses": 7410
+  },
+  {
+   "rank": 17,
+   "meanRatioToTop": 0.285,
+   "verses": 6536
+  },
+  {
+   "rank": 18,
+   "meanRatioToTop": 0.273,
+   "verses": 5787
+  },
+  {
+   "rank": 19,
+   "meanRatioToTop": 0.263,
+   "verses": 5104
+  },
+  {
+   "rank": 20,
+   "meanRatioToTop": 0.257,
+   "verses": 4518
+  },
+  {
+   "rank": 21,
+   "meanRatioToTop": 0.248,
+   "verses": 3997
+  },
+  {
+   "rank": 22,
+   "meanRatioToTop": 0.24,
+   "verses": 3556
+  },
+  {
+   "rank": 23,
+   "meanRatioToTop": 0.232,
+   "verses": 3140
+  },
+  {
+   "rank": 24,
+   "meanRatioToTop": 0.225,
+   "verses": 2748
+  },
+  {
+   "rank": 25,
+   "meanRatioToTop": 0.217,
+   "verses": 2457
+  },
+  {
+   "rank": 26,
+   "meanRatioToTop": 0.211,
+   "verses": 2164
+  },
+  {
+   "rank": 27,
+   "meanRatioToTop": 0.204,
+   "verses": 1915
+  },
+  {
+   "rank": 28,
+   "meanRatioToTop": 0.198,
+   "verses": 1708
+  },
+  {
+   "rank": 29,
+   "meanRatioToTop": 0.19,
+   "verses": 1501
+  },
+  {
+   "rank": 30,
+   "meanRatioToTop": 0.182,
+   "verses": 1308
+  }
+ ],
+ "defaultCountBasis": "既定 10 件＋「もっと見る」。1節あたりの件数の中央値が 10（平均 11.7）で、10 件で全部が出る節が過半（shareAtMost10）。投票数は順位とともに落ち、10 位で 1 位の約 4 割（voteDecay の rank 10）。11 位以降は 1 位の 4 割未満の参照が続くため、既定では畳む。",
+ "missingDistinctVerses": 18,
+ "outputFiles": 66,
+ "outputBytes": 5820527
+}

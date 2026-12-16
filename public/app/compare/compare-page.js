@@ -59,6 +59,7 @@
     { id: 'syntax', label: '構文パターンの分布' },
     { id: 'domains', label: '意味領域の分布' },
     { id: 'collected', label: '記録' },
+    { id: 'xref', label: '相互参照' },   /* #685：選択中の節の相互参照（OpenBible.info）。PC の右の面のタブだけ */
   ];
   const UNIT_LABEL = Object.fromEntries(UNITS.map((u) => [u.id, u.label]));
   const TAB2_LABEL = '1節ずつ比較して読む';
@@ -67,6 +68,7 @@
     { id: 'dict', label: '辞書', units: ['dict'] },
     { id: 'dist', label: '分布', units: ['author', 'cooc', 'syntax', 'domains'] },
     { id: 'collected', label: '記録', units: ['collected'] },
+    { id: 'xref', label: '相互参照', units: ['xref'] },
   ];
   const genreOf = (unit) => GENRES.find((g) => g.units.includes(unit)) || GENRES[0];
   /* #615（UIUX-2）：PC の面はジャンルで組み立てない。標準は「左＝本文（固定）／右＝インスペクタ」。
@@ -80,11 +82,13 @@
      語を選ぶと語義へ移る便利さはそのまま。集めたものへは1操作で戻れる）。箇所バーの「集めたもの（件数）」は同じタブを開くショートカット。
      モバイルは下部ナビに「集めたもの」があるので、面の見出しのタブは［語義｜分布］だけ（MOBILE_TABS）。
      「語」は左の「語の役割」と名前が重なるため、辞書のタブは中身の名前「語義」にする（#647） */
-  const INSP_TABS = [{ id: 'collected', label: '記録' }, { id: 'dict', label: '語義' }, { id: 'dist', label: '分布' }];
-  const MOBILE_TABS = INSP_TABS.filter((t) => t.id !== 'collected');
+  /* #685：右の面のタブの並びは［記録｜語義｜分布｜相互参照］。
+     スマホ幅では下部ナビを増やさず、相互参照は本文の面の中の「相互参照」の節として出す（MOBILE_TABS には入れない） */
+  const INSP_TABS = [{ id: 'collected', label: '記録' }, { id: 'dict', label: '語義' }, { id: 'dist', label: '分布' }, { id: 'xref', label: '相互参照' }];
+  const MOBILE_TABS = INSP_TABS.filter((t) => t.id !== 'collected' && t.id !== 'xref');
   const DIST_CHIPS = [{ id: 'author', label: '著者' }, { id: 'cooc', label: '共起' }, { id: 'syntax', label: '構文' }, { id: 'domains', label: '意味領域' }];
   const DIST_UNITS = DIST_CHIPS.map((c) => c.id);
-  const INSP_UNITS = ['dict', ...DIST_UNITS, 'collected'];
+  const INSP_UNITS = ['dict', ...DIST_UNITS, 'collected', 'xref'];
   const UI_VERSION = 615;   /* この版より前に保存された構成は、初回だけ標準レイアウトで開き直す（#615 仕様5） */
   /* 本文の材料：greek（ギリシャ語）・wo（語順で読む）・tr:<訳コード>・mine:<取り込んだ訳の訳名> */
   const MAT_GREEK = 'greek';
@@ -360,6 +364,9 @@
     revealVid: null,      /* #616：語を押した直後（語タブで該当行を出して点滅させる対象） */
     roleLayer: false,     /* #682：「語の役割で読む」の独立レイヤーを開いている（この画面を開いている間だけ。先頭の本文の面に出す。本文のタブ・選択は変えない） */
     mineMgr: false,       /* #603：本文の面で「取り込んだ訳の管理」を開いている（この画面を開いている間だけ。#666：先頭の本文の面＝mgrUnit に出す） */
+    plClosed: false,      /* #685：本文の下の「並行箇所」の注釈を閉じた（この画面を開いている間だけ。既定は開く） */
+    linkBack: null,       /* #685：並行箇所・相互参照から開いたときの、元の箇所（{ ref, span, label }）。箇所バーの「← 戻る」に使う */
+    xrefMore: '',         /* #685：相互参照を全部出している節（「書.章:節」）。既定は CompareLinks.XREF_DEFAULT 件まで */
     na28Closed: false,    /* #666：本文の下の「本文の違い」の注釈を閉じた（この画面を開いている間だけ。既定は開く） */
     anchors: null,        /* #664：レイアウトを組み直す前に控えた本文の位置（{ gen, map: { 単位 → 位置 } }）。描き終えた面から当てて消す */
   };
@@ -489,6 +496,7 @@
         <select id="cmp-vf" aria-label="開始節">${vOpts(r.from)}</select><span class="cmp-dash">–</span>
         <select id="cmp-vt" aria-label="終了節">${vOpts(r.to)}</select><span class="cmp-unit-s">節</span>
         <button type="button" class="cmp-btn cmp-nav" data-act="next" aria-label="${navTitle(1)}" title="${navTitle(1)}">›</button>
+        ${S.linkBack ? `<button type="button" class="cmp-btn cmp-linkback" data-act="link-back" title="${esc(S.linkBack.label)}へ戻る（並行箇所・相互参照を開く前の箇所）" aria-label="${esc(S.linkBack.label)}へ戻る">← <span class="cmp-linkback-l">${esc(S.linkBack.label)}へ</span>戻る</button>` : ''}
       </div>
       <div class="cmp-bar-tools">
         ${S.ot || mob ? '' : collChipHtml()}
@@ -912,7 +920,7 @@
     const chips = tab === 'dist'
       ? `<div class="cmp-ichips" role="group" aria-label="分布の種類">${DIST_CHIPS.map((c) => `<button type="button" class="cmp-ichip${c.id === unit ? ' on' : ''}" data-idist="${c.id}" aria-pressed="${c.id === unit}" title="${esc(UNIT_LABEL[c.id])}">${esc(c.label)}</button>`).join('')}</div>`
       : '';
-    return `<div class="cmp-itabs" role="tablist" aria-label="${mob ? '語義・分布' : '記録・語義・分布'}">${tabs}</div>${chips}`;
+    return `<div class="cmp-itabs" role="tablist" aria-label="${mob ? '語義・分布' : '記録・語義・分布・相互参照'}">${tabs}</div>${chips}`;
   }
   /* インスペクタのタブ・チップを替える。PC はインスペクタの中身（cfg.insp）だけを替え、面の並びは変えない。モバイルはその面の単位を替える */
   function setInspView(idx, { tab, dist }) {
@@ -956,8 +964,16 @@
       else if (unit === 'syntax') await renderSyntax(body, gen);
       else if (unit === 'domains') await renderDomains(body, gen);
       else if (unit === 'collected') await renderCollected(body, gen);
+      else if (unit === 'xref') await renderXref(body, gen);
       /* #666：本文の違いは、どちらのタブでも本文の下に注釈として出す（取り込みの管理を開いている面には出さない） */
       if (TEXT_UNITS.includes(unit) && !inMine && !inLayer && gen === S.gen) await appendNa28(body, gen);
+      /* #685：並行箇所も同じ形の注釈で、本文の違いの下に出す。旧約の箇所（自分の訳文のレーン）にも出す。
+         右の面が無いところ（スマホ幅・旧約の箇所）では、相互参照をこの面の中の節として続けて出す */
+      const textFace = (TEXT_UNITS.includes(unit) && !inMine && !inLayer) || (S.ot && unit === 'mine' && !S.mineMgr);
+      if (textFace && gen === S.gen) {
+        await appendParallels(body, gen);
+        if ((isMobile() || S.ot) && gen === S.gen) await appendXrefSection(body, gen);
+      }
     } catch (e) {
       if (gen === S.gen) body.innerHTML = failHtml('この面を表示できませんでした。');
       console.error(e);
@@ -2137,6 +2153,200 @@
     box.querySelector('details').addEventListener('toggle', (e) => { S.na28Closed = !e.target.open; });
     body.appendChild(box);
   }
+  /* ───────── 並行箇所（本文の下の注釈）と相互参照（右の面の列）（キュー #685）─────────
+     並行箇所＝同じ出来事・同じ言葉の別の記録（UBS Parallel Passage Database）。開いている範囲に追随し、本文の違いと同じ形の注釈で出す。
+     相互参照＝テーマ・言葉・出来事・人物でつながる箇所（OpenBible.info）。選択中の1節に追随し、右の面のタブ「相互参照」に出す
+       （右の面が無いスマホ幅・旧約の箇所では、本文の面の中の「相互参照」の節）。投票の多い順に CompareLinks.XREF_DEFAULT 件＋「もっと見る」。
+     境界：並行箇所の注釈に出た箇所は、相互参照の列に重ねて出さず、印（「並行箇所に出ています」）だけを付ける。
+     箇所の出し方（箇所名＋本文の冒頭）・「＋ 記録する」・行き先（押すとこの画面でその箇所を開き、箇所バーの「← 戻る」で元の箇所へ）は両方で同じ。
+     本文の冒頭は口語訳1955（新約・旧約とも）。語の対応（UBS の数字）は、数字の長さがトークン数と合う新約の箇所だけ、ギリシャ語の語の濃淡で示す。
+     データが読めないときは何も出さない（静寂）。データの無い書・節は「ありません」を1行で示す。 */
+  const CL = window.CompareLinks || null;
+  const LINK_DIRS = { par: '/assets/data/parallels/', xr: '/assets/data/xrefs/' };
+  async function linkData(kind, book) {
+    if (!CL || !book) return null;
+    const idx = await getJson(LINK_DIRS[kind] + '_index.json');
+    if (!idx || !Array.isArray(idx.books)) return null;
+    if (!idx.books.includes(book)) return { g: {}, v: {} };
+    return getJson(LINK_DIRS[kind] + book + '.json');
+  }
+  const bookNames = () => Object.fromEntries(bookList().map((b) => [b.key, b.name]));
+  function placeText(r) {
+    const bk = bookList().find((b) => b.key === r.book);
+    return `${bk ? bk.name : r.book} ${r.ch}:${r.from}${r.to !== r.from ? '–' + r.to : ''}`;
+  }
+  /* 「＋ 記録する」（記録は新約の箇所だけ。集めたものを読み込めていないあいだは押せない） */
+  function linkRecHtml(kind, v, label) {
+    if (S.ot) return '';
+    const row = CD.linkRow(kind, S.ref, v, label);
+    if (!row) return '';
+    const done = collReady() && COLL.items.some((x) => CD.sameLink(x, row));
+    return `<button type="button" class="cmp-coll-add cmp-link-rec${done ? ' is-done' : ''}" data-link="rec" data-kind="${esc(kind)}" data-v="${Number(v)}" data-ref="${esc(label)}"${done || !collReady() ? ' disabled' : ''}>${done ? '記録しました' : '＋ 記録する'}</button>`;
+  }
+  /* 箇所1つ（並行箇所の注釈・相互参照の列で同じ形）。v＝つながりの起点の節（開いている箇所の中） */
+  function linkItemHtml(kind, it, names) {
+    const lab = CL.displayLabel(it.a, names);
+    return `<li class="cmp-link-i" data-kind="${kind}" data-v="${Number(it.v)}">`
+      + `<div class="cmp-link-h">${kind === 'parallel' ? `<span class="cmp-na28-v">${esc(S.ref.ch)}:${esc(it.v)}</span>` : ''}`
+      + `<button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(it.a)}" title="${esc(lab)}を開く（元の箇所へは箇所バーの「← 戻る」で戻れます）">${esc(lab)}</button>${linkRecHtml(kind, it.v, it.a)}</div>`
+      + `<p class="cmp-link-t" data-snip="${esc(it.a)}"></p>`
+      + (it.w ? `<p class="cmp-link-gk" data-gk="${esc(it.a)}" data-d="${esc(it.d)}"></p>` : '')
+      + '</li>';
+  }
+  /* 本文の冒頭（口語訳1955）と、語の対応の濃淡（ギリシャ語）を後から埋める */
+  async function fillLinkTexts(box, gen) {
+    const jobs = [];
+    box.querySelectorAll('[data-snip]').forEach((el) => {
+      const r = CL.placeOf(el.dataset.snip);
+      if (!r) return;
+      jobs.push(getJson(trUrl('JA1955', r.book, r.ch)).then((d) => {
+        if (gen !== S.gen) return;
+        const t = d && d.verses ? d.verses[String(r.from)] : '';
+        if (t) el.textContent = CL.snippet(t, 48); else el.remove();
+      }));
+    });
+    box.querySelectorAll('[data-gk]').forEach((el) => {
+      const s = CL.parseSegs(el.dataset.gk);
+      if (!s || isOT(s.book)) { el.remove(); return; }
+      const ch = s.segs[0].c;
+      jobs.push(getJson(chapterUrl(s.book, ch)).then((toks) => {
+        if (gen !== S.gen) return;
+        const words = Array.isArray(toks) ? toks.filter((t) => s.segs.some((g) => g.c === ch && Number(t.verse) >= g.a && Number(t.verse) <= g.z)) : [];
+        const d = el.dataset.d || '';
+        if (!words.length || words.length !== d.length) { el.remove(); return; }   /* 数字の長さが合わない：語単位では出さない */
+        el.innerHTML = words.map((t, i) => `<span class="cmp-pl-w is-${CL.alignClass(d[i])}">${esc(t.text)}</span>`).join(' ');
+        el.classList.add('cmp-gk-l');
+      }));
+    });
+    await Promise.all(jobs);
+  }
+  /* 並行箇所の注釈（開いている範囲に追随） */
+  async function appendParallels(body, gen) {
+    const data = await linkData('par', S.ref.book);
+    if (gen !== S.gen || !data || !body.isConnected) return;
+    const items = CL.parallelsForRange(data, S.ref);
+    const box = document.createElement('div');
+    box.className = 'cmp-face-note cmp-pl-note';
+    if (!items.length) {
+      box.innerHTML = '<p class="cmp-na28-none">この範囲には並行箇所がありません</p>';
+      body.appendChild(box);
+      return;
+    }
+    const names = bookNames();
+    const legend = items.some((x) => x.w)
+      ? '<p class="cmp-link-legend">語の対応：<span class="cmp-pl-w is-full">濃い</span>＝完全に対応、<span class="cmp-pl-w is-part">薄い</span>＝部分的に対応、印なし＝対応なし</p>' : '';
+    box.innerHTML = `<details class="cmp-na28-d"${S.plClosed ? '' : ' open'}><summary class="cmp-na28-s">並行箇所（${items.length}件）</summary>${legend}`
+      + `<ol class="cmp-link-list">${items.map((it) => linkItemHtml('parallel', it, names)).join('')}</ol><p class="cmp-link-src">${esc(CL.PAR_NOTICE)}</p></details>`;
+    box.querySelector('details').addEventListener('toggle', (e) => { S.plClosed = !e.target.open; });
+    body.appendChild(box);
+    await fillLinkTexts(box, gen);
+  }
+  /* 相互参照の中身（選択中の節）。読めないときは null（静寂） */
+  async function xrefInnerHtml(gen) {
+    const v = S.selVerse;
+    const [xd, pd] = await Promise.all([linkData('xr', S.ref.book), linkData('par', S.ref.book)]);
+    if (gen !== S.gen || !xd || v == null) return null;
+    const list = CL.markDupes(CL.xrefsForVerse(xd, S.ref.ch, v), pd ? CL.parallelsForRange(pd, S.ref) : []);
+    const where = `${S.ref.ch}:${v}`;
+    if (!list.length) return `<p class="cmp-na28-none">${esc(where)} には相互参照がありません</p><p class="cmp-link-src">${esc(CL.XREF_NOTICE)}</p>`;
+    const key = `${S.ref.book}.${where}`;
+    const all = S.xrefMore === key;
+    const shown = all ? list : list.slice(0, CL.XREF_DEFAULT);
+    const names = bookNames();
+    let h = `<p class="cmp-link-lead">${esc(where)} の相互参照（${list.length}件）</p><ol class="cmp-link-list">`;
+    for (const x of shown) {
+      const it = { a: x.ref, v };
+      if (x.dup) {
+        h += `<li class="cmp-link-i is-dup" data-kind="xref" data-v="${Number(v)}"><div class="cmp-link-h"><button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(x.ref)}">${esc(CL.displayLabel(x.ref, names))}</button>`
+          + '<span class="cmp-link-dup" title="本文の下の「並行箇所」の注釈に出ている箇所です">並行箇所に出ています</span></div></li>';
+      } else h += linkItemHtml('xref', it, names);
+    }
+    h += '</ol>';
+    if (!all && list.length > shown.length) h += `<p class="cmp-link-more-p"><button type="button" class="cmp-btn cmp-link-more" data-link="more" data-key="${esc(key)}">もっと見る（残り${list.length - shown.length}件）</button></p>`;
+    h += '<p class="cmp-note">節番号や語を押すと、その節の相互参照に切り替わります。</p>';
+    h += `<p class="cmp-link-src">${esc(CL.XREF_NOTICE)}</p>`;
+    return h;
+  }
+  /* 右の面の「相互参照」の列 */
+  async function renderXref(body, gen) {
+    body.dataset.v = String(S.selVerse);
+    const h = await xrefInnerHtml(gen);
+    if (gen !== S.gen) return;
+    if (h == null) { body.innerHTML = '<p class="cmp-empty">相互参照を読み込めませんでした。</p>'; return; }
+    body.innerHTML = `<div class="cmp-xr">${h}</div>`;
+    await fillLinkTexts(body, gen);
+  }
+  /* 本文の面の中の「相互参照」の節（スマホ幅・旧約の箇所） */
+  async function appendXrefSection(body, gen) {
+    const h = await xrefInnerHtml(gen);
+    if (gen !== S.gen || h == null || !body.isConnected) return;
+    const box = document.createElement('section');
+    box.className = 'cmp-face-note cmp-xr-sec';
+    box.dataset.v = String(S.selVerse);
+    box.innerHTML = `<h3 class="cmp-na28-s cmp-xr-h">相互参照</h3><div class="cmp-xr">${h}</div>`;
+    body.appendChild(box);
+    await fillLinkTexts(box, gen);
+  }
+  /* 選択中の節が替わったら、相互参照（列・節）を差し替える */
+  async function syncXref() {
+    const gen = S.gen;
+    for (const body of main.querySelectorAll('.cmp-pane[data-unit="xref"] .cmp-body')) {
+      if (body.dataset.v !== String(S.selVerse)) await renderXref(body, gen);
+    }
+    for (const sec of main.querySelectorAll('.cmp-xr-sec')) {
+      if (sec.dataset.v === String(S.selVerse)) continue;
+      const h = await xrefInnerHtml(gen);
+      if (gen !== S.gen || h == null) return;
+      sec.dataset.v = String(S.selVerse);
+      const inner = sec.querySelector('.cmp-xr');
+      inner.innerHTML = h;
+      await fillLinkTexts(inner, gen);
+    }
+  }
+  async function linkAction(btn) {
+    const act = btn.dataset.link;
+    if (act === 'go') { linkGo(btn.dataset.ref); return; }
+    if (act === 'more') {
+      S.xrefMore = btn.dataset.key || '';
+      main.querySelectorAll('.cmp-pane[data-unit="xref"] .cmp-body').forEach((b) => { b.dataset.v = ''; });
+      main.querySelectorAll('.cmp-xr-sec').forEach((b) => { b.dataset.v = ''; });
+      syncXref();
+      return;
+    }
+    if (act === 'rec') await linkRecord(btn);
+  }
+  /* 箇所を開く（この画面で）。元の箇所を控えて、箇所バーの「← 戻る」で戻れるようにする */
+  function linkGo(label) {
+    const r = CL && CL.placeOf(label);
+    if (!r || !bookList().some((b) => b.key === r.book)) return;
+    const back = { ref: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null, label: placeText(S.ref) };
+    navigate(r, { linkBack: back });
+  }
+  function linkBackGo() {
+    const b = S.linkBack;
+    if (!b) return;
+    S.linkBack = null;
+    if (b.span) { S.span = b.span; navigate(b.ref, { keepSpan: true }); } else navigate(b.ref);
+  }
+  async function linkRecord(btn) {
+    const A1 = acct();
+    if (!A1 || !collReady()) return;
+    const row = CD.linkRow(btn.dataset.kind, S.ref, Number(btn.dataset.v), btn.dataset.ref);
+    if (!row || COLL.items.some((x) => CD.sameLink(x, row))) { collRefresh(); return; }
+    const key = COLL.key;
+    const lab = CL.displayLabel(row.citation, bookNames());
+    btn.disabled = true;
+    try {
+      const saved = await A1.collected.add(row);
+      if (COLL.key === key) COLL.items.push(saved);
+      collRefresh(`${lab}を記録しました。`);
+      showToast(`${lab}を記録しました。`, { kind: 'coll', undo: () => collUndoAdd(saved, key) });
+    } catch (_) {
+      btn.disabled = false;
+      btn.textContent = '＋ 記録する（もう一度）';
+      showToast('記録できませんでした。接続を確かめて、もう一度お試しください。');
+    }
+  }
   /* 語義のバッジ。候補の集合を展開したカード（著者別・意味領域）は「候補」と分かる形にする */
   function candBadge(c) {
     return c.sense && c.sense.candidate
@@ -2282,6 +2492,11 @@
       const h = c ? collBtnHtml(c) : '';
       if (h) b.outerHTML = h; else b.remove();
     });
+    /* #685：並行箇所・相互参照の「＋ 記録する」 */
+    main.querySelectorAll('[data-link="rec"]').forEach((b) => {
+      const h = linkRecHtml(b.dataset.kind, Number(b.dataset.v), b.dataset.ref);
+      if (h) b.outerHTML = h; else b.remove();
+    });
     main.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-body').forEach((body) => renderCollected(body, S.gen, msg));
     if (S.span) renderSpan();
   }
@@ -2390,6 +2605,19 @@
       }
       h += '</ul>';
     }
+    /* #685：並行箇所の注釈・相互参照の列から記録した箇所。押すとその箇所を開く（元の箇所へは箇所バーの「← 戻る」） */
+    const links = items.filter((x) => CD.LINK_KINDS.includes(x.kind));
+    if (links.length) {
+      const names = bookNames();
+      h += '<h3 class="cmp-coll-h">記録した箇所</h3><ul class="cmp-coll-list">';
+      for (const x of links) {
+        h += `<li class="cmp-coll-i is-link" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><span class="cmp-coll-v">${vtext(x)}</span>`
+          + `<span class="cmp-badge">${x.kind === 'parallel' ? '並行箇所' : '相互参照'}</span>`
+          + `<button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(x.citation)}">${esc(CL ? CL.displayLabel(x.citation, names) : x.citation)}</button>`
+          + `<span class="cmp-mine-act"><button type="button" data-coll="del" data-id="${esc(x.id)}">外す</button></span></li>`;
+      }
+      h += '</ul>';
+    }
     for (const [kind, title] of [['memo', '自分のメモ'], ['translation', '自分の訳文']]) {
       const list = items.filter((x) => x.kind === kind);
       if (!list.length) continue;
@@ -2451,7 +2679,7 @@
     const p = COLL.pendingDel.get(id);
     if (!p || p.sending) return;
     COLL.pendingDel.delete(id);
-    collRestore(p, p.x.kind === 'word_card' ? '語カードを戻しました。' : `${p.x.kind === 'memo' ? 'メモ' : '訳文'}を戻しました。`);
+    collRestore(p, p.x.kind === 'word_card' ? '語カードを戻しました。' : CD.LINK_KINDS.includes(p.x.kind) ? '記録した箇所を戻しました。' : `${p.x.kind === 'memo' ? 'メモ' : '訳文'}を戻しました。`);
   }
   function collRestore(p, msg) {
     if (COLL.key === p.key && !COLL.items.some((y) => y.id === p.x.id)) COLL.items.splice(Math.min(p.idx, COLL.items.length), 0, p.x);
@@ -2537,7 +2765,9 @@
         COLL.items.splice(idx, 1);
         COLL.pendingDel.set(x.id, { x, idx, key });
         if (COLL.editing === x.id) COLL.editing = null;
-        const what = x.kind === 'word_card' ? `語カード（${x.lemma || ''}）を外しました。` : `${x.kind === 'memo' ? 'メモ' : '訳文'}（${CD.collectedVerseText(x)}）を削除しました。`;
+        const what = x.kind === 'word_card' ? `語カード（${x.lemma || ''}）を外しました。`
+          : CD.LINK_KINDS.includes(x.kind) ? `記録した箇所（${CL ? CL.displayLabel(x.citation, bookNames()) : x.citation}）を外しました。`
+          : `${x.kind === 'memo' ? 'メモ' : '訳文'}（${CD.collectedVerseText(x)}）を削除しました。`;
         collRefresh(what);
         showToast(what, { kind: 'coll', undo: () => collUndoDelete(x.id), onExpire: () => collCommitDelete(x.id) });
       }
@@ -2624,6 +2854,7 @@
   }
   /* 辞書の面：選択節が替わったら差し替え、選択トークンのカードを表示位置に出して展開する */
   async function syncDict({ scroll }) {
+    syncXref();   /* #685：相互参照（右の面の列・本文の面の中の節）は選択中の節に追随する */
     const bodies = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body, .cmp-pane[data-unit="author"] .cmp-body, .cmp-pane[data-unit="cooc"] .cmp-body, .cmp-pane[data-unit="syntax"] .cmp-body, .cmp-pane[data-unit="domains"] .cmp-body')];
     for (const body of bodies) {
       const unit = body.closest('.cmp-pane').dataset.unit;
@@ -2708,6 +2939,8 @@
       if (e.target.closest('.cmp-tmenu [data-act="mine-mgr"]')) openMineMgr();
       return;
     }
+    const lk = e.target.closest('[data-link]');
+    if (lk) { e.stopPropagation(); e.preventDefault(); linkAction(lk); return; }
     const cb = e.target.closest('[data-coll]');
     if (cb) { e.stopPropagation(); collAction(cb); return; }
     if (e.target.closest('.cmp-coll-form, .cmp-coll-ed')) { e.stopPropagation(); return; }
@@ -2932,17 +3165,18 @@
      アカウント設定側の「データの書き出し」はそのまま残す（ここからもリンクする） */
   const EXP = { state: 'idle', gen: 0, n: null, msg: '', busy: '' };   /* state：idle｜loading｜ready｜error */
   function exportCounts(rows) {
-    const n = { memo: 0, translation: 0, card: 0 };
+    const n = { memo: 0, translation: 0, card: 0, link: 0 };
     for (const r of rows || []) {
       if (r.kind === 'memo') n.memo++;
       else if (r.kind === 'translation') n.translation++;
       else if (r.kind === 'word_card') n.card++;
+      else if (CD.LINK_KINDS.includes(r.kind)) n.link++;   /* #685：記録した箇所（並行箇所・相互参照） */
     }
     return n;
   }
   function exportHtml() {
     const n = EXP.n;
-    const notes = n ? n.memo + n.translation : 0;
+    const notes = n ? n.memo + n.translation + n.link : 0;
     let h = '<h2 class="cmp-exp-h" id="cmp-export-h">書き出す</h2>'
       + '<p class="cmp-exp-lead">対象は、アカウントに保存した持ち物の全部です（この箇所だけではありません。すべての箇所の分をまとめます）。</p>';
     if (EXP.state === 'loading') h += '<p class="cmp-note" role="status">書き出せるものを数えています…</p>';
@@ -2950,6 +3184,7 @@
     else if (n) {
       const parts = [`自分のメモ ${n.memo}件`];
       if (n.translation) parts.push(`自分の訳文 ${n.translation}件`);
+      if (n.link) parts.push(`記録した箇所 ${n.link}件`);
       parts.push(`語カード ${n.card}件`);
       h += `<p class="cmp-exp-n" role="status">いま入るもの：${parts.join('・')}</p>`;
     }
@@ -2962,7 +3197,8 @@
       const dis = (k) => (EXP.busy || (noNotes && k !== 'json') ? ' disabled' : '') + (EXP.busy === k ? ' aria-busy="true"' : '');
       h += '<div class="cmp-exp-g">'
         + `<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="txt"${dis('txt')}>テキストで書き出す</button><button type="button" class="cmp-btn" data-exp="docx"${dis('docx')}>Word で書き出す</button></p>`
-        + `<p class="cmp-note">${noNotes ? 'テキスト・Word に入るのは自分のメモと自分の訳文です。まだ無いので、いまは語カードを「全部の控え」で書き出せます。' : '自分のメモ・自分の訳文を、箇所ごとに並べます。聖書本文は含みません。'}</p></div>`
+        + `<p class="cmp-note">${noNotes ? 'テキスト・Word に入るのは自分のメモと自分の訳文です。まだ無いので、いまは語カードを「全部の控え」で書き出せます。' : '自分のメモ・自分の訳文を、箇所ごとに並べます。聖書本文は含みません。'}</p>`
+        + (n && n.link ? '<p class="cmp-note">記録した箇所（相互参照・並行箇所）は、後ろの節にまとめます。並行箇所は別の節に分け、CC BY-SA 4.0 の注記を付けます。</p>' : '') + '</div>'
         + '<div class="cmp-exp-g">'
         + `<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="json"${dis('json')}>全部の控えを書き出す</button></p>`
         + '<p class="cmp-note">語カード・見たもの・設定なども入った、機械用の控え（JSON）です。</p></div>';
@@ -3054,6 +3290,7 @@
       p.hidden = !p.hidden;
       b.setAttribute('aria-expanded', String(!p.hidden));
     } else if (act === 'collected') openCollected();
+    else if (act === 'link-back') linkBackGo();
     else if (act === 'export') { if ($('#cmp-export').hidden) openExport(); else closeExport(true); }
   });
   bar.addEventListener('change', (e) => {
@@ -3240,6 +3477,7 @@
   async function navigate(r, opts) {
     const o = opts || {};
     if (!o.keepSpan) S.span = null;
+    if (!o.keepSpan) S.linkBack = o.linkBack || null;   /* #685：並行箇所・相互参照から開いたときだけ、元の箇所を持つ */
     if (isOT(r.book)) {
       if (!(await navigateOT(r, o.strict))) return;
       return navigateDone();
