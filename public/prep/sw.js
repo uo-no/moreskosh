@@ -20,7 +20,7 @@
  */
 'use strict';
 
-const SHELL_VERSION = 8;   /* 6：#685 で compare-links.js を加えた。7：#686 で compare-copy.js を加えた。8：#692 で app-storage.js・highlight-sync.js を加えた */
+const SHELL_VERSION = 9;   /* 6：#685 で compare-links.js を加えた。7：#686 で compare-copy.js を加えた。8：#692 で app-storage.js・highlight-sync.js を加えた。9：#693 で red-reader.js を加えた */
 const DATA_VERSION = 1;
 const SHELL_PREFIX = 'prep-shell-v';
 const DATA_PREFIX = 'prep-data-v';
@@ -87,6 +87,7 @@ const SHELL = [
   '/app/compare/compare-links.js',
   '/app/compare/compare-copy.js',
   '/app/prep/prep-nav.js',
+  '/app/red/red-reader.js',
   '/app/compare/compare-page.js',
   '/app/compare/compare-offline.js',
   '/assets/data/rk-availability.json',

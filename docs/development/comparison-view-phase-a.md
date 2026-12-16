@@ -619,3 +619,8 @@ bible.com の共有（経路C）は本文に節の境目の印が無い。#575 �
 - `tests/browser/verify-prep-dashboard.cjs`（新規）：3段構成・中央の入力欄・有彩色なし・カード、箇所入力と読めないときの補助、語カード → ワークスペースで語が選ばれる（PC・スマホ）、普段の面の並び（続きから・最近触った順・最大5件・訳文の印・viewed_items を読まない）、初めての面（PC・スマホ）、スマホの横スクロールと下部ナビ、読み込み失敗。`SHOTS=<dir>` で PC／スマホ × 普段／初めての面のスクリーンショットを保存する。
 - 既存の `verify-prep-place-url.cjs` の E（ダッシュボードの中身）を新しい形に合わせ、下部ナビの表記を見る検査（`verify-compare-page.cjs`・`verify-prep-collected.cjs`・`verify-prep-place-url.cjs`）を「記録」に合わせた。
 
+## 赤版・申命記の基盤表示（#693、2026-12-16）
+
+旧約の箇所の面（#595）に、本人のアカウント（`red_edition_access` に行がある）だけ、タブ［ヘブライ語｜自分の訳文］を出す。詳細は [red-edition-deu-display.md](red-edition-deu-display.md)。
+
+- `/prep/sw.js`：シェルの読み込みに `app/red/red-reader.js` を足したので `SHELL_VERSION` を 7 → 8 に上げた。ヘブライ語のデータ（Supabase Storage）は別オリジンなので SW は扱わない（キャッシュしない）。

@@ -594,6 +594,44 @@
       } catch (_) { return false; }
     },
   };
+  /* ───────── 赤版（ヘブライ語聖書）・申命記（#693）：本人のアカウントだけが読める ─────────
+     印は red_edition_access に自分の行があること（付け外しは運営者が SQL Editor で）。判定は DB の has_red_edition_access()。
+     データは非公開バケット red-edition の DEU/<日本語訳の章>.json（hebrew/dist/ の配信用ファイル）。読める範囲は Storage の RLS が決める
+     （ここでの判定は入口を出すかどうかにだけ効く）。読めない（未ログイン・印なし・未実行・通信失敗）ときは false ＝入口を出さない（静寂）。
+     取得したデータはこの画面の間だけメモリに置く（端末には保存しない） */
+  const RED_BUCKET = 'red-edition';
+  const RED_BOOKS = Object.freeze({ DEU: 34 });
+  const redCache = { uid: null, ok: null, chapters: new Map() };
+  const redEdition = {
+    BOOKS: RED_BOOKS,
+    async has() {
+      const u = current.user;
+      if (!u) return false;
+      if (redCache.uid !== u.id) { redCache.uid = u.id; redCache.ok = null; redCache.chapters.clear(); }
+      if (redCache.ok !== null) return redCache.ok;
+      try {
+        const { data, error } = await getClient().rpc('has_red_edition_access');
+        if (error) return false;   /* 判定できないときは出さない（次の呼び出しで確かめ直す） */
+        redCache.ok = data === true;
+      } catch (_) { return false; }
+      return redCache.ok;
+    },
+    /* 日本語訳の章ごとのデータ { book, chapter, verses: [{ v, hc?, hv?, words: [{ id, m: [形態素] }] }] }。読めなければ例外 */
+    async chapter(book, ch) {
+      requireUser();
+      const n = Number(ch);
+      if (!RED_BOOKS[book] || !(n >= 1 && n <= RED_BOOKS[book])) throw Object.assign(new Error('red_not_available'), { code: 'red_not_available' });
+      const key = `${book}/${n}`;
+      if (redCache.chapters.has(key)) return redCache.chapters.get(key);
+      const { data, error } = await getClient().storage.from(RED_BUCKET).download(`${key}.json`);
+      if (error || !data) throw Object.assign(new Error('red_fetch_failed'), { code: 'red_fetch_failed' });
+      const json = JSON.parse(await data.text());
+      if (!json || !Array.isArray(json.verses)) throw Object.assign(new Error('red_bad_data'), { code: 'red_bad_data' });
+      redCache.chapters.set(key, json);
+      return json;
+    },
+  };
+
   /* ───────── /prep の有料化（#594）：Stripe のサブスクリプション ─────────
      状態は Supabase の subscriptions（自分の行を読むだけ。書くのは Worker が Stripe の通知を受けて）。
      申し込み・お支払いの管理（解約）は Worker の /api/billing/* が Stripe の画面の URL を返し、そこへ移る。カード情報はこのサイトを通らない */
@@ -801,7 +839,7 @@
     signInWithGoogle, signInWithEmail, signOut,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, highlights, viewed, settings, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits,
+    collected, highlights, viewed, settings, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用
