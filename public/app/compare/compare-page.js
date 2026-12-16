@@ -367,7 +367,10 @@
     roleLayer: false,     /* #682：「語の役割で読む」の独立レイヤーを開いている（この画面を開いている間だけ。先頭の本文の面に出す。本文のタブ・選択は変えない） */
     mineMgr: false,       /* #603：本文の面で「取り込んだ訳の管理」を開いている（この画面を開いている間だけ。#666：先頭の本文の面＝mgrUnit に出す） */
     plClosed: false,      /* #685：本文の下の「並行箇所」の注釈を閉じた（この画面を開いている間だけ。既定は開く） */
-    linkBack: null,       /* #685：並行箇所・相互参照から開いたときの、元の箇所（{ ref, span, label }）。箇所バーの「← 戻る」に使う */
+    linkBack: null,       /* #685：並行箇所・相互参照から開いたときの、元の箇所（{ ref, span, label }）。箇所バーの「← 戻る」に使う。
+                             #695：Greekn の検索から開いたときは、元の箇所で選んでいた語（sel：「節.語の位置」）も持つ */
+    searchBack: null,     /* #695：Greekn の検索結果から開いたときの、検索結果の URL（/ja/search/…）。箇所バーの「← 検索結果に戻る」に使う */
+    searchHit: '',        /* #695：検索結果から開いたときのヒットの語（「節.語の位置」）。再読み込みでも同じ語を選ぶため URL に残す */
     xrefMore: '',         /* #685：相互参照を全部出している節（「書.章:節」）。既定は CompareLinks.XREF_DEFAULT 件まで */
     na28Closed: false,    /* #666：本文の下の「本文の違い」の注釈を閉じた（この画面を開いている間だけ。既定は開く） */
     anchors: null,        /* #664：レイアウトを組み直す前に控えた本文の位置（{ gen, map: { 単位 → 位置 } }）。描き終えた面から当てて消す */
@@ -499,10 +502,12 @@
         <select id="cmp-vf" aria-label="開始節">${vOpts(r.from)}</select><span class="cmp-dash">–</span>
         <select id="cmp-vt" aria-label="終了節">${vOpts(r.to)}</select><span class="cmp-unit-s">節</span>
         <button type="button" class="cmp-btn cmp-nav" data-act="next" aria-label="${navTitle(1)}" title="${navTitle(1)}">›</button>
-        ${S.linkBack ? `<button type="button" class="cmp-btn cmp-linkback" data-act="link-back" title="${esc(S.linkBack.label)}へ戻る（並行箇所・相互参照を開く前の箇所）" aria-label="${esc(S.linkBack.label)}へ戻る">← <span class="cmp-linkback-l">${esc(S.linkBack.label)}へ</span>戻る</button>` : ''}
+        ${S.searchBack ? `<span class="cmp-bar-break" aria-hidden="true"></span><a class="cmp-btn cmp-linkback cmp-searchback" href="${esc(S.searchBack)}" data-search-back title="検索結果に戻る（Greekn）" aria-label="検索結果に戻る"><span>← 検索<span class="cmp-linkback-l">結果に戻る</span></span></a>` : ''}
+        ${S.linkBack ? `<button type="button" class="cmp-btn cmp-linkback" data-act="link-back" title="${esc(S.linkBack.label)}へ戻る（並行箇所・相互参照・検索から開く前の箇所）" aria-label="${esc(S.linkBack.label)}へ戻る">← <span class="cmp-linkback-l">${esc(S.linkBack.label)}へ</span>戻る</button>` : ''}
       </div>
       <div class="cmp-bar-tools">
         ${S.ot || mob ? '' : collChipHtml()}
+        <button type="button" class="cmp-btn cmp-search-b" data-act="search" title="${esc(searchTitle())}" aria-label="${esc(searchTitle())}">${SEARCH_ICON}<span class="cmp-search-l">検索</span></button>
         <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="記録したメモ・訳文を、テキストや Word に書き出します">書き出す</button>
         <button type="button" class="cmp-btn cmp-menu-b" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="メニュー（画面の並び・表示・アカウント）" title="画面の並び・表示・アカウント">${MENU_ICON}</button>
       </div>
@@ -2365,12 +2370,93 @@
     const back = { ref: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null, label: placeText(S.ref) };
     navigate(r, { linkBack: back });
   }
-  function linkBackGo() {
+  async function linkBackGo() {
     const b = S.linkBack;
     if (!b) return;
     S.linkBack = null;
-    if (b.span) { S.span = b.span; navigate(b.ref, { keepSpan: true }); } else navigate(b.ref);
+    S.searchBack = null; S.searchHit = '';
+    if (b.span) { S.span = b.span; await navigate(b.ref, { keepSpan: true }); } else await navigate(b.ref);
+    if (b.sel) selectTokenKey(b.sel);   /* #695：検索へ行く前に選んでいた語を選び直す（語義・記録のタブはそのまま） */
   }
+
+  /* ───────── Greekn 連動（キュー #695・Phase A A3）─────────
+     Greekn（/ja/search）は独立の画面のまま、同じタブで行き来する。検索エンジンをこの画面に持ち込まない。
+     URL の約束（個人の蓄積は載せない。箇所・語の位置・検索条件の再現に要る分だけ）：
+       ワークスペース → Greekn：/ja/search/<選択中の語の見出し語>?fg=<元の箇所のパス>&fgw=<節.語の位置>
+         （選択が無いときは /ja/search?fg=…。fgw は語を選んでいるときだけ）
+       Greekn → ワークスペース（比較で開く）：/prep/<書>/<章>-<節>?s=<検索結果の URL>&w=<節.語の位置>
+         s の中の fg・fgw が元の箇所。fg が無い（Greekn へ直接来た）ときは元の箇所が無く、検索結果へ戻る操作だけを出す。
+       元の箇所へ戻る（Greekn・ブラウザの「戻る」）：/prep/<元の箇所>#t=<節.語の位置>（起動の1回だけ読み、その語を選ぶ）
+     戻りは二段：比較表示 → 検索結果（箇所バーの「← 検索結果に戻る」）→ 元の箇所（Greekn の「← 戻る」、または箇所バーの「← 元の箇所へ戻る」）。 */
+  const SEARCH_ICON = '<svg class="cmp-search-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="4.25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 10l3.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const SEARCH_URL_RE = /^\/(?:(?:ja|en|es|sv)\/)?search(?:\/[^?#]*)?(?:\?[^#]*)?$/;
+  const TOKEN_KEY_RE = /^(\d{1,3})\.(\d{1,3})$/;
+  /* トークン → 「節.語の位置」（bible_data の verse・tokenIndex） */
+  const tokenKeyOf = (t) => (t && Number(t.verse) >= 1 && Number(t.tokenIndex) >= 1 ? `${Number(t.verse)}.${Number(t.tokenIndex)}` : '');
+  function tokenByKey(key) {
+    const m = TOKEN_KEY_RE.exec(String(key || ''));
+    if (!m || S.ot || !Array.isArray(S.tokens)) return null;
+    return S.tokens.find((t) => Number(t.verse) === Number(m[1]) && Number(t.tokenIndex) === Number(m[2])) || null;
+  }
+  /* 「節.語の位置」の語を選ぶ（範囲にあるときだけ。無ければ何もしない＝静寂） */
+  function selectTokenKey(key) {
+    const t = tokenByKey(key);
+    if (t && S.verses.includes(Number(t.verse))) selectToken(t.verseId);
+  }
+  const selectedToken = () => (S.selVid && !S.ot ? S.byVid.get(S.selVid) || null : null);
+  /* 題は語の選択によらず同じ（箇所バーは語を選ぶたびには描き直さない） */
+  const searchTitle = () => 'Greekn で検索します（語を選んでいれば、その語の検索結果を開きます。この箇所へ戻れます）';
+  /* 検索の入口（箇所バーの「検索」）。同じタブで Greekn を開く。いまの履歴の項目には選んでいる語を #t= で残し、
+     ブラウザの「戻る」で戻っても同じ語を選んだ状態で開くようにする */
+  function goSearch() {
+    if (!S.ref) return;
+    const t = selectedToken();
+    const key = tokenKeyOf(t);
+    const q = new URLSearchParams();
+    q.set('fg', placePathNow());
+    if (key) q.set('fgw', key);
+    const href = `/ja/search${t && t.lemma ? '/' + encodeURIComponent(t.lemma) : ''}?${q.toString()}`;
+    try { history.replaceState(null, '', location.pathname + location.search + (key ? '#t=' + key : '')); } catch (_) { /* 静寂 */ }
+    location.assign(href);
+  }
+  function searchCtxQuery() {
+    if (!S.searchBack) return '';
+    const q = new URLSearchParams();
+    q.set('s', S.searchBack);
+    if (S.searchHit) q.set('w', S.searchHit);
+    return '?' + q.toString();
+  }
+  /* 元の箇所の表示名（「ヨハネの福音書 1:1」「ルカの福音書 1章」「ルカの福音書 1:1–2:3」） */
+  function placeNameOf(r) {
+    const bk = bookList().find((b) => b.key === r.book);
+    const n = bk ? bk.name : r.book;
+    if (r.ch2 != null) return `${n} ${r.ch}:${r.from}–${r.ch2}:${r.to2}`;
+    if (r.to === Infinity) return `${n} ${r.ch}章`;
+    return `${n} ${r.ch}:${r.from}${r.to !== r.from ? '–' + r.to : ''}`;
+  }
+  /* 起動時の URL から、検索結果から開いたときの文脈を読む。読めないもの（形の違う s、存在しない箇所）は無かったことにする */
+  function readSearchCtx() {
+    let p;
+    try { p = new URLSearchParams(location.search); } catch (_) { return null; }
+    const s = p.get('s');
+    if (!s || !SEARCH_URL_RE.test(s)) return null;
+    const w = TOKEN_KEY_RE.test(p.get('w') || '') ? p.get('w') : '';
+    let back = null;
+    try {
+      const sq = new URL(s, location.origin).searchParams;
+      const o = CD.parsePlacePath(sq.get('fg') || '', bookList());
+      if (o) {
+        const sel = TOKEN_KEY_RE.test(sq.get('fgw') || '') ? sq.get('fgw') : '';
+        back = o.ch2 != null
+          ? { ref: { book: o.book, ch: o.ch, from: o.from, to: Infinity }, span: { book: o.book, ch: o.ch, from: o.from, ch2: o.ch2, to2: o.to2 }, label: placeNameOf(o), sel }
+          : { ref: o, span: null, label: placeNameOf(o), sel };
+      }
+    } catch (_) { back = null; }
+    return { s, w, back };
+  }
+  const searchCtx = readSearchCtx();
+  /* 元の箇所へ戻ったとき（#t=節.語の位置）。起動の1回だけ読む（箇所URLへの書き換えで消える） */
+  const tokenHash = /^#t=(\d{1,3}\.\d{1,3})$/.exec(location.hash);
   async function linkRecord(btn) {
     const A1 = acct();
     if (!A1 || !collReady()) return;
@@ -2657,8 +2743,9 @@
       h += '<h3 class="cmp-coll-h">記録した箇所</h3><ul class="cmp-coll-list">';
       for (const x of links) {
         h += `<li class="cmp-coll-i is-link" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><span class="cmp-coll-v">${vtext(x)}</span>`
-          + `<span class="cmp-badge">${x.kind === 'parallel' ? '並行箇所' : '相互参照'}</span>`
+          + `<span class="cmp-badge">${x.kind === 'parallel' ? '並行箇所' : x.kind === 'search' ? '検索から' : '相互参照'}</span>`
           + `<button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(x.citation)}">${esc(CL ? CL.displayLabel(x.citation, names) : x.citation)}</button>`
+          + (x.kind === 'search' && x.body ? `<span class="cmp-coll-src" title="出典（記録したときの検索条件の要約）">${esc(x.body)}</span>` : '')
           + `<span class="cmp-mine-act"><button type="button" data-coll="del" data-id="${esc(x.id)}">外す</button></span></li>`;
       }
       h += '</ul>';
@@ -3643,6 +3730,7 @@
       b.setAttribute('aria-expanded', String(!p.hidden));
     } else if (act === 'collected') openCollected();
     else if (act === 'link-back') linkBackGo();
+    else if (act === 'search') goSearch();
     else if (act === 'export') { if ($('#cmp-export').hidden) openExport(); else closeExport(true); }
   });
   bar.addEventListener('change', (e) => {
@@ -3879,6 +3967,7 @@
     const o = opts || {};
     if (!o.keepSpan) S.span = null;
     if (!o.keepSpan) S.linkBack = o.linkBack || null;   /* #685：並行箇所・相互参照から開いたときだけ、元の箇所を持つ */
+    if (!o.keepSpan) { S.searchBack = o.searchBack || null; S.searchHit = o.searchHit || ''; }   /* #695：検索結果から開いたときだけ（他の操作で移ると消える） */
     if (isOT(r.book)) {
       if (!(await navigateOT(r, o.strict))) return;
       return navigateDone();
@@ -3908,14 +3997,19 @@
     } catch (_) { /* 参照できなくても本文・辞書は出る */ }
     return navigateDone();
   }
+  /* 今の箇所のパス（章全体なら章のみの形、章またぎの間は章またぎの形） */
+  function placePathNow() {
+    const cv = S.chapterVerses;
+    const whole = cv.length && S.ref.from === cv[0] && S.ref.to === cv[cv.length - 1];
+    return S.span ? CD.placePath(S.span) : CD.placePath(S.ref, whole);
+  }
   async function navigateDone() {
     if (gated) return;  /* 読み込みの途中でログアウトした：案内のままにする（#588） */
     /* 箇所URL（#643）：画面の中で箇所を移ると、URL もその箇所のパスに替える（履歴は積まない）。
        章またぎで開いている間は、章またぎのパスのまま。章全体を開いているときは章のみの形（/prep/luk/1） */
-    const cv = S.chapterVerses;
-    const whole = cv.length && S.ref.from === cv[0] && S.ref.to === cv[cv.length - 1];
-    const path = S.span ? CD.placePath(S.span) : CD.placePath(S.ref, whole);
-    history.replaceState(null, '', path);
+    const path = placePathNow();
+    /* #695：検索結果から開いている間は、検索結果へ戻る先（?s=）とヒットの語（&w=）を URL に残す（再読み込み・ブラウザの「戻る」でも保つ） */
+    history.replaceState(null, '', path + searchCtxQuery());
     /* #646：最後に開いた箇所（端末だけ）。ダッシュボードの下部ナビの「本文・語・集めたもの」が、ここへ戻る先に使う */
     try { localStorage.setItem(LAST_PLACE_KEY, path); } catch (_) { /* 静寂 */ }
     const bk = bookList().find((b) => b.key === S.ref.book);
@@ -3978,8 +4072,12 @@
       loadSpanCollected();
       await navigate(spanSegment(place.ch), { keepSpan: true, strict: true });
     } else {
-      await navigate(place, { strict: true });
+      /* #695：Greekn の検索結果から開いたとき（?s=…）は、元の箇所（箇所バーの「← 戻る」）と検索結果へ戻る先を持ち、ヒットの語を選ぶ */
+      const sc = searchCtx;
+      await navigate(place, sc ? { strict: true, linkBack: sc.back, searchBack: sc.s, searchHit: sc.w } : { strict: true });
       selectWordFromHash();
+      if (sc && sc.w) selectTokenKey(sc.w);
+      else if (tokenHash) selectTokenKey(tokenHash[1]);
     }
     showArrivalHint(true);
   }

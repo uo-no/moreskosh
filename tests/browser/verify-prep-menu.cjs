@@ -72,9 +72,9 @@ const SP = { width: 390, height: 844 };
     await settle(page);
     await page.waitForFunction(() => document.querySelector('#cmp-bar .cmp-coll-chip'), null, { timeout: 10000 }).catch(() => {});
     const b = await barVisible(page);
-    check('M1 PC：上部の右に常に出るのは「集めたもの」「書き出す」とアイコンのメニューだけ（#660）', b.tools.join() === 'collected,export,settings', JSON.stringify(b.tools));
-    check('M1 PC：上部の操作は FishGate（ホーム）・箇所指定（前／書／章／節／次）・集めたもの・書き出す・メニューだけ（配置・表示・保存先・アカウントの常時表示なし）',
-      b.ctrls.join() === 'cmp-brand,prev,cmp-book,cmp-ch,cmp-vf,cmp-vt,next,collected,export,settings', JSON.stringify(b.ctrls));
+    check('M1 PC：上部の右に常に出るのは「集めたもの」「検索」（#695）「書き出す」とアイコンのメニューだけ（#660）', b.tools.join() === 'collected,search,export,settings', JSON.stringify(b.tools));
+    check('M1 PC：上部の操作は FishGate（ホーム）・箇所指定（前／書／章／節／次）・集めたもの・検索（#695）・書き出す・メニューだけ（配置・表示・保存先・アカウントの常時表示なし）',
+      b.ctrls.join() === 'cmp-brand,prev,cmp-book,cmp-ch,cmp-vf,cmp-vt,next,collected,search,export,settings', JSON.stringify(b.ctrls));
     const rep = await placeRepeats(page);
     check('M3 PC：書名は箇所指定のセレクトの1か所だけ（前／次・案内・右の面の見出しに出ない）', rep.length === 0, JSON.stringify(rep));
     const nav = await page.$$eval('#cmp-bar .cmp-nav', (bs) => bs.map((x) => ({ t: x.textContent.trim(), title: x.title })));
@@ -168,7 +168,7 @@ const SP = { width: 390, height: 844 };
     const { ctx, page } = await open('/prep/luk/1-1-2', SP);
     await settle(page);
     const b = await barVisible(page);
-    check('M1 スマホ：上部は FishGate・箇所指定・書き出す・アイコンのメニューだけ（集めたものは下部ナビ。#660）', b.tools.join() === 'export,settings' && b.ctrls.join() === 'cmp-brand,prev,cmp-book,cmp-ch,cmp-vf,cmp-vt,next,export,settings', JSON.stringify(b));
+    check('M1 スマホ：上部は FishGate・箇所指定・検索（虫眼鏡。#695）・書き出す・アイコンのメニューだけ（集めたものは下部ナビ。#660）', b.tools.join() === 'search,export,settings' && b.ctrls.join() === 'cmp-brand,prev,cmp-book,cmp-ch,cmp-vf,cmp-vt,next,search,export,settings', JSON.stringify(b));
     await page.click('#cmp-bar [data-act="settings"]');
     await page.waitForTimeout(300);
     await shot(page, 'sp-menu');

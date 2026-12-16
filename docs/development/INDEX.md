@@ -277,6 +277,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [red-edition-deu-display.md](red-edition-deu-display.md)（赤版・申命記の基盤表示（段階2、本人のアカウント限定）、#693。本人の判定の別表・非公開バケットでの配信・節番号の表示・本人の作業の順序）
 - [fishgate-copy.md](fishgate-copy.md)（FishGate Phase A・A5：記録の書式つきコピー・Markdown コピー、#686。中身の並び・失敗時・判断事項（出典のページ番号・自分の訳文の範囲）・未確認の実機確認）
 - [fishgate-highlights.md](fishgate-highlights.md)（FishGate Phase A・A2：ハイライト連動、#692。端末の線の実測と表への対応・取り込みの規則・記録タブの出し方・保存先の説明の場所の一覧・ダッシュボードの数え方・DB の本人作業の順序）
+- [fishgate-greekn.md](fishgate-greekn.md)（FishGate Phase A・A3：Greekn 連動、#695。Greekn・ワークスペースの URL と状態の実測・URL の約束（戻りの2段）・記録の形（kind search と語カード）・未ログインの案内・DB の本人作業の順序）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）
 - [morph-gap-resolution-design.md](morph-gap-resolution-design.md)

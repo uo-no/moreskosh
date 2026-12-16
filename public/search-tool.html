@@ -1951,6 +1951,30 @@ body.is-lobby .search-input-wrap {
     background: var(--highlight-light);
 }
 .hit-open-btn-lg:active { transform: scale(0.97); }
+/* #695（FishGate Phase A A3）：FishGate との連動。ヒットの下の1行（比較で開く・＋ 記録する）、語のページの「＋ 記録する」、
+   押したときだけの1行の案内、画面の下に常に出す「← 元の箇所へ戻る」。本文の読みを邪魔しないよう、小さく控えめに */
+.hit-footer.has-fg { flex-wrap: wrap; }
+.fg-hit-row, .fg-word-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-sp-2); }
+.fg-word-row { margin: var(--s-sp-2) 0 var(--s-sp-3); }
+.fg-btn { display: inline-flex; align-items: center; min-height: 32px; padding: 3px 12px; font: inherit; font-size: var(--s-ts-xs); color: var(--s-text-sub); background: transparent; border: 1px dashed var(--s-border); border-radius: var(--s-radius-btn); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.fg-btn:hover:not(:disabled) { color: var(--s-text); border-style: solid; border-color: var(--s-divider-strong); background: var(--s-surface-2); }
+.fg-btn:disabled { cursor: default; }
+.fg-btn.is-done { border-style: solid; color: var(--s-text-hint); }
+.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.fg-word-note { font-size: var(--s-ts-xs); color: var(--s-text-hint); }
+.fg-guide, .fg-msg { flex: 1 1 100%; margin: 0; font-size: var(--s-ts-xs); color: var(--s-text-sub); line-height: var(--s-lh-tight); }
+.fg-guide a { color: var(--s-text); }
+.fg-guide-x { margin-left: var(--s-sp-2); font: inherit; color: var(--s-text-hint); background: none; border: 0; cursor: pointer; padding: 0 4px; }
+.fg-target { outline: 2px solid var(--s-divider-strong); outline-offset: 4px; }
+.fg-return { position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; display: flex; align-items: center; gap: var(--s-sp-3); padding: var(--s-sp-2) var(--s-sp-4) calc(var(--s-sp-2) + env(safe-area-inset-bottom, 0px)); background: var(--s-surface); border-top: 1px solid var(--s-border); box-shadow: 0 -2px 10px rgba(28, 26, 22, 0.06); font-size: var(--s-ts-sm); }
+.fg-return-a { display: inline-block; line-height: 30px; min-height: 36px; box-sizing: border-box; padding: 2px 14px; color: var(--s-text); text-decoration: none; border: 1px solid var(--s-divider-strong); border-radius: var(--s-radius-btn); background: var(--s-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.fg-return-a:hover { background: var(--s-surface-2); }
+.fg-return-n { flex: 1 1 0; min-width: 0; color: var(--s-text-hint); font-size: var(--s-ts-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fg-pending { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 151; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-sp-2); width: min(680px, calc(100vw - 24px)); box-sizing: border-box; padding: var(--s-sp-2) var(--s-sp-3); background: var(--s-surface); border: 1px solid var(--s-divider-strong); border-radius: var(--s-radius-btn); box-shadow: var(--s-shadow-modal); font-size: var(--s-ts-sm); }
+.fg-pending-t { flex: 1 1 auto; min-width: 0; color: var(--s-text); }
+body.has-fg-return .fg-pending { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+body.has-fg-return { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+body.has-fg-return #morph-filter-fab { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 .hit-morph-btn {
     display: inline-flex; align-items: center;
     padding: 5px 14px;
@@ -2573,6 +2597,9 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
 <script src="../assets/js/book-master.js"></script>
 <script src="../assets/js/shared-ui.js"></script>
 <script src="../assets/js/morph-decoder.js"></script>
+<!-- #695（FishGate Phase A A3）：FishGate のワークスペースとの連動の受け口（戻り先の保持・比較で開く・＋ 記録する）。書名は book-data.js（SB_BOOKS） -->
+<script src="/app/state/book-data.js"></script>
+<script src="/app/search/fishgate-link.js"></script>
 <script>
 /* ============================================================
    書物マスター: books.json が唯一の出典（book-master.js 経由）。
@@ -5630,6 +5657,8 @@ function syncURL() {
     if (_layers.prox && currentDist !== 5) p.set('dist', String(currentDist));
     if (_genreTab === 'rel' || _genreTab === 'syn') p.set('tab', _genreTab);   /* 形態は既定で付けない（#82）。統語は ?tab=syn（#202） */
     if (_lemmaTab && query && _lemmaTabsVisible()) p.set('lemma_tab', _lemmaTab);
+    /* #695：FishGate のワークスペースから来たときの戻り先（fg・fgw）。検索条件ではないが、再読み込み・共有・「戻る」で保つため残す */
+    if (window.FishGateLink) for (const [k, v] of FishGateLink.urlParams()) p.set(k, v);
     if (query && _coocExcl.length) p.set('excl', _coocExcl.map(e => e.lemma + ':' + e.word).join(','));   /* #215：除外（レンマ:語 をカンマ区切り） */   /* #201：lemma タブ。「すべて」（既定）は付けない */
 
     /* 言語プレフィックス（/ja・/en・/es・/sv）は i18n.js が起動時に取り除く。入ってきた URL の保持ではなく、
@@ -6163,6 +6192,8 @@ function _buildUnifiedCard(anchorGi,entry,words,word2){
         });
     }
 
+    /* #695：FishGate との連動（比較で開く・＋ 記録する）。新約のヒット・日本語の画面だけ（判定は fishgate-link.js） */
+    if(window.FishGateLink)FishGateLink.decorateHit(card,tok,anchorGi);
     return card;
 }
 
@@ -6609,6 +6640,7 @@ function _igsdDecorateGreekQuery(query,word2,words){
         if(!isStrongQ)_igsdGreekOpener={query,open}; // 見出し（result-query-label）クリックでも同じ語のページを開く（番号検索の見出しは従来どおり辞書モーダル）
         const countEl=document.getElementById('hits-count');
         countEl.parentNode.insertBefore(bar,countEl);
+        if(window.FishGateLink&&!isStrongQ)FishGateLink.onWordOpener(open);   /* #695：ログインから戻ったとき（語のページで押した）は開き直す */
     });
 }
 /* 語グループ行の「語義で整理済み」バッジと語名リンク（旧 _igsdDecorateBar）は #201 で廃止。
@@ -6699,6 +6731,7 @@ function _igsdRenderPage(page,entry,data,giMap,group,query,word2,words,close){
         <span class="igsd-meta">${_escH(entry.strong)}</span>
         <span class="igsd-meta">${_tp('search.word.total','全{n}回（新約）',Number(entry.total),{n:Number(entry.total).toLocaleString()})}</span>`;
     page.appendChild(head);
+    if(window.FishGateLink)FishGateLink.decorateWordPage(page,entry);   /* #695：元の箇所で選んでいた語なら「＋ 記録する」（語カード） */
     const _srcTxt=_igsdSourceText(data);
     if(_srcTxt){const src=document.createElement('div');src.className='igsd-source';src.textContent=_srcTxt;page.appendChild(src);
         const gl=document.createElement('div');gl.className='igsd-source';gl.textContent=_tf('search.word.glauxCredit','LXX・教父の裏づけ判定は GLAUx（Alek Keersmaekers, KU Leuven, CC BY-SA 4.0）のコーパスに基づく');page.appendChild(gl);}

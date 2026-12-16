@@ -818,8 +818,12 @@
    */
   /* #685：parallel（並行箇所の注釈から記録した箇所）・xref（相互参照の列から記録した箇所）。どちらも箇所の表記（citation）だけを持つ。本文は持たない */
   /* #692：passage（ハイライトから記録した節）。節単位・複数語の範囲のハイライトを「＋ 記録する」で昇格したときの記録。箇所だけを持つ */
-  const COLLECT_KINDS = ['word_card', 'memo', 'translation', 'parallel', 'xref', 'passage'];
-  const LINK_KINDS = ['parallel', 'xref'];
+  /* #695（A3 Greekn 連動）：search（Greekn の検索結果のヒットから記録した箇所）。並行箇所・相互参照と同じ「記録した箇所」の形
+     （起点＝ワークスペースで開いていた箇所の節、行き先＝ヒットの箇所の表記 citation）に、検索条件の要約（body。出典の1行）を添える */
+  const COLLECT_KINDS = ['word_card', 'memo', 'translation', 'parallel', 'xref', 'search', 'passage'];   /* 並び＝同じ節の中の表示順（記録した箇所の種類をまとめる） */
+  const LINK_KINDS = ['parallel', 'xref', 'search'];
+  const LINK_ROW_KINDS = ['parallel', 'xref'];   /* linkRow が作る種類（search は searchRow で作る。要約が要るため） */
+  const SEARCH_SUMMARY_MAX = 200;   /* DB の check（kind＝search の body）と同じ上限 */
   const COLLECT_BODY_MAX = 20000;   /* DB の check（collected_items.body）と同じ上限 */
   /* 辞書カード（buildCards の1枚）→ 保存する語カードのポインタ。語の無いカード（見出し語・Strong が無い）は null */
   function wordCardPointer(card, ref) {
@@ -862,13 +866,26 @@
   /* #685：記録した箇所（並行箇所・相互参照）の行。起点は開いている箇所の節（verse）、行き先は箇所の表記（citation。"MRK 15:47" など）。
      表記が箇所の形でないもの・長すぎるものは null */
   function linkRow(kind, ref, verse, citation) {
-    if (!LINK_KINDS.includes(kind) || !ref || !ref.book) return null;
+    if (!LINK_ROW_KINDS.includes(kind) || !ref || !ref.book) return null;
     const v = Number(verse);
     const c = String(citation == null ? '' : citation).trim();
     if (!Number.isInteger(v) || v < 1 || !/^[1-3]?[A-Z]{2,3} \d+:[\d,\-:; ]+$/.test(c) || c.length > 64) return null;
     return { kind, book: ref.book, chapter: Number(ref.ch), verse: v, citation: c };
   }
-  /* 同じ記録（種類・起点の箇所・行き先が同じ）か */
+  /* #695：Greekn の検索結果のヒットから記録した箇所の行。anchor＝起点（{ book, ch, verse }：ワークスペースで開いていた箇所の節。
+     ワークスペースを経由していないときはヒットの節そのもの）、citation＝ヒットの箇所の表記（"JHN 1:14"）、summary＝検索条件の要約。
+     要約は空白をつめて上限で切る（検索条件そのものは持たない）。形が合わないものは null */
+  function searchRow(anchor, citation, summary) {
+    if (!anchor || !anchor.book) return null;
+    const v = Number(anchor.verse);
+    const c = String(citation == null ? '' : citation).trim();
+    if (!Number.isInteger(v) || v < 1 || !/^[1-3]?[A-Z]{2,3} \d+:\d+$/.test(c)) return null;
+    let sum = String(summary == null ? '' : summary).replace(/\s+/g, ' ').trim();
+    if (!sum) return null;
+    if (sum.length > SEARCH_SUMMARY_MAX) sum = sum.slice(0, SEARCH_SUMMARY_MAX - 1) + '…';
+    return { kind: 'search', book: String(anchor.book), chapter: Number(anchor.ch), verse: v, citation: c, body: sum };
+  }
+  /* 同じ記録（種類・起点の箇所・行き先が同じ）か。search は要約を問わない（同じ起点から同じヒットを2つ作らない） */
   function sameLink(a, b) {
     return !!a && !!b && LINK_KINDS.includes(a.kind) && a.kind === b.kind && a.book === b.book
       && Number(a.chapter) === Number(b.chapter) && Number(a.verse) === Number(b.verse) && a.citation === b.citation;
@@ -930,7 +947,7 @@
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
     buildCards, lemmaStrongsFor, expandCandidates, SENSE_CANDIDATES_NOTE,
     COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,
-    LINK_KINDS, linkRow, sameLink,
+    LINK_KINDS, linkRow, sameLink, searchRow, SEARCH_SUMMARY_MAX,
     highlightRecordRow, sameHighlightRecord, highlightsForRange,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
