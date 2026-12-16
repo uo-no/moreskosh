@@ -147,15 +147,15 @@ function scriptureSamples() {
       return el ? { lemma: el.querySelector('.cmp-card-m .cmp-gk-l').textContent, sense: (el.querySelector('.cmp-sense .cmp-badge') || {}).textContent, label: (el.querySelector('.cmp-sense-l') || {}).textContent, def: (el.querySelector('.cmp-sense-d') || {}).textContent, text: el.querySelector('.cmp-card-gk').textContent } : null;
     }, vid);
     await page.click(`.cmp-card[data-vid="${vid}"] .cmp-coll-add`);
-    await page.waitForFunction((v) => { const b = document.querySelector(`.cmp-coll-add[data-vid="${CSS.escape(v)}"]`); return b && b.disabled && /集めました/.test(b.textContent); }, vid, { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction((v) => { const b = document.querySelector(`.cmp-coll-add[data-vid="${CSS.escape(v)}"]`); return b && b.disabled && /記録済み/.test(b.textContent); }, vid, { timeout: 5000 }).catch(() => {});
     const post = collWrites(db).find((r) => r.method === 'POST');
     const keys = post && post.body ? Object.keys(post.body).sort() : [];
     check('B 「集める」で語カードを保存。送る中身はポインタだけ（種類・書・章・節・見出し語・Strong・語義番号・引用ポインタ）',
       !!post && keys.every((k) => POINTER_KEYS.includes(k)) && post.body.kind === 'word_card' && post.body.book === 'ROM' && post.body.chapter === 1 && post.body.lemma === card.lemma
         && /^G\d+/.test(post.body.strong) && card.sense === '語義 ' + post.body.sense_no && post.body.citation === null && !('body' in post.body),
       post ? JSON.stringify(post.body) : 'POST なし');
-    check('B 押した後は「集めました」（同じ語カードを二重に保存しない）・箇所バーの件数が 1',
-      (await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.disabled && /集めました/.test(b.textContent)).catch(() => false)) && (await chipCount(page)) === 1);
+    check('B 押した後は「記録済み」（同じ語カードを二重に保存しない）・箇所バーの件数が 1',
+      (await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.disabled && /記録済み/.test(b.textContent)).catch(() => false)) && (await chipCount(page)) === 1);
 
     /* 「集めたもの」の面を出す（箇所バーのボタン）。2面のときは1面足して辞書の面を残す */
     await page.click('#cmp-bar .cmp-coll-chip');
@@ -204,7 +204,7 @@ function scriptureSamples() {
     /* #615：辞書は語タブ。#661：右の面に「集めたもの」タブ（件数つき）があり、箇所バーと同じ件数 */
     const tabN = await page.$eval('.cmp-itab[data-itab="collected"] .cmp-itab-n', (b) => (b.hidden ? 0 : Number(b.textContent))).catch(() => -1);
     await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
-    check('D 箇所バーの件数が 2（右の面の「集めたもの」タブの件数も 2。#661）、辞書のカード（語義タブ）は「集めました」のまま',
+    check('D 箇所バーの件数が 2（右の面の「集めたもの」タブの件数も 2。#661）、辞書のカード（語義タブ）は「記録済み」のまま',
       (await chipCount(page)) === 2 && tabN === 2 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.disabled).catch(() => false)));
 
     await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);   /* 以下は右の面の「集めたもの」で見る（#661：箇所バーのショートカットからも同じタブに着く） */
@@ -223,7 +223,7 @@ function scriptureSamples() {
     await settle(page);
     const n5 = await chipCount(page);
     const lane5 = await page.$$eval(`${lane} .cmp-coll-i`, (l) => l.length).catch(() => -1);
-    check('F 範囲の外（5–7節）では件数に入れず面にも出さない（同じ章なので読み直さない）', n5 === 0 && lane5 === 0 && /ほかの節にも、集めたものが2件/.test(await page.textContent(lane)) && collReads(db).length === before + 1, `件数=${n5} 面=${lane5}`);
+    check('F 範囲の外（5–7節）では件数に入れず面にも出さない（同じ章なので読み直さない）', n5 === 0 && lane5 === 0 && /ほかの節にも、記録が2件/.test(await page.textContent(lane)) && collReads(db).length === before + 1, `件数=${n5} 面=${lane5}`);
     await page.selectOption('#cmp-ch', '2');
     await settle(page);
     await page.waitForTimeout(400);

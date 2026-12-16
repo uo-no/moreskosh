@@ -26,7 +26,7 @@
     { id: 'home', label: 'ホーム' },
     { id: 'text', label: '本文' },
     { id: 'word', label: '語' },
-    { id: 'collected', label: '記録' },   /* #671：「集めたもの」→「記録」（下部ナビの表示だけ。面の名前は別途検討中） */
+    { id: 'collected', label: '記録' },   /* #671：「集めたもの」→「記録」。#676 でワークスペースの面・タブ名も「記録」に揃えた */
   ];
   function icon(id) {
     return `<svg class="pnav-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">${ICONS[id] || ''}</svg>`;
