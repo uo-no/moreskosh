@@ -121,6 +121,10 @@ Stripe → POST /api/billing/webhook（署名を確かめ、Stripe から最新�
 
 /pdf のページ分のクレジット（都度払い）は同じ Worker・同じ webhook のエンドポイントで扱う（`/api/billing/pdf-checkout`、`checkout.session.completed` の mode=payment）。設定・運用は [pdf-credit.md](pdf-credit.md)。
 
+## 3.2 異常の記録と通知（#672）
+
+課金まわりの Worker の失敗（webhook の署名検証失敗・webhook 処理の例外・課金 API の例外）は Supabase の `ops_events` に記録し、本番では Resend で運営者へ通知する（同じ種類は1時間に1通）。応答コードは変えない。設定・運用は [ops-events.md](ops-events.md)。
+
 ## 4. 残り（この PR に入れていないもの）
 
 - DB 側での書き込みの制限（解約後に枠1・枠2・設定へ書けないようにする RLS）：今は /prep の入口の出し分けで止めている（解約後は /prep を開けないので書く画面が無い）。必要なら別アクション（FUTURE）。
