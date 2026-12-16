@@ -11,7 +11,9 @@
  *       最近見た箇所（viewed_items）は読まない・出さない
  *   D5. 初めての面（続きも記録も無い）：見出し「今日は、どこを開きますか。」と1行。一覧は出さない。崩れない
  *   D6. スマホ幅：入力欄はボトムナビのすぐ上に固定（#698）、カードは横スクロール、下部ナビ（ホーム／本文／語／記録）。はみ出しなし
- *   D7. 記録の読み込みに失敗しても、続きからと失敗の1行を出して崩れない。ご利用の状態は最後に1行
+ *   D7. 記録の読み込みに失敗しても、続きからと失敗の1行を出して崩れない
+ *   D8. 最近の備えの行形（#699）：小さい灰色の見出し・2行の行（箇所名／灰色の要約）・区切り線なし・「続きから」は文字で添える・日付の独立欄なし
+ *   D9. ご利用の状態と利用規約・プライバシーポリシーはアカウントメニューの中。使える状態では一覧の下に何も出ず、使えない状態では案内とボタンが残る
  *
  * 実行：node tests/browser/verify-prep-dashboard.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -39,12 +41,13 @@ const ITEMS = [
   { id: 'h', kind: 'memo', book: 'REV', chapter: 1, verse: 1, verse_end: null, body: 'x', updated_at: day(8) },
 ];
 
-async function open(browser, vp, { last = null, items = [], fail = false, local = null } = {}) {
+async function open(browser, vp, { last = null, items = [], fail = false, local = null, sub = null } = {}) {
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: Number(process.env.DSF) || 1 });   /* DSF=2 で人に見せるスクリーンショット */
   const reads = { viewed: 0, collected: 0 };
   await ctx.route(SB + '/rest/v1/**', (route) => {
     const u = route.request().url();
     const cors = { 'access-control-allow-origin': '*' };
+    if (sub && /\/subscriptions\?/.test(u)) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(sub) });
     if (/\/viewed_items/.test(u)) { reads.viewed++; return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' }); }
     if (/\/collected_items\?/.test(u) && route.request().method() === 'GET') {
       reads.collected++;
@@ -86,7 +89,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const d = await page.evaluate(() => {
         const txt = (s) => Array.from(document.querySelectorAll(s)).map((e) => e.textContent.trim());
         const cs = getComputedStyle(document.querySelector('.dsh-band'));
-        const rows = Array.from(document.querySelectorAll('#dsh-recent .dsh-item')).map((a) => ({ href: a.getAttribute('href'), p: a.querySelector('.dsh-item-p').textContent, m: (a.querySelector('.dsh-item-m') || {}).textContent || '' }));
+        const rows = Array.from(document.querySelectorAll('#dsh-recent .dsh-item')).map((a) => ({ href: a.getAttribute('href'), p: a.querySelector('.dsh-item-p').textContent, m: (a.querySelector('.dsh-item-m') || {}).textContent || '', kids: a.children.length }));
         const colors = [];
         for (const el of document.querySelectorAll('body *')) { const s = getComputedStyle(el); colors.push(s.color, s.backgroundColor, s.borderTopColor); }
         const green = colors.filter((c) => { const m = /rgba?\((\d+), (\d+), (\d+)/.exec(c); return m && (Math.abs(m[1] - m[2]) > 12 || Math.abs(m[2] - m[3]) > 12); });
@@ -99,7 +102,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
           themes: txt('#dsh-themes .dsh-card-n'), words: txt('#dsh-words .dsh-card-n'), wordsGrc: txt('#dsh-words [lang="grc"]'), places: txt('.dsh-card-p'),
           wordHref: Array.from(document.querySelectorAll('#dsh-words a')).map((a) => a.getAttribute('href')),
           rows, hero: !document.getElementById('dsh-hero').hidden, viewedSec: !!document.getElementById('dsh-viewed'),
-          plan: document.getElementById('dsh-plan').textContent, planLast: document.querySelector('#dsh-main').lastElementChild.previousElementSibling.classList.contains('dsh-plan'),
+          plan: document.getElementById('dsh-plan').textContent, planInMenu: !!document.querySelector('#dsh-menu #dsh-plan'), warnHidden: document.getElementById('dsh-plan-warn').hidden, mainLast: document.querySelector('#dsh-main').lastElementChild.id,
           rail: document.querySelectorAll('aside, [role="navigation"]:not(#dsh-nav)').length, green: green.slice(0, 3), btn: getComputedStyle(document.querySelector('#dsh-find .dsh-btn')).borderRadius,
         };
       });
@@ -110,12 +113,36 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
         && d.places.join('|') === 'ルカ 24:1–12|ローマ 1:1–7 から|マタイ 5:3–12|ヘブル 11:1 から|1ヨハネ 4:7–12 から|エペソ 1:3–14 から', JSON.stringify(d.themes.concat(d.words, d.places)));
       check('D3 語カードの行き先は代表箇所＋#w=Strong', d.wordHref.join() === '/prep/heb/11-1#w=G4102,/prep/1jn/4-7-12#w=G26,/prep/eph/1-3-14#w=G5485', d.wordHref.join());
       const hrefs = d.rows.map((x) => x.href);
-      check('D4 先頭は「続きから」（同じ章の記録があればその行に印。開く先は最後の範囲）', d.rows[0] && d.rows[0].href === '/prep/luk/1-1-4' && /続きから/.test(d.rows[0].p) && /ルカ 1:1–4/.test(d.rows[0].p) && /語カード 1・メモ 1/.test(d.rows[0].m), JSON.stringify(d.rows[0]));
+      check('D4 先頭は「続きから」（同じ章の記録があればその行に印。開く先は最後の範囲）', d.rows[0] && d.rows[0].href === '/prep/luk/1-1-4' && /続きから/.test(d.rows[0].p) && /ルカ 1:1–4/.test(d.rows[0].p) && /^語カード 1・メモ 1・\d+月\d+日$/.test(d.rows[0].m), JSON.stringify(d.rows[0]));
       check('D4 記録のある箇所は最近触った順に最大5件（続きからを含めて先頭＋4件）', JSON.stringify(hrefs) === JSON.stringify(['/prep/luk/1-1-4', '/prep/rom/8-28', '/prep/jhn/3-16', '/prep/mat/5-3', '/prep/eph/2-8']), JSON.stringify(hrefs));
-      check('D4 訳文は別の欄にせず「自分の訳文あり」の印（アカウントの訳文）', /自分の訳文あり/.test(d.rows[2].p) && !/自分の訳文あり/.test(d.rows[1].p), d.rows.map((x) => x.p).join(" | "));
+      check('D4 訳文は別の欄にせず2行目の要約に「自分の訳文あり」（アカウントの訳文）', /^自分の訳文あり・\d+月\d+日$/.test(d.rows[2].m) && !/自分の訳文あり/.test(d.rows[1].m) && !/自分の訳文あり/.test(d.rows[2].p), d.rows.map((x) => x.m).join(' | '));
       check('D4 最近見た箇所（viewed_items）は読まず、欄も無い', reads.viewed === 0 && !d.viewedSec && reads.collected === 1, JSON.stringify(reads));
-      check('D7 ご利用の状態は最後に小さく1行（現行の判定・言い方）', /ご利用中です/.test(d.plan) && d.planLast && !d.hero, d.plan);
+      check('D9 ご利用の状態の1行（現行の判定・言い方）はアカウントメニューの中。使える状態では一覧の下に何も出ない', /ご利用中です/.test(d.plan) && d.planInMenu && d.warnHidden && d.mainLast === 'dsh-plan-warn' && !d.hero, JSON.stringify({ plan: d.plan, inMenu: d.planInMenu, warnHidden: d.warnHidden }));
       check('D1 ページのエラーなし', page.errors.length === 0, page.errors.join(' | '));
+      /* D8：行形 */
+      const f8 = await page.evaluate(() => {
+        const cs = (e) => getComputedStyle(e);
+        const h = cs(document.getElementById('dsh-recent-h'));
+        const li = document.querySelector('#dsh-recent .dsh-list li');
+        const item = document.querySelector('#dsh-recent .dsh-item');
+        const t = cs(item.querySelector('.dsh-item-t'));
+        const c = document.querySelector('#dsh-recent .dsh-item-c');
+        const lis = Array.from(document.querySelectorAll('#dsh-recent .dsh-list li'));
+        const gap = lis[1].getBoundingClientRect().top - lis[0].getBoundingClientRect().bottom;
+        return { hSize: h.fontSize, hW: h.fontWeight, hColor: h.color, lib: cs(li).borderBottomWidth, tDeco: t.textDecorationLine, tW: t.fontWeight, cText: c && c.textContent, cColor: c && cs(c).color, cBg: c && cs(c).backgroundColor,
+          marks: document.querySelectorAll('.dsh-mark').length, when: document.querySelectorAll('.dsh-item-w').length, conts: document.querySelectorAll('.dsh-item-c').length, kids: Array.from(document.querySelectorAll('#dsh-recent .dsh-item')).every((a) => a.children.length === 2),
+          mColor: cs(item.querySelector('.dsh-item-m')).color, gap: Math.round(gap), over: document.documentElement.scrollWidth - innerWidth };
+      });
+      check('D8 見出し「最近の備え」は小さい灰色の通常の太さ', f8.hW === '400' && parseFloat(f8.hSize) <= 14 && f8.hColor !== 'rgb(26, 26, 26)', JSON.stringify({ hSize: f8.hSize, hW: f8.hW, hColor: f8.hColor }));
+      check('D8 行は2行（箇所名／灰色の要約）。箇所名は太字・下線なし。区切り線なし。日付の独立欄・札・黒ピルなし', f8.kids && f8.tDeco === 'none' && Number(f8.tW) >= 600 && f8.lib === '0px' && f8.marks === 0 && f8.when === 0 && f8.mColor !== 'rgb(26, 26, 26)', JSON.stringify(f8));
+      check('D8 「続きから」は先頭の1行だけ、箇所名の横の小さい灰色の文字（黒ピルでない）。行の間隔は広め', f8.conts === 1 && f8.cText === '続きから' && f8.cBg === 'rgba(0, 0, 0, 0)' && f8.cColor !== 'rgb(255, 255, 255)' && f8.gap >= 0, JSON.stringify({ n: f8.conts, c: f8.cColor, bg: f8.cBg, gap: f8.gap }));
+      check('D8 PC：横スクロールなし', f8.over <= 0, String(f8.over));
+      /* D9：メニューを開くと既存項目＋ご利用の状態1行＋規約リンク */
+      await page.click('#dsh-menu-b');
+      await shot(page, 'dashboard-pc-menu.png');
+      const mn = await page.evaluate(() => ({ open: !document.getElementById('dsh-menu').hidden, plan: document.querySelector('#dsh-menu #dsh-plan').textContent, links: Array.from(document.querySelectorAll('#dsh-menu .dsh-menu-links a')).map((a) => a.textContent + '=' + a.getAttribute('href')), badge: document.querySelector('#dsh-menu [data-account-badge]').textContent.trim().length > 0, acct: !!document.querySelector('#dsh-menu a[href^="/account"]') }));
+      check('D9 アカウントメニューにご利用の状態1行と利用規約・プライバシーポリシー。既存項目（ログイン状態・アカウント設定）も残る', mn.open && /ご利用中です/.test(mn.plan) && mn.links.join() === '利用規約=/terms,プライバシーポリシー=/privacy' && mn.badge && mn.acct, JSON.stringify(mn));
+      await page.click('#dsh-menu-b');
 
       /* D2：箇所入力 */
       await page.fill('#dsh-q', 'ルカ1章1–2節');
@@ -195,8 +222,8 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(150);
       await shot(page, 'dashboard-sp-end.png');
-      const e = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return { fb: Math.round(r('#dsh-find').bottom), nt: Math.round(r('#dsh-nav').top), foot: Math.round(r('#dsh-main .dsh-foot').bottom), ft: Math.round(r('#dsh-find').top), over: document.documentElement.scrollWidth - innerWidth }; });
-      check('D6 スマホ：スクロール末尾でも入力欄は位置を保ち、フッターは入力欄の上に出る。横スクロールなし', Math.abs(e.fb - e.nt) <= 1 && e.foot <= e.ft && e.over <= 0, JSON.stringify(e));
+      const e = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return { fb: Math.round(r('#dsh-find').bottom), nt: Math.round(r('#dsh-nav').top), foot: Math.round(r('#dsh-recent').bottom), ft: Math.round(r('#dsh-find').top), over: document.documentElement.scrollWidth - innerWidth }; });
+      check('D6 スマホ：スクロール末尾でも入力欄は位置を保ち、最後の行は入力欄の上に出る。横スクロールなし', Math.abs(e.fb - e.nt) <= 1 && e.foot <= e.ft && e.over <= 0, JSON.stringify(e));
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.fill('#dsh-q', 'ルカ 99');
       await shot(page, 'dashboard-sp-typing.png');
@@ -205,6 +232,25 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await shot(page, 'dashboard-sp-pick.png');
       const k = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return { pb: Math.round(r('#dsh-pick').bottom), ft: Math.round(r('#dsh-find').top), pos: getComputedStyle(document.getElementById('dsh-pick')).position }; });
       check('D6 スマホ：読めない入力では書・章の選択が入力欄のすぐ上（固定）に出る。閉じると消える', Math.abs(k.pb - k.ft) <= 1 && k.pos === 'fixed' && (await (async () => { await page.click('#dsh-pick-x'); return !(await page.isVisible('#dsh-pick')); })()), JSON.stringify(k));
+      await ctx.close();
+    }
+    /* D9：使えない状態（ご利用プラン終了）→ 一覧の下に案内とボタン。スマホ */
+    {
+      const sub = { status: 'canceled', plan: 'monthly', current_period_end: new Date(Date.now() - 86400e3).toISOString(), cancel_at_period_end: false, updated_at: '2026-12-09T00:00:00Z' };
+      const { ctx, page } = await open(browser, SP, { last: '/prep/rom/8', items: ITEMS, sub });
+      await page.goto(base + '/prep/dashboard');
+      await waitReady(page);
+      await shot(page, 'dashboard-sp-unusable.png');
+      const u = await page.evaluate(() => { const w = document.getElementById('dsh-plan-warn'); const r = w.getBoundingClientRect(); const f = document.getElementById('dsh-find').getBoundingClientRect(); return { shown: !w.hidden, note: document.getElementById('dsh-plan-note').textContent, btn: document.getElementById('dsh-plan-go').textContent.trim(), href: document.getElementById('dsh-plan-go').getAttribute('href'), menuPlan: document.getElementById('dsh-plan').textContent, over: document.documentElement.scrollWidth - innerWidth, below: r.top > document.getElementById('dsh-recent').getBoundingClientRect().bottom }; });
+      check('D9 使えない状態では、一覧の下に現行の案内文と「アカウント設定を開く」ボタンが残る（メニュー内の1行と同じ文）', u.shown && /終了しています/.test(u.note) && u.note === u.menuPlan && u.btn === 'アカウント設定を開く' && u.href === '/account' && u.below && u.over <= 0, JSON.stringify(u));
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const e = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return { btn: Math.round(r('#dsh-plan-go').bottom), ft: Math.round(r('#dsh-find').top) }; });
+      check('D9 スマホ：使えない状態でも末尾の案内ボタンが固定入力欄に隠れない', e.btn <= e.ft, JSON.stringify(e));
+      await page.click('#dsh-menu-b');
+      await shot(page, 'dashboard-sp-menu.png');
+      const mm = await page.evaluate(() => { const m = document.getElementById('dsh-menu').getBoundingClientRect(); return { l: Math.round(m.left), r: Math.round(m.right), w: innerWidth, over: document.documentElement.scrollWidth - innerWidth }; });
+      check('D9 スマホ：アカウントメニューは画面内に収まり、横スクロールなし', mm.l >= 0 && mm.r <= mm.w && mm.over <= 0, JSON.stringify(mm));
+      check('D9 スマホ：エラーなし', page.errors.length === 0, page.errors.join(' | '));
       await ctx.close();
     }
     /* D7：記録の読み込みに失敗 */
