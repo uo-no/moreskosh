@@ -35,6 +35,11 @@ body { background: var(--bg); color: var(--text-main); font-family: var(--font-u
 .st-prog { font-size: var(--text-caption); color: var(--text-sub); margin: 0; }
 .st-main { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: var(--space-xl) var(--space-md) calc(var(--space-xl) * 2); }
 .st-loading { font-size: var(--text-caption); color: var(--text-sub); }
+/* #700：進捗バー。数字（1 / 3）の行の直下・質問文の上。等しい3つの区切りで、点いている数＝今の問数（無彩色のみ）。質問画面だけに出す */
+.st-bar { display: flex; gap: 6px; height: 6px; margin: 0 0 var(--space-lg); }
+.st-bar i { flex: 1 1 0; border-radius: 3px; background: var(--border-strong); transition: background-color 250ms ease; }
+.st-bar i.on { background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .st-bar i { transition: none; } }
 .st-step h1, .st-done h1 { font-size: var(--text-title); font-weight: var(--weight-semibold); line-height: 1.5; margin: 0 0 var(--space-md); }
 .st-step .st-lead { font-size: var(--text-caption); color: var(--text-sub); margin: 0 0 var(--space-md); line-height: 1.7; }
 .st-opts { list-style: none; margin: 0 0 var(--space-md); padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
@@ -43,6 +48,9 @@ body { background: var(--bg); color: var(--text-main); font-family: var(--font-u
 .st-opt input { width: 20px; height: 20px; margin: 0; accent-color: var(--fg-strong); flex: none; }
 .st-opt:has(input:checked) { border-color: var(--fg-strong); box-shadow: 0 0 0 1px var(--fg-strong) inset; }
 .st-opt:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.st-opt-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.st-opt-note { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.6; }
+.st-confirm { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.6; min-height: 4.8em; margin: 0 0 var(--space-sm); }   /* #700：出入りで「進む」ボタンが跳ねないよう、3行ぶんの高さを先に確保する */
 .st-sub { margin: 0 0 var(--space-md) var(--space-lg); padding-left: var(--space-md); border-left: 2px solid var(--border-strong); }
 .st-sub[hidden] { display: none; }
 .st-sub .st-sublead { font-size: var(--text-caption); color: var(--text-sub); margin: 0 0 var(--space-sm); }
@@ -78,6 +86,7 @@ a.st-link { display: inline-block; }
 </div></header>
 <main class="st-main" id="st-main">
     <p class="st-loading" id="st-loading">読み込んでいます…</p>
+    <div class="st-bar" id="st-bar" role="progressbar" aria-label="はじめの3問の進み具合" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="3問中1問目" hidden><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
 
     <section class="st-step" id="st-q1" hidden aria-labelledby="st-q1-h">
         <h1 id="st-q1-h">聖書研究で使う言語は？</h1>
@@ -106,15 +115,17 @@ a.st-link { display: inline-block; }
             <li><label class="st-opt"><input type="radio" name="imp" value="yes"> 取り込む</label></li>
             <li><label class="st-opt"><input type="radio" name="imp" value="later"> あとで</label></li>
         </ul>
+        <p class="st-confirm" id="st-q2-confirm" role="status" aria-live="polite"></p>
         <p class="st-msg" id="st-q2-msg" role="status" aria-live="polite"></p>
     </section>
 
     <section class="st-step" id="st-q3" hidden aria-labelledby="st-q3-h">
-        <h1 id="st-q3-h">語を調べるときは</h1>
-        <p class="st-lead">ワークスペース右の面が、最初に開く内容です。</p>
+        <h1 id="st-q3-h">学びや説教の準備で、横に何を置きますか</h1>
+        <p class="st-lead">一番近いものを選んでください。最初に開く画面が変わります。あとからいつでも切り替えられます。</p>
         <ul class="st-opts">
-            <li><label class="st-opt"><input type="radio" name="look" value="dict"> 語義を確かめる</label></li>
-            <li><label class="st-opt"><input type="radio" name="look" value="dist"> 使い方の分布まで見る</label></li>
+            <li><label class="st-opt"><input type="radio" name="side" value="tool"> <span class="st-opt-body"><span>Logosなど、調べるソフトの横に</span><span class="st-opt-note">1節ずつの比較と、語の意味から開きます</span></span></label></li>
+            <li><label class="st-opt"><input type="radio" name="side" value="paper"> <span class="st-opt-body"><span>紙の聖書や注解書の横に</span><span class="st-opt-note">本文と、語の意味・使われ方から開きます</span></span></label></li>
+            <li><label class="st-opt"><input type="radio" name="side" value="see"> <span class="st-opt-body"><span>まず、何ができるか見てみたい</span><span class="st-opt-note">基本の形で開きます。本文と語の意味から、ほかの画面も切り替えられます</span></span></label></li>
         </ul>
         <p class="st-msg" id="st-q3-msg" role="status" aria-live="polite"></p>
         <div class="st-ask" id="st-overwrite" role="alertdialog" aria-labelledby="st-overwrite-t" hidden>
