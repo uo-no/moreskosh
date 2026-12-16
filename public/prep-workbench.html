@@ -130,7 +130,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-rtab:hover { color: var(--text-main); }
 .cmp-rtab.on { color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: var(--weight-semibold); }
 .cmp-rctl { display: inline-flex; align-items: center; min-width: 0; flex: 0 1 auto; }
-.cmp-rctl .cmp-read-sel { max-width: 100%; }
+.cmp-rctl .cmp-read-sel, .cmp-rctl .cmp-otread-sel { max-width: 100%; }
 /* #682：「語の役割で読む」の独立レイヤー。入口は「○○を読む」の操作の横、戻りはレイヤーの見出し。図の面は #681 の横スクロールの帯（[data-read="role"]）をそのまま使う */
 .cmp-role-open, .cmp-layer-back { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: transparent; border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 30px; cursor: pointer; white-space: nowrap; margin-left: var(--space-xs); }
 .cmp-layer-back { margin-left: 0; font-weight: var(--weight-semibold); }
