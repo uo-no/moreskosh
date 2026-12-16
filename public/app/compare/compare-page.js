@@ -63,7 +63,7 @@
   ];
   const UNIT_LABEL = Object.fromEntries(UNITS.map((u) => [u.id, u.label]));
   const TAB2_LABEL = '1節ずつ比較して読む';
-  const OT_LANES = ['heb', 'otcmp'];   /* #693・#701：赤版のあるとき、旧約の面に出す単位（それ以外は自分の訳文 'mine'） */
+  const OT_LANES = ['heb', 'otcmp'];   /* #693・#701：赤版のあるとき、旧約の面に出す単位（それ以外は自分の訳文 'mine'）。#705：面のタブは［○○を読む｜1節ずつ比較して読む］の2つで、「読む」の中身（ヘブライ語／自分の訳文／取り込んだ訳）は S.otRead で選ぶ */
   const GENRES = [
     { id: 'text', label: '本文', units: ['read', 'text'] },
     { id: 'dict', label: '辞書', units: ['dict'] },
@@ -363,7 +363,8 @@
     gen: 0,               /* 描画世代（古い非同期の描画を捨てる） */
     ot: false,            /* #595：旧約の箇所（自分の訳文のレーンだけ） */
     heb: null,            /* #693：赤版（本人のアカウントだけ）。旧約の箇所でヘブライ語本文を出すとき { data, sel }、読めなかったとき { error }。出さないときは null */
-    otLane: 'heb',        /* #693：旧約の面のタブ（'heb'＝ヘブライ語｜'otcmp'＝1節ずつ比較して読む（#701）｜'mine'＝自分の訳文）。heb が null のときは常に自分の訳文 */
+    otLane: 'read',       /* #705：旧約の面のタブ（'read'＝○○を読む｜'otcmp'＝1節ずつ比較して読む（#701））。heb が null のときは常に自分の訳文 */
+    otRead: null,         /* #705：「○○を読む」で選んでいるもの（'heb'｜'mine'＝自分の訳文｜'mine:訳名'）。null＝端末内の保存（compare_ot_read_v1）か既定のヘブライ語 */
     revealVid: null,      /* #616：語を押した直後（語タブで該当行を出して点滅させる対象） */
     roleLayer: false,     /* #682：「語の役割で読む」の独立レイヤーを開いている（この画面を開いている間だけ。先頭の本文の面に出す。本文のタブ・選択は変えない） */
     mineMgr: false,       /* #603：本文の面で「取り込んだ訳の管理」を開いている（この画面を開いている間だけ。#666：先頭の本文の面＝mgrUnit に出す） */
@@ -464,7 +465,7 @@
     /* #595：旧約の箇所は、持ち込み本文のレーン（自分の訳文）だけを出す（原語・辞書など新約側のデータは無い）。
        #693：本人のアカウントで赤版を読める書（申命記）は、同じ1面のタブ［ヘブライ語｜自分の訳文］で切り替える。
        #701：そのタブに「1節ずつ比較して読む」（ヘブライ語と取り込んだ訳を節ごとに並べる）を足した［ヘブライ語｜1節ずつ比較して読む｜自分の訳文］ */
-    if (S.ot) return [S.heb && OT_LANES.includes(S.otLane) ? S.otLane : 'mine'];
+    if (S.ot) return [S.heb ? (S.otLane === 'otcmp' ? 'otcmp' : otReadNow() === 'heb' ? 'heb' : 'mine') : 'mine'];
     if (isMobile()) {
       /* #646：スマホは分割しない（1画面に1つの面）。保存済みの構成の m.split・m.lower は読み捨てる（構成は書き換えない） */
       return [unitAvailable(cfg.m.lane) ? cfg.m.lane : 'text'];
@@ -613,6 +614,9 @@
     /* 取り込んだ訳が増減したら「○○を読む」の選択肢とタブの名前も写し直す */
     document.querySelectorAll('.cmp-pane .cmp-read-sel').forEach((x) => { x.outerHTML = readSelectHtml(); });
     document.querySelectorAll('.cmp-pane .cmp-rtab[data-rtab="read"]').forEach((b) => { b.textContent = readTabLabel(); });
+    /* #705：旧約の「○○を読む」も同じ（この章に取り込んだ訳の増減に追随） */
+    document.querySelectorAll('.cmp-pane .cmp-otread-sel').forEach((x) => { x.outerHTML = otReadSelectHtml(); });
+    document.querySelectorAll('.cmp-pane .cmp-rtab[data-otlane="read"]').forEach((b) => { b.textContent = otReadTabLabel(); });
   }
   function closeTextMenus(except) {
     document.querySelectorAll('.cmp-pane .cmp-tmenu').forEach((m) => {
@@ -3375,6 +3379,7 @@
     if (!pane) return;
     if (e.target.matches('.cmp-unit')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
     else if (e.target.matches('.cmp-tu')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
+    else if (e.target.matches('.cmp-otread-sel')) setOtRead(e.target);
     else if (e.target.matches('.cmp-read-sel')) setRead(e.target);
     else if (e.target.name === 'cmp-otmat') otLanesFromMenu(e.target);
     else if (e.target.name === 'cmp-mat') {
@@ -3822,14 +3827,55 @@
   /* #701：タブ［ヘブライ語｜1節ずつ比較して読む｜自分の訳文］。「ヘブライ語」は章をまとめて読む面（#693 のまま）、
      「1節ずつ比較して読む」はヘブライ語と取り込んだ訳を節ごとに並べる面、「自分の訳文」は取り込み・管理の面（#595 のまま） */
   function otLaneTabsHtml(unit) {
-    const tab = (id, label) => `<button type="button" role="tab" class="cmp-rtab${id === unit ? ' on' : ''}" data-otlane="${id}" aria-selected="${id === unit}">${esc(label)}</button>`;
-    const tabs = `<div class="cmp-rtabs" role="tablist" aria-label="旧約の本文">${tab('heb', 'ヘブライ語')}${tab('otcmp', TAB2_LABEL)}${tab('mine', '自分の訳文')}</div>`;
-    if (unit !== 'otcmp') return tabs;
+    const tab = (id, label, on) => `<button type="button" role="tab" class="cmp-rtab${on ? ' on' : ''}" data-otlane="${id}" aria-selected="${on}">${esc(label)}</button>`;
+    const tabs = `<div class="cmp-rtabs" role="tablist" aria-label="旧約の本文">${tab('read', otReadTabLabel(), unit !== 'otcmp')}${tab('otcmp', TAB2_LABEL, unit === 'otcmp')}</div>`;
+    if (unit !== 'otcmp') return `${tabs}<div class="cmp-rctl">${otReadSelectHtml()}</div>`;
     return `${tabs}<div class="cmp-rctl"><button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="比べるもの（ヘブライ語・取り込んだ訳）を選ぶ">${otMenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="比べるもの" hidden>${otMenuHtml()}</div></div>`;
   }
+  /* #705：タブは2つ。'heb'・'mine' は「読む」のタブでその中身を選ぶ入口（「自分の訳文を取り込む」のボタンなど）として受ける */
   function setOtLane(lane) {
-    if (!S.ot || !S.heb || (!OT_LANES.includes(lane) && lane !== 'mine') || S.otLane === lane) return;
-    S.otLane = lane;
+    if (!S.ot || !S.heb || (!['read', 'otcmp', 'heb', 'mine'].includes(lane))) return;
+    const nextRead = lane === 'heb' || lane === 'mine' ? lane : null;
+    const nextLane = lane === 'otcmp' ? 'otcmp' : 'read';
+    if (S.otLane === nextLane && (!nextRead || otReadNow() === nextRead)) return;
+    S.otLane = nextLane;
+    if (nextRead) otReadSave(nextRead);
+    S.mineMgr = false;
+    renderLayout();
+  }
+  /* ───────── #705：旧約の「○○を読む」で読むものの選択 ─────────
+     新約の「○○を読む」（プルダウンで1つ選ぶ。タブ名は選んだものに追随）と同じ形。選べるのは、ヘブライ語／自分の訳文（取り込み・管理の面）／この章に取り込んだ訳（訳名ごと）。
+     既定はヘブライ語。選択はこの端末だけに置く（compare_ot_read_v1）。新約の構成（cfg・アカウント同期）には入れない。
+     選んだ訳名がこの章に無いときは、保存した選択は変えずにヘブライ語を出す（出せる章へ移れば戻る） */
+  const OT_READ_KEY = 'compare_ot_read_v1';
+  function otReadLoad() {
+    try { const v = JSON.parse(localStorage.getItem(OT_READ_KEY) || 'null'); return typeof v === 'string' && v ? v : 'heb'; } catch (_) { return 'heb'; }
+  }
+  function otReadSave(v) {
+    S.otRead = v;
+    try { localStorage.setItem(OT_READ_KEY, JSON.stringify(v)); } catch (_) { /* 静寂 */ }
+  }
+  function otReadNow() {
+    const k = S.otRead || otReadLoad();
+    if (k === 'heb' || k === 'mine') return k;
+    if (k.startsWith('mine:') && otLanesNow().all.includes(k.slice(5))) return k;
+    return 'heb';
+  }
+  function otReadName(k) { return k === 'heb' ? 'ヘブライ語' : k === 'mine' ? '自分の訳文' : k.slice(5); }
+  const otReadTabLabel = () => `${otReadName(otReadNow())}を読む`;
+  function otReadSelectHtml() {
+    const cur = otReadNow();
+    const opt = (k, label) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(label)}</option>`;
+    const mine = otLanesNow().all.map((l) => opt('mine:' + l, l)).join('');
+    return `<select class="cmp-otread-sel" aria-label="読むもの（1つ選ぶ）"><optgroup label="原文">${opt('heb', 'ヘブライ語')}</optgroup>`
+      + `<optgroup label="自分の訳文・取り込んだ訳">${opt('mine', '自分の訳文（取り込み・管理）')}${mine}</optgroup></select>`;
+  }
+  function setOtRead(sel) {
+    const v = sel.value;
+    if (!S.ot || !S.heb || v === otReadNow()) return;
+    if (v.startsWith('mine:')) mineViewSel = { key: mineChKey(), view: v.slice(5) };   /* 取り込んだ訳の面で、その訳を出す */
+    otReadSave(v);
+    S.otLane = 'read';
     S.mineMgr = false;
     renderLayout();
   }
