@@ -385,7 +385,8 @@
   }
 
   /* 持ち込みテキストの形の見分け（#575）。貼られた文字列の形から、箇所と節の割り振りの下書きを作る。
-     純関数（DOM なし）。books＝[{ key, name }]（新約の書。name はリーダーの書名＝新改訳の表記）。
+     純関数（DOM なし）。books＝[{ key, name, ot? }]（name はリーダーの書名＝新改訳の表記）。
+     #697：経路A・B も旧約39書を読む（#595 までは経路C だけが旧約を読み、アプリのコピーは新約に限っていた）。
      返す形：{ route, ref, label, segs, dropped }
        route：'A'（新改訳アプリ型：1節1行＋末尾の参照行＋権利の一文）／'B'（ESV アプリ型：先頭の参照行＋[n] の節番号）／
               'C'（bible.com の共有：URL で箇所と訳を確定。節の境目は本文に無いので割らない）／
@@ -406,6 +407,19 @@
     TIT: ['titus'], PHM: ['philemon', 'phlm'], HEB: ['hebrews', 'heb'], JAS: ['james', 'jas'],
     '1PE': ['1peter', '1pet'], '2PE': ['2peter', '2pet'], '1JN': ['1john'], '2JN': ['2john'], '3JN': ['3john'], JUD: ['jude'], REV: ['revelation', 'rev'],
   };
+  /* #697：旧約39書の英語書名と一般的な略称（ESV アプリの参照行「Deuteronomy 6:1-3」など。新約の表と同じ作法：空白と「.」を落とした小文字）。
+     新約の綴りと重ならないものだけを置く（Jude は新約の JUD、Judges は judg・jdg） */
+  const OT_EN = {
+    GEN: ['genesis', 'gen'], EXO: ['exodus', 'exod', 'ex'], LEV: ['leviticus', 'lev'], NUM: ['numbers', 'num'], DEU: ['deuteronomy', 'deut', 'dt'],
+    JOS: ['joshua', 'josh'], JDG: ['judges', 'judg', 'jdg'], RUT: ['ruth'], '1SA': ['1samuel', '1sam'], '2SA': ['2samuel', '2sam'],
+    '1KI': ['1kings', '1kgs'], '2KI': ['2kings', '2kgs'], '1CH': ['1chronicles', '1chron', '1chr'], '2CH': ['2chronicles', '2chron', '2chr'],
+    EZR: ['ezra'], NEH: ['nehemiah', 'neh'], EST: ['esther', 'esth'], JOB: ['job'], PSA: ['psalms', 'psalm', 'ps', 'psa'], PRO: ['proverbs', 'prov'],
+    ECC: ['ecclesiastes', 'eccl', 'eccles'], SNG: ['songofsolomon', 'songofsongs', 'song'], ISA: ['isaiah', 'isa'], JER: ['jeremiah', 'jer'],
+    LAM: ['lamentations', 'lam'], EZK: ['ezekiel', 'ezek'], DAN: ['daniel', 'dan'], HOS: ['hosea', 'hos'], JOL: ['joel'], AMO: ['amos'],
+    OBA: ['obadiah', 'obad'], JON: ['jonah'], MIC: ['micah', 'mic'], NAH: ['nahum', 'nah'], HAB: ['habakkuk', 'hab'], ZEP: ['zephaniah', 'zeph'],
+    HAG: ['haggai', 'hag'], ZEC: ['zechariah', 'zech'], MAL: ['malachi', 'mal'],
+  };
+  const EN_NAMES = Object.assign({}, NT_EN, OT_EN);
   /* bible.com の版 ID → 訳名（実物で確かめた2つだけ。他は URL 末尾の訳名を使う） */
   /* #587：版 ID → 訳名・言語・実測の記録を貯める対象か（measured）。ID は bible.com の版のページで確かめたもの（2026-12-08）。
      記録の対象は本人決定の7訳（英語 NIV・KJV・ESV・NLT、日本語 新共同訳・口語訳・リビングバイブル）。口語訳は版 ID が2つある（1820・81） */
@@ -418,14 +432,12 @@
   const normName = (s) => String(s || '').normalize('NFKC').replace(/[\s.]/g, '').toLowerCase();
   /* #595：bible.com の書コード（USFM）のうち、この画面の書のキー（book-data.js）と綴りが違うもの。旧約39書のそれ以外のコードはキーと同じ */
   const BIBLECOM_BOOK_ALIAS = { nam: 'NAH' };
-  /* #595：旧約の書（books の ot＝true）は経路C（bible.com の共有）でだけ読む。経路A・B は新約のまま */
-  const ntOnly = (books) => (books || []).filter((b) => !b.ot);
   function resolveBookName(name, books) {
     const n = normName(name);
     if (!n) return null;
     for (const b of books || []) {
       if (normName(b.name) === n || b.key.toLowerCase() === n) return b.key;
-      if ((NT_EN[b.key] || []).includes(n)) return b.key;
+      if ((EN_NAMES[b.key] || []).includes(n)) return b.key;
     }
     return null;
   }
@@ -451,9 +463,9 @@
       i--;
     }
     if (i < 1) return null;
-    const m = lines[i].normalize('NFKC').match(/^(.+?)\s*(\d+)章\s*(\d+)(?:\s*[～〜~\-–—ー－]\s*(\d+))?節$/);
+    const m = lines[i].normalize('NFKC').match(/^(.+?)\s*(\d+)[章篇]\s*(\d+)(?:\s*[～〜~\-–—ー－]\s*(\d+))?節$/);
     if (!m) return null;
-    const book = resolveBookName(m[1], ntOnly(books));
+    const book = resolveBookName(m[1], books);
     if (!book) return null;
     const ch = Number(m[2]);
     const from = Number(m[3]);
@@ -469,7 +481,7 @@
   function routeB(lines, books) {
     const m = lines[0].normalize('NFKC').match(/^((?:[1-3]\s*)?[A-Za-z][A-Za-z .]*?)\s+(\d+):(\d+)(?:\s*[-–—]\s*(\d+))?(?:\s+\(?([A-Z]{2,6})\)?)?$/);
     if (!m) return null;
-    const book = resolveBookName(m[1], ntOnly(books));
+    const book = resolveBookName(m[1], books);
     if (!book) return null;
     const rest = lines.slice(1);
     if (!rest.some((l) => /\[\d+\]/.test(l))) return null;
