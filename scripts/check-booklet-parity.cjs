@@ -61,7 +61,8 @@ for (const [range, id] of [['ROM 1:1', 'rom-1-1'], ['MAT 11:28', 'mat-11-28'], [
 const normGen = (h) => h.replace(/<dt>生成日<\/dt><dd>\d{4}-\d{2}-\d{2}<\/dd>/, '<dt>生成日</dt><dd>DATE</dd>');
 
 /* 2. 検索モード */
-const html = fs.readFileSync(path.join(PUB, 'search-tool.html'), 'utf8');
+/* 検索画面の本体スクリプトは #717 で app/search/search-tool.js へ移した（HTML と合わせて読む） */
+const html = fs.readFileSync(path.join(PUB, 'search-tool.html'), 'utf8') + '\n' + fs.readFileSync(path.join(PUB, 'app/search/search-tool.js'), 'utf8');
 const morphJp = {};
 for (const [axis, name] of [['pos', 'POS'], ['case', 'CASE'], ['num', 'NUM'], ['gen', 'GEN'], ['tense', 'TENSE'], ['voice', 'VOICE'], ['mood', 'MOOD']]) {
   const m = new RegExp(`const MORPH_${name} = \\[([\\s\\S]*?)\\];`).exec(html);

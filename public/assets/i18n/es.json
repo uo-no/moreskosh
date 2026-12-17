@@ -419,6 +419,8 @@
   "search.morph.hint": "Elige una categoría gramatical para acotar más",
   "search.status.preparing": "Preparando…",
   "search.status.searching": "Buscando…",
+  "search.boot.failed": "No se pudo cargar la página de búsqueda. Comprueba la conexión y vuelve a cargar.",
+  "search.boot.reload": "Volver a cargar",
   "search.status.loading": "Cargando…",
   "search.history": "Historial",
   "search.empty.title": "Buscar en la Biblia",

@@ -438,6 +438,8 @@
   "search.morph.hint": "Välj en ordklass för att avgränsa ytterligare",
   "search.status.preparing": "Förbereder…",
   "search.status.searching": "Söker…",
+  "search.boot.failed": "Det gick inte att läsa in söksidan. Kontrollera anslutningen och läs in sidan igen.",
+  "search.boot.reload": "Läs in igen",
   "search.status.loading": "Laddar…",
   "search.history": "Historik",
   "search.empty.title": "Sök i Bibeln",
