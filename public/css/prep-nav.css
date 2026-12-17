@@ -15,3 +15,8 @@
 .pnav-i.on .pnav-ico { stroke-width: 2; }
 .pnav-l { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pnav-n { position: absolute; top: 4px; left: calc(50% + 8px); min-width: 1.4em; box-sizing: border-box; padding: 0 4px; border-radius: 999px; background: var(--fg-strong, var(--text-main)); color: var(--bg); font-size: 10px; font-weight: var(--weight-semibold); line-height: 1.5; text-align: center; }
+/* #713：「検索」を押した直後（Greekn の読み込みの間）の表示。押した項目は文字を替え、下部ナビの上に1行を出す */
+.pnav-i.is-busy { color: var(--fg-strong, var(--text-main)); }
+.pnav-busy { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--space-sm)); z-index: 60; max-width: calc(100vw - 2 * var(--space-md)); box-sizing: border-box; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); background: var(--text-main); color: var(--bg); box-shadow: var(--shadow-card); font-size: var(--text-caption); line-height: 1.5; white-space: nowrap; }
+.pnav-busy[hidden] { display: none; }
+@media (min-width: 761px) { .pnav-busy { bottom: var(--space-lg); } }

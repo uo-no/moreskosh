@@ -256,9 +256,12 @@
     const why = 'まだ箇所を開いていません。上の入力欄かカードからワークスペースを開くと使えます。';
     nav.innerHTML = window.PrepNav.html({
       current: 'home',
-      href: Object.assign({ home: '/prep/dashboard' }, lp ? { text: lp + '#m=text', word: lp + '#m=word', collected: lp + '#m=collected' } : {}),
+      /* #713：検索（Greekn）はダッシュボードからも開ける。ここには選んだ語も元の箇所も無いので、空の検索画面を開く（戻りはブラウザの「戻る」） */
+      href: Object.assign({ home: '/prep/dashboard', search: '/ja/search' }, lp ? { text: lp + '#m=text', word: lp + '#m=word', collected: lp + '#m=collected' } : {}),
       disabled: lp ? {} : { text: why, word: why, collected: why },
     });
+    const sb = nav.querySelector('[data-pnav="search"]');
+    if (sb && window.PrepNav.markBusy) sb.addEventListener('click', () => window.PrepNav.markBusy(sb));
   }
 
   /* ───────── アカウントのアイコンのメニュー（#647。作業台と同じ形） ───────── */

@@ -18,7 +18,7 @@
  *   H8. 読書モード（ログイン中）はアカウントの線を出し、新しく引いた線はアカウントへ書く（端末には書かない）。一覧にログインの案内は出ない
  *   H9. 読書モードでログアウトすると端末の線（控え）に戻る
  *   H10. 線が1本も無い利用者：「ハイライトはまだありません。…」
- *   H11. スマホ幅（390px）：下部ナビは増えない（4項目）。記録の面にハイライトの節
+ *   H11. スマホ幅（390px）：下部ナビは増えない（5項目。#713 で検索を足した）。記録の面にハイライトの節
  *   あわせて：ページのエラー・CSP の拒否なし
  *
  * 実行：node tests/browser/verify-prep-highlights.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -340,7 +340,7 @@ const LOCAL = [
     await page.goto(base + placeUrl('LUK.1.1-4'));
     await settle(page);
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (xs) => xs.length).catch(() => -1);
-    check('H11 スマホ幅：下部ナビは増えない（4項目）', nav === 4, `nav=${nav}`);
+    check('H11 スマホ幅：下部ナビは増えない（5項目。#713 で検索を足した）', nav === 5, `nav=${nav}`);
     await page.click('#cmp-mnav [data-pnav="collected"]');
     await settle(page);
     await waitHl(page);

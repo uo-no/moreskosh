@@ -8,7 +8,7 @@
  * 受け入れ条件との対応：
  *   G1. ワークスペースでヨハネ1:1 を開き λόγος を選んだ状態で、箇所バーの「検索」→ 同じタブで /ja/search/λόγος?fg=/prep/jhn/1-1&fgw=1.5。
  *       λόγος の検索結果が開き、画面の下に「← ヨハネの福音書 1:1へ戻る」が出ている
- *   G2. 検索結果のヒット（ヨハネ1:14）の「比較で開く」→ ワークスペースで /prep/jhn/1-14 を開き、λόγος（1:14 の3語目）を選び、
+ *   G2. 検索結果のヒット（ヨハネ1:14）の「ワークスペースで開く」（#713 で「比較で開く」から改名）→ ワークスペースで /prep/jhn/1-14 を開き、λόγος（1:14 の3語目）を選び、
  *       箇所バーに「← 検索結果に戻る」と「← ヨハネの福音書 1:1へ戻る」（A1 と同じ置き場所）
  *   G3. 「← 検索結果に戻る」で検索結果へ戻り、別のヒット（ヨハネ2:22）も比較で開ける。箇所バーの「← 戻る」で元の箇所へ戻ると、
  *       ヨハネ1:1・λόγος の選択・記録タブ（右の面のタブ）が遷移前どおり。Greekn の「← 戻る」からも同じ
@@ -24,7 +24,7 @@
  *   G9. ログイン済みでもご利用プランが無ければ、案内は「ご利用プランを見る」（記録はしない）
  *   G10. 書き出し・コピー：記録した分が既存の形（起点 → 行き先）で出る（Markdown のコピーで確かめる）
  *   G11. 七十人訳のヒット・英語の画面には出さない
- *   G12. スマホ幅（390px）：ワークスペースの下部ナビは4項目のまま（増やさない）。検索の入口は箇所バーの中。検索結果のボタンで横にはみ出さない。
+ *   G12. スマホ幅（390px）：ワークスペースの下部ナビは5項目（#713 で検索を足した）。検索の入口は下部ナビ（上部バーの虫眼鏡は無い）。検索結果のボタンで横にはみ出さない。
  *        戻る帯は常に見える
  *   あわせて：ページのエラー・CSP の拒否なし
  *
@@ -152,7 +152,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
 
     await filterJohn(page);
     let c14 = await cardOf(page, /^ヨハネ1章14節$/);
-    check('G2 ヒット（ヨハネ1:14）に「比較で開く」と「＋ 記録する」', !!c14 && (await c14.$eval('.fg-open', (e) => e.textContent)) === '比較で開く' && (await c14.$eval('.fg-rec', (e) => e.textContent)) === '＋ 記録する');
+    check('G2 ヒット（ヨハネ1:14）に「ワークスペースで開く」（#713）と「＋ 記録する」', !!c14 && (await c14.$eval('.fg-open', (e) => e.textContent)) === 'ワークスペースで開く' && (await c14.$eval('.fg-rec', (e) => e.textContent)) === '＋ 記録する');
     await shot(page, 'pc-search-hits');
 
     /* G5：記録 */
@@ -169,7 +169,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     check('G5 もう一度押しても二重にならない', posts(db).length === 1);
     await shot(page, 'pc-search-recorded');
 
-    /* G2：比較で開く */
+    /* G2：ワークスペースで開く */
     await Promise.all([page.waitForNavigation(), (await c14.$('.fg-open')).click()]);
     await wsReady(page);
     const wu = dec(dec(page.url()));
@@ -267,7 +267,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await page.waitForTimeout(800);
     check('G6 もう一度押しても二重にならない', posts(db).length === 1);
     /* 語のページの用例（ヒット）にも同じ操作 */
-    check('G6 語のページの用例にも「比較で開く」・「＋ 記録する」', (await page.$$('#igsd-page .hit-card .fg-open')).length > 0);
+    check('G6 語のページの用例にも「ワークスペースで開く」・「＋ 記録する」', (await page.$$('#igsd-page .hit-card .fg-open')).length > 0);
     /* 別の語（語を選んでいない元の箇所）では出さない */
     await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/jhn/1-1'));
     await searchReady(page);
@@ -389,11 +389,11 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await page.evaluate(() => window.__compare.selectToken('n43001001005'));
     await page.waitForTimeout(400);
     const nav = await page.$$eval('#cmp-mnav a, #cmp-mnav button', (x) => x.length).catch(() => 0);
-    check('G12 下部ナビは4項目のまま', nav === 4, String(nav));
-    const sb = await page.$('#cmp-bar [data-act="search"]');
-    check('G12 検索の入口は箇所バーの中（虫眼鏡）', !!sb && await sb.isVisible());
+    check('G12 下部ナビは5項目（#713 で検索を足した）', nav === 5, String(nav));
+    const sb = await page.$('#cmp-mnav [data-pnav="search"]');
+    check('G12 検索の入口は下部ナビ（#713。上部バーの虫眼鏡は無い）', !!sb && await sb.isVisible() && !(await page.$('#cmp-bar [data-act="search"]')));
     await shot(page, 'mobile-ws');
-    await Promise.all([page.waitForNavigation(), page.click('#cmp-bar [data-act="search"]')]);
+    await Promise.all([page.waitForNavigation(), page.click('#cmp-mnav [data-pnav="search"]')]);
     await searchReady(page);
     const ov = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check('G12 検索結果のボタンで横にはみ出さない', ov <= 1, String(ov));

@@ -21,7 +21,7 @@
  *   H. PC 幅とスマホ幅（390px）で横にはみ出さない。画面のエラー・CSP の拒否なし
  *   I. 白黒化と表記（#644）・グレー階調と --link（#645）：ダッシュボード・作業台・各案内が無彩色、タイトルとヘッダーに FishGate、BibleGreen のロゴ・リンクなし。
  *      共有 tokens.css と読書画面の緑は不変
- *   J. スマホ表示（#646）：ダッシュボードにも作業台と同じ下部ナビ（ホーム／本文／語／記録。#671 で「集めたもの」から改称）。まだ箇所を開いていない端末では
+ *   J. スマホ表示（#646）：ダッシュボードにも作業台と同じ下部ナビ（ホーム／本文／語／記録／検索。#671 で「集めたもの」から改称、#713 で検索を追加）。まだ箇所を開いていない端末では
  *      本文・語・集めたものは押せない印。作業台を開いた後は、最後に開いた箇所のその面へ移る。下部ナビは本文の最後の行を隠さず、
  *      無彩色。PC 幅では出さない
  *
@@ -379,8 +379,8 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     const d0 = await open(browser, base + '/prep/dashboard', { token: 'token-a', vp: SP });
     await ready(d0.page);
     const n0 = await navOf(d0.page);
-    check('J スマホのダッシュボードに下部ナビ4項目（ホーム・本文・語・集めたもの）、アイコンと文字、現在地はホーム', n0.map((x) => x.l).join() === 'ホーム,本文,語,記録' && n0.every((x) => x.ico) && n0[0].cur === 'page' && n0[0].href === '/prep/dashboard', JSON.stringify(n0));
-    check('J まだ箇所を開いていない端末では、本文・語・集めたものは押せない印（リンクにしない）', n0.slice(1).every((x) => x.off && !x.href), JSON.stringify(n0));
+    check('J スマホのダッシュボードに下部ナビ5項目（ホーム・本文・語・記録・検索。#713）、アイコンと文字、現在地はホーム', n0.map((x) => x.l).join() === 'ホーム,本文,語,記録,検索' && n0.every((x) => x.ico) && n0[0].cur === 'page' && n0[0].href === '/prep/dashboard', JSON.stringify(n0));
+    check('J まだ箇所を開いていない端末では、本文・語・集めたものは押せない印（リンクにしない）。検索（#713）は箇所が無くても /ja/search へ', n0.slice(1, 4).every((x) => x.off && !x.href) && n0[4].href === '/ja/search' && !n0[4].off, JSON.stringify(n0));
     const geo = await d0.page.evaluate(() => { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); const n = document.getElementById('dsh-nav').getBoundingClientRect(); const last = [...document.querySelectorAll('#dsh-main > *')].filter((e) => e.offsetParent).pop().getBoundingClientRect();   /* #671：最後の行は白地（#dsh-main）の最後の要素。#dsh-main の下の余白が下部ナビの分 */ const s = getComputedStyle(document.getElementById('dsh-nav')); return { navTop: Math.round(n.top), navBottom: Math.round(n.bottom), vh: window.innerHeight, lastBottom: Math.round(last.bottom), bg: s.backgroundColor, border: s.borderTopColor, on: getComputedStyle(document.querySelector('#dsh-nav .pnav-i.on')).color }; });
     check('J 下部ナビは画面の下端に固定され、いちばん下までスクロールしても最後の行を隠さない', geo.navBottom === geo.vh && geo.lastBottom <= geo.navTop, JSON.stringify(geo));
     check('J 下部ナビは無彩色（白黒・グレー階調）', gray(geo.bg) && gray(geo.border) && gray(geo.on), JSON.stringify(geo));
