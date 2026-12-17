@@ -321,7 +321,19 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const d = await detailOf(page, got[3].chips[3].id);
     check('F スマホ幅：語を押すと詳細が画面内に出る（形態素の内訳・未割り当て）', d.inView && d.rows.length === 2 && d.dl['語義'] === '未割り当て', JSON.stringify({ inView: d.inView }));
     await shot(page, 'phone-deu-6-4-detail');
-    check('F スマホ幅：ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
+    /* #718：ヘブライ語レーン表示でも、押せない「語」「記録」を押すと理由が1行で出る（何度押しても1行・面は変わらない） */
+    await page.click('.cmp-heb-row .red-d-x, [data-red="close"]').catch(() => {});
+    const hebPanes = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join());
+    const offs = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#cmp-mnav .pnav-i.is-off')].map((b) => [b.dataset.pnav, { title: b.title, cursor: getComputedStyle(b).cursor }])));
+    const seen = [];
+    for (const id of ['word', 'collected', 'word']) {
+      await page.click(`#cmp-mnav [data-pnav="${id}"]`, { force: true }); await page.waitForTimeout(150);
+      seen.push(await page.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, t: (document.querySelector('#cmp-toast .cmp-toast-t') || {}).textContent })));
+    }
+    const offTitle = (offs.word || {}).title;
+    const tt = await page.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, t: (document.querySelector('#cmp-toast .cmp-toast-t') || {}).textContent, cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
+    check('F #718 ヘブライ語レーン：押せない語・記録を押すと理由が1行（何度押しても1行・面は変わらない）', hebPanes !== 'mine' && /ヘブライ語の語を押すと/.test(offTitle) && /まだ使えません/.test((offs.collected || {}).title) && seen[0].t === offs.word.title && seen[1].t === offs.collected.title && seen.every((x) => x.n === 1) && tt.cur === 'text' && tt.panes === hebPanes && offs.word.cursor === 'pointer', JSON.stringify({ hebPanes, offs, seen, tt }));
+    check('F ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }
 
