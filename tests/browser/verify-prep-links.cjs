@@ -277,6 +277,8 @@ const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map
     await page.evaluate(() => window.__compare.selectVerse(3));
     await page.waitForTimeout(900);
     const c4 = await xs();
+    await page.evaluate(() => document.querySelector('.cmp-xr-sec').scrollIntoView({ block: 'center' }));
+    await shot(page, 'mobile-xref-v3');
     check('K12 別の節（1:3）は畳まれた形で出る', c4.v === '3' && c4.d && !c4.open && c4.sum === '相互参照（15件）' && c4.vis === 0, JSON.stringify(c4));
     await page.evaluate(() => window.__compare.selectVerse(2));
     await page.waitForTimeout(900);
