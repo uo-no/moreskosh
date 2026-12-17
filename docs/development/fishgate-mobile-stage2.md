@@ -147,7 +147,8 @@ Q3 の選択肢の下の説明（#700）は、対応表と食い違うので外�
   - 比較で本文が空のとき（ページにならないとき）、ピルの材料ボタンも出ず材料を選べなかった → 材料ボタンはページ送りになったときだけ隠す（compare-import モバイル）。
   - Q2 の効果の1行の長さで「進む」が跳ねた → 2行ぶんの高さを先に確保（start S11）。
   - ページの見出しに書名が重なった（#647 M3 の「書名は1か所」）→ 見出しは章:節だけ（menu M3）。
-- 変更前から落ちていて、変更後も同じ落ち方のもの：verify-compare-page #552 の2件（SW の登録）、verify-prep-place-url の4件、verify-prep-menu M8 の2件、verify-prep-inspector AC4、verify-prep-collected-entry（同じ所で時間切れ）、verify-grammar-presentation（同じ所で止まる）、verify-offline-reader D（APP_VERSION の版上げ）。
+- テスト側の待ちを足したもの：verify-compare-import のモバイル（材料メニューを開く手順で、読み込みの直後にページ送りが組まれるのを待つ。待たないとピルの材料ボタンが見えている瞬間を掴み、消えた後で押しに行って時間切れになる）。
+- 変更前から落ちていて、変更後も同じ落ち方のもの：verify-compare-page #552 の2件（SW の登録）、verify-prep-place-url の4件、verify-prep-menu M8 の2件、verify-prep-inspector AC4、verify-prep-collected-entry（同じ所で時間切れ）、verify-grammar-presentation（同じ所で止まる）、verify-offline-reader D（APP_VERSION の版上げ。残るキャッシュの名前が prep-shell-v11 → v12 になっただけ）。verify-compare-page #557 は変更前にときどき落ちるもので、変更後の通しでは PASS。
 
 画面写真：`dev/fishgate-mobile-stage2-723/screenshots/`（sp-read 読む、sp-compare 比較、sp-wordcard 語のカード、sp-menu「…」、sp-done-compare／sp-done-read 完成画面、pc-compare・pc-word・pc-read PC の作業台、pc-done PC の完成画面、pc-preset-tool PC の右の面＝分布）。
 

@@ -81,7 +81,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   const settle = (page) => page.waitForFunction(() => !document.querySelector('.cmp-loading'), null, { timeout: 20000 }).then(() => page.waitForTimeout(200));
   /* #647：画面の並び・表示はアイコンのメニュー、訳文の出し方は「訳文」のメニューの中。閉じていれば開く */
   const openMenu = async (page) => { if (await page.$eval('#cmp-settings', (e) => e.hidden)) await page.click('#cmp-bar [data-act="settings"]'); };
-  const openTmenu = async (page) => { const q = '.cmp-pane[data-unit="text"] .cmp-tmenu'; if (!(await page.$eval(q, (e) => e.hidden))) return; if (await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (b) => b.hidden)) await page.evaluate(() => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll('.cmp-pane[data-unit="text"] [data-act="mats-open"]')]).click()); else await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b'); };   /* #723：スマホの比較はページの見出しの「比べるもの」から */
+  const openTmenu = async (page) => { const q = '.cmp-pane[data-unit="text"] .cmp-tmenu'; if (!(await page.$eval(q, (e) => e.hidden))) return; if (await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (b) => b.hidden || !b.getClientRects().length)) await page.evaluate(() => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll('.cmp-pane[data-unit="text"] [data-act="mats-open"]')]).click()); else await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b'); };   /* #723：スマホの比較はページの見出しの「比べるもの」から */
   /* #615：PC の面はジャンルで組み立てない。本文ジャンルの単位は面の読み方（segmented）で、辞書・分布・集めたものは右のインスペクタの
      タブ［語｜分布｜集めたもの］（分布はチップ）で選ぶ（idx は本文ジャンルの面の番号。インスペクタの単位では無視）。
      モバイルの辞書・分布・集めたものの面も、見出しは同じタブとチップ */
@@ -169,7 +169,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const P = idx == null ? '.cmp-pane[data-unit="text"]' : `.cmp-pane[data-idx="${idx}"]`;
     if (!(await page.$eval(`${P} .cmp-tmenu`, (m) => m.hidden))) return;
     /* #723：スマホの比較（1節ずつのページ送り）ではピルの材料ボタンを出さず、各ページの見出しの「比べるもの ▾」から開く */
-    if (await page.$eval(`${P} .cmp-tmenu-b`, (b) => b.hidden)) await page.evaluate((Q) => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll(`${Q} [data-act="mats-open"]`)]).click(), P);
+    if (await page.$eval(`${P} .cmp-tmenu-b`, (b) => b.hidden || !b.getClientRects().length)) await page.evaluate((Q) => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll(`${Q} [data-act="mats-open"]`)]).click(), P);
     else await page.click(`${P} .cmp-tmenu-b`);
   }
   /* 本文の材料のチェック（本文の面のメニューの下段） */
