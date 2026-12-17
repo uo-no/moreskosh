@@ -15,6 +15,8 @@
  *   K. キーボードだけで開く→貼る→取り込む→保存→閉じるまで届き、Tab はポップアップの外へ抜けない。閉じた後のフォーカスは「入れる／直す」。
  *   M. スマホ幅：全画面シート。1節ずつの確認と「直す」の修正5操作がポップアップの中で使える。キーボード表示（見えている高さが縮む）でも
  *      保存の操作の帯が見える。背景のクリックでは閉じない（シートが全面）。
+ *      #711：入力画面が画面全体を占め、研究画面・別のボタンは見えない（下地は不透明）。iOS の形のキーボード（レイアウトは縮まず
+ *      visualViewport だけが縮む・パンする）でも見えている範囲に合い、閉じた後は resize が来なくても全画面に戻る。閉じると研究画面・位置は元どおり。
  *   貼った本文はどこへも送らない（外部への取得なし）。pageerror なし。
  * 本文は形の確認用の試し文（訳文は収めない）。
  *
@@ -274,6 +276,15 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   const mc = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: SHOTS ? 2 : 1 });
   const mp = await mc.newPage();
   watch(mp);
+  /* #711：iOS Safari の模擬。キーボードではレイアウトの高さ（innerHeight）は変わらず、見えている範囲（visualViewport）だけが縮む。
+     window.__vv に値を入れると visualViewport.height／offsetTop がその値を返す（null なら本物） */
+  await mp.addInitScript(() => {
+    const P = VisualViewport.prototype;
+    const h = Object.getOwnPropertyDescriptor(P, 'height').get, t = Object.getOwnPropertyDescriptor(P, 'offsetTop').get;
+    window.__vv = { h: null, t: null };
+    Object.defineProperty(P, 'height', { configurable: true, get() { return window.__vv.h == null ? h.call(this) : window.__vv.h; } });
+    Object.defineProperty(P, 'offsetTop', { configurable: true, get() { return window.__vv.t == null ? t.call(this) : window.__vv.t; } });
+  });
   await mp.goto(base + '/prep/deu/6');
   await mp.evaluate(() => { localStorage.removeItem('compare_texts_v2'); localStorage.setItem('compare_ot_read_v1', JSON.stringify('mine')); });
   await mp.goto(base + '/prep/deu/6');
@@ -281,12 +292,49 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   const mr = await laneReport(mp, LANE);
   check('R スマホ：研究画面に入力系が無く、ボタンは「入れる／直す」1つだけ', mr.inputs.length === 0 && JSON.stringify(mr.buttons) === '["入れる／直す"]', JSON.stringify(mr));
   await shot(mp, '1-research-mobile-empty.png');
-  await mp.click(`${LANE} [data-mine="pop"]`);
+  await mp.evaluate(() => { const b = document.querySelector('.cmp-pane .cmp-body'); b.scrollTop = 800; });
+  const mPos0 = await mp.evaluate(() => ({ path: location.pathname, view: (document.querySelector('.cmp-pane[data-view="mine"]') || {}).dataset ? 'mine' : '', top: [...document.querySelectorAll('.cmp-pane .cmp-body')].map((b) => b.scrollTop) }));
+  /* 押す（Playwright の click はボタンを画面内へスクロールしてから押すので、本文の位置を測るためにその場で押す） */
+  await mp.$eval(`${LANE} [data-mine="pop"]`, (b) => b.click());
   await mp.waitForSelector(`${OPEN} textarea.cmp-mine-in`);
   const m0 = await mp.evaluate(() => { const r = document.querySelector('#cmp-mpop .cmp-mpop-dlg').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, vw: innerWidth, vh: innerHeight, doc: document.documentElement.scrollWidth }; });
   check('M スマホ：全画面シート（横にはみ出さない）', m0.x === 0 && m0.y === 0 && Math.round(m0.w) === m0.vw && Math.round(m0.h) === m0.vh && m0.doc <= m0.vw + 1, JSON.stringify(m0));
+  /* #711：画面のどこを見ても入力画面で、研究画面・別のボタン（下のナビ等）は見えない */
+  const cover = () => mp.evaluate(() => {
+    const ys = [5, 200, 420, 600, 780, innerHeight - 3];
+    const pts = ys.map((y) => { const e = document.elementFromPoint(innerWidth / 2, y); return e && e.closest('#cmp-mpop') ? (e.closest('.cmp-mpop-dlg') ? 'dlg' : 'sheet') : ('research:' + (e ? e.className || e.tagName : 'none')); });
+    const pop = document.querySelector('#cmp-mpop');
+    const under = [...document.body.children].filter((x) => x !== pop && x.tagName !== 'SCRIPT' && !x.hidden && getComputedStyle(x).visibility !== 'hidden' && x.getBoundingClientRect().height > 0).map((x) => x.id || x.className);
+    const dr = pop.querySelector('.cmp-mpop-dlg').getBoundingClientRect();
+    return { pts, under, popBg: getComputedStyle(pop).backgroundColor, bgShown: getComputedStyle(pop.querySelector('.cmp-mpop-bg')).display !== 'none', dlgTop: Math.round(dr.top), dlgH: Math.round(dr.height), vh: innerHeight };
+  });
+  const cv0 = await cover();
+  check('M #711 スマホ：入力画面が画面全体を占め、研究画面・別のボタンは見えない（下地は不透明、薄暗い背景は出さない）',
+    cv0.pts.every((x) => x === 'dlg') && cv0.under.length === 0 && !cv0.bgShown && !/rgba?\(.*,\s*0\)$|transparent/.test(cv0.popBg), JSON.stringify(cv0));
   await mp.fill(`${POP} textarea.cmp-mine-in`, DEU_BROKEN);
   await shot(mp, '2-sheet-paste-mobile.png');
+  /* #711：iOS の形のキーボード表示（レイアウトは 844 のまま、見えている範囲だけ 430 に縮み、下へ 120 パン） */
+  await mp.focus(`${POP} textarea.cmp-mine-in`);
+  await mp.evaluate(() => { window.__vv.h = 430; window.__vv.t = 120; visualViewport.dispatchEvent(new Event('resize')); visualViewport.dispatchEvent(new Event('scroll')); });
+  await mp.waitForTimeout(200);
+  const ios1 = await mp.evaluate(() => {
+    const d = document.querySelector('#cmp-mpop .cmp-mpop-dlg').getBoundingClientRect();
+    const b = document.querySelector('#cmp-mpop .cmp-mine-edbar').getBoundingClientRect();
+    const x = document.querySelector('#cmp-mpop .cmp-mpop-x').getBoundingClientRect();
+    const hit = document.elementFromPoint(b.left + 10, b.top + b.height / 2);
+    const vis = [150, 300, 540].map((y) => { const e = document.elementFromPoint(innerWidth / 2, y); return !!(e && e.closest('.cmp-mpop-dlg')); });
+    return { dlgTop: Math.round(d.top), dlgBottom: Math.round(d.bottom), barTop: Math.round(b.top), barBottom: Math.round(b.bottom), xTop: Math.round(x.top), hit: !!(hit && hit.closest('.cmp-mine-edbar')), vis, rootVis: getComputedStyle(document.querySelector('.cmp-root')).visibility };
+  });
+  check('M #711 iOS の形のキーボード表示：入力画面は見えている範囲（120〜550）に合い、×と「確認して取り込む」の帯がその中に見える',
+    ios1.dlgTop === 120 && ios1.dlgBottom === 550 && ios1.xTop >= 120 && ios1.barBottom <= 550 && ios1.hit && ios1.vis.every(Boolean) && ios1.rootVis === 'hidden', JSON.stringify(ios1));
+  await shot(mp, '3a-sheet-keyboard-ios-mobile.png');
+  /* キーボードを閉じる：見えている範囲は元に戻るが、iOS では resize が来ないことがある。フォーカスが外れた後に測り直して全画面へ戻る */
+  await mp.evaluate(() => { window.__vv.h = null; window.__vv.t = null; document.activeElement.blur(); });
+  await mp.waitForTimeout(800);
+  const cv1 = await cover();
+  check('M #711 キーボードを閉じた後（resize が来なくても）入力画面は画面全体に戻り、半分で止まって研究画面が見えることはない',
+    cv1.dlgTop === 0 && cv1.dlgH === cv1.vh && cv1.pts.every((x) => x === 'dlg') && cv1.under.length === 0, JSON.stringify(cv1));
+  await shot(mp, '3b-sheet-after-keyboard-ios-mobile.png');
   /* キーボード表示：見えている高さが縮んでも、取り込むの帯が見える */
   const barHit = (sel) => mp.evaluate((S) => {
     const b = document.querySelector(S);
@@ -335,6 +383,10 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   await mp.click(`${POP} [data-mpop="cf-ok"]`);
   await mp.waitForTimeout(150);
   check('M 「消して閉じる」で閉じ、何も保存しない', !(await isOpen(mp)) && !(await store(mp))['DEU.6'], '');
+  const mPos1 = await mp.evaluate(() => ({ path: location.pathname, view: (document.querySelector('.cmp-pane[data-view="mine"]') || {}).dataset ? 'mine' : '', top: [...document.querySelectorAll('.cmp-pane .cmp-body')].map((b) => b.scrollTop) }));
+  const mBack = await mp.evaluate(() => ({ under: document.querySelectorAll('.cmp-mpop-under').length, rootVis: getComputedStyle(document.querySelector('.cmp-root')).visibility, inert: document.querySelector('.cmp-root').inert, focus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.mine : '' }));
+  check('M #711 閉じると研究画面が元どおり見え、箇所・本文の位置は開く前と同じ、フォーカスは「入れる／直す」へ',
+    JSON.stringify(mPos0) === JSON.stringify(mPos1) && mBack.under === 0 && mBack.rootVis === 'visible' && !mBack.inert && mBack.focus === 'pop', JSON.stringify({ mPos0, mPos1, mBack }));
   await mc.close();
 
   check('貼った本文を運ぶ取得が無い', carried.length === 0, carried.join(' '));

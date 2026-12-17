@@ -2200,7 +2200,7 @@
      閉じる：×・Esc・（PC）背景のクリック・「やめる」。貼った文や直しかけの内容が未保存なら、消える前に確かめる（控えは端末に置かない）。
      閉じたらフォーカスは開いたボタンへ戻す。研究画面の箇所・選択・スクロール位置は変えない（保存したときだけ、その場で表示を描き直す） */
   const MINE_POP_BTN = '<button type="button" class="cmp-btn cmp-mine-popb" data-mine="pop" aria-haspopup="dialog">入れる／直す</button>';
-  const MP = { el: null, body: null, open: false, label: null, back: null, backKey: null, inert: [], ask: null };
+  const MP = { el: null, body: null, open: false, label: null, back: null, backKey: null, inert: [], ask: null, fitT: 0 };
   function minePopEnsure() {
     if (MP.el) return MP.el;
     const el = document.createElement('div');
@@ -2250,14 +2250,32 @@
       window.visualViewport.addEventListener('resize', vv);
       window.visualViewport.addEventListener('scroll', vv);
     }
+    window.addEventListener('resize', () => minePopMode());
+    /* #711：iOS Safari では、キーボードを閉じたときに visualViewport の resize が来ない（または閉じ終わる前に来る）ことがある。
+       入力欄のフォーカスの出入りの後にも、少し間を置いて測り直す（縮んだ高さのまま残さない） */
+    const refit = () => { clearTimeout(MP.fitT); requestAnimationFrame(() => minePopFit()); [120, 350, 700].forEach((ms, i) => { if (!i) MP.fitT = setTimeout(() => minePopFit(), ms); else setTimeout(() => minePopFit(), ms); }); };
+    el.addEventListener('focusin', refit);
+    el.addEventListener('focusout', refit);
     return el;
   }
-  /* スマホ：キーボードが出ても保存ボタンが見えるよう、シートの高さを見えている範囲（visualViewport）に合わせる */
+  /* #711：スマホ（狭幅）は全画面の入力画面。研究画面は下に残すが見えない状態にする（visibility。箇所・選択・スクロール位置はそのまま）。
+     PC は中央のポップアップのまま（背景は薄暗く、研究画面が見える） */
+  function minePopMode() {
+    if (!MP.open || !MP.el) return;
+    const m = isMobile();
+    MP.el.classList.toggle('is-mobile', m);
+    MP.inert.forEach((x) => { x.classList.toggle('cmp-mpop-under', m); });
+    minePopFit();
+  }
+  /* スマホ：キーボードが出ても保存ボタンが見えるよう、見えている範囲（visualViewport）がレイアウトより縮んでいる間だけ、
+     入力画面をその範囲に合わせる。縮んでいなければ指定を外し、画面全体（CSS の 100%）に戻す */
   function minePopFit() {
     if (!MP.open || !MP.el) return;
     const dlg = MP.el.querySelector('.cmp-mpop-dlg');
     const vv = window.visualViewport;
-    if (isMobile() && vv) { dlg.style.top = vv.offsetTop + 'px'; dlg.style.height = vv.height + 'px'; }
+    const kb = isMobile() && !!vv && (vv.height < window.innerHeight - 1 || vv.offsetTop > 0);
+    MP.el.classList.toggle('is-kb', kb);
+    if (kb) { dlg.style.top = vv.offsetTop + 'px'; dlg.style.height = vv.height + 'px'; }
     else { dlg.style.top = ''; dlg.style.height = ''; }
   }
   function renderMinePop(msg, draft) {
@@ -2335,9 +2353,8 @@
       document.documentElement.classList.add('cmp-mpop-on');
     }
     MP.el.hidden = false;
-    MP.el.classList.toggle('is-mobile', isMobile());
     renderMinePop('');
-    minePopFit();
+    minePopMode();
     MP.body.scrollTop = 0;
     const f = MP.body.querySelector('.cmp-mine-in') || MP.body.querySelector('button, input, select, textarea');
     (f || MP.el.querySelector('.cmp-mpop-dlg')).focus({ preventScroll: true });
@@ -2358,8 +2375,9 @@
     MP.label = null;
     MP.body.innerHTML = '';
     MP.el.hidden = true;
-    MP.inert.forEach((x) => { x.inert = false; });
+    MP.inert.forEach((x) => { x.inert = false; x.classList.remove('cmp-mpop-under'); });
     MP.inert = [];
+    MP.el.classList.remove('is-kb');
     document.documentElement.classList.remove('cmp-mpop-on');
     if (restore) minePopRestoreFocus();
   }

@@ -348,6 +348,15 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-mpop-b:has(.cmp-mine-rv-bar) { padding-bottom: 0; }
 .cmp-mpop .cmp-mine-edbar, .cmp-mpop .cmp-mine-rv-main, .cmp-mpop .cmp-mine-step-nav { position: sticky; bottom: calc(-1 * var(--space-md)); z-index: 1; flex-wrap: wrap; padding: var(--space-sm) 0; background: var(--bg); }
 .cmp-mpop.is-mobile .cmp-mpop-dlg { left: 0; top: 0; transform: none; width: 100%; height: 100%; max-height: none; border-radius: 0; box-shadow: none; }
+/* #711：スマホは全画面の入力画面。下地は不透明で、研究画面（開いたときの body の他の子）は見えない状態にする。
+   キーボード表示中に入力画面が見えている範囲へ縮んでも、その外に研究画面や別のボタンは透けない。
+   切り欠き・ホームバーの分は内側に空ける（キーボード表示中は下を空けない） */
+.cmp-mpop.is-mobile { background: var(--bg); }
+.cmp-mpop.is-mobile .cmp-mpop-bg { display: none; }
+.cmp-mpop-under { visibility: hidden !important; }
+.cmp-mpop.is-mobile .cmp-mpop-dlg { box-sizing: border-box; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.cmp-mpop.is-mobile.is-kb .cmp-mpop-dlg { padding-bottom: 0; }
+.cmp-mpop.is-mobile .cmp-mpop-head { padding-top: calc(var(--space-sm) + env(safe-area-inset-top, 0px)); }
 .cmp-mpop.is-mobile .cmp-mpop-b { padding: var(--space-sm) var(--space-md) var(--space-md); }
 .cmp-mpop.is-mobile .cmp-mine-act button { min-height: 36px; }
 .cmp-na28 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
