@@ -20,7 +20,7 @@
  */
 'use strict';
 
-const SHELL_VERSION = 10;   /* 6：#685 で compare-links.js を加えた。7：#686 で compare-copy.js を加えた。8：#692 で app-storage.js・highlight-sync.js を加えた。9：#693 で red-reader.js を加えた。10：#719 で prep-icons.js を加えた */
+const SHELL_VERSION = 11;   /* 6：#685 で compare-links.js を加えた。7：#686 で compare-copy.js を加えた。8：#692 で app-storage.js・highlight-sync.js を加えた。9：#693 で red-reader.js を加えた。10：#719 で prep-icons.js を加えた。11：#720 で compare-page.js（旧約の記録）を入れ替えるため */
 const DATA_VERSION = 1;
 const SHELL_PREFIX = 'prep-shell-v';
 const DATA_PREFIX = 'prep-data-v';

@@ -326,12 +326,13 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const hebPanes = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join());
     const offs = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#cmp-mnav .pnav-i.is-off')].map((b) => [b.dataset.pnav, { title: b.title, cursor: getComputedStyle(b).cursor }])));
     const seen = [];
-    for (const id of ['collected', 'collected', 'collected']) {   /* #719：下部ナビの「語」は外したので、押せないのは記録だけ */
-      await page.click(`#cmp-mnav [data-pnav="${id}"]`, { force: true }); await page.waitForTimeout(150);
-      seen.push(await page.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, t: (document.querySelector('#cmp-toast .cmp-toast-t') || {}).textContent })));
+    /* #720：旧約でも記録は押せる（理由の知らせは外した）。記録の面→読む→記録の面と往復する */
+    for (const id of ['collected', 'text']) {
+      await page.click(`#cmp-mnav [data-pnav="${id}"]`, { force: true }); await page.waitForTimeout(250);
+      seen.push(await page.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() })));
     }
-    const tt = await page.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, t: (document.querySelector('#cmp-toast .cmp-toast-t') || {}).textContent, cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
-    check('F #718 ヘブライ語レーン：押せない記録を押すと理由が1行（何度押しても1行・面は変わらない。#719 で「語」は下部ナビから外した）', hebPanes !== 'mine' && !offs.word && /まだ使えません/.test((offs.collected || {}).title) && seen.every((x) => x.t === offs.collected.title && x.n === 1) && tt.cur === 'text' && tt.panes === hebPanes && offs.collected.cursor === 'pointer', JSON.stringify({ hebPanes, offs, seen, tt }));
+    const tt = await page.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
+    check('F #720 ヘブライ語レーンでも記録は押せる（記録の1面→読むでヘブライ語の面へ戻る・理由の知らせは出ない。#718 の無効化は外した）', hebPanes !== 'mine' && Object.keys(offs).length === 0 && seen[0].panes === 'collected' && seen.every((x) => x.n === 0) && tt.cur === 'text' && tt.panes === hebPanes, JSON.stringify({ hebPanes, offs, seen, tt }));
     check('F ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }
