@@ -416,6 +416,8 @@
   "search.morph.hint": "Choose a part of speech to narrow further",
   "search.status.preparing": "Preparing…",
   "search.status.searching": "Searching…",
+  "search.boot.failed": "Couldn't load the search page. Check your connection and reload.",
+  "search.boot.reload": "Reload",
   "search.status.loading": "Loading…",
   "search.history": "History",
   "search.empty.title": "Search the Bible",

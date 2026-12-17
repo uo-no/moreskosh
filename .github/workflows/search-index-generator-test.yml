@@ -10,6 +10,7 @@ on:
       - "tests/browser/benchmark-search-index.cjs"
       - "tests/search/nt-index-priority-regression.cjs"
       - "public/search-tool.html"
+      - "public/app/search/search-tool.js"
       - ".github/workflows/search-index-generator-test.yml"
   workflow_dispatch:
 

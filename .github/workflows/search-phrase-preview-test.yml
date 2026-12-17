@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'public/search-tool.html'
+      - 'public/app/search/search-tool.js'
       - 'tests/browser/verify-search-phrase-auto.cjs'
       - '.github/workflows/search-phrase-preview-test.yml'
   workflow_dispatch:

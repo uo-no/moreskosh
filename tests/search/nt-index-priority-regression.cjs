@@ -8,7 +8,8 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 
-const html = fs.readFileSync('public/search-tool.html', 'utf8');
+/* 検索画面の本体スクリプトは #717 で app/search/search-tool.js へ移した */
+const html = fs.readFileSync('public/search-tool.html', 'utf8') + '\n' + fs.readFileSync('public/app/search/search-tool.js', 'utf8');
 const start = html.indexOf('function _startPrebuiltLxxAndJapanese(metaVersion){');
 const end = html.indexOf('\nfunction ', start + 10);
 assert.notEqual(start, -1, 'deferred LXX/Japanese loader must exist');

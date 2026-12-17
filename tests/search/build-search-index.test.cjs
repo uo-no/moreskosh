@@ -89,7 +89,7 @@ try {
     }
 
     // Regression guard: corpus loading returns an array of book shards, not a single object.
-    const runtime = fs.readFileSync(path.join(repoRoot, 'public/search-tool.html'), 'utf8');
+    const runtime = fs.readFileSync(path.join(repoRoot, 'public/search-tool.html'), 'utf8') + '\n' + fs.readFileSync(path.join(repoRoot, 'public/app/search/search-tool.js'), 'utf8');   /* 本体は #717 で外部ファイルへ */
     assert.match(runtime, /nt\.some\(shard=>shard\.sourceVersion!==meta\.sourceVersion\)/);
     assert.match(runtime, /lxx\.some\(shard=>shard\.sourceVersion!==metaVersion\)/);
 

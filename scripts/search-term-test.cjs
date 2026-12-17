@@ -16,8 +16,10 @@
 
 const fs   = require('fs');
 const path = require('path');
+/* 検索画面の本体スクリプトは #717 で public/app/search/search-tool.js へ移した（HTML と合わせて読む） */
 const src  = fs.readFileSync(
-    path.join(__dirname, '..', 'public', 'search-tool.html'), 'utf8');
+    path.join(__dirname, '..', 'public', 'search-tool.html'), 'utf8') + '\n' + fs.readFileSync(
+    path.join(__dirname, '..', 'public', 'app', 'search', 'search-tool.js'), 'utf8');
 
 /* function NAME(...) { ... } をブレース対応で抽出 */
 function extractFn(name) {
