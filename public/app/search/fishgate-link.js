@@ -4,12 +4,13 @@
  * Greekn は無料・独立の検索画面のまま。検索エンジン・検索条件・結果の並びには触れない。ここで足すのは連動に要るものだけ：
  *   1. 戻り先の保持：ワークスペースから来たとき（?fg=<元の箇所のパス>&fgw=<節.語の位置>）、画面の下に「← 元の箇所へ戻る」を常に出す。
  *      fg・fgw は検索の URL（syncURL の allow-list）にも残す（再読み込み・共有・ブラウザの「戻る」で保つ）。
- *   2. ヒット（新約）ごとに「比較で開く」（元の箇所があるとき）／「ワークスペースで開く」（Greekn へ直接来たとき）と「＋ 記録する」。
+ *   2. ヒット（新約）ごとに「ワークスペースで開く」（主操作。#713 で「比較で開く」から改名）と「＋ 記録する」。「本文で読む」は「読書モードで開く」と
+ *      読める形にし、強弱を主操作より下げる。ワークスペースから来たときだけ、結果の先頭に閉じられる凡例1行（記録先・七十人訳の扱い）。
  *   3. 語のページ（IGSD）に「＋ 記録する」（元の箇所で選んでいた語と同じ語のときだけ。語カードは箇所に結びつく形のため）。
  *   4. 未ログインでもボタンは出す。「＋ 記録する」を押したときだけ1行の案内（ログイン／ご利用プラン）を出す。検索にログインは要らない。
  *
  * URL の約束（compare-page.js の「Greekn 連動」と対）：
- *   比較で開く：/prep/<書>/<章>-<節>?s=<この検索結果の URL>&w=<節.語の位置>
+ *   ワークスペースで開く：/prep/<書>/<章>-<節>?s=<この検索結果の URL>&w=<節.語の位置>
  *   元の箇所へ：<fg>#t=<fgw>
  *   ログインの後に戻る：この検索結果の URL に &fgrec=<書.章.節>（ヒット）または &fgrec=word（語のページ）を付けて /account?return= へ。
  *     戻ってきたら、押したヒットに印を付けて見える位置へ送る（語のページは開き直す）。そのまま「＋ 記録する」を押せば記録できる。
@@ -101,8 +102,9 @@
     bar.className = 'fg-return';
     bar.setAttribute('role', 'navigation');
     bar.setAttribute('aria-label', 'FishGate へ戻る');
+    /* #713：スマホ幅で切れないよう添え書きは短く（「FishGateから検索中」）。主役は戻るボタン（箇所名つき） */
     bar.innerHTML = `<a class="fg-return-a" href="${esc(originHref())}" title="FishGate のワークスペースの ${esc(originLabel())} へ戻ります（選んでいた語もそのまま）">← <span class="fg-return-l">${esc(originLabel())}</span>へ戻る</a>`
-      + '<span class="fg-return-n">FishGate から検索しています</span>';
+      + '<span class="fg-return-n">FishGateから検索中</span>';
     document.body.appendChild(bar);
     document.body.classList.add('has-fg-return');
   }
@@ -259,7 +261,34 @@
     m.textContent = text;
   }
 
-  /* 検索結果のカード1枚（search-tool.html の _buildUnifiedCard から呼ばれる）に、比較で開く・＋ 記録する を足す */
+  /* ───────── 凡例（#713）─────────
+     ワークスペースから来たときだけ、検索結果の先頭（件数の下・ヒット一覧の上）に1行。「＋ 記録する」の記録先と、七十人訳に FishGate のボタンが出ない理由。
+     閉じたらこの端末では出さない */
+  const LEGEND_KEY = 'fg_search_legend_done_v1';
+  function legendText() {
+    return `「＋ 記録する」は${originLabel()}の記録に入ります。七十人訳（LXX）のヒットにはFishGateのボタンは出ません（旧約は自分の訳文だけのため）。`;
+  }
+  function mountLegend() {
+    if (!origin || !isJa() || document.getElementById('fg-legend')) return;
+    try { if (root.localStorage.getItem(LEGEND_KEY) === '1') return; } catch (_) { /* 下へ */ }
+    const list = document.getElementById('hits-list');
+    if (!list || !list.parentNode) return;
+    const p = document.createElement('p');
+    p.id = 'fg-legend';
+    p.className = 'fg-legend';
+    p.setAttribute('role', 'note');
+    const t = document.createElement('span');
+    t.className = 'fg-legend-t';
+    t.textContent = legendText();
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'fg-guide-x'; x.textContent = '×';
+    x.setAttribute('aria-label', '説明を閉じる（次からは出しません）'); x.title = '閉じる（次からは出しません）';
+    x.addEventListener('click', () => { p.remove(); try { root.localStorage.setItem(LEGEND_KEY, '1'); } catch (_) { /* 静寂 */ } });
+    p.appendChild(t); p.appendChild(x);
+    list.parentNode.insertBefore(p, list);
+  }
+
+  /* 検索結果のカード1枚（search-tool.html の _buildUnifiedCard から呼ばれる）に、ワークスペースで開く・＋ 記録する を足す */
   function decorateHit(card, tok, gi) {
     if (!card || !tok || !isJa() || tok.corpusId === 'LXX' || !tok.bookKey || tok.ch == null || tok.verse == null) return;
     const hit = { book: String(tok.bookKey), ch: Number(tok.ch), verse: Number(tok.verse), ti: tokenIndexOf(gi) };
@@ -270,9 +299,9 @@
     row.className = 'fg-hit-row';
     const go = document.createElement('a');
     go.className = 'fg-btn fg-open';
-    go.textContent = origin ? '比較で開く' : 'ワークスペースで開く';
+    go.textContent = 'ワークスペースで開く';   /* #713：「比較で開く」から改名（中身はワークスペースでヒットの箇所を開くこと） */
     go.title = origin
-      ? `FishGate のワークスペースで開きます。${originLabel()} へは「← 戻る」で戻れます`
+      ? `FishGate のワークスペースでこの箇所を開きます。${originLabel()} へは「← 戻る」で戻れます`
       : 'FishGate のワークスペースで、この箇所だけを開きます（比べる元の箇所はありません）';
     const href = () => {
       const q = new URLSearchParams();
@@ -294,6 +323,14 @@
     /* 「本文で読む」と同じ行の左側に置く（カードの高さを増やさない）。案内・知らせは次の行に折り返す */
     foot.classList.add('has-fg');
     foot.insertBefore(row, foot.firstChild);
+    /* #713：ワークスペースから来たときは「ワークスペースで開く」を主操作（実線）にし、「本文で読む」は読書モードで開くと分かる名前にして
+       主操作より控えめにする（行き先は変えない）。Greekn へ直接来た人の結果の見た目は変えない */
+    if (origin) {
+      go.classList.add('is-main');
+      const read = foot.querySelector('.hit-open-btn-lg');
+      if (read) { read.textContent = '読書モードで開く'; read.classList.add('fg-read'); read.title = '読書モード（本文を読む画面）でこの節を開きます'; }
+      mountLegend();
+    }
     markHit(rec, hit);
     /* ログインから戻ったとき：押したヒットに印を付けて、見える位置へ送る（最初の1枚だけ） */
     if (recWant && !recWant.word && !recWant.done && recWant.book === hit.book && recWant.ch === hit.ch && recWant.verse === hit.verse) {
@@ -407,6 +444,7 @@
   /* ───────── 起動 ───────── */
   function boot() {
     mountReturnBar();
+    mountLegend();
     mountPending();
     if (authHash) ensureAccount().catch(() => { /* 静寂 */ });   /* ログインから戻ったら、URL が書き換わる前に受け取る */
   }

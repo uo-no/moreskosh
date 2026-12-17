@@ -30,7 +30,7 @@ const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 const PC = { width: 1400, height: 900 };
 const SP = { width: 390, height: 844 };
-const FLOW = '語を押すと語義が出ます。気になるものは記録して、最後に書き出せます。';
+const FLOW = '語を押すと、意味と次の操作が出ます。気になるものは記録して、最後に書き出せます。';   /* #713：実挙動（スマホは語のカード）に合わせて書き換えた */
 
 const MEMO = { id: 'm1', kind: 'memo', book: 'ROM', chapter: 1, verse: 16, verse_end: null, lemma: null, strong: null, sense_no: null, citation: null, body: '福音は力である。', created_at: '2026-12-10T00:00:00Z', updated_at: '2026-12-10T00:00:00Z' };
 const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, verse_end: null, lemma: 'εὐαγγέλιον', strong: 'G2098', sense_no: '1', citation: null, body: null, created_at: '2026-12-10T00:00:00Z', updated_at: '2026-12-10T00:00:00Z' };

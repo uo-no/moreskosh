@@ -280,6 +280,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-mine-popup.md](fishgate-mine-popup.md)（FishGate 自分の訳文の入力をポップアップへ、#708。スマホは全画面の入力画面に、#711。変更前のレーンの入力要素の調査・研究画面は表示と「入れる／直す」だけ・ポップアップの開閉とフォーカス・未保存の確認・新しい文言と i18n の扱い）
 - [fishgate-highlights.md](fishgate-highlights.md)（FishGate Phase A・A2：ハイライト連動、#692。端末の線の実測と表への対応・取り込みの規則・記録タブの出し方・保存先の説明の場所の一覧・ダッシュボードの数え方・DB の本人作業の順序）
 - [fishgate-greekn.md](fishgate-greekn.md)（FishGate Phase A・A3：Greekn 連動、#695。Greekn・ワークスペースの URL と状態の実測・URL の約束（戻りの2段）・記録の形（kind search と語カード）・未ログインの案内・DB の本人作業の順序）
+- [fishgate-mobile-wordcard.md](fishgate-mobile-wordcard.md)（FishGate スマホ：語タップの下部カード・下部ナビの「検索」・Greekn 導線の整理、#713。カードの中身と閉じ方・PC で上部バーの検索を残した理由・検索中の表示と Greekn の白さの実測・検索結果の主操作と凡例・期待値を直したテスト）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）
 - [morph-gap-resolution-design.md](morph-gap-resolution-design.md)

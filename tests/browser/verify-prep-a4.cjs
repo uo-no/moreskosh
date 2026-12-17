@@ -8,7 +8,7 @@
  *   K1. ギリシャ語の語：面で Tab の止まり場は1つ。←→で面の中の語を移り、Enter／Space で選ぶ（語義の面に出る）。選んだ後もフォーカスが同じ語に残る
  *   K2. フォーカスの輪郭が見える。クリックでの選択は従来どおり
  *   E1. 空状態：記録・相互参照に次の一手が1行で出る（記録＝語を押して「＋ 記録する」／相互参照＝別の節を押す）
- *   M1. スマホ幅（390px）：下部ナビは4項目のまま。範囲の前／次の無効表示で箇所バーが崩れない。語のキーボード操作はスマホ幅でも動く
+ *   M1. スマホ幅（390px）：下部ナビは5項目のまま（#713 で検索を足した）。範囲の前／次の無効表示で箇所バーが崩れない。語のキーボード操作はスマホ幅でも動く
  *
  * 実行：node tests/browser/verify-prep-a4.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -141,7 +141,7 @@ const SP = { width: 390, height: 844 };
     await shot(page, 'a4-empty-xref');
     await page.click('.cmp-itab[data-itab="collected"]'); await page.waitForTimeout(700);
     const c = await page.evaluate(() => (document.querySelector('.cmp-pane[data-insp="1"] .cmp-body') || {}).textContent || '');
-    check('E1 記録が無いとき：次の一手（語を押して語義の「＋ 記録する」）が1行で出る。ハイライトの案内は重ならない', /記録はまだありません。本文の語を押して/.test(c) && (c.match(/はまだありません/g) || []).length <= 2, c.slice(0, 160));
+    check('E1 記録が無いとき：次の一手（語を押すと出るカードの「＋ 記録する」。#713 で文を改めた）が1行で出る。ハイライトの案内は重ならない', /記録はまだありません。本文の語を押すと出るカードの/.test(c) && (c.match(/はまだありません/g) || []).length <= 2, c.slice(0, 160));
     await shot(page, 'a4-empty-collected');
     await ctx.close();
   }
@@ -152,7 +152,7 @@ const SP = { width: 390, height: 844 };
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (b) => b.map((x) => x.dataset.pnav));
     const n = await navState(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
-    check('M1 スマホ：下部ナビは4項目のまま。範囲の前が無効でも箇所バーは崩れず、横にあふれない', nav.length === 4 && n[0].dis && !n[1].dis && overflow, JSON.stringify({ nav, n, overflow }));
+    check('M1 スマホ：下部ナビは5項目のまま（#713）。範囲の前が無効でも箇所バーは崩れず、横にあふれない', nav.length === 5 && n[0].dis && !n[1].dis && overflow, JSON.stringify({ nav, n, overflow }));
     await page.focus('#cmp-bar .cmp-brand');
     let reached = false;
     for (let i = 0; i < 40 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => !!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.tokenId)); }

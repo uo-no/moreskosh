@@ -17,7 +17,7 @@
  *   K6. 範囲を変えると並行箇所の注釈が追随する。並行箇所の無い範囲（ROM 1:1–6）は1行で「ありません」
  *   K7. 既定は10件＋「もっと見る（残りN件）」。押すと全部出る（MAT 5:3、51件）
  *   K8. 相互参照の列からも「＋ 記録する」（kind＝xref）
- *   K9. スマホ幅（390px）：下部ナビは増えない（4項目のまま）。本文の面の中に並行箇所の注釈と「相互参照」の節が出る
+ *   K9. スマホ幅（390px）：下部ナビは増えない（5項目のまま。#713 で検索を足して5項目）。本文の面の中に並行箇所の注釈と「相互参照」の節が出る
  *   あわせて：ページのエラー・CSP の拒否なし
  *
  * 実行：node tests/browser/verify-prep-links.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -219,7 +219,7 @@ const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map
     const m = await page.evaluate(() => ({ pl: !!document.querySelector('.cmp-pl-note .cmp-link-i'), xr: (document.querySelector('.cmp-xr-sec .cmp-link-lead') || {}).textContent || '', tabs: [...document.querySelectorAll('.cmp-itab')].map((b) => b.dataset.itab).join('|') }));
     check('K9 スマホ幅：本文の面に並行箇所の注釈', m.pl);
     check('K9 スマホ幅：本文の面の中に「相互参照」の節（選択中の節）', /^27:57 の相互参照/.test(m.xr), m.xr);
-    check('K9 スマホ幅：下部ナビは増えない（4項目）', nav === 4, `nav=${nav}`);
+    check('K9 スマホ幅：下部ナビは増えない（5項目。#713 で検索を足した）', nav === 5, `nav=${nav}`);
     await page.evaluate(() => document.querySelector('.cmp-pl-note').scrollIntoView());
     await shot(page, 'mobile-parallels');
     await page.evaluate(() => document.querySelector('.cmp-xr-sec').scrollIntoView());

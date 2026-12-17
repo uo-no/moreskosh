@@ -168,7 +168,7 @@ const SP = { width: 390, height: 844 };
     const { ctx, page } = await open('/prep/luk/1-1-2', SP);
     await settle(page);
     const b = await barVisible(page);
-    check('M1 スマホ：上部は FishGate・箇所指定・検索（虫眼鏡。#695）・書き出す・アイコンのメニューだけ（集めたものは下部ナビ。#660）', b.tools.join() === 'search,export,settings' && b.ctrls.join() === 'cmp-brand,prev,cmp-book,cmp-ch,cmp-vf,cmp-vt,next,search,export,settings', JSON.stringify(b));
+    check('M1 スマホ：上部は FishGate・箇所指定・書き出す・アイコンのメニューだけ（集めたものは下部ナビ。#660。検索は #713 で下部ナビへ移した）', b.tools.join() === 'export,settings' && b.ctrls.join() === 'cmp-brand,prev,cmp-book,cmp-ch,cmp-vf,cmp-vt,next,export,settings', JSON.stringify(b));
     await page.click('#cmp-bar [data-act="settings"]');
     await page.waitForTimeout(300);
     await shot(page, 'sp-menu');

@@ -201,7 +201,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const f = await page.evaluate(() => ({ hero: !document.getElementById('dsh-hero').hidden, h: document.querySelector('#dsh-hero h2').textContent, p: document.querySelector('#dsh-hero p').textContent, list: !document.getElementById('dsh-recent-sec').hidden, first: document.getElementById('dsh-band').classList.contains('is-first'), over: document.documentElement.scrollWidth - innerWidth, nav: Array.from(document.querySelectorAll('#dsh-nav .pnav-l')).map((e) => e.textContent), off: Array.from(document.querySelectorAll('#dsh-nav .is-off')).map((e) => e.dataset.pnav).join() }));
       check(`D5 ${name}：初めての面は見出し「今日は、どこを開きますか。」と1行。一覧は出さず、帯が主役`, f.hero && f.h === '今日は、どこを開きますか。' && f.p === '説教の箇所を入れると、ワークスペースが開きます。' && !f.list && f.first, JSON.stringify(f));
       check(`D5 ${name}：はみ出しなし・エラーなし`, f.over <= 0 && page.errors.length === 0, `over=${f.over} ${page.errors.join(' | ')}`);
-      if (name === 'スマホ') check('D6 スマホ：下部ナビは［ホーム｜本文｜語｜記録］、続きが無いので本文・語・記録は押せない印', f.nav.join() === 'ホーム,本文,語,記録' && f.off === 'text,word,collected', JSON.stringify(f));
+      if (name === 'スマホ') check('D6 スマホ：下部ナビは［ホーム｜本文｜語｜記録｜検索］（#713）、続きが無いので本文・語・記録は押せない印', f.nav.join() === 'ホーム,本文,語,記録,検索' && f.off === 'text,word,collected', JSON.stringify(f));
       await ctx.close();
     }
     /* D6：スマホの普段の面 */
@@ -218,7 +218,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
           firstRow: document.querySelector('#dsh-recent .dsh-item').getAttribute('href'), recentTop: Math.round(r('#dsh-recent-h').top) };
       });
       check('D6 スマホ：入力欄はボトムナビのすぐ上に固定（全幅）、カードは横スクロール、はみ出しなし', m.below && m.wide && m.scroll && m.ox === 'auto' && m.over <= 0, JSON.stringify(m));
-      check('D6 スマホ：下部ナビは［ホーム｜本文｜語｜記録］、本文・語・記録は最後の箇所へ', m.nav.join() === 'ホーム,本文,語,記録' && m.navHref.join() === '/prep/dashboard,/prep/rom/8#m=text,/prep/rom/8#m=word,/prep/rom/8#m=collected', JSON.stringify(m));
+      check('D6 スマホ：下部ナビは［ホーム｜本文｜語｜記録｜検索］（#713）、本文・語・記録は最後の箇所へ、検索は Greekn', m.nav.join() === 'ホーム,本文,語,記録,検索' && m.navHref.join() === '/prep/dashboard,/prep/rom/8#m=text,/prep/rom/8#m=word,/prep/rom/8#m=collected,/ja/search', JSON.stringify(m));
       check('D6 スマホ：「続きから」（ローマ 8章、記録あり）が一覧の先頭で、1画面目に入る', m.firstRow === '/prep/rom/8' && m.recentTop < 844, JSON.stringify(m));
       check('D6 スマホ：エラーなし', page.errors.length === 0, page.errors.join(' | '));
       /* #698：スクロール後も同じ位置／末尾で最後の行・ご利用の状態・フッターが入力欄に隠れない／横スクロールなし */

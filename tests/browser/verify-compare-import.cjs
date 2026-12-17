@@ -363,7 +363,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   await mp.goto(`${base}/prep/psa/23-1-6`);
   await mp.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
   const mo = await mp.evaluate(() => ({ panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), on: [...document.querySelectorAll('#cmp-mnav .pnav-i:not(.is-off)')].map((b) => b.dataset.pnav).join(), off: [...document.querySelectorAll('#cmp-mnav .pnav-i.is-off')].map((b) => b.dataset.pnav).join(), cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav, doc: document.documentElement.scrollWidth }));
-  check('#595 モバイル幅：旧約は自分の訳文のレーンだけ（#646：下部ナビはホームと本文だけ押せる。語・集めたものは押せない印・はみ出しなし）', mo.panes === 'mine' && mo.on === 'home,text' && mo.off === 'word,collected' && mo.cur === 'text' && mo.doc <= 391, JSON.stringify(mo));
+  check('#595 モバイル幅：旧約は自分の訳文のレーンだけ（#646：下部ナビはホームと本文（#713 で検索も）だけ押せる。語・集めたものは押せない印・はみ出しなし）', mo.panes === 'mine' && mo.on === 'home,text,search' && mo.off === 'word,collected' && mo.cur === 'text' && mo.doc <= 391, JSON.stringify(mo));
   await m.close();
 
   check('貼った本文を運ぶ取得が無い（URL・送信本文とも）', carried.length === 0, carried.join(' '));
