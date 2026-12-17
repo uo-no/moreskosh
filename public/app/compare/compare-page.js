@@ -366,6 +366,7 @@
     ot: false,            /* #595：旧約の箇所（自分の訳文のレーンだけ） */
     heb: null,            /* #693：赤版（本人のアカウントだけ）。旧約の箇所でヘブライ語本文を出すとき { data, sel }、読めなかったとき { error }。出さないときは null */
     otLane: 'read',       /* #705：旧約の面のタブ（'read'＝○○を読む｜'otcmp'＝1節ずつ比較して読む（#701））。heb が null のときは常に自分の訳文 */
+    otColl: false,        /* #720：旧約の箇所で「記録」の面を出しているか（PC は本文の右に並べる・スマホは1面に切り替える。保存しない） */
     otRead: null,         /* #705：「○○を読む」で選んでいるもの（'heb'｜'mine'＝自分の訳文｜'mine:訳名'）。null＝端末内の保存（compare_ot_read_v1）か既定のヘブライ語 */
     revealVid: null,      /* #616：語を押した直後（語タブで該当行を出して点滅させる対象） */
     roleLayer: false,     /* #682：「語の役割で読む」の独立レイヤーを開いている（この画面を開いている間だけ。先頭の本文の面に出す。本文のタブ・選択は変えない） */
@@ -470,7 +471,12 @@
     /* #595：旧約の箇所は、持ち込み本文のレーン（自分の訳文）だけを出す（原語・辞書など新約側のデータは無い）。
        #693：本人のアカウントで赤版を読める書（申命記）は、同じ1面のタブ［ヘブライ語｜自分の訳文］で切り替える。
        #701：そのタブに「1節ずつ比較して読む」（ヘブライ語と取り込んだ訳を節ごとに並べる）を足した［ヘブライ語｜1節ずつ比較して読む｜自分の訳文］ */
-    if (S.ot) return [S.heb ? (S.otLane === 'otcmp' ? 'otcmp' : otReadNow() === 'heb' ? 'heb' : 'mine') : 'mine'];
+    if (S.ot) {
+      const face = S.heb ? (S.otLane === 'otcmp' ? 'otcmp' : otReadNow() === 'heb' ? 'heb' : 'mine') : 'mine';
+      /* #720：旧約でも「記録」を使える。スマホは記録の1面に切り替え（下ナビ）、PC は本文の右に記録の面を並べる（箇所バーの「記録」） */
+      if (S.otColl) return isMobile() ? ['collected'] : [face, 'collected'];
+      return [face];
+    }
     if (isMobile()) {
       /* #646：スマホは分割しない（1画面に1つの面）。保存済みの構成の m.split・m.lower は読み捨てる（構成は書き換えない） */
       const lane = unitAvailable(cfg.m.lane) ? cfg.m.lane : 'text';
@@ -516,7 +522,7 @@
         ${S.linkBack ? `<button type="button" class="cmp-btn cmp-linkback" data-act="link-back" title="${esc(S.linkBack.label)}へ戻る（並行箇所・相互参照・検索から開く前の箇所）" aria-label="${esc(S.linkBack.label)}へ戻る">← <span class="cmp-linkback-l">${esc(S.linkBack.label)}へ</span>戻る</button>` : ''}
       </div>
       <div class="cmp-bar-tools">
-        ${S.ot || mob ? '' : collChipHtml()}
+        ${mob ? '' : collChipHtml()}
         ${mob ? '' : `<button type="button" class="cmp-btn cmp-search-b" data-act="search" title="${esc(searchTitle())}" aria-label="${esc(searchTitle())}">${SEARCH_ICON}<span class="cmp-search-l">検索</span></button>`}
         <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="記録したメモ・訳文を、テキストや Word に書き出します">書き出す</button>
         <button type="button" class="cmp-btn cmp-menu-b" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="メニュー（画面の並び・表示・アカウント）" title="画面の並び・表示・アカウント">${MENU_ICON}</button>
@@ -730,7 +736,7 @@
     syncWordCard();   /* #713：下部ナビで面を移った・PC 幅になった・箇所を移ったときは語のカードを閉じる */
     main.innerHTML = '';
     main.className = 'cmp-main' + (isMobile() ? ' is-mobile' : '');
-    main.dataset.panes = String(S.ot || isMobile() ? 1 : new Set(LAYOUTS[cfg.layout].areas.flat()).size);   /* #660：1面のときだけ訳文の行長に上限 */
+    main.dataset.panes = String(S.ot && !isMobile() && S.otColl ? 2 : S.ot || isMobile() ? 1 : new Set(LAYOUTS[cfg.layout].areas.flat()).size);   /* #660：1面のときだけ訳文の行長に上限 */
     root.classList.toggle('cmp-fs-0', cfg.font === 0);
     root.classList.toggle('cmp-fs-2', cfg.font === 2);
     const units = visibleUnits();
@@ -740,11 +746,13 @@
     root.classList.toggle('is-wd', wd);
     if (S.ot) {
       /* #595：旧約は1面（自分の訳文）だけ。保存済みの配置（cfg）は変えない */
-      main.style.gridTemplateColumns = '';
+      const two = !isMobile() && units.length === 2;   /* #720：PC で記録の面を出しているとき */
+      main.style.gridTemplateColumns = two ? 'minmax(0, 1fr) minmax(0, 1fr)' : '';
       main.style.gridTemplateRows = '1fr';
-      main.style.gridTemplateAreas = '"a"';
+      main.style.gridTemplateAreas = two ? '"a b"' : '"a"';
       if (isMobile()) renderMobileNav(); else $('#cmp-mnav').innerHTML = '';
       main.appendChild(buildPane(units[0], 'a', 0, gen));
+      if (two) main.appendChild(buildPane(units[1], 'b', 1, gen));
       return;
     }
     if (isMobile()) {
@@ -909,6 +917,8 @@
       : '';
     const head = layerOn
       ? '<button type="button" class="cmp-layer-back" data-act="role-back" title="本文のタブにもどる（図の語の選択は残る）">← 本文にもどる</button><span class="cmp-pane-t cmp-layer-t">語の役割で読む<span class="cmp-note">（図だけを大きく。横にパンして続きを見る）</span></span>'
+      : S.ot && unit === 'collected'
+      ? `<span class="cmp-pane-t">記録</span>${mob ? '' : '<button type="button" class="cmp-x cmp-x-l" data-act="close" aria-label="記録の面を閉じて、本文だけにする" title="記録の面を閉じて、本文だけにする"><span aria-hidden="true">×</span> 本文だけにする</button>'}`
       : S.ot && S.heb
       ? otLaneTabsHtml(unit)
       : S.ot
@@ -2783,9 +2793,8 @@
     const bk = bookList().find((b) => b.key === r.book);
     return `${bk ? bk.name : r.book} ${r.ch}:${r.from}${r.to !== r.from ? '–' + r.to : ''}`;
   }
-  /* 「＋ 記録する」（記録は新約の箇所だけ。集めたものを読み込めていないあいだは押せない） */
+  /* 「＋ 記録する」（#720：旧約の箇所でも。集めたものを読み込めていないあいだは押せない） */
   function linkRecHtml(kind, v, label) {
-    if (S.ot) return '';
     const row = CD.linkRow(kind, S.ref, v, label);
     if (!row) return '';
     const done = collReady() && COLL.items.some((x) => CD.sameLink(x, row));
@@ -3183,7 +3192,7 @@
   async function loadCollected(force) {
     const A1 = acct();
     const key = collKey();
-    if (!A1 || !A1.user() || !S.ref || S.ot) { COLL.key = key; COLL.items = []; COLL.state = 'idle'; return; }
+    if (!A1 || !A1.user() || !S.ref) { COLL.key = key; COLL.items = []; COLL.state = 'idle'; return; }
     if (!force && COLL.key === key && (COLL.state === 'ready' || COLL.state === 'loading')) return;
     const g = ++COLL.gen;
     COLL.key = key; COLL.items = []; COLL.state = 'loading'; COLL.editing = null;
@@ -3203,7 +3212,7 @@
   /* 箇所バーの「集めたもの（件数）」。押すと右の面の「集めたもの」タブを開く（#661：タブと同じ場所・同じ状態に着く） */
   function collChipHtml() {
     const n = collInRange().length;
-    const open = inspIdx() >= 0 && cfg.insp.tab === 'collected';   /* #647：右の面に出しているあいだは押下状態 */
+    const open = S.ot ? S.otColl : inspIdx() >= 0 && cfg.insp.tab === 'collected';   /* #647：右の面に出しているあいだは押下状態 */
     return `<button type="button" class="cmp-btn cmp-coll-chip${n ? ' is-has' : ''}${open ? ' on' : ''}" data-act="collected" aria-pressed="${open}" title="この箇所の記録（語カード・メモ・自分の訳文）を右の面に出します">記録${n ? `<span class="cmp-coll-n" aria-label="${n}件">${n}</span>` : ''}</button>`;
   }
   function syncCollChip() {
@@ -3241,7 +3250,15 @@
     if (WC.vid && WC.card) renderWordCard();   /* #713：語のカードの「＋ 記録する」（記録済み） */
   }
   /* 「集めたもの」の面を出す（もう出ていればそこへ移るだけ） */
+  /* #720：旧約の「記録」の面の出し入れ（保存しない状態。箇所を移っても保つ。新約へ移ると閉じる） */
+  function setOtColl(on) {
+    if (!S.ot || S.otColl === !!on) return;
+    S.otColl = !!on;
+    renderBar();
+    renderLayout();
+  }
   function openCollected() {
+    if (S.ot) { if (isMobile() || !S.otColl) setOtColl(true); else { const pane = main.querySelector('.cmp-pane[data-unit="collected"]'); if (pane) pane.scrollIntoView({ block: 'nearest' }); } return; }
     const units = visibleUnits();
     const i = units.indexOf('collected');
     if (i >= 0) { const pane = main.querySelector(`.cmp-pane[data-idx="${i}"]`); if (pane) pane.scrollIntoView({ block: 'nearest' }); return; }
@@ -3335,7 +3352,7 @@
     if (msg) h += `<p class="cmp-mine-msg cmp-coll-msg" role="status">${esc(msg)}</p>`;
     else h += '<p class="cmp-mine-msg cmp-coll-msg" role="status" hidden></p>';
     h += hlHereHtml();   /* #692：この箇所のハイライト（再浮上）。無い箇所では節ごと出さない */
-    if (!items.length) h += '<p class="cmp-empty">記録はまだありません。本文の語を押すと出るカードの「＋ 記録する」から集められます。メモは下の欄から加えられます。</p>';
+    if (!items.length) h += S.ot ? '<p class="cmp-empty">記録はまだありません。メモは下の欄から加えられます。</p>' : '<p class="cmp-empty">記録はまだありません。本文の語を押すと出るカードの「＋ 記録する」から集められます。メモは下の欄から加えられます。</p>';
     if (cards.length) {
       h += '<h3 class="cmp-coll-h">語カード</h3><ul class="cmp-coll-list">';
       for (const x of cards) {
@@ -4283,6 +4300,7 @@
   /* 面を閉じる（非表示）：残りの単位の順を保って、面の少ない配置へ */
   /* #615：インスペクタを閉じると本文だけの1面（先頭の本文面）。本文面を閉じたときは、残りの面数の配置へ（インスペクタは右側に残る） */
   function closePane(idx) {
+    if (S.ot) { setOtColl(false); return; }   /* #720：旧約で閉じられる面は記録の面だけ */
     const prev = {
       layout: cfg.layout, panes: cfg.panes.slice(), insp: Object.assign({}, cfg.insp), wasInsp: idx === inspIdx(),
       /* #664：「取り消す」で選択と本文の位置も戻す */
@@ -4376,7 +4394,7 @@
     const empty = EXP.state === 'ready' && n && !notes && !n.card && !n.passage;
     if (empty) {
       h += '<p class="cmp-exp-empty">まだ書き出せるものがありません。語を押して語義の「＋ 記録する」を押すか、「記録」の「加える」から自分のメモを書くと、ここから書き出せます。</p>';
-      if (!S.ot) h += '<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="coll">記録を開く</button></p>';
+      h += '<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="coll">記録を開く</button></p>';
     } else {
       const noNotes = EXP.state === 'ready' && n && !notes;
       const dis = (k) => (EXP.busy || (noNotes && k !== 'json') ? ' disabled' : '') + (EXP.busy === k ? ' aria-busy="true"' : '');
@@ -4543,23 +4561,21 @@
   function renderMobileNav() {
     const nav = $('#cmp-mnav');
     if (!window.PrepNav) { nav.innerHTML = ''; return; }
-    const off = '旧約の箇所では、自分の訳文だけを出します';
-    /* #718：ヘブライ語のレーンが出ているときは、状態に合う理由にする（記録はまだ使えない）。
-       #719：「語」は下部ナビから降ろしたので、旧約で押せないのは「記録」だけ */
-    const hebOn = S.ot && S.heb && !S.heb.error && S.heb.data;
-    const offColl = hebOn ? '旧約の記録は、まだ使えません' : off;
+    /* #720：旧約でも「記録」を開ける（#716・#718 の「旧約の記録は、まだ使えません」の無効化と理由の知らせは外した。
+       #719：「語」は下部ナビから降ろしてあるので、旧約で無効の項目はもう無い） */
     nav.hidden = false;
     nav.innerHTML = window.PrepNav.html({
-      current: S.ot ? 'text' : mobileNavOf(visibleUnits()[0]),
+      current: mobileNavOf(visibleUnits()[0]),
       href: { home: '/prep/dashboard' },
-      badge: S.ot ? {} : { collected: collInRange().length },
-      disabled: S.ot ? { collected: offColl } : {},
+      badge: { collected: collInRange().length },
+      disabled: {},
     });
   }
   /* 下部ナビの項目を開く。すでにその項目の面なら何もしない（語の面の［語｜分布］は面の見出しで選ぶ） */
   function openMobileNav(id) {
     const units = (MOBILE_NAV[id] || []).filter(unitAvailable);
-    if (!units.length || S.ot) return;
+    if (S.ot) { if (id === 'collected' || id === 'text') setOtColl(id === 'collected'); return; }   /* #720：旧約は［読む｜記録］の2つ */
+    if (!units.length) return;
     if (units.includes(visibleUnits()[0])) return;
     /* #666：［本文］は最後に使っていたタブ（読む／比較）へ戻る */
     const lane = id === 'text' && units.includes(cfg.m.text) ? cfg.m.text : id === 'text' ? 'text' : units[0];
@@ -4983,6 +4999,7 @@
     if (!Array.isArray(tokens) || !tokens.length) { showError(isOffline() ? 'オフラインのため、この箇所は開けません。まだ端末に保存されていない箇所です。接続してから開いてください。' : 'この箇所の本文データを読み込めませんでした。'); return; }
     if (o.strict && !CD.rangeExists(r, CD.verseNumbers(tokens))) { showNotFound(); return; }
     S.ot = false;
+    S.otColl = false;   /* #720 */
     S.heb = null;
     S.tokens = tokens;
     S.chapterVerses = CD.verseNumbers(tokens);
@@ -5049,6 +5066,8 @@
      読むのは起動の1回だけ（箇所URLへの書き換えで消える）。起動時は構成を保存しない（アカウントとの設定同期の前後関係を変えないため）。
      次に構成を変えたときに、ほかの設定と一緒に保存される */
   const navHash = /^#m=(text|word|collected)$/.exec(location.hash);
+  /* #720：旧約の箇所を開くときの #m=collected は、記録の面で開く（navigate の前に S.otColl だけ立てる。新約の箇所なら navigate が閉じる） */
+  if (navHash && navHash[1] === 'collected' && isMobile() && place && isOT(place.book)) S.otColl = true;
   if (navHash && isMobile()) {
     const want = MOBILE_NAV[navHash[1]];
     if (!want.includes(cfg.m.lane)) { cfg = Object.assign({}, cfg, { m: Object.assign({}, cfg.m, { lane: want[0] }) }); }

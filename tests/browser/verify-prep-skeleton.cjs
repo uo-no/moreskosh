@@ -19,7 +19,7 @@
  *       「← 本文」で元のタブ・本文の位置・語の選択に戻り、語のカードが出る
  *   K7. 語を選んでいないときに語の詳細が開く経路は無い（保存済みの構成が語の面でも・#m=word でも本文が開く）
  *   K8. 説明文は初回のみ：順路の案内は初回に出て、開き直すと出ない（閉じなくても）
- *   K9. 旧約（申命記・赤版）：骨格が成立（4項目・1段のバー・材料の1行）。「記録」を押すと理由の知らせ。ヘブライ語の注記は初回のみ。
+ *   K9. 旧約（申命記・赤版）：骨格が成立（4項目・1段のバー・材料の1行）。「記録」は押せて記録の面が開く（#720）。ヘブライ語の注記は初回のみ。
  *       比較（ヘブライ語の行）でも横にあふれない
  *   K10. 本文の表示領域（390×844、ヨハネ 1:1–51）：面の本体の高さと、下部ナビより上に見える高さが、変更前（682px）より広い
  *   K11. スマホ画面のアイコンはすべて同じセット（svg.fg-ico）
@@ -431,7 +431,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await wsReady(page);
     await page.waitForFunction(() => document.querySelector('.red-w'), null, { timeout: 20000 }).catch(() => {});
     const nav = await navItems(page);
-    check('K9 旧約でも下部ナビは4項目、押せないのは「記録」だけ', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索' && nav.filter((x) => x.off).map((x) => x.id).join() === 'collected', JSON.stringify(nav));
+    check('K9 旧約でも下部ナビは4項目、押せないものは無い（#720：記録も押せる）', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索' && nav.every((x) => !x.off), JSON.stringify(nav));
     const bi = await barInfo(page);
     check('K9 旧約でも上部バーは1段（申命 6:4–9）', bi.h <= 48 && bi.rows === 1 && bi.place === '申命 6:4–9', JSON.stringify(bi));
     const head = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h'); return { mat: (h.querySelector('.cmp-mat-b') || {}).textContent || '', seg: [...h.querySelectorAll('.cmp-seg .cmp-rtab')].map((b) => b.textContent).join('|') }; });
@@ -439,10 +439,12 @@ const bodyBox = (page) => page.evaluate(() => {
     const note1 = await page.evaluate(() => !!document.querySelector('.red-note'));
     check('K9 ヘブライ語の注記（節番号の決まり）は初回は出る', note1);
     await shot(page, 'm-9-ot-heb');
-    await page.click('#cmp-mnav [data-pnav="collected"]', { force: true });   /* 押せない印（aria-disabled）の項目。押すと理由が出る（#716） */
+    await page.click('#cmp-mnav [data-pnav="collected"]', { force: true });   /* #720：旧約でも記録の面が開く（#716・#718 の理由の知らせは外した） */
     await page.waitForTimeout(300);
-    const toast = await page.evaluate(() => { const t = document.querySelector('.cmp-toast'); return t ? t.textContent : ''; });
-    check('K9 旧約で「記録」を押すと理由の知らせ（#716・#718）', /旧約の記録は、まだ使えません/.test(toast), toast);
+    const toast = await page.evaluate(() => ({ t: (document.querySelector('.cmp-toast') || {}).textContent || '', panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
+    check('K9 旧約で「記録」を押すと記録の面が開く・理由の知らせは出ない（#720）', toast.panes === 'collected' && !/まだ使えません/.test(toast.t), JSON.stringify(toast));
+    await page.click('#cmp-mnav [data-pnav="text"]', { force: true });   /* 以降の材料シートの確認のため、読むへ戻る */
+    await page.waitForTimeout(300);
     await page.click('.cmp-mat-b');
     await page.waitForTimeout(200);
     const radios = await page.$$eval('.cmp-pane-h .cmp-tmenu input[name="cmp-otread"]', (xs) => xs.map((x) => x.value));
