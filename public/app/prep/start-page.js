@@ -261,7 +261,9 @@
     const p = planOf(ans);
     const mats = (cfg && Array.isArray(cfg.mats) ? cfg.mats : p.mats).filter((k) => matLabel(k)).slice(0, MAX_COLS);
     const read = cfg && typeof cfg.read === 'string' && matLabel(cfg.read) ? cfg.read : p.read;
-    const start = cfg && cfg.m && (cfg.m.lane === 'text' || cfg.m.lane === 'read') ? cfg.m.lane : p.left;
+    const isLane = (x) => x === 'text' || x === 'read';
+    const start = cfg && cfg.m && isLane(cfg.m.lane) ? cfg.m.lane
+      : cfg && Array.isArray(cfg.panes) && cfg.panes.find(isLane) ? cfg.panes.find(isLane) : p.left;
     const tab = cfg && cfg.insp && cfg.insp.tab ? cfg.insp.tab : p.insp.tab;
     return { mats, read, start, tab, grc: mats.includes('greek') || read === 'greek' };
   }

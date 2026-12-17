@@ -83,7 +83,11 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   }
   /* #603 追加仕様：取り込み・管理の入口は本文の面のメニュー（材料の段）にある */
   async function openMgrMenu(pg) {
-    if (await pg.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu', (m) => m.hidden)) await pg.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b');
+    if (await pg.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu', (m) => m.hidden)) {
+      /* #723：スマホの比較（1節ずつのページ送り）ではピルの材料ボタンを出さず、各ページの見出しの「比べるもの ▾」から開く */
+      if (await pg.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (b) => b.hidden)) await pg.evaluate(() => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll('.cmp-pane[data-unit="text"] [data-act="mats-open"]')]).click());
+      else await pg.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b');
+    }
     await pg.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mine-mgr"]');
   }
   const store = () => page.evaluate(() => JSON.parse(localStorage.getItem('compare_texts_v2') || '{}'));

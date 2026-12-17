@@ -74,8 +74,8 @@ a.st-link { display: inline-block; }
 .st-login { margin: var(--space-md) 0; padding: var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-l); background: #fff; display: flex; flex-direction: column; gap: var(--space-sm); }
 .st-login[hidden], .st-ask[hidden] { display: none; }
 .st-login input[type=email] { font: inherit; font-size: var(--text-body-lg); min-height: 48px; box-sizing: border-box; padding: 0 var(--space-md); border: 1px solid var(--border-strong); border-radius: var(--radius-m, var(--radius-l)); }
-.st-eff { font-size: var(--text-caption); color: var(--text-main); line-height: 1.6; margin: 0 0 var(--space-sm); padding-left: var(--space-sm); border-left: 2px solid var(--border-strong); }
-.st-eff:empty { display: none; }
+.st-eff { font-size: var(--text-caption); color: var(--text-main); line-height: 1.6; min-height: 3.2em; margin: 0 0 var(--space-sm); padding-left: var(--space-sm); border-left: 2px solid var(--border-strong); }
+.st-eff:empty { display: none; }   /* 効果の1行（#723）は2行ぶんの高さを先に確保する（選択で文が替わっても「進む」が跳ねない。#700 の確認文と同じ考え方） */
 .st-center { text-align: center; }
 .st-ways-h { font-size: var(--text-caption); color: var(--text-sub); margin: 0 0 var(--space-xs); }
 .st-chip.is-way { background: var(--bg-inset); border-style: dashed; font-size: var(--text-caption); }

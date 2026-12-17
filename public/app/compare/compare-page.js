@@ -597,6 +597,8 @@
     root.classList.toggle('has-back', !!(S.searchBack || S.linkBack));
     const ab = $('#cmp-bar [data-account-badge]');
     if (ab && window.AccountBadge) window.AccountBadge.mount(ab, 'prep', { layout: 'menu' });
+    /* 「…」のアカウントの円形のアバター：画像が読めなければ頭文字に戻す（#719 の上部バーのアバターと同じ） */
+    if (window.PrepIcons) window.PrepIcons.bindAvatar($('#cmp-macct .cmp-avatar'), window.Account && window.Account.user ? window.Account.user() : null);
     /* 本文の面の見出し（ピル）の箇所名も写し直す（箇所を移ったとき・シートの開閉） */
     document.querySelectorAll('.cmp-pane .cmp-place-b').forEach((x) => { x.outerHTML = placeBtnHtml(); });
   }
@@ -967,11 +969,12 @@
   }
   function mobileMatHeadHtml(unit, idx, rtab) {
     const title = unit === 'read' ? '読むものを選ぶ' : '比べるものを選ぶ（複数）・自分の訳文の取り込み';
-    const paged = unit === 'text';
+    /* 比較（text）で節のページ送りになったときは、材料ボタンをピルに出さない（各ページの見出しの「比べるもの」から開く。CSS の .cmp-paged で隠す）。
+       ページにならないとき（本文が空など）は、ピルの材料ボタンから開ける */
     return placeBtnHtml()
-      + `<button type="button" class="cmp-tmenu-b cmp-mat-b" aria-haspopup="dialog" aria-expanded="false" title="${esc(title)}"${paged ? ' hidden' : ''}>${matBtnInner(unit)}</button>`
+      + `<button type="button" class="cmp-tmenu-b cmp-mat-b" aria-haspopup="dialog" aria-expanded="false" title="${esc(title)}">${matBtnInner(unit)}</button>`
       + matSheetHtml(unit === 'read' ? '読むもの' : '比べるもの', tmenuInnerHtml(unit, idx))
-      + (paged ? pagerHtml() : '')
+      + (unit === 'text' ? pagerHtml() : '')
       + `<div class="cmp-rtabs cmp-seg" role="tablist" aria-label="本文の読み方">${rtab('read', '読む')}${rtab('text', '比較')}</div>`;
   }
 
@@ -1160,10 +1163,9 @@
     if (!verses.length) return;
     body.classList.add('cmp-paged');
     const lead = [], trail = [];
+    /* 書名は箇所名（ピル）の1か所だけ。ページの見出しは章:節だけ（#647 M3 の決まり） */
     let seen = false;
     for (const el of items) { if (el.matches('.cmp-verse[data-v]')) { seen = true; continue; } (seen ? trail : lead).push(el); }
-    const bk = bookList().find((b) => b.key === S.ref.book);
-    const short = (typeof BOOK_SHORT !== 'undefined' && BOOK_SHORT[S.ref.book]) || (bk ? bk.name : S.ref.book);
     const matsLabel = unit === 'text' ? `比べるもの（${orderedMats().length || cfg.mats.length}）` : '比べるもの';
     const entry = lead.filter((el) => el.matches('.cmp-mine-entry'));
     const others = lead.filter((el) => !el.matches('.cmp-mine-entry'));
@@ -1172,7 +1174,7 @@
       const v = Number(sec.dataset.v);
       const h = document.createElement('div');
       h.className = 'cmp-page-h';
-      h.innerHTML = `<span class="cmp-page-ref">${esc(`${short} ${S.ref.ch}:${v}`)}</span><button type="button" class="cmp-page-mats" data-act="mats-open" aria-haspopup="dialog" title="比べるものを選ぶ（複数）・自分の訳文の取り込み">${esc(matsLabel)}${ICO('down', 16)}</button>`;
+      h.innerHTML = `<span class="cmp-page-ref">${esc(`${S.ref.ch}:${v}`)}</span><button type="button" class="cmp-page-mats" data-act="mats-open" aria-haspopup="dialog" title="比べるものを選ぶ（複数）・自分の訳文の取り込み">${esc(matsLabel)}${ICO('down', 16)}</button>`;
       const vh = sec.querySelector(':scope > .cmp-vh');
       if (vh) h.prepend(vh);
       sec.prepend(h);
@@ -5000,7 +5002,7 @@
       const isCmp = unit === 'otcmp';
       /* #723：新約と同じピル［箇所 ▾｜材料 ▾（比較は位置と前後）｜読む／比較］ */
       return placeBtnHtml()
-        + `<button type="button" class="cmp-tmenu-b cmp-mat-b" aria-haspopup="dialog" aria-expanded="false" title="${isCmp ? '比べるもの（ヘブライ語・取り込んだ訳）を選ぶ' : '読むものを選ぶ'}"${isCmp ? ' hidden' : ''}>${matBtnInner(unit)}</button>`
+        + `<button type="button" class="cmp-tmenu-b cmp-mat-b" aria-haspopup="dialog" aria-expanded="false" title="${isCmp ? '比べるもの（ヘブライ語・取り込んだ訳）を選ぶ' : '読むものを選ぶ'}">${matBtnInner(unit)}</button>`
         + matSheetHtml(isCmp ? '比べるもの' : '読むもの', tmenuInnerHtml(unit, 0))
         + (isCmp ? pagerHtml() : '')
         + `<div class="cmp-rtabs cmp-seg" role="tablist" aria-label="旧約の本文">${tab('read', '読む', !isCmp)}${tab('otcmp', '比較', isCmp)}</div>`;

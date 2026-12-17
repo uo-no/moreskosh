@@ -168,16 +168,18 @@ const SP = { width: 390, height: 844 };
     const { ctx, page } = await open('/prep/luk/1-1-2', SP);
     await settle(page);
     const b = await barVisible(page);
-    check('M1 スマホ：上部は1段で、箇所名（押すと箇所シート）・書き出す・アバターのメニューだけ（#719：FishGate のロゴは外し、書・章・節・前後はシートへ。集めたものは下部ナビ。検索は #713 で下部ナビへ）', b.tools.join() === 'export,settings' && b.ctrls.join() === 'place,export,settings', JSON.stringify(b));
-    await page.click('#cmp-bar [data-act="settings"]');
+    /* #723：スマホの上部バーは外した。箇所名はナビの上のピル、書き出す・アカウントはナビの行の丸い「…」の中へ */
+    const dock = await page.evaluate(() => { const vis = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden'; return { more: [...document.querySelectorAll('#cmp-dockl [data-act="settings"]')].filter(vis).length, place: [...document.querySelectorAll('.cmp-pane .cmp-pill-h [data-act="place"]')].filter(vis).length }; });
+    check('M1 スマホ：上部バーに操作は無く（#723）、箇所名はナビの上のピル、メニューはナビの行の丸い「…」1つ', b.tools.length === 0 && b.ctrls.length === 0 && dock.more === 1 && dock.place === 1, JSON.stringify({ b, dock }));
+    await page.click('#cmp-dockl [data-act="settings"]');
     await page.waitForTimeout(300);
     await shot(page, 'sp-menu');
-    const m = await page.evaluate(() => { const p = document.querySelector('#cmp-settings'); return { home: p.querySelectorAll('.cmp-dash-link').length, preset: p.querySelectorAll('#cmp-preset').length, names: [...new Set([...p.querySelectorAll('input')].map((x) => x.name))].join(), acct: /ログイン中/.test((p.querySelector('[data-account-badge]') || {}).textContent || '') }; });
-    check('M2 スマホ：メニューに表示とアカウント（ホームは下部ナビにあるので重ねない・画面の並びは PC だけ）', m.home === 0 && m.preset === 0 && m.names === 'cmp-tl,cmp-fs,cmp-df' && m.acct, JSON.stringify(m));
+    const m = await page.evaluate(() => { const p = document.querySelector('#cmp-settings'); return { home: p.querySelectorAll('.cmp-dash-link').length, preset: p.querySelectorAll('#cmp-preset').length, items: [...p.querySelectorAll('.cmp-mlist > .cmp-mi .cmp-mi-t b')].map((x) => x.textContent).join(), acct: /ログイン中/.test((p.querySelector('[data-account-badge]') || {}).textContent || ''), fs: document.querySelectorAll('.cmp-pane .cmp-tmenu input[name="cmp-fs"]').length > 0 }; });
+    check('M2 スマホ：メニューは「…」の5項目（#723。ホームは下部ナビにあるので重ねない・画面の並びは PC だけ・文字サイズは材料シートへ）。アカウントの中にログイン状態', m.home === 0 && m.preset === 0 && m.items === '書き出す,取り込む,アカウント,使い方,FishGateについて' && m.acct && m.fs, JSON.stringify(m));
     const r = await page.evaluate(() => { const m = document.querySelector('#cmp-settings').getBoundingClientRect(); return { l: m.left, r: m.right, w: innerWidth }; });
     check('M2 スマホ：メニューが画面からはみ出さない', r.l >= 0 && r.r <= r.w, JSON.stringify(r));
     const rep = await placeRepeats(page);
-    check('M3 スマホ：書名は箇所名（#719：上部バーの左、押すと箇所シート）の1か所だけ', rep.join() === 'cmp-place-t', JSON.stringify(rep));
+    check('M3 スマホ：書名は箇所名（#723：ナビの上のピル、押すと箇所シート）の1か所だけ', rep.join() === 'cmp-place-t', JSON.stringify(rep));
     check('スマホ：ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }

@@ -630,6 +630,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-mlink { display: flex; align-items: center; min-height: 40px; padding: 0; border: 0; background: none; color: var(--link); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .cmp-mlink[hidden] { display: none; }
   .cmp-macct-who { display: flex; align-items: center; gap: var(--space-sm); }
+  .cmp-macct-who .cmp-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-strong); color: #fff; font-size: var(--text-caption); font-weight: var(--weight-semibold); }   /* 円の形は #719 の .fg-av と同じ（ボタンでなく表示だけ） */
   .cmp-macct-st { margin: 0; color: var(--text-main); line-height: 1.6; }
   .cmp-msub .acct-badge-menu { margin: var(--space-xs) 0; }
   .cmp-settings.cmp-export { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 46; width: auto; max-height: 82vh; overflow: auto; box-sizing: border-box; padding: var(--space-md) max(var(--space-md), env(safe-area-inset-right, 0px)) calc(var(--space-md) + env(safe-area-inset-bottom, 0px)) max(var(--space-md), env(safe-area-inset-left, 0px)); border: 0; border-radius: var(--radius-l) var(--radius-l) 0 0; box-shadow: 0 -8px 24px -12px rgba(0,0,0,0.35); font-size: var(--text-body); }
@@ -661,13 +662,16 @@ a.cmp-btn { text-decoration: none; }
   .cmp-root.is-wd > .cmp-dockl { display: none !important; }
 
   /* ── #723：箇所と読み方のピル（読む画面の面の見出し）。ナビの上に浮く。語のカード・ヘブライ語の語の詳細が出ている間は隠す（同じ位置に入る） ── */
-  .cmp-root:not(.is-wd) .cmp-pane-h.cmp-pill-h { position: fixed; z-index: 29; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); height: var(--pill-h); box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; padding: 4px; border: 0; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+  .cmp-root:not(.is-wd) .cmp-pane-h.cmp-pill-h { position: fixed; z-index: 29; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); height: var(--pill-h); box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; padding: 4px; border: 0; border-radius: var(--radius-pill); background: transparent; }
+  /* 半透明＋ぼかし＋影は ::before に持つ。ピル自身に backdrop-filter を付けると、中の材料シート（position: fixed）の基準がピルになり、シートが画面の下端に届かないため */
+  .cmp-root:not(.is-wd) .cmp-pane-h.cmp-pill-h::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
   .cmp-root:has(.cmp-wcard:not([hidden])) .cmp-pane-h.cmp-pill-h, .cmp-root:has(.red-detail) .cmp-pane-h.cmp-pill-h { display: none; }
   .cmp-place-b { display: inline-flex; align-items: center; gap: 2px; min-width: 0; min-height: 40px; padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-m); background: transparent; color: var(--text-main); font: inherit; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); cursor: pointer; }
   .cmp-place-b:hover, .cmp-place-b[aria-expanded="true"] { background: var(--accent-light); }
   .cmp-place-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cmp-pill-h .cmp-place-b { flex: 0 1 auto; min-width: 3em; min-height: 36px; padding: 0 2px 0 var(--space-sm); border-radius: var(--radius-pill); font-size: var(--text-body); white-space: nowrap; }
   .cmp-pill-h .cmp-mat-b[hidden] { display: none; }
+  .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-b, .cmp-pane:not(:has(> .cmp-body.cmp-paged)) .cmp-pill-h .cmp-pager { display: none; }   /* #723：ページ送りのときは材料ボタンの代わりに位置と前後。ページにならないとき（本文が空など）は材料ボタン */
   .cmp-pill-h .cmp-mat-n { max-width: 7em; }
   .cmp-pill-h .cmp-mat-b { flex: 0 1 auto; min-width: 0; min-height: 36px; background: transparent; padding: 0 var(--space-xs) 0 var(--space-sm); border-left: 1px solid var(--border); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
   .cmp-pill-h .cmp-mat-b:hover { background: var(--accent-light); }

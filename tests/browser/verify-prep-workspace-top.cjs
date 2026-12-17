@@ -68,7 +68,11 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
   }
   const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
   const openExport = async (page) => {
-    await page.click('#cmp-bar [data-act="export"]');
+    /* #723：スマホでは書き出すはナビの行の丸い「…」のメニューの中 */
+    if (await page.evaluate(() => { const b = document.querySelector('#cmp-dockl [data-act="settings"]'); return !!(b && b.getClientRects().length); })) {
+      await page.click('#cmp-dockl [data-act="settings"]');
+      await page.click('#cmp-settings [data-act="m-export"]');
+    } else await page.click('#cmp-bar [data-act="export"]');
     await page.waitForFunction(() => !document.getElementById('cmp-export').hidden && !/数えています/.test(document.getElementById('cmp-export').textContent), null, { timeout: 10000 });
   };
   const exp = (page) => page.evaluate(() => {
@@ -230,7 +234,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
       return {
         w: innerWidth, sw: document.documentElement.scrollWidth,
         barH: document.getElementById('cmp-bar').getBoundingClientRect().height, homeNav: r('#cmp-mnav [data-pnav="home"]'),
-        brand: r('#cmp-bar .cmp-brand'), placeB: r('#cmp-bar [data-act="place"]'), ex: r('#cmp-bar [data-act="export"]'), menu: r('#cmp-bar [data-act="settings"]'), place: r('#cmp-bar .cmp-bar-place'), next: r('#cmp-bar [data-act="next"]'), book: r('#cmp-book'),
+        brand: r('#cmp-bar .cmp-brand'), placeB: r('.cmp-pane [data-act="place"]'), ex: r('#cmp-bar [data-act="export"]'), menu: r('#cmp-dockl [data-act="settings"]'), navR: r('#cmp-mnav'), place: r('#cmp-bar .cmp-bar-place'), next: r('#cmp-bar [data-act="next"]'), book: r('#cmp-book'),
         badge: (document.querySelector('#cmp-mnav [data-pnav="collected"] .pnav-n') || {}).textContent || '',
         hint: (document.querySelector('#cmp-hint .cmp-hint-t') || {}).textContent || '', hintX: r('#cmp-hint .cmp-hint-x'), hintT: r('#cmp-hint .cmp-hint-t'),
       };
@@ -238,12 +242,13 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     const inside = (x) => x && x.vis && x.l >= 0 && x.r <= m.w;
     /* #719：上部バーは1段（左＝箇所名、右＝書き出す・アバター）。FishGate のロゴは外し（ホームは下部ナビ）、書・章・節・前後は箇所シートへ移した。
      * #660・#715 の「上段に FishGate・下段に箇所指定」「2段のまま 65px」は、この1段化で置き換わった */
-    check('V9 スマホ：1段に箇所名・書き出す・アバター（同じ段・画面内）。FishGate のロゴは無い（#719）', !m.brand && inside(m.placeB) && inside(m.ex) && inside(m.menu) && Math.abs((m.placeB.t + m.placeB.b) / 2 - (m.ex.t + m.ex.b) / 2) < 6 && m.placeB.r <= m.ex.l && m.ex.r <= m.menu.l, JSON.stringify({ brand: m.brand, placeB: m.placeB, ex: m.ex, menu: m.menu }));
+    /* #723：上部バーは外した。箇所名はナビの上のピル、書き出す・アカウントはナビの行の丸い「…」のメニューの中（V9・V10 の期待値を直した） */
+    check('V9 スマホ：上部バーは無く、箇所名はナビの上のピル、「…」はナビの行の左（画面内）。FishGate のロゴは無い（#723）', !m.brand && !(m.ex && m.ex.vis) && inside(m.placeB) && inside(m.menu) && m.placeB.b <= m.menu.t && m.menu.r <= m.navR.l && Math.abs(m.menu.b - m.navR.b) < 6, JSON.stringify({ brand: m.brand, placeB: m.placeB, ex: m.ex, menu: m.menu, nav: m.navR }));
     check('V9 スマホ：書・章・節と前後の範囲はバーに出ず、箇所シートの中（#719）', !(m.book && m.book.vis) && !(m.next && m.next.vis), JSON.stringify({ book: m.book, next: m.next }));
-    check('V10 スマホ：上部バーの高さ 48px 以下（#719 で1段に。#715 の 65px から）', m.barH <= 48, `${m.barH}px`);
-    check('V10 スマホ：箇所名・書き出すは 40px 以上、アバターは 32px の円', m.placeB.b - m.placeB.t >= 40 && m.ex.b - m.ex.t >= 40 && m.menu.b - m.menu.t === 32, JSON.stringify({ place: m.placeB.b - m.placeB.t, ex: m.ex.b - m.ex.t, menu: m.menu.b - m.menu.t }));
+    check('V10 スマホ：上部バーの高さ 0（#723 で外した。#719 の1段 48px から）', m.barH === 0, `${m.barH}px`);
+    check('V10 スマホ：箇所名は 36px 以上（ピルの中）、「…」は 56px の丸（ナビと同じ高さ。#723）', m.placeB.b - m.placeB.t >= 36 && m.menu.b - m.menu.t === 56 && m.menu.r - m.menu.l === 56, JSON.stringify({ place: m.placeB.b - m.placeB.t, menu: [m.menu.r - m.menu.l, m.menu.b - m.menu.t] }));
     check('V10 スマホ：ホームの入口（下部ナビ「ホーム」）が見えている', m.homeNav && m.homeNav.vis, JSON.stringify(m.homeNav));
-    await page.click('#cmp-bar [data-act="place"]');
+    await page.click('.cmp-pane [data-act="place"]');
     await page.waitForTimeout(200);
     const sh = await page.evaluate(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), b: Math.round(b.bottom), vis: !!(e.offsetWidth || e.offsetHeight) }; }; return { book: r('#cmp-book'), next: r('#cmp-bar [data-act="next"]'), w: innerWidth, h: innerHeight }; });
     check('V9 スマホ：箇所シートの書名は「ローマ人への手紙」が切れない幅、次の範囲まで画面内', sh.book && sh.book.vis && sh.book.r - sh.book.l >= 120 && sh.next && sh.next.vis && sh.next.r <= sh.w && sh.next.b <= sh.h, JSON.stringify(sh));
