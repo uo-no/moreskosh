@@ -1,18 +1,17 @@
 /*
  * start-page.js — FishGate のはじめの3問（/prep/start、キュー #668）
  *
- * LP の CTA「あなただけのワークスペースをつくろう」の行き先。登録なしで3問に答え、完成したワークスペースの要約を見せ、
- * 「保存して、2週間無料ではじめる」で登録（既存の Google／メールリンク）→ 「2週間無料ではじめる」（#667 の start_trial）→ dashboard。
+ * LP の CTA「あなただけのワークスペースをつくろう」の行き先。登録なしで3問に答え、最初の画面の見本（ヨハネ 1:1）を見せ、
+ * 「登録して開く」で登録（既存の Google／メールリンク）→ トライアルを始めて、ワークスペースの箇所へ直接（#723。ホームは通さない）。
  *
  * 回答は端末内（localStorage の prep_start_answers_v1）だけに置く。登録前はどこにも送らない。回答時刻は持たない。
- * 回答は、ワークスペースの構成（compare_config_v1）の mats・read・insp へ変換して書く（形は app/compare/compare-page.js の loadConfig が読む形）。
- *   mats の並び：ギリシャ語 → 日本語 → 英語。read の初期値はギリシャ語、無ければ選んだ訳の先頭。
- *   Q3（#700：「横に何を置くか」。回答は side）：tool（調べるソフトの横）→ 左面「1節ずつ比較して読む」・右面 語義／paper（紙の聖書・注解書の横）→ 左面「○○を読む」・右面 語義（分布は著者別が最初）／
- *       see（まず見てみたい）→ 左面「○○を読む」・右面 語義。Q3 は最初に開く面だけを決め、Q1 の材料（mats・read）は替えない。
- *       旧 Q3（look＝dict／dist）の回答が残る端末：完了済みは look のまま完成画面から再開でき、構成は書き換えない。未完了の旧 look は捨てて答え直す。
+ * 回答は、ワークスペースの構成（compare_config_v1）の mats・read・matsKeep・panes・m・insp へ変換して書く（形は app/compare/compare-page.js の loadConfig が読む形）。
+ *   並び（#723 プリセット）は planOf の注記を参照。各問の下に「選ぶと、最初の画面に○○が置かれます」を出す。
+ *   旧 Q3（look＝dict／dist）の回答が残る端末：完了済みは look のまま完成画面から再開でき、並びは #700 以前のまま。未完了の旧 look は捨てて答え直す。
  * 既に構成が保存された端末では、書き換える前に確認する（変えない選択もできる）。
- * ワークスペース（dashboard）を開く直前に回答キーを削除する（構成は残す）。登録の途中で離れたときは回答キーを残し、完成画面から再開する。
- * 既に使える状態（学生・モニター・契約・トライアル中）のアカウントでは、アンケートを出さず dashboard へ送る。
+ * ワークスペースを開く直前に回答キーを削除する（構成は残す）。登録の途中で離れたときは回答キーを残し、完成画面から再開する。
+ * 既に使える状態（学生・モニター・契約・トライアル中）のアカウントがこの画面を開いたときは、アンケートを出さずホーム（dashboard）へ送る（従来どおり）。
+ *   完成画面でログインして使える状態になったとき（登録の直後）は、ホームを通さずワークスペースへ。
  * 解析・推論はしない。回答を構成の材料名へ置き換えるだけ（訳の語義選びや言語の自動判定はしない）。
  */
 (function () {
@@ -22,8 +21,7 @@
   const ANS_KEY = 'prep_start_answers_v1';
   const CFG_KEY = 'compare_config_v1';
   const IMPORT_HINT_KEY = 'prep_start_import_hint_v1';   /* Q2「取り込む」の人に、ワークスペースを初めて開いたとき1回だけ案内を出す印（compare-page.js が読む） */
-  const DASH = '/prep/dashboard';
-  const $ = (id) => document.getElementById(id);
+    const $ = (id) => document.getElementById(id);
   const LANGS = ['ja', 'en', 'grc'];
   const OLD_LANGS = ['other'];   /* 旧 Q1「その他」（#703 で外した）。端末に残る旧回答の読み取りだけに使う */
 
@@ -53,19 +51,46 @@
   function clearAnswers() { try { localStorage.removeItem(ANS_KEY); } catch (_) { /* 静寂 */ } }
 
   /* ───────── 回答 → 構成 ───────── */
+  /* #723：回答から「最初の画面」を決める（プリセット）。
+     最初に置く列は最大3つ。並びは Q3（side）× Q2（imp）で決まり、Q1 で選ばなかった言語の列は置かない（残りは材料シートから足せる）。
+       tool（Q2 はどちらでも）：比較で開く。原語 → 持ち込んだ訳 → 内蔵の訳
+       paper＋取り込む：比較で開く。持ち込んだ訳 → 原語 → 自分の訳文
+       paper＋あとで：読むで開く。比較の列は 内蔵の訳 → 原語 → 自分の訳文
+       see＋取り込む：比較で開く。持ち込んだ訳 → 原語
+       see＋あとで：読むで開く（語を押す案内つき。案内は作業台の初回の案内）。比較の列は 内蔵の訳 → 原語
+     原語＝ギリシャ語（Q1 で選んだときだけ）。内蔵の訳＝Q1 の日本語なら口語訳（JA1955）、英語だけなら WEB。
+     「持ち込んだ訳」「自分の訳文」は場所（slot:imp／slot:own）。取り込む前・書く前は、作業台が空欄として出す（compare-page.js の expandSlots）。
+     列が場所だけになる組み合わせ（例：日本語だけ＋see＋取り込む）では、内蔵の訳を1つ足す（本文の無い画面を作らない）。
+     右の面（PC）の最初のタブ：tool → 分布（著者別）／paper・see → 語義。語を選ぶ前は、どちらも最初の節の語が対象（作業台の既定）。
+     旧 Q3（look）の完了済み回答は従来どおり（材料＝ギリシャ語 → 日本語 → 英語、読むで開く） */
   const TR_OF = { ja: 'tr:JA1955', en: 'tr:WEB' };
+  const SLOT_IMP = 'slot:imp', SLOT_OWN = 'slot:own';
+  const MAX_COLS = 3;
+  function builtInOf(a) { return a.langs.includes('ja') ? TR_OF.ja : a.langs.includes('en') ? TR_OF.en : null; }
   function planOf(a) {
     const has = (x) => a.langs.includes(x);
-    const mats = [];
-    if (has('grc')) mats.push('greek');
-    if (has('ja')) mats.push(TR_OF.ja);
-    if (has('en')) mats.push(TR_OF.en);
-    /* #700：Q3 は最初に開く面だけを決める（左面の初期タブ left と右面 insp）。材料（mats・read）には触れない。
-       tool＝左面「1節ずつ比較して読む」（text）／それ以外＝「○○を読む」（read）。右面は常に語義（dict）。paper は分布を開いたとき著者別が最初に出る（insp.dist='author'） */
-    const left = a.side === 'tool' ? 'text' : 'read';
-    const insp = a.side === 'paper' ? { tab: 'dict', dist: 'author', distPicked: true }
-      : a.look === 'dist' ? { tab: 'dist', dist: 'author', distPicked: true } : { tab: 'dict' };
-    return { mats, read: mats.includes('greek') ? 'greek' : (mats[0] || null), insp, left };
+    const G = has('grc') ? 'greek' : null;
+    const B = builtInOf(a);
+    let order, start;
+    if (a.side === 'tool') { order = [G, SLOT_IMP, B]; start = 'text'; }
+    else if (a.side === 'paper') { order = a.imp === 'yes' ? [SLOT_IMP, G, SLOT_OWN] : [B, G, SLOT_OWN]; start = a.imp === 'yes' ? 'text' : 'read'; }
+    else if (a.side === 'see') { order = a.imp === 'yes' ? [SLOT_IMP, G] : [B, G]; start = a.imp === 'yes' ? 'text' : 'read'; }
+    else {
+      /* 旧 Q3（look）の回答：#700 以前の並び */
+      const mats = [];
+      if (G) mats.push(G);
+      if (has('ja')) mats.push(TR_OF.ja);
+      if (has('en')) mats.push(TR_OF.en);
+      const insp = a.look === 'dist' ? { tab: 'dist', dist: 'author', distPicked: true } : { tab: 'dict' };
+      return { mats, read: G || mats[0] || null, insp, left: 'read', keep: false };
+    }
+    let mats = order.filter((x, i, l) => x && l.indexOf(x) === i);
+    if (!mats.some((x) => !x.startsWith('slot:')) && B) mats.push(B);
+    mats = mats.slice(0, MAX_COLS);
+    const real = mats.filter((x) => !x.startsWith('slot:'));
+    const insp = a.side === 'tool' ? { tab: 'dist', dist: 'author', distPicked: true }
+      : a.side === 'paper' ? { tab: 'dict', dist: 'author', distPicked: true } : { tab: 'dict' };
+    return { mats: real.length ? mats : [], read: G || real[0] || null, insp, left: start, keep: true };
   }
   function readConfig() {
     let c = null;
@@ -77,7 +102,11 @@
   function writeConfig(p) {
     const cur = readConfig();
     const c = cur || { layout: '2h', panes: ['text', 'insp'], uiv: 615, rv: 666 };
-    if (p.mats.length) { c.mats = p.mats; c.read = p.read; }
+    if (p.mats.length) {
+      c.mats = p.mats; c.read = p.read;
+      /* #723：最初の列の並びは回答どおりに保つ（作業台が既定の並び替えをしない）。旧回答の並びは従来どおり */
+      if (p.keep) c.matsKeep = true; else delete c.matsKeep;
+    }
     c.insp = p.insp;
     /* 左面の初期タブ：構成の panes（左の本文面の単位。read／text）と、スマホの本文の初期タブ（m.lane）に持つ。新しい項目は足さない。
        配置・インスペクタの位置・ほかの面の単位は触らない（もう一方の本文面が left を持っていたら入れ替える） */
@@ -91,7 +120,7 @@
         panes[i] = p.left;
         c.panes = panes;
       }
-      c.m = Object.assign({}, c.m || {}, { lane: p.left });
+      c.m = Object.assign({}, c.m || {}, { lane: p.left, text: p.left });
     }
     try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (_) { /* 静寂 */ }
   }
@@ -138,8 +167,31 @@
       document.querySelectorAll('input[name=side]').forEach((i) => { i.checked = ans.side === i.value; });
       $('st-overwrite').hidden = true;
     }
+    syncEffect(n);
     syncNext();
   }
+  /* #723：各問の下の効果の1行「選ぶと、最初の画面に○○が置かれます」。今の選択から、置かれる列を名前で示す（選ぶ前は一般形） */
+  const COL_NAME = { greek: '原語', 'tr:JA1955': '口語訳', 'tr:WEB': 'WEB', [SLOT_IMP]: '持ち込んだ訳', [SLOT_OWN]: '自分の訳文' };
+  const colsText = (list) => list.map((k) => COL_NAME[k] || k).join('・');
+  function effectText(n) {
+    if (n === 1) {
+      const cols = [ans.langs.includes('grc') ? 'greek' : null, ans.langs.includes('ja') ? TR_OF.ja : null, ans.langs.includes('en') ? TR_OF.en : null].filter(Boolean);
+      return cols.length ? `選ぶと、最初の画面に${colsText(cols)}が置かれます。` : '選ぶと、最初の画面にその言語の本文が置かれます。';
+    }
+    if (n === 2) {
+      if (ans.imp === 'yes') return '選ぶと、最初の画面に持ち込んだ訳の欄が置かれます（取り込むまでは空欄です）。';
+      const b = builtInOf(ans);
+      if (ans.imp === 'later') return `選ぶと、最初の画面に${b ? COL_NAME[b] : '内蔵の訳'}が置かれます。`;
+      return '選ぶと、最初の画面に置かれる訳が決まります。';
+    }
+    if (!ans.side) return '選ぶと、最初の画面に置かれるものが決まります。';
+    const p = planOf(ans);
+    if (!p.mats.length) return '選ぶと、最初の画面が決まります。';
+    return p.left === 'text'
+      ? `選ぶと、最初の画面に1節ずつの比較（${colsText(p.mats)}）が置かれます。`
+      : `選ぶと、最初の画面に本文（${COL_NAME[p.read] || '本文'}）が置かれます。比較には${colsText(p.mats)}が並びます。`;
+  }
+  function syncEffect(n) { const el = $(`st-q${n}-eff`); if (el) el.textContent = effectText(n); }
   function syncNext() {
     const n = ans.step;
     let ok = true, why = '';
@@ -153,10 +205,10 @@
   /* ───────── 入力 ───────── */
   document.querySelectorAll('input[name=lang]').forEach((i) => i.addEventListener('change', () => {
     ans.langs = [...document.querySelectorAll('input[name=lang]:checked')].map((x) => x.value);
-    saveAnswers(ans); syncNext();
+    saveAnswers(ans); syncEffect(1); syncNext();
   }));
-  document.querySelectorAll('input[name=imp]').forEach((i) => i.addEventListener('change', () => { ans.imp = i.value; $('st-q2-confirm').textContent = IMP_CONFIRM[ans.imp] || ''; saveAnswers(ans); syncNext(); }));
-  document.querySelectorAll('input[name=side]').forEach((i) => i.addEventListener('change', () => { ans.side = i.value; ans.look = null; $('st-overwrite').hidden = true; pendingTarget = null; saveAnswers(ans); syncNext(); }));
+  document.querySelectorAll('input[name=imp]').forEach((i) => i.addEventListener('change', () => { ans.imp = i.value; $('st-q2-confirm').textContent = IMP_CONFIRM[ans.imp] || ''; saveAnswers(ans); syncEffect(2); syncNext(); }));
+  document.querySelectorAll('input[name=side]').forEach((i) => i.addEventListener('change', () => { ans.side = i.value; ans.look = null; $('st-overwrite').hidden = true; pendingTarget = null; saveAnswers(ans); syncEffect(3); syncNext(); }));
 
   $('st-back').addEventListener('click', () => { if (ans.step > 1) { ans.step -= 1; saveAnswers(ans); show(ans.step); } });
   $('st-next').addEventListener('click', () => {
@@ -183,40 +235,139 @@
   $('st-redo').addEventListener('click', () => { ans.done = false; ans.look = null; ans.step = 1; saveAnswers(ans); show(1); });
 
   /* ───────── 完成画面 ───────── */
-  const MAT_LABEL = { greek: 'ギリシャ語', wo: '語順', da: '文の構造', role: '語の役割' };
+  /* #723：完成画面は「最初の画面の形」をそのまま小さく見せる（ヨハネ 1:1 の実データ）。
+     比較で開く人＝材料を縦に重ねた1節。読むで開く人＝本文の書き出し。列の並びは構成（compare_config_v1）の並び（最大3）。
+     原語を置いた人は λόγος を選んだ状態にし、その箇所での語義を1行で出す（作業台の語のカードと同じ経路：CompareData.buildCards）。
+     チップは実際に置いたものだけ。調べ方の名前は Q3 ごと（原語を選ばなかった人には語を起点にするものを出さない）。
+     「変えない」を選んだときは、端末の今の構成から作る（並び・開く面・右の面のタブ） */
+  const MAT_LABEL = { greek: '原語', wo: '語順', da: '文の構造', role: '語の役割', [SLOT_IMP]: '持ち込んだ訳', [SLOT_OWN]: '自分の訳文' };
   function matLabel(k) {
     if (MAT_LABEL[k]) return MAT_LABEL[k];
-    if (k.startsWith('tr:')) { const t = CD && CD.TRANSLATIONS.find((x) => x.code === k.slice(3)); return t ? t.short : null; }
+    if (k.startsWith('tr:')) {
+      if (COL_NAME[k]) return COL_NAME[k];
+      const t = CD && CD.TRANSLATIONS.find((x) => x.code === k.slice(3)); return t ? t.short : null;
+    }
     if (k.startsWith('mine:')) return k.slice(5);
     return null;
   }
-  function chipsOf() {
-    /* 要約は、端末の構成（今のワークスペースの並び）から作る。変えない選択をしたときは、今の並びのまま */
+  const WAYS = {
+    tool: [{ t: 'この語義の用例だけ', w: 1 }, { t: '著者別の分布', w: 1 }, { t: '同じ構文の用例', w: 1 }],
+    paper: [{ t: 'この語義の用例だけ', w: 1 }, { t: 'この箇所の相互参照・並行箇所', w: 0 }],
+    see: [{ t: 'この語義の用例だけ', w: 1 }],
+  };
+  /* 完成画面に出す「最初の画面」：構成から読む。構成が無いときは回答から */
+  function viewOf() {
     const cfg = readConfig();
-    let mats = cfg && Array.isArray(cfg.mats) ? cfg.mats : planOf(ans).mats;
-    let tab = cfg && cfg.insp && cfg.insp.tab ? cfg.insp.tab : planOf(ans).insp.tab;
-    const out = mats.map(matLabel).filter(Boolean);
-    /* Q3 の回答（side）をこの画面が構成へ書いたときは、回答に対応するチップ（比較／語義／分布）。
-       「変えない」を選んだとき・旧回答（look）は、端末の今の構成の右の面のタブから（従来どおり） */
-    if (ans.side && ans.applied) {
-      if (ans.side === 'tool') out.push('比較', '語義');
-      else if (ans.side === 'paper') out.push('語義', '分布');
-      else out.push('語義');
-    } else if (tab === 'dist') out.push('分布');
-    else if (tab === 'dict') out.push('語義');
-    return out;
+    const p = planOf(ans);
+    const mats = (cfg && Array.isArray(cfg.mats) ? cfg.mats : p.mats).filter((k) => matLabel(k)).slice(0, MAX_COLS);
+    const read = cfg && typeof cfg.read === 'string' && matLabel(cfg.read) ? cfg.read : p.read;
+    const start = cfg && cfg.m && (cfg.m.lane === 'text' || cfg.m.lane === 'read') ? cfg.m.lane : p.left;
+    const tab = cfg && cfg.insp && cfg.insp.tab ? cfg.insp.tab : p.insp.tab;
+    return { mats, read, start, tab, grc: mats.includes('greek') || read === 'greek' };
+  }
+  function chipsOf(v) {
+    const out = [v.start === 'text' ? '1節ずつの比較' : '読む'];
+    out.push(...v.mats.map(matLabel));
+    /* 右の面（PC）の最初のタブ。語を起点にする面なので、原語を置いた人にだけ出す */
+    if (v.grc) out.push(v.tab === 'dist' ? '分布' : '語義');
+    return out.filter((x, i, l) => x && l.indexOf(x) === i);
+  }
+  function waysOf(v) {
+    const side = ans.side || (ans.look ? 'see' : null);
+    return (WAYS[side] || []).filter((x) => v.grc || !x.w).map((x) => x.t);
+  }
+
+  /* ヨハネ 1:1 の実データ（本文・訳・語義）。失敗したら見本を出さない（静寂） */
+  const SAMPLE = { book: 'JHN', ch: 1, v: 1, vid: 'n43001001005', name: 'ヨハネ 1:1' };
+  const getJson = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  let _sample = null;
+  function loadSample() {
+    if (_sample) return _sample;
+    _sample = (async () => {
+      const [toks, ja, web] = await Promise.all([
+        getJson(`/bible_data/nt/${SAMPLE.book}/${SAMPLE.ch}.json`),
+        getJson(`/translations/JA1955/${SAMPLE.book}/${SAMPLE.ch}.json`),
+        getJson(`/translations/WEB/${SAMPLE.book}/${SAMPLE.ch}.json`),
+      ]);
+      const vt = Array.isArray(toks) ? toks.filter((t) => Number(t.verse) === SAMPLE.v) : [];
+      let card = null;
+      try {
+        const [senseMap, alias] = await Promise.all([getJson('/assets/data/igsd/sense-map.json'), getJson('/assets/data/igsd/strong-alias.json')]);
+        const strongs = CD.lemmaStrongsFor(vt.filter((t) => t.verseId === SAMPLE.vid), senseMap, alias);
+        const lem = new Map();
+        await Promise.all(strongs.map(async (st) => { const d = await getJson(`/assets/data/igsd/lemmas/${st}.json`); if (d) lem.set(st, d); }));
+        card = CD.buildCards(vt, { senseMap, alias, lemmaOf: (x) => lem.get(x) || null }).find((c) => c.vid === SAMPLE.vid) || null;
+      } catch (_) { card = null; }
+      const tr = (d) => (d && d.verses && typeof d.verses[String(SAMPLE.v)] === 'string' ? d.verses[String(SAMPLE.v)] : '');
+      return { toks: vt, card, text: { 'tr:JA1955': tr(ja), 'tr:WEB': tr(web) } };
+    })();
+    return _sample;
+  }
+  const SLOT_SAMPLE = { [SLOT_IMP]: '取り込むと、ここにいつもの訳が並びます', [SLOT_OWN]: 'ここに自分の訳文を書けます' };
+  function sampleText(k, d, sel) {
+    if (k === 'greek') {
+      return `<span class="st-gk" lang="grc">${d.toks.map((t) => `<span${sel && t.verseId === SAMPLE.vid ? ' class="st-sel"' : ''}>${_escH(t.text || '')}</span>${_escH(t.after || '')}`).join(' ')}</span>`;
+    }
+    if (SLOT_SAMPLE[k]) return `<span class="st-ph">${_escH(SLOT_SAMPLE[k])}</span>`;
+    return _escH(d.text[k] || '');
+  }
+  function senseLineHtml(c) {
+    if (!c) return '';
+    const head = `<span class="st-wc-gk" lang="grc">${_escH(c.text)}</span>`;
+    if (c.kind === 'sense' && !c.sense.multi) return `<div class="st-wc">${head}<b>${_escH(c.sense.label)}</b></div>`;
+    if (c.kind === 'sense') return `<div class="st-wc">${head}<b>${_escH(c.sense.label)}</b><span class="st-wc-n">候補</span></div>`;
+    return c.gloss ? `<div class="st-wc">${head}<span>${_escH(c.gloss)}</span></div>` : '';
+  }
+  async function renderSample(v) {
+    const el = $('st-sample');
+    el.hidden = true; el.innerHTML = '';
+    if (!CD || !v.mats.length) return;
+    let d = null;
+    try { d = await loadSample(); } catch (_) { d = null; }
+    if (!d || !d.toks.length) return;
+    const sel = v.grc && !!d.card;
+    let body;
+    if (v.start === 'text') {
+      body = `<ol class="st-mats">${v.mats.map((k) => `<li class="st-mat${k.startsWith('slot:') ? ' is-slot' : ''}"><span class="st-mat-t">${_escH(matLabel(k))}</span><div class="st-mat-x">${sampleText(k, d, sel)}</div></li>`).join('')}</ol>`;
+    } else {
+      const r = v.read && (v.read === 'greek' || d.text[v.read]) ? v.read : v.mats.find((k) => !k.startsWith('slot:'));
+      body = `<div class="st-read"><span class="st-mat-t">${_escH(matLabel(r) || '')}</span><p class="st-read-x"><sup>1</sup>${sampleText(r, d, sel && r === 'greek')}</p></div>`;
+    }
+    const mode = v.start === 'text' ? '1節ずつの比較' : '読む';
+    el.innerHTML = `<div class="st-sample-h"><span>${_escH(SAMPLE.name)}</span><span class="st-sample-m">${_escH(mode)}</span></div>${body}${sel ? senseLineHtml(d.card) : ''}`;
+    el.hidden = false;
   }
   function showDone() {
     show('done');
-    $('st-chips').innerHTML = chipsOf().map((t) => `<li class="st-chip">${_escH(t)}</li>`).join('');
+    const v = viewOf();
+    $('st-chips').innerHTML = chipsOf(v).map((t) => `<li class="st-chip">${_escH(t)}</li>`).join('');
+    const ways = waysOf(v);
+    $('st-ways').hidden = !ways.length;
+    $('st-ways-l').innerHTML = ways.map((t) => `<li class="st-chip is-way">${_escH(t)}</li>`).join('');
     $('st-import-note').hidden = ans.imp !== 'yes';
     /* 取り込みへの案内を、ワークスペースを初めて開くときに1回だけ出す（compare-page.js が読む） */
     try { if (ans.imp === 'yes') localStorage.setItem(IMPORT_HINT_KEY, '1'); else localStorage.removeItem(IMPORT_HINT_KEY); } catch (_) { /* 静寂 */ }
+    renderSample(v);
     renderAccount();
   }
 
   /* ───────── 登録・開始 ───────── */
-  function openWorkspace() { clearAnswers(); location.assign(DASH); }
+  /* #723：登録のあとはホームを通さず、ワークスペースの箇所へ直接。続き（この端末で最後に開いた箇所）があればそこ、無ければヨハネ1章（1:1 から） */
+  const LAST_PLACE_KEY = 'prep_last_place_v1';
+  const PLACE_RE = /^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}$/;
+  const FIRST_PLACE = '/prep/jhn/1';
+  function workspacePath() {
+    let v = null;
+    try { v = localStorage.getItem(LAST_PLACE_KEY); } catch (_) { v = null; }
+    return typeof v === 'string' && PLACE_RE.test(v) ? v : FIRST_PLACE;
+  }
+  /* 「登録して開く」から登録に出たことの印（登録から戻ったら、トライアルを始めてそのまま開く）。
+     メールのリンクは別のタブで開くことがあるので端末（localStorage）に置き、1日で無効にする。開いたら消す */
+  const REG_KEY = 'prep_start_reg_v1';
+  const REG_TTL = 24 * 60 * 60 * 1000;
+  const regPending = () => { try { const t = Number(localStorage.getItem(REG_KEY)); return t > 0 && Date.now() - t < REG_TTL; } catch (_) { return false; } };
+  const setReg = (on) => { try { if (on) localStorage.setItem(REG_KEY, String(Date.now())); else localStorage.removeItem(REG_KEY); } catch (_) { /* 静寂 */ } };
+  function openWorkspace() { clearAnswers(); setReg(false); location.assign(workspacePath()); }
   async function renderAccount() {
     $('st-acct-wait').hidden = false; $('st-out').hidden = true; $('st-in').hidden = true;
     let st = null;
@@ -228,21 +379,31 @@
     try { acc = await A.prepAccess(); } catch (_) { acc = { allowed: false, reason: 'unknown' }; }
     if (acc && acc.allowed) { openWorkspace(); return; }
     const offline = !acc || acc.reason === 'offline' || acc.reason === 'unknown';
+    /* #723：「登録して開く」から登録して戻ってきた人は、トライアルを始めてそのまま開く（ボタンを2度押させない）。
+       失敗したとき・印が無いとき（別の経路で登録済みの人）は、従来どおりボタンで始める */
+    if (!offline && acc.trial === 'available' && regPending()) {
+      setReg(false);
+      $('st-in-msg').hidden = true;
+      try { await A.trial.start(); openWorkspace(); return; }
+      catch (_) { msg('st-in-msg', 'はじめられませんでした。下のボタンからもう一度お試しください。', true); $('st-in-msg').hidden = false; }
+    }
     $('st-trial').hidden = offline || acc.trial !== 'available';
     $('st-trial-note').hidden = $('st-trial').hidden;
     $('st-used-note').hidden = offline || acc.trial !== 'used';
     $('st-plan').hidden = !$('st-trial').hidden;
-    if (offline) { msg('st-in-msg', 'ご利用の状態を確かめられませんでした。時間をおいて開き直してください。', true); $('st-in-msg').hidden = false; }
+    if (offline) { setReg(false); msg('st-in-msg', 'ご利用の状態を確かめられませんでした。時間をおいて開き直してください。', true); $('st-in-msg').hidden = false; }
   }
   $('st-save').addEventListener('click', () => { $('st-login').hidden = false; $('st-save').setAttribute('aria-expanded', 'true'); $('st-email').focus(); });
   $('st-google').addEventListener('click', async (ev) => {
     ev.currentTarget.disabled = true;
+    setReg(true);
     try { await A.signInWithGoogle('/prep/start'); } catch (e) { msg('st-login-msg', loginErr(e), true); ev.currentTarget.disabled = false; }
   });
   $('st-email-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const btn = $('st-email-go');
     btn.disabled = true;
+    setReg(true);
     try {
       await A.signInWithEmail($('st-email').value, '/prep/start');
       msg('st-login-msg', 'ログイン用のリンクを送りました。メールを開いてリンクを押すと、この画面に戻ります（15分間・1回だけ有効）。', false);
@@ -265,13 +426,13 @@
   /* ───────── 起動 ───────── */
   async function boot() {
     if (A) {
-      /* 既に使える状態のアカウントは、アンケートを出さず dashboard へ（回答キーは開く直前に消す） */
+      /* 既に使える状態のアカウントは、アンケートを出さず dashboard へ（回答キーは開く直前に消す。登録の直後ではないのでホームへ） */
       let st = null;
       try { st = await A.init(); } catch (_) { st = null; }
       if (st && st.user) {
         let acc = null;
         try { acc = await A.prepAccess(); } catch (_) { acc = null; }
-        if (acc && acc.allowed) { openWorkspace(); return; }
+        if (acc && acc.allowed) { clearAnswers(); setReg(false); location.assign('/prep/dashboard'); return; }
       }
     }
     if (ans.done) showDone(); else show(ans.step);
