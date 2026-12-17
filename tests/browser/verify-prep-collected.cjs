@@ -283,8 +283,8 @@ function scriptureSamples() {
     await settle(page);
     await page.waitForFunction(() => document.querySelector('#cmp-mnav [data-pnav="collected"] .pnav-n'), null, { timeout: 10000 }).catch(() => {});
     const note = await page.evaluate(() => ({ chip: !!document.querySelector('#cmp-bar .cmp-coll-chip'), note: !!document.querySelector('#cmp-coll-note'), badge: (document.querySelector('#cmp-mnav [data-pnav="collected"] .pnav-n') || {}).textContent || '', nav: [...document.querySelectorAll('#cmp-mnav .pnav-l')].map((b) => b.textContent.trim()).join(), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
-    check('I モバイル：箇所バーには足さず、下部ナビ（#646：ホーム・本文・語・集めたもの）の「集めたもの」に件数 2 を添える（知らせの行は無い）・はみ出しなし',
-      !note.chip && !note.note && note.badge === '2' && note.nav === 'ホーム,本文,語,記録,検索' && note.sw <= note.cw, JSON.stringify(note));
+    check('I モバイル：箇所バーには足さず、下部ナビ（#719：ホーム・読む・記録・検索）の「記録」に件数 2 を添える（知らせの行は無い）・はみ出しなし',
+      !note.chip && !note.note && note.badge === '2' && note.nav === 'ホーム,読む,記録,検索' && note.sw <= note.cw, JSON.stringify(note));
     await page.click('#cmp-mnav [data-pnav="collected"]');
     await settle(page);
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="collected"] .cmp-coll-i'), null, { timeout: 10000 }).catch(() => {});

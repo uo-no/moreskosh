@@ -363,21 +363,21 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   await mp.goto(`${base}/prep/psa/23-1-6`);
   await mp.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
   const mo = await mp.evaluate(() => ({ panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), on: [...document.querySelectorAll('#cmp-mnav .pnav-i:not(.is-off)')].map((b) => b.dataset.pnav).join(), off: [...document.querySelectorAll('#cmp-mnav .pnav-i.is-off')].map((b) => b.dataset.pnav).join(), cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav, doc: document.documentElement.scrollWidth }));
-  check('#595 モバイル幅：旧約は自分の訳文のレーンだけ（#646：下部ナビはホームと本文（#713 で検索も）だけ押せる。語・集めたものは押せない印・はみ出しなし）', mo.panes === 'mine' && mo.on === 'home,text,search' && mo.off === 'word,collected' && mo.cur === 'text' && mo.doc <= 391, JSON.stringify(mo));
+  check('#595 モバイル幅：旧約は自分の訳文のレーンだけ（#719：下部ナビはホーム・読む・検索が押せる。記録だけ押せない印・はみ出しなし）', mo.panes === 'mine' && mo.on === 'home,text,search' && mo.off === 'collected' && mo.cur === 'text' && mo.doc <= 391, JSON.stringify(mo));
   /* #716：旧約で押せない「語」「記録」を押すと、理由を1行で出す（何度押しても1行・状態は壊れない）。新約では出ない */
   await mp.goto(`${base}/prep/deu/6-1-9`);
   await mp.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
   const reason = await mp.evaluate(() => (document.querySelector('#cmp-mnav .pnav-i.is-off') || {}).title || '');
-  for (const id of ['word', 'collected', 'word']) { await mp.tap(`#cmp-mnav [data-pnav="${id}"]`, { force: true }); await mp.waitForTimeout(150); }
+  for (const id of ['collected', 'collected', 'collected']) { await mp.tap(`#cmp-mnav [data-pnav="${id}"]`, { force: true }); await mp.waitForTimeout(150); }
   const tt = await mp.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, t: (document.querySelector('#cmp-toast .cmp-toast-t') || {}).textContent, cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
   await mp.screenshot({ path: process.env.SHOT_OT || '/tmp/ot-reason.png' });
-  check('#716 旧約：押せない語・記録を押すと理由が1行（何度押しても1行・面は変わらない）', reason && tt.n === 1 && tt.t === reason && tt.cur === 'text' && tt.panes === 'mine', JSON.stringify(tt));
+  check('#716 旧約：押せない記録を押すと理由が1行（#719 で「語」は下部ナビから外した）（何度押しても1行・面は変わらない）', reason && tt.n === 1 && tt.t === reason && tt.cur === 'text' && tt.panes === 'mine', JSON.stringify(tt));
   await mp.goto(`${base}/prep/mat/1-1-5`);
   await mp.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
   const nt = await mp.evaluate(() => ({ off: document.querySelectorAll('#cmp-mnav .is-off').length, toast: document.querySelectorAll('#cmp-toast').length }));
-  await mp.tap('#cmp-mnav [data-pnav="word"]'); await mp.waitForTimeout(300);
+  await mp.tap('#cmp-mnav [data-pnav="collected"]'); await mp.waitForTimeout(300);
   const nt2 = await mp.evaluate(() => ({ toast: document.querySelectorAll('#cmp-toast').length, cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav }));
-  check('#716 新約：語・記録は押せて、理由の表示は出ない', nt.off === 0 && nt.toast === 0 && nt2.toast === 0 && nt2.cur === 'word', JSON.stringify([nt, nt2]));
+  check('#716 新約：記録は押せて、理由の表示は出ない（#719：「語」は下部ナビに無い）', nt.off === 0 && nt.toast === 0 && nt2.toast === 0 && nt2.cur === 'collected', JSON.stringify([nt, nt2]));
   await m.close();
 
   check('貼った本文を運ぶ取得が無い（URL・送信本文とも）', carried.length === 0, carried.join(' '));

@@ -13,9 +13,9 @@
  *   V7. 見た目：上部・面の見出しに有彩色（緑）が無い。主操作（書き出す）だけ黒いピル＋白文字＋影、他は罫だけのピル。カードの角丸は小さめ（4px）。
  *       文字の3段（見出し語＝セリフ体で大きい＞語義＝ゴシック中程度＞番号・出典＝灰で小さい）
  *   V8. 1面表示では本文の行長に上限（約 44 字分）。2面では変えない
- *   V9. スマホ：上段に FishGate・書き出す・アカウント、下段に箇所指定。どれも画面内で、横にはみ出さない。集めたものは下部ナビ（件数）。
+ *   V9. スマホ：（#719 で1段に）箇所名・書き出す・アバターが1段で画面内、書・章・節・前後は箇所シート。横にはみ出さない。集めたものは下部ナビ（件数）。
  *       書き出すのパネルも画面内
- *   V10（#715）. スマホ：上部バーは2段のまま高さ 65px 以下（変更前 73px）。上段の書き出す・メニューは 28px 以上、下段の箇所指定は 30px のまま。
+ *   V10（#715→#719）. スマホ：上部バーは1段で高さ 48px 以下（#715 の2段 65px から）。箇所名・書き出すは 40px 以上、アバターは 32px の円。
  *       ホームの入口（上部の FishGate と下部ナビの「ホーム」）が見えている
  *
  * 実行：node tests/browser/verify-prep-workspace-top.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -230,18 +230,25 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
       return {
         w: innerWidth, sw: document.documentElement.scrollWidth,
         barH: document.getElementById('cmp-bar').getBoundingClientRect().height, homeNav: r('#cmp-mnav [data-pnav="home"]'),
-        brand: r('#cmp-bar .cmp-brand'), ex: r('#cmp-bar [data-act="export"]'), menu: r('#cmp-bar [data-act="settings"]'), place: r('#cmp-bar .cmp-bar-place'), next: r('#cmp-bar [data-act="next"]'), book: r('#cmp-book'),
+        brand: r('#cmp-bar .cmp-brand'), placeB: r('#cmp-bar [data-act="place"]'), ex: r('#cmp-bar [data-act="export"]'), menu: r('#cmp-bar [data-act="settings"]'), place: r('#cmp-bar .cmp-bar-place'), next: r('#cmp-bar [data-act="next"]'), book: r('#cmp-book'),
         badge: (document.querySelector('#cmp-mnav [data-pnav="collected"] .pnav-n') || {}).textContent || '',
         hint: (document.querySelector('#cmp-hint .cmp-hint-t') || {}).textContent || '', hintX: r('#cmp-hint .cmp-hint-x'), hintT: r('#cmp-hint .cmp-hint-t'),
       };
     });
     const inside = (x) => x && x.vis && x.l >= 0 && x.r <= m.w;
-    check('V9 スマホ：上段に FishGate・書き出す・アカウント（同じ段・画面内）', inside(m.brand) && inside(m.ex) && inside(m.menu) && Math.abs(m.brand.t - m.ex.t) < 12 && m.ex.r <= m.menu.l, JSON.stringify({ brand: m.brand, ex: m.ex, menu: m.menu }));
-    check('V9 スマホ：下段に箇所指定（次へのボタンまで画面内）', inside(m.place) && inside(m.next) && m.place.t >= m.ex.b - 4, JSON.stringify({ place: m.place, next: m.next }));
-    check('V10 スマホ：上部バーの高さ 65px 以下（2段のまま）', m.barH <= 65 && m.place.t > m.ex.t, `${m.barH}px`);
-    check('V10 スマホ：書き出す・メニューは 28px 以上、箇所指定（次へ）は 30px', m.ex.b - m.ex.t >= 28 && m.menu.b - m.menu.t >= 28 && m.next.b - m.next.t >= 30, JSON.stringify({ ex: m.ex.b - m.ex.t, menu: m.menu.b - m.menu.t, next: m.next.b - m.next.t }));
-    check('V10 スマホ：ホームの入口（FishGate・下部ナビ「ホーム」）が見えている', inside(m.brand) && m.homeNav && m.homeNav.vis, JSON.stringify(m.homeNav));
-    check('V9 スマホ：書名は「ローマ人への手紙」が切れない幅', m.book && m.book.r - m.book.l >= 120, JSON.stringify(m.book));
+    /* #719：上部バーは1段（左＝箇所名、右＝書き出す・アバター）。FishGate のロゴは外し（ホームは下部ナビ）、書・章・節・前後は箇所シートへ移した。
+     * #660・#715 の「上段に FishGate・下段に箇所指定」「2段のまま 65px」は、この1段化で置き換わった */
+    check('V9 スマホ：1段に箇所名・書き出す・アバター（同じ段・画面内）。FishGate のロゴは無い（#719）', !m.brand && inside(m.placeB) && inside(m.ex) && inside(m.menu) && Math.abs((m.placeB.t + m.placeB.b) / 2 - (m.ex.t + m.ex.b) / 2) < 6 && m.placeB.r <= m.ex.l && m.ex.r <= m.menu.l, JSON.stringify({ brand: m.brand, placeB: m.placeB, ex: m.ex, menu: m.menu }));
+    check('V9 スマホ：書・章・節と前後の範囲はバーに出ず、箇所シートの中（#719）', !(m.book && m.book.vis) && !(m.next && m.next.vis), JSON.stringify({ book: m.book, next: m.next }));
+    check('V10 スマホ：上部バーの高さ 48px 以下（#719 で1段に。#715 の 65px から）', m.barH <= 48, `${m.barH}px`);
+    check('V10 スマホ：箇所名・書き出すは 40px 以上、アバターは 32px の円', m.placeB.b - m.placeB.t >= 40 && m.ex.b - m.ex.t >= 40 && m.menu.b - m.menu.t === 32, JSON.stringify({ place: m.placeB.b - m.placeB.t, ex: m.ex.b - m.ex.t, menu: m.menu.b - m.menu.t }));
+    check('V10 スマホ：ホームの入口（下部ナビ「ホーム」）が見えている', m.homeNav && m.homeNav.vis, JSON.stringify(m.homeNav));
+    await page.click('#cmp-bar [data-act="place"]');
+    await page.waitForTimeout(200);
+    const sh = await page.evaluate(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), b: Math.round(b.bottom), vis: !!(e.offsetWidth || e.offsetHeight) }; }; return { book: r('#cmp-book'), next: r('#cmp-bar [data-act="next"]'), w: innerWidth, h: innerHeight }; });
+    check('V9 スマホ：箇所シートの書名は「ローマ人への手紙」が切れない幅、次の範囲まで画面内', sh.book && sh.book.vis && sh.book.r - sh.book.l >= 120 && sh.next && sh.next.vis && sh.next.r <= sh.w && sh.next.b <= sh.h, JSON.stringify(sh));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
     check('V9 スマホ：集めたもの（件数）は下部ナビに残る（書き出すと両方に届く）', m.badge === '1', m.badge);
     check('V9 スマホ：横にはみ出さない', m.sw <= m.w, `${m.sw} / ${m.w}`);
     check('V9 スマホ：案内の「×」は案内の文と同じ行の右端', m.hint === FLOW && m.hintX && m.hintX.t < m.hintT.b && m.hintX.r <= m.w, JSON.stringify({ x: m.hintX, t: m.hintT }));

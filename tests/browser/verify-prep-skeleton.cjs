@@ -1,0 +1,513 @@
+#!/usr/bin/env node
+/**
+ * verify-prep-skeleton.cjs — FishGate スマホ UI/UX 段階1：骨格（キュー #719）のブラウザ検証
+ *
+ * public/ を本番の _redirects・_headers（CSP）を再現して配信し（lib/pdf-static-server.cjs）、Supabase への通信は Playwright で
+ * 横取りして模擬する（実プロジェクトには接続しない。verify-prep-wordcard.cjs・verify-prep-red-deu.cjs と同じ模擬）。
+ *
+ * 受け入れ条件との対応（スマホ幅 390×844。PC は 1366×900）：
+ *   K1. 下部ナビは4項目（ホーム／読む／記録／検索）。現在地（読む）は aria-current・塗りのアイコン・カプセルの背景。
+ *       画面下に浮くピル（左右と下に余白、半透明＋ぼかし、角丸）。文字が切れず、横にあふれない。記録の件数は残る
+ *   K2. 上部バーは1段（高さ 48px 以下）：左＝箇所名「ヨハネ 1:1–5 ▾」、右＝書き出す（文字ボタン）・円形のアバター（頭文字）。
+ *       FishGate のロゴ・「ホーム」は無い。アバターを押すとメニュー（表示・アカウント）が開く。
+ *       プロフィール画像があれば画像、読めなければ頭文字
+ *   K3. 箇所シート：書・章・開始節・終了節・前後の範囲がシートの中で使える（書・章・節を選んでもシートは開いたまま、前後で閉じる）。Esc で閉じる
+ *   K4. 材料の1行：［材料名 ▾］［読む｜比較］。材料名を押すとシート。「読む」は現行の選択肢（原文3・翻訳・取り込んだ訳・取り込みの入口）がすべて選べ、
+ *       選ぶと材料名が替わる。「比較」は比べるもの（チェック）を選べ、選んでもシートは開いたまま、材料名が追随する。語の役割で読むの入口がある
+ *   K5. 語のカード：意味（大きく）→ 表層形・見出し語・箇所 → 操作3つ（語義を見る／Greeknで検索／記録する）の順
+ *   K6. 語の詳細：「語義を見る」で全画面（上部バー・下部ナビ・カードが無い）、上部に「← 本文」、選んだ語の語義が開いている。
+ *       「← 本文」で元のタブ・本文の位置・語の選択に戻り、語のカードが出る
+ *   K7. 語を選んでいないときに語の詳細が開く経路は無い（保存済みの構成が語の面でも・#m=word でも本文が開く）
+ *   K8. 説明文は初回のみ：順路の案内は初回に出て、開き直すと出ない（閉じなくても）
+ *   K9. 旧約（申命記・赤版）：骨格が成立（4項目・1段のバー・材料の1行）。「記録」を押すと理由の知らせ。ヘブライ語の注記は初回のみ。
+ *       比較（ヘブライ語の行）でも横にあふれない
+ *   K10. 本文の表示領域（390×844、ヨハネ 1:1–51）：面の本体の高さと、下部ナビより上に見える高さが、変更前（682px）より広い
+ *   K11. スマホ画面のアイコンはすべて同じセット（svg.fg-ico）
+ *   K12. PC 幅は従来の上部バー（FishGate・書の select・検索）と材料の操作のまま。スマホの部品（箇所ボタン・材料のボタン・シート）は無い
+ *   K13. ダッシュボード（ホーム）も同じ4項目のピル。右上は円形のアバター、入力欄の虫眼鏡も共通のアイコン
+ *   あわせて：ページのエラー・CSP の拒否なし
+ *
+ * 実行：node tests/browser/verify-prep-skeleton.cjs  （SHOTS=<dir> でスクリーンショットを保存）
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+const { serve } = require('./lib/pdf-static-server.cjs');
+const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const DIST = path.join(ROOT, 'hebrew', 'dist', 'DEU');
+const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
+const SHOTS = process.env.SHOTS || '';
+let fail = 0;
+const check = (name, ok, detail) => { if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
+const MOB = { width: 390, height: 844 };
+const PC = { width: 1366, height: 900 };
+const BEFORE_BODY = 682;   /* 変更前（main 1df02d51）の実測：面の本体の高さ＝下部ナビより上に見える高さ（ヨハネ 1:1–51、390×844） */
+/* 1×1 の灰色の PNG（プロフィール画像の代わり） */
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
+function mock(ctx, db, opts) {
+  const o = opts || {};
+  let seq = 100;
+  return ctx.route(SB + '/**', async (route) => {
+    const req = route.request();
+    const u = new URL(req.url());
+    let body = null;
+    try { body = req.postDataJSON(); } catch (_) { body = req.postData(); }
+    const cors = { 'access-control-allow-origin': '*' };
+    const json = (status, data) => route.fulfill({ status, contentType: 'application/json', headers: cors, body: JSON.stringify(data) });
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: Object.assign({ 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, cors) });
+    const p = u.pathname;
+    if (p === '/rest/v1/rpc/touch_last_active') return json(200, null);
+    if (/^\/rest\/v1\/rpc\/is_(student|monitor|trial)$/.test(p)) return json(200, false);
+    if (p === '/rest/v1/subscriptions') return json(200, ACTIVE_SUB());
+    if (p === '/rest/v1/trial_grants') return json(200, []);
+    if (p === '/rest/v1/user_settings') return json(406, { code: 'PGRST116', message: 'no rows' });
+    if (p === '/rest/v1/viewed_items') return json(201, []);
+    if (p === '/rest/v1/highlights') return json(200, []);
+    if (p === '/rest/v1/red_edition_access') return json(200, o.red ? [{ user_id: 'owner' }] : []);
+    if (p === '/rest/v1/rpc/has_red_edition_access') return json(200, !!o.red);
+    const m = /^\/storage\/v1\/object\/red-edition\/DEU\/(\d+)\.json$/.exec(p);
+    if (m) return o.red ? route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: fs.readFileSync(path.join(DIST, m[1] + '.json'), 'utf8') }) : json(400, { error: 'not_found' });
+    if (p === '/auth/v1/user') return json(200, JSON.parse(sessionJson()).user);
+    if (p === '/rest/v1/collected_items') {
+      if (req.method() === 'GET') return json(200, db.rows);
+      if (req.method() === 'POST') {
+        const row = Object.assign({ id: 'c' + (++seq), verse_end: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }, body);
+        db.rows.push(row);
+        return json(201, [row]);
+      }
+      return json(204, null);
+    }
+    return json(404, { message: 'not mocked: ' + p });
+  });
+}
+async function newPage(browser, vp, opts) {
+  const o = opts || {};
+  const db = { rows: o.rows || [] };
+  const mobile = vp.width <= 760;
+  const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
+  await mock(ctx, db, o);
+  if (o.avatar) await ctx.route('https://lh3.googleusercontent.com/**', (route) => (o.avatar === 'ok' ? route.fulfill({ status: 200, contentType: 'image/png', body: PNG }) : route.fulfill({ status: 404, body: '' })));
+  /* セッション。アバターの検証では user_metadata に表示名・画像を入れる */
+  const sess = JSON.parse(sessionJson());
+  if (o.avatar) sess.user.user_metadata = { full_name: 'Paul Reader', avatar_url: 'https://lh3.googleusercontent.com/a/test-avatar' };
+  await ctx.addInitScript(({ key, s, keepHints, store }) => {
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, s);
+      const now = String(Date.now());
+      localStorage.setItem('acct_last_used_v1', now);
+      localStorage.setItem('acct_last_touch_v1', now);
+      if (!keepHints) { localStorage.setItem('prep_hint_flow_done_v1', '1'); localStorage.setItem('prep_hint_mine_done_v1', '1'); localStorage.setItem('prep_hint_rednote_done_v1', '1'); }
+      for (const [k, v] of Object.entries(store || {})) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+    }
+  }, { key: STORAGE_KEY, s: JSON.stringify(sess), keepHints: !!o.keepHints, store: o.store || null });
+  const page = await ctx.newPage();
+  page.errors = []; page.csp = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  page.on('console', (m) => { const t = m.text(); if (/Content Security Policy|Refused to/.test(t)) page.csp.push(t); });
+  return { ctx, page, db };
+}
+const wsReady = (page) => page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 }).then(() => page.waitForTimeout(800), () => false);
+const shot = async (page, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
+const LOGOS = 'n43001001005';   /* ヨハネ1:1 の λόγος */
+async function tapWord(page, vid) {
+  const tid = await page.evaluate((v) => String(Number(window.__compare.state.byVid.get(v).tokenId)), vid);
+  const el = await page.evaluateHandle((t) => [...document.querySelectorAll(`.cmp-pane [data-token-id="${t}"]`)].find((x) => x.offsetParent), tid);
+  await el.asElement().click();
+  await page.waitForTimeout(150);
+}
+const wcReady = (page) => page.waitForFunction(() => { const w = document.getElementById('cmp-wcard'); return w && !w.hidden && !/読み込み中/.test(w.textContent); }, null, { timeout: 15000 }).catch(() => {});
+const navItems = (page, sel) => page.$$eval(`${sel || '#cmp-mnav'} .pnav-i`, (els) => els.map((e) => ({ id: e.dataset.pnav, l: e.querySelector('.pnav-l').textContent.trim(), cur: e.getAttribute('aria-current') === 'page', fill: !!e.querySelector('svg.fg-ico-f'), off: e.classList.contains('is-off'), n: (e.querySelector('.pnav-n') || {}).textContent || '' })));
+const navShape = (page, sel) => page.evaluate((s) => {
+  const n = document.querySelector(s || '#cmp-mnav');
+  const r = n.getBoundingClientRect();
+  const cs = getComputedStyle(n);
+  const on = n.querySelector('.pnav-i.on');
+  return {
+    pos: cs.position, left: Math.round(r.left), right: Math.round(window.innerWidth - r.right), bottom: Math.round(window.innerHeight - r.bottom), h: Math.round(r.height),
+    radius: parseFloat(cs.borderTopLeftRadius), blur: /blur/.test(cs.backdropFilter || cs.webkitBackdropFilter || ''), bg: cs.backgroundColor, shadow: cs.boxShadow !== 'none',
+    onBg: on ? getComputedStyle(on).backgroundColor : '', overflow: [...n.querySelectorAll('.pnav-l')].some((e) => e.scrollWidth > e.clientWidth + 1) || document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  };
+}, sel);
+const barInfo = (page) => page.evaluate(() => {
+  const bar = document.getElementById('cmp-bar');
+  const vis = (el) => !!el && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
+  const av = bar.querySelector('.cmp-avatar');
+  return {
+    h: Math.round(bar.getBoundingClientRect().height), place: (bar.querySelector('.cmp-place-t') || {}).textContent || '',
+    brand: !!bar.querySelector('.cmp-brand'), exp: vis(bar.querySelector('[data-act="export"]')) ? bar.querySelector('[data-act="export"]').textContent.trim() : '',
+    expPrimary: !!bar.querySelector('[data-act="export"].cmp-btn-primary'),
+    av: av ? { w: Math.round(av.getBoundingClientRect().width), h: Math.round(av.getBoundingClientRect().height), radius: getComputedStyle(av).borderTopLeftRadius, text: av.textContent.trim(), img: (av.querySelector('img') || {}).src || '', imgOk: !!av.querySelector('img') && av.querySelector('img').naturalWidth > 0 } : null,
+    rows: new Set([...bar.children].filter((c) => vis(c) && !c.matches('.cmp-settings, .cmp-sheet')).map((c) => Math.round(c.getBoundingClientRect().top))).size,
+    bookVisible: vis(document.getElementById('cmp-book')),
+  };
+});
+const bodyBox = (page) => page.evaluate(() => {
+  const body = document.querySelector('.cmp-pane .cmp-body').getBoundingClientRect();
+  const nav = document.querySelector('#cmp-mnav .pnav-i') ? document.getElementById('cmp-mnav').getBoundingClientRect() : null;
+  return { top: Math.round(body.top), h: Math.round(body.height), visible: Math.round((nav ? Math.min(nav.top, body.bottom) : body.bottom) - body.top) };
+});
+
+(async () => {
+  const srv = await serve();
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const browser = await chromium.launch();
+  const allErrors = [];
+
+  /* ───── K1・K2・K10・K11：新約の骨格 ───── */
+  {
+    const { ctx, page } = await newPage(browser, MOB);
+    await page.goto(base + '/prep/jhn/1-1-5');
+    await wsReady(page);
+    const nav = await navItems(page);
+    check('K1 下部ナビは4項目（ホーム／読む／記録／検索）', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索', nav.map((x) => x.l).join());
+    const cur = nav.find((x) => x.cur);
+    check('K1 現在地は「読む」：aria-current・塗りのアイコン（ほかは線画）', cur && cur.id === 'text' && cur.fill && nav.filter((x) => x.fill).length === 1, JSON.stringify(nav));
+    const shape = await navShape(page);
+    check('K1 画面下に浮くピル（固定・左右と下に余白・角丸・半透明＋ぼかし・影）', shape.pos === 'fixed' && shape.left >= 8 && shape.right >= 8 && shape.bottom >= 8 && shape.radius >= shape.h / 2 - 1 && shape.blur && /rgba\(255, 255, 255, 0\.\d+\)/.test(shape.bg) && shape.shadow, JSON.stringify(shape));
+    check('K1 選択中はカプセルの背景（非選択は背景なし）', shape.onBg && shape.onBg !== 'rgba(0, 0, 0, 0)', shape.onBg);
+    check('K1 4項目の文字が切れず、横にあふれない', !shape.overflow);
+    const bi = await barInfo(page);
+    check('K2 上部バーは1段（48px 以下）', bi.h <= 48 && bi.rows === 1, JSON.stringify(bi));
+    check('K2 左は箇所名「ヨハネ 1:1–5」（書・章・節の select はバーに出ていない）', bi.place === 'ヨハネ 1:1–5' && !bi.bookVisible, bi.place);
+    check('K2 FishGate のロゴ・「ホーム」は無い', !bi.brand);
+    check('K2 右は書き出す（文字ボタン。黒いピルではない）と円形のアバター（頭文字）', bi.exp === '書き出す' && !bi.expPrimary && bi.av && bi.av.w === bi.av.h && bi.av.radius === '50%' && bi.av.text === 'R', JSON.stringify(bi.av));
+    await page.click('#cmp-bar [data-act="settings"]');
+    await page.waitForTimeout(200);
+    const menu = await page.evaluate(() => { const m = document.getElementById('cmp-settings'); return { open: !m.hidden, acct: !!m.querySelector('[data-account-badge]'), view: !!m.querySelector('#cmp-view') }; });
+    check('K2 アバターを押すとメニュー（表示・アカウント）が開く', menu.open && menu.acct && menu.view, JSON.stringify(menu));
+    await shot(page, 'm-2-menu');
+    await page.keyboard.press('Escape');
+    const icons = await page.evaluate(() => [...document.querySelectorAll('#cmp-bar svg, #cmp-mnav svg, .cmp-pane-h svg')].filter((s) => s.getBoundingClientRect().width > 0).map((s) => s.getAttribute('class') || ''));
+    check('K11 上部バー・下部ナビ・面の見出しのアイコンはすべて同じセット（svg.fg-ico）', icons.length >= 6 && icons.every((c) => /\bfg-ico\b/.test(c)), icons.join(' / '));
+    await shot(page, 'm-0-read');
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+  /* K10：本文の表示領域（ヨハネ 1:1–51） */
+  {
+    const { ctx, page } = await newPage(browser, MOB);
+    await page.goto(base + '/prep/jhn/1-1-51');
+    await wsReady(page);
+    const b = await bodyBox(page);
+    check(`K10 本文の面の本体が広がった（変更前 ${BEFORE_BODY}px）`, b.h > BEFORE_BODY, `本体 ${b.h}px（+${b.h - BEFORE_BODY}）`);
+    check(`K10 下部ナビより上に見える本文の高さも広がった（変更前 ${BEFORE_BODY}px）`, b.visible > BEFORE_BODY, `見える高さ ${b.visible}px（+${b.visible - BEFORE_BODY}）、本体の上端 ${b.top}px`);
+    console.log(`INFO  K10 実測（390×844、ヨハネ 1:1–51）：本体 ${b.h}px／下部ナビより上 ${b.visible}px／本体の上端 ${b.top}px`);
+    const end = await page.evaluate(async () => {
+      const body = document.querySelector('.cmp-pane .cmp-body');
+      body.scrollTop = body.scrollHeight;
+      await new Promise((r) => setTimeout(r, 200));
+      /* 末尾までスクロールしたとき、内容が届く下端＝本体の下端−下の余白。これが下部ナビの上端より上なら、最後の節はナビに隠れない */
+      const bb = body.getBoundingClientRect();
+      const contentEnd = Math.round(bb.bottom - parseFloat(getComputedStyle(body).paddingBottom));
+      return { contentEnd, bodyBottom: Math.round(bb.bottom), navTop: Math.round(document.getElementById('cmp-mnav').getBoundingClientRect().top) };
+    });
+    check('K10 本文の末尾までスクロールすると、最後の節は下部ナビの上に見える（ナビに隠れない）', end.contentEnd <= end.navTop, JSON.stringify(end));
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+  /* K2：プロフィール画像（読めるとき・読めないとき） */
+  for (const mode of ['ok', 'fail']) {
+    const { ctx, page } = await newPage(browser, MOB, { avatar: mode });
+    await page.goto(base + '/prep/jhn/1-1-5');
+    await wsReady(page);
+    await page.waitForTimeout(300);
+    const bi = await barInfo(page);
+    if (mode === 'ok') check('K2 プロフィール画像があれば円形のアバターに画像', bi.av && /lh3\.googleusercontent\.com/.test(bi.av.img) && bi.av.imgOk, JSON.stringify(bi.av));
+    else check('K2 プロフィール画像が読めなければ名前の頭文字', bi.av && !bi.av.img && bi.av.text === 'P', JSON.stringify(bi.av));
+    if (mode === 'ok') await shot(page, 'm-2-avatar');
+    allErrors.push(...page.errors, ...page.csp.filter((t) => !/lh3/.test(t)));
+    if (page.csp.some((t) => /lh3/.test(t))) check('K2 プロフィール画像が CSP で拒まれない', false, page.csp.join(' | '));
+    await ctx.close();
+  }
+
+  /* ───── K3：箇所シート ───── */
+  {
+    const { ctx, page } = await newPage(browser, MOB);
+    await page.goto(base + '/prep/jhn/1-1-5');
+    await wsReady(page);
+    await page.click('#cmp-bar [data-act="place"]');
+    await page.waitForTimeout(200);
+    const sh = await page.evaluate(() => {
+      const s = document.getElementById('cmp-place');
+      const vis = (id) => { const e = document.getElementById(id) || document.querySelector(id); return !!e && e.offsetParent !== null; };
+      return { open: !s.hidden, book: vis('cmp-book'), ch: vis('cmp-ch'), vf: vis('cmp-vf'), vt: vis('cmp-vt'), prev: vis('#cmp-place [data-act="prev"]'), next: vis('#cmp-place [data-act="next"]'), exp: document.querySelector('[data-act="place"]').getAttribute('aria-expanded') };
+    });
+    check('K3 箇所名を押すと箇所シート（書・章・開始節・終了節・前／次の範囲）', sh.open && sh.book && sh.ch && sh.vf && sh.vt && sh.prev && sh.next && sh.exp === 'true', JSON.stringify(sh));
+    await shot(page, 'm-3-place-sheet');
+    await page.selectOption('#cmp-book', 'ROM');
+    await wsReady(page);
+    let st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden, place: document.querySelector('.cmp-place-t').textContent }));
+    check('K3 書を選ぶとその書へ移り、シートは開いたまま（続けて章を選べる）', /^\/prep\/rom\/1(-|$)/.test(st.path) && st.open && /^ローマ 1:/.test(st.place), JSON.stringify(st));
+    await page.selectOption('#cmp-ch', '3');
+    await wsReady(page);
+    await page.selectOption('#cmp-vf', '21');
+    await wsReady(page);
+    await page.selectOption('#cmp-vt', '26');
+    await wsReady(page);
+    st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden, place: document.querySelector('.cmp-place-t').textContent }));
+    check('K3 章・開始節・終了節もシートの中で選べる（ローマ 3:21–26）', st.path === '/prep/rom/3-21-26' && st.place === 'ローマ 3:21–26' && st.open, JSON.stringify(st));
+    await page.click('#cmp-place [data-act="next"]');
+    await wsReady(page);
+    st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden }));
+    check('K3 「次の範囲」で移り、シートは閉じる', st.path !== '/prep/rom/3-21-26' && /^\/prep\/rom\//.test(st.path) && !st.open, JSON.stringify(st));
+    await page.click('#cmp-bar [data-act="place"]');
+    await page.waitForTimeout(150);
+    await page.click('#cmp-place [data-act="prev"]');
+    await wsReady(page);
+    st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden }));
+    check('K3 「前の範囲」でも移り、シートは閉じる', st.path !== '/prep/rom/3-26-31' && /^\/prep\/rom\/3-/.test(st.path) && !st.open, JSON.stringify(st));
+    await page.click('#cmp-bar [data-act="place"]');
+    await page.waitForTimeout(150);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    check('K3 Esc でシートを閉じる', await page.evaluate(() => document.getElementById('cmp-place').hidden));
+    await page.click('#cmp-bar [data-act="place"]');
+    await page.waitForTimeout(150);
+    await page.mouse.click(195, 60);   /* 背景（シートの上の暗い所） */
+    await page.waitForTimeout(150);
+    check('K3 背景を押すとシートを閉じる（本文の語は選ばれない）', await page.evaluate(() => document.getElementById('cmp-place').hidden && !window.__compare.state.selVid));
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+
+  /* ───── K4：材料の1行 ───── */
+  {
+    const { ctx, page } = await newPage(browser, MOB, { store: { compare_texts_v2: { 'JHN.1': { set: ['新改訳2017'], entries: [{ label: '新改訳2017', verses: { 1: '初めにことばがあった。', 2: 'この方は、初めに神とともにおられた。' } }] } } } });
+    await page.goto(base + '/prep/jhn/1-1-5');
+    await wsReady(page);
+    const head = await page.evaluate(() => {
+      const h = document.querySelector('.cmp-pane-h');
+      return { mat: (h.querySelector('.cmp-mat-b') || {}).textContent || '', seg: [...h.querySelectorAll('.cmp-seg .cmp-rtab')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|'), h: Math.round(h.getBoundingClientRect().height), sel: !!h.querySelector('select') };
+    });
+    check('K4 本文の直上は1行：［材料名 ▾］［読む｜比較］（select は出さない）', head.mat.length > 0 && /^読む\*?\|比較\*?$/.test(head.seg) && head.h <= 44 && !head.sel, JSON.stringify(head));
+    /* 読む */
+    if (!/読む\*/.test(head.seg)) { await page.click('.cmp-seg [data-rtab="read"]'); await wsReady(page); }
+    await page.click('.cmp-mat-b');
+    await page.waitForTimeout(200);
+    const rs = await page.evaluate(() => {
+      const m = document.querySelector('.cmp-pane-h .cmp-tmenu');
+      return { open: !m.hidden, radios: [...m.querySelectorAll('input[name="cmp-read"]')].map((x) => x.value), mgr: !!m.querySelector('[data-act="mine-mgr"]'), role: !!m.querySelector('[data-act="role-open"]'), bottom: Math.round(window.innerHeight - m.getBoundingClientRect().bottom) };
+    });
+    const trs = await page.evaluate(() => window.CompareData.TRANSLATIONS.map((t) => 'tr:' + t.code));
+    const want = ['greek', 'wo', 'da', ...trs, 'mine:新改訳2017'];
+    check('K4 「読む」の材料シート：現行の選択肢（原文3・各翻訳・取り込んだ訳）がすべて選べ、取り込み・管理の入口がある', rs.open && want.every((k) => rs.radios.includes(k)) && rs.radios.length === want.length && rs.mgr && rs.bottom === 0, JSON.stringify(rs));
+    const rk = await page.evaluate(() => !!window._roleReadingAvailableFor('JHN', 1));
+    check('K4 「語の役割で読む」の入口は、公開されている章ではシートの中にある（無い章では出さない。PC と同じ）', rs.role === rk, `公開=${rk} 入口=${rs.role}`);
+    await shot(page, 'm-4-mat-read-sheet');
+    await page.click('input[name="cmp-read"][value="tr:JA1955"]');
+    await wsReady(page);
+    let mat = await page.evaluate(() => ({ name: document.querySelector('.cmp-mat-b').textContent.trim(), read: window.__compare.readNow(), open: !document.querySelector('.cmp-pane-h .cmp-tmenu').hidden }));
+    check('K4 選ぶと材料名が替わり、シートは閉じる（口語訳）', mat.read === 'tr:JA1955' && /口語訳/.test(mat.name) && !mat.open, JSON.stringify(mat));
+    await page.click('.cmp-mat-b');
+    await page.click('input[name="cmp-read"][value="mine:新改訳2017"]');
+    await wsReady(page);
+    mat = await page.evaluate(() => ({ name: document.querySelector('.cmp-mat-b').textContent.trim(), read: window.__compare.readNow() }));
+    check('K4 取り込んだ訳も選べる（新改訳2017）', mat.read === 'mine:新改訳2017' && mat.name === '新改訳2017', JSON.stringify(mat));
+    /* 比較 */
+    await page.click('.cmp-seg [data-rtab="text"]');
+    await wsReady(page);
+    await page.click('.cmp-mat-b');
+    await page.waitForTimeout(200);
+    const cs = await page.evaluate(() => {
+      const m = document.querySelector('.cmp-pane-h .cmp-tmenu');
+      return { open: !m.hidden, boxes: [...m.querySelectorAll('input[name="cmp-mat"]')].map((x) => x.value), all: !!m.querySelector('[data-act="mats-all-tr"]'), mgr: !!m.querySelector('[data-act="mine-mgr"]') };
+    });
+    check('K4 「比較」の材料シート：比べるもの（ギリシャ語・語順・文の構造・各翻訳・取り込んだ訳）と「全ての訳文を選ぶ」', cs.open && ['greek', 'wo', 'da', ...trs, 'mine:新改訳2017'].every((k) => cs.boxes.includes(k)) && cs.all && cs.mgr, JSON.stringify(cs));
+    await shot(page, 'm-4-mat-compare-sheet');
+    const before = await page.evaluate(() => document.querySelector('.cmp-mat-b').textContent.trim());
+    await page.click('input[name="cmp-mat"][value="wo"]');
+    await page.waitForTimeout(500);
+    mat = await page.evaluate(() => ({ name: document.querySelector('.cmp-mat-b').textContent.trim(), open: !document.querySelector('.cmp-pane-h .cmp-tmenu').hidden, mats: window.__compare.orderedMats() }));
+    check('K4 比べるものを選んでもシートは開いたまま、材料名が追随する', mat.open && mat.name !== before && /語順/.test(mat.name) && mat.mats.includes('wo'), JSON.stringify({ before, after: mat }));
+    await page.click('.cmp-pane-h .cmp-sheet-h [data-act="sheet-close"]');
+    await page.waitForTimeout(150);
+    check('K4 シートの「×」で閉じる', await page.evaluate(() => document.querySelector('.cmp-pane-h .cmp-tmenu').hidden));
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+
+  /* ───── K5・K6・K7：語のカードと語の詳細 ───── */
+  {
+    const { ctx, page } = await newPage(browser, MOB);
+    await page.goto(base + '/prep/jhn/1-1-51');
+    await wsReady(page);
+    if (await page.evaluate(() => window.__compare.visibleUnits()[0] !== 'text')) { await page.click('.cmp-seg [data-rtab="text"]'); await wsReady(page); }
+    /* 4節を面の上端まで送ってから、4節の最初の語を押す（戻ったときの本文の位置の確認のため） */
+    const v4 = await page.evaluate(() => {
+      const body = document.querySelector('.cmp-pane .cmp-body');
+      const sec = body.querySelector('.cmp-verse[data-v="4"]');
+      body.scrollTop += sec.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      return window.__compare.state.range.find((t) => Number(t.verse) === 4).verseId;
+    });
+    await page.waitForTimeout(200);
+    await tapWord(page, v4);
+    await wcReady(page);
+    const order = await page.evaluate(() => {
+      const w = document.getElementById('cmp-wcard');
+      const y = (s) => Math.round(w.querySelector(s).getBoundingClientRect().top);
+      const s = w.querySelector('.cmp-wc-s .cmp-sense-l') || w.querySelector('.cmp-wc-s');
+      return { sense: y('.cmp-wc-s'), gk: y('.cmp-wc-gk'), acts: y('.cmp-wc-a'), senseFs: parseFloat(getComputedStyle(s).fontSize), gkFs: parseFloat(getComputedStyle(w.querySelector('.cmp-wc-gk')).fontSize), labels: [...w.querySelectorAll('.cmp-wc-a button')].map((b) => b.textContent.trim()).join('|'), icons: [...w.querySelectorAll('svg')].every((x) => x.classList.contains('fg-ico')), navTop: Math.round(document.getElementById('cmp-mnav').getBoundingClientRect().top), cardBottom: Math.round(w.getBoundingClientRect().bottom) };
+    });
+    check('K5 語のカード：意味 → 表層形・見出し語・箇所 → 操作3つの順', order.sense < order.gk && order.gk < order.acts, JSON.stringify(order));
+    check('K5 意味が一番大きい（表層形より大きい文字）', order.senseFs > order.gkFs, `${order.senseFs}px > ${order.gkFs}px`);
+    check('K5 操作3つ（語義を見る／Greeknで検索／記録する）。アイコンは同じセット', order.labels === '語義を見る|Greeknで検索|記録する' && order.icons, order.labels);
+    check('K5 語のカードは浮く下部ナビの上（重ならない）', order.cardBottom <= order.navTop, `card ${order.cardBottom} / nav ${order.navTop}`);
+    await shot(page, 'm-5-read-card');
+    const pre = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], top: Math.round(document.querySelector('.cmp-pane .cmp-body').scrollTop), sel: window.__compare.state.selVid }));
+    await page.click('#cmp-wcard [data-wc="sense"]');
+    await wsReady(page);
+    await page.waitForTimeout(400);
+    const wd = await page.evaluate(() => {
+      const vis = (s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none'; };
+      const back = document.querySelector('.cmp-pane-h [data-act="wd-back"]');
+      const open = document.querySelector('.cmp-card.is-open');
+      return { unit: window.__compare.visibleUnits()[0], wd: document.getElementById('cmp-root').classList.contains('is-wd'), bar: vis('#cmp-bar'), nav: vis('#cmp-mnav'), card: vis('#cmp-wcard'), back: back ? back.textContent.trim() : '', backTop: back ? Math.round(back.getBoundingClientRect().top) : -1, open: open ? open.dataset.vid : '', tabs: [...document.querySelectorAll('.cmp-itab')].map((b) => b.textContent.trim()).join('|') };
+    });
+    check('K6 「語義を見る」で語の詳細（全画面：上部バー・下部ナビ・語のカードが無い）', wd.unit === 'dict' && wd.wd && !wd.bar && !wd.nav && !wd.card, JSON.stringify(wd));
+    check('K6 上部に「← 本文」、選んだ語（4節の最初の語）の語義が開いている。タブは［語義｜分布］', wd.back === '本文' && wd.backTop <= 8 && wd.open === pre.sel && wd.tabs === '語義|分布', JSON.stringify(wd));
+    await shot(page, 'm-6-word-detail');
+    await page.click('.cmp-itab[data-itab="dist"]');
+    await wsReady(page);
+    const dist = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], wd: document.getElementById('cmp-root').classList.contains('is-wd'), back: !!document.querySelector('[data-act="wd-back"]') }));
+    check('K6 語の詳細の中で分布へ切り替えても、詳細のまま（← 本文がある）', dist.wd && dist.back && dist.unit !== 'dict', JSON.stringify(dist));
+    await page.click('[data-act="wd-back"]');
+    await wsReady(page);
+    await wcReady(page);
+    await page.waitForTimeout(400);
+    const post = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], wd: document.getElementById('cmp-root').classList.contains('is-wd'), top: Math.round(document.querySelector('.cmp-pane .cmp-body').scrollTop), sel: window.__compare.state.selVid, card: !document.getElementById('cmp-wcard').hidden, bar: document.getElementById('cmp-bar').offsetParent !== null }));
+    check('K6 「← 本文」で元のタブ・語の選択に戻り、語のカードが出る', post.unit === pre.unit && !post.wd && post.sel === pre.sel && post.card && post.bar, JSON.stringify({ pre, post }));
+    check('K6 本文の位置も戻る（スクロール位置の差 40px 以内）', pre.top > 100 && Math.abs(post.top - pre.top) <= 40, `${pre.top} → ${post.top}`);
+    /* K7：語を選んでいないとき */
+    await page.click('#cmp-wcard [data-wc="close"]');
+    await page.waitForTimeout(200);
+    await page.evaluate(() => { const k = 'compare_config_v1'; const c = JSON.parse(localStorage.getItem(k)); c.m = Object.assign({}, c.m, { lane: 'dict' }); localStorage.setItem(k, JSON.stringify(c)); });
+    await page.reload();
+    await wsReady(page);
+    const k7a = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], wd: document.getElementById('cmp-root').classList.contains('is-wd') }));
+    check('K7 保存済みの構成が語の面でも、開き直すと本文（語の詳細は開かない）', ['read', 'text'].includes(k7a.unit) && !k7a.wd, JSON.stringify(k7a));
+    await page.goto(base + '/prep/jhn/1-1-5#m=word');
+    await wsReady(page);
+    const k7b = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], wd: document.getElementById('cmp-root').classList.contains('is-wd') }));
+    check('K7 古いリンクの #m=word でも本文（語の詳細は開かない）', ['read', 'text'].includes(k7b.unit) && !k7b.wd, JSON.stringify(k7b));
+    /* 記録の面 */
+    await page.click('#cmp-mnav [data-pnav="collected"]');
+    await wsReady(page);
+    const rec = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset.pnav }));
+    check('K1 「記録」を押すと記録の面、現在地が記録になる', rec.unit === 'collected' && rec.cur === 'collected', JSON.stringify(rec));
+    await shot(page, 'm-7-record');
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+
+  /* ───── K8：説明文は初回のみ ───── */
+  {
+    const { ctx, page } = await newPage(browser, MOB, { keepHints: true });
+    await page.goto(base + '/prep/jhn/1-1-5');
+    await wsReady(page);
+    const first = await page.evaluate(() => { const h = document.getElementById('cmp-hint'); return !h.hidden && h.dataset.kind; });
+    check('K8 初回は順路の案内が出る', first === 'flow', String(first));
+    await shot(page, 'm-8-first-hint');
+    await page.reload();
+    await wsReady(page);
+    const second = await page.evaluate(() => { const h = document.getElementById('cmp-hint'); return h.hidden ? '' : h.dataset.kind + ':' + h.textContent.trim(); });
+    check('K8 開き直すと順路の案内は出ない（閉じなくても）', !/^flow/.test(second), second);
+    await page.reload();
+    await wsReady(page);
+    const third = await page.evaluate(() => { const h = document.getElementById('cmp-hint'); return h.hidden ? '' : h.dataset.kind; });
+    check('K8 次の説明（自分の訳文の案内）も1回だけで、3回目には何も出ない', third === '', third);
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+
+  /* ───── K9：旧約（申命記・赤版） ───── */
+  {
+    const { ctx, page } = await newPage(browser, MOB, { red: true, keepHints: true });
+    await page.evaluate(() => 0).catch(() => {});
+    await page.goto(base + '/prep/deu/6-4-9');
+    await wsReady(page);
+    await page.waitForFunction(() => document.querySelector('.red-w'), null, { timeout: 20000 }).catch(() => {});
+    const nav = await navItems(page);
+    check('K9 旧約でも下部ナビは4項目、押せないのは「記録」だけ', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索' && nav.filter((x) => x.off).map((x) => x.id).join() === 'collected', JSON.stringify(nav));
+    const bi = await barInfo(page);
+    check('K9 旧約でも上部バーは1段（申命 6:4–9）', bi.h <= 48 && bi.rows === 1 && bi.place === '申命 6:4–9', JSON.stringify(bi));
+    const head = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h'); return { mat: (h.querySelector('.cmp-mat-b') || {}).textContent || '', seg: [...h.querySelectorAll('.cmp-seg .cmp-rtab')].map((b) => b.textContent).join('|') }; });
+    check('K9 旧約の材料も1行（ヘブライ語 ▾｜読む｜比較）', /ヘブライ語/.test(head.mat) && head.seg === '読む|比較', JSON.stringify(head));
+    const note1 = await page.evaluate(() => !!document.querySelector('.red-note'));
+    check('K9 ヘブライ語の注記（節番号の決まり）は初回は出る', note1);
+    await shot(page, 'm-9-ot-heb');
+    await page.click('#cmp-mnav [data-pnav="collected"]', { force: true });   /* 押せない印（aria-disabled）の項目。押すと理由が出る（#716） */
+    await page.waitForTimeout(300);
+    const toast = await page.evaluate(() => { const t = document.querySelector('.cmp-toast'); return t ? t.textContent : ''; });
+    check('K9 旧約で「記録」を押すと理由の知らせ（#716・#718）', /旧約の記録は、まだ使えません/.test(toast), toast);
+    await page.click('.cmp-mat-b');
+    await page.waitForTimeout(200);
+    const radios = await page.$$eval('.cmp-pane-h .cmp-tmenu input[name="cmp-otread"]', (xs) => xs.map((x) => x.value));
+    check('K9 旧約の「読む」の材料シート：ヘブライ語・自分の訳文', radios.includes('heb') && radios.includes('mine'), radios.join());
+    await page.keyboard.press('Escape');
+    await page.click('.cmp-seg [data-otlane="otcmp"]');
+    await wsReady(page);
+    await page.waitForFunction(() => document.querySelector('.cmp-heb-row .red-w'), null, { timeout: 20000 }).catch(() => {});
+    const ov = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth > document.documentElement.clientWidth, head: (() => { const h = document.querySelector('.cmp-pane-h'); return h.scrollWidth > h.clientWidth + 1; })(), mat: (document.querySelector('.cmp-mat-b') || {}).textContent || '' }));
+    check('K9 ヘブライ語の比較の面でも横にあふれない', !ov.doc && !ov.head, JSON.stringify(ov));
+    await shot(page, 'm-9-ot-compare');
+    await page.reload();
+    await wsReady(page);
+    await page.waitForFunction(() => document.querySelector('.red-w'), null, { timeout: 20000 }).catch(() => {});
+    const note2 = await page.evaluate(() => !!document.querySelector('.red-note'));
+    check('K9 開き直すとヘブライ語の注記は出ない（初回のみ）', !note2);
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+
+  /* ───── K12：PC 幅は従来どおり ───── */
+  {
+    const { ctx, page } = await newPage(browser, PC);
+    await page.goto(base + '/prep/jhn/1-1-5');
+    await wsReady(page);
+    const pc = await page.evaluate(() => ({
+      brand: !!document.querySelector('#cmp-bar .cmp-brand'), book: !!document.querySelector('#cmp-bar .cmp-bar-place #cmp-book'), search: !!document.querySelector('#cmp-bar [data-act="search"]'),
+      exp: !!document.querySelector('#cmp-bar .cmp-btn-primary[data-act="export"]'), placeB: !!document.querySelector('.cmp-place-b'), matB: !!document.querySelector('.cmp-mat-b'), sheet: !!document.querySelector('.cmp-sheet'),
+      rtab: [...document.querySelectorAll('.cmp-rtab')].map((b) => b.textContent).join('|'), nav: document.getElementById('cmp-mnav').innerHTML === '', wd: document.getElementById('cmp-root').classList.contains('is-wd'),
+    }));
+    check('K12 PC 幅は従来の上部バー（FishGate・書の select・検索・黒い書き出す）と面のタブのまま。スマホの部品は無い', pc.brand && pc.book && pc.search && pc.exp && !pc.placeB && !pc.matB && !pc.sheet && /1節ずつ比較して読む/.test(pc.rtab) && pc.nav && !pc.wd, JSON.stringify(pc));
+    await tapWord(page, LOGOS);
+    await page.waitForTimeout(600);
+    const pcw = await page.evaluate(() => ({ insp: window.__compare.inspector(), card: !document.getElementById('cmp-wcard').hidden }));
+    check('K12 PC 幅で語を押すと右の面の語義（カード・詳細は出ない）', pcw.insp.tab === 'dict' && pcw.insp.idx >= 0 && !pcw.card, JSON.stringify(pcw));
+    await shot(page, 'pc-0-unchanged');
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+
+  /* ───── K13：ダッシュボード（ホーム） ───── */
+  {
+    const { ctx, page } = await newPage(browser, MOB, { store: { prep_last_place_v1: '/prep/jhn/1-1-5' } });
+    await page.goto(base + '/prep/dashboard');
+    await page.waitForFunction(() => document.querySelector('#dsh-nav .pnav-i'), null, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const nav = await navItems(page, '#dsh-nav');
+    const shape = await navShape(page, '#dsh-nav');
+    check('K13 ダッシュボードも4項目（ホーム＝現在地）、浮くピル', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索' && (nav.find((x) => x.cur) || {}).id === 'home' && shape.pos === 'fixed' && shape.bottom >= 8 && shape.left >= 8 && !shape.overflow, JSON.stringify({ nav, shape }));
+    const find = await page.evaluate(() => { const f = document.getElementById('dsh-find'); const n = document.getElementById('dsh-nav').getBoundingClientRect(); if (!f || f.hidden) return null; const r = f.getBoundingClientRect(); return { findBottom: Math.round(r.bottom), navTop: Math.round(n.top) }; });
+    check('K13 ダッシュボードの箇所の入力欄はナビに重ならない', !find || find.findBottom <= find.navTop, JSON.stringify(find));
+    const dav = await page.evaluate(() => {
+      const b = document.getElementById('dsh-menu-b'); const r = b.getBoundingClientRect();
+      const ico = document.querySelector('#dsh-find svg');
+      return { w: Math.round(r.width), h: Math.round(r.height), radius: getComputedStyle(b).borderTopLeftRadius, text: b.textContent.trim(), bg: getComputedStyle(b).backgroundColor, findIco: ico ? ico.getAttribute('class') : '' };
+    });
+    check('K13 ダッシュボードも右上は円形のアバター（頭文字）、入力欄の虫眼鏡は共通のアイコン（K2・K11 と同じ）', dav.w === 32 && dav.h === 32 && dav.radius === '50%' && dav.text === 'R' && /\bfg-ico\b/.test(dav.findIco), JSON.stringify(dav));
+    await shot(page, 'm-10-home');
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+
+  check('ページのエラー・CSP の拒否なし', allErrors.length === 0, allErrors.slice(0, 5).join(' | '));
+  await browser.close();
+  srv.close();
+  console.log(fail ? `\n${fail} FAIL` : '\nALL PASS');
+  process.exit(fail ? 1 : 0);
+})();

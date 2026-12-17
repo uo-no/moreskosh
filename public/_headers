@@ -1,10 +1,11 @@
 # connect-src の https://qtybsbykpkdkpbfvxnwa.supabase.co はアカウント基盤（キュー #580。Supabase の Auth・DB・Storage への通信）
+# img-src の https://lh3.googleusercontent.com は、FishGate のスマホの右上の円形アバター（キュー #719。ワークスペースとダッシュボード。Google ログインのプロフィール画像。読めなければ頭文字）
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clarity.ms; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.clarity.ms; connect-src 'self' https://*.clarity.ms https://qtybsbykpkdkpbfvxnwa.supabase.co; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clarity.ms; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.clarity.ms https://lh3.googleusercontent.com; connect-src 'self' https://*.clarity.ms https://qtybsbykpkdkpbfvxnwa.supabase.co; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
 /morph-search

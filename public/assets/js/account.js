@@ -66,7 +66,14 @@
   function emit() { for (const fn of listeners) { try { fn(current); } catch (_) { /* noop */ } } }
   function onChange(fn) { listeners.add(fn); if (current.ready) { try { fn(current); } catch (_) { /* noop */ } } return () => listeners.delete(fn); }
   function setUser(user) {
-    const u = user ? { id: user.id, email: user.email || '', providers: (user.app_metadata && user.app_metadata.providers) || [] } : null;
+    /* #719：表示名とプロフィール画像（Google ログインの user_metadata。無いときは空）。FishGate のスマホの右上の円形アバター（app/prep/prep-icons.js の avatar()）に使う。
+       画像は https の URL だけを受ける（それ以外は空にして、頭文字のアバターにする） */
+    const md = (user && user.user_metadata) || {};
+    const pic = String(md.avatar_url || md.picture || '');
+    const u = user ? {
+      id: user.id, email: user.email || '', providers: (user.app_metadata && user.app_metadata.providers) || [],
+      name: String(md.full_name || md.name || ''), avatar: /^https:\/\//.test(pic) ? pic : '',
+    } : null;
     const changed = !current.ready || (current.user && current.user.id) !== (u && u.id);
     current = { ready: true, user: u };
     if (changed) emit();
