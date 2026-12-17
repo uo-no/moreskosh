@@ -4405,6 +4405,9 @@
     setConfig({ m: Object.assign({}, cfg.m, { lane }) }, { rerender: 'all' });
   }
   $('#cmp-mnav').addEventListener('click', (e) => {
+    /* #716：旧約で無効の項目（語・記録）を押したら、title だけに頼らず理由を1行で出す（既存の知らせ。同じ種類は置き換わるので何度押しても1行） */
+    const off = e.target.closest('.pnav-i.is-off');
+    if (off) { if (off.title) showToast(off.title, { kind: 'info' }); return; }
     const b = e.target.closest('button[data-pnav]');
     if (!b) return;
     if (b.dataset.pnav === 'search') { goSearch(b); return; }   /* #713 */
