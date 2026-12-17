@@ -168,7 +168,7 @@ const SP = { width: 390, height: 844 };
     const { ctx, page } = await open('/prep/luk/1-1-2', SP);
     await settle(page);
     const b = await barVisible(page);
-    check('M1 スマホ：上部は FishGate・箇所指定・書き出す・アイコンのメニューだけ（集めたものは下部ナビ。#660。検索は #713 で下部ナビへ移した）', b.tools.join() === 'export,settings' && b.ctrls.join() === 'cmp-brand,prev,cmp-book,cmp-ch,cmp-vf,cmp-vt,next,export,settings', JSON.stringify(b));
+    check('M1 スマホ：上部は1段で、箇所名（押すと箇所シート）・書き出す・アバターのメニューだけ（#719：FishGate のロゴは外し、書・章・節・前後はシートへ。集めたものは下部ナビ。検索は #713 で下部ナビへ）', b.tools.join() === 'export,settings' && b.ctrls.join() === 'place,export,settings', JSON.stringify(b));
     await page.click('#cmp-bar [data-act="settings"]');
     await page.waitForTimeout(300);
     await shot(page, 'sp-menu');
@@ -177,7 +177,7 @@ const SP = { width: 390, height: 844 };
     const r = await page.evaluate(() => { const m = document.querySelector('#cmp-settings').getBoundingClientRect(); return { l: m.left, r: m.right, w: innerWidth }; });
     check('M2 スマホ：メニューが画面からはみ出さない', r.l >= 0 && r.r <= r.w, JSON.stringify(r));
     const rep = await placeRepeats(page);
-    check('M3 スマホ：書名は箇所指定のセレクトの1か所だけ', rep.length === 0, JSON.stringify(rep));
+    check('M3 スマホ：書名は箇所名（#719：上部バーの左、押すと箇所シート）の1か所だけ', rep.join() === 'cmp-place-t', JSON.stringify(rep));
     check('スマホ：ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }

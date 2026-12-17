@@ -15,7 +15,7 @@
  *      ご利用の状態の1行と利用規約・プライバシーポリシーは右上のアカウントメニューの中（#699）。判定は Account.prepAccess() の1か所のまま。
  *      一覧の下には、使えない状態（申し込み・申告が要る／確かめられない）のときだけ、同じ案内と「アカウント設定を開く」ボタンを残す。
  *      「最近の備え」は Claude の「最近のセッション」に寄せた形（#699）：小さい灰色の見出し・2行の行（箇所名／灰色の要約）・区切り線なし。
- *   スマホ幅の下部ナビ（#646。ホーム／本文／語／記録。部品は app/prep/prep-nav.js）。
+ *   スマホ幅の下部ナビ（#646。#719 からホーム／読む／記録／検索。部品は app/prep/prep-nav.js）。
  * 「最近見た箇所」（viewed_items）は #671 で表示から外した（データは消さない・読まない）。新しいテーブルは作らない。
  * 未ログインではデータを読まず、ログインの案内だけを出す。
  */
@@ -73,7 +73,7 @@
     const upd = () => {
       const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
       /* #702：キーボードありの間はボトムナビを表示だけ隠す（クラスで CSS が切り替える。部品・リンクは変えない） */
-      if (kb > 80) { root.setProperty('--dsh-kb', kb + 'px'); root.setProperty('--dsh-nav-hide', '56px'); el.classList.add('dsh-kb-open'); }
+      if (kb > 80) { root.setProperty('--dsh-kb', kb + 'px'); root.setProperty('--dsh-nav-hide', 'calc(56px + max(8px, env(safe-area-inset-bottom, 0px)) - env(safe-area-inset-bottom, 0px))')   /* #719：浮くピルの分だけ下げる（入力欄はキーボードの直上＋safe-area。#702 と同じ位置） */; el.classList.add('dsh-kb-open'); }
       else { root.removeProperty('--dsh-kb'); root.removeProperty('--dsh-nav-hide'); el.classList.remove('dsh-kb-open'); }
     };
     vv.addEventListener('resize', upd);
@@ -247,7 +247,7 @@
   }
 
   /* ───────── 下部ナビ（#646。#671 で「集めたもの」→「記録」） ─────────
-     ホームはこの画面（現在地）。本文・語・記録は、最後に作業台で開いた箇所（prep_last_place_v1）のその面へ移る
+     ホームはこの画面（現在地）。読む・記録は、最後に作業台で開いた箇所（prep_last_place_v1）のその面へ移る（#719：「語」は下部ナビから降ろした）
      （#m=… で面を伝える。作業台は起動時に1回だけ読む）。まだ箇所を開いていない端末では押せない印にし、理由を添える */
   function renderNav() {
     const nav = $('dsh-nav');
@@ -257,8 +257,8 @@
     nav.innerHTML = window.PrepNav.html({
       current: 'home',
       /* #713：検索（Greekn）はダッシュボードからも開ける。ここには選んだ語も元の箇所も無いので、空の検索画面を開く（戻りはブラウザの「戻る」） */
-      href: Object.assign({ home: '/prep/dashboard', search: '/ja/search' }, lp ? { text: lp + '#m=text', word: lp + '#m=word', collected: lp + '#m=collected' } : {}),
-      disabled: lp ? {} : { text: why, word: why, collected: why },
+      href: Object.assign({ home: '/prep/dashboard', search: '/ja/search' }, lp ? { text: lp + '#m=text', collected: lp + '#m=collected' } : {}),
+      disabled: lp ? {} : { text: why, collected: why },
     });
     const sb = nav.querySelector('[data-pnav="search"]');
     if (sb && window.PrepNav.markBusy) sb.addEventListener('click', () => window.PrepNav.markBusy(sb));
@@ -281,6 +281,36 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
   }
 
+  /* ───────── スマホ幅のアイコンとアバター（#719：アイコンの全面統一・右上は円形のアバター） ─────────
+   * スマホ幅だけ、入力欄の虫眼鏡を共通のアイコン（app/prep/prep-icons.js）に、右上のアカウントのボタンをアバター
+   *（プロフィール画像、無ければ名前の頭文字）に替える。PC 幅では HTML に書いたもの（従来の形）に戻す。 */
+  const MOBILE_Q = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
+  const pcIcons = {};
+  function applyMobileIcons() {
+    const PI = window.PrepIcons;
+    const btn = $('dsh-menu-b');
+    const find = $('dsh-find');
+    if (!PI || !btn || !find) return;
+    if (pcIcons.btn == null) { pcIcons.btn = btn.innerHTML; pcIcons.find = (find.querySelector('.dsh-find-ico') || {}).outerHTML || ''; }
+    const mob = !!(MOBILE_Q && MOBILE_Q.matches);
+    const ico = find.querySelector('.dsh-find-ico');
+    if (mob) {
+      const u = A && A.user ? A.user() : null;
+      btn.innerHTML = PI.avatar(u);
+      btn.classList.add('fg-av');
+      PI.bindAvatar(btn, u);
+      if (ico && !ico.classList.contains('fg-ico')) { const t = document.createElement('span'); t.innerHTML = PI.svg('search', { size: 20, cls: 'dsh-find-ico' }); ico.replaceWith(t.firstChild); }
+    } else {
+      btn.innerHTML = pcIcons.btn;
+      btn.classList.remove('fg-av');
+      if (ico && ico.classList.contains('fg-ico') && pcIcons.find) { const t = document.createElement('span'); t.innerHTML = pcIcons.find; ico.replaceWith(t.firstChild); }
+    }
+  }
+  if (MOBILE_Q) {
+    const onQ = () => { if (!$('dsh-in').hidden) applyMobileIcons(); };
+    if (MOBILE_Q.addEventListener) MOBILE_Q.addEventListener('change', onQ); else if (MOBILE_Q.addListener) MOBILE_Q.addListener(onQ);
+  }
+
   /* ───────── 起動 ───────── */
   function showGate(notice) {
     $('dsh-loading').hidden = true;
@@ -300,6 +330,7 @@
     document.title = 'FishGate';
     setupFind();
     setupAccountMenu();
+    applyMobileIcons();
     renderNav();
     renderCards();
     const local = localTranslations();

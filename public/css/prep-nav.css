@@ -1,22 +1,39 @@
 /* FishGate のスマホ幅の下部ナビ（キュー #646。部品は app/prep/prep-nav.js）。
    ダッシュボードと作業台で共通の見た目。色・余白・文字は tokens.css のトークン（各ページの FishGate 用の上書きを含む）のみ。
-   PC 幅（761px 以上）では出さない。iPhone のホームバーと重ならないよう、下端に safe-area の余白を取る
-   （ページの viewport に viewport-fit=cover が要る） */
+   PC 幅（761px 以上）では出さない。
+   #719 段階1：画面下に浮くピル型（左右に余白、半透明＋ぼかし、薄い影）。本文はナビの下へ続く（各ページが本文の下端にナビの分の余白を取る）。
+   ナビが占める高さ＝ピル 56px＋下の余白（8px か、ホームバー領域（safe-area）の大きい方）。各ページはこの値（calc(56px + max(8px, safe-area))）で余白を取る
+   （ページの viewport に viewport-fit=cover が要る）。
+   選択中＝カプセル型の背景＋塗りのアイコン＋濃い文字（色は FishGate の --fg-strong。新しい色は作らない）、非選択＝黒の線画＋黒の文字 */
 .pnav { display: none; }
 @media (max-width: 760px) {
-  .pnav:not(:empty) { display: flex; align-items: stretch; border-top: 1px solid var(--border); background: var(--bg); padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  .pnav:not(:empty) { position: fixed; z-index: 30; left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); display: flex; align-items: stretch; gap: 2px; box-sizing: border-box; height: 56px; padding: 4px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
 }
-.pnav-i { position: relative; flex: 1 1 0; min-width: 0; min-height: 56px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: var(--space-xs) 0; font: inherit; font-size: var(--text-caption); line-height: 1.2; color: var(--text-sub); background: none; border: 0; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.pnav-i:hover { color: var(--text-main); }
-.pnav-i:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -4px; }
-.pnav-i.on { color: var(--fg-strong, var(--text-main)); font-weight: var(--weight-semibold); box-shadow: inset 0 2px 0 var(--fg-strong, var(--text-main)); }
+.pnav-i { position: relative; flex: 1 1 0; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 0; border-radius: var(--radius-pill); font: inherit; font-size: var(--text-caption); line-height: 1.2; color: var(--text-main); background: none; border: 0; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pnav-i:hover { background: rgba(0, 0, 0, 0.04); }
+.pnav-i:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.pnav-i.on { color: var(--fg-strong, var(--text-main)); font-weight: var(--weight-semibold); background: rgba(0, 0, 0, 0.08); }
 .pnav-i.is-off { color: var(--text-hint); cursor: pointer; }   /* #718：押すと理由の知らせが出る。iOS は cursor: pointer が無い要素への委譲クリックを発火しない */
-.pnav-ico { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.pnav-i.on .pnav-ico { stroke-width: 2; }
 .pnav-l { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pnav-n { position: absolute; top: 4px; left: calc(50% + 8px); min-width: 1.4em; box-sizing: border-box; padding: 0 4px; border-radius: 999px; background: var(--fg-strong, var(--text-main)); color: var(--bg); font-size: 10px; font-weight: var(--weight-semibold); line-height: 1.5; text-align: center; }
+.pnav-n { position: absolute; top: 2px; left: calc(50% + 8px); min-width: 1.4em; box-sizing: border-box; padding: 0 4px; border-radius: 999px; background: var(--fg-strong, var(--text-main)); color: var(--bg); font-size: 10px; font-weight: var(--weight-semibold); line-height: 1.5; text-align: center; }
 /* #713：「検索」を押した直後（Greekn の読み込みの間）の表示。押した項目は文字を替え、下部ナビの上に1行を出す */
 .pnav-i.is-busy { color: var(--fg-strong, var(--text-main)); }
-.pnav-busy { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--space-sm)); z-index: 60; max-width: calc(100vw - 2 * var(--space-md)); box-sizing: border-box; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); background: var(--text-main); color: var(--bg); box-shadow: var(--shadow-card); font-size: var(--text-caption); line-height: 1.5; white-space: nowrap; }
+.pnav-busy { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(56px + max(8px, env(safe-area-inset-bottom, 0px)) + var(--space-sm)); z-index: 60; max-width: calc(100vw - 2 * var(--space-md)); box-sizing: border-box; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); background: var(--text-main); color: var(--bg); box-shadow: var(--shadow-card); font-size: var(--text-caption); line-height: 1.5; white-space: nowrap; }
 .pnav-busy[hidden] { display: none; }
 @media (min-width: 761px) { .pnav-busy { bottom: var(--space-lg); } }
+
+/* #719：右上のアカウント＝円形のアバター（app/prep/prep-icons.js の avatar()。ワークスペースとダッシュボードで共通、スマホ幅だけ）。
+   button.〜 と要素名を付けるのは、後に読むページ側の .dsh-menu-b（PC の形）より強くするため */
+@media (max-width: 760px) {
+  button.fg-av { flex: none; width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-strong); color: #fff; font: inherit; font-size: var(--text-body); font-weight: var(--weight-semibold); line-height: 1; cursor: pointer; }
+  button.fg-av:hover, button.fg-av[aria-expanded="true"] { background: var(--fg-strong); border-color: transparent; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg-strong); }
+  button.fg-av:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .fg-av-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  button.fg-av svg.fg-ico { fill: none; }   /* 頭文字も画像も無いときの人の形（線画）。ダッシュボードの .dsh-menu-b svg の塗りに負けないように */
+}
+
+/* #719：アイコン（app/prep/prep-icons.js）。24px のグリッド・線幅 1.75・丸い端と角。色は文字色。
+   ボタンの中の svg に別の線幅を付ける既存の規則（.cmp-btn svg など）より強くする */
+svg.fg-ico, .cmp-root svg.fg-ico, .pnav svg.fg-ico { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+svg.fg-ico.fg-ico-f, .cmp-root svg.fg-ico.fg-ico-f, .pnav svg.fg-ico.fg-ico-f { fill: currentColor; }
+svg.fg-ico.fg-ico-f-read, .cmp-root svg.fg-ico.fg-ico-f-read, .pnav svg.fg-ico.fg-ico-f-read { stroke: none; }   /* 開いた本の塗りは2枚の頁（間を抜く）。線を足すと頁がつながるので付けない */

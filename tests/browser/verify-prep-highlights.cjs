@@ -340,7 +340,7 @@ const LOCAL = [
     await page.goto(base + placeUrl('LUK.1.1-4'));
     await settle(page);
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (xs) => xs.length).catch(() => -1);
-    check('H11 スマホ幅：下部ナビは増えない（5項目。#713 で検索を足した）', nav === 5, `nav=${nav}`);
+    check('H11 スマホ幅：下部ナビは増えない（4項目。#719 でホーム／読む／記録／検索に）', nav === 4, `nav=${nav}`);
     await page.click('#cmp-mnav [data-pnav="collected"]');
     await settle(page);
     await waitHl(page);

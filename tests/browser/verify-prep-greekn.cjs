@@ -389,7 +389,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await page.evaluate(() => window.__compare.selectToken('n43001001005'));
     await page.waitForTimeout(400);
     const nav = await page.$$eval('#cmp-mnav a, #cmp-mnav button', (x) => x.length).catch(() => 0);
-    check('G12 下部ナビは5項目（#713 で検索を足した）', nav === 5, String(nav));
+    check('G12 下部ナビは4項目（#719 でホーム／読む／記録／検索。#713 の5項目から「語」を外した）', nav === 4, String(nav));
     const sb = await page.$('#cmp-mnav [data-pnav="search"]');
     check('G12 検索の入口は下部ナビ（#713。上部バーの虫眼鏡は無い）', !!sb && await sb.isVisible() && !(await page.$('#cmp-bar [data-act="search"]')));
     await shot(page, 'mobile-ws');
@@ -412,7 +412,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await shot(page, 'mobile-search-recorded');
     await Promise.all([page.waitForNavigation(), (await c14.$('.fg-open')).click()]);
     await wsReady(page);
-    const bar = await page.$eval('#cmp-bar', (b) => { const r = b.getBoundingClientRect(); const vis = (sel) => { const e = b.querySelector(sel); if (!e) return ''; const q = e.getBoundingClientRect(); return q.width > 0 && q.right <= innerWidth + 1 ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }; return { w: r.width, sw: b.scrollWidth, search: vis('[data-search-back]'), back: vis('[data-act="link-back"]') }; });
+    const bar = await page.$eval('#cmp-bar', (b) => { const r = b.getBoundingClientRect(); const vis = (sel) => { const e = b.querySelector(sel); if (!e) return ''; const q = e.getBoundingClientRect(); return q.width > 0 && q.right <= innerWidth + 1 ? (e.querySelector('svg.fg-ico-back') ? '← ' : '') + e.innerText.replace(/\s+/g, ' ').trim() : ''; }; return { w: r.width, sw: b.scrollWidth, search: vis('[data-search-back]'), back: vis('[data-act="link-back"]') }; });   /* #719：スマホの「←」は共通のアイコン（svg.fg-ico-back）。文字の「←」と同じに数える */
     check('G12 比較表示の箇所バーに「← 検索…」と「← …戻る」が画面内に見える（はみ出さない）', /^← 検索/.test(bar.search) && /^←.*戻る$/.test(bar.back) && bar.sw <= bar.w + 1, JSON.stringify(bar));
     const ov2 = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check('G12 比較表示で横にはみ出さない', ov2 <= 1, String(ov2));

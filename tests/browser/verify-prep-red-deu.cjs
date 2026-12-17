@@ -314,7 +314,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (xs) => xs.map((x) => x.textContent.trim()).filter(Boolean));
     const got = await shown(page);
     check('F スマホ幅：タブ［ヘブライ語を読む｜1節ずつ比較して読む］と本文（6:1–9）が出る', t.length === 2 && t[0].on && got.length === 9 && sameText(page, got, expected(6, 1, 9)), `${got.length}節`);
-    check('F スマホ幅：下部ナビは5項目のまま（#713 で検索を足した）', nav.length === 5, nav.join(' / '));
+    check('F スマホ幅：下部ナビは4項目（#719：ホーム／読む／記録／検索）', nav.length === 4, nav.join(' / '));
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check('F スマホ幅：横にはみ出さない', over <= 0, `${over}px`);
     await shot(page, 'phone-deu-6');
@@ -326,13 +326,12 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const hebPanes = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join());
     const offs = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#cmp-mnav .pnav-i.is-off')].map((b) => [b.dataset.pnav, { title: b.title, cursor: getComputedStyle(b).cursor }])));
     const seen = [];
-    for (const id of ['word', 'collected', 'word']) {
+    for (const id of ['collected', 'collected', 'collected']) {   /* #719：下部ナビの「語」は外したので、押せないのは記録だけ */
       await page.click(`#cmp-mnav [data-pnav="${id}"]`, { force: true }); await page.waitForTimeout(150);
       seen.push(await page.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, t: (document.querySelector('#cmp-toast .cmp-toast-t') || {}).textContent })));
     }
-    const offTitle = (offs.word || {}).title;
     const tt = await page.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, t: (document.querySelector('#cmp-toast .cmp-toast-t') || {}).textContent, cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
-    check('F #718 ヘブライ語レーン：押せない語・記録を押すと理由が1行（何度押しても1行・面は変わらない）', hebPanes !== 'mine' && /ヘブライ語の語を押すと/.test(offTitle) && /まだ使えません/.test((offs.collected || {}).title) && seen[0].t === offs.word.title && seen[1].t === offs.collected.title && seen.every((x) => x.n === 1) && tt.cur === 'text' && tt.panes === hebPanes && offs.word.cursor === 'pointer', JSON.stringify({ hebPanes, offs, seen, tt }));
+    check('F #718 ヘブライ語レーン：押せない記録を押すと理由が1行（何度押しても1行・面は変わらない。#719 で「語」は下部ナビから外した）', hebPanes !== 'mine' && !offs.word && /まだ使えません/.test((offs.collected || {}).title) && seen.every((x) => x.t === offs.collected.title && x.n === 1) && tt.cur === 'text' && tt.panes === hebPanes && offs.collected.cursor === 'pointer', JSON.stringify({ hebPanes, offs, seen, tt }));
     check('F ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }
@@ -520,7 +519,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     const headOver = await page.$eval('.cmp-pane .cmp-pane-h', (h) => h.scrollWidth - h.clientWidth);
     check('H8 スマホ幅：比較の面にヘブライ語と2訳が節ごとに並ぶ（6:1–9）', got.length === 9 && hebMatches(got, 6) && got.every((g) => g.rows.length === 2), `${got.length}節`);
-    check('H8 スマホ幅：横にはみ出さない（見出しのタブとメニューも）。下部ナビは5項目のまま（#713）', over <= 0 && headOver <= 0 && nav.length === 5, `${over}px / 見出し ${headOver}px / ${nav.join(' / ')}`);
+    check('H8 スマホ幅：横にはみ出さない（見出しのタブとメニューも）。下部ナビは4項目（#719）', over <= 0 && headOver <= 0 && nav.length === 4, `${over}px / 見出し ${headOver}px / ${nav.join(' / ')}`);
     await shot(page, 'phone-deu-6-compare');
     const d = await detailOf(page, got[3].heb.chips[3].id);
     check('H8 スマホ幅：比較の面で語を押すと、詳細が画面内に出る', d.inView && d.rows.length === 2 && d.dl['語義'] === '未割り当て', JSON.stringify({ inView: d.inView }));
@@ -580,12 +579,15 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
   }
   {
     const { ctx, page } = await open('/prep/deu/6-1-9', 'owner', { store: STORE, viewport: PHONE });
-    await page.selectOption('.cmp-otread-sel', 'mine:' + KO);
+    /* #719：スマホの読むものはプルダウンでなく材料シート（[材料名 ▾] を押すと下から開く。選択肢はラジオ） */
+    await page.click('.cmp-pane .cmp-mat-b');
+    await page.click(`.cmp-pane input[name="cmp-otread"][value="mine:${KO}"]`);
     await settle(page);
+    check('I9 スマホ幅：材料シートで取り込んだ訳を選ぶと、その訳を読む（シートは閉じる）', (await page.$eval('.cmp-pane .cmp-mat-b', (b) => b.textContent.trim())) === KO && (await page.$$eval('.cmp-pane .cmp-sheet-p', (xs) => xs.every((x) => x.hidden))), await page.$eval('.cmp-pane .cmp-mat-b', (b) => b.textContent.trim()));
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     const headOver = await page.$eval('.cmp-pane .cmp-pane-h', (h) => h.scrollWidth - h.clientWidth);
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (xs) => xs.map((x) => x.textContent.trim()).filter(Boolean));
-    check('I9 スマホ幅：タブ2つ＋プルダウンで横にはみ出さず、下部ナビは5項目のまま（#713）', over <= 0 && headOver <= 0 && nav.length === 5 && (await tabs(page)).length === 2, `${over}px / ${headOver}px / ${nav.length}`);
+    check('I9 スマホ幅：[材料 ▾]＋読む／比較の切り替えで横にはみ出さず、下部ナビは4項目（#719）', over <= 0 && headOver <= 0 && nav.length === 4 && (await tabs(page)).length === 2, `${over}px / ${headOver}px / ${nav.length}`);
     await shot(page, 'phone-deu-6-read-tab');
     await ctx.close();
   }
