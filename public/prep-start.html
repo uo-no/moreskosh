@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- FishGate のはじめの3問（/prep/start、キュー #668）。LP の CTA「あなただけのワークスペースをつくろう」の行き先。
-     登録なしで3問に答える → 完成したワークスペースの要約を見せる → 保存して（登録）2週間無料ではじめる。
+     登録なしで3問に答える → 完成したワークスペースの最初の画面を見本で見せる（#723）→「登録して開く」→ ワークスペースの箇所へ直接。
      回答は端末内（localStorage の prep_start_answers_v1）だけに置き、登録前はどこにも送らない。回答時刻は持たない。
      ワークスペースの並び（compare_config_v1）へは app/prep/start-page.js が反映する。ログイン必須ではない。検索エンジンにも索引させない。 -->
 <meta name="robots" content="noindex, nofollow">
@@ -74,6 +74,28 @@ a.st-link { display: inline-block; }
 .st-login { margin: var(--space-md) 0; padding: var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-l); background: #fff; display: flex; flex-direction: column; gap: var(--space-sm); }
 .st-login[hidden], .st-ask[hidden] { display: none; }
 .st-login input[type=email] { font: inherit; font-size: var(--text-body-lg); min-height: 48px; box-sizing: border-box; padding: 0 var(--space-md); border: 1px solid var(--border-strong); border-radius: var(--radius-m, var(--radius-l)); }
+.st-eff { font-size: var(--text-caption); color: var(--text-main); line-height: 1.6; min-height: 3.2em; margin: 0 0 var(--space-sm); padding-left: var(--space-sm); border-left: 2px solid var(--border-strong); }
+.st-eff:empty { display: none; }   /* 効果の1行（#723）は2行ぶんの高さを先に確保する（選択で文が替わっても「進む」が跳ねない。#700 の確認文と同じ考え方） */
+.st-center { text-align: center; }
+.st-ways-h { font-size: var(--text-caption); color: var(--text-sub); margin: 0 0 var(--space-xs); }
+.st-chip.is-way { background: var(--bg-inset); border-style: dashed; font-size: var(--text-caption); }
+/* #723：完成画面の見本（最初の画面の形を小さく。ヨハネ 1:1 の実データ） */
+.st-sample { border: 1px solid var(--border-strong); border-radius: var(--radius-l); background: #fff; padding: var(--space-md); margin: 0 0 var(--space-md); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.st-sample-h { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--text-caption); color: var(--text-sub); margin: 0 0 var(--space-sm); }
+.st-sample-h span:first-child { font-weight: var(--weight-semibold); color: var(--text-main); }
+.st-sample-m { border: 1px solid var(--border-strong); border-radius: var(--radius-pill); padding: 0 var(--space-sm); }
+.st-mats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.st-mat { border-top: 1px solid var(--border); padding-top: var(--space-sm); }
+.st-mat:first-child { border-top: 0; padding-top: 0; }
+.st-mat-t { display: block; font-size: var(--text-caption); color: var(--text-sub); margin: 0 0 2px; }
+.st-mat-x, .st-read-x { font-size: var(--text-body); line-height: 1.8; margin: 0; }
+.st-read-x sup { color: var(--text-sub); margin-right: 2px; }
+.st-gk { font-family: var(--font-greek, inherit); }
+.st-sel { background: var(--accent-mid); border-radius: 3px; box-shadow: 0 0 0 2px var(--accent-mid); }
+.st-ph { color: var(--text-hint); font-size: var(--text-caption); border: 1px dashed var(--border-strong); border-radius: var(--radius-m, 6px); display: block; padding: var(--space-xs) var(--space-sm); }
+.st-wc { margin-top: var(--space-sm); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-l); background: var(--bg-panel); display: flex; gap: var(--space-sm); align-items: baseline; flex-wrap: wrap; font-size: var(--text-body); }
+.st-wc-gk { font-family: var(--font-greek, inherit); color: var(--text-sub); }
+.st-wc-n { font-size: var(--text-caption); color: var(--text-sub); }
 .st-foot { margin-top: var(--space-xl); font-size: var(--text-caption); color: var(--text-sub); }
 .st-foot a { color: var(--text-sub); }
 [hidden] { display: none !important; }
@@ -96,6 +118,7 @@ a.st-link { display: inline-block; }
             <li><label class="st-opt"><input type="checkbox" name="lang" value="en"> 英語</label></li>
             <li><label class="st-opt"><input type="checkbox" name="lang" value="grc"> ギリシャ語</label></li>
         </ul>
+        <p class="st-eff" id="st-q1-eff"></p>
         <p class="st-msg" id="st-q1-msg" role="status" aria-live="polite"></p>
     </section>
 
@@ -105,6 +128,7 @@ a.st-link { display: inline-block; }
             <li><label class="st-opt"><input type="radio" name="imp" value="yes"> 取り込む</label></li>
             <li><label class="st-opt"><input type="radio" name="imp" value="later"> あとで</label></li>
         </ul>
+        <p class="st-eff" id="st-q2-eff"></p>
         <p class="st-confirm" id="st-q2-confirm" role="status" aria-live="polite"></p>
         <p class="st-msg" id="st-q2-msg" role="status" aria-live="polite"></p>
     </section>
@@ -113,10 +137,11 @@ a.st-link { display: inline-block; }
         <h1 id="st-q3-h">聖書研究で、横に何を置きますか？</h1>
         <p class="st-lead">一番近いものを選んでください。最初に開く画面が変わります。あとからいつでも切り替えられます。</p>
         <ul class="st-opts">
-            <li><label class="st-opt"><input type="radio" name="side" value="tool"> <span class="st-opt-body"><span>すでにお使いの聖書研究のソフトの横に</span><span class="st-opt-note">1節ずつの比較と、語の意味から開きます</span></span></label></li>
-            <li><label class="st-opt"><input type="radio" name="side" value="paper"> <span class="st-opt-body"><span>紙の聖書や注解書の横に</span><span class="st-opt-note">本文と、語の意味・使われ方から開きます</span></span></label></li>
-            <li><label class="st-opt"><input type="radio" name="side" value="see"> <span class="st-opt-body"><span>まず、何ができるか見てみたい</span><span class="st-opt-note">基本の形で開きます。本文と語の意味から、ほかの画面も切り替えられます</span></span></label></li>
+            <li><label class="st-opt"><input type="radio" name="side" value="tool"> すでにお使いの聖書研究のソフトの横に</label></li>
+            <li><label class="st-opt"><input type="radio" name="side" value="paper"> 紙の聖書や注解書の横に</label></li>
+            <li><label class="st-opt"><input type="radio" name="side" value="see"> まず、何ができるか見てみたい</label></li>
         </ul>
+        <p class="st-eff" id="st-q3-eff" aria-live="polite"></p>
         <p class="st-msg" id="st-q3-msg" role="status" aria-live="polite"></p>
         <div class="st-ask" id="st-overwrite" role="alertdialog" aria-labelledby="st-overwrite-t" hidden>
             <p id="st-overwrite-t">今のワークスペースの並びを、回答に合わせて変えますか</p>
@@ -134,7 +159,12 @@ a.st-link { display: inline-block; }
 
     <section class="st-done" id="st-done" hidden aria-labelledby="st-done-h">
         <h1 id="st-done-h">あなたのワークスペースができました</h1>
-        <ul class="st-chips" id="st-chips" aria-label="選んだ材料"></ul>
+        <div class="st-sample" id="st-sample" aria-label="最初の画面の見本（ヨハネ 1:1）" hidden></div>
+        <ul class="st-chips" id="st-chips" aria-label="最初の画面に置いたもの"></ul>
+        <div id="st-ways" hidden>
+            <p class="st-ways-h">使える調べ方</p>
+            <ul class="st-chips" id="st-ways-l" aria-label="使える調べ方"></ul>
+        </div>
         <p class="st-note">材料や、最初に開く画面は、ワークスペースの中でいつでも変えられます。</p>
         <p class="st-note" id="st-import-note" hidden>訳の取り込みは、ワークスペースの中でできます。</p>
 
@@ -142,10 +172,11 @@ a.st-link { display: inline-block; }
 
         <div id="st-out" hidden>
             <div class="st-act">
-                <button type="button" class="st-btn wide" id="st-save">保存して、2週間無料ではじめる</button>
+                <button type="button" class="st-btn wide" id="st-save" aria-describedby="st-save-sub">登録して開く</button>
+                <p class="st-note st-center" id="st-save-sub">カードは要りません。学生の方は、登録のあと申告だけで無料です</p>
             </div>
             <div class="st-login" id="st-login" hidden>
-                <p class="st-note">カードは要りません。パスワードも要りません。Google、またはメールで届くリンクで登録できます。</p>
+                <p class="st-note">パスワードは要りません。Google、またはメールで届くリンクで登録できます。</p>
                 <button type="button" class="st-btn wide" id="st-google">Google で登録</button>
                 <form id="st-email-form" autocomplete="on">
                     <input type="email" id="st-email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="メールアドレス" required style="width:100%">
@@ -153,7 +184,6 @@ a.st-link { display: inline-block; }
                 </form>
             </div>
             <p class="st-msg" id="st-login-msg" role="status" aria-live="polite"></p>
-            <p class="st-note"><a class="st-link" id="st-student" href="/account/student">学生の方は、登録のあと申告だけで無料です</a></p>
         </div>
 
         <div id="st-in" hidden>
@@ -167,7 +197,7 @@ a.st-link { display: inline-block; }
             <p class="st-note"><a class="st-link" href="/account/student">学生の方は、登録のあと申告だけで無料です</a></p>
         </div>
 
-        <p class="st-foot"><button type="button" class="st-link" id="st-redo">答えなおす</button></p>
+        <p class="st-foot"><button type="button" class="st-btn sub" id="st-redo">答えを変える</button></p>
     </section>
 
     <p class="st-foot"><a href="/privacy">プライバシーポリシー</a>・<a href="/terms">利用規約</a></p>

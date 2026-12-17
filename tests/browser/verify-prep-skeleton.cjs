@@ -9,6 +9,7 @@
  *   K1. 下部ナビは4項目（ホーム／読む／記録／検索）。現在地（読む）は aria-current・塗りのアイコン・カプセルの背景。
  *       画面下に浮くピル（左右と下に余白、半透明＋ぼかし、角丸）。文字が切れず、横にあふれない。記録の件数は残る
  *   K2. 上部バーは1段（高さ 48px 以下）：左＝箇所名「ヨハネ 1:1–5 ▾」、右＝書き出す（文字ボタン）・円形のアバター（頭文字）。
+ *       #723：上部バーは外した。箇所名はナビの上のピル、書き出す・アバターはナビの行の丸い「…」のメニューの中（期待値を直した）。
  *       FishGate のロゴ・「ホーム」は無い。アバターを押すとメニュー（表示・アカウント）が開く。
  *       プロフィール画像があれば画像、読めなければ頭文字
  *   K3. 箇所シート：書・章・開始節・終了節・前後の範囲がシートの中で使える（書・章・節を選んでもシートは開いたまま、前後で閉じる）。Esc で閉じる
@@ -132,16 +133,18 @@ const navShape = (page, sel) => page.evaluate((s) => {
     onBg: on ? getComputedStyle(on).backgroundColor : '', overflow: [...n.querySelectorAll('.pnav-l')].some((e) => e.scrollWidth > e.clientWidth + 1) || document.documentElement.scrollWidth > document.documentElement.clientWidth,
   };
 }, sel);
+/* #723：スマホの上部バーは外した（高さ 0）。箇所名はナビの上のピル、書き出す・アカウント（円形のアバター）はナビの行の丸い「…」の中 */
 const barInfo = (page) => page.evaluate(() => {
   const bar = document.getElementById('cmp-bar');
   const vis = (el) => !!el && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
-  const av = bar.querySelector('.cmp-avatar');
+  const av = document.querySelector('#cmp-macct .cmp-avatar');
+  const avs = av ? getComputedStyle(av) : null;
   return {
-    h: Math.round(bar.getBoundingClientRect().height), place: (bar.querySelector('.cmp-place-t') || {}).textContent || '',
-    brand: !!bar.querySelector('.cmp-brand'), exp: vis(bar.querySelector('[data-act="export"]')) ? bar.querySelector('[data-act="export"]').textContent.trim() : '',
-    expPrimary: !!bar.querySelector('[data-act="export"].cmp-btn-primary'),
-    av: av ? { w: Math.round(av.getBoundingClientRect().width), h: Math.round(av.getBoundingClientRect().height), radius: getComputedStyle(av).borderTopLeftRadius, text: av.textContent.trim(), img: (av.querySelector('img') || {}).src || '', imgOk: !!av.querySelector('img') && av.querySelector('img').naturalWidth > 0 } : null,
-    rows: new Set([...bar.children].filter((c) => vis(c) && !c.matches('.cmp-settings, .cmp-sheet')).map((c) => Math.round(c.getBoundingClientRect().top))).size,
+    h: Math.round(bar.getBoundingClientRect().height), place: (document.querySelector('.cmp-pane .cmp-pill-h .cmp-place-t') || {}).textContent || '',
+    brand: !!bar.querySelector('.cmp-brand'), exp: (document.querySelector('#cmp-settings [data-act="m-export"] b') || {}).textContent || '',
+    more: vis(document.querySelector('#cmp-dockl [data-act="settings"]')),
+    av: av ? { w: Math.round(parseFloat(avs.width)), h: Math.round(parseFloat(avs.height)), radius: avs.borderTopLeftRadius, text: av.textContent.trim(), img: (av.querySelector('img') || {}).src || '', imgOk: !!av.querySelector('img') && av.querySelector('img').naturalWidth > 0 } : null,
+    ctrls: [...bar.querySelectorAll('button, a, select')].filter(vis).length,
     bookVisible: vis(document.getElementById('cmp-book')),
   };
 });
@@ -171,18 +174,20 @@ const bodyBox = (page) => page.evaluate(() => {
     check('K1 選択中はカプセルの背景（非選択は背景なし）', shape.onBg && shape.onBg !== 'rgba(0, 0, 0, 0)', shape.onBg);
     check('K1 4項目の文字が切れず、横にあふれない', !shape.overflow);
     const bi = await barInfo(page);
-    check('K2 上部バーは1段（48px 以下）', bi.h <= 48 && bi.rows === 1, JSON.stringify(bi));
-    check('K2 左は箇所名「ヨハネ 1:1–5」（書・章・節の select はバーに出ていない）', bi.place === 'ヨハネ 1:1–5' && !bi.bookVisible, bi.place);
+    check('K2 上部バーは無い（#723：高さ 0・操作なし。本文は画面の上端から）', bi.h === 0 && bi.ctrls === 0, JSON.stringify(bi));
+    check('K2 箇所名「ヨハネ 1:1–5」はナビの上のピル（#723。書・章・節の select は出ていない）', bi.place === 'ヨハネ 1:1–5' && !bi.bookVisible, bi.place);
     check('K2 FishGate のロゴ・「ホーム」は無い', !bi.brand);
-    check('K2 右は書き出す（文字ボタン。黒いピルではない）と円形のアバター（頭文字）', bi.exp === '書き出す' && !bi.expPrimary && bi.av && bi.av.w === bi.av.h && bi.av.radius === '50%' && bi.av.text === 'R', JSON.stringify(bi.av));
-    await page.click('#cmp-bar [data-act="settings"]');
+    check('K2 書き出すと円形のアバター（頭文字）は、ナビの行の丸い「…」のメニューの中（#723）', bi.more && bi.exp === '書き出す' && bi.av && bi.av.w === bi.av.h && bi.av.radius === '50%' && bi.av.text === 'R', JSON.stringify(bi));
+    await page.click('#cmp-dockl [data-act="settings"]');
     await page.waitForTimeout(200);
-    const menu = await page.evaluate(() => { const m = document.getElementById('cmp-settings'); return { open: !m.hidden, acct: !!m.querySelector('[data-account-badge]'), view: !!m.querySelector('#cmp-view') }; });
-    check('K2 アバターを押すとメニュー（表示・アカウント）が開く', menu.open && menu.acct && menu.view, JSON.stringify(menu));
+    await page.click('#cmp-settings [data-act="m-acct"]');
+    await page.waitForTimeout(200);
+    const menu = await page.evaluate(() => { const m = document.getElementById('cmp-settings'); return { open: !m.hidden, acct: !!m.querySelector('#cmp-macct:not([hidden]) [data-account-badge]'), av: !!m.querySelector('#cmp-macct:not([hidden]) .cmp-avatar') }; });
+    check('K2 「…」を押すとメニューが開き、アカウントの中にアバターとアカウントのメニュー（#723）', menu.open && menu.acct && menu.av, JSON.stringify(menu));
     await shot(page, 'm-2-menu');
     await page.keyboard.press('Escape');
-    const icons = await page.evaluate(() => [...document.querySelectorAll('#cmp-bar svg, #cmp-mnav svg, .cmp-pane-h svg')].filter((s) => s.getBoundingClientRect().width > 0).map((s) => s.getAttribute('class') || ''));
-    check('K11 上部バー・下部ナビ・面の見出しのアイコンはすべて同じセット（svg.fg-ico）', icons.length >= 6 && icons.every((c) => /\bfg-ico\b/.test(c)), icons.join(' / '));
+    const icons = await page.evaluate(() => [...document.querySelectorAll('#cmp-dockl svg, #cmp-mnav svg, .cmp-pane-h svg')].filter((s) => s.getBoundingClientRect().width > 0).map((s) => s.getAttribute('class') || ''));
+    check('K11 ナビの行（#723：「…」）・下部ナビ・面の見出しのアイコンはすべて同じセット（svg.fg-ico）', icons.length >= 6 && icons.every((c) => /\bfg-ico\b/.test(c)), icons.join(' / '));
     await shot(page, 'm-0-read');
     allErrors.push(...page.errors, ...page.csp);
     await ctx.close();
@@ -197,15 +202,18 @@ const bodyBox = (page) => page.evaluate(() => {
     check(`K10 下部ナビより上に見える本文の高さも広がった（変更前 ${BEFORE_BODY}px）`, b.visible > BEFORE_BODY, `見える高さ ${b.visible}px（+${b.visible - BEFORE_BODY}）、本体の上端 ${b.top}px`);
     console.log(`INFO  K10 実測（390×844、ヨハネ 1:1–51）：本体 ${b.h}px／下部ナビより上 ${b.visible}px／本体の上端 ${b.top}px`);
     const end = await page.evaluate(async () => {
-      const body = document.querySelector('.cmp-pane .cmp-body');
+      /* #723：比較は1節ずつのページ送り（ページごとに縦スクロール）。ページのときは、今のページを測る */
+      const b0 = document.querySelector('.cmp-pane .cmp-body');
+      const body = b0.classList.contains('cmp-paged') ? [...b0.querySelectorAll('.cmp-page')].find((p) => { const r = p.getBoundingClientRect(); return r.left >= -1 && r.left < innerWidth / 2; }) : b0;
       body.scrollTop = body.scrollHeight;
       await new Promise((r) => setTimeout(r, 200));
       /* 末尾までスクロールしたとき、内容が届く下端＝本体の下端−下の余白。これが下部ナビの上端より上なら、最後の節はナビに隠れない */
       const bb = body.getBoundingClientRect();
       const contentEnd = Math.round(bb.bottom - parseFloat(getComputedStyle(body).paddingBottom));
-      return { contentEnd, bodyBottom: Math.round(bb.bottom), navTop: Math.round(document.getElementById('cmp-mnav').getBoundingClientRect().top) };
+      const pill = document.querySelector('.cmp-pane-h.cmp-pill-h');
+      return { contentEnd, bodyBottom: Math.round(bb.bottom), navTop: Math.round(pill ? pill.getBoundingClientRect().top : document.getElementById('cmp-mnav').getBoundingClientRect().top) };
     });
-    check('K10 本文の末尾までスクロールすると、最後の節は下部ナビの上に見える（ナビに隠れない）', end.contentEnd <= end.navTop, JSON.stringify(end));
+    check('K10 本文の末尾までスクロールすると、最後の節は下部ナビ（#723：とその上のピル）の上に見える（隠れない）', end.contentEnd <= end.navTop, JSON.stringify(end));
     allErrors.push(...page.errors, ...page.csp);
     await ctx.close();
   }
@@ -229,7 +237,7 @@ const bodyBox = (page) => page.evaluate(() => {
     const { ctx, page } = await newPage(browser, MOB);
     await page.goto(base + '/prep/jhn/1-1-5');
     await wsReady(page);
-    await page.click('#cmp-bar [data-act="place"]');
+    await page.click('.cmp-pane [data-act="place"]');
     await page.waitForTimeout(200);
     const sh = await page.evaluate(() => {
       const s = document.getElementById('cmp-place');
@@ -254,18 +262,18 @@ const bodyBox = (page) => page.evaluate(() => {
     await wsReady(page);
     st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden }));
     check('K3 「次の範囲」で移り、シートは閉じる', st.path !== '/prep/rom/3-21-26' && /^\/prep\/rom\//.test(st.path) && !st.open, JSON.stringify(st));
-    await page.click('#cmp-bar [data-act="place"]');
+    await page.click('.cmp-pane [data-act="place"]');
     await page.waitForTimeout(150);
     await page.click('#cmp-place [data-act="prev"]');
     await wsReady(page);
     st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden }));
     check('K3 「前の範囲」でも移り、シートは閉じる', st.path !== '/prep/rom/3-26-31' && /^\/prep\/rom\/3-/.test(st.path) && !st.open, JSON.stringify(st));
-    await page.click('#cmp-bar [data-act="place"]');
+    await page.click('.cmp-pane [data-act="place"]');
     await page.waitForTimeout(150);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(150);
     check('K3 Esc でシートを閉じる', await page.evaluate(() => document.getElementById('cmp-place').hidden));
-    await page.click('#cmp-bar [data-act="place"]');
+    await page.click('.cmp-pane [data-act="place"]');
     await page.waitForTimeout(150);
     await page.mouse.click(195, 60);   /* 背景（シートの上の暗い所） */
     await page.waitForTimeout(150);
@@ -310,7 +318,11 @@ const bodyBox = (page) => page.evaluate(() => {
     /* 比較 */
     await page.click('.cmp-seg [data-rtab="text"]');
     await wsReady(page);
-    await page.click('.cmp-mat-b');
+    /* #723：比較は1節ずつのページ送り。ピルの材料ボタンは出さず、各ページの見出しの「比べるもの（n）▾」から材料シートを開く */
+    const matsOpen = () => page.evaluate(() => [...document.querySelectorAll('.cmp-pane [data-act="mats-open"]')].find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }).click());
+    const matsLabel = () => page.evaluate(() => { const b = [...document.querySelectorAll('.cmp-pane [data-act="mats-open"]')].find((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }); return b ? b.textContent.trim() : ''; });
+    check('K4 比較：ピルの材料ボタンは出さず、ページの見出しに「比べるもの」（#723）', await page.evaluate(() => getComputedStyle(document.querySelector('.cmp-pane-h .cmp-mat-b')).display === 'none') && /^比べるもの/.test(await matsLabel()));
+    await matsOpen();
     await page.waitForTimeout(200);
     const cs = await page.evaluate(() => {
       const m = document.querySelector('.cmp-pane-h .cmp-tmenu');
@@ -318,11 +330,12 @@ const bodyBox = (page) => page.evaluate(() => {
     });
     check('K4 「比較」の材料シート：比べるもの（ギリシャ語・語順・文の構造・各翻訳・取り込んだ訳）と「全ての訳文を選ぶ」', cs.open && ['greek', 'wo', 'da', ...trs, 'mine:新改訳2017'].every((k) => cs.boxes.includes(k)) && cs.all && cs.mgr, JSON.stringify(cs));
     await shot(page, 'm-4-mat-compare-sheet');
-    const before = await page.evaluate(() => document.querySelector('.cmp-mat-b').textContent.trim());
+    const before = await page.evaluate(() => window.__compare.orderedMats().length);
     await page.click('input[name="cmp-mat"][value="wo"]');
     await page.waitForTimeout(500);
-    mat = await page.evaluate(() => ({ name: document.querySelector('.cmp-mat-b').textContent.trim(), open: !document.querySelector('.cmp-pane-h .cmp-tmenu').hidden, mats: window.__compare.orderedMats() }));
-    check('K4 比べるものを選んでもシートは開いたまま、材料名が追随する', mat.open && mat.name !== before && /語順/.test(mat.name) && mat.mats.includes('wo'), JSON.stringify({ before, after: mat }));
+    mat = await page.evaluate(() => ({ open: !document.querySelector('.cmp-pane-h .cmp-tmenu').hidden, mats: window.__compare.orderedMats() }));
+    const lab = await matsLabel();
+    check('K4 比べるものを選んでもシートは開いたまま、ページの見出しの数が追随する（#723：材料名の代わりに「比べるもの（n）」）', mat.open && mat.mats.includes('wo') && lab === `比べるもの（${before + 1}）`, JSON.stringify({ before, after: mat, lab }));
     await page.click('.cmp-pane-h .cmp-sheet-h [data-act="sheet-close"]');
     await page.waitForTimeout(150);
     check('K4 シートの「×」で閉じる', await page.evaluate(() => document.querySelector('.cmp-pane-h .cmp-tmenu').hidden));
@@ -337,12 +350,10 @@ const bodyBox = (page) => page.evaluate(() => {
     await wsReady(page);
     if (await page.evaluate(() => window.__compare.visibleUnits()[0] !== 'text')) { await page.click('.cmp-seg [data-rtab="text"]'); await wsReady(page); }
     /* 4節を面の上端まで送ってから、4節の最初の語を押す（戻ったときの本文の位置の確認のため） */
-    const v4 = await page.evaluate(() => {
-      const body = document.querySelector('.cmp-pane .cmp-body');
-      const sec = body.querySelector('.cmp-verse[data-v="4"]');
-      body.scrollTop += sec.getBoundingClientRect().top - body.getBoundingClientRect().top;
-      return window.__compare.state.range.find((t) => Number(t.verse) === 4).verseId;
-    });
+    /* #723：スマホの比較は1節ずつのページ送り。4節のページへ送る（位置はピルの「4/51」） */
+    for (let i = 0; i < 3; i++) { await page.click('.cmp-pill-h [data-act="pg-next"]'); await page.waitForTimeout(250); }
+    await page.waitForTimeout(400);
+    const v4 = await page.evaluate(() => window.__compare.state.range.find((t) => Number(t.verse) === 4).verseId);
     await page.waitForTimeout(200);
     await tapWord(page, v4);
     await wcReady(page);
@@ -357,7 +368,7 @@ const bodyBox = (page) => page.evaluate(() => {
     check('K5 操作3つ（語義を見る／Greeknで検索／記録する）。アイコンは同じセット', order.labels === '語義を見る|Greeknで検索|記録する' && order.icons, order.labels);
     check('K5 語のカードは浮く下部ナビの上（重ならない）', order.cardBottom <= order.navTop, `card ${order.cardBottom} / nav ${order.navTop}`);
     await shot(page, 'm-5-read-card');
-    const pre = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], top: Math.round(document.querySelector('.cmp-pane .cmp-body').scrollTop), sel: window.__compare.state.selVid }));
+    const pre = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], pg: (document.querySelector('.cmp-pill-h .cmp-pg-n') || {}).textContent || '', sel: window.__compare.state.selVid }));
     await page.click('#cmp-wcard [data-wc="sense"]');
     await wsReady(page);
     await page.waitForTimeout(400);
@@ -378,9 +389,9 @@ const bodyBox = (page) => page.evaluate(() => {
     await wsReady(page);
     await wcReady(page);
     await page.waitForTimeout(400);
-    const post = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], wd: document.getElementById('cmp-root').classList.contains('is-wd'), top: Math.round(document.querySelector('.cmp-pane .cmp-body').scrollTop), sel: window.__compare.state.selVid, card: !document.getElementById('cmp-wcard').hidden, bar: document.getElementById('cmp-bar').offsetParent !== null }));
+    const post = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], wd: document.getElementById('cmp-root').classList.contains('is-wd'), pg: (document.querySelector('.cmp-pill-h .cmp-pg-n') || {}).textContent || '', sel: window.__compare.state.selVid, card: !document.getElementById('cmp-wcard').hidden, bar: !!document.getElementById('cmp-bar') }));
     check('K6 「← 本文」で元のタブ・語の選択に戻り、語のカードが出る', post.unit === pre.unit && !post.wd && post.sel === pre.sel && post.card && post.bar, JSON.stringify({ pre, post }));
-    check('K6 本文の位置も戻る（スクロール位置の差 40px 以内）', pre.top > 100 && Math.abs(post.top - pre.top) <= 40, `${pre.top} → ${post.top}`);
+    check('K6 本文の位置も戻る（#723：比較はページ送りなので、同じ節のページ＝4/51）', pre.pg === '4/51' && post.pg === pre.pg, `${pre.pg} → ${post.pg}`);
     /* K7：語を選んでいないとき */
     await page.click('#cmp-wcard [data-wc="close"]');
     await page.waitForTimeout(200);
@@ -433,7 +444,7 @@ const bodyBox = (page) => page.evaluate(() => {
     const nav = await navItems(page);
     check('K9 旧約でも下部ナビは4項目、押せないものは無い（#720：記録も押せる）', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索' && nav.every((x) => !x.off), JSON.stringify(nav));
     const bi = await barInfo(page);
-    check('K9 旧約でも上部バーは1段（申命 6:4–9）', bi.h <= 48 && bi.rows === 1 && bi.place === '申命 6:4–9', JSON.stringify(bi));
+    check('K9 旧約でも上部バーは無く（#723）、箇所名はナビの上のピル（申命 6:4–9）', bi.h === 0 && bi.ctrls === 0 && bi.place === '申命 6:4–9', JSON.stringify(bi));
     const head = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h'); return { mat: (h.querySelector('.cmp-mat-b') || {}).textContent || '', seg: [...h.querySelectorAll('.cmp-seg .cmp-rtab')].map((b) => b.textContent).join('|') }; });
     check('K9 旧約の材料も1行（ヘブライ語 ▾｜読む｜比較）', /ヘブライ語/.test(head.mat) && head.seg === '読む|比較', JSON.stringify(head));
     const note1 = await page.evaluate(() => !!document.querySelector('.red-note'));

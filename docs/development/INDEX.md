@@ -283,6 +283,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-mobile-wordcard.md](fishgate-mobile-wordcard.md)（FishGate スマホ：語タップの下部カード・下部ナビの「検索」・Greekn 導線の整理、#713。カードの中身と閉じ方・PC で上部バーの検索を残した理由・検索中の表示と Greekn の白さの実測・検索結果の主操作と凡例・期待値を直したテスト）
 - [fishgate-mobile-topbar.md](fishgate-mobile-topbar.md)（FishGate スマホ：上部バーの高さを詰める、#715。比べた案と落とした理由（1段化は書名の幅が足りない）・ホームの重複と書き出すの置き方の判断・本文の高さの実測）
 - [fishgate-mobile-skeleton.md](fishgate-mobile-skeleton.md)（FishGate スマホ UI/UX 段階1：骨格、#719。下部ナビ4項目の浮くピル・全画面の語の詳細・1段の上部バーと箇所シート・材料シート・初回だけの案内・カードの並び・アイコン一式と一覧・円形アバター・本文の広さの実測・期待値を直したテストと理由）
+- [fishgate-mobile-stage2.md](fishgate-mobile-stage2.md)（FishGate スマホ UI/UX 段階2、#723。上部バーを外しナビの上のピル［箇所｜材料｜読む／比較］・丸い「…」と戻る・比較の1節ずつのページ送り・はじめの3問のプリセット（対応表）と効果の1行・ヨハネ 1:1 の見本の完成画面・登録後にワークスペースへ直接・期待値を直したテストと理由）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）
 - [morph-gap-resolution-design.md](morph-gap-resolution-design.md)

@@ -81,7 +81,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   const settle = (page) => page.waitForFunction(() => !document.querySelector('.cmp-loading'), null, { timeout: 20000 }).then(() => page.waitForTimeout(200));
   /* #647：画面の並び・表示はアイコンのメニュー、訳文の出し方は「訳文」のメニューの中。閉じていれば開く */
   const openMenu = async (page) => { if (await page.$eval('#cmp-settings', (e) => e.hidden)) await page.click('#cmp-bar [data-act="settings"]'); };
-  const openTmenu = async (page) => { const q = '.cmp-pane[data-unit="text"] .cmp-tmenu'; if (await page.$eval(q, (e) => e.hidden)) await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b'); };
+  const openTmenu = async (page) => { const q = '.cmp-pane[data-unit="text"] .cmp-tmenu'; if (!(await page.$eval(q, (e) => e.hidden))) return; if (await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (b) => b.hidden || !b.getClientRects().length)) await page.evaluate(() => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll('.cmp-pane[data-unit="text"] [data-act="mats-open"]')]).click()); else await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b'); };   /* #723：スマホの比較はページの見出しの「比べるもの」から */
   /* #615：PC の面はジャンルで組み立てない。本文ジャンルの単位は面の読み方（segmented）で、辞書・分布・集めたものは右のインスペクタの
      タブ［語｜分布｜集めたもの］（分布はチップ）で選ぶ（idx は本文ジャンルの面の番号。インスペクタの単位では無視）。
      モバイルの辞書・分布・集めたものの面も、見出しは同じタブとチップ */
@@ -167,7 +167,10 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   /* 本文の面のメニューを開く（idx を省くと、単位が本文の面） */
   async function openTMenu(page, idx) {
     const P = idx == null ? '.cmp-pane[data-unit="text"]' : `.cmp-pane[data-idx="${idx}"]`;
-    if (await page.$eval(`${P} .cmp-tmenu`, (m) => m.hidden)) await page.click(`${P} .cmp-tmenu-b`);
+    if (!(await page.$eval(`${P} .cmp-tmenu`, (m) => m.hidden))) return;
+    /* #723：スマホの比較（1節ずつのページ送り）ではピルの材料ボタンを出さず、各ページの見出しの「比べるもの ▾」から開く */
+    if (await page.$eval(`${P} .cmp-tmenu-b`, (b) => b.hidden || !b.getClientRects().length)) await page.evaluate((Q) => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll(`${Q} [data-act="mats-open"]`)]).click(), P);
+    else await page.click(`${P} .cmp-tmenu-b`);
   }
   /* 本文の材料のチェック（本文の面のメニューの下段） */
   async function setMat(page, value, on = true) {
@@ -487,8 +490,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('5 （#646→#719）語の詳細（語義を見る）・記録・読むの面へ1面ずつ移り（分割しない）、選択トークンを保持。下部ナビの現在地の印が移る（語の詳細では下部ナビを出さない）', lanes['語'].u === 'dict' && lanes['語'].open && lanes['語'].wd && lanes['記録'].u === 'collected' && lanes['読む'].u === 'text' && lanes['読む'].hl === 1 && Object.values(lanes).every((x) => x.panes === 1 && x.sel === 'n45001001005') && lanes['記録'].on === '記録' && lanes['読む'].on === '読む', JSON.stringify(lanes));
     check('5 （#646）語の詳細の見出しは［語義｜分布］のタブ（集めたものは下部ナビにあるので重ねない）。集めたものの面にタブは無い', lanes['語'].tabs === 'dict,dist' && !lanes['記録'].tabs, JSON.stringify(lanes));
     /* 保存済みの構成に分割（m.split）が残っていても1面で開く */
-    const geo = await page.evaluate(() => { const n = document.querySelector('#cmp-mnav').getBoundingClientRect(); const bs = [...document.querySelectorAll('.cmp-pane .cmp-body')]; return { navTop: Math.round(n.top), navH: Math.round(n.height), paneBottom: Math.round(Math.max(...bs.map((b) => b.getBoundingClientRect().bottom - parseFloat(getComputedStyle(b).paddingBottom)))), vh: window.innerHeight, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
-    check('5 （#646→#719）下部ナビは画面の下に浮くピルで、面の内容の下端（本体の下端−下の余白）はナビの上端より上（最後まで送ればナビに隠れない）。横にはみ出さない', geo.paneBottom <= geo.navTop && geo.navTop + geo.navH <= geo.vh && geo.navH >= 56 && geo.sw <= geo.cw, JSON.stringify(geo));
+    const geo = await page.evaluate(() => { const n = document.querySelector('#cmp-mnav').getBoundingClientRect(); const bs = [...document.querySelectorAll('.cmp-pane .cmp-body')].map((b) => (b.classList.contains('cmp-paged') ? [...b.querySelectorAll('.cmp-page')].find((x) => { const r = x.getBoundingClientRect(); return r.left >= -1 && r.left < innerWidth / 2; }) : b)); const pl = document.querySelector('.cmp-pane-h.cmp-pill-h'); const top = pl && pl.getClientRects().length ? Math.min(n.top, pl.getBoundingClientRect().top) : n.top; return { coverTop: Math.round(top), navTop: Math.round(n.top), navH: Math.round(n.height), paneBottom: Math.round(Math.max(...bs.map((b) => b.getBoundingClientRect().bottom - parseFloat(getComputedStyle(b).paddingBottom)))), vh: window.innerHeight, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
+    check('5 （#646→#719→#723）下部ナビは画面の下に浮くピルで、面の内容の下端（本体の下端−下の余白。#723：比較はページの下端）はナビ（とその上の箇所ピル）の上端より上（最後まで送れば隠れない）。横にはみ出さない', geo.paneBottom <= geo.coverTop && geo.navTop + geo.navH <= geo.vh && geo.navH >= 56 && geo.sw <= geo.cw, JSON.stringify(geo));
     check('5 エラーなし', !page.errors.length, page.errors.join(' | '));
     await ctx.close();
     const sv = await open(SP, '/prep/rom/1-1-7', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'text', split: true, lower: 'dict', tr: 'JA1955' } }) } });
@@ -914,7 +917,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       return {
         cols: !!b.querySelector('.cmp-cols'), secs: b.querySelectorAll('.cmp-verse').length,
         v3: [...b.querySelectorAll('.cmp-verse[data-v="3"] .cmp-mine-t')].map((el) => el.textContent),
-        hsc: b.scrollWidth <= b.clientWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth,
+        /* #723：スマホの比較は横にページを送る（面の本体は横スクロールを持つ）。各ページの中は横にはみ出さない */
+        hsc: (b.classList.contains('cmp-paged') ? [...b.querySelectorAll('.cmp-page')].every((x) => x.scrollWidth <= x.clientWidth + 1) : b.scrollWidth <= b.clientWidth + 1) && document.documentElement.scrollWidth <= window.innerWidth,
         sel: [...b.querySelectorAll('.cmp-mine-t.cmp-vsel')].map((el) => el.dataset.v),
       };
     }, TX);
