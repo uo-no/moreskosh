@@ -940,6 +940,8 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
 html:not(.s-booted) #state-empty { display: none; }
 .s-boot-ind { position: fixed; left: 0; right: 0; top: 42%; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; pointer-events: none; }
 html.s-booted .s-boot-ind, html.s-boot-failed .s-boot-ind { display: none; }
+/* 本体が自分の読み込み表示（#state-loading）を出したら、起動完了の印を待たずに重ねない */
+html:has(#state-loading[style*="flex"]) .s-boot-ind { display: none; }
 .s-boot-fail { display: none; }
 html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; gap: 14px; text-align: center; padding: 0 var(--space-lg); }
 .s-boot-fail-t { margin: 0; color: var(--text-main); }
