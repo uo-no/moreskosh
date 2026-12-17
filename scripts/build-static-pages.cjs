@@ -24,8 +24,10 @@ const ROOT = path.resolve(__dirname, '..');
 const PUB = path.join(ROOT, 'public');
 const WORDS = path.join(ROOT, 'words'); // 語ページの公開ルート（public の外）
 const ORIGIN = 'https://moreskosh.com';
-const LANGS = ['ja', 'en', 'es']; // 章ページ・既存語ページの hreflang 集合（#441 で sv の語ページを追加したが、他言語の生成物は変えない）
-const WORD_LANGS = ['ja', 'en', 'es', 'sv']; // 語ページの言語（sv は #441。章ページは sv 無し）
+/* es（スペイン語）は #722 で全面非公開（眠らせて残す）：生成も sitemap・hreflang への掲載もしない。既存の words/es・public/es の生成物は消さない。
+   復活するときは下の2行へ 'es' を戻して再生成する（T.es・CREDITS.es・MORPH.es ほかは残してある）。 */
+const LANGS = ['ja', 'en']; // 章ページ・既存語ページの hreflang 集合（#441 で sv の語ページを追加したが、他言語の生成物は変えない）
+const WORD_LANGS = ['ja', 'en', 'sv']; // 語ページの言語（sv は #441。章ページは sv 無し）
 const CHECK = process.argv.includes('--check');
 
 require(path.join(PUB, 'assets/js/translit.js'));
@@ -352,6 +354,8 @@ function glossOf(lang, rep, lemma) {
   if (lang === 'en') { const g = glossEn[n]; if (g && g.length) return g.join('; '); const d = lemmaDict[lemma]; return d && d.english ? d.english : ''; }
   const g = glossEs[n]; return g && g.length ? g.join('; ') : '';
 }
+/* #722：英語の語ページ冒頭に置く未確認の明示（凍結。出典・ポリシーの AI 節の英語文と同一） */
+const EN_UNVERIFIED = 'The Japanese dictionary text has been checked by the author. The English text is a machine translation and has not yet been checked by a native speaker. Corrections are welcome.';
 const EXAMPLES_PER_SENSE = 3;
 function pickExamples(all) {
   const short = all.filter((x) => (greekOf.get(`${x.book} ${x.ch}:${x.v}`) || '').length <= 200);
@@ -438,6 +442,7 @@ function buildWord(lang, rep) {
   };
   const parts = [];
   parts.push(`<h1><span class="sp-greek" lang="grc">${esc(lemma)}</span> <span class="sp-tr">${esc(tr)}</span> <span class="sp-id">${esc(rep)}</span></h1>`);
+  if (lang === 'en') parts.push(`<p class="sp-note sp-unverified">${esc(EN_UNVERIFIED)}</p>`); // #722：英語の未確認の明示（文面は凍結）。h1 の直後＝ページ冒頭
   const ety = lang === 'ja' ? etymology[rep] : null; // 見出しの直後・語義の前。語源のない語・他言語には出さない
   if (ety && ety.text) parts.push(`<p class="sp-note sp-etym">語源 ${esc(ety.text)}</p>`);
   const src = sourceText(lang, data);
@@ -575,7 +580,8 @@ files.set(path.join(PUB, 'sitemap-pages.xml'), sm.join('\n') + '\n');
    404.html が無いと Pages は SPA 扱いになり、無い語でも 200 を返すので置く。 */
 const commonHeaders = /^\/\*\r?\n(?:[ \t]+.*\r?\n)+/m.exec(fs.readFileSync(path.join(PUB, '_headers'), 'utf8'));
 if (!commonHeaders) { console.error('STOP: public/_headers に /* の節が無い'); process.exit(2); }
-files.set(path.join(WORDS, '_headers'), commonHeaders[0]);
+/* #722：語ページ側のプロジェクトに眠らせてある words/es は、中継先の直接 URL からも検索に載せない（本体の /es/word/* は Worker が 410 で閉じる） */
+files.set(path.join(WORDS, '_headers'), commonHeaders[0].replace(/\s*$/, '\n') + '\n/es/*\n  X-Robots-Tag: noindex\n');
 files.set(path.join(WORDS, '404.html'), '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex">\n<title>404 | Bible Green</title>\n</head>\n<body>\n<p>404 — Not found. <a href="/">Bible Green</a></p>\n</body>\n</html>\n');
 
 /* ───────── 書き出し ───────── */

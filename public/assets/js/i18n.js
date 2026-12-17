@@ -20,7 +20,10 @@
 (function () {
     'use strict';
     var STORAGE_KEY = 'app_lang';
-    var SUPPORTED = ['ja', 'en', 'es', 'sv'];
+    /* 'es'（スペイン語）は #722 で全面非公開（眠らせて残す）。復活するときは 'es' をここへ戻し、
+       下のプレフィックスの正規表現と index.html・search-tool.html の言語メニューの es ボタン、
+       public/_worker.js の 410 を戻す。辞書（assets/i18n/es.json）とデータは消していない。 */
+    var SUPPORTED = ['ja', 'en', 'sv'];
 
     /* 内容言語（#115）：UI 言語とは別に「内容データ（グロス・辞書本文・IGSD 定義・形態ラベル等）を
        どの言語で出すか」を表す。ja／en／es／sv はいずれも恒等（SV も #235・#236 で全面対応済み。
@@ -42,7 +45,7 @@
     var pathLang = null;
     var pathPrefix = '';   /* 取り除いた元のプレフィックス（例 '/en'）。検索画面が URL 再構築時に保持する（#74） */
     try {
-        var pm = window.location.pathname.match(/^\/(ja|en|es|sv)(?=\/|$)/);
+        var pm = window.location.pathname.match(/^\/(ja|en|sv)(?=\/|$)/);
         if (pm) {
             pathLang = pm[1];
             pathPrefix = pm[0];

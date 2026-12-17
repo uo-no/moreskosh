@@ -4,7 +4,7 @@
  *
  * 1. 語ページの中継：/{ja,en,es,sv}/word/* は第2の Pages プロジェクト（公開ルートはリポジトリの words/）から返す。
  *    URL は変えない。env.WORDS_ORIGIN で中継先を差し替えられる。
- * 2. 言語別 OGP の書き換え（/en, /es, /sv）。
+ * 2. 言語別 OGP の書き換え（/en, /sv。/es は #722 で 410 に閉じた）。
  * 3. /prep の有料化（キュー #594）：/api/billing/*（申し込み・お支払いの管理・Stripe からの通知）。
  *    /pdf の有料化の基盤（キュー #634）：/api/billing/pdf-checkout（ページ分のパックの都度払い）と、同じ webhook でのクレジットの記録。
  * 4. 異常の記録と通知（キュー #672）：課金まわりで落ちたところを Supabase の ops_events に記録し、本番では Resend で運営者へメールする。
@@ -14,6 +14,20 @@
  */
 const WORDS_ORIGIN = 'https://moreskosh-words.pages.dev';
 const WORD_PATH = /^\/(ja|en|es|sv)\/word\//;
+/*
+ * スペイン語（/es, /es/*）の全面非公開（キュー #722）：既存 URL は日本語ページへ寄せず 410（Gone）で閉じる。
+ * データ（words/es・public/es・assets/i18n/es.json ほか）とコードは消さず眠らせてある。復活するときは
+ * この GONE_PATH を外し、i18n.js の SUPPORTED・言語メニューの es ボタン・sitemap・hreflang を戻す。
+ * 他言語の OGP・語ページ中継は変えない（ogp() の es 分岐は到達しないが、復活用に残す）。
+ */
+const GONE_PATH = /^\/es(\/|$)/;
+function gone() {
+    return new Response('410 Gone', {
+        status: 410,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Robots-Tag': 'noindex' },
+    });
+}
+
 /* 中継先へ渡すのは内容の選択と再検証に要るヘッダーだけ（Cookie などは渡さない） */
 const PASS_HEADERS = ['accept', 'accept-language', 'if-none-match', 'if-modified-since'];
 
@@ -559,6 +573,7 @@ export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         if (url.pathname.startsWith('/api/billing/')) return billing(request, env, url, ctx);
+        if (GONE_PATH.test(url.pathname)) return gone();
         if (WORD_PATH.test(url.pathname)) return relayWord(request, env, url);
         return ogp(request, env);
     },
