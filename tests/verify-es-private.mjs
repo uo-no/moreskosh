@@ -49,6 +49,27 @@ ok((await run('/esther')).status !== 410, 'B /esther は 410 にしない');
 ok((await run('/en/book/ROM/1/')).status === 200, 'B /en/book/ROM/1/ は静的ページのまま');
 ok((await run('/en')).status !== 410, 'B /en は 410 にしない');
 
+/* ---- B2：Preview の語ページは同じブランチ名の語ページ側のプレビューを先に見る（#722 の修正）。本番は従来どおり ---- */
+const runAt = (host, p) => worker.fetch(new Request('https://' + host + p), env, {});
+{
+  const seen = []; const prev = globalThis.fetch;
+  globalThis.fetch = async (u) => { seen.push(String(u)); return new Response(String(u).includes('claude-x.moreskosh-words') ? 'branch' : 'prod', { status: String(u).includes('claude-x.moreskosh-words') && globalThis.__nf ? 404 : 200 }); };
+  let r = await runAt('claude-x.moreskosh.pages.dev', '/en/word/G3056/');
+  ok(await r.text() === 'branch' && seen[0] === 'https://claude-x.moreskosh-words.pages.dev/en/word/G3056/', 'B2 Preview はブランチの語ページ側を先に見る');
+  seen.length = 0; globalThis.__nf = true;
+  r = await runAt('claude-x.moreskosh.pages.dev', '/en/word/G3056/');
+  ok(await r.text() === 'prod' && seen.length === 2 && seen[1] === 'https://moreskosh-words.pages.dev/en/word/G3056/', 'B2 ブランチ側が 200 でなければ本番の語ページ側へ落とす');
+  globalThis.__nf = false; seen.length = 0;
+  await runAt('moreskosh.com', '/en/word/G3056/');
+  await runAt('moreskosh.pages.dev', '/en/word/G3056/');
+  await runAt('abcdef12.moreskosh.pages.dev', '/en/word/G3056/');
+  ok(seen.length === 3 && seen.every((u) => u.startsWith('https://moreskosh-words.pages.dev/')), 'B2 本番・ハッシュ付き URL は本番の語ページ側のみ');
+  globalThis.fetch = async (u) => { seen.push(String(u)); if (String(u).includes('claude-x.')) throw new Error('down'); return new Response('prod'); };
+  r = await runAt('claude-x.moreskosh.pages.dev', '/en/word/G3056/');
+  ok(await r.text() === 'prod', 'B2 ブランチ側が落ちていても本番へ落ちる');
+  globalThis.fetch = prev;
+}
+
 /* ---- C：sitemap ---- */
 for (const f of ['public/sitemap-core.xml', 'public/sitemap-pages.xml']) {
   const s = rd(f);

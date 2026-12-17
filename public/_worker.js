@@ -31,20 +31,42 @@ function gone() {
 /* 中継先へ渡すのは内容の選択と再検証に要るヘッダーだけ（Cookie などは渡さない） */
 const PASS_HEADERS = ['accept', 'accept-language', 'if-none-match', 'if-modified-since'];
 
+/*
+ * Preview（<ブランチ>.moreskosh.pages.dev）の語ページ：同じブランチ名の語ページ側のプレビュー
+ * （<ブランチ>.moreskosh-words.pages.dev）を先に見る。無い・落ちているときは従来どおり本番の語ページ側へ落とす。
+ * これが無いと、ブランチで語ページの生成物（words/）を変えても、プレビューには本番の古い語ページが出る（キュー #722）。
+ * env.WORDS_ORIGIN があればそれが最優先（従来どおり）。本番（moreskosh.com 等）・ハッシュ付き URL は対象外。
+ */
+function previewWordsOrigin(url) {
+    const m = /^([a-z0-9-]+)\.moreskosh\.pages\.dev$/.exec(url.hostname);
+    if (!m || /^[0-9a-f]{8}$/.test(m[1])) return null;
+    return 'https://' + m[1] + '.moreskosh-words.pages.dev';
+}
+
 async function relayWord(request, env, url) {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
         return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
     }
-    const origin = env.WORDS_ORIGIN || WORDS_ORIGIN;
     const headers = new Headers();
     for (const h of PASS_HEADERS) { const v = request.headers.get(h); if (v) headers.set(h, v); }
-    try {
+    const fetchFrom = async (origin) => {
         const res = await fetch(origin + url.pathname + url.search, { method: request.method, headers, redirect: 'manual' });
         const out = new Response(res.body, res);
         /* 末尾スラッシュ補完などの転送先が中継先の絶対 URL なら、本体の URL に直す */
         const loc = out.headers.get('Location');
         if (loc && loc.startsWith(origin + '/')) out.headers.set('Location', loc.slice(origin.length));
         return out;
+    };
+    const prod = env.WORDS_ORIGIN || WORDS_ORIGIN;
+    const preview = env.WORDS_ORIGIN ? null : previewWordsOrigin(url);
+    if (preview) {
+        try {
+            const out = await fetchFrom(preview);
+            if (out.status === 200 || out.status === 304) return out;
+        } catch (_) { /* 本番の語ページ側へ */ }
+    }
+    try {
+        return await fetchFrom(prod);
     } catch (_) {
         return new Response('Bad Gateway', { status: 502 });
     }
