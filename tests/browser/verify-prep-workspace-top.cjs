@@ -15,6 +15,8 @@
  *   V8. 1面表示では本文の行長に上限（約 44 字分）。2面では変えない
  *   V9. スマホ：上段に FishGate・書き出す・アカウント、下段に箇所指定。どれも画面内で、横にはみ出さない。集めたものは下部ナビ（件数）。
  *       書き出すのパネルも画面内
+ *   V10（#715）. スマホ：上部バーは2段のまま高さ 65px 以下（変更前 73px）。上段の書き出す・メニューは 28px 以上、下段の箇所指定は 30px のまま。
+ *       ホームの入口（上部の FishGate と下部ナビの「ホーム」）が見えている
  *
  * 実行：node tests/browser/verify-prep-workspace-top.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -227,6 +229,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
       const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), b: Math.round(b.bottom), vis: !!(e.offsetWidth || e.offsetHeight) }; };
       return {
         w: innerWidth, sw: document.documentElement.scrollWidth,
+        barH: document.getElementById('cmp-bar').getBoundingClientRect().height, homeNav: r('#cmp-mnav [data-pnav="home"]'),
         brand: r('#cmp-bar .cmp-brand'), ex: r('#cmp-bar [data-act="export"]'), menu: r('#cmp-bar [data-act="settings"]'), place: r('#cmp-bar .cmp-bar-place'), next: r('#cmp-bar [data-act="next"]'), book: r('#cmp-book'),
         badge: (document.querySelector('#cmp-mnav [data-pnav="collected"] .pnav-n') || {}).textContent || '',
         hint: (document.querySelector('#cmp-hint .cmp-hint-t') || {}).textContent || '', hintX: r('#cmp-hint .cmp-hint-x'), hintT: r('#cmp-hint .cmp-hint-t'),
@@ -235,6 +238,9 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     const inside = (x) => x && x.vis && x.l >= 0 && x.r <= m.w;
     check('V9 スマホ：上段に FishGate・書き出す・アカウント（同じ段・画面内）', inside(m.brand) && inside(m.ex) && inside(m.menu) && Math.abs(m.brand.t - m.ex.t) < 12 && m.ex.r <= m.menu.l, JSON.stringify({ brand: m.brand, ex: m.ex, menu: m.menu }));
     check('V9 スマホ：下段に箇所指定（次へのボタンまで画面内）', inside(m.place) && inside(m.next) && m.place.t >= m.ex.b - 4, JSON.stringify({ place: m.place, next: m.next }));
+    check('V10 スマホ：上部バーの高さ 65px 以下（2段のまま）', m.barH <= 65 && m.place.t > m.ex.t, `${m.barH}px`);
+    check('V10 スマホ：書き出す・メニューは 28px 以上、箇所指定（次へ）は 30px', m.ex.b - m.ex.t >= 28 && m.menu.b - m.menu.t >= 28 && m.next.b - m.next.t >= 30, JSON.stringify({ ex: m.ex.b - m.ex.t, menu: m.menu.b - m.menu.t, next: m.next.b - m.next.t }));
+    check('V10 スマホ：ホームの入口（FishGate・下部ナビ「ホーム」）が見えている', inside(m.brand) && m.homeNav && m.homeNav.vis, JSON.stringify(m.homeNav));
     check('V9 スマホ：書名は「ローマ人への手紙」が切れない幅', m.book && m.book.r - m.book.l >= 120, JSON.stringify(m.book));
     check('V9 スマホ：集めたもの（件数）は下部ナビに残る（書き出すと両方に届く）', m.badge === '1', m.badge);
     check('V9 スマホ：横にはみ出さない', m.sw <= m.w, `${m.sw} / ${m.w}`);
