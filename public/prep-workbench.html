@@ -91,8 +91,10 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-nav:hover { border-color: var(--border-strong); }
 .cmp-add { margin-left: auto; font: inherit; font-size: var(--text-caption); color: var(--accent-dark); background: var(--bg); border: 1px solid var(--accent-mid); border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 26px; cursor: pointer; white-space: nowrap; }
 .cmp-add:hover { background: var(--accent-light); }
-.cmp-toast { position: fixed; left: 50%; bottom: var(--space-lg); transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: var(--space-md); background: var(--text-main); color: var(--bg); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); font-size: var(--text-caption); }
-.cmp-toast-b { font: inherit; color: var(--bg); background: transparent; border: 1px solid currentColor; border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 28px; cursor: pointer; font-weight: var(--weight-semibold); }
+.cmp-toast { position: fixed; left: 50%; bottom: var(--space-lg); transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: var(--space-md); background: var(--text-main); color: var(--bg); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); font-size: var(--text-caption); width: max-content; max-width: calc(100vw - 2 * var(--space-md)); box-sizing: border-box; }
+/* #712：left:50% の fixed は収縮幅が画面の約半分に制限され、flex でボタンが潰れて縦折れした。幅は内容分（上限は画面幅−余白）にし、ボタンは縮めず折り返さない */
+.cmp-toast-t { min-width: 0; overflow-wrap: anywhere; }
+.cmp-toast-b { flex: none; white-space: nowrap; font: inherit; color: var(--bg); background: transparent; border: 1px solid currentColor; border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 28px; cursor: pointer; font-weight: var(--weight-semibold); }
 .cmp-settings { position: absolute; right: var(--space-sm); top: 100%; z-index: 20; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); width: min(360px, calc(100vw - 2 * var(--space-md))); max-height: 70vh; overflow: auto; font-size: var(--text-caption); }
 .cmp-settings fieldset, .cmp-tmenu fieldset { border: none; margin: 0 0 var(--space-sm); padding: 0; }
 .cmp-settings legend, .cmp-tmenu legend { font-weight: var(--weight-semibold); margin-bottom: var(--space-xs); padding: 0; }
