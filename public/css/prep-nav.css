@@ -10,7 +10,7 @@
 .pnav-i:hover { color: var(--text-main); }
 .pnav-i:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -4px; }
 .pnav-i.on { color: var(--fg-strong, var(--text-main)); font-weight: var(--weight-semibold); box-shadow: inset 0 2px 0 var(--fg-strong, var(--text-main)); }
-.pnav-i.is-off { color: var(--text-hint); cursor: default; }
+.pnav-i.is-off { color: var(--text-hint); cursor: pointer; }   /* #718：押すと理由の知らせが出る。iOS は cursor: pointer が無い要素への委譲クリックを発火しない */
 .pnav-ico { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .pnav-i.on .pnav-ico { stroke-width: 2; }
 .pnav-l { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

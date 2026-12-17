@@ -4387,12 +4387,16 @@
     const nav = $('#cmp-mnav');
     if (!window.PrepNav) { nav.innerHTML = ''; return; }
     const off = '旧約の箇所では、自分の訳文だけを出します';
+    /* #718：ヘブライ語のレーンが出ているときは、状態に合う理由にする（語の詳細は本文でヘブライ語の語を押すと出る。記録はまだ使えない） */
+    const hebOn = S.ot && S.heb && !S.heb.error && S.heb.data;
+    const offWord = hebOn ? '語の詳細は、本文でヘブライ語の語を押すと出ます' : off;
+    const offColl = hebOn ? '旧約の記録は、まだ使えません' : off;
     nav.hidden = false;
     nav.innerHTML = window.PrepNav.html({
       current: S.ot ? 'text' : mobileNavOf(visibleUnits()[0]),
       href: { home: '/prep/dashboard' },
       badge: S.ot ? {} : { collected: collInRange().length },
-      disabled: S.ot ? { word: off, collected: off } : {},
+      disabled: S.ot ? { word: offWord, collected: offColl } : {},
     });
   }
   /* 下部ナビの項目を開く。すでにその項目の面なら何もしない（語の面の［語｜分布］は面の見出しで選ぶ） */
