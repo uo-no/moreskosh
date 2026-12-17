@@ -373,6 +373,7 @@
                              #695：Greekn の検索から開いたときは、元の箇所で選んでいた語（sel：「節.語の位置」）も持つ */
     searchBack: null,     /* #695：Greekn の検索結果から開いたときの、検索結果の URL（/ja/search/…）。箇所バーの「← 検索結果に戻る」に使う */
     searchHit: '',        /* #695：検索結果から開いたときのヒットの語（「節.語の位置」）。再読み込みでも同じ語を選ぶため URL に残す */
+    xrefOpen: '',         /* #714：スマホ幅の「相互参照」の節を開いている節（「書.章:節」）。既定は畳んだ形 */
     xrefMore: '',         /* #685：相互参照を全部出している節（「書.章:節」）。既定は CompareLinks.XREF_DEFAULT 件まで */
     na28Closed: false,    /* #666：本文の下の「本文の違い」の注釈を閉じた（この画面を開いている間だけ。既定は開く） */
     anchors: null,        /* #664：レイアウトを組み直す前に控えた本文の位置（{ gen, map: { 単位 → 位置 } }）。描き終えた面から当てて消す */
@@ -2722,12 +2723,17 @@
   }
   /* 相互参照の中身（選択中の節）。読めないときは null（静寂） */
   async function xrefInnerHtml(gen) {
+    const r = await xrefInner(gen);
+    return r && r.h;
+  }
+  /* 中身の HTML（h）と、選択中の節の相互参照の件数（n）。読めないときは null */
+  async function xrefInner(gen) {
     const v = S.selVerse;
     const [xd, pd] = await Promise.all([linkData('xr', S.ref.book), linkData('par', S.ref.book)]);
     if (gen !== S.gen || !xd || v == null) return null;
     const list = CL.markDupes(CL.xrefsForVerse(xd, S.ref.ch, v), pd ? CL.parallelsForRange(pd, S.ref) : []);
     const where = `${S.ref.ch}:${v}`;
-    if (!list.length) return `<p class="cmp-na28-none">${esc(where)} には相互参照がありません</p><p class="cmp-note">本文の別の節の番号や語を押すと、その節の相互参照に切り替わります。</p><p class="cmp-link-src">${esc(CL.XREF_NOTICE)}</p>`;
+    if (!list.length) return { n: 0, h: `<p class="cmp-na28-none">${esc(where)} には相互参照がありません</p><p class="cmp-note">本文の別の節の番号や語を押すと、その節の相互参照に切り替わります。</p><p class="cmp-link-src">${esc(CL.XREF_NOTICE)}</p>` };
     const key = `${S.ref.book}.${where}`;
     const all = S.xrefMore === key;
     const shown = all ? list : list.slice(0, CL.XREF_DEFAULT);
@@ -2744,7 +2750,7 @@
     if (!all && list.length > shown.length) h += `<p class="cmp-link-more-p"><button type="button" class="cmp-btn cmp-link-more" data-link="more" data-key="${esc(key)}">もっと見る（残り${list.length - shown.length}件）</button></p>`;
     h += '<p class="cmp-note">節番号や語を押すと、その節の相互参照に切り替わります。</p>';
     h += `<p class="cmp-link-src">${esc(CL.XREF_NOTICE)}</p>`;
-    return h;
+    return { n: list.length, h };
   }
   /* 右の面の「相互参照」の列 */
   async function renderXref(body, gen) {
@@ -2755,14 +2761,30 @@
     body.innerHTML = `<div class="cmp-xr">${h}</div>`;
     await fillLinkTexts(body, gen);
   }
-  /* 本文の面の中の「相互参照」の節（スマホ幅・旧約の箇所） */
+  /* 本文の面の中の「相互参照」の節（スマホ幅・旧約の箇所）
+     #714：スマホ幅では見出し＋件数の1行に畳んだ形を既定にする（本文の続きと混ざらないように）。見出しを押すと開き、もう一度押すと畳む。
+     開いた状態は今の節について（S.xrefOpen＝「書.章:節」）だけ覚え、節を替えると畳んだ形から始める（「もっと見る」で中身を作り直しても開いたまま）。
+     相互参照が0件の節と、PC幅（旧約の箇所）は従来どおり見出し＋中身をそのまま出す。 */
+  const xrefKey = () => `${S.ref.book}.${S.ref.ch}:${S.selVerse}`;
+  function fillXrefSection(box, r) {
+    box.dataset.v = String(S.selVerse);
+    if (isMobile() && r.n > 0) {
+      const key = xrefKey();
+      if (S.xrefOpen !== key) S.xrefOpen = '';   /* 別の節へ移ったら、前の節を開いていた記録は捨てる（戻ってきても畳んだ形から） */
+      box.innerHTML = `<details class="cmp-na28-d cmp-xr-d"${S.xrefOpen === key ? ' open' : ''}><summary class="cmp-na28-s cmp-xr-h">相互参照（${r.n}件）</summary><div class="cmp-xr">${r.h}</div></details>`;
+      box.querySelector('details').addEventListener('toggle', (e) => {
+        if (e.target.open) S.xrefOpen = key; else if (S.xrefOpen === key) S.xrefOpen = '';
+      });
+    } else {
+      box.innerHTML = `<h3 class="cmp-na28-s cmp-xr-h">相互参照</h3><div class="cmp-xr">${r.h}</div>`;
+    }
+  }
   async function appendXrefSection(body, gen) {
-    const h = await xrefInnerHtml(gen);
-    if (gen !== S.gen || h == null || !body.isConnected) return;
+    const r = await xrefInner(gen);
+    if (gen !== S.gen || r == null || !body.isConnected) return;
     const box = document.createElement('section');
     box.className = 'cmp-face-note cmp-xr-sec';
-    box.dataset.v = String(S.selVerse);
-    box.innerHTML = `<h3 class="cmp-na28-s cmp-xr-h">相互参照</h3><div class="cmp-xr">${h}</div>`;
+    fillXrefSection(box, r);
     body.appendChild(box);
     await fillLinkTexts(box, gen);
   }
@@ -2774,12 +2796,10 @@
     }
     for (const sec of main.querySelectorAll('.cmp-xr-sec')) {
       if (sec.dataset.v === String(S.selVerse)) continue;
-      const h = await xrefInnerHtml(gen);
-      if (gen !== S.gen || h == null) return;
-      sec.dataset.v = String(S.selVerse);
-      const inner = sec.querySelector('.cmp-xr');
-      inner.innerHTML = h;
-      await fillLinkTexts(inner, gen);
+      const r = await xrefInner(gen);
+      if (gen !== S.gen || r == null) return;
+      fillXrefSection(sec, r);
+      await fillLinkTexts(sec, gen);
     }
   }
   async function linkAction(btn) {
