@@ -76,6 +76,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-dash, .cmp-unit-s { font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-hint { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border); background: var(--bg-inset); font-size: var(--text-caption); color: var(--text-main); }
 .cmp-hint[hidden], .cmp-bar[hidden], .cmp-mnav[hidden] { display: none; }
+.cmp-chips { display: none; }   /* #727：箇所チップの列はスマホ幅だけ（PC は出さない） */
 .cmp-hint-x { margin-left: auto; }
 .cmp-hint-t { flex: 1 1 12em; min-width: 0; line-height: 1.6; }   /* #660：順路の案内は1行。狭い幅で折り返しても「×」は同じ行の右端に残す */
 /* #660：ボタンは入口ページの言葉にそろえる。ふだんは罫だけの静かなピル、主操作（書き出す）だけ黒いピル＋白文字＋薄い影 */
@@ -692,6 +693,23 @@ a.cmp-btn { text-decoration: none; }
      材料のシートはピル（z-index 29）の中にあるため、そのままではナビ（30）がシートの下端に重なって隠していた */
   .cmp-root:has(#cmp-place:not([hidden]), #cmp-settings.cmp-msheet:not([hidden]), .cmp-pane .cmp-tmenu.cmp-sheet-p:not([hidden])) > :is(.cmp-mnav, .cmp-dockl) { visibility: hidden; }
 
+  /* ── #727：箇所チップの列（画面の上端）。残した箇所を［箇所名 ×］のチップで横に並べ、横スクロールで選ぶ（スクロールバーは出さない）。
+     今開いている箇所のチップは濃く（現在地）。右端にアカウントのアバター。チップが無いときは列ごと出さない（hidden）。
+     本文の面の上の段（画面の列の中）なので、本文はその下から始まる。語の詳細（全画面）では出さない ── */
+  .cmp-chips:not([hidden]) { flex: none; display: flex; align-items: center; gap: var(--space-xs); padding: calc(4px + env(safe-area-inset-top, 0px)) var(--space-sm) 4px; background: var(--bg); border-bottom: 1px solid var(--border-soft); }
+  .cmp-root:has(> .cmp-chips:not([hidden])) .cmp-main { padding-top: 0; }
+  .cmp-root.is-wd > .cmp-chips { display: none !important; }
+  .cmp-chips-l { flex: 1 1 auto; min-width: 0; display: flex; gap: var(--space-xs); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .cmp-chips-l::-webkit-scrollbar { display: none; }
+  .cmp-chip { flex: none; display: inline-flex; align-items: center; height: 40px; border-radius: var(--radius-pill); background: var(--bg-panel); color: var(--text-main); }
+  .cmp-chip-b { display: inline-flex; align-items: center; height: 40px; padding: 0 2px 0 var(--space-md); border: 0; border-radius: var(--radius-pill) 0 0 var(--radius-pill); background: transparent; color: inherit; font: inherit; font-size: var(--text-body); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .cmp-chip-x { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 40px; padding: 0 4px 0 0; border: 0; border-radius: 0 var(--radius-pill) var(--radius-pill) 0; background: transparent; color: var(--text-sub); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .cmp-chip.is-cur { background: var(--fg-strong); color: #fff; }
+  .cmp-chip.is-cur .cmp-chip-x { color: rgba(255, 255, 255, 0.78); }
+  .cmp-chip-b:focus-visible, .cmp-chip-x:focus-visible, .cmp-chips-av:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+  .cmp-chips-av { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .cmp-chips-av .cmp-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-strong); color: #fff; font-size: var(--text-caption); font-weight: var(--weight-semibold); }   /* 円の形は「…」のアカウントのアバター（.cmp-macct-who .cmp-avatar）と同じ */
+
   /* ── #723：箇所と読み方のピル（読む画面の面の見出し）。ナビの上に浮く。語のカード・ヘブライ語の語の詳細が出ている間は隠す（同じ位置に入る） ── */
   .cmp-root:not(.is-wd) .cmp-pane-h.cmp-pill-h { position: fixed; z-index: 29; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); height: var(--pill-h); box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; padding: 4px; border: 0; border-radius: var(--radius-pill); background: transparent; }
   /* 半透明＋ぼかし＋影は ::before に持つ。ピル自身に backdrop-filter を付けると、中の材料シート（position: fixed）の基準がピルになり、シートが画面の下端に届かないため */
@@ -949,6 +967,7 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 <body>
 <div class="cmp-root" id="cmp-root">
   <header class="cmp-bar" id="cmp-bar" aria-label="箇所"></header>
+  <div class="cmp-chips" id="cmp-chips" role="region" aria-label="残した箇所" hidden></div>
   <div class="cmp-hint cmp-span" id="cmp-span" role="group" aria-label="章ごとの表示" hidden></div>
   <div class="cmp-hint" id="cmp-hint" role="note" hidden></div>
   <main class="cmp-main" id="cmp-main"></main>

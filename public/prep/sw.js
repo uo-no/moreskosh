@@ -20,7 +20,7 @@
  */
 'use strict';
 
-const SHELL_VERSION = 14;   /* 6：#685 で compare-links.js を加えた。7：#686 で compare-copy.js を加えた。8：#692 で app-storage.js・highlight-sync.js を加えた。9：#693 で red-reader.js を加えた。10：#719 で prep-icons.js を加えた。11：#720 で compare-page.js（旧約の記録）を入れ替えるため。12：#723 で prep-workbench.html（下部の丸ボタンの列）と compare-page.js を対で入れ替えるため。13：#725 で prep-workbench.html（3列の箇所シート）・compare-page.js・prep-icons.js を対で入れ替えるため。14：#726 で prep-workbench.html（節の材料の置き場所）と compare-page.js を対で入れ替えるため */
+const SHELL_VERSION = 15;   /* 6：#685 で compare-links.js を加えた。7：#686 で compare-copy.js を加えた。8：#692 で app-storage.js・highlight-sync.js を加えた。9：#693 で red-reader.js を加えた。10：#719 で prep-icons.js を加えた。11：#720 で compare-page.js（旧約の記録）を入れ替えるため。12：#723 で prep-workbench.html（下部の丸ボタンの列）と compare-page.js を対で入れ替えるため。13：#725 で prep-workbench.html（3列の箇所シート）・compare-page.js・prep-icons.js を対で入れ替えるため。14：#726 で prep-workbench.html（節の材料の置き場所）と compare-page.js を対で入れ替えるため。15：#727 で prep-workbench.html（箇所チップの列）・compare-page.js・prep-icons.js を対で入れ替えるため */
 const DATA_VERSION = 1;
 const SHELL_PREFIX = 'prep-shell-v';
 const DATA_PREFIX = 'prep-data-v';

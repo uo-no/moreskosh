@@ -73,7 +73,7 @@ async function acctContext(browser, opt = {}) {
       const n = String(Date.now()); localStorage.setItem('acct_last_used_v1', n); localStorage.setItem('acct_last_touch_v1', n);
       for (const [k, v] of Object.entries(init || {})) localStorage.setItem(k, v);
     } catch (_) { /* noop */ }
-  }, { key: STORAGE_KEY, s: sessionJson(), init: Object.assign({ prep_hint_flow_done_v1: '1', prep_hint_mine_done_v1: '1' }, opt.init || {}) });
+  }, { key: STORAGE_KEY, s: sessionJson(), init: Object.assign({ prep_hint_flow_done_v1: '1', prep_hint_mine_done_v1: '1', prep_place_chips_v1: '[]' }, opt.init || {}) });   /* #727：箇所チップは出さない状態で測る（チップの列は verify-prep-place-chips） */
   return ctx;
 }
 async function guestContext(browser, viewport) {
@@ -149,8 +149,9 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       await page.waitForTimeout(300);
       const items = await texts(page, '#cmp-settings .cmp-mlist > .cmp-mi .cmp-mi-t b');
       /* #725：本文の文字の大きさを材料シートから「…」へ移した（取り込むの下の1行） */
-      const want = ['書き出す', '取り込む', '本文の文字の大きさ', 'アカウント', '使い方', 'FishGateについて'];
-      check('A4 「…」の中身（書き出す・取り込む・本文の文字の大きさ（#725）・アカウント・使い方・FishGateについて）', want.every((w, i) => (items[i] || '').includes(w)) && items.length === 6, JSON.stringify(items));
+      /* #727：先頭に「この箇所を残す」（箇所チップ） */
+      const want = ['この箇所を残す', '書き出す', '取り込む', '本文の文字の大きさ', 'アカウント', '使い方', 'FishGateについて'];
+      check('A4 「…」の中身（この箇所を残す（#727）・書き出す・取り込む・本文の文字の大きさ（#725）・アカウント・使い方・FishGateについて）', want.every((w, i) => (items[i] || '').includes(w)) && items.length === 7, JSON.stringify(items));
       await page.click('#cmp-settings [data-act="m-acct"]');
       await page.waitForTimeout(300);
       const acct = await page.evaluate(() => { const s = document.querySelector('#cmp-macct'); return { open: s && !s.hidden, student: !!s.querySelector('a[href="/account/student"]'), logout: !!s.querySelector('[data-act="m-logout"]'), status: (s.querySelector('[data-acct-status]') || {}).textContent || '' }; });

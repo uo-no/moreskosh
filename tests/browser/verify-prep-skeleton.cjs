@@ -198,9 +198,9 @@ const bodyBox = (page) => page.evaluate(() => {
     allErrors.push(...page.errors, ...page.csp);
     await ctx.close();
   }
-  /* K10：本文の表示領域（ヨハネ 1:1–51） */
+  /* K10：本文の表示領域（ヨハネ 1:1–51）。#727：箇所チップの列が無い状態で測る（列はチップがあるときだけ出る。列の高さは verify-prep-place-chips C1） */
   {
-    const { ctx, page } = await newPage(browser, MOB);
+    const { ctx, page } = await newPage(browser, MOB, { store: { prep_place_chips_v1: [] } });
     await page.goto(base + '/prep/jhn/1-1-51');
     await wsReady(page);
     const b = await bodyBox(page);
