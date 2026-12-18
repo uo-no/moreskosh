@@ -58,7 +58,7 @@ const SP = { width: 390, height: 844 };
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       const el = n.parentElement;
-      if (!el || el.closest('select, script, style') || !/ルカ/.test(n.textContent)) continue;
+      if (!el || el.closest('select, script, style, #cmp-chips') || !/ルカ/.test(n.textContent)) continue;   /* #727：箇所チップの列（残した箇所の一覧）は箇所名の重複に数えない */
       if (!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)) continue;
       out.push(el.className || el.tagName);
     }
@@ -176,7 +176,7 @@ const SP = { width: 390, height: 844 };
     await page.waitForTimeout(300);
     await shot(page, 'sp-menu');
     const m = await page.evaluate(() => { const p = document.querySelector('#cmp-settings'); return { home: p.querySelectorAll('.cmp-dash-link').length, preset: p.querySelectorAll('#cmp-preset').length, items: [...p.querySelectorAll('.cmp-mlist > .cmp-mi .cmp-mi-t b')].map((x) => x.textContent).join(), acct: /ログイン中/.test((p.querySelector('[data-account-badge]') || {}).textContent || ''), fs: p.querySelectorAll('.cmp-mlist > .cmp-mfs input[name="cmp-fs"]').length === 3, fsMat: document.querySelectorAll('.cmp-pane .cmp-tmenu input[name="cmp-fs"]').length }; });
-    check('M2 スマホ：メニューは「…」の5項目と本文の文字の大きさ（#723。#725：文字の大きさは材料シートから「…」へ移した。ホームは下部ナビにあるので重ねない・画面の並びは PC だけ）。アカウントの中にログイン状態', m.home === 0 && m.preset === 0 && m.items === '書き出す,取り込む,本文の文字の大きさ,アカウント,使い方,FishGateについて' && m.acct && m.fs && m.fsMat === 0, JSON.stringify(m));
+    check('M2 スマホ：メニューは「…」の5項目と本文の文字の大きさ（#723。#725：文字の大きさは材料シートから「…」へ移した。#727：先頭に箇所チップの項目。最初に開いた箇所はチップになるので「残した箇所から外す」。ホームは下部ナビにあるので重ねない・画面の並びは PC だけ）。アカウントの中にログイン状態', m.home === 0 && m.preset === 0 && m.items === '残した箇所から外す,書き出す,取り込む,本文の文字の大きさ,アカウント,使い方,FishGateについて' && m.acct && m.fs && m.fsMat === 0, JSON.stringify(m));
     const r = await page.evaluate(() => { const m = document.querySelector('#cmp-settings').getBoundingClientRect(); return { l: m.left, r: m.right, w: innerWidth }; });
     check('M2 スマホ：メニューが画面からはみ出さない', r.l >= 0 && r.r <= r.w, JSON.stringify(r));
     const rep = await placeRepeats(page);

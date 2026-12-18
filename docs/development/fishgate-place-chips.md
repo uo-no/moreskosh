@@ -52,11 +52,24 @@
 
 ### 4.1 期待値を直したテスト
 
-REGRESSION_TABLE
+理由はすべて #727 の意図した変更。
+
+| テスト | 変更 | 理由 |
+| --- | --- | --- |
+| verify-prep-menu M2（スマホ） | 「…」の項目の先頭に「残した箇所から外す」（最初に開いた箇所がチップになるため、今の箇所は残してある側） | 「…」に箇所チップの項目を足した |
+| verify-prep-menu M3（スマホ） | 書名の重複の数え方から `#cmp-chips` を除く | チップの列は残した箇所の一覧で、今の箇所名の重複ではない |
+| verify-prep-stage2 A4 | 「…」の中身に「この箇所を残す」（7項目） | 同上 |
+| verify-prep-stage2（全体）・verify-prep-skeleton K10 | 端末の残した箇所を空（`prep_place_chips_v1: []`）にして開く＝チップの列が無い状態で測る | 最初の1回のチップで上端に列（49px）が出るため。上部バーが無いこと（A1）・本文の高さ（K10）は列が無いときの形として測り、列のある形は verify-prep-place-chips C1 で測る |
 
 ### 4.2 回帰（変更前と比べた、2026-12-18）
 
-REGRESSION_RESULT
+`tests/browser/` の verify-prep-*・verify-compare-*・verify-reader-pill・verify-offline-reader（32 本＋新規1本）を、変更前（main 3abbaca）と変更後で走らせた。
+
+- 変更後の新しい失敗：なし（4.1 の期待値の更新の後）。
+- 期待値の更新の前に出ていた新しい失敗は、verify-prep-menu M2・M3、verify-prep-skeleton K10 の2件、verify-prep-stage2 A1・A4。どれもチップの列（最初の1回）と「…」の新しい項目によるもので、4.1 で直した。
+- **チップの列があるときは、本文の面がその分（49px）低くなる**。設計どおり（列はチップがあるときだけ。全部外せば従来の高さ）。
+- 変更前から落ちていて、変更後も同じ落ち方のもの：verify-compare-page、verify-offline-reader D（APP_VERSION の版上げ）、verify-prep-collected-entry、verify-prep-inspector、verify-prep-menu M8 の2件、verify-prep-place-url。
+- verify-compare-page #557 は変更前の通しで1件落ち、変更後は PASS（ときどき落ちるもの。本件の変更範囲と重ならない）。
 
 画面写真：`dev/fishgate-place-chips-727/screenshots/`（sp-first 最初に開いたところ、sp-kept 2つ目を残したところ、sp-collected 記録の面、sp-none 全部外したところ、sp-many 横に溢れるとき、sp-ot 旧約のチップ、sp-avatar アバターから開いたアカウント、pc PC）。
 
