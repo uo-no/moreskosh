@@ -60,10 +60,15 @@ BibleGreen の箇所シート（#209 の書｜章｜節の3列）と同じ形に
 | verify-prep-skeleton K4 | 材料の一覧の期待から Karl XII・RVR1909 を除き、出ないことの検査を追加 | 休眠の訳を外した |
 | verify-prep-menu M2（スマホ） | 「…」の項目に「本文の文字の大きさ」、材料シートに文字サイズが無いこと | 文字の大きさの移動 |
 | verify-prep-workspace-top V9 | 箇所シートの書名の幅（`#cmp-book`）→ 書の列の今の書が切れずに見えること | 箇所シートの作り替え |
+| verify-prep-stage2 A4 | 「…」の中身に「本文の文字の大きさ」（6項目） | 文字の大きさの移動 |
 
-### 5.2 回帰
+### 5.2 回帰（変更前と比べた、2026-12-18）
 
-`tests/browser/` の verify-prep-*・verify-compare-*・verify-reader-pill を、変更前（main）と変更後で走らせて比べた。結果は PR の本文に記載。
+`tests/browser/` の verify-prep-*・verify-compare-*・verify-reader-pill（29 本＋新規1本）を、変更前（main 8489c1b）と変更後で走らせた。あわせて verify-account（文字サイズの構成の同期。63/63 PASS）と verify-offline-reader。
+
+- 変更後の新しい失敗：なし（5.1 の期待値の更新の後）。
+- 変更前から落ちていて、変更後も同じ落ち方のもの：verify-compare-page の2件、verify-prep-menu M8 の2件、verify-prep-inspector の1件、verify-prep-place-url の4件、verify-prep-collected-entry（同じ所で時間切れ）、verify-offline-reader D（APP_VERSION の版上げ）。
+- verify-prep-highlights は変更前の通しで「前提：未登録の一覧に1行のログイン案内」が1件落ち、変更後は PASS（ときどき落ちるもの。本件の変更範囲と重ならない）。
 
 画面写真：`dev/fishgate-place-sheet-725/screenshots/`（sp-place-before 変更前のドロップダウン、sp-place-open 開いたところ、sp-place-range 範囲を選んだところ、sp-place-ot 旧約、sp-menu-font「…」の文字の大きさ、sp-mats 材料のシート（ナビが隠れる）、pc-bar PC の上部バー）。
 
