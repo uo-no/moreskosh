@@ -291,7 +291,7 @@ const bodyBox = (page) => page.evaluate(() => {
       const h = document.querySelector('.cmp-pane-h');
       return { mat: (h.querySelector('.cmp-mat-b') || {}).textContent || '', seg: [...h.querySelectorAll('.cmp-seg .cmp-rtab')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|'), h: Math.round(h.getBoundingClientRect().height), sel: !!h.querySelector('select') };
     });
-    check('K4 本文の直上は1行：［材料名 ▾］［読む｜比較］（select は出さない）', head.mat.length > 0 && /^読む\*?\|比較\*?$/.test(head.seg) && head.h <= 44 && !head.sel, JSON.stringify(head));
+    check('K4 本文の直上は1行：［材料名 ▾］［本文｜1節ずつ］（select は出さない。#724：「読む｜比較」→「本文｜1節ずつ」、ピル高 52px）', head.mat.length > 0 && /^本文\*?\|1節ずつ\*?$/.test(head.seg) && head.h <= 52 && !head.sel, JSON.stringify(head));
     /* 読む */
     if (!/読む\*/.test(head.seg)) { await page.click('.cmp-seg [data-rtab="read"]'); await wsReady(page); }
     await page.click('.cmp-mat-b');
@@ -318,10 +318,10 @@ const bodyBox = (page) => page.evaluate(() => {
     /* 比較 */
     await page.click('.cmp-seg [data-rtab="text"]');
     await wsReady(page);
-    /* #723：比較は1節ずつのページ送り。ピルの材料ボタンは出さず、各ページの見出しの「比べるもの（n）▾」から材料シートを開く */
-    const matsOpen = () => page.evaluate(() => [...document.querySelectorAll('.cmp-pane [data-act="mats-open"]')].find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }).click());
-    const matsLabel = () => page.evaluate(() => { const b = [...document.querySelectorAll('.cmp-pane [data-act="mats-open"]')].find((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }); return b ? b.textContent.trim() : ''; });
-    check('K4 比較：ピルの材料ボタンは出さず、ページの見出しに「比べるもの」（#723）', await page.evaluate(() => getComputedStyle(document.querySelector('.cmp-pane-h .cmp-mat-b')).display === 'none') && /^比べるもの/.test(await matsLabel()));
+    /* #723：比較は1節ずつのページ送り。#724：「比べるもの（n）」はピルの比較側（アイコン＋数。文字は読み上げ用）から材料シートを開く。各ページの見出しには出さない */
+    const matsOpen = () => page.click('.cmp-pane-h .cmp-mat-b');
+    const matsLabel = () => page.evaluate(() => { const b = document.querySelector('.cmp-pane-h .cmp-mat-b'); const t = b && b.querySelector('.cmp-mat-s .cmp-vh-only'); return t && getComputedStyle(b).display !== 'none' ? t.textContent.trim() : ''; });
+    check('K4 比較：ピルの比較側に「比べるもの（n）」、ページの見出しには出さない（#724）', /^比べるもの（\d+）$/.test(await matsLabel()) && await page.evaluate(() => document.querySelectorAll('.cmp-page-h [data-act="mats-open"], .cmp-page-mats').length === 0));
     await matsOpen();
     await page.waitForTimeout(200);
     const cs = await page.evaluate(() => {
@@ -335,7 +335,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.waitForTimeout(500);
     mat = await page.evaluate(() => ({ open: !document.querySelector('.cmp-pane-h .cmp-tmenu').hidden, mats: window.__compare.orderedMats() }));
     const lab = await matsLabel();
-    check('K4 比べるものを選んでもシートは開いたまま、ページの見出しの数が追随する（#723：材料名の代わりに「比べるもの（n）」）', mat.open && mat.mats.includes('wo') && lab === `比べるもの（${before + 1}）`, JSON.stringify({ before, after: mat, lab }));
+    check('K4 比べるものを選んでもシートは開いたまま、ページの見出しの数が追随する（#724：ピルの「比べるもの（n）」）', mat.open && mat.mats.includes('wo') && lab === `比べるもの（${before + 1}）`, JSON.stringify({ before, after: mat, lab }));
     await page.click('.cmp-pane-h .cmp-sheet-h [data-act="sheet-close"]');
     await page.waitForTimeout(150);
     check('K4 シートの「×」で閉じる', await page.evaluate(() => document.querySelector('.cmp-pane-h .cmp-tmenu').hidden));
@@ -446,7 +446,7 @@ const bodyBox = (page) => page.evaluate(() => {
     const bi = await barInfo(page);
     check('K9 旧約でも上部バーは無く（#723）、箇所名はナビの上のピル（申命 6:4–9）', bi.h === 0 && bi.ctrls === 0 && bi.place === '申命 6:4–9', JSON.stringify(bi));
     const head = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h'); return { mat: (h.querySelector('.cmp-mat-b') || {}).textContent || '', seg: [...h.querySelectorAll('.cmp-seg .cmp-rtab')].map((b) => b.textContent).join('|') }; });
-    check('K9 旧約の材料も1行（ヘブライ語 ▾｜読む｜比較）', /ヘブライ語/.test(head.mat) && head.seg === '読む|比較', JSON.stringify(head));
+    check('K9 旧約の材料も1行（ヘブライ語 ▾｜本文｜1節ずつ。#724）', /ヘブライ語/.test(head.mat) && head.seg === '本文|1節ずつ', JSON.stringify(head));
     const note1 = await page.evaluate(() => !!document.querySelector('.red-note'));
     check('K9 ヘブライ語の注記（節番号の決まり）は初回は出る', note1);
     await shot(page, 'm-9-ot-heb');

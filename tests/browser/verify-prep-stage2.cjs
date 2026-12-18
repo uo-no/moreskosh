@@ -5,7 +5,7 @@
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
  *  A. 下部ピル配置（スマホ幅 390×844）
  *   A1. 上部バーが無い：本文の面は画面の上端から始まる（.cmp-bar の高さ 0）
- *   A2. 読む：ナビの上にピル［箇所▾｜材料▾｜読む／比較］。ピルは半透明＋ぼかし。ナビの下には何もない
+ *   A2. 読む：ナビの上にピル［箇所▾｜材料▾｜本文／1節ずつ］（#724：「読む／比較」→「本文／1節ずつ」）。ピルは半透明＋ぼかし。ナビの下には何もない
  *   A3. ナビの行：左に丸い「…」、右にナビのピル（ホーム／読む／記録／検索）。戻る先が無いとき戻るボタンは出ない。
  *       戻る先があるとき（検索から開いた）だけ「…」の左に戻るボタンが出る。「…」は戻るに変わらない
  *   A4. 「…」の中身：書き出す・取り込む・アカウント（状態・学生の申告・ログアウト）・使い方・FishGateについて（規約・プライバシー）
@@ -128,7 +128,10 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const pill = await rectOf(page, '.cmp-pane-h.cmp-pill-h');
       const nav = await rectOf(page, '#cmp-mnav');
       const pillParts = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h.cmp-pill-h'); return { place: !!h.querySelector('.cmp-place-b'), mat: !!(h.querySelector('.cmp-mat-b') && !h.querySelector('.cmp-mat-b').hidden), seg: [...h.querySelectorAll('.cmp-rtab')].map((x) => x.textContent.trim()) }; });
-      check('A2 読む：ナビの上にピル［箇所｜材料｜読む／比較］', pill && nav && pill.bottom <= nav.top + 1 && pillParts.place && pillParts.mat && pillParts.seg.join('/') === '読む/比較', JSON.stringify({ pill, nav, pillParts }));
+      check('A2 読む：ナビの上にピル［箇所｜材料｜本文／1節ずつ］', pill && nav && pill.bottom <= nav.top + 1 && pillParts.place && pillParts.mat && pillParts.seg.join('/') === '本文/1節ずつ', JSON.stringify({ pill, nav, pillParts }));
+      /* #724：ピル高 52px・中身のタップ領域 44px・文字 14.4px（44/36/12 から拡大。BibleGreen 下部ピルと同寸） */
+      const dims = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h.cmp-pill-h'); const r = (e) => e.getBoundingClientRect(); const parts = [h.querySelector('.cmp-place-b'), h.querySelector('.cmp-mat-b'), ...h.querySelectorAll('.cmp-rtab')].filter((e) => e && e.getClientRects().length); return { h: Math.round(r(h).height), minTap: Math.min(...[h.querySelector('.cmp-place-b'), h.querySelector('.cmp-mat-b'), h.querySelector('.cmp-rtabs')].filter((e) => e && e.getClientRects().length).map((e) => Math.round(r(e).height))), fs: [...new Set(parts.map((e) => getComputedStyle(e).fontSize))] }; });
+      check('A2 ピル寸法（高さ52・タップ領域44以上・文字14.4px）', dims.h === 52 && dims.minTap >= 44 && dims.fs.length === 1 && dims.fs[0] === '14.4px', JSON.stringify(dims));
       const look = await page.evaluate(() => { const el = document.querySelector('.cmp-pane-h.cmp-pill-h'); const b = getComputedStyle(el, '::before'); const cs = { backgroundColor: b.backgroundColor, backdropFilter: b.backdropFilter, webkitBackdropFilter: b.webkitBackdropFilter, position: getComputedStyle(el).position }; const m = /rgba?\(([^)]+)\)/.exec(cs.backgroundColor); const a = m ? (m[1].split(',')[3] === undefined ? 1 : Number(m[1].split(',')[3])) : 1; return { blur: cs.backdropFilter || cs.webkitBackdropFilter || '', a, pos: cs.position }; });
       check('A2 ピルは半透明＋ぼかし（固定。見た目は ::before に持つ）', /blur/.test(look.blur) && look.a < 1 && look.pos === 'fixed', JSON.stringify(look));
       const below = await page.evaluate(() => { const n = document.querySelector('#cmp-mnav').getBoundingClientRect(); const els = [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.height > 0 && r.width > 0 && cs.visibility !== 'hidden' && r.top >= n.bottom - 0.5 && r.top < innerHeight && (cs.position === 'fixed' || cs.position === 'sticky'); }); return els.map((e) => e.className || e.tagName); });
@@ -162,8 +165,8 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       /* B：比較 */
       await page.click('.cmp-pill-h .cmp-rtab[data-rtab="text"]');
       await page.waitForTimeout(1200);
-      const pg = await page.evaluate(() => { const b = document.querySelector('.cmp-body.cmp-paged'); if (!b) return null; const pages = [...b.querySelectorAll(':scope > .cmp-page[data-v]')]; const h = document.querySelector('.cmp-pane-h.cmp-pill-h'); const mb = h && h.querySelector('.cmp-mat-b'); return { n: pages.length, perPage: pages.map((p) => p.querySelectorAll('.cmp-verse[data-v]').length), w: pages[0] && Math.round(pages[0].getBoundingClientRect().width), bw: Math.round(b.clientWidth), label: (h.querySelector('.cmp-pg-n') || {}).textContent, mat: !!(mb && getComputedStyle(mb).display !== 'none'), oy: pages[0] && getComputedStyle(pages[0]).overflowY }; });
-      check('B1 比較：1画面1節・位置（1/7）・材料ボタンは出さない', pg && pg.n === 7 && pg.w === pg.bw && pg.label === '1/7' && !pg.mat, JSON.stringify(pg));
+      const pg = await page.evaluate(() => { const b = document.querySelector('.cmp-body.cmp-paged'); if (!b) return null; const pages = [...b.querySelectorAll(':scope > .cmp-page[data-v]')]; const h = document.querySelector('.cmp-pane-h.cmp-pill-h'); const mb = h && h.querySelector('.cmp-mat-b'); return { n: pages.length, perPage: pages.map((p) => p.querySelectorAll('.cmp-verse[data-v]').length), w: pages[0] && Math.round(pages[0].getBoundingClientRect().width), bw: Math.round(b.clientWidth), label: (h.querySelector('.cmp-pg-n') || {}).textContent, mat: !!(mb && getComputedStyle(mb).display !== 'none'), matShort: ((mb && mb.querySelector('.cmp-mat-s') && getComputedStyle(mb.querySelector('.cmp-mat-s')).display !== 'none') ? (mb.querySelector('.cmp-mat-s .cmp-vh-only') || {}).textContent : ''), pageMats: document.querySelectorAll('.cmp-page-mats, .cmp-page-h [data-act="mats-open"]').length, oy: pages[0] && getComputedStyle(pages[0]).overflowY }; });
+      check('B1 比較：1画面1節・位置（1/7）・ピルの比較側に「比べるもの（n）」（#724：各頁の見出しの右上から下のピルへ）', pg && pg.n === 7 && pg.w === pg.bw && pg.label === '1/7' && pg.mat && /^比べるもの（\d+）$/.test(pg.matShort) && pg.pageMats === 0, JSON.stringify(pg));
       check('B3 長い節はページの中で縦にスクロール（overflow-y）', pg && /auto|scroll/.test(pg.oy), pg && pg.oy);
       await shot(page, 'sp-compare');
       await page.click('.cmp-pill-h [data-act="pg-next"]');

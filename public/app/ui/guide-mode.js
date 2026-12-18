@@ -384,6 +384,8 @@
         return null;
     }
     function _byId(id) { return document.getElementById(id); }
+    /* #724：≤760px は下部ピル（箇所・読み方）が入口。ヘッダーのボタンと FAB は出ない */
+    function _pillOn() { return !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches); }
 
     register('reader', {
         label: '使い方ガイド',
@@ -393,7 +395,7 @@
                 id: 'read',
                 title: '原語で、そのまま読む',
                 text: '日本語の本文を読みながら、原語の語の意味がその場で分かります。書と章は、ここから開けます。',
-                target: ({ narrow }) => narrow ? _byId('mobile-location-btn') : _byId('global-breadcrumb'),
+                target: ({ narrow }) => narrow ? _byId(_pillOn() ? 'mobile-pill-loc' : 'mobile-location-btn') : _byId('global-breadcrumb'),
             },
             {
                 id: 'tap',
@@ -410,7 +412,7 @@
                 title: '読み方を変えられる',
                 text: '訳のまま読む、原語の順序で読むなど、読み方を切り替えられます。',
                 target: ({ narrow }) => narrow
-                    ? _byId('mobile-fab-btn')
+                    ? _byId(_pillOn() ? 'mobile-pill-mode' : 'mobile-fab-btn')
                     : document.querySelector('#global-breadcrumb button[onclick^="_gbcGoMode"]'),
             },
             {

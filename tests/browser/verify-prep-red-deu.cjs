@@ -526,8 +526,8 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('H8 スマホ幅：比較の面で語を押すと、詳細が画面内に出る', d.inView && d.rows.length === 2 && d.dl['語義'] === '未割り当て', JSON.stringify({ inView: d.inView }));
     await shot(page, 'phone-deu-6-compare-detail');
     await page.click('[data-red="close"]');
-    /* #723：スマホの比較は1節ずつのページ送り。比べるものは各ページの見出しの「比べるもの ▾」から開く（ピルの材料ボタンは比較では出さない） */
-    await page.evaluate(() => [...document.querySelectorAll('.cmp-pane[data-unit="otcmp"] [data-act="mats-open"]')].find((b) => b.getClientRects().length && b.getBoundingClientRect().left >= 0 && b.getBoundingClientRect().right <= innerWidth + 1).click());
+    /* #723：スマホの比較は1節ずつのページ送り。#724：比べるものはピルの比較側の「比べるもの（n）」から開く（各ページの見出しには出さない） */
+    await page.click('.cmp-pane[data-unit="otcmp"] .cmp-pill-h .cmp-mat-b');
     await page.waitForTimeout(300);
     const mOver = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu', (m) => { const r = m.getBoundingClientRect(); return { l: r.left, r: r.right, w: window.innerWidth, hidden: m.hidden }; });
     check('H8 スマホ幅：比べるもののメニューが画面内に開く', !mOver.hidden && mOver.l >= 0 && mOver.r <= mOver.w, JSON.stringify(mOver));
