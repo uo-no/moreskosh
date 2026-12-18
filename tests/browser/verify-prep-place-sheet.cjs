@@ -9,7 +9,8 @@
  *   P2. スマホ：本文の文字の大きさは「…」のメニューにあり（小・中・大）、選ぶと本文に効く。材料のシートには無い
  *   P3. スマホ：材料の一覧に休眠の訳（Karl XII・RVR1909）は出ない。ただし保存済みの構成で選んでいるものは、外せるように一覧に残る
  *   P4. スマホ：材料のシートを開いている間、下部ナビ・丸ボタンはシートに重ならない（隠れる）
- *   P5. PC（1280×900）：従来どおり（箇所はバーのドロップダウン、3列のシートは無い、材料の一覧は5訳、文字サイズはメニューの「表示」）
+ *   P5. PC（1280×900）：従来どおり（箇所はバーのドロップダウン、3列のシートは無い、文字サイズはメニューの「表示」）。
+ *       材料の一覧は #726 で休眠の訳を外した3訳
  *   あわせて：ページのエラーなし
  *
  * 実行：node tests/browser/verify-prep-place-sheet.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -172,7 +173,8 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
       await page.waitForFunction(() => window.__compare.state.ref.ch === 5, null, { timeout: 15000 }).catch(() => {});
       check('P5 PC：ドロップダウンで章を移れる（従来どおり）', await page.evaluate(() => window.__compare.state.ref.ch === 5 && location.pathname === '/prep/rom/5'));
       const trs = await page.evaluate(() => { const m = document.querySelector('.cmp-pane .cmp-tmenu'); return m ? [...m.querySelectorAll('input[name="cmp-mat"]')].map((x) => x.value).filter((v) => v.startsWith('tr:')) : []; });
-      check('P5 PC：材料の一覧は従来の5訳', trs.join() === 'tr:JA1955,tr:BUN,tr:WEB,tr:KARLXII1873,tr:RVR1909', trs.join());
+      /* #726：PC の材料の一覧からも休眠の訳（Karl XII・RVR1909）を外した（スマホと同じ扱い） */
+      check('P5 PC：材料の一覧は休眠の訳を除く3訳（#726）', trs.join() === 'tr:JA1955,tr:BUN,tr:WEB', trs.join());
       await page.click('#cmp-bar [data-act="settings"]');
       await page.waitForTimeout(300);
       const fsN = await page.evaluate(() => ({ menu: document.querySelectorAll('#cmp-settings #cmp-view input[name="cmp-fs"]').length, mfs: document.querySelectorAll('.cmp-mfs').length }));

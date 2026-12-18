@@ -752,6 +752,42 @@ a.cmp-btn { text-decoration: none; }
   .cmp-paged .cmp-tr.cmp-vsel { background: transparent; }   /* 頁＝選択節なので、節の色は付けない */
   .cmp-page-x > .cmp-page-h { font-weight: var(--weight-semibold); }
   .cmp-page-lead { margin-bottom: var(--space-sm); }
+
+  /* ── #726：節の材料の置き場所（本文の面の下の別の領域）。境目の帯＋見出し「並行箇所」「相互参照」＋横スクロールのカード。
+     領域の高さ＝見える高さ（--mz-h、境目のドラッグで変わる）＋ピル・ナビの分（--mz-clr。ピルとナビは領域の下の部分に浮く）。
+     本文はこの領域の上で終わるので、本文の下の余白はピルの分を取らない ── */
+  .cmp-mz { --mz-clr: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-xs)); flex: none; display: flex; flex-direction: column; height: calc(var(--mz-h, 200px) + var(--mz-clr)); box-sizing: border-box; padding-bottom: var(--mz-clr); border-top: 1px solid var(--border); background: var(--bg-panel); }
+  .cmp-root.is-wd .cmp-mz { display: none; }
+  .cmp-mz-bar { position: relative; flex: none; display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; padding: 8px var(--space-md) 0; touch-action: none; cursor: row-resize; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .cmp-mz-bar:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+  .cmp-mz-grip { position: absolute; left: 50%; top: 6px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--border-strong); }
+  .cmp-mz.is-drag .cmp-mz-grip, .cmp-mz-bar:hover .cmp-mz-grip { background: var(--text-sub); }
+  .cmp-mz-sum { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-sub); font-size: var(--text-caption); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+  .cmp-mz-c { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; padding: 0 var(--space-md) var(--space-sm); font-size: var(--text-caption); }
+  .cmp-mz.is-min .cmp-mz-c { visibility: hidden; }
+  .cmp-mz-g + .cmp-mz-g { margin-top: var(--space-md); }
+  .cmp-mz-h { display: flex; align-items: baseline; gap: var(--space-xs); margin: 0 0 var(--space-xs); color: var(--text-main); font-size: var(--text-body); font-weight: var(--weight-semibold); }
+  .cmp-mz-n { color: var(--text-sub); font-size: var(--text-caption); font-weight: normal; }
+  .cmp-mz-at { margin-left: auto; color: var(--text-sub); font-size: var(--text-caption); font-weight: normal; font-variant-numeric: tabular-nums; }
+  .cmp-mz .cmp-link-lead { display: none; }   /* 「1:7 の相互参照（n件）」は見出しに出す */
+  /* カードは今のまま（枠・箇所名・本文の冒頭・＋ 記録する）。一行ずつ縦に並べず、横に並べて横スクロールで選ぶ（スクロールバーなし） */
+  .cmp-mz .cmp-link-list { flex-direction: row; align-items: flex-start; gap: var(--space-sm); margin: 0 calc(-1 * var(--space-md)); padding: 2px var(--space-md) var(--space-xs); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--space-md); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .cmp-mz .cmp-link-list::-webkit-scrollbar { display: none; }
+  .cmp-mz .cmp-link-i { flex: 0 0 min(82%, 320px); box-sizing: border-box; min-width: 0; padding: var(--space-xs) var(--space-sm) var(--space-sm); background: var(--bg); scroll-snap-align: start; }
+  .cmp-mz .cmp-link-legend { margin: var(--space-xs) 0 0; }
+  .cmp-mz .cmp-link-src { margin-top: var(--space-xs); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-pane:has(> .cmp-mz) > .cmp-body { padding-bottom: var(--space-lg); }
+  .cmp-pane:has(> .cmp-mz) > .cmp-paged > .cmp-page { padding-bottom: var(--space-lg); }
+
+  /* ── #726：本文の違い（スマホ幅）。1節ずつ＝その節の頁の本文の行の下、本文＝違いのある節の番号の横の小さい印（押すと1節ずつのその節へ） ── */
+  .cmp-vd-box { margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--border-soft); font-size: var(--text-caption); }
+  .cmp-vd-h { margin: 0 0 var(--space-xs); color: var(--text-sub); font-weight: var(--weight-semibold); }
+  .cmp-vd-n { font-weight: normal; }
+  .cmp-vd-box .cmp-gk-l { font-family: var(--font-greek); font-size: var(--text-body); }
+  .cmp-paged .cmp-na28-i.cmp-vsel { background: transparent; }   /* 頁＝選択節なので、節の色は付けない */
+  .cmp-vd { position: relative; display: inline-block; width: 10px; height: 10px; margin: 0 3px 0 1px; padding: 0; border: 0; border-radius: 50%; background: var(--accent-dark); vertical-align: super; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .cmp-vd::before { content: ''; position: absolute; inset: -12px -10px; }   /* 見た目は小さい点のまま、押せる範囲を広げる */
+  .cmp-vd:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 }
 /* #719：スマホの部品（アイコンのボタン・文字ボタン・シートの中のボタン）。スマホの描画（renderMobileBar・材料のシート・語のカード）でだけ出る */
 .cmp-sheet[hidden] { display: none; }

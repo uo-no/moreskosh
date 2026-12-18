@@ -286,6 +286,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-mobile-stage2.md](fishgate-mobile-stage2.md)（FishGate スマホ UI/UX 段階2、#723。上部バーを外しナビの上のピル［箇所｜材料｜読む／比較］・丸い「…」と戻る・比較の1節ずつのページ送り・はじめの3問のプリセット（対応表）と効果の1行・ヨハネ 1:1 の見本の完成画面・登録後にワークスペースへ直接・期待値を直したテストと理由）
 - [reader-mobile-pill.md](reader-mobile-pill.md)（BibleGreen スマホ読書モードの下部ピル［箇所｜読み方｜⋯］・FishGate 上段ピルの拡大（52/44/14.4px）・「本文／1節ずつ」・「比べるもの」を比較側のピルへ、#724。箇所シートの向きの読み替えと未確認を記載）
 - [fishgate-place-sheet.md](fishgate-place-sheet.md)（FishGate スマホの箇所シートを書｜章｜節の3列スクロール＋節の範囲選択（2回押し）＋「○○を開く」に、#725。本文の文字の大きさを材料シートから「…」へ、材料の一覧から休眠の訳（Karl XII・RVR1909）を外す、シートの間は下部ナビを隠す。PC は不変）
+- [fishgate-mat-zone.md](fishgate-mat-zone.md)（FishGate スマホの節の材料の置き場所、#726：並行箇所・相互参照を本文の面の下の別の領域へ（見出し＋横スクロールのカード、境目のドラッグで配分・押すと見出しだけ）。本文の違いは1節ずつの各節の頁へ、本文側は印だけ（押すと1節ずつのその節）。PC の材料の一覧からも休眠の訳を外す）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）
 - [morph-gap-resolution-design.md](morph-gap-resolution-design.md)

@@ -24,6 +24,7 @@
  *   K9. 旧約（申命記・赤版）：骨格が成立（4項目・1段のバー・材料の1行）。「記録」は押せて記録の面が開く（#720）。ヘブライ語の注記は初回のみ。
  *       比較（ヘブライ語の行）でも横にあふれない
  *   K10. 本文の表示領域（390×844、ヨハネ 1:1–51）：面の本体の高さと、下部ナビより上に見える高さが、変更前（682px）より広い
+ *        （#726：本体＋節の材料の置き場所の見える部分で測る。並行箇所・相互参照は従来は本体の中に続いていたため）
  *   K11. スマホ画面のアイコンはすべて同じセット（svg.fg-ico）
  *   K12. PC 幅は従来の上部バー（FishGate・書の select・検索）と材料の操作のまま。スマホの部品（箇所ボタン・材料のボタン・シート）は無い
  *   K13. ダッシュボード（ホーム）も同じ4項目のピル。右上は円形のアバター、入力欄の虫眼鏡も共通のアイコン
@@ -149,10 +150,14 @@ const barInfo = (page) => page.evaluate(() => {
     bookVisible: vis(document.getElementById('cmp-book')),
   };
 });
+/* #726：スマホの本文の面は、本体（本文）＋その下の節の材料の置き場所（並行箇所・相互参照。従来は本体の中に続けていたもの）。
+   面の広さは、本体と領域の見える部分（--mz-h。ピル・ナビの分を除く）の和で測る（zone＝領域の見える高さ、無ければ 0） */
 const bodyBox = (page) => page.evaluate(() => {
   const body = document.querySelector('.cmp-pane .cmp-body').getBoundingClientRect();
   const nav = document.querySelector('#cmp-mnav .pnav-i') ? document.getElementById('cmp-mnav').getBoundingClientRect() : null;
-  return { top: Math.round(body.top), h: Math.round(body.height), visible: Math.round((nav ? Math.min(nav.top, body.bottom) : body.bottom) - body.top) };
+  const z = document.querySelector('.cmp-pane > .cmp-mz');
+  const zone = z ? Math.round(parseFloat(z.style.getPropertyValue('--mz-h')) || 0) : 0;
+  return { top: Math.round(body.top), h: Math.round(body.height) + zone, visible: Math.round((nav ? Math.min(nav.top, body.bottom) : body.bottom) - body.top) + zone, zone };
 });
 
 (async () => {
@@ -201,7 +206,7 @@ const bodyBox = (page) => page.evaluate(() => {
     const b = await bodyBox(page);
     check(`K10 本文の面の本体が広がった（変更前 ${BEFORE_BODY}px）`, b.h > BEFORE_BODY, `本体 ${b.h}px（+${b.h - BEFORE_BODY}）`);
     check(`K10 下部ナビより上に見える本文の高さも広がった（変更前 ${BEFORE_BODY}px）`, b.visible > BEFORE_BODY, `見える高さ ${b.visible}px（+${b.visible - BEFORE_BODY}）、本体の上端 ${b.top}px`);
-    console.log(`INFO  K10 実測（390×844、ヨハネ 1:1–51）：本体 ${b.h}px／下部ナビより上 ${b.visible}px／本体の上端 ${b.top}px`);
+    console.log(`INFO  K10 実測（390×844、ヨハネ 1:1–51）：本体＋領域 ${b.h}px（うち節の材料の置き場所 ${b.zone}px）／下部ナビより上 ${b.visible}px／本体の上端 ${b.top}px`);
     const end = await page.evaluate(async () => {
       /* #723：比較は1節ずつのページ送り（ページごとに縦スクロール）。ページのときは、今のページを測る */
       const b0 = document.querySelector('.cmp-pane .cmp-body');
