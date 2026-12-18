@@ -8,7 +8,7 @@
  *   A2. 読む：ナビの上にピル［箇所▾｜材料▾｜本文／1節ずつ］（#724：「読む／比較」→「本文／1節ずつ」）。ピルは半透明＋ぼかし。ナビの下には何もない
  *   A3. ナビの行：左に丸い「…」、右にナビのピル（ホーム／読む／記録／検索）。戻る先が無いとき戻るボタンは出ない。
  *       戻る先があるとき（検索から開いた）だけ「…」の左に戻るボタンが出る。「…」は戻るに変わらない
- *   A4. 「…」の中身：書き出す・取り込む・アカウント（状態・学生の申告・ログアウト）・使い方・FishGateについて（規約・プライバシー）
+ *   A4. 「…」の中身：書き出す・取り込む・本文の文字の大きさ（#725）・アカウント（状態・学生の申告・ログアウト）・使い方・FishGateについて（規約・プライバシー）
  *   A5. 本文の最後の行がピル・ナビに隠れない（最後までスクロールしたとき、最後の節の下端がピルの上端より上）
  *   A6. 語のカード：出ている間は箇所ピルを隠し、カードがその位置に出る（ナビの上）
  *   A7. 箇所ピルは「読む」の画面だけ（記録の面には出ない）
@@ -148,8 +148,9 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       await page.click('#cmp-dockl .cmp-more-b');
       await page.waitForTimeout(300);
       const items = await texts(page, '#cmp-settings .cmp-mlist > .cmp-mi .cmp-mi-t b');
-      const want = ['書き出す', '取り込む', 'アカウント', '使い方', 'FishGateについて'];
-      check('A4 「…」の中身が5つ（書き出す・取り込む・アカウント・使い方・FishGateについて）', want.every((w, i) => (items[i] || '').includes(w)) && items.length === 5, JSON.stringify(items));
+      /* #725：本文の文字の大きさを材料シートから「…」へ移した（取り込むの下の1行） */
+      const want = ['書き出す', '取り込む', '本文の文字の大きさ', 'アカウント', '使い方', 'FishGateについて'];
+      check('A4 「…」の中身（書き出す・取り込む・本文の文字の大きさ（#725）・アカウント・使い方・FishGateについて）', want.every((w, i) => (items[i] || '').includes(w)) && items.length === 6, JSON.stringify(items));
       await page.click('#cmp-settings [data-act="m-acct"]');
       await page.waitForTimeout(300);
       const acct = await page.evaluate(() => { const s = document.querySelector('#cmp-macct'); return { open: s && !s.hidden, student: !!s.querySelector('a[href="/account/student"]'), logout: !!s.querySelector('[data-act="m-logout"]'), status: (s.querySelector('[data-acct-status]') || {}).textContent || '' }; });

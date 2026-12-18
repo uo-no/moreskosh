@@ -12,7 +12,8 @@
  *       #723：上部バーは外した。箇所名はナビの上のピル、書き出す・アバターはナビの行の丸い「…」のメニューの中（期待値を直した）。
  *       FishGate のロゴ・「ホーム」は無い。アバターを押すとメニュー（表示・アカウント）が開く。
  *       プロフィール画像があれば画像、読めなければ頭文字
- *   K3. 箇所シート：書・章・開始節・終了節・前後の範囲がシートの中で使える（書・章・節を選んでもシートは開いたまま、前後で閉じる）。Esc で閉じる
+ *   K3. 箇所シート（#725：書｜章｜節の3列スクロール）：書・章・節を押しても移らずシートは開いたまま、節は始め→終わりの2回で範囲、
+ *       「○○を開く」で移って閉じる。1節だけ・節を選ばない（章全体）でも開ける。前後の範囲で閉じる。Esc・背景で閉じる。下部ナビに隠れない
  *   K4. 材料の1行：［材料名 ▾］［読む｜比較］。材料名を押すとシート。「読む」は現行の選択肢（原文3・翻訳・取り込んだ訳・取り込みの入口）がすべて選べ、
  *       選ぶと材料名が替わる。「比較」は比べるもの（チェック）を選べ、選んでもシートは開いたまま、材料名が追随する。語の役割で読むの入口がある
  *   K5. 語のカード：意味（大きく）→ 表層形・見出し語・箇所 → 操作3つ（語義を見る／Greeknで検索／記録する）の順
@@ -242,22 +243,71 @@ const bodyBox = (page) => page.evaluate(() => {
     const sh = await page.evaluate(() => {
       const s = document.getElementById('cmp-place');
       const vis = (id) => { const e = document.getElementById(id) || document.querySelector(id); return !!e && e.offsetParent !== null; };
-      return { open: !s.hidden, book: vis('cmp-book'), ch: vis('cmp-ch'), vf: vis('cmp-vf'), vt: vis('cmp-vt'), prev: vis('#cmp-place [data-act="prev"]'), next: vis('#cmp-place [data-act="next"]'), exp: document.querySelector('[data-act="place"]').getAttribute('aria-expanded') };
+      return { open: !s.hidden, book: vis('cmp-pk-book'), ch: vis('cmp-pk-ch'), v: vis('cmp-pk-v'), go: vis('#cmp-place [data-act="pk-go"]'), prev: vis('#cmp-place [data-act="prev"]'), next: vis('#cmp-place [data-act="next"]'), sel: !!document.getElementById('cmp-book'), exp: document.querySelector('[data-act="place"]').getAttribute('aria-expanded') };
     });
-    check('K3 箇所名を押すと箇所シート（書・章・開始節・終了節・前／次の範囲）', sh.open && sh.book && sh.ch && sh.vf && sh.vt && sh.prev && sh.next && sh.exp === 'true', JSON.stringify(sh));
-    await shot(page, 'm-3-place-sheet');
-    await page.selectOption('#cmp-book', 'ROM');
+    check('K3 箇所名を押すと箇所シート（書｜章｜節の3列・開く・前／次の範囲。ドロップダウンは無い）', sh.open && sh.book && sh.ch && sh.v && sh.go && sh.prev && sh.next && !sh.sel && sh.exp === 'true', JSON.stringify(sh));
+    /* 3列の寸法（BibleGreen の箇所シートと同じ：項目 44px 以上・文字 14.4px 以上）と、シートが下部ナビに隠れないこと */
+    const dim = await page.evaluate(() => {
+      const items = [...document.querySelectorAll('#cmp-place .cmp-pk-i')].filter((e) => e.getClientRects().length);
+      const cols = ['cmp-pk-book', 'cmp-pk-ch', 'cmp-pk-v'].map((id) => { const c = document.getElementById(id); const r = c.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), scroll: getComputedStyle(c).overflowY }; });
+      const go = document.querySelector('#cmp-place [data-act="pk-go"]').getBoundingClientRect();
+      const nx = document.querySelector('#cmp-place [data-act="next"]').getBoundingClientRect();
+      const hitGo = document.elementFromPoint(go.left + go.width / 2, go.top + go.height / 2);
+      const hitNx = document.elementFromPoint(nx.left + nx.width / 2, nx.top + nx.height / 2);
+      return { minH: Math.min(...items.map((e) => e.getBoundingClientRect().height)), fs: Math.min(...items.map((e) => parseFloat(getComputedStyle(e).fontSize))), cols,
+        go: !!(hitGo && hitGo.closest('[data-act="pk-go"]')), nx: !!(hitNx && hitNx.closest('#cmp-place [data-act="next"]')), nxB: Math.round(nx.bottom), h: innerHeight,
+        nav: getComputedStyle(document.getElementById('cmp-mnav')).visibility, goTxt: document.querySelector('#cmp-place [data-act="pk-go"]').textContent };
+    });
+    check('K3 3列は左から書・章・節で、列ごとに縦にスクロール。項目 44px 以上・文字 14.4px 以上', dim.minH >= 44 && dim.fs >= 14.4 && dim.cols[0].r <= dim.cols[1].l + 1 && dim.cols[1].r <= dim.cols[2].l + 1 && dim.cols.every((c) => c.scroll === 'auto'), JSON.stringify(dim));
+    check('K3 シートは下部ナビに隠れない（開く・次の範囲が押せる位置にあり、画面内。ナビはシートの間は隠れる）', dim.go && dim.nx && dim.nxB <= dim.h && dim.nav === 'hidden', JSON.stringify(dim));
+    check('K3 開いたときは今の箇所が選ばれている（ヨハネ 1:1–5 を開く）', dim.goTxt === 'ヨハネ 1:1–5 を開く', dim.goTxt);
+    const pk = (page) => page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden, place: document.querySelector('.cmp-place-t').textContent, go: document.querySelector('#cmp-place [data-act="pk-go"]').textContent,
+      on: { book: [...document.querySelectorAll('#cmp-pk-book .cmp-pk-i.on')].map((e) => e.dataset.v).join(), ch: [...document.querySelectorAll('#cmp-pk-ch .cmp-pk-i.on')].map((e) => e.dataset.v).join(), v: [...document.querySelectorAll('#cmp-pk-v .cmp-pk-i.on')].map((e) => e.dataset.v).join() }, nCh: document.querySelectorAll('#cmp-pk-ch .cmp-pk-i').length }));
+    await page.click('#cmp-pk-book [data-v="ROM"]');
+    await page.waitForTimeout(600);
+    let st = await pk(page);
+    check('K3 書を押すと章の列が替わるだけ（まだ移らない・シートは開いたまま・節は章全体）', st.path === '/prep/jhn/1-1-5' && st.open && st.on.book === 'ROM' && st.on.ch === '1' && st.nCh === 16 && st.on.v === '' && st.go === 'ローマ 1章を開く', JSON.stringify(st));
+    await page.click('#cmp-pk-ch [data-v="3"]');
+    await page.waitForFunction(() => document.querySelectorAll('#cmp-pk-v .cmp-pk-i').length > 20, null, { timeout: 10000 }).catch(() => {});
+    await page.click('#cmp-pk-v [data-v="21"]');
+    st = await pk(page);
+    check('K3 節を1回押すと1節（ローマ 3:21）', st.path === '/prep/jhn/1-1-5' && st.open && st.on.ch === '3' && st.on.v === '21' && st.go === 'ローマ 3:21 を開く', JSON.stringify(st));
+    await page.click('#cmp-pk-v [data-v="26"]');
+    st = await pk(page);
+    check('K3 続けて別の節を押すと範囲（ローマ 3:21–26）', st.on.v === '21,22,23,24,25,26' && st.go === 'ローマ 3:21–26 を開く' && st.open, JSON.stringify(st));
+    await page.click('#cmp-place [data-act="pk-go"]');
     await wsReady(page);
-    let st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden, place: document.querySelector('.cmp-place-t').textContent }));
-    check('K3 書を選ぶとその書へ移り、シートは開いたまま（続けて章を選べる）', /^\/prep\/rom\/1(-|$)/.test(st.path) && st.open && /^ローマ 1:/.test(st.place), JSON.stringify(st));
-    await page.selectOption('#cmp-ch', '3');
+    st = await pk(page);
+    check('K3 「開く」でその範囲へ移り、シートは閉じる（ローマ 3:21–26）', st.path === '/prep/rom/3-21-26' && st.place === 'ローマ 3:21–26' && !st.open, JSON.stringify(st));
+    /* 1節だけ（範囲の後に押すと新しい1節から） */
+    await page.click('.cmp-pane [data-act="place"]');
+    await page.waitForTimeout(200);
+    await page.click('#cmp-pk-v [data-v="23"]');
+    st = await pk(page);
+    check('K3 範囲ができた後に節を押すと、新しい1節から（ローマ 3:23）', st.on.v === '23' && st.go === 'ローマ 3:23 を開く', JSON.stringify(st));
+    await page.click('#cmp-place [data-act="pk-go"]');
     await wsReady(page);
-    await page.selectOption('#cmp-vf', '21');
+    st = await page.evaluate(() => ({ ref: window.__compare.state.ref, open: !document.getElementById('cmp-place').hidden, place: document.querySelector('.cmp-place-t').textContent }));
+    check('K3 1節だけでも開ける（ローマ 3:23）', st.ref.book === 'ROM' && st.ref.ch === 3 && st.ref.from === 23 && st.ref.to === 23 && !st.open && st.place === 'ローマ 3:23', JSON.stringify(st));
+    /* 節を選ばない＝章全体 */
+    await page.click('.cmp-pane [data-act="place"]');
+    await page.waitForTimeout(200);
+    await page.click('#cmp-pk-ch [data-v="2"]');
+    await page.waitForTimeout(300);
+    await page.click('#cmp-place [data-act="pk-go"]');
     await wsReady(page);
-    await page.selectOption('#cmp-vt', '26');
+    st = await page.evaluate(() => ({ ref: window.__compare.state.ref, path: location.pathname, last: window.__compare.state.chapterVerses.slice(-1)[0] }));
+    check('K3 節を選ばずに開くと章全体（ローマ 2章）', st.ref.ch === 2 && st.ref.from === 1 && st.ref.to === st.last && st.path === '/prep/rom/2', JSON.stringify(st));
+    await page.click('.cmp-pane [data-act="place"]');
+    await page.waitForTimeout(200);
+    await page.click('#cmp-pk-ch [data-v="3"]');
+    await page.waitForTimeout(300);
+    await page.click('#cmp-pk-v [data-v="21"]');
+    await page.click('#cmp-pk-v [data-v="26"]');
+    await page.click('#cmp-place [data-act="pk-go"]');
     await wsReady(page);
-    st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden, place: document.querySelector('.cmp-place-t').textContent }));
-    check('K3 章・開始節・終了節もシートの中で選べる（ローマ 3:21–26）', st.path === '/prep/rom/3-21-26' && st.place === 'ローマ 3:21–26' && st.open, JSON.stringify(st));
+    await page.click('.cmp-pane [data-act="place"]');
+    await page.waitForTimeout(150);
     await page.click('#cmp-place [data-act="next"]');
     await wsReady(page);
     st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden }));
@@ -300,7 +350,8 @@ const bodyBox = (page) => page.evaluate(() => {
       const m = document.querySelector('.cmp-pane-h .cmp-tmenu');
       return { open: !m.hidden, radios: [...m.querySelectorAll('input[name="cmp-read"]')].map((x) => x.value), mgr: !!m.querySelector('[data-act="mine-mgr"]'), role: !!m.querySelector('[data-act="role-open"]'), bottom: Math.round(window.innerHeight - m.getBoundingClientRect().bottom) };
     });
-    const trs = await page.evaluate(() => window.CompareData.TRANSLATIONS.map((t) => 'tr:' + t.code));
+    /* #725：スマホの材料の一覧には、公開側で休眠している訳（Karl XII・RVR1909）を出さない */
+    const trs = await page.evaluate(() => window.CompareData.TRANSLATIONS.map((t) => 'tr:' + t.code).filter((k) => !['tr:KARLXII1873', 'tr:RVR1909'].includes(k)));
     const want = ['greek', 'wo', 'da', ...trs, 'mine:新改訳2017'];
     check('K4 「読む」の材料シート：現行の選択肢（原文3・各翻訳・取り込んだ訳）がすべて選べ、取り込み・管理の入口がある', rs.open && want.every((k) => rs.radios.includes(k)) && rs.radios.length === want.length && rs.mgr && rs.bottom === 0, JSON.stringify(rs));
     const rk = await page.evaluate(() => !!window._roleReadingAvailableFor('JHN', 1));
@@ -329,6 +380,7 @@ const bodyBox = (page) => page.evaluate(() => {
       return { open: !m.hidden, boxes: [...m.querySelectorAll('input[name="cmp-mat"]')].map((x) => x.value), all: !!m.querySelector('[data-act="mats-all-tr"]'), mgr: !!m.querySelector('[data-act="mine-mgr"]') };
     });
     check('K4 「比較」の材料シート：比べるもの（ギリシャ語・語順・文の構造・各翻訳・取り込んだ訳）と「全ての訳文を選ぶ」', cs.open && ['greek', 'wo', 'da', ...trs, 'mine:新改訳2017'].every((k) => cs.boxes.includes(k)) && cs.all && cs.mgr, JSON.stringify(cs));
+    check('K4 スマホの材料の一覧に休眠の訳（Karl XII・RVR1909）は出ない（#725）', !rs.radios.some((k) => /KARLXII|RVR/.test(k)) && !cs.boxes.some((k) => /KARLXII|RVR/.test(k)), JSON.stringify({ r: rs.radios, c: cs.boxes }));
     await shot(page, 'm-4-mat-compare-sheet');
     const before = await page.evaluate(() => window.__compare.orderedMats().length);
     await page.click('input[name="cmp-mat"][value="wo"]');

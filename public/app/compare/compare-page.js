@@ -549,7 +549,7 @@
        ナビの行＝左に丸ボタン「…」（頻度の低い操作のメニュー）、右に下部ナビのピル（#cmp-mnav）。
        戻る（検索結果・並行箇所などから開く前の箇所へ）の丸ボタンは、戻り先があるときだけ「…」の左に別に出す（「…」は常にメニュー）。
      #cmp-bar は見えない入れ物として、シート（箇所・メニュー・書き出す）だけを持つ（シートは画面に固定して出す）。
-     箇所シートの中の select は PC と同じ id（#cmp-book・#cmp-ch・#cmp-vf・#cmp-vt）なので、選んだ後の処理（bar の change）は PC と同じ */
+     #725：箇所シートは書｜章｜節の3列スクロール（PC の select とは別の部品。移る処理は同じ navigate） */
   const ICO = (name, size, extra) => (window.PrepIcons ? window.PrepIcons.svg(name, Object.assign({ size: size || 20 }, extra || {})) : '');
   function placeShortName() {
     const r = S.ref;
@@ -573,25 +573,33 @@
     return `${back}<button type="button" class="cmp-cbtn cmp-more-b" data-act="settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-settings" aria-label="メニュー（書き出す・取り込む・アカウント・使い方・FishGateについて）" title="メニュー">${ICO('more', 24)}</button>`;
   }
   function renderMobileBar(books, b, bookOpts, vOpts) {
-    const r = S.ref;
     const open = !!S.placeOpen;
     const destLine = (dir) => { const t = navDest(dir); return t ? `<span class="cmp-sheet-sub">${esc(t)}</span>` : '<span class="cmp-sheet-sub">ありません</span>'; };
+    /* #725：箇所シートは書｜章｜節の3列スクロール（BibleGreen の箇所シート #209 と同じ形）。節は範囲で選び、「開く」で移る。
+       列の中身は pkRender（選んでいる途中の状態 S.pk から描く。シートを開いたまま描き直しても選んでいる途中を失わない） */
     $('#cmp-bar').innerHTML = `
       <div class="cmp-settings cmp-sheet cmp-msheet" id="cmp-settings" role="dialog" aria-modal="true" aria-labelledby="cmp-menu-h" hidden><div class="cmp-sheet-bg" data-act="settings-close"></div><div class="cmp-sheet-p">${menuHtml()}</div></div>
       <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>
-      <div class="cmp-sheet" id="cmp-place" role="dialog" aria-modal="true" aria-labelledby="cmp-place-h"${open ? '' : ' hidden'}>
+      <div class="cmp-sheet cmp-pk" id="cmp-place" role="dialog" aria-modal="true" aria-labelledby="cmp-place-h"${open ? '' : ' hidden'}>
         <div class="cmp-sheet-bg" data-act="place-close"></div>
-        <div class="cmp-sheet-p">
-          <div class="cmp-sheet-h"><b id="cmp-place-h">箇所</b><button type="button" class="cmp-ibtn" data-act="place-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>
-          <label class="cmp-sheet-row"><span class="cmp-sheet-k">書</span><select id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（自分の訳文だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select></label>
-          <label class="cmp-sheet-row"><span class="cmp-sheet-k">章</span><select id="cmp-ch" aria-label="章">${Array.from({ length: b ? b.chapters : 1 }, (_, i) => `<option value="${i + 1}"${i + 1 === r.ch ? ' selected' : ''}>${i + 1}章</option>`).join('')}</select></label>
-          <div class="cmp-sheet-row"><span class="cmp-sheet-k">節</span><select id="cmp-vf" aria-label="開始節">${vOpts(r.from)}</select><span class="cmp-dash">–</span><select id="cmp-vt" aria-label="終了節">${vOpts(r.to)}</select></div>
-          <div class="cmp-sheet-nav">
-            <button type="button" class="cmp-sbtn cmp-nav" data-act="prev" aria-label="${navTitle(-1)}"${navDest(-1) ? '' : ' disabled'}>${ICO('prev', 20)}<span><b>前の範囲</b>${destLine(-1)}</span></button>
-            <button type="button" class="cmp-sbtn cmp-nav" data-act="next" aria-label="${navTitle(1)}"${navDest(1) ? '' : ' disabled'}><span><b>次の範囲</b>${destLine(1)}</span>${ICO('next', 20)}</button>
+        <div class="cmp-sheet-p cmp-pk-p">
+          <div class="cmp-sheet-h"><b id="cmp-place-h">箇所</b><span class="cmp-pk-sel" id="cmp-pk-sel" aria-live="polite"></span><button type="button" class="cmp-ibtn" data-act="place-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>
+          <p class="cmp-pk-hint">始めの節、続けて終わりの節を押すと範囲になります。</p>
+          <div class="cmp-pk-cols">
+            <div class="cmp-pk-col cmp-pk-cb" id="cmp-pk-book" role="group" aria-label="書"></div>
+            <div class="cmp-pk-col" id="cmp-pk-ch" role="group" aria-label="章"></div>
+            <div class="cmp-pk-col" id="cmp-pk-v" role="group" aria-label="節"></div>
+          </div>
+          <div class="cmp-pk-foot">
+            <button type="button" class="cmp-pk-go" data-act="pk-go"></button>
+            <div class="cmp-sheet-nav">
+              <button type="button" class="cmp-sbtn cmp-nav" data-act="prev" aria-label="${navTitle(-1)}"${navDest(-1) ? '' : ' disabled'}>${ICO('prev', 20)}<span><b>前の範囲</b>${destLine(-1)}</span></button>
+              <button type="button" class="cmp-sbtn cmp-nav" data-act="next" aria-label="${navTitle(1)}"${navDest(1) ? '' : ' disabled'}><span><b>次の範囲</b>${destLine(1)}</span>${ICO('next', 20)}</button>
+            </div>
           </div>
         </div>
       </div>`;
+    if (open && S.pk) pkRender();
     const dl = $('#cmp-dockl');
     if (dl) { dl.innerHTML = dockLeftHtml(); dl.hidden = false; }
     root.classList.toggle('has-back', !!(S.searchBack || S.linkBack));
@@ -602,13 +610,125 @@
     /* 本文の面の見出し（ピル）の箇所名も写し直す（箇所を移ったとき・シートの開閉） */
     document.querySelectorAll('.cmp-pane .cmp-place-b').forEach((x) => { x.outerHTML = placeBtnHtml(); });
   }
+  /* ───────── #725：箇所シート（3列）の選択 ─────────
+     書を押す＝選ぶだけ（章・節の列が替わる。今の書に戻したときは今の章）。章を押す＝選ぶだけ（節の列が替わる。節の選択は外す）。
+     節を押す＝1回目で1節、続けて別の節を押すとその間の範囲（同じ節をもう一度押すと1節のまま）。範囲ができた後に押すと、新しい1節から。
+     節を選ばないときは章全体。「開く」で移り、シートを閉じる（移るまでは画面の箇所は変えない）。
+     節の一覧は章ごとに1回だけ取得する（新約＝本文データ、旧約＝口語訳の節。取れないときは節の列を空にし、章全体で開ける） */
+  const pkVerseCache = new Map();
+  function pkInit() {
+    const r = S.ref;
+    const bk = bookList().find((x) => x.key === r.book);
+    const cv = S.chapterVerses;
+    const whole = !!cv.length && r.from === cv[0] && r.to === cv[cv.length - 1];   /* 章全体を開いているときは節を選ばない形（「○章を開く」） */
+    S.pk = { book: r.book, ch: r.ch, max: bk ? bk.chapters : r.ch, from: whole ? null : r.from, to: whole ? null : r.to, anchor: null, verses: cv.slice(), req: 0 };
+    pkVerseCache.set(r.book + '/' + r.ch, S.chapterVerses.slice());
+  }
+  const pkBookName = (key) => (typeof BOOK_SHORT !== 'undefined' && BOOK_SHORT[key]) || ((bookList().find((x) => x.key === key) || {}).name) || key;
+  function pkLabel() {
+    const p = S.pk;
+    if (!p) return '';
+    return p.from == null ? `${pkBookName(p.book)} ${p.ch}章` : `${pkBookName(p.book)} ${p.ch}:${p.from}${p.to !== p.from ? '–' + p.to : ''}`;
+  }
+  function pkRender(reveal) {
+    const p = S.pk;
+    if (!p) return;
+    const item = (act, val, label, on, cls) => `<button type="button" class="cmp-pk-i${cls ? ' ' + cls : ''}${on ? ' on' : ''}" data-act="${act}" data-v="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`;
+    const books = bookList();
+    const nt = books.filter((x) => !x.ot), ot = books.filter((x) => x.ot);
+    const bc = $('#cmp-pk-book'), cc = $('#cmp-pk-ch'), vc = $('#cmp-pk-v');
+    if (!bc || !cc || !vc) return;
+    const keep = [bc, cc, vc].map((c) => c.scrollTop);   /* 描き直しで列のスクロール位置を失わない */
+    const had = document.activeElement && document.activeElement.closest && document.activeElement.closest('.cmp-pk-i');
+    const focusKey = had ? had.dataset.act + ':' + had.dataset.v : '';
+    bc.innerHTML = nt.map((x) => item('pk-book', x.key, pkBookName(x.key), x.key === p.book)).join('')
+      + (ot.length ? '<p class="cmp-pk-g">旧約（自分の訳文だけ）</p>' + ot.map((x) => item('pk-book', x.key, pkBookName(x.key), x.key === p.book)).join('') : '');
+    cc.innerHTML = Array.from({ length: p.max }, (_, i) => item('pk-ch', i + 1, String(i + 1), i + 1 === p.ch, 'cmp-pk-n')).join('');
+    if (p.verses == null) vc.innerHTML = '<p class="cmp-pk-g" role="status">読み込んでいます…</p>';
+    else if (!p.verses.length) vc.innerHTML = '<p class="cmp-pk-g" role="status">節の一覧を読み込めませんでした。章ごと開けます。</p>';
+    else {
+      vc.innerHTML = p.verses.map((v) => {
+        const on = p.from != null && v >= p.from && v <= p.to;
+        const edge = on && (v === p.from || v === p.to) ? ' is-edge' : '';
+        return item('pk-v', v, String(v), on, 'cmp-pk-n' + edge + (p.anchor === v ? ' is-anchor' : ''));
+      }).join('');
+    }
+    [bc, cc, vc].forEach((c, i) => { c.scrollTop = keep[i]; });
+    if (focusKey) { const [fa, fv] = focusKey.split(':'); const f = root.querySelector(`#cmp-place .cmp-pk-i[data-act="${fa}"][data-v="${fv}"]`); if (f) f.focus({ preventScroll: true }); }
+    const sel = $('#cmp-pk-sel');
+    if (sel) sel.textContent = pkLabel();
+    const go = root.querySelector('#cmp-place [data-act="pk-go"]');
+    if (go) go.textContent = p.from == null ? `${pkLabel()}を開く` : `${pkLabel()} を開く`;   /* 「ローマ 1章を開く」「ローマ 3:21–26 を開く」 */
+    if (reveal) requestAnimationFrame(() => { for (const c of reveal) pkReveal(c); });
+  }
+  /* 列の中で選んでいる行が見えるように、列だけを動かす（ページは動かさない） */
+  function pkReveal(col) {
+    const c = $(col);
+    if (!c) return;
+    const on = c.querySelector('.cmp-pk-i.on');
+    if (!on) { c.scrollTop = 0; return; }
+    const top = on.offsetTop - c.offsetTop;
+    if (top < c.scrollTop || top + on.offsetHeight > c.scrollTop + c.clientHeight) c.scrollTop = Math.max(0, top - (c.clientHeight - on.offsetHeight) / 2);
+  }
+  /* 章が替わったとき：節の列を先頭へ戻し、一覧が手元に無ければ取りに行く（取れたら節の列だけ描き直す） */
+  function pkChapterChanged() {
+    const p = S.pk;
+    const key = p.book + '/' + p.ch;
+    p.verses = pkVerseCache.has(key) ? pkVerseCache.get(key).slice() : null;
+    pkRender();
+    const vc = $('#cmp-pk-v');
+    if (vc) vc.scrollTop = 0;
+    if (p.verses == null) pkLoadVerses();
+  }
+  async function pkLoadVerses() {
+    const p = S.pk;
+    const key = p.book + '/' + p.ch;
+    const req = ++p.req;
+    let vs = [];
+    try {
+      vs = isOT(p.book) ? await otVerses(p.book, p.ch) : CD.verseNumbers(await getJson(chapterUrl(p.book, p.ch)) || []);
+    } catch (_) { vs = []; }
+    if (S.pk !== p || req !== p.req || key !== p.book + '/' + p.ch) return;
+    if (vs.length) pkVerseCache.set(key, vs);
+    p.verses = vs.slice();
+    pkRender();
+  }
+  function pkAct(act, val) {
+    const p = S.pk;
+    if (!p) return;
+    if (act === 'pk-book') {
+      if (val === p.book) return;
+      const bk = bookList().find((x) => x.key === val);
+      p.book = val; p.max = bk ? bk.chapters : 1;
+      p.ch = val === S.ref.book ? S.ref.ch : 1;
+      p.from = null; p.to = null; p.anchor = null;
+      pkChapterChanged();
+      pkReveal('#cmp-pk-ch');
+    } else if (act === 'pk-ch') {
+      const n = Number(val);
+      if (n === p.ch) return;
+      p.ch = n; p.from = null; p.to = null; p.anchor = null;
+      pkChapterChanged();
+    } else if (act === 'pk-v') {
+      const v = Number(val);
+      if (p.anchor == null) { p.from = v; p.to = v; p.anchor = v; }
+      else { p.from = Math.min(p.anchor, v); p.to = Math.max(p.anchor, v); p.anchor = null; }
+      pkRender();
+    } else if (act === 'pk-go') {
+      const r = p.from == null ? { book: p.book, ch: p.ch, from: 1, to: Infinity } : { book: p.book, ch: p.ch, from: p.from, to: p.to };
+      setPlaceSheet(false);
+      navigate(r);
+    }
+  }
   function setPlaceSheet(open) {
     S.placeOpen = !!open;
     const sh = $('#cmp-place');
     const b = root.querySelector('.cmp-pane [data-act="place"]');
+    if (S.placeOpen) { pkInit(); pkRender(['#cmp-pk-book', '#cmp-pk-ch', '#cmp-pk-v']); }
+    else S.pk = null;
     if (sh) sh.hidden = !S.placeOpen;
     if (b) b.setAttribute('aria-expanded', String(S.placeOpen));
-    if (S.placeOpen) { const f = $('#cmp-book'); if (f) f.focus({ preventScroll: true }); }
+    if (S.placeOpen) { const f = $('#cmp-pk-book .cmp-pk-i.on') || $('#cmp-pk-book .cmp-pk-i'); if (f) f.focus({ preventScroll: true }); }
     else if (b && sh && sh.contains(document.activeElement)) b.focus({ preventScroll: true });
   }
   /* 「…」のメニュー（#723）／PC のアイコンのメニュー（#647）の開閉ボタン */
@@ -632,6 +752,7 @@
       + '<div class="cmp-mlist">'
       + mi('m-export', 'export', '書き出す', '記録したメモ・訳文を、テキストや Word に')
       + mi('m-import', 'import', '取り込む', 'いつも使う訳・自分の訳文を並べる')
+      + fontChoicesHtml()
       + mi('m-acct', 'user', 'アカウント', '契約の状態・学生の申告・ログアウト', ' aria-expanded="false" aria-controls="cmp-macct"')
       + `<div class="cmp-msub" id="cmp-macct" hidden><div class="cmp-macct-who"><span class="cmp-avatar fg-av" aria-hidden="true">${avatarHtml()}</span><p class="cmp-macct-st" data-acct-status>確かめています…</p></div>`
       + '<div class="cmp-menu-sec cmp-acct" data-account-badge></div>'
@@ -752,7 +873,7 @@
         <p class="cmp-mat-pre"><button type="button" class="cmp-btn" data-act="mats-all-tr">全ての訳文を選ぶ</button></p>
         ${box(MAT_GREEK, 'ギリシャ語')}${box(MAT_WO, '語順')}${box(MAT_DA, '文の構造')}
         <p class="cmp-mat-g">訳文</p>
-        ${CD.TRANSLATIONS.map((t) => box('tr:' + t.code, t.label)).join('')}
+        ${trChoices(cfg.mats).map((t) => box('tr:' + t.code, t.label)).join('')}
         <p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>
         ${[SLOT_IMP, SLOT_OWN].filter((k) => sel.has(k)).map((k) => box(k, SLOT_NAMES[k], '（置き場所。取り込んだ訳・自分の訳文がここに並びます）')).join('')}
         ${here.map((l) => box('mine:' + l, l)).join('')}${away.map((l) => box('mine:' + l, l, '（この章には未取り込みのため選べません）', true)).join('')}
@@ -921,6 +1042,13 @@
   function sheetHeadHtml(title) {
     return `<div class="cmp-sheet-h"><b>${esc(title)}</b><button type="button" class="cmp-ibtn" data-act="sheet-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>`;
   }
+  /* #725：スマホの材料の一覧には、公開側で休眠している訳（RVR1909＝スペイン語は #722 で非公開、Karl XII＝スウェーデン語）を出さない。
+     データ・PC の一覧はそのまま。保存済みの構成で選んでいるものだけは、外せるように一覧に残す */
+  const DORMANT_TR = ['KARLXII1873', 'RVR1909'];
+  function trChoices(keep) {
+    if (!isMobile()) return CD.TRANSLATIONS;
+    return CD.TRANSLATIONS.filter((t) => !DORMANT_TR.includes(t.code) || keep.includes('tr:' + t.code));
+  }
   /* 「読む」のシート：1つだけ選ぶ（ラジオ。PC の「○○を読む」のプルダウンと同じ選択肢） */
   function readChoicesHtml(idx) {
     const cur = readNow();
@@ -929,7 +1057,7 @@
     const role = roleOpenHtml(idx) ? `<p class="cmp-mat-act"><button type="button" class="cmp-sbtn" data-act="role-open">${ICO('role', 20)}<span>語の役割で読む（図だけを大きく）</span></button></p>` : '';
     return `<fieldset class="cmp-mats"><legend class="cmp-vh-only">読むもの（1つ選ぶ）</legend>`
       + `<p class="cmp-mat-g">原文</p>${[MAT_GREEK, MAT_WO, READ_DA].map((k) => radio(k, READ_NAMES[k])).join('')}`
-      + `<p class="cmp-mat-g">翻訳</p>${CD.TRANSLATIONS.map((t) => radio('tr:' + t.code, t.label)).join('')}`
+      + `<p class="cmp-mat-g">翻訳</p>${trChoices([cur]).map((t) => radio('tr:' + t.code, t.label)).join('')}`
       + `<p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>${mine.map((l) => radio('mine:' + l, l)).join('')}${mine.length ? '' : '<p class="cmp-note">この章に取り込んだ訳はまだありません。</p>'}`
       + `<p class="cmp-mat-act"><button type="button" class="cmp-sbtn" data-act="mine-mgr">${ICO('import', 20)}<span>自分の訳文を取り込む・管理する</span></button></p>${role}</fieldset>`;
   }
@@ -951,19 +1079,21 @@
     return `<span class="cmp-mat-n">${esc(matNowName(unit))}</span>${short}${ICO('down', 18)}`;
   }
   /* 材料のシートの中身（見出し＋選択肢）。PC は従来どおり比較のメニューだけ（textMenuHtml・otMenuHtml） */
-  /* #723：本文の文字サイズ（PC はメニューの「表示」）。スマホは「…」に頻度の低い操作だけを置くので、見せ方の設定として材料のシートの末尾に置く */
+  /* 本文の文字サイズ（PC はメニューの「表示」）。#725：スマホは「…」のメニューの1行（#723 では材料のシートの末尾に置いていた。
+     材料のシートは「何を読む／比べるか」だけにする）。選んだ後の処理は PC と同じ（#cmp-bar の change の cmp-fs） */
   function fontChoicesHtml() {
-    return `<fieldset class="cmp-mats cmp-fsz"><p class="cmp-mat-g">本文の文字の大きさ</p>${['小', '中', '大'].map((l, i) => `<label><input type="radio" name="cmp-fs" value="${i}"${cfg.font === i ? ' checked' : ''}> ${l}</label>`).join('')}</fieldset>`;
+    return `<div class="cmp-mi cmp-mfs" role="radiogroup" aria-labelledby="cmp-mfs-h">${ICO('textsize', 22)}<span class="cmp-mi-t"><b id="cmp-mfs-h">本文の文字の大きさ</b></span>`
+      + `<span class="cmp-mfs-seg">${['小', '中', '大'].map((l, i) => `<label><input type="radio" name="cmp-fs" value="${i}"${cfg.font === i ? ' checked' : ''}><span>${l}</span></label>`).join('')}</span></div>`;
   }
   function tmenuInnerHtml(unit, idx) {
     if (!isMobile()) return unit === 'otcmp' ? otMenuHtml() : textMenuHtml(unit, idx);
-    if (unit === 'read') return sheetHeadHtml('読むもの') + readChoicesHtml(idx) + fontChoicesHtml();
+    if (unit === 'read') return sheetHeadHtml('読むもの') + readChoicesHtml(idx);
     if (unit === 'text') {
       const role = roleOpenHtml(idx) ? `<p class="cmp-mat-act"><button type="button" class="cmp-sbtn" data-act="role-open">${ICO('role', 20)}<span>語の役割で読む（図だけを大きく）</span></button></p>` : '';
-      return sheetHeadHtml('比べるもの') + textMenuHtml(unit, idx) + role + fontChoicesHtml();
+      return sheetHeadHtml('比べるもの') + textMenuHtml(unit, idx) + role;
     }
-    if (unit === 'otcmp') return sheetHeadHtml('比べるもの') + otMenuHtml() + fontChoicesHtml();
-    return sheetHeadHtml('読むもの') + otReadChoicesHtml() + fontChoicesHtml();
+    if (unit === 'otcmp') return sheetHeadHtml('比べるもの') + otMenuHtml();
+    return sheetHeadHtml('読むもの') + otReadChoicesHtml();
   }
   /* #723 段階2：スマホの読む画面では、この1行を画面下のピル（ナビの上）に置く：［箇所 ▾｜材料 ▾｜読む／比較］。
      比較のときは材料の代わりに位置（例：3/7）と前・次の節のボタン（比較は1画面1節のページ送り：pageify）。比較の材料は各頁の見出しの
@@ -4456,7 +4586,6 @@
     else if (e.target.matches('.cmp-otread-sel')) setOtRead(e.target);
     else if (e.target.matches('.cmp-read-sel')) setRead(e.target);
     else if (e.target.name === 'cmp-read') setRead(e.target);   /* #719：スマホの「読む」のシート */
-    else if (e.target.name === 'cmp-fs') { setConfig({ font: Number(e.target.value) }); applyFont(); }   /* #723：スマホの材料のシートの文字の大きさ */
     else if (e.target.name === 'cmp-otread') setOtRead(e.target);
     else if (e.target.name === 'cmp-otmat') otLanesFromMenu(e.target);
     else if (e.target.name === 'cmp-mat') {
@@ -4576,7 +4705,7 @@
   }
   /* #666：「全ての訳文を選ぶ」（旧「全訳」の置き換え）：各翻訳と、この章に取り込んだ訳をすべてチェックする。ギリシャ語・語順はそのまま */
   function selectAllTranslations() {
-    const all = CD.TRANSLATIONS.map((t) => 'tr:' + t.code).concat(mineChapterLabels().map((l) => 'mine:' + l));
+    const all = trChoices([]).map((t) => 'tr:' + t.code).concat(mineChapterLabels().map((l) => 'mine:' + l));   /* #725：スマホは休眠の訳を足さない */
     const mats = cfg.mats.filter((k) => !all.includes(k)).concat(all);
     setConfig({ mats }, { rerender: 'text' });
     refreshSettings();
@@ -4739,6 +4868,7 @@
     if (act === 'prev' || act === 'next') { if (S.placeOpen) setPlaceSheet(false); shift(act === 'next' ? 1 : -1); }
     else if (act === 'place') { closeExport(); setPlaceSheet(!S.placeOpen); }   /* #719：スマホの箇所シート */
     else if (act === 'place-close') setPlaceSheet(false);
+    else if (act === 'pk-book' || act === 'pk-ch' || act === 'pk-v' || act === 'pk-go') pkAct(act, b.dataset.v);   /* #725：箇所シート（3列） */
     else if (act === 'settings') { closeExport(); setSettingsOpen($('#cmp-settings').hidden); }
     else if (act === 'settings-close') { setSettingsOpen(false); const sb = settingsBtn(); if (sb) sb.focus({ preventScroll: true }); }   /* #723：「…」のメニューの×・背景 */
     else if (act === 'm-export') { setSettingsOpen(false); openExport(); }   /* #723：「…」のメニューの中身 */
