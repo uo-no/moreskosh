@@ -319,10 +319,11 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     /* #603：本文の材料（追加仕様：本文の面のメニューの下段）。訳の上限は無く、6件以上で目安の一文が出る */
     await setMat(page, 'tr:BUN');
     const m4 = await page.evaluate(() => ({ dis: document.querySelectorAll('input[name="cmp-mat"]:disabled').length, many: !!document.querySelector('.cmp-tmenu .cmp-mat-many'), rows: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr')].map((x) => x.dataset.code) }));
-    for (const c of ['KARLXII1873', 'RVR1909']) await setMat(page, 'tr:' + c);
+    /* #726：休眠の訳（Karl XII・RVR1909）は PC の一覧にも出さなくなったため、6件目以降は語順・文の構造で数える */
+    for (const k of ['wo', 'da']) await setMat(page, k);
     const m6 = await page.evaluate(() => ({ open: !document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu').hidden, many: (document.querySelector('.cmp-tmenu:not([hidden]) .cmp-mat-many') || {}).textContent || '', rows: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr')].map((x) => x.dataset.code) }));
-    check('6 材料の訳に上限は無く（4つ目以降も選べる）、6件以上で「並列は5件までが見やすい目安です」', m4.dis === 0 && !m4.many && m4.rows.join() === 'JA1955,BUN,WEB' && m6.open && m6.many === '並列は5件までが見やすい目安です' && m6.rows.join() === 'JA1955,BUN,WEB,KARLXII1873,RVR1909', JSON.stringify({ m4, m6 }));
-    for (const c of ['KARLXII1873', 'RVR1909']) await setMat(page, 'tr:' + c, false);
+    check('6 材料の訳に上限は無く（4つ目以降も選べる）、6件以上で「並列は5件までが見やすい目安です」', m4.dis === 0 && !m4.many && m4.rows.join() === 'JA1955,BUN,WEB' && m6.open && m6.many === '並列は5件までが見やすい目安です' && m6.rows.join() === 'JA1955,BUN,WEB', JSON.stringify({ m4, m6 }));
+    for (const k of ['wo', 'da']) await setMat(page, k, false);
     check('6 5件以下に戻すと目安の一文は消える', !(await page.$('.cmp-tmenu .cmp-mat-many')), '');
     /* #603 追加仕様：「表示」パネルは見せ方だけ（材料のチェックも取り込みの入口も無い） */
     await page.click('[data-act="settings"]');
@@ -579,8 +580,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await h.ctx.close();
     const m = await open(SP, '/prep/mat/6-25');
     await settle(m.page);
-    const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), n: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-na28-note .cmp-na28-n').length, opts: [...document.querySelectorAll('.cmp-pane-h button, .cmp-pane-h option')].filter((x) => /本文の違い|底本/.test(x.textContent)).length }));
-    check('#545 モバイルでも本文の下に本文の違いの注釈が出る（#666：面の単位・タブとしては選ばない）', JSON.stringify(mu.u) === '["text"]' && mu.n === 1 && mu.opts === 0 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
+    /* #726：スマホ幅では本文の下でなく、1節ずつの各節の頁（本文の行の下）に「本文の違い」を付ける */
+    const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), n: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-page .cmp-vd-box .cmp-na28-n').length, under: document.querySelectorAll('.cmp-pane .cmp-na28-note').length, opts: [...document.querySelectorAll('.cmp-pane-h button, .cmp-pane-h option')].filter((x) => /本文の違い|底本/.test(x.textContent)).length }));
+    check('#545 モバイルでも本文の違いが出る（#726：1節ずつの節の頁に。本文の下には出さない。#666：面の単位・タブとしては選ばない）', JSON.stringify(mu.u) === '["text"]' && mu.n === 1 && mu.under === 0 && mu.opts === 0 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
     await m.ctx.close();
   }
 
@@ -1776,7 +1778,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       await closePop(r.page); await settle(r.page);
       const bk = await r.page.evaluate(() => ({ view: document.querySelector('.cmp-pane[data-unit="text"]').dataset.view || '', rows: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-mine-t').length }));
       check('#603 （#708）本文の面のメニューの材料に取り込んだ訳名が並び（#666 追記：文の構造も材料。語の役割は #683 で外した）、選ぶと本文の面に「入れる／直す」が出る。押すと入力のポップアップで管理が開き（本文の面はそのまま）、閉じて戻る',
-        !e0 && !!e1 && JSON.stringify(opt) === JSON.stringify(['greek', 'wo', 'da', 'tr:JA1955', 'tr:BUN', 'tr:WEB', 'tr:KARLXII1873', 'tr:RVR1909', 'mine:新改訳2017']) && mg.view === '' && mg.set && mg.dict && bk.view === '' && bk.rows === 3 && !r.page.errors.length, JSON.stringify({ opt, mg, bk }) + r.page.errors.join('|'));
+        !e0 && !!e1 && JSON.stringify(opt) === JSON.stringify(['greek', 'wo', 'da', 'tr:JA1955', 'tr:BUN', 'tr:WEB', 'mine:新改訳2017'])   /* #726：休眠の訳は出さない */ && mg.view === '' && mg.set && mg.dict && bk.view === '' && bk.rows === 3 && !r.page.errors.length, JSON.stringify({ opt, mg, bk }) + r.page.errors.join('|'));
       /* 材料は最低1つ：最後の1つは外せない（管理を開くとメニューは閉じるので開き直す） */
       for (const v of ['greek', 'mine:新改訳2017']) await setMat(r.page, v, false).catch(() => {});
       await openTMenu(r.page);
@@ -1895,8 +1897,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await openTMenu(page);
     await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mats-all-tr"]'); await settle(page);
     const all = await page.evaluate(() => ({ mats: window.__compare.config.mats.join(), rows: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr')].map((x) => x.dataset.code === 'MINE' ? 'mine:' + x.dataset.label : x.dataset.code).join(), open: !document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu').hidden }));
-    check('#666 「全ての訳文を選ぶ」で各翻訳とこの章に取り込んだ訳がすべてチェックされ、1節ずつ並ぶ', all.rows === 'JA1955,BUN,WEB,KARLXII1873,RVR1909,mine:新改訳2017' && all.open && /^greek,/.test(all.mats), JSON.stringify(all));
-    for (const k of ['tr:JA1955', 'tr:BUN', 'tr:WEB', 'tr:KARLXII1873', 'tr:RVR1909', 'mine:新改訳2017']) await setMat(page, k, false);
+    check('#666 「全ての訳文を選ぶ」で各翻訳とこの章に取り込んだ訳がすべてチェックされ、1節ずつ並ぶ', all.rows === 'JA1955,BUN,WEB,mine:新改訳2017'   /* #726：休眠の訳は足さない */ && all.open && /^greek,/.test(all.mats), JSON.stringify(all));
+    for (const k of ['tr:JA1955', 'tr:BUN', 'tr:WEB', 'mine:新改訳2017']) await setMat(page, k, false);
     const none = await page.evaluate(() => ({ mats: window.__compare.config.mats.join(), tr: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-tr').length, gk: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-gk').length }));
     check('#666 訳文のチェックをすべて外すと訳文は出ない（ギリシャ語だけが1節ずつ）', none.mats === 'greek' && none.tr === 0 && none.gk === 7, JSON.stringify(none));
     check('#666 二本立ての操作でエラーなし', !page.errors.length, page.errors.join('|'));

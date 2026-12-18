@@ -122,8 +122,9 @@ const SP = { width: 390, height: 844 };
     await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mats-all-tr"]'); await settle(page);
     const tb2 = await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (x) => x.textContent.replace('▾', '').trim());
     const trs = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr', (a) => a.length);
-    check('M5 「全ての訳文を選ぶ」でボタンの数と本文も替わる', tb2 === '比べるもの（6）' && trs === 5, JSON.stringify({ tb2, trs }));
-    for (const c of ['BUN', 'KARLXII1873', 'RVR1909']) { await page.uncheck(`.cmp-pane[data-unit="text"] .cmp-tmenu input[name="cmp-mat"][value="tr:${c}"]`); await settle(page); }
+    /* #726：休眠の訳（Karl XII・RVR1909）は PC の一覧にも出さず、「全ての訳文を選ぶ」でも足さない（3訳＋原語＝4） */
+    check('M5 「全ての訳文を選ぶ」でボタンの数と本文も替わる', tb2 === '比べるもの（4）' && trs === 3, JSON.stringify({ tb2, trs }));
+    for (const c of ['BUN']) { await page.uncheck(`.cmp-pane[data-unit="text"] .cmp-tmenu input[name="cmp-mat"][value="tr:${c}"]`); await settle(page); }
     await page.keyboard.press('Escape');
     /* M4：集めたものはバーから */
     await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);
