@@ -519,6 +519,7 @@
     const dl = $('#cmp-dockl');
     if (dl) { dl.innerHTML = ''; dl.hidden = true; }
     root.classList.remove('has-back');
+    renderChips();   /* #727：PC では箇所チップの列を出さない（隠すだけ。残した箇所は端末に残る） */
     /* #660：上部は3つの区画。左＝FishGate（ホーム＝ダッシュボードへの導線）、中央＝箇所指定、右＝集めたもの（件数）・書き出す・アカウント。
        順路（読む→集める→書き出す）が左から右へ読めるように、主作業の出口「書き出す」だけを黒いピルにする */
     $('#cmp-bar').innerHTML = `
@@ -611,6 +612,116 @@
     if (window.PrepIcons) window.PrepIcons.bindAvatar($('#cmp-macct .cmp-avatar'), window.Account && window.Account.user ? window.Account.user() : null);
     /* 本文の面の見出し（ピル）の箇所名も写し直す（箇所を移ったとき・シートの開閉） */
     document.querySelectorAll('.cmp-pane .cmp-place-b').forEach((x) => { x.outerHTML = placeBtnHtml(); });
+    renderChips();   /* #727：箇所チップの列（今開いている箇所のチップを濃くする） */
+  }
+  /* ───────── #727：箇所チップ（スマホ幅だけ）─────────
+     残しておきたい箇所を、画面の上端の列に［箇所名 ×］のチップで並べる（横スクロール、スクロールバーなし）。
+       ・残すのは明示の操作だけ：「…」のメニューの「この箇所を残す」。開いた箇所を自動で溜めない（履歴にしない）。
+         例外は最初の1回：この端末で残した箇所の記録がまだ無い（一度も保存していない）ときだけ、開いた箇所を1つチップにする。
+         全部外した後（空の一覧を保存した後）は、自動では足さない。
+       ・今開いている箇所のチップは濃くする（現在地）。下部のピルの箇所名が「今開いている箇所」。
+       ・チップを押すとその箇所へ移る（移る処理は箇所シートと同じ navigate。材料・記録の対象は箇所に追随する）。×で外す。
+       ・チップが1つも無いときは列を出さない。列の右端にアカウントのアバター（押すと「…」のメニューのアカウントを開く）。
+     箇所は箇所URLのパス（/prep/rom/3-21-26・章全体 /prep/jhn/1・章またぎ /prep/luk/1-1-2-3）で持つ。
+     保存はこの端末の localStorage（CHIPS_KEY）だけ。アカウントへは送らない */
+  const CHIPS_KEY = 'prep_place_chips_v1';
+  /* 残した箇所の一覧。まだ一度も保存していなければ null（最初の1回の判定に使う）。読めないパスは捨てる */
+  function chipsLoad() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(CHIPS_KEY) || 'null'); } catch (_) { d = null; }
+    if (!Array.isArray(d)) return null;
+    const books = bookList();
+    const out = [];
+    for (const x of d) if (typeof x === 'string' && !out.includes(x) && CD.parsePlacePath(x, books)) out.push(x);
+    return out;
+  }
+  function chipsSave(list) {
+    try { localStorage.setItem(CHIPS_KEY, JSON.stringify(list)); return true; } catch (_) { return false; }
+  }
+  function chipLabel(path) {
+    const p = CD.parsePlacePath(path, bookList());
+    if (!p) return path;
+    const n = pkBookName(p.book);
+    if (p.ch2 != null) return `${n} ${p.ch}:${p.from}–${p.ch2}:${p.to2}`;
+    if (p.to === Infinity) return `${n} ${p.ch}章`;
+    return `${n} ${p.ch}:${p.from}${p.to !== p.from ? '–' + p.to : ''}`;
+  }
+  const chipKept = () => { const l = chipsLoad(); return !!(l && S.ref && l.includes(placePathNow())); };
+  function renderChips() {
+    const el = $('#cmp-chips');
+    if (!el) return;
+    const off = () => { el.innerHTML = ''; el.hidden = true; };
+    if (!isMobile() || gated || !S.ref) { off(); return; }
+    const now = placePathNow();
+    let list = chipsLoad();
+    if (list === null) { list = [now]; chipsSave(list); }   /* 最初の1回だけ：開いた箇所をチップにする */
+    updateKeepItem();
+    if (!list.length) { off(); return; }
+    const sc = el.querySelector('.cmp-chips-l');
+    const keepLeft = sc ? sc.scrollLeft : 0;
+    el.innerHTML = `<div class="cmp-chips-l" role="list">${list.map((p) => {
+      const cur = p === now;
+      const l = esc(chipLabel(p));
+      return `<span class="cmp-chip${cur ? ' is-cur' : ''}" role="listitem"><button type="button" class="cmp-chip-b" data-act="chip-go" data-path="${esc(p)}"${cur ? ' aria-current="location"' : ''} title="${l}を開く">${l}</button>`
+        + `<button type="button" class="cmp-chip-x" data-act="chip-x" data-path="${esc(p)}" aria-label="${l}を残した箇所から外す" title="外す">${ICO('close', 16)}</button></span>`;
+    }).join('')}</div>`
+      + `<button type="button" class="cmp-chips-av" data-act="chip-acct" aria-haspopup="dialog" aria-controls="cmp-settings" aria-label="アカウント（契約の状態・学生の申告・ログアウト）" title="アカウント"><span class="cmp-avatar fg-av" aria-hidden="true">${avatarHtml()}</span></button>`;
+    el.hidden = false;
+    if (window.PrepIcons) window.PrepIcons.bindAvatar(el.querySelector('.cmp-chips-av'), window.Account && window.Account.user ? window.Account.user() : null);
+    /* 横の位置は描き直しの前を保ち、今の箇所のチップが見えていなければ見える位置へ寄せる */
+    const ns = el.querySelector('.cmp-chips-l');
+    ns.scrollLeft = keepLeft;
+    const c = ns.querySelector('.cmp-chip.is-cur');
+    if (c) {
+      const a = c.offsetLeft - ns.offsetLeft, b = a + c.offsetWidth;
+      if (a < ns.scrollLeft) ns.scrollLeft = Math.max(0, a - 8);
+      else if (b > ns.scrollLeft + ns.clientWidth) ns.scrollLeft = b - ns.clientWidth + 8;
+    }
+  }
+  /* 「…」のメニューの「この箇所を残す」⇄「残した箇所から外す」（今の箇所を残しているかで替える） */
+  function keepItemHtml() {
+    const kept = chipKept();
+    return `<button type="button" class="cmp-mi" data-act="m-keep" data-kept="${kept ? '1' : ''}">${ICO('pin', 22)}<span class="cmp-mi-t"><b>${kept ? '残した箇所から外す' : 'この箇所を残す'}</b>`
+      + `<span class="cmp-mi-s">${kept ? '画面の上の並びから外します' : '画面の上に並べて、押すと戻れます（この端末だけ）'}</span></span></button>`;
+  }
+  function updateKeepItem() {
+    const b = $('#cmp-settings [data-act="m-keep"]');
+    if (b) b.outerHTML = keepItemHtml();
+  }
+  function chipKeep() {
+    const now = placePathNow();
+    const list = chipsLoad() || [];
+    if (!list.includes(now)) list.push(now);
+    if (!chipsSave(list)) { showToast('この端末に保存できませんでした。'); return; }
+    renderChips();
+    showToast(`${chipLabel(now)} を上に残しました`);
+  }
+  function chipRemove(path, focusAfter) {
+    const list = (chipsLoad() || []).filter((x) => x !== path);
+    const el = $('#cmp-chips');
+    const items = el ? [...el.querySelectorAll('.cmp-chip-b')].map((x) => x.dataset.path) : [];
+    const i = items.indexOf(path);
+    chipsSave(list);
+    renderChips();
+    if (!focusAfter) return;
+    /* ×で外したら、隣のチップ（無ければ「…」）へ焦点を移す */
+    const next = list.length ? list[Math.min(Math.max(i, 0), list.length - 1)] : null;
+    const t = next && el ? [...el.querySelectorAll('.cmp-chip-b')].find((x) => x.dataset.path === next) : null;
+    const f = t || root.querySelector('.cmp-more-b');
+    if (f) f.focus({ preventScroll: true });
+  }
+  /* チップの箇所へ移る（箇所シートの「開く」と同じ移り方。戻る先・検索結果の戻り先は持ち越さない） */
+  async function chipGo(path) {
+    if (S.ref && path === placePathNow()) return;
+    const p = CD.parsePlacePath(path, bookList());
+    if (!p) return;
+    if (S.placeOpen) setPlaceSheet(false);
+    if (p.ch2 != null) {
+      S.linkBack = null; S.searchBack = null; S.searchHit = '';
+      S.span = { book: p.book, ch: p.ch, from: p.from, ch2: p.ch2, to2: p.to2 };
+      loadSpanCollected();
+      await navigate(spanSegment(p.ch), { keepSpan: true });
+    } else await navigate(p);
   }
   /* ───────── #725：箇所シート（3列）の選択 ─────────
      書を押す＝選ぶだけ（章・節の列が替わる。今の書に戻したときは今の章）。章を押す＝選ぶだけ（節の列が替わる。節の選択は外す）。
@@ -752,6 +863,7 @@
     const mi = (act, ico, label, sub, extra) => `<button type="button" class="cmp-mi" data-act="${act}"${extra || ''}>${ICO(ico, 22)}<span class="cmp-mi-t"><b>${esc(label)}</b><span class="cmp-mi-s">${esc(sub)}</span></span>${extra ? ICO('down', 18, { cls: 'cmp-mi-d' }) : ''}</button>`;
     return `<div class="cmp-sheet-h"><b id="cmp-menu-h">メニュー</b><button type="button" class="cmp-ibtn" data-act="settings-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>`
       + '<div class="cmp-mlist">'
+      + keepItemHtml()   /* #727：箇所チップ（画面の上に残す） */
       + mi('m-export', 'export', '書き出す', '記録したメモ・訳文を、テキストや Word に')
       + mi('m-import', 'import', '取り込む', 'いつも使う訳・自分の訳文を並べる')
       + fontChoicesHtml()
@@ -5070,6 +5182,15 @@
     else if (act === 'm-export') { setSettingsOpen(false); openExport(); }   /* #723：「…」のメニューの中身 */
     else if (act === 'm-import') { setSettingsOpen(false); openMineMgr(settingsBtn()); }
     else if (act === 'm-acct' || act === 'm-about') toggleMenuSub(b);
+    else if (act === 'm-keep') { setSettingsOpen(false); if (b.dataset.kept) chipRemove(placePathNow()); else chipKeep(); }   /* #727 */
+    else if (act === 'chip-go') chipGo(b.dataset.path);
+    else if (act === 'chip-x') chipRemove(b.dataset.path, true);
+    else if (act === 'chip-acct') {   /* #727：列の右端のアバター＝「…」のメニューのアカウントを開いた形 */
+      closeExport();
+      setSettingsOpen(true);
+      const ab = $('#cmp-settings [data-act="m-acct"]');
+      if (ab) { if (ab.getAttribute('aria-expanded') !== 'true') toggleMenuSub(ab); ab.focus({ preventScroll: true }); }
+    }
     else if (act === 'm-logout') { const A1 = acct(); b.disabled = true; Promise.resolve(A1 && A1.signOut ? A1.signOut('local') : null).catch(() => {}).then(() => location.reload()); }
     else if (act === 'export-close') closeExport(true);
     else if (act === 'collected') openCollected();
@@ -5080,6 +5201,7 @@
   bar.addEventListener('click', barAct);
   /* #723：ナビの行の左の丸ボタン（戻る・「…」）も同じ処理 */
   if ($('#cmp-dockl')) $('#cmp-dockl').addEventListener('click', barAct);
+  if ($('#cmp-chips')) $('#cmp-chips').addEventListener('click', barAct);   /* #727：箇所チップの列 */
   bar.addEventListener('change', (e) => {
     const t = e.target;
     if (t.id === 'cmp-preset') { if (t.value) setLayout(t.value); return; }
@@ -5103,7 +5225,7 @@
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.cmp-tmenu, .cmp-tmenu-b')) closeTextMenus();
     const p = $('#cmp-settings');
-    if (p && !p.hidden && !e.target.closest('#cmp-settings, [data-act="settings"]')) {
+    if (p && !p.hidden && !e.target.closest('#cmp-settings, [data-act="settings"], [data-act="chip-acct"]')) {
       p.hidden = true;
       const b = settingsBtn();
       if (b) b.setAttribute('aria-expanded', 'false');
@@ -5771,7 +5893,7 @@
     navigate(spanSegment(c), { keepSpan: true });
   });
   function hideChrome() {
-    for (const id of ['#cmp-bar', '#cmp-span', '#cmp-mnav', '#cmp-hint', '#cmp-dockl']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
+    for (const id of ['#cmp-bar', '#cmp-chips', '#cmp-span', '#cmp-mnav', '#cmp-hint', '#cmp-dockl']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
     main.className = 'cmp-main';
     main.style.cssText = '';
   }
