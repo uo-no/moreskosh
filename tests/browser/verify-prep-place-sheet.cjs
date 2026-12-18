@@ -1,0 +1,192 @@
+#!/usr/bin/env node
+/**
+ * verify-prep-place-sheet.cjs — FishGate 箇所選択シートの統一（キュー #725）のブラウザ検証
+ *
+ * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
+ * 箇所シートの基本の操作（書・章・節の範囲・開く・前後・閉じる）は verify-prep-skeleton K3。ここではそれ以外の受け入れ条件：
+ *   P1. スマホ（390×844）：旧約の書も同じ3列で選べる（「旧約（自分の訳文だけ）」の見出しの下。節の一覧も出る）。
+ *       章全体を開いているときは節を選ばない形（「○章を開く」）で開く
+ *   P2. スマホ：本文の文字の大きさは「…」のメニューにあり（小・中・大）、選ぶと本文に効く。材料のシートには無い
+ *   P3. スマホ：材料の一覧に休眠の訳（Karl XII・RVR1909）は出ない。ただし保存済みの構成で選んでいるものは、外せるように一覧に残る
+ *   P4. スマホ：材料のシートを開いている間、下部ナビ・丸ボタンはシートに重ならない（隠れる）
+ *   P5. PC（1280×900）：従来どおり（箇所はバーのドロップダウン、3列のシートは無い、材料の一覧は5訳、文字サイズはメニューの「表示」）
+ *   あわせて：ページのエラーなし
+ *
+ * 実行：node tests/browser/verify-prep-place-sheet.cjs  （SHOTS=<dir> でスクリーンショットを保存）
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
+const { serve } = require('./lib/pdf-static-server.cjs');
+
+const SHOTS = process.env.SHOTS || '';
+const results = [];
+const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
+const SP = { width: 390, height: 844 };
+const PC = { width: 1280, height: 900 };
+const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); } };
+const json = (status, body) => ({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+
+async function open(browser, url, opt = {}) {
+  const mob = opt.vp !== PC;
+  const ctx = await browser.newContext(Object.assign({ viewport: opt.vp || SP, serviceWorkers: 'block' }, mob ? { hasTouch: true, isMobile: true } : {}));
+  await ctx.route(SB + '/**', (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    if (p === '/rest/v1/subscriptions') return route.fulfill(json(200, ACTIVE_SUB()));
+    if (/^\/rest\/v1\/rpc\/is_/.test(p)) return route.fulfill(json(200, false));
+    if (p === '/auth/v1/user') return route.fulfill(json(200, JSON.parse(sessionJson()).user));
+    if (p === '/rest/v1/user_settings') return route.fulfill(json(406, { code: 'PGRST116' }));
+    return route.fulfill(json(200, []));
+  });
+  await ctx.addInitScript(({ key, s, store }) => {
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, s);
+      const n = String(Date.now()); localStorage.setItem('acct_last_used_v1', n); localStorage.setItem('acct_last_touch_v1', n);
+      localStorage.setItem('prep_hint_flow_done_v1', '1'); localStorage.setItem('prep_hint_mine_done_v1', '1'); localStorage.setItem('prep_hint_rednote_done_v1', '1');
+      for (const [k, v] of Object.entries(store || {})) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+    } catch (_) { /* noop */ }
+  }, { key: STORAGE_KEY, s: sessionJson(), store: opt.store || null });
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  await page.goto(url);
+  await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
+  await page.waitForTimeout(800);
+  return { ctx, page };
+}
+/* 材料のシートを開く（読む＝ピルの材料ボタン。1節ずつ＝ピルの「比べるもの」） */
+async function openMats(page) {
+  await page.locator('.cmp-pill-h .cmp-tmenu-b:visible').first().click();
+  await page.waitForTimeout(300);
+}
+const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.cmp-pane .cmp-tmenu:not([hidden]) input[name="cmp-mat"], .cmp-pane .cmp-tmenu:not([hidden]) input[name="cmp-read"]')].map((x) => x.value));
+
+(async () => {
+  const srv = await serve();
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const browser = await chromium.launch();
+  const errors = [];
+  try {
+    /* ───── P1：旧約の書 ───── */
+    {
+      const { ctx, page } = await open(browser, base + '/prep/rom/8-1-4');
+      await page.click('.cmp-pane [data-act="place"]');
+      await page.waitForTimeout(300);
+      const g = await page.evaluate(() => { const c = document.getElementById('cmp-pk-book'); const h = c.querySelector('.cmp-pk-g'); const after = h ? [...c.querySelectorAll('.cmp-pk-g ~ .cmp-pk-i')].map((e) => e.dataset.v) : []; return { head: h ? h.textContent : '', first: after[0], deu: after.includes('DEU'), nt: [...c.querySelectorAll('.cmp-pk-i')].indexOf(c.querySelector('[data-v="DEU"]')) > [...c.querySelectorAll('.cmp-pk-i')].indexOf(c.querySelector('[data-v="REV"]')) }; });
+      check('P1 書の列：新約の後に「旧約（自分の訳文だけ）」の見出しと旧約の書', g.head === '旧約（自分の訳文だけ）' && g.first === 'GEN' && g.deu && g.nt, JSON.stringify(g));
+      await page.locator('#cmp-pk-book [data-v="DEU"]').scrollIntoViewIfNeeded();
+      await page.click('#cmp-pk-book [data-v="DEU"]');
+      await page.waitForTimeout(300);
+      await page.click('#cmp-pk-ch [data-v="6"]');
+      await page.waitForFunction(() => document.querySelectorAll('#cmp-pk-v .cmp-pk-i').length > 5, null, { timeout: 15000 }).catch(() => {});
+      const vs = await page.evaluate(() => [...document.querySelectorAll('#cmp-pk-v .cmp-pk-i')].map((e) => e.dataset.v));
+      check('P1 旧約の章を選ぶと節の一覧が出る（申命記 6章）', vs[0] === '1' && vs.length >= 20, `${vs.length} 節`);
+      await page.click('#cmp-pk-v [data-v="4"]');
+      await page.click('#cmp-pk-v [data-v="9"]');
+      await shot(page, 'sp-place-ot');
+      await page.click('#cmp-place [data-act="pk-go"]');
+      await page.waitForFunction(() => window.__compare.state.ref.book === 'DEU', null, { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(800);
+      const st = await page.evaluate(() => ({ ref: window.__compare.state.ref, path: location.pathname, open: !document.getElementById('cmp-place').hidden }));
+      check('P1 旧約の範囲へ移れる（申命記 6:4–9）', st.ref.book === 'DEU' && st.ref.ch === 6 && st.ref.from === 4 && st.ref.to === 9 && st.path === '/prep/deu/6-4-9' && !st.open, JSON.stringify(st));
+      errors.push(...page.errors);
+      await ctx.close();
+    }
+
+    /* ───── P2〜P4：スマホの「…」と材料のシート ───── */
+    {
+      const { ctx, page } = await open(browser, base + '/prep/jhn/1-1-5');
+      await page.click('#cmp-dockl [data-act="settings"]');
+      await page.waitForTimeout(300);
+      const m = await page.evaluate(() => { const r = document.querySelector('#cmp-settings .cmp-mfs'); return { has: !!r, label: r ? r.querySelector('b').textContent : '', opts: r ? [...r.querySelectorAll('label')].map((l) => l.textContent.trim()) : [], checked: r ? (r.querySelector('input:checked') || {}).value : null, h: r ? Math.min(...[...r.querySelectorAll('label span')].map((e) => e.getBoundingClientRect().height)) : 0 }; });
+      check('P2 「…」のメニューに本文の文字の大きさ（小・中・大、押せる高さ 44px 以上）', m.has && m.label === '本文の文字の大きさ' && m.opts.join() === '小,中,大' && m.checked === '1' && m.h >= 44, JSON.stringify(m));
+      await shot(page, 'sp-menu-font');
+      await page.click('#cmp-settings .cmp-mfs label:nth-child(3)');
+      await page.waitForTimeout(300);
+      const f = await page.evaluate(() => ({ cls: document.getElementById('cmp-root').classList.contains('cmp-fs-2'), saved: JSON.parse(localStorage.getItem('compare_config_v1')).font }));
+      check('P2 「大」を選ぶと本文に効き、構成に保存される', f.cls && f.saved === 2, JSON.stringify(f));
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      await openMats(page);
+      const ms = await page.evaluate(() => ({ fs: document.querySelectorAll('.cmp-pane .cmp-tmenu input[name="cmp-fs"]').length, open: !!document.querySelector('.cmp-pane .cmp-tmenu:not([hidden])') }));
+      check('P2 材料のシートには文字の大きさが無い', ms.open && ms.fs === 0, JSON.stringify(ms));
+      const vals = await matValues(page);
+      check('P3 材料の一覧に休眠の訳（Karl XII・RVR1909）は出ない', vals.length > 0 && !vals.some((v) => /KARLXII|RVR/.test(v)) && vals.includes('tr:WEB'), vals.join());
+      const nav = await page.evaluate(() => {
+        const p = document.querySelector('.cmp-pane .cmp-tmenu:not([hidden])').getBoundingClientRect();
+        const pts = [[60, p.bottom - 20], [200, p.bottom - 20], [340, p.bottom - 20]];
+        return { nav: getComputedStyle(document.getElementById('cmp-mnav')).visibility, dock: getComputedStyle(document.getElementById('cmp-dockl')).visibility, bottom: Math.round(p.bottom), h: innerHeight, hits: pts.map(([x, y]) => { const e = document.elementFromPoint(x, y); return !!(e && e.closest('.cmp-tmenu')); }) };
+      });
+      check('P4 材料のシートの間は下部ナビ・丸ボタンが隠れ、シートの下端まで見える', nav.nav === 'hidden' && nav.dock === 'hidden' && nav.bottom === nav.h && nav.hits.every(Boolean), JSON.stringify(nav));
+      await shot(page, 'sp-mats');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      const after = await page.evaluate(() => getComputedStyle(document.getElementById('cmp-mnav')).visibility);
+      check('P4 シートを閉じると下部ナビが戻る', after === 'visible', after);
+      errors.push(...page.errors);
+      await ctx.close();
+    }
+    /* P3：保存済みの構成で休眠の訳を選んでいるとき（比較）＝外せるように一覧に残る */
+    {
+      const { ctx, page } = await open(browser, base + '/prep/jhn/1-1-5');
+      await page.evaluate(() => { const k = 'compare_config_v1'; const c = JSON.parse(localStorage.getItem(k) || 'null') || JSON.parse(JSON.stringify(window.__compare.config)); c.mats = ['greek', 'tr:JA1955', 'tr:RVR1909']; c.m = Object.assign({}, c.m, { lane: 'text' }); localStorage.setItem(k, JSON.stringify(c)); });
+      await page.reload();
+      await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
+      await page.waitForTimeout(800);
+      await openMats(page);
+      const vals = await matValues(page);
+      check('P3 選んでいる休眠の訳（RVR1909）は一覧に残り（外せる）、選んでいない Karl XII は出ない', vals.includes('tr:RVR1909') && !vals.includes('tr:KARLXII1873'), vals.join());
+      await page.click('.cmp-pane .cmp-tmenu:not([hidden]) [data-act="mats-all-tr"]');
+      await page.waitForTimeout(400);
+      const mats = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).mats);
+      check('P3 「全ての訳文を選ぶ」は休眠の Karl XII を足さない', !mats.includes('tr:KARLXII1873') && mats.includes('tr:BUN') && mats.includes('tr:WEB'), mats.join());
+      errors.push(...page.errors);
+      await ctx.close();
+    }
+
+    /* P1：章全体を開いているときは、節を選ばない形で開く（51節すべてを選んだ形にしない） */
+    {
+      const { ctx, page } = await open(browser, base + '/prep/jhn/1');
+      await page.click('.cmp-pane [data-act="place"]');
+      await page.waitForTimeout(300);
+      const w = await page.evaluate(() => ({ go: document.querySelector('#cmp-place [data-act="pk-go"]').textContent, on: document.querySelectorAll('#cmp-pk-v .cmp-pk-i.on').length, n: document.querySelectorAll('#cmp-pk-v .cmp-pk-i').length }));
+      check('P1 章全体を開いているときは「ヨハネ 1章を開く」（節は選ばない形。節の一覧は出る）', w.go === 'ヨハネ 1章を開く' && w.on === 0 && w.n === 51, JSON.stringify(w));
+      errors.push(...page.errors);
+      await ctx.close();
+    }
+
+    /* ───── P5：PC は従来どおり ───── */
+    {
+      const { ctx, page } = await open(browser, base + '/prep/rom/3-21-26', { vp: PC });
+      const pc = await page.evaluate(() => ({
+        sel: ['cmp-book', 'cmp-ch', 'cmp-vf', 'cmp-vt'].map((id) => { const e = document.getElementById(id); return !!e && e.tagName === 'SELECT' && !!e.offsetParent; }),
+        pk: !!document.querySelector('.cmp-pk, #cmp-pk-book'), dock: getComputedStyle(document.getElementById('cmp-dockl')).display,
+      }));
+      check('P5 PC：箇所はバーのドロップダウン（書・章・開始節・終了節）、3列のシートは無い', pc.sel.every(Boolean) && !pc.pk && pc.dock === 'none', JSON.stringify(pc));
+      await page.selectOption('#cmp-ch', '5');
+      await page.waitForFunction(() => window.__compare.state.ref.ch === 5, null, { timeout: 15000 }).catch(() => {});
+      check('P5 PC：ドロップダウンで章を移れる（従来どおり）', await page.evaluate(() => window.__compare.state.ref.ch === 5 && location.pathname === '/prep/rom/5'));
+      const trs = await page.evaluate(() => { const m = document.querySelector('.cmp-pane .cmp-tmenu'); return m ? [...m.querySelectorAll('input[name="cmp-mat"]')].map((x) => x.value).filter((v) => v.startsWith('tr:')) : []; });
+      check('P5 PC：材料の一覧は従来の5訳', trs.join() === 'tr:JA1955,tr:BUN,tr:WEB,tr:KARLXII1873,tr:RVR1909', trs.join());
+      await page.click('#cmp-bar [data-act="settings"]');
+      await page.waitForTimeout(300);
+      const fsN = await page.evaluate(() => ({ menu: document.querySelectorAll('#cmp-settings #cmp-view input[name="cmp-fs"]').length, mfs: document.querySelectorAll('.cmp-mfs').length }));
+      check('P5 PC：文字サイズはメニューの「表示」（従来どおり）', fsN.menu === 3 && fsN.mfs === 0, JSON.stringify(fsN));
+      await shot(page, 'pc-bar');
+      errors.push(...page.errors);
+      await ctx.close();
+    }
+    check('ページのエラーなし', errors.length === 0, errors.join(' / '));
+  } finally {
+    await browser.close();
+    srv.close();
+  }
+  const fail = results.filter((r) => !r.ok).length;
+  console.log(`\n${results.length - fail}/${results.length} PASS`);
+  process.exit(fail ? 1 : 0);
+})();
