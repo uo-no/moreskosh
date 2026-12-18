@@ -68,11 +68,35 @@ function _syncMobileLocationLabel() {
     if (AppState.ui.view !== 'bible') {
         el.textContent = '';
         if (btn) btn.style.display = 'none';
+        _syncMobilePillLabels();
         return;
     }
 
     if (btn) btn.style.display = '';
     el.textContent = _bibleHeaderLabel();
+    _syncMobilePillLabels();
+}
+
+/* #724 スマホ読書モードの下部ピル（≤760px）の2つのラベル。
+   箇所＝ヘッダーのボタンと同じ表示（_bibleHeaderLabel）。読み方＝今選んでいる読み方の名前（読み方シートの行と同じ文言）。
+   表示するだけで、選択の経路（_openMobileBookPicker / _openMobileModePicker）は従来のまま。 */
+function _mpillModeLabel() {
+    const baseId = ((window.I18N && window.I18N.baseTranslation) || 'JA1955');
+    const list = (typeof MN_MODE_LIST !== 'undefined') ? MN_MODE_LIST : [];
+    const base = baseId === 'WEB' ? { id: 'WEB', label: 'Text (World English Bible)', i18n: 'mode.WEB.picker' }
+        : baseId === 'RVR1909' ? { id: 'RVR1909', label: 'Texto (Reina-Valera 1909)', i18n: 'mode.RVR1909.picker' }
+        : baseId === 'KARLXII1873' ? { id: 'KARLXII1873', label: 'Text (Karl XII:s bibel 1873)', i18n: 'mode.KARLXII1873.picker' }
+        : list[0];
+    const items = base ? [base, ...list.slice(1)] : [];
+    const cur = items.find(it => it.id === _transA) || items[0];
+    return cur ? _T(cur.i18n, cur.label) : _T('fab.chooseMode', '読み方を選ぶ');
+}
+
+function _syncMobilePillLabels() {
+    const loc  = document.getElementById('mobile-pill-loc-label');
+    const mode = document.getElementById('mobile-pill-mode-label');
+    if (loc) loc.textContent = AppState.ui.view === 'bible' ? _bibleHeaderLabel() : _T('fab.chooseBook', '書物を選ぶ');
+    if (mode) mode.textContent = _mpillModeLabel();
 }
 
 /* ── MN: FAB ────────────────────────────────────────────────────────────── */
@@ -119,9 +143,11 @@ function _moreMenuOpen() {
     const menu    = document.getElementById('mobile-more-menu');
     const overlay = document.getElementById('mobile-more-overlay');
     const btn     = document.getElementById('mobile-more-btn');
+    const pbtn    = document.getElementById('mobile-pill-more');
     if (menu)    { menu.classList.add('open'); menu.removeAttribute('aria-hidden'); }
     if (overlay) { overlay.style.display = 'block'; }
     if (btn)     { btn.setAttribute('aria-expanded', 'true'); }
+    if (pbtn)    { pbtn.setAttribute('aria-expanded', 'true'); }
 }
 
 function _moreMenuClose() {
@@ -129,9 +155,11 @@ function _moreMenuClose() {
     const menu    = document.getElementById('mobile-more-menu');
     const overlay = document.getElementById('mobile-more-overlay');
     const btn     = document.getElementById('mobile-more-btn');
+    const pbtn    = document.getElementById('mobile-pill-more');
     if (menu)    { menu.classList.remove('open'); menu.setAttribute('aria-hidden', 'true'); }
     if (overlay) { overlay.style.display = 'none'; }
     if (btn)     { btn.setAttribute('aria-expanded', 'false'); }
+    if (pbtn)    { pbtn.setAttribute('aria-expanded', 'false'); }
 }
 
 function _moreMenuToggle() { _moreMenuIsOpen ? _moreMenuClose() : _moreMenuOpen(); }
@@ -532,6 +560,7 @@ function _mmpSelectMode(id) {
     _applyTransMode('single');
     syncUrlState();
     renderCurrentPage();
+    _syncMobilePillLabels();
 }
 
 /* ══════════════════════════════════════════════════════════════

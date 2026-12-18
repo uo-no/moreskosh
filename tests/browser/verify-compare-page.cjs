@@ -1803,7 +1803,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       await setRead(m.page, 0, 'da');
       const m3 = await m.page.evaluate(() => { const p = document.querySelector('.cmp-pane[data-idx="0"]'); return { u: window.__compare.visibleUnits().join(), b: p.querySelector('.cmp-rtab.on').textContent.trim(), mb: (p.querySelector('.cmp-mat-b') || {}).textContent.trim(), mat: p.querySelectorAll('.cmp-tmenu input[name="cmp-mat"]').length, da: p.querySelectorAll('.da-sentence').length }; });
       /* #719：スマホは1行の [材料名 ▾][読む｜比較]。タブの名前は「読む」のまま、選んだものは材料のボタンに出る */
-      check('#666→#719 モバイル：[材料 ▾] のシートで文の構造を選べ（ボタンに「文の構造」、タブは「読む」）、比べるものの段は出さない', m3.u === 'read' && m3.b === '読む' && m3.mb === '文の構造' && m3.mat === 0 && m3.da > 0 && !m.page.errors.length, JSON.stringify(m3));
+      check('#666→#719 モバイル：[材料 ▾] のシートで文の構造を選べ（ボタンに「文の構造」、タブは「本文」（#724：「読む」→「本文」））、比べるものの段は出さない', m3.u === 'read' && m3.b === '本文' && m3.mb === '文の構造' && m3.mat === 0 && m3.da > 0 && !m.page.errors.length, JSON.stringify(m3));
       await m.ctx.close();
     }
   }

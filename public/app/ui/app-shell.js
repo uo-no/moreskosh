@@ -194,6 +194,9 @@ function _syncUrlImportSourceButton() {
         sourceUrl = sessionStorage.getItem('app_url_import_source');
     } catch (_) { /* 読み取り不可時は非表示のまま安全側に倒す */ }
     btn.style.display = sourceUrl ? 'block' : 'none';
+    /* #724 ≤760px では上部ヘッダーが無いため、同じ導線を ⋯ メニューにも出す（表示条件は同じ） */
+    const mbtn = document.getElementById('mobile-more-source');
+    if (mbtn) mbtn.hidden = !sourceUrl;
 }
 
 /* app_url_import_source を http/https URL として検証済みの形で返す。

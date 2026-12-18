@@ -6116,6 +6116,42 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
 
 
     <!-- Mobile StudyPanel comparison polish: presentation only; keep reading data and interactions unchanged. -->
+    <style id="mobile-reader-pill">
+    /* #724 スマホ読書モード（≤760px）：箇所・読み方を画面下部の1行ピルへ。
+       寸法は FishGate 上段ピルと同じ：ピル高 52px・中身のタップ領域 44px・文字 14.4px（--text-body）。
+       見た目（半透明＋ぼかし＋薄い影、左右 12px、下は max(8px, safe-area)）も FishGate 下部ナビ（css/prep-nav.css）と揃える。
+       PC・761〜900px は従来どおり（ヘッダー＋FAB）。 */
+    #mobile-pill { display: none; }
+    .mmi-pill-only { display: none; }
+    @media (max-width: 760px) {
+        .app-header { display: none; }                       /* 本文を画面の上端から始める（箇所は下のピルへ） */
+        .container { padding-top: env(safe-area-inset-top, 0px); box-sizing: border-box; }
+        #mobile-fab, #mobile-fab-overlay { display: none !important; }
+        #mobile-pill { position: fixed; z-index: 100; left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 2px; height: 52px; box-sizing: border-box; padding: 4px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+        .mpill-b { flex: 0 1 auto; min-width: 0; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 2px; padding: 0 var(--space-sm) 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-main); font: inherit; font-size: var(--text-body); font-weight: 600; line-height: 1.2; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .mpill-b:active { background: rgba(0, 0, 0, 0.06); }
+        .mpill-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+        .mpill-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .mpill-chev { flex: none; font-size: 0.7em; opacity: 0.5; }
+        .mpill-loc { flex: 1 1 auto; }
+        .mpill-mode { flex: 0 1 auto; margin-left: 2px; border-left: 1px solid var(--border); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; font-weight: 500; }
+        .mpill-more { flex: none; width: 44px; padding: 0; justify-content: center; margin-left: auto; border-left: 1px solid var(--border); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.04em; }
+        /* 本文の最後の行がピルに隠れない（FAB 用の 80px をピル用に置き換え） */
+        #main-reading-area { padding-bottom: calc(52px + max(8px, env(safe-area-inset-bottom, 0px)) + var(--space-lg)); }
+        /* ピルが邪魔になる場面では隠す（FishGate の語カード表示中と同じ）：読解・節の詳細・箇所/読み方シート・語の吹き出し・ハイライト選択バー */
+        #app.mobile-study-open #mobile-pill, #app.mobile-mvv-open #mobile-pill, #app.mobile-picker-open #mobile-pill,
+        body:has(#word-peek) #mobile-pill, body:has(#hl-selection-bar.hl-open) #mobile-pill { display: none; }
+        /* ⋯ メニューはピルの上に開く */
+        #mobile-more-menu { top: auto; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 52px + 8px); z-index: 101; min-width: 220px; }
+        #mobile-more-menu .mobile-more-item { min-height: 48px; }
+        .mmi-pill-only { display: flex; }
+        .mmi-pill-only[hidden] { display: none; }
+        .mmi-lang { gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); }
+        .mpill-lang-b { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 var(--space-xs); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); background: none; color: var(--text-main); font: inherit; font-size: var(--text-body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .mpill-lang-b.active { background: var(--accent-light); color: var(--accent); border-color: transparent; font-weight: 600; }
+        .share-toast { bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 52px + var(--space-md)); }
+    }
+    </style>
     <style id="mobile-study-panel-comparison-polish">
     @media (max-width: 600px) {
       #word-list-view .wlv-reading-passage-note,
@@ -6595,6 +6631,13 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
 
         <!-- MN: FAB Navigation Overlay（≤900px） -->
         <div id="mobile-fab-overlay" onclick="_fabClose()"></div>
+        <!-- #724 スマホ読書モード（≤760px）：箇所・読み方を画面下部の1行ピルに置く（FishGate 段階2と同じ場所・同じ寸法）。
+             761〜900px は従来のヘッダー＋FAB のまま。ピルは ≤760px だけ表示（CSS）。 -->
+        <div id="mobile-pill" role="toolbar">
+            <button type="button" id="mobile-pill-loc" class="mpill-b mpill-loc" onclick="_openMobileBookPicker()" aria-haspopup="dialog" aria-label="書物と章を選ぶ" data-i18n-aria-label="ui.chooseBookAndChapter"><span id="mobile-pill-loc-label" class="mpill-t"></span><span class="mpill-chev" aria-hidden="true">▾</span></button>
+            <button type="button" id="mobile-pill-mode" class="mpill-b mpill-mode" onclick="_openMobileModePicker()" aria-haspopup="dialog" aria-label="読み方を選ぶ" data-i18n-aria-label="fab.chooseMode"><span id="mobile-pill-mode-label" class="mpill-t"></span><span class="mpill-chev" aria-hidden="true">▾</span></button>
+            <button type="button" id="mobile-pill-more" class="mpill-b mpill-more" onclick="_moreMenuToggle()" aria-haspopup="true" aria-expanded="false" aria-label="その他のメニュー" data-i18n-aria-label="ui.otherMenu">⋯</button>
+        </div>
         <!-- MN: Mobile FAB Navigation（≤900px のみ表示） -->
         <div id="mobile-fab">
             <div id="mobile-fab-menu" role="menu" aria-label="ナビゲーション" aria-hidden="true">
@@ -6706,6 +6749,14 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
     <button class="mobile-more-item" onclick="showRecentVerses(); _moreMenuClose();" role="menuitem"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4.2h4.2"/><path d="M12 8v4.2l2.8 1.8"/></svg><span data-i18n="more.recent">最近読んだ箇所</span></button>
     <!-- #539 使い方ガイド（日本語 UI のみ） -->
     <button class="mobile-more-item guide-entry" onclick="_moreMenuClose(); GuideMode.open('reader');" role="menuitem"><span class="ui-ico-pad" aria-hidden="true"></span><span>使い方ガイド</span></button>
+    <!-- #724 ≤760px：FAB が無くなるぶん、言語・検索・元サイトへの導線をここに置く（≥761px は CSS で隠す） -->
+    <div class="mobile-more-item mmi-pill-only mmi-lang" role="group" aria-label="言語を切り替える" data-i18n-aria-label="fab.switchLang">
+        <button type="button" class="mpill-lang-b" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
+        <button type="button" class="mpill-lang-b" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
+        <button type="button" class="mpill-lang-b" data-lang-btn="sv" onclick="I18N.setLang('sv')">Svenska</button>
+    </div>
+    <button class="mobile-more-item mmi-pill-only" onclick="_moreMenuClose(); _fabTapSearch();" role="menuitem"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.2-4.2"/></svg><span data-i18n="fab.search">検索する</span></button>
+    <button id="mobile-more-source" class="mobile-more-item mmi-pill-only" hidden onclick="_moreMenuClose(); _openUrlImportSource();" role="menuitem"><span class="ui-ico-pad" aria-hidden="true"></span><span data-i18n="ui.openSourceSite">元の聖書サイトを開く</span></button>
 </div>
 
 <div id="info-overlay-card" role="dialog" aria-label="Information">
