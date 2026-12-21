@@ -82,9 +82,12 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-bgword span:nth-child(2) { margin-left: 18vw; }
 .fg-bgword span:nth-child(3) { margin-left: -12vw; }
 .fg-hero .fg-in { position: relative; }
-.fg-hero h1 { font-size: clamp(calc(var(--text-display) * 1.4), 7vw, calc(var(--text-display) * 3.2)); font-weight: var(--weight-bold); line-height: 1.04; letter-spacing: -0.035em; margin: 0; padding-bottom: 0.08em; }
+.fg-hero h1 { font-size: clamp(1.25rem, 3vw, 1.75rem); font-weight: var(--weight-semibold); line-height: 1.2; letter-spacing: -0.01em; margin: 0; padding-bottom: 0.08em; } /* #734：製品名の行（小さめ） */
 /* コピー「語るに備える、その側に。」（#651）：副題ではなくコピーとして見出しの下に大きく置く。句の切れ目でだけ折り返す */
-.fg-copy { margin: var(--space-md) 0 0; font-size: clamp(calc(var(--text-display) * 1.05), 4.2vw, calc(var(--text-display) * 2)); font-weight: var(--weight-bold); line-height: 1.25; letter-spacing: -0.02em; padding-bottom: 0.08em; }
+.fg-copy { margin: var(--space-sm) 0 0; font-size: min(7.2vw, 4.6rem); font-weight: var(--weight-bold); line-height: 1.2; letter-spacing: -0.02em; padding-bottom: 0.08em; white-space: nowrap; } /* #734：改行なしの横一列。幅に合わせて大きさを変える（375px でも1行） */
+.fg-copy .fg-ph { display: inline; }
+.fg-lede { padding: var(--space-8) 0 0; text-align: center; }
+.fg-lede .fg-core { margin: 0 auto; }
 .fg-core { max-width: 34em; margin: var(--space-lg) auto 0; font-size: clamp(var(--text-body-lg), 1.6vw, var(--text-title)); color: var(--text-sub); line-height: 1.8; text-wrap: balance; }
 
 /* ── 主役の絵：ワークスペース画面の再現を、傾けて浮かせる（#655） ──
@@ -314,7 +317,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-bgword span:nth-child(3) { margin-left: -30vw; }
   .fg-act { margin-top: var(--space-lg); }
   a.fg-btn { max-width: 100%; box-sizing: border-box; font-size: var(--text-body-lg); letter-spacing: 0; padding: var(--space-md) var(--space-lg); }
-  .fg-core { margin-top: var(--space-md); line-height: 1.75; }
+  .fg-core { line-height: 1.75; }
+  .fg-lede { padding: var(--space-xl) 0 0; }
   .fg-band { margin-top: var(--space-xl); padding: var(--space-8) 0 var(--space-xl); background: linear-gradient(180deg, rgba(0,0,0,0) 0, #ebebeb calc(var(--space-8) * 0.75), #dcdcdc 100%); }
   /* #733（追加指示）：スマホ幅でも PC は横長の比率のまま、枠全体を縮小して収める（設計幅 1000px を --fg-s 倍。倍率と高さは landing-fit.js が置く）。
      スマホの画面は丸い枠のまま縮小して PC の右下に重ねる。どちらも横にはみ出さない */
@@ -362,7 +366,6 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
         <div class="fg-in">
             <h1 class="fg-grad fg-r">FishGate</h1>
             <p class="fg-copy fg-grad fg-r"><span class="fg-ph">語るに備える、</span><span class="fg-ph">その側に。</span></p>
-            <p class="fg-core fg-r"><span class="fg-ph">普段使っている翻訳のそばで</span><span class="fg-ph">原文と語の意味を確かめ、</span><span class="fg-ph">気づきを記録して、</span><span class="fg-ph">原稿へ運ぶための道具です。</span><span class="fg-ph">みことばを語る者のための</span><span class="fg-ph">ワークスペースです。</span></p>
             <div class="fg-act fg-r">
                 <a class="fg-btn" href="/prep/start">あなただけのワークスペースをつくろう</a>
                 <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">3つの質問ですぐ試せます。</span></p>
@@ -436,6 +439,14 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             </div>
             <p class="fg-cap fg-r"><span class="fg-ph">ワークスペース ― ヨハネの福音書 1:1–3</span><span class="fg-ph">（PCとスマホ）</span></p>
         </div></div>
+    </section>
+
+    <!-- #734（追加指示）：冒頭の副文は最初の一画面に入れず、見本画面の下・「説教準備の流れ」の前に置く（文面は不変）。
+         最初の一画面は FishGate（小さめの製品名の行）、コピー（大きく横一列1行）、CTA ボタンとボタン下の1行だけ -->
+    <section class="fg-sec fg-lede" aria-label="FishGate について">
+        <div class="fg-in">
+            <p class="fg-core fg-r"><span class="fg-ph">普段使っている翻訳のそばで</span><span class="fg-ph">原文と語の意味を確かめ、</span><span class="fg-ph">気づきを記録して、</span><span class="fg-ph">原稿へ運ぶための道具です。</span><span class="fg-ph">みことばを語る者のための</span><span class="fg-ph">ワークスペースです。</span></p>
+        </div>
     </section>
 
     <!-- #731：備えの流れ（3段階。凍結文）。旧「できること」4項目を組み替え、写本の違いは「本文を確かめる」に入れた。
