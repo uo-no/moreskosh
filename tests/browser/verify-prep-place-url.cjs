@@ -388,7 +388,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     await ready(d0.page);
     const n0 = await navOf(d0.page);
     check('J スマホのホームに下部ナビ3項目（ホーム・読む・記録する。#738）、アイコンと文字、現在地はホーム', n0.map((x) => x.l).join() === 'ホーム,読む,記録する' && n0.every((x) => x.ico) && n0[0].cur === 'page' && n0[0].href === '/prep/dashboard', JSON.stringify(n0));
-    check('J まだ箇所を開いていない端末では、読む・記録するは押せない印（リンクにしない）', n0.slice(1, 3).every((x) => x.off && !x.href), JSON.stringify(n0));
+    check('J この端末でまだ箇所を開いていなくても、記録があれば読む・記録するは続きからの箇所へのリンク（#738）', n0[1].href === '/prep/rom/8-28#m=text' && n0[2].href === '/prep/rom/8-28#m=collected', JSON.stringify(n0));
     const geo = await d0.page.evaluate(() => { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); const n = document.getElementById('dsh-nav').getBoundingClientRect(); const last = [...document.querySelectorAll('#dsh-main > *')].filter((e) => e.offsetParent).pop().getBoundingClientRect();   /* #671：最後の行は白地（#dsh-main）の最後の要素。#dsh-main の下の余白が下部ナビの分 */ const s = getComputedStyle(document.getElementById('dsh-nav')); return { navTop: Math.round(n.top), navBottom: Math.round(n.bottom), vh: window.innerHeight, lastBottom: Math.round(last.bottom), bg: s.backgroundColor, border: s.borderTopColor, on: getComputedStyle(document.querySelector('#dsh-nav .pnav-i.on')).color }; });
     check('J 下部ナビは画面の下に固定され（#719：下端から浮くピル。下の余白 8px 以上）、いちばん下までスクロールしても最後の行を隠さない', geo.navBottom <= geo.vh - 8 && geo.navBottom >= geo.vh - 40 && geo.lastBottom <= geo.navTop, JSON.stringify(geo));
     check('J 下部ナビは無彩色（白黒・グレー階調）', gray(geo.bg) && gray(geo.border) && gray(geo.on), JSON.stringify(geo));

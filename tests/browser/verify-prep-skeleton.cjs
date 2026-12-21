@@ -205,8 +205,9 @@ const bodyBox = (page) => page.evaluate(() => {
     await wsReady(page);
     const b = await bodyBox(page);
     /* #728：箇所チップの行は常に出る（現在地チップ）。変更前の値は行が無い形なので、行の高さを足して比べる（行は verify-prep-place-chips C1 で測る） */
-    const rowH = await page.evaluate(() => { const r = document.getElementById('cmp-chips'); return r && !r.hidden ? Math.round(r.getBoundingClientRect().height) : 0; });
-    check(`K10 本文の面の本体が広がった（変更前 ${BEFORE_BODY}px。箇所チップの行 ${rowH}px を除いて比べる）`, b.h + rowH > BEFORE_BODY, `本体 ${b.h}px＋行 ${rowH}px（+${b.h + rowH - BEFORE_BODY}）`);
+    const rowH = await page.evaluate(() => { const r = document.getElementById('cmp-chips'); return r && !r.hidden ? Math.round(r.getBoundingClientRect().height) : 0; })
+      + await page.evaluate(() => Math.round(document.getElementById('cmp-look').getBoundingClientRect().height));   /* #738：「本文／調べる」の行も除いて比べる */
+    check(`K10 本文の面の本体が広がった（変更前 ${BEFORE_BODY}px。箇所チップと本文／調べるの行 ${rowH}px を除いて比べる）`, b.h + rowH > BEFORE_BODY, `本体 ${b.h}px＋行 ${rowH}px（+${b.h + rowH - BEFORE_BODY}）`);
     check(`K10 下部ナビより上に見える本文の高さも広がった（変更前 ${BEFORE_BODY}px。行を除いて比べる）`, b.visible + rowH > BEFORE_BODY, `見える高さ ${b.visible}px＋行 ${rowH}px（+${b.visible + rowH - BEFORE_BODY}）、本体の上端 ${b.top}px`);
     console.log(`INFO  K10 実測（390×844、ヨハネ 1:1–51）：本体＋領域 ${b.h}px（うち節の材料の置き場所 ${b.zone}px）／下部ナビより上 ${b.visible}px／本体の上端 ${b.top}px`);
     const end = await page.evaluate(async () => {
@@ -541,11 +542,11 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.goto(base + '/prep/jhn/1-1-5');
     await wsReady(page);
     const pc = await page.evaluate(() => ({
-      brand: !!document.querySelector('#cmp-bar .cmp-brand'), book: !!document.querySelector('#cmp-bar .cmp-bar-place #cmp-book'), search: !!document.querySelector('#cmp-bar [data-act="search"]'),
+      brand: !!document.querySelector('#cmp-bar .cmp-brand'), book: !!document.querySelector('#cmp-bar .cmp-bar-place #cmp-book'), search: document.querySelectorAll('#cmp-bar .cmp-look-b').length === 2 && !document.querySelector('#cmp-bar [data-act="search"]'),
       exp: !!document.querySelector('#cmp-bar .cmp-btn-primary[data-act="export"]'), placeB: !!document.querySelector('.cmp-place-b'), matB: !!document.querySelector('.cmp-mat-b'), sheet: !!document.querySelector('.cmp-sheet'),
       rtab: [...document.querySelectorAll('.cmp-rtab')].map((b) => b.textContent).join('|'), nav: document.getElementById('cmp-mnav').innerHTML === '', wd: document.getElementById('cmp-root').classList.contains('is-wd'),
     }));
-    check('K12 PC 幅は従来の上部バー（FishGate・書の select・検索・黒い書き出す）と面のタブのまま。スマホの部品は無い', pc.brand && pc.book && pc.search && pc.exp && !pc.placeB && !pc.matB && !pc.sheet && /1節ずつ比較して読む/.test(pc.rtab) && pc.nav && !pc.wd, JSON.stringify(pc));
+    check('K12 PC 幅は従来の上部バー（FishGate・書の select・本文／調べる・黒い書き出す。#738）と面のタブのまま。スマホの部品は無い', pc.brand && pc.book && pc.search && pc.exp && !pc.placeB && !pc.matB && !pc.sheet && /1節ずつ比較して読む/.test(pc.rtab) && pc.nav && !pc.wd, JSON.stringify(pc));
     await tapWord(page, LOGOS);
     await page.waitForTimeout(600);
     const pcw = await page.evaluate(() => ({ insp: window.__compare.inspector(), card: !document.getElementById('cmp-wcard').hidden }));
