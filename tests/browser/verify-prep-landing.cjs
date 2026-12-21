@@ -28,6 +28,7 @@
  *   - #733：文字を減らした（CTA 下1行・「こんな備えに」なし・流れは1行説明で機能名の添え書きなし・カード短縮・FAQ 3問・現在のご案内2行）。
  *     見本画面は PC・スマホの両方を常に見せる（W5）。W1 は「無い」確認に、W2・T1・T2・V4b・V5 は新しい文面に置き換えた。
  *   - #734：冒頭は FishGate（小さめの製品名の行）→ コピー（大きく横一列1行）→ CTA → ボタン下の1行。副文は見本画面の下・「説教準備の流れ」の前（F2・W8）。
+ *   - #735：冒頭のスペースと配置を Apple に寄せる（W9・W9b）。製品名の上の余白・小さめ中央ピルの CTA・軽いボタン下の1行・見本画面までの余白・上部の帯の FishGate の出し入れ。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -190,6 +191,9 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     check('O 色は無彩色のみ（緑のアクセントを持ち込まない）', chroma.length === 0, chroma.slice(0, 5).join(' ／ '));
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     check('P 背景は白', bg === 'rgb(255, 255, 255)', bg);
+    await page.evaluate(() => window.scrollTo(0, 1400)); await page.waitForTimeout(500);
+    check('W9b 冒頭が外れるまでスクロールすると、上部の帯の FishGate が現れる（導線は残る。#735）', await page.evaluate(() => getComputedStyle(document.querySelector('.fg-top b')).opacity) === '1');
+    await page.evaluate(() => window.scrollTo(0, 0));
     check('Q コンソールエラーなし', errs.length === 0, errs.join(' ／ '));
 
     /* ── 幅 ── */
@@ -209,6 +213,16 @@ const raw = (base, p) => new Promise((resolve, reject) => {
         return { lines, h1, cp, ratio: +(cp / h1).toFixed(2), fits: cb.left >= 0 && cb.right <= vw && c.scrollWidth <= c.clientWidth + 1, coreTop: Math.round(document.querySelector('.fg-core').getBoundingClientRect().top), note: Math.round(document.querySelector('.fg-hero .fg-act p').getBoundingClientRect().bottom) };
       });
       check(`W8 ${label}幅（${w}×${h}）：「FishGate」は小さめの製品名の行、コピーは大きく横一列1行で収まる（製品名の1.2倍以上）。副文は最初の一画面の外。ボタン下の1行まで最初の一画面に入る（#734）`, hv.lines === 1 && hv.fits && hv.ratio >= 1.2 && hv.coreTop >= h && hv.note <= h, JSON.stringify(hv));
+      /* #735 W9：冒頭のスペースと配置（Apple に寄せる）。製品名の上に大きな余白、製品名→コピーは近く、CTA は小さめの中央ピル、ボタン下の1行は CTA より小さく軽い、CTA から見本画面までに余白。上部の帯の FishGate は冒頭の製品名と重ならない */
+      const sp = await page.evaluate(() => {
+        const q = (x) => document.querySelector(x); const r = (x) => (typeof x === 'string' ? q(x) : x).getBoundingClientRect(); const vw = document.documentElement.clientWidth;
+        const btn = q('.fg-hero a.fg-btn'); const note = q('.fg-hero .fg-act p'); const bs = getComputedStyle(btn); const ns = getComputedStyle(note);
+        const centre = (r(btn).left + r(btn).right) / 2;
+        return { topGap: Math.round(r('.fg-hero h1').top - r('.fg-top').bottom), nameCopy: Math.round(r('.fg-copy').top - r('.fg-hero h1').bottom), btnW: Math.round(r(btn).width), btnH: Math.round(r(btn).height), vw, centred: Math.abs(centre - vw / 2) <= 2, btnFs: parseFloat(bs.fontSize), noteFs: parseFloat(ns.fontSize), noteW: parseInt(ns.fontWeight, 10), btnW6: parseInt(bs.fontWeight, 10), noteToBand: Math.round(r('.fg-band .fg-stage').top - r(note).bottom), headBrand: getComputedStyle(q('.fg-top b')).opacity, bgAlpha: parseFloat((getComputedStyle(q('.fg-bgword')).color.match(/[\d.]+\)$/) || ['1'])[0]) };
+      });
+      const mob = w <= 760;
+      check(`W9 ${label}幅（${w}×${h}）：製品名の上に余白（${mob ? 64 : 88}px 以上）、製品名→コピーは近い（24px 以下）、CTA は小さめの中央ピル（横幅 ${mob ? '85%' : '420px'} 以下・高さ 44px 以上）、ボタン下の1行は CTA より小さく軽い、見本画面まで 56px 以上、上部の帯の FishGate は冒頭では隠れる、背景の透かしは薄い（#735）`,
+        sp.topGap >= (mob ? 64 : 88) && sp.nameCopy <= 24 && sp.btnH >= 44 && sp.centred && (mob ? sp.btnW <= sp.vw * 0.85 : sp.btnW <= 420) && sp.noteFs < sp.btnFs && sp.noteW <= sp.btnW6 - 200 && sp.noteToBand >= 56 && sp.headBrand === '0' && sp.bgAlpha <= 0.05, JSON.stringify(sp));
       /* #653：ワークスペースの再現で、見えている節のギリシャ語本文すべてに「SBLGNT」のラベル。大きさ・色は口語訳・WEB のラベルと同じ */
       const lb = await page.evaluate(() => {
         const vis = (e) => e.getClientRects().length > 0;

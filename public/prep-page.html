@@ -349,6 +349,28 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-cta .fg-ctabox { padding: var(--space-8) var(--space-sm); }
   .fg-cta a.fg-btn { padding: var(--space-md) var(--space-md); }
 }
+/* ── #735：冒頭のスペースと配置を Apple の冒頭に寄せる ──
+   製品名（FishGate）の上に大きな余白、製品名→コピーは近くにまとめ、CTA は小さめの中央ピル、ボタン下の1行は小さく軽く、
+   CTA から見本画面までに製品画像の前のような余白。文面は変えない。 */
+.fg-hero { padding-top: clamp(88px, 16vh, 160px); }
+.fg-hero h1 { margin-top: 0; }
+.fg-copy { margin-top: var(--space-xs); }
+.fg-hero .fg-act { margin-top: clamp(var(--space-lg), 3.2vh, var(--space-xl)); }
+.fg-hero a.fg-btn { padding: 0 var(--space-xl); min-height: 48px; display: inline-flex; align-items: center; justify-content: center; font-size: var(--text-body-lg); letter-spacing: 0; white-space: nowrap; max-width: 100%; box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 8px 20px -10px rgba(0,0,0,0.45); }
+.fg-hero a.fg-btn:hover { box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 12px 24px -10px rgba(0,0,0,0.5); }
+.fg-hero .fg-act p.fg-trial { margin-top: var(--space-sm); font-size: var(--text-caption); font-weight: var(--weight-regular, 400); color: #6b6b6b; }
+.fg-hero .fg-band { margin-top: clamp(72px, 11vh, 144px); }
+/* 背景のギリシャ語の透かし：コピーと重なって窮屈に見える原因になるので、薄くして目立たせない（外してはいない） */
+.fg-bgword { color: rgba(0,0,0,0.024); }
+/* 上部の帯の「FishGate」：冒頭の製品名と重なるので、冒頭が見えている間は隠し、スクロールして冒頭が外れたら出す（JS が無ければ常に出す） */
+.fg-js .fg-top b { opacity: 0; transition: opacity .25s ease; }
+.fg-js.fg-top-on .fg-top b { opacity: 1; }
+@media (max-width: 760px) {
+  .fg-hero { padding-top: clamp(72px, 12vh, 104px); }
+  .fg-hero .fg-band { margin-top: clamp(56px, 9vh, 88px); }
+  .fg-hero a.fg-btn { padding: 0 var(--space-lg); min-height: 46px; font-size: var(--text-body); }
+  .fg-bgword { color: rgba(0,0,0,0.04); }
+}
 </style>
 </head>
 <body>

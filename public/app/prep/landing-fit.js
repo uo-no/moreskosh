@@ -7,6 +7,12 @@
  */
 (function () {
   'use strict';
+  /* #735：上部の帯の「FishGate」は、冒頭の製品名が見えている間は隠す（JS が無ければ常に出る） */
+  const h1 = document.querySelector('.fg-hero h1');
+  if (h1 && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('fg-js');
+    new IntersectionObserver((es) => { document.documentElement.classList.toggle('fg-top-on', !es[0].isIntersecting); }, { rootMargin: '-48px 0px 0px 0px' }).observe(h1);
+  }
   const float = document.querySelector('.fg-float');
   if (!float) return;
   const stage = float.querySelector('.fg-stage');
