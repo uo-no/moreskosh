@@ -124,7 +124,9 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       if (!(await page.evaluate(() => window.__compare.visibleUnits()[0] === 'read'))) { await page.click('.cmp-pill-h .cmp-rtab[data-rtab="read"]'); await page.waitForTimeout(800); }
       const bar = await page.evaluate(() => document.querySelector('.cmp-bar').getBoundingClientRect().height);
       const pane = await rectOf(page, '.cmp-pane');
-      check('A1 上部バーが無い（バーの高さ 0・面が上端から）', bar === 0 && pane && pane.top < 12, `bar=${bar} paneTop=${pane && pane.top}`);
+      /* #728：箇所チップの行（現在地チップ）は常に出る＝面はその行（49px 程度）の下から始まる。行の中身は verify-prep-place-chips */
+      const rowH = await page.evaluate(() => { const r = document.getElementById('cmp-chips'); return r && !r.hidden ? Math.round(r.getBoundingClientRect().height) : 0; });
+      check('A1 上部バーが無い（バーの高さ 0・面が箇所チップの行の下から）', bar === 0 && rowH > 0 && rowH <= 52 && pane && Math.abs(pane.top - rowH) < 2, `bar=${bar} row=${rowH} paneTop=${pane && pane.top}`);
       const pill = await rectOf(page, '.cmp-pane-h.cmp-pill-h');
       const nav = await rectOf(page, '#cmp-mnav');
       const pillParts = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h.cmp-pill-h'); return { place: !!h.querySelector('.cmp-place-b'), mat: !!(h.querySelector('.cmp-mat-b') && !h.querySelector('.cmp-mat-b').hidden), seg: [...h.querySelectorAll('.cmp-rtab')].map((x) => x.textContent.trim()) }; });
