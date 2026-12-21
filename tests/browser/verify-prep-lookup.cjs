@@ -1,0 +1,310 @@
+#!/usr/bin/env node
+/**
+ * verify-prep-lookup.cjs — FishGate 段階3b：調べるの実行（キュー #739）のブラウザ検証
+ *
+ * public/ を本番の _redirects・_headers（CSP）を再現して配信し、Supabase への通信は Playwright で横取りして模擬する
+ * （実プロジェクトには接続しない。verify-prep-greekn.cjs と同じ模擬の collected_items）。
+ * 件数の期待値は、画面と別に bible_data・sense-map.json を数えた値（countWord）と、実行部（lookup-core.js）の値の両方に合わせる。
+ *
+ * 390・375・1280px の3つの幅で同じ流れを通す（L1〜L12。1つでも落ちたら終了コード1）：
+ *   L1. 語を選ぶと、語のカード（PC は語義のカード）に組み立て済みのチップ（語・語義・役割・範囲）が出て、そのまま「調べる」が押せる
+ *   L2. 押すと結果が節の行で返る。件数は実測。行に箇所と当たった語（印）と本文
+ *   L3. 緩め方の階段：件数が実測どおりで減らない。押すとその件数になる
+ *   L4. チップを外す・変える（形の欄）・範囲を替えると、その場で件数が変わる
+ *   L5. 行の「＋ 記録する」は元の箇所の記録に入る（kind＝search・要約）。二重にならない。取り消せる
+ *   L6. 行の「1節ずつ比べる」→ その節の1節ずつの面・当たった語の選択。戻る操作は1つで、元の箇所・語・本文のタブに戻る
+ *   L7. 結果の節で再読み込みしても、元の箇所へ戻れる
+ *   L8. 結果に戻ると、続きから読める（位置）
+ *   L9. 探し方は履歴に残り、保存でき、名前は後から付けられる。箇所を替えて「この書」で再実行すると、新しい書で当て直す
+ *   L10. 自由検索（日本語・ギリシャ語・Strong）から同じ実行へ
+ *   L11. 旧約では理由を画面に出し、新約全体の範囲で実行できる
+ *   L12. 横にはみ出さない・ページのエラー・CSP の拒否なし
+ *   L13. 索引を読めないときは理由と「もう一度」を出し、件数を出さない（390px だけ）
+ *
+ * 実行：node tests/browser/verify-prep-lookup.cjs  （SHOTS=<dir> でスクリーンショットを保存）
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+const { serve } = require('./lib/pdf-static-server.cjs');
+const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
+
+const ROOT = path.resolve(__dirname, '../..');
+const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
+const SHOTS = process.env.SHOTS || '';
+let fail = 0;
+const check = (name, ok, detail) => { if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
+
+function mockSupabase(ctx, db) {
+  db.log = db.log || [];
+  let seq = 100;
+  return ctx.route(SB + '/**', async (route) => {
+    const req = route.request();
+    const u = new URL(req.url());
+    let body = null;
+    try { body = req.postDataJSON(); } catch (_) { body = req.postData(); }
+    db.log.push({ method: req.method(), path: u.pathname, body, url: req.url() });
+    const cors = { 'access-control-allow-origin': '*' };
+    const json = (status, data) => route.fulfill({ status, contentType: 'application/json', headers: cors, body: JSON.stringify(data) });
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: Object.assign({ 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, cors) });
+    const p = u.pathname;
+    if (p === '/rest/v1/rpc/touch_last_active') return json(200, null);
+    if (/^\/rest\/v1\/rpc\/is_(student|monitor|trial)$/.test(p)) return json(200, false);
+    if (p === '/rest/v1/subscriptions') return db.noPlan ? json(200, []) : json(200, ACTIVE_SUB());   /* maybeSingle は配列で受ける（無ければ []） */
+    if (p === '/rest/v1/trial_grants') return json(200, []);
+    if (p === '/rest/v1/user_settings') return json(406, { code: 'PGRST116', message: 'no rows' });
+    if (p === '/rest/v1/viewed_items') return json(201, []);
+    if (p === '/rest/v1/highlights') return json(200, []);
+    if (p === '/auth/v1/user') return json(200, JSON.parse(sessionJson()).user);
+    if (p === '/rest/v1/collected_items') {
+      const eq = (k) => { const v = u.searchParams.get(k); return v && v.startsWith('eq.') ? v.slice(3) : null; };
+      const single = /vnd\.pgrst\.object/.test(req.headers()['accept'] || '');
+      if (req.method() === 'GET') {
+        const b = eq('book'), c = eq('chapter');
+        return json(200, db.rows.filter((r) => (b == null || r.book === b) && (c == null || String(r.chapter) === c)));
+      }
+      if (req.method() === 'POST') {
+        const now = new Date(Date.UTC(2026, 11, 16, 0, 0, ++seq)).toISOString();
+        const row = Object.assign({ id: 'c' + seq, verse_end: null, lemma: null, strong: null, sense_no: null, citation: null, body: null, created_at: now, updated_at: now }, body);
+        db.rows.push(row);
+        return json(201, single ? row : [row]);
+      }
+      if (req.method() === 'DELETE') { const id = eq('id'); db.rows = db.rows.filter((r) => r.id !== id); return json(204, null); }
+      return json(405, { message: 'not used here' });
+    }
+    return json(404, { message: 'not mocked: ' + p });
+  });
+}
+async function newPage(browser, db, vp, opts) {
+  const o = opts || {};
+  const ctx = await browser.newContext(Object.assign({ viewport: vp, deviceScaleFactor: SHOTS ? 2 : 1 }, o.ctx || {}));
+  await mockSupabase(ctx, db);
+  if (o.signedIn !== false) {
+    await ctx.addInitScript(({ key, s }) => {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, s);
+      const now = String(Date.now());
+      localStorage.setItem('acct_last_used_v1', now);
+      localStorage.setItem('acct_last_touch_v1', now);
+    }, { key: STORAGE_KEY, s: sessionJson() });
+  }
+  /* 初回の案内（#660）は閉じた状態にする（箇所バーの位置を固定するため） */
+  await ctx.addInitScript(() => { try { localStorage.setItem('prep_hint_flow_done_v1', '1'); localStorage.setItem('prep_hint_mine_done_v1', '1'); } catch (_) { /* noop */ } });
+  const page = await ctx.newPage();
+  page.errors = []; page.csp = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  page.on('console', (m) => { const t = m.text(); if (/Content Security Policy|Refused to connect/.test(t)) page.csp.push(t); });
+  return { ctx, page };
+}
+const wsReady = (page) => page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 }).then(() => page.waitForTimeout(800), () => false);
+const shot = async (page, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
+
+/* 画面とは別に、本文データと語義の割り当てを直接数える */
+const senseMap = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/assets/data/igsd/sense-map.json'), 'utf8'));
+function countWord(books, { lemma, sense, role, form }) {
+  let verses = 0, tokens = 0;
+  for (const b of books) for (const f of fs.readdirSync(path.join(ROOT, 'public/bible_data/nt', b))) {
+    if (!/^\d+\.json$/.test(f)) continue;
+    const seen = new Set();
+    for (const t of JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible_data/nt', b, f), 'utf8'))) {
+      if (lemma && String(t.lemma).normalize('NFC') !== lemma) continue;
+      if (role && t.role !== role) continue;
+      if (form && t.case !== form) continue;
+      if (sense) { const m = senseMap[t.verseId]; if (!m) continue; const [s, ids] = m.split(':'); if (s !== sense[0] || !ids.split('|').includes(sense[1])) continue; }
+      tokens++; seen.add(t.verse);
+    }
+    verses += seen.size;
+  }
+  return `${verses.toLocaleString('ja-JP')}節（${tokens.toLocaleString('ja-JP')}語）`;
+}
+const NT = fs.readdirSync(path.join(ROOT, 'public/bible_data/nt')).filter((b) => /^[1-3]?[A-Z]{2,3}$/.test(b));
+const AUTHOR = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/assets/data/lookup/nt.json'), 'utf8')).meta.authors.find((a) => a.books.includes('JHN')).books;
+const WORD = 'ζωή'.normalize('NFC');
+
+const vis = async (page, sel) => { for (const h of await page.$$(sel)) if (await h.isVisible()) return h; return null; };
+const tap = async (page, sel) => { const h = await vis(page, sel); if (!h) throw new Error('見えない：' + sel); await h.click(); };
+const count = (page) => page.waitForSelector('#cmp-lookup .cmp-lk-count b', { timeout: 20000 }).then((h) => h.textContent());
+const text = (page, sel) => page.$eval(sel, (e) => e.innerText).catch(() => '');
+const st = (page) => page.evaluate(() => { const s = window.__compare.state; return { ref: `${s.ref.book} ${s.ref.ch}:${s.ref.from}-${s.ref.to}`, sel: s.selVid, look: s.look, back: s.linkBack && s.linkBack.label, units: window.__compare.visibleUnits() }; });
+const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1 || [...document.querySelectorAll('#cmp-lookup')].some((e) => !e.hidden && e.scrollWidth > e.clientWidth + 1));
+
+async function flow(browser, base, w, h) {
+  const W = `[${w}] `, mob = w < 760;
+  const ok = (n, c, d) => check(W + n, c, d);
+  const db = { rows: [] };
+  const { ctx, page } = await newPage(browser, db, { width: w, height: h });
+  page.setDefaultTimeout(12000);
+  const sh = (n) => shot(page, `${n}-${w}`);
+  try {
+    await page.goto(base + '/prep/jhn/1-1-5#t=4.3');
+    await wsReady(page);
+    /* 起動時の #t= は語を選ぶだけなので、本文の語を押して選び直す */
+    const tid = await page.evaluate(() => { const s = window.__compare.state; return String(Number(s.byVid.get(s.selVid).tokenId)); });
+    const entry = mob ? '#cmp-wcard' : '.cmp-card.is-open';
+    if (mob) await tap(page, `.cmp-pane [data-token-id="${tid}"]`);
+    await page.waitForSelector(`${entry} [data-lk-entry] .cmp-lk-chip`, { timeout: 20000 });
+    await page.waitForTimeout(400);
+    const start = await st(page);
+    const chips = await page.$$eval(`${entry} [data-lk-entry] .cmp-lk-chip`, (a) => a.map((x) => x.textContent + (x.classList.contains('on') ? '*' : '')));
+    ok('L1 組み立て済みのチップ（語・語義・役割・範囲）', chips.length === 4 && /ζωή\*/.test(chips[0].normalize('NFC')) && /^語義 1：.+\*$/.test(chips[1]) && /役割：主語\*/.test(chips[2]) && chips[3] === 'この書', chips.join(' / '));
+    if (!mob) await page.$eval(`${entry} [data-lk-entry]`, (e) => e.scrollIntoView({ block: 'end' }));
+    await sh('01-entry');
+
+    await tap(page, mob ? '#cmp-wcard [data-wc="lookup"]' : `${entry} [data-lk="run-token"]`);
+    const exp = countWord(['JHN'], { lemma: WORD, sense: ['G2222', '1'], role: 's' });
+    const got = await count(page);
+    ok('L2 件数は実測どおり', got === exp, `画面 ${got}／実測 ${exp}`);
+    await page.waitForFunction(() => { const r = [...document.querySelectorAll('.cmp-lk-r')]; return r.length && r.every((x) => x.querySelector('mark')); }, null, { timeout: 20000 });
+    await page.waitForTimeout(300);
+    const row = await text(page, '.cmp-lk-r');
+    ok('L2 行に箇所・当たった語・本文', /ヨハネの福音書 1:4/.test(row) && /元の節/.test(row) && (await page.$$eval('.cmp-lk-r:first-child mark', (a) => a.length)) >= 1 && /命/.test(row), row.replace(/\n/g, ' ').slice(0, 110));
+    await sh('02-result');
+
+    const steps = await page.$$eval('.cmp-lk-step', (a) => a.map((x) => [x.querySelector('span').textContent, x.querySelector('b').textContent]));
+    const num = (s) => Number(s.replace(/,/g, '').match(/^\d+/)[0]);
+    const all = countWord(NT, { lemma: WORD });
+    ok('L3 階段：語義→役割→範囲、件数は減らない', steps.length === 4 && steps.every((s, i) => num(s[1]) >= num(i ? steps[i - 1][1] : got)) && /語義を外す/.test(steps[0][0]) && /役割を外す/.test(steps[1][0]) && /新約全体/.test(steps[3][0]), JSON.stringify(steps));
+    ok('L3 階段の件数は実測どおり', steps[0][1] === countWord(['JHN'], { lemma: WORD, role: 's' }) && steps[1][1] === countWord(['JHN'], { lemma: WORD }) && steps[2][1] === countWord(AUTHOR, { lemma: WORD }) && steps[3][1] === all, `著者＝${AUTHOR.join('・')}、新約全体 ${all}`);
+    await page.click('.cmp-lk-step >> nth=3');
+    ok('L3 段を押すと、その件数になる', (await count(page)) === all, await count(page));
+    await page.click('#cmp-lookup [data-lk="more"]');
+    ok('L3 続きを見る（20節ずつ）', (await page.$$('.cmp-lk-r')).length === 40);
+
+    await page.click('#cmp-lookup [data-lk="scope"][data-c="book"]');
+    ok('L4 範囲を替える', (await count(page)) === countWord(['JHN'], { lemma: WORD }), await count(page));
+    await page.click('#cmp-lookup [data-lk="edit"][data-c="form"]');
+    await page.waitForSelector('[data-lk-form="case"]');
+    await sh('03-edit');
+    await page.selectOption('[data-lk-form="case"]', 'accusative').catch(async () => { throw new Error(await page.$eval('[data-lk-form="case"]', (e) => e.innerHTML)); });
+    await page.waitForTimeout(200);
+    ok('L4 形を変える（対格）', (await count(page)) === countWord(['JHN'], { lemma: WORD, form: 'accusative' }), await count(page));
+    await page.click('#cmp-lookup [data-lk="edit"][data-c="form"]');
+    const fx = await page.$eval('.cmp-lk-fx', (e) => [e.open, e.querySelector('pre').textContent]);
+    ok('L4 検索式は閉じていて、開ける', fx[0] === false && /case = accusative[\s\S]*IN JHN/.test(fx[1]), fx[1].replace(/\n/g, ' '));
+    await page.click('#cmp-lookup [data-lk="toggle"][data-c="form"]');
+    ok('L4 チップを外す', (await count(page)) === countWord(['JHN'], { lemma: WORD }), await count(page));
+
+    const label = await text(page, '.cmp-lk-r:nth-child(3) .cmp-lk-ref');
+    await page.click('.cmp-lk-r:nth-child(3) [data-lk="rec"]');
+    await page.waitForFunction(() => /記録しました/.test(document.querySelector('.cmp-lk-r:nth-child(3) [data-lk="rec"]').textContent), null, { timeout: 8000 }).catch(() => {});
+    const rec = db.rows[0] || {};
+    ok('L5 記録は元の箇所に入る', db.rows.length === 1 && rec.kind === 'search' && rec.book === 'JHN' && rec.chapter === 1 && rec.verse === 4 && label.endsWith(rec.citation.replace(/^JHN /, '')) && /調べる「/.test(rec.body), JSON.stringify([rec.kind, rec.book, rec.chapter, rec.verse, rec.citation, rec.body]));
+    ok('L5 二重に押せない', await page.$eval('.cmp-lk-r:nth-child(3) [data-lk="rec"]', (b) => b.disabled));
+    await sh('04-recorded');
+    await page.click('.cmp-toast-b');
+    await page.waitForFunction(() => /＋ 記録する/.test(document.querySelector('.cmp-lk-r:nth-child(3) [data-lk="rec"]').textContent), null, { timeout: 8000 }).catch(() => {});
+    ok('L5 取り消せる', db.rows.length === 0 && /＋ 記録する/.test(await text(page, '.cmp-lk-r:nth-child(3) [data-lk="rec"]')));
+
+    /* 別の章の行を開く */
+    const openRow = async (k) => { await page.$eval(`.cmp-lk-r[data-k="${k}"]`, (e) => e.scrollIntoView({ block: 'center' })); await page.click(`.cmp-lk-r[data-k="${k}"] [data-lk="open"]`); await page.waitForTimeout(300); await wsReady(page); };
+    await openRow(4);
+    let s = await st(page);
+    const hit = await page.evaluate(() => { const x = window.__compare.state; const t = x.byVid.get(x.selVid); return t && t.lemma; });
+    ok('L6 その節の1節ずつの面・当たった語の選択', s.units.includes('text') && !s.look && s.ref !== start.ref && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
+    const backs = await page.$$eval('[data-act="link-back"], [data-lk="back"]', (a) => a.filter((x) => x.offsetParent).length);
+    ok('L6 戻る操作は1つ', backs === 1, String(backs));
+    await sh('05-compare');
+    await page.reload(); await wsReady(page);
+    ok('L7 再読み込みしても戻り先が残る', (await st(page)).back === s.back && !!s.back, s.back);
+    await tap(page, '[data-act="link-back"]'); await page.waitForTimeout(300); await wsReady(page);
+    s = await st(page);
+    ok('L7 戻ると元の箇所・語・本文のタブ', s.ref === start.ref && s.sel === start.sel && JSON.stringify(s.units) === JSON.stringify(start.units) && !s.back, JSON.stringify(s));
+
+    /* 履歴から再実行 → 開く → 結果へ戻る → 元の箇所へ */
+    await tap(page, '[data-look="lookup"]');
+    await page.waitForSelector('#cmp-lookup [data-lk="run-item"]');
+    await page.waitForSelector('#cmp-lookup [data-lk="run-sel"]');
+    ok('L9 実行した探し方が履歴に残る', (await page.$$('#cmp-lookup [data-lk="run-item"]')).length >= 1 && /まだありません/.test(await text(page, '#cmp-lookup')));
+    await sh('06-home');
+    await page.click('#cmp-lookup [data-lk="run-item"]');
+    await count(page);
+    await openRow(6);
+    await tap(page, '[data-look="lookup"]');
+    await page.waitForSelector('.cmp-lk-r');
+    ok('L8 結果に戻ると続きから', (await page.$eval('#cmp-lookup', (e) => e.scrollTop)) > 100, String(await page.$eval('#cmp-lookup', (e) => e.scrollTop)));
+    ok('L8 結果の「← 戻る」は元の箇所', /ヨハネの福音書 1:1–5へ戻る/.test(await text(page, '[data-lk="back"]')));
+    await openRow(2);
+    await tap(page, '[data-look="lookup"]');
+    await page.waitForSelector('[data-lk="back"]');
+    await page.click('[data-lk="back"]'); await page.waitForTimeout(300); await wsReady(page);
+    s = await st(page);
+    ok('L6 続けて開いても、1回で元の箇所・語へ戻る', s.ref === start.ref && s.sel === start.sel && !s.look && !s.back, JSON.stringify(s));
+
+    /* 保存・名前・別の箇所での再適用 */
+    /* 本文で別の語を選んでから「調べる」へ：その語の組み立てが出る。前の結果も開ける */
+    await page.evaluate(() => window.__compare.selectToken('n43001004004'));
+    await page.waitForTimeout(300);
+    await tap(page, '[data-look="lookup"]');
+    await page.waitForSelector('#cmp-lookup [data-lk="run-sel"]');
+    ok('L1 別の語を選ぶと、その語の組み立てに替わる', /εἰμί/.test((await text(page, '#cmp-lookup [data-chip="word"]')).normalize('NFC')));
+    await page.click('#cmp-lookup [data-lk="results"]');
+    await count(page);
+    await page.click('#cmp-lookup [data-lk="pin"]');
+    await page.click('#cmp-lookup [data-lk="home"]');
+    await page.click('#cmp-lookup [data-lk="rename"]');
+    await page.fill('[data-lk-name] input', 'いのちをこの書で');
+    await page.click('[data-lk-name] button');
+    ok('L9 保存と、後からの名前', /いのちをこの書で/.test(await text(page, '#cmp-lookup [data-lk="run-item"]')));
+    await sh('07-saved');
+    await page.goto(base + '/prep/rom/1-1-7'); await wsReady(page);
+    await tap(page, '[data-look="lookup"]');
+    await page.click('#cmp-lookup [data-lk="run-item"]');
+    ok('L9 箇所を替えても、その箇所の書で当て直す', (await count(page)) === countWord(['ROM'], { lemma: WORD }), await count(page));
+
+    /* 自由検索 */
+    await page.click('#cmp-lookup [data-lk="home"]');
+    for (const [q, re] of [['G26', /ἀγάπη/], ['αγαπη', /ἀγάπη/], ['愛', /ἀγάπη/]]) {
+      await page.fill('[data-lk-find] input', q);
+      await page.press('[data-lk-find] input', 'Enter');
+      await page.waitForSelector('[data-lk="run-sugg"]', { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(300);
+      ok(`L10 自由検索「${q}」`, re.test((await text(page, '[data-lk-sugg]')).normalize('NFC')), (await text(page, '[data-lk-sugg]')).replace(/\n/g, ' ').slice(0, 60));
+    }
+    await page.$eval('[data-lk-sugg]', (e) => e.scrollIntoView({ block: 'center' }));
+    await sh('08-free');
+    await page.click('[data-lk="run-sugg"]');
+    ok('L10 候補から実行', /節/.test(await count(page)), await count(page));
+    ok('L12 横にはみ出さない（結果）', !(await wide(page)));
+
+    /* 旧約 */
+    await page.goto(base + '/prep/gen/1-1-5'); await wsReady(page);
+    await tap(page, '[data-look="lookup"]');
+    const ot = await text(page, '#cmp-lookup');
+    ok('L11 旧約：使えない理由を画面に出す', /旧約の本文からは/.test(ot) && /範囲「この書」は使えません/.test(ot));
+    await sh('09-ot');
+    await page.click('#cmp-lookup [data-lk="run-item"]');
+    ok('L11 旧約からでも新約全体で実行できる', /節/.test(await count(page)), await count(page));
+    ok('L12 横にはみ出さない（旧約）', !(await wide(page)));
+    ok('L12 ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).slice(0, 2).join(' | '));
+  } catch (e) { ok('流れの途中で止まった', false, String(e.stack || e).slice(0, 500)); await shot(page, 'error-' + w); }
+  await ctx.close();
+}
+async function broken(browser, base) {
+  const { ctx, page } = await newPage(browser, { rows: [] }, { width: 390, height: 844 }, { ctx: { serviceWorkers: 'block' } });
+  try {
+    let down = true;
+    await page.route('**/assets/data/lookup/nt.json', (r) => (down ? r.abort() : r.continue()));
+    await page.goto(base + '/prep/jhn/1-1-5#t=4.3'); await wsReady(page);
+    await tap(page, '[data-look="lookup"]');
+    await page.waitForSelector('[data-lk="run-sel"]', { timeout: 20000 });
+    await page.click('[data-lk="run-sel"]');
+    await page.waitForSelector('[data-lk="retry"]', { timeout: 20000 });
+    check('L13 索引を読めないときは理由を出し、件数を出さない', /読み込めません/.test(await text(page, '#cmp-lookup')) && !(await page.$('.cmp-lk-count')));
+    down = false;
+    await page.click('[data-lk="retry"]');
+    check('L13 もう一度で実行できる', /節/.test(await count(page)));
+  } catch (e) { check('L13 流れの途中で止まった', false, String(e.stack || e).slice(0, 300)); }
+  await ctx.close();
+}
+
+(async () => {
+  const srv = await serve();
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const browser = await chromium.launch();
+  await Promise.all([flow(browser, base, 390, 844), flow(browser, base, 375, 667), flow(browser, base, 1280, 900), broken(browser, base)]);
+  await browser.close();
+  srv.close();
+  console.log(fail ? `\n${fail} 件 FAIL` : '\nALL PASS');
+  process.exit(fail ? 1 : 0);
+})();

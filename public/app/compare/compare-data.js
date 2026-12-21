@@ -1036,7 +1036,7 @@
     registryIndex, grammarCandidates, axisKeyOf, grammarAxesFor,
     domainFor, domainIndex, sameDomainSenses, otherSensesOfWord, senseEntryOf,
     SYN_ROLE_JA, synArgLabelJa, synSigLabelJa, synPrepLabelJa, pct, synDist, synCandLabel, syntaxFor,
-    MORPH_JA,
+    MORPH_JA, POS_JA,
     parseNa28Loc, na28ForRange, na28Excerpt,
     authorOfBook, authorSummary, senseByAuthor,
     indexByStrong, senseLabelsOf, coocFor,

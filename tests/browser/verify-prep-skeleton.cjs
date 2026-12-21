@@ -16,7 +16,7 @@
  *       「○○を開く」で移って閉じる。1節だけ・節を選ばない（章全体）でも開ける。前後の範囲で閉じる。Esc・背景で閉じる。下部ナビに隠れない
  *   K4. 材料の1行：［材料名 ▾］［読む｜比較］。材料名を押すとシート。「読む」は現行の選択肢（原文3・翻訳・取り込んだ訳・取り込みの入口）がすべて選べ、
  *       選ぶと材料名が替わる。「比較」は比べるもの（チェック）を選べ、選んでもシートは開いたまま、材料名が追随する。語の役割で読むの入口がある
- *   K5. 語のカード：意味（大きく）→ 表層形・見出し語・箇所 → 操作3つ（語義を見る／Greeknで検索／記録する）の順
+ *   K5. 語のカード：意味（大きく）→ 表層形・見出し語・箇所 → 操作3つ（語義を見る／調べる／記録する。#739 で「Greeknで検索」から替えた）の順
  *   K6. 語の詳細：「語義を見る」で全画面（上部バー・下部ナビ・カードが無い）、上部に「← 本文」、選んだ語の語義が開いている。
  *       「← 本文」で元のタブ・本文の位置・語の選択に戻り、語のカードが出る
  *   K7. 語を選んでいないときに語の詳細が開く経路は無い（保存済みの構成が語の面でも・#m=word でも本文が開く）
@@ -425,7 +425,7 @@ const bodyBox = (page) => page.evaluate(() => {
     });
     check('K5 語のカード：意味 → 表層形・見出し語・箇所 → 操作3つの順', order.sense < order.gk && order.gk < order.acts, JSON.stringify(order));
     check('K5 意味が一番大きい（表層形より大きい文字）', order.senseFs > order.gkFs, `${order.senseFs}px > ${order.gkFs}px`);
-    check('K5 操作3つ（語義を見る／Greeknで検索／記録する）。アイコンは同じセット', order.labels === '語義を見る|Greeknで検索|記録する' && order.icons, order.labels);
+    check('K5 操作3つ（語義を見る／調べる／記録する）。アイコンは同じセット', order.labels === '語義を見る|調べる|記録する' && order.icons, order.labels);
     check('K5 語のカードは浮く下部ナビの上（重ならない）', order.cardBottom <= order.navTop, `card ${order.cardBottom} / nav ${order.navTop}`);
     await shot(page, 'm-5-read-card');
     const pre = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], pg: (document.querySelector('.cmp-pill-h .cmp-pg-n') || {}).textContent || '', sel: window.__compare.state.selVid }));
