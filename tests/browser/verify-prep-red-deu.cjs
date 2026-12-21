@@ -32,6 +32,7 @@ const { signInContext, SB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
+const PUB = path.join(ROOT, 'public');
 const DIST = path.join(ROOT, 'hebrew', 'dist', 'DEU');
 const SRC = path.join(ROOT, 'hebrew', 'data', 'DEU');
 const SHOTS = process.env.SHOTS || '';
@@ -62,6 +63,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const judge = o.judge || 'ok';
     /* #701：取り込んだ訳・比べるものの選択を端末内に置いておく（最初の読み込みのときだけ。開き直しでは消さない） */
     if (o.store) await ctx.addInitScript((st) => { for (const [k, v] of Object.entries(st)) if (localStorage.getItem(k) == null) localStorage.setItem(k, JSON.stringify(v)); }, o.store);
+    if (o.route) await o.route(ctx);   /* #730：内蔵の訳（口語訳）のデータを差し替える試験用 */
     if (who !== 'signedout') await signInContext(ctx);
     else await ctx.route(SB + '/**', (route) => route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
     await ctx.route(SB + '/**', (route) => {
@@ -156,7 +158,8 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const t = await tabs(page);
     const head = await page.$eval('.cmp-pane .cmp-pane-h', (h) => h.textContent);
     const heb = await page.$$('.red-text, .red-w');
-    check(`A2 ${who === 'other' ? 'ほかのアカウント' : '表も判定の関数も無い（未実行）'}：タブも本文も出ず、従来の「自分の訳文」だけの面`, t.length === 0 && heb.length === 0 && /自分の訳文/.test(head) && /このレーンだけ/.test(head), head);
+    /* #730：口語訳を材料に足したので、ヘブライ語の無いアカウントにもタブ［自分の訳文を読む｜1節ずつ比較して読む］が出る。ヘブライ語の本文・語チップは従来どおり出ない（既定の読む面は従来どおり自分の訳文） */
+    check(`A2 ${who === 'other' ? 'ほかのアカウント' : '表も判定の関数も無い（未実行）'}：ヘブライ語の本文は出ず、タブ［自分の訳文を読む｜1節ずつ］の既定は従来どおり自分の訳文`, t.length === 2 && t[0].on && t[0].text === '自分の訳文を読む' && heb.length === 0 && /自分の訳文/.test(head), head);
     check(`A2 ${who === 'other' ? 'ほかのアカウント' : '判定の関数が無い'}：データを取りに行かない`, log.obj.length === 0, JSON.stringify(log));
     if (who === 'other') await shot(page, 'pc-deu-6-other-account');
     await ctx.close();
@@ -173,7 +176,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('A4 本人でも、新約の箇所は従来どおり（タブ・ヘブライ語は出ない）', t.length === 0 && !(await page.$('.red-text')));
     await ctx.close();
     const g = await open('/prep/gen/1', 'owner');
-    check('A4 本人でも、申命記以外の旧約は従来どおり（判定もデータの取得もしない）', (await tabs(g.page)).length === 0 && g.log.rpc === 0 && g.log.tbl === 0 && g.log.obj.length === 0, JSON.stringify(g.log));
+    check('A4 本人でも、申命記以外の旧約は従来どおり（判定もデータの取得もしない）', !(await g.page.$('.red-text, .red-w')) && g.log.rpc === 0 && g.log.tbl === 0 && g.log.obj.length === 0, JSON.stringify(g.log));   /* #730：タブは口語訳のために出るが、ヘブライ語・判定・データ取得は無い */
     await g.ctx.close();
   }
   {
@@ -352,7 +355,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
   }
   {
     const { ctx, page, log } = await open('/prep/deu/6', 'other', { judge: 'rpcHidden' });
-    check('G2 同じ状態で、ほかのアカウント（表に自分の行が無い）にはタブも本文も出ず、データも取りに行かない', (await tabs(page)).length === 0 && !(await page.$('.red-w')) && log.obj.length === 0, JSON.stringify(log));
+    check('G2 同じ状態で、ほかのアカウント（表に自分の行が無い）にはヘブライ語の本文が出ず、データも取りに行かない', !(await page.$('.red-text, .red-w')) && log.obj.length === 0, JSON.stringify(log));
     await ctx.close();
   }
   {
@@ -362,13 +365,13 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
   }
   {
     const { ctx, page, log } = await open('/prep/deu/6', 'other', { judge: 'tableFail' });
-    check('G3 表を読めず関数が false のアカウントには何も出ない', (await tabs(page)).length === 0 && !(await page.$('.red-w')) && log.obj.length === 0, JSON.stringify(log));
+    check('G3 表を読めず関数が false のアカウントにはヘブライ語が出ない', !(await page.$('.red-text, .red-w')) && log.obj.length === 0, JSON.stringify(log));
     await ctx.close();
   }
   {
     const { ctx, page, log } = await open('/prep/deu/6', 'owner', { judge: 'bothFail' });
     const head = await page.$eval('.cmp-pane .cmp-pane-h', (h) => h.textContent);
-    check('G4 表も関数も答えないとき（印の有無が分からない）は、入口もデータの取得も無く、従来の自分の訳文の面のまま', (await tabs(page)).length === 0 && log.obj.length === 0 && /自分の訳文/.test(head), JSON.stringify(log));
+    check('G4 表も関数も答えないとき（印の有無が分からない）は、ヘブライ語の入口もデータの取得も無く、従来の自分の訳文の面のまま', !(await page.$('.red-text, .red-w')) && log.obj.length === 0 && /自分の訳文/.test(head), JSON.stringify(log));
     await ctx.close();
   }
   /* ───── H. #701 1節ずつ比較して読む ───── */
@@ -410,9 +413,9 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('H1 タブ「1節ずつ比較して読む」で比較の面に切り替わる（データの取り直しは無い）', t[1].on && got.length === 25 && JSON.stringify(log.obj) === '["DEU/6.json"]', `${got.length}節 ${JSON.stringify(log.obj)}`);
     check('H1 既定でヘブライ語の行が出て、全25節のヘブライ語がその節のデータ（語チップ）と一致する（右から左）', got.every((g) => g.heb) && hebMatches(got, 6));
     check('H1 取り込んだ訳（比較セットの順：新改訳2017・自分の訳文）が、同じ節のブロックに並ぶ', got.every((g) => g.rows.length === 2 && g.rows[0].label === KO && g.rows[0].text === vtext(KO, 6, g.v) && g.rows[1].label === MY && (g.v <= 9 ? g.rows[1].text === vtext(MY, 6, g.v) : /未入力/.test(g.rows[1].text))), JSON.stringify(got[9].rows));
-    check('H1 行の札：ヘブライ語・訳名', got.every((g) => JSON.stringify(g.tags) === JSON.stringify(['ヘブライ語', KO, MY])), JSON.stringify(got[0].tags));
+    check('H1 行の札：ヘブライ語・口語訳（#730・内蔵）・訳名', got.every((g) => JSON.stringify(g.tags) === JSON.stringify(['ヘブライ語', '口語訳', KO, MY])), JSON.stringify(got[0].tags));
     const menuBtn = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b', (b) => b.textContent);
-    check('H1 見出しに「比べるもの（3）」のメニュー', /比べるもの（3）/.test(menuBtn), menuBtn);
+    check('H1 見出しに「比べるもの（4）」のメニュー（ヘブライ語・口語訳・取り込んだ2訳）', /比べるもの（4）/.test(menuBtn), menuBtn);
     const note = await page.$eval('.cmp-pane[data-unit="otcmp"] .red-note', (p) => p.textContent);
     check('H1 本文の上に節番号の決まりの1行、下に出典', /節番号は日本語訳（口語訳）の番号です/.test(note) && !!(await page.$('.cmp-pane[data-unit="otcmp"] .red-src')));
     await shot(page, 'pc-deu-6-compare');
@@ -431,7 +434,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     /* 比べるもの：ヘブライ語を外す → 訳だけ。開き直しても選択が残る。戻す */
     await page.click('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b');
     const boxes = await page.$$eval('input[name="cmp-otmat"]', (xs) => xs.map((x) => ({ v: x.value, c: x.checked })));
-    check('H3 比べるもの：ヘブライ語と、この章に取り込んだ訳（新改訳2017・自分の訳文）のチェック。既定はすべて入っている', JSON.stringify(boxes) === JSON.stringify([{ v: 'heb', c: true }, { v: 'mine:' + KO, c: true }, { v: 'mine:' + MY, c: true }]), JSON.stringify(boxes));
+    check('H3 比べるもの：ヘブライ語・口語訳（#730・内蔵）と、この章に取り込んだ訳（新改訳2017・自分の訳文）のチェック。既定はすべて入っている', JSON.stringify(boxes) === JSON.stringify([{ v: 'heb', c: true }, { v: 'tr:JA1955', c: true }, { v: 'mine:' + KO, c: true }, { v: 'mine:' + MY, c: true }]), JSON.stringify(boxes));
     await shot(page, 'pc-deu-6-compare-menu');
     await page.click('input[name="cmp-otmat"][value="heb"]');
     await settle(page);
@@ -439,11 +442,13 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('H3 ヘブライ語を外すと、ヘブライ語の行が消え、訳の行は残る（メニューは開いたまま）', g2.length === 25 && g2.every((g) => !g.heb && !g.hebMiss && g.rows.length === 2) && !(await page.$('.cmp-pane[data-unit="otcmp"] .red-note')) && !(await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu', (m) => m.hidden)));
     await page.click(`input[name="cmp-otmat"][value="mine:${MY}"]`);
     await settle(page);
+    await page.click('input[name="cmp-otmat"][value="tr:JA1955"]');   /* #730：内蔵の口語訳も外す */
+    await settle(page);
     await page.click(`input[name="cmp-otmat"][value="mine:${KO}"]`);
     await settle(page);
     const last = await page.$$eval('input[name="cmp-otmat"]', (xs) => xs.map((x) => x.checked));
     g2 = await cmpShown(page);
-    check('H3 すべては外せない（最後の1つは残る）。1つだけのときは札を付けない', JSON.stringify(last) === '[false,true,false]' && g2.every((g) => g.rows.length === 1 && g.rows[0].label === KO && g.tags.length === 0), JSON.stringify(last));
+    check('H3 すべては外せない（最後の1つは残る）。1つだけのときは札を付けない', JSON.stringify(last) === '[false,false,true,false]' && g2.every((g) => g.rows.length === 1 && g.rows[0].label === KO && g.tags.length === 0), JSON.stringify(last));
     await page.reload();
     await settle(page);
     await toCmp(page);
@@ -455,7 +460,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     await page.click(`input[name="cmp-otmat"][value="mine:${MY}"]`);
     await settle(page);
     g2 = await cmpShown(page);
-    check('H3 戻すと、ヘブライ語と2訳が並ぶ', g2.every((g) => g.heb && g.rows.length === 2) && hebMatches(g2, 6));
+    check('H3 戻すと、ヘブライ語と2訳が並ぶ（口語訳は外したまま）', g2.every((g) => g.heb && g.rows.length === 2) && hebMatches(g2, 6));
     /* 章を読む「ヘブライ語」のタブは従来どおり */
     await page.click('[data-otlane="read"]');
     await settle(page);
@@ -494,7 +499,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     await toCmp(page);
     const got = await cmpShown(page);
     const none = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-body', (b) => (b.querySelector('.cmp-otcmp-none') || {}).textContent || '');
-    check('H6 取り込んだ訳が無い章：ヘブライ語だけが節ごとに並び（札なし）、取り込みへの1行が出る', got.length === 5 && hebMatches(got, 5) && got.every((g) => !g.rows.length && !g.tags.length) && /取り込んだ訳はまだありません/.test(none), none);
+    check('H6 取り込んだ訳が無い章：ヘブライ語と口語訳（#730）が節ごとに並び（札つき）、取り込みへの1行が出る', got.length === 5 && hebMatches(got, 5) && got.every((g) => !g.rows.length && JSON.stringify(g.tags) === JSON.stringify(['ヘブライ語', '口語訳'])) && /取り込んだ訳はまだありません/.test(none), none);
     await page.click('.cmp-otcmp-none [data-mine="pop"]');
     await page.waitForTimeout(200);
     check('H6 （#708）その1行の「入れる／直す」で入力のポップアップが開き、その箇所の訳文を貼れる（比較の面はそのまま）', (await tabs(page))[1].on && /申命記 5:1–5 の訳文を貼ってください/.test(await page.$eval('#cmp-mpop:not([hidden]) .cmp-mpop-b', (b) => b.textContent)));
@@ -539,7 +544,8 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     /* 印の無いアカウント・未ログイン：比較のタブも入口も出ない */
     const { ctx, page } = await open('/prep/deu/6', who, { store: STORE });
     const ids = await page.$$eval('[data-otlane]', (bs) => bs.map((b) => b.dataset.otlane));
-    check(`H9 ${who === 'other' ? 'ほかのアカウント' : '未ログイン'}：比較のタブ・ヘブライ語の行は出ない`, ids.length === 0 && !(await page.$('.cmp-heb-row, .red-w, [data-unit="otcmp"]')), JSON.stringify(ids));
+    /* #730：口語訳を材料に足したので、ヘブライ語の無いアカウントにもタブ［読む｜1節ずつ］は出る（既定の面は自分の訳文のまま）。ヘブライ語の行・語チップは出ない */
+    check(`H9 ${who === 'other' ? 'ほかのアカウント' : '未ログイン'}：ヘブライ語の行・語チップは出ない（タブは口語訳のために出る）`, JSON.stringify(ids) === (who === 'other' ? '["read","otcmp"]' : '[]') && !(await page.$('.cmp-heb-row, .red-w, [data-unit="otcmp"]')), JSON.stringify(ids));
     await ctx.close();
   }
   /* ───── I. #705 旧約のタブをギリシャ語側の形に揃える：［○○を読む｜1節ずつ比較して読む］ ───── */
@@ -548,7 +554,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const sel = () => page.$eval('.cmp-otread-sel', (x) => ({ v: x.value, opts: [...x.options].map((o) => o.value + '=' + o.textContent) }));
     const s0 = await sel();
     const t0 = await tabs(page);
-    check('I1 申命記6章：タブは2つで1つ目は「ヘブライ語を読む」、プルダウンの既定はヘブライ語。選択肢はヘブライ語・自分の訳文・この章に取り込んだ訳（訳名ごと）', t0.length === 2 && t0[0].text === 'ヘブライ語を読む' && s0.v === 'heb' && JSON.stringify(s0.opts) === JSON.stringify(['heb=ヘブライ語', 'mine=自分の訳文（取り込み・管理）', `mine:${KO}=${KO}`, `mine:${MY}=${MY}`]), JSON.stringify(s0));
+    check('I1 申命記6章：タブは2つで1つ目は「ヘブライ語を読む」、プルダウンの既定はヘブライ語。選択肢はヘブライ語・口語訳（#730）・自分の訳文・この章に取り込んだ訳（訳名ごと）', t0.length === 2 && t0[0].text === 'ヘブライ語を読む' && s0.v === 'heb' && JSON.stringify(s0.opts) === JSON.stringify(['heb=ヘブライ語', 'tr:JA1955=口語訳', 'mine=自分の訳文（取り込み・管理）', `mine:${KO}=${KO}`, `mine:${MY}=${MY}`]), JSON.stringify(s0));
     await page.selectOption('.cmp-otread-sel', 'mine:' + KO);
     await settle(page);
     const t1 = await tabs(page);
@@ -592,6 +598,97 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (xs) => xs.map((x) => x.textContent.trim()).filter(Boolean));
     check('I9 スマホ幅：[材料 ▾]＋読む／比較の切り替えで横にはみ出さず、下部ナビは4項目（#719）', over <= 0 && headOver <= 0 && nav.length === 4 && (await tabs(page)).length === 2, `${over}px / ${headOver}px / ${nav.length}`);
     await shot(page, 'phone-deu-6-read-tab');
+    await ctx.close();
+  }
+  /* ───────── #730：旧約の材料に口語訳（内蔵。申命記1:1–9） ───────── */
+  const JA = (ch) => JSON.parse(fs.readFileSync(path.join(PUB, 'translations', 'JA1955', 'DEU', `${ch}.json`), 'utf8')).verses;
+  const trRows = (page, unit) => page.$$eval(`.cmp-pane[data-unit="${unit}"] .cmp-verse[data-v]`, (ss) => ss.map((s) => ({ v: Number(s.dataset.v), t: [...s.querySelectorAll('.cmp-ot-tr')].map((r) => (r.lastChild || {}).textContent || '') })));
+  {
+    /* 本人（ヘブライ語あり）：1節ずつでヘブライ語と口語訳が並ぶ */
+    const { ctx, page, log } = await open('/prep/deu/1-1-9', 'owner');
+    await toCmp(page);
+    const ja = JA(1);
+    const got = await cmpShown(page);
+    const rows = await trRows(page, 'otcmp');
+    check('J1 申命記1:1–9 本人：1節ずつで、ヘブライ語の行と口語訳の行が同じ節ブロックに並ぶ（9節）', got.length === 9 && got.every((g) => g.heb) && rows.length === 9 && rows.every((r) => r.t.length === 1 && r.t[0] === ja[String(r.v)]), JSON.stringify(rows[0]));
+    check('J1 行の札はヘブライ語・口語訳。比べるものは（2）。口語訳のデータは translations/JA1955/DEU/1.json だけを取る', got.every((g) => JSON.stringify(g.tags) === '["ヘブライ語","口語訳"]') && /比べるもの（2）/.test(await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b', (b) => b.textContent)) && JSON.stringify(log.obj) === '["DEU/1.json"]', JSON.stringify(log.obj));
+    await shot(page, 'pc-deu-1-compare-ja1955');
+    /* 比べるもの：口語訳を外すとヘブライ語だけ、戻すと並ぶ。選択は端末に残る */
+    await page.click('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b');
+    await page.click('input[name="cmp-otmat"][value="tr:JA1955"]');
+    await settle(page);
+    let r2 = await trRows(page, 'otcmp');
+    check('J2 比べるもので口語訳を外すと口語訳の行が消え、ヘブライ語だけが残る（札なし）', r2.every((r) => r.t.length === 0) && (await cmpShown(page)).every((g) => g.heb && g.tags.length === 0));
+    await page.reload(); await settle(page); await toCmp(page);
+    r2 = await trRows(page, 'otcmp');
+    check('J2 外した選択は端末に残る（開き直しても口語訳は出ない）', r2.every((r) => r.t.length === 0));
+    await page.click('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b');
+    await page.click('input[name="cmp-otmat"][value="tr:JA1955"]');
+    await settle(page);
+    r2 = await trRows(page, 'otcmp');
+    check('J2 戻すと口語訳がまた並ぶ', r2.every((r) => r.t.length === 1));
+    /* 読む：口語訳を選ぶ */
+    await page.click('[data-otlane="read"]'); await settle(page);
+    await page.selectOption('.cmp-otread-sel', 'tr:JA1955');
+    await settle(page);
+    const tt = await tabs(page);
+    const rd = await trRows(page, 'otread');
+    check('J3 本文：選択肢から口語訳を選ぶと、タブは「口語訳を読む」になり、9節が口語訳のとおり出る（ヘブライ語の語チップは出ない）', tt[0].text === '口語訳を読む' && tt[0].on && rd.length === 9 && rd.every((r) => r.t.length === 1 && r.t[0] === ja[String(r.v)]) && !(await page.$('.red-w')), tt[0].text);
+    await shot(page, 'pc-deu-1-read-ja1955');
+    await page.reload(); await settle(page);
+    check('J3 読むものの選択は端末に残る（開き直しても口語訳を読む）', (await tabs(page))[0].text === '口語訳を読む');
+    check('J3 ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
+    await ctx.close();
+  }
+  {
+    /* ヘブライ語の無いアカウント：口語訳は通常の材料として選べる。ヘブライ語は出ず、データも取りに行かない */
+    const { ctx, page, log } = await open('/prep/deu/1-1-9', 'other');
+    const opts = await page.$$eval('.cmp-otread-sel option', (os) => os.map((o) => o.value));
+    check('J4 ほかのアカウント：読むものの選択肢にヘブライ語は無く、口語訳・自分の訳文がある（既定は従来どおり自分の訳文）', JSON.stringify(opts) === JSON.stringify(['tr:JA1955', 'mine']) && (await tabs(page))[0].text === '自分の訳文を読む', JSON.stringify(opts));
+    await page.selectOption('.cmp-otread-sel', 'tr:JA1955'); await settle(page);
+    const ja = JA(1);
+    const rd = await trRows(page, 'otread');
+    check('J4 口語訳を選ぶと9節が口語訳のとおり出る', rd.length === 9 && rd.every((r) => r.t[0] === ja[String(r.v)]));
+    await page.click('[data-otlane="otcmp"]'); await settle(page);
+    const rows = await trRows(page, 'otcmp');
+    const boxes = await (async () => { await page.click('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b'); return page.$$eval('input[name="cmp-otmat"]', (xs) => xs.map((x) => x.value + ':' + x.checked)); })();
+    check('J4 1節ずつ：口語訳の行が出て、比べるものにヘブライ語の箱は無い。ヘブライ語のデータは取りに行かない', rows.length === 9 && rows.every((r) => r.t.length === 1) && JSON.stringify(boxes) === '["tr:JA1955:true"]' && log.obj.length === 0 && !(await page.$('.red-w, .cmp-heb-row')), JSON.stringify(boxes));
+    await shot(page, 'pc-deu-1-compare-other-account');
+    await ctx.close();
+  }
+  {
+    /* 口語訳の節が無いとき：空白で落とさず、無い旨を出す */
+    const { ctx, page } = await open('/prep/deu/1-1-9', 'owner', { route: (c) => c.route('**/translations/JA1955/DEU/1.json', (route) => { const j = JSON.parse(fs.readFileSync(path.join(PUB, 'translations', 'JA1955', 'DEU', '1.json'), 'utf8')); delete j.verses['5']; route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(j) }); }) });
+    await toCmp(page);
+    const rows = await page.$$eval('.cmp-pane[data-unit="otcmp"] .cmp-verse[data-v="5"] .cmp-ot-tr', (xs) => xs.map((x) => x.textContent));
+    check('J5 口語訳に5節が無いとき：その節のブロックに「この節の口語訳の本文はありません」が出る（空白で落とさない）', rows.length === 1 && /この節の口語訳の本文はありません/.test(rows[0]), JSON.stringify(rows));
+    await ctx.close();
+  }
+  {
+    /* 口語訳を持たない旧約の取得に失敗しても、ほかの材料は使える（口語訳の読み込みに失敗：選択肢に出さない＝静寂） */
+    const { ctx, page } = await open('/prep/deu/1-1-9', 'owner', { route: (c) => c.route('**/translations/JA1955/DEU/1.json', (route) => route.fulfill({ status: 404, body: 'x' })) });
+    await toCmp(page);
+    const got = await cmpShown(page);
+    check('J6 口語訳を読み込めなかったとき：ヘブライ語は従来どおり並び、口語訳の行は出ない（面は壊れない）', got.length === 9 && got.every((g) => g.heb && g.tags.length === 0) && page.errors.length === 0, page.errors.join(' / '));
+    await ctx.close();
+  }
+  {
+    /* スマホ幅：材料シートで口語訳を選ぶ */
+    const { ctx, page } = await open('/prep/deu/1-1-9', 'owner', { viewport: PHONE });
+    await page.click('.cmp-pane .cmp-mat-b');
+    const vals = await page.$$eval('.cmp-pane input[name="cmp-otread"]', (xs) => xs.map((x) => x.value));
+    check('J7 スマホ幅：材料シート（読むもの）にヘブライ語・口語訳・自分の訳文がある', JSON.stringify(vals) === JSON.stringify(['heb', 'tr:JA1955', 'mine']), JSON.stringify(vals));
+    await page.click('.cmp-pane input[name="cmp-otread"][value="tr:JA1955"]');
+    await settle(page);
+    const ja = JA(1);
+    const rd = await trRows(page, 'otread');
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check('J7 スマホ幅：口語訳を選ぶと材料の名前は「口語訳」、9節が口語訳のとおり出て、横にはみ出さない', (await page.$eval('.cmp-pane .cmp-mat-b', (b) => b.textContent.trim())) === '口語訳' && rd.length === 9 && rd.every((r) => r.t[0] === ja[String(r.v)]) && over <= 0, `${over}px`);
+    await shot(page, 'phone-deu-1-read-ja1955');
+    await page.click('[data-otlane="otcmp"]'); await settle(page);
+    await shot(page, 'phone-deu-1-compare-ja1955');
+    const pg = await page.$$eval('.cmp-pane[data-unit="otcmp"] .cmp-ot-tr', (xs) => xs.length);
+    check('J7 スマホ幅：1節ずつにも口語訳の行が出る', pg === 9, String(pg));
     await ctx.close();
   }
   /* 新約は本人でも判定を呼ばない（判定の経路を変えても、新約の面に問い合わせが増えない） */
