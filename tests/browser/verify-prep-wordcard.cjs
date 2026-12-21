@@ -6,7 +6,7 @@
  * 横取りして模擬する（実プロジェクトには接続しない。verify-prep-greekn.cjs と同じ模擬）。
  *
  * 受け入れ条件との対応（スマホ幅 390×844）：
- *   W1. 本文の語（ヨハネ1:1 の λόγος）を押すと下部カードが出る。表層形・見出し語・箇所・この箇所での意味・操作3つ（語義を見る／Greeknで検索／＋ 記録する）。
+ *   W1. 本文の語（ヨハネ1:1 の λόγος）を押すと下部カードが出る。表層形・見出し語・箇所・この箇所での意味・操作3つ（語義を見る／調べる／＋ 記録する。#739 で「Greeknで検索」から替えた）。
  *       カードは下部ナビの直上で、押した語を覆わない（語はカードより上に見えている）
  *   W2. 「語義を見る」→ 語の面（語義）に移り、選んだ語のカードが開いている。語のカードは閉じる
  *   W3. 下部ナビで本文へ戻っても、語のカードは出し直さない（選択の枠は残る）
@@ -18,7 +18,7 @@
  *   W8. 下部ナビは3項目（#738：ホーム／読む／記録する）。上部バーに虫眼鏡が無い。読むの中に［本文｜調べる］
  *   K.  #738：［本文｜調べる］を切り替えても、箇所・選択中の節と語・材料・スクロールの位置が保たれる。記録する面では切り替えを出さない
  *   W9. 「調べる」側の検索ボタン（語を選んでいない）→「Greeknを開いています…」が出て、/ja/search?fg=… へ。戻る帯が出て、元の箇所へ戻れる
- *   W10. カードの「Greeknで検索」（語を選んでいる）→ /ja/search/λόγος?fg=…&fgw=1.5。検索結果で「ワークスペースで開く」が実線の主操作、
+ *   W10. カードの「調べる」→ 探し方の一覧の「この語を Greekn で検索」（#739 で導線を移した）→ /ja/search/λόγος?fg=…&fgw=1.5。検索結果で「ワークスペースで開く」が実線の主操作、
  *        「読書モードで開く」は控えめ、凡例1行（記録先・七十人訳）が読める。下部帯「FishGateから検索中」が切れない。戻ると λόγος が選ばれている
  *   W11. 初回の案内・記録の空状態の文が実挙動に合う文になっている
  *   W12. PC 幅（1366）：語を押すと右の面の語義が開き、カードは出ない。PC の検索の入口は「調べる」側（#738）
@@ -166,7 +166,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     const w1 = await wcState(page);
     check('W1 語を押すと下部カード：表層形・見出し語・箇所', w1.vis && w1.gk === 'λόγος' && w1.lemma === 'λόγος' && /ヨハネの福音書 1:1/.test(w1.ref), JSON.stringify(w1));
     check('W1 この箇所での意味（語の面のカードと同じ出し分け）が読める', w1.vis && w1.sense.length > 4 && !/読み込み中/.test(w1.sense), w1.sense);
-    check('W1 操作3つ（語義を見る＝主操作／Greeknで検索／＋ 記録する。#719 で「＋」は共通のアイコンになり、文字は「記録する」）', w1.acts.join('|') === '語義を見る|Greeknで検索|記録する' && w1.primary === '語義を見る', w1.acts.join('|'));
+    check('W1 操作3つ（語義を見る＝主操作／調べる／＋ 記録する。#719 で「＋」は共通のアイコンになり、文字は「記録する」）', w1.acts.join('|') === '語義を見る|調べる|記録する' && w1.primary === '語義を見る', w1.acts.join('|'));
     /* #723：カードは箇所ピルの位置（ナビの上、間 8px）に出る */
     check('W1 カードは下部ナビの直上（覆い隠すポップアップではない。#723：ピルの位置＝ナビとの間 8px）', w1.vis && w1.navTop - w1.bottom >= 0 && w1.navTop - w1.bottom <= 12, `card ${w1.top}–${w1.bottom} / nav ${w1.navTop}`);
     const dictSense = await page.evaluate(async (v) => {
@@ -372,13 +372,15 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await wsReady(page);
     check('W9 元の箇所へ戻れる', /\/prep\/jhn\/1-1$/.test(new URL(page.url()).pathname), page.url());
 
-    /* W10：カードの「Greeknで検索」 */
+    /* W10：カードの「調べる」から Greekn へ（#739） */
     await page.waitForFunction(() => document.querySelector('#cmp-mnav .pnav-i'), null, { timeout: 10000 }).catch(() => {});
     await tapWord(page, LOGOS);
     await wcReady(page);
-    await Promise.all([page.waitForNavigation({ timeout: 120000 }), page.click('#cmp-wcard [data-wc="search"]')]);
+    await page.click('#cmp-wcard [data-wc="lookup"]');
+    await page.click('#cmp-lookup [data-lk="home"]');
+    await Promise.all([page.waitForNavigation({ timeout: 120000 }), page.click('#cmp-lookup [data-act="search"]')]);
     const u10 = dec(page.url());
-    check('W10 カードの「Greeknで検索」→ /ja/search/λόγος?fg=/prep/jhn/1-1&fgw=1.5', /\/search\/λόγος\?fg=\/prep\/jhn\/1-1&fgw=1\.5$/.test(u10), u10);
+    check('W10 「調べる」側の「この語を Greekn で検索」→ /ja/search/λόγος?fg=/prep/jhn/1-1&fgw=1.5', /\/search\/λόγος\?fg=\/prep\/jhn\/1-1&fgw=1\.5$/.test(u10), u10);
     await searchReady(page);
     const g = await page.evaluate(() => {
       const card = [...document.querySelectorAll('.hit-card')].find((c) => c.querySelector('.fg-open'));

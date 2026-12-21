@@ -97,6 +97,67 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-lookup-ctx [lang="grc"] { font-family: var(--font-greek); }
 .cmp-lookup .cmp-search-b { min-height: 44px; padding: 0 var(--space-lg); font-size: var(--text-body); }
 .cmp-lookup-note { margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
+/* #739：調べる（語から組み立てた条件のチップ・緩め方・節の行・保存した探し方）。描画は app/compare/compare-lookup.js */
+.cmp-lookup .cmp-btn { min-height: 36px; }
+.cmp-lk-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); min-width: 0; }
+.cmp-lk-chip { display: inline-flex; align-items: stretch; max-width: 100%; min-width: 0; box-sizing: border-box; min-height: 36px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--bg); color: var(--text-sub); font: inherit; font-size: var(--text-caption); overflow: hidden; }
+.cmp-lk-chip.on { background: var(--accent-light); border-color: var(--accent-mid); color: var(--text-main); }
+.cmp-lk-chip.is-none { align-items: center; padding: 0 var(--space-md); border-style: dashed; cursor: pointer; }
+.cmp-lk-chip.is-scope { align-items: center; padding: 0 var(--space-md); border-color: var(--border); }
+.cmp-lk-chip button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.cmp-lk-t { min-width: 0; padding: var(--space-xs) var(--space-md); text-align: left; line-height: 1.5; overflow-wrap: anywhere; }
+.cmp-lk-e { display: inline-flex; align-items: center; flex: none; min-width: 36px; justify-content: center; padding: 0 var(--space-xs); border-left: 1px solid var(--border) !important; }
+.cmp-lk-e svg { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.cmp-lk-chip button:focus-visible, button.cmp-lk-chip:focus-visible, .cmp-lk-link:focus-visible, .cmp-lk-run:focus-visible, .cmp-lk-step:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.cmp-lk-chips [lang="grc"], .cmp-lk-items [lang="grc"], .cmp-lk-gk { font-family: var(--font-greek); }
+.cmp-lk-line { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.cmp-lk-line::-webkit-scrollbar { display: none; }
+.cmp-lk-line .cmp-lk-chip { flex: none; min-height: 32px; max-width: 15em; }
+.cmp-lk-line .cmp-lk-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-wc-lk:empty { min-height: 32px; }
+.cmp-lk-entry { margin: var(--space-sm) 0 0; padding: var(--space-sm) 0 0; border-top: 1px solid var(--border); }
+.cmp-lk-entry .cmp-btn { margin-top: var(--space-xs); display: inline-flex; align-items: center; gap: var(--space-xs); }
+.cmp-lk-top { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); margin: 0 0 var(--space-sm); padding: var(--space-sm) 0; background: var(--bg); }
+.cmp-lk-link { font: inherit; font-size: var(--text-caption); color: var(--accent-dark); background: none; border: 0; padding: var(--space-sm) var(--space-xs); min-height: 36px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cmp-lk-scopes { display: flex; align-items: flex-start; gap: var(--space-sm); margin: var(--space-sm) 0 0; }
+.cmp-lk-sl { flex: none; line-height: 36px; font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-lk-edit { margin: var(--space-xs) 0 0; padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--bg-panel); font-size: var(--text-caption); }
+.cmp-lk-edit:empty { display: none; }
+.cmp-lk-o { display: flex; align-items: flex-start; gap: var(--space-sm); min-height: 32px; line-height: 1.6; padding: 4px 0; box-sizing: border-box; }
+.cmp-lk-f { display: inline-flex; align-items: center; gap: var(--space-xs); margin: 0 var(--space-md) var(--space-xs) 0; }
+.cmp-lk-f select { font: inherit; min-height: 36px; }
+.cmp-lk-note { margin: var(--space-xs) 0 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
+.cmp-lk-err { margin: var(--space-md) 0; line-height: 1.7; }
+.cmp-lk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); margin: var(--space-md) 0 0; }
+.cmp-lk-head .cmp-btn, .cmp-lk-go { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.cmp-lk-count { margin: 0; font-size: var(--text-body-lg); }
+.cmp-lookup .cmp-lk-go { margin: var(--space-md) 0 0; min-height: 44px; padding: 0 var(--space-lg); font-size: var(--text-body); }
+.cmp-lk-ladder { margin: var(--space-md) 0 0; padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-m); }
+.cmp-lk-ladder h3, .cmp-lk-sec h3 { margin: 0; font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.cmp-lk-ladder ol, .cmp-lk-rows, .cmp-lk-items { list-style: none; margin: var(--space-xs) 0 0; padding: 0; }
+.cmp-lk-step { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); width: 100%; min-height: 40px; font: inherit; font-size: var(--text-caption); color: var(--text-main); text-align: left; background: none; border: 0; border-top: 1px solid var(--border); cursor: pointer; }
+.cmp-lk-step b { flex: none; font-weight: var(--weight-semibold); }
+.cmp-lk-fx { margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-lk-fx summary { cursor: pointer; min-height: 32px; line-height: 32px; }
+.cmp-lk-fx pre { margin: 0; padding: var(--space-sm); background: var(--bg-inset); border-radius: var(--radius-s); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmp-lk-r { padding: var(--space-md) 0; border-top: 1px solid var(--border); }
+.cmp-lk-rh { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs); }
+.cmp-lk-gk { margin: var(--space-xs) 0 0; line-height: 1.7; min-height: 1.7em; }
+.cmp-lk-ja { margin: var(--space-xs) 0 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; min-height: 1.7em; }
+.cmp-lk-hit { background: var(--accent-light); color: inherit; border-bottom: 2px solid var(--accent); padding: 0 1px; }
+.cmp-lk-hit.is-cand { border-bottom-style: dotted; }
+.cmp-lk-ra { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin: var(--space-sm) 0 0; }
+.cmp-lk-ra .cmp-coll-add { margin: 0; min-height: 36px; border-radius: var(--radius-pill); padding: 2px var(--space-md); }
+.cmp-lk-more { margin: var(--space-md) 0; }
+.cmp-lk-sec { margin: var(--space-xl) 0 0; }
+.cmp-lk-item { padding: var(--space-xs) 0; border-top: 1px solid var(--border); }
+.cmp-lk-run { display: block; width: 100%; min-height: 40px; font: inherit; color: var(--text-main); text-align: left; line-height: 1.6; background: none; border: 0; padding: var(--space-xs) 0; cursor: pointer; overflow-wrap: anywhere; }
+.cmp-lk-run b { display: block; font-weight: var(--weight-semibold); }
+.cmp-lk-sub { font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-lk-ia { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-md); }
+.cmp-lk-only { font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-lk-name, .cmp-lk-find { display: flex; gap: var(--space-sm); margin: var(--space-xs) 0; }
+.cmp-lk-name input, .cmp-lk-find input { flex: 1 1 auto; min-width: 0; min-height: 40px; box-sizing: border-box; font: inherit; font-size: 16px; padding: 0 var(--space-md); border: 1px solid var(--border-strong); border-radius: var(--radius-m); background: var(--bg); color: var(--text-main); }
 .cmp-hint-x { margin-left: auto; }
 .cmp-hint-t { flex: 1 1 12em; min-width: 0; line-height: 1.6; }   /* #660：順路の案内は1行。狭い幅で折り返しても「×」は同じ行の右端に残す */
 /* #660：ボタンは入口ページの言葉にそろえる。ふだんは罫だけの静かなピル、主操作（書き出す）だけ黒いピル＋白文字＋薄い影 */
@@ -607,7 +668,7 @@ a.cmp-btn { text-decoration: none; }
   /* #723 段階2：上部バーは無い（本文が画面の上端から始まる）。#cmp-bar は見えない入れ物で、シート（箇所・「…」のメニュー・書き出す）だけを持つ。
      操作は画面下に浮くピルの重なり：ナビの上＝箇所と読み方のピル（読む画面の面の見出し .cmp-pill-h）、ナビの行＝丸ボタン（戻る・「…」）＋下部ナビのピル。
      高さ：ナビ 56px（下の余白 max(8px, safe-area)）、その上 8px あけて箇所のピル 52px（#724：44px から拡大。中身のタップ領域 44px・文字 14.4px＝BibleGreen 下部ピルと同寸）。本文はピルの下へ続き、末尾にその分の余白を取る */
-  .cmp-root { --nav-b: max(8px, env(safe-area-inset-bottom, 0px)); --nav-h: 56px; --pill-h: 52px; --dock-gap: 8px; --dock-x: calc(12px + env(safe-area-inset-left, 0px)); }
+  body, .cmp-root { --nav-b: max(8px, env(safe-area-inset-bottom, 0px)); --nav-h: 56px; --pill-h: 52px; --dock-gap: 8px; --dock-x: calc(12px + env(safe-area-inset-left, 0px)); }
   .cmp-bar { display: block; min-height: 0; height: 0; padding: 0; border: 0; overflow: visible; }
   .cmp-main { padding-top: env(safe-area-inset-top, 0px); }
   .cmp-look:not([hidden]) { display: flex; flex: none; justify-content: center; padding: 2px var(--space-sm); background: var(--bg); border-bottom: 1px solid var(--border-soft); }
@@ -1056,6 +1117,8 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 <script src="/app/prep/prep-icons.js"></script>
 <script src="/app/prep/prep-nav.js"></script>
 <script src="/app/red/red-reader.js"></script>
+<script src="/app/compare/lookup-core.js"></script>
+<script src="/app/compare/compare-lookup.js"></script>
 <script src="/app/compare/compare-page.js"></script>
 <!-- オフライン化（#552）：/prep/sw.js を scope=/prep/ で登録する（この画面だけ） -->
 <script src="/app/compare/compare-offline.js"></script>

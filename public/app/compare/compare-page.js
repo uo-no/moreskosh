@@ -385,6 +385,7 @@
     roleLayer: false,     /* #682：「語の役割で読む」の独立レイヤーを開いている（この画面を開いている間だけ。先頭の本文の面に出す。本文のタブ・選択は変えない） */
     plClosed: false,      /* #685：本文の下の「並行箇所」の注釈を閉じた（この画面を開いている間だけ。既定は開く） */
     linkBack: null,       /* #685：並行箇所・相互参照から開いたときの、元の箇所（{ ref, span, label }）。箇所バーの「← 戻る」に使う。
+                             #739：「調べる」の結果から開いたときは lk＝true・箇所の鍵 key・面 unit・その前の戻り先 prev も持つ（戻ると選んでいた語まで戻る）
                              #695：Greekn の検索から開いたときは、元の箇所で選んでいた語（sel：「節.語の位置」）も持つ */
     searchBack: null,     /* #695：Greekn の検索結果から開いたときの、検索結果の URL（/ja/search/…）。箇所バーの「← 検索結果に戻る」に使う */
     searchHit: '',        /* #695：検索結果から開いたときのヒットの語（「節.語の位置」）。再読み込みでも同じ語を選ぶため URL に残す */
@@ -3642,6 +3643,7 @@
     const r = CL && CL.placeOf(label);
     if (!r || !bookList().some((b) => b.key === r.book)) return;
     const back = { ref: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null, label: placeText(S.ref) };
+    if (S.linkBack && S.linkBack.lk) back.prev = S.linkBack;   /* #739：調べた結果の節から相互参照を開いても、調べ始めた箇所まで戻れる */
     navigate(r, { linkBack: back });
   }
   async function linkBackGo() {
@@ -3649,7 +3651,10 @@
     if (!b) return;
     S.linkBack = null;
     S.searchBack = null; S.searchHit = '';
-    if (b.span) { S.span = b.span; await navigate(b.ref, { keepSpan: true }); } else await navigate(b.ref);
+    /* #739：前の戻り先（prev）があれば、戻った先でまた使えるように渡す。面（unit）は、開く前に出していた本文のタブに戻す */
+    if (b.unit) textUnitTo(b.unit);
+    if (b.span) { S.span = b.span; S.linkBack = b.prev || null; await navigate(b.ref, { keepSpan: true }); }
+    else await navigate(b.ref, { linkBack: b.prev || null, searchBack: b.sb || null, searchHit: b.sh || '' });
     if (b.sel) selectTokenKey(b.sel);   /* #695：検索へ行く前に選んでいた語を選び直す（語義・記録のタブはそのまま） */
   }
 
@@ -3692,7 +3697,7 @@
     q.set('fg', placePathNow());
     if (key) q.set('fgw', key);
     const href = `/ja/search${t && t.lemma ? '/' + encodeURIComponent(t.lemma) : ''}?${q.toString()}`;
-    try { history.replaceState(null, '', location.pathname + location.search + (key ? '#t=' + key : '')); } catch (_) { /* 静寂 */ }
+    try { history.replaceState(history.state, '', location.pathname + location.search + (key ? '#t=' + key : '')); } catch (_) { /* 静寂 */ }
     location.assign(href);
   }
   function searchBusy(btn) {
@@ -3799,7 +3804,7 @@
     }
     return `<li class="cmp-card is-${c.kind}" data-vid="${esc(c.vid)}" data-token-card="${esc(c.tokenId)}">
       <button type="button" class="cmp-card-h" aria-expanded="false"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-card-sum">${esc(c.kind === 'sense' ? c.sense.label : c.gloss)}</span></button>
-      <div class="cmp-card-b"><dl class="cmp-card-m"><dt>見出し語</dt><dd><span class="cmp-gk-l">${esc(c.lemma)}</span>（${esc(c.strong)}）</dd>${c.morphText ? `<dt>形態</dt><dd>${esc(c.morphText)}</dd>` : ''}</dl>${sense}${link}${collBtnHtml(c)}<section class="cmp-gc" aria-label="構文の候補" hidden></section></div></li>`;
+      <div class="cmp-card-b"><dl class="cmp-card-m"><dt>見出し語</dt><dd><span class="cmp-gk-l">${esc(c.lemma)}</span>（${esc(c.strong)}）</dd>${c.morphText ? `<dt>形態</dt><dd>${esc(c.morphText)}</dd>` : ''}</dl>${sense}${link}${collBtnHtml(c)}<section class="cmp-lk-entry" data-lk-entry aria-label="この語で調べる" hidden></section><section class="cmp-gc" aria-label="構文の候補" hidden></section></div></li>`;
   }
 
   /* ───────── 構文の候補（#574）─────────
@@ -3917,6 +3922,7 @@
   /* 読み込み・追加・削除のあとで、バーの件数・カードのボタン・「集めたもの」の面を今の状態にそろえる */
   function collRefresh(msg) {
     syncCollChip();
+    LKUI.markRecords();   /* #739：調べた結果の行の「＋ 記録する」 */
     if (isMobile() && !gated && S.ref) renderMobileNav();   /* #646：下部ナビの「集めたもの」の件数 */
     main.querySelectorAll('.cmp-coll-add[data-vid]').forEach((b) => {
       const c = _dictCards.get(b.dataset.vid);
@@ -4228,8 +4234,10 @@
       hlUnmarkItem(row.id);
       collRefresh('記録を取り消しました。');
       showToast('記録を取り消しました。');
+      return true;
     } catch (_) {
       showToast('取り消せませんでした。接続を確かめて、「記録」の「外す」から外してください。');
+      return false;
     }
   }
   /* ページを離れるときは、取り消しを待っている削除をここで送る（届かなければ行は残る＝失われない） */
@@ -4647,13 +4655,18 @@
     const lemma = (c && c.lemma) || t.lemma || '';
     /* 「＋ 記録する」は語の面のカードと同じ部品（記録済み・読み込み中・エラーの表示も同じ） */
     const rec = c ? collBtnHtml(c, { icon: true }) : `<button type="button" class="cmp-coll-add" disabled>${ICO('plus', 18)}<span>記録する</span></button>`;
-    /* #719 段階1：順序は 意味（大きく）→ 表層形・見出し語・箇所 → 操作3つ。閉じ方・記録の動作は #713 のまま */
+    /* #719 段階1：順序は 意味（大きく）→ 表層形・見出し語・箇所 → 操作3つ。閉じ方・記録の動作は #713 のまま。
+       #739：操作の上に、この語から組み立てた探し方のチップ。「Greeknで検索」は「調べる」に替えた（Greekn へは「調べる」側から） */
+    const keep = el.querySelector('.cmp-lk-line') ? el.querySelector('.cmp-lk-line').scrollLeft : 0;
+    LKUI.prepareEntry(t);
     el.innerHTML = `<div class="cmp-wc-top"><div class="cmp-wc-s">${wcSenseHtml(c)}</div>`
       + `<button type="button" class="cmp-ibtn cmp-wc-x" data-wc="close" aria-label="閉じる（語の選択も外します）" title="閉じる（語の選択も外します）">${ICO('close', 22)}</button></div>`
       + `<div class="cmp-wc-h"><span class="cmp-wc-gk">${esc((c && c.text) || t.text || '')}</span>${lemma ? `<span class="cmp-gk-l cmp-wc-l">${esc(lemma)}</span>` : ''}<span class="cmp-wc-ref">${esc(where)}</span></div>`
+      + `<div class="cmp-wc-lk" data-lk-entry data-vid="${esc(t.verseId)}">${LKUI.entryChips(t.verseId)}</div>`
       + `<div class="cmp-wc-a"><button type="button" class="cmp-btn cmp-btn-primary" data-wc="sense">${ICO('sense', 18)}<span>語義を見る</span></button>`
-      + `<button type="button" class="cmp-btn" data-wc="search" title="この語の見出し語で Greekn を開きます（この箇所へ戻れます）">${ICO('search', 18)}<span>Greeknで検索</span></button>`
+      + `<button type="button" class="cmp-btn" data-wc="lookup" title="上の条件で調べます（この箇所へ戻れます）">${ICO('search', 18)}<span>調べる</span></button>`
       + `${rec}</div>`;
+    if (keep) el.querySelector('.cmp-lk-line').scrollLeft = keep;
     el.hidden = false;
     positionFloating();
   }
@@ -4678,7 +4691,8 @@
     const el = wcEl();
     /* #723：カードの高さ（本文の下の余白に使う。css の --wc-h） */
     root.style.setProperty('--wc-h', el && !el.hidden ? `${Math.round(el.getBoundingClientRect().height)}px` : '0px');
-    const top = el && !el.hidden && isMobile() ? el.getBoundingClientRect().top : null;
+    const wr = el && !el.hidden && isMobile() ? el.getBoundingClientRect() : null;
+    const top = wr && wr.height ? wr.top : null;   /* #739：「調べる」側ではカードが隠れているので、知らせは既定の位置に出す */
     ['cmp-toast', 'pnav-busy'].forEach((id) => {
       const x = document.getElementById(id);
       if (x) x.style.bottom = top != null ? `${Math.max(0, Math.round(window.innerHeight - top + 8))}px` : '';
@@ -4694,7 +4708,7 @@
       openWordDetail(vid);
       return;
     }
-    if (act === 'search') { goSearch(btn); }
+    if (act === 'lookup') LKUI.runToken(WC.vid);
   }
   /* ───────── 語の詳細（スマホ幅、#719 段階1）─────────
      語のカードの「語義を見る」で開く全画面。中身は語の面（語義・分布のタブ）のまま（順序の作り直しは段階3）。
@@ -4719,6 +4733,8 @@
   $('#cmp-wcard').addEventListener('click', (e) => {
     const b = e.target.closest('[data-wc]');
     if (b) { e.preventDefault(); wcAction(b); return; }
+    const kb = e.target.closest('[data-lk]');
+    if (kb) { LKUI.act(kb); return; }
     const cb = e.target.closest('[data-coll="card"]');
     if (cb && !cb.disabled) collAction(cb);
   });
@@ -4765,7 +4781,7 @@
       card.classList.toggle('cmp-sel', open);
       const btn = card.querySelector('.cmp-card-h');
       if (btn) btn.setAttribute('aria-expanded', String(open));
-      if (open) fillGrammar(card);
+      if (open) { fillGrammar(card); LKUI.fillEntry(card); }   /* #739：この語から組み立てた探し方 */
     });
     main.querySelectorAll('.cmp-acard').forEach((card) => card.classList.toggle('cmp-sel', !!S.selVid && card.dataset.vid === S.selVid));
     /* #616：「1節を選ぶ」の数字ボタンは押下状態を持つ（選択中の節が分かる） */
@@ -4839,6 +4855,8 @@
     if (vd) { e.stopPropagation(); e.preventDefault(); naGo(pane, Number(vd.dataset.v)); return; }   /* #726：本文の違いの印 → 1節ずつのその節 */
     const lk = e.target.closest('[data-link]');
     if (lk) { e.stopPropagation(); e.preventDefault(); linkAction(lk); return; }
+    const kb = e.target.closest('[data-lk]');
+    if (kb) { e.stopPropagation(); e.preventDefault(); LKUI.act(kb); return; }   /* #739：語の詳細の中の「調べる」の入口 */
     const hb = e.target.closest('[data-hl]');
     if (hb) { e.stopPropagation(); e.preventDefault(); hlAction(hb); return; }
     const cb = e.target.closest('[data-coll]');
@@ -5293,23 +5311,13 @@
   /* ───────── #738：読むの中の切り替え［本文｜調べる］─────────
      調べるは読むの延長で、独立した面ではない。「調べる」側に移っても本文の面は描いたまま下に隠すだけ（visibility）なので、
      箇所・選択中の節と語・材料・スクロールの位置は、戻ったときにそのまま。
-     中身は、検索の実行（#739）が入るまでは既存の検索（Greekn）への入口。PC は箇所バー、スマホ幅は箇所チップの下の1行に置く */
+     中身は #739 から検索の実行（compare-lookup.js）。PC は箇所バー、スマホ幅は箇所チップの下の1行に置く */
   function lookSegHtml() {
     const b = (id, label) => `<button type="button" class="cmp-look-b${(id === 'lookup') === S.look ? ' on' : ''}" data-act="look" data-look="${id}" aria-pressed="${(id === 'lookup') === S.look}">${label}</button>`;
     return `<div class="cmp-look-seg" role="group" aria-label="読むの中の切り替え">${b('read', '本文')}${b('lookup', '調べる')}</div>`;
   }
   /* 読むの面（記録・語の詳細ではない）にいるときだけ切り替えを出す */
   const lookAllowed = () => !gated && !!S.ref && (!isMobile() || (!S.wd && (S.ot ? !S.otColl : TEXT_UNITS.includes(visibleUnits()[0]))));
-  function lookupHtml() {
-    const t = selectedToken();
-    const word = t && t.lemma ? t.lemma : '';
-    return `<div class="cmp-lookup-in">
-      <h2 class="cmp-lookup-h">調べる</h2>
-      <dl class="cmp-lookup-ctx"><dt>箇所</dt><dd>${esc(placeNameOf(S.ref))}</dd><dt>語</dt><dd>${word ? `<span lang="grc">${esc(word)}</span>（${Number(t.verse)}節）` : '選んでいません'}</dd></dl>
-      <button type="button" class="cmp-btn cmp-btn-primary cmp-search-b" data-act="search" title="${esc(searchTitle())}">${SEARCH_ICON}<span>${word ? 'この語を Greekn で検索' : 'Greekn で検索'}</span></button>
-      <p class="cmp-lookup-note">${word || S.ot ? '検索の画面から、この箇所へ戻れます。' : '本文の語を押してから切り替えると、その語の検索が開きます。検索の画面から、この箇所へ戻れます。'}</p>
-    </div>`;
-  }
   function syncLook() {
     const row = $('#cmp-look');
     const panel = $('#cmp-lookup');
@@ -5322,19 +5330,100 @@
     const pc = $('#cmp-bar .cmp-look-seg');
     if (pc) pc.outerHTML = lookSegHtml();
     root.classList.toggle('is-look', on);
+    if (!on) LKUI.hide();   /* 結果の位置を控えてから隠す */
     panel.hidden = !on;
-    panel.innerHTML = on ? lookupHtml() : '';
-    if (on) panel.style.top = `${Math.round(main.getBoundingClientRect().top)}px`;
+    if (on) { placeLook(); LKUI.render(); }
   }
+  /* 切り替えの下から画面の下まで。幅・高さが変わったとき（スマホの文字入力でも起きる）は位置だけを直し、中身は描き直さない */
+  function placeLook() { const p = $('#cmp-lookup'); if (p && !p.hidden) p.style.top = `${Math.round(main.getBoundingClientRect().top)}px`; }
   function setLook(on) {
     if (S.look === !!on) return;
     const focused = document.activeElement && document.activeElement.closest ? document.activeElement.closest('[data-look]') : null;
     S.look = !!on;
     syncLook();
     if (focused) { const b = [...document.querySelectorAll(`[data-look="${focused.dataset.look}"]`)].find((x) => x.offsetParent); if (b) b.focus({ preventScroll: true }); }
-    if (!S.look && WC.vid) positionFloating();
+    if (WC.vid) positionFloating();
   }
-  window.addEventListener('resize', () => { if (S.look) syncLook(); });
+  window.addEventListener('resize', () => { if (S.look) placeLook(); });
+
+  /* ───────── #739：調べる（語から組み立て、節の行で返す）─────────
+     描画と操作は compare-lookup.js、照合は lookup-core.js。ここでは、箇所・語の選択・記録・移動だけを渡す。
+     結果の節を開くと、元の箇所（箇所・語の選択・本文のタブ）を S.linkBack に控える。戻る操作は既存の「← 戻る」の1つだけ */
+  /* 本文の面を1節ずつ（text）か読む（read）にする。描き直しは、このあとの navigate が行う */
+  function textUnitTo(unit) {
+    if (isMobile()) { cfg = Object.assign({}, cfg, { m: Object.assign({}, cfg.m, { lane: unit, text: unit }) }); S.wd = false; }
+    else if (!cfg.panes.some((p) => p === unit)) {
+      const i = cfg.panes.findIndex((p) => TEXT_UNITS.includes(p));
+      if (i >= 0) cfg = Object.assign({}, cfg, { panes: cfg.panes.map((p, k) => (k === i ? unit : p)) });
+    }
+    saveConfig();
+  }
+  function lookPlace() {
+    const bk = bookList().find((b) => b.key === S.ref.book);
+    const ref = S.span || S.ref, name = bk ? bk.name : S.ref.book, label = placeNameOf(ref);
+    return { ref: Object.assign({}, ref), seg: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null, ch: S.ref.ch, verse: S.selVerse, sel: tokenKeyOf(selectedToken()), key: placePathNow(), label, short: label.slice(name.length + 1), bookName: name };
+  }
+  const lookBacks = () => { const a = []; for (let b = S.linkBack; b; b = b.prev) a.push(b); return a; };
+  const LREC = { key: '', items: [], state: 'idle' };   /* 調べ始めた箇所の章が、いま開いている章と違うときの記録（記録済みの判定だけに使う） */
+  const lookRec = (o) => (COLL.key === `${o.ref.book}.${o.ch}` ? COLL : LREC.key === `${o.ref.book}.${o.ch}` ? LREC : null);
+  const LKUI = window.CompareLookup.create({
+    panel: $('#cmp-lookup'), esc, ICO, getJson, dict: dictData, isOT, offline: isOffline, searchTitle, searchIcon: SEARCH_ICON,
+    toast: (t) => showToast(t), domCredit: domCreditHtml, placeName: placeNameOf, place: lookPlace,
+    selected: selectedToken, tokenOf: (vid) => S.byVid.get(vid) || null,
+    isOn: () => S.look && !!S.ref && lookAllowed(),
+    backKeys: () => lookBacks().map((b) => b.key).filter(Boolean),
+    redrawEntry(vid) {
+      if (WC.vid === vid) renderWordCard();
+      main.querySelectorAll(`.cmp-card.is-open[data-vid="${CSS.escape(vid)}"]`).forEach((c) => LKUI.fillEntry(c));
+    },
+    enter() { if (isMobile() && S.wd) closeWordDetail(); if (!S.look) setLook(true); },
+    async open(r, o) {
+      /* 結果の節にいるあいだに別の行を開いても、戻り先は調べ始めた箇所のまま */
+      const back = lookBacks().find((b) => b.key === o.key)
+        || { lk: true, key: o.key, ref: o.seg, span: o.span, label: o.label, sel: o.sel, unit: TEXT_UNITS.find((u) => visibleUnits().includes(u)) || '', prev: S.linkBack, sb: S.searchBack, sh: S.searchHit };
+      S.roleLayer = false;
+      setLook(false);
+      textUnitTo('text');
+      await navigate({ book: r.book, ch: r.ch, from: r.v, to: r.v }, { linkBack: back });
+      if (r.hits.length) selectTokenKey(`${r.v}.${r.hits[0].i}`);
+    },
+    async back(o) {
+      setLook(false);
+      if (placePathNow() !== o.key) {
+        const b = lookBacks().find((x) => x.key === o.key);
+        if (!b) return;
+        S.linkBack = b;
+        await linkBackGo();
+      } else if (o.sel && !S.selVid) selectTokenKey(o.sel);
+      if (S.selVid && isMobile()) openWordCard(S.selVid);
+    },
+    async loadRecords(o) {
+      const key = `${o.ref.book}.${o.ch}`, A1 = acct();
+      if (COLL.key === key || !A1 || (LREC.key === key && LREC.state === 'ready')) return;
+      LREC.key = key; LREC.items = []; LREC.state = 'loading';
+      try { const rows = await A1.collected.listByPlace(o.ref.book, o.ch); if (LREC.key === key) { LREC.items = Array.isArray(rows) ? rows : []; LREC.state = 'ready'; } } catch (_) { if (LREC.key === key) LREC.state = 'error'; }
+    },
+    recordState(o, row) {
+      const c = lookRec(o);
+      if (!c || !row || c.state === 'loading' || c.state === 'idle') return 'wait';
+      if (c.state === 'error') return 'error';
+      return c.items.some((x) => CD.sameLink(x, row)) ? 'done' : 'ready';
+    },
+    async record(row, label, o) {
+      const c = lookRec(o), A1 = acct();
+      if (!A1 || !c || c.state !== 'ready' || c.items.some((x) => CD.sameLink(x, row))) return;
+      const key = c.key;
+      try {
+        const saved = await A1.collected.add(row);
+        const now = lookRec(o);
+        if (now && now.key === key && !now.items.some((x) => x.id === saved.id)) now.items.push(saved);
+        if (COLL.key === key) collRefresh();
+        showToast(`${label}を、${o.bookName} ${o.ch}:${row.verse}の記録に加えました。`, { kind: 'coll', undo: async () => {
+          if (await collUndoAdd(saved, key)) { if (LREC.key === key) LREC.items = LREC.items.filter((x) => x.id !== saved.id); LKUI.markRecords(); }
+        } });
+      } catch (_) { showToast('記録できませんでした。接続を確かめて、もう一度お試しください。'); }
+    },
+  });
   /* 下部ナビの項目を開く。すでにその項目の面なら何もしない（語の面の［語｜分布］は面の見出しで選ぶ） */
   function openMobileNav(id) {
     const units = (MOBILE_NAV[id] || []).filter(unitAvailable);
@@ -5849,7 +5938,8 @@
        章またぎで開いている間は、章またぎのパスのまま。章全体を開いているときは章のみの形（/prep/luk/1） */
     const path = placePathNow();
     /* #695：検索結果から開いている間は、検索結果へ戻る先（?s=）とヒットの語（&w=）を URL に残す（再読み込み・ブラウザの「戻る」でも保つ） */
-    history.replaceState(null, '', path + searchCtxQuery());
+    /* #739：調べた結果から開いている間は、元の箇所を履歴の項目に持たせる（再読み込みしても戻れる。URL には出さない） */
+    history.replaceState(lookBacks().some((b) => b.lk) ? { lkBack: S.linkBack } : null, '', path + searchCtxQuery());
     /* #646：最後に開いた箇所（端末だけ）。ダッシュボードの下部ナビの「本文・語・集めたもの」が、ここへ戻る先に使う */
     try { localStorage.setItem(LAST_PLACE_KEY, path); localStorage.setItem(LAST_PLACE_AT_KEY, String(Date.now())); } catch (_) { /* 静寂 */ }
     const bk = bookList().find((b) => b.key === S.ref.book);
@@ -5916,7 +6006,8 @@
     } else {
       /* #695：Greekn の検索結果から開いたとき（?s=…）は、元の箇所（箇所バーの「← 戻る」）と検索結果へ戻る先を持ち、ヒットの語を選ぶ */
       const sc = searchCtx;
-      await navigate(place, sc ? { strict: true, linkBack: sc.back, searchBack: sc.s, searchHit: sc.w } : { strict: true });
+      const kept = !sc && history.state && history.state.lkBack;   /* #739：調べた結果の節を再読み込みしたとき */
+      await navigate(place, kept && kept.ref ? { strict: true, linkBack: kept } : sc ? { strict: true, linkBack: sc.back, searchBack: sc.s, searchHit: sc.w } : { strict: true });
       selectWordFromHash();
       if (sc && sc.w) selectTokenKey(sc.w);
       else if (tokenHash) selectTokenKey(tokenHash[1]);
