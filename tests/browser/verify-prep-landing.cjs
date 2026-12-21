@@ -30,6 +30,7 @@
  *   - #734：冒頭は FishGate（小さめの製品名の行）→ コピー（大きく横一列1行）→ CTA → ボタン下の1行。副文は見本画面の下・「説教準備の流れ」の前（F2・W8）。
  *   - #735：冒頭のスペースと配置を Apple に寄せる（W9・W9b）。製品名の上の余白・小さめ中央ピルの CTA・軽いボタン下の1行・見本画面までの余白・上部の帯の FishGate の出し入れ。
  *   - #736：見本画面を Apple の製品写真の構図に。ごく淡い無彩色の無地（追加指示2でミントから変更）の上に、右後方にノートPC（薄いベゼル・上部中央のカメラの点・横長）、左前方にスマホが重なる（W5）。
+ *   - #736（追加指示5）：meta description も新しい副文に揃える（W6b）。
  *   - #736（追加指示3・4）：副文は「…原稿へ運ぶ。みことばを語る者のためのワークスペースです。」。見出し「説教準備の流れ」は無く、副文の直後に3段階（W2）。見本画面のキャプションは無い（W6）。
  *   - #736（追加指示2）：緑をやめて淡い無彩色の無地。PC の画面はデスクトップ（メニューバー・Dock）＋角丸ブラウザ窓、スマホは縦長で高さは PC の約 80%（W5・W5c）。
  *   - #736（追加指示）：実物の端末らしく。PC＝ブラウザ窓・カメラ・ヒンジ・本体、スマホ＝ステータス表示・Dynamic Island・側面のボタン（W5b）。O は信号色のボタンのみ例外、W5 は左前方・ミントのパネルに書き換え。
@@ -172,6 +173,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     check('T1 現在のご案内（#694・#733）：見出し「現在のご案内」と2行。料金カード・大きな数字なし', info.guideH === '現在のご案内' && JSON.stringify(info.guideP) === JSON.stringify(['FishGateは現在、紹介を受けた方へ無料でご案内しています。', '読むことと検索は、登録なしで無料のままです。']) && info.priceEls === 0 && info.guideBig === 0, JSON.stringify(info.guideP));
     check('T2 CTA の下（冒頭・最下部の両方）に「カードは要りません。3つの質問ですぐ試せます。」（#694・#733）', info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カードは要りません。3つの質問ですぐ試せます。'), JSON.stringify(info.ctaTrial));
     check('T3 FAQ に試用の問いが無い（#694）', !info.faq.some((q) => /トライアル/.test(q)), JSON.stringify(info.faq));
+    check('W6b meta description は新しい副文に揃う：「…原稿へ運ぶ。みことばを語る者のためのワークスペースです。」で、「ための道具です」は無い（#736 追加指示5）', info.metaDesc.includes('原稿へ運ぶ。みことばを語る者のためのワークスペースです。') && !info.metaDesc.includes('ための道具です'), info.metaDesc);
     check('G 料金の提示・試用前提の文面が表示にも description にも無い（¥1,000・¥9,800・月額・年額・2週間無料・無料トライアル・「有料なのは FishGate だけです」）（#694）', ['¥', '1,000', '9,800', '月額', '年額', '2週間無料', '無料トライアル', '有料なのは'].every((w) => !info.text.includes(w) && !info.metaDesc.includes(w)), info.metaDesc);
     check('H 学生の申告3項目（学校名・学年・卒業年月）は FAQ に残る', ['学校名', '学年', '卒業年月'].every((w) => info.faqText.includes(w)));
     check('I 「読むことと検索は、登録なしで無料のまま」を明記（#694・#733）', info.text.includes('読むことと検索は、登録なしで無料のままです。'));
