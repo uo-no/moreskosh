@@ -22,7 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, ACCESS_CHECK } = require('./lib/account-session.cjs');
+const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { placeUrl } = require('./lib/place-url.cjs');
 
@@ -59,7 +59,7 @@ const DEU_BROKEN = '"' + BROKEN.join('\n') + '"\n申命記 6章1～25節\n聖書
     pg.on('pageerror', (e) => errors.push(e.message));
     pg.on('request', (r) => {
       const u = r.url();
-      if (!u.startsWith(base) && !COLLECTED_READ.test(u) && !HIGHLIGHTS_READ.test(u) && !VIEWED_WRITE.test(u) && !ACCESS_CHECK.test(u) && !/\/rest\/v1\/(red_edition_access|rpc\/has_red_edition_access)/.test(u)) external.push(u);
+      if (!u.startsWith(base) && !COLLECTED_READ.test(u) && !HIGHLIGHTS_READ.test(u) && !VIEWED_WRITE.test(u) && !PLACES.test(u) && !ACCESS_CHECK.test(u) && !/\/rest\/v1\/(red_edition_access|rpc\/has_red_edition_access)/.test(u)) external.push(u);
       let d = u; try { d = decodeURIComponent(u); } catch (_) { /* そのまま */ }
       if ((r.postData() || '').includes(MARK) || d.includes(MARK)) carried.push(u);
     });

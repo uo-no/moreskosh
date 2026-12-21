@@ -425,7 +425,7 @@ const bodyBox = (page) => page.evaluate(() => {
     });
     check('K5 語のカード：意味 → 表層形・見出し語・箇所 → 操作3つの順', order.sense < order.gk && order.gk < order.acts, JSON.stringify(order));
     check('K5 意味が一番大きい（表層形より大きい文字）', order.senseFs > order.gkFs, `${order.senseFs}px > ${order.gkFs}px`);
-    check('K5 操作3つ（語義を見る／調べる／記録する）。アイコンは同じセット', order.labels === '語義を見る|調べる|記録する' && order.icons, order.labels);
+    check('K5 操作4つ（語義を見る／調べる／メモ／記録する。#740 で「メモ」を追加）。アイコンは同じセット', order.labels === '語義を見る|調べる|メモ|記録する' && order.icons, order.labels);
     check('K5 語のカードは浮く下部ナビの上（重ならない）', order.cardBottom <= order.navTop, `card ${order.cardBottom} / nav ${order.navTop}`);
     await shot(page, 'm-5-read-card');
     const pre = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], pg: (document.querySelector('.cmp-pill-h .cmp-pg-n') || {}).textContent || '', sel: window.__compare.state.selVid }));

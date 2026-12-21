@@ -33,6 +33,9 @@ const COLLECTED_READ = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\
 const HIGHLIGHTS_READ = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/highlights\?/;
 const VIEWED_WRITE = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/viewed_items(\?|$)/;
 
+/* 続きから・最近の備え（#740）：自分の1行の読み書き（箇所と時刻だけ）。読み込みは空、書き込みは成功で返す */
+const PLACES = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/prep_places(\?|$)/;
+
 /* /prep を使える条件の確認（#594）：自分のサブスクの状態の読み込みと、学生の判定。何も送らない */
 const ACCESS_CHECK = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/(subscriptions\?|rpc\/is_student$|rpc\/is_monitor$|rpc\/is_trial$)/;
 const ACTIVE_SUB = () => ({ status: 'active', plan: 'monthly', current_period_end: new Date(Date.now() + 20 * 86400e3).toISOString(), cancel_at_period_end: false, updated_at: '2026-12-09T00:00:00Z' });
@@ -44,6 +47,7 @@ async function signInContext(ctx) {
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: Object.assign({ 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, cors) });
     if (req.method() === 'GET' && COLLECTED_READ.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
     if (req.method() === 'GET' && HIGHLIGHTS_READ.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
+    if (PLACES.test(req.url())) return req.method() === 'GET' ? route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' }) : route.fulfill({ status: 201, headers: cors });
     if (req.method() === 'POST' && VIEWED_WRITE.test(req.url())) return route.fulfill({ status: 201, headers: cors });
     if (ACCESS_CHECK.test(req.url())) {
       if (/is_(student|monitor|trial)$/.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: 'false' });
@@ -68,4 +72,4 @@ function signInBrowser(browser) {
   return browser;
 }
 
-module.exports = { STORAGE_KEY, USER, SB, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, ACCESS_CHECK, ACTIVE_SUB, sessionJson, signInContext, signInBrowser };
+module.exports = { STORAGE_KEY, USER, SB, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK, ACTIVE_SUB, sessionJson, signInContext, signInBrowser };

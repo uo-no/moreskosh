@@ -2135,6 +2135,12 @@
     });
     if (entries.length || ch.set.length) all[key] = { entries, set: ch.set }; else delete all[key];
     if (!textsSave(all)) return false;
+    /* #740：自分の訳文を直した時刻（最近の備えの順）。本文は上げず、章と時刻だけをアカウントへ */
+    if (window.PrepPlaces) {
+      window.PrepPlaces.markTranslation(key, all[key] && all[key].entries.length ? Date.now() : 0);
+      const [b, c] = key.split('.');
+      savePlace(S.ref && key === mineChKey() ? placePathNow() : `/prep/${b.toLowerCase()}/${c}`, key, false);
+    }
     /* #603：この章に新しく現れた訳名は本文の材料にも加える（今開いている章のときだけ） */
     if (S.ref && key === mineChKey()) mineMatsAdd([...ch.set, ...entries.map((e) => e.label)].filter((l, i, a) => !before.has(l) && a.indexOf(l) === i));
     if (S.ref && key === mineChKey()) mineLaneRefresh();   /* #708：研究画面の表示をその場で更新する */
@@ -3493,6 +3499,7 @@
     const max = mzMax(pane, zone);
     const k = Math.round(Math.max(MZ_MIN, Math.min(max, h)));
     zone.style.setProperty('--mz-h', k + 'px');
+    pane.style.setProperty('--mz-h', k + 'px');   /* #740：「N節にメモ」を材料欄の上に置く */
     zone.classList.toggle('is-min', k <= MZ_MIN);
     const bar = zone.querySelector('.cmp-mz-bar');
     if (bar) {
@@ -4599,6 +4606,7 @@
     const g = ++WC.gen;
     WC.vid = vid; WC.card = null; WC.state = 'loading';
     renderWordCard();
+    syncMemoFab();   /* #740：語のカードが出ている間は、カードの「メモ」だけにする */
     wcEnsureVisible();
     try {
       const toks = versesTokens(Number(t.verse));
@@ -4628,6 +4636,7 @@
     if (el) { el.hidden = true; el.innerHTML = ''; }
     if (had) positionFloating();
     if (clear) clearToken();
+    if (had) syncMemoFab();
   }
   /* 選択・面・幅が変わったときに、カードを出したままでよいかを確かめる */
   function syncWordCard() {
@@ -4665,6 +4674,7 @@
       + `<div class="cmp-wc-lk" data-lk-entry data-vid="${esc(t.verseId)}">${LKUI.entryChips(t.verseId)}</div>`
       + `<div class="cmp-wc-a"><button type="button" class="cmp-btn cmp-btn-primary" data-wc="sense">${ICO('sense', 18)}<span>語義を見る</span></button>`
       + `<button type="button" class="cmp-btn" data-wc="lookup" title="上の条件で調べます（この箇所へ戻れます）">${ICO('search', 18)}<span>調べる</span></button>`
+      + `<button type="button" class="cmp-btn" data-wc="memo" title="この節にメモを書きます">${ICO('record', 18)}<span>メモ</span></button>`
       + `${rec}</div>`;
     if (keep) el.querySelector('.cmp-lk-line').scrollLeft = keep;
     el.hidden = false;
@@ -4709,7 +4719,127 @@
       return;
     }
     if (act === 'lookup') LKUI.runToken(WC.vid);
+    if (act === 'memo') { const t = S.byVid.get(WC.vid); if (t) openMemo(t.verse, 'card'); }
   }
+  /* ───────── 気づきメモ（#740 段階3c）─────────
+     節を選んだとき（本文の面の右下の「3節にメモ」）と、語のカードの「メモ」から、その節に結び付いた入力シートを下から開く。
+     保存先と形は記録の「加える」の自分のメモと同じ（Account.collected ← CompareData.noteRow）。保存したら元の画面のまま（面を変えない）。
+     書きかけは節ごとにこの画面の中だけで持つ（閉じても、同じ節で開き直せば残っている）。 */
+  const MEMO = { open: false, book: null, ch: null, verse: null, from: null, saving: false, drafts: new Map() };
+  const memoEl = () => $('#cmp-memo');
+  const memoKey = () => `${MEMO.book}.${MEMO.ch}.${MEMO.verse}`;
+  const memoCanUse = () => !gated && !!S.ref && !!(acct() && acct().user());
+  const memoPlace = () => { const bk = bookList().find((b) => b.key === MEMO.book); return `${bk ? bk.name : MEMO.book} ${MEMO.ch}:${MEMO.verse}`; };
+  /* 節を選んでいて、語のカードが出ていないときの入口。本文の面（旧約は記録でない面）の右下に置く */
+  function syncMemoFab() {
+    const mob = isMobile();
+    const show = memoCanUse() && S.selMade && S.verses.includes(S.selVerse) && !WC.vid && !S.wd && !root.classList.contains('is-look')
+      && (S.ot ? true : !mob || TEXT_UNITS.includes(visibleUnits()[0]));
+    const pane = show ? [...main.querySelectorAll('.cmp-pane')].find((x) => (S.ot ? x.dataset.unit !== 'collected' : TEXT_UNITS.includes(x.dataset.unit))) : null;
+    let b = main.querySelector('.cmp-memofab');
+    if (b && b.parentElement !== pane) { b.remove(); b = null; }
+    main.querySelectorAll('.cmp-pane.has-memofab').forEach((x) => { if (x !== pane) x.classList.remove('has-memofab'); });
+    if (!pane) return;
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cmp-memofab';
+      b.addEventListener('click', (e) => { e.stopPropagation(); openMemo(S.selVerse, 'fab'); });
+      pane.appendChild(b);
+    }
+    pane.classList.add('has-memofab');
+    const label = `${S.selVerse}節にメモ`;
+    if (b.dataset.v !== label) { b.dataset.v = label; b.innerHTML = `${ICO('plus', 18)}<span>${esc(label)}</span>`; }
+  }
+  function openMemo(verse, from) {
+    const v = Number(verse);
+    const el = memoEl();
+    if (!el || !memoCanUse() || !S.verses.includes(v)) return;
+    Object.assign(MEMO, { open: true, book: S.ref.book, ch: Number(S.ref.ch), verse: v, from: from || 'fab', saving: false });
+    el.innerHTML = '<div class="cmp-memo-bg" data-memo="close"></div>'
+      + '<div class="cmp-memo-p" role="dialog" aria-modal="true" aria-labelledby="cmp-memo-h">'
+      + `<div class="cmp-memo-top"><h2 id="cmp-memo-h">${esc(memoPlace())} にメモ</h2><button type="button" class="cmp-ibtn" data-memo="close" aria-label="メモを閉じる" title="閉じる（書きかけは残ります）">${ICO('close', 22)}</button></div>`
+      + `<p class="cmp-memo-note">${esc(COLL_DEST[1])}</p>`
+      + `<textarea class="cmp-mine-in cmp-memo-in" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="メモの本文（自分で書いたもの）" placeholder="気づいたことを書く"></textarea>`
+      + '<p class="cmp-memo-msg" role="status" hidden></p>'
+      + '<button type="button" class="cmp-btn cmp-btn-primary cmp-memo-save" data-memo="save">メモを保存する</button></div>';
+    el.hidden = false;
+    memoFit();
+    const t = el.querySelector('textarea');
+    t.value = MEMO.drafts.get(memoKey()) || '';
+    t.focus({ preventScroll: true });
+  }
+  function closeMemo({ focus = true } = {}) {
+    const el = memoEl();
+    if (!MEMO.open || !el) return;
+    MEMO.open = false;
+    el.hidden = true;
+    el.innerHTML = '';
+    if (!focus) return;
+    const back = MEMO.from === 'card' ? document.querySelector('#cmp-wcard [data-wc="memo"]') : main.querySelector('.cmp-memofab');
+    if (back) back.focus({ preventScroll: true });
+  }
+  /* スマホで文字入力の盤が出ている間は、その分だけシートを持ち上げる */
+  function memoFit() {
+    const el = memoEl();
+    const vv = window.visualViewport;
+    if (!el || !vv || !MEMO.open) return;
+    el.style.setProperty('--memo-kb', `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`);
+  }
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', memoFit); window.visualViewport.addEventListener('scroll', memoFit); }
+  async function saveMemo() {
+    const el = memoEl();
+    const A1 = acct();
+    if (!MEMO.open || MEMO.saving || !el || !A1) return;
+    const msg = el.querySelector('.cmp-memo-msg');
+    const say = (t) => { msg.textContent = t; msg.hidden = false; };
+    const row = CD.noteRow('memo', { book: MEMO.book, ch: MEMO.ch }, MEMO.verse, MEMO.verse, el.querySelector('textarea').value);
+    if (!row) { say('本文を書いてから保存してください。'); return; }
+    const draftKey = memoKey();
+    const key = `${MEMO.book}.${MEMO.ch}`;
+    const verse = MEMO.verse;
+    const btn = el.querySelector('[data-memo="save"]');
+    MEMO.saving = true; btn.disabled = true; msg.hidden = true;
+    try {
+      const saved = await A1.collected.add(row);
+      MEMO.drafts.delete(draftKey);
+      if (COLL.key === key) { if (collReady()) COLL.items.push(saved); else loadCollected(true); }
+      if (MEMO.open && memoKey() === draftKey) closeMemo();
+      collRefresh();
+      showToast(`${verse}節にメモを保存しました。`, { kind: 'coll', undo: () => collUndoAdd(saved, key) });
+    } catch (_) {
+      if (MEMO.open && memoKey() === draftKey) { say('保存できませんでした。接続を確かめて、もう一度お試しください。'); btn.disabled = false; }
+    }
+    MEMO.saving = false;
+  }
+  if (memoEl()) {
+    memoEl().addEventListener('click', (e) => {
+      const b = e.target.closest('[data-memo]');
+      if (!b) return;
+      if (b.dataset.memo === 'close') closeMemo(); else saveMemo();
+    });
+    memoEl().addEventListener('input', (e) => { if (e.target.matches('textarea')) MEMO.drafts.set(memoKey(), e.target.value); });
+    memoEl().addEventListener('keydown', (e) => {
+      e.stopPropagation();   /* シートの中の打鍵は、本文の節移動などへ伝えない */
+      if (e.key === 'Escape') { e.preventDefault(); closeMemo(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...memoEl().querySelectorAll('button:not([disabled]), textarea')];
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
+
+  /* ───────── 続きから・最近の備えのアカウント保存（#740。app/prep/place-sync.js） ─────────
+     開くたびに上書き。自分の訳文は本文を上げず、訳文のある章と直した時刻だけ */
+  function savePlace(path, key, opened) {
+    const P = window.PrepPlaces;
+    const A1 = acct();
+    if (!P || !A1 || !A1.user()) return;
+    const has = mineChapter(key).entries.some((e) => Object.keys(e.verses).length);
+    P.save(A1, { last: opened ? { path, at: Date.now() } : null, tr: { path, has, at: P.trTimes()[key] || 0 } });
+  }
+
   /* ───────── 語の詳細（スマホ幅、#719 段階1）─────────
      語のカードの「語義を見る」で開く全画面。中身は語の面（語義・分布のタブ）のまま（順序の作り直しは段階3）。
      上部の「← 本文」で、開く前の本文（タブ・箇所・本文の位置・語の選択）に戻り、語のカードを出し直す。
@@ -4788,6 +4918,7 @@
     main.querySelectorAll('.cmp-vh').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === S.selVerse)));
     updateWordBars();
     syncWordCard();   /* #713：語の選択が外れた・別の語・節を選んだときは語のカードを閉じる */
+    syncMemoFab();    /* #740 */
   }
   /* #616：辞書の面の上部（見出しのすぐ下・スクロールしない帯）に、開いている語の見出しと「× 語を閉じる」（#664） */
   function updateWordBars() {
@@ -5333,6 +5464,7 @@
     if (!on) LKUI.hide();   /* 結果の位置を控えてから隠す */
     panel.hidden = !on;
     if (on) { placeLook(); LKUI.render(); }
+    syncMemoFab();   /* #740 */
   }
   /* 切り替えの下から画面の下まで。幅・高さが変わったとき（スマホの文字入力でも起きる）は位置だけを直し、中身は描き直さない */
   function placeLook() { const p = $('#cmp-lookup'); if (p && !p.hidden) p.style.top = `${Math.round(main.getBoundingClientRect().top)}px`; }
@@ -5942,6 +6074,8 @@
     history.replaceState(lookBacks().some((b) => b.lk) ? { lkBack: S.linkBack } : null, '', path + searchCtxQuery());
     /* #646：最後に開いた箇所（端末だけ）。ダッシュボードの下部ナビの「本文・語・集めたもの」が、ここへ戻る先に使う */
     try { localStorage.setItem(LAST_PLACE_KEY, path); localStorage.setItem(LAST_PLACE_AT_KEY, String(Date.now())); } catch (_) { /* 静寂 */ }
+    closeMemo({ focus: false });   /* #740：箇所を移ったらシートは閉じる（書きかけは節ごとに残る） */
+    savePlace(path, mineChKey(), true);   /* #740：続きからをアカウントにも（待たない） */
     const bk = bookList().find((b) => b.key === S.ref.book);
     document.title = `FishGate：${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
     await window._rkAvailPromise;
@@ -6097,6 +6231,8 @@
   });
   function hideChrome() {
     S.look = false; root.classList.remove('is-look');
+    closeMemo({ focus: false });
+    main.querySelectorAll('.cmp-memofab').forEach((b) => b.remove());
     for (const id of ['#cmp-bar', '#cmp-chips', '#cmp-look', '#cmp-lookup', '#cmp-span', '#cmp-mnav', '#cmp-hint', '#cmp-dockl']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
     main.className = 'cmp-main';
     main.style.cssText = '';

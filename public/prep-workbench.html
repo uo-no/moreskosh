@@ -655,8 +655,9 @@ a.cmp-btn { text-decoration: none; }
 .cmp-wc-a .cmp-coll-add { border-radius: var(--radius-pill); padding: 2px var(--space-md); }
 /* #719：スマホでは3つの操作（語義を見る／検索／＋記録）を1行に等分して並べる（390px 幅で折り返さない） */
 @media (max-width: 760px) {
-  .cmp-wc-a { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
-  .cmp-wc-a .cmp-btn, .cmp-wc-a .cmp-coll-add { justify-content: center; padding: 2px var(--space-xs); min-width: 0; white-space: nowrap; overflow: hidden; }
+  /* #740：「メモ」を加えて4つ。印を上・言葉を下にして、375px でも1行に収める */
+  .cmp-wc-a { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); }
+  .cmp-wc-a .cmp-btn, .cmp-wc-a .cmp-coll-add { flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; padding: 4px 2px; min-width: 0; font-size: var(--text-caption); white-space: nowrap; overflow: hidden; }
 }
 
 /* モバイル（#646）：画面は分割せず1面だけ。面の切り替えは下部ナビ（css/prep-nav.css・app/prep/prep-nav.js。ダッシュボードと共通）。
@@ -847,6 +848,11 @@ a.cmp-btn { text-decoration: none; }
   /* ── #723：比較のページ送り（1画面1節。横スワイプ／前・次。長い節はその頁の中だけ縦にスクロール） ── */
   .cmp-body.cmp-paged { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 0 !important; scrollbar-width: none; }
   .cmp-body.cmp-paged::-webkit-scrollbar { display: none; }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-memofab { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-sm)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-pane.has-memofab :is(.cmp-body, .cmp-paged > .cmp-page) { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + 60px); }
+  /* 節の材料の置き場所（.cmp-mz）があるときは、その上に置く（置き場所のカードの操作に重ねない） */
+  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-pane:has(> .cmp-mz) .cmp-memofab { bottom: calc(var(--mz-h, 200px) + var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-xs) + var(--space-sm)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-pane.has-memofab:has(> .cmp-mz) :is(.cmp-body, .cmp-paged > .cmp-page) { padding-bottom: 60px; }
   .cmp-paged > .cmp-page { flex: 0 0 100%; width: 100%; min-width: 0; height: 100%; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scroll-snap-align: start; scroll-snap-stop: always; display: block; padding: var(--space-sm) var(--space-md) calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-lg)); border-bottom: 0; }
   .cmp-root:has(.cmp-wcard:not([hidden])) .cmp-paged > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--wc-h, 160px) + var(--space-md)); }
   .cmp-page-h { display: flex; align-items: center; gap: var(--space-sm); margin: 0 0 var(--space-sm); padding-bottom: var(--space-xs); border-bottom: 1px solid var(--border-soft); }
@@ -898,6 +904,19 @@ a.cmp-btn { text-decoration: none; }
 /* #719：スマホの部品（アイコンのボタン・文字ボタン・シートの中のボタン）。スマホの描画（renderMobileBar・材料のシート・語のカード）でだけ出る */
 .cmp-sheet[hidden] { display: none; }
 .cmp-sheet-bg { display: none; }
+/* #740 気づきメモ：節を選んだときの入口（本文の面の右下）と、下から開く入力シート */
+.cmp-pane.has-memofab { position: relative; }
+.cmp-memofab { position: absolute; z-index: 5; right: var(--space-md); bottom: var(--space-md); display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; padding: 0 var(--space-md); font: inherit; font-size: var(--text-body); color: var(--text-main); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); box-shadow: var(--shadow-card); cursor: pointer; }
+.cmp-memofab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cmp-memo { position: fixed; inset: 0; z-index: 47; }
+.cmp-memo[hidden] { display: none; }
+.cmp-memo-bg { position: absolute; inset: 0; background: color-mix(in srgb, var(--text-main) 32%, transparent); }
+.cmp-memo-p { position: absolute; left: 0; right: 0; bottom: var(--memo-kb, 0px); max-width: 640px; margin: 0 auto; max-height: calc(100% - var(--memo-kb, 0px)); overflow: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-radius: var(--radius-l) var(--radius-l) 0 0; box-shadow: 0 -8px 24px -12px rgba(0,0,0,0.35); }
+.cmp-memo-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.cmp-memo-top h2 { margin: 0; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
+.cmp-memo-note, .cmp-memo-msg { margin: 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.6; }
+.cmp-memo-in { width: 100%; box-sizing: border-box; flex: none; font-size: 16px; }   /* 16px 未満だと iOS が入力時に画面を拡大する */
+.cmp-memo-save { align-self: stretch; justify-content: center; min-height: 44px; }
 .cmp-dockl { display: none; }   /* PC 幅では出さない（スマホの規則は上の @media の中。:not([hidden]) で上書き） */
 .cmp-vh-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; padding: 0; margin: -1px; }
 .cmp-ibtn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-main); cursor: pointer; }
@@ -1063,6 +1082,7 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
   <section class="cmp-lookup" id="cmp-lookup" aria-label="調べる" hidden></section>
   <section class="cmp-wcard" id="cmp-wcard" aria-label="選んだ語" hidden></section>
   <div class="cmp-dockl" id="cmp-dockl" hidden></div>
+  <div class="cmp-memo" id="cmp-memo" hidden></div>
   <nav class="cmp-mnav pnav" id="cmp-mnav" aria-label="画面の切り替え"></nav>
 </div>
 
@@ -1111,6 +1131,7 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 <!-- 書き出しの読み返せる形（.txt・Word）。アカウント設定と同じもの（#660：上部の「書き出す」） -->
 <script src="/app/account/account-export.js"></script>
 <!-- 作業台 -->
+<script src="/app/prep/place-sync.js"></script>
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/compare/compare-links.js"></script>
 <script src="/app/compare/compare-copy.js"></script>
