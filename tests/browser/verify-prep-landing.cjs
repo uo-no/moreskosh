@@ -27,6 +27,7 @@
  *     冒頭のボタンは PC（1280×900・1366×768）とスマホ（375×812・375×667）で最初の一画面に入る（R2）。
  *   - #733：文字を減らした（CTA 下1行・「こんな備えに」なし・流れは1行説明で機能名の添え書きなし・カード短縮・FAQ 3問・現在のご案内2行）。
  *     見本画面は PC・スマホの両方を常に見せる（W5）。W1 は「無い」確認に、W2・T1・T2・V4b・V5 は新しい文面に置き換えた。
+ *   - #734：冒頭は FishGate（小さめの製品名の行）→ コピー（大きく横一列1行）→ CTA → ボタン下の1行。副文は見本画面の下・「説教準備の流れ」の前（F2・W8）。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -93,6 +94,8 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     const info = await page.evaluate(() => ({
       h1: document.querySelector('h1')?.textContent.trim(),
       core: document.querySelector('.fg-core')?.textContent,
+      coreAfterBand: !!(document.querySelector('.fg-band').compareDocumentPosition(document.querySelector('.fg-core')) & Node.DOCUMENT_POSITION_FOLLOWING),
+      coreBeforeFlow: !!(document.querySelector('.fg-core').compareDocumentPosition(document.querySelector('#fg1')) & Node.DOCUMENT_POSITION_FOLLOWING),
       heroOrder: [...document.querySelector('.fg-hero > .fg-in').children].map((e) => e.tagName === 'H1' ? 'h1' : e.className.split(' ')[0]),
       quote: document.querySelector('.fg-what .fg-quote p')?.textContent,
       quoteCite: document.querySelector('.fg-what .fg-quote figcaption')?.textContent,
@@ -137,7 +140,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     }));
     check('E 見出しは FishGate、コピー「語るに備える、その側に。」。冒頭の小さな行（魚の門／英語の行）は無い（#653）。副題「説教の備え」と旧英語の行も無い（#651）', info.h1 === 'FishGate' && info.copy === '語るに備える、その側に。' && !info.eyebrow && !info.text.includes('Beside you as you prepare to preach.') && !info.text.includes('説教の備え') && !info.text.includes('sermon prep, beside your desk'), info.h1 + ' / ' + info.copy);
     check('F 冒頭の副文が凍結文と一字一句一致。旧い説明文（#653 以前・#653）は無い（#731）', info.core === CORE && !info.text.includes(OLD_CORE) && !info.text.includes(OLD_CORE2), info.core);
-    check('F2 冒頭の順：FishGate → コピー → 説明文 → CTA（#653 項目8）', JSON.stringify(info.heroOrder.filter((c) => ['h1', 'fg-copy', 'fg-core', 'fg-act'].includes(c))) === JSON.stringify(['h1', 'fg-copy', 'fg-core', 'fg-act']), info.heroOrder.join(' '));
+    check('F2 冒頭の順：FishGate → コピー → CTA。副文（説明文）は冒頭に無く、見本画面の下・「説教準備の流れ」の前に置く（#734 追加指示）', JSON.stringify(info.heroOrder.filter((c) => ['h1', 'fg-copy', 'fg-core', 'fg-act'].includes(c))) === JSON.stringify(['h1', 'fg-copy', 'fg-act']) && info.coreAfterBand && info.coreBeforeFlow, info.heroOrder.join(' '));
     const neh = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/NEH/3.json'), 'utf8')).verses['3'];
     check('F3 ネヘミヤ記 3:3 の引用が口語訳の本文と一字一句一致。出典「― ネヘミヤ記 3:3（口語訳）」（#653 項目8）', info.quote === NEH && info.quote === neh && info.quoteCite === '― ネヘミヤ記 3:3（口語訳）', info.quote);
     check('F4 「FishGate は、説教の材料が入ってくる場所です。」を使わない（#653 項目8）', !info.text.includes('説教の材料が入ってくる場所です'));
@@ -190,13 +193,22 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     check('Q コンソールエラーなし', errs.length === 0, errs.join(' ／ '));
 
     /* ── 幅 ── */
-    for (const [label, w, h] of [['PC', 1280, 900], ['PC', 1366, 768], ['スマホ', 375, 812], ['スマホ', 375, 667]]) {
+    for (const [label, w, h] of [['PC', 1280, 900], ['PC', 1366, 768], ['スマホ', 375, 812], ['スマホ', 375, 667], ['スマホ', 390, 844]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto(base + '/prep', { waitUntil: 'networkidle' });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       check(`R ${label}幅（${w}×${h}）で横にはみ出さない`, over <= 0, `はみ出し=${over}px`);
       const hb = await page.evaluate(() => { const r = document.querySelector('.fg-hero a.fg-btn').getBoundingClientRect(); return { bottom: r.bottom, h: r.height }; });
       check(`R2 ${label}幅（${w}×${h}）で冒頭のボタンが最初の画面に入り、1行で収まる（#653・#731）`, hb.bottom <= h && hb.h < 70, JSON.stringify(hb));
+      /* #734 W8：FishGate は小さめの製品名の行、コピーは大きく横一列1行（どの幅でも）。副文は最初の一画面に入らない。最初の一画面は製品名・コピー・ボタン・ボタン下の1行だけ */
+      const hv = await page.evaluate(() => {
+        const c = document.querySelector('.fg-copy'); const r = document.createRange(); r.selectNodeContents(c);
+        const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+        const h1 = parseFloat(getComputedStyle(document.querySelector('h1')).fontSize); const cp = parseFloat(getComputedStyle(c).fontSize);
+        const cb = c.getBoundingClientRect(); const vw = document.documentElement.clientWidth;
+        return { lines, h1, cp, ratio: +(cp / h1).toFixed(2), fits: cb.left >= 0 && cb.right <= vw && c.scrollWidth <= c.clientWidth + 1, coreTop: Math.round(document.querySelector('.fg-core').getBoundingClientRect().top), note: Math.round(document.querySelector('.fg-hero .fg-act p').getBoundingClientRect().bottom) };
+      });
+      check(`W8 ${label}幅（${w}×${h}）：「FishGate」は小さめの製品名の行、コピーは大きく横一列1行で収まる（製品名の1.2倍以上）。副文は最初の一画面の外。ボタン下の1行まで最初の一画面に入る（#734）`, hv.lines === 1 && hv.fits && hv.ratio >= 1.2 && hv.coreTop >= h && hv.note <= h, JSON.stringify(hv));
       /* #653：ワークスペースの再現で、見えている節のギリシャ語本文すべてに「SBLGNT」のラベル。大きさ・色は口語訳・WEB のラベルと同じ */
       const lb = await page.evaluate(() => {
         const vis = (e) => e.getClientRects().length > 0;
