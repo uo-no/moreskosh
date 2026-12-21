@@ -14,9 +14,14 @@
      #653 項目9：「原語と訳を見比べる」の見本は口語訳＋WEB（ワークスペースの再現と揃える）。
      #655（v4）：派手さと情報の厚み。ワークスペースの再現を傾けて浮かせて主役にし、できることを4つ（いつもの訳を取り込んで並べる／
      分布で見る／本文の違い／集めて原稿へ）に組み直して各項目に実データの見本を付け、研究ソフトとの比較表・よくある質問を足した。
-     黒い帯の面は「どんな道具か」。冒頭（FishGate → コピー → 説明文 → CTA）と CTA の文言・行き先は変えない。 -->
+     黒い帯の面は「どんな道具か」。冒頭（FishGate → コピー → 説明文 → CTA）と CTA の文言・行き先は変えない。
+     #731：機能説明から「備えの流れ」へ組み替えた。冒頭の副文を凍結文に替え、冒頭を締めてボタンをスマホ幅・PC 幅とも最初の一画面に入れた。
+     見本画面を現在のワークスペース（#723〜#729 後の /prep/jhn/1-1-3）に差し替えた（PC 幅は2面、スマホ幅は箇所ピル＋1節＋下部ピルの1面）。
+     「できること」4項目（実データの見本の板つき）を「こんな備えに」3項目＋「備えの流れ」3段階（小さな見出し＋説明の格子、機能名は小さく添える）に替え、
+     スポルジョンの引用2つ（第五講・第二十七講、新規訳）を流れの中に置いた。見やすさの原則（1画面1主張・余白・要素を絞る）に従い、
+     見本の板4枚と画面の周りの札2つは外した。以降の節（置き換えるための道具ではありません〜しないこと）の文面は変えない。 -->
 <title>FishGate ― 語るに備える、その側に。</title>
-<meta name="description" content="FishGate（魚の門）は、説教の備えのための道具です。いつもの訳を取り込んで原語と1節ずつ見比べ、語義の分布と本文の違いを確かめ、記録を原稿へ運ぶ。現在、紹介を受けた方へ無料でご案内しています。読むことと検索は無料のままです。">
+<meta name="description" content="FishGate（魚の門）は、普段使っている翻訳のそばで原文と語の意味を確かめ、気づきを記録して、原稿へ運ぶための道具です。みことばを語る者のためのワークスペースです。現在、紹介を受けた方へ無料でご案内しています。読むことと検索は無料のままです。">
 <link rel="canonical" href="https://moreskosh.com/prep">
 <link rel="icon" type="image/svg+xml" href="/icons/build-icon.svg">
 <link rel="apple-touch-icon" href="/icons/build-apple-touch-icon.png">
@@ -60,7 +65,7 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-gradw { background: linear-gradient(180deg, #ffffff 0%, #e6e6e6 50%, #8a8a8a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 
 /* ── 1. 冒頭：白地に巨大な見出し。背景にギリシャ語を薄く大きく敷く ── */
-.fg-hero { position: relative; overflow: hidden; text-align: center; padding: calc(var(--space-8) * 2.25) 0 0; }
+.fg-hero { position: relative; overflow: hidden; text-align: center; padding: calc(var(--space-8) * 1.1) 0 0; } /* #731：冒頭を締め、ボタンを最初の一画面に入れる */
 .fg-hero::before { /* 光のにじみ：見出しの背後の灰の光だまり */
   content: ""; position: absolute; inset: -20% -10% auto; height: 120%; pointer-events: none;
   background:
@@ -75,10 +80,10 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-bgword span:nth-child(2) { margin-left: 18vw; }
 .fg-bgword span:nth-child(3) { margin-left: -12vw; }
 .fg-hero .fg-in { position: relative; }
-.fg-hero h1 { font-size: clamp(calc(var(--text-display) * 1.4), 8.6vw, calc(var(--text-display) * 4)); font-weight: var(--weight-bold); line-height: 1.04; letter-spacing: -0.035em; margin: 0; padding-bottom: 0.08em; }
+.fg-hero h1 { font-size: clamp(calc(var(--text-display) * 1.4), 7vw, calc(var(--text-display) * 3.2)); font-weight: var(--weight-bold); line-height: 1.04; letter-spacing: -0.035em; margin: 0; padding-bottom: 0.08em; }
 /* コピー「語るに備える、その側に。」（#651）：副題ではなくコピーとして見出しの下に大きく置く。句の切れ目でだけ折り返す */
-.fg-copy { margin: var(--space-lg) 0 0; font-size: clamp(calc(var(--text-display) * 1.1), 5.2vw, calc(var(--text-display) * 2.4)); font-weight: var(--weight-bold); line-height: 1.25; letter-spacing: -0.02em; padding-bottom: 0.08em; }
-.fg-core { max-width: 30em; margin: var(--space-lg) auto 0; font-size: clamp(var(--text-body-lg), 2vw, var(--text-headline)); color: var(--text-sub); line-height: 1.8; }
+.fg-copy { margin: var(--space-md) 0 0; font-size: clamp(calc(var(--text-display) * 1.05), 4.2vw, calc(var(--text-display) * 2)); font-weight: var(--weight-bold); line-height: 1.25; letter-spacing: -0.02em; padding-bottom: 0.08em; }
+.fg-core { max-width: 34em; margin: var(--space-lg) auto 0; font-size: clamp(var(--text-body-lg), 1.6vw, var(--text-title)); color: var(--text-sub); line-height: 1.8; text-wrap: balance; }
 
 /* ── 主役の絵：ワークスペース画面の再現を、傾けて浮かせる（#655） ──
    #653：再現の中身は実画面どおり白のまま（黒くしない）。コントラストは周囲で作る（灰の帯・黒い縁・影・光）。
@@ -101,45 +106,67 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
   transform-origin: 50% 100%; transform: rotateX(7deg); }
 .fg-stage::after { /* 画面の上端に差す光 */
   content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.7), rgba(255,255,255,0)); }
-/* 画面の周りに浮かぶ札（PC 幅だけ）。画面に何があるかを、実在の面の名前で指す */
-.fg-tag { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: var(--radius-pill); background: rgba(255,255,255,0.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 18px 40px -16px rgba(0,0,0,0.35); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); white-space: nowrap; }
-.fg-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #111; box-shadow: 0 0 0 4px rgba(0,0,0,0.08); }
-.fg-tag.t1 { left: 5%; bottom: -20px; }
-.fg-tag.t2 { right: 5%; top: -20px; }
 .fg-cap { margin: var(--space-xl) 0 0; font-size: var(--text-body); color: var(--text-sub); text-align: center; }
 
-/* ワークスペースの再現（実画面 /prep/jhn/1-1-3 の構成・文言・データのまま。実在しない機能は置かない） */
+/* ワークスペースの再現（実画面 /prep/jhn/1-1-3 の構成・文言・データのまま。実在しない機能は置かない）。
+   #731：#723〜#729 後の現在の画面に差し替えた。PC 幅は上部バー＋2面（本文／語義）、スマホ幅は箇所ピル＋1節＋下部ピル（.fg-sp-only）。 */
 .fg-win { border-radius: var(--radius-l); overflow: hidden; background: #fafafa; color: #1a1a1a; text-align: left; font-size: 14px; line-height: 1.5; }
 .fg-win * { box-sizing: border-box; }
-.fg-wbar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: #fff; border-bottom: 1px solid #e5e5e5; }
-.fg-wbar i { font-style: normal; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid #d6d6d6; border-radius: 6px; background: #fff; font-size: 13px; white-space: nowrap; }
+.fg-sp-only { display: none; }
+.fg-wbar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: #fff; border-bottom: 1px solid #e5e5e5; white-space: nowrap; }
+.fg-wbar .brand { font-weight: 700; font-size: 15px; padding-right: 8px; border-right: 1px solid #ddd; }
+.fg-wbar .home { font-size: 12px; color: #555; margin-right: 8px; }
+.fg-wbar i { font-style: normal; display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border: 1px solid #d6d6d6; border-radius: 6px; background: #fff; font-size: 12px; white-space: nowrap; }
 .fg-wbar i.sel::after { content: ""; width: 0; height: 0; margin-left: 8px; border: 4px solid transparent; border-top: 5px solid #333; transform: translateY(2px); }
+.fg-wbar i.pill { border-radius: 999px; padding: 0 12px; }
+.fg-wbar i.dark { background: #111; border-color: #111; color: #fff; font-weight: 600; }
+.fg-wbar i.av { width: 26px; padding: 0; justify-content: center; border-radius: 50%; }
+.fg-wbar i.av::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #222; }
 .fg-wbar .sp { flex: 1; }
-.fg-wbar .lbl { font-size: 13px; color: #777; }
+.fg-wbar .lbl { font-size: 12px; color: #777; }
 .fg-wmain { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
 .fg-wpane { min-width: 0; background: #fff; }
 .fg-wpane + .fg-wpane { border-left: 6px solid #f0f0f0; }
-.fg-wtabs { display: flex; align-items: center; gap: 2px; padding: 6px; background: #f6f6f6; border-bottom: 1px solid #e8e8e8; font-size: 13px; white-space: nowrap; overflow: hidden; }
-.fg-wtabs span { padding: 3px 7px; border-radius: 3px; color: #333; }
-.fg-wtabs span.on { background: #222; color: #fff; }
-.fg-wtabs span.dim { color: #666; margin-left: 8px; }
+.fg-wtabs { display: flex; align-items: center; gap: 4px; padding: 0 8px; min-height: 36px; background: #f6f6f6; border-bottom: 1px solid #e8e8e8; font-size: 12px; white-space: nowrap; overflow: hidden; }
+.fg-wtabs span { padding: 8px 6px 7px; color: #444; border-bottom: 2px solid transparent; }
+.fg-wtabs span.on { color: #111; font-weight: 700; border-bottom-color: #111; }
+.fg-wtabs span.btn { padding: 3px 7px; border: 1px solid #d6d6d6; border-radius: 4px; background: #fff; }
+.fg-wtabs .sp { flex: 1; }
 .fg-wv { padding: 12px 16px 14px; border-bottom: 1px solid #ececec; }
-.fg-wv .g { font-family: var(--font-greek); font-size: 17px; line-height: 1.55; display: flex; gap: 10px; }
-.fg-wv .g b { flex: none; font-family: var(--font-ui); font-weight: 400; font-size: 13px; color: #666; min-width: 1.4em; padding-top: 2px; }
-.fg-wv .t { margin: 6px 0 0 calc(1.4em + 10px); padding: 3px 6px; font-size: 14px; color: #333; }
-.fg-wv .t small { font-size: 13px; color: #888; margin-right: 6px; }
+.fg-wv .g { font-family: var(--font-greek); font-size: 16px; line-height: 1.55; display: flex; gap: 10px; }
+.fg-wv .g b { flex: none; font-family: var(--font-ui); font-weight: 400; font-size: 13px; color: #666; min-width: 1.4em; padding-top: 2px; text-align: center; }
+.fg-wv .t { margin: 6px 0 0 calc(1.4em + 10px); padding: 3px 6px; font-size: 13px; color: #333; }
+.fg-wv .t small { font-size: 12px; color: #888; margin-right: 6px; }
 /* 本文の底本ラベル（#653）：口語訳・WEB のラベルと同じ小ささ・色で、節ごとのギリシャ語本文の頭に添える */
-.fg-wv .g small { font-family: var(--font-ui); font-size: 13px; color: #888; margin-right: 6px; }
+.fg-wv .g small { font-family: var(--font-ui); font-size: 12px; color: #888; margin-right: 6px; }
 .fg-wv.cur .t { background: #f1f1f1; border-radius: 3px; }
-.fg-wv.cur .g b { border: 1px solid #333; border-radius: 3px; text-align: center; color: #111; }
+.fg-wv.cur .g b { border: 1px solid #333; border-radius: 3px; color: #111; }
+.fg-wnote { padding: 9px 16px; border-bottom: 1px solid #ececec; font-size: 12px; color: #555; }
 .fg-whead { display: flex; align-items: baseline; gap: 10px; padding: 12px 16px 8px; }
-.fg-whead b { font-size: 17px; }
-.fg-whead span { font-size: 13px; color: #777; }
+.fg-whead b { font-size: 16px; }
+.fg-whead span { font-size: 12px; color: #777; }
+.fg-whead .seg { margin-left: auto; display: inline-flex; border: 1px solid #ddd; border-radius: 4px; overflow: hidden; font-size: 11px; color: #333; }
+.fg-whead .seg i { font-style: normal; padding: 2px 7px; background: #fff; }
+.fg-whead .seg i:first-child { background: #eee; }
 .fg-wlist { padding: 0 16px 14px; display: grid; gap: 6px; }
-.fg-wlist div { display: flex; align-items: baseline; gap: 10px; padding: 7px 10px; border: 1px solid #e3e3e3; border-left: 3px solid #cfcfcf; border-radius: 4px; background: #fff; font-size: 13px; color: #333; }
+.fg-wlist div { display: flex; align-items: baseline; gap: 10px; padding: 6px 10px; border: 1px solid #e3e3e3; border-left: 3px solid #cfcfcf; border-radius: 4px; background: #fff; font-size: 13px; color: #333; }
 .fg-wlist div.art { background: #f5f5f5; color: #888; }
 .fg-wlist div .gk { font-family: var(--font-greek); font-size: 16px; color: #111; }
+/* スマホ幅の再現：上の箇所ピル、1節、下部ピル（箇所・ページ送り・比べるもの・本文｜1節ずつ）と下のナビ */
+.fg-sptop { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #fff; border-bottom: 1px solid #e5e5e5; }
+.fg-sptop small { font-size: 11px; color: #555; }
+.fg-sptop .pl { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 999px; background: #111; color: #fff; font-size: 13px; font-weight: 700; }
+.fg-sptop .av { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; background: #111; }
+.fg-wv-sp .vn { display: flex; align-items: baseline; gap: 10px; padding-bottom: 6px; margin-bottom: 8px; border-bottom: 1px solid #ececec; }
+.fg-wv-sp .vn b { font-size: 15px; }
+.fg-wv-sp .vn span { font-size: 11px; color: #888; }
+.fg-wv-sp .t { margin-left: 0; }
+.fg-spbot { padding: 10px 10px 12px; background: #fff; border-top: 1px solid #ececec; display: grid; gap: 8px; }
+.fg-spbot div { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.14); font-size: 12px; white-space: nowrap; overflow: hidden; }
+.fg-spbot span { padding: 5px 8px; border-radius: 999px; }
+.fg-spbot span.on { background: #f0f0f0; font-weight: 700; }
+.fg-spbot .sep { width: 1px; height: 18px; padding: 0; border-radius: 0; background: #e3e3e3; }
+.fg-spbot .grow { flex: 1; text-align: center; }
 
 /* セクション共通。見出しの背後にグレーの光（#655） */
 .fg-sec { padding: calc(var(--space-8) * 1.5) 0; position: relative; overflow-x: clip; }
@@ -152,76 +179,23 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
   background: radial-gradient(50% 50% at 40% 50%, rgba(0,0,0,0.09), rgba(0,0,0,0) 70%); filter: blur(8px); }
 .fg-center .fg-glow::before { left: 50%; transform: translate(-50%, -50%); }
 
-/* ── 2. できること（4つ）：番号を大きく、見本（実データ）を大きく ── */
-.fg-feat { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-8); align-items: center; padding: calc(var(--space-8) * 1.5) 0 0; }
-.fg-feat.rev { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-.fg-feat.rev .fg-ftext { order: 2; }
-.fg-fno { display: block; font-size: clamp(calc(var(--text-display) * 1.6), 7vw, calc(var(--text-display) * 3.4)); font-weight: var(--weight-bold); line-height: 0.9; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1.5px rgba(0,0,0,0.28); margin-bottom: var(--space-md); }
-.fg-feat h3 { font-size: clamp(var(--text-headline), 3.4vw, calc(var(--text-display) * 1.4)); font-weight: var(--weight-bold); line-height: 1.25; letter-spacing: -0.02em; margin: 0; }
-.fg-feat p { margin: var(--space-md) 0 0; font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-sub); line-height: 1.8; }
-.fg-feat p.fg-fine { font-size: var(--text-body); color: var(--text-hint); line-height: 1.7; }
-.fg-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-md) 0 0; padding: 0; list-style: none; }
-.fg-chips li { padding: 4px 12px; border-radius: var(--radius-pill); border: 1px solid rgba(0,0,0,0.16); font-size: var(--text-body); color: var(--text-main); background: #fff; }
-
-/* 見本の板：白い紙を浮かせる（影と光で立体に）。中身は実データの文字列のまま */
-.fg-card { position: relative; border-radius: calc(var(--radius-l) * 1.25); background: #fff; border: 1px solid rgba(0,0,0,0.08);
-  box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 40px 80px -36px rgba(0,0,0,0.38), 0 12px 24px -16px rgba(0,0,0,0.2); padding: clamp(var(--space-md), 2.4vw, var(--space-xl)); }
-.fg-card::before { /* 板の背後の光だまり */
-  content: ""; position: absolute; inset: -18% -10%; z-index: -1; pointer-events: none; background: radial-gradient(50% 50% at 50% 55%, rgba(0,0,0,0.07), rgba(0,0,0,0) 70%); }
-.fg-ref { display: block; font-size: var(--text-body); color: var(--text-hint); letter-spacing: 0.02em; margin-bottom: var(--space-md); }
-.fg-lab { display: inline-block; min-width: 4.2em; font-family: var(--font-ui); font-size: var(--text-caption); color: var(--text-hint); letter-spacing: 0.02em; }
-
-/* (1) いつもの訳を並べる：節ごとの並び（ワークスペースの本文の面と同じ組み） */
-.fg-cmp { display: grid; gap: var(--space-sm); }
-.fg-cmp-g { font-family: var(--font-greek); font-size: clamp(var(--text-title), 2.4vw, var(--text-headline)); line-height: 1.5; color: var(--text-main); }
-.fg-cmp-t { display: flex; gap: var(--space-sm); align-items: baseline; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-s); background: #f4f4f4; font-size: var(--text-body-lg); line-height: 1.6; }
-.fg-cmp-t .fg-lab { flex: none; }
-.fg-cmp-mine { display: flex; gap: var(--space-sm); align-items: center; padding: var(--space-sm); border-radius: var(--radius-s); border: 1.5px dashed rgba(0,0,0,0.3); background: #fff; }
-.fg-cmp-mine .fg-lab { flex: none; color: var(--text-main); font-weight: var(--weight-semibold); }
-.fg-cmp-mine span + span { font-size: var(--text-body); color: var(--text-hint); }
-
-/* (2) 分布：λόγος と 330 が主役。著者別の横棒（実画面の「分布 › 著者」の値のまま）と、共起・構文・意味領域の一行 */
-.fg-big { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; }
-.fg-big .fg-lemma { font-family: var(--font-greek); font-size: clamp(calc(var(--text-display) * 1.3), 6vw, calc(var(--text-display) * 3)); line-height: 1; }
-.fg-count { display: block; font-size: var(--text-body-lg); color: var(--text-sub); text-align: right; }
-.fg-count b { display: inline-block; font-size: clamp(calc(var(--text-display) * 2.6), 15vw, calc(var(--text-display) * 7.5)); font-weight: var(--weight-bold); line-height: 0.9; letter-spacing: -0.06em; margin: 0 0.06em; vertical-align: -0.08em; font-variant-numeric: tabular-nums; }
-.fg-sense { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--text-body); color: var(--text-sub); }
-.fg-sense-s { margin: var(--space-md) 0 0; font-size: var(--text-caption); color: var(--text-hint); line-height: 1.6; }
-.fg-sense-s .gk { font-family: var(--font-greek); }
-.fg-sense .gk { font-family: var(--font-greek); font-size: var(--text-title); }
-.fg-sense em { font-style: normal; padding: 1px 8px; border-radius: var(--radius-s); background: #efefef; }
-.fg-sense .n { margin-left: auto; color: var(--text-sub); }
-.fg-bars { display: grid; grid-template-columns: 4.6em 1fr 2em; gap: 5px var(--space-sm); align-items: center; margin: 0; font-size: var(--text-caption); color: var(--text-sub); }
-.fg-bars dt { margin: 0; }
-.fg-bars dd { margin: 0; }
-.fg-bars .bar { height: 7px; border-radius: 4px; background: #ececec; overflow: hidden; }
-.fg-bars .bar i { display: block; height: 100%; background: #222; border-radius: 4px; transform-origin: 0 50%; }
-.fg-bars .v { text-align: right; font-variant-numeric: tabular-nums; }
-.fg-bars .me { color: var(--text-main); font-weight: var(--weight-bold); }
-.fg-dists { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); margin-top: var(--space-lg); }
-.fg-dists div { padding: var(--space-sm); border-radius: var(--radius-m); background: #f4f4f4; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.6; }
-.fg-dists b { display: block; margin-bottom: 2px; font-size: var(--text-body); color: var(--text-main); }
-.fg-dists .gk { font-family: var(--font-greek); color: var(--text-main); }
-
-/* (3) 本文の違い：入れ替わる語を大きく並べる */
-.fg-var-g { font-family: var(--font-greek); font-size: clamp(var(--text-title), 2.2vw, var(--text-headline)); line-height: 1.55; }
-.fg-var-g mark { background: #111; color: #fff; padding: 0 0.2em; border-radius: 4px; }
-.fg-var { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-md); margin: var(--space-lg) 0; padding: var(--space-lg) var(--space-md); border-radius: var(--radius-m); background: linear-gradient(180deg, #f6f6f6, #ececec); text-align: center; }
-.fg-var .w { font-family: var(--font-greek); font-size: clamp(calc(var(--text-display) * 1.1), 4.4vw, calc(var(--text-display) * 2)); line-height: 1.1; }
-.fg-var .fg-lab { display: block; min-width: 0; margin-top: var(--space-xs); }
-.fg-var .x { font-size: var(--text-caption); color: var(--text-sub); padding: 3px 10px; border-radius: var(--radius-pill); border: 1px solid rgba(0,0,0,0.2); background: #fff; white-space: nowrap; }
-
-/* (4) 集めて、原稿へ：集める → 書き出す の流れ */
-.fg-flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 0.8fr); gap: var(--space-md); align-items: center; }
-.fg-coll { display: grid; gap: var(--space-xs); }
-.fg-coll div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--space-sm); padding: var(--space-xs) var(--space-sm); border: 1px solid #e3e3e3; border-left: 3px solid #222; border-radius: var(--radius-s); background: #fff; font-size: var(--text-body); }
-.fg-coll div.slot { border-style: dashed; border-left-style: solid; border-left-color: #bbb; color: var(--text-hint); }
-.fg-coll .gk { font-family: var(--font-greek); font-size: var(--text-title); }
-.fg-coll .fg-lab { min-width: 3.2em; }
-.fg-arrow { font-size: var(--text-headline); color: var(--text-hint); }
-.fg-out { display: grid; gap: var(--space-xs); }
-.fg-out span { display: block; padding: var(--space-sm); border-radius: var(--radius-pill); background: #111; color: #fff; text-align: center; font-size: var(--text-body); font-weight: var(--weight-semibold); box-shadow: 0 10px 24px -12px rgba(0,0,0,0.6); }
-.fg-out small { display: block; text-align: center; font-size: var(--text-caption); color: var(--text-hint); }
+/* ── 2. こんな備えに・備えの流れ（#731）：小さな見出し＋説明の格子。1画面1主張・余白を広く・要素を絞る ── */
+.fg-lead { margin: var(--space-md) 0 0; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.8; }
+.fg-needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); margin: var(--space-7) 0 0; padding: 0; list-style: none; }
+.fg-needs li { padding: var(--space-lg) 0 0; border-top: 2px solid #111; font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-main); line-height: 1.8; }
+.fg-flow { margin: var(--space-7) 0 0; padding: 0; list-style: none; counter-reset: fgstep; }
+.fg-step { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-xl); padding: var(--space-xl) 0; border-top: 1px solid rgba(0,0,0,0.12); }
+.fg-step:last-child { border-bottom: 1px solid rgba(0,0,0,0.12); }
+.fg-step h3 { margin: 0; font-size: clamp(var(--text-title), 2.2vw, var(--text-headline)); font-weight: var(--weight-bold); line-height: 1.35; letter-spacing: -0.01em; }
+.fg-step h3::before { counter-increment: fgstep; content: counter(fgstep); display: block; margin-bottom: var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-hint); letter-spacing: 0.08em; }
+.fg-step p { margin: 0; font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-sub); line-height: 1.85; }
+.fg-step .fg-uses { margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-hint); line-height: 1.6; }
+/* スポルジョンの引用（#731）：流れの中、該当する段の下に置く。左の線と出典で引用として示す */
+.fg-sp { grid-column: 2; margin: var(--space-lg) 0 0; }
+.fg-sp .fg-intro { margin: 0 0 var(--space-sm); font-size: var(--text-body); color: var(--text-sub); }
+.fg-sp blockquote { margin: 0; padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); border-left: 2px solid #111; }
+.fg-sp blockquote p { margin: 0; font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-main); line-height: 1.85; }
+.fg-sp figcaption { margin-top: var(--space-xs); padding-left: var(--space-lg); font-size: var(--text-caption); color: var(--text-hint); }
 
 /* ── 3. 今の学び方に、どう足すか（#655 追補。比較表から組み替え） ── */
 .fg-add { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); margin-top: var(--space-7); }
@@ -268,8 +242,10 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-cta { text-align: center; }
 .fg-cta .fg-ctabox { position: relative; padding: calc(var(--space-8) * 1.25) var(--space-lg); border-radius: calc(var(--radius-l) * 2); background: radial-gradient(60% 80% at 50% 0%, #f0f0f0, #ffffff 70%); border: 1px solid rgba(0,0,0,0.08); overflow: hidden; }
 .fg-cta h2 { margin-bottom: var(--space-xl); }
-.fg-act { margin-top: var(--space-xl); }
-.fg-act p, .fg-cta p { margin: var(--space-md) 0 0; font-size: var(--text-body); color: var(--text-sub); }
+.fg-act { margin-top: var(--space-lg); }
+.fg-act p { margin: var(--space-xs) 0 0; font-size: var(--text-caption); color: var(--text-sub); }
+.fg-act a.fg-btn + p { margin-top: var(--space-md); }
+.fg-cta p { margin: var(--space-md) 0 0; font-size: var(--text-body); color: var(--text-sub); }
 .fg-act p.fg-steps, .fg-cta p.fg-steps { color: var(--text-sub); } /* #668：流れ（答える→完成する→保存して無料ではじめる）の1行 */
 .fg-act p.fg-trial, .fg-cta p.fg-trial { color: var(--text-main); font-weight: var(--weight-semibold); } /* #667・#694：CTA の下の「カードは要りません。すぐに試せます。」 */
 a.fg-btn { position: relative; display: inline-block; padding: calc(var(--space-md) * 1.15) calc(var(--space-7) * 1.1); background: linear-gradient(180deg, #2b2b2b, #050505); color: #fff; border-radius: var(--radius-pill); text-decoration: none; font-size: var(--text-title); font-weight: var(--weight-semibold); letter-spacing: 0.01em;
@@ -293,16 +269,10 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 @media (prefers-reduced-motion: no-preference) {
   .fg-motion .fg-r { opacity: 0; transform: translateY(36px); transition: opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1); }
   .fg-motion .fg-r.fg-on { opacity: 1; transform: none; }
-  .fg-motion .fg-card.fg-r { transform: translateY(48px) scale(.97); }
-  .fg-motion .fg-card.fg-r.fg-on { transform: none; }
   .fg-motion .fg-stage { transform: rotateX(28deg) scale(.9); opacity: .5; transition: transform 1.6s cubic-bezier(.2,.7,.2,1), opacity 1.2s ease; }
   .fg-motion .fg-stage.fg-on { transform: rotateX(7deg); opacity: 1; }
   .fg-motion .fg-float { animation: fg-float 7s ease-in-out 1.6s infinite alternate; }
   @keyframes fg-float { from { transform: translateY(0); } to { transform: translateY(-12px); } }
-  .fg-motion .fg-tag { opacity: 0; transform: translateY(16px); transition: opacity .8s ease .9s, transform .8s cubic-bezier(.2,.7,.2,1) .9s; }
-  .fg-motion .fg-stage.fg-on ~ .fg-tag, .fg-motion .fg-tag.fg-on { opacity: 1; transform: none; }
-  .fg-motion .fg-bars .bar i { transform: scaleX(0); transition: transform 1.2s cubic-bezier(.2,.7,.2,1) .3s; }
-  .fg-motion .fg-on .fg-bars .bar i { transform: none; }
   .fg-bgword span, .fg-bgword2 { animation: fg-drift 38s ease-in-out infinite alternate; }
   .fg-bgword span:nth-child(2) { animation-duration: 46s; animation-direction: alternate-reverse; }
   .fg-bgword span:nth-child(3) { animation-duration: 52s; }
@@ -323,26 +293,17 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-band { margin-top: var(--space-xl); padding: var(--space-8) 0 var(--space-xl); background: linear-gradient(180deg, rgba(0,0,0,0) 0, #ebebeb calc(var(--space-8) * 0.75), #dcdcdc 100%); }
   .fg-stage { padding: 10px; border-radius: var(--radius-l); transform: rotateX(4deg); }
   .fg-motion .fg-stage.fg-on { transform: rotateX(4deg); }
-  .fg-tag { display: none; }
   .fg-win { border-radius: calc(var(--radius-m) * 1.25); font-size: 13px; }
-  .fg-wmain { grid-template-columns: 1fr; }
-  .fg-wpane + .fg-wpane { display: none; } /* ワークスペースもスマホ幅では1画面に1つの面だけを出す（#646） */
-  .fg-win .hide-sp { display: none; }
+  .fg-pc-only { display: none; }   /* #731：スマホ幅では現在のスマホの画面（箇所ピル＋1節＋下部ピル）を見せる */
+  .fg-sp-only { display: block; }
   .fg-sec { padding: var(--space-8) 0; }
-  .fg-feat { grid-template-columns: 1fr; gap: var(--space-lg); padding-top: var(--space-8); }
-  .fg-feat.rev { grid-template-columns: 1fr; }
-  .fg-feat.rev .fg-ftext { order: 0; }
-  .fg-fno { margin-bottom: var(--space-sm); -webkit-text-stroke-width: 1px; }
-  .fg-feat p { margin-top: var(--space-sm); line-height: 1.7; }
-  .fg-card { padding: var(--space-md); }
-  .fg-cmp-t { font-size: var(--text-body); flex-direction: column; gap: 0; }
-  .fg-cmp-mine { flex-direction: column; align-items: flex-start; gap: 2px; }
-  .fg-count { text-align: left; }
-  .fg-count b { font-size: calc(var(--text-display) * 3); }
-  .fg-dists { grid-template-columns: 1fr; }
-  .fg-var { grid-template-columns: 1fr; gap: var(--space-sm); padding: var(--space-md); }
-  .fg-flow { grid-template-columns: 1fr; }
-  .fg-arrow { text-align: center; transform: rotate(90deg); }
+  .fg-needs { grid-template-columns: 1fr; gap: var(--space-md); margin-top: var(--space-xl); }
+  .fg-needs li { padding-top: var(--space-md); line-height: 1.75; }
+  .fg-flow { margin-top: var(--space-xl); }
+  .fg-step { grid-template-columns: 1fr; gap: var(--space-sm); padding: var(--space-lg) 0; }
+  .fg-step p { line-height: 1.75; }
+  .fg-sp { grid-column: 1; margin-top: var(--space-md); }
+  .fg-sp blockquote, .fg-sp figcaption { padding-left: var(--space-md); }
   .fg-add { grid-template-columns: 1fr; margin-top: var(--space-xl); gap: var(--space-md); }
   .fg-addc p { margin-top: var(--space-sm); line-height: 1.75; }
   .fg-what p { margin-top: var(--space-md); line-height: 1.8; }
@@ -372,7 +333,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
         <div class="fg-in">
             <h1 class="fg-grad fg-r">FishGate</h1>
             <p class="fg-copy fg-grad fg-r"><span class="fg-ph">語るに備える、</span><span class="fg-ph">その側に。</span></p>
-            <p class="fg-core fg-r"><span class="fg-ph">原語と訳を見比べ、</span><span class="fg-ph">語義の分布を確かめ、</span><span class="fg-ph">必要なものを集めて原稿へ。</span><span class="fg-ph">みことばを語る者のための</span><span class="fg-ph">ワークスペースです。</span></p>
+            <p class="fg-core fg-r"><span class="fg-ph">普段使っている翻訳のそばで</span><span class="fg-ph">原文と語の意味を確かめ、</span><span class="fg-ph">気づきを記録して、</span><span class="fg-ph">原稿へ運ぶための道具です。</span><span class="fg-ph">みことばを語る者のための</span><span class="fg-ph">ワークスペースです。</span></p>
             <div class="fg-act fg-r">
                 <a class="fg-btn" href="/prep/start">あなただけのワークスペースをつくろう</a>
                 <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">すぐに試せます。</span></p>
@@ -382,19 +343,21 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 
             <!-- ワークスペースの画面は「実物に近い再現」で見せる（スクリーンショットではない）。理由：画面の文字（本文・訳・語義）が
                  本文データ・訳文データ・語義データそのままで、どの幅でもにじまず読めること、画像の取り直しが要らないこと。
-                 構成と文言は実画面 /prep/jhn/1-1-3（PC 幅）のまま：箇所バー、本文の面（本文・文の構造・語の役割・本文の違い、訳文（全訳））、
-                 右の面（語義・分布）。訳は口語訳（public/translations/JA1955）と WEB（public/translations/WEB）、
-                 語義の行は実画面がヨハネ 1:1 で出す先頭8語の表示のまま。実在しない機能は置かない。 -->
+                 #731：構成と文言は現在の実画面 /prep/jhn/1-1-3（2026-12-21 に確認。#723〜#729 の後）のまま。
+                 PC 幅：上部バー（FishGate・ホーム、箇所、記録・検索・書き出す）、本文の面（ギリシャ語を読む／1節ずつ比較して読む／比べるもの（3）／語の役割で読む）、
+                 右の面（記録・語義・分布・相互参照）。スマホ幅：箇所ピル、1節（1/3）、下部ピル（箇所・ページ送り・比べるもの・本文｜1節ずつ）とナビ。
+                 訳は口語訳（public/translations/JA1955）と WEB（public/translations/WEB）、語義の行は実画面がヨハネ 1:1 で出す先頭8語の表示のまま。実在しない機能は置かない。 -->
         </div>
         <div class="fg-band"><div class="fg-in fg-wide">
             <div class="fg-stagewrap">
                 <div class="fg-float">
                 <div class="fg-stage" role="img" aria-label="FishGate のワークスペースの画面。ヨハネの福音書 1章1〜3節のギリシャ語本文と口語訳・WEB を節ごとに並べ、右に1節の語義を出している。">
                     <div class="fg-win" aria-hidden="true">
-                        <div class="fg-wbar"><i>‹</i><i class="sel">ヨハネの福音書</i><i class="sel hide-sp">1章</i><i class="sel hide-sp">1</i><span class="lbl hide-sp">–</span><i class="sel hide-sp">3</i><span class="lbl hide-sp">節</span><i class="hide-sp">›</i><span class="sp"></span><i class="hide-sp">記録</i></div>
+                        <div class="fg-pc-only">
+                        <div class="fg-wbar"><span class="brand">FishGate</span><span class="home">ホーム</span><span class="sp"></span><i>‹</i><i class="sel">ヨハネの福音書</i><i class="sel">1章</i><i class="sel">1</i><span class="lbl">–</span><i class="sel">3</i><span class="lbl">節</span><i>›</i><span class="sp"></span><i class="pill">記録</i><i class="pill">検索</i><i class="pill dark">書き出す</i><i class="av"></i></div>
                         <div class="fg-wmain">
                             <div class="fg-wpane">
-                                <div class="fg-wtabs"><span class="on">本文</span><span>文の構造</span><span class="hide-sp">語の役割</span><span class="hide-sp">本文の違い</span><span class="dim hide-sp">訳文（全訳）</span></div>
+                                <div class="fg-wtabs"><span>ギリシャ語を読む</span><span class="on">1節ずつ比較して読む</span><span>比べるもの（3） ▾</span><span class="btn">語の役割で読む</span></div>
                                 <div class="fg-wv cur" lang="grc"><div class="g"><b>1</b><span><small>SBLGNT</small>Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος.</span></div>
                                     <div class="t" lang="ja"><small>口語訳</small>初めに言があった。言は神と共にあった。言は神であった。</div>
                                     <div class="t" lang="en"><small>WEB</small>In the beginning was the Word, and the Word was with God, and the Word was God.</div></div>
@@ -404,142 +367,94 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                                 <div class="fg-wv" lang="grc"><div class="g"><b>3</b><span><small>SBLGNT</small>πάντα δι’ αὐτοῦ ἐγένετο, καὶ χωρὶς αὐτοῦ ἐγένετο οὐδὲ ἕν. ὃ γέγονεν</span></div>
                                     <div class="t" lang="ja"><small>口語訳</small>すべてのものは、これによってできた。できたもののうち、一つとしてこれによらないものはなかった。</div>
                                     <div class="t" lang="en"><small>WEB</small>All things were made through him. Without him, nothing was made that has been made.</div></div>
+                                <div class="fg-wnote">本文の違いはありません</div>
+                                <div class="fg-wnote">この範囲には並行箇所がありません</div>
                             </div>
                             <div class="fg-wpane">
-                                <div class="fg-wtabs"><span class="on">語義</span><span>分布</span></div>
-                                <div class="fg-whead"><b>1節</b><span>17語（語義の割り当て 13）</span></div>
+                                <div class="fg-wtabs"><span>記録</span><span class="on">語義</span><span>分布</span><span>相互参照</span><span class="sp"></span><span class="btn">× 本文だけにする</span></div>
+                                <div class="fg-whead"><b>1節</b><span>17語（語義の割り当て 13）</span><span class="seg"><i>全トークン</i><i>割り当て済みだけ</i></span></div>
                                 <div class="fg-wlist">
                                     <div><span class="gk" lang="grc">Ἐν</span>時</div>
                                     <div><span class="gk" lang="grc">ἀρχῇ</span>初め・最初</div>
                                     <div><span class="gk" lang="grc">ἦν</span>存在・所在</div>
-                                    <div class="art"><span class="gk" lang="grc">ὁ</span>the</div>
+                                    <div class="art"><span class="gk" lang="grc">ὁ</span>［冠詞］</div>
                                     <div><span class="gk" lang="grc">λόγος</span>言（ロゴス・神の言）</div>
                                     <div><span class="gk" lang="grc">καὶ</span>〜も・〜もまた</div>
-                                    <div class="art"><span class="gk" lang="grc">ὁ</span>the</div>
+                                    <div class="art"><span class="gk" lang="grc">ὁ</span>［冠詞］</div>
                                     <div><span class="gk" lang="grc">λόγος</span>言（ロゴス・神の言）</div>
                                 </div>
                             </div>
                         </div>
+                        </div>
+                        <div class="fg-sp-only">
+                            <div class="fg-sptop"><small>箇所</small><span class="pl">ヨハネ 1:1–3 <span>＋</span></span><span class="av"></span></div>
+                            <div class="fg-wv fg-wv-sp" lang="grc"><div class="vn"><b>1</b><span>1:1</span></div>
+                                <div class="g"><span><small>SBLGNT</small>Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος.</span></div>
+                                <div class="t" lang="ja"><small>口語訳</small>初めに言があった。言は神と共にあった。言は神であった。</div>
+                                <div class="t" lang="en"><small>WEB</small>In the beginning was the Word, and the Word was with God, and the Word was God.</div></div>
+                            <div class="fg-spbot">
+                                <div><span>ヨハネ 1:… ▾</span><i class="sep"></i><span class="grow">‹ 1/3 ›</span><i class="sep"></i><span>≋ 3</span><span>本文</span><span class="on">1節ずつ</span></div>
+                                <div><span>…</span><i class="sep"></i><span class="grow">ホーム</span><span class="grow on">読む</span><span class="grow">記録</span><span class="grow">検索</span></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <span class="fg-tag t1" aria-hidden="true">節ごとに、原語と訳を並べる</span>
-                <span class="fg-tag t2" aria-hidden="true">語義と分布を、その場で</span>
                 </div>
             </div>
             <p class="fg-cap fg-r">ワークスペース ― ヨハネの福音書 1:1–3</p>
         </div></div>
     </section>
 
-    <!-- できること（#655 で5つから4つへ組み直し）。見本の文字列はすべて実データのまま：
-         (1) ギリシャ語 = public/bible_data/nt/JHN/1.json の 1:1、口語訳 = public/translations/JA1955/JHN/1.json、WEB = public/translations/WEB/JHN/1.json。
-             自分の訳文の行は中身を置かない（こちらで訳文を作って見せることになるため）。取り込みは「手元の訳文を貼る」事実の範囲で書く。
-         (2) λόγος の 330 = bible_data の新約全体で strong G3056 の語数。著者別の値は実画面 /prep/jhn/1-1-3 の「分布 › 著者」が
-             1節の λόγος（語義 7）に出す値（assets/data/igsd/sense-by-author.json）。共起・構文・意味領域の一行も同じ画面の値
-             （cooccurrence.json・syntax-patterns.json・sense-domains.json。2026-12-11 に実画面で確認）。
-         (3) 本文の違い = assets/data/na28-judgments.json の JHN 1:34（入れ替え）。SBLGNT の読みと、もう一方の読みを並べる。
-             υἱὸς のラベルは「NA28」（#658：assets/data/na28-judgments.json の本人判定 na28=υἱὸς による。SBLGNT 装置データ apparatus.json には NA28 が挙がらない）。口語訳・WEB は 1:34 の本文そのまま。
-         (4) 語カードの例は実画面の語義のまま。メモ・訳文は中身を置かない。書き出しの形式名は /account の書き出しボタンの文言のまま。 -->
+    <!-- #731：こんな備えに（凍結文3項目）。機能ではなく、備えの中で困ることを先に置く -->
+    <section class="fg-sec" aria-labelledby="fg8">
+        <div class="fg-in">
+            <div class="fg-glow fg-r"><h2 id="fg8" class="fg-grad">こんな備えに</h2></div>
+            <ul class="fg-needs">
+                <li class="fg-r">手元に置ける本や資料には限りがある。それでも、本文は確かめたい。</li>
+                <li class="fg-r">語の意味を、辞書の訳語だけでなく、その箇所での判定と根拠まで確かめたい。</li>
+                <li class="fg-r">気づきがあちこちに散らばって、原稿を書くときに見つからない。</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- #731：備えの流れ（3段階。凍結文）。旧「できること」4項目を組み替え、写本の違いは「本文を確かめる」に入れた。
+         機能名は見出しにせず、各段の下に小さく添える（.fg-uses）。スポルジョンの引用は2つだけ（第五講・第二十七講、新規訳、本人選択）。
+         第十三講「少ない中から多くを得なさい」と第六講（小さな本の箇所）は使わない。 -->
     <section class="fg-sec" aria-labelledby="fg1">
         <div class="fg-in">
-            <div class="fg-glow fg-r"><h2 id="fg1" class="fg-grad">できること</h2></div>
-
-            <div class="fg-feat">
-                <div class="fg-ftext fg-r">
-                    <span class="fg-fno" aria-hidden="true">01</span>
-                    <h3><span class="fg-ph">いつもの聖書の本文を、</span><span class="fg-ph">取り込んで並べる</span></h3>
-                    <p>訳文には権利があるため、FishGate からは提供できません。だから、お手元の聖書の本文を貼り付けて取り込める形にしました。節ごとに分けて、ギリシャ語の本文の下に1節ずつ並べて見比べられます。</p>
-                    <p>SBLGNT・口語訳・WEB と、取り込んだ本文。読み比べたいものを選んで並べます。</p>
-                    <p class="fg-fine">取り込んだ本文は、あなたの端末の中だけに保存します。私たちのサーバーには送られません。ブラウザのデータを消すと、取り込んだ本文も消えます。</p>
-                </div>
-                <div class="fg-card fg-r">
-                    <span class="fg-ref">ヨハネの福音書 1:1</span>
-                    <div class="fg-cmp">
-                        <div class="fg-cmp-g" lang="grc"><span class="fg-lab">SBLGNT</span>Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος.</div>
-                        <div class="fg-cmp-t"><span class="fg-lab">口語訳</span><span>初めに言があった。言は神と共にあった。言は神であった。</span></div>
-                        <div class="fg-cmp-t" lang="en"><span class="fg-lab">WEB</span><span>In the beginning was the Word, and the Word was with God, and the Word was God.</span></div>
-                        <div class="fg-cmp-mine"><span class="fg-lab">あなたの本文</span><span>手元の本文を貼ると、ここに節ごとに並びます</span></div>
+            <div class="fg-glow fg-r"><h2 id="fg1" class="fg-grad">備えの流れ</h2></div>
+            <ol class="fg-flow">
+                <li class="fg-step fg-r">
+                    <h3>箇所を開く</h3>
+                    <div>
+                        <p>いつもの聖書の本文を取り込んで、原文と並べます。取り込んだ本文は端末の中だけに保存され、サーバーへ送られることはありません。</p>
+                        <p class="fg-uses">本文の取り込み・節ごとの並行表示</p>
                     </div>
-                </div>
-            </div>
-
-            <div class="fg-feat rev">
-                <div class="fg-ftext fg-r">
-                    <span class="fg-fno" aria-hidden="true">02</span>
-                    <h3><span class="fg-ph">語を、</span><span class="fg-ph">辞書だけでなく</span><span class="fg-ph">分布で見る</span></h3>
-                    <p>気になる語が、新約聖書のほかの箇所でどう使われているか。330 回の用例が、どの著者に多いか。一緒に現れる語、構文の形、意味領域まで、その場で確かめられます。</p>
-                    <ul class="fg-chips" aria-label="分布の種類"><li>語義</li><li>著者</li><li>共起</li><li>構文</li><li>意味領域</li></ul>
-                </div>
-                <div class="fg-card fg-r">
-                    <div class="fg-big">
-                        <span class="fg-lemma fg-grad" lang="grc">λόγος</span>
-                        <span class="fg-count">新約聖書に <b class="fg-grad" data-count="330">330</b> 回</span>
+                </li>
+                <li class="fg-step fg-r">
+                    <h3>本文を確かめる</h3>
+                    <div>
+                        <p>語ごとに、その箇所での意味の判定と根拠を見られます。用例の分布や、写本ごとの読みの違いも、同じ画面で確かめられます。</p>
+                        <p class="fg-uses">語義の判定と根拠・分布・写本の違い</p>
                     </div>
-                    <p class="fg-sense"><span>著者別の用例数（新約全体 330 回）</span></p>
-                    <dl class="fg-bars">
-                        <dt>マタイ</dt><dd class="bar"><i style="width:34%"></i></dd><dd class="v">33</dd>
-                        <dt>マルコ</dt><dd class="bar"><i style="width:24%"></i></dd><dd class="v">24</dd>
-                        <dt>ルカ</dt><dd class="bar"><i style="width:100%"></i></dd><dd class="v">98</dd>
-                        <dt>ヨハネ</dt><dd class="bar"><i style="width:66%"></i></dd><dd class="v">65</dd>
-                        <dt>パウロ</dt><dd class="bar"><i style="width:85%"></i></dd><dd class="v">83</dd>
-                        <dt>著者不詳</dt><dd class="bar"><i style="width:12%"></i></dd><dd class="v">12</dd>
-                        <dt>ヤコブ</dt><dd class="bar"><i style="width:5%"></i></dd><dd class="v">5</dd>
-                        <dt>ペテロ</dt><dd class="bar"><i style="width:10%"></i></dd><dd class="v">10</dd>
-                        <dt>ユダ</dt><dd class="bar"><i style="width:0%"></i></dd><dd class="v">0</dd>
-                    </dl>
-                    <p class="fg-sense-s"><span class="gk" lang="grc">λόγος</span> 語義 7「言（ロゴス・神の言）」は 6 回で、すべてヨハネ（ヨハネ 1:1 の例）。</p>
-                    <div class="fg-dists">
-                        <div><b>共起</b><span class="gk" lang="grc">θεός</span> 76・<span class="gk" lang="grc">πᾶς</span> 62・<span class="gk" lang="grc">ἀκούω</span> 56</div>
-                        <div><b>構文（格）</b>対格 153・主格 78・与格 61・属格 38</div>
-                        <div><b>意味領域</b>伝達 › 話す（LN 33.100）</div>
+                    <figure class="fg-sp">
+                        <blockquote><p>説教は原則として本文から湧き出るべきであり、それが明らかであればあるほどよいのです。</p></blockquote>
+                        <figcaption>― スポルジョン『私の学生たちへの講義』第五講（新規訳）</figcaption>
+                    </figure>
+                </li>
+                <li class="fg-step fg-r">
+                    <h3>記録して、原稿へ運ぶ</h3>
+                    <div>
+                        <p>気づいたこと、メモ、自分の訳文を箇所ごとに記録します。テキストやWordで書き出して、原稿へ運べます。</p>
+                        <p class="fg-uses">記録・メモ・書き出し</p>
                     </div>
-                </div>
-            </div>
-
-            <div class="fg-feat">
-                <div class="fg-ftext fg-r">
-                    <span class="fg-fno" aria-hidden="true">03</span>
-                    <h3><span class="fg-ph">写本ごとの</span><span class="fg-ph">違いを見る</span></h3>
-                    <p>底本は SBLGNT。NA28 と読みが分かれる箇所も、その場で確かめられます。どの語が入れ替わり、加わり、欠けているのかを、ギリシャ語のまま見られます。</p>
-                </div>
-                <div class="fg-card fg-r">
-                    <span class="fg-ref">ヨハネの福音書 1:34</span>
-                    <div class="fg-var-g" lang="grc">κἀγὼ ἑώρακα, καὶ μεμαρτύρηκα ὅτι οὗτός ἐστιν ὁ <mark>ἐκλεκτὸς</mark> τοῦ θεοῦ.</div>
-                    <div class="fg-var">
-                        <div><span class="w" lang="grc">ἐκλεκτὸς</span><span class="fg-lab">SBLGNT</span></div>
-                        <span class="x">別の読み</span>
-                        <div><span class="w" lang="grc">υἱὸς</span><span class="fg-lab">NA28</span></div>
-                    </div>
-                    <div class="fg-cmp">
-                        <div class="fg-cmp-t"><span class="fg-lab">口語訳</span><span>わたしはそれを見たので、このかたこそ神の子であると、あかしをしたのである」。</span></div>
-                        <div class="fg-cmp-t" lang="en"><span class="fg-lab">WEB</span><span>I have seen and have testified that this is the Son of God.”</span></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="fg-feat rev">
-                <div class="fg-ftext fg-r">
-                    <span class="fg-fno" aria-hidden="true">04</span>
-                    <h3><span class="fg-ph">記録して、</span><span class="fg-ph">原稿へ運ぶ</span></h3>
-                    <p>気になった語を「＋ 記録する」で箇所ごとに残し、メモや自分の訳文も同じ箇所に書いておけます。同じ箇所を開けば、記録が戻ってきます。</p>
-                    <p>記録した語・メモ・訳文は、テキストや Word で書き出して、ご自分の原稿へそのまま運べます。</p>
-                </div>
-                <div class="fg-card fg-r">
-                    <span class="fg-ref">記録 ― ヨハネの福音書 1:1–3</span>
-                    <div class="fg-flow">
-                        <div class="fg-coll">
-                            <div><span class="fg-lab">語カード</span><span class="gk" lang="grc">λόγος</span><span>語義 7　言（ロゴス・神の言）</span></div>
-                            <div class="slot"><span class="fg-lab">メモ</span><span>ご自分のメモ</span></div>
-                            <div class="slot"><span class="fg-lab">訳文</span><span>ご自分の訳文</span></div>
-                        </div>
-                        <span class="fg-arrow" aria-hidden="true">→</span>
-                        <div class="fg-out">
-                            <span>テキストで書き出す</span>
-                            <span>Word で書き出す</span>
-                            <small>原稿へ</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                    <figure class="fg-sp">
+                        <p class="fg-intro">スポルジョンは、昔のピューリタンたちの抜粋帳について、こう書いています。</p>
+                        <blockquote><p>材料を集め、異なる見出しのもとに整理することに注意深くなければ……必要な点にすぐに戻り、記憶を新たにし、引用を確かめることができたのです。</p></blockquote>
+                        <figcaption>― スポルジョン『私の学生たちへの講義』第二十七講（新規訳）</figcaption>
+                    </figure>
+                </li>
+            </ol>
         </div>
     </section>
 
