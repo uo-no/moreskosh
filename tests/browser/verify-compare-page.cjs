@@ -463,7 +463,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const nav = await page.evaluate(() => ({ l: [...document.querySelectorAll('#cmp-mnav .pnav-l')].map((b) => b.textContent.trim()), ico: document.querySelectorAll('#cmp-mnav .pnav-i svg.pnav-ico').length, home: (document.querySelector('#cmp-mnav a[data-pnav="home"]') || {}).getAttribute?.('href'), cur: [...document.querySelectorAll('#cmp-mnav [aria-current="page"]')].map((b) => b.dataset.pnav) }));
     const spBody = await page.evaluate(() => /教父|データ準備中/.test(document.body.textContent) || !!document.querySelector('[data-unit="fathers"], .cmp-fathers'));
     const noSplit = await page.evaluate(() => ({ split: document.querySelectorAll('[data-act="split"], .cmp-split').length, dash: document.querySelectorAll('#cmp-bar .cmp-dash-link').length, brand: (document.querySelector('#cmp-bar .cmp-brand') || { getAttribute: () => '' }).getAttribute('href'), note: !!document.querySelector('#cmp-coll-note') }));
-    check('5 （#646→#719）下部ナビは4項目（ホーム・読む・記録・検索）、アイコンと文字の両方、ホームはダッシュボードへ、現在地は読む。教父なし', nav.l.join() === 'ホーム,読む,記録,検索' && nav.ico === 4 && nav.home === '/prep/dashboard' && nav.cur.join() === 'text' && !spBody, JSON.stringify(nav));
+    check('5 （#646→#719）下部ナビは3項目（#738：ホーム・読む・記録する）、アイコンと文字の両方、ホームはダッシュボードへ、現在地は読む。教父なし', nav.l.join() === 'ホーム,読む,記録する' && nav.ico === 3 && nav.home === '/prep/dashboard' && nav.cur.join() === 'text' && !spBody, JSON.stringify(nav));
     check('5 （#646）分割ボタンが無く、集めたものの知らせの行も無い。ホームは下部ナビだけ（#719 で上部左の FishGate は外した。メニューの導線も無い）', noSplit.split === 0 && noSplit.dash === 0 && !noSplit.brand && !noSplit.note, JSON.stringify(noSplit));
     const trs = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr', (xs) => xs.map((x) => x.dataset.code));
     const mh = await page.evaluate(() => ({ g: !!document.querySelector('.cmp-pane .cmp-genre'), u: !!document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu-b') && !document.querySelector('.cmp-pane[data-unit="text"] .cmp-unit'), mtr: !!document.querySelector('.cmp-mtr') }));
@@ -1757,7 +1757,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       await r.ctx.close();
       const sp = await open(SP, '/prep/rom/1-1-3', { storage: { compare_config_v1: JSON.stringify(legacy), compare_texts_v2: V2 } });
       const b = await sp.page.evaluate(() => ({ u: window.__compare.visibleUnits(), rows: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse').length, nav: [...document.querySelectorAll('#cmp-mnav .pnav-l')].map((b) => b.textContent.trim()) }));
-      check('#603 旧設定（モバイル：上段 tr:WEB・下段 greek）でも開き、本文の1面になる（#646：分割なし。下部ナビは #719 の4項目）', JSON.stringify(b.u) === '["text"]' && b.rows === 3 && b.nav.join() === 'ホーム,読む,記録,検索' && !sp.page.errors.length, JSON.stringify(b) + sp.page.errors.join('|'));
+      check('#603 旧設定（モバイル：上段 tr:WEB・下段 greek）でも開き、本文の1面になる（#646：分割なし。下部ナビは #738 の3項目）', JSON.stringify(b.u) === '["text"]' && b.rows === 3 && b.nav.join() === 'ホーム,読む,記録する' && !sp.page.errors.length, JSON.stringify(b) + sp.page.errors.join('|'));
       await sp.ctx.close();
       /* mine だけの旧構成で、比較セットが空なら取り込み済みの訳名 */
       const V3 = JSON.stringify({ 'LUK.2': { entries: [{ label: '乙', verses: { 1: '乙一（試しの訳）' } }], set: [] } });

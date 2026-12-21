@@ -172,7 +172,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.goto(base + '/prep/jhn/1-1-5');
     await wsReady(page);
     const nav = await navItems(page);
-    check('K1 下部ナビは4項目（ホーム／読む／記録／検索）', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索', nav.map((x) => x.l).join());
+    check('K1 下部ナビは3項目（#738：ホーム／読む／記録する）', nav.map((x) => x.l).join() === 'ホーム,読む,記録する', nav.map((x) => x.l).join());
     const cur = nav.find((x) => x.cur);
     check('K1 現在地は「読む」：aria-current・塗りのアイコン（ほかは線画）', cur && cur.id === 'text' && cur.fill && nav.filter((x) => x.fill).length === 1, JSON.stringify(nav));
     const shape = await navShape(page);
@@ -501,7 +501,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await wsReady(page);
     await page.waitForFunction(() => document.querySelector('.red-w'), null, { timeout: 20000 }).catch(() => {});
     const nav = await navItems(page);
-    check('K9 旧約でも下部ナビは4項目、押せないものは無い（#720：記録も押せる）', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索' && nav.every((x) => !x.off), JSON.stringify(nav));
+    check('K9 旧約でも下部ナビは3項目、押せないものは無い（#720：記録も押せる）', nav.map((x) => x.l).join() === 'ホーム,読む,記録する' && nav.every((x) => !x.off), JSON.stringify(nav));
     const bi = await barInfo(page);
     check('K9 旧約でも上部バーは無く（#723）、箇所名はナビの上のピル（申命 6:4–9）', bi.h === 0 && bi.ctrls === 0 && bi.place === '申命 6:4–9', JSON.stringify(bi));
     const head = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h'); return { mat: (h.querySelector('.cmp-mat-b') || {}).textContent || '', seg: [...h.querySelectorAll('.cmp-seg .cmp-rtab')].map((b) => b.textContent).join('|') }; });
@@ -563,7 +563,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.waitForTimeout(800);
     const nav = await navItems(page, '#dsh-nav');
     const shape = await navShape(page, '#dsh-nav');
-    check('K13 ダッシュボードも4項目（ホーム＝現在地）、浮くピル', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索' && (nav.find((x) => x.cur) || {}).id === 'home' && shape.pos === 'fixed' && shape.bottom >= 8 && shape.left >= 8 && !shape.overflow, JSON.stringify({ nav, shape }));
+    check('K13 ホームも3項目（ホーム＝現在地）、浮くピル', nav.map((x) => x.l).join() === 'ホーム,読む,記録する' && (nav.find((x) => x.cur) || {}).id === 'home' && shape.pos === 'fixed' && shape.bottom >= 8 && shape.left >= 8 && !shape.overflow, JSON.stringify({ nav, shape }));
     const find = await page.evaluate(() => { const f = document.getElementById('dsh-find'); const n = document.getElementById('dsh-nav').getBoundingClientRect(); if (!f || f.hidden) return null; const r = f.getBoundingClientRect(); return { findBottom: Math.round(r.bottom), navTop: Math.round(n.top) }; });
     check('K13 ダッシュボードの箇所の入力欄はナビに重ならない', !find || find.findBottom <= find.navTop, JSON.stringify(find));
     const dav = await page.evaluate(() => {

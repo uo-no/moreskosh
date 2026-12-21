@@ -15,12 +15,13 @@
  *   W5. 別の語を押すとその語のカードに替わる。節番号を押すとカードは閉じて節の選択に移る
  *   W6. 「×」で閉じると語の選択も外れる（節の選択は残る）
  *   W7. 下部ナビで面を移る（記録）とカードは閉じる。訳文の箱を押してもカードは出ない
- *   W8. 下部ナビは5項目（ホーム／本文／語／記録／検索）。上部バーに虫眼鏡が無い
- *   W9. 下部ナビ「検索」（語を選んでいない）→「Greeknを開いています…」が出て、/ja/search?fg=… へ。戻る帯が出て、元の箇所へ戻れる
+ *   W8. 下部ナビは3項目（#738：ホーム／読む／記録する）。上部バーに虫眼鏡が無い。読むの中に［本文｜調べる］
+ *   K.  #738：［本文｜調べる］を切り替えても、箇所・選択中の節と語・材料・スクロールの位置が保たれる。記録する面では切り替えを出さない
+ *   W9. 「調べる」側の検索ボタン（語を選んでいない）→「Greeknを開いています…」が出て、/ja/search?fg=… へ。戻る帯が出て、元の箇所へ戻れる
  *   W10. カードの「Greeknで検索」（語を選んでいる）→ /ja/search/λόγος?fg=…&fgw=1.5。検索結果で「ワークスペースで開く」が実線の主操作、
  *        「読書モードで開く」は控えめ、凡例1行（記録先・七十人訳）が読める。下部帯「FishGateから検索中」が切れない。戻ると λόγος が選ばれている
  *   W11. 初回の案内・記録の空状態の文が実挙動に合う文になっている
- *   W12. PC 幅（1366）：語を押すと右の面の語義が開き、カードは出ない。上部バーの検索は残る（PC の検索の入口）
+ *   W12. PC 幅（1366）：語を押すと右の面の語義が開き、カードは出ない。PC の検索の入口は「調べる」側（#738）
  *   W13. Greekn へ直接来た（fg なし）ときは、ヒットの見た目（「本文で読む」・凡例なし）を変えない
  *   あわせて：ページのエラー・CSP の拒否なし
  *
@@ -152,9 +153,11 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
 
     const nav = await navItems(page);
     const barSearch = await page.$$eval('#cmp-bar [data-act="search"]', (b) => b.length);
-    check('W8 下部ナビは4項目（#719：ホーム・読む・記録・検索。#713 の5項目から「語」を外した）。上部バーに虫眼鏡が無い', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索' && barSearch === 0, JSON.stringify({ nav: nav.map((x) => x.l), barSearch }));
+    check('W8 下部ナビは3項目（#738：ホーム・読む・記録する）。上部バーに虫眼鏡が無い', nav.map((x) => x.l).join() === 'ホーム,読む,記録する' && barSearch === 0, JSON.stringify({ nav: nav.map((x) => x.l), barSearch }));
+    const seg = await page.$$eval('#cmp-look:not([hidden]) .cmp-look-b', (bs) => bs.map((b) => `${b.textContent}${b.getAttribute('aria-pressed') === 'true' ? '*' : ''}`).join());
+    check('W8 読むの中の切り替えは［本文｜調べる］で、本文が選ばれている', seg === '本文*,調べる', seg);
     const navOver = await page.evaluate(() => [...document.querySelectorAll('#cmp-mnav .pnav-l')].some((e) => e.scrollWidth > e.clientWidth + 1) || document.documentElement.scrollWidth > document.documentElement.clientWidth);
-    check('W8 4項目の文字が切れず、横にあふれない', !navOver);
+    check('W8 3項目の文字が切れず、横にあふれない', !navOver);
     await shot(page, 'm-0-nav5');
 
     /* W1 */
@@ -285,7 +288,59 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await ctx.close();
   }
 
-  /* ───── スマホ：検索（下部ナビ・カード）と Greekn 側 ───── */
+  /* ───── #738：読むの中の［本文｜調べる］ ───── */
+  for (const [w, vp, touch] of [['390', MOB, true], ['375', { width: 375, height: 667 }, true], ['PC', { width: 1366, height: 800 }, false]]) {
+    const db = { rows: [] };
+    const { ctx, page } = await newPage(browser, db, vp, { touch });
+    await page.goto(base + '/prep/jhn/1-1-5');
+    await wsReady(page);
+    await tapWord(page, LOGOS);
+    if (touch) await wcReady(page);
+    const st = () => page.evaluate(() => {
+      const s = window.__compare.state;
+      const body = [...document.querySelectorAll('.cmp-pane .cmp-body')].find((b) => b.scrollHeight > b.clientHeight + 40) || document.querySelector('.cmp-pane .cmp-body');
+      const panel = document.getElementById('cmp-lookup'), wc = document.getElementById('cmp-wcard'), pill = document.querySelector('.cmp-pill-h');
+      const vis = (e) => !!e && !e.hidden && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0;
+      return { url: location.pathname, sel: s.selVid, verse: s.selVerse, mats: window.__compare.orderedMats().join(), units: window.__compare.visibleUnits().join(), top: body ? body.scrollTop : -1,
+        panel: vis(panel), text: vis(panel) ? panel.textContent : '', main: vis(document.getElementById('cmp-main')), wc: vis(wc), pill: vis(pill),
+        over: document.documentElement.scrollWidth - innerWidth };
+    });
+    await page.evaluate(() => { const b = [...document.querySelectorAll('.cmp-pane .cmp-body')].find((x) => x.scrollHeight > x.clientHeight + 40); if (b) b.scrollTop = 30; });
+    await page.waitForTimeout(150);
+    const a = await st();
+    await shot(page, `k-${w}-read`);
+    await page.locator('.cmp-look-b[data-look="lookup"]:visible').click();
+    await page.waitForTimeout(150);
+    const b = await st();
+    await shot(page, `k-${w}-lookup`);
+    check(`K ${w}：「調べる」で本文の位置に調べる面が出る（箇所と選択中の語を示し、検索への入口がある）。語のカードと箇所のピルは引っ込む。横にあふれない`,
+      b.panel && !b.main && !b.wc && !b.pill && /ヨハネの福音書 1:1–5/.test(b.text) && /λόγος（1節）/.test(b.text) && /この語を Greekn で検索/.test(b.text) && b.over <= 0, JSON.stringify(b));
+    if (touch) {
+      await page.click('#cmp-mnav [data-pnav="collected"]'); await page.waitForTimeout(300);
+      const c = await page.evaluate(() => ({ row: !document.getElementById('cmp-look').hidden, panel: !document.getElementById('cmp-lookup').hidden, units: window.__compare.visibleUnits().join() }));
+      check(`K ${w}：記録する面では切り替えも調べる面も出さない`, !c.row && !c.panel && c.units === 'collected', JSON.stringify(c));
+      await page.click('#cmp-mnav [data-pnav="text"]'); await page.waitForTimeout(500);
+      const d = await st();
+      check(`K ${w}：読むへ戻ると「調べる」の状態のまま`, d.panel && d.url === a.url, JSON.stringify(d));
+    }
+    await page.locator('.cmp-look-b[data-look="read"]:visible').click();
+    await page.waitForTimeout(200);
+    const e = await st();
+    check(`K ${w}：「本文」へ戻ると、箇所・材料・面が同じ`, !e.panel && e.main && e.url === a.url && e.mats === a.mats && e.units === a.units, JSON.stringify({ a, e }));
+    if (!touch) check(`K ${w}：選択中の節と語・スクロールの位置が同じ（PC）`, e.sel === a.sel && e.verse === a.verse && e.top === a.top, JSON.stringify({ a, e }));
+    else {
+      await page.locator('.cmp-look-b[data-look="lookup"]:visible').click(); await page.locator('.cmp-look-b[data-look="read"]:visible').click(); await page.waitForTimeout(200);
+      await tapWord(page, LOGOS); await wcReady(page);
+      const f0 = await st();
+      await page.locator('.cmp-look-b[data-look="lookup"]:visible').click(); await page.locator('.cmp-look-b[data-look="read"]:visible').click(); await page.waitForTimeout(200);
+      const f1 = await st();
+      check(`K ${w}：往復しても選択中の節と語・語のカード・スクロールの位置が同じ`, f0.sel === LOGOS && f1.sel === f0.sel && f1.verse === f0.verse && f1.wc && f1.top === f0.top, JSON.stringify({ f0, f1 }));
+    }
+    check(`K ${w}：ページのエラーなし`, page.errors.length === 0, JSON.stringify(page.errors));
+    await ctx.close();
+  }
+
+  /* ───── スマホ：検索（調べる側・カード）と Greekn 側 ───── */
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, MOB, { touch: true, noSw: true });
@@ -294,22 +349,19 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await page.waitForFunction(() => document.querySelector('#cmp-mnav .pnav-i'), null, { timeout: 10000 }).catch(() => {});
 
     /* W9：語を選んでいない。押した直後（同じクリックの処理の直後）の表示を sessionStorage に控えて、移った先で読む */
-    await page.evaluate(() => document.getElementById('cmp-mnav').addEventListener('click', () => {
+    await page.click('#cmp-look [data-look="lookup"]');
+    await page.evaluate(() => document.getElementById('cmp-lookup').addEventListener('click', () => {
       const l = document.getElementById('pnav-busy');
-      sessionStorage.setItem('__busy', JSON.stringify({ line: l ? l.textContent : '', vis: !!l && !l.hidden, btn: (document.querySelector('#cmp-mnav [data-pnav="search"] .pnav-l') || {}).textContent }));
+      sessionStorage.setItem('__busy', JSON.stringify({ line: l ? l.textContent : '', vis: !!l && !l.hidden, btn: (document.querySelector('#cmp-lookup [data-act="search"]') || {}).textContent }));
     }));
     const isSearch = (u) => /^\/(ja\/)?search(\/|$)/.test(new URL(u).pathname);
     await page.route(isSearch, async (route) => { await new Promise((r) => setTimeout(r, 1200)); try { await route.continue(); } catch (_) { /* noop */ } });
     const navP = page.waitForNavigation({ timeout: 120000 });
-    if (SHOTS) {   /* 見た目の記録用：遷移せずに同じ表示を出して撮る（撮ったら元に戻す） */
-      await page.evaluate(() => window.PrepNav.markBusy(document.querySelector('#cmp-mnav [data-pnav="search"]')));
-      await shot(page, 'm-4-busy');
-      await page.evaluate(() => window.PrepNav.clearBusy());
-    }
-    await page.click('#cmp-mnav [data-pnav="search"]');
+    await shot(page, 'm-4-lookup-noword');
+    await page.click('#cmp-lookup [data-act="search"]');
     await navP;
     const busy = JSON.parse(await page.evaluate(() => sessionStorage.getItem('__busy') || '{}'));
-    check('W9 下部ナビ「検索」を押した直後に「Greeknを開いています…」（画面の1行＋ボタンの文字）', busy.vis && busy.line === 'Greeknを開いています…' && busy.btn === '移動中…', JSON.stringify(busy));
+    check('W9 「調べる」側の検索ボタンを押した直後に「Greeknを開いています…」（画面の1行＋ボタンの文字）', busy.vis && busy.line === 'Greeknを開いています…' && busy.btn === '開いています…', JSON.stringify(busy));
     await page.unroute(isSearch);
     const u9 = dec(page.url());
     check('W9 語を選んでいないときは空の検索（/ja/search?fg=/prep/jhn/1-1）', /\/search\?fg=\/prep\/jhn\/1-1$/.test(u9) || /\/search\?fg=%2Fprep/.test(page.url()), u9);
@@ -383,8 +435,8 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await wsReady(page);
     await tapWord(page, LOGOS);
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open'), null, { timeout: 15000 }).catch(() => {});
-    const pc = await page.evaluate(() => ({ wc: getComputedStyle(document.getElementById('cmp-wcard')).display, hidden: document.getElementById('cmp-wcard').hidden, open: (document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open') || {}).dataset?.vid, search: document.querySelectorAll('#cmp-bar [data-act="search"]').length, nav: getComputedStyle(document.getElementById('cmp-mnav')).display }));
-    check('W12 PC：語を押すと右の面の語義が開き、カードは出ない。上部バーの検索は残る', pc.open === LOGOS && pc.hidden && pc.wc === 'none' && pc.search === 1 && pc.nav === 'none', JSON.stringify(pc));
+    const pc = await page.evaluate(() => ({ wc: getComputedStyle(document.getElementById('cmp-wcard')).display, hidden: document.getElementById('cmp-wcard').hidden, open: (document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open') || {}).dataset?.vid, search: document.querySelectorAll('#cmp-bar [data-act="search"]').length, seg: [...document.querySelectorAll('#cmp-bar .cmp-look-b')].map((b) => b.textContent).join(), nav: getComputedStyle(document.getElementById('cmp-mnav')).display }));
+    check('W12 PC：語を押すと右の面の語義が開き、カードは出ない。上部バーは検索ボタンでなく［本文｜調べる］（#738）', pc.open === LOGOS && pc.hidden && pc.wc === 'none' && pc.search === 0 && pc.seg === '本文,調べる' && pc.nav === 'none', JSON.stringify(pc));
     await shot(page, 'pc-1-unchanged');
     /* 幅がスマホへ変わってもカードは勝手に出ない／スマホで出していたカードは PC 幅で閉じる */
     await page.setViewportSize(MOB);
@@ -416,14 +468,14 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await ctx.close();
   }
 
-  /* ───── ダッシュボード：下部ナビも5項目 ───── */
+  /* ───── ホーム：下部ナビも同じ3項目 ───── */
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, MOB, { touch: true });
     await page.goto(base + '/prep/dashboard');
     await page.waitForFunction(() => document.querySelector('#dsh-nav .pnav-i'), null, { timeout: 30000 }).catch(() => {});
     const dn = await page.$$eval('#dsh-nav .pnav-i', (els) => els.map((e) => ({ l: e.querySelector('.pnav-l').textContent, href: e.getAttribute('href') })));
-    check('ダッシュボードの下部ナビも4項目（#719）。検索は /ja/search', dn.map((x) => x.l).join() === 'ホーム,読む,記録,検索' && dn[3].href === '/ja/search', JSON.stringify(dn));
+    check('ホームの下部ナビも3項目（#738）。検索の項目は無い', dn.map((x) => x.l).join() === 'ホーム,読む,記録する' && !dn.some((x) => /search/.test(x.href || '')), JSON.stringify(dn));
     await ctx.close();
   }
 

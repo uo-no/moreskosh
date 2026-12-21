@@ -38,7 +38,8 @@
   const CD = window.CompareData;
   const STORE_KEY = 'compare_config_v1';
   const MOBILE_Q = window.matchMedia('(max-width: 760px)');
-  const LAST_PLACE_KEY = 'prep_last_place_v1';   /* #646：最後に開いた箇所のパス（端末だけ。ダッシュボードの下部ナビが読む） */
+  const LAST_PLACE_KEY = 'prep_last_place_v1';   /* #646：最後に開いた箇所のパス（端末だけ。ホームの「続きから」と下部ナビが読む） */
+  const LAST_PLACE_AT_KEY = 'prep_last_place_at_v1';   /* #738：その箇所を最後に開いた時刻（ミリ秒。端末だけ。ホームの「最後に触れた日」に使う） */
   const esc = (s) => (typeof _escH === 'function' ? _escH(s) : String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
 
   /* ───────── 表示単位と配置 ───────── */
@@ -142,10 +143,10 @@
   /* #666：本文の面の単位は2つ（読む・比較）だけなので、本文の面が3つ要る配置（田型。プリセットには出していない旧配置）は、
      面を閉じたときと同じ形（左が上下2段＋右1面）で開く */
   const fitLayout = (lid) => (LAYOUTS[lid] && paneCount(lid) - (INSP_SLOT[lid] >= 0 ? 1 : 0) > TEXT_UNITS.length ? 'L2R1' : lid);
-  /* #646：モバイルの下部ナビ（app/prep/prep-nav.js の項目。#719 からホーム／読む／記録／検索）。ホームはダッシュボードへのリンク。
+  /* #646：モバイルの下部ナビ（app/prep/prep-nav.js の項目。#738 からホーム／読む／記録するの3つ）。ホームは /prep/dashboard へのリンク。
      読む（id は text）・記録は、押すとその項目の単位を1面だけで出す（画面は分割しない）。
      word（語義・分布）は #719 で下部ナビから降ろし、語のカードの「語義を見る」から開く語の詳細（openWordDetail）でだけ出す。分布は詳細の見出しのタブ［語義｜分布］で選ぶ。
-     #713：検索は面ではなく Greekn を開く（goSearch。上部バーの虫眼鏡はスマホでは出さない） */
+     #738：検索は面ではなく、読むの中の切り替え［本文｜調べる］の「調べる」側に置く（syncLook。そこから Greekn を開く） */
   const MOBILE_NAV = { text: TEXT_UNITS, word: ['dict', ...DIST_UNITS], collected: ['collected'] };
   const mobileNavOf = (unit) => Object.keys(MOBILE_NAV).find((k) => MOBILE_NAV[k].includes(unit)) || 'text';
 
@@ -378,6 +379,7 @@
     otTr: null,           /* #730：旧約の箇所の内蔵の訳（口語訳）。{ JA1955: { verses } | null }。読めなかった訳は null（失敗の文を出す）。新約の箇所では null */
     otLane: 'read',       /* #705：旧約の面のタブ（'read'＝○○を読む｜'otcmp'＝1節ずつ比較して読む（#701））。heb が null のときは常に自分の訳文 */
     otColl: false,        /* #720：旧約の箇所で「記録」の面を出しているか（PC は本文の右に並べる・スマホは1面に切り替える。保存しない） */
+    look: false,          /* #738：読むの中の切り替え。true＝「調べる」側（本文の面はそのまま下に残す。保存しない） */
     otRead: null,         /* #705：「○○を読む」で選んでいるもの（'heb'｜'mine'＝自分の訳文｜'mine:訳名'）。null＝端末内の保存（compare_ot_read_v1）か既定のヘブライ語 */
     revealVid: null,      /* #616：語を押した直後（語タブで該当行を出して点滅させる対象） */
     roleLayer: false,     /* #682：「語の役割で読む」の独立レイヤーを開いている（この画面を開いている間だけ。先頭の本文の面に出す。本文のタブ・選択は変えない） */
@@ -522,7 +524,7 @@
     const bookOpts = (list) => list.map((x) => `<option value="${x.key}"${x.key === r.book ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
     const vOpts = (sel) => S.chapterVerses.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${v}</option>`).join('');
     const mob = isMobile();
-    if (mob) { renderMobileBar(books, b, bookOpts, vOpts); return; }
+    if (mob) { renderMobileBar(books, b, bookOpts, vOpts); syncLook(); return; }
     const dl = $('#cmp-dockl');
     if (dl) { dl.innerHTML = ''; dl.hidden = true; }
     root.classList.remove('has-back');
@@ -530,7 +532,7 @@
     /* #660：上部は3つの区画。左＝FishGate（ホーム＝ダッシュボードへの導線）、中央＝箇所指定、右＝集めたもの（件数）・書き出す・アカウント。
        順路（読む→集める→書き出す）が左から右へ読めるように、主作業の出口「書き出す」だけを黒いピルにする */
     $('#cmp-bar').innerHTML = `
-      <a class="cmp-brand" href="/prep/dashboard" title="ホーム（ダッシュボード）：続きの箇所・記録のある箇所"><b class="cmp-brand-n">FishGate</b><span class="cmp-brand-h">ホーム</span></a>
+      <a class="cmp-brand" href="/prep/dashboard" title="ホーム：続きの箇所・記録のある箇所"><b class="cmp-brand-n">FishGate</b><span class="cmp-brand-h">ホーム</span></a>
       <div class="cmp-bar-place">
         <button type="button" class="cmp-btn cmp-nav" data-act="prev" aria-label="${navTitle(-1)}" title="${navTitle(-1)}"${navDest(-1) ? '' : ' disabled'}>‹</button>
         <select id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（自分の訳文だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select>
@@ -543,7 +545,7 @@
       </div>
       <div class="cmp-bar-tools">
         ${mob ? '' : collChipHtml()}
-        ${mob ? '' : `<button type="button" class="cmp-btn cmp-search-b" data-act="search" title="${esc(searchTitle())}" aria-label="${esc(searchTitle())}">${SEARCH_ICON}<span class="cmp-search-l">検索</span></button>`}
+        ${mob ? '' : lookSegHtml()}
         <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="記録したメモ・訳文を、テキストや Word に書き出します">書き出す</button>
         <button type="button" class="cmp-btn cmp-menu-b" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="メニュー（画面の並び・表示・アカウント）" title="画面の並び・表示・アカウント">${MENU_ICON}</button>
       </div>
@@ -552,6 +554,7 @@
     /* アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（端末内→アカウント）だけ。#647 からメニューの中に縦に置く */
     const ab = $('#cmp-bar [data-account-badge]');
     if (ab && window.AccountBadge) window.AccountBadge.mount(ab, 'prep', { layout: 'menu' });
+    syncLook();   /* #738 */
   }
   /* ───────── スマホの操作の置き場（#719 段階1 の1段の上部バーを、#723 段階2 で画面下へ移した）─────────
      上部バーは無い（本文が画面の上端から始まる）。操作は画面下に浮くピルの重なり（Apple Music のナビの上下の形）：
@@ -1066,6 +1069,7 @@
     const wd = isMobile() && !S.ot && MOBILE_NAV.word.includes(units[0]);
     if (!wd) S.wd = false;
     root.classList.toggle('is-wd', wd);
+    syncLook();   /* #738：下部ナビで記録へ移る・語の詳細を開くと、切り替えは引っ込む（「調べる」を選んだ状態は持ち越す） */
     if (S.ot) {
       /* #595：旧約は1面（自分の訳文）だけ。保存済みの配置（cfg）は変えない */
       const two = !isMobile() && units.length === 2;   /* #720：PC で記録の面を出しているとき */
@@ -3676,7 +3680,7 @@
   const selectedToken = () => (S.selVid && !S.ot ? S.byVid.get(S.selVid) || null : null);
   /* 題は語の選択によらず同じ（箇所バーは語を選ぶたびには描き直さない） */
   const searchTitle = () => 'Greekn で検索します（語を選んでいれば、その語の検索結果を開きます。この箇所へ戻れます）';
-  /* 検索の入口（PC は箇所バーの「検索」、スマホは下部ナビの「検索」と語のカードの「Greeknで検索」。#713）。同じタブで Greekn を開く。
+  /* 検索の入口（#738：読むの「調べる」側のボタンと、スマホの語のカードの「Greeknで検索」。#713）。同じタブで Greekn を開く。
      いまの履歴の項目には選んでいる語を #t= で残し、ブラウザの「戻る」で戻っても同じ語を選んだ状態で開くようにする。
      #713：押した直後に「Greeknを開いています…」を出す（押したボタンの文字を替え、画面に1行。白い画面のまま待たせない） */
   function goSearch(btn) {
@@ -3692,8 +3696,6 @@
     location.assign(href);
   }
   function searchBusy(btn) {
-    const P = window.PrepNav;
-    if (btn && btn.classList.contains('pnav-i') && P && P.markBusy) { P.markBusy(btn); return; }
     if (btn && !btn.dataset.label) {
       btn.dataset.label = btn.innerHTML;
       btn.textContent = '開いています…';
@@ -3713,10 +3715,9 @@
   /* ブラウザの「戻る」でこの画面が戻ってきたとき（bfcache）は、押したボタンと1行を元に戻す */
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
-    document.querySelectorAll('[aria-busy="true"][data-label]').forEach((b) => { if (!b.classList.contains('pnav-i')) { b.innerHTML = b.dataset.label; delete b.dataset.label; b.disabled = false; b.removeAttribute('aria-busy'); } });
+    document.querySelectorAll('[aria-busy="true"][data-label]').forEach((b) => { b.innerHTML = b.dataset.label; delete b.dataset.label; b.disabled = false; b.removeAttribute('aria-busy'); });
     const line = document.getElementById('pnav-busy');
     if (line) line.hidden = true;
-    if (window.PrepNav && window.PrepNav.clearBusy) window.PrepNav.clearBusy();
   });
   function searchCtxQuery() {
     if (!S.searchBack) return '';
@@ -5204,7 +5205,8 @@
     }
     else if (act === 'm-logout') { const A1 = acct(); b.disabled = true; Promise.resolve(A1 && A1.signOut ? A1.signOut('local') : null).catch(() => {}).then(() => location.reload()); }
     else if (act === 'export-close') closeExport(true);
-    else if (act === 'collected') openCollected();
+    else if (act === 'collected') { setLook(false); openCollected(); }
+    else if (act === 'look') setLook(b.dataset.look === 'lookup');
     else if (act === 'link-back') linkBackGo();
     else if (act === 'search') goSearch(b);
     else if (act === 'export') { if ($('#cmp-export').hidden) openExport(); else closeExport(true); }
@@ -5213,6 +5215,8 @@
   /* #723：ナビの行の左の丸ボタン（戻る・「…」）も同じ処理 */
   if ($('#cmp-dockl')) $('#cmp-dockl').addEventListener('click', barAct);
   if ($('#cmp-chips')) $('#cmp-chips').addEventListener('click', barAct);   /* #727：箇所チップの列 */
+  if ($('#cmp-look')) $('#cmp-look').addEventListener('click', barAct);   /* #738：本文／調べる */
+  if ($('#cmp-lookup')) $('#cmp-lookup').addEventListener('click', barAct);
   bar.addEventListener('change', (e) => {
     const t = e.target;
     if (t.id === 'cmp-preset') { if (t.value) setLayout(t.value); return; }
@@ -5285,6 +5289,52 @@
       disabled: {},
     });
   }
+
+  /* ───────── #738：読むの中の切り替え［本文｜調べる］─────────
+     調べるは読むの延長で、独立した面ではない。「調べる」側に移っても本文の面は描いたまま下に隠すだけ（visibility）なので、
+     箇所・選択中の節と語・材料・スクロールの位置は、戻ったときにそのまま。
+     中身は、検索の実行（#739）が入るまでは既存の検索（Greekn）への入口。PC は箇所バー、スマホ幅は箇所チップの下の1行に置く */
+  function lookSegHtml() {
+    const b = (id, label) => `<button type="button" class="cmp-look-b${(id === 'lookup') === S.look ? ' on' : ''}" data-act="look" data-look="${id}" aria-pressed="${(id === 'lookup') === S.look}">${label}</button>`;
+    return `<div class="cmp-look-seg" role="group" aria-label="読むの中の切り替え">${b('read', '本文')}${b('lookup', '調べる')}</div>`;
+  }
+  /* 読むの面（記録・語の詳細ではない）にいるときだけ切り替えを出す */
+  const lookAllowed = () => !gated && !!S.ref && (!isMobile() || (!S.wd && (S.ot ? !S.otColl : TEXT_UNITS.includes(visibleUnits()[0]))));
+  function lookupHtml() {
+    const t = selectedToken();
+    const word = t && t.lemma ? t.lemma : '';
+    return `<div class="cmp-lookup-in">
+      <h2 class="cmp-lookup-h">調べる</h2>
+      <dl class="cmp-lookup-ctx"><dt>箇所</dt><dd>${esc(placeNameOf(S.ref))}</dd><dt>語</dt><dd>${word ? `<span lang="grc">${esc(word)}</span>（${Number(t.verse)}節）` : '選んでいません'}</dd></dl>
+      <button type="button" class="cmp-btn cmp-btn-primary cmp-search-b" data-act="search" title="${esc(searchTitle())}">${SEARCH_ICON}<span>${word ? 'この語を Greekn で検索' : 'Greekn で検索'}</span></button>
+      <p class="cmp-lookup-note">${word || S.ot ? '検索の画面から、この箇所へ戻れます。' : '本文の語を押してから切り替えると、その語の検索が開きます。検索の画面から、この箇所へ戻れます。'}</p>
+    </div>`;
+  }
+  function syncLook() {
+    const row = $('#cmp-look');
+    const panel = $('#cmp-lookup');
+    if (!row || !panel) return;
+    const ok = lookAllowed();
+    const on = ok && S.look;
+    const rowOn = ok && isMobile();
+    row.hidden = !rowOn;
+    row.innerHTML = rowOn ? lookSegHtml() : '';
+    const pc = $('#cmp-bar .cmp-look-seg');
+    if (pc) pc.outerHTML = lookSegHtml();
+    root.classList.toggle('is-look', on);
+    panel.hidden = !on;
+    panel.innerHTML = on ? lookupHtml() : '';
+    if (on) panel.style.top = `${Math.round(main.getBoundingClientRect().top)}px`;
+  }
+  function setLook(on) {
+    if (S.look === !!on) return;
+    const focused = document.activeElement && document.activeElement.closest ? document.activeElement.closest('[data-look]') : null;
+    S.look = !!on;
+    syncLook();
+    if (focused) { const b = [...document.querySelectorAll(`[data-look="${focused.dataset.look}"]`)].find((x) => x.offsetParent); if (b) b.focus({ preventScroll: true }); }
+    if (!S.look && WC.vid) positionFloating();
+  }
+  window.addEventListener('resize', () => { if (S.look) syncLook(); });
   /* 下部ナビの項目を開く。すでにその項目の面なら何もしない（語の面の［語｜分布］は面の見出しで選ぶ） */
   function openMobileNav(id) {
     const units = (MOBILE_NAV[id] || []).filter(unitAvailable);
@@ -5301,7 +5351,6 @@
     if (off) { if (off.title) showToast(off.title, { kind: 'info' }); return; }
     const b = e.target.closest('button[data-pnav]');
     if (!b) return;
-    if (b.dataset.pnav === 'search') { goSearch(b); return; }   /* #713 */
     openMobileNav(b.dataset.pnav);
   });
 
@@ -5368,6 +5417,7 @@
       return;
     }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (S.look) return;   /* #738：「調べる」側では、隠れている本文の語を動かさない */
     if (e.target.closest('input, select, textarea, [data-token-id]') || !S.selVid) return;   /* 語の上のときは下の「語の面のキーボード操作」が扱う */
     const i = S.range.findIndex((t) => t.verseId === S.selVid);
     const j = i + (e.key === 'ArrowRight' ? 1 : -1);
@@ -5801,7 +5851,7 @@
     /* #695：検索結果から開いている間は、検索結果へ戻る先（?s=）とヒットの語（&w=）を URL に残す（再読み込み・ブラウザの「戻る」でも保つ） */
     history.replaceState(null, '', path + searchCtxQuery());
     /* #646：最後に開いた箇所（端末だけ）。ダッシュボードの下部ナビの「本文・語・集めたもの」が、ここへ戻る先に使う */
-    try { localStorage.setItem(LAST_PLACE_KEY, path); } catch (_) { /* 静寂 */ }
+    try { localStorage.setItem(LAST_PLACE_KEY, path); localStorage.setItem(LAST_PLACE_AT_KEY, String(Date.now())); } catch (_) { /* 静寂 */ }
     const bk = bookList().find((b) => b.key === S.ref.book);
     document.title = `FishGate：${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
     await window._rkAvailPromise;
@@ -5871,6 +5921,8 @@
       if (sc && sc.w) selectTokenKey(sc.w);
       else if (tokenHash) selectTokenKey(tokenHash[1]);
     }
+    /* #738：ホームの「過去の記録を探す」から来たとき（#m=collected）は、PC 幅でもその箇所の記録の面を開く（スマホ幅は起動前に面を決めてある） */
+    if (navHash && navHash[1] === 'collected' && !isMobile() && !gated && S.ref) openCollected();
     showArrivalHint(true);
   }
   function placeLabel() {
@@ -5881,14 +5933,14 @@
     if (r.to === Infinity) return `${bk ? bk.name : r.book} ${r.ch}章`;
     return `${bk ? bk.name : r.book} ${r.ch}:${r.from}${r.to !== r.from ? '–' + r.to : ''}`;
   }
-  /* 存在しない書名・範囲（#643）：壊れたページにせず、ダッシュボードへ戻る案内を出す */
+  /* 存在しない書名・範囲（#643）：壊れたページにせず、ホームへ戻る案内を出す */
   function showNotFound() {
     gated = true; gateKind = 'notfound';
     hideChrome();
     main.innerHTML = `<section class="cmp-gate" aria-labelledby="cmp-gate-h">
       <h1 id="cmp-gate-h">この箇所は見つかりませんでした</h1>
       <p>URL の書名か範囲が、聖書の箇所として読み取れませんでした。範囲は /prep/luk/1-1-2（ルカ 1:1–2）の形で指定します。</p>
-      <a class="cmp-gate-btn" href="/prep/dashboard" data-gate-dashboard>ダッシュボードへ戻る</a>
+      <a class="cmp-gate-btn" href="/prep/dashboard" data-gate-dashboard>ホームへ戻る</a>
       <p class="cmp-gate-sub">本文を読むことと検索は、ログインなしで使えます。</p>
     </section>`;
     document.title = 'FishGate：箇所が見つかりません';
@@ -5953,7 +6005,8 @@
     navigate(spanSegment(c), { keepSpan: true });
   });
   function hideChrome() {
-    for (const id of ['#cmp-bar', '#cmp-chips', '#cmp-span', '#cmp-mnav', '#cmp-hint', '#cmp-dockl']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
+    S.look = false; root.classList.remove('is-look');
+    for (const id of ['#cmp-bar', '#cmp-chips', '#cmp-look', '#cmp-lookup', '#cmp-span', '#cmp-mnav', '#cmp-hint', '#cmp-dockl']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
     main.className = 'cmp-main';
     main.style.cssText = '';
   }

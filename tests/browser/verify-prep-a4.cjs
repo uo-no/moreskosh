@@ -152,7 +152,7 @@ const SP = { width: 390, height: 844 };
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (b) => b.map((x) => x.dataset.pnav));
     const n = await navState(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
-    check('M1 スマホ：下部ナビは4項目（#719 でホーム／読む／記録／検索に。#713 の5項目から「語」を外した）。範囲の前が無効でも箇所の操作（#719 で箇所シートへ移した）は崩れず、横にあふれない', nav.length === 4 && n[0].dis && !n[1].dis && overflow, JSON.stringify({ nav, n, overflow }));
+    check('M1 スマホ：下部ナビは3項目（#738：ホーム／読む／記録する）。範囲の前が無効でも箇所の操作（#719 で箇所シートへ移した）は崩れず、横にあふれない', nav.length === 3 && n[0].dis && !n[1].dis && overflow, JSON.stringify({ nav, n, overflow }));
     await page.focus('.cmp-pane [data-act="place"]');   /* #719：スマホのバーにロゴは無い。#723：箇所名は上部バーから本文の面の見出し（ナビの上のピル）へ移った。箇所名から Tab で進む */
     let reached = false;
     for (let i = 0; i < 40 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => !!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.tokenId)); }

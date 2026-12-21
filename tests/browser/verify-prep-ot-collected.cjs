@@ -156,7 +156,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await page.goto(base + '/prep/deu/6-4-9');
     await settle(page);
     const nav = await page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e) => ({ id: e.dataset.pnav, l: e.querySelector('.pnav-l').textContent.trim(), off: e.classList.contains('is-off'), cur: e.getAttribute('aria-current') === 'page', n: (e.querySelector('.pnav-n') || {}).textContent || '' })));
-    check('D スマホ・旧約：下部ナビは4項目で、押せないものは無い（バッジは記録に2）', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索' && nav.every((x) => !x.off) && nav.find((x) => x.cur).id === 'text' && nav.find((x) => x.id === 'collected').n === '2', JSON.stringify(nav));
+    check('D スマホ・旧約：下部ナビは3項目で、押せないものは無い（バッジは記録に2）', nav.map((x) => x.l).join() === 'ホーム,読む,記録する' && nav.every((x) => !x.off) && nav.find((x) => x.cur).id === 'text' && nav.find((x) => x.id === 'collected').n === '2', JSON.stringify(nav));
     await page.tap('#cmp-mnav [data-pnav="collected"]');
     await page.waitForTimeout(500);
     const d1 = await page.evaluate(() => ({ units: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset.pnav, toast: document.querySelectorAll('#cmp-toast').length, memo: [...document.querySelectorAll('.cmp-coll-body')].map((e) => e.textContent).join(), over: document.documentElement.scrollWidth - innerWidth }));
