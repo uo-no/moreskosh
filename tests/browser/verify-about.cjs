@@ -54,6 +54,14 @@ const SHORT = [
   'しないことを決めるのは、読む人の判断と、自分の仕事を守るためです。',
   '全文を読む',
 ];
+/* #733：/prep の短い版は、見出し＋3行＋全文リンクだけ（子ども向けの項目・理由の段落・前置きは LP から外した。全文側には残す） */
+const SHORT_LP = [
+  'moreSkoshがしないこと',
+  'AIに聖書を訳させたり、解釈や霊的な答えを出させたりしません。',
+  '読むことと検索は無料で、広告は入れません。',
+  'あなたの訳文・メモ・記録は、解約した後も持ち出せます。',
+  '全文を読む',
+];
 const blocks = (root) => [...root.querySelectorAll('h1, h2, p, li')].map((e) => e.textContent.replace(/\s+/g, ' ').trim());
 const firstDiff = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) return `#${i}：期待「${b[i]}」／実際「${a[i]}」`; return ''; };
 
@@ -117,7 +125,7 @@ const firstDiff = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); 
     });
     check('C /prep に短い版のブロックがある', !!lp);
     if (lp) {
-      check(`C 短い版が凍結文と一字一句一致（${SHORT.length} ブロック、末尾は「全文を読む」）`, JSON.stringify(lp.blocks) === JSON.stringify(SHORT), firstDiff(lp.blocks, SHORT));
+      check(`C 短い版が凍結文と一字一句一致（${SHORT_LP.length} ブロック、末尾は「全文を読む」）`, JSON.stringify(lp.blocks) === JSON.stringify(SHORT_LP), firstDiff(lp.blocks, SHORT_LP));
       check('C 「全文を読む」は /about へのリンク', lp.link === '全文を読む');
       check('C 置き場所：現在のご案内・最終 CTA の後、フッターの前', lp.order);
       check('C 最終 CTA（/prep/start）・フッター（/privacy・/terms・/tokushoho）は従来どおり', lp.ctaHref === '/prep/start' && ['/privacy', '/terms', '/tokushoho'].every((h) => lp.foot.includes(h)), `${lp.ctaHref} ${lp.foot.join(' ')}`);
