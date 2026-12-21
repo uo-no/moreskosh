@@ -395,7 +395,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-panel { padding: 36px 14px 44px; border-radius: 22px; }
   .fg-hero .fg-band { margin-top: clamp(72px, 12vh, 104px); }
   .fg-lede { padding-top: 112px; }
-  .fg-float { height: calc(var(--fg-h, 480px) * var(--fg-s, 0.3)); }
+  .fg-float { height: calc(var(--fg-h, 650px) * var(--fg-s, 0.3)); }
   .fg-pcfit { position: absolute; right: 0; top: 0; width: 1000px; margin: 0; transform-origin: 100% 0; transform: scale(var(--fg-s, 0.3)); }
   .fg-motion .fg-stage { transform: none; }
   .fg-phone { left: 0; right: auto; bottom: 0; width: 260px; transform-origin: 0 100%; transform: scale(var(--fg-ps, 0.3)); }
@@ -449,7 +449,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-phone .fg-spbot { margin-top: auto; }
 @media (max-width: 760px) {
   .fg-phone { bottom: 0; }
-  .fg-pcfit { width: 1000px; transform: scale(var(--fg-s, 0.3)); }
+  .fg-pcfit { width: 1000px; transform: scale(var(--fg-s, 0.295)); }
+  .fg-phone { transform: scale(var(--fg-ps, 0.27)); } /* JS 無しの既定値（JS があれば landing-fit.js が置く） */
 }
 /* #736 追加指示3：見出しを外したので、副文の直後の3段階は上の余白を詰める */
 .fg-lede + .fg-flowsec { padding-top: var(--space-xl); }
@@ -462,6 +463,10 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-floor::before { /* ノートPC の接地：床の影と、ごく淡い反射の帯 */ content: ""; position: absolute; left: 16%; right: -1%; top: 6px; height: 46px; background: radial-gradient(50% 50% at 50% 28%, rgba(0,0,0,0.22), rgba(0,0,0,0) 72%), linear-gradient(180deg, rgba(0,0,0,0.07), rgba(0,0,0,0) 90%); filter: blur(5px); border-radius: 50%; }
 .fg-floor::after { /* スマホの接地 */ content: ""; position: absolute; left: -2px; top: calc(-3% + 4px); width: calc(260px * var(--fg-ps, 0.8) + 12px); height: 26px; background: radial-gradient(50% 50% at 50% 30%, rgba(0,0,0,0.34), rgba(0,0,0,0) 72%); filter: blur(4px); }
 @media (max-width: 760px) { .fg-floor::after { top: 2px; } }
+/* #737：スクロール連動の演出（landing-fit.js が .fg-anim を付け、transform と opacity だけを動かす）。reduce・JS 無しでは最終形（#736 の両端末構図）を静止表示 */
+.fg-anim .fg-stage { transform: none; opacity: 1; transition: none; }
+.fg-anim .fg-phone, .fg-anim .fg-pcfit, .fg-anim .fg-floor { will-change: transform, opacity; }
+@media (max-width: 760px) { .fg-panel.fg-anim { min-height: 620px; display: flex; flex-direction: column; justify-content: center; } }
 </style>
 </head>
 <body>

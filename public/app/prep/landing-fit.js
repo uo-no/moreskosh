@@ -20,6 +20,37 @@
   const pcfit = float.querySelector('.fg-pcfit');
   if (!stage || !phone || !pcfit) return;
   const DESIGN_W = 1000, PHONE_W = 260;
+  /* #737：スクロール連動の演出。開始＝スマホ画面の寄り（大きく・中央）→ スクロールでスマホが縮小しながら左前方へ移り、ノートPC が現れ、
+     最終形（#736 の両端末構図）に収まる。transform と opacity だけを動かし（レイアウトは毎フレーム組み直さない）、スクロールは奪わない。
+     reduce・JS 無しでは何もせず、CSS の最終形を静止表示する */
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const panel = float.closest('.fg-panel');
+  const floor = float.querySelector('.fg-floor');
+  const animOn = !reduce && !!panel;
+  if (animOn) panel.classList.add('fg-anim');
+  let st = { s: 1, ps: 0.8, mobile: false }, m = null, ticking = false;
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const ease = (t) => t * t * (3 - 2 * t);
+  const measure = () => {
+    if (!animOn) return;
+    const W = float.clientWidth, Hh = phone.offsetHeight, PW = phone.offsetWidth, pH = panel.offsetHeight;
+    const S0 = Math.max(st.ps, Math.min(1.45, (W * 0.9) / PW, (pH - 32) / Hh));
+    const cy = pH / 2 - float.offsetTop;
+    m = { S0, tx: W / 2 - (PW * S0) / 2 - phone.offsetLeft, ty: cy + (Hh * S0) / 2 - (phone.offsetTop + Hh), top: panel.getBoundingClientRect().top + window.scrollY, pH };
+  };
+  const render = () => {
+    ticking = false;
+    if (!m) return;
+    const vh = window.innerHeight;
+    const c = m.top + m.pH / 2 - window.scrollY;
+    const p = ease(clamp((0.95 * vh - c) / (0.45 * vh)));
+    const lp = ease(clamp((p - 0.2) / 0.6));
+    phone.style.transform = `translate3d(${m.tx * (1 - p)}px,${m.ty * (1 - p)}px,0) scale(${st.ps + (m.S0 - st.ps) * (1 - p)})`;
+    pcfit.style.opacity = String(lp);
+    pcfit.style.transform = `translate3d(0,${36 * (1 - lp)}px,0) scale(${st.s * (0.94 + 0.06 * lp)})`;
+    if (floor) floor.style.opacity = String(lp);
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
   const fit = () => {
     const mobile = window.matchMedia('(max-width: 760px)').matches;
     const w = float.clientWidth;
@@ -30,9 +61,12 @@
     const pcH = pcfit.offsetHeight * (mobile ? s : 1);
     float.style.setProperty('--fg-ps', String(Math.min(1, (0.8 * pcH) / phone.offsetHeight)));
     float.style.setProperty('--fg-ph', phone.offsetHeight + 'px');
+    st = { s: mobile ? s : 1, ps: Math.min(1, (0.8 * pcH) / phone.offsetHeight), mobile };
+    measure(); render();
   };
   fit();
   window.addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   window.addEventListener('load', fit);
+  if (animOn) window.addEventListener('scroll', onScroll, { passive: true });
 })();
