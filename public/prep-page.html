@@ -117,11 +117,15 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-sp-only { display: block; }
 /* #733：PC の画面を大きく置き、スマホの画面を右下に重ねる（画面幅で出し分けない）。スマホ幅では PC を上に、スマホを下に少し重ねる */
 .fg-float { padding-bottom: 0; }
-.fg-phone { position: absolute; z-index: 2; right: 2%; bottom: -9%; width: clamp(230px, 24%, 290px); padding: 8px; border-radius: 30px;
-  background: linear-gradient(180deg, #2a2a2a 0%, #0c0c0c 30%, #050505 100%);
-  box-shadow: 0 0 0 1px rgba(255,255,255,0.1) inset, 0 40px 70px -20px rgba(0,0,0,0.6), 0 12px 24px -8px rgba(0,0,0,0.45); }
-.fg-phone-win { border-radius: 22px; font-size: 12px; }
-.fg-phone .fg-spbot { padding: 8px 6px 10px; }
+.fg-phone { position: absolute; z-index: 2; right: 2%; bottom: -9%; width: clamp(230px, 24%, 290px); padding: 9px; border-radius: 40px;
+  background: linear-gradient(160deg, #3a3a3a 0%, #0c0c0c 28%, #050505 100%);
+  box-shadow: 0 0 0 1.5px #5a5a5a inset, 0 0 0 1px rgba(255,255,255,0.1), 0 40px 70px -20px rgba(0,0,0,0.6), 0 12px 24px -8px rgba(0,0,0,0.45); }
+.fg-phone::after { /* 側面のボタン */ content: ""; position: absolute; right: -3px; top: 92px; width: 3px; height: 52px; border-radius: 0 2px 2px 0; background: #2a2a2a; }
+.fg-phone-win { position: relative; border-radius: 32px; font-size: 12px; }
+.fg-phone-win::before { /* インカメラの丸い切り欠き */ content: ""; position: absolute; z-index: 1; left: 50%; top: 9px; width: 62px; height: 17px; transform: translateX(-50%); border-radius: 999px; background: #050505; }
+.fg-phone .fg-sptop { padding-top: 32px; }
+.fg-phone-win::after { /* ホームバー */ content: ""; position: absolute; left: 50%; bottom: 7px; width: 34%; height: 4px; transform: translateX(-50%); border-radius: 999px; background: #1a1a1a; }
+.fg-phone .fg-spbot { padding: 8px 6px 22px; }
 .fg-phone .fg-spbot div { font-size: 10.5px; gap: 2px; padding: 4px 4px; }
 .fg-phone .fg-spbot span { padding: 4px 4px; }
 .fg-phone .fg-wv { border-bottom: 0; }
@@ -303,18 +307,12 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   a.fg-btn { max-width: 100%; box-sizing: border-box; font-size: var(--text-body-lg); letter-spacing: 0; padding: var(--space-md) var(--space-lg); }
   .fg-core { margin-top: var(--space-md); line-height: 1.75; }
   .fg-band { margin-top: var(--space-xl); padding: var(--space-8) 0 var(--space-xl); background: linear-gradient(180deg, rgba(0,0,0,0) 0, #ebebeb calc(var(--space-8) * 0.75), #dcdcdc 100%); }
-  .fg-stage { padding: 10px; border-radius: var(--radius-l); transform: rotateX(4deg); }
-  .fg-motion .fg-stage.fg-on { transform: rotateX(4deg); }
-  .fg-win { border-radius: calc(var(--radius-m) * 1.25); font-size: 13px; }
-  /* #733：スマホ幅でも PC の画面とスマホの画面の両方を見せる。PC の画面は読める大きさのまま、本文の面だけにして（右の面は幅に収まらない）、
-     スマホの画面を下に少し重ねる */
-  .fg-wmain { grid-template-columns: 1fr; }
-  .fg-wmain .fg-wpane + .fg-wpane { display: none; }
-  .fg-wbar > :not(.brand):not(.home):not(.sp):not(.pill):not(.av) { display: none; }
-  .fg-wbar i.pill { padding: 0 8px; }
-  .fg-wtabs span.btn, .fg-wtabs span:nth-child(3) { display: none; }
-  .fg-wnote { display: none; }
-  .fg-phone { position: relative; right: auto; bottom: auto; width: min(76%, 300px); margin: calc(var(--space-xl) * -1.6) 0 0 auto; }
+  /* #733（追加指示）：スマホ幅でも PC は横長の比率のまま、枠全体を縮小して収める（設計幅 1000px を --fg-s 倍。倍率と高さは landing-fit.js が置く）。
+     スマホの画面は丸い枠のまま縮小して PC の右下に重ねる。どちらも横にはみ出さない */
+  .fg-float { height: calc(var(--fg-h, 460px) * var(--fg-s, 0.36)); margin-bottom: calc(var(--fg-ph, 440px) * var(--fg-ps, 0.56) * 0.62); }
+  .fg-pcfit { width: 1000px; transform-origin: 0 0; transform: scale(var(--fg-s, 0.36)); }
+  .fg-phone { right: 1%; bottom: calc(var(--fg-ph, 440px) * var(--fg-ps, 0.56) * -0.62); width: 260px; transform-origin: 100% 100%; transform: scale(var(--fg-ps, 0.56)); }
+  .fg-cap { font-size: var(--text-caption); }
   .fg-sec { padding: var(--space-8) 0; }
   .fg-needs { grid-template-columns: 1fr; gap: var(--space-md); margin-top: var(--space-xl); }
   .fg-needs li { padding-top: var(--space-md); line-height: 1.75; }
@@ -368,6 +366,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
         <div class="fg-band"><div class="fg-in fg-wide">
             <div class="fg-stagewrap">
                 <div class="fg-float" role="img" aria-label="FishGate のワークスペースの画面（パソコンとスマホ）。ヨハネの福音書 1章1〜3節のギリシャ語本文と口語訳・WEB を節ごとに並べ、パソコンの画面では右に1節の語義を出している。">
+                <div class="fg-pcfit">
                 <div class="fg-stage">
                     <div class="fg-win" aria-hidden="true">
                         <div class="fg-pc-only">
@@ -404,6 +403,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                         </div>
                         </div>
                     </div>
+                </div>
                 </div>
                 <div class="fg-phone" aria-hidden="true">
                     <div class="fg-phone-win fg-win">
@@ -569,6 +569,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
     <a href="/terms">利用規約</a>
     <a href="/tokushoho">特定商取引法に基づく表記</a>
 </footer>
+<script src="/app/prep/landing-fit.js" defer></script>
 <script src="/app/prep/landing.js" defer></script>
 </body>
 </html>
