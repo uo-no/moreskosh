@@ -204,8 +204,10 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.goto(base + '/prep/jhn/1-1-51');
     await wsReady(page);
     const b = await bodyBox(page);
-    check(`K10 本文の面の本体が広がった（変更前 ${BEFORE_BODY}px）`, b.h > BEFORE_BODY, `本体 ${b.h}px（+${b.h - BEFORE_BODY}）`);
-    check(`K10 下部ナビより上に見える本文の高さも広がった（変更前 ${BEFORE_BODY}px）`, b.visible > BEFORE_BODY, `見える高さ ${b.visible}px（+${b.visible - BEFORE_BODY}）、本体の上端 ${b.top}px`);
+    /* #728：箇所チップの行は常に出る（現在地チップ）。変更前の値は行が無い形なので、行の高さを足して比べる（行は verify-prep-place-chips C1 で測る） */
+    const rowH = await page.evaluate(() => { const r = document.getElementById('cmp-chips'); return r && !r.hidden ? Math.round(r.getBoundingClientRect().height) : 0; });
+    check(`K10 本文の面の本体が広がった（変更前 ${BEFORE_BODY}px。箇所チップの行 ${rowH}px を除いて比べる）`, b.h + rowH > BEFORE_BODY, `本体 ${b.h}px＋行 ${rowH}px（+${b.h + rowH - BEFORE_BODY}）`);
+    check(`K10 下部ナビより上に見える本文の高さも広がった（変更前 ${BEFORE_BODY}px。行を除いて比べる）`, b.visible + rowH > BEFORE_BODY, `見える高さ ${b.visible}px＋行 ${rowH}px（+${b.visible + rowH - BEFORE_BODY}）、本体の上端 ${b.top}px`);
     console.log(`INFO  K10 実測（390×844、ヨハネ 1:1–51）：本体＋領域 ${b.h}px（うち節の材料の置き場所 ${b.zone}px）／下部ナビより上 ${b.visible}px／本体の上端 ${b.top}px`);
     const end = await page.evaluate(async () => {
       /* #723：比較は1節ずつのページ送り（ページごとに縦スクロール）。ページのときは、今のページを測る */
