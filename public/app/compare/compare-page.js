@@ -63,9 +63,9 @@
   ];
   const UNIT_LABEL = Object.fromEntries(UNITS.map((u) => [u.id, u.label]));
   const TAB2_LABEL = '1節ずつ比較して読む';
-  /* #730：旧約の箇所で材料に出せる内蔵の訳。口語訳（JA1955）は旧約39書すべてあり、WEB・文語訳は旧約を並べない（WEB は旧約の本文を収録していない。文語訳は今回の範囲外）。
+  /* #730：旧約の箇所で材料に出せる内蔵の訳。口語訳（JA1955）・文語訳（BUN）は旧約39書すべてあり、WEB は旧約の本文を収録していないので並べない。
      キーは 'tr:コード'（取り込んだ訳の 'mine:訳名' と別の名前空間） */
-  const OT_TRS = [{ code: 'JA1955', label: '口語訳' }];
+  const OT_TRS = [{ code: 'JA1955', label: '口語訳' }, { code: 'BUN', label: '文語訳' }];
   const otTrKey = (code) => 'tr:' + code;
   const OT_LANES = ['heb', 'otcmp'];   /* #693・#701：赤版のあるとき、旧約の面に出す単位（それ以外は自分の訳文 'mine'）。#705：面のタブは［○○を読む｜1節ずつ比較して読む］の2つで、「読む」の中身（ヘブライ語／自分の訳文／取り込んだ訳）は S.otRead で選ぶ */
   const GENRES = [
@@ -5491,9 +5491,9 @@
     S.otRead = v;
     try { localStorage.setItem(OT_READ_KEY, JSON.stringify(v)); } catch (_) { /* 静寂 */ }
   }
-  /* #730：読むものの既定。赤版のアカウントはヘブライ語、それ以外は自分の訳文（どちらも従来どおり。既定は変えない）。口語訳は選んで読む／比べるもの。
-     選んだものが出せないとき（ヘブライ語が無いアカウント・口語訳を読めなかった章など）も同じ既定へ */
-  const otReadDefault = () => (S.heb ? 'heb' : 'mine');
+  /* #730：読むものの既定。赤版のアカウントはヘブライ語、それ以外は口語訳（口語訳を読めない章では自分の訳文）。
+     保存済みの選択（compare_ot_read_v1）は尊重する。選んだものが出せないとき（ヘブライ語が無いアカウント・訳の読み込み失敗など）だけ既定へ落とす（保存は書き換えない） */
+  const otReadDefault = () => (S.heb ? 'heb' : otTrsNow().includes('JA1955') ? otTrKey('JA1955') : 'mine');
   function otReadNow() {
     const k = S.otRead || otReadLoad();
     if (k === 'heb') return S.heb ? 'heb' : otReadDefault();
