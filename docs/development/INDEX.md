@@ -287,6 +287,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [reader-mobile-pill.md](reader-mobile-pill.md)（BibleGreen スマホ読書モードの下部ピル［箇所｜読み方｜⋯］・FishGate 上段ピルの拡大（52/44/14.4px）・「本文／1節ずつ」・「比べるもの」を比較側のピルへ、#724。箇所シートの向きの読み替えと未確認を記載）
 - [fishgate-place-sheet.md](fishgate-place-sheet.md)（FishGate スマホの箇所シートを書｜章｜節の3列スクロール＋節の範囲選択（2回押し）＋「○○を開く」に、#725。本文の文字の大きさを材料シートから「…」へ、材料の一覧から休眠の訳（Karl XII・RVR1909）を外す、シートの間は下部ナビを隠す。PC は不変）
 - [fishgate-mat-zone.md](fishgate-mat-zone.md)（FishGate スマホの節の材料の置き場所、#726：並行箇所・相互参照を本文の面の下の別の領域へ（見出し＋横スクロールのカード、境目のドラッグで配分・押すと見出しだけ）。本文の違いは1節ずつの各節の頁へ、本文側は印だけ（押すと1節ずつのその節）。PC の材料の一覧からも休眠の訳を外す）
+- [fishgate-na28-excerpt.md](fishgate-na28-excerpt.md)（FishGate 本文の違い、#729：SBLGNT・NA28 とも違いの部分＋前後1語だけを出し、同じ部分の長い連続は「…」（LUK 22:19–20 は約30語→「… τὸ ἐκχυννόμενον」）。追加・欠落は語句だけで無い側は「（なし）」。データの語中空白3件（LUK 22:19-20・ROM 2:8・TIT 2:4）を修正。全件の語数の分布）
 - [fishgate-place-chips.md](fishgate-place-chips.md)（FishGate スマホの箇所チップ、#727：残した箇所を画面の上端に［箇所名 ×］のチップで並べる（横スクロール、今の箇所は濃く、右端にアバター）。残すのは「…」の「この箇所を残す」だけ（最初の1回だけ開いた箇所を1つ出す）、押すと移る、端末に保存。PC は不変）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）

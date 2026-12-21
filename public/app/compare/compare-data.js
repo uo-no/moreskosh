@@ -301,6 +301,83 @@
     }
     return out.sort((a, b) => a.verseFrom - b.verseFrom);
   }
+  /*
+   * 本文の違いの表示範囲（#729）：違う語の範囲＋前後最小限の文脈だけを出す。データ（sbl・na28 の読み）は変えず、表示の形だけを作る。
+   *   方針は「SBLGNT 本文＋NA28 との違いの注記」で、NA28 の本文を連続して読める形にはしない（実例：LUK 22:19-20 は約30語が同じ）。
+   *   両側の読みを空白で語に分け、語単位の最長共通部分列で「同じ語」と「違う語」に分ける。
+   *   ・追加／欠落（diffType）で、違いが片側だけ・1か所にまとまっている（有る／無い型）：その語句だけを出す。無い側は空文字（画面では「（なし）」）。
+   *   ・それ以外（入れ替え・複合・同語、違いが2か所以上に分かれた追加／欠落（例 MAT 3:16「τὸ πνεῦμα τοῦ」）など）：違う語の前後に同じ語を NA28_CTX 語ずつ残す。
+   *     違いと違いの間の同じ語は NA28_GAP 語（＝前後各2語）以下ならそのまま、超えれば前後 NA28_CTX 語を残して「…」で置き換える。
+   *     先頭・末尾で省いた所も「…」。両側で同じ語は同じ形で省くので、左右の対応は崩れない。
+   *   違いが見つからない（両側が同じ語の並び）ときは、読みをそのまま返す（短い表記の違いのため）。
+   * 返り値 { sbl, na28 }（どちらも表示用の文字列。無い側は ''）。
+   */
+  const NA28_CTX = 1;
+  const NA28_GAP = 4;
+  const NA28_ELL = '…';
+  function na28Words(s) { return String(s || '').split(/\s+/).filter(Boolean); }
+  function na28Ops(a, b) {
+    const n = a.length, m = b.length;
+    const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const ops = [];
+    let i = 0, j = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && a[i] === b[j]) { ops.push({ t: 'eq', w: a[i] }); i++; j++; }
+      else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { ops.push({ t: 'ins', w: b[j] }); j++; }
+      else { ops.push({ t: 'del', w: a[i] }); i++; }
+    }
+    return ops;
+  }
+  function na28Excerpt(it) {
+    const a = na28Words(it && it.sbl), b = na28Words(it && it.na28);
+    const ops = na28Ops(a, b);
+    const ch = ops.filter((o) => o.t !== 'eq');
+    if (!ch.length) return { sbl: a.join(' '), na28: b.join(' ') };
+    const oneSided = ch.every((o) => o.t === 'ins') || ch.every((o) => o.t === 'del');
+    const first = ops.findIndex((o) => o.t !== 'eq');
+    const contiguous = ops.slice(first, first + ch.length).every((o) => o.t !== 'eq');
+    if (oneSided && contiguous && (it.diffType === '追加' || it.diffType === '欠落')) {
+      /* 有る／無い型（1か所にまとまった追加・欠落）：違う語句だけ。無い側は '' */
+      const phrase = ch.map((o) => o.w).join(' ');
+      return ch[0].t === 'ins' ? { sbl: '', na28: phrase } : { sbl: phrase, na28: '' };
+    }
+    /* 同じ語の連続（run）ごとに、残す語を決める */
+    const keep = ops.map((o) => o.t !== 'eq');
+    const ellAfter = new Array(ops.length).fill(false);   /* その位置の後ろに「…」を入れる */
+    let lead = false;
+    for (let s = 0; s < ops.length;) {
+      if (ops[s].t !== 'eq') { s++; continue; }
+      let e = s;
+      while (e < ops.length && ops[e].t === 'eq') e++;
+      const len = e - s;
+      const atStart = s === 0, atEnd = e === ops.length;
+      if (atStart && atEnd) { for (let k = s; k < e; k++) keep[k] = true; }
+      else if (atStart) {
+        for (let k = Math.max(s, e - NA28_CTX); k < e; k++) keep[k] = true;
+        if (len > NA28_CTX) lead = true;
+      } else if (atEnd) {
+        for (let k = s; k < Math.min(e, s + NA28_CTX); k++) keep[k] = true;
+        if (len > NA28_CTX) ellAfter[Math.min(e, s + NA28_CTX) - 1] = true;
+      } else if (len <= NA28_GAP) {
+        for (let k = s; k < e; k++) keep[k] = true;
+      } else {
+        for (let k = s; k < s + NA28_CTX; k++) keep[k] = true;
+        for (let k = e - NA28_CTX; k < e; k++) keep[k] = true;
+        ellAfter[s + NA28_CTX - 1] = true;
+      }
+      s = e;
+    }
+    const side = (skip) => {
+      const out = lead ? [NA28_ELL] : [];
+      ops.forEach((o, k) => {
+        if (keep[k] && o.t !== skip) out.push(o.w);
+        if (ellAfter[k]) out.push(NA28_ELL);
+      });
+      return out.join(' ');   /* 違いが全部もう一方の側でも、文脈の語は残す（位置が分かるため） */
+    };
+    return { sbl: side('ins'), na28: side('del') };
+  }
 
   /*
    * 著者プロファイル（#548）：sense-by-author.json（sense-map の割り当てを著者別に数えた既存データ）を引くだけ。
@@ -960,7 +1037,7 @@
     domainFor, domainIndex, sameDomainSenses, otherSensesOfWord, senseEntryOf,
     SYN_ROLE_JA, synArgLabelJa, synSigLabelJa, synPrepLabelJa, pct, synDist, synCandLabel, syntaxFor,
     MORPH_JA,
-    parseNa28Loc, na28ForRange,
+    parseNa28Loc, na28ForRange, na28Excerpt,
     authorOfBook, authorSummary, senseByAuthor,
     indexByStrong, senseLabelsOf, coocFor,
     parseMyText, parseImported, segVerses, resolveBookName, countChars, splitByWeights, BIBLECOM_VERSIONS, BIBLECOM_BOOK_ALIAS,

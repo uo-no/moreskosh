@@ -3238,11 +3238,17 @@
   /* 本文の違い（#545。#666 で面の単位から、本文の下の注釈へ）：範囲内の違いを、データにある読みと本人の一言だけで出す。
      印なし（no_effect）は違いの提示のみ（評価ラベルを付けない）。違いのある節だけを節番号つきで出し、折りたためる（既定は開く。
      この画面を開いている間は、閉じた・開いたを覚えておく）。違いが無い範囲では1行で示す。データが読めないときは何も出さない（静寂） */
+  /* #729：読みは違いの部分だけ（CD.na28Excerpt：違う語＋前後最小限の文脈、同じ語の長い連続は「…」）。データの長い読みをそのまま出さない。
+     無い側（追加・欠落）は「（なし）」 */
+  function na28ReadingDd(s) {
+    return s ? `<dd class="cmp-gk-l">${esc(s)}</dd>` : '<dd class="cmp-na28-abs">（なし）</dd>';
+  }
   function na28ItemHtml(it) {
     const marked = it.judgment === 'affects';
+    const ex = CD.na28Excerpt(it);
     const vs = it.verseFrom === it.verseTo ? String(it.verseFrom) : `${it.verseFrom}–${it.verseTo}`;
     return `<li class="cmp-na28-i${marked ? ' is-marked' : ''}" data-v="${it.verseFrom}"><div class="cmp-na28-h"><span class="cmp-na28-v">${esc(S.ref.ch)}:${esc(vs)}</span><span class="cmp-na28-t">${esc(it.diffType)}</span></div>`
-      + `<dl class="cmp-na28-r"><dt>SBLGNT</dt><dd class="cmp-gk-l">${esc(it.sbl)}</dd><dt>NA28</dt><dd class="cmp-gk-l">${esc(it.na28)}</dd></dl>`
+      + `<dl class="cmp-na28-r"><dt>SBLGNT</dt>${na28ReadingDd(ex.sbl)}<dt>NA28</dt>${na28ReadingDd(ex.na28)}</dl>`
       + (marked && it.note ? `<p class="cmp-na28-n">${esc(it.note)}</p>` : '') + '</li>';
   }
   /* #726：スマホ幅の本文の違い。置き場所を移すだけで、出す中身（読み・本人の一言・違いの種類）は PC の注釈と同じ（na28ItemHtml）。
