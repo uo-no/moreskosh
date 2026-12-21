@@ -422,6 +422,35 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-phone::after { right: -3px; top: 120px; }
 .fg-phone-win::before { width: 74px; height: 22px; top: 8px; }
 .fg-phone .fg-sptop { padding-top: 38px; }
+/* #736（追加指示2）：緑っぽさをなくし、Apple の参考写真に寄せる。背景はごく淡い無彩色の無地（ミント・緑は使わない）。
+   ノートPC の画面は FishGate を画面いっぱいに広げず、デスクトップ（壁紙・上端のメニューバー・下端の Dock）を残し、その内側に角丸のブラウザ窓を置く。
+   スマホは縦長（約 19.5:9）で、高さをノートPC全体の約 80% にして左前方に重ねる（倍率は landing-fit.js が PC・スマホ幅の両方で設定）。 */
+.fg-panel { background: #f3f3f5; background-image: none; box-shadow: none; }
+.fg-pcfit { width: 86%; }
+.fg-pcfit .fg-stage { box-shadow: 0 0 0 1px rgba(255,255,255,0.1) inset, 0 40px 60px -28px rgba(0,0,0,0.38), 0 14px 24px -14px rgba(0,0,0,0.3); }
+.fg-lapbase { box-shadow: 0 18px 30px -14px rgba(0,0,0,0.35); }
+.fg-desk { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 6px 6px 2px 2px; background: radial-gradient(120% 90% at 20% 10%, #f0f0f0 0%, #cfcfcf 45%, #9e9e9e 100%); }
+.fg-menubar { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 24px; display: flex; align-items: center; gap: 12px; padding: 0 14px; background: rgba(255,255,255,0.55); border-bottom: 1px solid rgba(0,0,0,0.08); }
+.fg-menubar i { display: block; height: 7px; border-radius: 4px; background: rgba(20,20,20,0.55); width: 26px; }
+.fg-menubar i.logo { width: 10px; height: 10px; border-radius: 50%; background: #1a1a1a; }
+.fg-menubar i.b { width: 38px; background: rgba(20,20,20,0.75); }
+.fg-menubar i.s { width: 14px; }
+.fg-menubar .sp { flex: 1; }
+.fg-pcfit .fg-bwin { position: absolute; z-index: 1; left: 6%; right: 6%; top: 40px; bottom: 74px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(0,0,0,0.16), 0 24px 40px -12px rgba(0,0,0,0.45), 0 6px 14px rgba(0,0,0,0.22); }
+.fg-dock { position: absolute; z-index: 2; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 10px; padding: 8px 12px; border-radius: 18px; background: rgba(255,255,255,0.5); box-shadow: 0 0 0 1px rgba(255,255,255,0.55) inset, 0 6px 16px rgba(0,0,0,0.2); }
+.fg-dock i { display: block; width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(180deg, #8a8a8a, #4a4a4a); }
+.fg-dock i:nth-child(2n) { background: linear-gradient(180deg, #f6f6f6, #bdbdbd); }
+.fg-dock i:nth-child(3n) { background: linear-gradient(180deg, #5c5c5c, #1f1f1f); }
+.fg-dock i:nth-child(4) { background: linear-gradient(180deg, #fff, #d8d8d8); }
+.fg-phone { width: 260px; aspect-ratio: 9 / 19.5; display: flex; transform-origin: 0 100%; transform: scale(var(--fg-ps, 0.8)); left: 0; bottom: -3%; }
+.fg-phone-win { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.fg-phone .fg-sp-only { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.fg-phone .fg-wv-sp { flex: 1; min-height: 0; overflow: hidden; }
+.fg-phone .fg-spbot { margin-top: auto; }
+@media (max-width: 760px) {
+  .fg-phone { bottom: 0; }
+  .fg-pcfit { width: 1000px; transform: scale(var(--fg-s, 0.3)); }
+}
 </style>
 </head>
 <body>
@@ -456,7 +485,9 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                 <div class="fg-float" role="img" aria-label="FishGate のワークスペースの画面（パソコンとスマホ）。ヨハネの福音書 1章1〜3節のギリシャ語本文と口語訳・WEB を節ごとに並べ、パソコンの画面では右に1節の語義を出している。">
                 <div class="fg-pcfit">
                 <div class="fg-stage">
-                    <div class="fg-win" aria-hidden="true">
+                    <div class="fg-desk">
+                    <div class="fg-menubar"><i class="logo"></i><i class="m b"></i><i class="m"></i><i class="m"></i><i class="m"></i><span class="sp"></span><i class="m s"></i><i class="m s"></i><i class="m b"></i></div>
+                    <div class="fg-win fg-bwin" aria-hidden="true">
                         <div class="fg-chrome"><span class="dots"><i></i><i></i><i></i></span><span class="tab">FishGate</span><span class="addr">moreskosh.com/prep/jhn/1-1-3</span></div>
                         <div class="fg-pc-only">
                         <div class="fg-wbar"><span class="brand">FishGate</span><span class="home">ホーム</span><span class="sp"></span><i>‹</i><i class="sel">ヨハネの福音書</i><i class="sel">1章</i><i class="sel">1</i><span class="lbl">–</span><i class="sel">3</i><span class="lbl">節</span><i>›</i><span class="sp"></span><i class="pill">記録</i><i class="pill">検索</i><i class="pill dark">書き出す</i><i class="av"></i></div>
@@ -491,6 +522,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                             </div>
                         </div>
                         </div>
+                    </div>
+                    <div class="fg-dock"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                     </div>
                 </div>
                     <div class="fg-lapbase" aria-hidden="true"></div>

@@ -3,7 +3,7 @@
  *
  * 見せ方だけの部品。PC の画面は横長の比率を保ったまま（設計幅 1000px）全体を縮小し、スマホの画面は丸い枠のまま縮小して重ねる。
  * 計算した倍率と高さを CSS 変数（--fg-s・--fg-ps・--fg-h・--fg-ph）として .fg-float に置くだけ。JS が無い・reduce でも動く（初期値で収まる）。
- * 広い幅（761px 以上）では何もしない（CSS 側で通常の配置）。
+ * PC 幅ではスマホの倍率だけを設定する（#736 追加指示2：高さをノートPC全体の約 80% に保つ）。
  */
 (function () {
   'use strict';
@@ -22,12 +22,13 @@
   const DESIGN_W = 1000, PHONE_W = 260;
   const fit = () => {
     const mobile = window.matchMedia('(max-width: 760px)').matches;
-    if (!mobile) { float.style.removeProperty('--fg-s'); float.style.removeProperty('--fg-ps'); float.style.removeProperty('--fg-h'); float.style.removeProperty('--fg-ph'); return; }
     const w = float.clientWidth;
-    const s = (w * 0.84) / DESIGN_W;          /* ノートPC はパネルの幅の 84%（右後方）。設計幅 1000px を縮小 */
-    float.style.setProperty('--fg-s', String(s));
-    float.style.setProperty('--fg-ps', String(Math.min(1, s * 1.1)));   /* スマホは PC 幅の構図と同じ比率で、左前方に重ねる */
-    float.style.setProperty('--fg-h', pcfit.offsetHeight + 'px');
+    const s = (w * 0.86) / DESIGN_W;          /* スマホ幅：ノートPC は幅の 86%（右後方）。設計幅 1000px を縮小 */
+    if (mobile) { float.style.setProperty('--fg-s', String(s)); float.style.setProperty('--fg-h', pcfit.offsetHeight + 'px'); }
+    else { float.style.removeProperty('--fg-s'); float.style.removeProperty('--fg-h'); }
+    /* スマホの高さ＝ノートPC全体（本体を含む）の高さの約 80%（#736 追加指示2）。PC・スマホ幅の両方で、構図の比率を保つ */
+    const pcH = pcfit.offsetHeight * (mobile ? s : 1);
+    float.style.setProperty('--fg-ps', String(Math.min(1, (0.8 * pcH) / phone.offsetHeight)));
     float.style.setProperty('--fg-ph', phone.offsetHeight + 'px');
   };
   fit();
