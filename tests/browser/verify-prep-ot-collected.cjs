@@ -103,11 +103,12 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await page.goto(base + '/prep/deu/6-4-9');
     await settle(page);
     const chip0 = await page.evaluate(() => { const c = document.querySelector('#cmp-bar .cmp-coll-chip'); return c ? { on: c.getAttribute('aria-pressed'), t: c.textContent.trim() } : null; });
-    check('A PC・旧約：箇所バーに「記録」が出る（押される前は本文だけ）', chip0 && chip0.on === 'false' && (await units(page)) === 'mine', JSON.stringify(chip0));
+    /* #730 追加指示：ヘブライ語の無いアカウントの旧約の本文の面は、既定が口語訳（unit＝otread）。以前は自分の訳文（mine） */
+    check('A PC・旧約：箇所バーに「記録」が出る（押される前は本文だけ）', chip0 && chip0.on === 'false' && (await units(page)) === 'otread', JSON.stringify(chip0));
     await page.click('#cmp-bar .cmp-coll-chip');
     await page.waitForTimeout(500);
     const a1 = await page.evaluate(() => ({ units: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), head: (document.querySelector('.cmp-pane[data-unit="collected"] .cmp-pane-h') || {}).textContent || '', form: !!document.querySelector('.cmp-pane[data-unit="collected"] [data-coll="save"]'), pressed: document.querySelector('#cmp-bar .cmp-coll-chip').getAttribute('aria-pressed'), toast: document.querySelectorAll('#cmp-toast').length, tgt: (document.querySelector('.cmp-coll-tgt') || {}).textContent || '' }));
-    check('A 記録を押すと本文の右に記録の面（メモの欄あり・押下状態・知らせなし）', a1.units === 'mine,collected' && /記録/.test(a1.head) && a1.form && a1.pressed === 'true' && a1.toast === 0, JSON.stringify(a1));
+    check('A 記録を押すと本文の右に記録の面（メモの欄あり・押下状態・知らせなし）', a1.units === 'otread,collected' && /記録/.test(a1.head) && a1.form && a1.pressed === 'true' && a1.toast === 0, JSON.stringify(a1));
     check('A 対象は開いている箇所全体（4–9節）', /4–9節/.test(a1.tgt), a1.tgt);
     await shot(page, 'pc-ot-collected');
     /* B：メモを保存 */
@@ -127,7 +128,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     /* もう一度押す（記録の面が出ているときは本文だけに戻さず、その面へ移るだけ＝新約の挙動に合わせる）→ 閉じるのは「本文だけにする」 */
     await page.click('.cmp-pane[data-unit="collected"] [data-act="close"]');
     await page.waitForTimeout(400);
-    check('A 「本文だけにする」で本文だけに戻る', (await units(page)) === 'mine', await units(page));
+    check('A 「本文だけにする」で本文だけに戻る', (await units(page)) === 'otread', await units(page));
     /* B：再読み込み後も残る */
     await page.reload();
     await settle(page);
@@ -164,7 +165,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await page.tap('#cmp-mnav [data-pnav="text"]');
     await page.waitForTimeout(500);
     const d2 = await page.evaluate(() => ({ units: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset.pnav }));
-    check('D スマホ：読むで本文（自分の訳文のレーン）に戻る', d2.units === 'mine' && d2.cur === 'text', JSON.stringify(d2));
+    check('D スマホ：読むで本文（旧約の本文の面。既定は口語訳。#730）に戻る', d2.units === 'otread' && d2.cur === 'text', JSON.stringify(d2));
     await shot(page, 'phone-ot-read');
     check('D ページのエラー・CSP の拒否なし（スマホ）', page.errors.length === 0 && page.csp.length === 0, page.errors.concat(page.csp).join(' | '));
     await ctx.close();
