@@ -6,7 +6,7 @@
  * 横取りして模擬する（実プロジェクトには接続しない。verify-prep-wordcard.cjs・verify-prep-red-deu.cjs と同じ模擬）。
  *
  * 受け入れ条件との対応（スマホ幅 390×844。PC は 1366×900）：
- *   K1. 下部ナビは4項目（ホーム／読む／記録／検索）。現在地（読む）は aria-current・塗りのアイコン・カプセルの背景。
+ *   K1. 下部ナビは3項目（ホーム／読む／記録する。#738）。現在地（読む）は aria-current・塗りのアイコン・カプセルの背景。
  *       画面下に浮くピル（左右と下に余白、半透明＋ぼかし、角丸）。文字が切れず、横にあふれない。記録の件数は残る
  *   K2. 上部バーは1段（高さ 48px 以下）：左＝箇所名「ヨハネ 1:1–5 ▾」、右＝書き出す（文字ボタン）・円形のアバター（頭文字）。
  *       #723：上部バーは外した。箇所名はナビの上のピル、書き出す・アバターはナビの行の丸い「…」のメニューの中（期待値を直した）。
@@ -21,13 +21,13 @@
  *       「← 本文」で元のタブ・本文の位置・語の選択に戻り、語のカードが出る
  *   K7. 語を選んでいないときに語の詳細が開く経路は無い（保存済みの構成が語の面でも・#m=word でも本文が開く）
  *   K8. 説明文は初回のみ：順路の案内は初回に出て、開き直すと出ない（閉じなくても）
- *   K9. 旧約（申命記・赤版）：骨格が成立（4項目・1段のバー・材料の1行）。「記録」は押せて記録の面が開く（#720）。ヘブライ語の注記は初回のみ。
+ *   K9. 旧約（申命記・赤版）：骨格が成立（3項目・1段のバー・材料の1行）。「記録」は押せて記録の面が開く（#720）。ヘブライ語の注記は初回のみ。
  *       比較（ヘブライ語の行）でも横にあふれない
  *   K10. 本文の表示領域（390×844、ヨハネ 1:1–51）：面の本体の高さと、下部ナビより上に見える高さが、変更前（682px）より広い
  *        （#726：本体＋節の材料の置き場所の見える部分で測る。並行箇所・相互参照は従来は本体の中に続いていたため）
  *   K11. スマホ画面のアイコンはすべて同じセット（svg.fg-ico）
  *   K12. PC 幅は従来の上部バー（FishGate・書の select・検索）と材料の操作のまま。スマホの部品（箇所ボタン・材料のボタン・シート）は無い
- *   K13. ダッシュボード（ホーム）も同じ4項目のピル。右上は円形のアバター、入力欄の虫眼鏡も共通のアイコン
+ *   K13. ダッシュボード（ホーム）も同じ3項目のピル。右上は円形のアバター、入力欄の虫眼鏡も共通のアイコン
  *   あわせて：ページのエラー・CSP の拒否なし
  *
  * 実行：node tests/browser/verify-prep-skeleton.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -172,13 +172,13 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.goto(base + '/prep/jhn/1-1-5');
     await wsReady(page);
     const nav = await navItems(page);
-    check('K1 下部ナビは4項目（ホーム／読む／記録／検索）', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索', nav.map((x) => x.l).join());
+    check('K1 下部ナビは3項目（#738：ホーム／読む／記録する）', nav.map((x) => x.l).join() === 'ホーム,読む,記録する', nav.map((x) => x.l).join());
     const cur = nav.find((x) => x.cur);
     check('K1 現在地は「読む」：aria-current・塗りのアイコン（ほかは線画）', cur && cur.id === 'text' && cur.fill && nav.filter((x) => x.fill).length === 1, JSON.stringify(nav));
     const shape = await navShape(page);
     check('K1 画面下に浮くピル（固定・左右と下に余白・角丸・半透明＋ぼかし・影）', shape.pos === 'fixed' && shape.left >= 8 && shape.right >= 8 && shape.bottom >= 8 && shape.radius >= shape.h / 2 - 1 && shape.blur && /rgba\(255, 255, 255, 0\.\d+\)/.test(shape.bg) && shape.shadow, JSON.stringify(shape));
     check('K1 選択中はカプセルの背景（非選択は背景なし）', shape.onBg && shape.onBg !== 'rgba(0, 0, 0, 0)', shape.onBg);
-    check('K1 4項目の文字が切れず、横にあふれない', !shape.overflow);
+    check('K1 3項目の文字が切れず、横にあふれない', !shape.overflow);
     const bi = await barInfo(page);
     check('K2 上部バーは無い（#723：高さ 0・操作なし。本文は画面の上端から）', bi.h === 0 && bi.ctrls === 0, JSON.stringify(bi));
     check('K2 箇所名「ヨハネ 1:1–5」はナビの上のピル（#723。書・章・節の select は出ていない）', bi.place === 'ヨハネ 1:1–5' && !bi.bookVisible, bi.place);
@@ -205,8 +205,9 @@ const bodyBox = (page) => page.evaluate(() => {
     await wsReady(page);
     const b = await bodyBox(page);
     /* #728：箇所チップの行は常に出る（現在地チップ）。変更前の値は行が無い形なので、行の高さを足して比べる（行は verify-prep-place-chips C1 で測る） */
-    const rowH = await page.evaluate(() => { const r = document.getElementById('cmp-chips'); return r && !r.hidden ? Math.round(r.getBoundingClientRect().height) : 0; });
-    check(`K10 本文の面の本体が広がった（変更前 ${BEFORE_BODY}px。箇所チップの行 ${rowH}px を除いて比べる）`, b.h + rowH > BEFORE_BODY, `本体 ${b.h}px＋行 ${rowH}px（+${b.h + rowH - BEFORE_BODY}）`);
+    const rowH = await page.evaluate(() => { const r = document.getElementById('cmp-chips'); return r && !r.hidden ? Math.round(r.getBoundingClientRect().height) : 0; })
+      + await page.evaluate(() => Math.round(document.getElementById('cmp-look').getBoundingClientRect().height));   /* #738：「本文／調べる」の行も除いて比べる */
+    check(`K10 本文の面の本体が広がった（変更前 ${BEFORE_BODY}px。箇所チップと本文／調べるの行 ${rowH}px を除いて比べる）`, b.h + rowH > BEFORE_BODY, `本体 ${b.h}px＋行 ${rowH}px（+${b.h + rowH - BEFORE_BODY}）`);
     check(`K10 下部ナビより上に見える本文の高さも広がった（変更前 ${BEFORE_BODY}px。行を除いて比べる）`, b.visible + rowH > BEFORE_BODY, `見える高さ ${b.visible}px＋行 ${rowH}px（+${b.visible + rowH - BEFORE_BODY}）、本体の上端 ${b.top}px`);
     console.log(`INFO  K10 実測（390×844、ヨハネ 1:1–51）：本体＋領域 ${b.h}px（うち節の材料の置き場所 ${b.zone}px）／下部ナビより上 ${b.visible}px／本体の上端 ${b.top}px`);
     const end = await page.evaluate(async () => {
@@ -501,7 +502,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await wsReady(page);
     await page.waitForFunction(() => document.querySelector('.red-w'), null, { timeout: 20000 }).catch(() => {});
     const nav = await navItems(page);
-    check('K9 旧約でも下部ナビは4項目、押せないものは無い（#720：記録も押せる）', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索' && nav.every((x) => !x.off), JSON.stringify(nav));
+    check('K9 旧約でも下部ナビは3項目、押せないものは無い（#720：記録も押せる）', nav.map((x) => x.l).join() === 'ホーム,読む,記録する' && nav.every((x) => !x.off), JSON.stringify(nav));
     const bi = await barInfo(page);
     check('K9 旧約でも上部バーは無く（#723）、箇所名はナビの上のピル（申命 6:4–9）', bi.h === 0 && bi.ctrls === 0 && bi.place === '申命 6:4–9', JSON.stringify(bi));
     const head = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h'); return { mat: (h.querySelector('.cmp-mat-b') || {}).textContent || '', seg: [...h.querySelectorAll('.cmp-seg .cmp-rtab')].map((b) => b.textContent).join('|') }; });
@@ -541,11 +542,11 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.goto(base + '/prep/jhn/1-1-5');
     await wsReady(page);
     const pc = await page.evaluate(() => ({
-      brand: !!document.querySelector('#cmp-bar .cmp-brand'), book: !!document.querySelector('#cmp-bar .cmp-bar-place #cmp-book'), search: !!document.querySelector('#cmp-bar [data-act="search"]'),
+      brand: !!document.querySelector('#cmp-bar .cmp-brand'), book: !!document.querySelector('#cmp-bar .cmp-bar-place #cmp-book'), search: document.querySelectorAll('#cmp-bar .cmp-look-b').length === 2 && !document.querySelector('#cmp-bar [data-act="search"]'),
       exp: !!document.querySelector('#cmp-bar .cmp-btn-primary[data-act="export"]'), placeB: !!document.querySelector('.cmp-place-b'), matB: !!document.querySelector('.cmp-mat-b'), sheet: !!document.querySelector('.cmp-sheet'),
       rtab: [...document.querySelectorAll('.cmp-rtab')].map((b) => b.textContent).join('|'), nav: document.getElementById('cmp-mnav').innerHTML === '', wd: document.getElementById('cmp-root').classList.contains('is-wd'),
     }));
-    check('K12 PC 幅は従来の上部バー（FishGate・書の select・検索・黒い書き出す）と面のタブのまま。スマホの部品は無い', pc.brand && pc.book && pc.search && pc.exp && !pc.placeB && !pc.matB && !pc.sheet && /1節ずつ比較して読む/.test(pc.rtab) && pc.nav && !pc.wd, JSON.stringify(pc));
+    check('K12 PC 幅は従来の上部バー（FishGate・書の select・本文／調べる・黒い書き出す。#738）と面のタブのまま。スマホの部品は無い', pc.brand && pc.book && pc.search && pc.exp && !pc.placeB && !pc.matB && !pc.sheet && /1節ずつ比較して読む/.test(pc.rtab) && pc.nav && !pc.wd, JSON.stringify(pc));
     await tapWord(page, LOGOS);
     await page.waitForTimeout(600);
     const pcw = await page.evaluate(() => ({ insp: window.__compare.inspector(), card: !document.getElementById('cmp-wcard').hidden }));
@@ -563,7 +564,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.waitForTimeout(800);
     const nav = await navItems(page, '#dsh-nav');
     const shape = await navShape(page, '#dsh-nav');
-    check('K13 ダッシュボードも4項目（ホーム＝現在地）、浮くピル', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索' && (nav.find((x) => x.cur) || {}).id === 'home' && shape.pos === 'fixed' && shape.bottom >= 8 && shape.left >= 8 && !shape.overflow, JSON.stringify({ nav, shape }));
+    check('K13 ホームも3項目（ホーム＝現在地）、浮くピル', nav.map((x) => x.l).join() === 'ホーム,読む,記録する' && (nav.find((x) => x.cur) || {}).id === 'home' && shape.pos === 'fixed' && shape.bottom >= 8 && shape.left >= 8 && !shape.overflow, JSON.stringify({ nav, shape }));
     const find = await page.evaluate(() => { const f = document.getElementById('dsh-find'); const n = document.getElementById('dsh-nav').getBoundingClientRect(); if (!f || f.hidden) return null; const r = f.getBoundingClientRect(); return { findBottom: Math.round(r.bottom), navTop: Math.round(n.top) }; });
     check('K13 ダッシュボードの箇所の入力欄はナビに重ならない', !find || find.findBottom <= find.navTop, JSON.stringify(find));
     const dav = await page.evaluate(() => {

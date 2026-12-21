@@ -6,7 +6,7 @@
  *  A. 下部ピル配置（スマホ幅 390×844）
  *   A1. 上部バーが無い：本文の面は画面の上端から始まる（.cmp-bar の高さ 0）
  *   A2. 読む：ナビの上にピル［箇所▾｜材料▾｜本文／1節ずつ］（#724：「読む／比較」→「本文／1節ずつ」）。ピルは半透明＋ぼかし。ナビの下には何もない
- *   A3. ナビの行：左に丸い「…」、右にナビのピル（ホーム／読む／記録／検索）。戻る先が無いとき戻るボタンは出ない。
+ *   A3. ナビの行：左に丸い「…」、右にナビのピル（ホーム／読む／記録する。#738）。戻る先が無いとき戻るボタンは出ない。
  *       戻る先があるとき（検索から開いた）だけ「…」の左に戻るボタンが出る。「…」は戻るに変わらない
  *   A4. 「…」の中身：書き出す・取り込む・本文の文字の大きさ（#725）・アカウント（状態・学生の申告・ログアウト）・使い方・FishGateについて（規約・プライバシー）
  *   A5. 本文の最後の行がピル・ナビに隠れない（最後までスクロールしたとき、最後の節の下端がピルの上端より上）
@@ -126,7 +126,8 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const pane = await rectOf(page, '.cmp-pane');
       /* #728：箇所チップの行（現在地チップ）は常に出る＝面はその行（49px 程度）の下から始まる。行の中身は verify-prep-place-chips */
       const rowH = await page.evaluate(() => { const r = document.getElementById('cmp-chips'); return r && !r.hidden ? Math.round(r.getBoundingClientRect().height) : 0; });
-      check('A1 上部バーが無い（バーの高さ 0・面が箇所チップの行の下から）', bar === 0 && rowH > 0 && rowH <= 52 && pane && Math.abs(pane.top - rowH) < 2, `bar=${bar} row=${rowH} paneTop=${pane && pane.top}`);
+      const lookH = await page.evaluate(() => Math.round(document.getElementById('cmp-look').getBoundingClientRect().height));   /* #738：「本文／調べる」の行 */
+      check('A1 上部バーが無い（バーの高さ 0・面が箇所チップの行と「本文／調べる」の行の下から）', bar === 0 && rowH > 0 && rowH <= 52 && lookH > 0 && lookH <= 52 && pane && Math.abs(pane.top - rowH - lookH) < 2, `bar=${bar} row=${rowH} look=${lookH} paneTop=${pane && pane.top}`);
       const pill = await rectOf(page, '.cmp-pane-h.cmp-pill-h');
       const nav = await rectOf(page, '#cmp-mnav');
       const pillParts = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h.cmp-pill-h'); return { place: !!h.querySelector('.cmp-place-b'), mat: !!(h.querySelector('.cmp-mat-b') && !h.querySelector('.cmp-mat-b').hidden), seg: [...h.querySelectorAll('.cmp-rtab')].map((x) => x.textContent.trim()) }; });
@@ -142,8 +143,8 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const more = await rectOf(page, '#cmp-dockl .cmp-more-b');
       const noBack = !(await visible(page, '#cmp-dockl .cmp-linkback'));
       const navLabels = await texts(page, '#cmp-mnav a, #cmp-mnav button');
-      check('A3 ナビの行：左に丸い「…」、右にナビのピル（ホーム／読む／記録／検索）。戻る先が無いので戻るは出ない',
-        dock && more && nav && more.right <= nav.left + 1 && Math.abs(more.bottom - nav.bottom) < 6 && noBack && ['ホーム', '読む', '記録', '検索'].every((x) => navLabels.some((t) => t.includes(x))),
+      check('A3 ナビの行：左に丸い「…」、右にナビのピル（ホーム／読む／記録する。#738）。戻る先が無いので戻るは出ない',
+        dock && more && nav && more.right <= nav.left + 1 && Math.abs(more.bottom - nav.bottom) < 6 && noBack && ['ホーム', '読む', '記録する'].every((x) => navLabels.some((t) => t.includes(x))) && navLabels.filter((t) => /検索/.test(t)).length === 0,
         JSON.stringify({ more, nav, noBack, navLabels }));
       await shot(page, 'sp-read');
       /* A4：「…」 */

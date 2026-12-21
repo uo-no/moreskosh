@@ -138,8 +138,10 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await page.waitForTimeout(400);
     const before = await state(page);
     await shot(page, 'pc-ws-before');
-    check('G1 箇所バーに検索の入口（1つ）', (await page.$$('#cmp-bar [data-act="search"]')).length === 1);
-    await Promise.all([page.waitForNavigation(), page.click('#cmp-bar [data-act="search"]')]);
+    /* #738：検索の入口は読むの中の切り替え「調べる」の中へ移した */
+    await page.click('#cmp-bar .cmp-look-b[data-look="lookup"]');
+    check('G1 調べるの中に検索の入口（1つ）', (await page.$$('#cmp-lookup [data-act="search"]')).length === 1);
+    await Promise.all([page.waitForNavigation(), page.click('#cmp-lookup [data-act="search"]')]);
     const su = dec(page.url());
     check('G1 同じタブで /ja/search/λόγος?fg=/prep/jhn/1-1&fgw=1.5', /\/ja\/search\/λόγος\?fg=\/prep\/jhn\/1-1&fgw=1\.5$/.test(su), su);
     await searchReady(page);
@@ -222,7 +224,8 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     } else check('G10 コピーのボタンがある', false);
 
     /* G3：Greekn の「← 戻る」からも元の箇所へ（もう一度検索へ行って、帯から戻る） */
-    await Promise.all([page.waitForNavigation(), page.click('#cmp-bar [data-act="search"]')]);
+    await page.click('#cmp-bar .cmp-look-b[data-look="lookup"]');
+    await Promise.all([page.waitForNavigation(), page.click('#cmp-lookup [data-act="search"]')]);
     await searchReady(page);
     await Promise.all([page.waitForNavigation(), page.click('#fg-return .fg-return-a')]);
     await wsReady(page);
@@ -389,11 +392,12 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await page.evaluate(() => window.__compare.selectToken('n43001001005'));
     await page.waitForTimeout(400);
     const nav = await page.$$eval('#cmp-mnav a, #cmp-mnav button', (x) => x.length).catch(() => 0);
-    check('G12 下部ナビは4項目（#719 でホーム／読む／記録／検索。#713 の5項目から「語」を外した）', nav === 4, String(nav));
-    const sb = await page.$('#cmp-mnav [data-pnav="search"]');
-    check('G12 検索の入口は下部ナビ（#713。上部バーの虫眼鏡は無い）', !!sb && await sb.isVisible() && !(await page.$('#cmp-bar [data-act="search"]')));
+    check('G12 下部ナビは3項目（#738：ホーム／読む／記録する。検索は読むの中の「調べる」へ）', nav === 3, String(nav));
+    await page.click('#cmp-look .cmp-look-b[data-look="lookup"]');
+    const sb = await page.$('#cmp-lookup [data-act="search"]');
+    check('G12 検索の入口は読むの「調べる」の中（#738。下部ナビ・上部バーには無い）', !!sb && await sb.isVisible() && !(await page.$('#cmp-mnav [data-pnav="search"]')) && !(await page.$('#cmp-bar [data-act="search"]')));
     await shot(page, 'mobile-ws');
-    await Promise.all([page.waitForNavigation(), page.click('#cmp-mnav [data-pnav="search"]')]);
+    await Promise.all([page.waitForNavigation(), page.click('#cmp-lookup [data-act="search"]')]);
     await searchReady(page);
     const ov = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check('G12 検索結果のボタンで横にはみ出さない', ov <= 1, String(ov));

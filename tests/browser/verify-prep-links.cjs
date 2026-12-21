@@ -224,7 +224,7 @@ const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map
     const m = await page.evaluate(() => ({ pl: !!document.querySelector('.cmp-mz-pl .cmp-link-i'), inBody: document.querySelectorAll('.cmp-body .cmp-pl-note, .cmp-body .cmp-xr-sec').length, xr: (document.querySelector('.cmp-mz-xr .cmp-link-lead') || {}).textContent || '', tabs: [...document.querySelectorAll('.cmp-itab')].map((b) => b.dataset.itab).join('|') }));
     check('K9 スマホ幅：並行箇所は本文の面の下の領域に出る（本文の中には続けない。#726）', m.pl && m.inBody === 0, JSON.stringify(m));
     check('K9 スマホ幅：同じ領域に「相互参照」（選択中の節）', /^27:57 の相互参照/.test(m.xr), m.xr);
-    check('K9 スマホ幅：下部ナビは増えない（4項目。#719 でホーム／読む／記録／検索に）', nav === 4, `nav=${nav}`);
+    check('K9 スマホ幅：下部ナビは増えない（3項目。#738：ホーム／読む／記録する）', nav === 3, `nav=${nav}`);
     await shot(page, 'mobile-parallels');
 
     /* K10〜K12（#726 で #714 の畳んだ形を置き換え）：スマホ幅の相互参照は見出し＋横に並ぶカード。選択中の節に追随する */

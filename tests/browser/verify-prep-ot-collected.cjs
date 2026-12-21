@@ -9,7 +9,7 @@
  *   B. メモを保存：POST /rest/v1/collected_items に book＝DEU・chapter＝6・verse＝4・verse_end＝9・kind＝memo が送られる。
  *      再読み込み後も（箇所バーの件数と記録の面に）残る
  *   C. 書き出し：パネルの件数に旧約のメモが入り、テキストの書き出しに箇所（申命記 6:4–9）とメモの本文が含まれる
- *   D. スマホ幅：下部ナビは4項目で押せないものが無い。記録を押すと記録の1面（理由の知らせは出ない）。読むで本文に戻る。件数のバッジ。はみ出しなし
+ *   D. スマホ幅：下部ナビは3項目で押せないものが無い。記録を押すと記録の1面（理由の知らせは出ない）。読むで本文に戻る。件数のバッジ。はみ出しなし
  *   E. 新約の回帰：ローマ 1:1–7 の記録（PC のインスペクタ・スマホの下部ナビ）は従来どおり。旧約から新約へ移ると旧約の記録の面は閉じる
  *   あわせて：ページのエラー・CSP の拒否なし
  *
@@ -156,7 +156,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await page.goto(base + '/prep/deu/6-4-9');
     await settle(page);
     const nav = await page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e) => ({ id: e.dataset.pnav, l: e.querySelector('.pnav-l').textContent.trim(), off: e.classList.contains('is-off'), cur: e.getAttribute('aria-current') === 'page', n: (e.querySelector('.pnav-n') || {}).textContent || '' })));
-    check('D スマホ・旧約：下部ナビは4項目で、押せないものは無い（バッジは記録に2）', nav.map((x) => x.l).join() === 'ホーム,読む,記録,検索' && nav.every((x) => !x.off) && nav.find((x) => x.cur).id === 'text' && nav.find((x) => x.id === 'collected').n === '2', JSON.stringify(nav));
+    check('D スマホ・旧約：下部ナビは3項目で、押せないものは無い（バッジは記録に2）', nav.map((x) => x.l).join() === 'ホーム,読む,記録する' && nav.every((x) => !x.off) && nav.find((x) => x.cur).id === 'text' && nav.find((x) => x.id === 'collected').n === '2', JSON.stringify(nav));
     await page.tap('#cmp-mnav [data-pnav="collected"]');
     await page.waitForTimeout(500);
     const d1 = await page.evaluate(() => ({ units: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset.pnav, toast: document.querySelectorAll('#cmp-toast').length, memo: [...document.querySelectorAll('.cmp-coll-body')].map((e) => e.textContent).join(), over: document.documentElement.scrollWidth - innerWidth }));
@@ -196,7 +196,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await page.tap('#cmp-mnav [data-pnav="collected"]');
     await page.waitForTimeout(400);
     const u = await units(page);
-    check('E 新約・スマホ：下部ナビ4項目・記録で記録の面（従来どおり）', nav === 'home,text,collected,search' && u === 'collected', nav + ' / ' + u);
+    check('E 新約・スマホ：下部ナビ3項目・記録で記録の面（従来どおり）', nav === 'home,text,collected' && u === 'collected', nav + ' / ' + u);
     await ctx.close();
   }
 
