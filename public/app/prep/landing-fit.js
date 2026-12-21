@@ -17,16 +17,17 @@
   if (!float) return;
   const stage = float.querySelector('.fg-stage');
   const phone = float.querySelector('.fg-phone');
-  if (!stage || !phone) return;
+  const pcfit = float.querySelector('.fg-pcfit');
+  if (!stage || !phone || !pcfit) return;
   const DESIGN_W = 1000, PHONE_W = 260;
   const fit = () => {
     const mobile = window.matchMedia('(max-width: 760px)').matches;
     if (!mobile) { float.style.removeProperty('--fg-s'); float.style.removeProperty('--fg-ps'); float.style.removeProperty('--fg-h'); float.style.removeProperty('--fg-ph'); return; }
-    const w = float.parentElement.clientWidth;
-    const s = w / DESIGN_W;
+    const w = float.clientWidth;
+    const s = (w * 0.84) / DESIGN_W;          /* ノートPC はパネルの幅の 84%（右後方）。設計幅 1000px を縮小 */
     float.style.setProperty('--fg-s', String(s));
-    float.style.setProperty('--fg-ps', String(Math.min(1, s * 1.6)));
-    float.style.setProperty('--fg-h', stage.offsetHeight + 'px');
+    float.style.setProperty('--fg-ps', String(Math.min(1, s * 1.1)));   /* スマホは PC 幅の構図と同じ比率で、左前方に重ねる */
+    float.style.setProperty('--fg-h', pcfit.offsetHeight + 'px');
     float.style.setProperty('--fg-ph', phone.offsetHeight + 'px');
   };
   fit();

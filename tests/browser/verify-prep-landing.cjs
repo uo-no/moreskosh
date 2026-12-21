@@ -29,6 +29,8 @@
  *     見本画面は PC・スマホの両方を常に見せる（W5）。W1 は「無い」確認に、W2・T1・T2・V4b・V5 は新しい文面に置き換えた。
  *   - #734：冒頭は FishGate（小さめの製品名の行）→ コピー（大きく横一列1行）→ CTA → ボタン下の1行。副文は見本画面の下・「説教準備の流れ」の前（F2・W8）。
  *   - #735：冒頭のスペースと配置を Apple に寄せる（W9・W9b）。製品名の上の余白・小さめ中央ピルの CTA・軽いボタン下の1行・見本画面までの余白・上部の帯の FishGate の出し入れ。
+ *   - #736：見本画面を Apple の製品写真の構図に。ミント色の角丸パネルの上に、右後方にノートPC（薄いベゼル・上部中央のカメラの点・横長）、左前方にスマホが重なる（W5）。
+ *   - #736（追加指示）：実物の端末らしく。PC＝ブラウザ窓・カメラ・ヒンジ・本体、スマホ＝ステータス表示・Dynamic Island・側面のボタン（W5b）。O は信号色のボタンのみ例外、W5 は左前方・ミントのパネルに書き換え。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -183,12 +185,13 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       const bad = [];
       const sat = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return false; const [r, g, b, a] = m[1].split(',').map((x) => parseFloat(x)); if (a === 0) return false; return Math.max(r, g, b) - Math.min(r, g, b) > 6; };
       for (const el of [document.documentElement, ...document.querySelectorAll('body, body *')]) {
+        if (el.closest('.fg-chrome .dots')) continue; /* #736：ブラウザ窓の信号色の3つのボタン（端末の再現）だけは例外 */
         const cs = getComputedStyle(el);
         for (const k of ['color', 'backgroundColor', 'borderTopColor', 'borderLeftColor', 'borderBottomColor']) if (sat(cs[k])) bad.push(`${el.tagName}.${el.className} ${k}=${cs[k]}`);
       }
       return bad;
     });
-    check('O 色は無彩色のみ（緑のアクセントを持ち込まない）', chroma.length === 0, chroma.slice(0, 5).join(' ／ '));
+    check('O 文字・面・枠の色は無彩色のみ（緑のアクセントを持ち込まない）。見本画面の背景のミント色のパネルは背景グラデーションの装飾、ブラウザ窓の信号色の3つのボタンは端末の再現で、いずれも #736 の指示による', chroma.length === 0, chroma.slice(0, 5).join(' ／ '));
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     check('P 背景は白', bg === 'rgb(255, 255, 255)', bg);
     await page.evaluate(() => window.scrollTo(0, 1400)); await page.waitForTimeout(500);
@@ -234,9 +237,12 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       const bgw = await page.evaluate(() => { const e = document.querySelector('.fg-bgword'); const cs = getComputedStyle(e); return { disp: cs.display, a: parseFloat((cs.color.match(/[\d.]+\)$/) || ['0'])[0]), h: e.getBoundingClientRect().height }; });
       check(`R4 ${label}幅（${w}×${h}）：背景の薄いギリシャ語が出ている（#655）`, bgw.disp !== 'none' && bgw.a > 0 && bgw.h > 200, JSON.stringify(bgw));
       /* #733 W5：どの幅でも PC の画面とスマホの画面の両方が見え、画面内に収まる。PC 幅はスマホを PC の右下に重ね、スマホ幅は PC の下に少し重ねる */
-      const dv = await page.evaluate(() => { const st = document.querySelector('.fg-stage').getBoundingClientRect(); const phEl = document.querySelector('.fg-phone'); const ph = phEl.getBoundingClientRect(); const vw = document.documentElement.clientWidth; return { pcW: Math.round(st.width), pcH: Math.round(st.height), pcRatio: +(st.width / st.height).toFixed(2), phW: Math.round(ph.width), phH: Math.round(ph.height), phRatio: +(ph.height / ph.width).toFixed(2), phL: Math.round(ph.left), phR: Math.round(ph.right), pcL: Math.round(st.left), pcR: Math.round(st.right), vw, radius: parseFloat(getComputedStyle(phEl).borderTopLeftRadius), overlap: ph.top < st.bottom && ph.top > st.top, phRightHalf: ph.left > st.left + st.width * 0.4, scale: getComputedStyle(document.querySelector('.fg-pcfit')).transform }; });
+      const dv = await page.evaluate(() => { const st = document.querySelector('.fg-stage').getBoundingClientRect(); const phEl = document.querySelector('.fg-phone'); const ph = phEl.getBoundingClientRect(); const vw = document.documentElement.clientWidth; return { pcW: Math.round(st.width), pcH: Math.round(st.height), pcRatio: +(st.width / st.height).toFixed(2), phW: Math.round(ph.width), phH: Math.round(ph.height), phRatio: +(ph.height / ph.width).toFixed(2), phL: Math.round(ph.left), phR: Math.round(ph.right), pcL: Math.round(st.left), pcR: Math.round(st.right), vw, radius: parseFloat(getComputedStyle(phEl).borderTopLeftRadius), panelOk: (() => { const pn = document.querySelector('.fg-panel'); const cs = getComputedStyle(pn); const m = cs.backgroundImage.match(/rgb\((\d+), (\d+), (\d+)\)/); const pr = pn.getBoundingClientRect(); const st2 = document.querySelector('.fg-stage').getBoundingClientRect(); return !!m && +m[2] > +m[1] && +m[2] >= +m[3] && parseFloat(cs.borderTopLeftRadius) >= 20 && pr.left >= 0 && pr.right <= vw && st2.left >= pr.left && st2.right <= pr.right + 1 && document.querySelector('.fg-lapbase') !== null; })(), overlap: ph.top < st.bottom && ph.top > st.top, phLeftFront: ph.left < st.left + st.width * 0.4 && ph.right > st.left && (ph.left + ph.right) / 2 < (st.left + st.right) / 2, scale: getComputedStyle(document.querySelector('.fg-pcfit')).transform }; });
       const wide = label === 'PC';
-      check(`W5 ${label}幅（${w}×${h}）：PC の画面は横長の比率（1.5 以上）のまま全体が収まり、スマホの画面は縦長（1.5 以上）で丸い枠（角丸 24px 以上）。両方が見え、横にはみ出さず、スマホが PC の右下に重なる（#733）`, dv.pcRatio >= 1.5 && dv.phRatio >= 1.5 && dv.radius >= 24 && dv.pcL >= 0 && dv.pcR <= dv.vw && dv.phL >= 0 && dv.phR <= dv.vw && dv.phW > 100 && dv.overlap && dv.phRightHalf, JSON.stringify(dv));
+      check(`W5 ${label}幅（${w}×${h}）：PC の画面は横長の比率（1.3 以上）のまま全体が収まり、スマホの画面は縦長（1.5 以上）で丸い枠（角丸 24px 以上）。両方が見え、横にはみ出さず、スマホが PC の左前方に重なる。パネルはミント色の角丸（#733・#736）`, dv.pcRatio >= 1.3 && dv.phRatio >= 1.5 && dv.radius >= 24 && dv.pcL >= 0 && dv.pcR <= dv.vw && dv.phL >= 0 && dv.phR <= dv.vw && dv.phW > 60 && dv.overlap && dv.phLeftFront && dv.panelOk, JSON.stringify(dv));
+      /* #736（追加指示）W5b：実物の端末らしさ。PC＝ブラウザ窓（信号色の3つのボタン・アドレスバー）・カメラ・ヒンジ・本体、スマホ＝ステータス表示・Dynamic Island・側面のボタン */
+      const dev = await page.evaluate(() => { const q = (s) => document.querySelector(s); const vis = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const pb = getComputedStyle(q('.fg-phone'), '::before'); const pa = getComputedStyle(q('.fg-phone'), '::after'); const isl = getComputedStyle(q('.fg-phone-win'), '::before'); const cam = getComputedStyle(q('.fg-pcfit .fg-stage'), '::before'); const hinge = getComputedStyle(q('.fg-lapbase'), '::after'); return { dots: q('.fg-chrome .dots') ? q('.fg-chrome .dots').children.length : 0, chrome: vis(q('.fg-chrome')), addr: (q('.fg-chrome .addr') || {}).textContent || '', base: vis(q('.fg-lapbase')), cam: cam.content !== 'none', hinge: hinge.content !== 'none', status: vis(q('.fg-phone .fg-status')), statusText: (q('.fg-phone .fg-status .t') || {}).textContent || '', island: isl.content !== 'none', sideL: pb.content !== 'none', sideR: pa.content !== 'none' }; });
+      check(`W5b ${label}幅（${w}×${h}）：PC は ブラウザ窓（信号色の3つのボタン・アドレスバー）・カメラ・ヒンジ・本体を持ち、スマホは ステータス表示・Dynamic Island・側面のボタン（左右）を持つ`, dev.dots === 3 && dev.chrome && /prep\/jhn\/1-1-3/.test(dev.addr) && dev.base && dev.cam && dev.hinge && dev.status && dev.statusText === '9:41' && dev.island && dev.sideL && dev.sideR, JSON.stringify(dev));
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `prep-landing-${w}x${h}.png`), fullPage: true }); }
     }
 
