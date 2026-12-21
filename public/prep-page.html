@@ -19,7 +19,9 @@
      見本画面を現在のワークスペース（#723〜#729 後の /prep/jhn/1-1-3）に差し替えた（PC 幅は2面、スマホ幅は箇所ピル＋1節＋下部ピルの1面）。
      「できること」4項目（実データの見本の板つき）を「こんな備えに」3項目＋「備えの流れ」3段階（小さな見出し＋説明の格子、機能名は小さく添える）に替え、
      スポルジョンの引用2つ（第五講・第二十七講、新規訳）を流れの中に置いた。見やすさの原則（1画面1主張・余白・要素を絞る）に従い、
-     見本の板4枚と画面の周りの札2つは外した。以降の節（置き換えるための道具ではありません〜しないこと）の文面は変えない。 -->
+     見本の板4枚と画面の周りの札2つは外した。以降の節（置き換えるための道具ではありません〜しないこと）の文面は変えない。
+     #733：文字を減らした（CTA の下は1行、「こんな備えに」を外し、流れは1行説明、2枚のカードを短く、「どんな道具か」は1段落、現在のご案内は2行、FAQ は3問）。
+     見本画面は画面幅で出し分けず、PC の画面を大きく置いてスマホの画面を右下に重ねる（スマホ幅は PC を上、スマホを下に少し重ねる）。 -->
 <title>FishGate ― 語るに備える、その側に。</title>
 <meta name="description" content="FishGate（魚の門）は、普段使っている翻訳のそばで原文と語の意味を確かめ、気づきを記録して、原稿へ運ぶための道具です。みことばを語る者のためのワークスペースです。現在、紹介を受けた方へ無料でご案内しています。読むことと検索は無料のままです。">
 <link rel="canonical" href="https://moreskosh.com/prep">
@@ -112,7 +114,17 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
    #731：#723〜#729 後の現在の画面に差し替えた。PC 幅は上部バー＋2面（本文／語義）、スマホ幅は箇所ピル＋1節＋下部ピル（.fg-sp-only）。 */
 .fg-win { border-radius: var(--radius-l); overflow: hidden; background: #fafafa; color: #1a1a1a; text-align: left; font-size: 14px; line-height: 1.5; }
 .fg-win * { box-sizing: border-box; }
-.fg-sp-only { display: none; }
+.fg-sp-only { display: block; }
+/* #733：PC の画面を大きく置き、スマホの画面を右下に重ねる（画面幅で出し分けない）。スマホ幅では PC を上に、スマホを下に少し重ねる */
+.fg-float { padding-bottom: 0; }
+.fg-phone { position: absolute; z-index: 2; right: 2%; bottom: -9%; width: clamp(230px, 24%, 290px); padding: 8px; border-radius: 30px;
+  background: linear-gradient(180deg, #2a2a2a 0%, #0c0c0c 30%, #050505 100%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.1) inset, 0 40px 70px -20px rgba(0,0,0,0.6), 0 12px 24px -8px rgba(0,0,0,0.45); }
+.fg-phone-win { border-radius: 22px; font-size: 12px; }
+.fg-phone .fg-spbot { padding: 8px 6px 10px; }
+.fg-phone .fg-spbot div { font-size: 10.5px; gap: 2px; padding: 4px 4px; }
+.fg-phone .fg-spbot span { padding: 4px 4px; }
+.fg-phone .fg-wv { border-bottom: 0; }
 .fg-wbar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: #fff; border-bottom: 1px solid #e5e5e5; white-space: nowrap; }
 .fg-wbar .brand { font-weight: 700; font-size: 15px; padding-right: 8px; border-right: 1px solid #ddd; }
 .fg-wbar .home { font-size: 12px; color: #555; margin-right: 8px; }
@@ -294,8 +306,15 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-stage { padding: 10px; border-radius: var(--radius-l); transform: rotateX(4deg); }
   .fg-motion .fg-stage.fg-on { transform: rotateX(4deg); }
   .fg-win { border-radius: calc(var(--radius-m) * 1.25); font-size: 13px; }
-  .fg-pc-only { display: none; }   /* #731：スマホ幅では現在のスマホの画面（箇所ピル＋1節＋下部ピル）を見せる */
-  .fg-sp-only { display: block; }
+  /* #733：スマホ幅でも PC の画面とスマホの画面の両方を見せる。PC の画面は読める大きさのまま、本文の面だけにして（右の面は幅に収まらない）、
+     スマホの画面を下に少し重ねる */
+  .fg-wmain { grid-template-columns: 1fr; }
+  .fg-wmain .fg-wpane + .fg-wpane { display: none; }
+  .fg-wbar > :not(.brand):not(.home):not(.sp):not(.pill):not(.av) { display: none; }
+  .fg-wbar i.pill { padding: 0 8px; }
+  .fg-wtabs span.btn, .fg-wtabs span:nth-child(3) { display: none; }
+  .fg-wnote { display: none; }
+  .fg-phone { position: relative; right: auto; bottom: auto; width: min(76%, 300px); margin: calc(var(--space-xl) * -1.6) 0 0 auto; }
   .fg-sec { padding: var(--space-8) 0; }
   .fg-needs { grid-template-columns: 1fr; gap: var(--space-md); margin-top: var(--space-xl); }
   .fg-needs li { padding-top: var(--space-md); line-height: 1.75; }
@@ -336,9 +355,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <p class="fg-core fg-r"><span class="fg-ph">普段使っている翻訳のそばで</span><span class="fg-ph">原文と語の意味を確かめ、</span><span class="fg-ph">気づきを記録して、</span><span class="fg-ph">原稿へ運ぶための道具です。</span><span class="fg-ph">みことばを語る者のための</span><span class="fg-ph">ワークスペースです。</span></p>
             <div class="fg-act fg-r">
                 <a class="fg-btn" href="/prep/start">あなただけのワークスペースをつくろう</a>
-                <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">すぐに試せます。</span></p>
-                <p class="fg-steps"><span class="fg-ph">3つの質問に答えると、</span><span class="fg-ph">ワークスペースができます。</span><span class="fg-ph">保存して、はじめます。</span></p>
-                <p><span class="fg-ph">パスワードは要りません。</span><span class="fg-ph">Google、またはメールで届くリンクで入れます。</span></p>
+                <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">3つの質問ですぐ試せます。</span></p>
             </div>
 
             <!-- ワークスペースの画面は「実物に近い再現」で見せる（スクリーンショットではない）。理由：画面の文字（本文・訳・語義）が
@@ -350,8 +367,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
         </div>
         <div class="fg-band"><div class="fg-in fg-wide">
             <div class="fg-stagewrap">
-                <div class="fg-float">
-                <div class="fg-stage" role="img" aria-label="FishGate のワークスペースの画面。ヨハネの福音書 1章1〜3節のギリシャ語本文と口語訳・WEB を節ごとに並べ、右に1節の語義を出している。">
+                <div class="fg-float" role="img" aria-label="FishGate のワークスペースの画面（パソコンとスマホ）。ヨハネの福音書 1章1〜3節のギリシャ語本文と口語訳・WEB を節ごとに並べ、パソコンの画面では右に1節の語義を出している。">
+                <div class="fg-stage">
                     <div class="fg-win" aria-hidden="true">
                         <div class="fg-pc-only">
                         <div class="fg-wbar"><span class="brand">FishGate</span><span class="home">ホーム</span><span class="sp"></span><i>‹</i><i class="sel">ヨハネの福音書</i><i class="sel">1章</i><i class="sel">1</i><span class="lbl">–</span><i class="sel">3</i><span class="lbl">節</span><i>›</i><span class="sp"></span><i class="pill">記録</i><i class="pill">検索</i><i class="pill dark">書き出す</i><i class="av"></i></div>
@@ -386,35 +403,27 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                             </div>
                         </div>
                         </div>
-                        <div class="fg-sp-only">
-                            <div class="fg-sptop"><small>箇所</small><span class="pl">ヨハネ 1:1–3 <span>＋</span></span><span class="av"></span></div>
-                            <div class="fg-wv fg-wv-sp" lang="grc"><div class="vn"><b>1</b><span>1:1</span></div>
-                                <div class="g"><span><small>SBLGNT</small>Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος.</span></div>
-                                <div class="t" lang="ja"><small>口語訳</small>初めに言があった。言は神と共にあった。言は神であった。</div>
-                                <div class="t" lang="en"><small>WEB</small>In the beginning was the Word, and the Word was with God, and the Word was God.</div></div>
-                            <div class="fg-spbot">
-                                <div><span>ヨハネ 1:… ▾</span><i class="sep"></i><span class="grow">‹ 1/3 ›</span><i class="sep"></i><span>≋ 3</span><span>本文</span><span class="on">1節ずつ</span></div>
-                                <div><span>…</span><i class="sep"></i><span class="grow">ホーム</span><span class="grow on">読む</span><span class="grow">記録</span><span class="grow">検索</span></div>
-                            </div>
+                    </div>
+                </div>
+                <div class="fg-phone" aria-hidden="true">
+                    <div class="fg-phone-win fg-win">
+                    <div class="fg-sp-only">
+                        <div class="fg-sptop"><small>箇所</small><span class="pl">ヨハネ 1:1–3 <span>＋</span></span><span class="av"></span></div>
+                        <div class="fg-wv fg-wv-sp" lang="grc"><div class="vn"><b>1</b><span>1:1</span></div>
+                            <div class="g"><span><small>SBLGNT</small>Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος.</span></div>
+                            <div class="t" lang="ja"><small>口語訳</small>初めに言があった。言は神と共にあった。言は神であった。</div>
+                            <div class="t" lang="en"><small>WEB</small>In the beginning was the Word, and the Word was with God, and the Word was God.</div></div>
+                        <div class="fg-spbot">
+                            <div><span>ヨハネ 1:… ▾</span><i class="sep"></i><span class="grow">‹ 1/3 ›</span><i class="sep"></i><span>≋ 3</span><span>本文</span><span class="on">1節ずつ</span></div>
+                            <div><span>…</span><i class="sep"></i><span class="grow">ホーム</span><span class="grow on">読む</span><span class="grow">記録</span><span class="grow">検索</span></div>
                         </div>
+                    </div>
                     </div>
                 </div>
                 </div>
             </div>
-            <p class="fg-cap fg-r">ワークスペース ― ヨハネの福音書 1:1–3</p>
+            <p class="fg-cap fg-r">ワークスペース ― ヨハネの福音書 1:1–3（PCとスマホ）</p>
         </div></div>
-    </section>
-
-    <!-- #731：こんな備えに（凍結文3項目）。機能ではなく、備えの中で困ることを先に置く -->
-    <section class="fg-sec" aria-labelledby="fg8">
-        <div class="fg-in">
-            <div class="fg-glow fg-r"><h2 id="fg8" class="fg-grad">こんな備えに</h2></div>
-            <ul class="fg-needs">
-                <li class="fg-r">手元に置ける本や資料には限りがある。それでも、本文は確かめたい。</li>
-                <li class="fg-r">語の意味を、辞書の訳語だけでなく、その箇所での判定と根拠まで確かめたい。</li>
-                <li class="fg-r">気づきがあちこちに散らばって、原稿を書くときに見つからない。</li>
-            </ul>
-        </div>
     </section>
 
     <!-- #731：備えの流れ（3段階。凍結文）。旧「できること」4項目を組み替え、写本の違いは「本文を確かめる」に入れた。
@@ -427,15 +436,13 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                 <li class="fg-step fg-r">
                     <h3>箇所を開く</h3>
                     <div>
-                        <p>いつもの聖書の本文を取り込んで、原文と並べます。取り込んだ本文は端末の中だけに保存され、サーバーへ送られることはありません。</p>
-                        <p class="fg-uses">本文の取り込み・節ごとの並行表示</p>
+                        <p>いつもの聖書の本文を取り込んで、原文と並べます。</p>
                     </div>
                 </li>
                 <li class="fg-step fg-r">
                     <h3>本文を確かめる</h3>
                     <div>
-                        <p>語ごとに、その箇所での意味の判定と根拠を見られます。用例の分布や、写本ごとの読みの違いも、同じ画面で確かめられます。</p>
-                        <p class="fg-uses">語義の判定と根拠・分布・写本の違い</p>
+                        <p>語ごとに、その箇所での意味の判定と根拠を確かめます。</p>
                     </div>
                     <figure class="fg-sp">
                         <blockquote><p>説教は原則として本文から湧き出るべきであり、それが明らかであればあるほどよいのです。</p></blockquote>
@@ -445,8 +452,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                 <li class="fg-step fg-r">
                     <h3>記録して、原稿へ運ぶ</h3>
                     <div>
-                        <p>気づいたこと、メモ、自分の訳文を箇所ごとに記録します。テキストやWordで書き出して、原稿へ運べます。</p>
-                        <p class="fg-uses">記録・メモ・書き出し</p>
+                        <p>気づきを箇所ごとに記録して、原稿へ運びます。</p>
                     </div>
                     <figure class="fg-sp">
                         <p class="fg-intro">スポルジョンは、昔のピューリタンたちの抜粋帳について、こう書いています。</p>
@@ -466,11 +472,11 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <div class="fg-add">
                 <div class="fg-addc fg-r">
                     <h3>研究ソフトを使っている方へ</h3>
-                    <p>Logos や Accordance のような研究ソフトは、蔵書の幅と検索の自由度が強みです。FishGate はそれを置き換えません。説教の準備の机の横で、1節ずつの見比べ、語の分布の確認、記録の原稿への書き出しを、手早くするために使えます。</p>
+                    <p>研究ソフトの蔵書と検索は、そのままで。FishGate は置き換えず、机の横で、見比べと記録の書き出しを手早くします。</p>
                 </div>
                 <div class="fg-addc fg-r">
                     <h3>紙の聖書で学んでいる方へ</h3>
-                    <p>紙の聖書や注解書は、そのままで。開いた箇所のギリシャ語と、お手元の本文を1節ずつ並べ、語がほかの箇所でどう使われているかを、手元で確かめられます。インストールは要らず、ブラウザで開くだけです。</p>
+                    <p>紙の聖書や注解書は、そのままで。開いた箇所のギリシャ語と、お手元の本文を1節ずつ並べて確かめます。</p>
                 </div>
             </div>
             <div class="fg-nohave fg-r">
@@ -493,8 +499,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                 <p>魚の門はハッセナアの子らが建て、その梁を置き、そのとびらと横木と貫の木とを設けた。</p>
                 <figcaption>― ネヘミヤ記 3:3（口語訳）</figcaption>
             </figure>
-            <p class="fg-r">説教の準備をする机の横に開いておく道具です。何でもそろった研究ソフトの代わりではありません。</p>
-            <p class="fg-r">説教を書くエディタでもありません。原稿は、ご自分の使い慣れた場所で書いてください。FishGate は、そこへ運ぶ材料を備える場所です。</p>
+            <p class="fg-r">説教の準備をする机の横に開いておく道具です。研究ソフトの代わりでも、説教を書くエディタでもありません。原稿は、使い慣れた場所で書いてください。FishGate は、そこへ運ぶ材料を備える場所です。</p>
             <p class="fg-ai fg-gradw fg-r"><span class="fg-ph">AI が聖書を</span><span class="fg-ph">翻訳することはありません。</span></p>
         </div>
     </section>
@@ -505,9 +510,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
         <div class="fg-in">
             <h2 id="fg3">現在のご案内</h2>
             <p>FishGateは現在、紹介を受けた方へ無料でご案内しています。</p>
-            <p>学生の方も無料です。申告のみで、証明書類は要りません。</p>
-            <p>読むことと検索は、無料のままです。</p>
-            <p>聖書本文を読むこと、単語を調べること、検索することは、登録なしで使えます。</p>
+            <p>読むことと検索は、登録なしで無料のままです。</p>
         </div>
     </section>
 
@@ -530,18 +533,6 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                     <summary>取り込んだ本文は、どこに保存されますか？</summary>
                     <p>あなたの端末の中だけに保存します。私たちのサーバーには送られません。ブラウザのデータを消すと、取り込んだ本文も消えます。</p>
                 </details>
-                <details>
-                    <summary>AI が聖書を翻訳するのですか？</summary>
-                    <p>いいえ。AI が聖書を翻訳することはありません。並ぶ訳は、口語訳・WEB と、ご自分で取り込んだ本文です。</p>
-                </details>
-                <details>
-                    <summary>スマホでも使えますか？</summary>
-                    <p>使えます。スマホの幅では1画面に1つの面を出し、画面下のナビ（ホーム・読む・記録・検索）で切り替えます。</p>
-                </details>
-                <details>
-                    <summary>聖書を読むことや検索も、有料になりますか？</summary>
-                    <p>なりません。聖書本文を読むこと、単語を調べること、検索することは、これまでどおり登録なしで無料です。</p>
-                </details>
             </div>
         </div>
     </section>
@@ -551,9 +542,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <div class="fg-ctabox fg-r">
                 <div class="fg-glow"><h2 id="fg6" class="fg-grad"><span class="fg-ph">語るに備える、</span><span class="fg-ph">その側に。</span></h2></div>
                 <a class="fg-btn" href="/prep/start">あなただけのワークスペースをつくろう</a>
-                <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">すぐに試せます。</span></p>
-                <p class="fg-steps"><span class="fg-ph">3つの質問に答えると、</span><span class="fg-ph">ワークスペースができます。</span><span class="fg-ph">保存して、はじめます。</span></p>
-                <p><span class="fg-ph">パスワードは要りません。</span><span class="fg-ph">Google、またはメールで届くリンクで入れます。</span></p>
+                <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">3つの質問ですぐ試せます。</span></p>
             </div>
         </div>
     </section>

@@ -25,6 +25,8 @@
  *     スポルジョンの引用2つと出典（W3、ほかの講の引用なし）を凍結文と照合。見本画面は現在のワークスペース（W4、PC 幅2面・スマホ幅1面）。
  *     旧「できること」4項目と見本の板（V1〜V3・V4c・V7・F5 の見本の板・V2 の NA28）は外したので、それらの確認は W1〜W4 に置き換えた。
  *     冒頭のボタンは PC（1280×900・1366×768）とスマホ（375×812・375×667）で最初の一画面に入る（R2）。
+ *   - #733：文字を減らした（CTA 下1行・「こんな備えに」なし・流れは1行説明で機能名の添え書きなし・カード短縮・FAQ 3問・現在のご案内2行）。
+ *     見本画面は PC・スマホの両方を常に見せる（W5）。W1 は「無い」確認に、W2・T1・T2・V4b・V5 は新しい文面に置き換えた。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -38,11 +40,10 @@ const { serve, PUB } = require('./lib/pdf-static-server.cjs');
 /* #731：冒頭の副文は凍結文（一字も変えない）。#653 の旧い副文は外した */
 const CORE = '普段使っている翻訳のそばで原文と語の意味を確かめ、気づきを記録して、原稿へ運ぶための道具です。みことばを語る者のためのワークスペースです。';
 const OLD_CORE2 = '原語と訳を見比べ、語義の分布を確かめ、必要なものを集めて原稿へ。';
-const NEEDS = ['手元に置ける本や資料には限りがある。それでも、本文は確かめたい。', '語の意味を、辞書の訳語だけでなく、その箇所での判定と根拠まで確かめたい。', '気づきがあちこちに散らばって、原稿を書くときに見つからない。'];
 const STEPS = [
-  ['箇所を開く', 'いつもの聖書の本文を取り込んで、原文と並べます。取り込んだ本文は端末の中だけに保存され、サーバーへ送られることはありません。', '本文の取り込み・節ごとの並行表示'],
-  ['本文を確かめる', '語ごとに、その箇所での意味の判定と根拠を見られます。用例の分布や、写本ごとの読みの違いも、同じ画面で確かめられます。', '語義の判定と根拠・分布・写本の違い'],
-  ['記録して、原稿へ運ぶ', '気づいたこと、メモ、自分の訳文を箇所ごとに記録します。テキストやWordで書き出して、原稿へ運べます。', '記録・メモ・書き出し'],
+  ['箇所を開く', 'いつもの聖書の本文を取り込んで、原文と並べます。'],
+  ['本文を確かめる', '語ごとに、その箇所での意味の判定と根拠を確かめます。'],
+  ['記録して、原稿へ運ぶ', '気づきを箇所ごとに記録して、原稿へ運びます。'],
 ];
 const SP5 = ['説教は原則として本文から湧き出るべきであり、それが明らかであればあるほどよいのです。', '― スポルジョン『私の学生たちへの講義』第五講（新規訳）'];
 const SP27 = ['材料を集め、異なる見出しのもとに整理することに注意深くなければ……必要な点にすぐに戻り、記憶を新たにし、引用を確かめることができたのです。', '― スポルジョン『私の学生たちへの講義』第二十七講（新規訳）', 'スポルジョンは、昔のピューリタンたちの抜粋帳について、こう書いています。'];
@@ -95,8 +96,11 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       quote: document.querySelector('.fg-what .fg-quote p')?.textContent,
       quoteCite: document.querySelector('.fg-what .fg-quote figcaption')?.textContent,
       sample: [...document.querySelectorAll('.fg-pc-only .fg-wv')[0].querySelectorAll('.t')].map((e) => [e.lastChild.textContent, e.querySelector('small').textContent]),
-      needs: [...document.querySelectorAll('.fg-needs li')].map((e) => e.textContent),
-      steps: [...document.querySelectorAll('.fg-flow > .fg-step')].map((e) => [e.querySelector('h3').textContent, e.querySelector('div > p:not(.fg-uses)').textContent, e.querySelector('.fg-uses').textContent, e.querySelector('.fg-sp blockquote')?.textContent.trim() || null, e.querySelector('.fg-sp figcaption')?.textContent || null, e.querySelector('.fg-sp .fg-intro')?.textContent || null]),
+      needs: document.querySelectorAll('.fg-needs, .fg-uses').length,
+      faqTexts: [...document.querySelectorAll('.fg-faq p')].map((e) => e.textContent),
+      phone: (() => { const st = document.querySelector('.fg-stage').getBoundingClientRect(); const ph = document.querySelector('.fg-phone').getBoundingClientRect(); const vw = document.documentElement.clientWidth; return { phW: Math.round(ph.width), left: Math.round(ph.left), right: Math.round(ph.right), vw, pcW: Math.round(st.width), pcVisible: st.width > 0 && st.height > 0, phVisible: ph.width > 0 && ph.height > 0, phTop: Math.round(ph.top), pcTop: Math.round(st.top), pcBottom: Math.round(st.bottom), phBottom: Math.round(ph.bottom), pcRight: Math.round(st.right), phLeft: Math.round(ph.left), phoneText: document.querySelector('.fg-phone').textContent.replace(/\s+/g, ' ') }; })(),
+      cap: document.querySelector('.fg-cap')?.textContent,
+      steps: [...document.querySelectorAll('.fg-flow > .fg-step')].map((e) => [e.querySelector('h3').textContent, e.querySelector('div > p').textContent, e.querySelector('.fg-sp blockquote')?.textContent.trim() || null, e.querySelector('.fg-sp figcaption')?.textContent || null, e.querySelector('.fg-sp .fg-intro')?.textContent || null]),
       quotes: document.querySelectorAll('blockquote').length,
       oldFeat: document.querySelectorAll('.fg-feat, .fg-card, .fg-tag').length,
       wsPc: [...document.querySelectorAll('.fg-pc-only .fg-wtabs')].map((e) => [...e.children].map((c) => c.textContent).filter(Boolean)),
@@ -139,25 +143,26 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     const web = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/WEB/JHN/1.json'), 'utf8')).verses['1'];
     const ja = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/JHN/1.json'), 'utf8')).verses['1'];
     check('F5 見本画面の 1:1 は口語訳＋WEB の本文そのまま（実データと一致）。文語訳なし（#653 項目9・#731）', info.sample.length === 2 && info.sample[0][1] === '口語訳' && info.sample[0][0] === ja && info.sample[1][0] === web && info.sample[1][1] === 'WEB' && !info.text.includes('文語訳') && !info.text.includes('太初に言あり'), JSON.stringify(info.sample));
-    check('W1 「こんな備えに」の3項目が凍結文と一字一句一致（#731）', info.h2s.includes('こんな備えに') && JSON.stringify(info.needs) === JSON.stringify(NEEDS), JSON.stringify(info.needs));
-    check('W2 「備えの流れ」3段階：見出し・説明・小さく添える機能名が凍結文どおり。旧「できること」と見本の板・札は無い（#731）', info.h2s.includes('備えの流れ') && !info.h2s.includes('できること') && JSON.stringify(info.steps.map((x) => x.slice(0, 3))) === JSON.stringify(STEPS) && info.oldFeat === 0, JSON.stringify(info.steps.map((x) => x[0])));
+    check('W1 「こんな備えに」の節と、機能名の添え書き（.fg-uses）は無い（#733）', !info.h2s.includes('こんな備えに') && info.needs === 0 && !info.text.includes('手元に置ける本や資料には限りがある'), JSON.stringify(info.h2s));
+    check('W2 「備えの流れ」3段階：見出しと1行の説明が凍結文どおり（機能名の添え書きなし・#733）。旧「できること」と見本の板・札は無い（#731）', info.h2s.includes('備えの流れ') && !info.h2s.includes('できること') && JSON.stringify(info.steps.map((x) => x.slice(0, 2))) === JSON.stringify(STEPS) && info.oldFeat === 0, JSON.stringify(info.steps.map((x) => x[0])));
     check('W3 スポルジョンの引用は2つだけ：「本文を確かめる」の下に第五講、「記録して、原稿へ運ぶ」の下に前置きの一文と第二十七講。ほかの講（第十三講・第六講）は使わない（#731）',
-      info.steps[0][3] === null && info.steps[1][3] === SP5[0] && info.steps[1][4] === SP5[1] && info.steps[2][3] === SP27[0] && info.steps[2][4] === SP27[1] && info.steps[2][5] === SP27[2]
-      && (info.text.match(/スポルジョン『/g) || []).length === 2 && !/第十三講|第六講|少ない中から多くを得なさい/.test(info.text) && info.quotes === 2, JSON.stringify(info.steps.map((x) => x[4])));
+      info.steps[0][2] === null && info.steps[1][2] === SP5[0] && info.steps[1][3] === SP5[1] && info.steps[2][2] === SP27[0] && info.steps[2][3] === SP27[1] && info.steps[2][4] === SP27[2]
+      && (info.text.match(/スポルジョン『/g) || []).length === 2 && !/第十三講|第六講|少ない中から多くを得なさい/.test(info.text) && info.quotes === 2, JSON.stringify(info.steps.map((x) => x[3])));
     check('W4 見本画面は現在のワークスペース（#723〜#729 後）：上部バー（ホーム・記録・検索・書き出す）、本文の面のタブ、右の面（記録・語義・分布・相互参照）、冠詞は［冠詞］、スマホ幅の箇所ピルと下部ピル（#731）',
       JSON.stringify(info.wsPc) === JSON.stringify([['ギリシャ語を読む', '1節ずつ比較して読む', '比べるもの（3） ▾', '語の役割で読む'], ['記録', '語義', '分布', '相互参照', '× 本文だけにする']])
       && ['FishGate', 'ホーム', 'ヨハネの福音書', '記録', '検索', '書き出す'].every((w) => info.wsBar.includes(w)) && info.wsArt.length === 2 && info.wsArt.every((t) => t === '［冠詞］')
       && ['箇所', 'ヨハネ 1:1–3', '1/3', '本文', '1節ずつ', 'ホーム', '読む', '記録', '検索'].every((w) => info.wsSp.includes(w)), JSON.stringify(info.wsPc));
+    check('W6 見本画面の説明は1行「ワークスペース ― ヨハネの福音書 1:1–3（PCとスマホ）」（#733）', info.cap === 'ワークスペース ― ヨハネの福音書 1:1–3（PCとスマホ）', info.cap);
     check('V4 「今の学び方に、どう足すか」：研究ソフトを使っている方・紙で学んでいる方の2枚。持たないもの（蔵書の幅・任意の構文検索・旧約）を正直に残す。比較表は無い（#655 追補）', info.addTitles.length === 2 && info.addTitles[0].includes('研究ソフト') && info.addTitles[1].includes('紙') && info.noHave.length === 3 && info.noHave[0].startsWith('蔵書の幅') && info.noHave[1] === '任意の構文検索' && info.noHave[2].startsWith('旧約') && !document_has_table(info) && info.h2s.includes('置き換えるための道具ではありません。今の学び方の、机の横に置いて使います。') && !info.text.includes('今の学び方に、どう足すか') && info.text.split('置き換えるための道具ではありません。').length === 2 && !/劣|遅れ|不十分|古い/.test(info.addText), JSON.stringify(info.addTitles));
-    check('V4b 3: ログイン案内は「パスワードは要りません。Google、またはメールで届くリンクで入れます。」（冒頭・最下部の両方）', info.ctaNotes.length === 2 && info.ctaNotes.every((t) => t === 'パスワードは要りません。Google、またはメールで届くリンクで入れます。') && !info.text.includes('ログインは次の画面で行います'), JSON.stringify(info.ctaNotes));
-    check('V5 FAQ：学生・利用をやめた後・取り込んだ訳文の保存先・AI・スマホ・読むことと検索（#655・#694）', info.faq.length === 6 && JSON.stringify(info.faq) === JSON.stringify(['学生が無料になる条件は？', '利用をやめたら、記録はどうなりますか？', '取り込んだ本文は、どこに保存されますか？', 'AI が聖書を翻訳するのですか？', 'スマホでも使えますか？', '聖書を読むことや検索も、有料になりますか？']) && info.faqText.includes('利用をやめても、アカウントとご自分の持ち物（記録・メモ・自分の訳文）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。') && info.faqText.includes('なりません。聖書本文を読むこと、単語を調べること、検索することは、これまでどおり登録なしで無料です。') && ['証明書類', '書き出せます', 'あなたの端末の中だけに保存します。私たちのサーバーには送られません。ブラウザのデータを消すと、取り込んだ本文も消えます。', 'AI が聖書を翻訳することはありません', 'スマホ', '登録なしで無料'].every((w) => info.faqText.includes(w)), JSON.stringify(info.faq));
+    check('V4b CTA（冒頭・最下部の両方）の下の注意書きは「カードは要りません。3つの質問ですぐ試せます。」の1行だけ。ログイン案内・流れの行は外した（#733）', info.ctaNotes.length === 0 && info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カードは要りません。3つの質問ですぐ試せます。') && !info.text.includes('パスワードは要りません') && !info.text.includes('保存して、はじめます'), JSON.stringify(info.ctaTrial));
+    check('V5 FAQ は3問：学生が無料になる条件・利用をやめたら・取り込んだ本文の保存先。AI・スマホ・有料化の問いは外した（#733）。答えは従来の文のまま', JSON.stringify(info.faq) === JSON.stringify(['学生が無料になる条件は？', '利用をやめたら、記録はどうなりますか？', '取り込んだ本文は、どこに保存されますか？']) && info.faqText.includes('利用をやめても、アカウントとご自分の持ち物（記録・メモ・自分の訳文）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。') && info.faqText.includes('あなたの端末の中だけに保存します。私たちのサーバーには送られません。') && info.faqText.includes('証明書類や収入の確認は求めません。') && !/聖書を翻訳するのですか|スマホでも使えますか|有料になりますか/.test(info.faqText + info.faq.join('')), JSON.stringify(info.faq));
     check('V6 黒い帯の面は1つ（どんな道具か）（#655）', info.dark.length === 1 && /fg-what/.test(info.dark[0]), JSON.stringify(info.dark));
-    check('T1 現在のご案内（#694）：見出し「現在のご案内」と確定文4文。料金カード・大きな数字なし', info.guideH === '現在のご案内' && JSON.stringify(info.guideP) === JSON.stringify(['FishGateは現在、紹介を受けた方へ無料でご案内しています。', '学生の方も無料です。申告のみで、証明書類は要りません。', '読むことと検索は、無料のままです。', '聖書本文を読むこと、単語を調べること、検索することは、登録なしで使えます。']) && info.priceEls === 0 && info.guideBig === 0, JSON.stringify(info.guideP));
-    check('T2 CTA の下（冒頭・最下部の両方）に「カードは要りません。すぐに試せます。」と「…保存して、はじめます。」（#694）', info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カードは要りません。すぐに試せます。') && (info.text.match(/3つの質問に答えると、ワークスペースができます。保存して、はじめます。/g) || []).length === 2, JSON.stringify(info.ctaTrial));
+    check('T1 現在のご案内（#694・#733）：見出し「現在のご案内」と2行。料金カード・大きな数字なし', info.guideH === '現在のご案内' && JSON.stringify(info.guideP) === JSON.stringify(['FishGateは現在、紹介を受けた方へ無料でご案内しています。', '読むことと検索は、登録なしで無料のままです。']) && info.priceEls === 0 && info.guideBig === 0, JSON.stringify(info.guideP));
+    check('T2 CTA の下（冒頭・最下部の両方）に「カードは要りません。3つの質問ですぐ試せます。」（#694・#733）', info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カードは要りません。3つの質問ですぐ試せます。'), JSON.stringify(info.ctaTrial));
     check('T3 FAQ に試用の問いが無い（#694）', !info.faq.some((q) => /トライアル/.test(q)), JSON.stringify(info.faq));
     check('G 料金の提示・試用前提の文面が表示にも description にも無い（¥1,000・¥9,800・月額・年額・2週間無料・無料トライアル・「有料なのは FishGate だけです」）（#694）', ['¥', '1,000', '9,800', '月額', '年額', '2週間無料', '無料トライアル', '有料なのは'].every((w) => !info.text.includes(w) && !info.metaDesc.includes(w)), info.metaDesc);
     check('H 学生の申告3項目（学校名・学年・卒業年月）は FAQ に残る', ['学校名', '学年', '卒業年月'].every((w) => info.faqText.includes(w)));
-    check('I 「読むことと検索は、無料のまま」を明記（#694 の確定文）', info.text.includes('読むことと検索は、無料のままです。'));
+    check('I 「読むことと検索は、登録なしで無料のまま」を明記（#694・#733）', info.text.includes('読むことと検索は、登録なしで無料のままです。'));
     check('J CTA は /prep/start（#668）。旧 /prep/compare への参照なし', info.ctas.includes('/prep/start') && !info.ctas.some((h) => /compare/.test(h || '')), info.ctas.join(' '));
     check('K フッターに /privacy・/terms・/tokushoho（#650）', info.ctas.includes('/privacy') && info.ctas.includes('/terms') && info.ctas.includes('/tokushoho'));
     check('K2 ボタンは冒頭と最下部の2つ。どちらも「あなただけのワークスペースをつくろう」→ /prep/start（#653・#668）', info.btns === 2 && info.heroBtn && info.ctas.filter((h) => h === '/prep/start').length === 2 && info.btnTexts.every(([t, h]) => t === 'あなただけのワークスペースをつくろう' && h === '/prep/start') && !info.text.includes('FishGate をはじめる'), JSON.stringify(info.btnTexts));
@@ -198,9 +203,13 @@ const raw = (base, p) => new Promise((resolve, reject) => {
         const gs = [...document.querySelectorAll('.fg-wv .g')].filter(vis);
         return { n: gs.length, ok: gs.every((g) => { const sm = g.querySelector('span > small'); if (!sm || !vis(sm) || sm.textContent !== 'SBLGNT') return false; const cs = getComputedStyle(sm); return cs.fontSize === tr.fontSize && cs.color === tr.color; }) };
       });
-      check(`R3 ${label}幅（${w}×${h}）：再現の節ごとのギリシャ語本文に「SBLGNT」（口語訳・WEB のラベルと同じ大きさ・色）。PC 幅は3節、スマホ幅は1節（#653・#731）`, lb.n === (label === 'PC' ? 3 : 1) && lb.ok, JSON.stringify(lb));
+      check(`R3 ${label}幅（${w}×${h}）：再現の節ごとのギリシャ語本文に「SBLGNT」（口語訳・WEB のラベルと同じ大きさ・色）。PC の画面3節＋スマホの画面1節＝どの幅でも4つ（#653・#733）`, lb.n === 4 && lb.ok, JSON.stringify(lb));
       const bgw = await page.evaluate(() => { const e = document.querySelector('.fg-bgword'); const cs = getComputedStyle(e); return { disp: cs.display, a: parseFloat((cs.color.match(/[\d.]+\)$/) || ['0'])[0]), h: e.getBoundingClientRect().height }; });
       check(`R4 ${label}幅（${w}×${h}）：背景の薄いギリシャ語が出ている（#655）`, bgw.disp !== 'none' && bgw.a > 0 && bgw.h > 200, JSON.stringify(bgw));
+      /* #733 W5：どの幅でも PC の画面とスマホの画面の両方が見え、画面内に収まる。PC 幅はスマホを PC の右下に重ね、スマホ幅は PC の下に少し重ねる */
+      const dv = await page.evaluate(() => { const st = document.querySelector('.fg-stage').getBoundingClientRect(); const ph = document.querySelector('.fg-phone').getBoundingClientRect(); const vw = document.documentElement.clientWidth; return { pcW: Math.round(st.width), pcH: Math.round(st.height), phW: Math.round(ph.width), phH: Math.round(ph.height), phL: Math.round(ph.left), phR: Math.round(ph.right), pcR: Math.round(st.right), vw, overlap: ph.top < st.bottom && ph.top > st.top, phBelowTop: ph.top > st.top, phRightHalf: ph.left > st.left + st.width * 0.5 }; });
+      const wide = label === 'PC';
+      check(`W5 ${label}幅（${w}×${h}）：PC の画面とスマホの画面の両方が見え、横にはみ出さず、重なって置かれる（#733）`, dv.pcW > 250 && dv.phW > 200 && dv.phL >= 0 && dv.phR <= dv.vw && dv.pcR <= dv.vw && dv.overlap && (wide ? dv.phRightHalf : dv.phW <= dv.pcW), JSON.stringify(dv));
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `prep-landing-${w}x${h}.png`), fullPage: true }); }
     }
 
