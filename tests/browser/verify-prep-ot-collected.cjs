@@ -9,7 +9,7 @@
  *   B. メモを保存：POST /rest/v1/collected_items に book＝DEU・chapter＝6・verse＝4・verse_end＝9・kind＝memo が送られる。
  *      再読み込み後も（箇所バーの件数と記録の面に）残る
  *   C. 書き出し：パネルの件数に旧約のメモが入り、テキストの書き出しに箇所（申命記 6:4–9）とメモの本文が含まれる
- *   D. スマホ幅：下部ナビは4項目で押せないものが無い。記録を押すと記録の1面（理由の知らせは出ない）。読むで本文に戻る。件数のバッジ。はみ出しなし
+ *   D. スマホ幅：下部ナビは3項目で押せないものが無い。記録を押すと記録の1面（理由の知らせは出ない）。読むで本文に戻る。件数のバッジ。はみ出しなし
  *   E. 新約の回帰：ローマ 1:1–7 の記録（PC のインスペクタ・スマホの下部ナビ）は従来どおり。旧約から新約へ移ると旧約の記録の面は閉じる
  *   あわせて：ページのエラー・CSP の拒否なし
  *
@@ -196,7 +196,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await page.tap('#cmp-mnav [data-pnav="collected"]');
     await page.waitForTimeout(400);
     const u = await units(page);
-    check('E 新約・スマホ：下部ナビ4項目・記録で記録の面（従来どおり）', nav === 'home,text,collected,search' && u === 'collected', nav + ' / ' + u);
+    check('E 新約・スマホ：下部ナビ3項目・記録で記録の面（従来どおり）', nav === 'home,text,collected' && u === 'collected', nav + ' / ' + u);
     await ctx.close();
   }
 
