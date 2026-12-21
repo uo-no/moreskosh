@@ -15,6 +15,7 @@
  *   改訂2：全配置へ切り替えられ、田型でギリシャ語・JA1955・WEB・辞書を同時表示。列並びで節の段が列をまたいで揃う
  *   改訂3：語順・構造・役割を面に表示。役割は公開可の箇所（rk-availability.json）でだけ選択肢に出る
  *   #545：底本の違い（SBLGNT／NA28）。566件・affects 61件の一言、MAT 6:25・HEB 2:9・JHN 10:29 の照合、印なしは評価ラベルなし
+ *   #729：本文の違いは違いの部分だけ（MAT 6:25 は「（なし）／ἢ τί πίητε」、LUK 22:19–20 は「… τὸ ὑπὲρ ὑμῶν ἐκχυννόμενον／… τὸ ἐκχυννόμενον」で、長い読みは画面に出ない）
  *   #548：著者別の語義分布（辞書の直下の選択肢、ROM＝パウロ、δοῦλος 等の著者別件数が sense-by-author.json と一致）、
  *         タイトル「/prep：…」とホーム画面名「/prep」、ファビコンはこのページだけ build-icon.svg（リーダーは不変）
  *   #549：語別の共起分布（著者別の語義分布の直下の選択肢、表示時だけ取得、ROM 1:1 の各行が cooccurrence.json と一致、
@@ -547,8 +548,10 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       const c = await open(PC, placeUrl(`${book}.${ch}.${v}`), { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text'] }) } });
       await settle(c.page);
       const got = await c.page.$$eval('.cmp-pane[data-unit="text"] .cmp-na28-note .cmp-na28-i', (xs) => xs.map((x) => ({ sbl: x.querySelectorAll('dd')[0].textContent, na: x.querySelectorAll('dd')[1].textContent, note: x.querySelector('.cmp-na28-n') ? x.querySelector('.cmp-na28-n').textContent : null, type: x.querySelector('.cmp-na28-t').textContent })));
-      const exp = J.items.filter((i) => i.ref === ref).map((i) => ({ sbl: i.sbl, na: i.na28, note: i.note, type: i.diffType }));
-      check(`#545 ${ref}：読み・種別・一言が judgments.json と一致`, got.length === 1 && JSON.stringify(got) === JSON.stringify(exp) && !!got[0].note, JSON.stringify(got));
+      /* #729：読みは違いの部分だけ。MAT 6:25 は追加（SBLGNT φάγητε／NA28 φάγητε ἢ τί πίητε）なので、無い側「（なし）」と足された語句だけ */
+      const SHOWN = { 'MAT 6:25': ['（なし）', 'ἢ τί πίητε'] };
+      const exp = J.items.filter((i) => i.ref === ref).map((i) => ({ sbl: SHOWN[ref] ? SHOWN[ref][0] : i.sbl, na: SHOWN[ref] ? SHOWN[ref][1] : i.na28, note: i.note, type: i.diffType }));
+      check(`#545 ${ref}：読み（#729：違いの部分だけ）・種別・一言が judgments.json と一致`, got.length === 1 && JSON.stringify(got) === JSON.stringify(exp) && !!got[0].note, JSON.stringify(got));
       check(`#545 ${ref}：エラーなし`, !c.page.errors.length, c.page.errors.join(' | '));
       await c.ctx.close();
     }
@@ -568,6 +571,11 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await settle(l.page);
     const lv = await l.page.$$eval('.cmp-pane[data-unit="text"] .cmp-na28-note .cmp-na28-v', (xs) => xs.map((x) => x.textContent));
     check('#545 節範囲の項目（LUK 22:19–20）が 22:20 の範囲にも出る', lv.join() === '22:19–20', lv.join());
+    /* #729：LUK 22:19-20 は両側とも約30語が同じで、違いは末尾だけ。違いの部分＋前後1語だけを出し、長い読みは画面に出さない */
+    const lr = await l.page.$$eval('.cmp-pane[data-unit="text"] .cmp-na28-note .cmp-na28-i dd', (xs) => xs.map((x) => x.textContent));
+    const lj = J.items.find((i) => i.ref === 'LUK 22:19-20');
+    const lhtml = await l.page.evaluate(() => document.body.innerHTML);
+    check('#729 LUK 22:19–20：SBLGNT「… τὸ ὑπὲρ ὑμῶν ἐκχυννόμενον」／NA28「… τὸ ἐκχυννόμενον」だけ（データの長い読みは画面のどこにも出ない）', lr.join(' / ') === '… τὸ ὑπὲρ ὑμῶν ἐκχυννόμενον / … τὸ ἐκχυννόμενον' && !lhtml.includes(lj.na28) && !lhtml.includes(lj.sbl) && !lhtml.includes('διδόμενον τοῦτο ποιεῖτε') && !l.page.errors.length, lr.join(' / '));
     await l.ctx.close();
     /* #666：どちらのタブでも本文の下に「本文の違い（N件）」（#685：その後ろに続くのは並行箇所・相互参照の注釈だけ）。違いのある節だけを節番号つきで出し、折りたためる（既定は開く。タブを替えても閉じたまま） */
     const h = await open(PC, '/prep/mat/6-25-27');
