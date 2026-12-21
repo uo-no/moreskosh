@@ -188,8 +188,8 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-sec { padding: calc(var(--space-8) * 1.5) 0; position: relative; overflow-x: clip; }
 .fg-sec h2 { position: relative; font-size: clamp(calc(var(--text-display) * 1.25), 6vw, calc(var(--text-display) * 2.75)); font-weight: var(--weight-bold); line-height: 1.1; letter-spacing: -0.03em; margin: 0; }
 /* #658：「今の学び方に、どう足すか」節は見出しが2文になったため、PC 幅でも各文が1行に収まる大きさにする */
-.fg-sec h2#fg4 { font-size: clamp(calc(var(--text-display) * 1.25), 4.2vw, calc(var(--text-display) * 1.9)); line-height: 1.25; text-wrap: balance; }
-.fg-sec h2#fg4 .fg-ph { display: inline; }
+.fg-sec h2#fg4 { font-size: clamp(calc(var(--text-display) * 1.15), 4.2vw, calc(var(--text-display) * 1.9)); line-height: 1.3; text-wrap: balance; }
+.fg-sec h2#fg4 .fg-ph { display: inline-block; }
 .fg-glow { position: relative; isolation: isolate; }
 .fg-glow::before { content: ""; position: absolute; left: -6%; top: 50%; width: min(620px, 90vw); height: 260px; transform: translateY(-50%); z-index: -1; pointer-events: none;
   background: radial-gradient(50% 50% at 40% 50%, rgba(0,0,0,0.09), rgba(0,0,0,0) 70%); filter: blur(8px); }
@@ -218,6 +218,8 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-addc { padding: clamp(var(--space-md), 2.4vw, var(--space-xl)); border-radius: calc(var(--radius-l) * 1.25); background: #fff; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 40px 80px -40px rgba(0,0,0,0.3), 0 12px 24px -16px rgba(0,0,0,0.18); }
 .fg-addc h3 { margin: 0; font-size: clamp(var(--text-title), 2.2vw, var(--text-headline)); font-weight: var(--weight-bold); line-height: 1.3; letter-spacing: -0.01em; }
 .fg-addc p { margin: var(--space-md) 0 0; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
+.fg-nohaves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); margin-top: var(--space-lg); }
+.fg-nohaves .fg-nohave { margin-top: 0; }
 .fg-nohave { margin-top: var(--space-lg); padding: var(--space-lg) clamp(var(--space-md), 2.4vw, var(--space-xl)); border-radius: var(--radius-l); border: 1.5px dashed rgba(0,0,0,0.3); background: #f6f6f6; }
 .fg-nohave b { display: block; font-size: var(--text-body-lg); }
 .fg-nohave ul { margin: var(--space-sm) 0 0; padding: 0 0 0 1.2em; color: var(--text-sub); font-size: var(--text-body-lg); line-height: 1.9; }
@@ -235,6 +237,12 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-what .fg-quote + p { margin-top: var(--space-7); }
 .fg-what .fg-ai { margin-top: var(--space-8); max-width: none; font-size: clamp(var(--text-headline), 4.6vw, calc(var(--text-display) * 2)); font-weight: var(--weight-bold); line-height: 1.3; letter-spacing: -0.02em; }
 
+/* #733：日本語の折り返し。文節の切れ目で折り、1語や助詞だけの孤立を避ける（auto-phrase 非対応の環境では、下の .fg-ph の句ごとの塊と text-wrap が効く） */
+.fg-hero, .fg-sec, .fg-cap { line-break: strict; overflow-wrap: anywhere; }
+.fg-sec p, .fg-sec li, .fg-sec summary, .fg-sec figcaption, .fg-cap, .fg-core, .fg-act p { word-break: auto-phrase; text-wrap: pretty; }
+.fg-sec h2, .fg-sec h3, .fg-copy, .fg-hero h1, .fg-cap { word-break: auto-phrase; text-wrap: balance; }
+.fg-nohaves { text-wrap: pretty; }
+
 /* 大きな一文は句の切れ目でだけ折り返す（「ませ／ん。」のような折れ方をさせない） */
 .fg-ph { display: inline-block; }
 
@@ -248,6 +256,7 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-faq { max-width: 860px; margin: var(--space-7) auto 0; border-top: 1px solid rgba(0,0,0,0.12); }
 .fg-faq details { border-bottom: 1px solid rgba(0,0,0,0.12); }
 .fg-faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-md); padding: var(--space-lg) 0; font-size: clamp(var(--text-body-lg), 1.8vw, var(--text-title)); font-weight: var(--weight-semibold); color: var(--text-main); }
+.fg-faq .fg-q { flex: 1; min-width: 0; }
 .fg-faq summary::-webkit-details-marker { display: none; }
 .fg-faq summary::after { content: "+"; margin-left: auto; flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(0,0,0,0.18); font-size: 20px; font-weight: 400; transition: transform .25s ease; }
 .fg-faq details[open] summary::after { transform: rotate(45deg); }
@@ -321,6 +330,9 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-step p { line-height: 1.75; }
   .fg-sp { grid-column: 1; margin-top: var(--space-md); }
   .fg-sp blockquote, .fg-sp figcaption { padding-left: var(--space-md); }
+  .fg-nohaves { grid-template-columns: 1fr; gap: var(--space-md); }
+  .fg-sec h2 { font-size: clamp(var(--text-headline), 8.4vw, calc(var(--text-display) * 1.6)); }
+  .fg-sec h2#fg4 { font-size: clamp(var(--text-headline), 6.6vw, calc(var(--text-display) * 1.4)); }
   .fg-add { grid-template-columns: 1fr; margin-top: var(--space-xl); gap: var(--space-md); }
   .fg-addc p { margin-top: var(--space-sm); line-height: 1.75; }
   .fg-what p { margin-top: var(--space-md); line-height: 1.8; }
@@ -422,7 +434,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                 </div>
                 </div>
             </div>
-            <p class="fg-cap fg-r">ワークスペース ― ヨハネの福音書 1:1–3（PCとスマホ）</p>
+            <p class="fg-cap fg-r"><span class="fg-ph">ワークスペース ― ヨハネの福音書 1:1–3</span><span class="fg-ph">（PCとスマホ）</span></p>
         </div></div>
     </section>
 
@@ -431,33 +443,37 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
          第十三講「少ない中から多くを得なさい」と第六講（小さな本の箇所）は使わない。 -->
     <section class="fg-sec" aria-labelledby="fg1">
         <div class="fg-in">
-            <div class="fg-glow fg-r"><h2 id="fg1" class="fg-grad">備えの流れ</h2></div>
+            <div class="fg-glow fg-r"><h2 id="fg1" class="fg-grad">説教準備の流れ</h2></div>
             <ol class="fg-flow">
                 <li class="fg-step fg-r">
                     <h3>箇所を開く</h3>
                     <div>
-                        <p>いつもの聖書の本文を取り込んで、原文と並べます。</p>
+                        <p><span class="fg-ph">いつもの聖書の本文を取り込んで、</span><span class="fg-ph">原文と並べます。</span></p>
                     </div>
+                    <figure class="fg-sp">
+                        <blockquote><p><span class="fg-ph">敬虔な心は、</span><span class="fg-ph">本文の選択が、</span><span class="fg-ph">誤りやすい自分自身の理解にではなく、</span><span class="fg-ph">全知の神の御霊に委ねられることを常に願います。</span></p></blockquote>
+                        <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第六講（本サイト訳）</span></figcaption>
+                    </figure>
                 </li>
                 <li class="fg-step fg-r">
                     <h3>本文を確かめる</h3>
                     <div>
-                        <p>語ごとに、その箇所での意味の判定と根拠を確かめます。</p>
+                        <p><span class="fg-ph">語ごとに、</span><span class="fg-ph">その箇所での意味の判定と根拠を確かめます。</span></p>
                     </div>
                     <figure class="fg-sp">
-                        <blockquote><p>説教は原則として本文から湧き出るべきであり、それが明らかであればあるほどよいのです。</p></blockquote>
-                        <figcaption>― スポルジョン『私の学生たちへの講義』第五講（新規訳）</figcaption>
+                        <blockquote><p><span class="fg-ph">説教は原則として本文から湧き出るべきであり、</span><span class="fg-ph">それが明らかであればあるほどよいのです。</span></p></blockquote>
+                        <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第五講（本サイト訳）</span></figcaption>
                     </figure>
                 </li>
                 <li class="fg-step fg-r">
                     <h3>記録して、原稿へ運ぶ</h3>
                     <div>
-                        <p>気づきを箇所ごとに記録して、原稿へ運びます。</p>
+                        <p><span class="fg-ph">気づきを箇所ごとに記録して、</span><span class="fg-ph">原稿へ運びます。</span></p>
                     </div>
                     <figure class="fg-sp">
-                        <p class="fg-intro">スポルジョンは、昔のピューリタンたちの抜粋帳について、こう書いています。</p>
-                        <blockquote><p>材料を集め、異なる見出しのもとに整理することに注意深くなければ……必要な点にすぐに戻り、記憶を新たにし、引用を確かめることができたのです。</p></blockquote>
-                        <figcaption>― スポルジョン『私の学生たちへの講義』第二十七講（新規訳）</figcaption>
+                        <p class="fg-intro"><span class="fg-ph">スポルジョンは、</span><span class="fg-ph">昔のピューリタンたちの抜粋帳について、</span><span class="fg-ph">こう書いています。</span></p>
+                        <blockquote><p><span class="fg-ph">材料を集め、</span><span class="fg-ph">異なる見出しのもとに整理することに注意深くなければ……必要な点にすぐに戻り、</span><span class="fg-ph">記憶を新たにし、</span><span class="fg-ph">引用を確かめることができたのです。</span></p></blockquote>
+                        <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第二十七講（本サイト訳）</span></figcaption>
                     </figure>
                 </li>
             </ol>
@@ -468,24 +484,31 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
          相手を貶めない。FishGate が持たないもの（蔵書の幅・任意の構文検索・旧約）は正直に残す。 -->
     <section class="fg-sec" aria-labelledby="fg4">
         <div class="fg-in">
-            <div class="fg-glow fg-r"><h2 id="fg4" class="fg-grad"><span class="fg-ph">置き換えるための道具ではありません。</span><span class="fg-ph">今の学び方の、机の横に置いて使います。</span></h2></div>
+            <div class="fg-glow fg-r"><h2 id="fg4" class="fg-grad"><span class="fg-ph">今の学び方を置き換えず、</span><span class="fg-ph">その横に置いて使います。</span></h2></div>
             <div class="fg-add">
                 <div class="fg-addc fg-r">
-                    <h3>研究ソフトを使っている方へ</h3>
-                    <p>研究ソフトの蔵書と検索は、そのままで。FishGate は置き換えず、机の横で、見比べと記録の書き出しを手早くします。</p>
+                    <h3><span class="fg-ph">研究ソフトを</span><span class="fg-ph">使っている方へ</span></h3>
+                    <p><span class="fg-ph">蔵書と検索の自由度は、</span><span class="fg-ph">研究ソフトの強みです。</span><span class="fg-ph">FishGateは、</span><span class="fg-ph">1節ずつの見比べと、</span><span class="fg-ph">記録を原稿へ運ぶことを、</span><span class="fg-ph">手早くするための道具です。</span></p>
                 </div>
                 <div class="fg-addc fg-r">
-                    <h3>紙の聖書で学んでいる方へ</h3>
-                    <p>紙の聖書や注解書は、そのままで。開いた箇所のギリシャ語と、お手元の本文を1節ずつ並べて確かめます。</p>
+                    <h3><span class="fg-ph">紙の聖書や注解書で</span><span class="fg-ph">学んでいる方へ</span></h3>
+                    <p><span class="fg-ph">紙の聖書や注解書は、</span><span class="fg-ph">そのままで。</span><span class="fg-ph">開いた箇所のギリシャ語と、</span><span class="fg-ph">お手元の本文を1節ずつ並べて確かめます。</span></p>
                 </div>
             </div>
-            <div class="fg-nohave fg-r">
-                <b>FishGate が持たないもの</b>
-                <ul>
-                    <li>蔵書の幅（注解書・辞典などの蔵書）</li>
-                    <li>任意の構文検索</li>
-                    <li>旧約（本文は新約ギリシャ語）</li>
-                </ul>
+            <div class="fg-nohaves">
+                <div class="fg-nohave fg-r">
+                    <b>FishGate が持たないもの</b>
+                    <ul>
+                        <li><span class="fg-ph">注解書や辞典の本棚</span></li>
+                    </ul>
+                </div>
+                <div class="fg-nohave fg-r">
+                    <b>まだ入れていないもの</b>
+                    <ul>
+                        <li><span class="fg-ph">自由な構文検索の組み立て</span></li>
+                        <li><span class="fg-ph">旧約の原文</span></li>
+                    </ul>
+                </div>
             </div>
         </div>
     </section>
@@ -496,10 +519,10 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <div class="fg-glow fg-r"><h2 id="fg2" class="fg-gradw">どんな道具か</h2></div>
             <!-- 引用は public/translations/JA1955/NEH/3.json の 3節そのまま（一字も変えない） -->
             <figure class="fg-quote fg-r">
-                <p>魚の門はハッセナアの子らが建て、その梁を置き、そのとびらと横木と貫の木とを設けた。</p>
+                <p><span class="fg-ph">魚の門はハッセナアの子らが建て、</span><span class="fg-ph">その梁を置き、</span><span class="fg-ph">そのとびらと横木と貫の木とを設けた。</span></p>
                 <figcaption>― ネヘミヤ記 3:3（口語訳）</figcaption>
             </figure>
-            <p class="fg-r">説教の準備をする机の横に開いておく道具です。研究ソフトの代わりでも、説教を書くエディタでもありません。原稿は、使い慣れた場所で書いてください。FishGate は、そこへ運ぶ材料を備える場所です。</p>
+            <p class="fg-r"><span class="fg-ph">説教の準備をする机の横に開いておく道具です。</span><span class="fg-ph">研究ソフトの代わりでも、</span><span class="fg-ph">説教を書くエディタでもありません。</span><span class="fg-ph">原稿は、</span><span class="fg-ph">使い慣れた場所で書いてください。</span><span class="fg-ph">FishGate は、</span><span class="fg-ph">そこへ運ぶ材料を備える場所です。</span></p>
             <p class="fg-ai fg-gradw fg-r"><span class="fg-ph">AI が聖書を</span><span class="fg-ph">翻訳することはありません。</span></p>
         </div>
     </section>
@@ -509,8 +532,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
     <section class="fg-sec fg-guide" aria-labelledby="fg3">
         <div class="fg-in">
             <h2 id="fg3">現在のご案内</h2>
-            <p>FishGateは現在、紹介を受けた方へ無料でご案内しています。</p>
-            <p>読むことと検索は、登録なしで無料のままです。</p>
+            <p><span class="fg-ph">FishGateは現在、</span><span class="fg-ph">紹介を受けた方へ無料でご案内しています。</span></p>
+            <p><span class="fg-ph">読むことと検索は、</span><span class="fg-ph">登録なしで無料のままです。</span></p>
         </div>
     </section>
 
@@ -522,16 +545,16 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <div class="fg-glow fg-r"><h2 id="fg5" class="fg-grad">よくある質問</h2></div>
             <div class="fg-faq fg-r" style="text-align:left">
                 <details>
-                    <summary>学生が無料になる条件は？</summary>
-                    <p>神学生・社会人学生を含め、学生であれば無料です。アカウントを登録して、学校名・学年・卒業年月の3つをご自分で申告するだけです。証明書類や収入の確認は求めません。</p>
+                    <summary><span class="fg-q"><span class="fg-ph">学生が無料になる条件は？</span></span></summary>
+                    <p><span class="fg-ph">神学生・社会人学生を含め、</span><span class="fg-ph">学生であれば無料です。</span><span class="fg-ph">アカウントを登録して、</span><span class="fg-ph">学校名・学年・卒業年月の3つをご自分で申告するだけです。</span><span class="fg-ph">証明書類や収入の確認は求めません。</span></p>
                 </details>
                 <details>
-                    <summary>利用をやめたら、記録はどうなりますか？</summary>
-                    <p>利用をやめても、アカウントとご自分の持ち物（記録・メモ・自分の訳文）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。</p>
+                    <summary><span class="fg-q"><span class="fg-ph">利用をやめたら、</span><span class="fg-ph">記録はどうなりますか？</span></span></summary>
+                    <p><span class="fg-ph">利用をやめても、</span><span class="fg-ph">アカウントとご自分の持ち物（記録・メモ・自分の訳文）は残ります。</span><span class="fg-ph">アカウント設定から、</span><span class="fg-ph">テキストや Word でいつでも書き出せます。</span></p>
                 </details>
                 <details>
-                    <summary>取り込んだ本文は、どこに保存されますか？</summary>
-                    <p>あなたの端末の中だけに保存します。私たちのサーバーには送られません。ブラウザのデータを消すと、取り込んだ本文も消えます。</p>
+                    <summary><span class="fg-q"><span class="fg-ph">取り込んだ本文は、</span><span class="fg-ph">どこに保存されますか？</span></span></summary>
+                    <p><span class="fg-ph">あなたの端末の中だけに保存します。</span><span class="fg-ph">私たちのサーバーには送られません。</span><span class="fg-ph">ブラウザのデータを消すと、</span><span class="fg-ph">取り込んだ本文も消えます。</span></p>
                 </details>
             </div>
         </div>
@@ -552,14 +575,11 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
     <section class="fg-sec fg-not" aria-labelledby="fg7">
         <div class="fg-in">
             <h2 id="fg7">moreSkoshがしないこと</h2>
-            <p>moreSkoshは、できることを増やす前に、しないことを決めています。</p>
             <ul>
-                <li>AIに聖書を訳させたり、解釈や霊的な答えを出させたりしません。表示するのは、出典を確認できる人間の訳文と原語です。</li>
-                <li>読むことと検索は無料です。BibleGreen本体に広告は入れません。</li>
-                <li>子ども向けの版や機能は作りません。</li>
-                <li>あなたの訳文・メモ・記録は、解約した後も持ち出せます。自分の訳文は、この端末だけに保存します。</li>
+                <li><span class="fg-ph">AIに聖書を訳させたり、</span><span class="fg-ph">解釈や霊的な答えを出させたりしません。</span></li>
+                <li><span class="fg-ph">読むことと検索は無料で、</span><span class="fg-ph">広告は入れません。</span></li>
+                <li><span class="fg-ph">あなたの訳文・メモ・記録は、</span><span class="fg-ph">解約した後も持ち出せます。</span></li>
             </ul>
-            <p>しないことを決めるのは、読む人の判断と、自分の仕事を守るためです。</p>
             <p><a href="/about">全文を読む</a></p>
         </div>
     </section>
