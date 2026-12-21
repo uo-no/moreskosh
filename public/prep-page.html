@@ -451,6 +451,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-phone { bottom: 0; }
   .fg-pcfit { width: 1000px; transform: scale(var(--fg-s, 0.3)); }
 }
+/* #736 追加指示3：見出しを外したので、副文の直後の3段階は上の余白を詰める */
+.fg-lede + .fg-flowsec { padding-top: var(--space-xl); }
 </style>
 </head>
 <body>
@@ -546,24 +548,23 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                 </div>
                 </div>
             </div>
-            <p class="fg-cap fg-r"><span class="fg-ph">ワークスペース ― ヨハネの福音書 1:1–3</span><span class="fg-ph">（PCとスマホ）</span></p>
         </div></div>
     </section>
 
-    <!-- #734（追加指示）：冒頭の副文は最初の一画面に入れず、見本画面の下・「説教準備の流れ」の前に置く（文面は不変）。
+    <!-- #734（追加指示）：冒頭の副文は最初の一画面に入れず、見本画面の下・3段階の流れの前に置く（文面は不変）。
          最初の一画面は FishGate（小さめの製品名の行）、コピー（大きく横一列1行）、CTA ボタンとボタン下の1行だけ -->
     <section class="fg-sec fg-lede" aria-label="FishGate について">
         <div class="fg-in">
-            <p class="fg-core fg-r"><span class="fg-ph">普段使っている翻訳のそばで</span><span class="fg-ph">原文と語の意味を確かめ、</span><span class="fg-ph">気づきを記録して、</span><span class="fg-ph">原稿へ運ぶための道具です。</span><span class="fg-ph">みことばを語る者のための</span><span class="fg-ph">ワークスペースです。</span></p>
+            <p class="fg-core fg-r"><span class="fg-ph">普段使っている翻訳のそばで</span><span class="fg-ph">原文と語の意味を確かめ、</span><span class="fg-ph">気づきを記録して、</span><span class="fg-ph">原稿へ運ぶ。</span><span class="fg-ph">みことばを語る者のための</span><span class="fg-ph">ワークスペースです。</span></p>
         </div>
     </section>
 
     <!-- #731：備えの流れ（3段階。凍結文）。旧「できること」4項目を組み替え、写本の違いは「本文を確かめる」に入れた。
          機能名は見出しにせず、各段の下に小さく添える（.fg-uses）。スポルジョンの引用は2つだけ（第五講・第二十七講、新規訳、本人選択）。
          第十三講「少ない中から多くを得なさい」と第六講（小さな本の箇所）は使わない。 -->
-    <section class="fg-sec" aria-labelledby="fg1">
+    <!-- #736 追加指示3：見出し「説教準備の流れ」は外した（代替の見出しは置かない）。副文の直後に3段階だけを並べる -->
+    <section class="fg-sec fg-flowsec">
         <div class="fg-in">
-            <div class="fg-glow fg-r"><h2 id="fg1" class="fg-grad">説教準備の流れ</h2></div>
             <ol class="fg-flow">
                 <li class="fg-step fg-r">
                     <h3>箇所を開く</h3>

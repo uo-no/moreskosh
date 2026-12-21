@@ -30,6 +30,7 @@
  *   - #734：冒頭は FishGate（小さめの製品名の行）→ コピー（大きく横一列1行）→ CTA → ボタン下の1行。副文は見本画面の下・「説教準備の流れ」の前（F2・W8）。
  *   - #735：冒頭のスペースと配置を Apple に寄せる（W9・W9b）。製品名の上の余白・小さめ中央ピルの CTA・軽いボタン下の1行・見本画面までの余白・上部の帯の FishGate の出し入れ。
  *   - #736：見本画面を Apple の製品写真の構図に。ごく淡い無彩色の無地（追加指示2でミントから変更）の上に、右後方にノートPC（薄いベゼル・上部中央のカメラの点・横長）、左前方にスマホが重なる（W5）。
+ *   - #736（追加指示3・4）：副文は「…原稿へ運ぶ。みことばを語る者のためのワークスペースです。」。見出し「説教準備の流れ」は無く、副文の直後に3段階（W2）。見本画面のキャプションは無い（W6）。
  *   - #736（追加指示2）：緑をやめて淡い無彩色の無地。PC の画面はデスクトップ（メニューバー・Dock）＋角丸ブラウザ窓、スマホは縦長で高さは PC の約 80%（W5・W5c）。
  *   - #736（追加指示）：実物の端末らしく。PC＝ブラウザ窓・カメラ・ヒンジ・本体、スマホ＝ステータス表示・Dynamic Island・側面のボタン（W5b）。O は信号色のボタンのみ例外、W5 は左前方・ミントのパネルに書き換え。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
@@ -43,7 +44,7 @@ const { serve, PUB } = require('./lib/pdf-static-server.cjs');
 
 /* #653 項目8：冒頭の説明文は本人の最終文（一字も変えない）。旧い説明文は冒頭から外す */
 /* #731：冒頭の副文は凍結文（一字も変えない）。#653 の旧い副文は外した */
-const CORE = '普段使っている翻訳のそばで原文と語の意味を確かめ、気づきを記録して、原稿へ運ぶための道具です。みことばを語る者のためのワークスペースです。';
+const CORE = '普段使っている翻訳のそばで原文と語の意味を確かめ、気づきを記録して、原稿へ運ぶ。みことばを語る者のためのワークスペースです。';
 const OLD_CORE2 = '原語と訳を見比べ、語義の分布を確かめ、必要なものを集めて原稿へ。';
 const STEPS = [
   ['箇所を開く', 'いつもの聖書の本文を取り込んで、原文と並べます。'],
@@ -99,7 +100,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       h1: document.querySelector('h1')?.textContent.trim(),
       core: document.querySelector('.fg-core')?.textContent,
       coreAfterBand: !!(document.querySelector('.fg-band').compareDocumentPosition(document.querySelector('.fg-core')) & Node.DOCUMENT_POSITION_FOLLOWING),
-      coreBeforeFlow: !!(document.querySelector('.fg-core').compareDocumentPosition(document.querySelector('#fg1')) & Node.DOCUMENT_POSITION_FOLLOWING),
+      coreBeforeFlow: !!(document.querySelector('.fg-core').compareDocumentPosition(document.querySelector('.fg-flow')) & Node.DOCUMENT_POSITION_FOLLOWING),
       heroOrder: [...document.querySelector('.fg-hero > .fg-in').children].map((e) => e.tagName === 'H1' ? 'h1' : e.className.split(' ')[0]),
       quote: document.querySelector('.fg-what .fg-quote p')?.textContent,
       quoteCite: document.querySelector('.fg-what .fg-quote figcaption')?.textContent,
@@ -108,6 +109,9 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       faqTexts: [...document.querySelectorAll('.fg-faq p')].map((e) => e.textContent),
       phone: (() => { const st = document.querySelector('.fg-stage').getBoundingClientRect(); const ph = document.querySelector('.fg-phone').getBoundingClientRect(); const vw = document.documentElement.clientWidth; return { phW: Math.round(ph.width), left: Math.round(ph.left), right: Math.round(ph.right), vw, pcW: Math.round(st.width), pcVisible: st.width > 0 && st.height > 0, phVisible: ph.width > 0 && ph.height > 0, phTop: Math.round(ph.top), pcTop: Math.round(st.top), pcBottom: Math.round(st.bottom), phBottom: Math.round(ph.bottom), pcRight: Math.round(st.right), phLeft: Math.round(ph.left), phoneText: document.querySelector('.fg-phone').textContent.replace(/\s+/g, ' ') }; })(),
       cap: document.querySelector('.fg-cap')?.textContent,
+      capGone: !document.querySelector('.fg-cap') && !document.body.textContent.includes('ワークスペース ― ヨハネの福音書') && !document.querySelector('.fg-band figcaption, .fg-band p'),
+      flowNoHeading: !document.querySelector('.fg-flow').closest('section').querySelector('h2') && !document.querySelector('#fg1'),
+      flowRightAfterCore: document.querySelector('.fg-core').closest('section').nextElementSibling === document.querySelector('.fg-flow').closest('section'),
       steps: [...document.querySelectorAll('.fg-flow > .fg-step')].map((e) => [e.querySelector('h3').textContent, e.querySelector('div > p').textContent, e.querySelector('.fg-sp blockquote')?.textContent.trim() || null, e.querySelector('.fg-sp figcaption')?.textContent || null, e.querySelector('.fg-sp .fg-intro')?.textContent || null]),
       quotes: document.querySelectorAll('blockquote').length,
       oldFeat: document.querySelectorAll('.fg-feat, .fg-card, .fg-tag').length,
@@ -144,7 +148,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     }));
     check('E 見出しは FishGate、コピー「語るに備える、その側に。」。冒頭の小さな行（魚の門／英語の行）は無い（#653）。副題「説教の備え」と旧英語の行も無い（#651）', info.h1 === 'FishGate' && info.copy === '語るに備える、その側に。' && !info.eyebrow && !info.text.includes('Beside you as you prepare to preach.') && !info.text.includes('説教の備え') && !info.text.includes('sermon prep, beside your desk'), info.h1 + ' / ' + info.copy);
     check('F 冒頭の副文が凍結文と一字一句一致。旧い説明文（#653 以前・#653）は無い（#731）', info.core === CORE && !info.text.includes(OLD_CORE) && !info.text.includes(OLD_CORE2), info.core);
-    check('F2 冒頭の順：FishGate → コピー → CTA。副文（説明文）は冒頭に無く、見本画面の下・「説教準備の流れ」の前に置く（#734 追加指示）', JSON.stringify(info.heroOrder.filter((c) => ['h1', 'fg-copy', 'fg-core', 'fg-act'].includes(c))) === JSON.stringify(['h1', 'fg-copy', 'fg-act']) && info.coreAfterBand && info.coreBeforeFlow, info.heroOrder.join(' '));
+    check('F2 冒頭の順：FishGate → コピー → CTA。副文（説明文）は冒頭に無く、見本画面の下・3段階の流れの前に置く（#734 追加指示。#736 追加指示3で見出しは無くなった）', JSON.stringify(info.heroOrder.filter((c) => ['h1', 'fg-copy', 'fg-core', 'fg-act'].includes(c))) === JSON.stringify(['h1', 'fg-copy', 'fg-act']) && info.coreAfterBand && info.coreBeforeFlow, info.heroOrder.join(' '));
     const neh = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/NEH/3.json'), 'utf8')).verses['3'];
     check('F3 ネヘミヤ記 3:3 の引用が口語訳の本文と一字一句一致。出典「― ネヘミヤ記 3:3（口語訳）」（#653 項目8）', info.quote === NEH && info.quote === neh && info.quoteCite === '― ネヘミヤ記 3:3（口語訳）', info.quote);
     check('F4 「FishGate は、説教の材料が入ってくる場所です。」を使わない（#653 項目8）', !info.text.includes('説教の材料が入ってくる場所です'));
@@ -152,7 +156,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     const ja = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/JHN/1.json'), 'utf8')).verses['1'];
     check('F5 見本画面の 1:1 は口語訳＋WEB の本文そのまま（実データと一致）。文語訳なし（#653 項目9・#731）', info.sample.length === 2 && info.sample[0][1] === '口語訳' && info.sample[0][0] === ja && info.sample[1][0] === web && info.sample[1][1] === 'WEB' && !info.text.includes('文語訳') && !info.text.includes('太初に言あり'), JSON.stringify(info.sample));
     check('W1 「こんな備えに」の節と、機能名の添え書き（.fg-uses）は無い（#733）', !info.h2s.includes('こんな備えに') && info.needs === 0 && !info.text.includes('手元に置ける本や資料には限りがある'), JSON.stringify(info.h2s));
-    check('W2 「説教準備の流れ」3段階：見出しと1行の説明が凍結文どおり（機能名の添え書きなし・#733）。旧「できること」と見本の板・札は無い（#731）', info.h2s.includes('説教準備の流れ') && !info.h2s.includes('備えの流れ') && !info.h2s.includes('できること') && JSON.stringify(info.steps.map((x) => x.slice(0, 2))) === JSON.stringify(STEPS) && info.oldFeat === 0, JSON.stringify(info.steps.map((x) => x[0])));
+    check('W2 3段階：見出し「説教準備の流れ」は無く（代替見出しもない・#736 追加指示3）、副文の直後に並ぶ。各段の見出しと1行の説明が凍結文どおり（機能名の添え書きなし・#733）。旧「できること」と見本の板・札は無い（#731）', !info.h2s.includes('説教準備の流れ') && info.flowNoHeading && info.flowRightAfterCore && !info.h2s.includes('備えの流れ') && !info.h2s.includes('できること') && JSON.stringify(info.steps.map((x) => x.slice(0, 2))) === JSON.stringify(STEPS) && info.oldFeat === 0, JSON.stringify(info.steps.map((x) => x[0])));
     check('W3 スポルジョンの引用は3つ（#733 追加指示で第六講を足した）：「箇所を開く」の下に第六講、「本文を確かめる」の下に第五講、「記録して、原稿へ運ぶ」の下に前置きの一文と第二十七講。訳の表記はすべて「（本サイト訳）」で「新規訳」は無い。ほかの講（第十三講）は使わない（#731・#733）',
       info.steps[0][2] === SP6[0] && info.steps[0][3] === SP6[1] && info.steps[0][4] === null && info.steps[1][2] === SP5[0] && info.steps[1][3] === SP5[1] && info.steps[2][2] === SP27[0] && info.steps[2][3] === SP27[1] && info.steps[2][4] === SP27[2]
       && (info.text.match(/スポルジョン『/g) || []).length === 3 && !/第十三講|少ない中から多くを得なさい|新規訳/.test(info.text) && info.quotes === 3, JSON.stringify(info.steps.map((x) => x[3])));
@@ -160,7 +164,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       JSON.stringify(info.wsPc) === JSON.stringify([['ギリシャ語を読む', '1節ずつ比較して読む', '比べるもの（3） ▾', '語の役割で読む'], ['記録', '語義', '分布', '相互参照', '× 本文だけにする']])
       && ['FishGate', 'ホーム', 'ヨハネの福音書', '記録', '検索', '書き出す'].every((w) => info.wsBar.includes(w)) && info.wsArt.length === 2 && info.wsArt.every((t) => t === '［冠詞］')
       && ['箇所', 'ヨハネ 1:1–3', '1/3', '本文', '1節ずつ', 'ホーム', '読む', '記録', '検索'].every((w) => info.wsSp.includes(w)), JSON.stringify(info.wsPc));
-    check('W6 見本画面の説明は1行「ワークスペース ― ヨハネの福音書 1:1–3（PCとスマホ）」（#733）', info.cap === 'ワークスペース ― ヨハネの福音書 1:1–3（PCとスマホ）', info.cap);
+    check('W6 見本画面にキャプションは無い（文言も代替も置かない・#736 追加指示4）。副文は見本画面の下に残る', info.capGone && info.coreAfterBand, String(info.cap));
     check('V4 今の学び方の節（#733 本人決定・案2）：見出しは1文「今の学び方を置き換えず、その横に置いて使います。」（旧2行は無い）。研究ソフトのカードと、紙の聖書や注解書のカード。「FishGate が持たないもの：注解書や辞典の本棚」と「まだ入れていないもの：自由な構文検索の組み立て／旧約の原文」に分けて正直に残す。比較表は無い', info.addTitles.length === 2 && info.addTitles[0] === '研究ソフトを使っている方へ' && info.addTitles[1] === '紙の聖書や注解書で学んでいる方へ' && info.addText.includes('蔵書と検索の自由度は、研究ソフトの強みです。FishGateは、1節ずつの見比べと、記録を原稿へ運ぶことを、手早くするための道具です。') && JSON.stringify(info.noHaveBoxes) === JSON.stringify([['FishGate が持たないもの', ['注解書や辞典の本棚']], ['まだ入れていないもの', ['自由な構文検索の組み立て', '旧約の原文']]]) && !document_has_table(info) && info.h2s.includes('今の学び方を置き換えず、その横に置いて使います。') && !info.text.includes('置き換えるための道具ではありません') && !info.text.includes('机の横に置いて使います') && !info.text.includes('蔵書の幅') && !/劣|遅れ|不十分|古い/.test(info.addText), JSON.stringify(info.addTitles));
     check('V4b CTA（冒頭・最下部の両方）の下の注意書きは「カードは要りません。3つの質問ですぐ試せます。」の1行だけ。ログイン案内・流れの行は外した（#733）', info.ctaNotes.length === 0 && info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カードは要りません。3つの質問ですぐ試せます。') && !info.text.includes('パスワードは要りません') && !info.text.includes('保存して、はじめます'), JSON.stringify(info.ctaTrial));
     check('V5 FAQ は3問：学生が無料になる条件・利用をやめたら・取り込んだ本文の保存先。AI・スマホ・有料化の問いは外した（#733）。答えは従来の文のまま', JSON.stringify(info.faq) === JSON.stringify(['学生が無料になる条件は？', '利用をやめたら、記録はどうなりますか？', '取り込んだ本文は、どこに保存されますか？']) && info.faqText.includes('利用をやめても、アカウントとご自分の持ち物（記録・メモ・自分の訳文）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。') && info.faqText.includes('あなたの端末の中だけに保存します。私たちのサーバーには送られません。') && info.faqText.includes('証明書類や収入の確認は求めません。') && !/聖書を翻訳するのですか|スマホでも使えますか|有料になりますか/.test(info.faqText + info.faq.join('')), JSON.stringify(info.faq));
