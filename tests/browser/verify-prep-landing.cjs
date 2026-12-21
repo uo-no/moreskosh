@@ -29,6 +29,12 @@
  *     見本画面は PC・スマホの両方を常に見せる（W5）。W1 は「無い」確認に、W2・T1・T2・V4b・V5 は新しい文面に置き換えた。
  *   - #734：冒頭は FishGate（小さめの製品名の行）→ コピー（大きく横一列1行）→ CTA → ボタン下の1行。副文は見本画面の下・「説教準備の流れ」の前（F2・W8）。
  *   - #735：冒頭のスペースと配置を Apple に寄せる（W9・W9b）。製品名の上の余白・小さめ中央ピルの CTA・軽いボタン下の1行・見本画面までの余白・上部の帯の FishGate の出し入れ。
+ *   - #736：見本画面を Apple の製品写真の構図に。ごく淡い無彩色の無地（追加指示2でミントから変更）の上に、右後方にノートPC（薄いベゼル・上部中央のカメラの点・横長）、左前方にスマホが重なる（W5）。
+ *   - #736（追加指示6）：端末の落ち影・スマホの影がPCの上に落ちる・床の接地と反射（W5d）。
+ *   - #736（追加指示5）：meta description も新しい副文に揃える（W6b）。
+ *   - #736（追加指示3・4）：副文は「…原稿へ運ぶ。みことばを語る者のためのワークスペースです。」。見出し「説教準備の流れ」は無く、副文の直後に3段階（W2）。見本画面のキャプションは無い（W6）。
+ *   - #736（追加指示2）：緑をやめて淡い無彩色の無地。PC の画面はデスクトップ（メニューバー・Dock）＋角丸ブラウザ窓、スマホは縦長で高さは PC の約 80%（W5・W5c）。
+ *   - #736（追加指示）：実物の端末らしく。PC＝ブラウザ窓・カメラ・ヒンジ・本体、スマホ＝ステータス表示・Dynamic Island・側面のボタン（W5b）。O は信号色のボタンのみ例外、W5 は左前方・ミントのパネルに書き換え。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -40,7 +46,7 @@ const { serve, PUB } = require('./lib/pdf-static-server.cjs');
 
 /* #653 項目8：冒頭の説明文は本人の最終文（一字も変えない）。旧い説明文は冒頭から外す */
 /* #731：冒頭の副文は凍結文（一字も変えない）。#653 の旧い副文は外した */
-const CORE = '普段使っている翻訳のそばで原文と語の意味を確かめ、気づきを記録して、原稿へ運ぶための道具です。みことばを語る者のためのワークスペースです。';
+const CORE = '普段使っている翻訳のそばで原文と語の意味を確かめ、気づきを記録して、原稿へ運ぶ。みことばを語る者のためのワークスペースです。';
 const OLD_CORE2 = '原語と訳を見比べ、語義の分布を確かめ、必要なものを集めて原稿へ。';
 const STEPS = [
   ['箇所を開く', 'いつもの聖書の本文を取り込んで、原文と並べます。'],
@@ -96,7 +102,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       h1: document.querySelector('h1')?.textContent.trim(),
       core: document.querySelector('.fg-core')?.textContent,
       coreAfterBand: !!(document.querySelector('.fg-band').compareDocumentPosition(document.querySelector('.fg-core')) & Node.DOCUMENT_POSITION_FOLLOWING),
-      coreBeforeFlow: !!(document.querySelector('.fg-core').compareDocumentPosition(document.querySelector('#fg1')) & Node.DOCUMENT_POSITION_FOLLOWING),
+      coreBeforeFlow: !!(document.querySelector('.fg-core').compareDocumentPosition(document.querySelector('.fg-flow')) & Node.DOCUMENT_POSITION_FOLLOWING),
       heroOrder: [...document.querySelector('.fg-hero > .fg-in').children].map((e) => e.tagName === 'H1' ? 'h1' : e.className.split(' ')[0]),
       quote: document.querySelector('.fg-what .fg-quote p')?.textContent,
       quoteCite: document.querySelector('.fg-what .fg-quote figcaption')?.textContent,
@@ -105,6 +111,9 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       faqTexts: [...document.querySelectorAll('.fg-faq p')].map((e) => e.textContent),
       phone: (() => { const st = document.querySelector('.fg-stage').getBoundingClientRect(); const ph = document.querySelector('.fg-phone').getBoundingClientRect(); const vw = document.documentElement.clientWidth; return { phW: Math.round(ph.width), left: Math.round(ph.left), right: Math.round(ph.right), vw, pcW: Math.round(st.width), pcVisible: st.width > 0 && st.height > 0, phVisible: ph.width > 0 && ph.height > 0, phTop: Math.round(ph.top), pcTop: Math.round(st.top), pcBottom: Math.round(st.bottom), phBottom: Math.round(ph.bottom), pcRight: Math.round(st.right), phLeft: Math.round(ph.left), phoneText: document.querySelector('.fg-phone').textContent.replace(/\s+/g, ' ') }; })(),
       cap: document.querySelector('.fg-cap')?.textContent,
+      capGone: !document.querySelector('.fg-cap') && !document.body.textContent.includes('ワークスペース ― ヨハネの福音書') && !document.querySelector('.fg-band figcaption, .fg-band p'),
+      flowNoHeading: !document.querySelector('.fg-flow').closest('section').querySelector('h2') && !document.querySelector('#fg1'),
+      flowRightAfterCore: document.querySelector('.fg-core').closest('section').nextElementSibling === document.querySelector('.fg-flow').closest('section'),
       steps: [...document.querySelectorAll('.fg-flow > .fg-step')].map((e) => [e.querySelector('h3').textContent, e.querySelector('div > p').textContent, e.querySelector('.fg-sp blockquote')?.textContent.trim() || null, e.querySelector('.fg-sp figcaption')?.textContent || null, e.querySelector('.fg-sp .fg-intro')?.textContent || null]),
       quotes: document.querySelectorAll('blockquote').length,
       oldFeat: document.querySelectorAll('.fg-feat, .fg-card, .fg-tag').length,
@@ -141,7 +150,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     }));
     check('E 見出しは FishGate、コピー「語るに備える、その側に。」。冒頭の小さな行（魚の門／英語の行）は無い（#653）。副題「説教の備え」と旧英語の行も無い（#651）', info.h1 === 'FishGate' && info.copy === '語るに備える、その側に。' && !info.eyebrow && !info.text.includes('Beside you as you prepare to preach.') && !info.text.includes('説教の備え') && !info.text.includes('sermon prep, beside your desk'), info.h1 + ' / ' + info.copy);
     check('F 冒頭の副文が凍結文と一字一句一致。旧い説明文（#653 以前・#653）は無い（#731）', info.core === CORE && !info.text.includes(OLD_CORE) && !info.text.includes(OLD_CORE2), info.core);
-    check('F2 冒頭の順：FishGate → コピー → CTA。副文（説明文）は冒頭に無く、見本画面の下・「説教準備の流れ」の前に置く（#734 追加指示）', JSON.stringify(info.heroOrder.filter((c) => ['h1', 'fg-copy', 'fg-core', 'fg-act'].includes(c))) === JSON.stringify(['h1', 'fg-copy', 'fg-act']) && info.coreAfterBand && info.coreBeforeFlow, info.heroOrder.join(' '));
+    check('F2 冒頭の順：FishGate → コピー → CTA。副文（説明文）は冒頭に無く、見本画面の下・3段階の流れの前に置く（#734 追加指示。#736 追加指示3で見出しは無くなった）', JSON.stringify(info.heroOrder.filter((c) => ['h1', 'fg-copy', 'fg-core', 'fg-act'].includes(c))) === JSON.stringify(['h1', 'fg-copy', 'fg-act']) && info.coreAfterBand && info.coreBeforeFlow, info.heroOrder.join(' '));
     const neh = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/NEH/3.json'), 'utf8')).verses['3'];
     check('F3 ネヘミヤ記 3:3 の引用が口語訳の本文と一字一句一致。出典「― ネヘミヤ記 3:3（口語訳）」（#653 項目8）', info.quote === NEH && info.quote === neh && info.quoteCite === '― ネヘミヤ記 3:3（口語訳）', info.quote);
     check('F4 「FishGate は、説教の材料が入ってくる場所です。」を使わない（#653 項目8）', !info.text.includes('説教の材料が入ってくる場所です'));
@@ -149,7 +158,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     const ja = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/JHN/1.json'), 'utf8')).verses['1'];
     check('F5 見本画面の 1:1 は口語訳＋WEB の本文そのまま（実データと一致）。文語訳なし（#653 項目9・#731）', info.sample.length === 2 && info.sample[0][1] === '口語訳' && info.sample[0][0] === ja && info.sample[1][0] === web && info.sample[1][1] === 'WEB' && !info.text.includes('文語訳') && !info.text.includes('太初に言あり'), JSON.stringify(info.sample));
     check('W1 「こんな備えに」の節と、機能名の添え書き（.fg-uses）は無い（#733）', !info.h2s.includes('こんな備えに') && info.needs === 0 && !info.text.includes('手元に置ける本や資料には限りがある'), JSON.stringify(info.h2s));
-    check('W2 「説教準備の流れ」3段階：見出しと1行の説明が凍結文どおり（機能名の添え書きなし・#733）。旧「できること」と見本の板・札は無い（#731）', info.h2s.includes('説教準備の流れ') && !info.h2s.includes('備えの流れ') && !info.h2s.includes('できること') && JSON.stringify(info.steps.map((x) => x.slice(0, 2))) === JSON.stringify(STEPS) && info.oldFeat === 0, JSON.stringify(info.steps.map((x) => x[0])));
+    check('W2 3段階：見出し「説教準備の流れ」は無く（代替見出しもない・#736 追加指示3）、副文の直後に並ぶ。各段の見出しと1行の説明が凍結文どおり（機能名の添え書きなし・#733）。旧「できること」と見本の板・札は無い（#731）', !info.h2s.includes('説教準備の流れ') && info.flowNoHeading && info.flowRightAfterCore && !info.h2s.includes('備えの流れ') && !info.h2s.includes('できること') && JSON.stringify(info.steps.map((x) => x.slice(0, 2))) === JSON.stringify(STEPS) && info.oldFeat === 0, JSON.stringify(info.steps.map((x) => x[0])));
     check('W3 スポルジョンの引用は3つ（#733 追加指示で第六講を足した）：「箇所を開く」の下に第六講、「本文を確かめる」の下に第五講、「記録して、原稿へ運ぶ」の下に前置きの一文と第二十七講。訳の表記はすべて「（本サイト訳）」で「新規訳」は無い。ほかの講（第十三講）は使わない（#731・#733）',
       info.steps[0][2] === SP6[0] && info.steps[0][3] === SP6[1] && info.steps[0][4] === null && info.steps[1][2] === SP5[0] && info.steps[1][3] === SP5[1] && info.steps[2][2] === SP27[0] && info.steps[2][3] === SP27[1] && info.steps[2][4] === SP27[2]
       && (info.text.match(/スポルジョン『/g) || []).length === 3 && !/第十三講|少ない中から多くを得なさい|新規訳/.test(info.text) && info.quotes === 3, JSON.stringify(info.steps.map((x) => x[3])));
@@ -157,7 +166,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       JSON.stringify(info.wsPc) === JSON.stringify([['ギリシャ語を読む', '1節ずつ比較して読む', '比べるもの（3） ▾', '語の役割で読む'], ['記録', '語義', '分布', '相互参照', '× 本文だけにする']])
       && ['FishGate', 'ホーム', 'ヨハネの福音書', '記録', '検索', '書き出す'].every((w) => info.wsBar.includes(w)) && info.wsArt.length === 2 && info.wsArt.every((t) => t === '［冠詞］')
       && ['箇所', 'ヨハネ 1:1–3', '1/3', '本文', '1節ずつ', 'ホーム', '読む', '記録', '検索'].every((w) => info.wsSp.includes(w)), JSON.stringify(info.wsPc));
-    check('W6 見本画面の説明は1行「ワークスペース ― ヨハネの福音書 1:1–3（PCとスマホ）」（#733）', info.cap === 'ワークスペース ― ヨハネの福音書 1:1–3（PCとスマホ）', info.cap);
+    check('W6 見本画面にキャプションは無い（文言も代替も置かない・#736 追加指示4）。副文は見本画面の下に残る', info.capGone && info.coreAfterBand, String(info.cap));
     check('V4 今の学び方の節（#733 本人決定・案2）：見出しは1文「今の学び方を置き換えず、その横に置いて使います。」（旧2行は無い）。研究ソフトのカードと、紙の聖書や注解書のカード。「FishGate が持たないもの：注解書や辞典の本棚」と「まだ入れていないもの：自由な構文検索の組み立て／旧約の原文」に分けて正直に残す。比較表は無い', info.addTitles.length === 2 && info.addTitles[0] === '研究ソフトを使っている方へ' && info.addTitles[1] === '紙の聖書や注解書で学んでいる方へ' && info.addText.includes('蔵書と検索の自由度は、研究ソフトの強みです。FishGateは、1節ずつの見比べと、記録を原稿へ運ぶことを、手早くするための道具です。') && JSON.stringify(info.noHaveBoxes) === JSON.stringify([['FishGate が持たないもの', ['注解書や辞典の本棚']], ['まだ入れていないもの', ['自由な構文検索の組み立て', '旧約の原文']]]) && !document_has_table(info) && info.h2s.includes('今の学び方を置き換えず、その横に置いて使います。') && !info.text.includes('置き換えるための道具ではありません') && !info.text.includes('机の横に置いて使います') && !info.text.includes('蔵書の幅') && !/劣|遅れ|不十分|古い/.test(info.addText), JSON.stringify(info.addTitles));
     check('V4b CTA（冒頭・最下部の両方）の下の注意書きは「カードは要りません。3つの質問ですぐ試せます。」の1行だけ。ログイン案内・流れの行は外した（#733）', info.ctaNotes.length === 0 && info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カードは要りません。3つの質問ですぐ試せます。') && !info.text.includes('パスワードは要りません') && !info.text.includes('保存して、はじめます'), JSON.stringify(info.ctaTrial));
     check('V5 FAQ は3問：学生が無料になる条件・利用をやめたら・取り込んだ本文の保存先。AI・スマホ・有料化の問いは外した（#733）。答えは従来の文のまま', JSON.stringify(info.faq) === JSON.stringify(['学生が無料になる条件は？', '利用をやめたら、記録はどうなりますか？', '取り込んだ本文は、どこに保存されますか？']) && info.faqText.includes('利用をやめても、アカウントとご自分の持ち物（記録・メモ・自分の訳文）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。') && info.faqText.includes('あなたの端末の中だけに保存します。私たちのサーバーには送られません。') && info.faqText.includes('証明書類や収入の確認は求めません。') && !/聖書を翻訳するのですか|スマホでも使えますか|有料になりますか/.test(info.faqText + info.faq.join('')), JSON.stringify(info.faq));
@@ -165,6 +174,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     check('T1 現在のご案内（#694・#733）：見出し「現在のご案内」と2行。料金カード・大きな数字なし', info.guideH === '現在のご案内' && JSON.stringify(info.guideP) === JSON.stringify(['FishGateは現在、紹介を受けた方へ無料でご案内しています。', '読むことと検索は、登録なしで無料のままです。']) && info.priceEls === 0 && info.guideBig === 0, JSON.stringify(info.guideP));
     check('T2 CTA の下（冒頭・最下部の両方）に「カードは要りません。3つの質問ですぐ試せます。」（#694・#733）', info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カードは要りません。3つの質問ですぐ試せます。'), JSON.stringify(info.ctaTrial));
     check('T3 FAQ に試用の問いが無い（#694）', !info.faq.some((q) => /トライアル/.test(q)), JSON.stringify(info.faq));
+    check('W6b meta description は新しい副文に揃う：「…原稿へ運ぶ。みことばを語る者のためのワークスペースです。」で、「ための道具です」は無い（#736 追加指示5）', info.metaDesc.includes('原稿へ運ぶ。みことばを語る者のためのワークスペースです。') && !info.metaDesc.includes('ための道具です'), info.metaDesc);
     check('G 料金の提示・試用前提の文面が表示にも description にも無い（¥1,000・¥9,800・月額・年額・2週間無料・無料トライアル・「有料なのは FishGate だけです」）（#694）', ['¥', '1,000', '9,800', '月額', '年額', '2週間無料', '無料トライアル', '有料なのは'].every((w) => !info.text.includes(w) && !info.metaDesc.includes(w)), info.metaDesc);
     check('H 学生の申告3項目（学校名・学年・卒業年月）は FAQ に残る', ['学校名', '学年', '卒業年月'].every((w) => info.faqText.includes(w)));
     check('I 「読むことと検索は、登録なしで無料のまま」を明記（#694・#733）', info.text.includes('読むことと検索は、登録なしで無料のままです。'));
@@ -183,12 +193,13 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       const bad = [];
       const sat = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return false; const [r, g, b, a] = m[1].split(',').map((x) => parseFloat(x)); if (a === 0) return false; return Math.max(r, g, b) - Math.min(r, g, b) > 6; };
       for (const el of [document.documentElement, ...document.querySelectorAll('body, body *')]) {
+        if (el.closest('.fg-chrome .dots')) continue; /* #736：ブラウザ窓の信号色の3つのボタン（端末の再現）だけは例外 */
         const cs = getComputedStyle(el);
         for (const k of ['color', 'backgroundColor', 'borderTopColor', 'borderLeftColor', 'borderBottomColor']) if (sat(cs[k])) bad.push(`${el.tagName}.${el.className} ${k}=${cs[k]}`);
       }
       return bad;
     });
-    check('O 色は無彩色のみ（緑のアクセントを持ち込まない）', chroma.length === 0, chroma.slice(0, 5).join(' ／ '));
+    check('O 文字・面・枠の色は無彩色のみ（緑のアクセントを持ち込まない）。見本画面の背景のミント色のパネルは背景グラデーションの装飾、ブラウザ窓の信号色の3つのボタンは端末の再現で、いずれも #736 の指示による', chroma.length === 0, chroma.slice(0, 5).join(' ／ '));
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     check('P 背景は白', bg === 'rgb(255, 255, 255)', bg);
     await page.evaluate(() => window.scrollTo(0, 1400)); await page.waitForTimeout(500);
@@ -234,9 +245,18 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       const bgw = await page.evaluate(() => { const e = document.querySelector('.fg-bgword'); const cs = getComputedStyle(e); return { disp: cs.display, a: parseFloat((cs.color.match(/[\d.]+\)$/) || ['0'])[0]), h: e.getBoundingClientRect().height }; });
       check(`R4 ${label}幅（${w}×${h}）：背景の薄いギリシャ語が出ている（#655）`, bgw.disp !== 'none' && bgw.a > 0 && bgw.h > 200, JSON.stringify(bgw));
       /* #733 W5：どの幅でも PC の画面とスマホの画面の両方が見え、画面内に収まる。PC 幅はスマホを PC の右下に重ね、スマホ幅は PC の下に少し重ねる */
-      const dv = await page.evaluate(() => { const st = document.querySelector('.fg-stage').getBoundingClientRect(); const phEl = document.querySelector('.fg-phone'); const ph = phEl.getBoundingClientRect(); const vw = document.documentElement.clientWidth; return { pcW: Math.round(st.width), pcH: Math.round(st.height), pcRatio: +(st.width / st.height).toFixed(2), phW: Math.round(ph.width), phH: Math.round(ph.height), phRatio: +(ph.height / ph.width).toFixed(2), phL: Math.round(ph.left), phR: Math.round(ph.right), pcL: Math.round(st.left), pcR: Math.round(st.right), vw, radius: parseFloat(getComputedStyle(phEl).borderTopLeftRadius), overlap: ph.top < st.bottom && ph.top > st.top, phRightHalf: ph.left > st.left + st.width * 0.4, scale: getComputedStyle(document.querySelector('.fg-pcfit')).transform }; });
+      const dv = await page.evaluate(() => { const st = document.querySelector('.fg-stage').getBoundingClientRect(); const phEl = document.querySelector('.fg-phone'); const ph = phEl.getBoundingClientRect(); const vw = document.documentElement.clientWidth; return { pcW: Math.round(st.width), pcH: Math.round(st.height), pcRatio: +(st.width / st.height).toFixed(2), phW: Math.round(ph.width), phH: Math.round(ph.height), phRatio: +(ph.height / ph.width).toFixed(2), phL: Math.round(ph.left), phR: Math.round(ph.right), pcL: Math.round(st.left), pcR: Math.round(st.right), vw, radius: parseFloat(getComputedStyle(phEl).borderTopLeftRadius), panelOk: (() => { const pn = document.querySelector('.fg-panel'); const cs = getComputedStyle(pn); const m = cs.backgroundColor.match(/rgb\((\d+), (\d+), (\d+)\)/); const pr = pn.getBoundingClientRect(); const st2 = document.querySelector('.fg-stage').getBoundingClientRect(); return !!m && Math.max(+m[1], +m[2], +m[3]) - Math.min(+m[1], +m[2], +m[3]) <= 4 && +m[2] >= 235 && cs.backgroundImage === 'none' && pr.left >= 0 && pr.right <= vw && st2.left >= pr.left && st2.right <= pr.right + 1 && document.querySelector('.fg-lapbase') !== null; })(), overlap: ph.top < st.bottom && ph.top > st.top, phLeftFront: ph.left < st.left + st.width * 0.4 && ph.right > st.left && (ph.left + ph.right) / 2 < (st.left + st.right) / 2, scale: getComputedStyle(document.querySelector('.fg-pcfit')).transform }; });
       const wide = label === 'PC';
-      check(`W5 ${label}幅（${w}×${h}）：PC の画面は横長の比率（1.5 以上）のまま全体が収まり、スマホの画面は縦長（1.5 以上）で丸い枠（角丸 24px 以上）。両方が見え、横にはみ出さず、スマホが PC の右下に重なる（#733）`, dv.pcRatio >= 1.5 && dv.phRatio >= 1.5 && dv.radius >= 24 && dv.pcL >= 0 && dv.pcR <= dv.vw && dv.phL >= 0 && dv.phR <= dv.vw && dv.phW > 100 && dv.overlap && dv.phRightHalf, JSON.stringify(dv));
+      check(`W5 ${label}幅（${w}×${h}）：PC の画面は横長の比率（1.3 以上）のまま全体が収まり、スマホの画面は縦長（1.5 以上）で丸い枠（角丸 24px 以上）。両方が見え、横にはみ出さず、スマホが PC の左前方に重なる。背景はごく淡い無彩色の無地（緑・ミントなし。#736 追加指示2）`, dv.pcRatio >= 1.3 && dv.phRatio >= 1.5 && dv.radius >= 24 && dv.pcL >= 0 && dv.pcR <= dv.vw && dv.phL >= 0 && dv.phR <= dv.vw && dv.phW > 60 && dv.overlap && dv.phLeftFront && dv.panelOk, JSON.stringify(dv));
+      /* #736（追加指示）W5b：実物の端末らしさ。PC＝ブラウザ窓（信号色の3つのボタン・アドレスバー）・カメラ・ヒンジ・本体、スマホ＝ステータス表示・Dynamic Island・側面のボタン */
+      const dev = await page.evaluate(() => { const q = (s) => document.querySelector(s); const vis = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const pb = getComputedStyle(q('.fg-phone'), '::before'); const pa = getComputedStyle(q('.fg-phone'), '::after'); const isl = getComputedStyle(q('.fg-phone-win'), '::before'); const cam = getComputedStyle(q('.fg-pcfit .fg-stage'), '::before'); const hinge = getComputedStyle(q('.fg-lapbase'), '::after'); return { dots: q('.fg-chrome .dots') ? q('.fg-chrome .dots').children.length : 0, chrome: vis(q('.fg-chrome')), addr: (q('.fg-chrome .addr') || {}).textContent || '', base: vis(q('.fg-lapbase')), cam: cam.content !== 'none', hinge: hinge.content !== 'none', status: vis(q('.fg-phone .fg-status')), statusText: (q('.fg-phone .fg-status .t') || {}).textContent || '', island: isl.content !== 'none', sideL: pb.content !== 'none', sideR: pa.content !== 'none' }; });
+      /* #736（追加指示2）W5c：ノートPC の画面はデスクトップ（壁紙・メニューバー・Dock）を残し、その内側に角丸のブラウザ窓。スマホは縦長（高さ÷幅 2.1〜2.25）で高さはノートPC全体の約 75〜85%。背景に緑なし */
+      const dk = await page.evaluate(() => { const q = (s) => document.querySelector(s); const R = (s) => q(s).getBoundingClientRect(); const d = R('.fg-desk'), bw = R('.fg-bwin'), mb = R('.fg-menubar'), dc = R('.fg-dock'), ph = R('.fg-phone'), pc = R('.fg-pcfit'); const sat = (c) => { const m = c.match(/rgba?\(([^)]+)\)/g) || []; return m.some((x) => { const v = x.match(/[\d.]+/g).map(Number); return Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) > 6 && (v[3] === undefined || v[3] > 0); }); }; let green = []; for (const el of document.querySelectorAll('.fg-panel, .fg-panel *')) { if (el.closest('.fg-chrome .dots')) continue; const cs = getComputedStyle(el); if (sat(cs.backgroundImage)) green.push(el.className); } const sc = parseFloat(getComputedStyle(q('.fg-pcfit')).transform.split('(')[1]) || 1; return { inset: bw.left - d.left > d.width * 0.03 && d.right - bw.right > d.width * 0.03 && bw.top >= mb.bottom - 1 && bw.bottom <= dc.top + dc.height, deskVisible: dc.bottom <= d.bottom + 1 && dc.top > d.top + d.height * 0.7 && mb.height > d.height * 0.02 && dc.height > d.height * 0.06, radius: parseFloat(getComputedStyle(q('.fg-bwin')).borderTopLeftRadius), phRatio: +(ph.height / ph.width).toFixed(2), phToPc: +(ph.height / pc.height).toFixed(2), green }; });
+      check(`W5c ${label}幅（${w}×${h}）：画面の中にデスクトップ（メニューバー・Dock・壁紙）が残り、その内側に角丸（8px 以上）のブラウザ窓。スマホは縦長（2.1〜2.25）で高さはノートPC全体の 75〜85%。背景に彩度のある色なし`, dk.inset && dk.deskVisible && dk.radius >= 8 && dk.phRatio >= 2.1 && dk.phRatio <= 2.25 && dk.phToPc >= 0.75 && dk.phToPc <= 0.85 && dk.green.length === 0, JSON.stringify(dk));
+      /* #736（追加指示6）W5d：端末の落ち影（ノートPC・スマホ）、スマホの影がノートPCの上に落ちる、床面の接地・反射。色は無彩色のみ */
+      const sh = await page.evaluate(() => { const q = (s) => document.querySelector(s); const neutral = (c) => (c.match(/rgba?\(([^)]+)\)/g) || []).every((x) => { const v = x.match(/[\d.]+/g).map(Number); return Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) <= 4; }); const st = getComputedStyle(q('.fg-pcfit .fg-stage')).boxShadow, lb = getComputedStyle(q('.fg-lapbase')).boxShadow, pf = getComputedStyle(q('.fg-phone')).filter; const fb = getComputedStyle(q('.fg-floor'), '::before'), fa = getComputedStyle(q('.fg-floor'), '::after'); const ph = q('.fg-phone').getBoundingClientRect(), pc = q('.fg-pcfit .fg-stage').getBoundingClientRect(); return { stage: st !== 'none' && neutral(st), base: lb !== 'none' && neutral(lb), phoneShadow: (pf.match(/drop-shadow/g) || []).length >= 2 && neutral(pf), floorPc: fb.content !== 'none' && fb.backgroundImage !== 'none', floorPh: fa.content !== 'none' && fa.backgroundImage !== 'none', overPc: ph.right > pc.left && ph.zIndex !== 0, z: getComputedStyle(q('.fg-phone')).zIndex > getComputedStyle(q('.fg-pcfit')).zIndex || getComputedStyle(q('.fg-phone')).zIndex === '2' }; });
+      check(`W5d ${label}幅（${w}×${h}）：ノートPC・スマホに無彩色の柔らかい落ち影。スマホの影はノートPCの上（スマホが前面）に落ち、端末の下に床の接地影・反射がある`, sh.stage && sh.base && sh.phoneShadow && sh.floorPc && sh.floorPh && sh.z, JSON.stringify(sh));
+      check(`W5b ${label}幅（${w}×${h}）：PC は ブラウザ窓（信号色の3つのボタン・アドレスバー）・カメラ・ヒンジ・本体を持ち、スマホは ステータス表示・Dynamic Island・側面のボタン（左右）を持つ`, dev.dots === 3 && dev.chrome && /prep\/jhn\/1-1-3/.test(dev.addr) && dev.base && dev.cam && dev.hinge && dev.status && dev.statusText === '9:41' && dev.island && dev.sideL && dev.sideR, JSON.stringify(dev));
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `prep-landing-${w}x${h}.png`), fullPage: true }); }
     }
 
