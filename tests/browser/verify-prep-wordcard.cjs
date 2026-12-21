@@ -166,7 +166,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     const w1 = await wcState(page);
     check('W1 語を押すと下部カード：表層形・見出し語・箇所', w1.vis && w1.gk === 'λόγος' && w1.lemma === 'λόγος' && /ヨハネの福音書 1:1/.test(w1.ref), JSON.stringify(w1));
     check('W1 この箇所での意味（語の面のカードと同じ出し分け）が読める', w1.vis && w1.sense.length > 4 && !/読み込み中/.test(w1.sense), w1.sense);
-    check('W1 操作3つ（語義を見る＝主操作／調べる／＋ 記録する。#719 で「＋」は共通のアイコンになり、文字は「記録する」）', w1.acts.join('|') === '語義を見る|調べる|記録する' && w1.primary === '語義を見る', w1.acts.join('|'));
+    check('W1 操作4つ（語義を見る＝主操作／調べる／メモ／＋ 記録する。#740 で「メモ」を追加。#719 で「＋」は共通のアイコンになり、文字は「記録する」）', w1.acts.join('|') === '語義を見る|調べる|メモ|記録する' && w1.primary === '語義を見る', w1.acts.join('|'));
     /* #723：カードは箇所ピルの位置（ナビの上、間 8px）に出る */
     check('W1 カードは下部ナビの直上（覆い隠すポップアップではない。#723：ピルの位置＝ナビとの間 8px）', w1.vis && w1.navTop - w1.bottom >= 0 && w1.navTop - w1.bottom <= 12, `card ${w1.top}–${w1.bottom} / nav ${w1.navTop}`);
     const dictSense = await page.evaluate(async (v) => {

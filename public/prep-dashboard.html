@@ -118,6 +118,11 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-item-m { font-size: var(--text-caption); color: var(--text-sub); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dsh-boot { padding-top: var(--space-lg); }
 .dsh-empty, .dsh-loading { font-size: var(--text-caption); color: var(--text-sub); margin: 0; line-height: 1.7; }
+/* #740：続きからと最近の備えを消す */
+.dsh-clear { margin-top: var(--space-sm); display: flex; flex-direction: column; gap: var(--space-xs); align-items: flex-end; }
+.dsh-clear[hidden] { display: none; }
+.dsh-clear-b { font: inherit; font-size: var(--text-caption); color: var(--text-sub); background: none; border: 0; padding: var(--space-xs) 0; min-height: 36px; text-decoration: underline; cursor: pointer; }
+.dsh-clear-act { display: flex; gap: var(--space-sm); }
 /* ご利用の状態：最下部に小さく1行 */
 .dsh-plan { margin: var(--space-xl) 0 0; padding-top: var(--space-md); border-top: 1px solid var(--border); font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
 .dsh-plan a { color: var(--text-sub); margin-left: var(--space-sm); }
@@ -211,6 +216,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
 <script src="/assets/js/account-badge.js"></script>
+<script src="/app/prep/place-sync.js"></script>
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/prep/place-input.js"></script>
 <script src="/app/prep/dashboard-picks.js"></script>

@@ -413,6 +413,26 @@
     }, o.delayMs));
   }
 
+  /* ───────── 続きから・最近の備え（#740。表 prep_places。利用者ごとに1行で、開くたびに上書き。分析には使わない） ─────────
+     表がまだ無い環境（SQL の実行前）では get() が null を返し、put() は何もしない（画面は端末内の保存だけで動く） */
+  const PLACES_COLS = 'last_path,last_at,recent,cleared_at';
+  const prepPlaces = {
+    async get() {
+      requireUser();
+      const { data, error, status } = await getClient().from('prep_places').select(PLACES_COLS).maybeSingle();
+      if (error) { if (notDeployed(error, status)) return null; throw error; }
+      return data || {};
+    },
+    /* row：{ last_path, last_at, recent, cleared_at }。戻り値 false＝表がまだ無い */
+    async put(row) {
+      const u = requireUser();
+      const full = Object.assign({ user_id: u.id }, pick(row, ['last_path', 'last_at', 'recent', 'cleared_at']));
+      const { error, status } = await getClient().from('prep_places').upsert(full, { onConflict: 'user_id' });
+      if (error) { if (notDeployed(error, status)) return false; throw error; }
+      return true;
+    },
+  };
+
   /* ───────── /pdf 生成履歴＋PDF 実体（Storage） ───────── */
   const PDF_COLS = 'id,created_at,target_label,target_url,pages,pdf_path';
   const pdfHistory = {
@@ -820,8 +840,8 @@
      読み返せる形（.txt・Word）は画面側（app/account/account-export.js）がこの結果から作る。保存した冊子の HTML 自体は /pdf から開く ───────── */
   async function exportData() {
     const u = requireUser();
-    const [items, seen, sets, pdfs, stu, hls] = await Promise.all([collected.listAll(), viewed.list(), settings.listAll(), pdfHistory.list(), student.get(), highlights.list()]);
-    return {
+    const [items, seen, sets, pdfs, stu, hls, places] = await Promise.all([collected.listAll(), viewed.list(), settings.listAll(), pdfHistory.list(), student.get(), highlights.list(), prepPlaces.get()]);
+    const out = {
       format: 'moreskosh-account-export',
       version: 3,
       exported_at: new Date().toISOString(),
@@ -833,6 +853,9 @@
       student_declaration: stu,  // #599：申告していなければ null
       highlights: hls,           // #692：ハイライト（記録に昇格していないものも含む。色だけ。聖書本文は含まない）
     };
+    /* #740：続きから・最近の備え（箇所と時刻だけ）。保存したものがある利用者だけに入る */
+    if (places && (places.last_path || (places.recent || []).length)) out.prep_places = places;
+    return out;
   }
 
   /* ───────── 退会（その場で全削除・復旧期間なし） ───────── */
@@ -859,7 +882,7 @@
     signInWithGoogle, signInWithEmail, signOut,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, highlights, viewed, settings, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
+    collected, highlights, viewed, settings, prepPlaces, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用
