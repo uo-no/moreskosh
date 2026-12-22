@@ -1802,13 +1802,17 @@
   }
   function verseOfRef(ref) { const m = String(ref || '').match(/:(\d+)/); return m ? Number(m[1]) : NaN; }
 
+  /* 語・分布の面に出す節（未選択なら範囲の先頭節）。lemma の読み込みは節ごとに違い、後から始めた描画が先に終わることがあるので、
+     各面は読み込みの後でもう一度これと照らし、替わっていたら今の節で描き直す（古い節で上書きしない） */
+  const faceVerse = () => (S.selVerse != null ? S.selVerse : S.verses[0]);
   /* 辞書（NTSJA）：選択節（未選択なら範囲の先頭節）のトークンを本文順にカード化 */
   async function renderDict(body, gen) {
-    const v = S.selVerse != null ? S.selVerse : S.verses[0];
+    const v = faceVerse();
     const toks = versesTokens(v);
     const [senseMap, alias, proper] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.proper()]);
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
+    if (v !== faceVerse()) return renderDict(body, gen);   /* 読み込み中に節が替わった */
     S.dictVerse = v;
     const cards = CD.buildCards(toks, {
       senseMap, alias, properNouns: proper,
@@ -1844,11 +1848,12 @@
   }
   const _authorSummary = new Map();
   async function renderAuthor(body, gen) {
-    const v = S.selVerse != null ? S.selVerse : S.verses[0];
+    const v = faceVerse();
     const toks = versesTokens(v);
     const [senseMap, alias, data] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.byAuthor()]);
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
+    if (v !== faceVerse()) return renderAuthor(body, gen);   /* 読み込み中に節が替わった */
     body.dataset.v = String(v);
     body.dataset.sel = S.selVid || '';
     if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
@@ -1880,11 +1885,12 @@
   const COOC_CLASSES = new Set(['noun', 'verb', 'adj']);
   let _indexMap = null;
   async function renderCooc(body, gen) {
-    const v = S.selVerse != null ? S.selVerse : S.verses[0];
+    const v = faceVerse();
     const toks = versesTokens(v);
     const [senseMap, alias, data, index] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.cooc(), dictData.index()]);
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
+    if (v !== faceVerse()) return renderCooc(body, gen);   /* 読み込み中に節が替わった */
     body.dataset.v = String(v);
     body.dataset.sel = S.selVid || '';
     if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
@@ -1929,11 +1935,12 @@
   const SYN_NOMINAL = new Set(['noun', 'adj']);
   const SYN_PPSENT_NOTE = '同じ文に出る前置詞句です。その語の補語とは限りません。';
   async function renderSyntax(body, gen) {
-    const v = S.selVerse != null ? S.selVerse : S.verses[0];
+    const v = faceVerse();
     const toks = versesTokens(v);
     const [senseMap, alias, data] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.syntax()]);
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
+    if (v !== faceVerse()) return renderSyntax(body, gen);   /* 読み込み中に節が替わった */
     body.dataset.v = String(v);
     body.dataset.sel = S.selVid || '';
     if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
@@ -2009,11 +2016,12 @@
   const DOM_CREDIT = '意味領域の分類は UBS Dictionary of the Greek New Testament（© United Bible Societies）に基づきます。この分類データは CC BY-SA 4.0 で提供します。NTSDB の語義への対応付けは本サイトによるものです。';
   const domCreditHtml = () => `<p class="cmp-dom-credit">${esc(DOM_CREDIT)} <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener license">CC BY-SA 4.0</a></p>`;
   async function renderDomains(body, gen) {
-    const v = S.selVerse != null ? S.selVerse : S.verses[0];
+    const v = faceVerse();
     const toks = versesTokens(v);
     const [senseMap, alias, data, index] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.domains(), dictData.index()]);
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
+    if (v !== faceVerse()) return renderDomains(body, gen);   /* 読み込み中に節が替わった */
     body.dataset.v = String(v);
     body.dataset.sel = S.selVid || '';
     if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
