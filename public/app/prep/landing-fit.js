@@ -37,7 +37,8 @@
   const measure = () => {
     if (!animOn) return;
     const W = float.clientWidth, Hh = phone.offsetHeight, PW = phone.offsetWidth, pH = panel.offsetHeight;
-    const S0 = Math.max(st.ps, Math.min(1.45, (W * 0.9) / PW, (pH - 32) / Hh));
+    /* #756：開始は画面中央の大きなスマホ。上限は PC 幅で 1.5 倍（390px）、スマホ幅はパネル幅の 88% まで（高さはパネルに収める） */
+    const S0 = Math.max(st.ps, Math.min(1.5, (panel.clientWidth * 0.88) / PW, (pH - 32) / Hh));
     const cy = pH / 2 - float.offsetTop;
     m = { S0, tx: W / 2 - (PW * S0) / 2 - phone.offsetLeft, ty: cy + (Hh * S0) / 2 - (phone.offsetTop + Hh), top: panel.getBoundingClientRect().top + window.scrollY, pH };
   };
@@ -45,7 +46,10 @@
     ticking = false;
     if (!m) return;
     const c = m.top + m.pH / 2 - window.scrollY;
-    const p = ease(clamp((0.95 * vh - c) / (0.45 * vh)));
+    /* #756：開いた直後（scrollY=0）は必ず開始状態。スマホ幅ではパネルが最初から画面の上寄りにあり、固定の 0.95vh を起点にすると
+       読み込み時点で演出が進んで、スマホが小さく左へ寄る。終了（パネルが画面中央）は変えない */
+    const from = Math.min(0.95 * vh, m.top + m.pH / 2);
+    const p = ease(clamp((from - c) / Math.max(from - 0.5 * vh, 0.25 * vh)));
     const lp = ease(clamp((p - 0.2) / 0.6));
     phone.style.transform = `translate3d(${m.tx * (1 - p)}px,${m.ty * (1 - p)}px,0) scale(${st.ps + (m.S0 - st.ps) * (1 - p)})`;
     pcfit.style.opacity = String(lp);
