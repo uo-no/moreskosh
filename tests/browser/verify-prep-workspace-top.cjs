@@ -48,6 +48,8 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     const cors = { 'access-control-allow-origin': '*' };
     await ctx.route(SB + '/rest/v1/**', (route) => {
       const req = route.request();
+      /* #745：書き出し専用の関数（POST） */
+      if (req.method() === 'POST' && req.url() === SB + '/rest/v1/rpc/export_my_fishgate_records') return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ collected: collected || [], viewed: [], prep_places: null }) });
       if (req.method() !== 'GET') return route.fallback();
       const p = new URL(req.url()).pathname;
       const json = (d) => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(d) });

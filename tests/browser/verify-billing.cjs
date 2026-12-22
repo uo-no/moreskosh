@@ -72,7 +72,10 @@ async function newPage(browser, base, state) {
     if (p === '/rest/v1/student_declarations') return state.student ? json(200, { school: 'X', grade: '2年', graduation_ym: '2027-03-01', student_until: '2027-03-31', declared_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' }) : json(200, []);
     if (p === '/rest/v1/subscriptions') return json(200, state.sub ? [state.sub] : []);  /* maybeSingle は配列で受ける（無ければ []） */
     if (p === '/rest/v1/rpc/delete_my_account') return state.sub && !state.sub.cancel_at_period_end && state.sub.status === 'active' ? json(400, { code: 'P0001', message: 'subscription active', hint: '先に解約' }) : json(200, null);
+    /* #745：書き出し専用の関数。state.exported が無いケースは、SQL の実行前（404）＝従来どおり表から読むことも兼ねて確かめる */
+    if (p === '/rest/v1/rpc/export_my_fishgate_records' && state.exported) return state.exported.fail ? json(500, { message: 'boom' }) : json(200, state.exported);
     if (p === '/rest/v1/user_settings') return json(200, []);
+    if (p === '/rest/v1/highlights') return json(200, []);  /* #692 から書き出しがハイライトも読む */
     if (p === '/rest/v1/collected_items') return json(200, state.collected || []);
     if (p === '/rest/v1/viewed_items' || p === '/rest/v1/pdf_history') return json(req.method() === 'POST' ? 201 : 200, []);
     if (p.startsWith('/storage/v1/object/list/')) return json(200, []);
@@ -202,6 +205,31 @@ const allErrors = [];
     await page.click('#acct-export');
     const js = JSON.parse(fs.readFileSync(await (await dl2).path(), 'utf8'));
     check('E 書き出し専用：解約後もテキスト・全部の控えを書き出せる（持ち物はそのまま）', txt.includes('解約前のメモ') && js.collected.length === 1 && js.collected[0].body === '解約前のメモ', `txt=${txt.length}B collected=${js.collected.length}`);
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+
+  /* ───── E2：DB でも利用資格を見る（#745）：資格が無いと表は空で返る。書き出しは専用の関数から読むので、中身がそろう ───── */
+  {
+    const memo = { id: 'c1', kind: 'memo', book: 'ROM', chapter: 1, verse: 1, body: '解約前のメモ', created_at: '2026-12-08T00:00:00Z', updated_at: '2026-12-08T00:00:00Z' };
+    const state = { sub: subRow({ status: 'canceled', current_period_end: new Date(Date.now() - DAY).toISOString() }), collected: [],
+      exported: { collected: [memo], viewed: [{ id: 1, viewed_at: '2026-12-08T00:00:00Z', book: 'ROM', chapter: 1, verse: 1, lemma: 'χάρις', strong: 'G5485', lane: null }], prep_places: { last_path: '/prep/rom/1', last_at: '2026-12-08T00:00:00Z', recent: [], cleared_at: null } } };
+    const { ctx, page } = await newPage(browser, base, state);
+    await page.goto(base + '/account');
+    await settle(page, 900);
+    const dl = page.waitForEvent('download');
+    await page.click('#acct-export-txt');
+    const txt = fs.readFileSync(await (await dl).path(), 'utf8');
+    const dl2 = page.waitForEvent('download');
+    await page.click('#acct-export');
+    const js = JSON.parse(fs.readFileSync(await (await dl2).path(), 'utf8'));
+    check('E2 表が資格で閉じていても、解約後の書き出しに記録・見たもの・続きからが入る（#745）', txt.includes('解約前のメモ') && js.collected.length === 1 && js.viewed.length === 1 && js.prep_places.last_path === '/prep/rom/1');
+    state.exported = { fail: true };
+    let fell = false;
+    page.on('download', () => { fell = true; });
+    await page.click('#acct-export');
+    await settle(page, 1200);
+    check('E2 書き出しの読み込みに失敗したら、空のファイルを渡さずに知らせを出す（#745）', !fell && (await page.textContent('#acct-msg')).trim().length > 0, await page.textContent('#acct-msg'));
     allErrors.push(...page.errors, ...page.csp);
     await ctx.close();
   }

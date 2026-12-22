@@ -781,7 +781,8 @@
      を添える（画面の「2週間無料ではじめる」と「無料トライアルは終了しました。」の出し分け）。
      オフライン（#552）や通信の失敗では、この端末で前に確かめた「使える」の結果を、その期限（モニターの期限日・卒業月の末日・期間の終わり・
      トライアルの期限日）まで使う。
-     画面の出し分けにしか効かない（データの範囲は RLS が決める） */
+     この結果は画面の出し分けに使う。保存先（collected_items・viewed_items・prep_places）は DB の has_fishgate_access() が同じ条件で守る（#745）。
+     条件を足す・外すときは両方を直す */
   const ACCESS_KEY = 'acct_prep_access_v1';
   async function prepAccess() {
     const u = current.user;
@@ -836,11 +837,20 @@
     return out;
   }
 
+  /* 書き出す FishGate の持ち物 [記録, 見たもの, 続きから]（#745）。表は利用資格が無いと読めない（RLS）が、書き出しは利用が終わった後もできる
+     約束なので、書き出し専用の関数から読む。関数がまだ無い（SQL の実行前）ときは、従来どおり表から読む */
+  async function fishgateRecords() {
+    const { data, error, status } = await getClient().rpc('export_my_fishgate_records');
+    if (!error && data) return [data.collected, data.viewed, data.prep_places];
+    if (error && !notDeployed(error, status)) throw error;
+    return Promise.all([collected.listAll(), viewed.list(), prepPlaces.get()]);
+  }
+
   /* ───────── 書き出し（#592：自分の持ち物＝枠1・枠2・設定・/pdf の生成履歴のすべて。#692 からハイライトも。機械用の控え（JSON）の中身）
      読み返せる形（.txt・Word）は画面側（app/account/account-export.js）がこの結果から作る。保存した冊子の HTML 自体は /pdf から開く ───────── */
   async function exportData() {
     const u = requireUser();
-    const [items, seen, sets, pdfs, stu, hls, places] = await Promise.all([collected.listAll(), viewed.list(), settings.listAll(), pdfHistory.list(), student.get(), highlights.list(), prepPlaces.get()]);
+    const [[items, seen, places], sets, pdfs, stu, hls] = await Promise.all([fishgateRecords(), settings.listAll(), pdfHistory.list(), student.get(), highlights.list()]);
     const out = {
       format: 'moreskosh-account-export',
       version: 3,

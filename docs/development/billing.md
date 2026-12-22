@@ -127,7 +127,7 @@ Stripe → POST /api/billing/webhook（署名を確かめ、Stripe から最新�
 
 ## 4. 残り（この PR に入れていないもの）
 
-- DB 側での書き込みの制限（解約後に枠1・枠2・設定へ書けないようにする RLS）：今は /prep の入口の出し分けで止めている（解約後は /prep を開けないので書く画面が無い）。必要なら別アクション（FUTURE）。
+- ~~DB 側での書き込みの制限~~：#745 で実装した（[fishgate-access-rls.md](fishgate-access-rls.md)。FishGate だけが使う表に利用資格の RLS を足す。本番の DB への適用は本人の作業）。
 - 書き出し（全部の控え＝JSON）にサブスクの記録を入れるか：#601 で中身を変えないと決めたため入れていない（記録の正本は Stripe）。
 - /privacy・/terms の文面の確定（2.5-3）。
 
