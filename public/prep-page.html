@@ -204,7 +204,7 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); margin: var(--space-7) 0 0; padding: 0; list-style: none; }
 .fg-needs li { padding: var(--space-lg) 0 0; border-top: 2px solid var(--border-strong); font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-main); line-height: 1.8; }
 .fg-flow { margin: var(--space-7) 0 0; padding: 0; list-style: none; counter-reset: fgstep; }
-.fg-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--space-xl) clamp(var(--space-7), 6vw, calc(var(--space-8) * 1.25)); align-items: center; padding: calc(var(--space-8) * 1.25) 0; border-top: 1px solid var(--border-strong); } /* #743：左に言葉、右に実画面（大きく、余白は広く） */
+.fg-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--space-xl) clamp(var(--space-7), 6vw, calc(var(--space-8) * 1.25)); align-items: center; padding: calc(var(--space-8) * 1.5) 0; border-top: 1px solid var(--border-strong); } /* #743：左に言葉、右に実画面（大きく、余白は広く） */
 .fg-step:last-child { border-bottom: 1px solid var(--border-strong); }
 .fg-step h3 { margin: 0; font-size: clamp(var(--text-headline), 2.6vw, var(--text-display)); font-weight: var(--weight-bold); line-height: 1.35; letter-spacing: -0.01em; }
 .fg-step h3::before { counter-increment: fgstep; content: counter(fgstep); display: block; margin-bottom: var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--fg-strong); letter-spacing: 0.08em; }
@@ -214,8 +214,8 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-sp { margin: var(--space-xl) 0 0; }
 .fg-words h3 { margin-bottom: var(--space-lg); }
 /* 実画面（scripts/capture-prep-screens.cjs で撮った画像そのまま）：端末の枠は付けず、角丸と影だけ。冒頭の端末見本とは別の見せ方にする（#743） */
-/* #755：3枚は同じ表示枠（幅 360px・9:19.5、高さ 780px）のスマホ画面として置く。画像は帯（ステータスバー相当）まで同じ比率で撮ってある */
-.fg-shot { display: block; box-sizing: border-box; width: 360px; max-width: 100%; height: auto; aspect-ratio: 9 / 19.5; object-fit: cover; object-position: top; margin: 0 auto; border: 1px solid var(--border-strong); border-radius: 36px; box-shadow: 0 24px 56px -28px rgba(0,0,0,0.22), 0 4px 16px -6px rgba(0,0,0,0.08); }
+/* #755・#757：3枚は同じ表示枠（幅 310px・9:19.5、高さ約 672px）のスマホ画面として置く。画像は帯（ステータスバー相当）まで同じ比率で撮ってある */
+.fg-shot { display: block; box-sizing: border-box; width: 310px; max-width: 100%; height: auto; aspect-ratio: 9 / 19.5; object-fit: cover; object-position: top; margin: 0 auto; border: 1px solid var(--border-strong); border-radius: 36px; box-shadow: 0 24px 56px -28px rgba(0,0,0,0.22), 0 4px 16px -6px rgba(0,0,0,0.08); }
 .fg-sp .fg-intro { margin: 0 0 var(--space-md); font-size: var(--text-body-lg); color: var(--text-sub); }
 .fg-sp blockquote { margin: 0; padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); border-left: 2px solid var(--border-strong); }
 .fg-sp blockquote p { margin: 0; font-size: clamp(var(--text-body-lg), 1.4vw, 1.125rem); color: var(--text-main); line-height: 1.85; }
@@ -353,15 +353,15 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-needs { grid-template-columns: 1fr; gap: var(--space-md); margin-top: var(--space-xl); }
   .fg-needs li { padding-top: var(--space-md); line-height: 1.75; }
   .fg-flow { margin-top: var(--space-xl); }
-  .fg-step { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding: var(--space-7) 0; }
+  .fg-step { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); padding: var(--space-8) 0; }
   .fg-step h3 { font-size: var(--text-headline); }
   .fg-step .fg-words h3 { margin-bottom: var(--space-md); }
   .fg-step p { font-size: var(--text-body-lg); line-height: 1.75; }
   .fg-sp { margin-top: var(--space-md); }
   .fg-sp blockquote, .fg-sp figcaption { padding-left: var(--space-md); }
   .fg-sp figcaption { font-size: var(--text-caption); }
-  /* 画面は左右の余白へ少し広げ、中の文字を大きく保つ */
-  .fg-step > .fg-shot { width: min(340px, 86vw); justify-self: center; }
+  /* #757：画面は雰囲気を伝える大きさ。左右に余白を残す */
+  .fg-step > .fg-shot { width: min(300px, 80vw); justify-self: center; }
   .fg-nohaves { grid-template-columns: 1fr; gap: var(--space-md); }
   .fg-sec h2 { font-size: clamp(var(--text-headline), 8.4vw, calc(var(--text-display) * 1.6)); }
   .fg-sec h2#fg4 { font-size: clamp(var(--text-headline), 6.6vw, calc(var(--text-display) * 1.4)); }
@@ -655,7 +655,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                         </div>
                         <figure class="fg-sp">
                             <p class="fg-intro"><span class="fg-ph">スポルジョンは、</span><span class="fg-ph">昔のピューリタンたちの抜粋帳について、</span><span class="fg-ph">こう書いています。</span></p>
-                            <blockquote><p><span class="fg-ph">材料を集め、</span><span class="fg-ph">異なる見出しのもとに整理することに注意深くなければ……必要な点にすぐに戻り、</span><span class="fg-ph">記憶を新たにし、</span><span class="fg-ph">引用を確かめることができたのです。</span></p></blockquote>
+                            <blockquote><p><span class="fg-ph">材料を集め、</span><span class="fg-ph">異なる見出しのもとに</span><span class="fg-ph">整理することに注意深かったので、</span><span class="fg-ph">必要な点にすぐに戻り、</span><span class="fg-ph">記憶を新たにし、</span><span class="fg-ph">引用を確かめることができたのです。</span></p></blockquote>
                             <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第二十七講（本サイト訳）</span></figcaption>
                         </figure>
                     </div>
@@ -731,10 +731,10 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                         <tr><td></td><th scope="col"><span class="fg-ph">研究ソフト</span></th><th scope="col"><span class="fg-ph">紙の聖書や</span><span class="fg-ph">注解書</span></th><th scope="col" class="fg-own">FishGate</th></tr>
                     </thead>
                     <tbody>
-                        <tr><th scope="row"><span class="fg-ph">いつもの</span><span class="fg-ph">翻訳を</span><span class="fg-ph">原文と</span><span class="fg-ph">並べる</span></th><td><span class="fg-ph">ソフト内で</span><span class="fg-ph">新たに購入</span></td><td><span class="fg-ph">手元にある聖書を</span><span class="fg-ph">それぞれ広げる</span></td><td class="fg-own"><span class="fg-ph">手元にある</span><span class="fg-ph">聖書を</span><span class="fg-ph">取り込んで</span><span class="fg-ph">並べる</span></td></tr>
+                        <tr><th scope="row"><span class="fg-ph">いつもの</span><span class="fg-ph">翻訳を</span><span class="fg-ph">原文と</span><span class="fg-ph">並べる</span></th><td><span class="fg-ph">ソフトの</span><span class="fg-ph">本棚の</span><span class="fg-ph">中で並べる</span></td><td><span class="fg-ph">手元の聖書を</span><span class="fg-ph">それぞれ広げる</span></td><td class="fg-own"><span class="fg-ph">手元の</span><span class="fg-ph">聖書を</span><span class="fg-ph">取り込んで</span><span class="fg-ph">並べる</span></td></tr>
                         <tr><th scope="row"><span class="fg-ph">この箇所の</span><span class="fg-ph">語の意味</span></th><td><span class="fg-ph">辞典と</span><span class="fg-ph">用例検索</span></td><td><span class="fg-ph">辞典を引く</span></td><td class="fg-own"><span class="fg-ph">その用例の</span><span class="fg-ph">語義を、</span><span class="fg-ph">日本語で</span></td></tr>
-                        <tr><th scope="row"><span class="fg-ph">探し方</span></th><td><span class="fg-ph">自由に</span><span class="fg-ph">組み立て</span></td><td><span class="fg-ph">できない</span></td><td class="fg-own"><span class="fg-ph">語から</span><span class="fg-ph">組み立てて、</span><span class="fg-ph">保存</span></td></tr>
-                        <tr><th scope="row"><span class="fg-ph">気づきの</span><span class="fg-ph">記録場所</span></th><td><span class="fg-ph">ソフトの中</span></td><td><span class="fg-ph">ノートや付箋</span></td><td class="fg-own"><span class="fg-ph">箇所ごとに記録</span></td></tr>
+                        <tr><th scope="row"><span class="fg-ph">探し方</span></th><td><span class="fg-ph">自由に</span><span class="fg-ph">組み立て</span></td><td><span class="fg-ph">コンコーダンスで</span><span class="fg-ph">引く</span></td><td class="fg-own"><span class="fg-ph">語から</span><span class="fg-ph">組み立てて、</span><span class="fg-ph">保存</span></td></tr>
+                        <tr><th scope="row"><span class="fg-ph">気づきの</span><span class="fg-ph">記録場所</span></th><td><span class="fg-ph">ソフトの中</span></td><td><span class="fg-ph">書き込みと</span><span class="fg-ph">ノート</span></td><td class="fg-own"><span class="fg-ph">箇所ごとに記録</span></td></tr>
                         <tr><th scope="row"><span class="fg-ph">原稿への</span><span class="fg-ph">運び方</span></th><td><span class="fg-ph">ソフトの中で</span><span class="fg-ph">原稿まで</span></td><td><span class="fg-ph">書き写す</span></td><td class="fg-own"><span class="fg-ph">記録を</span><span class="fg-ph">まとめて</span><span class="fg-ph">書き出す</span></td></tr>
                         <tr><th scope="row"><span class="fg-ph">注解書や</span><span class="fg-ph">辞典の本棚</span></th><td><span class="fg-ph">広い</span></td><td><span class="fg-ph">手元の本だけ</span></td><td class="fg-own"><span class="fg-ph">持たない</span></td></tr>
                     </tbody>
