@@ -38,6 +38,8 @@
  *   - #736（追加指示）：実物の端末らしく。PC＝ブラウザ窓・カメラ・ヒンジ・本体、スマホ＝ステータス表示・Dynamic Island・側面のボタン（W5b）。O は信号色のボタンのみ例外、W5 は左前方・ミントのパネルに書き換え。
  *   - #743：3段階のそれぞれに実画面の画像（public/assets/img/prep/。端末の枠なし・角丸と影だけ）。PC 幅は言葉の右、スマホ幅は言葉の下。
  *     PC 幅は 500px 以上、スマホ幅は面の実寸（387px）の 0.9 倍以上で表示する（W12）。見出し・キャプションは戻さない（W2・W6）。引用・1行説明・副文の凍結文は W2・W3。
+ *   - #753：スクロール中はレイアウトを測らず transform・opacity だけを書き換える。影は box-shadow（filter を使わない。W5d・W14）。
+ *     アドレスバーの伸縮で見本が飛ばない（W15）。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -324,7 +326,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       const dk = await page.evaluate(() => { const q = (s) => document.querySelector(s); const R = (s) => q(s).getBoundingClientRect(); const d = R('.fg-desk'), bw = R('.fg-bwin'), mb = R('.fg-menubar'), dc = R('.fg-dock'), ph = R('.fg-phone'), pc = R('.fg-pcfit'); const sat = (c) => { const m = c.match(/rgba?\(([^)]+)\)/g) || []; return m.some((x) => { const v = x.match(/[\d.]+/g).map(Number); return Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) > 6 && (v[3] === undefined || v[3] > 0); }); }; let green = []; for (const el of document.querySelectorAll('.fg-panel, .fg-panel *')) { if (el.closest('.fg-chrome .dots')) continue; const cs = getComputedStyle(el); if (sat(cs.backgroundImage)) green.push(el.className); } const sc = parseFloat(getComputedStyle(q('.fg-pcfit')).transform.split('(')[1]) || 1; return { inset: bw.left - d.left > d.width * 0.03 && d.right - bw.right > d.width * 0.03 && bw.top >= mb.bottom - 1 && bw.bottom <= dc.top + dc.height, deskVisible: dc.bottom <= d.bottom + 1 && dc.top > d.top + d.height * 0.7 && mb.height > d.height * 0.02 && dc.height > d.height * 0.06, radius: parseFloat(getComputedStyle(q('.fg-bwin')).borderTopLeftRadius), phRatio: +(ph.height / ph.width).toFixed(2), phToPc: +(ph.height / pc.height).toFixed(2), green }; });
       check(`W5c ${label}幅（${w}×${h}）：画面の中にデスクトップ（メニューバー・Dock・壁紙）が残り、その内側に角丸（8px 以上）のブラウザ窓。スマホは縦長（2.1〜2.25）で高さはノートPC全体の 75〜85%。背景に彩度のある色なし`, dk.inset && dk.deskVisible && dk.radius >= 8 && dk.phRatio >= 2.1 && dk.phRatio <= 2.25 && dk.phToPc >= 0.75 && dk.phToPc <= 0.85 && dk.green.length === 0, JSON.stringify(dk));
       /* #736（追加指示6）W5d：端末の落ち影（ノートPC・スマホ）、スマホの影がノートPCの上に落ちる、床面の接地・反射。色は無彩色のみ */
-      const sh = await page.evaluate(() => { const q = (s) => document.querySelector(s); const neutral = (c) => (c.match(/rgba?\(([^)]+)\)/g) || []).every((x) => { const v = x.match(/[\d.]+/g).map(Number); return Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) <= 4; }); const st = getComputedStyle(q('.fg-pcfit .fg-stage')).boxShadow, lb = getComputedStyle(q('.fg-lapbase')).boxShadow, pf = getComputedStyle(q('.fg-phone')).filter; const fb = getComputedStyle(q('.fg-floor'), '::before'), fa = getComputedStyle(q('.fg-floor'), '::after'); const ph = q('.fg-phone').getBoundingClientRect(), pc = q('.fg-pcfit .fg-stage').getBoundingClientRect(); return { stage: st !== 'none' && neutral(st), base: lb !== 'none' && neutral(lb), phoneShadow: (pf.match(/drop-shadow/g) || []).length >= 2 && neutral(pf), floorPc: fb.content !== 'none' && fb.backgroundImage !== 'none', floorPh: fa.content !== 'none' && fa.backgroundImage !== 'none', overPc: ph.right > pc.left && ph.zIndex !== 0, z: getComputedStyle(q('.fg-phone')).zIndex > getComputedStyle(q('.fg-pcfit')).zIndex || getComputedStyle(q('.fg-phone')).zIndex === '2' }; });
+      const sh = await page.evaluate(() => { const q = (s) => document.querySelector(s); const neutral = (c) => (c.match(/rgba?\(([^)]+)\)/g) || []).every((x) => { const v = x.match(/[\d.]+/g).map(Number); return Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) <= 4; }); const st = getComputedStyle(q('.fg-pcfit .fg-stage')).boxShadow, lb = getComputedStyle(q('.fg-lapbase')).boxShadow, ps = getComputedStyle(q('.fg-phone')); const fb = getComputedStyle(q('.fg-floor'), '::before'), fa = getComputedStyle(q('.fg-floor'), '::after'); const ph = q('.fg-phone').getBoundingClientRect(), pc = q('.fg-pcfit .fg-stage').getBoundingClientRect(); return { stage: st !== 'none' && neutral(st), base: lb !== 'none' && neutral(lb), phoneShadow: /16px 10px 28px/.test(ps.boxShadow) && /30px 22px 68px/.test(ps.boxShadow) && neutral(ps.boxShadow) && ps.filter === 'none', floorPc: fb.content !== 'none' && fb.backgroundImage !== 'none', floorPh: fa.content !== 'none' && fa.backgroundImage !== 'none', overPc: ph.right > pc.left && ph.zIndex !== 0, z: getComputedStyle(q('.fg-phone')).zIndex > getComputedStyle(q('.fg-pcfit')).zIndex || getComputedStyle(q('.fg-phone')).zIndex === '2' }; });
       check(`W5d ${label}幅（${w}×${h}）：ノートPC・スマホに無彩色の柔らかい落ち影。スマホの影はノートPCの上（スマホが前面）に落ち、端末の下に床の接地影・反射がある`, sh.stage && sh.base && sh.phoneShadow && sh.floorPc && sh.floorPh && sh.z, JSON.stringify(sh));
       /* #737 W10：スクロール連動の3状態。開始＝スマホ画面の寄り（大きく、文字が読める大きさ。ノートPC はまだ見えない）、途中＝両方が見える、終了＝#736 の構図。transform と opacity だけで動く */
       const stateAt = async (frac) => { await page.evaluate((f) => { const r = document.querySelector('.fg-panel').getBoundingClientRect(); const vh = window.innerHeight; window.scrollTo(0, r.top + window.scrollY + r.height / 2 - f * vh); }, frac); await page.waitForTimeout(350); return page.evaluate(() => { const ph = document.querySelector('.fg-phone').getBoundingClientRect(), pc = document.querySelector('.fg-pcfit'), pr = document.querySelector('.fg-panel').getBoundingClientRect(), vw = document.documentElement.clientWidth; const fs = parseFloat(getComputedStyle(document.querySelector('.fg-phone .fg-wv-sp .g'), null).fontSize) * (ph.width / document.querySelector('.fg-phone').offsetWidth); return { phW: Math.round(ph.width), phH: Math.round(ph.height), pcOp: +getComputedStyle(pc).opacity, inPanel: ph.left >= pr.left - 1 && ph.right <= pr.right + 1 && ph.top >= pr.top - 1 && ph.bottom <= pr.bottom + 1, over: document.documentElement.scrollWidth - vw, fs: +fs.toFixed(1), tr: document.querySelector('.fg-phone').style.transform.slice(0, 40) }; }); };
@@ -378,6 +380,35 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       const sp = await ctx.newPage(); await sp.goto(base + '/prep', { waitUntil: 'networkidle' });
       const f = await sp.evaluate(() => { const ph = document.querySelector('.fg-phone').getBoundingClientRect(), pc = document.querySelector('.fg-pcfit').getBoundingClientRect(), pn = document.querySelector('.fg-panel'); return { op: getComputedStyle(document.querySelector('.fg-pcfit')).opacity, anim: pn.classList.contains('fg-anim'), ratio: +(ph.height / pc.height).toFixed(2), phLeftFront: ph.left < pc.left + pc.width * 0.4 && ph.right > pc.left, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, minH: pn.getBoundingClientRect().height }; });
       check(`W11 ${mode === 'reduce' ? 'prefers-reduced-motion: reduce' : 'JavaScript 無効'}：演出は付かず、最終形（ノートPC が見え、スマホが左前方・高さ約 80%）を静止表示。横はみ出しなし`, f.op === '1' && !f.anim && f.ratio >= 0.7 && f.ratio <= 0.9 && f.phLeftFront && f.over <= 0 && f.minH < 600, JSON.stringify(f));
+      await ctx.close();
+    }
+
+    /* #753 W14：スクロール中はレイアウトを測らず、書き換えるのは transform と opacity だけ。影は拡大率に合わせて描き直される filter を使わない。
+       アドレスバーの伸縮（タッチ端末の高さだけの resize）で、同じスクロール位置のスマホが飛ばない */
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
+      const sp = await ctx.newPage(); await sp.goto(base + '/prep', { waitUntil: 'networkidle' }); await sp.evaluate(() => document.fonts.ready); await sp.waitForTimeout(500);
+      const r = await sp.evaluate(async () => {
+        const panel = document.querySelector('.fg-panel');
+        const rect = panel.getBoundingClientRect(), c = rect.top + window.scrollY + rect.height / 2, vh = window.innerHeight;
+        const reads = [], writes = new Set(), undo = [];
+        const spy = (obj, name) => { const d = Object.getOwnPropertyDescriptor(obj, name); if (!d) return; const n = { ...d }; const hit = () => reads.push(name); if (d.get) n.get = function () { hit(); return d.get.call(this); }; else n.value = function (...a) { hit(); return d.value.apply(this, a); }; Object.defineProperty(obj, name, n); undo.push(() => Object.defineProperty(obj, name, d)); };
+        for (const k of ['offsetWidth', 'offsetHeight', 'offsetTop', 'offsetLeft']) spy(HTMLElement.prototype, k);
+        for (const k of ['clientWidth', 'clientHeight', 'getBoundingClientRect']) spy(Element.prototype, k);
+        spy(window, 'getComputedStyle'); spy(window, 'innerHeight');
+        const before = new Map([...panel.querySelectorAll('*')].map((e) => [e, e.style.cssText]));
+        const mo = new MutationObserver((ms) => { for (const m of ms) { const e = m.target, was = before.get(e) || ''; const tmp = document.createElement('i'); tmp.style.cssText = was; for (const p of new Set([...e.style, ...tmp.style])) if (e.style.getPropertyValue(p) !== tmp.style.getPropertyValue(p)) writes.add(p); } });
+        mo.observe(panel, { subtree: true, attributes: true, attributeFilter: ['style'] });
+        for (let i = 0; i <= 30; i++) { window.scrollTo({ top: c - (0.95 - 0.45 * i / 30) * vh, behavior: 'instant' }); await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))); }
+        mo.disconnect(); undo.forEach((f) => f());
+        window.scrollTo({ top: c - 0.7 * vh, behavior: 'instant' }); await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+        return { reads: [...new Set(reads)], writes: [...writes].sort(), filter: getComputedStyle(document.querySelector('.fg-phone')).filter };
+      });
+      const tr = () => sp.evaluate(() => document.querySelector('.fg-phone').style.transform);
+      const t0 = await tr(); await sp.setViewportSize({ width: 390, height: 745 }); await sp.waitForTimeout(300); const t1 = await tr();
+      await sp.setViewportSize({ width: 745, height: 390 }); await sp.waitForTimeout(300); const t2 = await tr();
+      check('W14 スクロール中はレイアウト測定なし、書き換えは transform と opacity だけ。スマホ枠に filter なし（#753）', r.reads.length === 0 && r.writes.join() === 'opacity,transform' && r.filter === 'none', JSON.stringify(r));
+      check('W15 タッチ端末の高さだけの小さな resize（アドレスバーの伸縮）ではスマホが飛ばず、向きの変更では測り直す（#753）', t0 === t1 && t2 !== t1, JSON.stringify([t0, t1, t2]));
       await ctx.close();
     }
 

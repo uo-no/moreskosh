@@ -29,6 +29,9 @@
   const animOn = !reduce && !!panel;
   if (animOn) panel.classList.add('fg-anim');
   let st = { s: 1, ps: 0.8, mobile: false }, m = null, ticking = false;
+  /* #753：画面の高さは持っておき、スクロール中は読み直さない。スマホではアドレスバーの伸縮で innerHeight がスクロール中に変わり、
+     その都度読むと同じスクロール位置でもスマホの位置・大きさが飛ぶ */
+  let vw = window.innerWidth, vh = window.innerHeight;
   const clamp = (x) => Math.max(0, Math.min(1, x));
   const ease = (t) => t * t * (3 - 2 * t);
   const measure = () => {
@@ -41,7 +44,6 @@
   const render = () => {
     ticking = false;
     if (!m) return;
-    const vh = window.innerHeight;
     const c = m.top + m.pH / 2 - window.scrollY;
     const p = ease(clamp((0.95 * vh - c) / (0.45 * vh)));
     const lp = ease(clamp((p - 0.2) / 0.6));
@@ -65,7 +67,13 @@
     measure(); render();
   };
   fit();
-  window.addEventListener('resize', fit);
+  /* #753：タッチ端末の「高さだけの小さな変化」（アドレスバーの伸縮）では何もしない。向きの変更・窓の大きさの変更では測り直す */
+  const coarse = window.matchMedia('(pointer: coarse)');
+  window.addEventListener('resize', () => {
+    if (coarse.matches && window.innerWidth === vw && Math.abs(window.innerHeight - vh) < 160) return;
+    vw = window.innerWidth; vh = window.innerHeight;
+    fit();
+  });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   window.addEventListener('load', fit);
   if (animOn) window.addEventListener('scroll', onScroll, { passive: true });
