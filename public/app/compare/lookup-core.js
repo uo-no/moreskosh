@@ -7,25 +7,29 @@
  *     sense: { strong, ids: ['1'], label } | null,     この箇所での語義。候補が複数なら ids を全部持つ（どれか1つに決めない）
  *     form:  { class, case, number, … } | null,        品詞・形態（値のあるものだけを条件にする）
  *     role:  's' | null,                               本文データの役割の印（印の無い語は推定しない）
+ *     rel:   { rel, case?, prep?, lemma?, src?, dist?, order?, not? } | null,   関係（#750）。中心の語と相手の語の関係を1つ。not＝この関係がない用例
  *     dom:   { code, label, all? } | null,             意味領域（sense-domains.json のコード）。all＝その領域の下位まで全部
- *     on:    { word, sense, form, role, dom, na28 },   条件に使うかどうか
+ *     on:    { word, sense, form, role, rel, dom, na28 },   条件に使うかどうか
  *     scope: 'here' | 'book' | 'author' | 'nt',        範囲。here・book・author は「いまの箇所」から決まるので、箇所が変わると当て直される
  *     author: { id, label } | 無し,                    範囲 author で著者を選んだとき（#742）。無ければ「いまの箇所の著者」
  *     show:  'dist' | 'count' | 無し,                  並べ方（#742）。無ければ節の行
  *     expr:  条件の木 | 無し,                          「または」「ではない」を含む形（#749）。あるときは on と各値でなく、この木だけを使う
  *   }
- * 条件の木：{ op: 'and'|'or', args: [木] } | { op: 'not', arg: 木 } | 1つの条件（{ f: 'lemma'|'sense'|FORM_KEYS|'role'|'dom'|'na28', … }）
+ * 条件の木：{ op: 'and'|'or', args: [木] } | { op: 'not', arg: 木 } | 1つの条件（{ f: 'lemma'|'sense'|FORM_KEYS|'role'|'rel'|'dom'|'na28', … }）
  * 条件は「かつ」と同じく1つの語にかかる（本文の違いだけは節にかかる）。印の無い役割・語義・意味領域は「ではない」でも当たりにしない。
+ * 関係（#750）は、構造と注記の印（assets/data/lookup/rel/<書>.json）だけで照合する。主語は出所（src）を分ける：
+ *   text＝同じ節に主語の語がある／note＝主語の語は無く、注記（subjref・frame の A0）が指す語が分かる／both＝その両方。
+ *   subjref と A0 が違う語を指すときは、どちらかに当たれば当たりとし、split の印を付けて返す（片方を黙って採らない）。
  * 件数は、索引（assets/data/lookup/nt.json）を全件数えた実測だけを返す。
  * 語義・意味領域は sense-map.json の割り当てで照合する。割り当てが「候補の集合」の語は、候補のどれかが条件に合えば当たりとし、
  * 合わない候補も残っているときは cand（候補）の印を付けて返す（確定した当たりと混ぜて見せない）。
  */
 (function (root) {
   'use strict';
-  const CONDS = ['word', 'sense', 'form', 'role', 'dom', 'na28'];
+  const CONDS = ['word', 'sense', 'form', 'role', 'rel', 'dom', 'na28'];
   const SCOPES = ['here', 'book', 'author', 'nt'];
   const FORM_KEYS = ['class', 'case', 'number', 'gender', 'person', 'tense', 'voice', 'mood'];
-  const COND_LABEL = { word: '語', sense: '語義', form: '形', role: '役割', dom: '意味領域', na28: '本文の違い' };
+  const COND_LABEL = { word: '語', sense: '語義', form: '形', role: '役割', rel: '関係', dom: '意味領域', na28: '本文の違い' };
   const SCOPE_LABEL = { here: 'この箇所', book: 'この書', author: 'この著者', nt: '新約全体' };
   const SHOWS = ['rows', 'dist', 'count'];
   const SHOW_LABEL = { rows: '節の行', dist: '分布', count: '件数' };
@@ -69,6 +73,172 @@
   }
   const vidOf = (bk, ch, v, i) => `n${bk.num}${pad3(ch)}${pad3(v)}${pad3(i)}`;
 
+  /* ───────── 関係（#750） ─────────
+     word＝検索式の名前、cls＝中心の語の品詞、use＝使える指定（case・prep・lemma・src・dist） */
+  const REL = {
+    obj: { word: 'object', label: '相手の語', cls: ['verb'], use: ['case', 'lemma', 'dist'] },
+    pp: { word: 'pp', label: '前置詞句', cls: ['verb'], use: ['prep', 'case', 'lemma', 'dist'] },
+    subj: { word: 'subject', label: '主語', cls: ['verb'], use: ['lemma', 'src', 'dist'] },
+    comp: { word: 'complement', label: '補語', cls: ['verb'], use: ['case', 'lemma', 'dist'] },
+    asSubj: { word: 'as-subject', label: '主語として', cls: ['noun', 'pron', 'adj'], use: ['lemma', 'dist'] },
+    asObj: { word: 'as-object', label: '目的語として', cls: ['noun', 'pron', 'adj'], use: ['lemma', 'dist'] },
+    asComp: { word: 'as-complement', label: '補語として', cls: ['noun', 'pron', 'adj'], use: ['lemma', 'dist'] },
+    gen: { word: 'has-genitive', label: '属格が付く', cls: ['noun', 'pron', 'adj'], use: ['lemma', 'dist'] },
+    genOf: { word: 'genitive-of', label: '属格でかかる', cls: ['noun', 'pron'], use: ['lemma', 'dist'] },
+    govBy: { word: 'governed-by', label: '前置詞が付く', cls: ['noun', 'pron', 'adj'], use: ['lemma', 'dist'] },
+    gov: { word: 'governs', label: '支配する語', cls: ['prep'], use: ['case', 'lemma', 'dist'] },
+    mod: { word: 'modifies', label: '修飾する名詞', cls: ['adj'], use: ['lemma', 'dist'] },
+    ref: { word: 'refers-to', label: '指す語', cls: ['pron'], use: ['lemma'] },
+    sub: { word: 'subordinates', label: '従属節を導く', cls: ['conj'], use: [] },
+    join: { word: 'joins', label: '節と節をつなぐ', cls: ['conj'], use: [] },
+  };
+  const REL_CASE = ['', 'nominative', 'genitive', 'dative', 'accusative', 'vocative', 'clause', 'infinitive'];   /* 索引の格の番号（scripts/build-lookup-relations.cjs の CASE） */
+  const REL_CASE_JA = { nominative: '主格', genitive: '属格', dative: '与格', accusative: '対格', vocative: '呼格', clause: '節', infinitive: '不定詞' };
+  const SRCS = ['text', 'note', 'both'];
+  const SRC_LABEL = { text: '本文', note: '注記のみ', both: '両方' };
+  const SRC_CHIP = { text: '本文', note: '注記のみ', both: '注記含む' };
+  const ORDER_LABEL = { before: '前', after: '後' };
+  const MAX_DIST = 50;
+  const REL_OF_WORD = Object.fromEntries(Object.entries(REL).map(([k, v]) => [v.word, k]));
+  /* 語の並びを見られる関係か（注記の主語は、並びを持つ本文の語ではない） */
+  const canDist = (r) => REL[r.rel].use.includes('dist') && (r.rel !== 'subj' || (r.src || 'text') === 'text');
+  /* 関係の条件を正しい形にする。使えない指定は落とす。形が合わなければ null */
+  function cleanRel(x) {
+    if (!x || typeof x !== 'object' || !Object.prototype.hasOwnProperty.call(REL, x.rel)) return null;
+    const use = REL[x.rel].use, r = { rel: x.rel };
+    if (use.includes('prep') && str(x.prep, 60)) r.prep = nfc(str(x.prep, 60));
+    if (use.includes('case') && x.case) { if (!Object.prototype.hasOwnProperty.call(REL_CASE_JA, x.case)) return null; r.case = x.case; }
+    if (use.includes('lemma') && str(x.lemma, 60)) r.lemma = nfc(str(x.lemma, 60));
+    if (use.includes('src')) { if (x.src && !SRCS.includes(x.src)) return null; r.src = x.src || 'text'; }
+    if (canDist(r)) {
+      if (x.dist) { if (!Number.isInteger(x.dist) || x.dist < 1 || x.dist > MAX_DIST) return null; r.dist = x.dist; }
+      if (x.order) { if (!ORDER_LABEL[x.order]) return null; r.order = x.order; }
+    }
+    if (x.not) r.not = true;
+    return r;
+  }
+  const relAtom = (r) => { const a = Object.assign({ f: 'rel' }, cleanRel(r)); delete a.not; return a; };
+  /* 書ごとの索引を、語の位置から引ける形にする。行は { p: 相手の位置（語でなければ -1）, at: 距離を測る位置, c: 格, q: 前置詞の位置, alt: 注記の出どころ } */
+  function relBook(raw) {
+    const m = { starts: [], u: new Set(), note: new Map() };
+    for (const k of Object.keys(REL)) m[k] = new Map();
+    const put = (k, t, row) => { const a = m[k].get(t); if (a) a.push(row); else m[k].set(t, [row]); };
+    const each = (a, w, fn) => { let t = 0; for (let i = 0; i < a.length; i += w) { t += a[i]; fn(t, a, i); } };
+    let n = 0;
+    for (const x of raw.ch) { m.starts.push(n); n += x; }
+    m.size = n;
+    const pair = (k, inv, w) => (t, a, i) => {
+      const p = a[i + 1] ? t + a[i + 1] : -1;
+      put(k, t, { p, at: p, c: w === 3 ? REL_CASE[a[i + 2]] : '' });
+      if (inv && p >= 0) put(inv, p, { p: t, at: t, c: '' });
+    };
+    each(raw.subj, 2, pair('subj', 'asSubj', 2));
+    each(raw.obj, 3, pair('obj', 'asObj', 3));
+    each(raw.comp, 3, pair('comp', 'asComp', 3));
+    each(raw.gen, 2, pair('gen', 'genOf', 2));
+    each(raw.mod, 2, pair('mod', '', 2));
+    each(raw.gov, 3, pair('gov', 'govBy', 3));
+    each(raw.ref, 2, pair('ref', '', 2));
+    each(raw.pp, 4, (t, a, i) => put('pp', t, { p: a[i + 2] ? t + a[i + 2] : -1, at: t + a[i + 1], c: REL_CASE[a[i + 3]], q: t + a[i + 1] }));
+    each(raw.note, 3, (t, a, i) => put('note', t, { p: t + a[i + 2], at: -1, c: '', alt: a[i + 1] }));
+    each(raw.as, 2, (t, a, i) => put(['', 'asSubj', 'asObj', 'asComp'][a[i + 1]], t, { p: -1, at: -1, c: '' }));
+    each(raw.sub, 1, (t) => put('sub', t, { p: -1, at: -1, c: '' }));
+    each(raw.join, 1, (t) => put('join', t, { p: -1, at: -1, c: '' }));
+    each(raw.u, 1, (t) => m.u.add(t));
+    return m;
+  }
+  /* 索引に関係を足す。raws＝{ 書: rel/<書>.json }。1つでも欠けていれば足さない（件数が正しくならない） */
+  function attachRel(ix, raws) {
+    if (!ix.books.every((b) => raws[b.key])) return false;
+    for (const b of ix.books) b.rel = relBook(raws[b.key]);
+    ix.hasRel = true;
+    return true;
+  }
+  const relUsed = (q) => activeConds(q).includes('rel');
+  /* 見出し語ごとの品詞（関係の条件が当たりうるかの確かめに使う） */
+  function classesOf(ix, lemma) {
+    if (!ix.lemmaClasses) {
+      ix.lemmaClasses = new Map();
+      for (const b of ix.books) b.l.forEach((l, i) => { let c = ix.lemmaClasses.get(l); if (!c) ix.lemmaClasses.set(l, c = new Set()); c.add(ix.data.forms[b.f[i]][0]); });
+    }
+    return ix.lemmaClasses.get(ix.lemmaId.get(nfc(lemma))) || new Set();
+  }
+  /* 1つの語が関係の条件に当たるか（true・false・null＝決められない）。alt＝注記が分かれる語で、どちらの注記を見るか（1＝subjref、2＝A0） */
+  function relTest(ix, bk, t, a, ids, alt) {
+    const m = bk.rel, form = ix.data.forms[bk.f[t]];
+    let rows = m[a.rel].get(t) || [];
+    if (a.rel === 'subj' && a.src !== 'text') {
+      const note = rows.length ? [] : (m.note.get(t) || []).filter((r) => !r.alt || r.alt === alt);
+      rows = a.src === 'note' ? note : rows.concat(note);
+    }
+    const hit = rows.some((r) => (!a.case || r.c === a.case) && (!a.lemma || (r.p >= 0 && bk.l[r.p] === ids.lemma)) && (!a.prep || bk.l[r.q] === ids.prep)
+      && (!a.dist || (r.at >= 0 && Math.abs(r.at - t) <= a.dist)) && (!a.order || (r.at >= 0 && (a.order === 'before' ? r.at < t : r.at > t))));
+    if (hit) return true;
+    if (!REL[a.rel].cls.includes(form[0]) || m.u.has(t)) return null;
+    /* 主語・指す語は「書かれていない・注記が無い」があるので、相手などを指定した「ない」は、それが分かる語だけで決める */
+    if ((a.rel === 'subj' || a.rel === 'ref') && (a.lemma || a.dist || a.order) && !rows.length) return null;
+    if (a.rel === 'subj' && a.src !== 'text' && !rows.length && (form[7] === 'participle' || form[7] === 'infinitive')) return null;   /* 注記の主語は定形の動詞だけが持つ */
+    return false;
+  }
+
+  /* その語が実際に持つ関係から、候補を上から3件まで作る（語のカード）。
+     t＝bible_data の語、m＝relBook() の値、at＝書の中の位置、lemmaAt＝位置 → 見出し語。
+     戻り値：[{ rel, hint?, split? }]（hint＝この箇所の相手の語。split＝subjref と A0 が違う） */
+  const relPlaces = (m, at) => [...new Set([...Object.keys(REL), 'note'].flatMap((k) => (m[k].get(at) || []).flatMap((r) => [r.p, r.q])).filter((p) => p >= 0))];
+  const REL_CANDS = 3;
+  function relCands(t, m, at, lemmaAt) {
+    const rows = (k) => m[k].get(at) || [];
+    const L = (r) => (r.p >= 0 ? nfc(lemmaAt(r.p)) : '');
+    /* 種類ごとの候補の列。1件目は値（相手の語や格）を持つものだけ */
+    const byCase = (k) => rows(k).filter((r) => r.c).map((r) => ({ rel: { rel: k, case: r.c }, hint: L(r) }));
+    const byWord = (k) => rows(k).filter(L).map((r) => ({ rel: { rel: k, lemma: L(r) }, hint: L(r) }));
+    const role = (k) => (rows(k).length ? [{ rel: { rel: k }, hint: L(rows(k)[0]) }] : []);
+    const subj = () => {
+      if (t.mood === 'participle' || t.mood === 'infinitive') return [];   /* 分詞・不定詞の主語は候補にしない（#748） */
+      if (rows('subj').length) return byWord('subj').map((c) => ({ rel: { ...c.rel, src: 'text' }, hint: c.hint }));
+      const note = rows('note').filter(L), split = new Set(note.filter((r) => r.alt).map((r) => r.alt)).size > 1;
+      return note.map((r) => Object.assign({ rel: { rel: 'subj', lemma: L(r), src: 'note' }, hint: L(r) }, split ? { split: true } : {}));
+    };
+    let sets = [];
+    if (t.class === 'verb') {
+      const s = subj(), pp = rows('pp').filter((r) => r.c && lemmaAt(r.q)).map((r) => ({ rel: { rel: 'pp', prep: nfc(lemmaAt(r.q)), case: r.c }, hint: L(r) }));
+      if (rows('comp').length && !rows('obj').length) sets = [rows('comp').map((r) => ({ rel: Object.assign({ rel: 'comp' }, L(r) ? { lemma: L(r) } : r.c ? { case: r.c } : {}), hint: L(r) })), s, pp];
+      else sets = s.some((c) => c.split) ? [byCase('obj'), s.slice(0, 1), s.slice(1), pp] : [byCase('obj'), pp, s];   /* 注記が分かれるときは、両方の語を候補に出す */
+    } else if (['noun', 'pron', 'adj'].includes(t.class)) {
+      const as = [...role('asSubj'), ...role('asObj'), ...role('asComp')], gen = [...byWord('genOf'), ...byWord('gen')], gov = byWord('govBy');
+      sets = t.class === 'adj' ? [byWord('mod'), as, gen, gov] : t.class === 'noun' ? [as, gen, gov] : [as, gen, t.type === 'personal' ? byWord('ref') : [], gov];
+    } else if (t.class === 'prep') sets = [byCase('gov'), rows('gov').filter(L).map((r) => ({ rel: Object.assign({ rel: 'gov', lemma: L(r) }, r.c ? { case: r.c } : {}), hint: L(r) }))];
+    else if (t.class === 'conj') sets = [[...role('sub'), ...role('join')]];
+    /* まず種類ごとに1件ずつ、空きがあれば2件目以降 */
+    const out = [], seen = new Set();
+    const add = (c) => { const k = relFormula(cleanRel(c.rel)); if (out.length < REL_CANDS && !seen.has(k)) { seen.add(k); out.push(Object.assign({}, c, { rel: cleanRel(c.rel) })); } };
+    for (const a of sets) if (a.length) add(a[0]);
+    for (const a of sets) a.slice(1).forEach(add);
+    return out;
+  }
+  /* 候補の1つを条件に入れる。役割の条件（語に直接ある印だけ）は、同じことをより広く見る関係と重ねない */
+  function setRel(q, rel) {
+    const n = clone(q);
+    n.rel = cleanRel(rel);
+    n.on.rel = !!n.rel;
+    if (n.rel) n.on.role = false;
+    return n;
+  }
+
+  /* 関係の日本語（チップ）と検索式 */
+  function relText(r) {
+    const d = REL[r.rel], cs = r.case ? REL_CASE_JA[r.case] : '';
+    const vals = [r.rel === 'pp' && r.prep ? r.prep + (cs ? '＋' + cs : '') : cs, r.lemma].filter(Boolean).join('・');
+    const place = [r.dist ? `${r.dist}語以内` : '', r.order ? `${ORDER_LABEL[r.order]}にある` : ''].filter(Boolean).join('・');
+    const head = r.rel === 'subj' ? `${d.label}（${SRC_CHIP[r.src]}）` : d.label;
+    return `${head}${vals ? '：' + vals : ['verb', 'prep'].includes(d.cls[0]) || r.rel === 'mod' || r.rel === 'ref' ? '：あり' : ''}${place ? `（${place}）` : ''}`;
+  }
+  const relChip = (r) => (r.not ? 'この関係がない：' : '') + relText(r);
+  function relFormula(r) {
+    const a = [r.prep && `prep = "${r.prep}"`, r.case && `case = ${r.case}`, r.lemma && `lemma = "${r.lemma}"`, r.src && `source = ${r.src}`, r.dist && `within = ${r.dist}`, r.order && `order = ${r.order}`].filter(Boolean);
+    return (r.not ? 'NOT ' : '') + REL[r.rel].word + (a.length ? `(${a.join(', ')})` : '');
+  }
+
   /* ───────── 範囲 ───────── */
   const authorOf = (ix, book) => ix.data.meta.authors.find((a) => a.books.includes(book)) || null;
   /* origin＝{ book, ch, from, to, ch2?, to2? }（いまの箇所）。戻り値：この節が範囲に入るか。旧約の箇所などで決まらないときは null */
@@ -85,12 +255,13 @@
   /* 使える探し方か。使えないときは理由（画面にそのまま出す文） */
   function usable(ix, q, o) {
     if (!activeConds(q).length) return { ok: false, reason: '条件がありません。条件を1つ以上選んでください。' };
-    const no = q.expr ? impossible(q.expr) : '';
+    const no = q.expr || relUsed(q) ? impossible(toExpr(q), ix) : '';
     if (no) return { ok: false, reason: no };
     if (needsPlace(q) && (!o || !ix.bookKeys.includes(o.book))) {
       return { ok: false, reason: `旧約の箇所では、範囲「${scopeText(q)}」は使えません（語の索引は新約だけです）。範囲を「新約全体」にすると使えます。` };
     }
     if ((q.on.sense && !ix.hasSense) || (q.on.dom && !(ix.hasSense && ix.hasDomains))) return { ok: false, reason: '語義のデータを読み込めていないため、この条件は使えません。接続を確かめてください。' };
+    if (relUsed(q) && !ix.hasRel) return { ok: false, reason: '関係のデータを読み込めていないため、この条件は使えません。接続を確かめてください。' };
     return { ok: true, reason: '' };
   }
 
@@ -135,7 +306,7 @@
   }
 
   /* ───────── 条件の木（#749） ───────── */
-  const FIELDS = ['lemma', 'sense', ...FORM_KEYS, 'role', 'dom', 'na28'];
+  const FIELDS = ['lemma', 'sense', ...FORM_KEYS, 'role', 'rel', 'dom', 'na28'];
   const condOf = (f) => (f === 'lemma' ? 'word' : FORM_KEYS.includes(f) ? 'form' : f);
   const isGroup = (n) => n.op === 'and' || n.op === 'or';
   const atomsOf = (n) => (isGroup(n) ? n.args.flatMap(atomsOf) : n.op === 'not' ? atomsOf(n.arg) : [n]);
@@ -156,6 +327,7 @@
       else if (c === 'sense') args.push({ f: 'sense', strong: q.sense.strong, ids: q.sense.ids.slice(), label: q.sense.label });
       else if (c === 'form') { for (const k of FORM_KEYS) if (q.form[k]) args.push({ f: k, v: q.form[k] }); }
       else if (c === 'role') args.push({ f: 'role', v: q.role });
+      else if (c === 'rel') args.push(q.rel.not ? { op: 'not', arg: relAtom(q.rel) } : relAtom(q.rel));
       else if (c === 'dom') args.push(Object.assign({ f: 'dom', code: q.dom.code, label: q.dom.label }, q.dom.all ? { all: true } : {}));
       else args.push({ f: 'na28' });
     }
@@ -163,13 +335,14 @@
   }
   /* 木が、これまでのチップ（全部「かつ」、種類ごとに1つ）で表せるか */
   function flatAtoms(expr) {
-    const a = !expr ? [] : expr.op === 'and' ? expr.args : [expr];
+    const a = (!expr ? [] : expr.op === 'and' ? expr.args : [expr])
+      .map((x) => (x.op === 'not' && x.arg.f === 'rel' ? Object.assign({}, x.arg, { not: true }) : x));   /* 「この関係がない」は、1つのチップで表せる */
     if (a.some((x) => x.op)) return null;
     const f = a.map((x) => x.f);
     if (new Set(f).size !== f.length || (f.includes('sense') && !f.includes('lemma'))) return null;
     return a;
   }
-  const emptyOn = () => ({ word: false, sense: false, form: false, role: false, dom: false, na28: false });
+  const emptyOn = () => ({ word: false, sense: false, form: false, role: false, rel: false, dom: false, na28: false });
   /* 木を探し方に入れる。チップで表せる形なら、これまでの形に戻す（使っていない値は prev のものを残す）。keep＝木のまま持つ */
   function withExpr(prev, expr, { keep = false } = {}) {
     const n = clone(prev);
@@ -188,6 +361,7 @@
       if (a.f === 'sense') { n.sense = { strong: a.strong, ids: a.ids.slice(), label: a.label || '' }; n.on.sense = true; }
       else if (FORM_KEYS.includes(a.f)) { form = form || {}; form[a.f] = a.v; }
       else if (a.f === 'role') { n.role = a.v; n.on.role = true; }
+      else if (a.f === 'rel') { n.rel = cleanRel(a); n.on.rel = true; }
       else if (a.f === 'dom') { n.dom = Object.assign({ code: a.code, label: a.label }, a.all ? { all: true } : {}); n.on.dom = true; }
       else if (a.f === 'na28') n.on.na28 = true;
     }
@@ -222,26 +396,36 @@
     }));
   }
   /* 1つの語が同時に持てない組み合わせは、0件にせず理由を返す */
-  function impossible(expr) {
+  function impossible(expr, ix) {
     if (!expr) return '';
-    if (expr.op === 'not') return impossible(expr.arg);
-    if (expr.op === 'or') return expr.args.map(impossible).find(Boolean) || '';
+    if (expr.op === 'not') return impossible(expr.arg, ix);
+    if (expr.op === 'or') return expr.args.map((a) => impossible(a, ix)).find(Boolean) || '';
     if (expr.op !== 'and') return '';
     const seen = new Map();
+    /* 関係の条件は、中心の語の品詞が決まっている。同じ「かつ」の中の語・品詞・ほかの関係と合わなければ、0件にせず理由を返す */
+    const atoms = expr.args.map((a) => (a.op === 'not' && a.arg.f === 'rel' ? a.arg : a)).filter((a) => !a.op);
+    for (const r of atoms.filter((a) => a.f === 'rel')) for (const a of atoms) {
+      const cls = a.f === 'class' ? [a.v] : a.f === 'lemma' && ix ? [...classesOf(ix, a.v)] : a.f === 'rel' ? REL[a.rel].cls : null;
+      if (cls && cls.length && !cls.some((c) => REL[r.rel].cls.includes(c))) {
+        const what = a.f === 'lemma' ? `見出し語「${a.v}」` : a.f === 'class' ? `品詞「${CLASS_JA[a.v] || a.v}」` : `関係「${REL[a.rel].label}」`;
+        return `関係「${REL[r.rel].label}」は${REL[r.rel].cls.map((c) => CLASS_JA[c]).join('・')}の条件なので、${what}とは一緒に使えません。どちらかを外すか、変えてください。`;
+      }
+    }
     for (const a of expr.args) {
       if (a.op) continue;
       const b = seen.get(a.f);
       seen.set(a.f, a);
-      if (!b || a.f === 'na28') continue;
+      if (!b || a.f === 'na28' || a.f === 'rel') continue;
       if (a.f === 'sense') { if (a.strong === b.strong && a.ids.some((i) => b.ids.includes(i))) continue; }
       else if (a.f === 'dom') { if ((b.all && a.code.startsWith(b.code)) || (a.all && b.code.startsWith(a.code)) || a.code === b.code) continue; }
       else if (a.v === b.v) continue;
       const name = FIELD_NAME[a.f];
       return `1つの語が、違う「${name}」を同時に持つことはありません。どちらかを探すときは、AND（かつ）でなく OR（または）でつないでください。`;
     }
-    return expr.args.map(impossible).find(Boolean) || '';
+    return expr.args.map((a) => impossible(a, ix)).find(Boolean) || '';
   }
-  const FIELD_NAME = { lemma: '見出し語', sense: '語義', class: '品詞', case: '格', number: '数', gender: '性', person: '人称', tense: '時制', voice: '態', mood: '法', role: '役割', dom: '意味領域', na28: '本文の違い' };
+  const CLASS_JA = { noun: '名詞', pron: '代名詞', adj: '形容詞', verb: '動詞', prep: '前置詞', conj: '接続詞', det: '限定詞', adv: '副詞', ptcl: '添語', num: '数詞', intj: '間投詞' };
+  const FIELD_NAME = { lemma: '見出し語', sense: '語義', class: '品詞', case: '格', number: '数', gender: '性', person: '人称', tense: '時制', voice: '態', mood: '法', role: '役割', rel: '関係', dom: '意味領域', na28: '本文の違い' };
   /* 3値の評価（true・false・null＝分からない）。印の無い語は「ではない」でも当たりにならない */
   function evaluate(n, atom) {
     if (n.op === 'not') { const v = evaluate(n.arg, atom); return v === null ? null : !v; }
@@ -251,21 +435,23 @@
     for (const a of n.args) { const v = evaluate(a, atom); if (v === stop) return stop; if (v === null) unknown = true; }
     return unknown ? null : !stop;
   }
-  function runExpr(ix, q, inScope, countOnly) {
-    const atoms = atomsOf(q.expr);
+  function runExpr(ix, expr, inScope, countOnly) {
+    const atoms = atomsOf(expr);
     const info = new Map(atoms.map((a) => [a, a.f === 'lemma' ? ix.lemmaId.get(nfc(a.v))
+      : a.f === 'rel' ? { lemma: a.lemma ? ix.lemmaId.get(nfc(a.lemma)) : -1, prep: a.prep ? ix.lemmaId.get(nfc(a.prep)) : -1 }
       : a.f === 'role' ? ix.data.roles.indexOf(a.v).toString(36)
         : FORM_KEYS.includes(a.f) ? ix.data.forms.map((f) => f[FORM_KEYS.indexOf(a.f)] === a.v) : null]));
     const needSense = atoms.some((a) => a.f === 'sense' || a.f === 'dom');
+    const noted = atoms.some((a) => a.f === 'rel' && a.rel === 'subj' && a.src !== 'text');
     const verseOnly = atoms.every((a) => a.f === 'na28');
     const out = [];
-    let count = 0, tokens = 0, cands = 0;
+    let count = 0, tokens = 0, cands = 0, splits = 0;
     for (const bk of ix.books) {
       for (const vs of bk.verses) {
         if (!inScope(bk.key, vs.ch, vs.v)) continue;
         const na = ix.var28.has(`${bk.key}.${vs.ch}.${vs.v}`);
         /* 節の条件だけで決まるかを先に見る */
-        const pre = evaluate(q.expr, (a) => (a.f === 'na28' ? na : null));
+        const pre = evaluate(expr, (a) => (a.f === 'na28' ? na : null));
         if (pre === false) continue;
         const hits = [];
         if (!verseOnly) {
@@ -273,18 +459,23 @@
           for (let i = 0; i < vs.n; i++) {
             const t = vs.at + i;
             const s = needSense ? ix.senseOf(vidOf(bk, vs.ch, vs.v, i + 1)) : null;
+            /* 主語の注記が分かれる語（subjref と A0 が違う）は、注記の1つ1つに照らす */
+            const alts = noted && (bk.rel.note.get(t) || []).some((r) => r.alt) ? [1, 2] : [0];
             /* 候補の集合の1つ1つを、語義と意味領域の両方に照らす */
-            const ok = (s ? s.ids : [null]).map((id, k) => evaluate(q.expr, (a) => {
+            const ok = alts.map((alt) => (s ? s.ids : [null]).map((id, k) => evaluate(expr, (a) => {
               if (a.f === 'na28') return verseValue;
               if (a.f === 'lemma') return bk.l[t] === info.get(a);
               if (a.f === 'role') { const r = bk.r[t]; return r === '0' ? null : r === info.get(a); }
+              if (a.f === 'rel') return relTest(ix, bk, t, a, info.get(a), alt);
               if (a.f === 'sense') return s ? s.strong === a.strong && a.ids.includes(id) : null;
               if (a.f === 'dom') { const code = s && s.codes[k]; return code ? (a.all ? code.startsWith(a.code) : code === a.code) : null; }
               return info.get(a)[bk.f[t]];
-            }) === true);
-            if (!ok.includes(true)) continue;
-            const cand = ok.includes(false);
-            hits.push({ i: i + 1, cand });
+            }) === true));
+            if (!ok.some((x) => x.includes(true))) continue;
+            const cand = ok.some((x) => x.includes(true) && x.includes(false));
+            const split = ok.length > 1 && ok[0].some((x, k) => x !== ok[1][k]);
+            hits.push(split ? { i: i + 1, cand, split } : { i: i + 1, cand });
+            if (split) splits++;
             if (cand) cands++;
           }
           if (!hits.length && pre !== true) continue;
@@ -294,17 +485,17 @@
         if (!countOnly) out.push({ book: bk.key, ch: vs.ch, v: vs.v, at: vs.at, n: vs.n, hits });
       }
     }
-    return countOnly ? { count, tokens, cands } : { verses: out, count, tokens, cands };
+    return countOnly ? { count, tokens, cands, splits } : { verses: out, count, tokens, cands, splits };
   }
 
   /* ───────── 実行 ─────────
-     戻り値：{ verses: [{ book, ch, v, at, n, hits: [{ i, cand }] }], tokens, cands }。使えない・条件なしは null
+     戻り値：{ verses: [{ book, ch, v, at, n, hits: [{ i, cand, split? }] }], tokens, cands, splits? }。splits＝主語の注記が分かれ、片方だけが当たった語の数。使えない・条件なしは null
      countOnly のときは verses を作らず { count, tokens, cands } だけを返す */
   function run(ix, q, o, { countOnly = false } = {}) {
     if (!usable(ix, q, o).ok) return null;
     const inScope = scopeTest(ix, q.scope, o, q.author);
     if (!inScope) return null;
-    if (q.expr) return runExpr(ix, q, inScope, countOnly);
+    if (q.expr || relUsed(q)) return runExpr(ix, toExpr(q), inScope, countOnly);
     const act = new Set(activeConds(q));
     const li = act.has('word') ? ix.lemmaId.get(nfc(q.lemma)) : -1;
     const formOk = act.has('form') ? ix.data.forms.map((f) => FORM_KEYS.every((k, i) => !q.form[k] || f[i] === q.form[k])) : null;
@@ -352,7 +543,7 @@
 
   /* 緩め方の階段：条件を1つずつ外し、外し終えたら範囲を1段ずつ広げる。前の段に重ねていくので、件数は減らない。
      戻り値：[{ kind: 'off'|'scope', key, q, count, tokens }]（どれも実際に数えた値） */
-  const LADDER = ['form', 'sense', 'role', 'dom', 'na28'];
+  const LADDER = ['rel', 'form', 'sense', 'role', 'dom', 'na28'];
   function ladder(ix, q, o) {
     const steps = [];
     let cur = clone(q);
@@ -382,25 +573,27 @@
 
   /* ───────── 語から組み立てる ─────────
      t＝bible_data のトークン、sense＝{ strong, ids, label } か null（sense-map の割り当て）、dom＝{ code, label } か null。
-     最初に入れる条件は 語・語義・役割（あるものだけ）、範囲は「この書」。形・意味領域・本文の違いは切った状態で添える。
+     rel＝関係の候補の1件目か null（#750）。
+     最初に入れる条件は 語・語義・関係（無ければ役割。あるものだけ）、範囲は「この書」。形・意味領域・本文の違いは切った状態で添える。
      動詞の役割は「動詞」という印そのものなので、最初は切っておく（入れても絞れない） */
   const VERBAL = new Set(['v', 'vc', 'aux']);
-  function fromToken(t, { sense = null, dom = null } = {}) {
+  function fromToken(t, { sense = null, dom = null, rel = null } = {}) {
     const keys = t.class === 'verb' ? ['class', 'mood', 'tense', 'voice'] : ['class', 'case'];
     const form = {};
     for (const k of keys) if (t[k]) form[k] = t[k];
     const role = t.role || null;
-    return {
-      lemma: nfc(t.lemma), strong: t.strong || '', sense, form: Object.keys(form).length ? form : null, role, dom,
-      on: { word: true, sense: !!sense, form: false, role: !!role && !VERBAL.has(role), dom: false, na28: false },
+    const q = {
+      lemma: nfc(t.lemma), strong: t.strong || '', sense, form: Object.keys(form).length ? form : null, role, rel: null, dom,
+      on: { word: true, sense: !!sense, form: false, role: !!role && !VERBAL.has(role), rel: false, dom: false, na28: false },
       scope: 'book',
     };
+    return rel ? setRel(q, rel) : q;
   }
   /* 見出し語（と語義）だけから組み立てる（自由検索） */
-  const fromWord = (lemma, strong, sense) => ({ lemma: nfc(lemma), strong: strong || '', sense: sense || null, form: null, role: null, dom: null, on: { word: true, sense: !!sense, form: false, role: false, dom: false, na28: false }, scope: 'nt' });
+  const fromWord = (lemma, strong, sense) => ({ lemma: nfc(lemma), strong: strong || '', sense: sense || null, form: null, role: null, rel: null, dom: null, on: { word: true, sense: !!sense, form: false, role: false, rel: false, dom: false, na28: false }, scope: 'nt' });
 
   /* 何も入っていない探し方（自由に組み立てるときの始まり、#742） */
-  const blank = (scope) => ({ lemma: '', strong: '', sense: null, form: null, role: null, dom: null, on: { word: false, sense: false, form: false, role: false, dom: false, na28: false }, scope: scope || 'book' });
+  const blank = (scope) => ({ lemma: '', strong: '', sense: null, form: null, role: null, rel: null, dom: null, on: { word: false, sense: false, form: false, role: false, rel: false, dom: false, na28: false }, scope: scope || 'book' });
 
   /* ───────── 名前と式 ───────── */
   function condText(q, c, L) {
@@ -408,6 +601,7 @@
     if (c === 'sense') return q.sense ? `語義 ${q.sense.ids.join('か')}${q.sense.label ? '：' + q.sense.label : ''}` : '';
     if (c === 'form') return q.form ? FORM_KEYS.map((k) => (q.form[k] ? (k === 'class' ? L.pos[q.form[k]] : (L.morph[k] || {})[q.form[k]]) || q.form[k] : '')).filter(Boolean).join('・') : '';
     if (c === 'role') return q.role ? `役割：${L.role[q.role] || q.role}` : '';
+    if (c === 'rel') return q.rel ? relChip(q.rel) : '';
     if (c === 'dom') return q.dom ? `意味領域：${q.dom.label}` : '';
     return '本文の違いのある節';
   }
@@ -417,6 +611,7 @@
     if (a.f === 'sense') return `語義 ${a.ids.join('か')}${a.label ? '：' + a.label : ''}`;
     if (FORM_KEYS.includes(a.f)) return (a.f === 'class' ? L.pos[a.v] : (L.morph[a.f] || {})[a.v]) || a.v;
     if (a.f === 'role') return `役割：${L.role[a.v] || a.v}`;
+    if (a.f === 'rel') return relText(a);
     if (a.f === 'dom') return `意味領域：${a.label}`;
     return '本文の違いのある節';
   }
@@ -430,6 +625,7 @@
   function clause(a, L, not) {
     const end = not ? 'ではない' : '';
     if (a.f === 'na28') return not ? '本文の違いのある節でない' : '本文の違いのある節';
+    if (a.f === 'rel') return `「${relText(a)}」の関係が${not ? 'ない' : 'ある'}`;
     const value = a.f === 'role' ? L.role[a.v] || a.v : a.f === 'dom' ? a.label : a.f === 'sense' ? `${a.ids.join('か')}${a.label ? '：' + a.label : ''}` : atomText(a, L);
     return `${FIELD_NAME[a.f]}が「${value}」${end}`;
   }
@@ -445,15 +641,17 @@
     if (has('form')) p.push(`形が「${condText(q, 'form', L)}」`);
     if (has('role')) p.push(`役割が「${L.role[q.role] || q.role}」`);
     if (has('dom')) p.push(`意味領域が「${q.dom.label}」`);
-    const word = has('word') ? `「${q.lemma}」${has('sense') ? `（${condText(q, 'sense', L)}）` : ''}` : p.length ? '語' : '';
+    const rel = has('rel') ? `「${relText(q.rel)}」の関係が${q.rel.not ? 'ない' : 'ある'}` : '';
+    const word = has('word') ? `「${q.lemma}」${has('sense') ? `（${condText(q, 'sense', L)}）` : ''}` : p.length || rel ? '語' : '';
     const verse = has('na28') ? '本文の違いのある節' : '節';
-    return `${scopeName || scopeText(q)}から、${word ? `${p.length ? p.join('、') + 'の' : ''}${word}を含む` : ''}${word && has('na28') ? '、' : ''}${verse}を探します。`;
+    return `${scopeName || scopeText(q)}から、${word ? `${p.length ? p.join('、') + (rel ? 'の、' : 'の') : ''}${rel}${word}を含む` : ''}${word && has('na28') ? '、' : ''}${verse}を探します。`;
   }
   /* 検索式（確認したい人だけが開く）。実際に照合している値をそのまま書く。開けば書き換えられる（#749） */
   function atomFormula(a) {
     if (a.f === 'lemma') return `lemma = "${a.v}"`;
     if (a.f === 'sense') return a.ids.length > 1 ? `sense IN (${a.ids.map((i) => a.strong + ':' + i).join(', ')})` : `sense = ${a.strong}:${a.ids[0]}`;
     if (a.f === 'role') return `role = ${a.v}`;
+    if (a.f === 'rel') return relFormula(a);
     if (a.f === 'dom') return a.all ? `domain LIKE ${a.code}*` : `domain = ${a.code}`;
     if (a.f === 'na28') return 'verse IN na28-differences';
     return `${a.f} = ${a.v}`;
@@ -497,6 +695,8 @@
     return out;
   }
   const FIELD_WORDS = ['lemma', 'sense', ...FORM_KEYS, 'role', 'domain', 'verse'];
+  const REL_WORDS = Object.values(REL).map((r) => r.word);
+  const REL_ARG = { prep: 'prep', case: 'case', lemma: 'lemma', source: 'src', within: 'dist', order: 'order' };
   function parse(text, env) {
     try { return { ok: true, q: parseOrThrow(String(text || ''), env) }; } catch (e) {
       if (!e.at) throw e;
@@ -536,11 +736,43 @@
       const keep = prev && nfc(prev.lemma) === l ? prev.strong : '';
       return { f: 'lemma', v: l, strong: keep || (hit.length === 1 ? hit[0].strong : '') };
     };
+    /* 関係（#750）：subject(lemma = "θεός", source = text) のように、指定を ( ) の中にカンマで並べる。指定が無ければ ( ) は省ける */
+    const relation = (rel, t) => {
+      const r = { rel }, d = REL[rel], names = Object.keys(REL_ARG).filter((k) => d.use.includes(REL_ARG[k]) || (k === 'order' && d.use.includes('dist')));
+      if (peek() && peek().k === '=') fail(`${t.v} の後に = は書けません。指定は ${t.v}(…) のように ( ) の中に書きます。`, peek());
+      let place = null;
+      if (peek() && peek().k === '(') {
+        do {
+          p++;
+          const a = take('word', names.length ? `${t.v} の ( ) の中には ${names.join('、')} を書きます。` : `${t.v} には指定がありません。( ) を外してください。`), k = a.v.toLowerCase();
+          if (!names.includes(k)) fail(names.length ? `${t.v}（${d.label}）に「${a.v}」は指定できません。使えるのは ${names.join('、')} です。` : `${t.v} には指定がありません。( ) を外してください。`, a);
+          if (r[REL_ARG[k]] !== undefined) fail(`${t.v} の中に ${k} が2つあります。1つにしてください。`, a);
+          take('=', `${a.v} の後は = を書きます。`);
+          const v = value(k), low = v.v.toLowerCase();
+          if (k === 'lemma' || k === 'prep') {
+            r[REL_ARG[k]] = lemmaAtom(v).v;
+            if (k === 'prep' && !classesOf(ix, r.prep).has('prep')) fail(`「${r.prep}」は前置詞ではありません。`, v);
+          } else if (k === 'within') {
+            if (!/^\d{1,3}$/.test(v.v) || Number(v.v) < 1 || Number(v.v) > MAX_DIST) fail(`within は 1〜${MAX_DIST} の数で書きます（相手がその語数以内にある用例）。`, v);
+            r.dist = Number(v.v);
+          } else {
+            const map = k === 'case' ? REL_CASE_JA : k === 'source' ? SRC_LABEL : ORDER_LABEL;
+            if (!Object.prototype.hasOwnProperty.call(map, low)) fail(`${k} に「${v.v}」は書けません。書けるのは ${choices(map)} です。`, v);
+            r[REL_ARG[k]] = low;
+          }
+          if (k === 'within' || k === 'order') place = place || a;
+        } while (peek() && peek().k === ',');
+        take(')', `${t.v}( … ) の ) がありません。`);
+      }
+      if (place && !canDist(r)) fail('注記の主語は本文の語の並びを持たないので、within と order は source = text のときだけ使えます。', place);
+      return relAtom(r);
+    };
     const atom = () => {
       const t = take('word', '条件がありません。lemma = "λόγος" や case = dative のように書きます。');
       const f = t.v.toLowerCase();
-      if (!FIELD_WORDS.includes(f)) fail(`「${t.v}」という条件はありません。使えるのは ${FIELD_WORDS.join('、')} です。`, t);
+      if (!FIELD_WORDS.includes(f) && !REL_WORDS.includes(f)) fail(`「${t.v}」という条件はありません。使えるのは ${FIELD_WORDS.join('、')} と、関係の ${REL_WORDS.join('、')} です。`, t);
       if (++atoms > MAX_ATOMS) fail(`条件が多すぎます（${MAX_ATOMS}個まで）。`, t);
+      if (REL_WORDS.includes(f)) return relation(REL_OF_WORD[f], t);
       if (f === 'verse') {
         const i = peek();
         if (!is(i, 'IN')) fail('本文の違いのある節は verse IN na28-differences と書きます。', i || end());
@@ -610,7 +842,7 @@
       p++;
       scope = readScope(toks.slice(p), { ix, origin, prev, at: { start: t.start, end: text.length }, text });
     }
-    const no = impossible(normalize(expr));
+    const no = impossible(normalize(expr), ix);
     if (no) fail(no, { start: 0, end: text.length });
     let q = withExpr(prev || blank('nt'), expr);
     if (scope) q = setScope(q, scope.scope, scope.author);
@@ -654,18 +886,28 @@
     return out.sort((a, b) => a.r - b.r || Number(b.total || 0) - Number(a.total || 0)).slice(0, limit);
   }
 
+  /* 関係の相手の語の候補（#750）。語義の一覧に無い見出し語（人名・地名など）も、ギリシャ語なら引ける。同じ見出し語は1つにまとめる */
+  function suggestLemma(ix, entries, text, limit = 12) {
+    const out = suggest(ix, entries, text, 100).map((x) => ({ lemma: nfc(x.lemma), strong: x.strong, sense: x.sense }));
+    const s = plain(String(text || '').trim());
+    if (/[Ͱ-Ͽἀ-῿]/.test(s)) for (const l of ix.data.lemmas) { const p = plain(l); if (p.startsWith(s)) out.push({ lemma: nfc(l), strong: '', sense: null, r: p === s ? 0 : 1 }); }
+    const seen = new Set();
+    return out.filter((x) => !seen.has(x.lemma) && seen.add(x.lemma)).sort((a, b) => (plain(a.lemma) === s ? 0 : 1) - (plain(b.lemma) === s ? 0 : 1)).slice(0, limit);
+  }
+
   /* ───────── 履歴とピン留め（端末の中だけ。形の合わないものは読むときに捨てる） ───────── */
   const HIST_MAX = 20;
   const str = (x, n) => (typeof x === 'string' ? x.slice(0, n) : '');
   function cleanQuery(x) {
     if (!x || typeof x !== 'object' || !x.on || !SCOPES.includes(x.scope)) return null;
-    const q = { lemma: nfc(str(x.lemma, 60)), strong: str(x.strong, 12), sense: null, form: null, role: str(x.role, 4) || null, dom: null, on: {}, scope: x.scope };
+    const q = { lemma: nfc(str(x.lemma, 60)), strong: str(x.strong, 12), sense: null, form: null, role: str(x.role, 4) || null, rel: cleanRel(x.rel), dom: null, on: {}, scope: x.scope };
     if (x.sense && Array.isArray(x.sense.ids)) q.sense = { strong: str(x.sense.strong, 12), ids: x.sense.ids.map((i) => str(i, 6)).filter(Boolean), label: str(x.sense.label, 200) };
     if (x.form && typeof x.form === 'object') { q.form = {}; for (const k of FORM_KEYS) if (str(x.form[k], 20)) q.form[k] = str(x.form[k], 20); }
     if (x.dom && str(x.dom.code, 12)) q.dom = { code: str(x.dom.code, 12), label: str(x.dom.label, 200) };
     if (q.dom && x.dom.all) q.dom.all = true;
     if (q.scope === 'author' && x.author && str(x.author.id, 24)) q.author = { id: str(x.author.id, 24), label: str(x.author.label, 60) };
     if (showOf(x) !== 'rows') q.show = x.show;
+    if (x.on.rel && !q.rel) return null;   /* 使っている関係が読めないときは丸ごと捨てる（外すと、広い条件に変わってしまう） */
     for (const c of CONDS) q.on[c] = !!x.on[c] && hasValue(q, c);
     if (x.expr) {
       const e = cleanExpr(x.expr, { n: 0 }, 0);
@@ -686,6 +928,7 @@
     }
     if (x.op || !FIELDS.includes(x.f)) return null;
     if (x.f === 'na28') return { f: 'na28' };
+    if (x.f === 'rel') return cleanRel(x) && relAtom(x);
     if (x.f === 'sense') { const ids = Array.isArray(x.ids) ? x.ids.map((i) => str(i, 6)).filter(Boolean) : []; return ids.length && str(x.strong, 12) ? { f: 'sense', strong: str(x.strong, 12), ids, label: str(x.label, 200) } : null; }
     if (x.f === 'dom') return str(x.code, 12) ? Object.assign({ f: 'dom', code: str(x.code, 12), label: str(x.label, 200) }, x.all ? { all: true } : {}) : null;
     const v = nfc(str(x.v, x.f === 'lemma' ? 60 : 20));
@@ -693,7 +936,7 @@
     return x.f === 'lemma' ? { f: 'lemma', v, strong: str(x.strong, 12) } : { f: x.f, v };
   }
   /* 同じ探し方か（使っている条件・範囲・並べ方だけで比べる） */
-  const keyOf = (q0) => { const q = q0.expr ? withExpr(q0, q0.expr) : q0; return JSON.stringify([q.expr ? exprFormula(q.expr) : activeConds(q).map((c) => [c, c === 'word' ? q.lemma : c === 'sense' ? [q.sense.strong, q.sense.ids] : c === 'form' ? FORM_KEYS.map((k) => q.form[k] || '') : c === 'dom' ? q.dom.code + (q.dom.all ? '*' : '') : c === 'role' ? q.role : 1]), q.scope, q.scope === 'author' && q.author ? q.author.id : '', showOf(q)]); };
+  const keyOf = (q0) => { const q = q0.expr ? withExpr(q0, q0.expr) : q0; return JSON.stringify([q.expr ? exprFormula(q.expr) : activeConds(q).map((c) => [c, c === 'word' ? q.lemma : c === 'sense' ? [q.sense.strong, q.sense.ids] : c === 'form' ? FORM_KEYS.map((k) => q.form[k] || '') : c === 'dom' ? q.dom.code + (q.dom.all ? '*' : '') : c === 'role' ? q.role : c === 'rel' ? relFormula(q.rel) : 1]), q.scope, q.scope === 'author' && q.author ? q.author.id : '', showOf(q)]); };
   function cleanList(list) {
     const out = [];
     for (const x of Array.isArray(list) ? list : []) {
@@ -732,7 +975,7 @@
     return { list: all.filter((x) => x.pin || ++free <= HIST_MAX), id: it.id };
   }
 
-  const api = { CONDS, SCOPES, FORM_KEYS, COND_LABEL, SCOPE_LABEL, SHOWS, SHOW_LABEL, showOf, needsPlace, scopeText, setScope, setWord, dist, blank, sentence, pins, setPin, movePin, prepare, vidOf, authorOf, scopeTest, usable, hasValue, activeConds, toggle, run, ladder, fromToken, fromWord, condText, summary, formula, FIELD_NAME, toExpr, withExpr, flatAtoms, normalize, atomsOf, nodeAt, editExpr, atomText, exprFormula, parse, suggest, cleanQuery, cleanList, keyOf, remember, clone };
+  const api = { REL, REL_CASE_JA, SRCS, SRC_LABEL, ORDER_LABEL, canDist, cleanRel, relBook, attachRel, relUsed, relPlaces, relCands, setRel, relText, relChip, relFormula, suggestLemma, CONDS, SCOPES, FORM_KEYS, COND_LABEL, SCOPE_LABEL, SHOWS, SHOW_LABEL, showOf, needsPlace, scopeText, setScope, setWord, dist, blank, sentence, pins, setPin, movePin, prepare, vidOf, authorOf, scopeTest, usable, hasValue, activeConds, toggle, run, ladder, fromToken, fromWord, condText, summary, formula, FIELD_NAME, toExpr, withExpr, flatAtoms, normalize, atomsOf, nodeAt, editExpr, atomText, exprFormula, parse, suggest, cleanQuery, cleanList, keyOf, remember, clone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LookupCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -139,6 +139,12 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-lk-g.is-not, .cmp-lk-chip.is-not { border-style: dashed; }
 .cmp-lk-neg { font-weight: var(--weight-semibold); }
 .cmp-lk-tree [aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; font-weight: var(--weight-semibold); }
+/* #750：関係を変える欄 */
+.cmp-lk-src { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-md); margin: 0 0 var(--space-xs); padding: 0; border: 0; min-width: 0; }
+.cmp-lk-src .cmp-lk-o, .cmp-lk-edit .cmp-lk-o:has([data-rl]) { align-items: center; }
+.cmp-lk-src legend { float: left; padding: 0; margin-right: var(--space-md); line-height: 32px; }
+.cmp-lk-rw { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-md); margin: var(--space-xs) 0; min-height: 36px; }
+.cmp-lk-rw [lang="grc"], .cmp-lk-edit [data-rl="prep"] { font-family: var(--font-greek); }
 .cmp-lk-acts { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-sm) 0 0; }
 .cmp-lk-r { padding: var(--space-md) 0; border-top: 1px solid var(--border); }
 .cmp-lk-rh { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs); }
