@@ -150,7 +150,7 @@ do $$ begin
   assert not exists (select 1 from public.collected_items where body = 'memo5'), '退会で行も消える';
   assert exists (select 1 from public.collected_items where body = 'memo6'), '資格なしの行は消えていない';
   assert (select count(*) from pg_policies where schemaname = 'public' and policyname in ('collected_own', 'viewed_own_select', 'viewed_own_insert', 'viewed_own_delete', 'prep_places_own') and permissive = 'PERMISSIVE') = 5, '本人限定の方針が残っている';
-  assert (select count(*) from pg_policies where schemaname = 'public' and policyname like '%\_fishgate' and permissive = 'RESTRICTIVE') = 3;
+  assert (select count(*) from pg_policies where schemaname = 'public' and policyname in ('collected_items_fishgate', 'viewed_items_fishgate', 'prep_places_fishgate') and permissive = 'RESTRICTIVE') = 3;
   raise notice 'PASS 退会で消える・資格なしの行は残る・本人限定の方針はそのまま';
   raise notice 'ALL PASS';
 end $$;

@@ -26,6 +26,7 @@
 | `collected_items` | ○ | 書き込むのは FishGate のワークスペースと、検索画面の「＋ 記録する」（`fishgate-link.js`。`prepAccess()` で出し分け済み） |
 | `viewed_items` | ○ | 書き込むのはワークスペースだけ（語を選んだときの記録） |
 | `prep_places` | ○ | 続きから・最近の備え。FishGate だけ |
+| `saved_lookups` | ○ | 「調べる」の保存した探し方。表と方針は後から `20261222020000_saved_lookups.sql` で加えた（#752） |
 | `highlights` | × | 読書モード（無料）の線と共有 |
 | `user_settings` | × | サイト共通の設定同期の表。今の中身は画面の構成（`prep.compare_config`）だけで、記録・メモは入らない |
 | `pdf_history`・Storage `pdf-exports`・`pdf_credit_ledger` | × | MakePDF |
@@ -67,7 +68,8 @@ select u.email,
 ```
 
 3. `supabase/migrations/20261222010000_fishgate_access_rls.sql` の全文を貼って実行する（何度実行してもよい。前提の表が欠けていればエラーで止まり、何も変わらない）。
-4. **実行後の確認**。3行とも `RESTRICTIVE`、2つの関数が出ればよい。
+   - #752 の `20261222020000_saved_lookups.sql` を実行した後にこれを流し直したら、そちらも流し直す（書き出しの関数が前の形に戻るため）。
+4. **実行後の確認**。3行（#752 の実行後は `saved_lookups` を加えた4行）とも `RESTRICTIVE`、2つの関数が出ればよい。
 
 ```sql
 select tablename, policyname, permissive, cmd from pg_policies
@@ -84,6 +86,8 @@ select proname, prosecdef from pg_proc
 drop policy if exists collected_items_fishgate on public.collected_items;
 drop policy if exists viewed_items_fishgate on public.viewed_items;
 drop policy if exists prep_places_fishgate on public.prep_places;
+-- #752 の実行後だけ：
+drop policy if exists saved_lookups_fishgate on public.saved_lookups;
 ```
 
 ## 6. 適用後に変わる見え方（資格が無い利用者だけ）
