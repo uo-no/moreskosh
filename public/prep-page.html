@@ -257,6 +257,26 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-guide h2#fg3 { font-size: var(--text-title); line-height: 1.4; letter-spacing: 0; color: var(--fg-strong); }
 .fg-guide p { margin: var(--space-md) 0 0; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
 
+/* ── 5b. 比較表（#743 追加指示2）：FishGate の列だけ淡い琥珀色。狭い幅は表の中だけ横に動かす ── */
+.fg-cmp { max-width: 960px; margin: 0 auto; overflow-x: auto; border: 1px solid var(--border); border-radius: calc(var(--radius-l) * 1.5); background: var(--fg-y-card); box-shadow: 0 32px 72px -28px rgba(0,0,0,0.18), 0 6px 24px -6px rgba(0,0,0,0.07); }
+.fg-cmp:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+.fg-cmp table { width: 100%; min-width: 620px; border-collapse: collapse; table-layout: fixed; font-size: var(--text-body-lg); line-height: 1.7; text-align: left; }
+.fg-cmp th, .fg-cmp td { padding: var(--space-md) var(--space-md); vertical-align: top; border-top: 1px solid var(--border); }
+.fg-cmp thead th, .fg-cmp thead td { border-top: 0; font-weight: var(--weight-bold); vertical-align: bottom; }
+.fg-cmp tbody th { font-weight: var(--weight-semibold); position: sticky; left: 0; background: var(--fg-y-card); z-index: 1; }
+.fg-cmp thead td { position: sticky; left: 0; background: var(--fg-y-card); z-index: 1; }
+.fg-cmp td { color: var(--text-sub); }
+.fg-cmp .fg-own { background: linear-gradient(var(--fg-y-tint-mid), var(--fg-y-tint-mid)), var(--fg-y-card); color: var(--text-main); font-weight: var(--weight-semibold); }
+.fg-cmp thead .fg-own { color: var(--fg-strong); }
+.fg-cmp .fg-ph { display: inline-block; }
+
+/* 電話の幅：項目と FishGate を左右に固定し、間にちょうど1列ずつ出す */
+@media (max-width: 480px) {
+  .fg-cmp table { min-width: 0; width: calc(200% - 228px); }
+  .fg-cmp thead td { width: 104px; }
+  .fg-cmp thead .fg-own { width: 124px; }
+}
+
 /* ── 6. よくある質問：details/summary（JS なしで開閉） ── */
 .fg-faq { max-width: 860px; margin: var(--space-7) auto 0; border-top: 1px solid var(--border-strong); }
 .fg-faq details { border-bottom: 1px solid var(--border-strong); }
@@ -277,7 +297,7 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-act a.fg-btn + p { margin-top: var(--space-md); }
 .fg-cta p { margin: var(--space-md) 0 0; font-size: var(--text-body); color: var(--text-sub); }
 .fg-act p.fg-steps, .fg-cta p.fg-steps { color: var(--text-sub); } /* #668：流れ（答える→完成する→保存して無料ではじめる）の1行 */
-.fg-act p.fg-trial, .fg-cta p.fg-trial { color: var(--text-main); font-weight: var(--weight-semibold); } /* #667・#694：CTA の下の「カードは要りません。すぐに試せます。」 */
+.fg-act p.fg-trial, .fg-cta p.fg-trial { color: var(--text-main); font-weight: var(--weight-semibold); } /* #667・#694：CTA の下の注記（#743 で「カード登録なし。」に） */
 a.fg-btn { position: relative; display: inline-block; padding: calc(var(--space-md) * 1.15) calc(var(--space-7) * 1.1); background: var(--fg-btn); color: var(--fg-y-on-ochre); border-radius: var(--radius-pill); text-decoration: none; font-size: var(--text-title); font-weight: var(--weight-semibold); letter-spacing: 0.01em;
   box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 18px 40px -12px rgba(0,0,0,0.5); transition: transform .25s ease, box-shadow .25s ease; }
 a.fg-btn:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 26px 50px -14px rgba(0,0,0,0.55); }
@@ -348,6 +368,10 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-what .fg-quote + p { margin-top: var(--space-lg); }
   .fg-what .fg-ai { margin-top: var(--space-xl); }
   .fg-faq { margin-top: var(--space-xl); }
+  .fg-cmp table { min-width: 540px; font-size: var(--text-body); }
+  .fg-cmp th, .fg-cmp td { padding: var(--space-sm) var(--space-sm); }
+  /* FishGate の列は右に固定し、最初から見えるようにする。間の2列を横に送って見比べる */
+  .fg-cmp .fg-own { position: sticky; right: 0; z-index: 1; }
   .fg-faq summary { padding: var(--space-md) 0; }
   .fg-faq details p { margin-bottom: var(--space-md); line-height: 1.75; }
   .fg-cta .fg-ctabox { padding: var(--space-8) var(--space-sm); }
@@ -688,6 +712,28 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <h2 id="fg3">現在のご案内</h2>
             <p><span class="fg-ph">FishGateは現在、</span><span class="fg-ph">紹介を受けた方へ無料でご案内しています。</span></p>
             <p><span class="fg-ph">読むことと検索は、</span><span class="fg-ph">登録なしで無料のままです。</span></p>
+        </div>
+    </section>
+
+    <!-- 比較表（#743 追加指示2）：行と文言は本人の決定どおり（一字一句）。会社名・製品名は出さない。見出しは置かない。
+         スマホ幅は表の中だけを横に動かす（ページは横にはみ出さない。項目の列は固定）。 -->
+    <section class="fg-sec fg-cmpsec" aria-label="比較表">
+        <div class="fg-in">
+            <div class="fg-cmp fg-r" role="region" aria-label="研究ソフト、紙の聖書や注解書、FishGate の比較" tabindex="0">
+                <table>
+                    <thead>
+                        <tr><td></td><th scope="col"><span class="fg-ph">研究ソフト</span></th><th scope="col"><span class="fg-ph">紙の聖書や</span><span class="fg-ph">注解書</span></th><th scope="col" class="fg-own">FishGate</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row"><span class="fg-ph">いつもの</span><span class="fg-ph">翻訳を</span><span class="fg-ph">原文と</span><span class="fg-ph">並べる</span></th><td><span class="fg-ph">ソフト内で</span><span class="fg-ph">新たに購入</span></td><td><span class="fg-ph">手元にある聖書を</span><span class="fg-ph">それぞれ広げる</span></td><td class="fg-own"><span class="fg-ph">手元にある</span><span class="fg-ph">聖書を</span><span class="fg-ph">取り込んで</span><span class="fg-ph">並べる</span></td></tr>
+                        <tr><th scope="row"><span class="fg-ph">この箇所の</span><span class="fg-ph">語の意味</span></th><td><span class="fg-ph">辞典と</span><span class="fg-ph">用例検索</span></td><td><span class="fg-ph">辞典を引く</span></td><td class="fg-own"><span class="fg-ph">その用例の</span><span class="fg-ph">語義を、</span><span class="fg-ph">日本語で</span></td></tr>
+                        <tr><th scope="row"><span class="fg-ph">探し方</span></th><td><span class="fg-ph">自由に</span><span class="fg-ph">組み立て</span></td><td><span class="fg-ph">できない</span></td><td class="fg-own"><span class="fg-ph">語から</span><span class="fg-ph">組み立てて、</span><span class="fg-ph">保存</span></td></tr>
+                        <tr><th scope="row"><span class="fg-ph">気づきの</span><span class="fg-ph">記録場所</span></th><td><span class="fg-ph">ソフトの中</span></td><td><span class="fg-ph">ノートや付箋</span></td><td class="fg-own"><span class="fg-ph">箇所ごとに記録</span></td></tr>
+                        <tr><th scope="row"><span class="fg-ph">原稿への</span><span class="fg-ph">運び方</span></th><td><span class="fg-ph">ソフトの中で</span><span class="fg-ph">原稿まで</span></td><td><span class="fg-ph">書き写す</span></td><td class="fg-own"><span class="fg-ph">記録を</span><span class="fg-ph">まとめて</span><span class="fg-ph">書き出す</span></td></tr>
+                        <tr><th scope="row"><span class="fg-ph">注解書や</span><span class="fg-ph">辞典の本棚</span></th><td><span class="fg-ph">広い</span></td><td><span class="fg-ph">手元の本だけ</span></td><td class="fg-own"><span class="fg-ph">持たない</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </section>
 
