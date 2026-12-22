@@ -322,7 +322,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
         }));
         check('C4 見出し・注記・「登録して開く」と下の1行・「答えを変える」・値段なし',
           done.h === 'あなたのワークスペースができました' && done.note.includes('材料や、最初に開く画面は、ワークスペースの中でいつでも変えられます。') && done.save === '登録して開く'
-          && done.sub === 'カードは要りません。学生の方は、登録のあと申告だけで無料です' && done.redo === '答えを変える' && !done.price, JSON.stringify(done));
+          && done.sub === 'カード登録なし。学生の方は、登録のあと申告だけで無料です' && done.redo === '答えを変える' && !done.price, JSON.stringify(done));
         await shot(page, 'sp-done-compare', true);
         await page.click('#st-redo');
         await page.waitForSelector('#st-q1:not([hidden])');

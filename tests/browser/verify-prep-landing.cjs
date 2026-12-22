@@ -36,6 +36,8 @@
  *   - #736（追加指示3・4）：副文は「…原稿へ運ぶ。みことばを語る者のためのワークスペースです。」。見出し「説教準備の流れ」は無く、副文の直後に3段階（W2）。見本画面のキャプションは無い（W6）。
  *   - #736（追加指示2）：緑をやめて淡い無彩色の無地。PC の画面はデスクトップ（メニューバー・Dock）＋角丸ブラウザ窓、スマホは縦長で高さは PC の約 80%（W5・W5c）。
  *   - #736（追加指示）：実物の端末らしく。PC＝ブラウザ窓・カメラ・ヒンジ・本体、スマホ＝ステータス表示・Dynamic Island・側面のボタン（W5b）。O は信号色のボタンのみ例外、W5 は左前方・ミントのパネルに書き換え。
+ *   - #743：3段階のそれぞれに実画面の画像（public/assets/img/prep/。端末の枠なし・角丸と影だけ）。PC 幅は言葉の右、スマホ幅は言葉の下。
+ *     PC 幅は 500px 以上、スマホ幅は面の実寸（387px）の 0.9 倍以上で表示する（W12）。見出し・キャプションは戻さない（W2・W6）。引用・1行説明・副文の凍結文は W2・W3。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -62,7 +64,16 @@ const NEH = '魚の門はハッセナアの子らが建て、その梁を置き�
 const shotsIdx = process.argv.indexOf('--shots');
 const SHOTS = shotsIdx > 0 ? process.argv[shotsIdx + 1] : null;
 
-const document_has_table = () => false;
+/* #743 追加指示2：比較表の凍結文（列・行・各欄。一字一句） */
+const CMP = [
+  ['', '研究ソフト', '紙の聖書や注解書', 'FishGate'],
+  ['いつもの翻訳を原文と並べる', 'ソフト内で新たに購入', '手元にある聖書をそれぞれ広げる', '手元にある聖書を取り込んで並べる'],
+  ['この箇所の語の意味', '辞典と用例検索', '辞典を引く', 'その用例の語義を、日本語で'],
+  ['探し方', '自由に組み立て', 'できない', '語から組み立てて、保存'],
+  ['気づきの記録場所', 'ソフトの中', 'ノートや付箋', '箇所ごとに記録'],
+  ['原稿への運び方', 'ソフトの中で原稿まで', '書き写す', '記録をまとめて書き出す'],
+  ['注解書や辞典の本棚', '広い', '手元の本だけ', '持たない'],
+];
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 
@@ -133,6 +144,10 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       ctaNotes: [...document.querySelectorAll('.fg-act p:not(.fg-trial):not(.fg-steps), .fg-cta p:not(.fg-trial):not(.fg-steps)')].map((e) => e.textContent),
       ctaTrial: [...document.querySelectorAll('.fg-act p.fg-trial, .fg-cta p.fg-trial')].map((e) => e.textContent),
       metaDesc: document.querySelector('meta[name=description]')?.content || '',
+      cmp: [...document.querySelectorAll('.fg-cmp tr')].map((tr) => [...tr.children].map((c) => c.textContent)),
+      cmpBeforeFaq: document.querySelector('.fg-cmpsec')?.nextElementSibling?.id === 'faq' && document.querySelectorAll('table').length === 1,
+      cmpHeads: document.querySelectorAll('.fg-cmpsec h2, .fg-cmpsec h3, .fg-cmpsec caption').length,
+      cmpOwn: (() => { const bg = (c) => getComputedStyle(c).backgroundColor; return [...document.querySelectorAll('.fg-cmp tbody tr')].every((tr) => bg(tr.lastElementChild) !== bg(tr.children[1]) && bg(tr.children[1]) === bg(tr.children[2])); })(),
       faq: [...document.querySelectorAll('.fg-faq summary')].map((e) => e.textContent),
       faqText: document.querySelector('.fg-faq')?.textContent || '',
       dark: [...document.querySelectorAll('section')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(38, 37, 33)')   /* #744：黄色版の濃い面（--fg-y-night） */.map((e) => e.className),
@@ -168,12 +183,13 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       && ['FishGate', 'ホーム', 'ヨハネの福音書', '記録', '本文', '調べる', '書き出す'].every((w) => info.wsBar.includes(w)) && info.wsArt.length === 2 && info.wsArt.every((t) => t === '［冠詞］')
       && ['箇所', 'ヨハネ 1:1–3', '1/3', '本文', '1節ずつ', 'ホーム', '読む', '記録する', '調べる'].every((w) => info.wsSp.includes(w)), JSON.stringify(info.wsPc));
     check('W6 見本画面にキャプションは無い（文言も代替も置かない・#736 追加指示4）。副文は見本画面の下に残る', info.capGone && info.coreAfterBand, String(info.cap));
-    check('V4 今の学び方の節（#733 本人決定・案2）：見出しは1文「今の学び方を置き換えず、その横に置いて使います。」（旧2行は無い）。研究ソフトのカードと、紙の聖書や注解書のカード。「FishGate が持たないもの：注解書や辞典の本棚」と「まだ入れていないもの：自由な構文検索の組み立て／旧約の原文」に分けて正直に残す。比較表は無い', info.addTitles.length === 2 && info.addTitles[0] === '研究ソフトを使っている方へ' && info.addTitles[1] === '紙の聖書や注解書で学んでいる方へ' && info.addText.includes('蔵書と検索の自由度は、研究ソフトの強みです。FishGateは、1節ずつの見比べと、記録を原稿へ運ぶことを、手早くするための道具です。') && JSON.stringify(info.noHaveBoxes) === JSON.stringify([['FishGate が持たないもの', ['注解書や辞典の本棚']], ['まだ入れていないもの', ['自由な構文検索の組み立て', '旧約の原文']]]) && !document_has_table(info) && info.h2s.includes('今の学び方を置き換えず、その横に置いて使います。') && !info.text.includes('置き換えるための道具ではありません') && !info.text.includes('机の横に置いて使います') && !info.text.includes('蔵書の幅') && !/劣|遅れ|不十分|古い/.test(info.addText), JSON.stringify(info.addTitles));
-    check('V4b CTA（冒頭・最下部の両方）の下の注意書きは「カードは要りません。3つの質問ですぐ試せます。」の1行だけ。ログイン案内・流れの行は外した（#733）', info.ctaNotes.length === 0 && info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カードは要りません。3つの質問ですぐ試せます。') && !info.text.includes('パスワードは要りません') && !info.text.includes('保存して、はじめます'), JSON.stringify(info.ctaTrial));
-    check('V5 FAQ は3問：学生が無料になる条件・利用をやめたら・取り込んだ本文の保存先。AI・スマホ・有料化の問いは外した（#733）。答えは従来の文のまま', JSON.stringify(info.faq) === JSON.stringify(['学生が無料になる条件は？', '利用をやめたら、記録はどうなりますか？', '取り込んだ本文は、どこに保存されますか？']) && info.faqText.includes('利用をやめても、アカウントとご自分の持ち物（記録・メモ・自分の訳文）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。') && info.faqText.includes('あなたの端末の中だけに保存します。私たちのサーバーには送られません。') && info.faqText.includes('証明書類や収入の確認は求めません。') && !/聖書を翻訳するのですか|スマホでも使えますか|有料になりますか/.test(info.faqText + info.faq.join('')), JSON.stringify(info.faq));
+    check('V4 今の学び方の節（#733 本人決定・案2）：見出しは1文「今の学び方を置き換えず、その横に置いて使います。」（旧2行は無い）。研究ソフトのカードと、紙の聖書や注解書のカード。「FishGate が持たないもの：注解書や辞典の本棚」と「まだ入れていないもの：旧約の語義と検索」（#743 追加指示4）に分けて正直に残す', info.addTitles.length === 2 && info.addTitles[0] === '研究ソフトを使っている方へ' && info.addTitles[1] === '紙の聖書や注解書で学んでいる方へ' && info.addText.includes('蔵書と検索の自由度は、研究ソフトの強みです。FishGateは、1節ずつの見比べと、記録を原稿へ運ぶことを、手早くするための道具です。') && JSON.stringify(info.noHaveBoxes) === JSON.stringify([['FishGate が持たないもの', ['注解書や辞典の本棚']], ['まだ入れていないもの', ['旧約の語義と検索']]]) && info.h2s.includes('今の学び方を置き換えず、その横に置いて使います。') && !info.text.includes('置き換えるための道具ではありません') && !info.text.includes('机の横に置いて使います') && !info.text.includes('蔵書の幅') && !/劣|遅れ|不十分|古い/.test(info.addText), JSON.stringify(info.addTitles));
+    check('V4b CTA（冒頭・最下部の両方）の下の注意書きは「カード登録なし。3つの質問ですぐ試せます。」の1行だけ。ログイン案内・流れの行は外した（#733）', info.ctaNotes.length === 0 && info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カード登録なし。3つの質問ですぐ試せます。') && !info.text.includes('パスワードは要りません') && !info.text.includes('保存して、はじめます'), JSON.stringify(info.ctaTrial));
+    check('V5 FAQ は4問：学生が無料になる条件・利用をやめたら・取り込んだ本文の保存先・パソコンとスマホ（#743）。AI・有料化の問いは外した（#733）。従来の答えはそのまま', JSON.stringify(info.faq) === JSON.stringify(['学生が無料になる条件は？', '利用をやめたら、記録はどうなりますか？', '取り込んだ本文は、どこに保存されますか？', 'パソコンでもスマホでも使えますか？']) && info.faqText.includes('ブラウザで開けば、どちらでも使えます。続きは、アカウントでそろいます。') && info.faqText.includes('利用をやめても、アカウントとご自分の持ち物（記録・メモ・自分の訳文）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。') && info.faqText.includes('あなたの端末の中だけに保存します。私たちのサーバーには送られません。') && info.faqText.includes('証明書類や収入の確認は求めません。') && !/聖書を翻訳するのですか|有料になりますか/.test(info.faqText + info.faq.join('')), JSON.stringify(info.faq));
+    check('V7 比較表は FAQ の直前に1つ。列と行と各欄が凍結文どおり。FishGate の列だけ色が違う。見出しは無く、会社名・製品名・「研究ツール」は出さない（#743 追加指示2）', JSON.stringify(info.cmp) === JSON.stringify(CMP) && info.cmpBeforeFaq && info.cmpHeads === 0 && info.cmpOwn && !/Logos|Accordance|BibleWorks|研究ツール/.test(info.text), JSON.stringify(info.cmp));
     check('V6 黒い帯の面は1つ（どんな道具か）（#655）', info.dark.length === 1 && /fg-what/.test(info.dark[0]), JSON.stringify(info.dark));
     check('T1 現在のご案内（#694・#733）：見出し「現在のご案内」と2行。料金カード・大きな数字なし', info.guideH === '現在のご案内' && JSON.stringify(info.guideP) === JSON.stringify(['FishGateは現在、紹介を受けた方へ無料でご案内しています。', '読むことと検索は、登録なしで無料のままです。']) && info.priceEls === 0 && info.guideBig === 0, JSON.stringify(info.guideP));
-    check('T2 CTA の下（冒頭・最下部の両方）に「カードは要りません。3つの質問ですぐ試せます。」（#694・#733）', info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カードは要りません。3つの質問ですぐ試せます。'), JSON.stringify(info.ctaTrial));
+    check('T2 CTA の下（冒頭・最下部の両方）に「カード登録なし。3つの質問ですぐ試せます。」（#694・#733・#743）', info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カード登録なし。3つの質問ですぐ試せます。'), JSON.stringify(info.ctaTrial));
     check('T3 FAQ に試用の問いが無い（#694）', !info.faq.some((q) => /トライアル/.test(q)), JSON.stringify(info.faq));
     check('W6b meta description は新しい副文に揃う：「…原稿へ運ぶ。みことばを語る者のためのワークスペースです。」で、「ための道具です」は無い（#736 追加指示5）', info.metaDesc.includes('原稿へ運ぶ。みことばを語る者のためのワークスペースです。') && !info.metaDesc.includes('ための道具です'), info.metaDesc);
     check('G 料金の提示・試用前提の文面が表示にも description にも無い（¥1,000・¥9,800・月額・年額・2週間無料・無料トライアル・「有料なのは FishGate だけです」）（#694）', ['¥', '1,000', '9,800', '月額', '年額', '2週間無料', '無料トライアル', '有料なのは'].every((w) => !info.text.includes(w) && !info.metaDesc.includes(w)), info.metaDesc);
@@ -216,6 +232,56 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       check(`R ${label}幅（${w}×${h}）で横にはみ出さない`, over <= 0, `はみ出し=${over}px`);
       const hb = await page.evaluate(() => { const r = document.querySelector('.fg-hero a.fg-btn').getBoundingClientRect(); return { bottom: r.bottom, h: r.height }; });
       check(`R2 ${label}幅（${w}×${h}）で冒頭のボタンが最初の画面に入り、1行で収まる（#653・#731）`, hb.bottom <= h && hb.h < 70, JSON.stringify(hb));
+      /* #743：比較表は表の中だけが横に動き、ページは動かない。端まで送ると FishGate の列が全部見える */
+      const cmp = await page.evaluate(() => { const b = document.querySelector('.fg-cmp'); const seen = () => { const r = b.getBoundingClientRect(); const o = b.querySelector('thead .fg-own').getBoundingClientRect(); return o.left >= r.left - 1 && o.right <= r.right + 1; }; const first = seen(); b.scrollLeft = b.scrollWidth; const r = b.getBoundingClientRect(); const out = { l: r.left, r: r.right, vw: document.documentElement.clientWidth, ownIn: first && seen(), scroll: b.scrollWidth - b.clientWidth }; b.scrollLeft = 0; return out; });
+      check(`W13 ${label}幅（${w}×${h}）：比較表が画面内に収まり、FishGate の列は最初から見え、横に送っても残る（#743 追加指示2）`, cmp.l >= 0 && cmp.r <= cmp.vw && cmp.ownIn && (w > 760 ? cmp.scroll <= 0 : true), JSON.stringify(cmp));
+      if (SHOTS) {
+        fs.mkdirSync(SHOTS, { recursive: true });
+        await (await page.$('.fg-cmpsec')).scrollIntoViewIfNeeded();
+        await page.waitForTimeout(1200);
+        await (await page.$('.fg-cmpsec')).screenshot({ path: path.join(SHOTS, `prep-compare-${w}x${h}.png`), style: '.fg-top { visibility: hidden; }' });
+      }
+      if (SHOTS) {
+        fs.mkdirSync(SHOTS, { recursive: true });
+        const add = await page.$('.fg-nohaves');
+        const sec = await add.evaluateHandle((e) => e.closest('section'));
+        for (const box of await page.$$('#fg4, .fg-add, .fg-nohave')) { await box.scrollIntoViewIfNeeded(); await page.waitForTimeout(600); }
+        await page.waitForTimeout(1200);
+        await sec.screenshot({ path: path.join(SHOTS, `prep-add-${w}x${h}.png`), style: '.fg-top { visibility: hidden; }' });
+      }
+      /* #743：3段階の実画面。遅延読み込みなので各画像までスクロールして読ませてから測る */
+      for (const img of await page.$$('.fg-flow .fg-shot')) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate((e) => e.decode().catch(() => {}));
+      }
+      await page.waitForTimeout(1200);
+      const shots = await page.evaluate(() => [...document.querySelectorAll('.fg-flow > .fg-step')].map((li) => {
+        const img = li.querySelector(':scope > img.fg-shot');
+        const words = li.querySelector(':scope > .fg-words');
+        if (!img || !words) return null;
+        const i = img.getBoundingClientRect();
+        const t = words.getBoundingClientRect();
+        const cs = getComputedStyle(img);
+        return {
+          src: img.getAttribute('src'), loaded: img.complete && img.naturalWidth > 0,
+          ratio: img.getAttribute('width') / img.getAttribute('height'), natural: img.naturalWidth / img.naturalHeight,
+          w: i.width, l: i.left, r: i.right, beside: i.left >= t.right, below: i.top >= t.bottom,
+          border: parseFloat(cs.borderTopWidth), radius: parseFloat(cs.borderTopLeftRadius), shadow: cs.boxShadow !== 'none',
+          framed: !!img.closest('.fg-stage, .fg-phone, .fg-win, figure'), vw: document.documentElement.clientWidth,
+        };
+      }));
+      const narrow = w <= 760;
+      const shotOk = (x, n) => x && x.src === '/assets/img/prep/step-' + (n + 1) + '.png' && x.loaded && Math.abs(x.ratio - x.natural) < 0.01
+        && (narrow ? x.below : x.beside) && x.border === 0 && x.radius >= 8 && x.shadow && !x.framed && x.w >= (narrow ? 387 * 0.9 : 500) && x.l >= 0 && x.r <= x.vw;
+      check(`W12 ${label}幅（${w}×${h}）：3段階それぞれに実画面（${narrow ? '言葉の下' : '言葉の右'}）。枠なしで角丸と影だけ、PC 幅は 500px 以上・スマホ幅は実寸の 0.9 倍以上、横にはみ出さない（#743）`,
+        shots.length === 3 && shots.every(shotOk), JSON.stringify(shots));
+      if (SHOTS) {
+        fs.mkdirSync(SHOTS, { recursive: true });
+        /* 固定の上部帯が写り込まないよう、撮影の間だけ隠す */
+        await (await page.$('.fg-flowsec')).screenshot({ path: path.join(SHOTS, `prep-steps-${w}x${h}.png`), style: '.fg-top { visibility: hidden; }' });
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(800);
       /* #734 W8：FishGate は小さめの製品名の行、コピーは大きく横一列1行（どの幅でも）。副文は最初の一画面に入らない。最初の一画面は製品名・コピー・ボタン・ボタン下の1行だけ */
       const hv = await page.evaluate(() => {
         const c = document.querySelector('.fg-copy'); const r = document.createRange(); r.selectNodeContents(c);

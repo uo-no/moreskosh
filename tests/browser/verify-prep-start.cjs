@@ -92,7 +92,7 @@ async function answer(page, { langs, imp, look }) {
     const lp = await get('/prep');
     const ctas = [...lp.body.matchAll(/<a class="fg-btn" href="([^"]+)">([^<]+)<\/a>/g)];
     check('S1 LP の CTA 2か所は「あなただけのワークスペースをつくろう」→ /prep/start', ctas.length === 2 && ctas.every((m) => m[1] === '/prep/start' && m[2] === 'あなただけのワークスペースをつくろう'), JSON.stringify(ctas.map((m) => m.slice(1))));
-    check('S1 LP の CTA の下に「カードは要りません。3つの質問ですぐ試せます。」の1行（#733 で注意書きを1行にした）', (lp.body.match(/カードは要りません。<\/span><span class="fg-ph">3つの質問ですぐ試せます。/g) || []).length === 2);
+    check('S1 LP の CTA の下に「カード登録なし。3つの質問ですぐ試せます。」の1行（#733 で注意書きを1行にした）', (lp.body.match(/カード登録なし。<\/span><span class="fg-ph">3つの質問ですぐ試せます。/g) || []).length === 2);
     check('S1 LP に /prep/dashboard への CTA が残っていない', !/class="fg-btn" href="\/prep\/dashboard"/.test(lp.body));
 
     /* ── S2〜S4 未ログイン ── */
@@ -131,8 +131,8 @@ async function answer(page, { langs, imp, look }) {
     await page.waitForSelector('#st-out:not([hidden])');
     /* #723：チップは置いたものだけ（開く面・列の並び・右の面のタブ）。see＋あとで＝読むで開き、比較の列は 口語訳 → 原語 */
     check('S4 完成画面のチップ＝読む／口語訳／原語／語義（#723）', JSON.stringify(await chipsOf(page)) === JSON.stringify(['読む', '口語訳', '原語', '語義']), JSON.stringify(await chipsOf(page)));
-    /* #723：主ボタンは「登録して開く」、その下に「カードは要りません。学生の方は、登録のあと申告だけで無料です」（学生の行は主ボタンの下の1行にまとめた） */
-    check('S4 完成画面の文言（見出し・変えられる旨・主ボタン「登録して開く」と下の1行）', (await page.textContent('#st-done-h')) === 'あなたのワークスペースができました' && /材料や、最初に開く画面は、ワークスペースの中でいつでも変えられます。/.test(await page.textContent('#st-done')) && (await page.textContent('#st-save')) === '登録して開く' && (await page.textContent('#st-save-sub')) === 'カードは要りません。学生の方は、登録のあと申告だけで無料です' && !/先に登録が要ります/.test(await page.textContent('#st-out')) && !/文語訳・語順表示・分布の各チップ/.test(await page.textContent('#st-done')));
+    /* #723：主ボタンは「登録して開く」、その下に「カード登録なし。学生の方は、登録のあと申告だけで無料です」（学生の行は主ボタンの下の1行にまとめた） */
+    check('S4 完成画面の文言（見出し・変えられる旨・主ボタン「登録して開く」と下の1行）', (await page.textContent('#st-done-h')) === 'あなたのワークスペースができました' && /材料や、最初に開く画面は、ワークスペースの中でいつでも変えられます。/.test(await page.textContent('#st-done')) && (await page.textContent('#st-save')) === '登録して開く' && (await page.textContent('#st-save-sub')) === 'カード登録なし。学生の方は、登録のあと申告だけで無料です' && !/先に登録が要ります/.test(await page.textContent('#st-out')) && !/文語訳・語順表示・分布の各チップ/.test(await page.textContent('#st-done')));
     check('S4 Q2「あとで」には取り込みの案内を添えない', await page.$eval('#st-import-note', (e) => e.hidden));
     await shot(page, 'sp-done');
     const c1 = await cfgOf(page);
@@ -213,7 +213,7 @@ async function answer(page, { langs, imp, look }) {
       await p.waitForSelector('#st-trial:not([hidden])');
       check('S7 ログイン済み・未開始：「2週間無料ではじめる」と添え書き。登録の主ボタンは出ない', (await p.textContent('#st-trial')) === '2週間無料ではじめる' && (await p.isVisible('#st-trial-note')) && !(await p.isVisible('#st-save')) && !(await p.isVisible('#st-login')));
       check('S4 Q2「取り込む」：取り込みがワークスペースの中でできる旨を添える', (await p.isVisible('#st-import-note')) && /取り込みは、ワークスペースの中でできます/.test(await p.textContent('#st-import-note')));
-      check('S7 ログイン済み案内（#703）：「カードは要りません。」だけで価格の行はなく、学生申告の案内は「登録のあと」の文', (await p.textContent('#st-trial-note')) === 'カードは要りません。' && !/¥1,000/.test(await p.textContent('#st-in')) && (await p.textContent('#st-in a[href="/account/student"]')) === '学生の方は、登録のあと申告だけで無料です');
+      check('S7 ログイン済み案内（#703）：「カード登録なし。」だけで価格の行はなく、学生申告の案内は「登録のあと」の文', (await p.textContent('#st-trial-note')) === 'カード登録なし。' && !/¥1,000/.test(await p.textContent('#st-in')) && (await p.textContent('#st-in a[href="/account/student"]')) === '学生の方は、登録のあと申告だけで無料です');
       check('S7 押す前は回答キーが残る', !!(await ansOf(p)));
       await shot(p, 'pc-done-signedin');
       await p.click('#st-trial');
