@@ -51,6 +51,7 @@ for (const [b, v, want, re] of [['PSA', '23:1', '22:1', /ποιμαινει/], [
   const t = to(b, v); ok(t.length === 1 && t[0] === `${b} ${want}` , `代表例 ${b} ${v} → ${t}（期待 ${want}）`); if (t[0]) ok(new RegExp(re.source, "i").test(text(t[0])) , `代表例の本文 ${b} ${v}：${text(t[0]).slice(0, 60)}`);
 }
 for (const k of supplied) { const [b, v] = k.split(' '); const ja = b === 'PSA' ? v.replace('118:', '119:') : v; ok(to(b, ja).join() === k, '補完した節の対応 ' + k); }
+ok(/^και ακουσαντες /i.test(text('JOS 9:17')), 'ヨシュア9:17の重複');
 /* 民数17:1 は GLAUx の17:16。16:36（GLAUx の17:1）の重複ではない */
 ok(/^και ελαλησε /i.test(text('NUM 17:1')) && /^και ειπεν /i.test(text('NUM 16:36')), '民数17:1の本文');
 ok(to('1SA', '17:12').length === 0 && to('ISA', '53:5')[0] === 'ISA 53:5', '代表例（対応なし・同番号）');

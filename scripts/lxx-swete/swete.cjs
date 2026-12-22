@@ -40,7 +40,7 @@ const SURE = new Set(['τῆ', 'τῶ', 'τή', 'τώ']);
 /* 戻り値 { verses:[{ch,v,fill,words:[{form,pre,after,g,level}]}], glaux:[words], notes } 。g は GLAUx の語、fill は補完した節の GLAUx の番号 */
 function loadSwete(b, dirs, lexicon, log = () => {}) {
   const at = (e) => `${b.code} ${e.ch}:${e.v || '0'}`;
-  const vs = C.fixVerses(b.code, L.readTei(L.teiPath(dirs.tei, b.tei)), FIX, (kind, e, x, y) => log(kind, at(e), x, y));
+  const vs = C.fixVerses(b.code, L.readTei(L.teiPath(dirs.tei, b.tei)), FIX, (kind, e, x, y, why) => log(kind, at(e), x, y, why));
   const seen = new Set();
   const verses = vs.map((e, i) => {
     if (seen.has(at(e))) throw new Error('同じ節番号が2つある ' + at(e)); seen.add(at(e));

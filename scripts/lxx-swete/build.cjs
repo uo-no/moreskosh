@@ -68,9 +68,9 @@ for (const b of L.BOOKS) {
     continue;
   }
   const [d, logs] = loaded.get(b.code);
-  for (const [kind, at, before, after] of logs) {
+  for (const [kind, at, before, after, why] of logs) {
     const [, c] = at.split(' '); const [code] = outBook(b.code, c.split(':')[0]);
-    fixes.push([code, at, kind, KIND[kind][0], before, after]); const f = st(code).fixes; f[kind] = (f[kind] || 0) + 1;
+    fixes.push([code, at, kind, KIND[kind][0], before, after, why || '']); const f = st(code).fixes; f[kind] = (f[kind] || 0) + 1;
   }
   for (const g of d.gaps) { const [code] = outBook(b.code, g.at.split(' ')[1].split(':')[0]); gaps.push([code, g.at, g.ref, g.n, g.text]); st(code).gaps++; st(code).gapWords += g.n; }
   for (const w of d.glaux) st(outBook(b.code, w.ch)[0]).glaux++;
@@ -149,7 +149,7 @@ files.set(path.join(OUT, 'lemma-map.json'), rows({ license: LICENSE, note: 'GLAU
 
 /* 報告 */
 const tsv = (head, rs) => [head, ...rs].map((r) => r.map((x) => String(x).replace(/[\t\n]/g, ' ')).join('\t')).join('\n') + '\n';
-files.set(path.join(REP, 'fixes.tsv'), tsv(['書', '箇所（Swete）', '種別', '区分', '直す前', '直した後'], fixes));
+files.set(path.join(REP, 'fixes.tsv'), tsv(['書', '箇所（Swete）', '種別', '区分', '直す前', '直した後', '備考'], fixes));
 files.set(path.join(REP, 'fills.tsv'), tsv(['書', '補った節', 'GLAUx のファイルと節', '語数', '本文（GLAUx）'], fills));
 files.set(path.join(REP, 'gaps.tsv'), tsv(['書', '直前の語の箇所（Swete）', 'GLAUx の節', '語数', 'GLAUx の語（先頭12語）'], gaps));
 files.set(path.join(REP, 'lemma-collisions.tsv'), tsv(['照合キー', 'lemma（回数）'], clash.map(([k, v]) => [k, v.map(([l, n]) => `${l} ${n}`).join('、')])));
