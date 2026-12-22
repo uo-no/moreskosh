@@ -52,6 +52,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
       const p = new URL(req.url()).pathname;
       const json = (d) => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(d) });
       if (p === '/rest/v1/collected_items') return json(collected || []);
+      if (p === '/rest/v1/rpc/export_my_fishgate_records') return json({ collected: collected || [], viewed: [], prep_places: null });   /* #745：書き出し専用の関数 */
       if (p === '/rest/v1/viewed_items' || p === '/rest/v1/user_settings' || p === '/rest/v1/pdf_history' || p === '/rest/v1/highlights') return json([]);   /* highlights：#692 */
       if (p === '/rest/v1/student_declarations') return /vnd\.pgrst\.object/.test(req.headers().accept || '') ? route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: 'null' }) : json([]);
       return route.fallback();

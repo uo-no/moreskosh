@@ -96,3 +96,4 @@ drop policy if exists prep_places_fishgate on public.prep_places;
 - DB：`fishgate_access_rls_test.sql`（資格の種別ごとの読み書き・期限の境目・4種とも期限切れ・他人の行・無料の表・書き出し・退会・匿名）。方針を外した SQL では落ちることも確かめた。
 - ブラウザ：`tests/browser/verify-billing.cjs` の E2（表が空で返っても書き出しに中身がある／読み込みの失敗で空のファイルを渡さない）。
 - 未確認：本番の Supabase への適用と、実アカウントでの動作。
+- SQL の実行前は、書き出しのたびにコンソールへ 404 が1件残る（関数がまだ無いため。書き出しは従来の経路で動く）。`verify-prep-workspace-top.cjs` はコンソールのエラーなしを確かめるので、模擬に関数を加えた（期待値は変えていない）。
