@@ -202,21 +202,21 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); margin: var(--space-7) 0 0; padding: 0; list-style: none; }
 .fg-needs li { padding: var(--space-lg) 0 0; border-top: 2px solid var(--border-strong); font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-main); line-height: 1.8; }
 .fg-flow { margin: var(--space-7) 0 0; padding: 0; list-style: none; counter-reset: fgstep; }
-.fg-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: var(--space-xl) var(--space-7); align-items: start; padding: var(--space-xl) 0; border-top: 1px solid var(--border-strong); } /* #743：左に言葉、右に実画面 */
+.fg-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--space-xl) clamp(var(--space-7), 6vw, calc(var(--space-8) * 1.25)); align-items: center; padding: calc(var(--space-8) * 1.25) 0; border-top: 1px solid var(--border-strong); } /* #743：左に言葉、右に実画面（大きく、余白は広く） */
 .fg-step:last-child { border-bottom: 1px solid var(--border-strong); }
-.fg-step h3 { margin: 0; font-size: clamp(var(--text-title), 2.2vw, var(--text-headline)); font-weight: var(--weight-bold); line-height: 1.35; letter-spacing: -0.01em; }
+.fg-step h3 { margin: 0; font-size: clamp(var(--text-headline), 2.6vw, var(--text-display)); font-weight: var(--weight-bold); line-height: 1.35; letter-spacing: -0.01em; }
 .fg-step h3::before { counter-increment: fgstep; content: counter(fgstep); display: block; margin-bottom: var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--fg-strong); letter-spacing: 0.08em; }
-.fg-step p { margin: 0; font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-sub); line-height: 1.85; }
+.fg-step p { margin: 0; font-size: var(--text-title); color: var(--text-sub); line-height: 1.85; }
 .fg-step .fg-uses { margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-hint); line-height: 1.6; }
 /* スポルジョンの引用（#731）：流れの中、該当する段の下に置く。左の線と出典で引用として示す */
-.fg-sp { margin: var(--space-lg) 0 0; }
-.fg-words h3 { margin-bottom: var(--space-md); }
+.fg-sp { margin: var(--space-xl) 0 0; }
+.fg-words h3 { margin-bottom: var(--space-lg); }
 /* 実画面（scripts/capture-prep-screens.cjs で撮った画像そのまま）：端末の枠は付けず、角丸と影だけ。冒頭の端末見本とは別の見せ方にする（#743） */
-.fg-shot { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; border-radius: var(--radius-l); box-shadow: 0 18px 40px -18px rgba(0,0,0,0.35), 0 2px 10px rgba(0,0,0,0.10); }
-.fg-sp .fg-intro { margin: 0 0 var(--space-sm); font-size: var(--text-body); color: var(--text-sub); }
+.fg-shot { display: block; width: 100%; max-width: 540px; height: auto; margin: 0 auto; border-radius: calc(var(--radius-l) * 1.5); box-shadow: 0 32px 72px -28px rgba(0,0,0,0.24), 0 6px 24px -6px rgba(0,0,0,0.09); }
+.fg-sp .fg-intro { margin: 0 0 var(--space-md); font-size: var(--text-body-lg); color: var(--text-sub); }
 .fg-sp blockquote { margin: 0; padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); border-left: 2px solid var(--border-strong); }
-.fg-sp blockquote p { margin: 0; font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-main); line-height: 1.85; }
-.fg-sp figcaption { margin-top: var(--space-xs); padding-left: var(--space-lg); font-size: var(--text-caption); color: var(--text-hint); }
+.fg-sp blockquote p { margin: 0; font-size: clamp(var(--text-body-lg), 1.4vw, 1.125rem); color: var(--text-main); line-height: 1.85; }
+.fg-sp figcaption { margin-top: var(--space-sm); padding-left: var(--space-lg); font-size: var(--text-body); color: var(--text-hint); }
 
 /* ── 3. 今の学び方に、どう足すか（#655 追補。比較表から組み替え） ── */
 .fg-add { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); margin-top: var(--space-7); }
@@ -329,10 +329,15 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-needs { grid-template-columns: 1fr; gap: var(--space-md); margin-top: var(--space-xl); }
   .fg-needs li { padding-top: var(--space-md); line-height: 1.75; }
   .fg-flow { margin-top: var(--space-xl); }
-  .fg-step { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); padding: var(--space-lg) 0; }
-  .fg-step p { line-height: 1.75; }
+  .fg-step { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding: var(--space-7) 0; }
+  .fg-step h3 { font-size: var(--text-headline); }
+  .fg-step .fg-words h3 { margin-bottom: var(--space-md); }
+  .fg-step p { font-size: var(--text-body-lg); line-height: 1.75; }
   .fg-sp { margin-top: var(--space-md); }
   .fg-sp blockquote, .fg-sp figcaption { padding-left: var(--space-md); }
+  .fg-sp figcaption { font-size: var(--text-caption); }
+  /* 画面は左右の余白へ少し広げ、中の文字を大きく保つ */
+  .fg-step > .fg-shot { width: calc(100% + var(--space-md)); max-width: 540px; justify-self: center; }
   .fg-nohaves { grid-template-columns: 1fr; gap: var(--space-md); }
   .fg-sec h2 { font-size: clamp(var(--text-headline), 8.4vw, calc(var(--text-display) * 1.6)); }
   .fg-sec h2#fg4 { font-size: clamp(var(--text-headline), 6.6vw, calc(var(--text-display) * 1.4)); }
@@ -488,7 +493,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <p class="fg-copy fg-grad fg-r"><span class="fg-ph">語るに備える、</span><span class="fg-ph">その側に。</span></p>
             <div class="fg-act fg-r">
                 <a class="fg-btn" href="/prep/start">あなただけのワークスペースをつくろう</a>
-                <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">3つの質問ですぐ試せます。</span></p>
+                <p class="fg-trial"><span class="fg-ph">カード登録なし。</span><span class="fg-ph">3つの質問ですぐ試せます。</span></p>
             </div>
 
             <!-- ワークスペースの画面は「実物に近い再現」で見せる（スクリーンショットではない）。理由：画面の文字（本文・訳・語義）が
@@ -596,7 +601,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                             <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第六講（本サイト訳）</span></figcaption>
                         </figure>
                     </div>
-                    <img class="fg-shot" src="/assets/img/prep/step-1.png" width="774" height="1371" loading="lazy" decoding="async" alt="FishGate の画面。ヨハネの福音書 1章1〜3節のギリシャ語本文と口語訳・WEB を、節ごとに並べて比較している。">
+                    <img class="fg-shot" src="/assets/img/prep/step-1.png" width="1161" height="2055" loading="lazy" decoding="async" alt="FishGate の画面。ヨハネの福音書 1章1〜3節のギリシャ語本文と口語訳・WEB を、節ごとに並べて比較している。">
                 </li>
                 <li class="fg-step fg-r">
                     <div class="fg-words">
@@ -609,7 +614,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                             <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第五講（本サイト訳）</span></figcaption>
                         </figure>
                     </div>
-                    <img class="fg-shot" src="/assets/img/prep/step-2.png" width="774" height="1016" loading="lazy" decoding="async" alt="FishGate の語義の画面。ヨハネ 1:1 の λόγος の見出し語・形態、この箇所の語義 7「言（ロゴス・神の言）」とその説明、構文の候補を表示している。">
+                    <img class="fg-shot" src="/assets/img/prep/step-2.png" width="1161" height="1521" loading="lazy" decoding="async" alt="FishGate の語義の画面。ヨハネ 1:1 の λόγος の見出し語・形態、この箇所の語義 7「言（ロゴス・神の言）」とその説明、構文の候補を表示している。">
                 </li>
                 <li class="fg-step fg-r">
                     <div class="fg-words">
@@ -623,7 +628,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                             <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第二十七講（本サイト訳）</span></figcaption>
                         </figure>
                     </div>
-                    <img class="fg-shot" src="/assets/img/prep/step-3.png" width="774" height="778" loading="lazy" decoding="async" alt="FishGate の記録の画面。ヨハネ 1:1 の語カード2件と記録した箇所1件が並び、書式つき・Markdown でコピーするボタンがある。">
+                    <img class="fg-shot" src="/assets/img/prep/step-3.png" width="1161" height="1167" loading="lazy" decoding="async" alt="FishGate の記録の画面。ヨハネ 1:1 の語カード2件と記録した箇所1件が並び、書式つき・Markdown でコピーするボタンがある。">
                 </li>
             </ol>
         </div>
@@ -688,7 +693,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 
     <!-- よくある質問（#655）。#667 で先頭に足した試用の開始の問いは、#694 で外した（公開ページは無料案内に揃える）。
          答えは実装の事実の範囲：学生の申告（/account/student）、利用をやめた後の書き出し（/account の文言）、
-         取り込んだ訳文の保存先（app/compare/compare-page.js：この端末の localStorage のみ・送信しない）、スマホの下部ナビ（app/prep/prep-nav.js）。 -->
+         取り込んだ訳文の保存先（app/compare/compare-page.js：この端末の localStorage のみ・送信しない）、スマホの下部ナビ（app/prep/prep-nav.js）、
+         端末をまたぐ続き（#743：最後の箇所は app/prep/place-sync.js の prep_places、記録は collected_items。どちらもアカウント）。 -->
     <section class="fg-sec fg-center" id="faq" aria-labelledby="fg5">
         <div class="fg-in">
             <div class="fg-glow fg-r"><h2 id="fg5" class="fg-grad">よくある質問</h2></div>
@@ -705,6 +711,10 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                     <summary><span class="fg-q"><span class="fg-ph">取り込んだ本文は、</span><span class="fg-ph">どこに保存されますか？</span></span></summary>
                     <p><span class="fg-ph">あなたの端末の中だけに保存します。</span><span class="fg-ph">私たちのサーバーには送られません。</span><span class="fg-ph">ブラウザのデータを消すと、</span><span class="fg-ph">取り込んだ本文も消えます。</span></p>
                 </details>
+                <details>
+                    <summary><span class="fg-q"><span class="fg-ph">パソコンでもスマホでも</span><span class="fg-ph">使えますか？</span></span></summary>
+                    <p><span class="fg-ph">ブラウザで開けば、</span><span class="fg-ph">どちらでも使えます。</span><span class="fg-ph">続きは、</span><span class="fg-ph">アカウントでそろいます。</span></p>
+                </details>
             </div>
         </div>
     </section>
@@ -714,7 +724,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <div class="fg-ctabox fg-r">
                 <div class="fg-glow"><h2 id="fg6" class="fg-grad"><span class="fg-ph">語るに備える、</span><span class="fg-ph">その側に。</span></h2></div>
                 <a class="fg-btn" href="/prep/start">あなただけのワークスペースをつくろう</a>
-                <p class="fg-trial"><span class="fg-ph">カードは要りません。</span><span class="fg-ph">3つの質問ですぐ試せます。</span></p>
+                <p class="fg-trial"><span class="fg-ph">カード登録なし。</span><span class="fg-ph">3つの質問ですぐ試せます。</span></p>
             </div>
         </div>
     </section>

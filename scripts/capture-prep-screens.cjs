@@ -19,6 +19,7 @@ const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require(path.join(ROOT, 'tests/
 
 const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
 const OUT = path.join(ROOT, 'public/assets/img/prep');
+const SCALE = 3;                          /* /prep では最大 540px 幅（面の実寸の約 1.4 倍）で置くので、2倍の画面でもにじまない */
 const VIEW = { width: 780, height: 900 };   /* 2面が出る最も狭い幅の近く。片面がスマホの画面幅に近くなる */
 const LOGOS = 'n43001001005';               /* ヨハネ1:1 の λόγος */
 const THEOS = 'n43001001012';               /* ヨハネ1:1 の θεόν */
@@ -53,7 +54,7 @@ function mockSupabase(ctx, rows) {
   const srv = await serve();
   const browser = await chromium.launch();
   const rows = [];
-  const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 2, serviceWorkers: 'block' });
+  const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: SCALE, serviceWorkers: 'block' });
   await mockSupabase(ctx, rows);
   await ctx.addInitScript(({ key, s }) => {
     localStorage.setItem(key, s);
@@ -81,7 +82,7 @@ function mockSupabase(ctx, rows) {
       return { x: p.x, y: p.y, width: p.width, height: Math.min(bottom, window.innerHeight) - p.y };
     }, [unit, lastSelector, pad]);
     await page.screenshot({ path: path.join(OUT, name), clip });
-    console.log(name, Math.round(clip.width * 2), Math.round(clip.height * 2));
+    console.log(name, Math.round(clip.width * SCALE), Math.round(clip.height * SCALE));
   };
 
   fs.mkdirSync(OUT, { recursive: true });

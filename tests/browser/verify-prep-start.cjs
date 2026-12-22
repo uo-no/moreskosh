@@ -92,7 +92,7 @@ async function answer(page, { langs, imp, look }) {
     const lp = await get('/prep');
     const ctas = [...lp.body.matchAll(/<a class="fg-btn" href="([^"]+)">([^<]+)<\/a>/g)];
     check('S1 LP の CTA 2か所は「あなただけのワークスペースをつくろう」→ /prep/start', ctas.length === 2 && ctas.every((m) => m[1] === '/prep/start' && m[2] === 'あなただけのワークスペースをつくろう'), JSON.stringify(ctas.map((m) => m.slice(1))));
-    check('S1 LP の CTA の下に「カードは要りません。3つの質問ですぐ試せます。」の1行（#733 で注意書きを1行にした）', (lp.body.match(/カードは要りません。<\/span><span class="fg-ph">3つの質問ですぐ試せます。/g) || []).length === 2);
+    check('S1 LP の CTA の下に「カード登録なし。3つの質問ですぐ試せます。」の1行（#733 で注意書きを1行にした）', (lp.body.match(/カード登録なし。<\/span><span class="fg-ph">3つの質問ですぐ試せます。/g) || []).length === 2);
     check('S1 LP に /prep/dashboard への CTA が残っていない', !/class="fg-btn" href="\/prep\/dashboard"/.test(lp.body));
 
     /* ── S2〜S4 未ログイン ── */
