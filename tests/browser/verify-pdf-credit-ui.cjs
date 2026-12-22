@@ -109,6 +109,9 @@ async function printOnce(page) {
       check('A0 /pdf/pricing：配信（末尾スラッシュも）・title・canonical・「← Make PDF に戻る」', (await (await page.goto(base + '/pdf/pricing/')).status()) === 200 && /ページ分の購入.*Make PDF/.test(pt) && (await page.$eval('link[rel=canonical]', (l) => l.href)) === 'https://moreskosh.com/pdf/pricing' && (await page.getAttribute('#pdf-back', 'href')) === '/pdf', pt);
       const lis = await page.$$eval('#pdf-packs li', (ls) => ls.map((l) => ({ id: l.dataset.pack, t: l.textContent.replace(/\s+/g, ' ').trim() })));
       check('A パック一覧：25ページ分 ¥1,000／90ページ分（75＋ボーナス15）¥3,000／使い放題 ¥15,000、すべて税込', lis.length === 3 && /25ページ分.*¥1,000.*税込/.test(lis[0].t) && /90ページ分.*75ページ分＋ボーナス15ページ分.*¥3,000.*税込/.test(lis[1].t) && /使い放題.*¥15,000.*税込/.test(lis[2].t), JSON.stringify(lis.map((l) => l.id)));
+      /* 一覧の体裁（/pdf から分けたとき〈#659〉に CSS が落ちていた） */
+      const sty = await page.evaluate(() => { const s = (q) => getComputedStyle(document.querySelector(q)); return [s('#pdf-packs').listStyleType, s('#pdf-packs li').borderTopStyle, s('#pdf-packs .lab small').display]; });
+      check('A パック一覧：箇条書きの点が無く、枠つきの行で、内訳は別の行', JSON.stringify(sty) === JSON.stringify(['none', 'solid', 'block']), sty.join(','));
       const acc = await page.evaluate(() => ({ p: window.Account.pdfCredits.PACKS, per: window.Account.pdfCredits.PRICE_PER_PAGE, cap: window.Account.pdfCredits.UNLIMITED_AT_YEN }));
       check('A 画面の価格・中身が実装の定数と一致（Account.pdfCredits.PACKS・¥40・累計¥18,000）', acc.p.p25.price === 1000 && acc.p.p25.pages === 25 && acc.p.p90.price === 3000 && acc.p.p90.pages + acc.p.p90.bonus === 90 && acc.p.unlimited.price === 15000 && acc.per === 40 && acc.cap === 18000 && U.PACKS.map((x) => x.yen).join() === '1000,3000,15000', JSON.stringify(acc));
       check('A 返金文言は凍結どおり（一字一句。画面・モジュール）', (await txt(page, '#pdf-refund')) === REFUND && U.REFUND_TEXT === REFUND);
