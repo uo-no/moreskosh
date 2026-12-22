@@ -180,7 +180,7 @@ async function flow(browser, base, w, h) {
     await page.waitForTimeout(200);
     ok('L4 形を変える（対格）', (await count(page)) === countWord(['JHN'], { lemma: WORD, form: 'accusative' }), await count(page));
     await page.click('#cmp-lookup [data-lk="edit"][data-c="form"]');
-    const fx = await page.$eval('.cmp-lk-fx', (e) => [e.open, e.querySelector('pre').textContent]);
+    const fx = await page.$eval('.cmp-lk-fx', (e) => [e.open, e.querySelector('textarea').value]);   /* #749：式は書き換えられる欄 */
     ok('L4 検索式は閉じていて、開ける', fx[0] === false && /case = accusative[\s\S]*IN JHN/.test(fx[1]), fx[1].replace(/\n/g, ' '));
     await page.click('#cmp-lookup [data-lk="toggle"][data-c="form"]');
     ok('L4 チップを外す', (await count(page)) === countWord(['JHN'], { lemma: WORD }), await count(page));
