@@ -38,6 +38,7 @@
  *   - #736（追加指示）：実物の端末らしく。PC＝ブラウザ窓・カメラ・ヒンジ・本体、スマホ＝ステータス表示・Dynamic Island・側面のボタン（W5b）。O は信号色のボタンのみ例外、W5 は左前方・ミントのパネルに書き換え。
  *   - #743：3段階のそれぞれに実画面の画像（public/assets/img/prep/。端末の枠なし・角丸と影だけ）。PC 幅は言葉の右、スマホ幅は言葉の下。
  *     PC 幅は 500px 以上、スマホ幅は面の実寸（387px）の 0.9 倍以上で表示する（W12）。見出し・キャプションは戻さない（W2・W6）。引用・1行説明・副文の凍結文は W2・W3。
+ *   - #755：3枚は同寸・同比率（9:19.5）のスマホ画面（W12）、副文は PC 幅で3行・文言不変（W16）、「現在のご案内」と比較表の間を詰める（W17）。W12 の #743 の寸法は置き換えた。
  *   - #753：スクロール中はレイアウトを測らず transform・opacity だけを書き換える。影は box-shadow（filter を使わない。W5d・W14）。
  *     アドレスバーの伸縮で見本が飛ばない（W15）。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
@@ -268,15 +269,31 @@ const raw = (base, p) => new Promise((resolve, reject) => {
           src: img.getAttribute('src'), loaded: img.complete && img.naturalWidth > 0,
           ratio: img.getAttribute('width') / img.getAttribute('height'), natural: img.naturalWidth / img.naturalHeight,
           w: i.width, l: i.left, r: i.right, beside: i.left >= t.right, below: i.top >= t.bottom,
-          border: parseFloat(cs.borderTopWidth), radius: parseFloat(cs.borderTopLeftRadius), shadow: cs.boxShadow !== 'none',
+          h: i.height, border: parseFloat(cs.borderTopWidth), radius: parseFloat(cs.borderTopLeftRadius), shadow: cs.boxShadow !== 'none',
           framed: !!img.closest('.fg-stage, .fg-phone, .fg-win, figure'), vw: document.documentElement.clientWidth,
         };
       }));
       const narrow = w <= 760;
       const shotOk = (x, n) => x && x.src === '/assets/img/prep/step-' + (n + 1) + '.png' && x.loaded && Math.abs(x.ratio - x.natural) < 0.01
-        && (narrow ? x.below : x.beside) && x.border === 0 && x.radius >= 8 && x.shadow && !x.framed && x.w >= (narrow ? 387 * 0.9 : 500) && x.l >= 0 && x.r <= x.vw;
-      check(`W12 ${label}幅（${w}×${h}）：3段階それぞれに実画面（${narrow ? '言葉の下' : '言葉の右'}）。枠なしで角丸と影だけ、PC 幅は 500px 以上・スマホ幅は実寸の 0.9 倍以上、横にはみ出さない（#743）`,
-        shots.length === 3 && shots.every(shotOk), JSON.stringify(shots));
+        && (narrow ? x.below : x.beside) && x.border === 1 && x.radius === 36 && x.shadow && !x.framed && Math.abs(x.w - (narrow ? Math.min(340, x.vw * 0.86) : 360)) <= 1 && Math.abs(x.h / x.w - 19.5 / 9) < 0.01 && x.l >= 0 && x.r <= x.vw;
+      check(`W12 ${label}幅（${w}×${h}）：3段階それぞれに実画面（${narrow ? '言葉の下' : '言葉の右'}）。3枚が同寸・同比率（9:19.5、PC 幅 360px・スマホ幅 min(340px, 86vw)）で角丸36px・細い境界線・影、横にはみ出さない（#743・#755）`,
+        shots.length === 3 && shots.every(shotOk) && new Set(shots.map((x) => Math.round(x.w) + 'x' + Math.round(x.h))).size === 1, JSON.stringify(shots));
+      /* #755 W16：副文は文言そのままで、PC 幅は指定の3行、スマホ幅は改行の指定を外す。W17：「現在のご案内」最後の文と比較表の間は詰まっている */
+      const v = await page.evaluate(() => {
+        const core = document.querySelector('.fg-core');
+        const lines = []; let top = null; const r = document.createRange();
+        const walk = document.createTreeWalker(core, NodeFilter.SHOW_TEXT);
+        for (let n; (n = walk.nextNode());) for (let i = 0; i < n.length; i++) {
+          r.setStart(n, i); r.setEnd(n, i + 1); const y = r.getClientRects()[0].top;
+          if (top === null || y - top > 8) { lines.push(''); top = y; }
+          lines[lines.length - 1] += n.data[i];
+        }
+        const ps = document.querySelectorAll('section.fg-guide p');
+        return { text: core.textContent, lines, gap: Math.round(document.querySelector('.fg-cmp').getBoundingClientRect().top - ps[ps.length - 1].getBoundingClientRect().bottom), br: [...core.querySelectorAll('br')].map((e) => getComputedStyle(e).display) };
+      });
+      check(`W16 ${label}幅（${w}×${h}）：副文は文言不変。${narrow ? '改行の指定を外して自然に折り返す' : '指定の3行'}（#755）`,
+        v.text === CORE && (narrow ? v.br.every((d) => d === 'none') : JSON.stringify(v.lines) === JSON.stringify(['普段使っている翻訳のそばで原文と語の意味を確かめ、', '気づきを記録して、原稿へ運ぶ。', 'みことばを語る者のためのワークスペースです。'])), JSON.stringify(v.lines));
+      check(`W17 ${label}幅（${w}×${h}）：「現在のご案内」と比較表の間は、節の余白1つ分（${narrow ? 72 : 120}px 以下）（#755）`, v.gap > 40 && v.gap <= (narrow ? 72 : 120), `gap=${v.gap}`);
       if (SHOTS) {
         fs.mkdirSync(SHOTS, { recursive: true });
         /* 固定の上部帯が写り込まないよう、撮影の間だけ隠す */

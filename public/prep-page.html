@@ -21,7 +21,8 @@
      スポルジョンの引用2つ（第五講・第二十七講、新規訳）を流れの中に置いた。見やすさの原則（1画面1主張・余白・要素を絞る）に従い、
      見本の板4枚と画面の周りの札2つは外した。以降の節（置き換えるための道具ではありません〜しないこと）の文面は変えない。
      #733：文字を減らした（CTA の下は1行、「こんな備えに」を外し、流れは1行説明、2枚のカードを短く、「どんな道具か」は1段落、現在のご案内は2行、FAQ は3問）。
-     見本画面は画面幅で出し分けず、PC の画面を大きく置いてスマホの画面を右下に重ねる（スマホ幅は PC を上、スマホを下に少し重ねる）。 -->
+     見本画面は画面幅で出し分けず、PC の画面を大きく置いてスマホの画面を右下に重ねる（スマホ幅は PC を上、スマホを下に少し重ねる）。
+     #755：3段階の実画面を同じ 9:19.5 のスマホ画面の枠にそろえ、副文は PC 幅で3行に固定し、「現在のご案内」と比較表の間を詰めた。 -->
 <title>FishGate ― 語るに備える、その側に。</title>
 <meta name="description" content="FishGate（魚の門）は、普段使っている翻訳のそばで原文と語の意味を確かめ、気づきを記録して、原稿へ運ぶ。みことばを語る者のためのワークスペースです。現在、紹介を受けた方へ無料でご案内しています。読むことと検索は無料のままです。">
 <link rel="canonical" href="https://moreskosh.com/prep">
@@ -82,6 +83,7 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-copy .fg-ph { display: inline; }
 .fg-lede { padding: var(--space-8) 0 0; text-align: center; }
 .fg-lede .fg-core { margin: 0 auto; }
+@media (max-width: 760px) { .fg-core .fg-br { display: none; } }   /* #755：PC は3行に固定、スマホは自然な折り返し */
 .fg-core { max-width: 34em; margin: var(--space-lg) auto 0; font-size: clamp(var(--text-body-lg), 1.6vw, var(--text-title)); color: var(--text-sub); line-height: 1.8; text-wrap: balance; }
 
 /* ── 主役の絵：ワークスペース画面の再現を、傾けて浮かせる（#655） ──
@@ -212,7 +214,8 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-sp { margin: var(--space-xl) 0 0; }
 .fg-words h3 { margin-bottom: var(--space-lg); }
 /* 実画面（scripts/capture-prep-screens.cjs で撮った画像そのまま）：端末の枠は付けず、角丸と影だけ。冒頭の端末見本とは別の見せ方にする（#743） */
-.fg-shot { display: block; width: 100%; max-width: 540px; height: auto; margin: 0 auto; border-radius: calc(var(--radius-l) * 1.5); box-shadow: 0 32px 72px -28px rgba(0,0,0,0.24), 0 6px 24px -6px rgba(0,0,0,0.09); }
+/* #755：3枚は同じ表示枠（幅 360px・9:19.5、高さ 780px）のスマホ画面として置く。画像は帯（ステータスバー相当）まで同じ比率で撮ってある */
+.fg-shot { display: block; box-sizing: border-box; width: 360px; max-width: 100%; height: auto; aspect-ratio: 9 / 19.5; object-fit: cover; object-position: top; margin: 0 auto; border: 1px solid var(--border-strong); border-radius: 36px; box-shadow: 0 24px 56px -28px rgba(0,0,0,0.22), 0 4px 16px -6px rgba(0,0,0,0.08); }
 .fg-sp .fg-intro { margin: 0 0 var(--space-md); font-size: var(--text-body-lg); color: var(--text-sub); }
 .fg-sp blockquote { margin: 0; padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); border-left: 2px solid var(--border-strong); }
 .fg-sp blockquote p { margin: 0; font-size: clamp(var(--text-body-lg), 1.4vw, 1.125rem); color: var(--text-main); line-height: 1.85; }
@@ -258,6 +261,7 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-guide p { margin: var(--space-md) 0 0; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
 
 /* ── 5b. 比較表（#743 追加指示2）：FishGate の列だけ淡い琥珀色。狭い幅は表の中だけ横に動かす ── */
+.fg-sec.fg-cmpsec { padding-top: 0; }   /* #755：「現在のご案内」との間は、前の節の下の余白だけにする（半分） */
 .fg-cmp { max-width: 960px; margin: 0 auto; overflow-x: auto; border: 1px solid var(--border); border-radius: calc(var(--radius-l) * 1.5); background: var(--fg-y-card); box-shadow: 0 32px 72px -28px rgba(0,0,0,0.18), 0 6px 24px -6px rgba(0,0,0,0.07); }
 .fg-cmp:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
 .fg-cmp table { width: 100%; min-width: 620px; border-collapse: collapse; table-layout: fixed; font-size: var(--text-body-lg); line-height: 1.7; text-align: left; }
@@ -357,7 +361,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-sp blockquote, .fg-sp figcaption { padding-left: var(--space-md); }
   .fg-sp figcaption { font-size: var(--text-caption); }
   /* 画面は左右の余白へ少し広げ、中の文字を大きく保つ */
-  .fg-step > .fg-shot { width: calc(100% + var(--space-md)); max-width: 540px; justify-self: center; }
+  .fg-step > .fg-shot { width: min(340px, 86vw); justify-self: center; }
   .fg-nohaves { grid-template-columns: 1fr; gap: var(--space-md); }
   .fg-sec h2 { font-size: clamp(var(--text-headline), 8.4vw, calc(var(--text-display) * 1.6)); }
   .fg-sec h2#fg4 { font-size: clamp(var(--text-headline), 6.6vw, calc(var(--text-display) * 1.4)); }
@@ -603,7 +607,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
          最初の一画面は FishGate（小さめの製品名の行）、コピー（大きく横一列1行）、CTA ボタンとボタン下の1行だけ -->
     <section class="fg-sec fg-lede" aria-label="FishGate について">
         <div class="fg-in">
-            <p class="fg-core fg-r"><span class="fg-ph">普段使っている翻訳のそばで</span><span class="fg-ph">原文と語の意味を確かめ、</span><span class="fg-ph">気づきを記録して、</span><span class="fg-ph">原稿へ運ぶ。</span><span class="fg-ph">みことばを語る者のための</span><span class="fg-ph">ワークスペースです。</span></p>
+            <p class="fg-core fg-r"><span class="fg-ph">普段使っている翻訳のそばで</span><span class="fg-ph">原文と語の意味を確かめ、</span><br class="fg-br"><span class="fg-ph">気づきを記録して、</span><span class="fg-ph">原稿へ運ぶ。</span><br class="fg-br"><span class="fg-ph">みことばを語る者のための</span><span class="fg-ph">ワークスペースです。</span></p>
         </div>
     </section>
 
@@ -613,7 +617,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
     <!-- #736 追加指示3：見出し「説教準備の流れ」は外した（代替の見出しは置かない）。副文の直後に3段階だけを並べる -->
     <section class="fg-sec fg-flowsec">
         <div class="fg-in">
-            <!-- #743：各段は左に言葉、右に実画面（端末の枠なし）。スマホ幅は言葉の後に画面。画像は scripts/capture-prep-screens.cjs で撮り直す -->
+            <!-- #743：各段は左に言葉、右に実画面（#755：3枚とも同じスマホ画面の枠）。スマホ幅は言葉の後に画面。画像は scripts/capture-prep-screens.cjs で撮り直す -->
             <ol class="fg-flow">
                 <li class="fg-step fg-r">
                     <div class="fg-words">
@@ -626,7 +630,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                             <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第六講（本サイト訳）</span></figcaption>
                         </figure>
                     </div>
-                    <img class="fg-shot" src="/assets/img/prep/step-1.png" width="1161" height="2055" loading="lazy" decoding="async" alt="FishGate の画面。ヨハネの福音書 1章1〜3節のギリシャ語本文と口語訳・WEB を、節ごとに並べて比較している。">
+                    <img class="fg-shot" src="/assets/img/prep/step-1.png" width="1161" height="2517" loading="lazy" decoding="async" alt="FishGate の画面。ヨハネの福音書 1章1〜3節のギリシャ語本文と口語訳・WEB を、節ごとに並べて比較している。">
                 </li>
                 <li class="fg-step fg-r">
                     <div class="fg-words">
@@ -639,7 +643,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                             <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第五講（本サイト訳）</span></figcaption>
                         </figure>
                     </div>
-                    <img class="fg-shot" src="/assets/img/prep/step-2.png" width="1161" height="1521" loading="lazy" decoding="async" alt="FishGate の語義の画面。ヨハネ 1:1 の λόγος の見出し語・形態、この箇所の語義 7「言（ロゴス・神の言）」とその説明、構文の候補を表示している。">
+                    <img class="fg-shot" src="/assets/img/prep/step-2.png" width="1161" height="2517" loading="lazy" decoding="async" alt="FishGate の語義の画面。ヨハネ 1:1 の λόγος の見出し語・形態、この箇所の語義 7「言（ロゴス・神の言）」とその説明、構文の候補を表示している。">
                 </li>
                 <li class="fg-step fg-r">
                     <div class="fg-words">
@@ -653,7 +657,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                             <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第二十七講（本サイト訳）</span></figcaption>
                         </figure>
                     </div>
-                    <img class="fg-shot" src="/assets/img/prep/step-3.png" width="1161" height="1167" loading="lazy" decoding="async" alt="FishGate の記録の画面。ヨハネ 1:1 の語カード2件と記録した箇所1件が並び、書式つき・Markdown でコピーするボタンがある。">
+                    <img class="fg-shot" src="/assets/img/prep/step-3.png" width="1161" height="2517" loading="lazy" decoding="async" alt="FishGate の記録の画面。ヨハネ 1:1 の語カード5件と記録した箇所2件が並び、書式つき・Markdown でコピーするボタンがある。">
                 </li>
             </ol>
         </div>
