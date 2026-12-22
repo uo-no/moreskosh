@@ -68,6 +68,9 @@
      キーは 'tr:コード'（取り込んだ訳の 'mine:訳名' と別の名前空間） */
   const OT_TRS = [{ code: 'JA1955', label: '口語訳' }, { code: 'BUN', label: '文語訳' }];
   const otTrKey = (code) => 'tr:' + code;
+  /* #757：七十人訳（LXX、Swete 版）。データの読み込み・節の並べ方・文言は compare-lxx.js。どの章でも選択肢に出し、読めなかったときは面の中に出す */
+  const LXX_KEY = 'lxx:swete';
+  const LX = window.CompareLxx;
   const OT_LANES = ['heb', 'otcmp'];   /* #693・#701：赤版のあるとき、旧約の面に出す単位（それ以外は自分の訳文 'mine'）。#705：面のタブは［○○を読む｜1節ずつ比較して読む］の2つで、「読む」の中身（ヘブライ語／自分の訳文／取り込んだ訳）は S.otRead で選ぶ */
   const GENRES = [
     { id: 'text', label: '本文', units: ['read', 'text'] },
@@ -377,6 +380,7 @@
     ot: false,            /* #595：旧約の箇所（自分の訳文のレーンだけ） */
     heb: null,            /* #693：赤版（本人のアカウントだけ）。旧約の箇所でヘブライ語本文を出すとき { data, sel }、読めなかったとき { error }。出さないときは null */
     otTr: null,           /* #730：旧約の箇所の内蔵の訳（口語訳）。{ JA1955: { verses } | null }。読めなかった訳は null（失敗の文を出す）。新約の箇所では null */
+    lxx: null,            /* #757：旧約の箇所の七十人訳（CompareLxx.load の戻り値。出す章だけ）。読めた章だけを持つ */
     otLane: 'read',       /* #705：旧約の面のタブ（'read'＝○○を読む｜'otcmp'＝1節ずつ比較して読む（#701））。heb が null のときは常に自分の訳文 */
     otColl: false,        /* #720：旧約の箇所で「記録」の面を出しているか（PC は本文の右に並べる・スマホは1面に切り替える。保存しない） */
     look: false,          /* #738：読むの中の切り替え。true＝「調べる」側（本文の面はそのまま下に残す。保存しない） */
@@ -491,7 +495,7 @@
     if (S.ot) {
       /* #730：口語訳を材料に足したので、ヘブライ語の有無（赤版）に関わらずタブ［○○を読む｜1節ずつ］を出す。読む面の中身は otReadNow() で決まる */
       const rn = otReadNow();
-      const face = S.otLane === 'otcmp' ? 'otcmp' : rn === 'heb' ? 'heb' : rn.startsWith('tr:') ? 'otread' : 'mine';
+      const face = S.otLane === 'otcmp' ? 'otcmp' : rn === 'heb' ? 'heb' : rn.startsWith('tr:') || rn === LXX_KEY ? 'otread' : 'mine';
       /* #720：旧約でも「記録」を使える。スマホは記録の1面に切り替え（下ナビ）、PC は本文の右に記録の面を並べる（箇所バーの「記録」） */
       if (S.otColl) return isMobile() ? ['collected'] : [face, 'collected'];
       return [face];
@@ -1189,7 +1193,7 @@
   function matNowName(unit) {
     if (unit === 'read') return readName(readNow());
     if (unit === 'text') return (orderedMats().length ? orderedMats() : cfg.mats).map(readName).join('・');
-    if (unit === 'otcmp') { const n = otLanesNow(); return [n.heb ? 'ヘブライ語' : '', ...n.trs.map(otTrName), ...n.labels].filter(Boolean).join('・'); }
+    if (unit === 'otcmp') { const n = otLanesNow(); return [n.heb ? 'ヘブライ語' : '', ...n.trs.map(otTrName), n.lxx ? LX.LABEL : '', ...n.labels].filter(Boolean).join('・'); }
     return otReadName(otReadNow());   /* 旧約の「読む」（heb・mine） */
   }
   function matBtnInner(unit) {
@@ -1197,7 +1201,7 @@
        それ以外（読む・ページにならないとき）は従来どおり選んでいる材料の名前。どちらを見せるかは CSS（.cmp-paged の有無） */
     let cnt = null;
     if (unit === 'text') cnt = orderedMats().length || cfg.mats.length;
-    else if (unit === 'otcmp') { const n = otLanesNow(); cnt = (n.heb ? 1 : 0) + n.trs.length + n.labels.length; }
+    else if (unit === 'otcmp') { const n = otLanesNow(); cnt = otLanesCount(n); }
     /* 幅が足りない（箇所・位置と前後・本文／1節ずつと並ぶ）ため、ページ送りのときは文字でなくアイコン＋数。文字は読み上げ用 */
     const short = cnt == null ? '' : `<span class="cmp-mat-s">${ICO('layers', 20)}<span class="cmp-mat-c" aria-hidden="true">${cnt}</span><span class="cmp-vh-only">比べるもの（${cnt}）</span></span>`;
     return `<span class="cmp-mat-n">${esc(matNowName(unit))}</span>${short}${ICO('down', 18)}`;
@@ -1582,8 +1586,12 @@
     try {
       if (inMine) renderMine(body);
       else if (unit === 'heb') renderHeb(body);
-      else if (unit === 'otcmp') renderOtCmp(body);
-      else if (unit === 'otread') renderOtRead(body);
+      else if (unit === 'otcmp' || unit === 'otread') {
+        /* #757：七十人訳は、出すときにだけその章を取得する */
+        const lxx = (unit === 'otcmp' ? otLanesNow().lxx : otReadNow() === LXX_KEY) ? await loadLxx() : null;
+        if (gen !== S.gen) return;
+        if (unit === 'otcmp') renderOtCmp(body, lxx); else renderOtRead(body, lxx);
+      }
       else if (inLayer) await renderRole(body, gen);
       else if (unit === 'text') await renderText(body, gen);
       else if (unit === 'read') await renderRead(body, gen);
@@ -5777,13 +5785,13 @@
   function otReadNow() {
     const k = S.otRead || otReadLoad();
     if (k === 'heb') return S.heb ? 'heb' : otReadDefault();
-    if (k === 'mine') return k;
+    if (k === 'mine' || k === LXX_KEY) return k;
     if (k.startsWith('tr:')) return otTrsNow().some((c) => otTrKey(c) === k) ? k : otReadDefault();
     if (k.startsWith('mine:') && otLanesNow().all.includes(k.slice(5))) return k;
     return otReadDefault();
   }
   const otTrName = (k) => { const t = OT_TRS.find((x) => otTrKey(x.code) === k); return t ? t.label : k.slice(3); };
-  function otReadName(k) { return k === 'heb' ? 'ヘブライ語' : k === 'mine' ? '自分の訳文' : k.startsWith('tr:') ? otTrName(k) : k.slice(5); }
+  function otReadName(k) { return k === 'heb' ? 'ヘブライ語' : k === 'mine' ? '自分の訳文' : k === LXX_KEY ? LX.LABEL : k.startsWith('tr:') ? otTrName(k) : k.slice(5); }
   /* いまの章で出せる内蔵の訳（コード）。読めなかった訳は含めない */
   const otTrsNow = () => OT_TRS.filter((t) => S.otTr && S.otTr[t.code]).map((t) => t.code);
   const otReadTabLabel = () => `${otReadName(otReadNow())}を読む`;
@@ -5794,6 +5802,7 @@
     const trs = otTrsNow().map((c) => opt(otTrKey(c), otTrName(otTrKey(c)))).join('');
     return `<select class="cmp-otread-sel" aria-label="読むもの（1つ選ぶ）">${S.heb ? `<optgroup label="原文">${opt('heb', 'ヘブライ語')}</optgroup>` : ''}`
       + (trs ? `<optgroup label="日本語訳">${trs}</optgroup>` : '')
+      + `<optgroup label="ギリシャ語訳">${opt(LXX_KEY, LX.LABEL)}</optgroup>`
       + `<optgroup label="自分の訳文・取り込んだ訳">${opt('mine', '自分の訳文（取り込み・管理）')}${mine}</optgroup></select>`;
   }
   /* #719：スマホの「読む」のシート（ラジオ。otReadSelectHtml と同じ選択肢） */
@@ -5803,6 +5812,7 @@
     const trs = otTrsNow().map((c) => radio(otTrKey(c), otTrName(otTrKey(c)))).join('');
     return `<fieldset class="cmp-mats"><legend class="cmp-vh-only">読むもの（1つ選ぶ）</legend>${S.heb ? `<p class="cmp-mat-g">原文</p>${radio('heb', 'ヘブライ語')}` : ''}`
       + (trs ? `<p class="cmp-mat-g">日本語訳</p>${trs}` : '')
+      + `<p class="cmp-mat-g">ギリシャ語訳</p>${radio(LXX_KEY, LX.LABEL)}`
       + `<p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>${radio('mine', '自分の訳文（取り込み・管理）')}${otLanesNow().all.map((l) => radio('mine:' + l, l)).join('')}</fieldset>`;
   }
   function setOtRead(sel) {
@@ -5836,12 +5846,14 @@
     const labels = all.filter((l) => !o.off.includes(l));
     /* #730：内蔵の訳（口語訳）。外した印は 'tr:コード' で覚える（既存の保存 { heb, off } の形のまま。保存が無い・古い保存でも口語訳は出る側に入る） */
     const trs = otTrsNow().map(otTrKey).filter((k) => !o.off.includes(k));
-    const heb = !!S.heb && (o.heb || (!labels.length && !trs.length));   /* 何も残らないときはヘブライ語を出す（白い面にしない）。ヘブライ語は赤版のアカウントだけ */
-    return { all, heb, labels, trs };
+    const lxx = !o.off.includes(LXX_KEY);   /* #757：七十人訳も外した印だけを覚える（はじめは出す側） */
+    const heb = !!S.heb && (o.heb || (!labels.length && !trs.length && !lxx));   /* 何も残らないときはヘブライ語を出す（白い面にしない）。ヘブライ語は赤版のアカウントだけ */
+    return { all, heb, labels, trs, lxx };
   }
+  const otLanesCount = (n) => (n.heb ? 1 : 0) + n.trs.length + (n.lxx ? 1 : 0) + n.labels.length;
   function otMenuLabelHtml() {
     const n = otLanesNow();
-    return `比べるもの<span class="cmp-tmenu-cur">（${(n.heb ? 1 : 0) + n.trs.length + n.labels.length}）</span><span aria-hidden="true"> ▾</span>`;
+    return `比べるもの<span class="cmp-tmenu-cur">（${otLanesCount(n)}）</span><span aria-hidden="true"> ▾</span>`;
   }
   function otMenuHtml() {
     const n = otLanesNow();
@@ -5850,6 +5862,7 @@
       <fieldset class="cmp-mats"><legend>比べるもの（選んだものを1節ずつ並べる）</legend>
         ${S.heb ? box('heb', 'ヘブライ語', n.heb) : ''}
         ${otTrsNow().length ? `<p class="cmp-mat-g">日本語訳</p>${otTrsNow().map((c) => box(otTrKey(c), otTrName(otTrKey(c)), n.trs.includes(otTrKey(c)))).join('')}` : ''}
+        <p class="cmp-mat-g">ギリシャ語訳</p>${box(LXX_KEY, LX.LABEL, n.lxx)}
         <p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>
         ${n.all.map((l) => box('mine:' + l, l, n.labels.includes(l))).join('')}
         ${n.all.length ? '' : '<p class="cmp-note">この章に取り込んだ訳はまだありません。</p>'}
@@ -5861,7 +5874,7 @@
     const on = new Set([...menu.querySelectorAll('input[name="cmp-otmat"]:checked')].map((x) => x.value));
     if (!on.size) { input.checked = true; return; }   /* 最低1つ */
     const all = otLanesNow().all;
-    const trKeys = otTrsNow().map(otTrKey);
+    const trKeys = otTrsNow().map(otTrKey).concat(LXX_KEY);
     const prev = otLanesLoad();
     /* この章に無い訳名の「外した」は残す（別の章で外したものを、ここで戻さない） */
     const off = prev.off.filter((l) => !all.includes(l) && !trKeys.includes(l)).concat(all.filter((l) => !on.has('mine:' + l)), trKeys.filter((k) => !on.has(k)));
@@ -5882,8 +5895,24 @@
     return `<span class="cmp-missing">（この節の${esc(otTrName(otTrKey(code)))}の本文はありません）</span>`;
   }
   /* 「○○を読む」で内蔵の訳（口語訳）を選んだときの面（unit＝otread）。節ごとのブロックに1行 */
-  function renderOtRead(body) {
+  /* #757：いまの章の七十人訳。同じ章の間は持っておく（読めなかったときは持たず、次に描くときに取り直す） */
+  async function loadLxx() {
+    const { book, ch } = S.ref;
+    if (S.lxx && S.lxx.book === book && S.lxx.ch === ch) return S.lxx;
+    const d = await LX.load(getJson, book, ch, S.chapterVerses);
+    if (d.ok && S.ref.book === book && S.ref.ch === ch) S.lxx = d;
+    return d;
+  }
+  /* #757：七十人訳を通して読む面。並びは日本語訳の節番号。題字と、七十人訳だけにある節も本文の流れの中に出す */
+  function renderLxxRead(body, L) {
+    if (!L || !L.ok) { body.innerHTML = LX.headHtml(S.ref.book) + failHtml(LX.TEXT.fail); return; }
+    const rows = LX.rowsFor(L, S.verses);
+    body.innerHTML = LX.headHtml(L.book) + rows.map((r) => `<section class="cmp-verse" data-v="${r.v}"><button type="button" class="cmp-vh" data-v="${r.v}" aria-label="${r.v}節を選ぶ">${r.v}</button><div class="cmp-verse-b">`
+      + `${LX.extraHtml(L, r.before, r.v)}<div class="cmp-tr cmp-lxx-row" data-v="${r.v}" data-code="LXX">${LX.mainHtml(L, r)}</div>${LX.extraHtml(L, r.after, r.v)}</div></section>`).join('') + LX.creditHtml(L, rows);
+  }
+  function renderOtRead(body, lxx) {
     const k = otReadNow();
+    if (k === LXX_KEY) { body.classList.add('cmp-textlike'); renderLxxRead(body, lxx); return; }
     const code = k.startsWith('tr:') ? k.slice(3) : '';
     body.classList.add('cmp-textlike');
     if (!code || !S.otTr || !S.otTr[code]) { body.innerHTML = failHtml('この訳の本文を読み込めませんでした。時間をおいて開き直してください。'); return; }
@@ -5906,12 +5935,13 @@
   /* 1節ずつ比較して読む（旧約・赤版）。並べ方は新約の段組（1節＝1ブロックに材料ごとの行を積む）と同じ形。
      節は日本語訳（口語訳）の番号で並べ、ヘブライ語の行はその番号の節（配信データの v）を出す。ヘブライ語本文の番号が違う節（74節）も、
      配信データが日本語訳の番号で持っているので、同じ節が同じブロックに並ぶ。番号が違う節には［ヘブライ語 章:節］を添える */
-  function renderOtCmp(body) {
+  function renderOtCmp(body, lxx) {
     const RR = window.RedReader;
     const n = otLanesNow();
     const ok = !!(RR && S.heb && !S.heb.error && S.heb.data);
     const d = ok ? S.heb.data : null;
-    const multi = (n.heb ? 1 : 0) + n.trs.length + n.labels.length > 1;
+    const multi = otLanesCount(n) > 1;
+    const lxRows = n.lxx && lxx ? (lxx.ok ? LX.rowsFor(lxx, S.verses) : []) : null;   /* #757 */
     const tag = (t) => (multi ? `<span class="cmp-tr-tag">${esc(t)}</span>` : '');
     const ch = mineChapter();
     const ents = Object.fromEntries(n.labels.map((l) => [l, mineEntry(ch, l)]));
@@ -5924,6 +5954,7 @@
         h += failHtml(`ヘブライ語本文を読み込めませんでした${why ? `（${why}）` : ''}。時間をおいて開き直してください。ほかの行はそのまま使えます。`);
       }
     }
+    if (lxRows) h += LX.headHtml(S.ref.book) + (lxx.ok ? '' : failHtml(`${LX.TEXT.fail}ほかの行はそのまま使えます。`));
     if (!n.all.length) h += '<p class="cmp-note cmp-otcmp-none">この章に取り込んだ訳はまだありません。『入れる／直す』から貼ると、ここに節ごとに並びます。 ' + MINE_POP_BTN + '</p>';
     for (const v of S.verses) {
       h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
@@ -5933,11 +5964,17 @@
         h += `<div class="cmp-heb-row" data-v="${v}" data-code="HEB">${tag('ヘブライ語')}${row || `<span class="cmp-missing">${miss}</span>`}</div>`;
       }
       for (const k of n.trs) h += `<div class="cmp-tr cmp-ot-tr" data-v="${v}" data-code="${esc(k.slice(3))}">${tag(otTrName(k))}${otTrCellHtml(k.slice(3), v)}</div>`;
+      /* #757：七十人訳だけにある節は、対応節の行のすぐ下（題字は上）に、別の行として置く */
+      if (lxRows) {
+        const r = lxRows.find((x) => x.v === v) || { v, before: [], main: [], after: [] };
+        h += `${LX.extraHtml(lxx, r.before, v)}<div class="cmp-tr cmp-lxx-row" data-v="${v}" data-code="LXX">${tag(LX.tagName(S.ref.book))}${LX.mainHtml(lxx, r)}</div>${LX.extraHtml(lxx, r.after, v)}`;
+      }
       for (const l of n.labels) h += `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(l)}">${tag(l)}${mineCellHtml(ents[l], v)}</div>`;
       if (n.labels.length) h += mineMemoRows(v);
       h += '</div></section>';
     }
     if (n.heb && ok) h += RR.sourceHtml(d);
+    if (lxRows && lxx.ok) h += LX.creditHtml(lxx, lxRows);
     body.innerHTML = h;
     redNotePolicy(body);
   }

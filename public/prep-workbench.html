@@ -1100,6 +1100,16 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 .cmp-heb-row .red-text { line-height: 1.9; }
 .cmp-heb-row .red-v { margin: 0; }
 .cmp-otcmp-none { margin: 0 0 var(--space-sm); }
+/* #757：七十人訳（LXX）。本文はギリシャ語の字体、番号・種別・補完の印は小さい文字 */
+.cmp-lxx-guide, .cmp-lxx-base { margin: 0 0 var(--space-sm); font-size: var(--text-caption); }
+.cmp-lxx-base { color: var(--text-main); }
+.cmp-lxx-t { font-family: var(--font-greek); font-size: var(--cmp-gk, var(--text-body-lg)); }
+.cmp-lxx-n, .cmp-lxx-k, .cmp-lxx-sup { font-family: var(--font-ui); font-size: var(--text-caption); color: var(--text-sub); margin-right: var(--space-xs); }
+.cmp-lxx-sup { padding: 0 var(--space-xs); border: 1px solid var(--border); border-radius: var(--radius-s); white-space: nowrap; }
+.cmp-lxx-x { margin-left: var(--space-sm); padding-left: var(--space-sm); border-left: 2px solid var(--border); border-radius: 0; }
+.cmp-lxx-k { font-weight: var(--weight-semibold); }
+.cmp-lxx-credit { margin: var(--space-md) 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-lxx-credit a { color: var(--link); }
 @media (max-width: 760px) {
   .red-detail { max-height: 60%; margin: 0 calc(-1 * var(--space-sm)); padding: var(--space-sm); }
 }
@@ -1174,6 +1184,7 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 <script src="/app/red/red-reader.js"></script>
 <script src="/app/compare/lookup-core.js"></script>
 <script src="/app/compare/compare-lookup.js"></script>
+<script src="/app/compare/compare-lxx.js"></script>
 <script src="/app/compare/compare-page.js"></script>
 <!-- オフライン化（#552）：/prep/sw.js を scope=/prep/ で登録する（この画面だけ） -->
 <script src="/app/compare/compare-offline.js"></script>

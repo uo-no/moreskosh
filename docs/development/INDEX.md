@@ -297,6 +297,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-lp-hero-start.md](fishgate-lp-hero-start.md)（FishGate LP（/prep）、#756：開いた直後の見本のスマホが左に寄って小さく出る不具合を直し、開始の大きさを一段上げた。終了の構図は同じ）
 - [fishgate-ot-ja1955.md](fishgate-ot-ja1955.md)（FishGate 旧約の材料に口語訳、#730：旧約の「読む」「1節ずつ比べる」に内蔵の口語訳を足す。旧約データの実測（口語訳39書あり・WEB旧約なし）、ヘブライ語を持たないアカウントにもタブが出る、既定の扱いと判断理由、テスト期待値の変更理由）
 - [fishgate-lxx-swete-data.md](fishgate-lxx-swete-data.md)（FishGate LXX 1：Swete 版39書のデータ生成、#756。データの形・形態の付与率・転記ノイズの修正・節対応の作り方と未解決の範囲・ファイル数の残り・#757 #758 への申し送り）
+- [fishgate-lxx-display.md](fishgate-lxx-display.md)（FishGate LXX 2：表示、#757。旧約の「読む」「1節ずつ」に七十人訳（LXX）を足す。節の並べ方の決まり・画面の文言・既存の面の実測・検査・未確認）
 - [fishgate-lookup.md](fishgate-lookup.md)（FishGate「調べる」の実行、#739：語から組み立てた条件で新約の節を返す。照合・画面・索引の分担、件数・候補・役割の扱い、戻り先と保存の決めごと。#742：自由な組み立て・著者の選択・分布・保存の名前と並べ替え。#749：検索式の編集。#750：語と語の関係の条件、否定と距離、主語の出所の3択。#751：主語と相手の語・補語の同時指定、節の肯定・否定。#752：いまの語への当て直し、検索式のコピー・貼り付け、保存のアカウント化と SQL の適用手順）
 - [fishgate-words-741.md](fishgate-words-741.md)（FishGate 段階4a：言葉と文字の点検、#741：見本の旧ナビを3面に、「面」の言い方を整理、並行箇所・相互参照のカードと語順チップを訳文の大きさに、記録の面の常時説明を減らす。変更前→後の一覧と判断待ちの候補）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
