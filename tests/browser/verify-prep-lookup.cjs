@@ -7,7 +7,7 @@
  * 件数の期待値は、画面と別に bible_data・sense-map.json を数えた値（countWord）と、実行部（lookup-core.js）の値の両方に合わせる。
  *
  * 390・375・1280px の3つの幅で同じ流れを通す（L1〜L12。1つでも落ちたら終了コード1）：
- *   L1. 語を選ぶと、語のカード（PC は語義のカード）に組み立て済みのチップ（語・語義・役割・範囲）が出て、そのまま「調べる」が押せる
+ *   L1. 語を選ぶと、語のカード（PC は語義のカード）に組み立て済みのチップ（語・語義・関係・範囲）が出て、そのまま「調べる」が押せる
  *   L2. 押すと結果が節の行で返る。件数は実測。行に箇所と当たった語（印）と本文
  *   L3. 緩め方の階段：件数が実測どおりで減らない。押すとその件数になる
  *   L4. チップを外す・変える（形の欄）・範囲を替えると、その場で件数が変わる
@@ -118,6 +118,17 @@ function countWord(books, { lemma, sense, role, form }) {
   }
   return `${verses.toLocaleString('ja-JP')}節（${tokens.toLocaleString('ja-JP')}語）`;
 }
+/* #750：最初の条件は「役割」（語に直接ある印だけ）でなく、構造から見た関係。「主語として」を、索引を通さずに構造から数える */
+const SR = require('../../scripts/lib/sr-relations.cjs');
+function countAsSubject(books, { lemma, sense }) {
+  const hit = [...SR.tok.values()].filter((t) => {
+    if (!books.includes(t.book) || String(t.lemma).normalize('NFC') !== lemma) return false;
+    if (sense) { const m = senseMap[t.verseId]; if (!m) return false; const [s, i] = m.split(':'); if (s !== sense[0] || !i.split('|').includes(sense[1])) return false; }
+    const a = SR.attachment(SR.tokenNode.get(t.verseId));
+    return a.kind === 'clause' && a.fn === 'SUBJECT';
+  });
+  return `${new Set(hit.map((t) => t.verseId.slice(0, 9))).size.toLocaleString('ja-JP')}節（${hit.length.toLocaleString('ja-JP')}語）`;
+}
 const NT = fs.readdirSync(path.join(ROOT, 'public/bible_data/nt')).filter((b) => /^[1-3]?[A-Z]{2,3}$/.test(b));
 const AUTHOR = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/assets/data/lookup/nt.json'), 'utf8')).meta.authors.find((a) => a.books.includes('JHN')).books;
 const WORD = 'ζωή'.normalize('NFC');
@@ -147,12 +158,12 @@ async function flow(browser, base, w, h) {
     await page.waitForTimeout(400);
     const start = await st(page);
     const chips = await page.$$eval(`${entry} [data-lk-entry] .cmp-lk-chip`, (a) => a.map((x) => x.textContent + (x.classList.contains('on') ? '*' : '')));
-    ok('L1 組み立て済みのチップ（語・語義・役割・範囲）', chips.length === 4 && /ζωή\*/.test(chips[0].normalize('NFC')) && /^語義 1：.+\*$/.test(chips[1]) && /役割：主語\*/.test(chips[2]) && chips[3] === 'この書', chips.join(' / '));
+    ok('L1 組み立て済みのチップ（語・語義・関係・範囲）', chips.length === 4 && /ζωή\*/.test(chips[0].normalize('NFC')) && /^語義 1：.+\*$/.test(chips[1]) && /^主語として\*$/.test(chips[2]) && chips[3] === 'この書', chips.join(' / '));
     if (!mob) await page.$eval(`${entry} [data-lk-entry]`, (e) => e.scrollIntoView({ block: 'end' }));
     await sh('01-entry');
 
     await tap(page, mob ? '#cmp-wcard [data-wc="lookup"]' : `${entry} [data-lk="run-token"]`);
-    const exp = countWord(['JHN'], { lemma: WORD, sense: ['G2222', '1'], role: 's' });
+    const exp = countAsSubject(['JHN'], { lemma: WORD, sense: ['G2222', '1'] });
     const got = await count(page);
     ok('L2 件数は実測どおり', got === exp, `画面 ${got}／実測 ${exp}`);
     await page.waitForFunction(() => { const r = [...document.querySelectorAll('.cmp-lk-r')]; return r.length && r.every((x) => x.querySelector('mark')); }, null, { timeout: 20000 });
@@ -164,8 +175,8 @@ async function flow(browser, base, w, h) {
     const steps = await page.$$eval('.cmp-lk-step', (a) => a.map((x) => [x.querySelector('span').textContent, x.querySelector('b').textContent]));
     const num = (s) => Number(s.replace(/,/g, '').match(/^\d+/)[0]);
     const all = countWord(NT, { lemma: WORD });
-    ok('L3 階段：語義→役割→範囲、件数は減らない', steps.length === 4 && steps.every((s, i) => num(s[1]) >= num(i ? steps[i - 1][1] : got)) && /語義を外す/.test(steps[0][0]) && /役割を外す/.test(steps[1][0]) && /新約全体/.test(steps[3][0]), JSON.stringify(steps));
-    ok('L3 階段の件数は実測どおり', steps[0][1] === countWord(['JHN'], { lemma: WORD, role: 's' }) && steps[1][1] === countWord(['JHN'], { lemma: WORD }) && steps[2][1] === countWord(AUTHOR, { lemma: WORD }) && steps[3][1] === all, `著者＝${AUTHOR.join('・')}、新約全体 ${all}`);
+    ok('L3 階段：関係→語義→範囲、件数は減らない', steps.length === 4 && steps.every((s, i) => num(s[1]) >= num(i ? steps[i - 1][1] : got)) && /関係を外す/.test(steps[0][0]) && /語義を外す/.test(steps[1][0]) && /新約全体/.test(steps[3][0]), JSON.stringify(steps));
+    ok('L3 階段の件数は実測どおり', steps[0][1] === countWord(['JHN'], { lemma: WORD, sense: ['G2222', '1'] }) && steps[1][1] === countWord(['JHN'], { lemma: WORD }) && steps[2][1] === countWord(AUTHOR, { lemma: WORD }) && steps[3][1] === all, `著者＝${AUTHOR.join('・')}、新約全体 ${all}`);
     await page.click('.cmp-lk-step >> nth=3');
     ok('L3 段を押すと、その件数になる', (await count(page)) === all, await count(page));
     await page.click('#cmp-lookup [data-lk="more"]');
