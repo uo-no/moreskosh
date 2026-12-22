@@ -30,9 +30,13 @@ Change Type: BUG（開いた直後の位置ずれ・縮み）／UX（開始の�
 - 132 PASS / 5 FAIL。FAIL は W17（3段階の後の余白）で、変更前のコードでも同じ値で失敗する。`--shots` 付きで走らせると通る。
 - verify-prep-start 72/72、verify-prep-login 42/42、verify-prep-yellow 99/99、verify-about 19/19。
 
+## Apple との見比べ（2026-12-22、www.apple.com/jp/macbook-neo/ を 375×812・1280×900 で表示）
+- 一致：製品は CTA の下の中央。スマホ幅では横幅いっぱいに近い大きさ（Apple の製品は画面幅の約 9 割、本件のスマホは約 8 割）。
+- 違い：Apple は最初の一画面に製品の本体がすべて入る。本件は縦長のスマホなので、開いた直後に見えるのは上の部分だけ（変更前と同じ）。
+  全体を一画面に収めるには大きさを小さくする必要があり、「大きくする」指示と両立しないため、変えていない。
+
 ## 画面写真
 `dev/fishgate-lp-756/screenshots/prep-{load,scroll-start,scroll-mid,scroll-end}-*.png`
 
 ## 未確認
-- Apple の MacBook Neo ページは、作業環境の通信制限で開けなかった。指示文の記述に従った。
 - iPhone 実機での見え方と滑らかさ、本番表示（NOT VERIFIED）。
