@@ -102,21 +102,26 @@
     --morph-border: var(--accent-mid);
 
     /* ── Search redesign variables (--s-* namespace, independent of tokens.css) ── */
-    --s-bg:           #f5f3ee;
+    --s-bg:           var(--g-face);
     --s-surface:      #ffffff;
-    --s-surface-2:    #f0ede6;
+    --s-surface-2:    var(--g-panel);
     --s-text:         #1c1a16;
     --s-text-sub:     #5a5347;
-    --s-text-hint:    #8a8275;
+    --s-text-hint:    var(--g-text-hint);
     /* 検索画面の主要アクセントは読書画面と共通化し、アプリのテーマ変更に追従させる。 */
+    /* #746：共通部品が参照する面・罫線・注記の色も、この画面では中立色にする（tokens.css の --g-*） */
+    --bg-panel:       var(--g-panel);
+    --border:         var(--g-line);
+    --border-strong:  var(--g-line-strong);
+    --text-hint:      var(--g-text-hint);
     --s-accent:       var(--accent);
     --s-accent-soft:  var(--accent-light);
     --s-accent-mid:   var(--accent-mid);
     /* ギリシャ語本文は色付きの装飾ではなく、通常の本文色で表示する。 */
     --s-greek:        var(--text);
-    --s-border:       #ddd9cf;
-    --s-divider:      #e8e4db;
-    --s-divider-strong: #ccc8be;
+    --s-border:       var(--g-line);
+    --s-divider:      var(--g-line);
+    --s-divider-strong: var(--g-line-strong);
     --s-shadow-modal: 0 4px 24px rgba(28, 26, 22, 0.16), 0 1px 4px rgba(28, 26, 22, 0.08);
     --s-ff-ui:        'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
     --s-ff-greek:     'Gentium Plus', Georgia, 'Times New Roman', serif;

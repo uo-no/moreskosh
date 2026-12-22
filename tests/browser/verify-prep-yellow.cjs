@@ -155,7 +155,7 @@ function audit() {
     for (const p of ['/', '/search']) {
       const s = await open({ width: 1280, height: 800 }, p);
       const r = await s.page.evaluate(() => ({ cls: document.documentElement.classList.contains('fg-yellow'), css: !!document.querySelector('link[href*="fishgate.css"]'), bg: getComputedStyle(document.body).backgroundColor }));
-      check(`Y5 ${p}：黄色版を当てていない`, !r.cls && !r.css && !/25[03], 24[59]/.test(r.bg), JSON.stringify(r));
+      check(`Y5 ${p}：黄色版を当てていない`, !r.cls && !r.css && !/249, 248, 246|253, 253, 252/.test(r.bg), JSON.stringify(r));
       await s.ctx.close();
     }
   } finally {

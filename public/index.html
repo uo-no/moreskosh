@@ -6399,6 +6399,25 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
         })(window, document, "clarity", "script", "zek9852yq0");
     })();
 </script>
+    <style id="sp-neutral-surfaces">
+    /* #746：StudyPanel（下部パネル・スマホの節画面・そこから開くシート）の面は白に近い中立色。緑は差し色だけ。読書面は変えない。
+       別名（--bg-card・--ink-soft など）は :root で解決済みのため、ここで宣言し直す。 */
+    #bottom-depth-panel, #mobile-verse-view, #research-side-panel, .local-rel-overlay, #rn-etym-modal, #rn-ref-modal {
+        --bg-panel: var(--g-panel);
+        --bg-card: var(--g-panel);
+        --bg-sub: var(--g-panel);
+        --surface: var(--g-panel);
+        --border: var(--g-line);
+        --border-soft: var(--g-line);
+        --border-strong: var(--g-line-strong);
+        --text-hint: var(--g-text-hint);
+        --ink-soft: var(--g-text-hint);
+    }
+    #bottom-depth-panel, #research-side-panel, .local-rel-overlay .local-rel-sheet { background: var(--g-face); }
+    /* 見出し＝緑の差し色。不透明度で薄くしていた小さな文字は 4.5:1 以上に戻す（色だけ） */
+    :is(#bottom-depth-panel, #mobile-verse-view) :is(.wlv-flow-label, .wlv-flow-label-compact, .wlv-pn-label) { color: var(--accent); opacity: 1; }
+    :is(#bottom-depth-panel, #mobile-verse-view) :is(.wlv-flow-hint, .translit, .rn-morph-key, .wlv-dd-close-btn, .panel-back-arrow, .wlv-action-chev) { color: var(--text-hint); opacity: 1; }
+    </style>
 </head>
 <body>
 
