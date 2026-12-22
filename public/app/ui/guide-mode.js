@@ -424,7 +424,7 @@
                 text: '読むことのほかに、こんな道具もあります。',
                 actions: [
                     { label: '検索ツールを開く', href: '/search', newTab: true },
-                    { label: 'Make PDF を開く', href: '/pdf', newTab: true },
+                    { label: '冊子にする', href: '/pdf', newTab: true },
                 ],
                 notes: [
                     { text: 'ホーム画面に追加すると、アプリのように開けます。ブラウザの共有メニューから「ホーム画面に追加」を選びます。', mobileOnly: true },

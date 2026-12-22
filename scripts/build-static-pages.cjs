@@ -307,22 +307,22 @@ const CREDITS = {
 /* 拡張照合の出どころ（文言はキュー #406 の指定どおり） */
 const PROV = {
   ja: {
-    extended: '拡張照合 — 語義は新約の全用例から立て、LXX・教父の用例で裏づけを確認した',
+    extended: '拡張照合 — 語義は新約の用例から立て、LXX・教父の用例で裏づけを確認した',
     extendedNtOnly: '拡張照合（新約のみ） — LXX・教父に用例がないため、語義は新約の用例のみに基づく',
     attested: '裏づけ：{list}', attestedNtOnly: '裏づけ：新約のみ', layerNt: '新約', layerLxx: 'LXX', layerFathers: '教父',
   },
   en: {
-    extended: 'Extended collation — senses established from all NT occurrences, checked against LXX and Fathers usage',
+    extended: 'Extended collation — senses established from NT occurrences, checked against LXX and Fathers usage',
     extendedNtOnly: 'Extended collation (NT only) — no LXX or Fathers occurrences; senses rest on NT usage alone',
     attested: 'Attested: {list}', attestedNtOnly: 'Attested: NT only', layerNt: 'NT', layerLxx: 'LXX', layerFathers: 'Fathers',
   },
   es: {
-    extended: 'Colación ampliada — sentidos establecidos desde todas las apariciones en el NT, verificados con el uso de la LXX y los Padres',
+    extended: 'Colación ampliada — sentidos establecidos desde las apariciones en el NT, verificados con el uso de la LXX y los Padres',
     extendedNtOnly: 'Colación ampliada (solo NT) — sin apariciones en la LXX ni en los Padres; los sentidos se basan solo en el uso del NT',
     attested: 'Atestiguado: {list}', attestedNtOnly: 'Atestiguado: solo NT', layerNt: 'NT', layerLxx: 'LXX', layerFathers: 'Padres',
   },
   sv: {
-    extended: 'Utökad kollationering — betydelserna är fastställda utifrån alla förekomster i NT och kontrollerade mot bruket i LXX och hos kyrkofäderna',
+    extended: 'Utökad kollationering — betydelserna är fastställda utifrån förekomsterna i NT och kontrollerade mot bruket i LXX och hos kyrkofäderna',
     extendedNtOnly: 'Utökad kollationering (endast NT) — inga förekomster i LXX eller hos kyrkofäderna; betydelserna bygger enbart på bruket i NT',
     attested: 'Belägg: {list}', attestedNtOnly: 'Belägg: endast NT', layerNt: 'NT', layerLxx: 'LXX', layerFathers: 'Kyrkofäderna',
   },
