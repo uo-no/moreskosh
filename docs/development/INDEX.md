@@ -271,6 +271,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [flow-tree-representation-schema.md](flow-tree-representation-schema.md)
 - [guide-mode-design.md](guide-mode-design.md)
 - [dead-click-674.md](dead-click-674.md)
+- [search-fixes-747.md](search-fixes-747.md)（検索履歴の層ラベルの JS エラーと、入口の一文のデッドクリック、#747）
 - [interrogative-relative-morph-rule-design.md](interrogative-relative-morph-rule-design.md)
 - [comparison-view-phase-a.md](comparison-view-phase-a.md)
 - [fishgate-links.md](fishgate-links.md)（FishGate Phase A・A1：並行箇所（UBS）と相互参照（OpenBible.info）、#685。生成レポートの数値・相互参照の既定件数の根拠・読書モードの「関連する箇所」との整理・DB の本人作業）

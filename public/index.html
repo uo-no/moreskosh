@@ -4289,16 +4289,19 @@ html:not([lang="ja"]) #guide-open-btn { display: none; }
 html:not([lang="ja"]) .guide-entry-group { display: none; }
 @media (max-width: 900px) { .guide-entry-group { display: none; } }
 /* #691「最初の10秒」モバイル：着地した章の本文先頭に同じ一文を置く（column-renderers.js が生成）。
-   モバイル幅（≤900px）・日本語 UI のみ。常時表示（状態は持たない）。押せる物ではないので操作は素通しにする。 */
+   モバイル幅（≤900px）・日本語 UI のみ。常時表示（状態は持たない）。押せる見た目にはしないが、
+   #747：押されたときは押せる語を短く示して応える（_tapNoteCue）。 */
 .first10s-tap-note { display: none; }
 @media (max-width: 900px) {
     html[lang="ja"] .first10s-tap-note {
         display: block;
         padding: var(--space-sm) var(--space-md) 0;
         font-size: var(--text-caption); color: var(--text-sub); line-height: 1.4;
-        pointer-events: none; user-select: none; -webkit-user-select: none;
+        cursor: default; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
     }
 }
+/* #747：入口の一文を押したときの合図。語の下線などの印はそのまま、地の色だけを一時的に替える */
+.ja-seg.tap-note-cue, .wlv-chip.tap-note-cue, .verse-block.tap-note-cue { background-color: var(--accent-light) !important; }
 @media print { .first10s-tap-note { display: none !important; } }
 
 html.guide-side .main-layout { width: calc(100% - var(--guide-side-w)); }
@@ -6548,7 +6551,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                 <!-- #539 使い方ガイドを開く（PC）。≤900px では隠し、⋯ メニューの項目から開く。
                      ガイド文言は v1 で日本語のみのため、日本語 UI 以外では出さない。
                      #687 ピルの左に入口の一文を添える（ピルと一体で出し入れする）。 -->
-                <span class="guide-entry-group"><span class="guide-entry-note" data-i18n="ui.guideEntryNote">語をタップすると、原語と語義が見られます</span><button type="button" id="guide-open-btn" class="guide-entry" onclick="GuideMode.open('reader')" title="使い方ガイドを開く"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6.5C10.3 5.2 8 4.7 4 4.7v12.6c4 0 6.3.5 8 1.8 1.7-1.3 4-1.8 8-1.8V4.7c-4 0-6.3.5-8 1.8z"/><path d="M12 6.5v12.6"/></svg><span>使い方</span></button></span>
+                <span class="guide-entry-group"><span class="guide-entry-note" data-i18n="ui.guideEntryNote" onclick="_tapNoteCue(this)">語をタップすると、原語と語義が見られます</span><button type="button" id="guide-open-btn" class="guide-entry" onclick="GuideMode.open('reader')" title="使い方ガイドを開く"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6.5C10.3 5.2 8 4.7 4 4.7v12.6c4 0 6.3.5 8 1.8 1.7-1.3 4-1.8 8-1.8V4.7c-4 0-6.3.5-8 1.8z"/><path d="M12 6.5v12.6"/></svg><span>使い方</span></button></span>
                 <!-- 言語トグル: PC はヘッダー右端に常時表示（≤900px では CSS で隠し、FAB メニュー内に出す） -->
                 <div id="header-lang-toggle">
                     <div class="lang-dd " data-lang-dd>

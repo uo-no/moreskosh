@@ -312,6 +312,8 @@ app.innerHTML = '';
         const _cbNote = document.createElement('div');
         _cbNote.className   = 'first10s-tap-note';
         _cbNote.textContent = '語をタップすると、原語と語義が見られます';
+        /* #747：押されたら、この章の押せる語を短く示す */
+        _cbNote.addEventListener('click', () => _tapNoteCue(_cbNote));
         _cb.appendChild(_cbNote);
         return _cb;
     })() : null;

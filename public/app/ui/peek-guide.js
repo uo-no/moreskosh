@@ -1192,6 +1192,25 @@ function _wlvCaptionCue(captionEl) {
     }, 1200);
 }
 
+/* #747：入口の一文「語をタップすると、原語と語義が見られます」（章の先頭〈≤900px〉と「使い方」の横〈PC〉）を
+   押したとき、押せる語を短く塗って「押すのはこちら」と応える（(2) と同じ考え方。文言・普段の見た目は不変）。
+   章の一文はその章の語、ヘッダーの一文は本文全体の語を塗る。語の要素が無い表示では節を塗る。 */
+let _tapNoteCueTimer = null;
+function _tapNoteCue(noteEl) {
+    const scope = (noteEl && noteEl.closest('.chapter-block, .compare-chapter-block'))
+        || document.getElementById('bible-text-area');
+    if (!scope) return;
+    let targets = scope.querySelectorAll('.ja-seg[onclick], .wlv-chip[onclick]');
+    if (!targets.length) targets = scope.querySelectorAll('.verse-block');
+    if (_tapNoteCueTimer) clearTimeout(_tapNoteCueTimer);
+    document.querySelectorAll('.tap-note-cue').forEach(el => el.classList.remove('tap-note-cue'));
+    targets.forEach(el => el.classList.add('tap-note-cue'));
+    _tapNoteCueTimer = setTimeout(() => {
+        targets.forEach(el => el.classList.remove('tap-note-cue'));
+        _tapNoteCueTimer = null;
+    }, 1200);
+}
+
 /* (3) モバイル節ビューの訳文の語を押したとき、下の「原語の順序」の同じ語を押したことにする
    （訳文の区間 → 対応するトークン → そのチップ）。区間が複数の語に対応する場合は、
    対応表に並ぶ先頭の語を選ぶ（どの語が選ばれたかはチップの選択と詳細で見える）。

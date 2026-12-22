@@ -1906,7 +1906,7 @@ function _renderHistoryInDropdown(){
         item.className='suggest-item suggest-history';
         const layerLabels=['lemma','phrase','prox','morph']
             .filter(l=>layers[l])
-            .map(l=>_BADGE_JP_HIST[l]||l).join(' · ');
+            .map(_badgeHist).join(' · ');
         item.innerHTML=`<span class="s-h-query">${_escH(query)}</span>`+
             (layerLabels?`<span class="s-h-layers">${_escH(layerLabels)}</span>`:'');
         item.addEventListener('mousedown',e=>{
