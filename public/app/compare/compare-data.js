@@ -984,6 +984,8 @@
     if (sum.length > SEARCH_SUMMARY_MAX) sum = sum.slice(0, SEARCH_SUMMARY_MAX - 1) + '…';
     return { kind: 'search', book: String(anchor.book), chapter: Number(anchor.ch), verse: v, citation: c, body: sum };
   }
+  /* #741：「調べる」で記録した行か。kind は Greekn の検索と同じ search なので、要約の書き出し（compare-lookup.js の「調べる「…」」）で見分ける */
+  const isLookupRow = (x) => !!x && x.kind === 'search' && String(x.body || '').startsWith('調べる「');
   /* 同じ記録（種類・起点の箇所・行き先が同じ）か。search は要約を問わない（同じ起点から同じヒットを2つ作らない） */
   function sameLink(a, b) {
     return !!a && !!b && LINK_KINDS.includes(a.kind) && a.kind === b.kind && a.book === b.book
@@ -1046,7 +1048,7 @@
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
     buildCards, lemmaStrongsFor, expandCandidates, SENSE_CANDIDATES_NOTE,
     COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,
-    LINK_KINDS, linkRow, sameLink, searchRow, SEARCH_SUMMARY_MAX,
+    LINK_KINDS, linkRow, sameLink, searchRow, isLookupRow, SEARCH_SUMMARY_MAX,
     highlightRecordRow, sameHighlightRecord, highlightsForRange,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

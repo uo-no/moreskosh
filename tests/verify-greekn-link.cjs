@@ -66,6 +66,7 @@ check('N5 起点の節で元の箇所の束に入る', inRange.length === 1 && i
 /* N6 */
 const sec = AE.LINK_SECTIONS.find((x) => x.kind === 'search');
 check('N6 書き出しの節「記録した検索の箇所」', sec && sec.title === '記録した検索の箇所' && sec.notice.length === 1 && /聖書本文は含みません/.test(sec.notice[0]));
+check('N6 注は Greekn と FishGate の「調べる」の両方を挙げる（#741）', /Greekn/.test(sec.notice[0]) && /FishGate の「調べる」/.test(sec.notice[0]), sec.notice[0]);
 const data = { exported_at: '2026-12-16T00:00:00Z', collected: [saved] };
 const txt = AE.toText(data);
 check('N6 .txt に「ヨハネの福音書 1:1 → ヨハネの福音書 1:14」', txt.includes('記録した検索の箇所') && txt.includes('ヨハネの福音書 1:1 → ヨハネの福音書 1:14'), txt);

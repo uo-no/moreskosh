@@ -40,6 +40,7 @@ const ITEMS = [
   { id: 'p1', kind: 'parallel', book: 'LUK', chapter: 1, verse: 2, verse_end: null, citation: 'MAT.5.3', updated_at: day(9) },   /* #709：並行箇所・相互参照・検索も件数に数える */
   { id: 'x1', kind: 'xref', book: 'LUK', chapter: 1, verse: 2, verse_end: null, citation: 'ROM.8.28', updated_at: day(9) },
   { id: 's1', kind: 'search', book: 'LUK', chapter: 1, verse: 2, verse_end: null, body: 'x', updated_at: day(9) },
+  { id: 's2', kind: 'search', book: 'LUK', chapter: 1, verse: 3, verse_end: null, body: '調べる「語」', updated_at: day(9) },   /* #741 */
   { id: 'h', kind: 'memo', book: 'REV', chapter: 1, verse: 1, verse_end: null, body: 'x', updated_at: day(8) },
 ];
 
@@ -116,7 +117,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       check(`D1 ${name}：順は 続きから→別の箇所→最近の備え→過去の記録を探す→ご利用の状態`, d.secs.join() === ORDER && d.heads.join() === '別の箇所を開く,最近の備え,過去の記録を探す', JSON.stringify({ secs: d.secs, heads: d.heads }));
       check(`D1 ${name}：h1 は FishGate、「ダッシュボード」の文字なし、1カラム、左レール・語のカード・テーマなし、有彩色なし、はみ出しなし`, d.h1 === 'FishGate' && d.title === 'FishGate' && !d.dash && d.rail === 0 && !d.words && !d.themes.length && !d.hero && !d.green.length && d.over <= 0 && d.wMain <= 672, JSON.stringify(d));
       check(`D3 ${name}：続きからに箇所名・記録の内訳・自分の訳文の置き場所・最後に触れた日`, d.cont && d.cont.href === '/prep/luk/1-1-4' && d.cont.t === 'ルカ 1:1–4'
-        && d.cont.m.join('|') === `記録：語カード 1・メモ 1・並行箇所 1・相互参照 1・検索から 1|自分の訳文：あり（この端末）|最後に触れた日：${md(0)}`, JSON.stringify(d.cont));
+        && d.cont.m.join('|') === `記録：語カード 1・メモ 1・並行箇所 1・相互参照 1・検索から 1・『調べる』から 1|自分の訳文：あり（この端末）|最後に触れた日：${md(0)}`, JSON.stringify(d.cont));
       check(`D4 ${name}：最近の備えは続きからを重ねず、最近触った順に5件`, JSON.stringify(d.rows.map((x) => x.href)) === JSON.stringify(['/prep/rom/8-28', '/prep/jhn/3-16', '/prep/mat/5-3', '/prep/eph/2-8', '/prep/act/2-1']), JSON.stringify(d.rows));
       check(`D4 ${name}：訳文のある箇所は「自分の訳文あり」。viewed_items は読まない`, /^自分の訳文あり・\d+月\d+日$/.test(d.rows[1].m) && reads.viewed === 0 && reads.collected === 1, JSON.stringify(reads));
       check(`D9 ${name}：ご利用の状態は最下部の1行（使える状態ではボタンなし）`, /ご利用中です/.test(d.plan) && !d.planGo && d.planLines < 60, JSON.stringify({ plan: d.plan, h: d.planLines }));
@@ -151,7 +152,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const byCite = await find('ローマ 8:28');
       const none = await find('ぬぬぬ');
       const msg = await page.textContent('#dsh-past');
-      check(`D8 ${name}：メモの言葉・語（アクセント無しでも）・箇所・記録した参照先で探せる`, byBody.join() === '/prep/luk/1-3-4#m=collected' && byWord.join() === '/prep/luk/1-1#m=collected' && byPlace.length === 5 && byPlace.every((h) => h.startsWith('/prep/luk/1-')) && byCite.includes('/prep/rom/8-28#m=collected') && !none.length && /見つかりませんでした/.test(msg), JSON.stringify({ byBody, byWord, byPlace, byCite, none }));
+      check(`D8 ${name}：メモの言葉・語（アクセント無しでも）・箇所・記録した参照先で探せる`, byBody.join() === '/prep/luk/1-3-4#m=collected' && byWord.join() === '/prep/luk/1-1#m=collected' && byPlace.length === 6 && byPlace.every((h) => h.startsWith('/prep/luk/1-')) && byCite.includes('/prep/rom/8-28#m=collected') && !none.length && /見つかりませんでした/.test(msg), JSON.stringify({ byBody, byWord, byPlace, byCite, none }));
       await find('種まき');
       await shot(page, `home-${name.toLowerCase()}-search.png`);
       await Promise.all([page.waitForURL(/\/prep\/luk\/1-3-4/, { timeout: 15000 }), page.click('#dsh-past .dsh-item')]);
