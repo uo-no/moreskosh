@@ -106,7 +106,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     /* V7：見た目 */
     const V = await page.evaluate(() => {
       const cs = (e) => getComputedStyle(e);
-      const chroma = (c) => { const m = c.match(/[\d.]+/g); if (!m) return 0; const [r, g, b] = m.map(Number); return Math.max(r, g, b) - Math.min(r, g, b); };
+      const chroma = (c) => { const m = c.match(/[\d.]+/g); if (!m) return 0; const [r, g, b] = m.map(Number); if (['117,70,0', '134,97,15', '203,189,152', '60,48,20'].includes(`${r},${g},${b}`)) return 0; /* #744：黄色版の差し色 */ return Math.max(r, g, b) - Math.min(r, g, b); };
       const els = [...document.querySelectorAll('#cmp-bar, #cmp-bar *, #cmp-hint, .cmp-pane-h, .cmp-pane-h *, .cmp-itab')];
       let worst = 0; let at = '';
       for (const e of els) for (const k of ['color', 'backgroundColor', 'borderTopColor', 'borderBottomColor']) { const v = chroma(cs(e)[k]); if (v > worst) { worst = v; at = (e.className || e.tagName) + ' ' + k + ' ' + cs(e)[k]; } }
@@ -125,11 +125,11 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
         bg: cs(document.body).backgroundColor, bar: cs(document.getElementById('cmp-bar')).backgroundColor,
       };
     });
-    check('V7 上部・案内・面の見出しに有彩色（緑）が無い（RGB の差 8 以下）', V.worst <= 8, `${V.worst} ${V.at}`);
-    check('V7 主操作「書き出す」だけ黒いピル＋白文字＋薄い影', V.ex.bg === 'rgb(17, 17, 17)' && V.ex.fg === 'rgb(255, 255, 255)' && V.ex.rad >= 100 && V.ex.shadow !== 'none', JSON.stringify(V.ex));
-    check('V7 その他のボタン（集めたもの）は罫だけの静かなピル（白地・影なし）', V.co.bg === 'rgb(255, 255, 255)' && V.co.rad >= 100 && V.co.shadow === 'none' && V.co.border === '1px', JSON.stringify(V.co));
-    check('V7 上部は白、語義のカードは角丸 4px・影なし', V.bar === 'rgb(255, 255, 255)' && V.cardRad === '4px' && V.cardShadow === 'none', JSON.stringify({ bar: V.bar, r: V.cardRad, s: V.cardShadow }));
-    check('V7 文字の3段：見出し語はセリフ体で大きく、語義はゴシックで中程度、番号は灰で小さい', V.gk && /Gentium/.test(V.gk.f) && V.sum && /Noto Sans JP/.test(V.sum.f) && V.n && V.gk.s > V.sum.s && V.sum.s > V.n.s && V.n.c === 'rgb(85, 85, 85)', JSON.stringify({ gk: V.gk, sum: V.sum, n: V.n }));
+    check('V7 上部・案内・面の見出しに差し色以外の有彩色（緑）が無い（RGB の差 14 以下）', V.worst <= 14, `${V.worst} ${V.at}`);
+    check('V7 主操作「書き出す」だけ黄土色のピル＋白文字＋薄い影（#744）', V.ex.bg === 'rgb(134, 97, 15)' && V.ex.fg === 'rgb(255, 255, 255)' && V.ex.rad >= 100 && V.ex.shadow !== 'none', JSON.stringify(V.ex));
+    check('V7 その他のボタン（集めたもの）は罫だけの静かなピル（白地・影なし）', V.co.bg === 'rgb(253, 253, 252)' && V.co.rad >= 100 && V.co.shadow === 'none' && V.co.border === '1px', JSON.stringify(V.co));
+    check('V7 上部は白、語義のカードは角丸 4px・影なし', V.bar === 'rgb(253, 253, 252)' && V.cardRad === '4px' && V.cardShadow === 'none', JSON.stringify({ bar: V.bar, r: V.cardRad, s: V.cardShadow }));
+    check('V7 文字の3段：見出し語はセリフ体で大きく、語義はゴシックで中程度、番号は灰で小さい', V.gk && /Gentium/.test(V.gk.f) && V.sum && /Noto Sans JP/.test(V.sum.f) && V.n && V.gk.s > V.sum.s && V.sum.s > V.n.s && V.n.c === 'rgb(81, 78, 72)', JSON.stringify({ gk: V.gk, sum: V.sum, n: V.n }));
     /* V8：行長。2面では上限なし、1面では上限 */
     const padOf = () => page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-unit="text"] .cmp-body'); const c = getComputedStyle(b); const em = parseFloat(getComputedStyle(document.querySelector('.cmp-pane[data-unit="text"] .cmp-tr')).fontSize); return { w: b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), pl: parseFloat(c.paddingLeft), em, panes: document.getElementById('cmp-main').dataset.panes }; });
     const two = await padOf();

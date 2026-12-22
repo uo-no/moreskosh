@@ -99,7 +99,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
         words: !!document.getElementById('dsh-words'), past: vis(document.getElementById('dsh-past-sec')),
         plan: document.getElementById('dsh-plan').textContent, planGo: vis(document.getElementById('dsh-plan-go')), planLines: Math.round(document.querySelector('.dsh-plan').getBoundingClientRect().height),
         rail: document.querySelectorAll('aside, [role="navigation"]:not(#dsh-nav)').length,
-        green: colors.filter((c) => { const m = /rgba?\((\d+), (\d+), (\d+)/.exec(c); return m && (Math.abs(m[1] - m[2]) > 12 || Math.abs(m[2] - m[3]) > 12); }).slice(0, 3),
+        green: colors.filter((c) => { const m = /rgba?\((\d+), (\d+), (\d+)/.exec(c); return m && !['117,70,0', '134,97,15', '203,189,152'].includes(`${m[1]},${m[2]},${m[3]}`) /* #744：黄色版の差し色 */ && (Math.abs(m[1] - m[2]) > 12 || Math.abs(m[2] - m[3]) > 12); }).slice(0, 3),
         nav: [...document.querySelectorAll('#dsh-nav .pnav-l')].map((e) => e.textContent).join(), navHref: [...document.querySelectorAll('#dsh-nav a')].map((a) => a.getAttribute('href')).join(), off: [...document.querySelectorAll('#dsh-nav .is-off')].map((e) => e.dataset.pnav).join(),
         over: document.documentElement.scrollWidth - innerWidth, wMain: Math.round(document.getElementById('dsh-main').getBoundingClientRect().width),
       };
@@ -115,7 +115,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await shot(page, `home-${name.toLowerCase()}-regular.png`);
       const d = await read(page);
       check(`D1 ${name}：順は 続きから→別の箇所→最近の備え→過去の記録を探す→ご利用の状態`, d.secs.join() === ORDER && d.heads.join() === '別の箇所を開く,最近の備え,過去の記録を探す', JSON.stringify({ secs: d.secs, heads: d.heads }));
-      check(`D1 ${name}：h1 は FishGate、「ダッシュボード」の文字なし、1カラム、左レール・語のカード・テーマなし、有彩色なし、はみ出しなし`, d.h1 === 'FishGate' && d.title === 'FishGate' && !d.dash && d.rail === 0 && !d.words && !d.themes.length && !d.hero && !d.green.length && d.over <= 0 && d.wMain <= 672, JSON.stringify(d));
+      check(`D1 ${name}：h1 は FishGate、「ダッシュボード」の文字なし、1カラム、左レール・語のカード・テーマなし、差し色（琥珀・黄土）以外の有彩色なし、はみ出しなし`, d.h1 === 'FishGate' && d.title === 'FishGate' && !d.dash && d.rail === 0 && !d.words && !d.themes.length && !d.hero && !d.green.length && d.over <= 0 && d.wMain <= 672, JSON.stringify(d));
       check(`D3 ${name}：続きからに箇所名・記録の内訳・自分の訳文の置き場所・最後に触れた日`, d.cont && d.cont.href === '/prep/luk/1-1-4' && d.cont.t === 'ルカ 1:1–4'
         && d.cont.m.join('|') === `記録：語カード 1・メモ 1・並行箇所 1・相互参照 1・検索から 1・『調べる』から 1|自分の訳文：あり（この端末）|最後に触れた日：${md(0)}`, JSON.stringify(d.cont));
       check(`D4 ${name}：最近の備えは続きからを重ねず、最近触った順に5件`, JSON.stringify(d.rows.map((x) => x.href)) === JSON.stringify(['/prep/rom/8-28', '/prep/jhn/3-16', '/prep/mat/5-3', '/prep/eph/2-8', '/prep/act/2-1']), JSON.stringify(d.rows));

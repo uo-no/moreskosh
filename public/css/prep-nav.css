@@ -7,7 +7,7 @@
    選択中＝カプセル型の背景＋塗りのアイコン＋濃い文字（色は FishGate の --fg-strong。新しい色は作らない）、非選択＝黒の線画＋黒の文字 */
 .pnav { display: none; }
 @media (max-width: 760px) {
-  .pnav:not(:empty) { position: fixed; z-index: 30; left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); display: flex; align-items: stretch; gap: 2px; box-sizing: border-box; height: 56px; padding: 4px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+  .pnav:not(:empty) { position: fixed; z-index: 30; left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); display: flex; align-items: stretch; gap: 2px; box-sizing: border-box; height: 56px; padding: 4px; border-radius: var(--radius-pill); background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
 }
 .pnav-i { position: relative; flex: 1 1 0; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 0; border-radius: var(--radius-pill); font: inherit; font-size: var(--text-caption); line-height: 1.2; color: var(--text-main); background: none; border: 0; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pnav-i:hover { background: rgba(0, 0, 0, 0.04); }
@@ -24,8 +24,8 @@
 /* #719：右上のアカウント＝円形のアバター（app/prep/prep-icons.js の avatar()。ワークスペースとダッシュボードで共通、スマホ幅だけ）。
    button.〜 と要素名を付けるのは、後に読むページ側の .dsh-menu-b（PC の形）より強くするため */
 @media (max-width: 760px) {
-  button.fg-av { flex: none; width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-strong); color: #fff; font: inherit; font-size: var(--text-body); font-weight: var(--weight-semibold); line-height: 1; cursor: pointer; }
-  button.fg-av:hover, button.fg-av[aria-expanded="true"] { background: var(--fg-strong); border-color: transparent; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg-strong); }
+  button.fg-av { flex: none; width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-btn); color: var(--fg-y-on-ochre); font: inherit; font-size: var(--text-body); font-weight: var(--weight-semibold); line-height: 1; cursor: pointer; }
+  button.fg-av:hover, button.fg-av[aria-expanded="true"] { background: var(--fg-btn); border-color: transparent; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg-strong); }
   button.fg-av:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .fg-av-img { display: block; width: 100%; height: 100%; object-fit: cover; }
   button.fg-av svg.fg-ico { fill: none; }   /* 頭文字も画像も無いときの人の形（線画）。ダッシュボードの .dsh-menu-b svg の塗りに負けないように */

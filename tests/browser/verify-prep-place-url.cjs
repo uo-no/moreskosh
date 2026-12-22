@@ -311,7 +311,9 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
   /* ───── I：白黒化と表記（#644）。FishGate は BibleGreen から独立。共有 tokens.css は不変、読書画面の緑はそのまま ───── */
   {
     const rgb = (c) => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); return m ? [+m[1], +m[2], +m[3]] : null; };
-    const gray = (c) => { const v = rgb(c); return !!v && Math.max(...v) - Math.min(...v) <= 6; };   /* 無彩色（R≈G≈B） */
+    const ACCENT = ['117,70,0', '134,97,15', '203,189,152', '60,48,20'];   /* #744：黄色版の差し色 */
+    const gray = (c) => { const v = rgb(c); return !!v && (ACCENT.includes(v.join()) || Math.max(...v) - Math.min(...v) <= 14); };   /* 中立色か差し色（緑でない） */
+    const AMBER = 'rgb(117, 70, 0)'; const OCHRE = 'rgb(134, 97, 15)';
     const styleOf = (page, sel, prop) => page.$eval(sel, (e, p) => getComputedStyle(e)[p], prop);
     for (const [vp, nm] of [[PC, 'PC'], [SP, 'スマホ']]) {
       const d = await open(browser, base + '/prep/dashboard', { token: 'token-a', vp });
@@ -320,8 +322,8 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       const toks = await d.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); const out = {}; for (const k of ['--accent', '--accent-light', '--accent-mid', '--border', '--bg-panel', '--text-sub']) { t.style.color = `var(${k})`; out[k] = getComputedStyle(t).color; } t.remove(); return out; });
       const dl = await d.page.evaluate(() => { const a = document.querySelector('.dsh-list .dsh-item-t'); return a ? { c: getComputedStyle(a).color, d: getComputedStyle(a).textDecorationLine } : null; });   /* #671：一覧は行全体のリンク。下線は箇所名に付ける */
       check(`I ダッシュボード（${nm}）：一覧のリンクは無彩色で下線つき、背景は純白でない`, (!dl || (gray(dl.c) && /underline/.test(dl.d))) && gray(await styleOf(d.page, 'body', 'backgroundColor')) && rgb(await styleOf(d.page, 'body', 'backgroundColor'))[0] < 255, JSON.stringify(dl));
-      check(`I ダッシュボード（${nm}）：主ボタンの背景が黒（緑でない）`, gray(btn) && rgb(btn)[0] < 40, btn);
-      check(`I ダッシュボード（${nm}）：アクセント・枠線・面の色がすべて無彩色（緑・ベージュなし）`, Object.values(toks).every(gray), JSON.stringify(toks));
+      check(`I ダッシュボード（${nm}）：主ボタンの背景が黄土色（#744）`, btn === OCHRE, btn);
+      check(`I ダッシュボード（${nm}）：アクセント・枠線・面の色が中立色と差し色だけ（緑なし）`, Object.values(toks).every(gray), JSON.stringify(toks));
       check(`I ダッシュボード（${nm}）：タイトル・見出しに FishGate、BibleGreen への導線なし`, /FishGate/.test(await d.page.title()) && /FishGate/.test(await d.page.textContent('.dsh-top h1')) && !(await d.page.$('a[href="/"], a[href="/index.html"]')) && !/BibleGreen/i.test(await d.page.evaluate(() => document.body.innerText)), await d.page.title());
       check(`I ダッシュボード（${nm}）：横にはみ出さない`, await noOverflow(d.page));
       await shot(d.page, `644-dashboard-${nm}.png`);
@@ -331,7 +333,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       await opened(w.page);
       const wt = await w.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); const out = {}; for (const k of ['--accent', '--accent-light', '--accent-mid', '--border', '--border-strong', '--bg', '--bg-panel', '--text', '--text-sub', '--text-hint', '--link', '--core', '--mod', '--adv', '--rule', '--structural-function-fill', '--structural-construction-fill']) { t.style.color = `var(${k})`; out[k] = getComputedStyle(t).color; } t.remove(); return out; });
       const h = await w.page.evaluate(() => ({ title: document.title, app: (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content, dash: (document.querySelector('#cmp-bar .cmp-brand') || { getAttribute: () => '' }).getAttribute('href'), brand: (document.querySelector('#cmp-bar .cmp-brand-n') || {}).textContent, pane: getComputedStyle(document.querySelector('.cmp-pane-h')).backgroundColor, bar: getComputedStyle(document.querySelector('.cmp-pane-h')).borderTopColor }));
-      check(`I ワークスペース（${nm}）：色トークンがすべて無彩色（緑・ベージュなし）`, Object.values(wt).every(gray), JSON.stringify(wt));
+      check(`I ワークスペース（${nm}）：色トークンが中立色と差し色だけ（緑なし）`, Object.values(wt).every(gray), JSON.stringify(wt));
       /* #645：グレー階調。語リンクは紫紅でなく下線で示す。選択中タブは黒い塊でなく濃い灰。背景・文字・枠は階調の範囲 */
       const g2 = await w.page.evaluate(() => {
         const a = document.createElement('a'); a.className = 'cmp-wordlink'; a.href = '#'; a.textContent = '語ページへ'; document.querySelector('.cmp-root, body').appendChild(a);
@@ -343,8 +345,8 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         return out;
       });
       const lum = (c) => rgb(c)[0];
-      check(`I ワークスペース（${nm}）：語リンクは無彩色の濃い灰で下線つき（紫紅でない）`, gray(g2.link) && lum(g2.link) <= 0x33 && /underline/.test(g2.deco), JSON.stringify({ c: g2.link, d: g2.deco }));
-      if (!g2.seg) check(`I ワークスペース（${nm}）：選択中タブの印は黒でなく濃い灰（#333 付近）`, gray(g2.tab) && lum(g2.tab) >= 0x2a && lum(g2.tab) <= 0x50, g2.tab);
+      check(`I ワークスペース（${nm}）：語リンクは濃い琥珀色で下線つき（紫紅でない。#744）`, g2.link === AMBER && /underline/.test(g2.deco), JSON.stringify({ c: g2.link, d: g2.deco }));
+      if (!g2.seg) check(`I ワークスペース（${nm}）：選択中タブの印は濃い琥珀色（#744）`, g2.tab === AMBER, g2.tab);
       else check(`I ワークスペース（${nm}）：選択中タブの印は黒い塊でなく、白い地のカプセル（#719 の区切りの切り替え）`, gray(g2.segBg) && lum(g2.segBg) >= 0xf5 && g2.segShadow !== 'none', JSON.stringify(g2));
       check(`I ワークスペース（${nm}）：背景は純白でない（#fafafa 付近）、本文の文字は純黒でない（#1a1a1a 付近）`, gray(g2.body) && lum(g2.body) >= 0xf5 && lum(g2.body) < 255 && gray(g2.text) && lum(g2.text) >= 0x14 && lum(g2.text) <= 0x28, `${g2.body} / ${g2.text}`);
       check(`I ワークスペース（${nm}）：面ヘッダーの帯・上線が無彩色`, gray(h.pane) && gray(h.bar), `${h.pane} / ${h.bar}`);
@@ -360,12 +362,12 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     const g = await open(browser, base + '/prep/luk/1-1-2');
     await g.page.waitForSelector('[data-gate-login]', { timeout: 15000 });
     const gt = await g.page.evaluate(() => { const b = document.querySelector('.cmp-gate-btn'); return { bg: getComputedStyle(b).backgroundColor, logo: !!document.querySelector('.cmp-gate-logo, .cmp-gate img'), home: !!document.querySelector('.cmp-gate a[href="/"]'), href: b.getAttribute('href'), title: document.title, text: document.querySelector('.cmp-gate').textContent }; });
-    check('I ログイン案内：ボタンが黒、ロゴ・BibleGreen へのリンクなし、タイトルに FishGate、戻り先は従来どおり', gray(gt.bg) && rgb(gt.bg)[0] < 40 && !gt.logo && !gt.home && /^FishGate：/.test(gt.title) && gt.href === '/account?return=%2Fprep%2Fluk%2F1-1-2' && /ルカの福音書 1:1–2/.test(gt.text), JSON.stringify({ bg: gt.bg, logo: gt.logo, home: gt.home, href: gt.href, title: gt.title }));
+    check('I ログイン案内：ボタンが黄土色、ロゴ・BibleGreen へのリンクなし、タイトルに FishGate、戻り先は従来どおり', gt.bg === OCHRE && !gt.logo && !gt.home && /^FishGate：/.test(gt.title) && gt.href === '/account?return=%2Fprep%2Fluk%2F1-1-2' && /ルカの福音書 1:1–2/.test(gt.text), JSON.stringify({ bg: gt.bg, logo: gt.logo, home: gt.home, href: gt.href, title: gt.title }));
     await shot(g.page, '644-login-gate.png');
     await g.ctx.close();
     const nf = await open(browser, base + '/prep/xyz/1', { token: 'token-a' });
     await nf.page.waitForSelector('[data-gate-dashboard]', { timeout: 15000 });
-    check('I 見つからない箇所の案内：ボタンが黒、BibleGreen へのリンクなし、タイトルに FishGate', await nf.page.evaluate(() => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(document.querySelector('.cmp-gate-btn')).backgroundColor); return +m[1] < 40 && m[1] === m[2] && m[2] === m[3] && !document.querySelector('.cmp-gate a[href="/"]') && /^FishGate：/.test(document.title); }));
+    check('I 見つからない箇所の案内：ボタンが黄土色、BibleGreen へのリンクなし、タイトルに FishGate', await nf.page.evaluate(() => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(document.querySelector('.cmp-gate-btn')).backgroundColor); return `${m[1]},${m[2]},${m[3]}` === '134,97,15' && !document.querySelector('.cmp-gate a[href="/"]') && /^FishGate：/.test(document.title); }));
     await nf.ctx.close();
     /* 共有 tokens.css は不変。読書画面（/）の緑はそのまま */
     const tk = fs.readFileSync(path.join(PUB, 'css/tokens.css'), 'utf8');
@@ -380,7 +382,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
   /* ───── J：スマホ表示（#646）：ダッシュボードの下部ナビ ───── */
   {
     const rgb = (c) => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); return m ? [+m[1], +m[2], +m[3]] : null; };
-    const gray = (c) => { const v = rgb(c); return !!v && Math.max(...v) - Math.min(...v) <= 6; };
+    const gray = (c) => { const v = rgb(c); return !!v && (v.join() === '117,70,0' || Math.max(...v) - Math.min(...v) <= 6); };   /* #744：選択中の文字は濃い琥珀色 */
     const navOf = (page) => page.evaluate(() => [...document.querySelectorAll('#dsh-nav .pnav-i')].map((e) => ({ id: e.dataset.pnav, l: e.querySelector('.pnav-l').textContent, ico: !!e.querySelector('svg'), href: e.getAttribute('href'), off: e.classList.contains('is-off'), cur: e.getAttribute('aria-current') })));
     const ready = (page) => page.waitForFunction(() => !document.getElementById('dsh-in').hidden && !document.querySelector('#dsh-viewed .dsh-loading'), null, { timeout: 15000 });
     /* 1. まだ箇所を開いていない端末 */
@@ -391,7 +393,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     check('J この端末でまだ箇所を開いていなくても、記録があれば読む・記録するは続きからの箇所へのリンク（#738）', n0[1].href === '/prep/rom/8-28#m=text' && n0[2].href === '/prep/rom/8-28#m=collected', JSON.stringify(n0));
     const geo = await d0.page.evaluate(() => { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); const n = document.getElementById('dsh-nav').getBoundingClientRect(); const last = [...document.querySelectorAll('#dsh-main > *')].filter((e) => e.offsetParent).pop().getBoundingClientRect();   /* #671：最後の行は白地（#dsh-main）の最後の要素。#dsh-main の下の余白が下部ナビの分 */ const s = getComputedStyle(document.getElementById('dsh-nav')); return { navTop: Math.round(n.top), navBottom: Math.round(n.bottom), vh: window.innerHeight, lastBottom: Math.round(last.bottom), bg: s.backgroundColor, border: s.borderTopColor, on: getComputedStyle(document.querySelector('#dsh-nav .pnav-i.on')).color }; });
     check('J 下部ナビは画面の下に固定され（#719：下端から浮くピル。下の余白 8px 以上）、いちばん下までスクロールしても最後の行を隠さない', geo.navBottom <= geo.vh - 8 && geo.navBottom >= geo.vh - 40 && geo.lastBottom <= geo.navTop, JSON.stringify(geo));
-    check('J 下部ナビは無彩色（白黒・グレー階調）', gray(geo.bg) && gray(geo.border) && gray(geo.on), JSON.stringify(geo));
+    check('J 下部ナビは中立色と差し色だけ', gray(geo.bg) && gray(geo.border) && gray(geo.on), JSON.stringify(geo));
     check('J スマホのダッシュボード：横にはみ出さない・エラーなし', (await noOverflow(d0.page)) && !d0.page.errors.length, d0.page.errors.join(' / '));
     await shot(d0.page, '646-dashboard-sp.png');
     /* 2. 作業台を開いた後：最後に開いた箇所のその面へ */

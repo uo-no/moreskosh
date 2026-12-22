@@ -135,7 +135,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       metaDesc: document.querySelector('meta[name=description]')?.content || '',
       faq: [...document.querySelectorAll('.fg-faq summary')].map((e) => e.textContent),
       faqText: document.querySelector('.fg-faq')?.textContent || '',
-      dark: [...document.querySelectorAll('section')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(11, 11, 11)').map((e) => e.className),
+      dark: [...document.querySelectorAll('section')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(38, 37, 33)')   /* #744：黄色版の濃い面（--fg-y-night） */.map((e) => e.className),
       copy: document.querySelector('.fg-copy')?.textContent,
       text: document.body.innerText,
       /* #688：「しないこと」宣言の短い版（section.fg-not）は凍結文で moreSkosh・BibleGreen の名を含む。N はその外側で確かめる */
@@ -192,7 +192,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     /* 無彩色のみ：見えている要素の文字色・背景色・枠線色に彩度のある色がない */
     const chroma = await page.evaluate(() => {
       const bad = [];
-      const sat = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return false; const [r, g, b, a] = m[1].split(',').map((x) => parseFloat(x)); if (a === 0) return false; return Math.max(r, g, b) - Math.min(r, g, b) > 6; };
+      const sat = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return false; const [r, g, b, a] = m[1].split(',').map((x) => parseFloat(x)); if (a === 0) return false; if (['117,70,0', '134,97,15', '203,189,152'].includes(`${r},${g},${b}`)) return false; return Math.max(r, g, b) - Math.min(r, g, b) > 14; };
       for (const el of [document.documentElement, ...document.querySelectorAll('body, body *')]) {
         if (el.closest('.fg-chrome .dots')) continue; /* #736：ブラウザ窓の信号色の3つのボタン（端末の再現）だけは例外 */
         const cs = getComputedStyle(el);
@@ -200,9 +200,9 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       }
       return bad;
     });
-    check('O 文字・面・枠の色は無彩色のみ（緑のアクセントを持ち込まない）。見本画面の背景のミント色のパネルは背景グラデーションの装飾、ブラウザ窓の信号色の3つのボタンは端末の再現で、いずれも #736 の指示による', chroma.length === 0, chroma.slice(0, 5).join(' ／ '));
+    check('O 文字・面・枠の色は中立色と黄色版の差し色（琥珀・黄土）だけ（#744。緑は持ち込まない）。見本画面の背景のミント色のパネルは背景グラデーションの装飾、ブラウザ窓の信号色の3つのボタンは端末の再現で、いずれも #736 の指示による', chroma.length === 0, chroma.slice(0, 5).join(' ／ '));
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    check('P 背景は白', bg === 'rgb(255, 255, 255)', bg);
+    check('P 背景は白に近い中立色（#744）', bg === 'rgb(253, 253, 252)', bg);
     await page.evaluate(() => window.scrollTo(0, 1400)); await page.waitForTimeout(500);
     check('W9b 冒頭が外れるまでスクロールすると、上部の帯の FishGate が現れる（導線は残る。#735）', await page.evaluate(() => getComputedStyle(document.querySelector('.fg-top b')).opacity) === '1');
     await page.evaluate(() => window.scrollTo(0, 0));

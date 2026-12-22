@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" class="fg-yellow">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,18 +31,12 @@
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/fishgate.css">
 <style>
 /* FishGate は BibleGreen から独立した別サービス。色は無彩色のみ＝白黒とグレー階調（#642 追記、/prep/dashboard と同じ方針）。
    共有の css/tokens.css は変えず、このページに閉じてトークンを上書きする（読書画面の緑はそのまま）。
    エイリアス（--text-main・--border-soft 等）は tokens.css 側で元のトークンを参照しているので、ここで元の値を替えれば追随する。
    背景は白、文字は黒・灰、アクセントは黒、枠線は中立の灰。 */
-:root {
-    --bg: #ffffff; --bg-panel: #f2f2f2; --bg-inset: #f5f5f5;
-    --text: #1a1a1a; --text-sub: #555555; --text-hint: #8c8c8c;
-    --accent: #111111; --accent-light: rgba(0,0,0,0.04); --accent-mid: rgba(0,0,0,0.14);
-    --border: #e5e5e5; --border-strong: #d0d0d0;
-    --focus-ring: #111111;
-}
 </style>
 <style>
 /* 入口ページの見せ方（#650 方向性 v2 → #655 v4）。初めて来る人の面なので、dashboard・ワークスペースの静けさとは分けて、入口だけ派手にする。
@@ -58,13 +52,13 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-wide { max-width: 1240px; }
 
 /* 上部の帯：すりガラス（白の半透明＋ぼかし）で浮かせる */
-.fg-top { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,0.72); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(0,0,0,0.06); }
+.fg-top { position: sticky; top: 0; z-index: 10; background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid var(--border); }
 .fg-top .fg-in { display: flex; align-items: center; min-height: 48px; }
 .fg-top b { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); letter-spacing: -0.01em; }
 
 /* 黒→灰の文字グラデーション（見出し・数字の主役に使う）。黒い帯の上では白→灰（.fg-gradw） */
-.fg-grad { background: linear-gradient(180deg, #0a0a0a 0%, #2a2a2a 45%, #7a7a7a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-.fg-gradw { background: linear-gradient(180deg, #ffffff 0%, #e6e6e6 50%, #8a8a8a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.fg-grad { background: linear-gradient(180deg, var(--fg-y-heading) 0%, var(--fg-y-heading) 55%, var(--fg-y-ochre) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.fg-gradw { background: linear-gradient(180deg, var(--fg-y-night-text) 0%, var(--fg-y-night-text) 50%, var(--fg-y-night-sub) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 
 /* ── 1. 冒頭：白地に巨大な見出し。背景にギリシャ語を薄く大きく敷く ── */
 .fg-hero { position: relative; overflow: hidden; text-align: center; padding: calc(var(--space-8) * 1.1) 0 0; } /* #731：冒頭を締め、ボタンを最初の一画面に入れる */
@@ -95,7 +89,7 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
    #655：画面を一回り大きく（.fg-wide）、奥へ傾けて浮かせる。下に影の光、上に白い照り返し。動きありのときは、
    画面に入るとき大きく傾いた状態から起き上がり、その後もゆっくり浮き沈みする（reduce では静止。傾きだけ残す）。 */
 .fg-band { position: relative; margin-top: calc(var(--space-8) * 1.25); padding: calc(var(--space-8) * 1.25) 0 var(--space-8);
-  background: linear-gradient(180deg, rgba(0,0,0,0) 0, #ebebeb calc(var(--space-8) * 1.25), #dcdcdc 100%); }
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0, var(--fg-y-panel) calc(var(--space-8) * 1.25), var(--fg-y-panel-deep) 100%); }
 .fg-band::before { /* 画面の上に差す白い照り返し */
   content: ""; position: absolute; left: 50%; top: calc(var(--space-8) * 0.5); width: min(1100px, 90%); height: 420px; transform: translateX(-50%); pointer-events: none;
   background: radial-gradient(50% 50% at 50% 40%, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%); }
@@ -206,42 +200,42 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 /* ── 2. こんな備えに・備えの流れ（#731）：小さな見出し＋説明の格子。1画面1主張・余白を広く・要素を絞る ── */
 .fg-lead { margin: var(--space-md) 0 0; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.8; }
 .fg-needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); margin: var(--space-7) 0 0; padding: 0; list-style: none; }
-.fg-needs li { padding: var(--space-lg) 0 0; border-top: 2px solid #111; font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-main); line-height: 1.8; }
+.fg-needs li { padding: var(--space-lg) 0 0; border-top: 2px solid var(--border-strong); font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-main); line-height: 1.8; }
 .fg-flow { margin: var(--space-7) 0 0; padding: 0; list-style: none; counter-reset: fgstep; }
-.fg-step { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-xl); padding: var(--space-xl) 0; border-top: 1px solid rgba(0,0,0,0.12); }
-.fg-step:last-child { border-bottom: 1px solid rgba(0,0,0,0.12); }
+.fg-step { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-xl); padding: var(--space-xl) 0; border-top: 1px solid var(--border-strong); }
+.fg-step:last-child { border-bottom: 1px solid var(--border-strong); }
 .fg-step h3 { margin: 0; font-size: clamp(var(--text-title), 2.2vw, var(--text-headline)); font-weight: var(--weight-bold); line-height: 1.35; letter-spacing: -0.01em; }
-.fg-step h3::before { counter-increment: fgstep; content: counter(fgstep); display: block; margin-bottom: var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-hint); letter-spacing: 0.08em; }
+.fg-step h3::before { counter-increment: fgstep; content: counter(fgstep); display: block; margin-bottom: var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--fg-strong); letter-spacing: 0.08em; }
 .fg-step p { margin: 0; font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-sub); line-height: 1.85; }
 .fg-step .fg-uses { margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-hint); line-height: 1.6; }
 /* スポルジョンの引用（#731）：流れの中、該当する段の下に置く。左の線と出典で引用として示す */
 .fg-sp { grid-column: 2; margin: var(--space-lg) 0 0; }
 .fg-sp .fg-intro { margin: 0 0 var(--space-sm); font-size: var(--text-body); color: var(--text-sub); }
-.fg-sp blockquote { margin: 0; padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); border-left: 2px solid #111; }
+.fg-sp blockquote { margin: 0; padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); border-left: 2px solid var(--border-strong); }
 .fg-sp blockquote p { margin: 0; font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-main); line-height: 1.85; }
 .fg-sp figcaption { margin-top: var(--space-xs); padding-left: var(--space-lg); font-size: var(--text-caption); color: var(--text-hint); }
 
 /* ── 3. 今の学び方に、どう足すか（#655 追補。比較表から組み替え） ── */
 .fg-add { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); margin-top: var(--space-7); }
-.fg-addc { padding: clamp(var(--space-md), 2.4vw, var(--space-xl)); border-radius: calc(var(--radius-l) * 1.25); background: #fff; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 40px 80px -40px rgba(0,0,0,0.3), 0 12px 24px -16px rgba(0,0,0,0.18); }
+.fg-addc { padding: clamp(var(--space-md), 2.4vw, var(--space-xl)); border-radius: calc(var(--radius-l) * 1.25); background: var(--fg-y-card); border: 1px solid var(--border); box-shadow: 0 40px 80px -40px rgba(0,0,0,0.3), 0 12px 24px -16px rgba(0,0,0,0.18); }
 .fg-addc h3 { margin: 0; font-size: clamp(var(--text-title), 2.2vw, var(--text-headline)); font-weight: var(--weight-bold); line-height: 1.3; letter-spacing: -0.01em; }
 .fg-addc p { margin: var(--space-md) 0 0; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
 .fg-nohaves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); margin-top: var(--space-lg); }
 .fg-nohaves .fg-nohave { margin-top: 0; }
-.fg-nohave { margin-top: var(--space-lg); padding: var(--space-lg) clamp(var(--space-md), 2.4vw, var(--space-xl)); border-radius: var(--radius-l); border: 1.5px dashed rgba(0,0,0,0.3); background: #f6f6f6; }
+.fg-nohave { margin-top: var(--space-lg); padding: var(--space-lg) clamp(var(--space-md), 2.4vw, var(--space-xl)); border-radius: var(--radius-l); border: 1.5px dashed var(--border-strong); background: var(--bg-panel); }
 .fg-nohave b { display: block; font-size: var(--text-body-lg); }
 .fg-nohave ul { margin: var(--space-sm) 0 0; padding: 0 0 0 1.2em; color: var(--text-sub); font-size: var(--text-body-lg); line-height: 1.9; }
 
 /* ── 4. どんな道具か：黒い帯の面（#655 で料金ではなくこちらを黒にした） ── */
-.fg-dark { background: radial-gradient(60% 50% at 30% 0%, #2a2a2a 0%, #0b0b0b 60%), #0b0b0b; color: #f2f2f2; overflow: hidden; }
+.fg-dark { background: var(--fg-y-night); color: var(--fg-y-night-text); overflow: hidden; }
 .fg-dark .fg-bgword2 { position: absolute; right: -4%; bottom: -6%; font-family: var(--font-greek); font-size: clamp(calc(var(--text-display) * 3), 18vw, calc(var(--text-display) * 9)); line-height: 1; color: rgba(255,255,255,0.045); white-space: nowrap; pointer-events: none; user-select: none; }
 .fg-dark .fg-glow::before { background: radial-gradient(50% 50% at 40% 50%, rgba(255,255,255,0.12), rgba(255,255,255,0) 70%); }
 .fg-what .fg-in { position: relative; }
-.fg-what p { text-wrap: pretty; margin: var(--space-lg) 0 0; max-width: min(100%, 48em); font-size: clamp(var(--text-body-lg), 1.7vw, var(--text-headline)); color: #bdbdbd; line-height: 1.9; }
+.fg-what p { text-wrap: pretty; margin: var(--space-lg) 0 0; max-width: min(100%, 48em); font-size: clamp(var(--text-body-lg), 1.7vw, var(--text-headline)); color: var(--fg-y-night-sub); line-height: 1.9; }
 /* 名の由来：ネヘミヤ記 3:3（口語訳の本文そのまま。#653 項目8）。飾りではなく引用として、左の線と出典で示す */
 .fg-quote { margin: var(--space-7) 0 0; max-width: 100%; padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); border-left: 2px solid rgba(255,255,255,0.6); }
-.fg-quote p { margin: 0; max-width: none; font-size: clamp(var(--text-body-lg), 1.7vw, var(--text-headline)); color: #ffffff; line-height: 1.8; }
-.fg-quote figcaption { margin-top: var(--space-sm); font-size: var(--text-body); color: #8c8c8c; }
+.fg-quote p { margin: 0; max-width: none; font-size: clamp(var(--text-body-lg), 1.7vw, var(--text-headline)); color: var(--fg-y-night-text); line-height: 1.8; }
+.fg-quote figcaption { margin-top: var(--space-sm); font-size: var(--text-body); color: var(--fg-y-night-sub); }
 .fg-what .fg-quote + p { margin-top: var(--space-7); }
 .fg-what .fg-ai { margin-top: var(--space-8); max-width: none; font-size: clamp(var(--text-headline), 4.6vw, calc(var(--text-display) * 2)); font-weight: var(--weight-bold); line-height: 1.3; letter-spacing: -0.02em; }
 
@@ -257,23 +251,23 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 /* ── 5. 現在のご案内（#694）：料金の提示を外し、「しないこと」と同じ静かな文章の組み方にした。大きな数字は出さない ── */
 .fg-center { text-align: center; }
 .fg-guide .fg-in { max-width: 860px; }
-.fg-guide h2#fg3 { font-size: var(--text-title); line-height: 1.4; letter-spacing: 0; color: var(--text-main); }
+.fg-guide h2#fg3 { font-size: var(--text-title); line-height: 1.4; letter-spacing: 0; color: var(--fg-strong); }
 .fg-guide p { margin: var(--space-md) 0 0; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
 
 /* ── 6. よくある質問：details/summary（JS なしで開閉） ── */
-.fg-faq { max-width: 860px; margin: var(--space-7) auto 0; border-top: 1px solid rgba(0,0,0,0.12); }
-.fg-faq details { border-bottom: 1px solid rgba(0,0,0,0.12); }
+.fg-faq { max-width: 860px; margin: var(--space-7) auto 0; border-top: 1px solid var(--border-strong); }
+.fg-faq details { border-bottom: 1px solid var(--border-strong); }
 .fg-faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-md); padding: var(--space-lg) 0; font-size: clamp(var(--text-body-lg), 1.8vw, var(--text-title)); font-weight: var(--weight-semibold); color: var(--text-main); }
 .fg-faq .fg-q { flex: 1; min-width: 0; }
 .fg-faq summary::-webkit-details-marker { display: none; }
-.fg-faq summary::after { content: "+"; margin-left: auto; flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(0,0,0,0.18); font-size: 20px; font-weight: 400; transition: transform .25s ease; }
+.fg-faq summary::after { content: "+"; margin-left: auto; flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); font-size: 20px; font-weight: 400; transition: transform .25s ease; }
 .fg-faq details[open] summary::after { transform: rotate(45deg); }
 .fg-faq summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
 .fg-faq details p { margin: 0 0 var(--space-lg); max-width: 40em; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
 
 /* ── 7. ボタン：冒頭と最下部の2か所。文言・行き先（/prep/dashboard）は同じ（#653） ── */
 .fg-cta { text-align: center; }
-.fg-cta .fg-ctabox { position: relative; padding: calc(var(--space-8) * 1.25) var(--space-lg); border-radius: calc(var(--radius-l) * 2); background: radial-gradient(60% 80% at 50% 0%, #f0f0f0, #ffffff 70%); border: 1px solid rgba(0,0,0,0.08); overflow: hidden; }
+.fg-cta .fg-ctabox { position: relative; padding: calc(var(--space-8) * 1.25) var(--space-lg); border-radius: calc(var(--radius-l) * 2); background: radial-gradient(60% 80% at 50% 0%, var(--fg-y-panel), var(--fg-y-card) 70%); border: 1px solid var(--border); overflow: hidden; }
 .fg-cta h2 { margin-bottom: var(--space-xl); }
 .fg-act { margin-top: var(--space-lg); }
 .fg-act p { margin: var(--space-xs) 0 0; font-size: var(--text-caption); color: var(--text-sub); }
@@ -281,19 +275,19 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-cta p { margin: var(--space-md) 0 0; font-size: var(--text-body); color: var(--text-sub); }
 .fg-act p.fg-steps, .fg-cta p.fg-steps { color: var(--text-sub); } /* #668：流れ（答える→完成する→保存して無料ではじめる）の1行 */
 .fg-act p.fg-trial, .fg-cta p.fg-trial { color: var(--text-main); font-weight: var(--weight-semibold); } /* #667・#694：CTA の下の「カードは要りません。すぐに試せます。」 */
-a.fg-btn { position: relative; display: inline-block; padding: calc(var(--space-md) * 1.15) calc(var(--space-7) * 1.1); background: linear-gradient(180deg, #2b2b2b, #050505); color: #fff; border-radius: var(--radius-pill); text-decoration: none; font-size: var(--text-title); font-weight: var(--weight-semibold); letter-spacing: 0.01em;
+a.fg-btn { position: relative; display: inline-block; padding: calc(var(--space-md) * 1.15) calc(var(--space-7) * 1.1); background: var(--fg-btn); color: var(--fg-y-on-ochre); border-radius: var(--radius-pill); text-decoration: none; font-size: var(--text-title); font-weight: var(--weight-semibold); letter-spacing: 0.01em;
   box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 18px 40px -12px rgba(0,0,0,0.5); transition: transform .25s ease, box-shadow .25s ease; }
 a.fg-btn:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 26px 50px -14px rgba(0,0,0,0.55); }
 a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
 /* ── 8. しないこと（キュー #688）：宣言の短い版。最終 CTA の後・フッターの前。文面は 2026-12-16 確定の凍結文。全文は /about ── */
 .fg-not .fg-in { max-width: 860px; }
-.fg-not h2#fg7 { font-size: var(--text-title); line-height: 1.4; letter-spacing: 0; color: var(--text-main); }
+.fg-not h2#fg7 { font-size: var(--text-title); line-height: 1.4; letter-spacing: 0; color: var(--fg-strong); }
 .fg-not p, .fg-not li { font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
 .fg-not p { margin: var(--space-md) 0 0; }
 .fg-not ul { margin: var(--space-md) 0 0; padding-left: var(--space-lg); }
 .fg-not li + li { margin-top: var(--space-xs); }
 .fg-not a { color: var(--text-main); }
-.fg-foot { margin-top: var(--space-8); padding: var(--space-lg) 0 var(--space-xl); border-top: 1px solid rgba(0,0,0,0.08); font-size: var(--text-caption); color: var(--text-sub); display: flex; gap: var(--space-lg); flex-wrap: wrap; justify-content: center; }
+.fg-foot { margin-top: var(--space-8); padding: var(--space-lg) 0 var(--space-xl); border-top: 1px solid var(--border); font-size: var(--text-caption); color: var(--text-sub); display: flex; gap: var(--space-lg); flex-wrap: wrap; justify-content: center; }
 .fg-foot a { color: var(--text-sub); text-decoration: none; }
 .fg-foot a:hover { color: var(--text-main); text-decoration: underline; }
 
@@ -324,7 +318,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   a.fg-btn { max-width: 100%; box-sizing: border-box; font-size: var(--text-body-lg); letter-spacing: 0; padding: var(--space-md) var(--space-lg); }
   .fg-core { line-height: 1.75; }
   .fg-lede { padding: var(--space-xl) 0 0; }
-  .fg-band { margin-top: var(--space-xl); padding: var(--space-8) 0 var(--space-xl); background: linear-gradient(180deg, rgba(0,0,0,0) 0, #ebebeb calc(var(--space-8) * 0.75), #dcdcdc 100%); }
+  .fg-band { margin-top: var(--space-xl); padding: var(--space-8) 0 var(--space-xl); background: linear-gradient(180deg, rgba(0,0,0,0) 0, var(--fg-y-panel) calc(var(--space-8) * 0.75), var(--fg-y-panel-deep) 100%); }
   /* #733（追加指示）：スマホ幅でも PC は横長の比率のまま、枠全体を縮小して収める（設計幅 1000px を --fg-s 倍。倍率と高さは landing-fit.js が置く）。
      スマホの画面は丸い枠のまま縮小して PC の右下に重ねる。どちらも横にはみ出さない */
   .fg-cap { font-size: var(--text-caption); }
@@ -360,7 +354,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-hero .fg-act { margin-top: clamp(var(--space-lg), 3.2vh, var(--space-xl)); }
 .fg-hero a.fg-btn { padding: 0 var(--space-xl); min-height: 48px; display: inline-flex; align-items: center; justify-content: center; font-size: var(--text-body-lg); letter-spacing: 0; white-space: nowrap; max-width: 100%; box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 8px 20px -10px rgba(0,0,0,0.45); }
 .fg-hero a.fg-btn:hover { box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 12px 24px -10px rgba(0,0,0,0.5); }
-.fg-hero .fg-act p.fg-trial { margin-top: var(--space-sm); font-size: var(--text-caption); font-weight: var(--weight-regular, 400); color: #6b6b6b; }
+.fg-hero .fg-act p.fg-trial { margin-top: var(--space-sm); font-size: var(--text-caption); font-weight: var(--weight-regular, 400); color: var(--text-sub); }
 .fg-hero .fg-band { margin-top: clamp(72px, 11vh, 144px); }
 /* 背景のギリシャ語の透かし：コピーと重なって窮屈に見える原因になるので、薄くして目立たせない（外してはいない） */
 .fg-bgword { color: rgba(0,0,0,0.024); }
@@ -430,7 +424,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 /* #736（追加指示2）：緑っぽさをなくし、Apple の参考写真に寄せる。背景はごく淡い無彩色の無地（ミント・緑は使わない）。
    ノートPC の画面は FishGate を画面いっぱいに広げず、デスクトップ（壁紙・上端のメニューバー・下端の Dock）を残し、その内側に角丸のブラウザ窓を置く。
    スマホは縦長（約 19.5:9）で、高さをノートPC全体の約 80% にして左前方に重ねる（倍率は landing-fit.js が PC・スマホ幅の両方で設定）。 */
-.fg-panel { background: #f3f3f5; background-image: none; box-shadow: none; }
+.fg-panel { background: var(--fg-y-panel); background-image: none; box-shadow: none; }
 .fg-pcfit { width: 86%; }
 .fg-pcfit .fg-stage { box-shadow: 0 0 0 1px rgba(255,255,255,0.1) inset, 0 40px 60px -28px rgba(0,0,0,0.38), 0 14px 24px -14px rgba(0,0,0,0.3); }
 .fg-lapbase { box-shadow: 0 18px 30px -14px rgba(0,0,0,0.35); }
