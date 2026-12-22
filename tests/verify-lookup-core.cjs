@@ -87,5 +87,52 @@ check('履歴：20件まで。ピン留めは数えない', h.list.length === 21
 check('保存の読み戻し：壊れた項目・未知の範囲は捨てる', LC.cleanList([null, { q: { on: {}, scope: 'x' } }, { id: 'a', q: JSON.parse(JSON.stringify(q)), pin: 1 }]).length === 1 && LC.cleanList('x').length === 0);
 const LB = { pos: { noun: '名詞' }, morph: CD.MORPH_JA, role: CD.SYN_ROLE_JA };
 check('要約と式', /^λόγος／語義/.test(LC.summary(q, LB)) && /^lemma = "λόγος" AND sense/.test(LC.formula(ix, q, o)) && /IN JHN$/.test(LC.formula(ix, q, o)), LC.formula(ix, q, o).replace('\n', ' '));
+
+/* #742：自由な組み立て（空から）・著者を選ぶ・意味領域の全体・分布・文・並べ替え */
+const b0 = LC.blank('nt');
+check('空の探し方は実行しない・文も出さない', LC.run(ix, b0, o) === null && LC.sentence(b0, LB) === '' && !LC.activeConds(b0).length);
+const on = (x, c, v) => LC.toggle({ ...LC.clone(x), ...v }, c, true);
+const PAUL = ix.data.meta.authors.find((a) => a.id === 'paul');
+const verb = on(on(b0, 'form', { form: { class: 'verb', mood: 'imperative' } }), 'role', { role: 'v' });
+same('語なし：形（動詞・命令法）＋役割（動詞）、新約全体', verb, null, (x) => x.class === 'verb' && x.mood === 'imperative' && x.role === 'v');
+const paul = LC.setScope(verb, 'author', PAUL);
+same('著者を選ぶ（パウロ）：いまの箇所によらない', paul, o, (x) => PAUL.books.includes(x.book) && x.class === 'verb' && x.mood === 'imperative' && x.role === 'v');
+check('著者を選ぶと旧約の箇所でも使える／「この著者」は使えない', LC.run(ix, paul, ot).count === LC.run(ix, paul, o).count && !LC.usable(ix, LC.setScope(verb, 'author'), ot).ok);
+check('範囲を替えると、選んだ著者は残らない', !LC.setScope(paul, 'nt').author && LC.ladder(ix, paul, o).filter((x) => x.kind === 'scope').every((x) => x.key === 'nt' && !x.q.author));
+const inTop = (x, top) => { const s = CD.parseSenseValue(senseMap[x.verseId]); return !!s && s.ids.some((i) => { const r = domains.senses[`${s.strong}:${i}`]; return r && String(r[0]).startsWith(top); }); };
+const love = on(b0, 'dom', { dom: { code: '025', label: 'x', all: true } });
+const rl = same('意味領域の全体（下位を含む・語なし）', love, null, (x) => inTop(x, '025'));
+check('意味領域の全体は、下位の1つより多い', LC.run(ix, on(b0, 'dom', { dom: { code: '025003', label: 'x' } }), null).count < rl.count);
+const five = on(on(on(on(b0, 'word', { lemma: 'ἀγαπάω'.normalize('NFC') }), 'form', { form: { class: 'verb' } }), 'dom', { dom: { code: '025', label: 'x', all: true } }), 'na28', {});
+const fs5 = LC.ladder(ix, five, null);
+check('自由な組み立ての階段：減らない・各段は実行した件数', fs5.length === 3 && [LC.run(ix, five, null).count, ...fs5.map((x) => x.count)].every((n, i, a) => !i || n >= a[i - 1]) && fs5.every((x) => LC.run(ix, x.q, null).count === x.count), fs5.map((x) => x.key + x.count).join(' '));
+const g26 = LC.setWord({ ...q, role: 's' }, { lemma: 'ἀγάπη', strong: 'G26', sense: null });
+check('語を替えると語義は外れ、ほかの条件は残る', g26.on.word && !g26.on.sense && g26.sense === null && g26.role === 's' && LC.activeConds(g26)[0] === 'word');
+
+const rw = LC.run(ix, { ...w, scope: 'nt' }, o), dn = LC.dist(ix, { ...w, scope: 'nt' }, o, rw);
+const perBook = (b) => new Set(toks.filter((x) => L(x) && x.book === b).map((x) => x.verseId.slice(0, 9))).size;
+check('分布（新約全体）：27書。書ごとの節の数は数え直しと同じ', dn.by === 'book' && dn.rows.length === 27 && dn.rows.every((r) => r.count === perBook(r.book)) && dn.rows.reduce((a, r) => a + r.count, 0) === rw.count);
+const rc = LC.run(ix, w, o), dc = LC.dist(ix, w, o, rc);
+check('分布（この書）：章ごと。当たりの無い章も 0 で返す', dc.by === 'ch' && dc.rows.length === 21 && dc.rows.some((r) => !r.count) && dc.rows.reduce((a, r) => a + r.tokens, 0) === rc.tokens);
+
+check('文：形・役割・意味領域・語・本文の違い', LC.sentence({ ...on(five, 'role', { role: 'v' }) }, { ...LB, pos: { verb: '動詞' } }, '新約全体') === `新約全体から、形が「動詞」、役割が「動詞」、意味領域が「x」の「${five.lemma}」を含む、本文の違いのある節を探します。`, LC.sentence(on(five, 'role', { role: 'v' }), { ...LB, pos: { verb: '動詞' } }, '新約全体'));
+check('文：本文の違いだけ／語なし', LC.sentence(on(b0, 'na28', {}), LB) === '新約全体から、本文の違いのある節を探します。' && LC.sentence(on(b0, 'role', { role: 's' }), LB) === '新約全体から、役割が「主語」の語を含む節を探します。');
+check('式：著者・意味領域の全体。索引が無くても書ける', /IN ROM, 1CO/.test(LC.formula(ix, paul, o)) && /domain LIKE 025\*/.test(LC.formula(ix, love, null)) && /IN JHN$/.test(LC.formula(null, w, o)));
+
+const back1 = LC.cleanQuery(JSON.parse(JSON.stringify({ ...love, scope: 'author', author: { id: 'paul', label: 'パウロ', x: 1 }, show: 'dist' })));
+check('保存の読み戻し：著者・領域の全体・並べ方が残る', back1.author.id === 'paul' && !('x' in back1.author) && back1.dom.all === true && back1.show === 'dist' && LC.cleanQuery({ ...love, show: 'zz' }).show === undefined);
+check('同じ探し方か：著者・並べ方が違えば別', new Set([paul, LC.setScope(paul, 'author'), { ...paul, show: 'dist' }].map(LC.keyOf)).size === 3 && LC.keyOf(paul) === LC.keyOf(LC.clone(paul)));
+
+/* #739 で保存した形（ord なし）→ それまでの並び（新しい順）のまま。並べ替えは実行・保存・読み戻しで崩れない */
+const W3 = [0, 1, 2].map((i) => LC.fromWord(ix.data.lemmas[i], '', null));
+let pl = LC.cleanList(W3.map((x, i) => ({ id: 'p' + i, q: x, at: 100 + i, pin: true, name: i ? '' : 'な' })).concat([{ id: 'h', q: w, at: 50, pin: false, name: '' }]));
+const ids = () => LC.pins(pl).map((x) => x.id).join();
+check('並び：#739 で保存した分は新しい順で始まる', ids() === 'p2,p1,p0' && LC.pins(pl)[2].name === 'な');
+LC.movePin(pl, 'p0', -1); check('並べ替え：1つ上へ', ids() === 'p2,p0,p1');
+LC.movePin(pl, 'p2', -1); LC.movePin(pl, 'p1', 1); check('並べ替え：端では動かない', ids() === 'p2,p0,p1');
+pl = LC.remember(pl, W3[1], 9999).list; check('並び：実行しても変わらない', ids() === 'p2,p0,p1' && pl[0].id === 'p1');
+pl = LC.cleanList(JSON.parse(JSON.stringify(pl))); check('並び：読み戻しても残る', ids() === 'p2,p0,p1');
+LC.setPin(pl, 'h', true); check('保存すると一番上に入る', ids() === 'h,p2,p0,p1');
+LC.setPin(pl, 'p0', false); check('保存をやめると一覧から外れ、履歴に戻る', ids() === 'h,p2,p1' && pl.some((x) => x.id === 'p0' && !x.pin && !x.name));
 console.log(fail ? `\n${fail} FAIL` : '\nALL PASS');
 process.exit(fail ? 1 : 0);

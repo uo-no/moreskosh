@@ -7,9 +7,11 @@
  *     sense: { strong, ids: ['1'], label } | null,     この箇所での語義。候補が複数なら ids を全部持つ（どれか1つに決めない）
  *     form:  { class, case, number, … } | null,        品詞・形態（値のあるものだけを条件にする）
  *     role:  's' | null,                               本文データの役割の印（印の無い語は推定しない）
- *     dom:   { code, label } | null,                   意味領域（sense-domains.json のコード）
+ *     dom:   { code, label, all? } | null,             意味領域（sense-domains.json のコード）。all＝その領域の下位まで全部
  *     on:    { word, sense, form, role, dom, na28 },   条件に使うかどうか
  *     scope: 'here' | 'book' | 'author' | 'nt',        範囲。here・book・author は「いまの箇所」から決まるので、箇所が変わると当て直される
+ *     author: { id, label } | 無し,                    範囲 author で著者を選んだとき（#742）。無ければ「いまの箇所の著者」
+ *     show:  'dist' | 'count' | 無し,                  並べ方（#742）。無ければ節の行
  *   }
  * 件数は、索引（assets/data/lookup/nt.json）を全件数えた実測だけを返す。
  * 語義・意味領域は sense-map.json の割り当てで照合する。割り当てが「候補の集合」の語は、候補のどれかが条件に合えば当たりとし、
@@ -22,6 +24,12 @@
   const FORM_KEYS = ['class', 'case', 'number', 'gender', 'person', 'tense', 'voice', 'mood'];
   const COND_LABEL = { word: '語', sense: '語義', form: '形', role: '役割', dom: '意味領域', na28: '本文の違い' };
   const SCOPE_LABEL = { here: 'この箇所', book: 'この書', author: 'この著者', nt: '新約全体' };
+  const SHOWS = ['rows', 'dist', 'count'];
+  const SHOW_LABEL = { rows: '節の行', dist: '分布', count: '件数' };
+  const showOf = (q) => (q.show === 'dist' || q.show === 'count' ? q.show : 'rows');
+  /* 範囲が「いまの箇所」から決まるか（著者を選んであれば、箇所によらない） */
+  const needsPlace = (q) => q.scope !== 'nt' && !(q.scope === 'author' && q.author);
+  const scopeText = (q) => (q.scope === 'author' && q.author ? `著者：${q.author.label}` : SCOPE_LABEL[q.scope]);
   const nfc = (s) => String(s == null ? '' : s).normalize('NFC');
   const pad3 = (n) => String(n).padStart(3, '0');
   const clone = (q) => JSON.parse(JSON.stringify(q));
@@ -61,8 +69,9 @@
   /* ───────── 範囲 ───────── */
   const authorOf = (ix, book) => ix.data.meta.authors.find((a) => a.books.includes(book)) || null;
   /* origin＝{ book, ch, from, to, ch2?, to2? }（いまの箇所）。戻り値：この節が範囲に入るか。旧約の箇所などで決まらないときは null */
-  function scopeTest(ix, scope, o) {
+  function scopeTest(ix, scope, o, author) {
     if (scope === 'nt') return () => true;
+    if (scope === 'author' && author) { const a = ix.data.meta.authors.find((x) => x.id === author.id); return a ? (b) => a.books.includes(b) : null; }
     if (!o || !ix.bookKeys.includes(o.book)) return null;
     if (scope === 'book') return (b) => b === o.book;
     if (scope === 'author') { const a = authorOf(ix, o.book); return a ? (b) => a.books.includes(b) : null; }
@@ -73,8 +82,8 @@
   /* 使える探し方か。使えないときは理由（画面にそのまま出す文） */
   function usable(ix, q, o) {
     if (!activeConds(q).length) return { ok: false, reason: '条件がありません。条件を1つ以上選んでください。' };
-    if (q.scope !== 'nt' && (!o || !ix.bookKeys.includes(o.book))) {
-      return { ok: false, reason: `旧約の箇所では、範囲「${SCOPE_LABEL[q.scope]}」は使えません（語の索引は新約だけです）。範囲を「新約全体」にすると使えます。` };
+    if (needsPlace(q) && (!o || !ix.bookKeys.includes(o.book))) {
+      return { ok: false, reason: `旧約の箇所では、範囲「${scopeText(q)}」は使えません（語の索引は新約だけです）。範囲を「新約全体」にすると使えます。` };
     }
     if ((q.on.sense && !ix.hasSense) || (q.on.dom && !(ix.hasSense && ix.hasDomains))) return { ok: false, reason: '語義のデータを読み込めていないため、この条件は使えません。接続を確かめてください。' };
     return { ok: true, reason: '' };
@@ -100,12 +109,28 @@
     return n;
   }
 
+  /* 範囲を替える。author＝選んだ著者（無ければ、いまの箇所の著者） */
+  function setScope(q, scope, author) {
+    const n = clone(q);
+    n.scope = scope;
+    delete n.author;
+    if (scope === 'author' && author) n.author = { id: author.id, label: author.label };
+    return n;
+  }
+  /* 語を替える。語義は語に属するので、候補に付いてきたもの以外は外す。ほかの条件はそのまま */
+  function setWord(q, { lemma, strong, sense }) {
+    const n = clone(q);
+    n.lemma = nfc(lemma); n.strong = strong || ''; n.sense = sense || null;
+    n.on.word = true; n.on.sense = !!sense;
+    return n;
+  }
+
   /* ───────── 実行 ─────────
      戻り値：{ verses: [{ book, ch, v, at, n, hits: [{ i, cand }] }], tokens, cands }。使えない・条件なしは null
      countOnly のときは verses を作らず { count, tokens, cands } だけを返す */
   function run(ix, q, o, { countOnly = false } = {}) {
     if (!usable(ix, q, o).ok) return null;
-    const inScope = scopeTest(ix, q.scope, o);
+    const inScope = scopeTest(ix, q.scope, o, q.author);
     if (!inScope) return null;
     const act = new Set(activeConds(q));
     const li = act.has('word') ? ix.lemmaId.get(nfc(q.lemma)) : -1;
@@ -113,6 +138,7 @@
     const roleCh = act.has('role') ? ix.data.roles.indexOf(q.role).toString(36) : '';
     const sense = act.has('sense') ? q.sense : null;
     const dom = act.has('dom') ? q.dom.code : '';
+    const domOk = (code) => (q.dom.all ? code.startsWith(dom) : code === dom);
     const na = act.has('na28');
     const tokenCond = [...act].some((c) => c !== 'na28');
     const out = [];
@@ -134,7 +160,7 @@
               const s = ix.senseOf(vidOf(bk, vs.ch, vs.v, i + 1));
               if (!s) continue;
               /* 候補の集合の1つ1つを、語義と意味領域の両方に照らす（別々の候補で片方ずつ合っても当たりにしない） */
-              const ok = s.ids.map((id, k) => (!sense || (s.strong === sense.strong && sense.ids.includes(id))) && (!dom || s.codes[k] === dom));
+              const ok = s.ids.map((id, k) => (!sense || (s.strong === sense.strong && sense.ids.includes(id))) && (!dom || domOk(s.codes[k])));
               if (!ok.includes(true)) continue;
               cand = ok.includes(false);
             }
@@ -162,8 +188,23 @@
       if (!cur.on[c] || !hasValue(cur, c) || activeConds(cur).length < 2) continue;
       push('off', c, toggle(cur, c, false));
     }
-    for (let i = SCOPES.indexOf(q.scope) + 1; i < SCOPES.length; i++) push('scope', SCOPES[i], Object.assign(clone(cur), { scope: SCOPES[i] }));
+    for (let i = SCOPES.indexOf(q.scope) + 1; i < SCOPES.length; i++) push('scope', SCOPES[i], setScope(cur, SCOPES[i]));
     return steps;
+  }
+
+  /* 分布（#742）：結果の節を、書ごと（範囲が1つの書のなかなら章ごと）に数える。範囲に入る書・章は、当たりが無くても count 0 で返す。
+     戻り値：{ by: 'book'|'ch', rows: [{ book, ch?, count, tokens }] } */
+  function dist(ix, q, o, res) {
+    const one = q.scope === 'here' || q.scope === 'book';
+    const inScope = scopeTest(ix, q.scope, o, q.author);
+    const m = new Map();
+    if (inScope) for (const bk of ix.books) for (const vs of bk.verses) {
+      if (!inScope(bk.key, vs.ch, vs.v)) continue;
+      const k = one ? vs.ch : bk.key;
+      if (!m.has(k)) m.set(k, one ? { book: bk.key, ch: vs.ch, count: 0, tokens: 0 } : { book: bk.key, count: 0, tokens: 0 });
+    }
+    for (const r of res.verses) { const x = m.get(one ? r.ch : r.book); x.count++; x.tokens += r.hits.length; }
+    return { by: one ? 'ch' : 'book', rows: [...m.values()] };
   }
 
   /* ───────── 語から組み立てる ─────────
@@ -185,6 +226,9 @@
   /* 見出し語（と語義）だけから組み立てる（自由検索） */
   const fromWord = (lemma, strong, sense) => ({ lemma: nfc(lemma), strong: strong || '', sense: sense || null, form: null, role: null, dom: null, on: { word: true, sense: !!sense, form: false, role: false, dom: false, na28: false }, scope: 'nt' });
 
+  /* 何も入っていない探し方（自由に組み立てるときの始まり、#742） */
+  const blank = (scope) => ({ lemma: '', strong: '', sense: null, form: null, role: null, dom: null, on: { word: false, sense: false, form: false, role: false, dom: false, na28: false }, scope: scope || 'book' });
+
   /* ───────── 名前と式 ───────── */
   function condText(q, c, L) {
     if (c === 'word') return q.lemma;
@@ -195,7 +239,20 @@
     return '本文の違いのある節';
   }
   /* 探し方の要約（一覧の名前・記録の出典）。L＝{ pos, morph, role } の日本語の表 */
-  const summary = (q, L) => activeConds(q).map((c) => condText(q, c, L)).concat(SCOPE_LABEL[q.scope]).join('／');
+  const summary = (q, L) => activeConds(q).map((c) => condText(q, c, L)).concat(scopeText(q)).join('／');
+  /* 探し方の日本語の文（#742）。scopeName＝画面で使う範囲の名前。条件は全部「1つの語」にかかる（本文の違いだけは節にかかる） */
+  function sentence(q, L, scopeName) {
+    const act = activeConds(q);
+    if (!act.length) return '';
+    const has = (c) => act.includes(c);
+    const p = [];
+    if (has('form')) p.push(`形が「${condText(q, 'form', L)}」`);
+    if (has('role')) p.push(`役割が「${L.role[q.role] || q.role}」`);
+    if (has('dom')) p.push(`意味領域が「${q.dom.label}」`);
+    const word = has('word') ? `「${q.lemma}」${has('sense') ? `（${condText(q, 'sense', L)}）` : ''}` : p.length ? '語' : '';
+    const verse = has('na28') ? '本文の違いのある節' : '節';
+    return `${scopeName || scopeText(q)}から、${word ? `${p.length ? p.join('、') + 'の' : ''}${word}を含む` : ''}${word && has('na28') ? '、' : ''}${verse}を探します。`;
+  }
   /* 検索式（確認したい人だけが開く）。実際に照合している値をそのまま書く */
   function formula(ix, q, o) {
     const p = [];
@@ -204,12 +261,13 @@
       else if (c === 'sense') p.push(q.sense.ids.length > 1 ? `sense IN (${q.sense.ids.map((i) => q.sense.strong + ':' + i).join(', ')})` : `sense = ${q.sense.strong}:${q.sense.ids[0]}`);
       else if (c === 'form') for (const k of FORM_KEYS) { if (q.form[k]) p.push(`${k} = ${q.form[k]}`); }
       else if (c === 'role') p.push(`role = ${q.role}`);
-      else if (c === 'dom') p.push(`domain = ${q.dom.code}`);
+      else if (c === 'dom') p.push(q.dom.all ? `domain LIKE ${q.dom.code}*` : `domain = ${q.dom.code}`);
       else p.push('verse IN na28-differences');
     }
     let s = 'NT';
     if (q.scope === 'book' && o) s = o.book;
-    else if (q.scope === 'author' && o) { const a = authorOf(ix, o.book); s = a ? a.books.join(', ') : o.book; }
+    else if (q.scope === 'author' && q.author) { const a = ix && ix.data.meta.authors.find((x) => x.id === q.author.id); s = a ? a.books.join(', ') : `author(${q.author.id})`; }
+    else if (q.scope === 'author' && o) { const a = ix && authorOf(ix, o.book); s = a ? a.books.join(', ') : `author-of(${o.book})`; }
     else if (q.scope === 'here' && o) s = `${o.book} ${o.ch}:${o.from}` + (o.ch2 != null ? `-${o.ch2}:${o.to2}` : o.to == null || o.to === Infinity ? '-' : o.to !== o.from ? `-${o.to}` : '');
     return `${p.join(' AND ')}\nIN ${s}`;
   }
@@ -245,18 +303,40 @@
     if (x.sense && Array.isArray(x.sense.ids)) q.sense = { strong: str(x.sense.strong, 12), ids: x.sense.ids.map((i) => str(i, 6)).filter(Boolean), label: str(x.sense.label, 200) };
     if (x.form && typeof x.form === 'object') { q.form = {}; for (const k of FORM_KEYS) if (str(x.form[k], 20)) q.form[k] = str(x.form[k], 20); }
     if (x.dom && str(x.dom.code, 12)) q.dom = { code: str(x.dom.code, 12), label: str(x.dom.label, 200) };
+    if (q.dom && x.dom.all) q.dom.all = true;
+    if (q.scope === 'author' && x.author && str(x.author.id, 24)) q.author = { id: str(x.author.id, 24), label: str(x.author.label, 60) };
+    if (showOf(x) !== 'rows') q.show = x.show;
     for (const c of CONDS) q.on[c] = !!x.on[c] && hasValue(q, c);
     return activeConds(q).length ? q : null;
   }
-  /* 同じ探し方か（使っている条件と範囲だけで比べる） */
-  const keyOf = (q) => JSON.stringify([activeConds(q).map((c) => [c, c === 'word' ? q.lemma : c === 'sense' ? [q.sense.strong, q.sense.ids] : c === 'form' ? FORM_KEYS.map((k) => q.form[k] || '') : c === 'dom' ? q.dom.code : c === 'role' ? q.role : 1]), q.scope]);
+  /* 同じ探し方か（使っている条件・範囲・並べ方だけで比べる） */
+  const keyOf = (q) => JSON.stringify([activeConds(q).map((c) => [c, c === 'word' ? q.lemma : c === 'sense' ? [q.sense.strong, q.sense.ids] : c === 'form' ? FORM_KEYS.map((k) => q.form[k] || '') : c === 'dom' ? q.dom.code + (q.dom.all ? '*' : '') : c === 'role' ? q.role : 1]), q.scope, q.scope === 'author' && q.author ? q.author.id : '', showOf(q)]);
   function cleanList(list) {
     const out = [];
     for (const x of Array.isArray(list) ? list : []) {
       const q = x && cleanQuery(x.q);
-      if (q && !out.some((y) => keyOf(y.q) === keyOf(q))) out.push({ id: str(x.id, 24) || String(out.length), q, at: Number(x.at) || 0, pin: !!x.pin, name: str(x.name, 60) });
+      if (q && !out.some((y) => keyOf(y.q) === keyOf(q))) out.push({ id: str(x.id, 24) || String(out.length), q, at: Number(x.at) || 0, pin: !!x.pin, name: str(x.name, 60), ...(x.pin && Number.isFinite(x.ord) ? { ord: x.ord } : {}) });
     }
-    return out;
+    return renumber(out);
+  }
+  /* 保存した探し方の並び（#742）。ord の小さい順。ord の無いもの（#739 で保存した分）は、それまでの並び＝新しい順で後ろに付ける */
+  const ordOf = (x) => (Number.isFinite(x.ord) ? x.ord : 1e9);
+  const pins = (list) => list.filter((x) => x.pin).sort((a, b) => ordOf(a) - ordOf(b) || b.at - a.at);
+  function renumber(list) { pins(list).forEach((x, i) => { x.ord = i; }); return list; }
+  /* 保存する（一番上に入る）・やめる（最近の探し方に戻る。名前は消える） */
+  function setPin(list, id, on) {
+    const it = list.find((x) => x.id === id);
+    if (!it || it.pin === !!on) return list;
+    it.pin = !!on;
+    if (on) it.ord = -1; else { it.name = ''; delete it.ord; }
+    return renumber(list);
+  }
+  /* 保存した探し方を1つ上（-1）・下（1）へ */
+  function movePin(list, id, by) {
+    const p = pins(renumber(list)), i = p.findIndex((x) => x.id === id), j = i + by;
+    if (i < 0 || j < 0 || j >= p.length) return list;
+    p[i].ord = j; p[j].ord = i;
+    return list;
   }
   /* 実行した探し方を履歴の先頭に入れる。同じ探し方があれば時刻だけ新しくする。replace＝直前の実行を少し変えたときの元の項目（ピン留め・名前付きは残す） */
   function remember(list, q, now, replace) {
@@ -269,7 +349,7 @@
     return { list: all.filter((x) => x.pin || ++free <= HIST_MAX), id: it.id };
   }
 
-  const api = { CONDS, SCOPES, FORM_KEYS, COND_LABEL, SCOPE_LABEL, prepare, vidOf, authorOf, scopeTest, usable, hasValue, activeConds, toggle, run, ladder, fromToken, fromWord, condText, summary, formula, suggest, cleanQuery, cleanList, keyOf, remember, clone };
+  const api = { CONDS, SCOPES, FORM_KEYS, COND_LABEL, SCOPE_LABEL, SHOWS, SHOW_LABEL, showOf, needsPlace, scopeText, setScope, setWord, dist, blank, sentence, pins, setPin, movePin, prepare, vidOf, authorOf, scopeTest, usable, hasValue, activeConds, toggle, run, ladder, fromToken, fromWord, condText, summary, formula, suggest, cleanQuery, cleanList, keyOf, remember, clone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LookupCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

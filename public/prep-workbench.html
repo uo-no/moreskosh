@@ -158,6 +158,25 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-lk-only { font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-lk-name, .cmp-lk-find { display: flex; gap: var(--space-sm); margin: var(--space-xs) 0; }
 .cmp-lk-name input, .cmp-lk-find input { flex: 1 1 auto; min-width: 0; min-height: 40px; box-sizing: border-box; font: inherit; font-size: 16px; padding: 0 var(--space-md); border: 1px solid var(--border-strong); border-radius: var(--radius-m); background: var(--bg); color: var(--text-main); }
+/* #742：自由な組み立て・並べ方・分布・並べ替え。分布は件数の列の幅を固定する（行ごとに変わると、棒の長さを比べられない） */
+.cmp-lk-say { margin: 0 0 var(--space-sm); font-size: var(--text-body); line-height: 1.8; overflow-wrap: anywhere; }
+.cmp-lk-part { margin: var(--space-lg) 0 0; }
+.cmp-lk-part h3 { margin: 0 0 var(--space-xs); font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.cmp-lk-part .cmp-lk-sl { display: none; }   /* 見出しと重なるので、組み立ての画面では出さない */
+.cmp-lk-part .cmp-lk-scopes { margin-top: 0; }
+.cmp-lk-sec > .cmp-btn { margin-top: var(--space-xs); }
+.cmp-lk-dom .cmp-lk-f { display: flex; margin-right: 0; }
+.cmp-lk-dom .cmp-lk-f > span { flex: none; }
+.cmp-lk-dom select { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+.cmp-lk-dist { list-style: none; margin: var(--space-md) 0 0; padding: 0; }
+.cmp-lk-dr { display: grid; grid-template-columns: 9em minmax(0, 1fr) 8.5em; align-items: center; gap: var(--space-sm); width: 100%; min-height: 40px; font: inherit; font-size: var(--text-caption); color: var(--text-main); text-align: left; background: none; border: 0; border-top: 1px solid var(--border); padding: var(--space-xs) 0; cursor: pointer; }
+.cmp-lk-dn { word-break: keep-all; overflow-wrap: anywhere; }
+.cmp-lk-dr b { white-space: nowrap; font-weight: var(--weight-semibold); text-align: right; font-variant-numeric: tabular-nums; }
+.cmp-lk-dr .cmp-adist-bar > span { background: var(--accent); }
+.cmp-lk-dr:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.cmp-lk-only-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-md); margin: var(--space-md) 0 0; }
+.cmp-lk-mv { display: inline-flex; gap: var(--space-xs); margin-left: auto; }
+.cmp-lk-mv .cmp-btn { min-width: 40px; justify-content: center; }
 .cmp-hint-x { margin-left: auto; }
 .cmp-hint-t { flex: 1 1 12em; min-width: 0; line-height: 1.6; }   /* #660：順路の案内は1行。狭い幅で折り返しても「×」は同じ行の右端に残す */
 /* #660：ボタンは入口ページの言葉にそろえる。ふだんは罫だけの静かなピル、主操作（書き出す）だけ黒いピル＋白文字＋薄い影 */
