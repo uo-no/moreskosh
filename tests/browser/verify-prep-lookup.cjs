@@ -190,6 +190,11 @@ async function flow(browser, base, w, h) {
     await page.waitForFunction(() => /記録しました/.test(document.querySelector('.cmp-lk-r:nth-child(3) [data-lk="rec"]').textContent), null, { timeout: 8000 }).catch(() => {});
     const rec = db.rows[0] || {};
     ok('L5 記録は元の箇所に入る', db.rows.length === 1 && rec.kind === 'search' && rec.book === 'JHN' && rec.chapter === 1 && rec.verse === 4 && label.endsWith(rec.citation.replace(/^JHN /, '')) && /調べる「/.test(rec.body), JSON.stringify([rec.kind, rec.book, rec.chapter, rec.verse, rec.citation, rec.body]));
+    {
+      /* #741：「調べる」で記録した分の札は「『調べる』から」（Greekn の「検索から」と分ける。札の条件は CompareData.isLookupRow） */
+      const flags = await page.evaluate((body) => [window.CompareData.isLookupRow({ kind: 'search', body }), window.CompareData.isLookupRow({ kind: 'search', body: '検索「λόγος」' })], rec.body);
+      ok('L5 「調べる」の記録と Greekn の検索の記録を見分ける', flags[0] === true && flags[1] === false, JSON.stringify(flags));
+    }
     ok('L5 二重に押せない', await page.$eval('.cmp-lk-r:nth-child(3) [data-lk="rec"]', (b) => b.disabled));
     await sh('04-recorded');
     await page.click('.cmp-toast-b');

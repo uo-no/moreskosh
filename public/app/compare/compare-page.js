@@ -4067,7 +4067,7 @@
       h += '<h3 class="cmp-coll-h">記録した箇所</h3><ul class="cmp-coll-list">';
       for (const x of links) {
         h += `<li class="cmp-coll-i is-link" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><span class="cmp-coll-v">${vtext(x)}</span>`
-          + `<span class="cmp-badge">${x.kind === 'parallel' ? '並行箇所' : x.kind === 'search' ? '検索から' : '相互参照'}</span>`
+          + `<span class="cmp-badge">${x.kind === 'parallel' ? '並行箇所' : x.kind === 'search' ? (CD.isLookupRow(x) ? '『調べる』から' : '検索から') : '相互参照'}</span>`
           + `<button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(x.citation)}">${esc(CL ? CL.displayLabel(x.citation, names) : x.citation)}</button>`
           + (x.kind === 'search' && x.body ? `<span class="cmp-coll-src" title="出典（記録したときの検索条件の要約）">${esc(x.body)}</span>` : '')
           + `<span class="cmp-mine-act"><button type="button" data-coll="del" data-id="${esc(x.id)}">外す</button></span></li>`;

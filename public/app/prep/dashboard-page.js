@@ -108,7 +108,7 @@
 
   /* ───────── ①③ 続きから・最近の備え ───────── */
   const RECENT_MAX = 5;
-  const KIND_LABEL = { word_card: '語カード', memo: 'メモ', passage: '記録した節', parallel: '並行箇所', xref: '相互参照', search: '検索から' };   /* #692：ハイライトから記録した節も記録として数える（ハイライト自体は数えない）。#709：記録タブに出る記録は kind で除外せず全部数える。translation は件数でなく「自分の訳文」として別に出す */
+  const KIND_LABEL = { word_card: '語カード', memo: 'メモ', passage: '記録した節', parallel: '並行箇所', xref: '相互参照', search: '検索から', lookup: '『調べる』から' };   /* #692：ハイライトから記録した節も記録として数える（ハイライト自体は数えない）。#709：記録タブに出る記録は kind で除外せず全部数える。translation は件数でなく「自分の訳文」として別に出す */
   const PLACE_RE = /^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}$/;
   /* この端末の「自分の訳文」（作業台の compare_texts_v2。形：{ "書.章": { entries: [{ label, verses: { 節: 本文 } }] } }）。
      読むだけ（書き換えない）。旧形式（compare_mytext_v1）しか無い端末は、作業台を一度開くと写される */
@@ -141,9 +141,11 @@
   const timeOf = (x) => Date.parse(x.updated_at || x.created_at || '') || 0;
   const emptyPlaces = () => ({ last: null, recent: [], cleared: 0 });
   const viewNow = () => (window.PrepPlaces ? window.PrepPlaces.view(null, A.user() && A.user().id) : emptyPlaces());
+  /* 札と内訳の見出し。「調べる」で記録した分は Greekn の検索と分ける（#741） */
+  const labelKey = (x) => (CD.isLookupRow(x) ? 'lookup' : x.kind);
   function tally(g, x) {
     if (x.kind === 'translation') g.tr.account = true;
-    else g.n[x.kind] = (g.n[x.kind] || 0) + 1;
+    else g.n[labelKey(x)] = (g.n[labelKey(x)] || 0) + 1;
     g.last = Math.max(g.last, timeOf(x));
   }
   const blank = () => ({ n: {}, tr: { account: false, device: false, remote: false }, last: 0 });
@@ -304,7 +306,7 @@
       const a = Number(x.verse), b = Number(x.verse_end || x.verse);
       const text = placeText(x.book, x.chapter, a, b);
       const detail = [x.lemma, x.kind === 'parallel' || x.kind === 'xref' || x.kind === 'search' ? citationText(x.citation) : '', x.body].filter(Boolean).join(' ');
-      const hay = fold([text, text.replace(/\s+/g, ''), bookOf(x.book).name, `${x.chapter}章`, KIND_LABEL[x.kind], detail, x.strong].join(' '));
+      const hay = fold([text, text.replace(/\s+/g, ''), bookOf(x.book).name, `${x.chapter}章`, KIND_LABEL[labelKey(x)], detail, x.strong].join(' '));
       return { x, a, b, text, detail: detail.replace(/\s+/g, ' '), hay };
     });
     const input = $('dsh-past-q');
@@ -317,7 +319,7 @@
       const hit = rows.filter((r) => (asPlace ? itemIn(asPlace, r.x) : false) || terms.every((t) => r.hay.includes(t)));
       el.innerHTML = hit.length
         ? `<ul class="dsh-list">${hit.slice(0, PAST_MAX).map((r) => rowHtml(placeHref(r.x.book, r.x.chapter, r.a, r.b) + '#m=collected', r.text,
-          [KIND_LABEL[r.x.kind], r.detail, timeOf(r.x) ? md(timeOf(r.x)) : ''].filter(Boolean).join('・'))).join('')}</ul>`
+          [KIND_LABEL[labelKey(r.x)], r.detail, timeOf(r.x) ? md(timeOf(r.x)) : ''].filter(Boolean).join('・'))).join('')}</ul>`
           + (hit.length > PAST_MAX ? emptyP(`ほかに ${hit.length - PAST_MAX} 件あります。言葉を足すと絞れます。`) : '')
         : emptyP('見つかりませんでした。');
     };
