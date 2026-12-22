@@ -502,7 +502,9 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 /* #737：スクロール連動の演出（landing-fit.js が .fg-anim を付け、transform と opacity だけを動かす）。reduce・JS 無しでは最終形（#736 の両端末構図）を静止表示 */
 .fg-anim .fg-stage { transform: none; opacity: 1; transition: none; }
 .fg-anim .fg-phone, .fg-anim .fg-pcfit, .fg-anim .fg-floor { will-change: transform, opacity; }
-@media (max-width: 760px) { .fg-panel.fg-anim { min-height: 620px; display: flex; flex-direction: column; justify-content: center; } }
+/* #756：開始の大きなスマホが収まる高さをパネルに持たせ、終了の構図は上下の中央に置く（演出があるときだけ） */
+.fg-panel.fg-anim { min-height: 880px; display: flex; flex-direction: column; justify-content: center; }
+@media (max-width: 760px) { .fg-panel.fg-anim { min-height: 700px; } }
 </style>
 </head>
 <body>

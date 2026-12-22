@@ -31,6 +31,7 @@
  *   - #735：冒頭のスペースと配置を Apple に寄せる（W9・W9b）。製品名の上の余白・小さめ中央ピルの CTA・軽いボタン下の1行・見本画面までの余白・上部の帯の FishGate の出し入れ。
  *   - #736：見本画面を Apple の製品写真の構図に。ごく淡い無彩色の無地（追加指示2でミントから変更）の上に、右後方にノートPC（薄いベゼル・上部中央のカメラの点・横長）、左前方にスマホが重なる（W5）。
  *   - #737：見本はスクロール連動（開始＝スマホ画面の寄り → 終了＝#736 の両端末構図）。W5 系は終了状態で検査、W10＝3状態、W11＝reduce・JS無しは最終形を静止表示。
+ *   - #756：W19＝開いた直後のスマホは中央で、従来より大きい。
  *   - #736（追加指示6）：端末の落ち影・スマホの影がPCの上に落ちる・床の接地と反射（W5d）。
  *   - #736（追加指示5）：meta description も新しい副文に揃える（W6b）。
  *   - #736（追加指示3・4）：副文は「…原稿へ運ぶ。みことばを語る者のためのワークスペースです。」。見出し「説教準備の流れ」は無く、副文の直後に3段階（W2）。見本画面のキャプションは無い（W6）。
@@ -352,6 +353,10 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       await toEnd();
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); for (const [nm, fr] of [['start', 0.99], ['mid', 0.72], ['end', 0.5]]) { await stateAt(fr); await page.screenshot({ path: path.join(SHOTS, `prep-scroll-${nm}-${w}x${h}.png`) }); } }
       await page.evaluate(() => window.scrollTo(0, 0));
+      /* #756 W19：開いた直後（scrollY=0）のスマホは画面の中央にあり、従来（スマホ幅で最大 272px・PC 幅で 341px）より大きい。ノートPC はまだ見えない */
+      await page.waitForTimeout(350);
+      const first = await page.evaluate(() => { const ph = document.querySelector('.fg-phone').getBoundingClientRect(), vw = document.documentElement.clientWidth; return { y: window.scrollY, off: +((ph.left + ph.right) / 2 - vw / 2).toFixed(1), phW: Math.round(ph.width), pcOp: +getComputedStyle(document.querySelector('.fg-pcfit')).opacity, over: document.documentElement.scrollWidth - vw }; });
+      check(`W19 ${label}幅（${w}×${h}）：開いた直後のスマホは画面の中央（ずれ 1px 以内）で、従来より大きい（スマホ幅 295px 以上・PC 幅 380px 以上）。ノートPC は見えず、横はみ出しなし（#756）`, first.y === 0 && Math.abs(first.off) <= 1 && first.phW >= (wide ? 380 : 295) && first.pcOp === 0 && first.over <= 0, JSON.stringify(first));
       check(`W5b ${label}幅（${w}×${h}）：PC は ブラウザ窓（信号色の3つのボタン・アドレスバー）・カメラ・ヒンジ・本体を持ち、スマホは ステータス表示・Dynamic Island・側面のボタン（左右）を持つ`, dev.dots === 3 && dev.chrome && /prep\/jhn\/1-1-3/.test(dev.addr) && dev.base && dev.cam && dev.hinge && dev.status && dev.statusText === '9:41' && dev.island && dev.sideL && dev.sideR, JSON.stringify(dev));
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `prep-landing-${w}x${h}.png`), fullPage: true }); }
     }
