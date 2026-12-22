@@ -167,6 +167,14 @@
     --fg-y-night-sub:   #c3c0b8;
     --fg-y-mock-text:   #1a1a1a;   /* LP の見本画面が引き継ぐ文字色（見本は実物のまま置く＝黄色版の色を当てない） */
 
+    /* ── BibleGreen の StudyPanel と Greekn の面（キュー #746）：白に近い中立色（ごく淡い緑み）。緑は差し色（--accent）だけに使う。
+       割り当ては index.html の #sp-neutral-surfaces（StudyPanel）と search-tool.html の :root（Greekn）。読書面・ほかの画面は変わらない ── */
+    --g-face:        #f9faf9;   /* 面（画面の地・StudyPanel の地） */
+    --g-panel:       #f2f3f1;   /* 一段沈んだ面 */
+    --g-line:        #e3e5e2;   /* 罫線 */
+    --g-line-strong: #c9ccc7;
+    --g-text-hint:   #696c67;   /* 注記の文字（白・上の面で 4.5:1 以上） */
+
     /* ── Focus ring（キーボードフォーカス輪郭）── */
     --focus-ring: var(--text);
 
