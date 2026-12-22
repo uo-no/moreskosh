@@ -283,6 +283,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-greekn.md](fishgate-greekn.md)（FishGate Phase A・A3：Greekn 連動、#695。Greekn・ワークスペースの URL と状態の実測・URL の約束（戻りの2段）・記録の形（kind search と語カード）・未ログインの案内・DB の本人作業の順序）
 - [fishgate-mobile-wordcard.md](fishgate-mobile-wordcard.md)（FishGate スマホ：語タップの下部カード・下部ナビの「検索」・Greekn 導線の整理、#713。カードの中身と閉じ方・PC で上部バーの検索を残した理由・検索中の表示と Greekn の白さの実測・検索結果の主操作と凡例・期待値を直したテスト）
 - [fishgate-mobile-topbar.md](fishgate-mobile-topbar.md)（FishGate スマホ：上部バーの高さを詰める、#715。比べた案と落とした理由（1段化は書名の幅が足りない）・ホームの重複と書き出すの置き方の判断・本文の高さの実測）
+- [fishgate-relation-coverage.md](fishgate-relation-coverage.md)（FishGate 検索拡張1：関係データの実測、#748。関係ごとの付与率・確信度、品詞ごとの候補の型、薄い関係の扱いの提案。表は [fishgate-relation-coverage-data.md](fishgate-relation-coverage-data.md)）
 - [fishgate-mobile-skeleton.md](fishgate-mobile-skeleton.md)（FishGate スマホ UI/UX 段階1：骨格、#719。下部ナビ4項目の浮くピル・全画面の語の詳細・1段の上部バーと箇所シート・材料シート・初回だけの案内・カードの並び・アイコン一式と一覧・円形アバター・本文の広さの実測・期待値を直したテストと理由）
 - [fishgate-mobile-stage2.md](fishgate-mobile-stage2.md)（FishGate スマホ UI/UX 段階2、#723。上部バーを外しナビの上のピル［箇所｜材料｜読む／比較］・丸い「…」と戻る・比較の1節ずつのページ送り・はじめの3問のプリセット（対応表）と効果の1行・ヨハネ 1:1 の見本の完成画面・登録後にワークスペースへ直接・期待値を直したテストと理由）
 - [fishgate-memo-places.md](fishgate-memo-places.md)（FishGate 段階3c：気づきメモの入口と、続きから・最近の備えのアカウント保存、#740。保存する中身・「消す」の範囲・DB の本人作業）
