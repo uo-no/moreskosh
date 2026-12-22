@@ -285,6 +285,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-mobile-skeleton.md](fishgate-mobile-skeleton.md)（FishGate スマホ UI/UX 段階1：骨格、#719。下部ナビ4項目の浮くピル・全画面の語の詳細・1段の上部バーと箇所シート・材料シート・初回だけの案内・カードの並び・アイコン一式と一覧・円形アバター・本文の広さの実測・期待値を直したテストと理由）
 - [fishgate-mobile-stage2.md](fishgate-mobile-stage2.md)（FishGate スマホ UI/UX 段階2、#723。上部バーを外しナビの上のピル［箇所｜材料｜読む／比較］・丸い「…」と戻る・比較の1節ずつのページ送り・はじめの3問のプリセット（対応表）と効果の1行・ヨハネ 1:1 の見本の完成画面・登録後にワークスペースへ直接・期待値を直したテストと理由）
 - [fishgate-memo-places.md](fishgate-memo-places.md)（FishGate 段階3c：気づきメモの入口と、続きから・最近の備えのアカウント保存、#740。保存する中身・「消す」の範囲・DB の本人作業）
+- [fishgate-access-rls.md](fishgate-access-rls.md)（FishGate の利用資格をサーバー側（RLS）でも判定、#745。資格の条件・対象の表・終了後の書き出し・DB の本人作業）
 - [reader-mobile-pill.md](reader-mobile-pill.md)（BibleGreen スマホ読書モードの下部ピル［箇所｜読み方｜⋯］・FishGate 上段ピルの拡大（52/44/14.4px）・「本文／1節ずつ」・「比べるもの」を比較側のピルへ、#724。箇所シートの向きの読み替えと未確認を記載）
 - [fishgate-place-sheet.md](fishgate-place-sheet.md)（FishGate スマホの箇所シートを書｜章｜節の3列スクロール＋節の範囲選択（2回押し）＋「○○を開く」に、#725。本文の文字の大きさを材料シートから「…」へ、材料の一覧から休眠の訳（Karl XII・RVR1909）を外す、シートの間は下部ナビを隠す。PC は不変）
 - [fishgate-mat-zone.md](fishgate-mat-zone.md)（FishGate スマホの節の材料の置き場所、#726：並行箇所・相互参照を本文の面の下の別の領域へ（見出し＋横スクロールのカード、境目のドラッグで配分・押すと見出しだけ）。本文の違いは1節ずつの各節の頁へ、本文側は印だけ（押すと1節ずつのその節）。PC の材料の一覧からも休眠の訳を外す）
