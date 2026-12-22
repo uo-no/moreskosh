@@ -342,7 +342,7 @@ CCAT の配布条件（配布物の 0-readme.txt／0-user-declaration.txt）で�
 
 ## 7-9. 七十人訳 Swete 版（FishGate 用、2026-12-22 キュー #756）
 
-読書モードの七十人訳（§7-7、CATSS 系）とは別のデータ。`public/assets/data/lxx-swete/`。FishGate の表示は #757 以降で、このデータはまだどの画面からも読んでいない。
+読書モードの七十人訳（§7-7、CATSS 系）とは別のデータ。`public/assets/data/lxx-swete/`。表示は FishGate の旧約の材料「七十人訳（LXX）」だけ（#757）。画面での帰属は、面の下の短い表示と、情報ページ `/about-lxx`（完全形）。
 
 ### ■ 出典とライセンス
 - **本文（38書。下の20節を除く）**：H. B. Swete, *The Old Testament in Greek according to the Septuagint*（底本はパブリックドメイン）。電子化は Open Greek and Latin Project の First1KGreek（https://github.com/OpenGreekAndLatin/First1KGreek 、`data/tlg0527`）、**CC BY-SA 4.0**

@@ -43,5 +43,6 @@ npm run test:lxx-swete
 | `verse-rules.json` | 節対応の規則（`derive-rules.cjs` の生成物） |
 | `lemma-map.json` | GLAUx と NTSDB の見出し語の対応表 |
 | `build.cjs`・`verify.cjs` | 生成・検査 |
+| `verify-display.cjs` | 画面での並べ方（`public/app/compare/compare-lxx.js`、#757）を全章で検査。対応なしの件数と空欄の件数の一致など |
 | `sources.json` | 入力の版・取得日・ライセンス |
 | `report/` | 修正の全件（fixes.tsv）、補完した節（fills.tsv）、書別の件数・付与率・節対応・脱落の疑い、照合キーの衝突（生成物） |

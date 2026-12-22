@@ -10,7 +10,7 @@
     "check:semantic-keys": "node scripts/migrate-semantic-keys.cjs --check",
     "migrate:semantic-keys": "node scripts/migrate-semantic-keys.cjs",
     "check": "sh .git/hooks/pre-commit",
-    "test:lxx-swete": "node scripts/lxx-swete/verify.cjs",
+    "test:lxx-swete": "node scripts/lxx-swete/verify.cjs && node scripts/lxx-swete/verify-display.cjs",
     "test:genitive": "node scripts/genitive-regression-test.cjs",
     "test:genitive:verbose": "node scripts/genitive-regression-test.cjs --verbose",
     "test:re-phase1": "node scripts/re-phase1-regression.cjs",
