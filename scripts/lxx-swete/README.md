@@ -1,0 +1,47 @@
+# 七十人訳 Swete 版のデータ生成（キュー #756）
+
+出力は `public/assets/data/lxx-swete/`（章ごと JSON・meta.json・versemap.json・lemma-map.json）と `report/`。
+設計と実測値は [docs/development/fishgate-lxx-swete-data.md](../../docs/development/fishgate-lxx-swete-data.md)、ライセンスは [docs/DATA_LICENSE.md](../../docs/DATA_LICENSE.md) §7-9。
+
+## 作り直し方
+
+入力はリポジトリに入れていない。版は `sources.json` のコミットに合わせる（リポジトリの外に置く）。
+
+```bash
+git clone --filter=blob:none --no-checkout https://github.com/OpenGreekAndLatin/First1KGreek f1k && git -C f1k sparse-checkout set data/tlg0527 && git -C f1k checkout 7e515cb79f2a3cab7ee9789c27ba7bd08ebb7888
+```
+
+```bash
+git clone --filter=blob:none --no-checkout https://github.com/alekkeersmaekers/glaux glaux && git -C glaux sparse-checkout set --no-cone '/xml/0527-*.xml' /metadata.txt && git -C glaux checkout b077d8f6ff429a5c7245954bc16bb7d1d7948823
+```
+
+```bash
+node scripts/lxx-swete/build.cjs --tei f1k/data/tlg0527 --glaux glaux/xml
+```
+
+`--check` を付けると書き込まず、今の生成物と1バイトも違わないかを調べる。節対応の規則を作り直すときだけ、先に次を実行する（TVTMS は STEPBible-Data の `Versification/`）。
+
+```bash
+node scripts/lxx-swete/derive-rules.cjs f1k/data/tlg0527 TVTMS.txt glaux/xml --audit
+```
+
+生成物だけの検査（入力は要らない）：
+
+```bash
+npm run test:lxx-swete
+```
+
+## ファイル
+
+| ファイル | 役割 |
+|---|---|
+| `lib.cjs` | 書の表、TEI・GLAUx の読み込み、照合キー、整列 |
+| `clean.cjs` | 転記ノイズの修正（機械・半機械の規則） |
+| `fixes.json` | 人手で決めた修正。**直すときはここに足す**（生成物は直接直さない） |
+| `swete.cjs` | 1書ぶんの読み込み・修正・整列。整列をまとめる章の表（`UNITS`） |
+| `verse-hand.json` | 節対応の人手の上書き（理由つき） |
+| `verse-rules.json` | 節対応の規則（`derive-rules.cjs` の生成物） |
+| `lemma-map.json` | GLAUx と NTSDB の見出し語の対応表 |
+| `build.cjs`・`verify.cjs` | 生成・検査 |
+| `sources.json` | 入力の版・取得日・ライセンス |
+| `report/` | 修正の全件（fixes.tsv）、書別の件数・付与率・節対応・脱落の疑い、照合キーの衝突（生成物） |
