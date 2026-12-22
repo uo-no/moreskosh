@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" class="fg-yellow">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -21,25 +21,11 @@
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/prep-nav.css">
+<link rel="stylesheet" href="/css/fishgate.css">
 <style>
 /* FishGate は BibleGreen から独立した別サービス。色は無彩色のみ＝白黒とグレー階調（#644・#645）。
    共有の css/tokens.css は変えず、このページに閉じてトークンを上書きする（読書画面の緑はそのまま）。
    エイリアス（--accent-dark・--border-soft 等）は tokens.css 側で元のトークンを参照しているので、ここで元の値を替えれば追随する */
-:root {
-    /* #660：入口ページ（/prep）の地と文字にそろえる：面は白、地はごく淡い灰、文字は炭に近い黒と灰 */
-    --bg: #ffffff; --bg-panel: #f4f4f4; --bg-inset: #f7f7f7;
-    --text: #1a1a1a; --text-sub: #555555; --text-hint: #8c8c8c;
-    --accent: #333333; --accent-light: rgba(0,0,0,0.04); --accent-mid: rgba(0,0,0,0.14);
-    --border: #e5e5e5; --border-strong: #d0d0d0;
-    --focus-ring: #111111;
-    --link: #333333; --core: #333333; --mod: #555555; --adv: #777777;
-    --color-positive: #444444; --color-caution: #666666; --color-negative: #1a1a1a;
-    --structural-function-fill: #f0f0f0; --structural-function-ink: #333333;
-    --structural-construction-fill: #e8e8e8; --structural-construction-ink: #333333;
-    --structural-morphology-fill: #f4f4f4; --structural-morphology-ink: #333333;
-    --fg-strong: #111111;   /* 純黒は一番大事な操作（主ボタン）だけ */
-    --rule: #b3b3b3;        /* カードの左罫など、縞に見えない細い線 */
-}
 </style>
 <style>
 /* 作業台の画面。色・余白・角丸は tokens.css のトークンのみ。
@@ -183,7 +169,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-btn { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); padding: 2px var(--space-md); min-height: 30px; cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-xs); white-space: nowrap; }
 .cmp-btn:hover { background: var(--bg-panel); }
 .cmp-btn:disabled { color: var(--text-hint); border-color: var(--border); background: var(--bg); cursor: default; }
-.cmp-btn-primary { background: var(--fg-strong); border-color: var(--fg-strong); color: #fff; font-weight: var(--weight-semibold); box-shadow: 0 6px 16px -8px rgba(0,0,0,0.5); }
+.cmp-btn-primary { background: var(--fg-btn); border-color: var(--fg-btn); color: var(--fg-y-on-ochre); font-weight: var(--weight-semibold); box-shadow: 0 6px 16px -8px rgba(0,0,0,0.5); }
 .cmp-btn-primary:hover, .cmp-btn-primary[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); }
 .cmp-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .cmp-btn.on { background: var(--accent-light); border-color: var(--accent-mid); }
@@ -401,8 +387,8 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-mine-rows .cmp-mine-rv-h { display: flex; align-items: baseline; gap: var(--space-sm); }
 .cmp-mine-rows .cmp-mine-rv-h .cmp-mine-act { margin-left: auto; }
 /* #697 取り込み確認の整理：読み取りの要約・主ボタン・要約・1節ずつ・一覧の固定の保存ボタン */
-.cmp-mine-act button.is-primary { background: var(--fg-strong); border-color: var(--fg-strong); color: #fff; font-weight: var(--weight-semibold); }
-.cmp-mine-act button.is-primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.cmp-mine-act button.is-primary { background: var(--fg-btn); border-color: var(--fg-btn); color: var(--fg-y-on-ochre); font-weight: var(--weight-semibold); }
+.cmp-mine-act button.is-primary:hover { background: var(--accent); border-color: var(--accent); color: var(--fg-y-on-ochre); }
 .cmp-mine-act button[disabled] { opacity: 0.45; cursor: default; }
 .cmp-mine-sum { margin: 0; font-size: var(--text-caption); color: var(--text-main); line-height: 1.7; }
 .cmp-mine-how { font-size: var(--text-caption); color: var(--text-sub); }
@@ -731,7 +717,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-pk-g { margin: var(--space-sm) var(--space-md) var(--space-xs); color: var(--text-sub); font-size: var(--text-caption); line-height: 1.5; }
   .cmp-pk-foot { flex: none; display: grid; gap: var(--space-sm); padding-top: var(--space-sm); }
   .cmp-pk-foot .cmp-sheet-nav { padding-top: 0; }
-  .cmp-pk-go { min-height: 48px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: var(--fg-strong); color: #fff; font: inherit; font-size: var(--text-body); font-weight: var(--weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; box-shadow: 0 6px 16px -8px rgba(0,0,0,0.5); }
+  .cmp-pk-go { min-height: 48px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: var(--fg-btn); color: var(--fg-y-on-ochre); font: inherit; font-size: var(--text-body); font-weight: var(--weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; box-shadow: 0 6px 16px -8px rgba(0,0,0,0.5); }
   .cmp-pk-go:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .cmp-sheet-nav { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); padding-top: var(--space-sm); }
   .cmp-sheet-nav [data-act="next"] { justify-content: flex-end; text-align: right; }
@@ -771,7 +757,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-mlink { display: flex; align-items: center; min-height: 40px; padding: 0; border: 0; background: none; color: var(--link); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .cmp-mlink[hidden] { display: none; }
   .cmp-macct-who { display: flex; align-items: center; gap: var(--space-sm); }
-  .cmp-macct-who .cmp-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-strong); color: #fff; font-size: var(--text-caption); font-weight: var(--weight-semibold); }   /* 円の形は #719 の .fg-av と同じ（ボタンでなく表示だけ） */
+  .cmp-macct-who .cmp-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-btn); color: var(--fg-y-on-ochre); font-size: var(--text-caption); font-weight: var(--weight-semibold); }   /* 円の形は #719 の .fg-av と同じ（ボタンでなく表示だけ） */
   .cmp-macct-st { margin: 0; color: var(--text-main); line-height: 1.6; }
   .cmp-msub .acct-badge-menu { margin: var(--space-xs) 0; }
   .cmp-settings.cmp-export { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 46; width: auto; max-height: 82vh; overflow: auto; box-sizing: border-box; padding: var(--space-md) max(var(--space-md), env(safe-area-inset-right, 0px)) calc(var(--space-md) + env(safe-area-inset-bottom, 0px)) max(var(--space-md), env(safe-area-inset-left, 0px)); border: 0; border-radius: var(--radius-l) var(--radius-l) 0 0; box-shadow: 0 -8px 24px -12px rgba(0,0,0,0.35); font-size: var(--text-body); }
@@ -795,8 +781,8 @@ a.cmp-btn { text-decoration: none; }
 
   /* ── #723 段階2：ナビの行（左の丸ボタン＋下部ナビのピル）。下部ナビのピルは丸ボタンの右から（css/prep-nav.css の左右の位置を上書き） ── */
   .cmp-dockl:not([hidden]) { position: fixed; z-index: 30; left: var(--dock-x); bottom: var(--nav-b); display: flex; gap: var(--dock-gap); }
-  .cmp-cbtn { flex: none; width: var(--nav-h); height: var(--nav-h); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--text-main); background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-  .cmp-cbtn:hover, .cmp-cbtn[aria-expanded="true"] { background: rgba(240, 240, 240, 0.92); }
+  .cmp-cbtn { flex: none; width: var(--nav-h); height: var(--nav-h); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--text-main); background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .cmp-cbtn:hover, .cmp-cbtn[aria-expanded="true"] { background: var(--fg-y-glass-hover); }
   .cmp-cbtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .cmp-root:has(.cmp-dockl:not([hidden])) .cmp-mnav.pnav:not(:empty) { left: calc(var(--dock-x) + var(--nav-h) + var(--dock-gap)); }
   .cmp-root.has-back:has(.cmp-dockl:not([hidden])) .cmp-mnav.pnav:not(:empty) { left: calc(var(--dock-x) + 2 * (var(--nav-h) + var(--dock-gap))); }
@@ -818,17 +804,17 @@ a.cmp-btn { text-decoration: none; }
   .cmp-chip-b { display: inline-flex; align-items: center; height: 40px; padding: 0 2px 0 var(--space-md); border: 0; border-radius: var(--radius-pill) 0 0 var(--radius-pill); background: transparent; color: inherit; font: inherit; font-size: var(--text-body); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .cmp-chip-x { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 40px; padding: 0 4px 0 0; border: 0; border-radius: 0 var(--radius-pill) var(--radius-pill) 0; background: transparent; color: var(--text-sub); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .cmp-chips-h { flex: none; font-size: var(--text-caption); color: var(--text-sub); font-weight: var(--weight-semibold); white-space: nowrap; }   /* #728：行の見出し「箇所」 */
-  .cmp-chip.is-cur { background: var(--fg-strong); color: #fff; }
-  .cmp-chip.is-cur .cmp-chip-x { color: rgba(255, 255, 255, 0.78); }
-  .cmp-chip.is-now .cmp-chip-add { color: #fff; }   /* #728：残していない現在地の「＋」 */
+  .cmp-chip.is-cur { background: var(--fg-btn); color: var(--fg-y-on-ochre); }
+  .cmp-chip.is-cur .cmp-chip-x { color: var(--fg-y-on-ochre); }
+  .cmp-chip.is-now .cmp-chip-add { color: var(--fg-y-on-ochre); }   /* #728：残していない現在地の「＋」 */
   .cmp-chip-b:focus-visible, .cmp-chip-x:focus-visible, .cmp-chips-av:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
   .cmp-chips-av { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .cmp-chips-av .cmp-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-strong); color: #fff; font-size: var(--text-caption); font-weight: var(--weight-semibold); }   /* 円の形は「…」のアカウントのアバター（.cmp-macct-who .cmp-avatar）と同じ */
+  .cmp-chips-av .cmp-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-btn); color: var(--fg-y-on-ochre); font-size: var(--text-caption); font-weight: var(--weight-semibold); }   /* 円の形は「…」のアカウントのアバター（.cmp-macct-who .cmp-avatar）と同じ */
 
   /* ── #723：箇所と読み方のピル（読む画面の面の見出し）。ナビの上に浮く。語のカード・ヘブライ語の語の詳細が出ている間は隠す（同じ位置に入る） ── */
   .cmp-root:not(.is-wd) .cmp-pane-h.cmp-pill-h { position: fixed; z-index: 29; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); height: var(--pill-h); box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; padding: 4px; border: 0; border-radius: var(--radius-pill); background: transparent; }
   /* 半透明＋ぼかし＋影は ::before に持つ。ピル自身に backdrop-filter を付けると、中の材料シート（position: fixed）の基準がピルになり、シートが画面の下端に届かないため */
-  .cmp-root:not(.is-wd) .cmp-pane-h.cmp-pill-h::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+  .cmp-root:not(.is-wd) .cmp-pane-h.cmp-pill-h::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
   .cmp-root:has(.cmp-wcard:not([hidden])) .cmp-pane-h.cmp-pill-h, .cmp-root:has(.red-detail) .cmp-pane-h.cmp-pill-h { display: none; }
   .cmp-place-b { display: inline-flex; align-items: center; gap: 2px; min-width: 0; min-height: 40px; padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-m); background: transparent; color: var(--text-main); font: inherit; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); cursor: pointer; }
   .cmp-place-b:hover, .cmp-place-b[aria-expanded="true"] { background: var(--accent-light); }
@@ -1033,15 +1019,15 @@ a.cmp-btn { text-decoration: none; }
    グレー系の値はこの画面固有（--gate-*、概数）で tokens.css には足さない。文面と遷移は変えない */
 /* #609：/account のログイン前と同じ詰め。グレーは無彩色（zinc 系）1本の段階（背景 96%＞面 100%＞枠 90%＞副文字 46%）、
    見出しとボタンは自前配信の Noto Sans JP に実在する 700 と字間で締める（フォントは足さない）。縦のリズムはロゴ→見出し 24／見出し→説明 12／説明→ボタン 20／ボタン→注記 40 */
-body:has(.cmp-gate) { background: #f4f4f5; }
-.cmp-gate { --gate-line: #e4e4e7; --gate-sub: #71717a; --gate-banner: #fafafa; box-sizing: border-box; max-width: calc(400px + 2 * var(--space-md)); margin: 0 auto; padding: clamp(72px, 24vh, 260px) var(--space-md) var(--space-xl); display: flex; flex-direction: column; gap: 12px; text-align: center; }
-.cmp-gate-logo { display: block; width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; border: 1px solid var(--gate-line); background: #fff; box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06); object-fit: cover; }
+body:has(.cmp-gate) { background: var(--bg-inset); }
+.cmp-gate { --gate-line: var(--border); --gate-sub: var(--text-sub); --gate-banner: var(--bg-panel); box-sizing: border-box; max-width: calc(400px + 2 * var(--space-md)); margin: 0 auto; padding: clamp(72px, 24vh, 260px) var(--space-md) var(--space-xl); display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.cmp-gate-logo { display: block; width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; border: 1px solid var(--gate-line); background: var(--fg-y-card); box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06); object-fit: cover; }
 .cmp-gate h1 { font-size: 22px; font-weight: var(--weight-bold); letter-spacing: 0.02em; line-height: 1.4; margin: 0; }
 .cmp-gate p { font-size: 13.5px; color: var(--gate-sub); line-height: 1.7; margin: 0; }
 .cmp-gate .cmp-gate-msg { font-size: var(--text-body); color: var(--text-main); padding: var(--space-sm) var(--space-md); border-radius: 12px; background: var(--gate-banner); border: 1px solid var(--gate-line); text-align: center; margin-bottom: var(--space-xs); }
 .cmp-gate .cmp-gate-msg.err { border-color: var(--color-negative); color: var(--color-negative); }
-.cmp-gate-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; box-sizing: border-box; margin-top: var(--space-sm); font-size: 15px; font-weight: var(--weight-bold); letter-spacing: 0.04em; border-radius: var(--radius-pill); border: 1px solid var(--fg-strong); background: var(--fg-strong); color: #fff; text-decoration: none; }
-.cmp-gate-btn.sub { background: #fff; color: var(--accent); }
+.cmp-gate-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; box-sizing: border-box; margin-top: var(--space-sm); font-size: 15px; font-weight: var(--weight-bold); letter-spacing: 0.04em; border-radius: var(--radius-pill); border: 1px solid var(--fg-btn); background: var(--fg-btn); color: var(--fg-y-on-ochre); text-decoration: none; }
+.cmp-gate-btn.sub { background: var(--fg-y-card); color: var(--accent); }
 .cmp-gate-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .cmp-gate .cmp-gate-sub { margin-top: 28px; }
 .cmp-gate-sub a { color: var(--accent); }

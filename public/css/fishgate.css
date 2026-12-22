@@ -1,0 +1,28 @@
+/* FishGate 黄色版（キュー #744）：tokens.css のパレット（--fg-y-*）を、FishGate の4画面の役割トークンへ割り当てる。
+   値はここに書かない（定義は tokens.css だけ）。読み込むのは /prep・/prep/start・/prep/dashboard・ワークスペースだけ。
+   <html class="fg-yellow"> に当てる（:root より強いので、読み込み順に依らない）。
+   「黄色版」は色の呼び名で、サービス名は FishGate のまま。 */
+:root.fg-yellow {
+    --bg: var(--fg-y-face); --bg-panel: var(--fg-y-panel); --bg-inset: var(--fg-y-bg);
+    --text: var(--fg-y-text); --text-sub: var(--fg-y-text-sub); --text-hint: var(--fg-y-text-hint);
+    --accent: var(--fg-y-heading); --accent-light: var(--fg-y-tint); --accent-mid: var(--fg-y-tint-mid);
+    --border: var(--fg-y-line); --border-strong: var(--fg-y-line-strong);
+    --focus-ring: var(--fg-y-heading);
+    --link: var(--fg-y-heading); --core: var(--fg-y-text); --mod: var(--fg-y-text-sub); --adv: var(--fg-y-text-hint);
+    --color-positive: var(--fg-y-text-sub); --color-caution: var(--fg-y-text-sub); --color-negative: var(--fg-y-text);
+    --structural-function-fill: var(--fg-y-panel); --structural-function-ink: var(--fg-y-text);
+    --structural-construction-fill: var(--fg-y-panel-deep); --structural-construction-ink: var(--fg-y-text);
+    --structural-morphology-fill: var(--fg-y-bg); --structural-morphology-ink: var(--fg-y-text);
+    --fg-strong: var(--fg-y-heading);   /* 見出し・選択中の文字 */
+    --fg-btn: var(--fg-y-ochre);        /* 主ボタン・選択中の塗り */
+    --rule: var(--fg-y-line-strong);    /* カードの左罫など */
+}
+/* 見出し・段階番号は濃い琥珀色。LP の見本画面（.fg-panel の中）は実物のまま置くので当てない。濃い面の見出しは .fg-gradw が持つ */
+.fg-yellow :is(h1, h2, h3):not(.fg-panel *, .fg-dark *) { color: var(--fg-y-heading); }
+.fg-yellow .st-prog { color: var(--fg-y-heading); font-weight: var(--weight-semibold); }
+/* LP の見本画面は着色しない（引き継ぎ色だけを元の値に戻す） */
+.fg-yellow .fg-panel { color: var(--fg-y-mock-text); }
+/* 主ボタンの hover（色を足さず、黄土を一段濃く） */
+.fg-yellow :is(a.fg-btn, .st-btn:not(.sub), .cmp-btn-primary):hover { background: var(--fg-y-ochre-hover); }
+/* 素の入力欄（色の指定を持たないもの）の地を生成りに。:where で詳細度を 0 にして、各画面の指定を優先する */
+:where(.fg-yellow select, .fg-yellow textarea, .fg-yellow input:not([type="radio"], [type="checkbox"])) { background-color: var(--fg-y-card); color: var(--text-main); border: 1px solid var(--border-strong); border-radius: var(--radius-s); }

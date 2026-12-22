@@ -142,6 +142,31 @@
     --link: #a21caf;
     --sub:  #5b6178;
 
+    /* ── FishGate 黄色版（キュー #744）：パレット。値の定義はここだけ。割り当ては css/fishgate.css（FishGate の4画面だけが読み込む。
+       BibleGreen・Greekn の画面の色は変わらない）。鮮やかな黄色は使わない（白地の文字・広い面とも） ── */
+    --fg-y-bg:          #f9f8f6;   /* 背景＝白に近い生成り（面は中立色。黄色・琥珀色は見出し・段階番号・ボタン・罫線の差し色だけ） */
+    --fg-y-face:        #fdfdfc;   /* 本文の面 */
+    --fg-y-card:        #ffffff;   /* カード・シート・入力欄 */
+    --fg-y-panel:       #f3f2ef;   /* 一段沈んだ面 */
+    --fg-y-panel-deep:  #eae8e3;   /* 段階的な面（構造の塗り・帯） */
+    --fg-y-text:        #1f1d1a;   /* 本文＝黒に近い色 */
+    --fg-y-text-sub:    #514e48;
+    --fg-y-text-hint:   #6c685f;
+    --fg-y-heading:     #754600;   /* 見出し・段階番号・選択中の文字＝濃い琥珀色 */
+    --fg-y-ochre:       #86610f;   /* ボタン＝黄土色（上の文字は --fg-y-on-ochre） */
+    --fg-y-ochre-hover: #6f500b;
+    --fg-y-on-ochre:    #ffffff;
+    --fg-y-line:        #e7e4de;   /* 罫線（中立の淡い灰） */
+    --fg-y-line-strong: #cbbd98;   /* ボタンの枠・強い罫線（くすんだ黄土） */
+    --fg-y-tint:        rgba(60,48,20,0.05);
+    --fg-y-tint-mid:    rgba(134,97,15,0.14);
+    --fg-y-glass:       rgba(255,255,255,0.80);   /* 浮くナビ・ピルの半透明 */
+    --fg-y-glass-hover: rgba(243,242,239,0.94);
+    --fg-y-night:       #262521;   /* LP の濃い面（どんな道具か） */
+    --fg-y-night-text:  #f5f4f1;
+    --fg-y-night-sub:   #c3c0b8;
+    --fg-y-mock-text:   #1a1a1a;   /* LP の見本画面が引き継ぐ文字色（見本は実物のまま置く＝黄色版の色を当てない） */
+
     /* ── Focus ring（キーボードフォーカス輪郭）── */
     --focus-ring: var(--text);
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" class="fg-yellow">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -16,24 +16,11 @@
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/prep-nav.css">
+<link rel="stylesheet" href="/css/fishgate.css">
 <style>
 /* FishGate は BibleGreen から独立した別サービス。色は無彩色のみ＝白黒とグレー階調（#644・#645）。
    共有の css/tokens.css は変えず、このページに閉じてトークンを上書きする（読書画面の緑はそのまま）。
    エイリアス（--accent-dark・--border-soft 等）は tokens.css 側で元のトークンを参照しているので、ここで元の値を替えれば追随する */
-:root {
-    --bg: #fafafa; --bg-panel: #f2f2f2; --bg-inset: #f5f5f5;
-    --text: #1a1a1a; --text-sub: #666666; --text-hint: #8c8c8c;
-    --accent: #333333; --accent-light: rgba(0,0,0,0.04); --accent-mid: rgba(0,0,0,0.14);
-    --border: #e5e5e5; --border-strong: #d0d0d0;
-    --focus-ring: #111111;
-    --link: #333333; --core: #333333; --mod: #555555; --adv: #777777;
-    --color-positive: #444444; --color-caution: #666666; --color-negative: #1a1a1a;
-    --structural-function-fill: #f0f0f0; --structural-function-ink: #333333;
-    --structural-construction-fill: #e8e8e8; --structural-construction-ink: #333333;
-    --structural-morphology-fill: #f4f4f4; --structural-morphology-ink: #333333;
-    --fg-strong: #111111;   /* 純黒は一番大事な操作（主ボタン）だけ */
-    --rule: #b3b3b3;        /* カードの左罫など、縞に見えない細い線 */
-}
 </style>
 <style>
 /* #738：1カラム。左レール・メニューは置かない。PC もスマホも同じ順で縦に積む。
@@ -71,7 +58,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-open select:focus-visible, .dsh-open input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* 主ボタン＝黒ピル。副ボタン＝白地に枠 */
-.dsh-btn { font: inherit; font-size: var(--text-body); color: var(--bg); background: var(--fg-strong); border: 1px solid var(--fg-strong); border-radius: var(--radius-pill); padding: 0 var(--space-md); min-height: 36px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
+.dsh-btn { font: inherit; font-size: var(--text-body); color: var(--bg); background: var(--fg-btn); border: 1px solid var(--fg-btn); border-radius: var(--radius-pill); padding: 0 var(--space-md); min-height: 36px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
 .dsh-btn.sub { color: var(--accent-dark); background: var(--bg); border-color: var(--border-strong); }
 .dsh-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .dsh-link { font: inherit; font-size: var(--text-caption); color: var(--text-sub); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
@@ -87,7 +74,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-cont-k { font-size: var(--text-caption); color: var(--text-sub); }
 .dsh-cont-p { font-size: var(--text-headline); font-weight: var(--weight-semibold); letter-spacing: -0.01em; line-height: 1.35; margin-bottom: var(--space-xs); }
 .dsh-cont-m { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
-.dsh-cont-go { align-self: flex-start; margin-top: var(--space-sm); display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-md); border-radius: var(--radius-pill); background: var(--fg-strong); color: var(--bg); font-size: var(--text-body); }
+.dsh-cont-go { align-self: flex-start; margin-top: var(--space-sm); display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-md); border-radius: var(--radius-pill); background: var(--fg-btn); color: var(--bg); font-size: var(--text-body); }
 /* テーマから開く（初めての面だけ） */
 .dsh-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
 .dsh-card { display: flex; flex-direction: column; gap: 2px; height: 100%; box-sizing: border-box; padding: var(--space-sm) var(--space-md) var(--space-3); color: var(--text-main); text-decoration: none; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m); }
