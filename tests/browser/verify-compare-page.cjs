@@ -1308,6 +1308,34 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#557 エラーなし', !page.errors.length, page.errors.join(' | '));
     await ctx.close();
 
+    /* 読み込みの途中で節を替えても、古い節で上書きしない。lemma の応答を止め、後から頼んだもの（新しい節）を先に返して順序を逆にする。
+       SW 越しの取得は route で止められないので、この context では SW を使わない */
+    for (const [unit, back] of [['dict', false], ['author', false], ['cooc', false], ['syntax', false], ['domains', false], ['dict', true], ['domains', true]]) {
+      const rc = await browser.newContext({ viewport: PC, serviceWorkers: 'block' });
+      const insp = unit === 'dict' ? { tab: 'dict', dist: 'author' } : { tab: 'dist', dist: unit, distPicked: true };
+      await rc.addInitScript((c) => localStorage.setItem('compare_config_v1', c), cfgOf({ layout: '2h', panes: ['text', 'insp'], insp, uiv: 615, rv: 666 }));
+      const p = await rc.newPage();
+      const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+      const held = []; let holding = true;
+      await p.route('**/assets/data/igsd/lemmas/*.json', (route) => { if (holding) held.push(route); else route.continue(); });
+      await p.goto(base + '/prep/rom/1-1-7');
+      for (let i = 0; i < 200 && !held.length; i++) await p.waitForTimeout(50);
+      await p.waitForTimeout(300);
+      const nOld = held.length;
+      await p.evaluate((v) => window.__compare.selectToken(v), t5.verseId);
+      await p.waitForTimeout(300);
+      const nAll = held.length;
+      if (back) await p.evaluate(() => window.__compare.selectVerse(1));
+      await p.waitForTimeout(100);
+      holding = false;
+      while (held.length) { await held.pop().continue(); await p.waitForTimeout(50); }
+      await settle(p); await p.waitForTimeout(500);
+      const want = back ? '1節' : '5節';
+      const got = await p.evaluate((u) => { const q = `.cmp-pane[data-unit="${u}"]`; return { ref: (document.querySelector(`${q} .cmp-body`) || { innerText: '' }).innerText.match(/\d+節/)?.[0] || '', sel: document.querySelectorAll(`${q} .cmp-sel[data-vid]`).length }; }, unit);
+      check(`読み込み中に節を替えても古い節で上書きしない（${unit}：1節→5節${back ? '→1節' : ''}）`, nOld > 0 && nAll > nOld && got.ref === want && (back || got.sel > 0) && !errs.length, JSON.stringify({ nOld, nAll, got }) + errs.join('|'));
+      await rc.close();
+    }
+
     const r0 = await open(PC, '/prep/2co/8-20', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text', 'domains'] }) } });
     check('#557 保存構成（domains 入り）を復元（#615：分布はインスペクタに1つずつ）', JSON.stringify(await r0.page.evaluate(() => window.__compare.visibleUnits())) === '["text","domains"]' && (await r0.page.$$('.cmp-dcard')).length > 0 && !r0.page.errors.length, r0.page.errors.join(' | '));
     await r0.ctx.close();
