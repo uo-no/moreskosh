@@ -121,8 +121,8 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
 
   /* A：節を選んでいない */
   const a = await tgt();
-  check('A 節を選んでいないとき、対象は「この箇所全体（1–7節）」と明示される', /この箇所全体（1–7節）/.test(a) && /節を選んでいません/.test(a), a);
-  check('A 見出しに選択中の節：なし（この箇所全体）', /なし（この箇所全体）/.test(await selnow()), await selnow());
+  check('A 節を選んでいないとき、対象は「この箇所全体（1–7節）」と明示される', /この箇所全体（1–7節）/.test(a) && /節を選ぶと、その節が対象になります/.test(a), a);
+  check('A 節を選んでいないとき、「選択中の節」の行は出さない（#741：「対象」の行と重なるため）', (await selnow()) === '', await selnow());
   await shot(page, 'a-no-selection');
 
   /* B：3節を選ぶ */

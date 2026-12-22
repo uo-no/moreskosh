@@ -416,7 +416,7 @@
     return _cache.get(url);
   }
   const isOffline = () => navigator.onLine === false || _offlineMiss;
-  const OFFLINE_MSG = 'オフラインのため表示できません。この箇所のこの面はまだ端末に保存されていません。接続してから開いてください。';
+  const OFFLINE_MSG = 'オフラインのため表示できません。この箇所のこの画面はまだ端末に保存されていません。接続してから開いてください。';
   /* 取得に失敗したときの面の文言（オフラインなら接続が必要な旨） */
   const failHtml = (msg) => `<p class="cmp-empty">${esc(isOffline() ? OFFLINE_MSG : msg)}</p>`;
   const chapterUrl = (b, c) => `/bible_data/nt/${b}/${c}.json`;
@@ -1146,7 +1146,7 @@
   function roleOpenHtml(idx) {
     if (S.ot || !roleAvailableHere()) return '';
     if (idx !== (isMobile() ? 0 : cfg.panes.findIndex((p) => p !== INSP))) return '';
-    return '<button type="button" class="cmp-role-open" data-act="role-open" title="文の関係図だけを大きく見る（本文のタブとは別の面）">語の役割で読む</button>';
+    return '<button type="button" class="cmp-role-open" data-act="role-open" title="文の関係図だけを大きく見る（本文のタブとは別の画面）">語の役割で読む</button>';
   }
   function setRoleLayer(on) {
     if (S.roleLayer === on) return;
@@ -1609,7 +1609,7 @@
         }
       }
     } catch (e) {
-      if (gen === S.gen) body.innerHTML = failHtml('この面を表示できませんでした。');
+      if (gen === S.gen) body.innerHTML = failHtml('この画面を表示できませんでした。');
       console.error(e);
     }
     /* #723：スマホの比較は1画面1節のページ送り（本文・注釈を足し終えてから頁に分ける） */
@@ -1851,7 +1851,7 @@
     if (gen !== S.gen) return;
     body.dataset.v = String(v);
     body.dataset.sel = S.selVid || '';
-    if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
+    if (!data) { body.innerHTML = failHtml('この画面を表示できませんでした。'); return; }
     const author = CD.authorOfBook(data, S.ref.book);
     if (!author) { body.innerHTML = '<p class="cmp-empty">この書の著者は著者別データにありません。</p>'; return; }
     if (!_authorSummary.has(author.id)) _authorSummary.set(author.id, CD.authorSummary(data, author.id));
@@ -1887,7 +1887,7 @@
     if (gen !== S.gen) return;
     body.dataset.v = String(v);
     body.dataset.sel = S.selVid || '';
-    if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
+    if (!data) { body.innerHTML = failHtml('この画面を表示できませんでした。'); return; }
     if (!_indexMap && index) _indexMap = CD.indexByStrong(index);
     const lang = (window.I18N && window.I18N.lang) || 'ja';
     const cards = CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
@@ -1936,7 +1936,7 @@
     if (gen !== S.gen) return;
     body.dataset.v = String(v);
     body.dataset.sel = S.selVid || '';
-    if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
+    if (!data) { body.innerHTML = failHtml('この画面を表示できませんでした。'); return; }
     const lang = (window.I18N && window.I18N.lang) || 'ja';
     const cards = CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
       .filter((c) => c.kind === 'sense')
@@ -2016,7 +2016,7 @@
     if (gen !== S.gen) return;
     body.dataset.v = String(v);
     body.dataset.sel = S.selVid || '';
-    if (!data) { body.innerHTML = failHtml('この面を表示できませんでした。'); return; }
+    if (!data) { body.innerHTML = failHtml('この画面を表示できませんでした。'); return; }
     if (!_indexMap && index) _indexMap = CD.indexByStrong(index);
     const cards = CD.expandCandidates(CD.buildCards(toks, { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null })
       .filter((c) => c.kind === 'sense'))
@@ -3924,7 +3924,7 @@
     if (!ptr) return '';
     const done = collReady() && COLL.items.some((x) => CD.sameWordCard(x, ptr));
     const label = icon ? (done ? `${ICO('check', 18)}<span>記録済み</span>` : `${ICO('plus', 18)}<span>記録する</span>`) : (done ? '記録済み' : '＋ 記録する');
-    return `<button type="button" class="cmp-coll-add${done ? ' is-done' : ''}" data-coll="card" data-vid="${esc(c.vid)}"${done || !collReady() ? ' disabled' : ''}${!done && COLL.state === 'error' ? ' title="記録を読み込めていません（「記録」の面の「読み込み直す」）"' : ''}>${label}</button>`;
+    return `<button type="button" class="cmp-coll-add${done ? ' is-done' : ''}" data-coll="card" data-vid="${esc(c.vid)}"${done || !collReady() ? ' disabled' : ''}${!done && COLL.state === 'error' ? ' title="記録を読み込めていません（「記録」の「読み込み直す」）"' : ''}>${label}</button>`;
   }
   /* 読み込み・追加・削除のあとで、バーの件数・カードのボタン・「集めたもの」の面を今の状態にそろえる */
   function collRefresh(msg) {
@@ -3991,7 +3991,7 @@
     let h;
     if (t.locked) h = `<p class="cmp-coll-tgt-main">対象：<b>${esc(word)}</b>にメモ${whole ? '（この箇所全体）' : ''}</p>`;
     else if (t.sel) h = `<p class="cmp-coll-tgt-main">対象：<b>${esc(word)}</b>にメモ</p>`;
-    else h = `<p class="cmp-coll-tgt-main">対象：<b>この箇所全体（${esc(word)}）</b>にメモ</p><p class="cmp-mine-note">節を選んでいません。節を選ぶと、その節が対象になります。</p>`;
+    else h = `<p class="cmp-coll-tgt-main">対象：<b>この箇所全体（${esc(word)}）</b>にメモ</p><p class="cmp-mine-note">節を選ぶと、その節が対象になります。</p>`;
     if (t.locked && S.selMade && !(S.selVerse === t.from && S.selVerse === t.to) && S.verses.includes(S.selVerse)) {
       h += `<p class="cmp-mine-note">いま選んでいる節は${esc(collRangeText(S.selVerse, S.selVerse))}です。書きかけのメモの対象は、そのままです。</p>`
         + `<span class="cmp-mine-act"><button type="button" data-coll="retarget">${esc(collRangeText(S.selVerse, S.selVerse))}に変える</button></span>`;
@@ -4007,7 +4007,7 @@
     main.querySelectorAll('.cmp-coll-selnow').forEach((el) => { el.innerHTML = collSelNowHtml(); });
   }
   function collSelNowHtml() {
-    return S.selMade && S.verses.includes(S.selVerse) ? `選択中の節：<b>${esc(collRangeText(S.selVerse, S.selVerse))}</b>` : '選択中の節：なし（この箇所全体）';
+    return S.selMade && S.verses.includes(S.selVerse) ? `選択中の節：<b>${esc(collRangeText(S.selVerse, S.selVerse))}</b>` : '';   /* #741：選んでいないときは出さない（「対象」の行が同じことを言う） */
   }
   /* 節欄の値（手で広げたとき）を書きかけの対象として固定する */
   function collRangeInput(el) {
@@ -4048,7 +4048,7 @@
     if (msg) h += `<p class="cmp-mine-msg cmp-coll-msg" role="status">${esc(msg)}</p>`;
     else h += '<p class="cmp-mine-msg cmp-coll-msg" role="status" hidden></p>';
     h += hlHereHtml();   /* #692：この箇所のハイライト（再浮上）。無い箇所では節ごと出さない */
-    if (!items.length) h += S.ot ? '<p class="cmp-empty">記録はまだありません。メモは下の欄から加えられます。</p>' : '<p class="cmp-empty">記録はまだありません。本文の語を押すと出るカードの「＋ 記録する」から集められます。メモは下の欄から加えられます。</p>';
+    if (!items.length) h += S.ot ? '<p class="cmp-empty">記録はまだありません。</p>' : '<p class="cmp-empty">記録はまだありません。本文の語を押すと出るカードの「＋ 記録する」から集められます。</p>';
     if (cards.length) {
       h += '<h3 class="cmp-coll-h">語カード</h3><ul class="cmp-coll-list">';
       for (const x of cards) {
@@ -4122,10 +4122,11 @@
       + `<textarea class="cmp-mine-in cmp-coll-in" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="メモの本文（自分で書いたもの）" placeholder="自分で書いたメモ">${esc(COLL.draft.text)}</textarea>`
       + '<span class="cmp-mine-act"><button type="button" data-coll="save">メモを保存する</button></span></div>'
       + `<div class="cmp-coll-sub" data-kind="translation"${kind === 'translation' ? '' : ' hidden'}>`
-      + '<p class="cmp-coll-guide">自分の訳文は、本文の面の「自分の訳文」の画面で、訳名をつけて節ごとに貼ります。</p>'
+      + '<p class="cmp-coll-guide">自分の訳文は、訳名をつけて節ごとに貼ります。</p>'
       + '<span class="cmp-mine-act"><button type="button" data-coll="mine">自分の訳文の画面を開く</button></span></div></div>';
     h += hlAllHtml();   /* #692：ハイライトの一覧（記録の箇所の束には混ぜない） */
-    h += COLL_NOTES.map((t) => `<p class="cmp-mine-note">${esc(t)}</p>`).join('');
+    /* #741：保存する中身の説明は初めて知りたいときだけ開く（常時は見出し1行） */
+    h += `<details class="cmp-coll-about"><summary>語カードに保存するもの</summary>${COLL_NOTES.map((t) => `<p class="cmp-mine-note">${esc(t)}</p>`).join('')}</details>`;
     body.innerHTML = h;
     hlFillTexts(body.querySelector('.cmp-hl-here'), gen);
     const all = body.querySelector('.cmp-hl-d');
@@ -4644,7 +4645,7 @@
   }
   /* この箇所での意味（語の面のカード cardHtml と同じ出し分けを1行に縮めたもの） */
   function wcSenseHtml(c) {
-    if (!c) return WC.state === 'error' ? '<span class="cmp-wc-g">語義を読み込めませんでした。「語義を見る」から語の面で確かめられます。</span>' : '<span class="cmp-wc-g">読み込み中…</span>';
+    if (!c) return WC.state === 'error' ? '<span class="cmp-wc-g">語義を読み込めませんでした。「語義を見る」から確かめられます。</span>' : '<span class="cmp-wc-g">読み込み中…</span>';
     if (c.kind === 'sense' && c.sense.multi) {
       return `<span class="cmp-badge is-cand" title="${esc(CD.SENSE_CANDIDATES_NOTE)}">候補</span>`
         + c.sense.candidates.map((x) => `<b class="cmp-sense-l">${esc(x.label)}</b>`).join('<span class="cmp-wc-sep">／</span>')
@@ -5253,7 +5254,7 @@
         + `<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="json"${dis('json')}>全部の控えを書き出す</button></p>`
         + '<p class="cmp-note">語カード・ハイライト・見たもの・設定なども入った、機械用の控え（JSON）です。</p></div>';
     }
-    h += '<p class="cmp-note">本文の面の「自分の訳文」はこの端末だけに保存しているので、ここには入りません。</p>';
+    h += '<p class="cmp-note">「読む」の「自分の訳文」はこの端末だけに保存しているので、ここには入りません。</p>';
     if (EXP.msg) h += `<p class="cmp-exp-msg" role="alert">${esc(EXP.msg)}</p>`;
     h += '<p class="cmp-exp-foot"><a class="cmp-exp-link" href="/account#acct-export-h">アカウント設定の「データの書き出し」</a>にも同じ書き出しがあります。</p>';
     return h;
@@ -5445,7 +5446,7 @@
      中身は #739 から検索の実行（compare-lookup.js）。PC は箇所バー、スマホ幅は箇所チップの下の1行に置く */
   function lookSegHtml() {
     const b = (id, label) => `<button type="button" class="cmp-look-b${(id === 'lookup') === S.look ? ' on' : ''}" data-act="look" data-look="${id}" aria-pressed="${(id === 'lookup') === S.look}">${label}</button>`;
-    return `<div class="cmp-look-seg" role="group" aria-label="読むの中の切り替え">${b('read', '本文')}${b('lookup', '調べる')}</div>`;
+    return `<div class="cmp-look-seg" role="group" aria-label="本文と調べるの切り替え">${b('read', '本文')}${b('lookup', '調べる')}</div>`;
   }
   /* 読むの面（記録・語の詳細ではない）にいるときだけ切り替えを出す */
   const lookAllowed = () => !gated && !!S.ref && (!isMobile() || (!S.wd && (S.ot ? !S.otColl : TEXT_UNITS.includes(visibleUnits()[0]))));

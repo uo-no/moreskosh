@@ -468,6 +468,10 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-link-go:hover { color: var(--text-main); }
 .cmp-link-t { margin: 2px 0 0; color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-link-t:empty { display: none; }
+/* #741：並行箇所・相互参照のカードの本文は、訳文と同じ大きさ（文字サイズの設定にも合わせる）。見出し・件数は小さいまま */
+.cmp-link-t, .cmp-link-gk { font-size: var(--cmp-link, var(--text-body)); }
+.cmp-fs-0 { --cmp-link: var(--text-caption); }
+.cmp-fs-2 { --cmp-link: var(--text-body-lg); }
 .cmp-link-gk { margin: 2px 0 0; line-height: 1.7; }
 .cmp-link-gk:empty { display: none; }
 .cmp-link-dup { font-size: var(--text-caption); color: var(--text-sub); }
@@ -605,7 +609,10 @@ a.cmp-btn { text-decoration: none; }
 .cmp-coll-selnow b { color: var(--text-main); }
 .cmp-coll-widen { font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-coll-widen summary { cursor: pointer; }
-.cmp-coll .cmp-mine-note { margin-top: var(--space-xs); }
+.cmp-coll .cmp-mine-note { margin-top: var(--space-xs); color: var(--text-sub); }
+.cmp-coll-selnow:empty { display: none; }
+.cmp-coll-about { margin-top: var(--space-md); font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-coll-about summary { cursor: pointer; }
 /* 「加える」の入口（#661）：自分のメモ／自分の訳文の2つ。保存先の凍結文言は入口の直下 */
 .cmp-coll-kinds { display: inline-flex; gap: var(--space-xs); flex-wrap: wrap; }
 .cmp-coll-kb { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); padding: 2px var(--space-md); min-height: 30px; cursor: pointer; }
@@ -934,6 +941,7 @@ a.cmp-btn { text-decoration: none; }
 .cmp-root .wlv-chip { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-pill); cursor: pointer; transition: background var(--transition-fast); position: relative; border: 1px solid transparent; }
 .cmp-root .wlv-chip:hover { background: var(--accent-light); }
 .cmp-root .wlv-chip:active { background: var(--accent-mid); }
+.cmp-root .cmp-textlike :is(.cmp-wo-row, .wlv-flow-stream) :is(.wlv-chip, .wlv-chip-ja) { font-size: var(--cmp-tr, var(--text-body)); }   /* #741：語順チップは訳文の大きさ */
 .cmp-root .wlv-chip-ja { font-size: var(--text-body-lg); font-family: var(--font-prose); color: var(--text-main); line-height: 1.3; letter-spacing: -0.01em; }
 .cmp-root .wlv-phrase-sep { display: inline-block; width: 1px; height: 16px; background: rgba(0,0,0,0.07); margin: 0 var(--space-xs); vertical-align: middle; }
 .cmp-root .wlv-chip.wlv-chip-cont { padding-left: 0; padding-right: 0; }
