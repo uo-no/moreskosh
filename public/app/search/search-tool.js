@@ -4097,7 +4097,7 @@ function _igsdSourceText(data){
     const ntOnly=ss.length>0&&ss.every(x=>x&&x.layers&&x.layers.lxx==='none'&&x.layers.fathers==='none');
     return ntOnly
         ?_tf('search.word.extendedNtOnly','拡張照合（新約のみ） — LXX・教父に用例がないため、語義は新約の用例のみに基づく')
-        :_tf('search.word.extended','拡張照合 — 語義は新約の全用例から立て、LXX・教父の用例で裏づけを確認した');
+        :_tf('search.word.extended','拡張照合 — 語義は新約の用例から立て、LXX・教父の用例で裏づけを確認した');
 }
 function _igsdRenderPage(page,entry,data,giMap,group,query,word2,words,close){
     // 割り当て（globalIdx→"Strong:senseId"）で、検索ツールが既に保持している用例を語義別に振り分ける。
