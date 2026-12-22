@@ -296,7 +296,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-lp-flow.md](fishgate-lp-flow.md)（FishGate LP（/prep）、#731：機能説明から備えの流れへ。冒頭の副文を凍結文に、冒頭を締めてボタンを最初の一画面に、見本画面を現在のワークスペースに差し替え、「こんな備えに」3項目＋「備えの流れ」3段階＋スポルジョンの引用2つ（第五講・第二十七講）。見本の板4枚は外した。テストの期待値変更の理由つき）
 - [fishgate-lp-hero-start.md](fishgate-lp-hero-start.md)（FishGate LP（/prep）、#756：開いた直後の見本のスマホが左に寄って小さく出る不具合を直し、開始の大きさを一段上げた。終了の構図は同じ）
 - [fishgate-ot-ja1955.md](fishgate-ot-ja1955.md)（FishGate 旧約の材料に口語訳、#730：旧約の「読む」「1節ずつ比べる」に内蔵の口語訳を足す。旧約データの実測（口語訳39書あり・WEB旧約なし）、ヘブライ語を持たないアカウントにもタブが出る、既定の扱いと判断理由、テスト期待値の変更理由）
-- [fishgate-lookup.md](fishgate-lookup.md)（FishGate「調べる」の実行、#739：語から組み立てた条件で新約の節を返す。照合・画面・索引の分担、件数・候補・役割の扱い、戻り先と保存の決めごと。#742：自由な組み立て・著者の選択・分布・保存の名前と並べ替え。#749：検索式の編集。#750：語と語の関係の条件、否定と距離、主語の出所の3択。#751：主語と相手の語・補語の同時指定、節の肯定・否定）
+- [fishgate-lookup.md](fishgate-lookup.md)（FishGate「調べる」の実行、#739：語から組み立てた条件で新約の節を返す。照合・画面・索引の分担、件数・候補・役割の扱い、戻り先と保存の決めごと。#742：自由な組み立て・著者の選択・分布・保存の名前と並べ替え。#749：検索式の編集。#750：語と語の関係の条件、否定と距離、主語の出所の3択。#751：主語と相手の語・補語の同時指定、節の肯定・否定。#752：いまの語への当て直し、検索式のコピー・貼り付け、保存のアカウント化と SQL の適用手順）
 - [fishgate-words-741.md](fishgate-words-741.md)（FishGate 段階4a：言葉と文字の点検、#741：見本の旧ナビを3面に、「面」の言い方を整理、並行箇所・相互参照のカードと語順チップを訳文の大きさに、記録の面の常時説明を減らす。変更前→後の一覧と判断待ちの候補）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）

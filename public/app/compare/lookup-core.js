@@ -349,6 +349,47 @@
     return n;
   }
 
+  /* ───────── 当て直し（#752） ─────────
+     保存した探し方の中心の語だけを、いま開いている語に差し替える。q は変えない。
+     中心の語：チップの形ならその語。木なら、「ではない」の外にある見出し語が1種類だけのとき、その語（決められなければ ''） */
+  function signedAtoms(n, neg = false) {
+    return n.op === 'not' ? signedAtoms(n.arg, !neg) : isGroup(n) ? n.args.flatMap((a) => signedAtoms(a, neg)) : [{ a: n, neg }];
+  }
+  function centerOf(q) {
+    if (!q.expr) return q.on.word && q.lemma ? nfc(q.lemma) : '';
+    const s = signedAtoms(q.expr).filter((x) => x.a.f === 'lemma');
+    const pos = new Set(s.filter((x) => !x.neg).map((x) => x.a.v));
+    const v = [...pos][0] || '';
+    return pos.size === 1 && !s.some((x) => x.neg && x.a.v === v) ? v : '';
+  }
+  /* w＝いまの語の組み立て（fromToken の形）。語義の条件は、いまの語のこの箇所での語義に替える（語義は語に属するため）。
+     使っていない条件の値は、前の語のものを残さず w のものにする。
+     戻り値：{ ok: true, q, sense: ''|'swap'|'off' } | { ok: false, reason } */
+  function reapply(q, w) {
+    const old = centerOf(q), cls = w.form && w.form.class;
+    const no = (reason) => ({ ok: false, reason });
+    if (!old) return no('この探し方には、差し替える中心の語が1つに決まりません。');
+    if (q.expr) {
+      const ss = signedAtoms(q.expr).filter((x) => x.a.f === 'sense');
+      if (ss.length && (ss.length > 1 || ss[0].neg)) return no('この探し方は語義の条件を組み合わせているため、語だけを差し替えられません。探し方を開いて、語義の条件を外すか替えてから使ってください。');
+      if (ss.length && !w.sense) return no(`「${w.lemma}」には語義の割り当てがないため、語義の条件を当て直せません。`);
+      const go = (n) => (n.op === 'not' ? { op: 'not', arg: go(n.arg) } : isGroup(n) ? { op: n.op, args: n.args.map(go) }
+        : n.f === 'lemma' && n.v === old ? { f: 'lemma', v: nfc(w.lemma), strong: w.strong || '' }
+          : n.f === 'sense' ? { f: 'sense', strong: w.sense.strong, ids: w.sense.ids.slice(), label: w.sense.label || '' } : clone(n));
+      return { ok: true, q: withExpr(q, go(q.expr), { keep: true }), sense: ss.length ? 'swap' : '' };
+    }
+    /* 品詞の決まっている条件が、いまの語の品詞と合わないときは、0件にせず理由を返す */
+    const need = q.on.form && q.form.class ? [[`品詞「${CLASS_JA[q.form.class] || q.form.class}」`, [q.form.class]]] : [];
+    for (const r of relsOf(q)) need.push([`関係「${REL[r.rel].label}」`, REL[r.rel].cls]);
+    if (q.on.pol) need.push([`「${FIELD_NAME.pol}」`, ['verb']]);
+    const bad = cls && need.find(([, c]) => !c.includes(cls));
+    if (bad) return no(`この探し方は${bad[0]}の条件を使っているため、${CLASS_JA[cls] || cls}の「${w.lemma}」には当て直せません。`);
+    const n = setWord(q, { lemma: w.lemma, strong: w.strong, sense: q.on.sense ? clone(w.sense || null) : null });
+    for (const c of ['form', 'role', 'pol', 'dom']) if (!n.on[c]) n[c] = clone(w[c] || null);
+    for (const s of SLOTS) if (!n.on[s]) n[s] = null;
+    return { ok: true, q: tidyRel(n), sense: !q.on.sense ? '' : w.sense ? 'swap' : 'off' };
+  }
+
   /* 範囲を替える。author＝選んだ著者（無ければ、いまの箇所の著者） */
   function setScope(q, scope, author) {
     const n = clone(q);
@@ -971,6 +1012,9 @@
     const author = ix.data.meta.authors.find((a) => same(`author(${a.id})`) || a.books.slice().sort().join() === books);
     if (author) return { scope: 'author', author: { id: author.id, label: author.label } };
     const usableHere = here ? `${origin.book}（この書）、${hereText(origin)}（この箇所）、` : '';
+    /* 別の箇所で写した式（#752）：書・箇所の範囲は「いまの箇所」からしか選べない。黙って読み替えない */
+    const other = /^([1-3]?[A-Z]{2,3})( \d.*)?$/.exec(norm(written));
+    if (other && ix.bookKeys.includes(other[1])) fail(`IN の後に書けるのは範囲のチップと同じものだけです。「${written}」は、いま開いている箇所の範囲ではありません。${here ? `いまの箇所で探すときは ${origin.book}（この書）か ${hereText(origin)}（この箇所）に、` : ''}新約全体を探すときは NT に書き替えてください。「${written}」で探すときは、その箇所を開いてから貼り付けてください。`, { start: rest[0].start, end: text.length });
     return fail(`IN の後に書けるのは範囲のチップと同じものだけです：NT（新約全体）、${usableHere}author(paul) のような著者。`, rest.length ? { start: rest[0].start, end: text.length } : at);
   }
 
@@ -1005,7 +1049,7 @@
     return out.filter((x) => !seen.has(x.lemma) && seen.add(x.lemma)).sort((a, b) => (plain(a.lemma) === s ? 0 : 1) - (plain(b.lemma) === s ? 0 : 1)).slice(0, limit);
   }
 
-  /* ───────── 履歴とピン留め（端末の中だけ。形の合わないものは読むときに捨てる） ───────── */
+  /* ───────── 履歴とピン留め（形の合わないものは読むときに捨てる） ───────── */
   const HIST_MAX = 20;
   const str = (x, n) => (typeof x === 'string' ? x.slice(0, n) : '');
   function cleanQuery(x) {
@@ -1053,7 +1097,8 @@
     const out = [];
     for (const x of Array.isArray(list) ? list : []) {
       const q = x && cleanQuery(x.q);
-      if (q && !out.some((y) => keyOf(y.q) === keyOf(q))) out.push({ id: str(x.id, 24) || String(out.length), q, at: Number(x.at) || 0, pin: !!x.pin, name: str(x.name, 60), ...(x.pin && Number.isFinite(x.ord) ? { ord: x.ord } : {}) });
+      const u = x && x.pin ? str(x.u, 40) : '';   /* u・s・rid：アカウントに入れた印（#752） */
+      if (q && !out.some((y) => keyOf(y.q) === keyOf(q) && (!u || !y.u || y.u === u))) out.push({ id: str(x.id, 24) || String(out.length), q, at: Number(x.at) || 0, pin: !!x.pin, name: str(x.name, 60), ...(x.pin && Number.isFinite(x.ord) ? { ord: x.ord } : {}), ...(u ? { u, s: str(x.s, 200), rid: str(x.rid, 24) } : {}) });
     }
     return renumber(out);
   }
@@ -1087,7 +1132,53 @@
     return { list: all.filter((x) => x.pin || ++free <= HIST_MAX), id: it.id };
   }
 
-  const api = { SLOTS, POL_LABEL, POL_WORD, attachNeg, negBook, polAt, polUsed, polText, pairable, partners, relsOf, slotOf, putRel, addRel, coverage, REL, REL_CASE_JA, SRCS, SRC_LABEL, ORDER_LABEL, canDist, cleanRel, relBook, attachRel, relUsed, relPlaces, relCands, setRel, relText, relChip, relFormula, suggestLemma, CONDS, SCOPES, FORM_KEYS, COND_LABEL, SCOPE_LABEL, SHOWS, SHOW_LABEL, showOf, needsPlace, scopeText, setScope, setWord, dist, blank, sentence, pins, setPin, movePin, prepare, vidOf, authorOf, scopeTest, usable, hasValue, activeConds, toggle, run, ladder, fromToken, fromWord, condText, summary, formula, FIELD_NAME, toExpr, withExpr, flatAtoms, normalize, atomsOf, nodeAt, editExpr, atomText, exprFormula, parse, suggest, cleanQuery, cleanList, keyOf, remember, clone };
+  /* ───────── 保存した探し方のアカウント保存（#752。表 saved_lookups、1件1行） ─────────
+     端末の項目に付ける印：u＝入れたアカウント、rid＝その行の id、s＝最後にアカウントと同じだった名前と順番。s と今の値が違えば、まだ送っていない変更がある。
+     行の id は条件から決まる（別々の端末で同じ探し方を保存しても1行になる）。最近の探し方は送らない */
+  function acctId(q) {
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (const c of keyOf(q)) { const k = c.codePointAt(0); a = Math.imul(a ^ k, 2654435761); b = Math.imul(b ^ k, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return 'q' + (b >>> 0).toString(36) + (a >>> 0).toString(36);
+  }
+  const sigOf = (x) => JSON.stringify([x.name, x.ord]);
+  /* 端末の一覧とアカウントの行を合わせる。gone＝[{ id, u }]（この端末で消して、まだ伝えていない行）、first＝この端末で初めて合わせるか。
+     戻り値：{ list, put: アカウントへ送る行, fresh: 新しく入れる件数 }
+     - アカウントにあって端末に無い → 端末に足す。入れた印があるのにアカウントに無い → 別の端末で消したので、端末からも外す
+     - 印の無い保存（SQL の実行前・オフラインで保存した分）→ 送る。同じ条件の行があれば、その行に合わせる（名前はアカウントを優先し、空なら端末の名前）
+     - 両方にあって、端末に送っていない変更があれば端末、無ければアカウントの名前と順番 */
+  function mergeSaved(list, gone, rows, uid, first) {
+    const del = new Set(gone.filter((g) => g.u === uid).map((g) => g.id)), raw = new Set(rows.map((r) => r.id));
+    const acct = new Map();
+    for (const r of rows.slice().sort((a, b) => a.ord - b.ord)) {
+      const q = del.has(r.id) ? null : cleanQuery(r.q);   /* 読めない行（新しい版で保存した条件など）は、出さず、消さない */
+      if (q && !acct.has(keyOf(q))) acct.set(keyOf(q), { id: r.id, q, name: str(r.name, 60), ord: Number(r.ord) || 0, at: Date.parse(r.created_at) || 0 });
+    }
+    const out = [];
+    let fresh = 0;
+    for (const x of list) {
+      const k = keyOf(x.q), r = acct.get(k), own = !!x.pin && x.u === uid;
+      if (r) {
+        acct.delete(k);
+        const y = Object.assign({}, x, { pin: true, u: uid, rid: r.id, s: sigOf(r) });
+        if (!own || sigOf(x) === x.s) { y.ord = r.ord; y.name = own ? r.name : r.name || x.name; }
+        out.push(y);
+      } else if (!x.pin || (own && raw.has(x.rid) && !del.has(x.rid))) out.push(x);
+      else if (!own) { fresh++; out.push(Object.assign({}, x, first ? { ord: 1e6 + ordOf(x) } : {})); }   /* 初めて合わせるときは、アカウントの分の後ろに並べる */
+    }
+    for (const r of acct.values()) out.push({ id: r.id, q: r.q, at: r.at, pin: true, name: r.name, ord: r.ord, u: uid, rid: r.id, s: sigOf(r) });
+    renumber(out);
+    return { list: out, fresh, put: pins(out).filter((x) => x.u !== uid || sigOf(x) !== x.s).map((x) => ({ id: x.u === uid ? x.rid : acctId(x.q), name: x.name, q: x.q, ord: x.ord })) };
+  }
+  /* 送り終えた行の印を付ける（送っているあいだに変わった分は、違いが残るので次に送られる） */
+  function markSaved(list, sent, uid) {
+    const m = new Map(sent.map((r) => [keyOf(r.q), r]));
+    for (const x of list) { const r = x.pin && m.get(keyOf(x.q)); if (r) { x.u = uid; x.rid = r.id; x.s = sigOf(r); } }
+    return list;
+  }
+
+  const api = { centerOf, reapply, acctId, mergeSaved, markSaved, SLOTS, POL_LABEL, POL_WORD, attachNeg, negBook, polAt, polUsed, polText, pairable, partners, relsOf, slotOf, putRel, addRel, coverage, REL, REL_CASE_JA, SRCS, SRC_LABEL, ORDER_LABEL, canDist, cleanRel, relBook, attachRel, relUsed, relPlaces, relCands, setRel, relText, relChip, relFormula, suggestLemma, CONDS, SCOPES, FORM_KEYS, COND_LABEL, SCOPE_LABEL, SHOWS, SHOW_LABEL, showOf, needsPlace, scopeText, setScope, setWord, dist, blank, sentence, pins, setPin, movePin, prepare, vidOf, authorOf, scopeTest, usable, hasValue, activeConds, toggle, run, ladder, fromToken, fromWord, condText, summary, formula, FIELD_NAME, toExpr, withExpr, flatAtoms, normalize, atomsOf, nodeAt, editExpr, atomText, exprFormula, parse, suggest, cleanQuery, cleanList, keyOf, remember, clone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LookupCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -14,7 +14,10 @@
  * ふつうのチップと入れ子のチップで同じもの。関係の索引（lookup/rel/<書>.json）は、カードでは開いている書だけ、調べるときに全部を取る。
  * 主語と、相手の語・前置詞句・補語のどれか1つは、同時に指定できる（#751、q.rel と q.rel2）。節の肯定・否定（q.pol）も条件にできる。節検索だけの画面は無く、どれも語のカードから始まる条件のチップ。
  * 元の箇所（LK.origin）：調べ始めた箇所。結果の節を開いても変わらず、範囲（この箇所／この書／この著者）と記録の起点は元の箇所のまま。
- * 履歴とピン留めはこの端末の localStorage（prep_lookup_v1）だけ。聖書の本文は保存しない（条件だけ）。
+ * 保存した探し方は、アカウント（表 saved_lookups、#752）と、この端末の控え（localStorage の prep_lookup_v1）。最近の探し方は端末だけ。聖書の本文は保存しない（条件だけ）。
+ *   表がまだ無い（SQL の実行前）・つながらないときは、端末の控えだけで従来どおり動き、次に開いたときに合わせる（合わせ方は LookupCore.mergeSaved）。
+ * 当て直し（#752）：保存した探し方の中心の語だけを、選んでいる語に替えて実行する。元の保存は変えない。
+ * 検索式は、コピーして外へ持ち出し、貼り付けて始められる（#752）。読めない式は、書き換えるとき（#749）と同じ形で止める。
  */
 (function () {
   'use strict';
@@ -31,13 +34,80 @@
 
   function create(env) {
     const { esc, ICO, getJson, dict } = env;
-    const LK = { view: 'home', q: null, origin: null, res: null, steps: [], cover: null, edit: '', shown: PAGE, busy: false, err: '', hid: '', gen: 0, find: '', text: '', rename: '', sel: null, add: null, xtext: '', xfind: '', xword: null, cands: [], rtext: '', rfind: '', fx: null, fxOpen: false, scroll: 0, vid: null, build: null, buildSel: null, fromBuild: false, rows: [], only: null, wtext: '', wfind: '' };
+    const LK = { view: 'home', q: null, origin: null, res: null, steps: [], cover: null, edit: '', shown: PAGE, busy: false, err: '', hid: '', gen: 0, find: '', text: '', rename: '', sel: null, add: null, xtext: '', xfind: '', xword: null, cands: [], rtext: '', rfind: '', fx: null, fxOpen: false, scroll: 0, vid: null, build: null, buildSel: null, fromBuild: false, rows: [], only: null, wtext: '', wfind: '', from: null, no: null, px: null, pxOpen: false };
     const drafts = new Map();   /* verseId → 組み立てた探し方（語のカードと「調べる」側で同じものを使う） */
     const relCands = new Map();   /* verseId → その語の関係の候補（#750） */
-    let ix = null, ixP = null, relP = null, list = load();
+    let ix = null, ixP = null, relP = null, list = [], away = [], gone = [], joined = '', owner = '';   /* away＝別のアカウントの控え、gone＝消したことをまだ伝えていない行、joined＝合わせたことのあるアカウント */
+    load();
 
-    function load() { try { return LC.cleanList((JSON.parse(localStorage.getItem(STORE) || '{}') || {}).list); } catch (_) { return []; } }
-    function save() { try { localStorage.setItem(STORE, JSON.stringify({ v: 1, list })); return true; } catch (_) { return false; } }
+    function load() {
+      let d = null;
+      try { d = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (_) { /* 読めなければ空から */ }
+      d = d || {};
+      list = LC.cleanList(d.list); away = LC.cleanList(d.away);
+      gone = (Array.isArray(d.gone) ? d.gone : []).filter((g) => g && typeof g.id === 'string' && typeof g.u === 'string');
+      joined = typeof d.joined === 'string' ? d.joined : '';
+    }
+    function save() { try { localStorage.setItem(STORE, JSON.stringify(Object.assign({ v: 1, list }, away.length ? { away } : {}, gone.length ? { gone } : {}, joined ? { joined } : {}))); return true; } catch (_) { return false; } }
+
+    /* ───────── 保存した探し方のアカウント保存（#752） ───────── */
+    let dest = 'wait', syncing = false, again = false, syncAt = 0;   /* dest：'wait'｜'account'｜'local'（表がまだ無い）｜'error' */
+    let seen = '';   /* いま画面に出ている一覧 */
+    const shownKey = () => JSON.stringify(LC.pins(list).map((x) => [x.id, x.name]).concat(list.filter((x) => !x.pin).map((x) => x.id)));
+    const uid = () => { const A = env.account(), u = A && A.user && A.user(); return u ? u.id : ''; };
+    /* 同じ端末で別のアカウントに替わったら、前のアカウントの控えは出さない（印の無い項目はそのまま） */
+    function own() {
+      const u = uid();
+      if (u === owner) return;
+      owner = u; dest = 'wait'; syncAt = 0;
+      const all = [...list, ...away];
+      list = all.filter((x) => !x.u || x.u === u); away = all.filter((x) => x.u && x.u !== u);
+    }
+    /* 保存をやめる・消すとき：アカウントの行も消す（伝えるまで控えておく） */
+    function forget(it) {
+      const g = { id: it.rid || LC.acctId(it.q), u: uid() };
+      if (g.u) gone = [...gone.filter((x) => x.id !== g.id || x.u !== g.u), g].slice(-200);
+      delete it.u; delete it.s; delete it.rid;
+      return g;
+    }
+    async function syncOnce(A, u) {
+      const rows = await A.savedLookups.list();
+      if (uid() !== u) return;
+      if (!rows) { dest = 'local'; gone = gone.filter((g) => g.u !== u); save(); return; }
+      const first = joined !== u, m = LC.mergeSaved(list, gone, rows, u, first);
+      const del = gone.filter((g) => g.u === u).map((g) => g.id), hit = rows.map((r) => r.id).filter((id) => del.includes(id));
+      list = m.list;
+      save();
+      if (hit.length) await A.savedLookups.remove(hit);
+      if (m.put.length) await A.savedLookups.put(m.put);
+      gone = gone.filter((g) => g.u !== u || !del.includes(g.id));
+      if (uid() === u) { LC.markSaved(list, m.put, u); joined = u; dest = 'account'; }
+      save();
+      if (first && m.fresh) env.toast(`この端末に保存していた探し方${m.fresh}件を、アカウントに入れました。`);
+    }
+    /* changed＝いま変えたので必ず合わせる。開いただけのときは30秒に1回まで */
+    async function sync(changed) {
+      const A = env.account(), u = uid();
+      if (!u || !A.savedLookups) { dest = 'local'; return; }
+      if (syncing) { again = again || !!changed; return; }
+      if (!changed && Date.now() - syncAt < 30000) return;
+      syncing = true; syncAt = Date.now();
+      try { await syncOnce(A, u); } catch (_) { dest = 'error'; }
+      syncing = false;
+      if (again) { again = false; return sync(true); }
+      const p = env.panel, f = document.activeElement;
+      if (!env.isOn() || LK.view !== 'home') return;
+      const d = p.querySelector('[data-lk-dest]');
+      if (d) d.textContent = destText();
+      /* 一覧の中身が変わったときだけ描き直す（操作の途中でボタンを入れ替えない）。打っている途中も描き直さない */
+      if (shownKey() !== seen && !LK.rename && !(p.contains(f) && f.matches('input, textarea, select'))) render();
+    }
+    const destText = () => ({
+      wait: '保存した探し方の保存先を確かめています。',
+      account: '保存した探し方は、アカウントに保存します。ほかの端末でも同じものを使えます。最近の探し方は、この端末にだけ残ります。',
+      local: '探し方はこの端末にだけ保存されます。',
+      error: 'いまはアカウントに保存できないため、保存した探し方はこの端末に置いています。次に開いたときに、もう一度アカウントに合わせます。',
+    })[dest];
 
     /* ───────── データ（調べるまで取らない） ───────── */
     function ensureIndex() {
@@ -266,12 +336,20 @@
     }
 
     /* ───────── 検索式の欄（#749） ───────── */
+    const fxErrHtml = (fx, tail) => (fx && fx.msg ? `<div class="cmp-lk-fxerr" role="alert"><p>${esc(fx.msg)}</p>${fx.end > fx.start ? `<pre>${esc(fx.text.slice(0, fx.start))}<mark>${esc(fx.text.slice(fx.start, fx.end))}</mark>${esc(fx.text.slice(fx.end))}</pre>` : ''}<p>${tail}</p></div>` : '');
+    /* 読めない所を選んだ状態で止める */
+    function showFxErr(sel, r) {
+      render();
+      const t = env.panel.querySelector(sel);
+      if (t) { t.focus({ preventScroll: true }); t.setSelectionRange(r.start, r.end); env.panel.querySelector('.cmp-lk-fxerr').scrollIntoView({ block: 'nearest' }); }
+    }
+    const NO_DATA = 'データを読み込めないため、式を確かめられません。接続を確かめて、もう一度お試しください。';
     function fxHtml(q, o) {
       const now = LC.activeConds(q).length ? LC.formula(ix, q, o.ref) : '';
       const fx = LK.fx, text = fx ? fx.text : now;
-      const bad = fx && fx.msg ? `<div class="cmp-lk-fxerr" role="alert"><p>${esc(fx.msg)}</p>${fx.end > fx.start ? `<pre>${esc(fx.text.slice(0, fx.start))}<mark>${esc(fx.text.slice(fx.start, fx.end))}</mark>${esc(fx.text.slice(fx.end))}</pre>` : ''}<p>条件は書き換える前のままです。式を直して、もう一度「式を反映する」を押してください。</p></div>` : '';
+      const bad = fxErrHtml(fx, '条件は書き換える前のままです。式を直して、もう一度「式を反映する」を押してください。');
       return `<details class="cmp-lk-fx"${LK.fxOpen || (fx && fx.msg) ? ' open' : ''}><summary>検索式を見る・書き換える</summary><form data-lk-fxform><textarea data-lk-fxt rows="${Math.min(10, Math.max(3, text.split('\n').length + 1))}" aria-label="検索式" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder='lemma = "λόγος" AND case = dative'>${esc(text)}</textarea>`
-        + `<div class="cmp-lk-ra"><button type="submit" class="cmp-btn">式を反映する</button><button type="button" class="cmp-btn" data-lk="fx-reset">元に戻す</button></div></form>${bad}`
+        + `<div class="cmp-lk-ra"><button type="submit" class="cmp-btn">式を反映する</button><button type="button" class="cmp-btn" data-lk="fx-reset">元に戻す</button><button type="button" class="cmp-btn" data-lk="fx-copy">式をコピー</button></div></form>${bad}`
         + '<p class="cmp-lk-note">使えるのは AND・OR・NOT・括弧です。条件は1つの語にかかります（本文の違いだけは節にかかります）。clause = negative は否定の節、affirmative は肯定の節です。最後の IN の行は範囲です。例：(case = dative OR case = accusative) AND NOT lemma = "θεός"。関係は object(case = dative)、pp(prep = "εἰς", case = accusative)、subject(lemma = "θεός", source = text) のように書きます（source は text＝本文、note＝注記のみ、both＝両方）。同時に指定できる関係は2つまでです。</p></details>';
     }
     async function applyFormula(text) {
@@ -279,16 +357,27 @@
       const [, entries, domains] = await Promise.all([ensureIndex(), dict.index(), dict.domains()]);
       if (LK.view !== view || !q) return;
       LK.fxOpen = true;
-      if (!ix || !entries || !domains) { LK.fx = { text, msg: 'データを読み込めないため、式を確かめられません。接続を確かめて、もう一度お試しください。', start: 0, end: 0 }; return render(); }
+      if (!ix || !entries || !domains) { LK.fx = { text, msg: NO_DATA, start: 0, end: 0 }; return render(); }
       const r = LC.parse(text, { ix, entries, domains, origin: (view === 'result' ? LK.origin : env.place()).ref, prev: q, labels: LABELS });
       if (!r.ok) {
         LK.fx = { text, msg: r.message, start: r.start, end: r.end };
-        render();
-        const t = env.panel.querySelector('[data-lk-fxt]');
-        if (t) { t.focus({ preventScroll: true }); t.setSelectionRange(r.start, r.end); env.panel.querySelector('.cmp-lk-fxerr').scrollIntoView({ block: 'nearest' }); }
-        return;
+        return showFxErr('[data-lk-fxt]', r);
       }
       apply(r.q);
+    }
+    /* 外から貼り付けた式で始める（#752）。範囲の行が無ければ新約全体 */
+    const pasteHtml = () => `<section class="cmp-lk-sec"><details class="cmp-lk-fx is-paste"${LK.pxOpen || (LK.px && LK.px.msg) ? ' open' : ''}><summary>検索式を貼り付けて調べる</summary><form data-lk-pxform><textarea data-lk-pxt rows="3" aria-label="貼り付ける検索式" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder='lemma = "λόγος" AND case = dative'>${esc(LK.px ? LK.px.text : '')}</textarea>`
+      + `<div class="cmp-lk-ra"><button type="submit" class="cmp-btn">この式で調べる</button><button type="button" class="cmp-btn" data-lk="px-paste">クリップボードから貼り付け</button></div></form>${fxErrHtml(LK.px, '式を直して、もう一度「この式で調べる」を押してください。')}`
+      + '<p class="cmp-lk-note">結果の画面の「検索式を見る・書き換える」でコピーした式を、メモや原稿から戻せます。最後の IN の行（範囲）が無い式は、新約全体で調べます。</p></details></section>';
+    async function runPasted(text) {
+      const [, entries, domains] = await Promise.all([ensureIndex(), dict.index(), dict.domains()]);
+      if (LK.view !== 'home') return;
+      LK.pxOpen = true;
+      if (!ix || !entries || !domains) { LK.px = { text, msg: NO_DATA, start: 0, end: 0 }; return render(); }
+      const r = LC.parse(text, { ix, entries, domains, origin: env.place().ref, prev: LC.blank('nt'), labels: LABELS });
+      if (!r.ok) { LK.px = { text, msg: r.message, start: r.start, end: r.end }; return showFxErr('[data-lk-pxt]', r); }
+      LK.px = null; LK.pxOpen = false;
+      return start(r.q);
     }
     const clearPick = () => { LK.rtext = ''; LK.rfind = ''; LK.sel = null; LK.add = null; LK.xtext = ''; LK.xfind = ''; LK.fx = null; };
     const clearEdit = () => { LK.edit = ''; clearPick(); };
@@ -431,7 +520,8 @@
     }
 
     /* ───────── 実行 ───────── */
-    async function start(q, { vid = null, dom = false, fromBuild = false } = {}) {
+    async function start(q, { vid = null, dom = false, fromBuild = false, from = null } = {}) {
+      LK.from = from; LK.no = null;
       LK.cands = (vid && relCands.get(vid)) || [];
       LK.fromBuild = fromBuild;
       LK.q = LC.clone(q); LK.origin = env.place(); LK.view = 'result'; clearEdit(); LK.hid = ''; LK.vid = vid; LK.scroll = 0; LK.res = null; LK.steps = [];
@@ -446,6 +536,8 @@
     }
     async function execute(edited) {
       const g = ++LK.gen;
+      if (edited) LK.from = null;   /* 条件を変えたら、当て直しの知らせは消す */
+      own();
       const wantRel = LC.relUsed(LK.q) || ['rel', 'rel2', 'pol'].some((c) => LC.hasValue(LK.q, c));   /* 外してある関係も、緩め方や入れ直しですぐ使えるように取っておく */
       const relReady = () => ix.hasRel && (ix.hasNeg || !LC.polUsed(LK.q));
       LK.busy = !ix || (wantRel && !relReady()); LK.err = ''; LK.shown = PAGE; LK.only = null; LK.rows = [];
@@ -554,7 +646,9 @@
     function resultHtml() {
       const q = LK.q, o = LK.origin, it = list.find((x) => x.id === LK.hid);
       let h = `<div class="cmp-lk-top"><button type="button" class="cmp-btn" data-lk="back">← ${esc(o.label)}へ戻る</button><button type="button" class="cmp-lk-link" data-lk="home">探し方の一覧</button></div>`
-        + sentenceHtml(q, o) + chipsHtml(q) + scopesHtml(q, o) + showsHtml(q)
+        + sentenceHtml(q, o)
+        + (LK.from ? `<p class="cmp-lk-note" data-lk-from>保存した探し方「${grk(LK.from.name)}」の語を、${grk(LK.from.lemma)} に替えて調べています。元の保存はそのままです。${{ swap: '語義の条件は、この箇所での語義に替えました。', off: '語義の条件は、この語に割り当てがないため外しました。' }[LK.from.sense] || ''}</p>` : '')
+        + chipsHtml(q) + scopesHtml(q, o) + showsHtml(q)
         + (LC.activeConds(q).includes('role') ? '<p class="cmp-lk-note">役割は、本文データに印のある語だけを数えます。</p>' : '') + relNotes(q) + notNote(q);
       if (LK.busy) return h + '<p class="cmp-lk-count" role="status">調べています…</p>';
       if (LK.err) return h + `<p class="cmp-lk-err" role="status">${esc(LK.err)}</p>${ix && !(LC.relUsed(q) && !(ix.hasRel && (ix.hasNeg || !LC.polUsed(q)))) ? fxHtml(q, o) : '<button type="button" class="cmp-btn" data-lk="retry">もう一度</button>'}`;
@@ -582,7 +676,10 @@
       const name = LK.rename === x.id
         ? nameForm(x)
         : `<button type="button" class="cmp-lk-run" data-lk="run-item" data-id="${esc(x.id)}">${x.name ? `<b>${esc(x.name)}</b>` : ''}<span${x.name ? ' class="cmp-lk-sub"' : ''}>${esc(sum)}</span></button>`;
-      return `<li class="cmp-lk-item">${name}<div class="cmp-lk-ia"><span class="cmp-lk-only">新約のみ</span>`
+      /* 当て直し（#752）：保存した探し方の中心の語が、選んでいる語と違うときだけ出す */
+      const t = x.pin && !env.isOT(o.ref.book) ? env.selected() : null, word = t && t.lemma ? t.lemma.normalize('NFC') : '';
+      const re = word && LC.centerOf(x.q) && LC.centerOf(x.q) !== word ? `<button type="button" class="cmp-btn cmp-lk-re" data-lk="reapply" data-id="${esc(x.id)}">いまの語 <span lang="grc">${esc(word)}</span> に当て直す</button>` : '';
+      return `<li class="cmp-lk-item">${name}${re}${LK.no && LK.no.id === x.id ? `<p class="cmp-lk-note" role="status" data-lk-no>${grk(LK.no.text)}</p>` : ''}<div class="cmp-lk-ia"><span class="cmp-lk-only">新約のみ</span>`
         + `<button type="button" class="cmp-lk-link" data-lk="pin" data-id="${esc(x.id)}">${x.pin ? '保存をやめる' : '保存する'}</button>`
         + (x.pin ? `<button type="button" class="cmp-lk-link" data-lk="rename" data-id="${esc(x.id)}">名前</button>` : '')
         + `<button type="button" class="cmp-lk-link" data-lk="del" data-id="${esc(x.id)}">消す</button>`
@@ -600,9 +697,10 @@
         + (q ? chipsHtml(q) + scopesHtml(q, o) + `<button type="button" class="cmp-btn cmp-btn-primary cmp-lk-go" data-lk="run-sel"${LC.activeConds(q).length ? '' : ' disabled'}>${ICO('search', 18)}<span>この条件で調べる</span></button>${LC.activeConds(q).length ? '' : '<p class="cmp-lk-note">条件がすべて外れています。1つ以上選んでください。</p>'}`
           : `<p class="cmp-lookup-note">${ot ? '旧約の本文からは、語の探し方を組み立てられません（語の索引と語義は新約だけです）。自由検索と保存した探し方は、新約全体を範囲にして使えます。' : word && failed !== t.verseId ? '組み立てています…' : word ? '語義のデータを読み込めなかったため、この語の探し方を組み立てられません。接続を確かめてください。' : '本文の語を押してから切り替えると、その語の探し方が組み立てられます。'}</p>`)
         + `<section class="cmp-lk-sec"><h3>条件を自由に組み立てる</h3><p class="cmp-lk-note">語を選んでいなくても、語・語義・形・役割・関係・節の肯定否定・意味領域・本文の違いから条件を組み立てて調べられます。</p><button type="button" class="cmp-btn" data-lk="build">${LK.build && LC.activeConds(LK.build).length ? '組み立ての続きを開く' : '組み立てる'}</button></section>`
-        + `<section class="cmp-lk-sec"><h3>保存した探し方</h3>${pins.length ? `<ul class="cmp-lk-items">${pins.map((x, i) => itemHtml(x, i, i === pins.length - 1)).join('')}</ul>` : '<p class="cmp-lk-note">まだありません。結果の「この探し方を保存」か、下の「最近の探し方」から保存できます。</p>'}</section>`
+        + pasteHtml()
+        + `<section class="cmp-lk-sec"><h3>保存した探し方</h3>${pins.length ? `<ul class="cmp-lk-items">${pins.map((x, i) => itemHtml(x, i, i === pins.length - 1)).join('')}</ul>${ot || word ? '' : '<p class="cmp-lk-note">本文の語を選ぶと、保存した探し方をその語に当て直せます。</p>'}` : '<p class="cmp-lk-note">まだありません。結果の「この探し方を保存」か、下の「最近の探し方」から保存できます。</p>'}</section>`
         + (hist.length ? `<section class="cmp-lk-sec"><h3>最近の探し方</h3><ul class="cmp-lk-items">${hist.map((x) => itemHtml(x)).join('')}</ul></section>` : '')
-        + '<p class="cmp-lk-note">探し方はこの端末にだけ保存されます。箇所を変えると、範囲は新しい箇所に合わせて当て直されます。</p>'
+        + `<p class="cmp-lk-note" data-lk-dest>${destText()}</p><p class="cmp-lk-note">箇所を変えると、範囲は新しい箇所に合わせて当て直されます。</p>`
         + `<section class="cmp-lk-sec"><h3>自由検索</h3><form class="cmp-lk-find" data-lk-find><input type="search" value="${esc(LK.text)}" aria-label="自由検索" placeholder="λόγος・愛・G26" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="submit" class="cmp-btn">探す</button></form><p class="cmp-lk-note">ギリシャ語の見出し語、日本語の語義、Strong 番号から語を選べます（新約のみ）。</p><div data-lk-sugg></div></section>`
         + `<section class="cmp-lk-sec"><h3>Greekn</h3><button type="button" class="cmp-btn cmp-search-b" data-act="search" title="${esc(env.searchTitle())}">${env.searchIcon}<span>${word ? 'この語を Greekn で検索' : 'Greekn で検索'}</span></button><p class="cmp-lookup-note">語句の並びや七十人訳は、Greekn で検索できます。検索の画面から、この箇所へ戻れます。</p></section>`;
     }
@@ -665,6 +763,8 @@
       if (!env.isOn()) return;
       syncOrigin();
       const p = env.panel;
+      own();
+      if (p.dataset.view !== LK.view && LK.view === 'home') { LK.no = null; sync(); }   /* 一覧を開いたとき、ほかの端末の分と合わせる */
       const t = env.selected();
       const q = LK.view === 'result' ? LK.q : LK.view === 'build' ? LK.build : t ? drafts.get(t.verseId) || null : null;
       if (LK.view === 'home' && t && !q && failed !== t.verseId) draftOf(t).then((d) => { failed = d ? '' : t.verseId; if (LK.view === 'home') render(); });
@@ -673,6 +773,7 @@
       const top = p.dataset.view === LK.view ? p.scrollTop : LK.view === 'result' ? LK.scroll : 0;
       p.dataset.view = LK.view;
       p.innerHTML = `<div class="cmp-lookup-in">${LK.view === 'result' ? resultHtml() : LK.view === 'build' ? buildHtml(q) : homeHtml(q)}</div>`;
+      seen = shownKey();
       if (rowsShown()) fillRows(p, 0, Math.min(LK.shown, LK.rows.length));
       if (LK.edit && q) fillEdit(q);
       if (LK.add) fillPick();
@@ -726,6 +827,33 @@
       }
       if (a === 'x-word') return xsugg[k] && pickWord(xsugg[k]);
       if (a === 'x-sense') { const x = LK.xword, s = x && x.senses[k]; return s && putAtom({ f: 'sense', strong: x.strong, ids: [String(s.id)], label: s.label }); }
+      if (a === 'fx-copy') {
+        const q = await current(), t = env.panel.querySelector('[data-lk-fxt]');
+        let s = t ? t.value : '';
+        if (!ix && !LK.fx) { await ensureIndex(); if (ix && q && LC.activeConds(q).length) s = LC.formula(ix, q, (LK.view === 'result' ? LK.origin : env.place()).ref); }   /* 著者の範囲は、索引を読むまで式に書けない */
+        if (!s.trim()) return env.toast('コピーする式がありません。条件を1つ以上選んでください。');
+        if (await env.copy(s)) return env.toast('検索式をコピーしました。');
+        env.toast('コピーできませんでした。式の欄を選んでコピーしてください。');
+        if (t && t.isConnected) { t.focus(); t.select(); }
+        return;
+      }
+      if (a === 'px-paste') {
+        let s = null;
+        try { s = await navigator.clipboard.readText(); } catch (_) { /* 許可されない・使えないブラウザ */ }
+        const t = env.panel.querySelector('[data-lk-pxt]');
+        if (!t) return;
+        if (s) { t.value = s; LK.px = { text: s, msg: '', start: 0, end: 0 }; LK.pxOpen = true; } else env.toast(s === '' ? 'クリップボードに文字がありません。' : '自動で貼り付けられませんでした。欄を押して貼り付けてください。');
+        t.focus();
+        return;
+      }
+      if (a === 'reapply' && it) {
+        const t = env.selected(), d = t && await draftOf(t);
+        if (!d) return env.toast('語義のデータを読み込めませんでした。接続を確かめて、もう一度お試しください。');
+        const lemma = t.lemma.normalize('NFC');
+        const r = LC.reapply(it.q, Object.assign({}, d, { lemma, sense: d.lemma === lemma ? d.sense : null }));
+        if (!r.ok) { LK.no = { id: it.id, text: r.reason }; return render(); }
+        return start(r.q, { vid: t.verseId, dom: true, from: { name: it.name || LC.summary(it.q, LABELS), lemma, sense: r.sense } });
+      }
       if (a === 'fx-reset') { LK.fx = null; return render(); }
       if (a === 'toggle') return apply(LC.toggle(await current(), b.dataset.c));
       if (a === 'scope') {
@@ -775,22 +903,27 @@
       }
       if (a === 'rec') { b.disabled = true; await env.record(recordRow(LK.rows[k]), env.placeName(rowRef(LK.rows[k])), LK.origin); return markRecords(); }
       if (a === 'pin' && it) {
+        if (it.pin) forget(it);
         LC.setPin(list, it.id, !it.pin);
         LK.rename = '';
         env.toast(save() ? (it.pin ? '探し方を保存しました。「調べる」の一覧からいつでも使えます。' : '探し方の保存をやめました。') : 'この端末に保存できませんでした。');
+        sync(true);
         return render();
       }
       if (a === 'rename') { LK.rename = b.dataset.id; return render(); }
       if ((a === 'up' || a === 'down') && it) {
         LC.movePin(list, it.id, a === 'up' ? -1 : 1);
         if (!save()) env.toast('この端末に保存できませんでした。');
+        sync(true);
         render();
         const f = [a, a === 'up' ? 'down' : 'up'].map((x) => env.panel.querySelector(`[data-lk="${x}"][data-id="${CSS.escape(it.id)}"]`)).find((x) => x && !x.disabled);
         if (f) f.focus({ preventScroll: true });   /* 端まで動かしたら、反対向きのボタンへ */
         return;
       }
       if (a === 'del' && it) {
-        const put = (l, t) => { list = l; if (!save()) env.toast('この端末に保存できませんでした。'); else if (t) env.toast(t, { undo: () => put([...list, it]) }); render(); };
+        const g = it.pin ? forget(it) : null;
+        const back = () => { gone = gone.filter((x) => x !== g); return put([...list, it]); };   /* 印を外してあるので、もう一度アカウントに入る */
+        const put = (l, t) => { list = l; if (!save()) env.toast('この端末に保存できませんでした。'); else if (t) env.toast(t, { undo: back }); if (g) sync(true); render(); };
         return put(list.filter((x) => x !== it), it.pin ? '保存した探し方を消しました。' : '');
       }
     }
@@ -803,19 +936,20 @@
         dict.domains().then((data) => { const box = e.target.closest('.cmp-lk-dom'); if (box && box.isConnected) box.outerHTML = domPickHtml(data, e.target.value ? { code: e.target.value, all: true } : null); });
       }
     });
-    env.panel.addEventListener('toggle', (e) => { if (e.target.matches('.cmp-lk-fx')) LK.fxOpen = e.target.open; }, true);
-    env.panel.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.matches('[data-lk-fxt]')) { e.preventDefault(); applyFormula(e.target.value); } });
-    env.panel.addEventListener('input', (e) => { if (e.target.closest('[data-lk-find]')) LK.text = e.target.value; else if (e.target.closest('[data-lk-word]')) LK.wtext = e.target.value; else if (e.target.closest('[data-lk-xword]')) LK.xtext = e.target.value; else if (e.target.closest('[data-lk-rword]')) LK.rtext = e.target.value; else if (e.target.matches('[data-lk-fxt]')) LK.fx = Object.assign({ msg: '', start: 0, end: 0 }, LK.fx, { text: e.target.value }); });   /* 打ちかけの文字は、描き直しても残す */
+    env.panel.addEventListener('toggle', (e) => { if (e.target.matches('.is-paste')) LK.pxOpen = e.target.open; else if (e.target.matches('.cmp-lk-fx')) LK.fxOpen = e.target.open; }, true);
+    env.panel.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.matches('[data-lk-fxt], [data-lk-pxt]')) { e.preventDefault(); if (e.target.matches('[data-lk-pxt]')) runPasted(e.target.value); else applyFormula(e.target.value); } });
+    env.panel.addEventListener('input', (e) => { if (e.target.closest('[data-lk-find]')) LK.text = e.target.value; else if (e.target.closest('[data-lk-word]')) LK.wtext = e.target.value; else if (e.target.closest('[data-lk-xword]')) LK.xtext = e.target.value; else if (e.target.closest('[data-lk-rword]')) LK.rtext = e.target.value; else if (e.target.matches('[data-lk-fxt]')) LK.fx = Object.assign({ msg: '', start: 0, end: 0 }, LK.fx, { text: e.target.value }); else if (e.target.matches('[data-lk-pxt]')) LK.px = { text: e.target.value, msg: '', start: 0, end: 0 }; });   /* 打ちかけの文字は、描き直しても残す */
     env.panel.addEventListener('submit', (e) => {
       e.preventDefault();
       if (e.target.matches('[data-lk-fxform]')) { applyFormula(e.target.querySelector('textarea').value); return; }
+      if (e.target.matches('[data-lk-pxform]')) { runPasted(e.target.querySelector('textarea').value); return; }
       const v = e.target.querySelector('input').value;
       if (e.target.matches('[data-lk-xword]')) { findPick(v); return; }
       if (e.target.matches('[data-lk-rword]')) { findRel(v); return; }
       if (e.target.matches('[data-lk-find]')) { find(v); return; }
       if (e.target.matches('[data-lk-word]')) { findWord(v); return; }
       const it = list.find((x) => x.id === e.target.dataset.lkName);
-      if (it) { it.name = v.trim().slice(0, 60); save(); }
+      if (it) { it.name = v.trim().slice(0, 60); save(); if (it.pin) sync(true); }
       LK.rename = '';
       render();
     });

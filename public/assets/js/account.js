@@ -433,6 +433,28 @@
     },
   };
 
+  /* ───────── 保存した探し方（#752。表 saved_lookups。1件1行。名前・条件・並び順だけで、聖書本文も結果も持たない） ─────────
+     表がまだ無い環境（SQL の実行前）では list() が null を返す（画面は端末内の保存だけで動く）。合わせ方は app/compare/lookup-core.js の mergeSaved */
+  const savedLookups = {
+    async list() {
+      requireUser();
+      const { data, error, status } = await getClient().from('saved_lookups').select('id,name,q,ord,created_at').order('ord');
+      if (error) { if (notDeployed(error, status)) return null; throw error; }
+      return data || [];
+    },
+    /* rows：[{ id, name, q, ord }]。同じ id は上書き */
+    async put(rows) {
+      const u = requireUser();
+      const { error } = await getClient().from('saved_lookups').upsert(rows.map((r) => Object.assign({ user_id: u.id }, pick(r, ['id', 'name', 'q', 'ord']))), { onConflict: 'user_id,id' });
+      if (error) throw error;
+    },
+    async remove(ids) {
+      requireUser();
+      const { error } = await getClient().from('saved_lookups').delete().in('id', ids);
+      if (error) throw error;
+    },
+  };
+
   /* ───────── /pdf 生成履歴＋PDF 実体（Storage） ───────── */
   const PDF_COLS = 'id,created_at,target_label,target_url,pages,pdf_path';
   const pdfHistory = {
@@ -781,7 +803,7 @@
      を添える（画面の「2週間無料ではじめる」と「無料トライアルは終了しました。」の出し分け）。
      オフライン（#552）や通信の失敗では、この端末で前に確かめた「使える」の結果を、その期限（モニターの期限日・卒業月の末日・期間の終わり・
      トライアルの期限日）まで使う。
-     この結果は画面の出し分けに使う。保存先（collected_items・viewed_items・prep_places）は DB の has_fishgate_access() が同じ条件で守る（#745）。
+     この結果は画面の出し分けに使う。保存先（collected_items・viewed_items・prep_places・saved_lookups）は DB の has_fishgate_access() が同じ条件で守る（#745）。
      条件を足す・外すときは両方を直す */
   const ACCESS_KEY = 'acct_prep_access_v1';
   async function prepAccess() {
@@ -837,20 +859,21 @@
     return out;
   }
 
-  /* 書き出す FishGate の持ち物 [記録, 見たもの, 続きから]（#745）。表は利用資格が無いと読めない（RLS）が、書き出しは利用が終わった後もできる
-     約束なので、書き出し専用の関数から読む。関数がまだ無い（SQL の実行前）ときは、従来どおり表から読む */
+  /* 書き出す FishGate の持ち物 [記録, 見たもの, 続きから, 保存した探し方]（#745・#752）。表は利用資格が無いと読めない（RLS）が、書き出しは利用が終わった後もできる
+     約束なので、書き出し専用の関数から読む。関数がまだ無い（SQL の実行前）ときは、従来どおり表から読む。
+     関数が保存した探し方を返さないとき（#752 の SQL の実行前）は、表もまだ無いので読みに行かない */
   async function fishgateRecords() {
     const { data, error, status } = await getClient().rpc('export_my_fishgate_records');
-    if (!error && data) return [data.collected, data.viewed, data.prep_places];
+    if (!error && data) return [data.collected, data.viewed, data.prep_places, data.saved_lookups || null];
     if (error && !notDeployed(error, status)) throw error;
-    return Promise.all([collected.listAll(), viewed.list(), prepPlaces.get()]);
+    return Promise.all([collected.listAll(), viewed.list(), prepPlaces.get(), savedLookups.list()]);
   }
 
   /* ───────── 書き出し（#592：自分の持ち物＝枠1・枠2・設定・/pdf の生成履歴のすべて。#692 からハイライトも。機械用の控え（JSON）の中身）
      読み返せる形（.txt・Word）は画面側（app/account/account-export.js）がこの結果から作る。保存した冊子の HTML 自体は /pdf から開く ───────── */
   async function exportData() {
     const u = requireUser();
-    const [[items, seen, places], sets, pdfs, stu, hls] = await Promise.all([fishgateRecords(), settings.listAll(), pdfHistory.list(), student.get(), highlights.list()]);
+    const [[items, seen, places, lookups], sets, pdfs, stu, hls] = await Promise.all([fishgateRecords(), settings.listAll(), pdfHistory.list(), student.get(), highlights.list()]);
     const out = {
       format: 'moreskosh-account-export',
       version: 3,
@@ -865,6 +888,7 @@
     };
     /* #740：続きから・最近の備え（箇所と時刻だけ）。保存したものがある利用者だけに入る */
     if (places && (places.last_path || (places.recent || []).length)) out.prep_places = places;
+    if (lookups && lookups.length) out.saved_lookups = lookups;   /* #752：保存した探し方（名前と条件）。保存したものがある利用者だけに入る */
     return out;
   }
 
@@ -892,7 +916,7 @@
     signInWithGoogle, signInWithEmail, signOut,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, highlights, viewed, settings, prepPlaces, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
+    collected, highlights, viewed, settings, prepPlaces, savedLookups, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用
