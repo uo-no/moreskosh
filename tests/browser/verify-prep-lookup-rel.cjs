@@ -176,7 +176,8 @@ async function flow(browser, base, w, h) {
     ok('R1 ἠγάπησεν：主語（本文）の候補', c.includes(`＋ 主語（本文）：${TH}`), c.join(' / '));
     await tap(page, chipOf(`${entry} [data-lk-entry]`, '主語（本文）'));
     c = await entryChips();
-    ok('R1 候補は1つだけ入る（入れ替わる）', c.includes(`主語（本文）：${TH}*`) && c.some((x) => /^＋ 相手の語：対格$/.test(x)), c.join(' / '));
+    ok('R1 主語と相手の語は両方入る（#751 で「入れ替わる」から変更）', c.includes(`主語（本文）：${TH}*`) && c.includes('相手の語：対格*'), c.join(' / '));
+    await tap(page, chipOf(`${entry} [data-lk-entry]`, '相手の語：対格'));   /* 相手の語を外し、主語だけにする */
     await runEntry(); await count(page);
     if (await page.$(LK + '[data-lk="toggle"][data-c="sense"][aria-pressed="true"]')) await click('[data-lk="toggle"][data-c="sense"]');
     await is('R3 主語が神（本文）', (t) => L(t) === AGA && subjIn(t, TH));

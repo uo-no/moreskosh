@@ -107,7 +107,9 @@ for (const r of RELS) for (const not of [false, true]) {
   check(`往復：${LC.relChip(q.rel)}`, p.ok && !p.q.expr && LC.keyOf(p.q) === LC.keyOf(q) && LC.formula(ix, p.q, O) === s && !!back && LC.keyOf(back) === LC.keyOf(q) && pt.ok && LC.keyOf(pt.q) === LC.keyOf(q) && !!LC.sentence(q, labels), s.replace('\n', ' ') + (p.ok ? '' : ' ← ' + p.message));
 }
 const two = LC.parse(`lemma = "${PIS}" AND object(case = dative) AND NOT subject(lemma = "${IES}", source = both)\nIN NT`, env(LC.blank('nt')));
-check('関係が2つの式は、入れ子のチップになって崩れない', two.ok && !!two.q.expr && LC.keyOf(LC.parse(LC.formula(ix, two.q, O), env(two.q)).q) === LC.keyOf(two.q), LC.sentence(two.q, labels));
+check('主語と相手の2つの式は、ふつうのチップ2つになって崩れない（#751 で入れ子から変更）', two.ok && !two.q.expr && two.q.on.rel && two.q.on.rel2 && LC.keyOf(LC.parse(LC.formula(ix, two.q, O), env(two.q)).q) === LC.keyOf(two.q), LC.sentence(two.q, labels));
+const two2 = LC.parse(`lemma = "${PIS}" AND object(case = dative) AND pp(prep = "${EIS}")\nIN NT`, env(LC.blank('nt')));
+check('主語を含まない2つの関係は、入れ子のチップになって崩れない', two2.ok && !!two2.q.expr && LC.keyOf(LC.parse(LC.formula(ix, two2.q, O), env(two2.q)).q) === LC.keyOf(two2.q));
 same('　件数', two.q, (t) => isP(t) && dat(t) && (hasSubj(t) || note(t).length > 0) && !inText(t, IES) && !inNote(t, IES));
 check('source を省くと「本文」になり、式に現れる', /subject\(lemma = "θεός", source = text\)/.test(N(LC.formula(ix, LC.parse(`subject(lemma = "${TH}")`, env(LC.blank('nt'))).q, O))));
 const says = ['text', 'note', 'both'].map((s) => { const q = subj(s, TH); return [LC.condText(q, 'rel', labels), LC.sentence(q, labels), LC.formula(ix, q, O)]; });

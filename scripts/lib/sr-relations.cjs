@@ -139,6 +139,61 @@ function frameArgs(f) {
   }
   return o;
 }
+
+/* ---- 節の否定（#751） ----
+   動詞の語が中心の節に、否定の語がかかっているか。'neg'＝かかる／'aff'＝否定の語が無い／''＝決めない／null＝節の中心と決まらない。
+   'neg' にするのは、構造の上でその節に直接付くものだけ：
+     ・節の直下の否定の副詞（οὐ・μή・οὐκέτι など。οὐ μή のように否定の語だけの句を含む）と、否定の接続詞（οὐδέ・οὔτε など）
+     ・節を1つだけ受ける否定（[οὐκ 節 ἀλλά 節] の前の節、[οὔτε 節]）
+     ・節の項の中の οὐδείς・μηδείς、οὔτε … οὔτε など
+   '' にするもの：疑問の小辞（データで ptcl）、「〜しないように」の接続詞の μή・μήποτε、語句だけを受ける οὐ（οὐκ ἐξ αἱμάτων ἀλλά …、οὐ μόνον。動詞をはさんで οὐκ ἦλθον καταλῦσαι ἀλλὰ … となるものを含む）、答えの οὔ。どちらとも読まず、数えない */
+const nfc = (s) => String(s || "").normalize("NFC");
+const NEG_ADV = new Set(["οὐ", "μή", "οὐχί", "οὐκέτι", "μηκέτι", "οὔπω", "μήπω", "οὐδέπω", "μηδέπω", "οὐδέποτε", "μηδέποτε", "οὐδαμῶς", "μηδαμῶς", "μήποτε", "οὐδέ", "μηδέ"].map(nfc));
+const NEG_CONJ = new Set(["οὐδέ", "μηδέ", "οὔτε", "μήτε"].map(nfc));
+const NEG_ADJ = new Set(["οὐδείς", "μηδείς"].map(nfc));
+const NEG_OTHER = new Set(["οὔ", "μήτι", "μήγε"].map(nfc));
+/* 1つの語：'neg'・''（決めない）・null（否定の語でない） */
+function negWord(n) {
+  if (n.type !== "token") return null;
+  const l = nfc((tok.get(n.id) || {}).lemma), c = clsOf(n);
+  if (!NEG_ADV.has(l) && !NEG_CONJ.has(l) && !NEG_ADJ.has(l) && !NEG_OTHER.has(l)) return null;
+  return (c === "adv" && NEG_ADV.has(l)) || (c === "conj" && NEG_CONJ.has(l)) || NEG_ADJ.has(l) ? "neg" : "";
+}
+/* 節の子（句）の中。別の節には入らない */
+function negInside(n) {
+  const words = [];
+  /* 節を並べた群の否定は、その節のもの（下の「節を1つだけ受ける否定」で見る） */
+  (function walk(x) { if (x.type === "token") words.push(x); else if (x.type !== "clause" && !(x.type === "group" && x.children.some((c) => c.type === "clause"))) (x.children || []).forEach(walk); })(n);
+  const found = words.filter((w) => negWord(w) !== null);
+  if (!found.length) return null;
+  if (n.type === "phrase.advp" && found.length === words.length) return found.some((w) => negWord(w) === "neg") ? "neg" : "";
+  return found.some((w) => clsOf(w) === "adv" || negWord(w) === "") ? "" : "neg";
+}
+const order = [...tok.keys()], orderAt = new Map(order.map((id, i) => [id, i])), place = (id) => orderAt.get(id);
+const isLinkOrNeg = (n) => isLink(n) || negWord(n) !== null;
+function clausePolarity(node) {
+  const pc = predicateClause(node);
+  if (!pc) return null;
+  const marks = pc.clause.children.filter((c) => c.type !== "clause").map((c) => (c.type === "token" ? negWord(c) : negInside(c)));
+  /* 節の外から節を受ける否定。役割の印を持って別の節に入っている節（οὐ θέλω ἐλθεῖν の不定詞など）は、外の否定を受け取らない */
+  let direct = true;
+  for (let x = pc.clause, p = parent.get(x); p && !fnOf(x) && (p.type === "clause" || p.type === "group"); x = p, p = parent.get(p), direct = false) {
+    if (p.children.some((c) => fnOf(c) === "PREDICATE" || fnOf(c) === "COPULA")) break;
+    for (let i = p.children.indexOf(x) - 1; i >= 0 && isLinkOrNeg(p.children[i]); i--) {
+      const w = negWord(p.children[i]);
+      if (w !== null) marks.push(direct ? w : "");   /* 間に接続詞や並列がはさまる形（οὐχ ὅτι 節、οὐδὲ [節 καὶ 節]）は決めない */
+    }
+  }
+  /* 構造では別の項に付いているが、語順では動詞をまたぐ否定（οὐκ ἦλθον καταλῦσαι ἀλλὰ πληρῶσαι）と、すぐ前の否定の副詞・接続詞は、「否定の語が無い」とも言えない */
+  const v = place(node.id), prev = tokenNode.get(order[v - 1]);
+  if (prev && ["adv", "conj"].includes(clsOf(prev)) && negWord(prev) === "neg" && (tok.get(prev.id) || {}).book === (tok.get(node.id) || {}).book) marks.push("");
+  for (const c of pc.clause.children) if (c.type === "group" && c !== pc.self) {
+    const own = c.children.filter((k) => k.type === "token" && negWord(k) === "neg" && place(k.id) < v);
+    if (own.length && c.tokenIds.some((id) => place(id) > v)) marks.push("");
+  }
+  const hit = marks.filter((m) => m !== null);
+  return !hit.length ? "aff" : hit.includes("neg") ? "neg" : "";
+}
 const real = (s) => !!s && s.split(/[;\s]+/).some((x) => x && x !== ZERO);
 
-module.exports = { NT, ZERO, tok, verses, roots, parent, tokenNode, nodes, canon, rule, fnOf, clsOf, isLink, headChildren, heads, argKind, attachment, FINITE, verbForm, predicateClause, frameArgs, real };
+module.exports = { NT, ZERO, tok, verses, roots, parent, tokenNode, nodes, canon, rule, fnOf, clsOf, isLink, headChildren, heads, argKind, attachment, FINITE, verbForm, predicateClause, frameArgs, real, negWord, clausePolarity };

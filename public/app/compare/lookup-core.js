@@ -8,28 +8,32 @@
  *     form:  { class, case, number, … } | null,        品詞・形態（値のあるものだけを条件にする）
  *     role:  's' | null,                               本文データの役割の印（印の無い語は推定しない）
  *     rel:   { rel, case?, prep?, lemma?, src?, dist?, order?, not? } | null,   関係（#750）。中心の語と相手の語の関係を1つ。not＝この関係がない用例
+ *     rel2:  rel と同じ形 | null,                       2つ目の関係（#751）。主語と、相手の語・前置詞句・補語のどれか1つの組だけ（PAIR）。両方使うときは rel が主語
+ *     pol:   'neg' | 'aff' | null,                     中心の動詞の節に、否定の語が付くか（#751）
  *     dom:   { code, label, all? } | null,             意味領域（sense-domains.json のコード）。all＝その領域の下位まで全部
- *     on:    { word, sense, form, role, rel, dom, na28 },   条件に使うかどうか
+ *     on:    { word, sense, form, role, rel, rel2, pol, dom, na28 },   条件に使うかどうか
  *     scope: 'here' | 'book' | 'author' | 'nt',        範囲。here・book・author は「いまの箇所」から決まるので、箇所が変わると当て直される
  *     author: { id, label } | 無し,                    範囲 author で著者を選んだとき（#742）。無ければ「いまの箇所の著者」
  *     show:  'dist' | 'count' | 無し,                  並べ方（#742）。無ければ節の行
  *     expr:  条件の木 | 無し,                          「または」「ではない」を含む形（#749）。あるときは on と各値でなく、この木だけを使う
  *   }
- * 条件の木：{ op: 'and'|'or', args: [木] } | { op: 'not', arg: 木 } | 1つの条件（{ f: 'lemma'|'sense'|FORM_KEYS|'role'|'rel'|'dom'|'na28', … }）
+ * 条件の木：{ op: 'and'|'or', args: [木] } | { op: 'not', arg: 木 } | 1つの条件（{ f: 'lemma'|'sense'|FORM_KEYS|'role'|'rel'|'pol'|'dom'|'na28', … }）
  * 条件は「かつ」と同じく1つの語にかかる（本文の違いだけは節にかかる）。印の無い役割・語義・意味領域は「ではない」でも当たりにしない。
  * 関係（#750）は、構造と注記の印（assets/data/lookup/rel/<書>.json）だけで照合する。主語は出所（src）を分ける：
  *   text＝同じ節に主語の語がある／note＝主語の語は無く、注記（subjref・frame の A0）が指す語が分かる／both＝その両方。
  *   subjref と A0 が違う語を指すときは、どちらかに当たれば当たりとし、split の印を付けて返す（片方を黙って採らない）。
+ * 節の肯定・否定（#751）は assets/data/lookup/neg.json。中心の動詞の節に否定の語が構造の上で付くものが 'neg'、否定の語が無いものが 'aff'。疑問の小辞などどちらとも決めない動詞は、「ではない」でも当たりにしない。
  * 件数は、索引（assets/data/lookup/nt.json）を全件数えた実測だけを返す。
  * 語義・意味領域は sense-map.json の割り当てで照合する。割り当てが「候補の集合」の語は、候補のどれかが条件に合えば当たりとし、
  * 合わない候補も残っているときは cand（候補）の印を付けて返す（確定した当たりと混ぜて見せない）。
  */
 (function (root) {
   'use strict';
-  const CONDS = ['word', 'sense', 'form', 'role', 'rel', 'dom', 'na28'];
+  const CONDS = ['word', 'sense', 'form', 'role', 'rel', 'rel2', 'pol', 'dom', 'na28'];
+  const SLOTS = ['rel', 'rel2'];   /* 関係の枠（#751：2つまで） */
   const SCOPES = ['here', 'book', 'author', 'nt'];
   const FORM_KEYS = ['class', 'case', 'number', 'gender', 'person', 'tense', 'voice', 'mood'];
-  const COND_LABEL = { word: '語', sense: '語義', form: '形', role: '役割', rel: '関係', dom: '意味領域', na28: '本文の違い' };
+  const COND_LABEL = { word: '語', sense: '語義', form: '形', role: '役割', rel: '関係', rel2: '関係', pol: '節の肯定・否定', dom: '意味領域', na28: '本文の違い' };
   const SCOPE_LABEL = { here: 'この箇所', book: 'この書', author: 'この著者', nt: '新約全体' };
   const SHOWS = ['rows', 'dist', 'count'];
   const SHOW_LABEL = { rows: '節の行', dist: '分布', count: '件数' };
@@ -118,6 +122,40 @@
     return r;
   }
   const relAtom = (r) => { const a = Object.assign({ f: 'rel' }, cleanRel(r)); delete a.not; return a; };
+  /* 節の肯定・否定（#751） */
+  const POL_LABEL = { neg: '否定', aff: '肯定' };
+  const POL_WORD = { neg: 'negative', aff: 'affirmative' };
+  const isPol = (v) => v === 'neg' || v === 'aff';
+  /* 2つを同時に使える関係の組：主語と、相手の語・前置詞句・補語のどれか */
+  const PARTNER = ['obj', 'pp', 'comp'];
+  const pairable = (a, b) => !!a && !!b && ((a.rel === 'subj' && PARTNER.includes(b.rel)) || (b.rel === 'subj' && PARTNER.includes(a.rel)));
+  /* この関係と組にできる関係の種類 */
+  const partners = (r) => (!r ? [] : r.rel === 'subj' ? PARTNER : PARTNER.includes(r.rel) ? ['subj'] : []);
+  /* 枠の並びをそろえる：使っている方を先に、両方使っていれば主語を先に（文・式・同じ探し方かの比べ方が、足した順によらない） */
+  function tidyRel(n) {
+    const swap = !n.rel ? !!n.rel2 : n.on.rel === n.on.rel2 ? !!n.rel2 && n.rel2.rel === 'subj' : !!n.on.rel2;
+    if (swap) { [n.rel, n.rel2] = [n.rel2, n.rel]; [n.on.rel, n.on.rel2] = [!!n.on.rel2, !!n.on.rel]; }
+    n.on.rel = !!n.rel && !!n.on.rel; n.on.rel2 = !!n.rel2 && !!n.on.rel2;
+    return n;
+  }
+  const relsOf = (q) => SLOTS.filter((s) => q.on[s] && q[s]).map((s) => q[s]);
+  /* その関係が入っている枠（無ければ ''） */
+  const slotOf = (q, rel) => SLOTS.find((s) => q[s] && relFormula(q[s]) === relFormula(cleanRel(rel))) || '';
+  /* 枠の関係を入れ替える（rel が null なら空ける）。組にできない関係になったら、もう片方は外す */
+  function putRel(q, slot, rel) {
+    const n = clone(q), other = slot === 'rel' ? 'rel2' : 'rel', r = cleanRel(rel);
+    n[slot] = r; n.on[slot] = !!r;
+    if (r) n.on.role = false;
+    if (r && n[other] && !pairable(r, n[other])) { n[other] = null; n.on[other] = false; }
+    return tidyRel(n);
+  }
+  /* 関係を足す：同じ側（主語／相手）の関係があれば入れ替え、組にできれば2つ目に入れ、できなければ今の関係と入れ替える */
+  function addRel(q, rel) {
+    const r = cleanRel(rel), live = SLOTS.filter((s) => q.on[s] && q[s]);
+    const free = SLOTS.find((s) => !live.includes(s)), mate = live.find((s) => pairable(q[s], r));
+    if (!mate) return setRel(q, r);
+    return putRel(q, live.length === 2 ? live.find((s) => s !== mate) : free, r);
+  }
   /* 書ごとの索引を、語の位置から引ける形にする。行は { p: 相手の位置（語でなければ -1）, at: 距離を測る位置, c: 格, q: 前置詞の位置, alt: 注記の出どころ } */
   function relBook(raw) {
     const m = { starts: [], u: new Set(), note: new Map() };
@@ -154,7 +192,26 @@
     ix.hasRel = true;
     return true;
   }
-  const relUsed = (q) => activeConds(q).includes('rel');
+  /* 節の否定の索引（neg.json）を足す。1書でも欠けていれば足さない */
+  function attachNeg(ix, raw) {
+    if (!raw || !ix.books.every((b) => raw[b.key])) return false;
+    for (const b of ix.books) b.neg = negBook(raw[b.key]);
+    ix.hasNeg = true;
+    return true;
+  }
+  function negBook(raw) {
+    const set = (a) => { let t = 0; return new Set(a.map((d) => (t += d))); };
+    return { n: set(raw.n), u: set(raw.u) };
+  }
+  /* 節の中心の動詞か、その節は否定か（'neg'・'aff'・''＝どちらとも決めない）。m＝relBook()、g＝negBook() */
+  const polAt = (m, g, t) => (m.u.has(t) || g.u.has(t) ? '' : g.n.has(t) ? 'neg' : 'aff');
+  function polTest(ix, bk, t, v) {
+    if (ix.data.forms[bk.f[t]][0] !== 'verb') return null;
+    const p = polAt(bk.rel, bk.neg, t);
+    return p ? p === v : null;
+  }
+  const polUsed = (q) => activeConds(q).includes('pol');
+  const relUsed = (q) => activeConds(q).some((c) => SLOTS.includes(c)) || polUsed(q);   /* 関係の索引が要るか */
   /* 見出し語ごとの品詞（関係の条件が当たりうるかの確かめに使う） */
   function classesOf(ix, lemma) {
     if (!ix.lemmaClasses) {
@@ -219,8 +276,8 @@
   /* 候補の1つを条件に入れる。役割の条件（語に直接ある印だけ）は、同じことをより広く見る関係と重ねない */
   function setRel(q, rel) {
     const n = clone(q);
-    n.rel = cleanRel(rel);
-    n.on.rel = !!n.rel;
+    n.rel = cleanRel(rel); n.rel2 = null;
+    n.on.rel = !!n.rel; n.on.rel2 = false;
     if (n.rel) n.on.role = false;
     return n;
   }
@@ -257,11 +314,12 @@
     if (!activeConds(q).length) return { ok: false, reason: '条件がありません。条件を1つ以上選んでください。' };
     const no = q.expr || relUsed(q) ? impossible(toExpr(q), ix) : '';
     if (no) return { ok: false, reason: no };
+    if (q.expr && tooManyRoles(q.expr)) return { ok: false, reason: MANY };
     if (needsPlace(q) && (!o || !ix.bookKeys.includes(o.book))) {
       return { ok: false, reason: `旧約の箇所では、範囲「${scopeText(q)}」は使えません（語の索引は新約だけです）。範囲を「新約全体」にすると使えます。` };
     }
     if ((q.on.sense && !ix.hasSense) || (q.on.dom && !(ix.hasSense && ix.hasDomains))) return { ok: false, reason: '語義のデータを読み込めていないため、この条件は使えません。接続を確かめてください。' };
-    if (relUsed(q) && !ix.hasRel) return { ok: false, reason: '関係のデータを読み込めていないため、この条件は使えません。接続を確かめてください。' };
+    if ((relUsed(q) && !ix.hasRel) || (polUsed(q) && !ix.hasNeg)) return { ok: false, reason: '関係のデータを読み込めていないため、この条件は使えません。接続を確かめてください。' };
     return { ok: true, reason: '' };
   }
 
@@ -271,6 +329,7 @@
     if (c === 'na28') return true;
     if (c === 'form') return !!q.form && FORM_KEYS.some((k) => q.form[k]);
     if (c === 'sense') return !!(q.sense && q.sense.ids.length);
+    if (c === 'pol') return isPol(q.pol);
     return !!q[c];
   }
   const activeConds = (q) => {
@@ -286,6 +345,7 @@
     n.on[c] = v;
     if (c === 'word' && !v) n.on.sense = false;
     if (c === 'sense' && v) n.on.word = true;
+    if (SLOTS.includes(c)) { if (v && n.on.rel && n.on.rel2 && !pairable(n.rel, n.rel2)) n.on[c === 'rel' ? 'rel2' : 'rel'] = false; return tidyRel(n); }
     return n;
   }
 
@@ -306,7 +366,7 @@
   }
 
   /* ───────── 条件の木（#749） ───────── */
-  const FIELDS = ['lemma', 'sense', ...FORM_KEYS, 'role', 'rel', 'dom', 'na28'];
+  const FIELDS = ['lemma', 'sense', ...FORM_KEYS, 'role', 'rel', 'pol', 'dom', 'na28'];
   const condOf = (f) => (f === 'lemma' ? 'word' : FORM_KEYS.includes(f) ? 'form' : f);
   const isGroup = (n) => n.op === 'and' || n.op === 'or';
   const atomsOf = (n) => (isGroup(n) ? n.args.flatMap(atomsOf) : n.op === 'not' ? atomsOf(n.arg) : [n]);
@@ -327,22 +387,24 @@
       else if (c === 'sense') args.push({ f: 'sense', strong: q.sense.strong, ids: q.sense.ids.slice(), label: q.sense.label });
       else if (c === 'form') { for (const k of FORM_KEYS) if (q.form[k]) args.push({ f: k, v: q.form[k] }); }
       else if (c === 'role') args.push({ f: 'role', v: q.role });
-      else if (c === 'rel') args.push(q.rel.not ? { op: 'not', arg: relAtom(q.rel) } : relAtom(q.rel));
+      else if (SLOTS.includes(c)) args.push(q[c].not ? { op: 'not', arg: relAtom(q[c]) } : relAtom(q[c]));
+      else if (c === 'pol') args.push({ f: 'pol', v: q.pol });
       else if (c === 'dom') args.push(Object.assign({ f: 'dom', code: q.dom.code, label: q.dom.label }, q.dom.all ? { all: true } : {}));
       else args.push({ f: 'na28' });
     }
     return normalize({ op: 'and', args });
   }
-  /* 木が、これまでのチップ（全部「かつ」、種類ごとに1つ）で表せるか */
+  /* 木が、これまでのチップ（全部「かつ」、種類ごとに1つ。関係だけは、主語と相手の組なら2つ）で表せるか */
   function flatAtoms(expr) {
     const a = (!expr ? [] : expr.op === 'and' ? expr.args : [expr])
       .map((x) => (x.op === 'not' && x.arg.f === 'rel' ? Object.assign({}, x.arg, { not: true }) : x));   /* 「この関係がない」は、1つのチップで表せる */
     if (a.some((x) => x.op)) return null;
-    const f = a.map((x) => x.f);
+    const rels = a.filter((x) => x.f === 'rel');
+    const f = a.filter((x, i) => !(rels.length === 2 && x === rels[1] && pairable(rels[0], rels[1]))).map((x) => x.f);
     if (new Set(f).size !== f.length || (f.includes('sense') && !f.includes('lemma'))) return null;
     return a;
   }
-  const emptyOn = () => ({ word: false, sense: false, form: false, role: false, rel: false, dom: false, na28: false });
+  const emptyOn = () => ({ word: false, sense: false, form: false, role: false, rel: false, rel2: false, pol: false, dom: false, na28: false });
   /* 木を探し方に入れる。チップで表せる形なら、これまでの形に戻す（使っていない値は prev のものを残す）。keep＝木のまま持つ */
   function withExpr(prev, expr, { keep = false } = {}) {
     const n = clone(prev);
@@ -361,12 +423,14 @@
       if (a.f === 'sense') { n.sense = { strong: a.strong, ids: a.ids.slice(), label: a.label || '' }; n.on.sense = true; }
       else if (FORM_KEYS.includes(a.f)) { form = form || {}; form[a.f] = a.v; }
       else if (a.f === 'role') { n.role = a.v; n.on.role = true; }
-      else if (a.f === 'rel') { n.rel = cleanRel(a); n.on.rel = true; }
+      else if (a.f === 'rel') { const s2 = n.on.rel ? 'rel2' : 'rel'; n[s2] = cleanRel(a); n.on[s2] = true; }
+      else if (a.f === 'pol') { n.pol = a.v; n.on.pol = true; }
       else if (a.f === 'dom') { n.dom = Object.assign({ code: a.code, label: a.label }, a.all ? { all: true } : {}); n.on.dom = true; }
       else if (a.f === 'na28') n.on.na28 = true;
     }
     if (form) { n.form = form; n.on.form = true; }
-    return n;
+    if (n.on.rel && !n.on.rel2 && n.rel2 && !pairable(n.rel, n.rel2)) n.rel2 = null;
+    return tidyRel(n);
   }
   /* 木の中の場所（'' が全体、'0.1' は1番目のかたまりの2番目。「ではない」は場所に数えない） */
   const bare = (n) => (n.op === 'not' ? n.arg : n);
@@ -395,6 +459,23 @@
       return { op: kind, args: [n, atom] };
     }));
   }
+  /* 「かつ」で同時にかかる関係の種類（#751：主語・相手の語などの役割は2つまで）。戻り値：3つ以上が同時にかかる組があれば true */
+  function tooManyRoles(expr) {
+    const kinds = Object.keys(REL);
+    const bits = (n) => { let c = 0; for (; n; n &= n - 1) c++; return c; };
+    let over = false;
+    const go = (n, neg) => {
+      if (over) return new Set([0]);
+      if (n.op === 'not') return go(n.arg, !neg);
+      if (!isGroup(n)) return new Set([n.f === 'rel' ? 1 << kinds.indexOf(n.rel) : 0]);
+      const sets = n.args.map((a) => go(a, neg));
+      if ((n.op === 'and') === neg) return new Set(sets.flatMap((x) => [...x]));   /* どれか1つだけがかかる */
+      return sets.reduce((a, b) => { const out = new Set(); for (const x of a) for (const y of b) { if (bits(x | y) > 2) over = true; else out.add(x | y); } return out; });
+    };
+    go(expr, false);
+    return over;
+  }
+  const MANY = '同時に指定できる関係は2つまでです（主語と目的語など）。どれかを外すか、OR（または）でつないでください。';
   /* 1つの語が同時に持てない組み合わせは、0件にせず理由を返す */
   function impossible(expr, ix) {
     if (!expr) return '';
@@ -403,13 +484,12 @@
     if (expr.op !== 'and') return '';
     const seen = new Map();
     /* 関係の条件は、中心の語の品詞が決まっている。同じ「かつ」の中の語・品詞・ほかの関係と合わなければ、0件にせず理由を返す */
-    const atoms = expr.args.map((a) => (a.op === 'not' && a.arg.f === 'rel' ? a.arg : a)).filter((a) => !a.op);
-    for (const r of atoms.filter((a) => a.f === 'rel')) for (const a of atoms) {
-      const cls = a.f === 'class' ? [a.v] : a.f === 'lemma' && ix ? [...classesOf(ix, a.v)] : a.f === 'rel' ? REL[a.rel].cls : null;
-      if (cls && cls.length && !cls.some((c) => REL[r.rel].cls.includes(c))) {
-        const what = a.f === 'lemma' ? `見出し語「${a.v}」` : a.f === 'class' ? `品詞「${CLASS_JA[a.v] || a.v}」` : `関係「${REL[a.rel].label}」`;
-        return `関係「${REL[r.rel].label}」は${REL[r.rel].cls.map((c) => CLASS_JA[c]).join('・')}の条件なので、${what}とは一緒に使えません。どちらかを外すか、変えてください。`;
-      }
+    const atoms = expr.args.map((a) => (a.op === 'not' && (a.arg.f === 'rel' || a.arg.f === 'pol') ? a.arg : a)).filter((a) => !a.op);
+    const needs = (a) => (a.f === 'rel' ? REL[a.rel].cls : a.f === 'pol' ? ['verb'] : null);   /* 中心の語に要る品詞 */
+    const nameOf = (a) => (a.f === 'rel' ? `関係「${REL[a.rel].label}」` : a.f === 'pol' ? `「${FIELD_NAME.pol}」` : a.f === 'lemma' ? `見出し語「${a.v}」` : `品詞「${CLASS_JA[a.v] || a.v}」`);
+    for (const r of atoms.filter(needs)) for (const a of atoms) {
+      const cls = a.f === 'class' ? [a.v] : a.f === 'lemma' && ix ? [...classesOf(ix, a.v)] : needs(a);
+      if (cls && cls.length && !cls.some((c) => needs(r).includes(c))) return `${nameOf(r)}は${needs(r).map((c) => CLASS_JA[c]).join('・')}の条件なので、${nameOf(a)}とは一緒に使えません。どちらかを外すか、変えてください。`;
     }
     for (const a of expr.args) {
       if (a.op) continue;
@@ -425,7 +505,7 @@
     return expr.args.map((a) => impossible(a, ix)).find(Boolean) || '';
   }
   const CLASS_JA = { noun: '名詞', pron: '代名詞', adj: '形容詞', verb: '動詞', prep: '前置詞', conj: '接続詞', det: '限定詞', adv: '副詞', ptcl: '添語', num: '数詞', intj: '間投詞' };
-  const FIELD_NAME = { lemma: '見出し語', sense: '語義', class: '品詞', case: '格', number: '数', gender: '性', person: '人称', tense: '時制', voice: '態', mood: '法', role: '役割', rel: '関係', dom: '意味領域', na28: '本文の違い' };
+  const FIELD_NAME = { lemma: '見出し語', sense: '語義', class: '品詞', case: '格', number: '数', gender: '性', person: '人称', tense: '時制', voice: '態', mood: '法', role: '役割', rel: '関係', pol: '節の肯定・否定', dom: '意味領域', na28: '本文の違い' };
   /* 3値の評価（true・false・null＝分からない）。印の無い語は「ではない」でも当たりにならない */
   function evaluate(n, atom) {
     if (n.op === 'not') { const v = evaluate(n.arg, atom); return v === null ? null : !v; }
@@ -467,6 +547,7 @@
               if (a.f === 'lemma') return bk.l[t] === info.get(a);
               if (a.f === 'role') { const r = bk.r[t]; return r === '0' ? null : r === info.get(a); }
               if (a.f === 'rel') return relTest(ix, bk, t, a, info.get(a), alt);
+              if (a.f === 'pol') return polTest(ix, bk, t, a.v);
               if (a.f === 'sense') return s ? s.strong === a.strong && a.ids.includes(id) : null;
               if (a.f === 'dom') { const code = s && s.codes[k]; return code ? (a.all ? code.startsWith(a.code) : code === a.code) : null; }
               return info.get(a)[bk.f[t]];
@@ -542,18 +623,35 @@
   }
 
   /* 緩め方の階段：条件を1つずつ外し、外し終えたら範囲を1段ずつ広げる。前の段に重ねていくので、件数は減らない。
-     戻り値：[{ kind: 'off'|'scope', key, q, count, tokens }]（どれも実際に数えた値） */
-  const LADDER = ['rel', 'form', 'sense', 'role', 'dom', 'na28'];
+     戻り値：[{ kind: 'off'|'scope', key, name?, q, count, tokens }]。name＝外す条件の名前（関係が2つのとき、どちらかを分ける）（どれも実際に数えた値） */
+  const LADDER = ['pol', 'rel2', 'rel', 'form', 'sense', 'role', 'dom', 'na28'];
   function ladder(ix, q, o) {
     const steps = [];
     let cur = clone(q);
-    const push = (kind, key, nq) => { const r = run(ix, nq, o, { countOnly: true }); if (r) { steps.push({ kind, key, q: nq, count: r.count, tokens: r.tokens }); cur = nq; } };
+    const push = (kind, key, nq, name) => { const r = run(ix, nq, o, { countOnly: true }); if (r) { steps.push(Object.assign({ kind, key, q: nq, count: r.count, tokens: r.tokens }, name ? { name } : {})); cur = nq; } };
     for (const c of q.expr ? [] : LADDER) {   /* 「または」「ではない」の形は、条件を外すと件数が減ることがあるので、範囲だけを広げる */
       if (!cur.on[c] || !hasValue(cur, c) || activeConds(cur).length < 2) continue;
-      push('off', c, toggle(cur, c, false));
+      push('off', c, toggle(cur, c, false), c === 'pol' ? COND_LABEL.pol : relsOf(q).length > 1 && SLOTS.includes(c) ? `関係（${REL[cur[c].rel].label}）` : '');
     }
     for (let i = SCOPES.indexOf(q.scope) + 1; i < SCOPES.length; i++) push('scope', SCOPES[i], setScope(cur, SCOPES[i]));
     return steps;
+  }
+
+  /* 印の付き方（#751）：関係・節の肯定否定を除いた残りの条件に当たる語のうち、それぞれの関係が分かる語・両方そろう語・肯定否定が決まる語の数。
+     関係を2つ使うときと、節の肯定・否定を使うときだけ。どれも数えた値で、数えていない範囲があることを結果と一緒に見せるため。
+     戻り値：{ total, rels: [{ rel, known }], both?, pol? } | null */
+  function coverage(ix, q, o) {
+    const rels = relsOf(q), pol = !q.expr && activeConds(q).includes('pol');
+    if (q.expr || (rels.length < 2 && !pol)) return null;
+    let base = clone(q);
+    base.on.rel = base.on.rel2 = base.on.pol = false;
+    if (!base.on.word && !(base.on.form && base.form.class)) { base.form = Object.assign({}, base.on.form ? base.form : {}, { class: 'verb' }); base.on.form = true; }   /* 語を決めていなければ、動詞の中で数える */
+    const count = (fn) => { const r = run(ix, fn(clone(base)), o, { countOnly: true }); return r ? r.tokens : 0; };
+    const any = (r) => (r.rel === 'subj' ? { rel: 'subj', src: r.src } : { rel: r.rel });
+    const out = { total: count((x) => x), rels: rels.map((r) => ({ rel: r, known: count((x) => setRel(x, any(r))) })) };
+    if (rels.length === 2) out.both = count((x) => addRel(setRel(x, any(rels[0])), any(rels[1])));
+    if (pol) out.pol = ['neg', 'aff'].reduce((n, v) => n + count((x) => { x.pol = v; x.on.pol = true; return x; }), 0);
+    return out;
   }
 
   /* 分布（#742）：結果の節を、書ごと（範囲が1つの書のなかなら章ごと）に数える。範囲に入る書・章は、当たりが無くても count 0 で返す。
@@ -573,35 +671,37 @@
 
   /* ───────── 語から組み立てる ─────────
      t＝bible_data のトークン、sense＝{ strong, ids, label } か null（sense-map の割り当て）、dom＝{ code, label } か null。
-     rel＝関係の候補の1件目か null（#750）。
+     rel＝関係の候補の1件目か null（#750）。pol＝その節の肯定・否定か null（#751。切った状態で添える）。
      最初に入れる条件は 語・語義・関係（無ければ役割。あるものだけ）、範囲は「この書」。形・意味領域・本文の違いは切った状態で添える。
      動詞の役割は「動詞」という印そのものなので、最初は切っておく（入れても絞れない） */
   const VERBAL = new Set(['v', 'vc', 'aux']);
-  function fromToken(t, { sense = null, dom = null, rel = null } = {}) {
+  function fromToken(t, { sense = null, dom = null, rel = null, pol = null } = {}) {
     const keys = t.class === 'verb' ? ['class', 'mood', 'tense', 'voice'] : ['class', 'case'];
     const form = {};
     for (const k of keys) if (t[k]) form[k] = t[k];
     const role = t.role || null;
     const q = {
-      lemma: nfc(t.lemma), strong: t.strong || '', sense, form: Object.keys(form).length ? form : null, role, rel: null, dom,
-      on: { word: true, sense: !!sense, form: false, role: !!role && !VERBAL.has(role), rel: false, dom: false, na28: false },
+      lemma: nfc(t.lemma), strong: t.strong || '', sense, form: Object.keys(form).length ? form : null, role, rel: null, rel2: null, pol: isPol(pol) ? pol : null, dom,
+      on: { word: true, sense: !!sense, form: false, role: !!role && !VERBAL.has(role), rel: false, rel2: false, pol: false, dom: false, na28: false },
       scope: 'book',
     };
     return rel ? setRel(q, rel) : q;
   }
   /* 見出し語（と語義）だけから組み立てる（自由検索） */
-  const fromWord = (lemma, strong, sense) => ({ lemma: nfc(lemma), strong: strong || '', sense: sense || null, form: null, role: null, rel: null, dom: null, on: { word: true, sense: !!sense, form: false, role: false, rel: false, dom: false, na28: false }, scope: 'nt' });
+  const fromWord = (lemma, strong, sense) => ({ lemma: nfc(lemma), strong: strong || '', sense: sense || null, form: null, role: null, rel: null, rel2: null, pol: null, dom: null, on: { word: true, sense: !!sense, form: false, role: false, rel: false, rel2: false, pol: false, dom: false, na28: false }, scope: 'nt' });
 
   /* 何も入っていない探し方（自由に組み立てるときの始まり、#742） */
-  const blank = (scope) => ({ lemma: '', strong: '', sense: null, form: null, role: null, rel: null, dom: null, on: { word: false, sense: false, form: false, role: false, rel: false, dom: false, na28: false }, scope: scope || 'book' });
+  const blank = (scope) => ({ lemma: '', strong: '', sense: null, form: null, role: null, rel: null, rel2: null, pol: null, dom: null, on: { word: false, sense: false, form: false, role: false, rel: false, rel2: false, pol: false, dom: false, na28: false }, scope: scope || 'book' });
 
   /* ───────── 名前と式 ───────── */
+  const polText = (v) => `節：${POL_LABEL[v]}`;
   function condText(q, c, L) {
     if (c === 'word') return q.lemma;
     if (c === 'sense') return q.sense ? `語義 ${q.sense.ids.join('か')}${q.sense.label ? '：' + q.sense.label : ''}` : '';
     if (c === 'form') return q.form ? FORM_KEYS.map((k) => (q.form[k] ? (k === 'class' ? L.pos[q.form[k]] : (L.morph[k] || {})[q.form[k]]) || q.form[k] : '')).filter(Boolean).join('・') : '';
     if (c === 'role') return q.role ? `役割：${L.role[q.role] || q.role}` : '';
-    if (c === 'rel') return q.rel ? relChip(q.rel) : '';
+    if (SLOTS.includes(c)) return q[c] ? relChip(q[c]) : '';
+    if (c === 'pol') return isPol(q.pol) ? polText(q.pol) : '';
     if (c === 'dom') return q.dom ? `意味領域：${q.dom.label}` : '';
     return '本文の違いのある節';
   }
@@ -612,6 +712,7 @@
     if (FORM_KEYS.includes(a.f)) return (a.f === 'class' ? L.pos[a.v] : (L.morph[a.f] || {})[a.v]) || a.v;
     if (a.f === 'role') return `役割：${L.role[a.v] || a.v}`;
     if (a.f === 'rel') return relText(a);
+    if (a.f === 'pol') return polText(a.v);
     if (a.f === 'dom') return `意味領域：${a.label}`;
     return '本文の違いのある節';
   }
@@ -626,6 +727,7 @@
     const end = not ? 'ではない' : '';
     if (a.f === 'na28') return not ? '本文の違いのある節でない' : '本文の違いのある節';
     if (a.f === 'rel') return `「${relText(a)}」の関係が${not ? 'ない' : 'ある'}`;
+    if (a.f === 'pol') return `${POL_LABEL[a.v]}の節の中心に${not ? 'ない' : 'ある'}`;
     const value = a.f === 'role' ? L.role[a.v] || a.v : a.f === 'dom' ? a.label : a.f === 'sense' ? `${a.ids.join('か')}${a.label ? '：' + a.label : ''}` : atomText(a, L);
     return `${FIELD_NAME[a.f]}が「${value}」${end}`;
   }
@@ -641,7 +743,9 @@
     if (has('form')) p.push(`形が「${condText(q, 'form', L)}」`);
     if (has('role')) p.push(`役割が「${L.role[q.role] || q.role}」`);
     if (has('dom')) p.push(`意味領域が「${q.dom.label}」`);
-    const rel = has('rel') ? `「${relText(q.rel)}」の関係が${q.rel.not ? 'ない' : 'ある'}` : '';
+    /* 関係（2つまで）と節の肯定・否定を「〜があり、〜の節の中心にある」とつなぐ */
+    const cl = relsOf(q).map((r) => [`「${relText(r)}」の関係が`, r.not]).concat(has('pol') ? [[`${POL_LABEL[q.pol]}の節の中心に`, false]] : []);
+    const rel = cl.map(([t, not], i) => t + (i < cl.length - 1 ? (not ? 'なく' : 'あり') : not ? 'ない' : 'ある')).join('、');
     const word = has('word') ? `「${q.lemma}」${has('sense') ? `（${condText(q, 'sense', L)}）` : ''}` : p.length || rel ? '語' : '';
     const verse = has('na28') ? '本文の違いのある節' : '節';
     return `${scopeName || scopeText(q)}から、${word ? `${p.length ? p.join('、') + (rel ? 'の、' : 'の') : ''}${rel}${word}を含む` : ''}${word && has('na28') ? '、' : ''}${verse}を探します。`;
@@ -652,6 +756,7 @@
     if (a.f === 'sense') return a.ids.length > 1 ? `sense IN (${a.ids.map((i) => a.strong + ':' + i).join(', ')})` : `sense = ${a.strong}:${a.ids[0]}`;
     if (a.f === 'role') return `role = ${a.v}`;
     if (a.f === 'rel') return relFormula(a);
+    if (a.f === 'pol') return `clause = ${POL_WORD[a.v]}`;
     if (a.f === 'dom') return a.all ? `domain LIKE ${a.code}*` : `domain = ${a.code}`;
     if (a.f === 'na28') return 'verse IN na28-differences';
     return `${a.f} = ${a.v}`;
@@ -694,7 +799,7 @@
     }
     return out;
   }
-  const FIELD_WORDS = ['lemma', 'sense', ...FORM_KEYS, 'role', 'domain', 'verse'];
+  const FIELD_WORDS = ['lemma', 'sense', ...FORM_KEYS, 'role', 'clause', 'domain', 'verse'];
   const REL_WORDS = Object.values(REL).map((r) => r.word);
   const REL_ARG = { prep: 'prep', case: 'case', lemma: 'lemma', source: 'src', within: 'dist', order: 'order' };
   function parse(text, env) {
@@ -802,6 +907,11 @@
       }
       take('=', `${t.v} の後は = を書きます。`);
       if (f === 'sense') { const s = senseItem(); return { f: 'sense', strong: s.strong, ids: [s.id], label: s.label }; }
+      if (f === 'clause') {
+        const v = value(FIELD_NAME.pol), k = Object.keys(POL_WORD).find((x) => POL_WORD[x] === v.v.toLowerCase());
+        if (!k) fail(`clause に「${v.v}」は書けません。書けるのは negative（否定）、affirmative（肯定）です。`, v);
+        return { f: 'pol', v: k };
+      }
       const v = value(FIELD_NAME[f]);
       if (f === 'lemma') return lemmaAtom(v);
       const map = f === 'role' ? labels.role : f === 'class' ? labels.pos : labels.morph[f];
@@ -843,7 +953,7 @@
       scope = readScope(toks.slice(p), { ix, origin, prev, at: { start: t.start, end: text.length }, text });
     }
     const no = impossible(normalize(expr), ix);
-    if (no) fail(no, { start: 0, end: text.length });
+    if (no || tooManyRoles(expr)) fail(no || MANY, { start: 0, end: text.length });
     let q = withExpr(prev || blank('nt'), expr);
     if (scope) q = setScope(q, scope.scope, scope.author);
     return q;
@@ -900,15 +1010,16 @@
   const str = (x, n) => (typeof x === 'string' ? x.slice(0, n) : '');
   function cleanQuery(x) {
     if (!x || typeof x !== 'object' || !x.on || !SCOPES.includes(x.scope)) return null;
-    const q = { lemma: nfc(str(x.lemma, 60)), strong: str(x.strong, 12), sense: null, form: null, role: str(x.role, 4) || null, rel: cleanRel(x.rel), dom: null, on: {}, scope: x.scope };
+    const q = { lemma: nfc(str(x.lemma, 60)), strong: str(x.strong, 12), sense: null, form: null, role: str(x.role, 4) || null, rel: cleanRel(x.rel), rel2: cleanRel(x.rel2), pol: isPol(x.pol) ? x.pol : null, dom: null, on: {}, scope: x.scope };
     if (x.sense && Array.isArray(x.sense.ids)) q.sense = { strong: str(x.sense.strong, 12), ids: x.sense.ids.map((i) => str(i, 6)).filter(Boolean), label: str(x.sense.label, 200) };
     if (x.form && typeof x.form === 'object') { q.form = {}; for (const k of FORM_KEYS) if (str(x.form[k], 20)) q.form[k] = str(x.form[k], 20); }
     if (x.dom && str(x.dom.code, 12)) q.dom = { code: str(x.dom.code, 12), label: str(x.dom.label, 200) };
     if (q.dom && x.dom.all) q.dom.all = true;
     if (q.scope === 'author' && x.author && str(x.author.id, 24)) q.author = { id: str(x.author.id, 24), label: str(x.author.label, 60) };
     if (showOf(x) !== 'rows') q.show = x.show;
-    if (x.on.rel && !q.rel) return null;   /* 使っている関係が読めないときは丸ごと捨てる（外すと、広い条件に変わってしまう） */
+    if ((x.on.rel && !q.rel) || (x.on.rel2 && !q.rel2) || (x.on.pol && !q.pol) || (x.on.rel && x.on.rel2 && !pairable(q.rel, q.rel2))) return null;   /* 使っている関係が読めないときは丸ごと捨てる（外すと、広い条件に変わってしまう） */
     for (const c of CONDS) q.on[c] = !!x.on[c] && hasValue(q, c);
+    tidyRel(q);
     if (x.expr) {
       const e = cleanExpr(x.expr, { n: 0 }, 0);
       if (!e) return null;
@@ -929,6 +1040,7 @@
     if (x.op || !FIELDS.includes(x.f)) return null;
     if (x.f === 'na28') return { f: 'na28' };
     if (x.f === 'rel') return cleanRel(x) && relAtom(x);
+    if (x.f === 'pol') return isPol(x.v) ? { f: 'pol', v: x.v } : null;
     if (x.f === 'sense') { const ids = Array.isArray(x.ids) ? x.ids.map((i) => str(i, 6)).filter(Boolean) : []; return ids.length && str(x.strong, 12) ? { f: 'sense', strong: str(x.strong, 12), ids, label: str(x.label, 200) } : null; }
     if (x.f === 'dom') return str(x.code, 12) ? Object.assign({ f: 'dom', code: str(x.code, 12), label: str(x.label, 200) }, x.all ? { all: true } : {}) : null;
     const v = nfc(str(x.v, x.f === 'lemma' ? 60 : 20));
@@ -936,7 +1048,7 @@
     return x.f === 'lemma' ? { f: 'lemma', v, strong: str(x.strong, 12) } : { f: x.f, v };
   }
   /* 同じ探し方か（使っている条件・範囲・並べ方だけで比べる） */
-  const keyOf = (q0) => { const q = q0.expr ? withExpr(q0, q0.expr) : q0; return JSON.stringify([q.expr ? exprFormula(q.expr) : activeConds(q).map((c) => [c, c === 'word' ? q.lemma : c === 'sense' ? [q.sense.strong, q.sense.ids] : c === 'form' ? FORM_KEYS.map((k) => q.form[k] || '') : c === 'dom' ? q.dom.code + (q.dom.all ? '*' : '') : c === 'role' ? q.role : c === 'rel' ? relFormula(q.rel) : 1]), q.scope, q.scope === 'author' && q.author ? q.author.id : '', showOf(q)]); };
+  const keyOf = (q0) => { const q = q0.expr ? withExpr(q0, q0.expr) : q0; return JSON.stringify([q.expr ? exprFormula(q.expr) : activeConds(q).map((c) => [c, c === 'word' ? q.lemma : c === 'sense' ? [q.sense.strong, q.sense.ids] : c === 'form' ? FORM_KEYS.map((k) => q.form[k] || '') : c === 'dom' ? q.dom.code + (q.dom.all ? '*' : '') : c === 'role' ? q.role : SLOTS.includes(c) ? relFormula(q[c]) : c === 'pol' ? q.pol : 1]), q.scope, q.scope === 'author' && q.author ? q.author.id : '', showOf(q)]); };
   function cleanList(list) {
     const out = [];
     for (const x of Array.isArray(list) ? list : []) {
@@ -975,7 +1087,7 @@
     return { list: all.filter((x) => x.pin || ++free <= HIST_MAX), id: it.id };
   }
 
-  const api = { REL, REL_CASE_JA, SRCS, SRC_LABEL, ORDER_LABEL, canDist, cleanRel, relBook, attachRel, relUsed, relPlaces, relCands, setRel, relText, relChip, relFormula, suggestLemma, CONDS, SCOPES, FORM_KEYS, COND_LABEL, SCOPE_LABEL, SHOWS, SHOW_LABEL, showOf, needsPlace, scopeText, setScope, setWord, dist, blank, sentence, pins, setPin, movePin, prepare, vidOf, authorOf, scopeTest, usable, hasValue, activeConds, toggle, run, ladder, fromToken, fromWord, condText, summary, formula, FIELD_NAME, toExpr, withExpr, flatAtoms, normalize, atomsOf, nodeAt, editExpr, atomText, exprFormula, parse, suggest, cleanQuery, cleanList, keyOf, remember, clone };
+  const api = { SLOTS, POL_LABEL, POL_WORD, attachNeg, negBook, polAt, polUsed, polText, pairable, partners, relsOf, slotOf, putRel, addRel, coverage, REL, REL_CASE_JA, SRCS, SRC_LABEL, ORDER_LABEL, canDist, cleanRel, relBook, attachRel, relUsed, relPlaces, relCands, setRel, relText, relChip, relFormula, suggestLemma, CONDS, SCOPES, FORM_KEYS, COND_LABEL, SCOPE_LABEL, SHOWS, SHOW_LABEL, showOf, needsPlace, scopeText, setScope, setWord, dist, blank, sentence, pins, setPin, movePin, prepare, vidOf, authorOf, scopeTest, usable, hasValue, activeConds, toggle, run, ladder, fromToken, fromWord, condText, summary, formula, FIELD_NAME, toExpr, withExpr, flatAtoms, normalize, atomsOf, nodeAt, editExpr, atomText, exprFormula, parse, suggest, cleanQuery, cleanList, keyOf, remember, clone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LookupCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);
