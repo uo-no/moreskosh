@@ -345,8 +345,8 @@ CCAT の配布条件（配布物の 0-readme.txt／0-user-declaration.txt）で�
 読書モードの七十人訳（§7-7、CATSS 系）とは別のデータ。`public/assets/data/lxx-swete/`。FishGate の表示は #757 以降で、このデータはまだどの画面からも読んでいない。
 
 ### ■ 出典とライセンス
-- **本文（38書）**：H. B. Swete, *The Old Testament in Greek according to the Septuagint*（底本はパブリックドメイン）。電子化は Open Greek and Latin Project の First1KGreek（https://github.com/OpenGreekAndLatin/First1KGreek 、`data/tlg0527`）、**CC BY-SA 4.0**
-- **本文（伝道者の書だけ）**：GLAUx 0527-030 の本文（Greek Wikisource 由来）、**CC BY-SA 3.0**。Swete の電子化に本文が無いため。**底本が Swete ではない**
+- **本文（38書。下の20節を除く）**：H. B. Swete, *The Old Testament in Greek according to the Septuagint*（底本はパブリックドメイン）。電子化は Open Greek and Latin Project の First1KGreek（https://github.com/OpenGreekAndLatin/First1KGreek 、`data/tlg0527`）、**CC BY-SA 4.0**
+- **本文（伝道者の書の全体と、ほかの書の20節）**：GLAUx の本文（Greek Wikisource 由来）、**CC BY-SA 3.0**。Swete の電子化に本文が無いため。**底本が Swete ではない**。20節は出エジプト20:1、民数17:1・19:1、詩篇118:28–35、ダニエル12:5–13（番号は七十人訳。一覧は `meta.json` の `supplied` と `scripts/lxx-swete/report/fills.tsv`）。データでは章（伝道者の書）または節の `base` が `"glaux"`
 - **lemma・形態**：GLAUx（A. Keersmaekers ほか、https://github.com/alekkeersmaekers/glaux ）の注釈、**CC BY-SA 4.0**。手作業の注釈は創世記（Pedalion）だけで、ほかの書は自動解析
 - **節対応**：TVTMS（STEPBible.org、**CC BY 4.0**）から作った規則。元の表は再配布しない
 - **生成した JSON**：**CC BY-SA 4.0**（MIT の対象外）。各章のファイルに出典・ライセンス・改変の表示が入っている
@@ -354,7 +354,7 @@ CCAT の配布条件（配布物の 0-readme.txt／0-user-declaration.txt）で�
 版（コミット）と取得日は `scripts/lxx-swete/sources.json`。
 
 ### ■ 加工内容（改変の表示）
-TEI から章ごとの JSON へ変換、転記ノイズの修正（1件ずつ `scripts/lxx-swete/report/fixes.tsv` に記録）、GLAUx との整列による lemma・形態の移植、付かない語への lemma 候補の補完（語形だけで引いたもの）、節番号の対応づけ。すべて機械処理と人手の修正表で、AI が文を作った箇所は無い。
+TEI から章ごとの JSON へ変換、転記ノイズの修正（1件ずつ `scripts/lxx-swete/report/fixes.tsv` に記録）、GLAUx との整列による lemma・形態の移植、付かない語への lemma 候補の補完（語形だけで引いたもの）、電子化で抜けた20節の GLAUx からの補完、節番号の対応づけ。すべて機械処理と人手の修正表で、AI が文を作った箇所は無い。
 
 ### ■ 使っていないもの
 CATSS、lxx-morph、Eliran Wong の LXX データ、nathans/lxx-swete、GLAUx の sense・head・relation。

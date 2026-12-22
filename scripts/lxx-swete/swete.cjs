@@ -37,7 +37,7 @@ function withIota(form, lex) {
 }
 const SURE = new Set(['τῆ', 'τῶ', 'τή', 'τώ']);
 
-/* 戻り値 { verses:[{ch,v,words:[{form,pre,after,g,level}]}], glaux:[words], notes } 。g は GLAUx の語 */
+/* 戻り値 { verses:[{ch,v,fill,words:[{form,pre,after,g,level}]}], glaux:[words], notes } 。g は GLAUx の語、fill は補完した節の GLAUx の番号 */
 function loadSwete(b, dirs, lexicon, log = () => {}) {
   const at = (e) => `${b.code} ${e.ch}:${e.v || '0'}`;
   const vs = C.fixVerses(b.code, L.readTei(L.teiPath(dirs.tei, b.tei)), FIX, (kind, e, x, y) => log(kind, at(e), x, y));
@@ -54,11 +54,25 @@ function loadSwete(b, dirs, lexicon, log = () => {}) {
   const glaux = L.readGlaux(L.glauxPath(dirs.glaux, b.glaux)).words;
   if (b.code === 'OBA') for (const w of glaux) { w.v = w.v || w.ch; w.ch = '1'; }
 
+  /* 電子化で抜けた節の補完（fixes.json の fills）。使う GLAUx の語は整列に出さない */
+  const filled = [];
+  for (const f of FIX.fills.filter((x) => x.from.startsWith(b.code + ' '))) {
+    const [ch, v0] = f.from.split(' ')[1].split(':'); const [gc, g0] = f.glaux.split(':');
+    for (let v = +v0; v <= +(f.to || v0); v++) {
+      const ref = gc + ':' + (+g0 + v - v0); const ws = glaux.filter((w) => w.ch + ':' + w.v === ref);
+      if (!ws.length) throw new Error('fixes.json: 補完の元が無い ' + b.code + ' ' + ref);
+      if (verses.some((e) => e.ch === ch && parseInt(e.v, 10) === v)) throw new Error('fixes.json: 補完先の節が在る ' + b.code + ' ' + ch + ':' + v);
+      const e = { ch, v: String(v), fill: ref, words: ws.map((w) => ({ form: w.form, pre: '', after: w.after, g: w })) };
+      for (const w of e.words) { w.v = ch + '.' + v; w.at = at(e); w.g.hit = w; w.g.fill = true; }
+      filled.push(e);
+    }
+  }
+
   const unit = new Map(); (UNITS[b.code] || []).forEach((u) => u.split(' ').forEach((c, i) => unit.set(c, [u, i])));
   const key = (ch) => (unit.has(ch) ? unit.get(ch)[0] : ch);
   const A = new Map(), G = new Map(); const add = (m, k, x) => { if (!m.has(k)) m.set(k, []); m.get(k).push(x); };
   for (const e of verses) for (const w of e.words) { w.v = e.ch + '.' + e.v; w.at = at(e); add(A, key(e.ch), w); }
-  for (const w of glaux) { w.ref = w.ch + ':' + w.v; add(G, key(w.ch), { form: w.form, v: w.ch + '.' + w.v, w }); }
+  for (const w of glaux) { w.ref = w.ch + ':' + w.v; if (!w.fill) add(G, key(w.ch), { form: w.form, v: w.ch + '.' + w.v, w }); }
   for (const [k, g] of G) if (k.includes(' ')) { const o = k.split(' '); g.sort((x, y) => o.indexOf(x.w.ch) - o.indexOf(y.w.ch)); }
   const gaps = [];
   for (const [k, a] of A) {
@@ -82,6 +96,11 @@ function loadSwete(b, dirs, lexicon, log = () => {}) {
     const gap = (i, j) => { const n = (j - pj - 1) - (i - pi - 1); if (n >= 5) gaps.push({ at: (a[pi] || a[0]).at, n, text: g.slice(pj + 1, j).slice(0, 12).map((x) => x.form).join(' '), ref: g[pj + 1].w.ref }); };
     r.forEach((x, i) => { if (x) { gap(i, x.j); pi = i; pj = x.j; } });
     if (g.length) gap(a.length, g.length);
+  }
+  for (const e of filled) { // 同じ章の、番号が次に大きい節の前に入れる
+    let i = verses.findIndex((x) => x.ch === e.ch && parseInt(x.v, 10) > +e.v);
+    if (i < 0) i = verses.findLastIndex((x) => x.ch === e.ch) + 1;
+    verses.splice(i, 0, e);
   }
   return { verses, glaux, gaps, noUnit: [...G.keys()].filter((k) => !A.has(k)).concat([...A.keys()].filter((k) => !G.has(k))) };
 }

@@ -37,11 +37,11 @@ npm run test:lxx-swete
 |---|---|
 | `lib.cjs` | 書の表、TEI・GLAUx の読み込み、照合キー、整列 |
 | `clean.cjs` | 転記ノイズの修正（機械・半機械の規則） |
-| `fixes.json` | 人手で決めた修正。**直すときはここに足す**（生成物は直接直さない） |
+| `fixes.json` | 人手で決めた修正、同じ誤読の一括置換（`semi`）、電子化で抜けた節の補完（`fills`）。**直すときはここに足す**（生成物は直接直さない） |
 | `swete.cjs` | 1書ぶんの読み込み・修正・整列。整列をまとめる章の表（`UNITS`） |
 | `verse-hand.json` | 節対応の人手の上書き（理由つき） |
 | `verse-rules.json` | 節対応の規則（`derive-rules.cjs` の生成物） |
 | `lemma-map.json` | GLAUx と NTSDB の見出し語の対応表 |
 | `build.cjs`・`verify.cjs` | 生成・検査 |
 | `sources.json` | 入力の版・取得日・ライセンス |
-| `report/` | 修正の全件（fixes.tsv）、書別の件数・付与率・節対応・脱落の疑い、照合キーの衝突（生成物） |
+| `report/` | 修正の全件（fixes.tsv）、補完した節（fills.tsv）、書別の件数・付与率・節対応・脱落の疑い、照合キーの衝突（生成物） |

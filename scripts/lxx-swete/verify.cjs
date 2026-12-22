@@ -9,7 +9,7 @@ const D = path.join(__dirname, '../../public/assets/data/lxx-swete');
 const J = (f) => JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
 const errs = []; const ok = (c, m) => { if (!c && errs.length < 50) errs.push(m); };
 
-const meta = J('meta.json'); const has = new Set(); let words = 0, nfiles = 0;
+const meta = J('meta.json'); const has = new Set(); let words = 0, nfiles = 0, nsup = 0; const supplied = new Set(meta.supplied);
 ok(meta.books.length === 39 && meta.books.every((b, i) => b.code === BOOKS[i].code), '39書がそろっていない');
 for (const b of meta.books) {
   ok(b.base === (b.code === 'ECC' ? 'glaux' : 'swete'), '底本の別 ' + b.code);
@@ -18,16 +18,18 @@ for (const b of meta.books) {
   for (const ch of b.chapters) {
     const c = J(`${b.code}/${ch}.json`); const at = `${b.code} ${ch}`; nfiles++;
     ok(c.book === b.code && c.chapter === ch && c.base === b.base, '見出し ' + at);
-    ok(c.license === 'CC BY-SA 4.0' && c.credit.length === 3 && c.credit[1].includes('GLAUx') && c.credit[2].startsWith('Changed by'), 'ライセンス表示 ' + at);
+    ok(c.license === 'CC BY-SA 4.0' && c.credit.length === (c.verses.some((v) => v.base) ? 4 : 3) && c.credit.slice(3).every((x) => x.includes('GLAUx') && x.includes('CC BY-SA 3.0')) && c.credit[1].includes('GLAUx') && c.credit[2].startsWith('Changed by'), 'ライセンス表示 ' + at);
     ok(b.code === 'ECC' ? c.credit[0].includes('CC BY-SA 3.0') : c.credit[0].includes('Swete') && c.credit[0].includes('CC BY-SA 4.0'), '本文のライセンス ' + at);
     ok(c.verses.length, '節が無い ' + at);
     for (const v of c.verses) {
       const k = `${b.code} ${ch}:${v.v}`; ok(!has.has(k), '節の重複 ' + k); has.add(k); ok(/^\d+[a-z]?$/.test(v.v) && v.w.length, '節の形 ' + k);
+      const G = b.code === 'ECC' || v.base === 'glaux';
+      ok(b.code === 'ECC' ? !v.base : 'base' in v === supplied.has(k), '補完の印 ' + k); if (v.base) { nsup++; ok(/^0527-\d{3} \d+:\d+$/.test(v.glaux), '補完の出所 ' + k); }
       for (const w of v.w) {
         words++; const [form, after, st, lemma, tag] = w;
         ok(b.code === 'ECC' || /^[\p{Script=Greek}\p{M}’΄]+$/u.test(form), `語形 ${k} ${form}`);
         ok(form === form.normalize('NFC') && /^[.,·;:!)-]*$/.test(after), `句読点 ${k} ${form}${after}`);
-        ok((st === 'G') === (b.code === 'ECC'), '出所 ' + k);
+        ok((st === 'G') === G, '出所 ' + k);
         if (st === 'A' || st === 'G') ok(typeof lemma === 'string' && lemma && /^.{9}$/.test(tag), `解析 ${k} ${form}`);
         else if (st === 'B') ok(Array.isArray(lemma) && lemma.length && !tag, `lemma 候補 ${k} ${form}`);
         else ok((st === 'P' || st === 'N') && !lemma && !tag, `未付与 ${k} ${form}`);
@@ -35,6 +37,7 @@ for (const b of meta.books) {
     }
   }
 }
+ok(supplied.size === 20 && nsup === 20, '補完した節の数 ' + nsup);
 const vm = J('versemap.json');
 for (const side of ['lxx', 'hebrew']) for (const { code } of BOOKS) {
   ok(vm[side][code] && vm[side][code].length, `節対応が無い ${side} ${code}`);
@@ -47,6 +50,9 @@ for (const [b, v, want, re] of [['PSA', '23:1', '22:1', /ποιμαινει/], [
   ['DAN', '3:28', '3:95', /Ναβουχοδονοσορ/], ['MAL', '4:5', '4:6', /Μνησθητε|νομου/], ['JOL', '2:28', '2:28', /πνευματ/], ['JOB', '40:15', '40:10', /θηρια/], ['JOS', '8:30', '9:3', /θυσιαστηριον/]]) {
   const t = to(b, v); ok(t.length === 1 && t[0] === `${b} ${want}` , `代表例 ${b} ${v} → ${t}（期待 ${want}）`); if (t[0]) ok(new RegExp(re.source, "i").test(text(t[0])) , `代表例の本文 ${b} ${v}：${text(t[0]).slice(0, 60)}`);
 }
+for (const k of supplied) { const [b, v] = k.split(' '); const ja = b === 'PSA' ? v.replace('118:', '119:') : v; ok(to(b, ja).join() === k, '補完した節の対応 ' + k); }
+/* 民数17:1 は GLAUx の17:16。16:36（GLAUx の17:1）の重複ではない */
+ok(/^και ελαλησε /i.test(text('NUM 17:1')) && /^και ειπεν /i.test(text('NUM 16:36')), '民数17:1の本文');
 ok(to('1SA', '17:12').length === 0 && to('ISA', '53:5')[0] === 'ISA 53:5', '代表例（対応なし・同番号）');
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
-console.log(`OK：39書 ${nfiles}章ファイル、${has.size}節、${words}語、節対応`);
+console.log(`OK：39書 ${nfiles}章ファイル、${has.size}節（うち補完${nsup}）、${words}語、節対応`);
