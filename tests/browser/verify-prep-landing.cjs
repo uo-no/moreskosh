@@ -36,6 +36,8 @@
  *   - #736（追加指示3・4）：副文は「…原稿へ運ぶ。みことばを語る者のためのワークスペースです。」。見出し「説教準備の流れ」は無く、副文の直後に3段階（W2）。見本画面のキャプションは無い（W6）。
  *   - #736（追加指示2）：緑をやめて淡い無彩色の無地。PC の画面はデスクトップ（メニューバー・Dock）＋角丸ブラウザ窓、スマホは縦長で高さは PC の約 80%（W5・W5c）。
  *   - #736（追加指示）：実物の端末らしく。PC＝ブラウザ窓・カメラ・ヒンジ・本体、スマホ＝ステータス表示・Dynamic Island・側面のボタン（W5b）。O は信号色のボタンのみ例外、W5 は左前方・ミントのパネルに書き換え。
+ *   - #743：3段階のそれぞれに実画面の画像（public/assets/img/prep/。端末の枠なし・角丸と影だけ）。PC 幅は言葉の右、スマホ幅は言葉の下。
+ *     面の実寸（387px）の 0.85 倍以上で表示する（W12）。見出し・キャプションは戻さない（W2・W6）。引用・1行説明・副文の凍結文は W2・W3。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
  */
 'use strict';
@@ -216,6 +218,39 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       check(`R ${label}幅（${w}×${h}）で横にはみ出さない`, over <= 0, `はみ出し=${over}px`);
       const hb = await page.evaluate(() => { const r = document.querySelector('.fg-hero a.fg-btn').getBoundingClientRect(); return { bottom: r.bottom, h: r.height }; });
       check(`R2 ${label}幅（${w}×${h}）で冒頭のボタンが最初の画面に入り、1行で収まる（#653・#731）`, hb.bottom <= h && hb.h < 70, JSON.stringify(hb));
+      /* #743：3段階の実画面。遅延読み込みなので各画像までスクロールして読ませてから測る */
+      for (const img of await page.$$('.fg-flow .fg-shot')) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate((e) => e.decode().catch(() => {}));
+      }
+      await page.waitForTimeout(1200);
+      const shots = await page.evaluate(() => [...document.querySelectorAll('.fg-flow > .fg-step')].map((li) => {
+        const img = li.querySelector(':scope > img.fg-shot');
+        const words = li.querySelector(':scope > .fg-words');
+        if (!img || !words) return null;
+        const i = img.getBoundingClientRect();
+        const t = words.getBoundingClientRect();
+        const cs = getComputedStyle(img);
+        return {
+          src: img.getAttribute('src'), loaded: img.complete && img.naturalWidth > 0,
+          ratio: img.getAttribute('width') / img.getAttribute('height'), natural: img.naturalWidth / img.naturalHeight,
+          w: i.width, l: i.left, r: i.right, beside: i.left >= t.right, below: i.top >= t.bottom,
+          border: parseFloat(cs.borderTopWidth), radius: parseFloat(cs.borderTopLeftRadius), shadow: cs.boxShadow !== 'none',
+          framed: !!img.closest('.fg-stage, .fg-phone, .fg-win, figure'), vw: document.documentElement.clientWidth,
+        };
+      }));
+      const narrow = w <= 760;
+      const shotOk = (x, n) => x && x.src === '/assets/img/prep/step-' + (n + 1) + '.png' && x.loaded && Math.abs(x.ratio - x.natural) < 0.01
+        && (narrow ? x.below : x.beside) && x.border === 0 && x.radius >= 8 && x.shadow && !x.framed && x.w >= 387 * 0.85 && x.l >= 0 && x.r <= x.vw;
+      check(`W12 ${label}幅（${w}×${h}）：3段階それぞれに実画面（${narrow ? '言葉の下' : '言葉の右'}）。枠なしで角丸と影だけ、実寸の 0.85 倍以上、横にはみ出さない（#743）`,
+        shots.length === 3 && shots.every(shotOk), JSON.stringify(shots));
+      if (SHOTS) {
+        fs.mkdirSync(SHOTS, { recursive: true });
+        /* 固定の上部帯が写り込まないよう、撮影の間だけ隠す */
+        await (await page.$('.fg-flow')).screenshot({ path: path.join(SHOTS, `prep-steps-${w}x${h}.png`), style: '.fg-top { visibility: hidden; }' });
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(800);
       /* #734 W8：FishGate は小さめの製品名の行、コピーは大きく横一列1行（どの幅でも）。副文は最初の一画面に入らない。最初の一画面は製品名・コピー・ボタン・ボタン下の1行だけ */
       const hv = await page.evaluate(() => {
         const c = document.querySelector('.fg-copy'); const r = document.createRange(); r.selectNodeContents(c);

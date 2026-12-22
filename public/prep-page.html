@@ -202,14 +202,17 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); margin: var(--space-7) 0 0; padding: 0; list-style: none; }
 .fg-needs li { padding: var(--space-lg) 0 0; border-top: 2px solid var(--border-strong); font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-main); line-height: 1.8; }
 .fg-flow { margin: var(--space-7) 0 0; padding: 0; list-style: none; counter-reset: fgstep; }
-.fg-step { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-xl); padding: var(--space-xl) 0; border-top: 1px solid var(--border-strong); }
+.fg-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: var(--space-xl) var(--space-7); align-items: start; padding: var(--space-xl) 0; border-top: 1px solid var(--border-strong); } /* #743：左に言葉、右に実画面 */
 .fg-step:last-child { border-bottom: 1px solid var(--border-strong); }
 .fg-step h3 { margin: 0; font-size: clamp(var(--text-title), 2.2vw, var(--text-headline)); font-weight: var(--weight-bold); line-height: 1.35; letter-spacing: -0.01em; }
 .fg-step h3::before { counter-increment: fgstep; content: counter(fgstep); display: block; margin-bottom: var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--fg-strong); letter-spacing: 0.08em; }
 .fg-step p { margin: 0; font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-sub); line-height: 1.85; }
 .fg-step .fg-uses { margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-hint); line-height: 1.6; }
 /* スポルジョンの引用（#731）：流れの中、該当する段の下に置く。左の線と出典で引用として示す */
-.fg-sp { grid-column: 2; margin: var(--space-lg) 0 0; }
+.fg-sp { margin: var(--space-lg) 0 0; }
+.fg-words h3 { margin-bottom: var(--space-md); }
+/* 実画面（scripts/capture-prep-screens.cjs で撮った画像そのまま）：端末の枠は付けず、角丸と影だけ。冒頭の端末見本とは別の見せ方にする（#743） */
+.fg-shot { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; border-radius: var(--radius-l); box-shadow: 0 18px 40px -18px rgba(0,0,0,0.35), 0 2px 10px rgba(0,0,0,0.10); }
 .fg-sp .fg-intro { margin: 0 0 var(--space-sm); font-size: var(--text-body); color: var(--text-sub); }
 .fg-sp blockquote { margin: 0; padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); border-left: 2px solid var(--border-strong); }
 .fg-sp blockquote p { margin: 0; font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-main); line-height: 1.85; }
@@ -326,9 +329,9 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-needs { grid-template-columns: 1fr; gap: var(--space-md); margin-top: var(--space-xl); }
   .fg-needs li { padding-top: var(--space-md); line-height: 1.75; }
   .fg-flow { margin-top: var(--space-xl); }
-  .fg-step { grid-template-columns: 1fr; gap: var(--space-sm); padding: var(--space-lg) 0; }
+  .fg-step { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); padding: var(--space-lg) 0; }
   .fg-step p { line-height: 1.75; }
-  .fg-sp { grid-column: 1; margin-top: var(--space-md); }
+  .fg-sp { margin-top: var(--space-md); }
   .fg-sp blockquote, .fg-sp figcaption { padding-left: var(--space-md); }
   .fg-nohaves { grid-template-columns: 1fr; gap: var(--space-md); }
   .fg-sec h2 { font-size: clamp(var(--text-headline), 8.4vw, calc(var(--text-display) * 1.6)); }
@@ -580,37 +583,47 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
     <!-- #736 追加指示3：見出し「説教準備の流れ」は外した（代替の見出しは置かない）。副文の直後に3段階だけを並べる -->
     <section class="fg-sec fg-flowsec">
         <div class="fg-in">
+            <!-- #743：各段は左に言葉、右に実画面（端末の枠なし）。スマホ幅は言葉の後に画面。画像は scripts/capture-prep-screens.cjs で撮り直す -->
             <ol class="fg-flow">
                 <li class="fg-step fg-r">
-                    <h3>箇所を開く</h3>
-                    <div>
-                        <p><span class="fg-ph">いつもの聖書の本文を取り込んで、</span><span class="fg-ph">原文と並べます。</span></p>
+                    <div class="fg-words">
+                        <h3>箇所を開く</h3>
+                        <div>
+                            <p><span class="fg-ph">いつもの聖書の本文を取り込んで、</span><span class="fg-ph">原文と並べます。</span></p>
+                        </div>
+                        <figure class="fg-sp">
+                            <blockquote><p><span class="fg-ph">敬虔な心は、</span><span class="fg-ph">本文の選択が、</span><span class="fg-ph">誤りやすい自分自身の理解にではなく、</span><span class="fg-ph">全知の神の御霊に委ねられることを常に願います。</span></p></blockquote>
+                            <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第六講（本サイト訳）</span></figcaption>
+                        </figure>
                     </div>
-                    <figure class="fg-sp">
-                        <blockquote><p><span class="fg-ph">敬虔な心は、</span><span class="fg-ph">本文の選択が、</span><span class="fg-ph">誤りやすい自分自身の理解にではなく、</span><span class="fg-ph">全知の神の御霊に委ねられることを常に願います。</span></p></blockquote>
-                        <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第六講（本サイト訳）</span></figcaption>
-                    </figure>
+                    <img class="fg-shot" src="/assets/img/prep/step-1.png" width="774" height="1371" loading="lazy" decoding="async" alt="FishGate の画面。ヨハネの福音書 1章1〜3節のギリシャ語本文と口語訳・WEB を、節ごとに並べて比較している。">
                 </li>
                 <li class="fg-step fg-r">
-                    <h3>本文を確かめる</h3>
-                    <div>
-                        <p><span class="fg-ph">語ごとに、</span><span class="fg-ph">その箇所での意味の判定と根拠を確かめます。</span></p>
+                    <div class="fg-words">
+                        <h3>本文を確かめる</h3>
+                        <div>
+                            <p><span class="fg-ph">語ごとに、</span><span class="fg-ph">その箇所での意味の判定と根拠を確かめます。</span></p>
+                        </div>
+                        <figure class="fg-sp">
+                            <blockquote><p><span class="fg-ph">説教は原則として本文から湧き出るべきであり、</span><span class="fg-ph">それが明らかであればあるほどよいのです。</span></p></blockquote>
+                            <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第五講（本サイト訳）</span></figcaption>
+                        </figure>
                     </div>
-                    <figure class="fg-sp">
-                        <blockquote><p><span class="fg-ph">説教は原則として本文から湧き出るべきであり、</span><span class="fg-ph">それが明らかであればあるほどよいのです。</span></p></blockquote>
-                        <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第五講（本サイト訳）</span></figcaption>
-                    </figure>
+                    <img class="fg-shot" src="/assets/img/prep/step-2.png" width="774" height="1016" loading="lazy" decoding="async" alt="FishGate の語義の画面。ヨハネ 1:1 の λόγος の見出し語・形態、この箇所の語義 7「言（ロゴス・神の言）」とその説明、構文の候補を表示している。">
                 </li>
                 <li class="fg-step fg-r">
-                    <h3>記録して、原稿へ運ぶ</h3>
-                    <div>
-                        <p><span class="fg-ph">気づきを箇所ごとに記録して、</span><span class="fg-ph">原稿へ運びます。</span></p>
+                    <div class="fg-words">
+                        <h3>記録して、原稿へ運ぶ</h3>
+                        <div>
+                            <p><span class="fg-ph">気づきを箇所ごとに記録して、</span><span class="fg-ph">原稿へ運びます。</span></p>
+                        </div>
+                        <figure class="fg-sp">
+                            <p class="fg-intro"><span class="fg-ph">スポルジョンは、</span><span class="fg-ph">昔のピューリタンたちの抜粋帳について、</span><span class="fg-ph">こう書いています。</span></p>
+                            <blockquote><p><span class="fg-ph">材料を集め、</span><span class="fg-ph">異なる見出しのもとに整理することに注意深くなければ……必要な点にすぐに戻り、</span><span class="fg-ph">記憶を新たにし、</span><span class="fg-ph">引用を確かめることができたのです。</span></p></blockquote>
+                            <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第二十七講（本サイト訳）</span></figcaption>
+                        </figure>
                     </div>
-                    <figure class="fg-sp">
-                        <p class="fg-intro"><span class="fg-ph">スポルジョンは、</span><span class="fg-ph">昔のピューリタンたちの抜粋帳について、</span><span class="fg-ph">こう書いています。</span></p>
-                        <blockquote><p><span class="fg-ph">材料を集め、</span><span class="fg-ph">異なる見出しのもとに整理することに注意深くなければ……必要な点にすぐに戻り、</span><span class="fg-ph">記憶を新たにし、</span><span class="fg-ph">引用を確かめることができたのです。</span></p></blockquote>
-                        <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第二十七講（本サイト訳）</span></figcaption>
-                    </figure>
+                    <img class="fg-shot" src="/assets/img/prep/step-3.png" width="774" height="778" loading="lazy" decoding="async" alt="FishGate の記録の画面。ヨハネ 1:1 の語カード2件と記録した箇所1件が並び、書式つき・Markdown でコピーするボタンがある。">
                 </li>
             </ol>
         </div>
