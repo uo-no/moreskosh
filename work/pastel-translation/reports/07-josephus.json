@@ -1,0 +1,118 @@
+{
+ "checked_excerpts": 36,
+ "error_count": 0,
+ "warning_count": 15,
+ "errors": [],
+ "warnings": [
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0002",
+   "lemmas": [
+    "σαββατον"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0006",
+   "lemmas": [
+    "γιγνωσκω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0008",
+   "lemmas": [
+    "γιγνωσκω",
+    "παρεχω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0010",
+   "lemmas": [
+    "εισ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0020",
+   "lemmas": [
+    "εισ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0021",
+   "lemmas": [
+    "ιδιοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0025",
+   "lemmas": [
+    "νομιζω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0031",
+   "lemmas": [
+    "παρακαλεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0033",
+   "lemmas": [
+    "εισ",
+    "ιουδασ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0035",
+   "lemmas": [
+    "αγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0036",
+   "lemmas": [
+    "παισ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-02.jsonl",
+   "excerpts": 36
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-03.jsonl",
+   "excerpts": 36
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-04.jsonl",
+   "excerpts": 35
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-05.jsonl",
+   "excerpts": 35
+  }
+ ]
+}
