@@ -1703,7 +1703,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
           return { u: p.dataset.unit, genre: document.querySelectorAll('.cmp-genre').length, seg: !!p.querySelector(`.cmp-rtab.on[data-rtab="${uu}"]`), tab: (p.querySelector('.cmp-itab.on') || {}).dataset?.itab || null, chip: (p.querySelector('.cmp-ichip.on') || {}).dataset?.idist || null, nav: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav || null, pn: (document.querySelector('#cmp-pn .cmp-pn-b.on') || { dataset: {} }).dataset.pn || '' };
         }, u);
         /* #646：モバイルの集めたものの面はタブを持たず、下部ナビの［集めたもの］が現在地 */
-        /* #775：モバイルは、本文＝土台（パネルは閉じている）、1節ずつ＝「比較」、辞書・用例＝「辞書」、関連箇所＝「並行・参考」、記録＝「書き出す」から */
+        /* #775：モバイルは、本文＝土台（パネルは閉じている）、1節ずつ＝「比較」、辞書・用例＝「辞書」、関連箇所＝「関連」、記録＝「書き出す」から */
         const PN = { read: '', text: 'cmp', xref: 'xref', collected: '' };
         const ok = h.u === u && h.genre === 0 && (name !== 'モバイル' || h.pn === (u in PN ? PN[u] : 'dict')) && (name === 'モバイル' && (g.id === 'text' || g.id === 'xref') ? !h.tab : g.id === 'text' ? h.seg : g.id === 'dist' ? h.tab === 'dist' && h.chip === u : g.id === 'collected' && name === 'モバイル' ? !h.tab && h.nav === 'export' : h.tab === g.id && !h.chip);   /* #661（PC）：集めたものも右の面のタブで開く */
         if (ok) reached.push(u);

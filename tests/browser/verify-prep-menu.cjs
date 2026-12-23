@@ -177,7 +177,7 @@ const SP = { width: 390, height: 844 };
     await settle(page);
     const b = await barVisible(page);
     /* #723：スマホの上部バーは外した。箇所名はナビの上のピル、書き出す・アカウントはナビの行の丸い「…」の中へ */
-    const dock = await page.evaluate(() => { const vis = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden'; return { more: [...document.querySelectorAll('#cmp-dockl [data-act="settings"]')].filter(vis).length, place: [...document.querySelectorAll('.cmp-pane .cmp-pill-h [data-act="place"]')].filter(vis).length }; });
+    const dock = await page.evaluate(() => { const vis = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden'; return { more: [...document.querySelectorAll('#cmp-dockl [data-act="settings"]')].filter(vis).length, place: [...document.querySelectorAll('#cmp-pn [data-act="place"]')].filter(vis).length }; });
     check('M1 スマホ：上部バーに操作は無く（#723）、箇所名はナビの上のピル、メニューはナビの行の丸い「…」1つ', b.tools.length === 0 && b.ctrls.length === 0 && dock.more === 1 && dock.place === 1, JSON.stringify({ b, dock }));
     await page.click('#cmp-dockl [data-act="settings"]');
     await page.waitForTimeout(300);
@@ -187,7 +187,7 @@ const SP = { width: 390, height: 844 };
     const r = await page.evaluate(() => { const m = document.querySelector('#cmp-settings').getBoundingClientRect(); return { l: m.left, r: m.right, w: innerWidth }; });
     check('M2 スマホ：メニューが画面からはみ出さない', r.l >= 0 && r.r <= r.w, JSON.stringify(r));
     const rep = await placeRepeats(page);
-    check('M3 スマホ：書名は箇所名（#723：ナビの上のピル、押すと箇所シート）の1か所だけ', rep.join() === 'cmp-place-t', JSON.stringify(rep));
+    check('M3 スマホ：書名は箇所名（帯の左端、押すと箇所シート）の1か所だけ', rep.length === 1 && /^cmp-place-n/.test(rep[0]), JSON.stringify(rep));
     check('スマホ：ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }

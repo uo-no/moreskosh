@@ -156,7 +156,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     const barSearch = await page.$$eval('#cmp-bar [data-act="search"]', (b) => b.length);
     check('W8 下部ナビは3項目（#775：ホーム・読む・書き出す）。上部バーに虫眼鏡が無い', nav.map((x) => x.l).join() === 'ホーム,読む,書き出す' && barSearch === 0, JSON.stringify({ nav: nav.map((x) => x.l), barSearch }));
     const seg = await page.$$eval('#cmp-pn .cmp-pn-b', (bs) => bs.map((b) => `${b.textContent}${b.getAttribute('aria-expanded') === 'true' ? '*' : ''}`).join());
-    check('W8 読むの中の切り替えは帯［並行・参考｜辞書｜比較｜検索］で、開いたときはどれも閉じている（#775）', seg === '並行・参考,辞書,比較,検索', seg);
+    check('W8 読むの中の切り替えは帯［関連｜辞書｜比較｜検索］で、開いたときはどれも閉じている（#775）', seg === '関連,辞書,比較,検索', seg);
     const navOver = await page.evaluate(() => [...document.querySelectorAll('#cmp-mnav .pnav-l')].some((e) => e.scrollWidth > e.clientWidth + 1) || document.documentElement.scrollWidth > document.documentElement.clientWidth);
     check('W8 3項目の文字が切れず、横にあふれない', !navOver);
     await shot(page, 'm-0-nav5');

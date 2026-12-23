@@ -16,7 +16,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* 項目 id → アイコンの名前（app/prep/prep-icons.js） */
   const ICON_OF = { home: 'home', text: 'read', export: 'export' };
-  /* 3項目（#775）。並行・参考／辞書／比較／検索は、読むの中の切り替えの帯に置く（compare-page.js の renderPanel）。
+  /* 3項目（#775）。関連／辞書／比較／検索は、読むの中の切り替えの帯に置く（compare-page.js の renderPanel）。
      記録の面は「書き出す」のシートの「記録を開く」から開く（下部ナビの「記録する」は外した）。ラベルは作業台・ホームで共通 */
   const ITEMS = [
     { id: 'home', label: 'ホーム' },
