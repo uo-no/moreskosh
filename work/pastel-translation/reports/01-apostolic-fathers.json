@@ -1,0 +1,34 @@
+{
+ "checked_excerpts": 34,
+ "error_count": 0,
+ "warning_count": 4,
+ "errors": [],
+ "warnings": [
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T0-0012",
+   "lemmas": [
+    "λιβανοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T0-0021",
+   "lemmas": [
+    "πολυσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-02.jsonl",
+   "excerpts": 35
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-03.jsonl",
+   "excerpts": 37
+  }
+ ]
+}
