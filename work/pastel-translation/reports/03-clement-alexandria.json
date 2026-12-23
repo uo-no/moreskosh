@@ -1,0 +1,90 @@
+{
+ "checked_excerpts": 34,
+ "error_count": 0,
+ "warning_count": 12,
+ "errors": [],
+ "warnings": [
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0009",
+   "lemmas": [
+    "ελλην"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0011",
+   "lemmas": [
+    "εργον"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0014",
+   "lemmas": [
+    "γραφη"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0016",
+   "lemmas": [
+    "ελλην",
+    "φυλασσω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0020",
+   "lemmas": [
+    "κταομαι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0031",
+   "lemmas": [
+    "υπολαμβανω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0033",
+   "lemmas": [
+    "καταλειπω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-02.jsonl",
+   "excerpts": 34
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-03.jsonl",
+   "excerpts": 34
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-04.jsonl",
+   "excerpts": 34
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-05.jsonl",
+   "excerpts": 34
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-06.jsonl",
+   "excerpts": 34
+  }
+ ]
+}
