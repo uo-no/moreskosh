@@ -26,6 +26,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { placeUrl } = require('./lib/place-url.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -107,7 +108,7 @@ async function newPage(browser, db, { vp, extra } = {}) {
 const settle = (page) => page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 30000 }).then(() => page.waitForTimeout(300), () => false);
 const collReads = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'GET');
 const collWrites = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method !== 'GET');
-const chipCount = (page) => page.$eval('#cmp-bar .cmp-coll-chip', (b) => { const n = b.querySelector('.cmp-coll-n'); return n ? Number(n.textContent) : 0; }).catch(() => -1);
+const chipCount = (page) => page.$eval('.cmp-itab[data-itab="collected"]', (b) => { const n = b.querySelector('.cmp-itab-n:not([hidden])'); return n ? Number(n.textContent) : 0; }).catch(() => -1);
 
 /* 本文の照合用：範囲のギリシャ語の語形・訳文・語義の定義（どれも保存データに入ってはならない） */
 function scriptureSamples() {
@@ -133,10 +134,10 @@ function scriptureSamples() {
     const { ctx, page } = await newPage(browser, db, { extra: { compare_texts_v2: JSON.stringify({ 'ROM.1': { entries: [{ label: '貼った訳', verses: { 1: MINE_MARK } }], set: ['貼った訳'] } }) } });
     await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
-    await page.waitForFunction(() => document.querySelector('#cmp-bar .cmp-coll-chip') && document.querySelector('.cmp-coll-add:not([disabled])'), null, { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelector('.cmp-itab[data-itab="collected"]') && document.querySelector('.cmp-coll-add:not([disabled])'), null, { timeout: 10000 }).catch(() => {});
     const reads = collReads(db);
     check('A 箇所バーに「集めたもの」、開くと章ごとに1回だけ自分の一覧を読む（book・chapter で絞る）',
-      (await page.$('#cmp-bar .cmp-coll-chip')) && reads.length === 1 && /book=eq\.ROM/.test(reads[0].search) && /chapter=eq\.1/.test(reads[0].search), reads.map((r) => r.search).join(' '));
+      (await page.$('.cmp-itab[data-itab="collected"]')) && reads.length === 1 && /book=eq\.ROM/.test(reads[0].search) && /chapter=eq\.1/.test(reads[0].search), reads.map((r) => r.search).join(' '));
 
     /* 語義の割り当て済みの語（1節）を選んで「集める」 */
     const vid = await page.evaluate(() => { const c = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-card.is-sense')][0]; return c ? c.dataset.vid : null; });
@@ -158,7 +159,7 @@ function scriptureSamples() {
       (await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.disabled && /記録済み/.test(b.textContent)).catch(() => false)) && (await chipCount(page)) === 1);
 
     /* 「集めたもの」の面を出す（箇所バーのボタン）。2面のときは1面足して辞書の面を残す */
-    await page.click('#cmp-bar .cmp-coll-chip');
+    await openRecord(page);
     await settle(page);
     const lane = '.cmp-pane[data-unit="collected"] .cmp-body';
     const units = await page.evaluate(() => window.__compare.visibleUnits().join());
@@ -206,7 +207,7 @@ function scriptureSamples() {
     check('D 箇所バーの件数が 2（右の面の「集めたもの」タブの件数も 2。#661）、辞書のカード（語義タブ）は「記録済み」のまま',
       (await chipCount(page)) === 2 && tabN === 2 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.disabled).catch(() => false)));
 
-    await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);   /* 以下は右の面の「集めたもの」で見る（#661：箇所バーのショートカットからも同じタブに着く） */
+    await openRecord(page); await settle(page);   /* 以下は右の面の「集めたもの」で見る（#661：箇所バーのショートカットからも同じタブに着く） */
 
     /* E：本文が保存データに無い */
     const sent = collWrites(db).map((r) => r.raw).join('\n') + '\n' + db.log.map((r) => r.search).join('\n');
@@ -305,7 +306,7 @@ function scriptureSamples() {
     const { ctx, page } = await newPage(browser, dbj);
     await page.goto(`${base}/prep/heb/6-17`);
     await settle(page);
-    await page.click('#cmp-bar .cmp-coll-chip').catch(() => {});
+    await openRecord(page).catch(() => {});
     await page.waitForFunction(() => document.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-coll-i').length >= 3, null, { timeout: 15000 }).catch(() => {});
     const r = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-coll-i.is-card')].map((li) => ({ id: li.dataset.id, badges: [...li.querySelectorAll('.cmp-badge')].map((b) => b.textContent + (b.classList.contains('is-cand') ? '*' : '')) })));
     const by = (id) => (r.find((x) => x.id === id) || {}).badges || [];

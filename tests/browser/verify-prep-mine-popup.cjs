@@ -27,6 +27,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK } = require('./lib/account-session.cjs');
+const { openMine } = require('./lib/open-mine.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
 const SHOTS = process.env.SHOTS || '';
@@ -264,11 +265,11 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   await page.goto(base + '/prep/rom/1-1-3');
   await settle(page);
   const nt = await laneReport(page, '.cmp-pane[data-unit="text"]');
-  check('R 新約の本文の面：取り込んだ訳の行と「自分の訳文を取り込む」1つだけ（入力系・管理の画面は無い）', nt.inputs.length === 0 && JSON.stringify(nt.pops) === '["自分の訳文を取り込む"]' && nt.rows === 3, JSON.stringify(nt));
-  await page.click('.cmp-pane[data-unit="text"] [data-mine="pop"]');
+  check('R 新約の本文の面：取り込んだ訳の行だけ（入力系・管理の画面・取り込みのボタンは無い。#771）', nt.inputs.length === 0 && nt.pops.length === 0 && nt.rows === 3, JSON.stringify(nt));
+  await openMine(page);
   await page.waitForSelector(`${OPEN} .cmp-mine-set`);
   const ntp = await page.evaluate(() => ({ set: [...document.querySelectorAll('#cmp-mpop .cmp-mine-set li')].map((li) => li.dataset.label), view: document.querySelector('.cmp-pane[data-unit="text"]').dataset.view || '' }));
-  check('R 新約：「自分の訳文を取り込む」で比較セットの管理と貼り付けがポップアップに開き、本文の面は替わらない', JSON.stringify(ntp.set) === '["私訳"]' && ntp.view === '', JSON.stringify(ntp));
+  check('R 新約：記録のタブの「自分の訳文を取り込む」で比較セットの管理と貼り付けがポップアップに開き、本文の面は替わらない', JSON.stringify(ntp.set) === '["私訳"]' && ntp.view === '', JSON.stringify(ntp));
   await shot(page, '6-popup-nt-pc.png');
   await pc.close();
 

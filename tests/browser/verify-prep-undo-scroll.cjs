@@ -25,6 +25,7 @@
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
 const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
@@ -243,7 +244,7 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
       JSON.stringify({ n0, t1, rows: db.rows.length, dels: dels(db).map((d) => d.search), btnAfter }));
 
     /* 集めたものを右の面に出す */
-    await page.click('#cmp-bar .cmp-coll-chip');
+    await openRecord(page);
     await page.waitForFunction(() => document.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-coll-i').length === 5, null, { timeout: 10000 }).catch(() => {});
     const order0 = await collItems(page);
 

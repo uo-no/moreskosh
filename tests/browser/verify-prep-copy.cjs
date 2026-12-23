@@ -32,6 +32,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { placeUrl } = require('./lib/place-url.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -117,8 +118,8 @@ const settle = (page) => page.waitForFunction(() => window.__compare && document
 const PANE = '.cmp-pane[data-unit="collected"] .cmp-body';
 const btnTexts = (page) => page.$$eval(`${PANE} .cmp-coll-copy button`, (l) => l.map((b) => b.textContent.trim())).catch(() => []);
 async function openCollected(page) {
-  await page.waitForFunction(() => document.querySelector('#cmp-bar .cmp-coll-chip'), null, { timeout: 10000 }).catch(() => {});
-  await page.click('#cmp-bar .cmp-coll-chip');
+  await page.waitForFunction(() => document.querySelector('.cmp-itab[data-itab="collected"]'), null, { timeout: 10000 }).catch(() => {});
+  await openRecord(page);
   await settle(page);
   await page.waitForFunction((sel) => document.querySelector(sel) && !document.querySelector(`${sel} .cmp-loading`), PANE, { timeout: 10000 }).catch(() => {});
   await page.waitForTimeout(300);
@@ -351,7 +352,7 @@ async function openCollected(page) {
     const { ctx, page } = await newPage(browser, db, { login: false, seed: { compare_texts_v2: LANE, compare_own_labels_v1: '["私訳"]' } });
     await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
-    await page.click('#cmp-bar .cmp-coll-chip').catch(() => {});
+    await openRecord(page).catch(() => {});
     await page.waitForTimeout(800);
     const n = await page.$$eval('.cmp-coll-copy', (l) => l.length);
     check('P 未ログインでは、印があってもコピーのボタンを出さない', n === 0, String(n));

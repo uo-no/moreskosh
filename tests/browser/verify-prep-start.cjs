@@ -212,7 +212,7 @@ async function answer(page, { langs, imp, look }) {
       await p.waitForSelector('#st-in:not([hidden])');
       await p.waitForSelector('#st-trial:not([hidden])');
       check('S7 ログイン済み・未開始：「2週間無料ではじめる」と添え書き。登録の主ボタンは出ない', (await p.textContent('#st-trial')) === '2週間無料ではじめる' && (await p.isVisible('#st-trial-note')) && !(await p.isVisible('#st-save')) && !(await p.isVisible('#st-login')));
-      check('S4 Q2「取り込む」：取り込みがワークスペースの中でできる旨を添える', (await p.isVisible('#st-import-note')) && /取り込みは、ワークスペースの中でできます/.test(await p.textContent('#st-import-note')));
+      check('S4 Q2「取り込む」：取り込みがワークスペースの「記録」でできる旨を添える', (await p.isVisible('#st-import-note')) && /取り込みは、ワークスペースの「記録」でできます/.test(await p.textContent('#st-import-note')));
       check('S7 ログイン済み案内（#703）：「カード登録なし。」だけで価格の行はなく、学生申告の案内は「登録のあと」の文', (await p.textContent('#st-trial-note')) === 'カード登録なし。' && !/¥1,000/.test(await p.textContent('#st-in')) && (await p.textContent('#st-in a[href="/account/student"]')) === '学生の方は、登録のあと申告だけで無料です');
       check('S7 押す前は回答キーが残る', !!(await ansOf(p)));
       await shot(p, 'pc-done-signedin');
@@ -222,12 +222,12 @@ async function answer(page, { langs, imp, look }) {
       await p.waitForSelector('.cmp-pane', { timeout: 20000 });
       check('S7 押すと start_trial が1回呼ばれ、ワークスペース（/prep/jhn/1）が開く（#723：ホームを通さない）', state.starts === 1 && new URL(p.url()).pathname === '/prep/jhn/1', `starts=${state.starts}`);
       check('S7 開いたあと：回答キーは消え、構成は残る', (await ansOf(p)) === null && !!(await cfgOf(p)));
-      /* S9 ワークスペース（#723：登録の後に直接開いた /prep/jhn/1 で確かめる。取り込みの案内はこの最初の1回に出る） */
+      /* S9 ワークスペース（#723：登録の後に直接開いた /prep/jhn/1 で確かめる。取り込みの案内の帯は #771 で撤去） */
       await p.waitForFunction(() => window.__compare && window.__compare.state.ref && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
       await p.waitForTimeout(500);
       const ws = await p.evaluate(() => ({ cfg: window.__compare.config, insp: window.__compare.inspector(), hint: document.querySelector('#cmp-hint') && !document.querySelector('#cmp-hint').hidden ? document.querySelector('#cmp-hint').textContent : '' }));
       check('S9 ワークスペースの材料・左面・右の面が回答どおり（#723 paper＋取り込む：持ち込んだ訳→原語→自分の訳文／比較で開く／語義・分布は著者別）', JSON.stringify(ws.cfg.mats) === JSON.stringify(['slot:imp', 'greek', 'slot:own']) && ws.cfg.read === 'greek' && ws.cfg.panes[0] === 'text' && ws.insp.tab === 'dict' && ws.insp.dist === 'author', JSON.stringify([ws.cfg.mats, ws.insp]));
-      check('S9 Q2「取り込む」：初めて開いたとき取り込みへの案内が出る', /取り込んで、原語と見比べられます/.test(ws.hint) && !!(await p.$('#cmp-hint [data-hint="mine"]')), ws.hint);
+      check('S9 Q2「取り込む」：取り込みの案内の帯は出さず、置き場所の行に記録のタブの入口が読める（#771）', !/取り込/.test(ws.hint) && /「記録」の「自分の訳文を取り込む」/.test(await p.textContent('.cmp-slot[data-slot="imp"]')), ws.hint);
       await shot(p, 'pc-workspace-after-start');
       await p.reload({ waitUntil: 'networkidle' });
       await p.waitForSelector('.cmp-pane', { timeout: 20000 });

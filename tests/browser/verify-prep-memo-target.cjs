@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { placeUrl } = require('./lib/place-url.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -100,7 +101,7 @@ const collWrites = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_i
 const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); } };
 const INSP = '.cmp-pane[data-insp="1"]';
 const tabsOf = (page) => page.$$eval(`${INSP} .cmp-itab`, (bs) => bs.map((b) => b.dataset.itab + (b.classList.contains('on') ? '*' : '')).join('|')).catch(() => '');
-const state = (page) => page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), insp: Object.assign({}, window.__compare.config.insp), layout: window.__compare.config.layout, chip: document.querySelector('#cmp-bar .cmp-coll-chip').getAttribute('aria-pressed') }));
+const state = (page) => page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), insp: Object.assign({}, window.__compare.config.insp), layout: window.__compare.config.layout, chip: (document.querySelector('.cmp-itab[data-itab="collected"]') || { getAttribute: () => null }).getAttribute('aria-selected') }));
 const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare.state.range.find((x) => Number(x.verse) === v); return t ? { vid: t.verseId, tid: String(Number(t.tokenId)) } : null; }, verse);
 
 
@@ -112,7 +113,7 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
   const { ctx, page } = await newPage(browser, db, { width: 1400, height: 900 });
   await page.goto(`${base}${placeUrl(REF)}`);
   await settle(page);
-  await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);
+  await openRecord(page); await settle(page);
   const lane = `${INSP} .cmp-body`;
   const memo = `${lane} .cmp-coll-form`;
   /* #771：対象は入力欄の見出し1つ。変えられる操作はボタンの名前で読む */

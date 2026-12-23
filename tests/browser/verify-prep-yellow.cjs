@@ -125,7 +125,7 @@ function audit() {
       await inspect(s.page, `調べる ${w}`, `lookup-${w}`);
       await s.page.locator('[data-look="text"]:visible, [data-look="read"]:visible').first().click();
       await s.page.waitForTimeout(500);
-      await s.page.locator(sp ? '.cmp-mnav [data-pnav="collected"]' : '[data-act="collected"]:visible').first().click();
+      await s.page.locator(sp ? '.cmp-mnav [data-pnav="collected"]' : '[data-itab="collected"]:visible').first().click();
       await s.page.waitForTimeout(800);
       await inspect(s.page, `記録する ${w}`, `record-${w}`);
       await s.ctx.close();

@@ -48,17 +48,26 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-brand:hover .cmp-brand-h { color: var(--text-main); text-decoration: underline; text-underline-offset: 2px; }
 .cmp-brand:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* #647：上部に常に出すのは、左＝箇所指定、右＝集めたもの（件数）とアイコンのメニューだけ。
-   ホーム・画面の並び・表示・アカウント（ログイン状態・保存先・アカウント設定）はアイコンのメニュー（#cmp-settings）にまとめる */
+   #771：右は調べる・書き出す・アカウントだけ。記録は右の欄のタブ、画面の並び・文字の大きさは本文の「表示」 */
 .cmp-bar-tools { gap: var(--space-sm); }
 .cmp-menu-b { min-width: 34px; justify-content: center; border-radius: var(--radius-pill); }
 .cmp-menu-b[aria-expanded="true"] { background: var(--accent-light); border-color: var(--accent-mid); }
 .cmp-menu-ico { fill: currentColor; stroke: none; }
 .cmp-btn svg.cmp-menu-ico { fill: currentColor; stroke: none; }
-.cmp-menu-sec { margin: 0; padding: var(--space-sm) 0; }
-.cmp-menu-sec + .cmp-menu-sec { border-top: 1px solid var(--border-soft); }
-.cmp-menu-sec:first-child { padding-top: var(--space-xs); }
-.cmp-menu-sec:last-child { padding-bottom: var(--space-xs); }
-.cmp-menu-sec .cmp-preset select { min-height: 30px; }
+/* #771：アカウントのメニュー（行全体が押せる項目。ホームの .dsh-mi と同じ形） */
+.cmp-bar #cmp-settings:not(.cmp-msheet) { width: min(280px, calc(100vw - 2 * var(--space-md))); padding: var(--space-xs) 0; box-sizing: border-box; font-size: var(--text-body); }
+.cmp-ami { display: flex; flex-direction: column; justify-content: center; min-height: 44px; box-sizing: border-box; padding: var(--space-xs) var(--space-md); color: var(--text-main); text-decoration: none; }
+.cmp-ami + .cmp-ami { border-top: 1px solid var(--border-soft); }
+.cmp-ami:hover { background: var(--accent-light); }
+.cmp-ami:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.cmp-ami small { font-size: var(--text-caption); color: var(--text-sub); overflow-wrap: anywhere; }
+/* #771：本文の「表示」（見せ方の設定）。見出しの右寄せ、右の欄の開閉アイコンの左 */
+.cmp-view-b { flex: none; margin-left: auto; font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-sm); min-height: 30px; cursor: pointer; }
+.cmp-view-b:hover { border-color: var(--accent); }
+.cmp-view-b[aria-expanded="true"] { background: var(--accent-light); border-color: var(--accent-mid); }
+.cmp-view-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cmp-view-b ~ .cmp-panel-b, .cmp-view-b ~ .cmp-x { margin-left: 0; }
+.cmp-settings.cmp-view { width: min(280px, calc(100vw - 2 * var(--space-md))); box-sizing: border-box; }
 .cmp-bar select, .cmp-pane-h select { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-m); padding: 2px var(--space-xs); min-height: 30px; }
 .cmp-dash, .cmp-unit-s { font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-hint { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border); background: var(--bg-inset); font-size: var(--text-caption); color: var(--text-main); }
@@ -209,13 +218,19 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 /* 「書き出す」のパネル（#660）。メニューと同じ重なる面（影はここだけ）。見出し→対象→件数→ボタン→注記の順 */
 .cmp-export { width: min(380px, calc(100vw - 2 * var(--space-md))); padding: var(--space-md); }
 .cmp-exp-h { margin: 0; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
-.cmp-exp-lead { margin: var(--space-xs) 0 0; color: var(--text-main); line-height: 1.7; }
-.cmp-exp-n { margin: var(--space-sm) 0 0; color: var(--text-sub); }
-.cmp-exp-g { margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--border-soft); }
+.cmp-exp-lead { margin: var(--space-sm) 0 0; color: var(--text-sub); }
+.cmp-exp-items { list-style: none; margin: var(--space-xs) 0 var(--space-md); padding: 0; border-top: 1px solid var(--border-soft); }
+.cmp-exp-items li { display: flex; justify-content: space-between; gap: var(--space-md); padding: var(--space-xs) 0; border-bottom: 1px solid var(--border-soft); color: var(--text-main); }
+.cmp-exp-x { float: right; margin: -8px -8px 0 0; }
+.cmp-export > .cmp-note { margin-bottom: var(--space-sm); }
 .cmp-exp-act { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; }
-.cmp-exp-empty { margin: var(--space-md) 0 var(--space-sm); padding: var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius-s); line-height: 1.7; }
+.cmp-exp-empty { margin: var(--space-sm) 0; color: var(--text-main); }
 .cmp-exp-msg { margin: var(--space-sm) 0 0; color: var(--color-negative); font-weight: var(--weight-semibold); }
-.cmp-exp-foot { margin: var(--space-md) 0 0; padding-top: var(--space-sm); border-top: 1px solid var(--border-soft); color: var(--text-sub); }
+.cmp-exp-all { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: 44px; box-sizing: border-box; margin: var(--space-md) 0 0; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius-m); color: var(--text-main); text-decoration: none; }
+.cmp-exp-all:hover { background: var(--accent-light); }
+.cmp-exp-all:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cmp-exp-all small { display: block; color: var(--text-sub); font-size: var(--text-caption); }
+.cmp-exp-go { flex: none; display: inline-flex; align-items: center; color: var(--text-sub); }
 /* 本文の材料（#603） */
 .cmp-tmenu .cmp-mat-g { margin: var(--space-xs) 0 0; color: var(--text-sub); }
 .cmp-tmenu .cmp-mat-act { margin: var(--space-xs) 0 0; }
@@ -604,7 +619,6 @@ a.cmp-btn { text-decoration: none; }
 .cmp-fb { color: var(--text-sub); display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .cmp-fb-id { color: var(--text-main); }
 .cmp-wordlink:not(.cmp-btn) { display: inline-block; margin-top: var(--space-xs); color: var(--link); font-size: var(--text-caption); text-decoration: underline; text-underline-offset: 2px; }
-.cmp-coll-chip.is-has { border-color: var(--accent-mid); color: var(--accent-dark); }
 .cmp-coll-n { display: inline-block; min-width: 1.4em; padding: 0 var(--space-xs); border-radius: 999px; background: var(--accent-light); color: var(--accent-dark); font-weight: var(--weight-semibold); text-align: center; }
 /* 枠1「集めたもの」（#589） */
 .cmp-coll-add { display: inline-block; margin: var(--space-xs) 0 0 var(--space-sm); font: inherit; font-size: var(--text-caption); border: 1px solid var(--accent-mid); border-radius: var(--radius-s); background: var(--bg); color: var(--accent-dark); padding: 2px var(--space-sm); cursor: pointer; }
@@ -770,14 +784,14 @@ a.cmp-btn { text-decoration: none; }
   .cmp-mfs-seg input:focus-visible + span { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
   .cmp-msub { display: flex; flex-direction: column; gap: 2px; padding: var(--space-xs) 0 var(--space-sm) calc(22px + var(--space-md) + var(--space-xs)); border-bottom: 1px solid var(--border-soft); font-size: var(--text-caption); }
   .cmp-msub[hidden] { display: none; }
-  .cmp-mlink { display: flex; align-items: center; min-height: 40px; padding: 0; border: 0; background: none; color: var(--link); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .cmp-mlink { display: flex; align-items: center; min-height: 44px; padding: 0 var(--space-xs); border: 0; border-top: 1px solid var(--border-soft); background: none; color: var(--text-main); font: inherit; font-size: var(--text-body); text-align: left; text-decoration: none; cursor: pointer; }
+  .cmp-mlink:hover { background: var(--accent-light); }
+  .cmp-msub > .cmp-mlink:first-child { border-top: 0; }
   .cmp-mlink[hidden] { display: none; }
   .cmp-macct-who { display: flex; align-items: center; gap: var(--space-sm); }
   .cmp-macct-who .cmp-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-btn); color: var(--fg-y-on-ochre); font-size: var(--text-caption); font-weight: var(--weight-semibold); }   /* 円の形は #719 の .fg-av と同じ（ボタンでなく表示だけ） */
   .cmp-macct-st { margin: 0; color: var(--text-main); line-height: 1.6; }
-  .cmp-msub .acct-badge-menu { margin: var(--space-xs) 0; }
   .cmp-settings.cmp-export { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 46; width: auto; max-height: 82vh; overflow: auto; box-sizing: border-box; padding: var(--space-md) max(var(--space-md), env(safe-area-inset-right, 0px)) calc(var(--space-md) + env(safe-area-inset-bottom, 0px)) max(var(--space-md), env(safe-area-inset-left, 0px)); border: 0; border-radius: var(--radius-l) var(--radius-l) 0 0; box-shadow: 0 -8px 24px -12px rgba(0,0,0,0.35); font-size: var(--text-body); }
-  .cmp-exp-x { float: right; margin: -8px -8px 0 0; }
 
   /* ── #719 段階1：本文の面の見出しは1行［材料名 ▾］［読む｜比較］ ── */
   .cmp-pane-h.cmp-text-h { flex-wrap: nowrap; gap: var(--space-sm); padding: 4px var(--space-sm); border-top: 0; border-bottom: 1px solid var(--border-soft); background: var(--bg); }
@@ -1059,7 +1073,6 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 .cmp-span-n { color: var(--text-sub); }
 .cmp-span .cmp-btn .cmp-coll-n { margin-left: 2px; }
 /* 「書き出す」のパネルの中のリンク（#660）。ダッシュボードへの導線は #660 から上部左の .cmp-brand（モバイルは下部ナビの「ホーム」も） */
-.cmp-exp-link { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
 /* #693：赤版（ヘブライ語本文。本人のアカウントだけ）。本文の範囲だけを右から左に。語チップは語単位、押すと下に詳細 */
 .cmp-pane[data-unit="heb"] .cmp-body { padding-bottom: 0; }
 .red-note { margin: 0 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); }
@@ -1184,7 +1197,6 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 <!-- アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（#647 からアイコンのメニューの中） -->
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
-<script src="/assets/js/account-badge.js"></script>
 <!-- #692：ハイライト（端末の線の取り込み・アカウントの線の一覧） -->
 <script src="/assets/js/app-storage.js"></script>
 <script src="/assets/js/highlight-sync.js"></script>

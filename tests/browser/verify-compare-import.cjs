@@ -322,7 +322,8 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     await page.selectOption('#cmp-ch', '2');
     await page.waitForFunction(() => location.pathname.startsWith('/prep/gen/2'), null, { timeout: 20000 }); await settle();
     const ch2 = await page.evaluate(() => ({ q: location.pathname, n: document.querySelectorAll('#cmp-vt option').length, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
-    check('#595 旧約で章を移れる（GEN 2・25節）', ch2.q === '/prep/gen/2' && ch2.n === 25 && ch2.panes === 'mine', JSON.stringify(ch2));
+    /* 本文の面の既定は口語訳（otread。#730）。右の欄は、取り込みのために記録タブを開いたまま（#771）。変更前はこの手前で止まり、ここまで届いていなかった */
+    check('#595 旧約で章を移れる（GEN 2・25節）', ch2.q === '/prep/gen/2' && ch2.n === 25 && ch2.panes === 'otread,collected', JSON.stringify(ch2));
     await page.click('[data-act="prev"]');
     await page.waitForFunction(() => location.pathname.startsWith('/prep/gen/1-'), null, { timeout: 20000 }); await settle();
     const pv = await page.evaluate(() => location.pathname);
@@ -359,7 +360,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   await mp.goto(`${base}/prep/psa/23-1-6`);
   await mp.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
   const mo = await mp.evaluate(() => ({ panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), on: [...document.querySelectorAll('#cmp-mnav .pnav-i:not(.is-off)')].map((b) => b.dataset.pnav).join(), off: [...document.querySelectorAll('#cmp-mnav .pnav-i.is-off')].map((b) => b.dataset.pnav).join(), cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav, doc: document.documentElement.scrollWidth }));
-  check('#595 モバイル幅：旧約は自分の訳文のレーンだけ（#720：下部ナビ3項目はすべて押せる・はみ出しなし）', mo.panes === 'mine' && mo.on === 'home,text,collected' && mo.off === '' && mo.cur === 'text' && mo.doc <= 391, JSON.stringify(mo));
+  check('#595 モバイル幅：旧約は本文の面1つだけ（#730：既定は口語訳。#720：下部ナビ3項目はすべて押せる・はみ出しなし）', mo.panes === 'otread' && mo.on === 'home,text,collected' && mo.off === '' && mo.cur === 'text' && mo.doc <= 391, JSON.stringify(mo));
   /* #716：旧約で押せない「語」「記録」を押すと、理由を1行で出す（何度押しても1行・状態は壊れない）。新約では出ない */
   await mp.goto(`${base}/prep/deu/6-1-9`);
   await mp.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });

@@ -17,6 +17,7 @@
 const path = require('path');
 const { chromium } = require('playwright');
 const { signInBrowser } = require('./lib/account-session.cjs');
+const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { serve } = require('./lib/pdf-static-server.cjs');
 
 const SHOTS = process.env.SHOTS || '';
@@ -92,7 +93,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
     const b2 = await cardState(page, paul.vid);
     check('AC1 語タブを下までスクロールした後でも、押した語（Παῦλος）の行まで戻って展開している', b2.open && b2.inView, JSON.stringify(b2));
     /* 集めたものタブからも */
-    await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);   /* #647：「集めたもの」の入口は箇所バー */
+    await openRecord(page); await settle(page);   /* #647：「集めたもの」の入口は箇所バー */
     const v3 = await tokOf(page, 3);
     await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${v3.tid}"]`); await settle(page);
     const c = await cardState(page, v3.vid);

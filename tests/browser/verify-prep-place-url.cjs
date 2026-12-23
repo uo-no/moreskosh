@@ -33,6 +33,7 @@ const path = require('path');
 const http = require('http');
 const { chromium } = require('playwright');
 const { serve, PUB } = require('./lib/pdf-static-server.cjs');
+const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { STORAGE_KEY, USER, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
 const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
@@ -189,7 +190,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     await opened(page);
     check('B 「2章」で 2:1–3 を開き、URL は章またぎのまま', (await refOf(page)) === 'LUK.2.1-3' && pathOf(page) === '/prep/luk/1-1-2-3', `${await refOf(page)} ${pathOf(page)}`);
     /* D：その箇所の自分のデータ（集めたもの：インスペクタのタブ） */
-    await page.click('#cmp-bar .cmp-coll-chip');
+    await openRecord(page);
     await page.waitForFunction(() => /MARK643T/.test(document.body.textContent), null, { timeout: 15000 }).catch(() => {});
     const body = await page.textContent('body');
     check('D ワークスペースに、その箇所の自分の訳文（2:1–2）が出る', /MARK643T/.test(body), '');
@@ -203,14 +204,14 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
 
     const a = await open(browser, base + '/prep/luk/1-1-3', { token: 'token-a' });
     await opened(a.page);
-    await a.page.click('#cmp-bar .cmp-coll-chip');
+    await openRecord(a.page);
     await a.page.waitForFunction(() => /MARK643A/.test(document.body.textContent), null, { timeout: 15000 }).catch(() => {});
     const ta = await a.page.textContent('body');
     check('D A さんのワークスペース（ルカ 1:1–3）に A さんのメモが出て、B さんのメモは出ない', /MARK643A/.test(ta) && !/MARK643B/.test(ta), '');
     await a.ctx.close();
     const b = await open(browser, base + '/prep/luk/1-1-3', { token: 'token-b' });
     await opened(b.page);
-    await b.page.click('#cmp-bar .cmp-coll-chip');
+    await openRecord(b.page);
     await b.page.waitForFunction(() => /MARK643B/.test(document.body.textContent), null, { timeout: 15000 }).catch(() => {});
     const tb = await b.page.textContent('body');
     check('D 同じ URL を B さんが開くと、B さんのメモだけが出る（A さんのものは出ない）', /MARK643B/.test(tb) && !/MARK643A/.test(tb) && !/MARK643T/.test(tb), '');

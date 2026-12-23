@@ -28,6 +28,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { placeUrl } = require('./lib/place-url.cjs');
 const { STORAGE_KEY, USER, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -152,8 +153,8 @@ const settle = (page) => page.waitForFunction(() => window.__compare && document
 const shot = async (page, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
 const PANE = '.cmp-pane[data-unit="collected"] .cmp-body';
 async function openCollectedPc(page) {
-  await page.waitForFunction(() => document.querySelector('#cmp-bar .cmp-coll-chip'), null, { timeout: 10000 }).catch(() => {});
-  await page.click('#cmp-bar .cmp-coll-chip');
+  await page.waitForFunction(() => document.querySelector('.cmp-itab[data-itab="collected"]'), null, { timeout: 10000 }).catch(() => {});
+  await openRecord(page);
   await settle(page);
   await page.waitForFunction((sel) => document.querySelector(sel) && !document.querySelector(`${sel} .cmp-loading`), PANE, { timeout: 10000 }).catch(() => {});
 }

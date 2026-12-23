@@ -188,7 +188,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.waitForTimeout(200);
     await page.click('#cmp-settings [data-act="m-acct"]');
     await page.waitForTimeout(200);
-    const menu = await page.evaluate(() => { const m = document.getElementById('cmp-settings'); return { open: !m.hidden, acct: !!m.querySelector('#cmp-macct:not([hidden]) [data-account-badge]'), av: !!m.querySelector('#cmp-macct:not([hidden]) .cmp-avatar') }; });
+    const menu = await page.evaluate(() => { const m = document.getElementById('cmp-settings'); return { open: !m.hidden, acct: !!m.querySelector('#cmp-macct:not([hidden]) [data-acct-link]'), av: !!m.querySelector('#cmp-macct:not([hidden]) .cmp-avatar') }; });
     check('K2 「…」を押すとメニューが開き、アカウントの中にアバターとアカウントのメニュー（#723）', menu.open && menu.acct && menu.av, JSON.stringify(menu));
     await shot(page, 'm-2-menu');
     await page.keyboard.press('Escape');
@@ -485,11 +485,11 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.reload();
     await wsReady(page);
     const second = await page.evaluate(() => { const h = document.getElementById('cmp-hint'); return h.hidden ? '' : h.dataset.kind + ':' + h.textContent.trim(); });
-    check('K8 開き直すと順路の案内は出ない（閉じなくても）', !/^flow/.test(second), second);
+    check('K8 開き直すと案内は出ない（閉じなくても。#771：取り込みの案内の帯も無い）', second === '', second);
     await page.reload();
     await wsReady(page);
     const third = await page.evaluate(() => { const h = document.getElementById('cmp-hint'); return h.hidden ? '' : h.dataset.kind; });
-    check('K8 次の説明（自分の訳文の案内）も1回だけで、3回目には何も出ない', third === '', third);
+    check('K8 3回目にも何も出ない', third === '', third);
     allErrors.push(...page.errors, ...page.csp);
     await ctx.close();
   }

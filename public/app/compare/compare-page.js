@@ -537,8 +537,8 @@
     if (dl) { dl.innerHTML = ''; dl.hidden = true; }
     root.classList.remove('has-back');
     renderChips();   /* #727：PC では箇所チップの列を出さない（隠すだけ。残した箇所は端末に残る） */
-    /* #660：上部は3つの区画。左＝FishGate（ホーム＝ダッシュボードへの導線）、中央＝箇所指定、右＝集めたもの（件数）・書き出す・アカウント。
-       順路（読む→集める→書き出す）が左から右へ読めるように、主作業の出口「書き出す」だけを黒いピルにする */
+    /* #660：上部は3つの区画。左＝FishGate（ホーム＝ダッシュボードへの導線）、中央＝箇所指定、右＝調べる・書き出す・アカウント（#771：記録は右の欄のタブだけ）。
+       主作業の出口「書き出す」だけを黒いピルにする */
     $('#cmp-bar').innerHTML = `
       <a class="cmp-brand" href="/prep/dashboard" title="ホーム：続きの箇所・記録のある箇所"><b class="cmp-brand-n">FishGate</b><span class="cmp-brand-h">ホーム</span></a>
       <div class="cmp-bar-place">
@@ -552,16 +552,12 @@
         ${S.linkBack ? `<button type="button" class="cmp-btn cmp-linkback" data-act="link-back" title="${esc(S.linkBack.label)}へ戻る" aria-label="${esc(S.linkBack.label)}へ戻る">← 戻る<span class="cmp-linkback-l">（${esc(S.linkBack.label)}）</span></button>` : ''}
       </div>
       <div class="cmp-bar-tools">
-        ${mob ? '' : collChipHtml()}
         ${mob ? '' : lookSegHtml()}
         <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="記録したメモ・訳文を、テキストや Word に書き出します">書き出す</button>
-        <button type="button" class="cmp-btn cmp-menu-b" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="メニュー（画面の並び・表示・アカウント）" title="画面の並び・表示・アカウント">${MENU_ICON}</button>
+        <button type="button" class="cmp-btn cmp-menu-b" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="アカウント" title="アカウント">${MENU_ICON}</button>
       </div>
-      <div class="cmp-settings" id="cmp-settings" role="group" aria-label="メニュー" hidden>${menuHtml()}</div>
+      <div class="cmp-settings" id="cmp-settings" role="group" aria-label="アカウント" hidden>${menuHtml()}</div>
       <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>`;
-    /* アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（端末内→アカウント）だけ。#647 からメニューの中に縦に置く */
-    const ab = $('#cmp-bar [data-account-badge]');
-    if (ab && window.AccountBadge) window.AccountBadge.mount(ab, 'prep', { layout: 'menu' });
     syncLook();   /* #738 */
   }
   /* ───────── スマホの操作の置き場（#719 段階1 の1段の上部バーを、#723 段階2 で画面下へ移した）─────────
@@ -591,7 +587,7 @@
     /* 戻るの丸ボタンは1つだけ。検索結果から開いたときは検索結果へ（直前の画面）、並行箇所・相互参照から開いたときは元の箇所へ */
     const back = S.searchBack ? `<a class="cmp-cbtn cmp-linkback cmp-searchback" href="${esc(S.searchBack)}" data-search-back title="検索結果に戻る（Greekn）" aria-label="検索結果に戻る">${ICO('back', 22)}</a>`
       : (S.linkBack ? `<button type="button" class="cmp-cbtn cmp-linkback" data-act="link-back" title="${esc(S.linkBack.label)}へ戻る" aria-label="${esc(S.linkBack.label)}へ戻る">${ICO('back', 22)}</button>` : '');
-    return `${back}<button type="button" class="cmp-cbtn cmp-more-b" data-act="settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-settings" aria-label="メニュー（書き出す・取り込む・アカウント・使い方・FishGateについて）" title="メニュー">${ICO('more', 24)}</button>`;
+    return `${back}<button type="button" class="cmp-cbtn cmp-more-b" data-act="settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-settings" aria-label="メニュー（書き出す・アカウント・使い方・FishGateについて）" title="メニュー">${ICO('more', 24)}</button>`;
   }
   function renderMobileBar(books, b, bookOpts, vOpts) {
     const open = !!S.placeOpen;
@@ -624,8 +620,6 @@
     const dl = $('#cmp-dockl');
     if (dl) { dl.innerHTML = dockLeftHtml(); dl.hidden = false; }
     root.classList.toggle('has-back', !!(S.searchBack || S.linkBack));
-    const ab = $('#cmp-bar [data-account-badge]');
-    if (ab && window.AccountBadge) window.AccountBadge.mount(ab, 'prep', { layout: 'menu' });
     /* 「…」のアカウントの円形のアバター：画像が読めなければ頭文字に戻す（#719 の上部バーのアバターと同じ） */
     if (window.PrepIcons) window.PrepIcons.bindAvatar($('#cmp-macct .cmp-avatar'), window.Account && window.Account.user ? window.Account.user() : null);
     /* 本文の面の見出し（ピル）の箇所名も写し直す（箇所を移ったとき・シートの開閉） */
@@ -865,15 +859,16 @@
   function setSettingsOpen(open) {
     const p = $('#cmp-settings');
     if (!p) return;
+    if (open && !isMobile()) p.innerHTML = menuHtml();   /* 戻り先（今の箇所）とログインの状態を、開くときに合わせる */
     p.hidden = !open;
     const b = settingsBtn();
     if (b) b.setAttribute('aria-expanded', String(open));
     if (open && isMobile()) { const f = p.querySelector('.cmp-mi'); if (f) f.focus({ preventScroll: true }); }
   }
   /* ───────── 「…」のメニュー（スマホ、#723）─────────
-     頻度の低い操作だけを置く：書き出す（記録の面の主操作への近道）／取り込む／アカウント（契約の状態・学生の申告・ログアウト）／
+     頻度の低い操作だけを置く：書き出す／アカウント（契約の状態・学生の申告・ログアウト）／
      使い方／FishGateについて（規約・プライバシー）。箇所・材料・読み方は箇所のピル、面の移動は下部ナビ、語の操作は語のカードにあるので入れない。
-     本文の文字サイズ（PC はメニューの「表示」）は、スマホでは材料のシートの末尾に置く（見せ方の設定なので） */
+     本文の文字サイズ（PC は本文の「表示」）もここの1行。自分の訳文の取り込みは記録のタブだけ、保存先の選択はアカウント設定だけ（#771） */
   const ACCESS_TEXT = { monitor: 'モニターとしてご利用中', student: '学生の申告によりご利用中（無料）', subscription: 'ご契約中', trial: '無料トライアル中', none: 'ご利用プランはまだありません', signed_out: 'ログインしていません', offline: 'ご利用の状態を確かめられませんでした（オフライン）', unknown: 'ご利用の状態を確かめられませんでした' };
   function mobileMenuHtml() {
     const mi = (act, ico, label, sub, extra) => `<button type="button" class="cmp-mi" data-act="${act}"${extra || ''}>${ICO(ico, 22)}<span class="cmp-mi-t"><b>${esc(label)}</b><span class="cmp-mi-s">${esc(sub)}</span></span>${extra ? ICO('down', 18, { cls: 'cmp-mi-d' }) : ''}</button>`;
@@ -881,11 +876,10 @@
       + '<div class="cmp-mlist">'
       + keepItemHtml()   /* #727：箇所チップ（画面の上に残す） */
       + mi('m-export', 'export', '書き出す', '記録したメモ・訳文を、テキストや Word に')
-      + mi('m-import', 'import', '取り込む', 'いつも使う訳・自分の訳文を並べる')
       + fontChoicesHtml()
       + mi('m-acct', 'user', 'アカウント', '契約の状態・学生の申告・ログアウト', ' aria-expanded="false" aria-controls="cmp-macct"')
       + `<div class="cmp-msub" id="cmp-macct" hidden><div class="cmp-macct-who"><span class="cmp-avatar fg-av" aria-hidden="true">${avatarHtml()}</span><p class="cmp-macct-st" data-acct-status>確かめています…</p></div>`
-      + '<div class="cmp-menu-sec cmp-acct" data-account-badge></div>'
+      + `<a class="cmp-mlink" href="${esc(accountHref())}" data-acct-link>アカウント設定</a>`
       + '<a class="cmp-mlink" href="/account/student">学生の申告（申告だけで無料）</a>'
       + '<button type="button" class="cmp-mlink" data-act="m-logout">ログアウト</button></div>'
       + `<a class="cmp-mi" href="/prep#faq">${ICO('help', 22)}<span class="cmp-mi-t"><b>使い方</b><span class="cmp-mi-s">よくある質問</span></span></a>`
@@ -913,15 +907,17 @@
     btn.setAttribute('aria-expanded', String(!sub.hidden));
     if (!sub.hidden && sub.id === 'cmp-macct') fillAccountStatus();
   }
-  /* #647：画面の並び・表示・アカウント（ログイン状態・保存先・アカウント設定）はアイコンのメニューにまとめる。
-     #660：ホームは上部左の「FishGate」に出したので、メニューには重ねない（モバイルは下部ナビにもある） */
+  /* #771：PC の人型のアイコンはアカウントの項目だけ（ホームのメニューと同じ、行全体が押せる形）。画面の並び・文字の大きさなどは本文の「表示」、
+     保存先の選択はアカウント設定（/account）だけに置く */
   const MENU_ICON = '<svg class="cmp-menu-ico" viewBox="0 0 14 14" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.6"/><path d="M1.8 13c0-3 2.3-4.8 5.2-4.8s5.2 1.8 5.2 4.8z"/></svg>';
   function menuHtml() {
-    const mob = isMobile();
-    if (mob) return mobileMenuHtml();   /* #723：スマホは「…」のメニュー */
-    const view = S.ot ? '' : `<div class="cmp-menu-sec">${mob ? '' : presetHtml()}<div id="cmp-view">${settingsHtml()}</div></div>`;
-    return `${view}<div class="cmp-menu-sec cmp-acct" data-account-badge></div>`;
+    if (isMobile()) return mobileMenuHtml();   /* #723：スマホは「…」のメニュー */
+    const A1 = acct();
+    const u = A1 && A1.user ? A1.user() : null;
+    return `<a class="cmp-ami" href="${esc(accountHref())}" data-acct-link>${u ? 'アカウント設定' : 'ログイン'}${u && u.email ? `<small>${esc(u.email)}</small>` : ''}</a>`
+      + '<a class="cmp-ami" href="/terms">利用規約</a><a class="cmp-ami" href="/privacy">プライバシーポリシー</a>';
   }
+  const accountHref = () => '/account?return=' + encodeURIComponent(location.pathname + location.search);
   /* #617：配置のプリセット（名前で選ぶ。現在値が選択状態で見える）。プリセット以外の旧配置は「旧配置」として現在値だけ表示する */
   function presetHtml() {
     const known = PRESETS.some((p) => p.id === cfg.layout);
@@ -1038,27 +1034,36 @@
       if (b) b.setAttribute('aria-expanded', 'false');
     });
   }
-  /* 「表示」パネルは見せ方だけ（#603 追加仕様）：本文の並べ方・文字サイズ・辞書に出す語 */
-  function settingsHtml() {
+  /* #771：本文の面の「表示」。見せ方の設定（#603）だけを置く：画面の並び・1節ずつの並べ方（そのタブのときだけ）・文字の大きさ・語義タブに出す語。
+     旧約には並びと語義のタブが無いので、文字の大きさだけ。スマホの文字の大きさは「…」のメニュー（fontChoicesHtml） */
+  function viewHtml(unit) {
+    const radio = (name, v, on, label, dis) => `<label><input type="radio" name="${name}" value="${v}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}> ${label}</label>`;
     const colsOk = columnsAllowed(orderedMats());
     const tl = colsOk ? cfg.textLayout : 'stack';
-    return `
-      <fieldset><legend>本文の並べ方</legend>
-        <label><input type="radio" name="cmp-tl" value="stack"${tl === 'stack' ? ' checked' : ''}> 段組（節ごとに材料の行を積む）</label>
-        <label><input type="radio" name="cmp-tl" value="columns"${tl === 'columns' ? ' checked' : ''}${colsOk ? '' : ' disabled'}> 列並び（ギリシャ語と各訳を横の列に）</label>
-        ${colsOk ? '' : '<p class="cmp-note cmp-tl-note">語順・文の構造・取り込んだ訳を含むときは段組で並べます（列並びは材料がギリシャ語と訳だけのとき）。</p>'}
-      </fieldset>
-      <fieldset><legend>本文の文字サイズ</legend>
-        ${['小', '中', '大'].map((l, i) => `<label><input type="radio" name="cmp-fs" value="${i}"${cfg.font === i ? ' checked' : ''}> ${l}</label>`).join('')}
-      </fieldset>
-      <fieldset><legend>辞書に出す語</legend>
-        <label><input type="radio" name="cmp-df" value="all"${cfg.dictFilter === 'all' ? ' checked' : ''}> すべての語</label>
-        <label><input type="radio" name="cmp-df" value="assigned"${cfg.dictFilter === 'assigned' ? ' checked' : ''}> 語義のある語だけ</label>
-      </fieldset>`;
+    const fs = `<fieldset><legend>文字の大きさ</legend>${['小', '中', '大'].map((l, i) => radio('cmp-fs', i, cfg.font === i, l)).join('')}</fieldset>`;
+    if (S.ot) return fs;
+    return presetHtml()
+      + (unit === 'text' ? `<fieldset><legend>訳文の並べ方</legend>${radio('cmp-tl', 'stack', tl === 'stack', '縦に重ねる')}${radio('cmp-tl', 'columns', tl === 'columns', '横に並べる', !colsOk)}
+        ${colsOk ? '' : '<p class="cmp-note cmp-tl-note">横に並べられるのは、ギリシャ語と内蔵の訳だけを選んでいるときです。</p>'}</fieldset>` : '')
+      + fs
+      + `<fieldset><legend>語義タブに出す語</legend>${radio('cmp-df', 'all', cfg.dictFilter === 'all', 'すべての語')}${radio('cmp-df', 'assigned', cfg.dictFilter === 'assigned', '語義のある語')}</fieldset>`;
+  }
+  function viewBtnHtml(unit, idx) {
+    if (isMobile() || idx !== 0) return '';
+    return `<button type="button" class="cmp-view-b" data-act="view" aria-haspopup="true" aria-expanded="false" aria-controls="cmp-view">表示</button><div class="cmp-settings cmp-view" id="cmp-view" role="group" aria-label="表示" hidden>${viewHtml(unit)}</div>`;
+  }
+  const viewOpen = () => { const p = $('#cmp-view'); return !!p && !p.hidden; };
+  function setViewOpen(open, focus) {
+    const p = $('#cmp-view');
+    if (!p || p.hidden === !open) return;
+    if (open) p.innerHTML = viewHtml(p.closest('.cmp-pane').dataset.unit);
+    p.hidden = !open;
+    const b = p.parentElement.querySelector('.cmp-view-b');
+    if (b) { b.setAttribute('aria-expanded', String(open)); if (focus) b.focus(); }
   }
   function refreshSettings() {
     const p = $('#cmp-view');
-    if (p) p.innerHTML = settingsHtml();
+    if (p) p.innerHTML = viewHtml(p.closest('.cmp-pane').dataset.unit);
     refreshTextMenus();
   }
 
@@ -1209,8 +1214,8 @@
     return `<span class="cmp-mat-n">${esc(matNowName(unit))}</span>${short}${ICO('down', 18)}`;
   }
   /* 材料のシートの中身（見出し＋選択肢）。PC は従来どおり比較のメニューだけ（textMenuHtml・otMenuHtml） */
-  /* 本文の文字サイズ（PC はメニューの「表示」）。#725：スマホは「…」のメニューの1行（#723 では材料のシートの末尾に置いていた。
-     材料のシートは「何を読む／比べるか」だけにする）。選んだ後の処理は PC と同じ（#cmp-bar の change の cmp-fs） */
+  /* 本文の文字サイズ（PC は本文の「表示」）。#725：スマホは「…」のメニューの1行（#723 では材料のシートの末尾に置いていた。
+     材料のシートは「何を読む／比べるか」だけにする）。選んだ後の処理は PC と同じ（viewChange の cmp-fs） */
   function fontChoicesHtml() {
     return `<div class="cmp-mi cmp-mfs" role="radiogroup" aria-labelledby="cmp-mfs-h">${ICO('textsize', 22)}<span class="cmp-mi-t"><b id="cmp-mfs-h">本文の文字の大きさ</b></span>`
       + `<span class="cmp-mfs-seg">${['小', '中', '大'].map((l, i) => `<label><input type="radio" name="cmp-fs" value="${i}"${cfg.font === i ? ' checked' : ''}><span>${l}</span></label>`).join('')}</span></div>`;
@@ -1285,8 +1290,8 @@
       : S.ot && unit === 'collected'
       ? `<span class="cmp-pane-t">記録</span>${mob ? '' : panelBtnHtml('close', '右の欄を閉じる', true)}`
       : S.ot
-      ? otLaneTabsHtml(unit)
-      : `${unitSel}${close}${addPaneHtml(idx)}`;
+      ? otLaneTabsHtml(unit) + viewBtnHtml(unit, idx) + addPaneHtml(idx)
+      : `${unitSel}${g.id === 'text' ? viewBtnHtml(unit, idx) : ''}${close}${addPaneHtml(idx)}`;
     /* #616：辞書の面は、語を開いているあいだ、スクロールしない帯を上に置く。#771：帯には「← 戻る」だけを出し、語の情報は下のカード1枚に任せる
        （スマホ幅の語の詳細は、見出しに本文への「← 戻る」があるので出さない） */
     const wsel = unit === 'dict' && !S.ot && !mob ? '<div class="cmp-wsel" hidden></div>' : '';
@@ -1304,10 +1309,11 @@
   /* #617：面の復活の恒常導線。本文だけの1面（インスペクタを閉じた後など）のとき、その面のヘッダー末尾に右の欄を開くアイコンを出す（#771）。
      押すと直前に閉じた配置（無ければ標準）へ戻る。PC のみ。2面そろっているときは出さない */
   function addPaneHtml(idx) {
-    if (isMobile() || S.ot || cfg.panes.length !== 1 || idx !== 0) return '';
+    if (isMobile() || idx !== 0 || (S.ot ? S.otColl : cfg.panes.length !== 1)) return '';   /* 旧約の右の欄は記録だけ（#720） */
     return panelBtnHtml('add-pane', '右の欄を開く', false);
   }
   function addPane() {
+    if (S.ot) { setOtColl(true); return; }
     if (cfg.panes.length !== 1) return;
     const lid = PRESETS.some((p) => p.id === S.lastMulti && p.id !== '1') ? S.lastMulti : '2h';
     setLayout(lid);
@@ -1434,8 +1440,6 @@
     /* 書名は箇所名（ピル）の1か所だけ。ページの見出しは章:節だけ（#647 M3 の決まり） */
     let seen = false;
     for (const el of items) { if (el.matches('.cmp-verse[data-v]')) { seen = true; continue; } (seen ? trail : lead).push(el); }
-    const entry = lead.filter((el) => el.matches('.cmp-mine-entry'));
-    const others = lead.filter((el) => !el.matches('.cmp-mine-entry'));
     verses.forEach((sec, i) => {
       sec.classList.add('cmp-page');
       const v = Number(sec.dataset.v);
@@ -1445,12 +1449,10 @@
       const vh = sec.querySelector(':scope > .cmp-vh');
       if (vh) h.prepend(vh);
       sec.prepend(h);
-      /* 取り込んだ訳の入力の入口は、どの頁からも押せるように各頁の見出しの下に置く */
-      for (const en of entry) h.after(i === 0 ? en : en.cloneNode(true));
-      if (i === 0 && others.length) {
+      if (i === 0 && lead.length) {
         const box = document.createElement('div');
         box.className = 'cmp-page-lead';
-        others.forEach((x) => box.appendChild(x));
+        lead.forEach((x) => box.appendChild(x));
         sec.insertBefore(box, h.nextSibling);
       }
     });
@@ -1568,7 +1570,7 @@
     if (!old) { renderBar(); renderLayout(); return; }
     const pane = buildPane(visibleUnits()[i], old.dataset.area, i, S.gen);
     old.replaceWith(pane);
-    syncCollChip();
+    syncCollCount();
   }
 
   /* ───────── 表示単位の描画 ───────── */
@@ -1657,8 +1659,8 @@
   /* #723：置き場所（slot:）を、この章の取り込んだ訳で埋める。持ち込んだ訳＝「自分の訳」の印の無い取り込んだ訳、自分の訳文＝印のある訳。
      材料に名前で選んである訳（mine:）は、その位置に出すので重ねない。埋めるものが無い置き場所は、置き場所のまま（空の列として見せる） */
   const SLOT_EMPTY = {
-    'slot:imp': '（持ち込んだ訳の置き場所です。「自分の訳文を取り込む」から取り込むと、ここに並びます）',
-    'slot:own': '（自分の訳文の置き場所です。「自分の訳文を取り込む」で書いた訳に「自分の訳」の印を付けると、ここに並びます）',
+    'slot:imp': '（持ち込んだ訳の置き場所です。「記録」の「自分の訳文を取り込む」から取り込むと、ここに並びます）',
+    'slot:own': '（自分の訳文の置き場所です。「記録」の「自分の訳文を取り込む」で書いた訳に「自分の訳」の印を付けると、ここに並びます）',
   };
   function expandSlots(list) {
     if (!list.some(isSlot)) return list;
@@ -1689,8 +1691,7 @@
     const ents = Object.fromEntries(mineLabs.map((l) => [l, mineEntry(ch, l)]));
     const multi = mats.length > 1;
     const tag = (t) => (multi ? `<span class="cmp-tr-tag" title="${esc(t)}">${esc(t)}</span>` : '');
-    /* 取り込んだ訳を材料に含むときだけ、入力のポップアップ（#708：貼る・貼り直す・比較セットはポップアップの中）を開くボタンを1つ置く */
-    const entry = mineLabs.length || mats.some(isSlot) ? '<div class="cmp-mine-entry">' + MINE_POP_BTN + '</div>' : '';
+    /* #771：取り込んだ訳を並べていても、本文の面には取り込みのボタンを置かない（入口は「記録」のタブの1つ） */
     body.classList.add('cmp-textlike');
     const columns = !isMobile() && cfg.textLayout === 'columns' && multi && columnsAllowed(mats);
     if (columns) {
@@ -1707,7 +1708,7 @@
       body.innerHTML = h + '</div>';
       return;
     }
-    let h = entry;
+    let h = '';
     for (const v of S.verses) {
       h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
       for (const k of mats) {
@@ -1764,8 +1765,7 @@
     } else if (isMineMat(k)) {
       const l = k.slice(5);
       const e = mineEntry(mineChapter(), l);
-      h = '<div class="cmp-mine-entry">' + MINE_POP_BTN + '</div>'
-        + '<p class="cmp-run cmp-run-tr cmp-mine-t">' + S.verses.map((v) => `<span class="cmp-run-v" data-v="${v}">${vh(v)}${mineCellHtml(e, v)}</span>`).join(' ') + '</p>';
+      h = '<p class="cmp-run cmp-run-tr cmp-mine-t">' + S.verses.map((v) => `<span class="cmp-run-v" data-v="${v}">${vh(v)}${mineCellHtml(e, v)}</span>`).join(' ') + '</p>';
     }
     if (gen !== S.gen) return;
     body.innerHTML = h;
@@ -3074,7 +3074,7 @@
     let b = MP.back && MP.back.isConnected && MP.back.offsetParent !== null ? MP.back : null;
     if (!b) {
       const pane = MP.backKey ? main.querySelector(`.cmp-pane[data-unit="${CSS.escape(MP.backKey)}"]`) : null;
-      b = (pane && pane.querySelector('[data-mine="pop"]')) || main.querySelector('[data-mine="pop"]');
+      b = (pane && pane.querySelector('[data-mine="pop"]')) || main.querySelector('[data-mine="pop"]') || main.querySelector('[data-coll="mine"]');
     }
     MP.back = null;
     if (b) b.focus({ preventScroll: true });
@@ -3957,16 +3957,8 @@
     }
     collRefresh();
   }
-  /* 箇所バーの「集めたもの（件数）」。押すと右の面の「集めたもの」タブを開く（#661：タブと同じ場所・同じ状態に着く） */
-  function collChipHtml() {
-    const n = collInRange().length;
-    const open = S.ot ? S.otColl : inspIdx() >= 0 && cfg.insp.tab === 'collected';   /* #647：右の面に出しているあいだは押下状態 */
-    return `<button type="button" class="cmp-btn cmp-coll-chip${n ? ' is-has' : ''}${open ? ' on' : ''}" data-act="collected" aria-pressed="${open}" title="この箇所の記録（語カード・メモ・自分の訳文）を右の面に出します">記録${n ? `<span class="cmp-coll-n" aria-label="${n}件">${n}</span>` : ''}</button>`;
-  }
-  function syncCollChip() {
-    const chip = $('#cmp-bar .cmp-coll-chip');
-    if (chip) chip.outerHTML = collChipHtml();
-    /* #661：右の面の「集めたもの」タブの件数もそろえる */
+  /* 右の欄の「記録」タブの件数（#771：ヘッダーのボタンは外し、記録の入口はこのタブだけ。スマホは下部ナビ） */
+  function syncCollCount() {
     const n = collInRange().length;
     main.querySelectorAll('.cmp-itab[data-itab="collected"] .cmp-itab-n').forEach((b) => { b.textContent = n ? String(n) : ''; b.setAttribute('aria-label', `${n}件`); b.hidden = !n; });
   }
@@ -3981,7 +3973,7 @@
   }
   /* 読み込み・追加・削除のあとで、バーの件数・カードのボタン・「集めたもの」の面を今の状態にそろえる */
   function collRefresh(msg) {
-    syncCollChip();
+    syncCollCount();
     LKUI.markRecords();   /* #739：調べた結果の行の「＋ 記録する」 */
     if (isMobile() && !gated && S.ref) renderMobileNav();   /* #646：下部ナビの「集めたもの」の件数 */
     main.querySelectorAll('.cmp-coll-add[data-vid]').forEach((b) => {
@@ -4996,6 +4988,7 @@
       if (pg) { e.preventDefault(); const b2 = $('.cmp-body.cmp-paged', pane); if (b2) pageStep(b2, pg.dataset.act === 'pg-next' ? 1 : -1); return; }
       const x = e.target.closest('[data-act="close"]');
       if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); return; }
+      if (e.target.closest('[data-act="view"]')) { e.preventDefault(); const to = !viewOpen(); closeTextMenus(); setViewOpen(to); return; }
       if (e.target.closest('[data-act="add-pane"]')) { e.preventDefault(); addPane(); return; }
       /* #682：語の役割で読む（独立レイヤー）への入口と戻り */
       if (e.target.closest('[data-act="role-open"]')) { e.preventDefault(); setRoleLayer(true); return; }
@@ -5018,6 +5011,7 @@
       if (mb) {
         const menu = mb.parentElement.querySelector('.cmp-tmenu');
         closeTextMenus(menu);
+        setViewOpen(false);
         menu.hidden = !menu.hidden;
         mb.setAttribute('aria-expanded', String(!menu.hidden));
         return;
@@ -5088,6 +5082,7 @@
   }, true);
 
   main.addEventListener('change', (e) => {
+    if (viewChange(e.target)) return;   /* #771：本文の「表示」 */
     if (e.target.matches('.cmp-coll-f, .cmp-coll-t')) { collRangeInput(e.target); return; }
     const pane = e.target.closest('.cmp-pane');
     if (!pane) return;
@@ -5173,8 +5168,6 @@
   /* 取り込んだ訳の管理を開く。#708：本文の面の中ではなく、入力のポップアップ（PC は中央、スマホは全画面シート）で開く。
      本文の面・箇所・選択・スクロール位置はそのまま。trigger＝閉じたときにフォーカスを戻す要素（メニューの中のボタンなら、そのメニューの開閉ボタン） */
   function openMineMgr(trigger) {
-    const hint = $('#cmp-hint');
-    if (hint && !hint.hidden && hint.dataset.kind === 'mine') { hint.hidden = true; try { localStorage.setItem(HINT_DONE_KEY, '1'); } catch (_) { /* 静寂 */ } }   /* 取り込みへの案内は役目を終える（#647：再表示しない） */
     let back = trigger || document.activeElement;
     const menu = back && back.closest && back.closest('.cmp-tmenu');
     if (menu) back = menu.parentElement.querySelector('.cmp-tmenu-b') || back;
@@ -5182,7 +5175,6 @@
     if (sp && !sp.hidden && back && sp.contains(back)) back = settingsBtn() || back;
     closeTextMenus();
     if (sp && !sp.hidden) { sp.hidden = true; const b = settingsBtn(); if (b) b.setAttribute('aria-expanded', 'false'); }
-    if (back && back.closest && back.closest('#cmp-hint')) back = null;   /* 案内は閉じたので、戻す先は「自分の訳文を取り込む」のボタン（minePopRestoreFocus） */
     openMinePop(back);
   }
   /* 面を閉じる（非表示）：残りの単位の順を保って、面の少ない配置へ */
@@ -5244,58 +5236,37 @@
   }
 
   /* ───────── 書き出す（#660）─────────
-     新しい書き出し方式は作らない。アカウント設定の「データの書き出し」（#592・#601。app/account/account-page.js）と同じ処理＝
-     Account.exportData() の結果を、AccountExport.toText／toDocx（読み返せる形）か JSON（全部の控え）にして保存させるだけ。
-     対象は箇所ではなく、アカウントに保存した持ち物の全部。それをパネルの見出しの下に書く。
-     開いたときに件数だけ数える（collected.listAll）。数えられないときも、書き出しの操作は止めない（押したときの失敗はその旨を出す）。
-     書き出せるもの（自分のメモ・自分の訳文）が無いときは、ボタンを押せなくして、何を集めると書き出せるかを出す。
-     アカウント設定側の「データの書き出し」はそのまま残す（ここからもリンクする） */
+     新しい書き出し方式は作らない。アカウント設定の「データの書き出し」（#601。app/account/account-page.js）のテキスト・Word と同じ処理。
+     #771：ここで書き出すのは読み返せる形（メモ・訳文・記録した箇所）だけ。入るものは項目と件数で見せ、入らないものの説明文は置かない。
+     「全部の控え」（JSON。語カード・ハイライトを含む機械用）はアカウント設定だけにあり、ここにはそこへの行を1つ置く。
+     開いたときに件数を数える（collected.listAll）。数えられないときも、書き出しの操作は止めない（押したときの失敗はその旨を出す） */
   const EXP = { state: 'idle', gen: 0, n: null, msg: '', busy: '' };   /* state：idle｜loading｜ready｜error */
   function exportCounts(rows) {
-    const n = { memo: 0, translation: 0, card: 0, link: 0, passage: 0 };
+    const n = { memo: 0, translation: 0, link: 0 };
     for (const r of rows || []) {
       if (r.kind === 'memo') n.memo++;
       else if (r.kind === 'translation') n.translation++;
-      else if (r.kind === 'word_card') n.card++;
       else if (CD.LINK_KINDS.includes(r.kind)) n.link++;   /* #685：記録した箇所（並行箇所・相互参照） */
-      else if (r.kind === 'passage') n.passage++;   /* #692：ハイライトから記録した節（語カードと同じく「全部の控え」にだけ入る） */
     }
     return n;
   }
   function exportHtml() {
     const n = EXP.n;
-    const notes = n ? n.memo + n.translation + n.link : 0;
-    let h = (isMobile() ? `<button type="button" class="cmp-ibtn cmp-exp-x" data-act="export-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button>` : '')   /* #723：スマホはシート */
-      + '<h2 class="cmp-exp-h" id="cmp-export-h">書き出す</h2>'
-      + '<p class="cmp-exp-lead">対象は、アカウントに保存した持ち物の全部です（この箇所だけではありません。すべての箇所の分をまとめます）。</p>';
+    const items = n ? [['自分のメモ', n.memo], ['自分の訳文', n.translation], ['記録した箇所', n.link]].filter((x) => x[1]) : [];
+    let h = `<button type="button" class="cmp-ibtn cmp-exp-x" data-act="export-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button>`
+      + '<h2 class="cmp-exp-h" id="cmp-export-h">書き出す</h2>';
     if (EXP.state === 'loading') h += '<p class="cmp-note" role="status">書き出せるものを数えています…</p>';
     else if (EXP.state === 'error') h += '<p class="cmp-note" role="status">件数を確かめられませんでした。書き出しはそのまま試せます。</p>';
-    else if (n) {
-      const parts = [`自分のメモ ${n.memo}件`];
-      if (n.translation) parts.push(`自分の訳文 ${n.translation}件`);
-      if (n.link) parts.push(`記録した箇所 ${n.link}件`);
-      parts.push(`語カード ${n.card}件`);
-      if (n.passage) parts.push(`記録した節 ${n.passage}件`);
-      h += `<p class="cmp-exp-n" role="status">いま入るもの：${parts.join('・')}</p>`;
-    }
-    const empty = EXP.state === 'ready' && n && !notes && !n.card && !n.passage;
-    if (empty) {
-      h += '<p class="cmp-exp-empty">まだ書き出せるものがありません。語を押して語義の「＋ 記録する」を押すか、「記録」の「加える」から自分のメモを書くと、ここから書き出せます。</p>';
-      h += '<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="coll">記録を開く</button></p>';
+    if (EXP.state === 'ready' && !items.length) {
+      h += '<p class="cmp-exp-empty">書き出せるメモ・訳文はまだありません。</p>'
+        + '<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="coll">記録を開く</button></p>';
     } else {
-      const noNotes = EXP.state === 'ready' && n && !notes;
-      const dis = (k) => (EXP.busy || (noNotes && k !== 'json') ? ' disabled' : '') + (EXP.busy === k ? ' aria-busy="true"' : '');
-      h += '<div class="cmp-exp-g">'
-        + `<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="txt"${dis('txt')}>テキストで書き出す</button><button type="button" class="cmp-btn" data-exp="docx"${dis('docx')}>Word で書き出す</button></p>`
-        + `<p class="cmp-note">${noNotes ? 'テキスト・Word に入るのは自分のメモと自分の訳文です。まだ無いので、いまは語カードを「全部の控え」で書き出せます。' : '自分のメモ・自分の訳文を、箇所ごとに並べます。聖書本文は含みません。'}</p>`
-        + (n && n.link ? '<p class="cmp-note">記録した箇所（相互参照・並行箇所）は、後ろの節にまとめます。並行箇所は別の節に分け、CC BY-SA 4.0 の注記を付けます。</p>' : '') + '</div>'
-        + '<div class="cmp-exp-g">'
-        + `<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="json"${dis('json')}>全部の控えを書き出す</button></p>`
-        + '<p class="cmp-note">語カード・ハイライト・見たもの・設定なども入った、機械用の控え（JSON）です。</p></div>';
+      if (items.length) h += `<p class="cmp-exp-lead" id="cmp-exp-l">すべての箇所の記録</p><ul class="cmp-exp-items" aria-labelledby="cmp-exp-l">${items.map((x) => `<li><span>${x[0]}</span><b>${x[1]}件</b></li>`).join('')}</ul>`;
+      const dis = (k) => (EXP.busy ? ' disabled' : '') + (EXP.busy === k ? ' aria-busy="true"' : '');
+      h += `<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="txt"${dis('txt')}>テキストで書き出す</button><button type="button" class="cmp-btn" data-exp="docx"${dis('docx')}>Word で書き出す</button></p>`;
     }
-    h += '<p class="cmp-note">「読む」の「自分の訳文」はこの端末だけに保存しているので、ここには入りません。</p>';
     if (EXP.msg) h += `<p class="cmp-exp-msg" role="alert">${esc(EXP.msg)}</p>`;
-    h += '<p class="cmp-exp-foot"><a class="cmp-exp-link" href="/account#acct-export-h">アカウント設定の「データの書き出し」</a>にも同じ書き出しがあります。</p>';
+    h += `<a class="cmp-exp-all" href="${esc(accountHref())}#acct-export-h"><span>全部の控え<small>語カード・ハイライトを含む</small></span><span class="cmp-exp-go">アカウント設定${ICO('next', 18)}</span></a>`;
     return h;
   }
   function renderExport() {
@@ -5349,10 +5320,9 @@
   async function runExportKind(kind) {
     const A1 = acct();
     const AE = window.AccountExport;
-    if (!A1 || (kind !== 'json' && !AE)) throw new Error('unavailable');
+    if (!A1 || !AE) throw new Error('unavailable');
     const data = await A1.exportData();
-    if (kind === 'json') exportDownload(`moreskosh-account-${exportStamp()}.json`, JSON.stringify(data, null, 2), 'application/json');
-    else if (kind === 'txt') exportDownload(`moreskosh-notes-${exportStamp()}.txt`, '﻿' + AE.toText(data), 'text/plain;charset=utf-8');
+    if (kind === 'txt') exportDownload(`moreskosh-notes-${exportStamp()}.txt`, '﻿' + AE.toText(data), 'text/plain;charset=utf-8');
     else if (kind === 'docx') exportDownload(`moreskosh-notes-${exportStamp()}.docx`, AE.toDocx(data), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   }
   $('#cmp-bar').addEventListener('click', async (e) => {
@@ -5380,7 +5350,6 @@
     else if (act === 'settings') { closeExport(); setSettingsOpen($('#cmp-settings').hidden); }
     else if (act === 'settings-close') { setSettingsOpen(false); const sb = settingsBtn(); if (sb) sb.focus({ preventScroll: true }); }   /* #723：「…」のメニューの×・背景 */
     else if (act === 'm-export') { setSettingsOpen(false); openExport(); }   /* #723：「…」のメニューの中身 */
-    else if (act === 'm-import') { setSettingsOpen(false); openMineMgr(settingsBtn()); }
     else if (act === 'm-acct' || act === 'm-about') toggleMenuSub(b);
     else if (act === 'm-keep') { setSettingsOpen(false); if (b.dataset.kept) chipRemove(placePathNow()); else chipKeep(); }   /* #727 */
     else if (act === 'chip-go') chipGo(b.dataset.path);
@@ -5394,7 +5363,6 @@
     }
     else if (act === 'm-logout') { const A1 = acct(); b.disabled = true; Promise.resolve(A1 && A1.signOut ? A1.signOut('local') : null).catch(() => {}).then(() => location.reload()); }
     else if (act === 'export-close') closeExport(true);
-    else if (act === 'collected') { setLook(false); openCollected(); }
     else if (act === 'look') setLook(b.dataset.look === 'lookup');
     else if (act === 'link-back') linkBackGo();
     else if (act === 'search') goSearch(b);
@@ -5408,15 +5376,21 @@
   if ($('#cmp-lookup')) $('#cmp-lookup').addEventListener('click', barAct);
   bar.addEventListener('change', (e) => {
     const t = e.target;
-    if (t.id === 'cmp-preset') { if (t.value) setLayout(t.value); return; }
+    if (viewChange(t)) return;
     if (t.id === 'cmp-book') navigate({ book: t.value, ch: 1, from: 1, to: Infinity });
     else if (t.id === 'cmp-ch') navigate({ book: S.ref.book, ch: Number(t.value), from: 1, to: Infinity });
     else if (t.id === 'cmp-vf') { const f = Number(t.value); navigate({ book: S.ref.book, ch: S.ref.ch, from: f, to: Math.max(f, S.ref.to) }); }
     else if (t.id === 'cmp-vt') { const to = Number(t.value); navigate({ book: S.ref.book, ch: S.ref.ch, from: Math.min(S.ref.from, to), to }); }
+  });
+  /* 見せ方の設定（PC は本文の「表示」、スマホの文字の大きさは「…」のメニュー） */
+  function viewChange(t) {
+    if (t.id === 'cmp-preset') { if (t.value) setLayout(t.value); }
     else if (t.name === 'cmp-tl') setConfig({ textLayout: t.value }, { rerender: 'text' });
     else if (t.name === 'cmp-fs') { setConfig({ font: Number(t.value) }); applyFont(); }
     else if (t.name === 'cmp-df') setConfig({ dictFilter: t.value }, { rerender: 'dict' });
-  });
+    else return false;
+    return true;
+  }
   function applyFont() {
     root.classList.toggle('cmp-fs-0', cfg.font === 0);
     root.classList.toggle('cmp-fs-2', cfg.font === 2);
@@ -5428,6 +5402,7 @@
   });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.cmp-tmenu, .cmp-tmenu-b')) closeTextMenus();
+    if (!e.target.closest('.cmp-view, .cmp-view-b')) setViewOpen(false);
     const p = $('#cmp-settings');
     if (p && !p.hidden && !e.target.closest('#cmp-settings, [data-act="settings"], [data-act="chip-acct"]')) {
       p.hidden = true;
@@ -5670,6 +5645,7 @@
         const sb = settingsBtn();
         if (sb) { sb.setAttribute('aria-expanded', 'false'); sb.focus(); }
       }
+      if (viewOpen()) setViewOpen(false, true);
       const open = e.target.closest && e.target.closest('.cmp-tmenu:not([hidden])');
       closeTextMenus();
       if (open) { const b = open.parentElement.querySelector('.cmp-tmenu-b'); if (b) b.focus(); }
@@ -5823,7 +5799,7 @@
     return `<select class="cmp-otread-sel" aria-label="読むもの（1つ選ぶ）">${S.heb ? `<optgroup label="原文">${opt('heb', 'ヘブライ語')}</optgroup>` : ''}`
       + (trs ? `<optgroup label="日本語訳">${trs}</optgroup>` : '')
       + `<optgroup label="ギリシャ語訳">${opt(LXX_KEY, LX.LABEL)}</optgroup>`
-      + `<optgroup label="自分の訳文・取り込んだ訳">${opt('mine', '自分の訳文（取り込み・管理）')}${mine}</optgroup></select>`;
+      + `<optgroup label="自分の訳文・取り込んだ訳">${opt('mine', '自分の訳文（すべて）')}${mine}</optgroup></select>`;
   }
   /* #719：スマホの「読む」のシート（ラジオ。otReadSelectHtml と同じ選択肢） */
   function otReadChoicesHtml() {
@@ -5833,7 +5809,7 @@
     return `<fieldset class="cmp-mats"><legend class="cmp-vh-only">読むもの（1つ選ぶ）</legend>${S.heb ? `<p class="cmp-mat-g">原文</p>${radio('heb', 'ヘブライ語')}` : ''}`
       + (trs ? `<p class="cmp-mat-g">日本語訳</p>${trs}` : '')
       + `<p class="cmp-mat-g">ギリシャ語訳</p>${radio(LXX_KEY, LX.LABEL)}`
-      + `<p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>${radio('mine', '自分の訳文（取り込み・管理）')}${otLanesNow().all.map((l) => radio('mine:' + l, l)).join('')}</fieldset>`;
+      + `<p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>${radio('mine', '自分の訳文（すべて）')}${otLanesNow().all.map((l) => radio('mine:' + l, l)).join('')}</fieldset>`;
   }
   function setOtRead(sel) {
     const v = sel.value;
@@ -6430,14 +6406,7 @@
     }, () => showLoginGate({ err: true, text: 'ログインの状態を確かめられませんでした。時間をおいて開き直してください。' }));
   }
 
-  /* 受け取りの案内：箇所を開いた時、「自分の訳文」がまだ見えていない時だけ、貼り付け先への導線を静かに示す。
-     ref の意味（箇所）は変えない。訳文の取得はしない（貼るのは利用者自身）。
-     #647：箇所名は画面の題（箇所指定）にあるので、案内では繰り返さない。閉じるか「取り込みの画面を開く」を押したら、この端末では再表示しない。
-     閉じる操作は面の「×」と同じ形にそろえる */
-  const HINT_DONE_KEY = 'prep_hint_mine_done_v1';
-  function hintDone() { try { return localStorage.getItem(HINT_DONE_KEY) === '1'; } catch (_) { return false; } }
-  /* #660：初回だけの順路の案内（1行）。閉じたらこの端末では再表示しない。出している間は、上の「自分の訳文」の案内を出さない
-     （案内は一度に1行だけ。本文を押し下げ続けない）。旧約の箇所（語を押せない）では出さない */
+  /* #660：初回だけの順路の案内（1行）。閉じたらこの端末では再表示しない。旧約の箇所（語を押せない）では出さない */
   const FLOW_HINT_KEY = 'prep_hint_flow_done_v1';
   const FLOW_HINT_TEXT = '語を押すと、意味と次の操作が出ます。気になるものは記録して、最後に書き出せます。';   /* #713：スマホは語のカード、PC は右の面の語義（どちらも「＋ 記録する」がある）。実挙動に合わせた */
   function flowHintDone() { try { return localStorage.getItem(FLOW_HINT_KEY) === '1'; } catch (_) { return false; } }
@@ -6456,30 +6425,11 @@
       try { localStorage.setItem(FLOW_HINT_KEY, '1'); } catch (_) { /* 保存できない環境では次回も出る（静寂） */ }
     };
   }
-  /* #668：/prep/start で「いつも使う訳を取り込む」を選んだ人に、ワークスペースを初めて開いたとき1回だけ、取り込みへの案内を出す。
-     印（prep_start_import_hint_v1）は /prep/start が置き、出した時点で消す。見た目と閉じ方は下の「自分の訳文」の案内と同じ（kind＝mine） */
-  const IMPORT_HINT_KEY = 'prep_start_import_hint_v1';
-  function importHintPending() { try { return localStorage.getItem(IMPORT_HINT_KEY) === '1'; } catch (_) { return false; } }
+  /* #771：取り込みへの案内の帯は撤去した（自分の訳文の取り込みの入口は、記録のタブの1つだけ） */
   function showArrivalHint(hasRef) {
     const el = $('#cmp-hint');
-    if (!el || !hasRef || !S.ref || S.ot) return;
-    const fromStart = importHintPending();
-    if (fromStart) { try { localStorage.removeItem(IMPORT_HINT_KEY); } catch (_) { /* 静寂 */ } }
-    if (!fromStart && !flowHintDone()) { showFlowHint(el); return; }
-    if (!fromStart && (cfg.mats.some(isMineMat) || hintDone())) return;
-    el.dataset.kind = 'mine';
-    markShownOnMobile(HINT_DONE_KEY);
-    el.innerHTML = `<span>${fromStart ? 'いつも使う訳を取り込んで、原語と見比べられます。' : '自分の訳文を並べて見比べるには、'}</span>`
-      + '<button type="button" class="cmp-btn" data-hint="mine">取り込みの画面を開く</button>'
-      + '<button type="button" class="cmp-x cmp-hint-x" data-hint="close" aria-label="案内を閉じる（次からは出しません）" title="閉じる（次からは出しません）">×</button>';
-    el.hidden = false;
-    el.onclick = (e) => {
-      const b = e.target.closest('[data-hint]');
-      if (!b) return;
-      el.hidden = true;
-      try { localStorage.setItem(HINT_DONE_KEY, '1'); } catch (_) { /* 保存できない環境では次回も出る（静寂） */ }
-      if (b.dataset.hint === 'mine') openMineMgr();
-    };
+    if (!el || !hasRef || !S.ref || S.ot || flowHintDone()) return;
+    showFlowHint(el);
   }
 
   /* 検証用の窓口（画面からは使わない） */

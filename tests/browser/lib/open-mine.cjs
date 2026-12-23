@@ -10,7 +10,7 @@ async function openRecord(page) {
   if (await vis('[data-pnav="collected"]')) await page.click('[data-pnav="collected"]');
   else {
     if (!(await vis('[data-itab="collected"]'))) await page.click('[data-act="add-pane"]');
-    await page.click('[data-itab="collected"]');
+    if (await vis('[data-itab="collected"]')) await page.click('[data-itab="collected"]');   /* 旧約の右の欄は記録だけで、タブが無い */
   }
   await page.waitForSelector('.cmp-coll-form', { timeout: 10000 });
 }

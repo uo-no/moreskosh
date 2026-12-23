@@ -137,7 +137,7 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     check('K2 記録の行（kind＝parallel・citation＝MRK 15:47・起点は範囲の節・本文なし）', db.rows.length === before + 1 && pr.kind === 'parallel' && pr.citation === 'MRK 15:47' && pr.book === 'MAT' && pr.chapter === 27 && pr.verse === 61 && !('body' in pr), JSON.stringify(pr));
     const after = await plTexts(page);
     check('K2 押した後は「記録しました」', (after.find((x) => /^マルコ\S* 15:47$/.test(x.ref)) || {}).rec === '記録しました');
-    const chip = await page.$eval('#cmp-bar .cmp-coll-chip', (b) => b.textContent).catch(() => '');
+    const chip = await page.$eval('.cmp-itab[data-itab="collected"]', (b) => b.textContent).catch(() => '');
     check('K2 記録の件数が増える', /1/.test(chip), chip);
     await page.click(`${INSP} .cmp-itab[data-itab="collected"]`);
     await page.waitForTimeout(500);

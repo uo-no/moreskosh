@@ -20,7 +20,6 @@
   const CD = window.CompareData;
   const ANS_KEY = 'prep_start_answers_v1';
   const CFG_KEY = 'compare_config_v1';
-  const IMPORT_HINT_KEY = 'prep_start_import_hint_v1';   /* Q2「取り込む」の人に、ワークスペースを初めて開いたとき1回だけ案内を出す印（compare-page.js が読む） */
     const $ = (id) => document.getElementById(id);
   const LANGS = ['ja', 'en', 'grc'];
   const OLD_LANGS = ['other'];   /* 旧 Q1「その他」（#703 で外した）。端末に残る旧回答の読み取りだけに使う */
@@ -347,8 +346,6 @@
     $('st-ways').hidden = !ways.length;
     $('st-ways-l').innerHTML = ways.map((t) => `<li class="st-chip is-way">${_escH(t)}</li>`).join('');
     $('st-import-note').hidden = ans.imp !== 'yes';
-    /* 取り込みへの案内を、ワークスペースを初めて開くときに1回だけ出す（compare-page.js が読む） */
-    try { if (ans.imp === 'yes') localStorage.setItem(IMPORT_HINT_KEY, '1'); else localStorage.removeItem(IMPORT_HINT_KEY); } catch (_) { /* 静寂 */ }
     renderSample(v);
     renderAccount();
   }
