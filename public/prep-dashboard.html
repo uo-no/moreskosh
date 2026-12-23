@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- FishGate のホーム（/prep/dashboard、#643。#738 で「続きから」を主役に組み替えた）。ワークスペースの外にあり、どの箇所を開くかを選ぶ入口だけを置く。
-     上から 続きから → 別の箇所を開く → 最近の備え → 過去の記録を探す → ご利用の状態（1行）。初めての面だけ、箇所の入力の下に「テーマから開く」。
+     上から 続きから → 別の箇所を開く → 最近の備え（備えの棚）→ 状態の1行＋過去の記録を探す → ご利用の状態（1行）。初めての面だけ、箇所の入力の下に「テーマから開く」。
      ログイン必須。sitemap に載せない。検索エンジンにも索引させない。統計や飾りは足さない。 -->
 <meta name="robots" content="noindex, nofollow">
 <title>FishGate</title>
@@ -50,6 +50,9 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-find .dsh-btn { min-height: 44px; }
 .dsh-find-ico { position: absolute; left: var(--space-md); top: 50%; transform: translateY(-50%); width: 16px; height: 16px; fill: none; stroke: var(--text-sub); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
 .dsh-find-ico.fg-ico { width: 20px; height: 20px; stroke: var(--text-sub); }   /* #719：共通のアイコン（線幅は css/prep-nav.css の svg.fg-ico にそろう） */
+/* #768：箇所の入力は常に書・章からも選べる */
+.dsh-pick-open { display: flex; justify-content: flex-end; margin-top: var(--space-xs); }
+.dsh-pick-open .dsh-link { min-height: 32px; }
 .dsh-pick { margin-top: var(--space-sm); }
 .dsh-pick p { margin: 0 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
 .dsh-open { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
@@ -89,7 +92,12 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-hero h2 { margin: 0 0 var(--space-xs); font-size: var(--text-headline); font-weight: var(--weight-semibold); letter-spacing: -0.01em; color: var(--text-main); }
 .dsh-hero p { margin: 0; font-size: var(--text-body); color: var(--text-sub); }
 /* 過去の記録を探す */
-.dsh-q { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 var(--space-md); font: inherit; font-size: var(--text-body-lg); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-pill); }
+.dsh-qbox { position: relative; }
+.dsh-q { box-sizing: border-box; width: 100%; min-height: 40px; padding: 0 var(--space-md) 0 calc(var(--space-md) + 20px); font: inherit; font-size: var(--text-body); color: var(--text-main); background: var(--bg); border: 0; border-bottom: 1px solid var(--border-strong); border-radius: 0; }
+.dsh-qbox svg { position: absolute; left: var(--space-xs); top: 50%; transform: translateY(-50%); width: 16px; height: 16px; fill: none; stroke: var(--text-sub); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
+.dsh-scope { margin: 0 0 var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
+.dsh-state { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-md); margin: 0 0 var(--space-md); font-size: var(--text-caption); color: var(--text-main); }
+.dsh-state a { color: var(--text-sub); display: inline-flex; align-items: center; min-height: 32px; }
 .dsh-q::placeholder { color: var(--text-hint); }
 .dsh-q:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
@@ -105,6 +113,18 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-item-m { font-size: var(--text-caption); color: var(--text-sub); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dsh-boot { padding-top: var(--space-lg); }
 .dsh-empty, .dsh-loading { font-size: var(--text-caption); color: var(--text-sub); margin: 0; line-height: 1.7; }
+/* #768：備えの棚。押せることが分かるように、枠と右の矢印を付ける */
+.dsh-shelf { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.dsh-item.dsh-book-card { position: relative; margin: 0; padding: var(--space-sm) calc(var(--space-md) + 18px) var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--bg); }
+.dsh-item.dsh-book-card:hover { background: var(--bg); border-color: var(--text-hint); box-shadow: var(--shadow-card); }
+.dsh-book-card::after { content: '›'; position: absolute; right: var(--space-md); top: 50%; transform: translateY(-50%); font-size: var(--text-headline); color: var(--text-sub); }
+.dsh-book-card .dsh-item-m { white-space: normal; }
+.dsh-note { margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
+.dsh-sec > .dsh-note.top { margin: 0 0 var(--space-sm); }
+/* #768：読み込み中。すぐ終わるときは文字を出さず（ちらつきを防ぐ）、長引いたときだけ出す。高さは先に取っておく */
+.dsh-wait { animation: dsh-wait-in 0.2s linear 0.5s both; }
+.dsh-hold { visibility: hidden; }
+@keyframes dsh-wait-in { from { opacity: 0; } to { opacity: 1; } }
 /* #740：続きからと最近の備えを消す */
 .dsh-clear { margin-top: var(--space-sm); display: flex; flex-direction: column; gap: var(--space-xs); align-items: flex-end; }
 .dsh-clear[hidden] { display: none; }
@@ -115,6 +135,8 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-plan a { color: var(--text-sub); margin-left: var(--space-sm); }
 .dsh-menu-links { margin: var(--space-sm) 0 0; padding-top: var(--space-sm); border-top: 1px solid var(--border); font-size: var(--text-caption); color: var(--text-sub); }
 .dsh-menu-links a { color: var(--text-sub); }
+.dsh-menu-data { margin: var(--space-sm) 0 0; }
+.dsh-menu-data a { color: var(--text-sub); }
 .dsh-foot { font-size: var(--text-caption); color: var(--text-sub); margin: var(--space-md) 0 0; }
 .dsh-foot a { color: var(--text-sub); }
 .dsh-gate { text-align: center; padding: var(--space-xl) 0; }
@@ -136,7 +158,8 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
     <div class="dsh-acct" id="dsh-acct" hidden>
         <button type="button" class="dsh-menu-b" id="dsh-menu-b" aria-haspopup="true" aria-expanded="false" aria-controls="dsh-menu" aria-label="メニュー（アカウント）" title="アカウント"><svg viewBox="0 0 14 14" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.6"/><path d="M1.8 13c0-3 2.3-4.8 5.2-4.8s5.2 1.8 5.2 4.8z"/></svg></button>
         <div class="dsh-menu" id="dsh-menu" role="group" aria-label="アカウント" hidden><div data-account-badge></div>
-            <p class="dsh-menu-links"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a></p></div>
+            <p class="dsh-menu-data"><a href="/account?return=%2Fprep%2Fdashboard#records">記録の書き出し・削除</a></p>
+            <p class="dsh-menu-links dsh-menu-legal"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a></p></div>
     </div>
 </div></header>
 
@@ -162,10 +185,11 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
                 <p>説教の箇所を入れると、ワークスペースが開きます。</p>
             </div>
             <form class="dsh-find" id="dsh-find" role="search" aria-label="箇所を開く">
-                <svg class="dsh-find-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="6.8" cy="6.8" r="4.6"/><path d="m10.3 10.3 3.6 3.6"/></svg>
+                <svg class="dsh-find-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 4.2C6.8 3.3 5.1 3 2.5 3v9.2c2.6 0 4.3.3 5.5 1.2 1.2-.9 2.9-1.2 5.5-1.2V3c-2.6 0-4.3.3-5.5 1.2zM8 4.2v9.2" stroke-linejoin="round"/></svg>
                 <input id="dsh-q" type="text" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder="例：ルカ 1:1–2、ルカ1章" aria-label="箇所（例：ルカ 1:1–2、ルカ1章）" aria-describedby="dsh-pick-msg">
                 <button class="dsh-btn sub" id="dsh-find-go" type="submit">開く</button>
             </form>
+            <div class="dsh-pick-open"><button type="button" class="dsh-link" id="dsh-pick-open" aria-controls="dsh-pick" aria-expanded="false">書・章から選ぶ</button></div>
             <div class="dsh-pick" id="dsh-pick" hidden>
                 <p id="dsh-pick-msg" role="status" aria-live="polite"></p>
                 <form class="dsh-open" id="dsh-open">
@@ -185,13 +209,21 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 
         <section class="dsh-sec" id="dsh-recent-sec" aria-labelledby="dsh-recent-h" hidden>
             <h2 id="dsh-recent-h">最近の備え</h2>
+            <p class="dsh-note top">記録や自分の訳文のある箇所が残ります。</p>
             <div id="dsh-recent"></div>
+            <div id="dsh-shelf-notes"></div>
         </section>
 
         <section class="dsh-sec" id="dsh-past-sec" aria-labelledby="dsh-past-h" hidden>
             <h2 id="dsh-past-h">過去の記録を探す</h2>
-            <input class="dsh-q" id="dsh-past-q" type="search" autocomplete="off" spellcheck="false" placeholder="箇所・語・メモの言葉" aria-label="過去の記録を箇所と中身で探す">
-            <div id="dsh-past" aria-live="polite"></div>
+            <p class="dsh-state" id="dsh-state"></p>
+            <div id="dsh-past-form">
+                <p class="dsh-scope">記録（語カード・メモ・記録した箇所や節）を、箇所・語・メモの言葉・記録した参照先で探します。自分の訳文の本文は対象外です。</p>
+                <div class="dsh-qbox"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="6.8" cy="6.8" r="4.6"/><path d="m10.3 10.3 3.6 3.6"/></svg>
+                <input class="dsh-q" id="dsh-past-q" type="search" autocomplete="off" spellcheck="false" placeholder="記録の中の言葉（例：種まき）" aria-label="過去の記録を箇所と中身で探す"></div>
+                <div id="dsh-past" aria-live="polite"></div>
+            </div>
+            <p class="dsh-empty" id="dsh-past-none" hidden>記録はまだありません。ワークスペースで語を「記録する」か、メモを加えると、ここから探せます。</p>
         </section>
 
         <p class="dsh-plan"><span id="dsh-plan">確かめています…</span><a id="dsh-plan-go" href="/account" hidden>アカウント設定を開く</a></p>

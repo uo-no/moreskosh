@@ -267,6 +267,14 @@
       const { error } = await getClient().from('collected_items').delete().eq('id', id);
       if (error) throw error;
     },
+    /* #768：「記録を全部消す」。自分の訳文（kind = translation）は残す。本人の行だけになるのは RLS（collected_own）が守る。
+       ハイライト・保存した探し方は別の表なので触れない。戻り値＝消した件数。利用資格が無いと RLS で1件も見えず 0 になる */
+    async removeAllRecords() {
+      const u = requireUser();
+      const { error, count } = await getClient().from('collected_items').delete({ count: 'exact' }).eq('user_id', u.id).neq('kind', 'translation');
+      if (error) throw error;
+      return Number(count) || 0;
+    },
   };
 
   /* ───────── ハイライト（#692。記録とは別の表 highlights。1つの対象（書・章・節・トークン位置）に1行） ─────────

@@ -63,6 +63,11 @@ function mockSupabase(ctx, state) {
     }
     if (p === '/rest/v1/rpc/delete_my_account') return json(200, null);
     if (p === '/rest/v1/collected_items') {
+      if (req.method() === 'DELETE') {   /* #768：記録を全部消す（user_id＝本人、kind<>translation）。件数は Content-Range で返す */
+        const before = state.collected || [];
+        state.collected = before.filter((r) => r.kind === 'translation');
+        return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range', 'content-range': `*/${before.length - state.collected.length}` } });
+      }
       if (req.method() === 'POST') return json(201, Object.assign({ id: 'c1', created_at: '2026-12-08T00:00:00Z', updated_at: '2026-12-08T00:00:00Z' }, body));
       return json(200, state.collected || []);
     }
@@ -310,6 +315,33 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     const del = state.log[iDel];
     check('G Storage の自分のファイル（旧 PDF・保存した冊子の HTML）を消してから RPC delete_my_account', iList >= 0 && iDel > iList && iRpc > iDel && JSON.stringify(del.body.prefixes) === JSON.stringify([`${USER.id}/1-a.pdf`, `${USER.id}/2-b.html`]), `${iList} ${iDel} ${iRpc}`);
     check('G 退会後はログアウト状態・端末の付帯情報も消える', (await visible(page, '#acct-signin')) && /退会しました/.test(await page.textContent('#acct-msg')) && !(await page.evaluate(() => localStorage.getItem('acct_last_used_v1'))));
+    await ctx.close();
+  }
+
+  /* ───── G2：FishGate の記録を全部消す（#768） ───── */
+  for (const [name, sub] of [['利用中', undefined], ['利用が終わった後', null]]) {
+    const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now() });
+    const row = (id, kind) => ({ id, kind, book: 'ROM', chapter: 8, verse: 28, body: 'x', created_at: '2026-12-08T00:00:00Z', updated_at: '2026-12-08T00:00:00Z' });
+    state.collected = [row('1', 'memo'), row('2', 'word_card'), row('3', 'translation'), row('4', 'passage')];
+    state.sub = sub;
+    await page.goto(base + '/account?return=%2Fprep%2Fdashboard#records'); await settle(page, 800);
+    if (name === '利用中') check('G2 /account#records で記録の欄まで送る', await page.evaluate(() => { const r = document.getElementById('records').getBoundingClientRect(); return r.top >= -2 && r.top < innerHeight; }));
+    const deletes = () => state.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'DELETE');
+    await page.click('#acct-rec-delete'); await settle(page, 600);
+    const t = await page.textContent('#acct-rec-confirm');
+    check(`G2 ${name}：確認に消える範囲・残るもの・書き出しの促し（押しただけでは消さない）`, /消えるもの/.test(t) && /消えないもの：自分の訳文/.test(t) && /書き出す/.test(t) && !deletes().length, t.replace(/\s+/g, ' '));
+    if (name === '利用中') {
+      check('G2 件数は自分の訳文を数えない', /記録を3件、すべて消します/.test(t), t.replace(/\s+/g, ' '));
+      await page.click('#acct-rec-cancel');
+      check('G2 「やめる」では消さない', !(await visible(page, '#acct-rec-confirm')) && !deletes().length);
+      await page.click('#acct-rec-delete'); await settle(page, 400);
+      await page.click('#acct-rec-go'); await settle(page, 600);
+      const d = deletes();
+      check('G2 本人の行・自分の訳文以外だけを消し、件数を知らせる。退会はしない', d.length === 1 && JSON.stringify(state.collected.map((r) => r.id)) === '["3"]' && /記録を3件消しました/.test(await page.textContent('#acct-rec-msg'))
+        && !state.log.some((r) => r.path === '/rest/v1/rpc/delete_my_account') && !state.log.some((r) => r.method === 'DELETE' && r.path !== '/rest/v1/collected_items') && (await visible(page, '#acct-in')), JSON.stringify({ d: d.length, left: state.collected }));
+    } else {
+      check('G2 利用が終わった後は「0件」と言わず、消せないことを伝えてボタンを押せなくする', /ご利用中でないため/.test(t) && await page.isDisabled('#acct-rec-go') && !deletes().length, t.replace(/\s+/g, ' '));
+    }
     await ctx.close();
   }
 
