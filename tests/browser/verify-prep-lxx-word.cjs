@@ -61,16 +61,16 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
     const { ctx, page } = await open('/prep/gen/1');
     check('B 開いただけでは語義の索引も見出しも取得しない。詳細も出ない', !page.got.length && !(await see(page)));
     await tap(page, '1:1/4'); let s = await see(page);
-    check('A θεὸς：語形・見出し語・形態と「新約での語義」。割り当てでない旨と語ページへのリンク', s.w === 'θεὸς' && s.at === '七十人訳 1:1' && s.dt === '見出し語,形態' && s.dd.join() === 'θεός,名詞・主格・男性・単数' && s.h === '新約での語義' && s.t.includes(NOTE) && s.sense.join() === labels('G2316') && s.link === '/ja/word/G2316/' && s.on === '1:1/4', JSON.stringify(s).slice(0, 200));
+    check('A θεὸς：語形・見出し語・形態と「新約での語義」。割り当てでない旨と語ページへのリンク', s.w === 'θεὸς' && s.at === '七十人訳 1:1' && s.dt === '見出し語,形態' && s.dd.join() === 'θεός,名詞／主格／男性／単数' && s.h === '新約での語義' && s.t.includes(NOTE) && s.sense.join() === labels('G2316') && s.link === '/ja/word/G2316/' && s.on === '1:1/4', JSON.stringify(s).slice(0, 200));
     check('B 押した語の分だけ取得する', page.got.sort().join() === 'igsd/lemmas/G2316,lxx-swete/sense-index', page.got.join());
     await shot(page, 'pc-gen-1-theos');
     await tap(page, '1:1/3'); s = await see(page);
-    check('A 冠詞：品詞と形態だけ。語義の欄は出ない。別の語を押すと入れ替わる', s.w === 'ὁ' && s.dd[1] === '冠詞・主格・男性・単数' && !s.s && !s.h && s.on === '1:1/3' && (await page.$$('.cmp-lxx-d')).length === 1);
+    check('A 冠詞：品詞と形態だけ。語義の欄は出ない。別の語を押すと入れ替わる', s.w === 'ὁ' && s.dd[1] === '冠詞／主格／男性／単数' && !s.s && !s.h && s.on === '1:1/3' && (await page.$$('.cmp-lxx-d')).length === 1);
     await shot(page, 'pc-gen-1-article');
     await tap(page, find('GEN', '1', (w) => w[2] === 'A' && w[3] === 'γίγνομαι')); s = await see(page);
     check('A γίγνομαι：表記の違う見出し（γίνομαι）の語義が引ける。見出し語は出典のまま', s.dd[0] === 'γίγνομαι' && s.link === '/ja/word/G1096/' && /γίνομαι/.test(s.t));
-    await tap(page, find('GEN', '1', (w) => w[2] === 'A' && w[4][0] === 'p')); s = await see(page);
-    check('A 代名詞：語義の欄は出ない', /^代名詞/.test(s.dd[1]) && !s.s);
+    await tap(page, find('GEN', '1', (w) => w[2] === 'A' && w[4][0] === 'p' && !/^(πᾶς|ἄλλος|ἕτερος|ἕκαστος|ἅπας)$/.test(w[3]))); s = await see(page);
+    check('A 真の代名詞：語義の欄は出ない', /^代名詞/.test(s.dd[1]) && !s.s);
     /* 閉じる */
     await page.click('.cmp-lxx-d [data-lxx-d="close"]');
     check('B 閉じると詳細も語の印も消え、元の語へ戻る', !(await see(page)) && !(await page.$('[data-lxx-w].on')) && await page.evaluate(() => !!document.activeElement.dataset.lxxW));
@@ -96,10 +96,22 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
       pick('GEN', '4', (w) => w[2] === 'P', 'A 未付与（大文字）：固有名詞とみられる旨を出す', (s) => s.src === 'name' && /固有名詞とみられる語です/.test(s.t) && !s.dt),
     ]);
     await Promise.all([
-      pick('DEU', '28', (w) => w[0].startsWith('γεγραμμέν'), 'A 完了の中動・受動：どちらかに決めない', (s) => /完了・中動・受動同形/.test(s.dd[1]), 'pc-deu-28-voice'),
+      pick('DEU', '28', (w) => w[0].startsWith('γεγραμμέν'), 'A 完了の中動・受動：どちらかに決めない', (s) => /完了／.*中動・受動同形／/.test(s.dd[1]), 'pc-deu-28-voice'),
       pick('GEN', '1', (w) => w[3] === 'εἷς', 'A εἷς は「一」の見出しに当たり、εἰς に当たらない', (s) => s.link === '/ja/word/G1520/'),
       pick('ECC', '1', (w) => w[3] === 'ματαιότης', 'A 伝道者の書（GLAUx の本文）も同じに出る', (s) => s.src === 'tag' && s.h === '新約での語義'),
     ]);
+    /* #760：追加分は1画面ずつ開く（並べて開くと C の読み込みの検査が時間切れになる） */
+    for (const [b, c, l, st, sh] of [['GEN', '1', 'πᾶς', 'G3956', 'pc-gen-1-pas'], ['GEN', '2', 'ἕτερος', 'G2087'], ['GEN', '4', 'ἕκαστος', 'G1538'], ['GEN', '8', 'ἄλλος', 'G243'], ['DEU', '22', 'ἅπας', 'G537']]) {
+      const f = (w) => w[2] === 'A' && w[3] === l && w[4][0] === 'p';
+      const hit = [c, ...Array.from({ length: 50 }, (_, i) => String(i + 1))].find((n) => find(b, n, f));
+      await pick(b, hit, f, `A ${l}（GLAUx では代名詞）：「新約での語義」と割り当てでない旨が出る`, (s) => /^代名詞／/.test(s.dd[1]) && s.h === '新約での語義' && s.t.includes(NOTE) && s.sense.join() === labels(st), sh);
+    }
+    await pick('GEN', '4', (w) => w[3] === 'οὗτος', 'A οὗτος：語義の欄は出ない', (s) => !s.s && !s.h);
+    {
+      let at = null; const f = (w) => !!w[4] && w[4].startsWith('v') && w[4][3] === 't' && w[4][5] === 'm';
+      for (const { code } of J('assets/data/lxx-swete/meta.json').books) { for (const n of fs.readdirSync(path.join(PUB, 'assets/data/lxx-swete', code))) { const c = n.replace('.json', ''); if (/^\d+$/.test(c) && find(code, c, f)) { at = [code, c]; break; } } if (at) break; }
+      await pick(at[0], at[1], f, 'A 未来完了の中動：「中動・受動同形」', (s) => /未来完了／中動・受動同形／/.test(s.dd[1]), 'pc-future-perfect');
+    }
     const { ctx, page } = await open('/prep/psa/23'); await tap(page, find('PSA', '22', (w) => w[3] === 'κύριος')); const s = await see(page);
     check('A 詩篇23篇：詳細の番号は七十人訳のもの（22篇）', /^七十人訳 22/.test(s.at), s.at);
     await page.click('.cmp-vh[data-v="3"]'); check('A 節を選んでも詳細は開いたまま', !!(await see(page)));

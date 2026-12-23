@@ -19,7 +19,7 @@
  * 語の詳細の決めごと（#758）
  *   - 出所を分ける：A・G＝見出し語と形態を出す／B＝見出し語の候補だけ（「語形からの推定」。形態は出さない）／P・N＝付いていない旨を出す。
  *   - 語義は NTSDB の一覧を「新約での語義」として出すだけで、この箇所へは割り当てない。引き先は sense-index.json に決めてあるものだけ（画面で似た語を探さない）。
- *   - 冠詞・代名詞は語義の欄を出さない。固有名詞はその旨だけ。
+ *   - 冠詞・代名詞は語義の欄を出さない。ただし GLAUx が代名詞に入れる πᾶς・ἄλλος・ἕτερος・ἕκαστος・ἅπας は出す（#760）。固有名詞はその旨だけ。
  */
 (function (root) {
   'use strict';
@@ -197,6 +197,8 @@
     class: { article: '冠詞' }, number: { dual: '双数' }, gender: { common: '通性' }, tense: { 'future perfect': '未来完了' },
     voice: { 'middle or passive': '中動・受動同形' }, degree: { comparative: '比較級', superlative: '最上級' },
   };
+  /* GLAUx は代名詞に入れるが、語義の欄を出す語（#760、2026-12-23 本人決定）。οὗτος・ὅδε などは含めない */
+  const OPEN_PRON = new Set(['πᾶς', 'ἄλλος', 'ἕτερος', 'ἕκαστος', 'ἅπας']);
   function morphText(tag) {
     const d = root.decodeGlauxTag(tag);
     return d ? root.CompareData.morphLabelJa(d, d, MORPH_EXT) : '';
@@ -216,7 +218,7 @@
     if (st === 'N' || st === 'P') return { src: st === 'P' ? 'name' : 'none', morph: '', groups: [] };
     const tag = st === 'B' ? '' : w[4];
     const groups = (st === 'B' ? w[3] : [w[3]]).map((lemma) => {
-      if (tag ? 'lp'.includes(tag[0]) : sx && sx.closed.includes(lemma)) return { lemma, kind: 'closed' };
+      if (!OPEN_PRON.has(lemma) && (tag ? 'lp'.includes(tag[0]) : sx && sx.closed.includes(lemma))) return { lemma, kind: 'closed' };
       if (!sx) return { lemma, kind: null };
       const strongs = sx.senses[lemma];
       if (strongs) return { lemma, kind: 'senses', strongs };
@@ -255,5 +257,5 @@
     return h + '</section>';
   }
 
-  root.CompareLxx = { LABEL, TEXT, expand, indexBook, filesFor, place, load, rowsFor, mainHtml, extraHtml, headHtml, creditHtml, tagName, verseText, MORPH_EXT, morphText, findWord, describe, loadSenseIndex, detailHtml };
+  root.CompareLxx = { LABEL, TEXT, expand, indexBook, filesFor, place, load, rowsFor, mainHtml, extraHtml, headHtml, creditHtml, tagName, verseText, MORPH_EXT, OPEN_PRON, morphText, findWord, describe, loadSenseIndex, detailHtml };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -222,8 +222,8 @@ function decodeGlauxTag(tag) {
     if (typeof tag !== 'string' || tag.length !== 9) return null;
     const m = {};
     _GLAUX.forEach(([k, t], i) => { m[k] = t[tag[i + 1]] || ''; });
-    // GLAUx は、中動と受動が同じ形になる時制（現在・未完了過去・完了・過去完了）で両者を区別せず m と付ける。どちらかに決めない。
-    if (m.voice === 'middle' && 'pirl'.includes(tag[3])) m.voice = 'middle or passive';
+    // GLAUx は、中動と受動が同じ形になる時制（現在・未完了過去・完了・過去完了・未来完了）で両者を区別せず m と付ける。どちらかに決めない。
+    if (m.voice === 'middle' && 'pirlt'.includes(tag[3])) m.voice = 'middle or passive';
     const cls = _GLAUX_CLASS[tag[0]] || '';
     return Object.assign({ class: cls }, decodeMorph({ class: cls, morph: m }), { degree: m.degree });
 }
