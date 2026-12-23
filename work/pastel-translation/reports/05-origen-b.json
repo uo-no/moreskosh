@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 36,
+ "checked_excerpts": 72,
  "error_count": 0,
- "warning_count": 31,
+ "warning_count": 52,
  "errors": [],
  "warnings": [
   {
@@ -220,9 +220,188 @@
    "count": 2
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-02.jsonl",
-   "excerpts": 36
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0197",
+   "lemmas": [
+    "αινεω",
+    "ελλην"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0198",
+   "lemmas": [
+    "απολυω",
+    "ενδυω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0201",
+   "lemmas": [
+    "αφιημι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0202",
+   "lemmas": [
+    "βιαζω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0204",
+   "lemmas": [
+    "κυριοσ",
+    "στεφανοσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0208",
+   "lemmas": [
+    "εβραιοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0209",
+   "lemmas": [
+    "ειδοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0210",
+   "lemmas": [
+    "χραω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0211",
+   "lemmas": [
+    "χαιρω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0212",
+   "lemmas": [
+    "δοκεω",
+    "ελλην",
+    "ομολογεω",
+    "πειθω",
+    "σαφηνιζω"
+   ],
+   "count": 5
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0213",
+   "lemmas": [
+    "εκτοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0214",
+   "lemmas": [
+    "εκτοσ",
+    "πειθω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0216",
+   "lemmas": [
+    "θλιψισ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0217",
+   "lemmas": [
+    "συναγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0218",
+   "lemmas": [
+    "εγκαλεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0219",
+   "lemmas": [
+    "κυριοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0221",
+   "lemmas": [
+    "κρατυσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0225",
+   "lemmas": [
+    "νοοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0227",
+   "lemmas": [
+    "αλλοτριοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0228",
+   "lemmas": [
+    "ομολογεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0230",
+   "lemmas": [
+    "ελλην"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0231",
+   "lemmas": [
+    "αναφερω"
+   ],
+   "count": 1
   },
   {
    "type": "batch_not_done",
