@@ -748,8 +748,10 @@ a.cmp-btn { text-decoration: none; }
   .cmp-pane-h.cmp-pill-h { flex: none; min-height: var(--pill-h); box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; padding: 4px var(--space-xs); }
   .cmp-place-b { display: inline-flex; align-items: center; gap: 2px; min-width: 0; min-height: 40px; padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-m); background: transparent; color: var(--text-main); font: inherit; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); cursor: pointer; }
   .cmp-place-b:hover, .cmp-place-b[aria-expanded="true"] { background: var(--accent-light); }
-  .cmp-place-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cmp-pill-h .cmp-place-b { flex: 0 1 auto; min-width: 3em; min-height: 44px; padding: 0 2px 0 var(--space-sm); border-radius: var(--radius-pill); font-size: var(--text-body); white-space: nowrap; }
+  .cmp-place-t { display: flex; min-width: 0; white-space: nowrap; }
+  .cmp-place-n { flex: 0 1000000 auto; min-width: 3em; overflow: hidden; text-overflow: ellipsis; }
+  .cmp-place-n.is-short { min-width: 2em; }
+  .cmp-place-r { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
   .cmp-pill-h .cmp-mat-b[hidden] { display: none; }
   .cmp-pane:not(:has(> .cmp-body.cmp-paged)) .cmp-pill-h .cmp-pager { display: none; }   /* #723：ページ送りのときは位置と前後。ページにならないとき（本文が空など）は出さない */
   /* #724：1節ずつ（ページ送り）のとき、材料ボタンは「表示するもの（n）」。それ以外は材料の名前 */
@@ -759,7 +761,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-b { flex: none; min-width: 44px; justify-content: center; margin-left: auto; padding: 0 var(--space-sm); }
   .cmp-mat-c { font-size: var(--text-body); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
   .cmp-pill-h .cmp-mat-n { max-width: 7em; }
-  .cmp-pill-h .cmp-mat-b { flex: 0 1 auto; min-width: 0; min-height: 44px; font-size: var(--text-body); background: transparent; padding: 0 var(--space-xs) 0 var(--space-sm); border-left: 1px solid var(--border); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
+  .cmp-pill-h .cmp-mat-b { flex: 0 1 auto; min-width: 0; min-height: 44px; font-size: var(--text-body); background: transparent; padding: 0 var(--space-xs) 0 var(--space-sm); border-radius: var(--radius-pill); }
   .cmp-pill-h .cmp-mat-b:hover { background: var(--accent-light); }
   .cmp-pill-h .cmp-pane-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); color: var(--text-sub); padding: 0 var(--space-xs); }
   .cmp-pager { flex: none; display: inline-flex; align-items: center; gap: 0; }
@@ -796,14 +798,20 @@ a.cmp-btn { text-decoration: none; }
   .cmp-page-x > .cmp-page-h { font-weight: var(--weight-semibold); }
   .cmp-page-lead { margin-bottom: var(--space-sm); }
 
-  /* ── #775：切り替えの帯［並行・参考｜辞書｜比較｜検索］とパネル（app/compare/compare-page.js の renderPanel）。
+  /* ── #775：切り替えの帯［関連｜辞書｜比較｜検索］とパネル（app/compare/compare-page.js の renderPanel）。
      要素は1つ：閉じているとき＝ナビの上に浮く丸い帯、開いているとき（.is-open）＝下から上がる面で、帯はその上端に移る。
      面は画面の下端まで（ナビと「…」は面の上に浮いたまま）。高さは --pn-h（画面の6割が既定。つまみと帯のドラッグで変わる）。
      面には transform・backdrop-filter を付けたままにしない（中の材料シート position: fixed の基準が変わるため。上がる動きの間だけ） ── */
   .cmp-pn { position: fixed; z-index: 28; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); height: var(--pill-h); box-sizing: border-box; }
   .cmp-pn:not(.is-open)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: var(--radius-pill); pointer-events: none; background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
   .cmp-pn-band { display: flex; align-items: stretch; gap: 2px; height: var(--pill-h); box-sizing: border-box; padding: 4px; }
-  .cmp-pn-b { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-main); font: inherit; font-size: var(--text-body); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  /* 閉じている帯の左端の箇所：幅は画面の44％まで。縮むのは箇所だけで、4つのタブの文字は縮めない */
+  .cmp-pn-band .cmp-place-b { flex: 0 1 auto; max-width: 44vw; min-height: 44px; padding: 0 2px 0 var(--space-sm); border-radius: var(--radius-pill); font-size: var(--text-body); white-space: nowrap; }
+  .cmp-pn-band .cmp-place-b > svg { flex: none; }
+  .cmp-pn-band .cmp-place-b + .cmp-pn-b { position: relative; }
+  .cmp-pn:not(.is-open) .cmp-place-b + .cmp-pn-b::before { content: ''; position: absolute; left: -2px; top: 12px; bottom: 12px; width: 1px; background: var(--border); }
+  .cmp-pn.is-open .cmp-place-b { display: none; }
+  .cmp-pn-b { flex: 1 0 auto; min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-main); font: inherit; font-size: var(--text-body); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .cmp-pn-b:hover { background: var(--accent-light); }
   .cmp-pn-b.was { box-shadow: inset 0 0 0 1px var(--border-strong); }   /* #776：閉じた帯で、続きから見られるタブ */
   .cmp-pn-top { touch-action: none; }

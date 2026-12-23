@@ -130,10 +130,10 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const pill = await rectOf(page, '.cmp-pane-h.cmp-pill-h');
       const nav = await rectOf(page, '#cmp-mnav');
       const pn = await rectOf(page, '#cmp-pn');
-      const pillParts = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h.cmp-pill-h'); return { place: !!h.querySelector('.cmp-place-b'), mat: !!(h.querySelector('.cmp-mat-b') && !h.querySelector('.cmp-mat-b').hidden), seg: h.querySelectorAll('.cmp-rtab').length, band: [...document.querySelectorAll('#cmp-pn .cmp-pn-b')].map((x) => x.textContent.trim()) }; });
-      check('A2 読む：本文の上に［箇所｜材料］の1行、ナビの上に切り替えの帯（#775：ピルの位置は帯に譲り、［本文｜1節ずつ］は帯の「比較」になった）', pill && nav && pane && Math.abs(pill.top - pane.top) < 2 && pn && pn.bottom <= nav.top + 1 && pillParts.place && pillParts.mat && pillParts.seg === 0 && pillParts.band.join('/') === '並行・参考/辞書/比較/検索', JSON.stringify({ pill, pn, nav, pillParts }));
+      const pillParts = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h.cmp-pill-h'); return { place: h.querySelectorAll('.cmp-place-b').length, bandPlace: (document.querySelector('#cmp-pn .cmp-pn-band > :first-child') || {}).dataset.act === 'place', mat: !!(h.querySelector('.cmp-mat-b') && !h.querySelector('.cmp-mat-b').hidden), seg: h.querySelectorAll('.cmp-rtab').length, band: [...document.querySelectorAll('#cmp-pn .cmp-pn-b')].map((x) => x.textContent.trim()) }; });
+      check('A2 読む：本文の上に［材料］の1行、ナビの上に［箇所｜4つのタブ］の帯（#775 と追加指示。［本文｜1節ずつ］は帯の「比較」になった）', pill && nav && pane && Math.abs(pill.top - pane.top) < 2 && pn && pn.bottom <= nav.top + 1 && pillParts.place === 0 && pillParts.bandPlace && pillParts.mat && pillParts.seg === 0 && pillParts.band.join('/') === '関連/辞書/比較/検索', JSON.stringify({ pill, pn, nav, pillParts }));
       /* #724 の寸法は、見出しの1行と帯の両方で保つ（高さ 52px・タップ領域 44px・文字 14.4px） */
-      const dims = await page.evaluate(() => { const r = (e) => Math.round(e.getBoundingClientRect().height); const ps = [...document.querySelectorAll('.cmp-pane-h.cmp-pill-h .cmp-place-b, .cmp-pane-h.cmp-pill-h .cmp-mat-b, #cmp-pn .cmp-pn-b')]; return { h: r(document.querySelector('.cmp-pane-h.cmp-pill-h')), band: r(document.querySelector('#cmp-pn')), minTap: Math.min(...ps.map(r)), fs: [...new Set(ps.map((e) => getComputedStyle(e).fontSize))] }; });
+      const dims = await page.evaluate(() => { const r = (e) => Math.round(e.getBoundingClientRect().height); const ps = [...document.querySelectorAll('#cmp-pn .cmp-place-b, .cmp-pane-h.cmp-pill-h .cmp-mat-b, #cmp-pn .cmp-pn-b')]; return { h: r(document.querySelector('.cmp-pane-h.cmp-pill-h')), band: r(document.querySelector('#cmp-pn')), minTap: Math.min(...ps.map(r)), fs: [...new Set(ps.map((e) => getComputedStyle(e).fontSize))] }; });
       check('A2 寸法（見出しの1行と帯：高さ52・タップ領域44・文字14.4px）', dims.h <= 53 && dims.band === 52 && dims.minTap >= 43 && dims.fs.length === 1 && dims.fs[0] === '14.4px', JSON.stringify(dims));
       const look = await page.evaluate(() => { const el = document.querySelector('#cmp-pn'); const b = getComputedStyle(el, '::before'); const m = /rgba?\(([^)]+)\)/.exec(b.backgroundColor); const a = m ? (m[1].split(',')[3] === undefined ? 1 : Number(m[1].split(',')[3])) : 1; return { blur: b.backdropFilter || b.webkitBackdropFilter || '', a, pos: getComputedStyle(el).position }; });
       check('A2 帯は半透明＋ぼかし（固定。見た目は ::before に持つ）', /blur/.test(look.blur) && look.a < 1 && look.pos === 'fixed', JSON.stringify(look));
@@ -214,7 +214,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       await page.waitForTimeout(1000);
       const recPill = await visible(page, '.cmp-pane-h.cmp-pill-h');
       const recPlace = await visible(page, '.cmp-place-b');
-      check('A7 箇所の1行は「読む」の画面だけ（記録では出ない）', !recPill && !recPlace, `pill=${recPill} place=${recPlace}`);
+      check('A7 材料の1行と帯の箇所は「読む」の画面だけ（記録では出ない）', !recPill && !recPlace, `pill=${recPill} place=${recPlace}`);
       await ctx.close();
     }
     /* A5：長い章（読む）で最後までスクロールしても、最後の行がピルに隠れない */

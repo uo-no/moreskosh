@@ -2,14 +2,14 @@
 /**
  * verify-prep-mobile-handoff.cjs — FishGate スマホ幅の、本文とパネルの受け渡し・記録（キュー #776）のブラウザ検証
  *
- *   H1. 本文の語を押すと「辞書」がその語で開く。節番号を押すと「並行・参考」がその節で開く（もう一度押すと選択だけやめる）
+ *   H1. 本文の語を押すと「辞書」がその語で開く。節番号を押すと「関連」がその節で開く（もう一度押すと選択だけやめる）
  *   H2. 対象がパネルに隠れるときだけ本文を寄せ、見える位置に出す。もともと見えていれば動かさない
  *   H3. 閉じても語・節・タブ・読んでいた位置を保つ（閉じた帯に印。上へ払うとそのタブで開く）。箇所を移ると語の選択だけ外れる
  *   H4. 語を選んでいない辞書は節の語一覧。「語義のある語」に絞っていても、本文で押した語は出る
  *   H5. 「＋ 記録する」は4つのタブで同じ場所。記録してもパネルは開いたまま「記録しました・取り消す」。取り消すと行が消える。失敗・記録済み
  *   H6. 同じ対象の記録の入口は1つだけ（語のカード・辞書のカードの「記録する」は無い）。記録の一覧はホームの棚と「書き出す」から
  *   H7. 検索の初期条件：節だけ＝節の語から選ぶ／語＝その語。直した条件は、別の語を選んでも残る
- *   H8. 旧約：節番号で「並行・参考」、記録は節
+ *   H8. 旧約：節番号で「関連」、記録は節
  *   H9. PC（1280×900）は変わらない
  *
  * 実行：node tests/browser/verify-prep-mobile-handoff.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -138,6 +138,8 @@ async function mobile(browser, base) {
   i = await info(page);
   check('H3 閉じても語とタブを保つ（帯に印）', !i.open && i.vid === vid && i.was === 'dict', JSON.stringify([i.vid, i.was]));
   await shot(page, '03-closed-kept');
+  const chip = await page.evaluate(() => { const b = document.querySelector('#cmp-pn .cmp-pn-band'), f = b.firstElementChild; return { act: f.dataset.act, t: f.textContent, vis: f.getClientRects().length > 0, first: (b.querySelector('[data-pn]') || {}).textContent }; });
+  check('H3 閉じた帯の左端に箇所が残り、最初のタブの名前は「関連」（#775 追加と両立）', chip.act === 'place' && chip.vis && chip.t === 'エペソ 1:3–14' && chip.first === '関連', JSON.stringify(chip));
   const band = await page.locator('#cmp-pn .cmp-pn-band').boundingBox();
   await page.mouse.move(band.x + 90, band.y + 20); await page.mouse.down(); await page.mouse.move(band.x + 90, band.y - 60, { steps: 6 }); await page.mouse.up();
   await settle(page);
@@ -148,9 +150,9 @@ async function mobile(browser, base) {
   await tab(page, 'dict');
   await tapVerse(page, 7);
   i = await info(page);
-  check('H1 節番号を押すと、並行・参考がその節で開く', i.on === 'xref' && i.verse === 7 && !i.vid && i.xv === '7' && i.seen, JSON.stringify([i.on, i.verse, i.xv, i.y]));
+  check('H1 節番号を押すと、関連がその節で開く', i.on === 'xref' && i.verse === 7 && !i.vid && i.xv === '7' && i.seen, JSON.stringify([i.on, i.verse, i.xv, i.y]));
   const xr = await page.evaluate(() => ({ t: [...document.querySelectorAll('#cmp-pn .cmp-xr-t')].map((x) => x.textContent), vs: [...document.querySelectorAll('#cmp-pn .cmp-xr:not(.cmp-xr-rest) .cmp-link-i')].map((x) => x.dataset.v), rest: document.querySelectorAll('#cmp-pn .cmp-xr-rest .cmp-link-i').length, open: !!document.querySelector('#cmp-pn .cmp-xr-rest[open]') }));
-  check('H1 並行・参考は、その節のものだけを先に出し、ほかの節の並行箇所は折りたたむ', xr.vs.length > 0 && xr.vs.every((v) => v === '7') && xr.t.every((t) => t.startsWith('7節の')) && xr.rest > 0 && !xr.open, JSON.stringify([xr.t, xr.rest]));
+  check('H1 関連は、その節のものだけを先に出し、ほかの節の並行箇所は折りたたむ', xr.vs.length > 0 && xr.vs.every((v) => v === '7') && xr.t.every((t) => t.startsWith('7節の')) && xr.rest > 0 && !xr.open, JSON.stringify([xr.t, xr.rest]));
   check('H5 節の記録の対象は、その節', i.tgt === '1:7', i.tgt);
   await shot(page, '04-verse-xref');
   await tapVerse(page, 7);
@@ -280,7 +282,7 @@ async function others(browser, base) {
     const { ctx, page, db } = await open(browser, `${base}/prep/gen/1-1-10`);
     await tapVerse(page, 6);
     let i = await info(page);
-    check('H8 旧約：節番号で並行・参考がその節で開き、見えている', i.on === 'xref' && i.verse === 6 && i.seen, JSON.stringify([i.on, i.verse, i.y]));
+    check('H8 旧約：節番号で関連がその節で開き、見えている', i.on === 'xref' && i.verse === 6 && i.seen, JSON.stringify([i.on, i.verse, i.y]));
     await page.click('#cmp-pn [data-pnrec="add"]'); await page.waitForTimeout(500);
     i = await info(page);
     check('H8 旧約：節を記録できる', db.rows.length === 1 && db.rows[0].kind === 'passage' && db.rows[0].verse === 6 && i.rec === '記録しました 取り消す', i.rec);
