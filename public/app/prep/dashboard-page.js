@@ -216,10 +216,10 @@
     return `<li><a class="dsh-item dsh-book-card" href="${esc(g.href)}"><span class="dsh-item-p"><span class="dsh-item-t">${esc(g.text)}</span></span>`
       + lines.map((t) => `<span class="dsh-item-m">${esc(t)}</span>`).join('') + '</a></li>';
   }
-  /* 棚の下の短い注記：「記録」と「自分の訳文」の違い。別の端末の訳文があるときは、置き場所と保存先の設定への入口も添える */
+  /* 棚の下の短い注記：別の端末の訳文があるときだけ、置き場所と保存先の設定への入口を添える（#770：常時の注記2文は本人の判断で削除） */
   function shelfNotes(all) {
     if (!all.length) return '';
-    let h = '<p class="dsh-note">「記録」はアカウントに保存する語カードやメモなど、「自分の訳文」は自分で貼り付けた訳の本文です。</p>';
+    let h = '';
     if (all.some((g) => g.tr.remote && !g.tr.device && !g.tr.account)) {
       h += '<p class="dsh-note">「別の端末」の訳文は、本文を貼り付けた端末だけにあります。その端末で開くか、この端末でもう一度貼ってください。'
         + '「保存先」の設定で同期するのは画面の構成で、訳文の本文は移りません。 <a class="dsh-chip" data-open-target href="/account?return=%2Fprep%2Fdashboard#fishgate">保存先の設定を開く</a></p>';
