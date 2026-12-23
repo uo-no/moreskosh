@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 72,
+ "checked_excerpts": 107,
  "error_count": 0,
- "warning_count": 52,
+ "warning_count": 69,
  "errors": [],
  "warnings": [
   {
@@ -404,9 +404,156 @@
    "count": 1
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-03.jsonl",
-   "excerpts": 35
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0234",
+   "lemmas": [
+    "αποδιδωμι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0237",
+   "lemmas": [
+    "αναλογοσ",
+    "ησσων"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0240",
+   "lemmas": [
+    "φερω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0241",
+   "lemmas": [
+    "διηγεομαι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0243",
+   "lemmas": [
+    "προσαγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0247",
+   "lemmas": [
+    "πειθω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0251",
+   "lemmas": [
+    "κατασκευαζω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0252",
+   "lemmas": [
+    "κρατυσ",
+    "πειθω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0253",
+   "lemmas": [
+    "κρατυσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0256",
+   "lemmas": [
+    "κρατυσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0257",
+   "lemmas": [
+    "αποκαλυπτω",
+    "κρατυσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0260",
+   "lemmas": [
+    "αναλογοσ",
+    "ελλην"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0261",
+   "lemmas": [
+    "αναλογοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0262",
+   "lemmas": [
+    "αγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0263",
+   "lemmas": [
+    "βιαζω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0264",
+   "lemmas": [
+    "διαθεσισ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0265",
+   "lemmas": [
+    "κατεχω",
+    "πιστευω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0266",
+   "lemmas": [
+    "ελλην",
+    "εφιστημι",
+    "κρατυσ",
+    "ματαιοτησ"
+   ],
+   "count": 4
   },
   {
    "type": "batch_not_done",
