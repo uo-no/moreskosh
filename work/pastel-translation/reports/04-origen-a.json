@@ -1,0 +1,164 @@
+{
+ "checked_excerpts": 32,
+ "error_count": 0,
+ "warning_count": 20,
+ "errors": [],
+ "warnings": [
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0004",
+   "lemmas": [
+    "βιαζω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0005",
+   "lemmas": [
+    "ελλην",
+    "τοποσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0007",
+   "lemmas": [
+    "ελλην"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0012",
+   "lemmas": [
+    "προλεγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0013",
+   "lemmas": [
+    "τηρεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0014",
+   "lemmas": [
+    "εκτοσ",
+    "κρατυσ",
+    "ονομαζω"
+   ],
+   "count": 3
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0020",
+   "lemmas": [
+    "ελλην",
+    "επαγγελια",
+    "φιλοσ"
+   ],
+   "count": 3
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0021",
+   "lemmas": [
+    "ελλην",
+    "φερω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0023",
+   "lemmas": [
+    "κρατυσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0024",
+   "lemmas": [
+    "ονομαζω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0025",
+   "lemmas": [
+    "φερω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0028",
+   "lemmas": [
+    "αλλοτριοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0029",
+   "lemmas": [
+    "ελλην"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0030",
+   "lemmas": [
+    "αλογοσ",
+    "ομολογεω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0031",
+   "lemmas": [
+    "κατηγορεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0032",
+   "lemmas": [
+    "ατοποσ",
+    "οιδα"
+   ],
+   "count": 2
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-02.jsonl",
+   "excerpts": 32
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-03.jsonl",
+   "excerpts": 32
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-04.jsonl",
+   "excerpts": 32
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-05.jsonl",
+   "excerpts": 32
+  }
+ ]
+}
