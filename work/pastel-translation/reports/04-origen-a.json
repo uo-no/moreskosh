@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 128,
+ "checked_excerpts": 160,
  "error_count": 0,
- "warning_count": 61,
+ "warning_count": 77,
  "errors": [],
  "warnings": [
   {
@@ -513,9 +513,153 @@
    "count": 1
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-05.jsonl",
-   "excerpts": 32
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0130",
+   "lemmas": [
+    "νοοσ",
+    "συναγω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0131",
+   "lemmas": [
+    "ελλην"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0132",
+   "lemmas": [
+    "τηρεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0134",
+   "lemmas": [
+    "εισ",
+    "φερω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0137",
+   "lemmas": [
+    "αναλογοσ",
+    "ελλην"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0139",
+   "lemmas": [
+    "προστιθημι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0142",
+   "lemmas": [
+    "ατιμια"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0143",
+   "lemmas": [
+    "απανταω",
+    "παυω",
+    "πλουτοσ"
+   ],
+   "count": 3
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0144",
+   "lemmas": [
+    "δουλεια"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0146",
+   "lemmas": [
+    "φερω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0148",
+   "lemmas": [
+    "ελλην",
+    "υποτασσω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0153",
+   "lemmas": [
+    "ευρισκω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0155",
+   "lemmas": [
+    "βιαζω",
+    "ελλην"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0156",
+   "lemmas": [
+    "εβραιοσ",
+    "ελλην"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0157",
+   "lemmas": [
+    "αινεω",
+    "ησσων",
+    "ματαιοτησ",
+    "ομολογεω",
+    "φερω"
+   ],
+   "count": 5
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0158",
+   "lemmas": [
+    "τηρεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0159",
+   "lemmas": [
+    "αλλοτριοσ",
+    "ατιμια"
+   ],
+   "count": 2
   }
  ]
 }
