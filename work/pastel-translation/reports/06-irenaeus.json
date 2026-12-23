@@ -1,13 +1,7 @@
 {
- "checked_excerpts": 17,
+ "checked_excerpts": 34,
  "error_count": 0,
- "warning_count": 1,
+ "warning_count": 0,
  "errors": [],
- "warnings": [
-  {
-   "type": "batch_not_done",
-   "batch": "batch-02.jsonl",
-   "excerpts": 17
-  }
- ]
+ "warnings": []
 }
