@@ -23,6 +23,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { placeUrl } = require('./lib/place-url.cjs');
@@ -206,18 +207,17 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
     const nav0 = await page.$$eval('#cmp-mnav [data-pnav]', (bs) => bs.map((b) => b.dataset.pnav).join('|')).catch(() => '');
-    check('T6 スマホ：下部ナビはそのまま（読む／記録。#719 で「語」は外し、語の詳細はカードから開く）', /text\|collected/.test(nav0) && !/word/.test(nav0), nav0);
+    check('T6 スマホ：下部ナビは読む／書き出す（#775。語の詳細はカードから開く）', /text\|export/.test(nav0) && !/word/.test(nav0), nav0);
     const tok = await tokOf(page, 2);
-    await page.click(`.cmp-pane .cmp-gk [data-token-id="${tok.tid}"]`); await settle(page);
+    await page.click(`.cmp-pane [data-token-id="${tok.tid}"]`); await settle(page);
     await page.waitForFunction(() => { const w = document.getElementById('cmp-wcard'); return w && !w.hidden; }, null, { timeout: 15000 });
     await page.click('#cmp-wcard [data-wc="sense"]'); await settle(page);   /* #719：語のカードの「語義を見る」で語の詳細へ */
-    const w = await page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), sel: window.__compare.state.selVid, tabs: [...document.querySelectorAll('.cmp-pane .cmp-itab')].map((b) => b.dataset.itab).join('|') }));
-    check('T6 スマホ：語を選んで語の詳細へ（#719。面の見出しは［語義｜分布］のまま）', w.units === 'dict' && w.sel === tok.vid && w.tabs === 'dict|dist', JSON.stringify(w));
+    const w = await page.evaluate(() => ({ units: (document.querySelector('#cmp-pn .cmp-pane') || { dataset: {} }).dataset.unit, sel: window.__compare.state.selVid, tabs: [...document.querySelectorAll('.cmp-pane .cmp-itab')].map((b) => b.dataset.itab).join('|') }));
+    check('T6 スマホ：語を選んでパネルの「辞書」へ（#775。見出しは［語義｜分布］のまま）', w.units === 'dict' && w.sel === tok.vid && w.tabs === 'dict|dist', JSON.stringify(w));
     await shot(page, 'sp-word');
-    await page.click('.cmp-pane [data-act="wd-back"]'); await settle(page);   /* #719：語の詳細では下部ナビを出さない。「← 本文」で戻ってから */
-    await page.click('#cmp-mnav [data-pnav="collected"]'); await settle(page);
+    await openCollected(page); await settle(page);
     const c = await page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), on: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav, dest: [...document.querySelectorAll('.cmp-coll-dest')].map((p) => p.textContent) }));
-    check('T6 スマホ：語を選んだ後でも（本文に戻って）下部ナビ1回で「集めたもの」へ。保存先の1行がある', c.units === 'collected' && c.on === 'collected' && JSON.stringify(c.dest) === JSON.stringify([DEST]), JSON.stringify(c));
+    check('T6 スマホ：パネルを開いたままでも「書き出す」の「記録を開く」で「集めたもの」へ（#775）。保存先の1行がある', c.units === 'collected' && c.on === 'export' && JSON.stringify(c.dest) === JSON.stringify([DEST]), JSON.stringify(c));
     const over = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     check('T6 スマホ：横にはみ出さない', !over);
     await page.$eval('.cmp-coll-form', (f) => f.scrollIntoView({ block: 'center' }));

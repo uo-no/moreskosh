@@ -19,6 +19,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
@@ -108,7 +109,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     check('A PC・旧約：本文の見出しに右の欄を開くアイコンが1つ出る（押される前は本文だけ。#771：ヘッダーの「記録」は無い）', chip0.open === 1 && chip0.chip === 0 && (await units(page)) === 'otread', JSON.stringify(chip0));
     await page.click('[data-act="add-pane"]');
     await page.waitForTimeout(500);
-    const a1 = await page.evaluate(() => ({ units: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), head: (document.querySelector('.cmp-pane[data-unit="collected"] .cmp-pane-h') || {}).textContent || '', form: !!document.querySelector('.cmp-pane[data-unit="collected"] [data-coll="save"]'), pressed: String(!document.querySelector('[data-act="add-pane"]') && !!document.querySelector('.cmp-pane[data-unit="collected"] .cmp-panel-b.on')), toast: document.querySelectorAll('#cmp-toast').length, tgt: (document.querySelector('.cmp-coll-tgt') || {}).textContent || '' }));
+    const a1 = await page.evaluate(() => ({ units: [...document.querySelectorAll('#cmp-main > .cmp-pane')].map((p) => p.dataset.unit).join(), head: (document.querySelector('.cmp-pane[data-unit="collected"] .cmp-pane-h') || {}).textContent || '', form: !!document.querySelector('.cmp-pane[data-unit="collected"] [data-coll="save"]'), pressed: String(!document.querySelector('[data-act="add-pane"]') && !!document.querySelector('.cmp-pane[data-unit="collected"] .cmp-panel-b.on')), toast: document.querySelectorAll('#cmp-toast').length, tgt: (document.querySelector('.cmp-coll-tgt') || {}).textContent || '' }));
     check('A 記録を押すと本文の右に記録の面（メモの欄あり・押下状態・知らせなし）', a1.units === 'otread,collected' && /記録/.test(a1.head) && a1.form && a1.pressed === 'true' && a1.toast === 0, JSON.stringify(a1));
     check('A 対象は開いている箇所全体（#771：見出し「この箇所全体にメモ」の1か所）', a1.tgt.trim() === 'この箇所全体にメモ', a1.tgt);
     await shot(page, 'pc-ot-collected');
@@ -157,15 +158,15 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await page.goto(base + '/prep/deu/6-4-9');
     await settle(page);
     const nav = await page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e) => ({ id: e.dataset.pnav, l: e.querySelector('.pnav-l').textContent.trim(), off: e.classList.contains('is-off'), cur: e.getAttribute('aria-current') === 'page', n: (e.querySelector('.pnav-n') || {}).textContent || '' })));
-    check('D スマホ・旧約：下部ナビは3項目で、押せないものは無い（バッジは記録に2）', nav.map((x) => x.l).join() === 'ホーム,読む,記録する' && nav.every((x) => !x.off) && nav.find((x) => x.cur).id === 'text' && nav.find((x) => x.id === 'collected').n === '2', JSON.stringify(nav));
-    await page.tap('#cmp-mnav [data-pnav="collected"]');
+    check('D スマホ・旧約：下部ナビは3項目で、押せないものは無い（バッジは書き出すに2。#775）', nav.map((x) => x.l).join() === 'ホーム,読む,書き出す' && nav.every((x) => !x.off) && nav.find((x) => x.cur).id === 'text' && nav.find((x) => x.id === 'export').n === '2', JSON.stringify(nav));
+    await openCollected(page);
     await page.waitForTimeout(500);
-    const d1 = await page.evaluate(() => ({ units: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset.pnav, toast: document.querySelectorAll('#cmp-toast').length, memo: [...document.querySelectorAll('.cmp-coll-body')].map((e) => e.textContent).join(), over: document.documentElement.scrollWidth - innerWidth }));
-    check('D スマホ：記録を押すと記録の1面（メモが出る・理由の知らせなし・はみ出しなし）', d1.units === 'collected' && d1.cur === 'collected' && d1.toast === 0 && d1.memo === MEMO && d1.over <= 0, JSON.stringify(d1));
+    const d1 = await page.evaluate(() => ({ units: [...document.querySelectorAll('#cmp-main > .cmp-pane')].map((p) => p.dataset.unit).join(), cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset.pnav, toast: document.querySelectorAll('#cmp-toast').length, memo: [...document.querySelectorAll('.cmp-coll-body')].map((e) => e.textContent).join(), over: document.documentElement.scrollWidth - innerWidth }));
+    check('D スマホ：書き出すの「記録を開く」を押すと（#775）記録の1面（メモが出る・理由の知らせなし・はみ出しなし）', d1.units === 'collected' && d1.cur === 'export' && d1.toast === 0 && d1.memo === MEMO && d1.over <= 0, JSON.stringify(d1));
     await shot(page, 'phone-ot-collected');
     await page.tap('#cmp-mnav [data-pnav="text"]');
     await page.waitForTimeout(500);
-    const d2 = await page.evaluate(() => ({ units: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset.pnav }));
+    const d2 = await page.evaluate(() => ({ units: [...document.querySelectorAll('#cmp-main > .cmp-pane')].map((p) => p.dataset.unit).join(), cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset.pnav }));
     check('D スマホ：読むで本文（旧約の本文の面。既定は口語訳。#730）に戻る', d2.units === 'otread' && d2.cur === 'text', JSON.stringify(d2));
     await shot(page, 'phone-ot-read');
     check('D ページのエラー・CSP の拒否なし（スマホ）', page.errors.length === 0 && page.csp.length === 0, page.errors.concat(page.csp).join(' | '));
@@ -194,10 +195,10 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await page.goto(base + '/prep/rom/1-1-7');
     await settle(page);
     const nav = await page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e) => e.dataset.pnav + (e.classList.contains('is-off') ? '(off)' : '')).join());
-    await page.tap('#cmp-mnav [data-pnav="collected"]');
+    await openCollected(page);
     await page.waitForTimeout(400);
     const u = await units(page);
-    check('E 新約・スマホ：下部ナビ3項目・記録で記録の面（従来どおり）', nav === 'home,text,collected' && u === 'collected', nav + ' / ' + u);
+    check('E 新約・スマホ：下部ナビ3項目・記録で記録の面（従来どおり）', nav === 'home,text,export' && u === 'collected', nav + ' / ' + u);
     await ctx.close();
   }
 

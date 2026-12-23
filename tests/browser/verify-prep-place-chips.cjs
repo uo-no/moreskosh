@@ -23,6 +23,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { openCollected } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -105,9 +106,8 @@ async function openMenu(page) { await page.click('.cmp-more-b'); await page.wait
         return !!h && h.textContent === '箇所' && h.getBoundingClientRect().right <= c.getBoundingClientRect().left && !!c.querySelector('[data-act="chip-add"]') && getComputedStyle(c).backgroundColor !== getComputedStyle(document.getElementById('cmp-chips')).backgroundColor;
       }) && s.chips[0].cur);
       check('C1 列は画面の上端、アバターは同じ行の右端', s.row && s.row.t === 0 && s.av && s.av.r > s.list.r && Math.abs((s.av.t + s.av.b) / 2 - (s.list.t + s.list.b) / 2) <= 2 && s.av.r >= 390 - 16, JSON.stringify({ row: s.row, av: s.av, list: s.list }));
-      /* #738：列の下に「本文／調べる」の切り替えの行が1行入る */
-      const lk = await page.evaluate(() => { const r = document.getElementById('cmp-look').getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom) }; });
-      check('C1 本文は列と「本文／調べる」の行の下から始まる（列の高さは 52px 以下、切り替えの行も 52px 以下）', lk.t === s.row.b && s.mainTop === lk.b && s.row.b - s.row.t <= 52 && lk.b - lk.t <= 52, JSON.stringify({ mainTop: s.mainTop, row: s.row, lk }));
+      /* #775：「本文／調べる」の行はなくした（切り替えの帯へ）。本文の面は列のすぐ下から */
+      check('C1 本文の面は列のすぐ下から始まる（列の高さは 52px 以下）', s.mainTop === s.row.b && s.row.b - s.row.t <= 52, JSON.stringify({ mainTop: s.mainTop, row: s.row }));
       check('C1 ＋・アバターの押せる広さ（36×40px 以上）', await page.evaluate(() => { const x = document.querySelector('.cmp-chip-x').getBoundingClientRect(); const a = document.querySelector('.cmp-chips-av').getBoundingClientRect(); return x.width >= 36 && x.height >= 40 && a.width >= 40 && a.height >= 40; }));
       await shot(page, 'sp-first');
 
@@ -146,7 +146,7 @@ async function openMenu(page) { await page.click('.cmp-more-b'); await page.wait
       s = await chipState(page);
       check('C3 残したチップを押すとその箇所へ移る（URL・ピル）。現在地＝残した箇所なのでチップは1つ', s.ref === 'JHN 1:1-51' && s.path === '/prep/jhn/1' && s.chips.length === 1 && s.chips[0].cur, JSON.stringify({ ref: s.ref, path: s.path, chips: s.chips }));
       /* 記録の面でも同じ行が出て、チップで移れる */
-      await page.click('.cmp-mnav [data-nav="collected"], .cmp-mnav a[href*="collected"], .cmp-mnav button:has-text("記録")').catch(() => {});
+      await openCollected(page).catch(() => {});
       await page.waitForTimeout(800);
       const coll = await page.evaluate(() => ({ unit: (document.querySelector('.cmp-pane') || {}).dataset ? document.querySelector('.cmp-pane').dataset.unit : '', chips: !document.getElementById('cmp-chips').hidden }));
       if (coll.unit === 'collected') {

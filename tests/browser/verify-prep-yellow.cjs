@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openLookup, closeLookup, openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { signInContext } = require('./lib/account-session.cjs');
 
@@ -120,12 +121,12 @@ function audit() {
       await s.page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
       await s.page.waitForTimeout(800);
       await inspect(s.page, `読む（本文） ${w}`, `read-${w}`);
-      await s.page.locator('[data-look="lookup"]:visible').first().click();
+      await openLookup(s.page);
       await s.page.waitForTimeout(800);
       await inspect(s.page, `調べる ${w}`, `lookup-${w}`);
-      await s.page.locator('[data-look="text"]:visible, [data-look="read"]:visible').first().click();
+      await closeLookup(s.page);
       await s.page.waitForTimeout(500);
-      await s.page.locator(sp ? '.cmp-mnav [data-pnav="collected"]' : '[data-itab="collected"]:visible').first().click();
+      if (sp) await openCollected(s.page); else await s.page.locator('[data-itab="collected"]:visible').first().click();
       await s.page.waitForTimeout(800);
       await inspect(s.page, `記録する ${w}`, `record-${w}`);
       await s.ctx.close();

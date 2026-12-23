@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -237,7 +238,7 @@ async function flow(browser, base, w, h) {
     const saved = await fxv(page), n0 = await count(page);
     ok('C6 式の順が違っても、ふつうのチップに戻る', !(await page.$(LK + '.cmp-lk-tree')) && /主語（注記含む）.* \/ 相手の語：対格.* \/ 節：否定/.test(await chips()), await chips());
     await click('[data-lk="pin"]'); await page.reload(); await wsReady(page);
-    await tap(page, '[data-look="lookup"]');
+    await openLookup(page);
     ok('C7 節検索だけの画面・入口は増えていない', !/節検索/.test(await text(page, '#cmp-lookup')));
     await click('[data-lk="run-item"]');
     ok('C6 保存した探し方が、同じ条件・同じ件数で動く', (await count(page)) === n0 && (await fxv(page)) === saved, n0 + ' ' + saved);
@@ -252,7 +253,7 @@ async function broken(browser, base) {
     let down = true;
     await page.route('**/assets/data/lookup/neg.json', (r) => (down ? r.abort() : r.continue()));
     await page.goto(base + '/prep/jhn/3-16-18#t=16.3'); await wsReady(page);
-    await tap(page, '[data-look="lookup"]');
+    await openLookup(page);
     await page.waitForSelector(LK + '[data-lk="run-sel"]'); await page.click(LK + '[data-lk="run-sel"]');
     check('C8 否定の索引が無くても、関係の条件は使える', /節/.test(await count(page)));
     await page.click(LK + '[data-lk="edit"][data-c="pol"]'); await page.check(LK + '[data-lk-edit] input[value="neg"]');

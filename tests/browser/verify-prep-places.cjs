@@ -20,6 +20,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { signInBrowser, SB, USER } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { openCollected } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 let fail = 0, pass = 0;
@@ -98,8 +99,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       const box = await fab.boundingBox();
       const nav = vp === PC ? null : await (await page.$('#cmp-mnav')).boundingBox();
       check(`M1 ${name}：「3節にメモ」が画面内に出る（下部ナビに重ならない）`, (await fab.innerText()).trim() === '3節にメモ' && box.x >= 0 && box.x + box.width <= vp.width && box.y + box.height <= (nav ? nav.y : vp.height), JSON.stringify({ box, nav }));
-      const mz = await page.$('.cmp-mz');
-      if (mz) { const z = await mz.boundingBox(); check(`M1 ${name}：節の材料の置き場所に重ねない`, box.y + box.height <= z.y + 1, JSON.stringify({ box, z })); }
+      if (nav) { const b = await (await page.$('#cmp-pn')).boundingBox(); check(`M1 ${name}：切り替えの帯に重ねない（#775）`, box.y + box.height <= b.y + 1, JSON.stringify({ box, b })); }
       await shot(page, `memo-fab-${name}`);
       await fab.click();
       await page.waitForSelector('#cmp-memo:not([hidden]) textarea');
@@ -119,7 +119,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       const m = db.items[0] || {};
       check(`M2 ${name}：記録と同じ形（memo・節・本文）で保存`, db.items.length === 1 && m.kind === 'memo' && m.book === 'JHN' && m.chapter === 1 && m.verse === 3 && m.body === '「すべて」の位置に注目', JSON.stringify(db.items));
       if (vp === PC) await page.click('.cmp-itab[data-itab="collected"]');
-      else await page.click('#cmp-mnav [data-pnav="collected"]');
+      else await openCollected(page);
       await page.waitForSelector('.cmp-coll-body');
       check(`M2 ${name}：記録の面に同じメモが出る。「加える」も残る`, (await page.textContent('.cmp-coll-body')) === '「すべて」の位置に注目' && !!(await page.$('.cmp-coll-form')));
       check(`M1 ${name}：エラーなし`, page.errors.length === 0, page.errors.join(' | '));
@@ -157,7 +157,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       await page.click('[data-memo="save"]');
       await page.waitForSelector('#cmp-memo[hidden]', { state: 'attached' });
       const st = await page.evaluate(() => ({ card: !document.getElementById('cmp-wcard').hidden, sel: window.__compare.state.selVid, units: window.__compare.visibleUnits().join() }));
-      check(`M3 ${name}：保存すると語のカードのある画面へ戻る`, st.card && st.sel === 'n43001001005' && st.units === 'text' && db.items.length === 1 && db.items[0].verse === 1, JSON.stringify(st));
+      check(`M3 ${name}：保存すると語のカードのある画面へ戻る`, st.card && st.sel === 'n43001001005' && st.units === 'read' && db.items.length === 1 && db.items[0].verse === 1, JSON.stringify(st));
       check(`M3 ${name}：エラーなし`, page.errors.length === 0, page.errors.join(' | '));
       await ctx.close();
     }

@@ -19,6 +19,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openLookup, closeLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -150,7 +151,7 @@ async function flow(browser, base, w, h) {
     const old = (id, lemma, at, name) => ({ id, at, pin: true, name, q: { lemma, strong: '', sense: null, form: null, role: null, dom: null, on: { word: true, sense: false, form: false, role: false, dom: false, na28: false }, scope: 'nt' } });
     await ctx.addInitScript((v) => { if (!localStorage.getItem('prep_lookup_v1')) localStorage.setItem('prep_lookup_v1', v); }, JSON.stringify({ v: 1, list: [old('a', 'ἀγάπη'.normalize('NFC'), 1000, '愛の語'), old('b', WORD, 2000, '')] }));
     await page.goto(base + '/prep/jhn/1-1-5'); await wsReady(page);
-    await tap(page, '[data-look="lookup"]');
+    await openLookup(page);
     await page.waitForSelector(LK + '[data-lk="build"]');
     ok('B7 #739 で保存した一覧が、それまでの並びで読める', JSON.stringify(await items()) === JSON.stringify([WORD + '／新約全体', '愛の語']), JSON.stringify(await items()));
     await sh('01-home');
@@ -225,7 +226,7 @@ async function flow(browser, base, w, h) {
     ok('B4 戻ると元の箇所・語の選択', s.ref === s0.ref && s.sel === s0.sel && !s.back, JSON.stringify(s));
 
     /* 並べ方 */
-    await tap(page, '[data-look="lookup"]');
+    await openLookup(page);
     if (await page.$(LK + '[data-lk="results"]')) await click('[data-lk="results"]');
     await count(page);
     await click('[data-lk="show"][data-c="dist"]');
@@ -245,7 +246,7 @@ async function flow(browser, base, w, h) {
     const s3 = await st(page);
     ok('B5 分布から開いた行も、その節へ', `ローマ人への手紙 ${s3.ref.replace(/^ROM /, '').replace(/-.*/, '')}` === only[0] || only[0].endsWith(' ' + s3.ref.replace(/^ROM /, '').replace(/-.*/, '')), s3.ref + ' ' + only[0]);
     await tap(page, '[data-act="link-back"]'); await page.waitForTimeout(300); await wsReady(page);
-    await tap(page, '[data-look="lookup"]');
+    await openLookup(page);
     if (await page.$(LK + '[data-lk="results"]')) await click('[data-lk="results"]');
     await click('[data-lk="only-off"]');
     ok('B5 分布に戻る', (await page.$$('.cmp-lk-dr')).length === d.length);
@@ -284,7 +285,7 @@ async function flow(browser, base, w, h) {
     await sh('08-saved');
     ok('B9 横にはみ出さない（一覧）', !(await wide(page)));
     await page.reload(); await wsReady(page);
-    await tap(page, '[data-look="lookup"]'); await page.waitForSelector(LK + '[data-lk="run-item"]');
+    await openLookup(page); await page.waitForSelector(LK + '[data-lk="run-item"]');
     ok('B6 再読み込みの後も、名前と順序が残る', JSON.stringify(await items()) === JSON.stringify(want), JSON.stringify(await items()));
     await page.click(LK + '.cmp-lk-item:has-text("愛の語") [data-lk="del"]');
     const n1 = (await items()).length;
@@ -292,25 +293,25 @@ async function flow(browser, base, w, h) {
     ok('B6 消しても取り消せる（元の位置）', n1 === 3 && JSON.stringify(await items()) === JSON.stringify(want));
     await page.click(LK + '.cmp-lk-item:has-text("愛の語") [data-lk="del"]');
     await page.reload(); await wsReady(page);
-    await tap(page, '[data-look="lookup"]'); await page.waitForSelector(LK + '[data-lk="run-item"]');
+    await openLookup(page); await page.waitForSelector(LK + '[data-lk="run-item"]');
     ok('B6 消したものは再読み込みの後も戻らない', !(await items()).includes('愛の語') && (await items()).length === 3);
     await page.click(named + '[data-lk="run-item"]');
     ok('B6 保存した探し方は、並べ方ごと再実行できる', (await count(page)) === exp && !(await page.$('.cmp-lk-r')));
 
     /* 語を選ぶと、その語の組み立てに替わる（#739 の入口）。自由な組み立ては続きに残る */
     await click('[data-lk="home"]'); await click('[data-lk="build"]'); await click(`${chip('na28')} [data-lk="toggle"]`);
-    await tap(page, '[data-look="read"]');
+    await closeLookup(page);
     await page.evaluate(() => window.__compare.selectToken('n43001004004')); await page.waitForTimeout(300);
     const entry = mob ? '#cmp-wcard' : '.cmp-card.is-open';
     if (mob) await tap(page, `.cmp-pane [data-token-id="${await page.evaluate(() => { const x = window.__compare.state; return String(Number(x.byVid.get(x.selVid).tokenId)); })}"]`);
     await page.waitForSelector(`${entry} ${mob ? '[data-wc="lookup"]' : '[data-lk="run-token"]'}`, { timeout: 20000 });   /* #771：カードの入口はボタン1つ */
     ok('B9 語のカードに自由な組み立ては出ない', !(await page.$(`${entry} [data-lk="build"], ${entry} [data-lk="show"]`)));
-    await tap(page, '[data-look="lookup"]'); await page.waitForSelector(LK + '[data-lk="run-sel"]');
+    await openLookup(page); await page.waitForSelector(LK + '[data-lk="run-sel"]');
     ok('B9 別の語を選んで戻ると、その語の組み立て', /続きを開く/.test(await text(page, LK + '[data-lk="build"]')));
 
     /* 旧約 */
     await page.goto(base + '/prep/gen/1-1-5'); await wsReady(page);
-    await tap(page, '[data-look="lookup"]'); await click('[data-lk="build"]');
+    await openLookup(page); await click('[data-lk="build"]');
     await click('[data-lk="edit"][data-c="role"]'); await page.check(LK + 'input[value="o2"]'); await page.waitForTimeout(150);
     ok('B8 旧約：最初は新約全体', /^新約全体から、/.test(await say(page)) && (await page.$$(LK + '[data-lk="scope"]')).length === 1, await say(page));
     await click('[data-lk="edit"][data-c="author"]'); await click('input[value="paul"]'); await page.waitForTimeout(150);

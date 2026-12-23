@@ -21,6 +21,7 @@ const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { signInContext, sessionJson, STORAGE_KEY, USER, SB } = require('./lib/account-session.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');
+const { openLookup } = require('./lib/prep-mobile-nav.cjs');
 
 let fail = 0;
 const check = (name, ok, detail) => { if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
@@ -219,7 +220,7 @@ async function partF(browser, base) {
     await page.goto(base + '/prep/jhn/1-1-5#m=text');
     await page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
     await page.waitForTimeout(500);
-    await page.evaluate(() => { const b = [...document.querySelectorAll('[data-look="lookup"]')].find((e) => e.getClientRects().length); if (b) b.click(); });
+    await openLookup(page);   /* スマホ幅は切り替えの帯の「検索」（#775） */
     const items = await page.waitForSelector('#cmp-lookup .cmp-lk-item', { timeout: 10000 }).then(() => page.$$eval('#cmp-lookup .cmp-lk-item', (l) => l.map((e) => e.textContent)), () => []);
     check(`F ${w} 保存した探し方の名前が文字として出る`, items.some((t) => t.includes(P.img)), `${items.length}件`);
     await safe(page, `F ${w} 調べる（保存した探し方）`);

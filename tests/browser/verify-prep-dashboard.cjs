@@ -9,7 +9,7 @@
  *   D3. 続きからカード：箇所名・記録の内訳・自分の訳文の置き場所・最後に触れた日。カードを押すとワークスペースが開く
  *   D4. 最近の備え：続きからの範囲は重ねず、最近触った順に最大5件。最近見た箇所（viewed_items）は読まない
  *   D5. 初めての面（続きも記録も無い）：箇所の入力が主役、下に「テーマから開く」。最近の備え・過去の記録を探すは出さない
- *   D6. スマホ幅：同じ順、下部ナビ3つ（ホーム／読む／記録する）、はみ出しなし、末尾がナビに隠れない、キーボード中はナビを隠す
+ *   D6. スマホ幅：同じ順、下部ナビ3つ（ホーム／読む／書き出す）、はみ出しなし、末尾がナビに隠れない、キーボード中はナビを隠す
  *   D7. 記録の読み込みに失敗しても、続きからと失敗の文を出して崩れない
  *   D8. 過去の記録を探す：箇所と中身で探し、その箇所の記録の面を開く
  *   D9. ご利用の状態は最下部の1行。使えない状態だけ「アカウント設定を開く」。利用規約・プライバシーポリシーはアカウントメニュー
@@ -128,7 +128,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       check(`D4 ${name}：最近の備えは続きからを重ねず、最近触った順に5件`, JSON.stringify(d.rows.map((x) => x.href)) === JSON.stringify(['/prep/rom/8-28', '/prep/jhn/3-16', '/prep/mat/5-3', '/prep/eph/2-8', '/prep/act/2-1']), JSON.stringify(d.rows));
       check(`D4 ${name}：訳文のある箇所は「自分の訳文あり」。viewed_items は読まない`, /^記録：なし\|自分の訳文：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：[^|]*\|自分の訳文：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：なし\|自分の訳文：あり（この端末）/.test(d.rows[1].m) && reads.viewed === 0 && reads.collected === 1, JSON.stringify(reads));
       check(`D9 ${name}：ご利用の状態は最下部の1行（使える状態ではボタンなし）`, /ご利用中です/.test(d.plan) && !d.planGo && d.planLines < 60, JSON.stringify({ plan: d.plan, h: d.planLines }));
-      if (name !== 'PC') check(`D6 ${name}：下部ナビは［ホーム｜読む｜記録する］、読む・記録するは続きからの箇所へ`, d.nav === 'ホーム,読む,記録する' && d.navHref === '/prep/dashboard,/prep/luk/1-1-4#m=text,/prep/luk/1-1-4#m=collected' && !d.off, JSON.stringify(d));
+      if (name !== 'PC') check(`D6 ${name}：下部ナビは［ホーム｜読む｜書き出す］（#775）、読む・書き出すは続きからの箇所へ`, d.nav === 'ホーム,読む,書き出す' && d.navHref === '/prep/dashboard,/prep/luk/1-1-4#m=text,/prep/luk/1-1-4#m=export' && !d.off, JSON.stringify(d));
       check(`D1 ${name}：ページのエラーなし`, page.errors.length === 0, page.errors.join(' | '));
       if (name !== 'PC') {
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -200,7 +200,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const d = await read(page);
       check(`D5 ${name}：初めての面は箇所の入力が主役、下にテーマ（季節のカードは期間内だけ）。ほかの枠は出さない`, d.hero && d.secs.join() === 'dsh-find-sec,dsh-theme-sec,dsh-plan' && d.heads.join() === '今日は、どこを開きますか。,テーマから開く' && d.themes.join() === seasonNames() && !d.cont && !d.past, JSON.stringify(d));
       check(`D5 ${name}：はみ出しなし・エラーなし`, d.over <= 0 && page.errors.length === 0, `over=${d.over} ${page.errors.join(' | ')}`);
-      if (name !== 'PC') check(`D6 ${name}：開く箇所が無いので読む・記録するは押せない印`, d.nav === 'ホーム,読む,記録する' && d.off === 'text,collected', JSON.stringify(d));
+      if (name !== 'PC') check(`D6 ${name}：開く箇所が無いので読む・書き出すは押せない印`, d.nav === 'ホーム,読む,書き出す' && d.off === 'text,export', JSON.stringify(d));
       await ctx.close();
     }
     /* D10：季節のカードは期間内だけ */

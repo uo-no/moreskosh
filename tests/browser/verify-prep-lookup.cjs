@@ -27,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -137,7 +138,7 @@ const vis = async (page, sel) => { for (const h of await page.$$(sel)) if (await
 const tap = async (page, sel) => { const h = await vis(page, sel); if (!h) throw new Error('見えない：' + sel); await h.click(); };
 const count = (page) => page.waitForSelector('#cmp-lookup .cmp-lk-count b', { timeout: 20000 }).then((h) => h.textContent());
 const text = (page, sel) => page.$eval(sel, (e) => e.innerText).catch(() => '');
-const st = (page) => page.evaluate(() => { const s = window.__compare.state; return { ref: `${s.ref.book} ${s.ref.ch}:${s.ref.from}-${s.ref.to}`, sel: s.selVid, look: s.look, back: s.linkBack && s.linkBack.label, units: window.__compare.visibleUnits() }; });
+const st = (page) => page.evaluate(() => { const s = window.__compare.state; return { ref: `${s.ref.book} ${s.ref.ch}:${s.ref.from}-${s.ref.to}`, sel: s.selVid, look: s.look, back: s.linkBack && s.linkBack.label, units: window.__compare.visibleUnits(), pn: s.panel }; });
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1 || [...document.querySelectorAll('#cmp-lookup')].some((e) => !e.hidden && e.scrollWidth > e.clientWidth + 1));
 
 async function flow(browser, base, w, h) {
@@ -220,7 +221,7 @@ async function flow(browser, base, w, h) {
     await openRow(4);
     let s = await st(page);
     const hit = await page.evaluate(() => { const x = window.__compare.state; const t = x.byVid.get(x.selVid); return t && t.lemma; });
-    ok('L6 その節の1節ずつの面・当たった語の選択', s.units.includes('text') && !s.look && s.ref !== start.ref && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
+    ok('L6 その節の1節ずつの面・当たった語の選択', (mob ? s.pn === 'cmp' : s.units.includes('text')) && !s.look && s.ref !== start.ref && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
     const backs = await page.$$eval('[data-act="link-back"], [data-lk="back"]', (a) => a.filter((x) => x.offsetParent).length);
     ok('L6 戻る操作は1つ', backs === 1, String(backs));
     await sh('05-compare');
@@ -228,10 +229,10 @@ async function flow(browser, base, w, h) {
     ok('L7 再読み込みしても戻り先が残る', (await st(page)).back === s.back && !!s.back, s.back);
     await tap(page, '[data-act="link-back"]'); await page.waitForTimeout(300); await wsReady(page);
     s = await st(page);
-    ok('L7 戻ると元の箇所・語・本文のタブ', s.ref === start.ref && s.sel === start.sel && JSON.stringify(s.units) === JSON.stringify(start.units) && !s.back, JSON.stringify(s));
+    ok('L7 戻ると元の箇所・語・本文のタブ', s.ref === start.ref && s.sel === start.sel && JSON.stringify(s.units) === JSON.stringify(start.units) && !s.back && !s.pn, JSON.stringify(s));
 
     /* 履歴から再実行 → 開く → 結果へ戻る → 元の箇所へ */
-    await tap(page, '[data-look="lookup"]');
+    await openLookup(page);
     await page.waitForSelector('#cmp-lookup [data-lk="run-item"]');
     await page.waitForSelector('#cmp-lookup [data-lk="run-sel"]');
     ok('L9 実行した探し方が履歴に残る', (await page.$$('#cmp-lookup [data-lk="run-item"]')).length >= 1 && /まだありません/.test(await text(page, '#cmp-lookup')));
@@ -239,12 +240,12 @@ async function flow(browser, base, w, h) {
     await page.click('#cmp-lookup [data-lk="run-item"]');
     await count(page);
     await openRow(6);
-    await tap(page, '[data-look="lookup"]');
+    await openLookup(page);
     await page.waitForSelector('.cmp-lk-r');
     ok('L8 結果に戻ると続きから', (await page.$eval('#cmp-lookup', (e) => e.scrollTop)) > 100, String(await page.$eval('#cmp-lookup', (e) => e.scrollTop)));
     ok('L8 結果の「← 戻る」は元の箇所', (await text(page, '[data-lk="back"]')).trim() === '← 戻る' && /ヨハネの福音書 1:1–5へ戻る/.test(await page.getAttribute('[data-lk="back"]', 'aria-label')));
     await openRow(2);
-    await tap(page, '[data-look="lookup"]');
+    await openLookup(page);
     await page.waitForSelector('[data-lk="back"]');
     await page.click('[data-lk="back"]'); await page.waitForTimeout(300); await wsReady(page);
     s = await st(page);
@@ -254,7 +255,7 @@ async function flow(browser, base, w, h) {
     /* 本文で別の語を選んでから「調べる」へ：その語の組み立てが出る。前の結果も開ける */
     await page.evaluate(() => window.__compare.selectToken('n43001004004'));
     await page.waitForTimeout(300);
-    await tap(page, '[data-look="lookup"]');
+    await openLookup(page);
     await page.waitForSelector('#cmp-lookup [data-lk="run-sel"]');
     ok('L1 別の語を選ぶと、その語の組み立てに替わる', /εἰμί/.test((await text(page, '#cmp-lookup [data-chip="word"]')).normalize('NFC')));
     await page.click('#cmp-lookup [data-lk="results"]');
@@ -267,7 +268,7 @@ async function flow(browser, base, w, h) {
     ok('L9 保存と、後からの名前', /いのちをこの書で/.test(await text(page, '#cmp-lookup [data-lk="run-item"]')));
     await sh('07-saved');
     await page.goto(base + '/prep/rom/1-1-7'); await wsReady(page);
-    await tap(page, '[data-look="lookup"]');
+    await openLookup(page);
     await page.click('#cmp-lookup [data-lk="run-item"]');
     ok('L9 箇所を替えても、その箇所の書で当て直す', (await count(page)) === countWord(['ROM'], { lemma: WORD }), await count(page));
 
@@ -288,7 +289,7 @@ async function flow(browser, base, w, h) {
 
     /* 旧約 */
     await page.goto(base + '/prep/gen/1-1-5'); await wsReady(page);
-    await tap(page, '[data-look="lookup"]');
+    await openLookup(page);
     const ot = await text(page, '#cmp-lookup');
     ok('L11 旧約：使えない理由を画面に出す', /旧約の本文からは/.test(ot) && /範囲「この書」は使えません/.test(ot));
     await sh('09-ot');
@@ -305,7 +306,7 @@ async function broken(browser, base) {
     let down = true;
     await page.route('**/assets/data/lookup/nt.json', (r) => (down ? r.abort() : r.continue()));
     await page.goto(base + '/prep/jhn/1-1-5#t=4.3'); await wsReady(page);
-    await tap(page, '[data-look="lookup"]');
+    await openLookup(page);
     await page.waitForSelector('[data-lk="run-sel"]', { timeout: 20000 });
     await page.click('[data-lk="run-sel"]');
     await page.waitForSelector('[data-lk="retry"]', { timeout: 20000 });

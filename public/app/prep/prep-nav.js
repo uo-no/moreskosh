@@ -1,9 +1,9 @@
 /*
- * prep-nav.js — FishGate のスマホ幅の下部ナビ（キュー #646。#719 で浮くピル型、#738 で3項目）
+ * prep-nav.js — FishGate のスマホ幅の下部ナビ（キュー #646。#719 で浮くピル型、#738 で3項目、#775 でホーム／読む／書き出す）
  *
  * スマホ幅（760px 以下）では画面を分割せず、1画面に1つの面だけを出し、面の切り替えを画面下部のこのナビで行う。
  * ホーム（/prep/dashboard）と作業台（/prep/{書名コード}/{範囲}）で同じ3項目を同じ並び・同じ見た目で出し、移動の感覚を途切れさせない。
- * 項目：ホーム／読む（項目の id は text）／記録する（id は collected）。
+ * 項目：ホーム／読む（項目の id は text）／書き出す（id は export）。
  * アイコン（app/prep/prep-icons.js。読み込まれていなければ文字だけ）と文字の両方を付ける。
  * 現在地は aria-current="page" と、カプセル型の背景＋塗りのアイコン＋濃い文字で示す（非選択は線画＋文字）。PC 幅では出さない（見た目は css/prep-nav.css）。
  *
@@ -15,13 +15,13 @@
   'use strict';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* 項目 id → アイコンの名前（app/prep/prep-icons.js） */
-  const ICON_OF = { home: 'home', text: 'read', collected: 'record' };
-  /* 3項目（#738：三面の骨格。ホーム／読む／記録する）。検索は面から外し、読むの中の切り替え［本文｜調べる］に置く（compare-page.js）。
-     ラベルは作業台・ホームで共通 */
+  const ICON_OF = { home: 'home', text: 'read', export: 'export' };
+  /* 3項目（#775）。並行・参考／辞書／比較／検索は、読むの中の切り替えの帯に置く（compare-page.js の renderPanel）。
+     記録の面は「書き出す」のシートの「記録を開く」から開く（下部ナビの「記録する」は外した）。ラベルは作業台・ホームで共通 */
   const ITEMS = [
     { id: 'home', label: 'ホーム' },
     { id: 'text', label: '読む' },   /* #719：「本文」→「読む」 */
-    { id: 'collected', label: '記録する' },   /* #738：「記録」→「記録する」。項目の id は collected のまま */
+{ id: 'export', label: '書き出す' },
   ];
   function icon(id, on) {
     const I = window.PrepIcons;

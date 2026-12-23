@@ -1,19 +1,18 @@
 #!/usr/bin/env node
 /**
- * verify-prep-mat-zone.cjs — FishGate 節の材料の置き場所（キュー #726）のブラウザ検証
+ * verify-prep-mat-zone.cjs — FishGate の節の材料（並行箇所・相互参照・本文の違い）のブラウザ検証（キュー #726。#775 で置き場所がパネルに替わった）
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
- *   Z1. スマホ（390×844）の1節ずつ：本文の面の下に別の領域（.cmp-mz）。中は見出し「並行箇所」「相互参照」（折りたたみではない）。
- *       カードは今の形（箇所名・＋ 記録する）のまま横に並び、横スクロールで選べる（スクロールバーなし）。本文の下には並行箇所・相互参照を続けない
- *   Z2. 境目：上下にドラッグで配分が変わる。下へ寄せると見出しの帯（件数の1行）だけ残る（本文側は広がる）。
- *       上へ寄せても本文は消えない（最小の高さが残る）。押すと見出しだけ⇄元の高さ。高さは端末に残る（再読み込み後も同じ）。キーボード（↑↓）でも動く
- *   Z3. 相互参照は今の頁の節に追随する（1節ずつで次の頁へ送ると見出しの節が替わる）
- *   Z4. 本文の違い：1節ずつではその節の頁の本文の行の下に「本文の違い」。本文の下（末尾の注釈）には出さない。
- *       本文（読む）では違いのある節の番号の横に小さい印だけ。印を押すと1節ずつのその節の頁が開き、「本文の違い」が見える
+ *   #775：本文の下の「節の材料の置き場所」（.cmp-mz）と境目のドラッグ（旧 Z2）は廃止。並行箇所・相互参照は切り替えの帯の「並行・参考」に出す
+ *   （高さのドラッグ・払う・キーボードは verify-prep-mobile-panel.cjs の P4）。
+ *   Z1. スマホ（390×844）の「並行・参考」：見出し「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）。本文・比較の中には続けない
+ *   Z3. 相互参照は選んでいる節に追随する（比較で次の頁へ送ると、「並行・参考」の見出しの節が替わる）
+ *   Z4. 本文の違い：比較ではその節の頁の本文の行の下に「本文の違い」。本文の下（末尾の注釈）には出さない。
+ *       本文（読む）では違いのある節の番号の横に小さい印だけ。印を押すと比較のその節の頁が開き、「本文の違い」が見える
  *   Z5. 記録する導線：カードの「＋ 記録する」が残り、押すと記録される
- *   Z6. 本文（読む）でも同じ領域が出て、本文の最後の行は領域の上で終わる（ピルに隠れない）
- *   Z7. 旧約の箇所（スマホ）でも同じ領域
- *   Z8. PC（1280×900）：従来どおり（本文の下に本文の違い・並行箇所の注釈、領域・印は無い）。材料の一覧に休眠の訳（Karl XII・RVR1909）は出ない（仕様追加）。
+ *   Z6. 本文の最後の行は帯の上で終わる（帯に隠れない）
+ *   Z7. 旧約の箇所（スマホ）でも同じ
+ *   Z8. PC（1280×900）：従来どおり（本文の下に本文の違いの注釈、印は無い）。材料の一覧に休眠の訳（Karl XII・RVR1909）は出ない（仕様追加）。
  *       保存済みの構成で選んでいるものは外せるよう一覧に残る
  *   あわせて：ページのエラーなし
  *
@@ -23,6 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openTab, closeTab } = require('./lib/prep-mobile-nav.cjs');
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
@@ -73,29 +73,6 @@ async function ready(page) {
   await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
   await page.waitForTimeout(1000);
 }
-const zoneInfo = (page) => page.evaluate(() => {
-  const z = document.querySelector('.cmp-pane > .cmp-mz');
-  if (!z) return null;
-  const bar = z.querySelector('.cmp-mz-bar').getBoundingClientRect();
-  const pill = document.querySelector('.cmp-pill-h');
-  const pr = pill && getComputedStyle(pill).display !== 'none' ? pill.getBoundingClientRect() : null;
-  const body = document.querySelector('.cmp-pane:has(> .cmp-mz) > .cmp-body').getBoundingClientRect();
-  return {
-    h: parseFloat(z.style.getPropertyValue('--mz-h')), barTop: Math.round(bar.top), barBottom: Math.round(bar.bottom), pillTop: pr ? Math.round(pr.top) : null,
-    bodyH: Math.round(body.height), bodyBottom: Math.round(body.bottom), sum: z.querySelector('.cmp-mz-sum').textContent, min: z.classList.contains('is-min'),
-  };
-});
-/* 境目をドラッグ（マウスの押す・動かす・離す＝pointer の一連） */
-async function dragBar(page, dy) {
-  const b = await page.locator('.cmp-mz-bar').boundingBox();
-  const x = b.x + b.width / 2, y = b.y + b.height / 2;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  for (let i = 1; i <= 8; i++) await page.mouse.move(x, y + (dy * i) / 8);
-  await page.mouse.up();
-  await page.waitForTimeout(200);
-}
-
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
@@ -104,81 +81,39 @@ async function dragBar(page, dy) {
   try {
     /* ───── Z1〜Z5：スマホの1節ずつ（マルコ 1:1–8。1:1 に本文の違い、並行箇所・相互参照あり）───── */
     {
-      const { ctx, page } = await open(browser, base + '/prep/mrk/1-1-8', { store: { prep_mz_h_v1: '200' } });
+      const { ctx, page } = await open(browser, base + '/prep/mrk/1-1-8');
+      await openTab(page, 'xref');
+      await page.waitForSelector('#cmp-pn .cmp-xr-ref .cmp-link-i', { timeout: 15000 }).catch(() => {});
+      const heads = () => page.evaluate(() => [...document.querySelectorAll('#cmp-pn .cmp-xr-t')].map((h) => h.tagName + ':' + h.textContent));
       const z1 = await page.evaluate(() => {
-        const z = document.querySelector('.cmp-pane > .cmp-mz');
-        const pane = z && z.parentElement;
-        const body = pane && pane.querySelector(':scope > .cmp-body');
-        const heads = z ? [...z.querySelectorAll('.cmp-mz-h')].map((h) => ({ tag: h.tagName, t: h.firstChild.textContent })) : [];
-        return {
-          zone: !!z, after: !!(z && z.previousElementSibling === body), heads, details: z ? z.querySelectorAll('details').length : -1,
-          inBody: body ? body.querySelectorAll('.cmp-pl-note, .cmp-xr-sec, .cmp-na28-note, .cmp-page-x').length : -1,
-          paged: !!(body && body.classList.contains('cmp-paged')),
-        };
+        const li = [...document.querySelectorAll('#cmp-pn .cmp-xr-pl .cmp-link-i')];
+        return { details: document.querySelectorAll('#cmp-pn .cmp-xr details').length, n: li.length, card: !!li[0] && !!li[0].querySelector('.cmp-link-go') && !!li[0].querySelector('.cmp-link-rec'), xr: document.querySelectorAll('#cmp-pn .cmp-xr-ref .cmp-link-i').length,
+          mz: document.querySelectorAll('.cmp-mz').length, inBody: document.querySelectorAll('#cmp-main > .cmp-pane :is(.cmp-pl-note, .cmp-xr-sec, .cmp-na28-note)').length };
       });
-      check('Z1 1節ずつ：本文の面の下に別の領域があり、見出しは「並行箇所」「相互参照」（折りたたみではない）', z1.zone && z1.after && z1.paged && z1.heads.map((h) => h.tag + ':' + h.t).join() === 'H3:並行箇所,H3:相互参照' && z1.details === 0, JSON.stringify(z1));
-      check('Z1 本文の下（末尾の注釈の頁）には並行箇所・相互参照・本文の違いを続けない', z1.inBody === 0, JSON.stringify(z1));
-      const row = await page.evaluate(() => {
-        const ol = document.querySelector('.cmp-mz-pl .cmp-link-list');
-        const li = [...ol.querySelectorAll(':scope > .cmp-link-i')];
-        const tops = li.slice(0, 3).map((e) => Math.round(e.getBoundingClientRect().top));
-        const cs = getComputedStyle(ol);
-        const before = ol.scrollLeft;
-        ol.scrollLeft = 400;
-        const moved = ol.scrollLeft > before;
-        ol.scrollLeft = 0;
-        return { n: li.length, sameRow: tops.every((t) => t === tops[0]), ox: cs.overflowX, sbw: cs.scrollbarWidth, wide: ol.scrollWidth > ol.clientWidth, moved,
-          card: !!li[0].querySelector('.cmp-link-go') && !!li[0].querySelector('.cmp-link-rec'), xr: document.querySelectorAll('.cmp-mz-xr .cmp-link-list > .cmp-link-i').length };
-      });
-      check('Z1 カード（箇所名・＋ 記録する）は横に並び、横スクロールで選べる（スクロールバーなし）', row.n >= 2 && row.sameRow && row.ox === 'auto' && row.sbw === 'none' && row.wide && row.moved && row.card && row.xr >= 2, JSON.stringify(row));
-      await shot(page, 'sp-compare');
+      const h1 = await heads();
+      check('Z1 「並行・参考」に見出し「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）', h1.length === 2 && /^H3:並行箇所/.test(h1[0]) && /^H3:1節の相互参照/.test(h1[1]) && z1.details === 0 && z1.n >= 2 && z1.card && z1.xr >= 2, JSON.stringify({ h1, z1 }));
+      check('Z1 本文の下には並行箇所・相互参照・本文の違いを続けない（置き場所も無い）', z1.inBody === 0 && z1.mz === 0, JSON.stringify(z1));
+      await shot(page, 'sp-xref');
 
-      /* Z2：境目 */
-      const a = await zoneInfo(page);
-      check('Z2 既定（保存 200px）：境目の帯はピルの上に見えている', a && a.h === 200 && a.barBottom <= a.pillTop && /並行箇所 \d+・相互参照 \d+/.test(a.sum), JSON.stringify(a));
-      await dragBar(page, -150);
-      const b = await zoneInfo(page);
-      check('Z2 境目を上へドラッグすると領域が広がり、本文が狭まる', b.h >= a.h + 120 && b.bodyH <= a.bodyH - 120, `${a.h}→${b.h} / 本文 ${a.bodyH}→${b.bodyH}`);
-      await dragBar(page, -900);
-      const c = await zoneInfo(page);
-      check('Z2 上へ寄せきっても本文は消えない（96px 以上残る）', c.bodyH >= 96 && c.barTop >= 96, JSON.stringify(c));
-      await dragBar(page, 1200);
-      const d = await zoneInfo(page);
-      const sumVisible = await page.evaluate(() => { const r = document.querySelector('.cmp-mz-sum').getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && e.closest('.cmp-mz-bar')); });
-      check('Z2 下へ寄せきると見出しの帯（件数の1行）だけが残り、本文側が広がる', d.min && d.h === 44 && d.barBottom <= d.pillTop && sumVisible && d.bodyH > a.bodyH + 100, JSON.stringify(d));
-      await shot(page, 'sp-compare-min');
-      await page.click('.cmp-mz-bar');
-      await page.waitForTimeout(200);
-      const e = await zoneInfo(page);
-      check('Z2 境目を押すと元の高さへ戻る（見出しだけ⇄元の高さ）', !e.min && e.h > 44, JSON.stringify(e));
-      await page.click('.cmp-mz-bar');
-      await page.waitForTimeout(200);
-      const f = await zoneInfo(page);
-      check('Z2 もう一度押すと見出しだけ', f.min && f.h === 44, JSON.stringify(f));
-      await page.focus('.cmp-mz-bar');
-      await page.keyboard.press('ArrowUp');
-      await page.keyboard.press('ArrowUp');
-      await page.waitForTimeout(150);
-      const g = await zoneInfo(page);
-      const aria = await page.evaluate(() => { const b2 = document.querySelector('.cmp-mz-bar'); return { role: b2.getAttribute('role'), now: b2.getAttribute('aria-valuenow'), tab: b2.tabIndex }; });
-      check('Z2 キーボード（↑）でも広がる（role=separator・aria-valuenow）', g.h === 44 + 96 && aria.role === 'separator' && aria.now === '140' && aria.tab === 0, JSON.stringify({ g, aria }));
-      await page.reload();
-      await ready(page);
-      const h2 = await zoneInfo(page);
-      check('Z2 高さは端末に残る（再読み込み後も同じ）', h2 && h2.h === 140, JSON.stringify(h2));
-      await page.evaluate(() => { const z = document.querySelector('.cmp-mz-bar'); z.focus(); });
-      await page.keyboard.press('ArrowUp');
-      await page.waitForTimeout(150);
-
-      /* Z3：相互参照は今の頁の節 */
-      const x1 = await page.evaluate(() => document.querySelector('.cmp-mz-xr .cmp-mz-at').textContent);
-      await page.click('.cmp-pill-h [data-act="pg-next"]');
-      await page.waitForFunction(() => window.__compare.state.selVerse === 2, null, { timeout: 5000 }).catch(() => {});
-      await page.waitForFunction(() => { const e = document.querySelector('.cmp-mz-xr .cmp-mz-at'); return e && e.textContent === '2節'; }, null, { timeout: 8000 }).catch(() => {});
-      const x2 = await page.evaluate(() => ({ at: document.querySelector('.cmp-mz-xr .cmp-mz-at').textContent, sum: document.querySelector('.cmp-mz-sum').textContent, n: document.querySelector('.cmp-mz-xr .cmp-mz-n').textContent }));
-      check('Z3 1節ずつで次の頁へ送ると、相互参照の見出しの節が替わる（1節 → 2節）', x1 === '1節' && x2.at === '2節' && x2.sum.includes('相互参照 ' + x2.n.replace(/[^\d]/g, '')), JSON.stringify({ x1, x2 }));
-      await page.click('.cmp-pill-h [data-act="pg-prev"]');
+      /* Z5：記録する */
+      const rec = page.locator('#cmp-pn .cmp-xr-pl .cmp-link-rec').first();
+      const before = await rec.evaluate((b2) => ({ dis: b2.disabled, t: b2.textContent }));
+      await rec.click();
       await page.waitForTimeout(800);
+      const recAfter = await page.evaluate(() => ({ t: document.querySelector('#cmp-pn .cmp-xr-pl .cmp-link-rec').textContent, toast: (document.querySelector('.cmp-toast') || {}).textContent || '' }));
+      check('Z5 カードの「＋ 記録する」が残り、押すと記録される', !before.dis && before.t === '＋ 記録する' && recAfter.t === '記録しました' && /を記録しました/.test(recAfter.toast), JSON.stringify({ before, recAfter }));
+
+      /* Z3：相互参照は選んでいる節 */
+      await openTab(page, 'cmp');
+      await ready(page);
+      await page.click('#cmp-pn [data-act="pg-next"]');
+      await page.waitForFunction(() => window.__compare.state.selVerse === 2, null, { timeout: 5000 }).catch(() => {});
+      await openTab(page, 'xref');
+      await page.waitForTimeout(800);
+      const h2 = await heads();
+      check('Z3 比較で次の頁へ送ると、「並行・参考」の見出しの節が替わる（1節 → 2節）', h2.some((h) => /^H3:2節の相互参照/.test(h)), JSON.stringify(h2));
+      await openTab(page, 'cmp');
+      await ready(page);
 
       /* Z4：本文の違い（1節ずつ） */
       const v1 = await page.evaluate(() => {
@@ -191,23 +126,14 @@ async function dragBar(page, dy) {
       });
       check('Z4 1節ずつ：違いのある節（1:1）の頁の本文の行の下に「本文の違い」。違いの無い節の頁と本文の末尾には出さない', v1.has && v1.head.startsWith('本文の違い') && /NA28/.test(v1.na28) && v1.afterRows && !v1.noteEnd && !v1.others.includes('2') && !v1.others.includes('3'), JSON.stringify(v1));
 
-      /* Z5：記録する */
-      const rec = page.locator('.cmp-mz-pl .cmp-link-rec').first();
-      const before = await rec.evaluate((b2) => ({ dis: b2.disabled, t: b2.textContent }));
-      await rec.evaluate((b2) => b2.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
-      await rec.click();
-      await page.waitForTimeout(800);
-      const recAfter = await page.evaluate(() => ({ t: document.querySelector('.cmp-mz-pl .cmp-link-rec').textContent, toast: (document.querySelector('.cmp-toast') || {}).textContent || '' }));
-      check('Z5 カードの「＋ 記録する」が残り、押すと記録される', !before.dis && before.t === '＋ 記録する' && recAfter.t === '記録しました' && /を記録しました/.test(recAfter.toast), JSON.stringify({ before, recAfter }));
-
       /* Z4：本文（読む）の印 → 1節ずつのその節 */
-      await page.click('.cmp-pill-h .cmp-rtab[data-rtab="read"]');
+      await closeTab(page);
       await ready(page);
       const marks = await page.evaluate(() => {
         const ms = [...document.querySelectorAll('.cmp-body .cmp-vd')];
         const r = ms[0] && ms[0].getBoundingClientRect();
         return { vs: ms.map((m) => m.dataset.v), prevIsVh: ms.every((m) => m.previousElementSibling && m.previousElementSibling.matches('.cmp-vh')), w: r ? Math.round(r.width) : 0, label: ms[0] ? ms[0].getAttribute('aria-label') : '',
-          note: document.querySelectorAll('.cmp-body .cmp-na28-note, .cmp-body .cmp-vd-box').length };
+          note: document.querySelectorAll('#cmp-main > .cmp-pane .cmp-na28-note, #cmp-main > .cmp-pane .cmp-vd-box').length };
       });
       check('Z4 本文：違いのある節の番号の横に小さい印だけ（本文の違いの中身は出さない）', marks.vs.includes('1') && !marks.vs.includes('2') && marks.prevIsVh && marks.w <= 12 && marks.note === 0 && /本文の違い/.test(marks.label), JSON.stringify(marks));
       await shot(page, 'sp-read-mark');
@@ -220,23 +146,19 @@ async function dragBar(page, dy) {
         const pg = [...body.querySelectorAll(':scope > .cmp-page')][i];
         const box = pg && pg.querySelector('.cmp-vd-box');
         const br = box && box.getBoundingClientRect(), pr = pg.getBoundingClientRect();
-        return { paged: true, v: pg && pg.dataset.v, sel: window.__compare.state.selVerse, tab: document.querySelector('.cmp-pill-h .cmp-rtab.on').dataset.rtab, box: !!box, seen: !!br && br.top < pr.bottom && br.bottom > pr.top };
+        return { paged: true, v: pg && pg.dataset.v, sel: window.__compare.state.selVerse, tab: document.querySelector('#cmp-pn .cmp-pn-b.on').dataset.pn, box: !!box, seen: !!br && br.top < pr.bottom && br.bottom > pr.top };
       });
-      check('Z4 印を押すと1節ずつのその節（1:4）の頁が開き、「本文の違い」が見える', jump.paged && jump.v === '4' && jump.sel === 4 && jump.tab === 'text' && jump.box && jump.seen, JSON.stringify(jump));
+      check('Z4 印を押すとパネルの比較のその節（1:4）の頁が開き、「本文の違い」が見える', jump.paged && jump.v === '4' && jump.sel === 4 && jump.tab === 'cmp' && jump.box && jump.seen, JSON.stringify(jump));
       await shot(page, 'sp-compare-vd');
 
-      /* Z6：本文（読む）でも同じ領域。最後の行は領域の上で終わる */
-      await page.click('.cmp-pill-h .cmp-rtab[data-rtab="read"]');
-      await ready(page);
+      /* Z6：本文の最後の行は帯の上で終わる */
+      await closeTab(page);
       const r6 = await page.evaluate(() => {
-        const body = document.querySelector('.cmp-pane:has(> .cmp-mz) > .cmp-body');
-        if (!body) return null;
+        const body = document.querySelector('#cmp-main > .cmp-pane > .cmp-body');
         body.scrollTop = body.scrollHeight;
-        const last = body.querySelector('.cmp-run').getBoundingClientRect();
-        const z = document.querySelector('.cmp-mz').getBoundingClientRect();
-        return { last: Math.round(last.bottom), zoneTop: Math.round(z.top), heads: [...document.querySelectorAll('.cmp-mz-h')].length };
+        return { last: Math.round([...body.querySelectorAll('.cmp-run')].pop().getBoundingClientRect().bottom), band: Math.round(document.querySelector('#cmp-pn').getBoundingClientRect().top) };
       });
-      check('Z6 本文（読む）でも同じ領域が出て、本文の最後の行は領域の上で終わる', r6 && r6.heads === 2 && r6.last <= r6.zoneTop, JSON.stringify(r6));
+      check('Z6 本文の最後の行は帯の上で終わる', r6.last <= r6.band, JSON.stringify(r6));
       await shot(page, 'sp-read');
       errors.push(...page.errors);
       await ctx.close();
@@ -245,9 +167,10 @@ async function dragBar(page, dy) {
     /* ───── Z7：旧約の箇所（スマホ）───── */
     {
       const { ctx, page } = await open(browser, base + '/prep/deu/6-4-9');
-      await page.waitForSelector('.cmp-pane > .cmp-mz', { timeout: 10000 }).catch(() => {});
-      const ot = await page.evaluate(() => ({ zone: !!document.querySelector('.cmp-pane > .cmp-mz'), heads: [...document.querySelectorAll('.cmp-mz-h')].map((h) => h.firstChild.textContent), inBody: document.querySelectorAll('.cmp-body .cmp-pl-note, .cmp-body .cmp-xr-sec').length }));
-      check('Z7 旧約の箇所（申命記 6:4–9）でも同じ領域（並行箇所・相互参照）', ot.zone && ot.heads.join() === '並行箇所,相互参照' && ot.inBody === 0, JSON.stringify(ot));
+      await openTab(page, 'xref');
+      await page.waitForSelector('#cmp-pn .cmp-link-i', { timeout: 10000 }).catch(() => {});
+      const ot = await page.evaluate(() => ({ heads: [...document.querySelectorAll('#cmp-pn .cmp-xr-t')].map((h) => h.textContent), inBody: document.querySelectorAll('#cmp-main > .cmp-pane :is(.cmp-pl-note, .cmp-xr-sec)').length }));
+      check('Z7 旧約の箇所（申命記 6:4–9）でも「並行・参考」に並行箇所・相互参照', /^並行箇所/.test(ot.heads[0]) && /相互参照/.test(ot.heads[1]) && ot.inBody === 0, JSON.stringify(ot));
       await shot(page, 'sp-ot');
       errors.push(...page.errors);
       await ctx.close();

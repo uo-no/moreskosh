@@ -17,6 +17,7 @@
  */
 'use strict';
 const { chromium } = require('playwright');
+const { openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { placeUrl } = require('./lib/place-url.cjs');
@@ -359,21 +360,21 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   check('モバイル幅（390px）：確認画面が横にはみ出さない', mobileOk, mobileDetail);
   await mp.goto(`${base}/prep/psa/23-1-6`);
   await mp.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
-  const mo = await mp.evaluate(() => ({ panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), on: [...document.querySelectorAll('#cmp-mnav .pnav-i:not(.is-off)')].map((b) => b.dataset.pnav).join(), off: [...document.querySelectorAll('#cmp-mnav .pnav-i.is-off')].map((b) => b.dataset.pnav).join(), cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav, doc: document.documentElement.scrollWidth }));
-  check('#595 モバイル幅：旧約は本文の面1つだけ（#730：既定は口語訳。#720：下部ナビ3項目はすべて押せる・はみ出しなし）', mo.panes === 'otread' && mo.on === 'home,text,collected' && mo.off === '' && mo.cur === 'text' && mo.doc <= 391, JSON.stringify(mo));
+  const mo = await mp.evaluate(() => ({ panes: [...document.querySelectorAll('#cmp-main > .cmp-pane')].map((p) => p.dataset.unit).join(), on: [...document.querySelectorAll('#cmp-mnav .pnav-i:not(.is-off)')].map((b) => b.dataset.pnav).join(), off: [...document.querySelectorAll('#cmp-mnav .pnav-i.is-off')].map((b) => b.dataset.pnav).join(), cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav, doc: document.documentElement.scrollWidth }));
+  check('#595 モバイル幅：旧約は本文の面1つだけ（#730：既定は口語訳。#720：下部ナビ3項目はすべて押せる・はみ出しなし）', mo.panes === 'otread' && mo.on === 'home,text,export' && mo.off === '' && mo.cur === 'text' && mo.doc <= 391, JSON.stringify(mo));
   /* #716：旧約で押せない「語」「記録」を押すと、理由を1行で出す（何度押しても1行・状態は壊れない）。新約では出ない */
   await mp.goto(`${base}/prep/deu/6-1-9`);
   await mp.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
-  for (const id of ['collected', 'text', 'collected']) { await mp.tap(`#cmp-mnav [data-pnav="${id}"]`, { force: true }); await mp.waitForTimeout(150); }
+  await openCollected(mp); await mp.tap('#cmp-mnav [data-pnav="text"]'); await mp.waitForTimeout(150); await openCollected(mp);   /* #775：記録は「書き出す」の「記録を開く」 */
   const tt = await mp.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, t: (document.querySelector('#cmp-toast .cmp-toast-t') || {}).textContent, cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
   await mp.screenshot({ path: process.env.SHOT_OT || '/tmp/ot-reason.png' });
-  check('#720 旧約：記録は押せて記録の面が開く・理由の知らせは出ない（#716 の無効化と知らせは外した）', tt.n === 0 && tt.cur === 'collected' && tt.panes === 'collected', JSON.stringify(tt));
+  check('#720 旧約：記録は押せて記録の面が開く・理由の知らせは出ない（#716 の無効化と知らせは外した）', tt.n === 0 && tt.cur === 'export' && tt.panes === 'collected', JSON.stringify(tt));
   await mp.goto(`${base}/prep/mat/1-1-5`);
   await mp.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
   const nt = await mp.evaluate(() => ({ off: document.querySelectorAll('#cmp-mnav .is-off').length, toast: document.querySelectorAll('#cmp-toast').length }));
-  await mp.tap('#cmp-mnav [data-pnav="collected"]'); await mp.waitForTimeout(300);
+  await openCollected(mp);
   const nt2 = await mp.evaluate(() => ({ toast: document.querySelectorAll('#cmp-toast').length, cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav }));
-  check('#716 新約：記録は押せて、理由の表示は出ない（#719：「語」は下部ナビに無い）', nt.off === 0 && nt.toast === 0 && nt2.toast === 0 && nt2.cur === 'collected', JSON.stringify([nt, nt2]));
+  check('#716 新約：記録は押せて、理由の表示は出ない（#719：「語」は下部ナビに無い）', nt.off === 0 && nt.toast === 0 && nt2.toast === 0 && nt2.cur === 'export', JSON.stringify([nt, nt2]));
   await m.close();
 
   check('貼った本文を運ぶ取得が無い（URL・送信本文とも）', carried.length === 0, carried.join(' '));

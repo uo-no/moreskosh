@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openTab } = require('./lib/prep-mobile-nav.cjs');
 const { signInContext, SB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
@@ -61,7 +62,7 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
     return { ctx, page };
   }
   const READ = { compare_ot_read_v1: 'lxx:swete' };
-  const toCmp = async (page) => { await page.click('[data-otlane="otcmp"]'); await settle(page); };
+  const toCmp = async (page) => { if (await page.$('#cmp-pn')) await openTab(page, 'cmp'); else await page.click('[data-otlane="otcmp"]'); await settle(page); };   /* スマホ幅はパネルの「比較」（#775） */
   const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
   /* 画面の行：節ごとの { v, main: [{ s, id, t, n }], before: [...], after: [...] } */
   const rows = (page) => page.$$eval('.cmp-pane .cmp-verse[data-v]', (secs) => secs.map((s) => {
