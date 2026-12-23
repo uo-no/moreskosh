@@ -54,8 +54,10 @@
       loadStudentStatus();
       loadBilling();
       loadCredit();
-      scrollToRecords();
+      $('acct-target').value = A.getSaveTarget('prep');
+      scrollToSection();
     } else {
+      clearReset();
       $('acct-confirm').hidden = true;
       recClose(); recMsg('');
       if ($('acct-email-form').hidden) $('acct-email-open').hidden = false;
@@ -303,13 +305,67 @@
       recMsg(`記録を${n}件消しました。`);
     } catch (e) { $('acct-rec-count').textContent = '消せませんでした。接続を確かめて、もう一度お試しください。'; busy(btn, false); }
   });
-  /* /account#records で来たときは、記録の欄まで送る（欄はログインの確認の後に出るので、ここで送る） */
-  let toRecords = location.hash === '#records';
-  function scrollToRecords() {
-    if (!toRecords) return;
-    toRecords = false;
-    requestAnimationFrame(() => $('records').scrollIntoView());
+  /* /account#records・#fishgate で来たときは、その欄まで送る（欄はログインの確認の後に出るので、ここで送る） */
+  let toSection = location.hash === '#records' || location.hash === '#fishgate' ? location.hash.slice(1) : null;
+  function scrollToSection() {
+    if (!toSection) return;
+    const id = toSection;
+    toSection = null;
+    requestAnimationFrame(() => $(id).scrollIntoView());
   }
+
+  /* ───────── FishGate の保存先（#770：ホームのメニューから移した。意味と動作は同じ） ───────── */
+  $('acct-target').addEventListener('change', (ev) => { A.setSaveTarget('prep', ev.target.value); });
+
+  /* ───────── 続きからと最近の備えを消す（#740。#770：ホームから移した） ─────────
+     消すのは保存してある「最後の箇所」と「最近の備え」だけ（アカウントと端末）。記録と自分の訳文は消えない */
+  const PP = window.PrepPlaces;
+  let clearUndo = null;
+  function clearSay(text) {
+    const m = $('acct-clear-msg');
+    m.textContent = text || '';
+    m.hidden = !text;
+    $('acct-clear-undo').hidden = !clearUndo;
+  }
+  function clearClose() { $('acct-clear-confirm').hidden = true; $('acct-clear').hidden = false; }
+  function clearReset() { clearUndo = null; clearClose(); clearSay(''); }
+  $('acct-clear').addEventListener('click', (ev) => {
+    ev.currentTarget.hidden = true;
+    $('acct-clear-msg').hidden = true;
+    $('acct-clear-undo').hidden = true;
+    $('acct-clear-confirm').hidden = false;
+    $('acct-clear-cancel').focus();
+  });
+  $('acct-clear-cancel').addEventListener('click', () => { clearClose(); clearSay($('acct-clear-msg').textContent); $('acct-clear').focus(); });
+  $('acct-clear-go').addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    busy(btn, true);
+    let text;
+    try {
+      clearUndo = await PP.clear(A);
+      text = '消しました。記録と自分の訳文は残っています。';
+    } catch (_) {
+      clearUndo = null;
+      text = '消せませんでした。接続を確かめて、もう一度お試しください。';
+    }
+    busy(btn, false);
+    clearClose();
+    clearSay(text);
+  });
+  $('acct-clear-undo').addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    busy(btn, true);
+    let text;
+    try {
+      await PP.restore(A, clearUndo);
+      clearUndo = null;
+      text = '元に戻しました。';
+    } catch (_) {
+      text = '元に戻せませんでした。接続を確かめて、もう一度お試しください。';
+    }
+    busy(btn, false);
+    clearSay(text);
+  });
 
   /* ───────── 退会（確認1段） ───────── */
   $('acct-delete').addEventListener('click', async () => {

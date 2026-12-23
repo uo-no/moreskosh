@@ -251,7 +251,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         check('E 最近の備え（#671）：記録のある箇所を最近触った順に、範囲のリンクと種類ごとの件数・自分の訳文の印', JSON.stringify(rows) === JSON.stringify([['/prep/luk/2-1-10', 'メモ 1', true], ['/prep/luk/1-1-3', '語カード 1・メモ 1', false]]), JSON.stringify(rows));
         check('E 最近見た箇所（viewed_items）は読まない・出さない（#671）', !(await page.$('#dsh-viewed')) && !log.some((r) => /viewed_items/.test(r.path)), log.filter((r) => /viewed/.test(r.path)).map((r) => r.path).join(' '));
         const plan = await page.textContent('#dsh-plan');
-        check('E ご利用の状態（/account と同じ判定）と /account への導線（#647：導線は右上のアカウントのアイコンのメニューの1か所。ご利用中は欄にボタンを重ねない）', /月額プランをご利用中です/.test(plan) && (await page.$$('#dsh-menu [data-account-badge] a[href^="/account"]')).length === 1 && await page.$eval('#dsh-plan-go', (a) => a.hidden), plan);
+        check('E ご利用の状態（/account と同じ判定）と /account への導線（#647：導線は右上のアカウントのアイコンのメニューの1か所。ご利用中は欄にボタンを重ねない）', /月額プランをご利用中です/.test(plan) && (await page.$$('#dsh-mi-account[href^="/account"]')).length === 1 && await page.$eval('#dsh-plan-go', (a) => a.hidden), plan);
         check('E 他人のデータは出ない', !/MARK643B/.test(await page.textContent('body')));
         const heads = await page.$$eval('#dsh-in h2', (hs) => hs.filter((h) => h.offsetParent).map((h) => h.textContent));
         check('E 統計や飾りなし（#738：記録があるので テーマ・語のカードは出さない）', JSON.stringify(heads) === JSON.stringify(['別の箇所を開く', '最近の備え', '過去の記録を探す']), JSON.stringify(heads));

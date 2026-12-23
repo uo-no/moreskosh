@@ -13,7 +13,8 @@
  *   D7. 記録の読み込みに失敗しても、続きからと失敗の文を出して崩れない
  *   D8. 過去の記録を探す：箇所と中身で探し、その箇所の記録の面を開く
  *   D9. ご利用の状態は最下部の1行。使えない状態だけ「アカウント設定を開く」。利用規約・プライバシーポリシーはアカウントメニュー
- *   D10（#768）. 備えの棚のカード、状態の1行、記録0件の空表示、「書・章から選ぶ」、季節のカードの期間
+ *   D10（#768）. 備えの棚のカード、状態の1行、記録0件では出さない（#770）、「書・章から選ぶ」、季節のカードの期間
+ *   D11（#770）. 下線リンクが無い。アカウントメニューは行全体が押せる項目で、保存先の選択は無い
  *
  * 実行：node tests/browser/verify-prep-dashboard.cjs  （SHOTS=<dir> でスクリーンショットを保存。DSF=2 で高精細）
  */
@@ -100,7 +101,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
         cont: c ? { href: c.getAttribute('href'), t: c.querySelector('.dsh-cont-p').textContent, m: [...c.querySelectorAll('.dsh-cont-m')].map((e) => e.textContent) } : null,
         rows: [...document.querySelectorAll('#dsh-recent .dsh-item')].map((a) => ({ href: a.getAttribute('href'), p: a.querySelector('.dsh-item-p').textContent, m: [...a.querySelectorAll('.dsh-item-m')].map((e) => e.textContent).join('|') })),
         state: vis(document.getElementById('dsh-state')) ? document.getElementById('dsh-state').firstChild.textContent : '', stateLink: (document.querySelector('#dsh-state a') || { getAttribute: () => null }).getAttribute('href'),
-        none: vis(document.getElementById('dsh-past-none')), pastInput: vis(document.getElementById('dsh-past-q')),
+        pastInput: vis(document.getElementById('dsh-past-q')),
         hero: vis(document.getElementById('dsh-hero')), themes: [...document.querySelectorAll('#dsh-themes .dsh-card-n')].filter(vis).map((e) => e.textContent),
         words: !!document.getElementById('dsh-words'), past: vis(document.getElementById('dsh-past-sec')),
         plan: document.getElementById('dsh-plan').textContent, planGo: vis(document.getElementById('dsh-plan-go')), planLines: Math.round(document.querySelector('.dsh-plan').getBoundingClientRect().height),
@@ -137,8 +138,11 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       }
       await page.click('#dsh-menu-b');
       await shot(page, `home-${name.toLowerCase()}-menu.png`);
-      const mn = await page.evaluate(() => { const m = document.getElementById('dsh-menu').getBoundingClientRect(); return { l: m.left, r: m.right, w: innerWidth, links: Array.from(document.querySelectorAll('#dsh-menu .dsh-menu-links a')).map((a) => a.textContent + '=' + a.getAttribute('href')).join(), acct: !!document.querySelector('#dsh-menu a[href^="/account"]') }; });
-      check(`D9 ${name}：アカウントメニューに利用規約・プライバシーポリシーとアカウント設定。画面内に収まる`, mn.links === '利用規約=/terms,プライバシーポリシー=/privacy' && mn.acct && mn.l >= 0 && mn.r <= mn.w, JSON.stringify(mn));
+      const mn = await page.evaluate(() => { const box = document.getElementById('dsh-menu'); const m = box.getBoundingClientRect(); return { l: m.left, r: m.right, w: innerWidth, mail: document.getElementById('dsh-mail').textContent, select: !!box.querySelector('select'),
+        links: Array.from(box.querySelectorAll('a.dsh-mi')).map((a) => a.getAttribute('href')).join(), full: Array.from(box.querySelectorAll('a.dsh-mi')).every((a) => { const r = a.getBoundingClientRect(); return r.height >= 44 && r.width >= m.width - 3; }) }; });
+      check(`D9・D11 ${name}：アカウントメニューはメール・アカウント設定・記録の書き出し・利用規約・プライバシーポリシーが行全体で押せる。保存先の選択は無い。画面内に収まる`, mn.links === '/account?return=%2Fprep%2Fdashboard,/account?return=%2Fprep%2Fdashboard#records,/terms,/privacy' && mn.mail === 'reader@example.com' && !mn.select && mn.full && mn.l >= 0 && mn.r <= mn.w, JSON.stringify(mn));
+      const under = await page.evaluate(() => Array.from(document.querySelectorAll('a, button')).filter((e) => e.getClientRects().length && getComputedStyle(e).textDecorationLine.includes('underline')).map((e) => e.textContent));
+      check(`D11 ${name}：下線リンクが無い（開いたメニューを含む）`, under.length === 0, JSON.stringify(under));
       await page.click('#dsh-menu-b');
       await page.evaluate(() => window.scrollTo(0, 0));
       await Promise.all([page.waitForURL(/\/prep\/luk\/1-1-4$/, { timeout: 15000 }), page.click('#dsh-cont')]);
@@ -184,7 +188,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await waitReady(page);
       await shot(page, 'home-390-no-records.png');
       const d = await read(page);
-      check('D5 記録が1件も無ければ、棚は出さず、記録の欄は理由の分かる空の表示', d.secs.join() === 'dsh-cont-sec,dsh-find-sec,dsh-past-sec,dsh-plan' && d.none && !d.pastInput && d.state === '記録 0件' && d.cont.m.join('|') === '記録：まだありません|自分の訳文：まだありません' && !d.themes.length, JSON.stringify(d));
+      check('D5 記録が1件も無ければ、棚も「過去の記録を探す」も状態の1行も出さない', d.secs.join() === 'dsh-cont-sec,dsh-find-sec,dsh-plan' && !d.pastInput && !d.state && !d.past && d.cont.m.join('|') === '記録：まだありません|自分の訳文：まだありません' && !d.themes.length, JSON.stringify(d));
       await ctx.close();
     }
     /* D5：初めての面 */
@@ -227,9 +231,10 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const none = await page.textContent('#dsh-past');
       check(`D10 ${name}：箇所名・語・メモの言葉で当たり、自分の訳文（本文・訳文だけの箇所）は当たらない`, got.book === 1 && got.full === 6 && got.ch === 7 && got.ownTr === 0 && got.ownPlace === 0 && got.lemma === 1 && got.body === 1 && got.acctTr === 0 && /記録のない箇所/.test(none), JSON.stringify(got));
       await page.click('#dsh-pick-open');
-      const p1 = await page.evaluate(() => ({ open: !document.getElementById('dsh-pick').hidden, msg: document.getElementById('dsh-pick-msg').textContent, over: document.documentElement.scrollWidth - innerWidth }));
+      await shot(page, `home-${name.toLowerCase()}-picker.png`);
+      const p1 = await page.evaluate(() => ({ open: !document.getElementById('dsh-pick').hidden, msg: document.getElementById('dsh-pick').textContent.includes('入力の例') || document.getElementById('dsh-pick-msg').textContent, buttons: Array.from(document.querySelectorAll('#dsh-pick button')).map((b) => b.textContent).join(), over: document.documentElement.scrollWidth - innerWidth }));
       await page.click('#dsh-pick-open');
-      check(`D10 ${name}：「書・章から選ぶ」は常に押せて、開閉できる`, p1.open && !/読み取れません/.test(p1.msg) && p1.over <= 0 && await page.isHidden('#dsh-pick'), JSON.stringify(p1));
+      check(`D10 ${name}：「書・章から選ぶ」は常に押せて開閉できる。説明文は無く、ボタンは「開く」`, p1.open && p1.msg === '' && p1.buttons === '開く' && p1.over <= 0 && await page.isHidden('#dsh-pick'), JSON.stringify(p1));
       const hrefs = await page.$$eval('#dsh-recent .dsh-book-card', (a) => a.map((x) => x.getAttribute('href')));
       await Promise.all([page.waitForURL((u) => u.pathname === hrefs[0], { timeout: 15000 }), page.click('#dsh-recent .dsh-book-card')]);
       check(`D10 ${name}：棚のカードからその箇所が開く`, new URL(page.url()).pathname === hrefs[0] && page.errors.length === 0, page.url());
