@@ -40,12 +40,13 @@
   };
   const MORPH_ORDER = ['mood', 'tense', 'voice', 'person', 'case', 'gender', 'number'];
   /* token：bible_data トークン、decoded：decodeMorph(token) の結果。
-     ext（#758、七十人訳だけ）：この表に無い呼び名 { 項目 → { 値 → 名前 } }。MORPH_JA・POS_JA は「調べる」の選択肢にも使うので、新約に無い値はここに足さない */
-  function morphLabelJa(token, decoded, ext) {
+     ext（#758、七十人訳だけ）：この表に無い呼び名 { 項目 → { 値 → 名前 } }。MORPH_JA・POS_JA は「調べる」の選択肢にも使うので、新約に無い値はここに足さない。
+     sep（#760、七十人訳だけ）：項目の区切り。省くと「・」 */
+  function morphLabelJa(token, decoded, ext, sep) {
     const d = decoded || {}, x = ext || {}, cls = token && token.class;
     const parts = [POS_JA[cls] || (x.class && x.class[cls]) || ''];
     for (const k of ext ? MORPH_ORDER.concat('degree') : MORPH_ORDER) parts.push((d[k] && ((MORPH_JA[k] && MORPH_JA[k][d[k]]) || (x[k] && x[k][d[k]]))) || '');
-    return parts.filter(Boolean).join('・');
+    return parts.filter(Boolean).join(sep || '・');
   }
 
   /* ?ref=ROM.1.1-7 ／ ROM.1.5 ／ ROM.1（章全体）。書名コードは bible_data/nt のディレクトリ名。
