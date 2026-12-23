@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 39,
+ "checked_excerpts": 78,
  "error_count": 0,
- "warning_count": 18,
+ "warning_count": 32,
  "errors": [],
  "warnings": [
   {
@@ -127,9 +127,128 @@
    "count": 2
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-02.jsonl",
-   "excerpts": 39
+   "type": "terms_undeclared",
+   "id": "PL-T1-0041",
+   "lemmas": [
+    "ανιστημι",
+    "βουλομαι"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0042",
+   "lemmas": [
+    "συμβαινω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0044",
+   "lemmas": [
+    "πινω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0047",
+   "lemmas": [
+    "ζητεω",
+    "παλαιοσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0048",
+   "lemmas": [
+    "φωνη"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0052",
+   "lemmas": [
+    "αξιοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0053",
+   "lemmas": [
+    "γραμματευσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0054",
+   "lemmas": [
+    "βουλομαι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0055",
+   "lemmas": [
+    "ημερα",
+    "λογοσ",
+    "οιδα"
+   ],
+   "count": 3
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0056",
+   "lemmas": [
+    "κελευω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0058",
+   "lemmas": [
+    "προστιθημι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0067",
+   "lemmas": [
+    "φυλασσω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0070",
+   "lemmas": [
+    "τροποσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0071",
+   "lemmas": [
+    "αξιοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0073",
+   "lemmas": [
+    "ευχομαι"
+   ],
+   "count": 1
   },
   {
    "type": "batch_not_done",
