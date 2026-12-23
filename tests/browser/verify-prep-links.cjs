@@ -226,18 +226,18 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     const { ctx, page } = await newPage(browser, db, { width: 390, height: 844 });
     await page.goto(base + placeUrl('MAT.27.57-61'));
     await settle(page);
-    /* #775：スマホ幅の並行箇所・相互参照は、切り替えの帯の「並行・参考」（#726 の「節の材料の置き場所」から移した） */
+    /* #775：スマホ幅の並行箇所・相互参照は、切り替えの帯の「関連」（#726 の「節の材料の置き場所」から移した） */
     await openTab(page, 'xref');
     await page.waitForSelector('#cmp-pn .cmp-xr-ref', { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(500);
     const nav = await page.$$eval('[data-pnav]', (xs) => xs.length).catch(() => -1);
     const m = await page.evaluate(() => ({ pl: !!document.querySelector('#cmp-pn .cmp-xr-pl .cmp-link-i'), inBody: document.querySelectorAll('.cmp-body .cmp-pl-note, .cmp-body .cmp-xr-sec').length, xr: (document.querySelector('#cmp-pn .cmp-xr-ref .cmp-xr-t') || {}).textContent || '', tabs: [...document.querySelectorAll('.cmp-itab')].map((b) => b.dataset.itab).join('|') }));
-    check('K9 スマホ幅：並行箇所は「並行・参考」に出る（本文の中には続けない。#775）', m.pl && m.inBody === 0, JSON.stringify(m));
+    check('K9 スマホ幅：並行箇所は「関連」に出る（本文の中には続けない。#775）', m.pl && m.inBody === 0, JSON.stringify(m));
     check('K9 スマホ幅：同じタブに「相互参照」（選択中の節）', /^57節の相互参照（\d+件）$/.test(m.xr), m.xr);
     check('K9 スマホ幅：下部ナビは増えない（3項目。#775：ホーム／読む／書き出す）', nav === 3, `nav=${nav}`);
     await shot(page, 'mobile-parallels');
 
-    /* K10〜K12（#726 で #714 の畳んだ形を置き換え）：スマホ幅の相互参照は見出し＋カード（#775：「並行・参考」のタブ）。選択中の節に追随する */
+    /* K10〜K12（#726 で #714 の畳んだ形を置き換え）：スマホ幅の相互参照は見出し＋カード（#775：「関連」のタブ）。選択中の節に追随する */
     await page.goto(base + placeUrl('JHN.1.1-5'));
     await settle(page);
     await openTab(page, 'xref');

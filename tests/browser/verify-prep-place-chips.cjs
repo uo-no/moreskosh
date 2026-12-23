@@ -80,7 +80,7 @@ const chipState = (page) => page.evaluate((key) => {
     mainTop: Math.round(main.getBoundingClientRect().top),
     ref: (() => { const s = window.__compare.state.ref; return `${s.book} ${s.ch}:${s.from}-${s.to}`; })(),
     path: location.pathname,
-    pill: (document.querySelector('.cmp-pill-h .cmp-place-t') || {}).textContent || '',
+    pill: (document.querySelector('#cmp-pn .cmp-place-t') || {}).textContent || '',
     menuKeep: (document.querySelector('#cmp-settings [data-act="m-keep"] b') || {}).textContent || '',
   };
 }, KEY);
@@ -112,7 +112,7 @@ async function openMenu(page) { await page.click('.cmp-more-b'); await page.wait
       await shot(page, 'sp-first');
 
       /* C2：現在地は範囲変更に追随する。残すのは＋だけ */
-      await page.click('.cmp-pane [data-act="place"]');
+      await page.click('#cmp-pn [data-act="place"]');
       await page.waitForTimeout(300);
       await page.click('#cmp-pk-book .cmp-pk-i[data-v="JHN"]');
       await page.waitForTimeout(500);
@@ -130,7 +130,7 @@ async function openMenu(page) { await page.click('.cmp-more-b'); await page.wait
       await page.click('#cmp-settings .cmp-sheet-h [data-act="settings-close"]');
       await page.waitForTimeout(300);
       /* 残した後に範囲を変える：残したチップと現在地チップが2つ並ぶ。現在地が左、残したチップは変わらない */
-      await page.click('.cmp-pane [data-act="place"]');
+      await page.click('#cmp-pn [data-act="place"]');
       await page.waitForTimeout(300);
       await page.click('#cmp-pk-book .cmp-pk-i[data-v="ROM"]');
       await page.waitForTimeout(500);

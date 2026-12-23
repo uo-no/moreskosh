@@ -3,10 +3,10 @@
  * verify-prep-mat-zone.cjs — FishGate の節の材料（並行箇所・相互参照・本文の違い）のブラウザ検証（キュー #726。#775 で置き場所がパネルに替わった）
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
- *   #775：本文の下の「節の材料の置き場所」（.cmp-mz）と境目のドラッグ（旧 Z2）は廃止。並行箇所・相互参照は切り替えの帯の「並行・参考」に出す
+ *   #775：本文の下の「節の材料の置き場所」（.cmp-mz）と境目のドラッグ（旧 Z2）は廃止。並行箇所・相互参照は切り替えの帯の「関連」に出す
  *   （高さのドラッグ・払う・キーボードは verify-prep-mobile-panel.cjs の P4）。
- *   Z1. スマホ（390×844）の「並行・参考」：見出し「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）。本文・比較の中には続けない
- *   Z3. 相互参照は選んでいる節に追随する（比較で次の頁へ送ると、「並行・参考」の見出しの節が替わる）
+ *   Z1. スマホ（390×844）の「関連」：見出し「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）。本文・比較の中には続けない
+ *   Z3. 相互参照は選んでいる節に追随する（比較で次の頁へ送ると、「関連」の見出しの節が替わる）
  *   Z4. 本文の違い：比較ではその節の頁の本文の行の下に「本文の違い」。本文の下（末尾の注釈）には出さない。
  *       本文（読む）では違いのある節の番号の横に小さい印だけ。印を押すと比較のその節の頁が開き、「本文の違い」が見える
  *   Z5. 記録する導線：カードの「＋ 記録する」が残り、押すと記録される
@@ -91,7 +91,7 @@ async function ready(page) {
           mz: document.querySelectorAll('.cmp-mz').length, inBody: document.querySelectorAll('#cmp-main > .cmp-pane :is(.cmp-pl-note, .cmp-xr-sec, .cmp-na28-note)').length };
       });
       const h1 = await heads();
-      check('Z1 「並行・参考」に見出し「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）', h1.length === 2 && /^H3:並行箇所/.test(h1[0]) && /^H3:1節の相互参照/.test(h1[1]) && z1.details === 0 && z1.n >= 2 && z1.card && z1.xr >= 2, JSON.stringify({ h1, z1 }));
+      check('Z1 「関連」に見出し「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）', h1.length === 2 && /^H3:並行箇所/.test(h1[0]) && /^H3:1節の相互参照/.test(h1[1]) && z1.details === 0 && z1.n >= 2 && z1.card && z1.xr >= 2, JSON.stringify({ h1, z1 }));
       check('Z1 本文の下には並行箇所・相互参照・本文の違いを続けない（置き場所も無い）', z1.inBody === 0 && z1.mz === 0, JSON.stringify(z1));
       await shot(page, 'sp-xref');
 
@@ -111,7 +111,7 @@ async function ready(page) {
       await openTab(page, 'xref');
       await page.waitForTimeout(800);
       const h2 = await heads();
-      check('Z3 比較で次の頁へ送ると、「並行・参考」の見出しの節が替わる（1節 → 2節）', h2.some((h) => /^H3:2節の相互参照/.test(h)), JSON.stringify(h2));
+      check('Z3 比較で次の頁へ送ると、「関連」の見出しの節が替わる（1節 → 2節）', h2.some((h) => /^H3:2節の相互参照/.test(h)), JSON.stringify(h2));
       await openTab(page, 'cmp');
       await ready(page);
 
@@ -170,7 +170,7 @@ async function ready(page) {
       await openTab(page, 'xref');
       await page.waitForSelector('#cmp-pn .cmp-link-i', { timeout: 10000 }).catch(() => {});
       const ot = await page.evaluate(() => ({ heads: [...document.querySelectorAll('#cmp-pn .cmp-xr-t')].map((h) => h.textContent), inBody: document.querySelectorAll('#cmp-main > .cmp-pane :is(.cmp-pl-note, .cmp-xr-sec)').length }));
-      check('Z7 旧約の箇所（申命記 6:4–9）でも「並行・参考」に並行箇所・相互参照', /^並行箇所/.test(ot.heads[0]) && /相互参照/.test(ot.heads[1]) && ot.inBody === 0, JSON.stringify(ot));
+      check('Z7 旧約の箇所（申命記 6:4–9）でも「関連」に並行箇所・相互参照', /^並行箇所/.test(ot.heads[0]) && /相互参照/.test(ot.heads[1]) && ot.inBody === 0, JSON.stringify(ot));
       await shot(page, 'sp-ot');
       errors.push(...page.errors);
       await ctx.close();

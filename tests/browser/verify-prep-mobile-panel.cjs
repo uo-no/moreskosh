@@ -2,15 +2,17 @@
 /**
  * verify-prep-mobile-panel.cjs — FishGate スマホ幅の下部ナビ3項目・切り替えの帯・パネル（キュー #775）のブラウザ検証
  *
- *   P1. 390px 幅：下部ナビは［ホーム｜読む｜書き出す］。帯［並行・参考｜辞書｜比較｜検索］がナビの上に常にあり、本文が土台（read）
+ *   P1. 390px 幅：下部ナビは［ホーム｜読む｜書き出す］。帯［関連｜辞書｜比較｜検索］がナビの上に常にあり、本文が土台（read）
  *   P2. 帯を押すと画面の6割のパネルが上がり、帯はその上端に移る。本文は消えず、位置も動かない。タブを替えても本文の要素は同じ
- *   P3. 各タブの中身：並行・参考＝関連箇所、比較＝1節ずつのページ送り、検索＝調べる、辞書＝［語義｜用例］
+ *   P3. 各タブの中身：関連＝関連箇所、比較＝1節ずつのページ送り、検索＝調べる、辞書＝［語義｜用例］
  *   P4. 高さ：ドラッグで変わる・ほぼ全画面まで・下へ払うと閉じる・低い位置で離すと閉じる・つまみのタップとキーボード
  *   P5. 閉じると帯が元の位置に戻り、本文は元の読み位置のまま（本文を動かしていれば動かした位置のまま）
  *   P6. 語のカード：帯は隠れない。「語義を見る」でパネルの「辞書」が開き、閉じるとカードが戻る
  *   P7. 書き出す：シートが開き「記録を開く」から記録の面へ。「読む」で本文へ戻る。#m=export・#m=collected・#m=word
  *   P8. 重複の入口が無い：上の［本文｜調べる］・［本文｜1節ずつ］・関連箇所の置き場所・「…」の書き出す・全画面の語の詳細
  *   P9. 旧約：帯は3項目（辞書のデータが無い）、比較のタブで開く
+ *   P11. 閉じている帯の左端に箇所（#775 追加指示）：1行に収まり、長い書名は省略・タブの文字は切れない（390〜320px）。押すと箇所シート。
+ *        開くと帯は4タブだけ。本文の上の行・ほかの場所に箇所シートの入口は無い
  *   P10. PC（1280×900）は変わらない（帯・パネルなし）。幅を行き来しても検索の面が壊れない
  *   あわせて：横にはみ出さない・ページのエラーなし
  *
@@ -112,7 +114,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       const a = await info(page);
       await shot(page, '01-closed');
       check('P1 下部ナビは ホーム／読む／書き出す', a.navs.join('|') === 'ホーム|読む|書き出す' && a.cur === 'text', a.navs.join('|') + ' / ' + a.cur);
-      check('P1 帯は4項目・閉じた状態でナビのすぐ上', a.tabs.join('|') === '並行・参考|辞書|比較|検索' && !a.open && a.pn.bottom <= a.nav.top && a.nav.top - a.pn.bottom <= 12, JSON.stringify([a.tabs, a.pn, a.nav]));
+      check('P1 帯は4項目・閉じた状態でナビのすぐ上', a.tabs.join('|') === '関連|辞書|比較|検索' && !a.open && a.pn.bottom <= a.nav.top && a.nav.top - a.pn.bottom <= 12, JSON.stringify([a.tabs, a.pn, a.nav]));
       check('P1 土台は本文（read）', a.base === 'read' && a.scroll > 0, `${a.base} ${a.scroll}`);
 
       await tab(page, 'xref');
@@ -120,7 +122,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await shot(page, '02-xref');
       check('P2 6割の高さで開き、帯が上端に移る', i.open && near(i.pn.h, i.H * 0.6) && i.pn.bottom === i.H && i.band.top - i.pn.top < 40 && i.on === 'xref', JSON.stringify([i.pn, i.band]));
       check('P2 本文は同じ要素・同じ位置で、パネルの上に見えている', i.same && i.scroll === a.scroll && i.pn.top - i.baseBody.top > 150, JSON.stringify([i.same, i.scroll, i.baseBody]));
-      check('P3 並行・参考に関連箇所', i.unit === 'xref' && await page.locator('#cmp-pn .cmp-xr-t').allTextContents().then((x) => /並行箇所/.test(x[0]) && /相互参照/.test(x[1])), i.unit);
+      check('P3 関連に関連箇所', i.unit === 'xref' && await page.locator('#cmp-pn .cmp-xr-t').allTextContents().then((x) => /並行箇所/.test(x[0]) && /相互参照/.test(x[1])), i.unit);
       await tab(page, 'dict');
       i = await info(page);
       await shot(page, '03-dict');
@@ -278,12 +280,56 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
     {
       const { ctx, page } = await open(browser, `${base}/prep/gen/1-1-5`);
       let i = await info(page);
-      check('P9 旧約の帯は辞書なしの3項目', i.tabs.join('|') === '並行・参考|比較|検索', i.tabs.join('|'));
+      check('P9 旧約の帯は辞書なしの3項目', i.tabs.join('|') === '関連|比較|検索', i.tabs.join('|'));
       const b0 = i.base;
       await tab(page, 'cmp'); await page.waitForTimeout(800);
       i = await info(page);
       await shot(page, '10-ot-compare');
       check('P9 旧約の比較がパネルで開き、本文は土台のまま', i.open && i.unit === 'otcmp' && i.base === b0 && b0 !== 'otcmp', `${b0} / ${i.unit}`);
+      errors.push(...page.errors);
+      await ctx.close();
+    }
+    {
+      /* P11 */
+      const { ctx, page } = await open(browser, `${base}/prep/deu/3-1`);
+      const band = () => page.evaluate(() => {
+        const vis = (e) => !!e && e.getClientRects().length > 0;
+        const kids = [...document.querySelectorAll('#cmp-pn .cmp-pn-band > *')].filter(vis), r = kids.map((k) => k.getBoundingClientRect());
+        const pn = document.querySelector('#cmp-pn').getBoundingClientRect(), n = document.querySelector('#cmp-pn .cmp-place-n'), num = document.querySelector('#cmp-pn .cmp-place-r');
+        return { first: kids[0].dataset.act || kids[0].dataset.pn, label: document.querySelector('#cmp-pn .cmp-place-t').textContent, w: Math.round(r[0].width), oneLine: new Set(r.map((x) => Math.round(x.top))).size === 1,
+          inside: r.every((x) => x.left >= pn.left && x.right <= pn.right + 0.5) && r.every((x, i) => !i || x.left >= r[i - 1].right - 0.5), cut: kids.slice(1).some((k) => k.scrollWidth > k.clientWidth), tabs: kids.filter((k) => k.dataset.pn).length, tapMin: Math.min(...r.slice(1).map((x) => x.width)),
+          nameCut: n.scrollWidth > n.clientWidth, nameW: n.clientWidth, em: parseFloat(getComputedStyle(n).fontSize), numCut: (() => { const c = num.cloneNode(true); c.style.cssText = 'position:absolute;visibility:hidden;overflow:visible;'; num.parentElement.appendChild(c); const d = c.getBoundingClientRect().width - num.getBoundingClientRect().width; c.remove(); return d > 0.01; })(),   /* 端数だけ狭くても「…」が出るので、本来の幅と比べる */ over: document.documentElement.scrollWidth - innerWidth, entries: [...document.querySelectorAll('[data-act="place"]')].filter(vis).length, head: document.querySelectorAll('.cmp-pane-h .cmp-place-b').length, mat: vis(document.querySelector('#cmp-main > .cmp-pane .cmp-pill-h .cmp-mat-b')) };
+      });
+      let b = await band();
+      await shot(page, '12-place-deu');
+      check('P11 閉じている帯の左端は箇所「申命記 3:1」で、タブと1行に並ぶ', b.first === 'place' && b.label === '申命記 3:1' && !b.nameCut && b.oneLine && b.inside && b.tabs === 3, JSON.stringify(b));
+      check('P11 箇所シートの入口は帯の1つだけ・本文の上の行は材料だけ', b.entries === 1 && b.head === 0 && b.mat, JSON.stringify(b));
+      await page.click('#cmp-pn [data-act="place"]'); await page.waitForTimeout(400);
+      const sh = await page.evaluate(() => ({ open: !document.getElementById('cmp-place').hidden, book: (document.querySelector('#cmp-pk-book .cmp-pk-i.on') || {}).textContent, ch: (document.querySelector('#cmp-pk-ch .cmp-pk-i.on') || {}).textContent, pn: document.querySelector('#cmp-pn').classList.contains('is-open') }));
+      await shot(page, '13-place-sheet');
+      check('P11 箇所を押すと今の書・章の選択が開く（パネルは開かない）', sh.open && /申命/.test(sh.book) && /3/.test(sh.ch) && !sh.pn, JSON.stringify(sh));
+      await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+      check('P11 Esc で閉じ、焦点は箇所に戻る', await page.evaluate(() => document.getElementById('cmp-place').hidden && document.activeElement.dataset.act === 'place'));
+      await page.click('#cmp-pn [data-act="place"]'); await page.click('#cmp-place [data-act="next"]'); await page.waitForTimeout(1500);
+      b = await band();
+      check('P11 箇所を移ると帯の箇所も替わる', b.label !== '申命記 3:1' && /^申命記 \d+:\d/.test(b.label), b.label);
+      for (const [u, want] of [['1th/4-13-18', '第一テサロニケ 4:13–18'], ['psa/119-105-112', '詩篇 119:105–112'], ['eph/1-3-14', 'エペソ 1:3–14']]) {
+        await page.goto(`${base}/prep/${u}`);
+        await page.waitForFunction(() => window.__compare && document.querySelector('#cmp-pn .cmp-place-t') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
+        for (const w of [390, 375, 360, 320]) {
+          await page.setViewportSize({ width: w, height: 844 }); await page.waitForTimeout(500);
+          b = await band();
+          if (w === 390) await shot(page, `14-place-${u.slice(0, 3)}`);
+          check(`P11 ${want}（${w}px）：1行に収まり、タブの文字は切れない。書名は頭の3字（2字の書は全部）が残り、375px 以上では章・節も全部出る。幅は上限（44％）まで・タブは44px以上`, b.label === want && b.oneLine && b.inside && !b.cut && (w < 375 || !b.numCut) && b.nameW >= Math.floor(b.em * Math.min(3, want.split(' ')[0].length)) - 1 && b.w <= w * 0.44 + 1 && b.tapMin >= 43.9 && b.over <= 0, JSON.stringify(b));
+        }
+        await page.setViewportSize(SP); await page.waitForTimeout(400);
+      }
+      await tab(page, 'xref');
+      b = await band();
+      check('P11 開いているときの帯は4タブだけ（箇所は出さない）', b.first === 'xref' && b.tabs === 4 && b.entries === 0, JSON.stringify(b));
+      await tab(page, 'xref');
+      b = await band();
+      check('P11 閉じると箇所が戻る', b.first === 'place' && b.entries === 1, JSON.stringify(b));
       errors.push(...page.errors);
       await ctx.close();
     }

@@ -153,7 +153,7 @@ const SP = { width: 390, height: 844 };
     const n = await navState(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
     check('M1 スマホ：下部ナビは3項目（#775：ホーム／読む／書き出す）。範囲の前が無効でも箇所の操作（#719 で箇所シートへ移した）は崩れず、横にあふれない', nav.length === 3 && n[0].dis && !n[1].dis && overflow, JSON.stringify({ nav, n, overflow }));
-    await page.focus('.cmp-pane [data-act="place"]');   /* #719：スマホのバーにロゴは無い。#723：箇所名は上部バーから本文の面の見出し（ナビの上のピル）へ移った。箇所名から Tab で進む */
+    await page.focus('#cmp-pn [data-act="place"]');   /* #719：スマホのバーにロゴは無い。#723：箇所名は上部バーから本文の面の見出し（ナビの上のピル）へ移った。箇所名から Tab で進む */
     let reached = false;
     for (let i = 0; i < 40 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => !!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.tokenId)); }
     check('M1 スマホ幅でも Tab で語に届き、Enter で選べる', reached && (await (async () => { await page.keyboard.press('Enter'); await page.waitForTimeout(500); return page.evaluate(() => !!window.__compare.state.selVid); })()));

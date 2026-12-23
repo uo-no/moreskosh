@@ -77,7 +77,7 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
     /* ───── P1：旧約の書 ───── */
     {
       const { ctx, page } = await open(browser, base + '/prep/rom/8-1-4');
-      await page.click('.cmp-pane [data-act="place"]');
+      await page.click('#cmp-pn [data-act="place"]');
       await page.waitForTimeout(300);
       const g = await page.evaluate(() => { const c = document.getElementById('cmp-pk-book'); const h = c.querySelector('.cmp-pk-g'); const after = h ? [...c.querySelectorAll('.cmp-pk-g ~ .cmp-pk-i')].map((e) => e.dataset.v) : []; return { head: h ? h.textContent : '', first: after[0], deu: after.includes('DEU'), nt: [...c.querySelectorAll('.cmp-pk-i')].indexOf(c.querySelector('[data-v="DEU"]')) > [...c.querySelectorAll('.cmp-pk-i')].indexOf(c.querySelector('[data-v="REV"]')) }; });
       check('P1 書の列：新約の後に「旧約（自分の訳文だけ）」の見出しと旧約の書', g.head === '旧約（自分の訳文だけ）' && g.first === 'GEN' && g.deu && g.nt, JSON.stringify(g));
@@ -157,7 +157,7 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
     /* P1：章全体を開いているときは、節を選ばない形で開く（51節すべてを選んだ形にしない） */
     {
       const { ctx, page } = await open(browser, base + '/prep/jhn/1');
-      await page.click('.cmp-pane [data-act="place"]');
+      await page.click('#cmp-pn [data-act="place"]');
       await page.waitForTimeout(300);
       const w = await page.evaluate(() => ({ go: document.querySelector('#cmp-place [data-act="pk-go"]').textContent, on: document.querySelectorAll('#cmp-pk-v .cmp-pk-i.on').length, n: document.querySelectorAll('#cmp-pk-v .cmp-pk-i').length }));
       check('P1 章全体を開いているときは「ヨハネ 1章を開く」（節は選ばない形。節の一覧は出る）', w.go === 'ヨハネ 1章を開く' && w.on === 0 && w.n === 51, JSON.stringify(w));
