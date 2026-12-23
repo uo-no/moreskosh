@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 136,
+ "checked_excerpts": 170,
  "error_count": 0,
- "warning_count": 43,
+ "warning_count": 54,
  "errors": [],
  "warnings": [
   {
@@ -341,9 +341,102 @@
    "count": 1
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-05.jsonl",
-   "excerpts": 34
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0139",
+   "lemmas": [
+    "διδωμι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0141",
+   "lemmas": [
+    "αυξανω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0143",
+   "lemmas": [
+    "κρατυσ",
+    "ολοσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0145",
+   "lemmas": [
+    "δεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0149",
+   "lemmas": [
+    "οροσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0150",
+   "lemmas": [
+    "συναγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0158",
+   "lemmas": [
+    "παραδοσισ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0161",
+   "lemmas": [
+    "πρωτοκτιστοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0162",
+   "lemmas": [
+    "πρωτοκτιστοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0163",
+   "lemmas": [
+    "πρωτοκτιστοσ",
+    "τιμιοσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0164",
+   "lemmas": [
+    "χαριζω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0167",
+   "lemmas": [
+    "πληρωμα"
+   ],
+   "count": 1
   },
   {
    "type": "batch_not_done",
