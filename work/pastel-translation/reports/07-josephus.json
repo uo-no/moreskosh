@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 143,
+ "checked_excerpts": 178,
  "error_count": 0,
- "warning_count": 46,
+ "warning_count": 51,
  "errors": [],
  "warnings": [
   {
@@ -376,9 +376,53 @@
    "count": 1
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-05.jsonl",
-   "excerpts": 35
+   "type": "terms_undeclared",
+   "id": "PL-J-0148",
+   "lemmas": [
+    "καθιστημι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0149",
+   "lemmas": [
+    "νομοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0159",
+   "lemmas": [
+    "εισ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0166",
+   "lemmas": [
+    "δεω",
+    "οροσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0171",
+   "lemmas": [
+    "βαβυλωνιοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0176",
+   "lemmas": [
+    "παισ"
+   ],
+   "count": 1
   }
  ]
 }
