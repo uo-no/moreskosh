@@ -302,11 +302,16 @@ async function flow(browser, base, w, h) {
     await click('[data-lk="home"]'); await click('[data-lk="build"]'); await click(`${chip('na28')} [data-lk="toggle"]`);
     await closeLookup(page);
     await page.evaluate(() => window.__compare.selectToken('n43001004004')); await page.waitForTimeout(300);
-    const entry = mob ? '#cmp-wcard' : '.cmp-card.is-open';
+    const entry = mob ? '#cmp-pn .cmp-card.is-open' : '.cmp-card.is-open';   /* #776：スマホはパネルの「辞書」のカード */
     if (mob) await tap(page, `.cmp-pane [data-token-id="${await page.evaluate(() => { const x = window.__compare.state; return String(Number(x.byVid.get(x.selVid).tokenId)); })}"]`);
-    await page.waitForSelector(`${entry} ${mob ? '[data-wc="lookup"]' : '[data-lk="run-token"]'}`, { timeout: 20000 });   /* #771：カードの入口はボタン1つ */
+    await page.waitForSelector(`${entry} [data-lk="run-token"]`, { timeout: 20000 });   /* #771：カードの入口はボタン1つ */
     ok('B9 語のカードに自由な組み立ては出ない', !(await page.$(`${entry} [data-lk="build"], ${entry} [data-lk="show"]`)));
-    await openLookup(page); await page.waitForSelector(LK + '[data-lk="run-sel"]');
+    await openLookup(page);
+    if (mob) {   /* #776：スマホは、組み立てている条件を勝手に替えない。「いまの語 … の条件にする」で替える */
+      ok('B9 組み立てている条件は、別の語を選んでも残る', !!(await page.$(LK + '[data-lk="run-build"]')) && !!(await page.$(LK + '[data-lk="hold-off"]')));
+      await click('[data-lk="hold-off"]');
+    }
+    await page.waitForSelector(LK + '[data-lk="run-sel"]');
     ok('B9 別の語を選んで戻ると、その語の組み立て', /続きを開く/.test(await text(page, LK + '[data-lk="build"]')));
 
     /* 旧約 */

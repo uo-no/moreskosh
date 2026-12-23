@@ -139,7 +139,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       check('M2 知らせから取り消せる', await until(() => db.items.length === 0));
       await ctx.close();
     }
-    /* ───── M3：語のカードから ───── */
+    /* ───── M3：語を選んでいるとき ───── */
     for (const [name, vp] of [['390', SP390], ['375', SP375]]) {
       const db = newDb();
       const { ctx, page } = await open(browser, db, vp);
@@ -147,17 +147,17 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       await wsReady(page);
       const tid = await page.evaluate(() => String(Number(window.__compare.state.byVid.get('n43001001005').tokenId)));
       await page.locator(`.cmp-pane [data-token-id="${tid}"]:visible`).first().click();
-      await page.waitForFunction(() => { const w = document.getElementById('cmp-wcard'); return w && !w.hidden && !/読み込み中/.test(w.textContent); });
-      const acts = await page.$$eval('.cmp-wc-a button', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return { t: b.textContent.trim(), y: Math.round(r.top), cut: b.scrollWidth > b.clientWidth + 1 }; }));
-      check(`M3 ${name}：操作4つが2列2段に揃い、文字が切れない（#771 で「この条件で調べる」）`, acts.map((a) => a.t).join() === '語義を見る,この条件で調べる,メモ,記録する' && new Set(acts.map((a) => a.y)).size === 2 && !acts.some((a) => a.cut), JSON.stringify(acts));
-      check(`M3 ${name}：カードが出ている間は節の入口を重ねない`, !(await page.$('.cmp-memofab')));
+      /* #776：語のカードは無くなり、語を押すとパネルの「辞書」。メモの入口は節の「1節にメモ」の1つだけ */
+      await page.waitForSelector('#cmp-pn .cmp-card.is-open');
+      const fab = await page.evaluate(() => { const b = document.querySelectorAll('.cmp-memofab'); const r = b[0] && b[0].getBoundingClientRect(); return { n: b.length, t: b[0] && b[0].textContent.trim(), bottom: r && Math.round(r.bottom), pn: Math.round(document.getElementById('cmp-pn').getBoundingClientRect().top) }; });
+      check(`M3 ${name}：語を選んでいる間も、メモの入口は「1節にメモ」1つ。パネルに隠れない`, fab.n === 1 && fab.t === '1節にメモ' && fab.bottom <= fab.pn, JSON.stringify(fab));
       await shot(page, `memo-card-${name}`);
-      await page.click('[data-wc="memo"]');
+      await page.click('.cmp-memofab');
       await page.fill('#cmp-memo textarea', 'λόγος の繰り返し');
       await page.click('[data-memo="save"]');
       await page.waitForSelector('#cmp-memo[hidden]', { state: 'attached' });
-      const st = await page.evaluate(() => ({ card: !document.getElementById('cmp-wcard').hidden, sel: window.__compare.state.selVid, units: window.__compare.visibleUnits().join() }));
-      check(`M3 ${name}：保存すると語のカードのある画面へ戻る`, st.card && st.sel === 'n43001001005' && st.units === 'read' && db.items.length === 1 && db.items[0].verse === 1, JSON.stringify(st));
+      const st = await page.evaluate(() => ({ card: !!document.querySelector('#cmp-pn.is-open .cmp-card.is-open'), sel: window.__compare.state.selVid, units: window.__compare.visibleUnits().join() }));
+      check(`M3 ${name}：保存すると、語の辞書を開いた画面へ戻る`, st.card && st.sel === 'n43001001005' && st.units === 'read' && db.items.length === 1 && db.items[0].verse === 1, JSON.stringify(st));
       check(`M3 ${name}：エラーなし`, page.errors.length === 0, page.errors.join(' | '));
       await ctx.close();
     }

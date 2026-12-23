@@ -301,6 +301,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-lxx-word.md](fishgate-lxx-word.md)（FishGate LXX 3：語の詳細と語義注記、#758。形態の適合確認・語義の引き方・出し分けと文言・書ごとの割合・検査・未確認）
 - [fishgate-lookup.md](fishgate-lookup.md)（FishGate「調べる」の実行、#739：語から組み立てた条件で新約の節を返す。照合・画面・索引の分担、件数・候補・役割の扱い、戻り先と保存の決めごと。#742：自由な組み立て・著者の選択・分布・保存の名前と並べ替え。#749：検索式の編集。#750：語と語の関係の条件、否定と距離、主語の出所の3択。#751：主語と相手の語・補語の同時指定、節の肯定・否定。#752：いまの語への当て直し、検索式のコピー・貼り付け、保存のアカウント化と SQL の適用手順）
 - [fishgate-mobile-panel.md](fishgate-mobile-panel.md)（FishGate スマホ表示1、#775：下部ナビ3つ・切り替えの帯・下から出るパネル。消した重複の入口・テストの直し・未確認）
+- [fishgate-mobile-panel-2.md](fishgate-mobile-panel-2.md)（FishGate スマホ表示2、#776：本文の語→辞書・節→並行・参考の受け渡し、閉じても続きから、右上の「＋ 記録する」。消した重複の入口・テストの直し・未確認）
 - [fishgate-words-741.md](fishgate-words-741.md)（FishGate 段階4a：言葉と文字の点検、#741：見本の旧ナビを3面に、「面」の言い方を整理、並行箇所・相互参照のカードと語順チップを訳文の大きさに、記録の面の常時説明を減らす。変更前→後の一覧と判断待ちの候補）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）

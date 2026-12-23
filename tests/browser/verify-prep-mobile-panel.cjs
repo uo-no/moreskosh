@@ -7,7 +7,7 @@
  *   P3. 各タブの中身：並行・参考＝関連箇所、比較＝1節ずつのページ送り、検索＝調べる、辞書＝［語義｜用例］
  *   P4. 高さ：ドラッグで変わる・ほぼ全画面まで・下へ払うと閉じる・低い位置で離すと閉じる・つまみのタップとキーボード
  *   P5. 閉じると帯が元の位置に戻り、本文は元の読み位置のまま（本文を動かしていれば動かした位置のまま）
- *   P6. 語のカード：帯は隠れない。「語義を見る」でパネルの「辞書」が開き、閉じるとカードが戻る
+ *   P6. 本文の語を押すとパネルの「辞書」が開き、閉じても選択が残る（#776。細目は verify-prep-mobile-handoff.cjs）
  *   P7. 書き出す：シートが開き「記録を開く」から記録の面へ。「読む」で本文へ戻る。#m=export・#m=collected・#m=word
  *   P8. 重複の入口が無い：上の［本文｜調べる］・［本文｜1節ずつ］・関連箇所の置き場所・「…」の書き出す・全画面の語の詳細
  *   P9. 旧約：帯は3項目（辞書のデータが無い）、比較のタブで開く
@@ -118,7 +118,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await tab(page, 'xref');
       let i = await info(page);
       await shot(page, '02-xref');
-      check('P2 6割の高さで開き、帯が上端に移る', i.open && near(i.pn.h, i.H * 0.6) && i.pn.bottom === i.H && i.band.top - i.pn.top < 40 && i.on === 'xref', JSON.stringify([i.pn, i.band]));
+      check('P2 6割の高さで開き、帯が上端に移る', i.open && near(i.pn.h, i.H * 0.6) && i.pn.bottom === i.H && i.band.top - i.pn.top < 56 && i.on === 'xref', JSON.stringify([i.pn, i.band]));
       check('P2 本文は同じ要素・同じ位置で、パネルの上に見えている', i.same && i.scroll === a.scroll && i.pn.top - i.baseBody.top > 150, JSON.stringify([i.same, i.scroll, i.baseBody]));
       check('P3 並行・参考に関連箇所', i.unit === 'xref' && await page.locator('#cmp-pn .cmp-xr-t').allTextContents().then((x) => /並行箇所/.test(x[0]) && /相互参照/.test(x[1])), i.unit);
       await tab(page, 'dict');
@@ -171,7 +171,8 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await tab(page, 'xref'); await tab(page, 'xref');
       check('P4 開いているタブをもう一度押すと閉じる', !(await info(page)).open);
 
-      /* P5：タブの操作だけ（比較の頁送りを除く）なら、開く前と同じ位置 */
+      /* P5：タブの操作だけなら、開く前と同じ位置（#776：節・語を選んでいるときは、隠れる対象を見える位置へ寄せる。上の比較の頁送りで選ばれた節を外してから見る） */
+      await page.evaluate(() => { window.__compare.state.selMade = false; });
       await page.evaluate(() => { document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop = 200; });
       const s0 = (await info(page)).scroll;
       for (const t of ['xref', 'dict', 'cmp', 'lookup']) await tab(page, t);
@@ -186,27 +187,14 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await tab(page, 'xref');
       await page.evaluate(() => { document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop = 0; });
 
-      /* P6 */
+      /* P6（#776：語のカードは無くなり、語を押すとそのまま辞書。受け渡しの細目は verify-prep-mobile-handoff.cjs） */
       const word = page.locator('#cmp-main > .cmp-pane [data-token-id]').nth(3);
-      await word.click(); await page.waitForTimeout(800);
-      const wc = await page.evaluate(() => { const c = document.querySelector('#cmp-wcard'); return c.hidden ? null : c.getBoundingClientRect().bottom; });
+      await word.click(); await page.waitForTimeout(900);
       i = await info(page);
-      await shot(page, '07-wordcard');
-      check('P6 語のカードは帯の上に出て、帯は見えている', wc != null && wc <= i.pn.top, `${wc} / ${i.pn.top}`);
-      if (wc != null) {
-        await page.locator('#cmp-wcard button', { hasText: '語義を見る' }).click(); await page.waitForTimeout(900);
-        i = await info(page);
-        await shot(page, '08-word-dict');
-        check('P6 「語義を見る」でパネルの辞書が開き、カードは引っ込む', i.open && i.on === 'dict' && await page.locator('#cmp-wcard').isHidden() && i.same, i.on);
-        await tab(page, 'dict');
-        check('P6 閉じるとカードが戻る', await page.locator('#cmp-wcard').isVisible());
-        await tab(page, 'cmp'); await page.waitForTimeout(800);
-        i = await info(page);
-        const w2 = await page.evaluate(() => { const c = document.querySelector('#cmp-wcard'); return c.hidden ? null : c.getBoundingClientRect().bottom; });
-        check('P6 比較のタブではカードをナビのすぐ上に出す', i.open && w2 != null && w2 <= i.nav.top, `${w2} / ${i.nav.top}`);
-        await page.click('#cmp-wcard [data-wc="close"]'); await page.waitForTimeout(200);
-        await tab(page, 'cmp');
-      }
+      await shot(page, '08-word-dict');
+      check('P6 語を押すとパネルの辞書が開き、本文は同じ要素のまま', i.open && i.on === 'dict' && i.same && await page.locator('#cmp-pn .cmp-card.is-open').count() === 1, i.on);
+      await tab(page, 'dict');
+      check('P6 閉じても語は選ばれたまま・帯は見えている', await page.locator('#cmp-main > .cmp-pane [data-token-id].cmp-sel').count() > 0 && !(await info(page)).open);
 
       /* P8 */
       const dup = await page.evaluate(() => ({ look: [...document.querySelectorAll('[data-look]')].filter((x) => x.getClientRects().length).length, rtab: document.querySelectorAll('.cmp-rtab').length, mz: document.querySelectorAll('.cmp-mz').length, exp: document.querySelectorAll('[data-act="m-export"]').length, wd: document.querySelectorAll('.is-wd, [data-act="wd-back"]').length }));

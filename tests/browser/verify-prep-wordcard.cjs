@@ -1,27 +1,26 @@
 #!/usr/bin/env node
 /**
- * verify-prep-wordcard.cjs — FishGate スマホ：語タップの下部カード＋下部ナビの「検索」＋Greekn 導線の整理（キュー #713）のブラウザ検証
+ * verify-prep-wordcard.cjs — FishGate スマホ：語タップ（#776 からパネルの「辞書」）＋下部ナビの「検索」＋Greekn 導線の整理（キュー #713）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers（CSP）を再現して配信し（lib/pdf-static-server.cjs）、Supabase への通信は Playwright で
  * 横取りして模擬する（実プロジェクトには接続しない。verify-prep-greekn.cjs と同じ模擬）。
  *
  * 受け入れ条件との対応（スマホ幅 390×844）：
- *   W1. 本文の語（ヨハネ1:1 の λόγος）を押すと下部カードが出る。表層形・見出し語・箇所・この箇所での意味・操作3つ（語義を見る／調べる／＋ 記録する。#739 で「Greeknで検索」から替えた）。
- *       カードは下部ナビの直上で、押した語を覆わない（語はカードより上に見えている）
- *   W2. 「語義を見る」→ 語の面（語義）に移り、選んだ語のカードが開いている。語のカードは閉じる
- *   W3. 下部ナビで本文へ戻っても、語のカードは出し直さない（選択の枠は残る）
- *   W4. カードの「＋ 記録する」→ 語カードが記録され（kind＝word_card）、知らせ（取り消す付き）と下部ナビ「書き出す」の件数が更新され、
- *       カードは開いたまま「記録済み」になる。知らせはカードに重ならない
- *   W5. 別の語を押すとその語のカードに替わる。節番号を押すとカードは閉じて節の選択に移る
- *   W6. 「×」で閉じると語の選択も外れる（節の選択は残る）
- *   W7. 下部ナビで面を移る（記録）とカードは閉じる。訳文の箱を押してもカードは出ない
+ *   #776：語のカードは無くなり、本文の語を押すとパネルの「辞書」がその語で開く。W1〜W7 は、カードで確かめていたことをパネルで確かめる。
+ *   W1. 本文の語（ヨハネ1:1 の λόγος）を押すと、パネルの「辞書」に見出し語・箇所・この箇所での意味・操作が出る。押した語はパネルに隠れない
+ *   W2. 選んだ語の行が開いて見えている
+ *   W3. パネルを閉じても選択の枠は残る
+ *   W4. 右上の「＋ 記録する」→ 語カードが記録され（kind＝word_card）、下部ナビ「書き出す」の件数が増え、その場で取り消せる
+ *   W5. 別の語を押すとその語に替わる。節番号を押すと節の選択に移る
+ *   W6. 開いている語の見出しを押すと、語の選択が外れる（節の選択は残る）
+ *   W7. 記録の面へ移るとパネルは出ない。訳文の箱を押しても選択は変わらない
  *   W8. 下部ナビは3項目（#738：ホーム／読む／記録する）。上部バーに虫眼鏡が無い。読むの中に［本文｜調べる］
  *   K.  #738：［本文｜調べる］を切り替えても、箇所・選択中の節と語・材料・スクロールの位置が保たれる。記録する面では切り替えを出さない
  *   W9. 「調べる」側の検索ボタン（語を選んでいない）→「Greeknを開いています…」が出て、/ja/search?fg=… へ。戻る帯が出て、元の箇所へ戻れる
- *   W10. カードの「調べる」→ 探し方の一覧の「この語を Greekn で検索」（#739 で導線を移した）→ /ja/search/λόγος?fg=…&fgw=1.5。検索結果で「ワークスペースで開く」が実線の主操作、
+ *   W10. 辞書の「この条件で調べる」→ 探し方の一覧の「この語を Greekn で検索」（#739 で導線を移した）→ /ja/search/λόγος?fg=…&fgw=1.5。検索結果で「ワークスペースで開く」が実線の主操作、
  *        「読書モードで開く」は控えめ、凡例1行（記録先・七十人訳）が読める。下部帯「FishGateから検索中」が切れない。戻ると λόγος が選ばれている
  *   W11. 初回の案内・記録の空状態の文が実挙動に合う文になっている
- *   W12. PC 幅（1366）：語を押すと右の面の語義が開き、カードは出ない。PC の検索の入口は「調べる」側（#738）
+ *   W12. PC 幅（1366）：語を押すと右の面の語義が開き、パネルは出ない。PC の検索の入口は「調べる」側（#738）
  *   W13. Greekn へ直接来た（fg なし）ときは、ヒットの見た目（「本文で読む」・凡例なし）を変えない
  *   あわせて：ページのエラー・CSP の拒否なし
  *
@@ -31,7 +30,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { closeTab, openLookup, closeLookup, openCollected } = require('./lib/prep-mobile-nav.cjs');
+const { openTab, closeTab, openLookup, closeLookup, openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -111,30 +110,26 @@ async function tapWord(page, vid) {
   await el.asElement().click();
   await page.waitForTimeout(150);
 }
-const wcReady = (page) => page.waitForFunction(() => { const w = document.getElementById('cmp-wcard'); return w && !w.hidden && !/読み込み中/.test(w.textContent); }, null, { timeout: 15000 }).catch(() => {});
+const wcReady = (page) => page.waitForFunction(() => { const v = window.__compare.state.selVid, c = document.querySelector('#cmp-pn .cmp-card.is-open'); return !!c && c.dataset.vid === v; }, null, { timeout: 15000 }).then(() => page.waitForTimeout(400), () => {});
 const wcState = (page) => page.evaluate(() => {
-  const w = document.getElementById('cmp-wcard');
   const s = window.__compare.state;
-  const vis = !!w && !w.hidden && getComputedStyle(w).display !== 'none';
-  const r = vis ? w.getBoundingClientRect() : null;
-  const nav = document.getElementById('cmp-mnav').getBoundingClientRect();
+  const pn = document.querySelector('#cmp-pn.is-open'), w = pn && pn.querySelector('.cmp-card.is-open');
+  const T = (e) => (e ? e.textContent.trim() : '');
+  const r = w && w.getBoundingClientRect(), b = w && w.closest('.cmp-body').getBoundingClientRect();
   return {
-    vis, sel: s.selVid, verse: s.selVerse, units: window.__compare.visibleUnits().join(),
-    gk: vis ? (w.querySelector('.cmp-wc-gk') || {}).textContent : '', lemma: vis ? (w.querySelector('.cmp-wc-l') || {}).textContent : '',
-    ref: vis ? (w.querySelector('.cmp-wc-ref') || {}).textContent : '', sense: vis ? (w.querySelector('.cmp-wc-s') || {}).textContent : '',
-    acts: vis ? [...w.querySelectorAll('.cmp-wc-a button')].map((b) => b.textContent.trim()) : [],
-    primary: vis ? ((w.querySelector('.cmp-wc-a .cmp-btn-primary') || {}).textContent || '') : '',
-    top: r ? Math.round(r.top) : null, bottom: r ? Math.round(r.bottom) : null, navTop: Math.round(nav.top),
+    vis: !!w, vid: w ? w.dataset.vid : '', sel: s.selVid, verse: s.selVerse, units: window.__compare.visibleUnits().join(), on: s.panel,
+    lemma: T(w && w.querySelector('.cmp-card-m .cmp-gk-l')), ref: T(pn && pn.querySelector('.cmp-pn-tgt')), sense: T(w && w.querySelector('.cmp-sense, .cmp-fb')),
+    acts: w ? [...w.querySelectorAll('.cmp-card-a button, .cmp-card-a a')].map(T) : [], rec: T(pn && pn.querySelector('.cmp-pn-rec')), inView: !!(r && r.top >= b.top - 1 && r.top < b.bottom),
   };
 });
-/* 押した語が本文の面の見える範囲（カードより上）にあるか */
+/* 押した語が本文の面の見える範囲（パネルより上）にあるか */
 const wordVisible = (page, vid) => page.evaluate((v) => {
   const t = window.__compare.state.byVid.get(v);
-  const el = [...document.querySelectorAll(`.cmp-pane [data-token-id="${Number(t.tokenId)}"]`)].find((x) => x.offsetParent);
+  const el = [...document.querySelectorAll(`#cmp-main > .cmp-pane [data-token-id="${Number(t.tokenId)}"]`)].find((x) => x.offsetParent);
   const body = el && el.closest('.cmp-body');
   if (!el || !body) return { ok: false };
-  const r = el.getBoundingClientRect(), b = body.getBoundingClientRect(), w = document.getElementById('cmp-wcard').getBoundingClientRect();
-  return { ok: r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.bottom <= w.top, wordBottom: Math.round(r.bottom), cardTop: Math.round(w.top) };
+  const r = el.getBoundingClientRect(), b = body.getBoundingClientRect(), w = document.getElementById('cmp-pn').getBoundingClientRect();
+  return { ok: r.top >= b.top - 1 && r.bottom <= w.top, wordBottom: Math.round(r.bottom), panelTop: Math.round(w.top) };
 }, vid);
 const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e) => ({ id: e.dataset.pnav, l: e.querySelector('.pnav-l').textContent.trim(), n: (e.querySelector('.pnav-n') || {}).textContent || '' })));
 
@@ -165,125 +160,96 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await tapWord(page, LOGOS);
     await wcReady(page);
     const w1 = await wcState(page);
-    check('W1 語を押すと下部カード：表層形・見出し語・箇所', w1.vis && w1.gk === 'λόγος' && w1.lemma === 'λόγος' && /ヨハネの福音書 1:1/.test(w1.ref), JSON.stringify(w1));
-    check('W1 この箇所での意味（語の面のカードと同じ出し分け）が読める', w1.vis && w1.sense.length > 4 && !/読み込み中/.test(w1.sense), w1.sense);
-    check('W1 操作4つ（語義を見る＝主操作／調べる／メモ／＋ 記録する。#740 で「メモ」を追加。#719 で「＋」は共通のアイコンになり、文字は「記録する」）', w1.acts.join('|') === '語義を見る|この条件で調べる|メモ|記録する' && w1.primary === '語義を見る', w1.acts.join('|'));
-    /* #775：カードは切り替えの帯のすぐ上（間 8px）に出る。帯は隠さない */
-    const bandTop = await page.$eval('#cmp-pn', (e) => Math.round(e.getBoundingClientRect().top));
-    check('W1 カードは切り替えの帯の直上（覆い隠すポップアップではない。#775：帯との間 8px）', w1.vis && bandTop < w1.navTop && bandTop - w1.bottom >= 0 && bandTop - w1.bottom <= 12, `card ${w1.top}–${w1.bottom} / 帯 ${bandTop} / nav ${w1.navTop}`);
+    check('W1 語を押すと、パネルの「辞書」がその語で開く：見出し語・箇所', w1.on === 'dict' && w1.vid === LOGOS && w1.lemma === 'λόγος' && /λόγος\s*1:1/.test(w1.ref), JSON.stringify(w1));
+    check('W1 この箇所での意味が読める', w1.sense.length > 4 && !/読み込み中/.test(w1.sense), w1.sense);
+    check('W1 操作は「この条件で調べる」と「語ページへ」。記録は右上の1つ（#776）', w1.acts.join('|') === 'この条件で調べる|語ページへ' && w1.rec === '＋ 記録する', w1.acts.join('|') + ' / ' + w1.rec);
     const dictSense = await page.evaluate(async (v) => {
-      /* 語の面のカードと同じデータか（語義ラベル） */
       const s = window.__compare.state; const t = s.byVid.get(v);
       const sm = await fetch('/assets/data/igsd/sense-map.json').then((r) => r.json());
       return { t: t.lemma, sv: sm[v] || null };
     }, LOGOS);
-    check('W1 意味は sense-map の割り当てに沿う（割り当てがあれば「語義 N」、無ければ割り当てなし）', dictSense.sv ? /語義|候補/.test(w1.sense) : /この用例の語義はまだ決まっていません|割り当てなし|固有名詞/.test(w1.sense), JSON.stringify(dictSense));
+    check('W1 意味は sense-map の割り当てに沿う（割り当てがあれば「語義 N」、無ければ記載なし）', dictSense.sv ? /語義 \d|候補/.test(w1.sense) : /語義の記載なし|固有名詞/.test(w1.sense), JSON.stringify(dictSense));
     let vis = await wordVisible(page, LOGOS);
-    check('W1 押した語はカードに隠れていない', vis.ok, JSON.stringify(vis));
+    check('W1 押した語はパネルに隠れていない', vis.ok, JSON.stringify(vis));
+    check('W2 選んだ語の行が開いて見えている', w1.inView, JSON.stringify(w1.inView));
     await shot(page, 'm-1-wordcard');
 
-    /* 本文の面の下端に見えている語を押しても、カードの分だけ本文を送って語が見える（5節の語を面の下端に置いてから押す） */
-    await page.click('#cmp-wcard [data-wc="close"]');
-    await page.waitForTimeout(200);
+    /* 本文の面の下端に見えている語を押しても、パネルの分だけ本文を送って語が見える（5節の語を、帯のすぐ上に置いてから押す） */
+    await closeTab(page);
     const lowVid = await page.evaluate(() => window.__compare.state.range.filter((t) => Number(t.verse) === 5)[2].verseId);
     await page.evaluate((v) => {
       const t = window.__compare.state.byVid.get(v);
       const el = [...document.querySelectorAll(`.cmp-pane [data-token-id="${Number(t.tokenId)}"]`)].find((x) => x.offsetParent);
-      const b = el.closest('.cmp-body');
-      b.scrollTop += el.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom + 2;
+      el.closest('.cmp-body').scrollTop += el.getBoundingClientRect().bottom - document.getElementById('cmp-pn').getBoundingClientRect().top + 2;
     }, lowVid);
     await page.waitForTimeout(200);
     await tapWord(page, lowVid);
     await wcReady(page);
     vis = await wordVisible(page, lowVid);
-    check('W1 面の下端の語を押しても、カードの分だけ本文を送って語が見える', vis.ok, JSON.stringify(vis));
+    check('W1 面の下端の語を押しても、パネルの分だけ本文を送って語が見える', vis.ok, JSON.stringify(vis));
     await shot(page, 'm-1b-lowword');
 
     /* W5：別の語・節番号 */
+    await page.evaluate(() => { document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop = 0; });
     await tapWord(page, LOGOS);
     await wcReady(page);
     await tapWord(page, THEOS);
     await wcReady(page);
     const w5 = await wcState(page);
-    check('W5 別の語を押すとその語のカードに替わる', w5.vis && w5.sel === THEOS && w5.lemma === 'θεός', JSON.stringify({ sel: w5.sel, lemma: w5.lemma }));
-    await page.evaluate(() => { const b = document.querySelector('.cmp-pane .cmp-body'); b.scrollTop = 0; });
-    const vh = await page.$('.cmp-pane .cmp-vh[data-v="2"]');
-    if (vh) { await vh.click(); await page.waitForTimeout(200); }
+    check('W5 別の語を押すとその語に替わる', w5.vis && w5.sel === THEOS && w5.lemma === 'θεός', JSON.stringify({ sel: w5.sel, lemma: w5.lemma }));
+    const vh = await page.$('#cmp-main > .cmp-pane .cmp-vh[data-v="2"]');
+    if (vh) { await vh.click(); await page.waitForTimeout(400); }
     const w5b = await wcState(page);
-    check('W5 節番号を押すとカードは閉じて節の選択に移る', !!vh && !w5b.vis && w5b.sel === null && w5b.verse === 2, JSON.stringify(w5b));
+    check('W5 節番号を押すと節の選択に移る（並行・参考）', !!vh && !w5b.vis && w5b.sel === null && w5b.verse === 2 && w5b.on === 'xref', JSON.stringify(w5b));
 
-    /* W6：× */
+    /* W6：開いている語をもう一度押す */
     await tapWord(page, LOGOS);
     await wcReady(page);
-    await page.click('#cmp-wcard [data-wc="close"]');
-    await page.waitForTimeout(200);
+    await page.click('#cmp-pn .cmp-card.is-open .cmp-card-h');
+    await page.waitForTimeout(300);
     const w6 = await wcState(page);
     const selMark = await page.$$eval('.cmp-pane .cmp-sel[data-token-id]', (e) => e.length);
-    check('W6 ×で閉じると語の選択も外れる（節の選択は残る）', !w6.vis && w6.sel === null && w6.verse === 1 && selMark === 0, JSON.stringify({ w6, selMark }));
+    check('W6 開いている語の見出しを押すと、語の選択が外れる（節の選択は残る）', !w6.vis && w6.sel === null && w6.verse === 1 && selMark === 0, JSON.stringify({ w6, selMark }));
 
     /* W4：＋ 記録する */
     await tapWord(page, LOGOS);
     await wcReady(page);
-    await page.waitForFunction(() => { const b = document.querySelector('#cmp-wcard [data-coll="card"]'); return b && !b.disabled; }, null, { timeout: 10000 }).catch(() => {});
-    await page.click('#cmp-wcard [data-coll="card"]');
-    await page.waitForFunction(() => document.getElementById('cmp-toast'), null, { timeout: 10000 }).catch(() => {});
+    await page.click('#cmp-pn [data-pnrec="add"]');
+    await page.waitForSelector('#cmp-pn [data-pnrec="undo"]', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(300);
     const post = db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'POST').map((r) => r.body);
-    const w4 = await page.evaluate(() => {
-      const t = document.getElementById('cmp-toast');
-      const w = document.getElementById('cmp-wcard');
-      const b = w.querySelector('.cmp-coll-add');
-      return {
-        toast: t ? t.textContent : '', undo: !!(t && t.querySelector('.cmp-toast-b')), toastBottom: t ? Math.round(t.getBoundingClientRect().bottom) : null,
-        cardTop: Math.round(w.getBoundingClientRect().top), open: !w.hidden, btn: b ? b.textContent : '', dis: b ? b.disabled : null,
-        badge: (document.querySelector('#cmp-mnav [data-pnav="export"] .pnav-n') || {}).textContent || '',
-      };
-    });
-    check('W4 カードから語カードを記録（kind＝word_card・JHN 1:1・λόγος）', post.length === 1 && post[0].kind === 'word_card' && post[0].book === 'JHN' && post[0].chapter === 1 && post[0].verse === 1 && post[0].lemma === 'λόγος', JSON.stringify(post));
-    check('W4 知らせ（取り消す付き）・下部ナビ「書き出す」の件数・カードは開いたまま「記録済み」', /語カード（λόγος）を記録しました/.test(w4.toast) && w4.undo && w4.badge === '1' && w4.open && w4.btn === '記録済み' && w4.dis === true, JSON.stringify(w4));
-    check('W4 知らせはカードに重ならない（カードの上に出る）', w4.toastBottom != null && w4.toastBottom <= w4.cardTop, JSON.stringify({ toastBottom: w4.toastBottom, cardTop: w4.cardTop }));
+    const badge = () => page.evaluate(() => (document.querySelector('#cmp-mnav [data-pnav="export"] .pnav-n') || {}).textContent || '');
+    const w4 = await wcState(page);
+    check('W4 語カードを記録（kind＝word_card・JHN 1:1・λόγος）', post.length === 1 && post[0].kind === 'word_card' && post[0].book === 'JHN' && post[0].chapter === 1 && post[0].verse === 1 && post[0].lemma === 'λόγος', JSON.stringify(post));
+    check('W4 その場に「記録しました・取り消す」・下部ナビ「書き出す」の件数・パネルは開いたまま・トーストは重ねない', /記録しました/.test(w4.rec) && w4.vis && await badge() === '1' && !(await page.$('#cmp-toast')), JSON.stringify(w4.rec));
     await shot(page, 'm-2-recorded');
-    /* 取り消すと、カードの「＋ 記録する」と件数が戻る */
-    await page.click('#cmp-toast .cmp-toast-b');
+    await page.click('#cmp-pn [data-pnrec="undo"]');
     await page.waitForTimeout(600);
-    const undo = await page.evaluate(() => ({ btn: (document.querySelector('#cmp-wcard .cmp-coll-add') || {}).textContent, badge: (document.querySelector('#cmp-mnav [data-pnav="export"] .pnav-n') || {}).textContent || '' }));
-    check('W4 取り消すとカードは「＋ 記録する」に戻り、件数も戻る（#719：「＋」はアイコン。文字は「記録する」）', undo.btn === '記録する' && undo.badge === '' && db.rows.length === 0, JSON.stringify(undo));
+    check('W4 取り消すと「＋ 記録する」に戻り、件数も戻る', (await wcState(page)).rec === '＋ 記録する' && await badge() === '' && db.rows.length === 0, (await wcState(page)).rec);
 
-    /* W2：語義を見る */
-    await page.click('#cmp-wcard [data-wc="sense"]');
-    await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open'), null, { timeout: 15000 }).catch(() => {});
-    await page.waitForTimeout(400);
-    const w2 = await page.evaluate((v) => {
-      const c = document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open');
-      const body = document.querySelector('.cmp-pane[data-unit="dict"] .cmp-body');
-      const r = c && c.getBoundingClientRect(), b = body && body.getBoundingClientRect();
-      return { units: document.querySelector('#cmp-pn .cmp-pane').dataset.unit, vid: c && c.dataset.vid, inView: !!(r && b && r.top >= b.top - 1 && r.top < b.bottom), card: !document.getElementById('cmp-wcard').hidden, pn: !!document.querySelector('#cmp-pn.is-open [data-pn="dict"].on') };
-    }, LOGOS);
-    check('W2 「語義を見る」→ パネルの「辞書」（#775）で選んだ語のカードが開いて見える。下部カードは閉じる', w2.units === 'dict' && w2.vid === LOGOS && w2.inView && !w2.card && w2.pn, JSON.stringify(w2));
-    await shot(page, 'm-3-sense');
-
-    /* W3：#775 で語の詳細はパネルの「辞書」になった。閉じると元の所（同じ語の選択とカード）に戻る */
+    /* W3 */
     await closeTab(page);
     await wsReady(page);
-    await wcReady(page);
     const w3 = await wcState(page);
     const sel3 = await page.$$eval('.cmp-pane .cmp-sel[data-token-id]', (e) => e.length);
-    check('W3 パネルを閉じると同じ語が選ばれ、カードも元のまま', w3.vis && w3.sel === LOGOS && sel3 > 0, JSON.stringify({ w3, sel3 }));
-    await page.click('#cmp-wcard [data-wc="close"]').catch(() => {});
+    check('W3 パネルを閉じても同じ語が選ばれたまま', !w3.on && w3.sel === LOGOS && sel3 > 0, JSON.stringify({ w3, sel3 }));
 
-    /* W7：面を移ると閉じる・訳文の箱では出ない */
+    /* W7 */
     await tapWord(page, LOGOS);
     await wcReady(page);
     await openCollected(page);
     await page.waitForTimeout(500);
     const w7 = await wcState(page);
-    check('W7 記録の面へ移るとカードは閉じる', !w7.vis && w7.units === 'collected', JSON.stringify(w7));
+    check('W7 記録の面へ移るとパネルは出ない', !w7.vis && w7.units === 'collected', JSON.stringify(w7));
     await page.click('#cmp-mnav [data-pnav="text"]');
     await wsReady(page);
-    const tr = await page.$('.cmp-pane .cmp-tr[data-v]');
+    await openTab(page, 'cmp');
+    await wsReady(page);
+    const w7a = await wcState(page);
+    const tr = await page.$('#cmp-pn .cmp-tr[data-v="1"]');
     if (tr) { await tr.click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.waitForTimeout(200); }
     const w7b = await wcState(page);
-    check('W7 訳文の箱を押してもカードは出ない', !w7b.vis, JSON.stringify({ tr: !!tr, vis: w7b.vis }));
+    check('W7 訳文の箱を押しても選択もタブも変わらない', !!tr && w7b.on === 'cmp' && w7b.sel === w7a.sel && w7b.verse === w7a.verse, JSON.stringify({ tr: !!tr, on: w7b.on }));
 
     check('スマホ：ページのエラー・CSP の拒否なし', page.errors.length === 0 && page.csp.length === 0, JSON.stringify({ e: page.errors, c: page.csp }));
     await ctx.close();
@@ -296,14 +262,14 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await page.goto(base + '/prep/jhn/1-1-5');
     await wsReady(page);
     await tapWord(page, LOGOS);
-    if (touch) await wcReady(page);
+    if (touch) { await wcReady(page); await closeTab(page); }
     const st = () => page.evaluate(() => {
       const s = window.__compare.state;
-      const body = [...document.querySelectorAll('.cmp-pane .cmp-body')].find((b) => b.scrollHeight > b.clientHeight + 40) || document.querySelector('.cmp-pane .cmp-body');
-      const panel = document.getElementById('cmp-lookup'), wc = document.getElementById('cmp-wcard'), pill = document.querySelector('#cmp-bar .cmp-place-b');
+      const body = [...document.querySelectorAll('#cmp-main > .cmp-pane .cmp-body')].find((b) => b.scrollHeight > b.clientHeight + 40) || document.querySelector('.cmp-pane .cmp-body');
+      const panel = document.getElementById('cmp-lookup'), pill = document.querySelector('#cmp-bar .cmp-place-b');
       const vis = (e) => !!e && !e.hidden && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0;
       return { url: location.pathname, sel: s.selVid, verse: s.selVerse, mats: window.__compare.orderedMats().join(), units: window.__compare.visibleUnits().join(), top: body ? body.scrollTop : -1,
-        panel: vis(panel), text: vis(panel) ? panel.textContent : '', main: vis(document.getElementById('cmp-main')), wc: vis(wc), pill: vis(pill),
+        panel: vis(panel), text: vis(panel) ? panel.textContent : '', main: vis(document.getElementById('cmp-main')), pill: vis(pill),
         over: document.documentElement.scrollWidth - innerWidth };
     });
     await page.evaluate(() => { const b = [...document.querySelectorAll('.cmp-pane .cmp-body')].find((x) => x.scrollHeight > x.clientHeight + 40); if (b) b.scrollTop = 30; });
@@ -314,8 +280,8 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await page.waitForTimeout(150);
     const b = await st();
     await shot(page, `k-${w}-lookup`);
-    check(`K ${w}：「調べる」（スマホはパネルの「検索」。#775）で調べる面が出る（箇所と選択中の語を示し、検索への入口がある）。語のカードは引っ込む。スマホは本文が見えたまま。横にあふれない`,
-      b.panel && b.main === touch && !b.wc && !b.pill && /ヨハネの福音書 1:1–5/.test(b.text) && /λόγος（1節）/.test(b.text) && /この語を Greekn で検索/.test(b.text) && b.over <= 0, JSON.stringify(b));
+    check(`K ${w}：「調べる」（スマホはパネルの「検索」。#775）で調べる面が出る（箇所と選択中の語を示し、検索への入口がある）。スマホは本文が見えたまま。横にあふれない`,
+      b.panel && b.main === touch && !b.pill && /ヨハネの福音書 1:1–5/.test(b.text) && /λόγος（1節）/.test(b.text) && /この語を Greekn で検索/.test(b.text) && b.over <= 0, JSON.stringify(b));
     if (touch) {
       await openCollected(page); await page.waitForTimeout(300);
       const c = await page.evaluate(() => ({ row: !!document.getElementById('cmp-pn'), panel: !document.getElementById('cmp-lookup').hidden, units: window.__compare.visibleUnits().join() }));
@@ -331,11 +297,11 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     if (!touch) check(`K ${w}：選択中の節と語・スクロールの位置が同じ（PC）`, e.sel === a.sel && e.verse === a.verse && e.top === a.top, JSON.stringify({ a, e }));
     else {
       await openLookup(page); await closeLookup(page); await page.waitForTimeout(200);
-      await tapWord(page, LOGOS); await wcReady(page);
+      await tapWord(page, LOGOS); await wcReady(page); await closeTab(page); await page.waitForTimeout(200);
       const f0 = await st();
       await openLookup(page); await closeLookup(page); await page.waitForTimeout(200);
       const f1 = await st();
-      check(`K ${w}：往復しても選択中の節と語・語のカード・スクロールの位置が同じ`, f0.sel === LOGOS && f1.sel === f0.sel && f1.verse === f0.verse && f1.wc && f1.top === f0.top, JSON.stringify({ f0, f1 }));
+      check(`K ${w}：往復しても選択中の節と語・スクロールの位置が同じ`, f0.sel === LOGOS && f1.sel === f0.sel && f1.verse === f0.verse && f1.top === f0.top, JSON.stringify({ f0, f1 }));
     }
     check(`K ${w}：ページのエラーなし`, page.errors.length === 0, JSON.stringify(page.errors));
     await ctx.close();
@@ -373,11 +339,12 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await wsReady(page);
     check('W9 元の箇所へ戻れる', /\/prep\/jhn\/1-1$/.test(new URL(page.url()).pathname), page.url());
 
-    /* W10：カードの「調べる」から Greekn へ（#739） */
+    /* W10：辞書の「この条件で調べる」から Greekn へ（#739） */
     await page.waitForFunction(() => document.querySelector('#cmp-mnav .pnav-i'), null, { timeout: 10000 }).catch(() => {});
     await tapWord(page, LOGOS);
     await wcReady(page);
-    await page.click('#cmp-wcard [data-wc="lookup"]');
+    await page.click('#cmp-pn .cmp-card.is-open [data-lk="run-token"]');
+    await page.waitForSelector('#cmp-lookup [data-lk="home"]');
     await page.click('#cmp-lookup [data-lk="home"]');
     await Promise.all([page.waitForNavigation({ timeout: 120000 }), page.click('#cmp-lookup [data-act="search"]')]);
     const u10 = dec(page.url());
@@ -409,7 +376,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await Promise.all([page.waitForNavigation(), page.click('#fg-return .fg-return-a')]);
     await wsReady(page);
     const back = await page.evaluate(() => window.__compare.state.selVid);
-    check('W10 戻ると λόγος が選ばれている（カードは出し直さない）', back === LOGOS && (await wcState(page)).vis === false, String(back));
+    check('W10 戻ると λόγος が選ばれている（パネルは閉じたまま）', back === LOGOS && (await wcState(page)).vis === false, String(back));
     check('スマホ検索：ページのエラー・CSP の拒否なし', page.errors.length === 0 && page.csp.length === 0, JSON.stringify({ e: page.errors, c: page.csp }));
     await ctx.close();
   }
@@ -438,10 +405,10 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await wsReady(page);
     await tapWord(page, LOGOS);
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open'), null, { timeout: 15000 }).catch(() => {});
-    const pc = await page.evaluate(() => ({ wc: getComputedStyle(document.getElementById('cmp-wcard')).display, hidden: document.getElementById('cmp-wcard').hidden, open: (document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open') || {}).dataset?.vid, search: document.querySelectorAll('#cmp-bar [data-act="search"]').length, seg: [...document.querySelectorAll('#cmp-bar .cmp-look-b')].map((b) => b.textContent).join(), nav: getComputedStyle(document.getElementById('cmp-mnav')).display }));
-    check('W12 PC：語を押すと右の面の語義が開き、カードは出ない。上部バーは検索ボタンでなく［本文｜調べる］（#738）', pc.open === LOGOS && pc.hidden && pc.wc === 'none' && pc.search === 0 && pc.seg === '本文,調べる' && pc.nav === 'none', JSON.stringify(pc));
+    const pc = await page.evaluate(() => ({ hidden: !document.getElementById('cmp-pn'), open: (document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open') || {}).dataset?.vid, search: document.querySelectorAll('#cmp-bar [data-act="search"]').length, seg: [...document.querySelectorAll('#cmp-bar .cmp-look-b')].map((b) => b.textContent).join(), nav: getComputedStyle(document.getElementById('cmp-mnav')).display }));
+    check('W12 PC：語を押すと右の面の語義が開き、パネルは出ない。上部バーは検索ボタンでなく［本文｜調べる］（#738）', pc.open === LOGOS && pc.hidden && pc.search === 0 && pc.seg === '本文,調べる' && pc.nav === 'none', JSON.stringify(pc));
     await shot(page, 'pc-1-unchanged');
-    /* 幅がスマホへ変わってもカードは勝手に出ない／スマホで出していたカードは PC 幅で閉じる */
+    /* スマホで開いていたパネルは PC 幅で閉じる */
     await page.setViewportSize(MOB);
     await page.waitForTimeout(800);
     await tapWord(page, LOGOS);
@@ -450,7 +417,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await page.setViewportSize({ width: 1366, height: 900 });
     await page.waitForTimeout(800);
     const p2 = await wcState(page);
-    check('W12 スマホ幅で出したカードは、PC 幅に変わると閉じる', m.vis && !p2.vis, JSON.stringify({ m: m.vis, p: p2.vis }));
+    check('W12 スマホ幅で開いたパネルは、PC 幅に変わると無くなる', m.vis && !p2.vis, JSON.stringify({ m: m.vis, p: p2.vis }));
     check('PC：ページのエラー・CSP の拒否なし', page.errors.length === 0 && page.csp.length === 0, JSON.stringify({ e: page.errors, c: page.csp }));
     await ctx.close();
   }

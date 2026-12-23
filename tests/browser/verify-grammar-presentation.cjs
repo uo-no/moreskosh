@@ -222,10 +222,9 @@ function expected(vid) {
     const { ctx, page } = await open({ width: 390, height: 844 }, '/prep/rom/1-1-7');
     const t = expected('n45001001010').t;
     await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t.tokenId)}"]`); await settle(page);
-    await page.waitForFunction(() => { const w = document.getElementById('cmp-wcard'); return w && !w.hidden; }, null, { timeout: 15000 });
-    await page.click('#cmp-wcard [data-wc="sense"]'); await settle(page);   /* #719：語のカードの「語義を見る」で語の詳細へ（#646 の下部ナビ［語］は外した） */
+    await page.waitForSelector('#cmp-pn .cmp-card.is-open', { timeout: 15000 });   /* #776：本文の語を押すと、パネルの「辞書」がその語で開く */
     const r = await readCard(page, 'n45001001010', '.cmp-pane[data-unit="dict"]');
-    check('J モバイル幅：本文で語を押してカードの「語義を見る」で語の詳細へ移ると、開いたカードに「構文の候補」と判断軸が出る', r.open && r.visible && axisOk(r, ['genitive']) && !page.errors.length, `軸=${r.axes.map((a) => a.key).join(',')} エラー=${page.errors.join(' | ')}`);
+    check('J モバイル幅：本文で語を押すと（#776：パネルの「辞書」が開き）、開いたカードに「構文の候補」と判断軸が出る', r.open && r.visible && axisOk(r, ['genitive']) && !page.errors.length, `軸=${r.axes.map((a) => a.key).join(',')} エラー=${page.errors.join(' | ')}`);
     await ctx.close();
   }
 

@@ -100,8 +100,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       return (t && all.find((x) => x.dataset.tokenId === String(Number(t.tokenId)))) || all[0];
     });
     await el.asElement().click();
-    await page.waitForFunction(() => { const w = document.getElementById('cmp-wcard'); return w && !w.hidden; }, null, { timeout: 15000 });
-    await page.click('#cmp-wcard [data-wc="sense"]');
+    await page.waitForSelector('#cmp-pn .cmp-card.is-open', { timeout: 15000 });   /* #776：本文の語を押すと、パネルの「辞書」がその語で開く */
     await settle(page);
   }
   async function setUnit(page, idx, unit) {
@@ -478,11 +477,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('5 モバイルの比較も材料どおり（既定：ギリシャ語＋口語訳＋WEB）。面の見出しは本文のメニュー（#615：ジャンルのセレクトは撤去）', trs.join() === 'JA1955,WEB' && !mh.g && mh.u && !mh.mtr, trs.join() + JSON.stringify(mh));
     await page.click('.cmp-pane[data-unit="text"] [data-token-id="83102"]');
     await settle(page);
-    /* #775：語のカードの「語義を見る」でパネルの「辞書」を開く（本文は土台のまま）。記録は「書き出す」から、「読む」で本文へ戻る */
+    /* #776：語を押すとパネルの「辞書」が開く（本文は土台のまま）。記録は「書き出す」から、「読む」で本文へ戻る */
     const lanes = {};
     const laneState = () => ({ u: window.__compare.visibleUnits().join(), pn: (document.querySelector('#cmp-pn .cmp-pane') || { dataset: {} }).dataset.unit || '', panes: document.querySelectorAll('#cmp-main > .cmp-pane').length, on: (document.querySelector('#cmp-mnav .pnav-i.on .pnav-l') || {}).textContent, tabs: [...document.querySelectorAll('.cmp-pane .cmp-itab')].map((o) => o.dataset.itab).join(), sel: window.__compare.state.selVid, open: !!document.querySelector('.cmp-card.is-open[data-vid="n45001001005"]'), hl: document.querySelectorAll('#cmp-main > .cmp-pane .cmp-sel[data-token-id="83102"]').length });
-    await page.click('#cmp-wcard [data-wc="sense"]');
-    await settle(page);
     lanes['語'] = await page.evaluate(laneState);
     /* 分布は語の詳細のタブ→チップで選ぶ */
     await page.click('.cmp-pane .cmp-itab[data-itab="dist"]'); await settle(page);
@@ -928,6 +925,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const TX = '.cmp-pane[data-unit="text"]';
     await openTab(mb.page, 'cmp'); await settle(mb.page);
     await mb.page.click('#cmp-main > .cmp-pane .cmp-vh[data-v="3"]'); await mb.page.waitForTimeout(200);
+    await openTab(mb.page, 'cmp'); await settle(mb.page);   /* #776：節番号を押すと「並行・参考」に替わるので、「比較」へ戻す */
     const ms = await mb.page.evaluate((M) => {
       const b = document.querySelector(`${M} .cmp-body`);
       return {
