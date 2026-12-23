@@ -85,10 +85,11 @@
       if (!b || !(c >= 1 && c <= b.chapters)) { ch.focus(); return; }
       location.assign(placeHref(b.key, c));
     });
+    if (window.PrepIcons) $('dsh-pick-open').innerHTML = window.PrepIcons.svg('list', { size: 20 });
     $('dsh-pick-open').addEventListener('click', () => { if ($('dsh-pick').hidden) showPick($('dsh-q').value.trim(), true); else hidePick(); });
   }
   function hidePick() { $('dsh-pick').hidden = true; $('dsh-pick-open').setAttribute('aria-expanded', 'false'); }
-  /* chosen＝「書・章から選ぶ」で開いた（読み取れなかったわけではないので、その文は出さない） */
+  /* chosen＝入力欄の一覧アイコン（書・章から選ぶ）で開いた（読み取れなかったわけではないので、その文は出さない） */
   function showPick(s, chosen) {
     /* #770：説明は添えない。読み取れなかったときだけ、そのことを知らせる */
     $('dsh-pick-msg').textContent = s && !(chosen && PI && PI.toPath(s, BOOKS, CD)) ? `「${s}」を箇所として読み取れませんでした。` : '';
