@@ -230,6 +230,9 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const got = { book: await find('ローマ'), full: await find('ルカの福音書'), ch: await find('1章'), ownTr: await find('御霊の実'), ownPlace: await find('ガラテヤ 5章'), lemma: await find('πίστις'), body: await find('種まき'), acctTr: await find('ヨハネ 3:16') };
       const none = await page.textContent('#dsh-past');
       check(`D10 ${name}：箇所名・語・メモの言葉で当たり、自分の訳文（本文・訳文だけの箇所）は当たらない`, got.book === 1 && got.full === 6 && got.ch === 7 && got.ownTr === 0 && got.ownPlace === 0 && got.lemma === 1 && got.body === 1 && got.acctTr === 0 && /記録のない箇所/.test(none), JSON.stringify(got));
+      /* #772：入口は入力欄1つ。一覧アイコンは入力欄の内側の右端で、欄・アイコン・「開く」が1行 */
+      const row = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const q = r('dsh-q'), i = r('dsh-pick-open'), g = r('dsh-find-go'); const b = document.getElementById('dsh-pick-open'); const mid = (x) => x.top + x.height / 2; return { inside: i.left >= q.left && i.right <= q.right + 0.5, line: Math.abs(mid(q) - mid(i)) <= 1 && Math.abs(mid(q) - mid(g)) <= 1 && g.left >= q.right, label: b.getAttribute('aria-label'), icon: !!b.querySelector('svg'), chips: document.querySelectorAll('#dsh-find-sec .dsh-chip').length }; });
+      check(`#772 ${name}：箇所を開く入口は入力欄1つ（一覧アイコンは欄の右端、「開く」まで1行、チップは無い）`, row.inside && row.line && row.label === '書・章から選ぶ' && row.icon && row.chips === 0, JSON.stringify(row));
       await page.click('#dsh-pick-open');
       await shot(page, `home-${name.toLowerCase()}-picker.png`);
       const p1 = await page.evaluate(() => ({ open: !document.getElementById('dsh-pick').hidden, msg: document.getElementById('dsh-pick').textContent.includes('入力の例') || document.getElementById('dsh-pick-msg').textContent, buttons: Array.from(document.querySelectorAll('#dsh-pick button')).map((b) => b.textContent).join(), over: document.documentElement.scrollWidth - innerWidth }));
