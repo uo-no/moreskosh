@@ -6,6 +6,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { isDeepStrictEqual, inspect } = require('node:util');
 
 const arg = (name, fallback) => {
     const i = process.argv.indexOf(name);
@@ -25,6 +26,8 @@ assert.equal(meta.schemaVersion, 3);
 let globalIdx = 0;
 let chapterCount = 0;
 let tokenCount = 0;
+let esGlossJoined = 0;
+let svGlossJoined = 0;
 const textToJpByCorpus = { NT: new Map(), LXX: new Map() };
 
 function normalizeGreek(str) {
@@ -39,6 +42,28 @@ function lxxVerseFromRef(ref) {   /* #94：scripts/build-search-index.js と同�
     const m = /:(\d+)([a-z]*)!/.exec(String(ref || ''));
     if (!m) return null;
     return m[2] ? m[1] + m[2] : Number(m[1]);
+}
+/* 語単位グロスのサイドカー（NT のみ。#61b の glossEs／#118 の glossSv）。生成器と同じく、無い章は結合しない。 */
+function readTokenGlosses(translation, bookKey, ch) {
+    const file = path.join(root, 'public/assets/data/gloss-token', translation, bookKey, `${ch}.json`);
+    return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')).glosses || null) : null;
+}
+/* 比較の範囲と厳密さは assert.deepStrictEqual と同じ。
+   deepStrictEqual は不一致のとき全体の差分文字列を作り、1書分のトークンでも 10GB を超えて強制終了される（#778）。
+   そのため判定と報告を分け、不一致のときは最初に食い違う1件だけを示す。 */
+function assertSame(actual, expected, label) {
+    if (isDeepStrictEqual(actual, expected)) return;
+    const show = value => inspect(value, { depth: 4, maxArrayLength: 20, maxStringLength: 200 });
+    if (actual === null || typeof actual !== 'object') assert.fail(`${label}: actual is ${show(actual)}`);
+    const keys = new Set([...Object.keys(expected), ...Object.keys(actual)]);
+    for (const key of keys) {
+        const inActual = Object.hasOwn(actual, key), inExpected = Object.hasOwn(expected, key);
+        if (inActual && inExpected && isDeepStrictEqual(actual[key], expected[key])) continue;
+        assert.fail(`${label}: first difference at [${key}]\n`
+            + `  actual:   ${inActual ? show(actual[key]) : '(missing)'}\n`
+            + `  expected: ${inExpected ? show(expected[key]) : '(missing)'}`);
+    }
+    assert.fail(`${label}: values differ in type or prototype`);
 }
 function add(map, key, idx) {
     if (!key) return;
@@ -67,6 +92,8 @@ for (const book of [...booksMaster.NT, ...booksMaster.OT]) {
         const rows = JSON.parse(fs.readFileSync(chapterPath, 'utf8'));
         assert.ok(Array.isArray(rows), `Expected array: ${chapterPath}`);
         chapterCount++;
+        const esGlosses = corpus === 'NT' ? readTokenGlosses('RVR1909', book.key, ch) : null;
+        const svGlosses = corpus === 'NT' ? readTokenGlosses('KARLXII1873', book.key, ch) : null;
         for (const w of rows) {
             const tok = {
                 ref: w.ref || `${book.key} ${ch}:${w.verse ?? '?'}`,
@@ -84,6 +111,9 @@ for (const book of [...booksMaster.NT, ...booksMaster.OT]) {
                 lemmaId: w.lemmaId ?? w.lemma_id ?? null,
                 globalIdx,
             };
+            const glossEs = esGlosses?.[tok.ref], glossSv = svGlosses?.[tok.ref];
+            if (typeof glossEs === 'string' && glossEs) { tok.glossEs = glossEs; esGlossJoined++; }
+            if (typeof glossSv === 'string' && glossSv) { tok.glossSv = glossSv; svGlossJoined++; }
             expectedTokens.push(tok);
             add(postings.text, tok.text, globalIdx);
             add(postings.lemma, tok.lemma, globalIdx);
@@ -105,12 +135,12 @@ for (const book of [...booksMaster.NT, ...booksMaster.OT]) {
     assert.equal(shard.sourceVersion, meta.sourceVersion);
     assert.equal(shard.corpus, corpus);
     assert.equal(shard.bookKey, book.key);
-    assert.deepStrictEqual(shard.tokens, expectedTokens, `${corpus}/${book.key} token mapping`);
+    assertSame(shard.tokens, expectedTokens, `${corpus}/${book.key} token mapping`);
     assert.equal(shard.tokenCount, expectedTokens.length);
     assert.equal(shard.globalIdxStart, chapterStartIdx);
     assert.equal(shard.globalIdxEnd, globalIdx - 1);
     for (const name of ['lemma', 'text', 'strong', 'morph']) {
-        assert.deepStrictEqual(shard.index[name], asObject(postings[name]), `${corpus}/${book.key} ${name} postings`);
+        assertSame(shard.index[name], asObject(postings[name]), `${corpus}/${book.key} ${name} postings`);
     }
     const japanesePartial = new Map();
     for (const tok of expectedTokens) {
@@ -130,14 +160,14 @@ for (const book of [...booksMaster.NT, ...booksMaster.OT]) {
             }
         }
     }
-    assert.deepStrictEqual(shard.index.japanesePartial, asObject(japanesePartial), `${corpus}/${book.key} Japanese partial postings`);
+    assertSame(shard.index.japanesePartial, asObject(japanesePartial), `${corpus}/${book.key} Japanese partial postings`);
     const expectedTextToJp = {};
     for (const tok of expectedTokens) {
         if (tok.text && textToJpByCorpus[corpus].has(tok.text)) {
             expectedTextToJp[tok.text] = textToJpByCorpus[corpus].get(tok.text);
         }
     }
-    assert.deepStrictEqual(shard.index.textToJp, expectedTextToJp, `${corpus}/${book.key} textToJp`);
+    assertSame(shard.index.textToJp, expectedTextToJp, `${corpus}/${book.key} textToJp`);
 }
 function corpusDataBookIndex(corpus, bookKey) {
     return meta.corpora[corpus].books.findIndex(b => b.bookKey === bookKey);
@@ -145,4 +175,4 @@ function corpusDataBookIndex(corpus, bookKey) {
 
 assert.equal(meta.chapterCount, chapterCount);
 assert.equal(meta.tokenCount, tokenCount);
-console.log(`PASS: full-corpus shard parity (${chapterCount.toLocaleString()} chapters, ${tokenCount.toLocaleString()} tokens, every token and posting)`);
+console.log(`PASS: full-corpus shard parity (${chapterCount.toLocaleString()} chapters, ${tokenCount.toLocaleString()} tokens, every token and posting; glosses ES ${esGlossJoined.toLocaleString()}, SV ${svGlossJoined.toLocaleString()})`);

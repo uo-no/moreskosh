@@ -8,7 +8,14 @@ function record(id, ok, detail) {
   console.log(`${ok ? '✓' : '✗'} ${id}: ${detail}`);
 }
 async function waitForIndex(page) {
-  await page.waitForFunction(() => typeof IDX !== 'undefined' && IDX.ready, { timeout: 120000 });
+  await page.waitForFunction(() => typeof IDX !== 'undefined' && IDX.ready, null, { timeout: 120000 });
+}
+/* 七十人訳（LXX）の合流前に検索すると、本体は合流後に同じ検索を1回だけ自動で再実行する（search-tool.js の _noteProvisionalCount）。
+   その再検索が数え直しの後に走ると、前の検索の呼び出しを次の検索のものとして数えてしまう（#778）。
+   そこで数え直しの前に、LXX の構築が確定し（成功・失敗とも）、予約された再検索がなく、検索中でもない状態まで待つ。 */
+async function waitForSearchSettled(page) {
+  await page.waitForFunction(() => (IDX.l3Ready || IDX.lxxFailed) && _lxxRerunQuery === null && !isSearching,
+    null, { timeout: 120000 });
 }
 async function runSearch(page, query) {
   await page.locator('#unified-search-input').fill(query);
@@ -16,7 +23,7 @@ async function runSearch(page, query) {
   await page.waitForFunction(() => {
     const loading = document.getElementById('state-loading');
     return loading && getComputedStyle(loading).display === 'none';
-  }, { timeout: 60000 });
+  }, null, { timeout: 60000 });
   return page.evaluate(() => ({
     query: document.getElementById('result-query-label')?.textContent || '',
     count: document.getElementById('result-count')?.textContent || '',
@@ -52,6 +59,7 @@ async function runSearch(page, query) {
     record('GREEK-MULTIWORD-PHRASE', greekCalls > 0 && greek.headerVisible,
       `phrase calls=${greekCalls}, count=${greek.count || '(empty)'}`);
 
+    await waitForSearchSettled(page);
     await page.evaluate(() => { window.__phraseCalls.greek = 0; });
     const singleGreek = await runSearch(page, 'ἀγάπη');
     const singleGreekCalls = await page.evaluate(() => window.__phraseCalls.greek);
@@ -63,6 +71,7 @@ async function runSearch(page, query) {
     record('JAPANESE-MULTIWORD-PHRASE', japaneseCalls > 0 && japanese.headerVisible,
       `phrase calls=${japaneseCalls}, count=${japanese.count || '(empty)'}`);
 
+    await waitForSearchSettled(page);
     await page.evaluate(() => { window.__phraseCalls.japanese = 0; });
     const singleJapanese = await runSearch(page, '愛');
     const singleJapaneseCalls = await page.evaluate(() => window.__phraseCalls.japanese);
