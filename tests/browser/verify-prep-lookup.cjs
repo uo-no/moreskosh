@@ -217,11 +217,13 @@ async function flow(browser, base, w, h) {
     ok('L5 取り消せる', db.rows.length === 0 && /＋ 記録する/.test(await text(page, '.cmp-lk-r:nth-child(3) [data-lk="rec"]')));
 
     /* 別の章の行を開く */
-    const openRow = async (k) => { await page.$eval(`.cmp-lk-r[data-k="${k}"]`, (e) => e.scrollIntoView({ block: 'center' })); await page.click(`.cmp-lk-r[data-k="${k}"] [data-lk="open"]`); await page.waitForTimeout(300); await wsReady(page); };
+    const openRow = async (k) => { await page.$eval(`.cmp-lk-r[data-k="${k}"]`, (e) => e.scrollIntoView({ block: 'center' })); if (mob) { await page.click(`.cmp-lk-r[data-k="${k}"] [data-lk="peek"]`); await page.click('#cmp-lookup [data-lk="read"]'); }   /* #777：スマホはプレビューから */
+      else await page.click(`.cmp-lk-r[data-k="${k}"] [data-lk="open"]`);
+      await page.waitForTimeout(300); await wsReady(page); };
     await openRow(4);
     let s = await st(page);
     const hit = await page.evaluate(() => { const x = window.__compare.state; const t = x.byVid.get(x.selVid); return t && t.lemma; });
-    ok('L6 その節の1節ずつの面・当たった語の選択', (mob ? s.pn === 'cmp' : s.units.includes('text')) && !s.look && s.ref !== start.ref && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
+    ok('L6 その節の1節ずつの面・当たった語の選択', (mob ? !s.pn : s.units.includes('text')) && !s.look && s.ref !== start.ref && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
     const backs = await page.$$eval('[data-act="link-back"], [data-lk="back"]', (a) => a.filter((x) => x.offsetParent).length);
     ok('L6 戻る操作は1つ', backs === 1, String(backs));
     await sh('05-compare');
@@ -229,7 +231,7 @@ async function flow(browser, base, w, h) {
     ok('L7 再読み込みしても戻り先が残る', (await st(page)).back === s.back && !!s.back, s.back);
     await tap(page, '[data-act="link-back"]'); await page.waitForTimeout(300); await wsReady(page);
     s = await st(page);
-    ok('L7 戻ると元の箇所・語・本文のタブ', s.ref === start.ref && s.sel === start.sel && JSON.stringify(s.units) === JSON.stringify(start.units) && !s.back && !s.pn, JSON.stringify(s));
+    ok('L7 戻ると元の箇所・語・本文のタブ', s.ref === start.ref && s.sel === start.sel && JSON.stringify(s.units) === JSON.stringify(start.units) && !s.back && (mob ? s.pn === 'lookup' : !s.pn), JSON.stringify(s));
 
     /* 履歴から再実行 → 開く → 結果へ戻る → 元の箇所へ */
     await openLookup(page);
@@ -249,7 +251,7 @@ async function flow(browser, base, w, h) {
     await page.waitForSelector('[data-lk="back"]');
     await page.click('[data-lk="back"]'); await page.waitForTimeout(300); await wsReady(page);
     s = await st(page);
-    ok('L6 続けて開いても、1回で元の箇所・語へ戻る', s.ref === start.ref && s.sel === start.sel && !s.look && !s.back, JSON.stringify(s));
+    ok('L6 続けて開いても、1回で元の箇所・語へ戻る', s.ref === start.ref && s.sel === start.sel && !!s.look === mob && !s.back, JSON.stringify(s));
 
     /* 保存・名前・別の箇所での再適用 */
     /* 本文で別の語を選んでから「調べる」へ：その語の組み立てが出る。前の結果も開ける */

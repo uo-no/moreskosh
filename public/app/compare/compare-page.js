@@ -3552,6 +3552,27 @@
     if (w.sel) selectTokenKey(w.sel);
     else if (w.verse != null) selectVerse(w.verse);
   }
+  /* #777（スマホ幅）：調べた結果から移る前のパネル（検索の条件・結果・プレビュー）と、土台の本文の位置。
+     控えは画面の中だけに持つ（再読み込みの後は、履歴の項目に残した探し方で調べ直す） */
+  const lkSnaps = new WeakMap();
+  const baseBody = () => main.querySelector(':scope > .cmp-pane > .cmp-body');
+  function lookViewNow(snap) {
+    const body = baseBody();
+    return Object.assign(viewNow(), { pnR: S.pnR, at: body ? captureAnchor(body) : null, lkq: { q: JSON.parse(JSON.stringify(snap.q)), vid: snap.vid } });
+  }
+  function lookViewBack(b) {
+    const w = b.view, snap = lkSnaps.get(b), body = baseBody();
+    if (w.at && body) {
+      if (body.querySelector(':scope > .cmp-loading')) S.anchors = { gen: S.gen, map: { [body.closest('.cmp-pane').dataset.unit]: w.at } };
+      else applyAnchor(body, w.at);
+    }
+    if (w.sel) selectTokenKey(w.sel);
+    else if (w.verse != null) selectVerse(w.verse);
+    if (snap) LKUI.restore(snap);
+    setPanel('lookup');
+    if (w.pnR && S.panel) { S.pnR = w.pnR; panelHeight(w.pnR); }
+    if (!snap && w.lkq) LKUI.rerun(w.lkq);
+  }
   /* 箇所を開く（この画面で）。元の箇所を控えて、箇所バーの「← 戻る」で戻れるようにする */
   function linkGo(label) {
     const r = CL && CL.placeOf(label);
@@ -3569,7 +3590,8 @@
     if (b.unit) { textUnitTo(b.unit); if (isMobile()) setPanel(null); }
     if (b.span) { S.span = b.span; S.linkBack = b.prev || null; await navigate(b.ref, { keepSpan: true }); }
     else await navigate(b.ref, { linkBack: b.prev || null, searchBack: b.sb || null, searchHit: b.sh || '' });
-    if (b.view) viewBack(b.view);
+    if (b.view && b.view.lkq && isMobile()) lookViewBack(b);
+    else if (b.view) viewBack(b.view);
     if (b.sel) selectTokenKey(b.sel);   /* #695：検索へ行く前に選んでいた語を選び直す（語義・記録のタブはそのまま） */
   }
 
@@ -5512,15 +5534,22 @@
     isOn: () => S.look && !!S.ref && lookAllowed(),
     backKeys: () => lookBacks().map((b) => b.key).filter(Boolean),
     enter() { if (!S.look) setLook(true); },
-    async open(r, o) {
+    async open(r, o, snap) {
       /* 結果の節にいるあいだに別の行を開いても、戻り先は調べ始めた箇所のまま */
       const back = lookBacks().find((b) => b.key === o.key)
         || { lk: true, key: o.key, ref: o.seg, span: o.span, label: o.label, sel: o.sel, unit: TEXT_UNITS.find((u) => visibleUnits().includes(u)) || '', prev: S.linkBack, sb: S.searchBack, sh: S.searchHit };
+      if (snap && isMobile()) {
+        /* #777：「この箇所を読む」は本文を移すだけ（パネルは閉じる）。「← 戻る」で、元の箇所とパネルの状態に戻る。
+           戻り先をもう持っているとき（移った先で調べ直した等）は、語・節と本文の位置は最初に離れたときのもの、パネルは今のもの */
+        const first = back.view, now = lookViewNow(snap);
+        back.view = first ? Object.assign(now, { sel: first.sel, verse: first.verse, at: first.at }) : now;
+        back.sel = '';
+        lkSnaps.set(back, snap);
+      }
       S.roleLayer = false;
       setLook(false);
-      textUnitTo('text');
+      textUnitTo(snap ? 'read' : 'text');
       await navigate({ book: r.book, ch: r.ch, from: r.v, to: r.v }, { linkBack: back });
-      if (isMobile()) setPanel('cmp');   /* 「1節ずつ比べる」：スマホ幅はパネルの「比較」 */
       if (r.hits.length) selectTokenKey(`${r.v}.${r.hits[0].i}`);
     },
     async back(o) {
