@@ -74,6 +74,8 @@ const INSP = '.cmp-pane[data-insp="1"]';
     await settle(page);
     const a = await cardState(page, paul.vid);
     check('AC1 ROM 1:1 Παῦλος：分布タブ表示中でも語タブに切り替わり、該当行が画面内で展開している', a.unit === 'dict' && a.tab === 'dict' && a.open && a.inView, JSON.stringify(a));
+    const morph = await page.$eval('.cmp-card.is-open .cmp-card-m', (dl) => [...dl.querySelectorAll('dt')].filter((x) => x.textContent === '形態').map((x) => x.nextElementSibling.textContent).join());
+    check('#760 新約の語の形態も項目は「／」で区切る', /^名詞／主格／男性／単数$/.test(morph), morph);
     check('AC1 開いた直後に枠が一瞬点滅する（点滅は1秒以内に消える）', fl.flash || a.flash, JSON.stringify({ fl: fl.flash, a: a.flash }));
     await page.waitForTimeout(1100);
     check('AC1 点滅は残らない', !(await cardState(page, paul.vid)).flash);

@@ -197,13 +197,11 @@
     class: { article: '冠詞' }, number: { dual: '双数' }, gender: { common: '通性' }, tense: { 'future perfect': '未来完了' },
     voice: { 'middle or passive': '中動・受動同形' }, degree: { comparative: '比較級', superlative: '最上級' },
   };
-  /* 形態の項目の区切り（#760）。「中動・受動同形」が1項目と分かるように、新約の表の「・」は使わない */
-  const MORPH_SEP = '／';
   /* GLAUx は代名詞に入れるが、語義の欄を出す語（#760、2026-12-23 本人決定）。οὗτος・ὅδε などは含めない */
   const OPEN_PRON = new Set(['πᾶς', 'ἄλλος', 'ἕτερος', 'ἕκαστος', 'ἅπας']);
   function morphText(tag) {
     const d = root.decodeGlauxTag(tag);
-    return d ? root.CompareData.morphLabelJa(d, d, MORPH_EXT, MORPH_SEP) : '';
+    return d ? root.CompareData.morphLabelJa(d, d, MORPH_EXT) : '';
   }
   const isCap = (s) => /^\p{Lu}/u.test(s);
   function findWord(L, wid) {
@@ -259,5 +257,5 @@
     return h + '</section>';
   }
 
-  root.CompareLxx = { LABEL, TEXT, expand, indexBook, filesFor, place, load, rowsFor, mainHtml, extraHtml, headHtml, creditHtml, tagName, verseText, MORPH_EXT, MORPH_SEP, OPEN_PRON, morphText, findWord, describe, loadSenseIndex, detailHtml };
+  root.CompareLxx = { LABEL, TEXT, expand, indexBook, filesFor, place, load, rowsFor, mainHtml, extraHtml, headHtml, creditHtml, tagName, verseText, MORPH_EXT, OPEN_PRON, morphText, findWord, describe, loadSenseIndex, detailHtml };
 })(typeof window !== 'undefined' ? window : globalThis);
