@@ -199,8 +199,8 @@ const SP = { width: 390, height: 844 };
     check(`M8 ダッシュボード（${nm}）：右上はアカウントのアイコン1つ（文字のリンクを重ねない）`, before.icon && before.menuHidden && !before.oldLink, JSON.stringify(before));
     check(`M8 ダッシュボード（${nm}）：ご利用中なら「ご利用の状態」の欄にアカウント設定のボタンを重ねない`, /ご利用中/.test(before.plan) && !before.planGo, JSON.stringify(before));
     await page.click('#dsh-menu-b');
-    const m = await page.evaluate(() => ({ open: !document.getElementById('dsh-menu').hidden, t: document.getElementById('dsh-menu').textContent, href: (document.querySelector('#dsh-menu [data-account-badge] a') || { getAttribute: () => '' }).getAttribute('href') }));
-    check(`M8 ダッシュボード（${nm}）：アイコンのメニューにログイン状態とアカウント設定`, m.open && /ログイン中/.test(m.t) && /アカウント設定/.test(m.t) && m.href === '/account?return=' + encodeURIComponent('/prep/dashboard'), JSON.stringify(m));
+    const m = await page.evaluate(() => ({ open: !document.getElementById('dsh-menu').hidden, t: document.getElementById('dsh-menu').textContent, href: (document.querySelector('#dsh-mi-account') || { getAttribute: () => '' }).getAttribute('href') }));
+    check(`M8 ダッシュボード（${nm}）：アイコンのメニューにログイン中のメールとアカウント設定`, m.open && /reader@example\.com/.test(m.t) && /アカウント設定/.test(m.t) && m.href === '/account?return=' + encodeURIComponent('/prep/dashboard'), JSON.stringify(m));
     await shot(page, `dash-${nm}`);
     await page.keyboard.press('Escape');
     /* 検証用の模擬サーバーは「最近見た箇所」の取得（viewed_items の GET）に応じない（404。#647 の前から）。その読み込み失敗は除き、画面のエラーだけを見る */
