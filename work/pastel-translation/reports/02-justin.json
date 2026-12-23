@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 117,
+ "checked_excerpts": 155,
  "error_count": 0,
- "warning_count": 43,
+ "warning_count": 53,
  "errors": [],
  "warnings": [
   {
@@ -348,9 +348,92 @@
    "count": 1
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-04.jsonl",
-   "excerpts": 38
+   "type": "terms_undeclared",
+   "id": "PL-T1-0120",
+   "lemmas": [
+    "μαγοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0121",
+   "lemmas": [
+    "νοεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0125",
+   "lemmas": [
+    "πλαναω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0128",
+   "lemmas": [
+    "χαρισ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0132",
+   "lemmas": [
+    "ελλην"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0137",
+   "lemmas": [
+    "ελεγχω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0139",
+   "lemmas": [
+    "αγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0142",
+   "lemmas": [
+    "συναγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0143",
+   "lemmas": [
+    "αποδεικνυμι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0145",
+   "lemmas": [
+    "αξιοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0151",
+   "lemmas": [
+    "αποστρεφω"
+   ],
+   "count": 1
   }
  ]
 }
