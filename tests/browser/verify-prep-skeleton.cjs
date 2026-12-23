@@ -123,7 +123,7 @@ async function tapWord(page, vid) {
   await el.asElement().click();
   await page.waitForTimeout(150);
 }
-const wcReady = (page) => page.waitForFunction(() => { const w = document.getElementById('cmp-wcard'); return w && !w.hidden && !/読み込み中/.test(w.textContent); }, null, { timeout: 15000 }).catch(() => {});
+const dictReady = (page) => page.waitForSelector('#cmp-pn .cmp-card.is-open', { timeout: 15000 }).then(() => page.waitForTimeout(400), () => {});   /* #776：語を押すとパネルの「辞書」 */
 const navItems = (page, sel) => page.$$eval(`${sel || '#cmp-mnav'} .pnav-i`, (els) => els.map((e) => ({ id: e.dataset.pnav, l: e.querySelector('.pnav-l').textContent.trim(), cur: e.getAttribute('aria-current') === 'page', fill: !!e.querySelector('svg.fg-ico-f'), off: e.classList.contains('is-off'), n: (e.querySelector('.pnav-n') || {}).textContent || '' })));
 const navShape = (page, sel) => page.evaluate((s) => {
   const n = document.querySelector(s || '#cmp-mnav');
@@ -411,29 +411,24 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.waitForTimeout(400);
     const v4 = await page.evaluate(() => window.__compare.state.range.find((t) => Number(t.verse) === 4).verseId);
     await page.waitForTimeout(200);
+    const pg0 = await page.evaluate(() => (document.querySelector('.cmp-pill-h .cmp-pg-n') || {}).textContent || '');
     await tapWord(page, v4);
-    await wcReady(page);
+    await dictReady(page);
     const order = await page.evaluate(() => {
-      const w = document.getElementById('cmp-wcard');
-      const y = (s) => Math.round(w.querySelector(s).getBoundingClientRect().top);
-      const s = w.querySelector('.cmp-wc-s .cmp-sense-l') || w.querySelector('.cmp-wc-s');
-      return { sense: y('.cmp-wc-s'), gk: y('.cmp-wc-gk'), acts: y('.cmp-wc-a'), senseFs: parseFloat(getComputedStyle(s).fontSize), gkFs: parseFloat(getComputedStyle(w.querySelector('.cmp-wc-gk')).fontSize), labels: [...w.querySelectorAll('.cmp-wc-a button')].map((b) => b.textContent.trim()).join('|'), icons: [...w.querySelectorAll('svg')].every((x) => x.classList.contains('fg-ico')), navTop: Math.round(document.getElementById('cmp-mnav').getBoundingClientRect().top), cardBottom: Math.round(w.getBoundingClientRect().bottom) };
+      const w = document.querySelector('#cmp-pn .cmp-card.is-open');
+      const y = (q) => { const e = w.querySelector(q); return e ? Math.round(e.getBoundingClientRect().top) : null; };
+      return { gk: y('.cmp-card-gk'), sense: y('.cmp-sense, .cmp-fb'), acts: y('.cmp-card-a'), rec: w.querySelectorAll('.cmp-coll-add').length, top: document.querySelectorAll('#cmp-pn [data-pnrec="add"]').length };
     });
-    check('K5 語のカード：意味 → 表層形・見出し語・箇所 → 操作3つの順', order.sense < order.gk && order.gk < order.acts, JSON.stringify(order));
-    check('K5 意味が一番大きい（表層形より大きい文字）', order.senseFs > order.gkFs, `${order.senseFs}px > ${order.gkFs}px`);
-    check('K5 操作4つ（語義を見る／調べる／メモ／記録する。#740 で「メモ」を追加）。アイコンは同じセット', order.labels === '語義を見る|この条件で調べる|メモ|記録する' && order.icons, order.labels);
-    check('K5 語のカードは浮く下部ナビの上（重ならない）', order.cardBottom <= order.navTop, `card ${order.cardBottom} / nav ${order.navTop}`);
+    check('K5 辞書のカード：表層形 → この箇所での意味 → 操作の順（#776：語のカードは無くなった）', order.gk < order.sense && order.sense < order.acts, JSON.stringify(order));
+    check('K5 記録の入口はパネルの右上の1つだけ', order.rec === 0 && order.top === 1, JSON.stringify(order));
     await shot(page, 'm-5-read-card');
-    const pre = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], top: document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop, pg: (document.querySelector('.cmp-pill-h .cmp-pg-n') || {}).textContent || '', sel: window.__compare.state.selVid }));
-    await page.click('#cmp-wcard [data-wc="sense"]');
-    await wsReady(page);
-    await page.waitForTimeout(400);
+    const pre = await page.evaluate((pg) => ({ unit: window.__compare.visibleUnits()[0], top: document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop, pg, sel: window.__compare.state.selVid }), pg0);
     const wd = await page.evaluate(() => {
       const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none';
       const open = document.querySelector('#cmp-pn .cmp-card.is-open');
-      return { base: window.__compare.visibleUnits()[0], unit: (document.querySelector('#cmp-pn .cmp-pane') || { dataset: {} }).dataset.unit, on: (document.querySelector('#cmp-pn .cmp-pn-b.on') || { dataset: {} }).dataset.pn, nav: vis(document.getElementById('cmp-mnav')), card: vis(document.getElementById('cmp-wcard')), open: open ? open.dataset.vid : '', tabs: [...document.querySelectorAll('.cmp-itab')].map((b) => b.textContent.trim()).join('|') };
+      return { base: window.__compare.visibleUnits()[0], unit: (document.querySelector('#cmp-pn .cmp-pane') || { dataset: {} }).dataset.unit, on: (document.querySelector('#cmp-pn .cmp-pn-b.on') || { dataset: {} }).dataset.pn, nav: vis(document.getElementById('cmp-mnav')), open: open ? open.dataset.vid : '', tabs: [...document.querySelectorAll('.cmp-itab')].map((b) => b.textContent.trim()).join('|') };
     });
-    check('K6 「語義を見る」でパネルの「辞書」が開く（#775：全画面の詳細はやめた。本文と下部ナビは見えたまま、語のカードは引っ込む）', wd.base === 'read' && wd.unit === 'dict' && wd.on === 'dict' && wd.nav && !wd.card, JSON.stringify(wd));
+    check('K6 語を押すとパネルの「辞書」が開く（#775：全画面の詳細はやめた。本文と下部ナビは見えたまま）', wd.base === 'read' && wd.unit === 'dict' && wd.on === 'dict' && wd.nav, JSON.stringify(wd));
     check('K6 選んだ語（4節の最初の語）の語義が開いている。タブは［語義｜用例］', wd.open === pre.sel && wd.tabs === '語義|用例', JSON.stringify(wd));
     await shot(page, 'm-6-word-detail');
     await page.click('#cmp-pn .cmp-itab[data-itab="dist"]');
@@ -442,16 +437,15 @@ const bodyBox = (page) => page.evaluate(() => {
     check('K6 用例へ切り替えても「辞書」のタブのまま', dist.on === 'dict' && dist.unit !== 'dict', JSON.stringify(dist));
     await closeTab(page);
     await wsReady(page);
-    await wcReady(page);
     await page.waitForTimeout(400);
-    const post = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], top: document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop, sel: window.__compare.state.selVid, card: !document.getElementById('cmp-wcard').hidden }));
-    check('K6 パネルを閉じると本文・語の選択・本文の位置は元のままで、語のカードが出る', post.unit === pre.unit && post.sel === pre.sel && post.card && post.top === pre.top, JSON.stringify({ pre, post }));
+    const post = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], top: document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop, sel: window.__compare.state.selVid }));
+    check('K6 パネルを閉じると本文・語の選択・本文の位置は元のまま', post.unit === pre.unit && post.sel === pre.sel && post.top === pre.top, JSON.stringify({ pre, post }));
     await openTab(page, 'cmp'); await wsReady(page);
     const pgBack = await page.evaluate(() => (document.querySelector('#cmp-pn .cmp-pg-n') || {}).textContent || '');
     check('K6 比較を開き直すと同じ節のページ（4/51）', pre.pg === '4/51' && pgBack === pre.pg, `${pre.pg} → ${pgBack}`);
     await closeTab(page);
     /* K7：語を選んでいないとき */
-    await page.click('#cmp-wcard [data-wc="close"]');
+    await page.evaluate(() => window.__compare.selectVerse(4));
     await page.waitForTimeout(200);
     await page.evaluate(() => { const k = 'compare_config_v1'; const c = JSON.parse(localStorage.getItem(k) || '{}'); c.m = Object.assign({}, c.m, { lane: 'dict' }); localStorage.setItem(k, JSON.stringify(c)); });
     await page.reload();
@@ -547,7 +541,7 @@ const bodyBox = (page) => page.evaluate(() => {
     check('K12 PC 幅は従来の上部バー（FishGate・書の select・本文／調べる・黒い書き出す。#738）と面のタブのまま。スマホの部品は無い', pc.brand && pc.book && pc.search && pc.exp && !pc.placeB && !pc.matB && !pc.sheet && /1節ずつ比較して読む/.test(pc.rtab) && pc.nav && !pc.wd, JSON.stringify(pc));
     await tapWord(page, LOGOS);
     await page.waitForTimeout(600);
-    const pcw = await page.evaluate(() => ({ insp: window.__compare.inspector(), card: !document.getElementById('cmp-wcard').hidden }));
+    const pcw = await page.evaluate(() => ({ insp: window.__compare.inspector(), card: !!document.getElementById('cmp-pn') }));
     check('K12 PC 幅で語を押すと右の面の語義（カード・詳細は出ない）', pcw.insp.tab === 'dict' && pcw.insp.idx >= 0 && !pcw.card, JSON.stringify(pcw));
     await shot(page, 'pc-0-unchanged');
     allErrors.push(...page.errors, ...page.csp);

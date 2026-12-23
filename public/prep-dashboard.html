@@ -98,6 +98,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-book-card { position: relative; padding-right: calc(var(--space-md) + 18px); }
 .dsh-book-card::after { content: '›'; position: absolute; right: var(--space-md); top: 50%; transform: translateY(-50%); font-size: var(--text-headline); color: var(--text-sub); }
 .dsh-book-card .dsh-item-m { white-space: normal; }
+.dsh-rec-l { display: none; }   /* #776：棚から記録を開く（スマホ幅だけ） */
 .dsh-note { margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
 .dsh-sec > .dsh-note.top { margin: 0 0 var(--space-sm); }
 /* #768：読み込み中。すぐ終わるときは文字を出さず（ちらつきを防ぐ）、長引いたときだけ出す。高さは先に取っておく */
@@ -115,6 +116,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 /* スマホ幅：下部ナビ（#646。部品は css/prep-nav.css）の分だけ下をあける。キーボードの表示中はナビを隠す（#702） */
 @media (max-width: 760px) {
   .dsh-wrap { padding-left: max(var(--space-md), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-md), env(safe-area-inset-right, 0px)); }
+  .dsh-rec-l { display: inline-flex; margin-top: var(--space-xs); }
   .dsh-kb-open .dsh-nav { visibility: hidden; }
   .dsh-cards { grid-template-columns: minmax(0, 1fr); }
   body:has(.dsh-nav:not(:empty)) .dsh-page { padding-bottom: calc(56px + max(8px, env(safe-area-inset-bottom, 0px)) + var(--space-xl)); }

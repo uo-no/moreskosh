@@ -187,19 +187,17 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       await page.click('.cmp-pill-h [data-act="pg-prev"]');
       await page.waitForTimeout(900);
       check('B2 前へ：3/7', (await page.textContent('.cmp-pill-h .cmp-pg-n')) === '3/7' && (await sel(page)).v === 3);
-      /* 語を選ぶ → 語のカード（A6） */
+      /* 語を選ぶ → 辞書（A6） */
       const tid = await page.evaluate(() => String(Number(window.__compare.state.range.find((t) => Number(t.verse) === 3).tokenId)));
       await page.evaluate((t) => [...document.querySelectorAll(`.cmp-pane [data-token-id="${t}"]`)].find((x) => x.getClientRects().length).click(), tid);
-      await page.waitForSelector('#cmp-wcard:not([hidden]) .cmp-wc-s', { timeout: 15000 });
+      await page.waitForSelector('#cmp-pn .cmp-card.is-open', { timeout: 15000 });
       await page.waitForTimeout(500);
-      const wc = await rectOf(page, '#cmp-wcard');
-      const nav2 = await rectOf(page, '#cmp-mnav');
-      check('A6 語のカード（比較のタブ）：ナビのすぐ上に出る（#775）', wc && wc.bottom <= nav2.top + 1 && nav2.top - wc.bottom < 24, JSON.stringify({ wc, nav2 }));
+      const wc = await page.evaluate(() => ({ on: window.__compare.state.panel, vid: document.querySelector('#cmp-pn .cmp-card.is-open').dataset.vid, sel: window.__compare.state.selVid }));
+      check('A6 比較のタブで語を押すと、パネルの「辞書」がその語で開く（#776）', wc.on === 'dict' && wc.vid === wc.sel, JSON.stringify(wc));
       await shot(page, 'sp-wordcard');
       const before = await sel(page);
       /* B4：読むへ → 比較へ */
-      await page.click('#cmp-wcard [data-wc="close"]').catch(() => {});
-      await page.evaluate((t) => [...document.querySelectorAll(`.cmp-pane [data-token-id="${t}"]`)].find((x) => x.getClientRects().length).click(), tid);
+      await openTab(page, 'cmp');
       await page.waitForTimeout(400);
       const before2 = await sel(page);
       await closeTab(page);   /* #775：比較のパネルを閉じると本文 */
@@ -212,8 +210,6 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       check('B4 読む⇄比較で節・語・箇所が保たれる', before2.vid && inRead.v === before2.v && inRead.vid === before2.vid && inRead.ref === before2.ref && back.v === before2.v && back.vid === before2.vid && lb === `${before2.v}/7`,
         JSON.stringify({ before, before2, inRead, back, lb }));
       /* A7：記録の面にはピルを出さない */
-      await page.click('#cmp-wcard [data-wc="close"]').catch(() => {});
-      await page.waitForTimeout(300);
       await openCollected(page);
       await page.waitForTimeout(1000);
       const recPill = await visible(page, '.cmp-pane-h.cmp-pill-h');
@@ -262,11 +258,11 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const dockHidden = await page.evaluate(() => { const d = document.querySelector('#cmp-dockl'); return !d || d.hidden || getComputedStyle(d).display === 'none'; });
       check('PC：丸ボタンの列は出さない（PC の骨格は変えない）', dockHidden);
       await shot(page, 'pc-compare');
-      /* PC の語の選択（右の面の語義。PC は語のカードを出さない） */
+      /* PC の語の選択（右の面の語義。PC はパネルを出さない） */
       await page.evaluate(() => { const t = window.__compare.state.range.find((x) => x.verseId === 'n43001001005'); [...document.querySelectorAll(`.cmp-pane [data-token-id="${Number(t.tokenId)}"]`)].find((x) => x.getClientRects().length).click(); });
       await page.waitForTimeout(1500);
-      const pcCard = await visible(page, '#cmp-wcard');
-      check('PC：語を選んでも語のカードは出さない（右の面の語義）', !pcCard);
+      const pcCard = await visible(page, '#cmp-pn');
+      check('PC：語を選んでもパネルは出さない（右の面の語義）', !pcCard);
       await shot(page, 'pc-word');
       const rt = page.locator('.cmp-pane .cmp-rtab[data-rtab="read"]').first();
       if (await rt.count()) { await rt.click(); await page.waitForTimeout(1200); }

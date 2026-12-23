@@ -128,16 +128,16 @@ async function flow(browser, base, w, h) {
   const sh = (n) => shot(page, `${n}-${w}`);
   const click = (sel) => page.click(LK + sel);
   const see = async (sel) => page.$eval(sel, (e) => e.scrollIntoView({ block: 'center' }));
-  const entry = mob ? '#cmp-wcard' : '.cmp-card.is-open';
+  const entry = mob ? '#cmp-pn .cmp-card.is-open' : '.cmp-card.is-open';   /* #776：スマホはパネルの「辞書」のカード */
   const chipOf = (root, t) => `${root} [data-chip="rel"] .cmp-lk-t:has-text("${t}")`;
-  const runBtn = mob ? '[data-wc="lookup"]' : '[data-lk="run-token"]';
+  const runBtn = '[data-lk="run-token"]';
   const entryChips = () => page.$$eval(LK + '.cmp-lk-chips .cmp-lk-chip', (a) => a.map((x) => x.textContent.normalize('NFC') + (x.classList.contains('on') ? '*' : '')));
   /* 本文の語を選び、カードの候補が出るまで待つ */
   const openWord = async (place, vid) => {
     await page.goto(base + place); await wsReady(page);
     const tid = await page.evaluate((v) => { window.__compare.selectToken(v); return String(Number(window.__compare.state.byVid.get(v).tokenId)); }, vid);
     /* スマホは、カードが出ていなければ語を押して出す（出る途中に押すと閉じるので、少し待ってから確かめ直す） */
-    for (let i = 0; mob && i < 5; i++) { await page.waitForTimeout(600); if (await vis(page, '#cmp-wcard')) break; await tap(page, `.cmp-pane [data-token-id="${tid}"]`); }
+    for (let i = 0; mob && i < 5; i++) { await page.waitForTimeout(600); if (await vis(page, entry)) break; await tap(page, `#cmp-main > .cmp-pane [data-token-id="${tid}"]`); }
     /* #771：カードに条件のチップは無く、「この条件で調べる」1つ。条件は結果の画面のチップで見て、そこで足し引きする。
        最初の範囲は「この箇所」なので、この検証の数え直しに合わせて「この書」へ広げる */
     await page.waitForFunction(([e, b]) => !!document.querySelector(`${e} ${b}`), [entry, runBtn], { timeout: 20000 });

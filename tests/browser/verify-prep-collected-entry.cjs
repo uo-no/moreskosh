@@ -207,11 +207,11 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
     const nav0 = await page.$$eval('#cmp-mnav [data-pnav]', (bs) => bs.map((b) => b.dataset.pnav).join('|')).catch(() => '');
-    check('T6 スマホ：下部ナビは読む／書き出す（#775。語の詳細はカードから開く）', /text\|export/.test(nav0) && !/word/.test(nav0), nav0);
+    check('T6 スマホ：下部ナビは読む／書き出す（#775。語の詳細は本文の語を押して開く）', /text\|export/.test(nav0) && !/word/.test(nav0), nav0);
     const tok = await tokOf(page, 2);
     await page.click(`.cmp-pane [data-token-id="${tok.tid}"]`); await settle(page);
-    await page.waitForFunction(() => { const w = document.getElementById('cmp-wcard'); return w && !w.hidden; }, null, { timeout: 15000 });
-    await page.click('#cmp-wcard [data-wc="sense"]'); await settle(page);   /* #719：語のカードの「語義を見る」で語の詳細へ */
+    await page.waitForSelector('#cmp-pn .cmp-card.is-open', { timeout: 15000 });   /* #776：本文の語を押すと、パネルの「辞書」がその語で開く */
+    await settle(page);
     const w = await page.evaluate(() => ({ units: (document.querySelector('#cmp-pn .cmp-pane') || { dataset: {} }).dataset.unit, sel: window.__compare.state.selVid, tabs: [...document.querySelectorAll('.cmp-pane .cmp-itab')].map((b) => b.dataset.itab).join('|') }));
     check('T6 スマホ：語を選んでパネルの「辞書」へ（#775。見出しは［語義｜分布］のまま）', w.units === 'dict' && w.sel === tok.vid && w.tabs === 'dict|dist', JSON.stringify(w));
     await shot(page, 'sp-word');
