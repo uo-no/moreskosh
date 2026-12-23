@@ -228,6 +228,7 @@ async function flow(browser, base, w, h) {
 
     /* 並べ方 */
     await openLookup(page);
+    if (await page.$(LK + '[data-lk="peek-off"]')) await click('[data-lk="peek-off"]');   /* #777：戻ると離れる前のプレビュー */
     if (await page.$(LK + '[data-lk="results"]')) await click('[data-lk="results"]');
     await count(page);
     await click('[data-lk="show"][data-c="dist"]');
@@ -248,6 +249,7 @@ async function flow(browser, base, w, h) {
     ok('B5 分布から開いた行も、その節へ', `ローマ人への手紙 ${s3.ref.replace(/^ROM /, '').replace(/-.*/, '')}` === only[0] || only[0].endsWith(' ' + s3.ref.replace(/^ROM /, '').replace(/-.*/, '')), s3.ref + ' ' + only[0]);
     await tap(page, '[data-act="link-back"]'); await page.waitForTimeout(300); await wsReady(page);
     await openLookup(page);
+    if (await page.$(LK + '[data-lk="peek-off"]')) await click('[data-lk="peek-off"]');   /* #777 */
     if (await page.$(LK + '[data-lk="results"]')) await click('[data-lk="results"]');
     await click('[data-lk="only-off"]');
     ok('B5 分布に戻る', (await page.$$('.cmp-lk-dr')).length === d.length);

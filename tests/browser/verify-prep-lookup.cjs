@@ -27,7 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { openLookup } = require('./lib/prep-mobile-nav.cjs');
+const { openLookup, closeTab } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -235,6 +235,11 @@ async function flow(browser, base, w, h) {
 
     /* 履歴から再実行 → 開く → 結果へ戻る → 元の箇所へ */
     await openLookup(page);
+    if (mob) {   /* #777：戻ると検索のタブ。移った先で再読み込みしたので、同じ条件で調べ直した結果の一覧（プレビューそのものは verify-prep-mobile-search） */
+      await page.waitForSelector('.cmp-lk-r');
+      ok('L7 戻ると検索の結果に戻る', !!(await page.$('#cmp-lookup [data-lk="home"]')));
+      await page.click('#cmp-lookup [data-lk="home"]');
+    }
     await page.waitForSelector('#cmp-lookup [data-lk="run-item"]');
     await page.waitForSelector('#cmp-lookup [data-lk="run-sel"]');
     ok('L9 実行した探し方が履歴に残る', (await page.$$('#cmp-lookup [data-lk="run-item"]')).length >= 1 && /まだありません/.test(await text(page, '#cmp-lookup')));
@@ -255,9 +260,11 @@ async function flow(browser, base, w, h) {
 
     /* 保存・名前・別の箇所での再適用 */
     /* 本文で別の語を選んでから「調べる」へ：その語の組み立てが出る。前の結果も開ける */
+    if (mob) await closeTab(page);   /* #777：戻るとパネルは開いたまま。本文の語を選ぶのは、閉じてから */
     await page.evaluate(() => window.__compare.selectToken('n43001004004'));
     await page.waitForTimeout(300);
     await openLookup(page);
+    if (await page.$('#cmp-lookup [data-lk="peek-off"]')) await page.click('#cmp-lookup [data-lk="peek-off"]');   /* #777：戻ったときのプレビューから一覧へ */
     if (mob) {   /* #776：スマホは、範囲を直した結果を勝手に替えない。「いまの語 … の条件にする」で替える */
       ok('L1 直した条件の結果は、別の語を選んでも残る', !!(await page.$('#cmp-lookup [data-lk="back"]')) && /εἰμί/.test((await text(page, '#cmp-lookup [data-lk="hold-off"]')).normalize('NFC')));
       await page.click('#cmp-lookup [data-lk="hold-off"]');

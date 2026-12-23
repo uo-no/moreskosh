@@ -43,11 +43,19 @@
 
 新規 `tests/browser/verify-prep-mobile-search.cjs`（`SHOTS=<dir>` で画面写真）。画面写真：`dev/fishgate-mobile-panel-777/screenshots/`。
 
-既存テストの直し（スマホ幅で「1節ずつ比べる」が無くなり、戻るとパネルも戻るため。PC の期待値は変えていない）：`verify-prep-lookup` L6・L7、`verify-prep-lookup-build` B4・B5。
+既存テストの直し（スマホ幅で「1節ずつ比べる」が無くなり、戻るとパネルも戻るため。PC の期待値は変えていない）：`verify-prep-lookup` L1・L6・L7、`verify-prep-lookup-build` B4・B5。
 
 ### 4.1 回帰（変更前と比べた）
 
-REGRESSION_PLACEHOLDER
+`tests/`・`tests/browser/`・`tests/search/` の全本を、変更前（main 19151f74f）と変更後で同じ環境で実行した（2026-12-23）。
+
+| | 本数 | 通った | 落ちた |
+| --- | --- | --- | --- |
+| 変更前 | 96 | 71 | 25 |
+| 変更後（新規1本を含む） | 97 | 72 | 25 |
+
+- 落ちた25本は変更前と同じ顔ぶれで、新しい FAIL の行は無い。
+- 変更後の通しの回では `verify-prep-lookup`・`verify-prep-lookup-build` も落ちた。戻った先が閉じたパネルではなくプレビューになったことを前提にしていない検査が原因で、手順を直して単独で流し直し、全部 PASS。上の表はその後の数。
 
 ## 5. 未確認・残したこと
 
