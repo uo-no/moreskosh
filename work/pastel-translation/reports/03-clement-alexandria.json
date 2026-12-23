@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 68,
+ "checked_excerpts": 102,
  "error_count": 0,
- "warning_count": 17,
+ "warning_count": 29,
  "errors": [],
  "warnings": [
   {
@@ -112,9 +112,110 @@
    "count": 1
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-03.jsonl",
-   "excerpts": 34
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0073",
+   "lemmas": [
+    "καλεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0079",
+   "lemmas": [
+    "αρχη"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0084",
+   "lemmas": [
+    "καλεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0087",
+   "lemmas": [
+    "επαγω",
+    "επιφερω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0088",
+   "lemmas": [
+    "αγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0089",
+   "lemmas": [
+    "αποδιδωμι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0092",
+   "lemmas": [
+    "φερω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0093",
+   "lemmas": [
+    "καλεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0094",
+   "lemmas": [
+    "αναστασισ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0096",
+   "lemmas": [
+    "τιμιοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0099",
+   "lemmas": [
+    "επιφερω",
+    "τιμιοσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0100",
+   "lemmas": [
+    "μηνυω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3a-0101",
+   "lemmas": [
+    "φερω"
+   ],
+   "count": 1
   },
   {
    "type": "batch_not_done",
