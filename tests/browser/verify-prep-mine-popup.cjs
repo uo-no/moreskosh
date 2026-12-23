@@ -123,7 +123,7 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   });
   check('P PC：中央のポップアップ（role=dialog・aria-modal・見出し「自分の訳文を取り込む」と箇所）', p0.role === 'dialog' && p0.modal === 'true' && p0.title === '自分の訳文を取り込む' && p0.ref === '申命記 6:1–25' && Math.abs(p0.cx - p0.vw / 2) <= 2 && p0.w < p0.vw - 100 && p0.top > 0 && p0.h < p0.vh, JSON.stringify(p0));
   check('P PC：背景は薄暗く、研究画面はそのまま残る（背景は inert）', /(rgba\(.+, 0\.\d+\)|\/ 0\.\d+\))/.test(p0.bg) && p0.inert && p0.lane, JSON.stringify(p0));
-  check('P 開くとフォーカスは貼り付け欄', p0.focus === 'cmp-mine-in', p0.focus);
+  check('P 開くとフォーカスは貼り付け欄', /^cmp-mine-in\b/.test(p0.focus), p0.focus);
   const inside = await page.evaluate(() => {
     const b = document.querySelector('#cmp-mpop .cmp-mpop-b');
     return { how: !!b.querySelector('details.cmp-mine-how'), label: !!b.querySelector('.cmp-mine-label'), note: (b.querySelector('.cmp-mine-note') || {}).textContent || '', imp: (b.querySelector('[data-mine="import"]') || {}).textContent };
@@ -204,7 +204,7 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   await page.keyboard.press('Escape'); await page.waitForTimeout(100);
   const u1b = { open: await isOpen(page), ask: await askShown(), ta: await taVal(), f: await ae(page) };
   check('U Esc：確認が出る（「貼った内容はまだ保存していません。閉じると消えます。」・消して閉じる／戻る。フォーカスは「戻る」）', u1.startsWith('貼った内容はまだ保存していません。閉じると消えます。') && u1.includes('消して閉じる') && u1.includes('戻る') && u1f.mine === 'cf-no', JSON.stringify([u1, u1f]));
-  check('U 確認でもう一度 Esc（戻る）：ポップアップと内容はそのまま、フォーカスは貼り付け欄へ', u1b.open && !u1b.ask && u1b.ta === '1 貼りかけの試し文' && u1b.f.cls === 'cmp-mine-in', JSON.stringify(u1b));
+  check('U 確認でもう一度 Esc（戻る）：ポップアップと内容はそのまま、フォーカスは貼り付け欄へ', u1b.open && !u1b.ask && u1b.ta === '1 貼りかけの試し文' && /^cmp-mine-in\b/.test(u1b.f.cls), JSON.stringify(u1b));
   await page.mouse.click(20, 450); await page.waitForTimeout(100);
   const u2 = await askShown();
   await page.click(`${POP} [data-mpop="cf-no"]`); await page.waitForTimeout(100);
@@ -239,7 +239,7 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   const trap = [];
   for (let i = 0; i < 30; i++) { await page.keyboard.press('Tab'); trap.push((await ae(page)).inPop); }
   for (let i = 0; i < 10; i++) { await page.keyboard.press('Shift+Tab'); trap.push((await ae(page)).inPop); }
-  check('K Enter で開き、フォーカスは貼り付け欄。Tab／Shift+Tab でポップアップの外へ抜けない', k0.cls === 'cmp-mine-in' && trap.every(Boolean), JSON.stringify(k0) + ' ' + trap.filter((x) => !x).length);
+  check('K Enter で開き、フォーカスは貼り付け欄。Tab／Shift+Tab でポップアップの外へ抜けない', /^cmp-mine-in\b/.test(k0.cls) && trap.every(Boolean), JSON.stringify(k0) + ' ' + trap.filter((x) => !x).length);
   await page.focus(`${POP} textarea.cmp-mine-in`);
   await page.keyboard.insertText(DEU_OK);
   const tabTo = async (want) => { for (let i = 0; i < 40; i++) { if ((await ae(page)).mine === want) return true; await page.keyboard.press('Tab'); } return false; };

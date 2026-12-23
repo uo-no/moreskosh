@@ -1,0 +1,50 @@
+[
+  {
+    "file": "index.html",
+    "selector": ".lang-dd--inline .lang-dd-panel",
+    "props": [
+      "box-shadow"
+    ],
+    "reason": "情報カード（既にメニューの面）の中に開く言語の一覧。面の中の面なので影を重ねない"
+  },
+  {
+    "file": "prep-workbench.html",
+    "selector": ".cmp-na28-i.cmp-vsel",
+    "props": [
+      "background"
+    ],
+    "reason": "本文で選んでいる節の印（節ごとの列と同じ地の色）。カードの形ではなく、選択の状態"
+  },
+  {
+    "file": "prep-workbench.html",
+    "selector": ".cmp-paged .cmp-na28-i.cmp-vsel",
+    "props": [
+      "background"
+    ],
+    "reason": "上の印を、1節ずつ見る表示では付けない"
+  },
+  {
+    "file": "account-page.html",
+    "selector": "#acct-in > .acct-card + .acct-card",
+    "props": [
+      "border-top"
+    ],
+    "reason": "設定の節を分ける線。.acct-card は節の区切りで、カード（枠のある箱）ではない"
+  },
+  {
+    "file": "account-student-page.html",
+    "selector": "#acct-in > .acct-card + .acct-card",
+    "props": [
+      "border-top"
+    ],
+    "reason": "同上"
+  },
+  {
+    "file": "css/fishgate.css",
+    "selector": ".fg-yellow a.fg-btn:hover",
+    "props": [
+      "background"
+    ],
+    "reason": "LP（prep-page.html）のボタン。画面の部品ではなく LP 固有の形"
+  }
+]

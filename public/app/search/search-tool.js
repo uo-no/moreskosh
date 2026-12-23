@@ -1585,7 +1585,7 @@ function _renderConceptInsight(concept) {
     const relHtml = rel.length <= _REL_FOLD
         ? rel.map(_mkRelChip).join('')
         : rel.slice(0, _REL_FOLD).map(_mkRelChip).join('')
-            + `<button class="ci-related-more-btn" onclick="this.style.display='none';this.nextElementSibling.style.display='contents'">${_tf('search.ci.more','さらに表示 ({n})',{n:rel.length - _REL_FOLD})}</button>`
+            + `<button class="ci-related-more-btn expand-btn" onclick="this.style.display='none';this.nextElementSibling.style.display='contents'">${_tf('search.ci.more','さらに表示 ({n})',{n:rel.length - _REL_FOLD})}</button>`
             + `<span style="display:none">${rel.slice(_REL_FOLD).map(_mkRelChip).join('')}</span>`;
     const patHtml = pats.map(p =>
         `<span class="layer-chip prox" onclick="runPatternSearch(${p.i})">${_escH(p.label)}</span>`).join('');
@@ -1873,7 +1873,7 @@ function _showSuggest(suggestions){
     if(suggestions.length===0){dd.classList.remove('open');return;}
     suggestions.forEach(s=>{
         const item=document.createElement('div');
-        item.className='suggest-item';
+        item.className='suggest-item app-menu-item';
         item.innerHTML=`
             <div style="display:flex;align-items:baseline;gap:4px;">
                 ${s.jp?`<span class="suggest-jp">${_escH(s.jp)}</span>`:''}
@@ -1903,7 +1903,7 @@ function _renderHistoryInDropdown(){
     if(_history.length===0){dd.classList.remove('open');return;}
     _history.slice(0,6).forEach(({query,layers})=>{
         const item=document.createElement('div');
-        item.className='suggest-item suggest-history';
+        item.className='suggest-item app-menu-item suggest-history';
         const layerLabels=['lemma','phrase','prox','morph']
             .filter(l=>layers[l])
             .map(_badgeHist).join(' · ');
@@ -3526,7 +3526,7 @@ function _buildUnifiedCard(anchorGi,entry,words,word2){
 
 
     const openBtnLgHtml = openHref
-        ? `<a class="hit-open-btn-lg" href="${openHref}">${_tf('search.card.read','本文で読む')}</a>`
+        ? `<a class="hit-open-btn-lg app-btn app-btn--sm app-btn--quiet app-btn--strong" href="${openHref}">${_tf('search.card.read','本文で読む')}</a>`
         : '';
     const lxxBadgeHtml=corpusId==='LXX'?'<span class="corpus-badge">LXX</span>':'';
     card.innerHTML=`
@@ -3727,7 +3727,7 @@ function _renderLemmaGroups(groups,query,word2,words){
         _renderLgHitSlice(hitsWrap,group.hits,query,word2,0,3,words);
         if(group.hits.length>3){
             let shown=3;
-            const moreBtn=document.createElement('button');moreBtn.className='lg-more-btn';
+            const moreBtn=document.createElement('button');moreBtn.className='lg-more-btn expand-btn expand-btn--block';
             moreBtn.textContent=_tp('search.btn.showMoreRemaining','さらに表示（残り{n}件）',group.hits.length-shown);
             moreBtn.addEventListener('click',()=>{
                 _renderLgHitSlice(hitsWrap,group.hits,query,word2,shown,shown+3,words);
@@ -4201,7 +4201,7 @@ function _igsdRenderPage(page,entry,data,giMap,group,query,word2,words,close){
                 _renderLgHitSlice(wrap,list,query,word2,0,3,words);
                 if(list.length>3){
                     let shown=3;
-                    const btn=document.createElement('button');btn.className='lg-more-btn';
+                    const btn=document.createElement('button');btn.className='lg-more-btn expand-btn expand-btn--block';
                     btn.textContent=_tp('search.btn.showMoreRemaining','さらに表示（残り{n}件）',list.length-shown);
                     btn.addEventListener('click',()=>{
                         _renderLgHitSlice(wrap,list,query,word2,shown,shown+3,words);
@@ -5223,7 +5223,7 @@ function _synSetCount(n) {
 
 function _synBuildCard(hit, ctxPrefix) {
     const card = document.createElement('div');
-    card.className = 'app-card';
+    card.className = 'syn-card app-card app-card--press';
     // ビルドスクリプトは tokenIdx ではなく globalIdx を出力する
     Object.assign(card.dataset, { bookKey:hit.bookKey, chapter:hit.chapter, verse:hit.verse, globalIdx:hit.globalIdx, word:hit.word });
     if (ctxPrefix) card.dataset.ctxPrefix = ctxPrefix;   /* #202：統語タブのカードは別接頭辞（現行パネルのカードと id が衝突しない） */

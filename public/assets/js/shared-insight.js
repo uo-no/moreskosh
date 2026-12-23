@@ -69,7 +69,7 @@ function renderDistBar(matched, BOOK_JP, limit) {
         </div>`;
     }).join('');
 
-    return `<div class="ui-card">
+    return `<div class="ui-card app-card">
         <div class="ui-section-label" style="margin-bottom:8px;">書物別分布（全${total}件）</div>
         ${rows}
     </div>`;
@@ -519,7 +519,7 @@ function buildRepresentativeExamples(matched, BOOK_JP, getJaVerse, limit) {
         const ja    = typeof getJaVerse === 'function' ? getJaVerse(e) : '';
         return `<div style="padding:6px 0;border-bottom:1px solid var(--border,rgba(0,0,0,.06));"><div style="display:flex;align-items:baseline;gap:8px;"><span style="font-family:'Gentium Plus',serif;font-size:1.05rem;color:var(--accent,#5a6e82);font-weight:700;">${word}</span><span class="ui-caption">${label}</span></div>${ja ? `<div style="font-size:0.75rem;color:var(--text-sub,#6e6e73);margin-top:2px;line-height:1.5;">${ja}</div>` : ''}</div>`;
     }).join('');
-    return `<div class="ui-card"><div class="ui-section-label" style="margin-bottom:6px;">代表用例</div>${rows}</div>`;
+    return `<div class="ui-card app-card"><div class="ui-section-label" style="margin-bottom:6px;">代表用例</div>${rows}</div>`;
 }
 
 function buildMeaningContrast(top, others) {

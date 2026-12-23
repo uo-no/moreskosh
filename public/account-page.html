@@ -16,7 +16,9 @@
    ログイン後＝#602 の構成（左寄せ・行・区切り線・幅600px）のまま、値だけ Linear 側へ（区切り線は薄いグレー1px・小さめのボタン）。
    クリーム／ベージュ系は使わない。グレー系の値はこのページ固有（--acct-*）で、スクリーンショットから読み取った概数（tokens.css には足さない）。
    余白・角丸・緑は tokens.css のトークン。 */
-:root { --acct-bg-auth: #f4f4f5; --acct-line: #e5e5e5; --acct-sub: #6b7280; --acct-hint: #9ca3af; --acct-banner: #ededed; --acct-white: #ffffff; }
+:root { --acct-bg-auth: #f4f4f5; --acct-line: #e5e5e5; --acct-sub: #6b7280; --acct-hint: #9ca3af; --acct-banner: #ededed; --acct-white: #ffffff;
+        /* 共通部品（css/components.css）の枠と地を、この画面のグレーで描く（形は変えない） */
+        --border: var(--acct-line); --border-strong: #d4d4d8; --bg-panel: var(--acct-bg-auth); }
 body { background: var(--acct-white); font-family: var(--font-ui); color: var(--text-main); }
 .acct-top { border-bottom: 1px solid var(--acct-line); }
 .acct-top .in { box-sizing: border-box; max-width: calc(600px + 2 * var(--space-md)); margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
@@ -39,18 +41,8 @@ body { background: var(--acct-white); font-family: var(--font-ui); color: var(--
 .acct-card p.acct-state { font-size: var(--text-body); color: var(--text-main); margin: 0; }
 .acct-row { display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
 .acct-row + p { margin-top: var(--space-sm); }
-/* ボタン（ログイン後は小さめ：高さ約38px・文字約14.5px）。主要＝濃緑の塗り、副次＝白＋薄いグレー枠、ログアウト・退会＝枠なしの赤文字 */
-.acct-btn { font: inherit; font-size: 14.5px; padding: 0 var(--space-md); min-height: 38px; box-sizing: border-box; border-radius: var(--radius-pill); border: 1px solid var(--accent); background: var(--accent); color: var(--acct-white); cursor: pointer; }
-.acct-btn.sub { background: var(--acct-white); border-color: var(--acct-line); color: var(--text-main); }
-.acct-btn.danger { border-color: transparent; background: transparent; color: var(--color-negative); padding: 0; margin-right: var(--space-md); }
-.acct-btn.danger:hover { text-decoration: underline; }
-.acct-btn.danger.go { border-color: var(--color-negative); background: var(--color-negative); color: var(--acct-white); padding: 0 var(--space-md); }
-a.acct-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-.acct-btn[disabled] { opacity: var(--opacity-disabled); cursor: default; }
-.acct-btn:focus-visible, .acct-email input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.acct-wide { min-height: 38px; }
-.acct-select { font: inherit; font-size: 14.5px; min-height: 38px; padding: 0 var(--space-sm); color: var(--text-main); background: var(--acct-white); border: 1px solid var(--acct-line); border-radius: var(--radius-s); }
-.acct-select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* ボタン・入力欄・カードの形は css/components.css（#774）。ここには置き方だけを書く。枠なしの赤文字は、文字の左端を本文にそろえる */
+.acct-btn.danger:not(.go):first-child { margin-left: calc(-1 * var(--space-md)); }
 .acct-legal a { color: var(--accent); }
 .acct-foot { font-size: 13.5px; color: var(--acct-sub); text-align: left; margin: var(--space-md) 0 0; }
 #acct-in > .acct-foot.acct-legal { margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--acct-line); }
@@ -63,7 +55,7 @@ a.acct-btn { display: inline-flex; align-items: center; justify-content: center;
 .acct-pdfs { list-style: none; padding: 0; margin: var(--space-md) 0 0; font-size: 13.5px; }
 .acct-pdfs li { padding: var(--space-sm) 0; border-top: 1px solid var(--acct-line); display: flex; flex-direction: column; gap: var(--space-xs); }
 .acct-pdfs a { color: var(--accent); }
-.acct-confirm { margin: var(--space-md) 0 0; padding: var(--space-md); border: 1px solid var(--color-negative); border-radius: 12px; }
+.acct-confirm { margin: var(--space-md) 0 0; padding: var(--space-md); }
 .acct-card .acct-confirm p { color: var(--text-main); }
 .acct-lbl { font-size: 13.5px; color: var(--acct-sub); margin: 0; }
 .acct-card p.acct-state a { color: var(--accent); font-size: 13.5px; white-space: nowrap; }
@@ -83,19 +75,17 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
 .acct-logo { display: block; width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 50%; border: 1px solid var(--acct-line); background: var(--acct-white); box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06); object-fit: cover; }
 /* #609 書体：自前配信の Noto Sans JP は 400／700 だけを持つ（500・600 は 400／700 に丸められる）。フォントは足さず、実在する 700 と字間で締める */
 .acct-login h2 { font-size: 22px; font-weight: var(--weight-bold); letter-spacing: 0.02em; line-height: 1.4; text-align: center; margin: 0 0 22px; }
-.acct-login .acct-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; font-size: 15px; font-weight: var(--weight-bold); letter-spacing: 0.04em; border-radius: var(--radius-pill); }
-.acct-login .acct-btn.sub { background: var(--acct-white); border: 1px solid var(--acct-line-strong); color: var(--text-main); }
+.acct-login .acct-btn { width: 100%; }
 .acct-email { display: flex; flex-direction: column; gap: 10px; margin: 0; width: 100%; }
-.acct-email input { width: 100%; box-sizing: border-box; min-height: 50px; font: inherit; font-size: 15.5px; padding: 0 var(--space-md); border: 1px solid var(--acct-line-strong); border-radius: 12px; background: var(--acct-white); color: var(--text-main); }
-.acct-email input::placeholder { color: var(--acct-hint); }
-.acct-email input:focus, .acct-email input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-light); }
+.acct-email input { width: 100%; }
 .acct-login .acct-foot { text-align: center; margin: 0; }
 .acct-login .acct-foot:not(.acct-legal) { margin-top: 30px; }
 .acct-login .acct-foot.acct-legal { font-size: 12.5px; color: var(--acct-hint); }
 .acct-login .acct-legal a { color: var(--acct-sub); }
 @media (max-width: 520px) {
   .acct-item { grid-template-columns: 1fr; }
-  .acct-row .acct-btn { flex: 1 1 100%; justify-content: center; text-align: center; }
+  .acct-row .acct-btn { flex: 1 1 100%; }
+  .acct-row .acct-btn.danger:not(.go) { margin-left: 0; }
 }
 </style>
 </head>
@@ -112,12 +102,12 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
     <section class="acct-login acct-card" id="acct-signin" hidden aria-labelledby="acct-signin-h">
         <img class="acct-logo" src="/favicon.svg" alt="" width="52" height="52">
         <h2 id="acct-signin-h">ログイン</h2>
-        <button class="acct-btn acct-wide" id="acct-google" type="button">Google でログイン</button>
-        <button class="acct-btn sub acct-wide" id="acct-email-open" type="button" aria-expanded="false" aria-controls="acct-email-form">メールでログイン</button>
+        <button class="acct-btn acct-wide app-btn app-btn--primary app-btn--lg" id="acct-google" type="button">Google でログイン</button>
+        <button class="acct-btn sub acct-wide app-btn app-btn--lg" id="acct-email-open" type="button" aria-expanded="false" aria-controls="acct-email-form">メールでログイン</button>
         <form class="acct-email" id="acct-email-form" autocomplete="on" hidden>
             <label for="acct-email" style="position:absolute;left:-9999px">メールアドレス</label>
-            <input id="acct-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
-            <button class="acct-btn acct-wide" id="acct-email-go" type="submit">リンクを送る</button>
+            <input class="app-input app-input--lg" id="acct-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
+            <button class="acct-btn acct-wide app-btn app-btn--primary app-btn--lg" id="acct-email-go" type="submit">リンクを送る</button>
         </form>
         <p class="acct-foot">読むことと検索は、ログインなしで使えます</p>
         <p class="acct-foot acct-legal"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a>・<a href="/about">moreSkoshがしないこと</a></p>
@@ -131,8 +121,8 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
                 <div class="acct-item"><div class="k">セッション</div><div class="v"><p>30日間まったく使わなければ、次に開いたときにもう一度ログインを求めます。</p></div></div>
             </div>
             <div class="acct-row">
-                <button class="acct-btn danger" id="acct-out-local" type="button">この端末でログアウト</button>
-                <button class="acct-btn danger" id="acct-out-global" type="button">全端末でログアウト</button>
+                <button class="acct-btn danger app-btn app-btn--danger" id="acct-out-local" type="button">この端末でログアウト</button>
+                <button class="acct-btn danger app-btn app-btn--danger" id="acct-out-global" type="button">全端末でログアウト</button>
             </div>
         </section>
 
@@ -144,11 +134,11 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
                 <div class="acct-item" id="acct-student"><div class="k">学生の申告</div><div class="v"><p class="acct-state"><span id="acct-student-status">未申告（学生の方は、申告だけで無料で使えます）</span>　<a id="acct-student-link" href="/account/student">申告する</a></p></div></div>
             </div>
             <div class="acct-row" id="acct-billing-plans" hidden>
-                <button class="acct-btn" id="acct-buy-monthly" type="button">月 ¥1,000 で申し込む</button>
-                <button class="acct-btn sub" id="acct-buy-yearly" type="button">年 ¥9,800 で申し込む</button>
+                <button class="acct-btn app-btn app-btn--primary" id="acct-buy-monthly" type="button">月 ¥1,000 で申し込む</button>
+                <button class="acct-btn sub app-btn" id="acct-buy-yearly" type="button">年 ¥9,800 で申し込む</button>
             </div>
             <div class="acct-row" id="acct-billing-manage" hidden>
-                <button class="acct-btn sub" id="acct-portal" type="button">お支払いの管理・解約</button>
+                <button class="acct-btn sub app-btn" id="acct-portal" type="button">お支払いの管理・解約</button>
             </div>
             <p>読むことと検索は、無料です。お支払いは Stripe の画面で行い、カード情報はこのサイトでは預かりません。解約しても、アカウントと持ち物は残り、書き出しはいつでもできます。</p>
         </section>
@@ -160,7 +150,7 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
                 <div class="acct-item"><div class="k">支払いの累計</div><div class="v"><p class="acct-state" id="acct-credit-paid">—</p></div></div>
                 <div class="acct-item"><div class="k">使い放題</div><div class="v"><p class="acct-state" id="acct-credit-unlimited">—</p></div></div>
             </div>
-            <div class="acct-row"><a class="acct-btn sub" id="acct-credit-buy" hidden href="/pdf/pricing">ページ分を購入する（MakePDF へ）</a></div>
+            <div class="acct-row"><a class="acct-btn sub app-btn" id="acct-credit-buy" hidden href="/pdf/pricing">ページ分を購入する（MakePDF へ）</a></div>
             <ul class="acct-pdfs" id="acct-credit-history" hidden></ul>
             <p>印刷は1日3ページまで無料です。それを超える分は、ページ分（1ページ分 ¥40・税込）を使います。購入したページ分は期限なく使えます。<a href="/tokushoho">特定商取引法に基づく表記</a></p>
         </section>
@@ -169,9 +159,9 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
             <h2 id="acct-export-h">データの書き出し</h2>
             <p>自分の持ち物（メモ・訳文・記録 など）は、いつでも書き出せます。</p>
             <div class="acct-row">
-                <button class="acct-btn sub" id="acct-export-txt" type="button" data-export="txt">テキストで書き出す</button>
-                <button class="acct-btn sub" id="acct-export-docx" type="button" data-export="docx">Word で書き出す</button>
-                <button class="acct-btn sub" id="acct-export" type="button" data-export="json">全部の控えを書き出す</button>
+                <button class="acct-btn sub app-btn" id="acct-export-txt" type="button" data-export="txt">テキストで書き出す</button>
+                <button class="acct-btn sub app-btn" id="acct-export-docx" type="button" data-export="docx">Word で書き出す</button>
+                <button class="acct-btn sub app-btn" id="acct-export" type="button" data-export="json">全部の控えを書き出す</button>
             </div>
             <ul class="acct-pdfs" id="acct-pdfs" hidden></ul>
         </section>
@@ -179,16 +169,16 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
         <section class="acct-card" aria-labelledby="fishgate-h" id="fishgate">
             <h2 id="fishgate-h">FishGate の設定</h2>
             <div class="acct-items">
-                <div class="acct-item"><div class="k">保存先</div><div class="v"><select class="acct-select" id="acct-target" aria-label="保存先"><option value="device">この端末</option><option value="account">アカウント</option></select></div></div>
+                <div class="acct-item"><div class="k">保存先</div><div class="v"><select class="acct-select app-input" id="acct-target" aria-label="保存先"><option value="device">この端末</option><option value="account">アカウント</option></select></div></div>
             </div>
-            <div class="acct-row"><button class="acct-btn sub" id="acct-clear" type="button">続きからと最近の備えを消す</button></div>
+            <div class="acct-row"><button class="acct-btn sub app-btn" id="acct-clear" type="button">続きからと最近の備えを消す</button></div>
             <p class="acct-state" id="acct-clear-msg" role="status" aria-live="polite" hidden></p>
-            <div class="acct-row"><button class="acct-btn sub" id="acct-clear-undo" type="button" hidden>元に戻す</button></div>
-            <div class="acct-confirm" id="acct-clear-confirm" hidden>
+            <div class="acct-row"><button class="acct-btn sub app-btn" id="acct-clear-undo" type="button" hidden>元に戻す</button></div>
+            <div class="acct-confirm app-card app-card--danger" id="acct-clear-confirm" hidden>
                 <p>続きからと最近の備えを消します。記録と自分の訳文は消えません。</p>
                 <div class="acct-row">
-                    <button class="acct-btn sub" id="acct-clear-go" type="button">消す</button>
-                    <button class="acct-btn sub" id="acct-clear-cancel" type="button">やめる</button>
+                    <button class="acct-btn sub app-btn" id="acct-clear-go" type="button">消す</button>
+                    <button class="acct-btn sub app-btn" id="acct-clear-cancel" type="button">やめる</button>
                 </div>
             </div>
         </section>
@@ -196,21 +186,21 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
         <section class="acct-card" aria-labelledby="records-h" id="records">
             <h2 id="records-h">FishGate の記録</h2>
             <p>記録（語カード・メモ・記録した箇所や節）を、まとめて消せます。退会とは別で、アカウントと契約はそのままです。1件ずつ消すときは、ワークスペースの「記録」から外します。</p>
-            <div class="acct-row"><button class="acct-btn danger" id="acct-rec-delete" type="button">記録を全部消す</button></div>
+            <div class="acct-row"><button class="acct-btn danger app-btn app-btn--danger" id="acct-rec-delete" type="button">記録を全部消す</button></div>
             <p class="acct-state" id="acct-rec-msg" role="status" aria-live="polite" hidden></p>
-            <div class="acct-confirm" id="acct-rec-confirm" hidden>
+            <div class="acct-confirm app-card app-card--danger" id="acct-rec-confirm" hidden>
                 <p id="acct-rec-count">記録を確かめています…</p>
                 <p>消えるもの：記録（語カード・メモ・並行箇所／相互参照／検索から記録した箇所・記録した節）。<br>
                 消えないもの：自分の訳文、ハイライト（色の線）、保存した探し方、アカウント、契約。<br>
                 記録だけで残っていた箇所は、ホームの「最近の備え」に出なくなります。</p>
                 <p>消すと元に戻せません。先に「全部の控え」で書き出すと、消える記録がすべて残ります。</p>
                 <div class="acct-row" id="acct-rec-export">
-                    <button class="acct-btn sub" type="button" data-export="json">全部の控えを書き出す</button>
-                    <button class="acct-btn sub" type="button" data-export="txt">テキストで書き出す（メモと訳文）</button>
+                    <button class="acct-btn sub app-btn" type="button" data-export="json">全部の控えを書き出す</button>
+                    <button class="acct-btn sub app-btn" type="button" data-export="txt">テキストで書き出す（メモと訳文）</button>
                 </div>
                 <div class="acct-row">
-                    <button class="acct-btn danger go" id="acct-rec-go" type="button" disabled>記録を削除する</button>
-                    <button class="acct-btn sub" id="acct-rec-cancel" type="button">やめる</button>
+                    <button class="acct-btn danger go app-btn app-btn--danger-fill" id="acct-rec-go" type="button" disabled>記録を削除する</button>
+                    <button class="acct-btn sub app-btn" id="acct-rec-cancel" type="button">やめる</button>
                 </div>
             </div>
         </section>
@@ -218,19 +208,19 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
         <section class="acct-card acct-danger" aria-labelledby="acct-delete-h">
             <h2 id="acct-delete-h">退会</h2>
             <p>アカウントと、預かったデータ（記録（語カード・メモ・訳文）・ハイライト・見たもの・設定・PDF の生成履歴と保存した冊子・ページ分の残高と購入・使用の記録）をその場ですべて削除します。元に戻せません。</p>
-            <div class="acct-row"><button class="acct-btn danger" id="acct-delete" type="button">退会する</button></div>
-            <div class="acct-confirm" id="acct-confirm" hidden>
+            <div class="acct-row"><button class="acct-btn danger app-btn app-btn--danger" id="acct-delete" type="button">退会する</button></div>
+            <div class="acct-confirm app-card app-card--danger" id="acct-confirm" hidden>
                 <p>本当に退会しますか？ 削除したデータは復旧できません。</p>
                 <p id="acct-delete-credit" role="alert" hidden></p>
                 <p>消す前に書き出せます。</p>
                 <div class="acct-row" id="acct-confirm-export">
-                    <button class="acct-btn sub" id="acct-del-export-txt" type="button" data-export="txt">テキストで書き出す</button>
-                    <button class="acct-btn sub" id="acct-del-export-docx" type="button" data-export="docx">Word で書き出す</button>
-                    <button class="acct-btn sub" id="acct-del-export" type="button" data-export="json">全部の控えを書き出す</button>
+                    <button class="acct-btn sub app-btn" id="acct-del-export-txt" type="button" data-export="txt">テキストで書き出す</button>
+                    <button class="acct-btn sub app-btn" id="acct-del-export-docx" type="button" data-export="docx">Word で書き出す</button>
+                    <button class="acct-btn sub app-btn" id="acct-del-export" type="button" data-export="json">全部の控えを書き出す</button>
                 </div>
                 <div class="acct-row">
-                    <button class="acct-btn danger go" id="acct-delete-go" type="button">削除して退会する</button>
-                    <button class="acct-btn sub" id="acct-delete-cancel" type="button">やめる</button>
+                    <button class="acct-btn danger go app-btn app-btn--danger-fill" id="acct-delete-go" type="button">削除して退会する</button>
+                    <button class="acct-btn sub app-btn" id="acct-delete-cancel" type="button">やめる</button>
                 </div>
             </div>
         </section>

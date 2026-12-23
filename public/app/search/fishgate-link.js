@@ -103,7 +103,7 @@
     bar.setAttribute('role', 'navigation');
     bar.setAttribute('aria-label', 'FishGate へ戻る');
     /* #713：スマホ幅で切れないよう添え書きは短く（「FishGateから検索中」）。主役は戻るボタン（箇所名つき） */
-    bar.innerHTML = `<a class="fg-return-a" href="${esc(originHref())}" title="FishGate のワークスペースの ${esc(originLabel())} へ戻ります（選んでいた語もそのまま）">← <span class="fg-return-l">${esc(originLabel())}</span>へ戻る</a>`
+    bar.innerHTML = `<a class="fg-return-a app-btn app-btn--sm" href="${esc(originHref())}" title="FishGate のワークスペースの ${esc(originLabel())} へ戻ります（選んでいた語もそのまま）">← <span class="fg-return-l">${esc(originLabel())}</span>へ戻る</a>`
       + '<span class="fg-return-n">FishGateから検索中</span>';
     document.body.appendChild(bar);
     document.body.classList.add('has-fg-return');
@@ -202,7 +202,7 @@
         ? 'ご利用の状態を確かめられませんでした。通信できるところで、もう一度押してください。'
         : `記録するには、FishGate へのログインが必要です。<a href="/account?return=${esc(encodeURIComponent(back))}">ログイン・登録</a>`;
     const x = document.createElement('button');
-    x.type = 'button'; x.className = 'fg-guide-x'; x.setAttribute('aria-label', '案内を閉じる'); x.textContent = '×';
+    x.type = 'button'; x.className = 'fg-guide-x app-btn app-btn--sm app-btn--ghost app-btn--icon'; x.setAttribute('aria-label', '案内を閉じる'); x.textContent = '×';
     x.addEventListener('click', () => g.remove());
     g.appendChild(x);
     host.appendChild(g);
@@ -281,7 +281,7 @@
     t.className = 'fg-legend-t';
     t.textContent = legendText();
     const x = document.createElement('button');
-    x.type = 'button'; x.className = 'fg-guide-x'; x.textContent = '×';
+    x.type = 'button'; x.className = 'fg-guide-x app-btn app-btn--sm app-btn--ghost app-btn--icon'; x.textContent = '×';
     x.setAttribute('aria-label', '説明を閉じる（次からは出しません）'); x.title = '閉じる（次からは出しません）';
     x.addEventListener('click', () => { p.remove(); try { root.localStorage.setItem(LEGEND_KEY, '1'); } catch (_) { /* 静寂 */ } });
     p.appendChild(t); p.appendChild(x);
@@ -298,7 +298,7 @@
     const row = document.createElement('div');
     row.className = 'fg-hit-row';
     const go = document.createElement('a');
-    go.className = 'fg-btn fg-open';
+    go.className = 'fg-btn fg-open app-btn app-btn--sm app-btn--dashed';
     go.textContent = 'ワークスペースで開く';   /* #713：「比較で開く」から改名（中身はワークスペースでヒットの箇所を開くこと） */
     go.title = origin
       ? `FishGate のワークスペースでこの箇所を開きます。${originLabel()} へは「← 戻る」で戻れます`
@@ -313,7 +313,7 @@
     go.addEventListener('click', () => { go.href = href(); });   /* 押した時点の検索の URL（絞り込みの変更を含む）を渡す */
     const rec = document.createElement('button');
     rec.type = 'button';
-    rec.className = 'fg-btn fg-rec';
+    rec.className = 'fg-btn fg-rec app-btn app-btn--sm app-btn--dashed';
     rec.dataset.cite = hitCitation(hit);
     rec.textContent = '＋ 記録する';
     rec.title = origin ? `${originLabel()} の記録に、この箇所を入れます` : 'この箇所を記録に入れます';
@@ -326,9 +326,10 @@
     /* #713：ワークスペースから来たときは「ワークスペースで開く」を主操作（実線）にし、「本文で読む」は読書モードで開くと分かる名前にして
        主操作より控えめにする（行き先は変えない）。Greekn へ直接来た人の結果の見た目は変えない */
     if (origin) {
-      go.classList.add('is-main');
+      go.classList.add('is-main', 'app-btn--strong');
+      go.classList.remove('app-btn--dashed');
       const read = foot.querySelector('.hit-open-btn-lg');
-      if (read) { read.textContent = '読書モードで開く'; read.classList.add('fg-read'); read.title = '読書モード（本文を読む画面）でこの節を開きます'; }
+      if (read) { read.textContent = '読書モードで開く'; read.classList.add('fg-read', 'app-btn--ghost'); read.classList.remove('app-btn--quiet', 'app-btn--strong'); read.title = '読書モード（本文を読む画面）でこの節を開きます'; }
       mountLegend();
     }
     markHit(rec, hit);
@@ -364,7 +365,7 @@
     const where = `${placeLabel(origin.book, origin.ch, origin.verse)} の ${t.lemma}`;
     const rec = document.createElement('button');
     rec.type = 'button';
-    rec.className = 'fg-btn fg-rec fg-rec-word';
+    rec.className = 'fg-btn fg-rec fg-rec-word app-btn app-btn--sm app-btn--dashed';
     rec.textContent = '＋ 記録する';
     rec.title = `${where}を語カードとして記録します`;
     const note = document.createElement('span');
@@ -429,12 +430,12 @@
     t.textContent = `ログインしました。押した箇所（${placeLabel(hit.book, hit.ch, hit.verse)}）を記録に入れられます。`;
     const rec = document.createElement('button');
     rec.type = 'button';
-    rec.className = 'fg-btn fg-rec';
+    rec.className = 'fg-btn fg-rec app-btn app-btn--sm app-btn--dashed';
     rec.dataset.cite = hitCitation(hit);
     rec.textContent = '＋ 記録する';
     rec.addEventListener('click', () => recordHit(rec, hit, box));
     const x = document.createElement('button');
-    x.type = 'button'; x.className = 'fg-guide-x'; x.setAttribute('aria-label', '閉じる'); x.textContent = '×';
+    x.type = 'button'; x.className = 'fg-guide-x app-btn app-btn--sm app-btn--ghost app-btn--icon'; x.setAttribute('aria-label', '閉じる'); x.textContent = '×';
     x.addEventListener('click', () => box.remove());
     box.appendChild(t); box.appendChild(rec); box.appendChild(x);
     document.body.appendChild(box);

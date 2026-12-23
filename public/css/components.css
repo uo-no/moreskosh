@@ -3,21 +3,46 @@
    ============================================================ */
 
 /* ══════════════════════════════════════════
-   APP-CARD — 汎用カード
-   使用箇所: 検索結果, 辞書項目, Study Panel セクション
+   4つの共通部品（キュー #774）— 入力欄 .app-input ／ ボタン .app-btn ／ カード .app-card ／ メニュー項目 .app-menu-item
+   決まり：
+   1. この4つの見た目（角丸・枠・地・文字の大きさ・押したときの見え方）は、このファイルを正とする。
+   2. ページ側の CSS では上書きしない（置き方＝余白・並び・幅だけを書く）。違う形が要るときは、ここに種類（--xxx）を足す。
+   3. 入口・ボタンを足すときは、既にあるものと重ならないかを先に確かめる。
+   色はトークンだけを使う。FishGate（黄色版）は css/fishgate.css のトークンの割り当てで色が替わる。
+   検査：node tests/verify-shared-parts.cjs
+══════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════
+   APP-CARD — カード
+   押せるカード（a・button・--press）だけが hover を持つ
+   種類：--lead（画面の主役） --mark（左罫つき） --dashed（仮のもの） --danger（確認を求める） --choice（選択肢） --sm（詰めた版）
 ══════════════════════════════════════════ */
 .app-card {
-    background: var(--bg);
+    box-sizing: border-box;
+    background: var(--bg); color: var(--text);
     border: 1px solid var(--border);
     border-radius: var(--radius-m);
     padding: var(--space-sm) var(--space-md);
-    margin-bottom: var(--space-xs);
+    text-decoration: none;
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
-.app-card:hover {
-    border-color: var(--accent-mid);
+:is(a, button).app-card, .app-card--press, .app-card--choice { cursor: pointer; }
+:is(a, button).app-card:hover, .app-card--press:hover {
+    border-color: var(--border-strong);
     box-shadow: var(--shadow-card);
 }
+.app-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.app-card--sm { padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-s); }   /* 面の中に何枚も並ぶカード（#660 の角丸 4px） */
+.app-card.cmp-sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }   /* 本文で選んでいる語のカード */
+.app-card--lead { border-color: var(--border-strong); border-radius: var(--radius-l); box-shadow: var(--shadow-card); padding: var(--space-md); }
+:is(a, button).app-card--lead:hover { border-color: var(--text-hint); }
+.app-card--mark { border-left: 2px solid var(--rule, var(--border-strong)); }
+.app-card--dashed { border-style: dashed; }
+.app-card--danger { border-color: var(--color-negative); }
+.app-card--choice { border-color: var(--border-strong); min-height: 52px; font-size: var(--text-body-lg); }
+.app-card--choice:hover { background: var(--accent-light); }
+.app-card--choice:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.app-card--choice:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* Card header row — ref + word + meta + arrow */
 .app-card-head {
@@ -132,31 +157,103 @@
 }
 
 /* ══════════════════════════════════════════
-   APP-BTN — 汎用ボタン
+   APP-BTN — ボタン
+   無印＝副ボタン（白地に枠）。
+   種類：--primary（主ボタン） --danger（取り消せない操作の入口：枠なしの赤文字） --danger-fill（その実行）
+         --ghost（枠なし） --icon（正方形） --row（行いっぱいの操作） --raised（影つき） --dashed（記録に足す）
+         --strong（副ボタンが並ぶ中の、いちばん使うもの） --quiet（結果の行ごとに繰り返す、控えめなもの） --sm（本文の横に置く小さい版） --lg（1画面に1つの大きい版）
 ══════════════════════════════════════════ */
 .app-btn {
-    display: inline-flex; align-items: center; gap: var(--space-sm);
-    padding: var(--space-sm) var(--space-md); border-radius: var(--radius-s);
-    font-size: var(--text-caption); font-weight: 600; font-family: inherit;
-    border: 1px solid var(--border);
-    background: var(--bg-panel); color: var(--text-sub);
-    cursor: pointer; text-decoration: none;
-    transition: all var(--transition-fast); user-select: none; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    box-sizing: border-box; min-height: 40px; padding: 0 var(--space-md);
+    font: inherit; font-size: var(--text-body); font-weight: var(--weight-regular); line-height: 1.4;
+    color: var(--text); background: var(--bg);
+    border: 1px solid var(--border-strong); border-radius: var(--radius-pill);
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: background var(--transition-fast), border-color var(--transition-fast);
 }
-.app-btn:hover {
-    background: var(--accent-light); border-color: var(--accent-mid);
-    color: var(--accent);
+.app-btn:hover { background: var(--bg-panel); }
+.app-btn:is(:active, .on, .active, [aria-expanded="true"], [aria-pressed="true"]) { background: var(--accent-light); border-color: var(--accent-mid); }
+.app-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.app-btn--primary, .app-btn--danger-fill { font-weight: var(--weight-semibold); }
+.app-btn--primary, .app-btn--primary:is(:active, .on, [aria-expanded="true"], [aria-pressed="true"]) {
+    color: #fff; background: var(--fg-btn, var(--accent)); border-color: var(--fg-btn, var(--accent));
 }
-.app-btn--primary {
-    background: var(--accent); color: #fff;
-    border-color: var(--accent);
+.app-btn--primary:is(:hover, :active) { background: var(--fg-btn-hover, var(--accent)); border-color: var(--fg-btn-hover, var(--accent)); }
+.app-btn--danger { color: var(--color-negative); background: transparent; border-color: transparent; }
+.app-btn--danger-fill, .app-btn--danger-fill:is(:hover, :active) { color: #fff; background: var(--color-negative); border-color: var(--color-negative); }
+/* 動かない帯・シートの下端に置く主ボタン：背景の文字と重なっても押せる面と分かるように、影を付ける */
+.app-btn--raised { box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.5); }
+.app-btn--dashed { border-style: dashed; color: var(--text-sub); background: transparent; }
+.app-btn--dashed.is-done { border-style: solid; }   /* 記録し終えたもの */
+.app-btn--strong { font-weight: var(--weight-semibold); }
+.app-btn--quiet { color: var(--text-sub); background: var(--bg-panel); border-color: var(--border); }
+.app-btn--ghost { background: transparent; border-color: transparent; }
+.app-btn--icon { width: 40px; padding: 0; flex: none; }
+.app-btn--row { display: flex; width: 100%; min-height: 48px; justify-content: flex-start; text-align: left; white-space: normal; border-radius: var(--radius-m); }
+.app-btn--sm { min-height: 32px; font-size: var(--text-caption); }
+.app-btn--icon:where(.app-btn--sm) { width: 32px; }
+.app-btn--lg { min-height: 48px; padding: 0 var(--space-lg); }
+.app-btn:disabled, .app-btn[aria-disabled="true"] { color: var(--text-hint); background: var(--bg-panel); border-color: var(--border); cursor: default; }
+:is(.app-btn--ghost, .app-btn--danger):disabled { background: transparent; border-color: transparent; }
+@media (max-width: 760px) {
+    .app-btn--sm { min-height: 36px; }
+    .app-btn--icon:where(.app-btn--sm) { width: 36px; }
 }
-.app-btn--primary:hover { opacity: var(--opacity-primary); background: var(--accent); color: #fff; border-color: var(--accent); }
-.app-btn--ghost {
-    background: transparent; border-color: transparent;
-    padding: var(--space-xs) var(--space-sm);
+
+/* ══════════════════════════════════════════
+   APP-INPUT — 入力欄（input・textarea・select）
+   種類：--search（検索欄だけの丸い形） --sm（本文の横に置く小さい版） --lg（1画面に1つの大きい版）
+   文字は 1rem（iOS で押したときに画面が拡大しない大きさ）
+══════════════════════════════════════════ */
+.app-input {
+    box-sizing: border-box; min-height: 44px; padding: 0 var(--space-3);
+    font: inherit; font-size: var(--text-body-lg); line-height: 1.5;
+    color: var(--text); background-color: var(--bg);
+    border: 1px solid var(--border-strong); border-radius: var(--radius-m);
 }
-.app-btn--ghost:hover { background: var(--bg-panel); border-color: var(--border); color: var(--text); }
+textarea.app-input { padding: var(--space-sm) var(--space-3); }
+.app-input::placeholder { color: var(--text-hint); }
+.app-input:focus, .app-input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
+.app-input:disabled { color: var(--text-hint); background-color: var(--bg-panel); border-color: var(--border); }
+.app-input--search { border-radius: var(--radius-pill); padding: 0 var(--space-md); }
+.app-input--sm { min-height: 32px; padding: 0 var(--space-sm); font-size: var(--text-caption); }
+textarea.app-input--sm { padding: var(--space-xs) var(--space-sm); }
+.app-input--lg { min-height: 48px; }
+@media (max-width: 760px) {
+    .app-input--sm { min-height: 36px; }
+    :is(input, textarea).app-input--sm { font-size: var(--text-body-lg); }
+}
+
+/* ══════════════════════════════════════════
+   APP-MENU — 押すと出るメニューの面と、その項目
+   項目は行全体が押せる。区切り線は引かない。選択中は地の色と太字で示す
+   種類：--2line（説明つきの2行） --side（読書画面のサイドバーの行）
+══════════════════════════════════════════ */
+.app-menu {
+    box-sizing: border-box; padding: var(--space-xs) 0;
+    background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m);
+    box-shadow: var(--shadow-card);
+}
+.app-menu-item {
+    display: flex; align-items: center; gap: var(--space-sm);
+    box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; padding: var(--space-xs) var(--space-md);
+    font: inherit; font-size: var(--text-body); font-weight: var(--weight-regular); line-height: 1.4; text-align: left;
+    color: var(--text); background: transparent; border: 0; border-radius: 0;
+    text-decoration: none; cursor: pointer;
+    transition: background var(--transition-fast);
+}
+.app-menu-item:is(:hover, :active) { background: var(--bg-panel); }
+.app-menu-item:is(.on, .active, .current, [aria-current]:not([aria-current="false"]), [aria-checked="true"], [aria-selected="true"]) { background: var(--accent-light); color: var(--accent); font-weight: var(--weight-semibold); }
+.app-menu-item.on.is-edge { background: var(--accent-mid); }   /* 範囲の端 */
+.app-menu-item.is-anchor { box-shadow: inset 3px 0 0 var(--accent); }   /* 範囲の起点 */
+.app-menu-item.is-static, .app-menu-item.is-static:hover { background: transparent; cursor: default; }   /* 行の中に別の操作を持つ行 */
+.app-menu-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+/* display を持つので、hidden 属性を負けさせない */
+:is(.app-btn, .app-input, .app-card, .app-menu, .app-menu-item)[hidden] { display: none; }
+.app-menu-item--2line { min-height: 56px; padding-block: var(--space-sm); }
+.app-menu-item--side { min-height: 40px; border-radius: var(--radius-m); }
+.app-menu-item--side.app-menu-item--2line { min-height: 52px; padding-block: var(--space-xs); }
 
 /* ══════════════════════════════════════════
    INFO-CARD — Study Panelセクションカード

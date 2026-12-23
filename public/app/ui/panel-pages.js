@@ -59,7 +59,7 @@ function _showGreekFetchNotice() {
     note.appendChild(document.createTextNode(_T('ui.greekFetchFailed', 'ギリシャ語データを取得できなかったため、訳文のみを表示しています。') + ' '));
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'back-btn';
+    btn.className = 'back-btn app-btn app-btn--sm';
     btn.textContent = _T('ui.retry', '再読み込み');
     btn.onclick = () => renderCurrentPage();
     note.appendChild(btn);
@@ -444,7 +444,7 @@ async function _openRefPopup(book, ch, verse, href) {
     const titleEl = document.getElementById('rn-ref-modal-title');
     const bodyEl  = document.getElementById('rn-ref-modal-body');
     if (titleEl) titleEl.textContent = _refTitle(book, ch, verse);
-    const actionsHtml = `<div class="rn-ref-actions"><a class="rn-ref-open-btn" href="${_escH(href || ('/' + book + '/' + ch + '/' + verse))}">${_T('ref.seeInText', '本文で見る')}</a></div>`;
+    const actionsHtml = `<div class="rn-ref-actions"><a class="rn-ref-open-btn app-btn app-btn--primary" href="${_escH(href || ('/' + book + '/' + ch + '/' + verse))}">${_T('ref.seeInText', '本文で見る')}</a></div>`;
     if (bodyEl) bodyEl.innerHTML = '<span class="rn-etym-empty">' + _T('ui.loading', '読み込み中…') + '</span>';
     bd.classList.add('open');
 

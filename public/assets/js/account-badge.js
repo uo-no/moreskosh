@@ -13,22 +13,15 @@
 .acct-badge { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); white-space: nowrap; }
 .acct-badge a { color: var(--accent); text-decoration: none; }
 .acct-badge a:hover { text-decoration: underline; }
-.acct-badge select { font: inherit; color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 0 var(--space-xs); }
 .acct-badge .acct-dot { width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--border); display: inline-block; }
 .acct-badge.is-in .acct-dot { background: var(--accent); }
 
 /* #628：/pdf のヘッダー右端のアカウント表示（ログイン中＝丸いアバター＋メニュー、未ログイン＝「ログイン」ボタン） */
 .acct-head { position: relative; display: inline-flex; align-items: center; }
-.acct-head-login { font: inherit; font-size: var(--text-caption); color: var(--accent); background: transparent; border: 1px solid var(--border); border-radius: var(--radius-s); padding: 0 var(--space-sm); min-height: 32px; min-width: 0; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
-.pdf-apps a.acct-head-login { min-width: 0; min-height: 32px; }
-.acct-head-login:hover { background: var(--bg-panel); }
 .acct-head-avatar { width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; background: var(--accent); color: var(--bg-card); font: inherit; font-size: var(--text-body); font-weight: var(--weight-semibold); text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-.acct-head-avatar:focus-visible, .acct-head-login:focus-visible, .acct-head-menu a:focus-visible, .acct-head-menu button:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
-.acct-head-menu { position: absolute; top: calc(100% + var(--space-xs)); right: 0; z-index: 30; min-width: 14em; max-width: 80vw; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-m); padding: var(--space-xs) 0; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.acct-head-avatar:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
+.acct-head-menu { position: absolute; top: calc(100% + var(--space-xs)); right: 0; z-index: 30; min-width: 14em; max-width: 80vw; }
 .acct-head-menu .who { padding: var(--space-sm) var(--space-md); font-size: var(--text-caption); color: var(--text-sub); overflow-wrap: anywhere; border-bottom: 1px solid var(--border-soft); }
-.acct-head-menu a, .acct-head-menu button { display: block; width: 100%; box-sizing: border-box; text-align: left; font: inherit; font-size: var(--text-body); color: var(--text-main); background: transparent; border: 0; padding: var(--space-sm) var(--space-md); cursor: pointer; text-decoration: none; }
-.acct-head-menu a:hover, .acct-head-menu button:hover { background: var(--bg-panel); }
-.acct-head-menu[hidden] { display: none; }
 `;
   function ensureStyle() {
     if (document.getElementById(STYLE_ID)) return;
@@ -55,7 +48,7 @@
     }
     const target = A.getSaveTarget(service);
     el.innerHTML = `<span class="acct-dot" aria-hidden="true"></span><span title="${esc(st.user.email)}">ログイン中</span>`
-      + `<label>保存先 <select data-acct-target aria-label="保存先">`
+      + `<label>保存先 <select class="app-input app-input--sm" data-acct-target aria-label="保存先">`
       + `<option value="device"${target === 'device' ? ' selected' : ''}>この端末</option>`
       + `<option value="account"${target === 'account' ? ' selected' : ''}>アカウント</option>`
       + `</select></label><a href="${esc(accountHref())}">アカウント</a>`;
@@ -67,15 +60,15 @@
     el.classList.add('acct-head');
     if (!st || !st.ready) { el.innerHTML = ''; return; }
     if (!st.user) {
-      el.innerHTML = `<a class="acct-head-login" href="${esc(accountHref())}" data-acct-login>ログイン</a>`;
+      el.innerHTML = `<a class="acct-head-login app-btn app-btn--sm" href="${esc(accountHref())}" data-acct-login>ログイン</a>`;
       return;
     }
     const email = st.user.email || '';
     const ini = (email.trim().charAt(0) || '?');
     el.innerHTML = `<button type="button" class="acct-head-avatar" aria-haspopup="menu" aria-expanded="false" aria-label="アカウントのメニュー" data-acct-avatar>${esc(ini)}</button>`
-      + `<div class="acct-head-menu" role="menu" hidden data-acct-menu><div class="who" data-acct-email>${esc(email)}</div>`
-      + `<a role="menuitem" href="${esc(accountHref())}" data-acct-account>アカウント</a>`
-      + `<button type="button" role="menuitem" data-acct-logout>ログアウト</button></div>`;
+      + `<div class="acct-head-menu app-menu" role="menu" hidden data-acct-menu><div class="who" data-acct-email>${esc(email)}</div>`
+      + `<a class="app-menu-item" role="menuitem" href="${esc(accountHref())}" data-acct-account>アカウント</a>`
+      + `<button type="button" class="app-menu-item" role="menuitem" data-acct-logout>ログアウト</button></div>`;
     const btn = el.querySelector('[data-acct-avatar]');
     const menu = el.querySelector('[data-acct-menu]');
     const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };

@@ -48,10 +48,6 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-apps > a:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
 .pdf-page { max-width: 960px; margin: 0 auto; padding: var(--space-xl) var(--space-md); }
 .pdf-lead { font-size: var(--text-title); font-weight: var(--weight-semibold); color: var(--text-main); line-height: 1.4; margin: 0; }
-.pdf-btn { font: inherit; font-size: var(--text-body); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-m); border: 1px solid var(--accent); background: var(--accent); color: var(--bg-card); cursor: pointer; }
-.pdf-btn[disabled] { opacity: 0.5; cursor: default; }
-.pdf-btn.sub { background: var(--bg-card); color: var(--accent); }
-.pdf-btn:focus-visible { outline: 2px solid var(--focus-ring, var(--text-main)); outline-offset: 2px; }
 .pdf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); }
 @media (max-width: 640px) { .pdf-head { flex-direction: column; align-items: flex-start; } }
 .pdf-balance { font-size: var(--text-caption); color: var(--text-main); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); padding: 0 var(--space-sm); line-height: 1.8; }
@@ -61,12 +57,11 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .pdf-buy p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-sm); }
 .pdf-buy a { color: var(--accent); }
 .pdf-packs { list-style: none; margin: 0 0 var(--space-md); padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
-.pdf-packs li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); border: 1px solid var(--border-soft); border-radius: var(--radius-m); padding: var(--space-sm) var(--space-md); }
+.pdf-packs li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); }
 .pdf-packs .lab { flex: 1 1 14em; min-width: 0; color: var(--text-main); font-size: var(--text-body); }
 .pdf-packs .lab small { display: block; font-size: var(--text-caption); color: var(--text-sub); }
 .pdf-packs .price { color: var(--text-main); font-size: var(--text-body); white-space: nowrap; }
 .pdf-packs .price small { font-size: var(--text-caption); color: var(--text-sub); }
-.pdf-packs .pdf-btn { padding: var(--space-xs) var(--space-md); font-size: var(--text-caption); }
 .pdf-refund { color: var(--text-main) !important; }
 .pdf-buy-msg { color: var(--text-main) !important; }
 [hidden] { display: none !important; }
@@ -92,9 +87,9 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
     <section class="pdf-buy" id="pdf-buy" aria-labelledby="pdf-pricing-h">
         <p>印刷は、1日3ページまで無料です（登録なし・毎日リセット）。それを超える分は、ページ分を購入すると、今日のうちに続きを作れます。無料枠を先に使い、そのあとに有料分を使います。有料分は1ページ分あたり ¥40（税込）で、1回の生成で引くのは最大10ページ分（¥400相当）までです。保存した冊子を開き直して印刷するときは、何も使いません。購入にはログインが必要です。</p>
         <ul class="pdf-packs" id="pdf-packs">
-            <li data-pack="p25"><span class="lab">25ページ分<small>25ページ分</small></span><span class="price">¥1,000 <small>（税込）</small></span><button class="pdf-btn sub" type="button" data-buy="p25">購入する</button></li>
-            <li data-pack="p90"><span class="lab">90ページ分<small>75ページ分＋ボーナス15ページ分</small></span><span class="price">¥3,000 <small>（税込）</small></span><button class="pdf-btn sub" type="button" data-buy="p90">購入する</button></li>
-            <li data-pack="unlimited"><span class="lab">使い放題（買い切り）<small>将来のデータ更新も含みます。お支払いの累計が ¥18,000 に達したときも、以降は使い放題です</small></span><span class="price">¥15,000 <small>（税込）</small></span><button class="pdf-btn sub" type="button" data-buy="unlimited">購入する</button></li>
+            <li class="app-card" data-pack="p25"><span class="lab">25ページ分<small>25ページ分</small></span><span class="price">¥1,000 <small>（税込）</small></span><button class="pdf-btn sub app-btn app-btn--sm" type="button" data-buy="p25">購入する</button></li>
+            <li class="app-card" data-pack="p90"><span class="lab">90ページ分<small>75ページ分＋ボーナス15ページ分</small></span><span class="price">¥3,000 <small>（税込）</small></span><button class="pdf-btn sub app-btn app-btn--sm" type="button" data-buy="p90">購入する</button></li>
+            <li class="app-card" data-pack="unlimited"><span class="lab">使い放題（買い切り）<small>将来のデータ更新も含みます。お支払いの累計が ¥18,000 に達したときも、以降は使い放題です</small></span><span class="price">¥15,000 <small>（税込）</small></span><button class="pdf-btn sub app-btn app-btn--sm" type="button" data-buy="unlimited">購入する</button></li>
         </ul>
         <p class="pdf-buy-msg" id="pdf-buy-msg" role="status" hidden></p>
         <p id="pdf-buy-unlimited" hidden>使い放題です。有料分は引きません。</p>

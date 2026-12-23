@@ -262,7 +262,7 @@ function _renderExternalCompareMenu(containerId) {
         const available = !!engine && !!engine.generateExternalUrl(target.id, state);
         const opt = document.createElement('button');
         opt.type = 'button';
-        opt.className = 'sb-row sb-external-compare-item' + (available ? '' : ' disabled');
+        opt.className = 'sb-row app-menu-item app-menu-item--side sb-external-compare-item' + (available ? '' : ' disabled');
         opt.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);box-sizing:border-box;width:100%;text-align:left;border:0;background:transparent;padding:var(--space-xs) var(--space-sm);font-family:inherit;font-size:var(--text-caption);font-weight:400;line-height:1.5;color:var(--text-sub);cursor:pointer;';
         opt.disabled = !available;
         const label = document.createElement('span');
@@ -991,7 +991,7 @@ function sbRenderBooks() {
     list.innerHTML = '';
     SB_BOOKS[sbSection].forEach(b => {
         const div = document.createElement('div');
-        div.className = 'sb-row' + (b.key === sbBookKey ? ' active' : '');
+        div.className = 'sb-row app-menu-item app-menu-item--side' + (b.key === sbBookKey ? ' active' : '');
         const hasGreek = GREEK_BOOKS.has(b.key);
         div.innerHTML = `<span>${_escH(_bookFullName(b.key))}</span><span class="sb-row-arrow">›</span>`;
         if (!hasGreek) {
@@ -1092,7 +1092,7 @@ function _sbRenderModesL0() {
     ];
     list.innerHTML = items.filter(it => it.id !== 'ROLE_READING' || _roleReadingAvailable()).map(item => {
         const active = (_transA === item.id && _transMode === 'single') ? ' active' : '';
-        return `<div class="sb-row${active}" onclick="_sbSelectMode('${item.id}')"><span class="sb-mode-text"><span class="menu-text">${_escH(item.label)}</span>${_modeDescVisible() ? `<span class="sb-mode-desc">${_escH(_modeDesc(item.id))}</span>` : ''}</span></div>`;
+        return `<div class="sb-row app-menu-item app-menu-item--side${_modeDescVisible() ? ' app-menu-item--2line' : ''}${active}" onclick="_sbSelectMode('${item.id}')"><span class="sb-mode-text"><span class="menu-text">${_escH(item.label)}</span>${_modeDescVisible() ? `<span class="sb-mode-desc">${_escH(_modeDesc(item.id))}</span>` : ''}</span></div>`;
     }).join('');
 }
 
@@ -1144,7 +1144,7 @@ function showHowToUse() {
             <section>
                 <h3>3. 読み方を変える</h3>
                 <p>メニューの「読み方」から切り替えられます。</p>
-                <div class="card">
+                <div class="card app-card">
                     <div class="aspect-row"><span class="aspect-label">口語訳で読む</span><span class="aspect-desc">いつもの日本語訳で、まず通して読む</span></div>
                     <div class="aspect-row"><span class="aspect-label">語順で読む</span><span class="aspect-desc">原語の並びのまま、1語ずつ日本語で確かめる</span></div>
                     <div class="aspect-row"><span class="aspect-label">文の構造で読む</span><span class="aspect-desc">文の組み立てに沿って、並べ替えて読む</span></div>
@@ -1157,7 +1157,7 @@ function showHowToUse() {
             </section>
 
             <div class="back-wrap">
-                <button class="back-btn" onclick="renderCurrentPage()">本文に戻る</button>
+                <button class="back-btn app-btn app-btn--primary" onclick="renderCurrentPage()">本文に戻る</button>
             </div>
 
         </div>
@@ -1216,7 +1216,7 @@ function showAppInfo() {
             <section>
                 <h3>設計思想</h3>
                 <p>このアプリは、ギリシャ語原典を「読む体験」に近づけることを目的としています。文法用語をできるだけ使わず、動詞のアスペクト（時間的な動きの質）を視覚的な記号で示すことで、原語が持つニュアンスを直感的に感じ取れるよう設計しました。</p>
-                <div class="card">
+                <div class="card app-card">
                     <div class="aspect-row">
                         <span class="aspect-label"><span class="present-text">実線</span>　<span class="present-text">現在形</span></span>
                         <span class="aspect-desc">動作が今も続いている。「繰り返し」や「進行中」を示す。</span>
@@ -1297,7 +1297,7 @@ function showAppInfo() {
             </section>
 
             <div class="back-wrap">
-                <button class="back-btn" onclick="renderCurrentPage()">本文に戻る</button>
+                <button class="back-btn app-btn app-btn--primary" onclick="renderCurrentPage()">本文に戻る</button>
             </div>
         </div>
     `;
@@ -1349,7 +1349,7 @@ async function showRoadmap() {
             <p class="roadmap-intro">このアプリが今後どのように成長するかをお伝えします。β版として利用いただいているあなたへの、現時点の見通しです。</p>
             ${sectionsHtml}
             <div class="back-wrap">
-                <button class="back-btn" onclick="renderCurrentPage()">本文に戻る</button>
+                <button class="back-btn app-btn app-btn--primary" onclick="renderCurrentPage()">本文に戻る</button>
             </div>
         </div>
     `;
@@ -1401,7 +1401,7 @@ async function showChangelog() {
         <div class="static-page">
             ${entriesHtml}
             <div class="back-wrap">
-                <button class="back-btn" onclick="renderCurrentPage()">本文に戻る</button>
+                <button class="back-btn app-btn app-btn--primary" onclick="renderCurrentPage()">本文に戻る</button>
             </div>
         </div>
     `;
@@ -1785,7 +1785,7 @@ async function showRecentVerses() {
             <div class="static-page list-page">
                 <p class="list-item-empty">${_T('ui.noRecentVerses', '最近読んだ箇所はまだありません。')}</p>
                 <div class="back-wrap">
-                    <button class="back-btn" onclick="renderCurrentPage()">${_T('ui.backToText', '本文に戻る')}</button>
+                    <button class="back-btn app-btn" onclick="renderCurrentPage()">${_T('ui.backToText', '本文に戻る')}</button>
                 </div>
             </div>`;
         return;
@@ -1851,7 +1851,7 @@ async function showRecentVerses() {
             ${continueHtml}
             ${historyHtml}
             <div class="back-wrap">
-                <button class="back-btn" onclick="renderCurrentPage()">${_T('ui.backToText', '本文に戻る')}</button>
+                <button class="back-btn app-btn" onclick="renderCurrentPage()">${_T('ui.backToText', '本文に戻る')}</button>
             </div>
         </div>`;
 }

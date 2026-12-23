@@ -1792,7 +1792,7 @@ function _renderSemanticsTab(area, p) {
         </div>
         ${abbottHtml}
         <div style="margin-top: var(--space-md);">
-            <a href="${semanticsURL}" class="morph-search-btn">語の意味を詳しく調べる →</a>
+            <a href="${semanticsURL}" class="morph-search-btn app-btn app-btn--sm">語の意味を詳しく調べる →</a>
         </div>
     `;
 
