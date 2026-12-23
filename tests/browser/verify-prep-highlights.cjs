@@ -28,6 +28,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { placeUrl } = require('./lib/place-url.cjs');
 const { STORAGE_KEY, USER, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
@@ -339,8 +340,8 @@ const LOCAL = [
     await page.goto(base + placeUrl('LUK.1.1-4'));
     await settle(page);
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (xs) => xs.length).catch(() => -1);
-    check('H11 スマホ幅：下部ナビは増えない（3項目。#738：ホーム／読む／記録する）', nav === 3, `nav=${nav}`);
-    await page.click('#cmp-mnav [data-pnav="collected"]');
+    check('H11 スマホ幅：下部ナビは増えない（3項目。#775：ホーム／読む／書き出す）', nav === 3, `nav=${nav}`);
+    await openCollected(page);
     await settle(page);
     await waitHl(page);
     const st = await hlState(page);

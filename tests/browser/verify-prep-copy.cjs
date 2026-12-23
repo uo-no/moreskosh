@@ -31,6 +31,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openCollected: openCollectedSp } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { placeUrl } = require('./lib/place-url.cjs');
@@ -221,8 +222,8 @@ async function openCollected(page) {
     const { ctx, page } = await newPage(browser, db, { vp: { width: 390, height: 844 } });
     await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
-    await page.waitForFunction(() => document.querySelector('#cmp-mnav [data-pnav="collected"] .pnav-n'), null, { timeout: 10000 }).catch(() => {});
-    await page.click('#cmp-mnav [data-pnav="collected"]');
+    await page.waitForFunction(() => document.querySelector('#cmp-mnav [data-pnav="export"] .pnav-n'), null, { timeout: 10000 }).catch(() => {});
+    await openCollectedSp(page);
     await settle(page);
     await page.waitForFunction((sel) => document.querySelector(`${sel} .cmp-coll-copy`), PANE, { timeout: 10000 }).catch(() => {});
     await page.$eval(`${PANE} .cmp-coll-copy`, (e) => e.scrollIntoView({ block: 'center' })).catch(() => {});
@@ -364,8 +365,8 @@ async function openCollected(page) {
     const { ctx, page } = await newPage(browser, db, { vp: { width: 390, height: 844 }, seed: { compare_texts_v2: LANE, compare_own_labels_v1: '["私訳"]' } });
     await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
-    await page.waitForFunction(() => document.querySelector('#cmp-mnav [data-pnav="collected"]'), null, { timeout: 10000 }).catch(() => {});
-    await page.click('#cmp-mnav [data-pnav="collected"]');
+    await page.waitForFunction(() => document.querySelector('#cmp-mnav [data-pnav="export"]'), null, { timeout: 10000 }).catch(() => {});
+    await openCollectedSp(page);
     await settle(page);
     await page.evaluate(() => document.querySelector('[data-coll="mine"]').click());
     await page.waitForFunction(() => document.querySelector('.cmp-mine-ownck'), null, { timeout: 10000 }).catch(() => {});

@@ -18,6 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openLookup, closeLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { signInContext, STORAGE_KEY, sessionJson, SB, USER } = require('./lib/account-session.cjs');
 
@@ -66,7 +67,7 @@ async function open(browser, base, db, vp, { local = null, user = USER } = {}) {
 const wsReady = (page) => page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 }).then(() => page.waitForTimeout(500));
 const until = async (fn) => { for (let i = 0; i < 100; i++) { if (await fn()) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
 const text = (page, sel) => page.$eval(sel, (e) => e.innerText).catch(() => '');
-const look = async (page) => { for (const h of await page.$$('[data-look="lookup"]')) if (await h.isVisible()) { await h.click(); break; } await page.waitForSelector(LK + '[data-lk-dest], ' + LK + '.cmp-lk-top'); };
+const look = async (page) => { await openLookup(page); await page.waitForSelector(LK + '[data-lk-dest], ' + LK + '.cmp-lk-top'); };
 const count = (page) => page.waitForSelector(LK + '.cmp-lk-count b').then((h) => h.textContent());
 const saved = (page) => page.evaluate(() => [...document.querySelectorAll('#cmp-lookup .cmp-lk-item')].filter((x) => x.querySelector('[data-lk="rename"], [data-lk-name]')).map((x) => (x.querySelector('.cmp-lk-run b') || x.querySelector('.cmp-lk-run') || x).textContent.normalize('NFC')));
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1 || document.getElementById('cmp-lookup').scrollWidth > document.getElementById('cmp-lookup').clientWidth + 1);
@@ -104,7 +105,7 @@ async function flow(browser, base, w, h) {
     ok('D2 聖書本文は送らない', !/[Ͱ-Ͽἀ-῿]{2,} [Ͱ-Ͽἀ-῿]{2,}/.test(JSON.stringify(db.saved)));
 
     /* D3：当て直し（θεός を選ぶ） */
-    for (const x of await p.$$('[data-look="read"]')) if (await x.isVisible()) { await x.click(); break; }
+    await closeLookup(p);
     await pick(p, THE); await look(p);
     await p.waitForSelector(LK + '[data-lk="reapply"]');
     await p.waitForSelector(LK + '[data-lk="run-sel"]');

@@ -1,0 +1,305 @@
+#!/usr/bin/env node
+/**
+ * verify-prep-mobile-panel.cjs — FishGate スマホ幅の下部ナビ3項目・切り替えの帯・パネル（キュー #775）のブラウザ検証
+ *
+ *   P1. 390px 幅：下部ナビは［ホーム｜読む｜書き出す］。帯［並行・参考｜辞書｜比較｜検索］がナビの上に常にあり、本文が土台（read）
+ *   P2. 帯を押すと画面の6割のパネルが上がり、帯はその上端に移る。本文は消えず、位置も動かない。タブを替えても本文の要素は同じ
+ *   P3. 各タブの中身：並行・参考＝関連箇所、比較＝1節ずつのページ送り、検索＝調べる、辞書＝［語義｜用例］
+ *   P4. 高さ：ドラッグで変わる・ほぼ全画面まで・下へ払うと閉じる・低い位置で離すと閉じる・つまみのタップとキーボード
+ *   P5. 閉じると帯が元の位置に戻り、本文は元の読み位置のまま（本文を動かしていれば動かした位置のまま）
+ *   P6. 語のカード：帯は隠れない。「語義を見る」でパネルの「辞書」が開き、閉じるとカードが戻る
+ *   P7. 書き出す：シートが開き「記録を開く」から記録の面へ。「読む」で本文へ戻る。#m=export・#m=collected・#m=word
+ *   P8. 重複の入口が無い：上の［本文｜調べる］・［本文｜1節ずつ］・関連箇所の置き場所・「…」の書き出す・全画面の語の詳細
+ *   P9. 旧約：帯は3項目（辞書のデータが無い）、比較のタブで開く
+ *   P10. PC（1280×900）は変わらない（帯・パネルなし）。幅を行き来しても検索の面が壊れない
+ *   あわせて：横にはみ出さない・ページのエラーなし
+ *
+ * 実行：node tests/browser/verify-prep-mobile-panel.cjs  （SHOTS=<dir> でスクリーンショットを保存）
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
+const { serve } = require('./lib/pdf-static-server.cjs');
+
+const SHOTS = process.env.SHOTS || '';
+const results = [];
+const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
+const SP = { width: 390, height: 844 };
+const PC = { width: 1280, height: 900 };
+const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); } };
+const json = (status, body) => ({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+
+async function open(browser, url, opt = {}) {
+  const mob = opt.vp !== PC;
+  const ctx = await browser.newContext(Object.assign({ viewport: opt.vp || SP, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: 'block' }, mob ? { hasTouch: true, isMobile: true } : {}));
+  await ctx.route(SB + '/**', (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    if (p === '/rest/v1/subscriptions') return route.fulfill(json(200, ACTIVE_SUB()));
+    if (/^\/rest\/v1\/rpc\/is_/.test(p)) return route.fulfill(json(200, false));
+    if (p === '/auth/v1/user') return route.fulfill(json(200, JSON.parse(sessionJson()).user));
+    if (p === '/rest/v1/user_settings') return route.fulfill(json(406, { code: 'PGRST116' }));
+    if (p === '/rest/v1/collected_items' && req.method() === 'POST') {
+      let b = {}; try { b = JSON.parse(req.postData() || '{}'); } catch (_) { /* noop */ }
+      const now = new Date().toISOString();
+      const row = Object.assign({ id: 'c' + Date.now(), verse_end: null, lemma: null, strong: null, sense_no: null, citation: null, body: null, created_at: now, updated_at: now }, Array.isArray(b) ? b[0] : b);
+      return route.fulfill(json(201, /vnd\.pgrst\.object/.test(req.headers()['accept'] || '') ? row : [row]));
+    }
+    return route.fulfill(json(200, []));
+  });
+  await ctx.addInitScript(({ key, s, store }) => {
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, s);
+      const n = String(Date.now()); localStorage.setItem('acct_last_used_v1', n); localStorage.setItem('acct_last_touch_v1', n);
+      localStorage.setItem('prep_hint_flow_done_v1', '1'); localStorage.setItem('prep_hint_mine_done_v1', '1'); localStorage.setItem('prep_hint_rednote_done_v1', '1');
+      for (const [k, v] of Object.entries(store || {})) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+    } catch (_) { /* noop */ }
+  }, { key: STORAGE_KEY, s: sessionJson(), store: opt.store || null });
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  await page.goto(url);
+  await ready(page);
+  return { ctx, page };
+}
+async function ready(page) {
+  await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
+  await page.waitForTimeout(1000);
+}
+const info = (page) => page.evaluate(() => {
+  const R = (el) => { if (!el || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) }; };
+  const pn = document.querySelector('#cmp-pn');
+  const base = document.querySelector('#cmp-main > .cmp-pane');
+  const vis = (s) => [...document.querySelectorAll(s)].filter((x) => x.getClientRects().length).length;
+  return {
+    H: innerHeight, open: !!pn && pn.classList.contains('is-open'), pn: R(pn), band: R(pn && pn.querySelector('.cmp-pn-band')), nav: R(document.querySelector('#cmp-mnav')),
+    tabs: pn ? [...pn.querySelectorAll('.cmp-pn-b')].map((b) => b.textContent) : [], on: pn ? [...pn.querySelectorAll('.cmp-pn-b.on')].map((b) => b.dataset.pn).join() : '',
+    base: base && base.dataset.unit, scroll: base ? Math.round(base.querySelector('.cmp-body').scrollTop) : null, baseBody: R(base && base.querySelector('.cmp-body')),
+    unit: pn && pn.querySelector('.cmp-pane') ? pn.querySelector('.cmp-pane').dataset.unit : null, text: pn ? (pn.querySelector('.cmp-pn-c').innerText || '').slice(0, 400) : '',
+    same: !!window.__baseEl && window.__baseEl === (base && base.querySelector('.cmp-body')) && window.__firstVerse === base.querySelector('[data-v]'),
+    look: vis('#cmp-lookup'), overX: document.documentElement.scrollWidth - innerWidth,
+    navs: [...document.querySelectorAll('#cmp-mnav .pnav-l')].map((x) => x.textContent), cur: ((document.querySelector('#cmp-mnav [aria-current]') || {}).dataset || {}).pnav,
+  };
+});
+const tab = async (page, id) => { await page.click(`#cmp-pn [data-pn="${id}"]`); await page.waitForTimeout(700); };
+/* つまみを dy だけドラッグ。ms＝動かす時間（短いと「払う」） */
+async function drag(page, dy, ms) {
+  const b = await page.locator('.cmp-pn-grip').boundingBox();
+  const x = b.x + b.width / 2, y = b.y + b.height / 2, n = 10;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= n; i++) { await page.mouse.move(x, y + (dy * i) / n); if (ms) await page.waitForTimeout(ms / n); }
+  if (ms) await page.waitForTimeout(150);
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+}
+const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
+
+(async () => {
+  const srv = await serve();
+  const base = srv.url || `http://127.0.0.1:${srv.address ? srv.address().port : srv.port}`;
+  const browser = await chromium.launch();
+  const errors = [];
+  try {
+    {
+      const { ctx, page } = await open(browser, `${base}/prep/eph/1-3-14`);
+      await page.evaluate(() => { const b = document.querySelector('#cmp-main > .cmp-pane .cmp-body'); b.scrollTop = 120; window.__baseEl = b; window.__firstVerse = b.querySelector('[data-v]'); });
+      await page.waitForTimeout(300);
+      const a = await info(page);
+      await shot(page, '01-closed');
+      check('P1 下部ナビは ホーム／読む／書き出す', a.navs.join('|') === 'ホーム|読む|書き出す' && a.cur === 'text', a.navs.join('|') + ' / ' + a.cur);
+      check('P1 帯は4項目・閉じた状態でナビのすぐ上', a.tabs.join('|') === '並行・参考|辞書|比較|検索' && !a.open && a.pn.bottom <= a.nav.top && a.nav.top - a.pn.bottom <= 12, JSON.stringify([a.tabs, a.pn, a.nav]));
+      check('P1 土台は本文（read）', a.base === 'read' && a.scroll > 0, `${a.base} ${a.scroll}`);
+
+      await tab(page, 'xref');
+      let i = await info(page);
+      await shot(page, '02-xref');
+      check('P2 6割の高さで開き、帯が上端に移る', i.open && near(i.pn.h, i.H * 0.6) && i.pn.bottom === i.H && i.band.top - i.pn.top < 40 && i.on === 'xref', JSON.stringify([i.pn, i.band]));
+      check('P2 本文は同じ要素・同じ位置で、パネルの上に見えている', i.same && i.scroll === a.scroll && i.pn.top - i.baseBody.top > 150, JSON.stringify([i.same, i.scroll, i.baseBody]));
+      check('P3 並行・参考に関連箇所', i.unit === 'xref' && await page.locator('#cmp-pn .cmp-xr-t').allTextContents().then((x) => /並行箇所/.test(x[0]) && /相互参照/.test(x[1])), i.unit);
+      await tab(page, 'dict');
+      i = await info(page);
+      await shot(page, '03-dict');
+      check('P3 辞書に［語義｜用例］', i.unit === 'dict' && await page.locator('#cmp-pn .cmp-itab').allTextContents().then((x) => x.join('|') === '語義|用例'), i.unit);
+      await page.click('#cmp-pn .cmp-itab[data-itab="dist"]'); await page.waitForTimeout(600);
+      i = await info(page);
+      check('P3 用例に切り替わる', i.open && ['author', 'cooc', 'syntax', 'domains'].includes(i.unit), i.unit);
+      await tab(page, 'cmp');
+      await page.waitForTimeout(800);
+      i = await info(page);
+      await shot(page, '04-compare');
+      const pg = () => page.locator('#cmp-pn .cmp-pg-n').innerText();
+      const p1 = await pg();
+      await page.click('#cmp-pn .cmp-pg-b[data-act="pg-next"]'); await page.waitForTimeout(700);
+      const p2 = await pg();
+      check('P3 比較は1節ずつのページ送り', i.unit === 'text' && p1 !== p2, `${p1} → ${p2}`);
+      await tab(page, 'lookup');
+      i = await info(page);
+      await shot(page, '05-search');
+      check('P3 検索は調べるの面がパネルの中に', i.look === 1 && await page.evaluate(() => !!document.querySelector('#cmp-pn #cmp-lookup')), i.text.slice(0, 40));
+      check('P2 タブを4つ回っても本文は同じ要素のまま見えている', i.same && i.pn.top - i.baseBody.top > 150 && near(i.pn.h, i.H * 0.6), JSON.stringify([i.same, i.scroll]));
+
+      await tab(page, 'xref');
+      await drag(page, -120, 200);
+      i = await info(page);
+      check('P4 ドラッグで高くなる', near(i.pn.h, i.H * 0.6 + 120, 6), String(i.pn.h));
+      await drag(page, -210, 200);
+      i = await info(page);
+      await shot(page, '06-full');
+      check('P4 ほぼ全画面まで（それ以上は伸びない）', near(i.pn.h, i.H * 0.94), String(i.pn.h));
+      await drag(page, 250, 0);
+      i = await info(page);
+      check('P4 下へ払うと閉じる', !i.open && near(i.pn.top, a.pn.top), JSON.stringify(i.pn));
+      await tab(page, 'xref');
+      i = await info(page);
+      check('P4 開き直すと6割から', near(i.pn.h, i.H * 0.6), String(i.pn.h));
+      await drag(page, 330, 400);
+      check('P4 低い位置で離すと閉じる', !(await info(page)).open);
+      await tab(page, 'xref');
+      await page.locator('.cmp-pn-grip').click(); await page.waitForTimeout(200);
+      const full = await info(page);
+      await page.locator('.cmp-pn-grip').focus();
+      await page.keyboard.press('ArrowDown'); await page.waitForTimeout(100);
+      const kd = await info(page);
+      check('P4 つまみのタップで最大・矢印キーで下がる', near(full.pn.h, full.H * 0.94) && kd.pn.h < full.pn.h - 40, `${full.pn.h} → ${kd.pn.h}`);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+      check('P4 Esc で閉じる', !(await info(page)).open);
+      await tab(page, 'xref'); await tab(page, 'xref');
+      check('P4 開いているタブをもう一度押すと閉じる', !(await info(page)).open);
+
+      /* P5：タブの操作だけ（比較の頁送りを除く）なら、開く前と同じ位置 */
+      await page.evaluate(() => { document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop = 200; });
+      const s0 = (await info(page)).scroll;
+      for (const t of ['xref', 'dict', 'cmp', 'lookup']) await tab(page, t);
+      await tab(page, 'lookup');
+      i = await info(page);
+      check('P5 閉じると元の読み位置', !i.open && i.scroll === s0 && i.same, `${s0} → ${i.scroll}`);
+      check('横にはみ出さない', i.overX <= 0, String(i.overX));
+      /* P5：開いたまま最後の節まで送れる */
+      await tab(page, 'xref');
+      const last = await page.evaluate(() => { const b = document.querySelector('#cmp-main > .cmp-pane .cmp-body'); b.scrollTop = b.scrollHeight; const vs = [...b.querySelectorAll('[data-v="14"]')]; return { b: vs[vs.length - 1].getBoundingClientRect().bottom, p: document.querySelector('#cmp-pn').getBoundingClientRect().top }; });
+      check('P5 パネルを開いたまま最後の節まで読める', last.b <= last.p, JSON.stringify(last));
+      await tab(page, 'xref');
+      await page.evaluate(() => { document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop = 0; });
+
+      /* P6 */
+      const word = page.locator('#cmp-main > .cmp-pane [data-token-id]').nth(3);
+      await word.click(); await page.waitForTimeout(800);
+      const wc = await page.evaluate(() => { const c = document.querySelector('#cmp-wcard'); return c.hidden ? null : c.getBoundingClientRect().bottom; });
+      i = await info(page);
+      await shot(page, '07-wordcard');
+      check('P6 語のカードは帯の上に出て、帯は見えている', wc != null && wc <= i.pn.top, `${wc} / ${i.pn.top}`);
+      if (wc != null) {
+        await page.locator('#cmp-wcard button', { hasText: '語義を見る' }).click(); await page.waitForTimeout(900);
+        i = await info(page);
+        await shot(page, '08-word-dict');
+        check('P6 「語義を見る」でパネルの辞書が開き、カードは引っ込む', i.open && i.on === 'dict' && await page.locator('#cmp-wcard').isHidden() && i.same, i.on);
+        await tab(page, 'dict');
+        check('P6 閉じるとカードが戻る', await page.locator('#cmp-wcard').isVisible());
+        await tab(page, 'cmp'); await page.waitForTimeout(800);
+        i = await info(page);
+        const w2 = await page.evaluate(() => { const c = document.querySelector('#cmp-wcard'); return c.hidden ? null : c.getBoundingClientRect().bottom; });
+        check('P6 比較のタブではカードをナビのすぐ上に出す', i.open && w2 != null && w2 <= i.nav.top, `${w2} / ${i.nav.top}`);
+        await page.click('#cmp-wcard [data-wc="close"]'); await page.waitForTimeout(200);
+        await tab(page, 'cmp');
+      }
+
+      /* P8 */
+      const dup = await page.evaluate(() => ({ look: [...document.querySelectorAll('[data-look]')].filter((x) => x.getClientRects().length).length, rtab: document.querySelectorAll('.cmp-rtab').length, mz: document.querySelectorAll('.cmp-mz').length, exp: document.querySelectorAll('[data-act="m-export"]').length, wd: document.querySelectorAll('.is-wd, [data-act="wd-back"]').length }));
+      check('P8 重複の入口が無い', Object.values(dup).every((n) => n === 0), JSON.stringify(dup));
+
+      /* P7 */
+      await page.click('#cmp-mnav [data-pnav="export"]'); await page.waitForTimeout(500);
+      await shot(page, '09-export');
+      check('P7 書き出すのシートが開く', await page.locator('#cmp-export').isVisible());
+      await page.locator('#cmp-export [data-exp="coll"]').click(); await page.waitForTimeout(900);
+      i = await info(page);
+      check('P7 「記録を開く」で記録の面（帯は出さない・現在地は書き出す）', i.base === 'collected' && !i.pn && i.cur === 'export', JSON.stringify([i.base, i.pn, i.cur]));
+      await page.click('#cmp-mnav [data-pnav="text"]'); await page.waitForTimeout(900);
+      i = await info(page);
+      check('P7 「読む」で本文に戻る', i.base === 'read' && !!i.pn && i.cur === 'text', JSON.stringify([i.base, i.cur]));
+      /* P10：幅の行き来（検索を開いたまま PC 幅へ） */
+      await tab(page, 'lookup');
+      await page.setViewportSize(PC); await page.waitForTimeout(1200);
+      const w = await page.evaluate(() => ({ pn: document.querySelectorAll('#cmp-pn').length, root: document.querySelector('#cmp-lookup').parentElement.id }));
+      await page.setViewportSize(SP); await page.waitForTimeout(1200);
+      i = await info(page);
+      check('P10 幅を行き来しても帯と検索の面が保たれる', w.pn === 0 && w.root === 'cmp-root' && i.tabs.length === 4 && i.base === 'read', JSON.stringify([w, i.tabs, i.on]));
+      errors.push(...page.errors);
+      await ctx.close();
+    }
+    /* 指の操作（CDP の touch。マウスの一連とは、慣性・タップの扱いが違う） */
+    {
+      const { ctx, page } = await open(browser, `${base}/prep/eph/1-3-14`);
+      const cdp = await ctx.newCDPSession(page);
+      const T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+      const swipe = async (x, y, dy, ms) => { await T('touchStart', x, y); for (let k = 1; k <= 10; k++) { await T('touchMove', x, y + (dy * k) / 10); if (ms) await page.waitForTimeout(ms / 10); } await T('touchEnd'); await page.waitForTimeout(400); };
+      const tap = async (id) => { await page.locator(`#cmp-pn [data-pn="${id}"]`).tap(); await page.waitForTimeout(700); };
+      await tap('xref');
+      let i = await info(page);
+      await swipe(250, i.band.top + 25, -150, 300);
+      i = await info(page);
+      check('P4 指：帯の上からでもドラッグで高くなる（タブは替わらない）', i.open && i.on === 'xref' && i.pn.h > i.H * 0.6 + 120, `${i.pn.h} ${i.on}`);
+      await swipe(195, i.pn.top + 10, 300, 0);
+      const shut = !(await info(page)).open;
+      await tap('dict');
+      i = await info(page);
+      check('P4 指：下へ払うと閉じ、直後の1回目のタップで開く', shut && i.open && i.on === 'dict', `${shut} ${i.on}`);
+      await swipe(195, 700, -200, 200);
+      const st = await page.evaluate(() => document.querySelector('#cmp-pn .cmp-body').scrollTop);
+      const k = await info(page);
+      check('P4 指：中身のスクロールでは高さも本文の位置も変わらない', st > 50 && k.pn.h === i.pn.h && k.scroll === i.scroll, `${st} ${k.pn.h} ${k.scroll}`);
+      await swipe(195, 300, -100, 200);
+      i = await info(page);
+      check('P2 指：パネルを開いたまま本文をスクロールできる', i.open && i.scroll > 50, String(i.scroll));
+      await tap('cmp');
+      await page.locator('#cmp-pn .cmp-mat-b').tap(); await page.waitForTimeout(400);
+      await shot(page, '11-compare-sheet');
+      const sheet = await page.evaluate(() => { const p = document.querySelector('#cmp-pn .cmp-tmenu.cmp-sheet-p'); const r = p.getBoundingClientRect(); const e = document.elementFromPoint(195, innerHeight - 20); return { bottom: r.bottom, H: innerHeight, top: !!e && p.contains(e) }; });
+      check('P3 比較の「表示するもの」のシートは画面の下端まで・ナビに隠れない', sheet.bottom === sheet.H && sheet.top, JSON.stringify(sheet));
+      await page.evaluate(() => { const x = [...document.querySelectorAll('#cmp-pn .cmp-mats input[name="cmp-mat"], #cmp-pn .cmp-mats input[type="checkbox"]')].find((c) => !c.checked); x.click(); });
+      await page.waitForTimeout(800);
+      const m = await info(page);
+      check('P5 「表示するもの」を替えても本文の位置は動かない', m.scroll === i.scroll && m.open, `${i.scroll} → ${m.scroll}`);
+      errors.push(...page.errors);
+      await ctx.close();
+    }
+    for (const [h, want] of [['export', (i, x) => x.exp && i.base === 'read'], ['collected', (i) => i.base === 'collected'], ['text', (i) => i.base === 'read' && !i.open]]) {
+      const { ctx, page } = await open(browser, `${base}/prep/eph/1-3-14#m=${h}`);
+      const i = await info(page);
+      check(`P7 #m=${h}`, want(i, { exp: await page.locator('#cmp-export').isVisible() }), i.base);
+      errors.push(...page.errors);
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(browser, `${base}/prep/gen/1-1-5`);
+      let i = await info(page);
+      check('P9 旧約の帯は辞書なしの3項目', i.tabs.join('|') === '並行・参考|比較|検索', i.tabs.join('|'));
+      const b0 = i.base;
+      await tab(page, 'cmp'); await page.waitForTimeout(800);
+      i = await info(page);
+      await shot(page, '10-ot-compare');
+      check('P9 旧約の比較がパネルで開き、本文は土台のまま', i.open && i.unit === 'otcmp' && i.base === b0 && b0 !== 'otcmp', `${b0} / ${i.unit}`);
+      errors.push(...page.errors);
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(browser, `${base}/prep/eph/1-3-14`, { vp: PC });
+      const p = await page.evaluate(() => ({ pn: document.querySelectorAll('#cmp-pn').length, look: [...document.querySelectorAll('[data-look]')].filter((x) => x.getClientRects().length).length, exp: document.querySelectorAll('#cmp-bar [data-act="export"]').length, nav: [...document.querySelectorAll('#cmp-mnav')].filter((x) => x.getClientRects().length).length }));
+      check('P10 PC は従来どおり（帯なし・［本文｜調べる］と書き出すは上のバー）', p.pn === 0 && p.look === 2 && p.exp === 1 && p.nav === 0, JSON.stringify(p));
+      errors.push(...page.errors);
+      await ctx.close();
+    }
+    check('ページのエラーなし', errors.length === 0, errors.join(' / '));
+  } finally {
+    await browser.close();
+    if (srv.close) srv.close();
+  }
+  const fail = results.filter((r) => !r.ok).length;
+  console.log(`\n${results.length - fail}/${results.length} PASS`);
+  process.exit(fail ? 1 : 0);
+})();

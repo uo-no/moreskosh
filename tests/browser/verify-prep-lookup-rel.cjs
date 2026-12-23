@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -249,7 +250,7 @@ async function flow(browser, base, w, h) {
     await write(`lemma = "${LEG}" AND NOT subject(lemma = "${IES}", source = text)\nIN JHN`);
     const saved = await fxv(page);
     await click('[data-lk="pin"]'); await page.reload(); await wsReady(page);
-    await tap(page, '[data-look="lookup"]'); await click('[data-lk="run-item"]');
+    await openLookup(page); await click('[data-lk="run-item"]');
     await is('R4 保存した関係の条件が残る', (t) => L(t) === LEG && args(t, ['SUBJECT']).length > 0 && !subjIn(t, IES));
     ok('R4 式も同じ', (await fxv(page)) === saved, await fxv(page));
     ok('R5 ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).slice(0, 2).join(' | '));
@@ -263,7 +264,7 @@ async function broken(browser, base) {
     let down = true;
     await page.route('**/assets/data/lookup/rel/REV.json', (r) => (down ? r.abort() : r.continue()));
     await page.goto(base + '/prep/jhn/3-16-18#t=16.3'); await wsReady(page);
-    await tap(page, '[data-look="lookup"]');
+    await openLookup(page);
     await page.waitForSelector(LK + '[data-lk="run-sel"]'); await page.click(LK + '[data-lk="run-sel"]');
     await page.waitForSelector('[data-lk="retry"]', { timeout: 20000 });
     check('R6 関係の索引が1書でも欠けたら、件数を出さずに理由を出す', /読み込めません/.test(await text(page, '#cmp-lookup')) && !(await page.$('.cmp-lk-count')));

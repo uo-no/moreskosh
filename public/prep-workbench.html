@@ -664,9 +664,6 @@ a.cmp-btn { text-decoration: none; }
   body, .cmp-root { --nav-b: max(8px, env(safe-area-inset-bottom, 0px)); --nav-h: 56px; --pill-h: 52px; --dock-gap: 8px; --dock-x: calc(12px + env(safe-area-inset-left, 0px)); }
   .cmp-bar { display: block; min-height: 0; height: 0; padding: 0; border: 0; overflow: visible; }
   .cmp-main { padding-top: env(safe-area-inset-top, 0px); }
-  .cmp-look:not([hidden]) { display: flex; flex: none; justify-content: center; padding: 2px var(--space-sm); background: var(--bg); border-bottom: 1px solid var(--border-soft); }
-  .cmp-look .cmp-look-b { position: relative; min-height: 36px; min-width: 6.5em; font-size: var(--text-body); }
-  .cmp-look .cmp-look-b::before { content: ''; position: absolute; inset: -4px 0; }   /* 見た目は 36px のまま、タップ領域は 44px */
   .cmp-body { padding: var(--space-xs) var(--space-sm) var(--space-lg); }
   .cmp-pane { border-left: none; border-right: none; }
 
@@ -739,12 +736,6 @@ a.cmp-btn { text-decoration: none; }
   .cmp-seg .cmp-rtab.on { background: var(--bg); color: var(--fg-strong); box-shadow: 0 1px 3px rgba(0,0,0,0.14); }
   .cmp-pane-t > .cmp-note { display: none; }   /* 見出しの添え書き（旧約の「このレーンだけを出します」・図の説明）は常時は出さない */
 
-  /* ── #719 段階1：語の詳細（全画面）。上部バー・案内・下部ナビ・語のカードを出さず、面の見出しに「← 本文」 ── */
-  .cmp-root.is-wd > .cmp-bar, .cmp-root.is-wd > .cmp-hint, .cmp-root.is-wd > .cmp-mnav, .cmp-root.is-wd > .cmp-wcard { display: none !important; }
-  .cmp-root.is-wd .cmp-pane-h { padding-top: calc(var(--space-xs) + env(safe-area-inset-top, 0px)); border-top: 0; background: var(--bg); }
-  .cmp-root.is-wd .cmp-body { padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom, 0px)); }
-  .cmp-root.is-wd .cmp-wsel-x { display: none; }   /* 語の詳細から出る道は「← 本文」の1つ（選択を外して詳細だけ残る形を作らない） */
-
   /* ── #723 段階2：ナビの行（左の丸ボタン＋下部ナビのピル）。下部ナビのピルは丸ボタンの右から（css/prep-nav.css の左右の位置を上書き） ── */
   .cmp-dockl:not([hidden]) { position: fixed; z-index: 30; left: var(--dock-x); bottom: var(--nav-b); display: flex; gap: var(--dock-gap); }
   .cmp-cbtn { flex: none; width: var(--nav-h); height: var(--nav-h); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--text-main); background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
@@ -752,18 +743,15 @@ a.cmp-btn { text-decoration: none; }
   .cmp-cbtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .cmp-root:has(.cmp-dockl:not([hidden])) .cmp-mnav.pnav:not(:empty) { left: calc(var(--dock-x) + var(--nav-h) + var(--dock-gap)); }
   .cmp-root.has-back:has(.cmp-dockl:not([hidden])) .cmp-mnav.pnav:not(:empty) { left: calc(var(--dock-x) + 2 * (var(--nav-h) + var(--dock-gap))); }
-  .cmp-root.is-wd > .cmp-dockl { display: none !important; }
   /* #725：シート（箇所・材料・「…」のメニュー）を開いている間は、ナビの行（丸ボタン・下部ナビ）を隠す。
-     材料のシートはピル（z-index 29）の中にあるため、そのままではナビ（30）がシートの下端に重なって隠していた */
+     材料のシートは本文の見出しかパネル（z-index 28）の中にあり、そのままではナビ（30）がシートの下端に重なる */
   .cmp-root:has(#cmp-place:not([hidden]), #cmp-settings.cmp-msheet:not([hidden]), .cmp-pane .cmp-tmenu.cmp-sheet-p:not([hidden])) > :is(.cmp-mnav, .cmp-dockl) { visibility: hidden; }
 
   /* ── #727：箇所チップの列（画面の上端）。残した箇所を［箇所名 ×］のチップで横に並べ、横スクロールで選ぶ（スクロールバーは出さない）。
      今開いている箇所のチップは濃く（現在地）。右端にアカウントのアバター。チップが無いときは列ごと出さない（hidden）。
      本文の面の上の段（画面の列の中）なので、本文はその下から始まる。語の詳細（全画面）では出さない ── */
   .cmp-chips:not([hidden]) { flex: none; display: flex; align-items: center; gap: var(--space-xs); padding: calc(4px + env(safe-area-inset-top, 0px)) var(--space-sm) 4px; background: var(--bg); border-bottom: 1px solid var(--border-soft); }
-  .cmp-root:has(> .cmp-chips:not([hidden]), > .cmp-look:not([hidden])) .cmp-main { padding-top: 0; }
-  .cmp-root:has(> .cmp-chips[hidden]) > .cmp-look { padding-top: calc(2px + env(safe-area-inset-top, 0px)); }
-  .cmp-root.is-wd > .cmp-chips { display: none !important; }
+  .cmp-root:has(> .cmp-chips:not([hidden])) .cmp-main { padding-top: 0; }
   .cmp-chips-l { flex: 1 1 auto; min-width: 0; display: flex; gap: var(--space-xs); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .cmp-chips-l::-webkit-scrollbar { display: none; }
   .cmp-chip { flex: none; display: inline-flex; align-items: center; height: 40px; border-radius: var(--radius-pill); background: var(--bg-panel); color: var(--text-main); }
@@ -777,63 +765,52 @@ a.cmp-btn { text-decoration: none; }
   .cmp-chips-av { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .cmp-chips-av .cmp-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-btn); color: var(--fg-y-on-ochre); font-size: var(--text-caption); font-weight: var(--weight-semibold); }   /* 円の形は「…」のアカウントのアバター（.cmp-macct-who .cmp-avatar）と同じ */
 
-  /* ── #723：箇所と読み方のピル（読む画面の面の見出し）。ナビの上に浮く。語のカード・ヘブライ語の語の詳細が出ている間は隠す（同じ位置に入る） ── */
-  .cmp-root:not(.is-wd) .cmp-pane-h.cmp-pill-h { position: fixed; z-index: 29; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); height: var(--pill-h); box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; padding: 4px; border: 0; border-radius: var(--radius-pill); background: transparent; }
-  /* 半透明＋ぼかし＋影は ::before に持つ。ピル自身に backdrop-filter を付けると、中の材料シート（position: fixed）の基準がピルになり、シートが画面の下端に届かないため */
-  .cmp-root:not(.is-wd) .cmp-pane-h.cmp-pill-h::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
-  .cmp-root:has(.cmp-wcard:not([hidden])) .cmp-pane-h.cmp-pill-h, .cmp-root:has(.red-detail) .cmp-pane-h.cmp-pill-h { display: none; }
+  /* ── #775：本文の見出し［箇所 ▾｜材料 ▾］。画面の上の1行（#723 では画面下のピルだったが、その位置は切り替えの帯に譲った。
+     上にあった［本文｜調べる］の段はなくしたので、本文の広さはほぼ同じ）。比較のタブの見出し［位置と前後｜表示するもの］も同じ形 ── */
+  .cmp-pane-h.cmp-pill-h { flex: none; min-height: var(--pill-h); box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; padding: 4px var(--space-xs); }
   .cmp-place-b { display: inline-flex; align-items: center; gap: 2px; min-width: 0; min-height: 40px; padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-m); background: transparent; color: var(--text-main); font: inherit; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); cursor: pointer; }
   .cmp-place-b:hover, .cmp-place-b[aria-expanded="true"] { background: var(--accent-light); }
   .cmp-place-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cmp-pill-h .cmp-place-b { flex: 0 1 auto; min-width: 3em; min-height: 44px; padding: 0 2px 0 var(--space-sm); border-radius: var(--radius-pill); font-size: var(--text-body); white-space: nowrap; }
   .cmp-pill-h .cmp-mat-b[hidden] { display: none; }
   .cmp-pane:not(:has(> .cmp-body.cmp-paged)) .cmp-pill-h .cmp-pager { display: none; }   /* #723：ページ送りのときは位置と前後。ページにならないとき（本文が空など）は出さない */
-  /* #724：1節ずつ（ページ送り）のとき、材料ボタンは「比べるもの（n）」としてピルの比較側に出す（各頁の見出しの右上にあった入口を下へ寄せた）。それ以外は材料の名前 */
+  /* #724：1節ずつ（ページ送り）のとき、材料ボタンは「表示するもの（n）」。それ以外は材料の名前 */
   .cmp-mat-s { display: none; }
   .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-s { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
   .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-n, .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-b > svg { display: none; }
-  .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-b { flex: none; min-width: 44px; justify-content: center; padding: 0 6px; }
+  .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-b { flex: none; min-width: 44px; justify-content: center; margin-left: auto; padding: 0 var(--space-sm); }
   .cmp-mat-c { font-size: var(--text-body); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
-  /* 並び：箇所｜位置と前後｜比べるもの（n）｜本文／1節ずつ（DOM の順は 箇所・材料・位置と前後・タブ） */
-  .cmp-pill-h .cmp-pager { order: 1; } .cmp-pill-h .cmp-mat-b { order: 2; } .cmp-pill-h .cmp-rtabs { order: 3; }
   .cmp-pill-h .cmp-mat-n { max-width: 7em; }
   .cmp-pill-h .cmp-mat-b { flex: 0 1 auto; min-width: 0; min-height: 44px; font-size: var(--text-body); background: transparent; padding: 0 var(--space-xs) 0 var(--space-sm); border-left: 1px solid var(--border); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
   .cmp-pill-h .cmp-mat-b:hover { background: var(--accent-light); }
-  .cmp-pill-h .cmp-rtabs.cmp-seg { margin-left: auto; flex: none; }
-  .cmp-pill-h .cmp-seg .cmp-rtab { position: relative; padding: 0 8px; min-height: 40px; font-size: var(--text-body); white-space: nowrap; }
-  .cmp-pill-h .cmp-seg .cmp-rtab::before { content: ''; position: absolute; inset: -2px 0; }   /* 見た目は 40px のまま、タップ領域をピルの中身いっぱい（44px）に広げる */
   .cmp-pill-h .cmp-pane-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); color: var(--text-sub); padding: 0 var(--space-xs); }
-  .cmp-pager { flex: none; display: inline-flex; align-items: center; gap: 0; padding-left: 2px; border-left: 1px solid var(--border); }
-  .cmp-pg-b { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-main); cursor: pointer; }
+  .cmp-pager { flex: none; display: inline-flex; align-items: center; gap: 0; }
+  .cmp-pg-b { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-main); cursor: pointer; }
   .cmp-pg-b:hover:not(:disabled) { background: var(--accent-light); }
   .cmp-pg-b:disabled { color: var(--text-hint); cursor: default; }
   .cmp-pg-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
   .cmp-pg-n { min-width: 2.1em; text-align: center; font-size: var(--text-body); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
   /* ── #723：本文の下の余白（最後の行がピルに隠れない）。ピルのある読む画面＝ナビ＋ピル、それ以外＝ナビだけ、語のカードが出ている間＝ナビ＋カード ── */
-  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-body { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--space-lg)); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-pane:has(.cmp-pill-h) .cmp-body { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-lg)); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd):has(.cmp-wcard:not([hidden])) .cmp-pane:has(.cmp-pill-h) .cmp-body { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--wc-h, 160px) + var(--space-md)); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-body:has(.cmp-mine-rv-bar) { padding-bottom: calc(var(--nav-b) + var(--nav-h)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-body { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--space-lg)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pane:has(.cmp-pill-h) .cmp-body { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-lg)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root:has(.cmp-wcard:not([hidden])) .cmp-pane:has(.cmp-pill-h) .cmp-body { padding-bottom: calc(var(--nav-b) + var(--nav-h) + 2 * var(--dock-gap) + var(--pill-h) + var(--wc-h, 160px) + var(--space-md)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-body:has(.cmp-mine-rv-bar) { padding-bottom: calc(var(--nav-b) + var(--nav-h)); }
   body:has(.cmp-mnav:not(:empty)) .cmp-toast { bottom: calc(var(--nav-b) + var(--nav-h) + var(--space-sm)); }
   body:has(.cmp-mnav:not(:empty)):has(.cmp-pill-h) .cmp-toast { bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-sm)); }
-  /* 語のカード：ピルの位置（ナビの上）に浮く。本文はカードの下まで続く */
-  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-wcard:not([hidden]) { position: fixed; z-index: 31; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); max-height: 55vh; overflow: auto; margin: 0; border: 0; border-radius: var(--radius-l); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.08); }
+  /* 語のカード：切り替えの帯の上に浮く（#775。帯は常に見せる）。本文はカードの下まで続く */
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-wcard:not([hidden]) { position: fixed; z-index: 31; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + 2 * var(--dock-gap) + var(--pill-h)); max-height: 50vh; overflow: auto; margin: 0; border: 0; border-radius: var(--radius-l); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.08); }
   /* ヘブライ語の語の詳細（赤版）も同じ位置に浮く */
-  body:has(.cmp-mnav:not(:empty)) .red-detail { position: fixed; z-index: 31; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); max-height: 50vh; margin: 0; border-radius: var(--radius-l); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.35); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-body:has(.red-detail) { padding-bottom: calc(var(--nav-b) + var(--nav-h) + 50vh); }
+  body:has(.cmp-mnav:not(:empty)) .red-detail { position: fixed; z-index: 31; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + 2 * var(--dock-gap) + var(--pill-h)); max-height: 45vh; margin: 0; border-radius: var(--radius-l); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.35); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-main > .cmp-pane:has(.cmp-pill-h) .cmp-body:has(.red-detail) { padding-bottom: calc(var(--nav-b) + var(--nav-h) + 60vh); }   /* 語の詳細は帯の上に出るので、その分まで送れるように */
   body:has(.cmp-mnav:not(:empty)) .cmp-body.cmp-paged:has(.cmp-lxx-d) > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + 50vh); }   /* #758：比較の頁でも、押した語を詳細の上まで送れるように */
 
   /* ── #723：比較のページ送り（1画面1節。横スワイプ／前・次。長い節はその頁の中だけ縦にスクロール） ── */
   .cmp-body.cmp-paged { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 0 !important; scrollbar-width: none; }
   .cmp-body.cmp-paged::-webkit-scrollbar { display: none; }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-memofab { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-sm)); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-pane.has-memofab :is(.cmp-body, .cmp-paged > .cmp-page) { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + 60px); }
-  /* 節の材料の置き場所（.cmp-mz）があるときは、その上に置く（置き場所のカードの操作に重ねない） */
-  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-pane:has(> .cmp-mz) .cmp-memofab { bottom: calc(var(--mz-h, 200px) + var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-xs) + var(--space-sm)); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-pane.has-memofab:has(> .cmp-mz) :is(.cmp-body, .cmp-paged > .cmp-page) { padding-bottom: 60px; }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-memofab { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-sm)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pane.has-memofab :is(.cmp-body, .cmp-paged > .cmp-page) { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + 60px); }
   .cmp-paged > .cmp-page { flex: 0 0 100%; width: 100%; min-width: 0; height: 100%; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scroll-snap-align: start; scroll-snap-stop: always; display: block; padding: var(--space-sm) var(--space-md) calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-lg)); border-bottom: 0; }
-  .cmp-root:has(.cmp-wcard:not([hidden])) .cmp-paged > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--wc-h, 160px) + var(--space-md)); }
   .cmp-page-h { display: flex; align-items: center; gap: var(--space-sm); margin: 0 0 var(--space-sm); padding-bottom: var(--space-xs); border-bottom: 1px solid var(--border-soft); }
   .cmp-page-h .cmp-vh { min-width: 0; padding: 2px var(--space-xs); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
   .cmp-page-h .cmp-vh.cmp-vsel { background: transparent; color: var(--text-main); }
@@ -844,31 +821,44 @@ a.cmp-btn { text-decoration: none; }
   .cmp-page-x > .cmp-page-h { font-weight: var(--weight-semibold); }
   .cmp-page-lead { margin-bottom: var(--space-sm); }
 
-  /* ── #726：節の材料の置き場所（本文の面の下の別の領域）。境目の帯＋見出し「並行箇所」「相互参照」＋横スクロールのカード。
-     領域の高さ＝見える高さ（--mz-h、境目のドラッグで変わる）＋ピル・ナビの分（--mz-clr。ピルとナビは領域の下の部分に浮く）。
-     本文はこの領域の上で終わるので、本文の下の余白はピルの分を取らない ── */
-  .cmp-mz { --mz-clr: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-xs)); flex: none; display: flex; flex-direction: column; height: calc(var(--mz-h, 200px) + var(--mz-clr)); box-sizing: border-box; padding-bottom: var(--mz-clr); border-top: 1px solid var(--border); background: var(--bg-panel); }
-  .cmp-root.is-wd .cmp-mz { display: none; }
-  .cmp-mz-bar { position: relative; flex: none; display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; padding: 8px var(--space-md) 0; touch-action: none; cursor: row-resize; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-  .cmp-mz-bar:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-  .cmp-mz-grip { position: absolute; left: 50%; top: 6px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--border-strong); }
-  .cmp-mz.is-drag .cmp-mz-grip, .cmp-mz-bar:hover .cmp-mz-grip { background: var(--text-sub); }
-  .cmp-mz-sum { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-sub); font-size: var(--text-caption); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
-  .cmp-mz-c { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; padding: 0 var(--space-md) var(--space-sm); font-size: var(--text-caption); }
-  .cmp-mz.is-min .cmp-mz-c { visibility: hidden; }
-  .cmp-mz-g + .cmp-mz-g { margin-top: var(--space-md); }
-  .cmp-mz-h { display: flex; align-items: baseline; gap: var(--space-xs); margin: 0 0 var(--space-xs); color: var(--text-main); font-size: var(--text-body); font-weight: var(--weight-semibold); }
-  .cmp-mz-n { color: var(--text-sub); font-size: var(--text-caption); font-weight: normal; }
-  .cmp-mz-at { margin-left: auto; color: var(--text-sub); font-size: var(--text-caption); font-weight: normal; font-variant-numeric: tabular-nums; }
-  .cmp-mz .cmp-link-lead { display: none; }   /* 「1:7 の相互参照（n件）」は見出しに出す */
-  /* カードは今のまま（枠・箇所名・本文の冒頭・＋ 記録する）。一行ずつ縦に並べず、横に並べて横スクロールで選ぶ（スクロールバーなし） */
-  .cmp-mz .cmp-link-list { flex-direction: row; align-items: flex-start; gap: var(--space-sm); margin: 0 calc(-1 * var(--space-md)); padding: 2px var(--space-md) var(--space-xs); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--space-md); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .cmp-mz .cmp-link-list::-webkit-scrollbar { display: none; }
-  .cmp-mz .cmp-link-i { flex: 0 0 min(82%, 320px); box-sizing: border-box; min-width: 0; padding: var(--space-xs) var(--space-sm) var(--space-sm); scroll-snap-align: start; }
-  .cmp-mz .cmp-link-legend { margin: var(--space-xs) 0 0; }
-  .cmp-mz .cmp-link-src { margin-top: var(--space-xs); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root:not(.is-wd) .cmp-pane:has(> .cmp-mz) > .cmp-body { padding-bottom: var(--space-lg); }
-  .cmp-pane:has(> .cmp-mz) > .cmp-paged > .cmp-page { padding-bottom: var(--space-lg); }
+  /* ── #775：切り替えの帯［並行・参考｜辞書｜比較｜検索］とパネル（app/compare/compare-page.js の renderPanel）。
+     要素は1つ：閉じているとき＝ナビの上に浮く丸い帯、開いているとき（.is-open）＝下から上がる面で、帯はその上端に移る。
+     面は画面の下端まで（ナビと「…」は面の上に浮いたまま）。高さは --pn-h（画面の6割が既定。つまみと帯のドラッグで変わる）。
+     面には transform・backdrop-filter を付けたままにしない（中の材料シート position: fixed の基準が変わるため。上がる動きの間だけ） ── */
+  .cmp-pn { position: fixed; z-index: 28; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); height: var(--pill-h); box-sizing: border-box; }
+  .cmp-pn:not(.is-open)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: var(--radius-pill); pointer-events: none; background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+  .cmp-pn-band { display: flex; align-items: stretch; gap: 2px; height: var(--pill-h); box-sizing: border-box; padding: 4px; }
+  .cmp-pn-b { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-main); font: inherit; font-size: var(--text-body); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .cmp-pn-b:hover { background: var(--accent-light); }
+  .cmp-pn-b.on { background: var(--accent-mid); color: var(--fg-strong); font-weight: var(--weight-semibold); }
+  .cmp-pn-b:focus-visible, .cmp-pn-grip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+  .cmp-pn:not(.is-open) .cmp-pn-grip, .cmp-pn:not(.is-open) .cmp-pn-c { display: none; }
+  .cmp-pn.is-open { left: 0; right: 0; bottom: 0; height: var(--pn-h, 60vh); display: flex; flex-direction: column; border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--bg); box-shadow: 0 -8px 24px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.06); animation: cmp-pn-up 0.18s ease-out; }
+  @keyframes cmp-pn-up { from { transform: translateY(24%); opacity: 0.4; } }
+  @media (prefers-reduced-motion: reduce) { .cmp-pn.is-open { animation: none; } }
+  .cmp-pn.is-open > .cmp-pn-top { flex: none; padding: 0 var(--space-sm); border-bottom: 1px solid var(--border-soft); touch-action: none; -webkit-user-select: none; user-select: none; }
+  .cmp-pn.is-open .cmp-pn-band { margin-bottom: var(--space-xs); border-radius: var(--radius-pill); background: var(--bg-panel); }
+  .cmp-pn-grip { position: relative; height: 24px; cursor: row-resize; -webkit-tap-highlight-color: transparent; }
+  .cmp-pn-grip::before { content: ''; position: absolute; left: 50%; top: 10px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--border-strong); }
+  .cmp-pn.is-drag .cmp-pn-grip::before { background: var(--text-sub); }
+  .cmp-pn-c { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .cmp-pn-c > .cmp-pane { flex: 1 1 auto; border: 0; }
+  .cmp-pn-c > .cmp-pane > .cmp-pane-h { border-top: 0; background: var(--bg); }
+  .cmp-pn-c > .cmp-lookup { position: static; flex: 1 1 auto; min-height: 0; }
+  /* 中の材料シートを開いている間は、面ごとナビの上へ */
+  .cmp-pn:has(.cmp-tmenu.cmp-sheet-p:not([hidden])) { z-index: 45; }
+  /* パネルの中身の下の余白はナビの分だけ。土台の本文は、最後の行をパネルの上まで送れるだけの余白を取る（読んでいる位置は動かない） */
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c > .cmp-pane > .cmp-body, body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c .cmp-paged > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--space-lg)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane .cmp-body { padding-bottom: calc(var(--pn-h, 60vh) + var(--space-lg)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-memofab { bottom: calc(var(--pn-h, 60vh) + var(--space-sm)); }
+  .cmp-root.is-pn-full.has-pn .cmp-memofab { display: none; }
+  /* パネルを開いている間の語のカードは、ナビのすぐ上（帯はパネルの上端にあるため） */
+  body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-wcard:not([hidden]) { bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); max-height: 40vh; }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn:has(.cmp-wcard:not([hidden])) .cmp-pn-c > .cmp-pane > .cmp-body:not(.cmp-paged), body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn:has(.cmp-wcard:not([hidden])) .cmp-pn-c .cmp-paged > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--wc-h, 160px) + var(--space-md)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane:has(.cmp-pill-h) .cmp-body:has(.red-detail) { padding-bottom: calc(var(--pn-h, 60vh) + 34vh); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c .cmp-paged:has(.red-detail) > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + 46vh); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane .red-detail { bottom: calc(var(--pn-h, 60vh) + var(--space-xs)); max-height: 30vh; }
+  body:has(.cmp-mnav:not(:empty)) .cmp-pn-c .red-detail { bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); max-height: 40vh; }
 
   /* ── #726：本文の違い（スマホ幅）。1節ずつ＝その節の頁の本文の行の下、本文＝違いのある節の番号の横の小さい印（押すと1節ずつのその節へ） ── */
   .cmp-vd-box { margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--border-soft); font-size: var(--text-caption); }

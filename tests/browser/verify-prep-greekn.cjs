@@ -34,6 +34,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -392,8 +393,8 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await page.evaluate(() => window.__compare.selectToken('n43001001005'));
     await page.waitForTimeout(400);
     const nav = await page.$$eval('#cmp-mnav a, #cmp-mnav button', (x) => x.length).catch(() => 0);
-    check('G12 下部ナビは3項目（#738：ホーム／読む／記録する。検索は読むの中の「調べる」へ）', nav === 3, String(nav));
-    await page.click('#cmp-look .cmp-look-b[data-look="lookup"]');
+    check('G12 下部ナビは3項目（#775：ホーム／読む／書き出す。検索は切り替えの帯へ）', nav === 3, String(nav));
+    await openLookup(page);
     const sb = await page.$('#cmp-lookup [data-act="search"]');
     check('G12 検索の入口は読むの「調べる」の中（#738。下部ナビ・上部バーには無い）', !!sb && await sb.isVisible() && !(await page.$('#cmp-mnav [data-pnav="search"]')) && !(await page.$('#cmp-bar [data-act="search"]')));
     await shot(page, 'mobile-ws');

@@ -21,6 +21,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { openTab } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -139,7 +140,10 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
       await page.reload();
       await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
       await page.waitForTimeout(800);
-      await openMats(page);
+      await openTab(page, 'cmp');   /* #775：1節ずつの比較はパネルの「比較」 */
+      await page.waitForTimeout(500);
+      await page.locator('#cmp-pn .cmp-mat-b').click();
+      await page.waitForTimeout(300);
       const vals = await matValues(page);
       check('P3 選んでいる休眠の訳（RVR1909）は一覧に残り（外せる）、選んでいない Karl XII は出ない', vals.includes('tr:RVR1909') && !vals.includes('tr:KARLXII1873'), vals.join());
       await page.click('.cmp-pane .cmp-tmenu:not([hidden]) [data-act="mats-all-tr"]');

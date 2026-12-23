@@ -341,8 +341,8 @@
     $('dsh-plan-go').hidden = usable || unknown;
   }
 
-  /* ───────── 下部ナビ（#646。#738 で3項目） ─────────
-     ホームはこの画面（現在地）。読む・記録するは、続きからの箇所のその面へ移る（#m=… で面を伝える。作業台は起動時に1回だけ読む）。
+  /* ───────── 下部ナビ（#646。#775 でホーム／読む／書き出す） ─────────
+     ホームはこの画面（現在地）。読む・書き出すは、続きからの箇所を開いてその面・シートを出す（#m=… で面を伝える。作業台は起動時に1回だけ読む）。
      開く箇所が無い端末では押せない印にし、理由を添える */
   function renderNav(target) {
     const nav = $('dsh-nav');
@@ -350,8 +350,8 @@
     const why = 'まだ箇所を開いていません。箇所を入れてワークスペースを開くと使えます。';
     nav.innerHTML = window.PrepNav.html({
       current: 'home',
-      href: Object.assign({ home: '/prep/dashboard' }, target ? { text: target + '#m=text', collected: target + '#m=collected' } : {}),
-      disabled: target ? {} : { text: why, collected: why },
+      href: Object.assign({ home: '/prep/dashboard' }, target ? { text: target + '#m=text', export: target + '#m=export' } : {}),
+      disabled: target ? {} : { text: why, export: why },
     });
   }
 

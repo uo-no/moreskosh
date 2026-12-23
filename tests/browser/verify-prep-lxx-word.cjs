@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openTab } = require('./lib/prep-mobile-nav.cjs');
 const { signInContext, SB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -155,9 +156,9 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
     const box = () => page.evaluate((id) => { const d = document.querySelector('.cmp-lxx-d').getBoundingClientRect(), w = document.querySelector(`[data-lxx-w="${id}"]`).getBoundingClientRect(); return { over: document.documentElement.scrollWidth - innerWidth, dt: Math.round(d.top), db: Math.round(d.bottom), wb: Math.round(w.bottom), vh: innerHeight }; }, last);
     const b = await box();
     check('E スマホ：下に出て、横にはみ出さず、押した語が隠れない', !!s && b.over <= 0 && b.wb <= b.dt && b.db <= b.vh, JSON.stringify(b)); await shot(page, 'phone-gen-1-read');
-    await page.click('.cmp-lxx-d [data-lxx-d="close"]'); await page.click('[data-otlane="otcmp"]'); await settle(page);
+    await page.click('.cmp-lxx-d [data-lxx-d="close"]'); await openTab(page, 'cmp'); await settle(page);
     const f = await page.$eval('.cmp-page[data-v="1"] .cmp-lxx-row [data-lxx-w]', (x) => x.dataset.lxxW); await tap(page, f); s = await see(page);
-    check('E スマホ：1節ずつの頁でも出る', !!s && !page.errors.length, page.errors.join('|')); await shot(page, 'phone-gen-1-compare'); await ctx.close();
+    check('E スマホ：パネルの「比較」の頁でも出る（#775）', !!s && !page.errors.length, page.errors.join('|')); await shot(page, 'phone-gen-1-compare'); await ctx.close();
   };
   const run = (n, f) => f().catch((e) => check(n + '（中断）', false, e.message.slice(0, 200)));
   await Promise.all([run('A', partA), run('A2', partA2), run('C', partC), run('D', partD), run('E', partE)]);

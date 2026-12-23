@@ -28,6 +28,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { openTab, openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { signInContext, SB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
@@ -313,11 +314,10 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
   /* ───── F. スマホ幅 ───── */
   {
     const { ctx, page } = await open('/prep/deu/6-1-9', 'owner', { viewport: PHONE });
-    const t = await tabs(page);
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (xs) => xs.map((x) => x.textContent.trim()).filter(Boolean));
     const got = await shown(page);
-    check('F スマホ幅：タブ［ヘブライ語を読む｜1節ずつ比較して読む］と本文（6:1–9）が出る', t.length === 2 && t[0].on && got.length === 9 && sameText(page, got, expected(6, 1, 9)), `${got.length}節`);
-    check('F スマホ幅：下部ナビは3項目（#738：ホーム／読む／記録する）', nav.length === 3, nav.join(' / '));
+    check('F スマホ幅：ヘブライ語の本文（6:1–9）が土台に出る（#775：1節ずつは帯の「比較」）', got.length === 9 && sameText(page, got, expected(6, 1, 9)), `${got.length}節`);
+    check('F スマホ幅：下部ナビは3項目（#775：ホーム／読む／書き出す）', nav.length === 3, nav.join(' / '));
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check('F スマホ幅：横にはみ出さない', over <= 0, `${over}px`);
     await shot(page, 'phone-deu-6');
@@ -331,7 +331,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const seen = [];
     /* #720：旧約でも記録は押せる（理由の知らせは外した）。記録の面→読む→記録の面と往復する */
     for (const id of ['collected', 'text']) {
-      await page.click(`#cmp-mnav [data-pnav="${id}"]`, { force: true }); await page.waitForTimeout(250);
+      if (id === 'collected') await openCollected(page); else await page.click(`#cmp-mnav [data-pnav="${id}"]`, { force: true }); await page.waitForTimeout(250);
       seen.push(await page.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() })));
     }
     const tt = await page.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
@@ -399,7 +399,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
       tags: [...s.querySelectorAll('.cmp-tr-tag')].map((t) => t.textContent),
     };
   }));
-  const toCmp = async (page) => { await page.click('[data-otlane="otcmp"]'); await settle(page); };
+  const toCmp = async (page) => { if (await page.$('#cmp-pn')) await openTab(page, 'cmp'); else await page.click('[data-otlane="otcmp"]'); await settle(page); };   /* スマホ幅はパネルの「比較」（#775） */
   /* 節ブロックのヘブライ語がデータのその節（日本語訳の番号）と一致し、［ヘブライ語 章:節］がずれる節にだけ付く */
   const hebMatches = (got, ch) => got.every((g) => {
     const w = expected(ch, g.v, g.v)[0];
@@ -526,9 +526,9 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const got = await cmpShown(page);
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (xs) => xs.map((x) => x.textContent.trim()).filter(Boolean));
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    const headOver = await page.$eval('.cmp-pane .cmp-pane-h', (h) => h.scrollWidth - h.clientWidth);
+    const headOver = await page.$eval('#cmp-pn .cmp-pane .cmp-pane-h', (h) => h.scrollWidth - h.clientWidth);
     check('H8 スマホ幅：比較の面にヘブライ語と2訳が節ごとに並ぶ（6:1–9）', got.length === 9 && hebMatches(got, 6) && got.every((g) => g.rows.length === 2), `${got.length}節`);
-    check('H8 スマホ幅：横にはみ出さない（見出しのタブとメニューも）。下部ナビは3項目（#738）', over <= 0 && headOver <= 0 && nav.length === 3, `${over}px / 見出し ${headOver}px / ${nav.join(' / ')}`);
+    check('H8 スマホ幅：横にはみ出さない（見出しのタブとメニューも）。下部ナビは3項目（#775）', over <= 0 && headOver <= 0 && nav.length === 3, `${over}px / 見出し ${headOver}px / ${nav.join(' / ')}`);
     await shot(page, 'phone-deu-6-compare');
     const d = await detailOf(page, got[3].heb.chips[3].id);
     check('H8 スマホ幅：比較の面で語を押すと、詳細が画面内に出る', d.inView && d.rows.length === 2 && d.dl['語義'] === '未割り当て', JSON.stringify({ inView: d.inView }));
@@ -599,7 +599,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     const headOver = await page.$eval('.cmp-pane .cmp-pane-h', (h) => h.scrollWidth - h.clientWidth);
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (xs) => xs.map((x) => x.textContent.trim()).filter(Boolean));
-    check('I9 スマホ幅：[材料 ▾]＋読む／比較の切り替えで横にはみ出さず、下部ナビは3項目（#738）', over <= 0 && headOver <= 0 && nav.length === 3 && (await tabs(page)).length === 2, `${over}px / ${headOver}px / ${nav.length}`);
+    check('I9 スマホ幅：見出しの［箇所｜材料 ▾］が横にはみ出さず、下部ナビは3項目（#775）', over <= 0 && headOver <= 0 && nav.length === 3 && (await tabs(page)).length === 0, `${over}px / ${headOver}px / ${nav.length}`);
     await shot(page, 'phone-deu-6-read-tab');
     await ctx.close();
   }
@@ -688,7 +688,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check('J7 スマホ幅：口語訳を選ぶと材料の名前は「口語訳」、9節が口語訳のとおり出て、横にはみ出さない', (await page.$eval('.cmp-pane .cmp-mat-b', (b) => b.textContent.trim())) === '口語訳' && rd.length === 9 && rd.every((r) => r.t[0] === ja[String(r.v)]) && over <= 0, `${over}px`);
     await shot(page, 'phone-deu-1-read-ja1955');
-    await page.click('[data-otlane="otcmp"]'); await settle(page);
+    await openTab(page, 'cmp'); await settle(page);
     await shot(page, 'phone-deu-1-compare-ja1955');
     const pg = await page.$$eval('.cmp-pane[data-unit="otcmp"] .cmp-ot-tr', (xs) => xs.length);
     check('J7 スマホ幅：1節ずつにも口語訳・文語訳の行が出る（9節×2）', pg === 18, String(pg));
