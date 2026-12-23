@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- FishGate のホーム（/prep/dashboard、#643。#738 で「続きから」を主役に組み替えた）。ワークスペースの外にあり、どの箇所を開くかを選ぶ入口だけを置く。
-     上から 続きから → 別の箇所を開く → 最近の備え（備えの棚）→ 状態の1行＋過去の記録を探す → ご利用の状態（1行）。初めての面だけ、箇所の入力の下に「テーマから開く」。
+     上から 続きから → 別の箇所を開く → 最近の備え（備えの棚）→ 状態の1行＋過去の記録を探す（記録があるときだけ）→ ご利用の状態（1行）。初めての面だけ、箇所の入力の下に「テーマから開く」。
      ログイン必須。sitemap に載せない。検索エンジンにも索引させない。統計や飾りは足さない。 -->
 <meta name="robots" content="noindex, nofollow">
 <title>FishGate</title>
@@ -34,13 +34,18 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-top .in { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 60px; padding-top: var(--space-sm); padding-bottom: var(--space-sm); }
 .dsh-brand { margin: 0; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); letter-spacing: -0.01em; white-space: nowrap; }
 .dsh-acct { position: relative; margin-left: auto; }
-/* #647：アカウントは右上のアイコン1つ（作業台と同じ形）。押すとログイン状態・保存先・アカウント設定への入口が出る */
+/* #647：アカウントは右上のアイコン1つ（作業台と同じ形）。押すとメニューが出る（#770：保存先の選択はアカウント設定だけ） */
 .dsh-menu-b { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; min-height: 30px; padding: 2px var(--space-sm); font: inherit; color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-pill); cursor: pointer; }
 .dsh-menu-b svg { fill: currentColor; }
 .dsh-menu-b:hover, .dsh-menu-b[aria-expanded="true"] { background: var(--accent-light); border-color: var(--accent-mid); }
 .dsh-menu-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.dsh-menu { position: absolute; right: 0; top: calc(100% + var(--space-xs)); z-index: 20; width: min(280px, calc(100vw - 2 * var(--space-md))); box-sizing: border-box; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); font-size: var(--text-caption); }
-.dsh-menu .acct-m-link { font-size: var(--text-caption); }
+.dsh-menu { position: absolute; right: 0; top: calc(100% + var(--space-xs)); z-index: 20; width: min(280px, calc(100vw - 2 * var(--space-md))); box-sizing: border-box; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-xs) 0; font-size: var(--text-body); }
+/* #770：行全体が押せるメニュー項目（下線の文字リンクにしない） */
+.dsh-mi { display: flex; flex-direction: column; justify-content: center; min-height: 44px; box-sizing: border-box; padding: var(--space-xs) var(--space-md); color: var(--text-main); text-decoration: none; }
+.dsh-mi:hover { background: var(--accent-light); }
+.dsh-mi:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.dsh-mi + .dsh-mi { border-top: 1px solid var(--border); }
+.dsh-mi small { font-size: var(--text-caption); color: var(--text-sub); overflow-wrap: anywhere; }
 /* 別の箇所を開く：自由入力（箇所専用）。読めなかったときは、書と章の選択をすぐ下に出す */
 .dsh-find { position: relative; display: flex; align-items: center; gap: var(--space-xs); min-width: 0; }
 .dsh-find input { flex: 1 1 auto; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 0 var(--space-md) 0 calc(var(--space-md) + 22px); font: inherit; font-size: var(--text-body-lg); color: var(--text-main); background: var(--bg-panel); border: 1px solid transparent; border-radius: var(--radius-pill); }
@@ -51,21 +56,25 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-find-ico { position: absolute; left: var(--space-md); top: 50%; transform: translateY(-50%); width: 16px; height: 16px; fill: none; stroke: var(--text-sub); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
 .dsh-find-ico.fg-ico { width: 20px; height: 20px; stroke: var(--text-sub); }   /* #719：共通のアイコン（線幅は css/prep-nav.css の svg.fg-ico にそろう） */
 /* #768：箇所の入力は常に書・章からも選べる */
-.dsh-pick-open { display: flex; justify-content: flex-end; margin-top: var(--space-xs); }
-.dsh-pick-open .dsh-link { min-height: 32px; }
+.dsh-pick-open { display: flex; justify-content: flex-end; margin-top: var(--space-sm); }
 .dsh-pick { margin-top: var(--space-sm); }
 .dsh-pick p { margin: 0 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
+.dsh-pick p:empty { margin: 0; }
 .dsh-open { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
 .dsh-open select, .dsh-open input { font: inherit; font-size: var(--text-body); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 2px var(--space-xs); min-height: 36px; box-sizing: border-box; }
-.dsh-open input { width: 5em; }
+.dsh-open input { width: 4.5em; }
+.dsh-open { flex-wrap: nowrap; }
+.dsh-open select { flex: 1 1 0; min-width: 0; }
 .dsh-open select:focus-visible, .dsh-open input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* 主ボタン＝黒ピル。副ボタン＝白地に枠 */
 .dsh-btn { font: inherit; font-size: var(--text-body); color: var(--bg); background: var(--fg-btn); border: 1px solid var(--fg-btn); border-radius: var(--radius-pill); padding: 0 var(--space-md); min-height: 36px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
 .dsh-btn.sub { color: var(--accent-dark); background: var(--bg); border-color: var(--border-strong); }
 .dsh-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.dsh-link { font: inherit; font-size: var(--text-caption); color: var(--text-sub); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-.dsh-link:hover { color: var(--text-main); }
+/* #770：小さい操作はチップ（枠つきのボタン）。下線リンクは使わない */
+.dsh-chip { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 36px; padding: 0 var(--space-md); font: inherit; font-size: var(--text-caption); line-height: 1.4; color: var(--text-main); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); text-decoration: none; cursor: pointer; }
+.dsh-chip:hover, .dsh-chip[aria-expanded="true"] { background: var(--accent-light); }
+.dsh-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* 節の並び */
 .dsh-page { padding-top: var(--space-lg); padding-bottom: var(--space-xl); }
@@ -96,8 +105,8 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-q { box-sizing: border-box; width: 100%; min-height: 40px; padding: 0 var(--space-md) 0 calc(var(--space-md) + 20px); font: inherit; font-size: var(--text-body); color: var(--text-main); background: var(--bg); border: 0; border-bottom: 1px solid var(--border-strong); border-radius: 0; }
 .dsh-qbox svg { position: absolute; left: var(--space-xs); top: 50%; transform: translateY(-50%); width: 16px; height: 16px; fill: none; stroke: var(--text-sub); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
 .dsh-scope { margin: 0 0 var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
-.dsh-state { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-md); margin: 0 0 var(--space-md); font-size: var(--text-caption); color: var(--text-main); }
-.dsh-state a { color: var(--text-sub); display: inline-flex; align-items: center; min-height: 32px; }
+.dsh-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); margin: 0 0 var(--space-md); font-size: var(--text-caption); color: var(--text-main); }
+.dsh-state span { flex-basis: 100%; }
 .dsh-q::placeholder { color: var(--text-hint); }
 .dsh-q:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
@@ -125,20 +134,10 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-wait { animation: dsh-wait-in 0.2s linear 0.5s both; }
 .dsh-hold { visibility: hidden; }
 @keyframes dsh-wait-in { from { opacity: 0; } to { opacity: 1; } }
-/* #740：続きからと最近の備えを消す */
-.dsh-clear { margin-top: var(--space-sm); display: flex; flex-direction: column; gap: var(--space-xs); align-items: flex-end; }
-.dsh-clear[hidden] { display: none; }
-.dsh-clear-b { font: inherit; font-size: var(--text-caption); color: var(--text-sub); background: none; border: 0; padding: var(--space-xs) 0; min-height: 36px; text-decoration: underline; cursor: pointer; }
-.dsh-clear-act { display: flex; gap: var(--space-sm); }
 /* ご利用の状態：最下部に小さく1行 */
 .dsh-plan { margin: var(--space-xl) 0 0; padding-top: var(--space-md); border-top: 1px solid var(--border); font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
-.dsh-plan a { color: var(--text-sub); margin-left: var(--space-sm); }
-.dsh-menu-links { margin: var(--space-sm) 0 0; padding-top: var(--space-sm); border-top: 1px solid var(--border); font-size: var(--text-caption); color: var(--text-sub); }
-.dsh-menu-links a { color: var(--text-sub); }
-.dsh-menu-data { margin: var(--space-sm) 0 0; }
-.dsh-menu-data a { color: var(--text-sub); }
+.dsh-plan .dsh-chip { margin-left: var(--space-sm); }
 .dsh-foot { font-size: var(--text-caption); color: var(--text-sub); margin: var(--space-md) 0 0; }
-.dsh-foot a { color: var(--text-sub); }
 .dsh-gate { text-align: center; padding: var(--space-xl) 0; }
 .dsh-gate h2 { font-size: var(--text-body-lg); margin: 0 0 var(--space-sm); }
 .dsh-gate p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-md); }
@@ -157,9 +156,12 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
     <h1 class="dsh-brand">FishGate</h1>
     <div class="dsh-acct" id="dsh-acct" hidden>
         <button type="button" class="dsh-menu-b" id="dsh-menu-b" aria-haspopup="true" aria-expanded="false" aria-controls="dsh-menu" aria-label="メニュー（アカウント）" title="アカウント"><svg viewBox="0 0 14 14" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.6"/><path d="M1.8 13c0-3 2.3-4.8 5.2-4.8s5.2 1.8 5.2 4.8z"/></svg></button>
-        <div class="dsh-menu" id="dsh-menu" role="group" aria-label="アカウント" hidden><div data-account-badge></div>
-            <p class="dsh-menu-data"><a href="/account?return=%2Fprep%2Fdashboard#records">記録の書き出し・削除</a></p>
-            <p class="dsh-menu-links dsh-menu-legal"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a></p></div>
+        <nav class="dsh-menu" id="dsh-menu" aria-label="アカウント" hidden>
+            <a class="dsh-mi" id="dsh-mi-account" href="/account?return=%2Fprep%2Fdashboard">アカウント設定<small id="dsh-mail"></small></a>
+            <a class="dsh-mi" href="/account?return=%2Fprep%2Fdashboard#records">記録の書き出し・削除</a>
+            <a class="dsh-mi" href="/terms">利用規約</a>
+            <a class="dsh-mi" href="/privacy">プライバシーポリシー</a>
+        </nav>
     </div>
 </div></header>
 
@@ -182,22 +184,20 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
             <h2 id="dsh-find-h">別の箇所を開く</h2>
             <div class="dsh-hero" id="dsh-hero" hidden>
                 <h2 id="dsh-hero-h">今日は、どこを開きますか。</h2>
-                <p>説教の箇所を入れると、ワークスペースが開きます。</p>
             </div>
             <form class="dsh-find" id="dsh-find" role="search" aria-label="箇所を開く">
                 <svg class="dsh-find-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 4.2C6.8 3.3 5.1 3 2.5 3v9.2c2.6 0 4.3.3 5.5 1.2 1.2-.9 2.9-1.2 5.5-1.2V3c-2.6 0-4.3.3-5.5 1.2zM8 4.2v9.2" stroke-linejoin="round"/></svg>
                 <input id="dsh-q" type="text" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder="例：ルカ 1:1–2、ルカ1章" aria-label="箇所（例：ルカ 1:1–2、ルカ1章）" aria-describedby="dsh-pick-msg">
                 <button class="dsh-btn sub" id="dsh-find-go" type="submit">開く</button>
             </form>
-            <div class="dsh-pick-open"><button type="button" class="dsh-link" id="dsh-pick-open" aria-controls="dsh-pick" aria-expanded="false">書・章から選ぶ</button></div>
+            <div class="dsh-pick-open"><button type="button" class="dsh-chip" id="dsh-pick-open" aria-controls="dsh-pick" aria-expanded="false">書・章から選ぶ</button></div>
             <div class="dsh-pick" id="dsh-pick" hidden>
                 <p id="dsh-pick-msg" role="status" aria-live="polite"></p>
                 <form class="dsh-open" id="dsh-open">
                     <select id="dsh-book" aria-label="書"></select>
                     <input id="dsh-ch" type="number" min="1" value="1" inputmode="numeric" aria-label="章">
                     <span class="dsh-item-m">章</span>
-                    <button class="dsh-btn" type="submit">ワークスペースを開く</button>
-                    <button class="dsh-link" type="button" id="dsh-pick-x">閉じる</button>
+                    <button class="dsh-btn" type="submit">開く</button>
                 </form>
             </div>
         </section>
@@ -218,15 +218,14 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
             <h2 id="dsh-past-h">過去の記録を探す</h2>
             <p class="dsh-state" id="dsh-state"></p>
             <div id="dsh-past-form">
-                <p class="dsh-scope">記録（語カード・メモ・記録した箇所や節）を、箇所・語・メモの言葉・記録した参照先で探します。自分の訳文の本文は対象外です。</p>
+                <p class="dsh-scope">自分の訳文の本文は対象外です。</p>
                 <div class="dsh-qbox"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="6.8" cy="6.8" r="4.6"/><path d="m10.3 10.3 3.6 3.6"/></svg>
                 <input class="dsh-q" id="dsh-past-q" type="search" autocomplete="off" spellcheck="false" placeholder="記録の中の言葉（例：種まき）" aria-label="過去の記録を箇所と中身で探す"></div>
                 <div id="dsh-past" aria-live="polite"></div>
             </div>
-            <p class="dsh-empty" id="dsh-past-none" hidden>記録はまだありません。ワークスペースで語を「記録する」か、メモを加えると、ここから探せます。</p>
         </section>
 
-        <p class="dsh-plan"><span id="dsh-plan">確かめています…</span><a id="dsh-plan-go" href="/account" hidden>アカウント設定を開く</a></p>
+        <p class="dsh-plan"><span id="dsh-plan">確かめています…</span><a class="dsh-chip" id="dsh-plan-go" href="/account" hidden>アカウント設定を開く</a></p>
     </main>
 </div>
 <nav class="pnav dsh-nav" id="dsh-nav" aria-label="画面の切り替え"></nav>
@@ -234,7 +233,6 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 <script src="/app/state/book-data.js"></script>
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
-<script src="/assets/js/account-badge.js"></script>
 <script src="/app/prep/place-sync.js"></script>
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/prep/place-input.js"></script>

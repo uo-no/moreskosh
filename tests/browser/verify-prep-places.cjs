@@ -75,6 +75,9 @@ async function open(browser, db, vp, { local = {} } = {}) {
 const wsReady = (page) => page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 }).then(() => page.waitForTimeout(700));
 const homeReady = (page) => page.waitForFunction(() => { const p = document.getElementById('dsh-plan'); return p && p.textContent && !/確かめています/.test(p.textContent) && !/記録を確かめています/.test(document.body.innerText); }, null, { timeout: 20000 }).then(() => page.waitForTimeout(300));
 const shot = async (page, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
+/* #770：消す操作と保存先はアカウント設定の「FishGate の設定」にある */
+const goAccount = async (page, base) => { await page.goto(base + '/account?return=%2Fprep%2Fdashboard#fishgate'); await page.waitForSelector('#acct-clear', { state: 'visible', timeout: 20000 }); };
+const clearSaid = (page, re) => page.waitForFunction((src) => new RegExp(src).test(document.getElementById('acct-clear-msg').textContent), re.source, { timeout: 10000 });
 const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
 
 (async () => {
@@ -184,25 +187,34 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
         const d = await read();
         check(`P2 ${name}：別の端末でも続きからが出て、最近の備えが時刻の順（記録と訳文）に並ぶ`, d.cont === '/prep/luk/1-1-2' && d.rows.map((r) => r[0]).join() === '/prep/rom/8-28,/prep/gal/5,/prep/eph/2-8' && /自分の訳文：あり（別の端末）/.test(d.rows[1][1]) && d.over <= 0, JSON.stringify(d));
         await shot(b.page, `home-synced-${name}`);
-        await b.page.click('[data-clear="ask"]');
-        await shot(b.page, `home-clear-ask-${name}`);
-        await b.page.click('[data-clear="no"]');
-        check(`P3 ${name}：「やめる」では何も消えない`, (await read()).rows.length === 3 && copy.placeWrites.length === 0);
-        /* #768：別の端末の訳文があるときは、置き場所と保存先の設定への入口を添える。ボタンでアカウントのメニューが開く */
-        await b.page.click('[data-open-menu]');
-        check(`P2 ${name}：「保存先の設定を開く」でアカウントのメニューが開く`, await b.page.isVisible('#dsh-menu [data-acct-target]'));
-        await b.page.keyboard.press('Escape');
-        await b.page.click('[data-clear="ask"]');
-        await b.page.click('[data-clear="yes"]');
-        await b.page.waitForFunction(() => /消しました/.test(document.body.innerText));
+        /* #768・#770：別の端末の訳文があるときは、置き場所と保存先の設定への入口を添える。ボタンでアカウント設定の保存先へ移る */
+        await Promise.all([b.page.waitForURL(/\/account\?/, { timeout: 15000 }), b.page.click('[data-open-target]')]);
+        await b.page.waitForSelector('#acct-target', { state: 'visible', timeout: 20000 });
+        const before = await b.page.inputValue('#acct-target');
+        await b.page.selectOption('#acct-target', 'account');
+        const stored = await b.page.evaluate(() => window.Account.getSaveTarget('prep'));
+        check(`P2 ${name}：「保存先の設定を開く」でアカウント設定の保存先へ。既定は「この端末」で、変更できる`, before === 'device' && stored === 'account', JSON.stringify({ before, stored }));
+        await b.page.click('#acct-clear');
+        await shot(b.page, `account-clear-ask-${name}`);
+        await b.page.click('#acct-clear-cancel');
+        check(`P3 ${name}：「やめる」では何も消えない`, copy.placeWrites.length === 0 && await b.page.isHidden('#acct-clear-confirm'));
+        await b.page.click('#acct-clear');
+        await b.page.click('#acct-clear-go');
+        await clearSaid(b.page, /消しました/);
         /* #768：「元に戻す」で、消す前の続きから・最近の備えに戻る */
-        await b.page.click('[data-clear="undo"]');
-        await b.page.waitForFunction(() => /元に戻しました/.test(document.body.innerText));
+        await b.page.click('#acct-clear-undo');
+        await clearSaid(b.page, /元に戻しました/);
+        await b.page.goto(base + '/prep/dashboard');
+        await homeReady(b.page);
         const undone = await read();
         check(`P3 ${name}：「元に戻す」で消す前の表示に戻る`, undone.cont === d.cont && JSON.stringify(undone.rows) === JSON.stringify(d.rows) && copy.places.last_path === '/prep/luk/1-1-2' && !copy.places.cleared_at, JSON.stringify({ undone, w: copy.places }));
-        await b.page.click('[data-clear="ask"]');
-        await b.page.click('[data-clear="yes"]');
-        await b.page.waitForFunction(() => /^消しました/m.test(document.getElementById('dsh-clear').textContent));
+        await goAccount(b.page, base);
+        await b.page.click('#acct-clear');
+        await b.page.click('#acct-clear-go');
+        await clearSaid(b.page, /^消しました/);
+        await shot(b.page, `account-cleared-${name}`);
+        await b.page.goto(base + '/prep/dashboard');
+        await homeReady(b.page);
         const after = await read();
         const w = copy.places;
         check(`P3 ${name}：消すと続きから・最近の備えが消え、アカウントの箇所は空。記録は残る`, !after.cont && after.rows.length === 0 && w.last_path === null && w.recent.length === 0 && !!w.cleared_at && copy.items.length === 2, JSON.stringify({ after, w }));
@@ -224,10 +236,11 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       await page.goto(base + '/prep/dashboard');
       await homeReady(page);
       check('P4 表が無くても、端末の最後の箇所が続きからに出る', (await page.getAttribute('#dsh-cont', 'href')) === '/prep/luk/1-1-2');
-      await page.click('[data-clear="ask"]');
-      await page.click('[data-clear="yes"]');
-      await page.waitForFunction(() => /消しました/.test(document.body.innerText));
-      await page.reload();
+      await goAccount(page, base);
+      await page.click('#acct-clear');
+      await page.click('#acct-clear-go');
+      await clearSaid(page, /消しました/);
+      await page.goto(base + '/prep/dashboard');
       await homeReady(page);
       check('P4 表が無くても、「消す」は端末の分に効く', !(await page.$('#dsh-cont')) && page.errors.length === 0, page.errors.join(' | '));
       await ctx.close();
@@ -238,9 +251,12 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       const { ctx, page } = await open(browser, db, SP390, { local: { prep_last_place_v1: '/prep/rom/8' } });
       await page.goto(base + '/prep/dashboard');
       await homeReady(page);
-      await page.click('[data-clear="ask"]');
-      await page.click('[data-clear="yes"]');
-      await page.waitForFunction(() => /消せませんでした/.test(document.body.innerText));
+      await goAccount(page, base);
+      await page.click('#acct-clear');
+      await page.click('#acct-clear-go');
+      await clearSaid(page, /消せませんでした/);
+      await page.goto(base + '/prep/dashboard');
+      await homeReady(page);
       check('P5 消せないときは知らせて、何も消さない', (await page.getAttribute('#dsh-cont', 'href')) === '/prep/rom/8');
       await ctx.close();
     }

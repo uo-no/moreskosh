@@ -8,13 +8,13 @@
  *   ② 別の箇所を開く：箇所専用の自由入力（表記解析は app/prep/place-input.js）。読めなければ書名の一覧（書と章の選択）へ落とす。語の検索とは混ぜない。
  *   ③ 最近の備え（備えの棚、#768）：記録・自分の訳文のある箇所を最近触った順に最大5件の、押せるカード。続きからの範囲の記録は重ねない。無ければ枠ごと出さない。
  *   ④ 状態の1行（記録・保存した探し方の件数）と、過去の記録を探す：箇所と記録の中身で探し、その箇所の記録の面を開く（#m=collected）。
- *      記録が1件も無ければ、理由の分かる空の表示を出す（初めての面では出さない）。
+ *      記録が1件も無ければ、状態の1行ごと出さない（#770）。
  *   ⑤ ご利用の状態：最下部に小さく1行。判定は Account.prepAccess() の1か所のまま。
  *   初めての面（続きも記録も無い）だけ、②を主役にし（見出し「今日は、どこを開きますか。」）、下に「テーマから開く」を置く。
  *   おすすめ・統計・お知らせ・最近見た箇所（viewed_items）・語のカードは置かない。
  * 材料は「最後の箇所」、既存の記録（アカウントの collected_items）、端末の自分の訳文、アカウントの prep_places（#740：最後の箇所と、
  *   自分の訳文のある章と直した時刻。app/prep/place-sync.js）。順序は記録と訳文の更新時刻で決まるので、端末をまたいでそろう。
- *   続きからと最近の備えは「消す」で消せる（記録と訳文は消さない）。
+ *   続きからと最近の備えを消す操作は、アカウント設定（/account）にある（#770）。
  * 未ログインではデータを読まず、ログインの案内だけを出す。
  */
 (function () {
@@ -85,16 +85,13 @@
       if (!b || !(c >= 1 && c <= b.chapters)) { ch.focus(); return; }
       location.assign(placeHref(b.key, c));
     });
-    $('dsh-pick-x').addEventListener('click', () => { hidePick(); $('dsh-q').focus(); });
     $('dsh-pick-open').addEventListener('click', () => { if ($('dsh-pick').hidden) showPick($('dsh-q').value.trim(), true); else hidePick(); });
   }
   function hidePick() { $('dsh-pick').hidden = true; $('dsh-pick-open').setAttribute('aria-expanded', 'false'); }
   /* chosen＝「書・章から選ぶ」で開いた（読み取れなかったわけではないので、その文は出さない） */
   function showPick(s, chosen) {
-    const msg = $('dsh-pick-msg');
-    msg.textContent = s && !(chosen && PI && PI.toPath(s, BOOKS, CD))
-      ? `「${s}」を箇所として読み取れませんでした。書と章から選べます（入力の例：ルカ 1:1–2、ローマ 8章）。`
-      : '書と章から選べます（入力の例：ルカ 1:1–2、ローマ 8章）。';
+    /* #770：説明は添えない。読み取れなかったときだけ、そのことを知らせる */
+    $('dsh-pick-msg').textContent = s && !(chosen && PI && PI.toPath(s, BOOKS, CD)) ? `「${s}」を箇所として読み取れませんでした。` : '';
     const key = s && PI ? PI.bookOnly(s, BOOKS, CD) : null;
     const sel = $('dsh-book');
     if (key && bookOf(key)) { sel.value = key; sel.dispatchEvent(new Event('change')); }
@@ -225,7 +222,7 @@
     let h = '<p class="dsh-note">「記録」はアカウントに保存する語カードやメモなど、「自分の訳文」は自分で貼り付けた訳の本文です。</p>';
     if (all.some((g) => g.tr.remote && !g.tr.device && !g.tr.account)) {
       h += '<p class="dsh-note">「別の端末」の訳文は、本文を貼り付けた端末だけにあります。その端末で開くか、この端末でもう一度貼ってください。'
-        + '「保存先」の設定で同期するのは画面の構成で、訳文の本文は移りません。 <button type="button" class="dsh-link" data-open-menu>保存先の設定を開く</button></p>';
+        + '「保存先」の設定で同期するのは画面の構成で、訳文の本文は移りません。 <a class="dsh-chip" data-open-target href="/account?return=%2Fprep%2Fdashboard#fishgate">保存先の設定を開く</a></p>';
     }
     return h;
   }
@@ -274,63 +271,14 @@
     $('dsh-shelf-notes').innerHTML = state === 'loading' ? '' : shelfNotes(cont ? [cont, ...groups] : groups);
     recentSec.hidden = !groups.length && !(failed && !cont);
 
-    renderClear(cont, groups);
     const first = !cont && state === 'ready';
-    renderPast(state === 'ready' && (!first || recordsOf(list).length) ? list : null);   /* 初めての面（続きも記録も無い）では出さない */
+    renderPast(state === 'ready' && recordsOf(list).length ? list : null);   /* #770：記録が無ければ出さない */
     $('dsh-hero').hidden = !first;
     $('dsh-find-h').hidden = first;
     $('dsh-find-sec').setAttribute('aria-labelledby', first ? 'dsh-hero-h' : 'dsh-find-h');
     $('dsh-find-go').classList.toggle('sub', !first);
     $('dsh-theme-sec').hidden = !first;
     return cont;
-  }
-
-  /* ───────── 続きからと最近の備えを消す（#740） ─────────
-     消すのは保存してある「最後の箇所」と「最近の備え」だけ（アカウントと端末）。記録と自分の訳文は消えない。
-     入口は最近の備えの末尾（無ければ続きからのカードの下）。押すとその場で確かめる */
-  const CLEAR = { asking: false, msg: '', undo: null };
-  function renderClear(cont, groups) {
-    let box = $('dsh-clear');
-    if (!box) { box = document.createElement('div'); box.id = 'dsh-clear'; box.className = 'dsh-clear'; }
-    const has = !!window.PrepPlaces && !!(cont || groups.length);
-    const host = groups.length ? $('dsh-recent-sec') : cont ? $('dsh-cont-sec') : $('dsh-find-sec');
-    host.appendChild(box);
-    const say = CLEAR.msg ? `<p class="dsh-empty" role="status">${esc(CLEAR.msg)}</p>` + (CLEAR.undo ? '<button type="button" class="dsh-btn sub" data-clear="undo">元に戻す</button>' : '') : '';
-    box.innerHTML = say + (!has ? '' : CLEAR.asking
-      ? '<p class="dsh-empty">続きからと最近の備えを消します。記録と自分の訳文は消えません。</p>'
-        + '<span class="dsh-clear-act"><button type="button" class="dsh-btn sub" data-clear="yes">消す</button><button type="button" class="dsh-btn sub" data-clear="no">やめる</button></span>'
-      : '<button type="button" class="dsh-clear-b" data-clear="ask">続きからと最近の備えを消す</button>');
-    box.hidden = !box.innerHTML;
-  }
-  function setupClear(redraw) {
-    $('dsh-main').addEventListener('click', async (e) => {
-      const b = e.target.closest('[data-clear]');
-      if (!b) return;
-      const act = b.dataset.clear;
-      if (act === 'ask') { CLEAR.asking = true; CLEAR.msg = ''; redraw(); const y = document.querySelector('[data-clear="no"]'); if (y) y.focus(); return; }
-      if (act === 'no') { CLEAR.asking = false; redraw(); const a = document.querySelector('[data-clear="ask"]'); if (a) a.focus(); return; }
-      b.disabled = true;
-      if (act === 'undo') {
-        try {
-          await window.PrepPlaces.restore(A, CLEAR.undo);
-          CLEAR.undo = null;
-          CLEAR.msg = '元に戻しました。';
-        } catch (_) {
-          CLEAR.msg = '元に戻せませんでした。接続を確かめて、もう一度お試しください。';
-        }
-        redraw(true);
-        return;
-      }
-      try {
-        CLEAR.undo = await window.PrepPlaces.clear(A);
-        CLEAR.msg = '消しました。記録と自分の訳文は残っています。';
-      } catch (_) {
-        CLEAR.undo = null;
-        CLEAR.msg = '消せませんでした。接続を確かめて、もう一度お試しください。';
-      }
-      CLEAR.asking = false;
-      redraw(true);
-    });
   }
 
   /* ───────── ④ 過去の記録を探す ───────── */
@@ -347,8 +295,8 @@
     if (PAST.lookups != null) parts.push(`保存した探し方 ${PAST.lookups}件`);
     const latest = recs[0];
     $('dsh-state').innerHTML = `<span>${esc(parts.join('・'))}</span>`
-      + (latest ? `<a href="${esc(placeHref(latest.book, latest.chapter, Number(latest.verse), Number(latest.verse_end || latest.verse)) + '#m=collected')}">最新の記録の面を開く</a>` : '')
-      + '<a href="/account?return=%2Fprep%2Fdashboard#records">書き出し・削除</a>';
+      + (latest ? `<a class="dsh-chip" href="${esc(placeHref(latest.book, latest.chapter, Number(latest.verse), Number(latest.verse_end || latest.verse)) + '#m=collected')}">最新の記録の面を開く</a>` : '')
+      + '<a class="dsh-chip" href="/account?return=%2Fprep%2Fdashboard#records">書き出し・削除</a>';
   }
   let pastItems = null;
   function renderPast(items) {
@@ -357,8 +305,6 @@
     if (!items) return;
     const recs = recordsOf(items);
     renderState(recs);
-    $('dsh-past-form').hidden = !recs.length;
-    $('dsh-past-none').hidden = !!recs.length;
     if (items !== pastItems) { pastItems = items; setupPast(recs); }
   }
   function setupPast(recs) {
@@ -442,26 +388,14 @@
     const menu = $('dsh-menu');
     if (!box || !btn || !menu) return;
     box.hidden = false;
-    const badge = menu.querySelector('[data-account-badge]');
-    if (badge && window.AccountBadge) window.AccountBadge.mount(badge, 'prep', { layout: 'menu' });
+    const u = A.user();
+    $('dsh-mail').textContent = (u && u.email) || '';
     if (box.dataset.ready) return;
     box.dataset.ready = '1';
     const close = (focus) => { if (menu.hidden) return; menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (focus) btn.focus(); };
     btn.addEventListener('click', () => { menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); });
     document.addEventListener('click', (e) => { if (!box.contains(e.target)) close(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
-  }
-
-  /* 注記の「保存先の設定を開く」：右上のアカウントのメニューを開く（保存先の切り替えはその中） */
-  function setupMenuOpener() {
-    $('dsh-main').addEventListener('click', (e) => {
-      if (!e.target.closest('[data-open-menu]')) return;
-      e.stopPropagation();
-      window.scrollTo(0, 0);
-      if ($('dsh-menu').hidden) $('dsh-menu-b').click();
-      const sel = $('dsh-menu').querySelector('[data-acct-target]');
-      if (sel) sel.focus();
-    });
   }
 
   /* ───────── スマホ幅のアイコンとアバター（#719：アイコンの全面統一・右上は円形のアバター） ─────────
@@ -517,8 +451,6 @@
     let items;
     let places = viewNow();
     const draw = () => { const c = renderHome(items, local, places); renderNav(c ? c.href : null); };
-    setupClear(async (changed) => { if (changed) places = window.PrepPlaces ? await window.PrepPlaces.load(A) : viewNow(); draw(); });
-    setupMenuOpener();
     draw();   /* 端末の最後の箇所は、記録を待たずに先に出す */
     const loadPlaces = window.PrepPlaces ? window.PrepPlaces.load(A).then((v) => { places = v; }) : Promise.resolve();
     await Promise.all([
@@ -529,6 +461,8 @@
       renderPlan(),
     ]);
   }
+  /* #770：消す操作はアカウント設定にあるので、「戻る」で画面がそのまま復元されたときは読み直す */
+  window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
   if (!A || !CD) { showGate('ログインの機能を読み込めませんでした。時間をおいて開き直してください。'); return; }
   A.init().then((st) => {
     if (st && st.user) showDashboard(); else showGate(null);
