@@ -190,8 +190,8 @@ const bodyBox = (page) => page.evaluate(() => {
     check('K2 「…」を押すとメニューが開き、アカウントの中にアバターとアカウントのメニュー（#723）', menu.open && menu.acct && menu.av, JSON.stringify(menu));
     await shot(page, 'm-2-menu');
     await page.keyboard.press('Escape');
-    const icons = await page.evaluate(() => [...document.querySelectorAll('#cmp-dockl svg, #cmp-mnav svg, .cmp-pane-h svg')].filter((s) => s.getBoundingClientRect().width > 0).map((s) => s.getAttribute('class') || ''));
-    check('K11 ナビの行（#723：「…」）・下部ナビ・面の見出しのアイコンはすべて同じセット（svg.fg-ico）', icons.length >= 6 && icons.every((c) => /\bfg-ico\b/.test(c)), icons.join(' / '));
+    const icons = await page.evaluate(() => [...document.querySelectorAll('#cmp-dockl svg, #cmp-mnav svg, #cmp-pn .cmp-pn-band svg, .cmp-pane-h svg')].filter((s) => s.getBoundingClientRect().width > 0).map((s) => s.getAttribute('class') || ''));
+    check('K11 ナビの行（#723：「…」）・下部ナビ・帯・面の見出しのアイコンはすべて同じセット（svg.fg-ico）', icons.length >= 6 && icons.every((c) => /\bfg-ico\b/.test(c)), icons.join(' / '));
     await shot(page, 'm-0-read');
     allErrors.push(...page.errors, ...page.csp);
     await ctx.close();
