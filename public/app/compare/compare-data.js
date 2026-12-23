@@ -39,11 +39,12 @@
     mood: { indicative: '直説法', subjunctive: '接続法', optative: '希求法', imperative: '命令法', infinitive: '不定詞', participle: '分詞' },
   };
   const MORPH_ORDER = ['mood', 'tense', 'voice', 'person', 'case', 'gender', 'number'];
-  /* token：bible_data トークン、decoded：decodeMorph(token) の結果 */
-  function morphLabelJa(token, decoded) {
-    const d = decoded || {};
-    const parts = [POS_JA[token && token.class] || ''];
-    for (const k of MORPH_ORDER) parts.push((d[k] && MORPH_JA[k][d[k]]) || '');
+  /* token：bible_data トークン、decoded：decodeMorph(token) の結果。
+     ext（#758、七十人訳だけ）：この表に無い呼び名 { 項目 → { 値 → 名前 } }。MORPH_JA・POS_JA は「調べる」の選択肢にも使うので、新約に無い値はここに足さない */
+  function morphLabelJa(token, decoded, ext) {
+    const d = decoded || {}, x = ext || {}, cls = token && token.class;
+    const parts = [POS_JA[cls] || (x.class && x.class[cls]) || ''];
+    for (const k of ext ? MORPH_ORDER.concat('degree') : MORPH_ORDER) parts.push((d[k] && ((MORPH_JA[k] && MORPH_JA[k][d[k]]) || (x[k] && x[k][d[k]]))) || '');
     return parts.filter(Boolean).join('・');
   }
 

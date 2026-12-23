@@ -1,7 +1,7 @@
 /**
  * morph-decoder.js — 統一形態論デコーダ
  *
- * 供給: decodeMorph / entryPosCode / normalizeClass
+ * 供給: decodeMorph / decodeGlauxTag / entryPosCode / normalizeClass
  * 消費: syntax-analyzer.js / index.html / search-tool.html
  *
  * 設計方針:
@@ -197,14 +197,47 @@ function decodeMorph(e) {
 }
 
 // =============================================================
+// § 4-2. decodeGlauxTag — GLAUx の9桁の形態タグ（七十人訳 Swete 版、#758）
+// =============================================================
+
+// 桁：品詞・人称・数・時制・法・態・性・格・級。decodeMorph と同じ値の名前に直し、decodeMorph に通す。
+// 新約・CATSS 系のトークンはこの関数を通らない。
+const _GLAUX_CLASS = { n:'noun', v:'verb', a:'adj', l:'article', p:'pron', r:'prep', c:'conj', b:'conj', d:'adv', m:'num', i:'intj', g:'ptcl' };
+const _GLAUX = [
+    ['person', { 1:'1', 2:'2', 3:'3' }],
+    ['number', { s:'singular', p:'plural', d:'dual' }],
+    ['tense',  { p:'present', i:'imperfect', f:'future', a:'aorist', r:'perfect', l:'pluperfect', t:'future perfect' }],
+    ['mood',   { i:'indicative', s:'subjunctive', o:'optative', m:'imperative', n:'infinitive', p:'participle' }],
+    ['voice',  { a:'active', m:'middle', p:'passive' }],
+    ['gender', { m:'masculine', f:'feminine', n:'neuter', c:'common' }],
+    ['case',   { n:'nominative', g:'genitive', d:'dative', a:'accusative', v:'vocative' }],
+    ['degree', { c:'comparative', s:'superlative' }],
+];
+
+/**
+ * @param {string} tag - 例 'v3saia---'
+ * @returns {{ class, pos, tense, voice, mood, case, number, gender, person, degree }|null} 9桁でなければ null
+ */
+function decodeGlauxTag(tag) {
+    if (typeof tag !== 'string' || tag.length !== 9) return null;
+    const m = {};
+    _GLAUX.forEach(([k, t], i) => { m[k] = t[tag[i + 1]] || ''; });
+    // GLAUx は、中動と受動が同じ形になる時制（現在・未完了過去・完了・過去完了）で両者を区別せず m と付ける。どちらかに決めない。
+    if (m.voice === 'middle' && 'pirl'.includes(tag[3])) m.voice = 'middle or passive';
+    const cls = _GLAUX_CLASS[tag[0]] || '';
+    return Object.assign({ class: cls }, decodeMorph({ class: cls, morph: m }), { degree: m.degree });
+}
+
+// =============================================================
 // § 5. エクスポート（ブラウザ / Node.js 共用）
 // =============================================================
 
 if (typeof window !== 'undefined') {
     window.decodeMorph    = decodeMorph;
+    window.decodeGlauxTag = decodeGlauxTag;
     window.entryPosCode   = entryPosCode;
     window.normalizeClass = normalizeClass;
 }
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { decodeMorph, entryPosCode, normalizeClass, CLASS_TO_POS };
+    module.exports = { decodeMorph, decodeGlauxTag, entryPosCode, normalizeClass, CLASS_TO_POS };
 }

@@ -1,6 +1,6 @@
 # 七十人訳 Swete 版のデータ生成（キュー #756）
 
-出力は `public/assets/data/lxx-swete/`（章ごと JSON・meta.json・versemap.json・lemma-map.json）と `report/`。
+出力は `public/assets/data/lxx-swete/`（章ごと JSON・meta.json・versemap.json・lemma-map.json・sense-index.json）と `report/`。
 設計と実測値は [docs/development/fishgate-lxx-swete-data.md](../../docs/development/fishgate-lxx-swete-data.md)、ライセンスは [docs/DATA_LICENSE.md](../../docs/DATA_LICENSE.md) §7-9。
 
 ## 作り直し方
@@ -41,7 +41,9 @@ npm run test:lxx-swete
 | `swete.cjs` | 1書ぶんの読み込み・修正・整列。整列をまとめる章の表（`UNITS`） |
 | `verse-hand.json` | 節対応の人手の上書き（理由つき） |
 | `verse-rules.json` | 節対応の規則（`derive-rules.cjs` の生成物） |
-| `lemma-map.json` | GLAUx と NTSDB の見出し語の対応表 |
+| `lemma-map.json` | GLAUx と NTSDB の見出し語の対応表。`distinct`＝綴りは同じでも別の語、`capital`＝大文字でも固有名詞でない見出し（#758） |
+| `sense-index.cjs` | 見出し語 → NTSDB の索引 `sense-index.json` を作る（#758）。**NTSDB の見出しを増減したら `node scripts/lxx-swete/sense-index.cjs` で作り直す**（原典の取り寄せは要らない） |
+| `verify-words.cjs` | 語の詳細を全部の語で検査し、割合を数える（`--books` で書ごとの表、#758） |
 | `build.cjs`・`verify.cjs` | 生成・検査 |
 | `verify-display.cjs` | 画面での並べ方（`public/app/compare/compare-lxx.js`、#757）を全章で検査。対応なしの件数と空欄の件数の一致など |
 | `sources.json` | 入力の版・取得日・ライセンス |
