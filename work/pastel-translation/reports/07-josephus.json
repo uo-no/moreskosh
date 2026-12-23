@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 108,
+ "checked_excerpts": 143,
  "error_count": 0,
- "warning_count": 30,
+ "warning_count": 46,
  "errors": [],
  "warnings": [
   {
@@ -169,6 +169,14 @@
   },
   {
    "type": "terms_undeclared",
+   "id": "PL-J-0084",
+   "lemmas": [
+    "ιωαννησ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
    "id": "PL-J-0085",
    "lemmas": [
     "βαλτασαροσ",
@@ -237,9 +245,135 @@
    "count": 1
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-04.jsonl",
-   "excerpts": 35
+   "type": "terms_undeclared",
+   "id": "PL-J-0109",
+   "lemmas": [
+    "αγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0111",
+   "lemmas": [
+    "σαμαρειτησ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0115",
+   "lemmas": [
+    "χειρ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0117",
+   "lemmas": [
+    "τροποσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0119",
+   "lemmas": [
+    "συμβαινω",
+    "χραω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0120",
+   "lemmas": [
+    "αναιρεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0121",
+   "lemmas": [
+    "περσησ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0122",
+   "lemmas": [
+    "αγω",
+    "νομιζω",
+    "σημαινω"
+   ],
+   "count": 3
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0123",
+   "lemmas": [
+    "οροσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0127",
+   "lemmas": [
+    "χραω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0130",
+   "lemmas": [
+    "εισ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0132",
+   "lemmas": [
+    "δοκεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0134",
+   "lemmas": [
+    "αρχη"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0139",
+   "lemmas": [
+    "ανανοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0142",
+   "lemmas": [
+    "ανανιασ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0143",
+   "lemmas": [
+    "γιγνωσκω"
+   ],
+   "count": 1
   },
   {
    "type": "batch_not_done",
