@@ -877,6 +877,7 @@ a.cmp-btn { text-decoration: none; }
   /* ヘブライ語の語の詳細（赤版）も同じ位置に浮く */
   body:has(.cmp-mnav:not(:empty)) .red-detail { position: fixed; z-index: 31; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); max-height: 50vh; margin: 0; border-radius: var(--radius-l); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.35); }
   body:has(.cmp-mnav:not(:empty)) .cmp-body:has(.red-detail) { padding-bottom: calc(var(--nav-b) + var(--nav-h) + 50vh); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-body.cmp-paged:has(.cmp-lxx-d) > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + 50vh); }   /* #758：比較の頁でも、押した語を詳細の上まで送れるように */
 
   /* ── #723：比較のページ送り（1画面1節。横スワイプ／前・次。長い節はその頁の中だけ縦にスクロール） ── */
   .cmp-body.cmp-paged { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 0 !important; scrollbar-width: none; }
@@ -1094,7 +1095,7 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 .red-ml { color: var(--text-sub); }
 .red-none { color: var(--text-hint); }
 /* #701：旧約の「1節ずつ比較して読む」。ヘブライ語の行（札は行の上、本文の範囲だけ右から左）と取り込んだ訳の行を節のブロックに積む */
-.cmp-pane[data-unit="otcmp"] .cmp-body { padding-bottom: 0; }
+.cmp-pane[data-unit="otcmp"] .cmp-body, .cmp-pane[data-unit="otread"] .cmp-body:has(.cmp-lxx-d) { padding-bottom: 0; }
 .cmp-heb-row { margin-bottom: var(--space-xs); padding: 0 var(--space-xs); }
 .cmp-heb-row > .cmp-tr-tag { display: block; font-size: var(--cmp-tr, var(--text-body)); }   /* 札の大きさは訳の札にそろえる（#654 の SBLGNT と同じ） */
 .cmp-heb-row .red-text { line-height: 1.9; }
@@ -1104,6 +1105,18 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 .cmp-lxx-guide, .cmp-lxx-base { margin: 0 0 var(--space-sm); font-size: var(--text-caption); }
 .cmp-lxx-base { color: var(--text-main); }
 .cmp-lxx-t { font-family: var(--font-greek); font-size: var(--cmp-gk, var(--text-body-lg)); }
+/* #758：語を押すと下に詳細（帯の置き方は .red-detail と共通） */
+.cmp-lxx-w { cursor: pointer; border-radius: var(--radius-s); }
+.cmp-lxx-w:hover { background: var(--accent-light); }
+.cmp-lxx-w.on { background: var(--accent-mid); }
+.cmp-lxx-w:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cmp-lxx-dw { font-family: var(--font-greek); font-size: var(--text-title); color: var(--accent-dark); font-weight: var(--weight-semibold); }
+.cmp-lxx-gk { font-family: var(--font-greek); font-size: var(--text-body-lg); }
+.cmp-lxx-dn { margin: 0 0 var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-lxx-sh { margin: var(--space-sm) 0 2px; font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.cmp-lxx-sl { margin: var(--space-xs) 0 0; }
+.cmp-lxx-sg ul { margin: 0 0 var(--space-xs); padding-left: 1.2em; font-size: var(--text-caption); }
+.cmp-lxx-sg li > span { display: block; color: var(--text-sub); }
 .cmp-lxx-n, .cmp-lxx-k, .cmp-lxx-sup { font-family: var(--font-ui); font-size: var(--text-caption); color: var(--text-sub); margin-right: var(--space-xs); }
 .cmp-lxx-sup { padding: 0 var(--space-xs); border: 1px solid var(--border); border-radius: var(--radius-s); white-space: nowrap; }
 .cmp-lxx-x { margin-left: var(--space-sm); padding-left: var(--space-sm); border-left: 2px solid var(--border); border-radius: 0; }

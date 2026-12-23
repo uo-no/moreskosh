@@ -3,7 +3,7 @@
 /*
  * FishGate LXX（Swete 版・旧約39書）の章ごと JSON を作る（キュー #756）。
  *   node scripts/lxx-swete/build.cjs --tei <First1KGreek/data/tlg0527> --glaux <glaux/xml> [--check]
- * 出力：public/assets/data/lxx-swete/（章ファイル・meta.json・versemap.json・lemma-map.json）と scripts/lxx-swete/report/。
+ * 出力：public/assets/data/lxx-swete/（章ファイル・meta.json・versemap.json・lemma-map.json・sense-index.json）と scripts/lxx-swete/report/。
  * --check は書き込まず、手元の生成物と1バイトも違わないかを調べる。
  */
 const fs = require('fs');
@@ -15,6 +15,7 @@ const { loadSwete, readLexicon } = require('./swete.cjs');
 const { outBook, ranges } = require('./verses.cjs');
 const RULES = require('./verse-rules.json');
 const LEMMA_MAP = require('./lemma-map.json');
+const { senseIndex } = require('./sense-index.cjs');
 const SRC = require('./sources.json');
 
 const arg = (n) => { const i = process.argv.indexOf('--' + n); return i < 0 ? null : process.argv[i + 1]; };
@@ -145,7 +146,8 @@ files.set(path.join(OUT, 'meta.json'), rows({
   books,
 }));
 
-files.set(path.join(OUT, 'lemma-map.json'), rows({ license: LICENSE, note: 'GLAUx lemma -> NTSDB lemma, for lemmas whose dictionary form is chosen differently. spelling: spelling or form; voice: active/middle headword.', spelling: LEMMA_MAP.spelling, voice: LEMMA_MAP.voice }));
+files.set(path.join(OUT, 'lemma-map.json'), rows({ license: LICENSE, note: 'GLAUx lemma -> NTSDB lemma, for lemmas whose dictionary form is chosen differently. spelling: spelling or form; voice: active/middle headword. distinct: same letters but a different word (not linked). capital: capitalised in GLAUx but not a proper name.', spelling: LEMMA_MAP.spelling, voice: LEMMA_MAP.voice, distinct: LEMMA_MAP.distinct, capital: LEMMA_MAP.capital }));
+files.set(path.join(OUT, 'sense-index.json'), senseIndex([...chapters.values()].flatMap((c) => c.verses), LEMMA_MAP));
 
 /* 報告 */
 const tsv = (head, rs) => [head, ...rs].map((r) => r.map((x) => String(x).replace(/[\t\n]/g, ' ')).join('\t')).join('\n') + '\n';
