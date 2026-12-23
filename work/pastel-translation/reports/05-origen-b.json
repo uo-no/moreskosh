@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 142,
+ "checked_excerpts": 177,
  "error_count": 0,
- "warning_count": 84,
+ "warning_count": 105,
  "errors": [],
  "warnings": [
   {
@@ -236,6 +236,14 @@
     "ενδυω"
    ],
    "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0200",
+   "lemmas": [
+    "εκκλησιαστησ"
+   ],
+   "count": 1
   },
   {
    "type": "terms_undeclared",
@@ -548,12 +556,13 @@
    "type": "terms_undeclared",
    "id": "PL-T3b-0266",
    "lemmas": [
+    "εκκλησιαστησ",
     "ελλην",
     "εφιστημι",
     "κρατυσ",
     "ματαιοτησ"
    ],
-   "count": 4
+   "count": 5
   },
   {
    "type": "terms_undeclared",
@@ -694,9 +703,192 @@
    "count": 2
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-05.jsonl",
-   "excerpts": 35
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0303",
+   "lemmas": [
+    "κρατυσ",
+    "πειθω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0305",
+   "lemmas": [
+    "αλλοτριοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0307",
+   "lemmas": [
+    "κρατυσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0310",
+   "lemmas": [
+    "υπαγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0312",
+   "lemmas": [
+    "ελλην"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0314",
+   "lemmas": [
+    "βαρβαροσ",
+    "ελλην"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0315",
+   "lemmas": [
+    "βουλομαι",
+    "πειθω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0318",
+   "lemmas": [
+    "βαρβαροσ",
+    "ελλην",
+    "εοικα",
+    "κατασκευη"
+   ],
+   "count": 4
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0319",
+   "lemmas": [
+    "αλλοτριοσ",
+    "αναστασισ",
+    "βαρβαροσ",
+    "ελλην",
+    "επιτρεπω"
+   ],
+   "count": 5
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0321",
+   "lemmas": [
+    "απλοοσ",
+    "θλιψισ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0322",
+   "lemmas": [
+    "αλλοτριοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0324",
+   "lemmas": [
+    "ομολογεω",
+    "προσερχομαι"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0326",
+   "lemmas": [
+    "ματαιοτησ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0327",
+   "lemmas": [
+    "αναλογοσ",
+    "ομολογεω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0328",
+   "lemmas": [
+    "κρατυσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0330",
+   "lemmas": [
+    "νικαω",
+    "σκωληξ",
+    "στεφανοσ"
+   ],
+   "count": 3
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0332",
+   "lemmas": [
+    "ελαχυσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0333",
+   "lemmas": [
+    "αναλογοσ",
+    "ανανιασ",
+    "εβραιοσ",
+    "μισαηλ",
+    "ομολογεω"
+   ],
+   "count": 5
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0334",
+   "lemmas": [
+    "ομολογεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0335",
+   "lemmas": [
+    "νικαω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0336",
+   "lemmas": [
+    "νικαω",
+    "ομολογεω"
+   ],
+   "count": 2
   },
   {
    "type": "batch_not_done",
