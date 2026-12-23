@@ -797,7 +797,9 @@ ${CREDITS.map((c) => `<li>${esc(c)}</li>`).join('\n')}
      本文の組版（段組・字の大きさ・余白）は変えない。 */
   function withPrintView(html, footerLeft, base) {
     const F = base + 'assets/fonts/notoserif/';
-    const cssStr = (s) => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+    /* #769：題には検索語・検索 URL の値がそのまま入る。<style> の中では HTML の文字参照（esc）が効かず、「</style>」で <style> を抜けられるため、
+       < と改行は CSS の文字エスケープ（\3c など）にする。刷られる文字は変わらない */
+    const cssStr = (s) => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[<\n\r\f]/g, (c) => '\\' + c.charCodeAt(0).toString(16) + ' ') + '"';
     const extra = `
 /* ── 印刷用ビュー（/pdf、キュー #438）：書体の自前配信と柱。組版は上と同じ ── */
 @font-face { font-family: "GkSerif"; src: local("Noto Serif"), local("NotoSerif-Regular"), url("${F}NotoSerif-Regular.woff2") format("woff2"); unicode-range: U+0300-036F, U+0370-03FF, U+1F00-1FFF; font-weight: 400; }
@@ -817,7 +819,7 @@ ${CREDITS.map((c) => `<li>${esc(c)}</li>`).join('\n')}
     return html
       .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<link rel="stylesheet" href="${base}assets/fonts/fonts.css">`)
       .replace(/"Noto Serif CJK JP"/g, '"Noto Serif CJK JP", "Noto Serif JP"')
-      .replace('</style>', extra + '</style>');
+      .replace('</style>', () => extra + '</style>');   /* 関数で渡す：題の中の $' などを置換の記号として読ませない（#769） */
   }
 
   return { plan, render, loose, BookletError, LINK_HOST, POS, withPrintView, CREDIT_GLAUX, CREDIT_JA, EDITION_JA,

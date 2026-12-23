@@ -13,6 +13,8 @@
   function returnPath() {
     const r = new URLSearchParams(location.search).get('return');
     if (!r || !/^\/(?!\/)/.test(r) || /^\/account(\/?|\?.*)$/.test(r)) return null;
+    /* #769：「/\…」や「/<タブ>/…」を、ブラウザは別のサイトの URL（//…）として読む。同じサイトに解決されるものだけを通す */
+    try { if (new URL(r, location.origin).origin !== location.origin) return null; } catch (_) { return null; }
     return r;
   }
   const back = returnPath();

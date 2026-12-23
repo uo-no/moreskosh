@@ -856,7 +856,7 @@ async function _hlRenderHighlightList(app) {
             const previewHtml = verseText ? `<div class="list-item-preview">${_escH(verseText)}</div>` : '';
             const titleHtml = `<span class="hl-list-dot" data-color="${_escH(h.color)}"></span><span>${_escH(titleText)}</span>`;
             const subHtml   = `<div class="list-item-sub">${_escH(rangeLabel + ' · ' + _listMetaDate(h.createdAt))}</div>`;
-            return `<div class="list-item-card" role="link" tabindex="0" onclick="location.href='${href}'" onkeydown="if(event.target===this&&event.key==='Enter'){event.preventDefault();location.href='${href}'}"><div class="list-item-main"><div class="list-item-title">${titleHtml}</div>${previewHtml}${subHtml}</div></div>`;
+            return `<div class="list-item-card" role="link" tabindex="0" onclick="location.href=${_escH(JSON.stringify(href))}" onkeydown="if(event.target===this&&event.key==='Enter'){event.preventDefault();location.href=${_escH(JSON.stringify(href))}}"><div class="list-item-main"><div class="list-item-title">${titleHtml}</div>${previewHtml}${subHtml}</div></div>`;
         }).join('');
     } else if (_hlListFilter === 'all' && !totalHL) {
         rowsHtml = `<p class="list-item-empty">${_T('ui.noHighlightsYet', 'ハイライトはまだありません。読んでいて残しておきたい箇所を選んで色をつけることができます。')}</p>`;

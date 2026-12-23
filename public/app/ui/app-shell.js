@@ -1756,8 +1756,9 @@ function _listItemCard(opts) {
     const subHtml     = opts.sub ? `<div class="list-item-sub">${_escH(opts.sub)}</div>` : '';
     const metaHtml    = opts.meta ? `<div class="list-item-meta">${_escH(opts.meta)}</div>` : '';
     const hasHref = Boolean(opts.href);
-    const onclickAttr = hasHref ? ` onclick="location.href='${opts.href}'"` : '';
-    const keyboardAttr = hasHref ? ` tabindex="0" role="${opts.actions ? 'group' : 'link'}" onkeydown="if(event.target===this&&event.key==='Enter'){event.preventDefault();location.href='${opts.href}'}"` : '';
+    const hrefJs = hasHref ? _escH(JSON.stringify(opts.href)) : '';   /* #769：onclick の中の文字列。encodeURIComponent は ' を残すので、'…' では囲まない */
+    const onclickAttr = hasHref ? ` onclick="location.href=${hrefJs}"` : '';
+    const keyboardAttr = hasHref ? ` tabindex="0" role="${opts.actions ? 'group' : 'link'}" onkeydown="if(event.target===this&&event.key==='Enter'){event.preventDefault();location.href=${hrefJs}}"` : '';
     const actionsHtml = opts.actions ? `<div class="list-item-actions" onclick="event.stopPropagation()">${opts.actions}</div>` : '';
     return `<div class="list-item-card"${onclickAttr}${keyboardAttr}><div class="list-item-main">${titleHtml}${previewHtml}${subHtml}</div>${metaHtml}${actionsHtml}</div>`;
 }
@@ -1811,7 +1812,7 @@ async function showRecentVerses() {
         continueHtml = `
             <section class="rv-continue-section">
                 <div class="rv-section-label">${_T('ui.continueReading', '続きを読む')}</div>
-                <div class="rv-continue-card" role="link" tabindex="0" onclick="location.href='${href}'" onkeydown="if(event.target===this&&event.key==='Enter'){event.preventDefault();location.href='${href}'}">
+                <div class="rv-continue-card" role="link" tabindex="0" onclick="location.href=${_escH(JSON.stringify(href))}" onkeydown="if(event.target===this&&event.key==='Enter'){event.preventDefault();location.href=${_escH(JSON.stringify(href))}}">
                     <div class="rv-continue-loc">${_escH(bookName)} ${_escH(String(latest.chapter))}:${_escH(String(latest.verse))}</div>
                     ${previewHtml}
                     <div class="rv-continue-action">${_T('ui.readArrow', '読む →')}</div>
