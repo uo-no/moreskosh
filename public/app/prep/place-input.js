@@ -8,7 +8,7 @@
  *   正式名から「の福音書」「人への手紙」「への手紙」「の手紙」「の働き」を外した形（ルカ・ローマ・エペソ・使徒・ヤコブ）、
  *   「第一／第二／第三」「一／二／三」「Ⅰ／Ⅱ／Ⅲ」は先頭の数字に置き換える（ヨハネの手紙 第一 → 1ヨハネ。前にも後ろにも書ける）。
  *   ほかの訳の書名でよく使う形（ヘブライ・エフェソ・フィリピ・使徒言行録・による福音書 等）は ALIAS の表で読む。
- * 読めないもの（書名が分からない・章が書の章数を超える・終わりが始めより前）は null。呼び出し側は書と章の選択をその場に出す。
+ * 読めないもの（書名が分からない・章が書の章数を超える・終わりが始めより前）は null。呼び出し側は書き方の例をその場に出す。
  * 節が章に実在するかは、ここでは確かめない（開いた先のワークスペースが本文を読んでから確かめる）。
  */
 (function (root) {
@@ -85,23 +85,18 @@
     if (!okCh(r.ch)) return null;
     return r;
   }
-  /* 入力 → 箇所のパス（/prep/luk/1-1-2）| null。書名だけは読めたときの書のキーも返す（書と章の選択の初期値に使う） */
+  /* 入力 → 箇所のパス（/prep/luk/1-1-2）| null。*/
   function toPath(input, books, CD) {
     const r = parse(input, books, CD);
     if (!r) return null;
     return CD.placePath(r, r.ch2 == null && r.to === Infinity);
-  }
-  function bookOnly(input, books, CD) {
-    const s = String(input || '').normalize('NFKC').trim();
-    const m = /^(.+?)\s*[0-9]/.exec(s.replace(/^([1-3])\s*(?=\D)/, '$1'));
-    return resolveBook(m ? m[1] : s, books, CD);
   }
   /* 画面に出す短い書名（ルカの福音書 → ルカ、ヨハネの手紙 第一 → 1ヨハネ、黙示録 → 黙示録） */
   function shortName(name) {
     const x = splitNum(name);
     return x.base ? x.num + x.base : String(name || '');
   }
-  const api = { parse, toPath, bookOnly, resolveBook, shortName };
+  const api = { parse, toPath, resolveBook, shortName };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PrepPlaceInput = api;
 })(typeof window !== 'undefined' ? window : globalThis);

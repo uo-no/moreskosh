@@ -5,7 +5,7 @@
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium（ログイン中）で確かめる。
  *   D1. 1カラム：FishGate とアカウント → 続きから → 別の箇所を開く → 最近の備え → 過去の記録を探す → ご利用の状態1行。
  *       見出しに「ダッシュボード」の文字が無い。左レール・メニュー・語のカードが無い。有彩色が無い
- *   D2. 箇所入力：「ルカ 1:1–2」等が箇所URLへ移る。読めない入力は書と章の選択をその場に出し（書が読めたら選んだ状態）、そこから開ける
+ *   D2. 箇所入力：「ルカ 1:1–2」等が箇所URLへ移る。読めない入力は書き方の例つきの知らせをその場に出して留まる
  *   D3. 続きからカード：箇所名・記録の内訳・自分の訳文の置き場所・最後に触れた日。カードを押すとワークスペースが開く
  *   D4. 最近の備え：続きからの範囲は重ねず、最近触った順に最大5件。最近見た箇所（viewed_items）は読まない
  *   D5. 初めての面（続きも記録も無い）：箇所の入力が主役、下に「テーマから開く」。最近の備え・過去の記録を探すは出さない
@@ -13,7 +13,7 @@
  *   D7. 記録の読み込みに失敗しても、続きからと失敗の文を出して崩れない
  *   D8. 過去の記録を探す：箇所と中身で探し、その箇所の記録の面を開く
  *   D9. ご利用の状態は最下部の1行。使えない状態だけ「アカウント設定を開く」。利用規約・プライバシーポリシーはアカウントメニュー
- *   D10（#768）. 備えの棚のカード、状態の1行、記録0件では出さない（#770）、「書・章から選ぶ」、季節のカードの期間
+ *   D10（#768）. 備えの棚のカード、状態の1行、記録0件では出さない（#770）、入口は入力欄と「開く」だけ（#773）、季節のカードの期間
  *   D11（#770）. 下線リンクが無い。アカウントメニューは行全体が押せる項目で、保存先の選択は無い
  *
  * 実行：node tests/browser/verify-prep-dashboard.cjs  （SHOTS=<dir> でスクリーンショットを保存。DSF=2 で高精細）
@@ -216,7 +216,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       check(`D10 季節のカード：${date.slice(0, 10)} は ${names}`, got === names, got);
       await ctx.close();
     }
-    /* D10：状態の1行、棚の注記、「書・章から選ぶ」、検索の範囲の文言と照合の一致 */
+    /* D10：状態の1行、棚の注記、箇所の入口、検索の範囲の文言と照合の一致 */
     for (const [name, vp] of [['PC', PC], ['390', SP]]) {
       const { ctx, page } = await open(browser, vp, { last: '/prep/rom/8', items: ITEMS, local: { 'GAL.5': { entries: [{ label: '自分の訳文', verses: { 1: '御霊の実' } }] } } });
       await page.goto(base + '/prep/dashboard');
@@ -230,14 +230,9 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const got = { book: await find('ローマ'), full: await find('ルカの福音書'), ch: await find('1章'), ownTr: await find('御霊の実'), ownPlace: await find('ガラテヤ 5章'), lemma: await find('πίστις'), body: await find('種まき'), acctTr: await find('ヨハネ 3:16') };
       const none = await page.textContent('#dsh-past');
       check(`D10 ${name}：箇所名・語・メモの言葉で当たり、自分の訳文（本文・訳文だけの箇所）は当たらない`, got.book === 1 && got.full === 6 && got.ch === 7 && got.ownTr === 0 && got.ownPlace === 0 && got.lemma === 1 && got.body === 1 && got.acctTr === 0 && /記録のない箇所/.test(none), JSON.stringify(got));
-      /* #772：入口は入力欄1つ。一覧アイコンは入力欄の内側の右端で、欄・アイコン・「開く」が1行 */
-      const row = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const q = r('dsh-q'), i = r('dsh-pick-open'), g = r('dsh-find-go'); const b = document.getElementById('dsh-pick-open'); const mid = (x) => x.top + x.height / 2; return { inside: i.left >= q.left && i.right <= q.right + 0.5, line: Math.abs(mid(q) - mid(i)) <= 1 && Math.abs(mid(q) - mid(g)) <= 1 && g.left >= q.right, label: b.getAttribute('aria-label'), icon: !!b.querySelector('svg'), chips: document.querySelectorAll('#dsh-find-sec .dsh-chip').length }; });
-      check(`#772 ${name}：箇所を開く入口は入力欄1つ（一覧アイコンは欄の右端、「開く」まで1行、チップは無い）`, row.inside && row.line && row.label === '書・章から選ぶ' && row.icon && row.chips === 0, JSON.stringify(row));
-      await page.click('#dsh-pick-open');
-      await shot(page, `home-${name.toLowerCase()}-picker.png`);
-      const p1 = await page.evaluate(() => ({ open: !document.getElementById('dsh-pick').hidden, msg: document.getElementById('dsh-pick').textContent.includes('入力の例') || document.getElementById('dsh-pick-msg').textContent, buttons: Array.from(document.querySelectorAll('#dsh-pick button')).map((b) => b.textContent).join(), over: document.documentElement.scrollWidth - innerWidth }));
-      await page.click('#dsh-pick-open');
-      check(`D10 ${name}：「書・章から選ぶ」は常に押せて開閉できる。説明文は無く、ボタンは「開く」`, p1.open && p1.msg === '' && p1.buttons === '開く' && p1.over <= 0 && await page.isHidden('#dsh-pick'), JSON.stringify(p1));
+      /* #773：入口は入力欄と「開く」だけで、1行。一覧アイコンも書・章の選択欄も無い */
+      const row = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const q = r('dsh-q'), g = r('dsh-find-go'); const sec = document.getElementById('dsh-find-sec'); const mid = (x) => x.top + x.height / 2; return { line: Math.abs(mid(q) - mid(g)) <= 1 && g.left >= q.right, buttons: Array.from(sec.querySelectorAll('button')).map((b) => b.textContent).join(), fields: sec.querySelectorAll('input, select').length, msg: document.getElementById('dsh-msg').textContent, over: document.documentElement.scrollWidth - innerWidth }; });
+      check(`#773 ${name}：箇所を開く入口は入力欄と「開く」だけ（1行、選択欄なし）`, row.line && row.buttons === '開く' && row.fields === 1 && row.msg === '' && row.over <= 0, JSON.stringify(row));
       const hrefs = await page.$$eval('#dsh-recent .dsh-book-card', (a) => a.map((x) => x.getAttribute('href')));
       await Promise.all([page.waitForURL((u) => u.pathname === hrefs[0], { timeout: 15000 }), page.click('#dsh-recent .dsh-book-card')]);
       check(`D10 ${name}：棚のカードからその箇所が開く`, new URL(page.url()).pathname === hrefs[0] && page.errors.length === 0, page.url());
@@ -253,15 +248,22 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       check('D2 「ルカ1章1–2節」で /prep/luk/1-1-2 が開く', /\/prep\/luk\/1-1-2$/.test(page.url()), page.url());
       await page.goto(base + '/prep/dashboard');
       await waitReady(page);
+      /* #773：章だけ・旧約の書名も、従来どおり開く */
+      for (const [input, path] of [['ルカ1章', '/prep/luk/1'], ['創世記 1:1', '/prep/gen/1-1']]) {
+        await page.goto(base + '/prep/dashboard');
+        await waitReady(page);
+        await page.fill('#dsh-q', input);
+        await Promise.all([page.waitForURL((u) => u.pathname === path, { timeout: 15000 }), page.click('#dsh-find-go')]);
+        check(`D2 「${input}」で ${path} が開く`, new URL(page.url()).pathname === path, page.url());
+      }
+      await page.goto(base + '/prep/dashboard');
+      await waitReady(page);
       await page.fill('#dsh-q', 'ルカ 99');
-      await page.press('#dsh-q', 'Enter');
-      await page.waitForSelector('#dsh-pick:not([hidden])', { timeout: 5000 });
-      await shot(page, 'home-390-pick.png');
-      const p = await page.evaluate(() => ({ msg: document.getElementById('dsh-pick-msg').textContent, book: document.getElementById('dsh-book').value, url: location.pathname, focus: document.activeElement && document.activeElement.id, over: document.documentElement.scrollWidth - innerWidth }));
-      check('D2 読めない入力（ルカ 99）は止めず、書と章の選択をその場に出す（書はルカを選んだ状態）', /\/prep\/dashboard$/.test(p.url) && /読み取れませんでした/.test(p.msg) && p.book === 'LUK' && p.focus === 'dsh-book' && p.over <= 0, JSON.stringify(p));
-      await page.fill('#dsh-ch', '2');
-      await Promise.all([page.waitForURL(/\/prep\/luk\/2$/, { timeout: 15000 }), page.click('#dsh-open button[type="submit"]')]);
-      check('D2 補助の書・章から開ける（/prep/luk/2）', /\/prep\/luk\/2$/.test(page.url()), page.url());
+      await page.click('#dsh-find-go');
+      await page.waitForFunction(() => document.getElementById('dsh-msg').textContent !== '', null, { timeout: 5000 });
+      await shot(page, 'home-390-unreadable.png');
+      const p = await page.evaluate(() => ({ msg: document.getElementById('dsh-msg').textContent, url: location.pathname, focus: document.activeElement && document.activeElement.id, over: document.documentElement.scrollWidth - innerWidth }));
+      check('D2 読めない入力（ルカ 99）は、例つきの知らせを出してその場に留まる', /\/prep\/dashboard$/.test(p.url) && p.msg === '「ルカ 99」を箇所として読み取れませんでした。例：ルカ 1:1–2、ルカ1章' && p.focus === 'dsh-q' && p.over <= 0, JSON.stringify(p));
       await ctx.close();
     }
     /* #702：キーボード相当（visualViewport の高さが縮んだ状態）ではボトムナビを隠し、戻すと元どおり */
