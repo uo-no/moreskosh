@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 69,
+ "checked_excerpts": 106,
  "error_count": 0,
- "warning_count": 3,
+ "warning_count": 2,
  "errors": [],
  "warnings": [
   {
@@ -19,11 +19,6 @@
     "πολυσ"
    ],
    "count": 1
-  },
-  {
-   "type": "batch_not_done",
-   "batch": "batch-03.jsonl",
-   "excerpts": 37
   }
  ]
 }
