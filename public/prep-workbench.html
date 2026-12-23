@@ -33,6 +33,7 @@
 html, body { height: 100%; }
 body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-family: var(--font-ui); overflow: hidden; }
 .cmp-root { height: 100%; display: flex; flex-direction: column; }
+.cmp-boot { margin: 0; padding: var(--space-lg); text-align: center; }
 
 /* 箇所バー */
 /* #660：3つの区画［FishGate（ホーム）｜箇所指定｜集めたもの・書き出す・アカウント］。箇所指定は中央に置く。
@@ -384,6 +385,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-mine-set { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; flex: 1 1 100%; }
 .cmp-mine-set li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); }
 .cmp-mine-set .cmp-mine-lab { color: var(--text-main); }
+.cmp-mine-ask { flex: 1 1 100%; }
 .cmp-mine-st.is-none { color: var(--text-hint); }
 /* #689 「自分の訳としてコピーに入れる」の印（訳名ごと・この端末だけ） */
 .cmp-mine-own { display: inline-flex; align-items: center; gap: var(--space-xs); color: var(--text-sub); cursor: pointer; }
@@ -1135,7 +1137,7 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
   <div class="cmp-look" id="cmp-look" hidden></div>
   <div class="cmp-hint cmp-span" id="cmp-span" role="group" aria-label="章ごとの表示" hidden></div>
   <div class="cmp-hint" id="cmp-hint" role="note" hidden></div>
-  <main class="cmp-main" id="cmp-main"></main>
+  <main class="cmp-main" id="cmp-main"><p class="cmp-loading cmp-boot" role="status">読み込んでいます…</p></main>
   <section class="cmp-lookup" id="cmp-lookup" aria-label="調べる" hidden></section>
   <section class="cmp-wcard" id="cmp-wcard" aria-label="選んだ語" hidden></section>
   <div class="cmp-dockl" id="cmp-dockl" hidden></div>

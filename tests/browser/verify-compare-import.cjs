@@ -269,7 +269,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   await page.click(`${MINE} [data-mpop="cf-ok"]`); await page.waitForTimeout(150);
   check('#708 「やめる」：未保存の貼り付けがあれば確認を出し、「消して閉じる」でポップアップが閉じる', cf.startsWith('貼った内容はまだ保存していません。閉じると消えます。') && !!(await page.$(`${MINE}[hidden]`)), cf);
   await ensureOpen(page);
-  await page.click(`${MINE} .cmp-mine-set li[data-label="口語訳"] [data-mine="delete"]`); await page.waitForTimeout(200);
+  await page.click(`${MINE} .cmp-mine-set li[data-label="口語訳"] [data-mine="delete"]`); await page.click(`${MINE} .cmp-mine-set li[data-label="口語訳"] [data-mine="delete-yes"]`); await page.waitForTimeout(200);
   const del = (await store())['1PE.2'];
   check('削除：その訳のこの箇所の分（合節を含む）が消え、他の訳は残る', !del.entries.some((e) => e.label === '口語訳') && del.entries.some((e) => e.label === '私訳'), JSON.stringify(del.entries.map((e) => e.label)));
 

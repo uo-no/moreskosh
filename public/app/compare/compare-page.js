@@ -2300,9 +2300,9 @@
         const n = mineHave(mineEntry(ch, l)).length;
         h += `<li data-label="${esc(l)}"><span class="cmp-mine-lab">${esc(l)}</span><span class="cmp-mine-st${n ? '' : ' is-none'}">${n ? `取り込み済み（${n}節）` : 'まだ'}</span><span class="cmp-mine-act">`
           + btn('edit', l, n ? '貼り直す' : '貼る')
-          + (n ? btn('delete', l, '削除', `「${l}」のこの箇所の分を削除`) : '')
+          + (n ? btn('delete', l, '訳文を削除', `「${l}」のこの箇所の訳文をこの端末から削除する`) : '')
           + (i > 0 ? btn('up', l, '↑', `「${l}」を前へ`) : '')
-          + btn('unset', l, '外す', `「${l}」を比較セットから外す`) + '</span>' + ownBox(l) + '</li>';
+          + btn('unset', l, 'セットから外す', `「${l}」を比較セットから外す（訳文は残る）`) + '</span>' + ownBox(l) + '</li>';
       });
       h += '</ol>';
     } else h += '<span class="cmp-mine-st is-none">（まだありません）</span>';
@@ -2311,10 +2311,11 @@
       h += '<ul class="cmp-mine-set cmp-mine-out">';
       for (const e of outside) {
         h += `<li data-label="${esc(e.label)}"><span class="cmp-mine-lab">${esc(e.label)}</span><span class="cmp-mine-st">セット外（${mineHave(e).length}節）</span><span class="cmp-mine-act">`
-          + btn('addset', e.label, 'セットに加える') + btn('edit', e.label, '貼り直す') + btn('delete', e.label, '削除', `「${e.label}」のこの箇所の分を削除`) + '</span>' + ownBox(e.label) + '</li>';
+          + btn('addset', e.label, 'セットに加える') + btn('edit', e.label, '貼り直す') + btn('delete', e.label, '訳文を削除', `「${e.label}」のこの箇所の訳文をこの端末から削除する`) + '</span>' + ownBox(e.label) + '</li>';
       }
       h += '</ul>';
     }
+    if (ch.set.length || outside.length) h += '<p class="cmp-mine-note">「セットから外す」は比較の並びから外すだけで、訳文は残ります。「訳文を削除」は、この箇所の訳文をこの端末から消します。</p>';
     if (ch.set.length || outside.length) h += '<p class="cmp-mine-note cmp-mine-ownnote">印を付けた訳名だけが、記録のコピー（書式つき・Markdown）に入ります。印はこの端末だけに保存します。</p>';
     h += '<span class="cmp-mine-add"><input type="text" class="cmp-mine-addin" maxlength="60" placeholder="訳名" aria-label="比較セットに加える訳名">'
       + '<span class="cmp-mine-act"><button type="button" data-mine="plan">比較セットに加える</button></span></span></div>';
@@ -2825,6 +2826,19 @@
     MP.label = null;
     rerenderMine(msg, { fresh: true });
   }
+  /* #768：削除の確認は、ブラウザ標準の confirm でなく、その行の中で出す（ホームの「消す」と同じ型）。取り消せないことを書く */
+  function mineAskDelete(btnEl, label) {
+    const li = btnEl.closest('li');
+    if (!li) return;
+    if (!li.querySelector('.cmp-mine-ask')) {
+      const d = document.createElement('div');
+      d.className = 'cmp-mine-ask';
+      d.innerHTML = `<p class="cmp-mine-note">「${esc(label)}」のこの箇所（${mineRefText()}）の訳文を、この端末から削除します。取り消せません。</p>`
+        + `<span class="cmp-mine-act"><button type="button" data-mine="delete-yes" data-label="${esc(label)}">削除する</button><button type="button" data-mine="delete-no" data-label="${esc(label)}">やめる</button></span>`;
+      li.appendChild(d);
+    }
+    li.querySelector('[data-mine="delete-no"]').focus();
+  }
   /* 削除はその訳のこの箇所の分だけ。章に何も残らなければ、その訳を比較セットからも外す */
   function mineDelete(label) {
     const ch = mineChapter();
@@ -3083,7 +3097,9 @@
     else if (act === 'review') mineImport(body, { review: true });
     else if (act.startsWith('rv-')) mineReviewOp(act, Number(mb.dataset.i), body);
     else if (act === 'goto' && mb.dataset.ref) { const r = CD.parseRef(mb.dataset.ref, bookList()); mineGoto = null; minePopClose({ restore: false }); if (r) navigate(r); }
-    else if (act === 'delete' && label != null && window.confirm('「' + label + '」のこの箇所（' + S.ref.book + ' ' + S.ref.ch + ':' + S.ref.from + '–' + S.ref.to + '）の貼った本文を、この端末から削除します。')) mineDelete(label);
+    else if (act === 'delete' && label != null) mineAskDelete(mb, label);
+    else if (act === 'delete-yes' && label != null) mineDelete(label);
+    else if (act === 'delete-no') { const li = mb.closest('li'); mb.closest('.cmp-mine-ask').remove(); const d = li && li.querySelector('[data-mine="delete"]'); if (d) d.focus(); }
     else if (act === 'up' || act === 'unset' || act === 'addset' || act === 'plan') mineSetOp(act, label, body);
     else if (act === 'ext') extReceive();
     else if ((act === 'ext-over' || act === 'ext-rename') && minePending) extApply(minePending.key, minePending.payload, act === 'ext-over' ? 'overwrite' : 'rename');

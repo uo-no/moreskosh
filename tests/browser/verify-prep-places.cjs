@@ -182,15 +182,27 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
         await homeReady(b.page);
         const read = () => b.page.evaluate(() => ({ cont: (document.querySelector('#dsh-cont') || { getAttribute: () => null }).getAttribute('href'), rows: [...document.querySelectorAll('#dsh-recent .dsh-item')].map((x) => [x.getAttribute('href'), x.textContent]), over: document.documentElement.scrollWidth - innerWidth }));
         const d = await read();
-        check(`P2 ${name}：別の端末でも続きからが出て、最近の備えが時刻の順（記録と訳文）に並ぶ`, d.cont === '/prep/luk/1-1-2' && d.rows.map((r) => r[0]).join() === '/prep/rom/8-28,/prep/gal/5,/prep/eph/2-8' && /自分の訳文は別の端末/.test(d.rows[1][1]) && d.over <= 0, JSON.stringify(d));
+        check(`P2 ${name}：別の端末でも続きからが出て、最近の備えが時刻の順（記録と訳文）に並ぶ`, d.cont === '/prep/luk/1-1-2' && d.rows.map((r) => r[0]).join() === '/prep/rom/8-28,/prep/gal/5,/prep/eph/2-8' && /自分の訳文：あり（別の端末）/.test(d.rows[1][1]) && d.over <= 0, JSON.stringify(d));
         await shot(b.page, `home-synced-${name}`);
         await b.page.click('[data-clear="ask"]');
         await shot(b.page, `home-clear-ask-${name}`);
         await b.page.click('[data-clear="no"]');
         check(`P3 ${name}：「やめる」では何も消えない`, (await read()).rows.length === 3 && copy.placeWrites.length === 0);
+        /* #768：別の端末の訳文があるときは、置き場所と保存先の設定への入口を添える。ボタンでアカウントのメニューが開く */
+        await b.page.click('[data-open-menu]');
+        check(`P2 ${name}：「保存先の設定を開く」でアカウントのメニューが開く`, await b.page.isVisible('#dsh-menu [data-acct-target]'));
+        await b.page.keyboard.press('Escape');
         await b.page.click('[data-clear="ask"]');
         await b.page.click('[data-clear="yes"]');
         await b.page.waitForFunction(() => /消しました/.test(document.body.innerText));
+        /* #768：「元に戻す」で、消す前の続きから・最近の備えに戻る */
+        await b.page.click('[data-clear="undo"]');
+        await b.page.waitForFunction(() => /元に戻しました/.test(document.body.innerText));
+        const undone = await read();
+        check(`P3 ${name}：「元に戻す」で消す前の表示に戻る`, undone.cont === d.cont && JSON.stringify(undone.rows) === JSON.stringify(d.rows) && copy.places.last_path === '/prep/luk/1-1-2' && !copy.places.cleared_at, JSON.stringify({ undone, w: copy.places }));
+        await b.page.click('[data-clear="ask"]');
+        await b.page.click('[data-clear="yes"]');
+        await b.page.waitForFunction(() => /^消しました/m.test(document.getElementById('dsh-clear').textContent));
         const after = await read();
         const w = copy.places;
         check(`P3 ${name}：消すと続きから・最近の備えが消え、アカウントの箇所は空。記録は残る`, !after.cont && after.rows.length === 0 && w.last_path === null && w.recent.length === 0 && !!w.cleared_at && copy.items.length === 2, JSON.stringify({ after, w }));

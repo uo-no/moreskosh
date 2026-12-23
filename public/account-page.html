@@ -65,7 +65,7 @@ a.acct-btn { display: inline-flex; align-items: center; justify-content: center;
 .acct-card .acct-confirm p { color: var(--text-main); }
 .acct-lbl { font-size: 13.5px; color: var(--acct-sub); margin: 0; }
 .acct-card p.acct-state a { color: var(--accent); font-size: 13.5px; white-space: nowrap; }
-#acct-confirm-export { margin-bottom: var(--space-lg); }
+#acct-confirm-export, #acct-rec-export { margin-bottom: var(--space-lg); }
 [hidden] { display: none !important; }
 /* ───── ログイン前（認証画面）：Linear の作法（#604）＋見た目の詰め（#609） ───── */
 /* #609 グレーの階調：無彩色（zinc 系）1本に揃え、背景 96%＞面 100%＞枠 90%／入力枠 84%＞補助文字 65%＞副文字 46%＞主文字 と段階化する。
@@ -172,6 +172,28 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
                 <button class="acct-btn sub" id="acct-export" type="button" data-export="json">全部の控えを書き出す</button>
             </div>
             <ul class="acct-pdfs" id="acct-pdfs" hidden></ul>
+        </section>
+
+        <section class="acct-card" aria-labelledby="records-h" id="records">
+            <h2 id="records-h">FishGate の記録</h2>
+            <p>記録（語カード・メモ・記録した箇所や節）を、まとめて消せます。退会とは別で、アカウントと契約はそのままです。1件ずつ消すときは、ワークスペースの「記録」から外します。</p>
+            <div class="acct-row"><button class="acct-btn danger" id="acct-rec-delete" type="button">記録を全部消す</button></div>
+            <p class="acct-state" id="acct-rec-msg" role="status" aria-live="polite" hidden></p>
+            <div class="acct-confirm" id="acct-rec-confirm" hidden>
+                <p id="acct-rec-count">記録を確かめています…</p>
+                <p>消えるもの：記録（語カード・メモ・並行箇所／相互参照／検索から記録した箇所・記録した節）。<br>
+                消えないもの：自分の訳文、ハイライト（色の線）、保存した探し方、アカウント、契約。<br>
+                記録だけで残っていた箇所は、ホームの「最近の備え」に出なくなります。</p>
+                <p>消すと元に戻せません。先に「全部の控え」で書き出すと、消える記録がすべて残ります。</p>
+                <div class="acct-row" id="acct-rec-export">
+                    <button class="acct-btn sub" type="button" data-export="json">全部の控えを書き出す</button>
+                    <button class="acct-btn sub" type="button" data-export="txt">テキストで書き出す（メモと訳文）</button>
+                </div>
+                <div class="acct-row">
+                    <button class="acct-btn danger go" id="acct-rec-go" type="button" disabled>記録を削除する</button>
+                    <button class="acct-btn sub" id="acct-rec-cancel" type="button">やめる</button>
+                </div>
+            </div>
         </section>
 
         <section class="acct-card acct-danger" aria-labelledby="acct-delete-h">

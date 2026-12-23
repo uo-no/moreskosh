@@ -54,8 +54,10 @@
       loadStudentStatus();
       loadBilling();
       loadCredit();
+      scrollToRecords();
     } else {
       $('acct-confirm').hidden = true;
+      recClose(); recMsg('');
       if ($('acct-email-form').hidden) $('acct-email-open').hidden = false;
     }
   }
@@ -270,6 +272,43 @@
       ul.appendChild(li);
     }
     ul.hidden = rows.length === 0;
+  }
+
+  /* ───────── FishGate の記録を全部消す（#768。退会とは別。自分の訳文・ハイライト・保存した探し方は残す） ───────── */
+  const RECORD_KINDS = ['word_card', 'memo', 'parallel', 'xref', 'search', 'passage'];
+  function recMsg(text) { const m = $('acct-rec-msg'); m.textContent = text || ''; m.hidden = !text; }
+  function recClose() { $('acct-rec-confirm').hidden = true; $('acct-rec-delete').hidden = false; }
+  $('acct-rec-delete').addEventListener('click', async (ev) => {
+    const open = ev.currentTarget;
+    const count = $('acct-rec-count'), go = $('acct-rec-go');
+    recMsg(''); open.hidden = true; go.disabled = true;
+    count.textContent = '記録を確かめています…';
+    $('acct-rec-confirm').hidden = false; $('acct-rec-cancel').focus();
+    try {
+      /* 利用が終わっていると、記録は読めも消せもしない（RLS）。0件と取り違えないよう、先に確かめる */
+      const acc = await A.prepAccess();
+      if (!acc.allowed) { count.textContent = 'FishGate のご利用中でないため、記録は消せません。書き出しはできます。すべて消すには退会してください。'; return; }
+      const n = (await A.collected.listAll()).filter((r) => RECORD_KINDS.includes(r.kind)).length;
+      count.textContent = n ? `記録を${n >= 1000 ? '1000件以上' : n + '件'}、すべて消します。` : '消せる記録はありません。';
+      go.disabled = !n;
+    } catch (e) { count.textContent = '記録を確かめられませんでした。時間をおいてもう一度お試しください。'; }
+  });
+  $('acct-rec-cancel').addEventListener('click', () => { recClose(); $('acct-rec-delete').focus(); });
+  $('acct-rec-go').addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    busy(btn, true);
+    try {
+      const n = await A.collected.removeAllRecords();
+      recClose();
+      recMsg(`記録を${n}件消しました。`);
+    } catch (e) { $('acct-rec-count').textContent = '消せませんでした。接続を確かめて、もう一度お試しください。'; busy(btn, false); }
+  });
+  /* /account#records で来たときは、記録の欄まで送る（欄はログインの確認の後に出るので、ここで送る） */
+  let toRecords = location.hash === '#records';
+  function scrollToRecords() {
+    if (!toRecords) return;
+    toRecords = false;
+    requestAnimationFrame(() => $('records').scrollIntoView());
   }
 
   /* ───────── 退会（確認1段） ───────── */

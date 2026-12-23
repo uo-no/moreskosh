@@ -13,13 +13,14 @@
  *   D7. 記録の読み込みに失敗しても、続きからと失敗の文を出して崩れない
  *   D8. 過去の記録を探す：箇所と中身で探し、その箇所の記録の面を開く
  *   D9. ご利用の状態は最下部の1行。使えない状態だけ「アカウント設定を開く」。利用規約・プライバシーポリシーはアカウントメニュー
+ *   D10（#768）. 備えの棚のカード、状態の1行、記録0件の空表示、「書・章から選ぶ」、季節のカードの期間
  *
  * 実行：node tests/browser/verify-prep-dashboard.cjs  （SHOTS=<dir> でスクリーンショットを保存。DSF=2 で高精細）
  */
 'use strict';
 const path = require('path');
 const { chromium } = require('playwright');
-const { signInBrowser, SB } = require('./lib/account-session.cjs');
+const { signInBrowser, SB, STORAGE_KEY, sessionJson } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
 const SHOTS = process.env.SHOTS || '';
@@ -28,6 +29,9 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
 const PC = { width: 1400, height: 900 };
 const SP = { width: 390, height: 844 };
 const day = (n) => new Date(Date.now() - n * 86400e3).toISOString();
+require('../../public/app/prep/dashboard-picks.js');   /* package.json が module なので、globalThis.PrepPicks に入る */
+const PICKS = globalThis.PrepPicks;
+const seasonNames = (d = new Date()) => { const md = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return PICKS.themes.filter((t) => !t.show || (md >= t.show[0] && md <= t.show[1])).map((t) => t.name).join(); };
 /* 記録（アカウント）：7章分。最近触った順は ROM.8 > JHN.3 > MAT.5 > LUK.1 > EPH.2 > ACT.2 > REV.1 */
 const ITEMS = [
   { id: 'a', kind: 'word_card', book: 'LUK', chapter: 1, verse: 1, verse_end: null, lemma: 'πίστις', strong: 'G4102', updated_at: day(4) },
@@ -94,7 +98,9 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
         secs, h1: document.querySelector('h1').textContent.trim(), title: document.title, dash: /ダッシュボード/.test(document.body.innerText),
         heads: [...document.querySelectorAll('#dsh-main h2')].filter(vis).map((h) => h.textContent),
         cont: c ? { href: c.getAttribute('href'), t: c.querySelector('.dsh-cont-p').textContent, m: [...c.querySelectorAll('.dsh-cont-m')].map((e) => e.textContent) } : null,
-        rows: [...document.querySelectorAll('#dsh-recent .dsh-item')].map((a) => ({ href: a.getAttribute('href'), p: a.querySelector('.dsh-item-p').textContent, m: (a.querySelector('.dsh-item-m') || {}).textContent || '' })),
+        rows: [...document.querySelectorAll('#dsh-recent .dsh-item')].map((a) => ({ href: a.getAttribute('href'), p: a.querySelector('.dsh-item-p').textContent, m: [...a.querySelectorAll('.dsh-item-m')].map((e) => e.textContent).join('|') })),
+        state: vis(document.getElementById('dsh-state')) ? document.getElementById('dsh-state').firstChild.textContent : '', stateLink: (document.querySelector('#dsh-state a') || { getAttribute: () => null }).getAttribute('href'),
+        none: vis(document.getElementById('dsh-past-none')), pastInput: vis(document.getElementById('dsh-past-q')),
         hero: vis(document.getElementById('dsh-hero')), themes: [...document.querySelectorAll('#dsh-themes .dsh-card-n')].filter(vis).map((e) => e.textContent),
         words: !!document.getElementById('dsh-words'), past: vis(document.getElementById('dsh-past-sec')),
         plan: document.getElementById('dsh-plan').textContent, planGo: vis(document.getElementById('dsh-plan-go')), planLines: Math.round(document.querySelector('.dsh-plan').getBoundingClientRect().height),
@@ -119,7 +125,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       check(`D3 ${name}：続きからに箇所名・記録の内訳・自分の訳文の置き場所・最後に触れた日`, d.cont && d.cont.href === '/prep/luk/1-1-4' && d.cont.t === 'ルカ 1:1–4'
         && d.cont.m.join('|') === `記録：語カード 1・メモ 1・並行箇所 1・相互参照 1・検索から 1・『調べる』から 1|自分の訳文：あり（この端末）|最後に触れた日：${md(0)}`, JSON.stringify(d.cont));
       check(`D4 ${name}：最近の備えは続きからを重ねず、最近触った順に5件`, JSON.stringify(d.rows.map((x) => x.href)) === JSON.stringify(['/prep/rom/8-28', '/prep/jhn/3-16', '/prep/mat/5-3', '/prep/eph/2-8', '/prep/act/2-1']), JSON.stringify(d.rows));
-      check(`D4 ${name}：訳文のある箇所は「自分の訳文あり」。viewed_items は読まない`, /^自分の訳文あり・\d+月\d+日$/.test(d.rows[1].m) && reads.viewed === 0 && reads.collected === 1, JSON.stringify(reads));
+      check(`D4 ${name}：訳文のある箇所は「自分の訳文あり」。viewed_items は読まない`, /^記録：なし\|自分の訳文：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：[^|]*\|自分の訳文：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：なし\|自分の訳文：あり（この端末）/.test(d.rows[1].m) && reads.viewed === 0 && reads.collected === 1, JSON.stringify(reads));
       check(`D9 ${name}：ご利用の状態は最下部の1行（使える状態ではボタンなし）`, /ご利用中です/.test(d.plan) && !d.planGo && d.planLines < 60, JSON.stringify({ plan: d.plan, h: d.planLines }));
       if (name !== 'PC') check(`D6 ${name}：下部ナビは［ホーム｜読む｜記録する］、読む・記録するは続きからの箇所へ`, d.nav === 'ホーム,読む,記録する' && d.navHref === '/prep/dashboard,/prep/luk/1-1-4#m=text,/prep/luk/1-1-4#m=collected' && !d.off, JSON.stringify(d));
       check(`D1 ${name}：ページのエラーなし`, page.errors.length === 0, page.errors.join(' | '));
@@ -178,7 +184,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await waitReady(page);
       await shot(page, 'home-390-no-records.png');
       const d = await read(page);
-      check('D5 記録が1件も無ければ、最近の備え・過去の記録を探すを出さない', d.secs.join() === 'dsh-cont-sec,dsh-find-sec,dsh-plan' && d.cont.m.join('|') === '記録：まだありません|自分の訳文：まだありません' && !d.themes.length, JSON.stringify(d));
+      check('D5 記録が1件も無ければ、棚は出さず、記録の欄は理由の分かる空の表示', d.secs.join() === 'dsh-cont-sec,dsh-find-sec,dsh-past-sec,dsh-plan' && d.none && !d.pastInput && d.state === '記録 0件' && d.cont.m.join('|') === '記録：まだありません|自分の訳文：まだありません' && !d.themes.length, JSON.stringify(d));
       await ctx.close();
     }
     /* D5：初めての面 */
@@ -188,9 +194,45 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await waitReady(page);
       await shot(page, `home-${name.toLowerCase()}-first.png`);
       const d = await read(page);
-      check(`D5 ${name}：初めての面は箇所の入力が主役、下にテーマ3枚。ほかの枠は出さない`, d.hero && d.secs.join() === 'dsh-find-sec,dsh-theme-sec,dsh-plan' && d.heads.join() === '今日は、どこを開きますか。,テーマから開く' && d.themes.join() === 'イースター,ローマ書,山上の説教' && !d.cont && !d.past, JSON.stringify(d));
+      check(`D5 ${name}：初めての面は箇所の入力が主役、下にテーマ（季節のカードは期間内だけ）。ほかの枠は出さない`, d.hero && d.secs.join() === 'dsh-find-sec,dsh-theme-sec,dsh-plan' && d.heads.join() === '今日は、どこを開きますか。,テーマから開く' && d.themes.join() === seasonNames() && !d.cont && !d.past, JSON.stringify(d));
       check(`D5 ${name}：はみ出しなし・エラーなし`, d.over <= 0 && page.errors.length === 0, `over=${d.over} ${page.errors.join(' | ')}`);
       if (name !== 'PC') check(`D6 ${name}：開く箇所が無いので読む・記録するは押せない印`, d.nav === 'ホーム,読む,記録する' && d.off === 'text,collected', JSON.stringify(d));
+      await ctx.close();
+    }
+    /* D10：季節のカードは期間内だけ */
+    for (const [date, names] of [['2026-12-23T10:00:00', 'ローマ書,山上の説教'], ['2027-03-10T10:00:00', 'イースター,ローマ書,山上の説教']]) {
+      const { ctx, page } = await open(browser, SP, { last: null, items: [] });
+      /* 時刻を進めるので、ログインの期限と最終利用日時もその日に合わせる */
+      await ctx.addInitScript(({ key, s, at }) => { try { localStorage.setItem(key, s); localStorage.setItem('acct_last_used_v1', at); localStorage.setItem('acct_last_touch_v1', at); } catch (_) { /* 静寂 */ } },
+        { key: STORAGE_KEY, s: sessionJson(400 * 86400), at: String(new Date(date).getTime()) });
+      await page.clock.setFixedTime(new Date(date));
+      await page.goto(base + '/prep/dashboard');
+      await page.waitForSelector('#dsh-theme-sec:not([hidden]) .dsh-card', { timeout: 20000 });
+      const got = await page.$$eval('#dsh-themes .dsh-card-n', (a) => a.map((e) => e.textContent).join());
+      check(`D10 季節のカード：${date.slice(0, 10)} は ${names}`, got === names, got);
+      await ctx.close();
+    }
+    /* D10：状態の1行、棚の注記、「書・章から選ぶ」、検索の範囲の文言と照合の一致 */
+    for (const [name, vp] of [['PC', PC], ['390', SP]]) {
+      const { ctx, page } = await open(browser, vp, { last: '/prep/rom/8', items: ITEMS, local: { 'GAL.5': { entries: [{ label: '自分の訳文', verses: { 1: '御霊の実' } }] } } });
+      await page.goto(base + '/prep/dashboard');
+      await waitReady(page);
+      const d = await read(page);
+      /* ITEMS 12件のうち、自分の訳文（translation）の1件は件数に入れない */
+      check(`D10 ${name}：状態の1行は記録の件数（訳文は数えない）と、記録の面への入口`, d.state === '記録 11件' && d.stateLink === '/prep/rom/8-28#m=collected', JSON.stringify({ s: d.state, l: d.stateLink }));
+      const notes = await page.textContent('#dsh-shelf-notes');
+      check(`D10 ${name}：棚の下に「記録」と「自分の訳文」の違い。別の端末の訳文が無ければ、保存先の注記は出さない`, /「記録」は/.test(notes) && !/別の端末/.test(notes), notes);
+      const find = async (q) => { await page.fill('#dsh-past-q', q); return page.$$eval('#dsh-past .dsh-item', (as) => as.length); };
+      const got = { book: await find('ローマ'), full: await find('ルカの福音書'), ch: await find('1章'), ownTr: await find('御霊の実'), ownPlace: await find('ガラテヤ 5章'), lemma: await find('πίστις'), body: await find('種まき'), acctTr: await find('ヨハネ 3:16') };
+      const none = await page.textContent('#dsh-past');
+      check(`D10 ${name}：箇所名・語・メモの言葉で当たり、自分の訳文（本文・訳文だけの箇所）は当たらない`, got.book === 1 && got.full === 6 && got.ch === 7 && got.ownTr === 0 && got.ownPlace === 0 && got.lemma === 1 && got.body === 1 && got.acctTr === 0 && /記録のない箇所/.test(none), JSON.stringify(got));
+      await page.click('#dsh-pick-open');
+      const p1 = await page.evaluate(() => ({ open: !document.getElementById('dsh-pick').hidden, msg: document.getElementById('dsh-pick-msg').textContent, over: document.documentElement.scrollWidth - innerWidth }));
+      await page.click('#dsh-pick-open');
+      check(`D10 ${name}：「書・章から選ぶ」は常に押せて、開閉できる`, p1.open && !/読み取れません/.test(p1.msg) && p1.over <= 0 && await page.isHidden('#dsh-pick'), JSON.stringify(p1));
+      const hrefs = await page.$$eval('#dsh-recent .dsh-book-card', (a) => a.map((x) => x.getAttribute('href')));
+      await Promise.all([page.waitForURL((u) => u.pathname === hrefs[0], { timeout: 15000 }), page.click('#dsh-recent .dsh-book-card')]);
+      check(`D10 ${name}：棚のカードからその箇所が開く`, new URL(page.url()).pathname === hrefs[0] && page.errors.length === 0, page.url());
       await ctx.close();
     }
     /* D2：箇所入力 */

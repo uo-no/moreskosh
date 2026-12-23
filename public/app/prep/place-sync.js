@@ -100,18 +100,44 @@
   }
 
   /* 利用者の「消す」。アカウントの分を先に消し、消せなければ例外（端末の分もそのままにして、知らせる）。
-     保存先がまだ無い環境では、端末の分だけを消す */
+     保存先がまだ無い環境では、端末の分だけを消す。戻り値は「元に戻す」（#768）のための、消す前の控え */
   function clear(A) {
     return queue(async () => {
       const uid = uidOf(A);
       const at = Date.now();
+      const row = uid && A.prepPlaces ? await A.prepPlaces.get() : null;
+      const before = { uid, at, row, last: read(LAST_KEY), lastAt: read(LAST_AT_KEY), cleared: read(CLEARED_KEY) };
       if (uid && A.prepPlaces) await A.prepPlaces.put({ last_path: null, last_at: null, recent: [], cleared_at: new Date(at).toISOString() });
       write(CLEARED_KEY, JSON.stringify({ uid, at }));
       write(LAST_KEY, null);
       write(LAST_AT_KEY, null);
-      return at;
+      return before;
+    });
+  }
+  /* 「消す」を元に戻す。消した後に開いた箇所があれば、それも残す */
+  function restore(A, before) {
+    return queue(async () => {
+      if (!before || uidOf(A) !== before.uid) throw new Error('place-sync: 戻せる控えがありません');
+      if (before.row) {
+        const cur = (await A.prepPlaces.get()) || {};
+        const old = before.row;
+        const useCur = cur.last_path && ms(cur.last_at) > ms(old.last_at);
+        const by = new Map();
+        for (const x of [...cleanRecent(old.recent), ...cleanRecent(cur.recent)]) {
+          const k = chapterKey(x.path);
+          if (!by.has(k) || by.get(k).at < x.at) by.set(k, x);
+        }
+        await A.prepPlaces.put({
+          last_path: (useCur ? cur.last_path : old.last_path) || null,
+          last_at: (useCur ? cur.last_at : old.last_at) || null,
+          recent: [...by.values()].sort((a, b) => b.at - a.at).slice(0, RECENT_MAX),
+          cleared_at: old.cleared_at || null,
+        });
+      }
+      write(CLEARED_KEY, before.cleared);
+      if (!read(LAST_KEY)) { write(LAST_KEY, before.last); write(LAST_AT_KEY, before.lastAt); }
     });
   }
 
-  root.PrepPlaces = { load, save, clear, view, chapterKey, trTimes, markTranslation, RECENT_MAX };
+  root.PrepPlaces = { load, save, clear, restore, view, chapterKey, trTimes, markTranslation, RECENT_MAX };
 })(window);

@@ -811,7 +811,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#550 貼り直しは上書き（入力欄には今の本文が入っていて、取り込むと範囲の節が置き換わる）', pre.startsWith('1 キリスト') && JSON.stringify(ow) === JSON.stringify([null, null, null, null, null, '六節だけの貼り直し（試しの訳）', null]), JSON.stringify(ow));
     /* 別の範囲の保存分には触れない：ROM 1:8-9 に貼ってから 1:1-7 を削除 */
     await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('compare_texts_v2')); d['ROM.1'].entries[0].verses['8'] = '八節（試しの訳）'; localStorage.setItem('compare_texts_v2', JSON.stringify(d)); });
-    await page.click(`${MINE} .cmp-mine-set li[data-label="自分の訳文"] [data-mine="delete"]`); await page.waitForTimeout(200);
+    await page.click(`${MINE} .cmp-mine-set li[data-label="自分の訳文"] [data-mine="delete"]`); await page.waitForTimeout(200); await page.click(`${MINE} .cmp-mine-set li[data-label="自分の訳文"] [data-mine="delete-yes"]`); await page.waitForTimeout(200);
     const del = await page.evaluate((M) => ({ store: JSON.parse(localStorage.getItem('compare_texts_v2') || '{}'), ta: !!document.querySelector(`${M} textarea.cmp-mine-in`) }), MINE);
     check('#550 削除はこの箇所の分だけ（範囲外の8節は残り、画面は貼り付けの案内に戻る）', JSON.stringify(del.store) === JSON.stringify({ 'ROM.1': { entries: [{ label: '自分の訳文', verses: { 8: '八節（試しの訳）' } }], set: ['自分の訳文'] } }) && del.ta, JSON.stringify(del));
     check('#550 （#603）保存構成の材料に入る', (await page.evaluate(() => window.__compare.config.mats)).includes('mine:自分の訳文'), '');
@@ -856,7 +856,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         heads: [...b.querySelectorAll('.cmp-verse[data-v="1"] .cmp-mine-t .cmp-tr-tag')].map((el) => el.textContent),
         rows: [1, 2, 3, 4, 5].map((v) => [...b.querySelectorAll(`.cmp-mine-t[data-v="${v}"]`)].map((el) => `${el.dataset.label}:${body(el)}`)),
         hsc: b.scrollWidth <= b.clientWidth + 1,
-        st: [...document.querySelectorAll(`${M} .cmp-mine-set li`)].map((li) => li.textContent.replace(/(貼り直す|貼る|削除|↑|外す|自分の訳としてコピーに入れる)/g, '').trim()),
+        st: [...document.querySelectorAll(`${M} .cmp-mine-set li`)].map((li) => li.textContent.replace(/(貼り直す|貼る|訳文を削除|削除|↑|セットから外す|外す|自分の訳としてコピーに入れる)/g, '').trim()),
         store: JSON.parse(localStorage.getItem('compare_texts_v2')),
       };
     }, [MINE, TXT]);
@@ -900,7 +900,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       JSON.stringify(headsUp) === '["新共同訳","新改訳2017"]' && JSON.stringify(un.set) === '["新改訳2017"]' && JSON.stringify(un.out) === '["新共同訳"]' && JSON.stringify(headsUn) === '["新改訳2017","新共同訳"]'
       && JSON.stringify(pl.heads) === '["新改訳2017","新共同訳","口語訳"]' && pl.st === 'まだ' && pl.miss, JSON.stringify([headsUp, un, headsUn, pl]));
     /* 削除（#708：表示の切り替え（1訳だけ／比較セットを並べる）は旧約の「自分の訳文」の面に残る。verify-prep-mine-popup で確かめる） */
-    await page.click(`${MINE} .cmp-mine-set li[data-label="新共同訳"] [data-mine="delete"]`); await page.waitForTimeout(150);
+    await page.click(`${MINE} .cmp-mine-set li[data-label="新共同訳"] [data-mine="delete"]`); await page.waitForTimeout(150); await page.click(`${MINE} .cmp-mine-set li[data-label="新共同訳"] [data-mine="delete-yes"]`); await page.waitForTimeout(200);
     const dl = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_texts_v2'))['LUK.2']);
     check('#561 削除は訳ごと・この箇所の分だけ（新共同訳の範囲外の8節は残り、新改訳2017はそのまま）', JSON.stringify(dl.entries.map((e) => [e.label, Object.keys(e.verses)])) === '[["新改訳2017",["1","2","3","4","5"]],["新共同訳",["8"]]]', JSON.stringify(dl));
     check('#561 貼った本文はネットワークに送られず、エラーなし', !posted.length && !page.errors.length, posted.join(' ') + page.errors.join(' | '));
