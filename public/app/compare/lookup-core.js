@@ -33,10 +33,10 @@
   const SLOTS = ['rel', 'rel2'];   /* 関係の枠（#751：2つまで） */
   const SCOPES = ['here', 'book', 'author', 'nt'];
   const FORM_KEYS = ['class', 'case', 'number', 'gender', 'person', 'tense', 'voice', 'mood'];
-  const COND_LABEL = { word: '語', sense: '語義', form: '形', role: '役割', rel: '関係', rel2: '関係', pol: '節の肯定・否定', dom: '意味領域', na28: '本文の違い' };
+  const COND_LABEL = { word: '語', sense: '語義', form: '形', role: '役割', rel: '関係', rel2: '関係', pol: '節の肯定・否定', dom: '意味の分類', na28: '本文の違い' };
   const SCOPE_LABEL = { here: 'この箇所', book: 'この書', author: 'この著者', nt: '新約全体' };
   const SHOWS = ['rows', 'dist', 'count'];
-  const SHOW_LABEL = { rows: '節の行', dist: '分布', count: '件数' };
+  const SHOW_LABEL = { rows: '節の一覧', dist: '書ごとの数', count: '件数だけ' };
   const showOf = (q) => (q.show === 'dist' || q.show === 'count' ? q.show : 'rows');
   /* 範囲が「いまの箇所」から決まるか（著者を選んであれば、箇所によらない） */
   const needsPlace = (q) => q.scope !== 'nt' && !(q.scope === 'author' && q.author);
@@ -372,7 +372,7 @@
     if (q.expr) {
       const ss = signedAtoms(q.expr).filter((x) => x.a.f === 'sense');
       if (ss.length && (ss.length > 1 || ss[0].neg)) return no('この探し方は語義の条件を組み合わせているため、語だけを差し替えられません。探し方を開いて、語義の条件を外すか替えてから使ってください。');
-      if (ss.length && !w.sense) return no(`「${w.lemma}」には語義の割り当てがないため、語義の条件を当て直せません。`);
+      if (ss.length && !w.sense) return no(`「${w.lemma}」には語義の記載がないため、語義の条件を当て直せません。`);
       const go = (n) => (n.op === 'not' ? { op: 'not', arg: go(n.arg) } : isGroup(n) ? { op: n.op, args: n.args.map(go) }
         : n.f === 'lemma' && n.v === old ? { f: 'lemma', v: nfc(w.lemma), strong: w.strong || '' }
           : n.f === 'sense' ? { f: 'sense', strong: w.sense.strong, ids: w.sense.ids.slice(), label: w.sense.label || '' } : clone(n));
@@ -546,7 +546,7 @@
     return expr.args.map((a) => impossible(a, ix)).find(Boolean) || '';
   }
   const CLASS_JA = { noun: '名詞', pron: '代名詞', adj: '形容詞', verb: '動詞', prep: '前置詞', conj: '接続詞', det: '限定詞', adv: '副詞', ptcl: '添語', num: '数詞', intj: '間投詞' };
-  const FIELD_NAME = { lemma: '見出し語', sense: '語義', class: '品詞', case: '格', number: '数', gender: '性', person: '人称', tense: '時制', voice: '態', mood: '法', role: '役割', rel: '関係', pol: '節の肯定・否定', dom: '意味領域', na28: '本文の違い' };
+  const FIELD_NAME = { lemma: '見出し語', sense: '語義', class: '品詞', case: '格', number: '数', gender: '性', person: '人称', tense: '時制', voice: '態', mood: '法', role: '役割', rel: '関係', pol: '節の肯定・否定', dom: '意味の分類', na28: '本文の違い' };
   /* 3値の評価（true・false・null＝分からない）。印の無い語は「ではない」でも当たりにならない */
   function evaluate(n, atom) {
     if (n.op === 'not') { const v = evaluate(n.arg, atom); return v === null ? null : !v; }
@@ -713,7 +713,7 @@
   /* ───────── 語から組み立てる ─────────
      t＝bible_data のトークン、sense＝{ strong, ids, label } か null（sense-map の割り当て）、dom＝{ code, label } か null。
      rel＝関係の候補の1件目か null（#750）。pol＝その節の肯定・否定か null（#751。切った状態で添える）。
-     最初に入れる条件は 語・語義・関係（無ければ役割。あるものだけ）、範囲は「この書」。形・意味領域・本文の違いは切った状態で添える。
+     最初に入れる条件は 語・語義・関係（無ければ役割。あるものだけ）、範囲は「この箇所」（#771。広げるのは範囲のチップか「緩める」から）。形・意味領域・本文の違いは切った状態で添える。
      動詞の役割は「動詞」という印そのものなので、最初は切っておく（入れても絞れない） */
   const VERBAL = new Set(['v', 'vc', 'aux']);
   function fromToken(t, { sense = null, dom = null, rel = null, pol = null } = {}) {
@@ -724,7 +724,7 @@
     const q = {
       lemma: nfc(t.lemma), strong: t.strong || '', sense, form: Object.keys(form).length ? form : null, role, rel: null, rel2: null, pol: isPol(pol) ? pol : null, dom,
       on: { word: true, sense: !!sense, form: false, role: !!role && !VERBAL.has(role), rel: false, rel2: false, pol: false, dom: false, na28: false },
-      scope: 'book',
+      scope: 'here',
     };
     return rel ? setRel(q, rel) : q;
   }
@@ -732,7 +732,7 @@
   const fromWord = (lemma, strong, sense) => ({ lemma: nfc(lemma), strong: strong || '', sense: sense || null, form: null, role: null, rel: null, rel2: null, pol: null, dom: null, on: { word: true, sense: !!sense, form: false, role: false, rel: false, rel2: false, pol: false, dom: false, na28: false }, scope: 'nt' });
 
   /* 何も入っていない探し方（自由に組み立てるときの始まり、#742） */
-  const blank = (scope) => ({ lemma: '', strong: '', sense: null, form: null, role: null, rel: null, rel2: null, pol: null, dom: null, on: { word: false, sense: false, form: false, role: false, rel: false, rel2: false, pol: false, dom: false, na28: false }, scope: scope || 'book' });
+  const blank = (scope) => ({ lemma: '', strong: '', sense: null, form: null, role: null, rel: null, rel2: null, pol: null, dom: null, on: { word: false, sense: false, form: false, role: false, rel: false, rel2: false, pol: false, dom: false, na28: false }, scope: scope || 'here' });
 
   /* ───────── 名前と式 ───────── */
   const polText = (v) => `節：${POL_LABEL[v]}`;
@@ -743,7 +743,7 @@
     if (c === 'role') return q.role ? `役割：${L.role[q.role] || q.role}` : '';
     if (SLOTS.includes(c)) return q[c] ? relChip(q[c]) : '';
     if (c === 'pol') return isPol(q.pol) ? polText(q.pol) : '';
-    if (c === 'dom') return q.dom ? `意味領域：${q.dom.label}` : '';
+    if (c === 'dom') return q.dom ? `意味の分類：${q.dom.label}` : '';
     return '本文の違いのある節';
   }
   /* 1つの条件の値（チップに出す文字）。L＝{ pos, morph, role } の日本語の表 */
@@ -754,7 +754,7 @@
     if (a.f === 'role') return `役割：${L.role[a.v] || a.v}`;
     if (a.f === 'rel') return relText(a);
     if (a.f === 'pol') return polText(a.v);
-    if (a.f === 'dom') return `意味領域：${a.label}`;
+    if (a.f === 'dom') return `意味の分類：${a.label}`;
     return '本文の違いのある節';
   }
   /* 木の日本語。条件の値を決まった型に入れるだけで、解釈は足さない */
@@ -783,7 +783,7 @@
     const p = [];
     if (has('form')) p.push(`形が「${condText(q, 'form', L)}」`);
     if (has('role')) p.push(`役割が「${L.role[q.role] || q.role}」`);
-    if (has('dom')) p.push(`意味領域が「${q.dom.label}」`);
+    if (has('dom')) p.push(`意味の分類が「${q.dom.label}」`);
     /* 関係（2つまで）と節の肯定・否定を「〜があり、〜の節の中心にある」とつなぐ */
     const cl = relsOf(q).map((r) => [`「${relText(r)}」の関係が`, r.not]).concat(has('pol') ? [[`${POL_LABEL[q.pol]}の節の中心に`, false]] : []);
     const rel = cl.map(([t, not], i) => t + (i < cl.length - 1 ? (not ? 'なく' : 'あり') : not ? 'ない' : 'ある')).join('、');
@@ -867,7 +867,7 @@
       const strong = m[1].toUpperCase(), id = String(Number(m[2]));
       const e = entries.find((x) => x.strong === strong);
       const s = e && (e.senses || []).find((x) => String(x.id) === id);
-      if (!s) fail(e ? `${strong}（${e.lemma}）の語義は ${(e.senses || []).map((x) => `${x.id}：${x.label}`).join('、') || 'ありません'} です。` : `${strong} の語義の割り当てがありません。`, t);
+      if (!s) fail(e ? `${strong}（${e.lemma}）の語義は ${(e.senses || []).map((x) => `${x.id}：${x.label}`).join('、') || 'ありません'} です。` : `${strong} の語義の記載がありません。`, t);
       if (first && first.strong !== strong) fail('sense IN (…) の中には、同じ語の語義だけを書きます。違う語は OR でつないでください。', t);
       return { strong, id, label: s.label };
     };
@@ -938,10 +938,10 @@
       if (f === 'domain') {
         const like = is(peek(), 'LIKE');
         if (like) p++; else take('=', 'domain の後は = か LIKE を書きます。');
-        const v = value('意味領域（domain）');
+        const v = value('意味の分類（domain）');
         if (like) take('*', 'domain LIKE は、025* のように番号の後ろに * を付けます。');
         const d = domains && domains.domains && domains.domains[v.v];
-        if (!d) fail(`意味領域の番号「${v.v}」はありません。チップの「意味領域」の一覧から選ぶと、番号が式に入ります。`, v);
+        if (!d) fail(`意味の分類の番号「${v.v}」はありません。チップの「意味の分類」の一覧から選ぶと、番号が式に入ります。`, v);
         const top = domains.domains[v.v.slice(0, 3)];
         const label = like && v.v.length === 3 ? `${d[1]}（全体）` : v.v.length > 3 && top ? `${top[1]} › ${d[1]}` : d[1];
         return Object.assign({ f: 'dom', code: v.v, label }, like ? { all: true } : {});
