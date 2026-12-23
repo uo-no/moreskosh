@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 36,
+ "checked_excerpts": 72,
  "error_count": 0,
- "warning_count": 15,
+ "warning_count": 23,
  "errors": [],
  "warnings": [
   {
@@ -95,9 +95,77 @@
    "count": 1
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-02.jsonl",
-   "excerpts": 36
+   "type": "terms_undeclared",
+   "id": "PL-J-0038",
+   "lemmas": [
+    "αγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0044",
+   "lemmas": [
+    "παρακαλεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0047",
+   "lemmas": [
+    "δοκεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0049",
+   "lemmas": [
+    "γιγνωσκω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0052",
+   "lemmas": [
+    "αβραμοσ",
+    "βουλομαι"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0061",
+   "lemmas": [
+    "καθιστημι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0063",
+   "lemmas": [
+    "αγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0064",
+   "lemmas": [
+    "ρωμη"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0069",
+   "lemmas": [
+    "αγαθοσ"
+   ],
+   "count": 1
   },
   {
    "type": "batch_not_done",
