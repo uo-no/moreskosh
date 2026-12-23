@@ -154,15 +154,18 @@ async function flow(browser, base, w, h) {
     const tid = await page.evaluate(() => { const s = window.__compare.state; return String(Number(s.byVid.get(s.selVid).tokenId)); });
     const entry = mob ? '#cmp-wcard' : '.cmp-card.is-open';
     if (mob) await tap(page, `.cmp-pane [data-token-id="${tid}"]`);
-    await page.waitForSelector(`${entry} [data-lk-entry] .cmp-lk-chip`, { timeout: 20000 });
+    await page.waitForSelector(`${entry} ${mob ? '[data-wc="lookup"]' : '[data-lk="run-token"]'}`, { timeout: 20000 });
     await page.waitForTimeout(400);
     const start = await st(page);
-    const chips = await page.$$eval(`${entry} [data-lk-entry] .cmp-lk-chip`, (a) => a.map((x) => x.textContent + (x.classList.contains('on') ? '*' : '')));
-    ok('L1 組み立て済みのチップ（語・語義・関係・範囲）', chips.length === 4 && /ζωή\*/.test(chips[0].normalize('NFC')) && /^語義 1：.+\*$/.test(chips[1]) && /^主語として\*$/.test(chips[2]) && chips[3] === 'この書', chips.join(' / '));
-    if (!mob) await page.$eval(`${entry} [data-lk-entry]`, (e) => e.scrollIntoView({ block: 'end' }));
+    ok('L1 カードには条件のチップを並べず、「この条件で調べる」1つ（#771）', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && /この条件で調べる/.test(await text(page, entry)));
     await sh('01-entry');
 
     await tap(page, mob ? '#cmp-wcard [data-wc="lookup"]' : `${entry} [data-lk="run-token"]`);
+    await count(page);
+    const chips = await page.$$eval('#cmp-lookup .cmp-lk-chips[aria-label="条件"] .cmp-lk-chip.on', (a) => a.map((x) => x.textContent + '*'));
+    ok('L1 組み立て済みの条件（語・語義・関係）は結果の画面に出る', chips.length === 3 && /ζωή\*/.test(chips[0].normalize('NFC')) && /^語義 1：.+\*$/.test(chips[1]) && /^主語として\*$/.test(chips[2]), chips.join(' / '));
+    ok('L1 最初の範囲は「この箇所」（#771）', (await page.getAttribute('#cmp-lookup [data-lk="scope"][data-c="here"]', 'aria-pressed')) === 'true');
+    await page.click('#cmp-lookup [data-lk="scope"][data-c="book"]'); await page.waitForTimeout(300);
     const exp = countAsSubject(['JHN'], { lemma: WORD, sense: ['G2222', '1'] });
     const got = await count(page);
     ok('L2 件数は実測どおり', got === exp, `画面 ${got}／実測 ${exp}`);
@@ -239,7 +242,7 @@ async function flow(browser, base, w, h) {
     await tap(page, '[data-look="lookup"]');
     await page.waitForSelector('.cmp-lk-r');
     ok('L8 結果に戻ると続きから', (await page.$eval('#cmp-lookup', (e) => e.scrollTop)) > 100, String(await page.$eval('#cmp-lookup', (e) => e.scrollTop)));
-    ok('L8 結果の「← 戻る」は元の箇所', /ヨハネの福音書 1:1–5へ戻る/.test(await text(page, '[data-lk="back"]')));
+    ok('L8 結果の「← 戻る」は元の箇所', (await text(page, '[data-lk="back"]')).trim() === '← 戻る' && /ヨハネの福音書 1:1–5へ戻る/.test(await page.getAttribute('[data-lk="back"]', 'aria-label')));
     await openRow(2);
     await tap(page, '[data-look="lookup"]');
     await page.waitForSelector('[data-lk="back"]');

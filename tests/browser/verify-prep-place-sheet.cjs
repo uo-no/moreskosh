@@ -175,10 +175,10 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
       const trs = await page.evaluate(() => { const m = document.querySelector('.cmp-pane .cmp-tmenu'); return m ? [...m.querySelectorAll('input[name="cmp-mat"]')].map((x) => x.value).filter((v) => v.startsWith('tr:')) : []; });
       /* #726：PC の材料の一覧からも休眠の訳（Karl XII・RVR1909）を外した（スマホと同じ扱い） */
       check('P5 PC：材料の一覧は休眠の訳を除く3訳（#726）', trs.join() === 'tr:JA1955,tr:BUN,tr:WEB', trs.join());
-      await page.click('#cmp-bar [data-act="settings"]');
+      await page.click('[data-act="view"]');
       await page.waitForTimeout(300);
-      const fsN = await page.evaluate(() => ({ menu: document.querySelectorAll('#cmp-settings #cmp-view input[name="cmp-fs"]').length, mfs: document.querySelectorAll('.cmp-mfs').length }));
-      check('P5 PC：文字サイズはメニューの「表示」（従来どおり）', fsN.menu === 3 && fsN.mfs === 0, JSON.stringify(fsN));
+      const fsN = await page.evaluate(() => ({ menu: document.querySelectorAll('#cmp-view input[name="cmp-fs"]').length, mfs: document.querySelectorAll('.cmp-mfs').length }));
+      check('P5 PC：文字の大きさは本文の「表示」（#771）', fsN.menu === 3 && fsN.mfs === 0, JSON.stringify(fsN));
       await shot(page, 'pc-bar');
       errors.push(...page.errors);
       await ctx.close();

@@ -55,7 +55,7 @@ const CASES = [
   ['役割と NOT（印の無い語は数えない）', role(word(TH), 's'), R('role = s', 'NOT role = s'), (x) => L(x) === TH && !!x.role && x.role !== 's', all, 'tree'],
   ['語義を足す', word(LOG), R(`lemma = "${LOG}"`, `lemma = "${LOG}" AND sense = G3056:1`), (x) => L(x) === LOG && hasSense(x, 'G3056', '1'), all, 'flat'],
   ['語義 IN と NOT', LC.fromWord(LOG, 'G3056', { strong: 'G3056', ids: ['1'], label: '' }), R('sense = G3056:1', 'sense IN (G3056:1, G3056:2)'), (x) => L(x) === LOG && (hasSense(x, 'G3056', '1') || hasSense(x, 'G3056', '2')), all, 'flat'],
-  ['意味領域 OR 語', LC.toggle({ ...LC.blank('nt'), dom: { code: '025', label: 'x', all: true } }, 'dom', true), R('domain LIKE 025*', `(domain LIKE 025* AND class = noun) OR lemma = "${LOG}"`), (x) => (codes(x).some((c) => c.startsWith('025')) && x.class === 'noun') || L(x) === LOG, all, 'tree'],
+  ['意味の分類 OR 語', LC.toggle({ ...LC.blank('nt'), dom: { code: '025', label: 'x', all: true } }, 'dom', true), R('domain LIKE 025*', `(domain LIKE 025* AND class = noun) OR lemma = "${LOG}"`), (x) => (codes(x).some((c) => c.startsWith('025')) && x.class === 'noun') || L(x) === LOG, all, 'tree'],
   ['本文の違い：NOT', LC.toggle(word(LOG), 'na28', true), R('verse IN na28-differences', 'NOT verse IN na28-differences'), (x) => L(x) === LOG && !na(x), all, 'tree'],
   ['範囲を式で替える：この書', word(LOG), R('IN NT', 'IN JHN'), (x) => L(x) === LOG && jhn(x), jhn, 'flat'],
   ['範囲を式で替える：著者', tree(edit(tree(word(LOG)), '', 'or', lm(AG))), R('IN NT', 'IN author(paul)'), (x) => (L(x) === LOG || L(x) === AG) && inPaul(x), inPaul, 'tree'],
@@ -105,7 +105,7 @@ bad('lemma = "λόγου"', '"λόγου"', /見出し語にありません/);
 bad(`lemma = "${PIS}" AND lemma = "${EIS}"`, null, /違う「見出し語」を同時に持つことはありません。.*OR/);
 bad('case = dative AND (case = genitive) AND class = noun', null, /違う「格」/);
 bad('sense = G3056:99', 'G3056:99', /語義は 1：/);
-bad('domain = 999999', '999999', /意味領域の番号/);
+bad('domain = 999999', '999999', /意味の分類の番号/);
 bad(`lemma = "${LOG}"\nIN ROM`, 'ROM', /範囲のチップと同じものだけ/);
 bad(`lemma = "${LOG}"\nIN JHN`, 'JHN', /範囲のチップと同じものだけ/, { book: 'GEN', ch: 1, from: 1, to: 3 });
 bad('NOT '.repeat(12) + 'case = dative', 'NOT', /深すぎます/);

@@ -50,6 +50,7 @@ const { chromium } = require('playwright');
 const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK } = require('./lib/account-session.cjs');
 const { serve, PUB, ROOT } = require('./lib/pdf-static-server.cjs');
 const { placeUrl } = require('./lib/place-url.cjs');
+const { openMine } = require('./lib/open-mine.cjs');
 
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
@@ -81,7 +82,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   const SP = { width: 390, height: 844 };
   const settle = (page) => page.waitForFunction(() => !document.querySelector('.cmp-loading'), null, { timeout: 20000 }).then(() => page.waitForTimeout(200));
   /* #647：画面の並び・表示はアイコンのメニュー、訳文の出し方は「訳文」のメニューの中。閉じていれば開く */
-  const openMenu = async (page) => { if (await page.$eval('#cmp-settings', (e) => e.hidden)) await page.click('#cmp-bar [data-act="settings"]'); };
+  const openMenu = async (page) => { if (await page.$eval('#cmp-view', (e) => e.hidden)) await page.click('[data-act="view"]'); };
   const openTmenu = async (page) => { const q = '.cmp-pane[data-unit="text"] .cmp-tmenu'; if (!(await page.$eval(q, (e) => e.hidden))) return; if (await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (b) => b.hidden || !b.getClientRects().length)) await page.evaluate(() => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll('.cmp-pane[data-unit="text"] [data-act="mats-open"]')]).click()); else await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b'); };   /* #723：スマホの比較はページの見出しの「比べるもの」から */
   /* #615：PC の面はジャンルで組み立てない。本文ジャンルの単位は面の読み方（segmented）で、辞書・分布・集めたものは右のインスペクタの
      タブ［語｜分布｜集めたもの］（分布はチップ）で選ぶ（idx は本文ジャンルの面の番号。インスペクタの単位では無視）。
@@ -183,11 +184,10 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   /* 今の箇所で選べる全単位（ジャンルの順に平らに） */
   const allUnits = (page) => page.evaluate(() => window.__compare.genres().flatMap((g) => g.units));
   const genreUnits = (page, gid) => page.evaluate((g) => (window.__compare.genres().find((x) => x.id === g) || { units: [] }).units, gid);
-  /* 取り込んだ訳の管理（#708：入力のポップアップで開く）。本文の面のメニューの「訳文を取り込む・管理する」から */
+  /* 取り込んだ訳の管理（#708：入力のポップアップで開く）。#771：入口は記録タブの「自分の訳文を取り込む」 */
   const POP = '#cmp-mpop';
   async function openMgr(page) {
-    await openTMenu(page);
-    await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mine-mgr"]');
+    await openMine(page);
     await page.waitForSelector(`${POP}:not([hidden]) .cmp-mpop-b`, { timeout: 10000 });
     await page.waitForTimeout(150);
   }
@@ -327,9 +327,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     for (const k of ['wo', 'da']) await setMat(page, k, false);
     check('6 5件以下に戻すと目安の一文は消える', !(await page.$('.cmp-tmenu .cmp-mat-many')), '');
     /* #603 追加仕様：「表示」パネルは見せ方だけ（材料のチェックも取り込みの入口も無い） */
-    await page.click('[data-act="settings"]');
-    const sp = await page.evaluate(() => ({ mat: document.querySelectorAll('#cmp-settings input[name="cmp-mat"]').length, mgr: document.querySelectorAll('#cmp-settings [data-act="mine-mgr"]').length, names: [...new Set([...document.querySelectorAll('#cmp-settings input')].map((x) => x.name))].join(), menuOpen: document.querySelectorAll('.cmp-tmenu:not([hidden])').length }));
-    check('#603 追加 「表示」パネルは文字サイズ・本文の並べ方・辞書に出す語だけ（材料のチェックなし）。外を押すと面のメニューは閉じる', sp.mat === 0 && sp.mgr === 0 && sp.names === 'cmp-tl,cmp-fs,cmp-df' && sp.menuOpen === 0, JSON.stringify(sp));
+    await page.click('[data-act="view"]');
+    const sp = await page.evaluate(() => ({ mat: document.querySelectorAll('#cmp-view input[name="cmp-mat"]').length, mgr: document.querySelectorAll('#cmp-view [data-act="mine-mgr"]').length, names: [...new Set([...document.querySelectorAll('#cmp-view input')].map((x) => x.name))].join(), menuOpen: document.querySelectorAll('.cmp-tmenu:not([hidden])').length }));
+    check('#603 追加 「表示」パネルは訳文の並べ方・文字の大きさ・語義タブに出す語だけ（材料のチェックなし）。外を押すと面のメニューは閉じる', sp.mat === 0 && sp.mgr === 0 && sp.names === 'cmp-tl,cmp-fs,cmp-df' && sp.menuOpen === 0, JSON.stringify(sp));
     await page.click('input[name="cmp-fs"][value="2"]');
     await page.click('input[name="cmp-df"][value="assigned"]');
     await page.waitForTimeout(300);
@@ -397,10 +397,10 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const sz = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).sizes.L2R1);
     check('改訂2 区切りをドラッグで動かし、比率を保存', sz && sz.cols && sz.cols[0] > sz.cols[1], JSON.stringify(sz));
     /* 列並び：本文1面（節番号＋ギリシャ語＋2訳＝4セル）で、各節の段の上端が列をまたいで揃う */
-    await openMenu(page); await page.selectOption('#cmp-preset', '1');   /* #647：画面の並びはアイコンのメニューの中 */
+    await openMenu(page); await page.selectOption('#cmp-preset', '1');   /* #771：画面の並びは本文の「表示」の中 */
     await settle(page);
     await setUnit(page, 0, 'text');
-    await page.click('[data-act="settings"]');
+    await page.click('[data-act="view"]');
     await page.click('input[name="cmp-tl"][value="columns"]');
     await settle(page);
     const align = await page.$$eval('.cmp-cols .cmp-cell', (cells) => {
@@ -411,8 +411,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('改訂2 列並びで節の段が列をまたいで揃う', align.length === 7 && align.every((a) => a.same && a.n === 4), JSON.stringify(align));
     /* #603：語順を材料に足すと列並びは選べず、段組に寄せて設定パネルにその旨を出す。外すと列並びに戻る */
     await setMat(page, 'wo');
-    const woCol = await page.evaluate(() => ({ cols: !!document.querySelector('.cmp-cols'), wo: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse .cmp-wo-row').length, dis: document.querySelector('input[name="cmp-tl"][value="columns"]').disabled, note: (document.querySelector('#cmp-settings .cmp-tl-note') || {}).textContent || '', tl: window.__compare.config.textLayout }));
-    check('#603 材料に語順を含むと列並びは選べず段組（設定パネルに注記、保存の値は列並びのまま）', !woCol.cols && woCol.wo === 7 && woCol.dis && woCol.note.includes('段組') && woCol.tl === 'columns', JSON.stringify(woCol));
+    const woCol = await page.evaluate(() => ({ cols: !!document.querySelector('.cmp-cols'), wo: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse .cmp-wo-row').length, dis: document.querySelector('input[name="cmp-tl"][value="columns"]').disabled, note: (document.querySelector('#cmp-view .cmp-tl-note') || {}).textContent || '', tl: window.__compare.config.textLayout }));
+    check('#603 材料に語順を含むと列並びは選べず段組（設定パネルに注記、保存の値は列並びのまま）', !woCol.cols && woCol.wo === 7 && woCol.dis && woCol.note.includes('横に並べられるのは') && woCol.tl === 'columns', JSON.stringify(woCol));
     await setMat(page, 'wo', false);
     check('#603 語順を外すと列並びに戻る', !!(await page.$('.cmp-cols')), '');
     await ctx.close();
@@ -611,14 +611,13 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#548 タイトル「FishGate：ローマ人への手紙 1:1–7」、ホーム画面名「FishGate」', title === 'FishGate：ローマ人への手紙 1:1–7' && head.app === 'FishGate', `${title} / ${head.app}`);
     check('#548 ファビコンは build-icon.svg（apple-touch-icon は #546 のまま）', head.icon === '/icons/build-icon.svg' && head.touch === '/icons/build-apple-touch-icon.png' && fs.existsSync(path.join(PUB, 'icons/build-icon.svg')), JSON.stringify(head));
     await setUnit(page, 1, 'author');
-    check('#548 単位名「著者別の語義分布」', (await page.$eval('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="author"]', (o) => o.title)) === '著者別の語義分布', '');
+    check('#548 用例の中の名前「著者ごと」（#771）', (await page.$eval('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="author"]', (o) => o.textContent)) === '著者ごと', '');
     check('#548 選ぶと取得して表示し、保存構成に入る', page.reqs.some((u) => u.includes('sense-by-author')) && (await page.evaluate(() => window.__compare.config.insp.dist)) === 'author', '');
     const hd = await page.$eval('.cmp-pane[data-unit="author"] .cmp-author-h', (el) => el.textContent);
-    const fmt = (x) => Math.round(x).toLocaleString('ja-JP');   /* #663：表示は小数を含まない形に丸める */
     const disp = (x) => (x > 0 && x < 1 ? '1未満' : Math.round(x).toLocaleString('ja-JP'));
     const v1 = toks.filter((t) => Number(t.verse) === 1);
     const v1Assigned = v1.filter((t) => senseMap[t.verseId]).length;
-    check('#548 見出し：著者＝パウロ・総用例数・見出し語数・対象節と割り当て件数', hd.includes('著者：パウロ') && hd.includes(`総用例 ${fmt(total)}`) && hd.includes(`見出し語 ${fmt(lemmas)}`) && hd.includes(`1節（語義の割り当て ${v1Assigned}）`), `${hd} 期待=総用例${total}・見出し語${lemmas}・割り当て${v1Assigned}`);
+    check('#548 （#771）見出しは節と凡例（太字＝この書の著者）の1行だけ。語数・総用例は並べない', hd === '1節太字＝この書の著者（パウロ）' && total > 0 && lemmas > 0, hd);
     /* δοῦλος（ROM 1:1）ほか、節1の全カードの分布を JSON と照合 */
     const cards = await page.$$eval('.cmp-pane[data-unit="author"] .cmp-acard', (cs) => cs.map((c) => ({ vid: c.dataset.vid, rows: [...c.querySelectorAll('.cmp-adist-r')].map((r) => [r.dataset.author, r.querySelector('.cmp-adist-n').textContent, r.classList.contains('is-cur')]) })));
     const bad = [];
@@ -635,7 +634,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     /* #616：本文の語を押すとインスペクタは語タブに移るので、分布の選択連動は選択そのもの（分布のカードの見出し・節番号と同じ経路）で確かめる */
     await page.evaluate((v) => window.__compare.selectToken(v), t5.verseId); await settle(page);
     const s5 = await page.evaluate(() => ({ ref: document.querySelector('.cmp-author-h').textContent, sel: [...document.querySelectorAll('.cmp-acard.cmp-sel')].map((c) => c.dataset.vid) }));
-    check('#548 本文の語の選択に連動（節の差し替え・該当カードの選択）', /5節（/.test(s5.ref) && s5.sel.join() === t5.verseId, JSON.stringify(s5));
+    check('#548 本文の語の選択に連動（節の差し替え・該当カードの選択）', s5.ref.startsWith('5節') && s5.sel.join() === t5.verseId, JSON.stringify(s5));
     check('#548 エラーなし', !page.errors.length, page.errors.join(' | '));
     await ctx.close();
     /* 保存構成の復元 */
@@ -690,12 +689,12 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#549 （#603）ジャンル「分布」で「語別の共起分布」が「著者別の語義分布」の直後', opts.indexOf('cooc') === opts.indexOf('author') + 1, opts.join(','));
     check('#549 既定の構成では共起データ・index.json を取得しない', !page.reqs.some((u) => u.includes('cooccurrence') || u.includes('igsd/index.json')), '');
     await setUnit(page, 1, 'cooc');
-    check('#549 単位名「語別の共起分布」', (await page.$eval('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="cooc"]', (o) => o.title)) === '語別の共起分布', '');
+    check('#549 用例の中の名前「一緒に出る語」（#771）', (await page.$eval('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="cooc"]', (o) => o.textContent)) === '一緒に出る語', '');
     check('#549 選ぶと取得して表示し、保存構成に入る', page.reqs.some((u) => u.includes('cooccurrence')) && (await page.evaluate(() => window.__compare.config.insp.dist)) === 'cooc', '');
     const hd = await page.$eval('.cmp-pane[data-unit="cooc"] .cmp-cooc-h', (el) => el.textContent);
     const v1 = toks.filter((t) => Number(t.verse) === 1);
     const v1Assigned = v1.filter((t) => senseMap[t.verseId]);
-    check('#549 見出し：節と割り当て件数（#647：書名は画面の題だけ）', hd.startsWith('1節') && hd.includes(`語義の割り当て ${v1Assigned.length}語`), hd);
+    check('#549 （#771）見出し：節と並べ方だけ（基準の違う語数は出さない）', hd === '1節同じ文に出る語・多い順に8語まで', hd);
     const rows = await page.$$eval('.cmp-pane[data-unit="cooc"] .cmp-ccard', (cs) => cs.map((c) => ({ vid: c.dataset.vid, total: (c.querySelector('.cmp-acard-all') || {}).textContent || '', none: !!c.querySelector('.cmp-cooc-none'), pairs: [...c.querySelectorAll('.cmp-adist-r')].map((r) => [r.dataset.strong, Number(r.querySelector('.cmp-adist-n').textContent.replace(/,/g, '')), r.querySelector('.cmp-gk-l').textContent, (r.querySelector('.cmp-cdist-s') || {}).textContent || '']) })));
     const idxBy = new Map();
     for (const e of index) for (const st of (e.strongs && e.strongs.length ? e.strongs : [e.strong])) if (!idxBy.has(st)) idxBy.set(st, e);
@@ -704,7 +703,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       const t = v1.find((x) => x.verseId === r.vid);
       const e = C[t.strong];
       if (!CONTENT.has(t.class) || !e) { if (!r.none || r.pairs.length) bad.push(r.vid + ':none'); continue; }
-      if (r.total !== `総用例 ${e.total.toLocaleString('ja-JP')}`) bad.push(r.vid + ':total');
+      if (r.total !== `この語の用例 ${e.total.toLocaleString('ja-JP')}`) bad.push(r.vid + ':total');
       const exp = e.pairs.slice(0, 8).map(([o, n]) => { const ie = idxBy.get(o) || idxBy.get(alias[o]); return [o, n, C[o].lemma, ie ? [...new Set(ie.senses.map((x) => x.label))].join('／') : '']; });
       if (JSON.stringify(exp) !== JSON.stringify(r.pairs)) bad.push(r.vid);
     }
@@ -752,14 +751,14 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     /* #603：単位「自分の訳文」は本文の材料「取り込んだ訳」に移った。#708：取り込み・管理は入力のポップアップで開く */
     const MINE = POP;
     const units = await allUnits(page);
-    check('#550 （#603）面の単位に「自分の訳文」は無く、本文の面のメニューに「訳文を取り込む・管理する」がある', !units.includes('mine') && !!(await page.$('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mine-mgr"]')), units.join(','));
+    check('#550 （#603）面の単位に「自分の訳文」は無く、本文の面のメニューに取り込みの入口は無い（#771：入口は記録タブだけ）', !units.includes('mine') && !(await page.$('.cmp-tmenu [data-act="mine-mgr"]')), units.join(','));
     const before = page.reqs.length;
     await openMgr(page);
     const empty = await page.evaluate((M) => {
       const b = document.querySelector(`${M} .cmp-mpop-b`);
-      return { view: document.querySelector('.cmp-pane[data-unit="text"]').dataset.view || '', ta: !!b.querySelector('textarea.cmp-mine-in'), note: (b.querySelector('.cmp-mine-note') || {}).textContent || '', verses: b.querySelectorAll('.cmp-verse').length, dict: document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-card').length };
+      return { view: document.querySelector('.cmp-pane[data-unit="text"]').dataset.view || '', ta: !!b.querySelector('textarea.cmp-mine-in'), note: (b.querySelector('.cmp-mine-note') || {}).textContent || '', verses: b.querySelectorAll('.cmp-verse').length, unit: window.__compare.config.insp.tab };   /* #771：入口は記録タブなので、後ろは記録タブのまま */
     }, MINE);
-    check('#550 （#708）空のときは貼り付けの案内と入力欄だけで、端末保存の一文がある（入力のポップアップの中）。本文の面・他の面はそのまま', empty.view === '' && empty.ta && empty.verses === 0 && empty.note.includes('この端末のブラウザにだけ保存') && empty.note.includes('貼った本文も消えます') && empty.dict > 0, JSON.stringify(empty));
+    check('#550 （#708）空のときは貼り付けの案内と入力欄だけで、端末保存の一文がある（入力のポップアップの中）。本文の面・他の面はそのまま', empty.view === '' && empty.ta && empty.verses === 0 && empty.note.includes('この端末のブラウザにだけ保存') && empty.note.includes('貼った本文も消えます') && empty.unit === 'collected', JSON.stringify(empty));
     check('#550 この画面はデータを取得しない', page.reqs.slice(before).filter((u) => !u.startsWith('/assets/fonts/')).every((u) => !u.startsWith('/assets/') && !u.startsWith('/bible_data/') && !u.startsWith('/translations/')), page.reqs.slice(before).join(' '));
     await page.fill(`${MINE} textarea.cmp-mine-in`, SAMPLE);
     await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
@@ -781,9 +780,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const back = await page.evaluate(() => {
       const b = document.querySelector('.cmp-pane[data-unit="text"] .cmp-body');
       const body = (el) => el.textContent.slice((el.querySelector('.cmp-tr-tag') || { textContent: '' }).textContent.length);
-      return { view: b.closest('.cmp-pane').dataset.view || '', rows: [...b.querySelectorAll('.cmp-mine-t')].map((el) => [el.dataset.v, el.querySelector('.cmp-missing') ? null : body(el)]), order: [...b.querySelectorAll('.cmp-verse[data-v="1"] .cmp-verse-b > *')].map((el) => el.dataset.code || 'GK'), entry: b.querySelectorAll('[data-mine="pop"]').length === 1 && b.querySelector('[data-mine="pop"]').textContent === '入れる／直す' };
+      return { view: b.closest('.cmp-pane').dataset.view || '', rows: [...b.querySelectorAll('.cmp-mine-t')].map((el) => [el.dataset.v, el.querySelector('.cmp-missing') ? null : body(el)]), order: [...b.querySelectorAll('.cmp-verse[data-v="1"] .cmp-verse-b > *')].map((el) => el.dataset.code || 'GK'), entry: b.querySelectorAll('[data-mine="pop"]').length };
     });
-    check('#603 （#708）閉じると、材料の行が固定の順（ギリシャ語・訳・取り込んだ訳）で節ごとに積まれ、入力を開くボタン「入れる／直す」が1つある', !back.view && JSON.stringify(back.rows) === JSON.stringify(want) && back.order.join() === 'GK,JA1955,WEB,MINE' && back.entry, JSON.stringify(back));
+    check('#603 （#708）閉じると、材料の行が固定の順（ギリシャ語・訳・取り込んだ訳）で節ごとに積まれ、本文の面に取り込みのボタンは無い（#771：入口は記録のタブだけ）', !back.view && JSON.stringify(back.rows) === JSON.stringify(want) && back.order.join() === 'GK,JA1955,WEB,MINE' && back.entry === 0, JSON.stringify(back));
     /* 節の粒度の連動：本文の語を押すと取り込んだ訳の同じ節が目立つ。語の粒度のハイライトは無い */
     const toks = readJson('bible_data/nt/ROM/1.json');
     const t3 = toks.find((t) => Number(t.verse) === 3);
@@ -802,7 +801,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const again = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-mine-t', (els) => els.map((el) => [el.dataset.v, el.querySelector('.cmp-missing') ? null : el.textContent.slice((el.querySelector('.cmp-tr-tag') || { textContent: '' }).textContent.length)]));
     check('#550 再読み込みしても貼った本文が復元される', JSON.stringify(again) === JSON.stringify(want), JSON.stringify(again));
     /* 貼り直し（上書き）：本文の面の「入れる／直す」から開き、比較セットの「貼り直す」。範囲内の節だけ置き換わる */
-    await page.click('.cmp-pane[data-unit="text"] [data-mine="pop"]'); await page.waitForSelector(`${MINE}:not([hidden]) .cmp-mine-set`);
+    await openMine(page); await page.waitForSelector(`${MINE}:not([hidden]) .cmp-mine-set`);
     await page.click(`${MINE} .cmp-mine-set li[data-label="自分の訳文"] [data-mine="edit"]`);
     const pre = await page.$eval(`${MINE} textarea.cmp-mine-in`, (el) => el.value);
     await page.fill(`${MINE} textarea.cmp-mine-in`, '6 六節だけの貼り直し（試しの訳）');
@@ -875,7 +874,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await page.click(`${TXT} .cmp-mine-t[data-label="新共同訳"][data-v="4"]`); await page.waitForTimeout(200);
     const hl4 = await page.evaluate((T) => [...document.querySelectorAll(`${T} .cmp-mine-t.cmp-vsel`)].map((el) => el.dataset.v + el.dataset.label), TXT);
     check('#561 節番号を押すと節ブロックの全行が目立つ。ブロック内の行を押しても選択は変わらない（#616：訳文の箱はクリック不可）', JSON.stringify(hl2.m) === '["2新改訳2017","2新共同訳"]' && hl2.t.length && hl2.t.every((v) => v === '2') && JSON.stringify(hl4) === '["2新改訳2017","2新共同訳"]', JSON.stringify([hl2, hl4]));
-    await page.click(`${TXT} [data-mine="pop"]`); await page.waitForSelector(`${MINE}:not([hidden]) .cmp-mine-set`);
+    await openMine(page); await page.waitForSelector(`${MINE}:not([hidden]) .cmp-mine-set`);
     /* 同じ訳名の貼り直しは、その訳の範囲の節だけを置き換える（範囲外の保存分・他の訳はそのまま） */
     await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('compare_texts_v2')); d['LUK.2'].entries[1].verses['8'] = '乙八（試しの訳）'; localStorage.setItem('compare_texts_v2', JSON.stringify(d)); });
     await page.click(`${MINE} .cmp-mine-set li[data-label="新共同訳"] [data-mine="edit"]`);
@@ -1071,12 +1070,12 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#551 （#603）ジャンル「分布」で「構文パターンの分布」が「語別の共起分布」の直後', opts.indexOf('syntax') === opts.indexOf('cooc') + 1, opts.join(','));
     check('#551 既定の構成では構文データを取得しない', !page.reqs.some((u) => u.includes('syntax-patterns')), '');
     await setUnit(page, 1, 'syntax');
-    check('#551 単位名「構文パターンの分布」', (await page.$eval('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="syntax"]', (o) => o.title)) === '構文パターンの分布', '');
+    check('#551 用例の中の名前「役割ごと」（#771）', (await page.$eval('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="syntax"]', (o) => o.textContent)) === '役割ごと', '');
     check('#551 選ぶと取得して表示し、保存構成に入る', page.reqs.some((u) => u.includes('syntax-patterns')) && (await page.evaluate(() => window.__compare.config.insp.dist)) === 'syntax', '');
     const v1 = toks.filter((t) => Number(t.verse) === 1);
     const v1Assigned = v1.filter((t) => senseMap[t.verseId]);
     const hd = await page.$eval('.cmp-pane[data-unit="syntax"] .cmp-syn-h', (el) => el.textContent);
-    check('#551 見出し：節と割り当て件数（#647：書名は画面の題だけ）', hd.startsWith('1節') && hd.includes(`語義の割り当て ${v1Assigned.length}語`), hd);
+    check('#551 （#771）見出し：節だけ（基準の違う語数は出さない）', hd === '1節', hd);
     const cards = await page.$$eval('.cmp-pane[data-unit="syntax"] .cmp-scard', (cs) => cs.map((c) => {
       const rowsOf = (el) => (el ? [...el.querySelectorAll('.cmp-adist-r')].map((r) => [r.dataset.key || r.querySelector('.cmp-adist-l').textContent, Number(r.querySelector('.cmp-adist-n').firstChild.textContent.replace(/,/g, ''))]) : null);
       const fixed = c.querySelector('.cmp-syn-fixed');
@@ -1096,7 +1095,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       };
     }));
     check('#551 ROM 1:1 の割り当て済みの語ごとに1枚', cards.length === v1Assigned.length, `枚数=${cards.length}`);
-    const sepBad = cards.filter((c) => !c.candHead.startsWith('構文候補') || c.candNote !== 'ルール判定による候補の分布です。確定した用法ではありません。' || (c.candRows.length && !c.candIsOutline) || c.fixedHasCand || c.fixedText.includes('構文候補'));
+    const sepBad = cards.filter((c) => !c.candHead.startsWith('構文候補') || c.candNote !== 'ルール判定による候補の数です。確定した用法ではありません。' || (c.candRows.length && !c.candIsOutline) || c.fixedHasCand || c.fixedText.includes('構文候補'));
     const withCand = cards.filter((c) => c.candRows.length);
     check('#551 確定ブロックと候補ブロックが分かれて出る（候補は小見出し「構文候補」＋注記＋輪郭だけの横棒、確定ブロックに候補は混ざらない）', !sepBad.length && withCand.length > 0 && withCand.every((c) => c.candBarBg === 'rgba(0, 0, 0, 0)' && (!c.fixedBarBg || c.fixedBarBg !== 'rgba(0, 0, 0, 0)')) && cards.some((c) => c.fixedBarBg && c.fixedBarBg !== 'rgba(0, 0, 0, 0)'), `不備=${sepBad.map((c) => c.vid).join(',') || 'なし'} 候補あり=${withCand.length}/${cards.length} 候補の棒=${withCand[0] && withCand[0].candBarBg} 確定の棒=${withCand[0] && withCand[0].fixedBarBg}`);
     const dataBad = [];
@@ -1156,7 +1155,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const LJA = JSON.parse(fs.readFileSync(path.join(ROOT, 'semantic-domains/labels-ja.json'), 'utf8')).labels;
     const index = readJson('assets/data/igsd/index.json');
     const senseMap = readJson('assets/data/igsd/sense-map.json');
-    const CREDIT = '意味領域の分類は UBS Dictionary of the Greek New Testament（© United Bible Societies）に基づきます。この分類データは CC BY-SA 4.0 で提供します。NTSDB の語義への対応付けは本サイトによるものです。';
+    const CREDIT = '意味の分類は UBS Dictionary of the Greek New Testament（© United Bible Societies）に基づきます。この分類データは CC BY-SA 4.0 で提供します。NTSDB の語義への対応付けは本サイトによるものです。';
     /* 生成物が生成スクリプトの今の出力と一致する（再生成可能）＋規則の自己検査 */
     const runScript = (arg) => { try { return require('child_process').execFileSync('node', [path.join(ROOT, 'scripts/build-sense-domains.cjs'), arg], { encoding: 'utf8' }); } catch (e) { return String(e.stdout || e.message); } };
     const regen = runScript('--check');
@@ -1203,7 +1202,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#557 （#603）ジャンル「分布」で「意味領域の分布」が「構文パターンの分布」の直後', opts.indexOf('domains') === opts.indexOf('syntax') + 1, opts.join(','));
     check('#557 既定の構成では意味領域データを取得しない', !page.reqs.some((u) => u.includes('sense-domains')), '');
     await setUnit(page, 1, 'domains');
-    check('#557 単位名「意味領域の分布」', (await page.$eval('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="domains"]', (o) => o.title)) === '意味領域の分布', '');
+    check('#557 用例の中の名前「意味の分類」（#771）', (await page.$eval('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="domains"]', (o) => o.textContent)) === '意味の分類', '');
     check('#557 選ぶと取得して表示し、保存構成に入る', page.reqs.some((u) => u.includes('sense-domains')) && (await page.evaluate(() => window.__compare.config.insp.dist)) === 'domains', '');
     const imap = new Map();
     for (const e of index) for (const s of (e.strongs && e.strongs.length ? e.strongs : [e.strong])) if (!imap.has(s)) imap.set(s, e);
@@ -1213,7 +1212,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       vid: c.dataset.vid, sid: c.dataset.sid,
       top: (c.querySelector('.cmp-dom-top') || {}).textContent || null,
       sub: (c.querySelector('.cmp-dom-sub') || {}).textContent || null,
-      ln: (c.querySelector('.cmp-dom-ln') || {}).textContent || null,
+      ln: (c.innerText.match(/LN\s*\d[\d.]*/) || [null])[0],
       none: (c.querySelector('.cmp-dom-none') || {}).textContent || null,
       total: (c.querySelector('.cmp-dom-same .cmp-syn-tn') || {}).textContent || null,
       dtotal: c.querySelector('.cmp-dom-same .cmp-syn-tn') ? Number(c.querySelector('.cmp-dom-same .cmp-syn-tn').dataset.total) : null,
@@ -1228,14 +1227,14 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       const all = ids.filter((x) => x !== sid && SD.senses[x][0] === code);
       const st = sid.slice(0, sid.lastIndexOf(':'));
       return {
-        top: SD.domains[code.slice(0, 3)][1], sub: code.length > 3 ? SD.domains[code][1] : null, ln: `LN ${(r[1].match(/^\d+\.\d+/) || [''])[0]}`,
+        top: SD.domains[code.slice(0, 3)][1], sub: code.length > 3 ? SD.domains[code][1] : null, ln: null,   /* #771：分類の番号は画面に出さない */
         total: all.length, same: all.slice(0, 30).map(entry).map((e, i) => Object.assign(e, { sid: all[i] })),
         others: ids.filter((x) => x !== sid && x.slice(0, x.lastIndexOf(':')) === st).map((x) => ({ sid: x, text: `語義 ${x.slice(x.lastIndexOf(':') + 1)}：${SD.domains[SD.senses[x][0]][1]}` })),
       };
     };
     const cardBad = (c) => {
       const e = expectCard(c.sid);
-      if (e.none) return c.none === '意味領域の割り当てなし' && !c.top && !c.same.length && c.dtotal === null ? '' : 'none';
+      if (e.none) return c.none === 'この語義の分類はありません。' && !c.top && !c.same.length && c.dtotal === null ? '' : 'none';
       if (c.top !== e.top || c.sub !== e.sub || c.ln !== e.ln) return 'path';
       if (c.dtotal !== e.total || c.total !== `全${e.total.toLocaleString('ja-JP')}件${e.total > 30 ? '・上位30件' : ''}`) return 'total';
       if (JSON.stringify(c.same.map((x) => [x.sid, x.lemma, x.num, x.label])) !== JSON.stringify(e.same.map((x) => [x.sid, x.lemma, `語義 ${x.num}`, x.label]))) return 'same';
@@ -1250,9 +1249,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     /* NTSDB 0.5.0：複数割り振り（値 "G…:1|2"）の語は候補の語義ごとに1枚（候補の印つき） */
     const nCardsOf = (toks) => toks.reduce((n, t) => n + String(senseMap[t.verseId]).split(':')[1].split('|').length, 0);
     const nCards1 = nCardsOf(want1);
-    check('#557 2CO 8:20：割り当て済みの語ごとに1枚（複数割り振りは候補ごとに1枚）、各カードの領域パス・LN・同じ領域の語義（総件数・上位30件・Strong／語義番号順・NTSJA ラベル）・同じ語の他の語義がデータと一致',
+    check('#557 2CO 8:20：割り当て済みの語ごとに1枚（複数割り振りは候補ごとに1枚）、各カードの分類のパス・同じ分類の語義（総件数・上位30件・Strong／語義番号順・NTSJA ラベル）・同じ語の他の語義がデータと一致',
       c1.length === nCards1 && c1.length > 0 && !bad1.length, `枚数=${c1.length}/${nCards1} 不一致=${bad1.map((x) => x.join(':')).join(',') || 'なし'}`);
-    check('#557 照合（画面）：G100:1 ἁδρότης の領域パスが「量 › 豊かさ・過剰・節約」、LN 59.60', g100 && g100.top === '量' && g100.sub === '豊かさ・過剰・節約' && g100.ln === 'LN 59.60' && g100.vid === 'n47008020009', g100 ? `${g100.top} › ${g100.sub} ${g100.ln}` : 'カードなし');
+    check('#557 照合（画面）：G100:1 ἁδρότης の領域パスが「量 › 豊かさ・過剰・節約」。番号は出さない（#771）', g100 && g100.top === '量' && g100.sub === '豊かさ・過剰・節約' && g100.ln === null && g100.vid === 'n47008020009', g100 ? `${g100.top} › ${g100.sub} ${g100.ln}` : 'カードなし');
     const credit = await page.$$eval('.cmp-pane[data-unit="domains"] .cmp-body > .cmp-dom-credit', (els) => els.map((e) => ({ t: e.textContent, last: e === e.parentElement.lastElementChild })));
     check('#557 レーンの末尾に出典・ライセンスの表示（UBS・© United Bible Societies・CC BY-SA 4.0・対応付けは本サイト）', credit.length === 1 && credit[0].last && credit[0].t.startsWith(CREDIT), credit.map((c) => c.t).join(' | '));
     check('#557 読書面向けの生の値（領域コード・conf・cover）を文字として出さない', c1.every((c) => !/\b0\d{2}(\d{3})?\b|clean|likely|adjudicated/.test(c.text)), '');
@@ -1263,8 +1262,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await page.goto(base + '/prep/mat/9-8'); await settle(page); await page.waitForFunction(() => document.querySelectorAll('.cmp-pane[data-unit="domains"] .cmp-dcard').length, null, { timeout: 20000 }).catch(() => {});
     const c2 = await readCards();
     const g1325 = c2.find((c) => c.vid === 'n40009008011');
-    check('#557 照合（画面）：G1325:2（裁定分）MAT 9:8 ' + (t98 ? t98.text : '') + ' → 「ある・なる・存在する・起こる › 起こる」LN 13.142、同じ領域の語義は上位30件＋総件数',
-      g1325 && g1325.sid === 'G1325:2' && g1325.top === 'ある・なる・存在する・起こる' && g1325.sub === '起こる' && g1325.ln === 'LN 13.142' && g1325.same.length === 30 && g1325.dtotal > 30 && !cardBad(g1325),
+    check('#557 照合（画面）：G1325:2（裁定分）MAT 9:8 ' + (t98 ? t98.text : '') + ' → 「ある・なる・存在する・起こる › 起こる」、同じ分類の語義は上位30件＋総件数',
+      g1325 && g1325.sid === 'G1325:2' && g1325.top === 'ある・なる・存在する・起こる' && g1325.sub === '起こる' && g1325.ln === null && g1325.same.length === 30 && g1325.dtotal > 30 && !cardBad(g1325),
       g1325 ? `${g1325.top} › ${g1325.sub} ${g1325.ln}／${g1325.total}／他の語義 ${g1325.others.length}` : 'カードなし');
     check('#557 MAT 9:8 の全カードがデータと一致', c2.length === nCardsOf(assignedOf(['MAT', 9, 8])) && c2.every((c) => !cardBad(c)), c2.map((c) => [c.sid, cardBad(c)]).filter((x) => x[1]).map((x) => x.join(':')).join(',') || 'なし');
 
@@ -1272,9 +1271,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await page.goto(base + '/prep/luk/4-19'); await settle(page); await page.waitForFunction(() => document.querySelectorAll('.cmp-pane[data-unit="domains"] .cmp-dcard').length, null, { timeout: 20000 }).catch(() => {});
     const c3 = await readCards();
     const g1184 = c3.find((c) => c.sid === 'G1184:1');
-    check('#557 照合（画面）：G1184:1 δεκτός は「意味領域の割り当てなし」の1行だけ', g1184 && g1184.none === '意味領域の割り当てなし' && !g1184.top && !g1184.same.length && g1184.dtotal === null && !cardBad(g1184), g1184 ? g1184.text.replace(/\n/g, ' ') : 'カードなし');
+    check('#557 照合（画面）：G1184:1 δεκτός は「この語義の分類はありません。」の1行だけ', g1184 && g1184.none === 'この語義の分類はありません。' && !g1184.top && !g1184.same.length && g1184.dtotal === null && !cardBad(g1184), g1184 ? g1184.text.replace(/\n/g, ' ') : 'カードなし');
     const kyr = c3.find((c) => c.sid === 'G2962:1');
-    check('#557 LN の生マーカー（{N:001}）は出さず、Louw-Nida の節番号だけを出す（κύριος 語義1 → LN 12.9）', kyr && kyr.ln === 'LN 12.9' && !c3.some((c) => /\{N:/.test(c.text)), kyr ? kyr.ln : 'カードなし');
+    check('#557 LN の生マーカー（{N:001}）も番号も出さない（κύριος 語義1。#771）', kyr && kyr.ln === null && !c3.some((c) => /\{N:/.test(c.text)), kyr ? kyr.ln : 'カードなし');
     check('#557 LUK 4:19 の全カードがデータと一致', c3.length === nCardsOf(assignedOf(['LUK', 4, 19])) && c3.every((c) => !cardBad(c)), c3.map((c) => [c.sid, cardBad(c)]).filter((x) => x[1]).map((x) => x.join(':')).join(',') || 'なし');
 
     /* 追記（2026-12-06、本人決定）：LN 89.107–119 の前置詞8語義は 089020「結びつき」（関係の下）。
@@ -1292,8 +1291,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       const c = cs.find((x) => x.vid === vid);
       if (c) assocSeen.push(c.sid);
       const others7 = ASSOC.filter((x) => c && x !== c.sid);
-      check(`#557 追記 画面：${ref} の ${c ? c.sid : vid} は「関係 › 結びつき」・LN 89.1xx、同じ領域の語義は他の7件（Strong 番号順）だけ`,
-        c && ASSOC.includes(c.sid) && c.top === '関係' && c.sub === '結びつき' && /^LN 89\.(10[7-9]|11\d)$/.test(c.ln) && c.dtotal === 7 && c.total === '全7件'
+      check(`#557 追記 画面：${ref} の ${c ? c.sid : vid} は「関係 › 結びつき」（分類の番号は画面に出さない。#771）、同じ領域の語義は他の7件（Strong 番号順）だけ`,
+        c && ASSOC.includes(c.sid) && c.top === '関係' && c.sub === '結びつき' && !c.ln && c.dtotal === 7 && c.total === '全7件'
         && JSON.stringify(c.same.map((x) => x.sid)) === JSON.stringify(others7) && !cardBad(c) && cs.every((x) => !cardBad(x)),
         c ? `${c.top} › ${c.sub} ${c.ln}／${c.total}：${c.same.map((x) => `${x.lemma} ${x.num}`).join('、')}` : 'カードなし');
     }
@@ -1352,7 +1351,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     if (emptyV) {
       const r1 = await open(PC, placeUrl(emptyV), { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text', 'domains'] }) } });
       const em = await r1.page.evaluate(() => ({ empty: (document.querySelector('.cmp-pane[data-unit="domains"] .cmp-empty') || {}).textContent, credit: (document.querySelector('.cmp-pane[data-unit="domains"] .cmp-dom-credit') || {}).textContent || '' }));
-      check(`#557 割り当て済みの語が無い節（${emptyV}）でも出典表示を出す`, /割り当て済みの語がありません/.test(em.empty || '') && em.credit.startsWith(CREDIT), JSON.stringify(em));
+      check(`#557 割り当て済みの語が無い節（${emptyV}）でも出典表示を出す`, /語義のある語はありません/.test(em.empty || '') && em.credit.startsWith(CREDIT), JSON.stringify(em));
       await r1.ctx.close();
     } else check('#557 割り当て済みの語が無い節でも出典表示を出す', false, '前提ずれ：LUK 3 に割り当て済みの語が無い節が見つからない');
 
@@ -1481,12 +1480,12 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   {
     const { ctx, page } = await open(PC, '/prep/luk/2-3', FLOW_DONE);
     const a = await page.evaluate(() => ({ ref: location.pathname, hint: !document.getElementById('cmp-hint').hidden, txt: document.getElementById('cmp-hint').textContent, units: window.__compare.visibleUnits(), v: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse')].map((e) => e.dataset.v).join(',') }));
-    check('567 /prep/luk/2-3：対象の箇所（3節）が初期表示され、案内が出る（#647：案内では箇所名を繰り返さない）', a.v === '3' && a.hint && /自分の訳文/.test(a.txt) && !/ルカ|2:3/.test(a.txt), JSON.stringify(a));
+    check('567 /prep/luk/2-3：対象の箇所（3節）が初期表示され、取り込みの案内の帯は出ない（#771：入口は記録のタブだけ）', a.v === '3' && !a.hint && !/取り込み/.test(a.txt), JSON.stringify(a));
     check('567 案内に「拡張から」等の出所は書かない（未決のため）', !/拡張/.test(a.txt));
-    await page.click('#cmp-hint [data-hint="mine"]');
+    await openMine(page);
     await settle(page);
     const b = await page.evaluate(() => ({ hint: !document.getElementById('cmp-hint').hidden, units: window.__compare.visibleUnits(), mine: !!document.querySelector('#cmp-mpop:not([hidden]) textarea.cmp-mine-in'), q: location.pathname }));
-    check('567 （#708）案内の「取り込みの画面を開く」で入力のポップアップが開き、案内は閉じ、面と ref は変わらない', !b.hint && b.units.includes('text') && b.mine && b.q === '/prep/luk/2-3', JSON.stringify(b));
+    check('567 （#708・#771）記録のタブの「自分の訳文を取り込む」で入力のポップアップが開き、本文の面と ref は変わらない', !b.hint && b.units.includes('text') && b.mine && b.q === '/prep/luk/2-3', JSON.stringify(b));
     await ctx.close();
     /* 見つからない箇所は面を出さず案内だけ（#643）：open() の面待ちは使わず、案内の出現を待つ */
     const nctx = await browser.newContext({ viewport: PC });
@@ -1496,13 +1495,13 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('567 箇所が読み取れない URL（/prep/xyz/1）では案内を出さない（ダッシュボードへ戻る案内だけ）', await n.page.evaluate(() => document.getElementById('cmp-hint').hidden && !!document.querySelector('[data-gate-dashboard]')), '');
     await n.ctx.close();
     const m = await open(SP, '/prep/luk/2-3', FLOW_DONE);
-    await m.page.click('#cmp-hint [data-hint="mine"]');
+    await openMine(m.page);
     await settle(m.page);
-    check('567 モバイルでも案内から取り込みの画面（入力のポップアップ）を開ける', await m.page.evaluate(() => !!document.querySelector('#cmp-mpop:not([hidden]) textarea.cmp-mine-in')), '');
+    check('567 モバイルでも記録のタブから取り込みの画面（入力のポップアップ）を開ける', await m.page.evaluate(() => !!document.querySelector('#cmp-mpop:not([hidden]) textarea.cmp-mine-in')), '');
     await m.ctx.close();
-    const c = await open(PC, '/prep/luk/2-3', FLOW_DONE);
+    const c = await open(PC, '/prep/luk/2-3');
     await c.page.click('#cmp-hint [data-hint="close"]');
-    check('567 「閉じる」で案内が消え、面は変わらない', await c.page.evaluate(() => document.getElementById('cmp-hint').hidden && !document.querySelector('.cmp-pane[data-view="mine"]') && !document.querySelector('#cmp-mpop:not([hidden])')), '');
+    check('567 順路の案内は「閉じる」で消え、面は変わらない', await c.page.evaluate(() => document.getElementById('cmp-hint').hidden && !document.querySelector('.cmp-pane[data-view="mine"]') && !document.querySelector('#cmp-mpop:not([hidden])')), '');
     await c.ctx.close();
   }
 
@@ -1703,7 +1702,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       }
       const want = Object.values(WANT).flat().filter((u) => (roleOk || u !== 'role') && (name === 'PC' || u !== 'xref'));
       const gl = gs.map((g) => `${g.id}:${g.label}`).join(',');
-      check(`#603 ${name}：本文の読み方・インスペクタのタブ［集めたもの｜語義｜分布］＋分布のチップで全単位に辿り着ける（#615・#661）`, gl === 'text:本文,dict:辞書,dist:分布,collected:記録,xref:相互参照' && JSON.stringify(reached) === JSON.stringify(want) && gs.every((g) => JSON.stringify(g.units) === JSON.stringify(WANT[g.id].filter((u) => roleOk || u !== 'role'))), `${gl} 到達=${reached.join(',')}`);
+      check(`#603 ${name}：本文の読み方・インスペクタのタブ［集めたもの｜語義｜分布］＋分布のチップで全単位に辿り着ける（#615・#661）`, gl === 'text:本文,dict:辞書,dist:用例,collected:記録,xref:関連箇所' && JSON.stringify(reached) === JSON.stringify(want) && gs.every((g) => JSON.stringify(g.units) === JSON.stringify(WANT[g.id].filter((u) => roleOk || u !== 'role'))), `${gl} 到達=${reached.join(',')}`);
       const gone = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane-h select:not(.cmp-read-sel) option')].map((o) => o.value).filter((v) => v === 'greek' || v === 'mine' || v === 'wo' || v.startsWith('tr:')));
       check(`#603 ${name}：面の選択肢に旧単位（ギリシャ語のみ・訳のみ・自分の訳文・語順で読む）が無い（#666：「○○を読む」のプルダウンの選択肢は除く）`, !gone.length && !page.errors.length, gone.join(',') + page.errors.join('|'));
       await ctx.close();
@@ -1735,12 +1734,12 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       await r.page.click('.cmp-pane[data-idx="1"] .cmp-rtab[data-rtab="text"]'); await settle(r.page);
       /* 読み込み時に初期の保存値を差し直す仕組みがあるため、リロードではなく保存された構成そのもので維持を確かめる */
       const after = await r.page.evaluate(() => window.__compare.visibleUnits().join() + '/' + JSON.parse(localStorage.getItem('compare_config_v1')).panes.join());
-      await r.page.click('[data-act="settings"]');
-      const opened = await r.page.evaluate(() => !document.querySelector('#cmp-settings').hidden);
+      await r.page.click('[data-act="view"]');
+      const opened = await r.page.evaluate(() => !document.querySelector('#cmp-view').hidden);
       await r.page.keyboard.press('Escape');
-      const closed = await r.page.evaluate(() => document.querySelector('#cmp-settings').hidden);
-      check('#666 本文の面のタブ［文の構造を読む｜1節ずつ比較して読む］（1つ目の名前は選択に追随・現在値が選択中）、比較は「比べるもの」、読むはプルダウン、旧い切り替えなし、前／次に行き先、保存、Esc で「表示」が閉じる',
-        x.tabs[0] === '文の構造を読む|1節ずつ比較して読む*' && x.tabs[1] === '文の構造を読む*|1節ずつ比較して読む' && x.tabs[2] === '' && x.btn[0] === '比べるもの（3）' && x.btn[1] === null && x.btn[2] === null && x.sel[1] === 'da' && x.sel[0] === null && x.old === 0 && x.nav.length === 2 && after === 'read,text,dict/read,text,insp' && opened && closed && !r.page.errors.length,
+      const closed = await r.page.evaluate(() => document.querySelector('#cmp-view').hidden);
+      check('#666 本文の面のタブ［文の構造を読む｜1節ずつ比較して読む］（1つ目の名前は選択に追随・現在値が選択中）、比較は「表示するもの」、読むはプルダウン、旧い切り替えなし、前／次に行き先、保存、Esc で「表示」が閉じる',
+        x.tabs[0] === '文の構造を読む|1節ずつ比較して読む*' && x.tabs[1] === '文の構造を読む*|1節ずつ比較して読む' && x.tabs[2] === '' && x.btn[0] === '表示するもの（3）' && x.btn[1] === null && x.btn[2] === null && x.sel[1] === 'da' && x.sel[0] === null && x.old === 0 && x.nav.length === 2 && after === 'read,text,dict/read,text,insp' && opened && closed && !r.page.errors.length,
         JSON.stringify({ x, after, opened, closed }) + r.page.errors.join('|'));
       await r.ctx.close();
     }
@@ -1762,7 +1761,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       const w = await one(['wo']);
       const m = await one(['mine:乙']);
       check('#603 材料が1つなら単一表示（札なし）：ギリシャ語だけ／WEB だけ／語順だけ／取り込んだ訳だけ（未入力の節は「（未入力）」）',
-        g.secs === 3 && g.tags === 0 && g.v1.join() === 'GK:+' && t.tags === 0 && t.v1.join() === 'WEB:+' && w.tags === 0 && w.v1.join() === 'WO:+' && w.chips > 0 && m.tags === 0 && m.v1.join() === '乙:-' && m.entry && !g.entry && [g, t, w, m].every((x) => !x.errors.length),
+        g.secs === 3 && g.tags === 0 && g.v1.join() === 'GK:+' && t.tags === 0 && t.v1.join() === 'WEB:+' && w.tags === 0 && w.v1.join() === 'WO:+' && w.chips > 0 && m.tags === 0 && m.v1.join() === '乙:-' && !m.entry && !g.entry && [g, t, w, m].every((x) => !x.errors.length),
         JSON.stringify({ g, t, w, m }));
       const away = await one(['greek', 'mine:不在の訳']);
       const awayOnly = await one(['mine:不在の訳']);
@@ -1770,7 +1769,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         away.v1.join() === 'GK:+' && away.tags === 0 && !away.entry && awayOnly.v1.join() === '不在の訳:-' && awayOnly.secs === 3 && ![away, awayOnly].some((x) => x.errors.length), JSON.stringify({ away, awayOnly }));
       const all = await one(['mine:乙', 'tr:WEB', 'wo', 'mine:新改訳2017', 'greek', 'tr:JA1955']);
       check('#603・#654 複数の材料は1節＝1ブロックに固定の順で積む（ギリシャ語・語順・訳は TRANSLATIONS の順・取り込んだ訳は比較セットの順）。選んだ順には依らない。ギリシャ語の行には訳と同じ札で「SBLGNT」が本文の頭に同じ行で付く（札は訳の札と同じ大きさ・色・箱なし、本文の大きさは札より大きいまま）',
-        all.v1.join() === 'GK:+,WO:+,JA1955:+,WEB:+,新改訳2017:+,乙:-' && all.tags === 3 * 6 && all.gkTags.join() === 'SBLGNT,SBLGNT,SBLGNT' && JSON.stringify(all.gkLine) === '{"same":true,"fs":true,"col":true,"bg":true,"gkBigger":true}' && all.entry && !all.errors.length, JSON.stringify(all));
+        all.v1.join() === 'GK:+,WO:+,JA1955:+,WEB:+,新改訳2017:+,乙:-' && all.tags === 3 * 6 && all.gkTags.join() === 'SBLGNT,SBLGNT,SBLGNT' && JSON.stringify(all.gkLine) === '{"same":true,"fs":true,"col":true,"bg":true,"gkBigger":true}' && !all.entry && !all.errors.length, JSON.stringify(all));
     }
     /* 3. 旧設定の移行：greek・tr・mine・wo の面を含む構成でも開き、面は text に、材料は面の中身に読み替わる（重なりは FILL_ORDER で解く） */
     {
@@ -1799,7 +1798,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       check('#603 不正な材料だけの構成は既定の材料（ギリシャ語＋口語訳＋WEB）に戻して開く', c4.mats.join() === 'greek,tr:JA1955,tr:WEB' && c4.rows === 3 && !r4.page.errors.length, JSON.stringify(c4));
       await r4.ctx.close();
     }
-    /* 取り込みの入口：材料に取り込んだ訳を含むときだけ本文の面に出る。管理を開いて戻る */
+    /* 取り込みの入口は記録のタブだけ（#771）。材料に取り込んだ訳を含んでも本文の面には出ない。管理を開いて戻る */
     {
       const V2 = JSON.stringify({ 'ROM.1': { entries: [{ label: '新改訳2017', verses: { 1: '甲一（試しの訳）' } }], set: ['新改訳2017'] } });
       const r = await open(PC, '/prep/rom/1-1-3', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text', 'dict'], mats: ['greek', 'tr:JA1955'] }), compare_texts_v2: V2 } });
@@ -1809,12 +1808,12 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       await setMat(r.page, 'mine:新改訳2017');
       await r.page.keyboard.press('Escape');   /* メニューを閉じてから本文の面の入口を押す */
       const e1 = await r.page.$('.cmp-pane[data-unit="text"] [data-mine="pop"]');
-      await r.page.click('.cmp-pane[data-unit="text"] [data-mine="pop"]'); await r.page.waitForTimeout(200);
-      const mg = await r.page.evaluate(() => ({ view: document.querySelector('.cmp-pane[data-unit="text"]').dataset.view || '', set: !!document.querySelector('#cmp-mpop:not([hidden]) .cmp-mine-set'), dict: !!document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card') }));
+      await openMine(r.page); await r.page.waitForTimeout(200);
+      const mg = await r.page.evaluate(() => ({ view: document.querySelector('.cmp-pane[data-unit="text"]').dataset.view || '', set: !!document.querySelector('#cmp-mpop:not([hidden]) .cmp-mine-set'), dict: !!document.querySelector('.cmp-pane[data-unit="collected"] .cmp-coll-form') }));
       await closePop(r.page); await settle(r.page);
       const bk = await r.page.evaluate(() => ({ view: document.querySelector('.cmp-pane[data-unit="text"]').dataset.view || '', rows: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-mine-t').length }));
-      check('#603 （#708）本文の面のメニューの材料に取り込んだ訳名が並び（#666 追記：文の構造も材料。語の役割は #683 で外した）、選ぶと本文の面に「入れる／直す」が出る。押すと入力のポップアップで管理が開き（本文の面はそのまま）、閉じて戻る',
-        !e0 && !!e1 && JSON.stringify(opt) === JSON.stringify(['greek', 'wo', 'da', 'tr:JA1955', 'tr:BUN', 'tr:WEB', 'mine:新改訳2017'])   /* #726：休眠の訳は出さない */ && mg.view === '' && mg.set && mg.dict && bk.view === '' && bk.rows === 3 && !r.page.errors.length, JSON.stringify({ opt, mg, bk }) + r.page.errors.join('|'));
+      check('#603 （#708）本文の面のメニューの材料に取り込んだ訳名が並び（#666 追記：文の構造も材料。語の役割は #683 で外した）、選んでも本文の面に取り込みのボタンは出ない（#771）。記録のタブから入力のポップアップで管理が開き（本文の面はそのまま）、閉じて戻る',
+        !e0 && !e1 && JSON.stringify(opt) === JSON.stringify(['greek', 'wo', 'da', 'tr:JA1955', 'tr:BUN', 'tr:WEB', 'mine:新改訳2017'])   /* #726：休眠の訳は出さない */ && mg.view === '' && mg.set && mg.dict && bk.view === '' && bk.rows === 3 && !r.page.errors.length, JSON.stringify({ opt, mg, bk }) + r.page.errors.join('|'));
       /* 材料は最低1つ：最後の1つは外せない（管理を開くとメニューは閉じるので開き直す） */
       for (const v of ['greek', 'mine:新改訳2017']) await setMat(r.page, v, false).catch(() => {});
       await openTMenu(r.page);
@@ -1851,20 +1850,20 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const { ctx, page } = await open(PC, '/prep/rom/1-1-7');
     const info = () => page.evaluate(() => { const s = document.querySelector('#cmp-preset'); return { n: document.querySelectorAll('.cmp-lay').length, opts: [...s.options].map((o) => o.textContent), cur: s.options[s.selectedIndex].textContent, layout: window.__compare.config.layout, u: window.__compare.visibleUnits().join(), toast: !!document.querySelector('#cmp-toast'), add: !!document.querySelector('[data-act="add-pane"]') }; });
     const a = await info();
-    check('#617-1 プリセットが名前で選べ、現在値が分かる（既定＝標準）', a.n === 0 && a.opts.join() === '本文と語義・分布（2面）,本文だけ（1面）,本文を2つ並べる（2面）' && a.cur === '本文と語義・分布（2面）' && a.layout === '2h', JSON.stringify(a));
+    check('#617-1 プリセットが名前で選べ、現在値が分かる（既定＝標準）', a.n === 0 && a.opts.join() === '本文と右の欄,本文だけ,本文を2つ並べる' && a.cur === '本文と右の欄' && a.layout === '2h', JSON.stringify(a));
     await openMenu(page); await page.selectOption('#cmp-preset', '2c'); await settle(page);
     const b = await info();
     const bp = await page.$$eval('.cmp-pane', (ps) => ps.map((p) => ({ u: p.dataset.unit, x: Math.round(p.getBoundingClientRect().left) })));
-    check('#617-1 比較（2面）：本文ジャンルの2面・インスペクタなし・左から並ぶ', b.cur === '本文を2つ並べる（2面）' && b.layout === '2c' && !/dict|author|collected/.test(b.u) && bp.length === 2 && bp[0].x < bp[1].x, JSON.stringify({ b, bp }));
+    check('#617-1 比較（2面）：本文ジャンルの2面・インスペクタなし・左から並ぶ', b.cur === '本文を2つ並べる' && b.layout === '2c' && !/dict|author|collected/.test(b.u) && bp.length === 2 && bp[0].x < bp[1].x, JSON.stringify({ b, bp }));
     await openMenu(page); await page.selectOption('#cmp-preset', '1'); await settle(page);
     const c = await info();
-    check('#617-1 本文ワイド：本文1面。「＋ 面を追加」が出る', c.cur === '本文だけ（1面）' && c.u === 'text' && c.add, JSON.stringify(c));
+    check('#617-1 本文ワイド：本文1面。右の欄を開くアイコンが出る', c.cur === '本文だけ' && c.u === 'text' && c.add, JSON.stringify(c));
     await page.click('[data-act="add-pane"]'); await settle(page);
     const d = await info();
-    check('#617-2 「＋ 面を追加」で面が戻る（標準）', d.layout === '2h' && d.u.split(',').length === 2 && !d.add, JSON.stringify(d));
+    check('#617-2 右の欄を開くアイコンで戻る（標準）', d.layout === '2h' && d.u.split(',').length === 2 && !d.add, JSON.stringify(d));
     await page.click('.cmp-pane[data-idx="1"] [data-act="close"]'); await settle(page);
     const e = await info();
-    check('#617-2 面を閉じた直後に「元に戻す」トーストと「＋ 面を追加」', e.toast && e.add && e.layout === '1', JSON.stringify(e));
+    check('#617-2 面を閉じた直後に「元に戻す」トーストと、右の欄を開くアイコン', e.toast && e.add && e.layout === '1', JSON.stringify(e));
     await page.click('#cmp-toast .cmp-toast-b'); await settle(page);
     const f = await info();
     check('#617-2 「元に戻す」で閉じる前の面（インスペクタ含む）に戻り、トーストは消える', !f.toast && f.layout === '2h' && f.u === d.u, JSON.stringify(f));
@@ -1922,11 +1921,12 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       const x = await page.evaluate(() => ({ tab: document.querySelector('.cmp-rtab[data-rtab="read"]').textContent, n: document.querySelectorAll('.cmp-pane[data-unit="read"] .da-sentence, .cmp-pane[data-unit="read"] .cmp-role section.sd-sentence:not([hidden])').length, na28: document.querySelectorAll('.cmp-pane[data-unit="read"] .cmp-na28-note').length }));
       check(`#666 「${k === 'da' ? '文の構造' : '語の役割'}を読む」：範囲を通して出し、下に本文の違いの注釈`, x.tab === (k === 'da' ? '文の構造を読む' : '語の役割を読む') && x.n > 0 && x.na28 === 1, JSON.stringify(x));
     }
-    /* プルダウンの末尾から取り込みの管理へ届く（選択は変えない） */
-    await page.selectOption('.cmp-pane[data-unit="read"] .cmp-read-sel', '__mgr');
+    /* #771：プルダウンは読むものだけ。取り込みの管理へは記録タブから届く（読んでいるものは変わらない） */
+    check('#771 「○○を読む」のプルダウンに取り込みの入口は無い', (await page.$$eval('.cmp-pane[data-unit="read"] .cmp-read-sel option', (os) => os.map((o) => o.textContent).filter((x) => /取り込む|管理/.test(x)))).length === 0, '');
+    await openMine(page);
     await page.waitForSelector('#cmp-mpop:not([hidden]) .cmp-mpop-b', { timeout: 10000 });
     const mg = await page.evaluate(() => ({ read: window.__compare.config.read, mine: !!document.querySelector('#cmp-mpop:not([hidden]) .cmp-mine-in, #cmp-mpop:not([hidden]) .cmp-mine-set') }));
-    check('#666 （#708）「○○を読む」のプルダウンから取り込みの管理（貼る・管理。入力のポップアップ）へ届く', mg.read === 'da' && mg.mine, JSON.stringify(mg));
+    check('#666 （#708・#771）読んでいるものを変えずに、記録タブから取り込みの管理（貼る・管理。入力のポップアップ）へ届く', mg.read === 'da' && mg.mine, JSON.stringify(mg));
     await closePop(page); await settle(page);
     /* 比較のタブ：「全ての訳文を選ぶ」と、訳文をすべて外すと訳文が出ない */
     await setUnit(page, 0, 'text');

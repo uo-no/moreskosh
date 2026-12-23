@@ -6,9 +6,9 @@
  *   V1. 上部は左＝FishGate（ホーム＝/prep/dashboard）、中央＝箇所指定、右＝集めたもの（件数）・書き出す・アカウント（PC）
  *   V2. 「書き出す」は既存の書き出し（Account.exportData → AccountExport）を開くパネル。対象（アカウントの全部・この箇所だけではない）が見出しの下に読める。
  *       アカウント設定の「データの書き出し」は残り、パネルからもリンクする
- *   V3. 書き出せるものが無いとき：無反応にせず、何を集めると書き出せるかを出し、「集めたもの」へ1操作で行ける
+ *   V3. 書き出せるものが無いとき：無反応にせず、1行で伝え、「記録」へ1操作で行ける
  *   V4. メモがあるとき：テキストで書き出すと、アカウント設定と同じ名前・中身（自分のメモを箇所ごとに）のファイルが保存される。JSON も同じ形
- *   V5. 語カードだけのとき：テキスト・Word は押せず理由が読め、全部の控え（JSON）は押せる
+ *   V5. 語カードだけのとき：全部の控え（アカウント設定）への行に語カードを含むと読める
  *   V6. 初回だけ本文の上に1行の案内（凍結文言）。閉じたらこの端末では再表示しない。旧約の箇所では出さない
  *   V7. 見た目：上部・面の見出しに有彩色（緑）が無い。主操作（書き出す）だけ黒いピル＋白文字＋影、他は罫だけのピル。カードの角丸は小さめ（4px）。
  *       文字の3段（見出し語＝セリフ体で大きい＞語義＝ゴシック中程度＞番号・出典＝灰で小さい）
@@ -80,8 +80,8 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
   const exp = (page) => page.evaluate(() => {
     const p = document.getElementById('cmp-export');
     const btn = (k) => { const b = p.querySelector(`[data-exp="${k}"]`); return b ? (b.disabled ? 'off' : 'on') : 'none'; };
-    return { open: !p.hidden, role: p.getAttribute('role'), h: (p.querySelector('h2') || {}).textContent, t: p.textContent, txt: btn('txt'), docx: btn('docx'), json: btn('json'), coll: btn('coll'),
-      acct: (p.querySelector('a[href="/account#acct-export-h"]') || {}).textContent || '', expanded: document.querySelector('[data-act="export"]').getAttribute('aria-expanded') };
+    return { open: !p.hidden, role: p.getAttribute('role'), h: (p.querySelector('h2') || {}).textContent, t: p.textContent, txt: btn('txt'), docx: btn('docx'), json: btn('json'), items: [...p.querySelectorAll('.cmp-exp-items li')].map((x) => x.textContent).join(), x: !!p.querySelector('[data-act="export-close"][aria-label="閉じる"]'), coll: btn('coll'),
+      acct: (p.querySelector('a[href^="/account?return="][href$="#acct-export-h"]') || {}).textContent || '', expanded: document.querySelector('[data-act="export"]').getAttribute('aria-expanded') };
   });
 
   /* ───── V1・V6・V7・V8：PC（初めての端末） ───── */
@@ -100,7 +100,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     });
     check('V1 左に「FishGate」とホーム（行き先は /prep/dashboard）', L.brandText === 'FishGate ホーム' && L.brandHref === '/prep/dashboard' && L.brand.l < L.place.l, JSON.stringify({ t: L.brandText, h: L.brandHref }));
     check('V1 箇所指定は中央（中心のずれが 40px 以内）', Math.abs(L.place.cx - (L.bar.l + L.bar.r) / 2) <= 40, JSON.stringify({ place: L.place.cx, bar: (L.bar.l + L.bar.r) / 2 }));
-    check('V1 右は「集めたもの」「本文／調べる」（#738）「書き出す」アカウントの順で、箇所指定より右', L.tools.join() === 'collected,cmp-look-seg,export,settings' && L.exportText === '書き出す' && L.place.r < L.toolsBox.l, JSON.stringify(L.tools));
+    check('V1 右は「本文／調べる」（#738）「書き出す」アカウントの順（#771：記録は右の欄のタブ）で、箇所指定より右', L.tools.join() === 'cmp-look-seg,export,settings' && L.exportText === '書き出す' && L.place.r < L.toolsBox.l, JSON.stringify(L.tools));
     /* V6：初回の案内 */
     const h = await page.evaluate(() => ({ shown: !document.getElementById('cmp-hint').hidden, t: (document.querySelector('#cmp-hint .cmp-hint-t') || {}).textContent, x: (document.querySelector('#cmp-hint .cmp-hint-x') || {}).textContent, rows: Math.round(document.getElementById('cmp-hint').getBoundingClientRect().height) }));
     check('V6 初回は本文の上に順路の案内（凍結文言どおり）と閉じる「×」', h.shown && h.t === FLOW && h.x === '×', JSON.stringify(h));
@@ -113,9 +113,9 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
       let worst = 0; let at = '';
       for (const e of els) for (const k of ['color', 'backgroundColor', 'borderTopColor', 'borderBottomColor']) { const v = chroma(cs(e)[k]); if (v > worst) { worst = v; at = (e.className || e.tagName) + ' ' + k + ' ' + cs(e)[k]; } }
       const ex = cs(document.querySelector('[data-act="export"]'));
-      const co = cs(document.querySelector('[data-act="collected"]'));
+      const co = cs(document.querySelector('#cmp-bar [data-act="settings"]'));
       const card = document.querySelector('.cmp-pane[data-insp="1"] .cmp-card');
-      const gk = card && card.querySelector('.cmp-card-gk'); const sum = card && card.querySelector('.cmp-card-sum'); const n = document.querySelector('.cmp-pane[data-insp="1"] .cmp-dict-n');
+      const gk = card && card.querySelector('.cmp-card-gk'); const sum = card && card.querySelector('.cmp-card-sum'); const n = card && card.querySelector('.cmp-card-m dt');
       return {
         worst, at,
         ex: { bg: ex.backgroundColor, fg: ex.color, rad: parseFloat(ex.borderTopLeftRadius), shadow: ex.boxShadow },
@@ -129,9 +129,9 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     });
     check('V7 上部・案内・面の見出しに差し色以外の有彩色（緑）が無い（RGB の差 14 以下）', V.worst <= 14, `${V.worst} ${V.at}`);
     check('V7 主操作「書き出す」だけ黄土色のピル＋白文字＋薄い影（#744）', V.ex.bg === 'rgb(134, 97, 15)' && V.ex.fg === 'rgb(255, 255, 255)' && V.ex.rad >= 100 && V.ex.shadow !== 'none', JSON.stringify(V.ex));
-    check('V7 その他のボタン（集めたもの）は罫だけの静かなピル（白地・影なし）', V.co.bg === 'rgb(253, 253, 252)' && V.co.rad >= 100 && V.co.shadow === 'none' && V.co.border === '1px', JSON.stringify(V.co));
+    check('V7 その他のボタン（アカウント）は罫だけの静かなピル（白地・影なし）', V.co.bg === 'rgb(253, 253, 252)' && V.co.rad >= 100 && V.co.shadow === 'none' && V.co.border === '1px', JSON.stringify(V.co));
     check('V7 上部は白、語義のカードは角丸 4px・影なし', V.bar === 'rgb(253, 253, 252)' && V.cardRad === '4px' && V.cardShadow === 'none', JSON.stringify({ bar: V.bar, r: V.cardRad, s: V.cardShadow }));
-    check('V7 文字の3段：見出し語はセリフ体で大きく、語義はゴシックで中程度、番号は灰で小さい', V.gk && /Gentium/.test(V.gk.f) && V.sum && /Noto Sans JP/.test(V.sum.f) && V.n && V.gk.s > V.sum.s && V.sum.s > V.n.s && V.n.c === 'rgb(81, 78, 72)', JSON.stringify({ gk: V.gk, sum: V.sum, n: V.n }));
+    check('V7 文字の3段：見出し語はセリフ体で大きく、語義はゴシックで中程度、項目名は灰で小さい', V.gk && /Gentium/.test(V.gk.f) && V.sum && /Noto Sans JP/.test(V.sum.f) && V.n && V.gk.s > V.sum.s && V.sum.s > V.n.s && V.n.c === 'rgb(81, 78, 72)', JSON.stringify({ gk: V.gk, sum: V.sum, n: V.n }));
     /* V8：行長。2面では上限なし、1面では上限 */
     const padOf = () => page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-unit="text"] .cmp-body'); const c = getComputedStyle(b); const em = parseFloat(getComputedStyle(document.querySelector('.cmp-pane[data-unit="text"] .cmp-tr')).fontSize); return { w: b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), pl: parseFloat(c.paddingLeft), em, panes: document.getElementById('cmp-main').dataset.panes }; });
     const two = await padOf();
@@ -163,9 +163,9 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     await shot(page, 'pc-export-empty');
     const e = await exp(page);
     check('V2 「書き出す」でパネルが開き、見出しは「書き出す」', e.open && e.role === 'dialog' && e.h === '書き出す' && e.expanded === 'true', JSON.stringify({ open: e.open, h: e.h }));
-    check('V2 対象（アカウントの全部・この箇所だけではない）が見出しの下に読める', /アカウントに保存した持ち物の全部/.test(e.t) && /この箇所だけではありません/.test(e.t), e.t.slice(0, 120));
-    check('V2 アカウント設定の「データの書き出し」へのリンクがある', /データの書き出し/.test(e.acct), e.acct);
-    check('V3 書き出せるものが無いとき：何を集めると書き出せるかを出し、ボタンは押せる形で並べない', /まだ書き出せるものがありません/.test(e.t) && /記録する/.test(e.t) && /加える/.test(e.t) && e.txt === 'none' && e.docx === 'none' && e.json === 'none' && e.coll === 'on', JSON.stringify({ txt: e.txt, coll: e.coll }));
+    check('V2 閉じる（×）があり、入らないものの説明文は無い（#771）', e.x && !/含まれません|入りません|「読む」/.test(e.t), e.t.slice(0, 120));
+    check('V2 「全部の控え」はアカウント設定への行として出る（名前で区別。#771）', /全部の控え/.test(e.acct) && /アカウント設定/.test(e.acct), e.acct);
+    check('V3 書き出せるものが無いとき：1行で伝え、書き出しのボタンは並べず「記録を開く」を出す', /書き出せるメモ・訳文はまだありません/.test(e.t) && e.txt === 'none' && e.docx === 'none' && e.json === 'none' && e.coll === 'on', JSON.stringify({ txt: e.txt, coll: e.coll }));
     await page.click('#cmp-export [data-exp="coll"]');
     await page.waitForTimeout(500);
     const c = await page.evaluate(() => ({ hidden: document.getElementById('cmp-export').hidden, insp: window.__compare.inspector() }));
@@ -174,6 +174,9 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     await page.keyboard.press('Escape');
     const esc = await page.evaluate(() => ({ hidden: document.getElementById('cmp-export').hidden, focus: document.activeElement && document.activeElement.dataset.act }));
     check('V2 Esc でパネルが閉じ、「書き出す」へ戻る', esc.hidden && esc.focus === 'export', JSON.stringify(esc));
+    await openExport(page);
+    await page.click('#cmp-export [data-act="export-close"]');
+    check('V2 「×」でパネルが閉じ、「書き出す」へ戻る（#771）', await page.evaluate(() => document.getElementById('cmp-export').hidden && document.activeElement.dataset.act === 'export'));
     await openExport(page);
     await page.mouse.click(300, 600);
     check('V2 パネルの外を押すと閉じる', await page.$eval('#cmp-export', (x) => x.hidden));
@@ -189,15 +192,15 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     await openExport(page);
     await shot(page, 'pc-export-items');
     const e = await exp(page);
-    check('V4 件数が読める（自分のメモ 1件・語カード 1件）', /自分のメモ 1件/.test(e.t) && /語カード 1件/.test(e.t), e.t.match(/いま入るもの：[^。]*?件/) ? e.t.match(/いま入るもの：.*?語カード \d+件/)[0] : e.t.slice(0, 80));
-    check('V4 テキスト・Word・全部の控えの3つが押せる', e.txt === 'on' && e.docx === 'on' && e.json === 'on', JSON.stringify(e));
+    check('V4 入るものだけが項目と件数で読める（自分のメモ1件。入らない語カードは並べない。#771）', e.items === '自分のメモ1件' && /すべての箇所の記録/.test(e.t), e.items);
+    check('V4 テキスト・Word が押せる。全部の控え（JSON）はアカウント設定だけ（#771）', e.txt === 'on' && e.docx === 'on' && e.json === 'none', JSON.stringify(e));
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.click('#cmp-export [data-exp="txt"]')]);
     const txt = fs.readFileSync(await dl.path(), 'utf8');
     check('V4 テキストで書き出すと、アカウント設定と同じ名前（moreskosh-notes-日付.txt）で保存される', /^moreskosh-notes-\d{8}\.txt$/.test(dl.suggestedFilename()), dl.suggestedFilename());
     check('V4 中身は既存の書き出しと同じ形（表題・箇所・自分のメモの本文そのまま）', /moreskosh 書き出し：自分のメモと自分の訳文/.test(txt) && /ローマ人への手紙 1:16/.test(txt) && txt.includes('福音は力である。'), txt.slice(0, 160).replace(/\s+/g, ' '));
-    const [dj] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.click('#cmp-export [data-exp="json"]')]);
-    const j = JSON.parse(fs.readFileSync(await dj.path(), 'utf8'));
-    check('V4 全部の控えは既存と同じ形式（moreskosh-account-export v3＝#692 でハイライトを追加・集めたもの2件）', /^moreskosh-account-\d{8}\.json$/.test(dj.suggestedFilename()) && j.format === 'moreskosh-account-export' && j.version === 3 && j.collected.length === 2 && Array.isArray(j.highlights), dj.suggestedFilename());
+    /* 全部の控え（JSON）はアカウント設定だけ（#771）。書き出しの中身は同じ処理（Account.exportData）で変わらない（#692 の v3） */
+    const j = await page.evaluate(() => window.Account.exportData());
+    check('V4 全部の控えの中身は従来と同じ形式（moreskosh-account-export v3・集めたもの2件）', j.format === 'moreskosh-account-export' && j.version === 3 && j.collected.length === 2 && Array.isArray(j.highlights), j.format);
     const [dd] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.click('#cmp-export [data-exp="docx"]')]);
     const buf = fs.readFileSync(await dd.path());
     check('V4 Word で書き出す（.docx・ZIP の先頭）', /^moreskosh-notes-\d{8}\.docx$/.test(dd.suggestedFilename()) && buf[0] === 0x50 && buf[1] === 0x4b, dd.suggestedFilename());
@@ -210,7 +213,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     const { ctx, page } = await open('/prep/rom/1-1-31', PC, { collected: [CARD], storage: { prep_hint_flow_done_v1: '1' } });
     await openExport(page);
     const e = await exp(page);
-    check('V5 語カードだけのとき：テキスト・Word は押せず、理由（メモと訳文が入る）が読め、全部の控えは押せる', e.txt === 'off' && e.docx === 'off' && e.json === 'on' && /自分のメモと自分の訳文です/.test(e.t), JSON.stringify({ txt: e.txt, docx: e.docx, json: e.json }));
+    check('V5 語カードだけのとき：書き出せるメモ・訳文が無いことが読め、語カードを含む全部の控え（アカウント設定）へ行ける', e.txt === 'none' && e.docx === 'none' && /書き出せるメモ・訳文はまだありません/.test(e.t) && /語カード/.test(e.acct), JSON.stringify({ txt: e.txt, docx: e.docx, json: e.json }));
     await ctx.close();
   }
 

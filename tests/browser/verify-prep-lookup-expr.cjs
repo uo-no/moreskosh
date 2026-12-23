@@ -143,7 +143,7 @@ async function flow(browser, base, w, h) {
     if (!(await page.$eval(LK + '.cmp-lk-fx', (e) => e.open))) await click('.cmp-lk-fx summary');
     await page.fill(LK + '[data-lk-fxt]', v);
     await click('[data-lk-fxform] button[type="submit"]');
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(1500);   /* 初回は辞書の読み込みを待つ（250ms では間に合わず、変更前から時々落ちていた） */
   };
   const see = async (sel) => page.$eval(LK + sel, (e) => e.scrollIntoView({ block: 'center' }));
   try {

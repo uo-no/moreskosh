@@ -11,7 +11,7 @@
  *   K2. 「＋ 記録する」で記録へ入る（collected_items に kind＝parallel・citation＝MRK 15:47、本文は送らない）。押した後は「記録しました」、
  *       記録の件数が増え、記録の面に「記録した箇所」として出る
  *   K3. 箇所名を押すとこの画面でその箇所を開き（/prep/mrk/15-47）、箇所バーの「← 戻る」で元の箇所（/prep/mat/27-57-61）へ戻れる
- *   K4. 右の面のタブは［記録｜語義｜分布｜相互参照］。相互参照は選択中の節（既定は範囲の先頭 27:57）。並行箇所に出ている箇所は
+ *   K4. 右の面のタブは［記録｜語義｜用例｜関連箇所］。相互参照は選択中の節（既定は範囲の先頭 27:57）。並行箇所に出ている箇所は
  *       列で重ねて出さず印（「並行箇所に出ています」）だけ。OpenBible.info の出典（CC BY 4.0）
  *   K5. 節を変えると相互参照の列が追随する（27:60 → ISA 53:9 など）。つながりの無い節（27:59）は1行で「ありません」
  *   K6. 範囲を変えると並行箇所の注釈が追随する。並行箇所の無い範囲（ROM 1:1–6）は1行で「ありません」
@@ -95,7 +95,9 @@ async function newPage(browser, db, vp) {
 const settle = (page) => page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 30000 }).then(() => page.waitForTimeout(600), () => false);
 const shot = async (page, name, el) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); const p = path.join(SHOTS, name + '.png'); if (el) await (await page.$(el)).screenshot({ path: p }); else await page.screenshot({ path: p }); };
 const INSP = '.cmp-pane[data-insp="1"]';
-const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map((li) => ({ ref: li.querySelector('.cmp-link-go').textContent.trim(), t: (li.querySelector('.cmp-link-t') || {}).textContent || '', gk: !!li.querySelector('.cmp-link-gk .cmp-pl-w.is-full'), rec: (li.querySelector('[data-link="rec"]') || {}).textContent || '' })));
+/* #771：新約の箇所の並行箇所は、右の欄の「関連箇所」タブに相互参照と並べて出す（見出し2つ・件数つき） */
+const openXref = async (page) => { await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="xref"]'); await page.waitForSelector('.cmp-xr-t, .cmp-pane[data-unit="xref"] .cmp-empty', { timeout: 15000 }); };
+const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((li) => ({ ref: li.querySelector('.cmp-link-l').lastChild.textContent.trim(), t: (li.querySelector('.cmp-link-t') || {}).textContent || '', gk: !!li.querySelector('.cmp-link-gk .cmp-pl-w.is-full'), rec: (li.querySelector('[data-link="rec"]') || {}).textContent || '' })));
 
 (async () => {
   const srv = await serve();
@@ -108,9 +110,10 @@ const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map
     const { ctx, page } = await newPage(browser, db, { width: 1366, height: 900 });
     await page.goto(base + placeUrl('MAT.27.57-61'));
     await settle(page);
-    await page.waitForSelector('.cmp-pl-note .cmp-link-t:not(:empty)', { timeout: 15000 }).catch(() => {});
+    await openXref(page);
+    await page.waitForSelector('.cmp-xr-pl .cmp-link-t:not(:empty)', { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(400);
-    const sum = await page.$eval('.cmp-pl-note summary', (s) => s.textContent).catch(() => '');
+    const sum = await page.$eval('.cmp-xr-pl .cmp-xr-t', (s) => s.textContent).catch(() => '');
     const items = await plTexts(page);
     const mk = items.find((x) => /^マルコ\S* 15:47$/.test(x.ref));
     const lk = items.find((x) => /^ルカ\S* 23:55$/.test(x.ref));
@@ -118,23 +121,23 @@ const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map
     check('K1 マルコ15:47・ルカ23:55 が出る', !!mk && !!lk, items.map((x) => x.ref).join(' / '));
     check('K1 箇所名＋本文の冒頭（口語訳）', mk && mk.t.length > 5 && lk && lk.t.length > 5, mk && mk.t);
     check('K1 語の対応の濃淡（完全対応の語がある）', mk && mk.gk);
-    const src = await page.$eval('.cmp-pl-note .cmp-link-src', (e) => e.textContent).catch(() => '');
+    const src = await page.$eval('.cmp-xr-pl .cmp-link-src', (e) => e.textContent).catch(() => '');
     check('K1 UBS の出典（CC BY-SA 4.0）', /UBS Parallel Passage Database/.test(src) && /CC BY-SA 4\.0/.test(src), src);
-    await page.evaluate(() => document.querySelector('.cmp-pl-note').scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => document.querySelector('.cmp-xr-pl').scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(200);
     await shot(page, 'pc-parallels');
 
     /* K2 記録 */
-    await page.waitForFunction(() => { const b = [...document.querySelectorAll('.cmp-pl-note .cmp-link-i')].find((li) => /マルコ\S* 15:47/.test(li.textContent)); return b && !b.querySelector('[data-link="rec"]').disabled; }, null, { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction(() => { const b = [...document.querySelectorAll('.cmp-xr-pl .cmp-link-i')].find((li) => /マルコ\S* 15:47/.test(li.textContent)); return b && !b.querySelector('[data-link="rec"]').disabled; }, null, { timeout: 10000 }).catch(() => {});
     const before = db.rows.length;
-    await page.evaluate(() => { const li = [...document.querySelectorAll('.cmp-pl-note .cmp-link-i')].find((x) => /マルコ\S* 15:47/.test(x.textContent)); li.querySelector('[data-link="rec"]').click(); });
+    await page.evaluate(() => { const li = [...document.querySelectorAll('.cmp-xr-pl .cmp-link-i')].find((x) => /マルコ\S* 15:47/.test(x.textContent)); li.querySelector('[data-link="rec"]').click(); });
     await page.waitForTimeout(800);
     const posted = db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'POST').map((r) => r.body);
     const pr = posted[posted.length - 1] || {};
     check('K2 記録の行（kind＝parallel・citation＝MRK 15:47・起点は範囲の節・本文なし）', db.rows.length === before + 1 && pr.kind === 'parallel' && pr.citation === 'MRK 15:47' && pr.book === 'MAT' && pr.chapter === 27 && pr.verse === 61 && !('body' in pr), JSON.stringify(pr));
     const after = await plTexts(page);
     check('K2 押した後は「記録しました」', (after.find((x) => /^マルコ\S* 15:47$/.test(x.ref)) || {}).rec === '記録しました');
-    const chip = await page.$eval('#cmp-bar .cmp-coll-chip', (b) => b.textContent).catch(() => '');
+    const chip = await page.$eval('.cmp-itab[data-itab="collected"]', (b) => b.textContent).catch(() => '');
     check('K2 記録の件数が増える', /1/.test(chip), chip);
     await page.click(`${INSP} .cmp-itab[data-itab="collected"]`);
     await page.waitForTimeout(500);
@@ -143,21 +146,21 @@ const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map
 
     /* K4 タブ・相互参照の列 */
     const tabs = await page.$$eval(`${INSP} .cmp-itab`, (bs) => bs.map((b) => b.dataset.itab).join('|'));
-    check('K4 右の面のタブ［記録｜語義｜分布｜相互参照］', tabs === 'collected|dict|dist|xref', tabs);
+    check('K4 右の面のタブ［記録｜語義｜用例｜関連箇所］', tabs === 'collected|dict|dist|xref', tabs);
     await page.click(`${INSP} .cmp-itab[data-itab="xref"]`);
     await page.waitForSelector(`${INSP} .cmp-xr`, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(500);
-    const xr = await page.$eval(`${INSP} .cmp-body`, (b) => ({ lead: (b.querySelector('.cmp-link-lead') || {}).textContent || '', dup: [...b.querySelectorAll('.cmp-link-i.is-dup .cmp-link-go')].map((x) => x.textContent), plain: [...b.querySelectorAll('.cmp-link-i:not(.is-dup) .cmp-link-go')].map((x) => x.textContent), mark: [...b.querySelectorAll('.cmp-link-dup')].map((x) => x.textContent), src: (b.querySelector('.cmp-link-src') || {}).textContent || '' }));
-    check('K4 選択中の節（範囲の先頭 27:57）の相互参照', /^27:57 の相互参照（\d+件）$/.test(xr.lead), xr.lead);
-    check('K4 並行箇所と重なるものは印だけ（重ねて出さない）', xr.dup.length >= 2 && xr.mark.every((m) => m === '並行箇所に出ています') && !xr.plain.some((p) => xr.dup.includes(p)), `dup=${xr.dup.join(' / ')} plain=${xr.plain.join(' / ')}`);
+    const xr = await page.$eval(`${INSP} .cmp-body`, (b) => ({ lead: (b.querySelector('.cmp-xr-ref .cmp-xr-t') || {}).textContent || '', dup: [...b.querySelectorAll('.cmp-link-i.is-dup .cmp-link-l')].map((x) => x.textContent), plain: [...b.querySelectorAll('.cmp-xr-ref .cmp-link-i:not(.is-dup) .cmp-link-l')].map((x) => x.textContent), mark: [...b.querySelectorAll('.cmp-link-dup')].map((x) => x.textContent), src: (b.querySelector('.cmp-xr-ref .cmp-link-src') || {}).textContent || '' }));
+    check('K4 選択中の節（範囲の先頭 27:57）の相互参照', /^57節の相互参照（\d+件）$/.test(xr.lead), xr.lead);
+    check('K4 並行箇所と重なるものは印だけ（重ねて出さない）', xr.dup.length >= 2 && xr.mark.every((m) => m === '並行箇所') && !xr.plain.some((p) => xr.dup.includes(p)), `dup=${xr.dup.join(' / ')} plain=${xr.plain.join(' / ')}`);
     check('K4 OpenBible.info の出典（CC BY 4.0）', /OpenBible\.info/.test(xr.src) && /CC BY 4\.0/.test(xr.src), xr.src);
     await shot(page, 'pc-xref-dup');
 
     /* K5 節の追随 */
     await page.evaluate(() => window.__compare.selectVerse(60));
     await page.waitForTimeout(800);
-    const x60 = await page.$eval(`${INSP} .cmp-body`, (b) => ({ lead: (b.querySelector('.cmp-link-lead') || {}).textContent || '', refs: [...b.querySelectorAll('.cmp-link-go')].map((x) => x.textContent) }));
-    check('K5 節を変えると追随（27:60 → イザヤ 53:9）', /^27:60 の相互参照/.test(x60.lead) && x60.refs.some((r) => /^イザヤ\S* 53:9/.test(r)), `${x60.lead} ${x60.refs.slice(0, 3).join(' / ')}`);
+    const x60 = await page.$eval(`${INSP} .cmp-body`, (b) => ({ lead: (b.querySelector('.cmp-xr-ref .cmp-xr-t') || {}).textContent || '', refs: [...b.querySelectorAll('.cmp-xr-ref .cmp-link-l')].map((x) => x.textContent) }));
+    check('K5 節を変えると追随（27:60 → イザヤ 53:9）', /^60節の相互参照/.test(x60.lead) && x60.refs.some((r) => /^イザヤ\S* 53:9/.test(r)), `${x60.lead} ${x60.refs.slice(0, 3).join(' / ')}`);
     await shot(page, 'pc-xref-60');
     /* K8 相互参照の列から記録 */
     await page.evaluate(() => { const li = [...document.querySelectorAll('.cmp-pane[data-insp="1"] .cmp-link-i:not(.is-dup)')].find((x) => /イザヤ\S* 53:9/.test(x.textContent)); li.querySelector('[data-link="rec"]').click(); });
@@ -167,32 +170,37 @@ const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map
     await page.evaluate(() => window.__compare.selectVerse(59));
     await page.waitForTimeout(600);
     const x59 = await page.$eval(`${INSP} .cmp-body`, (b) => b.textContent);
-    check('K5 つながりの無い節は1行で（27:59）', /27:59 には相互参照がありません/.test(x59));
+    check('K5 つながりの無い節（27:59）は、0件の見出しも「ありません」の文も出さない（#771）', !/相互参照/.test(x59) && /並行箇所（\d+件）/.test(x59), x59.slice(0, 60));
 
     /* K3 箇所を開いて戻る */
-    await page.evaluate(() => { const li = [...document.querySelectorAll('.cmp-pl-note .cmp-link-i')].find((x) => /マルコ\S* 15:47/.test(x.textContent)); li.querySelector('[data-link="go"]').click(); });
+    /* #771：語を選び、「関連箇所」のタブを開いた状態から移る。押す前から、行の全体がボタンで右端に矢印がある */
+    const vid = await page.evaluate(() => { const v = window.__compare.state.range[3].verseId; window.__compare.selectToken(v); return v; });
+    await settle(page); await openXref(page);
+    check('K3 参照先は行の全体がボタンで、右端に矢印がある（下線のリンクではない。#771）', await page.$$eval(`${INSP} .cmp-link-go`, (bs) => bs.length > 2 && bs.every((b) => b.tagName === 'BUTTON' && !!b.querySelector('svg') && getComputedStyle(b).textDecorationLine === 'none' && b.getBoundingClientRect().width > b.closest('li').getBoundingClientRect().width * 0.9)));
+    await page.evaluate(() => { const li = [...document.querySelectorAll('.cmp-xr-pl .cmp-link-i')].find((x) => /マルコ\S* 15:47/.test(x.textContent)); li.querySelector('[data-link="go"]').click(); });
     await settle(page);
     const u1 = new URL(page.url()).pathname;
-    const back = await page.$eval('#cmp-bar .cmp-linkback', (b) => b.getAttribute('aria-label')).catch(() => '');
+    const back = await page.$eval('#cmp-bar .cmp-linkback', (b) => b.textContent.trim()).catch(() => '');
     check('K3 押すとこの画面でその箇所を開く', u1 === '/prep/mrk/15-47', u1);
-    check('K3 箇所バーに「← 戻る」（元の箇所の名前つき）', /マタイ.*27:57–61へ戻る/.test(back), back);
+    check('K3 箇所バーに「← 戻る」（元の箇所の名前つき）', /← 戻る（マタイ.*27:57–61）/.test(back), back);
     await shot(page, 'pc-opened-mrk');
     await page.click('#cmp-bar .cmp-linkback');
     await settle(page);
     const u2 = new URL(page.url()).pathname;
     check('K3 元の箇所へ戻れる', u2 === '/prep/mat/27-57-61', u2);
+    const rs = await page.evaluate(() => ({ sel: window.__compare.state.selVid, insp: window.__compare.config.insp.tab, unit: window.__compare.visibleUnits().join() }));
+    check('K3 戻ると、選んでいた語と「関連箇所」のタブが元どおり（#771）', rs.sel === vid && rs.insp === 'xref' && rs.unit === 'text,xref', JSON.stringify(rs));
     check('K3 戻った後は「← 戻る」を消す', !(await page.$('#cmp-bar .cmp-linkback')));
 
     /* K6 範囲の追随・無い範囲 */
     await page.goto(base + placeUrl('ROM.1.1-6'));
     await settle(page);
-    await page.waitForSelector('.cmp-pl-note', { timeout: 10000 }).catch(() => {});
-    const r1 = await page.$eval('.cmp-pl-note', (b) => b.textContent).catch(() => '');
-    check('K6 並行箇所の無い範囲は1行で', r1 === 'この範囲には並行箇所がありません', r1);
+    await openXref(page);
+    check('K6 並行箇所の無い範囲では、0件の見出しを出さない（#771）', !(await page.$('.cmp-xr-pl')), '');
     await page.selectOption('#cmp-vt', '8');
     await settle(page);
     await page.waitForTimeout(500);
-    const r2 = await page.$eval('.cmp-pl-note summary', (b) => b.textContent).catch(() => '');
+    const r2 = await page.$eval('.cmp-xr-pl .cmp-xr-t', (b) => b.textContent).catch(() => '');
     check('K6 範囲を変えると追随（ROM 1:1–8 → 1:7・1:8 の並行箇所）', /^並行箇所（\d+件）$/.test(r2), r2);
 
     /* K7 もっと見る */
@@ -201,11 +209,11 @@ const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map
     if (!(await page.$(`${INSP} .cmp-xr`))) { await page.click(`${INSP} .cmp-itab[data-itab="xref"]`).catch(() => {}); }
     await page.waitForSelector(`${INSP} .cmp-xr`, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(400);
-    const m1 = await page.$eval(`${INSP} .cmp-body`, (b) => ({ n: b.querySelectorAll('.cmp-link-i').length, more: (b.querySelector('.cmp-link-more') || {}).textContent || '', lead: (b.querySelector('.cmp-link-lead') || {}).textContent || '' }));
+    const m1 = await page.$eval(`${INSP} .cmp-body`, (b) => ({ n: b.querySelectorAll('.cmp-xr-ref .cmp-link-i').length, more: (b.querySelector('.cmp-link-more') || {}).textContent || '', lead: (b.querySelector('.cmp-xr-ref .cmp-xr-t') || {}).textContent || '' }));
     check('K7 既定は10件＋「もっと見る（残りN件）」', m1.n === 10 && /^もっと見る（残り41件）$/.test(m1.more), `${m1.lead} n=${m1.n} ${m1.more}`);
     await page.click(`${INSP} .cmp-link-more`);
     await page.waitForTimeout(700);
-    const m2 = await page.$eval(`${INSP} .cmp-body`, (b) => ({ n: b.querySelectorAll('.cmp-link-i').length, more: !!b.querySelector('.cmp-link-more') }));
+    const m2 = await page.$eval(`${INSP} .cmp-body`, (b) => ({ n: b.querySelectorAll('.cmp-xr-ref .cmp-link-i').length, more: !!b.querySelector('.cmp-link-more') }));
     check('K7 押すと全部（51件）', m2.n === 51 && !m2.more, `n=${m2.n}`);
     check('PC：ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, [...page.errors, ...page.csp].join(' | '));
     await ctx.close();
@@ -221,9 +229,9 @@ const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map
     await page.waitForSelector('.cmp-mz .cmp-mz-xr', { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(500);
     const nav = await page.$$eval('[data-pnav]', (xs) => xs.length).catch(() => -1);
-    const m = await page.evaluate(() => ({ pl: !!document.querySelector('.cmp-mz-pl .cmp-link-i'), inBody: document.querySelectorAll('.cmp-body .cmp-pl-note, .cmp-body .cmp-xr-sec').length, xr: (document.querySelector('.cmp-mz-xr .cmp-link-lead') || {}).textContent || '', tabs: [...document.querySelectorAll('.cmp-itab')].map((b) => b.dataset.itab).join('|') }));
+    const m = await page.evaluate(() => ({ pl: !!document.querySelector('.cmp-mz-pl .cmp-link-i'), inBody: document.querySelectorAll('.cmp-body .cmp-pl-note, .cmp-body .cmp-xr-sec').length, xr: (document.querySelector('.cmp-mz-xr .cmp-mz-h') || {}).textContent || '', tabs: [...document.querySelectorAll('.cmp-itab')].map((b) => b.dataset.itab).join('|') }));
     check('K9 スマホ幅：並行箇所は本文の面の下の領域に出る（本文の中には続けない。#726）', m.pl && m.inBody === 0, JSON.stringify(m));
-    check('K9 スマホ幅：同じ領域に「相互参照」（選択中の節）', /^27:57 の相互参照/.test(m.xr), m.xr);
+    check('K9 スマホ幅：同じ領域に「相互参照」（選択中の節）', /^相互参照（\d+件）57節$/.test(m.xr), m.xr);
     check('K9 スマホ幅：下部ナビは増えない（3項目。#738：ホーム／読む／記録する）', nav === 3, `nav=${nav}`);
     await shot(page, 'mobile-parallels');
 
@@ -239,7 +247,7 @@ const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map
       return { v: sec.dataset.v, d: !!sec.querySelector('details'), head: h ? h.textContent : '', none: (sec.querySelector('.cmp-na28-none') || {}).textContent || '', n: sec.querySelectorAll('.cmp-link-i').length, more: !!sec.querySelector('.cmp-link-more'), sum: (document.querySelector('.cmp-mz-sum') || {}).textContent || '' };
     });
     const c1 = await xs();
-    check('K10 ヨハネ1:1：見出し「相互参照（36件）1:1」（折りたたまない）、既定10件のカード＋もっと見る', c1 && !c1.d && c1.head === '相互参照（36件）1:1' && c1.n === 10 && c1.more && /相互参照 36/.test(c1.sum), JSON.stringify(c1));
+    check('K10 ヨハネ1:1：見出し「相互参照（36件）1節」（折りたたまない）、既定10件のカード＋もっと見る', c1 && !c1.d && c1.head === '相互参照（36件）1節' && c1.n === 10 && c1.more && /相互参照 36/.test(c1.sum), JSON.stringify(c1));
     await shot(page, 'mobile-xref');
     await page.waitForFunction(() => { const b = document.querySelector('.cmp-mz-xr [data-link="rec"]'); return b && !b.disabled; }, null, { timeout: 10000 }).catch(() => {});
     /* カードの「＋ 記録する」（トースト・下部ナビ「記録」の件数） */
@@ -261,15 +269,15 @@ const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map
     await page.waitForTimeout(900);
     const c4 = await xs();
     await shot(page, 'mobile-xref-v3');
-    check('K12 別の節（1:3）へ移ると見出しと件数が替わる', c4.v === '3' && c4.head === '相互参照（15件）1:3' && /相互参照 15/.test(c4.sum), JSON.stringify(c4));
+    check('K12 別の節（1:3）へ移ると見出しと件数が替わる', c4.v === '3' && c4.head === '相互参照（15件）3節' && /相互参照 15/.test(c4.sum), JSON.stringify(c4));
     await page.evaluate(() => window.__compare.selectVerse(2));
     await page.waitForTimeout(900);
     const c5 = await xs();
-    check('K12 0件の節（1:2）は見出し＋「ありません」', c5.v === '2' && c5.head === '相互参照（0件）1:2' && /1:2 には相互参照がありません/.test(c5.none), JSON.stringify(c5));
+    check('K12 0件の節（1:2）は見出しごと出さない（#771）', c5.v === '2' && !c5.head && !c5.none && c5.n === 0, JSON.stringify(c5));
     await page.evaluate(() => window.__compare.selectVerse(1));
     await page.waitForTimeout(900);
     const c6 = await xs();
-    check('K12 戻した節（1:1）', c6.v === '1' && c6.head === '相互参照（36件）1:1', JSON.stringify(c6));
+    check('K12 戻した節（1:1）', c6.v === '1' && c6.head === '相互参照（36件）1節', JSON.stringify(c6));
     check('スマホ幅：ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, [...page.errors, ...page.csp].join(' | '));
     await ctx.close();
   }
@@ -282,8 +290,8 @@ const plTexts = (page) => page.$$eval('.cmp-pl-note .cmp-link-i', (ls) => ls.map
     await settle(page);
     await page.waitForSelector('.cmp-xr-sec', { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(400);
-    const o = await page.evaluate(() => { const sec = document.querySelector('.cmp-xr-sec'); return sec ? { d: !!sec.querySelector('details'), h3: (sec.querySelector('h3.cmp-xr-h') || {}).textContent || '', lead: (sec.querySelector('.cmp-link-lead') || {}).textContent || '' } : null; });
-    check('K13 PC幅・旧約（創世記1:1）：見出し＋中身をそのまま（畳まない）', o && !o.d && o.h3 === '相互参照' && /^1:1 の相互参照（\d+件）$/.test(o.lead), JSON.stringify(o));
+    const o = await page.evaluate(() => { const sec = document.querySelector('.cmp-xr-sec'); return sec ? { d: !!sec.querySelector('details'), h3: (sec.querySelector('h3.cmp-xr-h') || {}).textContent || '', lead: String(sec.querySelectorAll('.cmp-link-i').length) } : null; });
+    check('K13 PC幅・旧約（創世記1:1）：見出し＋中身をそのまま（畳まない）', o && !o.d && /^1節の相互参照（\d+件）$/.test(o.h3) && Number(o.lead) > 0, JSON.stringify(o));
     check('PC幅・旧約：ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, [...page.errors, ...page.csp].join(' | '));
     await ctx.close();
   }

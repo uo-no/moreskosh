@@ -162,7 +162,9 @@ async function flow(browser, base, w, h) {
     await page.waitForFunction(() => /先に「語」/.test(document.querySelector('[data-lk-edit]').textContent));
     ok('B2 語義は先に語を選ぶよう案内する', true);
 
-    /* 語なし：形＋役割 */
+    /* 語なし：形＋役割（#771：最初の範囲は「この箇所」。数え直しは「この書」で行う） */
+    ok('B1 最初の範囲は「この箇所」', (await page.getAttribute(LK + '[data-lk="scope"][data-c="here"]', 'aria-pressed')) === 'true');
+    await click('[data-lk="scope"][data-c="book"]'); await page.waitForTimeout(150);
     await click('[data-lk="edit"][data-c="form"]');
     await page.selectOption('[data-lk-form="class"]', 'noun'); await page.waitForSelector('[data-lk-form="case"]');
     await page.waitForTimeout(150);
@@ -262,7 +264,7 @@ async function flow(browser, base, w, h) {
     await page.waitForSelector('[data-lk-dom="top"]');
     await page.selectOption('[data-lk-dom="top"]', '025');
     await page.waitForSelector('[data-lk-dom="sub"]');
-    ok('B2 意味領域を一覧から選べる（領域の全体）', /意味領域が「.+（全体）」の語を含む、本文の違いのある節/.test(await say(page)), await say(page));
+    ok('B2 意味領域を一覧から選べる（領域の全体）', /意味の分類が「.+（全体）」の語を含む、本文の違いのある節/.test(await say(page)), await say(page));
     await page.waitForTimeout(150);
     await page.$eval('#cmp-lookup [data-lk-edit]', (e) => e.scrollIntoView({ block: 'center' }));
     await sh('07-build-domain');
@@ -271,7 +273,7 @@ async function flow(browser, base, w, h) {
     ok('B4 意味領域＋本文の違い', /節/.test(await count(page)), await count(page));
     await click('[data-lk="pin"]'); await click('[data-lk="home"]');
     let it = await items();
-    ok('B6 保存した順（新しく保存したものが上）', it.length === 4 && /^意味領域/.test(it[0]) && it[1] === 'パウロの命' && it[3] === '愛の語', JSON.stringify(it));
+    ok('B6 保存した順（新しく保存したものが上）', it.length === 4 && /^意味の分類/.test(it[0]) && it[1] === 'パウロの命' && it[3] === '愛の語', JSON.stringify(it));
     const named = LK + '.cmp-lk-item:has-text("パウロの命") ';
     await page.click(named + '[data-lk="up"]');
     ok('B6 上へ動かすと、フォーカスは同じ項目のボタンに残る', (await items())[0] === 'パウロの命' && await page.evaluate(() => document.activeElement.dataset.lk === 'down' && document.activeElement.closest('.cmp-lk-item').textContent.includes('パウロの命')));
@@ -301,7 +303,7 @@ async function flow(browser, base, w, h) {
     await page.evaluate(() => window.__compare.selectToken('n43001004004')); await page.waitForTimeout(300);
     const entry = mob ? '#cmp-wcard' : '.cmp-card.is-open';
     if (mob) await tap(page, `.cmp-pane [data-token-id="${await page.evaluate(() => { const x = window.__compare.state; return String(Number(x.byVid.get(x.selVid).tokenId)); })}"]`);
-    await page.waitForSelector(`${entry} [data-lk-entry] .cmp-lk-chip`, { timeout: 20000 });
+    await page.waitForSelector(`${entry} ${mob ? '[data-wc="lookup"]' : '[data-lk="run-token"]'}`, { timeout: 20000 });   /* #771：カードの入口はボタン1つ */
     ok('B9 語のカードに自由な組み立ては出ない', !(await page.$(`${entry} [data-lk="build"], ${entry} [data-lk="show"]`)));
     await tap(page, '[data-look="lookup"]'); await page.waitForSelector(LK + '[data-lk="run-sel"]');
     ok('B9 別の語を選んで戻ると、その語の組み立て', /続きを開く/.test(await text(page, LK + '[data-lk="build"]')));

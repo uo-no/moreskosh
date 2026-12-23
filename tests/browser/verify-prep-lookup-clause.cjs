@@ -126,17 +126,25 @@ async function flow(browser, base, w, h) {
   const click = (sel) => page.click(LK + sel);
   const see = async (sel) => page.$eval(sel, (e) => e.scrollIntoView({ block: 'center' }));
   const entry = mob ? '#cmp-wcard' : '.cmp-card.is-open';
-  const entryChips = () => page.$$eval(`${entry} [data-lk-entry] .cmp-lk-chip`, (a) => a.map((x) => x.textContent.normalize('NFC') + (x.classList.contains('on') ? '*' : '')));
-  const tapChip = (t) => tap(page, `${entry} [data-lk-entry] .cmp-lk-t:has-text("${t}")`);
+  const runBtn = mob ? '[data-wc="lookup"]' : '[data-lk="run-token"]';
+  const entryChips = () => page.$$eval(LK + '.cmp-lk-chips .cmp-lk-chip', (a) => a.map((x) => x.textContent.normalize('NFC') + (x.classList.contains('on') ? '*' : '')));
+  const tapChip = async (t) => { await tap(page, `${LK}.cmp-lk-chips .cmp-lk-t:has-text("${t}")`); await page.waitForTimeout(300); };
   const chips = async () => (await page.$$eval(LK + '.cmp-lk-chip.on', (a) => a.map((x) => x.textContent.normalize('NFC')))).join(' / ');
   const openWord = async (place, vid) => {
     await page.goto(base + place); await wsReady(page);
     const tid = await page.evaluate((v) => { window.__compare.selectToken(v); return String(Number(window.__compare.state.byVid.get(v).tokenId)); }, vid);
-    if (mob && !(await vis(page, '#cmp-wcard'))) await tap(page, `.cmp-pane [data-token-id="${tid}"]`);
-    await page.waitForFunction(([e, v]) => { const b = document.querySelector(`${e} [data-lk-entry][data-vid="${v}"]`); return b && b.querySelector('.cmp-lk-chip'); }, [entry, vid], { timeout: 20000 });
-    await page.waitForTimeout(300);
+    /* スマホは、カードが出ていなければ語を押して出す（出る途中に押すと閉じるので、少し待ってから確かめ直す） */
+    for (let i = 0; mob && i < 5; i++) { await page.waitForTimeout(600); if (await vis(page, '#cmp-wcard')) break; await tap(page, `.cmp-pane [data-token-id="${tid}"]`); }
+    /* #771：カードに条件のチップは無く、「この条件で調べる」1つ。条件は結果の画面のチップで見て、そこで足し引きする。
+       最初の範囲は「この箇所」なので、この検証の数え直しに合わせて「この書」へ広げる */
+    await page.waitForFunction(([e, b]) => !!document.querySelector(`${e} ${b}`), [entry, runBtn], { timeout: 20000 });
+    await page.waitForTimeout(700);   /* 語義などが入ってカードが描き直されるのを待つ */
+    ok('カードに条件のチップの列は無く、「この条件で調べる」が1つ', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await page.$$(`${entry} ${runBtn}`)).length === 1);
+    await tap(page, `${entry} ${runBtn}`); await count(page);
+    ok('最初の範囲は「この箇所」', /^この箇所/.test(await say(page)), await say(page));
+    await click('[data-lk="scope"][data-c="book"]'); await page.waitForTimeout(300); await count(page);
   };
-  const runEntry = async () => { await tap(page, mob ? '#cmp-wcard [data-wc="lookup"]' : `${entry} [data-lk="run-token"]`); await count(page); };
+  const runEntry = () => count(page);
   const senseOff = async () => { if (await page.$(LK + '[data-lk="toggle"][data-c="sense"][aria-pressed="true"]')) await click('[data-lk="toggle"][data-c="sense"]'); };
   const is = async (n, fn, books) => { await page.waitForTimeout(250); const g = await count(page), e = countBy(books || ['JHN'], fn).replace(/^0節（0語）$/, '0節'); ok(n, g === e, `画面 ${g}／数え直し ${e}`); };
   const write = async (v) => { if (!(await page.$eval(LK + '.cmp-lk-fx', (e) => e.open))) await click('.cmp-lk-fx summary'); await page.fill(LK + '[data-lk-fxt]', v); await click('[data-lk-fxform] button[type="submit"]'); await page.waitForTimeout(400); };
@@ -145,9 +153,7 @@ async function flow(browser, base, w, h) {
     await openWord('/prep/jhn/3-16-18', 'n43003016003');
     await tapChip('主語（本文）');
     let c = await entryChips();
-    ok('C1 カードで主語と相手の語が両方入る', c.includes(`主語（本文）：${TH}*`) && c.includes('相手の語：対格*'), c.join(' / '));
-    ok('C1 肯定の節のカードには、肯定否定のチップを出さない（結果の画面では選べる）', !c.some((x) => /節：/.test(x)));
-    if (!mob) await see(`${entry} [data-lk-entry]`);
+    ok('C1 結果の画面で主語と相手の語が両方入る', c.includes(`主語（本文）：${TH}*`) && c.includes('相手の語：対格*'), c.join(' / '));
     await sh('01-entry');
     await runEntry(); await senseOff();
     const both = (t) => L(t) === AGA && subjIn(t, TH) && objCase(t, 'accusative');
@@ -212,7 +218,7 @@ async function flow(browser, base, w, h) {
     /* C5 */
     await openWord('/prep/jhn/3-16-18', find('JHN 3:17', APO));
     c = await entryChips();
-    ok('C5 否定の節のカードには「節：否定」が添えてある', c.includes('＋ 節：否定'), c.join(' / '));
+    ok('C5 否定の節の語には「節：否定」が添えてある', c.includes('＋ 節：否定'), c.join(' / '));
     await tapChip('節：否定'); await runEntry(); await senseOff();
     if (await page.$(LK + '[data-lk="rel-cand"][aria-pressed="true"]')) for (const x of await page.$$eval(LK + '[data-lk="rel-cand"][aria-pressed="true"]', (a) => a.map((y) => y.dataset.c))) await click(`[data-lk="rel-cand"][data-c="${x}"]`);
     await is('C5 ἀποστέλλω の否定の節', (t) => L(t) === APO && pol(t) === 'neg');

@@ -129,24 +129,31 @@ async function flow(browser, base, w, h) {
   const see = async (sel) => page.$eval(sel, (e) => e.scrollIntoView({ block: 'center' }));
   const entry = mob ? '#cmp-wcard' : '.cmp-card.is-open';
   const chipOf = (root, t) => `${root} [data-chip="rel"] .cmp-lk-t:has-text("${t}")`;
-  const entryChips = () => page.$$eval(`${entry} [data-lk-entry] .cmp-lk-chip`, (a) => a.map((x) => x.textContent.normalize('NFC') + (x.classList.contains('on') ? '*' : '')));
+  const runBtn = mob ? '[data-wc="lookup"]' : '[data-lk="run-token"]';
+  const entryChips = () => page.$$eval(LK + '.cmp-lk-chips .cmp-lk-chip', (a) => a.map((x) => x.textContent.normalize('NFC') + (x.classList.contains('on') ? '*' : '')));
   /* 本文の語を選び、カードの候補が出るまで待つ */
   const openWord = async (place, vid) => {
     await page.goto(base + place); await wsReady(page);
     const tid = await page.evaluate((v) => { window.__compare.selectToken(v); return String(Number(window.__compare.state.byVid.get(v).tokenId)); }, vid);
-    if (mob && !(await vis(page, '#cmp-wcard'))) await tap(page, `.cmp-pane [data-token-id="${tid}"]`);
-    await page.waitForFunction(([e, v]) => { const b = document.querySelector(`${e} [data-lk-entry][data-vid="${v}"]`); return b && b.querySelector('.cmp-lk-chip'); }, [entry, vid], { timeout: 20000 });
-    await page.waitForTimeout(300);
+    /* スマホは、カードが出ていなければ語を押して出す（出る途中に押すと閉じるので、少し待ってから確かめ直す） */
+    for (let i = 0; mob && i < 5; i++) { await page.waitForTimeout(600); if (await vis(page, '#cmp-wcard')) break; await tap(page, `.cmp-pane [data-token-id="${tid}"]`); }
+    /* #771：カードに条件のチップは無く、「この条件で調べる」1つ。条件は結果の画面のチップで見て、そこで足し引きする。
+       最初の範囲は「この箇所」なので、この検証の数え直しに合わせて「この書」へ広げる */
+    await page.waitForFunction(([e, b]) => !!document.querySelector(`${e} ${b}`), [entry, runBtn], { timeout: 20000 });
+    await page.waitForTimeout(700);   /* 語義などが入ってカードが描き直されるのを待つ */
+    ok('カードに条件のチップの列は無く、「この条件で調べる」が1つ', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await page.$$(`${entry} ${runBtn}`)).length === 1);
+    await tap(page, `${entry} ${runBtn}`); await count(page);
+    ok('最初の範囲は「この箇所」', /^この箇所/.test(await say(page)), await say(page));
+    await click('[data-lk="scope"][data-c="book"]'); await page.waitForTimeout(300); await count(page);
   };
-  const runEntry = () => tap(page, mob ? '#cmp-wcard [data-wc="lookup"]' : `${entry} [data-lk="run-token"]`);
+  const runEntry = () => page.waitForTimeout(300);
   const is = async (n, fn, books) => { await page.waitForTimeout(200); const g = await count(page), e = countBy(books || ['JHN'], fn); ok(n, g === e, `画面 ${g}／数え直し ${e}`); return g; };
   const setSel = async (k, v) => { await page.selectOption(LK + `[data-rl="${k}"]`, v); await page.waitForTimeout(250); };
   try {
     /* R1 代表例1：補語の形違い。πιστεύω（ヨハネ 3:36 εἰς τὸν υἱόν は分詞なので、2:11 の定形で） */
     await openWord('/prep/jhn/2-11-12', VID.pis);
     let c = await entryChips();
-    ok('R1 カードの候補は2〜3件で、1件目が入っている（πιστεύω：εἰς＋対格・主語）', c.some((x) => x === `前置詞句：${EIS}＋対格*`) && c.filter((x) => /^(＋ )?(相手の語|前置詞句|主語|補語)/.test(x)).length === 2, c.join(' / '));
-    if (!mob) await see(`${entry} [data-lk-entry]`);
+    ok('R1 候補は2〜3件で、1件目が入っている（πιστεύω：εἰς＋対格・主語）', c.some((x) => x === `前置詞句：${EIS}＋対格*`) && c.filter((x) => /^(＋ )?(相手の語|前置詞句|主語|補語)/.test(x) && !/指定$/.test(x)).length === 2, c.join(' / '));
     await sh('01-entry');
     await runEntry(); await count(page);
     ok('R1 元の節が結果に入る', /元の節/.test(await text(page, '#cmp-lookup')) || (await page.$$('.cmp-lk-r')).length >= 20);
@@ -174,10 +181,10 @@ async function flow(browser, base, w, h) {
     await openWord('/prep/jhn/3-16-18', 'n43003016003');
     c = await entryChips();
     ok('R1 ἠγάπησεν：主語（本文）の候補', c.includes(`＋ 主語（本文）：${TH}`), c.join(' / '));
-    await tap(page, chipOf(`${entry} [data-lk-entry]`, '主語（本文）'));
+    await tap(page, chipOf(LK + '.cmp-lk-chips', '主語（本文）')); await page.waitForTimeout(300);
     c = await entryChips();
     ok('R1 主語と相手の語は両方入る（#751 で「入れ替わる」から変更）', c.includes(`主語（本文）：${TH}*`) && c.includes('相手の語：対格*'), c.join(' / '));
-    await tap(page, chipOf(`${entry} [data-lk-entry]`, '相手の語：対格'));   /* 相手の語を外し、主語だけにする */
+    await tap(page, chipOf(LK + '.cmp-lk-chips', '相手の語：対格')); await page.waitForTimeout(300);   /* 相手の語を外し、主語だけにする */
     await runEntry(); await count(page);
     if (await page.$(LK + '[data-lk="toggle"][data-c="sense"][aria-pressed="true"]')) await click('[data-lk="toggle"][data-c="sense"]');
     await is('R3 主語が神（本文）', (t) => L(t) === AGA && subjIn(t, TH));
@@ -196,7 +203,7 @@ async function flow(browser, base, w, h) {
     await openWord('/prep/jhn/3-16-18', VID.edo);
     c = await entryChips();
     ok('R3 ἔδωκεν：主語は「注記のみ」で出る', c.some((x) => x === `＋ 主語（注記のみ）：${TH}`), c.join(' / '));
-    await tap(page, chipOf(`${entry} [data-lk-entry]`, '主語（注記のみ）'));
+    await tap(page, chipOf(LK + '.cmp-lk-chips', '主語（注記のみ）'));
     await runEntry(); await count(page);
     ok('R3 その節自身が結果に入る', /元の節/.test(await text(page, '#cmp-lookup')));
     await sh('04-note');
@@ -205,7 +212,7 @@ async function flow(browser, base, w, h) {
     await openWord('/prep/jhn/10-34-36', VID.log);
     c = await entryChips();
     ok('R1 λόγος：属格が付く の候補', c.some((x) => new RegExp(`属格が付く：${TH}`).test(x)), c.join(' / '));
-    await tap(page, chipOf(`${entry} [data-lk-entry]`, '属格が付く'));
+    await tap(page, chipOf(LK + '.cmp-lk-chips', '属格が付く'));
     await runEntry(); await count(page);
     if (await page.$(LK + '[data-lk="toggle"][data-c="sense"][aria-pressed="true"]')) await click('[data-lk="toggle"][data-c="sense"]');
     await click('[data-lk="scope"][data-c="nt"]');

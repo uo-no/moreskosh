@@ -151,10 +151,10 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       await page.click('#cmp-dockl .cmp-more-b');
       await page.waitForTimeout(300);
       const items = await texts(page, '#cmp-settings .cmp-mlist > .cmp-mi .cmp-mi-t b');
-      /* #725：本文の文字の大きさを材料シートから「…」へ移した（取り込むの下の1行） */
+      /* #725：本文の文字の大きさを材料シートから「…」へ移したの1行。#771：取り込むは記録のタブだけ */
       /* #727：先頭に「この箇所を残す」（箇所チップ） */
-      const want = ['この箇所を残す', '書き出す', '取り込む', '本文の文字の大きさ', 'アカウント', '使い方', 'FishGateについて'];
-      check('A4 「…」の中身（この箇所を残す（#727）・書き出す・取り込む・本文の文字の大きさ（#725）・アカウント・使い方・FishGateについて）', want.every((w, i) => (items[i] || '').includes(w)) && items.length === 7, JSON.stringify(items));
+      const want = ['この箇所を残す', '書き出す', '本文の文字の大きさ', 'アカウント', '使い方', 'FishGateについて'];
+      check('A4 「…」の中身（この箇所を残す（#727）・書き出す・本文の文字の大きさ（#725）・アカウント・使い方・FishGateについて）', want.every((w, i) => (items[i] || '').includes(w)) && items.length === 6, JSON.stringify(items));
       await page.click('#cmp-settings [data-act="m-acct"]');
       await page.waitForTimeout(300);
       const acct = await page.evaluate(() => { const s = document.querySelector('#cmp-macct'); return { open: s && !s.hidden, student: !!s.querySelector('a[href="/account/student"]'), logout: !!s.querySelector('[data-act="m-logout"]'), status: (s.querySelector('[data-acct-status]') || {}).textContent || '' }; });
@@ -171,7 +171,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       await page.click('.cmp-pill-h .cmp-rtab[data-rtab="text"]');
       await page.waitForTimeout(1200);
       const pg = await page.evaluate(() => { const b = document.querySelector('.cmp-body.cmp-paged'); if (!b) return null; const pages = [...b.querySelectorAll(':scope > .cmp-page[data-v]')]; const h = document.querySelector('.cmp-pane-h.cmp-pill-h'); const mb = h && h.querySelector('.cmp-mat-b'); return { n: pages.length, perPage: pages.map((p) => p.querySelectorAll('.cmp-verse[data-v]').length), w: pages[0] && Math.round(pages[0].getBoundingClientRect().width), bw: Math.round(b.clientWidth), label: (h.querySelector('.cmp-pg-n') || {}).textContent, mat: !!(mb && getComputedStyle(mb).display !== 'none'), matShort: ((mb && mb.querySelector('.cmp-mat-s') && getComputedStyle(mb.querySelector('.cmp-mat-s')).display !== 'none') ? (mb.querySelector('.cmp-mat-s .cmp-vh-only') || {}).textContent : ''), pageMats: document.querySelectorAll('.cmp-page-mats, .cmp-page-h [data-act="mats-open"]').length, oy: pages[0] && getComputedStyle(pages[0]).overflowY }; });
-      check('B1 比較：1画面1節・位置（1/7）・ピルの比較側に「比べるもの（n）」（#724：各頁の見出しの右上から下のピルへ）', pg && pg.n === 7 && pg.w === pg.bw && pg.label === '1/7' && pg.mat && /^比べるもの（\d+）$/.test(pg.matShort) && pg.pageMats === 0, JSON.stringify(pg));
+      check('B1 比較：1画面1節・位置（1/7）・ピルの比較側に「表示するもの（n）」（#724：各頁の見出しの右上から下のピルへ）', pg && pg.n === 7 && pg.w === pg.bw && pg.label === '1/7' && pg.mat && /^表示するもの（\d+）$/.test(pg.matShort) && pg.pageMats === 0, JSON.stringify(pg));
       check('B3 長い節はページの中で縦にスクロール（overflow-y）', pg && /auto|scroll/.test(pg.oy), pg && pg.oy);
       await shot(page, 'sp-compare');
       await page.click('.cmp-pill-h [data-act="pg-next"]');
@@ -361,7 +361,6 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
     for (const lp of [null, '/prep/rom/8-28']) {
       const st = { active: false, row: null };
       const init = { prep_start_answers_v1: JSON.stringify({ v: 1, step: 3, langs: ['ja', 'grc'], imp: 'yes', side: 'tool', done: true, applied: true }), prep_start_reg_v1: String(Date.now()),
-        prep_start_import_hint_v1: '1',
         compare_config_v1: JSON.stringify({ layout: '2h', panes: ['text', 'insp'], uiv: 615, rv: 666, mats: ['greek', 'slot:imp', 'tr:JA1955'], read: 'greek', matsKeep: true, insp: { tab: 'dist', dist: 'author', distPicked: true }, m: { lane: 'text', text: 'text' } }) };
       if (lp) init.prep_last_place_v1 = lp;
       const ctx = await acctContext(browser, { trial: st, init });
@@ -375,8 +374,8 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
         /* C6：持ち込んだ訳の空欄と取り込みの案内 */
         await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
         await page.waitForTimeout(800);
-        const r = await page.evaluate(() => ({ slot: !!document.querySelector('.cmp-slot[data-slot="imp"]'), hint: (document.querySelector('#cmp-hint') || {}).textContent || '', unit: window.__compare.visibleUnits()[0], hk: localStorage.getItem('prep_start_import_hint_v1') }));
-        check('C6 取り込む前は「持ち込んだ訳」を空欄の場所として出す・取り込みの案内が1回（比較で開く）', r.slot && /取り込/.test(r.hint) && r.unit === 'text' && r.hk === null, JSON.stringify(r));
+        const r = await page.evaluate(() => ({ slot: !!document.querySelector('.cmp-slot[data-slot="imp"]'), slotT: (document.querySelector('.cmp-slot[data-slot="imp"]') || {}).textContent || '', hint: (document.querySelector('#cmp-hint') || {}).textContent || '', unit: window.__compare.visibleUnits()[0] }));
+        check('C6 取り込む前は「持ち込んだ訳」を空欄の場所として出し、そこに記録の「自分の訳文を取り込む」が読める・案内の帯は無い（比較で開く。#771）', r.slot && /「記録」の「自分の訳文を取り込む」/.test(r.slotT) && !/取り込/.test(r.hint) && r.unit === 'text', JSON.stringify(r));
       }
       await ctx.close();
     }

@@ -26,8 +26,9 @@ const o = { book: 'JHN', ch: 1, from: 1, to: 5 };
 const t = toks.find((x) => x.verseId === 'n43001001005');
 const sv = CD.parseSenseValue(senseMap[t.verseId]);
 const dr = domains.senses[`${sv.strong}:${sv.ids[0]}`];
-const q = LC.fromToken(t, { sense: { strong: sv.strong, ids: sv.ids, label: '' }, dom: { code: dr[0], label: 'x' } });
-check('λόγος：語・語義が入り、範囲はこの書。そのまま実行できる', q.on.word && q.on.sense && q.scope === 'book' && LC.usable(ix, q, o).ok);
+const q0 = LC.fromToken(t, { sense: { strong: sv.strong, ids: sv.ids, label: '' }, dom: { code: dr[0], label: 'x' } });
+check('λόγος：語・語義が入り、範囲は「この箇所」（#771）。そのまま実行できる', q0.on.word && q0.on.sense && q0.scope === 'here' && LC.usable(ix, q0, o).ok);
+const q = LC.setScope(q0, 'book');   /* 以下の数え直しは「この書」に広げて行う */
 const L = (x) => nfc(x.lemma) === 'λόγος';
 same('語＋語義（この書）', LC.toggle(q, 'role', false), o, (x) => L(x) && x.book === 'JHN' && senseHit(x, sv.strong, sv.ids));
 const w = LC.toggle(LC.toggle(q, 'sense', false), 'role', false);
@@ -115,7 +116,7 @@ check('分布（新約全体）：27書。書ごとの節の数は数え直し�
 const rc = LC.run(ix, w, o), dc = LC.dist(ix, w, o, rc);
 check('分布（この書）：章ごと。当たりの無い章も 0 で返す', dc.by === 'ch' && dc.rows.length === 21 && dc.rows.some((r) => !r.count) && dc.rows.reduce((a, r) => a + r.tokens, 0) === rc.tokens);
 
-check('文：形・役割・意味領域・語・本文の違い', LC.sentence({ ...on(five, 'role', { role: 'v' }) }, { ...LB, pos: { verb: '動詞' } }, '新約全体') === `新約全体から、形が「動詞」、役割が「動詞」、意味領域が「x」の「${five.lemma}」を含む、本文の違いのある節を探します。`, LC.sentence(on(five, 'role', { role: 'v' }), { ...LB, pos: { verb: '動詞' } }, '新約全体'));
+check('文：形・役割・意味領域・語・本文の違い', LC.sentence({ ...on(five, 'role', { role: 'v' }) }, { ...LB, pos: { verb: '動詞' } }, '新約全体') === `新約全体から、形が「動詞」、役割が「動詞」、意味の分類が「x」の「${five.lemma}」を含む、本文の違いのある節を探します。`, LC.sentence(on(five, 'role', { role: 'v' }), { ...LB, pos: { verb: '動詞' } }, '新約全体'));
 check('文：本文の違いだけ／語なし', LC.sentence(on(b0, 'na28', {}), LB) === '新約全体から、本文の違いのある節を探します。' && LC.sentence(on(b0, 'role', { role: 's' }), LB) === '新約全体から、役割が「主語」の語を含む節を探します。');
 check('式：著者・意味領域の全体。索引が無くても書ける', /IN ROM, 1CO/.test(LC.formula(ix, paul, o)) && /domain LIKE 025\*/.test(LC.formula(ix, love, null)) && /IN JHN$/.test(LC.formula(null, w, o)));
 
