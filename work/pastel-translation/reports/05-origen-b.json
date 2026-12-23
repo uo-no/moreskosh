@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 107,
+ "checked_excerpts": 142,
  "error_count": 0,
- "warning_count": 69,
+ "warning_count": 84,
  "errors": [],
  "warnings": [
   {
@@ -556,9 +556,142 @@
    "count": 4
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-04.jsonl",
-   "excerpts": 35
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0268",
+   "lemmas": [
+    "αγαθοσ",
+    "διαθεσισ",
+    "στεφανοσ"
+   ],
+   "count": 3
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0271",
+   "lemmas": [
+    "ελλην",
+    "κατασκευαζω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0272",
+   "lemmas": [
+    "κρατυσ",
+    "ματαιοτησ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0274",
+   "lemmas": [
+    "δαιμων"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0275",
+   "lemmas": [
+    "διαθεσισ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0277",
+   "lemmas": [
+    "ελλην",
+    "πρεσβυσ",
+    "φιλοσ"
+   ],
+   "count": 3
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0278",
+   "lemmas": [
+    "δουλεια",
+    "κρατυσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0279",
+   "lemmas": [
+    "αλογοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0283",
+   "lemmas": [
+    "θλιβω",
+    "θλιψισ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0288",
+   "lemmas": [
+    "ερμηνευω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0292",
+   "lemmas": [
+    "νομοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0295",
+   "lemmas": [
+    "οιομαι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0296",
+   "lemmas": [
+    "θλιψισ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0297",
+   "lemmas": [
+    "παρερχομαι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0298",
+   "lemmas": [
+    "διακονοσ",
+    "ελλην"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0300",
+   "lemmas": [
+    "κρατυσ",
+    "χαιρω"
+   ],
+   "count": 2
   },
   {
    "type": "batch_not_done",
