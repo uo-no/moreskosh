@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 72,
+ "checked_excerpts": 108,
  "error_count": 0,
- "warning_count": 23,
+ "warning_count": 30,
  "errors": [],
  "warnings": [
   {
@@ -168,9 +168,73 @@
    "count": 1
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-03.jsonl",
-   "excerpts": 36
+   "type": "terms_undeclared",
+   "id": "PL-J-0085",
+   "lemmas": [
+    "βαλτασαροσ",
+    "δοκεω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0090",
+   "lemmas": [
+    "ολοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0091",
+   "lemmas": [
+    "αναιρεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0094",
+   "lemmas": [
+    "λογοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0095",
+   "lemmas": [
+    "ανανιασ",
+    "βουλομαι",
+    "δοκεω"
+   ],
+   "count": 3
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0099",
+   "lemmas": [
+    "αβραμοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0105",
+   "lemmas": [
+    "αγω",
+    "θειοσ",
+    "παρακαλεω"
+   ],
+   "count": 3
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-J-0107",
+   "lemmas": [
+    "σημαινω"
+   ],
+   "count": 1
   },
   {
    "type": "batch_not_done",
