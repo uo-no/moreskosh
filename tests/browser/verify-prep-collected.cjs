@@ -167,11 +167,10 @@ function scriptureSamples() {
     const shown = await page.$eval(`${lane} .cmp-coll-i.is-card`, (li) => li.textContent).catch(() => '');
     check('C 「集めたもの」の面に語カード（見出し語・Strong・語義番号・辞書から引いた語義の名前）',
       shown.includes(card.lemma) && shown.includes(post.body.strong) && shown.includes(card.sense) && shown.includes(card.label), shown);
-    check('C 「自分の訳文」レーンを移行しない旨の断り・本文を保存しない旨の注記がある',
-      await page.$eval(lane, (b) => b.textContent.includes('自分の訳文：この端末だけに保存します。アカウントには上げません。') && b.textContent.includes('語カード・メモ：アカウントに保存します。') && !b.textContent.includes('保存先の設定にかかわらず') && !b.textContent.includes('これまでどおりこの端末だけに置き') && /聖書の本文や訳文は保存しません/.test(b.textContent)).catch(() => false));
+    check('C 「自分の訳文」レーンを移行しない旨の断り・本文を保存しない旨の注記がある（#771：保存先は保存ボタンの横の1行）',
+      await page.$eval(lane, (b) => b.textContent.includes('アカウントに保存（自分の訳文はこの端末だけ）') && !b.textContent.includes('保存先の設定にかかわらず') && !b.textContent.includes('これまでどおりこの端末だけに置き') && /聖書の本文や訳文は保存しません/.test(b.textContent)).catch(() => false));
 
     /* メモ（1–3節）と自分の訳文（2節） */
-    await page.click(`${lane} .cmp-coll-kb[data-kind="memo"]`);   /* #661：入口は［自分のメモ｜自分の訳文］のボタン */
     await page.click(`${lane} .cmp-coll-widen summary`);   /* #662：節の欄は「対象の節を手で変える」の中 */
     await page.selectOption(`${lane} .cmp-coll-f`, '1');
     await page.selectOption(`${lane} .cmp-coll-t`, '3');
@@ -223,7 +222,7 @@ function scriptureSamples() {
     await settle(page);
     const n5 = await chipCount(page);
     const lane5 = await page.$$eval(`${lane} .cmp-coll-i`, (l) => l.length).catch(() => -1);
-    check('F 範囲の外（5–7節）では件数に入れず面にも出さない（同じ章なので読み直さない）', n5 === 0 && lane5 === 0 && /ほかの節にも、記録が2件/.test(await page.textContent(lane)) && collReads(db).length === before + 1, `件数=${n5} 面=${lane5}`);
+    check('F 範囲の外（5–7節）では件数に入れず面にも出さない（同じ章なので読み直さない）', n5 === 0 && lane5 === 0 && /ほかの節の記録：2件/.test(await page.textContent(lane)) && collReads(db).length === before + 1, `件数=${n5} 面=${lane5}`);
     await page.selectOption('#cmp-ch', '2');
     await settle(page);
     await page.waitForTimeout(400);

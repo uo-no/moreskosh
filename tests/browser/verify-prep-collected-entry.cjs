@@ -32,7 +32,8 @@ const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
 const REF = 'ROM.1.1-7';
 const SHOTS = process.env.SHOTS || '';
 /* 凍結文言。#692 で3行目（ハイライト）を本人決定の文で追加（既存2行は変えない） */
-const FROZEN = ['自分の訳文：この端末だけに保存します。アカウントには上げません。', '語カード・メモ：アカウントに保存します。', 'ハイライト：アカウントに保存します。未登録の間はこの端末に保存し、ログイン時に取り込みます。'];
+/* #771（本人決定）：保存先は保存ボタンの横の1行だけ。#661・#692 の凍結文言3行の常時表示はやめた（自分の訳文＝この端末だけ／メモ・語カード＝アカウント、の区別は残す） */
+const DEST = 'アカウントに保存（自分の訳文はこの端末だけ）';
 const MINE_OLD = '端末の訳文OLD661';
 const MINE_NEW = '端末へ取り込む訳文NEW661';
 
@@ -131,7 +132,7 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     await page.waitForFunction(() => document.querySelector('#cmp-bar .cmp-coll-n'), null, { timeout: 10000 }).catch(() => {});
     const t0 = await tabsOf(page);
     const nums = await page.evaluate(() => ({ chip: Number((document.querySelector('#cmp-bar .cmp-coll-n') || {}).textContent || 0), tab: Number((document.querySelector('.cmp-itab[data-itab="collected"] .cmp-itab-n') || {}).textContent || 0) }));
-    check('T1 初期表示：右の面のタブは［記録｜語義｜分布｜相互参照］（#685）（語義が押下状態）', t0 === 'collected|dict*|dist|xref', t0);
+    check('T1 初期表示：右の面のタブは［記録｜語義｜用例｜関連箇所］（#685）（語義が押下状態）', t0 === 'collected|dict*|dist|xref', t0);
     check('T2 件数は箇所バーと「集めたもの」タブで同じ（3件）', nums.chip === 3 && nums.tab === 3, JSON.stringify(nums));
 
     /* 集めたもの → 本文の語を押す（語義へ移る）→ タブは残り、1操作で集めたものへ */
@@ -161,40 +162,22 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     const txt = await page.textContent(lane);
     check('T5 既存の語カード・メモ・以前に保存した自分の訳文がそのまま表示される', txt.includes('δοῦλος') && txt.includes('既存のメモ661') && txt.includes('以前に保存した訳文661'), txt.slice(0, 160));
 
-    /* T3：「加える」の2つの入口と凍結文言 */
+    /* T3（#771）：メモの欄が先頭、保存先は保存ボタンの横の1行、自分の訳文の取り込みは1つのボタン */
     const form = await page.evaluate((sel) => {
-      const f = document.querySelector(`${sel} .cmp-coll-form`);
-      const kinds = [...f.querySelectorAll('.cmp-coll-kb')].map((b) => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''));
-      const dest = [...f.querySelectorAll('.cmp-coll-dest .cmp-mine-note')].filter((p) => p.offsetParent).map((p) => p.textContent);
-      const save = f.querySelector('[data-coll="save"]');
-      const destEl = f.querySelector('.cmp-coll-dest');
-      const before = destEl && save ? !!(destEl.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING) : false;
-      const ta = f.querySelector('.cmp-coll-sub[data-kind="memo"] .cmp-coll-in');
-      return { kinds, dest, before, ph: ta.placeholder, label: ta.getAttribute('aria-label'), formText: f.querySelector('.cmp-coll-sub[data-kind="memo"]').textContent };
+      const b = document.querySelector(`${sel} .cmp-body`), f = b.querySelector('.cmp-coll-form'), ta = f.querySelector('.cmp-coll-in');
+      return { first: b.firstElementChild === f, dest: [...b.querySelectorAll('.cmp-coll-dest')].map((p) => p.textContent), label: document.getElementById(ta.getAttribute('aria-labelledby')).textContent, ph: ta.placeholder, mine: [...b.querySelectorAll('[data-coll="mine"]')].map((x) => x.textContent) };
     }, INSP);
-    check('T3 「加える」に［自分のメモ｜自分の訳文］の2つの入口（初めは自分のメモ）', form.kinds.join('|') === '自分のメモ*|自分の訳文', form.kinds.join('|'));
-    check('T3 入口の直下（保存ボタンより前）に凍結文言3行（#692 でハイライトの行を追加）がそのまま出る', JSON.stringify(form.dest) === JSON.stringify(FROZEN) && form.before, JSON.stringify(form));
-    check('T3 メモの欄のプレースホルダ・説明に「訳」を含めない', !/訳/.test(form.ph) && !/訳/.test(form.label) && !/訳/.test(form.formText), JSON.stringify({ ph: form.ph, label: form.label }));
-    await page.fill(`${lane} .cmp-coll-sub[data-kind="memo"] .cmp-coll-in`, '書きかけ661');
+    check('T3 （#771）メモの欄が記録タブの先頭にあり、見出しが対象（この箇所か○節）を示す', form.first && /^(この箇所全体|\d+節)にメモ$/.test(form.label) && !/訳/.test(form.label + form.ph), JSON.stringify(form));
+    check('T3 （#771）保存先は1行だけ（自分の訳文＝この端末だけ／メモ＝アカウント、の区別は残す）', JSON.stringify(form.dest) === JSON.stringify([DEST]), JSON.stringify(form.dest));
+    check('T3 （#771）自分の訳文の入口は「自分の訳文を取り込む」1つ', form.mine.join('|') === '自分の訳文を取り込む', form.mine.join('|'));
+    await page.fill(`${lane} .cmp-coll-form .cmp-coll-in`, '書きかけ661');
     await shot(page, 'pc-add-memo');
-
-    /* 自分の訳文の入口 */
-    await page.click(`${lane} .cmp-coll-kb[data-kind="translation"]`);
-    const tr = await page.evaluate((sel) => {
-      const f = document.querySelector(`${sel} .cmp-coll-form`);
-      return { memoHidden: f.querySelector('.cmp-coll-sub[data-kind="memo"]').hidden, trShown: !f.querySelector('.cmp-coll-sub[data-kind="translation"]').hidden, btn: (f.querySelector('[data-coll="mine"]') || {}).textContent, pressed: f.querySelector('.cmp-coll-kb[data-kind="translation"]').getAttribute('aria-pressed'), dest: [...f.querySelectorAll('.cmp-coll-dest .cmp-mine-note')].filter((p) => p.offsetParent).map((p) => p.textContent) };
-    }, INSP);
-    check('T3 「自分の訳文」を選ぶと、訳文の画面への入口が出て、凍結文言3行はそのまま読める', tr.memoHidden && tr.trShown && tr.pressed === 'true' && tr.btn === '自分の訳文の画面を開く' && JSON.stringify(tr.dest) === JSON.stringify(FROZEN), JSON.stringify(tr));
-    await shot(page, 'pc-add-translation');
-    await page.click(`${lane} .cmp-coll-kb[data-kind="memo"]`);
-    check('T3 入口を切り替えても、書きかけのメモは消えない', (await page.inputValue(`${lane} .cmp-coll-sub[data-kind="memo"] .cmp-coll-in`)) === '書きかけ661');
-    await page.click(`${lane} .cmp-coll-kb[data-kind="translation"]`);
 
     /* T4：自分の訳文レーンで取り込む → 端末だけに入り、アカウントへは何も送らない */
     const w0 = collWrites(db).length;
     await page.click(`${lane} [data-coll="mine"]`); await settle(page);
     const mineOpen = await page.evaluate(() => { const p = document.querySelector('.cmp-pane[data-idx="0"]'); const pop = document.querySelector('#cmp-mpop:not([hidden])'); return { view: p.dataset.view || null, pop: !!pop, set: pop ? [...pop.querySelectorAll('.cmp-mine-set li')].map((li) => li.dataset.label + ':' + li.querySelector('.cmp-mine-st').textContent) : [] }; });
-    check('T4 （#708）「自分の訳文の画面を開く」で既存の自分の訳文（端末保存）の入力のポップアップが開き、端末の訳文がそのまま数えられる（本文の面はそのまま）', mineOpen.view === null && mineOpen.pop && JSON.stringify(mineOpen.set) === '["貼った訳:取り込み済み（1節）"]', JSON.stringify(mineOpen));
+    check('T4 （#708）「自分の訳文を取り込む」で既存の自分の訳文（端末保存）の入力のポップアップが開き、端末の訳文がそのまま数えられる（本文の面はそのまま）', mineOpen.view === null && mineOpen.pop && JSON.stringify(mineOpen.set) === '["貼った訳:取り込み済み（1節）"]', JSON.stringify(mineOpen));
     await shot(page, 'pc-mine-lane');
     const P0 = '#cmp-mpop';
     await page.fill(`${P0} .cmp-mine-label`, '入口から661');
@@ -205,8 +188,8 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     const sent = db.log.map((r) => r.raw + ' ' + r.search).join('\n');
     check('T4 取り込んだ訳文はこの端末（compare_texts_v2）に入る', stored.includes(MINE_NEW) && stored.includes('入口から661'), stored.slice(0, 200));
     check('T4 その間、集めたもの（アカウント）への書き込みは0件・どの要求にも訳文の文字列が無い', collWrites(db).length === w0 && !sent.includes(MINE_NEW) && !sent.includes(MINE_OLD), `writes=${collWrites(db).length - w0}`);
-    /* メモは従来どおりアカウントへ */
-    await page.click(`${INSP} .cmp-coll-kb[data-kind="memo"]`);
+    /* メモは従来どおりアカウントへ（取り込みの後もポップアップは開いたままなので、閉じてから） */
+    await page.click(`${P0} [data-mpop="close"]`); await page.waitForTimeout(200);
     await page.click(`${INSP} [data-coll="save"]`);
     await page.waitForFunction((sel) => /メモを保存しました/.test(document.querySelector(sel).textContent), lane, { timeout: 5000 }).catch(() => {});
     const posts = collWrites(db).filter((r) => r.method === 'POST').map((r) => r.body);
@@ -232,16 +215,15 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     await shot(page, 'sp-word');
     await page.click('.cmp-pane [data-act="wd-back"]'); await settle(page);   /* #719：語の詳細では下部ナビを出さない。「← 本文」で戻ってから */
     await page.click('#cmp-mnav [data-pnav="collected"]'); await settle(page);
-    const c = await page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), on: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav, kinds: [...document.querySelectorAll('.cmp-coll-kb')].map((b) => b.textContent).join('|'), dest: [...document.querySelectorAll('.cmp-coll-dest .cmp-mine-note')].map((p) => p.textContent) }));
-    check('T6 スマホ：語を選んだ後でも（本文に戻って）下部ナビ1回で「集めたもの」へ。入口2つと凍結文言3行がある', c.units === 'collected' && c.on === 'collected' && c.kinds === '自分のメモ|自分の訳文' && JSON.stringify(c.dest) === JSON.stringify(FROZEN), JSON.stringify(c));
+    const c = await page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), on: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav, dest: [...document.querySelectorAll('.cmp-coll-dest')].map((p) => p.textContent) }));
+    check('T6 スマホ：語を選んだ後でも（本文に戻って）下部ナビ1回で「集めたもの」へ。保存先の1行がある', c.units === 'collected' && c.on === 'collected' && JSON.stringify(c.dest) === JSON.stringify([DEST]), JSON.stringify(c));
     const over = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     check('T6 スマホ：横にはみ出さない', !over);
-    await page.click('.cmp-coll-kb[data-kind="translation"]');
     await page.$eval('.cmp-coll-form', (f) => f.scrollIntoView({ block: 'center' }));
     await shot(page, 'sp-add-translation');
     await page.click('[data-coll="mine"]'); await settle(page);
     const m = await page.evaluate(() => { const pop = document.querySelector('#cmp-mpop:not([hidden])'); const r = pop && pop.querySelector('.cmp-mpop-dlg').getBoundingClientRect(); return { pop: !!pop, full: !!r && r.width >= window.innerWidth - 1 && r.height >= window.innerHeight - 1, old: !!pop && pop.textContent.includes('貼った訳'), units: window.__compare.visibleUnits().join() }; });
-    check('T6 （#708）スマホ：「自分の訳文の画面を開く」で入力のポップアップが全画面シートで開き、端末の訳文（貼った訳）の管理に届く。下の面は変えない', m.pop && m.full && m.old && m.units === 'collected', JSON.stringify(m));
+    check('T6 （#708）スマホ：「自分の訳文を取り込む」で入力のポップアップが全画面シートで開き、端末の訳文（貼った訳）の管理に届く。下の面は変えない', m.pop && m.full && m.old && m.units === 'collected', JSON.stringify(m));
     await shot(page, 'sp-mine-lane');
     check('T6 スマホ：集めたもの（アカウント）への書き込みなし・ページのエラー・CSP の拒否なし', collWrites(db).length === 0 && page.errors.length === 0 && page.csp.length === 0, page.errors.concat(page.csp).join(' / '));
     await ctx.close();

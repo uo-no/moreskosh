@@ -446,7 +446,7 @@
           : '<p class="cmp-lk-note">この語には語義の記載がないため、この条件は使えません。</p>';
         else {
           const ds = senses.length ? await domsOf(strong, senses.map((s) => s.id)) : [];
-          if (q.lemma) h = ds.length ? ds.map((d) => opt(d.code, d.label, !!q.dom && !q.dom.all && q.dom.code === d.code, 'radio')).join('') + '<p class="cmp-lk-note">この語の語義が属する意味の分類です。「語」を外すと、同じ分類のほかの語も探せます。</p>' : '<p class="cmp-lk-note">この語には意味の分類の割り当てがありません。「語」を外すと、下で選んだ領域の語を探せます。</p>';
+          if (q.lemma) h = ds.length ? ds.map((d) => opt(d.code, d.label, !!q.dom && !q.dom.all && q.dom.code === d.code, 'radio')).join('') + '<p class="cmp-lk-note">この語の語義が属する意味の分類です。「語」を外すと、同じ分類のほかの語も探せます。</p>' : '<p class="cmp-lk-note">この語には意味の分類の記載がありません。「語」を外すと、下で選んだ分類の語を探せます。</p>';
           h += domPickHtml(await dict.domains(), q.dom);
         }
         if (box.isConnected) { box._strong = strong; box._senses = senses; }

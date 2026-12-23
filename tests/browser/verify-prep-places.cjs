@@ -4,7 +4,7 @@
  *
  *   M1. 節を選ぶと「N節にメモ」が出る。押すと下から入力シートが開き、保存すると元の画面のまま（面は変わらない）
  *   M2. 保存したメモは記録と同じ形（collected_items の kind=memo）で、記録の面にも出る。知らせから取り消せる
- *   M3. 語のカードの「メモ」（スマホ幅）から書くと、カードのある画面へ戻る。375px で操作4つが1行に収まる
+ *   M3. 語のカードの「メモ」（スマホ幅）から書くと、カードのある画面へ戻る。375px で操作4つが2列2段に収まる
  *   M4. 書きかけは閉じても残る。空では保存しない
  *   P1. 箇所を開くと、prep_places の自分の1行を上書きする（最後の箇所。訳文の本文は送らない）
  *   P2. 別の端末：アカウントの最後の箇所が「続きから」に出る。訳文のある章が、時刻の順で「最近の備え」に並ぶ
@@ -101,7 +101,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       await fab.click();
       await page.waitForSelector('#cmp-memo:not([hidden]) textarea');
       const sheet = await page.evaluate(() => { const p = document.querySelector('.cmp-memo-p').getBoundingClientRect(); return { h: document.getElementById('cmp-memo-h').textContent, note: document.querySelector('.cmp-memo-note').textContent, bottom: Math.round(p.bottom), w: innerHeight, focus: document.activeElement.tagName }; });
-      check(`M1 ${name}：下から入力シートが開き、節と保存先が読める`, /1:3 にメモ$/.test(sheet.h) && sheet.note === '語カード・メモ：アカウントに保存します。' && sheet.bottom === sheet.w && sheet.focus === 'TEXTAREA', JSON.stringify(sheet));
+      check(`M1 ${name}：下から入力シートが開き、節と保存先が読める`, /1:3 にメモ$/.test(sheet.h) && sheet.note === 'アカウントに保存' && sheet.bottom === sheet.w && sheet.focus === 'TEXTAREA', JSON.stringify(sheet));
       await page.click('[data-memo="save"]');
       check(`M4 ${name}：空では保存しない`, /本文を書いてから/.test(await page.textContent('.cmp-memo-msg')) && db.items.length === 0);
       await page.fill('#cmp-memo textarea', '「すべて」の位置に注目');
@@ -146,7 +146,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       await page.locator(`.cmp-pane [data-token-id="${tid}"]:visible`).first().click();
       await page.waitForFunction(() => { const w = document.getElementById('cmp-wcard'); return w && !w.hidden && !/読み込み中/.test(w.textContent); });
       const acts = await page.$$eval('.cmp-wc-a button', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return { t: b.textContent.trim(), y: Math.round(r.top), cut: b.scrollWidth > b.clientWidth + 1 }; }));
-      check(`M3 ${name}：操作4つが1行に収まり、文字が切れない`, acts.map((a) => a.t).join() === '語義を見る,調べる,メモ,記録する' && new Set(acts.map((a) => a.y)).size === 1 && !acts.some((a) => a.cut), JSON.stringify(acts));
+      check(`M3 ${name}：操作4つが2列2段に揃い、文字が切れない（#771 で「この条件で調べる」）`, acts.map((a) => a.t).join() === '語義を見る,この条件で調べる,メモ,記録する' && new Set(acts.map((a) => a.y)).size === 2 && !acts.some((a) => a.cut), JSON.stringify(acts));
       check(`M3 ${name}：カードが出ている間は節の入口を重ねない`, !(await page.$('.cmp-memofab')));
       await shot(page, `memo-card-${name}`);
       await page.click('[data-wc="memo"]');

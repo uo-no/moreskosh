@@ -1096,6 +1096,11 @@ button.cmp-gate-btn:disabled { opacity: 0.6; cursor: default; }
 .cmp-pane[data-unit="otcmp"] .cmp-body, .cmp-pane[data-unit="otread"] .cmp-body:has(.cmp-lxx-d) { padding-bottom: 0; }
 .cmp-heb-row { margin-bottom: var(--space-xs); padding: 0 var(--space-xs); }
 .cmp-heb-row > .cmp-tr-tag { display: block; font-size: var(--cmp-tr, var(--text-body)); }   /* 札の大きさは訳の札にそろえる（#654 の SBLGNT と同じ） */
+/* #771：比較の行の名前（SBLGNT・語順・口語訳など）は、本文の文頭に混ぜず左の固定列にそろえる（PC 幅。スマホは1画面1節なので従来どおり） */
+@media (min-width: 761px) {
+  .cmp-verse-b > :has(> .cmp-tr-tag) { position: relative; padding-left: 4.5rem; }
+  .cmp-verse-b > * > .cmp-tr-tag { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 4.25rem; margin: 0; padding-left: var(--space-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); line-height: calc(1.9 * var(--cmp-tr, var(--text-body))); }
+}
 .cmp-heb-row .red-text { line-height: 1.9; }
 .cmp-heb-row .red-v { margin: 0; }
 .cmp-otcmp-none { margin: 0 0 var(--space-sm); }

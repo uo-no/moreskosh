@@ -114,22 +114,26 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
   await settle(page);
   await page.click('#cmp-bar .cmp-coll-chip'); await settle(page);
   const lane = `${INSP} .cmp-body`;
-  const memo = `${lane} .cmp-coll-sub[data-kind="memo"]`;
-  const tgt = () => page.$eval(`${memo} .cmp-coll-tgt`, (e) => e.textContent.replace(/\s+/g, ' ').trim());
-  const selnow = () => page.$eval(`${lane} .cmp-coll-selnow`, (e) => e.textContent.trim());
+  const memo = `${lane} .cmp-coll-form`;
+  /* #771：対象は入力欄の見出し1つ。変えられる操作はボタンの名前で読む */
+  const tgt = () => page.$eval(`${memo} .cmp-coll-tgt-main`, (e) => e.textContent.trim());
+  const acts = () => page.$$eval(`${memo} .cmp-coll-tgt button`, (bs) => bs.map((b) => b.textContent.trim()).join('|'));
+  const picked = () => page.$$eval('.cmp-pane[data-idx="0"] .cmp-vh[aria-pressed="true"]', (bs) => bs.map((b) => b.dataset.v).join());
+  const marks = () => page.$$eval('.cmp-pane[data-idx="0"] .cmp-vsel', (x) => x.length);
   const posts = () => collWrites(db).filter((r) => r.method === 'POST').map((r) => r.body);
 
   /* A：節を選んでいない */
   const a = await tgt();
-  check('A 節を選んでいないとき、対象は「この箇所全体（1–7節）」と明示される', /この箇所全体（1–7節）/.test(a) && /節を選ぶと、その節が対象になります/.test(a), a);
-  check('A 節を選んでいないとき、「選択中の節」の行は出さない（#741：「対象」の行と重なるため）', (await selnow()) === '', await selnow());
+  check('A 節を選んでいないとき、見出しは「この箇所全体にメモ」（説明の文・「全体に戻す」は無い）', a === 'この箇所全体にメモ' && (await acts()) === '', a);
+  check('A 初期表示：本文のどの節にも選択の見た目が付かない（対象＝全体と一致。#771）', (await picked()) === '' && (await marks()) === 0, await picked());
+  check('A 対象の表示は1か所だけ・メモの欄が先頭・保存先は保存ボタンの横の1行だけ（#771）', await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-insp="1"] .cmp-body'); const d = [...b.querySelectorAll('.cmp-coll-dest')]; const s = b.querySelector('[data-coll="save"]').getBoundingClientRect(); const r = d[0].getBoundingClientRect(); return b.firstElementChild.classList.contains('cmp-coll-form') && !/選択中の節|対象：/.test(b.textContent) && d.length === 1 && d[0].textContent === 'アカウントに保存（自分の訳文はこの端末だけ）' && r.top < s.bottom && r.bottom > s.top && r.left >= s.right; }));
   await shot(page, 'a-no-selection');
 
   /* B：3節を選ぶ */
   await page.click('.cmp-pane[data-idx="0"] .cmp-vh[data-v="3"]'); await settle(page);
   const b = await tgt();
-  check('B 3節を選ぶと対象が「3節」になる', /対象：3節にメモ/.test(b), b);
-  check('B 見出しに「選択中の節：3節」', (await selnow()) === '選択中の節：3節', await selnow());
+  check('B 3節を選ぶと対象が「3節」になる', b === '3節にメモ' && (await acts()) === '全体に戻す', b + ' ' + await acts());
+  check('B 選択中の節は本文の節番号に出る', (await picked()) === '3', await picked());
   await shot(page, 'b-verse3-selected');
   await page.fill(`${memo} .cmp-coll-in`, '3節のメモ662');
   await page.click(`${memo} [data-coll="save"]`);
@@ -142,13 +146,13 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
   await page.fill(`${memo} .cmp-coll-in`, '書きかけ662');
   await page.click('.cmp-pane[data-idx="0"] .cmp-vh[data-v="5"]'); await settle(page);
   const c = await tgt();
-  check('C 書きかけの途中で5節を選んでも、対象は3節のまま（無言で変わらない）', /対象：3節にメモ/.test(c) && /いま選んでいる節は5節です/.test(c), c);
+  check('C 書きかけの途中で5節を選んでも、対象は3節のまま（無言で変わらない）', c === '3節にメモ' && (await acts()) === '5節に変える|全体に戻す', c + ' ' + await acts());
   check('C 書きかけの文も残る', (await page.inputValue(`${memo} .cmp-coll-in`)) === '書きかけ662');
-  check('C 見出しの「選択中の節」は5節に更新される', (await selnow()) === '選択中の節：5節');
+  check('C 本文の選択の印は5節に移る', (await picked()) === '5');
   await shot(page, 'c-locked-after-select');
   await page.click(`${memo} [data-coll="retarget"]`);
   const c2 = await tgt();
-  check('C 「5節に変える」の明示操作で初めて対象が5節になる', /対象：5節にメモ/.test(c2) && !/いま選んでいる節は/.test(c2), c2);
+  check('C 「5節に変える」の明示操作で初めて対象が5節になる', c2 === '5節にメモ' && (await acts()) === '全体に戻す', c2);
   await page.click(`${memo} [data-coll="save"]`);
   await page.waitForFunction(() => /5節にメモを保存しました/.test(document.querySelector('.cmp-pane[data-insp="1"] .cmp-body').textContent), null, { timeout: 5000 }).catch(() => {});
   const p2 = posts();
@@ -159,22 +163,20 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
   await page.selectOption(`${memo} .cmp-coll-f`, '1');
   await page.selectOption(`${memo} .cmp-coll-t`, '7');
   const d = await tgt();
-  check('D 手で広げると、保存前に「1–7節にメモ」と読める', /対象：1–7節にメモ/.test(d), d);
+  check('D 手で全部の節まで広げると、保存前に「この箇所全体にメモ」と読める', d === 'この箇所全体にメモ', d);
   await shot(page, 'd-widened');
   await page.fill(`${memo} .cmp-coll-in`, '広げたメモ662');
   await page.click('.cmp-pane[data-idx="0"] .cmp-vh[data-v="2"]'); await settle(page);
-  check('D 広げた後に別の節を選んでも、対象は1–7節のまま', /対象：1–7節にメモ/.test(await tgt()));
+  check('D 広げた後に別の節を選んでも、対象は1–7節のまま', (await tgt()) === 'この箇所全体にメモ' && (await acts()) === '2節に変える', await acts());
   await page.click(`${memo} [data-coll="save"]`);
   await page.waitForFunction(() => /1–7節にメモを保存しました/.test(document.querySelector('.cmp-pane[data-insp="1"] .cmp-body').textContent), null, { timeout: 5000 }).catch(() => {});
   const p3 = posts();
   check('D 保存結果は1–7節のメモ（verse=1・verse_end=7）', p3.length === 3 && p3[2].verse === 1 && p3[2].verse_end === 7, JSON.stringify(p3[2]));
-  check('D 保存後、書きかけは空に戻り、対象は選択中の2節に追随する', (await page.inputValue(`${memo} .cmp-coll-in`)) === '' && /対象：2節にメモ/.test(await tgt()), await tgt());
+  check('D 保存後、書きかけは空に戻り、対象は選択中の2節に追随する', (await page.inputValue(`${memo} .cmp-coll-in`)) === '' && (await tgt()) === '2節にメモ', await tgt());
 
   /* E：既存メモの書き直し（1–3節のまま） */
   await page.click('.cmp-pane[data-idx="0"] .cmp-vh[data-v="6"]'); await settle(page);
   await page.click(`${lane} .cmp-coll-i[data-id="s2"] [data-coll="edit"]`);
-  const e1 = await page.textContent(`${lane} .cmp-coll-i[data-id="s2"] .cmp-coll-ed`);
-  check('E 既存メモの書き直し欄に「対象は1–3節のまま」と出る', /対象は1–3節のままです/.test(e1), e1.slice(0, 80));
   await page.fill(`${lane} .cmp-coll-ed .cmp-coll-in`, '書き直した662');
   await page.click(`${lane} [data-coll="update"]`);
   await page.waitForFunction(() => /書き直しを保存しました/.test(document.querySelector('.cmp-pane[data-insp="1"] .cmp-body').textContent), null, { timeout: 5000 }).catch(() => {});
@@ -182,6 +184,21 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
   const row = db.rows.find((r) => r.id === 's2');
   check('E 書き直しの送信は body だけ（範囲を送らない）', patch.length === 1 && Object.keys(patch[0].body || {}).join() === 'body', JSON.stringify(patch.map((x) => x.body)));
   check('E 6節を選んでいても、既存メモの範囲は1–3節のまま', row && row.verse === 1 && row.verse_end === 3 && row.body === '書き直した662', JSON.stringify(row));
+
+  /* G（#771）：選択の解除と「全体に戻す」・キャンセル */
+  await page.click('.cmp-pane[data-idx="0"] .cmp-vh[data-v="4"]'); await settle(page);
+  const g0 = [await tgt(), await picked()];
+  await page.click('.cmp-pane[data-idx="0"] .cmp-vh[data-v="4"]'); await settle(page);
+  check('G 選んでいる節の番号をもう一度押すと選択が外れ、対象は全体に戻る', g0.join() === '4節にメモ,4' && (await tgt()) === 'この箇所全体にメモ' && (await picked()) === '' && (await marks()) === 0, g0.join('/') + ' → ' + await tgt());
+  await page.click('.cmp-pane[data-idx="0"] .cmp-vh[data-v="4"]'); await settle(page);
+  await page.fill(`${memo} .cmp-coll-in`, '戻す前の文771');
+  await page.click(`${memo} [data-coll="whole"]`); await settle(page);
+  check('G 「全体に戻す」で対象も本文の選択も全体に戻り、書きかけの文は残る', (await tgt()) === 'この箇所全体にメモ' && (await picked()) === '' && (await page.inputValue(`${memo} .cmp-coll-in`)) === '戻す前の文771', await tgt());
+  const nw = collWrites(db).length;
+  await page.click(`${memo} [data-coll="cancel"]`); await settle(page);
+  const g2 = [await page.inputValue(`${memo} .cmp-coll-in`), await page.$eval(`${memo} [data-coll="cancel"]`, (x) => x.hidden)];
+  await page.click('#cmp-toast button'); await settle(page);
+  check('G 「キャンセル」で書きかけが消え（何も送らない）、「取り消す」で戻る', g2[0] === '' && g2[1] === true && (await page.inputValue(`${memo} .cmp-coll-in`)) === '戻す前の文771' && collWrites(db).length === nw, JSON.stringify(g2));
 
   check('F ページのエラー・CSP の拒否なし', page.errors.length === 0 && page.csp.length === 0, page.errors.concat(page.csp).join(' / '));
   await ctx.close();

@@ -89,7 +89,7 @@ const SP = { width: 390, height: 844 };
     const { ctx, page } = await open('/prep/rom/1-1-3', PC);
     const tabs = await page.$$eval('#cmp-main .cmp-itab', (b) => b.map((x) => x.textContent.trim()));
     const txt = await page.evaluate(() => document.querySelector('#cmp-main').textContent);
-    check('L1 右の面のタブは［記録｜語義｜分布｜相互参照］。内部の呼び名（StudyPanel・NTSJA）が見えない', tabs.join('|').replace(/\d/g, '') === '記録|語義|分布|相互参照' && !/StudyPanel|NTSJA/.test(txt), tabs.join('|'));
+    check('L1 右の面のタブは［記録｜語義｜用例｜関連箇所］。内部の呼び名（StudyPanel・NTSJA）が見えない', tabs.join('|').replace(/\d/g, '') === '記録|語義|用例|関連箇所' && !/StudyPanel|NTSJA/.test(txt), tabs.join('|'));
 
     const stops = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-body, .cmp-pane[data-unit="read"] .cmp-body', (bodies) => bodies.map((b) => b.querySelectorAll('[data-token-id][tabindex="0"]').length + '/' + b.querySelectorAll('[data-token-id]').length));
     check('K1 語の面ごとに Tab の止まり場は1つだけ（語の数だけ Tab を押さない）', stops.length >= 1 && stops.every((s) => s.startsWith('1/') && Number(s.split('/')[1]) > 3), stops.join());
@@ -137,11 +137,11 @@ const SP = { width: 390, height: 844 };
     const { ctx, page } = await open('/prep/mat/27-59', PC);
     await page.click('.cmp-itab[data-itab="xref"]'); await page.waitForTimeout(700);
     const x = await page.evaluate(() => (document.querySelector('.cmp-xr') || {}).textContent || '');
-    check('E1 相互参照が無い節：1行の「ありません」に、次の一手（別の節の番号や語を押す）が添えてある', /27:59 には相互参照がありません/.test(x) && /別の節の番号や語を押すと/.test(x), x.slice(0, 120));
+    check('E1 相互参照が無い節：0件の見出しは出さず、並行箇所だけを件数つきで出す（#771）', /^並行箇所（\d+件）/.test(x.trim()) && !/相互参照/.test(x), x.slice(0, 120));
     await shot(page, 'a4-empty-xref');
     await page.click('.cmp-itab[data-itab="collected"]'); await page.waitForTimeout(700);
     const c = await page.evaluate(() => (document.querySelector('.cmp-pane[data-insp="1"] .cmp-body') || {}).textContent || '');
-    check('E1 記録が無いとき：次の一手（語を押すと出るカードの「＋ 記録する」。#713 で文を改めた）が1行で出る。ハイライトの案内は重ならない', /記録はまだありません。本文の語を押すと出るカードの/.test(c) && (c.match(/はまだありません/g) || []).length <= 2, c.slice(0, 160));
+    check('E1 記録が無いとき：「記録はまだありません。」の1行だけ。ハイライトの節・案内は出さない（#771）', /記録はまだありません。/.test(c) && (c.match(/はまだありません/g) || []).length === 1 && !/ハイライト|読書モード/.test(c), c.slice(0, 160));
     await shot(page, 'a4-empty-collected');
     await ctx.close();
   }

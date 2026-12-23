@@ -14,10 +14,10 @@
  *   H4. 「＋ 記録する」：1語の線は語カード（見出し語）、節の線は記録した節（kind＝passage）になり「記録済み」。もう一度は作らない。線は残る
  *   H5. コピーには記録に入れたものだけが出る（記録していない線は出ない）。JSON の全データ（exportData）は version 3 で highlights を含む
  *   H6. 線の無い箇所（ローマ1:1–7）は「この箇所のハイライト」の節を出さない。「ハイライト」の節は出る
- *   H7. 保存先の説明に凍結の3行（自分の訳文・語カード・メモ・ハイライト）
+ *   H7. 保存先の説明は保存ボタンの横の1行だけ（#771）
  *   H8. 読書モード（ログイン中）はアカウントの線を出し、新しく引いた線はアカウントへ書く（端末には書かない）。一覧にログインの案内は出ない
  *   H9. 読書モードでログアウトすると端末の線（控え）に戻る
- *   H10. 線が1本も無い利用者：「ハイライトはまだありません。…」
+ *   H10. 線が1本も無い利用者：ハイライトの節ごと出さない（#771）
  *   H11. スマホ幅（390px）：下部ナビは増えない（5項目。#713 で検索を足した）。記録の面にハイライトの節
  *   あわせて：ページのエラー・CSP の拒否なし
  *
@@ -228,8 +228,7 @@ const LOCAL = [
     check('H3 色が保たれる（黄・青・緑）', ['yellow', 'blue', 'green'].every((c) => st.all.some((x) => x.color === c && x.dot.includes('is-' + c))), st.all.map((x) => x.color).join());
     check('H3 1語の線は語（πεπληροφορημένων）、節の線は「節全体」・本文の冒頭（口語訳）', st.here.some((x) => x.w === 'πεπληροφορημένων') && st.all.every((x) => x.snip.length > 3), JSON.stringify(st.here));
     const dest = await page.evaluate(() => document.body.innerText);
-    check('H7 保存先の説明：ハイライトの1行（凍結の文）', dest.includes('ハイライト：アカウントに保存します。未登録の間はこの端末に保存し、ログイン時に取り込みます。'));
-    check('H7 保存先の説明：既存の2行は変わらない', dest.includes('自分の訳文：この端末だけに保存します。アカウントには上げません。') && dest.includes('語カード・メモ：アカウントに保存します。'));
+    check('H7 （#771）保存先は保存ボタンの横の1行だけ（3行の説明は出さない）', dest.includes('アカウントに保存（自分の訳文はこの端末だけ）') && !/ログイン時に取り込みます|アカウントには上げません/.test(dest));
     await page.evaluate((sel) => document.querySelector(`${sel} .cmp-hl-here`).scrollIntoView({ block: 'start' }), PANE);
     await page.waitForTimeout(200);
     await shot(page, 'pc-record-highlights');
@@ -326,9 +325,8 @@ const LOCAL = [
     await openCollectedPc(page);
     await waitHl(page);
     const st = await hlState(page);
-    check('H10 「ハイライトはまだありません。読書モードで本文の語や節に色をつけると、ここに出ます。」', st.empty === 'ハイライトはまだありません。読書モードで本文の語や節に色をつけると、ここに出ます。' && !st.hereH, st.empty);
+    check('H10 （#771）ハイライトが0件なら、節も案内の文も出さない', !st.empty && !st.hereH && !st.allH && !(await page.$('.cmp-hl-all')), JSON.stringify(st));
     check('H10 取り込みの通信も知らせも無い（端末に線が無い）', !db2.log.some((x) => x.method === 'POST' && x.path === '/rest/v1/highlights') && !(await page.evaluate(() => window.__toasts.some((t) => /取り込/.test(t)))));
-    await page.evaluate((sel) => document.querySelector(`${sel} .cmp-hl-all`).scrollIntoView({ block: 'center' }), PANE);
     await shot(page, 'pc-record-empty');
     check('空の状態：ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, [...page.errors, ...page.csp].join(' | '));
     await ctx.close();

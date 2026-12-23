@@ -964,7 +964,7 @@
   }
   /* #666：「1節ずつ比較して読む」の材料メニューのボタン。今いくつ選んでいるかを添える（旧「訳文（全訳）▾」の置き換え） */
   function tmenuLabelHtml() {
-    return `比べるもの<span class="cmp-tmenu-cur">（${orderedMats().length || cfg.mats.length}）</span><span aria-hidden="true"> ▾</span>`;
+    return `表示するもの<span class="cmp-tmenu-cur">（${orderedMats().length || cfg.mats.length}）</span><span aria-hidden="true"> ▾</span>`;
   }
   /* #666：「○○を読む」の選択（1つだけ）。選択肢：ギリシャ語／語順／文の構造／各翻訳／この章に取り込んだ訳（自分の訳文）。
      取り込み・管理（どの訳を使えるか・取り込み・削除）への入口も同じプルダウンの末尾に置く（選ぶと管理の画面を開く） */
@@ -989,7 +989,7 @@
     cfg = Object.assign({}, cfg, { mats: cfg.mats.concat(add) });
     saveConfig();
   }
-  /* 「1節ずつ比較して読む」の材料メニュー（#603 追加仕様、#666 で密度の切り替えを外し「全ての訳文を選ぶ」を置いた） */
+  /* 「1節ずつ比較して読む」の材料メニュー（#603 追加仕様、#666 で密度の切り替えを外し「訳文をすべて選ぶ」を置いた） */
   function textMenuHtml(unit, idx) {
     if (unit !== 'text') return '';
     const sel = new Set(cfg.mats);
@@ -998,10 +998,11 @@
     const here = mineChapterLabels();
     const away = cfg.mats.filter(isMineMat).map((k) => k.slice(5)).filter((l) => !here.includes(l));
     return `
-      <fieldset class="cmp-mats"><legend>比べるもの（選んだものを1節ずつ並べる）</legend>
-        <p class="cmp-mat-pre"><button type="button" class="cmp-btn" data-act="mats-all-tr">全ての訳文を選ぶ</button></p>
+      <fieldset class="cmp-mats"><legend>表示するもの</legend>
+        <p class="cmp-mat-g">原文</p>
         ${box(MAT_GREEK, 'ギリシャ語')}${box(MAT_WO, '語順')}${box(MAT_DA, '文の構造')}
         <p class="cmp-mat-g">訳文</p>
+        <p class="cmp-mat-pre"><button type="button" class="cmp-btn" data-act="mats-all-tr">訳文をすべて選ぶ</button></p>
         ${trChoices(cfg.mats).map((t) => box('tr:' + t.code, t.label)).join('')}
         <p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>
         ${[SLOT_IMP, SLOT_OWN].filter((k) => sel.has(k)).map((k) => box(k, SLOT_NAMES[k], '（置き場所。取り込んだ訳・自分の訳文がここに並びます）')).join('')}
@@ -1162,7 +1163,7 @@
   /* ───────── スマホの本文の面の見出し（#719 段階1：材料の1行）─────────
      本文の直上に［現在の材料名 ▾］と［読む｜比較］の1行だけを出す。材料名を押すと下からシートが開き、そこで選ぶ。
      選べるものは PC と同じ：「読む」＝1つだけ（ギリシャ語／語順／文の構造／各翻訳／この章に取り込んだ訳。取り込み・管理への入口）、
-     「比較」＝比べるものを複数（PC の「比べるもの」のメニューと同じ中身）。「語の役割で読む」の入口もシートの中に置く。
+     「比較」＝表示するものを複数（PC の「表示するもの」のメニューと同じ中身）。「語の役割で読む」の入口もシートの中に置く。
      シートは PC の材料メニュー（.cmp-tmenu）と同じ要素・同じ開閉の処理（.cmp-tmenu-b）を使い、見た目だけをシートにする */
   function matSheetHtml(title, inner) {
     return '<div class="cmp-sheet-bg" data-act="sheet-close"></div>'
@@ -1172,7 +1173,7 @@
     return `<div class="cmp-sheet-h"><b>${esc(title)}</b><button type="button" class="cmp-ibtn" data-act="sheet-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>`;
   }
   /* #725：材料の一覧には、公開側で休眠している訳（RVR1909＝スペイン語は #722 で非公開、Karl XII＝スウェーデン語）を出さない。
-     #726：PC の一覧（比べるもの・「○○を読む」のプルダウン・「全ての訳文を選ぶ」）もスマホと同じ扱いにした。
+     #726：PC の一覧（表示するもの・「○○を読む」のプルダウン・「訳文をすべて選ぶ」）もスマホと同じ扱いにした。
      データ（CompareData.TRANSLATIONS）はそのまま。保存済みの構成で選んでいるものだけは、外せるように一覧に残す */
   const DORMANT_TR = ['KARLXII1873', 'RVR1909'];
   function trChoices(keep) {
@@ -1198,13 +1199,13 @@
     return otReadName(otReadNow());   /* 旧約の「読む」（heb・mine） */
   }
   function matBtnInner(unit) {
-    /* #724：1節ずつ（ページ送り）のときは、ピルの材料ボタンを「比べるもの（n）」にする（各頁の見出しの右上にあった入口を下のピルへ寄せた）。
+    /* #724：1節ずつ（ページ送り）のときは、ピルの材料ボタンを「表示するもの（n）」にする（各頁の見出しの右上にあった入口を下のピルへ寄せた）。
        それ以外（読む・ページにならないとき）は従来どおり選んでいる材料の名前。どちらを見せるかは CSS（.cmp-paged の有無） */
     let cnt = null;
     if (unit === 'text') cnt = orderedMats().length || cfg.mats.length;
     else if (unit === 'otcmp') { const n = otLanesNow(); cnt = otLanesCount(n); }
     /* 幅が足りない（箇所・位置と前後・本文／1節ずつと並ぶ）ため、ページ送りのときは文字でなくアイコン＋数。文字は読み上げ用 */
-    const short = cnt == null ? '' : `<span class="cmp-mat-s">${ICO('layers', 20)}<span class="cmp-mat-c" aria-hidden="true">${cnt}</span><span class="cmp-vh-only">比べるもの（${cnt}）</span></span>`;
+    const short = cnt == null ? '' : `<span class="cmp-mat-s">${ICO('layers', 20)}<span class="cmp-mat-c" aria-hidden="true">${cnt}</span><span class="cmp-vh-only">表示するもの（${cnt}）</span></span>`;
     return `<span class="cmp-mat-n">${esc(matNowName(unit))}</span>${short}${ICO('down', 18)}`;
   }
   /* 材料のシートの中身（見出し＋選択肢）。PC は従来どおり比較のメニューだけ（textMenuHtml・otMenuHtml） */
@@ -1219,14 +1220,14 @@
     if (unit === 'read') return sheetHeadHtml('読むもの') + readChoicesHtml(idx);
     if (unit === 'text') {
       const role = roleOpenHtml(idx) ? `<p class="cmp-mat-act"><button type="button" class="cmp-sbtn" data-act="role-open">${ICO('role', 20)}<span>語の役割で読む</span></button></p>` : '';
-      return sheetHeadHtml('比べるもの') + textMenuHtml(unit, idx) + role;
+      return sheetHeadHtml('表示するもの') + textMenuHtml(unit, idx) + role;
     }
-    if (unit === 'otcmp') return sheetHeadHtml('比べるもの') + otMenuHtml();
+    if (unit === 'otcmp') return sheetHeadHtml('表示するもの') + otMenuHtml();
     return sheetHeadHtml('読むもの') + otReadChoicesHtml();
   }
   /* #723 段階2：スマホの読む画面では、この1行を画面下のピル（ナビの上）に置く：［箇所 ▾｜材料 ▾｜読む／比較］。
      比較のときは材料の代わりに位置（例：3/7）と前・次の節のボタン（比較は1画面1節のページ送り：pageify）。比較の材料は各頁の見出しの
-     「比べるもの ▾」から同じシートを開く（ボタンはピルの中に隠して置き、シートの開閉の処理は従来のまま） */
+     「表示するもの ▾」から同じシートを開く（ボタンはピルの中に隠して置き、シートの開閉の処理は従来のまま） */
   function pagerHtml() {
     return '<div class="cmp-pager" role="group" aria-label="節の送り">'
       + `<button type="button" class="cmp-pg-b" data-act="pg-prev" aria-label="前の節" title="前の節">${ICO('prev', 18)}</button>`
@@ -1234,12 +1235,12 @@
       + `<button type="button" class="cmp-pg-b" data-act="pg-next" aria-label="次の節" title="次の節">${ICO('next', 18)}</button></div>`;
   }
   function mobileMatHeadHtml(unit, idx, rtab) {
-    const title = unit === 'read' ? '読むものを選ぶ' : '比べるものを選ぶ（複数）・自分の訳文の取り込み';
-    /* 比較（text）で節のページ送りになったときは、材料ボタンをピルに出さない（各ページの見出しの「比べるもの」から開く。CSS の .cmp-paged で隠す）。
+    const title = unit === 'read' ? '読むものを選ぶ' : '表示するものを選ぶ';
+    /* 比較（text）で節のページ送りになったときは、材料ボタンをピルに出さない（各ページの見出しの「表示するもの」から開く。CSS の .cmp-paged で隠す）。
        ページにならないとき（本文が空など）は、ピルの材料ボタンから開ける */
     return placeBtnHtml()
       + `<button type="button" class="cmp-tmenu-b cmp-mat-b" aria-haspopup="dialog" aria-expanded="false" title="${esc(title)}">${matBtnInner(unit)}</button>`
-      + matSheetHtml(unit === 'read' ? '読むもの' : '比べるもの', tmenuInnerHtml(unit, idx))
+      + matSheetHtml(unit === 'read' ? '読むもの' : '表示するもの', tmenuInnerHtml(unit, idx))
       + (unit === 'text' ? pagerHtml() : '')
       + `<div class="cmp-rtabs cmp-seg" role="tablist" aria-label="本文の読み方">${rtab('read', '本文')}${rtab('text', '1節ずつ')}</div>`;   /* #724：「読む／比較」→「本文／1節ずつ」（スマホのピルだけ。PC のタブ名は従来のまま） */
   }
@@ -1257,7 +1258,7 @@
     const isInsp = idx === inspIdx();
     if (isInsp) pane.dataset.insp = '1';
     /* #666：本文ジャンルの面は、タブ［○○を読む｜1節ずつ比較して読む］（1つ目の名前は選んでいるものに追随する）。
-       「読む」のタブではプルダウンで1つだけ選び、「比較」のタブでは「比べるもの」のメニュー（複数選択のチェック）で材料を選ぶ */
+       「読む」のタブではプルダウンで1つだけ選び、「比較」のタブでは「表示するもの」のメニュー（複数選択のチェック）で材料を選ぶ */
     const rtab = (u, label) => `<button type="button" role="tab" class="cmp-rtab${u === unit ? ' on' : ''}" data-rtab="${u}" aria-selected="${u === unit}">${esc(label)}</button>`;
     const tabs = g.id === 'text'
       ? `<div class="cmp-rtabs" role="tablist" aria-label="本文の読み方">${rtab('read', readTabLabel())}${rtab('text', TAB2_LABEL)}</div>` : '';
@@ -1265,7 +1266,7 @@
       ? mobileMatHeadHtml(unit, idx, rtab)
       : g.id === 'text'
       ? `${tabs}<div class="cmp-rctl">${unit === 'read' ? readSelectHtml() + roleOpenHtml(idx)
-        : `<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="比べる読み方・訳文を選ぶ（複数）・自分の訳文の取り込み">${tmenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="比べるもの" hidden>${textMenuHtml(unit, idx)}</div>${roleOpenHtml(idx)}`}</div>`
+        : `<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="表示するものを選ぶ">${tmenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="表示するもの" hidden>${textMenuHtml(unit, idx)}</div>${roleOpenHtml(idx)}`}</div>`
       : inspHeadHtml(unit);
     const mob = isMobile();
     /* #682：「語の役割で読む」の独立レイヤー。先頭の本文の面を、図だけの面に差し替える（本文のタブ・選択・材料は変えない。右の面はそのまま） */
@@ -1383,7 +1384,7 @@
   /* ───────── 比較のページ送り（スマホ、#723 段階2）─────────
      スマホの「比較」（新約の text・旧約の otcmp）は、スクロールでなく1画面1節のページ送り。描き終えた本文の節（.cmp-verse）をそのまま頁にし、
      本文の面を横のスクロール（scroll-snap）にする。横スワイプでも、ピルの前・次のボタンでも送れる。長い節はその頁の中だけ縦にスクロールする。
-     頁の見出し＝節の番号・箇所・「比べるもの ▾」（材料のシート）。節より前の要素（注記・取り込みの入口）は最初の頁に、
+     頁の見出し＝節の番号・箇所・「表示するもの ▾」（材料のシート）。節より前の要素（注記・取り込みの入口）は最初の頁に、
      節より後の要素（本文の違い・並行箇所・相互参照・出典）は最後の「注釈」の頁にまとめる（中身は描いたまま。消さない）。
      今の頁の節が「選択節」（selectVerse）。読む⇄比較の切り替えでは、選択節（無ければ見えていた節）の頁で開く（captureAnchor／applyAnchor）。
      読む＝スクロール、比較＝ページ送り、と役割を分ける（読むは従来のまま） */
@@ -1440,7 +1441,7 @@
       const v = Number(sec.dataset.v);
       const h = document.createElement('div');
       h.className = 'cmp-page-h';
-      h.innerHTML = `<span class="cmp-page-ref">${esc(`${S.ref.ch}:${v}`)}</span>`;   /* #724：「比べるもの」の入口は下のピル（比較側）へ移した */
+      h.innerHTML = `<span class="cmp-page-ref">${esc(`${S.ref.ch}:${v}`)}</span>`;   /* #724：「表示するもの」の入口は下のピル（比較側）へ移した */
       const vh = sec.querySelector(':scope > .cmp-vh');
       if (vh) h.prepend(vh);
       sec.prepend(h);
@@ -1687,7 +1688,7 @@
     const ch = mineLabs.length ? mineChapter() : null;
     const ents = Object.fromEntries(mineLabs.map((l) => [l, mineEntry(ch, l)]));
     const multi = mats.length > 1;
-    const tag = (t) => (multi ? `<span class="cmp-tr-tag">${esc(t)}</span>` : '');
+    const tag = (t) => (multi ? `<span class="cmp-tr-tag" title="${esc(t)}">${esc(t)}</span>` : '');
     /* 取り込んだ訳を材料に含むときだけ、入力のポップアップ（#708：貼る・貼り直す・比較セットはポップアップの中）を開くボタンを1つ置く */
     const entry = mineLabs.length || mats.some(isSlot) ? '<div class="cmp-mine-entry">' + MINE_POP_BTN + '</div>' : '';
     body.classList.add('cmp-textlike');
@@ -5210,7 +5211,7 @@
     if (!validRead(v) || v === cfg.read) return;
     setConfig({ read: v }, { rerender: 'all' });
   }
-  /* #666：「全ての訳文を選ぶ」（旧「全訳」の置き換え）：各翻訳と、この章に取り込んだ訳をすべてチェックする。ギリシャ語・語順はそのまま */
+  /* #666：「訳文をすべて選ぶ」（旧「全訳」の置き換え）：各翻訳と、この章に取り込んだ訳をすべてチェックする。ギリシャ語・語順はそのまま */
   function selectAllTranslations() {
     const all = trChoices([]).map((t) => 'tr:' + t.code).concat(mineChapterLabels().map((l) => 'mine:' + l));   /* #725・#726：休眠の訳は足さない */
     const mats = cfg.mats.filter((k) => !all.includes(k)).concat(all);
@@ -5766,14 +5767,14 @@
       const isCmp = unit === 'otcmp';
       /* #723：新約と同じピル［箇所 ▾｜材料 ▾（比較は位置と前後）｜読む／比較］ */
       return placeBtnHtml()
-        + `<button type="button" class="cmp-tmenu-b cmp-mat-b" aria-haspopup="dialog" aria-expanded="false" title="${isCmp ? '比べるもの（ヘブライ語・取り込んだ訳）を選ぶ' : '読むものを選ぶ'}">${matBtnInner(unit)}</button>`
-        + matSheetHtml(isCmp ? '比べるもの' : '読むもの', tmenuInnerHtml(unit, 0))
+        + `<button type="button" class="cmp-tmenu-b cmp-mat-b" aria-haspopup="dialog" aria-expanded="false" title="${isCmp ? '表示するもの（ヘブライ語・取り込んだ訳）を選ぶ' : '読むものを選ぶ'}">${matBtnInner(unit)}</button>`
+        + matSheetHtml(isCmp ? '表示するもの' : '読むもの', tmenuInnerHtml(unit, 0))
         + (isCmp ? pagerHtml() : '')
         + `<div class="cmp-rtabs cmp-seg" role="tablist" aria-label="旧約の本文">${tab('read', '本文', !isCmp)}${tab('otcmp', '1節ずつ', isCmp)}</div>`;
     }
     const tabs = `<div class="cmp-rtabs" role="tablist" aria-label="旧約の本文">${tab('read', otReadTabLabel(), unit !== 'otcmp')}${tab('otcmp', TAB2_LABEL, unit === 'otcmp')}</div>`;
     if (unit !== 'otcmp') return `${tabs}<div class="cmp-rctl">${otReadSelectHtml()}</div>`;
-    return `${tabs}<div class="cmp-rctl"><button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="比べるもの（ヘブライ語・取り込んだ訳）を選ぶ">${otMenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="比べるもの" hidden>${otMenuHtml()}</div></div>`;
+    return `${tabs}<div class="cmp-rctl"><button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="表示するもの（ヘブライ語・取り込んだ訳）を選ぶ">${otMenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="表示するもの" hidden>${otMenuHtml()}</div></div>`;
   }
   /* #705：タブは2つ。'heb'・'mine' は「読む」のタブでその中身を選ぶ入口（「自分の訳文を取り込む」のボタンなど）として受ける */
   function setOtLane(lane) {
@@ -5843,8 +5844,8 @@
     renderLayout();
   }
 
-  /* ───────── #701：旧約の「1節ずつ比較して読む」の比べるもの ─────────
-     新約の「比べるもの」（cfg.mats）と同じ作法のチェックの一覧。選べるのは、ヘブライ語と、この章に取り込んだ訳（比較セットの順、続いてセット外で範囲に本文のある訳）。
+  /* ───────── #701：旧約の「1節ずつ比較して読む」の表示するもの ─────────
+     新約の「表示するもの」（cfg.mats）と同じ作法のチェックの一覧。選べるのは、ヘブライ語と、この章に取り込んだ訳（比較セットの順、続いてセット外で範囲に本文のある訳）。
      選択はこの端末だけに置く（compare_ot_lanes_v1＝{ heb: false のときだけ外す, off: [外した訳名] }）。新約の構成（cfg・アカウント同期）には入れない。
      既定はすべて出す（ヘブライ語も出す）。外した訳名だけを覚えるので、あとから取り込んだ訳は出る側に入る。
      すべて外すことはできない（最低1つ。新約と同じ） */
@@ -5872,13 +5873,13 @@
   const otLanesCount = (n) => (n.heb ? 1 : 0) + n.trs.length + (n.lxx ? 1 : 0) + n.labels.length;
   function otMenuLabelHtml() {
     const n = otLanesNow();
-    return `比べるもの<span class="cmp-tmenu-cur">（${otLanesCount(n)}）</span><span aria-hidden="true"> ▾</span>`;
+    return `表示するもの<span class="cmp-tmenu-cur">（${otLanesCount(n)}）</span><span aria-hidden="true"> ▾</span>`;
   }
   function otMenuHtml() {
     const n = otLanesNow();
     const box = (k, label, on) => `<label><input type="checkbox" name="cmp-otmat" value="${esc(k)}"${on ? ' checked' : ''}> ${esc(label)}</label>`;
     return `
-      <fieldset class="cmp-mats"><legend>比べるもの（選んだものを1節ずつ並べる）</legend>
+      <fieldset class="cmp-mats"><legend>表示するもの</legend>
         ${S.heb ? box('heb', 'ヘブライ語', n.heb) : ''}
         ${otTrsNow().length ? `<p class="cmp-mat-g">日本語訳</p>${otTrsNow().map((c) => box(otTrKey(c), otTrName(otTrKey(c)), n.trs.includes(otTrKey(c)))).join('')}` : ''}
         <p class="cmp-mat-g">ギリシャ語訳</p>${box(LXX_KEY, LX.LABEL, n.lxx)}
@@ -6007,7 +6008,7 @@
     const d = ok ? S.heb.data : null;
     const multi = otLanesCount(n) > 1;
     const lxRows = n.lxx && lxx ? (lxx.ok ? LX.rowsFor(lxx, S.verses) : []) : null;   /* #757 */
-    const tag = (t) => (multi ? `<span class="cmp-tr-tag">${esc(t)}</span>` : '');
+    const tag = (t) => (multi ? `<span class="cmp-tr-tag" title="${esc(t)}">${esc(t)}</span>` : '');
     const ch = mineChapter();
     const ents = Object.fromEntries(n.labels.map((l) => [l, mineEntry(ch, l)]));
     body.classList.add('cmp-textlike');

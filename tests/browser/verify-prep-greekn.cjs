@@ -179,7 +179,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     check('G2 ワークスペースで /prep/jhn/1-14 を開く（検索結果と語を URL に保つ）', /\/prep\/jhn\/1-14\?s=\/ja\/search\/λόγος\?fg=\/prep\/jhn\/1-1&fgw=1\.5&w=14\.3$/.test(wu), wu);
     check('G2 ヒットの語（1:14 の λόγος）を選ぶ', s2.sel === 'n43001014003', s2.sel);
     const barTxt = await page.$eval('#cmp-bar .cmp-bar-place', (e) => e.textContent.replace(/\s+/g, ' ')).catch(() => '');
-    check('G2 箇所バーに「← 検索結果に戻る」と「← ヨハネの福音書 1:1へ戻る」', /← 検索結果に戻る/.test(barTxt) && /← ヨハネの福音書 1:1へ\s*戻る/.test(barTxt), barTxt);
+    check('G2 箇所バーに「← 戻る（検索結果）」と「← 戻る（ヨハネの福音書 1:1）」（#771）', /← 戻る（検索結果）/.test(barTxt) && /← 戻る（ヨハネの福音書 1:1）/.test(barTxt), barTxt);
     const hl = await page.$$eval('.cmp-sel', (els) => els.length > 0 && els.some((e) => /λόγος/.test(e.textContent))).catch(() => false);
     check('G2 対象の語が本文で分かる（選択の印）', hl);
     await shot(page, 'pc-ws-compare');

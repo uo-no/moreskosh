@@ -15,10 +15,10 @@
  *   K3. 箇所シート（#725：書｜章｜節の3列スクロール）：書・章・節を押しても移らずシートは開いたまま、節は始め→終わりの2回で範囲、
  *       「○○を開く」で移って閉じる。1節だけ・節を選ばない（章全体）でも開ける。前後の範囲で閉じる。Esc・背景で閉じる。下部ナビに隠れない
  *   K4. 材料の1行：［材料名 ▾］［読む｜比較］。材料名を押すとシート。「読む」は現行の選択肢（原文3・翻訳・取り込んだ訳・取り込みの入口）がすべて選べ、
- *       選ぶと材料名が替わる。「比較」は比べるもの（チェック）を選べ、選んでもシートは開いたまま、材料名が追随する。語の役割で読むの入口がある
+ *       選ぶと材料名が替わる。「比較」は表示するもの（チェック）を選べ、選んでもシートは開いたまま、材料名が追随する。語の役割で読むの入口がある
  *   K5. 語のカード：意味（大きく）→ 表層形・見出し語・箇所 → 操作3つ（語義を見る／調べる／記録する。#739 で「Greeknで検索」から替えた）の順
- *   K6. 語の詳細：「語義を見る」で全画面（上部バー・下部ナビ・カードが無い）、上部に「← 本文」、選んだ語の語義が開いている。
- *       「← 本文」で元のタブ・本文の位置・語の選択に戻り、語のカードが出る
+ *   K6. 語の詳細：「語義を見る」で全画面（上部バー・下部ナビ・カードが無い）、上部に「← 戻る」、選んだ語の語義が開いている。
+ *       「← 戻る」で元のタブ・本文の位置・語の選択に戻り、語のカードが出る
  *   K7. 語を選んでいないときに語の詳細が開く経路は無い（保存済みの構成が語の面でも・#m=word でも本文が開く）
  *   K8. 説明文は初回のみ：順路の案内は初回に出て、開き直すと出ない（閉じなくても）
  *   K9. 旧約（申命記・赤版）：骨格が成立（3項目・1段のバー・材料の1行）。「記録」は押せて記録の面が開く（#720）。ヘブライ語の注記は初回のみ。
@@ -361,7 +361,7 @@ const bodyBox = (page) => page.evaluate(() => {
     /* #725：スマホの材料の一覧には、公開側で休眠している訳（Karl XII・RVR1909）を出さない */
     const trs = await page.evaluate(() => window.CompareData.TRANSLATIONS.map((t) => 'tr:' + t.code).filter((k) => !['tr:KARLXII1873', 'tr:RVR1909'].includes(k)));
     const want = ['greek', 'wo', 'da', ...trs, 'mine:新改訳2017'];
-    check('K4 「読む」の材料シート：現行の選択肢（原文3・各翻訳・取り込んだ訳）がすべて選べ、取り込み・管理の入口がある', rs.open && want.every((k) => rs.radios.includes(k)) && rs.radios.length === want.length && rs.mgr && rs.bottom === 0, JSON.stringify(rs));
+    check('K4 「読む」の材料シート：現行の選択肢（原文3・各翻訳・取り込んだ訳）がすべて選べ、取り込みの入口は無い（#771：記録タブだけ）', rs.open && want.every((k) => rs.radios.includes(k)) && rs.radios.length === want.length && !rs.mgr && rs.bottom === 0, JSON.stringify(rs));
     const rk = await page.evaluate(() => !!window._roleReadingAvailableFor('JHN', 1));
     check('K4 「語の役割で読む」の入口は、公開されている章ではシートの中にある（無い章では出さない。PC と同じ）', rs.role === rk, `公開=${rk} 入口=${rs.role}`);
     await shot(page, 'm-4-mat-read-sheet');
@@ -377,17 +377,17 @@ const bodyBox = (page) => page.evaluate(() => {
     /* 比較 */
     await page.click('.cmp-seg [data-rtab="text"]');
     await wsReady(page);
-    /* #723：比較は1節ずつのページ送り。#724：「比べるもの（n）」はピルの比較側（アイコン＋数。文字は読み上げ用）から材料シートを開く。各ページの見出しには出さない */
+    /* #723：比較は1節ずつのページ送り。#724：「表示するもの（n）」はピルの比較側（アイコン＋数。文字は読み上げ用）から材料シートを開く。各ページの見出しには出さない */
     const matsOpen = () => page.click('.cmp-pane-h .cmp-mat-b');
     const matsLabel = () => page.evaluate(() => { const b = document.querySelector('.cmp-pane-h .cmp-mat-b'); const t = b && b.querySelector('.cmp-mat-s .cmp-vh-only'); return t && getComputedStyle(b).display !== 'none' ? t.textContent.trim() : ''; });
-    check('K4 比較：ピルの比較側に「比べるもの（n）」、ページの見出しには出さない（#724）', /^比べるもの（\d+）$/.test(await matsLabel()) && await page.evaluate(() => document.querySelectorAll('.cmp-page-h [data-act="mats-open"], .cmp-page-mats').length === 0));
+    check('K4 比較：ピルの比較側に「表示するもの（n）」、ページの見出しには出さない（#724）', /^表示するもの（\d+）$/.test(await matsLabel()) && await page.evaluate(() => document.querySelectorAll('.cmp-page-h [data-act="mats-open"], .cmp-page-mats').length === 0));
     await matsOpen();
     await page.waitForTimeout(200);
     const cs = await page.evaluate(() => {
       const m = document.querySelector('.cmp-pane-h .cmp-tmenu');
       return { open: !m.hidden, boxes: [...m.querySelectorAll('input[name="cmp-mat"]')].map((x) => x.value), all: !!m.querySelector('[data-act="mats-all-tr"]'), mgr: !!m.querySelector('[data-act="mine-mgr"]') };
     });
-    check('K4 「比較」の材料シート：比べるもの（ギリシャ語・語順・文の構造・各翻訳・取り込んだ訳）と「全ての訳文を選ぶ」', cs.open && ['greek', 'wo', 'da', ...trs, 'mine:新改訳2017'].every((k) => cs.boxes.includes(k)) && cs.all && cs.mgr, JSON.stringify(cs));
+    check('K4 「比較」の材料シート：表示するもの（ギリシャ語・語順・文の構造・各翻訳・取り込んだ訳）と「訳文をすべて選ぶ」', cs.open && ['greek', 'wo', 'da', ...trs, 'mine:新改訳2017'].every((k) => cs.boxes.includes(k)) && cs.all && !cs.mgr, JSON.stringify(cs));
     check('K4 スマホの材料の一覧に休眠の訳（Karl XII・RVR1909）は出ない（#725）', !rs.radios.some((k) => /KARLXII|RVR/.test(k)) && !cs.boxes.some((k) => /KARLXII|RVR/.test(k)), JSON.stringify({ r: rs.radios, c: cs.boxes }));
     await shot(page, 'm-4-mat-compare-sheet');
     const before = await page.evaluate(() => window.__compare.orderedMats().length);
@@ -395,7 +395,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.waitForTimeout(500);
     mat = await page.evaluate(() => ({ open: !document.querySelector('.cmp-pane-h .cmp-tmenu').hidden, mats: window.__compare.orderedMats() }));
     const lab = await matsLabel();
-    check('K4 比べるものを選んでもシートは開いたまま、ページの見出しの数が追随する（#724：ピルの「比べるもの（n）」）', mat.open && mat.mats.includes('wo') && lab === `比べるもの（${before + 1}）`, JSON.stringify({ before, after: mat, lab }));
+    check('K4 比べるものを選んでもシートは開いたまま、ページの見出しの数が追随する（#724：ピルの「表示するもの（n）」）', mat.open && mat.mats.includes('wo') && lab === `表示するもの（${before + 1}）`, JSON.stringify({ before, after: mat, lab }));
     await page.click('.cmp-pane-h .cmp-sheet-h [data-act="sheet-close"]');
     await page.waitForTimeout(150);
     check('K4 シートの「×」で閉じる', await page.evaluate(() => document.querySelector('.cmp-pane-h .cmp-tmenu').hidden));
@@ -425,7 +425,7 @@ const bodyBox = (page) => page.evaluate(() => {
     });
     check('K5 語のカード：意味 → 表層形・見出し語・箇所 → 操作3つの順', order.sense < order.gk && order.gk < order.acts, JSON.stringify(order));
     check('K5 意味が一番大きい（表層形より大きい文字）', order.senseFs > order.gkFs, `${order.senseFs}px > ${order.gkFs}px`);
-    check('K5 操作4つ（語義を見る／調べる／メモ／記録する。#740 で「メモ」を追加）。アイコンは同じセット', order.labels === '語義を見る|調べる|メモ|記録する' && order.icons, order.labels);
+    check('K5 操作4つ（語義を見る／調べる／メモ／記録する。#740 で「メモ」を追加）。アイコンは同じセット', order.labels === '語義を見る|この条件で調べる|メモ|記録する' && order.icons, order.labels);
     check('K5 語のカードは浮く下部ナビの上（重ならない）', order.cardBottom <= order.navTop, `card ${order.cardBottom} / nav ${order.navTop}`);
     await shot(page, 'm-5-read-card');
     const pre = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], pg: (document.querySelector('.cmp-pill-h .cmp-pg-n') || {}).textContent || '', sel: window.__compare.state.selVid }));
@@ -439,18 +439,18 @@ const bodyBox = (page) => page.evaluate(() => {
       return { unit: window.__compare.visibleUnits()[0], wd: document.getElementById('cmp-root').classList.contains('is-wd'), bar: vis('#cmp-bar'), nav: vis('#cmp-mnav'), card: vis('#cmp-wcard'), back: back ? back.textContent.trim() : '', backTop: back ? Math.round(back.getBoundingClientRect().top) : -1, open: open ? open.dataset.vid : '', tabs: [...document.querySelectorAll('.cmp-itab')].map((b) => b.textContent.trim()).join('|') };
     });
     check('K6 「語義を見る」で語の詳細（全画面：上部バー・下部ナビ・語のカードが無い）', wd.unit === 'dict' && wd.wd && !wd.bar && !wd.nav && !wd.card, JSON.stringify(wd));
-    check('K6 上部に「← 本文」、選んだ語（4節の最初の語）の語義が開いている。タブは［語義｜分布］', wd.back === '本文' && wd.backTop <= 8 && wd.open === pre.sel && wd.tabs === '語義|分布', JSON.stringify(wd));
+    check('K6 上部に「← 戻る」、選んだ語（4節の最初の語）の語義が開いている。タブは［語義｜用例］', wd.back === '← 戻る' && wd.backTop <= 8 && wd.open === pre.sel && wd.tabs === '語義|用例', JSON.stringify(wd));
     await shot(page, 'm-6-word-detail');
     await page.click('.cmp-itab[data-itab="dist"]');
     await wsReady(page);
     const dist = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], wd: document.getElementById('cmp-root').classList.contains('is-wd'), back: !!document.querySelector('[data-act="wd-back"]') }));
-    check('K6 語の詳細の中で分布へ切り替えても、詳細のまま（← 本文がある）', dist.wd && dist.back && dist.unit !== 'dict', JSON.stringify(dist));
+    check('K6 語の詳細の中で分布へ切り替えても、詳細のまま（← 戻るがある）', dist.wd && dist.back && dist.unit !== 'dict', JSON.stringify(dist));
     await page.click('[data-act="wd-back"]');
     await wsReady(page);
     await wcReady(page);
     await page.waitForTimeout(400);
     const post = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], wd: document.getElementById('cmp-root').classList.contains('is-wd'), pg: (document.querySelector('.cmp-pill-h .cmp-pg-n') || {}).textContent || '', sel: window.__compare.state.selVid, card: !document.getElementById('cmp-wcard').hidden, bar: !!document.getElementById('cmp-bar') }));
-    check('K6 「← 本文」で元のタブ・語の選択に戻り、語のカードが出る', post.unit === pre.unit && !post.wd && post.sel === pre.sel && post.card && post.bar, JSON.stringify({ pre, post }));
+    check('K6 「← 戻る」で元のタブ・語の選択に戻り、語のカードが出る', post.unit === pre.unit && !post.wd && post.sel === pre.sel && post.card && post.bar, JSON.stringify({ pre, post }));
     check('K6 本文の位置も戻る（#723：比較はページ送りなので、同じ節のページ＝4/51）', pre.pg === '4/51' && post.pg === pre.pg, `${pre.pg} → ${post.pg}`);
     /* K7：語を選んでいないとき */
     await page.click('#cmp-wcard [data-wc="close"]');

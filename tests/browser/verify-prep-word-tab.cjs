@@ -7,7 +7,7 @@
  *   AC1. ROM 1:1 の Παῦλος をクリック → 語タブで該当行が画面内に見え、展開している（分布・集めたものタブ・インスペクタを閉じた状態からも）。
  *        節の後ろの語（θεοῦ）でも該当行まで送られる。開いた直後に枠が一瞬点滅する
  *   AC2. 左下の構造面（文の構造で読む）の日本語の語をクリックしても同じ連動が起きる
- *   AC3. 上部の語の見出し（スクロールしない帯）の「× 語を閉じる」で閉じられ、本文の選択枠も消える
+ *   AC3. 上部の語の見出し（スクロールしない帯）の「← 戻る」で閉じられ、本文の選択枠も消える
  *   AC4. 訳文の箱をクリックしても選択が消える等の副作用がない（見た目もクリック不可）
  *   仕様3. 「1節を選ぶ」数字ボタンは押下状態が見え、辞書の見出しの節が連動する
  *
@@ -74,7 +74,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
     await settle(page);
     const a = await cardState(page, paul.vid);
     check('AC1 ROM 1:1 Παῦλος：分布タブ表示中でも語タブに切り替わり、該当行が画面内で展開している', a.unit === 'dict' && a.tab === 'dict' && a.open && a.inView, JSON.stringify(a));
-    const morph = await page.$eval('.cmp-card.is-open .cmp-card-m', (dl) => [...dl.querySelectorAll('dt')].filter((x) => x.textContent === '形態').map((x) => x.nextElementSibling.textContent).join());
+    const morph = await page.$eval('.cmp-card.is-open .cmp-card-m', (dl) => [...dl.querySelectorAll('dt')].filter((x) => x.textContent === '語形').map((x) => x.nextElementSibling.textContent).join());
     check('#760 新約の語の形態も項目は「／」で区切る', /^名詞／主格／男性／単数$/.test(morph), morph);
     check('AC1 開いた直後に枠が一瞬点滅する（点滅は1秒以内に消える）', fl.flash || a.flash, JSON.stringify({ fl: fl.flash, a: a.flash }));
     await page.waitForTimeout(1100);
@@ -98,7 +98,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
     const c = await cardState(page, v3.vid);
     check('AC1 集めたものタブ表示中でも語タブに切り替わり、別の節（1:3）の該当行が展開する', c.tab === 'dict' && c.open && c.inView, JSON.stringify(c));
     /* インスペクタを閉じた状態からも */
-    await page.click(`${INSP} .cmp-x`); await settle(page);
+    await page.click(`${INSP} .cmp-panel-b`); await settle(page);
     await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${paul.tid}"]`); await settle(page);
     const d = await cardState(page, paul.vid);
     check('AC1 インスペクタを閉じていても、語を押すと右に語タブが出て該当行が展開する', d.insp && d.tab === 'dict' && d.open && d.inView, JSON.stringify(d));
@@ -140,11 +140,11 @@ const INSP = '.cmp-pane[data-insp="1"]';
     check('AC3 何も選んでいないときは語の見出しの帯を出さない', (await cardState(page, t.vid)).bar === null);
     await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${t.tid}"]`); await settle(page);
     const a = await cardState(page, t.vid);
-    check('AC3 開いた語の見出し（節・語形・見出し語）と「× 語を閉じる」が上部の帯に出る', a.open && a.bar && a.bar.includes('1:2') && a.bar.includes(t.text) && a.bar.includes('× 語を閉じる'), JSON.stringify(a));
+    check('AC3 開いた語の見出しはカード1枚だけにあり、上部の帯は「← 戻る」だけ（#771：節・語形・見出し語を帯に重ねない）', a.open && a.inView && a.bar.trim() === '← 戻る', JSON.stringify(a));
     /* 帯はスクロールしない：語タブの本文を下まで送っても見えている */
     await page.$eval(`${INSP} .cmp-body`, (b) => { b.scrollTop = b.scrollHeight; });
     const vis = await page.evaluate((sel) => { const p = document.querySelector(sel); const bar = p.querySelector('.cmp-wsel').getBoundingClientRect(); const pr = p.getBoundingClientRect(); return bar.top >= pr.top && bar.bottom <= pr.bottom && bar.height > 0; }, INSP);
-    check('AC3 語の見出しの帯は、語タブをスクロールしても上部に見えている（sticky）', vis);
+    check('AC3 「← 戻る」の帯は、語タブをスクロールしても上部に見えている（sticky）', vis);
     /* AC4：訳文の箱をクリックしても選択は変わらない */
     const before = await page.evaluate(() => ({ vid: window.__compare.state.selVid, v: window.__compare.state.selVerse, n: document.querySelectorAll('.cmp-sel').length }));
     const cur = await page.$eval('.cmp-pane[data-idx="0"] .cmp-tr[data-v="5"]', (el) => getComputedStyle(el).cursor);
@@ -153,10 +153,10 @@ const INSP = '.cmp-pane[data-insp="1"]';
     check('AC4 訳文の箱（1:5）をクリックしても選択・選択枠・節は変わらない', JSON.stringify(before) === JSON.stringify(after) && after.vid === t.vid, JSON.stringify({ before, after }));
     check('AC4 訳文の箱はクリック不可の見た目（カーソルが指にならない）', cur !== 'pointer', cur);
     await shot(page, 'ac3-bar');
-    /* AC3：× 語を閉じる（#664 で文言を結果に合わせた） */
+    /* AC3：← 戻る（#664 で文言を結果に合わせた） */
     await page.click(`${INSP} .cmp-wsel-x`); await settle(page);
     const c = await page.evaluate(() => ({ vid: window.__compare.state.selVid, sel: document.querySelectorAll('#cmp-main .cmp-sel').length, open: document.querySelectorAll('.cmp-card.is-open').length, bar: document.querySelector('.cmp-wsel').hidden }));
-    check('AC3 「× 語を閉じる」で閉じる：選択が外れ、本文側の枠・展開・帯が消える', c.vid === null && c.sel === 0 && c.open === 0 && c.bar, JSON.stringify(c));
+    check('AC3 「← 戻る」で閉じる：選択が外れ、本文側の枠・展開・帯が消える', c.vid === null && c.sel === 0 && c.open === 0 && c.bar, JSON.stringify(c));
     /* 仕様3：「1節を選ぶ」数字ボタン */
     await page.click('.cmp-pane[data-idx="0"] .cmp-vh[data-v="4"]'); await settle(page);
     const v = await page.evaluate(() => ({

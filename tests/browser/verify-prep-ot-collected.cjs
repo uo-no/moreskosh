@@ -109,7 +109,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await page.waitForTimeout(500);
     const a1 = await page.evaluate(() => ({ units: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join(), head: (document.querySelector('.cmp-pane[data-unit="collected"] .cmp-pane-h') || {}).textContent || '', form: !!document.querySelector('.cmp-pane[data-unit="collected"] [data-coll="save"]'), pressed: document.querySelector('#cmp-bar .cmp-coll-chip').getAttribute('aria-pressed'), toast: document.querySelectorAll('#cmp-toast').length, tgt: (document.querySelector('.cmp-coll-tgt') || {}).textContent || '' }));
     check('A 記録を押すと本文の右に記録の面（メモの欄あり・押下状態・知らせなし）', a1.units === 'otread,collected' && /記録/.test(a1.head) && a1.form && a1.pressed === 'true' && a1.toast === 0, JSON.stringify(a1));
-    check('A 対象は開いている箇所全体（4–9節）', /4–9節/.test(a1.tgt), a1.tgt);
+    check('A 対象は開いている箇所全体（#771：見出し「この箇所全体にメモ」の1か所）', a1.tgt.trim() === 'この箇所全体にメモ', a1.tgt);
     await shot(page, 'pc-ot-collected');
     /* B：メモを保存 */
     await page.fill('.cmp-pane[data-unit="collected"] .cmp-coll-in', MEMO);

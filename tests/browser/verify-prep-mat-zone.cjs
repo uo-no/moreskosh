@@ -174,9 +174,9 @@ async function dragBar(page, dy) {
       const x1 = await page.evaluate(() => document.querySelector('.cmp-mz-xr .cmp-mz-at').textContent);
       await page.click('.cmp-pill-h [data-act="pg-next"]');
       await page.waitForFunction(() => window.__compare.state.selVerse === 2, null, { timeout: 5000 }).catch(() => {});
-      await page.waitForFunction(() => { const e = document.querySelector('.cmp-mz-xr .cmp-mz-at'); return e && e.textContent === '1:2'; }, null, { timeout: 8000 }).catch(() => {});
+      await page.waitForFunction(() => { const e = document.querySelector('.cmp-mz-xr .cmp-mz-at'); return e && e.textContent === '2節'; }, null, { timeout: 8000 }).catch(() => {});
       const x2 = await page.evaluate(() => ({ at: document.querySelector('.cmp-mz-xr .cmp-mz-at').textContent, sum: document.querySelector('.cmp-mz-sum').textContent, n: document.querySelector('.cmp-mz-xr .cmp-mz-n').textContent }));
-      check('Z3 1節ずつで次の頁へ送ると、相互参照の見出しの節が替わる（1:1 → 1:2）', x1 === '1:1' && x2.at === '1:2' && x2.sum.includes('相互参照 ' + x2.n.replace(/[^\d]/g, '')), JSON.stringify({ x1, x2 }));
+      check('Z3 1節ずつで次の頁へ送ると、相互参照の見出しの節が替わる（1節 → 2節）', x1 === '1節' && x2.at === '2節' && x2.sum.includes('相互参照 ' + x2.n.replace(/[^\d]/g, '')), JSON.stringify({ x1, x2 }));
       await page.click('.cmp-pill-h [data-act="pg-prev"]');
       await page.waitForTimeout(800);
 
@@ -258,7 +258,7 @@ async function dragBar(page, dy) {
       const { ctx, page } = await open(browser, base + '/prep/mrk/1-1-8', { vp: PC });
       await page.waitForSelector('.cmp-body .cmp-pl-note', { timeout: 10000 }).catch(() => {});
       const pc = await page.evaluate(() => ({ zone: document.querySelectorAll('.cmp-mz').length, na28: document.querySelectorAll('.cmp-body .cmp-na28-note').length, pl: document.querySelectorAll('.cmp-body .cmp-pl-note details').length, vd: document.querySelectorAll('.cmp-vd, .cmp-vd-box').length }));
-      check('Z8 PC：本文の下に本文の違い・並行箇所の注釈（従来どおり）。領域・印は無い', pc.zone === 0 && pc.na28 >= 1 && pc.pl === 1 && pc.vd === 0, JSON.stringify(pc));
+      check('Z8 PC：本文の下は本文の違いの注釈だけ（並行箇所は「関連箇所」のタブへ。#771）。領域・印は無い', pc.zone === 0 && pc.na28 >= 1 && pc.pl === 0 && pc.vd === 0, JSON.stringify(pc));
       const trs = await page.evaluate(() => { const m = document.querySelector('.cmp-pane .cmp-tmenu'); return m ? [...m.querySelectorAll('input[name="cmp-mat"]')].map((x) => x.value).filter((v) => v.startsWith('tr:')) : []; });
       check('Z8 PC：比べるものの一覧に休眠の訳（Karl XII・RVR1909）は出ない', trs.join() === 'tr:JA1955,tr:BUN,tr:WEB', trs.join());
       await shot(page, 'pc-compare');
@@ -279,7 +279,7 @@ async function dragBar(page, dy) {
       await page.click('.cmp-pane .cmp-tmenu:not([hidden]) [data-act="mats-all-tr"]');
       await page.waitForTimeout(400);
       const mats = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).mats);
-      check('Z8 PC：「全ての訳文を選ぶ」は休眠の RVR1909 を足さない', !mats.includes('tr:RVR1909') && mats.includes('tr:BUN') && mats.includes('tr:WEB'), mats.join());
+      check('Z8 PC：「訳文をすべて選ぶ」は休眠の RVR1909 を足さない', !mats.includes('tr:RVR1909') && mats.includes('tr:BUN') && mats.includes('tr:WEB'), mats.join());
       errors.push(...page.errors);
       await ctx.close();
     }

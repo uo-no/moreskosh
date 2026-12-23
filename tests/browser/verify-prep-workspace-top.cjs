@@ -115,7 +115,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
       const ex = cs(document.querySelector('[data-act="export"]'));
       const co = cs(document.querySelector('[data-act="collected"]'));
       const card = document.querySelector('.cmp-pane[data-insp="1"] .cmp-card');
-      const gk = card && card.querySelector('.cmp-card-gk'); const sum = card && card.querySelector('.cmp-card-sum'); const n = document.querySelector('.cmp-pane[data-insp="1"] .cmp-dict-n');
+      const gk = card && card.querySelector('.cmp-card-gk'); const sum = card && card.querySelector('.cmp-card-sum'); const n = card && card.querySelector('.cmp-card-m dt');
       return {
         worst, at,
         ex: { bg: ex.backgroundColor, fg: ex.color, rad: parseFloat(ex.borderTopLeftRadius), shadow: ex.boxShadow },
@@ -131,7 +131,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     check('V7 主操作「書き出す」だけ黄土色のピル＋白文字＋薄い影（#744）', V.ex.bg === 'rgb(134, 97, 15)' && V.ex.fg === 'rgb(255, 255, 255)' && V.ex.rad >= 100 && V.ex.shadow !== 'none', JSON.stringify(V.ex));
     check('V7 その他のボタン（集めたもの）は罫だけの静かなピル（白地・影なし）', V.co.bg === 'rgb(253, 253, 252)' && V.co.rad >= 100 && V.co.shadow === 'none' && V.co.border === '1px', JSON.stringify(V.co));
     check('V7 上部は白、語義のカードは角丸 4px・影なし', V.bar === 'rgb(253, 253, 252)' && V.cardRad === '4px' && V.cardShadow === 'none', JSON.stringify({ bar: V.bar, r: V.cardRad, s: V.cardShadow }));
-    check('V7 文字の3段：見出し語はセリフ体で大きく、語義はゴシックで中程度、番号は灰で小さい', V.gk && /Gentium/.test(V.gk.f) && V.sum && /Noto Sans JP/.test(V.sum.f) && V.n && V.gk.s > V.sum.s && V.sum.s > V.n.s && V.n.c === 'rgb(81, 78, 72)', JSON.stringify({ gk: V.gk, sum: V.sum, n: V.n }));
+    check('V7 文字の3段：見出し語はセリフ体で大きく、語義はゴシックで中程度、項目名は灰で小さい', V.gk && /Gentium/.test(V.gk.f) && V.sum && /Noto Sans JP/.test(V.sum.f) && V.n && V.gk.s > V.sum.s && V.sum.s > V.n.s && V.n.c === 'rgb(81, 78, 72)', JSON.stringify({ gk: V.gk, sum: V.sum, n: V.n }));
     /* V8：行長。2面では上限なし、1面では上限 */
     const padOf = () => page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-unit="text"] .cmp-body'); const c = getComputedStyle(b); const em = parseFloat(getComputedStyle(document.querySelector('.cmp-pane[data-unit="text"] .cmp-tr')).fontSize); return { w: b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), pl: parseFloat(c.paddingLeft), em, panes: document.getElementById('cmp-main').dataset.panes }; });
     const two = await padOf();

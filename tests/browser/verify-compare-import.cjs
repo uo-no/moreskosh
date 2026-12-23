@@ -20,6 +20,7 @@ const { chromium } = require('playwright');
 const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { placeUrl } = require('./lib/place-url.cjs');
+const { openMine } = require('./lib/open-mine.cjs');
 const fs = require('fs');
 const path = require('path');
 const RULER = path.join(__dirname, '..', '..', 'public', 'assets', 'data', 'compare-ruler');
@@ -69,27 +70,17 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     await settle();
     await ensureOpen(page);
   }
-  /* 入力のポップアップを開く（開いていなければ）。面に「入れる／直す」があればそれ、無ければ本文の面のメニューから */
+  /* 入力のポップアップを開く（開いていなければ）。面に「自分の訳文を取り込む」があればそれ、無ければ記録タブから（#771） */
   async function ensureOpen(pg) {
     if (await pg.$(`${MINE}:not([hidden])`)) return;
     const b = await pg.$('.cmp-pane [data-mine="pop"]');
-    if (b) await b.click(); else await openMgrMenu(pg);
+    if (b) await b.click(); else await openMine(pg);
     await pg.waitForSelector(`${MINE}:not([hidden]) textarea.cmp-mine-in`, { timeout: 10000 });
   }
   /* 別の訳を貼る（旧「別の訳を取り込む」と同じく、訳名欄を空にして自動の訳名を受ける） */
   async function newPaste(pg = page) {
     await ensureOpen(pg);
     await pg.$eval(`${MINE} .cmp-mine-ed .cmp-mine-label`, (el) => { el.value = ''; el.dataset.auto = 'on'; });
-  }
-  /* #603 追加仕様：取り込み・管理の入口は本文の面のメニュー（材料の段）にある */
-  async function openMgrMenu(pg) {
-    if (await pg.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu', (m) => m.hidden)) {
-      /* #723：スマホの比較（1節ずつのページ送り）ではピルの材料ボタンを出さず、各ページの見出しの「比べるもの ▾」から開く */
-      await pg.waitForFunction(() => innerWidth > 760 || document.querySelector('.cmp-pane[data-unit="text"] .cmp-body.cmp-paged'), null, { timeout: 3000 }).catch(() => {});   /* ページ送りは読み込みの直後に組む */
-      if (await pg.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (b) => b.hidden || !b.getClientRects().length)) await pg.evaluate(() => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll('.cmp-pane[data-unit="text"] [data-act="mats-open"]')]).click());
-      else await pg.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b');
-    }
-    await pg.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mine-mgr"]');
   }
   const store = () => page.evaluate(() => JSON.parse(localStorage.getItem('compare_texts_v2') || '{}'));
   /* #697：確認画面は要約・1節ずつ・一覧の3つの見せ方。行を読むときは一覧に切り替える（本文は表示だけ、「直す」を開いた行は textarea） */
@@ -242,7 +233,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   /* #603：取り込んだ訳名は本文の材料に入るので、開き直すと本文の面に節ごとに並ぶ（管理の画面は開き直すと閉じる） */
   await page.reload(); await settle();
   const after = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane[data-unit="text"] section.cmp-verse')].map((s) => [s.dataset.v, [...s.querySelectorAll('.cmp-mine-t')].map((t) => t.textContent)]));
-  await openMgrMenu(page); await settle();
+  await openMine(page); await settle();
   check('再読み込み後も3訳（口語訳・新共同訳・私訳）が節ごとに残る', after.length === 3 && after[2][1].length === 3 && after[2][1][2] === '私訳（2節の本文に含む）' && after[1][1][2].startsWith('私訳2–3節'), JSON.stringify(after));
 
   /* ───── #550 の形（節番号つきの行） ───── */
@@ -355,7 +346,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   let mobileOk = false; let mobileDetail = 'no mine';
   if (!mine) {
     /* #603：取り込みの画面は本文の面のメニューの「訳文を取り込む・管理する」から（#708：入力のポップアップで開く） */
-    await openMgrMenu(mp).catch(() => {});
+    await openMine(mp).catch(() => {});
   }
   await mp.waitForTimeout(400);
   if (await mp.$(`${MINE}:not([hidden]) textarea.cmp-mine-in`)) {

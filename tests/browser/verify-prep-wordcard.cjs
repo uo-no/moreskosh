@@ -166,7 +166,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     const w1 = await wcState(page);
     check('W1 語を押すと下部カード：表層形・見出し語・箇所', w1.vis && w1.gk === 'λόγος' && w1.lemma === 'λόγος' && /ヨハネの福音書 1:1/.test(w1.ref), JSON.stringify(w1));
     check('W1 この箇所での意味（語の面のカードと同じ出し分け）が読める', w1.vis && w1.sense.length > 4 && !/読み込み中/.test(w1.sense), w1.sense);
-    check('W1 操作4つ（語義を見る＝主操作／調べる／メモ／＋ 記録する。#740 で「メモ」を追加。#719 で「＋」は共通のアイコンになり、文字は「記録する」）', w1.acts.join('|') === '語義を見る|調べる|メモ|記録する' && w1.primary === '語義を見る', w1.acts.join('|'));
+    check('W1 操作4つ（語義を見る＝主操作／調べる／メモ／＋ 記録する。#740 で「メモ」を追加。#719 で「＋」は共通のアイコンになり、文字は「記録する」）', w1.acts.join('|') === '語義を見る|この条件で調べる|メモ|記録する' && w1.primary === '語義を見る', w1.acts.join('|'));
     /* #723：カードは箇所ピルの位置（ナビの上、間 8px）に出る */
     check('W1 カードは下部ナビの直上（覆い隠すポップアップではない。#723：ピルの位置＝ナビとの間 8px）', w1.vis && w1.navTop - w1.bottom >= 0 && w1.navTop - w1.bottom <= 12, `card ${w1.top}–${w1.bottom} / nav ${w1.navTop}`);
     const dictSense = await page.evaluate(async (v) => {
@@ -175,7 +175,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
       const sm = await fetch('/assets/data/igsd/sense-map.json').then((r) => r.json());
       return { t: t.lemma, sv: sm[v] || null };
     }, LOGOS);
-    check('W1 意味は sense-map の割り当てに沿う（割り当てがあれば「語義 N」、無ければ割り当てなし）', dictSense.sv ? /語義|候補/.test(w1.sense) : /割り当てなし|固有名詞/.test(w1.sense), JSON.stringify(dictSense));
+    check('W1 意味は sense-map の割り当てに沿う（割り当てがあれば「語義 N」、無ければ割り当てなし）', dictSense.sv ? /語義|候補/.test(w1.sense) : /この用例の語義はまだ決まっていません|割り当てなし|固有名詞/.test(w1.sense), JSON.stringify(dictSense));
     let vis = await wordVisible(page, LOGOS);
     check('W1 押した語はカードに隠れていない', vis.ok, JSON.stringify(vis));
     await shot(page, 'm-1-wordcard');
@@ -257,17 +257,17 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
       const r = c && c.getBoundingClientRect(), b = body && body.getBoundingClientRect();
       return { units: window.__compare.visibleUnits().join(), vid: c && c.dataset.vid, inView: !!(r && b && r.top >= b.top - 1 && r.top < b.bottom), card: !document.getElementById('cmp-wcard').hidden, wd: document.querySelector('.cmp-root').classList.contains('is-wd'), back: !!document.querySelector('.cmp-pane [data-act="wd-back"]') };
     }, LOGOS);
-    check('W2 「語義を見る」→ 語の詳細（#719：全画面・上に「← 本文」）で選んだ語のカードが開いて見える。下部カードは閉じる', w2.units === 'dict' && w2.vid === LOGOS && w2.inView && !w2.card && w2.wd && w2.back, JSON.stringify(w2));
+    check('W2 「語義を見る」→ 語の詳細（#719：全画面・上に「← 戻る」）で選んだ語のカードが開いて見える。下部カードは閉じる', w2.units === 'dict' && w2.vid === LOGOS && w2.inView && !w2.card && w2.wd && w2.back, JSON.stringify(w2));
     await shot(page, 'm-3-sense');
 
-    /* W3：#719 で語の詳細は全画面になり、戻り方は上の「← 本文」だけ（下部ナビは出さない）。戻ると元の所（同じ語の選択とカード）に戻る。
+    /* W3：#719 で語の詳細は全画面になり、戻り方は上の「← 戻る」だけ（下部ナビは出さない）。戻ると元の所（同じ語の選択とカード）に戻る。
      * #713 の「本文に戻ってもカードは出し直さない」は、下部ナビの「語」から本文へ戻る経路のための決まりで、その経路は無くなった */
     await page.click('.cmp-pane [data-act="wd-back"]');
     await wsReady(page);
     await wcReady(page);
     const w3 = await wcState(page);
     const sel3 = await page.$$eval('.cmp-pane .cmp-sel[data-token-id]', (e) => e.length);
-    check('W3 「← 本文」で戻ると同じ語が選ばれ、カードも元のまま（#719）', w3.vis && w3.sel === LOGOS && sel3 > 0, JSON.stringify({ w3, sel3 }));
+    check('W3 「← 戻る」で戻ると同じ語が選ばれ、カードも元のまま（#719）', w3.vis && w3.sel === LOGOS && sel3 > 0, JSON.stringify({ w3, sel3 }));
     await page.click('#cmp-wcard [data-wc="close"]').catch(() => {});
 
     /* W7：面を移ると閉じる・訳文の箱では出ない */
@@ -423,8 +423,8 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     check('W11 初回の案内は実挙動に合う文（語を押すと、意味と次の操作が出ます）', hint === '語を押すと、意味と次の操作が出ます。気になるものは記録して、最後に書き出せます。', hint);
     await page.click('#cmp-mnav [data-pnav="collected"]');
     await page.waitForTimeout(800);
-    const empty = await page.evaluate(() => (document.querySelector('.cmp-pane[data-unit="collected"] .cmp-empty') || {}).textContent || '');
-    check('W11 記録の空状態はカード経由の手順', /本文の語を押すと出るカードの「＋ 記録する」から集められます/.test(empty), empty);
+    const empty = await page.evaluate(() => (document.querySelector('.cmp-pane[data-unit="collected"] .cmp-coll-lead') || {}).textContent || '');
+    check('W11 記録の空状態は1行だけ（#771：手順の説明は出さない）', empty.trim() === '記録はまだありません。', empty);
     await shot(page, 'm-6-empty');
     await ctx.close();
   }

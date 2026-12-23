@@ -11,7 +11,7 @@
  *   S3. 「＋ 面を追加」でも 16節を失わない。面を足した後に「面を閉じました」の知らせが残らない
  *   S4. 分割幅の変更（区切りのドラッグ）でも 16節が面の中にある
  *   S5. 節を選んでいないときは、操作の前に面の上端に見えていた節を保つ
- *   L1. 閉じる操作はラベルで区別できる：右の面＝「本文だけにする」、語の帯＝「× 語を閉じる」
+ *   L1. 閉じる操作はラベルで区別できる：右の欄＝開閉のアイコン（aria-label「右の欄を閉じる」）、語の帯＝「← 戻る」
  *   U1. 「集める」の直後に「取り消す」付きの知らせ。取り消すと、いま加えた行だけを消し、ボタンは「集める」に戻る
  *   U2. 語カードの「外す」：確認なしで画面から消え、「取り消す」で同じ行（id・内容）が元の位置に戻る。サーバーへは何も送らない
  *   U3. メモの「削除」：確認ダイアログなしで画面から消え（無反応にならない）、「取り消す」で対象範囲・並び順ごと戻る。
@@ -137,7 +137,7 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
     if (tok) await tok.click();
     await page.waitForFunction(() => { const b = document.querySelector('.cmp-wsel'); return b && !b.hidden; }, null, { timeout: 10000 }).catch(() => {});
     const wl = await page.$eval('.cmp-wsel-x', (b) => b.textContent.trim()).catch(() => '');
-    check('L1 閉じる操作はラベルで区別できる：右の面＝「本文だけにする」、語の帯＝「× 語を閉じる」', xl && /本文だけにする/.test(xl.text) && /本文だけにする/.test(xl.label) && wl === '× 語を閉じる', JSON.stringify({ xl, wl }));
+    check('L1 閉じる操作はラベルで区別できる：右の欄＝開閉のアイコン（aria-label「右の欄を閉じる」）、語の帯＝「← 戻る」', xl && xl.text === '' && xl.label === '右の欄を閉じる' && wl === '← 戻る', JSON.stringify({ xl, wl }));
     await page.click('.cmp-wsel-x');
     await page.waitForTimeout(300);
     const b1 = await verseInfo(page, 16);
@@ -149,7 +149,7 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
     await shot(page, '664-2-after-close.png');
     check('S1 16節を選んで面を閉じても、16節が本文の面の中にある（先頭へ戻らない）',
       L1.layout === '1' && b0 && b0.inView && a1 && a1.inView && a1.scrollTop > 0 && a1.sel === 16 && Math.abs(a1.off - b1.off) <= 4, JSON.stringify({ b0, b1, a1, L1 }));
-    check('S1 閉じた直後の知らせは結果を書き、「取り消す」を持つ', L1.toast === '右の面を閉じて、本文だけにしました。' && (await page.$eval('#cmp-toast .cmp-toast-b', (b) => b.textContent).catch(() => '')) === '取り消す', JSON.stringify(L1));
+    check('S1 閉じた直後の知らせは結果を書き、「取り消す」を持つ', L1.toast === '右の欄を閉じました。' && (await page.$eval('#cmp-toast .cmp-toast-b', (b) => b.textContent).catch(() => '')) === '取り消す', JSON.stringify(L1));
 
     /* 閉じた後で本文を少し送ってから取り消す（取り消しは閉じる前の位置へ戻す） */
     await page.evaluate(() => { document.querySelector('.cmp-pane[data-unit="text"] .cmp-body').scrollTop += 600; });
