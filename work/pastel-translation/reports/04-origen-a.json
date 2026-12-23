@@ -1,7 +1,7 @@
 {
- "checked_excerpts": 64,
+ "checked_excerpts": 96,
  "error_count": 0,
- "warning_count": 31,
+ "warning_count": 44,
  "errors": [],
  "warnings": [
   {
@@ -247,9 +247,121 @@
    "count": 1
   },
   {
-   "type": "batch_not_done",
-   "batch": "batch-03.jsonl",
-   "excerpts": 32
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0067",
+   "lemmas": [
+    "ομολογεω",
+    "χωρα"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0068",
+   "lemmas": [
+    "χωρα"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0077",
+   "lemmas": [
+    "φιλεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0079",
+   "lemmas": [
+    "κρατεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0082",
+   "lemmas": [
+    "κινεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0083",
+   "lemmas": [
+    "εβραιοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0084",
+   "lemmas": [
+    "ομολογεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0085",
+   "lemmas": [
+    "αλλοτριοσ",
+    "πειθω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0087",
+   "lemmas": [
+    "αλλοτριοσ",
+    "εβραιοσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0088",
+   "lemmas": [
+    "ελλην"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0089",
+   "lemmas": [
+    "εμμανουηλ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0092",
+   "lemmas": [
+    "ενιστημι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0093",
+   "lemmas": [
+    "προστιθημι",
+    "φανεροσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0095",
+   "lemmas": [
+    "ελλην",
+    "ομολογεω"
+   ],
+   "count": 2
   },
   {
    "type": "batch_not_done",
