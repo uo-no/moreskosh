@@ -57,12 +57,18 @@ const CORE = '普段使っている翻訳のそばで原文と語の意味を確
 const OLD_CORE2 = '原語と訳を見比べ、語義の分布を確かめ、必要なものを集めて原稿へ。';
 const STEPS = [
   ['箇所を開く', 'いつもの聖書の本文を取り込んで、原文と並べます。'],
-  ['本文を確かめる', '語ごとに、その箇所での意味の判定と根拠を確かめます。'],
+  ['本文を確かめる', '本文に記される語ごとに、その箇所での意味の判定と根拠を確かめます。'],
   ['記録して、原稿へ運ぶ', '気づきを箇所ごとに記録して、原稿へ運びます。'],
 ];
 const SP6 = ['敬虔な心は、本文の選択が、誤りやすい自分自身の理解にではなく、全知の神の御霊に委ねられることを常に願います。', '― スポルジョン『私の学生たちへの講義』第六講（本サイト訳）'];
 const SP5 = ['説教は原則として本文から湧き出るべきであり、それが明らかであればあるほどよいのです。', '― スポルジョン『私の学生たちへの講義』第五講（本サイト訳）'];
-const SP27 = ['材料を集め、異なる見出しのもとに整理することに注意深かったので、必要な点にすぐに戻り、記憶を新たにし、引用を確かめることができたのです。', '― スポルジョン『私の学生たちへの講義』第二十七講（本サイト訳）', 'スポルジョンは、昔のピューリタンたちの抜粋帳について、こう書いています。'];
+const SP27 = ['材料を集め、異なる見出しのもとに整理することに注意深かったので、必要な点にすぐに戻り、記憶を新たにし、引用を確かめることができたのです。', '― スポルジョン『私の学生たちへの講義』第二十七講（本サイト訳）', 'スポルジョンは、ピューリタンたちがつけていた記録について、こう書いています。'];
+/* #759：研究ソフトのカード・紙のカード・机の横の段落は凍結文（\n は指定の改行位置） */
+const BROKEN = {
+  soft: '注解書の数と検索の自由度は、研究ソフトの強みです。FishGateは、1節ずつ見比べて、記録を原稿へ運ぶことを\n手早く・手軽にするための道具です。',
+  paper: '紙の聖書や注解書は、そのままで。\n開いた箇所のギリシャ語と、\nお手元の本文を1節ずつ並べて確かめます。',
+  desk: '説教の準備をする机の横に開いておく道具です。\n研究ソフトの代わりでも、説教を書くエディタでもありません。\n原稿は、使い慣れた場所で書いてください。\nFishGate は、そこへ運ぶ材料を備える場所です。',
+};
 const OLD_CORE = '魚の門は、都に糧が運び込まれる門でした。';
 const NEH = '魚の門はハッセナアの子らが建て、その梁を置き、そのとびらと横木と貫の木とを設けた。';
 const shotsIdx = process.argv.indexOf('--shots');
@@ -187,7 +193,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       && ['FishGate', 'ホーム', 'ヨハネの福音書', '記録', '本文', '調べる', '書き出す'].every((w) => info.wsBar.includes(w)) && info.wsArt.length === 2 && info.wsArt.every((t) => t === '［冠詞］')
       && ['箇所', 'ヨハネ 1:1–3', '1/3', '本文', '1節ずつ', 'ホーム', '読む', '記録する', '調べる'].every((w) => info.wsSp.includes(w)), JSON.stringify(info.wsPc));
     check('W6 見本画面にキャプションは無い（文言も代替も置かない・#736 追加指示4）。副文は見本画面の下に残る', info.capGone && info.coreAfterBand, String(info.cap));
-    check('V4 今の学び方の節（#733 本人決定・案2）：見出しは1文「今の学び方を置き換えず、その横に置いて使います。」（旧2行は無い）。研究ソフトのカードと、紙の聖書や注解書のカード。「FishGate が持たないもの：注解書や辞典の本棚」と「まだ入れていないもの：旧約の語義と検索」（#743 追加指示4）に分けて正直に残す', info.addTitles.length === 2 && info.addTitles[0] === '研究ソフトを使っている方へ' && info.addTitles[1] === '紙の聖書や注解書で学んでいる方へ' && info.addText.includes('蔵書と検索の自由度は、研究ソフトの強みです。FishGateは、1節ずつの見比べと、記録を原稿へ運ぶことを、手早くするための道具です。') && JSON.stringify(info.noHaveBoxes) === JSON.stringify([['FishGate が持たないもの', ['注解書や辞典の本棚']], ['まだ入れていないもの', ['旧約の語義と検索']]]) && info.h2s.includes('今の学び方を置き換えず、その横に置いて使います。') && !info.text.includes('置き換えるための道具ではありません') && !info.text.includes('机の横に置いて使います') && !info.text.includes('蔵書の幅') && !/劣|遅れ|不十分|古い/.test(info.addText), JSON.stringify(info.addTitles));
+    check('V4 今の学び方の節（#733 本人決定・案2）：見出しは1文「今の学び方を置き換えず、その横に置いて使います。」（旧2行は無い）。研究ソフトのカードと、紙の聖書や注解書のカード。「FishGate が持たないもの：注解書や辞典の本棚」と「まだ入れていないもの：旧約の語義と検索」（#743 追加指示4）に分けて正直に残す', info.addTitles.length === 2 && info.addTitles[0] === '研究ソフトを使っている方へ' && info.addTitles[1] === '紙の聖書や注解書で学んでいる方へ' && info.addText.includes(BROKEN.soft.replace('\n', '')) && !info.text.includes('蔵書と検索の自由度') && JSON.stringify(info.noHaveBoxes) === JSON.stringify([['FishGate が持たないもの', ['注解書や辞典の本棚']], ['まだ入れていないもの', ['旧約の語義と検索']]]) && info.h2s.includes('今の学び方を置き換えず、その横に置いて使います。') && !info.text.includes('置き換えるための道具ではありません') && !info.text.includes('机の横に置いて使います') && !info.text.includes('蔵書の幅') && !/劣|遅れ|不十分|古い/.test(info.addText), JSON.stringify(info.addTitles));
     check('V4b CTA（冒頭・最下部の両方）の下の注意書きは「カード登録なし。3つの質問ですぐ試せます。」の1行だけ。ログイン案内・流れの行は外した（#733）', info.ctaNotes.length === 0 && info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カード登録なし。3つの質問ですぐ試せます。') && !info.text.includes('パスワードは要りません') && !info.text.includes('保存して、はじめます'), JSON.stringify(info.ctaTrial));
     check('V5 FAQ は4問：学生が無料になる条件・利用をやめたら・取り込んだ本文の保存先・パソコンとスマホ（#743）。AI・有料化の問いは外した（#733）。従来の答えはそのまま', JSON.stringify(info.faq) === JSON.stringify(['学生が無料になる条件は？', '利用をやめたら、記録はどうなりますか？', '取り込んだ本文は、どこに保存されますか？', 'パソコンでもスマホでも使えますか？']) && info.faqText.includes('ブラウザで開けば、どちらでも使えます。続きは、アカウントでそろいます。') && info.faqText.includes('利用をやめても、アカウントとご自分の持ち物（記録・メモ・自分の訳文）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。') && info.faqText.includes('あなたの端末の中だけに保存します。私たちのサーバーには送られません。') && info.faqText.includes('証明書類や収入の確認は求めません。') && !/聖書を翻訳するのですか|有料になりますか/.test(info.faqText + info.faq.join('')), JSON.stringify(info.faq));
     check('V7 比較表は FAQ の直前に1つ。列と行と各欄が凍結文どおり。FishGate の列だけ色が違う。見出しは無く、会社名・製品名・「研究ツール」は出さない（#743 追加指示2）', JSON.stringify(info.cmp) === JSON.stringify(CMP) && info.cmpBeforeFaq && info.cmpHeads === 0 && info.cmpOwn && !/Logos|Accordance|BibleWorks|研究ツール/.test(info.text), JSON.stringify(info.cmp));
@@ -294,6 +300,23 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       });
       check(`W16 ${label}幅（${w}×${h}）：副文は文言不変。${narrow ? '改行の指定を外して自然に折り返す' : '指定の3行'}（#755）`,
         v.text === CORE && (narrow ? v.br.every((d) => d === 'none') : JSON.stringify(v.lines) === JSON.stringify(['普段使っている翻訳のそばで原文と語の意味を確かめ、', '気づきを記録して、原稿へ運ぶ。', 'みことばを語る者のためのワークスペースです。'])), JSON.stringify(v.lines));
+      /* #759 W18：3つの段落は凍結文どおりで、指定の位置で改行する。折り返しが増えても、短い切れ端の行を作らない */
+      const para = await page.evaluate(() => {
+        const [soft, paper] = document.querySelectorAll('.fg-addc p');
+        return Object.fromEntries(Object.entries({ soft, paper, desk: document.querySelector('.fg-what .fg-quote + p') }).map(([k, p]) => {
+          const text = [...p.childNodes].map((n) => (n.nodeName === 'BR' ? '\n' : n.textContent)).join('');
+          const lines = []; let top = null; const r = document.createRange();
+          const walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+          for (let n; (n = walk.nextNode());) for (let i = 0; i < n.length; i++) {
+            r.setStart(n, i); r.setEnd(n, i + 1); const y = r.getClientRects()[0].top;
+            if (top === null || y - top > 8) { lines.push(''); top = y; }
+            lines[lines.length - 1] += n.data[i];
+          }
+          return [k, { text, lines }];
+        }));
+      });
+      check(`W18 ${label}幅（${w}×${h}）：研究ソフト・紙のカードと机の横の段落は凍結文と指定の改行位置どおりで、短い切れ端の行が無い（#759）`,
+        Object.entries(BROKEN).every(([k, s]) => para[k].text === s && para[k].lines.every((l) => l.trim().length >= 5)), JSON.stringify(Object.fromEntries(Object.entries(para).map(([k, x]) => [k, x.lines]))));
       check(`W17 ${label}幅（${w}×${h}）：「現在のご案内」と比較表の間は、節の余白1つ分（${narrow ? 72 : 120}px 以下）（#755）`, v.gap > 40 && v.gap <= (narrow ? 72 : 120), `gap=${v.gap}`);
       if (SHOTS) {
         fs.mkdirSync(SHOTS, { recursive: true });
