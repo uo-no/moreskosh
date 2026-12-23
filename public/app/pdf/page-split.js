@@ -461,5 +461,25 @@ ${autoPrint ? AUTO_PRINT_SCRIPT : ''}`;
     return html.slice(0, h) + head + html.slice(h, at) + note + html.slice(at);
   }
 
-  root.PdfPageSplit = { measure, build, paginate, forIOSPrint, withCloseNote, IOS_SHEET_MM, IOS_TOP_MM, IOS_SIDE_MM, IOS_CLOSE_TEXT };
+  /* #781：アカウントに保存した冊子を開き直すとき、冊子には無いはずの要素・属性（スクリプト・埋め込み・イベント属性・http(s) 以外のリンク等）を落とす。
+     保存した HTML は作った時点の中身のままなので、いまの組み立てが正しくても、開くときに確かめる。
+     DOMParser の文書は動かない（スクリプトも読み込みも走らない）。落とすものが無ければ、渡された HTML をそのまま返す（紙面を変えない） */
+  const SAVED_DROP = 'script,noscript,template,iframe,frame,frameset,object,embed,applet,base,form,svg,math,meta[http-equiv],link:not([rel="stylesheet"])';
+  const URL_ATTRS = ['href', 'src', 'action', 'formaction', 'xlink:href', 'srcdoc'];
+  function cleanSaved(html) {
+    const doc = new DOMParser().parseFromString(String(html), 'text/html');
+    let n = 0;
+    doc.querySelectorAll(SAVED_DROP).forEach((e) => { e.remove(); n++; });
+    doc.querySelectorAll('*').forEach((e) => {
+      for (const a of [...e.attributes]) {
+        const nm = a.name.toLowerCase();
+        /* 冊子の URL は語ページへの https と、フォントの CSS（同じサイトの / で始まるパス）だけ */
+        const bad = nm.startsWith('on') || (URL_ATTRS.includes(nm) && !/^(?:https?:\/\/|\/(?![\/\\]))/i.test(a.value));
+        if (bad) { e.removeAttribute(a.name); n++; }
+      }
+    });
+    return n ? '<!doctype html>\n' + doc.documentElement.outerHTML : html;
+  }
+
+  root.PdfPageSplit = { measure, build, paginate, forIOSPrint, withCloseNote, cleanSaved, IOS_SHEET_MM, IOS_TOP_MM, IOS_SIDE_MM, IOS_CLOSE_TEXT };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

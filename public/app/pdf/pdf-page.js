@@ -684,7 +684,7 @@
     btn.disabled = true;
     setSavedMsg('保存した冊子を開いています…');
     try {
-      const html = await window.Account.pdfHistory.openBooklet(row);
+      const html = S.cleanSaved(await window.Account.pdfHistory.openBooklet(row)); /* #781：保存した中身は、開くときに確かめる */
       window.__pdfReprint = { id: row.id, bytes: html.length, html };
       printHtml(html, row.target_label);
       setSavedMsg('');
