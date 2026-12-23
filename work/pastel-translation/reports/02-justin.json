@@ -1,0 +1,145 @@
+{
+ "checked_excerpts": 39,
+ "error_count": 0,
+ "warning_count": 18,
+ "errors": [],
+ "warnings": [
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0001",
+   "lemmas": [
+    "μονοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0002",
+   "lemmas": [
+    "πεμπω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0004",
+   "lemmas": [
+    "αειρω",
+    "δεω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0008",
+   "lemmas": [
+    "αγω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0009",
+   "lemmas": [
+    "φωνη"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0010",
+   "lemmas": [
+    "προστιθημι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0013",
+   "lemmas": [
+    "αιτεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0014",
+   "lemmas": [
+    "δεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0018",
+   "lemmas": [
+    "μονοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0019",
+   "lemmas": [
+    "αιτεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0023",
+   "lemmas": [
+    "αιτεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0030",
+   "lemmas": [
+    "γινομαι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0034",
+   "lemmas": [
+    "ιστημι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0037",
+   "lemmas": [
+    "αξιοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T1-0039",
+   "lemmas": [
+    "σαββατον",
+    "σαρξ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-02.jsonl",
+   "excerpts": 39
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-03.jsonl",
+   "excerpts": 39
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-04.jsonl",
+   "excerpts": 38
+  }
+ ]
+}
