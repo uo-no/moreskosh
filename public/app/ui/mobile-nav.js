@@ -314,7 +314,7 @@ function _mbpRenderBooks() {
     let html = '';
     for (const b of books) {
         const cur = (b.key === _mbpBookKey);
-        html += '<button type="button" class="mbp-item mbp-item-book' + (cur ? ' current' : '') + '"' +
+        html += '<button type="button" class="mbp-item app-menu-item mbp-item-book' + (cur ? ' current' : '') + '"' +
             (cur ? ' aria-current="true"' : '') +
             ' onclick="_mbpSelectBook(\'' + b.key + '\',' + b.ch + ')">' +
             _escH(_mbpBookColName(b.key)) + '</button>';
@@ -329,7 +329,7 @@ function _mbpRenderChapters() {
     let html = '';
     for (let c = 1; c <= _mbpBookMaxCh; c++) {
         const cur = (c === _mbpCh);
-        html += '<button type="button" class="mbp-item mbp-item-num' + (cur ? ' current' : '') + '"' +
+        html += '<button type="button" class="mbp-item app-menu-item mbp-item-num' + (cur ? ' current' : '') + '"' +
             (cur ? ' aria-current="true"' : '') +
             ' onclick="_mbpPickChapter(' + c + ')">' + c + '</button>';
     }
@@ -348,7 +348,7 @@ function _mbpRenderVerses() {
         let html = '';
         for (const v of verses) {
             const cur = (_mbpVerse != null && v === _mbpVerse);
-            html += '<button type="button" class="mbp-item mbp-item-num' + (cur ? ' current' : '') + '"' +
+            html += '<button type="button" class="mbp-item app-menu-item mbp-item-num' + (cur ? ' current' : '') + '"' +
                 (cur ? ' aria-current="true"' : '') +
                 ' onclick="_mbpSelectVerse(\'' + v + '\')">' + v + '</button>';
         }
@@ -532,7 +532,7 @@ function _mmpRenderModes() {
     for (const item of items.filter(it => it.id !== 'ROLE_READING' || _roleReadingAvailable())) {
         const cur = (_transA === item.id && _transMode === 'single') ? ' current' : '';
         html +=
-            '<div class="mmp-row' + cur + '" onclick="_mmpSelectMode(\'' + item.id + '\')">' +
+            '<div class="mmp-row app-menu-item' + (_modeDescVisible() ? ' app-menu-item--2line' : '') + cur + '" onclick="_mmpSelectMode(\'' + item.id + '\')">' +
             '<span class="mmp-mode-text"><span>' + _T(item.i18n, item.label) + '</span>' +
             (_modeDescVisible() ? '<span class="mmp-mode-desc">' + (_modeDesc(item.id)) + '</span>' : '') + '</span>' +
             '<span class="mmp-checkmark">✓</span>' +

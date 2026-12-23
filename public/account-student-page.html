@@ -16,7 +16,9 @@
    ログイン後＝#602 の構成（左寄せ・行・区切り線・幅600px）のまま、値だけ Linear 側へ（区切り線は薄いグレー1px・小さめのボタン）。
    クリーム／ベージュ系は使わない。グレー系の値はこのページ固有（--acct-*）で、スクリーンショットから読み取った概数（tokens.css には足さない）。
    余白・角丸・緑は tokens.css のトークン。 */
-:root { --acct-bg-auth: #f4f4f5; --acct-line: #e5e5e5; --acct-sub: #6b7280; --acct-hint: #9ca3af; --acct-banner: #ededed; --acct-white: #ffffff; }
+:root { --acct-bg-auth: #f4f4f5; --acct-line: #e5e5e5; --acct-sub: #6b7280; --acct-hint: #9ca3af; --acct-banner: #ededed; --acct-white: #ffffff;
+        /* 共通部品（css/components.css）の枠と地を、この画面のグレーで描く（形は変えない） */
+        --border: var(--acct-line); --border-strong: #d4d4d8; --bg-panel: var(--acct-bg-auth); }
 body { background: var(--acct-white); font-family: var(--font-ui); color: var(--text-main); }
 .acct-top { border-bottom: 1px solid var(--acct-line); }
 .acct-top .in { box-sizing: border-box; max-width: calc(600px + 2 * var(--space-md)); margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
@@ -39,23 +41,15 @@ body { background: var(--acct-white); font-family: var(--font-ui); color: var(--
 .acct-card p.acct-state { font-size: var(--text-body); color: var(--text-main); margin: 0; }
 .acct-row { display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
 .acct-row + p { margin-top: var(--space-sm); }
-/* ボタン（ログイン後は小さめ：高さ約38px・文字約14.5px）。主要＝濃緑の塗り、副次＝白＋薄いグレー枠、ログアウト・退会＝枠なしの赤文字 */
-.acct-btn { font: inherit; font-size: 14.5px; padding: 0 var(--space-md); min-height: 38px; box-sizing: border-box; border-radius: var(--radius-pill); border: 1px solid var(--accent); background: var(--accent); color: var(--acct-white); cursor: pointer; }
-.acct-btn.sub { background: var(--acct-white); border-color: var(--acct-line); color: var(--text-main); }
-.acct-btn.danger { border-color: transparent; background: transparent; color: var(--color-negative); padding: 0; margin-right: var(--space-md); }
-.acct-btn.danger:hover { text-decoration: underline; }
-.acct-btn.danger.go { border-color: var(--color-negative); background: var(--color-negative); color: var(--acct-white); padding: 0 var(--space-md); }
-a.acct-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-.acct-btn[disabled] { opacity: var(--opacity-disabled); cursor: default; }
-.acct-btn:focus-visible, .acct-email input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.acct-wide { min-height: 38px; }
+/* ボタン・入力欄・カードの形は css/components.css（#774）。ここには置き方だけを書く。枠なしの赤文字は、文字の左端を本文にそろえる */
+.acct-btn.danger:not(.go):first-child { margin-left: calc(-1 * var(--space-md)); }
 .acct-legal a { color: var(--accent); }
 .acct-foot { font-size: 13.5px; color: var(--acct-sub); text-align: left; margin: var(--space-md) 0 0; }
 #acct-in > .acct-foot.acct-legal { margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--acct-line); }
 /* 通知バナー：薄いグレー背景＋薄いグレー枠・角丸12px・中央揃え・カラム幅 */
 .acct-msg { font-size: var(--text-body); line-height: 1.7; text-align: center; padding: var(--space-sm) var(--space-md); border-radius: 12px; background: var(--acct-banner); border: 1px solid var(--acct-line); margin: 0 0 var(--space-lg); }
 .acct-msg.err { border-color: var(--color-negative); color: var(--color-negative); }
-#acct-in > .acct-card.acct-done { border: 1px solid var(--accent); border-radius: 12px; padding: var(--space-md); margin-top: var(--space-lg); }
+#acct-in > .acct-card.acct-done { padding: var(--space-md); margin-top: var(--space-lg); }
 #acct-in > .acct-card.acct-done h2 { color: var(--accent); }
 .acct-list { font-size: 13.5px; color: var(--acct-sub); line-height: 1.7; margin: 0 0 var(--space-md); padding-left: var(--space-lg); }
 .acct-list li + li { margin-top: var(--space-xs); }
@@ -63,19 +57,19 @@ a.acct-btn { display: inline-flex; align-items: center; justify-content: center;
 .acct-pdfs { list-style: none; padding: 0; margin: var(--space-md) 0 0; font-size: 13.5px; }
 .acct-pdfs li { padding: var(--space-sm) 0; border-top: 1px solid var(--acct-line); display: flex; flex-direction: column; gap: var(--space-xs); }
 .acct-pdfs a { color: var(--accent); }
-.acct-confirm { margin: var(--space-md) 0 0; padding: var(--space-md); border: 1px solid var(--color-negative); border-radius: 12px; }
+.acct-confirm { margin: var(--space-md) 0 0; padding: var(--space-md); }
 .acct-card .acct-confirm p { color: var(--text-main); }
 .acct-lbl { font-size: 13.5px; color: var(--acct-sub); margin: 0; }
 [hidden] { display: none !important; }
 /* ───── 学生の申告（ログイン後の画面）：入力欄は小さめ ───── */
 .acct-email { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0; width: 100%; }
-.acct-email input { width: 100%; box-sizing: border-box; min-height: 40px; font: inherit; font-size: var(--text-body); padding: 0 var(--space-3); border: 1px solid var(--acct-line); border-radius: 12px; background: var(--acct-white); color: var(--text-main); }
-.acct-email input:focus, .acct-email input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-light); }
+.acct-email input { width: 100%; }
 .acct-email.acct-form { max-width: none; margin-bottom: var(--space-md); }
 .acct-form .acct-items { width: 100%; }
 @media (max-width: 520px) {
   .acct-item { grid-template-columns: 1fr; }
-  .acct-row .acct-btn { flex: 1 1 100%; justify-content: center; text-align: center; }
+  .acct-row .acct-btn { flex: 1 1 100%; }
+  .acct-row .acct-btn.danger:not(.go) { margin-left: 0; }
 }
 </style>
 </head>
@@ -96,24 +90,24 @@ a.acct-btn { display: inline-flex; align-items: center; justify-content: center;
             <p id="acct-student-status" hidden></p>
             <form class="acct-email acct-form" id="acct-student-form" autocomplete="off">
                 <div class="acct-items">
-                    <div class="acct-item"><label class="acct-lbl k" for="acct-st-school">学校名</label><div class="v"><input id="acct-st-school" type="text" maxlength="100" required></div></div>
-                    <div class="acct-item"><label class="acct-lbl k" for="acct-st-grade">学年</label><div class="v"><input id="acct-st-grade" type="text" maxlength="30" placeholder="例：2年" required></div></div>
-                    <div class="acct-item"><label class="acct-lbl k" for="acct-st-ym">卒業年月</label><div class="v"><input id="acct-st-ym" type="month" placeholder="2027-03" required></div></div>
+                    <div class="acct-item"><label class="acct-lbl k" for="acct-st-school">学校名</label><div class="v"><input class="app-input" id="acct-st-school" type="text" maxlength="100" required></div></div>
+                    <div class="acct-item"><label class="acct-lbl k" for="acct-st-grade">学年</label><div class="v"><input class="app-input" id="acct-st-grade" type="text" maxlength="30" placeholder="例：2年" required></div></div>
+                    <div class="acct-item"><label class="acct-lbl k" for="acct-st-ym">卒業年月</label><div class="v"><input class="app-input" id="acct-st-ym" type="month" placeholder="2027-03" required></div></div>
                 </div>
                 <div class="acct-row">
-                    <button class="acct-btn acct-wide" id="acct-st-save" type="submit">申告する</button>
-                    <button class="acct-btn danger acct-wide" id="acct-st-cancel" type="button" hidden>申告を取り消す</button>
+                    <button class="acct-btn acct-wide app-btn app-btn--primary" id="acct-st-save" type="submit">申告する</button>
+                    <button class="acct-btn danger acct-wide app-btn app-btn--danger" id="acct-st-cancel" type="button" hidden>申告を取り消す</button>
                 </div>
             </form>
             <p>学生の扱いは、申告した卒業年月の末日までです。過ぎると自動で終わります（申告の記録は残ります）。進級や卒業年月の変更はこの欄で直せます。学生でなくなったときは取り消してください。預かるのは、この3項目と申告・更新の日時だけで、無料の扱いを決める目的にだけ使います。</p>
         </section>
 
-        <section class="acct-card acct-done" id="acct-st-done" role="status" aria-live="polite" tabindex="-1" hidden>
+        <section class="acct-card acct-done app-card" id="acct-st-done" role="status" aria-live="polite" tabindex="-1" hidden>
             <h2>申告が済みました</h2>
             <p id="acct-st-done-text">このまま /prep をお使いいただけます。</p>
             <div class="acct-row">
-                <a class="acct-btn acct-wide" id="acct-st-prep" href="/prep/dashboard">/prep を開く</a>
-                <a class="acct-btn sub acct-wide" id="acct-st-account" href="/account">アカウントに戻る</a>
+                <a class="acct-btn acct-wide app-btn app-btn--primary" id="acct-st-prep" href="/prep/dashboard">/prep を開く</a>
+                <a class="acct-btn sub acct-wide app-btn" id="acct-st-account" href="/account">アカウントに戻る</a>
             </div>
         </section>
 

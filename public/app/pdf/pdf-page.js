@@ -364,7 +364,7 @@
     for (const c of a.items) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'pdf-btn sub pdf-choice';
+      b.className = 'pdf-btn sub pdf-choice app-btn';
       if (c.lang) b.lang = c.lang;
       b.textContent = c.label;
       const n = document.createElement('span');
@@ -386,14 +386,14 @@
     if (a.multi) {
       all = document.createElement('button');
       all.type = 'button';
-      all.className = 'pdf-btn sub';
+      all.className = 'pdf-btn sub app-btn';
       all.addEventListener('click', () => {
         if (chosen.size === a.items.length) chosen.clear(); else a.items.forEach((c) => chosen.add(c.strong));
         sync();
       });
       go = document.createElement('button');
       go.type = 'button';
-      go.className = 'pdf-btn';
+      go.className = 'pdf-btn app-btn app-btn--primary';
       go.addEventListener('click', () => {
         const picked = a.items.filter((c) => chosen.has(c.strong));
         if (!picked.length) return;
@@ -655,7 +655,7 @@
     $('pdf-saved-empty').hidden = rows.length > 0;
     $('pdf-saved-empty').textContent = 'まだありません。冊子を印刷すると、ここに保存されます。';
     for (const r of rows) {
-      const li = document.createElement('li');
+      const li = document.createElement('li'); li.className = 'app-card';
       const label = document.createElement('span');
       label.className = 'lab';
       const when = new Date(r.created_at).toLocaleString('ja-JP');
@@ -664,10 +664,10 @@
       t.dateTime = r.created_at;
       t.textContent = when;
       const open = document.createElement('button');
-      open.type = 'button'; open.className = 'pdf-btn sub'; open.dataset.saved = 'open'; open.textContent = '開いて印刷';
+      open.type = 'button'; open.className = 'pdf-btn sub app-btn app-btn--sm'; open.dataset.saved = 'open'; open.textContent = '開いて印刷';
       open.addEventListener('click', () => openSaved(r, open));
       const del = document.createElement('button');
-      del.type = 'button'; del.className = 'pdf-btn sub'; del.dataset.saved = 'delete'; del.textContent = '削除';
+      del.type = 'button'; del.className = 'pdf-btn sub app-btn app-btn--sm'; del.dataset.saved = 'delete'; del.textContent = '削除';
       del.addEventListener('click', () => deleteSaved(r, del));
       li.append(label, t, open, del);
       ul.appendChild(li);

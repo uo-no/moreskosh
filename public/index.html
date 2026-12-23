@@ -100,13 +100,7 @@
 }
 [data-xsc-arrow] { display: inline-flex; align-items: center; }
 [data-xsc-arrow] svg { width: 11px; height: 11px; display: block; }
-.ui-card {
-    border: 1px solid var(--border, rgba(0,0,0,.07));
-    border-radius: var(--radius-m);
-    padding: var(--space-sm) var(--space-md);
-    background: var(--bg, #fff);
-    margin-bottom: var(--space-sm);
-}
+.ui-card { margin-bottom: var(--space-sm); }
 .ui-panel {
     margin-top: var(--space-sm);
     border: 1px solid var(--border, rgba(0,0,0,.07));
@@ -617,40 +611,8 @@ pointer-events: auto;
         -webkit-tap-highlight-color: transparent;
     }
     /* Phase G-1: アクションメニュー（バー右下にドロップ・初期非表示） */
-    #mobile-verse-action-menu {
-        position: absolute;
-        top: 100%;
-        right: var(--space-xs);
-        min-width: 200px;
-        max-width: calc(100vw - 24px);
-        background: var(--bg-paper);
-        border: 1px solid var(--border-soft);
-        border-radius: var(--radius-m);
-        box-shadow: var(--shadow-card);
-        padding: var(--space-xs);
-        display: none;
-        flex-direction: column;
-        z-index: 10;
-    }
+    #mobile-verse-action-menu { position: absolute; top: 100%; right: var(--space-xs); min-width: 200px; max-width: calc(100vw - 24px); display: none; flex-direction: column; z-index: 10; }
     #mobile-verse-action-menu.open { display: flex; }
-    #mobile-verse-view .mvv-action-item {
-        display: flex;
-        align-items: center;
-        gap: var(--space-sm);
-        width: 100%;
-        min-height: 44px;
-        padding: 0 var(--space-md);
-        background: none;
-        border: none;
-        cursor: pointer;
-        font-family: inherit;
-        font-size: var(--text-body);
-        color: var(--text-main);
-        text-align: left;
-        border-radius: var(--radius-s);
-        -webkit-tap-highlight-color: transparent;
-    }
-    #mobile-verse-view .mvv-action-item:active { background: rgba(0,0,0,0.05); }
     #mobile-verse-view .mvv-action-item svg { width: 1.1em; height: 1.1em; flex-shrink: 0; }
     /* Phase D-3C: MVV バー中央の現在地表示（節ref / 語）。左右のボタンに重ならないよう中央固定・省略表示 */
     #mobile-verse-view-title {
@@ -1074,27 +1036,19 @@ transition: background var(--transition-fast);
 .sb-layer-header:hover { background: rgba(0,0,0,0.04); }
 .sb-back-arrow { font-size: var(--text-caption); color: var(--highlight); font-weight: 700; }
 .sb-layer-title { font-size: var(--text-caption); font-weight: 600; color: var(--accent); letter-spacing: var(--tracking-subsection); }
-.sb-row {
-padding: 6px 12px; font-size: var(--text-body); font-weight: 500; color: var(--text-main);
-cursor: pointer; display: flex; align-items: center; justify-content: space-between;
-border-radius: var(--radius-s); margin-bottom: var(--space-xs); transition: background var(--transition-fast);
-}
-.sb-row:hover { background: rgba(0,0,0,0.04); }
-.sb-row.active { background: var(--highlight-light); color: var(--highlight); }
 /* 読書モードの1行説明（入口導線 Phase 1）: ラベルの下に小さく添える */
 .sb-mode-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .sb-mode-desc { font-size: var(--text-caption); font-weight: 400; color: var(--text-sub); line-height: 1.45; }
 .sb-row.active .sb-mode-desc { color: var(--highlight); opacity: .85; }
 .mmp-mode-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.mmp-mode-desc, .sb-mode-desc { font-weight: var(--weight-regular); }
 .mmp-mode-desc { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.45; }
 /* 書一覧末尾の注記（旧約聖書は準備中） */
 .sb-ot-note, .mbp-ot-note { font-size: var(--text-caption); color: var(--text-sub); padding: var(--space-sm) 12px; line-height: 1.5; }
 .mbp-ot-note { padding: var(--space-sm) var(--space-lg); }
+.sb-row { justify-content: space-between; }
 .sb-row-arrow { font-size: var(--text-caption); color: var(--text-sub); }
 .sb-row.active .sb-row-arrow { color: var(--highlight); }
-@media (max-width: 900px) {
-    .sb-row { padding: 10px 12px; margin-bottom: var(--space-sm); }
-}
 
 /* ── サイドバー底部 Information ─────────────── */
 .sidebar-bottom {
@@ -1123,29 +1077,12 @@ border-radius: var(--radius-s); margin-bottom: var(--space-xs); transition: back
 }
 #sb-info-btn:hover { background: var(--highlight-light); color: var(--highlight); }
 #sb-info-btn:active { transform: scale(0.93); }
-#info-overlay-card {
-    position: fixed;
-    /* 210px では言語行（EN: Language＋日本語＋English）が収まらず日本語ボタンが
-       縦に折り返したため、1行に収まる幅へ拡張（内側 218px ≧ 実測合計 約211px） */
-    width: 250px;
-    background: var(--bg-paper);
-    border: 1px solid var(--border-soft);
-    border-radius: 14px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.05);
-    z-index: 500;
-    overflow: hidden;
-    opacity: 0;
-    transform: translateY(6px) scale(0.98);
-    pointer-events: none;
-    transition: opacity var(--transition-fast),
-                transform var(--transition-fast);
-}
+#info-overlay-card { position: fixed; width: 250px; z-index: 500; overflow: hidden; opacity: 0; transform: translateY(6px) scale(0.98); pointer-events: none; transition: opacity var(--transition-fast), transform var(--transition-fast); }
 #info-overlay-card.visible {
     opacity: 1;
     transform: translateY(0) scale(1);
     pointer-events: auto;
 }
-.info-card-items { padding: var(--space-xs) 0; }
 .info-lang-row {
     display: flex; align-items: center; gap: var(--space-sm);
     padding: 10px var(--space-md); border-top: 1px solid var(--border-soft);
@@ -1166,49 +1103,18 @@ border-radius: var(--radius-s); margin-bottom: var(--space-xs); transition: back
 .fab-lang-row { cursor: default; }
 /* 言語ドロップダウン（ヘッダー・FAB・情報カードで共通の部品。切替処理は I18N.setLang のまま） */
 .lang-dd { position: relative; display: inline-block; }
-.lang-dd-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--bg-paper); border: 1px solid var(--border-soft); border-radius: var(--radius-pill);
-    padding: 3px 12px; cursor: pointer; font-family: inherit; font-size: var(--text-caption);
-    color: var(--text-main); white-space: nowrap; flex-shrink: 0;
-    -webkit-tap-highlight-color: transparent;
-}
-.lang-dd-btn:hover { background: var(--bg-panel); }
-.lang-dd-btn[aria-expanded="true"] { border-color: var(--accent); }
+.lang-dd-btn { flex-shrink: 0; gap: 6px; }
 .ui-ico { flex-shrink: 0; display: block; }
 .lang-dd-caret { font-size: 0.7em; color: var(--text-sub); line-height: 1; }
-.lang-dd-panel {
-    position: absolute; right: 0; top: calc(100% + 6px); z-index: 120;
-    min-width: 9rem; padding: 6px;
-    background: var(--bg-paper); border: 1px solid var(--border-soft); border-radius: 14px;
-    box-shadow: var(--shadow-card);
-    display: flex; flex-direction: column; gap: 2px;
-}
+.lang-dd-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 120; min-width: 9rem; }
 .lang-dd-panel[hidden] { display: none; }
 .lang-dd--up .lang-dd-panel { top: auto; bottom: calc(100% + 6px); }
-.lang-dd-opt {
-    background: none; border: none; border-radius: 10px; text-align: left; white-space: nowrap;
-    padding: 8px 12px; cursor: pointer; font-family: inherit; font-size: var(--text-body);
-    color: var(--text-main); -webkit-tap-highlight-color: transparent;
-}
-.lang-dd-opt:hover { background: var(--bg-panel); }
-.lang-dd-opt.active { color: var(--accent); background: var(--accent-light); font-weight: 600; }
 /* 情報カードは幅固定・overflow: hidden のため、パネルはカード内に展開する */
 .lang-dd--inline { position: static; }
 .lang-dd--inline .lang-dd-panel { position: static; margin-top: 6px; min-width: 0; box-shadow: none; }
 .info-lang-row:has(.lang-dd--inline) { flex-wrap: wrap; }
-.lang-dd--inline .lang-dd-btn { font-size: var(--text-body); }
 .info-lang-row .lang-dd--inline { display: contents; }
 .info-lang-row .lang-dd--inline .lang-dd-panel { flex: 1 0 100%; }
-.info-card-item {
-    width: 100%; display: flex; align-items: center; gap: var(--space-sm);
-    padding: 10px var(--space-md); background: none; border: none;
-    cursor: pointer; font-size: var(--text-body); color: var(--text-main);
-    font-family: inherit; text-align: left;
-    transition: background var(--transition-fast);
-    -webkit-tap-highlight-color: transparent;
-}
-.info-card-item:hover { background: var(--bg-panel); }
 /* #120: スウェーデン語の紹介ページへの項目は SV でのみ表示（html[lang] は i18n.js が設定） */
 html:not([lang="sv"]) .info-card-item--sv-only { display: none; }
 .info-card-item svg { flex-shrink: 0; color: var(--text-sub); }
@@ -2820,24 +2726,7 @@ animation: ac-blink 1.2s ease-in-out infinite;
     -webkit-tap-highlight-color: transparent;
 }
 #hl-touch-pill.hl-show { display: flex; animation: bottomCardIn .22s ease-out; }
-.hl-pill-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: var(--space-sm) var(--space-md);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius-s);
-    background: transparent;
-    color: var(--text-main);
-    font: inherit;
-    font-size: var(--text-body);
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-}
 /* 主ボタン（ハイライト）はピークの「詳しく見る」と同じ塗り様式 */
-#hl-pill-btn-color { background: var(--highlight-light); color: var(--highlight); border-color: transparent; }
 .hl-pill-btn svg { width: 1.05em; height: 1.05em; display: block; }
 @media (max-width: 900px) {
     /* モバイルではピークと同じ全幅インセット（FAB は幾何学的に背後へ隠れる） */
@@ -2845,14 +2734,10 @@ animation: ac-blink 1.2s ease-in-out infinite;
     .hl-pill-btn { flex: 1; }
 }
 .hl-picker-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.hl-picker-action { border: 1px solid var(--border-soft); border-radius: var(--radius-s); background: transparent; color: var(--text-main); padding: var(--space-sm) var(--space-md); font: inherit; font-size: var(--text-caption); cursor: pointer; white-space: nowrap; }
-.hl-picker-action:hover { border-color: var(--accent-mid); }
 /* 選択バーも下部カードの共通様式（背景・角丸・影・余白）にそろえる。 */
 #hl-selection-bar { display: none; position: fixed; z-index: 8992; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: var(--space-sm); border: 1px solid var(--border-soft); border-radius: var(--radius-m); background: var(--bg-paper); box-shadow: var(--shadow-card); color: var(--text-main); font-size: var(--text-caption); }
 #hl-selection-bar.hl-open { display: flex; animation: bottomCardIn .22s ease-out; }
 #hl-selection-count { white-space: nowrap; }
-.hl-selection-bar-btn { border: 1px solid var(--border-soft); border-radius: var(--radius-s); background: transparent; color: var(--text-main); padding: var(--space-sm) var(--space-md); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.hl-selection-bar-btn.primary { background: var(--accent); color: white; border-color: var(--accent); }
 @media (max-width: 900px) {
     /* モバイルではピークと同じ全幅インセット＋下端にそろえる */
     #hl-selection-bar { left: var(--space-md); right: var(--space-md); bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px)); transform: none; max-width: none; }
@@ -2992,13 +2877,7 @@ animation: ac-blink 1.2s ease-in-out infinite;
 }
 .static-page table tr:last-child th,
 .static-page table tr:last-child td { border-bottom: none; }
-.static-page .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius-m);
-    padding: var(--space-md) var(--space-md);
-    margin-top: var(--space-sm);
-}
+.static-page .card { margin-top: var(--space-sm); }
 .static-page .aspect-row {
     display: flex;
     align-items: baseline;
@@ -3018,39 +2897,9 @@ animation: ac-blink 1.2s ease-in-out infinite;
     margin-top: 40px;
     padding-bottom: var(--space-md);
 }
-.static-page .back-btn {
-    background: var(--highlight);
-    color: white;
-    border: none;
-    padding: var(--space-sm) var(--space-lg);
-    border-radius: var(--radius-s);
-    cursor: pointer;
-    font-weight: bold;
-    font-size: var(--text-body);
-    font-family: inherit;
-    transition: opacity var(--transition-base);
-}
-.static-page .back-btn:hover { opacity: var(--opacity-primary); }
 /* list-page（ハイライト・最近読んだ）の back-btn は本文プレビューを主役にするため
    緑の塗りつぶしを外し、薄い枠線＋控えめな文字色に止める。
    他の静的ページ（ロードマップ等）は変更しない。 */
-.static-page.list-page .back-btn {
-    background: transparent;
-    color: var(--text-sub);
-    border: 1px solid var(--border);
-    font-weight: normal;
-    transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
-}
-.static-page.list-page .back-btn:hover {
-    background: var(--hover-veil);
-    color: var(--text);
-    opacity: 1;
-    border-color: var(--border-strong);
-}
-.static-page.list-page .back-btn:active {
-    background: var(--accent-light);
-    opacity: 1;
-}
 /* ── モバイル（768px以下）静的ページ余白最適化 ── */
 @media (max-width: 768px) {
     /* 親コンテナの横 padding をゼロにして静的ページ側で制御 */
@@ -3101,43 +2950,10 @@ transition: background var(--transition-fast);
 .tag-jp { color: var(--text-sub); font-size: var(--text-caption); margin-left: var(--space-xs); opacity: var(--opacity-secondary); }
 .strong-num { font-size: var(--text-caption); color: #9e9ea4; font-family: monospace; }
 
-.rn-save-btn {
-display: flex; align-items: center; width: 100%;
-padding: var(--space-sm) var(--space-md);
-font-size: var(--text-caption); font-family: inherit; font-weight: 700;
-color: #fff; background: var(--highlight);
-border: none; border-radius: var(--radius-s);
-cursor: pointer; letter-spacing: 0.02em;
-transition: opacity var(--transition-fast);
-}
 .rn-save-btn:hover { opacity: var(--opacity-primary); }
 
 
 /* -- morph-search-btn（近くの語を見るなど、Study panel内で継続使用） -- */
-.morph-search-btn {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-padding: var(--space-xs) var(--space-md);
-font-size: var(--text-caption);
-font-family: inherit;
-font-weight: 600;
-letter-spacing: 0.06em;
-text-transform: uppercase;
-color: var(--text-sub);
-background: transparent;
-border: 1px solid rgba(0,0,0,0.13);
-border-radius: var(--radius-s);
-cursor: pointer;
-transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
-text-decoration: none;
-white-space: nowrap;
-}
-.morph-search-btn:hover {
-color: var(--highlight);
-border-color: var(--highlight);
-background: var(--highlight-light);
-}
 .morph-search-btn:active { opacity: var(--opacity-secondary); }
 .morph-search-btn .btn-icon { display: none; }
 
@@ -4268,14 +4084,7 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
    どちらも実画面を塞がず、操作を妨げない。閉じれば即消える。
    ══════════════════════════════════════════ */
 :root { --guide-side-w: clamp(340px, 28vw, 440px); } /* 画面幅連動（下限 340px・上限 440px） */
-#guide-open-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--bg-paper); border: 1px solid var(--border-soft); border-radius: var(--radius-pill);
-    padding: 3px 12px; cursor: pointer; font-family: inherit; font-size: var(--text-caption);
-    color: var(--text-main); white-space: nowrap; flex-shrink: 0; line-height: 1.6;
-    -webkit-tap-highlight-color: transparent;
-}
-#guide-open-btn:hover { background: var(--bg-panel); }
+#guide-open-btn { flex-shrink: 0; }
 html:not([lang="ja"]) .guide-entry,
 html:not([lang="ja"]) #guide-open-btn { display: none; }
 @media (max-width: 900px) { #guide-open-btn { display: none; } }
@@ -5078,13 +4887,6 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
 #rn-etym-modal-ja {
     font-size: var(--text-caption); color: var(--text-sub);
 }
-#rn-etym-modal-close {
-    width: 28px; height: 28px; border-radius: 50%; border: none; flex-shrink: 0;
-    background: var(--bg-sub); cursor: pointer; font-size: 1rem;
-    color: var(--text-sub); display: flex; align-items: center; justify-content: center;
-    transition: background 0.12s;
-}
-#rn-etym-modal-close:hover { background: var(--border-soft); }
 #rn-etym-modal-body {
     padding: 16px 20px; overflow-y: auto; flex: 1;
     font-size: 0.82rem; line-height: 1.75; color: var(--text-main);
@@ -5123,13 +4925,6 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
 #rn-ref-modal-sub {
     font-size: var(--text-caption); color: var(--text-sub);
 }
-#rn-ref-modal-close {
-    width: 28px; height: 28px; border-radius: 50%; border: none; flex-shrink: 0;
-    background: var(--bg-sub); cursor: pointer; font-size: 1rem;
-    color: var(--text-sub); display: flex; align-items: center; justify-content: center;
-    transition: background 0.12s;
-}
-#rn-ref-modal-close:hover { background: var(--border-soft); }
 #rn-ref-modal-body {
     padding: 16px 20px; overflow-y: auto; flex: 1;
     font-size: 0.82rem; line-height: 1.75; color: var(--text-main);
@@ -5162,11 +4957,6 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
 .rn-ref-actions {
     display: flex; gap: 10px; align-items: center;
     padding-top: var(--space-sm); border-top: 1px solid var(--border-soft);
-}
-.rn-ref-open-btn {
-    display: inline-block; padding: 7px 16px; border-radius: 8px;
-    background: var(--accent); color: #fff; text-decoration: none;
-    font-size: var(--text-label); font-weight: 600;
 }
 
 .mvv-l3-strong {
@@ -5503,40 +5293,11 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     z-index: 24;
     -webkit-tap-highlight-color: transparent;
 }
-#mobile-more-menu {
-    display: none;
-    position: fixed;
-    top: 53px;
-    right: 8px;
-    background: var(--bg-paper);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius-m);
-    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-    z-index: 25;
-    min-width: 168px;
-    overflow: hidden;
-}
+#mobile-more-menu { display: none; position: fixed; top: 53px; right: 8px; z-index: 25; min-width: 168px; overflow: hidden; }
 #mobile-more-menu.open {
     display: block;
 }
-.mobile-more-item {
-    display: flex; align-items: center; gap: 10px;
-    width: 100%;
-    padding: 13px var(--space-md);
-    background: none;
-    border: none;
-    border-top: 1px solid var(--border-soft);
-    font-family: inherit;
-    font-size: var(--text-body);
-    color: var(--text-main);
-    text-align: left;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: background var(--transition-fast);
-}
 .ui-ico-pad { flex: 0 0 16px; width: 16px; }
-.mobile-more-item:first-child { border-top: none; }
-.mobile-more-item:active { background: rgba(0,0,0,0.06); }
 
 /* ── MN: Mobile FAB Navigation ── */
 /* Overlay: FAB open 時の背景（outside tap で閉じる） */
@@ -5706,51 +5467,16 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     padding: var(--space-xs) 0 var(--space-md);
 }
 .mbp-col + .mbp-col { border-left: 1px solid var(--border-soft); }
-.mbp-item {
-    display: block;
-    width: 100%;
-    min-height: 44px;
-    padding: 10px var(--space-md);
-    background: none;
-    border: none;
-    text-align: left;
-    font-size: var(--text-body);
-    font-family: var(--font-prose);
-    color: var(--text-main);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: background var(--transition-fast);
-}
 .mbp-item-book { line-height: 1.35; }
-.mbp-item-num { text-align: center; font-variant-numeric: tabular-nums; }
-.mbp-item:active { background: rgba(0,0,0,0.05); }
+.mbp-item-num { font-variant-numeric: tabular-nums; justify-content: center; }
 /* 選択行：章グリッドの .current と同じアクセント色を淡い背景で */
-.mbp-item.current {
-    background: var(--highlight-light);
-    color: var(--highlight);
-    font-weight: 600;
-}
 #mobile-book-picker-foot {
     flex-shrink: 0;
     padding: var(--space-sm) var(--space-md);
     border-top: 1px solid var(--border-soft);
 }
-#mbp-open-chapter {
-    display: block;
-    width: 100%;
-    min-height: 44px;
-    background: none;
-    border: 1px solid var(--highlight);
-    border-radius: var(--radius-s);
-    color: var(--highlight);
-    font-size: var(--text-body);
-    font-family: var(--font-prose);
-    font-weight: 600;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-}
+#mbp-open-chapter { width: 100%; }
 #mbp-open-chapter[hidden] { display: none; }
-#mbp-open-chapter:active { background: var(--highlight-light); }
 
 /* Mobile Mode Picker（bottom sheet） */
 #mobile-mode-picker {
@@ -5833,21 +5559,7 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
 }
-.mmp-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px var(--space-lg);
-    font-size: var(--text-body);
-    font-family: var(--font-prose);
-    color: var(--text-main);
-    cursor: pointer;
-    border-bottom: 1px solid var(--border-soft);
-    -webkit-tap-highlight-color: transparent;
-    transition: background var(--transition-fast);
-}
-.mmp-row:active  { background: rgba(0,0,0,0.05); }
-.mmp-row.current { font-weight: 700; }
+.mmp-row { justify-content: space-between; }
 .mmp-checkmark {
     color: var(--highlight);
     font-size: 1rem;
@@ -6146,12 +5858,10 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
         body:has(#word-peek) #mobile-pill, body:has(#hl-selection-bar.hl-open) #mobile-pill { display: none; }
         /* ⋯ メニューはピルの上に開く */
         #mobile-more-menu { top: auto; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 52px + 8px); z-index: 101; min-width: 220px; }
-        #mobile-more-menu .mobile-more-item { min-height: 48px; }
         .mmi-pill-only { display: flex; }
         .mmi-pill-only[hidden] { display: none; }
         .mmi-lang { gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); }
-        .mpill-lang-b { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 var(--space-xs); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); background: none; color: var(--text-main); font: inherit; font-size: var(--text-body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-        .mpill-lang-b.active { background: var(--accent-light); color: var(--accent); border-color: transparent; font-weight: 600; }
+        .mpill-lang-b { flex: 1 1 0; min-width: 0; padding: 0 var(--space-xs); }
         .share-toast { bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 52px + var(--space-md)); }
     }
     </style>
@@ -6445,33 +6155,33 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
     <!-- Layer 0: トップメニュー（常に表示） -->
     <div class="sb-layer active" id="sb-layer0">
         <div class="section-label menu-text" style="padding: var(--space-sm) var(--space-sm) var(--space-xs);" data-i18n="ui.bible">聖書</div>
-        <div class="sb-row" id="sb-nt-row" onclick="sbGoTo(1,'nt')">
+        <div class="sb-row app-menu-item app-menu-item--side" id="sb-nt-row" onclick="sbGoTo(1,'nt')">
             <span class="menu-text" data-i18n="ui.newTestament">新約聖書</span>
             <span class="sb-row-arrow menu-text">›</span>
         </div>
-        <div class="sb-row" id="sb-ot-row" onclick="sbGoTo(1,'ot')" style="display:none">
+        <div class="sb-row app-menu-item app-menu-item--side" id="sb-ot-row" onclick="sbGoTo(1,'ot')" style="display:none">
             <span class="menu-text" data-i18n="ui.oldTestament">旧約聖書</span>
             <span class="sb-row-arrow menu-text">›</span>
         </div>
         <div class="section-label menu-text" style="padding: var(--space-md) var(--space-sm) var(--space-xs);" data-i18n="picker.title">読み方</div>
         <div id="sb-mode-list-l0"></div>
         <div class="section-label menu-text" style="padding: var(--space-md) var(--space-sm) var(--space-xs);" data-i18n="ui.tools">ツール</div>
-        <div class="sb-row" id="nav-proximity" onclick="goProximityPage()">
+        <div class="sb-row app-menu-item app-menu-item--side" id="nav-proximity" onclick="goProximityPage()">
             <span class="menu-text" data-i18n="fab.search">検索</span>
             <span class="sb-row-arrow menu-text">↗</span>
         </div>
-        <div class="sb-row" id="nav-pdf" onclick="location.href='/pdf'">
+        <div class="sb-row app-menu-item app-menu-item--side" id="nav-pdf" onclick="location.href='/pdf'">
             <span class="menu-text" data-i18n="nav.pdfDictionary">冊子にする</span>
             <span class="sb-row-arrow menu-text">↗</span>
         </div>
-        <div class="sb-row" id="nav-bookmarks" onclick="showHighlights()">
+        <div class="sb-row app-menu-item app-menu-item--side" id="nav-bookmarks" onclick="showHighlights()">
             <span class="menu-text" data-i18n="more.highlights">ハイライト</span>
         </div>
         <div class="section-label menu-text" style="padding: var(--space-md) var(--space-sm) var(--space-xs);" data-i18n="ui.history">履歴</div>
-        <div class="sb-row" id="nav-recent-verses" onclick="showRecentVerses()">
+        <div class="sb-row app-menu-item app-menu-item--side" id="nav-recent-verses" onclick="showRecentVerses()">
             <span class="menu-text" data-i18n="view.recentVerses">最近読んだ箇所</span>
         </div>
-        <div class="sb-row" id="nav-recent-words" onclick="showRecentWords()">
+        <div class="sb-row app-menu-item app-menu-item--side" id="nav-recent-words" onclick="showRecentWords()">
             <span class="menu-text" data-i18n="view.recentWords">最近見た単語</span>
         </div>
     </div>
@@ -6551,15 +6261,15 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                 <!-- #539 使い方ガイドを開く（PC）。≤900px では隠し、⋯ メニューの項目から開く。
                      ガイド文言は v1 で日本語のみのため、日本語 UI 以外では出さない。
                      #687 ピルの左に入口の一文を添える（ピルと一体で出し入れする）。 -->
-                <span class="guide-entry-group"><span class="guide-entry-note" data-i18n="ui.guideEntryNote" onclick="_tapNoteCue(this)">語をタップすると、原語と語義が見られます</span><button type="button" id="guide-open-btn" class="guide-entry" onclick="GuideMode.open('reader')" title="使い方ガイドを開く"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6.5C10.3 5.2 8 4.7 4 4.7v12.6c4 0 6.3.5 8 1.8 1.7-1.3 4-1.8 8-1.8V4.7c-4 0-6.3.5-8 1.8z"/><path d="M12 6.5v12.6"/></svg><span>使い方</span></button></span>
+                <span class="guide-entry-group"><span class="guide-entry-note" data-i18n="ui.guideEntryNote" onclick="_tapNoteCue(this)">語をタップすると、原語と語義が見られます</span><button type="button" id="guide-open-btn" class="guide-entry app-btn app-btn--sm" onclick="GuideMode.open('reader')" title="使い方ガイドを開く"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6.5C10.3 5.2 8 4.7 4 4.7v12.6c4 0 6.3.5 8 1.8 1.7-1.3 4-1.8 8-1.8V4.7c-4 0-6.3.5-8 1.8z"/><path d="M12 6.5v12.6"/></svg><span>使い方</span></button></span>
                 <!-- 言語トグル: PC はヘッダー右端に常時表示（≤900px では CSS で隠し、FAB メニュー内に出す） -->
                 <div id="header-lang-toggle">
                     <div class="lang-dd " data-lang-dd>
-                        <button type="button" class="lang-dd-btn " aria-haspopup="true" aria-expanded="false" aria-label="Language"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
-                        <div class="lang-dd-panel" role="menu" hidden>
-                            <button type="button" role="menuitem" class="lang-dd-opt" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
-                            <button type="button" role="menuitem" class="lang-dd-opt" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
-                            <button type="button" role="menuitem" class="lang-dd-opt" data-lang-btn="sv" onclick="I18N.setLang('sv')">Svenska</button>
+                        <button type="button" class="lang-dd-btn app-btn app-btn--sm" aria-haspopup="true" aria-expanded="false" aria-label="Language"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
+                        <div class="lang-dd-panel app-menu" role="menu" hidden>
+                            <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
+                            <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
+                            <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="sv" onclick="I18N.setLang('sv')">Svenska</button>
                         </div>
                     </div>
                 </div>
@@ -6642,9 +6352,9 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                     <span aria-hidden="true">⋮</span>
                 </button>
                 <!-- Phase G-1: アクションメニュー（既存関数を呼ぶだけ）。初期非表示。 -->
-                <div id="mobile-verse-action-menu" role="menu" aria-label="節の操作">
-                    <button class="mvv-action-item" role="menuitem" onclick="_mvvMenuAction('highlight')" data-i18n="ui.highlight">ハイライト</button>
-                    <button class="mvv-action-item" data-icon="link" role="menuitem" onclick="_mvvMenuAction('share')" data-i18n="ui.share">共有</button>
+                <div id="mobile-verse-action-menu" class="app-menu" role="menu" aria-label="節の操作">
+                    <button class="mvv-action-item app-menu-item" role="menuitem" onclick="_mvvMenuAction('highlight')" data-i18n="ui.highlight">ハイライト</button>
+                    <button class="mvv-action-item app-menu-item" data-icon="link" role="menuitem" onclick="_mvvMenuAction('share')" data-i18n="ui.share">共有</button>
                 </div>
             </div>
             <div id="mobile-verse-area">placeholder</div>
@@ -6671,11 +6381,11 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                         <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
                     </svg>
                     <div class="lang-dd lang-dd--up lang-dd--fab" data-lang-dd>
-                        <button type="button" class="lang-dd-btn " aria-haspopup="true" aria-expanded="false" aria-label="Language"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
-                        <div class="lang-dd-panel" role="menu" hidden>
-                            <button type="button" role="menuitem" class="lang-dd-opt" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
-                            <button type="button" role="menuitem" class="lang-dd-opt" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
-                            <button type="button" role="menuitem" class="lang-dd-opt" data-lang-btn="sv" onclick="I18N.setLang('sv')">Svenska</button>
+                        <button type="button" class="lang-dd-btn app-btn app-btn--sm" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
+                        <div class="lang-dd-panel app-menu" role="menu" hidden>
+                            <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
+                            <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
+                            <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="sv" onclick="I18N.setLang('sv')">Svenska</button>
                         </div>
                     </div>
                 </div>
@@ -6743,7 +6453,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
             <div class="mbp-col mbp-col-verse" id="mbp-col-verse"></div>
         </div>
         <div id="mobile-book-picker-foot">
-            <button type="button" id="mbp-open-chapter" onclick="_mbpOpenChapter()" hidden></button>
+            <button type="button" id="mbp-open-chapter" class="app-btn app-btn--strong" onclick="_mbpOpenChapter()" hidden></button>
         </div>
     </div>
 </div>
@@ -6766,48 +6476,48 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
 
 <!-- MN: Mobile More Menu（⋯ dropdown、≤900px） -->
 <div id="mobile-more-overlay" onclick="_moreMenuClose()"></div>
-<div id="mobile-more-menu" role="menu" aria-label="その他のメニュー" aria-hidden="true">
-    <button class="mobile-more-item" onclick="showHighlights(); _moreMenuClose();" role="menuitem"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 4.5l5 5-8 8-5-5z"/><path d="M6.5 12.5l-1.8 4.3 3.5 3.5 4.3-1.8"/><path d="M4 20.5h6"/></svg><span data-i18n="more.highlights">ハイライト</span></button>
-    <button class="mobile-more-item" onclick="showRecentVerses(); _moreMenuClose();" role="menuitem"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4.2h4.2"/><path d="M12 8v4.2l2.8 1.8"/></svg><span data-i18n="more.recent">最近読んだ箇所</span></button>
+<div id="mobile-more-menu" class="app-menu" role="menu" aria-label="その他のメニュー" aria-hidden="true">
+    <button class="mobile-more-item app-menu-item" onclick="showHighlights(); _moreMenuClose();" role="menuitem"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 4.5l5 5-8 8-5-5z"/><path d="M6.5 12.5l-1.8 4.3 3.5 3.5 4.3-1.8"/><path d="M4 20.5h6"/></svg><span data-i18n="more.highlights">ハイライト</span></button>
+    <button class="mobile-more-item app-menu-item" onclick="showRecentVerses(); _moreMenuClose();" role="menuitem"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4.2h4.2"/><path d="M12 8v4.2l2.8 1.8"/></svg><span data-i18n="more.recent">最近読んだ箇所</span></button>
     <!-- #539 使い方ガイド（日本語 UI のみ） -->
-    <button class="mobile-more-item guide-entry" onclick="_moreMenuClose(); GuideMode.open('reader');" role="menuitem"><span class="ui-ico-pad" aria-hidden="true"></span><span>使い方ガイド</span></button>
+    <button class="mobile-more-item guide-entry app-menu-item" onclick="_moreMenuClose(); GuideMode.open('reader');" role="menuitem"><span class="ui-ico-pad" aria-hidden="true"></span><span>使い方ガイド</span></button>
     <!-- #724 ≤760px：FAB が無くなるぶん、言語・検索・元サイトへの導線をここに置く（≥761px は CSS で隠す） -->
-    <div class="mobile-more-item mmi-pill-only mmi-lang" role="group" aria-label="言語を切り替える" data-i18n-aria-label="fab.switchLang">
-        <button type="button" class="mpill-lang-b" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
-        <button type="button" class="mpill-lang-b" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
-        <button type="button" class="mpill-lang-b" data-lang-btn="sv" onclick="I18N.setLang('sv')">Svenska</button>
+    <div class="mobile-more-item mmi-pill-only mmi-lang app-menu-item is-static" role="group" aria-label="言語を切り替える" data-i18n-aria-label="fab.switchLang">
+        <button type="button" class="mpill-lang-b app-btn" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
+        <button type="button" class="mpill-lang-b app-btn" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
+        <button type="button" class="mpill-lang-b app-btn" data-lang-btn="sv" onclick="I18N.setLang('sv')">Svenska</button>
     </div>
-    <button class="mobile-more-item mmi-pill-only" onclick="_moreMenuClose(); _fabTapSearch();" role="menuitem"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.2-4.2"/></svg><span data-i18n="fab.search">検索する</span></button>
-    <button id="mobile-more-source" class="mobile-more-item mmi-pill-only" hidden onclick="_moreMenuClose(); _openUrlImportSource();" role="menuitem"><span class="ui-ico-pad" aria-hidden="true"></span><span data-i18n="ui.openSourceSite">元の聖書サイトを開く</span></button>
+    <button class="mobile-more-item mmi-pill-only app-menu-item" onclick="_moreMenuClose(); _fabTapSearch();" role="menuitem"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.2-4.2"/></svg><span data-i18n="fab.search">検索する</span></button>
+    <button id="mobile-more-source" class="mobile-more-item mmi-pill-only app-menu-item" hidden onclick="_moreMenuClose(); _openUrlImportSource();" role="menuitem"><span class="ui-ico-pad" aria-hidden="true"></span><span data-i18n="ui.openSourceSite">元の聖書サイトを開く</span></button>
 </div>
 
-<div id="info-overlay-card" role="dialog" aria-label="Information">
+<div id="info-overlay-card" class="app-menu" role="dialog" aria-label="Information">
     <div class="info-card-items">
-        <button class="info-card-item" onclick="closeInfoCard();_openHowTo()">
+        <button class="info-card-item app-menu-item" onclick="closeInfoCard();_openHowTo()">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
             <span data-i18n="menu.howto">使い方</span>
         </button>
-        <button class="info-card-item info-card-item--sv-only" onclick="closeInfoCard();showSvIntro()">
+        <button class="info-card-item info-card-item--sv-only app-menu-item" onclick="closeInfoCard();showSvIntro()">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
             <span data-i18n="menu.svIntro">Om BibleGreen</span>
         </button>
-        <button class="info-card-item" onclick="closeInfoCard();showRoadmap()">
+        <button class="info-card-item app-menu-item" onclick="closeInfoCard();showRoadmap()">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span data-i18n="menu.roadmap">ロードマップ</span>
         </button>
-        <button class="info-card-item" onclick="closeInfoCard();showChangelog()">
+        <button class="info-card-item app-menu-item" onclick="closeInfoCard();showChangelog()">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
             <span data-i18n="menu.changelog">更新情報</span>
         </button>
-        <button class="info-card-item" onclick="closeInfoCard();showAppInfo()">
+        <button class="info-card-item app-menu-item" onclick="closeInfoCard();showAppInfo()">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span data-i18n="menu.appinfo">出典・ポリシー</span>
         </button>
-        <button class="info-card-item" onclick="closeInfoCard();window.open('./design-system.html','_blank','noopener,noreferrer')" aria-label="デザインシステムを新しいタブで開く" data-i18n-aria-label="info.designSystem">
+        <button class="info-card-item app-menu-item" onclick="closeInfoCard();window.open('./design-system.html','_blank','noopener,noreferrer')" aria-label="デザインシステムを新しいタブで開く" data-i18n-aria-label="info.designSystem">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M3 12h18"/><circle cx="12" cy="12" r="8"/></svg>
             <span data-i18n="menu.designsystem">デザインシステム</span>
         </button>
-        <button class="info-card-item" onclick="closeInfoCard();_openFeedback()" aria-label="フィードバックを送る" data-i18n-aria-label="info.feedback">
+        <button class="info-card-item app-menu-item" onclick="closeInfoCard();_openFeedback()" aria-label="フィードバックを送る" data-i18n-aria-label="info.feedback">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             <span data-i18n="menu.feedback">フィードバックを送る</span>
             <span class="info-beta-badge" aria-label="ベータ版" data-i18n-aria-label="info.beta">β</span>
@@ -6815,11 +6525,11 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
         <div class="info-lang-row" role="group" aria-label="Language">
             <span class="info-lang-label" data-i18n="menu.language">言語</span>
             <div class="lang-dd lang-dd--inline" data-lang-dd>
-                        <button type="button" class="lang-dd-btn " aria-haspopup="true" aria-expanded="false" aria-label="Language"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
-                        <div class="lang-dd-panel" role="menu" hidden>
-                            <button type="button" role="menuitem" class="lang-dd-opt" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
-                            <button type="button" role="menuitem" class="lang-dd-opt" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
-                            <button type="button" role="menuitem" class="lang-dd-opt" data-lang-btn="sv" onclick="I18N.setLang('sv')">Svenska</button>
+                        <button type="button" class="lang-dd-btn app-btn app-btn--sm" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
+                        <div class="lang-dd-panel app-menu" role="menu" hidden>
+                            <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
+                            <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
+                            <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="sv" onclick="I18N.setLang('sv')">Svenska</button>
                         </div>
                     </div>
         </div>
@@ -6889,7 +6599,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                 <span id="rn-etym-modal-gr"></span>
                 <span id="rn-etym-modal-ja"></span>
             </div>
-            <button id="rn-etym-modal-close" onclick="document.getElementById('rn-etym-backdrop').classList.remove('open')">×</button>
+            <button id="rn-etym-modal-close" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" onclick="document.getElementById('rn-etym-backdrop').classList.remove('open')">×</button>
         </div>
         <div id="rn-etym-modal-body"></div>
     </div>
@@ -6903,7 +6613,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                 <span id="rn-ref-modal-title"></span>
                 <span id="rn-ref-modal-sub" data-i18n="ref.citedPassage">辞書で引かれている箇所</span>
             </div>
-            <button id="rn-ref-modal-close" onclick="document.getElementById('rn-ref-backdrop').classList.remove('open')">×</button>
+            <button id="rn-ref-modal-close" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" onclick="document.getElementById('rn-ref-backdrop').classList.remove('open')">×</button>
         </div>
         <div id="rn-ref-modal-body"></div>
     </div>
@@ -6926,18 +6636,18 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
             <button class="hl-picker-delete" onclick="_hlColorSelected(null)" title="ハイライトを削除" aria-label="ハイライトを削除" data-i18n-title="panel.deleteHighlight" data-i18n-aria-label="panel.deleteHighlight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
         <div class="hl-picker-actions">
-            <button class="hl-picker-action" onclick="_hlEnterMultiSelectMode()" data-i18n="ui.selectRange">範囲指定</button>
+            <button class="hl-picker-action app-btn app-btn--sm" onclick="_hlEnterMultiSelectMode()" data-i18n="ui.selectRange">範囲指定</button>
         </div>
     </div>
 </div>
 <div id="hl-touch-pill" role="group" aria-label="ハイライト操作">
-    <button type="button" class="hl-pill-btn" id="hl-pill-btn-color" onclick="_hlTouchPillTap()"><span data-icon="highlighter"></span><span data-i18n="ui.highlight">ハイライト</span></button>
-    <button type="button" class="hl-pill-btn" id="hl-pill-btn-range" onclick="_hlEnterTouchRangeMode()" data-i18n="ui.selectRange">範囲指定</button>
+    <button type="button" class="hl-pill-btn app-btn app-btn--primary" id="hl-pill-btn-color" onclick="_hlTouchPillTap()"><span data-icon="highlighter"></span><span data-i18n="ui.highlight">ハイライト</span></button>
+    <button type="button" class="hl-pill-btn app-btn" id="hl-pill-btn-range" onclick="_hlEnterTouchRangeMode()" data-i18n="ui.selectRange">範囲指定</button>
 </div>
 <div id="hl-selection-bar" role="status" aria-live="polite">
     <span id="hl-selection-count"></span>
-    <button id="hl-selection-finish" class="hl-selection-bar-btn primary" onclick="_hlFinishMultiSelection()" data-i18n="ui.chooseColor">色を選ぶ</button>
-    <button class="hl-selection-bar-btn" onclick="_hlCancelSelection()" data-i18n="ui.cancel">キャンセル</button>
+    <button id="hl-selection-finish" class="hl-selection-bar-btn primary app-btn app-btn--primary" onclick="_hlFinishMultiSelection()" data-i18n="ui.chooseColor">色を選ぶ</button>
+    <button class="hl-selection-bar-btn app-btn" onclick="_hlCancelSelection()" data-i18n="ui.cancel">キャンセル</button>
 </div>
 
 <script src="../app/ui/highlight.js" defer></script>

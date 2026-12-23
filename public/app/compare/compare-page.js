@@ -542,19 +542,19 @@
     $('#cmp-bar').innerHTML = `
       <a class="cmp-brand" href="/prep/dashboard" title="ホーム：続きの箇所・記録のある箇所"><b class="cmp-brand-n">FishGate</b><span class="cmp-brand-h">ホーム</span></a>
       <div class="cmp-bar-place">
-        <button type="button" class="cmp-btn cmp-nav" data-act="prev" aria-label="${navTitle(-1)}" title="${navTitle(-1)}"${navDest(-1) ? '' : ' disabled'}>‹</button>
-        <select id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（自分の訳文だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select>
-        <select id="cmp-ch" aria-label="章">${Array.from({ length: b ? b.chapters : 1 }, (_, i) => `<option value="${i + 1}"${i + 1 === r.ch ? ' selected' : ''}>${i + 1}章</option>`).join('')}</select>
-        <select id="cmp-vf" aria-label="開始節">${vOpts(r.from)}</select><span class="cmp-dash">–</span>
-        <select id="cmp-vt" aria-label="終了節">${vOpts(r.to)}</select><span class="cmp-unit-s">節</span>
-        <button type="button" class="cmp-btn cmp-nav" data-act="next" aria-label="${navTitle(1)}" title="${navTitle(1)}"${navDest(1) ? '' : ' disabled'}>›</button>
-        ${S.searchBack ? `<span class="cmp-bar-break" aria-hidden="true"></span><a class="cmp-btn cmp-linkback cmp-searchback" href="${esc(S.searchBack)}" data-search-back title="検索結果に戻る（Greekn）" aria-label="検索結果に戻る"><span>← 戻る<span class="cmp-linkback-l">（検索結果）</span></span></a>` : ''}
-        ${S.linkBack ? `<button type="button" class="cmp-btn cmp-linkback" data-act="link-back" title="${esc(S.linkBack.label)}へ戻る" aria-label="${esc(S.linkBack.label)}へ戻る">← 戻る<span class="cmp-linkback-l">（${esc(S.linkBack.label)}）</span></button>` : ''}
+        <button type="button" class="cmp-btn cmp-nav app-btn app-btn--sm app-btn--ghost app-btn--icon" data-act="prev" aria-label="${navTitle(-1)}" title="${navTitle(-1)}"${navDest(-1) ? '' : ' disabled'}>‹</button>
+        <select class="app-input app-input--sm" id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（自分の訳文だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select>
+        <select class="app-input app-input--sm" id="cmp-ch" aria-label="章">${Array.from({ length: b ? b.chapters : 1 }, (_, i) => `<option value="${i + 1}"${i + 1 === r.ch ? ' selected' : ''}>${i + 1}章</option>`).join('')}</select>
+        <select class="app-input app-input--sm" id="cmp-vf" aria-label="開始節">${vOpts(r.from)}</select><span class="cmp-dash">–</span>
+        <select class="app-input app-input--sm" id="cmp-vt" aria-label="終了節">${vOpts(r.to)}</select><span class="cmp-unit-s">節</span>
+        <button type="button" class="cmp-btn cmp-nav app-btn app-btn--sm app-btn--ghost app-btn--icon" data-act="next" aria-label="${navTitle(1)}" title="${navTitle(1)}"${navDest(1) ? '' : ' disabled'}>›</button>
+        ${S.searchBack ? `<span class="cmp-bar-break" aria-hidden="true"></span><a class="cmp-btn cmp-linkback cmp-searchback app-btn app-btn--sm" href="${esc(S.searchBack)}" data-search-back title="検索結果に戻る（Greekn）" aria-label="検索結果に戻る"><span>← 戻る<span class="cmp-linkback-l">（検索結果）</span></span></a>` : ''}
+        ${S.linkBack ? `<button type="button" class="cmp-btn cmp-linkback app-btn app-btn--sm" data-act="link-back" title="${esc(S.linkBack.label)}へ戻る" aria-label="${esc(S.linkBack.label)}へ戻る">← 戻る<span class="cmp-linkback-l">（${esc(S.linkBack.label)}）</span></button>` : ''}
       </div>
       <div class="cmp-bar-tools">
         ${mob ? '' : lookSegHtml()}
-        <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="記録したメモ・訳文を、テキストや Word に書き出します">書き出す</button>
-        <button type="button" class="cmp-btn cmp-menu-b" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="アカウント" title="アカウント">${MENU_ICON}</button>
+        <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b app-btn app-btn--primary app-btn--sm app-btn--raised" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="記録したメモ・訳文を、テキストや Word に書き出します">書き出す</button>
+        <button type="button" class="cmp-btn cmp-menu-b app-btn app-btn--sm" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="アカウント" title="アカウント">${MENU_ICON}</button>
       </div>
       <div class="cmp-settings" id="cmp-settings" role="group" aria-label="アカウント" hidden>${menuHtml()}</div>
       <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>`;
@@ -600,7 +600,7 @@
       <div class="cmp-sheet cmp-pk" id="cmp-place" role="dialog" aria-modal="true" aria-labelledby="cmp-place-h"${open ? '' : ' hidden'}>
         <div class="cmp-sheet-bg" data-act="place-close"></div>
         <div class="cmp-sheet-p cmp-pk-p">
-          <div class="cmp-sheet-h"><b id="cmp-place-h">箇所</b><span class="cmp-pk-sel" id="cmp-pk-sel" aria-live="polite"></span><button type="button" class="cmp-ibtn" data-act="place-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>
+          <div class="cmp-sheet-h"><b id="cmp-place-h">箇所</b><span class="cmp-pk-sel" id="cmp-pk-sel" aria-live="polite"></span><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-act="place-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>
           <p class="cmp-pk-hint">始めの節、続けて終わりの節を押すと範囲になります。</p>
           <div class="cmp-pk-cols">
             <div class="cmp-pk-col cmp-pk-cb" id="cmp-pk-book" role="group" aria-label="書"></div>
@@ -608,10 +608,10 @@
             <div class="cmp-pk-col" id="cmp-pk-v" role="group" aria-label="節"></div>
           </div>
           <div class="cmp-pk-foot">
-            <button type="button" class="cmp-pk-go" data-act="pk-go"></button>
+            <button type="button" class="cmp-pk-go app-btn app-btn--primary app-btn--lg app-btn--raised" data-act="pk-go"></button>
             <div class="cmp-sheet-nav">
-              <button type="button" class="cmp-sbtn cmp-nav" data-act="prev" aria-label="${navTitle(-1)}"${navDest(-1) ? '' : ' disabled'}>${ICO('prev', 20)}<span><b>前の範囲</b>${destLine(-1)}</span></button>
-              <button type="button" class="cmp-sbtn cmp-nav" data-act="next" aria-label="${navTitle(1)}"${navDest(1) ? '' : ' disabled'}><span><b>次の範囲</b>${destLine(1)}</span>${ICO('next', 20)}</button>
+              <button type="button" class="cmp-sbtn cmp-nav app-btn app-btn--row" data-act="prev" aria-label="${navTitle(-1)}"${navDest(-1) ? '' : ' disabled'}>${ICO('prev', 20)}<span><b>前の範囲</b>${destLine(-1)}</span></button>
+              <button type="button" class="cmp-sbtn cmp-nav app-btn app-btn--row" data-act="next" aria-label="${navTitle(1)}"${navDest(1) ? '' : ' disabled'}><span><b>次の範囲</b>${destLine(1)}</span>${ICO('next', 20)}</button>
             </div>
           </div>
         </div>
@@ -692,7 +692,7 @@
   /* 「…」のメニューの「この箇所を残す」⇄「残した箇所から外す」（今の箇所を残しているかで替える） */
   function keepItemHtml() {
     const kept = chipKept();
-    return `<button type="button" class="cmp-mi" data-act="m-keep" data-kept="${kept ? '1' : ''}">${ICO('pin', 22)}<span class="cmp-mi-t"><b>${kept ? '残した箇所から外す' : 'この箇所を残す'}</b>`
+    return `<button type="button" class="cmp-mi app-menu-item app-menu-item--2line" data-act="m-keep" data-kept="${kept ? '1' : ''}">${ICO('pin', 22)}<span class="cmp-mi-t"><b>${kept ? '残した箇所から外す' : 'この箇所を残す'}</b>`
       + `<span class="cmp-mi-s">${kept ? '画面の上の並びから外します' : '画面の上に並べて、押すと戻れます（この端末だけ）'}</span></span></button>`;
   }
   function updateKeepItem() {
@@ -756,7 +756,7 @@
   function pkRender(reveal) {
     const p = S.pk;
     if (!p) return;
-    const item = (act, val, label, on, cls) => `<button type="button" class="cmp-pk-i${cls ? ' ' + cls : ''}${on ? ' on' : ''}" data-act="${act}" data-v="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`;
+    const item = (act, val, label, on, cls) => `<button type="button" class="cmp-pk-i${cls ? ' ' + cls : ''}${on ? ' on' : ''} app-menu-item" data-act="${act}" data-v="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`;
     const books = bookList();
     const nt = books.filter((x) => !x.ot), ot = books.filter((x) => x.ot);
     const bc = $('#cmp-pk-book'), cc = $('#cmp-pk-ch'), vc = $('#cmp-pk-v');
@@ -871,20 +871,20 @@
      本文の文字サイズ（PC は本文の「表示」）もここの1行。自分の訳文の取り込みは記録のタブだけ、保存先の選択はアカウント設定だけ（#771） */
   const ACCESS_TEXT = { monitor: 'モニターとしてご利用中', student: '学生の申告によりご利用中（無料）', subscription: 'ご契約中', trial: '無料トライアル中', none: 'ご利用プランはまだありません', signed_out: 'ログインしていません', offline: 'ご利用の状態を確かめられませんでした（オフライン）', unknown: 'ご利用の状態を確かめられませんでした' };
   function mobileMenuHtml() {
-    const mi = (act, ico, label, sub, extra) => `<button type="button" class="cmp-mi" data-act="${act}"${extra || ''}>${ICO(ico, 22)}<span class="cmp-mi-t"><b>${esc(label)}</b><span class="cmp-mi-s">${esc(sub)}</span></span>${extra ? ICO('down', 18, { cls: 'cmp-mi-d' }) : ''}</button>`;
-    return `<div class="cmp-sheet-h"><b id="cmp-menu-h">メニュー</b><button type="button" class="cmp-ibtn" data-act="settings-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>`
+    const mi = (act, ico, label, sub, extra) => `<button type="button" class="cmp-mi app-menu-item app-menu-item--2line" data-act="${act}"${extra || ''}>${ICO(ico, 22)}<span class="cmp-mi-t"><b>${esc(label)}</b><span class="cmp-mi-s">${esc(sub)}</span></span>${extra ? ICO('down', 18, { cls: 'cmp-mi-d' }) : ''}</button>`;
+    return `<div class="cmp-sheet-h"><b id="cmp-menu-h">メニュー</b><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-act="settings-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>`
       + '<div class="cmp-mlist">'
       + keepItemHtml()   /* #727：箇所チップ（画面の上に残す） */
       + mi('m-export', 'export', '書き出す', '記録したメモ・訳文を、テキストや Word に')
       + fontChoicesHtml()
       + mi('m-acct', 'user', 'アカウント', '契約の状態・学生の申告・ログアウト', ' aria-expanded="false" aria-controls="cmp-macct"')
       + `<div class="cmp-msub" id="cmp-macct" hidden><div class="cmp-macct-who"><span class="cmp-avatar fg-av" aria-hidden="true">${avatarHtml()}</span><p class="cmp-macct-st" data-acct-status>確かめています…</p></div>`
-      + `<a class="cmp-mlink" href="${esc(accountHref())}" data-acct-link>アカウント設定</a>`
-      + '<a class="cmp-mlink" href="/account/student">学生の申告（申告だけで無料）</a>'
-      + '<button type="button" class="cmp-mlink" data-act="m-logout">ログアウト</button></div>'
-      + `<a class="cmp-mi" href="/prep#faq">${ICO('help', 22)}<span class="cmp-mi-t"><b>使い方</b><span class="cmp-mi-s">よくある質問</span></span></a>`
+      + `<a class="cmp-mlink app-menu-item" href="${esc(accountHref())}" data-acct-link>アカウント設定</a>`
+      + '<a class="cmp-mlink app-menu-item" href="/account/student">学生の申告（申告だけで無料）</a>'
+      + '<button type="button" class="cmp-mlink app-menu-item" data-act="m-logout">ログアウト</button></div>'
+      + `<a class="cmp-mi app-menu-item app-menu-item--2line" href="/prep#faq">${ICO('help', 22)}<span class="cmp-mi-t"><b>使い方</b><span class="cmp-mi-s">よくある質問</span></span></a>`
       + mi('m-about', 'info', 'FishGateについて', '紹介・利用規約・プライバシー', ' aria-expanded="false" aria-controls="cmp-mabout"')
-      + '<div class="cmp-msub" id="cmp-mabout" hidden><a class="cmp-mlink" href="/prep">FishGate の紹介</a><a class="cmp-mlink" href="/terms">利用規約</a><a class="cmp-mlink" href="/privacy">プライバシーポリシー</a></div>'
+      + '<div class="cmp-msub" id="cmp-mabout" hidden><a class="cmp-mlink app-menu-item" href="/prep">FishGate の紹介</a><a class="cmp-mlink app-menu-item" href="/terms">利用規約</a><a class="cmp-mlink app-menu-item" href="/privacy">プライバシーポリシー</a></div>'
       + '</div>';
   }
   async function fillAccountStatus() {
@@ -914,8 +914,8 @@
     if (isMobile()) return mobileMenuHtml();   /* #723：スマホは「…」のメニュー */
     const A1 = acct();
     const u = A1 && A1.user ? A1.user() : null;
-    return `<a class="cmp-ami" href="${esc(accountHref())}" data-acct-link>${u ? 'アカウント設定' : 'ログイン'}${u && u.email ? `<small>${esc(u.email)}</small>` : ''}</a>`
-      + '<a class="cmp-ami" href="/terms">利用規約</a><a class="cmp-ami" href="/privacy">プライバシーポリシー</a>';
+    return `<a class="cmp-ami app-menu-item" href="${esc(accountHref())}" data-acct-link>${u ? 'アカウント設定' : 'ログイン'}${u && u.email ? `<small>${esc(u.email)}</small>` : ''}</a>`
+      + '<a class="cmp-ami app-menu-item" href="/terms">利用規約</a><a class="cmp-ami app-menu-item" href="/privacy">プライバシーポリシー</a>';
   }
   const accountHref = () => '/account?return=' + encodeURIComponent(location.pathname + location.search);
   /* #617：配置のプリセット（名前で選ぶ。現在値が選択状態で見える）。プリセット以外の旧配置は「旧配置」として現在値だけ表示する */
@@ -923,7 +923,7 @@
     const known = PRESETS.some((p) => p.id === cfg.layout);
     const opts = PRESETS.map((p) => `<option value="${p.id}"${p.id === cfg.layout ? ' selected' : ''}>${esc(p.label)}</option>`).join('');
     const legacy = known ? '' : `<option value="" selected disabled>以前の並び（${esc(LAYOUTS[cfg.layout].label)}）</option>`;
-    return `<fieldset class="cmp-preset"><legend>画面の並び</legend><select id="cmp-preset" aria-label="画面の並び">${legacy}${opts}</select></fieldset>`;
+    return `<fieldset class="cmp-preset"><legend>画面の並び</legend><select class="app-input app-input--sm" id="cmp-preset" aria-label="画面の並び">${legacy}${opts}</select></fieldset>`;
   }
   /* ───────── 本文の材料（#603） ───────── */
   /* 今の章で取り込み済みの訳の訳名（比較セットの順、続いてセット外） */
@@ -970,7 +970,7 @@
     const gk = [MAT_GREEK, MAT_WO, READ_DA].map((k) => opt(k, READ_NAMES[k])).join('');
     const trs = trChoices([cur]).map((t) => opt('tr:' + t.code, t.label)).join('');   /* #726：休眠の訳は出さない（選んでいるものは残す） */
     const mine = mineChapterLabels().map((l) => opt('mine:' + l, l)).join('');
-    return `<select class="cmp-read-sel" aria-label="読むもの（1つ選ぶ）">`
+    return `<select class="cmp-read-sel app-input app-input--sm" aria-label="読むもの（1つ選ぶ）">`
       + `<optgroup label="原文">${gk}</optgroup><optgroup label="翻訳">${trs}</optgroup>`
       + (mine ? `<optgroup label="自分の訳文・取り込んだ訳">${mine}</optgroup>` : '') + '</select>';
   }
@@ -998,7 +998,7 @@
         <p class="cmp-mat-g">原文</p>
         ${box(MAT_GREEK, 'ギリシャ語')}${box(MAT_WO, '語順')}${box(MAT_DA, '文の構造')}
         <p class="cmp-mat-g">訳文</p>
-        <p class="cmp-mat-pre"><button type="button" class="cmp-btn" data-act="mats-all-tr">訳文をすべて選ぶ</button></p>
+        <p class="cmp-mat-pre"><button type="button" class="cmp-btn app-btn app-btn--sm" data-act="mats-all-tr">訳文をすべて選ぶ</button></p>
         ${trChoices(cfg.mats).map((t) => box('tr:' + t.code, t.label)).join('')}
         <p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>
         ${[SLOT_IMP, SLOT_OWN].filter((k) => sel.has(k)).map((k) => box(k, SLOT_NAMES[k], '（置き場所。取り込んだ訳・自分の訳文がここに並びます）')).join('')}
@@ -1050,7 +1050,7 @@
   }
   function viewBtnHtml(unit, idx) {
     if (isMobile() || idx !== 0) return '';
-    return `<button type="button" class="cmp-view-b" data-act="view" aria-haspopup="true" aria-expanded="false" aria-controls="cmp-view">表示</button><div class="cmp-settings cmp-view" id="cmp-view" role="group" aria-label="表示" hidden>${viewHtml(unit)}</div>`;
+    return `<button type="button" class="cmp-view-b app-btn app-btn--sm" data-act="view" aria-haspopup="true" aria-expanded="false" aria-controls="cmp-view">表示</button><div class="cmp-settings cmp-view" id="cmp-view" role="group" aria-label="表示" hidden>${viewHtml(unit)}</div>`;
   }
   const viewOpen = () => { const p = $('#cmp-view'); return !!p && !p.hidden; };
   function setViewOpen(open, focus) {
@@ -1157,7 +1157,7 @@
   function roleOpenHtml(idx) {
     if (S.ot || !roleAvailableHere()) return '';
     if (idx !== (isMobile() ? 0 : cfg.panes.findIndex((p) => p !== INSP))) return '';
-    return '<button type="button" class="cmp-role-open" data-act="role-open">語の役割で読む</button>';
+    return '<button type="button" class="cmp-role-open app-btn app-btn--sm" data-act="role-open">語の役割で読む</button>';
   }
   function setRoleLayer(on) {
     if (S.roleLayer === on) return;
@@ -1175,7 +1175,7 @@
       + `<div class="cmp-tmenu cmp-sheet-p" role="dialog" aria-label="${esc(title)}" hidden>${inner}</div>`;
   }
   function sheetHeadHtml(title) {
-    return `<div class="cmp-sheet-h"><b>${esc(title)}</b><button type="button" class="cmp-ibtn" data-act="sheet-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>`;
+    return `<div class="cmp-sheet-h"><b>${esc(title)}</b><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-act="sheet-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>`;
   }
   /* #725：材料の一覧には、公開側で休眠している訳（RVR1909＝スペイン語は #722 で非公開、Karl XII＝スウェーデン語）を出さない。
      #726：PC の一覧（表示するもの・「○○を読む」のプルダウン・「訳文をすべて選ぶ」）もスマホと同じ扱いにした。
@@ -1189,7 +1189,7 @@
     const cur = readNow();
     const radio = (k, label) => `<label><input type="radio" name="cmp-read" value="${esc(k)}"${k === cur ? ' checked' : ''}> ${esc(label)}</label>`;
     const mine = mineChapterLabels();
-    const role = roleOpenHtml(idx) ? `<p class="cmp-mat-act"><button type="button" class="cmp-sbtn" data-act="role-open">${ICO('role', 20)}<span>語の役割で読む</span></button></p>` : '';
+    const role = roleOpenHtml(idx) ? `<p class="cmp-mat-act"><button type="button" class="cmp-sbtn app-btn app-btn--row" data-act="role-open">${ICO('role', 20)}<span>語の役割で読む</span></button></p>` : '';
     return `<fieldset class="cmp-mats"><legend class="cmp-vh-only">読むもの（1つ選ぶ）</legend>`
       + `<p class="cmp-mat-g">原文</p>${[MAT_GREEK, MAT_WO, READ_DA].map((k) => radio(k, READ_NAMES[k])).join('')}`
       + `<p class="cmp-mat-g">翻訳</p>${trChoices([cur]).map((t) => radio('tr:' + t.code, t.label)).join('')}`
@@ -1217,14 +1217,14 @@
   /* 本文の文字サイズ（PC は本文の「表示」）。#725：スマホは「…」のメニューの1行（#723 では材料のシートの末尾に置いていた。
      材料のシートは「何を読む／比べるか」だけにする）。選んだ後の処理は PC と同じ（viewChange の cmp-fs） */
   function fontChoicesHtml() {
-    return `<div class="cmp-mi cmp-mfs" role="radiogroup" aria-labelledby="cmp-mfs-h">${ICO('textsize', 22)}<span class="cmp-mi-t"><b id="cmp-mfs-h">本文の文字の大きさ</b></span>`
+    return `<div class="cmp-mi cmp-mfs app-menu-item app-menu-item--2line is-static" role="radiogroup" aria-labelledby="cmp-mfs-h">${ICO('textsize', 22)}<span class="cmp-mi-t"><b id="cmp-mfs-h">本文の文字の大きさ</b></span>`
       + `<span class="cmp-mfs-seg">${['小', '中', '大'].map((l, i) => `<label><input type="radio" name="cmp-fs" value="${i}"${cfg.font === i ? ' checked' : ''}><span>${l}</span></label>`).join('')}</span></div>`;
   }
   function tmenuInnerHtml(unit, idx) {
     if (!isMobile()) return unit === 'otcmp' ? otMenuHtml() : textMenuHtml(unit, idx);
     if (unit === 'read') return sheetHeadHtml('読むもの') + readChoicesHtml(idx);
     if (unit === 'text') {
-      const role = roleOpenHtml(idx) ? `<p class="cmp-mat-act"><button type="button" class="cmp-sbtn" data-act="role-open">${ICO('role', 20)}<span>語の役割で読む</span></button></p>` : '';
+      const role = roleOpenHtml(idx) ? `<p class="cmp-mat-act"><button type="button" class="cmp-sbtn app-btn app-btn--row" data-act="role-open">${ICO('role', 20)}<span>語の役割で読む</span></button></p>` : '';
       return sheetHeadHtml('表示するもの') + textMenuHtml(unit, idx) + role;
     }
     if (unit === 'otcmp') return sheetHeadHtml('表示するもの') + otMenuHtml();
@@ -1283,10 +1283,10 @@
     const close = (!mob && cfg.panes.length > 1 && idx > 0)
       ? (isInsp
         ? panelBtnHtml('close', closeLabel, true)
-        : `<button type="button" class="cmp-x" data-act="close" aria-label="${closeLabel}" title="${closeLabel}">×</button>`)
+        : `<button type="button" class="cmp-x app-btn app-btn--sm app-btn--ghost app-btn--icon" data-act="close" aria-label="${closeLabel}" title="${closeLabel}">×</button>`)
       : '';
     const head = layerOn
-      ? '<button type="button" class="cmp-layer-back" data-act="role-back" title="本文に戻る">← 戻る</button><span class="cmp-pane-t cmp-layer-t">語の役割で読む</span>'
+      ? '<button type="button" class="cmp-layer-back app-btn app-btn--sm" data-act="role-back" title="本文に戻る">← 戻る</button><span class="cmp-pane-t cmp-layer-t">語の役割で読む</span>'
       : S.ot && unit === 'collected'
       ? `<span class="cmp-pane-t">記録</span>${mob ? '' : panelBtnHtml('close', '右の欄を閉じる', true)}`
       : S.ot
@@ -1305,7 +1305,7 @@
 
   /* #771：右の欄の開閉のアイコン（枠と右側の仕切り） */
   const PANEL_ICO = '<svg class="cmp-panel-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M14.5 5v14"/></svg>';
-  const panelBtnHtml = (act, label, open) => `<button type="button" class="cmp-panel-b${open ? ' on' : ''}" data-act="${act}" aria-label="${label}" title="${label}">${PANEL_ICO}</button>`;
+  const panelBtnHtml = (act, label, open) => `<button type="button" class="cmp-panel-b${open ? ' on' : ''} app-btn app-btn--sm app-btn--icon" data-act="${act}" aria-label="${label}" title="${label}">${PANEL_ICO}</button>`;
   /* #617：面の復活の恒常導線。本文だけの1面（インスペクタを閉じた後など）のとき、その面のヘッダー末尾に右の欄を開くアイコンを出す（#771）。
      押すと直前に閉じた配置（無ければ標準）へ戻る。PC のみ。2面そろっているときは出さない */
   function addPaneHtml(idx) {
@@ -1550,7 +1550,7 @@
       ? `<div class="cmp-ichips" role="group" aria-label="用例の見方">${DIST_CHIPS.map((c) => `<button type="button" class="cmp-ichip${c.id === unit ? ' on' : ''}" data-idist="${c.id}" aria-pressed="${c.id === unit}">${esc(c.label)}</button>`).join('')}</div>`
       : '';
     /* #719：スマホの語の面は、本文の語のカードの「語義を見る」から開く全画面の詳細。上部に「← 本文」（戻ると本文の箇所・位置・選択はそのまま） */
-    const wdBack = mob ? `<button type="button" class="cmp-tbtn cmp-wd-back" data-act="wd-back" title="本文に戻る">← 戻る</button>` : '';
+    const wdBack = mob ? `<button type="button" class="cmp-tbtn cmp-wd-back app-btn app-btn--sm app-btn--ghost" data-act="wd-back" title="本文に戻る">← 戻る</button>` : '';
     return `${wdBack}<div class="cmp-itabs" role="tablist" aria-label="${mob ? '語義・用例' : '記録・語義・用例・関連箇所'}">${tabs}</div>${chips}`;
   }
   /* インスペクタのタブ・チップを替える。PC はインスペクタの中身（cfg.insp）だけを替え、面の並びは変えない。モバイルはその面の単位を替える */
@@ -1891,7 +1891,7 @@
     for (const c of cards) {
       const max = Math.max(1, ...c.dist.map((d) => d.count));
       const all = c.dist.reduce((x, d) => x + d.count, 0);
-      items.push({ vid: c.vid, html: `<li class="cmp-acard" data-vid="${esc(c.vid)}">${useHeadHtml(c, { sense: true, all: `この語義の用例 ${n(all)}` })}`
+      items.push({ vid: c.vid, html: `<li class="cmp-acard app-card app-card--sm app-card--mark" data-vid="${esc(c.vid)}">${useHeadHtml(c, { sense: true, all: `この語義の用例 ${n(all)}` })}`
         + `<ol class="cmp-adist" aria-label="この語義の著者別の用例数">${c.dist.map((d) => `<li class="cmp-adist-r${d.id === author.id ? ' is-cur' : ''}" data-author="${esc(d.id)}"><span class="cmp-adist-l">${esc(d.label)}</span><span class="cmp-adist-bar"><span style="width:${(d.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(d.count)}</span></li>`).join('')}</ol></li>` });
     }
     body.innerHTML = h + pinnedListHtml(items);
@@ -1938,7 +1938,7 @@
           return `<li class="cmp-adist-r" data-strong="${esc(p.strong)}"><span class="cmp-adist-l cmp-cdist-l"${lab ? ` title="${esc(lab)}"` : ''}><span class="cmp-gk-l">${esc(p.lemma)}</span>${lab ? `<span class="cmp-cdist-s">${esc(lab)}</span>` : ''}</span><span class="cmp-adist-bar"><span style="width:${(p.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(p.count)}</span></li>`;
         }).join('')}</ol>`;
       }
-      items.push({ vid: c.vid, html: `<li class="cmp-acard cmp-ccard" data-vid="${esc(c.vid)}" data-strong="${esc(c.strong)}">${head}${b}</li>` });
+      items.push({ vid: c.vid, html: `<li class="cmp-acard cmp-ccard app-card app-card--sm app-card--mark" data-vid="${esc(c.vid)}" data-strong="${esc(c.strong)}">${head}${b}</li>` });
     }
     body.innerHTML = h + pinnedListHtml(items);
   }
@@ -2022,7 +2022,7 @@
         cand = `<section class="cmp-syn-cand" aria-label="構文候補"><div class="cmp-syn-ch">構文候補<span class="cmp-syn-tag">候補</span><span class="cmp-syn-tn">判定した用例 ${n(syn.total)}</span></div><p class="cmp-syn-note">${esc(SYN_CAND_NOTE)}</p>`
           + (rows.length ? distHtml(rows, 0, { cand: true, aria: '構文候補と候補件数' }) : '<p class="cmp-cooc-none">2件以上の候補はありません。</p>') + '</section>';
       }
-      items.push({ vid: c.vid, html: `<li class="cmp-acard cmp-scard" data-vid="${esc(c.vid)}" data-strong="${esc(c.strong)}">${head}<div class="cmp-syn-fixed">${fixed}</div>${cand}</li>` });
+      items.push({ vid: c.vid, html: `<li class="cmp-acard cmp-scard app-card app-card--sm app-card--mark" data-vid="${esc(c.vid)}" data-strong="${esc(c.strong)}">${head}<div class="cmp-syn-fixed">${fixed}</div>${cand}</li>` });
     }
     body.innerHTML = h + pinnedListHtml(items);
   }
@@ -2074,7 +2074,7 @@
       if (others.length) {
         b += `<div class="cmp-dom-others"><span class="cmp-dom-ot">この語の他の語義</span>${others.map((o) => `<span class="cmp-dom-o" data-sid="${esc(o.id)}">語義 ${esc(o.num)}：${esc(o.dom.sub ? o.dom.sub.ja : o.dom.top.ja)}</span>`).join('')}</div>`;
       }
-      items.push({ vid: c.vid, html: `<li class="cmp-acard cmp-dcard" data-vid="${esc(c.vid)}" data-sid="${esc(c.sid)}">${head}${b}</li>` });
+      items.push({ vid: c.vid, html: `<li class="cmp-acard cmp-dcard app-card app-card--sm app-card--mark" data-vid="${esc(c.vid)}" data-sid="${esc(c.sid)}">${head}${b}</li>` });
     }
     body.innerHTML = h + pinnedListHtml(items) + domCreditHtml();
   }
@@ -2260,7 +2260,7 @@
   }
   const MINE_NOTE = '貼った本文はこの端末のブラウザにだけ保存され、どこにも送信されません。訳名ごとに分けて保存します。ブラウザのデータを消すと、貼った本文も消えます。';
   /* 「拡張から受け取る」（#565）：拡張機能が「ある」と合図したときだけ出す */
-  const mineExtBtn = () => `<button type="button" data-mine="ext" class="cmp-mine-extb"${extReady ? '' : ' hidden'} title="同じ端末の拡張機能に保存してある、この章の訳とメモを受け取ります">拡張から受け取る</button>`;
+  const mineExtBtn = () => `<button type="button" data-mine="ext" class="cmp-mine-extb app-btn app-btn--sm"${extReady ? '' : ' hidden'} title="同じ端末の拡張機能に保存してある、この章の訳とメモを受け取ります">拡張から受け取る</button>`;
   /* 受け取った観察メモ（#565 仕様5）：その節のブロックの中、訳の行の下に出す（文章は受け取ったまま。手を加えない） */
   const MEMO_MODE_JA = { gloss: '対応表示', greek: 'ギリシャ語のみ' };
   function mineMemoRows(v) {
@@ -2298,7 +2298,7 @@
   }
   /* 比較セットの一覧（各訳の取り込み状況）と、セット外の訳・セットへの追加 */
   function mineSetHtml(ch) {
-    const btn = (act, label, text, aria) => `<button type="button" data-mine="${act}" data-label="${esc(label)}"${aria ? ` aria-label="${esc(aria)}" title="${esc(aria)}"` : ''}>${text}</button>`;
+    const btn = (act, label, text, aria) => `<button type="button" class="app-btn app-btn--sm" data-mine="${act}" data-label="${esc(label)}"${aria ? ` aria-label="${esc(aria)}" title="${esc(aria)}"` : ''}>${text}</button>`;
     /* #689：訳名ごとの印（この端末だけ） */
     const own = ownLabels();
     const ownBox = (label) => `<label class="cmp-mine-own" title="${esc(`「${label}」を自分の訳としてコピーに入れる`)}"><input type="checkbox" class="cmp-mine-ownck" data-label="${esc(label)}"${own.has(label) ? ' checked' : ''} aria-label="${esc(`「${label}」を自分の訳としてコピーに入れる`)}">自分の訳としてコピーに入れる</label>`;
@@ -2326,8 +2326,8 @@
     }
     if (ch.set.length || outside.length) h += '<p class="cmp-mine-note">「セットから外す」は比較の並びから外すだけで、訳文は残ります。「訳文を削除」は、この箇所の訳文をこの端末から消します。</p>';
     if (ch.set.length || outside.length) h += '<p class="cmp-mine-note cmp-mine-ownnote">印を付けた訳名だけが、記録のコピー（書式つき・Markdown）に入ります。印はこの端末だけに保存します。</p>';
-    h += '<span class="cmp-mine-add"><input type="text" class="cmp-mine-addin" maxlength="60" placeholder="訳名" aria-label="比較セットに加える訳名">'
-      + '<span class="cmp-mine-act"><button type="button" data-mine="plan">比較セットに加える</button></span></span></div>';
+    h += '<span class="cmp-mine-add"><input type="text" class="cmp-mine-addin app-input app-input--sm" maxlength="60" placeholder="訳名" aria-label="比較セットに加える訳名">'
+      + '<span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-mine="plan">比較セットに加える</button></span></span></div>';
     return h;
   }
   /* 「自分の訳文」の表示（#708：研究画面の面は表示だけ）。入力系（貼り付け欄・訳名欄・貼り方の説明・拡張から受け取る・確認と修正・比較セットの管理・保存／やめる）は
@@ -2344,7 +2344,7 @@
     const view = mineView(ch);
     const known = mineKnownLabels(ch);
     const viewSel = known.length >= 2
-      ? `<select class="cmp-mine-view" aria-label="表示する訳">${ch.set.length >= 2 ? `<option value="${MINE_SET_VIEW}"${view === MINE_SET_VIEW ? ' selected' : ''}>比較セットを並べる（${ch.set.length}訳）</option>` : ''}`
+      ? `<select class="cmp-mine-view app-input app-input--sm" aria-label="表示する訳">${ch.set.length >= 2 ? `<option value="${MINE_SET_VIEW}"${view === MINE_SET_VIEW ? ' selected' : ''}>比較セットを並べる（${ch.set.length}訳）</option>` : ''}`
         + known.map((l) => `<option value="${esc(l)}"${view === l ? ' selected' : ''}>${esc(l)}だけ</option>`).join('') + '</select>'
       : '';
     const open = `<span class="cmp-mine-act">${MINE_POP_BTN}</span>`;
@@ -2382,7 +2382,7 @@
     const ch = mineChapter();
     const refText = mineRefText();
     const anyText = ch.entries.some((x) => mineHave(x).length);
-    const goBtn = mineGoto && mineGoto.msg === msg ? `<span class="cmp-mine-act"><button type="button" data-mine="goto" data-ref="${esc(mineGoto.ref)}">その箇所を開く</button></span>` : '';
+    const goBtn = mineGoto && mineGoto.msg === msg ? `<span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-mine="goto" data-ref="${esc(mineGoto.ref)}">その箇所を開く</button></span>` : '';
     const msgHtml = `<p class="cmp-mine-msg" role="status">${msg ? esc(msg) : ''}${goBtn}</p>`;
     let lab = label;
     if (lab == null) lab = ch.set.find((l) => !mineHave(mineEntry(ch, l)).length) || (ch.entries.length || ch.set.length ? '' : MINE_DEFAULT_LABEL);
@@ -2402,10 +2402,10 @@
       + '<details class="cmp-mine-how"><summary>貼り方</summary>'
       + `<p class="cmp-mine-guide">1節＝1行で、行の先頭に節番号（半角数字）を付けます（例「1 パウロは…」）。番号のない行は直前の節の続きになります。範囲外の節は取り込みません。訳名ごとに分けて保存し、同じ訳名で貼り直すと、この範囲の節が置き換わります。</p>`
       + `<p class="cmp-mine-guide">アプリのコピーもそのまま貼れます：新改訳アプリ（末尾に「書名　章節」の行）、ESV アプリ（先頭に「Matthew 1:1-3」、本文に [1] [2]）、bible.com の共有（末尾に URL）は、箇所を読み取って割り振りの確認画面を出します。印の無い文は、今開いている章の開始節から1行＝1節で割り振る確認画面になります（割れない段落は割りません）。</p></details>`
-      + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label" maxlength="60" value="${esc(lab)}" data-auto="${auto}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
-      + `<textarea class="cmp-mine-in" rows="8" aria-label="自分の訳文（${refText}）" spellcheck="false">${esc(pre)}</textarea>`
+      + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label app-input app-input--sm" maxlength="60" value="${esc(lab)}" data-auto="${auto}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
+      + `<textarea class="cmp-mine-in app-input" rows="8" aria-label="自分の訳文（${refText}）" spellcheck="false">${esc(pre)}</textarea>`
       + `<p class="cmp-mine-sum" role="status"${sum ? '' : ' hidden'}>${sum ? esc(sum.text) : ''}</p>`
-      + `<div class="cmp-mine-act cmp-mine-edbar"><button type="button" data-mine="import" class="is-primary">${sum && sum.review ? '確認して取り込む' : '取り込む'}</button>${anyText ? '<button type="button" data-mine="cancel">やめる</button>' : ''}${mineExtBtn()}</div>`
+      + `<div class="cmp-mine-act cmp-mine-edbar"><button type="button" data-mine="import" class="is-primary app-btn app-btn--primary app-btn--sm">${sum && sum.review ? '確認して取り込む' : '取り込む'}</button>${anyText ? '<button type="button" class="app-btn app-btn--sm" data-mine="cancel">やめる</button>' : ''}${mineExtBtn()}</div>`
       + `<p class="cmp-mine-note">${MINE_NOTE}</p>${msgHtml}${minePendingHtml()}${mineMemoNote()}</div>`;
   }
   /* #697：貼った時点の読み取り結果の要約（1行）。review＝確認画面を挟む形か（主ボタンの名前を「確認して取り込む」にする）。
@@ -2630,7 +2630,7 @@
     const where = R.fixed
       ? `${esc(mineBookName(R.book))} ${R.ch}章 ${mineRangeText(R.from, R.limit)}`
       : `${esc(mineBookName(R.book))} ${R.ch}章（今開いている章。別の章なら、先に箇所を移ってから貼り直してください）`;
-    const btn = (act, i, text, title, cls) => `<button type="button" data-mine="${act}"${i == null ? '' : ` data-i="${i}"`}${cls ? ` class="${cls}"` : ''}${title ? ` title="${esc(title)}"` : ''}>${text}</button>`;
+    const btn = (act, i, text, title, cls) => `<button type="button" data-mine="${act}"${i == null ? '' : ` data-i="${i}"`} class="${cls ? cls + ' app-btn--primary ' : ''}app-btn app-btn--sm"${title ? ` title="${esc(title)}"` : ''}>${text}</button>`;
     const vText = (i) => {
       const v = vs[i];
       const sg = R.segs[i];
@@ -2642,7 +2642,7 @@
     /* 「直す」を開いたかたまりの本文（書き換えと「ここで分ける」のカーソルに使う）と5つの操作 */
     const fixHtml = (i, vt) => {
       const sg = R.segs[i];
-      return `<textarea class="cmp-mine-rv-t" data-i="${i}" rows="${rows(sg.text)}" aria-label="${esc(vt)}の本文" spellcheck="false">${esc(sg.text)}</textarea>`
+      return `<textarea class="cmp-mine-rv-t app-input" data-i="${i}" rows="${rows(sg.text)}" aria-label="${esc(vt)}の本文" spellcheck="false">${esc(sg.text)}</textarea>`
         + '<span class="cmp-mine-act cmp-mine-fixops">'
         + btn('rv-gap+', i, '前に1節空ける', 'この訳がこの前の節を欠いているとき')
         + (sg.gap ? btn('rv-gap-', i, '空きを詰める') : '')
@@ -2658,12 +2658,12 @@
     let h = `<div class="cmp-mine-ed cmp-mine-rv" data-mode="${R.mode}">`
       + '<div class="cmp-mine-rv-sum">'
       + `<p class="cmp-mine-guide">割り振りの確認（${esc(MINE_ROUTE_JA[R.route] || R.route)}）</p>`
-      + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label cmp-mine-rv-label" maxlength="60" value="${esc(R.label)}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
+      + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label cmp-mine-rv-label app-input app-input--sm" maxlength="60" value="${esc(R.label)}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
       + `<dl class="cmp-mine-rv-dl"><dt>箇所</dt><dd>${where}</dd>`
       + `<dt>節数</dt><dd>${R.fixed ? `${R.limit - R.from + 1}節の範囲に、かたまり${R.segs.length}個` : `かたまり${R.segs.length}個`}</dd>`
       + '<dt>保存先</dt><dd>この端末のブラウザだけ</dd></dl>'
       /* 開始節は、箇所が貼った文から読めないとき（印の無い文・節番号つきの行）だけ */
-      + (R.fixed ? '' : `<label class="cmp-mine-lrow"><span>開始節</span><input type="number" class="cmp-mine-start" min="1" max="${R.limit || 200}" value="${R.start}" aria-label="最初のかたまりの節"></label>`)
+      + (R.fixed ? '' : `<label class="cmp-mine-lrow"><span>開始節</span><input type="number" class="cmp-mine-start app-input app-input--sm" min="1" max="${R.limit || 200}" value="${R.start}" aria-label="最初のかたまりの節"></label>`)
       + (R.dropped.length
         ? `<details class="cmp-mine-drop"><summary>取り込まない行（${R.dropped.length}行：参照行・権利の一文・見出し・URL）</summary><ul>${R.dropped.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></details>`
         : '')
@@ -2684,7 +2684,7 @@
         + `<div class="cmp-mine-step-h"><span class="cmp-mine-step-p">${i + 1}/${R.segs.length}</span><span class="cmp-mine-rv-v">${esc(vt.text)}</span></div>`
         + (open ? fixHtml(i, vt.text) : textHtml(i))
         + '<div class="cmp-mine-act cmp-mine-step-nav">'
-        + `<button type="button" data-mine="rv-prev"${i ? '' : ' disabled'}>← 前へ</button>`
+        + `<button type="button" class="app-btn app-btn--sm" data-mine="rv-prev"${i ? '' : ' disabled'}>← 前へ</button>`
         + btn('rv-fix', i, open ? '直すを閉じる' : '直す')
         + btn('rv-next', null, i < R.segs.length - 1 ? '合っている、次へ' : '合っている、保存へ', '', 'is-primary')
         + '</div></div>'
@@ -2843,7 +2843,7 @@
       const d = document.createElement('div');
       d.className = 'cmp-mine-ask';
       d.innerHTML = `<p class="cmp-mine-note">「${esc(label)}」のこの箇所（${mineRefText()}）の訳文を、この端末から削除します。取り消せません。</p>`
-        + `<span class="cmp-mine-act"><button type="button" data-mine="delete-yes" data-label="${esc(label)}">削除する</button><button type="button" data-mine="delete-no" data-label="${esc(label)}">やめる</button></span>`;
+        + `<span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-mine="delete-yes" data-label="${esc(label)}">削除する</button><button type="button" class="app-btn app-btn--sm" data-mine="delete-no" data-label="${esc(label)}">やめる</button></span>`;
       li.appendChild(d);
     }
     li.querySelector('[data-mine="delete-no"]').focus();
@@ -2887,7 +2887,7 @@
      開く：「自分の訳文を取り込む」（研究画面の面のボタン）・取り込みの案内。フォーカスはポップアップの中へ。
      閉じる：×・Esc・（PC）背景のクリック・「やめる」。貼った文や直しかけの内容が未保存なら、消える前に確かめる（控えは端末に置かない）。
      閉じたらフォーカスは開いたボタンへ戻す。研究画面の箇所・選択・スクロール位置は変えない（保存したときだけ、その場で表示を描き直す） */
-  const MINE_POP_BTN = '<button type="button" class="cmp-btn cmp-mine-popb" data-mine="pop" aria-haspopup="dialog">自分の訳文を取り込む</button>';
+  const MINE_POP_BTN = '<button type="button" class="cmp-btn cmp-mine-popb app-btn app-btn--sm" data-mine="pop" aria-haspopup="dialog">自分の訳文を取り込む</button>';
   const MP = { el: null, body: null, open: false, label: null, back: null, backKey: null, inert: [], ask: null, fitT: 0 };
   function minePopEnsure() {
     if (MP.el) return MP.el;
@@ -2898,10 +2898,10 @@
     el.innerHTML = '<div class="cmp-mpop-bg" data-mpop="bg"></div>'
       + '<div class="cmp-mpop-dlg" role="dialog" aria-modal="true" aria-labelledby="cmp-mpop-h" tabindex="-1">'
       + '<div class="cmp-mpop-head"><h2 class="cmp-mpop-t" id="cmp-mpop-h">自分の訳文を取り込む</h2><span class="cmp-mpop-ref"></span>'
-      + '<button type="button" class="cmp-x cmp-mpop-x" data-mpop="close" aria-label="閉じる" title="閉じる（Esc）">×</button></div>'
+      + '<button type="button" class="cmp-x cmp-mpop-x app-btn app-btn--sm app-btn--ghost app-btn--icon" data-mpop="close" aria-label="閉じる" title="閉じる（Esc）">×</button></div>'
       /* 未保存の内容を消す前の確認（ポップアップの中に出す。「戻る」なら内容はそのまま） */
       + '<div class="cmp-mpop-cf" role="alertdialog" aria-labelledby="cmp-mpop-cf-t" hidden><p class="cmp-mpop-cf-t" id="cmp-mpop-cf-t"></p>'
-      + '<span class="cmp-mine-act"><button type="button" data-mpop="cf-ok" class="is-primary"></button><button type="button" data-mpop="cf-no">戻る</button></span></div>'
+      + '<span class="cmp-mine-act"><button type="button" data-mpop="cf-ok" class="is-primary app-btn app-btn--primary app-btn--sm"></button><button type="button" class="app-btn app-btn--sm" data-mpop="cf-no">戻る</button></span></div>'
       + '<div class="cmp-mpop-b cmp-textlike"></div></div>';
     document.body.appendChild(el);
     MP.el = el;
@@ -3258,9 +3258,9 @@
   function minePendingHtml() {
     const p = minePending;
     if (!p || p.key !== mineChKey()) return '';
-    return `<div class="cmp-mine-pend" role="alert"><p>拡張機能から${p.payload.entries.length}訳とメモ${p.payload.memos.length}件を受け取りました。この端末に保存してある訳と、訳名が同じで本文が違うものがあります：${p.conflicts.map((l) => `「${esc(l)}」`).join('・')}。どうしますか。</p>`
-      + '<span class="cmp-mine-act"><button type="button" data-mine="ext-over" title="受け取った節で上書きします（受け取りに無い節は残します）">上書きする</button>'
-      + `<button type="button" data-mine="ext-rename" title="「訳名（${EXT_ALT}）」の訳名で加えます">別名で追加する</button><button type="button" data-mine="ext-cancel">やめる</button></span></div>`;
+    return `<div class="cmp-mine-pend app-card app-card--sm" role="alert"><p>拡張機能から${p.payload.entries.length}訳とメモ${p.payload.memos.length}件を受け取りました。この端末に保存してある訳と、訳名が同じで本文が違うものがあります：${p.conflicts.map((l) => `「${esc(l)}」`).join('・')}。どうしますか。</p>`
+      + '<span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-mine="ext-over" title="受け取った節で上書きします（受け取りに無い節は残します）">上書きする</button>'
+      + `<button type="button" class="app-btn app-btn--sm" data-mine="ext-rename" title="「訳名（${EXT_ALT}）」の訳名で加えます">別名で追加する</button><button type="button" class="app-btn app-btn--sm" data-mine="ext-cancel">やめる</button></span></div>`;
   }
   /* 貼り付けた1行目が拡張機能のラベルの形なら、訳名欄を訳名で埋める（本人が訳名欄を触った後は触らない） */
   main.addEventListener('input', (e) => {
@@ -3306,7 +3306,7 @@
     const marked = it.judgment === 'affects';
     const ex = CD.na28Excerpt(it);
     const vs = it.verseFrom === it.verseTo ? String(it.verseFrom) : `${it.verseFrom}–${it.verseTo}`;
-    return `<li class="cmp-na28-i${marked ? ' is-marked' : ''}" data-v="${it.verseFrom}"><div class="cmp-na28-h"><span class="cmp-na28-v">${esc(S.ref.ch)}:${esc(vs)}</span><span class="cmp-na28-t">${esc(it.diffType)}</span></div>`
+    return `<li class="cmp-na28-i${marked ? ' is-marked' : ''} app-card app-card--sm${marked ? ' app-card--mark' : ''}" data-v="${it.verseFrom}"><div class="cmp-na28-h"><span class="cmp-na28-v">${esc(S.ref.ch)}:${esc(vs)}</span><span class="cmp-na28-t">${esc(it.diffType)}</span></div>`
       + `<dl class="cmp-na28-r"><dt>SBLGNT</dt>${na28ReadingDd(ex.sbl)}<dt>NA28</dt>${na28ReadingDd(ex.na28)}</dl>`
       + (marked && it.note ? `<p class="cmp-na28-n">${esc(it.note)}</p>` : '') + '</li>';
   }
@@ -3398,14 +3398,14 @@
     const row = CD.linkRow(kind, S.ref, v, label);
     if (!row) return '';
     const done = collReady() && COLL.items.some((x) => CD.sameLink(x, row));
-    return `<button type="button" class="cmp-coll-add cmp-link-rec${done ? ' is-done' : ''}" data-link="rec" data-kind="${esc(kind)}" data-v="${Number(v)}" data-ref="${esc(label)}"${done || !collReady() ? ' disabled' : ''}>${done ? '記録しました' : '＋ 記録する'}</button>`;
+    return `<button type="button" class="cmp-coll-add cmp-link-rec${done ? ' is-done' : ''} app-btn app-btn--sm" data-link="rec" data-kind="${esc(kind)}" data-v="${Number(v)}" data-ref="${esc(label)}"${done || !collReady() ? ' disabled' : ''}>${done ? '記録しました' : '＋ 記録する'}</button>`;
   }
   /* #771：押すと移る行の右端に付ける矢印 */
   const GO_ICO = ICO('right', 16);
   /* 箇所1つ（並行箇所の注釈・相互参照の列で同じ形）。#771：行の全体（箇所名・本文の冒頭）を1つのボタンにし、右端の矢印で「移る」ことを形で示す。v＝つながりの起点の節（開いている箇所の中） */
   function linkItemHtml(kind, it, names) {
     const lab = CL.displayLabel(it.a, names);
-    return `<li class="cmp-link-i" data-kind="${kind}" data-v="${Number(it.v)}">`
+    return `<li class="cmp-link-i app-card app-card--sm" data-kind="${kind}" data-v="${Number(it.v)}">`
       + `<button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(it.a)}"><span class="cmp-link-l">${kind === 'parallel' ? `<span class="cmp-na28-v">${esc(S.ref.ch)}:${esc(it.v)}</span>` : ''}${esc(lab)}</span>${GO_ICO}`
       + `<span class="cmp-link-t" data-snip="${esc(it.a)}"></span>`
       + (it.w ? `<span class="cmp-link-gk" data-gk="${esc(it.a)}" data-d="${esc(it.d)}"></span>` : '')
@@ -3473,11 +3473,11 @@
     for (const x of shown) {
       const it = { a: x.ref, v };
       if (x.dup) {
-        h += `<li class="cmp-link-i is-dup" data-kind="xref" data-v="${Number(v)}"><button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(x.ref)}"><span class="cmp-link-l">${esc(CL.displayLabel(x.ref, names))}</span><span class="cmp-link-dup">並行箇所</span>${GO_ICO}</button></li>`;
+        h += `<li class="cmp-link-i is-dup app-card app-card--sm app-card--dashed" data-kind="xref" data-v="${Number(v)}"><button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(x.ref)}"><span class="cmp-link-l">${esc(CL.displayLabel(x.ref, names))}</span><span class="cmp-link-dup">並行箇所</span>${GO_ICO}</button></li>`;
       } else h += linkItemHtml('xref', it, names);
     }
     h += '</ol>';
-    if (!all && list.length > shown.length) h += `<p class="cmp-link-more-p"><button type="button" class="cmp-btn cmp-link-more" data-link="more" data-key="${esc(key)}">もっと見る（残り${list.length - shown.length}件）</button></p>`;
+    if (!all && list.length > shown.length) h += `<p class="cmp-link-more-p"><button type="button" class="cmp-btn cmp-link-more app-btn app-btn--sm" data-link="more" data-key="${esc(key)}">もっと見る（残り${list.length - shown.length}件）</button></p>`;
     h += `<p class="cmp-link-src">${esc(CL.XREF_NOTICE)}</p>`;
     return { n: list.length, h };
   }
@@ -3848,7 +3848,7 @@
     }
   }
   function cardHtml(c) {
-    const link = c.linkStrong ? `<a class="cmp-wordlink cmp-btn" href="/ja/word/${esc(c.linkStrong)}/" target="_blank" rel="noopener">語ページへ</a>` : '';
+    const link = c.linkStrong ? `<a class="cmp-wordlink cmp-btn app-btn app-btn--sm" href="/ja/word/${esc(c.linkStrong)}/" target="_blank" rel="noopener">語ページへ</a>` : '';
     let sense;
     if (c.kind === 'sense' && c.sense.multi) {
       /* 複数割り振り：候補の語義をすべて示し、確定ではないことを注記する（どれか1つに決めない） */
@@ -3862,7 +3862,7 @@
     } else {
       sense = `<div class="cmp-fb"><span class="cmp-badge is-fb">語義の記載なし</span><span class="cmp-fb-g">${esc(c.gloss)}</span></div>`;
     }
-    return `<li class="cmp-card is-${c.kind}" data-vid="${esc(c.vid)}" data-token-card="${esc(c.tokenId)}">
+    return `<li class="cmp-card is-${c.kind} app-card app-card--sm${c.kind === 'sense' ? ' app-card--mark' : ''}" data-vid="${esc(c.vid)}" data-token-card="${esc(c.tokenId)}">
       <button type="button" class="cmp-card-h" aria-expanded="false"><span class="cmp-card-gk">${esc(c.text)}</span><span class="cmp-card-sum">${esc(c.kind === 'sense' ? c.sense.label : c.gloss)}</span></button>
       <div class="cmp-card-b"><dl class="cmp-card-m"><dt>見出し語</dt><dd><span class="cmp-gk-l">${esc(c.lemma)}</span>（${esc(c.strong)}）</dd>${c.morphText ? `<dt>語形</dt><dd>${esc(c.morphText)}</dd>` : ''}</dl>${sense}<div class="cmp-card-a">${LKUI.entryHtml(c.vid)}${collBtnHtml(c)}${link}</div><section class="cmp-gc" aria-label="構文の候補" hidden></section></div></li>`;
   }
@@ -3969,7 +3969,7 @@
     if (!ptr) return '';
     const done = collReady() && COLL.items.some((x) => CD.sameWordCard(x, ptr));
     const label = icon ? (done ? `${ICO('check', 18)}<span>記録済み</span>` : `${ICO('plus', 18)}<span>記録する</span>`) : (done ? '記録済み' : '＋ 記録する');
-    return `<button type="button" class="cmp-coll-add${done ? ' is-done' : ''}" data-coll="card" data-vid="${esc(c.vid)}"${done || !collReady() ? ' disabled' : ''}${!done && COLL.state === 'error' ? ' title="記録を読み込めていません（「記録」の「読み込み直す」）"' : ''}>${label}</button>`;
+    return `<button type="button" class="cmp-coll-add${done ? ' is-done' : ''} app-btn app-btn--sm" data-coll="card" data-vid="${esc(c.vid)}"${done || !collReady() ? ' disabled' : ''}${!done && COLL.state === 'error' ? ' title="記録を読み込めていません（「記録」の「読み込み直す」）"' : ''}>${label}</button>`;
   }
   /* 読み込み・追加・削除のあとで、バーの件数・カードのボタン・「集めたもの」の面を今の状態にそろえる */
   function collRefresh(msg) {
@@ -4033,8 +4033,8 @@
     const other = t.locked && S.selMade && !(S.selVerse === t.from && S.selVerse === t.to) && S.verses.includes(S.selVerse);
     return `<h3 class="cmp-coll-tgt-main" id="cmp-coll-tgt-h">${esc(whole ? 'この箇所全体' : collRangeText(t.from, t.to))}にメモ</h3>`
       + '<span class="cmp-mine-act">'
-      + (other ? `<button type="button" data-coll="retarget">${esc(collRangeText(S.selVerse, S.selVerse))}に変える</button>` : '')
-      + (S.verses.length > 1 && !whole ? '<button type="button" data-coll="whole">全体に戻す</button>' : '') + '</span>';
+      + (other ? `<button type="button" class="app-btn app-btn--sm" data-coll="retarget">${esc(collRangeText(S.selVerse, S.selVerse))}に変える</button>` : '')
+      + (S.verses.length > 1 && !whole ? '<button type="button" class="app-btn app-btn--sm" data-coll="whole">全体に戻す</button>' : '') + '</span>';
   }
   /* 節の選択が変わったとき、書きかけの文は消さずに、見出し（対象）・節の欄・キャンセルだけをそろえる */
   function collSyncTarget() {
@@ -4055,7 +4055,7 @@
     body.classList.add('cmp-coll');
     if (!collReady()) {
       if (COLL.state === 'error' && COLL.key === collKey()) {
-        body.innerHTML = '<p class="cmp-empty">記録を読み込めませんでした。接続を確かめてください。</p><span class="cmp-mine-act"><button type="button" data-coll="reload">読み込み直す</button></span>';
+        body.innerHTML = '<p class="cmp-empty">記録を読み込めませんでした。接続を確かめてください。</p><span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-coll="reload">読み込み直す</button></span>';
       } else body.innerHTML = '<p class="cmp-loading">読み込み中…</p>';
       return;
     }
@@ -4082,22 +4082,22 @@
     /* #771：メモの入力欄を先頭に置く。対象は見出し1つ（collTargetHtml）、保存先は保存ボタンの横の1行だけ */
     const tgt = collTarget();
     let h = `<div class="cmp-coll-form"><div class="cmp-coll-tgt" role="status">${collTargetHtml()}</div>`
-      + `<textarea class="cmp-mine-in cmp-coll-in" rows="3" maxlength="${CD.COLLECT_BODY_MAX}" aria-labelledby="cmp-coll-tgt-h">${esc(COLL.draft.text)}</textarea>`
+      + `<textarea class="cmp-mine-in cmp-coll-in app-input" rows="3" maxlength="${CD.COLLECT_BODY_MAX}" aria-labelledby="cmp-coll-tgt-h">${esc(COLL.draft.text)}</textarea>`
       + (S.verses.length > 1 ? '<details class="cmp-coll-widen"><summary>節の範囲を選ぶ</summary><div class="cmp-coll-frow">'
-        + `<select class="cmp-coll-f" aria-label="開始節">${collVerseOpts(tgt.from)}</select><span>–</span><select class="cmp-coll-t" aria-label="終了節">${collVerseOpts(tgt.to)}</select><span>節</span></div></details>` : '')
-      + '<div class="cmp-coll-save"><span class="cmp-mine-act"><button type="button" class="is-primary" data-coll="save">保存する</button>'
-      + `<button type="button" data-coll="cancel"${COLL.draft.text || COLL.draft.locked ? '' : ' hidden'}>キャンセル</button></span><span class="cmp-coll-dest">${esc(COLL_DEST)}</span></div>`
+        + `<select class="cmp-coll-f app-input app-input--sm" aria-label="開始節">${collVerseOpts(tgt.from)}</select><span>–</span><select class="cmp-coll-t app-input app-input--sm" aria-label="終了節">${collVerseOpts(tgt.to)}</select><span>節</span></div></details>` : '')
+      + '<div class="cmp-coll-save"><span class="cmp-mine-act"><button type="button" class="is-primary app-btn app-btn--primary app-btn--sm" data-coll="save">保存する</button>'
+      + `<button type="button" class="app-btn app-btn--sm" data-coll="cancel"${COLL.draft.text || COLL.draft.locked ? '' : ' hidden'}>キャンセル</button></span><span class="cmp-coll-dest">${esc(COLL_DEST)}</span></div>`
       + `<p class="cmp-mine-msg cmp-coll-msg" role="status"${msg ? '' : ' hidden'}>${esc(msg || '')}</p></div>`;
     h += `<p class="cmp-coll-lead">${items.length ? `この箇所の記録（${items.length}件）` : '記録はまだありません。'}</p>`;
     h += hlHereHtml();   /* #692：この箇所のハイライト（再浮上）。無い箇所では節ごと出さない */
     if (cards.length) {
       h += '<h3 class="cmp-coll-h">語カード</h3><ul class="cmp-coll-list">';
       for (const x of cards) {
-        h += `<li class="cmp-coll-i is-card" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><span class="cmp-coll-v">${vtext(x)}</span><span class="cmp-gk-l">${esc(x.lemma)}</span>`
+        h += `<li class="cmp-coll-i is-card app-card app-card--sm app-card--mark" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><span class="cmp-coll-v">${vtext(x)}</span><span class="cmp-gk-l">${esc(x.lemma)}</span>`
           + (x.strong ? `<span class="cmp-badge">${esc(x.strong)}</span>` : '')
           + senseHtml(x)
-          + (x.strong ? `<a class="cmp-wordlink cmp-btn" href="/ja/word/${esc(x.strong)}/" target="_blank" rel="noopener">語ページへ</a>` : '')
-          + `<span class="cmp-mine-act"><button type="button" data-coll="del" data-id="${esc(x.id)}">外す</button></span></li>`;
+          + (x.strong ? `<a class="cmp-wordlink cmp-btn app-btn app-btn--sm" href="/ja/word/${esc(x.strong)}/" target="_blank" rel="noopener">語ページへ</a>` : '')
+          + `<span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-coll="del" data-id="${esc(x.id)}">外す</button></span></li>`;
       }
       h += '</ul>';
     }
@@ -4107,11 +4107,11 @@
       const names = bookNames();
       h += '<h3 class="cmp-coll-h">記録した箇所</h3><ul class="cmp-coll-list">';
       for (const x of links) {
-        h += `<li class="cmp-coll-i is-link" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><span class="cmp-coll-v">${vtext(x)}</span>`
+        h += `<li class="cmp-coll-i is-link app-card app-card--sm" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><span class="cmp-coll-v">${vtext(x)}</span>`
           + `<span class="cmp-badge">${x.kind === 'parallel' ? '並行箇所' : x.kind === 'search' ? (CD.isLookupRow(x) ? '『調べる』から' : '検索から') : '相互参照'}</span>`
           + `<button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(x.citation)}"><span class="cmp-link-l">${esc(CL ? CL.displayLabel(x.citation, names) : x.citation)}</span>${GO_ICO}</button>`
           + (x.kind === 'search' && x.body ? `<span class="cmp-coll-src" title="出典（記録したときの検索条件の要約）">${esc(x.body)}</span>` : '')
-          + `<span class="cmp-mine-act"><button type="button" data-coll="del" data-id="${esc(x.id)}">外す</button></span></li>`;
+          + `<span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-coll="del" data-id="${esc(x.id)}">外す</button></span></li>`;
       }
       h += '</ul>';
     }
@@ -4120,8 +4120,8 @@
     if (passages.length) {
       h += '<h3 class="cmp-coll-h">記録した節</h3><ul class="cmp-coll-list">';
       for (const x of passages) {
-        h += `<li class="cmp-coll-i is-passage" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><span class="cmp-coll-v">${vtext(x)}</span><span class="cmp-badge">ハイライトから</span>`
-          + `<span class="cmp-mine-act"><button type="button" data-coll="del" data-id="${esc(x.id)}">外す</button></span></li>`;
+        h += `<li class="cmp-coll-i is-passage app-card app-card--sm" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><span class="cmp-coll-v">${vtext(x)}</span><span class="cmp-badge">ハイライトから</span>`
+          + `<span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-coll="del" data-id="${esc(x.id)}">外す</button></span></li>`;
       }
       h += '</ul>';
     }
@@ -4131,10 +4131,10 @@
       h += `<h3 class="cmp-coll-h">${title}</h3><ul class="cmp-coll-list">`;
       for (const x of list) {
         const editing = COLL.editing === x.id;
-        h += `<li class="cmp-coll-i is-note" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><div class="cmp-coll-ih"><span class="cmp-coll-v">${vtext(x)}</span>`
-          + (editing ? '' : `<span class="cmp-mine-act"><button type="button" data-coll="edit" data-id="${esc(x.id)}">書き直す</button><button type="button" data-coll="del" data-id="${esc(x.id)}">削除</button></span>`) + '</div>'
+        h += `<li class="cmp-coll-i is-note app-card app-card--sm" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><div class="cmp-coll-ih"><span class="cmp-coll-v">${vtext(x)}</span>`
+          + (editing ? '' : `<span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-coll="edit" data-id="${esc(x.id)}">書き直す</button><button type="button" class="app-btn app-btn--sm" data-coll="del" data-id="${esc(x.id)}">削除</button></span>`) + '</div>'
           + (editing
-            ? `<div class="cmp-coll-ed"><textarea class="cmp-mine-in cmp-coll-in" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="${title}を書き直す">${esc(x.body)}</textarea><span class="cmp-mine-act"><button type="button" data-coll="update" data-id="${esc(x.id)}">保存する</button><button type="button" data-coll="edit-cancel">やめる</button></span></div>`
+            ? `<div class="cmp-coll-ed"><textarea class="cmp-mine-in cmp-coll-in app-input" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="${title}を書き直す">${esc(x.body)}</textarea><span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-coll="update" data-id="${esc(x.id)}">保存する</button><button type="button" class="app-btn app-btn--sm" data-coll="edit-cancel">やめる</button></span></div>`
             : `<div class="cmp-coll-body">${esc(x.body)}</div>`)
           + '</li>';
       }
@@ -4143,13 +4143,13 @@
     /* #686：箇所の記録を原稿へ渡すコピー（2形だけ）。コピーできる中身が無い箇所では出さない */
     if (collCopyDoc()) {
       h += '<div class="cmp-coll-copy" role="group" aria-label="この箇所の記録をコピー">'
-        + '<button type="button" class="cmp-btn" data-coll="copy-html">書式つきでコピー（Word・Pages向け）</button>'
-        + '<button type="button" class="cmp-btn" data-coll="copy-md">Markdownでコピー（Notion・Obsidian向け）</button></div>'
+        + '<button type="button" class="cmp-btn app-btn app-btn--sm" data-coll="copy-html">書式つきでコピー（Word・Pages向け）</button>'
+        + '<button type="button" class="cmp-btn app-btn app-btn--sm" data-coll="copy-md">Markdownでコピー（Notion・Obsidian向け）</button></div>'
         + '<div class="cmp-coll-copyfb" hidden></div>';
     }
     const outside = COLL.items.length - items.length;
     if (outside > 0) h += `<p class="cmp-mine-note">この章のほかの節の記録：${outside}件</p>`;
-    h += '<p class="cmp-coll-tr"><button type="button" class="cmp-btn" data-coll="mine">自分の訳文を取り込む</button></p>';   /* #771：自分の訳文の取り込み・管理の入口（この端末だけ。アカウントへは送らない） */
+    h += '<p class="cmp-coll-tr"><button type="button" class="cmp-btn app-btn app-btn--sm" data-coll="mine">自分の訳文を取り込む</button></p>';   /* #771：自分の訳文の取り込み・管理の入口（この端末だけ。アカウントへは送らない） */
     h += hlAllHtml();   /* #692：ハイライトの一覧（記録の箇所の束には混ぜない） */
     /* #741：保存する中身の説明は初めて知りたいときだけ開く（常時は見出し1行）。#771：語カードが無いときは出さない */
     if (cards.length) h += `<details class="cmp-coll-about"><summary>語カードに保存するもの</summary>${COLL_NOTES.map((t) => `<p class="cmp-mine-note">${esc(t)}</p>`).join('')}</details>`;
@@ -4219,8 +4219,8 @@
     /* 書けなかった：成功にしない。選んで手でコピーできる形で出す */
     if (!fb) return;
     fb.innerHTML = '<p class="cmp-mine-note" role="status">コピーできませんでした（このブラウザでは自動でコピーできません）。下の文を選んでコピーしてください。</p>'
-      + `<textarea class="cmp-mine-in cmp-coll-copyta" rows="8" readonly aria-label="コピーする文（${esc(how)}）">${esc(fmt === 'md' ? doc.markdown : doc.text)}</textarea>`
-      + '<span class="cmp-mine-act"><button type="button" data-coll="copy-close">閉じる</button></span>';
+      + `<textarea class="cmp-mine-in cmp-coll-copyta app-input" rows="8" readonly aria-label="コピーする文（${esc(how)}）">${esc(fmt === 'md' ? doc.markdown : doc.text)}</textarea>`
+      + '<span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-coll="copy-close">閉じる</button></span>';
     fb.hidden = false;
     const ta = fb.querySelector('textarea');
     try { ta.focus(); ta.select(); } catch (_) { /* 選べなくても文は見える */ }
@@ -4430,8 +4430,8 @@
       ? `<span class="cmp-coll-v">${esc(h.verse)}節</span>`
       : (nt ? `<button type="button" class="cmp-link-go" data-hl="go" data-key="${esc(k)}" ><span class="cmp-link-l">${esc(place)}</span>${GO_ICO}</button>` : `<span class="cmp-coll-v">${esc(place)}</span><span class="cmp-badge">七十人訳</span>`);
     const rec = !nt ? ''
-      : `<button type="button" class="cmp-coll-add cmp-hl-rec${done ? ' is-done' : ''}" data-hl="rec" data-key="${esc(k)}"${done || busy ? ' disabled' : ''}>${done ? '記録済み' : '＋ 記録する'}</button>`;
-    return `<li class="cmp-hl-i" data-key="${esc(k)}" data-color="${esc(h.color)}"><div class="cmp-hl-h">`
+      : `<button type="button" class="cmp-coll-add cmp-hl-rec${done ? ' is-done' : ''} app-btn app-btn--sm" data-hl="rec" data-key="${esc(k)}"${done || busy ? ' disabled' : ''}>${done ? '記録済み' : '＋ 記録する'}</button>`;
+    return `<li class="cmp-hl-i app-card app-card--sm app-card--dashed" data-key="${esc(k)}" data-color="${esc(h.color)}"><div class="cmp-hl-h">`
       + `<span class="cmp-hl-dot is-${esc(h.color)}" role="img" aria-label="${esc(HL_COLOR_JA[h.color] || '')}" title="${esc(HL_COLOR_JA[h.color] || '')}"></span>`
       + `${head}${target}${rec}</div>`
       + (nt ? `<p class="cmp-link-t cmp-hl-t" data-hl-snip="${esc(k)}"></p>` : '')
@@ -4450,7 +4450,7 @@
   function hlAllHtml() {
     if (HLS.state !== 'error' && !(HLS.state === 'ready' && HLS.items.length)) return '';
     let h = '<section class="cmp-hl-all" aria-label="ハイライト"><h3 class="cmp-coll-h">ハイライト</h3>';
-    if (HLS.state === 'error') h += '<p class="cmp-hl-empty" role="status">ハイライトを読み込めませんでした。接続を確かめてください。</p><span class="cmp-mine-act"><button type="button" data-hl="reload">読み込み直す</button></span>';
+    if (HLS.state === 'error') h += '<p class="cmp-hl-empty" role="status">ハイライトを読み込めませんでした。接続を確かめてください。</p><span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-hl="reload">読み込み直す</button></span>';
     else {
       const order = {};
       bookList().forEach((b, i) => { order[b.key] = i; });
@@ -4695,15 +4695,15 @@
     const where = `${bk ? bk.name : S.ref.book} ${S.ref.ch}:${Number(t.verse)}`;
     const lemma = (c && c.lemma) || t.lemma || '';
     /* 「＋ 記録する」は語の面のカードと同じ部品（記録済み・読み込み中・エラーの表示も同じ） */
-    const rec = c ? collBtnHtml(c, { icon: true }) : `<button type="button" class="cmp-coll-add" disabled>${ICO('plus', 18)}<span>記録する</span></button>`;
+    const rec = c ? collBtnHtml(c, { icon: true }) : `<button type="button" class="cmp-coll-add app-btn app-btn--sm" disabled>${ICO('plus', 18)}<span>記録する</span></button>`;
     /* #719 段階1：順序は 意味（大きく）→ 表層形・見出し語・箇所 → 操作3つ。閉じ方・記録の動作は #713 のまま。
        #771：この語から組み立てた条件のチップは出さず、「この条件で調べる」1つにする（条件は「調べる」の画面で見える） */
     el.innerHTML = `<div class="cmp-wc-top"><div class="cmp-wc-s">${wcSenseHtml(c)}</div>`
-      + `<button type="button" class="cmp-ibtn cmp-wc-x" data-wc="close" aria-label="閉じる（語の選択も外します）" title="閉じる（語の選択も外します）">${ICO('close', 22)}</button></div>`
+      + `<button type="button" class="cmp-ibtn cmp-wc-x app-btn app-btn--ghost app-btn--icon" data-wc="close" aria-label="閉じる（語の選択も外します）" title="閉じる（語の選択も外します）">${ICO('close', 22)}</button></div>`
       + `<div class="cmp-wc-h"><span class="cmp-wc-gk">${esc((c && c.text) || t.text || '')}</span>${lemma ? `<span class="cmp-gk-l cmp-wc-l">${esc(lemma)}</span>` : ''}<span class="cmp-wc-ref">${esc(where)}</span></div>`
-      + `<div class="cmp-wc-a"><button type="button" class="cmp-btn cmp-btn-primary" data-wc="sense">${ICO('sense', 18)}<span>語義を見る</span></button>`
-      + `<button type="button" class="cmp-btn" data-wc="lookup">${ICO('search', 18)}<span>この条件で調べる</span></button>`
-      + `<button type="button" class="cmp-btn" data-wc="memo" title="この節にメモ">${ICO('record', 18)}<span>メモ</span></button>`
+      + `<div class="cmp-wc-a"><button type="button" class="cmp-btn cmp-btn-primary app-btn app-btn--primary app-btn--sm" data-wc="sense">${ICO('sense', 18)}<span>語義を見る</span></button>`
+      + `<button type="button" class="cmp-btn app-btn app-btn--sm" data-wc="lookup">${ICO('search', 18)}<span>この条件で調べる</span></button>`
+      + `<button type="button" class="cmp-btn app-btn app-btn--sm" data-wc="memo" title="この節にメモ">${ICO('record', 18)}<span>メモ</span></button>`
       + `${rec}</div>`;
     el.hidden = false;
     positionFloating();
@@ -4786,10 +4786,10 @@
     Object.assign(MEMO, { open: true, book: S.ref.book, ch: Number(S.ref.ch), verse: v, from: from || 'fab', saving: false });
     el.innerHTML = '<div class="cmp-memo-bg" data-memo="close"></div>'
       + '<div class="cmp-memo-p" role="dialog" aria-modal="true" aria-labelledby="cmp-memo-h">'
-      + `<div class="cmp-memo-top"><h2 id="cmp-memo-h">${esc(memoPlace())} にメモ</h2><button type="button" class="cmp-ibtn" data-memo="close" aria-label="メモを閉じる" title="閉じる（書きかけは残ります）">${ICO('close', 22)}</button></div>`
-      + `<textarea class="cmp-mine-in cmp-memo-in" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="メモの本文（自分で書いたもの）" placeholder="気づいたことを書く"></textarea>`
+      + `<div class="cmp-memo-top"><h2 id="cmp-memo-h">${esc(memoPlace())} にメモ</h2><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-memo="close" aria-label="メモを閉じる" title="閉じる（書きかけは残ります）">${ICO('close', 22)}</button></div>`
+      + `<textarea class="cmp-mine-in cmp-memo-in app-input" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="メモの本文（自分で書いたもの）" placeholder="気づいたことを書く"></textarea>`
       + '<p class="cmp-memo-msg" role="status" hidden></p>'
-      + '<button type="button" class="cmp-btn cmp-btn-primary cmp-memo-save" data-memo="save">保存する</button><p class="cmp-memo-note">' + esc(COLL_DEST_MEMO) + '</p></div>';
+      + '<button type="button" class="cmp-btn cmp-btn-primary cmp-memo-save app-btn app-btn--primary" data-memo="save">保存する</button><p class="cmp-memo-note">' + esc(COLL_DEST_MEMO) + '</p></div>';
     el.hidden = false;
     memoFit();
     const t = el.querySelector('textarea');
@@ -4961,7 +4961,7 @@
     const t = S.selVid ? S.byVid.get(S.selVid) : null;
     main.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-wsel').forEach((bar) => {
       if (!t) { bar.hidden = true; bar.innerHTML = ''; return; }
-      if (!bar.firstChild) bar.innerHTML = '<button type="button" class="cmp-wsel-x" data-act="wsel-close" title="語を閉じて、節の語の一覧に戻る">← 戻る</button>';
+      if (!bar.firstChild) bar.innerHTML = '<button type="button" class="cmp-wsel-x app-btn app-btn--sm" data-act="wsel-close" title="語を閉じて、節の語の一覧に戻る">← 戻る</button>';
       bar.hidden = false;
     });
   }
@@ -5253,20 +5253,20 @@
   function exportHtml() {
     const n = EXP.n;
     const items = n ? [['自分のメモ', n.memo], ['自分の訳文', n.translation], ['記録した箇所', n.link]].filter((x) => x[1]) : [];
-    let h = `<button type="button" class="cmp-ibtn cmp-exp-x" data-act="export-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button>`
+    let h = `<button type="button" class="cmp-ibtn cmp-exp-x app-btn app-btn--ghost app-btn--icon" data-act="export-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button>`
       + '<h2 class="cmp-exp-h" id="cmp-export-h">書き出す</h2>';
     if (EXP.state === 'loading') h += '<p class="cmp-note" role="status">書き出せるものを数えています…</p>';
     else if (EXP.state === 'error') h += '<p class="cmp-note" role="status">件数を確かめられませんでした。書き出しはそのまま試せます。</p>';
     if (EXP.state === 'ready' && !items.length) {
       h += '<p class="cmp-exp-empty">書き出せるメモ・訳文はまだありません。</p>'
-        + '<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="coll">記録を開く</button></p>';
+        + '<p class="cmp-exp-act"><button type="button" class="cmp-btn app-btn app-btn--sm" data-exp="coll">記録を開く</button></p>';
     } else {
       if (items.length) h += `<p class="cmp-exp-lead" id="cmp-exp-l">すべての箇所の記録</p><ul class="cmp-exp-items" aria-labelledby="cmp-exp-l">${items.map((x) => `<li><span>${x[0]}</span><b>${x[1]}件</b></li>`).join('')}</ul>`;
       const dis = (k) => (EXP.busy ? ' disabled' : '') + (EXP.busy === k ? ' aria-busy="true"' : '');
-      h += `<p class="cmp-exp-act"><button type="button" class="cmp-btn" data-exp="txt"${dis('txt')}>テキストで書き出す</button><button type="button" class="cmp-btn" data-exp="docx"${dis('docx')}>Word で書き出す</button></p>`;
+      h += `<p class="cmp-exp-act"><button type="button" class="cmp-btn app-btn app-btn--sm" data-exp="txt"${dis('txt')}>テキストで書き出す</button><button type="button" class="cmp-btn app-btn app-btn--sm" data-exp="docx"${dis('docx')}>Word で書き出す</button></p>`;
     }
     if (EXP.msg) h += `<p class="cmp-exp-msg" role="alert">${esc(EXP.msg)}</p>`;
-    h += `<a class="cmp-exp-all" href="${esc(accountHref())}#acct-export-h"><span>全部の控え<small>語カード・ハイライトを含む</small></span><span class="cmp-exp-go">アカウント設定${ICO('next', 18)}</span></a>`;
+    h += `<a class="cmp-exp-all app-card" href="${esc(accountHref())}#acct-export-h"><span>全部の控え<small>語カード・ハイライトを含む</small></span><span class="cmp-exp-go">アカウント設定${ICO('next', 18)}</span></a>`;
     return h;
   }
   function renderExport() {
@@ -5796,7 +5796,7 @@
     const opt = (k, label) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(label)}</option>`;
     const mine = otLanesNow().all.map((l) => opt('mine:' + l, l)).join('');
     const trs = otTrsNow().map((c) => opt(otTrKey(c), otTrName(otTrKey(c)))).join('');
-    return `<select class="cmp-otread-sel" aria-label="読むもの（1つ選ぶ）">${S.heb ? `<optgroup label="原文">${opt('heb', 'ヘブライ語')}</optgroup>` : ''}`
+    return `<select class="cmp-otread-sel app-input app-input--sm" aria-label="読むもの（1つ選ぶ）">${S.heb ? `<optgroup label="原文">${opt('heb', 'ヘブライ語')}</optgroup>` : ''}`
       + (trs ? `<optgroup label="日本語訳">${trs}</optgroup>` : '')
       + `<optgroup label="ギリシャ語訳">${opt(LXX_KEY, LX.LABEL)}</optgroup>`
       + `<optgroup label="自分の訳文・取り込んだ訳">${opt('mine', '自分の訳文（すべて）')}${mine}</optgroup></select>`;
@@ -6036,7 +6036,7 @@
     }
     if (!redNoteThisLoad) { notes.forEach((x) => x.remove()); return; }
     notes.forEach((x) => {
-      if (!x.querySelector('[data-rednote]')) x.insertAdjacentHTML('beforeend', `<button type="button" class="cmp-ibtn red-note-x" data-rednote="close" aria-label="閉じる（次からは出しません）" title="閉じる（次からは出しません）">${ICO('close', 18)}</button>`);
+      if (!x.querySelector('[data-rednote]')) x.insertAdjacentHTML('beforeend', `<button type="button" class="cmp-ibtn red-note-x app-btn app-btn--ghost app-btn--icon" data-rednote="close" aria-label="閉じる（次からは出しません）" title="閉じる（次からは出しません）">${ICO('close', 18)}</button>`);
     });
   }
   /* 比較の面の語の選択：チップの印を付け替え、詳細（下に残る帯）を本文の末尾に置き直す（面は描き直さない。スクロール位置を保つ） */
@@ -6255,7 +6255,7 @@
     main.innerHTML = `<section class="cmp-gate" aria-labelledby="cmp-gate-h">
       <h1 id="cmp-gate-h">この箇所は見つかりませんでした</h1>
       <p>URL の書名か範囲が、聖書の箇所として読み取れませんでした。範囲は /prep/luk/1-1-2（ルカ 1:1–2）の形で指定します。</p>
-      <a class="cmp-gate-btn" href="/prep/dashboard" data-gate-dashboard>ホームへ戻る</a>
+      <a class="cmp-gate-btn app-btn app-btn--primary app-btn--lg" href="/prep/dashboard" data-gate-dashboard>ホームへ戻る</a>
       <p class="cmp-gate-sub">本文を読むことと検索は、ログインなしで使えます。</p>
     </section>`;
     document.title = 'FishGate：箇所が見つかりません';
@@ -6306,7 +6306,7 @@
       const n = spanSegmentCount(c);
       total += n;
       const vs = seg.to === Infinity ? `${seg.from}節–` : `${seg.from}–${seg.to}節`;
-      h += `<button type="button" class="cmp-btn${on ? ' on' : ''}" data-span-ch="${c}" aria-pressed="${on}">${c}章 <span class="cmp-span-n">${vs}</span>${n ? `<span class="cmp-coll-n" aria-label="記録${n}件">${n}</span>` : ''}</button>`;
+      h += `<button type="button" class="cmp-btn${on ? ' on' : ''} app-btn app-btn--sm" data-span-ch="${c}" aria-pressed="${on}">${c}章 <span class="cmp-span-n">${vs}</span>${n ? `<span class="cmp-coll-n" aria-label="記録${n}件">${n}</span>` : ''}</button>`;
     }
     if (SPAN.items) h += `<span class="cmp-span-n">この範囲の記録：${total}件</span>`;
     el.innerHTML = h;
@@ -6343,11 +6343,11 @@
       ${offline
         ? '<p>ご利用プランの状態を確かめられませんでした。通信できるところで開き直してください。</p>'
         : `<p>FishGate は、ご利用プラン（月 ¥1,000・年 ¥9,800）でお使いいただけます。学生の方は、申告だけで無料です。${trialEnded ? '無料トライアルは終了しました。' : ''}${ended ? 'ご利用プランは終了しています。' : ''}</p>
-      ${trialOk ? `<button type="button" class="cmp-gate-btn" data-gate-trial>2週間無料ではじめる</button>
+      ${trialOk ? `<button type="button" class="cmp-gate-btn app-btn app-btn--primary app-btn--lg" data-gate-trial>2週間無料ではじめる</button>
       <p class="cmp-gate-note" data-gate-trial-note>カードの登録は要りません。終わったあとは月 ¥1,000 で続けられます。学生の方は申告だけで無料です。</p>
       <p class="cmp-gate-msg err" data-gate-trial-err role="status" hidden></p>` : ''}
-      <a class="cmp-gate-btn${trialOk ? ' sub' : ''}" href="/account?return=${encodeURIComponent(back)}#acct-billing" data-gate-plan>ご利用プランを見る</a>
-      <a class="cmp-gate-btn sub" href="/account/student" data-gate-student>学生の申告</a>`}
+      <a class="cmp-gate-btn${trialOk ? ' sub' : ' app-btn--primary'} app-btn app-btn--lg" href="/account?return=${encodeURIComponent(back)}#acct-billing" data-gate-plan>ご利用プランを見る</a>
+      <a class="cmp-gate-btn sub app-btn app-btn--lg" href="/account/student" data-gate-student>学生の申告</a>`}
       <p class="cmp-gate-sub">これまでに保存したものは、<a href="/account">アカウント</a>からいつでも書き出せます。<br>本文を読むことと検索は、無料で使えます。</p>
     </section>`;
     document.title = 'FishGate：ご利用プラン';
@@ -6376,7 +6376,7 @@
       <h1 id="cmp-gate-h">ログインが必要です</h1>
       ${notice ? `<p class="cmp-gate-msg${notice.err ? ' err' : ''}" role="status">${esc(notice.text)}</p>` : ''}
       <p>FishGate はログインしてお使いいただけます。${place ? `ログインすると、${esc(place)} に戻ります。` : 'ログインすると、この画面に戻ります。'}</p>
-      <a class="cmp-gate-btn" href="/account?return=${encodeURIComponent(back)}" data-gate-login>ログイン</a>
+      <a class="cmp-gate-btn app-btn app-btn--primary app-btn--lg" href="/account?return=${encodeURIComponent(back)}" data-gate-login>ログイン</a>
       <p class="cmp-gate-sub">本文を読むことと検索は、ログインなしで使えます。</p>
     </section>`;
     document.title = 'FishGate：ログイン';
@@ -6416,7 +6416,7 @@
   function showFlowHint(el) {
     markShownOnMobile(FLOW_HINT_KEY);
     el.innerHTML = `<span class="cmp-hint-t">${esc(FLOW_HINT_TEXT)}</span>`
-      + '<button type="button" class="cmp-x cmp-hint-x" data-hint="close" aria-label="案内を閉じる（次からは出しません）" title="閉じる（次からは出しません）">×</button>';
+      + '<button type="button" class="cmp-x cmp-hint-x app-btn app-btn--sm app-btn--ghost app-btn--icon" data-hint="close" aria-label="案内を閉じる（次からは出しません）" title="閉じる（次からは出しません）">×</button>';
     el.dataset.kind = 'flow';
     el.hidden = false;
     el.onclick = (e) => {

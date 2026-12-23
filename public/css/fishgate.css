@@ -15,6 +15,7 @@
     --structural-morphology-fill: var(--fg-y-bg); --structural-morphology-ink: var(--fg-y-text);
     --fg-strong: var(--fg-y-heading);   /* 見出し・選択中の文字 */
     --fg-btn: var(--fg-y-ochre);        /* 主ボタン・選択中の塗り */
+    --fg-btn-hover: var(--fg-y-ochre-hover);   /* 主ボタンの hover（色を足さず、黄土を一段濃く） */
     --rule: var(--fg-y-line-strong);    /* カードの左罫など */
 }
 /* 見出し・段階番号は濃い琥珀色。LP の見本画面（.fg-panel の中）は実物のまま置くので当てない。濃い面の見出しは .fg-gradw が持つ */
@@ -22,7 +23,7 @@
 .fg-yellow .st-prog { color: var(--fg-y-heading); font-weight: var(--weight-semibold); }
 /* LP の見本画面は着色しない（引き継ぎ色だけを元の値に戻す） */
 .fg-yellow .fg-panel { color: var(--fg-y-mock-text); }
-/* 主ボタンの hover（色を足さず、黄土を一段濃く） */
-.fg-yellow :is(a.fg-btn, .st-btn:not(.sub), .cmp-btn-primary):hover { background: var(--fg-y-ochre-hover); }
+/* 紹介ページの主ボタンの hover（ほかの画面の主ボタンは components.css の .app-btn--primary） */
+.fg-yellow a.fg-btn:hover { background: var(--fg-btn-hover); }
 /* 素の入力欄（色の指定を持たないもの）の地を生成りに。:where で詳細度を 0 にして、各画面の指定を優先する */
 :where(.fg-yellow select, .fg-yellow textarea, .fg-yellow input:not([type="radio"], [type="checkbox"])) { background-color: var(--fg-y-card); color: var(--text-main); border: 1px solid var(--border-strong); border-radius: var(--radius-s); }

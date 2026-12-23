@@ -83,7 +83,7 @@
     return md >= t.show[0] && md <= t.show[1];
   }
   function renderCards() {
-    $('dsh-themes').innerHTML = PICKS.themes.filter(inSeason).map((t) => `<li><a class="dsh-card" href="${esc(CD.placePath(t.place))}">`
+    $('dsh-themes').innerHTML = PICKS.themes.filter(inSeason).map((t) => `<li><a class="dsh-card app-card" href="${esc(CD.placePath(t.place))}">`
       + `<span class="dsh-card-k">${esc(t.kind || '')}</span><span class="dsh-card-n">${esc(t.name)}</span>`
       + `<span class="dsh-card-p">${esc(cardPlace(t))}</span><span class="dsh-card-l">${esc(t.line)}</span></a></li>`).join('');
   }
@@ -186,7 +186,7 @@
     const lines = [state === 'failed' ? '' : (countsOf(g) ? `記録：${countsOf(g)}` : '記録：なし'),
       where ? `自分の訳文：あり（${where}）` : '自分の訳文：なし',
       g.last ? `最後に触れた日：${md(g.last)}` : ''].filter(Boolean);
-    return `<li><a class="dsh-item dsh-book-card" href="${esc(g.href)}"><span class="dsh-item-p"><span class="dsh-item-t">${esc(g.text)}</span></span>`
+    return `<li><a class="dsh-item dsh-book-card app-card" href="${esc(g.href)}"><span class="dsh-item-p"><span class="dsh-item-t">${esc(g.text)}</span></span>`
       + lines.map((t) => `<span class="dsh-item-m">${esc(t)}</span>`).join('') + '</a></li>';
   }
   /* 棚の下の短い注記：別の端末の訳文があるときだけ、置き場所と保存先の設定への入口を添える（#770：常時の注記2文は本人の判断で削除） */
@@ -195,7 +195,7 @@
     let h = '';
     if (all.some((g) => g.tr.remote && !g.tr.device && !g.tr.account)) {
       h += '<p class="dsh-note">「別の端末」の訳文は、本文を貼り付けた端末だけにあります。その端末で開くか、この端末でもう一度貼ってください。'
-        + '「保存先」の設定で同期するのは画面の構成で、訳文の本文は移りません。 <a class="dsh-chip" data-open-target href="/account?return=%2Fprep%2Fdashboard#fishgate">保存先の設定を開く</a></p>';
+        + '「保存先」の設定で同期するのは画面の構成で、訳文の本文は移りません。 <a class="dsh-chip app-btn app-btn--sm" data-open-target href="/account?return=%2Fprep%2Fdashboard#fishgate">保存先の設定を開く</a></p>';
     }
     return h;
   }
@@ -210,8 +210,8 @@
       else if (state === 'ready') lines.push('自分の訳文：まだありません');
     }
     if (c.last) lines.push(`最後に触れた日：${md(c.last)}`);
-    return `<a class="dsh-cont" id="dsh-cont" href="${esc(c.href)}"><span class="dsh-cont-k">続きから</span><span class="dsh-cont-p">${esc(c.text)}</span>`
-      + lines.map((t, i) => `<span class="dsh-cont-m${state === 'loading' && t !== lines[lines.length - 1] ? (i ? ' dsh-hold' : ' dsh-wait') : ''}">${esc(t)}</span>`).join('') + '<span class="dsh-cont-go">ワークスペースを開く</span></a>';
+    return `<a class="dsh-cont app-card app-card--lead" id="dsh-cont" href="${esc(c.href)}"><span class="dsh-cont-k">続きから</span><span class="dsh-cont-p">${esc(c.text)}</span>`
+      + lines.map((t, i) => `<span class="dsh-cont-m${state === 'loading' && t !== lines[lines.length - 1] ? (i ? ' dsh-hold' : ' dsh-wait') : ''}">${esc(t)}</span>`).join('') + '<span class="dsh-cont-go app-btn app-btn--primary">ワークスペースを開く</span></a>';
   }
   /* items：アカウントの記録。undefined＝読み込み中、null＝読めなかった。戻り値：続きから（下部ナビの「読む」「記録する」の行き先） */
   function renderHome(items, local, places) {
@@ -250,6 +250,7 @@
     $('dsh-find-h').hidden = first;
     $('dsh-find-sec').setAttribute('aria-labelledby', first ? 'dsh-hero-h' : 'dsh-find-h');
     $('dsh-find-go').classList.toggle('sub', !first);
+    $('dsh-find-go').classList.toggle('app-btn--primary', first);
     $('dsh-theme-sec').hidden = !first;
     return cont;
   }
@@ -268,8 +269,8 @@
     if (PAST.lookups != null) parts.push(`保存した探し方 ${PAST.lookups}件`);
     const latest = recs[0];
     $('dsh-state').innerHTML = `<span>${esc(parts.join('・'))}</span>`
-      + (latest ? `<a class="dsh-chip" href="${esc(placeHref(latest.book, latest.chapter, Number(latest.verse), Number(latest.verse_end || latest.verse)) + '#m=collected')}">最新の記録の面を開く</a>` : '')
-      + '<a class="dsh-chip" href="/account?return=%2Fprep%2Fdashboard#records">書き出し・削除</a>';
+      + (latest ? `<a class="dsh-chip app-btn app-btn--sm" href="${esc(placeHref(latest.book, latest.chapter, Number(latest.verse), Number(latest.verse_end || latest.verse)) + '#m=collected')}">最新の記録の面を開く</a>` : '')
+      + '<a class="dsh-chip app-btn app-btn--sm" href="/account?return=%2Fprep%2Fdashboard#records">書き出し・削除</a>';
   }
   let pastItems = null;
   function renderPast(items) {

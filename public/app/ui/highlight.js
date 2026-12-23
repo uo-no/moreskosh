@@ -889,7 +889,7 @@ async function _hlRenderHighlightList(app) {
             </section>
             ${bkSection}
             <div class="back-wrap">
-                <button class="back-btn" onclick="renderCurrentPage()">${_T('ui.backToText', '本文に戻る')}</button>
+                <button class="back-btn app-btn" onclick="renderCurrentPage()">${_T('ui.backToText', '本文に戻る')}</button>
             </div>
         </div>`;
 }

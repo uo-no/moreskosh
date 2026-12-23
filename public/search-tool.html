@@ -208,32 +208,9 @@ body {
 /* ロビーの言語選択（#73）：ロビー以外では出さない。部品の開閉は lang-dropdown.js、切替は I18N.setLang。 */
 .s-lang { display: none; position: relative; flex: none; }
 body.is-lobby .s-header .s-lang { display: block; }
-.s-lang-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: transparent; border: 1px solid var(--s-border); border-radius: 999px;
-    padding: 4px 12px; min-height: 32px; cursor: pointer; font-family: inherit; font-size: var(--s-ts-sm);
-    color: var(--s-text-sub); white-space: nowrap;
-    -webkit-tap-highlight-color: transparent;
-    transition: color var(--s-dur-fast) var(--s-ease), border-color var(--s-dur-fast) var(--s-ease);
-}
-.s-lang-btn:hover { color: var(--s-text); }
-.s-lang-btn[aria-expanded="true"] { border-color: var(--s-accent); color: var(--s-text); }
+.s-lang-btn { gap: 6px; }
 .s-lang .lang-dd-caret { font-size: 0.7em; line-height: 1; color: var(--s-text-hint); }
-.s-lang-panel {
-    position: absolute; right: 0; top: calc(100% + 6px); z-index: 120;
-    min-width: 9rem; padding: 6px;
-    background: var(--s-bg); border: 1px solid var(--s-border); border-radius: var(--s-radius-modal);
-    box-shadow: var(--s-shadow-modal);
-    display: flex; flex-direction: column; gap: 2px;
-}
-.s-lang-panel[hidden] { display: none; }
-.s-lang-opt {
-    background: none; border: none; border-radius: var(--s-radius-btn); text-align: left; white-space: nowrap;
-    padding: 8px 12px; cursor: pointer; font-family: inherit; font-size: var(--s-ts-base);
-    color: var(--s-text); -webkit-tap-highlight-color: transparent;
-}
-.s-lang-opt:hover { background: var(--s-surface); }
-.s-lang-opt.active { color: var(--s-accent); background: var(--s-accent-soft); font-weight: 600; }
+.s-lang-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 120; min-width: 9rem; }
 
 .s-mini-search {
     display: none;
@@ -416,31 +393,7 @@ body.is-lobby .s-header .s-lang { display: block; }
     min-width: 0;
     margin-bottom: 14px;
 }
-.unified-input {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    padding: 14px 44px 14px 16px;
-    font-family: var(--s-ff-greek);
-    font-size: 1.15rem;
-    line-height: 1.4;
-    border: 1px solid rgba(0,0,0,0.14);
-    border-radius: 10px;
-    background: var(--bg-paper);
-    color: var(--text-main);
-    outline: none;
-    transition: border-color 0.18s, box-shadow 0.18s;
-    -webkit-appearance: none;
-}
-.unified-input::placeholder {
-    color: var(--text-sub);
-    font-size: 0.88rem;
-    font-family: var(--s-ff-greek);
-}
-.unified-input:focus {
-    border-color: var(--highlight);
-    box-shadow: 0 0 0 3px var(--highlight-light);
-}
+.unified-input { display: block; width: 100%; font-family: var(--s-ff-greek); padding: 0 48px 0 22px; -webkit-appearance: none; }
 .search-icon-btn {
     position: absolute;
     right: 12px;
@@ -458,29 +411,10 @@ body.is-lobby .s-header .s-lang { display: block; }
 .search-icon-btn:hover { color: var(--text-main); }
 .search-icon-btn svg { width: 16px; height: 16px; display: block; }
 /* Suggest dropdown */
-.suggest-dropdown {
-    position: static;
-    margin-top: 4px;
-    background: var(--bg-paper);
-    border: 1px solid var(--border-soft);
-    border-radius: 10px;
-    box-shadow: 0 8px 28px rgba(0,0,0,0.10);
-    z-index: 50; display: none; overflow: hidden;
-}
+.suggest-dropdown { position: static; margin-top: 4px; z-index: 50; display: none; overflow: hidden; }
 .suggest-dropdown.open { display: block; }
-.suggest-item {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 9px 14px; cursor: pointer; font-size: 0.8rem;
-    border-bottom: 1px solid rgba(0,0,0,0.04);
-    transition: background 0.1s;
-    gap: 8px;
-}
-.suggest-item:last-child { border-bottom: none; }
-/* タッチ端末では検索候補・検索履歴を押しやすい高さにする。 */
-@media (pointer: coarse) {
-    .suggest-item { min-height: 44px; padding: 12px 14px; }
-}
-.suggest-item:hover { background: var(--bg-panel); }
+.syn-card { margin-bottom: var(--space-xs); }
+.suggest-item { justify-content: space-between; }
 .suggest-jp { font-size: 0.78rem; color: var(--text-sub); margin-right: 4px; }
 .suggest-gr { font-family: var(--s-ff-greek); font-size: 1rem; color: var(--text-main); }
 .suggest-pos { font-size: 0.65rem; color: var(--text-sub); margin-left: 5px; opacity: 0.7; }
@@ -745,13 +679,6 @@ body.is-lobby .s-header .s-lang { display: block; }
         border-bottom: 1px solid var(--s-divider);
     }
     .morph-sheet-title { font-size: 0.98rem; font-weight: 700; color: var(--s-text-sub); }
-    .morph-sheet-close {
-        display: inline-flex; align-items: center; justify-content: center;
-        width: 36px; height: 36px; flex: 0 0 auto;
-        border: 1px solid var(--s-border); border-radius: 50%;
-        background: transparent; color: var(--s-text-sub); font-size: 1.2rem;
-        cursor: pointer;
-    }
     body.morph-filter-open { overflow: hidden; }
 }
 
@@ -858,18 +785,8 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
 /* #149: チップ対象外の分類の注記。読書の邪魔にならない小ささ（ヒントと同サイズ）で、フィルタを開いたときだけ見える。 */
 .morph-scope-note { margin-top: 3px; }
 @media (max-width: 700px) { .morph-scope-note { padding-right: 64px; } }   /* 右下のフィルタ FAB（54px）に重ならない */
-.morph-clear-btn {
-    margin-top: 6px;
-    padding: 3px 8px;
-    border: 1px dashed var(--morph-border);
-    border-radius: 6px; background: none;
-    font-size: 0.60rem; color: var(--morph);
-    cursor: pointer; font-family: inherit;
-    transition: border-color 0.12s;
-    display: none;
-}
-.morph-clear-btn.visible { display: block; width: max-content; margin-left: auto; }
-.morph-clear-btn:hover { border-color: var(--morph); }
+.morph-clear-btn { margin-top: 6px; display: none; }
+.morph-clear-btn.visible { display: flex; width: max-content; margin-left: auto; }
 
 /* ── Phrase note ── */
 .phrase-sub {
@@ -932,7 +849,6 @@ html:has(#state-loading[style*="flex"]) .s-boot-ind { display: none; }
 .s-boot-fail { display: none; }
 html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; gap: 14px; text-align: center; padding: 0 var(--space-lg); }
 .s-boot-fail-t { margin: 0; color: var(--text-main); }
-.s-boot-fail-b { font: inherit; padding: var(--space-xs) var(--space-lg); border: 1px solid var(--border); border-radius: var(--radius-pill, 999px); background: var(--surface, transparent); color: var(--text-main); cursor: pointer; }
 .logo-home-btn { cursor: pointer; user-select: none; transition: opacity var(--transition-fast); }
 .logo-home-btn:hover { opacity: var(--opacity-secondary); }
 .empty-glyph {
@@ -1043,19 +959,6 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
     margin-bottom: var(--space-xs);
 }
 .ci-chips { justify-content: flex-start; }
-.ci-related-more-btn {
-    font-size: var(--text-caption);
-    color: var(--text-sub);
-    cursor: pointer;
-    background: none;
-    border: 1px dashed var(--border-soft);
-    border-radius: var(--s-radius-panel);
-    padding: var(--space-xs) var(--space-sm);
-    font-family: inherit;
-    line-height: 1;
-    transition: border-color var(--transition-fast), color var(--transition-fast);
-}
-.ci-related-more-btn:hover { border-color: var(--highlight); color: var(--highlight); }
 
 /* 関連するギリシャ語（Phase 6-2）: 語彙 → 語義 → 出現数 → 辞書の導線行。
    値はすべて既存トークンのみ */
@@ -1147,14 +1050,7 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
     font-size: var(--s-ts-xs); font-weight: 700; color: var(--s-text-sub);
     background: var(--s-surface-2); border-radius: var(--s-radius-chip); padding: 2px 7px;
 }
-#as-modal-close {
-    width: 28px; height: 28px; border-radius: 50%; border: none;
-    background: var(--s-surface-2); cursor: pointer;
-    color: var(--s-text-sub); display: flex; align-items: center; justify-content: center;
-    transition: background var(--s-dur-fast) var(--s-ease);
-}
 #as-modal-close svg { width: 16px; height: 16px; display: block; }
-#as-modal-close:hover { background: var(--s-divider); }
 #as-modal-body {
     padding: 16px 20px; overflow-y: auto; flex: 1;
     font-size: var(--s-ts-base); line-height: var(--s-lh-prose);
@@ -1401,13 +1297,6 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
     color: var(--text-sub); font-family: inherit; font-size: 0.68rem; padding: 0 8px; cursor: pointer;
 }
 .cooc-state-btn:hover { opacity: 0.7; }
-.lg-more-btn {
-    width: 100%; margin-top: 6px; padding: 5px;
-    font-size: 0.68rem; color: var(--text-sub); cursor: pointer;
-    background: none; border: 1px dashed var(--border-soft);
-    border-radius: var(--s-radius-panel); font-family: inherit; transition: border-color 0.12s;
-}
-.lg-more-btn:hover { border-color: var(--highlight); color: var(--highlight); }
 
 /* ── IGSD 語のページ ── */
 .igsd-badge {
@@ -1493,26 +1382,6 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 .hit-ref-plain {
     font-size: var(--s-ts-xs); font-weight: 700;
     color: var(--highlight); letter-spacing: 0.04em;
-}
-.hit-open-btn {
-    display: inline-flex; align-items: center; gap: 4px;
-    margin-left: auto;
-    padding: 3px 9px;
-    border: 1px solid var(--border-soft);
-    border-radius: 10px;
-    background: var(--bg-panel);
-    font-size: var(--s-ts-xs); font-weight: 700;
-    font-family: inherit;
-    color: var(--text-sub);
-    cursor: pointer; white-space: nowrap;
-    text-decoration: none;
-    transition: border-color 0.12s, color 0.12s, background 0.12s;
-    flex-shrink: 0;
-}
-.hit-open-btn:hover {
-    border-color: var(--highlight);
-    color: var(--highlight);
-    background: var(--highlight-light);
 }
 
 /* Hit-type badges — the core of the unified UI */
@@ -1680,19 +1549,6 @@ body.is-lobby .search-input-wrap {
     margin-right: auto;
 }
 /* 検索窓の形はロビーが正（#75）：結果画面（PC・モバイル）も同じ値を使う */
-.unified-input {
-    height: 48px;
-    padding: 0 48px 0 22px;
-    font-size: 16px;
-    border: 1px solid #dfe1e5;
-    border-radius: 24px;
-}
-.unified-input::placeholder { font-size: 16px; }
-.unified-input:hover,
-.unified-input:focus {
-    border-color: transparent;
-    box-shadow: 0 1px 6px rgba(32,33,36,0.28);
-}
 .search-icon-btn { top: 24px; right: 16px; }
 @media (max-width: 700px) {
     body.is-lobby .s-search-title { font-size: 44px; text-align: center; }
@@ -1884,12 +1740,6 @@ body.is-lobby .search-input-wrap {
         background: #fff; border-bottom: 1px solid var(--s-divider);
     }
     .search-filters #morph-sub .morph-sheet-title { font-size: 0.86rem; font-weight: 700; color: var(--s-text-sub); }
-    .search-filters #morph-sub .morph-sheet-close {
-        display: inline-flex; align-items: center; justify-content: center;
-        width: 28px; height: 28px; flex: 0 0 auto; padding: 0;
-        border: 1px solid var(--s-border); border-radius: 50%;
-        background: transparent; color: var(--s-text-sub); font-size: 1.05rem; cursor: pointer;
-    }
 }
 
 /* ── Hit card header / ref / badges ── */
@@ -1923,72 +1773,30 @@ body.is-lobby .search-input-wrap {
 .hit-footer {
     display: flex; align-items: center; gap: var(--s-sp-2);
 }
-.hit-open-btn-lg {
-    display: inline-flex; align-items: center; gap: 5px;
-    margin-left: auto;
-    padding: 5px 14px;
-    min-height: 34px;
-    border: 1px solid var(--border-soft);
-    background: var(--bg-panel);
-    color: var(--text-sub);
-    border-radius: var(--s-radius-btn);
-    font-size: var(--s-ts-sm); font-weight: 600;
-    font-family: inherit;
-    text-decoration: none;
-    transition: border-color 0.12s, color 0.12s, background 0.12s, transform var(--s-dur-fast);
-    flex-shrink: 0;
-}
-.hit-open-btn-lg:hover {
-    border-color: var(--highlight);
-    color: var(--highlight);
-    background: var(--highlight-light);
-}
+.hit-open-btn-lg { margin-left: auto; flex-shrink: 0; }
 .hit-open-btn-lg:active { transform: scale(0.97); }
 /* #695（FishGate Phase A A3）：FishGate との連動。ヒットの下の1行（比較で開く・＋ 記録する）、語のページの「＋ 記録する」、
    押したときだけの1行の案内、画面の下に常に出す「← 元の箇所へ戻る」。本文の読みを邪魔しないよう、小さく控えめに */
 .hit-footer.has-fg { flex-wrap: wrap; }
 .fg-hit-row, .fg-word-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-sp-2); }
 .fg-word-row { margin: var(--s-sp-2) 0 var(--s-sp-3); }
-.fg-btn { display: inline-flex; align-items: center; min-height: 32px; padding: 3px 12px; font: inherit; font-size: var(--s-ts-xs); color: var(--s-text-sub); background: transparent; border: 1px dashed var(--s-border); border-radius: var(--s-radius-btn); text-decoration: none; cursor: pointer; white-space: nowrap; }
-.fg-btn:hover:not(:disabled) { color: var(--s-text); border-style: solid; border-color: var(--s-divider-strong); background: var(--s-surface-2); }
-.fg-btn:disabled { cursor: default; }
-.fg-btn.is-done { border-style: solid; color: var(--s-text-hint); }
-.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .fg-word-note { font-size: var(--s-ts-xs); color: var(--s-text-hint); }
 /* #713：ワークスペースから来たとき。「ワークスペースで開く」は実線の主操作、「＋ 記録する」は破線のまま、「読書モードで開く」は控えめ（枠なしの文字リンク） */
-.fg-btn.fg-open.is-main { color: var(--s-text); border-style: solid; border-color: var(--s-divider-strong); background: var(--s-surface); font-weight: 600; }
-.hit-open-btn-lg.fg-read { font-weight: 400; border-color: transparent; background: transparent; color: var(--s-text-hint); text-decoration: underline; text-underline-offset: 3px; padding-left: 6px; padding-right: 6px; }
-.hit-open-btn-lg.fg-read:hover { color: var(--s-text-sub); background: transparent; border-color: transparent; }
 .fg-legend { display: flex; align-items: flex-start; gap: var(--s-sp-2); margin: 0 0 var(--s-sp-3); padding: var(--s-sp-2) var(--s-sp-3); border: 1px solid var(--s-border); border-radius: var(--s-radius-btn); background: var(--s-surface-2); font-size: var(--s-ts-xs); line-height: var(--s-lh-tight); color: var(--s-text-sub); }
 .fg-legend-t { flex: 1 1 auto; min-width: 0; }
-.fg-legend .fg-guide-x { flex: none; margin-left: 0; min-width: 28px; min-height: 28px; }
+.fg-legend .fg-guide-x { margin-left: 0; }
 .fg-guide, .fg-msg { flex: 1 1 100%; margin: 0; font-size: var(--s-ts-xs); color: var(--s-text-sub); line-height: var(--s-lh-tight); }
 .fg-guide a { color: var(--s-text); }
-.fg-guide-x { margin-left: var(--s-sp-2); font: inherit; color: var(--s-text-hint); background: none; border: 0; cursor: pointer; padding: 0 4px; }
+.fg-guide-x { margin-left: var(--s-sp-2); }
 .fg-target { outline: 2px solid var(--s-divider-strong); outline-offset: 4px; }
 .fg-return { position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; display: flex; align-items: center; gap: var(--s-sp-3); padding: var(--s-sp-2) var(--s-sp-4) calc(var(--s-sp-2) + env(safe-area-inset-bottom, 0px)); background: var(--s-surface); border-top: 1px solid var(--s-border); box-shadow: 0 -2px 10px rgba(28, 26, 22, 0.06); font-size: var(--s-ts-sm); }
-.fg-return-a { display: inline-block; line-height: 30px; min-height: 36px; box-sizing: border-box; padding: 2px 14px; color: var(--s-text); text-decoration: none; border: 1px solid var(--s-divider-strong); border-radius: var(--s-radius-btn); background: var(--s-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
-.fg-return-a:hover { background: var(--s-surface-2); }
+.fg-return-a { overflow: hidden; flex: 0 1 auto; min-width: 0; display: block; line-height: 30px; text-overflow: ellipsis; }
 .fg-return-n { flex: 1 1 0; min-width: 0; color: var(--s-text-hint); font-size: var(--s-ts-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fg-pending { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 151; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-sp-2); width: min(680px, calc(100vw - 24px)); box-sizing: border-box; padding: var(--s-sp-2) var(--s-sp-3); background: var(--s-surface); border: 1px solid var(--s-divider-strong); border-radius: var(--s-radius-btn); box-shadow: var(--s-shadow-modal); font-size: var(--s-ts-sm); }
 .fg-pending-t { flex: 1 1 auto; min-width: 0; color: var(--s-text); }
 body.has-fg-return .fg-pending { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
 body.has-fg-return { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
 body.has-fg-return #morph-filter-fab { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
-.hit-morph-btn {
-    display: inline-flex; align-items: center;
-    padding: 5px 14px;
-    border: 1px solid var(--morph-border);
-    border-radius: var(--s-radius-btn);
-    background: transparent;
-    color: var(--morph);
-    font-size: var(--s-ts-sm); font-weight: 600;
-    font-family: inherit;
-    cursor: pointer;
-    transition: background var(--s-dur-fast) var(--s-ease);
-    flex-shrink: 0;
-}
-.hit-morph-btn:hover { background: var(--morph-bg); }
 
 /* ── Translation text: qtype-based styling ── */
 /* デフォルト（日本語クエリ）: 訳文がメイン */
@@ -2162,10 +1970,6 @@ body.has-fg-return #morph-filter-fab { bottom: calc(76px + env(safe-area-inset-b
 /* ── Mobile enhancements ── */
 @media (max-width: 680px) {
     .hit-card { padding: 14px 14px; }
-    .hit-open-btn-lg {
-        padding: 7px 16px;
-        font-size: 0.8rem;
-    }
     .hit-footer { padding-top: 10px; }
     .ci-summary { padding: var(--space-sm); }
     .ci-outer-body { padding: 0 var(--space-sm) var(--space-sm); }
@@ -2220,11 +2024,11 @@ body.has-fg-return #morph-filter-fab { bottom: calc(76px + env(safe-area-inset-b
     <button class="s-btn-back" onclick="_searchGoBack()" aria-label="聖書リーダーに戻る" data-i18n-aria-label="search.header.backAria"><span class="s-back-label" data-i18n="search.header.back">聖書に戻る</span></button>
     <!-- ロビーだけ表示：言語選択（リーダーと同じ部品。切替は I18N.setLang）。結果画面では出さない -->
     <div class="s-lang" data-lang-dd>
-        <button type="button" class="s-lang-btn lang-dd-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
-        <div class="s-lang-panel lang-dd-panel" role="menu" hidden>
-            <button type="button" role="menuitem" class="s-lang-opt lang-dd-opt" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
-            <button type="button" role="menuitem" class="s-lang-opt lang-dd-opt" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
-            <button type="button" role="menuitem" class="s-lang-opt lang-dd-opt" data-lang-btn="sv" onclick="I18N.setLang('sv')">Svenska</button>
+        <button type="button" class="s-lang-btn lang-dd-btn app-btn app-btn--sm" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
+        <div class="s-lang-panel lang-dd-panel app-menu" role="menu" hidden>
+            <button type="button" role="menuitem" class="s-lang-opt lang-dd-opt app-menu-item" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
+            <button type="button" role="menuitem" class="s-lang-opt lang-dd-opt app-menu-item" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
+            <button type="button" role="menuitem" class="s-lang-opt lang-dd-opt app-menu-item" data-lang-btn="sv" onclick="I18N.setLang('sv')">Svenska</button>
         </div>
     </div>
     <span class="s-header-spacer"></span>
@@ -2343,7 +2147,7 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
 
     <!-- Search input -->
     <div class="search-input-wrap">
-        <input class="unified-input" id="unified-search-input"
+        <input class="unified-input app-input app-input--search app-input--lg" id="unified-search-input"
             type="text"
             placeholder="愛・ἀγαπάω・G25 …"
             autocomplete="off" spellcheck="false">
@@ -2354,13 +2158,13 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h8.5M17.5 8H20M4 16h2.5M11.5 16H20"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/></svg>
             <span class="morph-box-count" id="morph-box-count" aria-hidden="true"></span>
         </button>
-        <div class="suggest-dropdown" id="suggest-dropdown"></div>
+        <div class="suggest-dropdown app-menu" id="suggest-dropdown"></div>
         <div class="search-filters" id="search-filters" aria-live="polite">
             <button class="morph-panel-toggle" id="morph-panel-toggle" type="button" aria-expanded="false" aria-controls="morph-sub" onclick="_toggleMorphFilters()">
                 <span data-i18n="search.morph.toggle">文法で絞り込む</span><span class="morph-panel-count" id="morph-panel-count"></span><span class="morph-panel-chevron" aria-hidden="true">⌄</span>
             </button>
             <div class="morph-sub" id="morph-sub">
-                <div class="morph-sheet-head"><span class="morph-sheet-title" data-i18n="search.morph.toggle">文法で絞り込む</span><button class="morph-sheet-close" type="button" aria-label="閉じる" data-i18n-aria-label="search.close" onclick="_closeMorphFilterSheet()">×</button></div>
+                <div class="morph-sheet-head"><span class="morph-sheet-title" data-i18n="search.morph.toggle">文法で絞り込む</span><button class="morph-sheet-close app-btn app-btn--sm app-btn--ghost app-btn--icon" type="button" aria-label="閉じる" data-i18n-aria-label="search.close" onclick="_closeMorphFilterSheet()">×</button></div>
                 <div class="morph-section" id="morph-sec-pos" data-slot="pos">
                     <div class="morph-section-head"><button class="morph-section-toggle" type="button" aria-expanded="false" aria-controls="morph-chips-pos" onclick="_toggleMorphSection('pos')"><span class="morph-section-label" data-i18n="search.morph.pos">品詞</span><span class="morph-selected-summary" id="morph-summary-pos"></span><span class="morph-chevron" aria-hidden="true">⌄</span></button><button class="morph-neg-toggle" type="button" data-slot="pos" aria-pressed="false" onclick="_toggleMorphNeg('pos')" data-i18n="search.morph.neg">以外</button></div>
                     <div class="morph-chips" id="morph-chips-pos"></div>
@@ -2389,7 +2193,7 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
                     <div class="morph-section-head"><button class="morph-section-toggle" type="button" aria-expanded="false" aria-controls="morph-chips-gen" onclick="_toggleMorphSection('gen')"><span class="morph-section-label" data-i18n="search.morph.gender">性</span><span class="morph-selected-summary" id="morph-summary-gen"></span><span class="morph-chevron" aria-hidden="true">⌄</span></button><button class="morph-neg-toggle" type="button" data-slot="gen" aria-pressed="false" onclick="_toggleMorphNeg('gen')" data-i18n="search.morph.neg">以外</button></div>
                     <div class="morph-chips" id="morph-chips-gen"></div>
                 </div>
-                <button class="morph-clear-btn" id="morph-clear-btn" onclick="_morphClearAll()" data-i18n="search.morph.clear">選択をクリア</button>
+                <button class="morph-clear-btn app-btn app-btn--sm" id="morph-clear-btn" onclick="_morphClearAll()" data-i18n="search.morph.clear">選択をクリア</button>
                 <div class="morph-hint" id="morph-hint-text" data-i18n="search.morph.hint">品詞を選ぶとさらに絞り込めます</div>
                 <div class="morph-hint morph-scope-note" id="morph-scope-note" data-i18n="search.morph.scopeNote">チップで選べない分類があります：態の一部（デポネント動詞など）と、一部の品詞（εἰ・ἐάν などの条件の語、再帰・所有・疑問の代名詞、感嘆詞、ヘブライ語・アラム語由来の語）は、ここでは選べません。</div>
             </div>
@@ -2485,7 +2289,7 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
     <!-- #717：検索画面の読み込みに失敗したとき（起動用スクリプト #s-boot が出す）。白画面・「検索中…」のまま止めない -->
     <div class="s-boot-fail" id="s-boot-fail" role="alert">
         <p class="s-boot-fail-t" id="s-boot-fail-t">検索画面を読み込めませんでした。接続を確かめて、再読み込みしてください。</p>
-        <button type="button" class="s-boot-fail-b" id="s-boot-fail-b" onclick="location.reload()">再読み込み</button>
+        <button type="button" class="s-boot-fail-b app-btn" id="s-boot-fail-b" onclick="location.reload()">再読み込み</button>
     </div>
 
     <!-- Result header -->
@@ -2581,7 +2385,7 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
         <div id="as-modal-head">
             <span id="as-modal-lemma"></span>
             <span id="as-modal-strong"></span>
-            <button id="as-modal-close" data-icon="close" onclick="_asClose()"></button>
+            <button id="as-modal-close" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" data-icon="close" onclick="_asClose()"></button>
         </div>
         <div id="as-modal-body"></div>
     </div>
