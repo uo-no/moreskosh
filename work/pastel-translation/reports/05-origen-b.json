@@ -1,0 +1,253 @@
+{
+ "checked_excerpts": 36,
+ "error_count": 0,
+ "warning_count": 31,
+ "errors": [],
+ "warnings": [
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0161",
+   "lemmas": [
+    "ατιμια",
+    "ειδοσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0164",
+   "lemmas": [
+    "ερμηνευω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0166",
+   "lemmas": [
+    "ατιμια",
+    "διαλαμβανω",
+    "νομιζω",
+    "φιλοσ"
+   ],
+   "count": 4
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0168",
+   "lemmas": [
+    "ομολογεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0169",
+   "lemmas": [
+    "δαιμονιον"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0173",
+   "lemmas": [
+    "αινεω",
+    "φερω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0174",
+   "lemmas": [
+    "φερω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0175",
+   "lemmas": [
+    "ιστημι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0176",
+   "lemmas": [
+    "νηπιοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0177",
+   "lemmas": [
+    "ησσων",
+    "πειθω",
+    "φερω"
+   ],
+   "count": 3
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0178",
+   "lemmas": [
+    "τηρεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0179",
+   "lemmas": [
+    "τηρεω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0180",
+   "lemmas": [
+    "βιαζω",
+    "οιδα",
+    "ομολογεω"
+   ],
+   "count": 3
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0181",
+   "lemmas": [
+    "αναλογοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0182",
+   "lemmas": [
+    "δοξαζω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0184",
+   "lemmas": [
+    "εγκαλεω",
+    "ελλην"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0185",
+   "lemmas": [
+    "κατεχω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0186",
+   "lemmas": [
+    "ελλην",
+    "φερω"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0187",
+   "lemmas": [
+    "ιδιοσ",
+    "κρατυσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0188",
+   "lemmas": [
+    "φερω"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0189",
+   "lemmas": [
+    "προστιθημι"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0190",
+   "lemmas": [
+    "δοξα",
+    "εφιστημι"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0194",
+   "lemmas": [
+    "εβραιοσ",
+    "ελλην"
+   ],
+   "count": 2
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0195",
+   "lemmas": [
+    "νοοσ"
+   ],
+   "count": 1
+  },
+  {
+   "type": "terms_undeclared",
+   "id": "PL-T3b-0196",
+   "lemmas": [
+    "αινεω",
+    "εβραιοσ"
+   ],
+   "count": 2
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-02.jsonl",
+   "excerpts": 36
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-03.jsonl",
+   "excerpts": 35
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-04.jsonl",
+   "excerpts": 35
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-05.jsonl",
+   "excerpts": 35
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-06.jsonl",
+   "excerpts": 35
+  },
+  {
+   "type": "batch_not_done",
+   "batch": "batch-07.jsonl",
+   "excerpts": 35
+  }
+ ]
+}
