@@ -152,6 +152,17 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-lk-hit.is-cand { border-bottom-style: dotted; }
 .cmp-lk-ra { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin: var(--space-sm) 0 0; }
 .cmp-lk-ra .cmp-coll-add { margin: 0; }
+/* #777（スマホ幅）：結果の行（押すとパネルの中でプレビュー）と、そのプレビュー */
+.cmp-lk-pick { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cmp-lk-pick > span { display: block; }
+.cmp-lk-pick > .cmp-lk-rh { display: flex; }
+.cmp-lk-pick:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cmp-lk-go-i { margin-left: auto; color: var(--text-sub); }
+.cmp-lk-peek-top { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm); padding: var(--space-xs) 0; background: var(--bg); }
+.cmp-lk-peek { list-style: none; margin: var(--space-sm) 0 0; padding: 0; }
+.cmp-lk-pv { padding: var(--space-sm); border-radius: var(--radius-m); }
+.cmp-lk-pv.is-hit { background: var(--bg-panel); }
+.cmp-lk-pn { font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-lk-more { margin: var(--space-md) 0; }
 .cmp-lk-sec { margin: var(--space-xl) 0 0; }
 .cmp-lk-item { padding: var(--space-xs) 0; border-top: 1px solid var(--border); }

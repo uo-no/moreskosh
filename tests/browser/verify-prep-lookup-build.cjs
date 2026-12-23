@@ -144,6 +144,7 @@ async function flow(browser, base, w, h) {
   page.setDefaultTimeout(12000);
   const sh = (n) => shot(page, `${n}-${w}`);
   const click = (sel) => page.click(LK + sel);
+  const openRow = async (n) => { if (mob) { await click(`.cmp-lk-r:nth-child(${n}) [data-lk="peek"]`); await click('[data-lk="read"]'); } else await click(`.cmp-lk-r:nth-child(${n}) [data-lk="open"]`); await page.waitForTimeout(300); await wsReady(page); };   /* #777：スマホはプレビューから */
   const chip = (c) => `[data-chip="${c}"]`;
   const items = () => page.$$eval(LK + '.cmp-lk-item:has([data-lk="rename"], [data-lk-name]) .cmp-lk-run', (a) => a.map((x) => x.innerText.split('\n')[0].normalize('NFC')));
   try {
@@ -217,7 +218,7 @@ async function flow(browser, base, w, h) {
     await page.waitForFunction(() => /記録しました/.test(document.querySelector('.cmp-lk-r:nth-child(2) [data-lk="rec"]').textContent), null, { timeout: 8000 }).catch(() => {});
     const rec = db.rows[0] || {};
     ok('B4 記録は元の箇所に入る', db.rows.length === 1 && rec.kind === 'search' && rec.book === 'JHN' && rec.chapter === 1 && /^調べる「.*著者：パウロ」/.test(rec.body), JSON.stringify([rec.book, rec.chapter, rec.verse, rec.citation, rec.body]));
-    await page.click('.cmp-lk-r:nth-child(2) [data-lk="open"]'); await page.waitForTimeout(300); await wsReady(page);
+    await openRow(2);
     let s = await st(page);
     const hit = await page.evaluate(() => { const x = window.__compare.state, t = x.byVid.get(x.selVid); return t && t.lemma; });
     ok('B4 1節ずつ比べる：その節・当たった語', !s.look && /^ROM /.test(s.ref) && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
@@ -227,6 +228,7 @@ async function flow(browser, base, w, h) {
 
     /* 並べ方 */
     await openLookup(page);
+    if (await page.$(LK + '[data-lk="peek-off"]')) await click('[data-lk="peek-off"]');   /* #777：戻ると離れる前のプレビュー */
     if (await page.$(LK + '[data-lk="results"]')) await click('[data-lk="results"]');
     await count(page);
     await click('[data-lk="show"][data-c="dist"]');
@@ -242,11 +244,12 @@ async function flow(browser, base, w, h) {
     await page.waitForSelector('.cmp-lk-r');
     const only = await page.$$eval('.cmp-lk-r .cmp-lk-ref', (a) => a.map((x) => x.textContent));
     ok('B5 押すと、その書の節の行', only.length && only.every((x) => /^ローマ/.test(x)) && d.find((x) => x[0] === 'ROM')[1].startsWith(only.length + '節'), only.join('、').slice(0, 80));
-    await page.click('.cmp-lk-r:nth-child(1) [data-lk="open"]'); await page.waitForTimeout(300); await wsReady(page);
+    await openRow(1);
     const s3 = await st(page);
     ok('B5 分布から開いた行も、その節へ', `ローマ人への手紙 ${s3.ref.replace(/^ROM /, '').replace(/-.*/, '')}` === only[0] || only[0].endsWith(' ' + s3.ref.replace(/^ROM /, '').replace(/-.*/, '')), s3.ref + ' ' + only[0]);
     await tap(page, '[data-act="link-back"]'); await page.waitForTimeout(300); await wsReady(page);
     await openLookup(page);
+    if (await page.$(LK + '[data-lk="peek-off"]')) await click('[data-lk="peek-off"]');   /* #777 */
     if (await page.$(LK + '[data-lk="results"]')) await click('[data-lk="results"]');
     await click('[data-lk="only-off"]');
     ok('B5 分布に戻る', (await page.$$('.cmp-lk-dr')).length === d.length);
