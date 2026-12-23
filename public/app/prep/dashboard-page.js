@@ -5,7 +5,7 @@
  *   ① 続きから：最後の箇所（この端末の prep_last_place_v1 と、アカウントの prep_places の新しい方。#740）。箇所名・記録の内訳（種類ごと。ハイライトは数えない）・
  *      自分の訳文の有無と置き場所（アカウント／この端末）・最後に触れた日。カード全体でそのワークスペースを開く。
  *      最後の箇所が無く記録はあるとき（別の端末で備えた等）は、最近の備えの先頭をここに大きく出す。
- *   ② 別の箇所を開く：箇所専用の自由入力（表記解析は app/prep/place-input.js）。読めなければ書名の一覧（書と章の選択）へ落とす。語の検索とは混ぜない。
+ *   ② 別の箇所を開く：箇所専用の自由入力（表記解析は app/prep/place-input.js）。読めなければ書き方の例をその場に出す。語の検索とは混ぜない。
  *   ③ 最近の備え（備えの棚、#768）：記録・自分の訳文のある箇所を最近触った順に最大5件の、押せるカード。続きからの範囲の記録は重ねない。無ければ枠ごと出さない。
  *   ④ 状態の1行（記録・保存した探し方の件数）と、過去の記録を探す：箇所と記録の中身で探し、その箇所の記録の面を開く（#m=collected）。
  *      記録が1件も無ければ、状態の1行ごと出さない（#770）。
@@ -47,7 +47,7 @@
   const emptyP = (t) => `<p class="dsh-empty">${esc(t)}</p>`;
   const failP = '<p class="dsh-empty">記録を読み込めませんでした。接続を確かめて、開き直してください。</p>';
 
-  /* ───────── ② 別の箇所を開く（自由入力）と、読めないときの書・章の選択 ───────── */
+  /* ───────── ② 別の箇所を開く（自由入力） ───────── */
   function setupFind() {
     const form = $('dsh-find');
     const q = $('dsh-q');
@@ -56,9 +56,13 @@
       const s = q.value.trim();
       const path = s && PI ? PI.toPath(s, BOOKS, CD) : null;
       if (path) { location.assign(path); return; }
-      showPick(s);
+      /* #773：読み取れなかったときだけ、書き方の例を添えて知らせる */
+      const msg = $('dsh-msg');
+      msg.textContent = s ? `「${s}」を箇所として読み取れませんでした。` : '';
+      /* 例は途中で折り返さない */
+      if (s) { const ex = document.createElement('span'); ex.textContent = '例：ルカ 1:1–2、ルカ1章'; msg.append(ex); }
+      q.focus();
     });
-    setupPick();
     followKeyboard();
   }
   /* #702：スマホでキーボードが出ている間は、下部ナビを表示だけ隠す。visualViewport が無い環境では何もしない */
@@ -69,38 +73,6 @@
     vv.addEventListener('resize', upd);
     vv.addEventListener('scroll', upd);
   }
-  function setupPick() {
-    const sel = $('dsh-book');
-    const opt = (b) => `<option value="${esc(b.key)}">${esc(b.name)}</option>`;
-    sel.innerHTML = BOOKS.filter((b) => !b.ot).map(opt).join('')
-      + (BOOKS.some((b) => b.ot) ? `<optgroup label="旧約（自分の訳文だけ）">${BOOKS.filter((b) => b.ot).map(opt).join('')}</optgroup>` : '');
-    const ch = $('dsh-ch');
-    const sync = () => { const b = bookOf(sel.value); ch.max = b ? String(b.chapters) : ''; if (b && Number(ch.value) > b.chapters) ch.value = String(b.chapters); };
-    sel.addEventListener('change', sync);
-    sync();
-    $('dsh-open').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const b = bookOf(sel.value);
-      const c = Math.floor(Number(ch.value));
-      if (!b || !(c >= 1 && c <= b.chapters)) { ch.focus(); return; }
-      location.assign(placeHref(b.key, c));
-    });
-    if (window.PrepIcons) $('dsh-pick-open').innerHTML = window.PrepIcons.svg('list', { size: 20 });
-    $('dsh-pick-open').addEventListener('click', () => { if ($('dsh-pick').hidden) showPick($('dsh-q').value.trim(), true); else hidePick(); });
-  }
-  function hidePick() { $('dsh-pick').hidden = true; $('dsh-pick-open').setAttribute('aria-expanded', 'false'); }
-  /* chosen＝入力欄の一覧アイコン（書・章から選ぶ）で開いた（読み取れなかったわけではないので、その文は出さない） */
-  function showPick(s, chosen) {
-    /* #770：説明は添えない。読み取れなかったときだけ、そのことを知らせる */
-    $('dsh-pick-msg').textContent = s && !(chosen && PI && PI.toPath(s, BOOKS, CD)) ? `「${s}」を箇所として読み取れませんでした。` : '';
-    const key = s && PI ? PI.bookOnly(s, BOOKS, CD) : null;
-    const sel = $('dsh-book');
-    if (key && bookOf(key)) { sel.value = key; sel.dispatchEvent(new Event('change')); }
-    $('dsh-pick').hidden = false;
-    $('dsh-pick-open').setAttribute('aria-expanded', 'true');
-    sel.focus();
-  }
-
   /* ───────── テーマから開く（初めての面だけ） ───────── */
   function cardPlace(x) { return placeText(x.place.book, x.place.ch, x.place.from, x.place.to) + (x.from_only ? ' から' : ''); }
   /* #768：季節のカード（show: ['MM-DD', 'MM-DD']）は、その期間だけ出す */
