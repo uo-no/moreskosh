@@ -2,7 +2,7 @@
   "_meta": {
     "description": "apparatus エントリの英語語句（bible_data から自動生成）",
     "source": "bible_data english フィールド → gloss-token/WEB → lexicon-lite gloss の3段フォールバック（apparatus-en-refmap.cjs）",
-    "generatedAt": "2026-11-09",
+    "generatedAt": "2026-12-24",
     "entryCount": 6929,
     "totalEntries": 6929
   },
@@ -5689,7 +5689,7 @@
     "PHP-0006": "fruit · righteousness · that",
     "PHP-0007": "word",
     "PHP-0008": "love · knowing · that · for · defense · the · gospel · put",
-    "PHP-0009": "selfish ambition · the · Christ · proclaim · not · sincerely · thinking · affliction · cause · (as I am) in the · imprisonment · my",
+    "PHP-0009": "selfish ambition · [article] · Christ · proclaim · not · sincerely · thinking · affliction · cause · (as I am) in the · imprisonment · my",
     "PHP-0010": "that",
     "PHP-0011": "for",
     "PHP-0012": "in",
