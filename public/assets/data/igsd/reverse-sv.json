@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15",
+ "generated": "2026-12-24",
  "scope": "final",
  "headwords": {
   "Abba": [
@@ -2040,7 +2040,12 @@
    {
     "strong": "G2206",
     "sense": "1",
-    "count": 6
+    "count": 5.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "1",
+    "count": 0.3334
    }
   ],
   "att avvika": [
@@ -2997,7 +3002,7 @@
     "strong": "G916",
     "sense": "2",
     "qualifier": "ögon, hjärta",
-    "count": 3.5
+    "count": 4.5
    }
   ],
   "att bli upprörd": [
@@ -5150,7 +5155,7 @@
     "strong": "G4851",
     "sense": "3",
     "qualifier": "transitivt",
-    "count": 1.6666
+    "count": 1
    }
   ],
   "att föra sin vandel": [
@@ -8139,9 +8144,9 @@
   ],
   "att inse, att märka": [
    {
-    "strong": "G4894",
-    "sense": "2",
-    "count": 2.5
+    "strong": "G4894a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "att insomna": [
@@ -8222,7 +8227,12 @@
    {
     "strong": "G2206",
     "sense": "2",
-    "count": 2
+    "count": 1.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "2",
+    "count": 0.3333
    }
   ],
   "att ivrigt vänta på": [
@@ -8612,7 +8622,12 @@
    {
     "strong": "G1904",
     "sense": "1",
-    "count": 7.3334
+    "count": 6.3334
+   },
+   {
+    "strong": "G1904a",
+    "sense": "1",
+    "count": 1
    },
    {
     "strong": "G1909",
@@ -10008,7 +10023,12 @@
    {
     "strong": "G2944",
     "sense": "1",
-    "count": 5
+    "count": 4
+   },
+   {
+    "strong": "G2944a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "att omskära": [
@@ -13719,7 +13739,7 @@
    {
     "strong": "G925",
     "sense": "1",
-    "count": 2
+    "count": 1
    }
   ],
   "att tysta": [
@@ -13776,7 +13796,13 @@
     "strong": "G680",
     "sense": "3",
     "qualifier": "göra upp eld",
-    "count": 7
+    "count": 6
+   },
+   {
+    "strong": "G681a",
+    "sense": "1",
+    "qualifier": "göra upp eld",
+    "count": 1
    }
   ],
   "att tänka": [
@@ -14990,7 +15016,7 @@
    {
     "strong": "G4894",
     "sense": "1",
-    "count": 1.5
+    "count": 2
    }
   ],
   "att vara mer värd": [
@@ -15185,7 +15211,12 @@
    {
     "strong": "G4851",
     "sense": "1",
-    "count": 6.6667
+    "count": 6
+   },
+   {
+    "strong": "G4851a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "att vara till åren": [
@@ -15590,7 +15621,12 @@
    {
     "strong": "G2206",
     "sense": "3",
-    "count": 4
+    "count": 3.6666
+   },
+   {
+    "strong": "G2206a",
+    "sense": "3",
+    "count": 0.3333
    }
   ],
   "att visa med gärningar": [
@@ -15939,7 +15975,12 @@
    {
     "strong": "G3344",
     "sense": "1",
-    "count": 3
+    "count": 2
+   },
+   {
+    "strong": "G3344a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "att vänta": [
@@ -16918,7 +16959,7 @@
     "strong": "G1081",
     "sense": "1",
     "qualifier": "huggormsyngel",
-    "count": 5.3334
+    "count": 4
    }
   ],
   "avgrunden": [
@@ -20920,7 +20961,13 @@
     "strong": "G2927",
     "sense": "1",
     "qualifier": "neutrum",
-    "count": 4.6667
+    "count": 4
+   },
+   {
+    "strong": "G2927a",
+    "sense": "1",
+    "qualifier": "neutrum",
+    "count": 0.6667
    }
   ],
   "det gagnar": [
@@ -21085,7 +21132,13 @@
     "strong": "G4851",
     "sense": "2",
     "qualifier": "jämförelse",
-    "count": 8.6667
+    "count": 8
+   },
+   {
+    "strong": "G4851a",
+    "sense": "2",
+    "qualifier": "jämförelse",
+    "count": 1
    }
   ],
   "det är skrivet": [
@@ -21450,7 +21503,12 @@
    {
     "strong": "G1904",
     "sense": "1",
-    "count": 7.3334
+    "count": 6.3334
+   },
+   {
+    "strong": "G1904a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "drake": [
@@ -25886,7 +25944,12 @@
    {
     "strong": "G1944",
     "sense": "1",
-    "count": 3
+    "count": 2
+   },
+   {
+    "strong": "G1944a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "förbannad, anatema": [
@@ -28566,9 +28629,9 @@
   ],
   "gröda": [
    {
-    "strong": "G1081",
-    "sense": "2",
-    "count": 1.3333
+    "strong": "G1081a",
+    "sense": "1",
+    "count": 2
    },
    {
     "strong": "G2590",
@@ -29883,7 +29946,13 @@
     "strong": "G2927",
     "sense": "1",
     "qualifier": "neutrum",
-    "count": 4.6667
+    "count": 4
+   },
+   {
+    "strong": "G2927a",
+    "sense": "1",
+    "qualifier": "neutrum",
+    "count": 0.6667
    }
   ],
   "hemstad": [
@@ -30911,7 +30980,12 @@
    {
     "strong": "G1782",
     "sense": "1",
-    "count": 8
+    "count": 6
+   },
+   {
+    "strong": "G1782a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "härkomst": [
@@ -31508,7 +31582,13 @@
     "strong": "G2927",
     "sense": "2",
     "qualifier": "ἐν τῷ κρυπτῷ / ἐν κρυπτῷ",
-    "count": 9.6667
+    "count": 9
+   },
+   {
+    "strong": "G2927a",
+    "sense": "2",
+    "qualifier": "ἐν τῷ κρυφαίῳ",
+    "count": 0.6667
    }
   ],
   "i det läge där": [
@@ -32110,7 +32190,13 @@
     "strong": "G2927",
     "sense": "3",
     "qualifier": "den fördolda människan",
-    "count": 4.6666
+    "count": 4
+   },
+   {
+    "strong": "G2927a",
+    "sense": "3",
+    "qualifier": "den fördolda människan",
+    "count": 0.6666
    },
    {
     "strong": "G510",
@@ -35993,7 +36079,12 @@
    {
     "strong": "G2206",
     "sense": "2",
-    "count": 2
+    "count": 1.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "2",
+    "count": 0.3333
    }
   ],
   "längtan": [
@@ -38941,7 +39032,12 @@
    {
     "strong": "G4851",
     "sense": "1",
-    "count": 6.6667
+    "count": 6
+   },
+   {
+    "strong": "G4851a",
+    "sense": "1",
+    "count": 1
    },
    {
     "strong": "G5624",
@@ -45807,9 +45903,9 @@
   ],
   "skörd": [
    {
-    "strong": "G1081",
-    "sense": "3",
-    "count": 1.3333
+    "strong": "G1081a",
+    "sense": "2",
+    "count": 2
    },
    {
     "strong": "G2326",
@@ -52703,7 +52799,12 @@
    {
     "strong": "G2206",
     "sense": "3",
-    "count": 4
+    "count": 3.6666
+   },
+   {
+    "strong": "G2206a",
+    "sense": "3",
+    "count": 0.3333
    }
   ],
   "uppvigla": [
@@ -54014,7 +54115,12 @@
    {
     "strong": "G2206",
     "sense": "1",
-    "count": 6
+    "count": 5.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "1",
+    "count": 0.3334
    }
   ],
   "vara till nytta": [
@@ -54910,9 +55016,9 @@
   ],
   "vinstockens frukt": [
    {
-    "strong": "G1081",
-    "sense": "2",
-    "count": 1.3333
+    "strong": "G1081a",
+    "sense": "1",
+    "count": 2
    },
    {
     "strong": "G288",
@@ -55996,7 +56102,7 @@
     "strong": "G1081",
     "sense": "1",
     "qualifier": "huggormsyngel",
-    "count": 5.3334
+    "count": 4
    }
   ],
   "yngre": [
@@ -57304,7 +57410,12 @@
    {
     "strong": "G5621",
     "sense": "1",
-    "count": 5
+    "count": 3
+   },
+   {
+    "strong": "G5621a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "öra som urskiljer": [

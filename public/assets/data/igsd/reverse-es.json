@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15",
+ "generated": "2026-12-24",
  "scope": "final",
  "headwords": {
   "Abba": [
@@ -2088,7 +2088,7 @@
    {
     "strong": "G925",
     "sense": "1",
-    "count": 2
+    "count": 1
    }
   ],
   "agregar": [
@@ -3695,7 +3695,12 @@
    {
     "strong": "G2206",
     "sense": "2",
-    "count": 2
+    "count": 1.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "2",
+    "count": 0.3333
    },
    {
     "strong": "G3713",
@@ -8380,7 +8385,7 @@
     "strong": "G916",
     "sense": "2",
     "qualifier": "ojos, corazón",
-    "count": 3.5
+    "count": 4.5
    }
   ],
   "cargo": [
@@ -11988,7 +11993,12 @@
    {
     "strong": "G4851",
     "sense": "1",
-    "count": 6.6667
+    "count": 6
+   },
+   {
+    "strong": "G4851a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "convenir, acordar": [
@@ -12526,7 +12536,12 @@
    {
     "strong": "G2206",
     "sense": "3",
-    "count": 4
+    "count": 3.6666
+   },
+   {
+    "strong": "G2206a",
+    "sense": "3",
+    "count": 0.3333
    }
   ],
   "cosa": [
@@ -12625,9 +12640,9 @@
   ],
   "cosecha": [
    {
-    "strong": "G1081",
-    "sense": "3",
-    "count": 1.3333
+    "strong": "G1081a",
+    "sense": "2",
+    "count": 2
    },
    {
     "strong": "G2590",
@@ -13001,7 +13016,7 @@
     "strong": "G1081",
     "sense": "1",
     "qualifier": "de víboras",
-    "count": 5.3334
+    "count": 4
    },
    {
     "strong": "G4454",
@@ -14275,7 +14290,12 @@
    {
     "strong": "G1782",
     "sense": "1",
-    "count": 8
+    "count": 6
+   },
+   {
+    "strong": "G1782a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "de arriba": [
@@ -20156,7 +20176,13 @@
     "strong": "G2927",
     "sense": "2",
     "qualifier": "ἐν τῷ κρυπτῷ / ἐν κρυπτῷ",
-    "count": 9.6667
+    "count": 9
+   },
+   {
+    "strong": "G2927a",
+    "sense": "2",
+    "qualifier": "ἐν τῷ κρυφαίῳ",
+    "count": 0.6667
    },
    {
     "strong": "G2977",
@@ -20329,7 +20355,13 @@
     "strong": "G680",
     "sense": "3",
     "qualifier": "prender fuego",
-    "count": 7
+    "count": 6
+   },
+   {
+    "strong": "G681a",
+    "sense": "1",
+    "qualifier": "prender fuego",
+    "count": 1
    }
   ],
   "encenderse": [
@@ -21458,7 +21490,12 @@
    {
     "strong": "G2206",
     "sense": "1",
-    "count": 6
+    "count": 5.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "1",
+    "count": 0.3334
    },
    {
     "strong": "G5354",
@@ -25161,9 +25198,9 @@
   ],
   "fruto de la vid": [
    {
-    "strong": "G1081",
-    "sense": "2",
-    "count": 1.3333
+    "strong": "G1081a",
+    "sense": "1",
+    "count": 2
    },
    {
     "strong": "G288",
@@ -25607,7 +25644,7 @@
     "strong": "G1081",
     "sense": "1",
     "qualifier": "de víboras",
-    "count": 5.3334
+    "count": 4
    }
   ],
   "generar": [
@@ -29998,7 +30035,13 @@
     "strong": "G2927",
     "sense": "3",
     "qualifier": "el ser oculto, la interioridad",
-    "count": 4.6666
+    "count": 4
+   },
+   {
+    "strong": "G2927a",
+    "sense": "3",
+    "qualifier": "el ser oculto, la interioridad",
+    "count": 0.6666
    },
    {
     "strong": "G510",
@@ -30852,7 +30895,7 @@
     "strong": "G4851",
     "sense": "3",
     "qualifier": "transitivo",
-    "count": 1.6666
+    "count": 1
    }
   ],
   "juntar, uncir": [
@@ -33100,7 +33143,13 @@
     "strong": "G2927",
     "sense": "1",
     "qualifier": "neutro",
-    "count": 4.6667
+    "count": 4
+   },
+   {
+    "strong": "G2927a",
+    "sense": "1",
+    "qualifier": "neutro",
+    "count": 0.6667
    }
   ],
   "lo oído": [
@@ -33367,7 +33416,13 @@
     "strong": "G2927",
     "sense": "1",
     "qualifier": "neutro",
-    "count": 4.6667
+    "count": 4
+   },
+   {
+    "strong": "G2927a",
+    "sense": "1",
+    "qualifier": "neutro",
+    "count": 0.6667
    }
   ],
   "los tuyos": [
@@ -33906,7 +33961,12 @@
    {
     "strong": "G1944",
     "sense": "1",
-    "count": 3
+    "count": 2
+   },
+   {
+    "strong": "G1944a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "maledicencia": [
@@ -35917,7 +35977,12 @@
    {
     "strong": "G2206",
     "sense": "3",
-    "count": 4
+    "count": 3.6666
+   },
+   {
+    "strong": "G2206a",
+    "sense": "3",
+    "count": 0.3333
    }
   ],
   "mostrar con obras": [
@@ -36578,7 +36643,13 @@
     "strong": "G4851",
     "sense": "2",
     "qualifier": "comparación",
-    "count": 8.6667
+    "count": 8
+   },
+   {
+    "strong": "G4851a",
+    "sense": "2",
+    "qualifier": "comparación",
+    "count": 1
    }
   ],
   "máximo": [
@@ -38549,7 +38620,12 @@
    {
     "strong": "G5621",
     "sense": "1",
-    "count": 5
+    "count": 3
+   },
+   {
+    "strong": "G5621a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "orgullo": [
@@ -40336,9 +40412,9 @@
     "count": 12
    },
    {
-    "strong": "G4894",
-    "sense": "2",
-    "count": 2.5
+    "strong": "G4894a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "percibir": [
@@ -43529,7 +43605,12 @@
    {
     "strong": "G2206",
     "sense": "2",
-    "count": 2
+    "count": 1.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "2",
+    "count": 0.3333
    },
    {
     "strong": "G5389",
@@ -43626,9 +43707,9 @@
   ],
   "producto": [
    {
-    "strong": "G1081",
-    "sense": "2",
-    "count": 1.3333
+    "strong": "G1081a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "proezas, alabanzas": [
@@ -47346,7 +47427,7 @@
     "strong": "G4851",
     "sense": "3",
     "qualifier": "transitivo",
-    "count": 1.6666
+    "count": 1
    },
    {
     "strong": "G4863",
@@ -47637,7 +47718,12 @@
    {
     "strong": "G2944",
     "sense": "1",
-    "count": 5
+    "count": 4
+   },
+   {
+    "strong": "G2944a",
+    "sense": "1",
+    "count": 1
    },
    {
     "strong": "G4033",
@@ -47946,7 +48032,7 @@
    {
     "strong": "G4894",
     "sense": "1",
-    "count": 1.5
+    "count": 2
    }
   ],
   "sabiduría": [
@@ -50036,7 +50122,12 @@
    {
     "strong": "G4851",
     "sense": "1",
-    "count": 6.6667
+    "count": 6
+   },
+   {
+    "strong": "G4851a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "ser prudente, dominarse": [
@@ -51612,7 +51703,12 @@
    {
     "strong": "G1904",
     "sense": "1",
-    "count": 7.3334
+    "count": 6.3334
+   },
+   {
+    "strong": "G1904a",
+    "sense": "1",
+    "count": 1
    },
    {
     "strong": "G1920",
@@ -53152,7 +53248,12 @@
    {
     "strong": "G2206",
     "sense": "1",
-    "count": 6
+    "count": 5.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "1",
+    "count": 0.3334
    }
   ],
   "tener comezón": [
@@ -55950,7 +56051,12 @@
    {
     "strong": "G1904",
     "sense": "1",
-    "count": 7.3334
+    "count": 6.3334
+   },
+   {
+    "strong": "G1904a",
+    "sense": "1",
+    "count": 1
    },
    {
     "strong": "G1909",
@@ -56878,7 +56984,12 @@
    {
     "strong": "G3344",
     "sense": "1",
-    "count": 3
+    "count": 2
+   },
+   {
+    "strong": "G3344a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "volver, regresar": [

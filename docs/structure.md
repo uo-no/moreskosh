@@ -77,7 +77,7 @@ assets/data/abbott-smith.tsv（手で直す正本）
   └─ build-abbott-smith-entries.cjs ─▶ abbott-smith/{Strong}.json（5,435ファイル）・keys.json
 ```
 
-- 見出し語は 4,800、語義は 7,077（`build-igsd-reverse.cjs --check` の出力）。
+- 見出し語は 4,812、語義は 7,092（`build-igsd-reverse.cjs --check` の出力）。
 - `assets/data/lexicon/lexicon-lite.json` の語数（`count`）と項目の有無は、`build-lexicon-lite.cjs` で新約原文に合わせる（`--check` で差の確認）。全体を一から作る生成器は無く、グロス・説明の欄の作り方は未確認。
 - `gloss/`、`gloss-token/`、`alignment/` は、生成器がリポジトリに見当たらない（作り方は未確認）。
 - 固有名詞：`proper-nouns/drafts/` → `build-booklet-data.cjs` → `assets/data/proper-nouns/identifications.json`。

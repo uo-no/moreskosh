@@ -3,7 +3,7 @@
  "lemmaId": "grc:G1437",
  "strong": "G1437",
  "status": "final",
- "updated": "2026-11-12",
+ "updated": "2026-12-24",
  "senses": [
   {
    "id": "1",
@@ -11,10 +11,10 @@
    "label_en": "if (condition)",
    "label_es": "si (condición)",
    "label_sv": "om (villkor)",
-   "def": "もし〜なら。仮定の条件を示す。「〜しない限り（〜でなければ）」の形でも使う。",
-   "def_en": "Marks a hypothetical condition. Also used in the form \"unless (if not).\"",
-   "def_es": "Marca una condición hipotética. También se usa en la forma «a menos que (si no)».",
-   "def_sv": "Markerar ett hypotetiskt villkor. Används också i formen ”om inte”.",
+   "def": "もし〜なら。仮定の条件を示す。「〜しない限り（〜でなければ）」の形でも使う。ἐάνπερ（ヘブル3:14・6:3）も含む。",
+   "def_en": "Marks a hypothetical condition. Also used in the form \"unless (if not).\" Includes ἐάνπερ (Heb 3:14; 6:3).",
+   "def_es": "Marca una condición hipotética. También se usa en la forma «a menos que (si no)». Incluye ἐάνπερ (Heb 3:14; 6:3).",
+   "def_sv": "Markerar ett hypotetiskt villkor. Används också i formen ”om inte”. Omfattar även ἐάνπερ (Hebr 3:14; 6:3).",
    "note": ""
   },
   {

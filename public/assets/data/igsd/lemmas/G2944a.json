@@ -1,0 +1,40 @@
+{
+ "lemma": "κυκλεύω",
+ "lemmaId": "grc:G2944a",
+ "strong": "G2944a",
+ "status": "final",
+ "collation": "extended",
+ "updated": "2026-12-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "取り囲む",
+   "label_en": "to surround",
+   "label_es": "rodear",
+   "label_sv": "att omringa",
+   "def": "取り囲む、囲む。『聖徒たちの陣営と愛された都を囲んだ』。",
+   "def_en": "To surround, to encircle: “surrounded the camp of the saints and the beloved city”.",
+   "def_es": "Rodear, cercar: «rodearon el campamento de los santos y la ciudad amada».",
+   "def_sv": "Att omringa, att sluta sig kring: ”omringade de heligas läger och den älskade staden”.",
+   "layers": {
+    "nt": 1,
+    "lxx": "attested",
+    "fathers": "none"
+   },
+   "note": "黙示録20:9 の1例のみ。LXX（列王記下3:25）に並行。教父の代表例では確認していない。単一語義。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n66020009009": "1"
+ },
+ "unresolved": [],
+ "layer_notes": "単一語義。教父の代表例では確認していない。",
+ "token_strongs": [
+  "G2944"
+ ],
+ "assignment_sources": {
+  "n66020009009": "cite:1"
+ },
+ "multi_assignments": {}
+}

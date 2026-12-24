@@ -4,7 +4,7 @@
  "strong": "G4851",
  "status": "final",
  "collation": "extended",
- "updated": "2026-11-27",
+ "updated": "2026-12-24",
  "senses": [
   {
    "id": "1",
@@ -17,11 +17,11 @@
    "def_es": "Ser de provecho o utilidad, ser conveniente: «no todo conviene», «para provecho común», «os conviene».",
    "def_sv": "Att vara till nytta och fördel, att vara lämpligt: ”allt är inte nyttigt”, ”till det gemensamma bästa”, ”det är till gagn för er”.",
    "layers": {
-    "nt": 10,
+    "nt": 8,
     "lxx": "attested",
     "fathers": "attested"
    },
-   "note": "Ⅰコリ6:12・10:23・33・12:7・7:35、Ⅱコリ8:10・12:1、使徒20:20、ヘブル12:10、ヨハネ16:7（わたしが去って行くのは、あなたがたにとって益になる）。LXX 箴言19:10、教父（ヘルマス6.7.1）に並行。"
+   "note": "Ⅰコリ6:12・10:23・12:7、Ⅱコリ8:10・12:1、使徒20:20、ヘブル12:10、ヨハネ16:7（わたしが去って行くのは、あなたがたにとって益になる）。LXX 箴言19:10、教父（ヘルマス6.7.1）に並行。"
   },
   {
    "id": "2",
@@ -149,32 +149,6 @@
     "1": 3
    },
    "by": "multi"
-  },
-  "n46007035007": {
-   "senses": [
-    "2",
-    "1",
-    "3"
-   ],
-   "counts": {
-    "2": 5,
-    "1": 3,
-    "3": 1
-   },
-   "by": "multi-lemma"
-  },
-  "n46010033010": {
-   "senses": [
-    "2",
-    "1",
-    "3"
-   ],
-   "counts": {
-    "2": 5,
-    "1": 3,
-    "3": 1
-   },
-   "by": "multi-lemma"
   }
  }
 }

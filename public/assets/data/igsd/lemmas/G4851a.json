@@ -1,0 +1,76 @@
+{
+ "lemma": "σύμφορος",
+ "lemmaId": "grc:G4851a",
+ "strong": "G4851a",
+ "status": "final",
+ "collation": "extended",
+ "updated": "2026-12-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "益になる・有益である",
+   "label_en": "to be beneficial / profitable",
+   "label_es": "convenir / ser provechoso",
+   "label_sv": "att vara till gagn / nyttig",
+   "def": "益になる。利益・益・役に立つ、ふさわしい。",
+   "def_en": "To be of benefit or use, to be fitting.",
+   "def_es": "Ser de provecho o utilidad, ser conveniente.",
+   "def_sv": "Att vara till nytta och fördel, att vara lämpligt.",
+   "layers": {
+    "nt": 2,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "Ⅰコリ7:35・10:33（語義1・2の候補。本文の形は中性 σύμφορον）。LXX・教父の代表例では確認していない。"
+  },
+  {
+   "id": "2",
+   "label": "〜するほうがよい（比較）",
+   "label_en": "it is better to … (comparison)",
+   "label_es": "más vale … (comparación)",
+   "label_sv": "det är bättre att … (jämförelse)",
+   "def": "〜するほうがよい。『〜するほうがあなたにとって益になる（よい）』、比較して益になる。",
+   "def_en": "“It is more to your advantage (better) to …”: being of benefit by comparison.",
+   "def_es": "«Te conviene más (es mejor) que …»: ser provechoso en comparación.",
+   "def_sv": "”Det är bättre för dig att …”: att vara till gagn vid en jämförelse.",
+   "layers": {
+    "nt": 2,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "Ⅰコリ7:35・10:33（語義1・2の候補。本文の形は中性 σύμφορον）。LXX・教父の代表例では確認していない。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {},
+ "unresolved": [],
+ "layer_notes": "語義区分は用法による。LXX・教父の代表例では確認していない。",
+ "token_strongs": [
+  "G4851"
+ ],
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n46007035007": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 3
+   },
+   "by": "multi-lemma"
+  },
+  "n46010033010": {
+   "senses": [
+    "2",
+    "1"
+   ],
+   "counts": {
+    "2": 5,
+    "1": 3
+   },
+   "by": "multi-lemma"
+  }
+ }
+}

@@ -50,15 +50,26 @@ const _ntsdbMembership = new Map();
    igsd/strong-alias.json（index.json の strongs から scripts/build-igsd-alias.cjs が導出）で正規番号に解決してから判定する。
    取得失敗は空の表として扱う（従来どおり別名は未収録＝Abbott-Smith 表示を現状維持）。 */
 let _ntsdbAliasMap = {};
+let _ntsdbTokenMap = {};   /* #822: 原文の番号と見出しの番号が違う語（verseId → 見出しの Strong。例 ルカ21:35 の ἐπεισέρχομαι → G1904a） */
 let _ntsdbAliasPromise = null;
 function _ntsdbLoadAliases() {
     if (!_ntsdbAliasPromise) {
         _ntsdbAliasPromise = fetch('../assets/data/igsd/strong-alias.json')
             .then(r => (r.ok ? r.json() : null))
-            .then(d => { _ntsdbAliasMap = (d && d.aliases && typeof d.aliases === 'object') ? d.aliases : {}; })
-            .catch(() => { _ntsdbAliasMap = {}; });
+            .then(d => {
+                _ntsdbAliasMap = (d && d.aliases && typeof d.aliases === 'object') ? d.aliases : {};
+                _ntsdbTokenMap = (d && d.tokens && typeof d.tokens === 'object') ? d.tokens : {};
+            })
+            .catch(() => { _ntsdbAliasMap = {}; _ntsdbTokenMap = {}; });
     }
     return _ntsdbAliasPromise;
+}
+/* #822: タップした語の NTSDB の見出し（grc:G…）。同じ番号に別の語がある場合だけ verseId で見出しを決め、
+   それ以外は渡された lemmaId のまま返す。NTSDB の判定・語義・リンクにだけ使う（辞書資料・語源は従来の番号で引く） */
+async function ntsdbEntryId(lemmaId, verseId) {
+    await _ntsdbLoadAliases();
+    const v = String(verseId || '');
+    return Object.prototype.hasOwnProperty.call(_ntsdbTokenMap, v) ? 'grc:' + _ntsdbTokenMap[v] : lemmaId;
 }
 /* 正規の Strong 数字部（先頭 G なし）。別名でなければ入力の数字部そのまま。ntsdbHasEntry の完了後に使う */
 function _ntsdbCanonicalDigits(lemmaId) {

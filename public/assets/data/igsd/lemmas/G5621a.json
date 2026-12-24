@@ -1,0 +1,42 @@
+{
+ "lemma": "ὠτάριον",
+ "lemmaId": "grc:G5621a",
+ "strong": "G5621a",
+ "status": "final",
+ "collation": "extended",
+ "updated": "2026-12-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "耳",
+   "label_en": "ear",
+   "label_es": "oreja",
+   "label_sv": "öra",
+   "def": "耳（指小形）。『その耳を切り落とした』。",
+   "def_en": "The ear (diminutive form): “cut off his ear”.",
+   "def_es": "Oreja (forma diminutiva): «le cortó la oreja».",
+   "def_sv": "Örat (diminutivform): ”högg av hans öra”.",
+   "layers": {
+    "nt": 2,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "マルコ14:47、ヨハネ18:10。LXX・教父の代表例では確認していない。単一語義。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n41014047018": "1",
+  "n43018010018": "1"
+ },
+ "unresolved": [],
+ "layer_notes": "単一語義。LXX・教父の代表例では確認していない。",
+ "token_strongs": [
+  "G5621"
+ ],
+ "assignment_sources": {
+  "n41014047018": "cite:2",
+  "n43018010018": "cite:2"
+ },
+ "multi_assignments": {}
+}

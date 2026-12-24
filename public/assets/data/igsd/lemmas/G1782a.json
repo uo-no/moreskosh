@@ -1,0 +1,42 @@
+{
+ "lemma": "ἔνθεν",
+ "lemmaId": "grc:G1782a",
+ "strong": "G1782a",
+ "status": "final",
+ "collation": "extended",
+ "updated": "2026-12-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "ここから・ここを（場所）",
+   "label_en": "from here / away from here",
+   "label_es": "de aquí",
+   "label_sv": "härifrån",
+   "def": "ここから、ここを離れて。『ここから向こうへ移れ』。",
+   "def_en": "From here, leaving this place: “move from here to there”.",
+   "def_es": "Desde aquí, saliendo de este lugar: «pásate de aquí allá».",
+   "def_sv": "Härifrån, bort från platsen: ”flytta dig härifrån dit bort”.",
+   "layers": {
+    "nt": 2,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "マタイ17:20、ルカ16:26。LXX・教父の代表例では確認していない。単一語義。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n40017020024": "1",
+  "n42016026016": "1"
+ },
+ "unresolved": [],
+ "layer_notes": "単一語義。LXX・教父の代表例では確認していない。",
+ "token_strongs": [
+  "G1782"
+ ],
+ "assignment_sources": {
+  "n40017020024": "cite:1",
+  "n42016026016": "cite:1"
+ },
+ "multi_assignments": {}
+}

@@ -1,0 +1,99 @@
+{
+ "lemma": "κρυφαῖος",
+ "lemmaId": "grc:G2927a",
+ "strong": "G2927a",
+ "status": "final",
+ "collation": "extended",
+ "updated": "2026-12-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "隠れたこと・秘密のこと（中性複数・単数）",
+   "label_en": "hidden things / secrets (neuter)",
+   "label_es": "lo oculto / los secretos (neutro)",
+   "label_sv": "det fördolda / hemligheterna (neutrum)",
+   "def": "隠れたこと。隠されているもの、人に知られていない事柄。",
+   "def_en": "What is hidden, matters not known to people.",
+   "def_es": "Lo escondido, lo que la gente no conoce.",
+   "def_sv": "Det som är gömt och okänt för människor.",
+   "layers": {
+    "nt": 2,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "マタイ6:18（2回。語義1〜3の候補）。LXX・教父の代表例では確認していない。"
+  },
+  {
+   "id": "2",
+   "label": "隠れた所で（ἐν τῷ κρυφαίῳ）",
+   "label_en": "in secret (ἐν τῷ κρυφαίῳ)",
+   "label_es": "en secreto (ἐν τῷ κρυφαίῳ)",
+   "label_sv": "i det fördolda (ἐν τῷ κρυφαίῳ)",
+   "def": "隠れた所で。断食を『隠れたところで』行う。",
+   "def_en": "“In the hidden place”: fasting “in secret”.",
+   "def_es": "«En lo secreto»: ayunar «en secreto».",
+   "def_sv": "”I det fördolda”: att fasta ”i det fördolda”.",
+   "layers": {
+    "nt": 2,
+    "lxx": "attested",
+    "fathers": "none"
+   },
+   "note": "マタイ6:18（2回。語義1〜3の候補）。LXX（エレミヤ23:24 ἐν κρυφαίοις）に並行。教父の代表例では確認していない。"
+  },
+  {
+   "id": "3",
+   "label": "内なる（隠れた人・内面）",
+   "label_en": "inner (hidden person, inner self)",
+   "label_es": "interior (el ser oculto, la interioridad)",
+   "label_sv": "inre (den fördolda människan)",
+   "def": "内なる。外側に現れない内面、心のうちにあること。",
+   "def_en": "The inner self that does not appear outwardly, what is within the heart.",
+   "def_es": "La interioridad que no aparece al exterior, lo que hay en el corazón.",
+   "def_sv": "Det inre som inte syns utåt, det som finns i hjärtat.",
+   "layers": {
+    "nt": 2,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "マタイ6:18（2回。語義1〜3の候補）。LXX・教父の代表例では確認していない。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {},
+ "unresolved": [],
+ "layer_notes": "語義区分は用法による。教父の代表例では確認していない。",
+ "token_strongs": [
+  "G2927"
+ ],
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n40006018014": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 6,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  },
+  "n40006018023": {
+   "senses": [
+    "1",
+    "2",
+    "3"
+   ],
+   "counts": {
+    "2": 3,
+    "1": 6,
+    "3": 1
+   },
+   "by": "multi-div",
+   "division": 3
+  }
+ }
+}

@@ -1311,10 +1311,12 @@ async function _renderReadingNotes(p) {
     /* ③ 語義説明は abbottSmith（下の語義セクション）が担う。gloss_ja は見出しに使わない */
     const _enUiAbbott = window.I18N && I18N.lang !== 'ja';
     const _abbottDigits = resolvedId ? resolvedId.replace(/^grc:G/i, '') : '';
-    const _inNtsdb = await ntsdbHasEntry(resolvedId);   /* #429: NTSDB 収録語は Abbott-Smith 本文を出さない */
+    const _ntsdbVid = _tokenVerseIdForRef(ref);
+    const _ntsdbId = await ntsdbEntryId(resolvedId, _ntsdbVid);   /* #822: 同じ番号の別の語は、語ごとの見出しへ */
+    const _inNtsdb = await ntsdbHasEntry(_ntsdbId);   /* #429: NTSDB 収録語は Abbott-Smith 本文を出さない */
     /* #620: NTSDB 収録語では、このトークンの語義（単一＝その語義／複数割り振り＝候補すべて＋注記）をその場で出す。無ければ '' */
     const ntsdbSensesHTML = _inNtsdb
-        ? await ntsdbTokenSensesHTML(resolvedId, _tokenVerseIdForRef(ref))
+        ? await ntsdbTokenSensesHTML(_ntsdbId, _ntsdbVid)
         : '';
     if (!_inNtsdb && _enUiAbbott && _abbottDigits) await loadDict(_abbottDigits);
     const abbottSmithText = _inNtsdb ? '' : _enUiAbbott
@@ -1448,7 +1450,7 @@ async function _renderReadingNotes(p) {
 
     /* ── Abbott-Smith full text (Level 2) ── */
     const abbottFullHTML = _inNtsdb
-        ? `<div class="rn-dict-full-section">${ntsdbSensesHTML}${ntsdbWordLinkHTML(resolvedId)}</div>`
+        ? `<div class="rn-dict-full-section">${ntsdbSensesHTML}${ntsdbWordLinkHTML(_ntsdbId)}</div>`
         : abbottSmithText
         ? `<div class="rn-dict-full-section">
                <div class="rn-dict-full-text">${_enUiAbbott ? _renderDictionaryLinkedText(abbottSmithText) : _renderAbbottFullText(abbottSmithText)}</div>

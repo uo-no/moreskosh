@@ -2150,8 +2150,7 @@ async function _lemmaTabIgsdEntry(group){
     if(!group||!group.strong)return null;
     const idx=await _igsdLoadIndex();
     if(!idx)return null;
-    const e=idx.get(group.strong);
-    return (e&&_igsdNorm(e.lemma)===_igsdNorm(group.lemma))?e:null;
+    return _igsdEntryFor(idx,group.strong,group.lemma);
 }
 function _lemmaTabExitSolo(){
     const c=document.getElementById('lemma-groups');
@@ -2372,7 +2371,7 @@ async function _revOpen(strong,senseId){
     const idx=await _igsdLoadIndex();
     const e=idx&&idx.get(strong);
     if(!e)return;
-    const idxs=searchByLemma(e.lemma)||[];
+    const idxs=_igsdLemmaHits(idx,e);
     const group={lemma:e.lemma,strong:e.strong,hits:idxs.map(gi=>({anchorIdx:gi}))};
     _revDeactivate();_renderGenreTabs();
     const rb=document.getElementById('result-body');
@@ -3861,7 +3860,8 @@ function _igsdLoadIndex(){
     if(!_igsdIndexPromise){
         _igsdIndexPromise=(async()=>{
             try{
-                const res=await fetch(_IGSD_BASE+'index.json');
+                const [res,byToken]=await Promise.all([fetch(_IGSD_BASE+'index.json'),
+                    fetch(_IGSD_BASE+'strong-alias.json').then(r=>r.ok?r.json():null).then(d=>(d&&d.tokenLemmas)||{}).catch(()=>({}))]);
                 if(!res.ok)return null;
                 const arr=await res.json();
                 if(!Array.isArray(arr))return null;
@@ -3870,11 +3870,29 @@ function _igsdLoadIndex(){
                     if(!e||e.status!=='final')continue;
                     for(const st of new Set([e.strong,...(e.strongs||[])]))m.set(st,e);
                 }
+                m.tokenLemmas=byToken;   /* #822: 番号＋lemma → 見出し（同じ番号に別の語がある場合だけ） */
                 return m;
             }catch(_){return null;}
         })();
     }
     return _igsdIndexPromise;
+}
+/* 原文の番号と lemma から見出しを引く。同じ番号に別の語がある場合（G1904 の ἐπέρχομαι と ἐπεισέρχομαι＝G1904a）は対応表を先に見る。
+   lemma（アクセント・大文字は無視）が合わなければ null（#822） */
+function _igsdEntryFor(idx,strong,lemma){
+    const nl=_igsdNorm(lemma);
+    if(!nl)return null;
+    const t=idx.tokenLemmas&&idx.tokenLemmas[strong];
+    if(t)for(const l of Object.keys(t))if(_igsdNorm(l)===nl)return idx.get(t[l])||null;
+    const e=idx.get(strong);
+    return (e&&_igsdNorm(e.lemma)===nl)?e:null;
+}
+/* 見出しの用例。見出し語の形が原文の lemma と違うとき（σύμφορος／原文は σύμφορον）は原文の lemma で引く（#822） */
+function _igsdLemmaHits(idx,e){
+    const hits=searchByLemma(e.lemma)||[];
+    if(hits.length)return hits;
+    for(const t of Object.values(idx.tokenLemmas||{}))for(const l of Object.keys(t))if(t[l]===e.strong)return searchByLemma(l)||[];
+    return hits;
 }
 function _igsdLoadLemma(strong){
     if(!_igsdLemmaCache.has(strong)){
@@ -4033,8 +4051,8 @@ function _igsdDecorateGreekQuery(query,word2,words){
     }
     _igsdLoadIndex().then(idx=>{
         if(!idx)return;
-        const e=idx.get(first.strong);
-        if(!e||_igsdNorm(e.lemma)!==nl)return;
+        const e=_igsdEntryFor(idx,first.strong,first.lemma);
+        if(!e)return;
         if(_lastQuery!==query||document.getElementById('igsd-entry'))return; // 検索が入れ替わっていたら付けない
         const group={lemma:first.lemma,strong:first.strong,hits:idxs.map(gi=>({anchorIdx:gi}))};
         const bar=document.createElement('div');bar.id='igsd-entry';bar.className='igsd-entry';
@@ -5924,7 +5942,10 @@ let _asFamilyCtx=null;   /* 語族ビューから開いたときの戻り先（r
 function _asRenderEntry(query,strongKey){
     _loadAbbott().then(async()=>{
         const entry=_abbottEntry(strongKey,query);
-        if(strongKey&&await _asTryOpenIgsd('G'+strongKey,entry&&entry.lemma?entry.lemma:query))return;
+        /* 検索した語そのものを先に照合する。Abbott-Smith の見出しは同じ番号の別の語のことがある（G1904 は ἐπεισέρχομαι。#822） */
+        const byNumber=/^[Gg]?\d+$/.test(query);
+        if(strongKey&&!byNumber&&await _asTryOpenIgsd('G'+strongKey,query))return;
+        if(strongKey&&entry&&entry.lemma&&await _asTryOpenIgsd('G'+strongKey,entry.lemma,byNumber))return;
         const lemmaEl=document.getElementById('as-modal-lemma');
         const strongEl=document.getElementById('as-modal-strong');
         const bodyEl=document.getElementById('as-modal-body');
@@ -6010,13 +6031,14 @@ function _asOpen() {
 }
 /* NTSDB（IGSD final）に収録された語は、Abbott-Smith 本文を出さず NTSDB の語のページを開く（#426）。
    NTSDB 未収録の語、または開くべき検索結果が無い語は false を返し、呼び出し側が従来どおり Abbott-Smith を表示する。 */
-async function _asTryOpenIgsd(strong, lemma) {
+async function _asTryOpenIgsd(strong, lemma, byNumber) {
     const idx = await _igsdLoadIndex();
     if (!idx) return false;
-    const e = idx.get(strong);
-    if (!e || !_igsdNorm(lemma) || _igsdNorm(e.lemma) !== _igsdNorm(lemma)) return false;
-    const idxs = searchByLemma(e.lemma);
-    if (!idxs || idxs.length === 0) return false;
+    let e = _igsdEntryFor(idx, strong, lemma);
+    if (e && byNumber) e = idx.get(strong);   /* 番号で引いたときは、その番号の見出しを開く（#822） */
+    if (!e) return false;
+    const idxs = _igsdLemmaHits(idx, e);
+    if (idxs.length === 0) return false;
     const group = { lemma: e.lemma, strong: e.strong, hits: idxs.map(gi => ({ anchorIdx: gi })) };
     _asClose();
     if (_igsdCurrentClose) _igsdCurrentClose();
