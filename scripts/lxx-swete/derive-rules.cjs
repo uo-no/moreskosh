@@ -138,12 +138,17 @@ const HEB = {}; // ヘブライ語の題字の節数。TVTMS の詩篇の表の 
     if (t) { const m = /^Psa\.\d+:1(?:-(\d+))?$/.exec(c[2] || ''); HEB[t[1]] = m ? +(m[1] || 1) : 0; }
   }
 }
+const JOINED = new Set([12, 46, 91]); // Swete が終わりの2節を1つにまとめている篇（ほかで差が食い違ったら止める）
 const psRef = (k) => { const r = lxx.find((x) => x[0] === 'PSA' && x[1] === k); return r && r[3]; };
 const psa = (sw, ja, from, to, shift) => { for (let v = from; v <= to; v++) lxx.push(['PSA', `${ja}:${v}`, 'PSA', `${sw}:${v + shift}`]); };
 for (let s = 1; s <= 150; s++) {
   const L = last(G.PSA, s);
   const whole = s <= 8 || s >= 148 ? s : (s >= 10 && s <= 112) || (s >= 116 && s <= 145) ? s + 1 : null;
-  if (whole) { const n = last(J.PSA, whole), k = L - n; if (k < 0 || k > 2) throw new Error('詩篇の節数が合わない ' + s); titles[s] = k; psa(s, whole, 1, n, k); }
+  if (!whole) continue;
+  /* 節数の差が題字の節数。ただし篇の終わりの2節を1つにまとめている篇（12・46・91篇）は差が1つ小さく出るので、ヘブライ語の題字の節数を使う（題字の節が題だけなのは本文で確認、#785） */
+  const n = last(J.PSA, whole), d = L - n, k = Math.max(d, HEB[whole] || 0);
+  if (d < 0 || k > 2 || (k !== d && !JOINED.has(s))) throw new Error('詩篇の節数が合わない ' + s);
+  titles[s] = k; psa(s, whole, 1, n, k);
 }
 titles[9] = 1; psa(9, 9, 1, 20, 1); psa(9, 10, 1, 18, 21);
 psa(113, 114, 1, 8, 0); psa(113, 115, 1, 18, 8); psa(114, 116, 1, 9, 0); psa(115, 116, 10, 19, -9); psa(146, 147, 1, 11, 0); psa(147, 147, 12, 20, -11);
