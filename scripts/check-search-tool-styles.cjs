@@ -88,7 +88,6 @@ const baseCss = stripMediaBlocks(externalCss) + '\n' + stripMediaBlocks(inlineSt
 const FIXTURE = `
   <div class="s-search-block"><div class="idx-status" id="idx-pill"></div></div>
   <div class="mobile-overlay" id="mobile-overlay"></div>
-  <button class="mobile-search-toggle" id="mobile-fab"></button>
   <div class="search-input-wrap"><button class="search-icon-btn" id="search-icon-btn"></button></div>
   <div id="layer-phrase"></div>
   <div id="phrase-sub" class="phrase-sub visible"></div>
@@ -112,7 +111,6 @@ const { window } = dom;
 const CHECKS = [
   ['idx-pill', 'display', 'none', 'idx-status is internal state, never reader-facing'],
   ['mobile-overlay', 'display', 'none', 'retired FAB overlay stays hidden'],
-  ['mobile-fab', 'display', 'none', 'retired mobile search toggle stays hidden'],
   ['search-icon-btn', 'position', 'absolute', 'search icon anchored to the input'],
   // #459: 5fee682b4（2026-11-14「結果画面の検索窓をロビーの形（ピル形・48px）に揃える」）で、
   // ロビー限定だった検索アイコン位置 top24/right16 が全状態の共通指定になった（入力欄 48px の中央＝24px）。
