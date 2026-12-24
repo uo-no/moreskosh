@@ -370,6 +370,8 @@
   "ui.backToBookList": "Tillbaka till boklistan",
   "ui.openInfo": "Öppna information",
   "ui.chooseBookAndChapter": "Välj bok och kapitel",
+  "ui.menu": "Meny",
+  "ui.back": "Tillbaka",
   "ui.otherMenu": "Fler alternativ",
   "ui.guideEntryNote": "Tryck på ett ord för att se grundtexten och betydelsen",
   "ui.openSourceSite": "Öppna den ursprungliga bibelsajten",

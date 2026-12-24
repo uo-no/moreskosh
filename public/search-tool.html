@@ -348,8 +348,7 @@ body.is-lobby .s-header .s-lang { display: block; }
     max-height: 2.5rem;  /* height → max-height: done 時にスムーズに折りたたむ */
     overflow: hidden;
     font-size: var(--s-ts-xs);
-    color: var(--text-sub);
-    opacity: 0.52;
+    color: var(--text-hint);
     line-height: 1.5;
     letter-spacing: 0.01em;
     transition: opacity 1.2s ease, max-height 0.8s ease 0.4s;
@@ -417,7 +416,7 @@ body.is-lobby .s-header .s-lang { display: block; }
 .suggest-item { justify-content: space-between; }
 .suggest-jp { font-size: 0.78rem; color: var(--text-sub); margin-right: 4px; }
 .suggest-gr { font-family: var(--s-ff-greek); font-size: 1rem; color: var(--text-main); }
-.suggest-pos { font-size: 0.65rem; color: var(--text-sub); margin-left: 5px; opacity: 0.7; }
+.suggest-pos { font-size: 0.65rem; color: var(--text-hint); margin-left: 5px; }
 .suggest-count { font-size: 0.65rem; color: var(--text-sub); white-space: nowrap; flex-shrink: 0; }
 /* 履歴アイテム（空欄フォーカス時） */
 .suggest-item.suggest-history { gap: 0; justify-content: space-between; }
@@ -427,8 +426,8 @@ body.is-lobby .s-header .s-lang { display: block; }
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .s-h-layers {
-    font-size: 0.6rem; color: var(--text-sub);
-    opacity: 0.65; white-space: nowrap; flex-shrink: 0; margin-left: 8px;
+    font-size: 0.6rem; color: var(--text-hint);
+ white-space: nowrap; flex-shrink: 0; margin-left: 8px;
 }
 
 
@@ -576,8 +575,7 @@ body.is-lobby .s-header .s-lang { display: block; }
 }
 .search-filters .morph-chip.selected .morph-chip-help { color: #66816b; }
 .search-filters .morph-hint {
-    color: var(--text-sub);
-    opacity: 0.72;
+    color: var(--text-hint);
 }
 @media (max-width: 700px) {
     .search-filters { padding: 0; }
@@ -749,7 +747,7 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
 .morph-section-label {
     font-size: 0.58rem; font-weight: 700;
     color: var(--morph); letter-spacing: 0.10em;
-    text-transform: uppercase; opacity: 0.8;
+    text-transform: uppercase;
     margin-bottom: 4px; display: block;
 }
 .morph-chips {
@@ -780,7 +778,7 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
 .morph-hint {
     margin-top: 6px;
     font-size: 0.60rem; color: var(--morph);
-    opacity: 0.60; line-height: 1.5;
+ line-height: 1.5;
 }
 /* #149: チップ対象外の分類の注記。読書の邪魔にならない小ささ（ヒントと同サイズ）で、フィルタを開いたときだけ見える。 */
 .morph-scope-note { margin-top: 3px; }
@@ -923,8 +921,7 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
     content: '追加条件';
     display: block; width: 100%;
     font-size: var(--text-caption); font-weight: 600;
-    letter-spacing: 0.1em; color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    letter-spacing: 0.1em; color: var(--text-hint);
     margin-bottom: var(--space-xs);
 }
 .sqs-pill {
@@ -943,8 +940,7 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
     font-size: var(--text-caption);
     font-weight: 600;
     letter-spacing: var(--tracking-label);
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     margin-bottom: var(--space-sm);
 }
 .ci-section { margin-top: var(--space-sm); }
@@ -954,8 +950,7 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
     font-weight: 700;
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     margin-bottom: var(--space-xs);
 }
 .ci-chips { justify-content: flex-start; }
@@ -1112,9 +1107,9 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 .results-grid:not(.no-cooc) .cooc-col { display: block; }
 
 .cooc-title {
-    font-size: 0.6rem; font-weight: 700; color: var(--text-sub);
+    font-size: 0.6rem; font-weight: 700; color: var(--text-hint);
     letter-spacing: 0.12em; text-transform: uppercase;
-    margin-bottom: 8px; opacity: 0.6;
+    margin-bottom: 8px;
 }
 /* モバイル（≤700px）：2 カラムをやめて 1 カラムに積む（#70）。
    共起パネルは結果（hits-col）の下へ移し、dist-panel と同じ折りたたみ様式（見出しのタップで開閉・既定は閉じる）。
@@ -1177,14 +1172,14 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 /* ── Book distribution ── */
 .dist-panel { margin-bottom: 18px; }
 .dist-title {
-    font-size: 0.6rem; font-weight: 700; color: var(--text-sub);
+    font-size: 0.6rem; font-weight: 700; color: var(--text-hint);
     letter-spacing: 0.12em; text-transform: uppercase;
-    margin-bottom: 8px; opacity: 0.6;
+    margin-bottom: 8px;
 }
 .dist-section-title {
     font-size: var(--text-caption); font-weight: 700;
     letter-spacing: 0.10em; text-transform: uppercase;
-    color: var(--text-sub); opacity: 0.6;
+    color: var(--text-hint);
     margin-top: var(--space-sm); margin-bottom: var(--space-xs);
 }
 .dist-title + .dist-section-title { margin-top: 0; }
@@ -1193,8 +1188,8 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
     margin: var(--space-sm) 0;
 }
 .dist-overflow-note {
-    font-size: var(--text-caption); color: var(--text-sub);
-    opacity: 0.5; padding: 2px 5px;
+    font-size: var(--text-caption); color: var(--text-hint);
+    padding: 2px 5px;
 }
 .dist-bar-list { display: flex; flex-direction: column; gap: 4px; }
 .dist-bar-row {
@@ -1229,11 +1224,13 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
     background: none; border: none; padding: 0; margin: 0 0 8px;
     cursor: pointer; font-family: inherit; text-align: left; color: var(--text-sub);
 }
+/* キュー #784：見た目を変えずに、押せる高さを 24px 以上にする */
+.dist-toggle { padding-block: 5px; margin: -5px 0 3px; }
 .dist-toggle .dist-title { margin-bottom: 0; flex: 1; }
 .dist-toggle-chev { display: inline-flex; width: 14px; height: 14px; transition: transform .15s; opacity: 0.6; }
 .dist-toggle-chev svg { width: 14px; height: 14px; }
 .dist-toggle[aria-expanded="true"] .dist-toggle-chev { transform: rotate(90deg); }
-.dist-toggle:hover .dist-title { opacity: 1; }
+.dist-toggle:hover .dist-title { color: var(--text-sub); }
 .dist-body[hidden] { display: none; }
 
 /* ── Lemma groups (Japanese query) ── */
@@ -1264,9 +1261,9 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 }
 .lg-panel.open { display: block; }
 .lg-cooc-title,.lg-hits-title {
-    font-size: 0.58rem; font-weight: 700; color: var(--text-sub);
+    font-size: 0.58rem; font-weight: 700; color: var(--text-hint);
     letter-spacing: 0.1em; text-transform: uppercase;
-    margin-bottom: 5px; opacity: 0.55;
+    margin-bottom: 5px;
 }
 .lg-cooc-list { display: flex; flex-wrap: wrap; gap: 4px; }
 .lg-cooc-sec { margin-top: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--border-soft); }
@@ -1345,7 +1342,7 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 .rev-sense-def { font-size: var(--text-caption); color: var(--text-sub); margin: 4px 0 0; line-height: 1.6; }
 .rev-sense-open { margin-top: 6px; font-size: var(--text-caption); color: var(--s-accent); background: none; border: none; padding: 0; cursor: pointer; }
 .rev-sense-open:hover { text-decoration: underline; }
-.igsd-empty { font-size: 0.72rem; color: var(--text-sub); opacity: 0.6; }
+.igsd-empty { font-size: 0.72rem; color: var(--text-hint); }
 .igsd-idiom { font-size: var(--text-caption); color: var(--text-main); padding: 4px 0; line-height: 1.6; }
 .igsd-idiom-form { font-family: var(--s-ff-greek); font-weight: 700; margin-right: 8px; }
 .igsd-idiom-refs { color: var(--text-sub); margin-left: 8px; }
@@ -1402,7 +1399,7 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 .hit-snippet .hl-lemma  { color: var(--lemma);  font-weight: 700; text-decoration: underline; text-decoration-color: var(--s-accent-mid); text-underline-offset: 3px; }
 .hit-snippet .hl-phrase { color: var(--phrase); font-weight: 700; background: var(--phrase-bg); border-radius: 2px; padding: 0 1px; }
 .hit-snippet .hl-prox-w1{ color: var(--prox);   font-weight: 700; }
-.hit-snippet .hl-prox-w2{ color: var(--prox);   font-weight: 700; opacity: 0.75; text-decoration: underline; text-decoration-style: dashed; text-underline-offset: 3px; }
+.hit-snippet .hl-prox-w2{ color: var(--prox);   font-weight: 700; text-decoration: underline; text-decoration-style: dashed; text-underline-offset: 3px; }
 .hit-snippet .hl-multi  { background: linear-gradient(120deg, var(--lemma-bg), var(--phrase-bg)); border-radius: 2px; padding: 0 1px; font-weight: 700; }
 
 /* Proximity distance line */
@@ -1423,7 +1420,7 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
     font-family: monospace;
     position: relative; z-index: 1;
 }
-.prox-target { font-family: var(--s-ff-greek); font-weight: 700; color: var(--prox); opacity: 0.7; }
+.prox-target { font-family: var(--s-ff-greek); font-weight: 700; color: var(--prox); }
 
 /* hit-trans-row / hit-trans-text / hit-snippet: 新定義は下部 qtype セクション参照 */
 .hit-trans-row { margin-bottom: var(--s-sp-2); }
@@ -1465,8 +1462,7 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 .zero-hint {
     margin-top: var(--space-md);
     font-size: var(--text-caption);
-    color: var(--text-sub);
-    opacity: 0.65;
+    color: var(--text-hint);
     line-height: 1.7;
 }
 
@@ -1492,12 +1488,11 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
     color: var(--highlight);
     background: var(--highlight-light);
 }
-.s-credit { margin-top: var(--space-lg); text-align: center; font-size: var(--text-caption); line-height: 1.5; color: var(--text-sub); opacity: var(--opacity-secondary); }
+.s-credit { margin-top: var(--space-lg); text-align: center; font-size: var(--text-caption); line-height: 1.5; color: var(--text-hint); }
 .empty-section-label {
     font-size: 0.68rem; font-weight: 700;
     letter-spacing: 0.10em; text-transform: uppercase;
-    color: var(--text-sub); margin-bottom: 8px;
-    opacity: 0.6;
+    color: var(--text-hint); margin-bottom: 8px;
 }
 
 /* ── Discovery Lobby（タイトル＋検索窓だけ）── */
@@ -2259,9 +2254,9 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
             min="1" max="15" value="5"
             oninput="onProxSlider(this.value)" onchange="_proxRerun()" aria-label="近接距離" data-i18n-aria-label="search.prox.label">
         <div class="prox-presets">
-            <button class="prox-preset" data-d="3" onclick="setProxPreset(3);_proxRerun()">±3<br><span style="font-size:0.55rem;opacity:0.6;" data-i18n="search.prox.narrow">狭い</span></button>
-            <button class="prox-preset active" data-d="5" onclick="setProxPreset(5);_proxRerun()">±5<br><span style="font-size:0.55rem;opacity:0.6;" data-i18n="search.prox.standard">標準</span></button>
-            <button class="prox-preset" data-d="10" onclick="setProxPreset(10);_proxRerun()">±10<br><span style="font-size:0.55rem;opacity:0.6;" data-i18n="search.prox.wide">広い</span></button>
+            <button class="prox-preset" data-d="3" onclick="setProxPreset(3);_proxRerun()">±3<br><span style="font-size:0.55rem;" data-i18n="search.prox.narrow">狭い</span></button>
+            <button class="prox-preset active" data-d="5" onclick="setProxPreset(5);_proxRerun()">±5<br><span style="font-size:0.55rem;" data-i18n="search.prox.standard">標準</span></button>
+            <button class="prox-preset" data-d="10" onclick="setProxPreset(10);_proxRerun()">±10<br><span style="font-size:0.55rem;" data-i18n="search.prox.wide">広い</span></button>
         </div>
     </div>
 

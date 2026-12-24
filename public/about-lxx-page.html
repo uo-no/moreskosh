@@ -17,6 +17,8 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .ab-top { border-bottom: 1px solid var(--border-soft); }
 .ab-top .in { max-width: 720px; margin: 0 auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; gap: var(--space-md); }
 .ab-mark { display: inline-flex; align-items: center; gap: var(--space-sm); color: var(--text-main); text-decoration: none; }
+/* キュー #784：見た目を変えずに、押せる高さを 24px 以上にする */
+.ab-mark { padding-block: var(--space-xs); margin-block: calc(-1 * var(--space-xs)); }
 .ab-mark .name { display: flex; flex-direction: column; line-height: 1.25; }
 .ab-mark .name b { font-size: var(--text-body); font-weight: var(--weight-semibold); }
 .ab-mark .name small { font-size: var(--text-caption); font-weight: var(--weight-regular); color: var(--text-sub); }

@@ -520,6 +520,8 @@ a.cmp-btn { text-decoration: none; }
 .cmp-run-v { border-radius: var(--radius-s); }
 .cmp-run-tr .cmp-run-v.cmp-vsel { background: var(--highlight-light); }
 .cmp-vh.cmp-vh-in { display: inline; min-width: 0; padding: 0 2px; vertical-align: super; font-family: var(--font-ui); font-size: var(--text-caption); line-height: 1; text-align: left; }
+.cmp-vh.cmp-vh-in { position: relative; }
+.cmp-vh.cmp-vh-in::after { content: ""; position: absolute; inset: -6px -4px; }   /* キュー #784：番号の字の大きさは変えず、押せる範囲だけ広げる */
 .cmp-run-wo .cmp-run-v { align-self: flex-start; }
 /* 著者プロファイル（#548）：語義ごとの著者別の用例数。横棒は語義内の最大件数を基準にした長さ。今の書の著者を強調 */
 .cmp-acards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
