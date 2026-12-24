@@ -213,7 +213,7 @@ async function _fetchSyntaxChapterTokens(book, chapter) {
     if (_syntaxCtxChapterCache.has(key)) return _syntaxCtxChapterCache.get(key);
     const testament = (typeof SB_BOOKS !== 'undefined' && SB_BOOKS.lxx && SB_BOOKS.lxx.some(b => b.key === book)) ? 'lxx' : 'nt';
     const o = await _fetchJsonOutcome(new URL(`bible_data/${testament}/${book}/${chapter}.json`, document.baseURI).href);
-    const tokens = Array.isArray(o.data) ? _withTokenIds(book, chapter, o.data) : null;
+    const tokens = Array.isArray(o.data) ? o.data : null;
     if (o.ok) _syntaxCtxChapterCache.set(key, tokens);   /* #105：一時的な失敗は固定しない（次回の要求で再試行） */
     return tokens;
 }
