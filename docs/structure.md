@@ -92,6 +92,7 @@ assets/data/abbott-smith.tsv（手で直す正本）
 | 本文批判の注 | `work/apparatus/sblgnt_tei.xml` → `apparatus*.json` |
 | FishGate の「調べる」 | `bible_data/nt`・`sr/` → `lookup/` |
 | 並行箇所・相互参照 | UBS・OpenBible の外部ファイル → `parallels/`・`related-passages.json`・`xrefs/` |
+| PasteL の引用（教父・ヨセフス） | 作業ブランチ `work/pastel-translation` → `pastel/`（[development/pastel-index.md](development/pastel-index.md)） |
 | 検索索引 | `bible_data/` → `public/search-index/`（コミットしない。67ファイル・約183MB、生成は約15秒） |
 | ブログ | `tools/blog/content/` → `public/ja/blog/`（[../tools/blog/README.md](../tools/blog/README.md)） |
 | ロードマップ・更新情報 | `roadmap.json`・`changelog.json`（手で直す） |
