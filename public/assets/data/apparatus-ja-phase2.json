@@ -3,7 +3,7 @@
     "version": "1.0.0",
     "phase": 2,
     "entryCount": 2796,
-    "generatedAt": "2026-11-10",
+    "generatedAt": "2026-12-24",
     "description": "Phase 2 自動生成: tokenRefStatus=exact の読み差記述",
     "policy": "L-0準拠。読み文字列と証拠者の事実のみ。語形・語義・差異種別の断定なし。",
     "generator": "scripts/build-apparatus-ja-phase2.cjs",
@@ -1570,7 +1570,7 @@
     },
     "MAT-0668": {
       "tag": "読み差",
-      "ja": "治療（οἰκετείας）（WH Treg NIV）・θεραπείας（RP）",
+      "ja": "家の召使たち（οἰκετείας）（WH Treg NIV）・θεραπείας（RP）",
       "status": "自動生成",
       "autoPhase": 2
     },
@@ -5230,7 +5230,7 @@
     },
     "LUK-0533": {
       "tag": "読み差",
-      "ja": "来る（παρεῖναι）（WH Treg NIV）・ἀφιέναι（RP）",
+      "ja": "見過ごす（παρεῖναι）（WH Treg NIV）・ἀφιέναι（RP）",
       "status": "自動生成",
       "autoPhase": 2
     },
@@ -6028,7 +6028,7 @@
     },
     "LUK-0859": {
       "tag": "読み差",
-      "ja": "着る（παρεμβαλοῦσιν）（WH Treg NIV）・περιβαλοῦσιν（RP）",
+      "ja": "塁を築く（παρεμβαλοῦσιν）（WH Treg NIV）・περιβαλοῦσιν（RP）",
       "status": "自動生成",
       "autoPhase": 2
     },
@@ -9526,7 +9526,7 @@
     },
     "ACT-0510": {
       "tag": "読み差",
-      "ja": "飛び込む（ἐξεπήδησαν）（WH Treg NIV）・εἰσεπήδησαν（RP）",
+      "ja": "飛び出す（ἐξεπήδησαν）（WH Treg NIV）・εἰσεπήδησαν（RP）",
       "status": "自動生成",
       "autoPhase": 2
     },
@@ -11740,7 +11740,7 @@
     },
     "1CO-0051": {
       "tag": "読み差",
-      "ja": "シルワノ（ποιήσας）（Treg RP）・πράξας（WH NIV）",
+      "ja": "行う（ποιήσας）（Treg RP）・πράξας（WH NIV）",
       "status": "自動生成",
       "autoPhase": 2
     },
@@ -14932,7 +14932,7 @@
     },
     "JAS-0076": {
       "tag": "読み差",
-      "ja": "奪う（ἀφυστερημένος）（WH Treg）・ἀπεστερημένος（NIV RP）",
+      "ja": "支払いを怠る（ἀφυστερημένος）（WH Treg）・ἀπεστερημένος（NIV RP）",
       "status": "自動生成",
       "autoPhase": 2
     },
