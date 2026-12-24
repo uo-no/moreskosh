@@ -71,5 +71,37 @@ const left = Object.entries(senses.en).filter(([, v]) => v.some((s) => fragment.
 check('英語の語義に略号だけの断片が無い', !left.length, left.slice(0, 8).map(([k, v]) => `${k} ${v}`).join(' / '));
 check('つなぎの語自体が意味の見出しは残る（καί・ἔνθεν）', String(senses.en['2532']) === 'and' && String(senses.en['1759a']) === 'hence');
 
+/* 番号が重複する12組（キュー #824）。使わない行の説明・参照だけの行が出ないこと。 */
+const { duplicates } = json('dict-other-word.json');
+const all = read('public/assets/data/abbott-smith.tsv').split(/\r?\n/).slice(1).map((l) => l.split('\t')).filter((c) => c[0]);
+const count = new Map();
+for (const c of all) count.set(c[0], (count.get(c[0]) || 0) + 1);
+const dupNow = [...count].filter(([, n]) => n > 1).map(([n]) => n).sort();
+check(`TSV の番号の重複 ${dupNow.length} 組がすべて一覧にある`, dupNow.length === 12 && String(dupNow) === String(Object.keys(duplicates).sort()), String(dupNow));
+const wrongRow = [];
+const plain = (s) => s.normalize('NFC').replace(/[|_(].*$/, '');
+for (const [n, d] of Object.entries(duplicates)) {
+  const row = all.find((c) => c[0] === n && c[1].normalize('NFC') === d.row);
+  const e = lite[`grc:G${n}`];
+  if (JSON.parse(read(asDir + n + '.json')).description !== row[4].trim()) wrongRow.push(`${n} abbott-smith`);
+  if (e && e.abbottSmith !== row[4].trim()) wrongRow.push(`${n} lexicon-lite`);
+  if (e && plain(e.headword) !== plain(d.row)) wrongRow.push(`${n} 見出し`);
+}
+check('重複する番号は、原文の語の行の説明になっている', !wrongRow.length, wrongRow.join(' / '));
+check('ἕως（G2193）にゼータの語義が出ない', String(senses.en['2193']) === 'till,until' && !/zeta/i.test(String(senses.es['2193'])) && lite['grc:G2193'].gloss_ja === '〜まで、〜する間');
+check('εὖ（G2095）・ἐπαρχεία（G1885）は自分の語義', lite['grc:G2095'].gloss_ja === 'うまく、よく' && lite['grc:G1885'].gloss_ja === '長官の管轄区域、属州');
+
+/* 検索ツールの読み込み（TSV を自分で読む）も同じ行を選ぶ */
+(async () => {
+  const at = st.indexOf('let _abbottDict = null;');
+  const end = st.indexOf('// result-query-label クリックでモーダル表示');
+  const file = (u) => read('public/' + u.replace('../', ''));
+  const sctx = { console, window: {}, fetch: async (u) => ({ ok: true, text: async () => file(u), json: async () => JSON.parse(file(u)) }) };
+  vm.createContext(sctx);
+  await vm.runInContext(st.slice(at, end) + '\n_loadAbbott().then(() => { this.dict = _abbottDict; });', sctx);
+  const diff = Object.keys(duplicates).filter((n) => !sctx.dict[n] || sctx.dict[n].lemma.normalize('NFC') !== duplicates[n].row);
+  check('検索ツールも重複する番号で同じ行を使う', !diff.length, diff.join(' '));
+})().catch((e) => check('検索ツールの読み込み', false, e.message)).then(() => {
 console.log(fail ? `FAIL ${fail}` : 'ALL PASS');
 process.exit(fail ? 1 : 0);
+});
