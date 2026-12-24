@@ -1361,7 +1361,7 @@ async function showRoadmap() {
 
     const html = `
         <div class="static-page">
-            <p class="roadmap-intro">このアプリが今後どのように成長するかをお伝えします。β版として利用いただいているあなたへの、現時点の見通しです。</p>
+            <p class="roadmap-intro">このアプリが今後どのように成長するかをお伝えします。現時点の見通しです。</p>
             ${sectionsHtml}
             <div class="back-wrap">
                 <button class="back-btn app-btn app-btn--primary" onclick="renderCurrentPage()">本文に戻る</button>

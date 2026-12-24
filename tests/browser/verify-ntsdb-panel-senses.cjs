@@ -30,6 +30,15 @@ const CASES = [
   { id: 'jhn-3-16-monogene', book: 'JHN', ch: 3, v: 16, text: 'μονογενῆ', strong: 'G3439', kind: 'single' },
   /* NTSDB 収録語だが、このトークンはどちらの割り当てにも無い → リンクのみ */
   { id: 'jhn-1-41-proton', book: 'JHN', ch: 1, v: 41, text: 'πρῶτον', strong: 'G4412', vid: 'n43001041003', kind: 'none' },
+  /* #822：同じ Strong 番号の別の語は、枝番の見出しの語義とリンクになる（strong は開くべき見出し。原文の番号は順に
+     G1904・G2206・G681・G4851・G4894・G925）。同じ番号のもう一方の語（ACT 5:2 σύνοιδα）は元の番号のまま */
+  { id: 'luk-21-35', book: 'LUK', ch: 21, v: 35, text: 'ἐπεισελεύσεται', strong: 'G1904a', vid: 'n42021035003', kind: 'single', senses: ['1'] },
+  { id: 'rev-3-19', book: 'REV', ch: 3, v: 19, text: 'ζήλευε', strong: 'G2206a', vid: 'n66003019008', kind: 'multi', senses: ['1', '2', '3'] },
+  { id: 'luk-22-55', book: 'LUK', ch: 22, v: 55, text: 'περιαψάντων', strong: 'G681a', vid: 'n42022055001', kind: 'single', senses: ['1'] },
+  { id: '1co-7-35', book: '1CO', ch: 7, v: 35, text: 'σύμφορον', strong: 'G4851a', vid: 'n46007035007', kind: 'multi', senses: ['1', '2'] },
+  { id: 'act-12-12', book: 'ACT', ch: 12, v: 12, text: 'Συνιδών', strong: 'G4894a', vid: 'n44012012001', kind: 'single', senses: ['1'] },
+  { id: 'act-5-2', book: 'ACT', ch: 5, v: 2, text: 'συνειδυίης', strong: 'G4894', vid: 'n44005002006', kind: 'single', senses: ['1'] },
+  { id: 'luk-21-34', book: 'LUK', ch: 21, v: 34, text: 'βαρηθῶσιν', strong: 'G916', vid: 'n42021034005', kind: 'single', senses: ['2'] },
   /* NTSDB 未収録語 → Abbott-Smith 本文が従来どおり */
   { id: 'jhn-3-16-auton', book: 'JHN', ch: 3, v: 16, text: 'αὐτὸν', strong: 'G846', kind: 'abbott' },
 ];

@@ -37,7 +37,7 @@ build-ntsja-personal-book.py — NTSJA Personal Book 試作用 .docx（中核482
 
 全量版（#517）:
   --mode all で、build-igsd-index と同じ収録規則（lemmas/ 内でファイル名が
-  ^G\d+[a-z]?(\+\d+[a-z]?)*\.json$ に合うもの）の全見出し語を対象にする。件数が 4,800 でなければ停止する。
+  ^G\d+[a-z]?(\+\d+[a-z]?)*\.json$ に合うもの）の全見出し語を対象にする。件数が 4,812 でなければ停止する。
   出力: docs/samples/ntsja-personal-book/NTSJA-full-pb.docx（--out で変更可）。構造は core と同じ。
 
 使い方:
@@ -66,7 +66,7 @@ BOOKS_JSON = os.path.join(ROOT, 'public/books.json')
 DEFAULT_OUT = os.path.join(ROOT, 'docs/samples/ntsja-personal-book/NTSJA-core482-pb.docx')
 FULL_OUT = os.path.join(ROOT, 'docs/samples/ntsja-personal-book/NTSJA-full-pb.docx')
 FILE_RE = re.compile(r'^G\d+[a-z]?(\+\d+[a-z]?)*\.json$')
-EXPECTED_ALL = 4800
+EXPECTED_ALL = 4812
 # 代表 Strong の識別子: G127 / 同番号の別見出し G127a / 束ね語 G575+782
 STRONG_ID_RE = re.compile(r'G\d+[a-z]?(\+\d+[a-z]?)*')
 

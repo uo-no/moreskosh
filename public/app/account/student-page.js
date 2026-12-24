@@ -65,7 +65,7 @@
       await A.student.save({ school: $('acct-st-school').value, grade: $('acct-st-grade').value, ym: $('acct-st-ym').value });
       await loadStudent();
       msg('学生の申告を保存しました。');
-      done('申告を受け付けました。このまま /prep をお使いいただけます。');
+      done('申告を受け付けました。このまま FishGate をお使いいただけます。');
     } catch (e) { msg(errText(e), true); $('acct-msg').scrollIntoView({ block: 'center' }); }
     busy(btn, false);
   });

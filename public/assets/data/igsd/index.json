@@ -1699,7 +1699,7 @@
     "strongs": [
       "G1081"
     ],
-    "lemma": "γένημα",
+    "lemma": "γέννημα",
     "status": "final",
     "collation": "extended",
     "senses": [
@@ -1709,26 +1709,38 @@
         "label_en": "offspring (brood of vipers)",
         "label_es": "generación / cría (de víboras)",
         "label_sv": "avföda / yngel (huggormsyngel)",
-        "count": 5.3334
-      },
+        "count": 4
+      }
+    ],
+    "total": 4
+  },
+  {
+    "strong": "G1081a",
+    "strongs": [
+      "G1081a"
+    ],
+    "lemma": "γένημα",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
       {
-        "id": "2",
+        "id": "1",
         "label": "産物・ぶどうの実",
         "label_en": "produce / fruit of the vine",
         "label_es": "producto / fruto de la vid",
         "label_sv": "gröda / vinstockens frukt",
-        "count": 1.3333
+        "count": 2
       },
       {
-        "id": "3",
+        "id": "2",
         "label": "収穫",
         "label_en": "harvest",
         "label_es": "cosecha",
         "label_sv": "skörd",
-        "count": 1.3333
+        "count": 2
       }
     ],
-    "total": 8
+    "total": 4
   },
   {
     "strong": "G1084",
@@ -18277,7 +18289,7 @@
         "label_en": "from here / away from here",
         "label_es": "de aquí",
         "label_sv": "härifrån",
-        "count": 8
+        "count": 6
       },
       {
         "id": "2",
@@ -18296,7 +18308,27 @@
         "count": 1
       }
     ],
-    "total": 12
+    "total": 10
+  },
+  {
+    "strong": "G1782a",
+    "strongs": [
+      "G1782a"
+    ],
+    "lemma": "ἔνθεν",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
+      {
+        "id": "1",
+        "label": "ここから・ここを（場所）",
+        "label_en": "from here / away from here",
+        "label_es": "de aquí",
+        "label_sv": "härifrån",
+        "count": 2
+      }
+    ],
+    "total": 2
   },
   {
     "strong": "G1783",
@@ -21185,7 +21217,7 @@
     "strongs": [
       "G1904"
     ],
-    "lemma": "ἐπεισέρχομαι",
+    "lemma": "ἐπέρχομαι",
     "status": "final",
     "collation": "extended",
     "senses": [
@@ -21195,7 +21227,7 @@
         "label_en": "to come upon / befall",
         "label_es": "venir sobre / sobrevenir",
         "label_sv": "att komma över / drabba",
-        "count": 7.3334
+        "count": 6.3334
       },
       {
         "id": "2",
@@ -21214,7 +21246,27 @@
         "count": 1.3333
       }
     ],
-    "total": 10
+    "total": 9
+  },
+  {
+    "strong": "G1904a",
+    "strongs": [
+      "G1904a"
+    ],
+    "lemma": "ἐπεισέρχομαι",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
+      {
+        "id": "1",
+        "label": "臨む・降りかかる",
+        "label_en": "to come upon / befall",
+        "label_es": "venir sobre / sobrevenir",
+        "label_sv": "att komma över / drabba",
+        "count": 1
+      }
+    ],
+    "total": 1
   },
   {
     "strong": "G1905",
@@ -22367,6 +22419,26 @@
     "strongs": [
       "G1944"
     ],
+    "lemma": "ἐπικατάρατος",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
+      {
+        "id": "1",
+        "label": "のろわれた",
+        "label_en": "accursed",
+        "label_es": "maldito",
+        "label_sv": "förbannad",
+        "count": 2
+      }
+    ],
+    "total": 2
+  },
+  {
+    "strong": "G1944a",
+    "strongs": [
+      "G1944a"
+    ],
     "lemma": "ἐπάρατος",
     "status": "final",
     "collation": "extended",
@@ -22377,10 +22449,10 @@
         "label_en": "accursed",
         "label_es": "maldito",
         "label_sv": "förbannad",
-        "count": 3
+        "count": 1
       }
     ],
-    "total": 3
+    "total": 1
   },
   {
     "strong": "G1945",
@@ -28426,6 +28498,42 @@
     "strongs": [
       "G2206"
     ],
+    "lemma": "ζηλόω",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
+      {
+        "id": "1",
+        "label": "ねたむ・熱情を抱く（ねたみ・嫉妬）",
+        "label_en": "to envy / be jealous",
+        "label_es": "envidiar / tener celos",
+        "label_sv": "att avundas / vara svartsjuk",
+        "count": 5.6667
+      },
+      {
+        "id": "2",
+        "label": "熱心に求める・切に望む",
+        "label_en": "to seek earnestly / desire eagerly",
+        "label_es": "procurar con empeño / anhelar",
+        "label_sv": "att ivrigt söka / längta efter",
+        "count": 1.6667
+      },
+      {
+        "id": "3",
+        "label": "熱心になる・心を寄せる",
+        "label_en": "to be zealous / court someone",
+        "label_es": "mostrar celo / cortejar",
+        "label_sv": "att visa iver / uppvakta",
+        "count": 3.6666
+      }
+    ],
+    "total": 11
+  },
+  {
+    "strong": "G2206a",
+    "strongs": [
+      "G2206a"
+    ],
     "lemma": "ζηλεύω",
     "status": "final",
     "collation": "extended",
@@ -28436,7 +28544,7 @@
         "label_en": "to envy / be jealous",
         "label_es": "envidiar / tener celos",
         "label_sv": "att avundas / vara svartsjuk",
-        "count": 6
+        "count": 0.3334
       },
       {
         "id": "2",
@@ -28444,7 +28552,7 @@
         "label_en": "to seek earnestly / desire eagerly",
         "label_es": "procurar con empeño / anhelar",
         "label_sv": "att ivrigt söka / längta efter",
-        "count": 2
+        "count": 0.3333
       },
       {
         "id": "3",
@@ -28452,10 +28560,10 @@
         "label_en": "to be zealous / court someone",
         "label_es": "mostrar celo / cortejar",
         "label_sv": "att visa iver / uppvakta",
-        "count": 4
+        "count": 0.3333
       }
     ],
-    "total": 12
+    "total": 1
   },
   {
     "strong": "G2207",
@@ -39728,7 +39836,7 @@
     "strongs": [
       "G2725"
     ],
-    "lemma": "κατήγωρ",
+    "lemma": "κατήγορος",
     "status": "final",
     "collation": "extended",
     "senses": [
@@ -44498,7 +44606,7 @@
         "label_en": "hidden things / secrets (neuter)",
         "label_es": "lo oculto / los secretos (neutro)",
         "label_sv": "det fördolda / hemligheterna (neutrum)",
-        "count": 4.6667
+        "count": 4
       },
       {
         "id": "2",
@@ -44506,7 +44614,7 @@
         "label_en": "in secret (ἐν τῷ κρυπτῷ / ἐν κρυπτῷ)",
         "label_es": "en secreto (ἐν τῷ κρυπτῷ / ἐν κρυπτῷ)",
         "label_sv": "i det fördolda (ἐν τῷ κρυπτῷ / ἐν κρυπτῷ)",
-        "count": 9.6667
+        "count": 9
       },
       {
         "id": "3",
@@ -44514,10 +44622,46 @@
         "label_en": "inner (hidden person, inner self)",
         "label_es": "interior (el ser oculto, la interioridad)",
         "label_sv": "inre (den fördolda människan)",
-        "count": 4.6666
+        "count": 4
       }
     ],
-    "total": 19
+    "total": 17
+  },
+  {
+    "strong": "G2927a",
+    "strongs": [
+      "G2927a"
+    ],
+    "lemma": "κρυφαῖος",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
+      {
+        "id": "1",
+        "label": "隠れたこと・秘密のこと（中性複数・単数）",
+        "label_en": "hidden things / secrets (neuter)",
+        "label_es": "lo oculto / los secretos (neutro)",
+        "label_sv": "det fördolda / hemligheterna (neutrum)",
+        "count": 0.6667
+      },
+      {
+        "id": "2",
+        "label": "隠れた所で（ἐν τῷ κρυφαίῳ）",
+        "label_en": "in secret (ἐν τῷ κρυφαίῳ)",
+        "label_es": "en secreto (ἐν τῷ κρυφαίῳ)",
+        "label_sv": "i det fördolda (ἐν τῷ κρυφαίῳ)",
+        "count": 0.6667
+      },
+      {
+        "id": "3",
+        "label": "内なる（隠れた人・内面）",
+        "label_en": "inner (hidden person, inner self)",
+        "label_es": "interior (el ser oculto, la interioridad)",
+        "label_sv": "inre (den fördolda människan)",
+        "count": 0.6666
+      }
+    ],
+    "total": 2
   },
   {
     "strong": "G2928",
@@ -44948,6 +45092,26 @@
     "strongs": [
       "G2944"
     ],
+    "lemma": "κυκλόω",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
+      {
+        "id": "1",
+        "label": "取り囲む",
+        "label_en": "to surround",
+        "label_es": "rodear",
+        "label_sv": "att omringa",
+        "count": 4
+      }
+    ],
+    "total": 4
+  },
+  {
+    "strong": "G2944a",
+    "strongs": [
+      "G2944a"
+    ],
     "lemma": "κυκλεύω",
     "status": "final",
     "collation": "extended",
@@ -44958,10 +45122,10 @@
         "label_en": "to surround",
         "label_es": "rodear",
         "label_sv": "att omringa",
-        "count": 5
+        "count": 1
       }
     ],
-    "total": 5
+    "total": 1
   },
   {
     "strong": "G2945",
@@ -51440,6 +51604,26 @@
     "strongs": [
       "G3344"
     ],
+    "lemma": "μεταστρέφω",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
+      {
+        "id": "1",
+        "label": "向きを変える・変える",
+        "label_en": "to turn, to change",
+        "label_es": "volver, cambiar",
+        "label_sv": "att vända, att förvandla",
+        "count": 2
+      }
+    ],
+    "total": 2
+  },
+  {
+    "strong": "G3344a",
+    "strongs": [
+      "G3344a"
+    ],
     "lemma": "μετατρέπω",
     "status": "final",
     "collation": "extended",
@@ -51450,10 +51634,10 @@
         "label_en": "to turn, to change",
         "label_es": "volver, cambiar",
         "label_sv": "att vända, att förvandla",
-        "count": 3
+        "count": 1
       }
     ],
-    "total": 3
+    "total": 1
   },
   {
     "strong": "G3345",
@@ -77885,7 +78069,7 @@
     "strongs": [
       "G4437"
     ],
-    "lemma": "πυκνά",
+    "lemma": "πυκνός",
     "status": "final",
     "collation": "extended",
     "senses": [
@@ -86395,7 +86579,7 @@
         "label_en": "to be beneficial / profitable",
         "label_es": "convenir / ser provechoso",
         "label_sv": "att vara till gagn / nyttig",
-        "count": 6.6667
+        "count": 6
       },
       {
         "id": "2",
@@ -86403,7 +86587,7 @@
         "label_en": "it is better to … (comparison)",
         "label_es": "más vale … (comparación)",
         "label_sv": "det är bättre att … (jämförelse)",
-        "count": 8.6667
+        "count": 8
       },
       {
         "id": "3",
@@ -86411,10 +86595,38 @@
         "label_en": "to bring together (transitive)",
         "label_es": "juntar / reunir (transitivo)",
         "label_sv": "att föra samman (transitivt)",
-        "count": 1.6666
+        "count": 1
       }
     ],
-    "total": 17
+    "total": 15
+  },
+  {
+    "strong": "G4851a",
+    "strongs": [
+      "G4851a"
+    ],
+    "lemma": "σύμφορος",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
+      {
+        "id": "1",
+        "label": "益になる・有益である",
+        "label_en": "to be beneficial / profitable",
+        "label_es": "convenir / ser provechoso",
+        "label_sv": "att vara till gagn / nyttig",
+        "count": 1
+      },
+      {
+        "id": "2",
+        "label": "〜するほうがよい（比較）",
+        "label_en": "it is better to … (comparison)",
+        "label_es": "más vale … (comparación)",
+        "label_sv": "det är bättre att … (jämförelse)",
+        "count": 1
+      }
+    ],
+    "total": 2
   },
   {
     "strong": "G4852",
@@ -87391,18 +87603,30 @@
         "label_en": "to know, to be aware",
         "label_es": "saber, tener conciencia",
         "label_sv": "att vara medveten om",
-        "count": 1.5
-      },
+        "count": 2
+      }
+    ],
+    "total": 2
+  },
+  {
+    "strong": "G4894a",
+    "strongs": [
+      "G4894a"
+    ],
+    "lemma": "συνοράω",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
       {
-        "id": "2",
+        "id": "1",
         "label": "悟る・気づく",
         "label_en": "to realize, to notice",
         "label_es": "percatarse",
         "label_sv": "att inse, att märka",
-        "count": 2.5
+        "count": 2
       }
     ],
-    "total": 4
+    "total": 2
   },
   {
     "strong": "G4895",
@@ -104097,6 +104321,26 @@
     "strongs": [
       "G5621"
     ],
+    "lemma": "ὠτίον",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
+      {
+        "id": "1",
+        "label": "耳",
+        "label_en": "ear",
+        "label_es": "oreja",
+        "label_sv": "öra",
+        "count": 3
+      }
+    ],
+    "total": 3
+  },
+  {
+    "strong": "G5621a",
+    "strongs": [
+      "G5621a"
+    ],
     "lemma": "ὠτάριον",
     "status": "final",
     "collation": "extended",
@@ -104107,10 +104351,10 @@
         "label_en": "ear",
         "label_es": "oreja",
         "label_sv": "öra",
-        "count": 5
+        "count": 2
       }
     ],
-    "total": 5
+    "total": 2
   },
   {
     "strong": "G5622",
@@ -107143,10 +107387,30 @@
         "label_en": "to kindle (light a fire)",
         "label_es": "encender (prender fuego)",
         "label_sv": "att tända (göra upp eld)",
-        "count": 7
+        "count": 6
       }
     ],
-    "total": 40
+    "total": 39
+  },
+  {
+    "strong": "G681a",
+    "strongs": [
+      "G681a"
+    ],
+    "lemma": "περιάπτω",
+    "status": "final",
+    "collation": "extended",
+    "senses": [
+      {
+        "id": "1",
+        "label": "火をともす",
+        "label_en": "to kindle (light a fire)",
+        "label_es": "encender (prender fuego)",
+        "label_sv": "att tända (göra upp eld)",
+        "count": 1
+      }
+    ],
+    "total": 1
   },
   {
     "strong": "G683",
@@ -112162,10 +112426,10 @@
         "label_en": "to grow heavy (eyes, heart)",
         "label_es": "cargarse (ojos, corazón)",
         "label_sv": "att bli tung (ögon, hjärta)",
-        "count": 3.5
+        "count": 4.5
       }
     ],
-    "total": 5
+    "total": 6
   },
   {
     "strong": "G917",
@@ -112258,10 +112522,10 @@
         "label_en": "to become heavy",
         "label_es": "agravarse",
         "label_sv": "att tyngas",
-        "count": 2
+        "count": 1
       }
     ],
-    "total": 2
+    "total": 1
   },
   {
     "strong": "G926",

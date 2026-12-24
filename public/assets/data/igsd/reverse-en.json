@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15",
+ "generated": "2026-12-24",
  "scope": "final",
  "headwords": {
   "Aaron's rod": [
@@ -1064,7 +1064,12 @@
    {
     "strong": "G1944",
     "sense": "1",
-    "count": 3
+    "count": 2
+   },
+   {
+    "strong": "G1944a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "accursed, anathema": [
@@ -2991,7 +2996,12 @@
    {
     "strong": "G1782",
     "sense": "1",
-    "count": 8
+    "count": 6
+   },
+   {
+    "strong": "G1782a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "away on a journey": [
@@ -3508,7 +3518,12 @@
    {
     "strong": "G2206",
     "sense": "1",
-    "count": 6
+    "count": 5.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "1",
+    "count": 0.3334
    }
   ],
   "be justified": [
@@ -3976,7 +3991,12 @@
    {
     "strong": "G1904",
     "sense": "1",
-    "count": 7.3334
+    "count": 6.3334
+   },
+   {
+    "strong": "G1904a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "befitting holiness": [
@@ -8055,7 +8075,12 @@
    {
     "strong": "G2206",
     "sense": "3",
-    "count": 4
+    "count": 3.6666
+   },
+   {
+    "strong": "G2206a",
+    "sense": "3",
+    "count": 0.3333
    }
   ],
   "courtyard": [
@@ -9356,7 +9381,12 @@
    {
     "strong": "G2206",
     "sense": "2",
-    "count": 2
+    "count": 1.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "2",
+    "count": 0.3333
    }
   ],
   "desolate": [
@@ -10507,7 +10537,12 @@
    {
     "strong": "G5621",
     "sense": "1",
-    "count": 5
+    "count": 3
+   },
+   {
+    "strong": "G5621a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "ear of grain": [
@@ -13951,7 +13986,12 @@
    {
     "strong": "G1782",
     "sense": "1",
-    "count": 8
+    "count": 6
+   },
+   {
+    "strong": "G1782a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "from now on": [
@@ -14065,9 +14105,9 @@
   ],
   "fruit of the vine": [
    {
-    "strong": "G1081",
-    "sense": "2",
-    "count": 1.3333
+    "strong": "G1081a",
+    "sense": "1",
+    "count": 2
    },
    {
     "strong": "G288",
@@ -15743,9 +15783,9 @@
   ],
   "harvest": [
    {
-    "strong": "G1081",
-    "sense": "3",
-    "count": 1.3333
+    "strong": "G1081a",
+    "sense": "2",
+    "count": 2
    },
    {
     "strong": "G2325",
@@ -16256,7 +16296,13 @@
     "strong": "G2927",
     "sense": "1",
     "qualifier": "neuter",
-    "count": 4.6667
+    "count": 4
+   },
+   {
+    "strong": "G2927a",
+    "sense": "1",
+    "qualifier": "neuter",
+    "count": 0.6667
    }
   ],
   "high": [
@@ -17591,7 +17637,13 @@
     "strong": "G2927",
     "sense": "2",
     "qualifier": "ἐν τῷ κρυπτῷ / ἐν κρυπτῷ",
-    "count": 9.6667
+    "count": 9
+   },
+   {
+    "strong": "G2927a",
+    "sense": "2",
+    "qualifier": "ἐν τῷ κρυφαίῳ",
+    "count": 0.6667
    }
   ],
   "in the evening, late": [
@@ -18018,7 +18070,13 @@
     "strong": "G2927",
     "sense": "3",
     "qualifier": "hidden person, inner self",
-    "count": 4.6666
+    "count": 4
+   },
+   {
+    "strong": "G2927a",
+    "sense": "3",
+    "qualifier": "hidden person, inner self",
+    "count": 0.6666
    }
   ],
   "inner man": [
@@ -18547,7 +18605,13 @@
     "strong": "G4851",
     "sense": "2",
     "qualifier": "comparison",
-    "count": 8.6667
+    "count": 8
+   },
+   {
+    "strong": "G4851a",
+    "sense": "2",
+    "qualifier": "comparison",
+    "count": 1
    }
   ],
   "it is good to do": [
@@ -23789,7 +23853,7 @@
     "strong": "G1081",
     "sense": "1",
     "qualifier": "brood of vipers",
-    "count": 5.3334
+    "count": 4
    },
    {
     "strong": "G1085",
@@ -26720,9 +26784,9 @@
   ],
   "produce": [
    {
-    "strong": "G1081",
-    "sense": "2",
-    "count": 1.3333
+    "strong": "G1081a",
+    "sense": "1",
+    "count": 2
    },
    {
     "strong": "G2038",
@@ -26759,7 +26823,12 @@
    {
     "strong": "G4851",
     "sense": "1",
-    "count": 6.6667
+    "count": 6
+   },
+   {
+    "strong": "G4851a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "profitable, useful": [
@@ -29735,7 +29804,13 @@
     "strong": "G2927",
     "sense": "1",
     "qualifier": "neuter",
-    "count": 4.6667
+    "count": 4
+   },
+   {
+    "strong": "G2927a",
+    "sense": "1",
+    "qualifier": "neuter",
+    "count": 0.6667
    }
   ],
   "sect": [
@@ -36090,7 +36165,12 @@
    {
     "strong": "G4851",
     "sense": "1",
-    "count": 6.6667
+    "count": 6
+   },
+   {
+    "strong": "G4851a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "to be bent over": [
@@ -37855,7 +37935,12 @@
    {
     "strong": "G2206",
     "sense": "3",
-    "count": 4
+    "count": 3.6666
+   },
+   {
+    "strong": "G2206a",
+    "sense": "3",
+    "count": 0.3333
    }
   ],
   "to bear": [
@@ -38071,7 +38156,7 @@
    {
     "strong": "G925",
     "sense": "1",
-    "count": 2
+    "count": 1
    }
   ],
   "to become known": [
@@ -38786,7 +38871,7 @@
     "strong": "G4851",
     "sense": "3",
     "qualifier": "transitive",
-    "count": 1.6666
+    "count": 1
    }
   ],
   "to bring up": [
@@ -39626,7 +39711,12 @@
    {
     "strong": "G1904",
     "sense": "1",
-    "count": 7.3334
+    "count": 6.3334
+   },
+   {
+    "strong": "G1904a",
+    "sense": "1",
+    "count": 1
    },
    {
     "strong": "G1909",
@@ -41759,7 +41849,12 @@
    {
     "strong": "G2206",
     "sense": "1",
-    "count": 6
+    "count": 5.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "1",
+    "count": 0.3334
    },
    {
     "strong": "G5354",
@@ -43447,7 +43542,7 @@
     "strong": "G916",
     "sense": "2",
     "qualifier": "eyes, heart",
-    "count": 3.5
+    "count": 4.5
    }
   ],
   "to grow more and more": [
@@ -44596,7 +44691,13 @@
     "strong": "G680",
     "sense": "3",
     "qualifier": "light a fire",
-    "count": 7
+    "count": 6
+   },
+   {
+    "strong": "G681a",
+    "sense": "1",
+    "qualifier": "light a fire",
+    "count": 1
    }
   ],
   "to kiss": [
@@ -44697,7 +44798,7 @@
    {
     "strong": "G4894",
     "sense": "1",
-    "count": 1.5
+    "count": 2
    }
   ],
   "to labour": [
@@ -48092,9 +48193,9 @@
   ],
   "to realize, to notice": [
    {
-    "strong": "G4894",
-    "sense": "2",
-    "count": 2.5
+    "strong": "G4894a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "to reap": [
@@ -49636,7 +49737,12 @@
    {
     "strong": "G2206",
     "sense": "2",
-    "count": 2
+    "count": 1.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "2",
+    "count": 0.3333
    }
   ],
   "to seek out": [
@@ -51604,7 +51710,12 @@
    {
     "strong": "G2944",
     "sense": "1",
-    "count": 5
+    "count": 4
+   },
+   {
+    "strong": "G2944a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "to sustain": [
@@ -52734,7 +52845,12 @@
    {
     "strong": "G3344",
     "sense": "1",
-    "count": 3
+    "count": 2
+   },
+   {
+    "strong": "G3344a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "to twist": [

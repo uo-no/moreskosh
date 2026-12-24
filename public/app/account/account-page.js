@@ -118,26 +118,26 @@
       if (sub && sub.status && sub.status !== 'canceled') manage.hidden = false;
     } else if (acc.reason === 'monitor') {
       /* #665：運営者が付けた無料モニター。申し込みボタンは出さない（期限が過ぎたら下の「申し込み」の表示に自動で戻る） */
-      st.textContent = `モニターとして、/prep を無料で使えます${acc.until ? `（${ymd(acc.until)}まで）` : ''}。`;
+      st.textContent = `モニターとして、FishGate を無料で使えます${acc.until ? `（${ymd(acc.until)}まで）` : ''}。`;
       if (sub && sub.status && sub.status !== 'canceled') manage.hidden = false;  /* 付与の前からのサブスクを止められるように */
     } else if (acc.reason === 'student') {
-      st.textContent = `学生の申告により、/prep を無料で使えます${acc.until ? `（${ymd(acc.until)}まで）` : ''}。`;
+      st.textContent = `学生の申告により、FishGate を無料で使えます${acc.until ? `（${ymd(acc.until)}まで）` : ''}。`;
       if (sub && sub.status && sub.status !== 'canceled') manage.hidden = false;  /* 申告の前からのサブスクを止められるように */
     } else if (acc.reason === 'subscription') {
       const p = A.billing.PLANS[sub && sub.plan];
       const end = sub && sub.current_period_end ? ymd(sub.current_period_end) : '';
       st.textContent = sub && sub.cancel_at_period_end
-        ? `${p ? p.label + 'プラン' : 'ご利用プラン'}は解約の手続き済みです。${end ? end + 'まで' : '期間の終わりまで'} /prep を使えます。その後も、持ち物の書き出しはできます。`
+        ? `${p ? p.label + 'プラン' : 'ご利用プラン'}は解約の手続き済みです。${end ? end + 'まで' : '期間の終わりまで'} FishGate を使えます。その後も、持ち物の書き出しはできます。`
         : `${p ? p.label + 'プラン' : 'ご利用プラン'}をご利用中です${end ? `（次の更新：${end}）` : ''}。`;
       manage.hidden = false;
     } else if (acc.reason === 'unknown' || acc.reason === 'offline') {
       st.textContent = 'ご利用プランの状態を確かめられませんでした。時間をおいて開き直してください。';
     } else {
       st.textContent = sub && sub.status
-        ? 'ご利用プランは終了しています。/prep をまた使うには、もう一度申し込んでください。持ち物の書き出しは、このページからいつでもできます。'
-        : '/prep は、ご利用プランでお使いいただけます。学生の方は、申告だけで無料です。';
+        ? 'ご利用プランは終了しています。FishGate をまた使うには、もう一度申し込んでください。持ち物の書き出しは、このページからいつでもできます。'
+        : 'FishGate は、ご利用プランでお使いいただけます。学生の方は、申告だけで無料です。';
       /* #667：トライアルの状態を同じ言い方で添える（始めるのは /prep の案内から） */
-      if (acc.reason === 'none' && acc.trial === 'available') st.textContent += '2週間無料で試せます（/prep を開くと始められます）。';
+      if (acc.reason === 'none' && acc.trial === 'available') st.textContent += '2週間無料で試せます（FishGate を開くと始められます）。';
       else if (acc.reason === 'none' && acc.trial === 'used') st.textContent = '無料トライアルは終了しました。' + st.textContent;
       plans.hidden = false;
       if (sub && sub.status && ['past_due', 'unpaid', 'incomplete', 'paused'].includes(sub.status)) manage.hidden = false;

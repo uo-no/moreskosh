@@ -37,6 +37,7 @@ GitHub main
 | `/prep/start`、`/prep/dashboard` | `prep-start.html`、`prep-dashboard.html` | `app/prep/` |
 | `/prep/{書}/{範囲}` | `prep-workbench.html`（FishGate の作業台） | `app/compare/`、`app/red/` |
 | `/pdf`、`/pdf/pricing` | `pdf-page.html`、`pdf-pricing-page.html` | `app/pdf/` |
+| `/pastel` | `pastel-page.html` | `app/pastel/` |
 | `/account`、`/account/student` | `account-page.html`、`account-student-page.html` | `app/account/`、`assets/js/account.js` |
 | `/about` `/about-ntsdb` `/about-lxx` `/ntsdb-divided` `/ntsdb-license` `/privacy` `/terms` `/tokushoho` | 同名の `*-page.html` | 主に静的な HTML |
 | `/{ja,en,sv}/word/{Strong}/` | `words/{lang}/word/{Strong}/index.html`（生成物） | なし（JS なしで読める） |
@@ -77,7 +78,7 @@ assets/data/abbott-smith.tsv（手で直す正本）
   └─ build-abbott-smith-entries.cjs ─▶ abbott-smith/{Strong}.json（5,435ファイル）・keys.json
 ```
 
-- 見出し語は 4,800、語義は 7,077（`build-igsd-reverse.cjs --check` の出力）。
+- 見出し語は 4,812、語義は 7,092（`build-igsd-reverse.cjs --check` の出力）。
 - `assets/data/lexicon/lexicon-lite.json` の語数（`count`）と項目の有無は、`build-lexicon-lite.cjs` で新約原文に合わせる（`--check` で差の確認）。全体を一から作る生成器は無く、グロス・説明の欄の作り方は未確認。
 - `gloss/`、`gloss-token/`、`alignment/` は、生成器がリポジトリに見当たらない（作り方は未確認）。
 - 固有名詞：`proper-nouns/drafts/` → `build-booklet-data.cjs` → `assets/data/proper-nouns/identifications.json`。
