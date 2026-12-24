@@ -112,6 +112,7 @@ node scripts/build-lookup-index.cjs           # --check で差が出るとき
 | 語ページ | `ls words/ja/word \| wc -l` | ja・en・sv 各 4,800（es の 4,800 は非公開で残置） |
 
 - 「見出し語の数」と「Strong 番号の数」と「語義の数」は別のもの。
+- 公開ページ「NTSDB について」（`public/about-ntsdb-page.html`）の件数と割合は手書き。割り当て（`assets/data/igsd/lemmas/`）を変えたら `node scripts/audit-data-integrity.cjs --show B25 30` を実行し、該当があればページの文を直す。
 - **ファイル数の上限に注意**：Cloudflare Pages は1プロジェクト 20,000 ファイルまで（`build-static-pages.cjs` の冒頭の記述）。`git ls-files public | wc -l` は 19,696、`words` は 19,202。`public/` はデプロイ時に検索索引 67 ファイルが加わるので、残りは約 240。ファイルを多数増やす変更の前に必ず数える。
 
 ## 5. 公開の手順
@@ -133,7 +134,7 @@ https://<ブランチ名を整えたもの>.moreskosh.pages.dev/
 
 `npm run` の一覧は `package.json`、直接実行するものは `scripts/README.md` §2、画面の検査は `tests/`。CI は `.github/workflows/` の6本。
 画面を変えたら、主要動線と見た目の自動比較（`npm run test:flows`・`npm run test:visual`。[testing.md](testing.md)）も流す。意図して見た目を変えたときは基準画像を撮り直す。
-変更した範囲のテストは、**直す前の状態でも実行して**、もともと落ちるものと区別する。2026-12-23 の `main` では `tests/browser/verify-offline-reader.cjs` が 22／23（D の版上げの項目が FAIL。原因は未調査）。
+変更した範囲のテストは、**直す前の状態でも実行して**、もともと落ちるものと区別する。
 
 シェルの構成を変えたときは版を上げる：`public/sw.js` の `APP_VERSION`（[development/offline-foundation.md](development/offline-foundation.md)）、`/prep` は `public/prep/sw.js` の `SHELL_VERSION`。
 
