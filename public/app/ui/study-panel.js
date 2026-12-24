@@ -205,6 +205,16 @@ function _ensureStudyPanelReadingSections(container, words, bookKey, ch, vNum) {
     }
 }
 
+/* 語が0件の節のパネル：底本（SBLGNT）に無い節と、章データを読めなかった節を区別する（#821）。
+   新約の章データが読めて、その節の語が1つも無いときだけ、文を「底本に含まれない」に替える。 */
+async function _noteVerseNotInBaseText(noteEl, bookKey, ch, vNum) {
+    if (!noteEl || ch == null || vNum == null || !SB_BOOKS.nt.some(b => b.key === bookKey)) return;
+    const tokens = await _loadBdChapter(bookKey, String(ch));
+    if (!Array.isArray(tokens) || !tokens.length) return;
+    if (tokens.some(w => _elTokenVerse(w) === String(vNum))) return;
+    noteEl.textContent = _T('col.missingVerseNote', 'この節はギリシャ語底本（SBLGNT）に含まれないため、翻訳のみ表示します。');
+}
+
 /* 内部: 語形一覧を開く（depth stackは変えない） */
 function _openWordListInternal(vNum, words, book, ch) {
     closeMobileSidebar();
@@ -251,6 +261,12 @@ function _openWordListInternal(vNum, words, book, ch) {
     if (!words.length) {
         listEl.innerHTML = `<p style="color:var(--text-sub);font-size: var(--text-caption);text-align:center;padding: var(--space-xl) var(--space-md);">${_T('ui.noWordForms', 'この節では語形表示はまだ利用できません')}</p>`;
         sidePanel.appendChild(listEl);
+        const _emptyBook = book || AppState.location.book;
+        const _emptyBookKey = _emptyBook ? _emptyBook.key : '';
+        const _emptyCh = ch != null ? ch : AppState.location.chapter;
+        _noteVerseNotInBaseText(listEl.querySelector('p'), _emptyBookKey, _emptyCh, vNum);
+        /* 語が無くても並行箇所は出す（行き先から戻る道） */
+        _fillRelatedPassages(_emptyBookKey, _emptyCh, vNum, listEl);
         /* モバイルナビバー・戻るボタン・スクロール調整 */
         _mobileOpenPanel(_T('ui.wordList', '語形一覧'), wasOpen);
         updatePanelBackButton();
