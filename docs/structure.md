@@ -57,7 +57,7 @@ GitHub main
 | データ | 置き場（`public/` 配下） | 実測 | 出どころと生成 |
 |---|---|---|---|
 | ギリシャ語新約（語ごと） | `bible_data/nt/{書}/{章}.json` | 27書・260章（260ファイル） | MACULA Greek SBLGNT から再構成（DATA_LICENSE §2）。**生成器はリポジトリに無い**＝原本として扱い、表示の都合で書き換えない |
-| 七十人訳（読書モード） | `bible_data/lxx/{書}/{章}.json` | 39書・931章 | DATA_LICENSE §7-7。生成器はリポジトリに無い |
+| 七十人訳（読書モード） | `bible_data/lxx/{書}/{章}.json` | 39書・931章 | DATA_LICENSE §7-7。生成器はリポジトリに無い。strong 欄だけは `scripts/fill-lxx-strong.cjs`（入力 `bible_data/strong_dict.json`）で付け直せる |
 | 翻訳本文 | `translations/{訳}/{書}/{章}.json` | JA1955・BUN は各66書・1,189章。WEB・RVR1909・KARLXII1873 は各27書・260章 | 取り込み元は DATA_LICENSE §7-2・§7-5。取り込みは一度きりで、生成器は無い |
 | 書の一覧 | `books.json` | NT 27書・260章、OT 39書・931章 | 手で管理 |
 | 七十人訳 Swete 版（FishGate 用） | `assets/data/lxx-swete/` | — | `scripts/lxx-swete/build.cjs`。入力（First1KGreek・GLAUx）はリポジトリの外。[../scripts/lxx-swete/README.md](../scripts/lxx-swete/README.md) |
