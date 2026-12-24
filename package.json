@@ -11,7 +11,7 @@
     "migrate:semantic-keys": "node scripts/migrate-semantic-keys.cjs",
     "check": "sh .git/hooks/pre-commit",
     "test:lxx-swete": "node scripts/lxx-swete/verify.cjs && node scripts/lxx-swete/verify-display.cjs && node scripts/lxx-swete/sense-index.cjs --check && node scripts/lxx-swete/verify-words.cjs",
-    "test:pastel": "node tests/verify-pastel-index.cjs",
+    "test:pastel": "node tests/verify-pastel-index.cjs && node tests/verify-pastel-place.cjs",
     "test:genitive": "node scripts/genitive-regression-test.cjs",
     "test:genitive:verbose": "node scripts/genitive-regression-test.cjs --verbose",
     "test:re-phase1": "node scripts/re-phase1-regression.cjs",

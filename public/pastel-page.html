@@ -6,7 +6,8 @@
 <!-- PasteL｜Paste Lines（/pastel、キュー #829）。聖書の行を貼り、箇所に重なる教父の引用を時代順に5件まで見る無料の入口。
      貼った本文が主役。引用は引くだけで、解釈・要約は足さない。貼った本文は送らず、端末にも残さない（アカウントへの保存は #831）。
      計測の app-config.js は読み込まない（貼った本文を画面の記録に残さないため）。
-     引き方は app/pastel/pastel-index.js、画面は app/pastel/pastel-page.js。箇所の特定（#830）は含まず、箇所は直接指定する。 -->
+     引き方は app/pastel/pastel-index.js、貼った文からの箇所の特定（#830）は app/pastel/pastel-place.js、画面は app/pastel/pastel-page.js。
+     箇所の入力は、特定できない時と、特定した箇所を直す時だけ出す（#pl-place-form の1つだけ）。 -->
 <title>PasteL｜Paste Lines</title>
 <meta name="description" content="聖書の行を貼ると、その箇所を引く教父の言葉が時代順に並びます。日本語は未確認の下訳です。">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -25,9 +26,10 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 .pl-label { font-size: var(--text-caption); color: var(--text-sub); }
 .pl-form textarea { width: 100%; resize: vertical; line-height: var(--line-height-reading-prose); }
 .pl-form input { width: 100%; margin-bottom: var(--space-sm); }
+.pl-place-form { margin: var(--space-md) 0; }
 .pl-msg { font-size: var(--text-caption); color: var(--color-negative); margin: 0; }
 .pl-msg:empty { display: none; }
-.pl-ref { font-size: var(--text-caption); color: var(--text-sub); margin: 0 0 var(--space-xs); }
+.pl-ref { font-size: var(--text-caption); color: var(--text-sub); margin: 0; }
 .pl-text { font-family: var(--font-prose); font-size: var(--text-title); line-height: var(--line-height-reading-ja); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .pl-again { margin-top: var(--space-sm); }
 .pl-lane { margin-top: var(--space-xl); }
@@ -55,17 +57,26 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
     <form class="pl-form" id="pl-form" novalidate>
         <label class="pl-label" for="pl-input">聖書の行</label>
         <textarea class="app-input" id="pl-input" rows="6" autocomplete="off"></textarea>
-        <label class="pl-label" for="pl-place">箇所</label>
-        <input class="app-input" id="pl-place" type="text" autocomplete="off" enterkeyhint="search" placeholder="ルカ 2:1–7">
         <p class="pl-msg" id="pl-msg" role="alert"></p>
         <button class="app-btn app-btn--primary app-btn--lg" id="pl-go" type="submit">引用を見る</button>
     </form>
 
-    <div id="pl-result" hidden>
-        <section class="app-card app-card--lead" aria-labelledby="pl-ref">
+    <form class="pl-form pl-place-form" id="pl-place-form" novalidate hidden>
+        <label class="pl-label" for="pl-place">箇所</label>
+        <input class="app-input" id="pl-place" type="text" autocomplete="off" enterkeyhint="search" placeholder="ルカ 2:1–7">
+        <p class="pl-msg" id="pl-place-msg" role="alert"></p>
+        <button class="app-btn app-btn--primary app-btn--lg" id="pl-place-go" type="submit">この箇所の引用を見る</button>
+    </form>
+
+    <section class="app-card app-card--lead" id="pl-lead" aria-labelledby="pl-ref" hidden>
+        <div class="pl-head">
             <h2 class="pl-ref" id="pl-ref" tabindex="-1"></h2>
-            <p class="pl-text" id="pl-pasted"></p>
-        </section>
+            <button class="app-btn app-btn--sm" id="pl-fix" type="button" aria-controls="pl-place-form" aria-expanded="false">箇所を直す</button>
+        </div>
+        <p class="pl-text" id="pl-pasted"></p>
+    </section>
+
+    <div id="pl-result" hidden>
         <button class="app-btn app-btn--row pl-again" id="pl-again" type="button">別の箇所を貼る</button>
         <section class="pl-lane pl-fathers" id="pl-fathers" aria-label="教父の引用"></section>
         <section class="pl-lane pl-josephus" id="pl-josephus" aria-label="背景：ヨセフス"></section>
@@ -82,6 +93,7 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/prep/place-input.js"></script>
 <script src="/app/pastel/pastel-index.js"></script>
+<script src="/app/pastel/pastel-place.js"></script>
 <script src="/app/pastel/pastel-page.js"></script>
 </body>
 </html>

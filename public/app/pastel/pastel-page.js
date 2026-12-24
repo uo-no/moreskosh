@@ -1,16 +1,17 @@
 /*
- * pastel-page.js — PasteL（/pastel）の画面（キュー #829）
+ * pastel-page.js — PasteL（/pastel）の画面（キュー #829・#830）
  *
  * 貼った本文はこの画面の中だけで持つ（送らない・端末に書かない・URL に載せない）。アカウントへの保存は #831。
- * 箇所は直接指定する（本文からの特定は #830 がここにつなぐ）。表記の読み取りは FishGate と同じ app/prep/place-input.js。
+ * 箇所は貼った文から特定する（app/pastel/pastel-place.js。照合はこの端末の中だけ）。確信できれば確認を挟まずに引用へ進む。
+ * 箇所の入力（#pl-place-form）は1つだけで、特定できない時と「箇所を直す」を押した時だけ出す。表記の読み取りは FishGate と同じ app/prep/place-input.js。
  * 引用の選び方・順番は app/pastel/pastel-index.js。
  */
 (function () {
   'use strict';
-  const DATA = '/assets/data/pastel/';
+  const DATA = '/assets/data/pastel/', TEXT = '../pastel-text/ja1955';
   const SOURCE_URL = { GLAUx: 'https://github.com/alekkeersmaekers/glaux', First1KGreek: 'https://github.com/OpenGreekAndLatin/First1KGreek' };
   const LICENCE_URL = { 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/' };
-  const Index = window.PastelIndex, Place = window.PrepPlaceInput, CD = window.CompareData;
+  const Index = window.PastelIndex, Place = window.PrepPlaceInput, Finder = window.PastelPlace, CD = window.CompareData;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => _escH(s);
   const BOOKS = SB_BOOKS.nt.concat(SB_BOOKS.ot || []).map((b) => ({ key: b.key, name: b.name, chapters: b.ch }));
@@ -83,32 +84,76 @@
     j.innerHTML = r.background.length ? lane('背景：ヨセフス', r.background, text) : '';
     j.hidden = !r.background.length;
     $('pl-foot').hidden = nothing;
+    current = p;
     $('pl-form').hidden = true;
+    showPlace(false);
+    $('pl-lead').hidden = false;
     $('pl-result').hidden = false;
     $('pl-ref').focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
 
-  $('pl-form').addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const msg = $('pl-msg'), go = $('pl-go');
-    const p = Place.parse($('pl-place').value, BOOKS, CD);
-    if (!p || p.ch2 != null) { msg.textContent = EXAMPLE; $('pl-place').focus(); return; }
+  let current = null;
+  /* 箇所の入力を出す／しまう。value＝先に入れておく箇所、msg＝その理由 */
+  function showPlace(on, value, msg) {
+    $('pl-place-form').hidden = !on;
+    $('pl-fix').setAttribute('aria-expanded', String(on));
+    $('pl-place').value = value || '';
+    $('pl-place-msg').textContent = msg || '';
+    if (on) { $('pl-place').focus(); $('pl-place').select(); }
+  }
+  /* 押したボタンを、終わるまで押せなくする。読み込みの失敗は msg に出す */
+  async function busy(go, msg, run) {
+    const label = go.textContent;
     msg.textContent = '';
     go.disabled = true;
-    try {
-      const { r, text } = await quotes(p);
-      render(p, $('pl-input').value.trim(), r, text);
-    } catch (_) {
-      msg.textContent = '読み込めませんでした。もう一度押してください';
-    } finally { go.disabled = false; }
+    go.textContent = '調べています';
+    $('pl-input').readOnly = true;
+    await new Promise((r) => setTimeout(r, 30));   /* 照合が画面を止める前に、ボタンの字を描かせる */
+    try { await run(); } catch (_) { msg.textContent = '読み込めませんでした。もう一度押してください'; }
+    finally { go.disabled = false; go.textContent = label; $('pl-input').readOnly = false; }
+  }
+  const parse = (s) => Place.parse(s, BOOKS, CD);
+  async function show(p) {
+    const { r, text } = await quotes(p);
+    render(p, $('pl-input').value.trim(), r, text);
+  }
+
+  $('pl-form').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const input = $('pl-input');
+    if ($('pl-go').disabled) return;
+    if (!input.value.trim()) { input.focus(); return; }
+    busy($('pl-go'), $('pl-msg'), async () => {
+      const f = await Finder.locate(input.value, parse, () => load(TEXT));
+      if (f.place) { await show(f.place); return; }
+      $('pl-go').hidden = true;
+      showPlace(true, f.hint ? placeLabel(f.hint) : '', '箇所を特定できませんでした');
+    });
+  });
+  /* 特定できなかった後に文を直したら、もう一度文から特定する */
+  $('pl-input').addEventListener('input', () => { if ($('pl-go').hidden) { $('pl-go').hidden = false; showPlace(false); } });
+
+  $('pl-place-form').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if ($('pl-place-go').disabled) return;
+    const p = parse($('pl-place').value);
+    if (!p || p.ch2 != null) { $('pl-place-msg').textContent = EXAMPLE; $('pl-place').focus(); return; }
+    busy($('pl-place-go'), $('pl-place-msg'), () => show(p));
+  });
+
+  $('pl-fix').addEventListener('click', () => {
+    const on = $('pl-place-form').hidden;
+    showPlace(on, on ? placeLabel(current) : '');
   });
 
   $('pl-again').addEventListener('click', () => {
+    $('pl-lead').hidden = true;
     $('pl-result').hidden = true;
+    showPlace(false);
     $('pl-form').hidden = false;
+    $('pl-go').hidden = false;
     $('pl-input').value = '';
-    $('pl-place').value = '';
     $('pl-input').focus();
   });
 
