@@ -922,7 +922,7 @@
   /* #695（A3 Greekn 連動）：search（Greekn の検索結果のヒットから記録した箇所）。並行箇所・相互参照と同じ「記録した箇所」の形
      （起点＝ワークスペースで開いていた箇所の節、行き先＝ヒットの箇所の表記 citation）に、検索条件の要約（body。出典の1行）を添える */
   /* #831：pastel（PasteL で出会った教父・ヨセフスの引用）。citation＝抜粋ID、body＝翻訳状態・出典つきの訳文（PasteL のコピーと同じ形） */
-  const COLLECT_KINDS = ['word_card', 'memo', 'translation', 'parallel', 'xref', 'search', 'passage', 'pastel'];   /* 並び＝同じ節の中の表示順（記録した箇所の種類をまとめる） */
+  const COLLECT_KINDS = ['word_card', 'memo', 'translation', 'parallel', 'xref', 'search', 'pastel', 'passage'];   /* 並び＝同じ節の中の表示順（記録した箇所の種類をまとめる） */
   const LINK_KINDS = ['parallel', 'xref', 'search'];
   const LINK_ROW_KINDS = ['parallel', 'xref'];   /* linkRow が作る種類（search は searchRow で作る。要約が要るため） */
   const SEARCH_SUMMARY_MAX = 200;   /* DB の check（kind＝search の body）と同じ上限 */
