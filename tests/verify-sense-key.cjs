@@ -44,5 +44,32 @@ check('検索ツールは枝番・複合番号を残して引く', !!strongKey &
 check('英語の語義に「esp」だけの断片が無い', !Object.values(senses.en).some((v) => v.some((s) => /^(but )?esp\b/i.test(s))));
 check('βλασφημέω（G987）の英語の語義', JSON.stringify(senses.en['987']) === JSON.stringify(['to blaspheme', 'speak blasphemously']), JSON.stringify(senses.en['987']));
 
+/* 番号の行が別の語（キュー #825）。枝番の無い番号でも、別の語の語義・説明を出さない。 */
+const other = json('dict-other-word.json').entries;
+const tsv = new Map(read('public/assets/data/abbott-smith.tsv').split(/\r?\n/).slice(1).map((l) => l.split('\t')).map((c) => [c[0], c]));
+const asDir = 'public/assets/data/abbott-smith/';
+const { parseLikeLoadDict } = require('../scripts/build-abbott-smith-entries.cjs');
+const rows = parseLikeLoadDict(read('public/assets/data/abbott-smith.tsv'));
+const bad = [];
+for (const [n, o] of Object.entries(other)) {
+  const e = lite[`grc:G${n}`];
+  if (!e || e.headword !== o.headword) bad.push(`${n} 見出し`);
+  if (!o.use) {
+    if (senses.en[n] || senses.es[n]) bad.push(`${n} 語義`);
+    if (e && (e.gloss_ja || e.abbottSmith)) bad.push(`${n} lexicon-lite`);
+    if (fs.existsSync(path.join(ROOT, asDir + n + '.json'))) bad.push(`${n} abbott-smith`);
+  } else {
+    if (tsv.get(o.use)[1].split('|')[0] !== o.headword) bad.push(`${n} 付け替え先の見出し`);
+    if (read(asDir + n + '.json') !== JSON.stringify(rows[o.use]) + '\n') bad.push(`${n} abbott-smith`);
+  }
+}
+check(`別の語の行を持つ ${Object.keys(other).length} 番号に別の語の語義・説明が無い`, !bad.length, bad.slice(0, 8).join(' / '));
+check('δυσφημία（G1426）は δυσφημέω の語義を出さず、短いグロスになる', ctx._enSenseText('grc:G1426') === lite['grc:G1426'].gloss && ctx._esSenseText('grc:G1426') === null);
+check('γένημα（G1081）は γέννημα の語義を出さない（1081a の行に従う）', String(senses.en['1081']) === String(senses.en['1081a']) && ctx._enSenseText('grc:G1081') === lite['grc:G1081'].gloss);
+const fragment = /^(depon|Rec|pf|Ion|seq|opp|freq|etc|WH|mg|neg|neut|pl|comp|dimin)$|\b(freq|Att|Hom|Gk)$/;
+const left = Object.entries(senses.en).filter(([, v]) => v.some((s) => fragment.test(s)));
+check('英語の語義に略号だけの断片が無い', !left.length, left.slice(0, 8).map(([k, v]) => `${k} ${v}`).join(' / '));
+check('つなぎの語自体が意味の見出しは残る（καί・ἔνθεν）', String(senses.en['2532']) === 'and' && String(senses.en['1759a']) === 'hence');
+
 console.log(fail ? `FAIL ${fail}` : 'ALL PASS');
 process.exit(fail ? 1 : 0);

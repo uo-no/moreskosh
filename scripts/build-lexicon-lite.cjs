@@ -6,11 +6,13 @@
  *   node scripts/build-lexicon-lite.cjs --check  … 書き換えず、差があれば終了コード 1
  *
  * 全体を一から作る生成器ではない（元の生成手順はリポジトリに残っていない）。
- * 既存の lexicon-lite.json を入力にして、次の 3 つだけを行う。
+ * 既存の lexicon-lite.json を入力にして、次の 4 つだけを行う。
  *   1. 全項目の count を、原文の同じ lemmaId の語数にする
  *   2. 原文に在って項目が無い語を足す（headword・strong・gloss・count のみ。
  *      headword は原文の lemma、gloss は最初の出現の english）
  *   3. 原文に 1 語も無い項目を外す
+ *   4. 番号の行が別の語の項目（assets/data/lexicon/dict-other-word.json、#825）の gloss_ja・abbottSmith を
+ *      外す。同じ見出し語の行があれば、その行の説明（TSV の description_ja）に置き換える
  * headword・gloss・gloss_ja・abbottSmith など、既存の項目のほかの欄は変えない。
  */
 'use strict';
@@ -49,6 +51,25 @@ for (const [id, { n, first }] of tokens) {
   if (lite[id]) continue;
   lite[id] = { lemmaId: id, headword: first.lemma, strong: first.strong, language: 'grc', gloss: first.english, count: n };
   added.push(`${id} ${first.lemma} ${n}（${first.english}）`);
+}
+
+/* 別の語の説明を外す（#825） */
+const DATA = path.join(PUB, 'assets/data');
+const other = JSON.parse(fs.readFileSync(path.join(DATA, 'lexicon/dict-other-word.json'), 'utf8')).entries;
+const tsvJa = new Map(fs.readFileSync(path.join(DATA, 'abbott-smith.tsv'), 'utf8').split(/\r?\n/).slice(1)
+  .map((l) => l.split('\t')).map((c) => [(c[0] || '').trim(), (c[4] || '').trim()]));
+for (const [n, o] of Object.entries(other)) {
+  const entry = lite[`grc:G${n}`];
+  if (!entry || entry.headword !== o.headword) continue;
+  const src = o.use ? lite[`grc:G${o.use}`] : null;
+  const next = {
+    gloss_ja: src && src.headword === o.headword ? src.gloss_ja : undefined,
+    abbottSmith: (o.use && tsvJa.get(o.use)) || undefined,
+  };
+  for (const [key, value] of Object.entries(next)) {
+    if (value) entry[key] = value;
+    else delete entry[key];
+  }
 }
 
 /* キーは文字コード順、改行なしの 1 行（元の書式） */

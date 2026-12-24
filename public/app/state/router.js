@@ -34,7 +34,9 @@ const ShareURLService = {
 
         /* 単独表示で transA が基準訳なら省略（その UI 言語の既定として復元されるため）。比較表示は両辺を明示する。 */
         const _baseId = (window.I18N && window.I18N.baseTranslation) || 'JA1955';
-        const codeA = (!isCompare && state.transA === _baseId) ? null : (this._PATH_CODE[state.transA] || null);
+        /* #836：旧約で自動的にギリシャ語にしている間は、基準訳として扱う（URL に /GR を残さない） */
+        const transA = (typeof _otGreekFallback !== 'undefined' && _otGreekFallback && state.transA === 'GREEK_TEXT') ? _baseId : state.transA;
+        const codeA = (!isCompare && transA === _baseId) ? null : (this._PATH_CODE[transA] || null);
         const codeB = isCompare ? (this._PATH_CODE[state.transB] || null) : null;
 
         /* JA1955 (codeA===null) の場合 display='' → パスセグメント省略 = /BOOK/CHAPTER */

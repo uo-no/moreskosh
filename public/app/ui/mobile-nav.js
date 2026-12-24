@@ -561,6 +561,7 @@ function _mmpSelectMode(id) {
     /* 既存 mode 変更フロー（_sbSelectMode と同等。sidebar は閉じない） */
     _fgCountModeSwitch();
     _transA = id;
+    _otGreekFallback = false;
     _applyTransMode('single');
     syncUrlState();
     renderCurrentPage();

@@ -3971,7 +3971,7 @@ function _asJaMeaning(desc){
 /* 語義を引く Strong キー。枝番（G987a）・複合番号（575+782）まで含める。数字だけにすると元の番号の別の語の語義が出る（#813）。形が違う値は ''。 */
 function _strongKey(strong){const k=String(strong||'').trim().replace(/^(grc:)?G/i,'').replace(/^0+(?=\d)/,'');return /^\d+(?:[a-z]|(?:\+\d+)+)?$/.test(k)?k:'';}
 /* Abbott-Smith の行。枝番の行が無いときは、同じ番号の行の見出しがその語自身の場合だけ使う（別の語の説明は出さない。#813） */
-function _abbottEntry(key,lemma){if(!_abbottDict||!key)return null;if(_abbottDict[key])return _abbottDict[key];const e=_abbottDict[key.replace(/[a-z]$/,'')];return(e&&_igsdNorm(e.lemma)===_igsdNorm(lemma))?e:null;}
+function _abbottEntry(key,lemma){if(!_abbottDict||!key)return null;if(_abbottDict[key])return _abbottDict[key];const e=(_abbottRows||_abbottDict)[key.replace(/[a-z]$/,'')];return(e&&_igsdNorm(e.lemma)===_igsdNorm(lemma))?e:null;}
 let _enSensesP=null;
 function _loadEnSenses(){
     if(!_enSensesP)_enSensesP=fetch('../assets/data/lexicon/gloss-en-senses.json').then(r=>r.ok?r.json():null).catch(()=>null);
@@ -5817,6 +5817,7 @@ function _synTabBack() {
    Abbott-Smith 辞書モーダル
    ============================================================ */
 let _abbottDict = null;
+let _abbottRows = null;   /* 差し替え前の行。枝番の語の照合に使う（#825） */
 let _abbottLoading = false;
 
 /* #107: Abbott-Smith 本文を UI 言語で選ぶ。EN＝英語原文、ES＝descriptionEs（あれば）、無ければ従来どおり日本語本文。JA は従来どおり。 */
@@ -5832,7 +5833,10 @@ async function _loadAbbott() {
     if (_abbottLoading) return;
     _abbottLoading = true;
     try {
-        const res = await fetch('../assets/data/abbott-smith.tsv');
+        const [res, other] = await Promise.all([
+            fetch('../assets/data/abbott-smith.tsv'),
+            fetch('../assets/data/lexicon/dict-other-word.json').then(r=>r.ok?r.json():null).catch(()=>null),
+        ]);
         const text = await res.text();
         _abbottDict = {};
         text.split('\n').forEach((line, i) => {
@@ -5852,6 +5856,12 @@ async function _loadAbbott() {
                 const p = part.trim();
                 if (p && !Object.prototype.hasOwnProperty.call(_abbottDict, p)) _abbottDict[p] = _abbottDict[k];
             });
+        });
+        /* #825: 番号の行が別の語のものは、同じ見出し語の行に差し替える。無ければ引かない */
+        const rows = _abbottRows = { ..._abbottDict };
+        Object.entries((other && other.entries) || {}).forEach(([k, o]) => {
+            if (o.use && rows[o.use]) _abbottDict[k] = rows[o.use];
+            else delete _abbottDict[k];
         });
     } catch(e) {
         console.warn('Abbott-Smith load error', e);

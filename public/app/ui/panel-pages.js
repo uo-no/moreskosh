@@ -88,6 +88,7 @@ async function renderCurrentPage() {
 
     /* ヘッダー/パンくず/サイドバー選択状態は AppState.ui.view から一括同期する */
     AppState.ui.view = 'bible';
+    _syncOtGreekFallback(book);   /* #836：訳の無い言語の旧約はギリシャ語で読む（ヘッダー表示より前） */
     syncUIFromState();
 
     const hasGreek = GREEK_BOOKS.has(book);

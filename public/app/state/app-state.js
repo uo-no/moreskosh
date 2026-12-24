@@ -55,6 +55,20 @@ let _transMode   = 'single';
 let _transA      = ((window.I18N && window.I18N.baseTranslation) || 'JA1955');
 let _transB      = 'BUN';
 
+/* #836：WEB・RVR1909・KARLXII1873 は新約のみ。これらが基準訳の言語で旧約の章を開くときは
+   「ギリシャ語で読む」で表示し、新約へ戻ったら基準訳に戻す。利用者が自分で選んだ表示は変えない
+   （_otGreekFallback は自動で切り替えた間だけ true。表示を選ぶ操作で false にする）。 */
+const NT_ONLY_TRANSLATIONS = new Set(['WEB', 'RVR1909', 'KARLXII1873']);
+let _otGreekFallback = false;
+function _syncOtGreekFallback(book) {
+    if (SB_BOOKS.ot.some(b => b.key === book)) {
+        if (NT_ONLY_TRANSLATIONS.has(_transA)) { _transA = 'GREEK_TEXT'; _otGreekFallback = true; }
+    } else if (_otGreekFallback) {
+        if (_transA === 'GREEK_TEXT') _transA = (window.I18N && window.I18N.baseTranslation) || 'JA1955';
+        _otGreekFallback = false;
+    }
+}
+
 /* Legacy Mode ID → 新 Mode ID の正規化マップ（URL deep link 互換）。
    ?transA=FLOW 等の旧 URL が引き続き動作するよう init() で適用する。 */
 /* 2026-10-28 のモード整理で削除したモードの ID はすべて「語順で読む」に着地させる（#132）。
