@@ -11,8 +11,8 @@
 
 | ディレクトリ | 責務 | 禁止事項 |
 |---|---|---|
-| `public/*.html` | UI の画面（index / search-tool / bookmarklet） | ロジックの集積（画面ロジックは `public/app/` へ） |
-| `public/app/` | 画面ロジック（state / loaders / renderers / ui / boot.js） | 解析判断の持ち込み（解析は `core/`） |
+| `public/*.html` | UI の画面（一覧は [structure.md](structure.md) §2） | ロジックの集積（画面ロジックは `public/app/` へ） |
+| `public/app/` | 画面ロジック（state / loaders / renderers / ui / boot.js と、機能ごとの account / compare / pdf / prep / red / search） | 解析判断の持ち込み（解析は `core/`） |
 | `public/core/` | 解析ロジック（純関数） | DOM / window への依存 |
 | `public/assets/js/` | UI 補助・共通部品・形態デコード・i18n | データの直接生成・編集 |
 | `public/assets/data/` | 実データ（JSON / TSV / JS） | 手動編集（scripts/ 経由のみ可） |

@@ -60,7 +60,7 @@ To produce the assets during a Cloudflare Pages deployment, configure the Pages 
 - Build output directory: `public`
 - Root directory: repository root
 
-This is a dashboard-level setting, not something this repository can verify or apply automatically. Until the Pages build command is configured, production will use the legacy fallback unless generated files are otherwise present in `public/search-index/`.
+This is a dashboard-level setting, not something this repository can apply automatically. As of 2026-12-23, production serves `/search-index/meta.json` with the same `sourceVersion` as a local build of `main`, so the index is being generated at deploy time (the dashboard values themselves have not been read).
 
 ## Migration gates
 
