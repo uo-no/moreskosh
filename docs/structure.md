@@ -58,7 +58,7 @@ GitHub main
 | データ | 置き場（`public/` 配下） | 実測 | 出どころと生成 |
 |---|---|---|---|
 | ギリシャ語新約（語ごと） | `bible_data/nt/{書}/{章}.json` | 27書・260章（260ファイル） | MACULA Greek SBLGNT から再構成（DATA_LICENSE §2）。**生成器はリポジトリに無い**＝原本として扱い、表示の都合で書き換えない |
-| 七十人訳（読書モード） | `bible_data/lxx/{書}/{章}.json` | 39書・931章 | DATA_LICENSE §7-7。生成器はリポジトリに無い。strong 欄だけは `scripts/fill-lxx-strong.cjs`（入力 `bible_data/strong_dict.json`）で付け直せる |
+| 七十人訳（読書モード） | `bible_data/lxx/{書}/{章}.json` | 39書・931章 | DATA_LICENSE §7-7。生成器はリポジトリに無い。strong 欄だけは `scripts/fill-lxx-strong.cjs`（入力 `bible_data/strong_dict.json`）で付け直せる。語に tokenId・verse 欄は無く、読書モードが章の読み込み時に補う（`app/loaders/data-loaders.js` の `_withTokenIds`、#818） |
 | 翻訳本文 | `translations/{訳}/{書}/{章}.json` | JA1955・BUN は各66書・1,189章。WEB・RVR1909・KARLXII1873 は各27書・260章 | 取り込み元は DATA_LICENSE §7-2・§7-5。取り込みは一度きりで、生成器は無い |
 | 書の一覧 | `books.json` | NT 27書・260章、OT 39書・931章 | 手で管理 |
 | 七十人訳 Swete 版（FishGate 用） | `assets/data/lxx-swete/` | — | `scripts/lxx-swete/build.cjs`。入力（First1KGreek・GLAUx）はリポジトリの外。[../scripts/lxx-swete/README.md](../scripts/lxx-swete/README.md) |
@@ -78,7 +78,7 @@ assets/data/abbott-smith.tsv（手で直す正本）
   └─ build-abbott-smith-entries.cjs ─▶ abbott-smith/{Strong}.json（5,435ファイル）・keys.json
 ```
 
-- 見出し語は 4,800、語義は 7,077（`build-igsd-reverse.cjs --check` の出力）。
+- 見出し語は 4,812、語義は 7,092（`build-igsd-reverse.cjs --check` の出力）。
 - `assets/data/lexicon/lexicon-lite.json` の語数（`count`）と項目の有無は、`build-lexicon-lite.cjs` で新約原文に合わせる（`--check` で差の確認）。全体を一から作る生成器は無く、グロス・説明の欄の作り方は未確認。
 - `gloss/`、`gloss-token/`、`alignment/` は、生成器がリポジトリに見当たらない（作り方は未確認）。
 - 固有名詞：`proper-nouns/drafts/` → `build-booklet-data.cjs` → `assets/data/proper-nouns/identifications.json`。

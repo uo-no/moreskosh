@@ -64,7 +64,7 @@ async function _loadAndAppendChapter(bookObj, chNum) {
             try {
                 const _lacTestament = SB_BOOKS.nt.some(b => b.key === _lacBookKey) ? 'nt' : 'lxx';
                 const _lacElRes = await fetch(`../bible_data/${_lacTestament}/${_lacBookKey}/${_lacCh}.json`);
-                if (_lacElRes.ok) _lacElData = await _lacElRes.json();
+                if (_lacElRes.ok) _lacElData = _withTokenIds(_lacBookKey, _lacCh, await _lacElRes.json());
             } catch (_) { /* Greek取得失敗 → 翻訳のみ表示 */ }
         }
 
@@ -283,7 +283,7 @@ async function _loadAndAppendChapterCompare(bookObj, chNum) {
         /* JA1955 データ必須（WO は Greek 由来のため Greek 失敗でも継続可） */
         if (!_lccJpDataA || !_lccJpDataA.verses) return false;
 
-        const _lccElData = Array.isArray(_lccElDataRaw) ? _lccElDataRaw : [];
+        const _lccElData = Array.isArray(_lccElDataRaw) ? _withTokenIds(_lccBookKey, _lccCh, _lccElDataRaw) : [];
 
         /* elByVerse 構築（render() と同じロジック） */
         const _lccElByVerse = {};

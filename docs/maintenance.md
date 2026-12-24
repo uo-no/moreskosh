@@ -108,8 +108,8 @@ node scripts/build-lookup-index.cjs           # --check で差が出るとき
 | 章 | `find public/bible_data/nt -name '*.json' \| wc -l` | 新約 260、七十人訳 931、口語訳 1,189 |
 | 新約の語（トークン） | `build-booklet-data.cjs --check` の `NT tokens` | 137,741 |
 | 検索索引の語 | `search-index/meta.json` の `tokenCount` | 617,364（新約＋七十人訳） |
-| 見出し語と語義 | `build-igsd-reverse.cjs --check` | 見出し語 4,800（1語が複数の Strong を束ねる）、語義 7,077 |
-| 語ページ | `ls words/ja/word \| wc -l` | ja・en・sv 各 4,800（es の 4,800 は非公開で残置） |
+| 見出し語と語義 | `build-igsd-reverse.cjs --check` | 見出し語 4,812（1語が複数の Strong を束ねる）、語義 7,092（2026-12-24、#822 の後） |
+| 語ページ | `ls words/ja/word \| wc -l` | ja・en・sv 各 4,812（2026-12-24、#822 の後。es の 4,800 は非公開で残置） |
 
 - 「見出し語の数」と「Strong 番号の数」と「語義の数」は別のもの。
 - 公開ページ「NTSDB について」（`public/about-ntsdb-page.html`）の件数と割合は手書き。割り当て（`assets/data/igsd/lemmas/`）を変えたら `node scripts/audit-data-integrity.cjs --show B25 30` を実行し、該当があればページの文を直す。

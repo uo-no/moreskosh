@@ -50,15 +50,26 @@ const _ntsdbMembership = new Map();
    igsd/strong-alias.json（index.json の strongs から scripts/build-igsd-alias.cjs が導出）で正規番号に解決してから判定する。
    取得失敗は空の表として扱う（従来どおり別名は未収録＝Abbott-Smith 表示を現状維持）。 */
 let _ntsdbAliasMap = {};
+let _ntsdbTokenMap = {};   /* #822: 原文の番号と見出しの番号が違う語（verseId → 見出しの Strong。例 ルカ21:35 の ἐπεισέρχομαι → G1904a） */
 let _ntsdbAliasPromise = null;
 function _ntsdbLoadAliases() {
     if (!_ntsdbAliasPromise) {
         _ntsdbAliasPromise = fetch('../assets/data/igsd/strong-alias.json')
             .then(r => (r.ok ? r.json() : null))
-            .then(d => { _ntsdbAliasMap = (d && d.aliases && typeof d.aliases === 'object') ? d.aliases : {}; })
-            .catch(() => { _ntsdbAliasMap = {}; });
+            .then(d => {
+                _ntsdbAliasMap = (d && d.aliases && typeof d.aliases === 'object') ? d.aliases : {};
+                _ntsdbTokenMap = (d && d.tokens && typeof d.tokens === 'object') ? d.tokens : {};
+            })
+            .catch(() => { _ntsdbAliasMap = {}; _ntsdbTokenMap = {}; });
     }
     return _ntsdbAliasPromise;
+}
+/* #822: タップした語の NTSDB の見出し（grc:G…）。同じ番号に別の語がある場合だけ verseId で見出しを決め、
+   それ以外は渡された lemmaId のまま返す。NTSDB の判定・語義・リンクにだけ使う（辞書資料・語源は従来の番号で引く） */
+async function ntsdbEntryId(lemmaId, verseId) {
+    await _ntsdbLoadAliases();
+    const v = String(verseId || '');
+    return Object.prototype.hasOwnProperty.call(_ntsdbTokenMap, v) ? 'grc:' + _ntsdbTokenMap[v] : lemmaId;
 }
 /* 正規の Strong 数字部（先頭 G なし）。別名でなければ入力の数字部そのまま。ntsdbHasEntry の完了後に使う */
 function _ntsdbCanonicalDigits(lemmaId) {
@@ -191,6 +202,20 @@ function _loadRenderingVariants() {
             });
     }
     return _renderingVariantsPromises[transId];
+}
+/* 七十人訳の語に tokenId を補う（#818）。
+   bible_data/lxx の語には tokenId 欄が無い（xml:id は枝節 10:22a などで重複し、一意なのは ref だけ）。
+   画面は tokenId の一致でタップした語を特定するため、補わないと本文の語は何も開かず、節のパネルでは常に先頭の語が開く。
+   値は書・章・章内の位置だけで決まる数字の文字列。新約の tokenId（0〜137740）とは重ならない範囲に置く。
+   画面の中だけの識別子で、保存・URL には使わない。原文データは変えず、章を読み込む所で必ず通す。
+   新約と、既に tokenId を持つ語はそのまま。渡された配列をそのまま返す（配列以外も素通し）。 */
+const _LXX_TOKEN_ID_BASE = 1e9;
+function _withTokenIds(book, chapter, tokens) {
+    const bi = SB_BOOKS.ot.findIndex(b => b.key === book);
+    if (bi === -1 || !Array.isArray(tokens)) return tokens;
+    const base = _LXX_TOKEN_ID_BASE + bi * 1e7 + Number(chapter) * 1e4;
+    tokens.forEach((w, i) => { if (w.tokenId == null || w.tokenId === '') w.tokenId = String(base + i); });
+    return tokens;
 }
 /* 文脈導線（第4段階トラックb）: 章データの取得は章ごとにキャッシュする */
 const _syntaxCtxChapterCache = new Map();

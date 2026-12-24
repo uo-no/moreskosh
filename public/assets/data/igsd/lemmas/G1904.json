@@ -1,10 +1,10 @@
 {
- "lemma": "ἐπεισέρχομαι",
+ "lemma": "ἐπέρχομαι",
  "lemmaId": "grc:G1904",
  "strong": "G1904",
  "status": "final",
  "collation": "extended",
- "updated": "2026-11-27",
+ "updated": "2026-12-24",
  "senses": [
   {
    "id": "1",
@@ -12,16 +12,16 @@
    "label_en": "to come upon / befall",
    "label_es": "venir sobre / sobrevenir",
    "label_sv": "att komma över / drabba",
-   "def": "上に臨む、降りかかる。『聖霊があなたがたの上に臨むとき』『預言者たちの言った事が身に起こらないように』『あなたがたの上に臨む不幸』『突然その日があなたがたに臨む』『聖霊があなたに臨み』『地に起ころうとすること』。",
-   "def_en": "To come upon, to befall: “when the Holy Spirit has come upon you”, “lest what the prophets said should come about for you”, “the miseries coming upon you”, “that day come upon you suddenly”, “the Holy Spirit will come upon you”, “what is coming on the earth”.",
-   "def_es": "Venir encima, caer sobre: «cuando haya venido sobre vosotros el Espíritu Santo», «mirad que no venga sobre vosotros lo dicho en los profetas», «las miserias que os vendrán», «venga de repente sobre vosotros aquel día», «el Espíritu Santo vendrá sobre ti», «las cosas que sobrevendrán en la tierra».",
-   "def_sv": "Att komma över och drabba: ”när den helige Ande kommer över er”, ”så att det profeterna sagt inte drabbar er”, ”de olyckor som ska komma över er”, ”den dagen kommer plötsligt över er”, ”den helige Ande ska komma över dig”, ”det som ska komma över jorden”.",
+   "def": "上に臨む、降りかかる。『聖霊があなたがたの上に臨むとき』『預言者たちの言った事が身に起こらないように』『あなたがたの上に臨む不幸』『聖霊があなたに臨み』『地に起ころうとすること』。",
+   "def_en": "To come upon, to befall: “when the Holy Spirit has come upon you”, “lest what the prophets said should come about for you”, “the miseries coming upon you”, “the Holy Spirit will come upon you”, “what is coming on the earth”.",
+   "def_es": "Venir encima, caer sobre: «cuando haya venido sobre vosotros el Espíritu Santo», «mirad que no venga sobre vosotros lo dicho en los profetas», «las miserias que os vendrán», «el Espíritu Santo vendrá sobre ti», «las cosas que sobrevendrán en la tierra».",
+   "def_sv": "Att komma över och drabba: ”när den helige Ande kommer över er”, ”så att det profeterna sagt inte drabbar er”, ”de olyckor som ska komma över er”, ”den helige Ande ska komma över dig”, ”det som ska komma över jorden”.",
    "layers": {
-    "nt": 7,
+    "nt": 6,
     "lxx": "none",
     "fathers": "none"
    },
-   "note": "使徒1:8・13:40・8:24、ルカ1:35・21:35・21:26、ヤコブ5:1。語義2との境界は連続的。LXX の代表例（Ⅰマカバイ16:16）は用法が別で確認できない。教父の用例は無い。"
+   "note": "使徒1:8・13:40・8:24、ルカ1:35・21:26、ヤコブ5:1。語義2との境界は連続的。LXX・教父の代表例では確認していない。"
   },
   {
    "id": "2",
@@ -61,17 +61,15 @@
  "idioms": [],
  "assignments": {
   "n42001035009": "1",
-  "n42021035003": "1",
   "n44008024015": "1",
   "n44001008004": "1",
   "n44013040004": "1",
   "n59005001012": "1"
  },
  "unresolved": [],
- "layer_notes": "LXX の代表例は用法が別で確認できない。教父の用例は無い。",
+ "layer_notes": "語義区分は用法による。LXX・教父の代表例では確認していない。",
  "assignment_sources": {
   "n42001035009": "gloss",
-  "n42021035003": "cite:1",
   "n44008024015": "cite:1",
   "n44001008004": "gloss",
   "n44013040004": "ln",

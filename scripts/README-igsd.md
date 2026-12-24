@@ -15,6 +15,7 @@ NTSDB の lemma 正本データ `public/assets/data/igsd/lemmas/*.json`（1フ�
 
 - 入力として読む lemma ファイルは、ファイル名が `G<数字>.json`（例 `G3056.json`）に一致するものだけ。
 - ファイルの形式：1ファイルが複数の Strong 番号を束ねる場合は `strongs` 配列を持つ（例：`G3004.json` は λέγω で `strongs` が G3004・G2036・G2046）。`strongs` が無いファイルは `strong` 単独として扱い、index の `strongs` は `[strong]` になる。
+- 同じ Strong 番号に別の語が2つ以上あるときは、枝番の見出し（`G1904a.json` など）に分け、原文側の番号を `token_strongs` に書く（例：`G1904a.json` は ἐπεισέρχομαι で `token_strongs` が G1904）。原文データ（`bible_data`）の番号は変えない。`build-igsd-alias.cjs` が `token_strongs` から、語（verseId）→見出し（`tokens`）と番号＋lemma→見出し（`tokenLemmas`）の表を `strong-alias.json` に書き、読書画面と検索はこれで枝番の見出しを引く。`token_strongs` を書かないと、タップしても元の番号の見出しが開く。
 - 同時に `public/bible_data/nt/**/*.json` の各トークンを読み、`verseId` の実在確認と、`strong` ごとの全トークン集合の取得に使う（読むだけで、bible_data は変更しない）。
 - 語義の選択・補完は行わない。lemma ファイルに書かれた割り当てを集計・検証するだけ。
 - 語義の確定の工程（出発点／プログラムによる仕分け／AI による下書き／人による確定）は、`docs/ntsdb-process-canonical-2026-11-30.md` を正本とする。要点：Abbott-Smith の語義区分は、本体482語では検証のための仮説（候補）として置き、全用例への当てはめで検証する（低頻度帯では使わず、照合から立てる）。基準で決まる用例だけを割り当て、決めきれない用例は未決定として残して、数の照合で漏れを防ぎ、人が確定する。AI は下書きと、仕分け・集計プログラムのコード作成に使い、そのまま採用しない。判断の分かれる箇所では BDAG も参照する。表示する語義ラベルと定義はすべて本プロジェクトの独自記述であり、BDAG の本文は含まない。

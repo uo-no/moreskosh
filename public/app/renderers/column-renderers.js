@@ -30,6 +30,17 @@ function _selectVerseBlocks(vNum, activeBlock, containerEl) {
     if (activeBlock) activeBlock.classList.add('selected');
 }
 
+/* #835：語ごとの日本語が1語も無い章・節（旧約）の語順表示に添える一行。日本語UIのみ
+   （他の言語の画面は以前からギリシャ語の語を出しており、対象外）。該当しなければ null。 */
+function _noWordJaNote(words) {
+    if (window.I18N && I18N.lang !== 'ja') return null;
+    if (!words || !words.length || words.some(w => w.japanese)) return null;
+    const note = document.createElement('div');
+    note.className   = 'wlv-no-ja-note';
+    note.textContent = '旧約には語ごとの日本語がありません';
+    return note;
+}
+
 function _buildColumnBlock(colIndex, col, otherCol, vNum, text, elByVerse, hasGreek, useVersePair, mainArea, book, ch) {
     const columnBlock = document.createElement('div');
     /* VR-5-H-1: 列共通で dataset.vnum を付与する（VR-5-G-A監査で確認した「右列にのみ
@@ -332,6 +343,11 @@ app.innerHTML = '';
         _ccb.appendChild(_ccbHdr);
         return _ccb;
     })() : null;
+
+    if (_colA.kind === 'wordOrder' || (useVersePair && _colB.kind === 'wordOrder')) {
+        const _noJa = _noWordJaNote(elData);
+        if (_noJa) (_chapterBlock || _compareChapterBlock || app).appendChild(_noJa);
+    }
 
     Object.entries(colA.jpData.verses).forEach(([vNum, text]) => {
         /* VR-5-F-B: 左列・右列の生成処理を _buildColumnBlock() へ抽出（VR-5-F-A監査

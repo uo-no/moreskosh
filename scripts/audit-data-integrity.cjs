@@ -297,7 +297,7 @@ const assigned = new Map(); // verseId → [strong, 語義…]
   const b2 = def('B02', '辞書', '割り当てが指す語（verseId）が新約に実在しない', '割り当て');
   const b3 = def('B03', '辞書', '割り当てが指す語義番号が見出しに無い', '割り当て');
   const b4 = def('B04', '辞書', '同じ語が2つ以上の見出し・欄に割り当てられている', '割り当て');
-  const b5 = def('B05', '辞書', '割り当て先の語の Strong 番号が見出しの strongs に含まれない', '割り当て');
+  const b5 = def('B05', '辞書', '割り当て先の語の Strong 番号が見出しの strongs・token_strongs に含まれない', '割り当て');
   const b6 = def('B06', '辞書', '割り当て先の語の見出し語（lemma）が見出しと違う（アクセント・大文字は無視）', '割り当て');
   const b6b = def('B06b', '辞書', '見出し語の形が、割り当てたどの語の lemma とも一致しない見出し（アクセント・大文字は無視）', '見出し');
   const b7 = def('B07', '辞書', '見出しの語が新約に在るのに割り当てが無い（固有名詞を除く）', '語');
@@ -325,7 +325,7 @@ const assigned = new Map(); // verseId → [strong, 語義…]
       for (const c of [b2, b3, b4, b5, b6]) c.n++; const t = tok.get(v); if (!t) { hit(b2, f, v); continue; }
       for (const s of ss) { used.add(String(s)); if (!senseOf.get(j.strong).has(String(s))) hit(b3, f, `${t.ref} → 語義${s}`); }
       if (assigned.has(v)) hit(b4, f, `${t.ref} は ${assigned.get(v)[0]} にもある`); assigned.set(v, [j.strong, ...ss.map(String)]);
-      if (!S.has(t.strong) && !t.strong.split('+').some((x) => parts.has(/^G/.test(x) ? x : 'G' + x)) && t.strong !== j.strong.replace(/[a-z]$/, '')) hit(b5, f, `${t.ref} ${t.text}（${t.lemma} ${t.strong}）→ ${j.lemma}`);
+      if (!S.has(t.strong) && !t.strong.split('+').some((x) => parts.has(/^G/.test(x) ? x : 'G' + x)) && t.strong !== j.strong.replace(/[a-z]$/, '') && !(j.token_strongs || []).includes(t.strong)) hit(b5, f, `${t.ref} ${t.text}（${t.lemma} ${t.strong}）→ ${j.lemma}`);
       if (strip(t.lemma) !== key) hit(b6, f, `${t.ref} ${t.text}（${t.lemma} ${t.strong}）→ ${j.lemma}`);
     }
     b6b.n++; if (all.length && !all.some(([v]) => tok.has(v) && strip(tok.get(v).lemma) === key)) hit(b6b, f, `見出し ${j.lemma}・原文の lemma ${[...new Set(all.map(([v]) => tok.get(v).lemma))].join('・')}（${all.length}語）`);

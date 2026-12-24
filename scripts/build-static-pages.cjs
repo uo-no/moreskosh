@@ -47,6 +47,10 @@ const bookName = (lang, b) => (lang === 'ja' ? b.name : i18n[lang]['book.' + b.k
 const igsdIndex = readJson('assets/data/igsd/index.json');
 const igsdByStrong = new Map(igsdIndex.map((e) => [e.strong, e]));
 const lemmaDict = readJson('bible_data/lemma_dict.json');
+/* 見出し語の形で検索しても0件になる見出し → 原文の lemma（strong-alias.json の tokenLemmas から。#822） */
+const _formOf = new Map(Object.values(readJson('assets/data/igsd/strong-alias.json').tokenLemmas || {}).flatMap((m) => Object.entries(m).map(([l, h]) => [h, l])));
+const _bare = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const searchLemma = (rep, lemma) => (_formOf.has(rep) && _bare(_formOf.get(rep)) !== _bare(lemma) ? _formOf.get(rep) : lemma);
 const glossEn = readJson('assets/data/lexicon/gloss-en-senses.json');
 const glossEs = readJson('assets/data/lexicon/gloss-es-senses.json');
 /* 判断が分かれる箇所の競合する候補（キュー #488。scripts/build-igsd-divided.cjs の生成物）。表示は日本語の語ページのみ */
@@ -448,7 +452,8 @@ function buildWord(lang, rep) {
   const src = sourceText(lang, data);
   if (src) parts.push(`<p class="sp-note">${esc(src)}</p>`);
   // 主ボタン（全用例へ）は見出し語ブロックの直後に置く（#437：表示順と HTML の順番を一致させる）
-  parts.push(`<p class="sp-bridge"><a href="/${lang}/search/${encodeURIComponent(lemma)}">${esc(t.allUses)}</a></p>`);
+  // 見出し語の形が原文の lemma と違う見出し（σύμφορος／原文は σύμφορον）は、原文の lemma で検索へ送る（見出し語の形では0件になる。#822）
+  parts.push(`<p class="sp-bridge"><a href="/${lang}/search/${encodeURIComponent(searchLemma(rep, lemma))}">${esc(t.allUses)}</a></p>`);
   parts.push(`<section><h2>${t.freq}</h2><p class="sp-num">${count}${t.freqUnit}</p>${a.multi ? `<p class="sp-note sp-multi">${esc(t.multiNote(a.multi.toLocaleString('en-US')))}</p>` : ''}</section>`);
 
   // NGSD の語義（用例は対応表で語義ごとに）

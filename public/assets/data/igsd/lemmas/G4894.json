@@ -4,7 +4,7 @@
  "strong": "G4894",
  "status": "final",
  "collation": "extended",
- "updated": "2026-11-27",
+ "updated": "2026-12-24",
  "senses": [
   {
    "id": "1",
@@ -21,65 +21,19 @@
     "lxx": "attested",
     "fathers": "attested"
    },
-   "note": "コリント第一4:4、使徒5:2。LXX、教父に並行。語義2との境界は連続的。"
-  },
-  {
-   "id": "2",
-   "label": "悟る・気づく",
-   "label_en": "to realize, to notice",
-   "label_es": "percatarse",
-   "label_sv": "att inse, att märka",
-   "def": "悟る。事に気づく、悟る（アオリスト分詞）。『それを悟って』『これに気づいて』。パケットの語形（συνιδών／συνιδόντες）は συνοράω の形とも見えるが、同じ番号の下にあるものとして割り当てる。",
-   "def_en": "To become aware of a matter (aorist participle): “when he realized this”, “becoming aware of this”. The forms in the source packet (συνιδών, συνιδόντες) could also be seen as forms of συνοράω, but they are assigned as standing under the same number.",
-   "def_es": "Darse cuenta de un asunto (participio aoristo): «al darse cuenta de ello», «percatándose de esto». Las formas del paquete (συνιδών, συνιδόντες) podrían verse también como formas de συνοράω, pero se asignan por figurar bajo el mismo número.",
-   "def_sv": "Att bli varse en sak (aoristparticip): ”när han förstod det”, ”när de märkte detta”. Formerna i materialet (συνιδών, συνιδόντες) kan också uppfattas som former av συνοράω, men de förs hit eftersom de står under samma nummer.",
-   "layers": {
-    "nt": 2,
-    "lxx": "none",
-    "fathers": "none"
-   },
-   "note": "使徒12:12・14:6。語義1との境界は連続的。LXX・教父の代表例では確認していない。"
+   "note": "コリント第一4:4、使徒5:2。LXX、教父に並行。単一語義。"
   }
  ],
  "idioms": [],
  "assignments": {
-  "n44012012001": "2"
+  "n44005002006": "1",
+  "n46004004004": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法（自覚している／悟る）による。",
+ "layer_notes": "単一語義。LXX、教父に並行。",
  "assignment_sources": {
-  "n44012012001": "cite:1"
+  "n44005002006": "single-sense",
+  "n46004004004": "single-sense"
  },
- "multi_assignments": {
-  "n44005002006": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "by": "multi-inventory",
-   "class": "A1",
-   "attested": "2",
-   "thin": "2"
-  },
-  "n44014006001": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "by": "multi-inventory",
-   "class": "A1",
-   "attested": "2",
-   "thin": "2"
-  },
-  "n46004004004": {
-   "senses": [
-    "1",
-    "2"
-   ],
-   "by": "multi-inventory",
-   "class": "A1",
-   "attested": "2",
-   "thin": "2"
-  }
- }
+ "multi_assignments": {}
 }

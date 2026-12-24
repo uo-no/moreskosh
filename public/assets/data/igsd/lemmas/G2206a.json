@@ -1,0 +1,84 @@
+{
+ "lemma": "ζηλεύω",
+ "lemmaId": "grc:G2206a",
+ "strong": "G2206a",
+ "status": "final",
+ "collation": "extended",
+ "updated": "2026-12-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "ねたむ・熱情を抱く（ねたみ・嫉妬）",
+   "label_en": "to envy / be jealous",
+   "label_es": "envidiar / tener celos",
+   "label_sv": "att avundas / vara svartsjuk",
+   "def": "ねたむ、嫉妬する、熱情を抱く。",
+   "def_en": "To envy, to be jealous, to burn with passion.",
+   "def_es": "Envidiar, sentir celos, arder de pasión.",
+   "def_sv": "Att avundas, vara svartsjuk, brinna av lidelse.",
+   "layers": {
+    "nt": 1,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "黙示録3:19 の1例（語義1〜3の候補）。語義2・3との境界は連続的。LXX・教父の代表例では確認していない。"
+  },
+  {
+   "id": "2",
+   "label": "熱心に求める・切に望む",
+   "label_en": "to seek earnestly / desire eagerly",
+   "label_es": "procurar con empeño / anhelar",
+   "label_sv": "att ivrigt söka / längta efter",
+   "def": "熱心に求める、切に望む。",
+   "def_en": "To strive eagerly for, to long for.",
+   "def_es": "Buscar con afán, desear vivamente.",
+   "def_sv": "Att ivrigt sträva efter och längta.",
+   "layers": {
+    "nt": 1,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "黙示録3:19 の1例（語義1〜3の候補）。語義1・3との境界は連続的。LXX・教父の代表例では確認していない。"
+  },
+  {
+   "id": "3",
+   "label": "熱心になる・心を寄せる",
+   "label_en": "to be zealous / court someone",
+   "label_es": "mostrar celo / cortejar",
+   "label_sv": "att visa iver / uppvakta",
+   "def": "熱心になる、心を寄せる、気を引こうと努める。『熱心になって悔い改めなさい』。",
+   "def_en": "To be zealous, to set one's heart on, to try to win someone over: “be zealous and repent”.",
+   "def_es": "Ser celoso, poner el corazón, tratar de ganarse a alguien: «sé celoso y arrepiéntete».",
+   "def_sv": "Att vara ivrig, lägga ner sitt hjärta, försöka vinna någon: ”var ivrig och vänd om”.",
+   "layers": {
+    "nt": 1,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "黙示録3:19 の1例（語義1〜3の候補）。語義1・2との境界は連続的。LXX・教父の代表例では確認していない。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {},
+ "unresolved": [],
+ "layer_notes": "語義区分は用法（ねたみ／切望／熱心）による。LXX・教父の代表例では確認していない。",
+ "token_strongs": [
+  "G2206"
+ ],
+ "assignment_sources": {},
+ "multi_assignments": {
+  "n66003019008": {
+   "senses": [
+    "1",
+    "3",
+    "2"
+   ],
+   "counts": {
+    "1": 5,
+    "2": 1,
+    "3": 3
+   },
+   "by": "multi-lemma"
+  }
+ }
+}

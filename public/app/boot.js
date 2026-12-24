@@ -147,7 +147,7 @@ async function init() {
                 const testament = SB_BOOKS.nt.some(b => b.key === book) ? 'nt' : 'lxx';
                 const elRes = await fetch(`../bible_data/${testament}/${book}/${ch}.json`);
                 if (elRes.ok) {
-                    elData = await elRes.json();
+                    elData = _withTokenIds(book, ch, await elRes.json());
                 } else {
                     greekFetchFailed = true;
                     console.warn(`bible_data not found for ${book}/${ch} - Greek panel disabled`);

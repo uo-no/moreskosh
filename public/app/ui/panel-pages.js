@@ -113,7 +113,7 @@ async function renderCurrentPage() {
             try {
                 const testament = SB_BOOKS.nt.some(b => b.key === book) ? 'nt' : 'lxx';
                 const elRes = await fetch(`../bible_data/${testament}/${book}/${ch}.json`);
-                if (elRes.ok) elData = await elRes.json();
+                if (elRes.ok) elData = _withTokenIds(book, ch, await elRes.json());
                 else greekFetchFailed = true;
             } catch(e) { greekFetchFailed = true; }
             if (!Array.isArray(elData)) { elData = []; greekFetchFailed = true; }

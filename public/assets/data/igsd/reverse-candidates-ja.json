@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15",
+ "generated": "2026-12-24",
  "scope": "final",
  "note": "編者の確定待ちリスト。UI・公開索引から参照しない",
  "candidates": [
@@ -2576,6 +2576,12 @@
   {
    "candidate": "ここを離れて",
    "strong": "G1782",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "ここを離れて",
+   "strong": "G1782a",
    "sense": "1",
    "source": "def"
   },
@@ -6901,8 +6907,8 @@
   },
   {
    "candidate": "ぶどうの実から作ったもの",
-   "strong": "G1081",
-   "sense": "2",
+   "strong": "G1081a",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -11797,6 +11803,12 @@
   },
   {
    "candidate": "上に臨む",
+   "strong": "G1904a",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "上に臨む",
    "strong": "G1968",
    "sense": "2",
    "source": "def"
@@ -13273,8 +13285,8 @@
   },
   {
    "candidate": "事に気づく",
-   "strong": "G4894",
-   "sense": "2",
+   "strong": "G4894a",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -14306,6 +14318,12 @@
   {
    "candidate": "人に知られていない事柄",
    "strong": "G2927",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "人に知られていない事柄",
+   "strong": "G2927a",
    "sense": "1",
    "source": "def"
   },
@@ -19801,6 +19819,12 @@
   },
   {
    "candidate": "利益",
+   "strong": "G4851a",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "利益",
    "strong": "G5622",
    "sense": "1",
    "source": "def"
@@ -22176,12 +22200,6 @@
    "source": "def"
   },
   {
-   "candidate": "同じ番号の下にあるものとして割り当てる",
-   "strong": "G4894",
-   "sense": "2",
-   "source": "def"
-  },
-  {
    "candidate": "同じ結果であることを示す副詞",
    "strong": "G5615",
    "sense": "1",
@@ -22904,6 +22922,12 @@
   {
    "candidate": "呪われた",
    "strong": "G1944",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "呪われた",
+   "strong": "G1944a",
    "sense": "1",
    "source": "def"
   },
@@ -23682,6 +23706,12 @@
    "source": "def"
   },
   {
+   "candidate": "囲む",
+   "strong": "G2944a",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "固く付く",
    "strong": "G4347",
    "sense": "1",
@@ -24007,8 +24037,8 @@
   },
   {
    "candidate": "地の産物",
-   "strong": "G1081",
-   "sense": "2",
+   "strong": "G1081a",
+   "sense": "1",
    "source": "def"
   },
   {
@@ -24744,6 +24774,12 @@
    "source": "def"
   },
   {
+   "candidate": "変えさせる",
+   "strong": "G3344a",
+   "sense": "1",
+   "source": "def"
+  },
+  {
    "candidate": "変えられない",
    "strong": "G276",
    "sense": "1",
@@ -24836,6 +24872,12 @@
   {
    "candidate": "外側に現れない内面",
    "strong": "G2927",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "外側に現れない内面",
+   "strong": "G2927a",
    "sense": "3",
    "source": "def"
   },
@@ -26180,6 +26222,12 @@
   {
    "candidate": "嫉妬する",
    "strong": "G2206",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "嫉妬する",
+   "strong": "G2206a",
    "sense": "1",
    "source": "def"
   },
@@ -30050,6 +30098,12 @@
   {
    "candidate": "心のうちにあること",
    "strong": "G2927",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "心のうちにあること",
+   "strong": "G2927a",
    "sense": "3",
    "source": "def"
   },
@@ -34099,7 +34153,7 @@
   },
   {
    "candidate": "断食を行う",
-   "strong": "G2927",
+   "strong": "G2927a",
    "sense": "2",
    "source": "def"
   },
@@ -37218,6 +37272,12 @@
    "source": "def"
   },
   {
+   "candidate": "比較して益になる",
+   "strong": "G4851a",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "比較して良い",
    "strong": "G2570",
    "sense": "3",
@@ -37490,6 +37550,12 @@
   {
    "candidate": "気を引こうと努める",
    "strong": "G2206",
+   "sense": "3",
+   "source": "def"
+  },
+  {
+   "candidate": "気を引こうと努める",
+   "strong": "G2206a",
    "sense": "3",
    "source": "def"
   },
@@ -42756,6 +42822,12 @@
    "source": "def"
   },
   {
+   "candidate": "祈りを行う",
+   "strong": "G2927",
+   "sense": "2",
+   "source": "def"
+  },
+  {
    "candidate": "祖先",
    "strong": "G3962",
    "sense": "3",
@@ -44989,8 +45061,8 @@
   },
   {
    "candidate": "穀物の実り",
-   "strong": "G1081",
-   "sense": "3",
+   "strong": "G1081a",
+   "sense": "2",
    "source": "def"
   },
   {
@@ -54668,6 +54740,12 @@
   {
    "candidate": "隠されているもの",
    "strong": "G2927",
+   "sense": "1",
+   "source": "def"
+  },
+  {
+   "candidate": "隠されているもの",
+   "strong": "G2927a",
    "sense": "1",
    "source": "def"
   },
