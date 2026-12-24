@@ -84,7 +84,6 @@
         stream.className = 'da-connector-stream';
         stream.innerHTML = WordOrderRenderer._wlvChipsHTML(chips, {
             stopPropagation: false,
-            showOnboardingAnchor: false,
         });
 
         /* _wlvChipClick() が verse-block._flowChips / _flowWords を参照できるよう、
@@ -144,7 +143,6 @@
         flowRow.className = 'da-flow wlv-flow-stream';
         flowRow.innerHTML = WordOrderRenderer._wlvChipsHTML(makeChips(flowTokens, book, chapter), {
             stopPropagation: false,
-            showOnboardingAnchor: false,
         });
         bodyEl.appendChild(flowRow);
 

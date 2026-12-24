@@ -796,29 +796,15 @@ function buildRepresentation(columnMode, verse, analysis, translationText) {
  *     後段の HTML 組み立てロジックをそのまま移植したもの。表示は不変）。
  */
 const WordOrderRenderer = {
-    /**
-     * VR-4-C Step 5: 第2引数 options は Representation Contract（VR-3-B Freeze済み、
-     * {kind, verseRef, chips[]}）の一部ではない。呼び出し元（本文がFLOW表示中か、
-     * オンボーディング未完了か等、グローバル state に依存する判断）が解決済みの
-     * 真偽値として渡す薄いコンテキストであり、Renderer 自身は _transA /
-     * window.App.onboarding を直接参照しない（旧実装の "修正B" 判定を呼び出し元へ移設）。
-     * @param {{showOnboardingAnchor?: boolean}} [options]
-     */
-    render(representation, options) {
+    render(representation) {
         const chips = (representation && Array.isArray(representation.chips)) ? representation.chips : [];
-        const _showOnboardingAnchor = !!(options && options.showOnboardingAnchor);
 
         /* ── chip HTML（補助として小さく） ── */
-        const chipsHTML = chips.map((c, i) => {
+        const chipsHTML = chips.map((c) => {
             const sepBefore = c.phraseBreakBefore ? `<span class="wlv-phrase-sep"></span>` : '';
-            /* 修正B: FLOWモードでは本文chipにアンカーが付くため、Study Panel側は付与しない。
-               判定自体は呼び出し元で解決済み（options.showOnboardingAnchor）。 */
-            const anchorAttr = (i === 0 && _showOnboardingAnchor)
-                ? ' data-onboarding-anchor="true"'
-                : '';
             return `${sepBefore}<span class="wlv-chip ${c.roleClass}${c.segmentContinuation ? ' wlv-chip-cont' : ''}"
             data-token-id="${c.tokenId}"
-            data-greek="${_escH(c.greek)}"${anchorAttr}
+            data-greek="${_escH(c.greek)}"
             onclick="_wlvChipClick(this,'${c.tokenId}')"
             title="${_escH(c.greek)}">
             <span class="wlv-chip-ja"><span class="${c.dpGrammarClasses}">${_escH(c.gloss)}</span></span>
@@ -852,19 +838,6 @@ const WordOrderRenderer = {
            非同期に埋める（データなし・節なしの場合は何も注入しない＝静寂）。 */
         const passageNoteHTML = '<div id="wlv-passage-note-slot"></div>';
 
-        /* オンボーディング完了前は凡例を非表示。
-           VR-5-H-12: onboarding state の解決は呼び出し元へ移設し、Renderer は
-           representation と options のみを参照する（window.App.onboarding を直接読まない）。
-           legend 表示可否は options.showOnboardingLegend（呼び出し元が解決済みの真偽値）。 */
-        const legendHTML = (options && options.showOnboardingLegend) ? `<div class="dp-legend">
-        <span class="dp-legend-item"><span class="dp-sample dp-mood-imperative">${_escH(_T('morph.legend.sample', '語'))}</span><span class="dp-legend-label">${_escH(_T('morph.mood.imperative', '命令法'))}</span></span>
-        <span class="dp-legend-item"><span class="dp-sample dp-mood-indicative">${_escH(_T('morph.legend.sample', '語'))}</span><span class="dp-legend-label">${_escH(_T('morph.mood.indicative', '直説法'))}</span></span>
-        <span class="dp-legend-item"><span class="dp-sample dp-tense-present">${_escH(_T('morph.legend.sample', '語'))}</span><span class="dp-legend-label">${_escH(_T('morph.tense.present', '現在'))}</span></span>
-        <span class="dp-legend-item"><span class="dp-sample dp-tense-aorist">${_escH(_T('morph.legend.sample', '語'))}</span><span class="dp-legend-label">${_escH(_T('morph.tense.aorist', 'アオリスト'))}</span></span>
-        <span class="dp-legend-item"><span class="dp-sample dp-tense-perfect">${_escH(_T('morph.legend.sample', '語'))}</span><span class="dp-legend-label">${_escH(_T('morph.tense.perfect', '完了'))}</span></span>
-        <span class="dp-legend-item"><span class="dp-sample dp-voice-middle">${_escH(_T('morph.legend.sample', '語'))}</span><span class="dp-legend-label">${_escH(_T('morph.voice.middlePassive', '中動/受動'))}</span></span>
-    </div>` : '';
-
         return `
         ${passageNoteHTML}
         <div class="wlv-flow-section-compact">
@@ -876,8 +849,7 @@ const WordOrderRenderer = {
                 ${chipsHTML}
             </div>
             ${drawerHTML}
-        </div>
-        ${legendHTML}`;
+        </div>`;
     },
 
     /* VR-5-H-13-C: wordOrder chip 群の HTML 生成（唯一の chip primitive）。
@@ -885,24 +857,18 @@ const WordOrderRenderer = {
        v-num / wlv-flow-stream / gf-verse-block）は surface renderer 側の責務であり、ここには持たない。
        入力は chips[] と options のみ（representation.verseRef・CSS・Flow 契約を参照しない）。
        options:
-         - stopPropagation: chip onclick 先頭に event.stopPropagation(); を付すか（Body=true / Flow=false）
-         - showOnboardingAnchor: 先頭chip(index=0)に data-onboarding-anchor / data-greek を付すか
-           （Body のみ true 可 / Flow=false 固定） */
+         - stopPropagation: chip onclick 先頭に event.stopPropagation(); を付すか（Body=true / Flow=false） */
     _wlvChipsHTML(chips, options) {
         const list = (chips && Array.isArray(chips)) ? chips : [];
         const _stop   = !!(options && options.stopPropagation);
-        const _anchor = !!(options && options.showOnboardingAnchor);
         const _clickPrefix = _stop ? 'event.stopPropagation();' : '';
-        return list.map((c, i) => {
+        return list.map((c) => {
             const sep = c.phraseBreakBefore ? `<span class="wlv-phrase-sep"></span>` : '';
-            const anchorAttr = (_anchor && i === 0)
-                ? ' data-onboarding-anchor="true" data-greek="' + _escH(c.greek) + '"'
-                : '';
             /* テキスト項目（greek / gloss）はデータ由来のため、HTMLとして流さず
                エスケープしてから埋める（Phase 1b のグロス・サイドカー流入に備えた
                関門台帳 L1 の解消）。tokenId は DA 経路と同方針で正規化する／クラス名はコード生成の固定値。 */
             const tid = isFinite(Number(c.tokenId)) ? String(Number(c.tokenId)) : '';
-            return `${sep}<span class="wlv-chip ${c.roleClass}${c.segmentContinuation ? ' wlv-chip-cont' : ''}" data-token-id="${tid}"${anchorAttr} onclick="${_clickPrefix}_wlvChipClick(this,'${tid}')" title="${_escH(c.greek)}"><span class="wlv-chip-ja"><span class="${c.dpGrammarClasses}">${_escH(c.gloss)}</span></span></span>`;
+            return `${sep}<span class="wlv-chip ${c.roleClass}${c.segmentContinuation ? ' wlv-chip-cont' : ''}" data-token-id="${tid}" onclick="${_clickPrefix}_wlvChipClick(this,'${tid}')" title="${_escH(c.greek)}"><span class="wlv-chip-ja"><span class="${c.dpGrammarClasses}">${_escH(c.gloss)}</span></span></span>`;
         }).join('');
     },
 
@@ -912,17 +878,13 @@ const WordOrderRenderer = {
      * （Reading Engine・_getVerseResolved・生 words を参照しない）。
      * HTML出力は旧実装（render() 内に直書きされていたロジック）と完全一致させる。
      */
-    renderBodyColumn(representation, options) {
+    renderBodyColumn(representation) {
         const chips = (representation && Array.isArray(representation.chips)) ? representation.chips : [];
         const vRef  = (representation && representation.verseRef) || {};
         const vNum  = vRef.verse;
-        /* VR-5-H-12-D: anchor 付与可否は呼び出し元が options で解決（renderer は verse を判定しない）。
-           VR-5-H-13-C: chip 生成は共有 primitive _wlvChipsHTML() へ委譲。本 method は wrapper
+        /* VR-5-H-13-C: chip 生成は共有 primitive _wlvChipsHTML() へ委譲。本 method は wrapper
            （jp-section / jp-text / wlv-flow-stream / v-num）のみを責務として持つ。 */
-        const chipsHTML = this._wlvChipsHTML(chips, {
-            stopPropagation: true,
-            showOnboardingAnchor: !!(options && options.showOnboardingAnchor),
-        });
+        const chipsHTML = this._wlvChipsHTML(chips, { stopPropagation: true });
         return `<div class="jp-section"><span class="v-num">${vNum}</span><div class="jp-text" style="font-size: var(--text-body-lg);line-height:2.4;"><div class="wlv-flow-stream" style="flex-wrap:wrap;display:flex;gap:var(--rhythm-micro);align-items:baseline;">${chipsHTML}</div></div></div>`;
     },
 
@@ -935,9 +897,9 @@ const WordOrderRenderer = {
         const chips = (representation && Array.isArray(representation.chips)) ? representation.chips : [];
         const vNum  = (representation && representation.verseRef) ? representation.verseRef.verse : undefined;
         /* VR-5-H-13-C: chip 生成は共有 primitive _wlvChipsHTML() へ委譲。
-           Flow は stopPropagation=false（親ブロックに onclick 無し）・anchor=false 固定
-           （本文専用アンカー対象外）。本 method は bare wrapper（v-num 含む）のみを責務として持つ。 */
-        const chipsHTML = this._wlvChipsHTML(chips, { stopPropagation: false, showOnboardingAnchor: false });
+           Flow は stopPropagation=false（親ブロックに onclick 無し）。
+           本 method は bare wrapper（v-num 含む）のみを責務として持つ。 */
+        const chipsHTML = this._wlvChipsHTML(chips, { stopPropagation: false });
         return `
     <div style="display:flex;align-items:baseline;gap: var(--space-sm);padding: var(--space-xs) 0;">
         <span class="v-num">${vNum}</span>

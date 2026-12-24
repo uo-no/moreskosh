@@ -228,9 +228,3 @@ const AppState = {
     },
 };
 
-/* onboarding（初回デモ）実行中はURL同期を止めるためのフラグ。
-   onboarding.js 自体は変更しないため、index.html 側の既存onboardingフック
-   呼び出し箇所（_syncOnboardingActiveFlag 参照）から getState().onboardingComplete
-   の「状態遷移（false→true）」を検知して更新する。 */
-window.__onboardingActive = false;
-window.__onboardingPrevState = null;
