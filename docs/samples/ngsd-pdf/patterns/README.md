@@ -70,8 +70,8 @@
 | 2 | moreskosh.com/ja/search/ἀφορίζω | 10 | 1 | 0 | 1 | `p2-lemma` |
 | 3 | moreskosh.com/ja/search/κλητοί（→ κλητός に解決） | 10 | 1 | 18 | 1 | `p3-inflected` |
 | 4 | moreskosh.com/ja/search/"κλητοί" | 3 | 1 | 3 | 1 | `p4-form-mode` |
-| 5 | moreskosh.com/ja/search/G1543 | 20 | 1 | 15 | 1 | `p5-strong` |
-| 5b | moreskosh.com/ja/search/G4412 | 60 | 3 | 147 | 2 | `p5b-strong-multi` |
+| 5 | moreskosh.com/ja/search/G1543 | 20 | 1 | 23 | 1 | `p5-strong` |
+| 5b | moreskosh.com/ja/search/G4412 | 60 | 3 | 171 | 2 | `p5b-strong-multi` |
 | 6 | moreskosh.com/ja/search/καλέω?tense=A&mood=-I（アオリストで、直説法以外） | 31 | 1 | 52 | 2 | `p6-morph` |
 | 7a | moreskosh.com/ja/search/πίστις ἐλπίς?tab=rel | 10 | 2 | 0 | 1 | `p7a-relation` |
 | 7b | moreskosh.com/ja/search?tab=syn&syntax_id=accusative.cognate（同族対格） | 13 | 8 | 0 | 2 | `p7b-syntax` |
