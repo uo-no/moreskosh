@@ -143,9 +143,9 @@ function tokenize(raw, ctx, log) {
   return out;
 }
 
-/* 語形と、前後の句読点に分ける。数を表す記号 ΄ は語形に含める */
+/* 語形と、前後の句読点に分ける。数を表す記号 ΄ と ͵（千の位）は語形に含める */
 function split(raw) {
-  const m = /^([(]?)([\p{L}\p{M}’]+΄?)([.,·;:!)-]*)$/u.exec(raw);
+  const m = /^([(]?)(͵?[\p{L}\p{M}’]+΄?)([.,·;:!)-]*)$/u.exec(raw);
   return m && !LATIN.test(m[2]) ? { form: m[2], pre: m[1], after: m[3] } : null;
 }
 
