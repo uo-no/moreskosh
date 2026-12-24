@@ -112,6 +112,7 @@ node scripts/build-lookup-index.cjs           # --check で差が出るとき
 | 語ページ | `ls words/ja/word \| wc -l` | ja・en・sv 各 4,800（es の 4,800 は非公開で残置） |
 
 - 「見出し語の数」と「Strong 番号の数」と「語義の数」は別のもの。
+- 公開ページ「NTSDB について」（`public/about-ntsdb-page.html`）の件数と割合は手書き。割り当て（`assets/data/igsd/lemmas/`）を変えたら `node scripts/audit-data-integrity.cjs --show B25 30` を実行し、該当があればページの文を直す。
 - **ファイル数の上限に注意**：Cloudflare Pages は1プロジェクト 20,000 ファイルまで（`build-static-pages.cjs` の冒頭の記述）。`git ls-files public | wc -l` は 19,696、`words` は 19,202。`public/` はデプロイ時に検索索引 67 ファイルが加わるので、残りは約 240。ファイルを多数増やす変更の前に必ず数える。
 
 ## 5. 公開の手順
