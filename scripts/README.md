@@ -89,6 +89,7 @@ node scripts/check-index-styles.cjs                    # R-f RF-3/RF-4/RF-5: ind
 | （npm なし） | build-lookup-relations.cjs | public/assets/data/sr/, bible_data/nt/ | public/assets/data/lookup/rel/・neg.json（FishGate「調べる」の関係の索引 #750 と節の否定の索引 #751。`--check` で一致を検査、`--stats` で件数） |
 | （npm なし） | measure-relation-coverage.cjs | public/assets/data/sr/, bible_data/nt/, syntax-registry.json | docs/development/fishgate-relation-coverage-data.md（関係データの実測表、#748。`--check` で一致を検査） |
 | （npm なし） | fill-lxx-strong.cjs | public/bible_data/strong_dict.json（新約の見出し語 → Strong 番号） | public/bible_data/lxx/ の strong 欄（読書モードの七十人訳。`--check` で一致を確かめる、`--write` で空の語に付ける、#789） |
+| （npm なし） | audit-lxx-strong.cjs | public/bible_data/（strong_dict.json・nt/・lxx/）, public/assets/data/lxx-swete/ | 標準出力（Strong 対応表の実測、#819。読み取りのみ。`--out <dir>` で一覧を書き出す。報告は docs/audits/2026-12-24-lxx-strong.md） |
 | （npm なし） | lxx-swete/build.cjs | First1KGreek の TEI・GLAUx の XML（リポジトリ外。取り寄せ方は [lxx-swete/README.md](lxx-swete/README.md)） | public/assets/data/lxx-swete/・lxx-swete/report/（FishGate の七十人訳 Swete 版。`--check` で一致を確かめる。検査は `npm run test:lxx-swete`、#756） |
 | `build:flow-tree` | build-flow-tree.cjs | work/SBLGNT/lowfat/*.xml | public/assets/data/flow-tree/{BOOK}/{ch}.json |
 | `build:sr` | build-sr.cjs | bible_data/, flow-tree/ | public/assets/data/sr/{BOOK}/{ch}.json |
