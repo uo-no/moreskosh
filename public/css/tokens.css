@@ -13,7 +13,7 @@
     --bg-inset:     #fafafa;
     --text:         #211f1a;
     --text-sub:     #57534a;
-    --text-hint:    #8a8577;
+    --text-hint:    #716d61;   /* キュー #784：白・--bg-panel の上で 4.5:1 以上 */
     --accent:       #2c4f34;
     --accent-light: rgba(44,79,52,0.10);
     --accent-mid:   rgba(44,79,52,0.20);
