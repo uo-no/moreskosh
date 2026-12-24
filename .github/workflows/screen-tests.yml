@@ -1,0 +1,42 @@
+name: Screen tests
+
+# 主要動線の受け入れテストと、見た目の自動比較（キュー #782。docs/testing.md）。
+# 基準画像と描画をそろえるため、Playwright の公式イメージの中で実行する（版は package.json・tests/browser/run-in-docker.sh と合わせる）。
+on:
+  pull_request:
+    paths:
+      - 'public/**'
+      - 'tests/browser/lib/**'
+      - 'tests/browser/verify-main-flows.cjs'
+      - 'tests/browser/verify-visual.cjs'
+      - 'tests/visual-baseline/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/screen-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Playwright package
+        run: npm ci --ignore-scripts
+      - name: Main flows
+        run: node tests/browser/verify-main-flows.cjs
+      - name: Visual comparison
+        if: ${{ !cancelled() }}
+        run: node tests/browser/verify-visual.cjs
+      - name: Upload differences
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff
+          path: test-results/visual/
+          if-no-files-found: ignore
