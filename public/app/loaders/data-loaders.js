@@ -192,6 +192,20 @@ function _loadRenderingVariants() {
     }
     return _renderingVariantsPromises[transId];
 }
+/* 七十人訳の語に tokenId を補う（#818）。
+   bible_data/lxx の語には tokenId 欄が無い（xml:id は枝節 10:22a などで重複し、一意なのは ref だけ）。
+   画面は tokenId の一致でタップした語を特定するため、補わないと本文の語は何も開かず、節のパネルでは常に先頭の語が開く。
+   値は書・章・章内の位置だけで決まる数字の文字列。新約の tokenId（0〜137740）とは重ならない範囲に置く。
+   画面の中だけの識別子で、保存・URL には使わない。原文データは変えず、章を読み込む所で必ず通す。
+   新約と、既に tokenId を持つ語はそのまま。渡された配列をそのまま返す（配列以外も素通し）。 */
+const _LXX_TOKEN_ID_BASE = 1e9;
+function _withTokenIds(book, chapter, tokens) {
+    const bi = SB_BOOKS.ot.findIndex(b => b.key === book);
+    if (bi === -1 || !Array.isArray(tokens)) return tokens;
+    const base = _LXX_TOKEN_ID_BASE + bi * 1e7 + Number(chapter) * 1e4;
+    tokens.forEach((w, i) => { if (w.tokenId == null || w.tokenId === '') w.tokenId = String(base + i); });
+    return tokens;
+}
 /* 文脈導線（第4段階トラックb）: 章データの取得は章ごとにキャッシュする */
 const _syntaxCtxChapterCache = new Map();
 async function _fetchSyntaxChapterTokens(book, chapter) {

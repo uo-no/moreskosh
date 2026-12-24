@@ -1,0 +1,172 @@
+{
+ "source": {
+  "branch": "work/pastel-translation",
+  "commit": "c511a9997ce3c0eebc4b464ab38da8b772118b7a"
+ },
+ "excerpts": {
+  "total": 1084,
+  "lanes": {
+   "fathers": 906,
+   "josephus": 178
+  },
+  "tiers": {
+   "T0": 106,
+   "T1": 155,
+   "T2": 34,
+   "T3a": 204,
+   "T3b": 407,
+   "J": 178
+  },
+  "status": {
+   "draft_unconfirmed": 1084
+  },
+  "noSectionLabel": 419
+ },
+ "hits": {
+  "total": 5229,
+  "grades": {
+   "B": 2205,
+   "A": 3024
+  },
+  "numbering": {
+   "nt": 2500,
+   "swete": 2597,
+   "verse": 16,
+   "hand": 9,
+   "rahlfs": 62,
+   "addition": 29,
+   "none": 5,
+   "ja": 11
+  }
+ },
+ "index": {
+  "books": 62,
+  "verses": 3391,
+  "links": 5211,
+  "booksWithoutHits": [
+   "RUT",
+   "OBA",
+   "PHM",
+   "3JN"
+  ]
+ },
+ "excerptsWithoutVerse": [
+  "PL-T3a-0122",
+  "PL-J-0009",
+  "PL-J-0033",
+  "PL-J-0063",
+  "PL-J-0113",
+  "PL-J-0136",
+  "PL-J-0148"
+ ],
+ "files": [
+  [
+   "index.json",
+   241227
+  ],
+  [
+   "t0-1.json",
+   114951
+  ],
+  [
+   "t0-2.json",
+   71100
+  ],
+  [
+   "t0-3.json",
+   6908
+  ],
+  [
+   "t1-1.json",
+   143994
+  ],
+  [
+   "t1-2.json",
+   141492
+  ],
+  [
+   "t1-3.json",
+   106239
+  ],
+  [
+   "t1-4.json",
+   16356
+  ],
+  [
+   "t2-1.json",
+   55705
+  ],
+  [
+   "t3a-1.json",
+   101336
+  ],
+  [
+   "t3a-2.json",
+   118613
+  ],
+  [
+   "t3a-3.json",
+   101471
+  ],
+  [
+   "t3a-4.json",
+   94328
+  ],
+  [
+   "t3a-5.json",
+   8240
+  ],
+  [
+   "t3b-1.json",
+   118250
+  ],
+  [
+   "t3b-2.json",
+   100814
+  ],
+  [
+   "t3b-3.json",
+   108431
+  ],
+  [
+   "t3b-4.json",
+   121592
+  ],
+  [
+   "t3b-5.json",
+   102437
+  ],
+  [
+   "t3b-6.json",
+   112250
+  ],
+  [
+   "t3b-7.json",
+   201827
+  ],
+  [
+   "t3b-8.json",
+   189179
+  ],
+  [
+   "t3b-9.json",
+   18281
+  ],
+  [
+   "j-1.json",
+   56596
+  ],
+  [
+   "j-2.json",
+   59509
+  ],
+  [
+   "j-3.json",
+   63106
+  ],
+  [
+   "j-4.json",
+   34179
+  ]
+ ]
+}

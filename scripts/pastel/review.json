@@ -1,0 +1,4 @@
+{
+"説明": "人が確認した抜粋。ID → { status, date, glossary_version }。ここに足して build.cjs を実行すると索引の状態が変わる。書かれていない抜粋は入力のまま（draft_unconfirmed＝未確認の下訳）。確認者の名前は書かない（台帳で管理する）。",
+"excerpts": {}
+}
