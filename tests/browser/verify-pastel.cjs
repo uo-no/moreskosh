@@ -3,7 +3,7 @@
  * verify-pastel.cjs — PasteL（/pastel、キュー #829・#830）のブラウザ検証。本番の _redirects・_headers を再現して配信する。
  *   A. /pastel が開く。当たりの多い箇所・ルカ2章・申命記3章（空振り）・ヨセフスのある箇所で、表示の順と分け方を確かめる
  *   B. 全カードに「未確認の下訳」。確認済みと名乗らない。コピーにも状態が残る
- *   C. 未ログインは何も残さない（端末の保存・URL・送信）。保存の表示は出さない（保存は #831）
+ *   C. 未ログインは何も残さない（端末の保存・URL・送信）。保存の表示は出さない（ログイン中の保存 #831 は verify-pastel-account.cjs）
  *   E. 箇所の特定（#830）：文から特定できたら確認を挟まずに引用へ。特定できない時だけ箇所入力（1つ）を出す。直すと引用が切り替わる
  *   D. 幅390で横にはみ出さない。下線リンクが無い。画面のエラーなし
  * 実行：node tests/browser/verify-pastel.cjs（SHOTS=<dir> で画像を保存）
@@ -55,7 +55,7 @@ const both = () => {
 
   const { ctx, page } = await open({ viewport: { width: 1280, height: 800 } });
   check('/pastel が開く', (await page.title()) === 'PasteL｜Paste Lines');
-  check('保存の表示を出さない（保存は #831）', !(await page.textContent('body')).includes('アカウントに保存されます'));
+  check('未ログイン：保存の表示・「記録する」を出さず、入口はログイン1つ', !(await page.locator('#pl-saved').isVisible()) && (await page.textContent('#pl-door')) === 'ログイン');
   await shot(page, 'desktop-form');
 
   /* E. 箇所の特定 */
@@ -115,6 +115,7 @@ const both = () => {
   await shot(page, 'desktop-empty');
 
   const stored = await page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage), document.cookie, location.href]));
+  check('未ログイン：「記録する」と保存の知らせが無く、Supabase を読まない', !(await page.locator('[data-rec]:visible').count()) && !(await page.locator('#pl-save').isVisible()) && !sent.some((s) => /supabase/.test(s)));
   check('未ログインは貼った本文を端末にも URL にも残さない', !stored.includes('ZZ9'), stored);
   check('貼った本文はどこにも送らない', !sent.some((s) => decodeURIComponent(s).includes('ZZ9')));
   await page.click('#pl-again');
@@ -122,7 +123,10 @@ const both = () => {
   await ctx.close();
 
   const li = await open({ viewport: { width: 1280, height: 800 } }, true);
-  check('ログイン中も保存の表示を出さない（保存は #831）', !(await li.page.textContent('body')).includes('アカウントに保存されます'));
+  await li.page.waitForFunction(() => window.PastelSave && !window.PastelSave.state.checking);
+  check('ログイン中でも、保存先の表がまだ無い（SQL の実行前）うちは、保存の表示も入口も出さない', !(await li.page.locator('#pl-saved').isVisible()) && !(await li.page.locator('#pl-door').isVisible()));
+  await ask(li.page, 'イザヤ書 53章');
+  check('同上：引用は見られ、保存の知らせと「記録する」は出ない', (await li.page.locator('#pl-result li').count()) > 0 && !(await li.page.locator('#pl-save').isVisible()) && !(await li.page.locator('[data-rec]:visible').count()));
   await li.ctx.close();
 
   const m = await open({ ...devices['iPhone 13'], defaultBrowserType: undefined }, true);
@@ -144,7 +148,8 @@ const both = () => {
   check('下線リンクが無い', under === 0);
   await m.ctx.close();
 
-  check('画面のエラーなし', !errors.length, errors.slice(0, 3).join(' / '));
+  const real = errors.filter((e) => !/status of 404/.test(e));   /* 404＝保存先の表が無い状態の模擬 */
+  check('画面のエラーなし', !real.length, real.slice(0, 3).join(' / '));
   await browser.close();
   srv.close();
   console.log(ng ? `\n${ng} 件 FAIL` : '\nすべて PASS');

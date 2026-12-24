@@ -921,7 +921,8 @@
   /* #692：passage（ハイライトから記録した節）。節単位・複数語の範囲のハイライトを「＋ 記録する」で昇格したときの記録。箇所だけを持つ */
   /* #695（A3 Greekn 連動）：search（Greekn の検索結果のヒットから記録した箇所）。並行箇所・相互参照と同じ「記録した箇所」の形
      （起点＝ワークスペースで開いていた箇所の節、行き先＝ヒットの箇所の表記 citation）に、検索条件の要約（body。出典の1行）を添える */
-  const COLLECT_KINDS = ['word_card', 'memo', 'translation', 'parallel', 'xref', 'search', 'passage'];   /* 並び＝同じ節の中の表示順（記録した箇所の種類をまとめる） */
+  /* #831：pastel（PasteL で出会った教父・ヨセフスの引用）。citation＝抜粋ID、body＝翻訳状態・出典つきの訳文（PasteL のコピーと同じ形） */
+  const COLLECT_KINDS = ['word_card', 'memo', 'translation', 'parallel', 'xref', 'search', 'passage', 'pastel'];   /* 並び＝同じ節の中の表示順（記録した箇所の種類をまとめる） */
   const LINK_KINDS = ['parallel', 'xref', 'search'];
   const LINK_ROW_KINDS = ['parallel', 'xref'];   /* linkRow が作る種類（search は searchRow で作る。要約が要るため） */
   const SEARCH_SUMMARY_MAX = 200;   /* DB の check（kind＝search の body）と同じ上限 */
@@ -986,6 +987,14 @@
     if (sum.length > SEARCH_SUMMARY_MAX) sum = sum.slice(0, SEARCH_SUMMARY_MAX - 1) + '…';
     return { kind: 'search', book: String(anchor.book), chapter: Number(anchor.ch), verse: v, citation: c, body: sum };
   }
+  /* #831：PasteL の引用の行。ref＝{ book, ch }、verse＝引用が引いている節、id＝抜粋ID、text＝翻訳状態・出典つきの訳文。形が合わないものは null */
+  function pastelRow(ref, verse, id, text) {
+    const v = Number(verse), b = String(text == null ? '' : text);
+    if (!ref || !ref.book || !Number.isInteger(v) || v < 1 || !/^PL-[A-Za-z0-9]{1,8}-[0-9]{4}$/.test(String(id)) || !b.trim() || b.length > COLLECT_BODY_MAX) return null;
+    return { kind: 'pastel', book: String(ref.book), chapter: Number(ref.ch), verse: v, citation: String(id), body: b };
+  }
+  const samePastel = (a, b) => !!a && !!b && a.kind === 'pastel' && b.kind === 'pastel' && a.book === b.book
+    && Number(a.chapter) === Number(b.chapter) && Number(a.verse) === Number(b.verse) && a.citation === b.citation;
   /* #741：「調べる」で記録した行か。kind は Greekn の検索と同じ search なので、要約の書き出し（compare-lookup.js の「調べる「…」」）で見分ける */
   const isLookupRow = (x) => !!x && x.kind === 'search' && String(x.body || '').startsWith('調べる「');
   /* 同じ記録（種類・起点の箇所・行き先が同じ）か。search は要約を問わない（同じ起点から同じヒットを2つ作らない） */
@@ -1050,7 +1059,7 @@
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
     buildCards, lemmaStrongsFor, expandCandidates, SENSE_CANDIDATES_NOTE,
     COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,
-    LINK_KINDS, linkRow, sameLink, searchRow, isLookupRow, SEARCH_SUMMARY_MAX,
+    LINK_KINDS, linkRow, sameLink, pastelRow, samePastel, searchRow, isLookupRow, SEARCH_SUMMARY_MAX,
     highlightRecordRow, sameHighlightRecord, highlightsForRange,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

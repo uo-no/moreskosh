@@ -463,6 +463,56 @@
     },
   };
 
+  /* ───────── PasteL で貼った文（#831。表 pastel_pastes。1回貼るごとに1行。無料なので利用資格は要らない） ─────────
+     row：{ book, chapter, verse, verse_end（章全体は verse が null）, body, quotes: [{ id, status, grade }] }。訳文は持たない。
+     表がまだ無い環境（SQL の実行前）では list()・listFull() が null を返す（画面は保存の表示も操作も出さない） */
+  const PASTEL_COLS = 'id,book,chapter,verse,verse_end,head,quotes,created_at';
+  const PASTEL_FULL = 'id,book,chapter,verse,verse_end,body,quotes,created_at,updated_at';
+  async function pastelPages(cols) {
+    requireUser();
+    const out = [];
+    for (let from = 0; ; from += 1000) {   /* API は1回に1000件まで */
+      const { data, error, status } = await getClient().from('pastel_pastes').select(cols).order('created_at', { ascending: false }).order('id').range(from, from + 999);
+      if (error) { if (notDeployed(error, status)) return null; throw error; }
+      out.push(...(data || []));
+      if (!data || data.length < 1000) return out;
+    }
+  }
+  const pastel = {
+    BODY_MAX: 20000,   /* DB の check（pastel_pastes.body）と同じ上限 */
+    list() { return pastelPages(PASTEL_COLS); },       /* 新しい順。本文は先頭（head）だけ */
+    listFull() { return pastelPages(PASTEL_FULL); },   /* 書き出し用 */
+    async get(id) {
+      requireUser();
+      const { data, error } = await getClient().from('pastel_pastes').select(PASTEL_FULL).eq('id', id).single();
+      if (error) throw error;
+      return data;
+    },
+    async add(row) {
+      requireUser();
+      const { data, error } = await getClient().from('pastel_pastes').insert(pick(row, ['id', 'book', 'chapter', 'verse', 'verse_end', 'body', 'quotes'])).select(PASTEL_COLS).single();
+      if (error) throw error;
+      return data;
+    },
+    /* 箇所を直したとき（貼った文は変えない） */
+    async update(id, row) {
+      requireUser();
+      const { data, error } = await getClient().from('pastel_pastes').update(pick(row, ['book', 'chapter', 'verse', 'verse_end', 'quotes'])).eq('id', id).select(PASTEL_COLS).single();
+      if (error) throw error;
+      return data;
+    },
+    async remove(id) {
+      requireUser();
+      const { error } = await getClient().from('pastel_pastes').delete().eq('id', id);
+      if (error) throw error;
+    },
+    async removeAll() {
+      const u = requireUser();
+      const { error } = await getClient().from('pastel_pastes').delete().eq('user_id', u.id);
+      if (error) throw error;
+    },
+  };
+
   /* ───────── /pdf 生成履歴＋PDF 実体（Storage） ───────── */
   const PDF_COLS = 'id,created_at,target_label,target_url,pages,pdf_path';
   const pdfHistory = {
@@ -881,7 +931,7 @@
      読み返せる形（.txt・Word）は画面側（app/account/account-export.js）がこの結果から作る。保存した冊子の HTML 自体は /pdf から開く ───────── */
   async function exportData() {
     const u = requireUser();
-    const [[items, seen, places, lookups], sets, pdfs, stu, hls] = await Promise.all([fishgateRecords(), settings.listAll(), pdfHistory.list(), student.get(), highlights.list()]);
+    const [[items, seen, places, lookups], sets, pdfs, stu, hls, pastes] = await Promise.all([fishgateRecords(), settings.listAll(), pdfHistory.list(), student.get(), highlights.list(), pastel.listFull()]);
     const out = {
       format: 'moreskosh-account-export',
       version: 3,
@@ -897,6 +947,7 @@
     /* #740：続きから・最近の備え（箇所と時刻だけ）。保存したものがある利用者だけに入る */
     if (places && (places.last_path || (places.recent || []).length)) out.prep_places = places;
     if (lookups && lookups.length) out.saved_lookups = lookups;   /* #752：保存した探し方（名前と条件）。保存したものがある利用者だけに入る */
+    if (pastes && pastes.length) out.pastel = pastes;   /* #831：PasteL で貼った文・箇所・日時・出会った引用。引用の訳文は画面側（app/pastel/pastel-collection.js の expand）が足す */
     return out;
   }
 
@@ -924,7 +975,7 @@
     signInWithGoogle, signInWithEmail, signOut,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, highlights, viewed, settings, prepPlaces, savedLookups, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
+    collected, highlights, viewed, settings, prepPlaces, savedLookups, pastel, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用

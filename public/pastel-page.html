@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- PasteL｜Paste Lines（/pastel、キュー #829）。聖書の行を貼り、箇所に重なる教父の引用を時代順に5件まで見る無料の入口。
-     貼った本文が主役。引用は引くだけで、解釈・要約は足さない。貼った本文は送らず、端末にも残さない（アカウントへの保存は #831）。
+     貼った本文が主役。引用は引くだけで、解釈・要約は足さない。未ログインは、貼った本文を送らず、端末にも残さない。ログイン中はアカウントに保存する（#831。app/pastel/pastel-save.js）。
      計測の app-config.js は読み込まない（貼った本文を画面の記録に残さないため）。
-     引き方は app/pastel/pastel-index.js、貼った文からの箇所の特定（#830）は app/pastel/pastel-place.js、画面は app/pastel/pastel-page.js。
+     引き方は app/pastel/pastel-index.js、貼った文からの箇所の特定（#830）は app/pastel/pastel-place.js、画面は app/pastel/pastel-page.js、「集まったもの」は app/pastel/pastel-shelf.js。
      箇所の入力は、特定できない時と、特定した箇所を直す時だけ出す（#pl-place-form の1つだけ）。 -->
 <title>PasteL｜Paste Lines</title>
 <meta name="description" content="聖書の行を貼ると、その箇所を引く教父の言葉が時代順に並びます。日本語は未確認の下訳です。">
@@ -21,7 +21,36 @@
         --accent: var(--text); --accent-light: var(--g-panel); --accent-mid: var(--g-line-strong); --fg-btn: var(--text); --fg-btn-hover: var(--text-sub); }
 body { margin: 0; background: var(--g-face); color: var(--text); font-family: var(--font-ui); }
 .pl-main { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: var(--space-lg) var(--space-md) var(--space-7); }
-.pl-title { font-size: var(--text-title); font-weight: var(--weight-semibold); margin: 0 0 var(--space-lg); }
+.pl-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin: 0 0 var(--space-lg); }
+.pl-title { font-size: var(--text-title); font-weight: var(--weight-semibold); margin: 0; }
+.pl-saved { font-size: var(--text-caption); color: var(--text-sub); margin: 0; }
+.pl-save { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); margin-top: var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); }
+.pl-acts, .pl-places, .pl-rec-msg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.pl-rec-msg { margin-top: var(--space-sm); }
+/* 集まったもの（#831） */
+.pl-coll section { margin-bottom: var(--space-xl); }
+.pl-coll h2 { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); margin: 0 0 var(--space-md); }
+.pl-coll h3 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0 0 var(--space-sm); }
+.pl-coll h4 { font-size: var(--text-caption); font-weight: var(--weight-semibold); margin: var(--space-md) 0 var(--space-sm); }
+.pl-heat { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.pl-heat-b { font-size: var(--text-caption); line-height: 1.3; color: var(--text-sub); margin: 0 2px 0 var(--space-xs); }
+.pl-cell { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--g-line); }
+.pl-cell[data-l="1"] { background: var(--pastel-heat-1); }
+.pl-cell[data-l="2"] { background: var(--pastel-heat-2); }
+.pl-cell[data-l="3"] { background: var(--pastel-heat-3); }
+.pl-cell[data-l="4"] { background: var(--pastel-heat-4); }
+.pl-legend { display: flex; flex-wrap: wrap; gap: var(--space-md); margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-sub); }
+.pl-legend span { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.pl-author summary { cursor: pointer; }
+.pl-author .pl-src, .pl-intro { display: block; }
+.pl-intro { font-size: var(--text-body); line-height: var(--line-height-reading-prose); margin-top: var(--space-xs); }
+.pl-author > .app-btn { margin-top: var(--space-md); }
+.pl-q { border-top: 1px solid var(--border); padding-top: var(--space-sm); }
+.pl-rest { margin-top: var(--space-sm); }
+.pl-rest > .pl-list { margin-top: var(--space-sm); }
+.pl-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-sm); width: 100%; min-width: 0; padding: var(--space-xs) 0; }
+.pl-row-t { flex: 1 1 100%; order: 1; font-size: var(--text-caption); color: var(--text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-row time { margin-left: auto; }
 .pl-form { display: flex; flex-direction: column; gap: var(--space-sm); }
 .pl-label { font-size: var(--text-caption); color: var(--text-sub); }
 .pl-form textarea { width: 100%; resize: vertical; line-height: var(--line-height-reading-prose); }
@@ -52,12 +81,17 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 </head>
 <body>
 <main class="pl-main">
-    <h1 class="pl-title">PasteL｜Paste Lines</h1>
+    <div class="pl-top">
+        <h1 class="pl-title">PasteL｜Paste Lines</h1>
+        <a class="app-btn app-btn--sm" id="pl-door" href="/account?return=%2Fpastel" hidden>ログイン</a>
+    </div>
 
+    <div id="pl-paste">
     <form class="pl-form" id="pl-form" novalidate>
         <label class="pl-label" for="pl-input">聖書の行</label>
         <textarea class="app-input" id="pl-input" rows="6" autocomplete="off"></textarea>
         <p class="pl-msg" id="pl-msg" role="alert"></p>
+        <p class="pl-saved" id="pl-saved" hidden>ログイン中：貼った文はアカウントに保存されます</p>
         <button class="app-btn app-btn--primary app-btn--lg" id="pl-go" type="submit">引用を見る</button>
     </form>
 
@@ -74,6 +108,11 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
             <button class="app-btn app-btn--sm" id="pl-fix" type="button" aria-controls="pl-place-form" aria-expanded="false">箇所を直す</button>
         </div>
         <p class="pl-text" id="pl-pasted"></p>
+        <div class="pl-save" id="pl-save" hidden>
+            <span id="pl-save-t" role="status"></span>
+            <span id="pl-first" role="status" hidden></span>
+            <button class="app-btn app-btn--sm" id="pl-save-go" type="button" hidden>アカウントに保存する</button>
+        </div>
     </section>
 
     <div id="pl-result" hidden>
@@ -87,6 +126,13 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
             <a class="app-btn app-btn--sm" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener license">CC BY-SA 4.0</a>
         </footer>
     </div>
+    </div>
+
+    <section class="pl-coll" id="pl-coll" aria-labelledby="pl-coll-h" hidden>
+        <h2 id="pl-coll-h" tabindex="-1">集まったもの</h2>
+        <p class="pl-msg" id="pl-coll-msg" role="alert"></p>
+        <div id="pl-coll-body"></div>
+    </section>
 </main>
 <script src="/assets/js/shared-ui.js"></script>
 <script src="/app/state/book-data.js"></script>
@@ -94,6 +140,10 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 <script src="/app/prep/place-input.js"></script>
 <script src="/app/pastel/pastel-index.js"></script>
 <script src="/app/pastel/pastel-place.js"></script>
+<script src="/app/pastel/pastel-authors.js"></script>
+<script src="/app/pastel/pastel-collection.js"></script>
+<script src="/app/pastel/pastel-save.js"></script>
+<script src="/app/pastel/pastel-shelf.js"></script>
 <script src="/app/pastel/pastel-page.js"></script>
 </body>
 </html>

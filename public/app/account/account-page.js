@@ -56,6 +56,7 @@
       loadStudentStatus();
       loadBilling();
       loadCredit();
+      loadPastel();
       $('acct-target').value = A.getSaveTarget('prep');
       scrollToSection();
     } else {
@@ -201,6 +202,11 @@
      書き出しの欄と、退会の確認の中（#594：消す前に書き出せます）の両方のボタン（data-export）が同じ処理を使う */
   async function runExport(kind) {
     const data = await A.exportData();
+    /* #831：PasteL の引用に、書誌・翻訳状態・訳文を足す（読めなかった分は番号と状態のまま） */
+    if (data.pastel) {
+      data.pastel = await window.PastelCollection.expand(window.PastelIndex, data.pastel, (f) => fetch(`/assets/data/pastel/${f}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
+      data.pastel_notice = '引用の訳文（pastel の quotes の ja と、collected のうち kind が pastel の body）は、' + window.AccountExport.PASTEL_SOURCE + 'CC BY-SA 4.0 が及ぶのは、この訳文だけです。';
+    }
     if (kind === 'json') download(`moreskosh-account-${stamp()}.json`, JSON.stringify(data, null, 2), 'application/json');
     /* 先頭に BOM：Windows のメモ帳が UTF-8 と判る */
     else if (kind === 'txt') download(`moreskosh-notes-${stamp()}.txt`, '\uFEFF' + window.AccountExport.toText(data), 'text/plain;charset=utf-8');
@@ -279,7 +285,7 @@
   }
 
   /* ───────── FishGate の記録を全部消す（#768。退会とは別。自分の訳文・ハイライト・保存した探し方は残す） ───────── */
-  const RECORD_KINDS = ['word_card', 'memo', 'parallel', 'xref', 'search', 'passage'];
+  const RECORD_KINDS = ['word_card', 'memo', 'parallel', 'xref', 'search', 'passage', 'pastel'];
   function recMsg(text) { const m = $('acct-rec-msg'); m.textContent = text || ''; m.hidden = !text; }
   function recClose() { $('acct-rec-confirm').hidden = true; $('acct-rec-delete').hidden = false; }
   $('acct-rec-delete').addEventListener('click', async (ev) => {
@@ -308,13 +314,72 @@
     } catch (e) { $('acct-rec-count').textContent = '消せませんでした。接続を確かめて、もう一度お試しください。'; busy(btn, false); }
   });
   /* /account#records・#fishgate で来たときは、その欄まで送る（欄はログインの確認の後に出るので、ここで送る） */
-  let toSection = location.hash === '#records' || location.hash === '#fishgate' ? location.hash.slice(1) : null;
+  let toSection = ['#records', '#fishgate', '#pastel'].includes(location.hash) ? location.hash.slice(1) : null;
   function scrollToSection() {
     if (!toSection) return;
     const id = toSection;
     toSection = null;
     requestAnimationFrame(() => $(id).scrollIntoView());
   }
+
+  /* ───────── PasteL で貼った文（#831）：1件ずつ・まとめて消す。確認は欄の中の1つを使い回す ───────── */
+  const PASTEL_STEP = 20;
+  const pastelBox = { rows: [], shown: PASTEL_STEP, target: null };
+  function pastelSay(text) { const m = $('acct-pastel-msg'); m.textContent = text || ''; m.hidden = !text; }
+  function pastelName(r) {
+    const b = SB_BOOKS.nt.concat(SB_BOOKS.ot).find((x) => x.key === r.book);
+    return window.PastelCollection.placeText(r, b ? b.name : r.book);
+  }
+  function pastelDraw() {
+    const ul = $('acct-pastel-list'), P = pastelBox;
+    ul.textContent = '';
+    for (const r of P.rows.slice(0, P.shown)) {
+      const li = document.createElement('li'), t = document.createElement('span'), row = document.createElement('div'), b = document.createElement('button');
+      t.textContent = `${new Date(r.created_at).toLocaleString('ja-JP')}　${pastelName(r)}　${r.head}`;
+      row.className = 'acct-row';
+      b.type = 'button'; b.className = 'app-btn app-btn--sm'; b.textContent = '削除'; b.dataset.id = r.id;
+      b.setAttribute('aria-label', `${pastelName(r)}を削除`);
+      row.append(b); li.append(t, row); ul.append(li);
+    }
+    ul.hidden = !P.rows.length;
+    $('acct-pastel-more').hidden = P.rows.length <= P.shown;
+    $('acct-pastel-delete').hidden = !P.rows.length;
+    $('acct-pastel-confirm').hidden = true;
+  }
+  async function loadPastel() {
+    $('pastel').hidden = true;
+    let rows;
+    try { rows = await A.pastel.list(); } catch (_) { return; }
+    if (!rows) return;   /* 保存先の表がまだ無い */
+    Object.assign(pastelBox, { rows, shown: PASTEL_STEP, target: null });
+    pastelSay(rows.length ? '' : 'まだありません。');
+    pastelDraw();
+    $('pastel').hidden = false;
+    if (location.hash === '#pastel') requestAnimationFrame(() => $('pastel').scrollIntoView());
+  }
+  function pastelAsk(target) {
+    pastelBox.target = target;
+    pastelSay('');
+    $('acct-pastel-ask').textContent = (target === 'all' ? `貼った文を${pastelBox.rows.length}件、すべて消します。` : `${pastelName(target)}（${new Date(target.created_at).toLocaleString('ja-JP')}）を消します。`) + '消すと元に戻せません。';
+    $('acct-pastel-delete').hidden = true;
+    $('acct-pastel-confirm').hidden = false;
+    $('acct-pastel-cancel').focus();
+  }
+  $('acct-pastel-list').addEventListener('click', (ev) => { const b = ev.target.closest('[data-id]'); if (b) pastelAsk(pastelBox.rows.find((r) => r.id === b.dataset.id)); });
+  $('acct-pastel-more').addEventListener('click', () => { pastelBox.shown += PASTEL_STEP; pastelDraw(); });
+  $('acct-pastel-delete').addEventListener('click', () => pastelAsk('all'));
+  $('acct-pastel-cancel').addEventListener('click', pastelDraw);
+  $('acct-pastel-go').addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget, t = pastelBox.target;
+    busy(btn, true);
+    try {
+      if (t === 'all') await A.pastel.removeAll(); else await A.pastel.remove(t.id);
+      pastelBox.rows = t === 'all' ? [] : pastelBox.rows.filter((r) => r !== t);
+      pastelDraw();
+      pastelSay('消しました。');
+    } catch (_) { pastelDraw(); pastelSay('消せませんでした。接続を確かめて、もう一度お試しください。'); }
+    busy(btn, false);
+  });
 
   /* ───────── FishGate の保存先（#770：ホームのメニューから移した。意味と動作は同じ） ───────── */
   $('acct-target').addEventListener('change', (ev) => { A.setSaveTarget('prep', ev.target.value); });
