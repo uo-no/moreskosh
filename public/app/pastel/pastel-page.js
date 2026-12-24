@@ -38,7 +38,7 @@
     return [
       `【${e.statusLabel}】${e.grade === 'B' ? `（${e.gradeLabel}）` : ''}`,
       ja,
-      `— ${who(e)}（${e.era}）`,
+      `— ${who(e)}（時代の目安：${e.era}）`,
       `出典：${e.source} ${SOURCE_URL[e.source] || ''}（${e.licence} ${LICENCE_URL[e.licence] || ''}）／日本語は機械による${e.statusLabel}`,
     ].join('\n');
   }
@@ -47,7 +47,7 @@
   function card(e, ja) {
     copies.set(e.id, copyText(e, ja));
     return `<li class="app-card app-card--mark" data-id="${esc(e.id)}">
-      <div class="pl-head"><span class="pl-era">${esc(e.era)}</span><span class="app-chip">${esc(e.statusLabel)}</span></div>
+      <div class="pl-head"><span class="pl-era">時代の目安 ${esc(e.era)}</span><span class="app-chip">${esc(e.statusLabel)}</span></div>
       <p class="pl-who">${esc(who(e))}</p>
       <p class="pl-quote">${esc(ja)}</p>
       <div class="pl-meta"><span class="pl-src">出典 ${esc(e.source)} ・ ${esc(e.licence)}</span><button type="button" class="app-btn app-btn--sm" data-copy="${esc(e.id)}">コピー</button></div>
@@ -120,8 +120,4 @@
     setTimeout(() => { btn.textContent = 'コピー'; }, 2000);
   });
 
-  if (window.Account) {
-    window.Account.onChange((st) => { $('pl-saved').hidden = !st.user; });
-    window.Account.init().catch(() => { /* ログインの確認に失敗しても、貼って見るのは続けられる */ });
-  }
 })();

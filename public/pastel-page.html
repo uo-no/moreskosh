@@ -25,7 +25,6 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 .pl-label { font-size: var(--text-caption); color: var(--text-sub); }
 .pl-form textarea { width: 100%; resize: vertical; line-height: var(--line-height-reading-prose); }
 .pl-form input { width: 100%; margin-bottom: var(--space-sm); }
-.pl-saved { font-size: var(--text-caption); color: var(--text-sub); margin: 0; }
 .pl-msg { font-size: var(--text-caption); color: var(--color-negative); margin: 0; }
 .pl-msg:empty { display: none; }
 .pl-ref { font-size: var(--text-caption); color: var(--text-sub); margin: 0 0 var(--space-xs); }
@@ -58,7 +57,6 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
         <textarea class="app-input" id="pl-input" rows="6" autocomplete="off"></textarea>
         <label class="pl-label" for="pl-place">箇所</label>
         <input class="app-input" id="pl-place" type="text" autocomplete="off" enterkeyhint="search" placeholder="ルカ 2:1–7">
-        <p class="pl-saved" id="pl-saved" hidden>ログイン中：貼った文はアカウントに保存されます</p>
         <p class="pl-msg" id="pl-msg" role="alert"></p>
         <button class="app-btn app-btn--primary app-btn--lg" id="pl-go" type="submit">引用を見る</button>
     </form>
@@ -83,8 +81,6 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 <script src="/app/state/book-data.js"></script>
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/prep/place-input.js"></script>
-<script src="/assets/vendor/supabase/supabase.js"></script>
-<script src="/assets/js/account.js"></script>
 <script src="/app/pastel/pastel-index.js"></script>
 <script src="/app/pastel/pastel-page.js"></script>
 </body>

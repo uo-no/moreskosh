@@ -3,7 +3,7 @@
  * verify-pastel.cjs — PasteL（/pastel、キュー #829）のブラウザ検証。本番の _redirects・_headers を再現して配信する。
  *   A. /pastel が開く。当たりの多い箇所・ルカ2章・申命記3章（空振り）・ヨセフスのある箇所で、表示の順と分け方を確かめる
  *   B. 全カードに「未確認の下訳」。確認済みと名乗らない。コピーにも状態が残る
- *   C. 未ログインは何も残さない（端末の保存・URL・送信）。ログイン中だけ保存の表示
+ *   C. 未ログインは何も残さない（端末の保存・URL・送信）。保存の表示は出さない（保存は #831）
  *   D. 幅390で横にはみ出さない。下線リンクが無い。画面のエラーなし
  * 実行：node tests/browser/verify-pastel.cjs（SHOTS=<dir> で画像を保存）
  */
@@ -54,7 +54,7 @@ const both = () => {
 
   const { ctx, page } = await open({ viewport: { width: 1280, height: 800 } });
   check('/pastel が開く', (await page.title()) === 'PasteL｜Paste Lines');
-  check('未ログインは保存の表示を出さない', !(await page.locator('#pl-saved').isVisible()));
+  check('保存の表示を出さない（保存は #831）', !(await page.textContent('body')).includes('アカウントに保存されます'));
   await shot(page, 'desktop-form');
 
   await page.fill('#pl-place', 'どこか');
@@ -74,7 +74,7 @@ const both = () => {
     const h3 = await page.$$eval('#pl-fathers h3', (l) => l.map((x) => x.textContent));
     check(`${place}：言及があれば「言及」の二段目`, want.fathers.some((e) => e.grade === 'B') ? h3.join() === '言及' : !h3.length);
     const cards = await page.$$eval('#pl-result li[data-id]', (l) => l.map((x) => x.textContent));
-    check(`${place}：全カードに「未確認の下訳」・出典・ライセンス`, cards.length > 0 && cards.every((t) => t.includes('未確認の下訳') && /出典 (GLAUx|First1KGreek)/.test(t) && t.includes('CC BY-SA 4.0')));
+    check(`${place}：全カードに「未確認の下訳」・出典・ライセンス`, cards.length > 0 && cards.every((t) => t.includes('未確認の下訳') && t.includes('時代の目安') && /出典 (GLAUx|First1KGreek)/.test(t) && t.includes('CC BY-SA 4.0')));
     check(`${place}：貼った本文が主役の位置にある`, (await page.textContent('#pl-pasted')) === PASTED);
   }
   check('確認済みと名乗る表示が無い', !/確認済/.test(await page.textContent('body')));
@@ -97,13 +97,11 @@ const both = () => {
   await ctx.close();
 
   const li = await open({ viewport: { width: 1280, height: 800 } }, true);
-  await li.page.waitForSelector('#pl-saved:not([hidden])', { timeout: 5000 }).catch(() => {});
-  check('ログイン中は保存の表示を出す', await li.page.locator('#pl-saved').isVisible());
+  check('ログイン中も保存の表示を出さない（保存は #831）', !(await li.page.textContent('body')).includes('アカウントに保存されます'));
   await li.ctx.close();
 
   const m = await open({ ...devices['iPhone 13'], defaultBrowserType: undefined }, true);
   const fits = () => m.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-  await m.page.waitForSelector('#pl-saved:not([hidden])', { timeout: 5000 }).catch(() => {});
   check('iPhone 幅：貼る面がはみ出さない', await fits());
   await shot(m.page, 'iphone-form');
   await ask(m.page, 'イザヤ書 53章');
