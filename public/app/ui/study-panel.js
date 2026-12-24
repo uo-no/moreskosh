@@ -1774,9 +1774,9 @@ function _renderSemanticsTab(area, p) {
 
     const jaWord = (_inspectData && _inspectData.jaWord) || '-';
     const strong = (_inspectData && _inspectData.strong) || '';
-    const strongDigits = String(strong).replace(/[^0-9]/g, '');
+    const strongKey = String(strong).replace(/^(grc:)?G/i, '');   /* 枝番・複合番号は残す（#813：数字だけにすると別の語の説明が出る） */
     const desc = (_inspectData && _inspectData.desc)
-        || _abbottDesc(strongDigits)
+        || _abbottDesc(strongKey)
         || '';
 
     const abbottHtml = desc
@@ -1797,11 +1797,11 @@ function _renderSemanticsTab(area, p) {
     `;
 
     /* 辞書読み込みとタブ表示が競合した場合、同じ語が引き続き選択されていれば再描画する。 */
-    if (!desc && strongDigits && !abbottSmithDict[strongDigits]) {
-        loadDict(strongDigits).then(dict => {
+    if (!desc && strongKey && !abbottSmithDict[strongKey]) {
+        loadDict(strongKey).then(dict => {
             if (!dict || !area.isConnected) return;
             const currentStrong = String((_inspectData && _inspectData.strong) || '');
-            if (dict[strongDigits] && currentStrong === String(strong)) _renderSemanticsTab(area, p);
+            if (dict[strongKey] && currentStrong === String(strong)) _renderSemanticsTab(area, p);
         });
     }
 }
