@@ -4,13 +4,14 @@
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
  * 箇所シートの基本の操作（書・章・節の範囲・開く・前後・閉じる）は verify-prep-skeleton K3。ここではそれ以外の受け入れ条件：
- *   P1. スマホ（390×844）：旧約の書も同じ3列で選べる（「旧約（自分の訳文だけ）」の見出しの下。節の一覧も出る）。
+ *   P1. スマホ（390×844）：旧約の書も同じシートで選べる（「旧約（自分の訳文だけ）」の見出しの下。節の一覧も出る）。
  *       章全体を開いているときは節を選ばない形（「○章を開く」）で開く
  *   P2. スマホ：本文の文字の大きさは「…」のメニューにあり（小・中・大）、選ぶと本文に効く。材料のシートには無い
  *   P3. スマホ：材料の一覧に休眠の訳（Karl XII・RVR1909）は出ない。ただし保存済みの構成で選んでいるものは、外せるように一覧に残る
  *   P4. スマホ：材料のシートを開いている間、下部ナビ・丸ボタンはシートに重ならない（隠れる）
  *   P5. PC（1280×900）：従来どおり（箇所はバーのドロップダウン、3列のシートは無い、文字サイズはメニューの「表示」）。
  *       材料の一覧は #726 で休眠の訳を外した3訳
+ *   P6. スマホ（390・360・320）：章と節は5列・正方形の格子（#808）。詩篇150章・119篇176節・オバデヤ書を選んで移れる
  *   あわせて：ページのエラーなし
  *
  * 実行：node tests/browser/verify-prep-place-sheet.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -79,6 +80,7 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
       const { ctx, page } = await open(browser, base + '/prep/rom/8-1-4');
       await page.click('#cmp-pn [data-act="place"]');
       await page.waitForTimeout(300);
+      await page.click('#cmp-pk-steps [data-v="book"]');
       const g = await page.evaluate(() => { const c = document.getElementById('cmp-pk-book'); const h = c.querySelector('.cmp-pk-g'); const after = h ? [...c.querySelectorAll('.cmp-pk-g ~ .cmp-pk-i')].map((e) => e.dataset.v) : []; return { head: h ? h.textContent : '', first: after[0], deu: after.includes('DEU'), nt: [...c.querySelectorAll('.cmp-pk-i')].indexOf(c.querySelector('[data-v="DEU"]')) > [...c.querySelectorAll('.cmp-pk-i')].indexOf(c.querySelector('[data-v="REV"]')) }; });
       check('P1 書の列：新約の後に「旧約（自分の訳文だけ）」の見出しと旧約の書', g.head === '旧約（自分の訳文だけ）' && g.first === 'GEN' && g.deu && g.nt, JSON.stringify(g));
       await page.locator('#cmp-pk-book [data-v="DEU"]').scrollIntoViewIfNeeded();
@@ -163,6 +165,75 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
       check('P1 章全体を開いているときは「ヨハネ 1章を開く」（節は選ばない形。節の一覧は出る）', w.go === 'ヨハネ 1章を開く' && w.on === 0 && w.n === 51, JSON.stringify(w));
       errors.push(...page.errors);
       await ctx.close();
+    }
+
+    /* ───── P6：#808 章と節は5列・正方形の格子（390・360・320px） ───── */
+    {
+      const measure = (page, id) => page.evaluate((id) => {
+        const c = document.getElementById(id);
+        const els = [...c.querySelectorAll('.cmp-pk-i')];
+        const rs = els.map((e) => e.getBoundingClientRect());
+        return { n: els.length, cols: new Set(rs.map((r) => Math.round(r.left))).size, w: Math.round(rs[0].width * 10) / 10,
+          square: rs.every((r) => Math.abs(r.width - r.height) < 1), cut: els.filter((e) => e.scrollWidth > e.clientWidth).length,
+          over: c.scrollWidth - c.clientWidth, on: els.filter((e) => e.classList.contains('on')).map((e) => e.dataset.v).join() };
+      }, id);
+      const last = async (page, id, v) => {   /* 面をスクロールして最後の数字を押せる位置に出す */
+        const b = page.locator(`#${id} [data-v="${v}"]`);
+        await b.scrollIntoViewIfNeeded();
+        await b.click();
+      };
+      for (const width of [390, 360, 320]) {
+        const { ctx, page } = await open(browser, base + '/prep/jhn/1', { vp: { width, height: 700 } });
+        const openSheet = async () => { await page.click('#cmp-pn [data-act="place"]'); await page.waitForTimeout(300); };
+        const pick = async (book, ch, v) => {
+          await openSheet();
+          await page.click('#cmp-pk-steps [data-v="book"]');
+          await last(page, 'cmp-pk-book', book);
+          await page.waitForFunction(() => !!document.querySelector('#cmp-pk-v .cmp-pk-i'), null, { timeout: 15000 });
+          await last(page, 'cmp-pk-ch', ch);
+          await page.waitForFunction((v) => !!document.querySelector(`#cmp-pk-v [data-v="${v}"]`), v, { timeout: 15000 });
+        };
+        const go = async (book) => {
+          await page.click('#cmp-place [data-act="pk-go"]');
+          await page.waitForFunction((b) => window.__compare.state.ref.book === b, book, { timeout: 20000 }).catch(() => {});
+          await page.waitForTimeout(800);
+          return page.evaluate(() => window.__compare.state.ref);
+        };
+        await pick('PSA', 150, 6);
+        await page.click('#cmp-pk-steps [data-v="ch"]');
+        const ch = await measure(page, 'cmp-pk-ch');
+        check(`P6 ${width}px：詩篇の章は150マス・5列・正方形で数字が切れない`, ch.n === 150 && ch.cols === 5 && ch.square && !ch.cut && ch.over <= 0 && ch.on === '150', JSON.stringify(ch));
+        await shot(page, `sp-grid-ch-${width}`);
+        await page.click('#cmp-pk-steps [data-v="v"]');
+        await last(page, 'cmp-pk-v', 6);
+        let ref = await go('PSA');
+        check(`P6 ${width}px：詩篇150章6節へ移る`, ref.book === 'PSA' && ref.ch === 150 && ref.from === 6 && ref.to === 6, JSON.stringify(ref));
+        await openSheet();
+        const cur = await measure(page, 'cmp-pk-ch');
+        const seen = await page.evaluate(() => { const c = document.getElementById('cmp-pk-ch').getBoundingClientRect(); const r = document.querySelector('#cmp-pk-ch .on').getBoundingClientRect(); return r.top >= c.top - 1 && r.bottom <= c.bottom + 1; });
+        check(`P6 ${width}px：開き直すと今の章（150）に色が付き、見える位置にある`, cur.on === '150' && seen, JSON.stringify(cur));
+        await page.click('#cmp-place .cmp-sheet-h [data-act="place-close"]');
+        await pick('PSA', 119, 176);
+        const vs = await measure(page, 'cmp-pk-v');
+        check(`P6 ${width}px：詩篇119篇の節は176マス・章と同じ大きさ`, vs.n === 176 && vs.cols === 5 && vs.square && !vs.cut && vs.w === ch.w, JSON.stringify(vs));
+        await shot(page, `sp-grid-v-${width}`);
+        await last(page, 'cmp-pk-v', 176);
+        ref = await go('PSA');
+        check(`P6 ${width}px：詩篇119篇176節へ移る`, ref.book === 'PSA' && ref.ch === 119 && ref.from === 176 && ref.to === 176, JSON.stringify(ref));
+        await openSheet();
+        await page.click('#cmp-pk-steps [data-v="book"]');
+        await last(page, 'cmp-pk-book', 'OBA');
+        await page.waitForFunction(() => !!document.querySelector('#cmp-pk-v .cmp-pk-i'), null, { timeout: 15000 });
+        const one = await measure(page, 'cmp-pk-ch');
+        check(`P6 ${width}px：1章の書（オバデヤ書）もマスの大きさは同じ`, one.n === 1 && one.square && one.w === ch.w, JSON.stringify(one));
+        await last(page, 'cmp-pk-ch', 1);
+        await page.waitForFunction(() => !!document.querySelector('#cmp-pk-v [data-v="3"]'), null, { timeout: 15000 });
+        await last(page, 'cmp-pk-v', 3);
+        ref = await go('OBA');
+        check(`P6 ${width}px：オバデヤ書 1:3 へ移る`, ref.book === 'OBA' && ref.ch === 1 && ref.from === 3 && ref.to === 3, JSON.stringify(ref));
+        errors.push(...page.errors);
+        await ctx.close();
+      }
     }
 
     /* ───── P5：PC は従来どおり ───── */

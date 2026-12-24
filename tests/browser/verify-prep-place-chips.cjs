@@ -114,6 +114,7 @@ async function openMenu(page) { await page.click('.cmp-more-b'); await page.wait
       /* C2：現在地は範囲変更に追随する。残すのは＋だけ */
       await page.click('#cmp-pn [data-act="place"]');
       await page.waitForTimeout(300);
+      await page.click('#cmp-pk-steps [data-v="book"]');
       await page.click('#cmp-pk-book .cmp-pk-i[data-v="JHN"]');
       await page.waitForTimeout(500);
       await page.click('#cmp-place [data-act="pk-go"]');
@@ -132,6 +133,7 @@ async function openMenu(page) { await page.click('.cmp-more-b'); await page.wait
       /* 残した後に範囲を変える：残したチップと現在地チップが2つ並ぶ。現在地が左、残したチップは変わらない */
       await page.click('#cmp-pn [data-act="place"]');
       await page.waitForTimeout(300);
+      await page.click('#cmp-pk-steps [data-v="book"]');
       await page.click('#cmp-pk-book .cmp-pk-i[data-v="ROM"]');
       await page.waitForTimeout(500);
       await page.click('#cmp-place [data-act="pk-go"]');
