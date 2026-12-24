@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+/**
+ * verify-main-flows.cjs — 主要動線の受け入れテスト（キュー #782）。利用者と同じ操作（入力して開く・押す・戻る）で通す。
+ *
+ *   A. 箇所を開く → 語を押す → 記録する → 書き出す（テキストと、語カードが入る「全部の控え」）
+ *   B. 検索 → 「本文で読む」で箇所へ → 戻る
+ *   C. 比較の節送り（スマホ幅：1節ずつのページ送り／PC 幅：前の範囲・次の範囲）
+ *
+ * それぞれスマホ幅と PC 幅で確かめる。本番には接続しない（lib/screen-env.cjs の模擬とテストデータだけ）。
+ * 実行：npm run test:flows
+ */
+'use strict';
+const fs = require('fs');
+const { chromium } = require('playwright');
+const { serve, openPage, settle, ROWS } = require('./lib/screen-env.cjs');
+const { openTab } = require('./lib/prep-mobile-nav.cjs');
+
+let fail = 0, total = 0;
+const check = (name, ok, detail) => { total++; if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
+const T = { timeout: 30000 };
+
+const workspaceReady = (page) => page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 60000 });
+const download = async (page, selector) => {
+  const [dl] = await Promise.all([page.waitForEvent('download', T), page.click(selector, T)]);
+  return fs.readFileSync(await dl.path(), 'utf8');
+};
+
+/* A. 箇所を開く → 語を押す → 記録する → 書き出す */
+async function recordAndExport(browser, base, vp) {
+  const { ctx, page, db } = await openPage(browser, base, vp, { login: true });
+  const n = (s) => `A ${vp} ${s}`;
+  try {
+    await page.goto(base + '/prep/dashboard');
+    await page.fill('#dsh-q', 'ヨハネ 3:16', T);
+    await page.press('#dsh-q', 'Enter');
+    await page.waitForURL(/\/prep\/jhn\/3-16/, T);
+    await workspaceReady(page); await settle(page);
+    check(n('ホームで箇所を入力すると、その箇所が開く'), await page.evaluate(() => window.__compare.state.ref.from === 16), page.url().replace(base, ''));
+
+    /* 本文の「ἠγάπησεν」を押す */
+    await page.locator('#cmp-main > .cmp-pane [data-token-id]', { hasText: 'ἠγάπησεν' }).first().click(T);
+    await settle(page);
+    const before = db.rows.length;
+    if (vp === 'sp') await page.click('#cmp-pn [data-pnrec="add"]', T);   /* 辞書のパネルの右上 */
+    else await page.locator('.cmp-card.is-open .cmp-coll-add').first().click(T);
+    await settle(page);
+    const saved = db.rows[before];
+    check(n('語を押して「記録する」と、その語の語カードが1件できる'), db.rows.length === before + 1 && saved.kind === 'word_card' && saved.lemma === 'ἀγαπάω' && saved.book === 'JHN' && saved.verse === 16, JSON.stringify(saved && [saved.kind, saved.lemma, saved.book, saved.chapter, saved.verse]));
+
+    await page.click(vp === 'sp' ? '#cmp-mnav [data-pnav="export"]' : '#cmp-bar [data-act="export"]', T);
+    await page.waitForSelector('#cmp-export [data-exp="txt"]:not([disabled])', T);
+    const txt = await download(page, '#cmp-export [data-exp="txt"]');
+    check(n('テキストで書き出すと、自分のメモが入る'), txt.includes('ヨハネの福音書 3:16') && txt.includes(ROWS[0].body), `${txt.length} 字`);
+
+    await page.click('#cmp-export .cmp-exp-all', T);
+    await page.waitForURL(/\/account/, T);
+    const data = JSON.parse(await download(page, '[data-export="json"] >> visible=true'));
+    check(n('「全部の控え」に、いま記録した語カードが入る'), data.collected.some((r) => r.kind === 'word_card' && r.lemma === 'ἀγαπάω' && r.book === 'JHN'), `${data.collected.length} 件`);
+    check(n('ページのエラーなし'), page.errors.length === 0, page.errors.join(' | '));
+  } finally { await ctx.close(); }
+}
+
+/* B. 検索 → 箇所へ移動 → 戻る */
+async function searchAndBack(browser, base, vp) {
+  const { ctx, page } = await openPage(browser, base, vp);
+  const n = (s) => `B ${vp} ${s}`;
+  const firstHit = () => page.locator('.hit-open-btn-lg').first();
+  try {
+    await page.goto(base + '/ja/search');
+    await page.waitForFunction(() => document.documentElement.classList.contains('s-booted'), null, { timeout: 90000 });
+    await page.fill('#unified-search-input', 'ἀγαπητός', T);
+    await page.press('#unified-search-input', 'Enter');
+    await firstHit().waitFor({ timeout: 90000 });
+    await settle(page);
+    const searchUrl = page.url();
+    const hits = await page.locator('.hit-open-btn-lg').count();
+    const href = await firstHit().getAttribute('href');
+    check(n('語を検索すると、結果と「本文で読む」が出る'), hits > 0 && !!href, `${hits} 件・${href}`);
+
+    await firstHit().click(T);
+    await page.waitForSelector('.jp-text .ja-seg', { timeout: 60000 });
+    await settle(page);
+    const ref = await page.evaluate(() => location.pathname);
+    check(n('「本文で読む」で、その箇所の本文が開く'), /\/MAT\/3/.test(ref) && await page.locator('.jp-text').first().isVisible(), page.url().replace(base, ''));
+
+    await page.goBack();
+    if (vp === 'sp') {   /* スマホ幅は節の画面で開く。1回戻ると章の本文、もう1回で検索結果（画面の階層どおり） */
+      await page.waitForURL(/\/MAT\/3$/, T);
+      check(n('戻る1回目は、同じ章の本文'), await page.locator('.jp-text').first().isVisible(), page.url().replace(base, ''));
+      await page.goBack();
+    }
+    await firstHit().waitFor({ timeout: 90000 });
+    await settle(page);
+    const q = await page.inputValue('#unified-search-input');
+    check(n('戻ると、同じ検索の結果に戻る'), q === 'ἀγαπητός' && page.url() === searchUrl && await firstHit().getAttribute('href') === href, `${q}・${page.url().replace(base, '')}`);
+    check(n('ページのエラーなし'), page.errors.length === 0, page.errors.join(' | '));
+  } finally { await ctx.close(); }
+}
+
+/* C. 比較の節送り */
+async function compareStep(browser, base, vp) {
+  const { ctx, page } = await openPage(browser, base, vp, { login: true });
+  const n = (s) => `C ${vp} ${s}`;
+  try {
+    await page.goto(base + '/prep/jhn/3-16-18');
+    await workspaceReady(page); await settle(page);
+    if (vp === 'sp') {
+      await openTab(page, 'cmp');
+      await settle(page);
+      const at = () => page.evaluate(() => {
+        const pn = document.querySelector('#cmp-pn'), box = pn.querySelector('.cmp-pn-c').getBoundingClientRect();
+        const seen = [...pn.querySelectorAll('.cmp-verse[data-v]')].filter((v) => { const r = v.getBoundingClientRect(); const x = r.left + r.width / 2; return r.width && x > box.left && x < box.right; });
+        return { label: pn.querySelector('.cmp-pg-n').textContent, v: seen.map((v) => v.dataset.v).join(), prev: !pn.querySelector('[data-act="pg-prev"]').disabled };
+      });
+      const step = async (act) => { await page.click(`#cmp-pn .cmp-pg-b[data-act="${act}"]`, T); await page.waitForTimeout(900); return at(); };
+      const a = await at();
+      const b = await step('pg-next');
+      const c = await step('pg-next');
+      const d = await step('pg-prev');
+      check(n('比較は16節から始まり、先頭では戻れない'), a.label === '1/3' && a.v === '16' && !a.prev, JSON.stringify(a));
+      check(n('次の節へ2回送ると、17節・18節が出る'), b.label === '2/3' && b.v === '17' && c.label === '3/3' && c.v === '18', JSON.stringify([b, c]));
+      check(n('前の節へ戻ると17節'), d.label === '2/3' && d.v === '17', JSON.stringify(d));
+    } else {
+      const at = () => page.evaluate(() => ({ path: location.pathname, v: [...document.querySelectorAll('#cmp-main > .cmp-pane .cmp-verse[data-v]')].map((x) => x.dataset.v).join() }));
+      const step = async (act) => { await page.click(`#cmp-bar [data-act="${act}"]`, T); await workspaceReady(page); await settle(page); return at(); };
+      const a = await at();
+      const b = await step('next');
+      const c = await step('prev');
+      check(n('比較に16–18節が並ぶ'), a.v === '16,17,18', JSON.stringify(a));
+      check(n('次の範囲へ送ると19–21節'), b.path === '/prep/jhn/3-19-21' && b.v === '19,20,21', JSON.stringify(b));
+      check(n('前の範囲で元の16–18節に戻る'), c.path === a.path && c.v === a.v, JSON.stringify(c));
+    }
+    check(n('ページのエラーなし'), page.errors.length === 0, page.errors.join(' | '));
+  } finally { await ctx.close(); }
+}
+
+(async () => {
+  const srv = await serve();
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const browser = await chromium.launch();
+  try {
+    for (const flow of [recordAndExport, searchAndBack, compareStep]) {
+      for (const vp of ['sp', 'pc']) {
+        try { await flow(browser, base, vp); }
+        catch (e) { check(`${flow.name} ${vp} 途中で止まった`, false, e.message.split('\n').slice(0, 4).join(' / ')); }
+      }
+    }
+  } finally { await browser.close(); srv.close(); }
+  console.log(`\n${total - fail}/${total} PASS`);
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

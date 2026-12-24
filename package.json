@@ -57,7 +57,10 @@
     "test:studypanel-evidence-notes": "node scripts/studypanel-evidence-note-regression.cjs",
     "test:browser-evidence-notes": "node tests/browser/verify-evidence-notes.cjs",
     "test:browser-layer3": "node tests/browser/verify-layer3-information.cjs",
-    "test:browser-selector-contract": "node scripts/check-browser-selector-contract.cjs"
+    "test:browser-selector-contract": "node scripts/check-browser-selector-contract.cjs",
+    "test:flows": "node tests/browser/verify-main-flows.cjs",
+    "test:visual": "sh tests/browser/run-in-docker.sh tests/browser/verify-visual.cjs",
+    "test:visual:update": "sh tests/browser/run-in-docker.sh tests/browser/verify-visual.cjs --update"
   },
   "engines": {
     "node": ">=18"

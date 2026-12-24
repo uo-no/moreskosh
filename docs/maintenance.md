@@ -131,7 +131,8 @@ https://<ブランチ名を整えたもの>.moreskosh.pages.dev/
 
 ### 5-2. テスト
 
-`npm run` の一覧は `package.json`、直接実行するものは `scripts/README.md` §2、画面の検査は `tests/`。CI は `.github/workflows/` の5本。
+`npm run` の一覧は `package.json`、直接実行するものは `scripts/README.md` §2、画面の検査は `tests/`。CI は `.github/workflows/` の6本。
+画面を変えたら、主要動線と見た目の自動比較（`npm run test:flows`・`npm run test:visual`。[testing.md](testing.md)）も流す。意図して見た目を変えたときは基準画像を撮り直す。
 変更した範囲のテストは、**直す前の状態でも実行して**、もともと落ちるものと区別する。2026-12-23 の `main` では `tests/browser/verify-offline-reader.cjs` が 22／23（D の版上げの項目が FAIL。原因は未調査）。
 
 シェルの構成を変えたときは版を上げる：`public/sw.js` の `APP_VERSION`（[development/offline-foundation.md](development/offline-foundation.md)）、`/prep` は `public/prep/sw.js` の `SHELL_VERSION`。
