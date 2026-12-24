@@ -8,6 +8,7 @@
  *   正式名から「の福音書」「人への手紙」「への手紙」「の手紙」「の働き」を外した形（ルカ・ローマ・エペソ・使徒・ヤコブ）、
  *   「第一／第二／第三」「一／二／三」「Ⅰ／Ⅱ／Ⅲ」は先頭の数字に置き換える（ヨハネの手紙 第一 → 1ヨハネ。前にも後ろにも書ける）。
  *   ほかの訳の書名でよく使う形（ヘブライ・エフェソ・フィリピ・使徒言行録・による福音書 等）は ALIAS の表で読む。
+ *   旧約は「記」「書」を略した形（イザヤ・ヨシュア）と、上・下で数える形（サムエル記上・列王紀下・歴代志上）も読む（キュー #830）。
  * 読めないもの（書名が分からない・章が書の章数を超える・終わりが始めより前）は null。呼び出し側は書き方の例をその場に出す。
  * 節が章に実在するかは、ここでは確かめない（開いた先のワークスペースが本文を読んでから確かめる）。
  */
@@ -15,17 +16,22 @@
   'use strict';
   const NUM = { '一': '1', '二': '2', '三': '3', 'Ⅰ': '1', 'Ⅱ': '2', 'Ⅲ': '3' };
   /* 正式名から略名を作るときに外す語尾（長いものから順に試す） */
-  const SUFFIXES = ['による福音書', 'の福音書', '福音書', '人への手紙', 'の信徒への手紙', 'への手紙', 'の手紙', 'の働き', '言行録'];
+  const SUFFIXES = ['による福音書', 'の福音書', '福音書', '人への手紙', 'の信徒への手紙', 'への手紙', 'の手紙', 'の働き', '言行録', '行伝'];
   /* ほかの訳の書名（略名に直した後の形）→ 書のキー */
   const ALIAS = {
     'ヘブライ': 'HEB', 'エフェソ': 'EPH', 'フィリピ': 'PHP', 'フィレモン': 'PHM', 'テトス': 'TIT',
     '使徒': 'ACT', 'ヨハネの黙示録': 'REV', '黙示': 'REV', 'ペトロ': 'PE', 'ユダ': 'JUD',
+    '詩': 'PSA', '詩編': 'PSA', '伝道者': 'ECC', '伝道の書': 'ECC', 'コヘレト': 'ECC', 'コヘレトの言葉': 'ECC', 'エレミヤの哀歌': 'LAM', 'ゼファニヤ': 'ZEP',
   };
+  /* 旧約の書名の末尾の「記」「書」（列王紀・歴代志の表記も）。書名どうしを比べるときだけ外す（画面に出す shortName は変えない） */
+  const loose = (t) => (t.length > 2 ? t.replace(/[記紀書誌志]$/, '') : t);
   const norm = (s) => String(s || '').normalize('NFKC').replace(/\s+/g, '');
   /* 書名の表記 → { num: '1'|'2'|'3'|'', base: 略名 }。「第一」「一」「Ⅰ」は前でも後ろでも数字にする */
   function splitNum(s) {
     let t = norm(s);
     let num = '';
+    t = t.replace(/^(サムエル|列王|歴代)([記紀誌志]?)([上下])$/, (_, b, k, n) => (n === '上' ? '1' : '2') + b + k)   /* サムエル記上 → 1サムエル記 */
+      .replace(/^(.+?)第([一二三])の手紙$/, '$1手紙第$2');   /* コリント人への第一の手紙・ヨハネの第一の手紙 */
     let m = /^([1-3])(.+)$/.exec(t) || /^第?([一二三ⅠⅡⅢ])(.+)$/.exec(t);
     if (m) { num = NUM[m[1]] || m[1]; t = m[2]; }
     else if ((m = /^(.+?)(?:第([一二三]|[1-3])|([ⅠⅡⅢ1-3]))$/.exec(t))) { num = NUM[m[2] || m[3]] || m[2] || m[3]; t = m[1]; }
@@ -43,9 +49,9 @@
     if (!base) return null;
     for (const b of books || []) {
       const x = splitNum(b.name);
-      if (x.num === num && x.base === base) return b.key;
+      if (x.num === num && (x.base === base || loose(x.base) === loose(base))) return b.key;
     }
-    const a = ALIAS[base] || ALIAS[norm(name)];
+    const a = ALIAS[base] || ALIAS[loose(base)] || ALIAS[norm(name)];
     if (a) {
       const key = a.length === 2 ? (num ? num + a : null) : a;
       if (key && (books || []).some((b) => b.key === key)) return key;
@@ -57,12 +63,13 @@
     if (!CD) return null;
     const s = String(input || '').normalize('NFKC').trim()
       .replace(/[‐‑‒–—―−~〜～]/g, '-')   /* 長音「ー」は書名に使うので範囲の記号にしない */
+      .replace(/第\s*([0-9]+)\s*(?=[章篇編])/, '$1')   /* 第53章 */
       .replace(/\s+/g, ' ');
     if (!s) return null;
     /* 書名＋数の部分。書名は数字で始まってよい（1ヨハネ・1 John） */
     const m = /^(.+?)\s*([0-9].*)$/.exec(s.replace(/^([1-3])\s*(?=\D)/, '$1'));
     if (!m) return null;
-    const rest = m[2].replace(/\s+/g, '');
+    const rest = m[2].replace(/\s+/g, '').replace(/[篇編]/, '章');   /* 詩篇 23篇 */
     const book = resolveBook(m[1].trim(), books, CD);
     if (!book) return null;
     const bk = (books || []).find((b) => b.key === book);

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * verify-pastel.cjs — PasteL（/pastel、キュー #829）のブラウザ検証。本番の _redirects・_headers を再現して配信する。
+ * verify-pastel.cjs — PasteL（/pastel、キュー #829・#830）のブラウザ検証。本番の _redirects・_headers を再現して配信する。
  *   A. /pastel が開く。当たりの多い箇所・ルカ2章・申命記3章（空振り）・ヨセフスのある箇所で、表示の順と分け方を確かめる
  *   B. 全カードに「未確認の下訳」。確認済みと名乗らない。コピーにも状態が残る
  *   C. 未ログインは何も残さない（端末の保存・URL・送信）。保存の表示は出さない（保存は #831）
+ *   E. 箇所の特定（#830）：文から特定できたら確認を挟まずに引用へ。特定できない時だけ箇所入力（1つ）を出す。直すと引用が切り替わる
  *   D. 幅390で横にはみ出さない。下線リンクが無い。画面のエラーなし
  * 実行：node tests/browser/verify-pastel.cjs（SHOTS=<dir> で画像を保存）
  */
@@ -42,11 +43,11 @@ const both = () => {
     return { ctx, page };
   }
   const shot = async (page, name) => { if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true }); };
-  const PASTED = '貼った本文の目印_ZZ9\n二行目';
+  /* 箇所は、貼った文の末尾の行の参照で渡す（特定できない文と箇所入力は E） */
+  const PASTED = '貼った本文の目印_ZZ9';
   async function ask(page, place) {
     if (await page.locator('#pl-again').isVisible()) await page.click('#pl-again');
-    await page.fill('#pl-input', PASTED);
-    await page.fill('#pl-place', place);
+    await page.fill('#pl-input', PASTED + '\n' + place);
     await page.click('#pl-go');
     await page.waitForSelector('#pl-result:not([hidden])');
   }
@@ -57,9 +58,33 @@ const both = () => {
   check('保存の表示を出さない（保存は #831）', !(await page.textContent('body')).includes('アカウントに保存されます'));
   await shot(page, 'desktop-form');
 
-  await page.fill('#pl-place', 'どこか');
+  /* E. 箇所の特定 */
+  const CASES = JSON.parse(fs.readFileSync(path.join(__dirname, '../fixtures/pastel-place-cases.json'), 'utf8')).cases;
+  const textOf = (name) => CASES.find((c) => c.name === name).text;
+  const vis = (pg, sel) => pg.locator(sel).isVisible();
+  const settle = (pg) => pg.waitForFunction(() => !document.getElementById('pl-go').disabled && !document.getElementById('pl-place-go').disabled);
+  const paste = async (pg, text) => { if (await vis(pg, '#pl-again')) await pg.click('#pl-again'); await pg.fill('#pl-input', text); await pg.click('#pl-go'); await settle(pg); };
+  check('E 貼る面に箇所入力を出さない', !(await vis(page, '#pl-place')) && (await page.locator('#pl-place').count()) === 1);
   await page.click('#pl-go');
-  check('読めない箇所は、書き方の例を出して進まない', (await page.textContent('#pl-msg')).includes('例') && !(await page.locator('#pl-result').isVisible()));
+  check('E 空のまま押しても進まない', (await vis(page, '#pl-form')) && !(await vis(page, '#pl-place')) && !(await vis(page, '#pl-lead')));
+  await paste(page, textOf('ルカ2:1-7'));
+  check('E 参照の無い文：確認を挟まずに引用へ進み、箇所を示す', (await page.textContent('#pl-ref')) === 'ルカ 2:1–7' && (await vis(page, '#pl-result')) && !(await vis(page, '#pl-place')), await page.textContent('#pl-ref'));
+  check('E 引用は特定した箇所のもの', (await ids(page, '#pl-fathers')).join() === PI.select(ix, 'LUK', 2, 1, 7).fathers.map((e) => e.id).join());
+  await page.click('#pl-fix');
+  check('E 「箇所を直す」で、今の箇所が入った箇所入力が開く', (await vis(page, '#pl-place')) && (await page.inputValue('#pl-place')) === 'ルカ 2:1–7' && (await page.getAttribute('#pl-fix', 'aria-expanded')) === 'true');
+  await page.fill('#pl-place', 'どこか'); await page.click('#pl-place-go');
+  check('E 読めない箇所は、書き方の例を出して進まない', (await page.textContent('#pl-place-msg')).includes('例') && (await page.textContent('#pl-ref')) === 'ルカ 2:1–7');
+  await page.fill('#pl-place', 'イザヤ 53章'); await page.click('#pl-place-go'); await settle(page);
+  await page.waitForFunction(() => document.getElementById('pl-ref').textContent.startsWith('イザヤ'));
+  check('E 直すと引用が切り替わり、貼った文は残り、箇所入力はしまう（書名の短い形「イザヤ 53章」）', (await ids(page, '#pl-fathers')).join() === PI.select(ix, 'ISA', 53).fathers.map((e) => e.id).join()
+    && (await page.textContent('#pl-pasted')) === textOf('ルカ2:1-7') && !(await vis(page, '#pl-place')));
+  for (const [name, hint] of [['昔話', ''], ['定型句（主はモーセに言われた）', ''], ['文の途中の参照だけの文は決めず、入力欄に入れる', 'ヨハネ 3:16']]) {
+    await paste(page, textOf(name));
+    check(`E 特定できない文（${name}）：箇所入力だけが出る`, (await vis(page, '#pl-place')) && !(await vis(page, '#pl-result')) && !(await vis(page, '#pl-lead')) && !(await vis(page, '#pl-go'))
+      && (await page.inputValue('#pl-place')) === hint && (await page.textContent('#pl-place-msg')).includes('特定できません') && (await page.inputValue('#pl-input')) === textOf(name));
+    if (!hint) { await page.fill('#pl-place', 'ヨシュア 1章'); await page.click('#pl-place-go'); await settle(page); check(`E 箇所を入れると引用へ進む（${name}）`, (await page.textContent('#pl-ref')) === 'ヨシュア記 1章' && (await page.textContent('#pl-pasted')) === textOf(name)); }
+    else { await page.type('#pl-input', '。'); check('E 文を直すと箇所入力をしまい、もう一度文から調べられる', !(await vis(page, '#pl-place')) && (await vis(page, '#pl-go'))); await page.fill('#pl-input', ''); }
+  }
 
   const jos = both();
   const loadBooks = () => new Function(fs.readFileSync(path.join(PUB, 'app/state/book-data.js'), 'utf8') + ';return SB_BOOKS;')();
@@ -75,7 +100,7 @@ const both = () => {
     check(`${place}：言及があれば「言及」の二段目`, want.fathers.some((e) => e.grade === 'B') ? h3.join() === '言及' : !h3.length);
     const cards = await page.$$eval('#pl-result li[data-id]', (l) => l.map((x) => x.textContent));
     check(`${place}：全カードに「未確認の下訳」・出典・ライセンス`, cards.length > 0 && cards.every((t) => t.includes('未確認の下訳') && t.includes('時代の目安') && /出典 (GLAUx|First1KGreek)/.test(t) && t.includes('CC BY-SA 4.0')));
-    check(`${place}：貼った本文が主役の位置にある`, (await page.textContent('#pl-pasted')) === PASTED);
+    check(`${place}：貼った本文が主役の位置にある`, (await page.textContent('#pl-pasted')) === PASTED + '\n' + place);
   }
   check('確認済みと名乗る表示が無い', !/確認済/.test(await page.textContent('body')));
   await page.locator('#pl-result [data-copy]').first().click();
@@ -104,6 +129,14 @@ const both = () => {
   const fits = () => m.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   check('iPhone 幅：貼る面がはみ出さない', await fits());
   await shot(m.page, 'iphone-form');
+  await paste(m.page, textOf('昔話'));
+  check('iPhone 幅：特定できない時の箇所入力がはみ出さない', (await fits()) && (await vis(m.page, '#pl-place')));
+  await shot(m.page, 'iphone-place');
+  await m.page.fill('#pl-input', textOf('詩篇23:1-6')); await m.page.click('#pl-go'); await settle(m.page);
+  check('iPhone 幅：特定した箇所と「箇所を直す」がはみ出さない', (await fits()) && (await m.page.textContent('#pl-ref')) === '詩篇 23:1–6' && (await vis(m.page, '#pl-fix')));
+  await m.page.click('#pl-fix');
+  check('iPhone 幅：直すときの箇所入力がはみ出さず、画面の中に出る', (await fits()) && await m.page.evaluate(() => { const r = document.getElementById('pl-place-go').getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }));
+  await shot(m.page, 'iphone-fix');
   await ask(m.page, 'イザヤ書 53章');
   check('iPhone 幅：引用カードがはみ出さない', await fits());
   await shot(m.page, 'iphone-result');
