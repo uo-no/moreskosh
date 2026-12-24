@@ -195,6 +195,9 @@ const SP = { width: 390, height: 844 };
     /* D. 版上げ：APP_VERSION を1つ上げた sw.js へ更新（オンラインでリーダーを開いた状態から） */
     await page.goto(base + '/ROM/1');
     await waitText(page);
+    /* 版上げの直前にあるキャッシュ。旧シェル以外は全部残るはず。/prep のキャッシュ名は E で開いた /prep の SW の現行版になる
+       （冒頭の目印 prep-shell-v1 は、SHELL_VERSION が 1 でなければ /prep の SW 自身が旧版として消すので、名前を固定して期待しない） */
+    const before = (await cacheState(page)).keys.filter((k) => k !== `app-shell-v${V.app}`);
     const next = V.app + 1;
     swOverride = SW_SRC.replace(/const APP_VERSION = \d+;/, `const APP_VERSION = ${next};`);
     const up = await page.evaluate(async () => {
@@ -206,10 +209,11 @@ const SP = { width: 390, height: 844 };
     await page.waitForTimeout(1000);
     const s3 = await cacheState(page);
     const shellNext = s3.list[`app-shell-v${next}`] || [];
-    check(`D 版上げ（APP_VERSION ${V.app}→${next}）：新しい SW に切り替わり、app-shell-v${V.app} が消えて v${next} を先読み。text・dict・利用者の記録は残る`,
+    check(`D 版上げ（APP_VERSION ${V.app}→${next}）：新しい SW に切り替わり、app-shell-v${V.app} が消えて v${next} を先読み。text・dict・prep-*・他のキャッシュ・利用者の記録は残る`,
       up && !s3.keys.includes(`app-shell-v${V.app}`) && shellNext.includes('/') && shellNext.includes('/app/boot.js')
-      && s3.keys.includes(`app-text-v${V.text}`) && s3.keys.includes(`app-dict-v${V.dict}`) && s3.keys.includes('prep-shell-v1') && s3.opened.length > 0,
-      `切替=${up} キャッシュ=${s3.keys.join(',')}`);
+      && s3.keys.includes(`app-text-v${V.text}`) && s3.keys.includes(`app-dict-v${V.dict}`)
+      && before.some((k) => k.startsWith('prep-shell-v')) && before.includes('other-cache') && before.every((k) => s3.keys.includes(k)) && s3.opened.length > 0,
+      `切替=${up} 直前=${before.join(',')} キャッシュ=${s3.keys.join(',')}`);
     swOverride = null;
     await ctx.close();
   }
