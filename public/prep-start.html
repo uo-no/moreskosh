@@ -83,6 +83,8 @@ a.st-link { display: inline-block; }
 .st-wc-n { font-size: var(--text-caption); color: var(--text-sub); }
 .st-foot { margin-top: var(--space-xl); font-size: var(--text-caption); color: var(--text-sub); }
 .st-foot a { color: var(--text-sub); }
+/* キュー #784：見た目を変えずに、押せる高さを 24px 以上にする */
+.st-foot a { padding-block: var(--space-xs); margin-block: calc(-1 * var(--space-xs)); }
 [hidden] { display: none !important; }
 </style>
 </head>

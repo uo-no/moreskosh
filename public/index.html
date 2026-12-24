@@ -40,8 +40,7 @@
     font-size: var(--text-caption);
     font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-label);
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
 }
 .greek-headword {
     font-family: var(--font-greek);
@@ -158,12 +157,16 @@ overflow: hidden;
 z-index: 5;
 opacity: 0;
 pointer-events: none;
-transition: opacity var(--transition-fast);
+visibility: hidden;   /* 閉じている間は Tab・読み上げの対象にしない（キュー #784） */
+transition: opacity var(--transition-fast), visibility 0s linear var(--duration-fast);
 }
 .nav-sidebar.open {
 opacity: 1;
 pointer-events: auto;
+visibility: visible;
+transition: opacity var(--transition-fast);
 }
+.nav-sidebar [role="button"]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .sidebar-top { padding: var(--space-lg) var(--space-md) var(--space-md); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .sidebar-logo { font-weight: 700; font-size: var(--text-body); white-space: nowrap; letter-spacing: -0.01em; color: var(--text-main); }
 .sidebar-tagline { font-size: var(--text-caption); white-space: nowrap; color: var(--text-sub); }
@@ -475,9 +478,8 @@ pointer-events: auto;
         font-size: var(--text-caption);
         font-weight: 700;
         letter-spacing: var(--tracking-subsection);
-        color: var(--text-sub);
+        color: var(--text-hint);
         padding: var(--space-xs) var(--space-md) var(--space-xs);
-        opacity: var(--opacity-secondary);
     }
     .mobile-verse-sep {
         height: 1px;
@@ -1156,13 +1158,12 @@ border-radius: var(--radius-s); cursor: pointer; transition: all var(--transitio
     font-weight: 700;
     font-family: inherit;
     letter-spacing: 0.03em;
-    color: var(--text-sub);
-    opacity: var(--opacity-tertiary);
+    color: var(--text-hint);
     cursor: pointer;
     transition: opacity var(--transition-fast);
     line-height: 1.6;
 }
-.sb-nav-item:hover { opacity: var(--opacity-secondary); }
+.sb-nav-item:hover { color: var(--text-sub); }
 .sb-nav-item.active {
     color: var(--text-main);
     opacity: var(--opacity-primary);
@@ -1776,13 +1777,12 @@ font-size: var(--text-caption);
 margin-bottom: var(--space-sm);
 }
 .rn-morph-key {
-color: var(--text-sub);
+color: var(--text-hint);
 font-size: var(--text-caption);
 font-weight: 400;
 padding: var(--space-xs) 0;
 border-bottom: 1px solid rgba(0,0,0,0.03);
 white-space: nowrap;
-opacity: var(--opacity-secondary);
 }
 .rn-morph-val {
 color: var(--text-main);
@@ -2058,8 +2058,7 @@ border-bottom: 1px dotted rgba(0,0,0,0.15);
 .rn-exp-label {
     font-size: var(--text-caption);
     font-family: var(--font-prose);
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     letter-spacing: 0.03em;
     padding: var(--space-xs) var(--space-sm);
     border: 0.5px solid var(--accent-mid);
@@ -2078,7 +2077,7 @@ border-top: 1px solid rgba(0,0,0,0.04);
 }
 .rn-search-link {
 font-size: var(--text-caption);
-color: var(--text-sub);
+color: var(--text-hint);
 background: none;
 border: none;
 padding: 0;
@@ -2089,7 +2088,6 @@ text-decoration-color: rgba(0,0,0,0.18);
 font-family: inherit;
 letter-spacing: 0.01em;
 transition: color var(--transition-fast);
-opacity: var(--opacity-secondary);
 }
 .rn-search-link:hover { color: var(--highlight); opacity: var(--opacity-primary); }
 
@@ -2216,8 +2214,7 @@ opacity: var(--opacity-secondary);
 }
 .rn-concord-more {
     font-size: var(--text-caption);
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     text-align: center;
     padding: var(--space-xs) 0 var(--space-xs);
 }
@@ -2247,10 +2244,9 @@ color: var(--text-main);
 font-size: var(--text-caption);
 font-weight: 600;
 letter-spacing: 0.06em;
-color: var(--text-sub);
+color: var(--text-hint);
 margin-bottom: var(--space-sm);
 display: block;
-opacity: var(--opacity-secondary);
 }
 .ac-entry {
 background: #fff;
@@ -2400,8 +2396,7 @@ animation: ac-blink 1.2s ease-in-out infinite;
     padding: var(--space-xl) 0;
     text-align: center;
     font-size: var(--text-caption);
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     pointer-events: none;
     user-select: none;
 }
@@ -2458,7 +2453,7 @@ animation: ac-blink 1.2s ease-in-out infinite;
 .v-num { color: var(--text-sub); margin-right: var(--space-md); font-size: var(--text-caption); font-weight: 400; min-width: 20px; text-align: right; letter-spacing: 0.02em; flex-shrink: 0; }
 .verse-missing .jp-section, .jp-section.missing-verse { cursor: default; }
 .jp-section.missing-verse:hover { background: none; }
-.missing-verse-note { font-size: var(--text-caption); color: var(--text-sub); opacity: var(--opacity-secondary); line-height: 1.6; font-family: inherit; }
+.missing-verse-note { font-size: var(--text-caption); color: var(--text-hint); line-height: 1.6; font-family: inherit; }
 .jp-text { font-size: var(--text-body-lg); line-height: 2.1; color: var(--text-main); font-family: var(--font-prose); }
 
 /* ── ギリシャ語で読む（本文レイヤ） ──
@@ -2818,7 +2813,6 @@ animation: ac-blink 1.2s ease-in-out infinite;
     font-size: var(--text-caption);
     color: var(--highlight);
     cursor: pointer;
-    opacity: var(--opacity-secondary);
     transition: opacity var(--transition-fast);
 }
 .list-page-header-link:hover { opacity: var(--opacity-primary); }
@@ -2947,7 +2941,7 @@ transition: background var(--transition-fast);
 .imperative-text { background: var(--highlight-light); border-radius: var(--radius-s); padding: 0 var(--space-xs); }
 
 .grammar-legend { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); border-top: 1px solid var(--border-soft); padding-top: var(--space-xs); }
-.tag-jp { color: var(--text-sub); font-size: var(--text-caption); margin-left: var(--space-xs); opacity: var(--opacity-secondary); }
+.tag-jp { color: var(--text-hint); font-size: var(--text-caption); margin-left: var(--space-xs); }
 .strong-num { font-size: var(--text-caption); color: #9e9ea4; font-family: monospace; }
 
 .rn-save-btn:hover { opacity: var(--opacity-primary); }
@@ -3045,8 +3039,7 @@ display: none;
 }
 .flow-ref {
     font-size: var(--text-caption);
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     margin-bottom: var(--space-md);
     letter-spacing: 0.02em;
 }
@@ -3071,8 +3064,7 @@ display: none;
     font-size: var(--text-caption);
     font-weight: 700;
     letter-spacing: 0.06em;
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     margin-right: var(--space-xs);
     vertical-align: middle;
 }
@@ -3099,8 +3091,7 @@ display: none;
     font-size: var(--text-caption);
     font-weight: 700;
     letter-spacing: 0.08em;
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     margin-right: var(--space-xs);
     vertical-align: middle;
 }
@@ -3125,8 +3116,7 @@ display: none;
     font-size: var(--text-caption);
     font-weight: 600;
     letter-spacing: 0.06em;
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     display: block;
     margin-bottom: var(--space-xs);
 }
@@ -3161,9 +3151,8 @@ display: none;
 }
 .sd-attribution {
     font-size: 10px;
-    color: var(--text-sub);
+    color: var(--text-hint);
     margin-bottom: var(--space-xs);
-    opacity: 0.7;
 }
 .sd-hint {
     display: flex;
@@ -3380,8 +3369,7 @@ details[open] > summary .sd-fold-arrow { transform: rotate(-135deg); }
     font-size: var(--text-caption);
     font-weight: 600;
     letter-spacing: 0.08em;
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     display: block;
     margin-bottom: var(--space-xs);
 }
@@ -3401,8 +3389,7 @@ details[open] > summary .sd-fold-arrow { transform: rotate(-135deg); }
     font-size: var(--text-caption);
     font-weight: 600;
     letter-spacing: 0.08em;
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     margin-right: var(--space-xs);
     vertical-align: middle;
 }
@@ -3437,8 +3424,7 @@ details[open] > summary .sd-fold-arrow { transform: rotate(-135deg); }
     font-size: var(--text-caption);
     font-weight: 400;
     letter-spacing: 0.06em;
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     text-transform: uppercase;
 }
 .morph-grid-expand {
@@ -3451,8 +3437,7 @@ details[open] > summary .sd-fold-arrow { transform: rotate(-135deg); }
     border: none;
     font-size: var(--text-caption);
     font-family: inherit;
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     cursor: pointer;
     padding: 0;
     letter-spacing: 0.02em;
@@ -3472,8 +3457,7 @@ details[open] > summary .sd-fold-arrow { transform: rotate(-135deg); }
 .study-summary::before {
     content: '›';
     font-size: var(--text-body);
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     transition: transform var(--transition-fast);
     display: inline-block;
     width: 10px;
@@ -3535,8 +3519,7 @@ details[open] .study-summary::before {
     font-size: var(--text-caption);
     font-weight: 600;
     letter-spacing: 0.08em;
-    color: var(--text-sub);
-    opacity: var(--opacity-tertiary);
+    color: var(--text-hint);
     display: block;
     margin-bottom: var(--space-sm);
 }
@@ -3637,11 +3620,11 @@ details[open] .study-summary::before {
 .rel-passages .rel-ref { color: var(--text-main); text-decoration: underline; text-decoration-color: var(--border-soft); text-underline-offset: 3px; white-space: nowrap; }
 .rel-passages .rel-ref-plain { text-decoration: none; }
 .rel-passages .rel-sep { color: var(--text-sub); }
-.rel-passages .rel-source { margin-top: var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); opacity: var(--opacity-secondary); }
+.rel-passages .rel-source { margin-top: var(--space-sm); font-size: var(--text-caption); color: var(--text-hint); }
 .rel-passages .rel-fg { margin-top: var(--space-xs); font-size: var(--text-caption); }
 .rel-passages .rel-fg-link { color: var(--text-sub); text-decoration: underline; text-decoration-color: var(--border-soft); text-underline-offset: 3px; }
 /* #80 音訳: 小さく・斜体・控えめ（言語非依存） */
-.translit { font-style: italic; font-size: var(--text-caption); color: var(--text-sub); opacity: var(--opacity-secondary); font-weight: 400; }
+.translit { font-style: italic; font-size: var(--text-caption); color: var(--text-hint); font-weight: 400; }
 .word-peek-glosses { margin-top: 2px; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.5; }
 .word-peek-count { margin-top: var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); }
 .word-peek-actions {
@@ -3908,8 +3891,7 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
 .wlv-flow-hint {
     padding: var(--space-sm) var(--space-md) var(--space-md);
     font-size: var(--text-caption);
-    color: var(--text-sub);
-    opacity: var(--opacity-tertiary);
+    color: var(--text-hint);
     letter-spacing: 0.02em;
     flex-shrink: 0;
 }
@@ -3918,8 +3900,7 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
 /* wlv-tabs / wlv-tab / wlv-content は削除（JS側で生成しなくなる） */
 .wlv-normal-hint {
     font-size: var(--text-caption);
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     text-align: center;
     margin-top: var(--space-md);
     padding-top: var(--space-sm);
@@ -3944,8 +3925,7 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
     font-size: var(--text-caption);
     font-weight: 600;
     letter-spacing: 0.1em;
-    color: var(--text-sub);
-    opacity: var(--opacity-tertiary);
+    color: var(--text-hint);
     display: block;
     margin-bottom: var(--rhythm-medium-y);
 }
@@ -4005,7 +3985,7 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
     border-left: 2px solid var(--accent-mid);
 }
 /* 異読データの帰属行（CC BY 4.0）。関連箇所の .rel-source と同じ小さな出典行。 */
-.mvv-apparatus-entries .mvv-app-source { margin-top: var(--space-sm); font-family: var(--font-ui, inherit); font-size: var(--text-caption); line-height: 1.5; color: var(--text-sub); opacity: var(--opacity-secondary); }
+.mvv-apparatus-entries .mvv-app-source { margin-top: var(--space-sm); font-family: var(--font-ui, inherit); font-size: var(--text-caption); line-height: 1.5; color: var(--text-hint); }
 /* 本文批評欄の本文は読書メモ本文と同じ書体・サイズ・行間に統一する。 */
 #word-list-view .study-panel-apparatus-note .mvv-apparatus-entries {
     font-family: var(--font-prose);
@@ -4072,8 +4052,7 @@ a.wlv-detail-study-btn .wlv-action-icon { background: var(--hover-veil); color: 
     font-size: var(--text-caption);
     font-weight: 600;
     letter-spacing: var(--tracking-label);
-    color: var(--text-sub);
-    opacity: var(--opacity-tertiary);
+    color: var(--text-hint);
     display: block;
     margin-bottom: var(--rhythm-medium-y);
 }
@@ -4291,8 +4270,7 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     padding: var(--space-xl) 0;
     text-align: center;
     font-size: var(--text-caption);
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     pointer-events: none;
     user-select: none;
 }
@@ -4358,7 +4336,6 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     color: var(--highlight);
     cursor: pointer;
     letter-spacing: 0.02em;
-    opacity: var(--opacity-secondary);
     transition: opacity var(--transition-fast);
     text-align: left;
     width: 100%;
@@ -4450,8 +4427,7 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     gap: var(--space-xs) var(--space-sm);
     padding: var(--space-sm) var(--space-md) var(--space-xs);
     font-size: var(--text-caption);
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     border-top: 1px solid rgba(0,0,0,0.05);
     margin-top: var(--space-sm);
     flex-shrink: 0;
@@ -4464,8 +4440,7 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
 }
 .dp-legend-label {
     font-size: var(--text-caption);
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     letter-spacing: 0.02em;
 }
 .dp-sample {
@@ -4894,8 +4869,8 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
 }
 .rn-etym-as-label {
     font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--text-sub);
-    opacity: var(--opacity-secondary); margin-bottom: 6px;
+    text-transform: uppercase; color: var(--text-hint);
+ margin-bottom: 6px;
     font-family: var(--font-ui);
 }
 .rn-etym-empty { color: var(--text-sub); font-style: italic; }
@@ -4940,7 +4915,7 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
 }
 .rn-ref-word-label {
     font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
-    color: var(--text-sub); opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     margin-bottom: 6px; font-family: var(--font-ui);
 }
 .rn-ref-word-rows { display: flex; flex-direction: column; gap: 2px; margin-bottom: var(--space-md); }
@@ -4984,8 +4959,7 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
 .rn-research-item-label {
     font-size: var(--text-caption);
     font-family: var(--font-prose);
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     margin-bottom: var(--space-xs);
 }
 
@@ -5013,8 +4987,7 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     display: block;
     font-size: var(--text-caption);
     font-weight: 400;
-    color: var(--text-sub);
-    opacity: var(--opacity-secondary);
+    color: var(--text-hint);
     margin-top: var(--space-xs);
     font-family: var(--font-ui);
     text-decoration: none;
@@ -6155,33 +6128,33 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
     <!-- Layer 0: トップメニュー（常に表示） -->
     <div class="sb-layer active" id="sb-layer0">
         <div class="section-label menu-text" style="padding: var(--space-sm) var(--space-sm) var(--space-xs);" data-i18n="ui.bible">聖書</div>
-        <div class="sb-row app-menu-item app-menu-item--side" id="sb-nt-row" onclick="sbGoTo(1,'nt')">
+        <div class="sb-row app-menu-item app-menu-item--side" id="sb-nt-row" role="button" tabindex="0" onclick="sbGoTo(1,'nt')">
             <span class="menu-text" data-i18n="ui.newTestament">新約聖書</span>
             <span class="sb-row-arrow menu-text">›</span>
         </div>
-        <div class="sb-row app-menu-item app-menu-item--side" id="sb-ot-row" onclick="sbGoTo(1,'ot')" style="display:none">
+        <div class="sb-row app-menu-item app-menu-item--side" id="sb-ot-row" role="button" tabindex="0" onclick="sbGoTo(1,'ot')" style="display:none">
             <span class="menu-text" data-i18n="ui.oldTestament">旧約聖書</span>
             <span class="sb-row-arrow menu-text">›</span>
         </div>
         <div class="section-label menu-text" style="padding: var(--space-md) var(--space-sm) var(--space-xs);" data-i18n="picker.title">読み方</div>
         <div id="sb-mode-list-l0"></div>
         <div class="section-label menu-text" style="padding: var(--space-md) var(--space-sm) var(--space-xs);" data-i18n="ui.tools">ツール</div>
-        <div class="sb-row app-menu-item app-menu-item--side" id="nav-proximity" onclick="goProximityPage()">
+        <div class="sb-row app-menu-item app-menu-item--side" id="nav-proximity" role="button" tabindex="0" onclick="goProximityPage()">
             <span class="menu-text" data-i18n="fab.search">検索</span>
             <span class="sb-row-arrow menu-text">↗</span>
         </div>
-        <div class="sb-row app-menu-item app-menu-item--side" id="nav-pdf" onclick="location.href='/pdf'">
+        <div class="sb-row app-menu-item app-menu-item--side" id="nav-pdf" role="button" tabindex="0" onclick="location.href='/pdf'">
             <span class="menu-text" data-i18n="nav.pdfDictionary">冊子にする</span>
             <span class="sb-row-arrow menu-text">↗</span>
         </div>
-        <div class="sb-row app-menu-item app-menu-item--side" id="nav-bookmarks" onclick="showHighlights()">
+        <div class="sb-row app-menu-item app-menu-item--side" id="nav-bookmarks" role="button" tabindex="0" onclick="showHighlights()">
             <span class="menu-text" data-i18n="more.highlights">ハイライト</span>
         </div>
         <div class="section-label menu-text" style="padding: var(--space-md) var(--space-sm) var(--space-xs);" data-i18n="ui.history">履歴</div>
-        <div class="sb-row app-menu-item app-menu-item--side" id="nav-recent-verses" onclick="showRecentVerses()">
+        <div class="sb-row app-menu-item app-menu-item--side" id="nav-recent-verses" role="button" tabindex="0" onclick="showRecentVerses()">
             <span class="menu-text" data-i18n="view.recentVerses">最近読んだ箇所</span>
         </div>
-        <div class="sb-row app-menu-item app-menu-item--side" id="nav-recent-words" onclick="showRecentWords()">
+        <div class="sb-row app-menu-item app-menu-item--side" id="nav-recent-words" role="button" tabindex="0" onclick="showRecentWords()">
             <span class="menu-text" data-i18n="view.recentWords">最近見た単語</span>
         </div>
     </div>
@@ -6235,7 +6208,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
     <header class="app-header">
         <div class="header-content">
             <div style="display:flex;align-items:center;gap: var(--space-sm);">
-                <button id="mobile-menu-btn" data-icon="menu" onclick="toggleMobileSidebar()" style="background:none;border:none;cursor:pointer;color:var(--text-sub);padding:0;line-height:1;"></button>
+                <button id="mobile-menu-btn" data-icon="menu" onclick="toggleMobileSidebar()" aria-label="メニュー" data-i18n-aria-label="ui.menu" style="background:none;border:none;cursor:pointer;color:var(--text-sub);padding:0;line-height:1;"></button>
                 <div id="global-breadcrumb"></div>
                 <!-- MN: Mobile location button（≤900px のみ表示） -->
                 <button id="mobile-location-btn" onclick="_openMobileBookPicker()" aria-label="書物と章を選ぶ" data-i18n-aria-label="ui.chooseBookAndChapter">
@@ -6279,11 +6252,11 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
         </div>
     </header>
     <div id="app">
-        <div id="main-reading-area" class="single-mode">
+        <div id="main-reading-area" class="single-mode" role="main">
             <div id="mobile-verse-nav" style="display:none;">
-                <button class="mvn-btn" id="mvn-prev" onclick="_mobileVerseNav(-1)">‹</button>
+                <button class="mvn-btn" id="mvn-prev" onclick="_mobileVerseNav(-1)" aria-label="前の節" data-i18n-aria-label="nav.prevVerse">‹</button>
                 <span class="mvn-label"><strong id="mvn-verse-num">1</strong><span data-i18n="ui.verseSuffix"> 節</span></span>
-                <button class="mvn-btn" id="mvn-next" onclick="_mobileVerseNav(1)">›</button>
+                <button class="mvn-btn" id="mvn-next" onclick="_mobileVerseNav(1)" aria-label="次の節" data-i18n-aria-label="nav.nextVerse">›</button>
             </div>
             <div id="bible-text-area">
             </div>
@@ -6299,7 +6272,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
             <div id="panel-resize-handle"></div>
 
             <div id="mobile-nav-bar">
-                <button id="mobile-panel-back" onclick="panelGoBack()">
+                <button id="mobile-panel-back" onclick="panelGoBack()" aria-label="戻る" data-i18n-aria-label="ui.back">
                     <span id="mobile-panel-back-chevron">‹</span>
                 </button>
                 <span id="mobile-nav-title"></span>
@@ -6311,7 +6284,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
 
             <div class="panel-header">
                 <div class="panel-header-title">
-                    <button id="panel-back-btn" onclick="panelGoBack()" style="display:none;">
+                    <button id="panel-back-btn" onclick="panelGoBack()" style="display:none;" aria-label="戻る" data-i18n-aria-label="ui.back">
                         <span class="panel-back-arrow" id="panel-back-icon">‹</span>
                     </button>
                     <span id="active-v" style="font-size: var(--text-caption); color: var(--text-sub); font-weight: 400;"></span>
@@ -6366,8 +6339,8 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
         <!-- #724 スマホ読書モード（≤760px）：箇所・読み方を画面下部の1行ピルに置く（FishGate 段階2と同じ場所・同じ寸法）。
              761〜900px は従来のヘッダー＋FAB のまま。ピルは ≤760px だけ表示（CSS）。 -->
         <div id="mobile-pill" role="toolbar">
-            <button type="button" id="mobile-pill-loc" class="mpill-b mpill-loc" onclick="_openMobileBookPicker()" aria-haspopup="dialog" aria-label="書物と章を選ぶ" data-i18n-aria-label="ui.chooseBookAndChapter"><span id="mobile-pill-loc-label" class="mpill-t"></span><span class="mpill-chev" aria-hidden="true">▾</span></button>
-            <button type="button" id="mobile-pill-mode" class="mpill-b mpill-mode" onclick="_openMobileModePicker()" aria-haspopup="dialog" aria-label="読み方を選ぶ" data-i18n-aria-label="fab.chooseMode"><span id="mobile-pill-mode-label" class="mpill-t"></span><span class="mpill-chev" aria-hidden="true">▾</span></button>
+            <button type="button" id="mobile-pill-loc" class="mpill-b mpill-loc" aria-describedby="mobile-pill-loc-label" onclick="_openMobileBookPicker()" aria-haspopup="dialog" aria-label="書物と章を選ぶ" data-i18n-aria-label="ui.chooseBookAndChapter"><span id="mobile-pill-loc-label" class="mpill-t"></span><span class="mpill-chev" aria-hidden="true">▾</span></button>
+            <button type="button" id="mobile-pill-mode" class="mpill-b mpill-mode" aria-describedby="mobile-pill-mode-label" onclick="_openMobileModePicker()" aria-haspopup="dialog" aria-label="読み方を選ぶ" data-i18n-aria-label="fab.chooseMode"><span id="mobile-pill-mode-label" class="mpill-t"></span><span class="mpill-chev" aria-hidden="true">▾</span></button>
             <button type="button" id="mobile-pill-more" class="mpill-b mpill-more" onclick="_moreMenuToggle()" aria-haspopup="true" aria-expanded="false" aria-label="その他のメニュー" data-i18n-aria-label="ui.otherMenu">⋯</button>
         </div>
         <!-- MN: Mobile FAB Navigation（≤900px のみ表示） -->
@@ -6599,7 +6572,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                 <span id="rn-etym-modal-gr"></span>
                 <span id="rn-etym-modal-ja"></span>
             </div>
-            <button id="rn-etym-modal-close" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" onclick="document.getElementById('rn-etym-backdrop').classList.remove('open')">×</button>
+            <button id="rn-etym-modal-close" aria-label="閉じる" data-i18n-aria-label="panel.closeView" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" onclick="document.getElementById('rn-etym-backdrop').classList.remove('open')">×</button>
         </div>
         <div id="rn-etym-modal-body"></div>
     </div>
@@ -6613,7 +6586,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                 <span id="rn-ref-modal-title"></span>
                 <span id="rn-ref-modal-sub" data-i18n="ref.citedPassage">辞書で引かれている箇所</span>
             </div>
-            <button id="rn-ref-modal-close" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" onclick="document.getElementById('rn-ref-backdrop').classList.remove('open')">×</button>
+            <button id="rn-ref-modal-close" aria-label="閉じる" data-i18n-aria-label="panel.closeView" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" onclick="document.getElementById('rn-ref-backdrop').classList.remove('open')">×</button>
         </div>
         <div id="rn-ref-modal-body"></div>
     </div>
