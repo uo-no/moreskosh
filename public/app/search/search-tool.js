@@ -4868,6 +4868,13 @@ function _syncMorphFilterFab(){
     }
 }
 function _closeMorphFilterSheet(){ _toggleMorphFilters(false); }
+/* #802：幅が 700px の境をまたいだら、文法の絞り込みボタンを同期し直す（画面の回転など）。
+   同期しないと、FAB のインライン表示が残って窓内ボタンと2つ並ぶ／逆向きではどちらも出ない。 */
+window.matchMedia('(max-width: 700px)').addEventListener('change',function(){
+    document.body.classList.remove('morph-filter-open');
+    _closeMorphFilters();
+    _syncMorphFilterFab();
+});
 function _toggleMorphSection(slot){
     const section=document.querySelector('.morph-section[data-slot="'+slot+'"]');
     if(!section||section.style.display==='none') return;
