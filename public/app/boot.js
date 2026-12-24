@@ -98,6 +98,7 @@ async function init() {
         _transB = normalizeModeId(urlParams.transB);
     }
     _applyTransMode(_transMode);
+    _syncOtGreekFallback(book);   /* #836：訳の無い言語の旧約はギリシャ語で読む */
     
     const isNt = SB_BOOKS.nt.some(b => b.key === book);
 
