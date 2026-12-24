@@ -1,7 +1,8 @@
 # moreskosh
 
 ギリシャ語新約聖書・七十人訳（LXX）を、原語に触れながら読み進めるための**静的Webアプリ**。
-サーバーもビルドも持たず、ブラウザ上でそのまま動作する。本番: https://moreskosh.com
+画面はビルドなしの静的ファイルで、ブラウザ上で動作する。本番: https://moreskosh.com
+（配信には Cloudflare Pages の Worker とデプロイ時の検索索引の生成、アカウント機能には Supabase を使う。[docs/structure.md](docs/structure.md)）
 
 **「1タップで、翻訳の向こう側へ。One tap, BEYOND TRANSLATION.」**
 
@@ -13,7 +14,7 @@
 ## Quick Start
 
 1. **コードを書く前に [CLAUDE.md](CLAUDE.md) を読む。** 目的・設計思想・禁止事項がそこにある。
-2. ビルド不要。`public/` を静的配信すればそのまま動く。
+2. 画面はビルド不要。`public/` を静的配信すれば動く（URL の振り分けと Worker は適用されない。[docs/maintenance.md](docs/maintenance.md) §1）。
 3. 実行できる作業（監査・テスト・ビルド）は `package.json` の scripts を参照する。生成・監査スクリプトの運用は [scripts/README.md](scripts/README.md)。
 
 ---
@@ -28,10 +29,9 @@
 
 ## 現在の姿
 
-- **画面**: 本文閲覧 `public/index.html`（ロジックは `public/app/` に分離済み、インライン JS なし）と、統合検索 `public/search-tool.html`、外部サイトから開くための `public/bookmarklet.html`。
-- **言語入口**: URL のパス接頭辞 `/ja/`・`/en/` で UI 言語が決まる（接頭辞 ＞ 保存済み設定 ＞ 初回はブラウザ判定）。
-- **収録訳**: 口語訳（JA1955）・文語訳（BUN）・WEB（英語）・RVR1909（スペイン語）。訳文データは `public/translations/`。
-- **グロス**: 言語ごとのグロスは bible_data 本体ではなく、翻訳ごとのサイドカー（`public/assets/data/gloss/`）で持つ（方式 B）。
+- **画面**: 本文閲覧（`public/index.html`）、統合検索（`/search`）、説教準備の FishGate（`/prep`）、冊子の PDF（`/pdf`）ほか。一覧は [docs/structure.md](docs/structure.md) §2。
+- **言語入口**: URL のパス接頭辞 `/ja/`・`/en/`・`/sv/` で UI 言語が決まる（接頭辞 ＞ 保存済み設定 ＞ 初回はブラウザ判定）。スペイン語は非公開（`/es` は 410）。
+- **収録データ**: `public/bible_data/`（新約・七十人訳）と `public/translations/`（口語訳・文語訳・WEB・RVR1909・Karl XII）。
 - **読み方**: 口語訳／語順で読む／文の構造で読む／語の役割で読む、と StudyPanel による語の分析。
 
 ---
@@ -53,36 +53,23 @@
 
 ```
 moreskosh/
-├── README.md              案内板（本書）
-├── CLAUDE.md              開発ルール・設計思想（コードを書く前に読む）
-├── package.json           スクリプト定義（監査・テスト・ビルド）
-├── public/                アプリ本体（静的・これがそのまま配信される）
-│   ├── index.html         本文閲覧（殻。ロジックは app/ 配下）
-│   ├── search-tool.html   統合検索
-│   ├── bookmarklet.html   外部サイトから開く
-│   ├── app/               画面ロジック（state / loaders / renderers / ui / boot.js）
-│   ├── core/              解析エンジン（DOM 非依存）
-│   ├── assets/            js（共通部品・形態デコード・i18n）／ data（生成データ・辞書・サイドカー）／ i18n
-│   ├── css/               tokens.css（正本）／ layout.css ／ components.css
-│   ├── bible_data/        本文・形態データ（nt / lxx）
-│   ├── translations/      JA1955 ／ BUN ／ WEB ／ RVR1909
-│   ├── morph-index/       形態索引（word/ のみ。apparatus 生成系の入力）
-│   └── docs/              公開仕様（reading-japanese-specification.md 等）
-├── scripts/               生成・監査・回帰テスト（運用は scripts/README.md。archive / output の区分あり）
-├── tests/                 ブラウザテスト・検索テスト（CI から参照）
-├── docs/                  設計・仕様・履歴（入口は docs/README.md）
-├── design-system/         設計側のトークン・文書（project/tokens.css は check-tokens の照合対象）
-├── design-system-export/  デザインシステム書き出し時のメモ（実体は design-system/ に取り込み済み）
-├── dev/                   開発用プロトタイプ
-├── work/                  生成の源泉データ（SBLGNT lowfat XML、apparatus TEI）
-├── .github/               CI
-├── .claude/               エージェント定義（agents/）
-└── node_modules/          依存パッケージ（package.json の devDependencies）
+├── public/            配信されるもの（moreskosh.com）
+├── words/             語ページの生成物（別の Pages プロジェクトで配信）
+├── scripts/           生成・監査・回帰テスト（scripts/README.md）
+├── tests/             ブラウザテスト・検索テスト
+├── supabase/          アカウント基盤の SQL と検査
+├── docs/              設計・仕様・手引き・履歴（docs/README.md）
+├── tools/             ブログの記事ソース
+├── work/              生成の源泉データ（lowfat XML、apparatus TEI）
+├── proper-nouns/      固有名詞の同定の源泉
+├── semantic-domains/  意味領域の割り当ての源泉
+├── hebrew/            赤版（申命記）のデータと変換
+├── ntsja-book/        辞書を本にする生成器
+├── design-system/     設計側のトークン・文書
+├── dev/               作業ごとの写真・試作
+├── .github/           CI
+└── .claude/           エージェント定義
 ```
-
-ルート直下には一時検証用スクリプト（`serve_i18n.cjs` 等、多言語化作業時のハーネス）が残っている。恒常的なテストは `scripts/` と `tests/` に置く。
-
-各ディレクトリの中身・設計原則は [docs/README.md](docs/README.md) を参照（ここには複製しない）。
 
 ---
 
@@ -92,6 +79,8 @@ moreskosh/
 |---|---|
 | **README.md**（本書） | 全体像・現在地・行き先の案内板 |
 | **CLAUDE.md** | 開発ルール・設計思想・禁止事項（**書く前に必ず**） |
+| **docs/structure.md** | 画面・データ・配信のつながり |
+| **docs/maintenance.md** | 文言の直し方・データの作り直し・公開の手順 |
 | **docs/** | アプリ仕様・アーキテクチャルール・AI作業フロー・現行仕様・完了記録（入口は docs/README.md） |
 | **scripts/README.md** | スクリプトの区分・生成手順・データ書き込みのガード規約 |
 | **package.json** | 実行できるコマンド（監査・テスト・ビルド） |
