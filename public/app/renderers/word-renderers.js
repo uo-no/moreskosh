@@ -245,7 +245,9 @@ function _wordToFlowChip(w, i, _bookKey, _ch, _resolved, _words) {
                    : w.chapter != null ? w.chapter
                    : _ch       != null ? _ch
                    : null;
-    const verse    = w.verse    != null ? w.verse    : null;
+    /* #818：七十人訳の語は verse 欄が無いので ref から取る（_elTokenVerse と同じ規則）。null のままだとハイライトが 0 節として保存される */
+    const verse    = w.verse    != null ? w.verse
+                   : typeof _elTokenVerse === 'function' ? _elTokenVerse(w) : null;
     const strong   = normalizeStrong(w.strong);
     // Stage B: 日本語の決定は Reading Engine（docs/flow-rendering.md §0）。
     //   Tier 0: _resolved.japanese / Tier 1: 素の w.japanese /
