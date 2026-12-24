@@ -180,7 +180,7 @@ const allErrors = [];
     const { ctx, page } = await newPage(browser, base, state);
     await page.goto(base + '/account');
     await settle(page, 900);
-    check('D 解約予約中：/account に「解約の手続き済み、○○まで使える・その後も書き出しはできる」', /年額プランは解約の手続き済みです。\d{4}年\d+月\d+日まで \/prep を使えます。その後も、持ち物の書き出しはできます。/.test(await page.textContent('#acct-billing-status')), await page.textContent('#acct-billing-status'));
+    check('D 解約予約中：/account に「解約の手続き済み、○○まで使える・その後も書き出しはできる」', /年額プランは解約の手続き済みです。\d{4}年\d+月\d+日まで FishGate を使えます。その後も、持ち物の書き出しはできます。/.test(await page.textContent('#acct-billing-status')), await page.textContent('#acct-billing-status'));
     await page.goto(base + PREP);
     const st = await prepState(page);
     check('D 解約予約中：期間の終わりまでは /prep が開く', st.pane && !st.gate, JSON.stringify(st));
@@ -243,7 +243,7 @@ const allErrors = [];
     check('F 学生：申告が有効ならサブスクなしで /prep が開く', st.pane && !st.gate, JSON.stringify(st));
     await page.goto(base + '/account');
     await settle(page, 900);
-    check('F 学生：/account は「学生の申告により、/prep を無料で使えます（2027年3月31日まで）」で、申し込みボタンを出さない', /学生の申告により、\/prep を無料で使えます（2027年3月31日まで）/.test(await page.textContent('#acct-billing-status')) && !(await visible(page, '#acct-buy-monthly')), await page.textContent('#acct-billing-status'));
+    check('F 学生：/account は「学生の申告により、FishGate を無料で使えます（2027年3月31日まで）」で、申し込みボタンを出さない', /学生の申告により、FishGate を無料で使えます（2027年3月31日まで）/.test(await page.textContent('#acct-billing-status')) && !(await visible(page, '#acct-buy-monthly')), await page.textContent('#acct-billing-status'));
     check('F 学生：/api/billing（Stripe）には一度も行かない', !(state.api || []).length);
     allErrors.push(...page.errors, ...page.csp);
     await ctx.close();
@@ -259,7 +259,7 @@ const allErrors = [];
     await page.goto(base + '/account');
     await settle(page, 900);
     const t = await page.textContent('#acct-billing-status');
-    check('I モニター：/account は「モニターとして、/prep を無料で使えます（2027年12月12日まで）」で、申し込みボタンも管理・解約も出さない', /^モニターとして、\/prep を無料で使えます（2027年12月12日まで）。$/.test(t) && !(await visible(page, '#acct-buy-monthly')) && !(await visible(page, '#acct-portal')), t);
+    check('I モニター：/account は「モニターとして、FishGate を無料で使えます（2027年12月12日まで）」で、申し込みボタンも管理・解約も出さない', /^モニターとして、FishGate を無料で使えます（2027年12月12日まで）。$/.test(t) && !(await visible(page, '#acct-buy-monthly')) && !(await visible(page, '#acct-portal')), t);
     await page.goto(base + '/prep/dashboard');
     await page.waitForFunction(() => { const e = document.getElementById('dsh-plan'); return e && /無料|ご利用|確かめられません/.test(e.textContent); }, null, { timeout: 15000 }).catch(() => null);
     const dt = await page.textContent('#dsh-plan').catch(() => '');
@@ -361,7 +361,7 @@ const allErrors = [];
     await page.goto(base + '/account');
     await settle(page, 900);
     const t = await page.textContent('#acct-billing-status');
-    check('J 期限切れ：/account は「無料トライアルは終了しました。」と通常の案内・申し込みボタン', /^無料トライアルは終了しました。\/prep は、ご利用プランでお使いいただけます。/.test(t) && (await visible(page, '#acct-buy-monthly')), t);
+    check('J 期限切れ：/account は「無料トライアルは終了しました。」と通常の案内・申し込みボタン', /^無料トライアルは終了しました。FishGate は、ご利用プランでお使いいただけます。/.test(t) && (await visible(page, '#acct-buy-monthly')), t);
     const dl = page.waitForEvent('download');
     await page.click('#acct-export-txt');
     const txt = fs.readFileSync(await (await dl).path(), 'utf8');
@@ -371,8 +371,8 @@ const allErrors = [];
     await ctx.close();
   }
   for (const [label, extra, re] of [
-    ['学生', { student: true }, /^学生の申告により、\/prep を無料で使えます（2027年3月31日まで）。$/],
-    ['モニター', { monitor: { active: true, expires_on: '2027-12-12' } }, /^モニターとして、\/prep を無料で使えます（2027年12月12日まで）。$/],
+    ['学生', { student: true }, /^学生の申告により、FishGate を無料で使えます（2027年3月31日まで）。$/],
+    ['モニター', { monitor: { active: true, expires_on: '2027-12-12' } }, /^モニターとして、FishGate を無料で使えます（2027年12月12日まで）。$/],
     ['契約済み', { sub: subRow() }, /^月額プランをご利用中です（次の更新：\d{4}年\d+月\d+日）。$/],
   ]) {
     /* 学生・モニター・契約済み（トライアル未使用）：/prep はそのまま開き（案内も開始ボタンも出ない）、/account・ホームの表示は従来のまま */
