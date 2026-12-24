@@ -91,6 +91,7 @@ node scripts/check-index-styles.cjs                    # R-f RF-3/RF-4/RF-5: ind
 | （npm なし） | fill-lxx-strong.cjs | public/bible_data/strong_dict.json（新約の見出し語 → Strong 番号） | public/bible_data/lxx/ の strong 欄（読書モードの七十人訳。`--check` で一致を確かめる、`--write` で空の語に付ける、#789） |
 | （npm なし） | audit-lxx-strong.cjs | public/bible_data/（strong_dict.json・nt/・lxx/）, public/assets/data/lxx-swete/ | 標準出力（Strong 対応表の実測、#819。読み取りのみ。`--out <dir>` で一覧を書き出す。報告は docs/audits/2026-12-24-lxx-strong.md） |
 | （npm なし） | pastel/build.cjs | 作業ブランチ work/pastel-translation の input・output（`main` に無い。取り出し方は [pastel/README.md](pastel/README.md)）, lxx-swete/, bible_data/, translations/JA1955 | public/assets/data/pastel/・pastel/report/（PasteL の索引と訳文。`--check` で一致を確かめる。検査は `npm run test:pastel`、#828） |
+| （npm なし） | pastel/build-text.cjs | translations/JA1955 | public/assets/data/pastel-text/ja1955.json（PasteL の箇所の特定に使う口語訳の全文。`--check` で一致を確かめる。検査は `npm run test:pastel`、#830） |
 | （npm なし） | lxx-swete/build.cjs | First1KGreek の TEI・GLAUx の XML（リポジトリ外。取り寄せ方は [lxx-swete/README.md](lxx-swete/README.md)） | public/assets/data/lxx-swete/・lxx-swete/report/（FishGate の七十人訳 Swete 版。`--check` で一致を確かめる。検査は `npm run test:lxx-swete`、#756） |
 | `build:flow-tree` | build-flow-tree.cjs | work/SBLGNT/lowfat/*.xml | public/assets/data/flow-tree/{BOOK}/{ch}.json |
 | `build:sr` | build-sr.cjs | bible_data/, flow-tree/ | public/assets/data/sr/{BOOK}/{ch}.json |

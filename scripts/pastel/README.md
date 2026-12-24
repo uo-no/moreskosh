@@ -22,6 +22,7 @@ node scripts/pastel/build.cjs ../pastel-src/work/pastel-translation
 
 | ファイル | 役割 |
 |---|---|
+| `build-text.cjs` | 箇所の特定（#830）に使う口語訳の全文 `data/pastel-text/ja1955.json` を作る。ほかの入力は要らない。口語訳か `pastel-place.js` の `strip` を変えたら作り直す |
 | `build.cjs` | 生成。層の表 `TIERS`、区分・状態の名前もここ |
 | `refs.cjs` | 当たりの聖書箇所を口語訳の番号に直す |
 | `ref-hand.json` | 番号の人手の判定（理由つき） |
