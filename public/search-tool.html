@@ -2001,6 +2001,8 @@ body.has-fg-return #morph-filter-fab { bottom: calc(76px + env(safe-area-inset-b
             if (owner === "0") localStorage.removeItem("moreskosh-owner-exclude");
             if (localStorage.getItem("moreskosh-owner-exclude") === "1") return;
         } catch (e) { /* localStorageが使えない環境では通常どおり計測する */ }
+        // #838: 計測は本番ドメインだけ（ローカル・自動テスト・プレビューは入れない）
+        if (location.hostname !== "moreskosh.com") return;
         (function(c,l,a,r,i,t,y){
             c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
             t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
