@@ -175,6 +175,10 @@
     --g-line-strong: #c9ccc7;
     --g-text-hint:   #696c67;   /* 注記の文字（白・上の面で 4.5:1 以上） */
 
+    /* ── PasteL（/pastel、キュー #829）：レーンの差し色だけ。教父＝青、ヨセフスの背景＝砂色・薄茶 ── */
+    --pastel-fathers:  #2a679f;
+    --pastel-josephus: #b39668;
+
     /* ── Focus ring（キーボードフォーカス輪郭）── */
     --focus-ring: var(--text);
 

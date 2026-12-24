@@ -28,6 +28,8 @@
 /account/ /account-page 200
 /account/student /account-student-page 200
 /account/student/ /account-student-page 200
+/pastel /pastel-page 200
+/pastel/ /pastel-page 200
 /prep /prep-page 200
 /prep/ /prep-page 200
 /fish-gate /prep 301

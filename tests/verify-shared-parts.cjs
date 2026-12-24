@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const PUB = path.join(__dirname, '..', 'public');
 
-const PAGES = ['index.html', 'search-tool.html', 'prep-dashboard.html', 'prep-start.html', 'prep-workbench.html', 'account-page.html', 'account-student-page.html', 'pdf-page.html', 'pdf-pricing-page.html'];
+const PAGES = ['index.html', 'search-tool.html', 'prep-dashboard.html', 'prep-start.html', 'prep-workbench.html', 'account-page.html', 'account-student-page.html', 'pdf-page.html', 'pdf-pricing-page.html', 'pastel-page.html'];
 const CSS_FILES = ['css/layout.css', 'css/fishgate.css', 'css/prep-nav.css'];
 const JS_DIRS = ['app', 'assets/js'];
 const PART = /^app-(btn|input|card|menu|menu-item)$/;
