@@ -664,7 +664,8 @@ a.cmp-btn { text-decoration: none; }
   .cmp-sheet-p, .cmp-pane-h .cmp-tmenu.cmp-sheet-p { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 45; width: auto; max-height: 82vh; overflow: auto; overscroll-behavior: contain; box-sizing: border-box; margin: 0; padding: 0 max(var(--space-md), env(safe-area-inset-right, 0px)) calc(var(--space-md) + env(safe-area-inset-bottom, 0px)) max(var(--space-md), env(safe-area-inset-left, 0px)); border: 0; border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--bg); box-shadow: 0 -8px 24px -12px rgba(0,0,0,0.35); font-size: var(--text-body); }
   .cmp-sheet-h { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin: 0 0 var(--space-xs); padding: var(--space-xs) 0; background: var(--bg); border-bottom: 1px solid var(--border-soft); }
   .cmp-sheet-h b { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
-  /* ── #725：箇所シート＝書｜章｜節の3列スクロール（BibleGreen の箇所シート #209 と同じ形：列ごとに独立して縦にスクロール、項目 44px 以上・文字 14.4px）。
+  /* ── #725・#808：箇所シート＝［書｜章｜節］で面を切り替える（1面ずつ全幅で縦にスクロール）。書は一覧、章と節は5列・正方形の数字の格子
+     （項目の形は css/components.css の .app-menu-item--cell。章数・節数が少なくてもセルの大きさは同じ）。
      シートは画面の下端まで（z-index 45＞下部ナビ・ピル 29〜30。シートの間は下部ナビの上に重なり、ナビに隠れない）。
      下に「○○を開く」（主操作）と前／次の範囲 ── */
   .cmp-pk .cmp-pk-p { display: flex; flex-direction: column; height: 88vh; height: 88dvh; max-height: none; overflow: hidden; }
@@ -672,10 +673,14 @@ a.cmp-btn { text-decoration: none; }
   .cmp-pk-sel { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-sub); font-size: var(--text-body); font-variant-numeric: tabular-nums; }
   .cmp-pk .cmp-sheet-h .cmp-ibtn { margin-left: auto; }
   .cmp-pk-hint { flex: none; margin: 0; padding: var(--space-xs) 0; color: var(--text-sub); font-size: var(--text-caption); line-height: 1.5; }
-  .cmp-pk-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 46% 27% 27%; margin: 0 calc(-1 * max(var(--space-md), env(safe-area-inset-right, 0px))) 0 calc(-1 * max(var(--space-md), env(safe-area-inset-left, 0px))); border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
+  .cmp-pk-steps { flex: none; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-xs); padding-top: var(--space-xs); }
+  .cmp-pk-step { justify-content: center; padding-inline: var(--space-xs); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+  .cmp-pk-hint[hidden] { display: none; }
+  .cmp-pk-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); margin: var(--space-xs) calc(-1 * max(var(--space-md), env(safe-area-inset-right, 0px))) 0 calc(-1 * max(var(--space-md), env(safe-area-inset-left, 0px))); border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
   .cmp-pk-col { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: var(--space-xs) 0 var(--space-md); }
-  .cmp-pk-col + .cmp-pk-col { border-left: 1px solid var(--border-soft); }
-  .cmp-pk-n { text-align: center; font-variant-numeric: tabular-nums; }
+  .cmp-pk-col[hidden] { display: none; }
+  .cmp-pk-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 6px; padding: var(--space-sm) max(var(--space-md), env(safe-area-inset-right, 0px)) var(--space-md) max(var(--space-md), env(safe-area-inset-left, 0px)); }
+  .cmp-pk-grid > .cmp-pk-g { grid-column: 1 / -1; margin: 0; }
   .cmp-pk-g { margin: var(--space-sm) var(--space-md) var(--space-xs); color: var(--text-sub); font-size: var(--text-caption); line-height: 1.5; }
   .cmp-pk-foot { flex: none; display: grid; gap: var(--space-sm); padding-top: var(--space-sm); }
   .cmp-pk-foot .cmp-sheet-nav { padding-top: 0; }

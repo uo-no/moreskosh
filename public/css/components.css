@@ -247,6 +247,8 @@ textarea.app-input--sm { padding: var(--space-xs) var(--space-sm); }
 .app-menu-item:is(.on, .active, .current, [aria-current]:not([aria-current="false"]), [aria-checked="true"], [aria-selected="true"]) { background: var(--accent-light); color: var(--accent); font-weight: var(--weight-semibold); }
 .app-menu-item.on.is-edge { background: var(--accent-mid); }   /* 範囲の端 */
 .app-menu-item.is-anchor { box-shadow: inset 3px 0 0 var(--accent); }   /* 範囲の起点 */
+.app-menu-item--cell { justify-content: center; aspect-ratio: 1; padding: 0; border: 1px solid var(--border-soft); border-radius: var(--radius-m); font-variant-numeric: tabular-nums; }   /* 数字の格子の1マス（FishGate の章・節、#808） */
+.app-menu-item--cell.on { border-color: var(--accent); }
 .app-menu-item.is-static, .app-menu-item.is-static:hover { background: transparent; cursor: default; }   /* 行の中に別の操作を持つ行 */
 .app-menu-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 /* display を持つので、hidden 属性を負けさせない */

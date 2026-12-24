@@ -253,8 +253,9 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     check('V10 スマホ：ホームの入口（下部ナビ「ホーム」）が見えている', m.homeNav && m.homeNav.vis, JSON.stringify(m.homeNav));
     await page.click('#cmp-pn [data-act="place"]');
     await page.waitForTimeout(200);
+    await page.click('#cmp-pk-steps [data-v="book"]');
     const sh = await page.evaluate(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), b: Math.round(b.bottom), vis: !!(e.offsetWidth || e.offsetHeight) }; }; const bk = document.querySelector('#cmp-pk-book .cmp-pk-i.on'); return { book: r('#cmp-pk-book .cmp-pk-i.on'), bookFit: !!bk && bk.scrollWidth <= bk.clientWidth, next: r('#cmp-bar [data-act="next"]'), w: innerWidth, h: innerHeight }; });
-    /* #725：箇所シートは書｜章｜節の3列（書の列は略称。切れずに入ること） */
+    /* #725・#808：箇所シートの書の面（略称。切れずに入ること） */
     check('V9 スマホ：箇所シートの書の列で今の書（ローマ）が切れずに見え、次の範囲まで画面内', sh.book && sh.book.vis && sh.bookFit && sh.next && sh.next.vis && sh.next.r <= sh.w && sh.next.b <= sh.h, JSON.stringify(sh));
     await page.keyboard.press('Escape');
     await page.waitForTimeout(200);
