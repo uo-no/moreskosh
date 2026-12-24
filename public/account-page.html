@@ -158,7 +158,7 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
 
         <section class="acct-card" aria-labelledby="acct-export-h">
             <h2 id="acct-export-h">データの書き出し</h2>
-            <p>自分の持ち物（メモ・訳文・記録 など）は、いつでも書き出せます。</p>
+            <p>自分の持ち物（メモ・訳文・記録・PasteL で貼った文 など）は、いつでも書き出せます。</p>
             <div class="acct-row">
                 <button class="acct-btn sub app-btn" id="acct-export-txt" type="button" data-export="txt">テキストで書き出す</button>
                 <button class="acct-btn sub app-btn" id="acct-export-docx" type="button" data-export="docx">Word で書き出す</button>
@@ -187,13 +187,13 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
 
         <section class="acct-card" aria-labelledby="records-h" id="records">
             <h2 id="records-h">FishGate の記録</h2>
-            <p>記録（語カード・メモ・記録した箇所や節）を、まとめて消せます。退会とは別で、アカウントと契約はそのままです。1件ずつ消すときは、ワークスペースの「記録」から外します。</p>
+            <p>記録（語カード・メモ・記録した箇所や節・PasteL の引用）を、まとめて消せます。退会とは別で、アカウントと契約はそのままです。1件ずつ消すときは、ワークスペースの「記録」から外します。</p>
             <div class="acct-row"><button class="acct-btn danger app-btn app-btn--danger" id="acct-rec-delete" type="button">記録を全部消す</button></div>
             <p class="acct-state" id="acct-rec-msg" role="status" aria-live="polite" hidden></p>
             <div class="acct-confirm app-card app-card--danger" id="acct-rec-confirm" hidden>
                 <p id="acct-rec-count">記録を確かめています…</p>
-                <p>消えるもの：記録（語カード・メモ・並行箇所／相互参照／検索から記録した箇所・記録した節）。<br>
-                消えないもの：自分の訳文、ハイライト（色の線）、保存した探し方、アカウント、契約。<br>
+                <p>消えるもの：記録（語カード・メモ・並行箇所／相互参照／検索から記録した箇所・記録した節・PasteL の引用）。<br>
+                消えないもの：自分の訳文、ハイライト（色の線）、保存した探し方、PasteL で貼った文、アカウント、契約。<br>
                 記録だけで残っていた箇所は、ホームの「最近の備え」に出なくなります。</p>
                 <p>消すと元に戻せません。先に「全部の控え」で書き出すと、消える記録がすべて残ります。</p>
                 <div class="acct-row" id="acct-rec-export">
@@ -207,9 +207,26 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
             </div>
         </section>
 
+        <!-- #831：保存先の表を読めたときだけ出す -->
+        <section class="acct-card" aria-labelledby="pastel-h" id="pastel" hidden>
+            <h2 id="pastel-h">PasteL で貼った文</h2>
+            <p>1件ずつ、またはまとめて消せます。書き出しは「データの書き出し」に入ります。FishGate に記録した引用は、FishGate の記録に残ります。</p>
+            <ul class="acct-pdfs" id="acct-pastel-list"></ul>
+            <div class="acct-row"><button class="acct-btn sub app-btn" id="acct-pastel-more" type="button" hidden>もっと見る</button></div>
+            <p class="acct-state" id="acct-pastel-msg" role="status" aria-live="polite" hidden></p>
+            <div class="acct-row"><button class="acct-btn danger app-btn app-btn--danger" id="acct-pastel-delete" type="button">貼った文を全部消す</button></div>
+            <div class="acct-confirm app-card app-card--danger" id="acct-pastel-confirm" hidden>
+                <p id="acct-pastel-ask"></p>
+                <div class="acct-row">
+                    <button class="acct-btn danger go app-btn app-btn--danger-fill" id="acct-pastel-go" type="button">削除する</button>
+                    <button class="acct-btn sub app-btn" id="acct-pastel-cancel" type="button">やめる</button>
+                </div>
+            </div>
+        </section>
+
         <section class="acct-card acct-danger" aria-labelledby="acct-delete-h">
             <h2 id="acct-delete-h">退会</h2>
-            <p>アカウントと、預かったデータ（記録（語カード・メモ・訳文）・ハイライト・見たもの・設定・PDF の生成履歴と保存した冊子・ページ分の残高と購入・使用の記録）をその場ですべて削除します。元に戻せません。</p>
+            <p>アカウントと、預かったデータ（記録（語カード・メモ・訳文）・PasteL で貼った文・ハイライト・見たもの・設定・PDF の生成履歴と保存した冊子・ページ分の残高と購入・使用の記録）をその場ですべて削除します。元に戻せません。</p>
             <div class="acct-row"><button class="acct-btn danger app-btn app-btn--danger" id="acct-delete" type="button">退会する</button></div>
             <div class="acct-confirm app-card app-card--danger" id="acct-confirm" hidden>
                 <p>本当に退会しますか？ 削除したデータは復旧できません。</p>
@@ -238,6 +255,8 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
 <script src="/app/pdf/pdf-credit-ui.js"></script>
 <script src="/app/prep/place-sync.js"></script>
 <script src="/app/prep/shelf-link.js"></script>
+<script src="/app/pastel/pastel-index.js"></script>
+<script src="/app/pastel/pastel-collection.js"></script>
 <script src="/app/account/account-export.js"></script>
 <script src="/app/account/account-page.js"></script>
 </body>

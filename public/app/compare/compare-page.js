@@ -4025,6 +4025,16 @@
       }
       h += '</ul>';
     }
+    /* #831：PasteL で出会った引用（翻訳状態・出典つきの訳文のまま） */
+    const quotes = items.filter((x) => x.kind === 'pastel');
+    if (quotes.length) {
+      h += '<h3 class="cmp-coll-h">PasteL の引用</h3><ul class="cmp-coll-list">';
+      for (const x of quotes) {
+        h += `<li class="cmp-coll-i is-note app-card app-card--sm" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><div class="cmp-coll-ih"><span class="cmp-coll-v">${vtext(x)}</span>`
+          + `<span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-coll="del" data-id="${esc(x.id)}">外す</button></span></div><div class="cmp-coll-body">${esc(x.body)}</div></li>`;
+      }
+      h += '</ul>';
+    }
     for (const [kind, title] of [['memo', '自分のメモ'], ['translation', '自分の訳文']]) {
       const list = items.filter((x) => x.kind === kind);
       if (!list.length) continue;
@@ -4151,7 +4161,7 @@
     const p = COLL.pendingDel.get(id);
     if (!p || p.sending) return;
     COLL.pendingDel.delete(id);
-    collRestore(p, p.x.kind === 'word_card' ? '語カードを戻しました。' : CD.LINK_KINDS.includes(p.x.kind) ? '記録した箇所を戻しました。' : p.x.kind === 'passage' ? '記録した節を戻しました。' : `${p.x.kind === 'memo' ? 'メモ' : '訳文'}を戻しました。`);
+    collRestore(p, p.x.kind === 'word_card' ? '語カードを戻しました。' : CD.LINK_KINDS.includes(p.x.kind) ? '記録した箇所を戻しました。' : p.x.kind === 'passage' ? '記録した節を戻しました。' : p.x.kind === 'pastel' ? '引用を戻しました。' : `${p.x.kind === 'memo' ? 'メモ' : '訳文'}を戻しました。`);
   }
   function collRestore(p, msg) {
     if (COLL.key === p.key && !COLL.items.some((y) => y.id === p.x.id)) COLL.items.splice(Math.min(p.idx, COLL.items.length), 0, p.x);
@@ -4252,6 +4262,7 @@
         const what = x.kind === 'word_card' ? `語カード（${x.lemma || ''}）を外しました。`
           : CD.LINK_KINDS.includes(x.kind) ? `記録した箇所（${CL ? CL.displayLabel(x.citation, bookNames()) : x.citation}）を外しました。`
           : x.kind === 'passage' ? `記録した節（${CD.collectedVerseText(x)}）を外しました。`
+          : x.kind === 'pastel' ? `引用（${CD.collectedVerseText(x)}）を外しました。`
           : `${x.kind === 'memo' ? 'メモ' : '訳文'}（${CD.collectedVerseText(x)}）を削除しました。`;
         collRefresh(what);
         showToast(what, { kind: 'coll', undo: () => collUndoDelete(x.id), onExpire: () => collCommitDelete(x.id) });
@@ -5284,17 +5295,18 @@
      開いたときに件数を数える（collected.listAll）。数えられないときも、書き出しの操作は止めない（押したときの失敗はその旨を出す） */
   const EXP = { state: 'idle', gen: 0, n: null, msg: '', busy: '' };   /* state：idle｜loading｜ready｜error */
   function exportCounts(rows) {
-    const n = { memo: 0, translation: 0, link: 0 };
+    const n = { memo: 0, translation: 0, link: 0, pastel: 0 };
     for (const r of rows || []) {
       if (r.kind === 'memo') n.memo++;
       else if (r.kind === 'translation') n.translation++;
+      else if (r.kind === 'pastel') n.pastel++;
       else if (CD.LINK_KINDS.includes(r.kind)) n.link++;   /* #685：記録した箇所（並行箇所・相互参照） */
     }
     return n;
   }
   function exportHtml() {
     const n = EXP.n;
-    const items = n ? [['自分のメモ', n.memo], ['自分の訳文', n.translation], ['記録した箇所', n.link]].filter((x) => x[1]) : [];
+    const items = n ? [['自分のメモ', n.memo], ['自分の訳文', n.translation], ['記録した箇所', n.link], ['PasteL の引用', n.pastel]].filter((x) => x[1]) : [];
     let h = `<button type="button" class="cmp-ibtn cmp-exp-x app-btn app-btn--ghost app-btn--icon" data-act="export-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button>`
       + '<h2 class="cmp-exp-h" id="cmp-export-h">書き出す</h2>';
     if (EXP.state === 'loading') h += '<p class="cmp-note" role="status">書き出せるものを数えています…</p>';
