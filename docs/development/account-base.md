@@ -33,6 +33,7 @@
 |---|---|---|
 | `profiles` | 最終利用日時 `last_active_at`・3年無ログイン削除の予告を送った日時 `inactivity_notice_sent_at`（#592） | §4・§7（長期未使用の判定の材料） |
 | `collected_items` | 枠1「集めたもの」：`kind` = `word_card`（見出し語・Strong・語義番号・引用ポインタ。**本文は持てない**＝check 制約）／`memo`／`translation`。箇所（書名・章・節）で束ねる索引 | §5 枠1 |
+| `pastel_pastes`（#831） | PasteL で貼った文・箇所・日時・出会った引用の番号と翻訳状態。無料なので利用資格は見ない。形と方針は [pastel-page.md](pastel-page.md) §5 | — |
 | `viewed_items` | 枠2「見たもの」：日時・箇所・語（見出し語＋Strong）・レーンのみ。**update の権限なし**（書き込みさせない）。挿入のたびに新しい200件だけ残す（トリガー） | §5 枠2 |
 | `user_settings` | 設定同期：`(利用者, キー)` に JSON 1つ。資産とは別の表 | §5 設定同期 |
 | `pdf_history` | /pdf 生成履歴：日時・対象（冊子の題・`/pdf?url=…`）・ページ数・保存した冊子のパス（任意。#591 から入る） | §5 /pdf |
