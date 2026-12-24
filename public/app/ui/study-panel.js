@@ -299,6 +299,8 @@ function _openWordListInternal(vNum, words, book, ch) {
                （render() 内の window.App.onboarding 直参照を撤去。旧: onboardingComplete で凡例表示）。 */
             const _showOnboardingLegend = !!(window.App.onboarding?.getState()?.onboardingComplete);
             listEl.innerHTML = renderColumn(_vrRep, { showOnboardingAnchor: _showOnboardingAnchor, showOnboardingLegend: _showOnboardingLegend });
+            const _noJa = _noWordJaNote(words);
+            if (_noJa) listEl.prepend(_noJa);
             if (typeof _applyPanelFlowHighlights === 'function') _applyPanelFlowHighlights(listEl, words, _vrBookKey, _vrCh, vNum);
             /* Phase VR-4B-3: 表示に使った chips[] をクリック時まで保持する（Interaction Lifecycle是正）。
                StudyPanel は常に1節分のみ表示するシングルトンのため、_wlvWordCache と対のグローバル

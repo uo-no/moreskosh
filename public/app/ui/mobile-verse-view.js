@@ -430,6 +430,8 @@ function _mobileInspectorRender(vNum, words) {
                （render() 内の window.App.onboarding 直参照を撤去。旧: onboardingComplete で凡例表示）。 */
             const _showOnboardingLegend = !!(window.App.onboarding?.getState()?.onboardingComplete);
             area.innerHTML = renderColumn(_vrRep, { showOnboardingAnchor: _showOnboardingAnchor, showOnboardingLegend: _showOnboardingLegend });
+            const _noJa = _noWordJaNote(words);
+            if (_noJa) area.prepend(_noJa);
             if (typeof _applyPanelFlowHighlights === 'function') _applyPanelFlowHighlights(area, words, _vrBookKey, _vrCh, vNum);
             /* Phase VR-4B-3: 表示に使った chips[] をクリック時まで保持する（Interaction Lifecycle是正）。
                Mobile Inspector も StudyPanel と同じくシングルトン表示のため同じキャッシュを共有する。 */

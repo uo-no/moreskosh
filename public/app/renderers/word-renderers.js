@@ -286,6 +286,14 @@ function _wordToFlowChip(w, i, _bookKey, _ch, _resolved, _words) {
         gloss = greek;
         _greekFallback = true;
     }
+    /* #835：旧約（七十人訳）は bible_data に語ごとの日本語が無い。日本語UIでも「—」ではなく
+       ギリシャ語の語を出す（語や語義は補わない）。jaWord は変えず、表示の gloss だけを替える。 */
+    let _greekFont = false;
+    if (gloss === '—' && w.text) {
+        gloss = greek;
+        _greekFallback = true;
+        _greekFont = true;   /* 本文書体のままだとギリシャ語の字間が崩れるため */
+    }
     /* 日本語向けの整形・自然化は、gloss が日本語のとき（日本語UI）だけ適用する */
     const _enLike = !!_enGloss || !!_lexGloss || _greekFallback;
 
@@ -327,7 +335,7 @@ function _wordToFlowChip(w, i, _bookKey, _ch, _resolved, _words) {
     /* 冠詞：gloss/lemma をそのまま使う（他の品詞と統一） */
 
     /* roleClass：chip dot の色付けと signal 生成 */
-    const dpGrammarClasses = buildDepthGrammarClasses(rawMorph).join(' ');
+    const dpGrammarClasses = buildDepthGrammarClasses(rawMorph).join(' ') + (_greekFont ? ' wlv-grc' : '');
     const _isEn = typeof window !== 'undefined' && window.I18N && I18N.contentLang === 'en';
     const _isEs = typeof window !== 'undefined' && window.I18N && I18N.lang === 'es';
     const _isSv = typeof window !== 'undefined' && window.I18N && I18N.lang === 'sv';

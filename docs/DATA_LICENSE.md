@@ -367,6 +367,20 @@ CATSS、lxx-morph、Eliran Wong の LXX データ、nathans/lxx-swete、GLAUx �
 
 ---
 
+## 7-10. PasteL の教父・ヨセフスの抜粋（2026-12-24 キュー #828）
+
+`public/assets/data/pastel/`。`/pastel` の引用表示に使う日本語の下訳と索引。
+
+### ■ 出典とライセンス
+- **抜粋のギリシャ語**（訳の元。配布データには入れていない）：GLAUx（A. Keersmaekers ほか、https://github.com/alekkeersmaekers/glaux ）、First1KGreek（Open Greek and Latin Project、https://github.com/OpenGreekAndLatin/First1KGreek 。ユスティノスとイレナイオス）。どちらも **CC BY-SA 4.0**（入力の各抜粋の `licence` による）
+- **節番号の対応**：§7-9 の `versemap.json`（TVTMS、STEPBible.org、**CC BY 4.0**）
+- **生成した JSON**：**CC BY-SA 4.0**（MIT の対象外）。各ファイルの `_notice` に出典・ライセンス・改変の表示が入っている。抜粋ごとの出典は `index.json` の `docs`
+
+### ■ 加工内容（改変の表示）
+聖書と重なる箇所の前後を抜き出し、日本語に訳した（**機械による下訳。人の確認はまだ**）。聖書箇所を口語訳の番号に直した。口語訳などの既存の訳文は写していない。
+
+---
+
 ## 8. 注意事項
 
 - 本データは研究・学習用途を想定している
