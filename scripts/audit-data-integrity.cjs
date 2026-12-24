@@ -395,11 +395,39 @@ const assigned = new Map(); // verseId → [strong, 語義…]
   for (const k of Object.keys(J(path.join(IG, 'syntax-patterns.json')).words)) ref('syntax-patterns', k, known(k));
   for (const [k, e] of Object.entries(J(path.join(DATA, 'lexicon/lexicon-composition.json')))) { ref('lexicon-composition', k, lite[k]); for (const p of e.components || []) ref('lexicon-composition', `${k}→${p.lexemeId}`, lite[p.lexemeId]); }
   for (const f of fs.readdirSync(path.join(DATA, 'abbott-smith')).sort()) for (const [k, v] of Object.entries(J(path.join(DATA, 'abbott-smith', f)))) { cA.n++; const r = typeof v === 'string' ? residue(v).filter((x) => x !== '注の記号' && x !== '改行・タブ') : []; if (typeof v !== 'string' || !v.trim()) hit(cA, f, `${k} 空`); else if (r.length) hit(cA, f, `${k} ${r.join('・')}：${v.slice(Math.max(0, v.search(/[<\\{}|&\uFFFD\uE000-\uF8FF]/) - 15))}`); }
-  /* 公開ページ（NTSDB について）に書かれた数と、割り当ての根拠（assignment_sources）・割り当ての数え直しとの突き合わせ */
-  const src = {}; let low = 0, lowMulti = 0, hiWords = 0; for (const { j } of entries) { if (!j.assignment_sources) { hiWords++; continue; } for (const x of Object.values(j.assignment_sources)) { low++; const k = x.replace(/:.*/, ''); src[k] = (src[k] || 0) + 1; } const m = Object.keys(j.multi_assignments || {}).filter((v) => !(v in j.assignment_sources)).length; low += m; lowMulti += Object.keys(j.multi_assignments || {}).length; }
-  const one = Object.values(Object.fromEntries(entries.filter((e) => e.j.assignment_sources).map((e) => [e.f, Object.values(e.j.assignment_sources).filter((x) => x === 'cite:1').length]))).reduce((a, b) => a + b, 0);
-  const about = raw(path.join(PUB, 'about-ntsdb-page.html')).replace(/<[^>]+>/g, ' ');
-  for (const [n, name, v] of [['137,741', '新約の語', giTok.length], ['97,165', '割り当て', assigned.size], ['26,010', '低頻度帯（頻度50回以下）の割り当て', low], ['71,155', '頻度51回以上の割り当て', assigned.size - low], ['274', '頻度51回以上の見出し', hiWords], ['20,668', '低頻度帯で単一に確定', low - lowMulti], ['5,342', '低頻度帯で複数の候補', lowMulti], ['15,190', '引用による決定', src.cite], ['10,712', '根拠の引用箇所が1つ', one]]) { cB.n++; if (!about.includes(n)) hit(cB, 'about-ntsdb-page.html', `「${n}」（${name}）がページに見つからない`); else if (Number(n.replace(/,/g, '')) !== v) hit(cB, 'about-ntsdb-page.html', `${name}：ページ ${n}・データ ${v}（差 ${v - Number(n.replace(/,/g, ''))}）`); }
+  /* 公開ページ（NTSDB について）に書かれた数と、割り当ての根拠（assignment_sources）・割り当ての数え直しとの突き合わせ。
+     数はページの文脈から読み取る（ここには書かない）。文を言い換えて読み取れなくなった場合も該当になる */
+  let low = 0, lowMulti = 0, hiWords = 0, cite = 0, one = 0, manual = 0; const by = {};
+  for (const { j } of entries) {
+    if (!j.assignment_sources) { hiWords++; continue; }
+    const mm = j.multi_assignments || {};
+    for (const [v, x] of Object.entries(j.assignment_sources)) { low++; if (x.startsWith('cite:')) cite++; if (x === 'cite:1') one++; if (x === 'manual' && !(v in mm)) manual++; }
+    for (const [v, m] of Object.entries(mm)) { if (!(v in j.assignment_sources)) low++; lowMulti++; by[m.by] = (by[m.by] || 0) + 1; }
+  }
+  const num = (v) => v.toLocaleString('en-US'); const pct = (a, b, d) => (a / b * 100).toFixed(d);
+  const about = raw(path.join(PUB, 'about-ntsdb-page.html')).replace(/<(?!meta)[^>]+>/g, ' ');
+  for (const [name, re, v] of [
+    ['新約の語', /(?:／|新約の)([\d,]+)用例/g, num(giTok.length)],
+    ['割り当て', /([\d,]+)／|うち([\d,]+)用例（固有|対象は([\d,]+)件/g, num(assigned.size)],
+    ['低頻度帯（頻度50回以下）の割り当て', /用例([\d,]+)件は、基準/g, num(low)],
+    ['頻度51回以上の割り当て', /(?:著者が判定した|以上の[\d,]+語（)([\d,]+)件/g, num(assigned.size - low)],
+    ['頻度51回以上の見出し', /(?:頻度51回以上の|、)([\d,]+)語(?:（|の全て)/g, num(hiWords)],
+    ['低頻度帯で単一に確定', /単一の語義に確定したものは([\d,]+)件|単一に確定した([\d,]+)件も/g, num(low - lowMulti)],
+    ['同 割合', /件（([\d.]+)%）、単一に確定せず/g, pct(low - lowMulti, low, 1)],
+    ['低頻度帯で複数の候補', /複数の候補を出したものは([\d,]+)件|、([\d,]+)件は1つに絞り込め/g, num(lowMulti)],
+    ['同 割合', /件（([\d.]+)%）、未割り当て/g, pct(lowMulti, low, 1)],
+    ['著者が後から1つに決めた分', /うち([\d,]+)件を、その後に著者/g, num(manual)],
+    ['候補の理由：区分の中に複数の語義', /絞り込めないものが([\d,]+)件/g, num(by['multi-div'] || 0)],
+    ['候補の理由：以前の割り当てと食い違い', /食い違うものが([\d,]+)件/g, num(by['multi-conflict'] || 0)],
+    ['候補の理由：分布・一覧のみ', /限界だったものが([\d,]+)件/g, num((by.multi || 0) + (by['multi-lemma'] || 0) + (by['multi-inventory'] || 0))],
+    ['引用による決定', /引用による決定（([\d,]+)件）/g, num(cite)],
+    ['根拠の引用箇所が1つ', /引用箇所が1つだけのものが([\d,]+)件/g, num(one)],
+    ['同 割合', /（約([\d]+)%）と多く/g, pct(one, cite, 0)],
+  ]) {
+    cB.n++; const found = [...about.matchAll(re)].map((m) => m.slice(1).find(Boolean));
+    if (!found.length) hit(cB, 'about-ntsdb-page.html', `${name}：ページから読み取れない`);
+    for (const n of found) if (n !== v) hit(cB, 'about-ntsdb-page.html', `${name}：ページ ${n}・データ ${v}`);
+  }
 }
 function wordPage(html) {
   const t = html.match(/class="sp-num"[^>]*>\D*([\d.,\u00a0 ]*\d)/);
