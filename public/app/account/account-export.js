@@ -56,6 +56,27 @@
       notice: ['Greekn（moreskosh の検索）の結果と、FishGate の「調べる」の結果から記録した、箇所の組み合わせだけを書き出しています。聖書本文は含みません。'],
     },
   ];
+  /* #831：PasteL の引用の訳文（CC BY-SA 4.0）。ほかの部分に及ばないよう、別の節に分けて注記を付ける。FishGate のコピー（compare-copy.js）も同じ文を使う */
+  const PASTEL_SOURCE = 'GLAUx（https://github.com/alekkeersmaekers/glaux）と First1KGreek（https://github.com/OpenGreekAndLatin/First1KGreek）のギリシャ語を抜き出して機械で日本語にした、未確認の下訳です。CC BY-SA 4.0（https://creativecommons.org/licenses/by-sa/4.0/）で提供されます。';
+  const PASTEL_NOTICE = `この節の引用の訳文は、${PASTEL_SOURCE}CC BY-SA 4.0 が及ぶのはこの節だけです。`;
+  const lines = (s) => String(s).replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
+  /* 貼った文（箇所・日時・出会った引用の名前と状態）→ 出会った引用の訳文（重ねない）→ FishGate に記録した引用 の3節 */
+  function pastelSections(data, name, ord) {
+    const out = [];
+    const rows = ((data && data.pastel) || []).slice().sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+    const refOf = (r) => `${name[r.book] || r.book} ${r.verse == null ? r.chapter + '章' : `${r.chapter}:${r.verse}${r.verse_end ? '–' + r.verse_end : ''}`}`;
+    const quoteName = (q) => `${q.author ? `${q.author}『${q.work}』${q.section ? ' ' + q.section : ''}` : '引用'}（${q.id}・${q.status_label || q.status}${q.grade === 'B' ? '・言及' : ''}）`;
+    if (rows.length) {
+      out.push({ title: 'PasteL で貼った文', notice: [], lines: rows.flatMap((r, i) => [...(i ? [''] : []), `■ ${refOf(r)}（${stamp(r.created_at)}）`, ...lines(r.body), '出会った引用：' + ((r.quotes || []).length ? '' : 'なし'), ...(r.quotes || []).map((q) => '・' + quoteName(q))]) });
+      const seen = new Map();
+      for (const r of rows) for (const q of r.quotes || []) if (!seen.has(q.id)) seen.set(q.id, q);
+      if (seen.size) out.push({ title: 'PasteL で出会った引用', notice: [PASTEL_NOTICE], lines: [...seen.values()].flatMap((q, i) => [...(i ? [''] : []), `■ ${quoteName(q)}`, ...(q.ja ? lines(q.ja) : ['（訳文は読み込めませんでした。番号で PasteL の引用と照合できます）'])]) });
+    }
+    const recs = ((data && data.collected) || []).filter((r) => r.kind === 'pastel' && typeof r.body === 'string')
+      .sort((a, b) => ord(a.book) - ord(b.book) || a.chapter - b.chapter || a.verse - b.verse || String(a.created_at).localeCompare(String(b.created_at)));
+    if (recs.length) out.push({ title: '記録した PasteL の引用', notice: [PASTEL_NOTICE], lines: recs.flatMap((r, i) => [...(i ? [''] : []), `■ ${name[r.book] || r.book} ${r.chapter}:${r.verse}`, ...lines(r.body)]) });
+    return out;
+  }
   /* "MRK 15:47" → 「マルコの福音書 15:47」（範囲の「-」は「–」） */
   function linkLabel(citation, name) {
     const m = /^([1-3]?[A-Z]{2,3}) (.+)$/.exec(String(citation || ''));
@@ -95,11 +116,12 @@
       const rows = linkRows.filter((r) => r.kind === sec.kind)
         .sort((a, b) => ord(a.book) - ord(b.book) || String(a.book).localeCompare(String(b.book)) || a.chapter - b.chapter || a.verse - b.verse || String(a.created_at).localeCompare(String(b.created_at)));
       return { title: sec.title, notice: sec.notice, lines: rows.map((r) => `${name[r.book] || r.book} ${r.chapter}:${r.verse} → ${linkLabel(r.citation, name)}`) };
-    }).filter((sec) => sec.lines.length);
+    }).filter((sec) => sec.lines.length).concat(pastelSections(data, name, ord));
+    const pasted = !!(data && data.pastel && data.pastel.length);
     return {
       title: 'moreskosh 書き出し：自分のメモと自分の訳文',
       meta,
-      intro: '箇所ごとに、自分のメモと自分の訳文を並べたものです。聖書本文は含みません。語カード・節の記録・ハイライト・見たもの・設定・PDF の生成履歴・学生の申告は、「全部の控え」に入っています。',
+      intro: '箇所ごとに、自分のメモと自分の訳文を並べたものです。聖書本文は含みません。語カード・節の記録・ハイライト・見たもの・設定・PDF の生成履歴・学生の申告は、「全部の控え」に入っています。' + (pasted ? 'PasteL で貼った文は、貼ったときのまま入っています。' : ''),
       empty: '自分のメモ・自分の訳文は、まだありません。',
       places,
       links,
@@ -223,7 +245,7 @@
     ]);
   }
 
-  const api = { toText, toDocx, _buildDoc: buildDoc, LINK_SECTIONS };   /* #686：FishGate のコピー（compare-copy.js）が同じ注記を使う */
+  const api = { toText, toDocx, _buildDoc: buildDoc, LINK_SECTIONS, PASTEL_NOTICE, PASTEL_SOURCE };   /* #686：FishGate のコピー（compare-copy.js）が同じ注記を使う */
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AccountExport = api;
 })(typeof window !== 'undefined' ? window : globalThis);
