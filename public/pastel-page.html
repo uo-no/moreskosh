@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- PasteL｜Paste Lines（/pastel、キュー #829）。聖書の行を貼り、箇所に重なる教父の引用を時代順に5件まで見る無料の入口。
+     貼った本文が主役。引用は引くだけで、解釈・要約は足さない。貼った本文は送らず、端末にも残さない（アカウントへの保存は #831）。
+     計測の app-config.js は読み込まない（貼った本文を画面の記録に残さないため）。
+     引き方は app/pastel/pastel-index.js、画面は app/pastel/pastel-page.js。箇所の特定（#830）は含まず、箇所は直接指定する。 -->
+<title>PasteL｜Paste Lines</title>
+<meta name="description" content="聖書の行を貼ると、その箇所を引く教父の言葉が時代順に並びます。日本語は未確認の下訳です。">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<style>
+/* 面は中立色。色はレーンの差し色だけ（教父＝青、ヨセフスの背景＝砂色）。形は css/components.css、ここは置き方と文字の並び */
+:root { --bg-panel: var(--g-panel); --border: var(--g-line); --border-strong: var(--g-line-strong); --text-hint: var(--g-text-hint);
+        --accent: var(--text); --accent-light: var(--g-panel); --accent-mid: var(--g-line-strong); --fg-btn: var(--text); --fg-btn-hover: var(--text-sub); }
+body { margin: 0; background: var(--g-face); color: var(--text); font-family: var(--font-ui); }
+.pl-main { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: var(--space-lg) var(--space-md) var(--space-7); }
+.pl-title { font-size: var(--text-title); font-weight: var(--weight-semibold); margin: 0 0 var(--space-lg); }
+.pl-form { display: flex; flex-direction: column; gap: var(--space-sm); }
+.pl-label { font-size: var(--text-caption); color: var(--text-sub); }
+.pl-form textarea { width: 100%; resize: vertical; line-height: var(--line-height-reading-prose); }
+.pl-form input { width: 100%; margin-bottom: var(--space-sm); }
+.pl-saved { font-size: var(--text-caption); color: var(--text-sub); margin: 0; }
+.pl-msg { font-size: var(--text-caption); color: var(--color-negative); margin: 0; }
+.pl-msg:empty { display: none; }
+.pl-ref { font-size: var(--text-caption); color: var(--text-sub); margin: 0 0 var(--space-xs); }
+.pl-text { font-family: var(--font-prose); font-size: var(--text-title); line-height: var(--line-height-reading-ja); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.pl-again { margin-top: var(--space-sm); }
+.pl-lane { margin-top: var(--space-xl); }
+.pl-fathers { --rule: var(--pastel-fathers); }
+.pl-josephus { --rule: var(--pastel-josephus); }
+.pl-lane h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0 0 var(--space-sm); padding-left: var(--space-sm); border-left: 4px solid var(--rule); }
+.pl-lane h3 { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-sub); margin: var(--space-lg) 0 var(--space-sm); }
+.pl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.pl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-sm); margin-bottom: var(--space-xs); }
+.pl-era { font-size: var(--text-caption); color: var(--text-sub); }
+.pl-who { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0 0 var(--space-xs); overflow-wrap: anywhere; }
+.pl-quote { font-family: var(--font-prose); line-height: var(--line-height-reading-prose); margin: 0 0 var(--space-sm); overflow-wrap: anywhere; }
+.pl-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.pl-src { font-size: var(--text-caption); color: var(--text-sub); }
+.pl-none { font-size: var(--text-body); margin: 0 0 var(--space-sm); }
+.pl-foot { margin-top: var(--space-xl); font-size: var(--text-caption); color: var(--text-sub); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.pl-foot p { margin: 0; flex-basis: 100%; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="pl-main">
+    <h1 class="pl-title">PasteL｜Paste Lines</h1>
+
+    <form class="pl-form" id="pl-form" novalidate>
+        <label class="pl-label" for="pl-input">聖書の行</label>
+        <textarea class="app-input" id="pl-input" rows="6" autocomplete="off"></textarea>
+        <label class="pl-label" for="pl-place">箇所</label>
+        <input class="app-input" id="pl-place" type="text" autocomplete="off" enterkeyhint="search" placeholder="ルカ 2:1–7">
+        <p class="pl-saved" id="pl-saved" hidden>ログイン中：貼った文はアカウントに保存されます</p>
+        <p class="pl-msg" id="pl-msg" role="alert"></p>
+        <button class="app-btn app-btn--primary app-btn--lg" id="pl-go" type="submit">引用を見る</button>
+    </form>
+
+    <div id="pl-result" hidden>
+        <section class="app-card app-card--lead" aria-labelledby="pl-ref">
+            <h2 class="pl-ref" id="pl-ref" tabindex="-1"></h2>
+            <p class="pl-text" id="pl-pasted"></p>
+        </section>
+        <button class="app-btn app-btn--row pl-again" id="pl-again" type="button">別の箇所を貼る</button>
+        <section class="pl-lane pl-fathers" id="pl-fathers" aria-label="教父の引用"></section>
+        <section class="pl-lane pl-josephus" id="pl-josephus" aria-label="背景：ヨセフス"></section>
+        <footer class="pl-foot" id="pl-foot">
+            <p>引用は、下の出典のギリシャ語を抜き出して機械で日本語にした下訳です（CC BY-SA 4.0）。</p>
+            <a class="app-btn app-btn--sm" href="https://github.com/alekkeersmaekers/glaux" target="_blank" rel="noopener">GLAUx</a>
+            <a class="app-btn app-btn--sm" href="https://github.com/OpenGreekAndLatin/First1KGreek" target="_blank" rel="noopener">First1KGreek</a>
+            <a class="app-btn app-btn--sm" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener license">CC BY-SA 4.0</a>
+        </footer>
+    </div>
+</main>
+<script src="/assets/js/shared-ui.js"></script>
+<script src="/app/state/book-data.js"></script>
+<script src="/app/compare/compare-data.js"></script>
+<script src="/app/prep/place-input.js"></script>
+<script src="/assets/vendor/supabase/supabase.js"></script>
+<script src="/assets/js/account.js"></script>
+<script src="/app/pastel/pastel-index.js"></script>
+<script src="/app/pastel/pastel-page.js"></script>
+</body>
+</html>
