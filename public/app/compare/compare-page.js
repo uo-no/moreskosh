@@ -549,6 +549,7 @@
       </div>
       <div class="cmp-bar-tools">
         ${mob ? '' : lookSegHtml()}
+        ${window.ShelfLink && window.ShelfLink.get() !== 'none' ? '<button type="button" class="cmp-btn app-btn app-btn--sm" data-act="shelf">本棚で開く</button>' : ''}
         <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b app-btn app-btn--primary app-btn--sm app-btn--raised" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="記録したメモ・訳文を、テキストや Word に書き出します">書き出す</button>
         <button type="button" class="cmp-btn cmp-menu-b app-btn app-btn--sm" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="アカウント" title="アカウント">${MENU_ICON}</button>
       </div>
@@ -5390,6 +5391,7 @@
     else if (act === 'place') { closeExport(); setPlaceSheet(!S.placeOpen); }   /* #719：スマホの箇所シート */
     else if (act === 'place-close') setPlaceSheet(false);
     else if (act === 'pk-step' || act === 'pk-book' || act === 'pk-ch' || act === 'pk-v' || act === 'pk-go') pkAct(act, b.dataset.v);   /* #725・#808：箇所シート */
+    else if (act === 'shelf') openShelf();   /* #839 */
     else if (act === 'settings') { closeExport(); setSettingsOpen($('#cmp-settings').hidden); }
     else if (act === 'settings-close') { setSettingsOpen(false); const sb = settingsBtn(); if (sb) sb.focus({ preventScroll: true }); }   /* #723：「…」のメニューの×・背景 */
     else if (act === 'm-acct' || act === 'm-about') toggleMenuSub(b);
@@ -6186,11 +6188,19 @@
     } catch (_) { /* 参照できなくても本文・辞書は出る */ }
     return navigateDone();
   }
+  /* 開いている範囲が章全体か */
+  function wholeChapterNow() {
+    const cv = S.chapterVerses;
+    return !!cv.length && S.ref.from === cv[0] && S.ref.to === cv[cv.length - 1];
+  }
   /* 今の箇所のパス（章全体なら章のみの形、章またぎの間は章またぎの形） */
   function placePathNow() {
-    const cv = S.chapterVerses;
-    const whole = cv.length && S.ref.from === cv[0] && S.ref.to === cv[cv.length - 1];
-    return S.span ? CD.placePath(S.span) : CD.placePath(S.ref, whole);
+    return S.span ? CD.placePath(S.span) : CD.placePath(S.ref, wholeChapterNow());
+  }
+  /* #839：本棚で開く。同じ箇所を、選んだ本棚（Logos／Accordance）で新しいタブに開く。この画面の箇所・記録の対象は変えない */
+  function openShelf() {
+    const u = window.ShelfLink.url(window.ShelfLink.get(), S.span || S.ref, !S.span && wholeChapterNow());
+    if (u) window.open(u, '_blank', 'noopener');
   }
   async function navigateDone() {
     if (gated) return;  /* 読み込みの途中でログアウトした：案内のままにする（#588） */
@@ -6220,6 +6230,8 @@
   }
 
   MOBILE_Q.addEventListener('change', () => { if (S.ref && !gated) { renderBar(); renderLayout(); } });
+  /* #839：アカウント設定で本棚を選び直したら（別のタブ・別の端末）、上部バーのボタンの有無をそろえる */
+  if (window.ShelfLink) window.ShelfLink.link(() => { if (S.ref && !gated && !isMobile()) renderBar(); });
 
   /* 起動：/prep はログインが必要（アカウント基盤の仕様 §6、キュー #588）。#594 から、ログインに加えて
      「学生の申告が有効」か「サブスクが有効」が必要（#665 で「モニター付与が有効」、#667 で「無料トライアル中」を追加。判定は Account.prepAccess() の1か所）。使えないときは本文を読み込まず、

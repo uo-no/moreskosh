@@ -92,6 +92,9 @@ const raw = (base, p) => new Promise((resolve, reject) => {
   http.get(base + p, (res) => { res.setEncoding('utf8'); let b = ''; res.on('data', (c) => { b += c; }); res.on('end', () => resolve({ status: res.statusCode, location: res.headers.location, headers: res.headers, body: b })); }).on('error', reject);
 });
 
+/* #839 の凍結文言（2026-12-24、本人の承認） */
+const SHELF_A = 'できます。FishGateでは、普段使っている翻訳のそばで原文を読み、語ごとに、その箇所での意味の判定と根拠を確かめます。ワークスペースの「本棚で開く」から同じ箇所をLogosやAccordanceで開いて、戻ってきたら、気づきを自分の言葉で記録し、原稿へ運びます。';
+
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
@@ -163,6 +166,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       dark: [...document.querySelectorAll('section')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(38, 37, 33)')   /* #744：黄色版の濃い面（--fg-y-night） */.map((e) => e.className),
       copy: document.querySelector('.fg-copy')?.textContent,
       text: document.body.innerText,
+      textNoFaq: (() => { const c = document.body.cloneNode(true); c.querySelectorAll('.fg-faq, script, style').forEach((e) => e.remove()); return c.textContent; })(),
       /* #688：「しないこと」宣言の短い版（section.fg-not）は凍結文で moreSkosh・BibleGreen の名を含む。N はその外側で確かめる */
       textOutsideNot: (() => { const c = document.body.cloneNode(true); c.querySelectorAll('section.fg-not').forEach((e) => e.remove()); return c.textContent; })(),
       canonical: document.querySelector('link[rel=canonical]')?.href,
@@ -195,8 +199,8 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     check('W6 見本画面にキャプションは無い（文言も代替も置かない・#736 追加指示4）。副文は見本画面の下に残る', info.capGone && info.coreAfterBand, String(info.cap));
     check('V4 今の学び方の節（#733 本人決定・案2）：見出しは1文「今の学び方を置き換えず、その横に置いて使います。」（旧2行は無い）。研究ソフトのカードと、紙の聖書や注解書のカード。「FishGate が持たないもの：注解書や辞典の本棚」と「まだ入れていないもの：旧約の語義と検索」（#743 追加指示4）に分けて正直に残す', info.addTitles.length === 2 && info.addTitles[0] === '研究ソフトを使っている方へ' && info.addTitles[1] === '紙の聖書や注解書で学んでいる方へ' && info.addText.includes(BROKEN.soft.replace('\n', '')) && !info.text.includes('蔵書と検索の自由度') && JSON.stringify(info.noHaveBoxes) === JSON.stringify([['FishGate が持たないもの', ['注解書や辞典の本棚']], ['まだ入れていないもの', ['旧約の語義と検索']]]) && info.h2s.includes('今の学び方を置き換えず、その横に置いて使います。') && !info.text.includes('置き換えるための道具ではありません') && !info.text.includes('机の横に置いて使います') && !info.text.includes('蔵書の幅') && !/劣|遅れ|不十分|古い/.test(info.addText), JSON.stringify(info.addTitles));
     check('V4b CTA（冒頭・最下部の両方）の下の注意書きは「カード登録なし。3つの質問ですぐ試せます。」の1行だけ。ログイン案内・流れの行は外した（#733）', info.ctaNotes.length === 0 && info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カード登録なし。3つの質問ですぐ試せます。') && !info.text.includes('パスワードは要りません') && !info.text.includes('保存して、はじめます'), JSON.stringify(info.ctaTrial));
-    check('V5 FAQ は4問：学生が無料になる条件・利用をやめたら・取り込んだ本文の保存先・パソコンとスマホ（#743）。AI・有料化の問いは外した（#733）。従来の答えはそのまま', JSON.stringify(info.faq) === JSON.stringify(['学生が無料になる条件は？', '利用をやめたら、記録はどうなりますか？', '取り込んだ本文は、どこに保存されますか？', 'パソコンでもスマホでも使えますか？']) && info.faqText.includes('ブラウザで開けば、どちらでも使えます。続きは、アカウントでそろいます。') && info.faqText.includes('利用をやめても、アカウントとご自分の持ち物（記録・メモ・自分の訳文）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。') && info.faqText.includes('あなたの端末の中だけに保存します。私たちのサーバーには送られません。') && info.faqText.includes('証明書類や収入の確認は求めません。') && !/聖書を翻訳するのですか|有料になりますか/.test(info.faqText + info.faq.join('')), JSON.stringify(info.faq));
-    check('V7 比較表は FAQ の直前に1つ。列と行と各欄が凍結文どおり。FishGate の列だけ色が違う。見出しは無く、会社名・製品名・「研究ツール」は出さない（#743 追加指示2）', JSON.stringify(info.cmp) === JSON.stringify(CMP) && info.cmpBeforeFaq && info.cmpHeads === 0 && info.cmpOwn && !/Logos|Accordance|BibleWorks|研究ツール/.test(info.text), JSON.stringify(info.cmp));
+    check('V5 FAQ は5問：学生が無料になる条件・利用をやめたら・取り込んだ本文の保存先・パソコンとスマホ（#743）・Logos／Accordance との併用（#839、凍結文どおり）。AI・有料化の問いは外した（#733）。従来の答えはそのまま', JSON.stringify(info.faq) === JSON.stringify(['学生が無料になる条件は？', '利用をやめたら、記録はどうなりますか？', '取り込んだ本文は、どこに保存されますか？', 'パソコンでもスマホでも使えますか？', 'LogosやAccordanceを使っています。併用できますか。']) && info.faqTexts[4] === SHELF_A && info.faqText.includes('ブラウザで開けば、どちらでも使えます。続きは、アカウントでそろいます。') && info.faqText.includes('利用をやめても、アカウントとご自分の持ち物（記録・メモ・自分の訳文）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。') && info.faqText.includes('あなたの端末の中だけに保存します。私たちのサーバーには送られません。') && info.faqText.includes('証明書類や収入の確認は求めません。') && !/聖書を翻訳するのですか|有料になりますか/.test(info.faqText + info.faq.join('')), JSON.stringify(info.faq));
+    check('V7 比較表は FAQ の直前に1つ。列と行と各欄が凍結文どおり。FishGate の列だけ色が違う。見出しは無く、会社名・製品名・「研究ツール」は出さない（#743 追加指示2。製品名は FAQ の併用の1件だけ・#839）', JSON.stringify(info.cmp) === JSON.stringify(CMP) && info.cmpBeforeFaq && info.cmpHeads === 0 && info.cmpOwn && !/Logos|Accordance|BibleWorks|研究ツール/.test(info.textNoFaq), JSON.stringify(info.cmp));
     check('V6 黒い帯の面は1つ（どんな道具か）（#655）', info.dark.length === 1 && /fg-what/.test(info.dark[0]), JSON.stringify(info.dark));
     check('T1 現在のご案内（#694・#733）：見出し「現在のご案内」と2行。料金カード・大きな数字なし', info.guideH === '現在のご案内' && JSON.stringify(info.guideP) === JSON.stringify(['FishGateは現在、紹介を受けた方へ無料でご案内しています。', '読むことと検索は、登録なしで無料のままです。']) && info.priceEls === 0 && info.guideBig === 0, JSON.stringify(info.guideP));
     check('T2 CTA の下（冒頭・最下部の両方）に「カード登録なし。3つの質問ですぐ試せます。」（#694・#733・#743）', info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カード登録なし。3つの質問ですぐ試せます。'), JSON.stringify(info.ctaTrial));
