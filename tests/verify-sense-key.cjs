@@ -1,0 +1,48 @@
+'use strict';
+/* 枝番付き・複合番号の語に、元の番号の別の語の語義が出ないこと（キュー #813）。実行: node tests/verify-sense-key.cjs */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ROOT = path.join(__dirname, '..');
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const json = (p) => JSON.parse(read('public/assets/data/lexicon/' + p));
+const lite = json('lexicon-lite.json');
+const senses = { en: json('gloss-en-senses.json'), es: json('gloss-es-senses.json'), sv: json('gloss-sv-senses.json') };
+
+let fail = 0;
+const check = (name, ok, detail) => { if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok || !detail ? '' : ' — ' + detail}`); };
+
+/* リーダーの関数を実データで動かす */
+const src = read('public/app/ui/reading-support.js');
+const from = src.indexOf('function _enShortGloss');
+const to = src.indexOf('/* UI 言語に応じた辞書の短いグロス');
+const ctx = { _lexiconData: lite, _peekLiteData: null, _enSensesData: senses.en, _esSensesData: senses.es, _svSensesData: senses.sv };
+vm.createContext(ctx);
+vm.runInContext(src.slice(from, to), ctx);
+
+const odd = Object.keys(lite).filter((id) => !/^grc:G\d+$/.test(id));
+const wrong = [];
+for (const id of odd) {
+  const key = id.slice(5);
+  if (ctx._enSenseText(id) !== (senses.en[key] ? senses.en[key].slice(0, 3).join(', ') : lite[id].gloss)) wrong.push(id + ' en');
+  for (const [name, table] of [['_esSenseText', senses.es], ['_esShortGloss', senses.es], ['_svSenseText', senses.sv], ['_svShortGloss', senses.sv]]) {
+    if (!table[key] && ctx[name](id) !== null) wrong.push(`${id} ${name}`);
+  }
+}
+check(`枝番・複合番号の ${odd.length} 語に元の番号の語義が出ない`, odd.length > 0 && !wrong.length, wrong.slice(0, 8).join(' / '));
+check('同じ番号の行が自分の見出しの枝番語（G4319a προσαιτέω）は語義が残る', ctx._enSenseText('grc:G4319a') === 'to ask besides' && ctx._esSenseText('grc:G4319a') === 'pedir además');
+check('番号だけの語は従来どおり引ける（G987）', ctx._esSenseText('grc:G987') === senses.es['987'].join(', '));
+
+/* 検索ツールの Strong キー */
+const st = read('public/app/search/search-tool.js');
+const m = st.match(/^function _strongKey\(strong\).*$/m);
+const strongKey = m ? vm.runInNewContext(`(${m[0]})`) : null;
+const cases = [['G987', '987'], ['G987a', '987a'], ['575+782', '575+782'], ['G0026', '26'], ['grc:G127a', '127a'], ['', ''], ['2036|2046', '']];
+check('検索ツールは枝番・複合番号を残して引く', !!strongKey && cases.every(([i, o]) => strongKey(i) === o));
+
+check('英語の語義に「esp」だけの断片が無い', !Object.values(senses.en).some((v) => v.some((s) => /^(but )?esp\b/i.test(s))));
+check('βλασφημέω（G987）の英語の語義', JSON.stringify(senses.en['987']) === JSON.stringify(['to blaspheme', 'speak blasphemously']), JSON.stringify(senses.en['987']));
+
+console.log(fail ? `FAIL ${fail}` : 'ALL PASS');
+process.exit(fail ? 1 : 0);

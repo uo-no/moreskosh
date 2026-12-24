@@ -103,10 +103,16 @@ function _enShortGloss(lemmaId) {
     } catch (_) { return null; }
 }
 
+/* 語義リスト（gloss-*-senses.json）の引き方。枝番（grc:G987a）・複合番号（grc:G575+782）まで含めてそのまま引く。
+   数字だけにすると元の番号の別の語の語義が出る（#813）。該当キーが無ければ語義なし。 */
+function _senseKey(lemmaId) {
+    return String(lemmaId || '').replace(/^grc:G/i, '');
+}
+
 function _enSenseText(lemmaId) {
     try {
-        const digits = String(lemmaId || '').replace(/[^0-9]/g, '');
-        const arr = (_enSensesData && digits) ? _enSensesData[digits] : null;
+        const key = _senseKey(lemmaId);
+        const arr = (_enSensesData && key) ? _enSensesData[key] : null;
         if (Array.isArray(arr) && arr.length) return arr.slice(0, 3).join(', ');
     } catch (_) {}
     return _enShortGloss(lemmaId);
@@ -116,8 +122,8 @@ function _enSenseText(lemmaId) {
    該当なしは null（スペイン語UIで英語・日本語の語義は出さない）。 */
 function _esSenseText(lemmaId) {
     try {
-        const digits = String(lemmaId || '').replace(/[^0-9]/g, '');
-        const arr = (typeof _esSensesData !== 'undefined' && _esSensesData && digits) ? _esSensesData[digits] : null;
+        const key = _senseKey(lemmaId);
+        const arr = (typeof _esSensesData !== 'undefined' && _esSensesData && key) ? _esSensesData[key] : null;
         if (Array.isArray(arr) && arr.length) return arr.slice(0, 3).join(', ');
     } catch (_) {}
     return null;
@@ -127,8 +133,8 @@ function _esSenseText(lemmaId) {
    英語版 _enShortGloss の ES 対応物。該当なしは null。 */
 function _esShortGloss(lemmaId) {
     try {
-        const digits = String(lemmaId || '').replace(/[^0-9]/g, '');
-        const arr = (typeof _esSensesData !== 'undefined' && _esSensesData && digits) ? _esSensesData[digits] : null;
+        const key = _senseKey(lemmaId);
+        const arr = (typeof _esSensesData !== 'undefined' && _esSensesData && key) ? _esSensesData[key] : null;
         if (Array.isArray(arr) && arr.length) return arr[0];
     } catch (_) {}
     return null;
@@ -138,8 +144,8 @@ function _esShortGloss(lemmaId) {
    ES の鏡写し。該当なしは null（スウェーデン語UIで英語・日本語の語義は出さない。#219）。 */
 function _svSenseText(lemmaId) {
     try {
-        const digits = String(lemmaId || '').replace(/[^0-9]/g, '');
-        const arr = (typeof _svSensesData !== 'undefined' && _svSensesData && digits) ? _svSensesData[digits] : null;
+        const key = _senseKey(lemmaId);
+        const arr = (typeof _svSensesData !== 'undefined' && _svSensesData && key) ? _svSensesData[key] : null;
         if (Array.isArray(arr) && arr.length) return arr.slice(0, 3).join(', ');
     } catch (_) {}
     return null;
@@ -148,8 +154,8 @@ function _svSenseText(lemmaId) {
 /* スウェーデン語UIでの辞書の短いグロス（gloss-sv-senses の第1語義、lemma 単位）。該当なしは null。 */
 function _svShortGloss(lemmaId) {
     try {
-        const digits = String(lemmaId || '').replace(/[^0-9]/g, '');
-        const arr = (typeof _svSensesData !== 'undefined' && _svSensesData && digits) ? _svSensesData[digits] : null;
+        const key = _senseKey(lemmaId);
+        const arr = (typeof _svSensesData !== 'undefined' && _svSensesData && key) ? _svSensesData[key] : null;
         if (Array.isArray(arr) && arr.length) return arr[0];
     } catch (_) {}
     return null;
