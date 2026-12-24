@@ -111,24 +111,32 @@
   "n44025011026": {
    "senses": [
     "1",
-    "2"
+    "2",
+    "3"
    ],
    "counts": {
     "2": 9,
     "1": 12
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "3"
+   ]
   },
   "n44025016009": {
    "senses": [
     "1",
-    "2"
+    "2",
+    "3"
    ],
    "counts": {
     "2": 9,
     "1": 12
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "3"
+   ]
   }
  }
 }
