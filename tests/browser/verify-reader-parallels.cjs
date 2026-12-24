@@ -8,6 +8,7 @@
  *   G3. 箇所名を押すと読書モードのままその箇所へ移る（MRK 15）
  *   G4. 並行箇所の無い節（MAT 27:62）では何も出さない
  *   G5. スマホ幅でも同じ（並行箇所の折りたたみ1つ・FishGate の導線1行）
+ *   G6. 底本に無い節（MAT 18:11）のパネルは「底本に含まれない」の文と並行箇所を出す（#821。PC・スマホ幅）
  *   あわせて：ページのエラーなし
  *
  * 実行：node tests/browser/verify-reader-parallels.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -74,6 +75,11 @@ const panelState = (page) => page.evaluate(() => {
       const s2 = await panelState(page);
       check('G4 並行箇所の無い節（27:62）では何も出さない', s2.n === 0, `n=${s2.n}`);
     }
+    await openVerse(page, base, 18, 11);
+    const s3 = await panelState(page);
+    const emptyText = await page.evaluate(() => { const p = document.querySelector('#word-list-view > p, #mobile-inspector-area > p'); return p ? p.textContent.trim() : ''; });
+    check(`G6 ${vpName}：底本に無い節は「底本に含まれない」の文`, /ギリシャ語底本（SBLGNT）に含まれない/.test(emptyText), emptyText);
+    check(`G6 ${vpName}：底本に無い節でも並行箇所が出る（ルカ19:10）`, s3.n === 1 && s3.refs.some((r) => /19:10$/.test(r)), `n=${s3.n} ${s3.refs.join(' / ')}`);
     check(`${vpName}：ページのエラーなし`, !errors.length, errors.join(' | '));
     await ctx.close();
   }

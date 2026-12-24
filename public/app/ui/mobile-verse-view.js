@@ -396,6 +396,10 @@ function _mobileInspectorRender(vNum, words) {
     if (!words || !words.length) {
         area.innerHTML =
             `<p style="color:var(--text-sub);font-size:var(--text-caption);text-align:center;padding:var(--space-xl) var(--space-md);">${_T('ui.noWordForms', 'この節では語形表示はまだ利用できません')}</p>`;
+        const _emptyBook = _mvvBook || AppState.location.book;
+        _noteVerseNotInBaseText(area.querySelector('p'), _emptyBook ? _emptyBook.key : '',
+            _mvvChapter != null ? _mvvChapter : AppState.location.chapter, vNum);
+        /* 並行箇所は _renderMobileVerseArea が語の有無にかかわらず出す */
         if (translation) area.prepend(translation);
         /* メモは固定領域 #mobile-verse-note-area（open 時に初期化）にあり、
            ここでは触れない（Level 遷移で内容・開閉状態を保持するため）。 */
