@@ -361,7 +361,6 @@ body.is-lobby .s-header .s-lang { display: block; }
 .main-layout { display: contents; }
 
 /* FAB / overlay: 廃止（#mn-back-bar は要素自体が現存しないため、RF-2 でルールごと削除） */
-.mobile-search-toggle { display: none; }
 .mobile-overlay { display: none; }
 
 /* ── Mobile (≤700px) ── */
@@ -2386,9 +2385,8 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
     </div>
 </div>
 
-<!-- Mobile overlay & FAB: 廃止済み（hidden via CSS） -->
+<!-- Mobile overlay: 廃止済み（hidden via CSS） -->
 <div class="mobile-overlay" id="mobile-overlay"></div>
-<button class="mobile-search-toggle" id="mobile-fab" aria-hidden="true"></button>
 
 <!-- ═══════════════════════════════════════════════════════════════
      ORIGINAL LOGIC BLOCK — All algorithms preserved verbatim.

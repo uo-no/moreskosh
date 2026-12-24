@@ -1377,7 +1377,6 @@ overflow: hidden;
 Reading / Study レイアウト
 Reading: side-panel 非表示 → 本文全幅
 Study:   side-panel 表示  → 本文縮小
-bottom-word-panel は廃止（Inspectに統合）
 ══════════════════════════════════════════ */
 #main-reading-area {
 flex: 1;
@@ -1428,13 +1427,6 @@ align-self: stretch;
     display: none;
 }
 
-
-/* bottom-word-panel: 廃止。高さ0で残骸を隠す */
-#bottom-word-panel {
-display: none;
-}
-#panel-content { display: none; }
-#word-detail-view { display: none; }
 
 /* Layer 4 クロム: フッターも #fafafa にして本文エリアとクロムを分離する */
 .app-footer {
@@ -2225,20 +2217,6 @@ transition: color var(--transition-fast);
    display を設定する競合ルールが無いため !important のみ除去（計算値は不変）。 */
 #analysis-frame-wrap { display: none; }
 
-/* 旧 iframe：非表示にして DOM に残す（外部参照の互換のため） */
-#analysis-iframe {
-display: none;
-}
-/* 新 インラインコンテンツエリア */
-#analysis-content-area {
-flex: 1;
-overflow-y: auto;
-padding: var(--space-md) var(--space-lg) var(--space-xl);
-background: var(--bg-paper);
-font-size: var(--text-body);
-line-height: 1.9;
-color: var(--text-main);
-}
 /* 分析コンテンツ内の共通スタイル */
 .ac-section-label {
 font-size: var(--text-caption);
@@ -6262,11 +6240,6 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
             </div>
             <div id="parallel-text-area"></div>
         </div>
-        <!-- bottom-word-panel は廃止。DOMは残すが非表示 -->
-        <div id="bottom-word-panel" style="display:none;">
-            <div id="panel-content"></div>
-            <div id="word-detail-view"></div>
-        </div>
 
         <div id="bottom-depth-panel">
             <div id="panel-resize-handle"></div>
@@ -6301,10 +6274,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
             </div>
 
             <!-- 分析コンテンツエリア（後方互換のため保持・非表示） -->
-            <div id="analysis-frame-wrap">
-                <iframe id="analysis-iframe" title="分析パネル（廃止）" style="display:none;"></iframe>
-                <div id="analysis-content-area" style="display:none;"></div>
-            </div>
+            <div id="analysis-frame-wrap"></div>
         </div>
 
         <!-- Mobile Verse View（Phase A-2: 器のみ。本文/Inspector の中身は次Phase以降）
@@ -6485,10 +6455,6 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
         <button class="info-card-item app-menu-item" onclick="closeInfoCard();showAppInfo()">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span data-i18n="menu.appinfo">出典・ポリシー</span>
-        </button>
-        <button class="info-card-item app-menu-item" onclick="closeInfoCard();window.open('./design-system.html','_blank','noopener,noreferrer')" aria-label="デザインシステムを新しいタブで開く" data-i18n-aria-label="info.designSystem">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M3 12h18"/><circle cx="12" cy="12" r="8"/></svg>
-            <span data-i18n="menu.designsystem">デザインシステム</span>
         </button>
         <button class="info-card-item app-menu-item" onclick="closeInfoCard();_openFeedback()" aria-label="フィードバックを送る" data-i18n-aria-label="info.feedback">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
