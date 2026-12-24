@@ -10,6 +10,9 @@
  *   - 頻度・見出し形・語源括弧・LXX 括弧注を除去し、最初の語義群だけを取る
  *   - 語義は英語のみ・短いものだけを検証して残す。検証を通らないエントリは
  *     出力に含めない（実行時は lexicon-lite の gloss へフォールバック）
+ *   - 番号の行が別の語のもの（lexicon/dict-other-word.json、#825）は、同じ見出し語の行があればそれを使い、
+ *     無ければ出さない
+ *   - 文法略号・出典略号・つなぎの語だけが残った断片は除く（#825）
  * 再生成: node scripts/build-gloss-en-senses.cjs
  */
 'use strict';
@@ -64,6 +67,25 @@ function pickSenses(seg, stop = /\.\s/) {
     return senses;
 }
 
+/* 語義ではない断片（#825）。抽出後に落とすだけで、残りの語義の分け方・文言は変えない。 */
+const FRAGMENT_WHOLE = new Set(('depon rec pf ion seq opp freq etc wh mg txt ev att comp compar neg neut fem rel relat poss prob pl dau iii lk '
+    + 'contr vernac indef indecl interj correl correlat enclit conjc superl impers dimin causal trag trans').split(' '));
+/* 略号で切れた用法注記（also freq・in Att・hence metaph 等）と、方角などの略字で切れた句（a city on the E） */
+const FRAGMENT_TAIL = /\b(?:freq|metaph|seq|opp|subscr|al|pl|neut|mid|Att|Hom|Gk|MGr|FlJ|OT|Arist|trag|colloq|vernac|in act|always c|usually c|companion of St|form of|variant for|perh|the sing)$|\b(?:[A-Z]|SW)$/;
+/* つなぎの語は、その語自体が意味である見出しだけ残す（καί・ὡσπερεί・καθό・ἔνθεν・ἐντεῦθεν） */
+const CONNECTIVE = { and: ['2532'], or: [], also: [], hence: ['1759a', '1782'], as: ['2526', '5619'] };
+
+function isFragment(sense, strong) {
+    const low = sense.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(CONNECTIVE, low)) return !CONNECTIVE[low].includes(strong);
+    return FRAGMENT_WHOLE.has(low) || FRAGMENT_TAIL.test(sense);
+}
+
+function cleanSenses(senses, strong) {
+    const kept = (senses || []).map((x) => x.replace(/^v(?=to )/, '')).filter((x) => !isFragment(x, strong));
+    return kept.length ? kept : null;
+}
+
 function extractSenses(descEn) {
     if (!descEn) return null;
     let s = ' ' + descEn.trim();
@@ -106,6 +128,8 @@ function extractSenses(descEn) {
 const lines = fs.readFileSync(TSV, 'utf8').split(/\r?\n/);
 const header = lines[0].split('\t');
 const enIdx = header.indexOf('description_en');
+const OTHER = JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'dict-other-word.json'), 'utf8')).entries;
+const rowOf = new Map(lines.slice(1).map((l) => l.split('\t')).map((c) => [(c[0] || '').trim(), c]));
 const out = {};
 let total = 0, withMulti = 0, withOne = 0;
 for (const line of lines.slice(1)) {
@@ -114,7 +138,9 @@ for (const line of lines.slice(1)) {
     const strong = (cols[0] || '').trim();
     if (!strong) continue;
     total++;
-    const senses = extractSenses(cols[enIdx] || '');
+    const other = OTHER[strong];
+    const source = other ? rowOf.get(other.use) : cols;
+    const senses = source ? cleanSenses(extractSenses(source[enIdx] || ''), strong) : null;
     if (senses) {
         out[strong] = senses;
         if (senses.length >= 2) withMulti++; else withOne++;
@@ -126,7 +152,10 @@ const lemmaOf = new Map(lines.slice(1).map((l) => l.split('\t')).map((c) => [(c[
 const lite = JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'lexicon-lite.json'), 'utf8'));
 for (const [id, e] of Object.entries(lite)) {
     const m = /^grc:G(\d+)([a-z])$/.exec(id);
-    if (m && out[m[1]] && lemmaOf.get(m[1]) === String(e.headword).normalize('NFC')) out[m[1] + m[2]] = out[m[1]];
+    if (!m || lemmaOf.get(m[1]) !== String(e.headword).normalize('NFC')) continue;
+  /* 番号だけの語が別の語（#825）でも、行そのものは枝番の語のものなので行から取る */
+  const own = cleanSenses(extractSenses(rowOf.get(m[1])[enIdx] || ''), m[1]);
+  if (own) out[m[1] + m[2]] = own;
 }
 fs.writeFileSync(OUT, JSON.stringify(out));
 console.log(`entries: ${total}`);
