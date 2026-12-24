@@ -685,11 +685,12 @@ a.cmp-btn { text-decoration: none; }
   .cmp-pk-foot { flex: none; display: grid; gap: var(--space-sm); padding-top: var(--space-sm); }
   .cmp-pk-foot .cmp-sheet-nav { padding-top: 0; }
   .cmp-pk-go { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .cmp-sheet-nav { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); padding-top: var(--space-sm); }
+  /* #820：列は minmax(0,1fr)。1fr だけだと行き先の長い書名が列を押し広げ、「次の範囲」が画面の外に出る */
+  .cmp-sheet-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); padding-top: var(--space-sm); }
   .cmp-sheet-nav [data-act="next"] { justify-content: flex-end; text-align: right; }
   .cmp-sheet-nav .cmp-sbtn > span { min-width: 0; }
   .cmp-sheet-nav b { display: block; font-size: var(--text-body); }
-  .cmp-sheet-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-sub); font-size: var(--text-caption); }
+  .cmp-sheet-sub { display: block; overflow-wrap: anywhere; text-wrap: balance; line-height: 1.4; color: var(--text-sub); font-size: var(--text-caption); }
   .cmp-sheet-p .cmp-mats { margin: 0; }
   .cmp-sheet-p .cmp-mats label { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: 0; border-bottom: 1px solid var(--border-soft); font-size: var(--text-body); }
   .cmp-sheet-p .cmp-mats label input { width: 18px; height: 18px; margin: 0; accent-color: var(--fg-strong); }
