@@ -307,7 +307,7 @@ Karl XII:s bibel (1873) は 7-2 を参照。
 - 取り込み元: GitHub リポジトリ nathans/lxxmorph-unicode（LXXM の Unicode 変換、Nathan D. Smith）。2026-11-21 の照合で、GEN 1章（741トークン）、JOS 1章（441トークン）、JDG 1章（939トークン）、DAN 1章（498トークン）の text／morph／lemma がすべて一致することを確認し、出所を特定した。ヨシュア記・士師記は B テキスト、ダニエル書は Theodotion 版を収録している。配布物に含まれる続編等のファイルは取り込んでいない。リポジトリへの取り込みは 2026-07-01（コミット a8eef8c2）
 
 ### ■ アプリ側の加工
-トークン構造への正規化と xml:id の付与。Strong 番号は原データに含まれておらず、アプリ側で lemma 照合により付与した（付与できない語は空欄）。english／japanese／gloss は空。
+トークン構造への正規化と xml:id の付与。Strong 番号は原データに含まれておらず、アプリ側で lemma 照合により付与した（付与できない語は空欄）。照合先は新約の見出し語 → Strong 番号の表 `public/bible_data/strong_dict.json` で、完全一致だけを使う（`scripts/fill-lxx-strong.cjs`。取り込み時に抜けていた7書は 2026-12-24 に同じ表で付与、#789）。ナホム書の `ref` の書コードは 2026-12-24 に `NAM` から `NAH` にそろえた（`xml:id` は `nam` のまま）。english／japanese／gloss は空。
 
 ### ■ 利用条件
 CCAT の配布条件（配布物の 0-readme.txt／0-user-declaration.txt）では、このデータは学生・教師・研究者の学習・教育目的での利用を前提として配布され、商用利用には権利者・開発者の事前の書面同意が必要とされる。再配布にも条件がある。本アプリは現在、無償・非商用で公開している。

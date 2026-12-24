@@ -249,30 +249,32 @@ const bodyBox = (page) => page.evaluate(() => {
     const sh = await page.evaluate(() => {
       const s = document.getElementById('cmp-place');
       const vis = (id) => { const e = document.getElementById(id) || document.querySelector(id); return !!e && e.offsetParent !== null; };
-      return { open: !s.hidden, book: vis('cmp-pk-book'), ch: vis('cmp-pk-ch'), v: vis('cmp-pk-v'), go: vis('#cmp-place [data-act="pk-go"]'), prev: vis('#cmp-place [data-act="prev"]'), next: vis('#cmp-place [data-act="next"]'), sel: !!document.getElementById('cmp-book'), exp: document.querySelector('[data-act="place"]').getAttribute('aria-expanded') };
+      return { open: !s.hidden, book: vis('cmp-pk-book'), ch: vis('cmp-pk-ch'), v: vis('cmp-pk-v'), steps: [...document.querySelectorAll('#cmp-pk-steps .cmp-pk-step')].map((e) => e.textContent).join('|'), go: vis('#cmp-place [data-act="pk-go"]'), prev: vis('#cmp-place [data-act="prev"]'), next: vis('#cmp-place [data-act="next"]'), sel: !!document.getElementById('cmp-book'), exp: document.querySelector('[data-act="place"]').getAttribute('aria-expanded') };
     });
-    check('K3 箇所名を押すと箇所シート（書｜章｜節の3列・開く・前／次の範囲。ドロップダウンは無い）', sh.open && sh.book && sh.ch && sh.v && sh.go && sh.prev && sh.next && !sh.sel && sh.exp === 'true', JSON.stringify(sh));
-    /* 3列の寸法（BibleGreen の箇所シートと同じ：項目 44px 以上・文字 14.4px 以上）と、シートが下部ナビに隠れないこと */
+    check('K3 箇所名を押すと箇所シート（［書｜章｜節］で切り替え、開くと章の面・開く・前／次の範囲。ドロップダウンは無い）', sh.open && !sh.book && sh.ch && !sh.v && sh.steps === '書 ヨハネ|章 1|節 全体'.replace('全体', '1–5') && sh.go && sh.prev && sh.next && !sh.sel && sh.exp === 'true', JSON.stringify(sh));
+    /* 格子の寸法（項目 44px 以上・文字 14.4px 以上、5列・正方形）と、シートが下部ナビに隠れないこと */
     const dim = await page.evaluate(() => {
       const items = [...document.querySelectorAll('#cmp-place .cmp-pk-i')].filter((e) => e.getClientRects().length);
-      const cols = ['cmp-pk-book', 'cmp-pk-ch', 'cmp-pk-v'].map((id) => { const c = document.getElementById(id); const r = c.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), scroll: getComputedStyle(c).overflowY }; });
+      const c = document.getElementById('cmp-pk-ch'); const cells = items.filter((e) => c.contains(e)).map((e) => e.getBoundingClientRect());
+      const grid = { cols: new Set(cells.map((r) => Math.round(r.left))).size, square: cells.every((r) => Math.abs(r.width - r.height) < 1), scroll: getComputedStyle(c).overflowY };
       const go = document.querySelector('#cmp-place [data-act="pk-go"]').getBoundingClientRect();
       const nx = document.querySelector('#cmp-place [data-act="next"]').getBoundingClientRect();
       const hitGo = document.elementFromPoint(go.left + go.width / 2, go.top + go.height / 2);
       const hitNx = document.elementFromPoint(nx.left + nx.width / 2, nx.top + nx.height / 2);
-      return { minH: Math.min(...items.map((e) => e.getBoundingClientRect().height)), fs: Math.min(...items.map((e) => parseFloat(getComputedStyle(e).fontSize))), cols,
+      return { minH: Math.min(...items.map((e) => e.getBoundingClientRect().height)), fs: Math.min(...items.map((e) => parseFloat(getComputedStyle(e).fontSize))), grid,
         go: !!(hitGo && hitGo.closest('[data-act="pk-go"]')), nx: !!(hitNx && hitNx.closest('#cmp-place [data-act="next"]')), nxB: Math.round(nx.bottom), h: innerHeight,
         nav: getComputedStyle(document.getElementById('cmp-mnav')).visibility, goTxt: document.querySelector('#cmp-place [data-act="pk-go"]').textContent };
     });
-    check('K3 3列は左から書・章・節で、列ごとに縦にスクロール。項目 44px 以上・文字 14.4px 以上', dim.minH >= 44 && dim.fs >= 14.4 && dim.cols[0].r <= dim.cols[1].l + 1 && dim.cols[1].r <= dim.cols[2].l + 1 && dim.cols.every((c) => c.scroll === 'auto'), JSON.stringify(dim));
+    check('K3 章は5列・正方形の格子で縦にスクロール。項目 44px 以上・文字 14.4px 以上', dim.minH >= 44 && dim.fs >= 14.4 && dim.grid.cols === 5 && dim.grid.square && dim.grid.scroll === 'auto', JSON.stringify(dim));
     check('K3 シートは下部ナビに隠れない（開く・次の範囲が押せる位置にあり、画面内。ナビはシートの間は隠れる）', dim.go && dim.nx && dim.nxB <= dim.h && dim.nav === 'hidden', JSON.stringify(dim));
     check('K3 開いたときは今の箇所が選ばれている（ヨハネ 1:1–5 を開く）', dim.goTxt === 'ヨハネ 1:1–5 を開く', dim.goTxt);
     const pk = (page) => page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden, place: document.querySelector('.cmp-place-t').textContent, go: document.querySelector('#cmp-place [data-act="pk-go"]').textContent,
       on: { book: [...document.querySelectorAll('#cmp-pk-book .cmp-pk-i.on')].map((e) => e.dataset.v).join(), ch: [...document.querySelectorAll('#cmp-pk-ch .cmp-pk-i.on')].map((e) => e.dataset.v).join(), v: [...document.querySelectorAll('#cmp-pk-v .cmp-pk-i.on')].map((e) => e.dataset.v).join() }, nCh: document.querySelectorAll('#cmp-pk-ch .cmp-pk-i').length }));
+    await page.click('#cmp-pk-steps [data-v="book"]');
     await page.click('#cmp-pk-book [data-v="ROM"]');
     await page.waitForTimeout(600);
     let st = await pk(page);
-    check('K3 書を押すと章の列が替わるだけ（まだ移らない・シートは開いたまま・節は章全体）', st.path === '/prep/jhn/1-1-5' && st.open && st.on.book === 'ROM' && st.on.ch === '1' && st.nCh === 16 && st.on.v === '' && st.go === 'ローマ 1章を開く', JSON.stringify(st));
+    check('K3 書を押すと章の格子が替わるだけ（まだ移らない・シートは開いたまま・節は章全体）', st.path === '/prep/jhn/1-1-5' && st.open && st.on.book === 'ROM' && st.on.ch === '1' && st.nCh === 16 && st.on.v === '' && st.go === 'ローマ 1章を開く', JSON.stringify(st));
     await page.click('#cmp-pk-ch [data-v="3"]');
     await page.waitForFunction(() => document.querySelectorAll('#cmp-pk-v .cmp-pk-i').length > 20, null, { timeout: 10000 }).catch(() => {});
     await page.click('#cmp-pk-v [data-v="21"]');
@@ -288,6 +290,7 @@ const bodyBox = (page) => page.evaluate(() => {
     /* 1節だけ（範囲の後に押すと新しい1節から） */
     await page.click('#cmp-pn [data-act="place"]');
     await page.waitForTimeout(200);
+    await page.click('#cmp-pk-steps [data-v="v"]');
     await page.click('#cmp-pk-v [data-v="23"]');
     st = await pk(page);
     check('K3 範囲ができた後に節を押すと、新しい1節から（ローマ 3:23）', st.on.v === '23' && st.go === 'ローマ 3:23 を開く', JSON.stringify(st));
