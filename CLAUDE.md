@@ -55,7 +55,7 @@
 
 ギリシャ語新約聖書および七十人訳（LXX）を、**原語に触れながら読み進められる**聖書閲覧Webアプリ。
 
-サーバー・ビルド工程を持たない静的構成で、ブラウザ上で動作する。
+画面は静的ファイルとして Cloudflare Pages から配信し、ブラウザ上で動作する（アプリのコードにバンドル工程はない）。語ページの振り分けと決済は Worker（`public/_worker.js`）、ログイン中の機能は Supabase を使う。全体図は `docs/structure.md`。
 
 中心にあるのは「聖書を読む体験」。
 
@@ -69,7 +69,14 @@
 
 * `index.html` — 聖書本文の閲覧（メイン画面。ロジックは `app/` 配下に分離済みで、本体は HTML/CSS の殻）
 * `search-tool.html` — 統合検索（見出し語・フレーズ・近接・形態素・統語。旧 `morph-search.html` / `syntax-search.html` は本画面へ統合のうえ 2026-11-05 に廃止済み）
+* `prep-page.html`・`prep-start.html`・`prep-dashboard.html`・`prep-workbench.html` — FishGate（`/prep` 配下）
+* `pdf-page.html`・`pdf-pricing-page.html` — `/pdf`・`/pdf/pricing`
+* `account-page.html`・`account-student-page.html` — アカウント（`/account` 配下）
+* `about-page.html`・`about-ntsdb-page.html`・`about-lxx-page.html`・`ntsdb-divided-page.html`・`ntsdb-license-page.html`・`privacy-page.html`・`terms-page.html`・`tokushoho-page.html` — 説明・規約のページ
 * `bookmarklet.html` — 外部サイトから開くための独立ページ
+* `design-system.html` — 単独で開くデザインシステムのページ
+
+HTML は `public/` 直下に置く。URL との対応の正本は `public/_redirects`。このほかに生成物の静的ページ（語ページ `words/`、書・章ページとブログ `public/{ja,en}/`）がある。
 
 検索ツールは読書体験の従属物である。
 
@@ -160,7 +167,7 @@ AIは「空白を埋める」ことを改善とみなしてはならない。
 
 # 6. Architecture Overview
 
-本プロジェクトは静的サイト。
+本プロジェクトの画面は静的サイト（Worker と Supabase を使う部分は §2）。
 
 ビルド不要のブラウザ実行を基本とする。
 
@@ -184,7 +191,7 @@ reading-engine.js
 
 reading-context.js
   ↓
-reading-japanese-builder.js
+reading-japanese-builder.js（画面は読み込まない。回帰スクリプトが使う）
   ↓
 presentation-policy.js / phrase-renderer.js
   ↓
@@ -194,13 +201,14 @@ UI
 UI 側（`public/app/` と `public/assets/js/`）:
 
 ```text
-index.html（殻：HTML/CSS、インライン JS なし）
+index.html（殻：HTML/CSS。インライン JS は計測用の1か所だけ）
   ↓ 外部スクリプトとして読み込む
 app/state/     状態・ルーター・書誌データ
 app/loaders/   章・データの読み込み
 app/renderers/ 句・語・役割・列の描画
 app/ui/        StudyPanel・peek・モバイル画面・ハイライト等
 app/boot.js    起動
+app/search/・prep/・compare/・red/・pdf/・account/  読書モード以外の画面
 assets/js/     morph-decoder.js（形態デコードの正準）・shared-ui.js（_escH の正準）・
                i18n.js＋assets/i18n/（多言語辞書）・app-storage.js 等の共通部品
 core/          上記の解析エンジン群（DOM 非依存）
@@ -217,7 +225,7 @@ core/          上記の解析エンジン群（DOM 非依存）
 | `core/clause-analyzer.js`          | 節構造 + ReadingFormatter | 自然文生成源        |
 | `core/reading-engine.js`           | 7フェーズ解決                | 副作用なし         |
 | `core/reading-context.js`          | ResolveContext SSOT    | 日本語生成しない      |
-| `core/reading-japanese-builder.js` | verse単位の決定的fact採用      | 推論しない         |
+| `core/reading-japanese-builder.js` | verse単位の決定的fact採用（画面は読み込まず、回帰スクリプトが使う） | 推論しない         |
 | `core/reading-lexicon.js`          | lexicon lookup         | 語義選択しない       |
 | `core/reading-projection.js`       | StudyPanel用射影          | HTML・説明文を持たない |
 | `core/presentation-policy.js`      | 表示整形                   | 意味判断しない       |
@@ -239,7 +247,7 @@ core/          上記の解析エンジン群（DOM 非依存）
 * データとコードを分離する。
 * runtimeデータは `public/assets/data/`。
 * 設計文書は `docs/`（現行仕様・設計・履歴）。`public/docs/` はアプリから公開する仕様（reading-japanese-specification.md 等）のみ。
-* 本文データは `public/bible_data/`（nt / lxx）/ `public/translations/`（JA1955 口語訳・BUN 文語訳・WEB・RVR1909）/ `public/morph-index/`（lemma/・word/ ともに引退済み。apparatus 生成系の入力は `public/bible_data/`）。
+* 本文データは `public/bible_data/`（nt / lxx）/ `public/translations/`（JA1955 口語訳・BUN 文語訳・WEB・RVR1909・KARLXII1873）。`public/morph-index/`（lemma/・word/）は引退済みで、ディレクトリは無い（apparatus 生成系の入力は `public/bible_data/`）。
 * 言語ごとのグロスは bible_data に足さず、翻訳ごとのサイドカー（`public/assets/data/gloss/`）で持つ（方式 B）。`bible_data.japanese` は内蔵のまま。
 * `assets/data/` を直接編集しない。
 * 生成可能なデータは `scripts/` 経由で生成する。
@@ -1115,7 +1123,7 @@ Future Convenience
 
 **本番公開中・正式リリース前**（moreskosh.com で公開。データ出典・ライセンス整理が完了するまでは Pre-Release の扱いを併記する）
 
-基本読書・検索・URL共有は動作。多言語化は JA / EN が本番稼働中、ES（RVR1909）が展開中。
+基本読書・検索・URL共有は動作。多言語化は JA / EN / SV を公開中。ES は非公開（`/es` は 410。データは残置）。
 
 データ出典・ライセンス整理・ファイル構成整理等を進めている。
 
