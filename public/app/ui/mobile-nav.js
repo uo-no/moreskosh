@@ -63,6 +63,10 @@ function _setFlowInjection(mode) {
 function _syncMobileLocationLabel() {
     const el  = document.getElementById('mobile-location-label');
     const btn = document.getElementById('mobile-location-btn');
+    /* #802：FAB の「書物を選ぶ」は、ヘッダーの箇所ボタンが出ない画面（本文以外）でだけ出す。
+       本文では両方が同じ選択画面を開くので、箇所の名前が見えるヘッダーを残す。 */
+    const fabBook = document.getElementById('fab-choose-book');
+    if (fabBook) fabBook.hidden = AppState.ui.view === 'bible';
     if (!el) return;
 
     if (AppState.ui.view !== 'bible') {
