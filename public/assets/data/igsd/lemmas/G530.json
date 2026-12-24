@@ -110,27 +110,35 @@
    "senses": [
     "2",
     "3",
-    "1"
+    "1",
+    "4"
    ],
    "counts": {
     "1": 1,
     "2": 3,
     "3": 2
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "4"
+   ]
   },
   "n52002018010": {
    "senses": [
     "2",
     "3",
-    "1"
+    "1",
+    "4"
    ],
    "counts": {
     "1": 1,
     "2": 3,
     "3": 2
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "4"
+   ]
   },
   "n47011025003": {
    "senses": [

@@ -118,66 +118,86 @@
    "senses": [
     "2",
     "5",
-    "1"
+    "1",
+    "3"
    ],
    "counts": {
     "2": 5,
     "5": 1,
     "1": 1
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "3"
+   ]
   },
   "n47009005015": {
    "senses": [
     "2",
     "5",
-    "1"
+    "1",
+    "4"
    ],
    "counts": {
     "2": 5,
     "5": 1,
     "1": 1
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "4"
+   ]
   },
   "n47009005022": {
    "senses": [
     "2",
     "5",
-    "1"
+    "1",
+    "4"
    ],
    "counts": {
     "2": 5,
     "5": 1,
     "1": 1
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "4"
+   ]
   },
   "n47009006013": {
    "senses": [
     "2",
     "5",
-    "1"
+    "1",
+    "4"
    ],
    "counts": {
     "2": 5,
     "5": 1,
     "1": 1
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "4"
+   ]
   },
   "n47009006015": {
    "senses": [
     "2",
     "5",
-    "1"
+    "1",
+    "4"
    ],
    "counts": {
     "2": 5,
     "5": 1,
     "1": 1
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "4"
+   ]
   },
   "n59003010006": {
    "senses": [

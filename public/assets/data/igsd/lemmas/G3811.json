@@ -118,24 +118,32 @@
   "n54001020011": {
    "senses": [
     "3",
-    "1"
+    "1",
+    "4"
    ],
    "counts": {
     "3": 3,
     "1": 2
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "4"
+   ]
   },
   "n55002025003": {
    "senses": [
     "3",
-    "1"
+    "1",
+    "4"
    ],
    "counts": {
     "3": 3,
     "1": 2
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "4"
+   ]
   },
   "n58012010011": {
    "senses": [
