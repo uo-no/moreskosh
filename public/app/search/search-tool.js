@@ -261,7 +261,7 @@ async function _joinEsGloss(bookKey,ch,toks){
 /* LXX の節（#94）：LXX トークンは verse フィールドを持たない（0／479,623）ため、ref（例 'GEN 1:1!1'・'1SA 30:28a!1'）から
    節（数字＋任意の小文字サフィックス）を導出する。サフィックスは落とさない（落とすと 28 と 28a が同じ節に潰れる）。
    サフィックス無しは数値、有りは文字列（'28a'。リーダーのギリシャ語系モードの節表示・?verse= と同じ形）。導出できなければ null。
-   書・章は ref からは取らない（ファイル側の bookKey・ch を使う。NAH は ref 上 NAM のため）。 */
+   書・章は ref からは取らない（ファイル側の bookKey・ch を使う）。 */
 function _lxxVerseFromRef(ref){
     const m=/:(\d+)([a-z]*)!/.exec(String(ref||''));
     if(!m) return null;
