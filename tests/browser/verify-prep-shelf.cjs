@@ -6,7 +6,8 @@
  *   B2. /account の「FishGate の設定」で Logos／Accordance を選ぶとワークスペースの上部バーに1つだけ出る。選び直すと開く先が替わる。使わないに戻すと消える
  *   B3. 仕様の6か所で、押すと期待する URL が新しいタブで開き、ワークスペースの箇所・記録の対象・URL は変わらない
  *   B4. 別のタブで選び直すと、開いているワークスペースのボタンもそろう
- *   B5. スマホ幅には足さない（「…」のメニュー・帯・下部ナビにも無い）
+ *   B5. スマホ幅では「…」のメニューに1行だけ出る（帯・下部ナビには無い）。使わないなら出ない。押したときの動きは PC と同じ。
+ *       幅を変えても、入口は画面ごとに1つだけ
  *   B6. 上部バーは PC の各幅で画面内に収まる
  * 外部（ref.ly・accordance.bible）へは接続しない（要求を止めて URL だけを見る）。
  * 実行：node tests/browser/verify-prep-shelf.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -128,12 +129,39 @@ const CASES = [
     /* B5 */
     const m = await newCtx(SP, SHOTS ? 2 : 1);
     const mp = watch(await m.newPage());
-    await pick(mp, 'logos');
-    await mp.locator('#fishgate').scrollIntoViewIfNeeded();
-    await shot(mp, 'account-sp');
+    const MORE = '#cmp-dockl [data-act="settings"]';
+    const entries = (pg) => pg.evaluate((q) => [...document.querySelectorAll(q)].map((e) => (e.closest('.cmp-bar-tools') ? 'bar' : e.closest('#cmp-settings') ? 'menu' : 'other')).join(), BTN);
     await ws(mp, '/prep/jhn/3-16');
-    await shot(mp, 'workspace-sp');
-    check('B5 スマホ幅には足さない', (await mp.locator(BTN).count()) === 0 && !(await mp.evaluate(() => document.getElementById('cmp-root').textContent.includes('本棚で開く'))));
+    await mp.click(MORE);
+    check('B5 スマホ：使わないなら「…」のメニューに出ない', (await entries(mp)) === '');
+    for (const [shelf, col] of [['logos', 1], ['accordance', 2]]) {
+      await pick(mp, shelf);
+      if (shelf === 'logos') { await mp.locator('#fishgate').scrollIntoViewIfNeeded(); await shot(mp, 'account-sp'); }
+      for (const c of CASES) {
+        await ws(mp, c[0]);
+        if (c === CASES[0]) {
+          check(`B5 スマホ ${shelf}：入口は「…」のメニューの1行だけで、開くまで見えない`, (await entries(mp)) === 'menu' && !(await mp.isVisible(BTN)), await entries(mp));
+        }
+        const before = await state(mp);
+        await mp.click(MORE);
+        if (c === CASES[0]) {
+          const t = await mp.$eval(BTN + ' b', (e) => e.textContent);
+          const box = await mp.locator(BTN).boundingBox();
+          check(`B5 スマホ ${shelf}：名前は「本棚で開く」、押せる高さ 44px 以上で画面内`, t === '本棚で開く' && box.height >= 44 && box.x >= 0 && box.x + box.width <= SP.width && box.y + box.height <= SP.height, JSON.stringify({ t, box }));
+          await shot(mp, `workspace-sp-${shelf}`);
+        }
+        const u = await press(m, mp);
+        check(`B5 スマホ ${shelf} ${c[0]} → ${c[col]}`, u === c[col], u);
+        check(`B5 スマホ ${shelf} ${c[0]}：メニューが閉じ、箇所・選んでいる節・URL は変わらない`, (await state(mp)) === before && !(await mp.isVisible('#cmp-settings')));
+      }
+    }
+    await mp.setViewportSize(PC);
+    await mp.waitForSelector('.cmp-bar-tools');
+    await mp.click('.cmp-bar-tools [data-act="settings"]');
+    check('B5 PC 幅にすると上部バーだけになる（アカウントのメニューには出ない）', (await entries(mp)) === 'bar', await entries(mp));
+    await mp.setViewportSize(SP);
+    await mp.waitForSelector(MORE);
+    check('B5 スマホ幅に戻すと「…」のメニューだけになる', (await entries(mp)) === 'menu', await entries(mp));
     check('スマホ：ページのエラーなし', mp.errs.length === 0, mp.errs.join(' / '));
     await m.close();
   } finally {

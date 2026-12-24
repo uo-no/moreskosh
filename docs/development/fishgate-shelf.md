@@ -9,10 +9,9 @@ FishGate は作業と記録がたまる机、Logos／Accordance は注解書・�
 
 ## 2. 形
 
-- ボタン：ワークスペース上部バーの道具の並び（`.cmp-bar-tools`）に1つだけ。`/account` の「FishGate の設定」で Logos／Accordance を選んだときだけ出る（既定は「使わない」）。
-- スマホ幅（760px 以下）には上部バーが無く、「…」のメニュー・帯・下部ナビにも足さないため、**ボタンは出ない**。
+- 入口は画面ごとに1つだけ。PC は上部バーの道具の並び（`.cmp-bar-tools`）、スマホ幅（760px 以下。上部バーが無い）は「…」のメニューの行（「この箇所を残す」の下。副題は今の箇所の名前）。帯と下部ナビには足さない。`/account` の「FishGate の設定」で Logos／Accordance を選んだときだけ出る（既定は「使わない」）。
 - 900px 以下の PC 幅でボタンがあるときは、箇所指定を2段目に置く。
-- 押すと新しいタブで開く。FishGate の箇所・URL・記録の対象は変えない。
+- 押すと新しいタブで開く（PC・スマホとも同じ動き。スマホではメニューを閉じる）。FishGate の箇所・URL・記録の対象は変えない。
 - 保存：端末内（localStorage の `prep_shelf_v1`）。保存先が「アカウント」のときは既存の設定同期（`user_settings` の `prep.shelf`）に乗る。新しいテーブルは無い。
 
 実装は `public/app/prep/shelf-link.js`、テストは `tests/verify-prep-shelf.cjs`・`tests/browser/verify-prep-shelf.cjs`。
