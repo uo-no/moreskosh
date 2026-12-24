@@ -343,6 +343,8 @@
   "ui.backToBookList": "Back to the book list",
   "ui.openInfo": "Open Information",
   "ui.chooseBookAndChapter": "Choose a book and chapter",
+  "ui.menu": "Menu",
+  "ui.back": "Back",
   "ui.otherMenu": "More options",
   "ui.guideEntryNote": "Tap a word to see the original and its meaning",
   "ui.openSourceSite": "Open the original Bible site",

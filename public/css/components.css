@@ -564,6 +564,8 @@ textarea.app-input--sm { padding: var(--space-xs) var(--space-sm); }
     display: flex; gap: var(--space-xs); justify-content: center;
     width: 100%; margin: var(--space-xs) 0;
 }
+/* キュー #784：見た目を変えずに、押せる高さを 24px 以上にする */
+.hits-toggle-btn { min-height: 24px; padding-block: var(--space-xs); margin-block: calc(-1 * var(--space-xs)); }
 .hits-toggle-btn .mat-icon { font-size: var(--text-body-lg); line-height: 1; transition: transform var(--transition-base); }
 .hits-toggle-btn.open .mat-icon { transform: rotate(180deg); }
 

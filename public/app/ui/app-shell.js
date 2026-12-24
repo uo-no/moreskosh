@@ -986,6 +986,18 @@ function _sbSyncNavHeaders() {
 
 function sbGoBack(layer) { sbGoTo(layer); }
 
+/* キュー #784：サイドメニューの行・章（role="button" の div）を Enter／Space で押せるようにする。
+   押すと階層が替わって今の行が隠れるので、そのときは新しい階層の先頭へフォーカスを移す。 */
+document.getElementById('nav-sidebar')?.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if ((e.key !== 'Enter' && e.key !== ' ') || !t.matches('div[role="button"]')) return;
+    e.preventDefault();
+    t.click();
+    if (!t.isConnected || !t.offsetParent) {
+        document.querySelector('#nav-sidebar .sb-layer.active :is(button, [role="button"]):not([style*="display:none"])')?.focus();
+    }
+});
+
 function sbRenderBooks() {
     const list = document.getElementById('sb-book-list');
     list.innerHTML = '';
@@ -993,7 +1005,9 @@ function sbRenderBooks() {
         const div = document.createElement('div');
         div.className = 'sb-row app-menu-item app-menu-item--side' + (b.key === sbBookKey ? ' active' : '');
         const hasGreek = GREEK_BOOKS.has(b.key);
-        div.innerHTML = `<span>${_escH(_bookFullName(b.key))}</span><span class="sb-row-arrow">›</span>`;
+        div.innerHTML = `<span>${_escH(_bookFullName(b.key))}</span><span class="sb-row-arrow" aria-hidden="true">›</span>`;
+        div.setAttribute('role', 'button');
+        div.tabIndex = 0;
         if (!hasGreek) {
             div.title = _T('ui.jaOnly', '日本語訳のみ');
             div.querySelector('span').style.color = 'var(--text-sub)';
@@ -1019,6 +1033,8 @@ function sbRenderChapters() {
         const btn = document.createElement('div');
         btn.className = 'sb-ch-btn' + (sbBookKey === currentBook && i === currentCh ? ' active' : '');
         btn.textContent = i;
+        btn.setAttribute('role', 'button');
+        btn.tabIndex = 0;
         btn.onclick = () => {
             _navTo(sbBookKey, i);
         };
@@ -1092,7 +1108,7 @@ function _sbRenderModesL0() {
     ];
     list.innerHTML = items.filter(it => it.id !== 'ROLE_READING' || _roleReadingAvailable()).map(item => {
         const active = (_transA === item.id && _transMode === 'single') ? ' active' : '';
-        return `<div class="sb-row app-menu-item app-menu-item--side${_modeDescVisible() ? ' app-menu-item--2line' : ''}${active}" onclick="_sbSelectMode('${item.id}')"><span class="sb-mode-text"><span class="menu-text">${_escH(item.label)}</span>${_modeDescVisible() ? `<span class="sb-mode-desc">${_escH(_modeDesc(item.id))}</span>` : ''}</span></div>`;
+        return `<div class="sb-row app-menu-item app-menu-item--side${_modeDescVisible() ? ' app-menu-item--2line' : ''}${active}" role="button" tabindex="0" onclick="_sbSelectMode('${item.id}')"><span class="sb-mode-text"><span class="menu-text">${_escH(item.label)}</span>${_modeDescVisible() ? `<span class="sb-mode-desc">${_escH(_modeDesc(item.id))}</span>` : ''}</span></div>`;
     }).join('');
 }
 

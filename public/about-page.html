@@ -31,6 +31,8 @@ body { background: var(--bg); font-family: var(--font-ui); color: var(--text-mai
 .lg-page a { color: var(--accent); }
 .lg-foot { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--border-soft); font-size: var(--text-caption); color: var(--text-sub); display: flex; gap: var(--space-md); flex-wrap: wrap; }
 .lg-foot a { color: var(--accent); }
+/* キュー #784：見た目を変えずに、押せる高さを 24px 以上にする */
+.lg-top a, .lg-foot a { padding-block: var(--space-xs); margin-block: calc(-1 * var(--space-xs)); }
 </style>
 </head>
 <body>

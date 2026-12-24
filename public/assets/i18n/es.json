@@ -346,6 +346,8 @@
   "ui.backToBookList": "Volver a la lista de libros",
   "ui.openInfo": "Abrir información",
   "ui.chooseBookAndChapter": "Elige un libro y un capítulo",
+  "ui.menu": "Menú",
+  "ui.back": "Volver",
   "ui.otherMenu": "Más opciones",
   "ui.guideEntryNote": "Toca una palabra para ver el original y su significado",
   "ui.openSourceSite": "Abrir el sitio bíblico original",
