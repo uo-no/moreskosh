@@ -1,0 +1,40 @@
+{
+ "lemma": "περιάπτω",
+ "lemmaId": "grc:G681a",
+ "strong": "G681a",
+ "status": "final",
+ "collation": "extended",
+ "updated": "2026-12-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "火をともす",
+   "label_en": "to kindle (light a fire)",
+   "label_es": "encender (prender fuego)",
+   "label_sv": "att tända (göra upp eld)",
+   "def": "火をともす。ともしび・火をつける。",
+   "def_en": "To light a lamp or fire.",
+   "def_es": "Encender una lámpara o un fuego.",
+   "def_sv": "Tända en lampa eller en eld.",
+   "layers": {
+    "nt": 1,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "ルカ22:55 の1例のみ。LXX・教父の代表例では確認していない。単一語義。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n42022055001": "1"
+ },
+ "unresolved": [],
+ "layer_notes": "単一語義。LXX・教父の代表例では確認していない。",
+ "token_strongs": [
+  "G681"
+ ],
+ "assignment_sources": {
+  "n42022055001": "ln"
+ },
+ "multi_assignments": {}
+}

@@ -403,11 +403,12 @@ async function _fillMvvLevel2Slot(resolvedId, verseId) {
         const _enUiAbbottMvv = window.I18N && I18N.lang !== 'ja';
         const _abbottDigitsMvv = resolvedId ? resolvedId.replace(/^grc:G/i, '') : '';
         let abbottSmithText = '';
-        const _inNtsdbMvv = await ntsdbHasEntry(resolvedId);   /* #429: NTSDB 収録語は Abbott-Smith 本文を出さない */
+        const _ntsdbIdMvv = await ntsdbEntryId(resolvedId, verseId);   /* #822: 同じ番号の別の語は、語ごとの見出しへ */
+        const _inNtsdbMvv = await ntsdbHasEntry(_ntsdbIdMvv);   /* #429: NTSDB 収録語は Abbott-Smith 本文を出さない */
         let ntsdbSensesHTML = '';   /* #620: このトークンの NTSDB の語義（無ければ ''＝従来どおりリンクのみ） */
         if (_inNtsdbMvv) {
             abbottSmithText = '';
-            ntsdbSensesHTML = await ntsdbTokenSensesHTML(resolvedId, verseId);
+            ntsdbSensesHTML = await ntsdbTokenSensesHTML(_ntsdbIdMvv, verseId);
             if (myGen !== _mvvLevel2Gen) return;
         } else if (_enUiAbbottMvv && _abbottDigitsMvv) {
             await loadDict(_abbottDigitsMvv);
@@ -426,7 +427,7 @@ async function _fillMvvLevel2Slot(resolvedId, verseId) {
 
         /* Abbott-Smith full text */
         const abbottFullHTML = _inNtsdbMvv
-            ? `<div class="rn-dict-full-section" data-study-section="abbott">${ntsdbSensesHTML}${ntsdbWordLinkHTML(resolvedId)}</div>`
+            ? `<div class="rn-dict-full-section" data-study-section="abbott">${ntsdbSensesHTML}${ntsdbWordLinkHTML(_ntsdbIdMvv)}</div>`
             : abbottSmithText
             ? `<div class="rn-dict-full-section" data-study-section="abbott">
                    <div class="rn-dict-full-text">${_enUiAbbottMvv ? _renderDictionaryLinkedText(abbottSmithText) : _renderAbbottFullText(abbottSmithText)}</div>

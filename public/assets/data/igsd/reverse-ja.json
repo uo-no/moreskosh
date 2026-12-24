@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15",
+ "generated": "2026-12-24",
  "scope": "final",
  "headwords": {
   "…の前で": [
@@ -1740,7 +1740,13 @@
     "strong": "G1782",
     "sense": "1",
     "qualifier": "場所",
-    "count": 8
+    "count": 6
+   },
+   {
+    "strong": "G1782a",
+    "sense": "1",
+    "qualifier": "場所",
+    "count": 2
    }
   ],
   "ここで": [
@@ -1788,7 +1794,13 @@
     "strong": "G1782",
     "sense": "1",
     "qualifier": "場所",
-    "count": 8
+    "count": 6
+   },
+   {
+    "strong": "G1782a",
+    "sense": "1",
+    "qualifier": "場所",
+    "count": 2
    }
   ],
   "こす": [
@@ -3074,7 +3086,13 @@
     "strong": "G4851",
     "sense": "2",
     "qualifier": "比較",
-    "count": 8.6667
+    "count": 8
+   },
+   {
+    "strong": "G4851a",
+    "sense": "2",
+    "qualifier": "比較",
+    "count": 1
    }
   ],
   "するほどに": [
@@ -5216,7 +5234,13 @@
     "strong": "G2206",
     "sense": "1",
     "qualifier": "ねたみ・嫉妬",
-    "count": 6
+    "count": 5.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "1",
+    "qualifier": "ねたみ・嫉妬",
+    "count": 0.3334
    },
    {
     "strong": "G5354",
@@ -5591,7 +5615,12 @@
    {
     "strong": "G1944",
     "sense": "1",
-    "count": 3
+    "count": 2
+   },
+   {
+    "strong": "G1944a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "のろわれたもの": [
@@ -6416,9 +6445,9 @@
   ],
   "ぶどうの実": [
    {
-    "strong": "G1081",
-    "sense": "2",
-    "count": 1.3333
+    "strong": "G1081a",
+    "sense": "1",
+    "count": 2
    },
    {
     "strong": "G288",
@@ -15223,7 +15252,13 @@
     "strong": "G2927",
     "sense": "3",
     "qualifier": "隠れた人・内面",
-    "count": 4.6666
+    "count": 4
+   },
+   {
+    "strong": "G2927a",
+    "sense": "3",
+    "qualifier": "隠れた人・内面",
+    "count": 0.6666
    }
   ],
   "内なる人": [
@@ -16084,7 +16119,12 @@
    {
     "strong": "G2206",
     "sense": "2",
-    "count": 2
+    "count": 1.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "2",
+    "count": 0.3333
    }
   ],
   "切りつける": [
@@ -18669,9 +18709,9 @@
   ],
   "収穫": [
    {
-    "strong": "G1081",
-    "sense": "3",
-    "count": 1.3333
+    "strong": "G1081a",
+    "sense": "2",
+    "count": 2
    },
    {
     "strong": "G2326",
@@ -18778,7 +18818,12 @@
    {
     "strong": "G2944",
     "sense": "1",
-    "count": 5
+    "count": 4
+   },
+   {
+    "strong": "G2944a",
+    "sense": "1",
+    "count": 1
    },
    {
     "strong": "G4023",
@@ -20132,7 +20177,12 @@
    {
     "strong": "G3344",
     "sense": "1",
-    "count": 3
+    "count": 2
+   },
+   {
+    "strong": "G3344a",
+    "sense": "1",
+    "count": 1
    },
    {
     "strong": "G4762",
@@ -22616,7 +22666,12 @@
    {
     "strong": "G3344",
     "sense": "1",
-    "count": 3
+    "count": 2
+   },
+   {
+    "strong": "G3344a",
+    "sense": "1",
+    "count": 1
    },
    {
     "strong": "G3345",
@@ -24348,7 +24403,7 @@
     "strong": "G1081",
     "sense": "1",
     "qualifier": "まむしの子ら",
-    "count": 5.3334
+    "count": 4
    },
    {
     "strong": "G1085",
@@ -29474,7 +29529,12 @@
    {
     "strong": "G2206",
     "sense": "3",
-    "count": 4
+    "count": 3.6666
+   },
+   {
+    "strong": "G2206a",
+    "sense": "3",
+    "count": 0.3333
    }
   ],
   "心を知る者": [
@@ -30680,9 +30740,9 @@
     "count": 11.5
    },
    {
-    "strong": "G4894",
-    "sense": "2",
-    "count": 2.5
+    "strong": "G4894a",
+    "sense": "1",
+    "count": 2
    },
    {
     "strong": "G4920",
@@ -33389,7 +33449,7 @@
     "strong": "G4851",
     "sense": "3",
     "qualifier": "他動",
-    "count": 1.6666
+    "count": 1
    }
   ],
   "持ち物": [
@@ -36520,7 +36580,12 @@
    {
     "strong": "G4851",
     "sense": "1",
-    "count": 6.6667
+    "count": 6
+   },
+   {
+    "strong": "G4851a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "有益な": [
@@ -38989,9 +39054,9 @@
     "count": 2.3333
    },
    {
-    "strong": "G4894",
-    "sense": "2",
-    "count": 2.5
+    "strong": "G4894a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "気にかかる": [
@@ -41381,7 +41446,12 @@
     "strong": "G680",
     "sense": "3",
     "qualifier": "能動 ἅπτω",
-    "count": 7
+    "count": 6
+   },
+   {
+    "strong": "G681a",
+    "sense": "1",
+    "count": 1
    }
   ],
   "灯台": [
@@ -42079,7 +42149,12 @@
    {
     "strong": "G2206",
     "sense": "3",
-    "count": 4
+    "count": 3.6666
+   },
+   {
+    "strong": "G2206a",
+    "sense": "3",
+    "count": 0.3333
    }
   ],
   "熱心に努める": [
@@ -42105,7 +42180,12 @@
    {
     "strong": "G2206",
     "sense": "2",
-    "count": 2
+    "count": 1.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "2",
+    "count": 0.3333
    }
   ],
   "熱心に続ける": [
@@ -42120,7 +42200,13 @@
     "strong": "G2206",
     "sense": "1",
     "qualifier": "ねたみ・嫉妬",
-    "count": 6
+    "count": 5.6667
+   },
+   {
+    "strong": "G2206a",
+    "sense": "1",
+    "qualifier": "ねたみ・嫉妬",
+    "count": 0.3334
    }
   ],
   "熱意": [
@@ -43192,7 +43278,7 @@
     "strong": "G1081",
     "sense": "1",
     "qualifier": "まむしの子ら",
-    "count": 5.3334
+    "count": 4
    }
   ],
   "生まれた者": [
@@ -43329,9 +43415,9 @@
   ],
   "産物": [
    {
-    "strong": "G1081",
-    "sense": "2",
-    "count": 1.3333
+    "strong": "G1081a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "産着で包む": [
@@ -44210,7 +44296,12 @@
    {
     "strong": "G4851",
     "sense": "1",
-    "count": 6.6667
+    "count": 6
+   },
+   {
+    "strong": "G4851a",
+    "sense": "1",
+    "count": 1
    },
    {
     "strong": "G5623",
@@ -44879,7 +44970,7 @@
    {
     "strong": "G4894",
     "sense": "1",
-    "count": 1.5
+    "count": 2
    }
   ],
   "知らされる": [
@@ -46423,7 +46514,13 @@
     "strong": "G2927",
     "sense": "1",
     "qualifier": "中性複数・単数",
-    "count": 4.6667
+    "count": 4
+   },
+   {
+    "strong": "G2927a",
+    "sense": "1",
+    "qualifier": "中性複数・単数",
+    "count": 0.6667
    }
   ],
   "秘義": [
@@ -49524,7 +49621,12 @@
    {
     "strong": "G5621",
     "sense": "1",
-    "count": 5
+    "count": 3
+   },
+   {
+    "strong": "G5621a",
+    "sense": "1",
+    "count": 2
    }
   ],
   "耳が聞こえない": [
@@ -50450,7 +50552,12 @@
    {
     "strong": "G1904",
     "sense": "1",
-    "count": 7.3334
+    "count": 6.3334
+   },
+   {
+    "strong": "G1904a",
+    "sense": "1",
+    "count": 1
    },
    {
     "strong": "G1968",
@@ -50764,7 +50871,7 @@
    {
     "strong": "G4894",
     "sense": "1",
-    "count": 1.5
+    "count": 2
    }
   ],
   "自足": [
@@ -58259,7 +58366,7 @@
     "strong": "G4851",
     "sense": "3",
     "qualifier": "他動",
-    "count": 1.6666
+    "count": 1
    }
   ],
   "運命の杯": [
@@ -59014,12 +59121,12 @@
     "strong": "G916",
     "sense": "2",
     "qualifier": "目・心が",
-    "count": 3.5
+    "count": 4.5
    },
    {
     "strong": "G925",
     "sense": "1",
-    "count": 2
+    "count": 1
    }
   ],
   "重く負わせる": [
@@ -59993,7 +60100,12 @@
    {
     "strong": "G1904",
     "sense": "1",
-    "count": 7.3334
+    "count": 6.3334
+   },
+   {
+    "strong": "G1904a",
+    "sense": "1",
+    "count": 1
    },
    {
     "strong": "G1968",
@@ -60275,7 +60387,13 @@
     "strong": "G2927",
     "sense": "1",
     "qualifier": "中性複数・単数",
-    "count": 4.6667
+    "count": 4
+   },
+   {
+    "strong": "G2927a",
+    "sense": "1",
+    "qualifier": "中性複数・単数",
+    "count": 0.6667
    }
   ],
   "隠れた所で": [
@@ -60283,7 +60401,13 @@
     "strong": "G2927",
     "sense": "2",
     "qualifier": "ἐν τῷ κρυπτῷ／ἐν κρυπτῷ",
-    "count": 9.6667
+    "count": 9
+   },
+   {
+    "strong": "G2927a",
+    "sense": "2",
+    "qualifier": "ἐν τῷ κρυφαίῳ",
+    "count": 0.6667
    }
   ],
   "隠れる": [

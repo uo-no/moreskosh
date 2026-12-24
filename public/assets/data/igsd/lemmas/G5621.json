@@ -1,10 +1,10 @@
 {
- "lemma": "ὠτάριον",
+ "lemma": "ὠτίον",
  "lemmaId": "grc:G5621",
  "strong": "G5621",
  "status": "final",
  "collation": "extended",
- "updated": "2026-11-27",
+ "updated": "2026-12-24",
  "senses": [
   {
    "id": "1",
@@ -17,18 +17,16 @@
    "def_es": "Oreja (forma diminutiva): «le cortó la oreja», «cortó la oreja», «sanó la oreja».",
    "def_sv": "Örat (diminutivform): ”högg av hans öra”, ”högg av örat”, ”botade örat”.",
    "layers": {
-    "nt": 5,
+    "nt": 3,
     "lxx": "attested",
     "fathers": "attested"
    },
-   "note": "ヨハネ18:10・18:26、ルカ22:51、マタイ26:51、マルコ14:47。LXX、教父に並行。単一語義。"
+   "note": "ヨハネ18:26、ルカ22:51、マタイ26:51。LXX、教父に並行。単一語義。"
   }
  ],
  "idioms": [],
  "assignments": {
   "n40026051023": "1",
-  "n41014047018": "1",
-  "n43018010018": "1",
   "n43018026014": "1",
   "n42022051012": "1"
  },
@@ -36,8 +34,6 @@
  "layer_notes": "単一語義。新約に無い用法は代表例の範囲では見当たらない。",
  "assignment_sources": {
   "n40026051023": "cite:2",
-  "n41014047018": "cite:2",
-  "n43018010018": "cite:2",
   "n43018026014": "cite:2",
   "n42022051012": "gloss"
  },

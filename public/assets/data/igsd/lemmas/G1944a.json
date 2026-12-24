@@ -1,0 +1,40 @@
+{
+ "lemma": "ἐπάρατος",
+ "lemmaId": "grc:G1944a",
+ "strong": "G1944a",
+ "status": "final",
+ "collation": "extended",
+ "updated": "2026-12-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "のろわれた",
+   "label_en": "accursed",
+   "label_es": "maldito",
+   "label_sv": "förbannad",
+   "def": "のろわれた、呪われた。『律法を知らないこの群衆は、のろわれている』。",
+   "def_en": "Cursed: “this crowd that does not know the law is accursed”.",
+   "def_es": "Que está bajo maldición: «esta gente que no sabe la ley, maldita es».",
+   "def_sv": "Under förbannelse: ”denna hop som inte känner lagen är förbannad”.",
+   "layers": {
+    "nt": 1,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "ヨハネ7:49 の1例のみ。LXX・教父の代表例では確認していない。単一語義。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n43007049010": "1"
+ },
+ "unresolved": [],
+ "layer_notes": "単一語義。LXX・教父の代表例では確認していない。",
+ "token_strongs": [
+  "G1944"
+ ],
+ "assignment_sources": {
+  "n43007049010": "gloss"
+ },
+ "multi_assignments": {}
+}

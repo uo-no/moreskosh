@@ -1,10 +1,10 @@
 {
- "lemma": "γένημα",
+ "lemma": "γέννημα",
  "lemmaId": "grc:G1081",
  "strong": "G1081",
  "status": "final",
  "collation": "extended",
- "updated": "2026-11-27",
+ "updated": "2026-12-24",
  "senses": [
   {
    "id": "1",
@@ -21,41 +21,7 @@
     "lxx": "none",
     "fathers": "none"
    },
-   "note": "ルカ3:7、マタイ12:34・3:7・23:33。語義2との境界は連続的。LXX・教父の代表例では確認していない（LXX の用例は『産物』の意）。"
-  },
-  {
-   "id": "2",
-   "label": "産物・ぶどうの実",
-   "label_en": "produce / fruit of the vine",
-   "label_es": "producto / fruto de la vid",
-   "label_sv": "gröda / vinstockens frukt",
-   "def": "地の産物、ぶどうの実から作ったもの。『ぶどうの実から作ったものを飲む』『ぶどうの実』。",
-   "def_en": "The produce of the earth, what is made from the fruit of the vine: “drink of the fruit of the vine”, “the fruit of the vine”.",
-   "def_es": "El producto de la tierra, lo hecho del fruto de la vid: «beber del fruto de la vid», «el fruto de la vid».",
-   "def_sv": "Jordens avkastning, det som görs av vinstockens frukt: ”dricka av det vinstocken ger”, ”vinstockens frukt”.",
-   "layers": {
-    "nt": 3,
-    "lxx": "attested",
-    "fathers": "none"
-   },
-   "note": "ルカ22:18、マタイ26:29、マルコ14:25。LXX 出エジプト記・レビ記19:25 に並行。教父の用例は無い。語義3との境界は連続的。"
-  },
-  {
-   "id": "3",
-   "label": "収穫",
-   "label_en": "harvest",
-   "label_es": "cosecha",
-   "label_sv": "skörd",
-   "def": "収穫、穀物の実り。『あなたがたの義の収穫を増してくださる』（Ⅱコリ9:10）。",
-   "def_en": "Harvest, the yield of grain: “will increase the harvest of your righteousness” (2 Cor 9:10).",
-   "def_es": "Cosecha, fruto de las mieses: «aumentará los frutos de vuestra justicia» (2 Co 9:10).",
-   "def_sv": "Skörden, sädens avkastning: ”ge er rättfärdighet en rik skörd” (2 Kor 9:10).",
-   "layers": {
-    "nt": 1,
-    "lxx": "attested",
-    "fathers": "none"
-   },
-   "note": "Ⅱコリ9:10 の1例のみ。語義2との境界は連続的。LXX 代表例に並行。教父の用例は無い。"
+   "note": "ルカ3:7、マタイ12:34・3:7・23:33。LXX・教父の代表例では確認していない。単一語義。"
   }
  ],
  "idioms": [],
@@ -66,57 +32,12 @@
   "n42003007009": "1"
  },
  "unresolved": [],
- "layer_notes": "語義区分は用法による。LXX の用例は産物の意で、『子孫』の用法は確認できない。教父の用例は無い。",
+ "layer_notes": "単一語義。LXX・教父の代表例では確認していない。",
  "assignment_sources": {
   "n40003007015": "cite:2",
   "n40012034001": "cite:2",
   "n40023033002": "cite:2",
   "n42003007009": "cite:2"
  },
- "multi_assignments": {
-  "n40026029012": {
-   "senses": [
-    "1",
-    "2",
-    "3"
-   ],
-   "by": "multi-inventory",
-   "class": "A1",
-   "attested": "1",
-   "thin": "1"
-  },
-  "n41014025011": {
-   "senses": [
-    "1",
-    "2",
-    "3"
-   ],
-   "by": "multi-inventory",
-   "class": "A1",
-   "attested": "1",
-   "thin": "1"
-  },
-  "n42022018012": {
-   "senses": [
-    "1",
-    "2",
-    "3"
-   ],
-   "by": "multi-inventory",
-   "class": "A1",
-   "attested": "1",
-   "thin": "1"
-  },
-  "n47009010020": {
-   "senses": [
-    "1",
-    "2",
-    "3"
-   ],
-   "by": "multi-inventory",
-   "class": "A1",
-   "attested": "1",
-   "thin": "1"
-  }
- }
+ "multi_assignments": {}
 }

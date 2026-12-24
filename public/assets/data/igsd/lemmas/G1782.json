@@ -4,7 +4,7 @@
  "strong": "G1782",
  "status": "final",
  "collation": "extended",
- "updated": "2026-11-27",
+ "updated": "2026-12-24",
  "senses": [
   {
    "id": "1",
@@ -12,16 +12,16 @@
    "label_en": "from here / away from here",
    "label_es": "de aquí",
    "label_sv": "härifrån",
-   "def": "ここから、ここを離れて。『さあ、立って、ここから出かけよう』『ここから出て行け』『わたしの国はこの世のものではない』『ここから向こうへ移れ』『ここから飛び降りよ』。",
-   "def_en": "From here, leaving this place: “rise, let us go from here”, “get away from here”, “my kingdom is not from this world”, “move from here to there”, “throw yourself down from here”.",
-   "def_es": "Desde aquí, saliendo de este lugar: «levantaos, vamos de aquí», «sal y vete de aquí», «mi reino no es de aquí», «pásate de aquí allá», «échate de aquí abajo».",
-   "def_sv": "Härifrån, bort från platsen: ”stig upp, vi går härifrån”, ”ge dig av härifrån”, ”mitt rike är inte av denna världen”, ”flytta dig härifrån dit bort”, ”kasta dig ner härifrån”.",
+   "def": "ここから、ここを離れて。『さあ、立って、ここから出かけよう』『ここから出て行け』『わたしの国はこの世のものではない』『ここから飛び降りよ』。",
+   "def_en": "From here, leaving this place: “rise, let us go from here”, “get away from here”, “my kingdom is not from this world”, “throw yourself down from here”.",
+   "def_es": "Desde aquí, saliendo de este lugar: «levantaos, vamos de aquí», «sal y vete de aquí», «mi reino no es de aquí», «échate de aquí abajo».",
+   "def_sv": "Härifrån, bort från platsen: ”stig upp, vi går härifrån”, ”ge dig av härifrån”, ”mitt rike är inte av denna världen”, ”kasta dig ner härifrån”.",
    "layers": {
-    "nt": 8,
+    "nt": 6,
     "lxx": "attested",
     "fathers": "attested"
    },
-   "note": "ヨハネ14:31・2:16・18:36・7:3、ルカ13:31・16:26・4:9、マタイ17:20。LXX 出エジプト記32:7、教父（53.2）に並行。"
+   "note": "ヨハネ14:31・2:16・18:36・7:3、ルカ13:31・4:9。LXX 出エジプト記32:7、教父（53.2）に並行。"
   },
   {
    "id": "2",
@@ -60,10 +60,8 @@
  ],
  "idioms": [],
  "assignments": {
-  "n40017020024": "1",
   "n42004009023": "1",
   "n42013031013": "1",
-  "n42016026016": "1",
   "n43014031020": "1",
   "n43018036042": "1",
   "n43002016009": "1",
@@ -76,10 +74,8 @@
  "unresolved": [],
  "layer_notes": "語義区分は用法（場所／両側／出所）による。",
  "assignment_sources": {
-  "n40017020024": "cite:1",
   "n42004009023": "cite:1",
   "n42013031013": "cite:1",
-  "n42016026016": "cite:1",
   "n43014031020": "cite:1",
   "n43018036042": "cite:1",
   "n43002016009": "cite:1",

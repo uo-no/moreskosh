@@ -1,0 +1,42 @@
+{
+ "lemma": "συνοράω",
+ "lemmaId": "grc:G4894a",
+ "strong": "G4894a",
+ "status": "final",
+ "collation": "extended",
+ "updated": "2026-12-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "悟る・気づく",
+   "label_en": "to realize, to notice",
+   "label_es": "percatarse",
+   "label_sv": "att inse, att märka",
+   "def": "悟る。事に気づく、悟る（アオリスト分詞）。『それを悟って』『これに気づいて』。本文の語形は συνιδών／συνιδόντες。",
+   "def_en": "To become aware of a matter (aorist participle): “when he realized this”, “becoming aware of this”. The forms in the text are συνιδών and συνιδόντες.",
+   "def_es": "Darse cuenta de un asunto (participio aoristo): «al darse cuenta de ello», «percatándose de esto». Las formas del texto son συνιδών y συνιδόντες.",
+   "def_sv": "Att bli varse en sak (aoristparticip): ”när han förstod det”, ”när de märkte detta”. Formerna i texten är συνιδών och συνιδόντες.",
+   "layers": {
+    "nt": 2,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "使徒12:12・14:6。LXX・教父の代表例では確認していない。単一語義。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n44012012001": "1",
+  "n44014006001": "1"
+ },
+ "unresolved": [],
+ "layer_notes": "単一語義。LXX・教父の代表例では確認していない。",
+ "token_strongs": [
+  "G4894"
+ ],
+ "assignment_sources": {
+  "n44012012001": "cite:1",
+  "n44014006001": "single-sense"
+ },
+ "multi_assignments": {}
+}

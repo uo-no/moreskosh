@@ -1,0 +1,40 @@
+{
+ "lemma": "μετατρέπω",
+ "lemmaId": "grc:G3344a",
+ "strong": "G3344a",
+ "status": "final",
+ "collation": "extended",
+ "updated": "2026-12-24",
+ "senses": [
+  {
+   "id": "1",
+   "label": "向きを変える・変える",
+   "label_en": "to turn, to change",
+   "label_es": "volver, cambiar",
+   "label_sv": "att vända, att förvandla",
+   "def": "向きを変える、変えさせる。『悲しみに変えよ』。",
+   "def_en": "To turn around, to change, to cause to change: “let it be turned into mourning”.",
+   "def_es": "Dar la vuelta, cambiar, hacer que algo se transforme: «convertíos en lloro».",
+   "def_sv": "Att vända om, förändra, få att slå om: ”vänd det i sorg”.",
+   "layers": {
+    "nt": 1,
+    "lxx": "none",
+    "fathers": "none"
+   },
+   "note": "ヤコブ4:9 の1例のみ。LXX・教父の代表例では確認していない。単一語義。"
+  }
+ ],
+ "idioms": [],
+ "assignments": {
+  "n59004009011": "1"
+ },
+ "unresolved": [],
+ "layer_notes": "単一語義。LXX・教父の代表例では確認していない。",
+ "token_strongs": [
+  "G3344"
+ ],
+ "assignment_sources": {
+  "n59004009011": "cite:2"
+ },
+ "multi_assignments": {}
+}
