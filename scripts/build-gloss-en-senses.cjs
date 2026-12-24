@@ -1,7 +1,7 @@
 /**
  * build-gloss-en-senses.cjs — 英語UIの語義行（最大3件）用データ生成
  *
- * 源: public/assets/data/abbott-smith.tsv の description_en（Abbott-Smith 原文・
+ * 源: public/assets/data/abbott-smith.tsv（枝番の語の照合に lexicon/lexicon-lite.json も読む）の description_en（Abbott-Smith 原文・
  * パブリックドメイン）。各エントリ冒頭の語義群を機械抽出し、
  * public/assets/data/lexicon/gloss-en-senses.json を生成する。
  *   { "2822": ["called", "invited"], ... }  ← キーは Strong 数字
@@ -39,8 +39,8 @@ function stripParens(s, open, close) {
     return s;
 }
 
-function pickSenses(seg) {
-    let s = seg.split(/\.\s/)[0].trim().replace(/\.$/, '');
+function pickSenses(seg, stop = /\.\s/) {
+    let s = seg.split(stop)[0].trim().replace(/\.$/, '');
     for (const re of QUALIFIER_PREFIX) s = s.replace(re, '');
     const senses = [];
     for (let part of s.split(',')) {
@@ -95,7 +95,12 @@ function extractSenses(descEn) {
         const tail = head.split(':').slice(1).join(':').split(/\.\s/)[0];
         senses = senses.concat(pickSenses(tail)).slice(0, 3);
     }
-    return senses.length ? senses : null;
+    /* 「esp. …」（特に…）の「esp.」を文の切れ目と読むと「esp」だけが語義に残る（#813）。
+       残った esp は落とし、それで空になる語だけ「esp.」を切れ目にせず読み直す。ほかの語の分け方は変えない。 */
+    const isEsp = (x) => /^(but )?esp(\.|\b)/i.test(x);
+    let kept = senses.filter((x) => !isEsp(x));
+    if (!kept.length && senses.length) kept = pickSenses(seg, /(?<!\besp)\.\s/).filter((x) => !isEsp(x));
+    return kept.length ? kept : null;
 }
 
 const lines = fs.readFileSync(TSV, 'utf8').split(/\r?\n/);
@@ -114,6 +119,14 @@ for (const line of lines.slice(1)) {
         out[strong] = senses;
         if (senses.length >= 2) withMulti++; else withOne++;
     }
+}
+/* 枝番付きの語（lexicon-lite の grc:G4319a など）は、キーを枝番まで含めて引く（#813）。同じ番号の行の見出しが
+   その語自身である場合だけ、枝番キーにも同じ語義を置く。見出しが違う行（別の語）の語義は置かない。 */
+const lemmaOf = new Map(lines.slice(1).map((l) => l.split('\t')).map((c) => [(c[0] || '').trim(), (c[1] || '').trim().normalize('NFC')]));
+const lite = JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'lexicon-lite.json'), 'utf8'));
+for (const [id, e] of Object.entries(lite)) {
+    const m = /^grc:G(\d+)([a-z])$/.exec(id);
+    if (m && out[m[1]] && lemmaOf.get(m[1]) === String(e.headword).normalize('NFC')) out[m[1] + m[2]] = out[m[1]];
 }
 fs.writeFileSync(OUT, JSON.stringify(out));
 console.log(`entries: ${total}`);

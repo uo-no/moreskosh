@@ -3950,6 +3950,10 @@ function _asJaMeaning(desc){
     if(!m)return '';
     return m[1].replace(/（[^）]*）/g,'').split(/[；。：]/)[0].trim();
 }
+/* 語義を引く Strong キー。枝番（G987a）・複合番号（575+782）まで含める。数字だけにすると元の番号の別の語の語義が出る（#813）。形が違う値は ''。 */
+function _strongKey(strong){const k=String(strong||'').trim().replace(/^(grc:)?G/i,'').replace(/^0+(?=\d)/,'');return /^\d+(?:[a-z]|(?:\+\d+)+)?$/.test(k)?k:'';}
+/* Abbott-Smith の行。枝番の行が無いときは、同じ番号の行の見出しがその語自身の場合だけ使う（別の語の説明は出さない。#813） */
+function _abbottEntry(key,lemma){if(!_abbottDict||!key)return null;if(_abbottDict[key])return _abbottDict[key];const e=_abbottDict[key.replace(/[a-z]$/,'')];return(e&&_igsdNorm(e.lemma)===_igsdNorm(lemma))?e:null;}
 let _enSensesP=null;
 function _loadEnSenses(){
     if(!_enSensesP)_enSensesP=fetch('../assets/data/lexicon/gloss-en-senses.json').then(r=>r.ok?r.json():null).catch(()=>null);
@@ -3963,20 +3967,20 @@ async function _lemmaMeaning(strong,lemma,toks){
         if(_svMode()||_esMode()){
             const own=_tokMostFreqGloss(toks,_svMode()?_svGlossText:_esGlossText);
             if(own)return own;
-            const num0=String(parseInt(String(strong||'').replace(/\D/g,''),10));
-            if(!strong||num0==='NaN')return '';
-            const d0=await _loadEnSenses();const a0=d0&&d0[num0];
+            const key0=_strongKey(strong);
+            if(!key0)return '';
+            const d0=await _loadEnSenses();const a0=d0&&d0[key0];
             return (Array.isArray(a0)&&a0.length)?String(a0[0]||'').trim():'';
         }
-        const num=String(parseInt(String(strong||'').replace(/\D/g,''),10));
-        if(!strong||num==='NaN')return '';
+        const num=_strongKey(strong);
+        if(!num)return '';
         if(_enMode()){
             const d=await _loadEnSenses();
             const a=d&&d[num];
             return (Array.isArray(a)&&a.length)?String(a[0]||'').trim():'';
         }
         await _loadAbbott();
-        const e=_abbottDict&&_abbottDict[num];
+        const e=_abbottEntry(num,lemma);
         return (e&&_igsdNorm(e.lemma)===_igsdNorm(lemma))?_asJaMeaning(e.description):'';
     }catch(_){return '';}
 }
@@ -5906,7 +5910,7 @@ function _asCollectLemmas(){
             let r=map.get(t.lemma);
             if(!r){r={lemma:t.lemma,strong:null,n:0,gc:new Map()};map.set(t.lemma,r);}
             r.n++;
-            if(!r.strong&&t.strong)r.strong=String(parseInt(String(t.strong).replace(/\D/g,''),10));
+            if(!r.strong&&t.strong)r.strong=_strongKey(t.strong)||null;
             const g=(_enMode()||_esMode())?(_dispGloss(t)||_dispGlossEn(t)):(t.japanese?(Array.isArray(t.japanese)?t.japanese[0]:t.japanese):t.gloss);
             if(g)r.gc.set(g,(r.gc.get(g)||0)+1);
         }
@@ -5919,7 +5923,7 @@ function _asCollectLemmas(){
 let _asFamilyCtx=null;   /* 語族ビューから開いたときの戻り先（rows と query） */
 function _asRenderEntry(query,strongKey){
     _loadAbbott().then(async()=>{
-        const entry=_abbottDict&&strongKey?_abbottDict[strongKey]:null;
+        const entry=_abbottEntry(strongKey,query);
         if(strongKey&&await _asTryOpenIgsd('G'+strongKey,entry&&entry.lemma?entry.lemma:query))return;
         const lemmaEl=document.getElementById('as-modal-lemma');
         const strongEl=document.getElementById('as-modal-strong');
@@ -5992,7 +5996,7 @@ function _asOpen() {
             normalizeGreek(t.lemma) === normalizeGreek(query)
         );
         if (found && found.strong) {
-            strongKey = String(parseInt(String(found.strong).replace(/\D/g, ''), 10));
+            strongKey = _strongKey(found.strong) || null;
         }
     }
 

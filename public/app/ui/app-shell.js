@@ -1264,7 +1264,7 @@ function showAppInfo() {
                 <h3>日本語表示について（Reading Japanese）</h3>
                 <p>このアプリの日本語表示は、一般的な「翻訳」とは異なります。ギリシャ語本文の構造（数・性・人称・格・指示など）を読むための日本語表示です。</p>
                 <p>語形や構造など、本文から決定できる情報だけを反映し、推測による補完や一方的な語義の選択は行いません。原文を起点として保ちながら、読みでたどれる形にしています。</p>
-                <p>詳細な考え方は「Reading Japanese Specification」として公開しています。</p>
+                <p>詳細な考え方は「<a href="/docs/reading-japanese-specification.md" target="_blank" rel="noopener">Reading Japanese Specification</a>」として公開しています。</p>
             </section>
 
             <section>

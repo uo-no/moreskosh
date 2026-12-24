@@ -45,6 +45,18 @@ function lookup(form) {
   }
   return [];
 }
+/* GLAUx が2語に分けて持つ複合語（伝道の書 7:16 の「μη」「-δὲ」）を1語に結ぶ（#816）。形態は後ろの語（接続詞）のもの。表に無い組は止める */
+const JOINED = { 'μή δέ': 'μηδέ' };
+function joinEnclitic(words) {
+  const out = [];
+  for (const w of words) {
+    if (!w.form.startsWith('-')) { out.push(w); continue; }
+    const p = out.pop(); const lemma = p && JOINED[p.lemma + ' ' + w.lemma];
+    if (!lemma || p.after || p.ch !== w.ch || p.v !== w.v) throw new Error(`結び方の決まっていない語 ${w.ch}:${w.v} 「${w.form}」`);
+    out.push({ ...w, form: p.form + w.form.slice(1), lemma });
+  }
+  return out;
+}
 const isName = (form) => { const c = [...form.normalize('NFD')].find((x) => /\p{L}/u.test(x)); return c !== c.toLowerCase(); };
 
 const fixes = []; const fills = []; const gaps = []; const stat = {}; const chapters = new Map(); const lemmas = new Map();
@@ -62,7 +74,7 @@ for (const b of L.BOOKS) {
   if (b.code === 'NEH') continue; // 第2エスドラス書は EZR でまとめて読む
   if (!b.tei) {
     const { words } = L.readGlaux(L.glauxPath(dirs.glaux, b.glaux)); let cur = null; const s = st(b.code);
-    for (const w of words) {
+    for (const w of joinEnclitic(words)) {
       if (!cur || cur.ch !== w.ch || cur.v !== w.v) { cur = { ch: w.ch, v: w.v, w: [] }; put(b.code, w.ch, { v: w.v, w: cur.w }, { base: 'glaux', glaux: '0527-030' }); }
       cur.w.push([w.form, w.after, 'G', w.lemma, w.postag]); s.words++; s.G++; useLemma(w.lemma);
     }

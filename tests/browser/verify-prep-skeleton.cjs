@@ -164,6 +164,21 @@ const bodyBox = (page) => page.evaluate(() => {
   const browser = await chromium.launch();
   const allErrors = [];
 
+  /* ───── #820：行き先の書名が長くても、前／次の範囲は画面内（書名・章節は省略しない） ───── */
+  for (const width of [390, 360, 320]) {
+    const { ctx, page } = await newPage(browser, { width, height: 740 });
+    await page.goto(base + '/prep/rom/8-1-4');
+    await wsReady(page);
+    await page.click('#cmp-pn [data-act="place"]');
+    await page.waitForTimeout(200);
+    const r = await page.evaluate(() => [...document.querySelectorAll('#cmp-place .cmp-sheet-nav .cmp-sbtn, #cmp-place [data-act="pk-go"]')].map((e) => {
+      const q = e.getBoundingClientRect(); const t = e.querySelector('.cmp-sheet-sub');
+      return { l: Math.round(q.left), r: Math.round(q.right), cut: !!t && t.scrollWidth > t.clientWidth + 1 };
+    }));
+    check(`#820 ${width}px：「開く」と前／次の範囲が画面内（ローマ 8:1–4）`, r.length === 3 && r.every((x) => x.l >= 0 && x.r <= width && !x.cut), JSON.stringify(r));
+    await ctx.close();
+  }
+
   /* ───── K1・K2・K10・K11：新約の骨格 ───── */
   {
     const { ctx, page } = await newPage(browser, MOB);
