@@ -562,7 +562,7 @@
        ナビの行＝左に丸ボタン「…」（頻度の低い操作のメニュー）、右に下部ナビのピル（#cmp-mnav）。
        戻る（検索結果・並行箇所などから開く前の箇所へ）の丸ボタンは、戻り先があるときだけ「…」の左に別に出す（「…」は常にメニュー）。
      #cmp-bar は見えない入れ物として、シート（箇所・メニュー・書き出す）だけを持つ（シートは画面に固定して出す）。
-     #725：箇所シートは書｜章｜節の3列スクロール（PC の select とは別の部品。移る処理は同じ navigate） */
+     #725・#808：箇所シートは書 → 章 → 節の順に1面ずつ（章と節は5列の数字の格子。PC の select とは別の部品。移る処理は同じ navigate） */
   const ICO = (name, size, extra) => (window.PrepIcons ? window.PrepIcons.svg(name, Object.assign({ size: size || 20 }, extra || {})) : '');
   function placeShortName() {
     const r = S.ref;
@@ -596,8 +596,8 @@
   function renderMobileBar(books, b, bookOpts, vOpts) {
     const open = !!S.placeOpen;
     const destLine = (dir) => { const t = navDest(dir); return t ? `<span class="cmp-sheet-sub">${esc(t)}</span>` : '<span class="cmp-sheet-sub">ありません</span>'; };
-    /* #725：箇所シートは書｜章｜節の3列スクロール（BibleGreen の箇所シート #209 と同じ形）。節は範囲で選び、「開く」で移る。
-       列の中身は pkRender（選んでいる途中の状態 S.pk から描く。シートを開いたまま描き直しても選んでいる途中を失わない） */
+    /* #725・#808：箇所シートは上の［書｜章｜節］で面を切り替える。書は一覧、章と節は5列の数字の格子。節は範囲で選び、「開く」で移る。
+       面の中身は pkRender（選んでいる途中の状態 S.pk から描く。シートを開いたまま描き直しても選んでいる途中を失わない） */
     $('#cmp-bar').innerHTML = `
       <div class="cmp-settings cmp-sheet cmp-msheet" id="cmp-settings" role="dialog" aria-modal="true" aria-labelledby="cmp-menu-h" hidden><div class="cmp-sheet-bg" data-act="settings-close"></div><div class="cmp-sheet-p">${menuHtml()}</div></div>
       <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>
@@ -605,11 +605,12 @@
         <div class="cmp-sheet-bg" data-act="place-close"></div>
         <div class="cmp-sheet-p cmp-pk-p">
           <div class="cmp-sheet-h"><b id="cmp-place-h">箇所</b><span class="cmp-pk-sel" id="cmp-pk-sel" aria-live="polite"></span><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-act="place-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>
-          <p class="cmp-pk-hint">始めの節、続けて終わりの節を押すと範囲になります。</p>
+          <div class="cmp-pk-steps" id="cmp-pk-steps" role="group" aria-label="選ぶもの">${['book', 'ch', 'v'].map((k) => `<button type="button" class="cmp-pk-step app-menu-item" data-act="pk-step" data-v="${k}" aria-controls="cmp-pk-${k}"></button>`).join('')}</div>
+          <p class="cmp-pk-hint" id="cmp-pk-hint" hidden>始めの節、続けて終わりの節を押すと範囲になります。</p>
           <div class="cmp-pk-cols">
-            <div class="cmp-pk-col cmp-pk-cb" id="cmp-pk-book" role="group" aria-label="書"></div>
-            <div class="cmp-pk-col" id="cmp-pk-ch" role="group" aria-label="章"></div>
-            <div class="cmp-pk-col" id="cmp-pk-v" role="group" aria-label="節"></div>
+            <div class="cmp-pk-col cmp-pk-cb" id="cmp-pk-book" role="group" aria-label="書" hidden></div>
+            <div class="cmp-pk-col cmp-pk-grid" id="cmp-pk-ch" role="group" aria-label="章" hidden></div>
+            <div class="cmp-pk-col cmp-pk-grid" id="cmp-pk-v" role="group" aria-label="節" hidden></div>
           </div>
           <div class="cmp-pk-foot">
             <button type="button" class="cmp-pk-go app-btn app-btn--primary app-btn--lg app-btn--raised" data-act="pk-go"></button>
@@ -737,18 +738,19 @@
       await navigate(spanSegment(p.ch), { keepSpan: true });
     } else await navigate(p);
   }
-  /* ───────── #725：箇所シート（3列）の選択 ─────────
-     書を押す＝選ぶだけ（章・節の列が替わる。今の書に戻したときは今の章）。章を押す＝選ぶだけ（節の列が替わる。節の選択は外す）。
+  /* ───────── #725・#808：箇所シートの選択 ─────────
+     開くと章の面（今の章が分かる）。書の面・節の面へは上の［書｜章｜節］でも移れる。
+     書を押す＝選ぶだけで章の面へ（今の書に戻したときは今の章）。章を押す＝選ぶだけで節の面へ（章を替えたら節の選択は外す）。
      節を押す＝1回目で1節、続けて別の節を押すとその間の範囲（同じ節をもう一度押すと1節のまま）。範囲ができた後に押すと、新しい1節から。
      節を選ばないときは章全体。「開く」で移り、シートを閉じる（移るまでは画面の箇所は変えない）。
-     節の一覧は章ごとに1回だけ取得する（新約＝本文データ、旧約＝口語訳の節。取れないときは節の列を空にし、章全体で開ける） */
+     節の一覧は章ごとに1回だけ取得する（新約＝本文データ、旧約＝口語訳の節。取れないときは節の面に知らせを出し、章全体で開ける） */
   const pkVerseCache = new Map();
   function pkInit() {
     const r = S.ref;
     const bk = bookList().find((x) => x.key === r.book);
     const cv = S.chapterVerses;
     const whole = !!cv.length && r.from === cv[0] && r.to === cv[cv.length - 1];   /* 章全体を開いているときは節を選ばない形（「○章を開く」） */
-    S.pk = { book: r.book, ch: r.ch, max: bk ? bk.chapters : r.ch, from: whole ? null : r.from, to: whole ? null : r.to, anchor: null, verses: cv.slice(), req: 0 };
+    S.pk = { step: 'ch', book: r.book, ch: r.ch, max: bk ? bk.chapters : r.ch, from: whole ? null : r.from, to: whole ? null : r.to, anchor: null, verses: cv.slice(), req: 0 };
     pkVerseCache.set(r.book + '/' + r.ch, S.chapterVerses.slice());
   }
   const pkBookName = (key) => (typeof BOOK_SHORT !== 'undefined' && BOOK_SHORT[key]) || ((bookList().find((x) => x.key === key) || {}).name) || key;
@@ -770,17 +772,27 @@
     const focusKey = had ? had.dataset.act + ':' + had.dataset.v : '';
     bc.innerHTML = nt.map((x) => item('pk-book', x.key, pkBookName(x.key), x.key === p.book)).join('')
       + (ot.length ? '<p class="cmp-pk-g">旧約（自分の訳文だけ）</p>' + ot.map((x) => item('pk-book', x.key, pkBookName(x.key), x.key === p.book)).join('') : '');
-    cc.innerHTML = Array.from({ length: p.max }, (_, i) => item('pk-ch', i + 1, String(i + 1), i + 1 === p.ch, 'cmp-pk-n')).join('');
+    cc.innerHTML = Array.from({ length: p.max }, (_, i) => item('pk-ch', i + 1, String(i + 1), i + 1 === p.ch, 'app-menu-item--cell')).join('');
     if (p.verses == null) vc.innerHTML = '<p class="cmp-pk-g" role="status">読み込んでいます…</p>';
     else if (!p.verses.length) vc.innerHTML = '<p class="cmp-pk-g" role="status">節の一覧を読み込めませんでした。章ごと開けます。</p>';
     else {
       vc.innerHTML = p.verses.map((v) => {
         const on = p.from != null && v >= p.from && v <= p.to;
         const edge = on && (v === p.from || v === p.to) ? ' is-edge' : '';
-        return item('pk-v', v, String(v), on, 'cmp-pk-n' + edge + (p.anchor === v ? ' is-anchor' : ''));
+        return item('pk-v', v, String(v), on, 'app-menu-item--cell' + edge + (p.anchor === v ? ' is-anchor' : ''));
       }).join('');
     }
+    bc.hidden = p.step !== 'book'; cc.hidden = p.step !== 'ch'; vc.hidden = p.step !== 'v';
     [bc, cc, vc].forEach((c, i) => { c.scrollTop = keep[i]; });
+    const stepText = { book: `書 ${pkBookName(p.book)}`, ch: `章 ${p.ch}`, v: `節 ${p.from == null ? '全体' : p.from + (p.to !== p.from ? '–' + p.to : '')}` };
+    root.querySelectorAll('#cmp-pk-steps .cmp-pk-step').forEach((x) => {
+      const on = x.dataset.v === p.step;
+      x.textContent = stepText[x.dataset.v];
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', String(on));
+    });
+    const hint = $('#cmp-pk-hint');
+    if (hint) hint.hidden = p.step !== 'v';
     if (focusKey) { const [fa, fv] = focusKey.split(':'); const f = root.querySelector(`#cmp-place .cmp-pk-i[data-act="${fa}"][data-v="${fv}"]`); if (f) f.focus({ preventScroll: true }); }
     const sel = $('#cmp-pk-sel');
     if (sel) sel.textContent = pkLabel();
@@ -788,7 +800,19 @@
     if (go) go.textContent = p.from == null ? `${pkLabel()}を開く` : `${pkLabel()} を開く`;   /* 「ローマ 1章を開く」「ローマ 3:21–26 を開く」 */
     if (reveal) requestAnimationFrame(() => { for (const c of reveal) pkReveal(c); });
   }
-  /* 列の中で選んでいる行が見えるように、列だけを動かす（ページは動かさない） */
+  /* 面を替える。選んでいる項目が見える位置にし、焦点も新しい面へ移す（押した項目は隠れるので） */
+  function pkStep(step) {
+    S.pk.step = step;
+    pkRender();
+    pkReveal('#cmp-pk-' + step);
+    pkFocus();
+  }
+  function pkFocus() {
+    const c = '#cmp-pk-' + S.pk.step;
+    const f = $(c + ' .cmp-pk-i.on') || $(c + ' .cmp-pk-i') || $(`#cmp-pk-steps [data-v="${S.pk.step}"]`);
+    if (f) f.focus({ preventScroll: true });
+  }
+  /* 面の中で選んでいる項目が見えるように、面だけを動かす（ページは動かさない） */
   function pkReveal(col) {
     const c = $(col);
     if (!c) return;
@@ -823,19 +847,22 @@
   function pkAct(act, val) {
     const p = S.pk;
     if (!p) return;
-    if (act === 'pk-book') {
-      if (val === p.book) return;
+    if (act === 'pk-step') pkStep(val);
+    else if (act === 'pk-book') {
+      if (val === p.book) { pkStep('ch'); return; }
       const bk = bookList().find((x) => x.key === val);
       p.book = val; p.max = bk ? bk.chapters : 1;
       p.ch = val === S.ref.book ? S.ref.ch : 1;
       p.from = null; p.to = null; p.anchor = null;
       pkChapterChanged();
-      pkReveal('#cmp-pk-ch');
+      pkStep('ch');
     } else if (act === 'pk-ch') {
       const n = Number(val);
-      if (n === p.ch) return;
-      p.ch = n; p.from = null; p.to = null; p.anchor = null;
-      pkChapterChanged();
+      if (n !== p.ch) {
+        p.ch = n; p.from = null; p.to = null; p.anchor = null;
+        pkChapterChanged();
+      }
+      pkStep('v');
     } else if (act === 'pk-v') {
       const v = Number(val);
       if (p.anchor == null) { p.from = v; p.to = v; p.anchor = v; }
@@ -851,11 +878,11 @@
     S.placeOpen = !!open;
     const sh = $('#cmp-place');
     const b = root.querySelector('#cmp-pn [data-act="place"]');
-    if (S.placeOpen) { pkInit(); pkRender(['#cmp-pk-book', '#cmp-pk-ch', '#cmp-pk-v']); }
+    if (S.placeOpen) { pkInit(); pkRender(['#cmp-pk-ch']); }
     else S.pk = null;
     if (sh) sh.hidden = !S.placeOpen;
     if (b) b.setAttribute('aria-expanded', String(S.placeOpen));
-    if (S.placeOpen) { const f = $('#cmp-pk-book .cmp-pk-i.on') || $('#cmp-pk-book .cmp-pk-i'); if (f) f.focus({ preventScroll: true }); }
+    if (S.placeOpen) pkFocus();
     else if (b && sh && sh.contains(document.activeElement)) b.focus({ preventScroll: true });
   }
   /* 「…」のメニュー（#723）／PC のアイコンのメニュー（#647）の開閉ボタン */
@@ -5362,7 +5389,7 @@
     if (act === 'prev' || act === 'next') { if (S.placeOpen) setPlaceSheet(false); shift(act === 'next' ? 1 : -1); }
     else if (act === 'place') { closeExport(); setPlaceSheet(!S.placeOpen); }   /* #719：スマホの箇所シート */
     else if (act === 'place-close') setPlaceSheet(false);
-    else if (act === 'pk-book' || act === 'pk-ch' || act === 'pk-v' || act === 'pk-go') pkAct(act, b.dataset.v);   /* #725：箇所シート（3列） */
+    else if (act === 'pk-step' || act === 'pk-book' || act === 'pk-ch' || act === 'pk-v' || act === 'pk-go') pkAct(act, b.dataset.v);   /* #725・#808：箇所シート */
     else if (act === 'settings') { closeExport(); setSettingsOpen($('#cmp-settings').hidden); }
     else if (act === 'settings-close') { setSettingsOpen(false); const sb = settingsBtn(); if (sb) sb.focus({ preventScroll: true }); }   /* #723：「…」のメニューの×・背景 */
     else if (act === 'm-acct' || act === 'm-about') toggleMenuSub(b);
