@@ -117,40 +117,52 @@
    "senses": [
     "2",
     "3",
-    "4"
+    "4",
+    "1"
    ],
    "counts": {
     "2": 6,
     "3": 5,
     "4": 5
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "1"
+   ]
   },
   "n46003007012": {
    "senses": [
     "2",
     "3",
-    "4"
+    "4",
+    "1"
    ],
    "counts": {
     "2": 6,
     "3": 5,
     "4": 5
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "1"
+   ]
   },
   "n47009010018": {
    "senses": [
     "2",
     "3",
-    "4"
+    "4",
+    "1"
    ],
    "counts": {
     "2": 6,
     "3": 5,
     "4": 5
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "1"
+   ]
   },
   "n47010015012": {
    "senses": [

@@ -30,19 +30,19 @@
   },
   "numbering": {
    "nt": 2500,
-   "swete": 2597,
+   "swete": 2595,
    "verse": 16,
    "hand": 9,
    "rahlfs": 62,
    "addition": 29,
    "none": 5,
-   "ja": 11
+   "ja": 13
   }
  },
  "index": {
   "books": 62,
-  "verses": 3391,
-  "links": 5211,
+  "verses": 3392,
+  "links": 5217,
   "booksWithoutHits": [
    "RUT",
    "OBA",
@@ -62,7 +62,7 @@
  "files": [
   [
    "index.json",
-   241227
+   241387
   ],
   [
    "t0-1.json",

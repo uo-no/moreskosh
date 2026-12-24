@@ -613,7 +613,7 @@
         "label_en": "infant / baby",
         "label_es": "niño de pecho / recién nacido",
         "label_sv": "spädbarn / nyfött barn",
-        "count": 5
+        "count": 4.8334
       },
       {
         "id": "2",
@@ -621,7 +621,7 @@
         "label_en": "child in the womb",
         "label_es": "niño en el vientre",
         "label_sv": "barnet i moderlivet",
-        "count": 3
+        "count": 2.8333
       },
       {
         "id": "3",
@@ -629,7 +629,7 @@
         "label_en": "infancy (ἀπὸ βρέφους)",
         "label_es": "niñez (ἀπὸ βρέφους)",
         "label_sv": "barndomen (ἀπὸ βρέφους)",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 8
@@ -5594,7 +5594,7 @@
         "label_en": "servant / attendant",
         "label_es": "siervo / servidor",
         "label_sv": "tjänare / betjänt",
-        "count": 8.8334
+        "count": 8.5834
       },
       {
         "id": "2",
@@ -5602,7 +5602,7 @@
         "label_en": "servant of God / Christ",
         "label_es": "siervo de Dios / de Cristo",
         "label_sv": "Guds / Kristi tjänare",
-        "count": 15.8333
+        "count": 15.5833
       },
       {
         "id": "3",
@@ -5610,7 +5610,7 @@
         "label_en": "church office (deacon)",
         "label_es": "oficio de la iglesia (diácono)",
         "label_sv": "kyrkligt ämbete (diakon)",
-        "count": 0
+        "count": 0.75
       },
       {
         "id": "4",
@@ -5618,7 +5618,7 @@
         "label_en": "ruler as one who serves God",
         "label_es": "gobernante como quien sirve a Dios",
         "label_sv": "styresman som Guds tjänare",
-        "count": 4.3333
+        "count": 4.0833
       }
     ],
     "total": 29
@@ -7065,7 +7065,7 @@
         "label_en": "to be worth more / surpass",
         "label_es": "valer más / aventajar",
         "label_sv": "att vara mer värd / överträffa",
-        "count": 7
+        "count": 6.6667
       },
       {
         "id": "2",
@@ -7073,7 +7073,7 @@
         "label_en": "to differ",
         "label_es": "diferir / ser distinto",
         "label_sv": "att skilja sig",
-        "count": 3
+        "count": 2.6667
       },
       {
         "id": "3",
@@ -7081,7 +7081,7 @@
         "label_en": "the things that excel (τὰ διαφέροντα)",
         "label_es": "lo mejor (τὰ διαφέροντα)",
         "label_sv": "det väsentliga (τὰ διαφέροντα)",
-        "count": 0
+        "count": 0.6666
       },
       {
         "id": "4",
@@ -12325,7 +12325,7 @@
         "label_en": "to enter (a person into a place)",
         "label_es": "entrar (una persona en un lugar)",
         "label_sv": "att gå in (människa till en plats)",
-        "count": 13
+        "count": 12.8334
       },
       {
         "id": "2",
@@ -12333,7 +12333,7 @@
         "label_en": "to go in (food, things)",
         "label_es": "entrar (alimentos, cosas)",
         "label_sv": "att gå in (mat, ting)",
-        "count": 5
+        "count": 4.8333
       },
       {
         "id": "3",
@@ -12341,7 +12341,7 @@
         "label_en": "to come in (desires)",
         "label_es": "entrar (deseos)",
         "label_sv": "att tränga in (begär)",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 18
@@ -15148,7 +15148,7 @@
         "label_en": "lesser, inferior",
         "label_es": "menor, inferior",
         "label_sv": "ringare, sämre",
-        "count": 0
+        "count": 0.6667
       },
       {
         "id": "2",
@@ -15156,7 +15156,7 @@
         "label_en": "younger",
         "label_es": "menor (de edad)",
         "label_sv": "yngre",
-        "count": 2
+        "count": 1.6667
       },
       {
         "id": "3",
@@ -15164,7 +15164,7 @@
         "label_en": "under (a minimum)",
         "label_es": "de menos de",
         "label_sv": "under",
-        "count": 2
+        "count": 1.6666
       }
     ],
     "total": 4
@@ -20066,7 +20066,7 @@
         "label_en": "from outside / outside (place)",
         "label_es": "desde fuera / fuera (lugar)",
         "label_sv": "utifrån / utanför (plats)",
-        "count": 6
+        "count": 5.8334
       },
       {
         "id": "2",
@@ -20074,7 +20074,7 @@
         "label_en": "outside / outward appearance",
         "label_es": "exterior / apariencia",
         "label_sv": "utsida / yttre sken",
-        "count": 7
+        "count": 6.8333
       },
       {
         "id": "3",
@@ -20082,7 +20082,7 @@
         "label_en": "outsiders (οἱ ἔξωθεν)",
         "label_es": "los de fuera (οἱ ἔξωθεν)",
         "label_sv": "de utanförstående (οἱ ἔξωθεν)",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 13
@@ -22469,7 +22469,7 @@
         "label_en": "to lie on, to be placed on",
         "label_es": "estar encima, estar puesto sobre",
         "label_sv": "att ligga på, att vara lagd på",
-        "count": 3.5
+        "count": 3.3334
       },
       {
         "id": "2",
@@ -22477,7 +22477,7 @@
         "label_en": "to press upon",
         "label_es": "apremiar, acosar",
         "label_sv": "att tränga på, att ligga över",
-        "count": 3.5
+        "count": 3.3333
       },
       {
         "id": "3",
@@ -22485,7 +22485,7 @@
         "label_en": "to keep demanding insistently",
         "label_es": "insistir con vehemencia",
         "label_sv": "att envist ansätta",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 7
@@ -22545,7 +22545,7 @@
         "label_en": "to take hold of / take by the hand",
         "label_es": "asir / tomar de la mano",
         "label_sv": "att gripa tag i / ta i handen",
-        "count": 11.3334
+        "count": 11.1667
       },
       {
         "id": "2",
@@ -22561,7 +22561,7 @@
         "label_en": "to catch (someone in words)",
         "label_es": "sorprender (en sus palabras)",
         "label_sv": "att ansätta (någon för dennes ord)",
-        "count": 3.3333
+        "count": 3.1667
       },
       {
         "id": "4",
@@ -22569,7 +22569,7 @@
         "label_en": "to help / lend a hand",
         "label_es": "ayudar / tender la mano",
         "label_sv": "att hjälpa / räcka en hand",
-        "count": 3.3333
+        "count": 3.1666
       },
       {
         "id": "5",
@@ -22577,7 +22577,7 @@
         "label_en": "to take firm hold of (life, a promise)",
         "label_es": "asirse firmemente (de la vida, de la promesa)",
         "label_sv": "att gripa fast om (livet, löftet)",
-        "count": 0
+        "count": 0.5
       }
     ],
     "total": 19
@@ -23313,7 +23313,7 @@
         "label_en": "to visit (a person)",
         "label_es": "visitar (a personas)",
         "label_sv": "att besöka / se till (människor)",
-        "count": 6
+        "count": 5.8334
       },
       {
         "id": "2",
@@ -23321,7 +23321,7 @@
         "label_en": "to look upon / visit (of God)",
         "label_es": "cuidar de / visitar (Dios)",
         "label_sv": "att se till / besöka (om Gud)",
-        "count": 5
+        "count": 4.8333
       },
       {
         "id": "3",
@@ -23329,7 +23329,7 @@
         "label_en": "to pick out / look for",
         "label_es": "escoger / buscar",
         "label_sv": "att utse / söka ut",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 11
@@ -23952,7 +23952,7 @@
         "label_en": "to accomplish / complete",
         "label_es": "llevar a cabo / perfeccionar",
         "label_sv": "att fullborda / slutföra",
-        "count": 5
+        "count": 4.8334
       },
       {
         "id": "2",
@@ -23960,7 +23960,7 @@
         "label_en": "to perform / erect (rites, tabernacle)",
         "label_es": "celebrar / erigir (culto, tabernáculo)",
         "label_sv": "att förrätta / uppföra (kult, tabernakel)",
-        "count": 5
+        "count": 4.8333
       },
       {
         "id": "3",
@@ -23968,7 +23968,7 @@
         "label_en": "to undergo the same sufferings",
         "label_es": "experimentar los mismos padecimientos",
         "label_sv": "att genomgå samma lidanden",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 10
@@ -24007,7 +24007,7 @@
         "label_en": "to place (on) / lay on",
         "label_es": "poner (sobre) / imponer",
         "label_sv": "att lägga (på) / lägga på",
-        "count": 11.2
+        "count": 11.1667
       },
       {
         "id": "2",
@@ -24015,7 +24015,7 @@
         "label_en": "to lay on hands",
         "label_es": "imponer las manos",
         "label_sv": "att lägga händerna på",
-        "count": 19.2
+        "count": 19.1667
       },
       {
         "id": "3",
@@ -24023,7 +24023,7 @@
         "label_en": "to lay on / inflict (burden / blow / harm)",
         "label_es": "imponer / infligir (carga / golpe / daño)",
         "label_sv": "att lägga på / tillfoga (börda / slag / skada)",
-        "count": 5.2
+        "count": 5.1667
       },
       {
         "id": "4",
@@ -24031,7 +24031,7 @@
         "label_en": "to add",
         "label_es": "añadir",
         "label_sv": "att lägga till",
-        "count": 0
+        "count": 0.1667
       },
       {
         "id": "5",
@@ -24039,7 +24039,7 @@
         "label_en": "to give a name",
         "label_es": "poner nombre",
         "label_sv": "att ge ett namn",
-        "count": 2.2
+        "count": 2.1666
       },
       {
         "id": "6",
@@ -24047,7 +24047,7 @@
         "label_en": "to attack / do harm (middle)",
         "label_es": "atacar / hacer daño (voz media)",
         "label_sv": "att anfalla / skada (medium)",
-        "count": 1.2
+        "count": 1.1666
       }
     ],
     "total": 39
@@ -26794,7 +26794,7 @@
         "label_en": "praise (to God, Christ)",
         "label_es": "alabanza (a Dios, a Cristo)",
         "label_sv": "lovprisning (till Gud, Kristus)",
-        "count": 4
+        "count": 3.5834
       },
       {
         "id": "2",
@@ -26802,7 +26802,7 @@
         "label_en": "blessing (given, received)",
         "label_es": "bendición (impartida, recibida)",
         "label_sv": "välsignelse (given, mottagen)",
-        "count": 8
+        "count": 7.5833
       },
       {
         "id": "3",
@@ -26810,7 +26810,7 @@
         "label_en": "(cup) of blessing",
         "label_es": "(copa) de bendición",
         "label_sv": "välsignelsens (bägare)",
-        "count": 0
+        "count": 0.25
       },
       {
         "id": "4",
@@ -26818,7 +26818,7 @@
         "label_en": "generous gift",
         "label_es": "don generoso",
         "label_sv": "frikostig gåva",
-        "count": 0
+        "count": 1
       },
       {
         "id": "5",
@@ -26826,7 +26826,7 @@
         "label_en": "flattery (smooth words)",
         "label_es": "lisonja (palabras hábiles)",
         "label_sv": "smicker (fagert tal)",
-        "count": 4
+        "count": 3.5833
       }
     ],
     "total": 16
@@ -27605,7 +27605,7 @@
         "label_en": "to make glad (active)",
         "label_es": "alegrar (activa)",
         "label_sv": "att göra glad (aktivt)",
-        "count": 0
+        "count": 0.3334
       },
       {
         "id": "2",
@@ -27613,7 +27613,7 @@
         "label_en": "to rejoice / be glad",
         "label_es": "alegrarse / regocijarse",
         "label_sv": "att glädjas / fröjdas",
-        "count": 7
+        "count": 6.8333
       },
       {
         "id": "3",
@@ -27621,7 +27621,7 @@
         "label_en": "to feast / make merry",
         "label_es": "banquetear / pasarlo bien",
         "label_sv": "att festa / göra sig glada dagar",
-        "count": 7
+        "count": 6.8333
       }
     ],
     "total": 14
@@ -28056,7 +28056,7 @@
         "label_en": "to come up and stand by / appear",
         "label_es": "acercarse y ponerse al lado / aparecerse",
         "label_sv": "att komma fram och ställa sig intill / visa sig",
-        "count": 9.5
+        "count": 9.3334
       },
       {
         "id": "2",
@@ -28064,7 +28064,7 @@
         "label_en": "to come upon / impend (suddenly, with hostility)",
         "label_es": "sobrevenir / echarse encima (de repente, con hostilidad)",
         "label_sv": "att överfalla / bryta in (plötsligt, fientligt)",
-        "count": 11.5
+        "count": 11.3333
       },
       {
         "id": "3",
@@ -28072,7 +28072,7 @@
         "label_en": "to be ready (in season) / be diligent",
         "label_es": "estar preparado (a tiempo) / aplicarse",
         "label_sv": "att vara beredd (i tid) / vara ivrig",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 21
@@ -34896,7 +34896,7 @@
         "label_en": "to appoint / put in office",
         "label_es": "nombrar / constituir (en un cargo)",
         "label_sv": "att tillsätta / insätta (i en uppgift eller ställning)",
-        "count": 9.8334
+        "count": 9.75
       },
       {
         "id": "2",
@@ -34904,7 +34904,7 @@
         "label_en": "to put in charge (set over)",
         "label_es": "poner al frente (encargar la administración)",
         "label_sv": "att sätta över (anförtro förvaltningen)",
-        "count": 5.8333
+        "count": 5.75
       },
       {
         "id": "3",
@@ -34912,7 +34912,7 @@
         "label_en": "to make into / cause to be (a state)",
         "label_es": "hacer / constituir en (un estado)",
         "label_sv": "att göra till (försätta i ett tillstånd)",
-        "count": 5.3333
+        "count": 5.25
       },
       {
         "id": "4",
@@ -34920,7 +34920,7 @@
         "label_en": "to conduct / escort",
         "label_es": "conducir / acompañar hasta el destino",
         "label_sv": "att föra / ledsaga fram",
-        "count": 0
+        "count": 0.25
       }
     ],
     "total": 21
@@ -39738,7 +39738,7 @@
         "label_en": "to hold fast (teaching, faith)",
         "label_es": "retener / mantener firme (enseñanza, fe)",
         "label_sv": "att hålla fast (lära, tro)",
-        "count": 9.5
+        "count": 9.45
       },
       {
         "id": "2",
@@ -39754,7 +39754,7 @@
         "label_en": "to restrain / hold back / suppress",
         "label_es": "detener / retener / reprimir",
         "label_sv": "att hålla tillbaka / hindra / undertrycka",
-        "count": 2.5
+        "count": 2.45
       },
       {
         "id": "4",
@@ -39762,7 +39762,7 @@
         "label_en": "to bind (the law)",
         "label_es": "sujetar (la ley)",
         "label_sv": "att hålla bunden (lagen)",
-        "count": 0
+        "count": 0.2
       },
       {
         "id": "5",
@@ -39770,7 +39770,7 @@
         "label_en": "to occupy (a seat)",
         "label_es": "ocupar (un sitio)",
         "label_sv": "att inta (en plats)",
-        "count": 2
+        "count": 1.95
       },
       {
         "id": "6",
@@ -39778,7 +39778,7 @@
         "label_en": "to head for (shore, with a ship)",
         "label_es": "dirigir (la nave a la playa)",
         "label_sv": "att hålla in mot (stranden)",
-        "count": 2
+        "count": 1.95
       }
     ],
     "total": 17
@@ -42016,7 +42016,7 @@
         "label_en": "lot",
         "label_es": "suerte (sorteo)",
         "label_sv": "lott",
-        "count": 6.6667
+        "count": 6.5834
       },
       {
         "id": "2",
@@ -42024,7 +42024,7 @@
         "label_en": "allotment / share",
         "label_es": "porción / parte",
         "label_sv": "andel / tilldelning",
-        "count": 1.6667
+        "count": 1.5833
       },
       {
         "id": "3",
@@ -42032,7 +42032,7 @@
         "label_en": "inheritance (of the saints)",
         "label_es": "herencia (de los santos)",
         "label_sv": "arvslott (de heligas)",
-        "count": 2.6666
+        "count": 2.5833
       },
       {
         "id": "4",
@@ -42040,7 +42040,7 @@
         "label_en": "those entrusted",
         "label_es": "los encomendados",
         "label_sv": "de anförtrodda",
-        "count": 0
+        "count": 0.25
       }
     ],
     "total": 11
@@ -44910,7 +44910,7 @@
         "label_en": "creation (the beginning)",
         "label_es": "creación (el principio)",
         "label_sv": "skapelsen (begynnelsen)",
-        "count": 3.75
+        "count": 3.7
       },
       {
         "id": "2",
@@ -44918,7 +44918,7 @@
         "label_en": "the whole creation / all created things",
         "label_es": "toda la creación",
         "label_sv": "hela skapelsen / allt skapat",
-        "count": 10.0834
+        "count": 10.0334
       },
       {
         "id": "3",
@@ -44926,7 +44926,7 @@
         "label_en": "new creation",
         "label_es": "nueva creación",
         "label_sv": "ny skapelse",
-        "count": 2.5833
+        "count": 2.5333
       },
       {
         "id": "4",
@@ -44934,7 +44934,7 @@
         "label_en": "creature / created thing",
         "label_es": "criatura / cosa creada",
         "label_sv": "skapad varelse",
-        "count": 2.5833
+        "count": 2.5333
       },
       {
         "id": "5",
@@ -44942,7 +44942,7 @@
         "label_en": "(human) institution / order",
         "label_es": "institución / orden (humano)",
         "label_sv": "(mänsklig) ordning / institution",
-        "count": 0
+        "count": 0.2
       }
     ],
     "total": 19
@@ -46841,7 +46841,7 @@
         "label_en": "each / apiece (distribution)",
         "label_es": "cada uno / a razón de (distribución)",
         "label_sv": "vardera / i taget (fördelning)",
-        "count": 8.5
+        "count": 8.3334
       },
       {
         "id": "2",
@@ -46849,7 +46849,7 @@
         "label_en": "among / between (ἀνὰ μέσον)",
         "label_es": "entre / en medio de (ἀνὰ μέσον)",
         "label_sv": "bland / mitt i (ἀνὰ μέσον)",
-        "count": 4.5
+        "count": 4.3333
       },
       {
         "id": "3",
@@ -46857,7 +46857,7 @@
         "label_en": "in turn (ἀνὰ μέρος)",
         "label_es": "por turno (ἀνὰ μέρος)",
         "label_sv": "i tur och ordning (ἀνὰ μέρος)",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 13
@@ -51998,7 +51998,7 @@
         "label_en": "measure (vessel)",
         "label_es": "medida (recipiente)",
         "label_sv": "mått (kärl)",
-        "count": 2.6667
+        "count": 2.5834
       },
       {
         "id": "2",
@@ -52006,7 +52006,7 @@
         "label_en": "measuring rod / measurement",
         "label_es": "caña de medir / medida",
         "label_sv": "mätstav / mått",
-        "count": 2.6667
+        "count": 2.5833
       },
       {
         "id": "3",
@@ -52014,7 +52014,7 @@
         "label_en": "share / degree (allotted)",
         "label_es": "porción / grado (asignado)",
         "label_sv": "mått / grad (tilldelad andel)",
-        "count": 8.6666
+        "count": 8.5833
       },
       {
         "id": "4",
@@ -52022,7 +52022,7 @@
         "label_en": "full measure (of sin)",
         "label_es": "medida colmada (del pecado)",
         "label_sv": "(syndernas) mått",
-        "count": 0
+        "count": 0.25
       }
     ],
     "total": 14
@@ -52082,7 +52082,7 @@
         "label_en": "until (time)",
         "label_es": "hasta (tiempo)",
         "label_sv": "till / ända till (tid)",
-        "count": 14.5
+        "count": 13.8334
       },
       {
         "id": "2",
@@ -52090,7 +52090,7 @@
         "label_en": "to the point of (degree)",
         "label_es": "hasta el punto de (grado)",
         "label_sv": "ända till (grad)",
-        "count": 0
+        "count": 1.3333
       },
       {
         "id": "3",
@@ -52098,7 +52098,7 @@
         "label_en": "as far as (place)",
         "label_es": "hasta (lugar)",
         "label_sv": "ända till (plats)",
-        "count": 3.5
+        "count": 2.8333
       }
     ],
     "total": 18
@@ -52431,7 +52431,7 @@
         "label_en": "never",
         "label_es": "nunca / jamás",
         "label_sv": "aldrig någonsin",
-        "count": 3
+        "count": 2.9167
       },
       {
         "id": "2",
@@ -52439,7 +52439,7 @@
         "label_en": "lest / so that not",
         "label_es": "no sea que / para que no",
         "label_sv": "för att inte / så att inte",
-        "count": 17
+        "count": 16.9167
       },
       {
         "id": "3",
@@ -52447,7 +52447,7 @@
         "label_en": "could it be that …?",
         "label_es": "¿acaso …?",
         "label_sv": "kan det möjligen vara så att …?",
-        "count": 5
+        "count": 4.9166
       },
       {
         "id": "4",
@@ -52455,7 +52455,7 @@
         "label_en": "perhaps / it may be",
         "label_es": "quizá / tal vez",
         "label_sv": "kanske / möjligen",
-        "count": 0
+        "count": 0.25
       }
     ],
     "total": 25
@@ -52581,7 +52581,7 @@
         "label_en": "surely not …? (expecting “no”)",
         "label_es": "¿acaso …? (se espera «no»)",
         "label_sv": "inte skulle väl …? (väntar nej)",
-        "count": 10
+        "count": 9.8334
       },
       {
         "id": "2",
@@ -52597,7 +52597,7 @@
         "label_en": "unless / unless perhaps (εἰ μήτι)",
         "label_es": "a no ser que (εἰ μήτι)",
         "label_sv": "såvida inte (εἰ μήτι)",
-        "count": 4
+        "count": 3.8333
       },
       {
         "id": "4",
@@ -52605,7 +52605,7 @@
         "label_en": "did I then perhaps …? (μήτι ἄρα)",
         "label_es": "¿acaso entonces …? (μήτι ἄρα)",
         "label_sv": "handlade jag då kanske …? (μήτι ἄρα)",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 17
@@ -62265,7 +62265,7 @@
         "label_en": "to discipline / train by chastening",
         "label_es": "disciplinar / corregir para formar",
         "label_sv": "att tukta / fostra genom aga",
-        "count": 6
+        "count": 5.6667
       },
       {
         "id": "2",
@@ -62281,7 +62281,7 @@
         "label_en": "to educate / instruct",
         "label_es": "educar / instruir",
         "label_sv": "att utbilda / uppfostra",
-        "count": 5.5
+        "count": 5.1667
       },
       {
         "id": "4",
@@ -62289,7 +62289,7 @@
         "label_en": "to correct (opponents)",
         "label_es": "corregir (a los que se oponen)",
         "label_sv": "att tillrättavisa (motståndare)",
-        "count": 0
+        "count": 0.6666
       }
     ],
     "total": 13
@@ -68238,7 +68238,7 @@
         "label_en": "possession, God’s own people",
         "label_es": "posesión, pueblo adquirido",
         "label_sv": "egendom, Guds egendomsfolk",
-        "count": 3
+        "count": 2.6667
       },
       {
         "id": "2",
@@ -68246,7 +68246,7 @@
         "label_en": "obtaining",
         "label_es": "obtención",
         "label_sv": "vinnande",
-        "count": 0
+        "count": 0.6667
       },
       {
         "id": "3",
@@ -68254,7 +68254,7 @@
         "label_en": "preservation, saving",
         "label_es": "preservación, salvación",
         "label_sv": "bevarande, räddning",
-        "count": 2
+        "count": 1.6666
       }
     ],
     "total": 5
@@ -69160,7 +69160,7 @@
         "label_en": "to seize / arrest",
         "label_es": "prender / arrestar",
         "label_sv": "att gripa / arrestera",
-        "count": 10
+        "count": 9.6667
       },
       {
         "id": "2",
@@ -69168,7 +69168,7 @@
         "label_en": "to take by the hand",
         "label_es": "tomar de la mano",
         "label_sv": "att fatta handen",
-        "count": 2
+        "count": 1.6667
       },
       {
         "id": "3",
@@ -69176,7 +69176,7 @@
         "label_en": "to catch (fish)",
         "label_es": "pescar (peces)",
         "label_sv": "att fånga (fisk)",
-        "count": 0
+        "count": 0.6666
       }
     ],
     "total": 12
@@ -71039,7 +71039,7 @@
         "label_en": "of the Spirit / belonging to the Spirit",
         "label_es": "del Espíritu / perteneciente al Espíritu",
         "label_sv": "från Anden / tillhörande Anden",
-        "count": 16.1667
+        "count": 15.8334
       },
       {
         "id": "2",
@@ -71047,7 +71047,7 @@
         "label_en": "person led by the Spirit (spiritual person)",
         "label_es": "persona guiada por el Espíritu (persona espiritual)",
         "label_sv": "människa ledd av Anden (andlig människa)",
-        "count": 6.1667
+        "count": 5.8333
       },
       {
         "id": "3",
@@ -71055,7 +71055,7 @@
         "label_en": "spiritual forces",
         "label_es": "fuerzas espirituales",
         "label_sv": "andliga makter",
-        "count": 3.6666
+        "count": 3.3333
       },
       {
         "id": "4",
@@ -71063,7 +71063,7 @@
         "label_en": "resurrection body (body of the Spirit)",
         "label_es": "cuerpo de la resurrección (cuerpo del Espíritu)",
         "label_sv": "uppståndelsekropp (Andens kropp)",
-        "count": 0
+        "count": 1
       }
     ],
     "total": 26
@@ -72837,7 +72837,7 @@
         "label_en": "to give to drink",
         "label_es": "dar de beber",
         "label_sv": "att ge att dricka",
-        "count": 11.5
+        "count": 11
       },
       {
         "id": "2",
@@ -72845,7 +72845,7 @@
         "label_en": "to water (plants)",
         "label_es": "regar (plantas)",
         "label_sv": "att vattna (växter)",
-        "count": 0
+        "count": 1
       },
       {
         "id": "3",
@@ -72853,7 +72853,7 @@
         "label_en": "to give to drink (milk, Spirit, wine; figurative)",
         "label_es": "dar de beber (leche, Espíritu, vino; figurado)",
         "label_sv": "att ge att dricka (mjölk, Anden, vin; bildligt)",
-        "count": 3.5
+        "count": 3
       }
     ],
     "total": 15
@@ -73572,7 +73572,7 @@
         "label_en": "to go ahead / precede (walk in front)",
         "label_es": "ir delante / preceder (avanzar al frente)",
         "label_sv": "att gå före / gå i förväg (gå framför)",
-        "count": 13
+        "count": 12.8334
       },
       {
         "id": "2",
@@ -73580,7 +73580,7 @@
         "label_en": "to bring out (before people)",
         "label_es": "sacar / hacer comparecer (ante la gente)",
         "label_sv": "att föra ut / föra fram (inför folk)",
-        "count": 5
+        "count": 4.8333
       },
       {
         "id": "3",
@@ -73596,7 +73596,7 @@
         "label_en": "to go too far (run ahead)",
         "label_es": "excederse (ir demasiado lejos)",
         "label_sv": "att gå för långt (överskrida gränsen)",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 20
@@ -75386,7 +75386,7 @@
         "label_en": "to wait for (a person, news)",
         "label_es": "esperar (a una persona, noticias)",
         "label_sv": "att vänta på (människa, besked)",
-        "count": 9.5
+        "count": 9
       },
       {
         "id": "2",
@@ -75394,7 +75394,7 @@
         "label_en": "to expect",
         "label_es": "prever / suponer",
         "label_sv": "att förvänta sig",
-        "count": 6.5
+        "count": 6
       },
       {
         "id": "3",
@@ -75402,7 +75402,7 @@
         "label_en": "to look forward to (promise, end time)",
         "label_es": "aguardar (promesa, escatológico)",
         "label_sv": "att emotse (löfte, den yttersta tiden)",
-        "count": 0
+        "count": 1
       }
     ],
     "total": 16
@@ -78389,7 +78389,7 @@
         "label_en": "to burn, to be aflame",
         "label_es": "arder, encenderse",
         "label_sv": "att brinna, att flamma upp",
-        "count": 2.5
+        "count": 2.1667
       },
       {
         "id": "2",
@@ -78397,7 +78397,7 @@
         "label_en": "to be refined in a furnace",
         "label_es": "ser refinado",
         "label_sv": "att luttras i eld",
-        "count": 3.5
+        "count": 3.1667
       },
       {
         "id": "3",
@@ -78405,7 +78405,7 @@
         "label_en": "to burn (with desire or indignation)",
         "label_es": "abrasarse (de pasión o indignación)",
         "label_sv": "att brinna (av begär eller harm)",
-        "count": 0
+        "count": 0.6666
       }
     ],
     "total": 6
@@ -79897,7 +79897,7 @@
         "label_en": "to blow a trumpet",
         "label_es": "tocar la trompeta",
         "label_sv": "att blåsa i basun",
-        "count": 10.5
+        "count": 10.3334
       },
       {
         "id": "2",
@@ -79905,7 +79905,7 @@
         "label_en": "the trumpet sounds (impersonal)",
         "label_es": "suena la trompeta (impersonal)",
         "label_sv": "basunen ljuder (opersonligt)",
-        "count": 0
+        "count": 0.3333
       },
       {
         "id": "3",
@@ -79913,7 +79913,7 @@
         "label_en": "to trumpet (figurative)",
         "label_es": "pregonar a toque de trompeta (figurado)",
         "label_sv": "att basunera ut (bildligt)",
-        "count": 1.5
+        "count": 1.3333
       }
     ],
     "total": 12
@@ -82803,7 +82803,7 @@
         "label_en": "seed (of a plant)",
         "label_es": "semilla (de una planta)",
         "label_sv": "frö (av en växt)",
-        "count": 11
+        "count": 10.8334
       },
       {
         "id": "2",
@@ -82811,7 +82811,7 @@
         "label_en": "offspring (by descent)",
         "label_es": "descendencia (por linaje)",
         "label_sv": "avkomma (genom börd)",
-        "count": 13.5
+        "count": 13.3333
       },
       {
         "id": "3",
@@ -82835,7 +82835,7 @@
         "label_en": "seed (of God) / source of life",
         "label_es": "simiente (de Dios) / fuente de vida",
         "label_sv": "säd (Guds) / livets källa",
-        "count": 0
+        "count": 0.3333
       },
       {
         "id": "6",
@@ -84133,7 +84133,7 @@
         "label_en": "elements",
         "label_es": "elementos",
         "label_sv": "element",
-        "count": 0
+        "count": 0.6667
       },
       {
         "id": "2",
@@ -84141,7 +84141,7 @@
         "label_en": "elemental principles or spirits of the world (disputed)",
         "label_es": "principios o espíritus elementales del mundo (discutido)",
         "label_sv": "världens grundmakter eller andar (omtvistat)",
-        "count": 4
+        "count": 3.6667
       },
       {
         "id": "3",
@@ -84149,7 +84149,7 @@
         "label_en": "rudiments, basics (of teaching)",
         "label_es": "rudimentos (de la enseñanza)",
         "label_sv": "begynnelsegrunder",
-        "count": 3
+        "count": 2.6666
       }
     ],
     "total": 7
@@ -90346,7 +90346,7 @@
         "label_en": "to stir up (water)",
         "label_es": "agitar (el agua)",
         "label_sv": "att röra upp (vatten)",
-        "count": 0
+        "count": 0.3334
       },
       {
         "id": "2",
@@ -90354,7 +90354,7 @@
         "label_en": "to trouble / disturb",
         "label_es": "turbar / perturbar",
         "label_sv": "att oroa / uppröra",
-        "count": 12.5
+        "count": 12.3333
       },
       {
         "id": "3",
@@ -90362,7 +90362,7 @@
         "label_en": "to unsettle / confuse (people, church)",
         "label_es": "inquietar / confundir (gente, iglesia)",
         "label_sv": "att förvilla / skapa förvirring (folk, församling)",
-        "count": 4.5
+        "count": 4.3333
       }
     ],
     "total": 17
@@ -90442,7 +90442,7 @@
         "label_en": "to appoint / assign / direct",
         "label_es": "ordenar / asignar / señalar",
         "label_sv": "att förordna / tilldela / anvisa",
-        "count": 6.5
+        "count": 6.3334
       },
       {
         "id": "2",
@@ -90450,7 +90450,7 @@
         "label_en": "to devote oneself",
         "label_es": "dedicarse",
         "label_sv": "att ägna sig",
-        "count": 0
+        "count": 0.3333
       },
       {
         "id": "3",
@@ -90458,7 +90458,7 @@
         "label_en": "appointed (disputed)",
         "label_es": "ordenados (discutido)",
         "label_sv": "bestämda (omtvistat)",
-        "count": 1.5
+        "count": 1.3333
       }
     ],
     "total": 8
@@ -91231,7 +91231,7 @@
         "label_en": "to finish / complete",
         "label_es": "terminar / completar",
         "label_sv": "att fullborda / avsluta",
-        "count": 18
+        "count": 17.5
       },
       {
         "id": "2",
@@ -91247,7 +91247,7 @@
         "label_en": "to carry out / pay (do)",
         "label_es": "llevar a cabo / pagar (hacer)",
         "label_sv": "att utföra / betala (göra)",
-        "count": 6
+        "count": 5.5
       },
       {
         "id": "4",
@@ -91255,7 +91255,7 @@
         "label_en": "to be completed (a period ends)",
         "label_es": "completarse (termina un período)",
         "label_sv": "att fullbordas (en tid tar slut)",
-        "count": 0
+        "count": 1
       }
     ],
     "total": 28
@@ -91274,7 +91274,7 @@
         "label_en": "end / conclusion",
         "label_es": "fin / conclusión",
         "label_sv": "slut / avslutning",
-        "count": 12.3
+        "count": 12.2667
       },
       {
         "id": "2",
@@ -91282,7 +91282,7 @@
         "label_en": "to the end (εἰς / ἕως / μέχρι / ἄχρι τέλους)",
         "label_es": "hasta el fin (εἰς / ἕως / μέχρι / ἄχρι τέλους)",
         "label_sv": "till slutet (εἰς / ἕως / μέχρι / ἄχρι τέλους)",
-        "count": 14.8
+        "count": 14.7667
       },
       {
         "id": "3",
@@ -91290,7 +91290,7 @@
         "label_en": "outcome / final destiny",
         "label_es": "resultado / destino final",
         "label_sv": "utgång / slutligt öde",
-        "count": 7.3
+        "count": 7.2667
       },
       {
         "id": "4",
@@ -91298,7 +91298,7 @@
         "label_en": "purpose / goal",
         "label_es": "propósito / meta",
         "label_sv": "syfte / mål",
-        "count": 0
+        "count": 0.1667
       },
       {
         "id": "5",
@@ -91306,7 +91306,7 @@
         "label_en": "finally / at last (adverbial)",
         "label_es": "finalmente / por último (adverbial)",
         "label_sv": "slutligen / till sist (adverbiellt)",
-        "count": 1.8
+        "count": 1.7666
       },
       {
         "id": "6",
@@ -91314,7 +91314,7 @@
         "label_en": "tax / duty",
         "label_es": "impuesto / tributo",
         "label_sv": "skatt / tull",
-        "count": 3.8
+        "count": 3.7666
       }
     ],
     "total": 40
@@ -92178,7 +92178,7 @@
         "label_en": "respect / honor",
         "label_es": "respeto / honra",
         "label_sv": "aktning / ära",
-        "count": 8.6667
+        "count": 8.5833
       },
       {
         "id": "2",
@@ -92186,7 +92186,7 @@
         "label_en": "honor / glory",
         "label_es": "honra / gloria",
         "label_sv": "ära / härlighet",
-        "count": 19.6667
+        "count": 19.5833
       },
       {
         "id": "3",
@@ -92194,7 +92194,7 @@
         "label_en": "price / value / payment",
         "label_es": "precio / valor / pago",
         "label_sv": "pris / värde / betalning",
-        "count": 11
+        "count": 10.9167
       },
       {
         "id": "4",
@@ -92202,7 +92202,7 @@
         "label_en": "honorable use (εἰς τιμήν)",
         "label_es": "uso honroso (εἰς τιμήν)",
         "label_sv": "hedrande bruk (εἰς τιμήν)",
-        "count": 1.6666
+        "count": 1.6667
       },
       {
         "id": "5",
@@ -92210,7 +92210,7 @@
         "label_en": "fee / payment",
         "label_es": "paga / retribución",
         "label_sv": "betalning / ersättning",
-        "count": 0
+        "count": 0.25
       }
     ],
     "total": 41
@@ -92916,7 +92916,7 @@
         "label_en": "table",
         "label_es": "mesa",
         "label_sv": "bord",
-        "count": 8
+        "count": 7.8334
       },
       {
         "id": "2",
@@ -92932,7 +92932,7 @@
         "label_en": "money changer's table / bank",
         "label_es": "mesa de cambista / banco",
         "label_sv": "växlarbord / bank",
-        "count": 5.5
+        "count": 5.3333
       },
       {
         "id": "4",
@@ -92940,7 +92940,7 @@
         "label_en": "tables (of distribution)",
         "label_es": "mesas (de reparto)",
         "label_sv": "bord (vid utdelningen)",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 15
@@ -93198,7 +93198,7 @@
         "label_en": "to run (literal)",
         "label_es": "correr (en sentido literal)",
         "label_sv": "att springa (bokstavligt)",
-        "count": 11
+        "count": 10.8334
       },
       {
         "id": "2",
@@ -93206,7 +93206,7 @@
         "label_en": "to run (figure of a race, effort)",
         "label_es": "correr (figura de la carrera, esfuerzo)",
         "label_sv": "att löpa (bild för tävlingslopp och strävan)",
-        "count": 9
+        "count": 8.8333
       },
       {
         "id": "3",
@@ -93214,7 +93214,7 @@
         "label_en": "to spread swiftly (the word)",
         "label_es": "propagarse rápidamente (la palabra)",
         "label_sv": "att snabbt spridas (ordet)",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 20
@@ -94048,7 +94048,7 @@
         "label_en": "to strike / beat",
         "label_es": "golpear / pegar",
         "label_sv": "att slå",
-        "count": 10.5
+        "count": 10.3334
       },
       {
         "id": "2",
@@ -94056,7 +94056,7 @@
         "label_en": "to beat (the breast)",
         "label_es": "golpearse (el pecho)",
         "label_sv": "att slå sig (för bröstet)",
-        "count": 2.5
+        "count": 2.3333
       },
       {
         "id": "3",
@@ -94064,7 +94064,7 @@
         "label_en": "to wound (the conscience)",
         "label_es": "herir (la conciencia)",
         "label_sv": "att såra (samvetet)",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 13
@@ -94475,7 +94475,7 @@
         "label_en": "to lead away (to trial, prison, death)",
         "label_es": "llevar preso / conducir (a juicio, cárcel, muerte)",
         "label_sv": "att föra bort (till rätten, fängelset, döden)",
-        "count": 9
+        "count": 8.9167
       },
       {
         "id": "2",
@@ -94483,7 +94483,7 @@
         "label_en": "to lead (of a road)",
         "label_es": "conducir (un camino)",
         "label_sv": "att leda (om vägar)",
-        "count": 3
+        "count": 2.9167
       },
       {
         "id": "3",
@@ -94491,7 +94491,7 @@
         "label_en": "to lead off (an animal, a person)",
         "label_es": "llevar (un animal o persona)",
         "label_sv": "att leda iväg (djur, människor)",
-        "count": 3
+        "count": 2.9166
       },
       {
         "id": "4",
@@ -94499,7 +94499,7 @@
         "label_en": "to be led astray",
         "label_es": "ser arrastrado (con engaño)",
         "label_sv": "att dras med (vilseledd)",
-        "count": 0
+        "count": 0.25
       }
     ],
     "total": 15
@@ -96918,7 +96918,7 @@
         "label_en": "once (only)",
         "label_es": "una vez (sola)",
         "label_sv": "en gång",
-        "count": 4.6667
+        "count": 4.5
       },
       {
         "id": "2",
@@ -96926,7 +96926,7 @@
         "label_en": "once for all (decisive, final)",
         "label_es": "una vez para siempre (decisivo)",
         "label_sv": "en gång för alla (avgörande)",
-        "count": 6.6667
+        "count": 6.5
       },
       {
         "id": "3",
@@ -96934,7 +96934,7 @@
         "label_en": "once more (ἔτι ἅπαξ)",
         "label_es": "una vez más (ἔτι ἅπαξ)",
         "label_sv": "ännu en gång (ἔτι ἅπαξ)",
-        "count": 2.6666
+        "count": 2.5
       },
       {
         "id": "4",
@@ -96942,7 +96942,7 @@
         "label_en": "more than once (καὶ ἅπαξ καὶ δίς)",
         "label_es": "una y otra vez (καὶ ἅπαξ καὶ δίς)",
         "label_sv": "mer än en gång (καὶ ἅπαξ καὶ δίς)",
-        "count": 0
+        "count": 0.5
       }
     ],
     "total": 14
@@ -98113,7 +98113,7 @@
         "label_en": "to precede",
         "label_es": "preceder",
         "label_sv": "att gå före",
-        "count": 0
+        "count": 0.3334
       },
       {
         "id": "2",
@@ -98121,7 +98121,7 @@
         "label_en": "to come, to come upon",
         "label_es": "llegar, sobrevenir",
         "label_sv": "att komma, att nå över",
-        "count": 4
+        "count": 3.8333
       },
       {
         "id": "3",
@@ -98129,7 +98129,7 @@
         "label_en": "to attain, to reach",
         "label_es": "alcanzar",
         "label_sv": "att nå, att uppnå",
-        "count": 3
+        "count": 2.8333
       }
     ],
     "total": 7
@@ -100929,7 +100929,7 @@
         "label_en": "copper, bronze",
         "label_es": "cobre, bronce",
         "label_sv": "koppar, brons",
-        "count": 1.5
+        "count": 1.3334
       },
       {
         "id": "2",
@@ -100937,7 +100937,7 @@
         "label_en": "copper coin, small change",
         "label_es": "moneda de cobre",
         "label_sv": "kopparmynt, småpengar",
-        "count": 3.5
+        "count": 3.3333
       },
       {
         "id": "3",
@@ -100945,7 +100945,7 @@
         "label_en": "sounding brass (instrument)",
         "label_es": "bronce que resuena (instrumento)",
         "label_sv": "ljudande malm (instrument)",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 5
@@ -101092,7 +101092,7 @@
         "label_en": "to forgive",
         "label_es": "perdonar",
         "label_sv": "att förlåta",
-        "count": 13
+        "count": 12.6667
       },
       {
         "id": "2",
@@ -101100,7 +101100,7 @@
         "label_en": "to give / grant (as a favour)",
         "label_es": "dar / conceder (como favor)",
         "label_sv": "att ge / skänka (som ynnest)",
-        "count": 10
+        "count": 9.6667
       },
       {
         "id": "3",
@@ -101108,7 +101108,7 @@
         "label_en": "to hand over (as a favour)",
         "label_es": "entregar (como favor)",
         "label_sv": "att utlämna (som ynnest)",
-        "count": 0
+        "count": 0.6666
       }
     ],
     "total": 23
@@ -110611,7 +110611,7 @@
         "label_en": "to make grow / increase (transitive)",
         "label_es": "hacer crecer / aumentar (transitivo)",
         "label_sv": "att ge växt / föröka (transitivt)",
-        "count": 0
+        "count": 0.75
       },
       {
         "id": "2",
@@ -110619,7 +110619,7 @@
         "label_en": "to grow (plants, children)",
         "label_es": "crecer (plantas, niños)",
         "label_sv": "att växa upp (växter, barn)",
-        "count": 8.3334
+        "count": 8.0834
       },
       {
         "id": "3",
@@ -110627,7 +110627,7 @@
         "label_en": "to increase / spread (groups, the word, influence)",
         "label_es": "aumentar / extenderse (multitudes, la palabra, influencia)",
         "label_sv": "att öka / spridas (skaror, ordet, inflytande)",
-        "count": 7.8333
+        "count": 7.5833
       },
       {
         "id": "4",
@@ -110635,7 +110635,7 @@
         "label_en": "to grow (faith, character, community)",
         "label_es": "crecer (la fe, el carácter, la comunidad)",
         "label_sv": "att växa till (tro, karaktär, gemenskap)",
-        "count": 6.8333
+        "count": 6.5833
       }
     ],
     "total": 23
@@ -111985,7 +111985,7 @@
         "label_en": "depth",
         "label_es": "profundidad",
         "label_sv": "djup",
-        "count": 6
+        "count": 5.8334
       },
       {
         "id": "2",
@@ -111993,7 +111993,7 @@
         "label_en": "depths (of God's wisdom, plan)",
         "label_es": "profundidades (sabiduría y plan de Dios)",
         "label_sv": "djup (Guds vishet, plan)",
-        "count": 2
+        "count": 1.8333
       },
       {
         "id": "3",
@@ -112001,7 +112001,7 @@
         "label_en": "extremity (of poverty)",
         "label_es": "extremo (de pobreza)",
         "label_sv": "ytterlighet (om fattigdom)",
-        "count": 0
+        "count": 0.3333
       }
     ],
     "total": 8
@@ -112808,7 +112808,7 @@
         "label_en": "to reign as king",
         "label_es": "reinar como rey",
         "label_sv": "att regera som kung",
-        "count": 9
+        "count": 8.6667
       },
       {
         "id": "2",
@@ -112816,7 +112816,7 @@
         "label_en": "to reign (death, sin, grace, etc.)",
         "label_es": "reinar (la muerte, el pecado, la gracia, etc.)",
         "label_sv": "att härska (döden, synden, nåden m.m.)",
-        "count": 12
+        "count": 11.6667
       },
       {
         "id": "3",
@@ -112824,7 +112824,7 @@
         "label_en": "to act like a king (irony)",
         "label_es": "portarse como rey (ironía)",
         "label_sv": "att bete sig som kung (ironi)",
-        "count": 0
+        "count": 0.6666
       }
     ],
     "total": 21

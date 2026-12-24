@@ -86,24 +86,32 @@
   "n46007009011": {
    "senses": [
     "2",
-    "1"
+    "1",
+    "3"
    ],
    "counts": {
     "1": 1,
     "2": 2
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "3"
+   ]
   },
   "n47011029011": {
    "senses": [
     "2",
-    "1"
+    "1",
+    "3"
    ],
    "counts": {
     "1": 1,
     "2": 2
    },
-   "by": "multi-lemma"
+   "by": "multi-lemma",
+   "added": [
+    "3"
+   ]
   }
  }
 }
