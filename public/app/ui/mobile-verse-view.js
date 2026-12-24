@@ -311,10 +311,16 @@ async function _renderMobileVerseArea(vNum, words) {
 
     const inspector = document.getElementById('mobile-inspector-area');
     if (!inspector) return;
+    const _transId = _mvvDisplayTrans();
+    /* #836：新約のみの訳の言語では、旧約の節に訳文が無い。訳名の見出しだけを出さない。 */
+    if (!text && NT_ONLY_TRANSLATIONS.has(_transId) && book && SB_BOOKS.ot.some(b => b.key === book.key)) {
+        inspector.querySelector('.mvv-inline-translation')?.remove();
+        _mvvTranslationNode = null;
+        return;
+    }
     const translation = document.createElement('div');
     translation.className = 'mvv-inline-translation';
     _mvvTranslationNode = translation;
-    const _transId = _mvvDisplayTrans();
     const _MVV_REF_JA = { JA1955: '口語訳', WEB: 'World English Bible（英語訳）' };
     translation.innerHTML =
         `<div class="mvv-ref">${_escH(_T('mode.' + _transId, _MVV_REF_JA[_transId] || _transId))}</div>` +

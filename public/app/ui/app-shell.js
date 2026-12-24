@@ -1115,6 +1115,7 @@ function _sbRenderModesL0() {
 function _sbSelectMode(id) {
     _fgCountModeSwitch();
     _transA = id;
+    _otGreekFallback = false;
     _applyTransMode('single');
     syncUrlState();
     renderCurrentPage();
