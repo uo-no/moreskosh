@@ -50,6 +50,8 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 /* #647：上部に常に出すのは、左＝箇所指定、右＝集めたもの（件数）とアイコンのメニューだけ。
    #771：右は調べる・書き出す・アカウントだけ。記録は右の欄のタブ、画面の並び・文字の大きさは本文の「表示」 */
 .cmp-bar-tools { gap: var(--space-sm); }
+/* #839：「本棚で開く」があるとき、狭い PC 幅では箇所指定を2段目に置く（1段のままだと箇所の欄が縦に積み重なる） */
+@media (max-width: 900px) { .cmp-bar:has(.cmp-bar-tools [data-act="shelf"]) { grid-template-columns: auto 1fr; grid-template-areas: "brand tools" "place place"; } }
 .cmp-menu-ico { fill: currentColor; stroke: none; }
 .cmp-btn svg.cmp-menu-ico { fill: currentColor; stroke: none; }
 /* #771：アカウントのメニュー（行全体が押せる項目。ホームの .dsh-mi と同じ形） */
@@ -1126,6 +1128,7 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 <script src="/app/account/account-export.js"></script>
 <!-- 作業台 -->
 <script src="/app/prep/place-sync.js"></script>
+<script src="/app/prep/shelf-link.js"></script>
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/compare/compare-links.js"></script>
 <script src="/app/compare/compare-copy.js"></script>

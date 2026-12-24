@@ -58,6 +58,7 @@
       loadCredit();
       loadPastel();
       $('acct-target').value = A.getSaveTarget('prep');
+      $('acct-shelf').value = window.ShelfLink.get();
       scrollToSection();
     } else {
       clearReset();
@@ -383,6 +384,10 @@
 
   /* ───────── FishGate の保存先（#770：ホームのメニューから移した。意味と動作は同じ） ───────── */
   $('acct-target').addEventListener('change', (ev) => { A.setSaveTarget('prep', ev.target.value); });
+
+  /* ───────── 本棚で開く（#839）：ワークスペースの「本棚で開く」の行き先。既定は「使わない」（ボタンを出さない） ───────── */
+  $('acct-shelf').addEventListener('change', (ev) => { window.ShelfLink.set(ev.target.value); });
+  window.ShelfLink.link(() => { $('acct-shelf').value = window.ShelfLink.get(); });
 
   /* ───────── 続きからと最近の備えを消す（#740。#770：ホームから移した） ─────────
      消すのは保存してある「最後の箇所」と「最近の備え」だけ（アカウントと端末）。記録と自分の訳文は消えない */
