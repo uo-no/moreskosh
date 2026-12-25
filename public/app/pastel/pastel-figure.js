@@ -75,45 +75,46 @@
 
   /* ═════════ キャラ（キュー #852） ═════════
      全員が同じ骨格・同じ目と口。著者ごとに決めるのは CAST の1行（肌・髪・差し色・衣・持ち物・土地）だけで、出し分けは LAYERS の共通の規則がする。
-     画布は 100×100、足元は y=85（下から15%）、頭：胴：脚＝28：28：14。線・グラデーションは使わず、色面だけで描く。
-     色は css/tokens.css の --pastel-fig-* だけ。段階1は encounter の単色の影で、顔とマントだけを淡い面で示し、全体を opacity で薄くする。
+     画布は 100×100、足元は y=85（下から15%）、高さは 頭：胴：脚＝6：3：1（頭 y13–56.2、胴 –77.8、脚 –85）、頭の幅は52、首は無い。線・グラデーションは使わず、色面だけで描く。
+     色は css/tokens.css の --pastel-fig-* だけ。段階1は encounter の単色の影で、顔・目・マントだけを淡い面で示し、全体を opacity で薄くする。
      いまはユスティノスだけ（第1段の見本。棚にはまだ出さない）。本人の確認の後、残りの著者を CAST に足して、上の姿と置き換える。 */
   const LAYERS = [   /* 奥から順。from＝出し始める段階 */
     { name: 'ground', from: 4 }, { name: 'land', from: 4 }, { name: 'books', from: 4 },
     { name: 'shadow', from: 1 }, { name: 'base', from: 1 }, { name: 'costume', from: 1 }, { name: 'detail', from: 3 },
     { name: 'face', from: 1 }, { name: 'item', from: 2 },
   ];
-  const ACCENT = [0, 1, 0.55, 0.7, 0.85, 1];   /* 差し色の濃さ。100% で一番はっきりする */
+  const ACCENT = [0, 1, 0.65, 0.78, 0.9, 1];   /* 差し色の濃さ。100% で一番はっきりする */
   const SMALL = 0.74;                          /* 段階1の大きさ。2からは全員同じ大きさで、頭の高さが揃う */
 
   /* p(形, 色の名前, 濃さ, 段階1での描き方)。段階1での描き方：省けば encounter の影、[色, 濃さ] ならその淡い面、null なら描かない */
   const COSTUME = {
     /* 哲学者のマント：片方の肩から斜めに掛ける */
     mantle: {
-      costume: (p, a) => { const d = 'M57 43C64 44 68 50 69 58L71.4 72.6Q71.8 75.4 69 76Q58 78.4 47 77C42 70 36 63 31 60Q33 52 38 48Q49 51 57 43Z'; return p(d, 'paper', 1, null) + p(d, a.accent, a.depth, ['bg-circle', 0.4]); },
-      detail: (p, a) => p('M57 43Q49 51 38 48L35.6 50.6Q50 55 60.5 44.2Z', 'paper', 0.9) + p('M47 77Q58 78.4 69 76Q71.8 75.4 71.4 72.6L71 71.4Q59 75 44.4 73.4Z', 'paper', 0.9),
+      costume: (p, a) => { const d = 'M59 50C64.5 53 66.4 58 67 62L69.5 73Q70.3 77 66 77.6Q57 78.8 47.5 78.3C43 72 38 67.4 31.8 67L33 62Q34 57.5 37 55Q48 62 59 50Z'; return p(d, 'paper', 1, null) + p(d, a.accent, a.depth, ['bg-circle', 0.4]); },
+      detail: (p, a) => p('M37 55Q48 62 59 50L63 53.4Q50 68 33.8 59.6Q35 56.6 37 55Z', 'paper') + p('M47.5 78.3Q57 78.8 66 77.6Q70.3 77 69.5 73L69.3 72.2Q57 75.6 45 74.8Z', 'paper'),
     },
   };
   const HAIR = {
     /* 短い髪と、丸い髭 */
     bearded: {
-      back: (p, h) => p('M50 14.5C60.5 14.5 67 21 67 30Q67 35 63.5 37H36.5Q33 35 33 30C33 21 39.5 14.5 50 14.5Z', h),
-      front: (p, h) => p('M50 14.5C60.5 14.5 67 21 67 30C67 40 60 46.5 50 46.5S33 40 33 30C33 21 39.5 14.5 50 14.5ZM50 21.5Q41 20.5 36 27.5V33Q38.5 38.4 45 37Q50 36 55 37Q61.5 38.4 64 33V27.5Q59 20.5 50 21.5Z', h),
+      back: (p, h) => p('M50 13C66 13 76 22 76 35C76 48 65 56.2 50 56.2S24 48 24 35C24 22 34 13 50 13Z', h),
+      front: (p, h) => p('M50 13C66 13 76 22 76 35C76 48 65 56.2 50 56.2S24 48 24 35C24 22 34 13 50 13ZM50 22.6C39 20.6 29 24.6 27 33.4C26 42 31.4 48.6 38.4 48.4Q44 46.6 50 46.6T61.6 48.4C68.6 48.6 74 42 73 33.4C71 24.6 61 20.6 50 22.6Z', h),
     },
   };
   const ITEM = {
     /* 巻物：閉じたものを持ち、完成した姿でほどける */
-    scroll: (p, stage) => {
-      const edge = (y, h) => p(`M69 ${y}h14v${h}h-14Z`, 'hair-3', 1);   /* 白い面の上でも紙の形が見えるように、一回り大きい面を敷く */
-      const rod = (y) => p(`M67 ${y}h18a2 2 0 0 1 0 4.4h-18a2 2 0 0 1 0-4.4Z`, 'wood', 1);
-      const text = (y, w) => p(`M71 ${y}h${w}v1.8h-${w}Z`, 'hair-3', 1);
+    scroll: (p, stage, a) => {
+      const edge = (y, h) => p(`M71 ${y}h15v${h}h-15Z`, 'hair-3');   /* 白い面の上でも紙の形が見えるように、一回り大きい面を敷く */
+      const sheet = (y, h) => edge(y, h) + p(`M72 ${y}h13v${h}h-13Z`, 'paper');
+      const rod = (y) => p(`M70 ${y}h17a2.4 2.4 0 0 1 0 4.8h-17a2.4 2.4 0 0 1 0-4.8Z`, 'wood');
+      const text = (y, w) => p(`M74.5 ${y}h${w}v2h-${w}Z`, 'hair-3');
       return stage === 5
-        ? edge(47, 29) + p('M70 47h12v29h-12Z', 'paper', 1) + text(53, 10) + text(62.6, 10) + text(66.4, 7) + text(70.2, 10) + rod(45) + rod(74)
-        : edge(44, 24) + p('M70 44h12v24h-12Z', 'paper', 1) + p('M69 53h14v6h-14Z', 'hair-3', 1) + rod(41) + rod(66.6);
+        ? sheet(53, 26) + text(57.6, 8) + text(70, 8) + text(74, 5) + rod(50) + rod(78)
+        : sheet(54, 19) + p('M71 61.5h15v5h-15Z', 'paper') + p('M71 61.5h15v5h-15Z', a.accent, a.depth) + rod(51) + rod(71.6);
     },
   };
   const LANDSCAPE = {
-    hills: (p) => p('M10.8 70Q22 45 36 62Q52 38 70 58Q80 50 89.2 70A44 44 0 0 1 10.8 70Z', 'blue-light', 1) + p('M8.7 65.2Q28 60 50 68T91.3 65.2A44 44 0 0 1 8.7 65.2Z', 'blue-base', 0.6),
+    hills: (p) => p('M10.8 70Q22 45 36 62Q52 38 70 58Q80 50 89.2 70A44 44 0 0 1 10.8 70Z', 'blue-light', 1) + p('M8.7 65.2Q28 60 50 68T91.3 65.2A44 44 0 0 1 8.7 65.2Z', 'blue-base', 0.35),
   };
   const CAST = {   /* 鍵は索引の author_ja */
     'ユスティノス': { skin: 'skin-2', hair: 'hair-1', beard: 'bearded', accent: 'accent-terracotta', costume: 'mantle', item: 'scroll', land: 'hills' },
@@ -135,16 +136,19 @@
       /* 棚の本：80% で並び始め、100% で増える */
       books: () => [['blue-deep', 15], ['paper', 12], ['blue-base', 16], ['hair-4', 13], ['blue-deep', 14]].slice(0, stage === 5 ? 5 : 3)
         .map(([color, h], i) => p(`M${+(14 + i * 3.4).toFixed(1)} ${72 - h}h3v${h}h-3Z`, color, 1)).join('') + p('M13.4 72h19v2.2h-19Z', 'wood', 1),
-      shadow: () => p(oval(50, 86, 20, 3), 'shadow', 1, ['shadow', 0.8]),
-      base: () => p('M40 68h8.4v14.5a2.5 2.5 0 0 1-2.5 2.5h-6.4a3.6 3.6 0 0 1 .5-6ZM51.6 68h8.4v11a3.6 3.6 0 0 1 .5 6h-6.4a2.5 2.5 0 0 1-2.5-2.5Z', c.skin, 1)
-        + p('M50 41C61 41 66.5 47 68 56L70.5 72Q71 76 67 76.5Q50 79 33 76.5Q29 76 29.5 72L32 56C33.5 47 39 41 50 41Z', 'blue-base', 1)
+      shadow: () => p(oval(50, 86, 21, 3), 'shadow', 1, ['shadow', 0.8]),
+      base: () => p('M39 75h8.8v7a3 3 0 0 1-3 3h-6.6a2.9 2.9 0 0 1 .8-5.7ZM52.2 75h8.8v4.3a2.9 2.9 0 0 1 .8 5.7h-6.6a3 3 0 0 1-3-3Z', c.skin)
+        + p('M50 48C60 48 65.5 55 67 62L69.5 73Q70.3 77 66 77.6Q50 79.4 34 77.6Q29.7 77 30.5 73L33 62C34.5 55 40 48 50 48Z', 'blue-base')
         + H.back(p, c.hair),
       costume: () => K.costume(p, a),
       detail: () => K.detail(p, a),
-      face: () => p(oval(50, 29, 15, 14), c.skin, 1, ['bg-circle', 0.75]) + H.front(p, c.hair)
-        + p(oval(44.4, 29.4, 1.7, 1.9) + oval(55.6, 29.4, 1.7, 1.9), 'ink', 1, ['ink', 0.35]) + p('M46.4 33Q50 37.4 53.6 33Q50 35.2 46.4 33Z', 'ink', 1, ['ink', 0.35]),
+      /* 目は頭の幅の20%の白目、その半分の黒目、光の点1つ。口は小さな弧、頬は薄く */
+      face: () => p('M50 15C65 15 74 23 74 35C74 47 64 54 50 54S26 47 26 35C26 23 35 15 50 15Z', c.skin, 1, ['bg-circle', 0.7]) + H.front(p, c.hair)
+        + p(oval(33, 42.6, 3.4, 2.4), 'cheek', 0.8, null) + p(oval(67, 42.6, 3.4, 2.4), 'cheek', 0.8, null)
+        + [40.4, 59.6].map((x) => p(oval(x, 34, 5.2, 5.2), 'eye-white', 1, ['eye-white', 0.7]) + p(oval(x, 34.2, 2.7, 2.7), 'ink', 1, ['ink', 0.35]) + p(oval(x - 0.9, 33.2, 0.95, 0.95), 'eye-white', 1, null)).join('')
+        + p('M46.8 41Q50 45.4 53.2 41Q50 42.9 46.8 41Z', 'ink', 1, ['ink', 0.35]),
       /* 持ち物と、それを持つ手。手は丸いミトン形で、反対の手はマントの前に添える */
-      item: () => p('M64 48Q72 48 76 55L71 61Q66 56 62 56Z', 'blue-base', 1) + ITEM[c.item](p, stage) + p(oval(73, 58, 4.4, 4), c.skin, 1) + p(oval(36.5, 63, 4.4, 4), c.skin, 1),
+      item: () => p('M61 55.5Q71 56 75 61.5L70 67.6Q65 63.4 60 63.4Z', 'blue-base') + ITEM[c.item](p, stage, a) + p(oval(73, 64.6, 4.6, 4.3), c.skin) + p(oval(35, 69, 4.6, 4.3), c.skin),
     };
     const g = LAYERS.filter((l) => stage >= l.from).map((l) => `<g class="pf-${l.name}">${draw[l.name]()}</g>`).join('');
     const size = stage === 1 ? ` transform="translate(${50 * (1 - SMALL)} ${85 * (1 - SMALL)}) scale(${SMALL})" opacity="0.75"` : '';

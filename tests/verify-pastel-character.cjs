@@ -12,10 +12,7 @@ const PUB = path.join(__dirname, '..', 'public');
 const read = (f) => fs.readFileSync(path.join(PUB, f), 'utf8');
 const mod = (f) => { const m = { exports: {} }; new Function('module', read(f))(m); return m.exports; };
 /* 仕様（#852 デザインシステム）の一覧 */
-const PALETTE = Object.fromEntries(`skin-1 #F2C9A4 skin-2 #D9A066 skin-3 #A66A3F hair-1 #6B4A2F hair-2 #8A6A4A hair-3 #B8A88F hair-4 #D8D2C4
-blue-light #D6E6F5 blue-base #A8C8E8 blue-deep #6E9CCB accent-terracotta #C98A7D accent-sage #8FA98F accent-ochre #C9B458 accent-lavender #9A8FB8
-accent-teal #7FA8A0 accent-rose #B87A8A accent-taupe #A08A6A accent-slate #7A8AA0 sand-light #E8DCC0 sand-base #D9C29A sand-deep #BFA071
-bg-circle #E3EBF2 shadow #C9D4DE ink #3A3A3A paper #F5EFE0 wood #A9825F encounter #B9C6D2`.split(/\s+/).reduce((l, x, i) => (i % 2 ? l[l.length - 1].push(x) : l.push([x]), l), []));
+const PALETTE = Object.fromEntries(`skin-1 #FFD9B3 skin-2 #F0B27A skin-3 #C47F4A hair-1 #5C3A21 hair-2 #8A5A33 hair-3 #C2A878 hair-4 #E6DFD2 blue-light #BFE3FF blue-base #5FB2F0 blue-deep #1D7ED6 accent-terracotta #D95D39 accent-sage #5FA86B accent-ochre #E3B505 accent-lavender #8B7CF0 accent-teal #1FA8A0 accent-rose #E35D8F accent-taupe #B07D4F accent-slate #5B7DB1 sand-light #FFE8B8 sand-base #F2C572 sand-deep #D99A3D bg-circle #DFF2FF shadow #A9C6DE ink #263238 eye-white #FFFFFF cheek #FFB3A7 paper #FFF3D6 wood #9C6642 encounter #9FB8CC`.split(/\s+/).reduce((l, x, i) => (i % 2 ? l[l.length - 1].push(x) : l.push([x]), l), []));
 let ng = 0;
 const check = (n, ok, d) => { if (!ok) ng++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${!ok && d ? '  — ' + d : ''}`); };
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);

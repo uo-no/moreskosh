@@ -150,7 +150,16 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
       const ok = new Set(root.map(color));
       return { colors: ok.size, stray: [...document.querySelectorAll('.pl-char path')].filter((x) => !ok.has(getComputedStyle(x).fill)).length, small: [...document.querySelectorAll('.is-small .pl-char')].map((x) => x.getBoundingClientRect().width), n: document.querySelectorAll('.is-large .pl-char').length, robots: (document.querySelector('meta[name=robots]') || {}).content };
     });
-    check(`4 ${name}：見本に5段階と32px の表示が並び、画面に出た色がすべて定義の27色`, v.n % 5 === 0 && v.n > 0 && v.small.length === v.n && v.small.every((w) => w === 32) && v.colors === 27 && v.stray === 0, JSON.stringify(v));
+    check(`4 ${name}：見本に5段階と32px の表示が並び、画面に出た色がすべて定義の29色`, v.n % 5 === 0 && v.n > 0 && v.small.length === v.n && v.small.every((w) => w === 32) && v.colors === 29 && v.stray === 0, JSON.stringify(v));
+    /* 骨格の実測（段階2。画布の単位）：base は脚・胴・頭の順、face の eye-white は白目・光の点の順 */
+    const m = await page.evaluate(() => [...document.querySelectorAll('.is-large .pl-char[data-stage="2"]')].map((c) => {
+      const box = (x) => { const b = x.getBBox(); return { x: b.x, y: b.y, w: b.width, end: b.y + b.height }; };
+      const [legs, body, head] = [...c.querySelectorAll('.pf-base path')].map(box), of = (k) => [...c.querySelectorAll(`.pf-face path[fill*="-${k})"]`)].map(box);
+      const eyes = of('eye-white').filter((e) => e.w > 4), pupils = of('ink').filter((e) => e.end < 40);
+      return { head: head.end - head.y, body: body.end - head.end, legs: legs.end - body.end, wide: head.w > head.end - head.y, foot: legs.end, eyes: eyes.map((e) => e.w / head.w), pupils: pupils.map((e, i) => e.w / eyes[i].w) };
+    }));
+    const near = (v2, want, d) => Math.abs(v2 - want) <= d;
+    check(`4 ${name}：頭：胴：脚＝6：3：1、横に広い頭、足元は下から15%、白目は頭の幅の16〜20%、黒目はその半分ほど`, m.length > 0 && m.every((k) => { const t = (k.head + k.body + k.legs) / 10; return near(k.head / t, 6, 0.2) && near(k.body / t, 3, 0.2) && near(k.legs / t, 1, 0.2) && k.wide && near(k.foot, 85, 0.3) && k.eyes.length === 2 && k.eyes.every((e) => e >= 0.16 && e <= 0.2001) && k.pupils.length === 2 && k.pupils.every((e) => near(e, 0.5, 0.05)); }), JSON.stringify(m));
     check(`4 ${name}：はみ出さない・外部への通信なし・noindex`, (await fits(page)) && !out.length && v.robots === 'noindex');
     await ctx.close();
   }
