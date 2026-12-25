@@ -419,12 +419,16 @@ function _bibleHeaderLabel() {
     const loc = AppState.location;
     if (!loc.testament) return _T('ui.bible', '聖書');
     if (!loc.book) return loc.testament === 'nt' ? _T('ui.newTestament', '新約聖書') : _T('ui.oldTestament', '旧約聖書');
+    return _chapterLabel(loc.book, loc.chapter);
+}
+/* 箇所の表示名（「ヨハネ 3章」「John 3」）。章の見えない見出し（reading-keys.js）でも使う */
+function _chapterLabel(book, chapter) {
     if (window.I18N && window.I18N.lang !== 'ja') {
-        const enName = _bookShortName(loc.book.key || loc.book);
-        return loc.chapter != null ? `${enName} ${loc.chapter}` : enName;
+        const enName = _bookShortName(book.key || book);
+        return chapter != null ? `${enName} ${chapter}` : enName;
     }
-    const shortName = _bookShortTitle(loc.book);
-    return loc.chapter != null ? `${shortName} ${loc.chapter}章` : shortName;
+    const shortName = _bookShortTitle(book);
+    return chapter != null ? `${shortName} ${chapter}章` : shortName;
 }
 
 function updateHeader(view) {
@@ -436,6 +440,9 @@ function updateHeader(view) {
        （フルタイトルは変更しない、という原則のため）。 */
     const titleEl = document.getElementById('view-title');
     if (titleEl) titleEl.innerText = label;
+    /* #833：画面に見えない大見出し（タブの題と同じ名前） */
+    const h1 = document.getElementById('reading-h1');
+    if (h1) h1.textContent = label;
 }
 
 function updateBreadcrumb(view) {

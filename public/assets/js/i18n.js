@@ -137,7 +137,12 @@
         /* ドロップダウンのボタンに現在の言語の自国語名を出す */
         var NATIVE = { ja: '日本語', en: 'English', es: 'Español', sv: 'Svenska' };
         var curs = root.querySelectorAll('[data-lang-cur]');
-        for (var c = 0; c < curs.length; c++) curs[c].textContent = NATIVE[state.lang] || state.lang;
+        for (var c = 0; c < curs.length; c++) {
+            curs[c].textContent = NATIVE[state.lang] || state.lang;
+            /* 読み上げの名前にも、見えている言語名を入れる（「言語：日本語」「Language: English」） */
+            var ddBtn = curs[c].closest('.lang-dd-btn');
+            if (ddBtn) ddBtn.setAttribute('aria-label', t('menu.language', '言語') + (state.lang === 'ja' ? '：' : ': ') + curs[c].textContent);
+        }
     }
 
     var _origMeta = null;

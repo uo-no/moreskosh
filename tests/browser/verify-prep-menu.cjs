@@ -59,7 +59,7 @@ const SP = { width: 390, height: 844 };
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       const el = n.parentElement;
-      if (!el || el.closest('select, script, style, #cmp-chips') || !/ルカ/.test(n.textContent)) continue;   /* #727：箇所チップの列（残した箇所の一覧）は箇所名の重複に数えない */
+      if (!el || el.closest('select, script, style, #cmp-chips, #cmp-h1') || !/ルカ/.test(n.textContent)) continue;   /* #727：箇所チップの列（残した箇所の一覧）は箇所名の重複に数えない。#833：画面に見えない大見出しも数えない */
       if (!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)) continue;
       out.push(el.className || el.tagName);
     }

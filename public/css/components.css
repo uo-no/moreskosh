@@ -12,6 +12,9 @@
    検査：node tests/verify-shared-parts.cjs
 ══════════════════════════════════════════ */
 
+/* 画面には見せず、読み上げにだけ渡す文字（見出し・まとまりの名前） */
+.app-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; margin: -1px; }
+
 /* ══════════════════════════════════════════
    APP-CARD — カード
    押せるカード（a・button・--press）だけが hover を持つ
