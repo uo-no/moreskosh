@@ -195,6 +195,20 @@ const ntVerses = new Map(); const tok = new Map(); const refTok = new Map(); con
   /* n00000000000 は出典の「無し」の印。参照ではないので数えない */
   for (const [r, k, id] of refs) { if (id === 'n00000000000') { a8b.n++; hit(a8b, r, k); continue; } a8.n++; if (!tok.has(id)) hit(a8, r, `${k} → ${id}`); }
 }
+/* 許容一覧（#827）：不整合と数えないと決めた箇所を外し、件数は要約の後に別に出す。箇所と内容がそのまま一致するものだけを外す */
+const allowNotes = [];
+{
+  const A = J(path.join(__dirname, 'audit-allow-nt.json')); const used = new Set(); const n = {};
+  const key = (id, ref, v) => `${id}|${ref}|${v}`; const list = new Set(A.entries.map((e) => key(e.id, e.ref, e.value)));
+  const lemma = new Set(A.lemmas.values.map((l) => `lemma=${l}`));
+  for (const id of ['A16', 'A16b', 'A18', 'A19']) {
+    const c = byId.get(id); const all = c.hits.length;
+    c.hits = c.hits.filter(([ref, d]) => { const k = key(id, ref, d); if (list.has(k)) { used.add(k); return false; } return !(id === A.english.id || (id === A.lemmas.id && lemma.has(d))); });
+    n[id] = all - c.hits.length;
+  }
+  allowNotes.push(`許容一覧（scripts/audit-allow-nt.json）で外した件数：${Object.entries(n).map(([k, v]) => `${k} ${v}`).join('・')}`);
+  for (const k of list) if (!used.has(k)) allowNotes.push(`許容一覧に在るが、もう該当しない：${k}`);
+}
 byId.get('A10').later();
 
 /* 読書モードの七十人訳（CATSS 系） */
@@ -543,5 +557,6 @@ const files = {
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 if (arg('--show')) { const c = byId.get(arg('--show')); const n = Number(process.argv[process.argv.indexOf('--show') + 2]) || 20; console.log(`${c.id} ${c.title}：${c.hits.length}／${c.n}${c.unit}`); for (const h of c.hits.slice(0, n)) console.log('  ' + h.join('  ')); process.exit(0); }
 process.stdout.write(files['summary.tsv']);
+for (const l of allowNotes) console.log(l);
 if (arg('--out')) { fs.mkdirSync(arg('--out'), { recursive: true }); for (const [f, s] of Object.entries(files)) fs.writeFileSync(path.join(arg('--out'), f), s); }
 if (arg('--check')) { const bad = Object.entries(files).filter(([f, s]) => !exists(path.join(arg('--check'), f)) || raw(path.join(arg('--check'), f)) !== s).map(([f]) => f); console.log(bad.length ? 'FAIL：違うファイル ' + bad.join('・') : 'OK：4ファイルとも一致'); process.exit(bad.length ? 1 : 0); }

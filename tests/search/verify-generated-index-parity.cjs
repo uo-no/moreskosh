@@ -30,6 +30,13 @@ let esGlossJoined = 0;
 let svGlossJoined = 0;
 const textToJpByCorpus = { NT: new Map(), LXX: new Map() };
 
+/* 語末がかっこ書きの見出し語（ἔξεστι(ν) など）は、かっこ無し・中身ありの形でも引けるようにする（#827。public/app/search/search-tool.js の lemmaKeys と同じ規則） */
+function lemmaKeys(lemma) {
+    const k = normalizeGreek(lemma);
+    if (!k) return [];
+    const m = k.match(/^([^()]+)\(([^()]+)\)$/);
+    return m ? [k, m[1], m[1] + m[2]] : [k];
+}
 function normalizeGreek(str) {
     return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[⸀⸁⸂⸃⌈⌉.,;:·]/g, '').replace(/ς/g, 'σ').toLowerCase().trim();
@@ -117,8 +124,8 @@ for (const book of [...booksMaster.NT, ...booksMaster.OT]) {
             expectedTokens.push(tok);
             add(postings.text, tok.text, globalIdx);
             add(postings.lemma, tok.lemma, globalIdx);
-            const nl = normalizeGreek(tok.lemma), nt = normalizeGreek(tok.text);
-            if (nl && nl !== tok.lemma) add(postings.lemma, nl, globalIdx);
+            const nt = normalizeGreek(tok.text);
+            for (const nl of lemmaKeys(tok.lemma)) if (nl !== tok.lemma) add(postings.lemma, nl, globalIdx);
             if (nt && nt !== tok.text) add(postings.text, nt, globalIdx);
             add(postings.strong, tok.strong != null ? normalizeStrong(tok.strong) : null, globalIdx);
             if (tok.morph) add(postings.morph, tok.morph, globalIdx);

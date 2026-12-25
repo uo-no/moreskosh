@@ -39,13 +39,25 @@ function _glossSidecarOnlyFor(w) {
     const g = (d && d.glosses) ? d.glosses[w.ref] : null;
     return (typeof g === 'string' && g) ? g : null;
 }
+/* bible_data.english から出典 MACULA の印「*」を除いた値（#827）。文字が残らなければ ''（＝英語なし。呼び出し側の次の代わりへ落ちる）。
+   原文データは変えない。画面で w.english を出す箇所は必ずこれを通す */
+function _enWordGloss(w) {
+    const g = (w && typeof w.english === 'string') ? w.english : '';
+    if (!g.includes('*')) return g;
+    const s = g.replace(/^[\s*]+|[\s*]+$/g, '');
+    return /[A-Za-z]/.test(s) ? s : '';
+}
+/* 1語の英語：english（「*」を除く）→ 辞書の短い英語グロス（「*」だけだった語のみ）→ 原語 */
+function _enWordOrFallback(w) {
+    if (!w) return '';
+    return _enWordGloss(w) || (w.english && typeof _enShortGloss === 'function' ? _enShortGloss(w.lemmaId) : null) || w.text || '';
+}
 function _glossSidecarFor(w) {
     const g = _glossSidecarOnlyFor(w);
     if (g) return g;
     /* bible_data.english へのフォールバックは英語UIのみ（ES・SV では英語を出さない。#219）。
        contentLang は SV も 'en' になるため、内容（英語グロス）を引く条件は lang で判定する。 */
-    if (typeof window !== 'undefined' && window.I18N && I18N.lang === 'en'
-        && typeof w.english === 'string' && w.english) return w.english;
+    if (typeof window !== 'undefined' && window.I18N && I18N.lang === 'en') return _enWordGloss(w) || null;
     return null;
 }
 

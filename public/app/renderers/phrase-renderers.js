@@ -67,7 +67,7 @@ function _renderQuoteFromSidecar(p, endIdx, words) {
             let g = segTextByRef.get(w.verse + ':' + Number(w.tokenIndex));
             if (typeof g !== 'string' || !g.trim()) {
                 /* w.english は英語UIのみ（SV では英語を出さない。#219）。SV の語はセグメント文が無ければ飛ばす */
-                g = (window.I18N && I18N.lang === 'en' && typeof w.english === 'string' && w.english) ? w.english : null;
+                g = (window.I18N && I18N.lang === 'en') ? (_enWordGloss(w) || null) : null;
             }
             const text = (g || '').trim();
             if (!text) continue;
@@ -127,7 +127,7 @@ function _buildPhraseContext(p, end, words) {
     const jaOf   = _isEs
         ? (w => _escH((w && (typeof _glossSidecarOnlyFor === 'function' ? _glossSidecarOnlyFor(w) : null)) || (w && w.text) || ''))
         : _isEn
-        ? (w => _escH((w && (w.english || w.text)) || ''))
+        ? (w => _escH(_enWordOrFallback(w)))
         : (w => _escH((w && (w.japanese || w.text)) || ''));
     const tokens = words.slice(p.start, end + 1);
 
@@ -174,7 +174,7 @@ function _renderDefault(ctx) {
             .filter(Boolean).join(' ');
     }
     return ctx.tokens
-        .map(w => _escH((w && (_isEn ? (w.english || w.text) : (w.japanese || w.text))) || ''))
+        .map(w => _escH(_isEn ? _enWordOrFallback(w) : ((w && (w.japanese || w.text)) || '')))
         .filter(Boolean).join('');
 }
 
@@ -647,7 +647,7 @@ async function _buildPhraseReadingHTML(words, idx) {
                 const headW = _svRel
                     ? _escH((typeof _glossSidecarOnlyFor === 'function' ? _glossSidecarOnlyFor(words[headIdx]) : null) || words[headIdx]?.text || '')
                     : _isEn
-                    ? _escH(words[headIdx]?.english || words[headIdx]?.text || '')
+                    ? _escH(_enWordOrFallback(words[headIdx]))
                     : _escH(words[headIdx]?.japanese || words[headIdx]?.text || '');
                 if (genQ && headW) lines.push(_svRel
                     ? `"${genQ}" bestämmer "${headW}".`

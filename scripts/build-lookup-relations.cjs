@@ -37,6 +37,10 @@ const S = require("./lib/sr-relations.cjs");
 const { NT, ZERO, tok, parent, tokenNode, canon, rule, fnOf, clsOf, isLink, headChildren, heads, attachment, verbForm, predicateClause, frameArgs, clausePolarity } = S;
 const OUT = path.resolve(__dirname, "../public/assets/data/lookup/rel");
 const NEG_OUT = path.resolve(OUT, "../neg.json");
+/* frame の A0 を使わない語（#827）。注記が指す語が行為者でないと、MACULA の原本と本文で確かめたものだけ */
+const A0_SKIP = new Map([
+  ["n42019015022", "LUK 19:15 γνοῖ：A0 が τί（知る内容の疑問詞）を指す。知る人は subjref の ἄνθρωπος（LUK 19:12）"],
+]);
 const CASE = ["", "nominative", "genitive", "dative", "accusative", "vocative", "clause", "infinitive"];
 const COLS = ["subj", "note", "obj", "comp", "pp", "gen", "mod", "gov", "ref", "as", "sub", "join", "u"];
 const AS = { SUBJECT: 1, OBJECT: 2, INDIRECT_OBJECT: 2, OBJECT2: 2, COMPLEMENT: 3 };
@@ -108,7 +112,7 @@ for (const [id, t] of tok) {
     }
     if (!finite) continue;
     if (subject) { inc("定形：同じ節に主語の印"); continue; }
-    const sr = ids(t.subjref), a0 = ids(frameArgs(t.frame).A0);
+    const sr = ids(t.subjref), a0 = A0_SKIP.has(id) ? [] : ids(frameArgs(t.frame).A0);
     if (!sr.length && !a0.length) { inc("定形・主語の印なし：注記も無い"); continue; }
     const same = !sr.length || !a0.length || (sr.length === a0.length && sr.every((x) => a0.includes(x)));
     if (same) { inc(`定形・主語の印なし：${!a0.length ? "subjref だけ" : !sr.length ? "A0 だけ" : "subjref と A0 が同じ"}`); for (const x of sr.length ? sr : a0) add("note", id, 0, off(id, x)); continue; }
