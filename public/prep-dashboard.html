@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- FishGate のホーム（/prep/dashboard、#643。#738 で「続きから」を主役に組み替えた）。ワークスペースの外にあり、どの箇所を開くかを選ぶ入口だけを置く。
      上から 続きから → 別の箇所を開く → 最近の備え（備えの棚）→ 状態の1行＋過去の記録を探す（記録があるときだけ）→ ご利用の状態（1行）。初めての面だけ、箇所の入力の下に「テーマから開く」。
+     スマホ幅（#840）は 続きから → 履歴（過去のワークスペース全部）→ 過去の記録を探す。箇所の入力は画面下の固定の枠（#dsh-dock）だけ。下部ナビは置かない。
      ログイン必須。sitemap に載せない。検索エンジンにも索引させない。統計や飾りは足さない。 -->
 <meta name="robots" content="noindex, nofollow">
 <title>FishGate</title>
@@ -113,13 +114,20 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-gate h2 { font-size: var(--text-body-lg); margin: 0 0 var(--space-sm); }
 .dsh-gate p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-md); }
 
-/* スマホ幅：下部ナビ（#646。部品は css/prep-nav.css）の分だけ下をあける。キーボードの表示中はナビを隠す（#702） */
+/* スマホ幅（#840）：箇所の入力を画面下に固定し、その上に履歴を並べる。下部ナビは置かない。
+   --dsh-dock-h（枠の高さ）と --dsh-kb（キーボードに隠れる高さ）は dashboard-page.js が入れる */
+.dsh-dock { display: none; }
 @media (max-width: 760px) {
   .dsh-wrap { padding-left: max(var(--space-md), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-md), env(safe-area-inset-right, 0px)); }
   .dsh-rec-l { display: inline-flex; margin-top: var(--space-xs); }
-  .dsh-kb-open .dsh-nav { visibility: hidden; }
   .dsh-cards { grid-template-columns: minmax(0, 1fr); }
-  body:has(.dsh-nav:not(:empty)) .dsh-page { padding-bottom: calc(56px + max(8px, env(safe-area-inset-bottom, 0px)) + var(--space-xl)); }
+  .dsh-page { padding-bottom: calc(var(--dsh-dock-h, 76px) + var(--dsh-kb, 0px) + var(--space-lg)); }
+  .dsh-dock { display: block; position: fixed; left: 0; right: 0; bottom: var(--dsh-kb, 0px); z-index: 10; padding-top: var(--space-sm); padding-bottom: max(var(--space-sm), env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--border); }
+  .dsh-dock .dsh-msg:not(:empty) { margin: 0 0 var(--space-sm); }
+  .dsh-dock .dsh-plan { margin: var(--space-xs) 0 0; padding-top: 0; border-top: 0; text-align: center; }
+  /* キーボードの表示中は、入力欄をキーボードのすぐ上に置く（下の1行とホームバーの余白を畳む） */
+  .dsh-kb-open .dsh-dock { padding-bottom: var(--space-sm); }
+  .dsh-kb-open .dsh-dock .dsh-plan { display: none; }
 }
 </style>
 </head>
@@ -187,10 +195,11 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
             </div>
         </section>
 
-        <p class="dsh-plan"><span id="dsh-plan">確かめています…</span><a class="dsh-chip app-btn app-btn--sm" id="dsh-plan-go" href="/account" hidden>アカウント設定を開く</a></p>
+        <p class="dsh-plan" id="dsh-plan-row"><span id="dsh-plan">確かめています…</span><a class="dsh-chip app-btn app-btn--sm" id="dsh-plan-go" href="/account" hidden>アカウント設定を開く</a></p>
     </main>
+    <!-- #840：スマホ幅だけの下部固定の枠。箇所の入力（#dsh-find・#dsh-msg）と学生の申告の1行を dashboard-page.js がここへ移す -->
+    <div class="dsh-dock" id="dsh-dock"><div class="dsh-wrap" id="dsh-dock-in"></div></div>
 </div>
-<nav class="pnav dsh-nav" id="dsh-nav" aria-label="画面の切り替え"></nav>
 <script src="/assets/js/shared-ui.js"></script>
 <script src="/app/state/book-data.js"></script>
 <script src="/assets/vendor/supabase/supabase.js"></script>
@@ -200,7 +209,6 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 <script src="/app/prep/place-input.js"></script>
 <script src="/app/prep/dashboard-picks.js"></script>
 <script src="/app/prep/prep-icons.js"></script>
-<script src="/app/prep/prep-nav.js"></script>
 <script src="/app/prep/dashboard-page.js"></script>
 </body>
 </html>

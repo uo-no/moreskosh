@@ -438,14 +438,13 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await ctx.close();
   }
 
-  /* ───── ホーム：下部ナビも同じ3項目 ───── */
+  /* ───── ホーム：下部ナビは置かない（#840） ───── */
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, MOB, { touch: true });
     await page.goto(base + '/prep/dashboard');
-    await page.waitForFunction(() => document.querySelector('#dsh-nav .pnav-i'), null, { timeout: 30000 }).catch(() => {});
-    const dn = await page.$$eval('#dsh-nav .pnav-i', (els) => els.map((e) => ({ l: e.querySelector('.pnav-l').textContent, href: e.getAttribute('href') })));
-    check('ホームの下部ナビも3項目（#775）。検索の項目は無い', dn.map((x) => x.l).join() === 'ホーム,読む,書き出す' && !dn.some((x) => /search/.test(x.href || '')), JSON.stringify(dn));
+    await page.waitForFunction(() => !document.getElementById('dsh-in').hidden, null, { timeout: 30000 }).catch(() => {});
+    check('ホームに下部ナビは無い（#840）', (await page.isVisible('#dsh-in')) && (await page.$$('.pnav, .pnav-i')).length === 0);
     await ctx.close();
   }
 

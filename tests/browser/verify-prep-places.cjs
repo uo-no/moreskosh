@@ -185,10 +185,12 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
         await homeReady(b.page);
         const read = () => b.page.evaluate(() => ({ cont: (document.querySelector('#dsh-cont') || { getAttribute: () => null }).getAttribute('href'), rows: [...document.querySelectorAll('#dsh-recent .dsh-item')].map((x) => [x.getAttribute('href'), x.textContent]), over: document.documentElement.scrollWidth - innerWidth }));
         const d = await read();
-        check(`P2 ${name}：別の端末でも続きからが出て、最近の備えが時刻の順（記録と訳文）に並ぶ`, d.cont === '/prep/luk/1-1-2' && d.rows.map((r) => r[0]).join() === '/prep/rom/8-28,/prep/gal/5,/prep/eph/2-8' && /自分の訳文：あり（別の端末）/.test(d.rows[1][1]) && d.over <= 0, JSON.stringify(d));
+        check(`P2 ${name}：別の端末でも続きからが出て、最近の備えが時刻の順（記録と訳文）に並ぶ`, d.cont === '/prep/luk/1-1-2' && d.rows.map((r) => r[0]).join() === '/prep/rom/8-28,/prep/gal/5,/prep/eph/2-8' && (vp === PC ? /自分の訳文：あり（別の端末）/ : /記録なし・最後に触れた日/).test(d.rows[1][1]) && d.over <= 0, JSON.stringify(d));
         await shot(b.page, `home-synced-${name}`);
         /* #768・#770：別の端末の訳文があるときは、置き場所と保存先の設定への入口を添える。ボタンでアカウント設定の保存先へ移る */
-        await Promise.all([b.page.waitForURL(/\/account\?/, { timeout: 15000 }), b.page.click('[data-open-target]')]);
+        /* #840：スマホ幅の履歴の行は箇所・記録の有無・日付だけなので、注記は続きからの箇所の分だけ。保存先へは右上のメニューから */
+        if (vp === PC) await Promise.all([b.page.waitForURL(/\/account\?/, { timeout: 15000 }), b.page.click('[data-open-target]')]);
+        else { check(`P2 ${name}：履歴の行だけの分の注記は出さない（#840）`, (await b.page.$$('[data-open-target]')).length === 0); await b.page.click('#dsh-menu-b'); await Promise.all([b.page.waitForURL(/\/account\?/, { timeout: 15000 }), b.page.click('#dsh-mi-account')]); }
         await b.page.waitForSelector('#acct-target', { state: 'visible', timeout: 20000 });
         const before = await b.page.inputValue('#acct-target');
         await b.page.selectOption('#acct-target', 'account');

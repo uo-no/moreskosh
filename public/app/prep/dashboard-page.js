@@ -11,6 +11,8 @@
  *      記録が1件も無ければ、状態の1行ごと出さない（#770）。
  *   ⑤ ご利用の状態：最下部に小さく1行。判定は Account.prepAccess() の1か所のまま。
  *   初めての面（続きも記録も無い）だけ、②を主役にし（見出し「今日は、どこを開きますか。」）、下に「テーマから開く」を置く。
+ *   スマホ幅（#840）：①の下に履歴（③と同じ材料を件数で切らず、箇所・記録の有無・最後に触れた日の行で全部）→④。②の入力は画面下の固定の枠へ移し、
+ *      学生の申告の1行だけをその下に置く（ほかの状態の1行は、従来どおり並びの最後）。下部ナビは置かない。
  *   おすすめ・統計・お知らせ・最近見た箇所（viewed_items）・語のカードは置かない。
  * 材料は「最後の箇所」、既存の記録（アカウントの collected_items）、端末の自分の訳文、アカウントの prep_places（#740：最後の箇所と、
  *   自分の訳文のある章と直した時刻。app/prep/place-sync.js）。順序は記録と訳文の更新時刻で決まるので、端末をまたいでそろう。
@@ -65,13 +67,41 @@
     });
     followKeyboard();
   }
-  /* #702：スマホでキーボードが出ている間は、下部ナビを表示だけ隠す。visualViewport が無い環境では何もしない */
+  /* #840：スマホでキーボードが出ている間は、画面下の枠をキーボードのすぐ上に置く（#702 の見分け方のまま）。visualViewport が無い環境では何もしない */
   function followKeyboard() {
     const vv = window.visualViewport;
     if (!vv) return;
-    const upd = () => document.documentElement.classList.toggle('dsh-kb-open', window.innerHeight - vv.height - vv.offsetTop > 80);
+    const root = document.documentElement;
+    const upd = () => {
+      const gap = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      /* 画面を拡大しているとき（scale > 1）の縮みは、キーボードではない */
+      const open = window.innerHeight - vv.height > 80 && !(vv.scale > 1.01);
+      root.classList.toggle('dsh-kb-open', open);
+      if (open) root.style.setProperty('--dsh-kb', gap + 'px'); else root.style.removeProperty('--dsh-kb');
+    };
     vv.addEventListener('resize', upd);
     vv.addEventListener('scroll', upd);
+    /* #711 と同じ：iOS Safari では閉じたときに resize が来ないことがあるので、フォーカスの出入りの後にも測り直す */
+    const later = () => [120, 350, 700].forEach((ms) => setTimeout(upd, ms));
+    $('dsh-q').addEventListener('focus', later);
+    $('dsh-q').addEventListener('blur', later);
+  }
+  /* ───────── スマホ幅の並び（#840） ─────────
+     箇所の入力は1つだけ。スマホ幅では画面下の枠へ、PC 幅では元の節へ移す。学生の申告の1行（isStudent）もスマホ幅では入力の下へ */
+  const isMobile = () => !!(MOBILE_Q && MOBILE_Q.matches);
+  let isStudent = false;
+  let dockWatch = null;
+  function placeParts() {
+    const mob = isMobile();
+    const form = $('dsh-find'), msg = $('dsh-msg'), plan = $('dsh-plan-row'), dock = $('dsh-dock-in'), sec = $('dsh-find-sec');
+    if (mob && form.parentNode !== dock) dock.prepend(msg, form);   /* 知らせは入力の上（キーボードに隠れない） */
+    if (!mob && form.parentNode !== sec) sec.append(form, msg);
+    const home = mob && isStudent ? dock : $('dsh-main');
+    if (plan.parentNode !== home) home.append(plan);
+    if (!dockWatch && window.ResizeObserver) {
+      dockWatch = new ResizeObserver(() => { const h = $('dsh-dock').offsetHeight; if (h) document.documentElement.style.setProperty('--dsh-dock-h', h + 'px'); });
+      dockWatch.observe($('dsh-dock'));
+    }
   }
   /* ───────── テーマから開く（初めての面だけ） ───────── */
   function cardPlace(x) { return placeText(x.place.book, x.place.ch, x.place.from, x.place.to) + (x.from_only ? ' から' : ''); }
@@ -191,6 +221,12 @@
     return `<li><a class="dsh-item dsh-book-card app-card" href="${esc(g.href)}"><span class="dsh-item-p"><span class="dsh-item-t">${esc(g.text)}</span></span>`
       + lines.map((t) => `<span class="dsh-item-m">${esc(t)}</span>`).join('') + `</a>${recLink(g, state)}</li>`;
   }
+  /* #840：スマホ幅の履歴の行。箇所・記録の有無・最後に触れた日だけ。年が違うときは年も付ける */
+  function historyRow(g, state) {
+    const d = g.last ? new Date(g.last) : null;
+    const day = d ? (d.getFullYear() === new Date().getFullYear() ? md(g.last) : ymd(g.last)) : '';
+    return rowHtml(g.href, g.text, [state === 'failed' ? '' : (countsOf(g) ? '記録あり' : '記録なし'), day ? `最後に触れた日：${day}` : ''].filter(Boolean).join('・'));
+  }
   /* 棚の下の短い注記：別の端末の訳文があるときだけ、置き場所と保存先の設定への入口を添える（#770：常時の注記2文は本人の判断で削除） */
   function shelfNotes(all) {
     if (!all.length) return '';
@@ -215,8 +251,9 @@
     return `<a class="dsh-cont app-card app-card--lead" id="dsh-cont" href="${esc(c.href)}"><span class="dsh-cont-k">続きから</span><span class="dsh-cont-p">${esc(c.text)}</span>`
       + lines.map((t, i) => `<span class="dsh-cont-m${state === 'loading' && t !== lines[lines.length - 1] ? (i ? ' dsh-hold' : ' dsh-wait') : ''}">${esc(t)}</span>`).join('') + '<span class="dsh-cont-go app-btn app-btn--primary">ワークスペースを開く</span></a>' + recLink(c, state);
   }
-  /* items：アカウントの記録。undefined＝読み込み中、null＝読めなかった。戻り値：続きから（下部ナビの「読む」「記録する」の行き先） */
+  /* items：アカウントの記録。undefined＝読み込み中、null＝読めなかった。*/
   function renderHome(items, local, places) {
+    const mob = isMobile();
     const state = items === undefined ? 'loading' : items === null ? 'failed' : 'ready';
     const list = items || [];
     const lp = places.last ? places.last.path : null;
@@ -234,7 +271,7 @@
       groups = recentGroups(list, local, null, places);
       cont = groups.shift() || null;
     }
-    groups = groups.slice(0, RECENT_MAX);
+    if (!mob) groups = groups.slice(0, RECENT_MAX);   /* #840：スマホ幅の履歴は全部出す */
 
     const contSec = $('dsh-cont-sec');
     contSec.innerHTML = cont ? contHtml(cont, state) : '';
@@ -242,19 +279,20 @@
 
     const recentSec = $('dsh-recent-sec');
     const failed = state === 'failed';
-    $('dsh-recent').innerHTML = (groups.length ? `<ul class="dsh-shelf">${groups.map((g) => groupCard(g, state)).join('')}</ul>` : '') + (failed && !cont ? failP : '');
-    $('dsh-shelf-notes').innerHTML = state === 'loading' ? '' : shelfNotes(cont ? [cont, ...groups] : groups);
+    $('dsh-recent-h').textContent = mob ? '履歴' : '最近の備え';
+    $('dsh-recent').innerHTML = (groups.length ? (mob ? `<ul class="dsh-list">${groups.map((g) => historyRow(g, state)).join('')}</ul>` : `<ul class="dsh-shelf">${groups.map((g) => groupCard(g, state)).join('')}</ul>`) : '') + (failed && !cont ? failP : '');
+    $('dsh-shelf-notes').innerHTML = state === 'loading' ? '' : shelfNotes((cont ? [cont] : []).concat(mob ? [] : groups));   /* スマホ幅の履歴の行には訳文の置き場所を書かないので、注記は続きからの分だけ */
     recentSec.hidden = !groups.length && !(failed && !cont);
 
     const first = !cont && state === 'ready';
     renderPast(state === 'ready' && recordsOf(list).length ? list : null);   /* #770：記録が無ければ出さない */
     $('dsh-hero').hidden = !first;
     $('dsh-find-h').hidden = first;
+    $('dsh-find-sec').hidden = mob && !first;   /* #840：スマホ幅の入力は画面下の枠にある。ここに残るのは初めての面の見出しだけ */
     $('dsh-find-sec').setAttribute('aria-labelledby', first ? 'dsh-hero-h' : 'dsh-find-h');
     $('dsh-find-go').classList.toggle('sub', !first);
     $('dsh-find-go').classList.toggle('app-btn--primary', first);
     $('dsh-theme-sec').hidden = !first;
-    return cont;
   }
 
   /* ───────── ④ 過去の記録を探す ───────── */
@@ -272,7 +310,7 @@
     const latest = recs[0];
     $('dsh-state').innerHTML = `<span>${esc(parts.join('・'))}</span>`
       + (latest ? `<a class="dsh-chip app-btn app-btn--sm" href="${esc(placeHref(latest.book, latest.chapter, Number(latest.verse), Number(latest.verse_end || latest.verse)) + '#m=collected')}">最新の記録の面を開く</a>` : '')
-      + '<a class="dsh-chip app-btn app-btn--sm" href="/account?return=%2Fprep%2Fdashboard#records">書き出し・削除</a>';
+      + (isMobile() ? '' : '<a class="dsh-chip app-btn app-btn--sm" href="/account?return=%2Fprep%2Fdashboard#records">書き出し・削除</a>');   /* #840：スマホ幅には書き出しの入口を置かない（右上のメニューにある） */
   }
   let pastItems = null;
   function renderPast(items) {
@@ -341,20 +379,8 @@
     else if (sub && sub.status) el.textContent = 'ご利用プランは終了しています';
     else el.textContent = acc.reason === 'none' && acc.trial === 'available' ? '2週間無料で試せます' : 'ご利用プランの申し込みがありません';
     $('dsh-plan-go').hidden = usable || unknown;
-  }
-
-  /* ───────── 下部ナビ（#646。#775 でホーム／読む／書き出す） ─────────
-     ホームはこの画面（現在地）。読む・書き出すは、続きからの箇所を開いてその面・シートを出す（#m=… で面を伝える。作業台は起動時に1回だけ読む）。
-     開く箇所が無い端末では押せない印にし、理由を添える */
-  function renderNav(target) {
-    const nav = $('dsh-nav');
-    if (!nav || !window.PrepNav) return;
-    const why = 'まだ箇所を開いていません。箇所を入れてワークスペースを開くと使えます。';
-    nav.innerHTML = window.PrepNav.html({
-      current: 'home',
-      href: Object.assign({ home: '/prep/dashboard' }, target ? { text: target + '#m=text', export: target + '#m=export' } : {}),
-      disabled: target ? {} : { text: why, export: why },
-    });
+    isStudent = acc.reason === 'student';
+    placeParts();
   }
 
   /* ───────── アカウントのアイコンのメニュー（#647。作業台と同じ形） ───────── */
@@ -399,8 +425,9 @@
       if (ico && ico.classList.contains('fg-ico') && pcIcons.find) { const t = document.createElement('span'); t.innerHTML = pcIcons.find; ico.replaceWith(t.firstChild); }
     }
   }
+  let redraw = null;   /* 幅の境をまたいだときの描き直し（#840） */
   if (MOBILE_Q) {
-    const onQ = () => { if (!$('dsh-in').hidden) applyMobileIcons(); };
+    const onQ = () => { if ($('dsh-in').hidden) return; applyMobileIcons(); placeParts(); if (redraw) redraw(); };
     if (MOBILE_Q.addEventListener) MOBILE_Q.addEventListener('change', onQ); else if (MOBILE_Q.addListener) MOBILE_Q.addListener(onQ);
   }
 
@@ -409,7 +436,6 @@
     $('dsh-loading').hidden = true;
     $('dsh-in').hidden = true;
     $('dsh-gate').hidden = false;
-    if ($('dsh-nav')) $('dsh-nav').innerHTML = '';
     if ($('dsh-acct')) $('dsh-acct').hidden = true;
     if (notice) $('dsh-gate-text').textContent = notice;
     document.title = 'FishGate：ログイン';
@@ -419,6 +445,7 @@
     $('dsh-gate').hidden = true;
     $('dsh-in').hidden = false;
     document.title = 'FishGate';
+    placeParts();
     setupFind();
     setupAccountMenu();
     applyMobileIcons();
@@ -426,7 +453,8 @@
     const local = localTranslations();
     let items;
     let places = viewNow();
-    const draw = () => { const c = renderHome(items, local, places); renderNav(c ? c.href : null); };
+    const draw = () => renderHome(items, local, places);
+    redraw = draw;
     draw();   /* 端末の最後の箇所は、記録を待たずに先に出す */
     const loadPlaces = window.PrepPlaces ? window.PrepPlaces.load(A).then((v) => { places = v; }) : Promise.resolve();
     await Promise.all([

@@ -570,13 +570,10 @@ const bodyBox = (page) => page.evaluate(() => {
   {
     const { ctx, page } = await newPage(browser, MOB, { store: { prep_last_place_v1: '/prep/jhn/1-1-5' } });
     await page.goto(base + '/prep/dashboard');
-    await page.waitForFunction(() => document.querySelector('#dsh-nav .pnav-i'), null, { timeout: 30000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelector('#dsh-cont'), null, { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(800);
-    const nav = await navItems(page, '#dsh-nav');
-    const shape = await navShape(page, '#dsh-nav');
-    check('K13 ホームも3項目（ホーム＝現在地）、浮くピル', nav.map((x) => x.l).join() === 'ホーム,読む,書き出す' && (nav.find((x) => x.cur) || {}).id === 'home' && shape.pos === 'fixed' && shape.bottom >= 8 && shape.left >= 8 && !shape.overflow, JSON.stringify({ nav, shape }));
-    const find = await page.evaluate(() => { const f = document.getElementById('dsh-find'); const n = document.getElementById('dsh-nav').getBoundingClientRect(); if (!f || f.hidden) return null; const r = f.getBoundingClientRect(); return { findBottom: Math.round(r.bottom), navTop: Math.round(n.top) }; });
-    check('K13 ダッシュボードの箇所の入力欄はナビに重ならない', !find || find.findBottom <= find.navTop, JSON.stringify(find));
+    const find = await page.evaluate(() => { const r = document.getElementById('dsh-find').getBoundingClientRect(); const k = document.getElementById('dsh-dock'); return { nav: document.querySelectorAll('.pnav').length, pos: getComputedStyle(k).position, bottom: Math.round(innerHeight - k.getBoundingClientRect().bottom), inside: k.contains(document.getElementById('dsh-find')) && r.bottom <= innerHeight }; });
+    check('K13 ホームに下部ナビは無く、箇所の入力が画面下に固定（#840）', find.nav === 0 && find.pos === 'fixed' && find.bottom === 0 && find.inside, JSON.stringify(find));
     const dav = await page.evaluate(() => {
       const b = document.getElementById('dsh-menu-b'); const r = b.getBoundingClientRect();
       const ico = document.querySelector('#dsh-find svg');
