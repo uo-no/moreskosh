@@ -428,14 +428,7 @@ function _mobileInspectorRender(vNum, words) {
             if (typeof _applyPanelFlowHighlights === 'function') _applyPanelFlowHighlights(area, words, _vrBookKey, _vrCh, vNum);
         } else {
             const _vrRep = buildRepresentation({ kind: 'wordOrder' }, _vrVerse, getAnalysis(_vrVerse));
-            /* VR-4-C Step 5: 「本文がFLOW表示中か」の判定はここ（呼び出し元）で解決し、
-               WordOrderRenderer へは解決済みの真偽値のみを渡す（旧実装の "修正B" 判定を移設）。 */
-            const _showOnboardingAnchor = _toColumnMode(_transA).kind !== 'wordOrder'
-                && !!(window.App.onboarding && !window.App.onboarding.getState().onboardingComplete);
-            /* VR-5-H-12: legend 表示可否も呼び出し元で解決し、Renderer へは真偽値のみ渡す
-               （render() 内の window.App.onboarding 直参照を撤去。旧: onboardingComplete で凡例表示）。 */
-            const _showOnboardingLegend = !!(window.App.onboarding?.getState()?.onboardingComplete);
-            area.innerHTML = renderColumn(_vrRep, { showOnboardingAnchor: _showOnboardingAnchor, showOnboardingLegend: _showOnboardingLegend });
+            area.innerHTML = renderColumn(_vrRep);
             const _noJa = _noWordJaNote(words);
             if (_noJa) area.prepend(_noJa);
             if (typeof _applyPanelFlowHighlights === 'function') _applyPanelFlowHighlights(area, words, _vrBookKey, _vrCh, vNum);
@@ -535,12 +528,6 @@ function openWordListInStudyPanel(vNum, words, book, ch) {
     }
 
     _openWordListInternal(vNum, words, book, ch);
-
-    /* onboarding hook: 節タップ時にも通知 */
-    if (window.App.onboarding) {
-        window.App.onboarding.onStudyPanelOpened(window.innerWidth <= 900, String(vNum));
-    }
-    _syncOnboardingActiveFlag();
 
     notifyAppStateChange();
 }

@@ -178,6 +178,11 @@
     /* ── PasteL（/pastel、キュー #829）：レーンの差し色だけ。教父＝青、ヨセフスの背景＝砂色・薄茶 ── */
     --pastel-fathers:  #2a679f;
     --pastel-josephus: #b39668;
+    /* 貼った箇所のヒートマップ（#831）：青の濃淡4段。いちばん濃い段は教父の青と同じ */
+    --pastel-heat-1: #b4d0e7;
+    --pastel-heat-2: #86b0d3;
+    --pastel-heat-3: #5a8dba;
+    --pastel-heat-4: var(--pastel-fathers);
 
     /* ── Focus ring（キーボードフォーカス輪郭）── */
     --focus-ring: var(--text);

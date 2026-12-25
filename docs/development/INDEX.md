@@ -293,6 +293,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-place-grid.md](fishgate-place-grid.md)（FishGate 箇所選択シートを［書｜章｜節］の切り替え＋章と節の5列・正方形の数字格子に、#808。入口の確認と PC をそろえない理由を記載）
 - [fishgate-mat-zone.md](fishgate-mat-zone.md)（FishGate スマホの節の材料の置き場所、#726：並行箇所・相互参照を本文の面の下の別の領域へ（見出し＋横スクロールのカード、境目のドラッグで配分・押すと見出しだけ）。本文の違いは1節ずつの各節の頁へ、本文側は印だけ（押すと1節ずつのその節）。PC の材料の一覧からも休眠の訳を外す）
 - [fishgate-na28-excerpt.md](fishgate-na28-excerpt.md)（FishGate 本文の違い、#729：SBLGNT・NA28 とも違いの部分＋前後1語だけを出し、同じ部分の長い連続は「…」（LUK 22:19–20 は約30語→「… τὸ ἐκχυννόμενον」）。追加・欠落は語句だけで無い側は「（なし）」。データの語中空白3件（LUK 22:19-20・ROM 2:8・TIT 2:4）を修正。全件の語数の分布）
+- [fishgate-shelf.md](fishgate-shelf.md)（FishGate「本棚で開く」、#839：開いている箇所を Logos／Accordance の同じ箇所として開く。設定・リンクの形・番号のずれの前提・略称の表66書と未確認の点）
 - [fishgate-place-chips.md](fishgate-place-chips.md)（FishGate スマホの箇所チップ、#727：残した箇所を画面の上端に［箇所名 ×］のチップで並べる（横スクロール、今の箇所は濃く、右端にアバター）。残すのは「…」の「この箇所を残す」だけ（最初の1回だけ開いた箇所を1つ出す）、押すと移る、端末に保存。PC は不変）
 - [fishgate-lp-flow.md](fishgate-lp-flow.md)（FishGate LP（/prep）、#731：機能説明から備えの流れへ。冒頭の副文を凍結文に、冒頭を締めてボタンを最初の一画面に、見本画面を現在のワークスペースに差し替え、「こんな備えに」3項目＋「備えの流れ」3段階＋スポルジョンの引用2つ（第五講・第二十七講）。見本の板4枚は外した。テストの期待値変更の理由つき）
 - [fishgate-lp-hero-start.md](fishgate-lp-hero-start.md)（FishGate LP（/prep）、#756：開いた直後の見本のスマホが左に寄って小さく出る不具合を直し、開始の大きさを一段上げた。終了の構図は同じ）
@@ -301,7 +302,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-lxx-display.md](fishgate-lxx-display.md)（FishGate LXX 2：表示、#757。旧約の「読む」「1節ずつ」に七十人訳（LXX）を足す。節の並べ方の決まり・画面の文言・既存の面の実測・検査・未確認）
 - [fishgate-lxx-word.md](fishgate-lxx-word.md)（FishGate LXX 3：語の詳細と語義注記、#758。形態の適合確認・語義の引き方・出し分けと文言・書ごとの割合・検査・未確認）
 - [pastel-index.md](pastel-index.md)（PasteL の索引、#828：教父・ヨセフスの下訳1,084件を口語訳の節番号で引く。データの形・上位5件の選び方・節番号の読み替え・配信のファイル数）
-- [pastel-page.md](pastel-page.md)（PasteL の画面 /pastel、#829：貼る面と引用表示、空振り、コピーの形、入口の重複の確認、残した課題。#830：貼った文からの箇所の特定、確信の基準と実測、箇所入力が出る条件）
+- [pastel-page.md](pastel-page.md)（PasteL の画面 /pastel、#829：貼る面と引用表示、空振り、コピーの形、入口の重複の確認、残した課題。#830：貼った文からの箇所の特定、確信の基準と実測、箇所入力が出る条件。#831：アカウント保存と RLS、集まったもの、FishGate への記録、削除と書き出し、SQL の実行と確認）
 - [fishgate-lookup.md](fishgate-lookup.md)（FishGate「調べる」の実行、#739：語から組み立てた条件で新約の節を返す。照合・画面・索引の分担、件数・候補・役割の扱い、戻り先と保存の決めごと。#742：自由な組み立て・著者の選択・分布・保存の名前と並べ替え。#749：検索式の編集。#750：語と語の関係の条件、否定と距離、主語の出所の3択。#751：主語と相手の語・補語の同時指定、節の肯定・否定。#752：いまの語への当て直し、検索式のコピー・貼り付け、保存のアカウント化と SQL の適用手順）
 - [fishgate-mobile-panel.md](fishgate-mobile-panel.md)（FishGate スマホ表示1、#775：下部ナビ3つ・切り替えの帯・下から出るパネル。消した重複の入口・テストの直し・未確認）
 - [fishgate-mobile-panel-2.md](fishgate-mobile-panel-2.md)（FishGate スマホ表示2、#776：本文の語→辞書・節→関連の受け渡し、閉じても続きから、右上の「＋ 記録する」。消した重複の入口・テストの直し・未確認）

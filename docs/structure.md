@@ -37,7 +37,7 @@ GitHub main
 | `/prep/start`、`/prep/dashboard` | `prep-start.html`、`prep-dashboard.html` | `app/prep/` |
 | `/prep/{書}/{範囲}` | `prep-workbench.html`（FishGate の作業台） | `app/compare/`、`app/red/` |
 | `/pdf`、`/pdf/pricing` | `pdf-page.html`、`pdf-pricing-page.html` | `app/pdf/` |
-| `/pastel` | `pastel-page.html` | `app/pastel/` |
+| `/pastel`（`#collection`＝集まったもの） | `pastel-page.html` | `app/pastel/` |
 | `/account`、`/account/student` | `account-page.html`、`account-student-page.html` | `app/account/`、`assets/js/account.js` |
 | `/about` `/about-ntsdb` `/about-lxx` `/ntsdb-divided` `/ntsdb-license` `/privacy` `/terms` `/tokushoho` | 同名の `*-page.html` | 主に静的な HTML |
 | `/{ja,en,sv}/word/{Strong}/` | `words/{lang}/word/{Strong}/index.html`（生成物） | なし（JS なしで読める） |
