@@ -101,7 +101,7 @@
   {"at": "JOS 15:11", "from": "ἑ ’πὶ", "to": "ἐπὶ", "kind": "merge"},
   {"at": "JOS 18:19", "from": "ἑ ’πὶ", "to": "ἐπὶ", "kind": "merge"},
   {"at": "JDG 2:1", "from": "(??)", "to": "", "kind": "glyph"},
-  {"at": "JDG 4:6", "from": "σοι(καὶ)ἀπελεύσῃ", "to": "σοι (καὶ) ἀπελεύσῃ", "kind": "merge"},
+  {"at": "JDG 4:6", "from": "σοι(καὶ)ἀπελεύσῃ", "to": "σοι καὶ ἀπελεύσῃ", "kind": "merge", "why": "括弧は電子化の元になった本（oldtestamentingr01swetuoft）への手書きの書き込み。別の本のスキャン（oldtestamentingr01swet、第1巻484頁）に括弧は無い"},
   {"at": "JDG 6:27", "from": "ποιῆσαι(ἡμέρας,)", "to": "ποιῆσαι (ἡμέρας,)", "kind": "merge"},
   {"at": "JDG 6:27", "from": "τῆς . πόλεως", "to": "τῆς πόλεως", "kind": "glyph"},
   {"at": "JDG 9:2", "from": "Tt", "to": "Τί", "kind": "latin"},
