@@ -129,10 +129,22 @@
 
   /* 見本（#852）。/pastel?characters だけで開く確認用で、どこからもリンクしない。保存はしない。
      上は大きい形の14体×5段階と、小さい形の32px。下は「集まったもの」を、見本の記録で描いたもの（o は render と同じ。rows はここで作る） */
+  /* 案内役「おしゃべりロバ」の試作（#861）。上から、顔と表情・小さい形の実寸・タブでの見え方・全身の3姿・二足と四足・証人14体と並べた大きさ */
+  function guideSamples() {
+    const fig = (cls, items) => `<div class="pl-chars ${cls}">${items.map(([t, pic]) => `<figure>${pic}<figcaption>${esc(t)}</figcaption></figure>`).join('')}</div>`;
+    const icon = (px) => `<span class="pl-icon" data-px="${px}">${Figure.donkeyFace()}</span>`, tab = (cls) => `<div class="pl-tabs ${cls}"><span class="pl-tab">${icon(16)}BiBlue</span><span class="pl-tab-rest">${icon(16)}${icon(32)}</span></div>`;
+    return `<section class="pl-lane pl-fathers" id="pl-guide"><h2>おしゃべりロバ（案内役の試作）</h2>
+      <h3>顔（アプリの顔）と表情</h3>${fig('is-faces', [['通常', 'normal'], ['喋っている', 'talk'], ['半開き', 'sleepy'], ['うるんだ目', 'teary']].map(([t, k]) => [t, Figure.donkeyFace(k, true)]))}
+      <h3>小さい形（実寸 16px・32px と、拡大）</h3><div class="pl-icons">${icon(16)}${icon(32)}${icon(96)}</div>
+      <h3>ファビコンの見本（ブラウザのタブ、明るい面と暗い面）</h3>${tab('')}${tab('is-dark')}
+      <h3>全身</h3>${fig('is-guide', [['立っている', Figure.donkey('stand')], ['歩いている', Figure.donkey('walk')], ['喋っている', Figure.donkey('talk')]])}
+      <h3>二足と四足</h3>${fig('is-legs', [['二足（採用）', Figure.donkey('stand')], ['四足（見比べ用）', Figure.donkey('four')]])}
+      <h3>証人14体と並べた大きさ</h3>${fig('is-together', [['おしゃべりロバ', Figure.donkey('stand')], ...Figure.cast.map((n) => [n, Figure.scene(n, 3)])])}</section>`;
+  }
   function samples(box, o) {
     const steps = [['出会い', 0.02], ['10%', 0.1], ['40%', 0.4], ['80%', 0.8], ['100%', 1]];
     const row = (cls, name) => `<div class="pl-chars ${cls}">${steps.map(([t, ratio], i) => `<figure>${cls === 'is-large' ? Figure.scene(name, i + 1) : Figure.character(name, i + 1, { ratio })}<figcaption>${t}</figcaption></figure>`).join('')}</div>`;
-    box.innerHTML = `<h1 class="pl-title">キャラの見本</h1>` + Figure.cast.map((name) => `<section class="pl-lane ${name === 'ヨセフス' ? 'pl-josephus' : 'pl-fathers'}"><h2>${esc(name)}</h2>${row('is-large', name)}</section>`).join('')
+    box.innerHTML = `<h1 class="pl-title">キャラの見本</h1>` + guideSamples() + Figure.cast.map((name) => `<section class="pl-lane ${name === 'ヨセフス' ? 'pl-josephus' : 'pl-fathers'}"><h2>${esc(name)}</h2>${row('is-large', name)}</section>`).join('')
       + `<section class="pl-lane pl-fathers"><h2>小さい表示（32px）</h2>${Figure.cast.map((name) => row('is-small', name)).join('')}</section>
       <section class="pl-lane pl-fathers"><h2>「集まったもの」の見え方（見本の記録）</h2><div class="pl-coll" id="pl-sample"></div></section>`;
     /* 著者ごとに、次の段階の少し手前・ちょうど・まだ、が混ざるように集めた割合 */

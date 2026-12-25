@@ -11,6 +11,7 @@
  *   - 画布は 100×100、足元は y=85、高さは 頭：胴：脚＝7：2：1、頭の幅は70。腕と脚は太さ3.6の棒。線・グラデーションは使わず、色面だけで描く。
  *   - 形は2つ。小さい形（character・face・silhouette）は棚・顔の列・32px 用で、単純な骨格のまま見分けやすさを優先する。大きい形（scene）は場面カード・声・一覧用で、
  *     ポーズを取り、足場や持ち物と重なる。陰影は、基調色と、対応する陰影の色の面（SHADE）の2段階まで。ポーズは持ち物と土地に結びつく動きだけにし、性格を足さない。
+ *   - 案内役の「おしゃべりロバ」（キュー #861、試作）は CAST に入れない別枠で、段階も持たない。決めることは DONKEY と DONKEY_POSE にあり、骨格・目・腕・陰影は証人と同じ部品を使う。
  *   - 色は css/tokens.css の --pastel-fig-* だけ（小さい形は、陰影とクリームを除いた29色）。髪（巻物は手と足）・衣・差し色の組み合わせは、ほかと重ねない。砂色はヨセフスだけ。
  */
 (function (root) {
@@ -232,7 +233,7 @@
       + p(oval(x + gx, n2(35.2 + gy), 2.9, 4.1), 'ink', 1, ['ink', 0.35], 'pupil') + p(oval(x + gx - 0.9, n2(33.5 + gy), 1.05, 1.25), 'eye-white', 1, null, 'light')
       + (lid ? p(book ? `M${n2(x - 6.6)} ${ly}A6.9 9.2 0 0 1 ${n2(x + 6.6)} ${ly}q-6.6 -4 -13.2 0Z` : `M${n2(x - lw)} ${ly}A5.9 8.15 0 0 1 ${n2(x + lw)} ${ly}q${-lw} -4 ${n2(-2 * lw)} 0Z`, book ? 'hair-4' : c.skin, 1, ['encounter', 0.45], 'lid') : '');
     return p(oval(ck, 45.6, 4, 2.6), 'cheek', c.cheek, null) + p(oval(100 - ck, 45.6, 4, 2.6), 'cheek', c.cheek, null)
-      + eye(39 + (c.set || 0)) + eye(61 - (c.set || 0)) + p('M46.4 45Q50 49.8 53.6 45Q50 47 46.4 45Z', 'ink', 1, ['ink', 0.35], 'mouth');
+      + eye(39 + (c.set || 0)) + eye(61 - (c.set || 0)) + p(c.mouth || 'M46.4 45Q50 49.8 53.6 45Q50 47 46.4 45Z', 'ink', 1, ['ink', 0.35], 'mouth');
   }
   /* 小さい形の姿勢。40% から、著者のポーズ（POSE の small）で傾き、腕を上げ、足を開く */
   function stance(c, stage) {
@@ -313,7 +314,7 @@
   /* ═════════ 大きい形：ポーズを取り、足場・持ち物と重なる ═════════
      座標は小さい形と同じ 100×100 に、まわりの余白を足したもの。体と頭は同じ形のまま、傾けて置く */
   const SHADE = { 'skin-1': 'skin-1-shade', 'skin-2': 'skin-2-shade', 'skin-3': 'skin-3-shade', paper: 'paper-shade', wood: 'wood-shade', 'hair-4': 'hair-3', 'hair-3': 'hair-2', 'hair-2': 'hair-1', 'blue-light': 'blue-base', 'blue-base': 'blue-deep', 'sand-light': 'sand-base', 'sand-base': 'sand-deep' };
-  const shadeOf = (color) => (/^accent/.test(color) ? color + '-shade' : SHADE[color] || null);   /* 一番濃い色（hair-1・blue-deep・sand-deep）には、陰影の面を足さない */
+  const shadeOf = (color) => (color === 'coat' ? 'coat-shade' : /^accent/.test(color) ? color + '-shade' : SHADE[color] || null);   /* 一番濃い色（hair-1・blue-deep・sand-deep）には、陰影の面を足さない */
   /* 出会いの段階は、薄い面・encounter・陰影の shadow の3つだけにする。段階1で描く足場も同じ */
   const pale = painter((color, o, first) => (first === null ? null : /-shade$/.test(color) ? ['shadow', 1] : /^(skin|paper|accent|eye|sand-light|bg)/.test(color) ? ['bg-circle', 1] : ['encounter', 1]));
   const vivid = painter((color, o) => [color, o]);
@@ -435,6 +436,89 @@
     inkpot: (p) => g('translate(-4 -9.6)', p('M-1 83H13V86H11.6Q14.6 92.4 10 92.4H2Q-2.6 92.4 .4 86H-1Z', 'ink') + p(box(-1, 82, 14, 2.2, 1.1), 'hair-1')),
   };
 
+  /* ═════════ 案内役「おしゃべりロバ」（キュー #861、試作） ═════════
+     証人14体とは別枠で、段階も索引の鍵も持たない。体の座標は証人と同じ（頭 y=5–60.6、足元 y=85）。長く細い耳だけ頭の外へ出す。横長の鼻先と小さな鼻孔も、線でなく色の面で描く。
+     顔（donkeyFace）はアプリの顔とファビコン用で、顔と耳を正方形いっぱいに置く（参考：Duo のアプリアイコン）。表情は FACE の1行ずつで、瞳・まぶた・口・耳の倒れ方だけを替える。
+     fur 毛／hair たてがみ・蹄（手と足）・尾の房／muzzle 鼻先と腹／inner 耳の内側／nostril 鼻孔／lid まぶた／accent 首のスカーフ／ground 顔の背景（差し色は青だけ） */
+  const DONKEY = { name: 'おしゃべりロバ', body: 'beast', fur: 'coat', cloth: 'coat', hair: 'dark', muzzle: 'hair-4', inner: 'skin-1', nostril: 'dark', lid: 'coat-shade', accent: 'blue-base', ground: 'blue-deep', gaze: 'front', eyelid: 'open', cheek: 0.7 };
+  /* 灰色は43色に無いので、白っぽい hair-4 の上に ink を薄く重ねて作る（新しい色は足さない）。値は ink の濃さ */
+  const GREY = { 'pale-shade': 0.14, coat: 0.33, 'coat-shade': 0.5, dark: 0.82 };
+  const GREY_SHADE = { coat: 'coat-shade', 'hair-4': 'pale-shade' };
+  const furry = (d, color, o = 1, first, part) => (color in GREY ? vivid(d, 'hair-4', o, first, part) + vivid(d, 'ink', GREY[color] * o) : vivid(d, color, o, first, part));
+  /* 耳：付け根→曲がり→先の曲線に沿った、細長い葉の形。[曲がり, 先]、w は幅、a–b は曲線のどこからどこまでか */
+  const leaf = (base, [bend, tip], w, a = 0, b = 1) => {
+    const N = 36, at = Array.from({ length: N + 1 }, (_, i) => {
+      const u = i / N, t = a + (b - a) * u, q = 1 - t, [x, y] = [0, 1].map((m) => q * q * base[m] + 2 * q * t * bend[m] + t * t * tip[m]);
+      const [dx, dy] = [0, 1].map((m) => q * (bend[m] - base[m]) + t * (tip[m] - bend[m])), l = Math.hypot(dx, dy) || 1;
+      return { x, y, nx: -dy / l, ny: dx / l, r: w / 2 * (a ? Math.sin(Math.PI * u) ** 0.7 : (0.62 + 0.38 * Math.sin(Math.PI * Math.min(1, u * 1.15))) * (1 - u ** 3.4) ** 0.8) };
+    });
+    /* 曲がりの内側で輪郭が折り重なる点は捨て、1つの折れ目にする */
+    const side = (k) => at.map((c) => [c.x + c.nx * c.r * k, c.y + c.ny * c.r * k]).filter(([x, y]) => at.every((c) => Math.hypot(x - c.x, y - c.y) >= c.r * 0.9)).map(([x, y]) => `${n2(x)} ${n2(y)}`);
+    return `M${side(1).join('L')}L${side(-1).reverse().join('L')}Z`;
+  };
+  const SHUT = 'M45 52.6Q50 58.4 55 52.6Q50 55.2 45 52.6Z', TALK = 'M43.4 50.8Q50 53 56.6 50.8Q57.4 60.6 50 60.6Q42.6 60.6 43.4 50.8Z';   /* 口：閉じた弧と、開いた口 */
+  /* 姿。ears 左右の耳の [曲がり, 先]／tail スカーフの端の流れ／back 尾の先。ほかは POSE と同じ */
+  const REST = [[[25, -34], [-6, -29]], [[77, -36], [111, -14]]];
+  const DONKEY_POSE = {
+    stand: { lean: 0, tilt: 0, gaze: 'front', ears: REST, feet: [[41.6, 82.2], [58.4, 82.2]], left: [27, 73], right: [73, 73], tail: 0, back: [83, 79] },
+    walk: { lean: 5, tilt: -3, gaze: 'side', ears: [[[12, -24], [-16, -6]], [[70, -30], [54, -33]]], feet: [[33, 80.4], [67, 82.2]], left: [24, 64], right: [78, 68], tail: 38, back: [13, 75], perch: 'road' },
+    talk: { lean: -3, tilt: 7, gaze: 'side', ears: [[[27, -24], [6, -29]], [[82, -22], [109, -6]]], feet: [[40, 82.2], [59, 82.2]], left: [28, 72], right: [89, 57], tail: 0, back: [16, 79], mouth: TALK },
+    four: { lean: 0, tilt: 0, gaze: 'front', ears: REST, tail: 0, legs: 4 },   /* 四足の案（見比べる用） */
+  };
+  const PLUMP = 'M50 56C61 56 67.4 62 67.4 69.4Q67.4 77.4 50 77.4Q32.6 77.4 32.6 69.4C32.6 62 39 56 50 56Z';   /* 短く丸い胴 */
+  const MANE = 'M38.6 9Q38 -3.4 46.4 -2.6Q49 -8 55 -4.4Q62.6 -3 61.4 9Q60.6 18.6 52 21Q53.4 16.4 50 15.6Q46.4 19.4 41.6 18Q43.4 14.4 38.6 9Z';
+  const greyShade = (color) => GREY_SHADE[color] || (color in GREY ? null : shadeOf(color));
+  const padded = (p, d, color, o, [x, y], k = 0.94, part) => (greyShade(color) ? p(d, greyShade(color), o, undefined, part) + g(`translate(${n2(x * (1 - k))} ${n2(y * (1 - k))}) scale(${k})`, p(d, color)) : p(d, color, o, undefined, part));
+  function donkeyHead(p, c, q) {
+    const ear = (x, e) => p(leaf([x, 17], e, 16), 'coat-shade', 1, undefined, 'ear') + p(leaf([x, 17], e, 13.4, 0, 0.985), c.fur) + p(leaf([x, 17], e, 7.4, 0.16, 0.9), c.inner);
+    return ear(33, q.ears[0]) + ear(67, q.ears[1]) + p(HEAD, 'coat-shade', 1, undefined, 'head') + p(oval(48.6, 31.2, 32.8, 25.4), c.fur)
+      + p(MANE, c.hair) + p(oval(50, 53, 27.6, 10.6), 'pale-shade') + p(oval(49.4, 52.2, 26.4, 9.6), c.muzzle, 1, undefined, 'muzzle') + p(oval(36, 49.6, 1.7, 2.1) + oval(64, 49.6, 1.7, 2.1), c.nostril, 1, undefined, 'nostril')
+      + eyes(p, { ...c, gaze: q.gaze, mouth: q.mouth || SHUT }) + (q.mouth ? p('M45.6 58.2Q50 54.8 54.4 58.2Q53 60.2 50 60.2Q47 60.2 45.6 58.2Z', 'cheek') : '');
+  }
+  const scarf = (p, c, turn) => g(`rotate(${-turn} 60 66)`, p('M56 66L64 64.6L67.4 79.4L57.6 80.6Z', shadeOf(c.accent)) + p('M56 66L62.6 65L65.6 78.4L57.4 79.4Z', c.accent)) + p('M36 59.4Q50 70 64 59.4L65.6 65.6Q50 76.4 34.4 65.6Z', shadeOf(c.accent)) + p('M36 59.4Q50 70 64 59.4L65.2 63.8Q50 74 34.8 63.8Z', c.accent, 1, undefined, 'scarf');
+  /* 大きい形。pose は DONKEY_POSE の名前 */
+  function donkey(pose) {
+    if (!Object.hasOwn(DONKEY_POSE, pose)) return '';
+    const q = DONKEY_POSE[pose], c = DONKEY, p = furry, k = 0.86, t = q.lean * Math.PI / 180, at = (x, y) => [n2(50 + (x - 50) * Math.cos(t) - (y - 77) * Math.sin(t)), n2(77 + (x - 50) * Math.sin(t) + (y - 77) * Math.cos(t))];
+    const leg = (a, [x, y], out) => p(bar(a[0], a[1], x, y, 6.4), c.fur, 1, undefined, 'leg') + p(oval(n2(x + out), n2(y + 0.6), 5.4, 2.3), c.hair, 1, undefined, 'foot');
+    const tail = (x1, y1, [x2, y2]) => p(arm(x1, y1, n2((x1 + x2) / 2), n2(Math.max(y1, y2) + 1), x2, y2, 3), 'coat-shade') + p(oval(x2, y2 - 1, 3.6, 4.6), c.hair, 1, undefined, 'tail');
+    const head = g(`rotate(${q.tilt} 50 60)`, donkeyHead(p, c, q));
+    let body;
+    if (q.legs === 4) {   /* 四足：頭は正面のまま、胴を右の奥へ横に伸ばす */
+      const trunk = 'M36 60H80Q90 60 90 69Q90 77.4 81 77.4H42Q34 77.4 34 69Z';
+      body = g('translate(-9 0)', tail(88, 66, [98, 74]) + [[44, 0], [54, 0], [76, 0], [85, 0]].map(([x]) => leg([x, 74], [x, 82.2], -0.8)).join('') + padded(p, trunk, c.fur, 1, [50, 60], 0.95, 'body') + p('M42 77.4Q46 72 62 72T82 77.4Z', c.muzzle, 1, undefined, 'belly') + scarf(p, c, 0) + head);
+    } else {
+      const legs = q.feet.map((f, i) => leg(at([44, 56][i], 75), f, i || pose === 'walk' ? 1.2 : -1.2)).join('');
+      body = tail(...at(q.back[0] > 50 ? 60 : 40, 72), q.back) + legs + g(`rotate(${q.lean} 50 77)`, padded(p, PLUMP, c.fur, 1, [40, 58], 0.95, 'body') + p(oval(50, 72.4, 10.6, 5), c.muzzle, 1, undefined, 'belly') + scarf(p, c, q.tail) + head) + reach(p, c, at(36.4, 68), q.left) + reach(p, c, at(63.6, 68), q.right);
+    }
+    const ground = q.perch ? p(oval(50, 102.4, 46, 3.2), 'shadow', 0.7) + `<g data-part="perch">${PERCH[q.perch](p)}</g>` : '';
+    return svg('pl-scene-pic', '-10 -14 120 120', p(box(-6, 0, 112, 98, 20), 'bg-cream') + ground + g(`translate(${n2(50 - 50 * k)} ${n2(LINE - 85 * k)}) scale(${k})`, p(oval(50, 85, pose === 'four' ? 30 : 19, 2.4), 'shadow') + body), c.name).replace('<svg ', `<svg data-guide="${pose}" `);
+  }
+  /* 顔。ears 左右の耳の [曲がり, 先]／look 瞳のずれ／pupil 瞳の大きさ／lid まぶたの下りる深さ（白目の高さに対する割合）／tear 目にたまる涙／mouth 口 */
+  const FACE = {
+    normal: { ears: [[[27, 2], [6, 6]], [[74, -2], [97, 15]]], look: [1.1, 0.6], pupil: [5.8, 8], mouth: 'M42.6 90Q50 97.4 57.4 90Q50 93.2 42.6 90Z' },
+    talk: { ears: [[[31, 6], [15, 2]], [[76, 4], [97, 27]]], look: [1.1, -0.6], pupil: [5.8, 8], mouth: 'M39.6 87.6Q50 90.4 60.4 87.6Q61 99.4 50 99.4Q39 99.4 39.6 87.6Z', tongue: 'M43 96.4Q50 91.4 57 96.4Q55 99.4 50 99.4Q45 99.4 43 96.4Z' },
+    sleepy: { ears: [[[20, 0], [1.6, 31]], [[80, 0], [98.4, 33]]], look: [0.6, 4.4], pupil: [5.8, 7.6], lid: 0.42, mouth: 'M45 91.4Q50 94.6 55 91.4Q50 92.8 45 91.4Z' },
+    teary: { ears: [[[18, 4], [1.6, 40]], [[82, 4], [98.4, 40]]], look: [1.4, 0.4], pupil: [7.8, 10.8], tear: true, mouth: 'M43.4 95.4Q50 88 56.6 95.4Q50 92 43.4 95.4Z' },
+  };
+  /* fine=false は 16px・32px 用で、つぶれる口・頬・光の点を省く。色はどちらも従来の29色だけで、陰影は付けない */
+  function donkeyFace(name = 'normal', fine = false) {
+    if (!Object.hasOwn(FACE, name)) return '';
+    const c = DONKEY, q = FACE[name], p = furry, rx = 11.6, ry = 15.8, Y = 60;
+    const ear = (x, e) => p(leaf([x, 48], e, 17), c.fur, 1, undefined, 'ear') + p(leaf([x, 48], e, 9, 0.12, 0.92), c.inner, 1, undefined, 'inner');
+    const eye = (x) => {
+      const s = x < 50 ? 1 : -1, X = n2(x + s * q.look[0]), V = n2(Y + q.look[1]), [w, h] = q.pupil, ly = n2(Y - ry + 2 * ry * (q.lid || 0)), lw = n2((rx + 0.7) * Math.sqrt(1 - ((ly - Y) / (ry + 0.7)) ** 2));
+      return p(oval(x, Y, rx, ry), 'eye-white', 1, undefined, 'eye') + p(oval(X, V, w, h), 'ink', 1, undefined, 'pupil')
+        + (fine ? p(oval(n2(X - w * 0.32), n2(V - h * 0.42), n2(w * 0.32), n2(h * 0.27)), 'eye-white', 1, undefined, 'light') : '')
+        + (q.tear ? p(`M${n2(x - rx * 0.86)} ${n2(Y + ry * 0.51)}Q${x} ${n2(Y + ry * 0.86)} ${n2(x + rx * 0.86)} ${n2(Y + ry * 0.51)}A${rx} ${ry} 0 0 1 ${n2(x - rx * 0.86)} ${n2(Y + ry * 0.51)}Z`, 'blue-light', 1, undefined, 'tear') : '')
+        + (q.lid ? p(`M${n2(x - lw)} ${ly}A${rx + 0.7} ${ry + 0.7} 0 0 1 ${n2(x + lw)} ${ly}Q${x} ${n2(ly + 6)} ${n2(x - lw)} ${ly}Z`, c.lid, 1, undefined, 'lid') : '');
+    };
+    return svg('pl-guide-face', '0 0 100 100', p(box(0, 0, 100, 100, 22), c.ground, 1, undefined, 'ground') + ear(33, q.ears[0]) + ear(67, q.ears[1]) + p(oval(50, 76, 46.4, 42.4), c.fur, 1, undefined, 'head')
+      + g('translate(7.5 13) scale(0.85)', p('M35.6 37Q33 21 44 21.6Q48 13 56 17.6Q67.6 19.4 64.4 36Q61 45.4 51.6 47Q54 41.4 49.6 40.6Q44.6 45.4 39 43.6Q41.4 40.4 35.6 37Z', c.hair, 1, undefined, 'mane'))
+      + p('M13 89Q15 75 50 75T87 89Q86 100 74 100H26Q14 100 13 89Z', c.muzzle, 1, undefined, 'muzzle') + p(oval(31, 84.6, 2.9, 3.6) + oval(69, 84.6, 2.9, 3.6), c.nostril, 1, undefined, 'nostril')
+      + eye(33) + eye(67) + (fine ? p(oval(13.4, 77, 5, 3.6) + oval(86.6, 77, 5, 3.6), 'cheek', 0.7) + p(q.mouth, 'ink', 1, undefined, 'mouth') + (q.tongue ? p(q.tongue, 'cheek') : '') : ''));
+  }
+
   /* ═════════ 文書の棚 ═════════
      出会った抜粋の数だけ背が立つ。母数の多い文書は背を細くし、棚板の長さに対する割合で埋まる。満ちた文書は色をはっきりさせる。next＝次に埋まる1冊分を淡く示す。
      色は親の color（レーンの差し色）と中立色だけ */
@@ -450,7 +534,7 @@
       + `<path d="M2 27h${n2(end)}v${full ? 3 : 1.6}H2Z" fill="currentColor" opacity="${full ? 1 : 0.5}"/></svg>`;
   }
 
-  const api = { character, scene, face, silhouette, shelf, cast: Object.keys(CAST), CAST, POSE, SHADE, GAZE, EYELID, LAYERS, SIZE, FIGURE };
+  const api = { character, scene, face, silhouette, shelf, cast: Object.keys(CAST), CAST, POSE, SHADE, GAZE, EYELID, LAYERS, SIZE, FIGURE, donkey, donkeyFace, DONKEY, DONKEY_POSE, FACE };
   root.PastelFigure = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

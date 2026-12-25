@@ -5,6 +5,7 @@
  *   2. 段階：レイヤーは共通の規則どおりに増え、頭と足の位置は全員・全段階（2〜5）で同じ
  *   3. 14体：全員そろい、組み合わせが重ならない。書いた人の分からない文書は書物の形。水位・影・未出会いのシルエット・顔・棚の絵が規則どおり
  *   4. 鍵は索引の著者名（author_ja）。段階の判定をここで作り直していない
+ *   5. 案内役「おしゃべりロバ」（#861）：14体とは別枠。同じ43色（小さい形は29色）、差し色は青1つ、姿3つと表情4つ
  * 実行：node tests/verify-pastel-character.cjs（npm run test:pastel に含む）
  */
 'use strict';
@@ -28,13 +29,16 @@ const literals = (s) => [...s.matchAll(/(?<![&\w])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0
 const noComment = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 check('検査そのもの：色値・色名を見つけられる', eq(literals('fill="#ABCDEF" a{color:rgb(1,2,3)} fill="red"'), ['#ABCDEF', 'rgb(', 'red']));
 const code = noComment(src), style = noComment(/<style>([\s\S]*?)<\/style>/.exec(read('pastel-page.html'))[1]);
-const css = style.split('}').filter((r) => /\.pl-(char|figure|shelf)/.test(r)).join('}');
+const css = style.split('}').filter((r) => /\.pl-(char|figure|shelf|guide|icon|tab)/.test(r)).join('}');
 check('キャラの JS と、キャラの CSS に、色値を直接書いていない', css.includes('.pl-char') && !literals(code).length && !literals(css).length, literals(code).concat(literals(css)).join(' '));
 
 const svgs = F.cast.flatMap((name) => [1, 2, 3, 4, 5].map((stage) => ({ name, stage, svg: F.character(name, stage) })));
 const live = F.cast.flatMap((name) => [1, 2, 3, 4, 5].flatMap((stage) => [0.004, 0.4, 1].map((ratio) => F.character(name, stage, { ratio, near: true }))));
 const others = F.cast.flatMap((n) => [F.face(n), F.silhouette(n)]);
 const big = F.cast.flatMap((name) => [1, 2, 3, 4, 5].map((stage) => ({ name, stage, svg: F.scene(name, stage) })));
+/* 案内役のロバ（#861）。色・線の検査は、下の一覧に足して14体と同じものを通す */
+const guide = ['stand', 'walk', 'talk', 'four'].map((k) => F.donkey(k)), guideFace = F.donkeyFace(), faces = Object.keys(F.FACE).map((k) => F.donkeyFace(k, true));
+others.push(guideFace, ...faces);
 const used = {};
 for (const svg of svgs.map((s) => s.svg).concat(live, others, big.map((s) => s.svg))) for (const m of svg.matchAll(/fill="([^"]*)"/g)) used[m[1]] = (used[m[1]] || 0) + 1;
 const nameOf = (v) => (/^var\(--pastel-fig-([\w-]+)\)$/.exec(v) || [])[1];
@@ -101,6 +105,25 @@ const ix = JSON.parse(read('assets/data/pastel/index.json'));
 const authors = new Set(Object.values(ix.docs).map((d) => d.author_ja));
 check('鍵は索引の著者名。知らない名前・範囲外の段階では何も描かない', authors.size === 14 && F.cast.length === 14 && F.cast.every((n) => authors.has(n)) && !F.character('だれか', 3) && !F.character(F.cast[0], 0) && !F.character(F.cast[0], 6));
 check('段階の境目の判定を、キャラの側に書いていない', !/progress|stageOf|representative|>=\s*0\.\d|\* 100/.test(code));
+/* 案内役「おしゃべりロバ」（#861） */
+const parts = (svg, k) => (svg.match(new RegExp(`data-part="${k}"`, 'g')) || []).length, donkeys = [...guide, guideFace, ...faces], guideTones = [...new Set(donkeys.flatMap(tones))].sort();
+check(`ロバ：使う色がすべて43色の範囲内（${guideTones.length}色、範囲外 ${guideTones.filter((k) => !PALETTE[k]).length}件）。どの面にも色があり、線・グラデーション・文字を使わない`, donkeys.every((svg) => svg && tones(svg).every((k) => PALETTE[k]) && (svg.match(/<path/g) || []).length === (svg.match(/fill="var\(--pastel-fig-[\w-]+\)"/g) || []).length && !/stroke|gradient|filter|<text|<image|<line|style=/i.test(svg)));
+check('ロバ：顔（小さい形と表情）は従来の29色だけで、陰影が無い', [guideFace, ...faces].every((svg) => tones(svg).every((k) => SMALL29.includes(k)) && !tones(svg).includes('shadow')));
+check('ロバ：差し色は青1つ（blue-base と、その陰影）で、人の差し色と砂色は使わない。顔の背景は濃い青1色。水色は、うるんだ目の涙だけ', F.DONKEY.accent === 'blue-base' && guide.every((svg) => tones(svg).includes('blue-base')) && [guideFace, ...faces].every((svg) => tones(svg).includes('blue-deep') && !tones(svg).includes('blue-base')) && donkeys.every((svg) => !tones(svg).some((k) => /^(accent|sand)/.test(k)) && tones(svg).includes('blue-light') === (parts(svg, 'tear') > 0)));
+check('ロバ：姿3つと四足の案がすべて違う形で、耳2つ・目2つ・口1つ。二足は脚2本と腕2本、四足は脚4本', new Set(guide).size === 4 && guide.every((s, i) => parts(s, 'ear') === 2 && parts(s, 'eye') === 2 && parts(s, 'mouth') === 1 && parts(s, 'leg') === (i === 3 ? 4 : 2) && parts(s, 'arm') === (i === 3 ? 0 : 2)));
+check('ロバ：灰色は hair-4 に ink を重ねて作り（毛 33%、たてがみと蹄 82%）、茶色の色を1つも使わない。腹と鼻先は白っぽい', donkeys.every((svg) => !tones(svg).some((k) => /^(hair-[123]|skin-3|skin-\d-shade|accent-taupe)/.test(k)) && tones(svg).includes('hair-4') && /fill="var\(--pastel-fig-ink\)" opacity="0\.33"/.test(svg) && /opacity="0\.82"/.test(svg)) && [guide[0], guide[2], guide[3], guideFace, ...faces].every((svg) => !tones(svg).some((k) => /^wood/.test(k))) && guide.every((svg) => parts(svg, 'belly') === 1));
+/* 耳：付け根→曲がり→先の曲線の長さ。幅は顔 17・全身 16 */
+const earLen = (x, y, [b, t]) => { let l = 0, q = [x, y]; for (let i = 1; i <= 40; i++) { const u = i / 40, v = 1 - u, n = [0, 1].map((k) => v * v * [x, y][k] + 2 * u * v * b[k] + u * u * t[k]); l += Math.hypot(n[0] - q[0], n[1] - q[1]); q = n; } return l; };
+const earFace = Object.values(F.FACE).flatMap((q) => q.ears.map((e, i) => earLen(i ? 67 : 33, 48, e) / 17)), earBody = Object.values(F.DONKEY_POSE).flatMap((q) => q.ears.map((e, i) => earLen(i ? 67 : 33, 17, e) / 16));
+console.log(`      耳の長さ÷幅：顔 ${Math.min(...earFace).toFixed(2)}〜${Math.max(...earFace).toFixed(2)}、全身 ${Math.min(...earBody).toFixed(2)}〜${Math.max(...earBody).toFixed(2)}`);
+check('ロバ：耳は細長く（長さが幅の2.6倍以上）、先が外へ倒れる。どの表情・姿でも同じ', earFace.concat(earBody).every((k) => k >= 2.6) && Object.values(F.FACE).every(({ ears: [l, r] }) => l[1][0] < 20 && r[1][0] > 80));
+check('ロバ：小さい形に残すのは耳・目・たてがみ・鼻先と鼻孔・青い面だけ', ['ear', 'eye', 'pupil'].every((k) => parts(guideFace, k) === 2) && ['head', 'mane', 'muzzle', 'nostril', 'ground'].every((k) => parts(guideFace, k) === 1) && !parts(guideFace, 'mouth') && !parts(guideFace, 'light'));
+check('ロバ：表情は通常・喋る・半開き・うるんだ目の4つ。替わるのは耳の曲がり・瞳・まぶた・涙・口だけで、頭・たてがみ・鼻先・白目は同じ。知らない表情は描かない', (() => {
+  const same = (svg) => [...svg.matchAll(/data-part="(?:head|mane|muzzle|nostril|eye|ground)"[^>]*>/g)].map((m) => m[0]);
+  return eq(Object.keys(F.FACE), ['normal', 'talk', 'sleepy', 'teary']) && new Set(faces).size === 4 && faces.every((x) => eq(same(x), same(faces[0])) && parts(x, 'mouth') === 1 && parts(x, 'light') === 2) && eq(faces.map((x) => parts(x, 'lid')), [0, 0, 2, 0]) && eq(faces.map((x) => parts(x, 'tear')), [0, 0, 0, 2]) && !F.donkeyFace('だれか');
+})());
+check('ロバ：14体に混ざらず（段階を持たない）、知らない姿では何も描かない', !F.cast.includes(F.DONKEY.name) && !F.character(F.DONKEY.name, 3) && !F.donkey('だれか') && F.donkey('stand').includes(`role="img" aria-label="${F.DONKEY.name}"`));
+console.log('ロバが使った色：' + guideTones.map((k) => `${k} ${PALETTE[k]}`).join('、'));
 console.log('使った色：' + Object.entries(used).map(([v]) => `${nameOf(v)} ${PALETTE[nameOf(v)]}`).sort().join('、'));
 console.log(ng ? `\n${ng} 件 FAIL` : '\nすべて PASS');
 process.exit(ng ? 1 : 0);
