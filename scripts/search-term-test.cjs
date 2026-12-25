@@ -51,6 +51,8 @@ const code = [
     extractConst('_LXX_POS_TO_CHIP'),
     extractFn('_lxxMorphFields'),
     extractFn('normalizeGreek'),
+    extractFn('lemmaKeys'),
+    extractFn('_lemmaMatches'),
     extractFn('normalizeStrong'),
     extractFn('detectQueryType'),
     extractFn('searchGreek'),

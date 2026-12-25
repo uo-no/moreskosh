@@ -34,6 +34,7 @@ const crypto = require('crypto');
 const { DOMParser } = require('@xmldom/xmldom');
 
 const ROOT          = path.resolve(__dirname, '..');
+require(path.join(ROOT, 'public/app/state/nt-corrections.js'));   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 const LOWFAT_DIR    = path.join(ROOT, 'work', 'SBLGNT', 'lowfat');
 const BIBLE_DATA_DIR = path.join(ROOT, 'public', 'bible_data', 'nt');
 const SR_OUT_DIR    = path.join(ROOT, 'public', 'assets', 'data', 'sr');
@@ -392,7 +393,7 @@ function loadBibleData(bookCode) {
     const index = {};
     for (const f of files) {
         try {
-            const tokens = JSON.parse(fs.readFileSync(path.join(bookDir, f), 'utf8'));
+            const tokens = NtCorrections.apply(JSON.parse(fs.readFileSync(path.join(bookDir, f), 'utf8')));
             if (Array.isArray(tokens)) {
                 for (const tok of tokens) {
                     if (tok.ref) index[tok.ref] = tok;

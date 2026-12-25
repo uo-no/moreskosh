@@ -219,6 +219,15 @@ function normalizeGreek(str) {
     return (str||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
         .replace(/[⸀⸁⸂⸃⌈⌉.,;:·]/g,'').replace(/ς/g,'σ').toLowerCase().trim();
 }
+/* 見出し語の検索キー（#827）。「ἔξεστι(ν)」のように語末がかっこ書きの見出し語は、かっこ無し（εξεστι）と
+   かっこの中身あり（εξεστιν）の両方でも引ける。元の形のキーも残す（画面の部品は t.lemma そのままで引く）。
+   原文データの見出し語と表示は変えない。同じ規則：pdf の direct-index.json（build-booklet-data.cjs）、FishGate の lookup-core.js */
+function lemmaKeys(lemma){
+    const k=normalizeGreek(lemma);if(!k)return[];
+    const m=k.match(/^([^()]+)\(([^()]+)\)$/);
+    return m?[k,m[1],m[1]+m[2]]:[k];
+}
+function _lemmaMatches(lemma,normWord){return !!normWord&&lemmaKeys(lemma).includes(normWord);}
 /**
  * Strong番号を正規化して "G\d+" 形式に統一する。
  *   "3972"  → "G3972"
@@ -275,6 +284,7 @@ async function fetchChapter(bookKey, ch) {
     if (!Array.isArray(data)) return []; // 失敗は BookMaster.fetchJSON が console.error + __failedFetches に記録済み
     // ── corpusId: テキスト区分（'NT' | 'LXX'）、language: 原語識別子（'grc' 固定）──
     const corpusId = NT_BOOK_KEYS.has(bookKey) ? 'NT' : 'LXX';
+    NtCorrections.apply(data);   /* #827：新約原文の語の訂正表を重ねる */
     const tokens = data.map(w => ({
         // ── 表示専用（ロジック依存禁止・refをキーや条件に使用しないこと）──
         ref: w.ref || `${bookKey} ${ch}:${w.verse ?? '?'}`,
@@ -310,8 +320,8 @@ function _indexChapter(toks){
         const gIdx=tok.globalIdx;
         addToIndex(SEARCH_INDEX.text,tok.text,gIdx);
         addToIndex(SEARCH_INDEX.lemma,tok.lemma,gIdx);
-        const nl=normalizeGreek(tok.lemma),nt=normalizeGreek(tok.text);
-        if(nl&&nl!==tok.lemma)addToIndex(SEARCH_INDEX.lemma,nl,gIdx);
+        const nt=normalizeGreek(tok.text);
+        for(const nl of lemmaKeys(tok.lemma))if(nl!==tok.lemma)addToIndex(SEARCH_INDEX.lemma,nl,gIdx);
         if(nt&&nt!==tok.text)addToIndex(SEARCH_INDEX.text,nt,gIdx);
         addToIndex(SEARCH_INDEX.strong,tok.strong!=null?normalizeStrong(tok.strong):null,gIdx);
         const jpVals=tok.japanese?(Array.isArray(tok.japanese)?tok.japanese:[tok.japanese]):(tok.gloss?[tok.gloss]:[]);
@@ -374,6 +384,7 @@ async function _buildFullIndex(corpora){
             /* フェーズ2b: token mapping（CPU、生オブジェクト→正規化 token 構造） */
             const tMap=performance.now();
             const corpusId=NT_BOOK_KEYS.has(t.key)?'NT':'LXX';
+            NtCorrections.apply(rawArr);   /* #827：新約原文の語の訂正表を重ねる */
             const toks=rawArr.map(w=>({
                 ref:      w.ref||`${t.key} ${t.ch}:${w.verse??'?'}`,
                 bookKey:  t.key,
@@ -865,7 +876,7 @@ function _resolveFormToLemma(word){
         e.n++;
     }
     if(!by.size)return null;
-    if(by.has(normalizeGreek(word)))return null;   /* 索引の構築途中でも、その語自身がレンマとして存在するなら従来のレンマ解釈 */
+    if([...by.keys()].some(k=>_lemmaMatches(k,normalizeGreek(word))))return null;   /* 索引の構築途中でも、その語自身がレンマとして存在するなら従来のレンマ解釈 */
     return{form:word,cands:[...by.values()].sort((a,b)=>b.n-a.n)};
 }
 let _formResolveCur=null;   /* 今回の検索で形→レンマ解決が効いたときだけ {form,lemma,n}。通常は null */
@@ -901,7 +912,7 @@ function searchGreek(tokens,word){
     const s=new Set();
     tokens.forEach(t=>{
         if(t.text===word||t.lemma===word){s.add(t.globalIdx);return;}
-        if(normalizeGreek(t.text)===normWord||normalizeGreek(t.lemma)===normWord)s.add(t.globalIdx);
+        if(normalizeGreek(t.text)===normWord||_lemmaMatches(t.lemma,normWord))s.add(t.globalIdx);
     });
     return s;
 }
@@ -1083,7 +1094,7 @@ function matchToken(tok,word){
     if(qtype==='strong')return normalizeStrong(tok.strong)===normalizeStrong(word);
     return tok.text===word||tok.lemma===word
         ||normalizeGreek(tok.text)===normalizeGreek(word)
-        ||normalizeGreek(tok.lemma)===normalizeGreek(word);
+        ||_lemmaMatches(tok.lemma,normalizeGreek(word));
 }
 
 /* ============================================================
@@ -1098,8 +1109,7 @@ function buildLemmaIndex(tokens){
         const key=tok.lemma||tok.text||'';
         if(!key)continue;
         let arr=idx.get(key);if(!arr){arr=[];idx.set(key,arr);}arr.push(gIdx);
-        const norm=normalizeGreek(key);
-        if(norm&&norm!==key){let narr=idx.get(norm);if(!narr){narr=[];idx.set(norm,narr);}narr.push(gIdx);}
+        for(const norm of lemmaKeys(key)){if(norm===key)continue;let narr=idx.get(norm);if(!narr){narr=[];idx.set(norm,narr);}narr.push(gIdx);}
     }
     for(const arr of idx.values())arr.sort((a,b)=>a-b);
     return idx;
@@ -2378,7 +2388,7 @@ async function _revOpen(strong,senseId){
     if(rb&&rb.style.display==='none'){rb.style.display='';const se=document.getElementById('state-empty');if(se)se.style.display='none';}
     if(_igsdCurrentClose)_igsdCurrentClose();
     const q=_lastQuery||'';
-    await _igsdOpenPage(e,group,[group],q,null,q.trim().split(/\s+/),false,['hits-count','hits-list','igsd-entry']);
+    await _igsdOpenPage(e,group,[group],q,null,q.trim().split(/\s+/),false,['hits-count','hits-list']);
     const n=e.senses.findIndex(s=>String(s.id)===String(senseId));
     if(n<0)return;
     for(let i=0;i<10;i++){
@@ -2452,7 +2462,7 @@ function _updateSearchControls(){
         prox.setAttribute('aria-hidden',showDist?'false':'true');
     }
     if(!hasQuery && window.matchMedia('(max-width: 700px)').matches) _closeMorphFilters();
-    _syncMorphFilterFab();
+    _syncMorphFilterBtns();
 }
 
 /* ── SQS: フィルタバー描画 ── */
@@ -3137,15 +3147,19 @@ function _renderUnifiedResults(query,words,word2){
     { const _pe=document.getElementById('pdf-entry'); if(_pe){ _pe.hidden=!(ntCount>0); _pdfEntryHref(_pe); } }
     // 件数表示: LXX>0 の場合のみ内訳を追加。NT のみなら従来表示を維持。
     const _countEl=document.getElementById('result-count');
-    if(lxxCount>0){
-        const _parts=[];
-        if(ntCount>0) _parts.push(_tf('search.count.nt','新約聖書 {n}件',{n:ntCount.toLocaleString()}));
-        _parts.push(_tf('search.count.lxx','旧約ギリシア語訳（LXX） {n}件',{n:lxxCount.toLocaleString()}));
-        _countEl.innerHTML=
-            `<span>${_tp('search.count.hits','{n} 件',total,{n:total.toLocaleString()})}</span>`+
-            `<span class="result-count-sub result-count-break">${_parts.join(_nonJa()?' / ':' ／ ')}</span>`;
-    } else {
-        _countEl.textContent=_tp('search.count.hits','{n} 件',total,{n:total.toLocaleString()});
+    /* #842：件数はここ1か所。1行目＝新約、2行目＝LXX と合計。節ごとの一覧を出す検索では、合計に節数を並べる（「78件・77節」） */
+    { const _dot=_nonJa()?' · ':'・';
+      const _qt=detectQueryType(query);
+      let _tot=_tp('search.count.hits','{n}件',total,{n:total.toLocaleString()});
+      if(total>0&&_qt!=='japanese'&&!_conceptViaEn){
+        const _vn=new Set([...merged.values()].map(e=>_hitVerseKey(e.tok))).size;
+        _tot+=_dot+_tp('search.count.verses','{n}節',_vn,{n:_vn.toLocaleString()});
+      }
+      const _totHtml=`<span class="result-count-total">${_escH(_tot)}</span>`;
+      const _line=h=>`<span class="result-count-line">${h}</span>`;
+      const _nt=_escH(_tf('search.count.nt','新約聖書 {n}件',{n:ntCount.toLocaleString()}));
+      const _lxx=_escH(_tf('search.count.lxx','旧約ギリシア語訳（LXX） {n}件',{n:lxxCount.toLocaleString()}));
+      _countEl.innerHTML=lxxCount>0?(ntCount>0?_line(_nt):'')+_line(_lxx+_dot+_totHtml):_line(_totHtml);
     }
     { const _old=document.getElementById('lxx-note');if(_old)_old.remove();
       const _glossQ=_isLatinWord(query)&&words.length===1&&!_conceptViaEn; /* 英語グロス検索は新約のみ（LXX にグロスなし）— 全 UI 言語で1行注記（#31） */
@@ -3198,7 +3212,7 @@ function _renderUnifiedResults(query,words,word2){
     // Result body
     if(_igsdCurrentClose)_igsdCurrentClose(); // 前の検索で開いた語のページを閉じる（QA-05）
     _igsdGreekOpener=null;
-    const _igsdOldEntry=document.getElementById('igsd-entry');if(_igsdOldEntry)_igsdOldEntry.remove();
+    document.getElementById('result-query-label').classList.remove('has-word-page');
     document.getElementById('result-body').style.display='';
 
     // Co-occurrence panel: only when proximity was active
@@ -3293,6 +3307,8 @@ function _buildPseudoHitsFromMerged(merged,words){
     return hits;
 }
 
+/* 節の見分け。ref は使わず、位置情報から作る */
+const _hitVerseKey=t=>`${t.bookKey||'?'}:${t.ch??'?'}:${t.verse??'?'}`;
 function _renderHitCards(entries,words,word2){
     const list=document.getElementById('hits-list');
     const countEl=document.getElementById('hits-count');
@@ -3306,7 +3322,7 @@ function _renderHitCards(entries,words,word2){
     for(const[gi,entry]of entries){
         const t=entry.tok;
         // verseKey = 位置情報フィールドから生成（refを使わない）
-        const verseKey=`${t.bookKey||'?'}:${t.ch??'?'}:${t.verse??'?'}`;
+        const verseKey=_hitVerseKey(t);
         if(!byVerse.has(verseKey)||entry.hitTypes.size>byVerse.get(verseKey).entry.hitTypes.size){
             byVerse.set(verseKey,{gi,entry});
         }
@@ -3315,7 +3331,7 @@ function _renderHitCards(entries,words,word2){
 
     countEl.textContent=_filterWord
         ?_tf('search.count.coocFilter','「{w}」との共起：?件 / 全{n}件',{w:_filterWord,n:byRef.size})
-        :_tp('search.count.verses','{n} 節',byRef.size,{n:byRef.size.toLocaleString()});
+        :'';   /* #842：節数は見出しの合計に並べる（_renderUnifiedResults） */
 
     const FOLD = 8; // 最初に表示する件数
     const total = byRef.size;
@@ -3402,6 +3418,57 @@ function _renderHitCards(entries,words,word2){
 
     if (total > FOLD) { updateStatus(); list.appendChild(status); }
 }
+
+/* ── 節の操作のメニュー（#842）── カード右上の「…」。開くのは一度に1つ。外側を押す・Esc・項目を押すと閉じる */
+let _hitMenuCard=null;
+function _hitMenuClose(refocus){
+    const card=_hitMenuCard;
+    if(!card)return;
+    _hitMenuCard=null;
+    card.classList.remove('menu-open');
+    card.querySelector('.hit-menu').hidden=true;
+    const btn=card.querySelector('.hit-more-btn');
+    btn.setAttribute('aria-expanded','false');
+    if(refocus)btn.focus({preventScroll:true});
+}
+function _hitMenuOpen(card){
+    _hitMenuClose(false);
+    const menu=card.querySelector('.hit-menu');
+    _hitMenuCard=card;
+    card.classList.add('menu-open');
+    menu.hidden=false;
+    card.querySelector('.hit-more-btn').setAttribute('aria-expanded','true');
+    menu.scrollIntoView({block:'nearest'});
+    const first=menu.querySelector('.app-menu-item:not(:disabled)');
+    if(first)first.focus({preventScroll:true});
+}
+/* 捕捉段で受ける：項目の側が伝播を止めても閉じる */
+document.addEventListener('click',e=>{
+    const t=e.target&&e.target.closest?e.target:null;
+    const btn=t&&t.closest('.hit-more-btn');
+    if(btn){
+        const card=btn.closest('.hit-card');
+        if(card===_hitMenuCard)_hitMenuClose(true);else _hitMenuOpen(card);
+        return;
+    }
+    if(!_hitMenuCard)return;
+    const item=t&&t.closest('.hit-menu .app-menu-item');
+    if(item)_hitMenuClose(item.tagName==='BUTTON');
+    else if(!(t&&t.closest('.hit-menu')))_hitMenuClose(false);
+},true);
+document.addEventListener('keydown',e=>{
+    if(!_hitMenuCard)return;
+    if(e.key==='Escape'){e.preventDefault();_hitMenuClose(true);return;}
+    if(e.key==='Tab'){_hitMenuClose(true);return;}
+    const step={ArrowDown:1,ArrowUp:-1}[e.key];
+    if(!step&&e.key!=='Home'&&e.key!=='End')return;
+    const items=[..._hitMenuCard.querySelectorAll('.hit-menu .app-menu-item:not(:disabled)')];
+    if(!items.length)return;
+    e.preventDefault();
+    const at=items.indexOf(document.activeElement);
+    const to=e.key==='Home'?0:e.key==='End'?items.length-1:(at+step+items.length)%items.length;
+    items[to].focus();
+});
 
 /* ── The unified card builder ── */
 function _buildUnifiedCard(anchorGi,entry,words,word2){
@@ -3524,14 +3591,19 @@ function _buildUnifiedCard(anchorGi,entry,words,word2){
     }
 
 
-    const openBtnLgHtml = openHref
-        ? `<a class="hit-open-btn-lg app-btn app-btn--sm app-btn--quiet app-btn--strong" href="${openHref}">${_tf('search.card.read','本文で読む')}</a>`
+    /* #842：節の操作はカード右上の「…」1つにまとめる（新約・日本語では FishGateLink.decorateHit が項目を足す） */
+    const menuHtml = openHref
+        ? `<div class="hit-more">
+                <button type="button" class="hit-more-btn app-btn app-btn--sm app-btn--ghost app-btn--icon" aria-haspopup="menu" aria-expanded="false" aria-label="${_escH(_tf('search.card.more','{ref}の操作',{ref:_jpRef}))}">…</button>
+                <div class="hit-menu app-menu" role="menu" hidden><a class="hit-open-btn-lg app-menu-item" role="menuitem" href="${openHref}">${_escH(_tf('search.card.read','本文で読む'))}</a></div>
+            </div>`
         : '';
     const lxxBadgeHtml=corpusId==='LXX'?'<span class="corpus-badge">LXX</span>':'';
     card.innerHTML=`
         <div class="hit-header">
             <span class="hit-ref">${_escH(_jpRef)}</span>${lxxBadgeHtml}
             <div class="hit-badges-subtle">${badgesHtml}</div>
+            ${menuHtml}
         </div>
         ${proxVizHtml}
         <div class="hit-body">
@@ -3542,9 +3614,7 @@ function _buildUnifiedCard(anchorGi,entry,words,word2){
                 <span class="hit-trans-loading" style="font-size:var(--s-ts-xs);color:var(--s-text-hint);">${_tf('search.status.loading','読み込み中…')}</span>
             </div>
         </div>
-        <div class="hit-footer">
-            ${openBtnLgHtml}
-        </div>`;
+        <div class="hit-footer"></div>`;
     // ★ data-ref 属性を使わない。翻訳フェッチは bookKey / ch / verse（globalIdx 由来）で行う。
 
     // Translation: auto-load on render
@@ -3672,17 +3742,11 @@ function _renderLemmaGroups(groups,query,word2,words){
     const container=document.getElementById('lemma-groups');
     const list=document.getElementById('hits-list');
     container.innerHTML='';list.innerHTML='';
-    /* 合計は見出し直下の1か所だけ。「M語形に分類」は内訳行の末尾へ寄せる（合計の二重表示を作らない） */
+    /* 合計は見出し直下の1か所だけ。「M語形に分類」は内訳行の末尾へ寄せる（合計の二重表示を作らない）。#842：合計と同じ行 */
     { document.getElementById('hits-count').textContent='';
       const _fm=_tp('search.group.forms','{n}語形に分類',groups.length);
-      const _cnt=document.getElementById('result-count');
-      let _sub=_cnt.querySelector('.result-count-sub:not(#result-count-provisional)');
-      if(_sub)_sub.appendChild(document.createTextNode((_nonJa()?' · ':'・')+_fm));
-      else{
-        _sub=document.createElement('span');_sub.className='result-count-sub result-count-break';_sub.textContent=_fm;
-        const _pv=document.getElementById('result-count-provisional');
-        if(_pv)_cnt.insertBefore(_sub,_pv);else _cnt.appendChild(_sub);
-      } }
+      const _ln=[...document.querySelectorAll('#result-count .result-count-line')].pop();
+      if(_ln)_ln.appendChild(document.createTextNode((_nonJa()?' · ':'・')+_fm)); }
     /* #215：共起チップで除外した直後は、そのレンマのグループを開いたまま共起の対象にする（無ければ従来どおり先頭） */
     const _openIdx=(()=>{const i=_coocFocusLemma?groups.findIndex(g=>g.lemma===_coocFocusLemma):-1;return i>=0?i:0;})();
     const _lgState=[],_lgBars=[];let _coocTarget=_openIdx;
@@ -3970,8 +4034,8 @@ function _asJaMeaning(desc){
 }
 /* 語義を引く Strong キー。枝番（G987a）・複合番号（575+782）まで含める。数字だけにすると元の番号の別の語の語義が出る（#813）。形が違う値は ''。 */
 function _strongKey(strong){const k=String(strong||'').trim().replace(/^(grc:)?G/i,'').replace(/^0+(?=\d)/,'');return /^\d+(?:[a-z]|(?:\+\d+)+)?$/.test(k)?k:'';}
-/* Abbott-Smith の行。枝番の行が無いときは、同じ番号の行の見出しがその語自身の場合だけ使う（別の語の説明は出さない。#813） */
-function _abbottEntry(key,lemma){if(!_abbottDict||!key)return null;if(_abbottDict[key])return _abbottDict[key];const e=(_abbottRows||_abbottDict)[key.replace(/[a-z]$/,'')];return(e&&_igsdNorm(e.lemma)===_igsdNorm(lemma))?e:null;}
+/* Abbott-Smith の行。枝番の行が無いときは、同じ番号の行の見出しがその語自身の場合だけ使う（別の語の説明は出さない。#813）。1つの番号を2語で使う split の番号は、行の見出しの語にはその行を使う（#837） */
+function _abbottEntry(key,lemma){if(!_abbottDict||!key)return null;if(_abbottSplit[key]&&_abbottSplit[key]===String(lemma||'').normalize('NFC'))return _abbottRows[key];if(_abbottDict[key])return _abbottDict[key];const e=(_abbottRows||_abbottDict)[key.replace(/[a-z]$/,'')];return(e&&_igsdNorm(e.lemma)===_igsdNorm(lemma))?e:null;}
 let _enSensesP=null;
 function _loadEnSenses(){
     if(!_enSensesP)_enSensesP=fetch('../assets/data/lexicon/gloss-en-senses.json').then(r=>r.ok?r.json():null).catch(()=>null);
@@ -4022,17 +4086,19 @@ async function _decorateFlatHeading(query,words,qtype){
     el.textContent='';
     const lm=document.createElement('span');lm.className='rq-lemma';lm.textContent=nt[0].lemma;el.appendChild(lm);
     if(meaning){el.appendChild(document.createTextNode(' '));const g=document.createElement('span');g.className='rq-gloss';g.textContent=meaning;el.appendChild(g);}
-    el.appendChild(document.createTextNode(' '));
-    const sn=document.createElement('span');sn.className='rq-strong';sn.textContent=strong;el.appendChild(sn);
+    /* #842：語／意味／番号・新約の件数／LXX・合計 の段組み。番号は件数の1行目の頭に置く */
+    const line=document.querySelector('#result-count .result-count-line');
+    if(line){
+        const sn=document.createElement('span');sn.className='rq-strong';sn.textContent=strong;
+        line.prepend(sn,document.createTextNode(_nonJa()?' · ':'・'));
+    }
 }
-/* ギリシャ語の単語クエリ（QA-05）: 日本語クエリ用の語グループ行が無いため、結果の上に入口を置く。
+/* ギリシャ語の単語クエリ（QA-05）: 日本語クエリ用の語グループ行が無いため、見出し語（result-query-label）を語のページの入口にする
+   （#842：結果の上に置いていた「語義で整理済み — 語のページを見る」ボタンは廃止。入口は見出し語の1つ）。
    IGSD で final かつ lemma 一致の語だけ。条件を満たさなければ何も出さない（静寂）。
    用例は検索条件（形態フィルタ等）に左右されないよう、lemma の全ヒット（searchByLemma）を使う。 */
-const _igsdBadgeText=()=>_tf('search.word.badge','語義で整理済み — 語のページを見る ›');
 let _igsdGreekOpener=null;
 function _igsdDecorateGreekQuery(query,word2,words){
-    const old=document.getElementById('igsd-entry');
-    if(old)old.remove();
     _igsdGreekOpener=null;
     /* detectQueryType は ό 等（U+03CC 系）だけの語を 'text' と判定するため使わず、ギリシャ文字の有無で見る。
        Strong 番号クエリ（#45）も同じ入口を出す（番号→語の解決結果から語のページへ）。 */
@@ -4053,17 +4119,11 @@ function _igsdDecorateGreekQuery(query,word2,words){
         if(!idx)return;
         const e=_igsdEntryFor(idx,first.strong,first.lemma);
         if(!e)return;
-        if(_lastQuery!==query||document.getElementById('igsd-entry'))return; // 検索が入れ替わっていたら付けない
+        if(_lastQuery!==query||_igsdGreekOpener)return; // 検索が入れ替わっていたら付けない
         const group={lemma:first.lemma,strong:first.strong,hits:idxs.map(gi=>({anchorIdx:gi}))};
-        const bar=document.createElement('div');bar.id='igsd-entry';bar.className='igsd-entry';
         const open=()=>_igsdOpenPage(e,group,[group],query,word2,words,true);
-        const badge=document.createElement('button');badge.type='button';
-        badge.className='igsd-badge igsd-badge-btn';badge.textContent=_igsdBadgeText();
-        badge.addEventListener('click',open);
-        bar.appendChild(badge);
-        if(!isStrongQ)_igsdGreekOpener={query,open}; // 見出し（result-query-label）クリックでも同じ語のページを開く（番号検索の見出しは従来どおり辞書モーダル）
-        const countEl=document.getElementById('hits-count');
-        countEl.parentNode.insertBefore(bar,countEl);
+        _igsdGreekOpener={query,open}; // 見出し語を押すと語のページを開く。#842：ボタンの廃止に合わせ、番号検索の見出しも同じにする
+        document.getElementById('result-query-label').classList.add('has-word-page');
         if(window.FishGateLink&&!isStrongQ)FishGateLink.onWordOpener(open);   /* #695：ログインから戻ったとき（語のページで押した）は開き直す */
     });
 }
@@ -4073,9 +4133,9 @@ function _igsdDecorateGreekQuery(query,word2,words){
 let _igsdCurrentClose=null;
 async function _igsdOpenPage(entry,group,groups,query,word2,words,fromGreekQuery,extraHide){
     /* 日本語クエリ: 語グループ行から開く（隠す対象は語グループと分布）。
-       ギリシャ語クエリ（QA-05）: 入口バーから開く（隠す対象は件数・ヒット一覧・分布・入口）。 */
+       ギリシャ語クエリ（QA-05）: 見出し語から開く（隠す対象は見出し・件数・ヒット一覧・分布）。 */
     const ids=fromGreekQuery
-        ?['result-header','igsd-entry','hits-count','hits-list','dist-panel']
+        ?['result-header','hits-count','hits-list','dist-panel']
         :['result-header','lemma-groups','lemma-cooc','dist-panel'];
     if(Array.isArray(extraHide))extraHide.forEach(id=>{if(ids.indexOf(id)<0)ids.push(id);});   /* #265：逆引きから開くとき、直前の検索結果の一覧も隠す */
     const targets=ids.map(id=>document.getElementById(id)).filter(Boolean);
@@ -4799,8 +4859,7 @@ function _renderMorphChips(containerId, items, slot){
 
 let _morphOpenSection = null;
 function _setMorphBoxExpanded(open){
-    const box=document.getElementById('morph-box-btn');
-    if(box) box.setAttribute('aria-expanded',open?'true':'false');
+    ['morph-box-btn','morph-tab-btn'].forEach(id=>{const b=document.getElementById(id);if(b)b.setAttribute('aria-expanded',open?'true':'false');});
 }
 function _closeMorphFilters(){
     const panel=document.getElementById('morph-sub'), toggle=document.getElementById('morph-panel-toggle');
@@ -4818,6 +4877,7 @@ function _toggleMorphFilters(forceOpen){
         document.body.classList.toggle('morph-filter-open',open);
         panel.classList.toggle('is-open',open);
         toggle.setAttribute('aria-expanded',open?'true':'false');
+        _setMorphBoxExpanded(open);
         if(!open) _morphOpenSection=null;
         _updateMorphAccordionUI();
         return;
@@ -4850,30 +4910,26 @@ function _morphPcReflect(){
         if(_lastQuery && inp && inp.value.trim()===_lastQuery && !document.body.classList.contains('is-lobby')) unifiedSearch();
     },200);
 }
-function _syncMorphFilterFab(){
-    const fab=document.getElementById('morph-filter-fab');
-    if(!fab) return;
+/* 「文法で絞り込む」のボタン：窓の中（PC・スマホ幅のロビー）と、スマホ幅の結果画面のタブの行の右端（#842。以前の右下の丸ボタンの移し先）。
+   どちらを出すかは CSS が決める（同時には出ない）。ここでは選択数と、入力の有無だけを同じ値でそろえる */
+function _syncMorphFilterBtns(){
     const filters=document.getElementById('search-filters');
+    const hasQuery=!!filters&&filters.classList.contains('has-query');
     const total=[...Object.values(_morphSel)].reduce((sum,set)=>sum+set.size,0);
-    fab.style.display=window.matchMedia('(max-width: 700px)').matches && !!filters && filters.classList.contains('has-query') ? 'flex' : 'none';
-    fab.classList.toggle('has-selection',total>0);
-    const count=fab.querySelector('.morph-fab-count');
-    if(count) count.textContent=total>9?'9+':String(total);
-    /* PC の窓内ボタンも同じ total・同じ上限表記で同期（二重管理しない） */
-    const box=document.getElementById('morph-box-btn');
-    if(box){
-        box.classList.toggle('has-selection',total>0);
-        const bc=document.getElementById('morph-box-count');
-        if(bc) bc.textContent=total>9?'9+':String(total);
-    }
+    ['morph-box-btn','morph-tab-btn'].forEach(id=>{
+        const b=document.getElementById(id);
+        if(!b) return;
+        b.classList.toggle('has-query',hasQuery);
+        b.classList.toggle('has-selection',total>0);
+        const c=b.querySelector('.morph-box-count');
+        if(c) c.textContent=total>9?'9+':String(total);
+    });
 }
 function _closeMorphFilterSheet(){ _toggleMorphFilters(false); }
-/* #802：幅が 700px の境をまたいだら、文法の絞り込みボタンを同期し直す（画面の回転など）。
-   同期しないと、FAB のインライン表示が残って窓内ボタンと2つ並ぶ／逆向きではどちらも出ない。 */
+/* #802：幅が 700px の境をまたいだら、開いている面（スマホ幅のシート・PC の浮きカード）を閉じる（画面の回転など）。 */
 window.matchMedia('(max-width: 700px)').addEventListener('change',function(){
     document.body.classList.remove('morph-filter-open');
     _closeMorphFilters();
-    _syncMorphFilterFab();
 });
 function _toggleMorphSection(slot){
     const section=document.querySelector('.morph-section[data-slot="'+slot+'"]');
@@ -4898,7 +4954,7 @@ function _updateMorphAccordionUI(){
     const total=[...Object.values(_morphSel)].reduce((s,set)=>s+set.size,0);
     const count=document.getElementById('morph-panel-count');
     if(count) count.textContent=total?_tf('search.morph.selected','{n}条件選択中',{n:total}):'';
-    _syncMorphFilterFab();
+    _syncMorphFilterBtns();
     const hint=document.getElementById('morph-hint-text');
     if(hint) hint.textContent=total?_tf('search.morph.hintSome','選択した条件を組み合わせて検索できます'):_tf('search.morph.hintNone','カテゴリを開いて条件を選択');
 }
@@ -5818,6 +5874,7 @@ function _synTabBack() {
    ============================================================ */
 let _abbottDict = null;
 let _abbottRows = null;   /* 差し替え前の行。枝番の語の照合に使う（#825） */
+const _abbottSplit = {};  /* 1つの番号を2語で使い、語ごとに説明を分ける番号 → 行の見出し語（#837） */
 let _abbottLoading = false;
 
 /* #107: Abbott-Smith 本文を UI 言語で選ぶ。EN＝英語原文、ES＝descriptionEs（あれば）、無ければ従来どおり日本語本文。JA は従来どおり。 */
@@ -5844,6 +5901,8 @@ async function _loadAbbott() {
             const cols = line.split('\t');
             if (cols.length < 5) return;
             const strong = cols[0].trim();
+            const dup = other && other.duplicates && other.duplicates[strong];
+            if (dup && (cols[1] || '').trim().normalize('NFC') !== dup.row) return;   /* #824: 同じ番号の行が2つあるときは、決めた行だけを使う */
             // 列: 0=strong 1=lemma 2=description_en 3=description_literal_ja 4=description_ja 5=description_es、6=description_sv（いずれも任意・未翻訳の行は無い／空）。
             //   JA は従来どおり cols[4]、EN は英語原文 cols[2]、ES は cols[5]（無ければ従来どおり日本語本文）
             _abbottDict[strong] = { lemma: cols[1]?.trim() || '', description: cols[4]?.trim() || '', descriptionEn: cols[2]?.trim() || '', descriptionEs: cols[5]?.trim() || '', descriptionSv: cols[6]?.trim() || '' };
@@ -5860,6 +5919,7 @@ async function _loadAbbott() {
         /* #825: 番号の行が別の語のものは、同じ見出し語の行に差し替える。無ければ引かない */
         const rows = _abbottRows = { ..._abbottDict };
         Object.entries((other && other.entries) || {}).forEach(([k, o]) => {
+            if (o.split) _abbottSplit[k] = o.row;
             if (o.use && rows[o.use]) _abbottDict[k] = rows[o.use];
             else delete _abbottDict[k];
         });
@@ -5871,10 +5931,12 @@ async function _loadAbbott() {
 // result-query-label クリックでモーダル表示
 document.addEventListener('DOMContentLoaded', () => {
     /* 見出しは、IGSD final のギリシャ語単語クエリでは語のページを開く（開かない点線要素を作らない）。それ以外は従来どおり辞書モーダル。 */
-    document.getElementById('result-query-label').addEventListener('click', () => {
+    const _qLabel = document.getElementById('result-query-label');
+    _qLabel.addEventListener('click', () => {
         if (_igsdGreekOpener && _igsdGreekOpener.query === _lastQuery) _igsdGreekOpener.open();
         else _asOpen();
     });
+    _qLabel.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); _qLabel.click(); } });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') _asClose(); });
 });
 
@@ -6031,7 +6093,7 @@ function _asOpen() {
         // lemmaから対応するstrongを探す
         const found = ALL_TOKENS.find(t =>
             t.lemma === query ||
-            normalizeGreek(t.lemma) === normalizeGreek(query)
+            _lemmaMatches(t.lemma, normalizeGreek(query))
         );
         if (found && found.strong) {
             strongKey = _strongKey(found.strong) || null;
@@ -6193,13 +6255,19 @@ if (window.I18N && I18N.ready) {
     });
 }
 
-/* MN: 聖書リーダーへ戻る
-   同一 origin から遷移してきた場合は history.back()、
-   直接アクセス等の場合は '/' へフォールバックする。 */
+/* 読書モードの画面の URL（/、/ROM/1/5、/en/JHN/3、/index.html …）。sw.js の READER_PATH と同じ規則。
+   /search・/pdf・/prep・語ページ・章ページは該当しない。 */
+const _READER_PATH = /^\/(?:(?:en|es|sv|ja)(?:\/|$))?(?:[1-4]?[A-Z]{2,3}(?:\/[0-9]+(?:\/[0-9A-Za-z+-]+){0,2})?\/?)?$/;
+function _cameFromReader() {
+    let ref;
+    try { ref = new URL(document.referrer); } catch (_) { return false; }
+    return ref.origin === window.location.origin && (ref.pathname === '/index.html' || _READER_PATH.test(ref.pathname));
+}
+
+/* 「聖書を読む」（#800）：読書モードから来たときは history.back() で元の箇所へ、
+   それ以外（/pdf・ワークスペース・語ページ・直接）から来たときはホームを開く。 */
 function _searchGoBack() {
-    const sameOrigin = document.referrer &&
-        (new URL(document.referrer, window.location.href)).origin === window.location.origin;
-    if (sameOrigin && history.length > 1) {
+    if (_cameFromReader() && history.length > 1) {
         history.back();
     } else {
         window.location.href = '/';

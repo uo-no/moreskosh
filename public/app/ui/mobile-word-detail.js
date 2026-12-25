@@ -128,30 +128,10 @@ function _mobileInspectorDetail(greek, rawMorph, ref, lemma) {
     /* StudyPanel parity: Display Label（ReadingLexicon.getDisplayLabel から同期取得）。
        lemmaId は toBrowsing() 退避・復元により保持されている。 */
     const _mvvResolvedId = (d.lemmaId != null) ? d.lemmaId : _resolveLemmaId(d.strong || '');
-    const _mvvDisplayLabel = (window.App?.readingLexicon?.getDisplayLabel(_mvvResolvedId)) || _mvvJword || '';
+    const _mvvDisplayLabel = (window.App?.readingLexicon?.getDisplayLabel(_mvvResolvedId, { lemma: d.lemma, text: d.greek })) || _mvvJword || '';
 
     /* StudyPanel parity: Morphological candidates（Desktop openStudyPanel と同じ経路）。 */
     const _mvvCandidates = getMorphCandidates(d.rawMorph || rawMorph || '', _mvvGreek).alternatives;
-
-    /* StudyPanel parity: Experienced Reader labels（Desktop _renderReadingNotes と同じロジック）。
-       AppState.inspect.data からは rawMorph が失われているため、引数の rawMorph を使う。 */
-    let _mvvExpLabelHTML = '';
-    if (window.App.onboarding?.getState()?.experiencedReader && _mvvRm.pos === 'V') {
-        const _labels = [];
-        if (typeof classifyMiddleVoice === 'function') {
-            const mvc = classifyMiddleVoice(_mvvLemma, _mvvRm.voice);
-            if (mvc) _labels.push(_T('exp.middleVoice', '中動態として読むこともできます'));
-        }
-        if (typeof detectDivinePassive === 'function' && typeof decodeMorph === 'function') {
-            const dp = detectDivinePassive({ word: _mvvGreek, lemma: _mvvLemma, morph: d.rawMorph || rawMorph }, [], decodeMorph);
-            if (dp && dp.isDivinePassive) _labels.push(_T('exp.impliedAgent', '行為者が暗示されています'));
-        }
-        if (_labels.length > 0) {
-            _mvvExpLabelHTML = `<div class="rn-exp-labels" data-study-section="explabel">${
-                _labels.map(l => `<span class="rn-exp-label">${l}</span>`).join('')
-            }</div>`;
-        }
-    }
 
     /* 口語訳は Level3 の描画対象外。DOM を退避し、戻る際に再利用する。 */
     const translationNode = area.querySelector('.mvv-inline-translation');
@@ -187,7 +167,6 @@ function _mobileInspectorDetail(greek, rawMorph, ref, lemma) {
         resolvedId:   _mvvResolvedId,
         concordURL:   _mvvConcordURL,
         morphCandidates: _mvvCandidates,
-        expLabelHTML: _mvvExpLabelHTML,
     });
     /* Phase D-3B: メモは固定領域 #mobile-verse-note-area にあり、Level3 でも同じ ref を編集する。
        ここでは動的領域に注入しない（Level 遷移で内容・開閉状態を保持するため）。 */
@@ -210,7 +189,7 @@ function _mobileInspectorDetail(greek, rawMorph, ref, lemma) {
     /* 統語論ラベルを非同期注入（_buildSyntaxLabelHTML を desktop と共用）。 */
     _fillMvvSyntaxSlot(_scopeWords, AppState.inspect.data?.ref || ref);
     /* StudyPanel parity: Usage trends / Etymology / Abbott-Smith を非同期注入。 */
-    _fillMvvLevel2Slot(_mvvResolvedId, _tokenVerseIdForRef(AppState.inspect.data?.ref || ref));
+    _fillMvvLevel2Slot(_mvvResolvedId, _tokenVerseIdForRef(AppState.inspect.data?.ref || ref), AppState.inspect.data?.lemma);
 }
 
 /* Phase F-3: 語A解析中に語Bへ移動した場合、古い非同期結果の誤注入を防ぐ世代カウンタ。
@@ -383,7 +362,7 @@ async function _fillMvvSyntaxSlot(words, targetRef) {
  * Desktop _renderReadingNotes の同名セクションと同じデータ・HTML 構造を使う。
  * 世代管理は _mvvLevel2Gen で stale 注入を防ぐ。 */
 let _mvvLevel2Gen = 0;
-async function _fillMvvLevel2Slot(resolvedId, verseId) {
+async function _fillMvvLevel2Slot(resolvedId, verseId, lemma) {
     const etmSlot = document.getElementById('mvv-etymology-slot');
     const abbSlot = document.getElementById('mvv-abbott-slot');
     if (!etmSlot && !abbSlot) return;
@@ -412,9 +391,10 @@ async function _fillMvvLevel2Slot(resolvedId, verseId) {
             if (myGen !== _mvvLevel2Gen) return;
         } else if (_enUiAbbottMvv && _abbottDigitsMvv) {
             await loadDict(_abbottDigitsMvv);
-            abbottSmithText = (I18N.lang === 'es' && abbottSmithDict?.[_abbottDigitsMvv]?.descriptionEs) || (I18N.lang === 'sv' && abbottSmithDict?.[_abbottDigitsMvv]?.descriptionSv) || abbottSmithDict?.[_abbottDigitsMvv]?.descriptionEn || '';   /* #121: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
+            const _abbottOwnMvv = _entryForLemma(abbottSmithDict?.[_abbottDigitsMvv], lemma);   /* #837: 同じ番号の別の語は、語ごとの説明 */
+            abbottSmithText = (I18N.lang === 'es' && _abbottOwnMvv?.descriptionEs) || (I18N.lang === 'sv' && _abbottOwnMvv?.descriptionSv) || _abbottOwnMvv?.descriptionEn || '';   /* #121: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
         } else {
-            abbottSmithText = lexEntry?.abbottSmith || '';
+            abbottSmithText = _entryForLemma(lexEntry, lemma)?.abbottSmith || '';
         }
 
         /* 使用傾向は検索ツールで確認するため、第三層では重複表示しない。 */
@@ -507,9 +487,6 @@ function _renderMobileWordDetail(d) {
         <!-- 読書メモは語詳細全体をスクロール範囲として固定するため、Level3の内側ではなく最上位に置く。 -->
         <div id="mvv-reading-slot" style="display:none;margin:0;"></div>
         <!-- ギリシャ語見出し・日本語代表語義は画面ヘッダーに表示済み。重複する空領域は生成しない。 -->
-
-        <!-- Experienced Reader labels（synchronous: _mobileInspectorDetail 生成済み） -->
-        ${d.expLabelHTML || ''}
 
         <!-- 語の役割の局所表示（選択語の文全体をパン可能な枠に表示）: _fillMvvRelationSlot が非同期注入 -->
         <div id="mvv-relation-slot" class="role-reading-view"></div>

@@ -36,8 +36,9 @@ const STAGEA_BASELINE = {
     quotes:    23101,
     // M-15 反映移行(2026-07-22): 固定点2,537反映で一部が反映後 Data と一致化。
     // identical 2163→2174 / changed 20936→20925。pre-reflection historical=2163/20936（削除しない）。
-    identical:  2174,
-    changed:   20925,
+    // #837（2026-12-25）: 日本語欄の訂正113語。語単位の差は直した語だけ。εἰς ὄλεθρον 2件が一致になり identical 2174→2176 / changed 20925→20923。
+    identical:  2176,
+    changed:   20923,
     newSilent:     2,   // 旧「［冠詞］［冠詞］」のみの引用 2 件が正しく沈黙
     newKanshi:     0,   // 新引用への ［冠詞］ 混入は常に 0
 };

@@ -20,6 +20,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import '../public/app/state/nt-corrections.js';   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const argValue = (name, fallback) => {
@@ -64,6 +65,7 @@ const indexes = {
 const sourceHash = crypto.createHash('sha256');
 sourceHash.update('books.json\\0');
 sourceHash.update(booksRaw);
+sourceHash.update('nt-corrections\\0' + JSON.stringify(NtCorrections.TABLE));
 let globalIdx = 0;
 let chapterCount = 0;
 let tokenCount = 0;
@@ -71,6 +73,13 @@ let missingOrInvalid = [];
 let esGlossJoined = 0;
 let svGlossJoined = 0;
 
+/* 語末がかっこ書きの見出し語（ἔξεστι(ν) など）は、かっこ無し・中身ありの形でも引けるようにする（#827。public/app/search/search-tool.js の lemmaKeys と同じ規則） */
+function lemmaKeys(lemma) {
+    const k = normalizeGreek(lemma);
+    if (!k) return [];
+    const m = k.match(/^([^()]+)\(([^()]+)\)$/);
+    return m ? [k, m[1], m[1] + m[2]] : [k];
+}
 function normalizeGreek(str) {
     return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[⸀⸁⸂⸃⌈⌉.,;:·]/g, '').replace(/ς/g, 'σ').toLowerCase().trim();
@@ -110,6 +119,7 @@ for (const book of books) {
             missingOrInvalid.push({ book: book.key, chapter: ch, issue: 'invalid-json', message: error.message });
             continue;
         }
+        if (corpus === 'NT') NtCorrections.apply(rows);
         if (!Array.isArray(rows)) {
             missingOrInvalid.push({ book: book.key, chapter: ch, issue: 'not-array' });
             continue;
@@ -158,8 +168,8 @@ for (const book of books) {
             target.tokens.push(tok);
             add(target.text, tok.text, globalIdx);
             add(target.lemma, tok.lemma, globalIdx);
-            const nl = normalizeGreek(tok.lemma), nt = normalizeGreek(tok.text);
-            if (nl && nl !== tok.lemma) add(target.lemma, nl, globalIdx);
+            const nt = normalizeGreek(tok.text);
+            for (const nl of lemmaKeys(tok.lemma)) if (nl !== tok.lemma) add(target.lemma, nl, globalIdx);
             if (nt && nt !== tok.text) add(target.text, nt, globalIdx);
             add(target.strong, tok.strong != null ? normalizeStrong(tok.strong) : null, globalIdx);
             if (tok.morph) add(target.morph, tok.morph, globalIdx);

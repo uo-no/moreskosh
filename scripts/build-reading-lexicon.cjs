@@ -62,7 +62,16 @@ const DEPONENT_LEMMA_IDS = new Map([
     ['grc:G4130', 'πίμπλημι 満ちる（自動詞グロス）'],
     ['grc:G2476', 'ἵστημι 立つ（自動詞グロス）'],
     ['grc:G5248', 'ὑπερπερισσεύω あふれるほど満ちる（自動詞グロス）'],
+    ['grc:G4347', 'προσκολλάομαι 結びつく（自動詞グロス。#837）'],
+    ['grc:G987a', 'δυσφημέω 悪く言われる（グロスが既に受動的。#837）'],
 ]);
+
+/* 1つの番号を2語で使い、日本語が語ごとに違う番号（キュー #837）。見出しを番号の最頻訳だけにすると、
+   片方の語に別の語の訳が出るため、語ごとの語義候補 byWord（見出し語 → glosses と同じ並び）を足す。
+   辞書（lexicon-lite）の語義は、見出し語が合う語と byLemma（#837）の語にだけ入れる。
+   G2878 は見出し語が同じ（κορβανᾶς）なので、本文の語形で分ける（MAT 27:6 と MRK 7:11）。 */
+const SPLIT_WORD_IDS = new Set(['0', '681', '689', '1081', '1176', '1904', '2455', '2459', '2501', '2878', '5601'].map((n) => 'grc:G' + n));
+const splitKey = (t) => String(t.lemmaId === 'grc:G2878' ? t.text : t.lemma).normalize('NFC');
 
 const PLACEHOLDERS = new Set(['', '—', '-', '読み込んでいます...']);
 
@@ -120,6 +129,7 @@ function parseAbbottSmithGlosses(text, glossJa) {
 // ── 集約 ───────────────────────────────────────────────────────────
 // lemmaId → Map(gloss → { count, firstSeen })
 const agg = new Map();
+const split = new Map();   // SPLIT_WORD_IDS のみ：lemmaId → Map(語 → Map(gloss → count))
 let seq = 0;
 let scannedTokens = 0;
 let contributed = 0;
@@ -147,6 +157,12 @@ for (const corpus of ['nt', 'lxx']) {
                 const m = agg.get(lemmaId);
                 if (!m.has(ja)) m.set(ja, { count: 0, firstSeen: seq++ });
                 m.get(ja).count++;
+                if (SPLIT_WORD_IDS.has(lemmaId)) {
+                    if (!split.has(lemmaId)) split.set(lemmaId, new Map());
+                    const byWord = split.get(lemmaId), key = splitKey(t);
+                    if (!byWord.has(key)) byWord.set(key, new Map());
+                    byWord.get(key).set(ja, (byWord.get(key).get(ja) || 0) + 1);
+                }
             }
         }
     }
@@ -188,7 +204,20 @@ for (const id of lemmaIds) {
     if (asCands.length && glosses.length > usage.length) asEnriched++;
     const deponent = DEPONENT_LEMMA_IDS.has(id);
     const note = deponent ? ` // ${DEPONENT_LEMMA_IDS.get(id)}` : '';
-    lines.push(`            ${JSON.stringify(id)}: { lemmaId: ${JSON.stringify(id)}, deponent: ${deponent}, glosses: ${JSON.stringify(glosses)} },${note}`);
+    let byWord = '';
+    if (split.has(id)) {
+        const words = {};
+        const usageOf = (m) => [...m].sort((a, b) => b[1] - a[1]).map(([g]) => g);
+        for (const [w, m] of split.get(id)) {
+            const others = new Set([...split.get(id)].filter(([x]) => x !== w).flatMap(([, x]) => usageOf(x)));
+            const own = liteEntry && liteEntry.byLemma && liteEntry.byLemma[w];
+            const cands = own ? parseAbbottSmithGlosses(own.abbottSmith, null)
+                : liteEntry && liteEntry.headword.normalize('NFC') === w ? asCands : [];
+            words[w] = [...new Set([...usageOf(m), ...cands.filter((g) => !others.has(g))])];
+        }
+        byWord = `, byWord: ${JSON.stringify(words)}`;
+    }
+    lines.push(`            ${JSON.stringify(id)}: { lemmaId: ${JSON.stringify(id)}, deponent: ${deponent}, glosses: ${JSON.stringify(glosses)}${byWord} },${note}`);
 }
 
 const today = new Date().toISOString().slice(0, 10);
@@ -201,6 +230,7 @@ const output = `/**
  *   - glosses: 語義候補。並びは
  *       bible_data 実使用グロス（頻度順）→ Abbott-Smith 語義 → gloss_ja
  *     （重複除去・placeholder/文法ラベル除外）
+ *   - byWord: 1つの番号を2語で使う番号だけ。語ごとの語義候補（#837）
  *   - deponent: デポネント・自動詞グロスのフラグ
  *     （SSOT は build-reading-lexicon.cjs の DEPONENT_LEMMA_IDS）
  *   - glossJa / abbottSmith 全文は

@@ -78,12 +78,14 @@ const STAGEB_BASELINE = {
     // ἀφυστερημένος を G650a（ἀφυστερέω）へ付け替えた結果、新経路の受け身グロスが
     // 正常化した1件のみが差分（「支払いを怠てきた」→「支払いを怠られてきた」）。
     // changed 39592→39593（+1）/ identical 98149→98148（−1）。他の基準値は不変。
-    changed:        39593,   // 2026-11-28 baseline refresh（PR #1050 の JAS 5:4 付け替え、+1）
-    identical:      98148,
-    brokenOld:       1245,   // 旧経路の破損形（参考記録）
+    // #837（2026-12-25）: 日本語欄の訂正113語。語単位の差は直した語だけ。
+    // changed 39593→39596（+3）/ identical 98148→98145（−3）/ brokenOld 1245→1243（−2）/ presented 4258→4260（εἰς ὄλεθρον 2件）。
+    changed:        39596,
+    identical:      98145,
+    brokenOld:       1243,   // 旧経路の破損形（参考記録）
     brokenNew:          0,   // 新経路の破損形は常に 0
     panelMismatch:      0,   // chip ⇔ StudyPanel 不一致は常に 0（SSOT）
-    presented:       4258,   // Stage C P1: 括弧化された PP head（M-15 反映で +14）
+    presented:       4260,   // Stage C P1: 括弧化された PP head（M-15 反映で +14）
 };
 
 // ── Flow chip 実物ソースの抽出 ───────────────────────────────────────

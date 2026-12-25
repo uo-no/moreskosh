@@ -12,6 +12,7 @@
  *     出力に含めない（実行時は lexicon-lite の gloss へフォールバック）
  *   - 番号の行が別の語のもの（lexicon/dict-other-word.json、#825）は、同じ見出し語の行があればそれを使い、
  *     無ければ出さない
+ *   - 同じ番号の行が2つあるときは、lib/abbott-rows.cjs が決めた行だけを使う（#824）
  *   - 文法略号・出典略号・つなぎの語だけが残った断片は除く（#825）
  * 再生成: node scripts/build-gloss-en-senses.cjs
  */
@@ -20,6 +21,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
+const { abbottLines } = require('./lib/abbott-rows.cjs');
 const TSV = path.join(ROOT, 'public', 'assets', 'data', 'abbott-smith.tsv');
 const OUT = path.join(ROOT, 'public', 'assets', 'data', 'lexicon', 'gloss-en-senses.json');
 
@@ -86,7 +88,10 @@ function cleanSenses(senses, strong) {
     return kept.length ? kept : null;
 }
 
-function extractSenses(descEn) {
+/* 番号が重複していた行（#824）のうち、語義の前に文法の説明が続くもの。この語句の後ろから読む（語義は原文のまま） */
+const SENSE_FROM = { 2193: 'As conjunction;', 3158: 'indecl.', 4130: 'other tense forms;' };
+
+function extractSenses(descEn, strong) {
     if (!descEn) return null;
     let s = ' ' + descEn.trim();
     s = s.replace(/^\s*\d+\s+/, ' ');            // 頻度
@@ -94,6 +99,11 @@ function extractSenses(descEn) {
     s = stripParens(s, '[', ']');                // LXX・出典注
     s = stripParens(s, '(', ')');                // 語源・参照
     s = s.replace(/\s+/g, ' ').trim();
+    if (SENSE_FROM[strong]) {
+        const at = s.indexOf(SENSE_FROM[strong]);
+        if (at < 0) throw new Error(`G${strong}：「${SENSE_FROM[strong]}」が説明に無い`);
+        s = s.slice(at + SENSE_FROM[strong].length);
+    }
     // 先頭の見出し形トークン（ギリシャ語・語尾形）を落とす。
     // ギリシャ語と英語が混ざったトークンは、ギリシャ語部分だけ落として残りを使う。
     const toks = s.split(',');
@@ -125,7 +135,7 @@ function extractSenses(descEn) {
     return kept.length ? kept : null;
 }
 
-const lines = fs.readFileSync(TSV, 'utf8').split(/\r?\n/);
+const lines = abbottLines(fs.readFileSync(TSV, 'utf8'));
 const header = lines[0].split('\t');
 const enIdx = header.indexOf('description_en');
 const OTHER = JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'dict-other-word.json'), 'utf8')).entries;
@@ -140,7 +150,7 @@ for (const line of lines.slice(1)) {
     total++;
     const other = OTHER[strong];
     const source = other ? rowOf.get(other.use) : cols;
-    const senses = source ? cleanSenses(extractSenses(source[enIdx] || ''), strong) : null;
+    const senses = source ? cleanSenses(extractSenses(source[enIdx] || '', strong), strong) : null;
     if (senses) {
         out[strong] = senses;
         if (senses.length >= 2) withMulti++; else withOne++;

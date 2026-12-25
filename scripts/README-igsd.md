@@ -84,7 +84,7 @@ node scripts/build-igsd-index.cjs --selftest
 
 | 出力 | 内容 |
 | --- | --- |
-| `public/assets/data/igsd/sense-by-book.json` | 語義 × 書物（NT 27書）の用例数。`{ meta, lemmas: { "<Strong>": { lemma, senses: { "<senseId>": { "<書物キー>": n } } } } }` |
+| `scripts/data/igsd/sense-by-book.json` | 語義 × 書物（NT 27書）の用例数。`{ meta, lemmas: { "<Strong>": { lemma, senses: { "<senseId>": { "<書物キー>": n } } } } }` |
 | `public/assets/data/igsd/sense-by-author.json` | 語義 × 著者 の用例数。形は同じで、キーが著者 id |
 
 - 0 件の組は省略（疎）。用例 0 の語義は `{}` で残す。`meta.groups` が列の並び、`meta.reconciliation` が照合結果。日時は書かない（同じ入力なら同じ出力）。

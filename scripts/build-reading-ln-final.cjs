@@ -4,8 +4,8 @@
  *
  * 実行: node scripts/build-reading-ln-final.cjs
  *       npm run build:ln-final
- * 入力: assets/data/reading-ln-gloss-data.js   （自動生成層 — 編集禁止）
- *       assets/data/reading-ln-curation.js     （人手キュレーション層）
+ * 入力: scripts/data/reading-ln-gloss-data.js  （自動生成層 — 編集禁止）
+ *       scripts/data/reading-ln-curation.js    （人手キュレーション層）
  * 出力: assets/data/reading-ln-final-data.js   （上書き。手編集禁止）
  *
  * マージ規則（Phase 5-D で v2 化 — docs/reading-flow-gloss-policy.md §4）:
@@ -40,9 +40,9 @@ function requireCjs(filePath) {
 }
 
 const { READING_SENSE_GLOSS } =
-    requireCjs(path.join(PUBLIC, 'assets', 'data', 'reading-ln-gloss-data.js'));
+    requireCjs(path.join(__dirname, 'data', 'reading-ln-gloss-data.js'));
 const { READING_SENSE_CURATION } =
-    requireCjs(path.join(PUBLIC, 'assets', 'data', 'reading-ln-curation.js'));
+    requireCjs(path.join(__dirname, 'data', 'reading-ln-curation.js'));
 
 // ── マージ ─────────────────────────────────────────────────────────
 // final: lemmaId → sense → gloss（可変コピーを作ってから curation を適用）
@@ -101,7 +101,7 @@ const output = `/**
  * reading-ln-final-data.js — センス→Gloss 最終辞書（Phase 5-D 生成物 v2）
  *
  * ★ 生成ファイル — 手編集禁止。再生成: node scripts/build-reading-ln-final.cjs
- * ★ 人手修正は assets/data/reading-ln-curation.js で行い、再生成で反映する。
+ * ★ 人手修正は scripts/data/reading-ln-curation.js で行い、再生成で反映する。
  *
  * 3 区画（docs/reading-flow-gloss-policy.md §3-4）:
  *   replace: Engine が jaWord 置換に使う唯一の区画（mode='replace' の curation）

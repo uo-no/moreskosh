@@ -38,6 +38,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const PUB = path.join(ROOT, 'public');
+require(path.join(ROOT, 'public/app/state/nt-corrections.js'));   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 const CHECK = process.argv.includes('--check');
 
 const readPub = (p) => JSON.parse(fs.readFileSync(path.join(PUB, p), 'utf8'));
@@ -54,7 +55,7 @@ const all = [];
 const chapters = []; // [BOOK, 章, 先頭の globalIdx, 末尾の globalIdx]（検索のヒットから読む章を決める）
 for (const b of books) {
   for (let c = 1; c <= b.chapters; c++) {
-    const toks = readPub(`bible_data/nt/${b.key}/${c}.json`);
+    const toks = NtCorrections.apply(readPub(`bible_data/nt/${b.key}/${c}.json`));
     if (toks.length > maxChapterTokens) { maxChapterTokens = toks.length; maxChapterRef = `${b.key} ${c}`; }
     const gis = toks.map((t) => Number(t.globalIdx));
     const lo = Math.min(...gis), hi = Math.max(...gis);
@@ -93,12 +94,14 @@ const stats = {
 /* search-tool.html の normalizeGreek と同じ（結合文字 U+0300–036F を落とし、校訂記号・句読点を除き、ς→σ、小文字、前後の空白を除く） */
 const normalizeGreek = (str) => (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/[⸀⸁⸂⸃⌈⌉.,;:·]/g, '').replace(/ς/g, 'σ').toLowerCase().trim();
+/* 語末がかっこ書きの見出し語（ἔξεστι(ν) など）は、かっこ無し・中身ありの形でも引けるようにする（#827。search-tool.js の lemmaKeys と同じ規則） */
+const lemmaKeys = (lemma) => { const k = normalizeGreek(lemma), m = k.match(/^([^()]+)\(([^()]+)\)$/); return m ? [k, m[1], m[1] + m[2]] : [k]; };
 const lemmaHeads = new Map(), strongHeads = new Map();
 const addHead = (m, k, h) => { if (!k) return; if (!m.has(k)) m.set(k, new Set()); m.get(k).add(h); };
 for (const t of all) {
   const sm = senseMap[String(t.globalIdx)];
   const head = sm ? sm.split(':')[0] : null;
-  addHead(lemmaHeads, normalizeGreek(t.lemma || t.text), head);
+  for (const k of lemmaKeys(t.lemma || t.text)) addHead(lemmaHeads, k, head);
   const n = /\d+/.exec(String(t.strong || ''));
   addHead(strongHeads, n ? String(Number(n[0])) : null, head);
 }

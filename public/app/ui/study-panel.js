@@ -291,14 +291,7 @@ function _openWordListInternal(vNum, words, book, ch) {
             if (typeof _applyPanelFlowHighlights === 'function') _applyPanelFlowHighlights(listEl, words, _vrBookKey, _vrCh, vNum);
         } else {
             const _vrRep = buildRepresentation({ kind: 'wordOrder' }, _vrVerse, getAnalysis(_vrVerse));
-            /* VR-4-C Step 5: 「本文がFLOW表示中か」の判定はここ（呼び出し元）で解決し、
-               WordOrderRenderer へは解決済みの真偽値のみを渡す（旧実装の "修正B" 判定を移設）。 */
-            const _showOnboardingAnchor = _toColumnMode(_transA).kind !== 'wordOrder'
-                && !!(window.App.onboarding && !window.App.onboarding.getState().onboardingComplete);
-            /* VR-5-H-12: legend 表示可否も呼び出し元で解決し、Renderer へは真偽値のみ渡す
-               （render() 内の window.App.onboarding 直参照を撤去。旧: onboardingComplete で凡例表示）。 */
-            const _showOnboardingLegend = !!(window.App.onboarding?.getState()?.onboardingComplete);
-            listEl.innerHTML = renderColumn(_vrRep, { showOnboardingAnchor: _showOnboardingAnchor, showOnboardingLegend: _showOnboardingLegend });
+            listEl.innerHTML = renderColumn(_vrRep);
             const _noJa = _noWordJaNote(words);
             if (_noJa) listEl.prepend(_noJa);
             if (typeof _applyPanelFlowHighlights === 'function') _applyPanelFlowHighlights(listEl, words, _vrBookKey, _vrCh, vNum);
@@ -347,9 +340,9 @@ const JPN_MAP = {
 
 /* Abbott-Smith 本文を UI 言語で返す（英語UIでは description_en 原文、
    ES UI では description_es があればそれ（#107）、無ければ英語原文。供給不能なら日本語版に落とす）。 */
-function _abbottDesc(digits) {
+function _abbottDesc(digits, lemma) {
     const e = (typeof abbottSmithDict !== 'undefined' && abbottSmithDict && digits)
-        ? abbottSmithDict[digits] : null;
+        ? _entryForLemma(abbottSmithDict[digits], lemma) : null;
     if (!e) return '';
     if (window.I18N && I18N.lang === 'es' && e.descriptionEs) return e.descriptionEs;
     if (window.I18N && I18N.lang === 'sv' && e.descriptionSv) return e.descriptionSv;   /* #119: SV は descriptionSv 優先、無ければ下の英語原文 */
@@ -1307,7 +1300,7 @@ async function _renderReadingNotes(p) {
           文脈非依存・短い代表訳）。gloss_ja(③説明) も jaWord(①読む日本語) も見出しの
           SSOT にしない。getDisplayLabel は NT 全トークン 100% 供給（未供給は
           jaWord への安全網のみ・実トークンでは発火しない）。 */
-    const displayLabel    = (window.App?.readingLexicon?.getDisplayLabel(resolvedId)) || jaWord || '';
+    const displayLabel    = (window.App?.readingLexicon?.getDisplayLabel(resolvedId, { lemma, text: AppState.inspect.data?.greek })) || jaWord || '';
     /* ③ 語義説明は abbottSmith（下の語義セクション）が担う。gloss_ja は見出しに使わない */
     const _enUiAbbott = window.I18N && I18N.lang !== 'ja';
     const _abbottDigits = resolvedId ? resolvedId.replace(/^grc:G/i, '') : '';
@@ -1319,9 +1312,10 @@ async function _renderReadingNotes(p) {
         ? await ntsdbTokenSensesHTML(_ntsdbId, _ntsdbVid)
         : '';
     if (!_inNtsdb && _enUiAbbott && _abbottDigits) await loadDict(_abbottDigits);
+    const _abbottOwn = _entryForLemma(abbottSmithDict?.[_abbottDigits], lemma);   /* #837: 同じ番号の別の語は、語ごとの説明 */
     const abbottSmithText = _inNtsdb ? '' : _enUiAbbott
-        ? ((I18N.lang === 'es' && abbottSmithDict?.[_abbottDigits]?.descriptionEs) || (I18N.lang === 'sv' && abbottSmithDict?.[_abbottDigits]?.descriptionSv) || abbottSmithDict?.[_abbottDigits]?.descriptionEn || '')   /* #107: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
-        : (lexEntry?.abbottSmith || '');
+        ? ((I18N.lang === 'es' && _abbottOwn?.descriptionEs) || (I18N.lang === 'sv' && _abbottOwn?.descriptionSv) || _abbottOwn?.descriptionEn || '')   /* #107: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
+        : (_entryForLemma(lexEntry, lemma)?.abbottSmith || '');
     const contexts        = lexEntry?.contexts || {};
     const synopticRefs    = contexts.synoptic_refs || [];
     const paulineRefs     = contexts.pauline_refs  || [];
@@ -1420,34 +1414,6 @@ async function _renderReadingNotes(p) {
 
     /* 使用傾向は検索ツールで確認するため、第三層では重複表示しない。 */
 
-    /* ── Experienced reader labels ── */
-    let expLabelHTML = '';
-    if (window.App.onboarding?.getState()?.experiencedReader && pos === 'V') {
-        const labels = [];
-        if (typeof classifyMiddleVoice === 'function') {
-            const mvc = classifyMiddleVoice(lemma, voice);
-            if (mvc) labels.push(_T('exp.middleVoice', '中動態として読むこともできます'));
-        }
-        if (typeof detectDivinePassive === 'function' && typeof decodeMorph === 'function') {
-            const tokenForDP  = { word, lemma, morph: p._rawMorph };
-            const verseTokens = [];
-            const dp = detectDivinePassive(tokenForDP, verseTokens, decodeMorph);
-            if (dp && dp.isDivinePassive) labels.push(_T('exp.impliedAgent', '行為者が暗示されています'));
-        }
-        if (['indicative','subjunctive','imperative'].includes(mood) && pos === 'V') {
-            const hasExplicitSubject = (AppState.inspect.data?.rawMorph || '').includes('1S')
-                || (AppState.inspect.data?.rawMorph || '').includes('2S');
-            if (!hasExplicitSubject && ['1st','2nd'].some(pp => (p._rawMorph || '').includes(pp))) {
-                labels.push(_T('exp.subjectOmitted', '主語が省略されています'));
-            }
-        }
-        if (labels.length > 0) {
-            expLabelHTML = `<div class="rn-exp-labels">${
-                labels.map(l => `<span class="rn-exp-label">${l}</span>`).join('')
-            }</div>`;
-        }
-    }
-
     /* ── Abbott-Smith full text (Level 2) ── */
     const abbottFullHTML = _inNtsdb
         ? `<div class="rn-dict-full-section">${ntsdbSensesHTML}${ntsdbWordLinkHTML(_ntsdbId)}</div>`
@@ -1526,8 +1492,6 @@ async function _renderReadingNotes(p) {
         ${glossesHTML}
 
         ${wordReadingMemoHTML}
-
-        ${expLabelHTML ? `<div data-study-section="explabel">${expLabelHTML}</div>` : ''}
 
         <!-- 語の役割の局所表示（選択語の文全体をパン可能な枠に表示）: _fillRnRelationSlot が非同期注入 -->
         <div id="rn-relation-slot" class="role-reading-view"></div>
@@ -1796,7 +1760,7 @@ function _renderSemanticsTab(area, p) {
     const strong = (_inspectData && _inspectData.strong) || '';
     const strongKey = String(strong).replace(/^(grc:)?G/i, '');   /* 枝番・複合番号は残す（#813：数字だけにすると別の語の説明が出る） */
     const desc = (_inspectData && _inspectData.desc)
-        || _abbottDesc(strongKey)
+        || _abbottDesc(strongKey, lemma)
         || '';
 
     const abbottHtml = desc
@@ -2053,45 +2017,9 @@ const activeVEl = document.getElementById('active-v');
         });
     }
 
-    /* ── オンボーディング：アンカー語（ἠγάπησεν）初回タップ時に発見テキストを先頭注入 ── */
-    (function _injectObDiscovery() {
-        const obState = window.App.onboarding?.getState();
-        if (!obState || obState.onboardingComplete) return;
-        if (obState.wordClicked) return; /* 2語目以降は出さない */
-        if (greek !== 'ἠγάπησεν') return;
-
-        const area = document.getElementById('reading-notes-area');
-        if (!area) return;
-
-        const disc = document.createElement('div');
-        disc.id = 'ob-discovery-banner';
-        disc.style.cssText = [
-            'margin:0 0 18px 0',
-            'padding:13px 16px',
-            'background:var(--accent-light)',
-            'border-left:3px solid rgba(44,79,52,0.55)',
-            'border-radius:0 var(--radius-s) var(--radius-s) 0',
-            'font-family:\'Noto Serif JP\',Georgia,serif',
-            'font-size:var(--text-caption)',
-            'line-height:1.8',
-            'color:rgba(29,29,31,0.82)',
-            'letter-spacing:0.01em',
-        ].join(';');
-        disc.textContent = 'この語は文の先頭に置かれています。ギリシャ語では動詞が最初に来るとき、その行為が強調される読み方があります。日本語訳では見えにくい語順の意図が、原語には残っています。';
-
-        area.insertBefore(disc, area.firstChild);
-    })();
-    /* ─────────────────────────────────────────────────────── */
-
     _mobileOpenPanel(greek || _T('panel.readWord', '語を読む'), wasOpen);
     updatePanelBackButton();
     _adjustReadingAreaForPanel(wasOpen);
-
-    /* onboarding hook */
-    if (window.App.onboarding) {
-        window.App.onboarding.onStudyPanelOpened(window.innerWidth <= 900, AppState.selectedVerse?.vNum);
-    }
-    _syncOnboardingActiveFlag();
 
     notifyAppStateChange();
 }

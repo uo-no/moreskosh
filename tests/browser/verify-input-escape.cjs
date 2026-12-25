@@ -107,7 +107,7 @@ async function partB(browser, base) {
   const good = { ...bad, book: 'ROM', bookKey: 'ROM', chapter: 1, verse: 3, ref: 'ROM 1:3', lemma: PLAIN, strong: 'G2' };
   const store = (x) => JSON.stringify({ highlights: [x], recentVerses: [x, { ...x, ref: x.ref + '2' }], recentWords: [x], bookmarks: [x, { ...x, ref: x.ref, chapter: null, verse: null }], notes: [] });
   const run = async (which, x, view, call) => {
-    const { ctx, page } = await open(browser, { local: { app_user_data: store(x), onboarding_state: '{"onboardingComplete":true}' } });
+    const { ctx, page } = await open(browser, { local: { app_user_data: store(x) } });
     await page.goto(`${base}/ROM/1`);
     await page.waitForFunction(() => document.querySelector('.verse-block, .verse-pair-left'), null, { timeout: 40000 });
     await page.evaluate(call);
@@ -180,7 +180,7 @@ async function partE(browser, base) {
     ['verse・word・panel・mode・訳', `/?book=ROM&ch=1&verse=${enc(P.img)}&word=${enc(P.img)}&panel=study&mode=${enc(P.img)}&transA=${enc(P.img)}&transB=${enc(P.attr)}`],
     ['import', `/?import=${enc(P.url)}`],
   ].map(async ([label, url]) => {
-    const { ctx, page } = await open(browser, { local: { onboarding_state: '{"onboardingComplete":true}' } });
+    const { ctx, page } = await open(browser, { local: {} });
     await page.goto(base + url); await page.waitForTimeout(4000);
     await safe(page, `E 読書モードの URL：${label}`);
     await ctx.close();
@@ -348,7 +348,7 @@ async function partH(browser, base) {
   check('H コピー：入れた文がそのまま出る（書式つき・プレーン・Markdown）', cp.text && cp.md);
   await ctx.close();
 
-  const r = await open(browser, { local: { onboarding_state: '{"onboardingComplete":true}' } });
+  const r = await open(browser, { local: {} });
   await r.page.goto(base + '/ROM/1');
   await r.page.waitForFunction(() => document.querySelector('.verse-block, .verse-pair-left'), null, { timeout: 40000 });
   const urls = await r.page.evaluate((vals) => vals.map((v) => { const u = ShareURLService.generate({ book: v, chapter: v, verse: v, mode: 'single', transA: v }); return { same: u.origin === location.origin, seg: u.pathname.split('/').length, raw: /[<>"\\]/.test(u.href), q: u.search + u.hash }; }), [...Object.values(P), '//evil.example', '/\\evil.example', '../..?a#b']);

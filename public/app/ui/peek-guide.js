@@ -120,7 +120,7 @@ function _openWordPeek(chipEl, chip, tokenId, proceed) {
         el.appendChild(gl);
     } else {
         let glossArr = null;
-        try { glossArr = chip.lemmaId ? window.App?.readingLexicon?.lookup(chip.lemmaId)?.glosses : null; } catch (_) {}
+        try { glossArr = chip.lemmaId ? window.App?.readingLexicon?.lookup(chip.lemmaId, { lemma: chip.lemma, text: chip.greek })?.glosses : null; } catch (_) {}
         if (Array.isArray(glossArr) && glossArr.length) {
             const gl = document.createElement('div');
             gl.className = 'word-peek-glosses';
@@ -242,11 +242,6 @@ function _jaSegClick(segEl, ev) {
         _jaSegMultiSelectTap(segEl, tis);
         return;
     }
-    /* 既存ツアー実行中はチップと同じくピークを挟まず、詳細へ直接進む */
-    const _tourActive = !!(window.App && window.App.onboarding
-        && typeof window.App.onboarding.isActive === 'function'
-        && window.App.onboarding.isActive());
-    if (_tourActive) { _jaSegProceed(segEl, tis[0]); return; }
     if (_peekOpenFor === _jaSegKey(segEl)) { _closeWordPeek(); return; }
     _openSegPeek(segEl, tis);
 }
@@ -388,7 +383,7 @@ function _openSegPeek(segEl, tis) {
             el.appendChild(gl);
         } else {
             let glossArr = null;
-            try { glossArr = w.lemmaId ? window.App?.readingLexicon?.lookup(w.lemmaId)?.glosses : null; } catch (_) {}
+            try { glossArr = w.lemmaId ? window.App?.readingLexicon?.lookup(w.lemmaId, w)?.glosses : null; } catch (_) {}
             if (Array.isArray(glossArr) && glossArr.length) {
                 const gl = document.createElement('div');
                 gl.className = 'word-peek-glosses';
@@ -540,7 +535,7 @@ function _jaSegProceed(segEl, ti) {
     const words = _jaSegVerseWords(book, ch, Number(segEl.dataset.jaV));
     const idx = words.findIndex(w => Number(w.tokenIndex) === Number(ti));
     if (idx < 0) return;
-    _proceedToTokenDetail(book, ch, words, idx, segEl);
+    _proceedToTokenDetail(book, ch, words, idx);
 }
 
 /* #469: 「文の中での関係」の図で語をタップしたとき、その語を選択した状態にする。
@@ -554,14 +549,13 @@ function _selectTokenByRef(ref) {
     if (!e) return false;
     for (const words of e.wordsByVerse.values()) {
         const idx = words.findIndex(w => w && w.ref === ref);
-        if (idx >= 0) { _proceedToTokenDetail(parsed.book, parsed.chapter, words, idx, null); return true; }
+        if (idx >= 0) { _proceedToTokenDetail(parsed.book, parsed.chapter, words, idx); return true; }
     }
     return false;
 }
 
-/* 節のトークン配列と位置から、語の詳細（第3層）へ進む共通の状態遷移。
-   sourceEl はオンボーディングへ渡すタップ元（無ければ渡さない）。 */
-function _proceedToTokenDetail(book, ch, words, idx, sourceEl) {
+/* 節のトークン配列と位置から、語の詳細（第3層）へ進む共通の状態遷移。 */
+function _proceedToTokenDetail(book, ch, words, idx) {
     const w = words[idx];
     let analysis = null;
     try { analysis = getAnalysis({ tokens: words }); } catch (_) { analysis = null; }
@@ -588,7 +582,7 @@ function _proceedToTokenDetail(book, ch, words, idx, sourceEl) {
         lemma:    chip.lemma,
         jaWord:   _enGlossInspect || _nsGreek || _resolvedJa || chip.jaWord,
         jaWordDisplay: _enGlossInspect || _nsGreek || _resolvedJaDisplay || _resolvedJa || chip.jaWord,
-        desc:     chip.strong ? _abbottDesc(chip.strong.slice(1)) : '',
+        desc:     chip.strong ? _abbottDesc(chip.strong.slice(1), chip.lemma) : '',
         ref:      chip.ref,
         bookKey:  chip.bookKey || '',
         ch:       chip.ch != null ? chip.ch : null,
@@ -626,16 +620,12 @@ function _proceedToTokenDetail(book, ch, words, idx, sourceEl) {
         notifyAppStateChange();
         openMobileVerseView(chip.verse ?? null, words, null, chip.ch != null ? Number(chip.ch) : null);
         openInspectorDetail(chip.greek, chip.rawMorph, chip.ref, chip.lemma);
-        if (sourceEl) window.App.onboarding?.onWordClicked(sourceEl);
-        _syncOnboardingActiveFlag();
         return;
     }
     AppState.selectedVerse = { vNum: chip.verse ?? null, elWords: words, ch: chip.ch != null ? Number(chip.ch) : null };
     AppState.studyOrigin = { surface: _transA, entryPoint: 'wlv' };
     _setStudyTarget(chip.ref, chip.verseId);
     openInspectorDetail(chip.greek, chip.rawMorph, chip.ref, chip.lemma);
-    if (sourceEl) window.App.onboarding?.onWordClicked(sourceEl);
-    _syncOnboardingActiveFlag();
 }
 
 /* ================================================================
@@ -644,7 +634,6 @@ function _proceedToTokenDetail(book, ch, words, idx, sourceEl) {
    一言だけ添える。その語が押されればピークが開く（＝体験で覚える）。
    それ以外の操作でも静かに終わり、二度と出ない（一度きり）。
    - 共有リンク着地（節・モード指定つき URL）では出さない
-   - 既存ツアー実行中は重ねない
    - 口語訳など本文に語チップが無い画面では出さない（資格は保持され、
      同じ訪問で語順などに切り替われば、その時点で出す）
    ================================================================ */
@@ -726,15 +715,8 @@ function _fgGuideMaybeStart() {
        モードは表示の好みであって課題ではないため、節とは区別する。 */
     const p = (location.pathname || '/').replace(/\/+$/, '');
     if (p !== '' && !/^\/[A-Za-z0-9]+\/\d+(\/[A-Za-z][A-Za-z0-9_]*)?$/.test(p)) return;
-    /* 既存ツアー実行中は重ねない（ツアーが案内を担う。一度きりに数える） */
-    let tourActive = false;
-    try {
-        tourActive = !!(window.App && window.App.onboarding
-            && typeof window.App.onboarding.isActive === 'function'
-            && window.App.onboarding.isActive());
-    } catch (_) {}
-    /* #539: 使い方ガイドの表示中（ガイド付き URL で開く予定を含む）も、既存ツアーと同じく重ねない */
-    if (tourActive || _fgGuideModeOpen()) { _fgGuideMarkSeen(); return; }
+    /* #539: 使い方ガイドの表示中（ガイド付き URL で開く予定を含む）は重ねない（一度きりに数える） */
+    if (_fgGuideModeOpen()) { _fgGuideMarkSeen(); return; }
     const area = document.getElementById('bible-text-area');
     if (!area) return;
     let finished = false;
@@ -878,10 +860,6 @@ function _fgExtAfterProceed() {
 }
 
 function _wlvChipClick(chipEl, tokenId) {
-    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
-        const step = window.App.onboarding?.getState()?.onboardingStep;
-        console.log('[Onboarding]', step);
-    }
     const chips = document.querySelectorAll('.wlv-chip');
     chips.forEach(c => c.classList.remove('active'));
     chipEl.classList.add('active');
@@ -961,7 +939,7 @@ function _wlvChipClick(chipEl, tokenId) {
         jaWord:   _enGlossInspect2 || _nsGreek2 || _resolvedJa || chip.jaWord,
         /* Stage C P1: 表示用整形値（生の jaWord とは別に保持 — SSOT は不変） */
         jaWordDisplay: _enGlossInspect2 || _nsGreek2 || _resolvedJaDisplay || _resolvedJa || chip.jaWord,
-        desc:     chip.strong ? _abbottDesc(chip.strong.slice(1)) : '',
+        desc:     chip.strong ? _abbottDesc(chip.strong.slice(1), chip.lemma) : '',
         ref:      chip.ref,      // 表示専用（ラベル・URL クエリ文字列のみ）
         bookKey:  chip.bookKey  || '',
         ch:       chip.ch       != null ? chip.ch    : null,
@@ -990,7 +968,6 @@ function _wlvChipClick(chipEl, tokenId) {
            ピーク層（その場の軽いカード）を挟む。「詳しく見る」で従来の
            Level3 遷移（_proceedToDetail に退避した既存処理）をそのまま実行する。
            ピークを挟まない場合:
-             - 既存ツアー実行中（ツアーは語タップで進む設計のため、横取りしない）
              - 原形が無いなど、カードに出す材料が無い場合
            同じ語の再タップは、カードを閉じる（パネル内ドロワーと同じ作法）。 */
         const _proceedToDetail = () => {
@@ -1034,8 +1011,6 @@ function _wlvChipClick(chipEl, tokenId) {
             notifyAppStateChange();
             openMobileVerseView(_mvVNum, _mvWords, null, chip.ch != null ? Number(chip.ch) : null);
             openInspectorDetail(chip.greek, chip.rawMorph, chip.ref, chip.lemma);
-            window.App.onboarding?.onWordClicked(chipEl);
-            _syncOnboardingActiveFlag();
             return;
         }
         /* Desktop は従来どおり openStudyPanel（openInspectorDetail 経由・挙動不変）。 */
@@ -1046,13 +1021,8 @@ function _wlvChipClick(chipEl, tokenId) {
         AppState.studyOrigin = { surface: _transA, entryPoint: 'wlv' };
         _setStudyTarget(chip.ref, chip.verseId);
         openInspectorDetail(chip.greek, chip.rawMorph, chip.ref, chip.lemma);
-        window.App.onboarding?.onWordClicked(chipEl);
-        _syncOnboardingActiveFlag();
         };
-        const _tourActive = !!(window.App && window.App.onboarding
-            && typeof window.App.onboarding.isActive === 'function'
-            && window.App.onboarding.isActive());
-        if (_tourActive || !chip.lemma) { _proceedToDetail(); return; }
+        if (!chip.lemma) { _proceedToDetail(); return; }
         if (_peekOpenFor === tokenId) { _closeWordPeek(); return; }
         _openWordPeek(chipEl, chip, tokenId, _proceedToDetail);
         return;
@@ -1095,7 +1065,7 @@ function _wlvChipClick(chipEl, tokenId) {
                 _ensureUiSenses();
             } else {
                 const _ddGlossArr = chip.lemmaId
-                    ? window.App?.readingLexicon?.lookup(chip.lemmaId)?.glosses
+                    ? window.App?.readingLexicon?.lookup(chip.lemmaId, { lemma: chip.lemma, text: chip.greek })?.glosses
                     : null;
                 ddGlosses.textContent = (Array.isArray(_ddGlossArr) && _ddGlossArr.length)
                     ? _ddGlossArr.slice(0, 3).join('・') : '';
@@ -1111,10 +1081,6 @@ function _wlvChipClick(chipEl, tokenId) {
         if (_miaOpen) _miaOpen.classList.add('drawer-open');
         _collapseInlineTranslation();
     }
-
-    /* onboarding hook（クリックされたchip要素を渡す） */
-    window.App.onboarding?.onWordClicked(chipEl);
-    _syncOnboardingActiveFlag();
 }
 
 /** tokenId → chip データを _wlvWordCache から取得（VR-2 Phase 2: tokenId ベース） */

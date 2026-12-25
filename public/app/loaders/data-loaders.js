@@ -171,6 +171,12 @@ function loadDict(digits) {
     const keys = (Array.isArray(digits) ? digits : [digits]).map(d => String(d == null ? '' : d).trim()).filter(k => _ABBOTT_KEY.test(k));
     return Promise.all(keys.map(_loadAbbottEntry)).then(() => abbottSmithDict);
 }
+/* 1つの番号を2語で使い、説明が語ごとに分かれている項目（#837）は、見出し語が合う語の分を返す。それ以外はその項目のまま。
+   entry は abbottSmithDict[digits] または _lexiconData[lemmaId]（どちらも byLemma＝見出し語 → 説明 を持つことがある） */
+function _entryForLemma(entry, lemma) {
+    const own = (entry && entry.byLemma && lemma) ? entry.byLemma[String(lemma).normalize('NFC')] : null;
+    return own || entry || null;
+}
 /* 章の表示後の先読み（#577）：その章で実際に Abbott-Smith を引く語だけ。開いた章の分が Service Worker の dict に入り、
    オフラインでも開いた章の語の説明が出る（docs/development/offline-foundation.md の前提を保つ）。
    日本語 UI は lexicon-lite の abbottSmith を使い、無い語だけ辞書に落ちる（panel-pages）ので、その語だけ。同時取得は数本に絞る。 */
@@ -211,6 +217,7 @@ function _loadRenderingVariants() {
    新約と、既に tokenId を持つ語はそのまま。渡された配列をそのまま返す（配列以外も素通し）。 */
 const _LXX_TOKEN_ID_BASE = 1e9;
 function _withTokenIds(book, chapter, tokens) {
+    if (typeof NtCorrections !== 'undefined') NtCorrections.apply(tokens);   /* #827：新約原文の語の訂正表を重ねる */
     const bi = SB_BOOKS.ot.findIndex(b => b.key === book);
     if (bi === -1 || !Array.isArray(tokens)) return tokens;
     const base = _LXX_TOKEN_ID_BASE + bi * 1e7 + Number(chapter) * 1e4;
@@ -224,7 +231,7 @@ async function _fetchSyntaxChapterTokens(book, chapter) {
     if (_syntaxCtxChapterCache.has(key)) return _syntaxCtxChapterCache.get(key);
     const testament = (typeof SB_BOOKS !== 'undefined' && SB_BOOKS.lxx && SB_BOOKS.lxx.some(b => b.key === book)) ? 'lxx' : 'nt';
     const o = await _fetchJsonOutcome(new URL(`bible_data/${testament}/${book}/${chapter}.json`, document.baseURI).href);
-    const tokens = Array.isArray(o.data) ? o.data : null;
+    const tokens = Array.isArray(o.data) ? NtCorrections.apply(o.data) : null;   /* #827 */
     if (o.ok) _syntaxCtxChapterCache.set(key, tokens);   /* #105：一時的な失敗は固定しない（次回の要求で再試行） */
     return tokens;
 }

@@ -39,7 +39,7 @@ for e in ident_raw.values():
 BOOKCODE = {'MAT':40,'MRK':41,'LUK':42,'JHN':43,'ACT':44,'ROM':45,'1CO':46,'2CO':47,'GAL':48,'EPH':49,'PHP':50,'COL':51,'1TH':52,'2TH':53,'1TI':54,'2TI':55,'TIT':56,'PHM':57,'HEB':58,'JAS':59,'1PE':60,'2PE':61,'1JN':62,'2JN':63,'3JN':64,'JUD':65,'REV':66}
 lemma_strongs = {d['strong'] for d in lemmas}
 # #526 語源（build-edition.py と同じ）：Strong 番号キー。text をそのまま転記する。無い見出し語には何も出さない
-etymology = json.load(open(f'{src}/public/assets/data/igsd/etymology.json'))
+etymology = json.load(open(f'{src}/scripts/data/igsd/etymology.json'))
 ety_count = 0
 for strong, items in ident_map.items():
     if strong not in lemma_strongs:

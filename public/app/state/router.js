@@ -231,7 +231,7 @@ function applyShareState(state) {
        _adjustReadingAreaForPanel（openStudyPanel 系の通常処理）が最小調整する。 */
     const words = _cachedElByVerse[state.verse] || [];
     /* book+chapter が指定されている場合は章スコープ検索で正確な節を取得する。
-       book/chapter のない呼び出し（_openCompareTarget 経由）は従来の全域検索へフォールバック。 */
+       book/chapter のない呼び出しは従来の全域検索へフォールバック。 */
     const target = (state.book && state.chapter != null)
         ? (_findVerseInChapter(state.book, state.chapter, state.verse) || _findVisibleVerseBlock(state.verse))
         : _findVisibleVerseBlock(state.verse);

@@ -12,6 +12,9 @@
    検査：node tests/verify-shared-parts.cjs
 ══════════════════════════════════════════ */
 
+/* 画面には見せず、読み上げにだけ渡す文字（見出し・まとまりの名前） */
+.app-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; margin: -1px; }
+
 /* ══════════════════════════════════════════
    APP-CARD — カード
    押せるカード（a・button・--press）だけが hover を持つ
@@ -243,7 +246,8 @@ textarea.app-input--sm { padding: var(--space-xs) var(--space-sm); }
     text-decoration: none; cursor: pointer;
     transition: background var(--transition-fast);
 }
-.app-menu-item:is(:hover, :active) { background: var(--bg-panel); }
+.app-menu-item:disabled { color: var(--text-hint); background: transparent; cursor: default; }
+.app-menu-item:not(:disabled):is(:hover, :active) { background: var(--bg-panel); }
 .app-menu-item:is(.on, .active, .current, [aria-current]:not([aria-current="false"]), [aria-checked="true"], [aria-selected="true"]) { background: var(--accent-light); color: var(--accent); font-weight: var(--weight-semibold); }
 .app-menu-item.on.is-edge { background: var(--accent-mid); }   /* 範囲の端 */
 .app-menu-item.is-anchor { box-shadow: inset 3px 0 0 var(--accent); }   /* 範囲の起点 */

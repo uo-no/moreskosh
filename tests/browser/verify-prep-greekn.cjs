@@ -105,7 +105,7 @@ async function newPage(browser, db, vp, opts) {
   return { ctx, page };
 }
 const wsReady = (page) => page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 }).then(() => page.waitForTimeout(800), () => false);
-const searchReady = (page) => page.waitForSelector('.hit-card .fg-hit-row, .hit-card .hit-footer', { timeout: 120000 }).then(() => page.waitForTimeout(800), () => false);
+const searchReady = (page) => page.waitForSelector('.hit-card .hit-more-btn', { timeout: 120000 }).then(() => page.waitForTimeout(800), () => false);
 const shot = async (page, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
 const dec = (u) => { try { return decodeURIComponent(u); } catch (_) { return u; } };
 const state = (page) => page.evaluate(() => { if (!window.__compare) return {}; const s = window.__compare.state; return { ref: s.ref, sel: s.selVid, back: s.linkBack && s.linkBack.label, search: s.searchBack, tab: window.__compare.config.insp.tab }; });
@@ -118,6 +118,11 @@ const cardOf = async (page, re) => {
   const cards = await page.$$('.hit-card');
   for (const c of cards) { const t = await c.$eval('.hit-ref', (e) => e.textContent).catch(() => ''); if (re.test(t)) return c; }
   return null;
+};
+/* 節の操作は、節カード右上の「…」メニューの中（#842）。閉じていれば開いてから、中の項目を返す */
+const inMenu = async (card, sel) => {
+  if (!(await card.$eval('.hit-menu', (m) => m.getClientRects().length > 0))) await (await card.$('.hit-more-btn')).click();
+  return card.$(sel);
 };
 const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'POST').map((r) => r.body);
 
@@ -159,7 +164,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await shot(page, 'pc-search-hits');
 
     /* G5：記録 */
-    await (await c14.$('.fg-rec')).click();
+    await (await inMenu(c14, '.fg-rec')).click();
     await page.waitForFunction(() => [...document.querySelectorAll('.fg-rec')].some((b) => b.textContent === '記録しました'), null, { timeout: 15000 }).catch(() => {});
     const p1 = posts(db);
     const r1 = p1[p1.length - 1] || {};
@@ -173,7 +178,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await shot(page, 'pc-search-recorded');
 
     /* G2：ワークスペースで開く */
-    await Promise.all([page.waitForNavigation(), (await c14.$('.fg-open')).click()]);
+    await Promise.all([page.waitForNavigation(), (await inMenu(c14, '.fg-open')).click()]);
     await wsReady(page);
     const wu = dec(dec(page.url()));
     const s2 = await state(page);
@@ -198,7 +203,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     c14 = await cardOf(page, /^ヨハネ1章14節$/);
     check('G5 開き直しても記録済みの印', !!c14 && await page.waitForFunction((el) => el.querySelector('.fg-rec').textContent === '記録しました', c14, { timeout: 10000 }).then(() => true, () => false));
     const c222 = await cardOf(page, /^ヨハネ2章22節$/);
-    await Promise.all([page.waitForNavigation(), (await c222.$('.fg-open')).click()]);
+    await Promise.all([page.waitForNavigation(), (await inMenu(c222, '.fg-open')).click()]);
     await wsReady(page);
     const s3 = await state(page);
     check('G3 別のヒット（ヨハネ2:22）も比較で開ける', s3.ref.ch === 2 && s3.ref.from === 22 && s3.back === 'ヨハネの福音書 1:1', JSON.stringify(s3));
@@ -257,7 +262,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     const { ctx, page } = await newPage(browser, db, { width: 1366, height: 900 });
     await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/jhn/1-1') + '&fgw=1.5');
     await searchReady(page);
-    await page.click('#igsd-entry .igsd-badge-btn');
+    await page.click('#result-query-label.has-word-page');
     await page.waitForSelector('#igsd-page .fg-rec-word', { timeout: 20000 }).catch(() => {});
     const note = await page.$eval('#igsd-page .fg-word-note', (e) => e.textContent).catch(() => '');
     check('G6 語のページに「＋ 記録する」（ヨハネの福音書 1:1 の λόγος を語カードに）', /ヨハネの福音書 1:1 の λόγος\s*を語カードに/.test(note), note);
@@ -275,7 +280,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     /* 別の語（語を選んでいない元の箇所）では出さない */
     await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/jhn/1-1'));
     await searchReady(page);
-    await page.click('#igsd-entry .igsd-badge-btn');
+    await page.click('#result-query-label.has-word-page');
     await page.waitForSelector('#igsd-page .igsd-head', { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(500);
     check('G6 元の箇所で語を選んでいないときは語のページに出さない（語カードは箇所の語に結びつくため）', !(await page.$('#igsd-page .fg-rec-word')));
@@ -301,7 +306,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     check('G7 未ログインでは Supabase へ一度も通信しない', db.log.length === 0, db.log.map((x) => x.path).join(','));
     await filterJohn(page);
     const c14 = await cardOf(page, /^ヨハネ1章14節$/);
-    await (await c14.$('.fg-rec')).click();
+    await (await inMenu(c14, '.fg-rec')).click();
     await page.waitForTimeout(400);
     const guide = await c14.$eval('.fg-guide', (e) => e.textContent).catch(() => '');
     const gHref = await c14.$eval('.fg-guide a', (a) => a.getAttribute('href')).catch(() => '');
@@ -311,7 +316,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     check('G8 案内は1つだけ（押したヒットの下）', (await page.$$('.fg-guide')).length === 1);
     await shot(page, 'pc-guest-guide');
     /* 単独で開く（元の箇所なし） */
-    await Promise.all([page.waitForNavigation(), (await c14.$('.fg-open')).click()]);
+    await Promise.all([page.waitForNavigation(), (await inMenu(c14, '.fg-open')).click()]);
     await page.waitForTimeout(1500);
     check('G7 未ログインでワークスペースを開くと、ログインの案内（戻り先は同じ URL）', /ログインが必要です/.test(await page.textContent('body')) && /return=%2Fprep%2Fjhn%2F1-14%3Fs%3D/.test(await page.$eval('[data-gate-login]', (a) => a.getAttribute('href')).catch(() => '')));
     /* ログインして戻る（案内の戻り先へ、セッションを置いて開く） */
@@ -342,7 +347,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     const { ctx, page } = await newPage(browser, db, { width: 1366, height: 900 }, { signedIn: false });
     await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/jhn/1-1') + '&fgw=1.5');
     await searchReady(page);
-    await page.click('#igsd-entry .igsd-badge-btn');
+    await page.click('#result-query-label.has-word-page');
     await page.waitForSelector('#igsd-page .fg-rec-word', { timeout: 20000 }).catch(() => {});
     await page.click('#igsd-page .fg-rec-word');
     await page.waitForTimeout(300);
@@ -362,7 +367,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/jhn/1-1') + '&fgw=1.5');
     await searchReady(page);
     const c0 = (await page.$$('.hit-card'))[0];
-    await (await c0.$('.fg-rec')).click();
+    await (await inMenu(c0, '.fg-rec')).click();
     await page.waitForSelector('.fg-guide', { timeout: 15000 }).catch(() => {});
     const g = await c0.$eval('.fg-guide', (e) => e.textContent).catch(() => '');
     check('G9 ご利用プランが無ければ「ご利用プランを見る」（記録しない）', /ご利用プランで使えます/.test(g) && /ご利用プランを見る/.test(g) && posts(db).length === 0, g);
@@ -375,12 +380,12 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     const { ctx, page } = await newPage(browser, db, { width: 1366, height: 900 }, { signedIn: false });
     await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος'));
     await searchReady(page);
-    const lxx = await page.$$eval('.hit-card[data-corpus="LXX"]', (cs) => ({ n: cs.length, fg: cs.filter((c) => c.querySelector('.fg-hit-row')).length })).catch(() => ({ n: 0, fg: 0 }));
-    const nt = await page.$$eval('.hit-card[data-corpus="NT"]', (cs) => ({ n: cs.length, fg: cs.filter((c) => c.querySelector('.fg-hit-row')).length }));
+    const lxx = await page.$$eval('.hit-card[data-corpus="LXX"]', (cs) => ({ n: cs.length, fg: cs.filter((c) => c.querySelector('.fg-open')).length })).catch(() => ({ n: 0, fg: 0 }));
+    const nt = await page.$$eval('.hit-card[data-corpus="NT"]', (cs) => ({ n: cs.length, fg: cs.filter((c) => c.querySelector('.fg-open')).length }));
     check('G11 新約のヒットには出る・七十人訳には出さない', nt.n > 0 && nt.fg === nt.n && lxx.fg === 0, JSON.stringify({ nt, lxx }));
     await page.goto(base + '/en/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/jhn/1-1'));
     await searchReady(page);
-    check('G11 英語の画面には出さない（ボタン・戻る帯）', (await page.$$('.fg-hit-row')).length === 0 && !(await page.$('#fg-return')));
+    check('G11 英語の画面には出さない（ボタン・戻る帯）', (await page.$$('.fg-open')).length === 0 && !(await page.$('#fg-return')));
     await ctx.close();
   }
 
@@ -412,10 +417,10 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await filterJohn(page);
     const c14 = await cardOf(page, /^ヨハネ1章14節$/);
     await c14.scrollIntoViewIfNeeded();
-    await (await c14.$('.fg-rec')).click();
+    await (await inMenu(c14, '.fg-rec')).click();
     await page.waitForTimeout(800);
     await shot(page, 'mobile-search-recorded');
-    await Promise.all([page.waitForNavigation(), (await c14.$('.fg-open')).click()]);
+    await Promise.all([page.waitForNavigation(), (await inMenu(c14, '.fg-open')).click()]);
     await wsReady(page);
     /* #723：スマホの上部バーは外した。戻る先（検索結果）は、ナビの行の「…」の左の丸い戻るボタン1つ（検索結果から開いたときは検索結果へ） */
     const dock = await page.evaluate(() => { const d = document.querySelector('#cmp-dockl'); const vis = (e) => { if (!e) return false; const q = e.getBoundingClientRect(); return q.width > 0 && q.left >= 0 && q.right <= innerWidth + 1 && q.bottom <= innerHeight + 1; }; const sb = d && d.querySelector('.cmp-searchback'); return { back: vis(sb) ? sb.getAttribute('aria-label') : '', href: sb ? sb.getAttribute('href') : '', more: vis(d && d.querySelector('.cmp-more-b')), sw: document.documentElement.scrollWidth, w: innerWidth }; });
@@ -428,7 +433,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await g.page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/jhn/1-1') + '&fgw=1.5');
     await searchReady(g.page);
     const gc = (await g.page.$$('.hit-card'))[0];
-    await (await gc.$('.fg-rec')).click();
+    await (await inMenu(gc, '.fg-rec')).click();
     await g.page.waitForTimeout(300);
     await gc.scrollIntoViewIfNeeded();
     const ov3 = await g.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

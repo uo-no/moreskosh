@@ -27,7 +27,7 @@
  */
 'use strict';
 
-const APP_VERSION = 3;   /* 2：#692 で highlight-sync.js を加えた。3：#774 で components.css と、共通部品のクラスを付けた画面側（index.html・app/ui・UI 辞書）を対で入れ替えるため */
+const APP_VERSION = 6;   /* 2：#692 で highlight-sync.js を加えた。3：#774 で components.css と、共通部品のクラスを付けた画面側（index.html・app/ui・UI 辞書）を対で入れ替えるため。4：#834 で初回ツアー（onboarding.js）を一覧から外した。5：#827 で nt-corrections.js を加えた。6：#833 で reading-keys.js を加えた */
 const TEXT_VERSION = 1;
 const DICT_VERSION = 1;
 const BUCKETS = { shell: 'app-shell-v', text: 'app-text-v', dict: 'app-dict-v' };
@@ -74,6 +74,7 @@ const SHELL = [
   '/core/role-reading-adapter.js',
   '/core/discourse-reading-renderer.js',
   '/app/state/book-data.js',
+  '/app/state/nt-corrections.js',
   '/app/state/app-state.js',
   '/app/state/router.js',
   '/app/loaders/data-loaders.js',
@@ -94,12 +95,12 @@ const SHELL = [
   '/app/ui/mobile-verse-view.js',
   '/app/ui/reading-support.js',
   '/app/ui/mobile-nav.js',
+  '/app/ui/reading-keys.js',
   '/app/boot.js',
   '/assets/js/app-config.js',
   '/assets/js/app-storage.js',
   '/assets/js/highlight-sync.js',
   '/assets/js/shared-insight.js',
-  '/assets/js/onboarding.js',
   '/app/ui/offline.js',
   '/app/ui/highlight.js',
   '/assets/i18n/en.json',

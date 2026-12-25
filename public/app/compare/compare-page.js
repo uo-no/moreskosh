@@ -413,7 +413,7 @@
   function getJson(url) {
     if (!_cache.has(url)) {
       const p = fetch(url).then((r) => {
-        if (r.ok) return r.json();
+        if (r.ok) return url.startsWith('/bible_data/nt/') ? r.json().then(NtCorrections.apply) : r.json();   /* #827：新約原文の語の訂正表を重ねる */
         if (r.headers.get('X-Prep-Offline')) _offlineMiss = true;
         return null;
       }).catch(() => { if (navigator.onLine === false) _offlineMiss = true; return null; })
@@ -1220,7 +1220,7 @@
     const radio = (k, label) => `<label><input type="radio" name="cmp-read" value="${esc(k)}"${k === cur ? ' checked' : ''}> ${esc(label)}</label>`;
     const mine = mineChapterLabels();
     const role = roleOpenHtml(idx) ? `<p class="cmp-mat-act"><button type="button" class="cmp-sbtn app-btn app-btn--row" data-act="role-open">${ICO('role', 20)}<span>語の役割で読む</span></button></p>` : '';
-    return `<fieldset class="cmp-mats"><legend class="cmp-vh-only">読むもの（1つ選ぶ）</legend>`
+    return `<fieldset class="cmp-mats"><legend class="app-vh">読むもの（1つ選ぶ）</legend>`
       + `<p class="cmp-mat-g">原文</p>${[MAT_GREEK, MAT_WO, READ_DA].map((k) => radio(k, READ_NAMES[k])).join('')}`
       + `<p class="cmp-mat-g">翻訳</p>${trChoices([cur]).map((t) => radio('tr:' + t.code, t.label)).join('')}`
       + `<p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>${mine.map((l) => radio('mine:' + l, l)).join('')}${mine.length ? '' : '<p class="cmp-note">この章に取り込んだ訳はまだありません。</p>'}`
@@ -1770,7 +1770,7 @@
     } else if (k === MAT_WO) {
       h = '<div class="cmp-run cmp-run-wo wlv-flow-stream">' + S.verses.map((v) => {
         const { words, rep } = verseRep(v);
-        const inner = words.length ? WordOrderRenderer._wlvChipsHTML(rep.chips, { stopPropagation: false, showOnboardingAnchor: false }) : '<span class="cmp-missing">（この節の原語データはありません）</span>';
+        const inner = words.length ? WordOrderRenderer._wlvChipsHTML(rep.chips, { stopPropagation: false }) : '<span class="cmp-missing">（この節の原語データはありません）</span>';
         return `<span class="cmp-run-v" data-v="${v}">${vh(v)}</span>${inner}`;
       }).join('') + '</div>';
     } else if (isTrMat(k)) {
@@ -1793,7 +1793,7 @@
   /* 語順の行：リーダーの語順チップ（WordOrderRenderer._wlvChipsHTML）を1節分 */
   function woHtml(v) {
     const { words, rep } = verseRep(v);
-    return words.length ? `<div class="wlv-flow-stream">${WordOrderRenderer._wlvChipsHTML(rep.chips, { stopPropagation: false, showOnboardingAnchor: false })}</div>` : '<span class="cmp-missing">（この節の原語データはありません）</span>';
+    return words.length ? `<div class="wlv-flow-stream">${WordOrderRenderer._wlvChipsHTML(rep.chips, { stopPropagation: false })}</div>` : '<span class="cmp-missing">（この節の原語データはありません）</span>';
   }
 
   /* 文の構造で読む：リーダーの renderDAReadingView に範囲のトークンを渡す（リーダーの StudyPanel と同じ再利用） */
@@ -5857,7 +5857,7 @@
     const cur = otReadNow();
     const radio = (k, label) => `<label><input type="radio" name="cmp-otread" value="${esc(k)}"${k === cur ? ' checked' : ''}> ${esc(label)}</label>`;
     const trs = otTrsNow().map((c) => radio(otTrKey(c), otTrName(otTrKey(c)))).join('');
-    return `<fieldset class="cmp-mats"><legend class="cmp-vh-only">読むもの（1つ選ぶ）</legend>${S.heb ? `<p class="cmp-mat-g">原文</p>${radio('heb', 'ヘブライ語')}` : ''}`
+    return `<fieldset class="cmp-mats"><legend class="app-vh">読むもの（1つ選ぶ）</legend>${S.heb ? `<p class="cmp-mat-g">原文</p>${radio('heb', 'ヘブライ語')}` : ''}`
       + (trs ? `<p class="cmp-mat-g">日本語訳</p>${trs}` : '')
       + `<p class="cmp-mat-g">ギリシャ語訳</p>${radio(LXX_KEY, LX.LABEL)}`
       + `<p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>${radio('mine', '自分の訳文（すべて）')}${otLanesNow().all.map((l) => radio('mine:' + l, l)).join('')}</fieldset>`;
@@ -6229,7 +6229,10 @@
     closeMemo({ focus: false });   /* #740：箇所を移ったらシートは閉じる（書きかけは節ごとに残る） */
     savePlace(path, mineChKey(), true);   /* #740：続きからをアカウントにも（待たない） */
     const bk = bookList().find((b) => b.key === S.ref.book);
-    document.title = `FishGate：${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
+    const placeName = `${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
+    document.title = `FishGate：${placeName}`;
+    $('#cmp-h1').textContent = placeName;   /* #833：画面に見えない大見出し */
+    $('#cmp-h1').hidden = false;
     await window._rkAvailPromise;
     hideToast();   /* #664：箇所を移ったら古い知らせは消す（保留中の削除はここで確定する） */
     S.anchors = null;
@@ -6387,6 +6390,7 @@
   });
   function hideChrome() {
     panelOff();
+    $('#cmp-h1').hidden = true;   /* 案内の画面は自分の大見出しを持つ */
     S.look = false; root.classList.remove('is-look');
     closeMemo({ focus: false });
     main.querySelectorAll('.cmp-memofab').forEach((b) => b.remove());

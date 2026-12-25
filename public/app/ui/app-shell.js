@@ -226,81 +226,6 @@ function _openUrlImportSource() {
     window.open(sourceUrl, '_blank', 'noopener,noreferrer');
 }
 
-/* ══════════════════════════════════════════
-   URL Import の逆方向: アプリ → 外部サイト（「外部の翻訳で比較」）
-   現在地（getShareState()の読み取りのみ）を url-import-engine.js の
-   generateExternalUrl(targetId, state) へそのまま渡してURLを生成する。
-   UI（このファイル）は targetId という不透明な識別子しか扱わず、
-   どのサイトか・どの訳か・version ID・URL構造は一切知らない
-   （それらは url-import-engine.js 内に閉じている）。
-   AppState/Router/transA・transBへの書き込みは一切行わない。
-   読み方を選ぶメニュー内に表示する。
-
-   比較対象を増やす場合:
-     1) url-import-engine.js の COMPARE_TARGET_GENERATORS に生成関数を1つ追加
-     2) 下の COMPARE_TARGETS に {id, label} を1行追加
-   の2箇所のみでよく、このファイルのswitch/if分岐を増やす必要はない。
-   ══════════════════════════════════════════ */
-
-/* 比較対象一覧（データ駆動）。ここに無い項目は表示されない。
-   id は url-import-engine.js の COMPARE_TARGET_GENERATORS のキーと対応させる。 */
-const COMPARE_TARGETS = [
-    { id: 'prs-shinkai2017', label: '新改訳2017（PRS）' },
-    { id: 'biblecom-kyodo',  label: '新共同訳（Bible.com）' },
-];
-
-/* 「読み方を選ぶ」メニュー内に外部翻訳へのリンクを描画する。
-   リンクは外部本文を新規タブで開き、アプリ側を同じ箇所の語順フローへ切り替える。 */
-function _renderExternalCompareMenu(containerId) {
-    const list = document.getElementById(containerId);
-    if (!list) return;
-    const engine = window.App && window.App.urlImport;
-    const state = getShareState();
-    list.replaceChildren();
-
-    COMPARE_TARGETS.forEach(target => {
-        const available = !!engine && !!engine.generateExternalUrl(target.id, state);
-        const opt = document.createElement('button');
-        opt.type = 'button';
-        opt.className = 'sb-row app-menu-item app-menu-item--side sb-external-compare-item' + (available ? '' : ' disabled');
-        opt.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);box-sizing:border-box;width:100%;text-align:left;border:0;background:transparent;padding:var(--space-xs) var(--space-sm);font-family:inherit;font-size:var(--text-caption);font-weight:400;line-height:1.5;color:var(--text-sub);cursor:pointer;';
-        opt.disabled = !available;
-        const label = document.createElement('span');
-        label.textContent = target.label;
-        const external = document.createElement('span');
-        external.textContent = '↗';
-        external.setAttribute('aria-hidden', 'true');
-        external.style.cssText = 'flex:none;font-size:var(--text-caption);color:var(--text-sub);';
-        opt.append(label, external);
-        if (available) opt.addEventListener('click', () => _openCompareTarget(target.id));
-        list.appendChild(opt);
-    });
-}
-
-/* 比較対象クリック時（案B）。クリック時点の最新状態から都度URLを生成する
-   （事前計算したhrefを保持しない。節選択はリロード無しで変わりうるため）。
-   生成できない場合は何もしない。
-   外部サイトを新規タブで開いた後、自分側は既存の正規経路（window.App.bridge.
-   openFlowTab()）でFLOW表示へ切り替える。openFlowTab()はrenderCurrentPage()
-   経由でAppState.selectedVerseをリセットする（render()の既存仕様）ため、
-   節が選択されていた場合は既存のapplyShareState()（URL Import時の節復元と
-   同一経路）で同じverseへ復元する。url-import-engine.js・COMPARE_TARGETS・
-   generateExternalUrl()・Router/AppState/transA・transB/MobileVerseViewは
-   一切変更しない（既存の公開APIを呼ぶだけ）。 */
-async function _openCompareTarget(targetId) {
-    const engine = window.App && window.App.urlImport;
-    const state = getShareState();
-    const url = engine ? engine.generateExternalUrl(targetId, state) : null;
-    if (!url) return;
-
-    window.open(url, '_blank', 'noopener,noreferrer');
-
-    if (window.App.bridge && typeof window.App.bridge.openFlowTab === 'function') {
-        await window.App.bridge.openFlowTab();
-        if (state.verse) applyShareState({ verse: state.verse });
-    }
-}
-
 function getShareState() {
     const panelOpen = AppState.depth?.stack?.length > 0;
 
@@ -318,28 +243,7 @@ function getShareState() {
     };
 }
 
-
-/* 前回値との比較による遷移検知。false→trueのエッジを検知した瞬間にのみ
-   onboardingActiveをfalseへ戻し、最終状態を1回だけURLに反映する。
-   ※ 変更: 判定基準を「!onboardingComplete」から「onboarding.isActive()」へ。
-     旧実装はオンボーディングを起動しない新規ユーザー（onboardingComplete=false）で
-     URL同期が永久凍結され URL共有が壊れるため。isActive()=実際に動作中かを見る。 */
-function _syncOnboardingActiveFlag() {
-    if (!window.App.onboarding) return;
-    const active = !!(window.App.onboarding.isActive && window.App.onboarding.isActive());
-
-    // オンボーディング終了エッジ（true→false）で最終状態を1回だけURLへ反映する。
-    if (window.__onboardingActive && !active) {
-        window.__onboardingActive = false;
-        syncUrlState();
-        return;
-    }
-    window.__onboardingActive = active;
-}
-
 function syncUrlState() {
-    if (window.__onboardingActive) return;
-
     const url = ShareURLService.generate(getShareState());
     history.replaceState(null, '', url);
 }
@@ -515,23 +419,30 @@ function _bibleHeaderLabel() {
     const loc = AppState.location;
     if (!loc.testament) return _T('ui.bible', '聖書');
     if (!loc.book) return loc.testament === 'nt' ? _T('ui.newTestament', '新約聖書') : _T('ui.oldTestament', '旧約聖書');
+    return _chapterLabel(loc.book, loc.chapter);
+}
+/* 箇所の表示名（「ヨハネ 3章」「John 3」）。章の見えない見出し（reading-keys.js）でも使う */
+function _chapterLabel(book, chapter) {
     if (window.I18N && window.I18N.lang !== 'ja') {
-        const enName = _bookShortName(loc.book.key || loc.book);
-        return loc.chapter != null ? `${enName} ${loc.chapter}` : enName;
+        const enName = _bookShortName(book.key || book);
+        return chapter != null ? `${enName} ${chapter}` : enName;
     }
-    const shortName = _bookShortTitle(loc.book);
-    return loc.chapter != null ? `${shortName} ${loc.chapter}章` : shortName;
+    const shortName = _bookShortTitle(book);
+    return chapter != null ? `${shortName} ${chapter}章` : shortName;
 }
 
 function updateHeader(view) {
     const label = view === 'bible' ? _bibleHeaderLabel() : _viewLabel(view);
     const tabLabel = _truncateTabLabel(label, 20);
-    document.title = tabLabel ? `${tabLabel}｜${_T('app.name', '聖書アプリ')}` : _T('app.name', '聖書アプリ');
+    document.title = tabLabel ? `${tabLabel}｜${_T('app.name', 'BibleGreen')}` : _T('app.name', 'BibleGreen');
     /* view-title は互換のため維持（該当要素が無い環境でも安全な no-op）。
        将来復活した場合に備え、こちらは短縮前のフルlabelを使う
        （フルタイトルは変更しない、という原則のため）。 */
     const titleEl = document.getElementById('view-title');
     if (titleEl) titleEl.innerText = label;
+    /* #833：画面に見えない大見出し（タブの題と同じ名前） */
+    const h1 = document.getElementById('reading-h1');
+    if (h1) h1.textContent = label;
 }
 
 function updateBreadcrumb(view) {
@@ -799,7 +710,6 @@ function _closeStudyPanelInternal() {
         panelEl.style.height = '';
     }
 
-    if (window.App.onboarding) window.App.onboarding.onStudyPanelClosed();
     AppState.toReading();
     AppState.restoreScroll();
 }
@@ -1084,10 +994,7 @@ function _modeDescVisible() { return _fgModeSwitchCount() < 3; }
 /* サイドバーのモード一覧は Layer 0 のここだけが描く（旧 Layer 3 は廃止）。
    先頭項目は「基本訳スロット」: 固定の翻訳名ではなく UI 言語の基本訳
    （JA=JA1955／EN=WEB。Phase 1b の基準訳の仕組みに従う）で、ラベルと
-   説明はその基本訳の既存キー（mode.<id> / modeDesc.<id>）から取る。
-   外部比較リンク（新改訳2017・新共同訳）は当面ここでは描画しない。
-   _renderExternalCompareMenu / COMPARE_TARGETS / _openCompareTarget は
-   保持してあり、復帰はこの関数での描画再開だけで済む。 */
+   説明はその基本訳の既存キー（mode.<id> / modeDesc.<id>）から取る。 */
 function _sbRenderModesL0() {
     const list = document.getElementById('sb-mode-list-l0');
     if (!list) return;
@@ -1145,7 +1052,7 @@ function showHowToUse() {
 
             <section>
                 <h3>使い方</h3>
-                <p>Bible Green は、ギリシャ語が読めなくても、原語のニュアンスまで日本語で読める聖書アプリです。使い方は3つだけです。</p>
+                <p>BibleGreen は、ギリシャ語が読めなくても、原語のニュアンスまで日本語で読める聖書アプリです。使い方は3つだけです。</p>
             </section>
 
             <section>

@@ -4,8 +4,8 @@
  * Greekn は無料・独立の検索画面のまま。検索エンジン・検索条件・結果の並びには触れない。ここで足すのは連動に要るものだけ：
  *   1. 戻り先の保持：ワークスペースから来たとき（?fg=<元の箇所のパス>&fgw=<節.語の位置>）、画面の下に「← 元の箇所へ戻る」を常に出す。
  *      fg・fgw は検索の URL（syncURL の allow-list）にも残す（再読み込み・共有・ブラウザの「戻る」で保つ）。
- *   2. ヒット（新約）ごとに「ワークスペースで開く」（主操作。#713 で「比較で開く」から改名）と「＋ 記録する」。「本文で読む」は「読書モードで開く」と
- *      読める形にし、強弱を主操作より下げる。ワークスペースから来たときだけ、結果の先頭に閉じられる凡例1行（記録先・七十人訳の扱い）。
+ *   2. ヒット（新約）ごとに「ワークスペースで開く」（#713 で「比較で開く」から改名）と「＋ 記録する」。カード右上の
+ *      「…」のメニューに、「本文で読む」に続けて足す（#842）。ワークスペースから来たときだけ、結果の先頭に閉じられる凡例1行（記録先・七十人訳の扱い）。
  *   3. 語のページ（IGSD）に「＋ 記録する」（元の箇所で選んでいた語と同じ語のときだけ。語カードは箇所に結びつく形のため）。
  *   4. 未ログインでもボタンは出す。「＋ 記録する」を押したときだけ1行の案内（ログイン／ご利用プラン）を出す。検索にログインは要らない。
  *
@@ -208,10 +208,11 @@
     host.appendChild(g);
   }
 
+  const DONE_TEXT = '記録しました';
   function setRecorded(btn) {
     btn.disabled = true;
     btn.classList.add('is-done');
-    btn.textContent = '記録しました';
+    btn.textContent = DONE_TEXT;
   }
   /* 記録済みの印（ログイン中だけ。読めなければ何もしない） */
   async function markHit(btn, hit) {
@@ -239,8 +240,10 @@
     const row = CD.searchRow(a, hitCitation(hit), summary());
     if (!row) { btn.disabled = false; return; }
     const rows = await rowsOf(A, a.book, a.ch);
-    if (rows && rows.some((x) => CD.sameLink(x, row))) { setRecorded(btn); return; }
+    /* 押した項目は閉じたメニューの中にあるので、途中と結果はカードの下の1行で知らせる（#842） */
+    if (rows && rows.some((x) => CD.sameLink(x, row))) { setRecorded(btn); flash(foot, DONE_TEXT); return; }
     btn.textContent = '記録しています…';
+    flash(foot, '記録しています…');
     try {
       const saved = await A.collected.add(row);
       if (rows) rows.push(saved);
@@ -288,17 +291,16 @@
     list.parentNode.insertBefore(p, list);
   }
 
-  /* 検索結果のカード1枚（search-tool.html の _buildUnifiedCard から呼ばれる）に、ワークスペースで開く・＋ 記録する を足す */
+  /* 検索結果のカード1枚（search-tool.js の _buildUnifiedCard から呼ばれる）の「…」のメニューに、ワークスペースで開く・＋ 記録する を足す */
   function decorateHit(card, tok, gi) {
     if (!card || !tok || !isJa() || tok.corpusId === 'LXX' || !tok.bookKey || tok.ch == null || tok.verse == null) return;
     const hit = { book: String(tok.bookKey), ch: Number(tok.ch), verse: Number(tok.verse), ti: tokenIndexOf(gi) };
     if (!(hit.ch >= 1 && hit.verse >= 1)) return;
-    const foot = card.querySelector('.hit-footer');
-    if (!foot) return;
-    const row = document.createElement('div');
-    row.className = 'fg-hit-row';
+    const menu = card.querySelector('.hit-menu');
+    if (!menu) return;
     const go = document.createElement('a');
-    go.className = 'fg-btn fg-open app-btn app-btn--sm app-btn--dashed';
+    go.className = 'fg-open app-menu-item';
+    go.setAttribute('role', 'menuitem');
     go.textContent = 'ワークスペースで開く';   /* #713：「比較で開く」から改名（中身はワークスペースでヒットの箇所を開くこと） */
     go.title = origin
       ? `FishGate のワークスペースでこの箇所を開きます。${originLabel()} へは「← 戻る」で戻れます`
@@ -313,31 +315,21 @@
     go.addEventListener('click', () => { go.href = href(); });   /* 押した時点の検索の URL（絞り込みの変更を含む）を渡す */
     const rec = document.createElement('button');
     rec.type = 'button';
-    rec.className = 'fg-btn fg-rec app-btn app-btn--sm app-btn--dashed';
+    rec.className = 'fg-rec app-menu-item';
+    rec.setAttribute('role', 'menuitem');
     rec.dataset.cite = hitCitation(hit);
     rec.textContent = '＋ 記録する';
     rec.title = origin ? `${originLabel()} の記録に、この箇所を入れます` : 'この箇所を記録に入れます';
     rec.addEventListener('click', (e) => { e.stopPropagation(); recordHit(rec, hit, card); });
-    row.appendChild(go);
-    row.appendChild(rec);
-    /* 「本文で読む」と同じ行の左側に置く（カードの高さを増やさない）。案内・知らせは次の行に折り返す */
-    foot.classList.add('has-fg');
-    foot.insertBefore(row, foot.firstChild);
-    /* #713：ワークスペースから来たときは「ワークスペースで開く」を主操作（実線）にし、「本文で読む」は読書モードで開くと分かる名前にして
-       主操作より控えめにする（行き先は変えない）。Greekn へ直接来た人の結果の見た目は変えない */
-    if (origin) {
-      go.classList.add('is-main', 'app-btn--strong');
-      go.classList.remove('app-btn--dashed');
-      const read = foot.querySelector('.hit-open-btn-lg');
-      if (read) { read.textContent = '読書モードで開く'; read.classList.add('fg-read', 'app-btn--ghost'); read.classList.remove('app-btn--quiet', 'app-btn--strong'); read.title = '読書モード（本文を読む画面）でこの節を開きます'; }
-      mountLegend();
-    }
+    menu.appendChild(go);
+    menu.appendChild(rec);
+    if (origin) mountLegend();
     markHit(rec, hit);
     /* ログインから戻ったとき：押したヒットに印を付けて、見える位置へ送る（最初の1枚だけ） */
     if (recWant && !recWant.word && !recWant.done && recWant.book === hit.book && recWant.ch === hit.ch && recWant.verse === hit.verse) {
       recWant.done = true;
       card.classList.add('fg-target');
-      setTimeout(() => { try { card.scrollIntoView({ block: 'center' }); rec.focus({ preventScroll: true }); } catch (_) { /* 静寂 */ } }, 300);
+      setTimeout(() => { try { card.scrollIntoView({ block: 'center' }); card.querySelector('.hit-more-btn').focus({ preventScroll: true }); } catch (_) { /* 静寂 */ } }, 300);
     }
   }
 

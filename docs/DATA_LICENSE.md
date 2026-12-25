@@ -222,7 +222,7 @@ CC BY-SA 4.0（クリエイティブ・コモンズ 表示-継承 4.0 国際）�
 
 ### ■ FishGate の並行箇所（#685）
 - 加工内容：グループをそのまま書ごとに持ち直し、旧約の節番号をヘブライ語本文（MT）の番号から口語訳1955 の番号へ合わせた（`scripts/lib/versification-mt-en.cjs`）。語の対応の数字（0〜5）は UBS のまま持ち、数字の長さが本プロジェクトのトークン数と一致する新約の箇所に印を付けた（`scripts/build-fishgate-parallels.cjs`）。
-- 生成物：`public/assets/data/parallels/<書>.json`・`_index.json`・`_report.json`（直接編集しない。`_notice` に CC BY-SA 4.0 と変更内容を明記）。
+- 生成物：`public/assets/data/parallels/<書>.json`・`_index.json`、`scripts/data/parallels/_report.json`（直接編集しない。`_notice` に CC BY-SA 4.0 と変更内容を明記）。
 - 表示：FishGate の本文の下の注釈「並行箇所」に出典行（CC BY-SA 4.0）。
 - 書き出し：記録した並行箇所は、書き出し（.txt／.docx）で他の部分と別の節に分け、その節だけに CC BY-SA 4.0 の注記を付ける（`public/app/account/account-export.js`）。BY-SA が他の部分（利用者のメモ・相互参照）に及ばないようにするため。
 
@@ -242,7 +242,7 @@ CC BY 4.0（クリエイティブ・コモンズ 表示 4.0 国際）。ライ�
 - 派生物には CC BY 4.0 と変更内容を `_notice` に明記。
 
 ### ■ 生成物・表示
-- 生成物：`public/assets/data/xrefs/<書>.json`・`_index.json`・`_report.json`（直接編集しない）。
+- 生成物：`public/assets/data/xrefs/<書>.json`・`_index.json`、`scripts/data/xrefs/_report.json`（直接編集しない）。
 - 表示：FishGate の右の面の「相互参照」（スマホ幅・旧約の箇所では本文の面の中の節）に出典行。読書モード（リーダー）には出さない。
 - 書き出し：記録した相互参照は、書き出しで出典（CC BY 4.0）を付けた節にまとめる。
 
