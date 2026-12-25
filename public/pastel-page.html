@@ -49,6 +49,14 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 .pl-figure, .pl-shelf, .pl-author .pl-land { color: var(--rule); }
 .pl-figure { float: right; width: 96px; height: 112px; margin: 0 0 var(--space-xs) var(--space-sm); }
 .pl-shelf { display: block; clear: both; width: 100%; max-width: 360px; height: auto; margin-top: var(--space-sm); }
+/* キャラの見本（#852。/pastel?characters） */
+.pl-char { display: block; width: 100%; height: auto; }
+.pl-chars { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.pl-chars figure { margin: 0; text-align: center; font-size: var(--text-caption); color: var(--text-sub); }
+.pl-chars.is-large figure { flex: 1 1 160px; max-width: 200px; }
+.pl-chars.is-shelf figure { width: 96px; }
+.pl-chars.is-small { gap: var(--space-md); }
+.pl-chars.is-small .pl-char { width: 32px; margin: 0 auto; }
 .pl-rep { border-top: 1px solid var(--border); margin-top: var(--space-sm); padding-top: var(--space-sm); }
 .pl-rep .pl-quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
 .pl-q { border-top: 1px solid var(--border); padding-top: var(--space-sm); }

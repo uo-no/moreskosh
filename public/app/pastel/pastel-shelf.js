@@ -78,5 +78,13 @@
     o.box.onclick = (ev) => { const b = ev.target.closest('[data-open]'); if (b) o.open(b.dataset.open, b); };
   }
 
-  window.PastelShelf = { render, day };
+  /* キャラの見本（#852）。/pastel?characters だけで開く確認用で、どこからもリンクしない。保存・通信はしない */
+  function samples() {
+    const steps = ['出会い', '10%', '40%', '80%', '100%'];
+    const row = (cls, name) => `<div class="pl-chars ${cls}">${steps.map((t, i) => `<figure>${Figure.character(name, i + 1)}<figcaption>${t}</figcaption></figure>`).join('')}</div>`;
+    return `<h1 class="pl-title">キャラの見本</h1>` + Figure.cast.map((name) => `<section class="pl-lane pl-fathers"><h2>${esc(name)}</h2>
+      ${row('is-large', name)}<h3>棚の大きさ（96px）</h3>${row('is-shelf', name)}<h3>小さい表示（32px）</h3>${row('is-small', name)}</section>`).join('');
+  }
+
+  window.PastelShelf = { render, day, samples };
 })();

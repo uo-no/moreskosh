@@ -138,6 +138,23 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
     await ctx.close();
   }
 
+  /* キャラの見本（#852）。ログインなしで開け、検索に載せない */
+  for (const [name, opts] of [['PC', {}], ['iPhone', { ...devices['iPhone 13'], defaultBrowserType: undefined }]]) {
+    const ctx = await browser.newContext(opts), page = await ctx.newPage(), out = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('request', (r) => { if (!r.url().startsWith(base)) out.push(r.url()); });
+    await page.goto(base + '/pastel?characters');
+    const v = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('i')), color = (k) => { probe.style.color = `var(${k})`; return getComputedStyle(probe).color; };
+      const root = [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r.style).flatMap((r) => [...r.style]).filter((k) => k.startsWith('--pastel-fig-'));
+      const ok = new Set(root.map(color));
+      return { colors: ok.size, stray: [...document.querySelectorAll('.pl-char path')].filter((x) => !ok.has(getComputedStyle(x).fill)).length, small: [...document.querySelectorAll('.is-small .pl-char')].map((x) => x.getBoundingClientRect().width), n: document.querySelectorAll('.is-large .pl-char').length, robots: (document.querySelector('meta[name=robots]') || {}).content };
+    });
+    check(`4 ${name}：見本に5段階と32px の表示が並び、画面に出た色がすべて定義の27色`, v.n % 5 === 0 && v.n > 0 && v.small.length === v.n && v.small.every((w) => w === 32) && v.colors === 27 && v.stray === 0, JSON.stringify(v));
+    check(`4 ${name}：はみ出さない・外部への通信なし・noindex`, (await fits(page)) && !out.length && v.robots === 'noindex');
+    await ctx.close();
+  }
+
   check('画面のエラーなし', !errors.length, errors.slice(0, 3).join(' / '));
   await browser.close();
   srv.close();

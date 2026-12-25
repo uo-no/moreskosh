@@ -15,6 +15,11 @@
   const Index = window.PastelIndex, Place = window.PrepPlaceInput, Finder = window.PastelPlace, CD = window.CompareData;
   const C = window.PastelCollection, Save = window.PastelSave, S = Save.state;
   const $ = (id) => document.getElementById(id);
+  if (new URLSearchParams(location.search).has('characters')) {   /* キャラの見本（#852、確認用）。検索に載せない */
+    document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">');
+    document.querySelector('.pl-main').innerHTML = window.PastelShelf.samples();
+    return;
+  }
   const esc = (s) => _escH(s);
   const BOOKS = SB_BOOKS.nt.concat(SB_BOOKS.ot || []).map((b) => ({ key: b.key, name: b.name, chapters: b.ch }));
   const OT = new Set((SB_BOOKS.ot || []).map((b) => b.key));
