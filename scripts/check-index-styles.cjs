@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 'use strict';
 
-// R-f RF-3: computed-style probe for public/index.html (base layer) and
-// public/assets/js/onboarding.js (injected styles).
+// R-f RF-3: computed-style probe for public/index.html (base layer).
+// (The probes for the first-visit tour's injected styles were removed with
+// the tour itself, queue #834.)
 //
 // Why: RF-3 removes !important declarations from index.html's base layer
 // (retired-UI rules, .hl-word-* highlight colors, #app state-class FAB
-// hiding, the chapter-navigation loading guard) and from onboarding.js's
-// .ob-pulse rule, using specificity adjustments instead. Generated HTML
+// hiding, the chapter-navigation loading guard), using specificity
+// adjustments instead. Generated HTML
 // does not change, so the safety property is "computed styles stay
 // identical". This probe loads the page's real stylesheets
 // (public/css/tokens.css, layout.css, components.css — in the page's
@@ -24,12 +25,6 @@
 //    hidden under a state class even if an inline display:block lingers.
 //    The probe asserts exactly that behavior (inline block + state class
 //    => computed none).
-//  - onboarding's _forceShowCompareOnMobile override: RESOLVED in RF-5
-//    as a pair with the index side. Both sides dropped !important and
-//    raised specificity with the same #app scoping; the override still
-//    wins by being appended to <head> at runtime (later position). The
-//    override text is extracted below from the onboarding file under
-//    test, so the probe always exercises the pairing that file implies.
 //
 // Limitation (by design, see phase-rf-design.md §9): jsdom does not
 // evaluate @media rules by viewport, and does not apply :hover/:active
@@ -59,8 +54,7 @@
 // stays layout-transparent).
 //
 // RF-5 (phase 5) covers the structural group: the compare-mode grid /
-// display rules in the @media 900px and @media 768px blocks, the paired
-// onboarding override, the inspector heading reset, the @600 typography
+// display rules in the @media 900px and @media 768px blocks, the inspector heading reset, the @600 typography
 // rules and the prefers-reduced-motion rules. Expected values were
 // measured on the pre-RF-5 tree (main a3e2ab24) with this same probe
 // method and must be reproduced exactly. All 22 structural
@@ -78,7 +72,7 @@
 // right-column trio are separate rules in index.html (equivalent in
 // real browsers, where specificity is per-selector).
 //
-// Usage: node scripts/check-index-styles.cjs [path-to-index.html] [path-to-onboarding.js]
+// Usage: node scripts/check-index-styles.cjs [path-to-index.html]
 // jsdom must be resolvable (NODE_PATH or the bible-app harness install).
 
 const fs = require('node:fs');
@@ -101,10 +95,6 @@ const ROOT = process.cwd();
 const indexPath = process.argv[2]
   ? path.resolve(process.argv[2])
   : path.join(ROOT, 'public/index.html');
-const onboardingPath = process.argv[3]
-  ? path.resolve(process.argv[3])
-  : path.join(ROOT, 'public/assets/js/onboarding.js');
-
 const html = fs.readFileSync(indexPath, 'utf8');
 const inlineStyles = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
 if (!inlineStyles) {
@@ -116,28 +106,6 @@ const externalCss = ['tokens.css', 'layout.css', 'components.css']
   .join('\n');
 const baseCss = `${externalCss}\n${inlineStyles}`;
 
-// onboarding.js's injected stylesheet: the `const _css = \`...\`;` template
-// literal (injected as <style id="ob-styles">, appended last in <head>).
-const obSrc = fs.readFileSync(onboardingPath, 'utf8');
-const obCssStart = obSrc.indexOf('const _css = `');
-if (obCssStart === -1) { console.error('check-index-styles: onboarding _css literal not found'); process.exit(2); }
-const obCssEnd = obSrc.indexOf('`;', obCssStart);
-const obCss = obSrc.slice(obCssStart + 'const _css = `'.length, obCssEnd);
-if (!obCss.includes('.ob-pulse')) { console.error('check-index-styles: onboarding _css extraction looks wrong (no .ob-pulse)'); process.exit(2); }
-
-// The style text injected by onboarding's _forceShowCompareOnMobile()
-// (#ob-mobile-compare-override, appended to <head> at runtime, i.e.
-// after every page stylesheet), extracted from the onboarding file
-// under test so the probe exercises the pairing that file implies
-// (RF-5: was a hard-coded mirror before).
-const obFnStart = obSrc.indexOf('function _forceShowCompareOnMobile()');
-if (obFnStart === -1) { console.error('check-index-styles: _forceShowCompareOnMobile not found in onboarding'); process.exit(2); }
-const obArrStart = obSrc.indexOf('style.textContent = [', obFnStart);
-const obArrEnd = obSrc.indexOf('].join', obArrStart);
-if (obArrStart === -1 || obArrEnd === -1) { console.error('check-index-styles: compare override text not found in onboarding'); process.exit(2); }
-const obArrText = obSrc.slice(obArrStart + 'style.textContent = ['.length, obArrEnd);
-const COMPARE_OVERRIDE_CSS = [...obArrText.matchAll(/'((?:[^'\\]|\\.)*)'/g)]
-  .map(m => m[1].replace(/\\(.)/g, '$1')).join('\n');
 if (!COMPARE_OVERRIDE_CSS.includes('compare-mode')) { console.error('check-index-styles: compare override extraction looks wrong'); process.exit(2); }
 
 let failures = 0;
@@ -269,7 +237,7 @@ for (const appClass of ['mobile-mvv-open', 'mobile-picker-open', 'mobile-study-o
 }
 {
   // Compare-mode: index @media rules alone collapse to one column and
-  // hide the right column; the onboarding override restores two columns.
+  // hide the right column.
   const fixture = `
   <div id="app"><div id="main-reading-area" class="compare-mode">
     <div id="parallel-text-area"></div>
@@ -279,30 +247,6 @@ for (const appClass of ['mobile-mvv-open', 'mobile-picker-open', 'mobile-study-o
   const dA = domA.window.document;
   check('[mobile compare] grid-template-columns (index rules only)', dA.getElementById('main-reading-area'), 'grid-template-columns', '1fr');
   check('[mobile compare] #parallel-text-area display (index rules only)', dA.getElementById('parallel-text-area'), 'display', 'none');
-  const domB = makeDom(`${mobileCss}\n${COMPARE_OVERRIDE_CSS}`, fixture);
-  const dB = domB.window.document;
-  check('[mobile compare + override] grid-template-columns', dB.getElementById('main-reading-area'), 'grid-template-columns', '1fr 1fr');
-  check('[mobile compare + override] #parallel-text-area display', dB.getElementById('parallel-text-area'), 'display', 'block');
-  check('[mobile compare + override] .verse-pair-right display', dB.getElementById('vpr'), 'display', 'block');
-}
-
-// ── Phase 3: onboarding .ob-pulse (stylesheet appended last, as at runtime) ──
-{
-  const fixture = `
-  <div id="app"><div id="main-reading-area"><div id="bible-text-area">
-    <span class="wlv-chip ob-pulse" id="pulse-chip">w</span>
-    <span class="ja-seg ob-pulse" id="pulse-seg">w</span>
-  </div></div>
-  <div class="word-card ob-pulse" id="pulse-card">w</div>
-  <div class="verse-block ob-pulse" id="pulse-block">w</div>
-  <span class="ob-pulse" id="pulse-bare">w</span></div>`;
-  const dom = makeDom(`${baseCss}\n${obCss}`, fixture);
-  const d = dom.window.document;
-  check('[pulse] .wlv-chip.ob-pulse cursor', d.getElementById('pulse-chip'), 'cursor', 'pointer');
-  check('[pulse] .ja-seg.ob-pulse cursor', d.getElementById('pulse-seg'), 'cursor', 'pointer');
-  check('[pulse] .word-card.ob-pulse cursor', d.getElementById('pulse-card'), 'cursor', 'pointer');
-  check('[pulse] .verse-block.ob-pulse cursor', d.getElementById('pulse-block'), 'cursor', 'pointer');
-  check('[pulse] bare .ob-pulse cursor', d.getElementById('pulse-bare'), 'cursor', 'pointer');
 }
 
 // ── Phase 4 (RF-4): width-band simulation for breakpoint display switching ──
@@ -495,8 +439,7 @@ bandChecks('rf4 >=901px', bandC, {
   // Expected values were measured on the pre-RF-5 tree (main a3e2ab24)
   // with the RF-3/RF-4 probe method; RF-5 must reproduce them exactly
   // after removing the compare-mode !important declarations
-  // (specificity raises on the index side and the paired onboarding
-  // override, whose selectors were raised the same way).
+  // (specificity raises on the index side).
   const CMP_FIXTURE = '<div id="app">' +
     '<div id="bottom-depth-panel"><div id="panel-resize-handle"></div></div>' +
     '<div id="main-reading-area">' +
@@ -811,7 +754,7 @@ bandChecks('rf4 >=901px', bandC, {
 
 
 if (failures > 0) {
-  console.error(`check-index-styles: FAIL — ${failures}/${total} computed-style checks failed (index: ${path.relative(ROOT, indexPath)}, onboarding: ${path.relative(ROOT, onboardingPath)})`);
+  console.error(`check-index-styles: FAIL — ${failures}/${total} computed-style checks failed (index: ${path.relative(ROOT, indexPath)})`);
   process.exit(1);
 }
 console.log(`check-index-styles: PASS — ${total}/${total} computed-style checks (phases 1-5; phase 2 simulates a <=600px viewport, phase 4 the <=768 / 769-900 / >=901px bands and phase 5 the compare-mode matrix, the reduced-motion band and the @600 typography by unwrapping/removing media blocks; see header).`);

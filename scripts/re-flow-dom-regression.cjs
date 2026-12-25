@@ -28,7 +28,7 @@
  *      には依存しない）。
  *   4. gf-mode CSS は直接子結合子 '>' を維持（VR-5-H-4。子孫結合子だと :not(.gf-mode) が
  *      body 等の祖先経由で誤マッチし Flow が消える回帰になるため）。
- *   5. Flow 起動源は _colB.kind === 'wordOrder' もしくは明示的な activateFlowCompare 経路のみ
+ *   5. Flow 起動源は _colB.kind === 'wordOrder' の経路のみ（明示的な起動だった activateFlowCompare は #834 で削除）
  *      （VR-5-H-6。_rightMode read には依存しない）。
  *   6. single-mode で右列非表示の CSS 契約を維持（FLOW→single 遷移時の cleanup 前提）。
  *
@@ -163,11 +163,8 @@ const setFlowInjectionSrc = extractFunctionSource(html, 'function _setFlowInject
 check('extract: _setFlowInjection ソース抽出に成功', !!setFlowInjectionSrc);
 
 /* スタブ化する外部依存（Flow injection の周辺。DOM 契約の検証に無関係な副作用のみ） */
-let onFlowTabOpenedCalls = 0;
-let syncFlagCalls = 0;
 const stubEnv = () => ({
-    window: { App: { onboarding: { onFlowTabOpened() { onFlowTabOpenedCalls++; } } } },
-    _syncOnboardingActiveFlag: () => { syncFlagCalls++; },
+    window: { App: {} },
     _cachedElByVerse: { '16': [{ text: 'x', lemma: 'x' }], '17': [{ text: 'y', lemma: 'y' }] },
     _buildGfVerseBlock: (vNum) => ({
         html: '<span class="wlv-chip">gloss</span>',
@@ -184,10 +181,10 @@ const stubEnv = () => ({
 /* 実 _setFlowInjection を、指定 document / 環境スタブで束縛して返す */
 function buildSetFlowInjection(doc, env) {
     const factory = new Function(
-        'document', 'window', '_cachedElByVerse', '_buildGfVerseBlock', '_syncOnboardingActiveFlag', 'AppState',
+        'document', 'window', '_cachedElByVerse', '_buildGfVerseBlock', 'AppState',
         setFlowInjectionSrc + '\n; return _setFlowInjection;'
     );
-    return factory(doc, env.window, env._cachedElByVerse, env._buildGfVerseBlock, env._syncOnboardingActiveFlag, env.AppState);
+    return factory(doc, env.window, env._cachedElByVerse, env._buildGfVerseBlock, env.AppState);
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -208,7 +205,6 @@ if (setFlowInjectionSrc) {
     check('Case1: wordOrder 列に gf-verse-block 注入', right.querySelector('.gf-verse-block') !== null);
     check('Case1: translation 列に gf-mode 非付与（位置でなく colMode で対象化）', !left.classList.contains('gf-mode'));
     check('Case1: translation 列に gf-verse-block 非注入', left.querySelector('.gf-verse-block') === null);
-    check('Case1: flow 起動で onboarding 通知が発火', onFlowTabOpenedCalls === 1 && syncFlagCalls === 1);
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -279,17 +275,16 @@ if (setFlowInjectionSrc) {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   Case 5: activateFlowCompare()
-   明示的 Flow 起動経路が _rightMode 無しで成立し、gf-verse-block を生成する。
+   Case 5: _setFlowInjection('flow') の直接呼び出し
+   Flow の起動が _rightMode 無しで成立し、gf-verse-block を生成する。
    ───────────────────────────────────────────────────────────── */
 if (setFlowInjectionSrc) {
     const env = stubEnv();
     const doc = makeDocument();
     const right = makeColumn(doc, { colMode: 'wordOrder', vnum: 16, right: true });
     const setFlowInjection = buildSetFlowInjection(doc, env);
-    // activateFlowCompare の本質: _applyTransMode('compare') → renderCurrentPage() → _setFlowInjection('flow')
     setFlowInjection('flow');
-    check('Case5: 明示 Flow 起動経路が成立', right.classList.contains('gf-mode'));
+    check('Case5: 直接呼び出しで Flow が起動', right.classList.contains('gf-mode'));
     check('Case5: gf-verse-block 生成', right.querySelector('.gf-verse-block') !== null);
     // 二重注入されないこと（既存 gf-verse-block があれば再生成しない契約）
     setFlowInjection('flow');
@@ -326,7 +321,7 @@ if (wordOrderRendererSrc) {
     const escHSrc = extractFunctionSource(sharedUiSrc, 'function _escH(s) {');
     const R = (new Function((escHSrc || '') + '\n' + wordOrderRendererSrc + '\n; return WordOrderRenderer;'))();
 
-    /* ── renderBodyColumn（本文左列 = jp-section / stopPropagation / anchor は option 駆動） ── */
+    /* ── renderBodyColumn（本文左列 = jp-section / stopPropagation） ── */
     const repRom = mkRep('ROM', 1, '1', [ mkChip({ tokenId: '1' }), mkChip({ tokenId: '2', phraseBreakBefore: true }) ]);
     const body = R.renderBodyColumn(repRom);
     check('BodyColumn: jp-section ラッパを持つ', /class="jp-section"/.test(body));
@@ -338,37 +333,22 @@ if (wordOrderRendererSrc) {
     check('BodyColumn: chip に stopPropagation あり', /onclick="event\.stopPropagation\(\);_wlvChipClick/.test(body));
     check('BodyColumn: phraseBreakBefore で wlv-phrase-sep 挿入（1個）', countOcc(body, 'wlv-phrase-sep') === 1);
 
-    /* VR-5-H-12-D: anchor は options.showOnboardingAnchor 駆動（renderer は verse を判定しない）。
-       anchor policy（JHN3:16 判定）は呼び出し元 _buildColumnBlock 側へ移設済み。 */
-    const bodyNoOpt  = R.renderBodyColumn(repRom);                                  // option 無し
-    const bodyOff    = R.renderBodyColumn(repRom, { showOnboardingAnchor: false }); // option false
-    const bodyOn     = R.renderBodyColumn(repRom, { showOnboardingAnchor: true });  // option true（verse は ROM）
-    check('BodyColumn: option 無しでは anchor なし（既定沈黙）', !/data-onboarding-anchor/.test(bodyNoOpt));
-    check('BodyColumn: showOnboardingAnchor=false では anchor なし', !/data-onboarding-anchor/.test(bodyOff));
-    check('BodyColumn: showOnboardingAnchor=true で先頭 chip に anchor 付与', /data-onboarding-anchor="true"/.test(bodyOn));
-    check('BodyColumn: anchor は先頭 chip のみ（1個）', countOcc(bodyOn, 'data-onboarding-anchor') === 1);
-    check('BodyColumn: anchor は verse 非依存（renderer は JHN3:16 を判定しない）',
-        /data-onboarding-anchor="true"/.test(bodyOn) && !/data-onboarding-anchor/.test(bodyNoOpt));
+    /* #834：初回ツアーの削除で、先頭 chip への目印（anchor）は無くなった。JHN 3:16 でも付かないことを確かめる */
+    check('BodyColumn: ツアーの目印（anchor）を付けない（JHN 3:16 でも）',
+        !/anchor|data-greek/.test(R.renderBodyColumn(mkRep('JHN', 3, '16', [ mkChip({ tokenId: '1' }) ]))));
 
-    /* ── renderGreekFlowView（compare 右列 Flow = bare wrapper / stopPropagation なし / anchor なし） ── */
+    /* ── renderGreekFlowView（compare 右列 Flow = bare wrapper / stopPropagation なし） ── */
     const flow = R.renderGreekFlowView(repRom);
     check('FlowView: chip 数 = chips.length', countOcc(flow, 'class="wlv-chip ') === 2);
     check('FlowView: v-num に verse 番号', /<span class="v-num">1<\/span>/.test(flow));
     check('FlowView: chip に data-token-id 転写', flow.includes('data-token-id="1"'));
     check('FlowView: chip gloss / dpGrammarClasses 転写', /class="dp-x">ぐ<\/span>/.test(flow));
     check('FlowView: chip に stopPropagation なし', !/stopPropagation/.test(flow) && /onclick="_wlvChipClick/.test(flow));
-    check('FlowView: anchor を付与しない', !/data-onboarding-anchor/.test(flow));
     /* gf-verse-block 内利用契約: .jp-text / .jp-section を使わない
        （.gf-mode .jp-text{display:none} で消えるため bare wrapper が必須） */
     check('FlowView: jp-text を使わない（gf-mode 非表示回避契約）', !/jp-text/.test(flow));
     check('FlowView: jp-section を使わない（bare wrapper）', !/jp-section/.test(flow));
     check('FlowView: phraseBreakBefore で wlv-phrase-sep 挿入（1個）', countOcc(flow, 'wlv-phrase-sep') === 1);
-
-    /* FlowView は option を受け取らず anchor を一切付与しない（Flow injection は onboarding
-       アンカー対象外）。option を渡しても無視されることを確認する。 */
-    const flowWithOpt = R.renderGreekFlowView(repRom, { showOnboardingAnchor: true });
-    check('FlowView: showOnboardingAnchor=true でも anchor を付けない（Flow は本文専用アンカー対象外）',
-        !/data-onboarding-anchor/.test(flowWithOpt));
 
     /* ─────────────────────────────────────────────────────────────
        VR-5-H-13-B: Renderer Output Byte Contract
@@ -385,21 +365,18 @@ if (wordOrderRendererSrc) {
         mkChip({ tokenId: '1', roleClass: 'role-x', greek: 'γ1', dpGrammarClasses: 'dp-x', gloss: 'ぐ1' }),
         mkChip({ tokenId: '2', roleClass: 'role-y', greek: 'γ2', dpGrammarClasses: 'dp-y', gloss: 'ぐ2', phraseBreakBefore: true }),
     ]);
-    const GOLDEN_BODY_OFF = `<div class="jp-section"><span class="v-num">1</span><div class="jp-text" style="font-size: var(--text-body-lg);line-height:2.4;"><div class="wlv-flow-stream" style="flex-wrap:wrap;display:flex;gap:var(--rhythm-micro);align-items:baseline;"><span class="wlv-chip role-x" data-token-id="1" onclick="event.stopPropagation();_wlvChipClick(this,'1')" title="γ1"><span class="wlv-chip-ja"><span class="dp-x">ぐ1</span></span></span><span class="wlv-phrase-sep"></span><span class="wlv-chip role-y" data-token-id="2" onclick="event.stopPropagation();_wlvChipClick(this,'2')" title="γ2"><span class="wlv-chip-ja"><span class="dp-y">ぐ2</span></span></span></div></div></div>`;
-    const GOLDEN_BODY_ON = `<div class="jp-section"><span class="v-num">1</span><div class="jp-text" style="font-size: var(--text-body-lg);line-height:2.4;"><div class="wlv-flow-stream" style="flex-wrap:wrap;display:flex;gap:var(--rhythm-micro);align-items:baseline;"><span class="wlv-chip role-x" data-token-id="1" data-onboarding-anchor="true" data-greek="γ1" onclick="event.stopPropagation();_wlvChipClick(this,'1')" title="γ1"><span class="wlv-chip-ja"><span class="dp-x">ぐ1</span></span></span><span class="wlv-phrase-sep"></span><span class="wlv-chip role-y" data-token-id="2" onclick="event.stopPropagation();_wlvChipClick(this,'2')" title="γ2"><span class="wlv-chip-ja"><span class="dp-y">ぐ2</span></span></span></div></div></div>`;
+    const GOLDEN_BODY = `<div class="jp-section"><span class="v-num">1</span><div class="jp-text" style="font-size: var(--text-body-lg);line-height:2.4;"><div class="wlv-flow-stream" style="flex-wrap:wrap;display:flex;gap:var(--rhythm-micro);align-items:baseline;"><span class="wlv-chip role-x" data-token-id="1" onclick="event.stopPropagation();_wlvChipClick(this,'1')" title="γ1"><span class="wlv-chip-ja"><span class="dp-x">ぐ1</span></span></span><span class="wlv-phrase-sep"></span><span class="wlv-chip role-y" data-token-id="2" onclick="event.stopPropagation();_wlvChipClick(this,'2')" title="γ2"><span class="wlv-chip-ja"><span class="dp-y">ぐ2</span></span></span></div></div></div>`;
     const GOLDEN_FLOW = `<div style="display:flex;align-items:baseline;gap: var(--space-sm);padding: var(--space-xs) 0;"><span class="v-num">1</span><div style="flex:1;font-size: var(--text-body);line-height:2.4;display:flex;flex-wrap:wrap;gap: var(--space-xs) var(--space-xs);align-items:baseline;"><span class="wlv-chip role-x" data-token-id="1" onclick="_wlvChipClick(this,'1')" title="γ1"><span class="wlv-chip-ja"><span class="dp-x">ぐ1</span></span></span><span class="wlv-phrase-sep"></span><span class="wlv-chip role-y" data-token-id="2" onclick="_wlvChipClick(this,'2')" title="γ2"><span class="wlv-chip-ja"><span class="dp-y">ぐ2</span></span></span></div></div>`;
 
-    check('byte: renderBodyColumn(anchor off) が現行 HTML と一致（whitespace 正規化後）',
-        norm(R.renderBodyColumn(snapRep)) === GOLDEN_BODY_OFF);
-    check('byte: renderBodyColumn(anchor on) が現行 HTML と一致（whitespace 正規化後）',
-        norm(R.renderBodyColumn(snapRep, { showOnboardingAnchor: true })) === GOLDEN_BODY_ON);
+    check('byte: renderBodyColumn が現行 HTML と一致（whitespace 正規化後）',
+        norm(R.renderBodyColumn(snapRep)) === GOLDEN_BODY);
     check('byte: renderGreekFlowView が現行 HTML と一致（whitespace 正規化後）',
         norm(R.renderGreekFlowView(snapRep)) === GOLDEN_FLOW);
     /* mutation 自己確認: golden は class/attr/event/data の1文字変化も検知する
        （whitespace 以外に不寛容）。norm は tag 間空白と連続空白のみ吸収する。 */
     check('byte: mutation 感度（属性1文字変更を golden が検知）',
-        norm(R.renderBodyColumn(snapRep)).replace('role-x', 'role-Z') !== GOLDEN_BODY_OFF
-        && norm(R.renderBodyColumn(snapRep)) === GOLDEN_BODY_OFF);
+        norm(R.renderBodyColumn(snapRep)).replace('role-x', 'role-Z') !== GOLDEN_BODY
+        && norm(R.renderBodyColumn(snapRep)) === GOLDEN_BODY);
     /* tokenId の数値サニタイズ（onclick への転写を数値に限定する安全側の現行仕様）を固定する。#199 */
     const nonNumericRep = mkRep('ROM', 1, '1', [ mkChip({ tokenId: 'x' }) ]);
     check('invariant: 非数値 tokenId は data-token-id / onclick に転写されない（数値サニタイズ）',
@@ -425,18 +402,9 @@ check('invariant: :not(.gf-mode) > .gf-verse-block（子結合子維持）', /:n
 // render の flow 起動が _colB.kind 駆動・_rightMode 非依存
 check('invariant: render flow 起動が _colB.kind === \'wordOrder\' 駆動',
     /if\s*\(\s*_colB\.kind\s*===\s*'wordOrder'\s*\)\s*\{\s*_setFlowInjection\('flow'\)/.test((html + '\n' + colRendSrc).replace(/\s+/g, ' ')));
-// VR-5-H-12-D: renderBodyColumn の anchor policy は呼び出し元へ移設済み
-check('invariant: _buildColumnBlock が renderBodyColumn へ showOnboardingAnchor を渡す',
-    /renderBodyColumn\(_vrRep,\s*\{\s*showOnboardingAnchor:/.test(html + '\n' + colRendSrc));
-check('invariant: anchor policy(JHN3:16)は呼び出し元にある',
-    /_bodyVr\.book === 'JHN'\s*&&\s*_bodyVr\.chapter === 3\s*&&\s*String\(_bodyVr\.verse\) === '16'/.test(html + '\n' + colRendSrc));
 // single-mode 右列非表示 CSS（Case3 の非表示契約）
 check('invariant: single-mode で右列非表示 CSS が存在',
     /#main-reading-area\.single-mode\s+\.verse-pair-right/.test(html));
-// activateFlowCompare が明示 flow 起動（Case5 経路）
-check('invariant: activateFlowCompare が _setFlowInjection(\'flow\') を明示呼び',
-    /activateFlowCompare[\s\S]{0,400}_setFlowInjection\('flow'\)/.test(html + '\n' + bootSrc));
-
 /* ─────────────────────────────────────────────────────────────
    構文ゲート: インライン <script> を node --check（H-6 のブレース破壊を検知できる層）
    ───────────────────────────────────────────────────────────── */
@@ -1761,11 +1729,29 @@ check('N/A(3-6-J-18..19): _loadNoteUI は存在しない（旧経路の復活を
         tbSrc2 ? /this\.selectedVerse\s*=\s*\{[^}]*ch:\s*ch\s*!=\s*null\s*\?\s*ch\s*:\s*null/.test(tbSrc2) : false);
 }
 
-/* ── J-7: 旧ノート／ブックマークAPI呼び出しが index.html に残っていない ── */
-check('N/A(3-6-J-21): 旧 storage.saveNote(ref, ...) 呼び出しが存在しない',
-    !html.includes('window.App.storage.saveNote(ref,'));
-check('N/A(3-6-J-22): 旧 storage.addBookmark({...}) 呼び出しが存在しない',
-    !html.includes('window.App.storage.addBookmark({ ref, bookKey, chapter, verse })'));
+/* ── J-7: ノート／ブックマークの書く側は削除済み（#834）。読み込みと保存データの形は残す ── */
+{
+    const storageSrc = fs.readFileSync(path.join(__dirname, '../public/assets/js/app-storage.js'), 'utf8');
+    check('invariant(#834): 書く側の8関数が app-storage.js に無い',
+        !/\b(addBookmark|removeBookmark|saveNote|deleteNote|restoreNote|purgeNote|getNotes|getDeletedNotes)\b/.test(storageSrc));
+    /* 実コードを古い保存データで動かす：読み込めること、別の保存をしてもノート・ブックマークが消えないこと */
+    const old = { version: 1,
+        bookmarks: [{ ref: 'JHN 3:16', bookKey: 'JHN', chapter: 3, verse: 16, createdAt: 1 }],
+        notes: [{ ref: 'ROM 1:16', bookKey: 'ROM', chapter: 1, verse: 16, content: '試しのノート', updatedAt: 2, status: 'active', deletedAt: null },
+                { ref: 'ROM 1:17', bookKey: 'ROM', chapter: 1, verse: 17, content: '消したノート', updatedAt: 3, status: 'deleted', deletedAt: 4 }],
+        recentVerses: [], recentWords: [], highlights: [] };
+    const mem = { app_user_data: JSON.stringify(old) };
+    const ls = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+    const win = { App: {}, localStorage: ls, addEventListener() {} };
+    new Function('window', 'localStorage', 'document', 'console', storageSrc)(win, ls, { addEventListener() {} }, console);
+    const bm = win.App.storage.getBookmarks();
+    check('invariant(#834): 保存済みのブックマークを読める', bm.length === 1 && bm[0].ref === 'JHN 3:16');
+    win.App.storage.addRecentWord({ lemma: 'λόγος', strong: '3056' });
+    const after = JSON.parse(mem.app_user_data);
+    check('invariant(#834): 別の保存をしても、ノート（削除済みの印を含む）とブックマークが残る',
+        after.recentWords.length === 1 && after.bookmarks.length === 1 && after.notes.length === 2
+        && after.notes[0].content === '試しのノート' && after.notes[1].status === 'deleted');
+}
 
 /* ── J-8: Phase 3-6-I MVV修正が維持されていることを確認 ── */
 {
