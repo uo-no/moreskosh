@@ -2051,7 +2051,8 @@ function _renderLemmaTabs(){
     const row=document.getElementById('lemma-tabs');
     if(!row)return;
     row.setAttribute('aria-label',_tf('search.lemmaTab.aria','語ごとの表示'));
-    if(!_lemmaTabsVisible()){row.hidden=true;row.textContent='';return;}
+    const fam=_familyTabsVisible()?_familyCtx:null;   /* #845：ギリシャ語検索の語族チップ。同じ段・同じ部品で出す */
+    if(!fam&&!_lemmaTabsVisible()){row.hidden=true;row.textContent='';return;}
     _tabsScrollInit();
     const hadFocus=row.contains(document.activeElement);
     const keepLeft=row.scrollLeft;
@@ -2059,7 +2060,7 @@ function _renderLemmaTabs(){
     const mk=(lemma,count)=>{
         const b=document.createElement('button');
         b.type='button';b.className='lemma-tab';b.setAttribute('role','tab');
-        const on=lemma===_lemmaTab;
+        const on=lemma===(fam?fam.current:_lemmaTab);
         b.classList.toggle('active',on);
         b.setAttribute('aria-selected',on?'true':'false');
         b.tabIndex=on?0:-1;
@@ -2072,17 +2073,68 @@ function _renderLemmaTabs(){
             b.appendChild(lm);b.appendChild(ct);
             b.setAttribute('aria-label',lemma+' '+_tp('search.count.hits','{n}件',count,{n:Number(count).toLocaleString()}));
         }
-        b.addEventListener('click',()=>_onLemmaTabClick(lemma));
+        b.addEventListener('click',()=>fam?_onFamilyTabClick(lemma):_onLemmaTabClick(lemma));
         row.appendChild(b);
         return b;
     };
-    mk(null,0);
-    _lemmaTabCtx.groups.forEach(g=>mk(g.lemma,g.hits.length));
+    if(fam)fam.items.forEach(x=>mk(x.lemma,x.count));
+    else{
+        mk(null,0);
+        _lemmaTabCtx.groups.forEach(g=>mk(g.lemma,g.hits.length));
+    }
     row.hidden=false;
     row.scrollLeft=keepLeft;   /* 再構築で位置が 0 に戻らないように */
     if(hadFocus){const a=row.querySelector('.lemma-tab.active');if(a)a.focus({preventScroll:true});}
     _tabsRevealActive(row,true);
     requestAnimationFrame(()=>_tabsRevealActive(row,true));   /* 直接 URL で開いた直後はレイアウト確定後にもう一度 */
+}
+/* ── 語族チップ（#845）──
+   ギリシャ語1語の検索で、その語が小さな語族表（assets/data/word-families.json。本人が確定した語だけ）にあるとき、同じ段に語族の語を件数つきで並べる。
+   表に無い語・引用符つきの形の検索・番号検索・複数語・関係タブでは何も出さない。語幹などから語を推測して足さない。
+   件数は押したときに出る件数と同じ（見出し語の全ヒット。形態タブでは今の文法の絞り込みも通す）。今の語は画面の結果の件数。
+   「すべて」は出さない（語族をまとめた検索は無い）。押すとその語で検索し直す。語のページを開いていたときは、その語のページを開く。 */
+let _wordFamilies=null;     /* Map<正規化した見出し語, 語族の見出し語[]>。null＝未読込 */
+let _wordFamiliesLoad=null;
+let _familyCtx=null;        /* 直近の検索の {current, items:[{lemma,count}]}。語族が無い検索では null */
+let _familyPageQuery=null;  /* 語のページからチップで移った先の検索語。結果の描画後に語のページを開く */
+function _loadWordFamilies(){
+    return _wordFamiliesLoad||(_wordFamiliesLoad=(async()=>{
+        const map=new Map();
+        try{
+            const r=await fetch('../assets/data/word-families.json');
+            const d=r.ok?await r.json():null;
+            for(const f of (d&&d.families)||[])for(const l of f.lemmas)map.set(normalizeGreek(l),f.lemmas);
+        }catch(_){ /* 読めなければチップを出さないだけ */ }
+        _wordFamilies=map;
+    })());
+}
+function _familyTabsVisible(){ return !!_familyCtx&&!_lemmaTabCtx&&_genreTab!=='rel'; }
+function _familyUpdate(words){
+    _familyCtx=null;
+    if(!_wordFamilies){   /* 表の読み込みより先に結果が出たとき：読めてから、同じ結果のままなら出す */
+        const res=_allMergedResults;
+        _loadWordFamilies().then(()=>{ if(_allMergedResults===res&&!isSearching){_familyUpdate(words);_renderLemmaTabs();} });
+        return;
+    }
+    if(words.length!==1||_formModeForm||!_allMergedResults||_allMergedResults.size===0)return;
+    const key=normalizeGreek(words[0]);
+    const lemmas=_wordFamilies.get(key);
+    if(!lemmas)return;
+    const mf=(_genreTab==='morph'&&_layers.morph)?_getMorphFilterPattern():null;
+    const items=lemmas.map(lemma=>{
+        const k=normalizeGreek(lemma);
+        if(k===key)return{lemma,count:_allMergedResults.size};
+        let idxs=(window.lemmaIndex&&window.lemmaIndex.get(k))||[];
+        if(mf)idxs=idxs.filter(gi=>{const t=ALL_TOKENS[gi];return !!(t&&t.morph&&_morphMatchesPattern(t.morph,mf,t.corpusId));});
+        return{lemma,count:idxs.length};
+    });
+    _familyCtx={current:lemmas.find(l=>normalizeGreek(l)===key),items};
+}
+function _onFamilyTabClick(lemma){
+    if(!_familyCtx||lemma===_familyCtx.current)return;
+    _familyPageQuery=_igsdCurrentClose?lemma:null;
+    document.getElementById('unified-search-input').value=lemma;
+    unifiedSearch();
 }
 function _onLemmaTabClick(lemma){
     lemma=lemma==null?null:lemma;
@@ -2142,6 +2194,7 @@ function _lemmaTabReset(){
     ++_lemmaTabSeq;
     _lemmaTabExitSolo();
     _lemmaTabCtx=null;
+    _familyCtx=null;   /* #845 */
     _renderLemmaTabs();
 }
 /* 語グループ表示の描画後：タブの段を出し、選択中（URL 由来を含む）の lemma を初期表示にする */
@@ -3207,6 +3260,7 @@ function _renderUnifiedResults(query,words,word2){
         _renderHitCards(entries,words,word2);
         _decorateFlatHeading(query,words,qtype);
         _igsdDecorateGreekQuery(query,word2,words);
+        _familyUpdate(words);   /* #845 */
     }
 
     // Book distribution
@@ -4046,6 +4100,8 @@ function _igsdDecorateGreekQuery(query,word2,words){
         const open=()=>_igsdOpenPage(e,group,[group],query,word2,words,true);
         _igsdGreekOpener={query,open}; // 見出し語を押すと語のページを開く。#842：ボタンの廃止に合わせ、番号検索の見出しも同じにする
         document.getElementById('result-query-label').classList.add('has-word-page');
+        if(_familyPageQuery===query)open();   /* #845：語のページを見ながら語族チップで移ったときは、移った先も語のページで出す */
+        _familyPageQuery=null;
         if(window.FishGateLink&&!isStrongQ)FishGateLink.onWordOpener(open);   /* #695：ログインから戻ったとき（語のページで押した）は開き直す */
     });
 }
@@ -4420,6 +4476,7 @@ function init(){
     _loadSearchPatterns();
     // 概念定義（Phase 4-1・失敗しても既存検索に影響なし）
     _loadSearchConcepts();
+    _loadWordFamilies();   /* 語族チップの表（#845・失敗しても既存検索に影響なし） */
     // 検索履歴を localStorage から復元（UX-4-2）
     _loadHistory();
 }
