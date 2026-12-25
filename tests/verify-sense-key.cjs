@@ -57,10 +57,12 @@ for (const [n, o] of Object.entries(other)) {
   if (!o.use) {
     if (senses.en[n] || senses.es[n]) bad.push(`${n} 語義`);
     if (e && (e.gloss_ja || e.abbottSmith)) bad.push(`${n} lexicon-lite`);
-    if (fs.existsSync(path.join(ROOT, asDir + n + '.json'))) bad.push(`${n} abbott-smith`);
+    if (!o.split && fs.existsSync(path.join(ROOT, asDir + n + '.json'))) bad.push(`${n} abbott-smith`);
+    if (o.split && JSON.stringify(Object.keys(JSON.parse(read(asDir + n + '.json')))) !== '["byLemma"]') bad.push(`${n} abbott-smith`);
   } else {
     if (tsv.get(o.use)[1].split('|')[0] !== o.headword) bad.push(`${n} 付け替え先の見出し`);
-    if (read(asDir + n + '.json') !== JSON.stringify(rows[o.use]) + '\n') bad.push(`${n} abbott-smith`);
+    const { byLemma, ...own } = JSON.parse(read(asDir + n + '.json'));
+    if (JSON.stringify(own) !== JSON.stringify(rows[o.use]) || !!byLemma !== !!o.split) bad.push(`${n} abbott-smith`);
   }
 }
 check(`別の語の行を持つ ${Object.keys(other).length} 番号に別の語の語義・説明が無い`, !bad.length, bad.slice(0, 8).join(' / '));
@@ -70,6 +72,39 @@ const fragment = /^(depon|Rec|pf|Ion|seq|opp|freq|etc|WH|mg|neg|neut|pl|comp|dim
 const left = Object.entries(senses.en).filter(([, v]) => v.some((s) => fragment.test(s)));
 check('英語の語義に略号だけの断片が無い', !left.length, left.slice(0, 8).map(([k, v]) => `${k} ${v}`).join(' / '));
 check('つなぎの語自体が意味の見出しは残る（καί・ἔνθεν）', String(senses.en['2532']) === 'and' && String(senses.en['1759a']) === 'hence');
+
+/* 見出し語・入れ替わり・1つの番号を2語で使う項目（キュー #837） */
+const bare = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]|\(.*?\)/g, '').toLowerCase().replace(/ς/g, 'σ').trim();
+const nt = new Map();
+const NT = 'public/bible_data/nt/';
+for (const b of fs.readdirSync(path.join(ROOT, NT))) {
+  for (const f of fs.readdirSync(path.join(ROOT, NT, b))) {
+    for (const t of JSON.parse(read(`${NT}${b}/${f}`))) {
+      if (!nt.has(t.lemmaId)) nt.set(t.lemmaId, new Set());
+      nt.get(t.lemmaId).add(t.lemma);
+    }
+  }
+}
+const heads = Object.values(lite).filter((e) => ![...(nt.get(e.lemmaId) || [])].some((l) => bare(l) === bare(e.headword)));
+check('lexicon-lite の見出し語が、原文でその番号を使う語になっている', !heads.length, heads.slice(0, 8).map((e) => `${e.lemmaId} ${e.headword}`).join(' / '));
+check('ἐκτός（G1622）と ἕκτος（G1623）の説明が入れ替わっていない', lite['grc:G1622'].gloss_ja === '外側に' && lite['grc:G1623'].gloss_ja === '六番目の' && lite['grc:G1623'].abbottSmith.startsWith('【語義】六番目の') && String(senses.en['1623']) === 'the sixth' && !senses.en['1622']);
+check('Εὕα（G2096）の説明が人名エバになっている', lite['grc:G2096'].abbottSmith.startsWith('【人物】エバ') && JSON.parse(read(asDir + '2096.json')).description.startsWith('【人物】エバ'));
+const loaders = read('public/app/loaders/data-loaders.js');
+const pickFn = vm.runInNewContext(`(${/function _entryForLemma[\s\S]*?\n}/.exec(loaders)[0]})`);
+for (const [n, own, base, head] of [['689', 'Ἀράμ', 'Ἀδμίν', '【人物】アラム'], ['1081', 'γέννημα', 'γένημα', '【語義】人または動物の子孫'], ['1904', 'ἐπεισέρχομαι', 'ἐπέρχομαι', '【語義】〔何かの上に〕来る']]) {
+  const e = lite[`grc:G${n}`], d = JSON.parse(read(asDir + n + '.json'));
+  check(`G${n} は ${own} にだけ自分の説明が出る`, pickFn(e, own).abbottSmith.startsWith(head) && pickFn(d, own).description.startsWith(head)
+    && !(pickFn(e, base).abbottSmith || '').startsWith(head) && !(pickFn(d, base).description || '').startsWith(head));
+}
+const lexCtx = { module: { exports: {} } };
+const { readingLexiconData } = vm.runInNewContext(read('public/assets/data/reading-lexicon-data.js') + ';module.exports', lexCtx);
+const { ReadingLexicon } = vm.runInNewContext(read('public/core/reading-lexicon.js') + ';module.exports', { module: { exports: {} } });
+const rl = new ReadingLexicon(readingLexiconData);
+const label = (n, lemma, text) => rl.getDisplayLabel('grc:G' + n, { lemma, text });
+check('1つの番号を2語で使う項目の見出しが語ごとに分かれる', label('1081', 'γέννημα') === '子孫' && label('1081', 'γένημα') === '産物・実' && label('1176', 'δεκαοκτώ') === '十八' && label('1176', 'δέκα') === '十'
+  && label('2878', 'κορβανᾶς', 'Κορβᾶν') === 'コルバン' && label('2878', 'κορβανᾶς', 'κορβανᾶν') !== 'コルバン');
+const shown = (n, lemma) => rl.lookup('grc:G' + n, { lemma }).glosses.join('・');
+check('短い意味の並びにも、同じ番号の別の語の訳が混じらない', shown('689', 'Ἀδμίν') === 'アデミン' && shown('689', 'Ἀράμ') === 'アラム' && shown('1176', 'δεκαοκτώ') === '十八' && !shown('1081', 'γέννημα').includes('産物') && !shown('1081', 'γένημα').includes('子孫') && !shown('1904', 'ἐπέρχομαι').includes('臨む'));
 
 /* 番号が重複する12組（キュー #824）。使わない行の説明・参照だけの行が出ないこと。 */
 const { duplicates } = json('dict-other-word.json');
@@ -100,6 +135,9 @@ check('εὖ（G2095）・ἐπαρχεία（G1885）は自分の語義', lite[
   vm.createContext(sctx);
   await vm.runInContext(st.slice(at, end) + '\n_loadAbbott().then(() => { this.dict = _abbottDict; });', sctx);
   const diff = Object.keys(duplicates).filter((n) => !sctx.dict[n] || sctx.dict[n].lemma.normalize('NFC') !== duplicates[n].row);
+  const find = vm.runInContext(`${/^function _igsdNorm.*$/m.exec(st)[0]}\n${/^function _abbottEntry.*$/m.exec(st)[0]}\n_abbottEntry`, sctx);
+  check('検索ツールも #837 の番号を語ごとに引く', find('689', 'Ἀράμ').lemma === 'Ἀράμ' && !find('689', 'Ἀδμίν') && find('1081', 'γέννημα').lemma === 'γέννημα' && find('1081', 'γένημα').lemma === 'γένημα'
+    && find('1904', 'ἐπεισέρχομαι').lemma === 'ἐπεισέρχομαι' && !find('1904', 'ἐπέρχομαι') && find('1622', 'ἐκτός').lemma === 'ἐκτός' && find('1623', 'ἕκτος').lemma === 'ἕκτος' && !find('4347', 'προσκολλάομαι'));
   check('検索ツールも重複する番号で同じ行を使う', !diff.length, diff.join(' '));
 })().catch((e) => check('検索ツールの読み込み', false, e.message)).then(() => {
 console.log(fail ? `FAIL ${fail}` : 'ALL PASS');

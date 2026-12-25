@@ -128,7 +128,7 @@ function _mobileInspectorDetail(greek, rawMorph, ref, lemma) {
     /* StudyPanel parity: Display Label（ReadingLexicon.getDisplayLabel から同期取得）。
        lemmaId は toBrowsing() 退避・復元により保持されている。 */
     const _mvvResolvedId = (d.lemmaId != null) ? d.lemmaId : _resolveLemmaId(d.strong || '');
-    const _mvvDisplayLabel = (window.App?.readingLexicon?.getDisplayLabel(_mvvResolvedId)) || _mvvJword || '';
+    const _mvvDisplayLabel = (window.App?.readingLexicon?.getDisplayLabel(_mvvResolvedId, { lemma: d.lemma, text: d.greek })) || _mvvJword || '';
 
     /* StudyPanel parity: Morphological candidates（Desktop openStudyPanel と同じ経路）。 */
     const _mvvCandidates = getMorphCandidates(d.rawMorph || rawMorph || '', _mvvGreek).alternatives;
@@ -189,7 +189,7 @@ function _mobileInspectorDetail(greek, rawMorph, ref, lemma) {
     /* 統語論ラベルを非同期注入（_buildSyntaxLabelHTML を desktop と共用）。 */
     _fillMvvSyntaxSlot(_scopeWords, AppState.inspect.data?.ref || ref);
     /* StudyPanel parity: Usage trends / Etymology / Abbott-Smith を非同期注入。 */
-    _fillMvvLevel2Slot(_mvvResolvedId, _tokenVerseIdForRef(AppState.inspect.data?.ref || ref));
+    _fillMvvLevel2Slot(_mvvResolvedId, _tokenVerseIdForRef(AppState.inspect.data?.ref || ref), AppState.inspect.data?.lemma);
 }
 
 /* Phase F-3: 語A解析中に語Bへ移動した場合、古い非同期結果の誤注入を防ぐ世代カウンタ。
@@ -362,7 +362,7 @@ async function _fillMvvSyntaxSlot(words, targetRef) {
  * Desktop _renderReadingNotes の同名セクションと同じデータ・HTML 構造を使う。
  * 世代管理は _mvvLevel2Gen で stale 注入を防ぐ。 */
 let _mvvLevel2Gen = 0;
-async function _fillMvvLevel2Slot(resolvedId, verseId) {
+async function _fillMvvLevel2Slot(resolvedId, verseId, lemma) {
     const etmSlot = document.getElementById('mvv-etymology-slot');
     const abbSlot = document.getElementById('mvv-abbott-slot');
     if (!etmSlot && !abbSlot) return;
@@ -391,9 +391,10 @@ async function _fillMvvLevel2Slot(resolvedId, verseId) {
             if (myGen !== _mvvLevel2Gen) return;
         } else if (_enUiAbbottMvv && _abbottDigitsMvv) {
             await loadDict(_abbottDigitsMvv);
-            abbottSmithText = (I18N.lang === 'es' && abbottSmithDict?.[_abbottDigitsMvv]?.descriptionEs) || (I18N.lang === 'sv' && abbottSmithDict?.[_abbottDigitsMvv]?.descriptionSv) || abbottSmithDict?.[_abbottDigitsMvv]?.descriptionEn || '';   /* #121: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
+            const _abbottOwnMvv = _entryForLemma(abbottSmithDict?.[_abbottDigitsMvv], lemma);   /* #837: 同じ番号の別の語は、語ごとの説明 */
+            abbottSmithText = (I18N.lang === 'es' && _abbottOwnMvv?.descriptionEs) || (I18N.lang === 'sv' && _abbottOwnMvv?.descriptionSv) || _abbottOwnMvv?.descriptionEn || '';   /* #121: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
         } else {
-            abbottSmithText = lexEntry?.abbottSmith || '';
+            abbottSmithText = _entryForLemma(lexEntry, lemma)?.abbottSmith || '';
         }
 
         /* 使用傾向は検索ツールで確認するため、第三層では重複表示しない。 */

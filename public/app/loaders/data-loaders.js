@@ -171,6 +171,12 @@ function loadDict(digits) {
     const keys = (Array.isArray(digits) ? digits : [digits]).map(d => String(d == null ? '' : d).trim()).filter(k => _ABBOTT_KEY.test(k));
     return Promise.all(keys.map(_loadAbbottEntry)).then(() => abbottSmithDict);
 }
+/* 1つの番号を2語で使い、説明が語ごとに分かれている項目（#837）は、見出し語が合う語の分を返す。それ以外はその項目のまま。
+   entry は abbottSmithDict[digits] または _lexiconData[lemmaId]（どちらも byLemma＝見出し語 → 説明 を持つことがある） */
+function _entryForLemma(entry, lemma) {
+    const own = (entry && entry.byLemma && lemma) ? entry.byLemma[String(lemma).normalize('NFC')] : null;
+    return own || entry || null;
+}
 /* 章の表示後の先読み（#577）：その章で実際に Abbott-Smith を引く語だけ。開いた章の分が Service Worker の dict に入り、
    オフラインでも開いた章の語の説明が出る（docs/development/offline-foundation.md の前提を保つ）。
    日本語 UI は lexicon-lite の abbottSmith を使い、無い語だけ辞書に落ちる（panel-pages）ので、その語だけ。同時取得は数本に絞る。 */
