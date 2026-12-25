@@ -5,6 +5,7 @@
  * 書いてあることは source の事典の記事にあることだけ。記事が「分からない」「説が分かれる」とするものは、そのまま書く。
  * 匿名の文書には人物の紹介を作らず、文書の紹介だけを書く。肖像・台詞は置かない。
  * 出典はすべて Catholic Encyclopedia（1913年、パブリックドメイン）。文は訳でなく、記事の事実を短く書き直したもの。
+ * ヨセフスだけは背景の証人（索引の lane が josephus）。生没年と生地は同じ事典の記事（掲載先が違う）、書名は索引にある文書から。
  */
 (function (root) {
   'use strict';
@@ -23,6 +24,7 @@
     'Irenaeus of Lyons': { era: '2世紀前半〜2世紀末ごろ', land: 'ガリアのリヨン', intro: 'リヨンの司教。若いころスミルナでポリュカルポスの話を聞いた。著作の多くはグノーシス主義への反論。', source: ce('St. Irenaeus') },
     'Clement of Alexandria': { era: '生年不明〜215年ごろ', land: 'エジプトのアレクサンドリア', intro: '各地の師を訪ね歩き、アレクサンドリアでパンタイノスに出会った。同地の教理学校の長となった神学者。', source: ce('Clement of Alexandria') },
     'Origen': { era: '185年〜253/254年', land: 'アレクサンドリア、パレスチナのカイサリア', intro: '殉教者レオニデスの子。アレクサンドリアで教え、のちにカイサリアで新しい学校を開いた。', source: ce('Origen and Origenism') },
+    'Josephus': { era: '37年〜101年ごろ', land: 'エルサレム', intro: 'ユダヤの歴史家。『ユダヤ戦記』『ユダヤ古代誌』などが残る。教父ではなく、背景を知るための証人。', source: { title: 'Catholic Encyclopedia, “Flavius Josephus”', url: 'https://www.catholic.com/encyclopedia/flavius-josephus' } },
   };
   root.PastelAuthors = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -3,7 +3,8 @@
  * verify-pastel-character.cjs — PasteL のキャラ（キュー #852）の決めごと。DOM も通信も使わない。
  *   1. 色：定義は css/tokens.css の --pastel-fig-* だけ（下の PALETTE と完全に一致）。描いた SVG・JS・画面の CSS に、範囲外の色・線・グラデーションが無い
  *   2. 段階：レイヤーは共通の規則どおりに増え、頭と足の位置は全員・全段階（2〜5）で同じ
- *   3. 鍵は索引の著者名（author_ja）。段階の判定をここで作り直していない
+ *   3. 14体：全員そろい、組み合わせが重ならない。書いた人の分からない文書は書物の形。水位・影・未出会いのシルエット・顔・棚の絵が規則どおり
+ *   4. 鍵は索引の著者名（author_ja）。段階の判定をここで作り直していない
  * 実行：node tests/verify-pastel-character.cjs（npm run test:pastel に含む）
  */
 'use strict';
@@ -12,7 +13,7 @@ const PUB = path.join(__dirname, '..', 'public');
 const read = (f) => fs.readFileSync(path.join(PUB, f), 'utf8');
 const mod = (f) => { const m = { exports: {} }; new Function('module', read(f))(m); return m.exports; };
 /* 仕様（#852 デザインシステム）の一覧 */
-const PALETTE = Object.fromEntries(`skin-1 #FFD9B3 skin-2 #F0B27A skin-3 #C47F4A hair-1 #4A2C14 hair-2 #8A5A33 hair-3 #D9B36A hair-4 #EDE6DA blue-light #A8DCFF blue-base #38A3F5 blue-deep #1463C7 accent-terracotta #F0562B accent-sage #3FA34D accent-ochre #F2B705 accent-lavender #7C5CFC accent-teal #00A99D accent-rose #F04E8C accent-taupe #C47B3A accent-slate #3D6FD1 sand-light #FFE3A3 sand-base #F7BC4F sand-deep #D98A1F bg-circle #DFF2FF shadow #A9C6DE ink #1E2A30 eye-white #FFFFFF cheek #FF9E8F paper #FFF3D6 wood #9C6642 encounter #9FB8CC`.split(/\s+/).reduce((l, x, i) => (i % 2 ? l[l.length - 1].push(x) : l.push([x]), l), []));
+const PALETTE = Object.fromEntries(`skin-1 #FFD9B3 skin-2 #F0B27A skin-3 #C47F4A hair-1 #4A2C14 hair-2 #8A5A33 hair-3 #D9B36A hair-4 #EDE6DA blue-light #A8DCFF blue-base #38A3F5 blue-deep #1463C7 accent-terracotta #F0562B accent-sage #3FA34D accent-ochre #F2B705 accent-lavender #7C5CFC accent-teal #00A99D accent-rose #F04E8C accent-taupe #C47B3A accent-slate #3D6FD1 sand-light #FFE3A3 sand-base #F7BC4F sand-deep #D98A1F bg-circle #DFF2FF shadow #A9C6DE ink #1E2A30 eye-white #FFFFFF cheek #FF9E8F paper #FFF3D6 wood #9C6642 encounter #9FB8CC bg-cream #FFF6E8 skin-1-shade #F2BE8F skin-2-shade #D98F52 skin-3-shade #A05F33 paper-shade #F0D9A8 wood-shade #7A4A2A accent-terracotta-shade #C93E1B accent-sage-shade #2C7A38 accent-ochre-shade #C98F02 accent-lavender-shade #5A3ED6 accent-teal-shade #007F76 accent-rose-shade #C9336E accent-taupe-shade #9A5C26 accent-slate-shade #2A529E`.split(/\s+/).reduce((l, x, i) => (i % 2 ? l[l.length - 1].push(x) : l.push([x]), l), []));
 let ng = 0;
 const check = (n, ok, d) => { if (!ok) ng++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${!ok && d ? '  — ' + d : ''}`); };
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -31,36 +32,63 @@ const css = style.split('}').filter((r) => /\.pl-(char|figure|shelf)/.test(r)).j
 check('キャラの JS と、キャラの CSS に、色値を直接書いていない', css.includes('.pl-char') && !literals(code).length && !literals(css).length, literals(code).concat(literals(css)).join(' '));
 
 const svgs = F.cast.flatMap((name) => [1, 2, 3, 4, 5].map((stage) => ({ name, stage, svg: F.character(name, stage) })));
+const live = F.cast.flatMap((name) => [1, 2, 3, 4, 5].flatMap((stage) => [0.004, 0.4, 1].map((ratio) => F.character(name, stage, { ratio, near: true }))));
+const others = F.cast.flatMap((n) => [F.face(n), F.silhouette(n)]);
+const big = F.cast.flatMap((name) => [1, 2, 3, 4, 5].map((stage) => ({ name, stage, svg: F.scene(name, stage) })));
 const used = {};
-for (const { svg } of svgs) for (const m of svg.matchAll(/fill="([^"]*)"/g)) used[m[1]] = (used[m[1]] || 0) + 1;
+for (const svg of svgs.map((s) => s.svg).concat(live, others, big.map((s) => s.svg))) for (const m of svg.matchAll(/fill="([^"]*)"/g)) used[m[1]] = (used[m[1]] || 0) + 1;
 const nameOf = (v) => (/^var\(--pastel-fig-([\w-]+)\)$/.exec(v) || [])[1];
 const outside = Object.keys(used).filter((v) => !PALETTE[nameOf(v)]);
 check(`描いた SVG の色がすべて一覧にある（範囲外 ${outside.length}件）`, Object.keys(used).length > 0 && !outside.length, outside.join(' '));
-check('どの面にも色の指定がある（指定が無いと黒になる）', svgs.every(({ svg }) => (svg.match(/<path/g) || []).length === (svg.match(/fill="var/g) || []).length));
-check('線・グラデーション・文字・画像を使わない', svgs.every(({ svg }) => !/stroke|gradient|filter|<text|<image|<line|style=/i.test(svg)));
-check('髪の色は、段階2から必ず出る（面が抜け落ちていない）', svgs.every(({ svg, stage }) => /--pastel-fig-hair-[12]\b/.test(svg) === (stage > 1)));
+check('どの面にも色の指定がある（指定が無いと黒になる）', svgs.map((s) => s.svg).concat(live, others, big.map((s) => s.svg)).every((svg) => (svg.match(/<path/g) || []).length === (svg.match(/fill="var/g) || []).length));
+check('線・グラデーション・文字・画像を使わない', svgs.map((s) => s.svg).concat(live, others, big.map((s) => s.svg)).every((svg) => !/stroke|gradient|filter|<text|<image|<line|style=/i.test(svg)));
+const layer = (svg, n) => new RegExp(`<g class="pf-${n}">(.*?)</g>`).exec(svg)[1];
+check('髪（書物は巻き軸）の色は、段階2から必ず出る（面が抜け落ちていない）', svgs.every(({ name, svg, stage }) => stage === 1 || layer(svg, 'face').includes(`--pastel-fig-${F.CAST[name].hair})`)));
+const tones = (svg) => [...new Set([...svg.matchAll(/--pastel-fig-([\w-]+)\)/g)].map((m) => m[1]))];
+const SMALL29 = Object.keys(PALETTE).slice(0, 29);
+check('小さい形は、陰影とクリームを除いた従来の29色だけ', SMALL29[28] === 'encounter' && svgs.map((s) => s.svg).concat(live, others).every((svg) => tones(svg).every((k) => SMALL29.includes(k))));
 const accents = (svg) => [...new Set([...svg.matchAll(/--pastel-fig-(accent-[\w]+)/g)].map((m) => m[1]))];
-check('差し色は1人1色。出会いの段階では出さない', svgs.every(({ svg, stage }) => accents(svg).length === (stage === 1 ? 0 : 1)));
+check('差し色は1人1色。出会いの段階では出さない。砂色はヨセフスだけで、ヨセフスは教父の差し色を使わない', svgs.every(({ name, svg, stage }) => accents(svg).length === (stage === 1 || name === 'ヨセフス' ? 0 : 1) && /fig-sand/.test(svg) === (name === 'ヨセフス' && stage > 1)));
 
 const layers = (svg) => [...svg.matchAll(/class="pf-(\w+)"/g)].map((m) => m[1]);
-check('レイヤーは共通の規則（LAYERS）どおりに出る', svgs.every(({ svg, stage }) => eq(layers(svg), F.LAYERS.filter((l) => stage >= l.from).map((l) => l.name))));
+check('レイヤーは共通の規則（LAYERS）どおりに出る', svgs.every(({ svg, stage }) => eq(layers(svg).filter((l) => l !== 'water'), F.LAYERS.filter((l) => stage >= l.from && l.name !== 'water').map((l) => l.name))));
 check('持ち物は10%から、衣装の細部は40%から、背景と棚の本は80%から', eq(['item', 'detail', 'ground', 'land', 'books'].map((n) => F.LAYERS.find((l) => l.name === n).from), [2, 3, 4, 4, 4]));
 check('5段階がすべて違う形。読み上げの名前は著者名', F.cast.every((n) => new Set(svgs.filter((s) => s.name === n).map((s) => s.svg)).size === 5) && svgs.every((s) => s.svg.includes(`role="img" aria-label="${s.name}"`)));
-const layer = (svg, n) => new RegExp(`<g class="pf-${n}">(.*?)</g>`).exec(svg)[1];
-check('頭・体・足の形と位置は、10%から100%まで同じ', F.cast.every((n) => ['base', 'face', 'shadow'].every((l) => new Set([2, 3, 4, 5].map((s) => layer(F.character(n, s), l))).size === 1)));
+check('頭・体・足の形と位置は、10%から100%まで同じ（変わるのは差し色の濃さだけ）', F.cast.every((n) => ['base', 'face', 'shadow'].every((l) => new Set([2, 3, 4, 5].map((s) => layer(F.character(n, s), l).replace(/ opacity="[^"]*"/g, ''))).size === 1)));
 
 check('髪色・衣の主色・差し色の組み合わせが、ほかの人と重ならない', new Set(Object.values(F.CAST).map((c) => [c.hair, c.cloth, c.accent].join())).size === F.cast.length);
 check('視線（front・side・down）と目の開き方（open・half）は著者の定義にあり、組み合わせごとに目だけが変わる', (() => {
-  const looks = ['front', 'side', 'down'].flatMap((gaze) => ['open', 'half'].map((eyelid) => F.character(F.cast[0], 2, { gaze, eyelid })));
+  const looks = ['front', 'side', 'down'].flatMap((gaze) => ['open', 'half'].map((eyelid) => F.character(F.cast[0], 2, { look: { gaze, eyelid } })));
   const rest = (svg) => svg.replace(/<path data-part="(?:pupil|light|lid)"[^>]*>/g, '');
   return eq(Object.keys(F.GAZE), ['front', 'side', 'down']) && eq(Object.keys(F.EYELID), ['open', 'half']) && Object.values(F.CAST).every((c) => c.gaze in F.GAZE && c.eyelid in F.EYELID)
     && new Set(looks).size === 6 && new Set(looks.map(rest)).size === 1 && looks.every((svg) => [...svg.matchAll(/fill="([^"]*)"/g)].every((m) => PALETTE[nameOf(m[1])]));
 })());
 
+/* 14体と、割合の見せ方 */
+check('書いた人の分からない文書（ディダケー・手紙・殉教録・クレメンス第二・バルナバ）だけが、書物の形', eq(F.cast.filter((n) => F.CAST[n].body !== 'head').sort(), ['ディダケー（匿名）', 'ディオグネトスへの手紙（匿名）', 'ポリュカルポス殉教録（匿名）', 'クレメンス第二（匿名）', 'バルナバ（帰属）'].sort()));
+check('持ち物は1つ。2つ目を持てるのは100%だけ', Object.values(F.CAST).every((c) => typeof c.item === 'string') && F.LAYERS.find((l) => l.name === 'extra').from === 5);
+const water = (r) => { const g = layer(F.character('オリゲネス', 2, { ratio: r }), 'water'), m = /data-part="water"[^>]* d="M[\d.]+ ([\d.]+)A[^>]*opacity="([\d.]+)"/.exec(g); return [(97 - m[1]) / 94, +m[2]]; };
+check('背景の円の水位は、割合の平方根（10%で約3割、40%で約6割、80%で約9割）。色も同じ曲線で濃くなる', [[0.1, 0.32], [0.4, 0.63], [0.8, 0.89]].every(([r, want]) => Math.abs(water(r)[0] - want) < 0.01 && Math.abs(water(r)[1] - (0.25 + 0.45 * Math.sqrt(r))) < 0.01));
+const next = (svg) => [...svg.matchAll(/class="pf-(\w+) is-next" opacity="([\d.]+)"/g)];
+check('次の段階の影：近いときだけ、次に出るレイヤーだけを、濃さ25%で重ねる', F.cast.every((n) => [1, 2, 3, 4, 5].every((s) => !next(F.character(n, s)).length && eq(next(F.character(n, s, { near: true })).map((m) => m[1]), F.LAYERS.filter((l) => l.from === s + 1).map((l) => l.name)) && next(F.character(n, s, { near: true })).every((m) => m[2] === '0.25'))));
+check('まだ出会っていない人の影は、1色だけで、顔・持ち物・名前が無い', F.cast.every((n) => { const s = F.silhouette(n); return s && new Set([...s.matchAll(/fill="([^"]*)"/g)].map((m) => m[1])).size === 1 && !s.includes(n) && !/data-part|aria-label/.test(s); }));
+check('顔（声の列）は、読み上げの名前を持たない（名前はボタンに付く）', F.cast.every((n) => F.face(n).includes('aria-hidden="true"') && F.face(n).includes('data-part="eye"')));
+const spines = (svg, cls) => ((new RegExp(`class="${cls}" d="([^"]*)"`).exec(svg) || ['', ''])[1].match(/M/g) || []).length;
+check('棚の背は、出会った抜粋の数だけ立つ。母数が大きくても棚板に収まる。次の1冊は近いときだけ1つ', [[1, 1], [3, 32], [124, 124], [40, 320], [320, 320]].every(([g, t]) => { const s = F.shelf(g, t, true), xs = [...s.matchAll(/M([\d.]+) [\d.]+h([\d.]+)v/g)].map((m) => +m[1] + +m[2]); return spines(s, 'is-got') === g && spines(s, 'is-rest') === t - g && spines(s, 'is-next') === (g < t ? 1 : 0) && Math.max(...xs) <= 238 && !spines(F.shelf(g, t), 'is-next'); }));
+check('文書が満ちると、背の色がはっきりする', /class="is-got"[^>]*opacity="1"/.test(F.shelf(6, 6)) && !/class="is-got"[^>]*opacity="1"/.test(F.shelf(5, 6)));
+
+/* 大きい形（仕様F） */
+const attr = (svg, k) => (new RegExp(`${k}="([^"]*)"`).exec(svg) || [])[1];
+check('大きい形：14体すべてに、別々のポーズが1つずつある。どの段階も足場・相手があり、持ち物は10%から', new Set(Object.values(F.CAST).map((c) => c.pose)).size === 14 && big.every(({ name, stage, svg }) => attr(svg, 'data-pose') === F.CAST[name].pose && F.CAST[name].pose in F.POSE && svg.includes('data-part="perch"') && svg.includes('data-part="hold"') === (stage > 1)));
+check('大きい形：段階の規則は同じ（土地と棚は80%から、縁取りは100%だけ）。5段階がすべて違う', big.every(({ stage, svg }) => /pf-land/.test(svg) === (stage >= 4) && /pf-rim/.test(svg) === (stage === 5)) && F.cast.every((n) => new Set(big.filter((s) => s.name === n).map((s) => s.svg)).size === 5));
+const STEP = { 'skin-1': 'skin-1-shade', 'skin-2': 'skin-2-shade', 'skin-3': 'skin-3-shade', paper: 'paper-shade', wood: 'wood-shade', 'hair-4': 'hair-3', 'hair-3': 'hair-2', 'hair-2': 'hair-1', 'blue-light': 'blue-base', 'blue-base': 'blue-deep', 'sand-light': 'sand-base', 'sand-base': 'sand-deep' };
+check('陰影は2段階まで：基調色ごとに陰影は1色で、陰影専用の色にさらに陰影は無い。使う差し色の陰影は、その人の差し色のものだけ', eq(F.SHADE, STEP) && Object.values(F.SHADE).every((v) => !/-shade$/.test(v) || !(v in F.SHADE)) && big.every(({ name, svg }) => tones(svg).filter((k) => /^accent/.test(k)).every((k) => [F.CAST[name].accent, F.CAST[name].accent + '-shade'].includes(k))));
+check('大きい形の陰影：10%からは肌か紙の陰影が必ずあり、出会いの段階は shadow を陰影に使い、本来の色を出さない', big.every(({ svg, stage }) => (stage > 1 ? /(skin-\d|paper)-shade/.test(svg) : tones(svg).every((k) => ['bg-cream', 'bg-circle', 'encounter', 'shadow', 'ink', 'eye-white'].includes(k)) && tones(svg).includes('shadow'))));
+
 const ix = JSON.parse(read('assets/data/pastel/index.json'));
 const authors = new Set(Object.values(ix.docs).map((d) => d.author_ja));
-check('鍵は索引の著者名。知らない名前・範囲外の段階では何も描かない', authors.size === 14 && F.cast.every((n) => authors.has(n)) && !F.character('だれか', 3) && !F.character(F.cast[0], 0) && !F.character(F.cast[0], 6));
-check('段階の境目の判定を、キャラの側に書いていない', !/progress|stageOf|>=\s*0\.\d|\* 100/.test(code));
+check('鍵は索引の著者名。知らない名前・範囲外の段階では何も描かない', authors.size === 14 && F.cast.length === 14 && F.cast.every((n) => authors.has(n)) && !F.character('だれか', 3) && !F.character(F.cast[0], 0) && !F.character(F.cast[0], 6));
+check('段階の境目の判定を、キャラの側に書いていない', !/progress|stageOf|representative|>=\s*0\.\d|\* 100/.test(code));
 console.log('使った色：' + Object.entries(used).map(([v]) => `${nameOf(v)} ${PALETTE[nameOf(v)]}`).sort().join('、'));
 console.log(ng ? `\n${ng} 件 FAIL` : '\nすべて PASS');
 process.exit(ng ? 1 : 0);

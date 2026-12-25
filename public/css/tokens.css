@@ -206,6 +206,21 @@
     --pastel-fig-paper: #FFF3D6;
     --pastel-fig-wood: #9C6642;
     --pastel-fig-encounter: #9FB8CC;
+    /* 大きい形だけで使う：クリームの背景と、陰影の面（仕様F）。陰影は基調色と、この対応する1色の2段階まで */
+    --pastel-fig-bg-cream: #FFF6E8;
+    --pastel-fig-skin-1-shade: #F2BE8F;
+    --pastel-fig-skin-2-shade: #D98F52;
+    --pastel-fig-skin-3-shade: #A05F33;
+    --pastel-fig-paper-shade: #F0D9A8;
+    --pastel-fig-wood-shade: #7A4A2A;
+    --pastel-fig-accent-terracotta-shade: #C93E1B;
+    --pastel-fig-accent-sage-shade: #2C7A38;
+    --pastel-fig-accent-ochre-shade: #C98F02;
+    --pastel-fig-accent-lavender-shade: #5A3ED6;
+    --pastel-fig-accent-teal-shade: #007F76;
+    --pastel-fig-accent-rose-shade: #C9336E;
+    --pastel-fig-accent-taupe-shade: #9A5C26;
+    --pastel-fig-accent-slate-shade: #2A529E;
 
     /* ── Focus ring（キーボードフォーカス輪郭）── */
     --focus-ring: var(--text);

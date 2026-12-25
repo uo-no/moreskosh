@@ -96,7 +96,7 @@ function backend() {
   check('1 貼る面に、保存されることが分かる表示が1つ出る', (await vis(page, '#pl-saved')) && (await page.textContent('#pl-saved')) === 'ログイン中：貼った文はアカウントに保存されます');
   check('1 入口は「集まったもの」1つ', (await page.locator('a[href="#collection"]').count()) === 1 && (await page.textContent('#pl-door')) === '集まったもの');
   await page.click('#pl-door');
-  check('3 まだ何も貼っていないときの面', (await page.textContent('#pl-coll-body')).trim() === 'まだありません');
+  check('3 まだ何も貼っていないときの面', (await page.textContent('#pl-coll-body .pl-none')) === 'まだありません' && (await page.locator('#pl-coll-body .pl-unmet').count()) === 14 && (await page.locator('#pl-coll-body a, #pl-coll-body button').count()) === 0);
   await page.click('#pl-door');
   await paste(page, textOf('昔話'));
   check('1 箇所を特定できていない文は保存しない', P().length === 0 && (await vis(page, '#pl-place')));
@@ -109,15 +109,15 @@ function backend() {
   check('1 貼った文・箇所・出会った引用（抜粋IDと翻訳状態）を保存する', P().length === 2 && john.body === JOHN && john.book === 'JHN' && john.verse === 1 && john.verse_end === 14
     && john.quotes.map((q) => q.id).join() === shown.join() && shown.length > 0 && john.quotes.every((q) => q.status === 'draft_unconfirmed'));
   check('1 保存したことを知らせる', (await page.textContent('#pl-save-t')) === '保存しました' && !(await vis(page, '#pl-save-go')));
-  const met1 = await page.textContent('#pl-first');
-  check('3 初めて出会った教父を、小さく知らせる', /^初めての出会い：/.test(met1), met1);
+  const met1 = await page.locator('#pl-meet .pl-who').allTextContents();
+  check('3 初めて出会った証人の場面が、保存した後も一覧の上に残る', (await vis(page, '#pl-meet')) && met1.length > 0 && new Set(met1).size === met1.length, met1.join());
   await shot(page, 'acct-result');
   await page.click('#pl-fix'); await page.fill('#pl-place', 'イザヤ 53章'); await page.click('#pl-place-go'); await settle(page);
   await page.waitForFunction(() => document.getElementById('pl-ref').textContent.startsWith('イザヤ'));
   check('1 箇所を直すと、同じ1行の箇所と引用が替わる', P().length === 2 && P()[1].book === 'ISA' && P()[1].verse === null && P()[1].quotes.map((q) => q.id).join() === (await ids(page)).join() && P()[1].body === JOHN);
   await paste(page, JOHN);
   await paste(page, JOHN);
-  check('3 もう出会っている教父は、知らせない', P().length === 4 && !(await vis(page, '#pl-first')));
+  check('3 もう出会っている教父は、知らせない', P().length === 4 && !(await vis(page, '#pl-meet')) && (await vis(page, '#pl-voice')));
   be.fail = 'pastel_pastes';
   await paste(page, textOf('詩篇23:1-6'));
   check('1 保存できなければ、そう知らせて「もう一度保存する」を出す', P().length === 4 && (await page.textContent('#pl-save-t')) === '保存できませんでした' && (await page.textContent('#pl-save-go')) === 'もう一度保存する' && (await vis(page, '#pl-fathers')));
@@ -226,7 +226,6 @@ function backend() {
   check('6 iPhone 幅：集まったものがはみ出さない', await fits(o.page));
   await shot(o.page, 'iphone-acct-collection');
   await o.page.locator('details[data-author] > summary').first().click();
-  await o.page.locator('.pl-rest > summary').click();
   check('6 iPhone 幅：開いた棚がはみ出さない', await fits(o.page));
   await shot(o.page, 'iphone-acct-shelf');
   const under = await o.page.$$eval('a', (l) => l.filter((a) => getComputedStyle(a).textDecorationLine.includes('underline')).length);

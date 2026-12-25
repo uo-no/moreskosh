@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
- * verify-pastel-stages.cjs — PasteL の著者ごとの5段階（キュー #851）のブラウザ検証。Supabase は横取りする（実プロジェクトには接続しない）。
- *   1. 集まったもの：段階の違う著者を並べ、姿と棚の形が段階ごとに変わること。PC 幅と iPhone 幅ではみ出さないこと
- *   2. 数字・バッジ・説明文を出さないこと。全部集まった著者だけに、実際の引用が1つ、下訳の状態と出典つきで出ること
+ * verify-pastel-stages.cjs — PasteL の著者ごとの5段階（キュー #851）と、キャラ14体・証人の声・初めての出会い（#852）のブラウザ検証。Supabase は横取りする（実プロジェクトには接続しない）。
+ *   1. 集まったもの：段階の違う著者を並べ、キャラと棚が段階ごとに変わること。まだ出会っていない人の名前が画面の裏にも無いこと。PC 幅と iPhone 幅ではみ出さないこと
+ *   2. 数字・バッジ・説明文を出さないこと。80%からの著者だけに、実際の引用が1つ、下訳の状態と出典つきで出ること
  *   3. 知らせ：保存されて段階が上がったときだけ1行。上がらない・保存に失敗・未ログインでは出ない
+ *   4. 見本（14体×5段階と32px）：色・骨格の実測
+ *   5. 証人の声と場面：顔の列・切り替え・一行・ヨセフスの分離・全文へのスクロール・未ログイン
  * 実行：node tests/browser/verify-pastel-stages.cjs（SHOTS=<dir> で画像を保存）
  */
 'use strict';
@@ -69,30 +71,47 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
 
   /* 1・2. 段階を並べる */
   const PLAN = { 'Origen': 1, 'Clement of Alexandria': 2, 'Justin Martyr': 3, 'Irenaeus of Lyons': 4, 'Clement of Rome': 5, 'Didache (anonymous)': 3, 'Polycarp of Smyrna': 5, 'Josephus': 3 };
+  const HIDDEN = [...new Map(Object.values(ix.docs).filter((d) => !(d.author_en in PLAN)).map((d) => [d.author_en, d])).values()];
   const rows = Object.entries(PLAN).flatMap(([k, s]) => at(k, s));
-  for (const [name, opts] of [['PC', { deviceScaleFactor: 2 }], ['iPhone', { ...devices['iPhone 13'], defaultBrowserType: undefined }]]) {
+  await Promise.all([['PC', { deviceScaleFactor: 2 }], ['iPhone', { ...devices['iPhone 13'], defaultBrowserType: undefined }]].map(async ([name, opts]) => {
     const { ctx, page } = await open({ rows }, opts);
     await page.click('#pl-door'); await page.waitForSelector('#pl-rows');
     const got = await stages(page);
     check(`1 ${name}：境目ちょうどの件数で、その段階になる`, Object.entries(PLAN).every(([k, s]) => got[k] === s) && Object.keys(got).length === Object.keys(PLAN).length, JSON.stringify(got));
-    const pic = await page.$$eval('#pl-coll details[data-author]', (l) => l.map((d) => { const f = d.querySelector('.pl-figure'), s = d.querySelector('.pl-shelf'), r = s.getBoundingClientRect(), g = f && f.lastElementChild.getBoundingClientRect(); return { key: d.dataset.author, stage: +d.closest('li').dataset.stage, h: g && g.height, shelf: s.innerHTML, fill: [...s.querySelectorAll('[data-fill]')].reduce((n, x) => n + +x.getAttribute('width'), 0) / 192, color: getComputedStyle(s).color, inside: r.right <= d.closest('li').getBoundingClientRect().right && r.width > 200 }; }));
-    const steps = PLAN && ['Origen', 'Clement of Alexandria', 'Justin Martyr', 'Irenaeus of Lyons', 'Clement of Rome'].map((k) => pic.find((p) => p.key === k));
-    check(`1 ${name}：段階が進むほど、姿が大きくなり、棚が割合どおりに埋まる`, steps.every((p, i) => !i || (p.h > steps[i - 1].h && p.fill > steps[i - 1].fill)) && pic.every((p) => Math.abs(p.fill - count(p.key, p.stage) / idsOf(p.key).length) < 0.001), JSON.stringify(steps.map((p) => [p.h, p.fill])));
+    const pic = await page.$$eval('#pl-coll details[data-author]', (l) => l.map((d) => { const s = [...d.querySelectorAll('.pl-shelf')], n = (k) => s.reduce((a, x) => a + ((x.querySelector(k) || { getAttribute: () => '' }).getAttribute('d').match(/M/g) || []).length, 0), c = d.querySelector('.pl-char'), w = c.querySelector('[data-part="water"]').getBBox(), r = s[0].getBoundingClientRect(); return { key: d.dataset.author, char: c.dataset.stage, name: c.getAttribute('aria-label'), water: w.height / 94, got: n('.is-got'), rest: n('.is-rest'), docs: s.length, color: getComputedStyle(s[0]).color, inside: r.right <= d.closest('li').getBoundingClientRect().right && r.width > 200 }; }));
+    const steps = ['Origen', 'Clement of Alexandria', 'Justin Martyr', 'Irenaeus of Lyons', 'Clement of Rome'].map((k) => pic.find((p) => p.key === k));
+    check(`1 ${name}：キャラはその段階の姿で、水位は割合の平方根`, pic.every((p) => +p.char === PLAN[p.key] && Math.abs(p.water - Math.sqrt(count(p.key, PLAN[p.key]) / idsOf(p.key).length)) < 0.01) && steps.every((p, i) => !i || p.water > steps[i - 1].water), JSON.stringify(pic));
+    check(`1 ${name}：棚は文書ごとに分かれ、背が出会った抜粋の数だけ立つ`, pic.every((p) => p.got === count(p.key, PLAN[p.key]) && p.got + p.rest === idsOf(p.key).length && p.docs === new Set(idsOf(p.key).map((id) => ix.excerpts[id][0])).size));
     const jos = pic.find((p) => p.key === 'Josephus');
-    check(`1 ${name}：ヨセフスは砂色の棚だけで、姿は無く、教父の一覧に混ざらない`, jos.h == null && jos.color === 'rgb(179, 150, 104)' && steps.every((p) => p.color === 'rgb(42, 103, 159)') && (await page.locator('.pl-fathers details[data-author="Josephus"]').count()) === 0 && (await page.locator('.pl-josephus details[data-author]').count()) === 1);
+    check(`1 ${name}：ヨセフスは砂色の棚で、教父の一覧に混ざらない`, jos.color === 'rgb(179, 150, 104)' && steps.every((p) => p.color === 'rgb(42, 103, 159)') && (await page.locator('.pl-fathers details[data-author="Josephus"]').count()) === 0 && (await page.locator('.pl-josephus details[data-author]').count()) === 1);
     check(`1 ${name}：棚がカードに収まり、横にはみ出さない`, pic.every((p) => p.inside) && (await fits(page)));
     await page.waitForFunction(() => [...document.querySelectorAll('.pl-rep .pl-quote')].every((x) => x.classList.contains('is-ready')));
     const reps = await page.$$eval('.pl-rep', (l) => l.map((x) => ({ key: x.closest('li').querySelector('details').dataset.author, id: x.dataset.rep, ja: x.querySelector('.pl-quote').textContent, text: x.textContent })));
-    check(`2 ${name}：全部集まった著者だけに、代表の引用が1つ、実際の訳文・未確認の下訳・出典つきで出る`, reps.map((r) => r.key).sort().join() === 'Clement of Rome,Polycarp of Smyrna'
+    check(`2 ${name}：80%からの著者だけに、代表の引用が1つ、実際の訳文・未確認の下訳・出典つきで出る`, reps.map((r) => r.key).sort().join() === 'Clement of Rome,Irenaeus of Lyons,Polycarp of Smyrna'
       && reps.every((r) => { const e = C.representative(PI, ix, r.key); return r.id === e.id && r.ja === json(e.file).ja[e.id] && r.text.includes('未確認の下訳') && r.text.includes('出典 ' + e.source) && r.text.includes('CC BY-SA 4.0'); }));
     const words = await page.evaluate(() => { const c = document.getElementById('pl-coll-body').cloneNode(true); c.querySelectorAll('.pl-quote, .pl-row-t, .pl-src, .pl-era').forEach((x) => x.remove()); return c.textContent; });
     check(`2 ${name}：件数・割合・順位・バッジ・段階の説明が無い`, !/％|%|点|位|段階|レベル|バッジ|達成|\d+\s*\/\s*\d+|\d+件/.test(words) && (await page.locator('#pl-coll img, #pl-coll .app-badge, #pl-coll svg text').count()) === 0);
-    check(`2 ${name}：まだ出会っていない教父には、姿も棚も出さない`, (await page.locator('.pl-rest svg').count()) === 0 && (await page.locator('.pl-rest li').count()) > 0);
+    const un = await page.$$eval('.pl-unmet', (l) => l.map((x) => ({ html: x.outerHTML, text: x.textContent, svg: x.querySelectorAll('svg.pl-still').length, colors: new Set([...x.querySelectorAll('path')].map((p) => p.getAttribute('fill'))).size })));
+    const coll = await page.evaluate(() => { const c = document.getElementById('pl-coll-body').cloneNode(true); c.querySelectorAll('.pl-quote, .pl-intro').forEach((x) => x.remove()); return c.innerHTML; });
+    check(`2 ${name}：まだ出会っていない人は、影と時代・土地だけ。名前は、読み上げ・属性・リンクにも無い`, un.length === HIDDEN.length && un.every((u) => u.svg === 1 && u.colors === 1 && /時代 .+土地 /.test(u.text) && !/aria-label|data-author|href/.test(u.html)) && HIDDEN.every((d) => !coll.includes(d.author_ja) && !coll.includes(d.author_en) && !coll.includes(d.work_ja)), JSON.stringify(un.map((u) => u.text)));
     await shot(page, 'stages-' + name);
     const top = page.locator('details[data-author="Clement of Rome"]');
     await top.locator('summary').click();
     const rep = reps.find((r) => r.key === 'Clement of Rome');
+    const met = top.locator('.pl-met');
+    await met.locator('.pl-quote.is-ready').waitFor();
+    const line = (await met.locator('.pl-quote').textContent()).replace(/……$/, ''), mid = await met.locator('.pl-quote').getAttribute('data-ja');
+    check(`2 ${name}：著者カードの冒頭に、初めて出会った日・貼った箇所・そのときの一行（訳文の一部）が残る`, line.length > 0 && json(PI.entry(ix, mid).file).ja[mid].includes(line) && /12月|2026/.test(await met.textContent()) && (await met.textContent()).includes('ルカ') && (await met.textContent()).includes('未確認の下訳'), await met.textContent());
     check(`2 ${name}：代表の引用の全文は、同じカードの棚の中にある`, (await top.locator(`.pl-quote[data-ja="${rep.id}"]`).count()) === 1 && (await fits(page)));
+    await ctx.close();
+  }));
+
+  /* 著者カードの冒頭の記録と、次の段階の影 */
+  {
+    const { ctx, page } = await open({ rows: rowsOf(idsOf('Origen').slice(0, count('Origen', 2) - 1)).concat(rowsOf(idsOf('Justin Martyr').slice(0, 5))) });
+    await page.click('#pl-door'); await page.waitForSelector('#pl-rows');
+    const v = await page.$$eval('#pl-coll details[data-author]', (l) => Object.fromEntries(l.map((d) => [d.dataset.author, [d.querySelectorAll('.pl-char .is-next').length, d.querySelectorAll('.pl-shelf .is-next').length]])));
+    check('1 次の段階が近い人だけに、次のレイヤーの影と、次の1冊が淡く出る', v.Origen[0] > 0 && v.Origen[1] === 1 && !v['Justin Martyr'][0] && !v['Justin Martyr'][1], JSON.stringify(v));
     await ctx.close();
   }
 
@@ -124,7 +143,7 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
     check('3 保存に失敗したら、知らせない', (await page.textContent('#pl-save-t')) === '保存できませんでした' && !(await line(page)));
     be.fail = false;
     await page.click('#pl-save-go'); await page.waitForFunction(() => document.getElementById('pl-save-t').textContent === '保存しました');
-    check('3 保存されて段階が上がったら、1行だけ知らせる', (await line(page)) === 'オリゲネスの姿がはっきりしてきました' && !(await page.locator('#pl-first').isVisible()) && (await fits(page)), await line(page));
+    check('3 保存されて段階が上がったら、1行だけ知らせる', (await line(page)) === 'オリゲネスの姿がはっきりしてきました' && !(await page.locator('#pl-meet').isVisible()) && (await fits(page)), await line(page));
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'grown-iPhone.png') });
     await paste(page);
     check('3 同じ箇所をもう一度貼っても、知らせない', !(await line(page)));
@@ -139,7 +158,7 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
   }
 
   /* キャラの見本（#852）。ログインなしで開け、検索に載せない */
-  for (const [name, opts] of [['PC', {}], ['iPhone', { ...devices['iPhone 13'], defaultBrowserType: undefined }]]) {
+  await Promise.all([['PC', {}], ['iPhone', { ...devices['iPhone 13'], defaultBrowserType: undefined }]].map(async ([name, opts]) => {
     const ctx = await browser.newContext(opts), page = await ctx.newPage(), out = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('request', (r) => { if (!r.url().startsWith(base)) out.push(r.url()); });
@@ -148,11 +167,11 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
       const probe = document.body.appendChild(document.createElement('i')), color = (k) => { probe.style.color = `var(${k})`; return getComputedStyle(probe).color; };
       const root = [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r.style).flatMap((r) => [...r.style]).filter((k) => k.startsWith('--pastel-fig-'));
       const ok = new Set(root.map(color));
-      return { colors: ok.size, stray: [...document.querySelectorAll('.pl-char path')].filter((x) => !ok.has(getComputedStyle(x).fill)).length, small: [...document.querySelectorAll('.is-small .pl-char')].map((x) => x.getBoundingClientRect().width), n: document.querySelectorAll('.is-large .pl-char').length, robots: (document.querySelector('meta[name=robots]') || {}).content };
+      return { colors: ok.size, stray: [...document.querySelectorAll('.pl-char path, .pl-scene-pic path')].filter((x) => !ok.has(getComputedStyle(x).fill)).length, small: [...document.querySelectorAll('.is-small .pl-char')].map((x) => x.getBoundingClientRect().width), n: document.querySelectorAll('.is-large .pl-scene-pic').length, robots: (document.querySelector('meta[name=robots]') || {}).content };
     });
-    check(`4 ${name}：見本に5段階と32px の表示が並び、画面に出た色がすべて定義の29色`, v.n % 5 === 0 && v.n > 0 && v.small.length === v.n && v.small.every((w) => w === 32) && v.colors === 29 && v.stray === 0, JSON.stringify(v));
+    check(`4 ${name}：見本に14体の5段階と32px の表示が並び、画面に出た色がすべて定義の43色`, v.n === 70 && v.small.length === v.n && v.small.every((w) => w === 32) && v.colors === 43 && v.stray === 0, JSON.stringify(v));
     /* 骨格の実測（段階2。画布は 100×100）。部位は data-part。太さは、面の内側に入る一番大きい円の直径 */
-    const m = await page.evaluate(() => [...document.querySelectorAll('.is-large .pl-char[data-stage="2"]')].map((c) => {
+    const m = await page.evaluate(() => [...document.querySelectorAll('.is-small .pl-char[data-stage="2"]')].map((c) => {
       const of = (k) => [...c.querySelectorAll(`.pf-base [data-part="${k}"], .pf-face [data-part="${k}"], .pf-item [data-part="${k}"]`)];
       const box = (x) => { const b = x.getBBox(); return { x: b.x, y: b.y, w: b.width, h: b.height, end: b.y + b.height }; };
       const thick = (el) => {
@@ -164,13 +183,64 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
       return { ratio: [head.h / t, (body.end - head.end) / t, (foot.end - body.end) / t], headW: head.w, headH: head.h / t / 10, foot: foot.end, limbs: of('arm').concat(of('leg')).map(thick), hands: of('hand').map((x) => box(x).w),
         eyes: of('eye').map(box).map((e, i) => ({ tall: e.h / e.w, w: e.w / head.w, h: e.h / head.w, pupil: pupils[i].w / e.w, inside: pupils[i].x >= e.x && pupils[i].x + pupils[i].w <= e.x + e.w && pupils[i].y >= e.y && pupils[i].end <= e.end })), lights: of('light').length };
     }));
-    const every = (f) => m.length > 0 && m.every(f), near = (x, want, d) => Math.abs(x - want) <= d, within = (x, a, b) => x >= a && x <= b, d = JSON.stringify(m);
-    check(`4 ${name}：頭：胴：脚＝7：2：1、頭の幅は画布の68〜75%・高さは全高の60〜70%、足元は下から15%`, every((k) => k.ratio.every((x, i) => near(x, [7, 2, 1][i], 0.2)) && within(k.headW, 68, 75) && within(k.headH, 0.6, 0.7) && near(k.foot, 85, 0.3)), d);
+    const every = (f) => m.length === 14 && m.every(f), near = (x, want, d) => Math.abs(x - want) <= d, within = (x, a, b) => x >= a && x <= b, d = JSON.stringify(m);
+    check(`4 ${name}：頭：胴：脚＝7：2：1、頭の幅は画布の68〜75%（巻物は紙の面の幅で59%から）・高さは全高の60〜70%、足元は下から15%`, every((k) => k.ratio.every((x, i) => near(x, [7, 2, 1][i], 0.2)) && within(k.headW, 59, 75) && within(k.headH, 0.6, 0.7) && near(k.foot, 85, 0.3)), d);
     check(`4 ${name}：白目は縦長（1.3〜1.5：1）で、幅は頭の14〜18%・高さは20〜25%。瞳は白目の幅の半分ほどで白目の中、光の点は1つずつ`, every((k) => k.eyes.length === 2 && k.lights === 2 && k.eyes.every((e) => within(e.tall, 1.3, 1.5) && within(e.w, 0.14, 0.18) && within(e.h, 0.2, 0.25) && near(e.pupil, 0.5, 0.06) && e.inside)), d);
     check(`4 ${name}：腕2本・脚2本の太さは画布の4%以下、手は小さい`, every((k) => k.limbs.length === 4 && k.limbs.every((w) => within(w, 2, 4)) && k.hands.length === 2 && k.hands.every((w) => w <= 8)), d);
+    /* 大きい形：人物（頭・手）が、足場・持ち物と実際に重なっているか。体の傾きも測る */
+    const poses = await page.evaluate(() => [...document.querySelectorAll('.is-large .pl-scene-pic')].map((c) => {
+      const rect = (x) => x.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, all = (k) => [...c.querySelectorAll(`[data-part="${k}"]`)];
+      const touch = (k) => all(k).some((g) => [...g.querySelectorAll('path')].some((x) => ['head', 'body', 'hand', 'foot'].some((b) => all(b).some((y) => hit(rect(x), rect(y))))));
+      const m = c.querySelector('[data-part="head"]').getScreenCTM(), v = rect(c), pic = c.viewBox.baseVal;
+      const out = [...c.querySelectorAll('path')].filter((x) => { const r = rect(x), e = 1; return r.left < v.left - e || r.right > v.right + e || r.top < v.top - e || r.bottom > v.bottom + e; }).length;
+      return { name: c.getAttribute('aria-label'), stage: +c.dataset.stage, perch: touch('perch'), hold: touch('hold'), turn: Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI), hands: all('hand').length, out };
+    }));
+    check(`4 ${name}：大きい形は14体すべてが傾いた動きのある姿で、足場と、10%からは持ち物とも重なり、絵の枠に収まる`, poses.length === 70 && poses.every((q) => q.perch && q.hold === (q.stage > 1) && q.hands === 2 && !q.out), JSON.stringify(poses.filter((q) => !(q.perch && q.hold === (q.stage > 1) && q.hands === 2 && !q.out)).slice(0, 6)));
+    /* 32px：実際に描いた絵の画素で、瞳・白目・差し色が残っているか */
+    const px = await page.evaluate(async () => Promise.all([...document.querySelectorAll('.is-small .pl-char[data-stage="2"]')].map(async (c) => {
+      const probe = document.createElement('i'); document.body.append(probe);
+      const s = c.cloneNode(true); s.setAttribute('width', 32); s.setAttribute('height', 32); s.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      const src = [...c.querySelectorAll('path')]; [...s.querySelectorAll('path')].forEach((x, i) => x.setAttribute('fill', getComputedStyle(src[i]).fill));
+      const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(s.outerHTML); await img.decode();
+      const cv = Object.assign(document.createElement('canvas'), { width: 32, height: 32 }), x = cv.getContext('2d'); x.drawImage(img, 0, 0);
+      const d = x.getImageData(0, 0, 32, 32).data, name = c.getAttribute('aria-label');
+      probe.style.color = `var(--pastel-fig-${window.PastelFigure.CAST[name].accent})`; const want = getComputedStyle(probe).color.match(/\d+/g).map(Number); probe.remove();
+      let dark = 0, white = 0, accent = 0;
+      for (let i = 0; i < d.length; i += 4) { const [r, g, b] = [d[i], d[i + 1], d[i + 2]], y = Math.floor(i / 4 / 32); if (y > 5 && y < 16 && r < 110 && g < 110 && b < 110) dark++; if (y > 5 && y < 16 && r > 235 && g > 235 && b > 235) white++; if (Math.hypot(r - want[0], g - want[1], b - want[2]) < 70) accent++; }
+      return { name, dark, white, accent };
+    })));
+    check(`4 ${name}：32px でも、瞳・白目・差し色が画素として残る（14体）`, px.length === 14 && px.every((q) => q.dark >= 2 && q.white >= 2 && q.accent >= 3), JSON.stringify(px));
+    await page.waitForSelector('#pl-sample #pl-rows');
     check(`4 ${name}：はみ出さない・外部への通信なし・noindex`, (await fits(page)) && !out.length && v.robots === 'noindex');
     await ctx.close();
-  }
+  }));
+
+  /* 5. 証人の声と、初めての出会いの場面。使徒 8章：教父4人とヨセフス */
+  const ACTS = '手元の翻訳の目印\n使徒 8章', w = C.witnesses(PI.select(ix, 'ACT', 8, null, null)), pasted = ACTS;
+  await Promise.all([['PC', { deviceScaleFactor: 2 }], ['iPhone', { ...devices['iPhone 13'], defaultBrowserType: undefined }]].map(async ([name, opts]) => {
+    const { ctx, page } = await open({ rows: [], out: true }, opts);
+    await page.fill('#pl-input', ACTS); await page.click('#pl-go'); await page.waitForSelector('#pl-voice [data-face]');
+    const faces = await page.$$eval('#pl-voice [data-face]', (l) => l.map((x) => ({ key: x.dataset.face, label: x.getAttribute('aria-label'), on: x.getAttribute('aria-pressed'), w: x.querySelector('svg').getBoundingClientRect().width, jos: x.classList.contains('pl-josephus') })));
+    check(`5 ${name}：未ログインでも、証人の顔が時代順に並ぶ（32〜48px）。既定は一番古い人。ヨセフスは最後に分ける`, w.length === 5 && faces.map((f) => f.key).join() === w.map((e) => e.author_en).join() && faces.map((f) => f.on).join() === 'true,false,false,false,false' && faces.every((f, i) => f.w >= 32 && f.w <= 48 && f.jos === (i === 4) && f.label === w[i].author_ja), JSON.stringify(faces));
+    let ok = true;
+    for (const e of w) {
+      await page.locator(`#pl-voice [data-face="${e.author_en}"]`).click();
+      const s = await page.$eval('.pl-said', (x) => ({ who: x.querySelector('.pl-who').textContent, line: x.querySelector('.pl-quote').textContent, text: x.textContent, big: x.querySelector('.pl-scene-pic').getBoundingClientRect().width / 1.2, up: x.querySelector('.pl-scene-pic').getBoundingClientRect().top < x.getBoundingClientRect().top }));
+      const ja = json(e.file).ja[e.id], body = s.line.replace(/……$/, '');
+      ok = ok && s.who === `${e.author_ja}は、こう書いています` && ja.includes(body) && body.length <= 60 && s.line === C.lineOf(ja, pasted).text && s.text.includes(`『${e.work_ja}』`) && s.text.includes('未確認の下訳') && s.text.includes('言及') === (e.grade === 'B') && s.text.includes(e.era) && s.big >= 96 && s.up;
+    }
+    check(`5 ${name}：顔を押すと切り替わり、大きい絵はカードの縁に重なる。一行は実際の訳文の一部（出典・未確認の下訳・言及の印つき）`, ok);
+    const sc = await page.$$eval('#pl-meet .pl-scene', (l) => l.map((x) => ({ who: x.querySelector('.pl-who').textContent, w: x.querySelector('.pl-scene-pic').getBoundingClientRect().width / 1.2, stage: x.querySelector('.pl-scene-pic').dataset.stage, text: x.textContent })));
+    check(`5 ${name}：初めて出会った証人の場面が、時代順に出る（出会いの姿・時代・土地・紹介・一行・出典・未確認）`, sc.map((x) => x.who).join() === w.map((e) => e.author_ja).join() && sc.every((x) => x.w >= 128 && x.stage === '1' && /時代 .*土地 .*出典 /s.test(x.text) && x.text.includes('未確認の下訳')), JSON.stringify(sc.map((x) => x.who)));
+    const words = await page.evaluate(() => ['pl-voice', 'pl-meet'].map((i) => { const c = document.getElementById(i).cloneNode(true); c.querySelectorAll('.pl-quote, .pl-src, .pl-intro').forEach((x) => x.remove()); return c.textContent; }).join(''));
+    check(`5 ${name}：数字・割合・段階の言葉が無く、はみ出さない`, !/\d|％|%|段階|あと|バッジ/.test(words) && (await fits(page)), words);
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `voice-${name}.png`), fullPage: true });
+    await page.locator('#pl-voice [data-full]').click(); await page.waitForFunction(() => { const r = document.activeElement.getBoundingClientRect(); return document.activeElement.dataset.id && r.top < innerHeight && r.bottom > 0; }, null, { timeout: 5000 }).catch(() => {});
+    check(`5 ${name}：「全文を読む」で、同じ引用のカードへ移る`, (await page.evaluate(() => document.activeElement.dataset.id)) === w[4].id && (await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; })));
+    await page.click('#pl-again'); await page.fill('#pl-input', ACTS); await page.click('#pl-go'); await page.waitForSelector('#pl-voice [data-face]');
+    check(`5 ${name}：同じ画面でもう一度貼っても、場面は出ない`, !(await page.locator('#pl-meet').isVisible()));
+    await ctx.close();
+  }));
 
   check('画面のエラーなし', !errors.length, errors.slice(0, 3).join(' / '));
   await browser.close();
