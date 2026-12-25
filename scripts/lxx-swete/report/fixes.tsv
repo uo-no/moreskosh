@@ -103,6 +103,9 @@ GEN	GEN 38:2	glyph	人手	ἒλαβεν	ἔλαβεν	Swete 印刷版で確認
 GEN	GEN 37:35	glyph	人手	λέγων ὂτι	λέγων ὅτι	Swete 印刷版で確認
 GEN	GEN 37:35	supply	人手	Πετρεφῇ σπάδοντι	Πετρεφῇ τῷ σπάδοντι	Swete 印刷版で確認
 GEN	GEN 37:35	relabel	人手	αὐτοῦ. οἱ δὲ Μαδιηναῖοι	αὐτοῦ. ³⁶οἱ δὲ Μαδιηναῖοι	36節の番号の印が電子化で抜けている。Swete 印刷版（第1巻73頁）で確認。印を戻すと、節の分割は clean.cjs の split が行う
+GEN	GEN 37:33	supply	人手	υἱοῦ ἐστιν	υἱοῦ μού ἐστιν	Swete 印刷版で確認
+GEN	GEN 37:34	glyph	人手	Ιακὼβ	Ἰακὼβ	Swete 印刷版で確認
+GEN	GEN 37:34	supply	人手	ἐπὶ ὀσφὺν	ἐπὶ τὴν ὀσφὺν	Swete 印刷版で確認
 GEN	GEN 32:1	move	人手	GEN 31:55 Καὶ Ἰακὼβ ἀπῆλθεν	GEN 32:1 Καὶ Ἰακὼβ ἀπῆλθεν	
 GEN	GEN 15:20	split	機械	18 20	18／20	
 GEN	GEN 37:36	split	機械	35 ³⁶	35／36	
@@ -1039,7 +1042,6 @@ NUM	NUM 17:4	latin	人手	μnρτυρίου	μαρτυρίου
 NUM	NUM 22:28	latin	人手	Tt	Τί	
 NUM	NUM 23:17	latin	人手	Ti	Τί	
 NUM	NUM 29:17	glyph	人手	β',	β΄,	
-NUM	NUM 26:22	siglum	半機械	ὁ Σ δῆμος	ὁ δῆμος	
 NUM	NUM 29:17	glyph	人手	ἰδ’	ιδ΄	
 NUM	NUM 1:26	dup	人手	υἱοῖς υἱοῖς	υἱοῖς	Swete 印刷版で確認
 NUM	NUM 4:12	dup	人手	ὅσα ὅσα	ὅσα	Swete 印刷版で確認
@@ -1109,6 +1111,8 @@ NUM	NUM 26:35	glyph	人手	Σύχειμ	Σύχεμ	Swete 印刷版で確認
 NUM	NUM 26:36	supply	人手	Συμαέρ, ὁ	Συμαέρ, δῆμος ὁ	Swete 印刷版で確認
 NUM	NUM 26:37	glyph	人手	Σαλπαἀδ	Σαλπαάδ	Swete 印刷版で確認
 NUM	NUM 26:37	glyph	人手	Μάλα	Μαλὰ	Swete 印刷版で確認
+NUM	NUM 26:22	merge	人手	Σάρεδ, δῆμος ὁ Σ δῆμος	δῆμος	電子化で、印刷版の最後の行の頭（Σάρεδ, δῆμος ὁ Σ）が行の後ろに回っている。Swete 印刷版で確認。語は次の直しで元の場所に戻す
+NUM	NUM 26:22	merge	人手	τῷ αρεδεί.	τῷ Σάρεδ, δῆμος ὁ Σαρεδεί·	Swete 印刷版で確認
 NUM	NUM 1:8	punct	機械	Σωγάρ ·	Σωγάρ·	
 NUM	NUM 1:32	punct	機械	κεφαλὴν ,	κεφαλὴν,	
 NUM	NUM 2:18	breathing	機械	’Eλεισαμὰ	Ἐλεισαμὰ	
@@ -1696,6 +1700,7 @@ JOS	JOS 6:26	supply	人手	λέγων ὁ	λέγων Ἐπικατάρατος �
 JOS	JOS 6:26	supply	人手	ἐν τῷ αὐτοῦ	ἐν τῷ πρωτοτόκῳ αὐτοῦ	Swete 印刷版で確認
 JOS	JOS 7:4	glyph	人手	Γαῖ.	Γαί.	Swete 印刷版で確認
 JOS	JOS 7:5	glyph	人手	ἄνδρες Γᾶ	ἄνδρες Γαὶ	Swete 印刷版で確認
+JOS	JOS 7:6	glyph	人手	καί οἱ	καὶ οἱ	Swete 印刷版で確認
 JOS	JOS 1:12	stray	機械	’		
 JOS	JOS 2:9	sign	機械	¶		
 JOS	JOS 2:15	sign	機械	§		
@@ -1806,7 +1811,7 @@ JOS	JOS 24:17	iota	半機械	ἧ	ᾗ
 JOS	JOS 24:33a	iota	半機械	τῆ	τῇ	
 JOS	JOS 24:33b	iota	半機械	κύκλω	κύκλῳ	
 JDG	JDG 2:1	glyph	人手	(??)		
-JDG	JDG 4:6	merge	人手	σοι(καὶ)ἀπελεύσῃ	σοι (καὶ) ἀπελεύσῃ	
+JDG	JDG 4:6	merge	人手	σοι(καὶ)ἀπελεύσῃ	σοι καὶ ἀπελεύσῃ	括弧は電子化の元になった本（oldtestamentingr01swetuoft）への手書きの書き込み。別の本のスキャン（oldtestamentingr01swet、第1巻484頁）に括弧は無い
 JDG	JDG 6:27	merge	人手	ποιῆσαι(ἡμέρας,)	ποιῆσαι (ἡμέρας,)	
 JDG	JDG 6:27	glyph	人手	τῆς . πόλεως	τῆς πόλεως	
 JDG	JDG 9:2	latin	人手	Tt	Τί	
@@ -1864,6 +1869,7 @@ JDG	JDG 4:8	glyph	人手	πορευθῃς	πορευθῇς	Swete 印刷版で�
 JDG	JDG 4:8	glyph	人手	ἐροῦ	ἐμοῦ	Swete 印刷版で確認
 JDG	JDG 4:6	glyph	人手	Νεξθαλεὶ	Νεφθαλεὶ	Swete 印刷版で確認
 JDG	JDG 4:7	glyph	人手	κα παραδώσω	καὶ παραδώσω	Swete 印刷版で確認
+JDG	JDG 4:5	glyph	人手	Βαμά	Βαμὰ	Swete 印刷版で確認
 JDG	JDG 8:1	move	人手	JDG 7:25 καὶ	JDG 8:1 καὶ	
 JDG	JDG 12:1	move	人手	JDG 11:40 καὶ ἐβόησεν ἀνὴρ Ἐφράιμ, καὶ παρῆλθαν εἰς	JDG 12:1 καὶ ἐβόησεν ἀνὴρ Ἐφράιμ, καὶ παρῆλθαν εἰς	
 JDG	JDG 14:1	move	人手	JDG 13:25 Καὶ κατέβη Σαμψὼν	JDG 14:1 Καὶ κατέβη Σαμψὼν	
@@ -3088,6 +3094,7 @@ RUT	RUT 4:17	iota	半機械	τῆ	τῇ
 1CH	1CH 28:7	glyph	人手	κάὶ	καὶ	Swete 印刷版で確認
 1CH	1CH 28:8	glyph	人手	ἴνα	ἵνα	Swete 印刷版で確認
 1CH	1CH 28:13	glyph	人手	ἐβημεριῶν	ἐφημεριῶν	Swete 印刷版で確認
+1CH	1CH 28:15	glyph	人手	λύχναων	λύχνων	Swete 印刷版で確認
 1CH	1CH 12:8	split	機械	7 ⁸	7／8	
 1CH	1CH 20:3	split	機械	2 ³	2／3	
 1CH	1CH 24:24	split	機械	23 ²⁴	23／24	
@@ -3583,6 +3590,7 @@ ISA	ISA 51:18	glyph	人手	ὦν ἔτεκες	ὧν ἔτεκες	Swete 印刷�
 ISA	ISA 51:19	glyph	人手	συνλυπηθησεται	συνλυπηθήσεται;	Swete 印刷版で確認
 ISA	ISA 51:19	glyph	人手	μάχαιρα τίς	μάχαιρα· τίς	Swete 印刷版で確認
 ISA	ISA 51:19	glyph	人手	σε :	σε;	Swete 印刷版で確認
+ISA	ISA 51:13	glyph	人手	τὴν γῆν καὶ	τὴν γῆν· καὶ	Swete 印刷版で確認
 ISA	ISA 9:10	split	機械	9 10	9／10	
 ISA	ISA 13:20	split	機械	19 20	19／20	
 ISA	ISA 22:24	split	機械	23 24	23／24	
@@ -3770,6 +3778,7 @@ JER	JER 23:15	iota	半機械	τῆ	τῇ
 JER	JER 31:7	iota	半機械	ἀποικία	ἀποικίᾳ	
 JER	JER 39:17	iota	半機械	τῆ	τῇ	
 JER	JER 51:34	iota	半機械	καθαιρῶ	καθαιρῷ	
+JER	JER 42:2	annotation	人手	αὐλῶν αὐλός n-p---fg-	αὐλῶν αὐλή n-p---fg-	主の家の庭の一つ（μίαν τῶν αὐλῶν）。GLAUx は同形の αὐλός（笛）を当てている。性は初めから女性なので、見出し語だけを直す
 LAM	LAM 2:5	latin	人手	H ’Ἐγενήθη	Ἥ. Ἐγενήθη	
 LAM	LAM 2:8	glyph	人手	‟Ηθ.	Ἥθ.	
 LAM	LAM 2:20	latin	人手	ἐπίcβλεψον	ἐπίβλεψον	
