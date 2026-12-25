@@ -650,7 +650,6 @@ function _wlvDrawerClose() {
     if (_mia) _mia.classList.remove('drawer-open');
     _expandInlineTranslation();
 }
-let _wlvChipData      = [];   /* _buildFlowTabHTML で生成した chip 配列を保持 */
 /* Phase VR-4B-5: 現在選択中 chip の scope words（gfBlock/verseBlock/_wlvWordCache の
    優先順位で解決済み）。_mobileInspectorDetail から _fillMvvReadingSlot
    へ、_wlvChipClick が解決した scope と同じ words 配列を橋渡しするためのグローバル。 */
@@ -847,11 +846,3 @@ function _getVerseSource(colA, jpData, elData, missing) {
        （訳文JSONを持たない）。判定を _isGreekReadingMode() に集約。 */
     return _isGreekReadingMode(colA.kind) ? _buildFlowJpData(elData, missing) : jpData;
 }
-
-
-/*
- * loadBook — 汎用ブック読み込み関数
- *   loadBook('JHN')                  … 既定値（'JA1955'）で読み込み
- *   loadBook('JHN', 'NKJ2017')       … 指定翻訳で読み込み
- *   loadBook('JHN', 'NKJ')           … 口語訳等を明示指定
- */

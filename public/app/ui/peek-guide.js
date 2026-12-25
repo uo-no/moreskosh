@@ -1073,7 +1073,7 @@ function _wlvChipClick(chipEl, tokenId) {
         }
         /* Phase ESM-18: ドロワーはLayer 1（Greek/Gloss/詳しく見る導線のみ）に限定する。
            resonance文（Wallace Reading Notesと同一生成経路）はLayer 2（StudyPanel）の
-           責務のため、ここでは注入しない（_fillWlvResonance の呼び出しを停止）。 */
+           責務のため、ここでは注入しない。 */
         if (ddReso) ddReso.textContent = '';
         drawer.classList.add('visible');
         _syncStudyVerseNav();

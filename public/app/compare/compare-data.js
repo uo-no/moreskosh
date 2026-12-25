@@ -65,12 +65,6 @@
     return { book: key, ch, from, to };
   }
 
-  function formatRef(r) {
-    if (!r) return '';
-    if (r.from === r.to) return `${r.book}.${r.ch}.${r.from}`;
-    return `${r.book}.${r.ch}.${r.from}-${r.to}`;
-  }
-
   /* 箇所URL（#643）：/prep/{書名コード小文字}/{範囲}。範囲は「-」で区切った数を位置で読む。
        章のみ        /prep/luk/1          → { book:'LUK', ch:1, from:1, to:Infinity }
        1節           /prep/luk/1-1        → { ch:1, from:1, to:1 }
@@ -385,24 +379,11 @@
    * 著者プロファイル（#548）：sense-by-author.json（sense-map の割り当てを著者別に数えた既存データ）を引くだけ。
    * 解釈・評価はしない（数と分布だけを返す）。
    *   authorOfBook(data, book) → meta.groups の1件 か null
-   *   authorSummary(data, authorId) → { total（その著者の全件数）, lemmas（その著者が使う見出し語数） }
    *   senseByAuthor(data, strong, senseId) → [{ id, label, count }]（meta.groups の順。0 件の著者も 0 で返す）か null
    */
   function authorOfBook(data, book) {
     const gs = data && data.meta && Array.isArray(data.meta.groups) ? data.meta.groups : [];
     return gs.find((g) => Array.isArray(g.books) && g.books.includes(book)) || null;
-  }
-  function authorSummary(data, authorId) {
-    let total = 0, lemmas = 0;
-    const L = (data && data.lemmas) || {};
-    for (const k of Object.keys(L)) {
-      let n = 0;
-      const ss = L[k].senses || {};
-      for (const sid of Object.keys(ss)) n += Number(ss[sid][authorId] || 0);
-      total += n;
-      if (n > 0) lemmas++;
-    }
-    return { total, lemmas };
   }
   function senseByAuthor(data, strong, senseId) {
     const gs = data && data.meta && Array.isArray(data.meta.groups) ? data.meta.groups : [];
@@ -1051,11 +1032,11 @@
     SYN_ROLE_JA, synArgLabelJa, synSigLabelJa, synPrepLabelJa, pct, synDist, synCandLabel, syntaxFor,
     MORPH_JA, POS_JA,
     parseNa28Loc, na28ForRange, na28Excerpt,
-    authorOfBook, authorSummary, senseByAuthor,
+    authorOfBook, senseByAuthor,
     indexByStrong, senseLabelsOf, coocFor,
     parseMyText, parseImported, segVerses, resolveBookName, countChars, splitByWeights, BIBLECOM_VERSIONS, BIBLECOM_BOOK_ALIAS,
     TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
-    parseRef, formatRef, parsePlacePath, placePath, rangeExists, verseNumbers, clampRange, shiftRange,
+    parseRef, parsePlacePath, placePath, rangeExists, verseNumbers, clampRange, shiftRange,
     morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
     buildCards, lemmaStrongsFor, expandCandidates, SENSE_CANDIDATES_NOTE,
     COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,

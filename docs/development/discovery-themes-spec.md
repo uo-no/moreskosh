@@ -1,5 +1,7 @@
 # Phase UX-10-1A — Discovery Theme Data Specification
 
+> **2026-12-25：この文書の対象（コードとデータ）は、使う画面が無いため削除した（#803）。以下は当時の記録。**
+
 **作成日**: 2026-07-14  
 **種別**: データ仕様書  
 **対象ファイル**: `assets/data/discovery-themes.json`  

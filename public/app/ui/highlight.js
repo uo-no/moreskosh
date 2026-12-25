@@ -125,14 +125,8 @@ function _applyPanelFlowHighlights(rootEl, words, book, ch, vNum) {
     });
 }
 
-/* AppState から現在の書物・章を返す。{book, chapter} または null */
-function _hlCurrentContext() {
-    const loc = AppState.location;
-    if (!loc || !loc.book || loc.chapter == null) return null;
-    return { book: loc.book.key, chapter: Number(loc.chapter) };
-}
-
-/* _currentVerseRef() に相当するが {book, chapter, verse} を構造で返す */
+/* 選択中の節の位置を {book, chapter, verse} の構造で返す。
+   章は選択した節の章を優先し、無いときだけ表示中の章を使う（連続章でも正しい位置にする） */
 function _hlCurrentVersePos() {
     const book = AppState.location?.book?.key;
     if (!book) return null;

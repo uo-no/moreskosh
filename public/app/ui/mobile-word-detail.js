@@ -192,8 +192,7 @@ function _mobileInspectorDetail(greek, rawMorph, ref, lemma) {
     _fillMvvLevel2Slot(_mvvResolvedId, _tokenVerseIdForRef(AppState.inspect.data?.ref || ref), AppState.inspect.data?.lemma);
 }
 
-/* Phase F-3: 語A解析中に語Bへ移動した場合、古い非同期結果の誤注入を防ぐ世代カウンタ。
-   Level2 ドロワー用 _wlvResonanceGen とは独立させ、相互キャンセルを避ける。 */
+/* Phase F-3: 語A解析中に語Bへ移動した場合、古い非同期結果の誤注入を防ぐ世代カウンタ。 */
 let _mvvReadingGen = 0;
 
 /**
@@ -375,9 +374,6 @@ async function _fillMvvLevel2Slot(resolvedId, verseId, lemma) {
         if (myGen !== _mvvLevel2Gen) return;
 
         const lexEntry   = resolvedId ? _lexiconData?.[resolvedId] : null;
-        const contexts   = lexEntry?.contexts || {};
-        const synopticRefs = contexts.synoptic_refs || [];
-        const paulineRefs  = contexts.pauline_refs  || [];
 
         const _enUiAbbottMvv = window.I18N && I18N.lang !== 'ja';
         const _abbottDigitsMvv = resolvedId ? resolvedId.replace(/^grc:G/i, '') : '';
@@ -455,7 +451,6 @@ function _renderMobileWordDetail(d) {
 
     /* Morphological candidates — Desktop _renderReadingNotes と同じ生成ロジック */
     const JPN_FULL_MC = _morphFull();
-    const PERSON_JP_MC = _morphFull().person;
     let morphCandidatesHTML = '';
     if (Array.isArray(d.morphCandidates) && d.morphCandidates.length > 0) {
         const candItems = d.morphCandidates.map(c => {
@@ -477,9 +472,6 @@ function _renderMobileWordDetail(d) {
     }
 
     const hasStudyDetails = !!(d.lemma || d.strong || morphTags || morphCandidatesHTML);
-
-    /* 日本語代表語義は画面ヘッダーに表示済み。StudyPanel内では重複表示しない。 */
-    const shownLabel = '';
 
     /* 辞書的な説明は辞書全文のみを表示する。 */
     return `
@@ -521,30 +513,6 @@ function _renderMobileWordDetail(d) {
         </details>` : ''}
 
       </div>`;
-}
-
-/* ── 原語タブ ── */
-function _buildGreekTabHTML(words) {
-    const JPN_POS = { V:'動詞', N:'名詞', A:'形容詞', R:'関代', P:'代名', T:'冠詞', D:'指代', ADV:'副詞', PREP:'前置', CONJ:'接続', PRT:'添語' };
-    /* Stage B: 原語タブも Engine を日本語の SSOT にする（cache 再利用） */
-    const _gtResolved = _getVerseResolved(words);
-    const rows = words.map((w, _gi) => {
-        const pos     = (w.morph || '').split('-')[0];
-        const posJpn  = JPN_POS[pos] || pos;
-        const strong  = normalizeStrong(w.strong);
-        const jaWord  = (_gtResolved && _gtResolved[_gi] &&
-                         typeof _gtResolved[_gi].japanese === 'string')
-            ? _gtResolved[_gi].japanese
-            : (w.japanese || '—');
-        return `<div style="display:flex;align-items:baseline;gap: var(--space-sm);padding: var(--space-xs) 0;border-bottom:1px solid rgba(0,0,0,0.04);">
-            <span style="font-family: var(--font-greek);font-size:var(--text-title);color:var(--text-main);min-width:80px;flex-shrink:0;">${w.text || ''}</span>
-            <span style="font-size: var(--text-caption);color:var(--text-sub);flex:1;">${jaWord}</span>
-            <span style="font-size: var(--text-caption);color:var(--text-sub);opacity: var(--opacity-secondary);flex-shrink:0;">${posJpn}</span>
-        </div>`;
-    }).join('');
-    return `<div style="font-size: var(--text-caption);font-weight:600;letter-spacing:0.06em;color:var(--text-sub);opacity: var(--opacity-secondary);margin-bottom: var(--space-sm);">${_T('ui.originalText', '原語一覧')}</div>
-    ${rows}
-    <p style="font-size: var(--text-caption);color:var(--text-sub);opacity: var(--opacity-secondary);margin-top: var(--space-sm);">${_T('ui.clickWordForDetails', '語をクリックすると詳細が開きます（通常タブ）')}</p>`;
 }
 
 /**

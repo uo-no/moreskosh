@@ -38,39 +38,6 @@ function _renderStaticIcons() {
     });
 }
 
-/**
- * buildInfoCard({ title, iconName, body })
- *   title    {string} — section label
- *   iconName {string} — Material Symbols ligature name (e.g. "menu_book") or emoji fallback
- *   body     {string|HTMLElement} — inner HTML string or DOM node for .info-card-body
- *
- * Returns an HTMLElement (.info-card) that collapses/expands on header click.
- * Requires components.css to be loaded.
- */
-function buildInfoCard({ title, iconName, body }) {
-    const card = document.createElement('div');
-    card.className = 'info-card';
-
-    const iconHtml = `<span class="info-card-icon material-symbols-outlined">${_escH(iconName)}</span>`;
-
-    card.innerHTML = `
-        <div class="info-card-head" onclick="this.parentElement.classList.toggle('open')">
-            ${iconHtml}
-            <span class="info-card-title">${_escH(title)}</span>
-            <span class="info-card-arrow">${icon('chevronDown')}</span>
-        </div>
-        <div class="info-card-body"></div>`;
-
-    const bodyEl = card.querySelector('.info-card-body');
-    if (typeof body === 'string') {
-        bodyEl.innerHTML = body;
-    } else if (body instanceof Node) {
-        bodyEl.appendChild(body);
-    }
-
-    return card;
-}
-
 function _escH(s) {
     return String(s == null ? '' : s)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')

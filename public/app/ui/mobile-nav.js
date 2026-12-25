@@ -1,8 +1,3 @@
-async function loadBook(book, translation = 'JA1955') {
-    const ch = AppState.location.chapter || 1;
-    return await _fetchTranslation(translation, book, String(ch));
-}
-
 function _applyTransMode(mode) {
     _transMode = mode;
     const area = document.getElementById('main-reading-area');

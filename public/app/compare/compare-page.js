@@ -71,7 +71,6 @@
   /* #757：七十人訳（LXX、Swete 版）。データの読み込み・節の並べ方・文言は compare-lxx.js。どの章でも選択肢に出し、読めなかったときは面の中に出す */
   const LXX_KEY = 'lxx:swete';
   const LX = window.CompareLxx;
-  const OT_LANES = ['heb', 'otcmp'];   /* #693・#701：赤版のあるとき、旧約の面に出す単位（それ以外は自分の訳文 'mine'）。#705：面のタブは［○○を読む｜1節ずつ比較して読む］の2つで、「読む」の中身（ヘブライ語／自分の訳文／取り込んだ訳）は S.otRead で選ぶ */
   const GENRES = [
     { id: 'text', label: '本文', units: ['read', 'text'] },
     { id: 'dict', label: '辞書', units: ['dict'] },
