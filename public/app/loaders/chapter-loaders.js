@@ -2,8 +2,6 @@
 let _apparatusData         = null;  // apparatus.json キャッシュ（初回のみ fetch）
 let _apparatusLoadP        = null;  // 進行中 fetch Promise
 // 本文批評欄の非同期世代はコンテナごとに保持し、PC/Mobile 間の競合を防ぐ。
-let _apparatusJaData       = null;  // apparatus-ja.json キャッシュ（失敗時は null のまま）
-let _apparatusJaLoadP      = null;  // 進行中 fetch Promise
 let _apparatusJaAllData    = null;  // 4データセット統合キャッシュ（失敗時は null のまま）
 let _apparatusJaAllLoadP   = null;  // 進行中 fetch Promise
 let _apparatusLemJaData    = null;  // apparatus-lem-ja.json キャッシュ（失敗時は null のまま）
@@ -49,15 +47,6 @@ function _loadJsonCached(cache, key, url) {
     _jsonLoadInflight.set(url, p);
     return p;
 }
-/* ── VR-6-C: Flow Tree runtime asset loader（chapter 単位 JSON）──
-   token ref → BOOK/chapter → public/assets/data/flow-tree/{BOOK}/{ch}.json を fetch し、
-   refIndex から所属 sentence root を得る。nodesById は保存 JSON に持たせず
-   root walk で再構築する（schema 非変更）。
-   すべて Failure Mode（fetch 失敗・不正・不在は null/''）で静かに失敗する。 */
-const _flowTreeChapterCache = {};
-function _loadFlowTreeChapter(book, chapter) {
-    return _loadJsonCached(_flowTreeChapterCache, book + '/' + chapter, `../assets/data/flow-tree/${book}/${chapter}.json`);
-}
 /* #105: 404＝データ無し（null を確定）、それ以外の非OKは一時的な失敗として投げる（呼び出し側の catch でキャッシュを解除して再試行可能にする） */
 function _okJsonOrNull(r) {
     if (r && r.ok) return r.json();
@@ -73,18 +62,6 @@ async function _loadApparatusData() {
         .then(d => { _apparatusData = d; return d; })
         .catch(() => { _apparatusLoadP = null; return null; });
     return _apparatusLoadP;
-}
-
-/** apparatus-ja.json を一度だけ fetch してキャッシュする。
- *  失敗時は null を返す — apparatus.json の表示は影響を受けない（静寂優先）。 */
-async function _loadApparatusJaData() {
-    if (_apparatusJaData) return _apparatusJaData;
-    if (_apparatusJaLoadP) return _apparatusJaLoadP;
-    _apparatusJaLoadP = fetch('../assets/data/apparatus-ja.json')
-        .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(d => { _apparatusJaData = d; return d; })
-        .catch(() => { _apparatusJaLoadP = null; return null; });
-    return _apparatusJaLoadP;
 }
 
 /** apparatus-ja の4データセット（manual + Phase 1〜3）を並列 fetch してマージする。
@@ -415,7 +392,7 @@ function _loadRkOffsets(book) {
     if (!book) return Promise.resolve(null);
     return _loadJsonCached(_rkOffsetsCache, book, `../assets/data/rk-offsets/${book}.json`);
 }
-/* SR 章データキャッシュ（DA の _flowTreeChapterCache と同パターン） */
+/* SR 章データキャッシュ */
 const _srChapterCache = {};
 function _loadSrChapter(book, chapter) {
     return _loadJsonCached(_srChapterCache, book + '/' + chapter, `../assets/data/sr/${book}/${chapter}.json`);
@@ -433,8 +410,6 @@ function transDataPath(transId, book, ch) {
     return `../translations/${transId}/${book}/${ch}.json`;
 }
 /*
- *   loadBook(book, translation) のエイリアスとして機能する。
- *
  *   translations/{transId}/{book}/{ch}.json を fetch する。
  *   失敗した場合は null を返す。
  */

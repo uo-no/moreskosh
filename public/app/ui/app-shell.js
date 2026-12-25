@@ -260,17 +260,6 @@ function _showToast(message, duration = 2000) {
 }
 function _showShareToast() { _showToast('URLをコピーしました'); }
 
-/* 現在開いている節の ref を構造フィールド（bookKey/ch/verse）から組み立てる（ref パース禁止のSSOT原則に従う） */
-function _currentVerseRef() {
-    const bookKey = AppState.location.book ? AppState.location.book.key : '';
-    /* Phase 3-6-J: 選択した節のchapterを使う（連続章でスクロール位置が前章でも正しい参照を生成する）。
-       selectedVerse.ch は toBrowsing() で確定している。null の場合のみ location.chapter にフォールバック。 */
-    const ch = AppState.selectedVerse?.ch ?? (AppState.location.chapter != null ? AppState.location.chapter : '');
-    const vNum = AppState.selectedVerse.vNum;
-    if (!bookKey || ch === '' || ch == null || vNum == null) return null;
-    return `${bookKey} ${ch}:${vNum}`;
-}
-
 
 // ギリシャ語データが存在する書物のキーセット
 const GREEK_BOOKS = new Set([
@@ -435,11 +424,6 @@ function updateHeader(view) {
     const label = view === 'bible' ? _bibleHeaderLabel() : _viewLabel(view);
     const tabLabel = _truncateTabLabel(label, 20);
     document.title = tabLabel ? `${tabLabel}｜${_T('app.name', 'BibleGreen')}` : _T('app.name', 'BibleGreen');
-    /* view-title は互換のため維持（該当要素が無い環境でも安全な no-op）。
-       将来復活した場合に備え、こちらは短縮前のフルlabelを使う
-       （フルタイトルは変更しない、という原則のため）。 */
-    const titleEl = document.getElementById('view-title');
-    if (titleEl) titleEl.innerText = label;
     /* #833：画面に見えない大見出し（タブの題と同じ名前） */
     const h1 = document.getElementById('reading-h1');
     if (h1) h1.textContent = label;
@@ -833,11 +817,6 @@ function _refTitle(key, ch, verse) {
     if (window.I18N && window.I18N.lang !== 'ja') return _bookShortName(key) + ' ' + ch + ':' + verse;
     return (BOOK_SHORT[key] || key) + ch + '章' + verse + '節';
 }
-function _bookChapterLabel(loc) {
-    if (!loc.book || loc.chapter === null) return '本文';
-    const short = _T('bookshort.' + loc.book.key, BOOK_SHORT[loc.book.key] || loc.book.name);
-    return (window.I18N && window.I18N.lang !== 'ja') ? short + ' ' + loc.chapter : short + loc.chapter + '章';
-}
 function _rnFmtRef(tok) {
     const r = tok.ref || '';
     const m = r.match(/^([A-Z0-9]+)\s+(\d+):(\d+)/);
@@ -893,8 +872,6 @@ function _sbSyncNavHeaders() {
         if (el) el.classList.toggle('active', !isNt);
     });
 }
-
-function sbGoBack(layer) { sbGoTo(layer); }
 
 /* キュー #784：サイドメニューの行・章（role="button" の div）を Enter／Space で押せるようにする。
    押すと階層が替わって今の行が隠れるので、そのときは新しい階層の先頭へフォーカスを移す。 */

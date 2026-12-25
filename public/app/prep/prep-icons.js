@@ -49,7 +49,6 @@
     search: '<circle cx="10.75" cy="10.75" r="6"/><path d="m15.25 15.25 4.75 4.75"/>',
     export: '<path d="M12 13V8"/><path d="m8.25 8 3.75-4 3.75 4z"/><path d="M5 13.5h3.5V16h7v-2.5H19V19a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/>',   /* #775：下部ナビの「書き出す」 */
   };
-  const NAMES = Object.keys(LINE);
   /* name：アイコンの名前、opts：{ size（px。既定 20）, fill（塗りの形を使う）, cls（足すクラス） } */
   function svg(name, opts) {
     const o = opts || {};
@@ -80,5 +79,5 @@
       img.replaceWith(tmp.firstChild);
     }, { once: true });
   }
-  window.PrepIcons = { svg, NAMES, avatar, bindAvatar };
+  window.PrepIcons = { svg, avatar, bindAvatar };
 })();

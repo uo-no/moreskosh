@@ -11,7 +11,7 @@ function goProximityPage() {
     const book = urlParams.book || '';
     const ch   = urlParams.chapter || '';
 
-    /* AppState.inspect.data から語を取得（後方互換: _inspectData も同じ参照） */
+    /* AppState.inspect.data から語を取得 */
     const inspData = AppState.inspect.data;
     if (inspData && inspData.greek) {
         p.set('word',  inspData.greek);

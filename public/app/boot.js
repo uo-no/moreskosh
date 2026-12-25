@@ -367,7 +367,6 @@ function _mobileSwipeBack() {
    Boundary: Geometry → SVG → DOM → [this code starts here].
    ══════════════════════════════════════════ */
 (function () {
-    var _rafs = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
     var STEP  = 80; /* px per keyboard arrow press */
 
     /* ── State updater ─────────────────────────────────────────────────────
@@ -403,35 +402,6 @@ function _mobileSwipeBack() {
         }
     }
 
-    /* ── rAF-throttled scroll handler ─────────────────────────────────── */
-    function _onScroll(el) {
-        if (!_rafs) { _update(el); return; }
-        var id = _rafs.get(el);
-        if (id) cancelAnimationFrame(id);
-        _rafs.set(el, requestAnimationFrame(function () {
-            _rafs.delete(el);
-            _update(el);
-        }));
-    }
-
-    /* ── ResizeObserver: handles panel open/close and window resize ────── */
-    var _ro = typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(function (entries) {
-            entries.forEach(function (e) { _update(e.target); });
-          })
-        : null;
-
-    /* ── Attach scroll UX to one .role-view element ────────────────────── */
-    function attach(el) {
-        /* Defer to next paint: scrollWidth may not be settled on insertion. */
-        requestAnimationFrame(function () {
-            _update(el);
-            el.addEventListener('scroll', function () { _onScroll(el); },
-                                { passive: true });
-            if (_ro) _ro.observe(el);
-        });
-    }
-
     /* ── Keyboard handler (global delegated) ───────────────────────────── */
     document.addEventListener('keydown', function (e) {
         var el = document.activeElement;
@@ -460,8 +430,6 @@ function _mobileSwipeBack() {
         document.querySelectorAll('.role-view').forEach(_update);
     }, { passive: true });
 
-    /* ── Public API ────────────────────────────────────────────────────── */
-    window._roleScrollUX = { attach: attach };
 })();
 /* ── Phase 5-2-C end ─────────────────────────────────────────────────────── */
 

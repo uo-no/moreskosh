@@ -22,8 +22,6 @@ const TRANSLATIONS = {
        旧URLは _toColumnMode のフォールバックで「語順で読む」に着地する。
        実装（core スクリプト群）は参照閉包を確認してから別途撤去する。 */
 };
-const TRANS_LIST   = Object.entries(TRANSLATIONS).map(([id, t]) => ({ id, name: t.label, code: t.code }));
-const TRANS_LABELS = Object.fromEntries(Object.entries(TRANSLATIONS).map(([id, t]) => [id, t.label]));
 
 /**
  * VR-4-E: Translation Registry — 実際の人手翻訳のみ（'FLOW' を含まない）。

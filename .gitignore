@@ -17,6 +17,9 @@ translations/KAI17/
 # 依存パッケージ
 node_modules/
 
+# Python の一時ファイル
+__pycache__/
+
 # テスト生成物・エディタ設定
 test-results/
 .wrangler/
