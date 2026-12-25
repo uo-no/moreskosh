@@ -22,6 +22,7 @@ const PUB = path.join(ROOT, 'public');
 require(path.join(PUB, 'app/pdf/booklet-builder.js')); // package.json が type: module なので ESM として読まれ、globalThis に載る
 const B = globalThis.BookletBuilder;
 require(path.join(PUB, 'assets/js/translit.js'));
+require(path.join(PUB, 'app/state/nt-corrections.js'));   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 
 const args = process.argv.slice(2);
 const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -56,7 +57,7 @@ function chaptersForGis(D, gis) {
     const c = D.stats.chapters.find((x) => g >= x[2] && g <= x[3]);
     if (c) need.set(c[0] + ' ' + c[1], c);
   }
-  return [...need.values()].sort((a, b) => a[2] - b[2]).flatMap((c) => readJson(`bible_data/nt/${c[0]}/${c[1]}.json`));
+  return [...need.values()].sort((a, b) => a[2] - b[2]).flatMap((c) => NtCorrections.apply(readJson(`bible_data/nt/${c[0]}/${c[1]}.json`)));
 }
 
 function main() {
@@ -69,7 +70,7 @@ function main() {
     if (!m) { console.error('STOP: 範囲の形式が不正: ' + range); process.exit(2); }
     opts.mode = 'range';
     opts.range = { book: m[1], ch: Number(m[2]), v1: m[3] ? Number(m[3]) : null, v2: m[4] ? Number(m[4]) : null };
-    D.chTokens = readJson(`bible_data/nt/${m[1]}/${Number(m[2])}.json`);
+    D.chTokens = NtCorrections.apply(readJson(`bible_data/nt/${m[1]}/${Number(m[2])}.json`));
     /* #482：本文ブロック（口語訳＋アラインメント） */
     D.align = readJsonOrNull(`assets/data/alignment/JA1955/${m[1]}/${Number(m[2])}.json`);
     D.jaText = readJsonOrNull(`translations/JA1955/${m[1]}/${Number(m[2])}.json`);
@@ -92,7 +93,7 @@ function main() {
     if (plan.EX) {
       D.verseIndex = readJson('assets/data/booklet/nt-verses.json');
       const exChs = B.planExamples(plan, D);
-      D.exTokens = exChs.flatMap(([b, c]) => readJson(`bible_data/nt/${b}/${c}.json`));
+      D.exTokens = exChs.flatMap(([b, c]) => NtCorrections.apply(readJson(`bible_data/nt/${b}/${c}.json`)));
       /* #482：代表例の口語訳（その章のアラインメント） */
       D.exAlign = new Map(exChs.map(([b, c]) => [`${b} ${c}`, readJsonOrNull(`assets/data/alignment/JA1955/${b}/${c}.json`)]));
     }

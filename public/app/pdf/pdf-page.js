@@ -42,7 +42,8 @@
         if (!res.ok) throw new Error(`データを読み込めませんでした（${p}：${res.status}）`);
         const text = await res.text();
         if (M) { M.files++; M.bytes += text.length; M.fetchMs += performance.now() - t; }
-        return JSON.parse(text);
+        const data = JSON.parse(text);
+        return p.startsWith('bible_data/nt/') ? NtCorrections.apply(data) : data;   /* #827：新約原文の語の訂正表を重ねる */
       })());
       cache.get(p).catch(() => cache.delete(p));
     }

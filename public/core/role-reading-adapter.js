@@ -97,13 +97,14 @@
       if (gk) shimW.attrs['gk'] = gk;
       var rm = /:(\d+)!(\d+)$/.exec(ev.ref || '');
       if (rm && rm[2] === '1') shimW.attrs['vn'] = rm[1];
-      if (/^V-[^-]*P(-|$)/.test(ev.morph_raw || '')) shimW.attrs['ptc'] = '1';
-      var mc = morphClass(ev.morph_raw);
+      var rawMorph = global.NtCorrections ? global.NtCorrections.morph(id, ev.morph_raw) : ev.morph_raw;   /* #827 */
+      if (/^V-[^-]*P(-|$)/.test(rawMorph || '')) shimW.attrs['ptc'] = '1';
+      var mc = morphClass(rawMorph);
       if (mc) shimW.attrs['class'] = mc;
       applyStructure(shimW, node);
       tokenMeta.set(id, {
         id: id, text: node.text || '', ref: ev.ref || '',
-        rawMorph: ev.morph_raw || ''
+        rawMorph: rawMorph || ''
       });
       return shimW;
     }
