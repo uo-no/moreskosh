@@ -68,11 +68,11 @@ ok(JSON.stringify(inData) === JSON.stringify(Object.keys(PAREN).sort()), `かっ
   for (let i = 0, p = 0; i < rel.length; i += 3) { p += rel[i]; if (p === at) got.push(luk[p + rel[i + 2]].lemma); }
   ok(got.length === 1 && got[0] === 'ἄνθρωπος', `γνοῖ の主語注記：${got}`);
 }
-/* 5. 訂正表：本人確認済みの31語と JHN 8:10 の疑問符。元の値が原文データと一致し、当てると morph と decoded がそろう */
+/* 5. 訂正表：本人確認済みの31語と JHN 8:10 の疑問符、見出し語の取り違え2語（#844）。元の値が原文データと一致し、当てると morph と decoded がそろう */
 {
   require(path.join(ROOT, 'public/app/state/nt-corrections.js'));
   const N = globalThis.NtCorrections, ids = Object.keys(N.TABLE), byId = new Map(toks.map((t) => [t.verseId, t]));
-  ok(ids.length === 32 && ids.filter((v) => !N.TABLE[v].fix.text).length === 31, `訂正表の語数：${ids.length}`);
+  ok(ids.length === 34 && ids.filter((v) => !N.TABLE[v].fix.text && !N.TABLE[v].fix.lemma).length === 31 && ids.filter((v) => N.TABLE[v].fix.lemma).length === 2, `訂正表の語数：${ids.length}`);
   const T = { P: 'present', I: 'imperfect', F: 'future', A: 'aorist', R: 'perfect' }, M = { I: 'indicative', S: 'subjunctive', N: 'infinitive', P: 'participle' }, Nm = { S: 'singular', P: 'plural' }, C = { N: 'nominative', G: 'genitive', D: 'dative', A: 'accusative' }, G = { M: 'masculine', F: 'feminine', N: 'neuter' };
   for (const v of ids) {
     const raw = byId.get(v), e = N.TABLE[v];
@@ -89,6 +89,7 @@ ok(JSON.stringify(inData) === JSON.stringify(Object.keys(PAREN).sort()), `かっ
   ok(N.apply(null) === null && N.apply([{ verseId: 'constructor' }]).length === 1 && N.morph('n40011017001', 'V-PAP-DPN') === 'V-PAI-3P' && N.morph('n40011017002', 'V-X') === 'V-X', '訂正表の部品の素通し');
   /* 生成物（調べる）にも同じ値が入る */
   const L = J('public/assets/data/lookup/nt.json');
+  for (const [v, e] of Object.entries(N.TABLE)) if (e.fix.lemma) { const bi = Number(v.slice(1, 3)) - 40, i = toks.filter((t) => Number(t.verseId.slice(1, 3)) === 40 + bi).findIndex((t) => t.verseId === v); ok(L.lemmas[L.books[bi].l[i]] === e.fix.lemma[1], `lookup/nt.json：${e.ref} の見出し語`); }
   L.books.forEach((bk, bi) => { const own = toks.filter((t) => t.book === bk.b || Number(t.verseId.slice(1, 3)) === 40 + bi); own.forEach((t, i) => { if (N.TABLE[t.verseId]) { const c = N.apply([{ ...t }])[0]; ok(JSON.stringify(L.forms[bk.f[i]]) === JSON.stringify(L.meta.form.map((k) => c[k] || '')), `lookup/nt.json：${t.ref}`); } }); });
   ok(!/;[;\u037e]/.test(read('public/assets/data/lookup/text/JHN.json')), 'lookup/text/JHN.json に疑問符が2つ続く');
   /* 新約の章を読む画面は、必ず訂正表を通す */

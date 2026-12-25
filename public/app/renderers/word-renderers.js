@@ -275,7 +275,7 @@ function _wordToFlowChip(w, i, _bookKey, _ch, _resolved, _words) {
     let _lexGloss = null;
     if (!_enGloss && typeof window !== 'undefined' && window.I18N && I18N.lang !== 'ja'
         && typeof _uiShortGloss === 'function') {
-        _lexGloss = _uiShortGloss(w.lemmaId);
+        _lexGloss = _uiShortGloss(w.lemmaId, w.lemma);
         if (_lexGloss) gloss = _lexGloss;
     }
     /* #103: 非日本語UIでサイドカーにも辞書にも値が無い語は、日本語（jaWord）を

@@ -91,7 +91,7 @@ node scripts/build-static-pages.cjs
 ```
 
 同じ番号の行が2つあるとき、どちらを使うかは `assets/data/lexicon/dict-other-word.json` の `duplicates` に書く（#824）。書いていない重複があると、上の生成器は止まる。
-番号の行が別の語のとき（`entries`、#825）と、1つの番号を2語で使い説明を語ごとに分けるとき（`split`、#837）も同じファイルに書く。語の詳細の見出しと短い意味を語ごとに分ける番号は `scripts/build-reading-lexicon.cjs` の `SPLIT_WORD_IDS`。
+番号の行が別の語のとき（`entries`、#825）と、1つの番号を2語で使い説明を語ごとに分けるとき（`split`、#837）も同じファイルに書く。元の行に無い説明や短い意味を語ごとに書くとき（`words`、#844）も同じ。見出し語の取り違えは、本文データではなく訂正表 `public/app/state/nt-corrections.js` で直す。語の詳細の見出しと短い意味を語ごとに分ける番号は `scripts/build-reading-lexicon.cjs` の `SPLIT_WORD_IDS`。
 
 ### 4-2. 改行コードと末尾の改行
 

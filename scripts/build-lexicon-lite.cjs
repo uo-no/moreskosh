@@ -19,7 +19,8 @@
  *   6. 見出し語が、原文でその番号を使うどの語とも違う項目（#837）の headword を、原文の語（いちばん多いもの）にする
  * 4 では、2つの番号の行が入れ替わっているとき（1622・1623）の gloss_ja を付け替え先の説明から取り、split の番号
  * （行の見出しの語も原文にある）では、その語の説明を byLemma に入れる（#837）。
- * TSV の説明そのものを直した番号（2096）は、直した説明を写す（#837）。
+ * TSV の説明そのものを直した番号（2096）は、直した説明を写す（#837）。見出し語を直した番号（5233）は、gloss_ja も写す（#844）。
+ * 同じ番号の別の語（一覧の words、#844）は、その語の gloss・gloss_ja・abbottSmith を byLemma に入れる。
  * gloss・gloss_ja・abbottSmith など、既存の項目のほかの欄は変えない。
  */
 'use strict';
@@ -27,6 +28,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { abbottLines } = require('./lib/abbott-rows.cjs');
+require('../public/app/state/nt-corrections.js');   /* 新約原文の語の訂正表（globalThis.NtCorrections）。見出し語の訂正（#844）を含む */
 const PUB = path.resolve(__dirname, '../public');
 const NT = path.join(PUB, 'bible_data/nt');
 const LITE = path.join(PUB, 'assets/data/lexicon/lexicon-lite.json');
@@ -37,7 +39,7 @@ for (const book of fs.readdirSync(NT, { withFileTypes: true })) {
   if (!book.isDirectory()) continue;
   for (const f of fs.readdirSync(path.join(NT, book.name))) {
     if (!/^\d+\.json$/.test(f)) continue;
-    for (const t of JSON.parse(fs.readFileSync(path.join(NT, book.name, f), 'utf8'))) {
+    for (const t of NtCorrections.apply(JSON.parse(fs.readFileSync(path.join(NT, book.name, f), 'utf8')))) {
       const e = tokens.get(t.lemmaId) || { n: 0, first: t, lemmas: new Map() };
       e.n++;
       e.lemmas.set(t.lemma, (e.lemmas.get(t.lemma) || 0) + 1);
@@ -78,7 +80,7 @@ function firstSense(desc) {
 
 /* 別の語の説明を外す（#825） */
 const DATA = path.join(PUB, 'assets/data');
-const { entries: other, duplicates } = JSON.parse(fs.readFileSync(path.join(DATA, 'lexicon/dict-other-word.json'), 'utf8'));
+const { entries: other, duplicates, words } = JSON.parse(fs.readFileSync(path.join(DATA, 'lexicon/dict-other-word.json'), 'utf8'));
 const tsvJa = new Map(abbottLines(fs.readFileSync(path.join(DATA, 'abbott-smith.tsv'), 'utf8')).slice(1)
   .map((l) => l.split('\t')).map((c) => [(c[0] || '').trim(), (c[4] || '').trim()]));
 for (const [n, o] of Object.entries(other)) {
@@ -99,6 +101,23 @@ for (const [n, o] of Object.entries(other)) {
 
 /* TSV の日本語の説明そのものを直した番号は、直した説明を写す（#837：2096 Εὕα に εὖγε の説明が入っていた） */
 for (const n of ['2096']) if (lite[`grc:G${n}`]) lite[`grc:G${n}`].abbottSmith = tsvJa.get(n);
+
+/* 見出し語を直した番号（#844：5233 は ὑπερβάλλω → ὑπερβαίνω）は、その番号の行の説明にする */
+for (const n of ['5233']) {
+  const entry = lite[`grc:G${n}`];
+  entry.abbottSmith = tsvJa.get(n);
+  entry.gloss_ja = firstSense(entry.abbottSmith);
+}
+
+/* 同じ番号の別の語（#844）：短い英語・日本語と説明を、語ごとに置く */
+for (const [n, own] of Object.entries(words)) {
+  const entry = lite[`grc:G${n}`];
+  for (const [w, o] of Object.entries(own)) {
+    const e = { ...((entry.byLemma || {})[w] || {}), gloss: o.gloss };
+    if (o.description) { e.abbottSmith = o.description; e.gloss_ja = firstSense(o.description); }
+    entry.byLemma = { ...entry.byLemma, [w]: e };
+  }
+}
 
 /* 番号が重複する項目は、使う行の説明にそろえる（#824） */
 for (const n of Object.keys(duplicates)) {

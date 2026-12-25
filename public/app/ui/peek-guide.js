@@ -11,6 +11,7 @@ let _peekOpenFor = null;
 let _peekChipEl = null;
 let _peekProceed = null;
 let _peekLemmaId = null;
+let _peekLemma = null;   /* 開いている語の見出し語（同じ番号の別の語を分ける。#844） */
 
 /* #80 音訳: 表示専用の小さな span（ギリシャ語 → ラテン文字、決定的変換。Translit は assets/js/translit.js）。
    空なら null（静寂）。UI 言語に依存しない。 */
@@ -58,7 +59,7 @@ function _closeWordPeek() {
     _peekSegEl = null;
     _peekSegSelectedTi = null;
     _peekProceed = null;
-    _peekLemmaId = null;
+    _peekLemmaId = _peekLemma = null;
     document.removeEventListener('pointerdown', _peekOnDocPointerDown, true);
     document.removeEventListener('keydown', _peekOnKeyDown, true);
     window.removeEventListener('scroll', _peekOnScrollOrResize, true);
@@ -114,7 +115,7 @@ function _openWordPeek(chipEl, chip, tokenId, proceed) {
            lite 未到着なら空で作り、_peekEnsureLite が到着後に差し込む。 */
         const gl = document.createElement('div');
         gl.className = 'word-peek-glosses';
-        const en = _uiSenseText(chip.lemmaId);
+        const en = _uiSenseText(chip.lemmaId, chip.lemma);
         if (en) gl.textContent = en; else { gl.hidden = true; _peekEnsureLite(); }
         _ensureUiSenses();
         el.appendChild(gl);
@@ -191,6 +192,7 @@ function _openWordPeek(chipEl, chip, tokenId, proceed) {
     _peekChipEl = chipEl;
     _peekProceed = proceed;
     _peekLemmaId = chip.lemmaId || null;
+    _peekLemma = chip.lemma || null;
     _fgExtOnPeekOpened(more);
 
     /* 回数：辞書データが既にあれば即表示、無ければロードして差し込む */
@@ -297,6 +299,7 @@ function _peekSegSelect(ti) {
     const book = segEl.dataset.jaBook, ch = Number(segEl.dataset.jaCh), v = Number(segEl.dataset.jaV);
     const w = _jaSegToken(book, ch, v, ti);
     _peekLemmaId = w ? (w.lemmaId || null) : null;
+    _peekLemma = w ? (w.lemma || null) : null;
     const line = _peekEl.querySelector('.word-peek-count');
     if (line) {
         const c = _peekCount(_peekLemmaId);
@@ -377,7 +380,7 @@ function _openSegPeek(segEl, tis) {
             /* 非日本語UI: 辞書グロス（ES・SV は senses のみ、EN は bible_data の gloss にも落とす） */
             const gl = document.createElement('div');
             gl.className = 'word-peek-glosses';
-            const en = _uiSenseText(w.lemmaId) || ((I18N.lang === 'en' && typeof w.gloss === 'string' && w.gloss) ? w.gloss : null);
+            const en = _uiSenseText(w.lemmaId, w.lemma) || ((I18N.lang === 'en' && typeof w.gloss === 'string' && w.gloss) ? w.gloss : null);
             if (en) gl.textContent = en; else { gl.hidden = true; _peekEnsureLite(); }
             _ensureUiSenses();
             el.appendChild(gl);
@@ -501,6 +504,7 @@ function _openSegPeek(segEl, tis) {
     _peekSegSelectedTi = tis.length > 1 ? tis[0] : null;
     _peekProceed = () => _jaSegProceed(segEl, tis[0]);
     _peekLemmaId = lemmaIdForCount;
+    _peekLemma = toks[0].lemma || null;
     _fgExtOnPeekOpened(more);
 
     const c0 = _peekCount(_peekLemmaId);
@@ -1061,7 +1065,7 @@ function _wlvChipClick(chipEl, tokenId) {
         if (ddGlosses) {
             if (window.I18N && I18N.lang !== 'ja') {
                 /* 非日本語UI: 語義行は UI 言語の辞書グロス */
-                ddGlosses.textContent = _uiSenseText(chip.lemmaId) || '';
+                ddGlosses.textContent = _uiSenseText(chip.lemmaId, chip.lemma) || '';
                 _ensureUiSenses();
             } else {
                 const _ddGlossArr = chip.lemmaId

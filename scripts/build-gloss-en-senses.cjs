@@ -12,6 +12,7 @@
  *     出力に含めない（実行時は lexicon-lite の gloss へフォールバック）
  *   - 番号の行が別の語のもの（lexicon/dict-other-word.json、#825）は、同じ見出し語の行があればそれを使い、
  *     無ければ出さない
+ *   - 同じ番号の別の語（dict-other-word.json の words、#844）は、「番号:見出し語」のキーにその語の短い英語を置く
  *   - 同じ番号の行が2つあるときは、lib/abbott-rows.cjs が決めた行だけを使う（#824）
  *   - 文法略号・出典略号・つなぎの語だけが残った断片は除く（#825）
  * 再生成: node scripts/build-gloss-en-senses.cjs
@@ -138,7 +139,7 @@ function extractSenses(descEn, strong) {
 const lines = abbottLines(fs.readFileSync(TSV, 'utf8'));
 const header = lines[0].split('\t');
 const enIdx = header.indexOf('description_en');
-const OTHER = JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'dict-other-word.json'), 'utf8')).entries;
+const { entries: OTHER, words: WORDS } = JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'dict-other-word.json'), 'utf8'));
 const rowOf = new Map(lines.slice(1).map((l) => l.split('\t')).map((c) => [(c[0] || '').trim(), c]));
 const out = {};
 let total = 0, withMulti = 0, withOne = 0;
@@ -167,6 +168,7 @@ for (const [id, e] of Object.entries(lite)) {
   const own = cleanSenses(extractSenses(rowOf.get(m[1])[enIdx] || ''), m[1]);
   if (own) out[m[1] + m[2]] = own;
 }
+for (const [n, own] of Object.entries(WORDS)) for (const [w, o] of Object.entries(own)) out[`${n}:${w}`] = [o.gloss];
 fs.writeFileSync(OUT, JSON.stringify(out));
 console.log(`entries: ${total}`);
 console.log(`extracted: ${Object.keys(out).length} (${(Object.keys(out).length / total * 100).toFixed(1)}%) — >=2 senses: ${withMulti}, 1 sense: ${withOne}, fallback: ${total - Object.keys(out).length}`);

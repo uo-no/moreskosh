@@ -50,7 +50,7 @@ function _enWordGloss(w) {
 /* 1語の英語：english（「*」を除く）→ 辞書の短い英語グロス（「*」だけだった語のみ）→ 原語 */
 function _enWordOrFallback(w) {
     if (!w) return '';
-    return _enWordGloss(w) || (w.english && typeof _enShortGloss === 'function' ? _enShortGloss(w.lemmaId) : null) || w.text || '';
+    return _enWordGloss(w) || (w.english && typeof _enShortGloss === 'function' ? _enShortGloss(w.lemmaId, w.lemma) : null) || w.text || '';
 }
 function _glossSidecarFor(w) {
     const g = _glossSidecarOnlyFor(w);
@@ -107,10 +107,12 @@ function _alignSegmentKeyFor(w) {
 /* 英語UIでの辞書の短いグロス（lexicon-lite の gloss フィールド、lemma 単位）。
    語義行の日本語（readingLexicon の glosses）の置き換え用。供給不能は null
    （英語UIで日本語の語義は出さない）。 */
-function _enShortGloss(lemmaId) {
+function _enShortGloss(lemmaId, lemma) {
     try {
         const lite = (typeof _lexiconData !== 'undefined' && _lexiconData) || _peekLiteData;
-        const e = (lite && lemmaId) ? lite[lemmaId] : null;
+        const base = (lite && lemmaId) ? lite[lemmaId] : null;
+        const own = _entryForLemma(base, lemma);   /* 同じ番号の別の語は、語ごとの短い意味（#844） */
+        const e = (own && own.gloss) ? own : base;
         return (e && typeof e.gloss === 'string' && e.gloss) ? e.gloss : null;
     } catch (_) { return null; }
 }
@@ -121,13 +123,14 @@ function _senseKey(lemmaId) {
     return String(lemmaId || '').replace(/^grc:G/i, '');
 }
 
-function _enSenseText(lemmaId) {
+/* lemma：開いている語の見出し語。1つの番号を2語で使う項目は「番号:見出し語」のキーを先に引く（#844） */
+function _enSenseText(lemmaId, lemma) {
     try {
         const key = _senseKey(lemmaId);
-        const arr = (_enSensesData && key) ? _enSensesData[key] : null;
+        const arr = (_enSensesData && key) ? (_enSensesData[key + ':' + String(lemma || '').normalize('NFC')] || _enSensesData[key]) : null;
         if (Array.isArray(arr) && arr.length) return arr.slice(0, 3).join(', ');
     } catch (_) {}
-    return _enShortGloss(lemmaId);
+    return _enShortGloss(lemmaId, lemma);
 }
 
 /* スペイン語UIでの辞書語義（gloss-es-senses.json、lemma 単位・最大3件）。
@@ -174,11 +177,11 @@ function _svShortGloss(lemmaId) {
 }
 
 /* UI 言語に応じた辞書の短いグロス（en: lexicon-lite、es: senses 第1語義、sv: senses 第1語義）。 */
-function _uiShortGloss(lemmaId) {
+function _uiShortGloss(lemmaId, lemma) {
     if (typeof window === 'undefined' || !window.I18N) return null;
     if (I18N.lang === 'es') return _esShortGloss(lemmaId);
     if (I18N.lang === 'sv') return _svShortGloss(lemmaId);
-    if (I18N.lang === 'en') return _enShortGloss(lemmaId);
+    if (I18N.lang === 'en') return _enShortGloss(lemmaId, lemma);
     return null;
 }
 
@@ -191,7 +194,7 @@ function _noSourceGreekMeaning(w) {
         if (typeof window === 'undefined' || !window.I18N || I18N.lang === 'ja') return null;
         if (!w || !w.text) return null;
         if (_glossSidecarFor(w)) return null;
-        if (typeof _uiShortGloss === 'function' && _uiShortGloss(w.lemmaId)) return null;
+        if (typeof _uiShortGloss === 'function' && _uiShortGloss(w.lemmaId, w.lemma)) return null;
         return String(w.text);
     } catch (_) { return null; }
 }
@@ -203,7 +206,7 @@ function _uiLexGlossMeaning(w) {
     try {
         if (typeof window === 'undefined' || !window.I18N || I18N.lang === 'ja') return null;
         if (!w || _glossSidecarFor(w)) return null;
-        return _uiShortGloss(w.lemmaId) || null;
+        return _uiShortGloss(w.lemmaId, w.lemma) || null;
     } catch (_) { return null; }
 }
 
@@ -215,11 +218,11 @@ function _uiFallbackMeaning(w) {
 }
 
 /* UI 言語に応じた辞書語義テキスト（ja では呼び出し側の従来経路を使うため null）。 */
-function _uiSenseText(lemmaId) {
+function _uiSenseText(lemmaId, lemma) {
     if (typeof window === 'undefined' || !window.I18N) return null;
     if (I18N.lang === 'es') return _esSenseText(lemmaId);
     if (I18N.lang === 'sv') return _svSenseText(lemmaId);
-    if (I18N.lang === 'en') return _enSenseText(lemmaId);
+    if (I18N.lang === 'en') return _enSenseText(lemmaId, lemma);
     return null;
 }
 

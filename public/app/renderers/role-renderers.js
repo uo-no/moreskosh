@@ -132,7 +132,7 @@ async function _renderRoleReadingView(app, srData, elData) {
                     const label = _segDedupeLabel(tok, gloss, _segState);
                     let _lbl = label;
                     if (_lbl == null) {
-                        const _lex = (typeof _uiShortGloss === 'function') ? _uiShortGloss(tok.lemmaId) : null;
+                        const _lex = (typeof _uiShortGloss === 'function') ? _uiShortGloss(tok.lemmaId, tok.lemma) : null;
                         _lbl = _lex || (tok.text || '');   /* #103: 非日本語UIは EN/ES ともギリシャ語へ */
                     }
                     enByRef.set(r, _lbl);
@@ -370,7 +370,7 @@ async function _buildLocalRelationFrame(ref) {
                 const label = _segDedupeLabel(tok, gloss, _segState);
                 let _lbl = label;
                 if (_lbl == null) {
-                    const _lex = (typeof _uiShortGloss === 'function') ? _uiShortGloss(tok.lemmaId) : null;
+                    const _lex = (typeof _uiShortGloss === 'function') ? _uiShortGloss(tok.lemmaId, tok.lemma) : null;
                     _lbl = _lex || (tok.text || '');   /* #103: 非日本語UIは EN/ES ともギリシャ語へ */
                 }
                 enByRef.set(tok.ref, _lbl);

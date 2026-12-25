@@ -4034,8 +4034,8 @@ function _asJaMeaning(desc){
 }
 /* 語義を引く Strong キー。枝番（G987a）・複合番号（575+782）まで含める。数字だけにすると元の番号の別の語の語義が出る（#813）。形が違う値は ''。 */
 function _strongKey(strong){const k=String(strong||'').trim().replace(/^(grc:)?G/i,'').replace(/^0+(?=\d)/,'');return /^\d+(?:[a-z]|(?:\+\d+)+)?$/.test(k)?k:'';}
-/* Abbott-Smith の行。枝番の行が無いときは、同じ番号の行の見出しがその語自身の場合だけ使う（別の語の説明は出さない。#813）。1つの番号を2語で使う split の番号は、行の見出しの語にはその行を使う（#837） */
-function _abbottEntry(key,lemma){if(!_abbottDict||!key)return null;if(_abbottSplit[key]&&_abbottSplit[key]===String(lemma||'').normalize('NFC'))return _abbottRows[key];if(_abbottDict[key])return _abbottDict[key];const e=(_abbottRows||_abbottDict)[key.replace(/[a-z]$/,'')];return(e&&_igsdNorm(e.lemma)===_igsdNorm(lemma))?e:null;}
+/* Abbott-Smith の行。枝番の行が無いときは、同じ番号の行の見出しがその語自身の場合だけ使う（別の語の説明は出さない。#813）。1つの番号を2語で使う split の番号は、行の見出しの語にはその行を使う（#837）。行の無い別の語（δεκαοκτώ）は、その語だけの説明を使う（#844） */
+function _abbottEntry(key,lemma){if(!_abbottDict||!key)return null;if(_abbottSplit[key]&&_abbottSplit[key]===String(lemma||'').normalize('NFC'))return _abbottRows[key];const own=_abbottWords[key+':'+String(lemma||'').normalize('NFC')];if(own)return own;if(_abbottDict[key])return _abbottDict[key];const e=(_abbottRows||_abbottDict)[key.replace(/[a-z]$/,'')];return(e&&_igsdNorm(e.lemma)===_igsdNorm(lemma))?e:null;}
 let _enSensesP=null;
 function _loadEnSenses(){
     if(!_enSensesP)_enSensesP=fetch('../assets/data/lexicon/gloss-en-senses.json').then(r=>r.ok?r.json():null).catch(()=>null);
@@ -4058,7 +4058,7 @@ async function _lemmaMeaning(strong,lemma,toks){
         if(!num)return '';
         if(_enMode()){
             const d=await _loadEnSenses();
-            const a=d&&d[num];
+            const a=d&&(d[num+':'+String(lemma||'').normalize('NFC')]||d[num]);   /* 同じ番号の別の語は、語ごとの意味（#844） */
             return (Array.isArray(a)&&a.length)?String(a[0]||'').trim():'';
         }
         await _loadAbbott();
@@ -5875,6 +5875,7 @@ function _synTabBack() {
 let _abbottDict = null;
 let _abbottRows = null;   /* 差し替え前の行。枝番の語の照合に使う（#825） */
 const _abbottSplit = {};  /* 1つの番号を2語で使い、語ごとに説明を分ける番号 → 行の見出し語（#837） */
+const _abbottWords = {};  /* 同じ番号に行の無い別の語があるときの、その語だけの説明。キーは「番号:見出し語」（#844） */
 let _abbottLoading = false;
 
 /* #107: Abbott-Smith 本文を UI 言語で選ぶ。EN＝英語原文、ES＝descriptionEs（あれば）、無ければ従来どおり日本語本文。JA は従来どおり。 */
@@ -5923,6 +5924,9 @@ async function _loadAbbott() {
             if (o.use && rows[o.use]) _abbottDict[k] = rows[o.use];
             else delete _abbottDict[k];
         });
+        Object.entries((other && other.words) || {}).forEach(([k, own]) => Object.entries(own).forEach(([w, o]) => {
+            if (o.description) _abbottWords[k + ':' + w] = { lemma: w, description: o.description, descriptionEn: o.descriptionEn || '', descriptionEs: '', descriptionSv: '' };
+        }));
     } catch(e) {
         console.warn('Abbott-Smith load error', e);
     }

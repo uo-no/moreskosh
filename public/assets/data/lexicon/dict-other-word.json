@@ -1,5 +1,5 @@
 {
-  "_comment": "Strong 番号の行が lexicon-lite の見出し語とは別の語になっている番号（キュー #825）。row＝その番号の行の見出し、use＝代わりに使う同じ見出し語の行の番号（null は該当データなし＝何も出さない）。build-gloss-en-senses / build-abbott-smith-entries / build-lexicon-lite と search-tool.js が読む。duplicates＝同じ番号の行が2つある番号（キュー #824）。row＝使う行の見出し、hidden＝使わない行の見出し、why＝選んだ根拠。scripts/lib/abbott-rows.cjs と search-tool.js が読む。split＝同じ番号に行の見出しの語（row）も原文にある番号（キュー #837）。row の語にはその行の説明を、語ごとに出す（abbott-smith/{番号}.json・lexicon-lite.json の byLemma）。",
+  "_comment": "Strong 番号の行が lexicon-lite の見出し語とは別の語になっている番号（キュー #825）。row＝その番号の行の見出し、use＝代わりに使う同じ見出し語の行の番号（null は該当データなし＝何も出さない）。build-gloss-en-senses / build-abbott-smith-entries / build-lexicon-lite と search-tool.js が読む。duplicates＝同じ番号の行が2つある番号（キュー #824）。row＝使う行の見出し、hidden＝使わない行の見出し、why＝選んだ根拠。scripts/lib/abbott-rows.cjs と search-tool.js が読む。split＝同じ番号に行の見出しの語（row）も原文にある番号（キュー #837）。row の語にはその行の説明を、語ごとに出す（abbott-smith/{番号}.json・lexicon-lite.json の byLemma）。words＝同じ番号に、行の無い別の語が原文にあるときや、短い英語が語ごとに違うとき（キュー #844）。番号 → 語 → gloss（短い英語。原文データの english）・description・descriptionEn（その語だけの説明。無ければ split の行のまま）。",
   "entries": {
     "300": {"headword": "Ἀμώς", "row": "Ἀμών", "use": "301"},
     "621": {"headword": "ἐπιλείχω", "row": "ἀπολείχω", "use": null},
@@ -37,6 +37,7 @@
     "3658": {"headword": "ὁμίχλη", "row": "ὅμιλος", "use": null},
     "3721": {"headword": "ὀρθρινός", "row": "ὄρθριος", "use": "3720"},
     "4236": {"headword": "πραϋπάθια", "row": "πρᾳότης", "use": null},
+    "4275": {"headword": "προορίζω", "row": "προεῖδον", "use": "4309"},
     "4319": {"headword": "προσαίτης", "row": "προσαιτέω", "use": null},
     "4332": {"headword": "παρεδρεύω", "row": "προσεδρεύω", "use": null},
     "4347": {"headword": "προσκολλάομαι", "row": "προσκλίνω", "use": null},
@@ -50,9 +51,12 @@
     "5123": {"headword": "οὗτος", "row": "τουτέστι", "use": "5130"},
     "5182": {"headword": "θορυβάζω", "row": "τυρβάζω", "use": null},
     "5213": {"headword": "σύ", "row": "αὐτός", "use": "5216"},
-    "5233": {"headword": "ὑπερβάλλω", "row": "ὑπερβαίνω", "use": "5235"},
     "5332": {"headword": "φαρμακός", "row": "φαρμακεύς", "use": "5333"},
     "5391": {"headword": "ταπεινόφρων", "row": "φιλόφρων", "use": null}
+  },
+  "words": {
+    "689": {"Ἀράμ": {"gloss": "Ram"}},
+    "1176": {"δεκαοκτώ": {"gloss": "eighteen", "description": "【語義】十八。【新約用例】ルカ 13:4、13:11。", "descriptionEn": "eighteen: Lk 13:4, 11."}}
   },
   "duplicates": {
     "1328": {"row": "διερμηνευτής", "hidden": "ἑρμηνευτής", "why": "原文の語は διερμηνευτής。ἑρμηνευτής は WH 欄外の別の語"},

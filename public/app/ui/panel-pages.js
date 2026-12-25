@@ -468,15 +468,16 @@ async function _openRefPopup(book, ch, verse, href) {
         const t = hits[0];
         const entry = (typeof _lexiconData !== 'undefined' && _lexiconData) ? _lexiconData[curId] : null;
         const headword = t.lemma || (entry && entry.headword) || '';
-        const glossJa  = (entry && entry.gloss_ja) || '';
-        const glossEn  = (entry && entry.gloss) || '';
+        const own      = _entryForLemma(entry, t.lemma);   /* 同じ番号の別の語は、語ごとの短い意味（#844） */
+        const glossJa  = (own && own.gloss_ja) || (entry && entry.gloss_ja) || '';
+        const glossEn  = (own && own.gloss) || (entry && entry.gloss) || '';
         const formJa   = _refFormJa(t);
         const rows = [];
         if (headword) rows.push(`<div class="rn-ref-word-row"><dt>${_T('ref.lemma', '見出し語')}</dt><dd><span class="rn-ref-gr">${_escH(headword)}</span>${(window.I18N && I18N.lang === 'es') ? (((typeof _esShortGloss === 'function' ? _esShortGloss(curId) : null)) ? ' (' + _escH(_esShortGloss(curId)) + ')' : '') : (window.I18N && I18N.lang === 'sv') ? (((typeof _svShortGloss === 'function' ? _svShortGloss(curId) : null)) ? ' (' + _escH(_svShortGloss(curId)) + ')' : '') : (window.I18N && I18N.contentLang === 'en') ? (glossEn ? ' (' + _escH(glossEn) + ')' : '') : (glossJa ? '（' + _escH(glossJa) + '）' : '')}</dd></div>`);
         if (t.class)  rows.push(`<div class="rn-ref-word-row"><dt>${_T('morph.pos', '品詞')}</dt><dd>${_escH((t.class === 'noun' && t.type === 'proper') ? _T('morph.properNoun', '固有名詞') : (_refForm().pos[t.class] || t.class))}</dd></div>`);
         rows.push(`<div class="rn-ref-word-row"><dt>${_T('ref.form', '形')}</dt><dd><span class="rn-ref-gr">${_escH(t.text || '')}</span>${formJa ? '（' + _escH(formJa) + '）' : ''}</dd></div>`);
         /* #155: 非日本語UIの出典なし語は、日本語（EN）/ 空（ES）ではなくギリシャ語形（#103 と同じ規則） */
-        const _meanGloss = _glossSidecarFor(t) || ((typeof _uiShortGloss === 'function' ? _uiShortGloss(t.lemmaId) : null)) || _noSourceGreekMeaning(t) || ((window.I18N && (I18N.lang === 'es' || I18N.lang === 'sv')) ? '' : t.japanese);
+        const _meanGloss = _glossSidecarFor(t) || ((typeof _uiShortGloss === 'function' ? _uiShortGloss(t.lemmaId, t.lemma) : null)) || _noSourceGreekMeaning(t) || ((window.I18N && (I18N.lang === 'es' || I18N.lang === 'sv')) ? '' : t.japanese);
         if (_meanGloss) rows.push(`<div class="rn-ref-word-row"><dt>${_T('ref.meaning', '意味')}</dt><dd>${_escH(_meanGloss)}</dd></div>`);
         wordHtml = `<div class="rn-ref-word-label">${_T('ref.wordInContext', 'この箇所での単語の説明')}</div><dl class="rn-ref-word-rows">${rows.join('')}</dl>`
             + (hits.length > 1 ? ((window.I18N && I18N.lang === 'sv')

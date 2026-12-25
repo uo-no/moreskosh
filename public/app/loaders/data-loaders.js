@@ -373,7 +373,7 @@ function _peekEnsureLite() {
                 /* 英語UI: 辞書グロスの行も、lite 到着後に差し込む */
                 if (window.I18N && I18N.lang !== 'ja') {
                     const gl = _peekEl.querySelector('.word-peek-glosses');
-                    const en = _uiSenseText(_peekLemmaId);
+                    const en = _uiSenseText(_peekLemmaId, _peekLemma);
                     if (gl && en && !gl.textContent) { gl.textContent = en; gl.hidden = false; }
                 }
             }
