@@ -229,15 +229,15 @@ function lemmaKeys(lemma){
 }
 function _lemmaMatches(lemma,normWord){return !!normWord&&lemmaKeys(lemma).includes(normWord);}
 /**
- * Strong番号を正規化して "G\d+" 形式に統一する。
- *   "3972"  → "G3972"
- *   "g3972" → "G3972"
- *   "G3972" → "G3972"
- * 数字部分が取れない場合は空文字を返す。
+ * Strong番号を正規化して "G" + 番号 の形に統一する。
+ *   "3972"・"g3972"・"G3972" → "G3972"
+ *   "3618a" → "G3618a"、"5228+3029" → "G5228+3029"
+ * 枝番・複合番号は落とさない。落とすと別の語（G3618 οἰκοδομέω など）になる（#832）。
+ * 番号の形でない値は空文字を返す。
  */
 function normalizeStrong(value) {
-    const digits = String(value || '').replace(/[^0-9]/g, '');
-    return digits ? 'G' + digits : '';
+    const m = /^(?:grc:)?G?(\d+(?:[a-z]|(?:\+\d+)+)?)$/i.exec(String(value == null ? '' : value).trim());
+    return m ? 'G' + m[1].toLowerCase() : '';
 }
 function addToIndex(map,key,idx){
     if(!key)return; let arr=map.get(key);
@@ -830,10 +830,12 @@ async function loadTokensForScope(scope,ref){
     if(scope==='chapter'||scope==='book')return[];
     return ALL_TOKENS;
 }
+/* 番号の検索語。枝番（G3618a）・複合番号（G5228+3029）も番号として引く（#832） */
+function _isStrongQuery(q){return /^G?\d+(?:[a-z]|(?:\+\d+)+)?$/i.test(String(q==null?'':q));}
 function detectQueryType(query){
     if(/[ἀ-῾Α-Ω]/u.test(query))return'greek';
     if(/[ぁ-んァ-ヶ一-龠]/.test(query))return'japanese';
-    if(/^[Gg]?\d+$/.test(query))return'strong';
+    if(_isStrongQuery(query))return'strong';
     if(_isLatinWord(query))return'japanese'; // 英単語は UI 言語によらず語義（英語グロス）照合へ（#31）
     return'text';
 }
@@ -4005,7 +4007,7 @@ async function _renderDidYouMean(query,words){
     const box=document.getElementById('did-you-mean');
     if(!box||words.length!==1)return;
     const q=query.trim();
-    if(/^[Gg]?\d+$/.test(q)||!/[\u0370-\u03FF\u1F00-\u1FFF]/.test(q))return;
+    if(_isStrongQuery(q)||!/[\u0370-\u03FF\u1F00-\u1FFF]/.test(q))return;
     let cands;
     try{cands=_didYouMeanCandidates(q);}catch(_){return;}
     if(!cands||cands.length===0)return;
@@ -4102,7 +4104,7 @@ function _igsdDecorateGreekQuery(query,word2,words){
     _igsdGreekOpener=null;
     /* detectQueryType は ό 等（U+03CC 系）だけの語を 'text' と判定するため使わず、ギリシャ文字の有無で見る。
        Strong 番号クエリ（#45）も同じ入口を出す（番号→語の解決結果から語のページへ）。 */
-    const isStrongQ=/^[Gg]?\d+$/.test(query.trim());
+    const isStrongQ=_isStrongQuery(query.trim());
     if(!_layers.lemma||words.length!==1||(!isStrongQ&&!/[\u0370-\u03FF\u1F00-\u1FFF]/.test(query)))return;
     const idxs=isStrongQ?[...searchStrong(ALL_TOKENS,query.trim())]:searchByLemma(query);
     if(!idxs||idxs.length===0)return;
@@ -6026,7 +6028,7 @@ function _asRenderEntry(query,strongKey){
     _loadAbbott().then(async()=>{
         const entry=_abbottEntry(strongKey,query);
         /* 検索した語そのものを先に照合する。Abbott-Smith の見出しは同じ番号の別の語のことがある（G1904 は ἐπεισέρχομαι。#822） */
-        const byNumber=/^[Gg]?\d+$/.test(query);
+        const byNumber=_isStrongQuery(query);
         if(strongKey&&!byNumber&&await _asTryOpenIgsd('G'+strongKey,query))return;
         if(strongKey&&entry&&entry.lemma&&await _asTryOpenIgsd('G'+strongKey,entry.lemma,byNumber))return;
         const lemmaEl=document.getElementById('as-modal-lemma');
@@ -6091,8 +6093,8 @@ function _asOpen() {
 
     // Strong番号で検索中の場合
     let strongKey = null;
-    if (/^[Gg]?\d+$/.test(query)) {
-        strongKey = String(parseInt(query.replace(/\D/g, ''), 10));
+    if (_isStrongQuery(query)) {
+        strongKey = _strongKey(normalizeStrong(query)) || null;
     } else {
         // lemmaから対応するstrongを探す
         const found = ALL_TOKENS.find(t =>

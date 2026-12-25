@@ -36,8 +36,8 @@ function normalizeGreek(str) {
     .replace(/[⸀⸁⸂⸃⌈⌉.,;:·]/g, '').replace(/ς/g, 'σ').toLowerCase().trim();
 }
 function normalizeStrong(value) {
-  const digits = String(value || '').replace(/[^0-9]/g, '');
-  return digits ? 'G' + digits : '';
+  const m = /^(?:grc:)?G?(\d+(?:[a-z]|(?:\+\d+)+)?)$/i.exec(String(value == null ? '' : value).trim());
+  return m ? 'G' + m[1].toLowerCase() : '';
 }
 function sortedUnique(values) { return [...new Set(values)].sort((a, b) => a - b); }
 function equalIds(label, actual, expected) {
@@ -53,7 +53,7 @@ function equalIds(label, actual, expected) {
 }
 const greekQueries = ['ἀγάπη', 'Ἰησοῦς', 'λόγος', 'ἐν', 'ἔξεστι', 'ἔξεστιν', 'οὕτω', 'οὕτως'];   /* 後ろの4つ：見出し語が ἔξεστι(ν)・οὕτω(ς)（#827） */
 const lemmaForms = (l) => { const m = l.match(/^([^()]+)\(([^()]+)\)$/); return m ? [l, m[1], m[1] + m[2]] : [l]; };
-const strongQueries = ['G25', 'G3056', 'G2316'];
+const strongQueries = ['G25', 'G3056', 'G2316', 'G1473', 'G3618', 'G3618a', 'G5228+3029'];
 const morphQueries = ['V-PAM-2P', 'V-PAI-3S', 'N-NSM'];
 const japaneseQueries = ['神', '書', '愛', '起源'];
 const phrases = [['ἐν', 'ἀρχή'], ['Ἰησοῦς', 'Χριστός']];

@@ -43,8 +43,8 @@ function normalizeGreek(str) {
         .replace(/[⸀⸁⸂⸃⌈⌉.,;:·]/g, '').replace(/ς/g, 'σ').toLowerCase().trim();
 }
 function normalizeStrong(value) {
-    const digits = String(value || '').replace(/[^0-9]/g, '');
-    return digits ? 'G' + digits : '';
+    const m = /^(?:grc:)?G?(\d+(?:[a-z]|(?:\+\d+)+)?)$/i.exec(String(value == null ? '' : value).trim());
+    return m ? 'G' + m[1].toLowerCase() : '';
 }
 function lxxVerseFromRef(ref) {   /* #94：scripts/build-search-index.js と同じ規則 */
     const m = /:(\d+)([a-z]*)!/.exec(String(ref || ''));

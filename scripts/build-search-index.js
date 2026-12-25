@@ -85,8 +85,8 @@ function normalizeGreek(str) {
         .replace(/[⸀⸁⸂⸃⌈⌉.,;:·]/g, '').replace(/ς/g, 'σ').toLowerCase().trim();
 }
 function normalizeStrong(value) {
-    const digits = String(value || '').replace(/[^0-9]/g, '');
-    return digits ? 'G' + digits : '';
+    const m = /^(?:grc:)?G?(\d+(?:[a-z]|(?:\+\d+)+)?)$/i.exec(String(value == null ? '' : value).trim());
+    return m ? 'G' + m[1].toLowerCase() : '';
 }
 /* #94：LXX トークンは verse を持たないため、ref（'GEN 1:1!1'・'1SA 30:28a!1'）から節（数字＋任意の小文字サフィックス）を導出する。
    search-tool.html の _lxxVerseFromRef と同じ規則（サフィックス無しは数値、有りは文字列。導出できなければ null）。 */

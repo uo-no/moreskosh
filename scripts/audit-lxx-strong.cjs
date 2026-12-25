@@ -16,45 +16,27 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { nfc, num, inc, sub, form, loadDict, ntNumbers } = require('./lib/lxx-strong.cjs');
 const ROOT = path.join(__dirname, '..');
 const BD = path.join(ROOT, 'public/bible_data');
 const SW = path.join(ROOT, 'public/assets/data/lxx-swete');
 const J = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const outDir = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : null;
 
-const nfc = (s) => String(s || '').normalize('NFC');
 const strip = (s) => String(s || '').normalize('NFD').replace(/[^\p{L}]/gu, '').toLowerCase().replace(/ς/g, 'σ');
 const cap = (s) => /^\p{Lu}/u.test(String(s || '').normalize('NFC'));
-const num = (s) => String(s).replace(/^G/, '');
-const inc = (m, k, n = 1) => m.set(k, (m.get(k) || 0) + n);
-const sub = (m, k) => { if (!m.has(k)) m.set(k, new Map()); return m.get(k); };
 const load = (c) => fs.readdirSync(path.join(BD, c)).sort().flatMap((b) => fs.readdirSync(path.join(BD, c, b)).filter((f) => /^\d+\.json$/.test(f))
   .sort((x, y) => parseInt(x, 10) - parseInt(y, 10)).flatMap((f) => J(path.join(BD, c, b, f)).map((t) => ({ b, ref: t.ref, lemma: nfc(t.lemma), text: t.text, strong: num(t.strong || ''), morph: t.morph }))));
 
-/* 語形の鍵：アクセントだけを外す（気息・ι下書き・分音記号は残す。ἦς と ᾖς を混ぜない） */
-const form = (s) => String(s || '').normalize('NFD').replace(/[\u0300\u0301\u0342]/g, '').normalize('NFC').replace(/[^\p{L}\p{M}]/gu, '').toLowerCase().replace(/ς/g, 'σ');
 const rawDict = Object.entries(J(path.join(BD, 'strong_dict.json')));
-/* 同じ見出し語が文字コード違い（U+1F7D と U+03CE など）で2つあるときは、七十人訳が使う NFC の鍵を採る */
-const dict = new Map([...rawDict.filter(([k]) => k !== nfc(k)), ...rawDict.filter(([k]) => k === nfc(k))].map(([k, v]) => [nfc(k), v]));
+const dict = loadDict(Object.fromEntries(rawDict));
 const dup = rawDict.filter(([k]) => k !== nfc(k) && rawDict.some(([x]) => x === nfc(k)));
 const nt = load('nt'), lxx = load('lxx');
 const lxxN = new Map(); for (const t of lxx) inc(lxxN, t.lemma);
 
-/* 新約：見出し語 → 番号 → 語数、見出し語 → 語形 → 番号 → 語数 */
-const ntNum = new Map(), ntForm = new Map();
-for (const t of nt) { inc(sub(ntNum, t.lemma), t.strong); inc(sub(sub(ntForm, t.lemma), form(t.text)), t.strong); }
+const { ntNum, ntForm, numberFor } = ntNumbers(nt);
 const byKey = new Map(); for (const l of ntNum.keys()) { const k = strip(l); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(l); }
 const fmt = (m) => [...m].sort((a, b) => b[1] - a[1]).map(([s, n]) => `${s}×${n}`).join(' ');
-
-/* 見出し語（新約）と語形から番号を引く。1つに決まらなければ null */
-function numberFor(l, text) {
-  const m = ntNum.get(l); if (!m) return null;
-  if (m.size === 1) return { s: [...m.keys()][0], how: '1語1番号' };
-  const f = ntForm.get(l).get(form(text)); if (!f) return null;
-  const [[s, n]] = [...f].sort((a, b) => b[1] - a[1]); const all = [...f.values()].reduce((a, b) => a + b, 0);
-  /* 新約で番号が1つだけの語形。例外が5%以下の語形は「ほぼ」として別に数える */
-  return f.size === 1 ? { s, how: '語形' } : n / all >= 0.95 && all >= 8 ? { s, how: 'ほぼ' } : null;
-}
 
 /* 1. 番号が2つ以上の見出し語 */
 const multi = [];

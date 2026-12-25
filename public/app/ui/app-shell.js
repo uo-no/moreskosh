@@ -166,15 +166,15 @@ function _resolveLemmaId(strong) {
 }
 
 /**
- * Strong番号を正規化して "G\d+" 形式に統一する。
- *   "3972"  → "G3972"
- *   "g3972" → "G3972"
- *   "G3972" → "G3972"
- * 数字部分が取れない場合は空文字を返す。
+ * Strong番号を正規化して "G" + 番号 の形に統一する。
+ *   "3972"・"g3972"・"G3972" → "G3972"
+ *   "3618a" → "G3618a"、"5228+3029" → "G5228+3029"
+ * 枝番・複合番号は落とさない。落とすと別の語（G3618 οἰκοδομέω など）になる（#832）。
+ * 番号の形でない値は空文字を返す。
  */
 function normalizeStrong(value) {
-    const digits = String(value || '').replace(/[^0-9]/g, '');
-    return digits ? 'G' + digits : '';
+    const m = /^(?:grc:)?G?(\d+(?:[a-z]|(?:\+\d+)+)?)$/i.exec(String(value == null ? '' : value).trim());
+    return m ? 'G' + m[1].toLowerCase() : '';
 }
 
 
