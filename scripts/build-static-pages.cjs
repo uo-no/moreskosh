@@ -31,6 +31,7 @@ const WORD_LANGS = ['ja', 'en', 'sv']; // 語ページの言語（sv は #441。
 const CHECK = process.argv.includes('--check');
 
 require(path.join(PUB, 'assets/js/translit.js'));
+require(path.join(PUB, 'app/state/nt-corrections.js'));   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 const translit = globalThis.Translit.of;
 
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(PUB, p), 'utf8'));
@@ -94,7 +95,7 @@ for (const s of wordSet) occ.set(s, { lemmas: new Map() });
 
 for (const b of books) {
   for (let c = 1; c <= b.chapters; c++) {
-    const toks = readJson(`bible_data/nt/${b.key}/${c}.json`);
+    const toks = NtCorrections.apply(readJson(`bible_data/nt/${b.key}/${c}.json`));
     const byVerse = new Map();
     const chCount = new Map();
     for (const t of toks) {

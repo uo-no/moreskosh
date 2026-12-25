@@ -20,6 +20,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import '../public/app/state/nt-corrections.js';   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const argValue = (name, fallback) => {
@@ -64,6 +65,7 @@ const indexes = {
 const sourceHash = crypto.createHash('sha256');
 sourceHash.update('books.json\\0');
 sourceHash.update(booksRaw);
+sourceHash.update('nt-corrections\\0' + JSON.stringify(NtCorrections.TABLE));
 let globalIdx = 0;
 let chapterCount = 0;
 let tokenCount = 0;
@@ -117,6 +119,7 @@ for (const book of books) {
             missingOrInvalid.push({ book: book.key, chapter: ch, issue: 'invalid-json', message: error.message });
             continue;
         }
+        if (corpus === 'NT') NtCorrections.apply(rows);
         if (!Array.isArray(rows)) {
             missingOrInvalid.push({ book: book.key, chapter: ch, issue: 'not-array' });
             continue;

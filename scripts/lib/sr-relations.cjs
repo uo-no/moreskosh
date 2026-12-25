@@ -8,6 +8,7 @@
 const fs = require("fs");
 const path = require("path");
 const ROOT = path.resolve(__dirname, "../..");
+require(path.join(ROOT, 'public/app/state/nt-corrections.js'));   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 const PUBLIC = path.join(ROOT, "public");
 const NT = ["MAT","MRK","LUK","JHN","ACT","ROM","1CO","2CO","GAL","EPH","PHP","COL","1TH","2TH","1TI","2TI","TIT","PHM","HEB","JAS","1PE","2PE","1JN","2JN","3JN","JUD","REV"];
 const ZERO = "n00000000000";
@@ -21,7 +22,7 @@ const tok = new Map();            /* id → bible_data の語 */
 const verses = [];                /* 節ごとの語の列（解析器に渡す） */
 const roots = [];
 for (const b of NT) {
-  for (const ch of chapters(path.join(PUBLIC, "bible_data/nt"), b)) {
+  for (const ch of chapters(path.join(PUBLIC, "bible_data/nt"), b).map(NtCorrections.apply)) {
     let cur = null, v = null;
     for (const t of ch) {
       tok.set(t.verseId, t);

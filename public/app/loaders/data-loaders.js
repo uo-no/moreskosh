@@ -211,6 +211,7 @@ function _loadRenderingVariants() {
    新約と、既に tokenId を持つ語はそのまま。渡された配列をそのまま返す（配列以外も素通し）。 */
 const _LXX_TOKEN_ID_BASE = 1e9;
 function _withTokenIds(book, chapter, tokens) {
+    if (typeof NtCorrections !== 'undefined') NtCorrections.apply(tokens);   /* #827：新約原文の語の訂正表を重ねる */
     const bi = SB_BOOKS.ot.findIndex(b => b.key === book);
     if (bi === -1 || !Array.isArray(tokens)) return tokens;
     const base = _LXX_TOKEN_ID_BASE + bi * 1e7 + Number(chapter) * 1e4;
@@ -224,7 +225,7 @@ async function _fetchSyntaxChapterTokens(book, chapter) {
     if (_syntaxCtxChapterCache.has(key)) return _syntaxCtxChapterCache.get(key);
     const testament = (typeof SB_BOOKS !== 'undefined' && SB_BOOKS.lxx && SB_BOOKS.lxx.some(b => b.key === book)) ? 'lxx' : 'nt';
     const o = await _fetchJsonOutcome(new URL(`bible_data/${testament}/${book}/${chapter}.json`, document.baseURI).href);
-    const tokens = Array.isArray(o.data) ? o.data : null;
+    const tokens = Array.isArray(o.data) ? NtCorrections.apply(o.data) : null;   /* #827 */
     if (o.ok) _syntaxCtxChapterCache.set(key, tokens);   /* #105：一時的な失敗は固定しない（次回の要求で再試行） */
     return tokens;
 }

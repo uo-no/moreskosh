@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { isDeepStrictEqual, inspect } = require('node:util');
+require('../../public/app/state/nt-corrections.js');
 
 const arg = (name, fallback) => {
     const i = process.argv.indexOf(name);
@@ -97,6 +98,7 @@ for (const book of [...booksMaster.NT, ...booksMaster.OT]) {
     for (let ch = 1; ch <= Number(book.chapters); ch++) {
         const chapterPath = path.join(dataRoot, folder, book.key, `${ch}.json`);
         const rows = JSON.parse(fs.readFileSync(chapterPath, 'utf8'));
+        NtCorrections.apply(rows);   /* #827：画面と同じく、新約原文の語の訂正表を重ねてから比べる */
         assert.ok(Array.isArray(rows), `Expected array: ${chapterPath}`);
         chapterCount++;
         const esGlosses = corpus === 'NT' ? readTokenGlosses('RVR1909', book.key, ch) : null;

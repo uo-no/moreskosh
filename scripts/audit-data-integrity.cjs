@@ -19,6 +19,7 @@ const path = require('path');
 const { ranges } = require('./lxx-swete/verses.cjs');
 const ROOT = path.resolve(__dirname, '..');
 const PUB = path.join(ROOT, 'public');
+require(path.join(ROOT, 'public/app/state/nt-corrections.js'));   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 const DATA = path.join(PUB, 'assets/data');
 
 /* ---------- 記録 ---------- */
@@ -168,7 +169,7 @@ const ntVerses = new Map(); const tok = new Map(); const refTok = new Map(); con
     for (let c = 1; c <= b.chapters; c++) {
       a1.n++; const f = path.join(base, b.key, c + '.json'); const at = `${b.key} ${c}`; if (!exists(f)) { hit(a1, at, 'ファイルが無い'); continue; }
       const vs = new Set(); ntVerses.set(at, vs); let pv = 0, pi = 0;
-      for (const t of J(f)) {
+      for (const t of NtCorrections.apply(J(f))) {
         a2.n++; const want = `${b.key} ${c}:${t.verse}!${t.tokenIndex}`; const bad = [];
         if (t.ref !== want) bad.push('ref'); if (t.book !== b.key || Number(t.chapter) !== c) bad.push('book/chapter');
         if (!/^n\d{11}$/.test(t.verseId) || +t.verseId.slice(3, 6) !== c || +t.verseId.slice(6, 9) !== +t.verse || +t.verseId.slice(9) !== +t.tokenIndex) bad.push('verseId');

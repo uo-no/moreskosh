@@ -38,6 +38,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const PUB = path.join(ROOT, 'public');
+require(path.join(ROOT, 'public/app/state/nt-corrections.js'));   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 const CHECK = process.argv.includes('--check');
 
 const readPub = (p) => JSON.parse(fs.readFileSync(path.join(PUB, p), 'utf8'));
@@ -54,7 +55,7 @@ const all = [];
 const chapters = []; // [BOOK, 章, 先頭の globalIdx, 末尾の globalIdx]（検索のヒットから読む章を決める）
 for (const b of books) {
   for (let c = 1; c <= b.chapters; c++) {
-    const toks = readPub(`bible_data/nt/${b.key}/${c}.json`);
+    const toks = NtCorrections.apply(readPub(`bible_data/nt/${b.key}/${c}.json`));
     if (toks.length > maxChapterTokens) { maxChapterTokens = toks.length; maxChapterRef = `${b.key} ${c}`; }
     const gis = toks.map((t) => Number(t.globalIdx));
     const lo = Math.min(...gis), hi = Math.max(...gis);

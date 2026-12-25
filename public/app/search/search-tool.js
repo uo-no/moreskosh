@@ -284,6 +284,7 @@ async function fetchChapter(bookKey, ch) {
     if (!Array.isArray(data)) return []; // 失敗は BookMaster.fetchJSON が console.error + __failedFetches に記録済み
     // ── corpusId: テキスト区分（'NT' | 'LXX'）、language: 原語識別子（'grc' 固定）──
     const corpusId = NT_BOOK_KEYS.has(bookKey) ? 'NT' : 'LXX';
+    NtCorrections.apply(data);   /* #827：新約原文の語の訂正表を重ねる */
     const tokens = data.map(w => ({
         // ── 表示専用（ロジック依存禁止・refをキーや条件に使用しないこと）──
         ref: w.ref || `${bookKey} ${ch}:${w.verse ?? '?'}`,
@@ -383,6 +384,7 @@ async function _buildFullIndex(corpora){
             /* フェーズ2b: token mapping（CPU、生オブジェクト→正規化 token 構造） */
             const tMap=performance.now();
             const corpusId=NT_BOOK_KEYS.has(t.key)?'NT':'LXX';
+            NtCorrections.apply(rawArr);   /* #827：新約原文の語の訂正表を重ねる */
             const toks=rawArr.map(w=>({
                 ref:      w.ref||`${t.key} ${t.ch}:${w.verse??'?'}`,
                 bookKey:  t.key,

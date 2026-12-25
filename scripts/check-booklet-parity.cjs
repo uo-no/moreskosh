@@ -30,6 +30,7 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const PUB = path.join(ROOT, 'public');
+require(path.join(ROOT, 'public/app/state/nt-corrections.js'));   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 const PAT = path.join(ROOT, 'docs/samples/ngsd-pdf/patterns');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'booklet-parity-'));
 const DATE = '2026-11-28';
@@ -149,7 +150,7 @@ for (const [range, id] of [['ROM 1:1', 'rom-1-1'], ['MAT 11:28', 'mat-11-28'], [
   if (!fs.existsSync(path.join(TMP, 'b-' + id + '.html'))) run('build-booklet.cjs', ['--range', range, '--out', path.join(TMP, 'b-' + id), '--date', DATE]);
   const h = fs.readFileSync(path.join(TMP, 'b-' + id + '.html'), 'utf8');
   const [, book, ch, v1] = /^(\S+) (\d+)(?::(\d+))?$/.exec(range);
-  const toks = readJson(path.join(PUB, `bible_data/nt/${book}/${ch}.json`)).filter((t) => !v1 || t.verse === v1);
+  const toks = NtCorrections.apply(readJson(path.join(PUB, `bible_data/nt/${book}/${ch}.json`))).filter((t) => !v1 || t.verse === v1);
   const al = pubJson(`assets/data/alignment/JA1955/${book}/${ch}.json`).verses;
   const ja = pubJson(`translations/JA1955/${book}/${ch}.json`).verses;
   const main = /<main>\n([\s\S]*?)\n<\/main>/.exec(h)[1];
