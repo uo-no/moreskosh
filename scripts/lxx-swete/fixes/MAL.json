@@ -1,6 +1,11 @@
 {
 "edits": [
   {"at": "MAL 3:11", "from": "διαmφθείρω", "to": "διαφθείρω", "kind": "latin"},
-  {"at": "MAL 3:16", "from": "Τhῦτα", "to": "Ταῦτα", "kind": "latin"}
+  {"at": "MAL 3:16", "from": "Τhῦτα", "to": "Ταῦτα", "kind": "latin"},
+  {"at": "MAL 4:1", "from": "ὁὡς", "to": "ὡς", "kind": "glyph", "why": "3.99"},
+  {"at": "MAL 4:1", "from": "Γαντοκράτωρ,", "to": "Παντοκράτωρ,", "kind": "glyph", "why": "3.99"},
+  {"at": "MAL 4:1", "from": "όίζα", "to": "ῥίζα", "kind": "glyph", "why": "3.99"},
+  {"at": "MAL 4:2", "from": "οπτέρυξιν", "to": "πτέρυξιν", "kind": "glyph", "why": "3.99"},
+  {"at": "MAL 4:4", "from": "ἐλθεῖλ", "to": "ἐλθεῖν", "kind": "glyph", "why": "3.99"}
 ]
 }

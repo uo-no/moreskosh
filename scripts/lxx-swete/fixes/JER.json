@@ -11,7 +11,10 @@
   {"at": "JER 25:1", "from": "ὸ γενόμενος", "to": "ὁ γενόμενος", "kind": "glyph", "why": "Swete 印刷版で確認"},
   {"at": "JER 42:9", "from": "ἐκεῖ ἀμπελὼν", "to": "ἐκεῖ· ἀμπελὼν", "kind": "glyph", "why": "Swete 印刷版で確認"},
   {"at": "JER 42:4", "from": "Ἀνανίου", "to": "Ἁνανίου", "kind": "glyph", "why": "Swete 印刷版で確認"},
-  {"at": "JER 42:12", "from": "πρὸς μέ", "to": "πρὸς μὲ", "kind": "glyph", "why": "Swete 印刷版で確認"}
+  {"at": "JER 42:12", "from": "πρὸς μέ", "to": "πρὸς μὲ", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "JER 7:6", "from": "αἶμα", "to": "αἷμα", "kind": "glyph", "why": "3.238"},
+  {"at": "JER 42:14", "from": "ὁ", "to": "ὃ", "kind": "glyph", "why": "3.325"},
+  {"at": "JER 45:10", "from": "ἴνα", "to": "ἵνα", "kind": "glyph", "why": "3.332"}
 ],
 "relabel": [
   {"at": "JER 48:11s", "to": "11", "why": "番号に付いた s の除去"}

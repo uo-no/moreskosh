@@ -11,7 +11,16 @@
   {"at": "EZK 39:9", "from": "π ῦρ", "to": "πῦρ", "kind": "merge", "why": "Swete 印刷版で確認"},
   {"at": "EZK 28:18", "from": "σ ποθὸν", "to": "σποδὸν", "kind": "merge", "why": "Swete 印刷版で確認"},
   {"at": "EZK 34:1", "from": "μ λέγων", "to": "μὲ λέγων", "kind": "glyph", "why": "Swete 印刷版で確認"},
-  {"at": "EZK 37:8", "from": "ἀνέβαινεν π’ αὐτὰ", "to": "ἀνέβαινεν ἐπ’ αὐτὰ", "kind": "glyph", "why": "Swete 印刷版で確認"}
+  {"at": "EZK 37:8", "from": "ἀνέβαινεν π’ αὐτὰ", "to": "ἀνέβαινεν ἐπ’ αὐτὰ", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "EZK 38:11", "from": "ᾖ", "to": "ᾗ", "kind": "glyph", "why": "3.468"},
+  {"at": "EZK 38:11", "from": "ὑπαάρχει", "to": "ὑπάρχει", "kind": "glyph", "why": "3.468"},
+  {"at": "EZK 38:11", "from": "οὐδέ", "to": "οὐδὲ", "kind": "glyph", "why": "3.468"},
+  {"at": "EZK 38:12", "from": "προνομείσαι", "to": "προνομεῦσαι", "kind": "glyph", "why": "3.468"},
+  {"at": "EZK 38:13", "from": "Καρχη· δόνιοι", "to": "Καρχηδόνιοι", "kind": "merge", "why": "3.468"},
+  {"at": "EZK 44:9", "from": "Διά", "to": "Διὰ", "kind": "glyph", "why": "3.484"},
+  {"at": "EZK 44:10", "from": "ἀλλ", "to": "ἀλλ’", "kind": "glyph", "why": "3.484"},
+  {"at": "EZK 44:10", "from": "οἰτινες", "to": "οἵτινες", "kind": "glyph", "why": "3.484"},
+  {"at": "EZK 44:11", "from": "τάς", "to": "τὰς", "kind": "glyph", "why": "3.484"}
 ],
 "relabel": [
   {"at": "EZK 7:11s", "to": "11", "why": "番号に付いた s の除去"}

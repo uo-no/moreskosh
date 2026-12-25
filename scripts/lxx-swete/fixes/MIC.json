@@ -1,5 +1,13 @@
 {
 "edits": [
-  {"at": "MIC 6:15", "from": "σ περεῖς", "to": "σπερεῖς", "kind": "merge", "why": "Swete 印刷版で確認"}
+  {"at": "MIC 6:15", "from": "σ περεῖς", "to": "σπερεῖς", "kind": "merge", "why": "Swete 印刷版で確認"},
+  {"at": "MIC 6:8", "from": "ἡ τί", "to": "ἢ τί", "kind": "glyph", "why": "3.35"},
+  {"at": "MIC 6:8", "from": "ἡ", "to": "ἢ", "kind": "glyph", "why": "3.35"},
+  {"at": "MIC 6:8", "from": "ἀγαπᾶν", "to": "ἀγαπᾷν", "kind": "glyph", "why": "3.35"},
+  {"at": "MIC 6:10", "from": "οἰκὸς", "to": "οἶκος", "kind": "glyph", "why": "3.35"},
+  {"at": "MIC 6:11", "from": "εζ", "to": "εἰ", "kind": "glyph", "why": "3.35"},
+  {"at": "MIC 6:11", "from": "ὄικαιωθήσεται", "to": "δικαιωθήσεται", "kind": "glyph", "why": "3.35"},
+  {"at": "MIC 6:12", "from": "ψεύδη,", "to": "ψευδῆ,", "kind": "glyph", "why": "3.35"},
+  {"at": "MIC 6:14", "from": "όομφαίαν", "to": "ῥομφαίαν", "kind": "glyph", "why": "3.35"}
 ]
 }

@@ -25,7 +25,18 @@
   {"at": "ISA 51:19", "from": "συνλυπηθησεται", "to": "συνλυπηθήσεται;", "kind": "glyph", "why": "Swete 印刷版で確認"},
   {"at": "ISA 51:19", "from": "μάχαιρα τίς", "to": "μάχαιρα· τίς", "kind": "glyph", "why": "Swete 印刷版で確認"},
   {"at": "ISA 51:19", "from": "σε :", "to": "σε;", "kind": "glyph", "why": "Swete 印刷版で確認"},
-  {"at": "ISA 51:13", "from": "τὴν γῆν καὶ", "to": "τὴν γῆν· καὶ", "kind": "glyph", "why": "Swete 印刷版で確認"}
+  {"at": "ISA 51:13", "from": "τὴν γῆν καὶ", "to": "τὴν γῆν· καὶ", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 1:1", "from": "εἶδευ", "to": "εἶδεν", "kind": "glyph", "why": "3.101"},
+  {"at": "ISA 1:1", "from": "Ὀζείου·", "to": "Ὀζείου", "kind": "glyph", "why": "3.101"},
+  {"at": "ISA 1:1", "from": "Ἐζεκίου", "to": "Ἑζεκίου", "kind": "glyph", "why": "3.101"},
+  {"at": "ISA 43:1", "from": "Ἰσραὴλ", "to": "Ἰσραήλ", "kind": "glyph", "why": "3.180"},
+  {"at": "ISA 43:1", "from": "σε ἐκάλεσά", "to": "σε· ἐκάλεσά", "kind": "glyph", "why": "3.180"},
+  {"at": "ISA 43:2", "from": "εἰμι.", "to": "εἰμι,", "kind": "glyph", "why": "3.180"},
+  {"at": "ISA 43:2", "from": "σε καὶ", "to": "σε· καὶ", "kind": "glyph", "why": "3.180"},
+  {"at": "ISA 43:3", "from": "ὑπέρ", "to": "ὑπὲρ", "kind": "glyph", "why": "3.180"},
+  {"at": "ISA 43:4", "from": "οὖ", "to": "οὗ", "kind": "glyph", "why": "3.180"},
+  {"at": "ISA 43:4", "from": "ὑπέρ σοῦ", "to": "ὑπὲρ σοῦ", "kind": "glyph", "why": "3.180"},
+  {"at": "ISA 43:4", "from": "ὑπέρ", "to": "ὑπὲρ", "kind": "glyph", "why": "3.180"}
 ],
 "relabel": [
   {"at": "ISA 32:head", "to": "", "why": "章頭の文（番号なし）"}

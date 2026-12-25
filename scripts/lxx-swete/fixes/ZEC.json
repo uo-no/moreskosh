@@ -1,5 +1,11 @@
 {
 "edits": [
-  {"at": "ZEC 13:6", "from": "Ἀs", "to": "Ἃς", "kind": "latin"}
+  {"at": "ZEC 13:6", "from": "Ἀs", "to": "Ἃς", "kind": "latin"},
+  {"at": "ZEC 9:13", "from": "σου", "to": "σου,", "kind": "glyph", "why": "3.86"},
+  {"at": "ZEC 9:13", "from": "Σειὼν", "to": "Σειών,", "kind": "glyph", "why": "3.86"},
+  {"at": "ZEC 9:13", "from": "Ἐλλήνων,", "to": "Ἑλλήνων,", "kind": "glyph", "why": "3.86"},
+  {"at": "ZEC 9:13", "from": "όομφαίαν", "to": "ῥομφαίαν", "kind": "glyph", "why": "3.86"},
+  {"at": "ZEC 9:15", "from": "Ιαντοκράτωρ", "to": "Παντοκράτωρ", "kind": "glyph", "why": "3.86"},
+  {"at": "ZEC 9:15", "from": "ὁὡς", "to": "ὡς", "kind": "glyph", "why": "3.86"}
 ]
 }
