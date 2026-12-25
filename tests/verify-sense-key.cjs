@@ -123,6 +123,25 @@ check('短い意味の並びにも、同じ番号の別の語の訳が混じら�
   check('確定した日本語の値18か所（#844）', seen.length === 18 && !off.length, `${seen.length} ${off.join(' / ')}`);
 }
 
+/* 異読欄の文の訳が、本文の日本語欄から作ったラベルと同じか（キュー #848。bible_data を直した後の作り直し忘れを見つける） */
+{
+  const load = (n) => JSON.parse(read(`public/assets/data/apparatus${n}.json`)).entries;
+  const lem = load('-lem-ja'), rdg = load('-rdg-ja'), auto = load('-ja-auto'), p2 = load('-ja-phase2');
+  const jaAt = new Map(), stale = [];
+  const dir = 'public/bible_data/nt/';
+  for (const b of fs.readdirSync(path.join(ROOT, dir))) for (const f of fs.readdirSync(path.join(ROOT, dir + b)))
+    for (const t of JSON.parse(read(dir + b + '/' + f))) jaAt.set(t.ref, (t.japanese || '').trim());
+  let seen = 0;
+  for (const e of load('')) {
+    const now = [...new Set((e.tokenRefs || []).map((r) => jaAt.get(r)).filter(Boolean))].join('・');
+    if (now && lem[e.id] !== now) stale.push(`lem ${e.id}`);
+    if (auto[e.id] && now && e.readings.some((r) => r.isOmission)) { seen++; if (!auto[e.id].ja.includes(`${now}（`)) stale.push(`auto ${e.id}`); }
+    if (p2[e.id]) for (const [i, label] of Object.entries(rdg[e.id] || {})) { seen++; if (!p2[e.id].ja.includes(`${label}（${e.readings[i].text}）`)) stale.push(`phase2 ${e.id}`); }
+  }
+  check('異読欄の文の訳が、今の本文の日本語欄と同じ（#848）', seen > 2000 && !stale.length, `${seen} ${stale.slice(0, 8).join(' / ')}`);
+}
+check('ἀντιβάλλω（G474）の短い意味と説明にハングルが無い（#848）', lite['grc:G474'].gloss_ja === '交わす' && !/[가-힣]/.test(JSON.stringify(lite['grc:G474']) + read('public/assets/data/abbott-smith/474.json') + rl.lookup('grc:G474').glosses.join()));
+
 /* 同じ番号に行の無い別の語・短い英語・見出し語の取り違え（キュー #844） */
 const en = (n, lemma) => ctx._enSenseText('grc:G' + n, lemma), short = (n, lemma) => ctx._enShortGloss('grc:G' + n, lemma);
 check('δεκαοκτώ は eighteen・十八、δέκα は ten・十のまま', en('1176', 'δεκαοκτώ') === 'eighteen' && short('1176', 'δεκαοκτώ') === 'eighteen' && en('1176', 'δέκα') === 'ten' && en('1176') === 'ten' && pickFn(lite['grc:G1176'], 'δεκαοκτώ').abbottSmith.startsWith('【語義】十八。') && pickFn(lite['grc:G1176'], 'δέκα').abbottSmith.startsWith('【語義】十。')

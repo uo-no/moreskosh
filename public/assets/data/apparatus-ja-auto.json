@@ -7,7 +7,7 @@
     "omissionCount": 809,
     "bothCount": 1,
     "truncatedLemCount": 14,
-    "generatedAt": "2026-11-10",
+    "generatedAt": "2026-12-25",
     "description": "Phase 1 自動生成: 添加（+プレフィックス）・省略（isOmission=true）エントリの日本語事実説明",
     "policy": "L-0準拠。機械的事実（witnesses名・追加テキスト・lemText）のみ。人手確認未実施。",
     "generator": "scripts/build-apparatus-ja-auto.cjs",
@@ -2686,7 +2686,7 @@
     },
     "MRK-0549": {
       "tag": "省略",
-      "ja": "そして・傾く・〜のもとに・［冠詞］・女・彼（καὶ προσκολληθήσεται…） の省略（WH・長文lem）",
+      "ja": "そして・結びつく・〜のもとに・［冠詞］・女・彼（καὶ προσκολληθήσεται…） の省略（WH・長文lem）",
       "status": "自動生成",
       "autoPhase": 1
     },
@@ -9148,7 +9148,7 @@
     },
     "ACT-0669": {
       "tag": "省略",
-      "ja": "ユスト（Τιτίου） の省略（RP）",
+      "ja": "テティオ（Τιτίου） の省略（RP）",
       "status": "自動生成",
       "autoPhase": 1
     },
@@ -14320,7 +14320,7 @@
     },
     "REV-0343": {
       "tag": "省略",
-      "ja": "そして・ラム（καὶ ἄμωμον） の省略（RP）",
+      "ja": "そして・香料（アモモン）（καὶ ἄμωμον） の省略（RP）",
       "status": "自動生成",
       "autoPhase": 1
     },

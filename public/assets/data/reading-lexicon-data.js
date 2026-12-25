@@ -4041,7 +4041,7 @@
             "grc:G4737": { lemmaId: "grc:G4737", deponent: false, glosses: ["冠をかぶせる"] },
             "grc:G4738": { lemmaId: "grc:G4738", deponent: false, glosses: ["胸"] },
             "grc:G4739": { lemmaId: "grc:G4739", deponent: false, glosses: ["立っている","立つ"] },
-            "grc:G474": { lemmaId: "grc:G474", deponent: false, glosses: ["言葉を交わす","交わす","主고받다する"] },
+            "grc:G474": { lemmaId: "grc:G474", deponent: false, glosses: ["言葉を交わす","交わす"] },
             "grc:G4740": { lemmaId: "grc:G4740", deponent: false, glosses: ["堅固さ","固定すること","支え"] },
             "grc:G4741": { lemmaId: "grc:G4741", deponent: false, glosses: ["強める","固定する","しっかり据える"] },
             "grc:G4742": { lemmaId: "grc:G4742", deponent: false, glosses: ["焼き印","入れ墨の印","刻印"] },
