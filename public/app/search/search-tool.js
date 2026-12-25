@@ -6193,13 +6193,19 @@ if (window.I18N && I18N.ready) {
     });
 }
 
-/* MN: 聖書リーダーへ戻る
-   同一 origin から遷移してきた場合は history.back()、
-   直接アクセス等の場合は '/' へフォールバックする。 */
+/* 読書モードの画面の URL（/、/ROM/1/5、/en/JHN/3、/index.html …）。sw.js の READER_PATH と同じ規則。
+   /search・/pdf・/prep・語ページ・章ページは該当しない。 */
+const _READER_PATH = /^\/(?:(?:en|es|sv|ja)(?:\/|$))?(?:[1-4]?[A-Z]{2,3}(?:\/[0-9]+(?:\/[0-9A-Za-z+-]+){0,2})?\/?)?$/;
+function _cameFromReader() {
+    let ref;
+    try { ref = new URL(document.referrer); } catch (_) { return false; }
+    return ref.origin === window.location.origin && (ref.pathname === '/index.html' || _READER_PATH.test(ref.pathname));
+}
+
+/* 「聖書を読む」（#800）：読書モードから来たときは history.back() で元の箇所へ、
+   それ以外（/pdf・ワークスペース・語ページ・直接）から来たときはホームを開く。 */
 function _searchGoBack() {
-    const sameOrigin = document.referrer &&
-        (new URL(document.referrer, window.location.href)).origin === window.location.origin;
-    if (sameOrigin && history.length > 1) {
+    if (_cameFromReader() && history.length > 1) {
         history.back();
     } else {
         window.location.href = '/';
