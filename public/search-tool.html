@@ -2017,10 +2017,11 @@ body.has-fg-return #morph-filter-fab { bottom: calc(76px + env(safe-area-inset-b
 
 <!-- ═══════════════════════════ Sticky Header ═══════════════════════════ -->
 <header class="s-header" id="s-header">
+    <h1 class="app-vh" data-i18n="search.empty.title">検索ツール</h1>
     <button class="s-btn-back" onclick="_searchGoBack()" aria-label="聖書リーダーに戻る" data-i18n-aria-label="search.header.backAria"><span class="s-back-label" data-i18n="search.header.back">聖書に戻る</span></button>
     <!-- ロビーだけ表示：言語選択（リーダーと同じ部品。切替は I18N.setLang）。結果画面では出さない -->
     <div class="s-lang" data-lang-dd>
-        <button type="button" class="s-lang-btn lang-dd-btn app-btn app-btn--sm" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
+        <button type="button" class="s-lang-btn lang-dd-btn app-btn app-btn--sm" aria-haspopup="true" aria-expanded="false" aria-label="言語：日本語"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
         <div class="s-lang-panel lang-dd-panel app-menu" role="menu" hidden>
             <button type="button" role="menuitem" class="s-lang-opt lang-dd-opt app-menu-item" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
             <button type="button" role="menuitem" class="s-lang-opt lang-dd-opt app-menu-item" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
