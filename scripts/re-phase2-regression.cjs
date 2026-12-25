@@ -46,11 +46,12 @@ const PHASE2A_BASELINE = {
     totalTokens: 137741,
     // M-15 反映移行(2026-07-22): 固定点2,537反映で一部トークンの base 変化により syntax 再利用が増加。
     // 4194→4208。pre-reflection historical=4194（data-role-migration-freeze・削除しない）。
-    syntax:      4208,
+    // #837（2026-12-25）: 日本語欄の訂正113語。語単位の差は直した語だけ。εἰς ὄλεθρον 2件（1CO 5:5・1TI 6:9）が「滅びの」→「滅びへ」になり 4208→4210。
+    syntax:      4210,
     byPrep: {
         // Phase 2-A（FROZEN）※ εἰς/ἐκ/ἀπό は 5-A/5-D の semantic 昇格分を控除
         // M-15 反映移行: εἰς|accusative 1449→1458 / περί|genitive 226→229 / μετά|accusative 35→37
-        'εἰς|accusative': 1458,
+        'εἰς|accusative': 1460,   // #837: 1458→1460（同上の2件）
         'ἐκ|genitive':     752,
         'ἀπό|genitive':    545,
         'ἐν|dative':       146,
