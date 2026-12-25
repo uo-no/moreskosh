@@ -5,7 +5,11 @@
   {"at": "PSA 118:86", "from": ",πᾶσαι", "to": "πᾶσαι", "kind": "glyph"},
   {"at": "PSA 76:18", "from": "π λῆθος", "to": "πλῆθος", "kind": "merge", "why": "Swete 印刷版で確認"},
   {"at": "PSA 74:4", "from": "ή γῆ", "to": "ἡ γῆ", "kind": "glyph", "why": "Swete 印刷版で確認"},
-  {"at": "PSA 93:18", "from": "τ ἔλεγον", "to": "εἰ ἔλεγον", "kind": "glyph", "why": "Swete 印刷版で確認"}
+  {"at": "PSA 93:18", "from": "τ ἔλεγον", "to": "εἰ ἔλεγον", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "PSA 49:17", "from": "σῦ", "to": "σὺ", "kind": "glyph", "why": "2.278"},
+  {"at": "PSA 49:19", "from": "δολιοτητα·", "to": "δολιότητα·", "kind": "glyph", "why": "2.278"},
+  {"at": "PSA 112:4", "from": "τὸ", "to": "τὰ", "kind": "glyph", "why": "2.369"},
+  {"at": "PSA 112:7", "from": "πτωχόν.", "to": "πτωχόν,", "kind": "glyph", "why": "2.369"}
 ],
 "relabel": [
   {"at": "PSA 88:84", "to": "48", "why": "47節と49節の間"},

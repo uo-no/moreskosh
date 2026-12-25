@@ -1,6 +1,10 @@
 {
 "edits": [
   {"at": "HAB 1:5", "from": "διότιδιότι", "to": "διότι", "kind": "glyph"},
-  {"at": "HAB 1:1", "from": "Τ0 λῆμμα", "to": "ΤΟ λῆμμα", "kind": "glyph", "why": "Swete 印刷版で確認"}
+  {"at": "HAB 1:1", "from": "Τ0 λῆμμα", "to": "ΤΟ λῆμμα", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "HAB 3:5", "from": "λόγος", "to": "λόγος,", "kind": "glyph", "why": "3.61"},
+  {"at": "HAB 3:5", "from": "πεδία·", "to": "πεδία", "kind": "glyph", "why": "3.61"},
+  {"at": "HAB 3:6", "from": "πόδας αὐτοῦ", "to": "πόδας αὐτοῦ.", "kind": "glyph", "why": "3.61"},
+  {"at": "HAB 3:6", "from": "ἔθνη,", "to": "ἔθνη·", "kind": "glyph", "why": "3.61"}
 ]
 }

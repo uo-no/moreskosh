@@ -4,7 +4,11 @@
   {"at": "JOB 7:9", "from": "ᾅ δην,", "to": "ᾅδην,", "kind": "merge", "why": "Swete 印刷版で確認"},
   {"at": "JOB 36:28b", "from": "ὶ τούτοις", "to": "τούτοις", "kind": "siglum", "why": "Swete 印刷版で確認"},
   {"at": "JOB 1:17", "from": "ἱ ἱππεῖς", "to": "Οἱ ἱππεῖς", "kind": "glyph", "why": "Swete 印刷版で確認"},
-  {"at": "JOB 33:22", "from": "ν ᾅδῃ·", "to": "ἐν ᾅδῃ·", "kind": "glyph", "why": "Swete 印刷版で確認"}
+  {"at": "JOB 33:22", "from": "ν ᾅδῃ·", "to": "ἐν ᾅδῃ·", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "JOB 42:9", "from": "Φαιμανείτης", "to": "Θαιμανείτης", "kind": "glyph", "why": "2.601"},
+  {"at": "JOB 42:9", "from": "Σαωφὰρ", "to": "Σωφὰρ", "kind": "glyph", "why": "2.601"},
+  {"at": "JOB 42:10", "from": "ἧν", "to": "ἦν", "kind": "glyph", "why": "2.601"},
+  {"at": "JOB 42:11", "from": "αὐτόν.", "to": "αὐτόν,", "kind": "glyph", "why": "2.601"}
 ],
 "moves": [
   {"from": "JOB 16:", "to": "JOB 15:35", "at": "", "append": true}

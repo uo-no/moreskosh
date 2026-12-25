@@ -44,7 +44,18 @@
   {"at": "DEU 29:14", "from": "μόνοις μόνοις", "to": "ὑμῖν μόνοις", "kind": "supply", "why": "Swete 印刷版で確認"},
   {"at": "DEU 29:18", "from": "ἠ’ φυλή,", "to": "ἢ φυλή,", "kind": "glyph", "why": "Swete 印刷版で確認"},
   {"at": "DEU 33:25", "from": "η ἰσχὺς", "to": "ἡ ἰσχύς", "kind": "glyph", "why": "Swete 印刷版で確認"},
-  {"at": "DEU 17:18", "from": "καὶ καὶ", "to": "καὶ", "kind": "dup", "why": "Swete 印刷版で確認"}
+  {"at": "DEU 17:18", "from": "καὶ καὶ", "to": "καὶ", "kind": "dup", "why": "Swete 印刷版で確認"},
+  {"at": "DEU 17:9", "from": "ἐκείναις", "to": "ἐκείναις,", "kind": "glyph", "why": "1.378"},
+  {"at": "DEU 17:10", "from": "κα τὸ", "to": "κατὰ τὸ", "kind": "glyph", "why": "1.378"},
+  {"at": "DEU 17:10", "from": "ἀν’", "to": "ἂν", "kind": "glyph", "why": "1.378"},
+  {"at": "DEU 17:10", "from": "κύριος", "to": "Κύριος", "kind": "glyph", "why": "1.378"},
+  {"at": "DEU 17:10", "from": "νομοθέτῃ", "to": "νομοθετηθῇ", "kind": "glyph", "why": "1.378"},
+  {"at": "DEU 17:11", "from": "ἢν", "to": "ἣν", "kind": "glyph", "why": "1.378"},
+  {"at": "DEU 34:3", "from": "Σηγωρ.", "to": "Σήγωρ.", "kind": "glyph", "why": "1.419"},
+  {"at": "DEU 34:4", "from": "τῷ", "to": "Τῷ", "kind": "glyph", "why": "1.419"},
+  {"at": "DEU 34:5", "from": "κυρίου ἐν", "to": "Κυρίου ἐν", "kind": "glyph", "why": "1.419"},
+  {"at": "DEU 34:5", "from": "κυρίου.", "to": "Κυρίου.", "kind": "glyph", "why": "1.419"},
+  {"at": "DEU 34:6", "from": "Γαῖ", "to": "Γαὶ", "kind": "glyph", "why": "1.419"}
 ],
 "moves": [
   {"from": "DEU 6:25", "to": "DEU 7:1", "at": "δὲ εἰσαγάγῃ σε"}

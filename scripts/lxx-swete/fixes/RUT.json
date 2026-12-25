@@ -7,6 +7,13 @@
   {"at": "RUT 3:5", "from": "αὐτήν αὐτήν", "to": "αὐτήν", "kind": "dup", "why": "Swete 印刷版で確認"},
   {"at": "RUT 2:18", "from": "Καὶ καὶ", "to": "Καὶ ἦρεν καὶ", "kind": "supply", "why": "Swete 印刷版で確認"},
   {"at": "RUT 3:3", "from": "ὶ ἕως", "to": "ἀνδρὶ ἕως", "kind": "supply", "why": "Swete 印刷版で確認"},
-  {"at": "RUT 3:4", "from": "ι αὐτὸν", "to": "κοιμηθῆναι αὐτὸν", "kind": "supply", "why": "Swete 印刷版で確認"}
+  {"at": "RUT 3:4", "from": "ι αὐτὸν", "to": "κοιμηθῆναι αὐτὸν", "kind": "supply", "why": "Swete 印刷版で確認"},
+  {"at": "RUT 4:13", "from": "αὐτὴ", "to": "αὐτῇ", "kind": "glyph", "why": "1.544"},
+  {"at": "RUT 4:13", "from": "κα ἔτεκεν", "to": "καὶ ἔτεκεν", "kind": "glyph", "why": "1.544"},
+  {"at": "RUT 4:14", "from": "κύριος", "to": "Κύριος", "kind": "glyph", "why": "1.544"},
+  {"at": "RUT 4:14", "from": "ὅς", "to": "ὃς", "kind": "glyph", "why": "1.544"},
+  {"at": "RUT 4:14", "from": "ὄνομάσου", "to": "ὄνομά σου", "kind": "merge", "why": "1.544"},
+  {"at": "RUT 4:15", "from": "ἱστᾶι", "to": "ἔσται", "kind": "glyph", "why": "1.544"},
+  {"at": "RUT 4:15", "from": "αὐτὸν,", "to": "αὐτόν,", "kind": "glyph", "why": "1.544"}
 ]
 }

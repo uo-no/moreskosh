@@ -1,0 +1,9 @@
+{
+"edits": [
+  {"at": "OBA 1:14", "from": "μηδέ", "to": "μηδὲ", "kind": "glyph", "why": "3.46"},
+  {"at": "OBA 1:15", "from": "σοι", "to": "σοι·", "kind": "glyph", "why": "3.46"},
+  {"at": "OBA 1:17", "from": "ἅγιον’", "to": "ἅγιον·", "kind": "glyph", "why": "3.46"},
+  {"at": "OBA 1:17", "from": "οἵκος", "to": "οἶκος", "kind": "glyph", "why": "3.46"},
+  {"at": "OBA 1:18", "from": "Ἠσαύ εἰς", "to": "Ἠσαὺ εἰς", "kind": "glyph", "why": "3.46"}
+]
+}

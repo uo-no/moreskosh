@@ -118,6 +118,26 @@ GEN	GEN 38:8	glyph	人手	Αύνάν Εἲσελθε	Αὐνάν Εἴσελθε
 GEN	GEN 38:9	glyph	人手	Αύνὰν ἣτι	Αὐνὰν ὅτι	Swete 印刷版で確認
 GEN	GEN 38:9	glyph	人手	ὃταν	ὅταν	Swete 印刷版で確認
 GEN	GEN 38:9	glyph	人手	σοέρνα	σπέρμα	Swete 印刷版で確認
+GEN	GEN 26:12	glyph	人手	κύριος.	Κύριος.	1.45
+GEN	GEN 26:16	supply	人手	ἐγένου	ἐγένου σφόδρα.	1.45
+GEN	GEN 26:17	supply	人手	φάραγγι	φάραγγι Γεράρων,	1.45
+GEN	GEN 26:19	glyph	人手	Γεραρῶν,	Γεράρων,	1.45
+GEN	GEN 26:19	glyph	人手	ζῶντός.	ζῶντος.	1.45
+GEN	GEN 26:20	supply	人手	Γεραρῶν	οἱ ποιμένες Γεράρων	1.45
+GEN	GEN 26:20	supply	人手	τὸ	τὸ ὕδωρ·	1.45
+GEN	GEN 26:20	glyph	人手	τό ὄνομα	τὸ ὄνομα	1.45
+GEN	GEN 26:22	glyph	人手	κύριος	Κύριος	1.45
+GEN	GEN 26:24	glyph	人手	κύριος	Κύριος	1.45
+GEN	GEN 26:25	glyph	人手	κυρίου,	Κυρίου,	1.45
+GEN	GEN 26:26	glyph	人手	Γεραρῶν,	Γεράρων,	1.45
+GEN	GEN 26:27	supply	人手	πρὸς	πρὸς μέ; ὑμεῖς δὲ ἐμισήσατέ	1.45
+GEN	GEN 37:26	glyph	人手	ἀποκ	ἀποκτείνωμεν	1.72
+GEN	GEN 37:27	glyph	人手	ἀποδώμέθᾳ	ἀποδώμεθα	1.72
+GEN	GEN 37:27	glyph	人手	Ἰσμαηλίτας	Ἰσμαηλίταις	1.72
+GEN	GEN 37:27	supply	人手	ἐπ’	ἡμῶν μὴ ἔστωσαν ἐπ’	1.72
+GEN	GEN 37:27	glyph	人手	ὃτι	ὅτι	1.72
+GEN	GEN 38:10	supply	人手	θεοῦ	τοῦ θεοῦ	1.73-74
+GEN	GEN 38:11	glyph	人手	Θαμάρ	Θαμὰρ	1.74
 GEN	GEN 32:1	move	人手	GEN 31:55 Καὶ Ἰακὼβ ἀπῆλθεν	GEN 32:1 Καὶ Ἰακὼβ ἀπῆλθεν	
 GEN	GEN 15:20	split	機械	18 20	18／20	
 GEN	GEN 37:36	split	機械	35 ³⁶	35／36	
@@ -706,6 +726,23 @@ EXO	EXO 36:26	supply	人手	δύο ὶ ἐπέθηκαν	δύο ἀσπιδίσ�
 EXO	EXO 1:21	supply	人手	ἐφοβοῦντο ἐφοβοῦντο	ἐπειδὴ ἐφοβοῦντο	Swete 印刷版で確認
 EXO	EXO 5:8	supply	人手	λέγοντες λέγοντες	λέγοντες Ἐγερθῶμεν	Swete 印刷版で確認
 EXO	EXO 6:17	supply	人手	ἴ’, οἶκοι	καὶ Σεμεεί, οἶκοι	Swete 印刷版で確認
+EXO	EXO 6:16	supply	人手	τῆς	τῆς ζωῆς	1.114
+EXO	EXO 6:18	supply	人手	Χεβρὼν	Ἰσσαχάρ, Χεβρὼν	1.114
+EXO	EXO 6:18	supply	人手	ἔτη.	ἑκατὸν τριάκοντα ἔτη.	1.114
+EXO	EXO 6:19	supply	人手	Λευεὶ	πατριῶν Λευεὶ	1.114
+EXO	EXO 6:20	supply	人手	θυγατέρα	Ἰωχάβεδ θυγατέρα	1.114
+EXO	EXO 6:20	glyph	人手	ἕτη	ἔτη	1.114
+EXO	EXO 6:22	glyph	人手	κόρε	Κόρε	1.114
+EXO	EXO 6:22	supply	人手	’oζειήλ·	καὶ υἱοὶ Ὀζειήλ·	1.114
+EXO	EXO 6:23	glyph	人手	ἕνεκεν	ἔτεκεν	1.114
+EXO	EXO 6:23	glyph	人手	λεαζὰρ	Ἐλεαζὰρ	1.114
+EXO	EXO 7:2	supply	人手	πάντα	αὐτῷ πάντα	1.115
+EXO	EXO 7:2	glyph	人手	ὄσα	ὅσα	1.115
+EXO	EXO 7:4	supply	人手	τὸν	καὶ ἐπιβαλῶ τὴν χεῖρά μου ἐπ’ Αἴγυπτον, καὶ ἐξάξω σὺν δυνάμει μου τὸν	1.115
+EXO	EXO 7:5	supply	人手	ἐκτείνων	Κύριος, ἐκτείνων	1.115
+EXO	EXO 7:6	glyph	人手	κύριος,	Κύριος,	1.115
+EXO	EXO 7:7	supply	人手	Ααρὼν	ὀγδοήκοντα, Ἀαρὼν	1.115
+EXO	EXO 7:8	glyph	人手	κύριος	Κύριος	1.115
 EXO	EXO 36:1	move	人手	EXO 35:35 Καὶ ἐποίησεν Βεσελεὴλ	EXO 36:1 Καὶ ἐποίησεν Βεσελεὴλ	
 EXO	EXO 1:6	semi	半機械	κοὶ	καὶ	
 EXO	EXO 1:7	breathing	機械	’lσραὴλ	Ἰσραὴλ	
@@ -738,7 +775,6 @@ EXO	EXO 5:23	roman	機械	VI
 EXO	EXO 6:1	roman	機械	VIΚύριος	Κύριος	
 EXO	EXO 6:15	breathing	機械	’1αμεὶν	Ἰαμεὶν	
 EXO	EXO 6:16	punct	機械	αὐτῶν ·	αὐτῶν·	
-EXO	EXO 6:22	breathing	機械	’oζειήλ·	ὀζειήλ·	
 EXO	EXO 6:22	breathing	機械	’Eλισαφὰν	Ἐλισαφὰν	
 EXO	EXO 6:23	breathing	機械	’Eλεισάβεθ	Ἐλεισάβεθ	
 EXO	EXO 6:30	roman	機械	VII		
@@ -949,6 +985,10 @@ LEV	LEV 26:22	supply	人手	κ ὑμᾶς	κατέδεται ὑμᾶς	Swete �
 LEV	LEV 27:6	glyph	人手	η τιμη	ἡ τιμη	Swete 印刷版で確認
 LEV	LEV 10:4	supply	人手	υἱοὺς υἱοὺς	υἱοὺς Ἀζιήλ, υἱοὺς	Swete 印刷版で確認
 LEV	LEV 24:11	supply	人手	θ θυγάτηρ	Σαλωμεὶθ θυγάτηρ	Swete 印刷版で確認
+LEV	LEV 21:21	glyph	人手	τᾶι		1.234
+LEV	LEV 21:23	glyph	人手	ὦι·	ἔχει·	1.234
+LEV	LEV 21:23	glyph	人手	κύριος	Κύριος	1.234
+LEV	LEV 22:2	glyph	人手	κύριος.	Κύριος.	1.234
 LEV	LEV 1:17	roman	機械	II		
 LEV	LEV 2:1	roman	機械	IIτὸ	τὸ	
 LEV	LEV 2:12	fragment	半機械	ἑ		
@@ -1142,6 +1182,31 @@ NUM	NUM 26:15	supply	人手	ἁ Ἤρ	ἀπέθανεν Ἢρ	Swete 印刷版で
 NUM	NUM 26:16	glyph	人手	Σηλωνεί.	Σηλωνεί·	Swete 印刷版で確認
 NUM	NUM 26:16	glyph	人手	Σάρα	Ζάρα	Swete 印刷版で確認
 NUM	NUM 26:17	glyph	人手	῾Ασρωνεί.	Ἁσρωνεί·	Swete 印刷版で確認
+NUM	NUM 19:11	glyph	人手	Ὀ	Ὁ	1.298
+NUM	NUM 19:11	supply	人手	ἀνθρώπου	πάσης ψυχῆς ἀνθρώπου	1.298
+NUM	NUM 19:12	supply	人手	μὴ	δὲ μὴ	1.298
+NUM	NUM 19:12	supply	人手	ἔστι	καθαρὸς ἔσται.	1.298
+NUM	NUM 19:13	glyph	人手	κυρίου	Κυρίου	1.298
+NUM	NUM 19:13	glyph	人手	περιεραωτίσθη	περιεραντίσθη	1.298
+NUM	NUM 26:1	supply	人手	ἐγένετο	Καὶ ἐγένετο	1.312
+NUM	NUM 26:1	glyph	人手	ελάλησεν	ἐλάλησεν	1.312
+NUM	NUM 26:2	glyph	人手	υιῶν	υἱῶν	1.312
+NUM	NUM 26:4	glyph	人手	ὅν	ὃν	1.312
+NUM	NUM 26:4	glyph	人手	κύριος	Κύριος	1.312
+NUM	NUM 26:4	glyph	人手	ὁ	οἱ	1.312
+NUM	NUM 26:4	glyph	人手	Απὸ' 	Απὸ 	1.312
+NUM	NUM 26:5	glyph	人手	Φαλλοῦ,	Φαλλού,	1.312-313
+NUM	NUM 26:5	glyph	人手	Φαλλουεί.	Φαλλουεί·	1.312-313
+NUM	NUM 26:9	glyph	人手	κυρίου·	Κυρίου·	1.313
+NUM	NUM 26:18	glyph	人手	ἕξ	ἓξ	1.313
+NUM	NUM 29:9	glyph	人手	ἐν,	ἑνί,	1.320
+NUM	NUM 29:11	glyph	人手	κυρίῳ.	Κυρίῳ.	1.320
+NUM	NUM 29:12	glyph	人手	καὶ τῇ	Καὶ τῇ	1.320
+NUM	NUM 29:12	glyph	人手	Τυροῦ	Κυρίου	1.320
+NUM	NUM 29:13	glyph	人手	κυρίου,	Κυρίου,	1.320
+NUM	NUM 29:13	glyph	人手	κα δέκα,	καὶ δέκα,	1.320
+NUM	NUM 29:13	glyph	人手	ἰδ’,	ιδʹ,	1.320
+NUM	NUM 29:15	glyph	人手	ἰδ’	ιδʹ	1.320
 NUM	NUM 1:8	punct	機械	Σωγάρ ·	Σωγάρ·	
 NUM	NUM 1:32	punct	機械	κεφαλὴν ,	κεφαλὴν,	
 NUM	NUM 2:18	breathing	機械	’Eλεισαμὰ	Ἐλεισαμὰ	
@@ -1266,7 +1331,7 @@ NUM	NUM 26:2	breathing	機械	’Ισραήλ.	Ἰσραήλ.
 NUM	NUM 26:3	breathing	機械	’Ελεαζὰρ	Ἐλεαζὰρ	
 NUM	NUM 26:3	breathing	機械	’Ιορδάνου	Ἰορδάνου	
 NUM	NUM 26:3	breathing	機械	’Ιερειχὼ	Ἰερειχὼ	
-NUM	NUM 26:4	breathing	機械	’Απὸ’	Ἀπὸ’	
+NUM	NUM 26:4	breathing	機械	’Απὸ	Ἀπὸ	
 NUM	NUM 26:4	breathing	機械	’Ισραὴλ	Ἰσραὴλ	
 NUM	NUM 26:5	breathing	機械	‘Ρουβὴν	Ῥουβὴν	
 NUM	NUM 26:5	breathing	機械	’Ισραήλ.	Ἰσραήλ.	
@@ -1535,6 +1600,17 @@ DEU	DEU 29:14	supply	人手	μόνοις μόνοις	ὑμῖν μόνοις	Sw
 DEU	DEU 29:18	glyph	人手	ἠ’ φυλή,	ἢ φυλή,	Swete 印刷版で確認
 DEU	DEU 33:25	glyph	人手	η ἰσχὺς	ἡ ἰσχύς	Swete 印刷版で確認
 DEU	DEU 17:18	dup	人手	καὶ καὶ	καὶ	Swete 印刷版で確認
+DEU	DEU 17:9	glyph	人手	ἐκείναις	ἐκείναις,	1.378
+DEU	DEU 17:10	glyph	人手	κα τὸ	κατὰ τὸ	1.378
+DEU	DEU 17:10	glyph	人手	ἀν’	ἂν	1.378
+DEU	DEU 17:10	glyph	人手	κύριος	Κύριος	1.378
+DEU	DEU 17:10	glyph	人手	νομοθέτῃ	νομοθετηθῇ	1.378
+DEU	DEU 17:11	glyph	人手	ἢν	ἣν	1.378
+DEU	DEU 34:3	glyph	人手	Σηγωρ.	Σήγωρ.	1.419
+DEU	DEU 34:4	glyph	人手	τῷ	Τῷ	1.419
+DEU	DEU 34:5	glyph	人手	κυρίου ἐν	Κυρίου ἐν	1.419
+DEU	DEU 34:5	glyph	人手	κυρίου.	Κυρίου.	1.419
+DEU	DEU 34:6	glyph	人手	Γαῖ	Γαὶ	1.419
 DEU	DEU 7:1	move	人手	DEU 6:25 δὲ εἰσαγάγῃ σε κύριος ὁ θεός σου εἰς τὴν γῆν εἰς ἢν εἰσ’·	DEU 7:1 δὲ εἰσαγάγῃ σε κύριος ὁ θεός σου εἰς τὴν γῆν εἰς ἢν εἰσ’·	
 DEU	DEU 31:30	split	機械	29 *30	29／30	
 DEU	DEU 1:4	midCapital	機械	καὶὪγ	καὶὢγ	
@@ -1739,6 +1815,24 @@ JOS	JOS 7:16	glyph	人手	κατά δήμους	κατὰ δήμους	Swete 印
 JOS	JOS 7:18	supply	人手	Ζαμβρεὶ υἱοῦ	Ζαμβρεὶ υἱοῦ Ζάρα.	Swete 印刷版で確認
 JOS	JOS 7:24	glyph	人手	ὁ λαός μετ’	ὁ λαὸς μετ’	Swete 印刷版で確認
 JOS	JOS 7:26	supply	人手	ἐπέαὐτῷ	ἐπέστησαν αὐτῷ	Swete 印刷版で確認
+JOS	JOS 6:26	glyph	人手	κυρίου	Κυρίου	1.431
+JOS	JOS 6:27	glyph	人手	κύριος	Κύριος	1.431
+JOS	JOS 7:1	glyph	人手	κύριος	Κύριος	1.431
+JOS	JOS 7:6	glyph	人手	κυρίου	Κυρίου	1.432
+JOS	JOS 7:10	glyph	人手	κύριος	Κύριος	1.432
+JOS	JOS 7:14	glyph	人手	δείξῃ κύριος,	δείξῃ Κύριος,	1.432-433
+JOS	JOS 7:14	glyph	人手	κύριος,	Κύριος,	1.432-433
+JOS	JOS 8:1	glyph	人手	κύριος	Κύριος	1.434
+JOS	JOS 8:1	glyph	人手	δειλιασῃς·	δειλιάσῃς·	1.434
+JOS	JOS 8:1	supply	人手	λάβε	λάβε μετὰ	1.434
+JOS	JOS 8:1	glyph	人手	ἀναστάς	ἀναστὰς	1.434
+JOS	JOS 8:1	glyph	人手	Γαῖ.	Γαί·	1.434
+JOS	JOS 21:21	glyph	人手	Φυγαδευτηρίου	φυγαδευτηρίου	1.464
+JOS	JOS 21:21	glyph	人手	Φονεύσαντος,	φονεύσαντος,	1.464
+JOS	JOS 21:25	supply	人手	Τανὰχ	Μανασσή, τὴν Τανὰχ	1.464
+JOS	JOS 21:25	supply	人手	καὶ αὐτῇ,	καὶ τὰ ἀφωρισμένα αὐτῇ,	1.464
+JOS	JOS 21:26	supply	人手	ἀφωαὐτῇ	ἀφωρισμένα αὐτῇ	1.464
+JOS	JOS 21:26	glyph	人手	ὑπολελιμ	ὑπολελιμμένοις.	1.464
 JOS	JOS 7:17	move	人手	JOS 7:16 καὶ προσήχθη κατὰ δήμους, καὶ ἐνεδείχθη δῆμος Ζαραεί·	JOS 7:17 καὶ προσήχθη κατὰ δήμους, καὶ ἐνεδείχθη δῆμος Ζαραεί·	
 JOS	JOS 1:12	stray	機械	’		
 JOS	JOS 2:9	sign	機械	¶		
@@ -1918,6 +2012,23 @@ JDG	JDG 6:25	glyph	人手	δς ἐστιν	ὅς ἐστιν	Swete 印刷版で�
 JDG	JDG 6:28	supply	人手	καὶ εἰν τὸν	καὶ εἶδαν τὸν	Swete 印刷版で確認
 JDG	JDG 6:29	glyph	人手	αὐτοῦ τίς	αὐτοῦ Τίς	Swete 印刷版で確認
 JDG	JDG 6:30	glyph	人手	ἰωάς	Ἰωάς	Swete 印刷版で確認
+JDG	JDG 4:6	glyph	人手	κύριος	Κύριος	1.483-484
+JDG	JDG 4:8	glyph	人手	κύριος	Κύριος	1.484
+JDG	JDG 4:9	glyph	人手	κύριος	Κύριος	1.484
+JDG	JDG 6:22	glyph	人手	κυρίου οὗτός	Κυρίου οὗτός	1.491
+JDG	JDG 6:22	glyph	人手	κύριε,	Κύριε,	1.491
+JDG	JDG 6:22	glyph	人手	ἄηελον	ἄγγελον	1.491
+JDG	JDG 6:22	glyph	人手	κυρίου	Κυρίου	1.491
+JDG	JDG 6:24	glyph	人手	κυρίου,	Κυρίου,	1.491
+JDG	JDG 6:24	glyph	人手	ἴως	ἕως	1.491
+JDG	JDG 6:25	glyph	人手	κύριος	Κύριος	1.491-492
+JDG	JDG 6:27	glyph	人手	κύριος·	Κύριος·	1.492
+JDG	JDG 6:33	glyph	人手	παρενέβαον	παρενέβαλον	1.492-493
+JDG	JDG 6:33	glyph	人手	Ἐζερεἑλ.	Ἐζερεέλ.	1.492-493
+JDG	JDG 12:6	glyph	人手	εἰπὸν	Εἰπὸν	1.511
+JDG	JDG 12:8	glyph	人手	Ισραὴλ	Ἰσραὴλ	1.511
+JDG	JDG 12:10	glyph	人手	Ἀβαισάν.	Ἀβαισάν,	1.511
+JDG	JDG 12:12	glyph	人手	γῆ	γῇ	1.511
 JDG	JDG 8:1	move	人手	JDG 7:25 καὶ	JDG 8:1 καὶ	
 JDG	JDG 12:1	move	人手	JDG 11:40 καὶ ἐβόησεν ἀνὴρ Ἐφράιμ, καὶ παρῆλθαν εἰς	JDG 12:1 καὶ ἐβόησεν ἀνὴρ Ἐφράιμ, καὶ παρῆλθαν εἰς	
 JDG	JDG 14:1	move	人手	JDG 13:25 Καὶ κατέβη Σαμψὼν	JDG 14:1 Καὶ κατέβη Σαμψὼν	
@@ -2102,6 +2213,13 @@ RUT	RUT 3:5	dup	人手	αὐτήν αὐτήν	αὐτήν	Swete 印刷版で確
 RUT	RUT 2:18	supply	人手	Καὶ καὶ	Καὶ ἦρεν καὶ	Swete 印刷版で確認
 RUT	RUT 3:3	supply	人手	ὶ ἕως	ἀνδρὶ ἕως	Swete 印刷版で確認
 RUT	RUT 3:4	supply	人手	ι αὐτὸν	κοιμηθῆναι αὐτὸν	Swete 印刷版で確認
+RUT	RUT 4:13	glyph	人手	αὐτὴ	αὐτῇ	1.544
+RUT	RUT 4:13	glyph	人手	κα ἔτεκεν	καὶ ἔτεκεν	1.544
+RUT	RUT 4:14	glyph	人手	κύριος	Κύριος	1.544
+RUT	RUT 4:14	glyph	人手	ὅς	ὃς	1.544
+RUT	RUT 4:14	merge	人手	ὄνομάσου	ὄνομά σου	1.544
+RUT	RUT 4:15	glyph	人手	ἱστᾶι	ἔσται	1.544
+RUT	RUT 4:15	glyph	人手	αὐτὸν,	αὐτόν,	1.544
 RUT	RUT 1:1	breathing	機械	’Ιούδα	Ἰούδα	
 RUT	RUT 1:2	breathing	機械	’Αβειμέλεχ,	Ἀβειμέλεχ,	
 RUT	RUT 1:2	breathing	機械	’Εφραθαῖοι	Ἐφραθαῖοι	
@@ -2226,6 +2344,17 @@ RUT	RUT 4:17	iota	半機械	τῆ	τῇ
 1SA	1SA 25:29	supply	人手	κ δεμένη	καὶ ἔσται ψυχὴ κυρίου μου ἐνδεδεμένη	Swete 印刷版で確認
 1SA	1SA 30:24	supply	人手	ε οὕτως	εἰς πόλεμον οὕτως	Swete 印刷版で確認
 1SA	1SA 25:29	supply	人手	τῷ σου	τῷ θεῷ, καὶ ψυχὴν ἐχθρῶν σου	Swete 印刷版で確認
+1SA	1SA 24:13	glyph	人手	κύριος ἀνὰ	Κύριος ἀνὰ	1.596
+1SA	1SA 24:13	glyph	人手	κα σοῦ,	καὶ σοῦ,	1.596
+1SA	1SA 24:13	glyph	人手	κύριος	Κύριος	1.596
+1SA	1SA 24:14	supply	人手	χείρ	ἡ παραβολὴ ἡ ἀρχαία Ἐξ ἀνόμων ἐξελεύσεται πλημμελία· καὶ ἡ χείρ	1.596
+1SA	1SA 24:15	glyph	人手	βοσιλεῦ	βασιλεῦ	1.596
+1SA	1SA 24:16	glyph	人手	κύριος εἰς	Κύριος εἰς	1.596
+1SA	1SA 24:16	glyph	人手	κύριος	Κύριος	1.596
+1SA	1SA 24:16	glyph	人手	σου·	σου.	1.596
+1SA	1SA 24:18	glyph	人手	Δουείδ	Δαυείδ	1.596
+1SA	1SA 24:19	glyph	人手	ἁ	ἃ	1.596
+1SA	1SA 25:29	glyph	人手	κυρίῳ	Κυρίῳ	1.599
 1SA	1SA 9:1	move	人手	1SA 8:21 αὶ ἀνὴρ ἐξ υἱῶν Βενιαμείν, καὶ ὄνομα αὐτῷ Κείς, υἱὸς Ἀβειὴλ	1SA 9:1 αὶ ἀνὴρ ἐξ υἱῶν Βενιαμείν, καὶ ὄνομα αὐτῷ Κείς, υἱὸς Ἀβειὴλ	
 1SA	1SA 10:1	move	人手	1SA 9:27 καὶ ἔλαβεν Σαμουὴλ τὸν φακὸν τοῦ ἐλαίου καὶ ἐπέχεεν	1SA 10:1 καὶ ἔλαβεν Σαμουὴλ τὸν φακὸν τοῦ ἐλαίου καὶ ἐπέχεεν	
 1SA	1SA 23:1	move	人手	1SA 22:23 Καὶ ἀπηγγέλη τῷ Δαυεὶδ λέγοντες Ἴδου οἱ ἀλλόφυλοι πολεμοῦσιν	1SA 23:1 Καὶ ἀπηγγέλη τῷ Δαυεὶδ λέγοντες Ἴδου οἱ ἀλλόφυλοι πολεμοῦσιν	
@@ -2524,6 +2653,23 @@ RUT	RUT 4:17	iota	半機械	τῆ	τῇ
 2SA	2SA 7:22	supply	人手	οὐκ θεὸς	οὐκ ἔστιν θεὸς	Swete 印刷版で確認
 2SA	2SA 7:21	glyph	人手	δοῦλὸν	δοῦλόν	Swete 印刷版で確認
 2SA	2SA 7:21	supply	人手	σου πᾶσαν	σου ἐποίησας πᾶσαν	Swete 印刷版で確認
+2SA	2SA 7:22	glyph	人手	κύριε	Κύριε	1.625
+2SA	2SA 22:15	glyph	人手	ὓψιστος	ὕψιστος	1.661
+2SA	2SA 22:15	glyph	人手	ἒδωκεν	ἔδωκεν	1.661
+2SA	2SA 22:15	supply	人手	ἀστραπὴν	καὶ ἀπέστειλεν βέλη καὶ ἐσκόρπισεν αὐτούς, ἀστραπὴν	1.661
+2SA	2SA 22:16	glyph	人手	ὢφθησαν	ὤφθησαν	1.661
+2SA	2SA 22:16	glyph	人手	θμέλια	θεμέλια	1.661
+2SA	2SA 22:16	glyph	人手	πνύματος	πνεύματος	1.661
+2SA	2SA 22:17	glyph	人手	ὓψους	ὕψους	1.661
+2SA	2SA 22:17	glyph	人手	ἒλαβέν	ἔλαβέν	1.661
+2SA	2SA 22:17	glyph	人手	εἳλκυςέν	εἵλκυσέν	1.661
+2SA	2SA 22:18	glyph	人手	μεν,	με,	1.661
+2SA	2SA 22:18	glyph	人手	ὃτι	ὅτι	1.661
+2SA	2SA 22:19	glyph	人手	Κύραι	Κύριος	1.661
+2SA	2SA 22:20	glyph	人手	ὃτι	ὅτι	1.661
+2SA	2SA 22:20	glyph	人手	ἐμοί.	ἐμοί·	1.661
+2SA	2SA 22:21	glyph	人手	Κύιος	Κύριος	1.661
+2SA	2SA 22:21	glyph	人手	χειῶν	χειρῶν	1.661
 2SA	2SA 3:1	move	人手	2SA 2:32 Καὶ ἐγένετο ὁ πόλεμος ἐπὶ πολὺ ἀνὰ μέσον τοῦ οἴκου Σαοὺλ καὶ	2SA 3:1 Καὶ ἐγένετο ὁ πόλεμος ἐπὶ πολὺ ἀνὰ μέσον τοῦ οἴκου Σαοὺλ καὶ	
 2SA	2SA 12:1	move	人手	2SA 11:27 Καὶ ἀπέστειλεν Κύριος τὸν Ναθὰν τὸν προφήτην πρὸς	2SA 12:1 Καὶ ἀπέστειλεν Κύριος τὸν Ναθὰν τὸν προφήτην πρὸς	
 2SA	2SA 16:1	move	人手	2SA 15:37 Καὶ	2SA 16:1 Καὶ	
@@ -2655,7 +2801,6 @@ RUT	RUT 4:17	iota	半機械	τῆ	τῇ
 2SA	2SA 20:19	punct	機械	Κυρίου ;	Κυρίου;	
 2SA	2SA 20:23	sigma	機械	πάςῃ	πάσῃ	
 2SA	2SA 21:8	breathing	機械	‘Ρεσφὰ	Ῥεσφὰ	
-2SA	2SA 22:17	sigma	機械	εἳλκυςέν	εἳλκυσέν	
 2SA	2SA 22:19	sigma	機械	προέφθαςάν	προέφθασάν	
 2SA	2SA 22:21	sigma	機械	δικαιοςύνην	δικαιοσύνην	
 2SA	2SA 22:25	sigma	機械	δικαιοςύνην	δικαιοσύνην	
@@ -2704,6 +2849,17 @@ RUT	RUT 4:17	iota	半機械	τῆ	τῇ
 1KI	1KI 9:10	supply	人手	οἶς οἷς	ἐν οἷς	Swete 印刷版で確認
 1KI	1KI 10:31	glyph	人手	ῇ πεδινῇ	τῇ πεδινῇ	Swete 印刷版で確認
 1KI	1KI 17:1	glyph	人手	ο θεὸς	ὁ θεὸς	Swete 印刷版で確認
+1KI	1KI 7:15	glyph	人手	μεχωνώθ.	μεχωνώθ·	1.688
+1KI	1KI 7:17	glyph	人手	ὡμίαι	ὠμίαι	1.688
+1KI	1KI 15:27	glyph	人手	υἰὸς	υἱὸς	1.718
+1KI	1KI 15:27	glyph	人手	ἰσραὴλ	Ἰσραὴλ	1.718
+1KI	1KI 15:29	glyph	人手	αὐτὸν,	αὐτόν,	1.718
+1KI	1KI 15:29	glyph	人手	ὅ	ὃ	1.718
+1KI	1KI 15:30	merge	人手	ᾧπαρώργισεν	ᾧ παρώργισεν	1.718
+1KI	1KI 15:31	glyph	人手	ἅ	ἃ	1.718
+1KI	1KI 15:31	glyph	人手	ξἰδοὺ	ἰδοὺ	1.718
+1KI	1KI 15:31	glyph	人手	παῦτα	ταῦτα	1.718
+1KI	1KI 15:31	glyph	人手	βιβλίῶ	βιβλίῳ	1.718
 1KI	1KI 6:1	move	人手	1KI 5:17 Καὶ ἐγενήθη ἐν τῷ τεσσεεερακοστῇ καὶ τετρακοσιοστῷ	1KI 6:1 Καὶ ἐγενήθη ἐν τῷ τεσσεεερακοστῇ καὶ τετρακοσιοστῷ	
 1KI	1KI 15:1	move	人手	1KI 14:31 Καὶ ἐν τῶ ὀκτωκαιδεκάτω ἔτει βασιλεύοντος Ἰεροβοὰμ υἱοῦ	1KI 15:1 Καὶ ἐν τῶ ὀκτωκαιδεκάτω ἔτει βασιλεύοντος Ἰεροβοὰμ υἱοῦ	
 1KI	1KI 16:1	move	人手	1KI 15:34 καὶ ἐγένετο λόγος Κυρίου ἐν χειρὶ Εἰοὺ υἱοῦ Ἁνανεὶ πρὸς Βααςά	1KI 16:1 καὶ ἐγένετο λόγος Κυρίου ἐν χειρὶ Εἰοὺ υἱοῦ Ἁνανεὶ πρὸς Βααςά	
@@ -2979,6 +3135,10 @@ RUT	RUT 4:17	iota	半機械	τῆ	τῇ
 2KI	2KI 24:5	supply	人手	βασιλεῦσιν ;	βασιλεῦσιν Ἰούδα;	Swete 印刷版で確認
 2KI	2KI 24:6	supply	人手	ἐβασίεὶμ υἱὸς	ἐβασίλευσεν Ἰωακεὶμ υἱὸς	Swete 印刷版で確認
 2KI	2KI 24:8	supply	人手	ἐβασἰλευσεν	τρίμηνον ἐβασίλευσεν	Swete 印刷版で確認
+2KI	2KI 5:20	supply	人手	ἐνήνο	ἐνήνοχεν· ζῇ	1.752
+2KI	2KI 5:20	glyph	人手	ὄτι	ὅτι	1.752
+2KI	2KI 5:20	supply	人手	παρ	παρ’ αὐτοῦ	1.752
+2KI	2KI 5:23	glyph	人手	αύτοῦ,	αὐτοῦ,	1.752
 2KI	2KI 24:1	move	人手	2KI 23:37 ἐν ταῖς ἡμέραις αὐτοῦ ἀνέβη Ναβουχοδονοσὸρ βασιλεὺς Βαβυλῶνος,	2KI 24:1 ἐν ταῖς ἡμέραις αὐτοῦ ἀνέβη Ναβουχοδονοσὸρ βασιλεὺς Βαβυλῶνος,	
 2KI	2KI 25:1	move	人手	2KI 24:20 καὶ ἐγενήθη ἐν τῷ ἔτει τῷ ἐνάτῳ τῆς βασιλείας αὐτοῦ ἐν	2KI 25:1 καὶ ἐγενήθη ἐν τῷ ἔτει τῷ ἐνάτῳ τῆς βασιλείας αὐτοῦ ἐν	
 2KI	2KI 1:6	punct	機械	Ἀκκαρών ;	Ἀκκαρών;	
@@ -3160,6 +3320,14 @@ RUT	RUT 4:17	iota	半機械	τῆ	τῇ
 1CH	1CH 29:14	glyph	人手	δεδώκάμεν	δεδώκαμέν	Swete 印刷版で確認
 1CH	1CH 29:16	merge	人手	τοῦτοὅ	τοῦτο ὃ	Swete 印刷版で確認
 1CH	1CH 29:16	glyph	人手	χειρός σοῦ	χειρός σού	Swete 印刷版で確認
+1CH	1CH 17:12	merge	人手	ηὐτὸς οἰκοδομ μήκει	αὐτὸς οἰκοδομήσει	2.39
+1CH	1CH 17:13	glyph	人手	ὅνταωων	ὄντων	2.39
+1CH	1CH 17:14	glyph	人手	βασιλεία	βασιλείᾳ	2.39
+1CH	1CH 17:16	glyph	人手	ἐγὼ,	ἐγώ,	2.39
+1CH	1CH 17:16	glyph	人手	τἰς	τίς	2.39
+1CH	1CH 17:16	glyph	人手	αἰῶνος	αἰῶνος;	2.39
+1CH	1CH 17:17	glyph	人手	θκός.	θεός.	2.39
+1CH	1CH 17:18	glyph	人手	σέ	σὲ	2.39
 1CH	1CH 12:8	split	機械	7 ⁸	7／8	
 1CH	1CH 20:3	split	機械	2 ³	2／3	
 1CH	1CH 24:24	split	機械	23 ²⁴	23／24	
@@ -3244,6 +3412,9 @@ RUT	RUT 4:17	iota	半機械	τῆ	τῇ
 2CH	2CH 13:18	supply	人手	Ἰ ἡμέρᾳ	Ἰσραὴλ ἐν τῇ ἡμέρᾳ	Swete 印刷版で確認
 2CH	2CH 35:19c	supply	人手	μ. ἱλου,	μεγάλου,	Swete 印刷版で確認
 2CH	2CH 13:21	glyph	人手	δέκα ξ.	δέκα ἕξ.	Swete 印刷版で確認
+2CH	2CH 31:11	glyph	人手	Ἐζεκίας	Ἑζεκίας	2.114
+2CH	2CH 34:8	glyph	人手	Σοφὰν	Σαφὰν	2.120
+2CH	2CH 34:8	glyph	人手	Ἰουάχ	Ἰουὰχ	2.120
 2CH	2CH 11:3	split	機械	2 3	2／3	
 2CH	2CH 11:16	split	機械	15 ¹⁶	15／16	
 2CH	2CH 1:7	homo	半機械	Aἶτησαι	Αἶτησαι	
@@ -3289,6 +3460,25 @@ EZR	EZR 2:37	glyph	人手	α πεντήκοντα	͵α πεντήκοντα	Swet
 EZR	EZR 2:38	glyph	人手	α διακόσιοι	͵α διακόσιοι	Swete 印刷版で確認
 NEH	EZR 17:70	glyph	人手	α, φιάλας	͵α, φιάλας	Swete 印刷版で確認
 NEH	EZR 19:7	glyph	人手	ό θεός,	ὁ θεός,	Swete 印刷版で確認
+EZR	EZR 6:4	glyph	人手	εἶς·	εἷς·	2.171
+NEH	EZR 20:13	glyph	人手	Ὡδουμ,	Ὡδούμ,	2.203
+NEH	EZR 20:14	glyph	人手	Φάρος,	Φόρος,	2.203
+NEH	EZR 20:14	glyph	人手	Ἠλάμ.	Ἠλάμ,	2.203
+NEH	EZR 20:16	glyph	人手	Ἐβανά,	Ἐδανιά,	2.203
+NEH	EZR 20:17	glyph	人手	Ἀδῆρ,	Ἀδήρ,	2.203
+NEH	EZR 20:18	glyph	人手	Οδουιά,	Ὁδουιά,	2.203
+NEH	EZR 20:19	glyph	人手	Ἁρείφ	Ἁρείφ,	2.203
+NEH	EZR 20:19	glyph	人手	Ἀναθὼθ,	Ἀναθώθ,	2.203
+NEH	EZR 20:20	glyph	人手	Βαγαφής.	Βαγαφής,	2.203
+NEH	EZR 20:21	glyph	人手	Μεσουλάμ.	Μεσουλάμ,	2.203
+NEH	EZR 20:21	supply	人手	Σαδδούκ,	Μεσωζεβήλ, Σαδδούκ,	2.203
+NEH	EZR 20:22	glyph	人手	Ανάν,	Ἁνάν,	2.203
+NEH	EZR 20:22	glyph	人手	Ἀἰά,	Αἰά,	2.203
+NEH	EZR 20:23	glyph	人手	Ὡοηθά,	Ὡσηθά,	2.203
+NEH	EZR 20:23	glyph	人手	Ἁνανά,	Ἁνανιά,	2.203
+NEH	EZR 20:24	glyph	人手	Ἁλωής.	Ἁλωής,	2.203
+NEH	EZR 20:25	glyph	人手	Ἐσαβανά,	Ἑσαβανά,	2.203
+NEH	EZR 20:27	glyph	人手	Βααανά.	Βαανά.	2.203
 EZR	EZR 2:22	split	機械	21 ²²	21／22	
 EZR	EZR 5:5	split	機械	4 ⁵	4／5	
 EZR	EZR 6:20	split	機械	19 20	19／20	
@@ -3321,6 +3511,7 @@ EZR	EZR 9:7	iota	半機械	αἰχμαλωσία	αἰχμαλωσίᾳ
 EST	EST 4:1a1	relabel	人手	4:1a1	4:11a	
 EST	EST 9:19	glyph	人手	ε' καὶ	ε΄ καὶ	Swete 印刷版で確認
 EST	EST 9:19	glyph	人手	ι' τοῦ	ι΄ τοῦ	Swete 印刷版で確認
+EST	EST 2:17	glyph	人手	Ἐσθὴρ,	Ἐσθήρ,	2.760
 EST	EST 6:14	split	機械	13 ¹⁴	13／14	
 EST	EST 1:3	midCapital	機械	ΙΙερσῶν	Περσῶν	
 EST	EST 1:16	homo	半機械	Oὐ	Οὐ	
@@ -3334,6 +3525,10 @@ JOB	JOB 7:9	merge	人手	ᾅ δην,	ᾅδην,	Swete 印刷版で確認
 JOB	JOB 36:28b	siglum	半機械	ὶ τούτοις	τούτοις	Swete 印刷版で確認
 JOB	JOB 1:17	glyph	人手	ἱ ἱππεῖς	Οἱ ἱππεῖς	Swete 印刷版で確認
 JOB	JOB 33:22	glyph	人手	ν ᾅδῃ·	ἐν ᾅδῃ·	Swete 印刷版で確認
+JOB	JOB 42:9	glyph	人手	Φαιμανείτης	Θαιμανείτης	2.601
+JOB	JOB 42:9	glyph	人手	Σαωφὰρ	Σωφὰρ	2.601
+JOB	JOB 42:10	glyph	人手	ἧν	ἦν	2.601
+JOB	JOB 42:11	glyph	人手	αὐτόν.	αὐτόν,	2.601
 JOB	JOB 15:35	move	人手	JOB 16: ἀποβήσεται δὲ αὐτῷ κενά, ἡ δὲ κοιλία αὐτοῦ ὑποίσει δόλον.	JOB 15:35 ἀποβήσεται δὲ αὐτῷ κενά, ἡ δὲ κοιλία αὐτοῦ ὑποίσει δόλον.	
 JOB	JOB 10:22	split	機械	21 (22)	21／22	
 JOB	JOB 1:7	punct	機械	παραγέγονας ;	παραγέγονας;	
@@ -3442,6 +3637,10 @@ PSA	PSA 118:86	glyph	人手	,πᾶσαι	πᾶσαι
 PSA	PSA 76:18	merge	人手	π λῆθος	πλῆθος	Swete 印刷版で確認
 PSA	PSA 74:4	glyph	人手	ή γῆ	ἡ γῆ	Swete 印刷版で確認
 PSA	PSA 93:18	glyph	人手	τ ἔλεγον	εἰ ἔλεγον	Swete 印刷版で確認
+PSA	PSA 49:17	glyph	人手	σῦ	σὺ	2.278
+PSA	PSA 49:19	glyph	人手	δολιοτητα·	δολιότητα·	2.278
+PSA	PSA 112:4	glyph	人手	τὸ	τὰ	2.369
+PSA	PSA 112:7	glyph	人手	πτωχόν.	πτωχόν,	2.369
 PSA	PSA 1:1	homo	半機械	ΜΑΚAPΙΟΣ	ΜΑΚΑΡΙΟΣ	
 PSA	PSA 2:1	punct	機械	κενά ;	κενά;	
 PSA	PSA 2:7	digit	機械	⁷ἰός	ἰός	
@@ -3488,7 +3687,7 @@ PSA	PSA 41:6	sign	機械	με;¶	με;
 PSA	PSA 41:11	punct	機械	σου ;	σου;	
 PSA	PSA 42:2	punct	機械	με ;	με;	
 PSA	PSA 46:2	midCapital	機械	ΙΙάντα	Πάντα	
-PSA	PSA 49:19	sign	機械	δολιοτητα·¶	δολιοτητα·	
+PSA	PSA 49:19	sign	機械	δολιότητα·¶	δολιότητα·	
 PSA	PSA 54:7	punct	機械	καταπαύσω ;	καταπαύσω;	
 PSA	PSA 56:1	midCapital	機械	στηλοΣαούλ	στηλοσαούλ	
 PSA	PSA 58:14	sign	機械	ὑπάρξουσιν·¶	ὑπάρξουσιν·	
@@ -3619,6 +3818,11 @@ PRO	PRO 3:16	iota	半機械	τῆ	τῇ
 PRO	PRO 3:19	iota	半機械	τῆ	τῇ	
 PRO	PRO 8:25	iota	半機械	γεννᾶ	γεννᾷ	
 PRO	PRO 9:18b	iota	半機械	πίης	πίῃς	
+SNG	SNG 1:1	glyph	人手	ἀσμάτων,	ᾀσμάτων,	2.506
+SNG	SNG 1:3	glyph	人手	ὑπέρ	ὑπὲρ	2.506
+SNG	SNG 1:4	glyph	人手	εἴλκυσάν	εἵλκυσάν	2.506
+SNG	SNG 1:4	glyph	人手	μύρσων	μύρων	2.506
+SNG	SNG 1:4	glyph	人手	δραμομεν.	δραμοῦμεν.	2.506
 SNG	SNG 7:1	move	人手	SNG 7: ἐπίστρεφε, ἐπίστρεφε, καὶ ὀψόμεθα ἐν σοί.	SNG 7:1 ἐπίστρεφε, ἐπίστρεφε, καὶ ὀψόμεθα ἐν σοί.	
 SNG	SNG 1:3	sign	機械	§³καὶ	³καὶ	
 SNG	SNG 1:3	digit	機械	³καὶ	καὶ	
@@ -3656,6 +3860,17 @@ ISA	ISA 51:19	glyph	人手	συνλυπηθησεται	συνλυπηθήσετ
 ISA	ISA 51:19	glyph	人手	μάχαιρα τίς	μάχαιρα· τίς	Swete 印刷版で確認
 ISA	ISA 51:19	glyph	人手	σε :	σε;	Swete 印刷版で確認
 ISA	ISA 51:13	glyph	人手	τὴν γῆν καὶ	τὴν γῆν· καὶ	Swete 印刷版で確認
+ISA	ISA 1:1	glyph	人手	εἶδευ	εἶδεν	3.101
+ISA	ISA 1:1	glyph	人手	Ὀζείου·	Ὀζείου	3.101
+ISA	ISA 1:1	glyph	人手	Ἐζεκίου	Ἑζεκίου	3.101
+ISA	ISA 43:1	glyph	人手	Ἰσραὴλ	Ἰσραήλ	3.180
+ISA	ISA 43:1	glyph	人手	σε ἐκάλεσά	σε· ἐκάλεσά	3.180
+ISA	ISA 43:2	glyph	人手	εἰμι.	εἰμι,	3.180
+ISA	ISA 43:2	glyph	人手	σε καὶ	σε· καὶ	3.180
+ISA	ISA 43:3	glyph	人手	ὑπέρ	ὑπὲρ	3.180
+ISA	ISA 43:4	glyph	人手	οὖ	οὗ	3.180
+ISA	ISA 43:4	glyph	人手	ὑπέρ σοῦ	ὑπὲρ σοῦ	3.180
+ISA	ISA 43:4	glyph	人手	ὑπέρ	ὑπὲρ	3.180
 ISA	ISA 9:10	split	機械	9 10	9／10	
 ISA	ISA 13:20	split	機械	19 20	19／20	
 ISA	ISA 22:24	split	機械	23 24	23／24	
@@ -3790,6 +4005,9 @@ JER	JER 25:1	glyph	人手	ὸ γενόμενος	ὁ γενόμενος	Swete �
 JER	JER 42:9	glyph	人手	ἐκεῖ ἀμπελὼν	ἐκεῖ· ἀμπελὼν	Swete 印刷版で確認
 JER	JER 42:4	glyph	人手	Ἀνανίου	Ἁνανίου	Swete 印刷版で確認
 JER	JER 42:12	glyph	人手	πρὸς μέ	πρὸς μὲ	Swete 印刷版で確認
+JER	JER 7:6	glyph	人手	αἶμα	αἷμα	3.238
+JER	JER 42:14	glyph	人手	ὁ	ὃ	3.325
+JER	JER 45:10	glyph	人手	ἴνα	ἵνα	3.332
 JER	JER 52:9	split	機械	8 ⁹	8／9	
 JER	JER 4:19	homo	半機械	Tῆν	Τῆν	
 JER	JER 4:31	innerPunct	半機械	Σειών·ἐκλυθήσεται,	Σειών· ἐκλυθήσεται,	
@@ -3851,6 +4069,10 @@ LAM	LAM 2:5	latin	人手	H ’Ἐγενήθη	Ἥ. Ἐγενήθη
 LAM	LAM 2:8	glyph	人手	‟Ηθ.	Ἥθ.	
 LAM	LAM 2:20	latin	人手	ἐπίcβλεψον	ἐπίβλεψον	
 LAM	LAM 3:57	glyph	人手	ῇ σε	ᾗ σε	Swete 印刷版で確認
+LAM	LAM 1:19	glyph	人手	ἴνα	ἵνα	3.364
+LAM	LAM 1:20	glyph	人手	Ἵδε,	Ἴδε,	3.364
+LAM	LAM 1:20	glyph	人手	θλίμβομαι·	θλίβομαι·	3.364
+LAM	LAM 1:20	glyph	人手	ἐμοί	ἐμοί·	3.364
 LAM	LAM 1:0	homo	半機械	ΚAI	ΚΑΙ	
 LAM	LAM 1:8	breathing	機械	’Αμαρτίαν	Ἀμαρτίαν	
 LAM	LAM 1:14	homo	半機械	Nούν.	Νούν.	
@@ -3892,6 +4114,15 @@ EZK	EZK 39:9	merge	人手	π ῦρ	πῦρ	Swete 印刷版で確認
 EZK	EZK 28:18	merge	人手	σ ποθὸν	σποδὸν	Swete 印刷版で確認
 EZK	EZK 34:1	glyph	人手	μ λέγων	μὲ λέγων	Swete 印刷版で確認
 EZK	EZK 37:8	glyph	人手	ἀνέβαινεν π’ αὐτὰ	ἀνέβαινεν ἐπ’ αὐτὰ	Swete 印刷版で確認
+EZK	EZK 38:11	glyph	人手	ᾖ	ᾗ	3.468
+EZK	EZK 38:11	glyph	人手	ὑπαάρχει	ὑπάρχει	3.468
+EZK	EZK 38:11	glyph	人手	οὐδέ	οὐδὲ	3.468
+EZK	EZK 38:12	glyph	人手	προνομείσαι	προνομεῦσαι	3.468
+EZK	EZK 38:13	merge	人手	Καρχη· δόνιοι	Καρχηδόνιοι	3.468
+EZK	EZK 44:9	glyph	人手	Διά	Διὰ	3.484
+EZK	EZK 44:10	glyph	人手	ἀλλ	ἀλλ’	3.484
+EZK	EZK 44:10	glyph	人手	οἰτινες	οἵτινες	3.484
+EZK	EZK 44:11	glyph	人手	τάς	τὰς	3.484
 EZK	EZK 7:10	split	機械	9 ¹0	9／10	
 EZK	EZK 8:2	split	機械	1 ²	1／2	
 EZK	EZK 23:3	split	機械	2 3	2／3	
@@ -3977,6 +4208,7 @@ DAN	DAN 3:52	glyph	人手	θ??ὸς	θεὸς
 DAN	DAN 4:15	glyph	人手	Βαλτασ.ὶρ	Βαλτασὰρ	
 DAN	DAN 4:25	latin	人手	Τhῦτα	Ταῦτα	
 DAN	DAN 3:15	merge	人手	ἐ ν δὲ	ἐὰν δὲ	Swete 印刷版で確認
+DAN	DAN 2:47	glyph	人手	Ἐπ	Ἐπ’	3.511
 DAN	DAN 10:8	split	機械	7 8	7／8	
 DAN	DAN 1:10	semi	半機械	πρόσαωπα	πρόσωπα	
 DAN	DAN 1:11	sign	機械	¶		
@@ -4038,6 +4270,7 @@ DAN	DAN 4:12	iota	半機械	τῆ	τῇ
 DAN	DAN 9:21	iota	半機械	τῆ	τῇ	
 DAN	DAN 11:4	iota	半機械	στῆ	στῇ	
 DAN	DAN 11:16	iota	半機械	τῆ	τῇ	
+HOS	HOS 4:6	glyph	人手	σέ	σὲ	3.4
 HOS	HOS 7:2	semi	半機械	αὐτῶυ.	αὐτῶν.	
 HOS	HOS 7:3	semi	半機械	αὐτῶυ	αὐτῶν	
 HOS	HOS 10:2	sign	機械	§		
@@ -4046,6 +4279,14 @@ HOS	HOS 11:8	punct	機械	Ἐφράιμ ;	Ἐφράιμ;
 HOS	HOS 11:8	punct	機械	διαθῶ ;	διαθῶ;	
 HOS	HOS 13:14	punct	機械	ᾅδη ;	ᾅδη;	
 HOS	HOS 2:1	iota	半機械	τῆ	τῇ	
+JOL	JOL 1:7	glyph	人手	ἄμπελόυ	ἄμπελόν	3.38
+JOL	JOL 1:8	glyph	人手	μέ ὑπέρ	μὲ ὑπέρ	3.38
+JOL	JOL 1:8	glyph	人手	ὑπέρ	ὑπὲρ	3.38
+JOL	JOL 1:8	glyph	人手	τὸυ	τὸν	3.38
+JOL	JOL 1:8	glyph	人手	παρθενικοῦ.	παρθενικόν.	3.38
+JOL	JOL 1:9	merge	人手	ἐξῆρταιθυσία	ἐξῆρται θυσία	3.38
+JOL	JOL 1:9	glyph	人手	οἵκου	οἴκου	3.38
+JOL	JOL 1:10	glyph	人手	τεταλαιπόρηκεν	τεταλαιπώρηκεν	3.38
 JOL	JOL 2:6	semi	半機械	πρόσαωπον	πρόσωπον	
 JOL	JOL 3:15	semi	半機械	αὐτῶυ.	αὐτῶν.	
 JOL	JOL 3:19	homo	半機械	Aἶγυπτος	Αἶγυπτος	
@@ -4053,6 +4294,15 @@ AMO	AMO 4:11	merge	人手	Ι όμορρα	Γόμορρα
 AMO	AMO 5:3	glyph	人手	ρ, ὑπολειφθήσονται	ρ΄, ὑπολειφθήσονται	Swete 印刷版で確認
 AMO	AMO 5:25	glyph	人手	μ ἔτη,	μ΄ ἔτη,	Swete 印刷版で確認
 AMO	AMO 9:6	glyph	人手	ό οἰκοδομῶν	ὁ οἰκοδομῶν	Swete 印刷版で確認
+AMO	AMO 8:14	glyph	人手	δηρσάβεε.	Βηρσάβεε.	3.26
+AMO	AMO 9:1	glyph	人手	Εἶῇδον	Εἶδον	3.26
+AMO	AMO 9:1	glyph	人手	όομφαίᾳ	ῥομφαίᾳ	3.26
+AMO	AMO 9:2	glyph	人手	ἅδου,	ᾅδου,	3.26
+AMO	AMO 9:2	glyph	人手	αὐτοὺς·	αὐτούς·	3.26
+AMO	AMO 9:3	glyph	人手	θαλάσσης.	θαλάσσης,	3.26
+AMO	AMO 9:3	glyph	人手	αὐτοὺς·	αὐτούς·	3.26
+AMO	AMO 9:4	glyph	人手	ἐντελοῖμαι	ἐντελοῦμαι	3.26
+AMO	AMO 9:4	glyph	人手	όομφαίᾳ	ῥομφαίᾳ	3.26
 AMO	AMO 1:3	sign	機械	§ἐχούσας	ἐχούσας	
 AMO	AMO 1:10	sign	機械	τὰ¶	τὰ	
 AMO	AMO 3:4	punct	機械	ἔχων ;	ἔχων;	
@@ -4064,9 +4314,15 @@ AMO	AMO 8:1	digit	機械	¹καὶ	καὶ
 AMO	AMO 9:14	homo	半機械	oἶυον	οἶυον	
 AMO	AMO 5:13	iota	半機械	τῶ	τῷ	
 AMO	AMO 9:11	iota	半機械	τῆ	τῇ	
+OBA	OBA 1:14	glyph	人手	μηδέ	μηδὲ	3.46
+OBA	OBA 1:15	glyph	人手	σοι	σοι·	3.46
+OBA	OBA 1:17	glyph	人手	ἅγιον’	ἅγιον·	3.46
+OBA	OBA 1:17	glyph	人手	οἵκος	οἶκος	3.46
+OBA	OBA 1:18	glyph	人手	Ἠσαύ εἰς	Ἠσαὺ εἰς	3.46
 OBA	OBA 1:3	punct	機械	γῆν ;	γῆν;	
 OBA	OBA 1:12	iota	半機械	ἐπιχαρῆς	ἐπιχαρῇς	
 OBA	OBA 1:14	iota	半機械	ἐπιστῆς	ἐπιστῇς	
+JON	JON 4:2	glyph	人手	μου διὰ	μου; διὰ	3.51
 JON	JON 1:2	breathing	機械	’Ἀνάστηθι	Ἀνάστηθι	
 JON	JON 2:4	digit	機械	⁴ἀπέρριψάς	ἀπέρριψάς	
 JON	JON 2:5	digit	機械	⁵καὶ	καὶ	
@@ -4077,6 +4333,14 @@ JON	JON 2:9	digit	機械	⁹φυλασσόμενοι	φυλασσόμενοι
 JON	JON 2:10	digit	機械	¹⁰ἐγὼ	ἐγὼ	
 JON	JON 2:11	digit	機械	¹¹Καὶ	Καὶ	
 MIC	MIC 6:15	merge	人手	σ περεῖς	σπερεῖς	Swete 印刷版で確認
+MIC	MIC 6:8	glyph	人手	ἡ τί	ἢ τί	3.35
+MIC	MIC 6:8	glyph	人手	ἡ	ἢ	3.35
+MIC	MIC 6:8	glyph	人手	ἀγαπᾶν	ἀγαπᾷν	3.35
+MIC	MIC 6:10	glyph	人手	οἰκὸς	οἶκος	3.35
+MIC	MIC 6:11	glyph	人手	εζ	εἰ	3.35
+MIC	MIC 6:11	glyph	人手	ὄικαιωθήσεται	δικαιωθήσεται	3.35
+MIC	MIC 6:12	glyph	人手	ψεύδη,	ψευδῆ,	3.35
+MIC	MIC 6:14	glyph	人手	όομφαίαν	ῥομφαίαν	3.35
 MIC	MIC 1:1	homo	半機械	ΚAI	ΚΑΙ	
 MIC	MIC 1:12	punct	機械	ὀδύνας ;	ὀδύνας;	
 MIC	MIC 2:1	breathing	機械	’Εγένοντο	Ἐγένοντο	
@@ -4085,12 +4349,17 @@ MIC	MIC 4:9	punct	機械	κακά ;	κακά;
 MIC	MIC 6:6	punct	機械	κύριον ,	κύριον,	
 MIC	MIC 7:14	midCapital	機械	ΓΓΙοίμαινε	Γγιοίμαινε	
 MIC	MIC 7:14	homo	半機械	Bασανεῖτιν	Βασανεῖτιν	
+NAH	NAH 1:6	glyph	人手	ἀργῆς	ὀργῆς	3.53
 NAH	NAH 1:1	homo	半機械	ΑΗΜΜA	ΑΗΜΜΑ	
 NAH	NAH 2:12	punct	機械	σκύμνοις ;	σκύμνοις;	
 NAH	NAH 3:7	punct	機械	αὐτήν ;	αὐτήν;	
 NAH	NAH 3:9	homo	半機械	Aἵγυπτος,	Αἵγυπτος,	
 HAB	HAB 1:5	glyph	人手	διότιδιότι	διότι	
 HAB	HAB 1:1	glyph	人手	Τ0 λῆμμα	ΤΟ λῆμμα	Swete 印刷版で確認
+HAB	HAB 3:5	glyph	人手	λόγος	λόγος,	3.61
+HAB	HAB 3:5	glyph	人手	πεδία·	πεδία	3.61
+HAB	HAB 3:6	glyph	人手	πόδας αὐτοῦ	πόδας αὐτοῦ.	3.61
+HAB	HAB 3:6	glyph	人手	ἔθνη,	ἔθνη·	3.61
 HAB	HAB 1:2	punct	機械	εἰσακούσῃς ;	εἰσακούσῃς;	
 HAB	HAB 1:3	punct	機械	ἀσέβειαυ ;	ἀσέβειαυ;	
 HAB	HAB 1:5	innerPunct	半機械	ἀφανίσθητε·διότι	ἀφανίσθητε· διότι	
@@ -4115,6 +4384,7 @@ HAB	HAB 3:16	digit	機械	¹⁶ἐφυλαξάμην,	ἐφυλαξάμην,
 HAB	HAB 3:17	digit	機械	¹7διότι	διότι	
 HAB	HAB 3:18	digit	機械	¹⁸ἐγὼ	ἐγὼ	
 HAB	HAB 3:19	digit	機械	¹9Κύριος	Κύριος	
+ZEP	ZEP 2:9	glyph	人手	ἃλωνος	ἅλωνος	3.66
 ZEP	ZEP 3:13	split	機械	12 ¹³	12／13	
 ZEP	ZEP 2:11	sign	機械	§θεοὺς	θεοὺς	
 ZEP	ZEP 3:1	homo	半機械	Aὕτη	Αὕτη	
@@ -4123,12 +4393,23 @@ ZEP	ZEP 3:2	digit	機械	(2)
 ZEP	ZEP 3:2	digit	機械	(2)οὐκ	οὐκ	
 ZEP	ZEP 3:9	sign	機械	¶		
 HAG	HAG 2:9	latin	人手	Πfαντοκράτωρ	Παντοκράτωρ	
+HAG	HAG 1:1	glyph	人手	Ἀγγαίου	Ἁγγαίου	3.70
+HAG	HAG 1:1	glyph	人手	Ζοροβάβελ	Ζοροβαβὲλ	3.70
+HAG	HAG 1:2	glyph	人手	ἤκει	ἥκει	3.70
+HAG	HAG 1:3	glyph	人手	Ἀγγαίου	Ἁγγαίου	3.70
+HAG	HAG 1:4	glyph	人手	μέν	μὲν	3.70
 HAG	HAG 2:1	digit	機械	(1)τῷ	τῷ	
 HAG	HAG 2:4	sign	機械	§4καὶ	4καὶ	
 HAG	HAG 2:4	digit	機械	4καὶ	καὶ	
 HAG	HAG 2:6	midCapital	機械	ΙΙαντοκράτωρ	Παντοκράτωρ	
 HAG	HAG 2:18	sign	機械	καρδίας¶	καρδίας	
 ZEC	ZEC 13:6	latin	人手	Ἀs	Ἃς	
+ZEC	ZEC 9:13	glyph	人手	σου	σου,	3.86
+ZEC	ZEC 9:13	glyph	人手	Σειὼν	Σειών,	3.86
+ZEC	ZEC 9:13	glyph	人手	Ἐλλήνων,	Ἑλλήνων,	3.86
+ZEC	ZEC 9:13	glyph	人手	όομφαίαν	ῥομφαίαν	3.86
+ZEC	ZEC 9:15	glyph	人手	Ιαντοκράτωρ	Παντοκράτωρ	3.86
+ZEC	ZEC 9:15	glyph	人手	ὁὡς	ὡς	3.86
 ZEC	ZEC 1:9	punct	機械	κύριε ;	κύριε;	
 ZEC	ZEC 3:4	sign	機械	λέγων¶	λέγων	
 ZEC	ZEC 6:15	midCapital	機械	ΙΙαντοκράτωρ	Παντοκράτωρ	
@@ -4147,6 +4428,11 @@ ZEC	ZEC 13:7	midCapital	機械	ΙΙαντοκράτωρ·	Παντοκράτωρ
 ZEC	ZEC 13:6	iota	半機械	τῶ	τῷ	
 MAL	MAL 3:11	latin	人手	διαmφθείρω	διαφθείρω	
 MAL	MAL 3:16	latin	人手	Τhῦτα	Ταῦτα	
+MAL	MAL 4:1	glyph	人手	ὁὡς	ὡς	3.99
+MAL	MAL 4:1	glyph	人手	Γαντοκράτωρ,	Παντοκράτωρ,	3.99
+MAL	MAL 4:1	glyph	人手	όίζα	ῥίζα	3.99
+MAL	MAL 4:2	glyph	人手	οπτέρυξιν	πτέρυξιν	3.99
+MAL	MAL 4:4	glyph	人手	ἐλθεῖλ	ἐλθεῖν	3.99
 MAL	MAL 1:8	punct	機械	κακόν ;	κακόν;	
 MAL	MAL 1:9	semi	半機械	πρόσαωπον	πρόσωπον	
 MAL	MAL 1:11	sign	機械	§λέγει	λέγει	

@@ -37,6 +37,10 @@
   {"at": "LEV 26:22", "from": "κ ὑμᾶς", "to": "κατέδεται ὑμᾶς", "kind": "supply", "why": "Swete 印刷版で確認"},
   {"at": "LEV 27:6", "from": "η τιμη", "to": "ἡ τιμη", "kind": "glyph", "why": "Swete 印刷版で確認"},
   {"at": "LEV 10:4", "from": "υἱοὺς υἱοὺς", "to": "υἱοὺς Ἀζιήλ, υἱοὺς", "kind": "supply", "why": "Swete 印刷版で確認"},
-  {"at": "LEV 24:11", "from": "θ θυγάτηρ", "to": "Σαλωμεὶθ θυγάτηρ", "kind": "supply", "why": "Swete 印刷版で確認"}
+  {"at": "LEV 24:11", "from": "θ θυγάτηρ", "to": "Σαλωμεὶθ θυγάτηρ", "kind": "supply", "why": "Swete 印刷版で確認"},
+  {"at": "LEV 21:21", "from": "τᾶι", "to": "", "kind": "glyph", "why": "1.234"},
+  {"at": "LEV 21:23", "from": "ὦι·", "to": "ἔχει·", "kind": "glyph", "why": "1.234"},
+  {"at": "LEV 21:23", "from": "κύριος", "to": "Κύριος", "kind": "glyph", "why": "1.234"},
+  {"at": "LEV 22:2", "from": "κύριος.", "to": "Κύριος.", "kind": "glyph", "why": "1.234"}
 ]
 }
