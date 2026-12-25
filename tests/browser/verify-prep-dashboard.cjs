@@ -3,13 +3,14 @@
  * verify-prep-dashboard.cjs — FishGate のホーム（キュー #671。#738 で「続きから」を主役に組み替え）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium（ログイン中）で確かめる。
- *   D1. 1カラム：FishGate とアカウント → 続きから → 別の箇所を開く → 最近の備え → 過去の記録を探す → ご利用の状態1行。
+ *   D1. 1カラム：FishGate とアカウント → 続きから → 別の箇所を開く → 履歴 → 過去の記録を探す → ご利用の状態1行。
  *       見出しに「ダッシュボード」の文字が無い。左レール・メニュー・語のカードが無い。有彩色が無い
  *   D2. 箇所入力：「ルカ 1:1–2」等が箇所URLへ移る。読めない入力は書き方の例つきの知らせをその場に出して留まる
  *   D3. 続きからカード：箇所名・記録の内訳・自分の訳文の置き場所・最後に触れた日。カードを押すとワークスペースが開く
- *   D4. 最近の備え：続きからの範囲は重ねず、最近触った順に最大5件。最近見た箇所（viewed_items）は読まない
- *   D5. 初めての面（続きも記録も無い）：箇所の入力が主役、下に「テーマから開く」。最近の備え・過去の記録を探すは出さない
- *   D6. スマホ幅：同じ順、下部ナビ3つ（ホーム／読む／書き出す）、はみ出しなし、末尾がナビに隠れない、キーボード中はナビを隠す
+ *   D4. 履歴：続きからの範囲は重ねず、最近触った順に最大5件。最近見た箇所（viewed_items）は読まない
+ *   D5. 初めての面（続きも記録も無い）：箇所の入力が主役、下に「テーマから開く」。履歴・過去の記録を探すは出さない
+ *   D6（#840）. スマホ幅：続きから→履歴→過去の記録を探す。下部ナビ・「読む」「書き出す」なし。箇所の入力は画面下に固定した1つだけ。はみ出しなし、末尾が枠に隠れない
+ *   D12（#840）. 履歴は件数で切らず最後まで見られ、行でワークスペースが開く。学生の申告の行は入力の下（あるときだけ）。キーボードの上に入力が残る。幅をまたいでも崩れない
  *   D7. 記録の読み込みに失敗しても、続きからと失敗の文を出して崩れない
  *   D8. 過去の記録を探す：箇所と中身で探し、その箇所の記録の面を開く
  *   D9. ご利用の状態は最下部の1行。使えない状態だけ「アカウント設定を開く」。利用規約・プライバシーポリシーはアカウントメニュー
@@ -105,13 +106,15 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
         hero: vis(document.getElementById('dsh-hero')), themes: [...document.querySelectorAll('#dsh-themes .dsh-card-n')].filter(vis).map((e) => e.textContent),
         words: !!document.getElementById('dsh-words'), past: vis(document.getElementById('dsh-past-sec')),
         plan: document.getElementById('dsh-plan').textContent, planGo: vis(document.getElementById('dsh-plan-go')), planLines: Math.round(document.querySelector('.dsh-plan').getBoundingClientRect().height),
-        rail: document.querySelectorAll('aside, [role="navigation"]:not(#dsh-nav)').length,
+        rail: document.querySelectorAll('aside, [role="navigation"]').length,
         green: colors.filter((c) => { const m = /rgba?\((\d+), (\d+), (\d+)/.exec(c); return m && !['117,70,0', '134,97,15', '203,189,152'].includes(`${m[1]},${m[2]},${m[3]}`) /* #744：黄色版の差し色 */ && (Math.abs(m[1] - m[2]) > 12 || Math.abs(m[2] - m[3]) > 12); }).slice(0, 3),
-        nav: [...document.querySelectorAll('#dsh-nav .pnav-l')].map((e) => e.textContent).join(), navHref: [...document.querySelectorAll('#dsh-nav a')].map((a) => a.getAttribute('href')).join(), off: [...document.querySelectorAll('#dsh-nav .is-off')].map((e) => e.dataset.pnav).join(),
+        nav: document.querySelectorAll('.pnav, .pnav-i').length, rw: [...document.querySelectorAll('a, button')].filter((e) => vis(e) && /読む|書き出/.test(e.textContent)).map((e) => e.textContent),
+        inputs: document.querySelectorAll('#dsh-find').length, dock: (() => { const k = document.getElementById('dsh-dock').getBoundingClientRect(); const f = document.getElementById('dsh-find').getBoundingClientRect(); return { h: Math.round(k.height), gap: Math.round(innerHeight - k.bottom), in: f.top >= k.top && f.bottom <= k.bottom && k.height > 0, below: Math.round(k.bottom - f.bottom) }; })(),
         over: document.documentElement.scrollWidth - innerWidth, wMain: Math.round(document.getElementById('dsh-main').getBoundingClientRect().width),
       };
     });
-    const ORDER = 'dsh-cont-sec,dsh-find-sec,dsh-recent-sec,dsh-past-sec,dsh-plan';
+    const ORDER = 'dsh-cont-sec,dsh-find-sec,dsh-recent-sec,dsh-past-sec,dsh-plan-row';
+    const ORDER_SP = 'dsh-cont-sec,dsh-recent-sec,dsh-past-sec,dsh-plan-row';   /* #840：入力は画面下の枠 */
     const local = { 'GAL.5': { entries: [{ label: '自分の訳文', verses: { 1: '試し' } }] }, 'LUK.1': { entries: [{ label: '自分の訳文', verses: { 2: '試し' } }] } };
 
     /* ───── 普段の面（PC・390・375） ───── */
@@ -121,20 +124,22 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await waitReady(page);
       await shot(page, `home-${name.toLowerCase()}-regular.png`);
       const d = await read(page);
-      check(`D1 ${name}：順は 続きから→別の箇所→最近の備え→過去の記録を探す→ご利用の状態`, d.secs.join() === ORDER && d.heads.join() === '別の箇所を開く,最近の備え,過去の記録を探す', JSON.stringify({ secs: d.secs, heads: d.heads }));
+      check(`D1 ${name}：順は ${name === 'PC' ? '続きから→別の箇所→履歴' : '続きから→履歴'}→過去の記録を探す→ご利用の状態`, d.secs.join() === (name === 'PC' ? ORDER : ORDER_SP) && d.heads.join() === (name === 'PC' ? '別の箇所を開く,履歴,過去の記録を探す' : '履歴,過去の記録を探す'), JSON.stringify({ secs: d.secs, heads: d.heads }));
       check(`D1 ${name}：h1 は FishGate、「ダッシュボード」の文字なし、1カラム、左レール・語のカード・テーマなし、差し色（琥珀・黄土）以外の有彩色なし、はみ出しなし`, d.h1 === 'FishGate' && d.title === 'FishGate' && !d.dash && d.rail === 0 && !d.words && !d.themes.length && !d.hero && !d.green.length && d.over <= 0 && d.wMain <= 672, JSON.stringify(d));
       check(`D3 ${name}：続きからに箇所名・記録の内訳・自分の訳文の置き場所・最後に触れた日`, d.cont && d.cont.href === '/prep/luk/1-1-4' && d.cont.t === 'ルカ 1:1–4'
         && d.cont.m.join('|') === `記録：語カード 1・メモ 1・並行箇所 1・相互参照 1・検索から 1・『調べる』から 1|自分の訳文：あり（この端末）|最後に触れた日：${md(0)}`, JSON.stringify(d.cont));
-      check(`D4 ${name}：最近の備えは続きからを重ねず、最近触った順に5件`, JSON.stringify(d.rows.map((x) => x.href)) === JSON.stringify(['/prep/rom/8-28', '/prep/jhn/3-16', '/prep/mat/5-3', '/prep/eph/2-8', '/prep/act/2-1']), JSON.stringify(d.rows));
-      check(`D4 ${name}：訳文のある箇所は「自分の訳文あり」。viewed_items は読まない`, /^記録：なし\|自分の訳文：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：[^|]*\|自分の訳文：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：なし\|自分の訳文：あり（この端末）/.test(d.rows[1].m) && reads.viewed === 0 && reads.collected === 1, JSON.stringify(reads));
+      check(`D4 ${name}：続きからを重ねず、最近触った順に${name === 'PC' ? '5件' : '全部（#840）'}`, JSON.stringify(d.rows.map((x) => x.href)) === JSON.stringify(['/prep/rom/8-28', '/prep/jhn/3-16', '/prep/mat/5-3', '/prep/eph/2-8', '/prep/act/2-1'].concat(name === 'PC' ? [] : ['/prep/rev/1-1', '/prep/gal/5'])), JSON.stringify(d.rows));
+      if (name !== 'PC') check(`D4 ${name}：履歴の行は 箇所・記録の有無・最後に触れた日（#840）。viewed_items は読まない`, d.rows[0].m === `記録あり・最後に触れた日：${md(0)}` && /^記録なし・最後に触れた日：/.test(d.rows[1].m) && d.rows[6].m === '記録なし' && reads.viewed === 0 && reads.collected === 1, JSON.stringify({ rows: d.rows, reads }));
+      else check(`D4 ${name}：訳文のある箇所は「自分の訳文あり」。viewed_items は読まない`, /^記録：なし\|自分の訳文：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：[^|]*\|自分の訳文：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：なし\|自分の訳文：あり（この端末）/.test(d.rows[1].m) && reads.viewed === 0 && reads.collected === 1, JSON.stringify(reads));
       check(`D9 ${name}：ご利用の状態は最下部の1行（使える状態ではボタンなし）`, /ご利用中です/.test(d.plan) && !d.planGo && d.planLines < 60, JSON.stringify({ plan: d.plan, h: d.planLines }));
-      if (name !== 'PC') check(`D6 ${name}：下部ナビは［ホーム｜読む｜書き出す］（#775）、読む・書き出すは続きからの箇所へ`, d.nav === 'ホーム,読む,書き出す' && d.navHref === '/prep/dashboard,/prep/luk/1-1-4#m=text,/prep/luk/1-1-4#m=export' && !d.off, JSON.stringify(d));
+      check(`D6 ${name}：箇所の入力は1つだけ。${name === 'PC' ? '画面下の枠は出さない' : '画面下に固定'}。下部ナビなし`, d.inputs === 1 && d.nav === 0 && (name === 'PC' ? d.dock.h === 0 : d.dock.in && d.dock.gap === 0), JSON.stringify(d.dock));
+      if (name !== 'PC') check(`D6 ${name}：「読む」「書き出す」のボタンが無い（#840）`, d.rw.length === 0, JSON.stringify(d.rw));
       check(`D1 ${name}：ページのエラーなし`, page.errors.length === 0, page.errors.join(' | '));
       if (name !== 'PC') {
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         await page.waitForTimeout(150);
-        const e = await page.evaluate(() => ({ plan: Math.round(document.querySelector('.dsh-plan').getBoundingClientRect().bottom), nav: Math.round(document.getElementById('dsh-nav').getBoundingClientRect().top) }));
-        check(`D6 ${name}：末尾のご利用の状態がナビに隠れない`, e.plan <= e.nav, JSON.stringify(e));
+        const e = await page.evaluate(() => ({ plan: Math.round(document.querySelector('.dsh-plan').getBoundingClientRect().bottom), nav: Math.round(document.getElementById('dsh-dock').getBoundingClientRect().top) }));
+        check(`D6 ${name}：末尾のご利用の状態が画面下の枠に隠れない`, e.plan <= e.nav, JSON.stringify(e));
       }
       await page.click('#dsh-menu-b');
       await shot(page, `home-${name.toLowerCase()}-menu.png`);
@@ -172,23 +177,23 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       check(`D8 ${name}：エラーなし`, page.errors.length === 0, page.errors.join(' | '));
       await ctx.close();
     }
-    /* 記録だけある（続きが無い）：最近の備えの先頭を続きからに出す */
+    /* 記録だけある（続きが無い）：履歴の先頭を続きからに出す */
     {
       const { ctx, page } = await open(browser, SP, { last: null, items: ITEMS });
       await page.goto(base + '/prep/dashboard');
       await waitReady(page);
       const d = await read(page);
-      check('D3 続きが無く記録があるときは、最後に触れた箇所を続きからに出し、テーマは出さない', d.cont && d.cont.href === '/prep/rom/8-28' && d.rows.length === 5 && d.rows.every((r) => r.href !== '/prep/rom/8-28') && !d.hero && !d.themes.length && d.navHref.includes('/prep/rom/8-28#m=text'), JSON.stringify(d));
+      check('D3 続きが無く記録があるときは、最後に触れた箇所を続きからに出し、テーマは出さない', d.cont && d.cont.href === '/prep/rom/8-28' && d.rows.length === 6 && d.rows.every((r) => r.href !== '/prep/rom/8-28') && !d.hero && !d.themes.length, JSON.stringify(d));
       await ctx.close();
     }
-    /* 続きだけある（記録が無い）：最近の備え・過去の記録を探すは出さない */
+    /* 続きだけある（記録が無い）：履歴・過去の記録を探すは出さない */
     {
       const { ctx, page } = await open(browser, SP, { last: '/prep/mat/5-3-12', items: [] });
       await page.goto(base + '/prep/dashboard');
       await waitReady(page);
       await shot(page, 'home-390-no-records.png');
       const d = await read(page);
-      check('D5 記録が1件も無ければ、棚も「過去の記録を探す」も状態の1行も出さない', d.secs.join() === 'dsh-cont-sec,dsh-find-sec,dsh-plan' && !d.pastInput && !d.state && !d.past && d.cont.m.join('|') === '記録：まだありません|自分の訳文：まだありません' && !d.themes.length, JSON.stringify(d));
+      check('D5 記録が1件も無ければ、棚も「過去の記録を探す」も状態の1行も出さない', d.secs.join() === 'dsh-cont-sec,dsh-plan-row' && d.dock.in && !d.pastInput && !d.state && !d.past && d.cont.m.join('|') === '記録：まだありません|自分の訳文：まだありません' && !d.themes.length, JSON.stringify(d));
       await ctx.close();
     }
     /* D5：初めての面 */
@@ -198,9 +203,9 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await waitReady(page);
       await shot(page, `home-${name.toLowerCase()}-first.png`);
       const d = await read(page);
-      check(`D5 ${name}：初めての面は箇所の入力が主役、下にテーマ（季節のカードは期間内だけ）。ほかの枠は出さない`, d.hero && d.secs.join() === 'dsh-find-sec,dsh-theme-sec,dsh-plan' && d.heads.join() === '今日は、どこを開きますか。,テーマから開く' && d.themes.join() === seasonNames() && !d.cont && !d.past, JSON.stringify(d));
+      check(`D5 ${name}：初めての面は箇所の入力が主役、下にテーマ（季節のカードは期間内だけ）。ほかの枠は出さない`, d.hero && d.secs.join() === 'dsh-find-sec,dsh-theme-sec,dsh-plan-row' && d.heads.join() === '今日は、どこを開きますか。,テーマから開く' && d.themes.join() === seasonNames() && !d.cont && !d.past, JSON.stringify(d));
       check(`D5 ${name}：はみ出しなし・エラーなし`, d.over <= 0 && page.errors.length === 0, `over=${d.over} ${page.errors.join(' | ')}`);
-      if (name !== 'PC') check(`D6 ${name}：開く箇所が無いので読む・書き出すは押せない印`, d.nav === 'ホーム,読む,書き出す' && d.off === 'text,export', JSON.stringify(d));
+      if (name !== 'PC') check(`D6 ${name}：初めての面でも入力は画面下に固定、下部ナビなし`, d.dock.in && d.dock.gap === 0 && d.nav === 0, JSON.stringify(d));
       await ctx.close();
     }
     /* D10：季節のカードは期間内だけ */
@@ -231,11 +236,11 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const none = await page.textContent('#dsh-past');
       check(`D10 ${name}：箇所名・語・メモの言葉で当たり、自分の訳文（本文・訳文だけの箇所）は当たらない`, got.book === 1 && got.full === 6 && got.ch === 7 && got.ownTr === 0 && got.ownPlace === 0 && got.lemma === 1 && got.body === 1 && got.acctTr === 0 && /記録のない箇所/.test(none), JSON.stringify(got));
       /* #773：入口は入力欄と「開く」だけで、1行。一覧アイコンも書・章の選択欄も無い */
-      const row = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const q = r('dsh-q'), g = r('dsh-find-go'); const sec = document.getElementById('dsh-find-sec'); const mid = (x) => x.top + x.height / 2; return { line: Math.abs(mid(q) - mid(g)) <= 1 && g.left >= q.right, buttons: Array.from(sec.querySelectorAll('button')).map((b) => b.textContent).join(), fields: sec.querySelectorAll('input, select').length, msg: document.getElementById('dsh-msg').textContent, over: document.documentElement.scrollWidth - innerWidth }; });
+      const row = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const q = r('dsh-q'), g = r('dsh-find-go'); const sec = document.getElementById(innerWidth > 760 ? 'dsh-find-sec' : 'dsh-dock'); const mid = (x) => x.top + x.height / 2; return { line: Math.abs(mid(q) - mid(g)) <= 1 && g.left >= q.right, buttons: Array.from(sec.querySelectorAll('button')).map((b) => b.textContent).join(), fields: sec.querySelectorAll('input, select').length, msg: document.getElementById('dsh-msg').textContent, over: document.documentElement.scrollWidth - innerWidth }; });
       check(`#773 ${name}：箇所を開く入口は入力欄と「開く」だけ（1行、選択欄なし）`, row.line && row.buttons === '開く' && row.fields === 1 && row.msg === '' && row.over <= 0, JSON.stringify(row));
-      const hrefs = await page.$$eval('#dsh-recent .dsh-book-card', (a) => a.map((x) => x.getAttribute('href')));
-      await Promise.all([page.waitForURL((u) => u.pathname === hrefs[0], { timeout: 15000 }), page.click('#dsh-recent .dsh-book-card')]);
-      check(`D10 ${name}：棚のカードからその箇所が開く`, new URL(page.url()).pathname === hrefs[0] && page.errors.length === 0, page.url());
+      const hrefs = await page.$$eval('#dsh-recent .dsh-item', (a) => a.map((x) => x.getAttribute('href')));
+      await Promise.all([page.waitForURL((u) => u.pathname === hrefs[0], { timeout: 15000 }), page.click('#dsh-recent .dsh-item')]);
+      check(`D10 ${name}：棚のカード・履歴の行からその箇所が開く`, new URL(page.url()).pathname === hrefs[0] && page.errors.length === 0, page.url());
       await ctx.close();
     }
     /* D2：箇所入力 */
@@ -266,20 +271,47 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       check('D2 読めない入力（ルカ 99）は、例つきの知らせを出してその場に留まる', /\/prep\/dashboard$/.test(p.url) && p.msg === '「ルカ 99」を箇所として読み取れませんでした。例：ルカ 1:1–2、ルカ1章' && p.focus === 'dsh-q' && p.over <= 0, JSON.stringify(p));
       await ctx.close();
     }
-    /* #702：キーボード相当（visualViewport の高さが縮んだ状態）ではボトムナビを隠し、戻すと元どおり */
-    {
-      const { ctx, page } = await open(browser, SP, { last: '/prep/rom/8', items: ITEMS });
-      await page.addInitScript(() => {
-        const t = new EventTarget();
-        const vv = { height: innerHeight, offsetTop: 0, addEventListener: (...a) => t.addEventListener(...a), removeEventListener: (...a) => t.removeEventListener(...a) };
-        Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
-        window.__kb = (h) => { vv.height = innerHeight - h; t.dispatchEvent(new Event('resize')); };
-      });
+    /* D12（#840）：長い履歴・学生の申告・キーボード相当・幅をまたぐ */
+    const LONG = ['ROM', 'JHN', 'MAT', 'EPH', 'ACT', 'REV', 'GAL', 'PHP', 'COL', 'HEB', 'JAS', '1PE', '1JN', 'MRK', '1CO'].map((book, i) => ({ id: 'l' + i, kind: 'memo', book, chapter: 1, verse: 1, verse_end: null, body: 'x', updated_at: day(i * 40) }));
+    const kbMock = () => {
+      const t = new EventTarget();
+      const vv = { height: innerHeight, offsetTop: 0, scale: 1, addEventListener: (...a) => t.addEventListener(...a), removeEventListener: (...a) => t.removeEventListener(...a) };
+      Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+      window.__kb = (h, top = 0) => { vv.height = innerHeight - h; vv.offsetTop = top; t.dispatchEvent(new Event('resize')); };
+    };
+    for (const student of [true, false]) {
+      const nm = student ? '学生の申告あり' : '学生の申告なし';
+      const { ctx, page } = await open(browser, SP, { last: '/prep/luk/1-1-4', lastAt: Date.now(), items: LONG, sub: student ? [] : null });
+      if (student) await ctx.route(SB + '/rest/v1/rpc/is_student**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: 'true' }));
+      await page.addInitScript(kbMock);
       await page.goto(base + '/prep/dashboard');
       await waitReady(page);
-      const vis = () => page.evaluate(() => getComputedStyle(document.getElementById('dsh-nav')).visibility);
-      const a = await vis(); await page.evaluate(() => window.__kb(300)); const b = await vis(); await page.evaluate(() => window.__kb(0)); const c = await vis();
-      check('#702 キーボード相当の間だけナビを隠す', a === 'visible' && b === 'hidden' && c === 'visible', [a, b, c].join());
+      await shot(page, `home-390-long-${student ? 'student' : 'paid'}.png`);
+      const geo = () => page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const k = r('dsh-dock'), f = r('dsh-find'), p = r('dsh-plan-row'); return { plan: document.getElementById('dsh-plan').textContent, inDock: document.getElementById('dsh-dock').contains(document.getElementById('dsh-plan-row')), dockBottom: Math.round(k.bottom), dockTop: Math.round(k.top), findBottom: Math.round(f.bottom), planTop: Math.round(p.top), planH: Math.round(p.height), vh: innerHeight }; });
+      const g = await geo();
+      if (student) check(`D12 ${nm}：申告の行は入力の下にある`, /^学生の申告で無料です/.test(g.plan) && g.inDock && g.planTop >= g.findBottom && g.dockBottom === g.vh, JSON.stringify(g));
+      else check(`D12 ${nm}：枠に行が無く、入力が下端に寄る`, !g.inDock && g.vh - g.findBottom <= 10, JSON.stringify(g));
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      const end = await page.evaluate(() => { const li = [...document.querySelectorAll('#dsh-recent .dsh-item')]; const last = [...document.querySelectorAll('#dsh-main > *')].filter((e) => e.getClientRects().length).pop(); return { n: li.length, lastBottom: Math.round(last.getBoundingClientRect().bottom), dock: Math.round(document.getElementById('dsh-dock').getBoundingClientRect().top) }; });
+      check(`D12 ${nm}：履歴は全部（15件）出て、いちばん下まで枠に隠れず見られる`, end.n === 15 && end.lastBottom <= end.dock, JSON.stringify(end));
+      /* キーボード相当。300px 隠れ、うち 40px はページが上へずれた状態も見る */
+      await page.evaluate(() => { document.getElementById('dsh-q').focus({ preventScroll: true }); window.__kb(300); });
+      const k1 = await geo();
+      await page.evaluate(() => window.__kb(300, 40)); const k2 = await geo();
+      await page.evaluate(() => window.__kb(0)); const k3 = await geo();
+      check(`D12 ${nm}：キーボードの表示中は入力がそのすぐ上に残り、閉じると下端へ戻る`, k1.dockBottom === k1.vh - 300 && k1.dockBottom - k1.findBottom <= 10 && k2.dockBottom === k2.vh - 260 && k3.dockBottom === k3.vh && k3.findBottom === g.findBottom, JSON.stringify([k1, k2, k3]));
+      if (!student) {
+        /* 幅をまたぐ：PC の並びへ戻り、また枠へ */
+        await page.fill('#dsh-q', 'ルカ');
+        await page.setViewportSize(PC); await page.waitForTimeout(200);
+        const a = await read(page);
+        await page.setViewportSize(SP); await page.waitForTimeout(200);
+        const b = await read(page);
+        check('D12 幅をまたぐと並びが替わり、入力中の文字は残る', a.secs.join() === ORDER && a.rows.length === 5 && a.heads.includes('履歴') && b.secs.join() === ORDER_SP && b.rows.length === 15 && b.dock.in && (await page.inputValue('#dsh-q')) === 'ルカ', JSON.stringify({ a: a.secs, b: b.secs }));
+      }
+      const href = await page.$eval('#dsh-recent li:last-child .dsh-item', (e) => e.getAttribute('href'));
+      await Promise.all([page.waitForURL((u) => u.pathname === href, { timeout: 15000 }), page.click('#dsh-recent li:last-child .dsh-item')]);
+      check(`D12 ${nm}：いちばん古い行を押すと、そのワークスペースが開く`, new URL(page.url()).pathname === href && page.errors.length === 0, page.url());
       await ctx.close();
     }
     /* D9：使えない状態（ご利用プラン終了） */

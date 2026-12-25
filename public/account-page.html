@@ -173,11 +173,11 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
                 <div class="acct-item"><div class="k">保存先</div><div class="v"><select class="acct-select app-input" id="acct-target" aria-label="保存先"><option value="device">この端末</option><option value="account">アカウント</option></select></div></div>
                 <div class="acct-item"><div class="k">本棚で開く</div><div class="v"><select class="acct-select app-input" id="acct-shelf" aria-label="本棚で開く"><option value="none">使わない</option><option value="logos">Logos</option><option value="accordance">Accordance</option></select></div></div>
             </div>
-            <div class="acct-row"><button class="acct-btn sub app-btn" id="acct-clear" type="button">続きからと最近の備えを消す</button></div>
+            <div class="acct-row"><button class="acct-btn sub app-btn" id="acct-clear" type="button">続きからと履歴を消す</button></div>
             <p class="acct-state" id="acct-clear-msg" role="status" aria-live="polite" hidden></p>
             <div class="acct-row"><button class="acct-btn sub app-btn" id="acct-clear-undo" type="button" hidden>元に戻す</button></div>
             <div class="acct-confirm app-card app-card--danger" id="acct-clear-confirm" hidden>
-                <p>続きからと最近の備えを消します。記録と自分の訳文は消えません。</p>
+                <p>続きからと履歴を消します。記録と自分の訳文は消えません。</p>
                 <div class="acct-row">
                     <button class="acct-btn sub app-btn" id="acct-clear-go" type="button">消す</button>
                     <button class="acct-btn sub app-btn" id="acct-clear-cancel" type="button">やめる</button>
@@ -194,7 +194,7 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
                 <p id="acct-rec-count">記録を確かめています…</p>
                 <p>消えるもの：記録（語カード・メモ・並行箇所／相互参照／検索から記録した箇所・記録した節・PasteL の引用）。<br>
                 消えないもの：自分の訳文、ハイライト（色の線）、保存した探し方、PasteL で貼った文、アカウント、契約。<br>
-                記録だけで残っていた箇所は、ホームの「最近の備え」に出なくなります。</p>
+                記録だけで残っていた箇所は、ホームの「履歴」に出なくなります。</p>
                 <p>消すと元に戻せません。先に「全部の控え」で書き出すと、消える記録がすべて残ります。</p>
                 <div class="acct-row" id="acct-rec-export">
                     <button class="acct-btn sub app-btn" type="button" data-export="json">全部の控えを書き出す</button>

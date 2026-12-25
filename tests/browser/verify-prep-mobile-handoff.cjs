@@ -303,7 +303,7 @@ async function others(browser, base) {
       else {
         await shot(page, '11-home');
         const href = n ? await page.locator('.dsh-rec-l:visible').first().getAttribute('href') : '';
-        check('H6 ホームの棚に「記録を開く」', n >= 1 && /^\/prep\/.+#m=collected$/.test(href), `${n} ${href}`);
+        check('H6 ホームの続きからに「記録を開く」（#840：履歴の行には付けない）', n === 1 && /^\/prep\/.+#m=collected$/.test(href), `${n} ${href}`);
         if (n) { await page.locator('.dsh-rec-l:visible').first().click(); await ready(page); check('H6 押すと、その箇所の記録の面', await page.evaluate(() => window.__compare.visibleUnits().join()) === 'collected'); }
       }
       check('エラーなし（ホーム）', page.errors.length === 0, page.errors.join(' / '));
