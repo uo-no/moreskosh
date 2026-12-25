@@ -151,15 +151,23 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
       return { colors: ok.size, stray: [...document.querySelectorAll('.pl-char path')].filter((x) => !ok.has(getComputedStyle(x).fill)).length, small: [...document.querySelectorAll('.is-small .pl-char')].map((x) => x.getBoundingClientRect().width), n: document.querySelectorAll('.is-large .pl-char').length, robots: (document.querySelector('meta[name=robots]') || {}).content };
     });
     check(`4 ${name}：見本に5段階と32px の表示が並び、画面に出た色がすべて定義の29色`, v.n % 5 === 0 && v.n > 0 && v.small.length === v.n && v.small.every((w) => w === 32) && v.colors === 29 && v.stray === 0, JSON.stringify(v));
-    /* 骨格の実測（段階2。画布の単位）：base は脚・胴・頭の順、face の eye-white は白目・光の点の順 */
+    /* 骨格の実測（段階2。画布は 100×100）。部位は data-part。太さは、面の内側に入る一番大きい円の直径 */
     const m = await page.evaluate(() => [...document.querySelectorAll('.is-large .pl-char[data-stage="2"]')].map((c) => {
-      const box = (x) => { const b = x.getBBox(); return { x: b.x, y: b.y, w: b.width, end: b.y + b.height }; };
-      const [legs, body, head] = [...c.querySelectorAll('.pf-base path')].map(box), of = (k) => [...c.querySelectorAll(`.pf-face path[fill*="-${k})"]`)].map(box);
-      const eyes = of('eye-white').filter((e) => e.w > 4), pupils = of('ink').filter((e) => e.end < 40);
-      return { head: head.end - head.y, body: body.end - head.end, legs: legs.end - body.end, wide: head.w > head.end - head.y, foot: legs.end, eyes: eyes.map((e) => e.w / head.w), pupils: pupils.map((e, i) => e.w / eyes[i].w) };
+      const of = (k) => [...c.querySelectorAll(`.pf-base [data-part="${k}"], .pf-face [data-part="${k}"], .pf-item [data-part="${k}"]`)];
+      const box = (x) => { const b = x.getBBox(); return { x: b.x, y: b.y, w: b.width, h: b.height, end: b.y + b.height }; };
+      const thick = (el) => {
+        const b = el.getBBox(), L = el.getTotalLength(), edge = Array.from({ length: 160 }, (_, i) => el.getPointAtLength(L * i / 160)); let max = 0;
+        for (let x = b.x; x <= b.x + b.width; x += 0.2) for (let y = b.y; y <= b.y + b.height; y += 0.2) if (el.isPointInFill(new DOMPoint(x, y))) max = Math.max(max, Math.min(...edge.map((q) => Math.hypot(q.x - x, q.y - y))));
+        return max * 2;
+      };
+      const [head] = of('head').map(box), [body] = of('body').map(box), [foot] = of('foot').map(box), t = (foot.end - head.y) / 10, pupils = of('pupil').map(box);
+      return { ratio: [head.h / t, (body.end - head.end) / t, (foot.end - body.end) / t], headW: head.w, headH: head.h / t / 10, foot: foot.end, limbs: of('arm').concat(of('leg')).map(thick), hands: of('hand').map((x) => box(x).w),
+        eyes: of('eye').map(box).map((e, i) => ({ tall: e.h / e.w, w: e.w / head.w, h: e.h / head.w, pupil: pupils[i].w / e.w, inside: pupils[i].x >= e.x && pupils[i].x + pupils[i].w <= e.x + e.w && pupils[i].y >= e.y && pupils[i].end <= e.end })), lights: of('light').length };
     }));
-    const near = (v2, want, d) => Math.abs(v2 - want) <= d;
-    check(`4 ${name}：頭：胴：脚＝6：3：1、横に広い頭、足元は下から15%、白目は頭の幅の16〜20%、黒目はその半分ほど`, m.length > 0 && m.every((k) => { const t = (k.head + k.body + k.legs) / 10; return near(k.head / t, 6, 0.2) && near(k.body / t, 3, 0.2) && near(k.legs / t, 1, 0.2) && k.wide && near(k.foot, 85, 0.3) && k.eyes.length === 2 && k.eyes.every((e) => e >= 0.16 && e <= 0.2001) && k.pupils.length === 2 && k.pupils.every((e) => near(e, 0.5, 0.05)); }), JSON.stringify(m));
+    const every = (f) => m.length > 0 && m.every(f), near = (x, want, d) => Math.abs(x - want) <= d, within = (x, a, b) => x >= a && x <= b, d = JSON.stringify(m);
+    check(`4 ${name}：頭：胴：脚＝7：2：1、頭の幅は画布の68〜75%・高さは全高の60〜70%、足元は下から15%`, every((k) => k.ratio.every((x, i) => near(x, [7, 2, 1][i], 0.2)) && within(k.headW, 68, 75) && within(k.headH, 0.6, 0.7) && near(k.foot, 85, 0.3)), d);
+    check(`4 ${name}：白目は縦長（1.3〜1.5：1）で、幅は頭の14〜18%・高さは20〜25%。瞳は白目の幅の半分ほどで白目の中、光の点は1つずつ`, every((k) => k.eyes.length === 2 && k.lights === 2 && k.eyes.every((e) => within(e.tall, 1.3, 1.5) && within(e.w, 0.14, 0.18) && within(e.h, 0.2, 0.25) && near(e.pupil, 0.5, 0.06) && e.inside)), d);
+    check(`4 ${name}：腕2本・脚2本の太さは画布の4%以下、手は小さい`, every((k) => k.limbs.length === 4 && k.limbs.every((w) => within(w, 2, 4)) && k.hands.length === 2 && k.hands.every((w) => w <= 8)), d);
     check(`4 ${name}：はみ出さない・外部への通信なし・noindex`, (await fits(page)) && !out.length && v.robots === 'noindex');
     await ctx.close();
   }

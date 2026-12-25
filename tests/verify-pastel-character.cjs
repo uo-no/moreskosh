@@ -12,7 +12,7 @@ const PUB = path.join(__dirname, '..', 'public');
 const read = (f) => fs.readFileSync(path.join(PUB, f), 'utf8');
 const mod = (f) => { const m = { exports: {} }; new Function('module', read(f))(m); return m.exports; };
 /* 仕様（#852 デザインシステム）の一覧 */
-const PALETTE = Object.fromEntries(`skin-1 #FFD9B3 skin-2 #F0B27A skin-3 #C47F4A hair-1 #5C3A21 hair-2 #8A5A33 hair-3 #C2A878 hair-4 #E6DFD2 blue-light #BFE3FF blue-base #5FB2F0 blue-deep #1D7ED6 accent-terracotta #D95D39 accent-sage #5FA86B accent-ochre #E3B505 accent-lavender #8B7CF0 accent-teal #1FA8A0 accent-rose #E35D8F accent-taupe #B07D4F accent-slate #5B7DB1 sand-light #FFE8B8 sand-base #F2C572 sand-deep #D99A3D bg-circle #DFF2FF shadow #A9C6DE ink #263238 eye-white #FFFFFF cheek #FFB3A7 paper #FFF3D6 wood #9C6642 encounter #9FB8CC`.split(/\s+/).reduce((l, x, i) => (i % 2 ? l[l.length - 1].push(x) : l.push([x]), l), []));
+const PALETTE = Object.fromEntries(`skin-1 #FFD9B3 skin-2 #F0B27A skin-3 #C47F4A hair-1 #4A2C14 hair-2 #8A5A33 hair-3 #D9B36A hair-4 #EDE6DA blue-light #A8DCFF blue-base #38A3F5 blue-deep #1463C7 accent-terracotta #F0562B accent-sage #3FA34D accent-ochre #F2B705 accent-lavender #7C5CFC accent-teal #00A99D accent-rose #F04E8C accent-taupe #C47B3A accent-slate #3D6FD1 sand-light #FFE3A3 sand-base #F7BC4F sand-deep #D98A1F bg-circle #DFF2FF shadow #A9C6DE ink #1E2A30 eye-white #FFFFFF cheek #FF9E8F paper #FFF3D6 wood #9C6642 encounter #9FB8CC`.split(/\s+/).reduce((l, x, i) => (i % 2 ? l[l.length - 1].push(x) : l.push([x]), l), []));
 let ng = 0;
 const check = (n, ok, d) => { if (!ok) ng++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${!ok && d ? '  — ' + d : ''}`); };
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -48,6 +48,14 @@ check('持ち物は10%から、衣装の細部は40%から、背景と棚の本�
 check('5段階がすべて違う形。読み上げの名前は著者名', F.cast.every((n) => new Set(svgs.filter((s) => s.name === n).map((s) => s.svg)).size === 5) && svgs.every((s) => s.svg.includes(`role="img" aria-label="${s.name}"`)));
 const layer = (svg, n) => new RegExp(`<g class="pf-${n}">(.*?)</g>`).exec(svg)[1];
 check('頭・体・足の形と位置は、10%から100%まで同じ', F.cast.every((n) => ['base', 'face', 'shadow'].every((l) => new Set([2, 3, 4, 5].map((s) => layer(F.character(n, s), l))).size === 1)));
+
+check('髪色・衣の主色・差し色の組み合わせが、ほかの人と重ならない', new Set(Object.values(F.CAST).map((c) => [c.hair, c.cloth, c.accent].join())).size === F.cast.length);
+check('視線（front・side・down）と目の開き方（open・half）は著者の定義にあり、組み合わせごとに目だけが変わる', (() => {
+  const looks = ['front', 'side', 'down'].flatMap((gaze) => ['open', 'half'].map((eyelid) => F.character(F.cast[0], 2, { gaze, eyelid })));
+  const rest = (svg) => svg.replace(/<path data-part="(?:pupil|light|lid)"[^>]*>/g, '');
+  return eq(Object.keys(F.GAZE), ['front', 'side', 'down']) && eq(Object.keys(F.EYELID), ['open', 'half']) && Object.values(F.CAST).every((c) => c.gaze in F.GAZE && c.eyelid in F.EYELID)
+    && new Set(looks).size === 6 && new Set(looks.map(rest)).size === 1 && looks.every((svg) => [...svg.matchAll(/fill="([^"]*)"/g)].every((m) => PALETTE[nameOf(m[1])]));
+})());
 
 const ix = JSON.parse(read('assets/data/pastel/index.json'));
 const authors = new Set(Object.values(ix.docs).map((d) => d.author_ja));
