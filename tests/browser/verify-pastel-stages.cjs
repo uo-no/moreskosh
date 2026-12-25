@@ -182,15 +182,17 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
         return { pose: c.dataset.guide, head: h.width, tall: h.height, body: b.y + b.height - h.y - h.height, eye: [eye.height / eye.width, eye.width / h.width, eye.height / h.width, pupil.width / eye.width], foot: (low - v.top) / v.height * 100, /* 傾けた耳は外接の四角だと実際より大きく出るので、輪郭の点で測る */
           out: [...c.querySelectorAll('path')].filter((x) => { const L = x.getTotalLength(), m = x.getScreenCTM(); return Array.from({ length: 120 }, (_, i) => x.getPointAtLength(L * i / 120).matrixTransform(m)).some((o) => o.x < v.left - 0.5 || o.x > v.right + 0.5 || o.y < v.top - 0.5 || o.y > v.bottom + 0.5); }).length };
       });
-      const want = { fur: rgb('wood'), inner: rgb('skin-1'), white: rgb('eye-white'), ink: rgb('ink'), blue: rgb('blue-base') };
+      const mix = (a, b, k) => a.map((v, i) => Math.round(v * (1 - k) + b[i] * k)), ink = rgb('ink');
+      const want = { fur: mix(rgb('hair-4'), ink, 0.33), inner: rgb('skin-1'), white: rgb('eye-white'), pale: rgb('hair-4'), ink, blue: rgb('blue-deep') };
       const small = await Promise.all([16, 32].map(async (n) => {
         const c = root.querySelector(`.pl-icons [data-px="${n}"] svg`), src = [...c.querySelectorAll('path')], g = c.cloneNode(true); g.setAttribute('width', n); g.setAttribute('height', n); g.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
         [...g.querySelectorAll('path')].forEach((x, i) => x.setAttribute('fill', getComputedStyle(src[i]).fill));
         const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(g.outerHTML); await img.decode();
         const x = Object.assign(document.createElement('canvas'), { width: n, height: n }).getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, n, n).data;
         const count = (k, x0, x1, y0, y1) => { let m = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = (j * n + i) * 4, X = (i + 0.5) / n, Y = (j + 0.5) / n; if (X >= x0 && X < x1 && Y >= y0 && Y < y1 && d[p + 3] > 128 && Math.hypot(d[p] - want[k][0], d[p + 1] - want[k][1], d[p + 2] - want[k][2]) < 70) m++; } return m; };
-        /* 耳は上の3割5分、左右それぞれ。耳の間は青い面が見える */
-        return { n, w: c.getBoundingClientRect().width, ears: [count('fur', 0, 0.4, 0, 0.35) + count('inner', 0, 0.4, 0, 0.35), count('fur', 0.6, 1, 0, 0.35) + count('inner', 0.6, 1, 0, 0.35)], gap: count('blue', 0.4, 0.6, 0, 0.2), pupils: [count('ink', 0.15, 0.5, 0.4, 0.75), count('ink', 0.5, 0.85, 0.4, 0.75)], whites: [count('white', 0.15, 0.5, 0.4, 0.72), count('white', 0.5, 0.85, 0.4, 0.72)], blue: count('blue', 0, 1, 0, 1) };
+        /* 耳は上の3割5分、左右それぞれ。span は耳の画素がある行の数の割合で、短い塊に潰れると小さくなる。耳の間は青い面が見える */
+        const span = (x0, x1) => { let m = 0; for (let j = 0; j < n * 0.45; j++) if (count('fur', x0, x1, j / n, (j + 1) / n) + count('inner', x0, x1, j / n, (j + 1) / n)) m++; return m / n; };
+        return { n, w: c.getBoundingClientRect().width, ears: [count('fur', 0, 0.4, 0, 0.35) + count('inner', 0, 0.4, 0, 0.35), count('fur', 0.6, 1, 0, 0.35) + count('inner', 0.6, 1, 0, 0.35)], span: [span(0, 0.42), span(0.58, 1)], muzzle: count('pale', 0.2, 0.8, 0.75, 1), gap: count('blue', 0.4, 0.6, 0, 0.2), pupils: [count('ink', 0.15, 0.5, 0.4, 0.75), count('ink', 0.5, 0.85, 0.4, 0.75)], whites: [count('white', 0.15, 0.5, 0.4, 0.72), count('white', 0.5, 0.85, 0.4, 0.72)], blue: count('blue', 0, 1, 0, 1) };
       }));
       /* 顔は正方形いっぱい：頭の幅、耳の先の高さ、頭と耳が占める割合 */
       const faces = [...root.querySelectorAll('.is-faces .pl-guide-face')].map((c) => {
@@ -203,8 +205,8 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
     });
     console.log('      ロバの小さい形の画素：' + JSON.stringify(donkey.small));
     check(`4 ${name}：ロバの3姿は、頭の幅が画布の68〜75%で、頭：胴＝7：2、目の比率も14体と同じ範囲。足元は下から15%で、絵の枠に収まる`, donkey.big.length === 3 && donkey.big.every((q) => q.head >= 68 && q.head <= 75 && Math.abs(q.tall / 8 - 7) < 0.2 && Math.abs(q.body / 8 - 2) < 0.2 && q.eye[0] >= 1.3 && q.eye[0] <= 1.5 && q.eye[1] >= 0.14 && q.eye[1] <= 0.18 && q.eye[2] >= 0.2 && q.eye[2] <= 0.25 && Math.abs(q.eye[3] - 0.5) < 0.06 && Math.abs(q.foot - 85) < 1.6 && !q.out), JSON.stringify(donkey.big));
-    check(`4 ${name}：ロバの小さい形は、16px と 32px の実寸で、左右の耳・瞳・白目・青が画素として残る`, donkey.small.every((q) => q.w === q.n && q.ears.every((k) => k >= q.n / 2) && q.gap >= 1 && q.pupils.every((k) => k >= 1) && q.whites.every((k) => k >= 1) && q.blue >= q.n / 2), JSON.stringify(donkey.small));
-    check(`4 ${name}：ロバの顔4表情は、正方形で、頭の幅が9割以上、耳の先が上から2割以内、頭と耳で面の7割以上を占める。白目は縦長`, donkey.faces.length === 4 && donkey.faces.every((q) => q.square && q.head >= 90 && q.ear <= 20 && q.fill >= 0.7 && q.eye >= 1.3 && q.eye <= 1.5), JSON.stringify(donkey.faces));
+    check(`4 ${name}：ロバの小さい形は、16px と 32px の実寸で、左右の長い耳（面の高さの3割以上）・瞳・白目・白っぽい鼻先・青が画素として残る`, donkey.small.every((q) => q.w === q.n && q.ears.every((k) => k >= q.n / 2) && q.span.every((k) => k >= 0.3) && q.muzzle >= q.n / 2 && q.gap >= 1 && q.pupils.every((k) => k >= 1) && q.whites.every((k) => k >= 1) && q.blue >= q.n / 2), JSON.stringify(donkey.small));
+    check(`4 ${name}：ロバの顔4表情は、正方形で、頭の幅が8割5分以上、耳が上から3割以内まで届き、頭と耳で面の6割以上を占める（長い耳の場所を空けるため、頭は前の版より小さい）。白目は縦長`, donkey.faces.length === 4 && donkey.faces.every((q) => q.square && q.head >= 85 && q.ear <= 30 && q.fill >= 0.6 && q.eye >= 1.3 && q.eye <= 1.5), JSON.stringify(donkey.faces));
     check(`4 ${name}：ロバの見本に範囲外の色・入口・ボタンが無く、14体と並ぶ。横にはみ出さない`, !donkey.stray && !donkey.links && donkey.together === 15 && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), JSON.stringify(donkey));
     /* 骨格の実測（ポーズを取った 40%。姿は 80%・100% も同じ。画布は 100×100）。部位は data-part。太さは、面の内側に入る一番大きい円の直径 */
     const m = await page.evaluate(() => [...document.querySelectorAll('.is-small .pl-char[data-stage="3"]')].map((c) => {
