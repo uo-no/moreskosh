@@ -14,7 +14,7 @@
 |---|---|
 | `public/sw.js` | ルートの Service Worker（scope=`/`）。バケツと版、取得の順、利用者の記録 |
 | `public/app/ui/offline.js` | リーダーから SW を登録する。初回の表示で取得済みのデータを SW に渡す。オフラインで開けない章の表示（`_isOfflineNow`・`_offlineChapterNoticeHTML`） |
-| `public/index.html` | `offline.js` の読み込み（`shared-insight.js` の直後）と、表示のクラス `.offline-chapter-notice`（トークンのみ） |
+| `public/index.html` | `offline.js` の読み込み（`highlight-sync.js` の直後）と、表示のクラス `.offline-chapter-notice`（トークンのみ） |
 | `public/app/boot.js`・`public/app/ui/panel-pages.js` | 章を開けなかったときの表示を、オフラインなら「接続が必要」に切り替える（オンラインの失敗は従来の「データが見つかりません」のまま） |
 | `public/assets/i18n/{en,es,sv}.json` | `ui.offlineChapter`（ja は `offline.js` の既定文） |
 | `public/_headers` | `/sw.js` に `Cache-Control: no-cache` |
