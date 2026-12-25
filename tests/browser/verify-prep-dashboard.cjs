@@ -228,7 +228,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await waitReady(page);
       const d = await read(page);
       /* ITEMS 12件のうち、自分の訳文（translation）の1件は件数に入れない */
-      check(`D10 ${name}：状態の1行は記録の件数（訳文は数えない）。PC は「書き出し・削除」だけ（#801：「最新の記録の面を開く」は外した）`, d.state === '記録 11件' && d.stateLink === (name === 'PC' ? '/account?return=%2Fprep%2Fdashboard#records' : null), JSON.stringify({ s: d.state, l: d.stateLink }));
+      check(`D10 ${name}：状態の1行は記録の件数（訳文は数えない）。入口は置かない（#801：「最新の記録の面を開く」「書き出し・削除」は外した。書き出しは右上のメニュー）`, d.state === '記録 11件' && d.stateLink === null, JSON.stringify({ s: d.state, l: d.stateLink }));
       const notes = await page.textContent('#dsh-shelf-notes');
       check(`D10 ${name}：棚の下に「記録」と「自分の訳文」の違い。別の端末の訳文が無ければ、保存先の注記は出さない`, /「記録」は/.test(notes) && !/別の端末/.test(notes), notes);
       const find = async (q) => { await page.fill('#dsh-past-q', q); return page.$$eval('#dsh-past .dsh-item', (as) => as.length); };
