@@ -133,12 +133,8 @@
   function guideSamples() {
     const fig = (cls, items) => `<div class="pl-chars ${cls}">${items.map(([t, pic]) => `<figure>${pic}<figcaption>${esc(t)}</figcaption></figure>`).join('')}</div>`;
     const icon = (px) => `<span class="pl-icon" data-px="${px}">${Figure.donkeyFace()}</span>`, tab = (cls) => `<div class="pl-tabs ${cls}"><span class="pl-tab">${icon(16)}BiBlue</span><span class="pl-tab-rest">${icon(16)}${icon(32)}</span></div>`;
-    /* 色比べ：灰色3段階（行）×背景の青3段階（列）。どれも顔アップと、16px・32px の実寸 */
-    const { fur, ground } = Figure.TONES, small = (px, a, b) => `<span class="pl-icon" data-px="${px}">${Figure.donkeyFace('normal', false, a, b)}</span>`;
-    const tones = Object.keys(fur).flatMap((a) => Object.keys(ground).map((b) => `<figure data-tone="${a}${b}">${Figure.donkeyFace('normal', true, a, b)}<div class="pl-tone-icons">${small(16, a, b)}${small(32, a, b)}</div><figcaption>灰-${a}×青-${b}${a === '今' && b === '今' ? '<strong>今の版</strong>' : ''}</figcaption></figure>`)).join('');
     return `<section class="pl-lane pl-fathers" id="pl-guide"><h2>おしゃべりロバ（案内役の試作）</h2>
       <h3>顔（アプリの顔）と表情</h3>${fig('is-faces', [['通常', 'normal'], ['喋っている', 'talk'], ['半開き', 'sleepy'], ['うるんだ目', 'teary']].map(([t, k]) => [t, Figure.donkeyFace(k, true)]))}
-      <h3>色比べ（灰色3段階×背景の青3段階。下の小さい2つは実寸 16px・32px）</h3><div class="pl-chars is-tones">${tones}</div>
       <h3>小さい形（実寸 16px・32px と、拡大）</h3><div class="pl-icons">${icon(16)}${icon(32)}${icon(96)}</div>
       <h3>ファビコンの見本（ブラウザのタブ、明るい面と暗い面）</h3>${tab('')}${tab('is-dark')}
       <h3>全身</h3>${fig('is-guide', [['立っている', Figure.donkey('stand')], ['歩いている', Figure.donkey('walk')], ['喋っている', Figure.donkey('talk')]])}
