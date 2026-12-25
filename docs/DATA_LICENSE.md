@@ -356,7 +356,7 @@ CCAT の配布条件（配布物の 0-readme.txt／0-user-declaration.txt）で�
 版（コミット）と取得日は `scripts/lxx-swete/sources.json`。
 
 ### ■ 加工内容（改変の表示）
-TEI から章ごとの JSON へ変換、転記ノイズの修正（1件ずつ `scripts/lxx-swete/report/fixes.tsv` に記録。電子化で抜けた語・字の補いは Swete の印刷版で確かめた）、GLAUx との整列による lemma・形態の移植、付かない語への lemma 候補の補完（語形だけで引いたもの）、電子化で抜けた20節の GLAUx からの補完、節番号の対応づけ。すべて機械処理と人手の修正表で、AI が文を作った箇所は無い。
+TEI から章ごとの JSON へ変換、転記ノイズの修正（1件ずつ `scripts/lxx-swete/report/fixes.tsv` に記録。電子化で抜けた語・字の補いは Swete の印刷版で確かめた）、GLAUx との整列による lemma・形態の移植、その lemma・形態の誤りの修正（1語。同じ fixes.tsv に記録）、付かない語への lemma 候補の補完（語形だけで引いたもの）、電子化で抜けた20節の GLAUx からの補完、節番号の対応づけ。すべて機械処理と人手の修正表で、AI が文を作った箇所は無い。
 
 ### ■ 使っていないもの
 CATSS、lxx-morph、Eliran Wong の LXX データ、nathans/lxx-swete、GLAUx の sense・head・relation。

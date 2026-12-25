@@ -97,6 +97,13 @@ function loadSwete(b, dirs, lexicon, log = () => {}) {
     r.forEach((x, i) => { if (x) { gap(i, x.j); pi = i; pj = x.j; } });
     if (g.length) gap(a.length, g.length);
   }
+  /* GLAUx の見出し語・形態の誤りを箇所ごとに直す（fixes.json の annotations）。引き継いだ値が控えと違えば止める */
+  for (const x of FIX.annotations.filter((y) => y.at.startsWith(b.code + ' '))) {
+    const hit = verses.flatMap((e) => (at(e) === x.at ? e.words : [])).filter((w) => w.form === x.form.normalize('NFC'));
+    if (hit.length !== 1 || !hit[0].g || hit[0].g.lemma !== x.lemma[0].normalize('NFC') || hit[0].g.postag !== x.tag[0]) throw new Error(`fixes.json: annotations が合わない ${x.at} 「${x.form}」`);
+    const w = hit[0]; log('annotation', x.at, `${w.form} ${w.g.lemma} ${w.g.postag}`, `${w.form} ${x.lemma[1]} ${x.tag[1]}`, x.why);
+    w.g = { ...w.g, lemma: x.lemma[1].normalize('NFC'), postag: x.tag[1] };
+  }
   for (const e of filled) { // 同じ章の、番号が次に大きい節の前に入れる
     let i = verses.findIndex((x) => x.ch === e.ch && parseInt(x.v, 10) > +e.v);
     if (i < 0) i = verses.findLastIndex((x) => x.ch === e.ch) + 1;
