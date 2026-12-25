@@ -1619,15 +1619,7 @@ check('invariant(3-6): WordOrderRenderer.renderBodyColumn が .v-num を出力�
         svbSrc ? /containerEl\s*\|\|\s*document/.test(svbSrc) : false);
 }
 
-/* ── I-invariant-1: Memo canonical identity 確認（Phase 3-6-J 実装後の状態） ── */
-{
-    const cvrSrc = extractFunctionSource(html, 'function _currentVerseRef() {') || extractFunctionSource(appShellSrc, 'function _currentVerseRef() {');
-    /* Phase 3-6-J: selectedVerse?.ch を優先、location.chapter はfallback として維持される */
-    check('invariant(3-6-I-memo-1): _currentVerseRef が selectedVerse?.ch を優先する（Phase 3-6-J 実装済み）',
-        cvrSrc ? /selectedVerse\?\.ch/.test(cvrSrc) : false);
-    check('invariant(3-6-I-memo-2): _currentVerseRef が location.chapter を fallback として維持する',
-        cvrSrc ? /AppState\.location\.chapter/.test(cvrSrc) : false);
-}
+/* ── I-invariant-1（_currentVerseRef の章の選び方）は、下の 3-6-J で _hlCurrentVersePos に対して確認する（#803） ── */
 
 /* ── I-invariant-2: Phase 3-6-G F-1 維持確認 ── */
 {
@@ -1640,74 +1632,48 @@ check('invariant(3-6): WordOrderRenderer.renderBodyColumn が .v-num を出力�
 
 /* ═══════════════════════════════════════════════════════════════════════
  * Phase 3-6-J: Memo Reference Integrity Fix
- * _currentVerseRef / _saveCurrentNote / toggleBookmark のchapter source統一
+ * 選択した節の章（selectedVerse.ch）を location.chapter より優先する。
+ * 当初の対象 _currentVerseRef・_saveCurrentNote・toggleBookmark は削除済み（_currentVerseRef は #803）。
+ * 同じ規則を使っている _hlCurrentVersePos（highlight.js）で、同じ条件を確認する。
  * ═══════════════════════════════════════════════════════════════════════ */
 
-/* ── J-1: _currentVerseRef ソース確認 ── */
-const cvrSrc3J = extractFunctionSource(html, 'function _currentVerseRef() {') || extractFunctionSource(appShellSrc, 'function _currentVerseRef() {');
+/* ── J-1: ソース確認 ── */
+const highlightSrc3J = fs.readFileSync(path.join(PUBLIC, 'app', 'ui', 'highlight.js'), 'utf8');
+const cvrSrc3J = extractFunctionSource(highlightSrc3J, 'function _hlCurrentVersePos() {');
 {
-    check('extract(3-6-J): _currentVerseRef ソース抽出に成功', !!cvrSrc3J);
-    check('behavioral(3-6-J-1): _currentVerseRef が selectedVerse?.ch を優先する',
+    check('N/A(3-6-J): _currentVerseRef は存在しない（#803。旧経路の復活を防ぐ）',
+        !html.includes('function _currentVerseRef(') && !appShellSrc.includes('function _currentVerseRef('));
+    check('extract(3-6-J): _hlCurrentVersePos ソース抽出に成功', !!cvrSrc3J);
+    check('behavioral(3-6-J-1): _hlCurrentVersePos が selectedVerse?.ch を優先する',
         cvrSrc3J ? /selectedVerse\?\.ch\s*\?\?/.test(cvrSrc3J) : false);
-    check('behavioral(3-6-J-2): _currentVerseRef が location.chapter を fallback として使う',
-        cvrSrc3J ? /AppState\.location\.chapter/.test(cvrSrc3J) : false);
-    check('behavioral(3-6-J-3): _currentVerseRef が location.chapter を無条件 primary source として使わない',
-        cvrSrc3J ? !/const ch\s*=\s*AppState\.location\.chapter/.test(cvrSrc3J) : false);
+    check('behavioral(3-6-J-2): _hlCurrentVersePos が location.chapter を fallback として使う',
+        cvrSrc3J ? /AppState\.location\?\.chapter/.test(cvrSrc3J) : false);
+    check('behavioral(3-6-J-3): _hlCurrentVersePos が location.chapter を無条件 primary source として使わない',
+        cvrSrc3J ? !/const chapter\s*=\s*AppState\.location\??\.chapter/.test(cvrSrc3J) : false);
 }
 
-/* ── J-2: _currentVerseRef の behavioral テスト ── */
+/* ── J-2: behavioral テスト（mock AppState で評価する） ── */
 {
-    /* _currentVerseRef を mock AppState で評価する */
-    const evalCvr = (selectedVerse, locationBook, locationChapter) => {
-        const mockAppState = {
-            selectedVerse: selectedVerse,
-            location: { book: locationBook, chapter: locationChapter },
-        };
+    const evalPos = (selectedVerse, book, chapter) => {
         try {
-            const fn = new Function('AppState', cvrSrc3J + '; return _currentVerseRef();');
-            return fn(mockAppState);
+            const fn = new Function('AppState', cvrSrc3J + '; return _hlCurrentVersePos();');
+            const r = fn({ selectedVerse, location: { book, chapter } });
+            return r === null ? null : `${r.book} ${r.chapter}:${r.verse}`;
         } catch (e) { return 'ERROR: ' + e.message; }
     };
-
-    /* selectedVerse.ch=2, location.chapter=1 → chapter 2 を使う */
-    const r1 = evalCvr({ vNum: 3, ch: 2 }, { key: 'JHN' }, 1);
-    check('behavioral(3-6-J-4): selectedVerse.ch=2 / location.chapter=1 → "JHN 2:3"',
-        r1 === 'JHN 2:3', `got="${r1}"`);
-
-    /* selectedVerse.ch=1, location.chapter=1 → chapter 1 を使う（通常ケース） */
-    const r2 = evalCvr({ vNum: 3, ch: 1 }, { key: 'JHN' }, 1);
-    check('behavioral(3-6-J-5): selectedVerse.ch=1 / location.chapter=1 → "JHN 1:3"',
-        r2 === 'JHN 1:3', `got="${r2}"`);
-
-    /* selectedVerse.ch=null → location.chapter にfallback */
-    const r3 = evalCvr({ vNum: 3, ch: null }, { key: 'JHN' }, 1);
-    check('behavioral(3-6-J-6): selectedVerse.ch=null → location.chapter=1 にフォールバック → "JHN 1:3"',
-        r3 === 'JHN 1:3', `got="${r3}"`);
-
-    /* selectedVerse.ch=undefined → location.chapter にfallback */
-    const r4 = evalCvr({ vNum: 3 }, { key: 'JHN' }, 2);
-    check('behavioral(3-6-J-7): selectedVerse.ch=undefined → location.chapter=2 にフォールバック → "JHN 2:3"',
-        r4 === 'JHN 2:3', `got="${r4}"`);
-
-    /* vNum=null → null を返す */
-    const r5 = evalCvr({ vNum: null, ch: 2 }, { key: 'JHN' }, 2);
-    check('behavioral(3-6-J-8): selectedVerse.vNum=null → null',
-        r5 === null, `got="${r5}"`);
-
-    /* book=null → null を返す */
-    const r6 = evalCvr({ vNum: 3, ch: 2 }, null, 2);
-    check('behavioral(3-6-J-9): location.book=null → null',
-        r6 === null, `got="${r6}"`);
-
-    /* ch1/ch2 の同じvNumが異なるrefを生成する */
-    const rCh1 = evalCvr({ vNum: 3, ch: 1 }, { key: 'JHN' }, 1);
-    const rCh2 = evalCvr({ vNum: 3, ch: 2 }, { key: 'JHN' }, 1);
-    check('behavioral(3-6-J-10): ch1/ch2の同じvNumが異なるrefを生成する（衝突なし）',
-        rCh1 !== rCh2 && rCh1 === 'JHN 1:3' && rCh2 === 'JHN 2:3', `ch1="${rCh1}" ch2="${rCh2}"`);
-
-    /* ref形式が "BOOKKEY chapter:vNum" */
-    check('behavioral(3-6-J-11): ref形式が "BOOKKEY chapter:vNum" で storage lookupと一致する',
-        typeof r1 === 'string' && /^[A-Z0-9]+ \d+:\d+$/.test(r1), `ref="${r1}"`);
+    const JHN = { key: 'JHN' };
+    const cases = [
+        ['3-6-J-4', 'selectedVerse.ch=2 / location.chapter=1 → 2章',      { vNum: 3, ch: 2 },    JHN,  1, 'JHN 2:3'],
+        ['3-6-J-5', 'selectedVerse.ch=1 / location.chapter=1 → 1章',      { vNum: 3, ch: 1 },    JHN,  1, 'JHN 1:3'],
+        ['3-6-J-6', 'selectedVerse.ch=null → location.chapter=1',         { vNum: 3, ch: null }, JHN,  1, 'JHN 1:3'],
+        ['3-6-J-7', 'selectedVerse.ch=undefined → location.chapter=2',    { vNum: 3 },           JHN,  2, 'JHN 2:3'],
+        ['3-6-J-8', 'selectedVerse.vNum=null → null',                     { vNum: null, ch: 2 }, JHN,  2, null],
+        ['3-6-J-9', 'location.book=null → null',                          { vNum: 3, ch: 2 },    null, 2, null],
+    ];
+    for (const [id, label, sel, book, ch, want] of cases) {
+        const got = evalPos(sel, book, ch);
+        check(`behavioral(${id}): ${label}`, got === want, `got="${got}"`);
+    }
 }
 
 /* ── J-3: _saveCurrentNote は index.html から削除済み ── */

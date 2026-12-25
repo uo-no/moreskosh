@@ -7,7 +7,6 @@
 
    提供される API（window.BookMaster）:
      await BookMaster.load()          -> マスターデータ一式を返す（キャッシュ済みなら即時）
-     BookMaster.folderFor(key)        -> 'nt' | 'lxx'
      BookMaster.pathFor(key, ch)      -> './bible_data/{folder}/{key}/{ch}.json'
      BookMaster.buildChapterTasks()   -> [{key, ch, path}, ...] 全書物全章
      BookMaster.fetchJSON(path)       -> fetch を行い、失敗を必ず可視化して null を返す
@@ -45,7 +44,6 @@
                 const all = [...data.NT, ...data.OT];
                 const byKey = new Map(all.map(b => [b.key, b]));
                 const ntKeys = new Set(data.NT.map(b => b.key));
-                const codeToKey = new Map(all.map(b => [b.code, b.key]));
                 return {
                     raw: data,
                     NT: data.NT,
@@ -55,7 +53,6 @@
                     corpora: data.corpora,
                     byKey,
                     ntKeys,
-                    codeToKey,
                 };
             })
             .catch(err => {
@@ -66,19 +63,8 @@
         return _masterPromise;
     }
 
-    function requireLoaded() {
-        if (!_masterPromise) {
-            throw new Error('[BookMaster] load() が完了する前に使用されました');
-        }
-    }
-
     function folderForSync(master, key) {
         return master.ntKeys.has(key) ? master.corpora.NT : master.corpora.OT;
-    }
-
-    async function folderFor(key) {
-        const master = await load();
-        return folderForSync(master, key);
     }
 
     async function pathFor(key, ch) {
@@ -181,7 +167,6 @@
 
     window.BookMaster = {
         load,
-        folderFor,
         pathFor,
         buildChapterTasks,
         fetchJSON,
@@ -189,6 +174,5 @@
         getFailedFetches,
         onFailure,
         attachWarningPanel,
-        requireLoaded,
     };
 })();

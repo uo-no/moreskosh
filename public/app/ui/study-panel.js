@@ -327,17 +327,6 @@ function _openWordListInternal(vNum, words, book, ch) {
     _adjustReadingAreaForPanel(wasOpen);
 }
 
-const JPN_MAP = {
-    pos: { 'V': '動詞', 'N': '名詞', 'A': '形容詞', 'R': '関係代名詞', 'P': '人称代名詞', 'D': '指示代名詞', 'T': '冠詞', 'ADV': '副詞', 'PREP': '前置詞', 'CONJ': '接続詞', 'PRT': '添語' },
-    tense: { 'P': '現在', 'I': '未完了', 'F': '未来', 'A': 'アオリスト', 'X': '完了' },
-    voice: { 'A': '能動', 'M': '中動', 'P': '受動', 'D': '能動的受動' },
-    mood: { 'I': '直説', 'S': '接続', 'O': '希求', 'M': '命令', 'N': '不定', 'P': '分詞' },
-    case: { 'N': '主格', 'G': '属格', 'D': '与格', 'A': '対格', 'V': '呼格' },
-    gender: { 'M': '男性', 'F': '女性', 'N': '中性' },
-    number: { 'S': '単数', 'P': '複数' },
-    person: { '1': '1人称', '2': '2人称', '3': '3人称' }
-};
-
 /* Abbott-Smith 本文を UI 言語で返す（英語UIでは description_en 原文、
    ES UI では description_es があればそれ（#107）、無ければ英語原文。供給不能なら日本語版に落とす）。 */
 function _abbottDesc(digits, lemma) {
@@ -352,39 +341,13 @@ function _abbottDesc(digits, lemma) {
 
 
 /* ══════════════════════════════════════════
-   Inspect Popover 制御
-   ══════════════════════════════════════════ */
-
-/*
- * _inspectData は後方互換エイリアス。
- * 実態は AppState.inspect.data。
- * _renderMorphTab / _renderSemanticsTab が直接参照しているため
- * Proxy でリダイレクトする。
- */
-const _inspectDataProxy = {
-    get greek()    { return AppState.inspect.data?.greek    || ''; },
-    get strong()   { return AppState.inspect.data?.strong   || ''; },
-    get jpMorph()  { return AppState.inspect.data?.jpMorph  || ''; },
-    get rawMorph() { return AppState.inspect.data?.rawMorph || ''; },
-    get lemma()    { return AppState.inspect.data?.lemma    || ''; },
-    get jaWord()   { return AppState.inspect.data?.jaWord   || ''; },
-    get desc()     { return AppState.inspect.data?.desc     || ''; },
-    get ref()      { return AppState.inspect.data?.ref      || ''; },
-    get language() { return AppState.inspect.data?.language || ''; },
-    get corpusId() { return AppState.inspect.data?.corpusId || ''; },
-    get lemmaId()  { return AppState.inspect.data?.lemmaId  ?? null; },
-};
-/* 後方互換: _inspectData を参照している既存コードが動くよう変数として公開 */
-let _inspectData = _inspectDataProxy;
-
-/* ══════════════════════════════════════════
    Study Panel 制御
    ══════════════════════════════════════════ */
 
 /*
  * _currentAnalysisParams は後方互換エイリアス。
  * 実態は AppState.study.params。
- * switchAnalysisTab / _renderMorphTab 等が直接参照しているため
+ * switchAnalysisTab 等が直接参照しているため
  * get/set プロパティとして公開する。
  *
  * 注意: 代入は AppState.study.params への書き込みと等価。
@@ -401,27 +364,6 @@ Object.defineProperty(window, '_currentAnalysisParams', {
  * 一箇所だけ定義されています。
  * AppState 更新・scroll 保存/復元を含む正規実装です。
  */
-
-/**
- * 従来の toggleSidePanel を置き換え。
- * 外部から呼ばれる可能性があるため互換として残す。
- */
-function toggleSidePanel() {
-    const sidePanel = document.getElementById('bottom-depth-panel');
-    const isHidden  = window.getComputedStyle(sidePanel).display === 'none';
-    if (isHidden) {
-        if (AppState.canReopen()) reopenStudyPanel();
-    } else {
-        closeStudyPanel();
-    }
-}
-
-/**
- * 従来の closeAnalysis 互換（message handler等から呼ばれる）。
- */
-function closeAnalysis() {
-    closeStudyPanel();
-}
 
 /* ── 訳し分け・繰り返し Evidence（この語の読書メモ末尾の小さい行）
    訳の同定データは assets/data/rendering-variants/JA1955.json（JA1955 対応表から
@@ -1316,9 +1258,6 @@ async function _renderReadingNotes(p) {
     const abbottSmithText = _inNtsdb ? '' : _enUiAbbott
         ? ((I18N.lang === 'es' && _abbottOwn?.descriptionEs) || (I18N.lang === 'sv' && _abbottOwn?.descriptionSv) || _abbottOwn?.descriptionEn || '')   /* #107: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
         : (_entryForLemma(lexEntry, lemma)?.abbottSmith || '');
-    const contexts        = lexEntry?.contexts || {};
-    const synopticRefs    = contexts.synoptic_refs || [];
-    const paulineRefs     = contexts.pauline_refs  || [];
 
     const qsConcord = new URLSearchParams();
     if (p.word)   qsConcord.set('word',   p.word);
@@ -1385,7 +1324,6 @@ async function _renderReadingNotes(p) {
         : '';
 
     /* ── Morphological candidates (Type-A homographs) ── */
-    const PERSON_JP = _morphFull().person;
     let morphCandidatesHTML = '';
     if (Array.isArray(p._morphCandidates) && p._morphCandidates.length > 0) {
         const candItems = p._morphCandidates.map(c => {
@@ -1673,9 +1611,6 @@ function _buildConcordanceHTML(resolvedId, word) {
     </div>`;
 }
 
-/* _rnToggleDeep: 廃止（Layer 1/2 統合のため）互換のためno-op残す */
-function _rnToggleDeep() {}
-
 
 /* switchAnalysisTab: 後方互換のため残す（内部ではno-op）*/
 function switchAnalysisTab(tab) {
@@ -1683,242 +1618,6 @@ function switchAnalysisTab(tab) {
     if (_currentAnalysisParams) _renderReadingNotes(_currentAnalysisParams);
 }
 
-
-/* ══════════════════════════════════════════
-   インライン分析タブ描画ヘルパー
-   ══════════════════════════════════════════ */
-
-function _renderMorphTab(area, p) {
-    const JPN_FULL = _morphFull();
-
-    const rows = [];
-    if (p.pos)    rows.push({ k:_T('morph.pos', '品詞'),  v: JPN_FULL.pos[p.pos]    || p.pos,    core: true });
-    if (p.tense)  rows.push({ k:_T('morph.tense', '時制'),  v: JPN_FULL.tense[p.tense]|| p.tense,  core: true });
-    if (p.mood)   rows.push({ k:_T('morph.mood', '法'),    v: JPN_FULL.mood[p.mood]  || p.mood,   core: true });
-    if (p.voice)  rows.push({ k:_T('morph.voice', '態'),    v: JPN_FULL.voice[p.voice]|| p.voice,  core: false });
-    if (p.case)   rows.push({ k:_T('morph.case', '格'),    v: JPN_FULL.case[p.case]  || p.case,   core: false });
-    if (p.number) rows.push({ k:_T('morph.number', '数'),    v: JPN_FULL.number[p.number]||p.number,core: false });
-    if (p.gender) rows.push({ k:_T('morph.gender', '性'),    v: JPN_FULL.gender[p.gender]||p.gender,core: false });
-
-    const morphGridHTML = rows.length
-        ? `<div class="ac-morph-grid">
-            ${rows.map(r => `
-                <span class="ac-morph-key">${r.k}</span>
-                <span class="ac-morph-val${r.core ? ' core' : ''}">${_escH(r.v)}</span>
-            `).join('')}
-           </div>`
-        : `<p class="ac-no-data">${_T('panel.noMorphData', '形態論データがありません')}</p>`;
-
-    const jaWord = (_inspectData && _inspectData.jaWord) || '-';
-    const desc   = (_inspectData && _inspectData.desc)   || '';
-    const strong = (_inspectData && _inspectData.strong)  || '';
-    const ref    = p.ref || '';
-    const lemma  = p.lemma || '';
-
-    area.innerHTML = `
-        <span class="ac-section-label">${_T('panel.morphology', '形態論')}</span>
-        <div class="ac-entry">
-            <div class="ac-entry-greek">${_escH(p.word || '-')}</div>
-            <div class="ac-entry-ja">${_escH(jaWord)}</div>
-            ${strong ? `<span class="ac-entry-strong">${_escH(strong)}</span>` : ''}
-            ${morphGridHTML}
-            ${ref ? `<span class="ac-cite-ref">${icon('pin')} ${_escH(ref)}</span>` : ''}
-        </div>
-        ${desc ? `<div class="ac-abbottsmith">${_escH(desc).replace(/\n/g,'<br>')}</div>` : ''}
-    `;
-}
-
-function _renderSyntaxTab(area, p) {
-    const _mf = _morphFull();
-
-    const features = [];
-    if (p.mood)  features.push(_mf.mood[p.mood]   || p.mood);
-    if (p.tense) features.push(_mf.tense[p.tense] || p.tense);
-
-    area.innerHTML = `
-        <span class="ac-section-label">${_T('panel.syntax', '統語論')}</span>
-        <div class="ac-entry">
-            <div class="ac-entry-greek">${_escH(p.word || '-')}</div>
-            ${features.length ? `<div style="margin-top: var(--space-xs);">${features.map(f =>
-                `<span class="morph-tag-pill core" style="margin-right: var(--space-xs);">${_escH(f)}</span>`).join('')}</div>` : ''}
-            ${ref ? `<span class="ac-cite-ref ac-cite-ref--block">${icon('pin')} ${_escH(ref)}</span>` : ''}
-        </div>
-    `;
-}
-
-function _renderSemanticsTab(area, p) {
-    const qs = new URLSearchParams();
-    const ref   = p.ref   || '';
-    const lemma = p.lemma || '';
-    if (ref)    qs.set('ref',   ref);
-    if (p.word) qs.set('word',  p.word);
-    if (lemma)  qs.set('lemma', lemma);
-    if (p.pos)  qs.set('pos',   p.pos);
-    const semanticsURL = `semantic-search.html?${qs.toString()}`;
-
-    const jaWord = (_inspectData && _inspectData.jaWord) || '-';
-    const strong = (_inspectData && _inspectData.strong) || '';
-    const strongKey = String(strong).replace(/^(grc:)?G/i, '');   /* 枝番・複合番号は残す（#813：数字だけにすると別の語の説明が出る） */
-    const desc = (_inspectData && _inspectData.desc)
-        || _abbottDesc(strongKey, lemma)
-        || '';
-
-    const abbottHtml = desc
-        ? `<div class="ac-abbottsmith">${_escH(desc).replace(/\n/g,'<br>')}</div>`
-        : `<p class="ac-no-data">${_T('panel.noDictData', '辞書データが見つかりません')}</p>`;
-
-    area.innerHTML = `
-        <span class="ac-section-label">${_T('panel.semantics', '意味論')}</span>
-        <div class="ac-entry">
-            <div class="ac-entry-greek">${_escH(p.word || '-')}</div>
-            <div class="ac-entry-ja">${_escH(jaWord)}</div>
-            ${strong ? `<span class="ac-entry-strong">${_escH(strong)}（Abbott-Smith）</span>` : ''}
-        </div>
-        ${abbottHtml}
-        <div style="margin-top: var(--space-md);">
-            <a href="${semanticsURL}" class="morph-search-btn app-btn app-btn--sm">語の意味を詳しく調べる →</a>
-        </div>
-    `;
-
-    /* 辞書読み込みとタブ表示が競合した場合、同じ語が引き続き選択されていれば再描画する。 */
-    if (!desc && strongKey && !abbottSmithDict[strongKey]) {
-        loadDict(strongKey).then(dict => {
-            if (!dict || !area.isConnected) return;
-            const currentStrong = String((_inspectData && _inspectData.strong) || '');
-            if (dict[strongKey] && currentStrong === String(strong)) _renderSemanticsTab(area, p);
-        });
-    }
-}
-
-/* ══════════════════════════════════════════
-   Flow / Meaning / Study タブ描画
-   （読解支援を主役にした新タブ体系）
-   ══════════════════════════════════════════ */
-
-/**
- * Flow タブ：「この語・この節が何をしているか」を読解補助として表示。
- * AIによるニュアンス補助（Anthropic API）。
- * データなし時はローカルルールベースフォールバックを表示。
- */
-function _renderFlowTab(area, p) {
-    const word   = p.word   || '-';
-    const pos    = p.pos    || '';
-    const mood   = p.mood   || '';
-    const tense  = p.tense  || '';
-    const voice  = p.voice  || '';
-    const jaWord = (_inspectData && _inspectData.jaWord) || '';
-    const ref    = p.ref    || '';
-
-    /* ══════════════════════════════════════════
-       ローカルフォールバック：9種 Flow signal
-       「著者の流れ・強調・意図」を静かに補助する。
-       チェックリスト化禁止。自然な文章として表示。
-       ══════════════════════════════════════════ */
-    const signals = [];
-    // signal: { kind: CSS class suffix, kindLabel: 極小ラベル, text: 自然文 }
-
-    /* ── #1 鍵となるフレーズ・単語（繰り返し・転換・強調） ── */
-    if (pos === 'CONJ') {
-        const CONJ_SIGNAL = {
-            'γάρ':  { cls: 'sig-logic',    text: 'ここで理由が始まります。直前の主張の根拠として読むと、議論の構造が見えてきます。' },
-            'ἀλλά': { cls: 'sig-turn',     text: '「しかし」による転換。ここで流れが変わります。' },
-            'οὖν':  { cls: 'sig-logic',    text: 'ここで論理が結論へ進みます。前節の集約として読む箇所です。' },
-            'δέ':   { cls: 'sig-turn',     text: '話が次の段階に進んでいます。微妙な展開・対比のサインです。' },
-            'καί':  { cls: 'sig-emphasis', text: '内容が積み重なっています。強調の「そして」として機能する場合もあります。' },
-            'ἵνα':  { cls: 'sig-logic',    text: '目的節。この語以降に「なぜそうするのか」という著者の意図が示されます。' },
-            'ὅτι':  { cls: 'sig-logic',    text: '内容・理由節。以降が主張の根拠か内容補足になります。' },
-            'εἰ':   { cls: 'sig-logic',    text: '条件節。仮定の前提の上で議論が展開されています。' },
-            'ὥστε': { cls: 'sig-logic',    text: 'ここに議論の帰結があります。「その結果として」という流れです。' },
-        };
-        const s = CONJ_SIGNAL[word];
-        if (s) signals.push({ cls: s.cls, kindLabel: '流れ', text: s.text });
-        else   signals.push({ cls: 'sig-logic', kindLabel: '流れ', text: '接続詞。前後をつなぎ、議論の流れを形作っています。' });
-    }
-
-    /* ── #6 論理的展開（最重要：Flow の中心機能） ── */
-    /* 動詞の法：命令・約束・宣言・論理を区別して表示 */
-    if (pos === 'V') {
-        /* #2 命令・勧め */
-        if (mood === 'imperative') {
-            signals.push({ cls: 'sig-exhort', kindLabel: '呼びかけ', text: 'ここは説明ではなく、行動への呼びかけです。' });
-        }
-        /* 接続法：目的・願望 */
-        if (mood === 'subjunctive') {
-            signals.push({ cls: 'sig-logic', kindLabel: '願い', text: '目的・条件・願望を表しています。断定ではなく「〜するために」「〜であれば」という含みです。' });
-        }
-        /* 不定詞：補足・目的 */
-        if (mood === 'infinitive') {
-            signals.push({ cls: 'sig-logic', kindLabel: '補足', text: '動作の目的か内容を補足する役割です。' });
-        }
-        /* 分詞：修飾・同時進行 */
-        if (mood === 'participle') {
-            signals.push({ cls: 'sig-logic', kindLabel: '背景', text: '主動詞の状況・背景を描写しています。' });
-        }
-
-        /* 時制による流れへの影響 */
-        if (tense === 'aorist' && mood === 'indicative') {
-            signals.push({ cls: 'sig-declare', kindLabel: '出来事', text: '「その出来事が起きた」という完結した事実の提示です。命令でも約束でもなく、宣言的な重みがあります。' });
-        }
-        if (tense === 'present' && mood === 'indicative') {
-            signals.push({ cls: 'sig-logic', kindLabel: '継続', text: '継続・習慣・普遍的な事実として述べています。' });
-        }
-        if (tense === 'perfect') {
-            signals.push({ cls: 'sig-promise', kindLabel: '今も続く', text: '過去の出来事の結果が今も有効です。単なる過去の話ではなく、現在の状態を含む表現です。' });
-        }
-        if (tense === 'future' && mood === 'indicative') {
-            signals.push({ cls: 'sig-promise', kindLabel: '約束', text: 'これは命令というより、確かな約束・確約として機能していることがあります。' });
-        }
-
-        /* #7 語の選択：態のニュアンス */
-        if (voice === 'passive') {
-            signals.push({ cls: 'sig-word', kindLabel: '受けとめる', text: '主語は動作を受ける側に置かれています。神学的文脈では「神による行為」を暗示することがあります。' });
-        }
-        if (voice === 'middle' || voice === 'middle deponent') {
-            signals.push({ cls: 'sig-word', kindLabel: '深く関わる', text: '主語が動作に深く関与しています。単なる能動でも受動でもない、自身が関わる動作です。' });
-        }
-    }
-
-    /* ── 名詞系の格：論理的役割を「流れ」として表示 ── */
-    if (['N','A','R','P','T','D'].includes(pos)) {
-        const CASE_SIGNAL = {
-            nominative: { cls: 'sig-logic',   text: 'この語が文の中心にいます。主語または述語として機能しています。' },
-            genitive:   { cls: 'sig-logic',   text: '「〜の」という関係を示します。所有・由来・特徴などのニュアンスがあります。' },
-            dative:     { cls: 'sig-logic',   text: '動作の間接的な受け手・場所・手段を示します。' },
-            accusative: { cls: 'sig-logic',   text: '動作の直接の対象です。' },
-        };
-        const caseSig = CASE_SIGNAL[p.case];
-        if (caseSig) signals.push({ cls: caseSig.cls, kindLabel: '役割', text: caseSig.text });
-    }
-
-    /* ── #5 比喩表現：特定語の比喩的使用に注意を促す ── */
-    const METAPHOR_WORDS = {
-        'περιπατέω': '「歩む」は、ここでは文字通りの歩行ではなく、生き方・行動様式の比喩として使われています。',
-        'περιπατεῖν': '「歩む」は、生き方の比喩として使われています。',
-        'φωτί':      '「光」は比喩的な表現として機能していることが多く、知識・啓示・義などを指すことがあります。',
-        'σκότος':    '「闇」は比喩的に罪・無知・神との断絶を示すことがあります。',
-        'σταυρός':   '十字架は当時の読者にとって処刑の道具であると同時に、贖いの象徴として受け取られた語です。',
-    };
-    if (METAPHOR_WORDS[word]) {
-        signals.push({ cls: 'sig-metaphor', kindLabel: '比喩', text: METAPHOR_WORDS[word] });
-    }
-
-    if (signals.length === 0) {
-        signals.push({ cls: 'sig-default', kindLabel: '補足', text: 'この語の文脈的な役割は「含み」タブでさらに確認できます。' });
-    }
-
-    /* signals を prose として統合（列挙しない） */
-    const localHTML = `<div class="flow-signal-text reading-prose">${signals.map(s => s.text).join('　')}</div>`;
-
-    area.innerHTML = `
-        <div class="flow-word-head">
-            <span class="flow-greek greek-headword">${_escH(word)}</span>${jaWord ? `<span class="flow-ja">　${_escH(jaWord)}</span>` : ''}
-        </div>
-        ${ref ? `<div class="flow-ref">${_escH(ref)}</div>` : ''}
-        <div class="flow-hints reading-block" id="flow-hints-local">
-            ${localHTML}
-        </div>
-    `;
-}
 
 /* ══════════════════════════════════════════
    openStudyPanel - 正規実装（唯一の定義）
@@ -2080,11 +1779,6 @@ function reopenStudyPanel() {
     _setStudyTarget(p.ref, p.verseId);
     openStudyPanel(p.word, p._rawMorph, p.ref, p.lemma);
 }
-function _wlvSwitchTab(name) {
-    /* no-op: タブは廃止されました */
-}
-
-
 
 /* clauseResults キャッシュ（直近に解析した verse の words 参照をキーにする）。
    節レイヤー（passage note）と単語レイヤー（resonance）が同じ解析結果を

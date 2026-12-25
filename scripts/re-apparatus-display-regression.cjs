@@ -401,11 +401,11 @@ check('FILL_CALLS_ALL_LOADER',
     html.includes('_loadApparatusJaAllData()') || wordDetail.includes('_loadApparatusJaAllData()'),
     '_fillApparatusSection does not call _loadApparatusJaAllData');
 
-// 14. 旧 _loadApparatusJaData() 関数が残っている（後方互換）
-// R-d2以降は chapter-loaders.js に移動
-check('OLD_LOADER_PRESERVED',
-    html.includes('async function _loadApparatusJaData()') || chLoaders.includes('async function _loadApparatusJaData()'),
-    '_loadApparatusJaData function missing');
+// 14. 旧 _loadApparatusJaData() は呼び出し元が無いため削除済み（#803）。4データセット統合ローダーだけが残る
+check('OLD_LOADER_REMOVED',
+    !html.includes('_loadApparatusJaData(') && !chLoaders.includes('_loadApparatusJaData(') &&
+    chLoaders.includes('async function _loadApparatusJaAllData()'),
+    'old _loadApparatusJaData still present, or _loadApparatusJaAllData missing');
 
 // 15. デスクトップパスに wlv-apparatus-slot が追加されていない
 // デスクトップパスの passageNoteHTML = '<div id="wlv-passage-note-slot"></div>'

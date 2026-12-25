@@ -19,7 +19,7 @@
   const phone = float.querySelector('.fg-phone');
   const pcfit = float.querySelector('.fg-pcfit');
   if (!stage || !phone || !pcfit) return;
-  const DESIGN_W = 1000, PHONE_W = 260;
+  const DESIGN_W = 1000;
   /* #737：スクロール連動の演出。開始＝スマホ画面の寄り（大きく・中央）→ スクロールでスマホが縮小しながら左前方へ移り、ノートPC が現れ、
      最終形（#736 の両端末構図）に収まる。transform と opacity だけを動かし（レイアウトは毎フレーム組み直さない）、スクロールは奪わない。
      reduce・JS 無しでは何もせず、CSS の最終形を静止表示する */

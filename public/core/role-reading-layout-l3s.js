@@ -13,8 +13,7 @@
  *    （端点は動かさない）。layoutChapter の最終段で e.d に書き戻す。
  *
  * 読書モード「語の役割で読む」は現行の role-reading-layout.js を使う。
- * 凍結版 role-reading-layout-l3.js はそのまま残し、本ファイルへの切替は
- * index.html の _buildLocalRelationFrame の参照差し替えのみで行う。
+ * 凍結版 role-reading-layout-l3.js は、読み込む画面が無いため削除した（#803。Git の履歴に残る）。
  */
 /* role-reading-layout.js
  * 「語の役割で読む」レイアウト・エンジン。

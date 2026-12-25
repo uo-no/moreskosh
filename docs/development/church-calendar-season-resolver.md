@@ -1,5 +1,7 @@
 # Phase UX-10-3B — Church Calendar Season Resolver
 
+> **2026-12-25：この文書の対象（コードとデータ）は、使う画面が無いため削除した（#803）。以下は当時の記録。**
+
 **実施日**: 2026-07-14  
 **変更範囲**: `search-tool.html`（JS のみ。HTML・CSS・データ変更なし）
 

@@ -1,7 +1,7 @@
 /**
- * account-badge.js — 既存画面（/prep・/pdf）に足す「ログイン状態の表示」と「保存先の切り替え（端末内→アカウント）」（キュー #580）。
+ * account-badge.js — /pdf のヘッダー右端に足すアカウント表示（キュー #580・#628）。
  *
- * 使い方：AccountBadge.mount(要素, 'prep' | 'pdf')。同じ要素に何度呼んでもよい（描画し直すだけ）。
+ * 使い方：AccountBadge.mountHeader(要素)。
  * #771：FishGate のメニューの中に置く形（layout: 'menu'）は撤去した。保存先の選択はアカウント設定（/account）だけにある。
  * 依存：/assets/js/account.js（window.Account）。無ければ何も描かない（静寂）。
  * これ以外の機能（ログインの操作・退会・書き出し）はアカウント設定の画面（/account）に置き、ここには入口のリンクだけを置く。
@@ -34,25 +34,6 @@
   function accountHref() {
     const back = location.pathname + location.search;
     return '/account?return=' + encodeURIComponent(back);
-  }
-
-  const mounted = new Map(); // 要素 → service
-  function render(el, service, st) {
-    const A = window.Account;
-    el.classList.add('acct-badge');
-    el.classList.toggle('is-in', !!(st && st.user));
-    if (!st || !st.ready) { el.innerHTML = ''; return; }
-    if (!st.user) {
-      el.innerHTML = `<span class="acct-dot" aria-hidden="true"></span><span>保存先：この端末</span><a href="${esc(accountHref())}" data-acct-login>ログイン</a>`;
-      return;
-    }
-    const target = A.getSaveTarget(service);
-    el.innerHTML = `<span class="acct-dot" aria-hidden="true"></span><span title="${esc(st.user.email)}">ログイン中</span>`
-      + `<label>保存先 <select class="app-input app-input--sm" data-acct-target aria-label="保存先">`
-      + `<option value="device"${target === 'device' ? ' selected' : ''}>この端末</option>`
-      + `<option value="account"${target === 'account' ? ' selected' : ''}>アカウント</option>`
-      + `</select></label><a href="${esc(accountHref())}">アカウント</a>`;
-    el.querySelector('[data-acct-target]').addEventListener('change', (ev) => { A.setSaveTarget(service, ev.target.value); });
   }
 
   /* #628：ヘッダー右端のアカウント表示（/pdf 用）。ログイン中は頭文字のアバター→メニュー（メールアドレス・アカウント・ログアウト）、未ログインは「ログイン」ボタン */
@@ -92,19 +73,6 @@
     A.init().then((st) => { if (el.isConnected) renderHead(el, st); });
   }
 
-  let subscribed = false;
-  function mount(el, service) {
-    const A = window.Account;
-    if (!el || !A) return;
-    ensureStyle();
-    mounted.set(el, service);
-    if (!subscribed) {
-      subscribed = true;
-      A.onChange((st) => { for (const [e, m] of mounted) { if (e.isConnected) render(e, m, st); else mounted.delete(e); } });
-      A.init();
-    }
-    A.init().then((st) => { if (el.isConnected) render(el, service, st); });
-  }
 
-  window.AccountBadge = { mount, mountHeader };
+  window.AccountBadge = { mountHeader };
 })();

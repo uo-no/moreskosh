@@ -130,7 +130,6 @@ const POS_JP = {
     'P':'代名詞','T':'冠詞','D':'指示代名詞',
     'ADV':'副詞','PREP':'前置詞','CONJ':'接続詞','PRT':'添語',
 };
-let _indexPromise = null;
 
 /* 検索画面の i18n ヘルパー（#28）。
    _tf: T() を通して文字列を引く。JA・辞書に無い言語（ES）は第2引数（日本語の現行文字列）をそのまま返す。
@@ -633,7 +632,6 @@ async function _fetchPrebuiltCorpus(corpus){
     /* Fetch book shards concurrently; Promise.all preserves manifest order. */
     const shardMetrics={fetchMs:0,parseMs:0,validateMs:0};
     const shards=await Promise.all(descriptor.books.map(async book=>{
-        const shardStartedAt=performance.now();
         if(!book||typeof book.bookKey!=='string'||typeof book.path!=='string'||!/^[-A-Z0-9]+\.json$/.test(book.path.split('/').pop())){
             throw new Error(`prebuilt ${corpus} invalid book manifest entry`);
         }
@@ -1173,15 +1171,6 @@ function _buildAndExposeLemmaIndex(){
         '| ἀφορίζω→', window.lemmaIndex.get(_diag)?.length ?? 'MISSING',
         '| norm='+_diag);
 }
-/* 明示的な再構築用（データ更新後など）。初回ロードでは呼ばれない */
-function _rebuildLemmaIndexIfNeeded(){
-    if(!IDX.ready)return;
-    if(window.lemmaIndex){
-        console.log('[perf] lemmaIndex: _rebuildLemmaIndexIfNeeded — 構築済みのためスキップ');
-        return;
-    }
-    _buildAndExposeLemmaIndex();
-}
 
 /* morphIndex */
 function buildMorphIndex(tokens){
@@ -1195,10 +1184,6 @@ function buildMorphIndex(tokens){
     for(const arr of idx.values())arr.sort((a,b)=>a-b);
     return idx;
 }
-function searchByMorph(morph){
-    if(!window.morphIndex)return[];
-    return window.morphIndex.get(morph)||[];
-}
 function _buildAndExposeMorphIndex(){
     if(window.morphIndex){
         console.log(`[perf] morphIndex: 構築スキップ（構築済み, 呼び出し #${_morphIndexBuildCount+1}）`);
@@ -1207,15 +1192,6 @@ function _buildAndExposeMorphIndex(){
     _morphIndexBuildCount++;
     window.morphIndex=buildMorphIndex(ALL_TOKENS);
     console.info('[morphIndex] 構築完了 #'+_morphIndexBuildCount+' — morphTags:',window.morphIndex.size);
-}
-/* 明示的な再構築用（データ更新後など）。初回ロードでは呼ばれない */
-function _rebuildMorphIndexIfNeeded(){
-    if(!IDX.ready)return;
-    if(window.morphIndex){
-        console.log('[perf] morphIndex: _rebuildMorphIndexIfNeeded — 構築済みのためスキップ');
-        return;
-    }
-    _buildAndExposeMorphIndex();
 }
 
 /* phraseSearch — globalIdx SSOT版
@@ -1477,33 +1453,10 @@ async function _loadSearchConcepts() {
                 related:     arr(c.related),
                 children:    arr(c.children),
             }));
-        _renderConceptDiscoveryChips();
     } catch (_) { /* 失敗 = Concept 層が無いだけ（既存検索は不変） */ }
 }
 
-/* 空き状態「テーマから探す」チップ — Top 8 Concept を発見入口として提示 */
-const CONCEPT_DISCOVERY_IDS = ['love','prayer','faith','salvation','sin','christ','cross','resurrection'];
-
-function _renderConceptDiscoveryChips() {
-    const sec  = document.getElementById('concept-discovery-section');
-    const wrap = document.getElementById('concept-discovery-chips');
-    if (!sec || !wrap || SEARCH_CONCEPTS.length === 0) return;
-    const top = CONCEPT_DISCOVERY_IDS
-        .map(id => SEARCH_CONCEPTS.find(c => c.id === id))
-        .filter(Boolean);
-    if (top.length === 0) return;
-    wrap.innerHTML = '';
-    top.forEach(concept => {
-        const chip = document.createElement('span');
-        chip.className = 'ex-chip';
-        chip.textContent = concept.label;
-        chip.addEventListener('click', () => _exampleSearch(concept.label));
-        wrap.appendChild(chip);
-    });
-    sec.style.display = '';
-}
-
-/* 発火判定の唯一の入口（resolveConcept / _findConceptByQuery 共通）。
+/* 発火判定の唯一の入口（resolveConcept）。
    日本語の label／aliases は従来どおり完全一致。allowEn のときだけ、英語の
    label_en／aliases_en にも小文字化して完全一致で発火する（UI 言語によらない。
    単語1語の検索のみ allowEn=true で呼ばれる）。戻り値: {concept, via:'ja'|'en'} または null */
@@ -1552,10 +1505,6 @@ function resolveConcept(query, allowEn) {
 let _activeInsightConcept = null;
 let _conceptViaEn = false;   /* 直近の検索が英語・スペイン語の別名（label_en／aliases_en／label_es／aliases_es）で概念発火したか。英語グロス検索の注記・併記の抑止に使う */
 
-function _findConceptByQuery(q, allowEn) {
-    const m = _matchConcept(q, allowEn);
-    return m ? m.concept : null;
-}
 /* UI 言語に応じた概念名: EN は label_en、ES は label_es（無ければ従来の label）。JA は常に label */
 function _esMode(){return !!(window.I18N&&I18N.lang==='es');}
 function _cLabel(c) { return (_enMode() && c.label_en) || (_esMode() && c.label_es) || c.label; }
@@ -1708,7 +1657,6 @@ function _ciSyntaxClick(id) {
 /* パターン表示文言: ES は JSON の *_es を優先し（#104: 現状データに *_es は無いため、無い間は従来のフォールバックのまま）、
    次に辞書のある言語（EN・ES）の *_en、無ければ（JA・欠落）従来どおり日本語。 */
 function _patLabel(p) { return (_esMode() && p.label_es) || (_sLoc() && p.label_en) || p.label; }
-function _patDesc(p) { return (_esMode() && p.description_es) || (_sLoc() && p.description_en) || p.description || ''; }
 function _patPattern(p) { return (_esMode() && p.pattern_es) || (_sLoc() && p.pattern_en) || p.pattern || ''; }
 
 async function _loadSearchPatterns() {
@@ -1721,16 +1669,6 @@ async function _loadSearchPatterns() {
             p && p.id && p.label && p.query && p.query.type === 'cooccurrence' &&
             p.query.termA && p.query.termB);
     } catch (_) { /* 失敗 = パターン非表示のまま（静寂） */ }
-}
-
-function _renderPatternChips() {
-    const sec  = document.getElementById('pattern-search-section');
-    const wrap = document.getElementById('pattern-chips');
-    if (!sec || !wrap || SEARCH_PATTERNS.length === 0) return;
-    wrap.innerHTML = SEARCH_PATTERNS.map((p, i) =>
-        `<span class="layer-chip prox" title="${_escH(_patDesc(p))}"
-            onclick="runPatternSearch(${i})">${_escH(_patLabel(p))}</span>`).join('');
-    sec.style.display = '';
 }
 
 /* runPatternSearch: パターンカードクリック → SQS にフィルタを追加して unifiedSearch で再実行。
@@ -2018,7 +1956,7 @@ const _sqState = {
     layers:  { lemma: true, phrase: false, prox: false, morph: false },
     filters: []   /* [{ type:'pattern', id, label, query:{termA,termB,scope} }] */
 };
-/* 既存コード（toggleLayer / _syncLayerUI 等）との互換エイリアス。
+/* 既存コード（_syncLayerUI 等）との互換エイリアス。
    同一オブジェクトを参照するため代入は双方向に反映される。 */
 const _layers = _sqState.layers;
 
@@ -2400,18 +2338,6 @@ async function _revOpen(strong,senseId){
     }
 }
 
-function toggleLayer(name){
-    if (name === 'prox' || name === 'morph') return;
-    _layers[name]=!_layers[name];
-    _syncLayerUI(name);
-}
-function activateLayer(name){
-    if (name === 'prox') _layers.prox = true;
-    else if (name === 'morph') _layers.morph = true;
-    else _layers[name]=true;
-    _syncLayerUI(name);
-    document.getElementById('unified-search-input').focus();
-}
 function _exampleSearch(term) {
     const input = document.getElementById('unified-search-input');
     if (input) { input.value = term; input.dispatchEvent(new Event('input')); }
@@ -2435,10 +2361,6 @@ function _syncLayerUI(name){
     }
     if(name==='morph'){
         const sub=document.getElementById('morph-sub');
-        if(sub) sub.classList.toggle('visible',active);
-    }
-    if(name==='phrase'){
-        const sub=document.getElementById('phrase-sub');
         if(sub) sub.classList.toggle('visible',active);
     }
 }
@@ -5007,24 +4929,6 @@ function _initMorphChips(){
     _updateMorphAccordionUI();
 }
 
-/* ============================================================
-   Advanced panel toggle (詳細オプション開閉)
-   ============================================================ */
-function _toggleAdvanced(){
-    const panel = document.getElementById('s-advanced-panel');
-    const btn   = document.getElementById('s-advanced-toggle');
-    if(!panel||!btn) return;
-    const isOpen = panel.classList.contains('open');
-    panel.classList.toggle('open', !isOpen);
-    panel.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
-    btn.classList.toggle('open', !isOpen);
-    btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
-}
-
-/* ============================================================
-   Mobile panel toggle (廃止 — 検索パネルは常時表示)
-   ============================================================ */
-function _toggleMobilePanel(){ /* no-op: FAB廃止 */ }
 function _closeMobilePanel(){ /* no-op: ドロワー廃止 */ }
 
 /* ============================================================
@@ -6136,114 +6040,6 @@ async function _asTryOpenIgsd(strong, lemma, byNumber) {
 
 function _asClose() {
     document.getElementById('as-backdrop').classList.remove('open');
-}
-
-
-/* ============================================================
-   Discovery Theme Resolver (UX-10-1B)
-   純粋関数・副作用なし・DOM操作なし・console出力なし
-   同じ date を渡すと常に同じ 4件を返す（決定的アルゴリズム）
-   ============================================================ */
-
-// discovery-themes.json のミラー（ランタイム用インライン定義）
-// JSONファイルを変更した場合はこの定数も同期させること
-const _DISCOVERY_THEMES = {
-    core: ['愛','祈り','信仰','希望','救い','平安','恵み','喜び'],
-    discovery: ['知恵','契約','義','慰め','証し','栄光','弟子','教会','永遠の命','悔い改め'],
-    seasonal: {
-        advent:    ['希望','光','約束','待ち望む'],
-        lent:      ['十字架','悔い改め','従う','赦し'],
-        easter:    ['復活','いのち','喜び','勝利'],
-        pentecost: ['聖霊','教会','証し','賜物'],
-        ordinary:  ['感謝','導き','忍耐','賛美'],
-    },
-};
-
-// UTC Easter Sunday — Meeus/Jones/Butcher algorithm（外部ライブラリ不使用）
-function _easterUTC(year) {
-    const a = year % 19;
-    const b = Math.floor(year / 100);
-    const c = year % 100;
-    const d = Math.floor(b / 4);
-    const e = b % 4;
-    const f = Math.floor((b + 8) / 25);
-    const g = Math.floor((b - f + 1) / 3);
-    const h = (19 * a + b - d - g + 15) % 30;
-    const i = Math.floor(c / 4);
-    const k = c % 4;
-    const l = (32 + 2 * e + 2 * i - h - k) % 7;
-    const m = Math.floor((a + 11 * h + 22 * l) / 451);
-    const month = Math.floor((h + l - 7 * m + 114) / 31) - 1; // 0-indexed
-    const day   = ((h + l - 7 * m + 114) % 31) + 1;
-    return Date.UTC(year, month, day);
-}
-
-// Advent 開始: クリスマス(12/25)から4週前の日曜
-function _adventStartUTC(year) {
-    const dow = new Date(Date.UTC(year, 11, 25)).getUTCDay(); // 0=日曜
-    return Date.UTC(year, 11, 25) - (dow + 21) * 86400000;
-}
-
-// 教会暦シーズン判定（UTC 統一。_dayOfYear と同じ基準）
-function getCurrentSeason(date = new Date()) {
-    const y      = date.getUTCFullYear();
-    const ts     = Date.UTC(y, date.getUTCMonth(), date.getUTCDate());
-    const D      = 86400000; // ms/day
-    const easter = _easterUTC(y);
-    // Lent: 灰の水曜（復活-46日）〜 聖土曜日（復活-1日）
-    if (ts >= easter - 46 * D && ts < easter)           return 'lent';
-    // Easter: 復活日曜〜 ペンテコステ前日（復活+48日）
-    if (ts >= easter           && ts < easter + 49 * D) return 'easter';
-    // Pentecost: ペンテコステ日曜〜 三位一体後1週（復活+62日）計14日
-    if (ts >= easter + 49 * D && ts < easter + 63 * D)  return 'pentecost';
-    // Advent: 第1主日〜 12/24
-    if (ts >= _adventStartUTC(y) && ts <= Date.UTC(y, 11, 24)) return 'advent';
-    return 'ordinary';
-}
-
-// UTC 日付から year-day（0始まり）を返す決定的ヘルパー
-function _dayOfYear(date) {
-    const y   = date.getUTCFullYear();
-    const jan1 = Date.UTC(y, 0, 1);
-    const today = Date.UTC(y, date.getUTCMonth(), date.getUTCDate());
-    return Math.floor((today - jan1) / 86400000); // 0–364/365
-}
-
-/**
- * getDiscoveryThemes(date?)
- * 「今日の 4 テーマ」を返す純粋関数。
- * 返却順: [seasonal 1件, core 2件, discovery 1件]
- * 同じ date → 同じ配列（決定的）。Math.random() 不使用。
- * @param {Date} date - 基準日（省略時: 今日）
- * @returns {string[]} length === 4 の文字列配列
- */
-function getDiscoveryThemes(date = new Date()) {
-    const data   = _DISCOVERY_THEMES;
-    const season = getCurrentSeason(date);
-    const day    = _dayOfYear(date);
-    const picked = [];
-
-    // ① seasonal: 1件（シーズンプールを day で決定的に選択）
-    const sPool = data.seasonal[season] || data.seasonal.ordinary;
-    picked.push(sPool[day % sPool.length]);
-
-    // ② core: 2件（day+offset でスキャン。重複は次候補へ）
-    const cPool = data.core;
-    for (let i = 0; picked.length < 3; i++) {
-        const c = cPool[(day + i) % cPool.length];
-        if (!picked.includes(c)) picked.push(c);
-        if (i >= cPool.length) break; // 安全ガード（完全重複時）
-    }
-
-    // ③ discovery: 1件（day+offset でスキャン。重複は次候補へ）
-    const dPool = data.discovery;
-    for (let i = 0; picked.length < 4; i++) {
-        const c = dPool[(day + i) % dPool.length];
-        if (!picked.includes(c)) picked.push(c);
-        if (i >= dPool.length) break; // 安全ガード
-    }
-
-    return picked;
 }
 
 /* 辞書（assets/i18n/<lang>.json）は非同期に届く。init() が先に描いた動的 UI を、届いた時点で作り直す。

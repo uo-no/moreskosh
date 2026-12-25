@@ -60,7 +60,6 @@ const code = [
     extractFn('searchJapanese'),
     extractFn('searchStrong'),
     extractFn('buildMorphIndex'),
-    extractFn('searchByMorph'),
     extractConst('_MORPH_TERM_FIELDS'),
     (() => { const m = src.match(/const _MORPH_TAG_CODE = \{[\s\S]*?\n\};/); if (!m) throw new Error('_MORPH_TAG_CODE'); return m[0]; })(),
     extractFn('_morphFieldFromTag'),

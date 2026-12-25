@@ -1,127 +1,3 @@
-/**
- * Flow タブ用 AI 補助（廃止：ローカルsignalのみ使用）
- */
-async function _fetchFlowAI(area, p, jaWord) {
-    /* no-op */
-}
-
-/**
- * Meaning タブ：「この語が今この文脈でどう響くか」を読書補助として表示。
- * Abbott-Smith は Study → Semantics へ移動済み。
- * ここは辞書ではなく、tone / relational force / contextual nuance の層。
- */
-function _renderMeaningTab(area, p) {
-    const word   = p.word   || '-';
-    const jaWord = (_inspectData && _inspectData.jaWord) || '-';
-    const ref    = p.ref    || '';
-
-    /* ローカルルールベースの Meaning signals */
-    const meaningSignals = _buildMeaningSignals(p);
-    const signalHTML = meaningSignals.length
-        ? `<div class="flow-signal-text reading-prose">${meaningSignals.map(s => s.text).join('<br>')}</div>`
-        : `<div class="flow-signal-text" style="color:var(--text-sub);">${_T('flow.meaningFallback', '原語の詳細は「原語を見る」から確認できます。')}</div>`;
-
-    area.innerHTML = `
-        <div class="flow-word-head">
-            <span class="flow-greek greek-headword">${_escH(word)}</span><span class="flow-ja">　${_escH(jaWord)}</span>
-        </div>
-        ${ref ? `<div class="flow-ref">${_escH(ref)}</div>` : ''}
-        <div class="flow-hints reading-block">
-            ${signalHTML}
-        </div>
-    `;
-}
-
-/**
- * Meaning タブ用ローカルシグナル生成。
- * AIなし。形態論データからルールベースでシグナルを導出する。
- */
-function _buildMeaningSignals(p) {
-    const signals = [];
-    const pos   = p.pos   || '';
-    const mood  = p.mood  || '';
-    const tense = p.tense || '';
-    const voice = p.voice || '';
-    const word  = p.word  || '';
-
-    if (pos === 'V') {
-        if (mood === 'imperative') {
-            signals.push({ cls: 'sig-exhort', kindLabel: '行為', text: '命令形。説明ではなく、行動への直接の呼びかけとして機能しています。' });
-        }
-        if (mood === 'subjunctive') {
-            signals.push({ cls: 'sig-logic', kindLabel: '態度', text: '接続法。断定ではなく、目的・願望・可能性の含みをもちます。' });
-        }
-        if (mood === 'participle') {
-            signals.push({ cls: 'sig-logic', kindLabel: '修飾', text: '分詞。主動詞の状況・背景・手段として機能しています。' });
-        }
-        if (tense === 'perfect') {
-            signals.push({ cls: 'sig-promise', kindLabel: '状態', text: '完了形。過去の出来事の結果が現在も有効であることを示します。' });
-        }
-        if (tense === 'aorist' && mood === 'indicative') {
-            signals.push({ cls: 'sig-declare', kindLabel: '宣言', text: 'アオリスト直説法。完結した出来事の事実提示。宣言的な重みがあります。' });
-        }
-        if (tense === 'future') {
-            signals.push({ cls: 'sig-promise', kindLabel: '約束', text: '未来形。確かな約束・確約として機能することがあります。' });
-        }
-        if (voice === 'passive') {
-            signals.push({ cls: 'sig-word', kindLabel: '態', text: '受動態。神学的文脈では「神による行為」を暗示することがあります。' });
-        }
-        if (voice === 'middle' || voice === 'middle deponent') {
-            signals.push({ cls: 'sig-word', kindLabel: '態', text: '中動態。主語が動作に深く関与しています。' });
-        }
-    }
-
-    if (pos === 'CONJ') {
-        const CONJ_MEANING = {
-            'γάρ':  { cls: 'sig-logic',    kindLabel: '論理', text: '理由の接続詞。前の主張への根拠として読みます。' },
-            'ἀλλά': { cls: 'sig-turn',     kindLabel: '転換', text: '強い対比・転換。ここで話の方向が変わります。' },
-            'οὖν':  { cls: 'sig-logic',    kindLabel: '帰結', text: '論理的帰結。前節の議論をここで集約しています。' },
-            'δέ':   { cls: 'sig-turn',     kindLabel: '展開', text: '微妙な転換・進展のサイン。' },
-            'καί':  { cls: 'sig-emphasis', kindLabel: '付加', text: '並列・強調。内容が積み重なっています。' },
-            'ἵνα':  { cls: 'sig-logic',    kindLabel: '目的', text: '目的節。著者の意図がこの語の後に示されます。' },
-            'ὅτι':  { cls: 'sig-logic',    kindLabel: '内容', text: '内容・理由節。主張の根拠か内容補足になります。' },
-        };
-        const cs = CONJ_MEANING[word];
-        if (cs) signals.push(cs);
-        else signals.push({ cls: 'sig-logic', kindLabel: '接続', text: '接続詞。前後の節をつなぎ、議論の流れを形作っています。' });
-    }
-
-    if (signals.length === 0) {
-        signals.push({ cls: 'sig-default', kindLabel: '補足', text: 'この語の特記すべき語用論的特徴はありません。' });
-    }
-
-    return signals;
-}
-
-/**
- * Meaning タブ用 AI 補助（廃止：ローカルsignalのみ使用）
- */
-async function _fetchMeaningAI(area, p, jaWord, desc) {
-    /* no-op */
-}
-
-
-
-
-/**
- * Syntax セクション用 AI 補助（廃止：ローカルルールベースのみ使用）
- */
-async function _fetchSyntaxAI(p, jaWord) {
-    /* no-op */
-}
-
-function updateReadingCoreBar(p) {
-    /* 新しい実装では openStudyPanel 内で直接処理するため no-op */
-}
-
-function _getCurrentVerseRef() {
-    return {
-        book:    AppState.location.book    ? AppState.location.book.key : null,
-        chapter: AppState.location.chapter || null,
-        verse:   AppState.selectedVerse.vNum || 1
-    };
-}
-
 /* ══════════════════════════════════════════
    buildDepthGrammarClasses
    Depth Panel 限定の文法装飾クラスを合成して返す。
@@ -361,22 +237,8 @@ function buildMorphTagsHTML(rawMorph) {
     </div>`;
 }
 
-/**
- * showDetail: iframe等からの呼び出し用フォールバック（後方互換）。
- */
-function showDetail(greek, strong, jpMorph, rawMorph, lemma, jaWord, desc, ref) {
-    AppState.inspect.data = { greek, strong: normalizeStrong(strong), jpMorph, rawMorph, lemma, jaWord, desc, ref };
-    if (ref && rawMorph) {
-        openStudyPanel(greek, rawMorph, ref, lemma);
-    }
-}
-
 function closeDetail() {
     // 廃止済み（互換のため残す）
-}
-
-function goMorphSearch(greek, rawMorph, ref, lemma) {
-    openStudyPanel(greek, rawMorph, ref, lemma);
 }
 
 /* メッセージ受信: 聖書本文への移動と既存の意味タブ連携のみ保持 */
@@ -626,21 +488,4 @@ async function _buildWordResonanceText(words, idx) {
         return combined || clauseSentence;
     }
     return clauseSentence || null;
-}
-
-let _wlvResonanceGen = 0; // 古い非同期結果の誤注入を防ぐ世代カウンタ
-
-/**
- * #wlv-dd-resonance を ReadingFormatter の結果で非同期に埋める。
- * 表示すべき内容が無ければ空のまま（静寂優先）。
- */
-async function _fillWlvResonance(ddReso, words, idx) {
-    if (!ddReso) return;
-    const myGen = ++_wlvResonanceGen;
-    ddReso.textContent = '';
-    const sentence = await _buildWordResonanceText(words, idx);
-    if (myGen !== _wlvResonanceGen) return; // 既に別の語に移動済み
-    if (sentence) ddReso.textContent = sentence;
-    /* 節全体の読書メモと同一文なら非表示 */
-    _syncWlvPassageNoteVisibility((sentence || '').trim());
 }
