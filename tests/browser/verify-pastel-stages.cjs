@@ -163,6 +163,7 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('request', (r) => { if (!r.url().startsWith(base)) out.push(r.url()); });
     await page.goto(base + '/pastel?characters');
+    await page.waitForSelector('#pl-sample #pl-rows');
     const v = await page.evaluate(() => {
       const probe = document.body.appendChild(document.createElement('i')), color = (k) => { probe.style.color = `var(${k})`; return getComputedStyle(probe).color; };
       const root = [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r.style).flatMap((r) => [...r.style]).filter((k) => k.startsWith('--pastel-fig-'));
@@ -170,8 +171,8 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
       return { colors: ok.size, stray: [...document.querySelectorAll('.pl-char path, .pl-scene-pic path')].filter((x) => !ok.has(getComputedStyle(x).fill)).length, small: [...document.querySelectorAll('.is-small .pl-char')].map((x) => x.getBoundingClientRect().width), n: document.querySelectorAll('.is-large .pl-scene-pic').length, robots: (document.querySelector('meta[name=robots]') || {}).content };
     });
     check(`4 ${name}：見本に14体の5段階と32px の表示が並び、画面に出た色がすべて定義の43色`, v.n === 70 && v.small.length === v.n && v.small.every((w) => w === 32) && v.colors === 43 && v.stray === 0, JSON.stringify(v));
-    /* 骨格の実測（段階2。画布は 100×100）。部位は data-part。太さは、面の内側に入る一番大きい円の直径 */
-    const m = await page.evaluate(() => [...document.querySelectorAll('.is-small .pl-char[data-stage="2"]')].map((c) => {
+    /* 骨格の実測（ポーズを取った 40%。姿は 80%・100% も同じ。画布は 100×100）。部位は data-part。太さは、面の内側に入る一番大きい円の直径 */
+    const m = await page.evaluate(() => [...document.querySelectorAll('.is-small .pl-char[data-stage="3"]')].map((c) => {
       const of = (k) => [...c.querySelectorAll(`.pf-base [data-part="${k}"], .pf-face [data-part="${k}"], .pf-item [data-part="${k}"]`)];
       const box = (x) => { const b = x.getBBox(); return { x: b.x, y: b.y, w: b.width, h: b.height, end: b.y + b.height }; };
       const thick = (el) => {
@@ -191,7 +192,7 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
     const seen = await page.evaluate(() => [...document.querySelectorAll('.is-small .pl-char, .is-large .pl-scene-pic')].map((c) => {
       const all = (k) => [...c.querySelectorAll(`[data-part="${k}"]`)], order = [...c.querySelectorAll('path')], unit = c.getBoundingClientRect().width / c.viewBox.baseVal.width;
       /* 体の座標（傾ける前）で比べる。軸と顔は同じ傾きの中にある */
-      const bb = (x) => { const b = x.getBBox(); return [b.x, b.y, b.x + b.width, b.y + b.height]; }, gap = (a, b) => Math.max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]);
+      const base = all('roller')[0] && all('roller')[0].getScreenCTM().inverse(), bb = (x) => { const b = x.getBBox(), t = base ? base.multiply(x.getScreenCTM()) : { e: 0, f: 0 }; return [b.x + t.e, b.y + t.f, b.x + b.width + t.e, b.y + b.height + t.f]; }, gap = (a, b) => Math.max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]);
       const axis = all('roller').concat(all('rod')).map(bb), marks = ['mouth', 'eye'].flatMap(all).map(bb);
       const clear = axis.length ? Math.min(...axis.flatMap((a) => marks.map((m) => gap(a, m)))) : null;
       /* 足場・持ち物・小物に覆われる割合 */
@@ -211,6 +212,16 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
     check(`4 ${name}：巻物の軸は、口・目から離れている（両方の形・全段階）`, all140(face), bad(face));
     check(`4 ${name}：脚と足は2本ずつ、間をあけて見える（14体・両方の形・全段階）`, all140(two), bad(two));
     check(`4 ${name}：胴と脚が、足場・持ち物に隠れない（胴は6割5分以上、脚は8割以上が見える）`, all140(open), bad(open));
+    /* 仕様H：足元の線・頭の高さ・大きさ。輪郭の点を画布の座標に直して測る */
+    const line = await page.evaluate(() => [...document.querySelectorAll('.is-small .pl-char, .is-large .pl-scene-pic')].map((c) => {
+      const v = c.getBoundingClientRect(), ys = (k) => [...c.querySelectorAll(`[data-part="${k}"]`)].flatMap((x) => { const L = x.getTotalLength(), m = x.getScreenCTM(); return Array.from({ length: 80 }, (_, i) => (x.getPointAtLength(L * i / 80).matrixTransform(m).y - v.top) / v.height * 100); });
+      return { name: c.getAttribute('aria-label'), stage: +c.dataset.stage, big: c.matches('.pl-scene-pic'), foot: Math.max(...ys('foot')), top: Math.min(...ys('head')) };
+    }));
+    const tops = line.filter((q) => !q.big && q.stage >= 3).map((q) => q.top), h = (q, s) => { const o = line.find((x) => x.name === q.name && x.big === q.big && x.stage === s); return o.foot - o.top; };
+    console.log(`      足元の線 ${Math.min(...line.map((q) => q.foot)).toFixed(2)}〜${Math.max(...line.map((q) => q.foot)).toFixed(2)}、完成形の頭の高さ ${Math.min(...tops).toFixed(2)}〜${Math.max(...tops).toFixed(2)}`);
+    check(`4 ${name}：足元の線は、全員・全段階・両方の形で、下から15%に揃う`, line.length === 140 && line.every((q) => near(q.foot, 85, 0.4)), JSON.stringify(line.filter((q) => !near(q.foot, 85, 0.4)).slice(0, 8)));
+    check(`4 ${name}：棚の形は、40%からの頭の高さが全員で揃う（差3以内）`, tops.length === 42 && Math.max(...tops) - Math.min(...tops) <= 3, JSON.stringify(tops));
+    check(`4 ${name}：棚の人物の背は、出会いが完成形の70%、10%が85%。どの形も段階が上がると大きくなる`, line.filter((q) => q.stage === 1).every((q) => (q.big || /匿名|帰属/.test(q.name) || near(h(q, 1) / h(q, 3), 0.7, 0.02) && near(h(q, 2) / h(q, 3), 0.85, 0.02)) && h(q, 1) < h(q, 2) - 5 && h(q, 2) < h(q, 3) - 3));
     /* 大きい形：人物（頭・手）が、足場・持ち物と実際に重なっているか。体の傾きも測る */
     const poses = await page.evaluate(() => [...document.querySelectorAll('.is-large .pl-scene-pic')].map((c) => {
       const rect = (x) => x.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, all = (k) => [...c.querySelectorAll(`[data-part="${k}"]`)];
@@ -219,9 +230,9 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
       const out = [...c.querySelectorAll('path')].filter((x) => { const r = rect(x), e = 1; return r.left < v.left - e || r.right > v.right + e || r.top < v.top - e || r.bottom > v.bottom + e; }).length;
       return { name: c.getAttribute('aria-label'), stage: +c.dataset.stage, perch: touch('perch'), hold: touch('hold'), turn: Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI), hands: all('hand').length, out };
     }));
-    check(`4 ${name}：大きい形は14体すべてが傾いた動きのある姿で、足場と、10%からは持ち物とも重なり、絵の枠に収まる`, poses.length === 70 && poses.every((q) => q.perch && q.hold === (q.stage > 1) && q.hands === 2 && !q.out), JSON.stringify(poses.filter((q) => !(q.perch && q.hold === (q.stage > 1) && q.hands === 2 && !q.out)).slice(0, 6)));
+    check(`4 ${name}：大きい形は14体すべてが傾いた動きのある姿で、40%からは足場と、10%からは持ち物とも重なり、絵の枠に収まる`, poses.length === 70 && poses.every((q) => q.perch === (q.stage >= 3) && q.hold === (q.stage > 1) && q.hands === 2 && !q.out), JSON.stringify(poses.filter((q) => !(q.perch === (q.stage >= 3) && q.hold === (q.stage > 1) && q.hands === 2 && !q.out)).slice(0, 6)));
     /* 32px：実際に描いた絵の画素で、瞳・白目・差し色が残っているか */
-    const px = await page.evaluate(async () => Promise.all([...document.querySelectorAll('.is-small .pl-char[data-stage="2"]')].map(async (c) => {
+    const px = await page.evaluate(async () => Promise.all([...document.querySelectorAll('.is-small .pl-char[data-stage="2"], .is-small .pl-char[data-stage="3"]')].map(async (c) => {
       const probe = document.createElement('i'); document.body.append(probe);
       const s = c.cloneNode(true); s.setAttribute('width', 32); s.setAttribute('height', 32); s.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
       const src = [...c.querySelectorAll('path')]; [...s.querySelectorAll('path')].forEach((x, i) => x.setAttribute('fill', getComputedStyle(src[i]).fill));
@@ -229,13 +240,27 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
       const cv = Object.assign(document.createElement('canvas'), { width: 32, height: 32 }), x = cv.getContext('2d'); x.drawImage(img, 0, 0);
       const d = x.getImageData(0, 0, 32, 32).data, name = c.getAttribute('aria-label');
       probe.style.color = `var(--pastel-fig-${window.PastelFigure.CAST[name].accent})`; const want = getComputedStyle(probe).color.match(/\d+/g).map(Number); probe.remove();
-      let dark = 0, white = 0, accent = 0, rod = 0; const scroll = !!c.querySelector('[data-part="roller"]'), wood = [156, 102, 66];
-      for (let i = 0; i < d.length; i += 4) { const [r, g, b] = [d[i], d[i + 1], d[i + 2]], y = Math.floor(i / 4 / 32); if (y > 5 && y < 16 && r < 110 && g < 110 && b < 110) dark++; if (y > 5 && y < 16 && r > 235 && g > 235 && b > 235) white++; if (Math.hypot(r - want[0], g - want[1], b - want[2]) < 70) accent++; }
+      let dark = 0, accent = 0, rod = 0; const nears = []; const scroll = !!c.querySelector('[data-part="roller"]'), wood = [156, 102, 66];
+      for (let i = 0; i < d.length; i += 4) { const [r, g, b] = [d[i], d[i + 1], d[i + 2]], y = Math.floor(i / 4 / 32); if (y > 5 && y < 20 && r < 110 && g < 110 && b < 110) dark++; if (Math.hypot(r - want[0], g - want[1], b - want[2]) < 70) accent++; }
       /* 巻き軸の断面4つ：それぞれの中に、木の色に近い画素がある */
-      if (scroll) for (const el of s.querySelectorAll('[data-part="roller"]')) { const [, X, Y] = /^M([\d.-]+)[ ,]([\d.-]+)/.exec(el.getAttribute('d')).map(Number); let near = 0; for (let y = 0; y < 32; y++) for (let k = 0; k < 32; k++) { const i = (y * 32 + k) * 4, px = (k + 0.5) / 0.32, py = (y + 0.5) / 0.32; if (Math.hypot(px - X, py - Y) < 14.5 && Math.hypot(d[i] - wood[0], d[i + 1] - wood[1], d[i + 2] - wood[2]) < 70) near++; } if (near >= 2) rod++; }
-      return { name, dark, white, accent, scroll, rod };
+      if (scroll) for (const el of c.querySelectorAll('[data-part="roller"]')) { const e = el.getBoundingClientRect(), o = c.getBoundingClientRect(), X = (e.left + e.width / 2 - o.left) / o.width * 100, Y = (e.top + e.height / 2 - o.top) / o.height * 100, R = e.width / o.width * 50 + 1.57;   /* 断面の半径＋画素の半分 */ let near = 0; for (let y = 0; y < 32; y++) for (let k = 0; k < 32; k++) { const i = (y * 32 + k) * 4, px = (k + 0.5) / 0.32, py = (y + 0.5) / 0.32; if (Math.hypot(px - X, py - Y) < R && Math.hypot(d[i] - wood[0], d[i + 1] - wood[1], d[i + 2] - wood[2]) < 70) near++; } if (near >= 2) rod++; nears.push(near); }
+      /* 白目：左右それぞれの目の枠の中で、肌・紙・背景より明るい画素を数え、少ない方を取る */
+      const whites = [...c.querySelectorAll('[data-part="eye"]')].map((el) => { const e = el.getBoundingClientRect(), o = c.getBoundingClientRect(), X = (v) => (v - o.left) / o.width * 32, Y = (v) => (v - o.top) / o.height * 32; let k = 0; for (let y = Math.floor(Y(e.top)); y < Y(e.bottom); y++) for (let x = Math.floor(X(e.left)); x < X(e.right); x++) { const i = (y * 32 + x) * 4; if (Math.min(d[i], d[i + 1], d[i + 2]) > 218) k++; } return k; }), white = Math.min(...whites);
+      return { name, stage: +c.dataset.stage, dark, white, accent, scroll, rod, nears };
     })));
-    check(`4 ${name}：32px でも、瞳・白目・差し色が画素として残る（14体）。巻物は軸の断面4つも残る`, px.length === 14 && px.every((q) => q.dark >= 2 && q.white >= 2 && q.accent >= 3 && q.rod === (q.scroll ? 4 : 0)), JSON.stringify(px));
+    check(`4 ${name}：32px でも、瞳・白目・差し色が画素として残る（14体の10%と40%）。巻物は軸の断面4つも残る`, px.length === 28 && px.every((q) => q.dark >= 2 && q.white >= 2 && q.accent >= 3 && q.rod === (q.scroll ? 4 : 0)), JSON.stringify(px));
+    /* 32px で、隣の段階との差が見えるか：水位を除いた絵を白地に描き、はっきり違う画素を数える（全体は1024） */
+    const steps = await page.evaluate(async () => Promise.all(window.PastelFigure.cast.map(async (n) => {
+      const shots = await Promise.all([1, 2, 3, 4, 5].map(async (s) => {
+        const box = document.createElement('div'); box.innerHTML = window.PastelFigure.character(n, s); document.body.append(box);
+        const g = box.firstChild; g.setAttribute('width', 32); g.setAttribute('height', 32); g.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); g.querySelectorAll('path').forEach((x) => x.setAttribute('fill', getComputedStyle(x).fill));
+        const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(g.outerHTML); await img.decode(); box.remove();
+        const cv = Object.assign(document.createElement('canvas'), { width: 32, height: 32 }), x = cv.getContext('2d'); x.fillStyle = 'white'; x.fillRect(0, 0, 32, 32); x.drawImage(img, 0, 0); return x.getImageData(0, 0, 32, 32).data;
+      }));
+      return { n, diff: [0, 1, 2, 3].map((i) => { let k = 0; for (let j = 0; j < 4096; j += 4) if (Math.hypot(shots[i][j] - shots[i + 1][j], shots[i][j + 1] - shots[i + 1][j + 1], shots[i][j + 2] - shots[i + 1][j + 2]) > 60) k++; return k; }) };
+    })));
+    console.log(`      32px で隣の段階と違う画素の最小（出会い→10%→40%→80%→100%）：${[0, 1, 2, 3].map((i) => Math.min(...steps.map((q) => q.diff[i]))).join('、')}`);
+    check(`4 ${name}：32px でも隣の段階と見分けられる。10%と40%は画素の2割以上が違う`, steps.length === 14 && steps.every((q) => q.diff.every((k) => k >= 80) && q.diff[1] >= 205), JSON.stringify(steps));
     await page.waitForSelector('#pl-sample #pl-rows');
     check(`4 ${name}：はみ出さない・外部への通信なし・noindex`, (await fits(page)) && !out.length && v.robots === 'noindex');
     await ctx.close();

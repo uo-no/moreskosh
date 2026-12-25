@@ -42,13 +42,13 @@ const outside = Object.keys(used).filter((v) => !PALETTE[nameOf(v)]);
 check(`描いた SVG の色がすべて一覧にある（範囲外 ${outside.length}件）`, Object.keys(used).length > 0 && !outside.length, outside.join(' '));
 check('どの面にも色の指定がある（指定が無いと黒になる）', svgs.map((s) => s.svg).concat(live, others, big.map((s) => s.svg)).every((svg) => (svg.match(/<path/g) || []).length === (svg.match(/fill="var/g) || []).length));
 check('線・グラデーション・文字・画像を使わない', svgs.map((s) => s.svg).concat(live, others, big.map((s) => s.svg)).every((svg) => !/stroke|gradient|filter|<text|<image|<line|style=/i.test(svg)));
-const layer = (svg, n) => new RegExp(`<g class="pf-${n}">(.*?)</g>`).exec(svg)[1];
+const layer = (svg, n) => svg.split('<g class="pf-').find((x) => x.startsWith(n + '">')) || '';   /* そのレイヤーの始まりから、次のレイヤーの始まりまで */
 const isScroll = (name) => F.CAST[name].body !== 'head', count = (svg, part) => (svg.match(new RegExp(`data-part="${part}"`, 'g')) || []).length;
 check('髪（巻物は手と足）の色は、段階2から必ず出る（面が抜け落ちていない）', svgs.every(({ name, svg, stage }) => stage === 1 || layer(svg, isScroll(name) ? 'base' : 'face').includes(`--pastel-fig-${F.CAST[name].hair})`)));
 check('巻物5体は、どの段階・どちらの形でも、軸の断面の丸4つと棒2本がある。人には無い', svgs.concat(big).every(({ name, svg }) => count(svg, 'roller') === (isScroll(name) ? 4 : 0) && count(svg, 'rod') === (isScroll(name) ? 2 : 0)) && F.cast.every((n) => count(F.face(n), 'roller') === (isScroll(n) ? 4 : 0)));
 const woods = (svg, part) => [...svg.matchAll(new RegExp(`data-part="${part}"[^>]*fill="var\\(--pastel-fig-([\\w-]+)\\)"`, 'g'))].map((m) => m[1]);
 check('巻き軸は木の色で、出会いの段階だけ色を落とす', svgs.concat(big).filter((s) => isScroll(s.name)).every(({ svg, stage }) => ['roller', 'rod'].every((k) => woods(svg, k).length && woods(svg, k).every((c) => c === (stage === 1 ? 'encounter' : 'wood')))));
-check('大きい形の巻物は、どの段階にも文字の行がある。行はクレメンス第二が一番多い', (() => { const n = (name, stage) => ((/data-part="row"[^>]* d="([^"]*)"/.exec(F.scene(name, stage)) || ['', ''])[1].match(/M/g) || []).length; return [1, 2, 3, 4, 5].every((s) => F.cast.filter(isScroll).every((name) => n(name, s) >= 4 && (name === 'クレメンス第二（匿名）' || n(name, s) < n('クレメンス第二（匿名）', s)))); })());
+check('大きい形の巻物は、どの段階にも文字の行がある。行はクレメンス第二が一番多い', (() => { const n = (name, stage) => ((/data-part="row"[^>]* d="([^"]*)"/.exec(F.scene(name, stage)) || ['', ''])[1].match(/M/g) || []).length; return [1, 2, 3, 4, 5].every((s) => F.cast.filter(isScroll).every((name) => n(name, s) >= (s < 3 ? 3 : 4) && (name === 'クレメンス第二（匿名）' || n(name, s) < n('クレメンス第二（匿名）', s)))); })());
 const tones = (svg) => [...new Set([...svg.matchAll(/--pastel-fig-([\w-]+)\)/g)].map((m) => m[1]))];
 const SMALL29 = Object.keys(PALETTE).slice(0, 29);
 check('小さい形は、陰影とクリームを除いた従来の29色だけ', SMALL29[28] === 'encounter' && svgs.map((s) => s.svg).concat(live, others).every((svg) => tones(svg).every((k) => SMALL29.includes(k))));
@@ -59,7 +59,13 @@ const layers = (svg) => [...svg.matchAll(/class="pf-(\w+)"/g)].map((m) => m[1]);
 check('レイヤーは共通の規則（LAYERS）どおりに出る', svgs.every(({ svg, stage }) => eq(layers(svg).filter((l) => l !== 'water'), F.LAYERS.filter((l) => stage >= l.from && l.name !== 'water').map((l) => l.name))));
 check('持ち物は10%から、衣装の細部は40%から、背景と棚の本は80%から', eq(['item', 'detail', 'ground', 'land', 'books'].map((n) => F.LAYERS.find((l) => l.name === n).from), [2, 3, 4, 4, 4]));
 check('5段階がすべて違う形。読み上げの名前は著者名', F.cast.every((n) => new Set(svgs.filter((s) => s.name === n).map((s) => s.svg)).size === 5) && svgs.every((s) => s.svg.includes(`role="img" aria-label="${s.name}"`)));
-check('頭・体・足の形と位置は、10%から100%まで同じ（変わるのは差し色の濃さだけ）', F.cast.every((n) => ['base', 'face', 'shadow'].every((l) => new Set([2, 3, 4, 5].map((s) => layer(F.character(n, s), l).replace(/ opacity="[^"]*"/g, ''))).size === 1)));
+/* 仕様H：大きさ・ポーズ・場面・輪 */
+const scaleOf = (svg) => { const body = svg.slice(0, svg.indexOf('class="pf-shadow"')), m = /translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)"[^>]*><g $/.exec(body); return m ? { k: +m[3], x: +m[1] + 50 * m[3], y: +m[2] + 85 * m[3] } : { k: 1, x: 50, y: 85 }; };
+check('姿の大きさは、出会い70%・10%85%・40%から100%。縮めても足元（50, 85）は動かない', eq(F.SIZE.slice(1), [0.7, 0.85, 1, 1, 1]) && svgs.every(({ svg, stage }) => { const q = scaleOf(svg); return q.k === F.SIZE[stage] && Math.abs(q.x - 50) < 0.02 && Math.abs(q.y - 85) < 0.02; }));
+const shape = (name, stage, l) => layer(F.character(name, stage), l).replace(/ opacity="[^"]*"/g, '');
+check('姿は 40% で変わる（10% とは体の形が違う）。40% と 80% は同じポーズ。100% は、人は同じポーズ、巻物は大きく開く', F.cast.every((n) => shape(n, 2, 'base') !== shape(n, 3, 'base') && ['base', 'face', 'item'].every((l) => l === 'item' && isScroll(n) || shape(n, 3, l) === shape(n, 4, l)) && (shape(n, 4, 'base') === shape(n, 5, 'base')) !== isScroll(n)));
+check('巻物は、出会いは閉じかけ、10% は少し開き、40% で開ききり、100% で横に大きく開く', F.cast.filter(isScroll).every((n) => { const box = (s) => { const svg = F.character(n, s), y = [...svg.matchAll(/data-part="roller"[^>]* d="M([\d.-]+) ([\d.-]+)a/g)].map((m) => [+m[1], +m[2]]); return [y[1][0] - y[0][0], y[2][1] - y[0][1]]; }, b = [1, 2, 3, 4, 5].map(box); return b[0][1] < b[1][1] && b[1][1] < b[2][1] && b[2][1] === b[4][1] && b[0][0] === b[3][0] && b[4][0] > b[3][0] + 8; }));
+check('背景は 80% で円から場面いっぱいに広がり、差し色の輪は 100% だけ', svgs.every(({ svg, stage }) => /pf-land/.test(svg) === (stage >= 4) && /pf-rim/.test(svg) === (stage === 5)));
 
 check('髪色・衣の主色・差し色の組み合わせが、ほかの人と重ならない', new Set(Object.values(F.CAST).map((c) => [c.hair, c.cloth, c.accent].join())).size === F.cast.length);
 check('視線（front・side・down）と目の開き方（open・half）は著者の定義にあり、組み合わせごとに目だけが変わる', (() => {
@@ -75,7 +81,8 @@ check('持ち物は1つ。2つ目を持てるのは100%だけ', Object.values(F.
 const water = (r) => { const g = layer(F.character('オリゲネス', 2, { ratio: r }), 'water'), m = /data-part="water"[^>]* d="M[\d.]+ ([\d.]+)A[^>]*opacity="([\d.]+)"/.exec(g); return [(97 - m[1]) / 94, +m[2]]; };
 check('背景の円の水位は、割合の平方根（10%で約3割、40%で約6割、80%で約9割）。色も同じ曲線で濃くなる', [[0.1, 0.32], [0.4, 0.63], [0.8, 0.89]].every(([r, want]) => Math.abs(water(r)[0] - want) < 0.01 && Math.abs(water(r)[1] - (0.25 + 0.45 * Math.sqrt(r))) < 0.01));
 const next = (svg) => [...svg.matchAll(/class="pf-(\w+) is-next" opacity="([\d.]+)"/g)];
-check('次の段階の影：近いときだけ、次に出るレイヤーだけを、濃さ25%で重ねる', F.cast.every((n) => [1, 2, 3, 4, 5].every((s) => !next(F.character(n, s)).length && eq(next(F.character(n, s, { near: true })).map((m) => m[1]), F.LAYERS.filter((l) => l.from === s + 1).map((l) => l.name)) && next(F.character(n, s, { near: true })).every((m) => m[2] === '0.25'))));
+const ghosts = (n, s) => { const l = F.LAYERS.filter((x) => x.from === s + 1 && !F.FIGURE.includes(x.name)).map((x) => x.name); return s < 5 && (s < 3 || (s === 4 && isScroll(n))) ? [...l, 'next'] : l; };
+check('次の段階の影：近いときだけ、次の姿（大きさ・ポーズ・開き方が変わる段階）と、次に出る場面・輪を、濃さ25%で重ねる', F.cast.every((n) => [1, 2, 3, 4, 5].every((s) => { const near = next(F.character(n, s, { near: true })); return !next(F.character(n, s)).length && eq(near.map((m) => m[1]), ghosts(n, s)) && near.every((m) => m[2] === '0.25'); })));
 check('まだ出会っていない人の影は、1色だけで、顔・持ち物・名前が無い', F.cast.every((n) => { const s = F.silhouette(n); return s && new Set([...s.matchAll(/fill="([^"]*)"/g)].map((m) => m[1])).size === 1 && !s.includes(n) && !/data-part|aria-label/.test(s); }));
 check('顔（声の列）は、読み上げの名前を持たない（名前はボタンに付く）', F.cast.every((n) => F.face(n).includes('aria-hidden="true"') && F.face(n).includes('data-part="eye"')));
 const spines = (svg, cls) => ((new RegExp(`class="${cls}" d="([^"]*)"`).exec(svg) || ['', ''])[1].match(/M/g) || []).length;
@@ -84,11 +91,11 @@ check('文書が満ちると、背の色がはっきりする', /class="is-got"[
 
 /* 大きい形（仕様F） */
 const attr = (svg, k) => (new RegExp(`${k}="([^"]*)"`).exec(svg) || [])[1];
-check('大きい形：14体すべてに、別々のポーズが1つずつある。どの段階も足場・相手があり、持ち物は10%から', new Set(Object.values(F.CAST).map((c) => c.pose)).size === 14 && big.every(({ name, stage, svg }) => attr(svg, 'data-pose') === F.CAST[name].pose && F.CAST[name].pose in F.POSE && svg.includes('data-part="perch"') && svg.includes('data-part="hold"') === (stage > 1)));
+check('大きい形：14体すべてに別々のポーズが1つずつあり、40%から取る。出会いと10%は静かな立ち姿で、足場も背景も無い。持ち物は10%から', new Set(Object.values(F.CAST).map((c) => c.pose)).size === 14 && big.every(({ name, stage, svg }) => attr(svg, 'data-pose') === (stage < 3 ? 'calm' : F.CAST[name].pose) && F.CAST[name].pose in F.POSE && svg.includes('data-part="perch"') === (stage >= 3) && svg.includes('data-part="hold"') === (stage > 1) && (stage >= 3 || !/pf-(ground|land|books|rim)|bg-cream/.test(svg))));
 check('大きい形：段階の規則は同じ（土地と棚は80%から、縁取りは100%だけ）。5段階がすべて違う', big.every(({ stage, svg }) => /pf-land/.test(svg) === (stage >= 4) && /pf-rim/.test(svg) === (stage === 5)) && F.cast.every((n) => new Set(big.filter((s) => s.name === n).map((s) => s.svg)).size === 5));
 const STEP = { 'skin-1': 'skin-1-shade', 'skin-2': 'skin-2-shade', 'skin-3': 'skin-3-shade', paper: 'paper-shade', wood: 'wood-shade', 'hair-4': 'hair-3', 'hair-3': 'hair-2', 'hair-2': 'hair-1', 'blue-light': 'blue-base', 'blue-base': 'blue-deep', 'sand-light': 'sand-base', 'sand-base': 'sand-deep' };
 check('陰影は2段階まで：基調色ごとに陰影は1色で、陰影専用の色にさらに陰影は無い。使う差し色の陰影は、その人の差し色のものだけ', eq(F.SHADE, STEP) && Object.values(F.SHADE).every((v) => !/-shade$/.test(v) || !(v in F.SHADE)) && big.every(({ name, svg }) => tones(svg).filter((k) => /^accent/.test(k)).every((k) => [F.CAST[name].accent, F.CAST[name].accent + '-shade'].includes(k))));
-check('大きい形の陰影：10%からは肌か紙の陰影が必ずあり、出会いの段階は shadow を陰影に使い、本来の色を出さない', big.every(({ svg, stage }) => (stage > 1 ? /(skin-\d|paper)-shade/.test(svg) : tones(svg).every((k) => ['bg-cream', 'bg-circle', 'encounter', 'shadow', 'ink', 'eye-white'].includes(k)) && tones(svg).includes('shadow'))));
+check('大きい形の陰影：10%からは肌か紙の陰影が必ずあり、出会いの段階は shadow を陰影に使い、本来の色を出さない', big.every(({ svg, stage }) => (stage > 1 ? /(skin-\d|paper)-shade/.test(svg) : tones(svg).every((k) => ['bg-circle', 'encounter', 'shadow', 'ink', 'eye-white'].includes(k)) && tones(svg).includes('shadow'))));
 
 const ix = JSON.parse(read('assets/data/pastel/index.json'));
 const authors = new Set(Object.values(ix.docs).map((d) => d.author_ja));
