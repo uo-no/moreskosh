@@ -77,7 +77,7 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
 
   /* ── A. 代表の章：読む面と1節ずつの面 ── */
   const CH = [['DEU', 6], ['DEU', 13], ['DEU', 14], ['DEU', 25], ['EXO', 20], ['EXO', 24], ['EXO', 36], ['NUM', 17], ['1KI', 7], ['1KI', 14], ['PSA', 3], ['PSA', 10], ['PSA', 23], ['PSA', 51], ['PSA', 116], ['PSA', 119], ['PSA', 150],
-    ['PRO', 31], ['ECC', 1], ['ECC', 5], ['ISA', 15], ['JER', 10], ['JER', 25], ['JER', 31], ['JER', 33], ['EST', 1], ['EST', 3], ['EST', 4], ['EST', 10], ['DAN', 3], ['DAN', 12], ['MAL', 4], ['LAM', 1]];
+    ['PRO', 31], ['ECC', 1], ['ECC', 5], ['ISA', 15], ['ISA', 52], ['JER', 10], ['JER', 25], ['JER', 31], ['JER', 33], ['EST', 1], ['EST', 3], ['EST', 4], ['EST', 10], ['DAN', 3], ['DAN', 12], ['MAL', 4], ['LAM', 1]];
   const one = async ([b, c]) => {
     const { ctx, page } = await open(`/prep/${b.toLowerCase()}/${c}`, { store: READ });
     const read = await rows(page);

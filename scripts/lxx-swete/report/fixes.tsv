@@ -94,6 +94,12 @@ GEN	GEN 38:3	glyph	人手	ἒτεκεν	ἔτεκεν	Swete 印刷版で確認
 GEN	GEN 38:3	glyph	人手	Ἢρ.	Ἤρ.	Swete 印刷版で確認
 GEN	GEN 38:5	glyph	人手	Σηλώμ.	Σηλώμ·	Swete 印刷版で確認
 GEN	GEN 38:5	glyph	人手	ἒτεκεν	ἔτεκεν	Swete 印刷版で確認
+GEN	GEN 38:1	supply	人手	ἀπὸ τῶν αὐτοῦ,	ἀπὸ τῶν ἀδελφῶν αὐτοῦ,	Swete 印刷版で確認
+GEN	GEN 38:1	glyph	人手	ἓως	ἕως	Swete 印刷版で確認
+GEN	GEN 38:1	glyph	人手	ἂνθρωπόν	ἄνθρωπόν	Swete 印刷版で確認
+GEN	GEN 38:1	glyph	人手	Είρᾶς῎	Εἱρᾶς.	Swete 印刷版で確認
+GEN	GEN 38:2	supply	人手	ἧ Σαύα.	ᾗ ὄνομα Σαύα·	Swete 印刷版で確認
+GEN	GEN 38:2	glyph	人手	ἒλαβεν	ἔλαβεν	Swete 印刷版で確認
 GEN	GEN 32:1	move	人手	GEN 31:55 Καὶ Ἰακὼβ ἀπῆλθεν	GEN 32:1 Καὶ Ἰακὼβ ἀπῆλθεν	
 GEN	GEN 15:20	split	機械	18 20	18／20	
 GEN	GEN 1:13	sign	機械	§ἐσπέρα	ἐσπέρα	
@@ -405,7 +411,6 @@ GEN	GEN 37:30	punct	機械	ἔτι ;	ἔτι;
 GEN	GEN 37:31	midCapital	機械	ἸωσὴΦ	Ἰωσὴφ	
 GEN	GEN 37:33	midCapital	機械	ἸωσήΦ.	Ἰωσήφ.	
 GEN	GEN 37:35	midCapital	機械	ἸωσὴΦ	Ἰωσὴφ	
-GEN	GEN 38:1	stray	機械	Είρᾶς῎	Είρᾶς	
 GEN	GEN 38:6	sign	機械	§		
 GEN	GEN 38:6	siglum	半機械	D		
 GEN	GEN 38:12	mergeSigma	半機械	κείρονταςτὰ	κείροντας τὰ	
@@ -610,7 +615,6 @@ GEN	GEN 34:25	iota	半機械	τῆ	τῇ
 GEN	GEN 34:25	iota	半機械	τῆ	τῇ	
 GEN	GEN 36:32	iota	半機械	τῆ	τῇ	
 GEN	GEN 37:22	iota	半機械	τῆ	τῇ	
-GEN	GEN 38:2	iota	半機械	ἧ	ᾗ	
 GEN	GEN 39:2	iota	半機械	τῶ	τῷ	
 GEN	GEN 40:5	iota	半機械	τῶ	τῷ	
 GEN	GEN 40:7	iota	半機械	τῆ	τῇ	
@@ -1090,6 +1094,9 @@ NUM	NUM 36:1	supply	人手	ἔναντι καὶ	ἔναντι Μωυσῆ κα�
 NUM	NUM 26:30	supply	人手	θυγα- Κάρα.	θυγατρὸς Ἀσὴρ Κάρα.	Swete 印刷版で確認
 NUM	NUM 26:33	glyph	人手	Γαλαασεί	Γαλααδεί	Swete 印刷版で確認
 NUM	NUM 26:50	supply	人手	Νεφθαεὶ	Νεφθαλεὶ	Swete 印刷版で確認
+NUM	NUM 26:29	supply	人手	δῆμος ὁ τῶ	δῆμος ὁ Χοβερεί· τῷ	Swete 印刷版で確認
+NUM	NUM 26:34	glyph	人手	Γαλαάδ.	Γαλαάδ·	Swete 印刷版で確認
+NUM	NUM 26:34	glyph	人手	Χελεγεί.	Χελεγεί·	Swete 印刷版で確認
 NUM	NUM 1:8	punct	機械	Σωγάρ ·	Σωγάρ·	
 NUM	NUM 1:32	punct	機械	κεφαλὴν ,	κεφαλὴν,	
 NUM	NUM 2:18	breathing	機械	’Eλεισαμὰ	Ἐλεισαμὰ	
@@ -1421,7 +1428,6 @@ NUM	NUM 25:13	iota	半機械	τῶ	τῷ
 NUM	NUM 25:15	iota	半機械	τῆ	τῇ	
 NUM	NUM 25:18	iota	半機械	τῆ	τῇ	
 NUM	NUM 26:24	iota	半機械	τῶ	τῷ	
-NUM	NUM 26:29	iota	半機械	τῶ	τῷ	
 NUM	NUM 27:8	iota	半機械	τῆ	τῇ	
 NUM	NUM 28:5	iota	半機械	ἐλαίω	ἐλαίῳ	
 NUM	NUM 28:9	iota	半機械	τῆ	τῇ	
@@ -1675,6 +1681,11 @@ JOS	JOS 7:2	glyph	人手	κατασκέψασθε	Κατασκέψασθε	Swete
 JOS	JOS 7:2	glyph	人手	τὴν Γαῖ.	τὴν Γαί.	Swete 印刷版で確認
 JOS	JOS 7:3	glyph	人手	Γαῖ,	Γαί,	Swete 印刷版で確認
 JOS	JOS 7:3	supply	人手	ὡς ἢ	ὡς δισχίλιοι ἢ	Swete 印刷版で確認
+JOS	JOS 6:26	glyph	人手	Ιησοῦς	Ἰησοῦς	Swete 印刷版で確認
+JOS	JOS 6:26	glyph	人手	ἐκείνη 	ἐκείνῃ 	Swete 印刷版で確認
+JOS	JOS 6:26	supply	人手	λέγων ὁ	λέγων Ἐπικατάρατος ὁ	Swete 印刷版で確認
+JOS	JOS 6:26	supply	人手	ἐν τῷ αὐτοῦ	ἐν τῷ πρωτοτόκῳ αὐτοῦ	Swete 印刷版で確認
+JOS	JOS 7:4	glyph	人手	Γαῖ.	Γαί.	Swete 印刷版で確認
 JOS	JOS 1:12	stray	機械	’		
 JOS	JOS 2:9	sign	機械	¶		
 JOS	JOS 2:15	sign	機械	§		
@@ -1839,6 +1850,8 @@ JDG	JDG 4:9	glyph	人手	κἀδης	Κάδης	Swete 印刷版で確認
 JDG	JDG 4:11	supply	人手	Κειναῖος χωρίσθη	Κειναῖος ἐχωρίσθη	Swete 印刷版で確認
 JDG	JDG 4:11	supply	人手	καὶ τὴν σκηνὴν	καὶ ἔπηξεν τὴν σκηνὴν	Swete 印刷版で確認
 JDG	JDG 4:11	supply	人手	ἑστιν ἐχόμενα	ἐστιν ἐχόμενα Κέδες.	Swete 印刷版で確認
+JDG	JDG 4:8	glyph	人手	πορευθῃς	πορευθῇς	Swete 印刷版で確認
+JDG	JDG 4:8	glyph	人手	ἐροῦ	ἐμοῦ	Swete 印刷版で確認
 JDG	JDG 8:1	move	人手	JDG 7:25 καὶ	JDG 8:1 καὶ	
 JDG	JDG 12:1	move	人手	JDG 11:40 καὶ ἐβόησεν ἀνὴρ Ἐφράιμ, καὶ παρῆλθαν εἰς	JDG 12:1 καὶ ἐβόησεν ἀνὴρ Ἐφράιμ, καὶ παρῆλθαν εἰς	
 JDG	JDG 14:1	move	人手	JDG 13:25 Καὶ κατέβη Σαμψὼν	JDG 14:1 Καὶ κατέβη Σαμψὼν	
@@ -2895,6 +2908,9 @@ RUT	RUT 4:17	iota	半機械	τῆ	τῇ
 2KI	2KI 24:2	glyph	人手	μονοζωνους	μονοζώνους	Swete 印刷版で確認
 2KI	2KI 24:2	glyph	人手	Κυρίου ὅν	Κυρίου ὃν	Swete 印刷版で確認
 2KI	2KI 24:4	glyph	人手	ἐξέχεεν κα ἔπλησεν	ἐξέχεεν καὶ ἔπλησεν	Swete 印刷版で確認
+2KI	2KI 24:1	glyph	人手	ἡθέτησεν	ἠθέτησεν	Swete 印刷版で確認
+2KI	2KI 24:5	glyph	人手	λὀγων	λόγων	Swete 印刷版で確認
+2KI	2KI 24:5	supply	人手	βασιλεῦσιν ;	βασιλεῦσιν Ἰούδα;	Swete 印刷版で確認
 2KI	2KI 24:1	move	人手	2KI 23:37 ἐν ταῖς ἡμέραις αὐτοῦ ἀνέβη Ναβουχοδονοσὸρ βασιλεὺς Βαβυλῶνος,	2KI 24:1 ἐν ταῖς ἡμέραις αὐτοῦ ἀνέβη Ναβουχοδονοσὸρ βασιλεὺς Βαβυλῶνος,	
 2KI	2KI 25:1	move	人手	2KI 24:20 καὶ ἐγενήθη ἐν τῷ ἔτει τῷ ἐνάτῳ τῆς βασιλείας αὐτοῦ ἐν	2KI 25:1 καὶ ἐγενήθη ἐν τῷ ἔτει τῷ ἐνάτῳ τῆς βασιλείας αὐτοῦ ἐν	
 2KI	2KI 1:6	punct	機械	Ἀκκαρών ;	Ἀκκαρών;	
@@ -3019,7 +3035,6 @@ RUT	RUT 4:17	iota	半機械	τῆ	τῇ
 2KI	2KI 23:17	punct	機械	ὁρῶ ;	ὁρῶ;	
 2KI	2KI 23:18	semi	半機械	κοὶ	καὶ	
 2KI	2KI 23:28	punct	機械	Ἰούδα ;	Ἰούδα;	
-2KI	2KI 24:5	punct	機械	βασιλεῦσιν ;	βασιλεῦσιν;	
 2KI	2KI 24:16	sigma	機械	βαβυῶνοςαβυλῶνος	βαβυῶνοσαβυλῶνος	
 2KI	2KI 25:23	breathing	機械	’Oζονίας	Ὀζονίας	
 2KI	2KI 6:6	iota	半機械	αὐτῶ	αὐτῷ	
@@ -3052,6 +3067,8 @@ RUT	RUT 4:17	iota	半機械	τῆ	τῇ
 1CH	1CH 28:10	glyph	人手	ῆρέτικέν	ᾑρέτικέν	Swete 印刷版で確認
 1CH	1CH 28:11	glyph	人手	τῶυ	τῶν	Swete 印刷版で確認
 1CH	1CH 28:11	glyph	人手	ὑπερῷαων	ὑπερῴων	Swete 印刷版で確認
+1CH	1CH 28:12	glyph	人手	ὁ εἶχεν	ὃ εἶχεν	Swete 印刷版で確認
+1CH	1CH 28:12	glyph	人手	αὐλῶυ	αὐλῶν	Swete 印刷版で確認
 1CH	1CH 12:8	split	機械	7 ⁸	7／8	
 1CH	1CH 20:3	split	機械	2 ³	2／3	
 1CH	1CH 24:24	split	機械	23 ²⁴	23／24	
@@ -3536,6 +3553,10 @@ ISA	ISA 30:1	dup	人手	τέκνα τέκνα	τέκνα	Swete 印刷版で確�
 ISA	ISA 48:16	glyph	人手	πυεῦμα	πνεῦμα	Swete 印刷版で確認
 ISA	ISA 52:4	glyph	人手	Αἰγυπτον	Αἴγυπτον	Swete 印刷版で確認
 ISA	ISA 52:2	glyph	人手	ἔκλυσοι	ἔκλυσαι	Swete 印刷版で確認
+ISA	ISA 51:23	glyph	人手	οἱ εἶπαν	οἳ εἶπαν	Swete 印刷版で確認
+ISA	ISA 51:23	glyph	人手	παρέλθωμεν καὶ	παρέλθωμεν· καὶ	Swete 印刷版で確認
+ISA	ISA 52:1	glyph	人手	Σειών ἔνδυσαι	Σειών· ἔνδυσαι	Swete 印刷版で確認
+ISA	ISA 52:2	relabel	人手	Σειών. ὅτι τάδε	Σειών. ³ὅτι τάδε	3節の番号の印が電子化で抜けている。Swete 印刷版（第3巻198頁）で確認。印を戻すと、節の分割は clean.cjs の split が行う
 ISA	ISA 9:10	split	機械	9 10	9／10	
 ISA	ISA 13:20	split	機械	19 20	19／20	
 ISA	ISA 22:24	split	機械	23 24	23／24	
@@ -3545,6 +3566,7 @@ ISA	ISA 37:15	split	機械	14 15	14／15
 ISA	ISA 43:19	split	機械	18 ¹9	18／19	
 ISA	ISA 47:8	split	機械	7 8	7／8	
 ISA	ISA 49:13	split	機械	12 ¹³	12／13	
+ISA	ISA 52:3	split	機械	2 ³	2／3	
 ISA	ISA 65:21	split	機械	20 ²¹	20／21	
 ISA	ISA 65:22	split	機械	21 ²²	21／22	
 ISA	ISA 1:1	homo	半機械	OPAΣΙΣ	ΟΡΑΣΙΣ	
