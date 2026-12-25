@@ -158,7 +158,15 @@ Layer 3 の詳細表示を実装・再確認する際は、各情報を次のい
 
 ### 10.2 空の表示枠・残存スタイル（重複整理候補）
 
-現行HTML生成では、表示ヘッダーにギリシャ語と代表語義がすでにあることを理由に、StudyPanel内の重複グロスを空文字にしている。
+**現状（2026-12-25 にコードと実画面で確認、キュー #859）**
+
+- 単語詳細のヘッダー（Desktop: `#active-v`、Mobile: `#mobile-verse-view-title`）に出るのは**ギリシャ語形と音訳だけ**で、日本語の代表語義は無い。代表語義の値（`displayLabel` / `_mvvDisplayLabel`）は求めるだけで、描画していない（`docs/development/display-label.md` §3）。
+- `.rn-word-head` と `.mvv-l3-word` の要素は、表示HTMLに無い。`.rn-word-head` / `.rn-glosses` / `.rn-level-heading` のスタイル定義も、使わない CSS の削除（キュー #804）で無くなった。下の整理候補は片付いている。
+- Desktop の `glossesHTML = ''` は残っている（空文字なので何も出ない）。Mobile の `mGlossHTML` は無い。
+
+**以下は監査当時（2026-10-23、§10 冒頭の blob）の記録。現在の表示の説明ではない。**
+
+当時のHTML生成では、表示ヘッダーにギリシャ語と代表語義がすでにあることを理由に、StudyPanel内の重複グロスを空文字にしている。
 
 - Desktop: `glossesHTML = ''`、`rn-word-head` はギリシャ語・代表語義を画面ヘッダーに表示済みとするコメントのみを持つ空の `div`。
 - Mobile: `mGlossHTML = ''`、`.mvv-l3-word` は同じく空の識別用 `div`。

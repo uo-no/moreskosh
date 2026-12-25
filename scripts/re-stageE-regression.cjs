@@ -5,12 +5,13 @@
  * 実行: node scripts/re-stageE-regression.cjs
  *       npm run test:re-stageE
  *
- * 設計正典: docs/display-label.md
+ * 設計正典: docs/development/display-label.md
  *   3 層分離: ①読む日本語(Engine) / ②語義見出し(getDisplayLabel) / ③語義説明(gloss_ja)
- *   StudyPanel rn-ja は ② getDisplayLabel を使う（① resolve も ③ gloss_ja も見出しにしない）
+ *   ② は getDisplayLabel で値を求める（① resolve も ③ gloss_ja も見出しの源にしない）。
+ *   現在の画面は ② を描画しない。単語詳細のヘッダーはギリシャ語形と音訳だけ（同文書 §3）
  *
  * Part 1: getDisplayLabel の単体（L1〜L4・context 未使用・NT カバレッジ）
- * Part 2: 実ソース構造照合（index.html rn-ja が displayLabel を使い gloss_ja を使わない）
+ * Part 2: 実ソース構造照合（ヘッダーはギリシャ語形と音訳だけ・②③を画面に出さない）
  * Part 3: 3 層分離の実証（見出し② と 説明③ が別物であるトークン数）
  */
 
@@ -87,19 +88,36 @@ check('② 見出し ≠ ③ gloss_ja（layer 分離）',
 console.log(`Part 1: ${pass} passed, ${fail} failed`);
 
 // ══════════════════════════════════════════════════════════════════
-// Part 2: index.html 実ソース構造照合（rn-ja の SSOT）
+// Part 2: 単語詳細ヘッダーの実ソース構造照合（PC / 携帯）
 // ══════════════════════════════════════════════════════════════════
 console.log('');
-console.log('── Part 2: index.html rn-ja 構造照合 ──');
+console.log('── Part 2: 単語詳細ヘッダー 構造照合 ──');
 
-const html = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8')
-    + '\n' + fs.readFileSync(path.join(PUBLIC, 'app', 'ui', 'study-panel.js'), 'utf8');
+const readUi = name => fs.readFileSync(path.join(PUBLIC, 'app', 'ui', name), 'utf8');
+const panelSrc  = readUi('study-panel.js');
+const mobileSrc = readUi('mobile-word-detail.js');
+const verseSrc  = readUi('mobile-verse-view.js');
+const html = [fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8'), panelSrc, mobileSrc, verseSrc].join('\n');
+
+// ヘッダーを書く箇所だけを切り出す（見つからなければ null → 下の照合が FAIL になる）
+const pick = (src, re) => (src.match(re) || [null])[0];
+const pcHeader = pick(panelSrc, /if \(activeVEl && greek\) \{[\s\S]*?\n    \}/);
+const mobileHeader = pick(verseSrc, /function _syncMobileVerseTitle\(\) \{[\s\S]*?\n\}/);
+const LABEL_OR_GLOSS = /displayLabel|getDisplayLabel|gloss|jaWord/i;
 check('displayLabel = getDisplayLabel(...) が定義されている',
     /const displayLabel\s*=\s*.*getDisplayLabel\(/.test(html), true);
-check('rn-ja が displayLabel を描画',
-    /rn-ja">\$\{displayLabel\}/.test(html), true);
-check('rn-ja が gloss_ja を描画していない（③流用の撤廃）',
-    /rn-ja">\$\{gloss_ja\}/.test(html), false);
+check('PC ヘッダー(#active-v) = ギリシャ語形 + 音訳だけ',
+    !!pcHeader
+        && /activeVEl\.textContent = greek;/.test(pcHeader)
+        && /_translitEl\(greek\)/.test(pcHeader)
+        && !LABEL_OR_GLOSS.test(pcHeader), true);
+check('携帯ヘッダー(#mobile-verse-view-title) = ギリシャ語形 + 音訳だけ',
+    !!mobileHeader
+        && /title = \(AppState\.inspect\.data && AppState\.inspect\.data\.greek\) \|\| '';/.test(mobileHeader)
+        && /_translitEl\(title\)/.test(mobileHeader)
+        && !LABEL_OR_GLOSS.test(mobileHeader), true);
+check('② 見出し・③ gloss_ja を HTML に差し込んでいない（rn-ja 要素も無い）',
+    /\$\{[^}]*(displayLabel|gloss_ja|glossJa)[^}]*\}/i.test(html) || /\brn-ja\b/.test(html), false);
 
 // ══════════════════════════════════════════════════════════════════
 // Part 3: NT カバレッジ + 3 層分離の規模

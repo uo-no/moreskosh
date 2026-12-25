@@ -59,7 +59,7 @@ context) → 同じ label」として保つ。
 ## 3. 3 層の消費経路（移行後）
 
 ```
-① 読む日本語  ReadingEngine.resolve → Presentation Policy → Flow chip / StudyPanel ヘッダ
+① 読む日本語  ReadingEngine.resolve → Presentation Policy → Flow chip / 語を押すと開く語句詳細（#wlv-dd-meaning）
 ② 語義見出し  ReadingLexicon.getDisplayLabel → StudyPanel / 携帯の単語詳細で値を求める（2026-12-25 時点で描画なし。下記）
 ③ 語義説明    ReadingLexicon.gloss_ja / abbottSmith → StudyPanel 語義セクション（別枠）
 ```
@@ -98,3 +98,4 @@ Reading の挙動、ReadingLexicon の既存フィールド（getDisplayLabel �
 |---|---|
 | 2026-07-18 | 初版（3 層分離・Display Label 責務・getDisplayLabel(lemmaId, context?)） |
 | 2026-12-25 | 見出し要素が画面から無くなった現状に合わせて §0・§3・§4 の記述を更新（責務の定義は不変） |
+| 2026-12-25 | §3 の図の①から、現在は日本語を出していない「StudyPanel ヘッダ」を外し、実際の表示先に更新（キュー #859） |
