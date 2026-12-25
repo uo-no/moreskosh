@@ -213,7 +213,7 @@ function _stripHTMLToText(html) {
 }
 
 /**
- * _fillMvvReadingSlot — 常時表示域（#mvv-reading-slot、.mvv-l3-word内）へ
+ * _fillMvvReadingSlot — 常時表示域（#mvv-reading-slot、.mvv-word-detail の先頭）へ
  * 既存 ReadingFormatter 経由の語レベル読書メモを非同期注入する（Phase F-3）。
  * Phase ESM-9: Referent Evidence を統合（デスクトップ _renderReadingNotes と
  * 同じ位置関係＝Wallace文の直後）。ESM-8のモバイルヘッダー表示は廃止済み。
@@ -432,7 +432,7 @@ async function _fillMvvLevel2Slot(resolvedId, verseId, lemma) {
  *
  * 役割は「読書補助」。研究画面化しない。構造（Phase ESM-20: Desktop StudyPanelと
  * Layer 2の常時表示範囲を一致させた区画）:
- *   【語】…常時表示（Layer 2 = 読む）: Greek + 日本語Gloss + #mvv-reading-slot
+ *   【語】…常時表示（Layer 2 = 読む）: #mvv-reading-slot
  *     （Wallace Reading Notes / Phrase Reading / Observation / Referent Evidence。
  *      内容生成ロジックは _fillMvvReadingSlot() のまま変更なし。該当なしの間は
  *      display:none で非表示＝静寂優先。ESM-16まで存在した「読みを深める」の
@@ -478,7 +478,7 @@ function _renderMobileWordDetail(d) {
       <div class="mvv-word-detail" style="padding:0 0 var(--space-lg);">
         <!-- 読書メモは語詳細全体をスクロール範囲として固定するため、Level3の内側ではなく最上位に置く。 -->
         <div id="mvv-reading-slot" style="display:none;margin:0;"></div>
-        <!-- ギリシャ語見出し・日本語代表語義は画面ヘッダーに表示済み。重複する空領域は生成しない。 -->
+        <!-- 語の見出しは画面ヘッダー（#mobile-verse-view-title）のギリシャ語形と音訳だけ。日本語代表語義はヘッダーにもここにも出さない。 -->
 
         <!-- 語の役割の局所表示（選択語の文全体をパン可能な枠に表示）: _fillMvvRelationSlot が非同期注入 -->
         <div id="mvv-relation-slot" class="role-reading-view"></div>
