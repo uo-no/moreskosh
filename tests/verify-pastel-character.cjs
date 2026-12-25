@@ -43,7 +43,12 @@ check(`描いた SVG の色がすべて一覧にある（範囲外 ${outside.len
 check('どの面にも色の指定がある（指定が無いと黒になる）', svgs.map((s) => s.svg).concat(live, others, big.map((s) => s.svg)).every((svg) => (svg.match(/<path/g) || []).length === (svg.match(/fill="var/g) || []).length));
 check('線・グラデーション・文字・画像を使わない', svgs.map((s) => s.svg).concat(live, others, big.map((s) => s.svg)).every((svg) => !/stroke|gradient|filter|<text|<image|<line|style=/i.test(svg)));
 const layer = (svg, n) => new RegExp(`<g class="pf-${n}">(.*?)</g>`).exec(svg)[1];
-check('髪（書物は巻き軸）の色は、段階2から必ず出る（面が抜け落ちていない）', svgs.every(({ name, svg, stage }) => stage === 1 || layer(svg, 'face').includes(`--pastel-fig-${F.CAST[name].hair})`)));
+const isScroll = (name) => F.CAST[name].body !== 'head', count = (svg, part) => (svg.match(new RegExp(`data-part="${part}"`, 'g')) || []).length;
+check('髪（巻物は手と足）の色は、段階2から必ず出る（面が抜け落ちていない）', svgs.every(({ name, svg, stage }) => stage === 1 || layer(svg, isScroll(name) ? 'base' : 'face').includes(`--pastel-fig-${F.CAST[name].hair})`)));
+check('巻物5体は、どの段階・どちらの形でも、軸の断面の丸4つと棒2本がある。人には無い', svgs.concat(big).every(({ name, svg }) => count(svg, 'roller') === (isScroll(name) ? 4 : 0) && count(svg, 'rod') === (isScroll(name) ? 2 : 0)) && F.cast.every((n) => count(F.face(n), 'roller') === (isScroll(n) ? 4 : 0)));
+const woods = (svg, part) => [...svg.matchAll(new RegExp(`data-part="${part}"[^>]*fill="var\\(--pastel-fig-([\\w-]+)\\)"`, 'g'))].map((m) => m[1]);
+check('巻き軸は木の色で、出会いの段階だけ色を落とす', svgs.concat(big).filter((s) => isScroll(s.name)).every(({ svg, stage }) => ['roller', 'rod'].every((k) => woods(svg, k).length && woods(svg, k).every((c) => c === (stage === 1 ? 'encounter' : 'wood')))));
+check('大きい形の巻物は、どの段階にも文字の行がある。行はクレメンス第二が一番多い', (() => { const n = (name, stage) => ((/data-part="row"[^>]* d="([^"]*)"/.exec(F.scene(name, stage)) || ['', ''])[1].match(/M/g) || []).length; return [1, 2, 3, 4, 5].every((s) => F.cast.filter(isScroll).every((name) => n(name, s) >= 4 && (name === 'クレメンス第二（匿名）' || n(name, s) < n('クレメンス第二（匿名）', s)))); })());
 const tones = (svg) => [...new Set([...svg.matchAll(/--pastel-fig-([\w-]+)\)/g)].map((m) => m[1]))];
 const SMALL29 = Object.keys(PALETTE).slice(0, 29);
 check('小さい形は、陰影とクリームを除いた従来の29色だけ', SMALL29[28] === 'encounter' && svgs.map((s) => s.svg).concat(live, others).every((svg) => tones(svg).every((k) => SMALL29.includes(k))));
@@ -65,7 +70,7 @@ check('視線（front・side・down）と目の開き方（open・half）は著�
 })());
 
 /* 14体と、割合の見せ方 */
-check('書いた人の分からない文書（ディダケー・手紙・殉教録・クレメンス第二・バルナバ）だけが、書物の形', eq(F.cast.filter((n) => F.CAST[n].body !== 'head').sort(), ['ディダケー（匿名）', 'ディオグネトスへの手紙（匿名）', 'ポリュカルポス殉教録（匿名）', 'クレメンス第二（匿名）', 'バルナバ（帰属）'].sort()));
+check('書いた人の分からない文書（ディダケー・手紙・殉教録・クレメンス第二・バルナバ）だけが、巻物の形', eq(F.cast.filter((n) => F.CAST[n].body !== 'head').sort(), ['ディダケー（匿名）', 'ディオグネトスへの手紙（匿名）', 'ポリュカルポス殉教録（匿名）', 'クレメンス第二（匿名）', 'バルナバ（帰属）'].sort()));
 check('持ち物は1つ。2つ目を持てるのは100%だけ', Object.values(F.CAST).every((c) => typeof c.item === 'string') && F.LAYERS.find((l) => l.name === 'extra').from === 5);
 const water = (r) => { const g = layer(F.character('オリゲネス', 2, { ratio: r }), 'water'), m = /data-part="water"[^>]* d="M[\d.]+ ([\d.]+)A[^>]*opacity="([\d.]+)"/.exec(g); return [(97 - m[1]) / 94, +m[2]]; };
 check('背景の円の水位は、割合の平方根（10%で約3割、40%で約6割、80%で約9割）。色も同じ曲線で濃くなる', [[0.1, 0.32], [0.4, 0.63], [0.8, 0.89]].every(([r, want]) => Math.abs(water(r)[0] - want) < 0.01 && Math.abs(water(r)[1] - (0.25 + 0.45 * Math.sqrt(r))) < 0.01));

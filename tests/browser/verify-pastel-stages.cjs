@@ -187,6 +187,30 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
     check(`4 ${name}：頭：胴：脚＝7：2：1、頭の幅は画布の68〜75%（巻物は紙の面の幅で59%から）・高さは全高の60〜70%、足元は下から15%`, every((k) => k.ratio.every((x, i) => near(x, [7, 2, 1][i], 0.2)) && within(k.headW, 59, 75) && within(k.headH, 0.6, 0.7) && near(k.foot, 85, 0.3)), d);
     check(`4 ${name}：白目は縦長（1.3〜1.5：1）で、幅は頭の14〜18%・高さは20〜25%。瞳は白目の幅の半分ほどで白目の中、光の点は1つずつ`, every((k) => k.eyes.length === 2 && k.lights === 2 && k.eyes.every((e) => within(e.tall, 1.3, 1.5) && within(e.w, 0.14, 0.18) && within(e.h, 0.2, 0.25) && near(e.pupil, 0.5, 0.06) && e.inside)), d);
     check(`4 ${name}：腕2本・脚2本の太さは画布の4%以下、手は小さい`, every((k) => k.limbs.length === 4 && k.limbs.every((w) => within(w, 2, 4)) && k.hands.length === 2 && k.hands.every((w) => w <= 8)), d);
+    /* 仕様G：軸が顔にかからない・脚が2本に見える・胴と脚が足場や持ち物に隠れない。両方の形・全段階で、隠れ具合は形の中の点を数えて測る */
+    const seen = await page.evaluate(() => [...document.querySelectorAll('.is-small .pl-char, .is-large .pl-scene-pic')].map((c) => {
+      const all = (k) => [...c.querySelectorAll(`[data-part="${k}"]`)], order = [...c.querySelectorAll('path')], unit = c.getBoundingClientRect().width / c.viewBox.baseVal.width;
+      /* 体の座標（傾ける前）で比べる。軸と顔は同じ傾きの中にある */
+      const bb = (x) => { const b = x.getBBox(); return [b.x, b.y, b.x + b.width, b.y + b.height]; }, gap = (a, b) => Math.max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]);
+      const axis = all('roller').concat(all('rod')).map(bb), marks = ['mouth', 'eye'].flatMap(all).map(bb);
+      const clear = axis.length ? Math.min(...axis.flatMap((a) => marks.map((m) => gap(a, m)))) : null;
+      /* 足場・持ち物・小物に覆われる割合 */
+      const blocks = order.filter((x) => x.closest('[data-part="perch"], [data-part="hold"], .pf-item, .pf-extra') && !['arm', 'hand', 'row'].includes(x.dataset.part));
+      const hidden = (el) => {
+        const later = blocks.filter((x) => order.indexOf(x) > order.indexOf(el)).map((x) => [x, x.getScreenCTM().inverse()]), b = el.getBBox(), m = el.getScreenCTM(); let n = 0, h = 0;
+        for (let i = 0.5; i < 10; i++) for (let j = 0.5; j < 10; j++) { const q = new DOMPoint(b.x + b.width * i / 10, b.y + b.height * j / 10); if (!el.isPointInFill(q)) continue; n++; const s = q.matrixTransform(m); if (later.some(([x, inv]) => x.isPointInFill(s.matrixTransform(inv)))) h++; }
+        return h / n;
+      };
+      const [l, r] = all('leg').map((x) => x.getBoundingClientRect()), [f, k] = all('foot').map((x) => x.getBoundingClientRect());
+      return { name: c.getAttribute('aria-label'), stage: +c.dataset.stage, big: c.matches('.pl-scene-pic'), clear, legs: (r.left - l.right) / unit, feet: (k.left - f.right) / unit, body: hidden(all('body')[0]), leg: Math.max(...all('leg').map(hidden)) };
+    }));
+    const bad = (f) => JSON.stringify(seen.filter((q) => !f(q)).slice(0, 8)), all140 = (f) => seen.length === 140 && seen.every(f);
+    const face = (q) => (q.clear === null) === !/匿名|帰属/.test(q.name) && (q.clear === null || q.clear >= 4), two = (q) => q.legs >= 2 && q.feet >= 1, open = (q) => q.body <= 0.35 && q.leg <= 0.2;
+    const worst = (k, m) => Math.round(m(...seen.map((q) => q[k]).filter((x) => x !== null)) * 100) / 100;
+    console.log(`      実測の一番悪い値：軸と顔の間 ${worst('clear', Math.min)}、脚の間 ${worst('legs', Math.min)}、足の間 ${worst('feet', Math.min)}、胴の隠れ ${worst('body', Math.max)}、脚の隠れ ${worst('leg', Math.max)}`);
+    check(`4 ${name}：巻物の軸は、口・目から離れている（両方の形・全段階）`, all140(face), bad(face));
+    check(`4 ${name}：脚と足は2本ずつ、間をあけて見える（14体・両方の形・全段階）`, all140(two), bad(two));
+    check(`4 ${name}：胴と脚が、足場・持ち物に隠れない（胴は6割5分以上、脚は8割以上が見える）`, all140(open), bad(open));
     /* 大きい形：人物（頭・手）が、足場・持ち物と実際に重なっているか。体の傾きも測る */
     const poses = await page.evaluate(() => [...document.querySelectorAll('.is-large .pl-scene-pic')].map((c) => {
       const rect = (x) => x.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, all = (k) => [...c.querySelectorAll(`[data-part="${k}"]`)];
@@ -205,11 +229,13 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
       const cv = Object.assign(document.createElement('canvas'), { width: 32, height: 32 }), x = cv.getContext('2d'); x.drawImage(img, 0, 0);
       const d = x.getImageData(0, 0, 32, 32).data, name = c.getAttribute('aria-label');
       probe.style.color = `var(--pastel-fig-${window.PastelFigure.CAST[name].accent})`; const want = getComputedStyle(probe).color.match(/\d+/g).map(Number); probe.remove();
-      let dark = 0, white = 0, accent = 0;
+      let dark = 0, white = 0, accent = 0, rod = 0; const scroll = !!c.querySelector('[data-part="roller"]'), wood = [156, 102, 66];
       for (let i = 0; i < d.length; i += 4) { const [r, g, b] = [d[i], d[i + 1], d[i + 2]], y = Math.floor(i / 4 / 32); if (y > 5 && y < 16 && r < 110 && g < 110 && b < 110) dark++; if (y > 5 && y < 16 && r > 235 && g > 235 && b > 235) white++; if (Math.hypot(r - want[0], g - want[1], b - want[2]) < 70) accent++; }
-      return { name, dark, white, accent };
+      /* 巻き軸の断面4つ：それぞれの中に、木の色に近い画素がある */
+      if (scroll) for (const el of s.querySelectorAll('[data-part="roller"]')) { const [, X, Y] = /^M([\d.-]+)[ ,]([\d.-]+)/.exec(el.getAttribute('d')).map(Number); let near = 0; for (let y = 0; y < 32; y++) for (let k = 0; k < 32; k++) { const i = (y * 32 + k) * 4, px = (k + 0.5) / 0.32, py = (y + 0.5) / 0.32; if (Math.hypot(px - X, py - Y) < 14.5 && Math.hypot(d[i] - wood[0], d[i + 1] - wood[1], d[i + 2] - wood[2]) < 70) near++; } if (near >= 2) rod++; }
+      return { name, dark, white, accent, scroll, rod };
     })));
-    check(`4 ${name}：32px でも、瞳・白目・差し色が画素として残る（14体）`, px.length === 14 && px.every((q) => q.dark >= 2 && q.white >= 2 && q.accent >= 3), JSON.stringify(px));
+    check(`4 ${name}：32px でも、瞳・白目・差し色が画素として残る（14体）。巻物は軸の断面4つも残る`, px.length === 14 && px.every((q) => q.dark >= 2 && q.white >= 2 && q.accent >= 3 && q.rod === (q.scroll ? 4 : 0)), JSON.stringify(px));
     await page.waitForSelector('#pl-sample #pl-rows');
     check(`4 ${name}：はみ出さない・外部への通信なし・noindex`, (await fits(page)) && !out.length && v.robots === 'noindex');
     await ctx.close();

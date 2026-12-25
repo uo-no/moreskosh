@@ -6,28 +6,30 @@
  *
  * 決めごと（docs/development/pastel-page.md §5-8）
  *   - 肖像ではない。髪・髭・肌・視線・目の開き方は見分けの手がかりで、史実や性格の説明ではない。光輪と、殉教を飾る小道具は描かない。
- *   - 書いた人の分からない文書（body: scroll・open・letter）は、人でなく書物のキャラにする。骨格・目・口は人と同じ。
+ *   - 書いた人の分からない文書（body: scroll・open）は、人でなく巻物のキャラにする。1本の巻物が頭と胴を兼ね、骨格の比率・目・口・手足は人と同じ。
+ *     上下の軸は断面の丸を紙の外に見せ、顔（目・口・頬）には重ねない。顔の下に紙の余白を残し、下の軸は胴の下端に置く。
  *   - 画布は 100×100、足元は y=85、高さは 頭：胴：脚＝7：2：1、頭の幅は70。腕と脚は太さ3.6の棒。線・グラデーションは使わず、色面だけで描く。
  *   - 形は2つ。小さい形（character・face・silhouette）は棚・顔の列・32px 用で、単純な骨格のまま見分けやすさを優先する。大きい形（scene）は場面カード・声・一覧用で、
  *     ポーズを取り、足場や持ち物と重なる。陰影は、基調色と、対応する陰影の色の面（SHADE）の2段階まで。ポーズは持ち物と土地に結びつく動きだけにし、性格を足さない。
- *   - 色は css/tokens.css の --pastel-fig-* だけ（小さい形は、陰影とクリームを除いた29色）。髪（書物は巻き軸）・衣・差し色の組み合わせは、ほかと重ねない。砂色はヨセフスだけ。
+ *   - 色は css/tokens.css の --pastel-fig-* だけ（小さい形は、陰影とクリームを除いた29色）。髪（巻物は手と足）・衣・差し色の組み合わせは、ほかと重ねない。砂色はヨセフスだけ。
  */
 (function (root) {
   'use strict';
 
   /* ═════════ 著者ごとの定義。鍵は索引の author_ja ═════════
-     body 頭の形／skin 肌（書物は紙）／hair 髪の色（書物は巻き軸）／cloth 衣の主色／accent 差し色／top 髪型／beard 髭／costume 衣／detail 衣の細部（2つまで）
+     body 体の形（head 人／scroll 巻物／open 大きく開いた巻物）／skin 肌（巻物は紙）／hair 髪の色（巻物は手と足）／cloth 衣の主色（巻物は袖）／accent 差し色／top 髪型／beard 髭／costume 衣／detail 衣の細部（2つまで）
+     band 巻物だけ：tie 紐で結ぶ／cross 十字の紐と封印
      item 持ち物／extra 100% で足す2つ目（無くてよい）／land 土地／pose 大きい形のポーズ（下の POSE）／gaze 視線（front・side・down）／eyelid 目の開き方（open・half）／cheek 頬の濃さ */
   const CAST = {
     'ローマのクレメンス': { body: 'head', skin: 'skin-2', hair: 'hair-4', cloth: 'blue-deep', accent: 'accent-ochre', top: 'crop', beard: 'short', costume: 'toga', detail: ['fold', 'hem'], item: 'roll', land: 'columns', pose: 'offer', gaze: 'front', eyelid: 'open', cheek: 0.7 },
-    'バルナバ（帰属）': { body: 'scroll', skin: 'paper', hair: 'hair-3', cloth: 'blue-light', accent: 'accent-taupe', costume: 'ribbon', detail: ['knot', 'hem'], item: 'boxes', land: 'plain', pose: 'hug', gaze: 'side', eyelid: 'open', cheek: 0.55 },
+    'バルナバ（帰属）': { body: 'scroll', skin: 'paper', hair: 'hair-3', cloth: 'blue-light', accent: 'accent-taupe', band: 'tie', item: 'boxes', land: 'plain', pose: 'hug', gaze: 'side', eyelid: 'open', cheek: 0.55 },
     'アンティオキアのイグナティオス': { body: 'head', skin: 'skin-2', hair: 'hair-2', cloth: 'blue-light', accent: 'accent-rose', top: 'long', beard: 'pointed', costume: 'cape', detail: ['clasp', 'hem'], item: 'staff', extra: 'letters', land: 'river', pose: 'walk', gaze: 'side', eyelid: 'open', cheek: 0.6 },
     'スミルナのポリュカルポス': { body: 'head', skin: 'skin-2', hair: 'hair-4', cloth: 'blue-base', accent: 'accent-teal', top: 'bald', beard: 'flowing', costume: 'robe', detail: ['hem'], item: 'cane', land: 'harbor', pose: 'quay', gaze: 'front', eyelid: 'half', cheek: 0.85 },
     'ヘルマス': { body: 'head', skin: 'skin-3', hair: 'hair-1', cloth: 'blue-light', accent: 'accent-sage', top: 'curls', beard: 'none', costume: 'robe', detail: ['belt', 'hem'], item: 'crook', extra: 'sheep', land: 'field', pose: 'sheep', gaze: 'side', eyelid: 'open', cheek: 0.6 },
-    'クレメンス第二（匿名）': { body: 'open', skin: 'paper', hair: 'hair-2', cloth: 'blue-base', accent: 'accent-rose', costume: 'ribbon', detail: ['knot', 'hem'], item: 'sheet', land: 'plain', pose: 'peek', gaze: 'down', eyelid: 'open', cheek: 0.6 },
-    'ディダケー（匿名）': { body: 'scroll', skin: 'paper', hair: 'hair-1', cloth: 'blue-base', accent: 'accent-sage', costume: 'ribbon', detail: ['knot', 'hem'], item: 'signpost', land: 'fork', pose: 'lean', gaze: 'side', eyelid: 'open', cheek: 0.6 },
-    'ディオグネトスへの手紙（匿名）': { body: 'letter', skin: 'paper', hair: 'hair-3', cloth: 'blue-deep', accent: 'accent-terracotta', costume: 'ribbon', detail: ['knot', 'hem'], item: 'letter', land: 'plain', pose: 'embrace', gaze: 'front', eyelid: 'open', cheek: 0.6 },
-    'ポリュカルポス殉教録（匿名）': { body: 'scroll', skin: 'paper', hair: 'hair-2', cloth: 'blue-deep', accent: 'accent-lavender', costume: 'ribbon', detail: ['knot', 'hem'], item: 'quill', land: 'harbor', pose: 'write', gaze: 'down', eyelid: 'half', cheek: 0.5 },
+    'クレメンス第二（匿名）': { body: 'open', skin: 'paper', hair: 'hair-2', cloth: 'blue-base', accent: 'accent-rose', band: 'tie', item: 'lines', land: 'plain', pose: 'peek', gaze: 'down', eyelid: 'open', cheek: 0.6 },
+    'ディダケー（匿名）': { body: 'scroll', skin: 'paper', hair: 'hair-1', cloth: 'blue-base', accent: 'accent-sage', band: 'tie', item: 'arrows', land: 'fork', pose: 'lean', gaze: 'side', eyelid: 'open', cheek: 0.6 },
+    'ディオグネトスへの手紙（匿名）': { body: 'scroll', skin: 'paper', hair: 'hair-3', cloth: 'blue-deep', accent: 'accent-terracotta', band: 'cross', item: 'seal', land: 'plain', pose: 'embrace', gaze: 'front', eyelid: 'open', cheek: 0.6 },
+    'ポリュカルポス殉教録（匿名）': { body: 'scroll', skin: 'paper', hair: 'hair-2', cloth: 'blue-deep', accent: 'accent-lavender', band: 'tie', item: 'quill', land: 'harbor', pose: 'write', gaze: 'down', eyelid: 'half', cheek: 0.5 },
     'ユスティノス': { body: 'head', skin: 'skin-2', hair: 'hair-1', cloth: 'blue-base', accent: 'accent-terracotta', top: 'swept', beard: 'round', costume: 'mantle', detail: ['fold', 'hem'], item: 'scroll', land: 'hills', pose: 'point', gaze: 'side', eyelid: 'open', cheek: 0.75 },
     'リヨンのイレナイオス': { body: 'head', skin: 'skin-1', hair: 'hair-2', cloth: 'blue-light', accent: 'accent-slate', top: 'bowl', beard: 'square', costume: 'panel', detail: ['clasp', 'hem'], item: 'volumes', land: 'river', pose: 'thread', gaze: 'front', eyelid: 'open', cheek: 0.75 },
     'アレクサンドリアのクレメンス': { body: 'head', skin: 'skin-2', hair: 'hair-3', cloth: 'blue-deep', accent: 'accent-taupe', top: 'waves', beard: 'wavy', costume: 'sash', detail: ['clasp', 'hem'], item: 'lamp', extra: 'lectern', land: 'lighthouse', pose: 'lectern', gaze: 'side', eyelid: 'half', cheek: 0.65 },
@@ -57,6 +59,14 @@
   const box = (x, y, w, h, r = 0) => (r ? `M${n2(x + r)} ${y}h${n2(w - 2 * r)}a${r} ${r} 0 0 1 ${r} ${r}v${n2(h - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${r}h${n2(2 * r - w)}a${r} ${r} 0 0 1 ${-r} ${-r}v${n2(2 * r - h)}a${r} ${r} 0 0 1 ${r} ${-r}Z` : `M${x} ${y}h${w}v${h}h${-w}Z`);
   /* 両端の丸い棒。腕・脚・杖 */
   const bar = (x1, y1, x2, y2, w = 3.6) => { const r = w / 2, l = Math.hypot(x2 - x1, y2 - y1), u = n2((y1 - y2) / l * r), v = n2((x2 - x1) / l * r), e = [n2(x2 - x1), n2(y2 - y1)]; return `M${n2(x1 - u)} ${n2(y1 - v)}l${e[0]} ${e[1]}a${r} ${r} 0 0 1 ${n2(2 * u)} ${n2(2 * v)}l${-e[0]} ${-e[1]}a${r} ${r} 0 0 1 ${n2(-2 * u)} ${n2(-2 * v)}Z`; };
+  /* 肘で一度だけ曲がる腕。太さは一定で、両端と肘は丸い。(ex, ey) は肘 */
+  const arm = (x1, y1, ex, ey, x2, y2, w = 3.6) => {
+    const k = w / 2, nrm = (a, b, c, d) => { const l = Math.hypot(c - a, d - b) || 1; return [-(d - b) / l * k, (c - a) / l * k]; };
+    const a = nrm(x1, y1, ex, ey), b = nrm(ex, ey, x2, y2), t = 1 + (a[0] * b[0] + a[1] * b[1]) / (k * k), m = [(a[0] + b[0]) / t, (a[1] + b[1]) / t], left = a[0] * b[1] - a[1] * b[0] > 0;
+    const at = (x, y, v, q) => `${n2(x + v[0] * q)} ${n2(y + v[1] * q)}`;
+    const go = left ? `L${at(ex, ey, m, 1)}` : `L${at(ex, ey, a, 1)}A${k} ${k} 0 0 0 ${at(ex, ey, b, 1)}`, back = left ? `L${at(ex, ey, b, -1)}A${k} ${k} 0 0 0 ${at(ex, ey, a, -1)}` : `L${at(ex, ey, m, -1)}`;
+    return `M${at(x1, y1, a, 1)}${go}L${at(x2, y2, b, 1)}A${k} ${k} 0 0 0 ${at(x2, y2, b, -1)}${back}L${at(x1, y1, a, -1)}A${k} ${k} 0 0 0 ${at(x1, y1, a, 1)}Z`;
+  };
   /* 左右を裏返す（大文字の M L C Q Z だけで書いた形に使う） */
   const flip = (d) => d.replace(/(-?[\d.]+)[ ,](-?[\d.]+)/g, (_, x, y) => `${n2(100 - x)} ${y}`);
   /* 頭の縁（髪と髭が乗る、頭より少し大きい楕円）：高さ y での左右の端 */
@@ -64,13 +74,35 @@
   const cap = (y, inner) => `M${L(y)} ${y}A${RX} ${RY} 0 ${y > 32.8 ? 1 : 0} 1 ${R(y)} ${y}${inner}Z`;   /* 頭の上側。inner は右端から左端へ戻る内側の線 */
   const jaw = (y, inner) => `M${L(y)} ${y}A${RX} ${RY} 0 0 0 ${R(y)} ${y}${inner}Z`;                    /* 頭の下側 */
 
-  /* ═════════ 頭の形。書物は、人と同じ大きさの頭が、巻物・開いた巻物・手紙になる ═════════ */
-  const BODY = {
-    head: { shape: oval(50, 32.8, 35, 27.8) },
-    scroll: { shape: 'M20 5H80A5 5 0 0 1 80 15H78.6Q81.4 33 78.6 50.6H80A5 5 0 0 1 80 60.6H20A5 5 0 0 1 20 50.6H21.4Q18.6 33 21.4 15H20A5 5 0 0 1 20 5Z', top: (p, h) => p(box(15, 5, 70, 10, 5) + box(15, 50.6, 70, 10, 5), h) },
-    open: { shape: 'M15 10A5 5 0 0 1 25 10V11.4Q50 8 75 11.4V10A5 5 0 0 1 85 10V55.6A5 5 0 0 1 75 55.6V54.2Q50 57.6 25 54.2V55.6A5 5 0 0 1 15 55.6Z', top: (p, h, a) => p(box(15, 5, 10, 55.6, 5) + box(75, 5, 10, 55.6, 5), h) + p('M31 14.6Q50 11.6 69 14.6V17Q50 14 31 17ZM31 19.4Q50 16.4 61 18V20.4Q50 18.8 31 21.8Z', 'hair-3') + p('M66 54.9Q69 54.8 72 54.5V62L69 59.6L66 62.4Z', a.accent, a.depth) },
-    letter: { shape: box(15, 5, 70, 55.6, 9), top: (p, h, a) => p('M24 5H76A9 9 0 0 1 84.4 10.8L54 24.4Q50 26 46 24.4L15.6 10.8A9 9 0 0 1 24 5Z', h) + p(oval(50, 20.6, 5.4, 5), a.accent, a.depth) },
+  const HEAD = oval(50, 32.8, 35, 27.8);
+
+  /* ═════════ 巻物の体（書いた人の分からない文書） ═════════
+     w＝紙の幅の半分。上の軸 y=5–16.4、顔の面、余白、下の軸 y=66–77.4。頭にあたる面（〜60.6）と胴にあたる面（〜77.4）は、続きの1枚の紙
+     o：{ small 小さい形（29色だけ・文字の行は描かない） } */
+  const PAGE = { scroll: 31.6, open: 36.4 };
+  function page(p, c, o = {}) {
+    const w = PAGE[c.body], a = 50 - w, b = 50 + w, shade = o.small ? ['hair-3', 0.5] : ['paper-shade', 1], pin = o.small ? 'hair-1' : 'wood-shade', pale = ['bg-circle', 1], dim = ['shadow', 1];
+    const sheet = `M${a} 15V10a5 5 0 0 1 5 -5H${b - 5}a5 5 0 0 1 5 5V15Q${b - 3} 38 ${b} 60.6H${a}Q${a + 3} 38 ${a} 15Z`, low = `M${a} 60.5H${b}V72.4a5 5 0 0 1 -5 5H${a + 5}a5 5 0 0 1 -5 -5Z`;
+    /* 軸：棒と、断面の同心円（木・巻いた紙・芯）。紙の外に出る */
+    const rod = (y) => p(box(n2(a - 14), y - 2.2, n2(2 * w + 28), 4.4, 2.2), 'wood', 1, undefined, 'rod');
+    const ends = (y) => [a - 3.6, b + 3.6].map((x) => p(oval(n2(x), y, 7, 7), 'wood', 1, undefined, 'roller') + p(oval(n2(x), y, 5, 5), 'paper', 1, pale) + p(oval(n2(x), y, 2.7, 2.7), pin)).join('');
+    /* 紙の巻き：上半分が明るく、下が陰。軸のきわで紙が曲がる */
+    const curl = (y) => p(box(a, y, 2 * w, 11.4, 5), 'paper', 1, pale) + p(`M${a} ${y + 6.8}H${b}a5 4.6 0 0 1 -5 4.6H${a + 5}a5 4.6 0 0 1 -5 -4.6Z`, shade[0], shade[1], dim);
+    return rod(10.7) + rod(71.7) + p(sheet, 'paper', 1, pale, 'head') + p(low, 'paper', 1, pale, 'body') + (o.small ? '' : p(`M${b - 5} 15H${b}Q${b - 3} 38 ${b} 60.6V66H${b - 4}Q${b - 7.4} 38 ${b - 5} 15Z`, 'paper-shade', 1, dim))
+      + curl(5) + curl(66) + p(box(a + 1, 64, 2 * w - 2, 2.2), shade[0], shade[1] * 0.7, dim) + ends(10.7) + ends(71.7) + (o.small ? '' : rows(p, c));
+  }
+  /* 文字の行：読めない短い横線だけ。大きく開いた巻物は、段の左右にも並び、行が一番多い */
+  const rows = (p, c) => p((c.body === 'open'
+    ? [[27, 18.6, 46], [27, 22, 38], [27, 53.4, 46], [27, 56.8, 42], [27, 60.2, 30]].concat([18.6, 22, 25.4, 28.8, 32.2, 35.6, 39, 53.4, 56.8, 60.2].flatMap((y, i) => [[15.4, y, i % 3 === 2 ? 6 : 8.4], [76.2, y, i % 3 === 1 ? 5 : 8]]))
+    : [[27, 18.8, 44], [27, 22.2, 32], [27, 54.4, 44], [27, 58, 30]]).map(([x, y, w]) => box(x, y, w, 1.5, 0.7)).join(''), 'ink', 0.3, ['encounter', 0.8], 'row');
+  /* 紐（結ぶ・十字）。差し色 */
+  const BAND = {
+    tie: (p, a, big) => p(box(45, 65.2, 10, 13, 1.4), a.accent, a.depth, ['encounter', 0.6]) + (big ? p(box(45, 73, 10, 5.2, 1.4), a.shade, 1, ['shadow', 1]) : ''),
+    cross: (p, a, big) => p(box(47.8, 52.6, 4.4, 25.4, 0.8) + box(47.8, 4.4, 4.4, 12.4, 0.8), a.accent, a.depth, ['encounter', 0.6]) + p([box(20, 57.2, 27.8, 4.4), box(52.2, 57.2, 27.8, 4.4)].join(''), a.accent, a.depth, ['encounter', 0.6]) + (big ? p(box(47.8, 73, 4.4, 5) + box(47.8, 11.8, 4.4, 5), a.shade, 1, ['shadow', 1]) : ''),
   };
+  /* 40% からの細部：紐の端と、軸の先の飾り */
+  const trim = (p, c, a) => (c.band === 'tie' ? p('M46 77.6L42.6 85.4L46.6 84L49.4 77.6ZM50.6 77.6L53.4 84L57.4 85.4L54 77.6Z', a.accent, a.depth) : p(oval(43.6, 80, 2.6, 2.2) + oval(56.4, 80, 2.6, 2.2), a.accent, a.depth))
+    + p([10.7, 71.7].flatMap((y) => [50 - PAGE[c.body] - 12.6, 50 + PAGE[c.body] + 12.6].map((x) => oval(n2(x), y, 1.6, 2.9))).join(''), 'hair-3');
 
   /* ═════════ 髪型と髭 ═════════ */
   const TOP = {
@@ -88,11 +120,11 @@
     none: null,
     short: jaw(47, 'Q78 52.8 70 54.2Q59 56.4 50 53.4Q41 56.4 30 54.2Q22 52.8 19.52 47'),
     round: jaw(44, 'Q79 50.8 70 50.6Q59.6 52.6 50 50.8Q40.4 52.6 30 50.6Q21 50.8 17.6 44'),
-    pointed: 'M19 46.4Q24 58 37 62.4Q45 65 50 71Q55 65 63 62.4Q76 58 81 46.4Q76.4 51.6 69 51.2Q59 53 50 50.6Q41 53 31 51.2Q23.6 51.6 19 46.4Z',
-    flowing: 'M17.6 43Q22 55 34 60Q39 66 44.6 68Q47.6 69 50 72.4Q52.4 69 55.4 68Q61 66 66 60Q78 55 82.4 43Q77 50 68 50.6Q59 53 50 49.8Q41 53 32 50.6Q23 50 17.6 43Z',
-    square: 'M17.6 44Q20 55 30 60.6Q31 67.4 38 67.4H62Q69 67.4 70 60.6Q80 55 82.4 44Q78 51.2 69 51Q59 53 50 50.8Q41 53 31 51Q22 51.2 17.6 44Z',
+    pointed: 'M19 46.4Q24 57 37 60.6Q45 62.4 50 67Q55 62.4 63 60.6Q76 57 81 46.4Q76.4 51.6 69 51.2Q59 53 50 50.6Q41 53 31 51.2Q23.6 51.6 19 46.4Z',
+    flowing: 'M17.6 43Q22 55 34 59.4Q39 63 44.6 64.2Q47.6 65 50 67.6Q52.4 65 55.4 64.2Q61 63 66 59.4Q78 55 82.4 43Q77 50 68 50.6Q59 53 50 49.8Q41 53 32 50.6Q23 50 17.6 43Z',
+    square: 'M17.6 44Q20 55 30 59.4Q31.4 64.4 38 64.4H62Q68.6 64.4 70 59.4Q80 55 82.4 44Q78 51.2 69 51Q59 53 50 50.8Q41 53 31 51Q22 51.2 17.6 44Z',
     wavy: 'M18.6 46Q21 54 28.4 56.2Q30.6 62.4 37.4 61.4Q41.4 66.4 46 63.4Q50 67.4 54 63.4Q58.6 66.4 62.6 61.4Q69.4 62.4 71.6 56.2Q79 54 81.4 46Q77 51.4 69 51.2Q59.6 53.4 50 50.8Q40.4 53.4 31 51.2Q23 51.4 18.6 46Z',
-    chin: 'M36 52.4Q43 53.4 50 50.8Q57 53.4 64 52.4Q64.4 60 57 63.4Q53 65.6 50 68.4Q47 65.6 43 63.4Q35.6 60 36 52.4Z',
+    chin: 'M37 52.4Q43 53.4 50 50.8Q57 53.4 63 52.4Q63.4 58.6 57 61.6Q53 63.4 50 65.6Q47 63.4 43 61.6Q36.6 58.6 37 52.4Z',
     full: 'M15.6 40Q17 53 28 59.4Q36 64.6 50 65.4Q64 64.6 72 59.4Q83 53 84.4 40Q80.6 49.6 71 50.2Q59.6 52.8 50 50.6Q40.4 52.8 29 50.2Q19.4 49.6 15.6 40Z',
   };
 
@@ -106,14 +138,12 @@
     robe: 'M50 55C57 55 60 58 61.5 62L64 72.2Q50 74.6 36 72.2L38.5 62C40 58 43 55 50 55Z',
     panel: 'M41.6 56H58.4L60 77.1Q50 77.8 40 77.1Z',
     sash: 'M38.7 61.4Q42 56 48 55L64.4 72.6Q65.3 76.6 62 76.8L53.4 77.4Z',
-    ribbon: 'M38.2 63Q50 65.2 61.8 63L63.7 71Q50 73.4 36.3 71Z',
   };
   const DETAIL = {
     fold: (c) => (c.costume === 'toga' ? flip(FOLD) : FOLD),
     hem: () => 'M35.7 73.2Q50 75.6 64.3 73.2L64.5 74Q65 76.5 62 76.8Q50 78 38 76.8Q35 76.5 35.5 74Z',
     clasp: () => oval(50, 64.6, 2.7, 2.5),
     belt: () => 'M37 67.4Q50 69.8 63 67.4L63.6 70Q50 72.4 36.4 70Z',
-    knot: () => 'M50 66.4L43.4 62.8V71L50 67.8L56.6 71V62.8Z',
   };
 
   /* ═════════ 持ち物。hold＝持つ手の位置（省けば HOLD）。draw(p, 段階, a) ═════════ */
@@ -129,14 +159,15 @@
     } },
     /* 書簡：横にして紐で結んだ巻き */
     roll: { hold: [73, 70], draw: (p, stage, a) => p(box(68, 57, 28, 11, 5.5), 'hair-3') + p(box(69, 58, 26, 9, 4.5), 'paper') + p(oval(91.2, 62.5, 2.2, 3), 'hair-3') + p(box(79, 57, 5, 11) + 'M80 68h3l1.6 8.6l-3.1 -2l-3.1 2Z', a.accent, a.depth) },
-    boxes: { hold: [79, 71], draw: (p, stage, a) => p(box(68, 57, 12.4, 12, 1.4), 'shadow') + p(box(66.8, 54, 14.8, 4.4, 1.4), 'encounter') + p(box(82, 55, 13, 14, 1.4), 'hair-3') + p(box(82.8, 55, 11.4, 13.2, 1), 'paper') + p(box(80.8, 51.4, 15.4, 5, 1.4) + box(87, 58, 3, 4.6), a.accent, a.depth) },
+    /* 巻物の印は、両手か右手で、上下の軸の間に持つ（軸の断面を隠さない）。left は左手の側に持つもの */
+    boxes: { draw: (p, stage, a) => p(box(1.6, 39, 12, 13, 1.4), 'shadow') + p(box(0.4, 36, 14.4, 4.6, 1.4), 'encounter') + p(box(86.4, 39, 12, 13, 1.4), a.accent, a.depth) + p(box(85.2, 36, 14.4, 4.6, 1.4), 'hair-1') },
     staff: { hold: [85.4, 67], draw: (p, stage, a) => p(bar(83.6, 85, 88, 39, 3.4), 'wood') + p(oval(88.2, 37, 3.8, 3.8), 'wood') + p('M85.2 45.6L89.6 46L89.2 50L84.8 49.6Z', a.accent, a.depth) },
     cane: { hold: [80, 63], draw: (p, stage, a) => p(bar(80, 60, 80, 85, 3.6), 'wood') + p(box(72, 56.4, 15.6, 5, 2.5), 'wood') + p(box(78.2, 70, 3.6, 4), a.accent, a.depth) },
     crook: { hold: [84.4, 67], draw: (p, stage, a) => p(bar(83, 85, 86, 41, 3.4), 'wood') + p('M84.3 42.4C82 29 97.4 27.6 97.2 38.6Q96.8 43 92.8 43Q91 42.6 91.4 40.6Q94 40.4 93.8 37.8C93.2 32.6 86.4 34 87.7 42.4Z', 'wood') + p('M84 47L87.4 47.2L87.1 51.4L83.7 51.2Z', a.accent, a.depth) },
-    sheet: { draw: (p, stage, a) => p(box(72.4, 53, 21, 24, 1.6), 'hair-3') + p(box(73.6, 54.2, 18.6, 21.6, 1), 'paper') + p(box(76, 57, 5, 5), a.accent, a.depth) + p(lines(83, [[57, 6.6], [60.4, 6.6]]) + lines(80.6, [[65, 9], [68.6, 9], [72, 6]]), 'hair-3') },
-    signpost: { hold: [84, 70], draw: (p, stage, a) => p(box(82.4, 38, 3.4, 47.4, 1.2), 'wood') + p('M73 41H92.6V49H73L69 45Z', a.accent, a.depth) + p('M76 52H93.6L98 56.2L93.6 60.4H76Z', 'hair-3') + p('M77 53H93.2L96.6 56.2L93.2 59.4H77Z', 'paper') },
-    letter: { hold: [75, 71], draw: (p, stage, a) => p(box(70, 54.6, 26, 18, 1.8), 'hair-3') + p(box(71, 55.6, 24, 16, 1.2), 'paper') + p('M71 55.6H95L83 65.6Z', 'hair-4') + p('M71 55.6L83 64.4L95 55.6V57.4L83 66.4L71 57.4Z', 'hair-3') + p(oval(83, 65, 3.9, 3.7), a.accent, a.depth) },
-    quill: { hold: [77, 69], draw: (p, stage, a) => p('M76.4 80L78.8 63Q78.4 46 95 36.6Q98.4 53 82 65L78 80.4Z', a.accent, a.depth) + p('M76.4 80.4L79.4 63Q82 52 91.4 43Q85 54 81.4 64L78 80.8Z', 'paper') + p('M76 83.4L76.6 77.4L79 78Z', 'ink') },
+    arrows: { draw: (p, stage, a) => p(box(6.8, 42, 2.8, 14, 1.2) + box(90.4, 42, 2.8, 14, 1.2), 'wood') + p('M15 32.6V44H7.4L0.4 38.3L7.4 32.6Z', a.accent, a.depth) + p('M85 32.6V44H92.6L99.6 38.3L92.6 32.6Z', a.accent, a.depth) },
+    lines: { draw: (p) => rows(p, { body: 'open' }) },
+    seal: { draw: (p, stage, a) => p(oval(50, 59.4, 8.4, 8), a.accent, a.depth) + p(oval(50, 59.4, 5, 4.7), 'paper', 0.45) },
+    quill: { draw: (p, stage, a) => p('M91 60Q82 40 95.6 19Q103.4 37 94 57.6L92.8 62Z', a.accent, a.depth) + p('M91.4 61.4Q90.6 44 95 27Q96 44 93.4 61.4Z', 'paper') + p('M91 65L91.2 60L93.8 60.6Z', 'ink') },
     /* 五巻の書物と、つなぐ糸 */
     volumes: { hold: [73.4, 70.6], draw: (p, stage, a) => ['blue-deep', 'paper', 'hair-3', 'blue-deep', 'paper'].map((c, i) => p(box(71 + [0, 1.4, -0.6, 1, 0][i], 52.4 + i * 4.8, 21, 4.3, 1), c)).join('') + p(box(85.6, 51.6, 2.2, 25.2) + 'M85.6 75.4H87.8Q88.4 80 92 82.4L90.6 84Q86 81.4 85.6 75.4Z', a.accent, a.depth) },
     lamp: { hold: [79, 71.4], draw: (p, stage, a) => p('M91.6 57.6Q86.6 51 92.4 43.4Q98 51.4 95 57.6Z', 'hair-3') + p('M92.2 57.4Q90.4 53.4 92.8 50Q95.2 54 94.2 57.4Z', 'paper') + p('M69 62A5 5 0 1 1 74 67.6Q71 67.6 69 62ZM71.6 62.4A2.4 2.4 0 1 0 73.8 60Q71.6 60.4 71.6 62.4Z', a.accent, a.depth) + p('M72 60.4H88Q91 60 91.4 57H96.4Q97 66.4 87 69.4H77Q72 67 72 60.4Z', a.accent, a.depth) + p(box(76, 69, 12, 2.6, 1.2), 'wood') },
@@ -178,7 +209,7 @@
   const painter = (choose) => (d, color, o = 1, first, part) => { const x = choose(color, o, first); return x ? [].concat(d).map((s) => path(s, x[0], x[1], part)).join('') : ''; };
   const brush = (stage) => painter((color, o, first) => (stage > 1 ? [color, o] : first === null ? null : first || (/^accent|^sand|^paper/.test(color) ? PALE : ['encounter', 1])));
 
-  const hair = (p, c, a) => (BODY[c.body].top ? BODY[c.body].top(p, c.hair, a) : p(TOP[c.top], c.hair) + (c.top === 'band' ? p('M20.6 14.6Q50 22 79.4 14.6L81.6 19Q50 27 18.4 19Z', a.accent, a.depth) : '') + (BEARD[c.beard] ? p(BEARD[c.beard], c.hair) : ''));
+  const hair = (p, c, a) => p(TOP[c.top], c.hair) + (c.top === 'band' ? p('M20.6 14.6Q50 22 79.4 14.6L81.6 19Q50 27 18.4 19Z', a.accent, a.depth) : '') + (BEARD[c.beard] ? p(BEARD[c.beard], c.hair) : '');
   const limb = (c) => (c.body === 'head' ? c.skin : c.hair);
   const sleeve = (c) => (c.cloth === 'blue-light' ? c.accent : c.cloth);   /* 水色の袖は背景の水色に溶けるので、差し色にする */
   /* 目・頬・口。小さい形と大きい形で同じ。
@@ -192,9 +223,8 @@
       + eye(39) + eye(61) + p('M46.4 45Q50 49.8 53.6 45Q50 47 46.4 45Z', 'ink', 1, ['ink', 0.35], 'mouth');
   }
   function layer(name, c, stage, ratio) {
-    const p = brush(stage), a = { accent: c.accent, depth: ACCENT[stage] }, t = TONE[c.tone || 'blue'], shape = BODY[c.body].shape;
-    const book = c.body !== 'head', item = ITEM[c.item], [hx, hy] = item.hold || HOLD;
-    const long = !book && /pointed|flowing|square|wavy|full/.test(c.beard);   /* 長い髭の人は、腕を髭の下から出す */
+    const p = brush(stage), a = { accent: c.accent, depth: ACCENT[stage] }, t = TONE[c.tone || 'blue'];
+    const book = c.body !== 'head', item = ITEM[c.item], out = book ? 50 - PAGE[c.body] - 7.6 : 0, [hx, hy] = item.hold || HOLD;
     switch (name) {
       case 'ground': return p(oval(50, 50, 47, 47), t.ground);
       /* 水位：集めた割合の平方根。器の円を薄く敷き、満ちるほど色も濃くなる */
@@ -209,15 +239,16 @@
       case 'rim': return p(oval(50, 50, 49.8, 49.8) + oval(50, 50, 47.4, 47.4), c.accent);
       case 'shadow': return p(oval(50, 86, 17, 2.6), 'shadow', 1, ['shadow', 0.8]);
       case 'extra': return c.extra ? EXTRA[c.extra](p, a) : '';
-      case 'base': return p(bar(45, 75, 45, 82.4), limb(c), 1, undefined, 'leg') + p(bar(55, 75, 55, 82.4), limb(c), 1, undefined, 'leg')
-        + p(oval(44, 83.2, 4.4, 1.8) + oval(56, 83.2, 4.4, 1.8), limb(c), 1, undefined, 'foot')
-        + p(bar(40.6, 63.4, 33, 70), sleeve(c), 1, ['encounter', 1], 'arm') + p(oval(32, 71, 3.2, 3), limb(c), 1, undefined, 'hand')
-        + p(TORSO, c.cloth, 1, ['encounter', 1], 'body') + p(shape, c.skin, 1, ['encounter', 1], 'head');
-      case 'costume': return p(COSTUME[c.costume], 'paper', 1, null) + p(COSTUME[c.costume], a.accent, a.depth, ['bg-circle', 0.4]);
-      case 'detail': return c.detail.map((k) => p(DETAIL[k](c), k === 'belt' ? 'wood' : 'paper')).join('');
-      case 'face': return p(shape, c.skin, 1, ['bg-circle', 0.7]) + hair(p, c, a) + eyes(p, c, book);
+      case 'base': return p(bar(...(book ? [37, 75, 36, 82.4] : [44, 75, 43, 82.4])), limb(c), 1, undefined, 'leg') + p(bar(...(book ? [63, 75, 64, 82.4] : [56, 75, 57, 82.4])), limb(c), 1, undefined, 'leg')
+        + p(oval(book ? 35 : 41.8, 83.2, 4.6, 1.8), limb(c), 1, undefined, 'foot') + p(oval(book ? 65 : 58.2, 83.2, 4.6, 1.8), limb(c), 1, undefined, 'foot')
+        + (book ? page(p, c, { small: true }) + p(arm(out + 10, 57.6, out + 5, 60.6, out, 57.4), sleeve(c), 1, ['encounter', 1], 'arm') + p(oval(out, 56, 3.4, 3.2), limb(c), 1, undefined, 'hand')
+          : p(arm(40.6, 63.4, 34.4, 66, 32.4, 70), sleeve(c), 1, ['encounter', 1], 'arm') + p(oval(32, 71, 3.2, 3), limb(c), 1, undefined, 'hand') + p(TORSO, c.cloth, 1, ['encounter', 1], 'body') + p(HEAD, c.skin, 1, ['encounter', 1], 'head'));
+      case 'costume': return book ? BAND[c.band](p, a) : p(COSTUME[c.costume], 'paper', 1, null) + p(COSTUME[c.costume], a.accent, a.depth, ['bg-circle', 0.4]);
+      case 'detail': return book ? trim(p, c, a) : c.detail.map((k) => p(DETAIL[k](c), k === 'belt' ? 'wood' : 'paper')).join('');
+      case 'face': return (book ? '' : p(HEAD, c.skin, 1, ['bg-circle', 0.7]) + hair(p, c, a)) + eyes(p, c, book);
       /* 持ち物と、それを持つ腕と手。手は小さな丸いミトン形 */
-      case 'item': return p(bar(60, long ? 69 : 64.4, hx - 2, hy - 0.4), sleeve(c), 1, undefined, 'arm') + item.draw(p, stage, a) + p(oval(hx, hy, 3.4, 3.2), limb(c), 1, undefined, 'hand');
+      case 'item': return book ? p(arm(90 - out, 57.6, 95 - out, 60.6, 100 - out, 57.4), sleeve(c), 1, undefined, 'arm') + item.draw(p, stage, a) + p(oval(100 - out, 56, 3.4, 3.2), limb(c), 1, undefined, 'hand')
+        : p(arm(60, 65, (60 + hx) / 2 - 1, Math.max(65, hy) + 1.4, hx - 1, hy), sleeve(c), 1, undefined, 'arm') + item.draw(p, stage, a) + p(oval(hx, hy, 3.4, 3.2), limb(c), 1, undefined, 'hand');
     }
     return '';
   }
@@ -238,14 +269,15 @@
   /* 顔（声の列）。色の付いた姿の、胸から上 */
   function face(name) {
     if (!ok(name, 2)) return '';
-    return svg('pl-face', '12 0 76 76', ['base', 'costume', 'face'].map((l) => `<g class="pf-${l}">${layer(l, CAST[name], 2)}</g>`).join(''));
+    const book = CAST[name].body !== 'head';   /* 巻物は、両端の軸と印まで入れて、人と取り違えない形にする */
+    return svg('pl-face', book ? '-1 -8 102 102' : '12 0 76 76', (book ? ['base', 'costume', 'face', 'item'] : ['base', 'costume', 'face']).map((l) => `<g class="pf-${l}">${layer(l, CAST[name], 2)}</g>`).join(''));
   }
   /* まだ出会っていない人の影：1色で、顔も持ち物も名前も無い */
   function silhouette(name) {
     if (!ok(name, 1)) return '';
     const c = CAST[name], p = painter(() => [TONE[c.tone || 'blue'].still, 1]);
-    const base = layer('base', c, 2).replace(/ data-part="[^"]*"/g, '').replace(/fill="var\([^)]*\)"/g, `fill="var(--pastel-fig-${TONE[c.tone || 'blue'].still})"`);
-    return svg('pl-still', '0 0 100 100', small(base + hair(p, c, { accent: c.accent, depth: 1 }), 0.6));
+    const base = layer('base', c, 2).replace(/ data-part="[^"]*"/g, '').replace(/ opacity="[^"]*"/g, '').replace(/fill="var\([^)]*\)"/g, `fill="var(--pastel-fig-${TONE[c.tone || 'blue'].still})"`);
+    return svg('pl-still', '0 0 100 100', small(base + (c.body === 'head' ? hair(p, c, { accent: c.accent, depth: 1 }) : ''), 0.6));
   }
 
 
@@ -266,96 +298,89 @@
     + [-3, w - 2].map((x) => p(box(x, -2.4, 5, h + 4.8, 2.5), 'wood-shade') + p(box(x, -2.4, 3.2, h + 4.8, 1.6), 'wood')).join('');
   const ruled = (p, x, w, ys) => p(ys.map((y, i) => box(x, y, i === ys.length - 1 ? w * 0.6 : w, 1.8)).join(''), 'hair-3');
   const tome = (p, x, y, w, h, color) => p(box(x, y, w, h, 1.6), shadeOf(color) || 'ink') + p(box(x, y, w, h - 1.6, 1.4), color) + p(box(x + w - 7, y + 1, 7, h - 2.6), 'paper') + p(box(x + w - 7, y + h - 3, 7, 1.4), 'paper-shade');
-  const card = (p, x = -4, w = 108) => p(box(x, 79, w, 26, 5), 'paper-shade') + p(box(x, 79, w, 22.6, 5), 'eye-white') + p(box(x + 9, 86, w - 46, 2.6, 1.3) + box(x + 9, 92, w - 62, 2.6, 1.3), 'hair-4');
+  const card = (p, y) => p(box(-6, y, 112, 20, 5), 'paper-shade') + p(box(-6, y, 112, 16.6, 5), 'eye-white') + p(box(6, y + 6, 50, 2.4, 1.2) + box(6, y + 11, 36, 2.4, 1.2), 'hair-4');
 
   /* 足場と相手。出会いの段階から、淡い姿で描く（持ち物の数には入れない）。a＝差し色 */
   const PERCH = {
-    card: (p) => card(p),
-    steps: (p) => block(p, 2, 84, 96, 6, 14, 'hair-4') + block(p, 56, 78, 36, 5, 7, 'hair-4'),
-    road: (p) => block(p, 0, 84, 100, 7, 11, 'paper', 5) + p(oval(16, 88, 5, 1.4) + oval(74, 88.6, 7, 1.5), 'paper-shade'),
-    quay: (p) => p(box(-2, 94, 104, 10, 5), 'blue-base') + p('M2 97q5 -3 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0v1.8q-5 3 -10 0t-10 0t-10 0t-10 0t-10 0t-10 0t-10 0t-10 0t-10 0Z', 'blue-light') + [18, 72].map((x) => p(box(x, 80, 8, 20, 2), 'wood-shade')).join('') + block(p, 6, 75, 88, 5, 5, 'wood'),
-    sheep: (p) => block(p, -2, 85, 104, 6, 9, 'hair-4', 5) + p([[7, 90], [33, 90], [13, 91], [27, 91]].map(([x, y]) => bar(x, 80, x, y, 4)), 'ink')
+    card: (p) => card(p, 84),
+    edge: (p) => card(p, 78),
+    steps: (p) => block(p, -4, 84, 108, 6, 12, 'hair-4') + block(p, 62, 90, 42, 5, 9, 'hair-4'),
+    road: (p) => block(p, -4, 84, 108, 7, 11, 'paper', 5) + p(oval(14, 88, 5, 1.4) + oval(74, 88.6, 7, 1.5), 'paper-shade'),
+    quay: (p) => p(box(-4, 95, 108, 10, 5), 'blue-base') + p('M2 98q5 -3 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0v1.8q-5 3 -10 0t-10 0t-10 0t-10 0t-10 0t-10 0t-10 0t-10 0t-10 0Z', 'blue-light') + [8, 86].map((x) => p(box(x, 80, 7, 20, 2), 'wood-shade')).join('') + block(p, -2, 76, 104, 5, 5, 'wood'),
+    sheep: (p) => block(p, -6, 84, 112, 6, 10, 'hair-4', 5) + g('translate(-5 -1)', p([[7, 89], [33, 89], [13, 90], [27, 90]].map(([x, y]) => bar(x, 80, x, y, 4)), 'ink')
       + p([[6, 75, 8], [13, 68, 9], [23, 65, 9.6], [33, 68, 9], [38, 76, 8], [30, 82, 9], [18, 83, 10], [8, 81, 7.6]].map(([x, y, r]) => oval(x, y, r, r)), 'hair-4') + p([[7, 72, 7], [14, 66, 8], [23, 63.4, 8.4], [32, 67, 7.6], [22, 75, 11], [12, 76, 8]].map(([x, y, r]) => oval(x, y, r, r)), 'eye-white')
-      + p(oval(1, 73, 6.4, 8), 'hair-3') + p(oval(0.4, 72.2, 5.6, 7), 'hair-4') + p(oval(-1.6, 71.4, 1.1, 1.7) + oval(3, 71.4, 1.1, 1.7), 'ink') + p('M5.6 67.6Q11 66 12 70Q8.6 72.6 6 70.4Z', 'hair-3'),
-    post: (p) => block(p, -4, 85, 108, 6, 10, 'paper', 5) + p(box(87, 0, 7, 88, 2), 'wood-shade') + p(box(87, 0, 4.6, 88, 2), 'wood'),
-    desk: (p) => block(p, -4, 80, 108, 6, 8, 'wood', 3) + p(box(6, 92, 8, 12, 2) + box(86, 92, 8, 12, 2), 'wood-shade'),
-    rock: (p) => p('M-2 100Q-2 86 12 84H88Q102 86 102 100Q102 104 96 104H4Q-2 104 -2 100Z', 'paper-shade') + p('M2 90Q4 84 14 84H86Q96 84 98 90Q84 94 50 93Q16 94 2 90Z', 'paper'),
-    five: (p, a) => [['blue-base', 24, 52], ['paper', 20, 56], ['hair-3', 23, 55], ['blue-base', 18, 60], ['hair-4', 21, 58]].map(([c, x, w], i) => tome(p, x, 77 + i * 5.6, w, 5.8, c)).join(''),
-    lectern: (p) => block(p, -4, 86, 108, 6, 10, 'hair-4', 5) + p(box(84, 72, 6.4, 19), 'wood-shade') + p(box(84, 72, 4, 19), 'wood') + p(box(73, 89, 28, 4.4, 2), 'wood-shade') + p('M66 72H105V79H66Z', 'wood-shade') + p('M65 70.4H105V75.4H65Z', 'wood'),
-    books: (p) => tome(p, -4, 92, 40, 6, 'hair-4') + [['hair-3', 16, 66], ['blue-base', 10, 76], ['paper', 14, 70], ['blue-base', 8, 80]].map(([c, x, w], i) => tome(p, x, 77 + i * 6.8, w, 7, c)).join(''),
-    wall: (p) => p(box(-2, 80, 104, 24, 2), 'sand-deep') + p([-2, 80].map((x) => box(x, 69, 22, 14, 1.6)).join(''), 'sand-deep') + p([-2, 80].map((x) => box(x, 69, 19, 12, 1.4)).join('') + box(-2, 77, 104, 5, 1.4), 'sand-base')
-      + p([[2, 85, 20], [26, 85, 24], [54, 85, 20], [78, 85, 20], [-1, 93, 14], [16, 93, 24], [44, 93, 22], [70, 93, 26]].map(([x, y, w]) => box(x, y, w, 6, 1)).join(''), 'sand-base'),
+      + p(oval(3, 73, 6.4, 8), 'hair-3') + p(oval(2.4, 72.2, 5.6, 7), 'hair-4') + p(oval(0.4, 71.4, 1.1, 1.7) + oval(5, 71.4, 1.1, 1.7), 'ink') + p('M7.6 67.6Q13 66 14 70Q10.6 72.6 8 70.4Z', 'hair-3')),
+    post: (p) => block(p, -4, 84, 110, 6, 10, 'paper', 5) + p(box(89, 2, 7, 86, 2), 'wood-shade') + p(box(89, 2, 4.6, 86, 2), 'wood'),
+    /* 机・書見台・台は、体の右横に置く */
+    desk: (p) => block(p, -6, 84, 112, 5, 9, 'hair-4', 5) + p(box(73, 76, 5, 13, 1.6) + box(99, 76, 5, 13, 1.6), 'wood-shade') + block(p, 69, 70, 39, 4, 4, 'wood'),
+    stand: (p) => card(p, 84) + block(p, 70, 74, 37, 4, 11, 'wood'),
+    rock: (p) => p('M-6 98Q-6 85 10 83H90Q106 85 106 98Q106 103 98 103H2Q-6 103 -6 98Z', 'paper-shade') + p('M-2 89Q0 83 12 83H88Q100 83 102 89Q86 93 50 92Q14 93 -2 89Z', 'paper'),
+    five: (p) => [['blue-base', 12, 64], ['paper', 8, 68], ['hair-3', 11, 67], ['blue-base', 6, 72], ['hair-4', 9, 70]].map(([c, x, w], i) => tome(p, x, 77 + i * 5.6, w, 5.8, c)).join(''),
+    lectern: (p) => block(p, -6, 84, 112, 6, 10, 'hair-4', 5) + p(box(84, 72, 6.4, 17), 'wood-shade') + p(box(84, 72, 4, 17), 'wood') + p(box(74, 86, 27, 4.4, 2), 'wood-shade') + p('M69 70.6H107V77H69Z', 'wood-shade') + p('M68 69H107V73.6H68Z', 'wood'),
+    books: (p) => [['hair-3', 4, 82], ['blue-base', -2, 92], ['paper', 2, 86], ['blue-base', -4, 100]].map(([c, x, w], i) => tome(p, x, 77 + i * 6.8, w, 7, c)).join(''),
+    wall: (p) => p(box(-6, 80, 112, 24, 2), 'sand-deep') + p([-6, 88].map((x) => box(x, 67, 18, 16, 1.6)).join(''), 'sand-deep') + p([-6, 88].map((x) => box(x, 67, 15.4, 14, 1.4)).join('') + box(-6, 77, 112, 5, 1.4), 'sand-base')
+      + p([[-3, 85, 24], [24, 85, 24], [52, 85, 22], [77, 85, 26], [-4, 93, 16], [15, 93, 25], [43, 93, 24], [70, 93, 33]].map(([x, y, w]) => box(x, y, w, 6, 1)).join(''), 'sand-base'),
   };
   /* 持ち物（大きい形）。10% から。手は後から上に重ねる */
   const HOLDING = {
-    letter: (p, a) => g('translate(20 66) rotate(-5)', spread(p, 62, 14, ruled(p, 8, 46, [3.4, 7.2]))) + p('M50 78.4l6 -.6l1 11l-3.4 -2.4l-2.8 3Z', a.shade) + p('M50 78.4l3.6 -.3l.8 9.6l-3.6 2.9Z', a.accent, a.depth),
-    boxes: (p, a) => block(p, 38, 66, 17, 4, 13, 'hair-3') + p(box(36.6, 64, 19.8, 4.6, 1.4), 'hair-4') + block(p, 58, 64, 20, 4, 15, 'paper') + p(box(56.4, 61, 23.2, 6, 1.6), a.shade) + p(box(56.4, 61, 23.2, 4, 1.6) + box(65.6, 67, 4.6, 7, 1), a.accent, a.depth),
+    letter: (p, a) => g('translate(71 55) rotate(4)', spread(p, 33, 21, ruled(p, 7, 19, [5, 9, 13])) + p('M14 20.4H20.6V32L17.4 29L14 32Z', a.shade) + p('M14 20.4H18.4V29.8L17.4 29L14 32Z', a.accent, a.depth)),
+    /* 影（淡い箱）と実体（濃い箱） */
+    boxes: (p, a) => p(box(72, 60, 15, 14, 1.4), 'shadow') + p(box(71, 57, 17, 4.6, 1.4), 'encounter') + p(box(89.4, 60, 16, 14, 1.4), a.shade) + p(box(89.4, 60, 12.6, 14, 1.4), a.accent, a.depth) + p(box(88.4, 56.4, 18, 5, 1.4), 'hair-1') + p(box(95.4, 61.4, 4, 5, 1), 'hair-3'),
     staff: (p, a) => p(bar(93, 90, 99, 32, 4.4), 'wood-shade') + p(bar(92.4, 90, 98.4, 32, 2.8), 'wood') + p(oval(99, 30, 5, 5), 'wood-shade') + p(oval(98.2, 29.2, 4, 4), 'wood') + p('M94.6 42L101 42.7L100.4 48L94 47.3Z', a.accent, a.depth),
-    cane: (p, a) => p(bar(58, 70, 58, 100, 4.6), 'wood-shade') + p(bar(57.4, 70, 57.4, 100, 2.8), 'wood') + p(box(47, 67, 22, 6, 3), 'wood-shade') + p(box(47, 67, 21, 4, 2), 'wood') + p(box(55.6, 84, 4.8, 5), a.accent, a.depth),
-    crook: (p, a) => p(bar(90, 90, 93, 34, 4.4), 'wood-shade') + p(bar(89.4, 90, 92.4, 34, 2.8), 'wood') + p('M90.8 36C87 16 108 14 107.6 29Q107 35 101.6 35Q99 34.4 99.6 31.4Q103 31 102.8 27.6C102 21 94 23 95.2 36Z', 'wood') + p('M89.6 44L95 44.3L94.7 50L89.3 49.7Z', a.accent, a.depth),
-    sermon: (p, a) => p('M58 77H92V98Q86 102 80 98T68 98T58 98Z', 'paper-shade') + p('M58 77H89V95.6Q84 99 79 95.6T67 95.6T58 95.6Z', 'paper') + ruled(p, 63, 20, [86, 90]) + p(box(63, 80, 9, 3.6), a.accent, a.depth),
-    boards: (p, a) => p('M68 -8H102V5H68L61 -1.5Z', a.shade) + p('M68 -8H102V2.8H68L61 -1.5Z', a.accent, a.depth) + p('M76 8H102L109 14.4L102 21H76Z', 'paper-shade') + p('M76 8H102L108 13.4L102 18.8H76Z', 'paper'),
-    sealed: (p, a) => g('rotate(-6 50 72)', p(box(31, 62, 38, 20, 2.4), 'paper-shade') + p(box(31, 62, 38, 17.6, 2.4), 'paper') + p('M32 62H68L50 74.4Z', 'hair-3') + p('M33 62H67L50 72.4Z', 'hair-4') + p(oval(50, 73, 4.8, 4.6), a.shade) + p(oval(49.5, 72.4, 4, 3.8), a.accent, a.depth)),
-    quill: (p, a) => p('M20 79L78 77L84 87L14 88Z', 'paper-shade') + p('M20 79L78 77L82 85L16 86Z', 'paper') + p('M27 80.6L58 79.6L58.4 81.2L26.4 82.2ZM25.4 83.2L50 82.6L50.2 84.2L24.8 84.8Z', 'hair-3')
-      + p('M72 79Q70 52 98 34Q104 58 78 72L74 81Z', a.shade) + p('M72 79Q71 54 97 36.6Q98 56 76.6 70L73.6 80Z', a.accent, a.depth) + p('M71.6 80L76 66Q82 54 92 45Q83 58 78.4 68L73.6 80.6Z', 'paper') + p('M70 84.6L71.2 78L74.4 79Z', 'ink'),
-    scroll: (p, a) => g('translate(78 50) rotate(6)', p(box(0, 0, 25, 40), 'paper') + p(box(21.4, 0, 3.6, 40) + box(0, 0, 25, 3), 'paper-shade') + ruled(p, 4.6, 14, [8, 12.4, 27, 31.4]) + p(box(4.6, 18, 14, 4.4, 1), a.accent, a.depth) + [-3, 38].map((y) => p(box(-3, y, 31, 6, 3), 'wood-shade') + p(box(-3, y, 30, 3.8, 1.9), 'wood')).join('')),
-    thread: (p, a) => p('M66 77H70.4V105H66Z', a.shade) + p('M66 77H69V105H66ZM66 78Q66 68 78 68T92 58L94 60Q90 71.4 79 71.4T69 80Z', a.accent, a.depth),
+    cane: (p, a) => g('translate(20 0)', p(bar(58, 70, 58, 100, 4.6), 'wood-shade') + p(bar(57.4, 70, 57.4, 100, 2.8), 'wood') + p(box(47, 67, 22, 6, 3), 'wood-shade') + p(box(47, 67, 21, 4, 2), 'wood') + p(box(55.6, 84, 4.8, 5), a.accent, a.depth)),
+    crook: (p, a) => g('translate(1 0)', p(bar(90, 90, 93, 34, 4.4), 'wood-shade') + p(bar(89.4, 90, 92.4, 34, 2.8), 'wood') + p('M90.8 36C87 16 108 14 107.6 29Q107 35 101.6 35Q99 34.4 99.6 31.4Q103 31 102.8 27.6C102 21 94 23 95.2 36Z', 'wood') + p('M89.6 44L95 44.3L94.7 50L89.3 49.7Z', a.accent, a.depth)),
+    boards: (p, a) => p('M95 5V18.6H76L68 11.8L76 5Z', a.shade) + p('M95 5V16.4H76L68 10.7L76 5Z', a.accent, a.depth) + p('M87 21V34.6H100L109 27.8L100 21Z', a.shade) + p('M87 21V32.4H100L109 26.7L100 21Z', a.accent, a.depth),
+    quill: (p, a) => p('M72 66.6L98 66L103 71L71 71.4Z', 'paper-shade') + p('M72 66.6L98 66L101.6 69.6L71.4 70Z', 'paper') + p('M76 67.6L88 67.4V68.6L75.6 68.8Z', 'ink', 0.3)
+      + p('M81 62Q72 36 98 12Q109 36 88 58L83.4 66Z', a.shade) + p('M81 62Q73 38 97 15Q104 36 86 56L82.4 64.6Z', a.accent, a.depth) + p('M80.6 65.6Q82 46 94 27Q92 46 82.8 65.6Z', 'paper') + p('M79 69.6L80.2 63.4L83.4 64.6Z', 'ink'),
+    scroll: (p, a) => g('translate(80 42) rotate(4)', p(box(0, 0, 25, 40), 'paper') + p(box(21.4, 0, 3.6, 40) + box(0, 0, 25, 3), 'paper-shade') + ruled(p, 4.6, 14, [8, 12.4, 27, 31.4]) + p(box(4.6, 18, 14, 4.4, 1), a.accent, a.depth) + [-3, 38].map((y) => p(box(-3, y, 31, 6, 3), 'wood-shade') + p(box(-3, y, 30, 3.8, 1.9), 'wood')).join('')),
+    thread: (p, a) => p('M62 77H66.4V105H62Z', a.shade) + p('M62 77H65V105H62ZM62 78Q62 69 76 69.6T90 58.4L92.4 60Q88.6 73 76.4 72.8T65 79Z', a.accent, a.depth),
     lamp: (p, a) => g('translate(9.4 1.4)', p('M91.6 57.6Q85.6 50 92.4 40.4Q99 50.4 95 57.6Z', 'hair-3') + p('M92.2 57.4Q89.8 52.4 92.8 48Q95.8 53 94.2 57.4Z', 'paper')) + g('translate(0 1.4)', p('M67 62A5.4 5.4 0 1 1 73 68Q69 68 67 62ZM70 62.4A2.4 2.4 0 1 0 72.4 60Q70 60.4 70 62.4ZM71 60.4H94Q99 60 100.4 56.4H106Q106.6 68 93 71H78Q71 68 71 60.4Z', a.shade) + p('M71 60.4H94Q99 60 100.4 56.4H106Q104 64 92 66.4H76Q72 64.6 71 60.4Z', a.accent, a.depth)),
-    hexapla: (p, a) => g('translate(24 68) rotate(3)', spread(p, 56, 17, p([0, 2, 4].map((i) => box(6 + i * 7.6, 3, 4.6, 10.4)).join(''), a.accent, a.depth) + p([1, 3, 5].map((i) => box(6 + i * 7.6, 3, 4.6, 10.4)).join(''), 'hair-3'))),
-    history: (p, a) => g('translate(31 71) rotate(-3)', spread(p, 39, 15, ruled(p, 7, 25, [3.2, 6.8]) + p(box(7, 10.4, 8, 3), a.accent, a.depth))),
+    hexapla: (p, a) => g('translate(70 56) rotate(3)', spread(p, 34, 21, p([0, 2, 4].map((i) => box(4.8 + i * 4.2, 3.4, 2.8, 13.6)).join(''), a.accent, a.depth) + p([1, 3, 5].map((i) => box(4.8 + i * 4.2, 3.4, 2.8, 13.6)).join(''), 'hair-3'))),
+    history: (p, a) => g('translate(58 66) rotate(4)', spread(p, 28, 15, ruled(p, 6, 17, [3.4, 7]) + p(box(6, 10.4, 8, 2.6), a.accent, a.depth))),
   };
-  /* ポーズ。lean 体の傾き／tilt 頭の傾き（体に足す）／at ずらす量／legs 脚／left・right 手の位置／perch 足場・相手／hold 持ち物／front 足場が体の手前に来る */
+  /* 体そのものに付く印（傾きも体と同じ）：封印と、開いた説教の行 */
+  const ONBODY = {
+    seal: (p, a) => p(oval(50, 59.4, 9.4, 9), a.shade) + p(oval(49.4, 58.8, 8.2, 7.8), a.accent, a.depth) + p(oval(49.4, 58.8, 4.8, 4.5), 'paper', 0.45),
+    lines: (p, a) => p('M70 60.6H76V84L73 81L70 84Z', a.shade) + p('M70 60.6H74.4V82.4L73 81L70 84Z', a.accent, a.depth),   /* 説教のしおり */
+  };
+  /* ポーズ。hip 腰の位置／k 体の大きさ／lean 体の傾き／tilt 頭の傾き（人だけ。体に足す）／feet 両足／left・right 手の位置／perch 足場・相手／hold 持ち物。
+     足場と持ち物は体の横か下に置き、胴と両脚を隠さない（重なるのは端だけ） */
   const POSE = {
-    offer: { lean: 5, tilt: -8, at: [0, -2], legs: 'step', left: [19, 74], right: [83, 68], perch: 'steps', hold: 'letter' },          /* 書簡を両手で広げて差し出す */
-    hug: { lean: 11, tilt: 3, at: [-8, 3], legs: 'stand', left: [38, 75], right: [80, 73], perch: 'card', hold: 'boxes', front: true },  /* 小箱を抱えて、カードの縁から身を乗り出す */
-    walk: { lean: 7, tilt: -3, at: [-3, -1], legs: 'walk', left: [19, 70], right: [95.4, 66], perch: 'road', hold: 'staff' },             /* 杖をついて歩く */
-    quay: { lean: -3, tilt: 5, at: [0, -1], legs: 'sit', left: [54, 68], right: [60, 66.4], perch: 'quay', hold: 'cane' },              /* 杖に両手を重ね、港の縁に座る */
-    sheep: { lean: -7, tilt: -4, at: [8, 0], legs: 'step', left: [31, 69], right: [91, 65], perch: 'sheep', hold: 'crook', over: true }, /* 羊に寄り添う */
-    peek: { lean: 12, tilt: 5, at: [-8, 5], legs: 'stand', left: [22, 79], right: [79, 79], perch: 'card', hold: 'sermon', front: true }, /* 開いた説教の巻物が、身を乗り出すように丸まる */
-    lean: { lean: 13, tilt: -4, at: [-14, 1], legs: 'cross', left: [24, 73], right: [89, 63], perch: 'post', hold: 'boards' },           /* 二つの道の標識に寄りかかる */
-    embrace: { lean: -5, tilt: 9, at: [0, -1], legs: 'sit', left: [33, 74], right: [68, 71], perch: 'card', hold: 'sealed' },           /* 封をした書簡を抱えて座る */
-    write: { lean: 6, tilt: 3, at: [-3, 1], legs: 'stand', left: [24, 81], right: [75, 73], perch: 'desk', hold: 'quill', front: true },   /* 羽根ペンで巻物に書き留める */
-    point: { lean: 6, tilt: -10, at: [-7, -1], legs: 'step', left: [80, 72], right: [92, 52], perch: 'rock', hold: 'scroll' },            /* 巻物を広げ、行を指差す */
-    thread: { lean: -4, tilt: 7, at: [0, -1], legs: 'sit', left: [23, 77], right: [93, 58], perch: 'five', hold: 'thread' },             /* 五巻の書物の山に座り、つなぐ糸を引く */
-    lectern: { lean: 10, tilt: 2, at: [-15, 1], legs: 'cross', left: [20, 72], right: [70, 70], perch: 'lectern', hold: 'lamp' },         /* 書見台に寄りかかり、ランプに身を寄せる */
-    pile: { lean: 5, tilt: 4, at: [0, -1], legs: 'sit', left: [22, 77], right: [81, 80], perch: 'books', hold: 'hexapla' },              /* 書物の山の縁に座り、六欄の巻物を広げる */
-    wall: { lean: 3, tilt: -7, at: [0, -1], legs: 'sit', left: [30, 80], right: [71, 77], perch: 'wall', hold: 'history' },              /* 城壁の縁に座り、歴史の巻物を膝に置く */
+    offer: { hip: [35, 76.6], k: 0.9, lean: 6, tilt: -5, feet: [[25, 83.4], [44, 83.4]], left: [70, 75], right: [71, 60], perch: 'steps', hold: 'letter' },          /* 書簡を両手で広げて差し出す */
+    hug: { hip: [31, 77], k: 0.76, lean: 9, feet: [[21, 83.4], [43, 83.4]], left: [-4, 47], right: [90, 57], perch: 'stand', hold: 'boxes' },                     /* 二つの小箱を抱えるように、身を乗り出す */
+    walk: { hip: [43, 76.6], k: 0.9, lean: 7, tilt: -4, feet: [[30, 82.6], [58, 83.4]], left: [15, 71], right: [95.4, 63], perch: 'road', hold: 'staff' },        /* 杖をついて歩く */
+    quay: { hip: [42, 77], k: 0.9, lean: 4, tilt: -3, feet: [[33, 87.4], [51, 87.4]], left: [75, 69], right: [80, 65.6], perch: 'quay', hold: 'cane' },          /* 杖に両手を重ね、港の縁に座る */
+    sheep: { hip: [62, 76.6], k: 0.88, lean: -7, tilt: 1, feet: [[53, 83.4], [71, 83.4]], left: [31, 66], right: [93, 63], perch: 'sheep', hold: 'crook' },     /* 羊に寄り添う */
+    peek: { hip: [48, 76.6], k: 0.84, lean: 9, feet: [[36, 83.4], [61, 83.4]], left: [3, 44], right: [104, 54], perch: 'card', hold: 'lines' },                  /* 開いた説教の巻物が、身を乗り出す */
+    lean: { hip: [33, 77], k: 0.76, lean: 8, feet: [[22, 83.4], [45, 83.4]], left: [-3, 47], right: [91, 37.4], perch: 'post', hold: 'boards' },                   /* 二つの道の標識に寄りかかる */
+    embrace: { hip: [50, 77.6], k: 0.82, lean: -8, feet: [[38, 88], [62, 88]], left: [10, 57], right: [58, 66], perch: 'edge', hold: 'seal' },                    /* 封を破るように、身を乗り出して座る */
+    write: { hip: [31, 77], k: 0.76, lean: 7, feet: [[21, 83.4], [43, 83.4]], left: [-4, 47], right: [82, 59], perch: 'desk', hold: 'quill' },                   /* 羽根ペンで書き留める */
+    point: { hip: [39, 76.4], k: 0.9, lean: 7, tilt: -6, feet: [[28, 82.6], [49, 82.6]], left: [80, 73], right: [80, 55], perch: 'rock', hold: 'scroll' },        /* 巻物を広げ、行を指差す */
+    thread: { hip: [42, 77], k: 0.9, lean: -4, tilt: 6, feet: [[32, 87.4], [52, 87.4]], left: [11, 76], right: [91, 58], perch: 'five', hold: 'thread' },         /* 五巻の書物の山に座り、つなぐ糸を引く */
+    lectern: { hip: [36, 76.6], k: 0.9, lean: 9, tilt: -3, feet: [[25, 83.4], [46, 83.4]], left: [12, 72], right: [71, 68.4], perch: 'lectern', hold: 'lamp' },   /* 書見台に寄りかかり、ランプに身を寄せる */
+    pile: { hip: [37, 77], k: 0.9, lean: 5, tilt: 1, feet: [[27, 87.4], [47, 87.4]], left: [6, 76.4], right: [71, 61], perch: 'books', hold: 'hexapla' },          /* 書物の山の縁に座り、六欄の巻物を広げる */
+    wall: { hip: [38, 77], k: 0.9, lean: -3, tilt: 5, feet: [[29, 87.4], [48, 87.4]], left: [13, 76], right: [72, 66], perch: 'wall', hold: 'history' },          /* 城壁の縁に座り、歴史の巻物を膝の脇に置く */
   };
-  const LEGS = { stand: [[45, 75, 45, 82.4], [55, 75, 55, 82.4]], walk: [[45, 74, 37, 81], [54, 74, 62, 81.6]], step: [[45, 75, 44, 82.4], [55, 74, 60, 78]], cross: [[45, 75, 50, 82.4], [55, 75, 46, 82.4]], sit: [[44, 77, 40, 84.4], [56, 77, 60, 84.4]] };
-  const turn = ([x, y], deg, [cx, cy], [dx, dy]) => { const t = deg * Math.PI / 180, u = x - cx, v = y - cy; return [n2(cx + u * Math.cos(t) - v * Math.sin(t) + dx), n2(cy + u * Math.sin(t) + v * Math.cos(t) + dy)]; };
-  /* ゆるく曲がった棒（両端は丸い）。(mx, my) は一番曲がる点 */
-  const bow = (x1, y1, mx, my, x2, y2, w = 3.6) => {
-    const r = w / 2, cx = 2 * mx - (x1 + x2) / 2, cy = 2 * my - (y1 + y2) / 2, nrm = (dx, dy) => { const l = Math.hypot(dx, dy); return [-dy / l * r, dx / l * r]; };
-    const [ax, ay] = nrm(cx - x1, cy - y1), [bx, by] = nrm(x2 - x1, y2 - y1), [ex, ey] = nrm(x2 - cx, y2 - cy);
-    return `M${n2(x1 + ax)} ${n2(y1 + ay)}Q${n2(cx + bx)} ${n2(cy + by)} ${n2(x2 + ex)} ${n2(y2 + ey)}A${r} ${r} 0 0 0 ${n2(x2 - ex)} ${n2(y2 - ey)}Q${n2(cx - bx)} ${n2(cy - by)} ${n2(x1 - ax)} ${n2(y1 - ay)}A${r} ${r} 0 0 0 ${n2(x1 + ax)} ${n2(y1 + ay)}Z`;
-  };
-  /* 肘で曲がる腕と、小さな丸い手。太さは小さい形と同じ */
-  function reach(p, c, from, to, side, name) {
-    const [x1, y1] = from, [x2, y2] = to, l = Math.hypot(x2 - x1, y2 - y1), k = Math.min(5, l * 0.2) * side, mx = n2((x1 + x2) / 2 - (y2 - y1) / l * k), my = n2((y1 + y2) / 2 + (x2 - x1) / l * k), s = sleeve(c), h = limb(c);
-    return p(bow(x1, y1, mx, my, x2, y2), s, 1, undefined, 'arm') + p(oval(x2, y2, 4, 3.8), shadeOf(h) || h, 1, undefined, name) + (shadeOf(h) ? p(oval(n2(x2 - 0.5), n2(y2 - 0.5), 3.3, 3.1), h) : '');
+  /* 肩から出て、肘で一度曲がり、丸い手で終わる腕 */
+  function reach(p, c, [x1, y1], [x2, y2]) {
+    const l = Math.hypot(x2 - x1, y2 - y1), h = limb(c), o = Math.min(8, l * 0.28) * (x2 < x1 ? -1 : 1) / l, ex = n2((x1 + x2) / 2 - (y2 - y1) * o), ey = n2((y1 + y2) / 2 + (x2 - x1) * o);   /* 肘は下の側へ */
+    return p(arm(x1, y1, ex, ey, x2, y2), sleeve(c), 1, undefined, 'arm') + p(oval(x2, y2, 4, 3.8), shadeOf(h) || h, 1, undefined, 'hand') + (shadeOf(h) ? p(oval(n2(x2 - 0.5), n2(y2 - 0.5), 3.3, 3.1), h) : '');
   }
   function posed(c, stage) {
-    const p = stage > 1 ? vivid : pale, q = POSE[c.pose], a = { accent: c.accent, shade: shadeOf(c.accent) || c.accent, depth: ACCENT[stage] }, B = BODY[c.body], book = c.body !== 'head', hip = [50, 77];
-    const long = !book && /pointed|flowing|square|wavy|full/.test(c.beard), sy = long ? 68.4 : 64;
-    const legs = LEGS[q.legs].map(([x1, y1, x2, y2]) => { const [u, v] = [n2(x1 + q.at[0]), n2(x2 + q.at[0])]; return p(bar(u, y1, v, y2), limb(c), 1, undefined, 'leg') + p(oval(n2(v + (q.legs === 'walk' ? 1.4 : 0)), n2(y2 + 0.9), 4.6, 2), shadeOf(limb(c)) || limb(c), 1, undefined, 'foot'); }).join('');
-    const torso = thick(p, TORSO, c.cloth, 1, [40, 58], 0.95, 'body') + p('M39 61Q50 71 61 61L63 66.6Q50 75.6 37 66.6Z', shadeOf(c.cloth) || c.cloth, 1, null)   /* 頭が体に落とす影 */
-      + thick(p, COSTUME[c.costume], c.accent, 1, [42, 57], 0.95) + (stage >= 3 ? c.detail.map((k) => p(DETAIL[k](c), k === 'belt' ? 'wood' : 'paper')).join('') : '');
-    /* 頭：下と右に陰影の面。髪・髭・巻き軸も同じ考え方 */
-    const headShape = book ? thick(p, B.shape, c.skin, 1, [26, 12], 0.955, 'head') : p(B.shape, shadeOf(c.skin), 1, undefined, 'head') + p(oval(48.6, 31.2, 32.8, 25.4), c.skin);
-    const mane = book ? tops(p, c, a) : thick(p, TOP[c.top], c.hair, 1, [22, 8], 0.965) + (c.top === 'band' ? p('M20.6 14.6Q50 22 79.4 14.6L81.6 19Q50 27 18.4 19Z', a.accent, a.depth) : '') + (BEARD[c.beard] ? thick(p, BEARD[c.beard], c.hair, 1, [42, 42], 0.955) : '');
-    const head = g(`rotate(${q.tilt} 50 60)`, headShape + mane + eyes(stage > 1 ? vivid : brush(1), c, book));
-    const upper = g(`translate(${q.at.join(' ')}) rotate(${q.lean} ${hip.join(' ')})`, torso + head);
-    const perch = `<g data-part="perch">${PERCH[q.perch](p, a)}</g>`, hold = stage > 1 ? `<g data-part="hold">${HOLDING[q.hold](p, a)}</g>` : '';
-    const arms = reach(p, c, turn([40, sy], q.lean, hip, q.at), q.left, 1, 'hand') + reach(p, c, turn([60, sy], q.lean, hip, q.at), q.right, -1, 'hand');
-    const touch = p(oval(n2(50 + q.at[0]), q.legs === 'sit' ? 79 : 85.6, q.legs === 'sit' ? 17 : 15, 2.2), 'shadow', q.legs === 'sit' ? 0.7 : 1, ['shadow', 1]);   /* 足場に落ちる影 */
-    return p(oval(50, 102.4, 46, 3.2), 'shadow', 0.7, ['shadow', 0.6]) + (q.front ? legs + upper + perch : perch + touch + legs + upper) + hold + arms;
-  }
-  /* 書物の頭の飾り（軸・折り返し・封）に陰影を足す */
-  function tops(p, c, a) {
-    const flat = (d, color, o, first, part) => p(d, color, o, first, part), base = BODY[c.body].top(flat, c.hair, a), s = shadeOf(c.hair);
-    const under = c.body === 'scroll' ? box(17, 11.4, 66, 3.6, 1.8) + box(17, 57, 66, 3.6, 1.8) : c.body === 'open' ? box(21.6, 8, 3.4, 50, 1.7) + box(81.6, 8, 3.4, 50, 1.7) : '';
-    const cast = c.body === 'scroll' ? p('M22 15H78L77.8 19Q50 21 22.2 19Z', 'paper-shade') : c.body === 'open' ? p('M25 46Q50 50 75 46V54.2Q50 57.6 25 54.2Z', 'paper-shade') + p('M25 44.6Q50 48.6 75 44.6V48.4Q50 52 25 48.4Z', 'paper') : p('M16 12L46 26.4Q50 28 54 26.4L84 12V15L54 29.4Q50 31 46 29.4L16 15Z', 'paper-shade');
-    return cast + base + (s && under ? p(under, s) : '');
+    const p = stage > 1 ? vivid : pale, q = POSE[c.pose], a = { accent: c.accent, shade: shadeOf(c.accent) || c.accent, depth: ACCENT[stage] }, book = c.body !== 'head', { hip, k } = q, t = q.lean * Math.PI / 180;
+    const at = (x, y) => { const u = (x - 50) * k, v = (y - 77) * k; return [n2(hip[0] + u * Math.cos(t) - v * Math.sin(t)), n2(hip[1] + u * Math.sin(t) + v * Math.cos(t))]; };   /* 体の座標 → 絵の座標 */
+    const face = eyes(stage > 1 ? vivid : brush(1), c, book), side = book ? 50 - PAGE[c.body] + 2 : 39.6;
+    const legs = q.feet.map(([x, y], i) => { const [u, v] = at((book ? [37, 63] : [44, 56])[i], 75); return p(bar(u, v, x, y), limb(c), 1, undefined, 'leg') + p(oval(n2(x + (i ? 1.2 : -1.2)), n2(y + 0.8), 4.8, 2.1), shadeOf(limb(c)) || limb(c), 1, undefined, 'foot'); }).join('');
+    const mark = ONBODY[q.hold] && stage > 1 ? `<g data-part="hold">${ONBODY[q.hold](p, a)}</g>` : '';
+    const upper = book ? page(p, c) + BAND[c.band](p, a, true) + (stage >= 3 ? trim(p, c, a) : '') + mark + face
+      : thick(p, TORSO, c.cloth, 1, [40, 58], 0.95, 'body') + p('M39 61Q50 71 61 61L63 66.6Q50 75.6 37 66.6Z', shadeOf(c.cloth) || c.cloth, 1, null)   /* 頭が体に落とす影 */
+        + thick(p, COSTUME[c.costume], c.accent, 1, [42, 57], 0.95) + (stage >= 3 ? c.detail.map((d) => p(DETAIL[d](c), d === 'belt' ? 'wood' : 'paper')).join('') : '')
+        + g(`rotate(${q.tilt} 50 60)`, p(HEAD, shadeOf(c.skin), 1, undefined, 'head') + p(oval(48.6, 31.2, 32.8, 25.4), c.skin)
+          + thick(p, TOP[c.top], c.hair, 1, [22, 8], 0.965) + (c.top === 'band' ? p('M20.6 14.6Q50 22 79.4 14.6L81.6 19Q50 27 18.4 19Z', a.accent, a.depth) : '') + (BEARD[c.beard] ? thick(p, BEARD[c.beard], c.hair, 1, [42, 42], 0.955) : '') + face);
+    const hold = !mark && stage > 1 ? `<g data-part="hold">${HOLDING[q.hold](p, a)}</g>` : '';
+    const sits = q.feet[0][1] > 85, touch = p(oval(hip[0], sits ? 79 : 85, sits ? 17 : 16, 2.1), 'shadow', sits ? 0.7 : 1, ['shadow', 1]);   /* 足場に落ちる影 */
+    return p(oval(50, 102.4, 46, 3.2), 'shadow', 0.7, ['shadow', 0.6]) + `<g data-part="perch">${PERCH[q.perch](p, a)}</g>` + touch + legs
+      + g(`translate(${hip.join(' ')}) rotate(${q.lean}) scale(${k}) translate(-50 -77)`, upper) + hold + reach(p, c, at(side, book ? 58 : 66), q.left) + reach(p, c, at(100 - side, book ? 58 : 66), q.right);
   }
   const behindAt = (inner) => g('translate(-4 -5) scale(1.08)', inner);
   function scene(name, stage) {
@@ -367,8 +392,8 @@
     return svg('pl-scene-pic', '-10 -14 120 120', path(box(-6, 0, 112, 98, 20), 'bg-cream', 1) + behindAt(bg) + (stage === 1 ? `<g transform="translate(5 9.4) scale(.9)" opacity="0.8">${body}</g>` : body) + extra, name).replace('<svg ', `<svg data-stage="${stage}" `);
   }
   const SECOND = {   /* 100% で足す2つ目。羊と書見台は、大きい形では足場・相手として初めからある */
-    letters: (p, a) => p(box(4, 72, 25, 7.4, 1.4) + box(5, 78, 23, 7.4, 1.4), 'paper-shade') + p(box(4, 72, 25, 5.6, 1.4) + box(5, 78, 23, 5.8, 1.4), 'paper') + p(box(14, 72, 4.6, 13.4), a.shade) + p(box(14, 72, 3, 13.4), a.accent) + p(oval(19, 70, 4, 3.8), 'skin-2-shade') + p(oval(18.5, 69.5, 3.3, 3.1), 'skin-2'),
-    inkpot: (p) => p('M-1 83H13V86H11.6Q14.6 92.4 10 92.4H2Q-2.6 92.4 .4 86H-1Z', 'ink') + p(box(-1, 82, 14, 2.2, 1.1), 'hair-1'),
+    letters: (p, a) => g('translate(-2 1)', p(box(4, 72, 25, 7.4, 1.4) + box(5, 78, 23, 5.4, 1.4), 'paper-shade') + p(box(4, 72, 25, 5.6, 1.4) + box(5, 78, 23, 4, 1.4), 'paper') + p(box(14, 72, 4.6, 11.4), a.shade) + p(box(14, 72, 3, 11.4), a.accent)) + p(oval(15, 71, 4, 3.8), 'skin-2-shade') + p(oval(14.5, 70.5, 3.3, 3.1), 'skin-2'),
+    inkpot: (p) => g('translate(-4 -9.6)', p('M-1 83H13V86H11.6Q14.6 92.4 10 92.4H2Q-2.6 92.4 .4 86H-1Z', 'ink') + p(box(-1, 82, 14, 2.2, 1.1), 'hair-1')),
   };
 
   /* ═════════ 文書の棚 ═════════
