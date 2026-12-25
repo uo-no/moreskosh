@@ -228,7 +228,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await waitReady(page);
       const d = await read(page);
       /* ITEMS 12件のうち、自分の訳文（translation）の1件は件数に入れない */
-      check(`D10 ${name}：状態の1行は記録の件数（訳文は数えない）と、記録の面への入口`, d.state === '記録 11件' && d.stateLink === '/prep/rom/8-28#m=collected', JSON.stringify({ s: d.state, l: d.stateLink }));
+      check(`D10 ${name}：状態の1行は記録の件数（訳文は数えない）。入口は置かない（#801：「最新の記録の面を開く」「書き出し・削除」は外した。書き出しは右上のメニュー）`, d.state === '記録 11件' && d.stateLink === null, JSON.stringify({ s: d.state, l: d.stateLink }));
       const notes = await page.textContent('#dsh-shelf-notes');
       check(`D10 ${name}：棚の下に「記録」と「自分の訳文」の違い。別の端末の訳文が無ければ、保存先の注記は出さない`, /「記録」は/.test(notes) && !/別の端末/.test(notes), notes);
       const find = async (q) => { await page.fill('#dsh-past-q', q); return page.$$eval('#dsh-past .dsh-item', (as) => as.length); };
@@ -237,7 +237,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       check(`D10 ${name}：箇所名・語・メモの言葉で当たり、自分の訳文（本文・訳文だけの箇所）は当たらない`, got.book === 1 && got.full === 6 && got.ch === 7 && got.ownTr === 0 && got.ownPlace === 0 && got.lemma === 1 && got.body === 1 && got.acctTr === 0 && /記録のない箇所/.test(none), JSON.stringify(got));
       /* #773：入口は入力欄と「開く」だけで、1行。一覧アイコンも書・章の選択欄も無い */
       const row = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const q = r('dsh-q'), g = r('dsh-find-go'); const sec = document.getElementById(innerWidth > 760 ? 'dsh-find-sec' : 'dsh-dock'); const mid = (x) => x.top + x.height / 2; return { line: Math.abs(mid(q) - mid(g)) <= 1 && g.left >= q.right, buttons: Array.from(sec.querySelectorAll('button')).map((b) => b.textContent).join(), fields: sec.querySelectorAll('input, select').length, msg: document.getElementById('dsh-msg').textContent, over: document.documentElement.scrollWidth - innerWidth }; });
-      check(`#773 ${name}：箇所を開く入口は入力欄と「開く」だけ（1行、選択欄なし）`, row.line && row.buttons === '開く' && row.fields === 1 && row.msg === '' && row.over <= 0, JSON.stringify(row));
+      check(`#773 ${name}：箇所を開く入口は入力欄と「この箇所を開く」だけ（1行、選択欄なし）`, row.line && row.buttons === 'この箇所を開く' && row.fields === 1 && row.msg === '' && row.over <= 0, JSON.stringify(row));
       const hrefs = await page.$$eval('#dsh-recent .dsh-item', (a) => a.map((x) => x.getAttribute('href')));
       await Promise.all([page.waitForURL((u) => u.pathname === hrefs[0], { timeout: 15000 }), page.click('#dsh-recent .dsh-item')]);
       check(`D10 ${name}：棚のカード・履歴の行からその箇所が開く`, new URL(page.url()).pathname === hrefs[0] && page.errors.length === 0, page.url());

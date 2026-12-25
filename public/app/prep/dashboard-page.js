@@ -306,10 +306,7 @@
   function renderState(recs) {
     const parts = [`記録 ${recs.length >= 1000 ? '1000件以上' : recs.length + '件'}`];
     if (PAST.lookups != null) parts.push(`保存した探し方 ${PAST.lookups}件`);
-    const latest = recs[0];
-    $('dsh-state').innerHTML = `<span>${esc(parts.join('・'))}</span>`
-      + (latest ? `<a class="dsh-chip app-btn app-btn--sm" href="${esc(placeHref(latest.book, latest.chapter, Number(latest.verse), Number(latest.verse_end || latest.verse)) + '#m=collected')}">最新の記録の面を開く</a>` : '')
-      + (isMobile() ? '' : '<a class="dsh-chip app-btn app-btn--sm" href="/account?return=%2Fprep%2Fdashboard#records">書き出し・削除</a>');   /* #840：スマホ幅には書き出しの入口を置かない（右上のメニューにある） */
+    $('dsh-state').innerHTML = `<span>${esc(parts.join('・'))}</span>`;   /* #801：書き出し・削除の入口は右上のメニューの「記録の書き出し・削除」だけ */
   }
   let pastItems = null;
   function renderPast(items) {
