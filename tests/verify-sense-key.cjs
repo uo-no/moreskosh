@@ -107,6 +107,22 @@ check('1つの番号を2語で使う項目の見出しが語ごとに分かれ�
 const shown = (n, lemma) => rl.lookup('grc:G' + n, { lemma }).glosses.join('・');
 check('短い意味の並びにも、同じ番号の別の語の訳が混じらない', shown('689', 'Ἀδμίν') === 'アデミン' && shown('689', 'Ἀράμ') === 'アラム' && shown('1176', 'δεκαοκτώ') === '十八' && !shown('1081', 'γέννημα').includes('産物') && !shown('1081', 'γένημα').includes('子孫') && !shown('1904', 'ἐπέρχομαι').includes('臨む'));
 
+/* 本人が確定した日本語の値（キュー #844）。前の値に戻っていないか */
+{
+  const want = { 'ἐπειδή': '〜なので', 'βέλτιον': 'いっそう良く', 'ἐγκάθετος': '回し者', 'θύϊνος': 'テュイア材の', 'νυμφών': '婚礼の間', 'Πτολεμαΐς': 'プトレマイス' };
+  const at = { 'LUK 7:1!1': '〜したとき', 'ACT 4:28!9': '予定する' };
+  const seen = [], off = [];
+  const dir = 'public/bible_data/nt/';
+  for (const b of fs.readdirSync(path.join(ROOT, dir))) for (const f of fs.readdirSync(path.join(ROOT, dir + b)))
+    for (const t of JSON.parse(read(dir + b + '/' + f))) {
+      const v = at[t.ref] || want[t.lemma];
+      if (!v) continue;
+      seen.push(t.ref);
+      if (t.japanese !== v) off.push(`${t.ref} ${t.japanese}`);
+    }
+  check('確定した日本語の値18か所（#844）', seen.length === 18 && !off.length, `${seen.length} ${off.join(' / ')}`);
+}
+
 /* 同じ番号に行の無い別の語・短い英語・見出し語の取り違え（キュー #844） */
 const en = (n, lemma) => ctx._enSenseText('grc:G' + n, lemma), short = (n, lemma) => ctx._enShortGloss('grc:G' + n, lemma);
 check('δεκαοκτώ は eighteen・十八、δέκα は ten・十のまま', en('1176', 'δεκαοκτώ') === 'eighteen' && short('1176', 'δεκαοκτώ') === 'eighteen' && en('1176', 'δέκα') === 'ten' && en('1176') === 'ten' && pickFn(lite['grc:G1176'], 'δεκαοκτώ').abbottSmith.startsWith('【語義】十八。') && pickFn(lite['grc:G1176'], 'δέκα').abbottSmith.startsWith('【語義】十。')
