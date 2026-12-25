@@ -1145,7 +1145,7 @@ function showHowToUse() {
 
             <section>
                 <h3>使い方</h3>
-                <p>Bible Green は、ギリシャ語が読めなくても、原語のニュアンスまで日本語で読める聖書アプリです。使い方は3つだけです。</p>
+                <p>BibleGreen は、ギリシャ語が読めなくても、原語のニュアンスまで日本語で読める聖書アプリです。使い方は3つだけです。</p>
             </section>
 
             <section>
