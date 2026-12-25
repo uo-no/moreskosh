@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const PUB = path.join(__dirname, '..', 'public');
 /* public/ の .js は type: module のため require できないので、読み込んで評価する */
 const mod = (f, pre) => { const m = { exports: {} }; new Function('module', (pre || '') + fs.readFileSync(path.join(PUB, f), 'utf8'))(m); return m.exports; };
-const PI = mod('app/pastel/pastel-index.js'), C = mod('app/pastel/pastel-collection.js'), AU = mod('app/pastel/pastel-authors.js'), CD = mod('app/compare/compare-data.js');
+const PI = mod('app/pastel/pastel-index.js'), C = mod('app/pastel/pastel-collection.js'), AU = mod('app/pastel/pastel-authors.js'), FG = mod('app/pastel/pastel-figure.js'), CD = mod('app/compare/compare-data.js');
 const books = fs.readFileSync(path.join(PUB, 'app/state/book-data.js'), 'utf8');
 const AE = mod('app/account/account-export.js', books + ';\n');
 const json = (f) => JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/pastel', f + '.json'), 'utf8'));
@@ -42,6 +42,34 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('文書の棚：出会った教父の引用がすべて、重ならずに、その人の文書へ入る', eq(sh.flatMap((a) => a.works.flatMap((w) => w.quotes.map((q) => q.id))).sort(), [...ids].sort())
     && sh.every((a) => a.works.every((w) => w.quotes.every((q) => q.author_en === a.key && q.doc === w.doc && q.rows.length))));
   check('棚は時代順で、ヨセフスは混ざらない', sh.length === names.length && sh.every((a, i) => !i || sh[i - 1].order <= a.order) && C.shelves(PI, ix, rows, 'josephus').every((a) => a.key === 'Josephus'));
+
+  /* 段階（#851） */
+  check('段階：0件・1件・各境目の直前と直後・全部（母数407と、割り切れる母数10・100）', eq([0, 1, 40, 41, 162, 163, 325, 326, 406, 407].map((n) => C.stageOf(n, 407)), [0, 1, 1, 2, 2, 3, 3, 4, 4, 5])
+    && eq([0, 1, 3, 4, 7, 8, 9, 10].map((n) => C.stageOf(n, 10)), [0, 2, 2, 3, 3, 4, 4, 5]) && eq([9, 10, 39, 40, 79, 80, 99, 100].map((n) => C.stageOf(n, 100)), [1, 2, 2, 3, 3, 4, 4, 5]));
+  check('段階：母数が小さいと重なる（3件なら 1・2・3件で 10%・40%・全部。1件なら1件で全部）', eq([1, 2, 3].map((n) => C.stageOf(n, 3)), [2, 3, 5]) && C.stageOf(1, 1) === 5 && C.stageOf(0, 0) === 0);
+  const byAuthor = {};
+  for (const [id, x] of Object.entries(ix.excerpts)) (byAuthor[ix.docs[x[0]].author_en] = byAuthor[ix.docs[x[0]].author_en] || []).push(id);
+  const has = (key, n, extra) => ({ id: key + n, quotes: byAuthor[key].slice(0, n).concat(extra || []).map((id) => ({ id })) });
+  const P0 = C.progress(ix, []);
+  check('段階：母数は索引の抜粋の総数（著者ごとの合計が全抜粋と一致）。何も無ければ全員0', [...P0.values()].every((a) => a.total === byAuthor[a.key].length && a.stage === 0 && a.got === 0) && [...P0.values()].reduce((n, a) => n + a.total, 0) === Object.keys(ix.excerpts).length);
+  const nO = byAuthor.Origen.length, tenO = Math.ceil(nO / 10), pO = (rs) => C.progress(ix, rs).get('Origen');
+  check('段階：同じ抜粋に何度出会っても1件、索引に無い ID は数えない', pO([has('Origen', tenO - 1), has('Origen', tenO - 1), has('Origen', 1, ['PL-T3b-9999', 'constructor', undefined])]).got === tenO - 1
+    && pO([has('Origen', tenO - 1), has('Origen', 1, ['PL-T3b-9999'])]).stage === 1 && pO([has('Origen', tenO)]).stage === 2 && pO([has('Origen', nO)]).stage === 5 && pO([{ id: 'x' }]).stage === 0);
+  check('段階：ヨセフスも同じ数え方', C.progress(ix, [has('Josephus', Math.ceil(byAuthor.Josephus.length * 0.4))]).get('Josephus').stage === 3);
+  const o9 = has('Origen', tenO - 1), o10 = has('Origen', tenO);
+  check('知らせ：段階が上がった著者だけ。初めての出会いと、上がらないときは出さない', C.grown(ix, [o9], [o9, o10]).key === 'Origen' && !C.grown(ix, [o9], [o9, o9]) && !C.grown(ix, [], [o10]) && !C.grown(ix, [o10], [o10, has('Polycarp of Smyrna', 4)]));
+  check('知らせ：同時に上がったら、最も進んだ1人', C.grown(ix, [o9, has('Polycarp of Smyrna', 1)], [o10, has('Polycarp of Smyrna', 4)]).key === 'Polycarp of Smyrna');
+  const hits = (id, g) => Object.values(ix.verses).flatMap((c) => Object.values(c)).flatMap((v) => Object.values(v)).flat().filter((x) => x[0] === id && x[1] === g).length;
+  check('代表の引用：直接引用の当たりの節が最も多いもの、同点は ID 順。直接引用が無い著者は言及から', Object.keys(byAuthor).every((k) => {
+    const r = C.representative(PI, ix, k), g = byAuthor[k].some((id) => hits(id, 'A')) ? 'A' : 'B';
+    const best = byAuthor[k].map((id) => [id, hits(id, g)]).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))[0][0];
+    return r.id === best && r.grade === g && jaOf(r.file)[r.id];
+  }) && C.representative(PI, ix, 'Martyrdom of Polycarp (anonymous)').grade === 'B');
+  const fills = (svg) => [...svg.matchAll(/data-fill x="[\d.]+" y="\d+" width="([\d.]+)"/g)].reduce((s, m) => s + +m[1], 0);
+  check('棚の埋まり具合は、割合に比例する', [0, 1 / 407, 0.1, 0.4, 0.8, 1].every((r) => Math.abs(fills(FG.shelf(r, 1)) - r * 24 * 8) < 0.01));
+  const pics = names.map((k) => [1, 2, 3, 4, 5].map((s) => FG.figure(k, AU[k].land, s)));
+  check('姿：5段階がすべて違う形で、文字・数字の表示が無い', pics.every((l) => new Set(l).size === 5 && l.every((s) => !/<text|<title/.test(s))));
+  check('姿：書いた人の分からない文書は人の形にしない。不明・説だけの土地は背景に描かない', names.filter(FG.isDocument).length === 5 && pics.every((l, i) => /<circle/.test(l[4]) !== FG.isDocument(names[i])) && names.every((k) => !!FG.scene(AU[k].land) === !/不明|説/.test(AU[k].land)));
 
   const e = made[2].r.fathers[0], ja = json(e.file).ja[e.id], text = C.copyText(e, ja);
   const rec = CD.pastelRow({ book: 'ISA', ch: 53 }, Math.min(...e.main), e.id, text);

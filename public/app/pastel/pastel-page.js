@@ -122,13 +122,15 @@
   }
 
   /* ───────── 保存（#831） ───────── */
-  function saveLine(text, button, first) {
+  function saveLine(text, button, first, up) {
     $('pl-save').hidden = !text && !(S.on && !rec.id);
     $('pl-save-t').textContent = text;
     $('pl-save-go').hidden = !(button || (!text && S.on && !rec.id));
     $('pl-save-go').textContent = button || 'アカウントに保存する';
     $('pl-first').hidden = !(first && first.length);
     $('pl-first').textContent = first && first.length ? '初めての出会い：' + first.join('、') : '';
+    $('pl-grown').hidden = !up;
+    $('pl-grown').textContent = !up ? '' : window.PastelAuthors[up.key] ? `${up.name}の姿がはっきりしてきました` : `${up.name}の棚が埋まってきました`;   /* 紹介の無いヨセフスは棚だけ */
   }
   async function saveNow() {
     const it = rec;
@@ -137,10 +139,13 @@
     it.auto = true;
     saveLine('保存しています');
     const first = it.first, quotesNow = it.quotes;
-    let ok = true;
+    let ok = true, up = null;
     try { await Save.save(it); } catch (_) { ok = false; }
+    if (ok) {   /* 段階が上がったか（#851）。保存できた後の一覧で、この1件が無かったときと比べる */
+      try { up = C.grown(await load('index'), S.rows.filter((x) => x.id !== it.id), S.rows); } catch (_) { /* 知らせを出さないだけ */ }
+    }
     if (rec !== it || it.quotes !== quotesNow) return;   /* 別の文へ移った・箇所を直した（そちらの知らせに任せる） */
-    if (ok) saveLine('保存しました', '', first); else saveLine('保存できませんでした', 'もう一度保存する');
+    if (ok) saveLine('保存しました', '', first, up); else saveLine('保存できませんでした', 'もう一度保存する');
   }
   $('pl-save-go').addEventListener('click', () => saveNow());
 

@@ -6,7 +6,7 @@
 <!-- PasteL｜Paste Lines（/pastel、キュー #829）。聖書の行を貼り、箇所に重なる教父の引用を時代順に5件まで見る無料の入口。
      貼った本文が主役。引用は引くだけで、解釈・要約は足さない。未ログインは、貼った本文を送らず、端末にも残さない。ログイン中はアカウントに保存する（#831。app/pastel/pastel-save.js）。
      計測の app-config.js は読み込まない（貼った本文を画面の記録に残さないため）。
-     引き方は app/pastel/pastel-index.js、貼った文からの箇所の特定（#830）は app/pastel/pastel-place.js、画面は app/pastel/pastel-page.js、「集まったもの」は app/pastel/pastel-shelf.js。
+     引き方は app/pastel/pastel-index.js、貼った文からの箇所の特定（#830）は app/pastel/pastel-place.js、画面は app/pastel/pastel-page.js、「集まったもの」は app/pastel/pastel-shelf.js、著者の姿と棚の絵は app/pastel/pastel-figure.js。
      箇所の入力は、特定できない時と、特定した箇所を直す時だけ出す（#pl-place-form の1つだけ）。 -->
 <title>PasteL｜Paste Lines</title>
 <meta name="description" content="聖書の行を貼ると、その箇所を引く教父の言葉が時代順に並びます。日本語は未確認の下訳です。">
@@ -45,6 +45,12 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 .pl-author .pl-src, .pl-intro { display: block; }
 .pl-intro { font-size: var(--text-body); line-height: var(--line-height-reading-prose); margin-top: var(--space-xs); }
 .pl-author > .app-btn { margin-top: var(--space-md); }
+/* 著者の5段階（#851）。絵は app/pastel/pastel-figure.js。色は各レーンの差し色を color で渡す */
+.pl-figure, .pl-shelf, .pl-author .pl-land { color: var(--rule); }
+.pl-figure { float: right; width: 96px; height: 112px; margin: 0 0 var(--space-xs) var(--space-sm); }
+.pl-shelf { display: block; clear: both; width: 100%; max-width: 360px; height: auto; margin-top: var(--space-sm); }
+.pl-rep { border-top: 1px solid var(--border); margin-top: var(--space-sm); padding-top: var(--space-sm); }
+.pl-rep .pl-quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
 .pl-q { border-top: 1px solid var(--border); padding-top: var(--space-sm); }
 .pl-rest { margin-top: var(--space-sm); }
 .pl-rest > .pl-list { margin-top: var(--space-sm); }
@@ -111,6 +117,7 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
         <div class="pl-save" id="pl-save" hidden>
             <span id="pl-save-t" role="status"></span>
             <span id="pl-first" role="status" hidden></span>
+            <span id="pl-grown" role="status" hidden></span>
             <button class="app-btn app-btn--sm" id="pl-save-go" type="button" hidden>アカウントに保存する</button>
         </div>
     </section>
@@ -142,6 +149,7 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 <script src="/app/pastel/pastel-place.js"></script>
 <script src="/app/pastel/pastel-authors.js"></script>
 <script src="/app/pastel/pastel-collection.js"></script>
+<script src="/app/pastel/pastel-figure.js"></script>
 <script src="/app/pastel/pastel-save.js"></script>
 <script src="/app/pastel/pastel-shelf.js"></script>
 <script src="/app/pastel/pastel-page.js"></script>
