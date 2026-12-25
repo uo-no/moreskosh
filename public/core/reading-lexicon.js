@@ -78,7 +78,7 @@ class ReadingLexicon {
      *     abbottSmith: string|null,          // enrich 後のみ（AS 全文）
      * } | null}  未登録・不正入力は null。戻り値は凍結済み。
      */
-    lookup(lemmaId) {
+    lookup(lemmaId, context) {
         if (typeof lemmaId !== 'string' || !lemmaId) return null;
         const e = this._entries[lemmaId];
         if (!e) return null;
@@ -86,10 +86,17 @@ class ReadingLexicon {
         return Object.freeze({
             lemmaId:  e.lemmaId ?? lemmaId,
             deponent: e.deponent === true,
-            glosses:  Array.isArray(e.glosses) ? Object.freeze(e.glosses.slice()) : Object.freeze([]),
+            glosses:  Object.freeze((this._ownGlosses(e, context) || (Array.isArray(e.glosses) ? e.glosses : [])).slice()),
             glossJa:         x ? x.glossJa : null,
             abbottSmith:     x ? x.abbottSmith : null,
         });
+    }
+
+    /* 1つの番号を2語で使う項目（#837）の、開いている語の語義候補。それ以外の項目・語が分からないときは null */
+    _ownGlosses(entry, context) {
+        if (!entry.byWord || !context) return null;
+        const key = (s) => String(s || '').normalize('NFC');
+        return entry.byWord[key(context.lemma)] || entry.byWord[key(context.text)] || null;
     }
 
     /**
@@ -101,7 +108,7 @@ class ReadingLexicon {
      *
      * @param {string} lemmaId
      * @param {{lemma?: string, text?: string}} [context] 開いている語の見出し語と語形。
-     *                           1つの番号を2語で使う項目（labels を持つもの。#837）で、どちらの語かを選ぶためだけに使う。
+     *                           1つの番号を2語で使う項目（byWord を持つもの。#837）で、どちらの語かを選ぶためだけに使う。
      *                           ほかの項目では参照しない（lemmaId のみで決定的・L4）。
      * @returns {string|null} 見出し。供給不能は null（呼び出し側が最小 fallback）
      */
@@ -110,10 +117,8 @@ class ReadingLexicon {
         const e = this._entries[lemmaId];
         if (!e || !Array.isArray(e.glosses) || e.glosses.length === 0) return null;
         // 1. 1つの番号を2語で使う項目は、その語の見出し（#837）
-        if (e.labels && context) {
-            const own = e.labels[String(context.lemma || '').normalize('NFC')] || e.labels[String(context.text || '').normalize('NFC')];
-            if (own) return own;
-        }
+        const own = this._ownGlosses(e, context);
+        if (own && own.length) return own[0];
         // 2. glosses[0]（bible_data 実使用の最頻訳・文脈非依存の代表訳）
         const label = e.glosses[0];
         return (typeof label === 'string' && label) ? label : null;

@@ -103,6 +103,8 @@ const rl = new ReadingLexicon(readingLexiconData);
 const label = (n, lemma, text) => rl.getDisplayLabel('grc:G' + n, { lemma, text });
 check('1つの番号を2語で使う項目の見出しが語ごとに分かれる', label('1081', 'γέννημα') === '子孫' && label('1081', 'γένημα') === '産物・実' && label('1176', 'δεκαοκτώ') === '十八' && label('1176', 'δέκα') === '十'
   && label('2878', 'κορβανᾶς', 'Κορβᾶν') === 'コルバン' && label('2878', 'κορβανᾶς', 'κορβανᾶν') !== 'コルバン');
+const shown = (n, lemma) => rl.lookup('grc:G' + n, { lemma }).glosses.join('・');
+check('短い意味の並びにも、同じ番号の別の語の訳が混じらない', shown('689', 'Ἀδμίν') === 'アデミン' && shown('689', 'Ἀράμ') === 'アラム' && shown('1176', 'δεκαοκτώ') === '十八' && !shown('1081', 'γέννημα').includes('産物') && !shown('1081', 'γένημα').includes('子孫') && !shown('1904', 'ἐπέρχομαι').includes('臨む'));
 
 /* 番号が重複する12組（キュー #824）。使わない行の説明・参照だけの行が出ないこと。 */
 const { duplicates } = json('dict-other-word.json');

@@ -120,7 +120,7 @@ function _openWordPeek(chipEl, chip, tokenId, proceed) {
         el.appendChild(gl);
     } else {
         let glossArr = null;
-        try { glossArr = chip.lemmaId ? window.App?.readingLexicon?.lookup(chip.lemmaId)?.glosses : null; } catch (_) {}
+        try { glossArr = chip.lemmaId ? window.App?.readingLexicon?.lookup(chip.lemmaId, { lemma: chip.lemma, text: chip.greek })?.glosses : null; } catch (_) {}
         if (Array.isArray(glossArr) && glossArr.length) {
             const gl = document.createElement('div');
             gl.className = 'word-peek-glosses';
@@ -383,7 +383,7 @@ function _openSegPeek(segEl, tis) {
             el.appendChild(gl);
         } else {
             let glossArr = null;
-            try { glossArr = w.lemmaId ? window.App?.readingLexicon?.lookup(w.lemmaId)?.glosses : null; } catch (_) {}
+            try { glossArr = w.lemmaId ? window.App?.readingLexicon?.lookup(w.lemmaId, w)?.glosses : null; } catch (_) {}
             if (Array.isArray(glossArr) && glossArr.length) {
                 const gl = document.createElement('div');
                 gl.className = 'word-peek-glosses';
@@ -1065,7 +1065,7 @@ function _wlvChipClick(chipEl, tokenId) {
                 _ensureUiSenses();
             } else {
                 const _ddGlossArr = chip.lemmaId
-                    ? window.App?.readingLexicon?.lookup(chip.lemmaId)?.glosses
+                    ? window.App?.readingLexicon?.lookup(chip.lemmaId, { lemma: chip.lemma, text: chip.greek })?.glosses
                     : null;
                 ddGlosses.textContent = (Array.isArray(_ddGlossArr) && _ddGlossArr.length)
                     ? _ddGlossArr.slice(0, 3).join('・') : '';

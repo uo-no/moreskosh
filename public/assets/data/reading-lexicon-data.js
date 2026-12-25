@@ -7,7 +7,7 @@
  *   - glosses: 語義候補。並びは
  *       bible_data 実使用グロス（頻度順）→ Abbott-Smith 語義 → gloss_ja
  *     （重複除去・placeholder/文法ラベル除外）
- *   - labels: 1つの番号を2語で使う番号だけ。語ごとの見出し（#837）
+ *   - byWord: 1つの番号を2語で使う番号だけ。語ごとの語義候補（#837）
  *   - deponent: デポネント・自動詞グロスのフラグ
  *     （SSOT は build-reading-lexicon.cjs の DEPONENT_LEMMA_IDS）
  *   - glossJa / abbottSmith 全文は
@@ -32,7 +32,7 @@
         source: 'bible_data (nt+lxx) + Abbott-Smith/gloss_ja (lexicon-lite) + Phase 1 audit deponent set',
         entryCount: 5473,
         entries: {
-            "grc:G0": { lemmaId: "grc:G0", deponent: false, glosses: ["アルニ","香料（アモモン）"], labels: {"Ἀρνί":"アルニ","ἄμωμον":"香料（アモモン）"} },
+            "grc:G0": { lemmaId: "grc:G0", deponent: false, glosses: ["アルニ","香料（アモモン）"], byWord: {"Ἀρνί":["アルニ"],"ἄμωμον":["香料（アモモン）"]} },
             "grc:G1": { lemmaId: "grc:G1", deponent: false, glosses: ["アルファ","否定","強意"] },
             "grc:G10": { lemmaId: "grc:G10", deponent: false, glosses: ["アビウデ"] },
             "grc:G100": { lemmaId: "grc:G100", deponent: false, glosses: ["豊かさ","惜しみない贈り"] },
@@ -124,7 +124,7 @@
             "grc:G1079": { lemmaId: "grc:G1079", deponent: false, glosses: ["誕生","生まれ"] },
             "grc:G108": { lemmaId: "grc:G108", deponent: false, glosses: ["アゾト"] },
             "grc:G1080": { lemmaId: "grc:G1080", deponent: false, glosses: ["生む","もうける","産む","生まれる"] },
-            "grc:G1081": { lemmaId: "grc:G1081", deponent: false, glosses: ["産物・実","子孫","地の産物","実（植物の産物を指す"], labels: {"γένημα":"産物・実","γέννημα":"子孫"} },
+            "grc:G1081": { lemmaId: "grc:G1081", deponent: false, glosses: ["産物・実","子孫","地の産物","実（植物の産物を指す"], byWord: {"γένημα":["産物・実","地の産物","実（植物の産物を指す"],"γέννημα":["子孫","人または動物の子孫"]} },
             "grc:G1082": { lemmaId: "grc:G1082", deponent: false, glosses: ["ゲネサレ"] },
             "grc:G1084": { lemmaId: "grc:G1084", deponent: false, glosses: ["生まれた者"] },
             "grc:G1085": { lemmaId: "grc:G1085", deponent: false, glosses: ["種族","家族","一族","子孫","民族","種類"] },
@@ -228,7 +228,7 @@
             "grc:G1173": { lemmaId: "grc:G1173", deponent: false, glosses: ["晩餐","夕食","宴会","主の晩餐","小羊の婚宴"] },
             "grc:G1174": { lemmaId: "grc:G1174", deponent: false, glosses: ["信心深い","神々を恐れる"] },
             "grc:G1175": { lemmaId: "grc:G1175", deponent: false, glosses: ["宗教","神への恐れ"] },
-            "grc:G1176": { lemmaId: "grc:G1176", deponent: false, glosses: ["十","十八"], labels: {"δέκα":"十","δεκαοκτώ":"十八"} },
+            "grc:G1176": { lemmaId: "grc:G1176", deponent: false, glosses: ["十","十八"], byWord: {"δέκα":["十"],"δεκαοκτώ":["十八"]} },
             "grc:G1178": { lemmaId: "grc:G1178", deponent: false, glosses: ["十五"] },
             "grc:G1179": { lemmaId: "grc:G1179", deponent: false, glosses: ["デカポリス"] },
             "grc:G118": { lemmaId: "grc:G118", deponent: false, glosses: ["競技する","競技で争う","格闘する","戦う"] },
@@ -1020,7 +1020,7 @@
             "grc:G1901": { lemmaId: "grc:G1901", deponent: false, glosses: ["伸ばす","前方へ伸ばす"] },
             "grc:G1902": { lemmaId: "grc:G1902", deponent: false, glosses: ["上に着る","上から着る"] },
             "grc:G1903": { lemmaId: "grc:G1903", deponent: false, glosses: ["上着"] },
-            "grc:G1904": { lemmaId: "grc:G1904", deponent: false, glosses: ["上に来る","臨む・降りかかる"], labels: {"ἐπέρχομαι":"上に来る","ἐπεισέρχομαι":"臨む・降りかかる"} },
+            "grc:G1904": { lemmaId: "grc:G1904", deponent: false, glosses: ["上に来る","臨む・降りかかる"], byWord: {"ἐπέρχομαι":["上に来る"],"ἐπεισέρχομαι":["臨む・降りかかる","〔何かの上に〕来る","不意に来る"]} },
             "grc:G1905": { lemmaId: "grc:G1905", deponent: false, glosses: ["尋ねる","問いかける"] },
             "grc:G1906": { lemmaId: "grc:G1906", deponent: false, glosses: ["誓約","質問"] },
             "grc:G1907": { lemmaId: "grc:G1907", deponent: false, glosses: ["注目する","差し伸べる"] },
@@ -1630,11 +1630,11 @@
             "grc:G2452": { lemmaId: "grc:G2452", deponent: false, glosses: ["ユダヤ的に","ユダヤ風に"] },
             "grc:G2453": { lemmaId: "grc:G2453", deponent: false, glosses: ["ユダヤ人","ユダヤの"] },
             "grc:G2454": { lemmaId: "grc:G2454", deponent: false, glosses: ["ユダヤ教","ユダヤの慣習の遵守"] },
-            "grc:G2455": { lemmaId: "grc:G2455", deponent: false, glosses: ["ユダ","ヨダ","ヤコブの子","ユダ族の祖","不明のユダ","イスカリオテのユダ","主の兄弟ユダ","使徒","ヤコブの子ユダ","ダマスコのユダ","ガリラヤ人ユダ"], labels: {"Ἰούδας":"ユダ","Ἰωδά":"ヨダ"} },
+            "grc:G2455": { lemmaId: "grc:G2455", deponent: false, glosses: ["ユダ","ヨダ","ヤコブの子","ユダ族の祖","不明のユダ","イスカリオテのユダ","主の兄弟ユダ","使徒","ヤコブの子ユダ","ダマスコのユダ","ガリラヤ人ユダ"], byWord: {"Ἰούδας":["ユダ","ヤコブの子","ユダ族の祖","不明のユダ","イスカリオテのユダ","主の兄弟ユダ","使徒","ヤコブの子ユダ","ダマスコのユダ","ガリラヤ人ユダ"],"Ἰωδά":["ヨダ"]} },
             "grc:G2456": { lemmaId: "grc:G2456", deponent: false, glosses: ["ユリア"] },
             "grc:G2457": { lemmaId: "grc:G2457", deponent: false, glosses: ["ユリアス"] },
             "grc:G2458": { lemmaId: "grc:G2458", deponent: false, glosses: ["ユニア"] },
-            "grc:G2459": { lemmaId: "grc:G2459", deponent: false, glosses: ["ユスト","テティオ","コリントのテト"], labels: {"Ἰοῦστος":"ユスト","Τίτιος":"テティオ"} },
+            "grc:G2459": { lemmaId: "grc:G2459", deponent: false, glosses: ["ユスト","テティオ","コリントのテト"], byWord: {"Ἰοῦστος":["ユスト","コリントのテト"],"Τίτιος":["テティオ"]} },
             "grc:G246": { lemmaId: "grc:G246", deponent: false, glosses: ["異民族の","別の民族の","異国の"] },
             "grc:G2460": { lemmaId: "grc:G2460", deponent: false, glosses: ["騎兵"] },
             "grc:G2461": { lemmaId: "grc:G2461", deponent: false, glosses: ["騎兵","馬の","騎兵の"] },
@@ -1682,7 +1682,7 @@
             "grc:G25": { lemmaId: "grc:G25", deponent: false, glosses: ["愛する","人間の愛","神の愛"] },
             "grc:G250": { lemmaId: "grc:G250", deponent: false, glosses: ["アロエ"] },
             "grc:G2500": { lemmaId: "grc:G2500", deponent: false, glosses: ["ヨセ","主の兄弟","マリヤの子ヨセ"] },
-            "grc:G2501": { lemmaId: "grc:G2501", deponent: false, glosses: ["ヨセフ","ヨセク","ヤコブの子ヨセフ","イエスの系図中の人物","マリヤの夫ヨセフ","主の兄弟の一人","マリヤの子ヨセフ","アリマタヤのヨセフ"], labels: {"Ἰωσήφ":"ヨセフ","Ἰωσήχ":"ヨセク"} },
+            "grc:G2501": { lemmaId: "grc:G2501", deponent: false, glosses: ["ヨセフ","ヨセク","ヤコブの子ヨセフ","イエスの系図中の人物","マリヤの夫ヨセフ","主の兄弟の一人","マリヤの子ヨセフ","アリマタヤのヨセフ"], byWord: {"Ἰωσήφ":["ヨセフ","ヤコブの子ヨセフ","イエスの系図中の人物","マリヤの夫ヨセフ","主の兄弟の一人","マリヤの子ヨセフ","アリマタヤのヨセフ"],"Ἰωσήχ":["ヨセク"]} },
             "grc:G2502": { lemmaId: "grc:G2502", deponent: false, glosses: ["ヨシヤ"] },
             "grc:G2503": { lemmaId: "grc:G2503", deponent: false, glosses: ["ヨタ","イオタ"] },
             "grc:G2504": { lemmaId: "grc:G2504", deponent: false, glosses: ["私も"] },
@@ -2093,7 +2093,7 @@
             "grc:G2875": { lemmaId: "grc:G2875", deponent: false, glosses: ["嘆く","打つ","たたく","胸を打って嘆く","悲しみ嘆く"] },
             "grc:G2876": { lemmaId: "grc:G2876", deponent: false, glosses: ["カラス","からす"] },
             "grc:G2877": { lemmaId: "grc:G2877", deponent: false, glosses: ["少女","娘"] },
-            "grc:G2878": { lemmaId: "grc:G2878", deponent: false, glosses: ["（宮の）献金箱・宝物庫","コルバン"], labels: {"κορβανᾶν":"（宮の）献金箱・宝物庫","Κορβᾶν":"コルバン"} },
+            "grc:G2878": { lemmaId: "grc:G2878", deponent: false, glosses: ["（宮の）献金箱・宝物庫","コルバン"], byWord: {"κορβανᾶν":["（宮の）献金箱・宝物庫"],"Κορβᾶν":["コルバン"]} },
             "grc:G2879": { lemmaId: "grc:G2879", deponent: false, glosses: ["コラ"] },
             "grc:G288": { lemmaId: "grc:G288", deponent: false, glosses: ["ぶどうの木"] },
             "grc:G2880": { lemmaId: "grc:G2880", deponent: false, glosses: ["満たす","満足させる","満腹させる"] },
@@ -4993,7 +4993,7 @@
             "grc:G56": { lemmaId: "grc:G56", deponent: false, glosses: ["無知"] },
             "grc:G560": { lemmaId: "grc:G560", deponent: false, glosses: ["望みを抱く","見返りを期待する","古典では絶望する","期待して回収する"] },
             "grc:G5600": { lemmaId: "grc:G5600", deponent: false, glosses: ["〜である"] },
-            "grc:G5601": { lemmaId: "grc:G5601", deponent: false, glosses: ["オベデ","ヨベル"], labels: {"Ἰωβήλ":"ヨベル","Ἰωβήδ":"オベデ"} },
+            "grc:G5601": { lemmaId: "grc:G5601", deponent: false, glosses: ["オベデ","ヨベル"], byWord: {"Ἰωβήλ":["ヨベル"],"Ἰωβήδ":["オベデ"]} },
             "grc:G5602": { lemmaId: "grc:G5602", deponent: false, glosses: ["ここに","ここへ"] },
             "grc:G5603": { lemmaId: "grc:G5603", deponent: false, glosses: ["歌","頌歌"] },
             "grc:G5604": { lemmaId: "grc:G5604", deponent: false, glosses: ["産みの苦しみ","産痛"] },
@@ -5152,7 +5152,7 @@
             "grc:G679": { lemmaId: "grc:G679", deponent: false, glosses: ["躓かない","つまずくことなく"] },
             "grc:G68": { lemmaId: "grc:G68", deponent: false, glosses: ["畑","田地","田舎","土地の一区画","一区画の土地"] },
             "grc:G680": { lemmaId: "grc:G680", deponent: false, glosses: ["〜さわる"] },
-            "grc:G681": { lemmaId: "grc:G681", deponent: false, glosses: ["触れる","火をともす","火をつける","能動","中動相しっかりつかむ"], labels: {"ἅπτω":"触れる","περιάπτω":"火をともす"} },
+            "grc:G681": { lemmaId: "grc:G681", deponent: false, glosses: ["触れる","火をともす","火をつける","能動","中動相しっかりつかむ"], byWord: {"ἅπτω":["触れる","火をつける","能動","中動相しっかりつかむ"],"περιάπτω":["火をともす"]} },
             "grc:G682": { lemmaId: "grc:G682", deponent: false, glosses: ["アッピア"] },
             "grc:G683": { lemmaId: "grc:G683", deponent: false, glosses: ["押しのける"] },
             "grc:G684": { lemmaId: "grc:G684", deponent: false, glosses: ["滅び","破滅","滅亡"] },
@@ -5160,7 +5160,7 @@
             "grc:G686": { lemmaId: "grc:G686", deponent: false, glosses: ["それなら","それゆえ","とすれば","文頭で"] },
             "grc:G687": { lemmaId: "grc:G687", deponent: false, glosses: ["はたして","〔疑問助詞〕","否定回答を期待","肯定回答を期待"] },
             "grc:G688": { lemmaId: "grc:G688", deponent: false, glosses: ["アラビア"] },
-            "grc:G689": { lemmaId: "grc:G689", deponent: false, glosses: ["アラム","アデミン"], labels: {"Ἀδμίν":"アデミン","Ἀράμ":"アラム"} },
+            "grc:G689": { lemmaId: "grc:G689", deponent: false, glosses: ["アラム","アデミン"], byWord: {"Ἀδμίν":["アデミン"],"Ἀράμ":["アラム"]} },
             "grc:G69": { lemmaId: "grc:G69", deponent: false, glosses: ["目を覚ます","眠れずにいる"] },
             "grc:G690": { lemmaId: "grc:G690", deponent: false, glosses: ["アラビア人"] },
             "grc:G691": { lemmaId: "grc:G691", deponent: false, glosses: ["なまける","怠ける","機能しない"] },
