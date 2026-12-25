@@ -108,6 +108,9 @@ for (const [b, v, want, at, re] of [
   const t = to(b, v).map((x) => x.split(' ')[1]).join(); ok(t === want, `節の切れ目 ${b} ${v} → ${t || 'なし'}（期待 ${want || 'なし'}）`);
   if (at) ok(re.test(text(`${b} ${at}`)), `節の切れ目の本文 ${b} ${at}：${text(`${b} ${at}`).slice(0, 80)}`);
 }
+/* イザヤ52:3 の番号の印は電子化で抜けていた（#847）。2節と3節が分かれ、口語訳の同じ番号に結ばれる */
+ok(to('ISA', '52:2').join() === 'ISA 52:2' && to('ISA', '52:3').join() === 'ISA 52:3', 'イザヤ52:2・52:3の対応');
+ok(/θυγατηρ Σειων$/.test(text('ISA 52:2')) && /^οτι ταδε λεγει Κυριος Δωρεαν .*λυτρωθησεσθε$/.test(text('ISA 52:3')), 'イザヤ52:2・52:3の本文');
 ok(to('1SA', '17:12').length === 0 && to('ISA', '53:5')[0] === 'ISA 53:5', '代表例（対応なし・同番号）');
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`OK：39書 ${nfiles}章ファイル、${has.size}節（うち補完${nsup}）、${words}語、節対応`);
