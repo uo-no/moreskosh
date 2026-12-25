@@ -43,7 +43,6 @@ h2{margin:0 0 var(--space-3);font-size:var(--text-caption);font-weight:var(--wei
 .sp-cnt,.sp-note,.sp-ref,.sp-vn{font-size:var(--text-caption);color:var(--text-sub)}
 .sp-cnt{font-variant-numeric:tabular-nums}
 .sp-num{font-size:var(--text-title);font-weight:var(--weight-bold);font-variant-numeric:tabular-nums;line-height:1.4}
-.sp-dict{font-size:var(--text-reading);margin:var(--space-sm) 0}
 
 /* ── アプリへの導線（見出しのすぐ下） ──
    アプリでの「進む」操作の形（FAB・初回ガイドの緑の pill）を使い、押せるものと一目で分かるようにする。 */

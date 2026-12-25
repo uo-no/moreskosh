@@ -79,28 +79,6 @@
 }
 .app-card.open .app-card-body { display: block; }
 
-/* Japanese translation row */
-.app-card-ja {
-    font-size: var(--text-caption); color: var(--text-sub); line-height: 1.65;
-    padding: var(--space-xs) var(--space-sm); background: var(--bg-panel);
-    border-radius: var(--radius-s);
-    border-left: 2px solid var(--border);
-    margin-bottom: var(--space-sm);
-}
-
-/* ══════════════════════════════════════════
-   APP-SECTION — セクションラッパー
-   .section-block + .section-title のエイリアス
-══════════════════════════════════════════ */
-.app-section { margin-bottom: 40px; }
-.app-section-title {
-    font-size: var(--text-caption); font-weight: 600;
-    letter-spacing: var(--tracking-section);
-    color: var(--text-sub);
-    margin-bottom: var(--space-md); padding-bottom: var(--space-sm);
-    border-bottom: 1px solid var(--border);
-}
-
 /* ══════════════════════════════════════════
    APP-CHIP — 汎用チップ
    使用箇所: フィルター, 品詞, 語形, 書物グループ
@@ -114,46 +92,16 @@
     transition: all var(--transition-fast); cursor: default; user-select: none;
 }
 /* Active state */
-.app-chip.active,
-.app-chip--active {
+.app-chip.active {
     background: var(--accent-light);
     border-color: var(--accent-mid);
     color: var(--accent);
 }
-/* Clickable toggle */
-.app-chip--toggle { cursor: pointer; }
-.app-chip--toggle:hover { background: var(--accent-light); }
-.app-chip--toggle.off {
-    background: var(--bg); color: var(--text-hint);
-    text-decoration: line-through;
-}
-.app-chip--toggle.off:hover { background: var(--bg-panel); text-decoration: none; }
 
 /* ══════════════════════════════════════════
    APP-BADGE — インラインバッジ
    使用箇所: 集中度, 品詞ラベル, 頻度
 ══════════════════════════════════════════ */
-.app-badge {
-    display: inline-block; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-l);
-    font-size: var(--text-caption); font-weight: 700; letter-spacing: 0.06em;
-    border: 1px solid; vertical-align: middle;
-}
-.app-badge--neutral {
-    background: var(--bg-panel); border-color: var(--border);
-    color: var(--text-sub);
-}
-.app-badge--accent {
-    background: var(--accent-light); border-color: var(--accent-mid);
-    color: var(--accent);
-}
-.app-badge--green {
-    background: rgba(45,106,79,0.10); border-color: rgba(45,106,79,0.25);
-    color: #2d6a4f;
-}
-.app-badge--amber {
-    background: rgba(160,144,80,0.10); border-color: rgba(160,144,80,0.25);
-    color: #a09050;
-}
 .app-badge--blue {
     background: rgba(26,95,168,0.08); border-color: rgba(26,95,168,0.25);
     color: #1a5fa8;
@@ -260,161 +208,6 @@ textarea.app-input--sm { padding: var(--space-xs) var(--space-sm); }
 .app-menu-item--2line { min-height: 56px; padding-block: var(--space-sm); }
 .app-menu-item--side { min-height: 40px; border-radius: var(--radius-m); }
 .app-menu-item--side.app-menu-item--2line { min-height: 52px; padding-block: var(--space-xs); }
-
-/* ══════════════════════════════════════════
-   INFO-CARD — Study Panelセクションカード
-   使用箇所: 意味, 語構成, 語源, 関連語
-══════════════════════════════════════════ */
-.info-card {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-m);
-    overflow: hidden;
-    margin-bottom: var(--space-sm);
-    font-size: var(--text-caption);
-}
-.info-card-head {
-    display: flex; align-items: center; gap: var(--space-sm);
-    padding: var(--space-sm) var(--space-md); background: var(--bg-panel);
-    cursor: pointer; user-select: none;
-    transition: background var(--transition-fast); min-height: 44px;
-}
-.info-card-head:hover { background: #ebebed; }
-.info-card-icon {
-    font-size: var(--text-body-lg); flex-shrink: 0;
-    color: var(--text-sub); line-height: 1;
-}
-/* Material Symbols アイコン対応 */
-.info-card-icon.material-symbols-outlined {
-    font-size: var(--text-body-lg);
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
-}
-.info-card-title {
-    flex: 1; font-size: var(--text-caption); font-weight: 700;
-    color: var(--text-sub); letter-spacing: 0.04em;
-}
-.info-card-arrow {
-    font-size: var(--text-caption); color: var(--text-hint);
-    transition: transform var(--transition-fast); flex-shrink: 0;
-    display: inline-flex; align-items: center;
-}
-.info-card-arrow svg { width: 11px; height: 11px; display: block; }
-.info-card.open .info-card-arrow { transform: rotate(180deg); }
-.info-card-body {
-    display: none; padding: var(--space-sm) var(--space-md);
-    border-top: 1px solid var(--border);
-    animation: fadeUp var(--transition-fast);
-}
-.info-card.open .info-card-body { display: block; }
-
-/* ══════════════════════════════════════════
-   DISCOVERY-CARD — 分析サマリーカード
-   使用箇所: morph-search, syntax-search のトップ
-══════════════════════════════════════════ */
-.discovery-card {
-    padding: var(--space-md) var(--space-md); background: var(--bg);
-    border: 1.5px solid var(--accent-mid);
-    border-radius: var(--radius-m); margin-bottom: var(--space-lg);
-}
-.discovery-card-title {
-    font-size: var(--text-caption); font-weight: 600;
-    letter-spacing: 0.14em;
-    color: var(--accent); margin-bottom: var(--space-sm);
-}
-.discovery-word {
-    font-family: var(--font-greek);
-    font-size: var(--text-headline); font-weight: 700;
-    color: var(--text); line-height: 1.2; margin-bottom: var(--space-sm);
-}
-.discovery-rows { display: flex; flex-direction: column; gap: var(--space-xs); }
-.discovery-row {
-    display: flex; align-items: baseline; gap: var(--space-sm);
-    font-size: var(--text-body); line-height: 1.5; color: var(--text-sub);
-}
-.discovery-arrow { color: var(--accent); font-size: var(--text-caption); flex-shrink: 0; margin-top: var(--space-xs); }
-.discovery-text { color: var(--text); font-weight: 500; }
-.discovery-text.muted { color: var(--text-sub); font-weight: 400; }
-
-/* ══════════════════════════════════════════
-   NAV-NEXT — 次の分析ナビゲーション
-   使用箇所: morph-search, syntax-search のフッター
-══════════════════════════════════════════ */
-.nav-next-list { display: flex; flex-direction: column; gap: var(--space-sm); margin-bottom: var(--space-sm); }
-.nav-next-btn {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: var(--space-md) var(--space-md); background: var(--bg);
-    border: 1px solid var(--border); border-radius: var(--radius-m);
-    text-decoration: none; color: var(--text);
-    transition: background var(--transition-fast), border-color var(--transition-fast);
-}
-.nav-next-btn:hover { background: var(--accent-light); border-color: var(--accent-mid); }
-.nav-next-body { flex: 1; }
-.nav-next-title { font-size: var(--text-body); font-weight: 700; color: var(--accent); margin-bottom: var(--space-xs); }
-.nav-next-sub { font-size: var(--text-caption); color: var(--text-sub); }
-.nav-next-arrow { font-size: var(--text-body-lg); color: var(--text-hint); margin-left: var(--space-sm); flex-shrink: 0; }
-
-/* Inherit card */
-.nav-inherit-card {
-    background: var(--bg-panel); border: 1px solid var(--border);
-    border-radius: var(--radius-s); padding: var(--space-sm) var(--space-md);
-}
-.nav-inherit-label {
-    font-size: var(--text-caption); font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--text-hint); margin-bottom: var(--space-sm);
-}
-.nav-inherit-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-sm); }
-.nav-inherit-chip {
-    display: inline-flex; align-items: center; gap: var(--space-xs);
-    padding: var(--space-xs) var(--space-sm); background: var(--bg);
-    border: 1px solid var(--border); border-radius: var(--radius-l); font-size: var(--text-caption);
-}
-.nav-inherit-chip-key { color: var(--text-hint); font-size: var(--text-caption); }
-.nav-inherit-chip-val { font-weight: 600; color: var(--text); }
-.nav-inherit-chip-val.greek { font-family: var(--font-greek); font-size: var(--text-caption); }
-.nav-inherit-note { font-size: var(--text-caption); color: var(--text-hint); }
-
-/* ══════════════════════════════════════════
-   HELP POPUP
-   使用箇所: morph-search, syntax-search のブレッドクラム
-══════════════════════════════════════════ */
-.help-btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 16px; height: 16px; border-radius: 50%;
-    border: 1.5px solid var(--text-hint); background: transparent;
-    color: var(--text-hint); font-size: var(--text-caption); font-weight: 700; font-family: inherit;
-    cursor: pointer; padding: 0; line-height: 1; flex-shrink: 0;
-    vertical-align: middle; margin-left: var(--space-xs);
-    transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
-}
-.help-btn:hover,
-.help-btn[aria-expanded="true"] {
-    border-color: var(--accent); color: var(--accent); background: var(--accent-light);
-}
-.breadcrumb-tail {
-    position: relative; display: inline-flex;
-    align-items: center; gap: 0; flex-shrink: 0;
-}
-.help-popup {
-    display: none; position: fixed; z-index: 1000;
-    min-width: 200px; max-width: min(260px, calc(100vw - 32px));
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: var(--radius-m);
-    box-shadow: 0 4px 20px rgba(0,0,0,0.10);
-    padding: var(--space-md) var(--space-md); animation: fadeUp var(--transition-fast);
-}
-.help-popup.open { display: block; }
-.help-popup-title {
-    font-size: var(--text-caption); font-weight: 600;
-    letter-spacing: 0.14em;
-    color: var(--accent); margin-bottom: var(--space-sm);
-}
-.help-popup-body { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.6; margin-bottom: var(--space-sm); }
-.help-popup-examples { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
-.help-popup-tag {
-    font-size: var(--text-caption); padding: var(--space-xs) var(--space-sm);
-    background: var(--bg-panel); border: 1px solid var(--border);
-    border-radius: var(--radius-l); color: var(--text-sub);
-}
 
 /* ══════════════════════════════════════════
    SYNTAX-PANEL — 構文パターン検索セクション

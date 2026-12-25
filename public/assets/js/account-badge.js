@@ -10,12 +10,6 @@
   'use strict';
   const STYLE_ID = 'acct-badge-style';
   const CSS = `
-.acct-badge { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); white-space: nowrap; }
-.acct-badge a { color: var(--accent); text-decoration: none; }
-.acct-badge a:hover { text-decoration: underline; }
-.acct-badge .acct-dot { width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--border); display: inline-block; }
-.acct-badge.is-in .acct-dot { background: var(--accent); }
-
 /* #628：/pdf のヘッダー右端のアカウント表示（ログイン中＝丸いアバター＋メニュー、未ログイン＝「ログイン」ボタン） */
 .acct-head { position: relative; display: inline-flex; align-items: center; }
 .acct-head-avatar { width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; background: var(--accent); color: var(--bg-card); font: inherit; font-size: var(--text-body); font-weight: var(--weight-semibold); text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
