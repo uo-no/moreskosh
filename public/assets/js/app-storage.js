@@ -114,8 +114,7 @@
     }
 
     /* 旧形式（{ref, content, updatedAt}のみ）に構造化フィールドを補完する。ref文字列のパースは発生しない。
-       bookKey/chapter/verseが未確定のまま残ったエントリは、そのrefが次回saveNote()で
-       再保存されれば、SSOT経由の正規データで自然に上書きされる。
+       ノートを書く側の関数は #834 で削除した。保存済みのノートを次の保存で失わないために、この補完は残す。
        status/deletedAt（soft delete用）が無い既存データは active 扱いとして補完する。 */
     function migrateNoteEntry(entry) {
         if (!entry || typeof entry !== 'object' || !entry.ref) return null;
@@ -276,100 +275,6 @@
         return saveUserData();
     }
 
-    function addBookmark(bookmark) {
-        if (!bookmark || !bookmark.ref) return;
-        var state = ensureState();
-        var existed = state.bookmarks.some(function (b) {
-            return b.ref === bookmark.ref;
-        });
-        if (existed) {
-            state.bookmarks = state.bookmarks.filter(function (b) {
-                return b.ref !== bookmark.ref;
-            });
-        } else {
-            state.bookmarks.unshift({
-                ref: bookmark.ref,
-                bookKey: bookmark.bookKey || '',
-                chapter: bookmark.chapter != null ? bookmark.chapter : null,
-                verse: bookmark.verse != null ? bookmark.verse : null,
-                createdAt: Date.now(),
-            });
-        }
-        return saveUserData();
-    }
-
-    function removeBookmark(ref) {
-        if (!ref) return;
-        var state = ensureState();
-        state.bookmarks = state.bookmarks.filter(function (b) {
-            return b.ref !== ref;
-        });
-        return saveUserData();
-    }
-
-    function saveNote(ref, content, bookKey, chapter, verse) {
-        if (!ref) return;
-        var state = ensureState();
-        var existing = state.notes.find(function (n) {
-            return n.ref === ref;
-        });
-        if (existing) {
-            existing.content = content;
-            existing.bookKey = bookKey || existing.bookKey || '';
-            existing.chapter = chapter != null ? chapter : (existing.chapter != null ? existing.chapter : null);
-            existing.verse = verse != null ? verse : (existing.verse != null ? existing.verse : null);
-            existing.updatedAt = Date.now();
-        } else {
-            state.notes.push({
-                ref: ref,
-                bookKey: bookKey || '',
-                chapter: chapter != null ? chapter : null,
-                verse: verse != null ? verse : null,
-                content: content,
-                updatedAt: Date.now(),
-                status: 'active',
-                deletedAt: null,
-            });
-        }
-        return saveUserData();
-    }
-
-    /* soft delete: 物理削除はしない。status を 'deleted' にし、deletedAt を記録するのみ。 */
-    function deleteNote(ref) {
-        if (!ref) return;
-        var state = ensureState();
-        var existing = state.notes.find(function (n) {
-            return n.ref === ref;
-        });
-        if (!existing) return;
-        existing.status = 'deleted';
-        existing.deletedAt = Date.now();
-        return saveUserData();
-    }
-
-    /* ゴミ箱からの復元: status を 'active' に戻し、deletedAt をクリアする。 */
-    function restoreNote(ref) {
-        if (!ref) return;
-        var state = ensureState();
-        var existing = state.notes.find(function (n) {
-            return n.ref === ref;
-        });
-        if (!existing) return;
-        existing.status = 'active';
-        existing.deletedAt = null;
-        return saveUserData();
-    }
-
-    /* 完全削除（物理削除）。UIからは呼び出さない、明示的な関数としてのみ存在する。 */
-    function purgeNote(ref) {
-        if (!ref) return;
-        var state = ensureState();
-        state.notes = state.notes.filter(function (n) {
-            return n.ref !== ref;
-        });
-        return saveUserData();
-    }
-
     function getRecentVerses() {
         return ensureState().recentVerses.map(function (v) {
             return Object.assign({}, v);
@@ -388,24 +293,6 @@
         });
     }
 
-    /* 通常一覧用: 削除済み（status === 'deleted'）は含めない。 */
-    function getNotes() {
-        return ensureState().notes.filter(function (n) {
-            return n.status !== 'deleted';
-        }).map(function (n) {
-            return Object.assign({}, n);
-        });
-    }
-
-    /* ゴミ箱一覧用: 削除済みのみを返す。 */
-    function getDeletedNotes() {
-        return ensureState().notes.filter(function (n) {
-            return n.status === 'deleted';
-        }).map(function (n) {
-            return Object.assign({}, n);
-        });
-    }
-
     /* App 名前空間への登録（二重ロード耐性: 既存インスタンスを上書きしない） */
     window.App = window.App || {};
     if (!window.App.storage) {
@@ -414,17 +301,9 @@
             saveUserData: saveUserData,
             addRecentVerse: addRecentVerse,
             addRecentWord: addRecentWord,
-            addBookmark: addBookmark,
-            removeBookmark: removeBookmark,
-            saveNote: saveNote,
-            deleteNote: deleteNote,
-            restoreNote: restoreNote,
-            purgeNote: purgeNote,
             getRecentVerses: getRecentVerses,
             getRecentWords: getRecentWords,
             getBookmarks: getBookmarks,
-            getNotes: getNotes,
-            getDeletedNotes: getDeletedNotes,
             addHighlight: addHighlight,
             removeHighlight: removeHighlight,
             getHighlights: getHighlights,

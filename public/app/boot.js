@@ -17,12 +17,11 @@ function _finishFirstLoadSplash() {
 }
 
 /* DEV-1: 前回の読書位置へ戻る
-   素の訪問（URL に場所指定なし・オンボーディング非活動中）で
+   素の訪問（URL に場所指定なし）で
    recentVerses を先頭から走査し、最初に検証を通ったエントリを返す。
    発動しない場合はすべて null を返す。 */
 function _pickResumeTarget(urlParams) {
     if (urlParams.book || urlParams.chapter || urlParams.verse || urlParams.panel || urlParams.word) return null;
-    if (window.__onboardingActive) return null;
     let recent;
     try {
         recent = window.App && window.App.storage ? window.App.storage.getRecentVerses() : [];
@@ -73,10 +72,6 @@ async function init() {
     _renderStaticIcons();
     /* Reading Hint v1（加算表示・非ブロッキング・失敗許容） */
     _loadReadingHints();
-
-    /* onboarding未完了なら、render/applyShareState/onPageRendered実行前に
-       フラグを立てておく（onboarding.js の自動デモによるURL書き換えを防ぐ） */
-    _syncOnboardingActiveFlag();
 
     const urlParams = Router.parse();
     const _resume = _pickResumeTarget(urlParams);
@@ -209,22 +204,6 @@ async function init() {
            applyShareState は verse 無しで即 return しているため競合しない。 */
         if (_resume) _applyResumeState(_resume);
 
-            if (window.App.onboarding && !window.App.onboarding.getState().onboardingComplete) {
-                document.querySelectorAll('[data-onboarding-anchor="true"]').forEach(function(el) {
-                    el.removeAttribute('data-onboarding-anchor');
-                });
-                const ANCHOR_WORDS = ['γάρ', 'ἠγάπησεν', 'οὕτως'];
-                let anchorEl = null;
-                for (var aw = 0; aw < ANCHOR_WORDS.length; aw++) {
-                    anchorEl = document.querySelector('.wlv-chip[data-greek="' + ANCHOR_WORDS[aw] + '"], .word-card[data-greek="' + ANCHOR_WORDS[aw] + '"]');
-                    if (anchorEl) break;
-                }
-                if (!anchorEl) anchorEl = document.querySelector('.verse-block, .verse-pair-left');
-                if (anchorEl) anchorEl.setAttribute('data-onboarding-anchor', 'true');
-                window.App.onboarding.onPageRendered();
-                _syncOnboardingActiveFlag();
-        }
-
     } catch (err) {
         console.error(err);
         const errArea = document.getElementById('bible-text-area');
@@ -341,58 +320,7 @@ function _mobileSwipeBack() {
     }, { passive: true });
 })();
 
-    /* ── オンボーディング初期化 ── */
-    /* ── オンボーディング用ブリッジ ──────────────────────────
-       onboarding.js は 'use strict' IIFE のため index.html の
-       let 変数に直接アクセスできない。window 経由で公開する。
-    ─────────────────────────────────────────────────── */
-    /* ── STEP8: App Namespace 初期化 ── */
-    window.App = window.App || {};
-
-    window.App.bridge = {
-    activateFlowCompare: async function() {
-        _transB = 'WORD_ORDER';
-        _applyTransMode('compare');
-        await renderCurrentPage();
-        _setFlowInjection('flow');
-    },
-    activateCompare: async function(transBId) {
-        _transB = transBId || 'BUN';
-        _applyTransMode('compare');
-        await renderCurrentPage();
-    },
-    openFlowTab: async function() {
-        /* モバイル：StudyPanelを閉じてFLOWモードで本文を再描画 */
-        if (_isMobile()) {
-            closeStudyPanel();
-        }
-        _transA = 'WORD_ORDER';
-        _applyTransMode('single');
-        await renderCurrentPage();
-        if (window.App.onboarding && typeof window.App.onboarding.onFlowTabOpened === 'function') {
-            window.App.onboarding.onFlowTabOpened();
-        }
-        _syncOnboardingActiveFlag();
-    },
-    closeStudyPanel: function() {
-        closeStudyPanel();
-    },
-    /* 読み取り専用ブリッジ: AppState の公開が必要な値のみ返す */
-    getAppState: function() {
-        return {
-            mode:          AppState.mode,
-            selectedVerse: { vNum: AppState.selectedVerse.vNum },
-            location:      { book: AppState.location.book },
-        };
-    },
-    };
-
-    /* 互換エイリアス（既存参照を壊さない） */
-    window.AppBridge = window.App.bridge;
-
     document.addEventListener('DOMContentLoaded', function () {
-        if (window.App.onboarding) window.App.onboarding.init();
-        _syncOnboardingActiveFlag();
         /* 初期描画は UI 辞書（I18N.ready）の到着を待つ。待つのは辞書だけで、本文データの
            読み込みとは混ぜない（init() 内で従来どおり開始する）。JA は解決済み Promise、
            辞書の取得が滞る場合に読書を止めないよう上限 5 秒で打ち切る（その場合は従来どおり
