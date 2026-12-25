@@ -89,7 +89,7 @@ node scripts/check-index-styles.cjs                    # R-f RF-3/RF-4/RF-5: ind
 | （npm なし） | build-lookup-index.cjs | public/bible_data/nt/, igsd-author-map.json | public/assets/data/lookup/（FishGate「調べる」の索引。`--check` で一致を検査） |
 | （npm なし） | build-lookup-relations.cjs | public/assets/data/sr/, bible_data/nt/ | public/assets/data/lookup/rel/・neg.json（FishGate「調べる」の関係の索引 #750 と節の否定の索引 #751。`--check` で一致を検査、`--stats` で件数） |
 | （npm なし） | measure-relation-coverage.cjs | public/assets/data/sr/, bible_data/nt/, syntax-registry.json | docs/development/fishgate-relation-coverage-data.md（関係データの実測表、#748。`--check` で一致を検査） |
-| （npm なし） | fill-lxx-strong.cjs | public/bible_data/strong_dict.json（新約の見出し語 → Strong 番号） | public/bible_data/lxx/ の strong 欄（読書モードの七十人訳。`--check` で一致を確かめる、`--write` で空の語に付ける、#789） |
+| （npm なし） | fill-lxx-strong.cjs | public/bible_data/strong_dict.json（新約の見出し語 → Strong 番号）, public/bible_data/nt/（語形ごとの番号）, scripts/data/lxx-strong/lemmas.json（書き方の違う見出し語 → 新約の見出し語。承認済み） | public/bible_data/lxx/ の strong 欄（読書モードの七十人訳。`--check` で規則との一致を確かめる、`--write` で作り直す、#789・#832） |
 | （npm なし） | audit-lxx-strong.cjs | public/bible_data/（strong_dict.json・nt/・lxx/）, public/assets/data/lxx-swete/ | 標準出力（Strong 対応表の実測、#819。読み取りのみ。`--out <dir>` で一覧を書き出す。報告は docs/audits/2026-12-24-lxx-strong.md） |
 | （npm なし） | pastel/build.cjs | 作業ブランチ work/pastel-translation の input・output（`main` に無い。取り出し方は [pastel/README.md](pastel/README.md)）, lxx-swete/, bible_data/, translations/JA1955 | public/assets/data/pastel/・pastel/report/（PasteL の索引と訳文。`--check` で一致を確かめる。検査は `npm run test:pastel`、#828） |
 | （npm なし） | pastel/build-text.cjs | translations/JA1955 | public/assets/data/pastel-text/ja1955.json（PasteL の箇所の特定に使う口語訳の全文。`--check` で一致を確かめる。検査は `npm run test:pastel`、#830） |

@@ -54,6 +54,7 @@ const code = [
     extractFn('lemmaKeys'),
     extractFn('_lemmaMatches'),
     extractFn('normalizeStrong'),
+    extractFn('_isStrongQuery'),
     extractFn('detectQueryType'),
     extractFn('searchGreek'),
     extractFn('searchJapanese'),
