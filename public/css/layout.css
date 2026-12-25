@@ -59,49 +59,8 @@ body {
 }
 .breadcrumb .sep { color: #b0b0b6; flex-shrink: 0; }
 
-/* ── Section system ── */
-.section-block { margin-bottom: 40px; }
-.section-title {
-    font-size: var(--text-caption); font-weight: 600;
-    letter-spacing: var(--tracking-section);
-    color: var(--text-sub);
-    margin-bottom: var(--space-md); padding-bottom: var(--space-sm);
-    border-bottom: 1px solid var(--border);
-}
-.section-divider {
-    border: none; border-top: 1px solid var(--border);
-    margin: 0 0 40px;
-}
-
-/* ── Footer ── */
-.app-footer {
-    margin-top: var(--space-xs); padding-top: var(--space-xs);
-    border-top: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: var(--text-caption); color: var(--text-hint);
-}
-.footer-links { display: flex; gap: var(--space-md); }
-.footer-links a {
-    color: var(--text-hint); text-decoration: none;
-    border-bottom: 1px solid var(--border); padding-bottom: var(--space-xs);
-}
-.footer-links a:hover { color: var(--text-sub); }
-
 /* ── Loading ── */
 .loading { text-align: center; padding: 56px 16px; color: var(--text-hint); }
-.loading-greek {
-    font-family: 'Gentium Plus', serif;
-    font-size: var(--text-display); color: #d8d8dc; margin-bottom: var(--space-md);
-}
-.loading-bar-wrap {
-    width: 200px; margin: 0 auto 10px; height: 2px;
-    background: var(--bg-panel); border-radius: var(--radius-s); overflow: hidden;
-}
-.loading-bar {
-    height: 100%; background: var(--accent);
-    transition: width var(--transition-slow); border-radius: var(--radius-s);
-}
-.loading-text { font-size: var(--text-caption); }
 
 /* ── Empty state ── */
 .empty {
@@ -122,17 +81,9 @@ body {
     0%,80%,100% { opacity: var(--opacity-tertiary); }
     40%          { opacity: var(--opacity-primary); }
 }
-.fade-up { animation: fadeUp var(--transition-base) forwards; }
 .dot { display: inline-block; animation: pulse 1.4s ease-in-out infinite; }
 .dot:nth-child(2) { animation-delay: 0.2s; }
 .dot:nth-child(3) { animation-delay: 0.4s; }
-
-/* ── Book section separator ── */
-.book-section-sep {
-    width: 100%; font-size: var(--text-caption); font-weight: 600;
-    letter-spacing: var(--tracking-section);
-    color: var(--text-hint); padding: var(--space-sm) var(--space-xs) var(--space-xs); margin-top: var(--space-xs);
-}
 
 /* ── Responsive ── */
 @media (max-width: 520px) {

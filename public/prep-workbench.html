@@ -234,7 +234,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-main { flex: 1; min-height: 0; display: grid; background: var(--bg-panel); }
 .cmp-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--border-soft); background: var(--bg); }
 .cmp-pane-h { position: relative; display: flex; align-items: center; gap: var(--space-xs); padding: 2px var(--space-xs); border-top: 3px solid var(--border-strong); border-bottom: 1px solid var(--border); background: var(--bg-inset); }   /* #618：面ヘッダーを帯にし、上下の面の境目を一目で分かるようにする（#660：帯は薄い罫と淡い灰に） */
-.cmp-pane-h .cmp-genre, .cmp-pane-h .cmp-unit { flex: 0 1 auto; min-width: 0; max-width: 100%; border-color: transparent; background: transparent; font-weight: var(--weight-semibold); }
+.cmp-pane-h .cmp-unit { flex: 0 1 auto; min-width: 0; max-width: 100%; border-color: transparent; background: transparent; font-weight: var(--weight-semibold); }
 .cmp-pane-h .cmp-unit { font-weight: normal; }
 /* 本文の面のメニュー（#603 追加仕様）：単位＋本文の材料 */
 .cmp-tmenu-b { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: transparent; border: 1px solid transparent; border-radius: var(--radius-s); padding: 2px var(--space-xs); min-height: 30px; cursor: pointer; }
@@ -254,11 +254,9 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 /* 「比べるもの」のメニューのボタンには、いくつ選んでいるかを添える */
 .cmp-tmenu-cur { color: var(--text-sub); }
 .cmp-tmenu .cmp-mat-pre { margin: 0 0 var(--space-xs); }
-.cmp-insp-t { padding-right: var(--space-sm); }
 .cmp-tmenu-b:hover, .cmp-tmenu-b[aria-expanded="true"] { border-color: var(--border); background: var(--bg); }
 .cmp-tmenu { position: absolute; left: var(--space-xs); top: 100%; z-index: 20; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: var(--shadow-card); padding: var(--space-sm) var(--space-md); width: min(320px, calc(100vw - 2 * var(--space-md))); max-height: 70vh; overflow: auto; font-size: var(--text-caption); }
 .cmp-tmenu[hidden] { display: none; }
-.cmp-tmenu .cmp-tm-units { padding-bottom: var(--space-sm); border-bottom: 1px solid var(--border-soft); }
 .cmp-pane-t { font-size: var(--text-caption); font-weight: var(--weight-semibold); padding: 2px var(--space-xs); }
 .cmp-pane-t .cmp-note { font-weight: normal; margin-left: var(--space-xs); }
 /* #615：インスペクタ（右面）のタブ［語｜分布｜集めたもの］と、分布タブの中のチップ［著者｜共起｜構文｜意味領域］。現在値は常に押下状態 */
@@ -316,8 +314,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-root .cmp-da-row .da-view { padding: 0; }
 .cmp-root .cmp-da-row .da-sentence { padding: 0; border-bottom: 0; }
 .cmp-root .cmp-da-row .da-sentence .da-ref { display: none; }
-.cmp-mine-entry, .cmp-mine-back { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); padding-bottom: var(--space-sm); margin-bottom: var(--space-sm); border-bottom: 1px solid var(--border-soft); }
-.cmp-mine-back .cmp-note { margin: 0; }
+.cmp-mine-entry { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); padding-bottom: var(--space-sm); margin-bottom: var(--space-sm); border-bottom: 1px solid var(--border-soft); }
 .cmp-cols { display: grid; gap: 0 var(--space-md); align-items: start; }
 .cmp-col-h { position: sticky; top: calc(-1 * var(--space-sm)); background: var(--bg); font-size: var(--text-caption); color: var(--text-sub); font-weight: var(--weight-semibold); padding: var(--space-xs) 0; border-bottom: 1px solid var(--border); z-index: 1; }
 .cmp-cell { padding: var(--space-xs) 0 var(--space-sm); border-bottom: 1px solid var(--border-soft); margin-top: 0; }
@@ -507,7 +504,6 @@ span.cmp-link-t, span.cmp-link-gk { display: block; }
 .cmp-xr-sec { margin-top: var(--space-md); }
 .cmp-xr-h { margin: 0 0 var(--space-sm); font-size: var(--text-caption); }
 /* #714：スマホ幅では見出し＋件数の1行に畳む（並行箇所の注釈と同じ折りたたみの形） */
-.cmp-xr-d > .cmp-xr-h { margin: 0; }
 .cmp-body > .cmp-xr { font-size: var(--text-caption); }
 .cmp-xr .cmp-link-go { font-size: var(--text-body); }
 .cmp-linkback { white-space: nowrap; }
@@ -642,8 +638,6 @@ a.cmp-btn { text-decoration: none; }
 .cmp-hl-empty { margin: 0; font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-hl-d summary { cursor: pointer; font-size: var(--text-caption); color: var(--text-main); margin-bottom: var(--space-xs); }
 .cmp-coll-i.is-passage { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); }
-.cmp-coll-sub[hidden] { display: none; }
-.cmp-coll-guide { margin: 0; font-size: var(--text-caption); color: var(--text-sub); }
 
 /* モバイル（#646）：画面は分割せず1面だけ。面の切り替えは下部ナビ（css/prep-nav.css・app/prep/prep-nav.js。ダッシュボードと共通）。
    下部ナビは画面の列（flex）の最後の段なので、本文や操作ボタンには重ならない。下に出る知らせ（.cmp-toast）は下部ナビの上へ上げる */
@@ -730,9 +724,6 @@ a.cmp-btn { text-decoration: none; }
   .cmp-mat-b { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 0 var(--space-xs) 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: var(--bg-panel); color: var(--text-main); font: inherit; font-size: var(--text-caption); font-weight: var(--weight-semibold); cursor: pointer; }
   .cmp-tmenu-b.cmp-mat-b:hover, .cmp-tmenu-b.cmp-mat-b[aria-expanded="true"] { border-color: transparent; background: var(--accent-mid); }
   .cmp-mat-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cmp-rtabs.cmp-seg { flex: none; margin-left: auto; display: inline-flex; gap: 0; padding: 2px; border-radius: var(--radius-pill); background: var(--bg-panel); }
-  .cmp-seg .cmp-rtab { min-height: 28px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); color: var(--text-sub); font-weight: var(--weight-semibold); }
-  .cmp-seg .cmp-rtab.on { background: var(--bg); color: var(--fg-strong); box-shadow: 0 1px 3px rgba(0,0,0,0.14); }
   .cmp-pane-t > .cmp-note { display: none; }   /* 見出しの添え書き（旧約の「このレーンだけを出します」・図の説明）は常時は出さない */
 
   /* ── #723 段階2：ナビの行（左の丸ボタン＋下部ナビのピル）。下部ナビのピルは丸ボタンの右から（css/prep-nav.css の左右の位置を上書き） ── */
@@ -983,7 +974,6 @@ a.cmp-btn { text-decoration: none; }
    見出しとボタンは自前配信の Noto Sans JP に実在する 700 と字間で締める（フォントは足さない）。縦のリズムはロゴ→見出し 24／見出し→説明 12／説明→ボタン 20／ボタン→注記 40 */
 body:has(.cmp-gate) { background: var(--bg-inset); }
 .cmp-gate { --gate-line: var(--border); --gate-sub: var(--text-sub); --gate-banner: var(--bg-panel); box-sizing: border-box; max-width: calc(400px + 2 * var(--space-md)); margin: 0 auto; padding: clamp(72px, 24vh, 260px) var(--space-md) var(--space-xl); display: flex; flex-direction: column; gap: 12px; text-align: center; }
-.cmp-gate-logo { display: block; width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; border: 1px solid var(--gate-line); background: var(--fg-y-card); box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06); object-fit: cover; }
 .cmp-gate h1 { font-size: 22px; font-weight: var(--weight-bold); letter-spacing: 0.02em; line-height: 1.4; margin: 0; }
 .cmp-gate p { font-size: 13.5px; color: var(--gate-sub); line-height: 1.7; margin: 0; }
 .cmp-gate .cmp-gate-msg { font-size: var(--text-body); color: var(--text-main); padding: var(--space-sm) var(--space-md); border-radius: 12px; background: var(--gate-banner); border: 1px solid var(--gate-line); text-align: center; margin-bottom: var(--space-xs); }

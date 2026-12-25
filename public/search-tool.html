@@ -134,7 +134,6 @@
     --s-ts-lg:     1.2rem;
     --s-ts-xl:     1.6rem;
     --s-lh-tight:  1.35;
-    --s-lh-base:   1.6;
     --s-lh-prose:  1.85;
     --s-ls-caps:   0.10em;
     --s-ls-ref:    0.04em;
@@ -143,7 +142,6 @@
     --s-sp-3:  var(--space-3);
     --s-sp-4:  var(--space-md);
     --s-sp-5:  var(--space-lg);
-    --s-sp-6:  var(--space-xl);
     --s-sp-7:  var(--space-7);
     --s-sp-8:  var(--space-8);
     --s-content-max:  720px;
@@ -156,8 +154,6 @@
     --s-radius-panel:  var(--radius-m);
     --s-ease:          cubic-bezier(0.2, 0.8, 0.2, 1);
     --s-dur-fast:      0.14s;
-    --s-dur-base:      0.22s;
-    --s-dur-panel:     0.28s;
     --s-dur-result:    0.18s;
 }
 
@@ -258,60 +254,6 @@ body.is-lobby .s-header .s-lang { display: block; }
     margin-top: var(--s-sp-2);
     font-size: var(--s-ts-sm);
 }
-.s-lemma-toggle {
-    display: inline-flex; align-items: center; gap: 6px;
-    cursor: pointer; user-select: none;
-    padding: 0; background: none; border: none;
-    font-family: inherit; font-size: var(--s-ts-sm);
-    color: var(--s-text-sub);
-    -webkit-tap-highlight-color: transparent;
-}
-.s-lemma-toggle .layer-check {
-    width: 16px; height: 16px;
-}
-.s-lemma-toggle:hover { color: var(--s-text); }
-.s-lemma-toggle.active { color: var(--s-text); }
-.s-advanced-toggle {
-    display: inline-flex; align-items: center; gap: 4px;
-    background: none; border: none; cursor: pointer;
-    font-family: inherit; font-size: var(--s-ts-sm);
-    color: var(--s-text-hint); padding: 0;
-    transition: color var(--s-dur-fast) var(--s-ease);
-    -webkit-tap-highlight-color: transparent;
-}
-.s-advanced-toggle:hover { color: var(--s-text-sub); }
-/* 開閉状態は矢印で示し、リンクのような下線は付けない */
-.s-advanced-toggle.open {
-    color: var(--s-text-sub);
-    border-bottom: none;
-}
-.s-advanced-toggle .s-adv-arrow { transition: transform var(--s-dur-fast) var(--s-ease); }
-.s-advanced-toggle.open .s-adv-arrow { transform: rotate(180deg); }
-
-/* ── Advanced panel (grid-template-rows animation) ── */
-.s-advanced-panel {
-    max-width: var(--s-content-max);
-    margin: 0 auto;
-    padding: 0 var(--s-sp-5);
-    width: 100%;
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows var(--s-dur-panel) var(--s-ease);
-}
-.s-advanced-panel.open {
-    grid-template-rows: 1fr;
-}
-.s-advanced-panel-inner {
-    overflow: hidden;
-}
-.s-advanced-panel-body {
-    background: #f2f0ea;
-    border: 1px solid rgba(90,83,71,0.08);
-    border-radius: var(--s-radius-panel);
-    padding: var(--s-sp-4);
-    margin-top: var(--s-sp-2);
-    margin-bottom: var(--s-sp-2);
-}
 
 /* ── Search/results divider ── */
 .s-search-divider {
@@ -335,7 +277,6 @@ body.is-lobby .s-header .s-lang { display: block; }
     text-align: center;
     justify-content: center;
 }
-
 
 /* Index readiness is internal state, not reader-facing UI.
    Keep the DOM nodes so _watchIndexProgress can finish its existing
@@ -368,7 +309,6 @@ body.is-lobby .s-header .s-lang { display: block; }
     .s-header { height: var(--s-header-h-mob); padding: 0 var(--s-sp-4); }
     .s-search-block { padding: var(--s-sp-4) var(--s-sp-4) var(--s-sp-3); }
     .s-search-title { font-size: var(--s-ts-lg); text-align: left; }
-    .s-advanced-panel { padding: 0 var(--s-sp-4); }
     .s-results { padding: var(--s-sp-4) var(--s-sp-4) calc(var(--s-sp-7) + env(safe-area-inset-bottom, 0px)); }
     .s-search-divider { margin: 0 var(--s-sp-4); }
 }
@@ -429,16 +369,9 @@ body.is-lobby .s-header .s-lang { display: block; }
  white-space: nowrap; flex-shrink: 0; margin-left: 8px;
 }
 
-
 /* ============================================================
    Interpretation layers
    ============================================================ */
-.layers-block {
-    margin-bottom: 22px;
-}
-.layers-grid {
-    display: flex; flex-direction: column; gap: 6px;
-}
 .layer-row {
     display: flex; align-items: center;
     padding: 9px 12px;
@@ -489,7 +422,7 @@ body.is-lobby .s-header .s-lang { display: block; }
 }
 
 /* ── Search simplification: phrase search is automatic for multiword queries ── */
-#layer-phrase, #phrase-sub { display: none; }
+#layer-phrase { display: none; }
 
 /* ── Proximity distance sub-control ── */
 .search-filters {
@@ -732,11 +665,6 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
     background: var(--morph); color: #fff;
     border-color: var(--morph);
 }
-.morph-chip .chip-jp {
-    font-family: var(--s-ff-ui);
-    font-size: 0.58rem; opacity: 0.85;
-    font-weight: 400; letter-spacing: 0;
-}
 .morph-sheet-head, #morph-filter-backdrop { display: none; }
 .morph-hint {
     margin-top: 6px;
@@ -747,19 +675,6 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
 .morph-scope-note { margin-top: 3px; }
 .morph-clear-btn { margin-top: 6px; display: none; }
 .morph-clear-btn.visible { display: flex; width: max-content; margin-left: auto; }
-
-/* ── Phrase note ── */
-.phrase-sub {
-    margin-top: 6px;
-    padding: 8px 12px;
-    background: var(--phrase-bg);
-    border: 1px solid var(--phrase-border);
-    border-radius: 6px;
-    font-size: 0.62rem; color: var(--phrase);
-    line-height: 1.55;
-    display: none;
-}
-.phrase-sub.visible { display: block; }
 
 /* ── Search history ── */
 /* 履歴の表示先は検索欄直下の suggest-dropdown に一本化。旧表示領域だけを隠し、履歴データは保持する。 */
@@ -831,7 +746,6 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 .layer-chip:hover { opacity: 0.75; }
 /* Pattern chips reuse class="layer-chip prox" in JS — override in context to phrase-green.
    Prox (orange) = word-distance condition; Pattern (green) = biblical expression preset. */
-#pattern-chips .layer-chip.prox,
 .ci-advanced .layer-chip.prox {
     background: var(--phrase-bg);
     color: var(--phrase);
@@ -898,13 +812,6 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
     font-family: inherit; transition: opacity var(--s-dur-fast);
 }
 .sqs-pill-x:hover { opacity: 0.6; }
-.ci-header {
-    font-size: var(--text-caption);
-    font-weight: 600;
-    letter-spacing: var(--tracking-label);
-    color: var(--text-hint);
-    margin-bottom: var(--space-sm);
-}
 .ci-section { margin-top: var(--space-sm); }
 .ci-section:first-of-type { margin-top: 0; }
 .ci-section-title {
@@ -1037,14 +944,6 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
     font-weight: 400;
     opacity: 0.75;
 }
-.r-badge {
-    font-size: 0.6rem; font-weight: 700; padding: 3px 8px;
-    border-radius: 10px; letter-spacing: 0.06em; text-transform: uppercase;
-}
-.r-badge.lemma  { background: var(--lemma-bg);  color: var(--lemma); }
-.r-badge.phrase { background: var(--phrase-bg); color: var(--phrase); }
-.r-badge.prox   { background: var(--prox-bg);   color: var(--prox); }
-.r-badge.morph  { background: var(--morph-bg);  color: var(--morph); }
 
 /* ── Co-occurrence + hits layout ── */
 .results-grid {
@@ -1219,7 +1118,6 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
     margin-bottom: 5px;
 }
 .lg-cooc-list { display: flex; flex-wrap: wrap; gap: 4px; }
-.lg-cooc-sec { margin-top: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--border-soft); }
 .lg-chip {
     display: inline-flex; align-items: center; gap: 4px;
     padding: 3px 8px; border-radius: var(--radius-pill);
@@ -1249,8 +1147,6 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 .cooc-state-btn:hover { opacity: 0.7; }
 
 /* ── IGSD 語のページ ── */
-.lg-form.igsd-link, .lg-greek.igsd-link { text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; cursor: pointer; }
-.lg-form.igsd-link:hover, .lg-greek.igsd-link:hover { color: var(--highlight); }
 .igsd-page { margin-bottom: 16px; }
 .igsd-back {
     background: none; border: none; cursor: pointer; font-family: inherit;
@@ -1305,28 +1201,7 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 }
 .hit-card:hover { background: none; }
 
-/* Hit card top row */
-.hit-top {
-    display: flex; align-items: center; gap: 8px;
-    margin-bottom: 8px;
-}
-.hit-top-right {
-    display: flex; align-items: center; gap: 6px;
-    margin-left: auto; flex-shrink: 0;
-}
-.hit-ref-link {
-    font-size: var(--s-ts-xs); font-weight: 700;
-    color: var(--highlight); text-decoration: none;
-    letter-spacing: 0.04em; flex-shrink: 0;
-}
-.hit-ref-link:hover { text-decoration: underline; }
-.hit-ref-plain {
-    font-size: var(--s-ts-xs); font-weight: 700;
-    color: var(--highlight); letter-spacing: 0.04em;
-}
-
 /* Hit-type badges — the core of the unified UI */
-.hit-type-badges { display: flex; gap: 4px; flex-wrap: wrap; }
 .ht-badge {
     font-size: var(--s-ts-xs); font-weight: 700; padding: 2px 6px;
     border-radius: 8px; letter-spacing: 0.06em; text-transform: uppercase;
@@ -1368,20 +1243,6 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 
 /* hit-trans-row / hit-trans-text / hit-snippet: 新定義は下部 qtype セクション参照 */
 .hit-trans-row { margin-bottom: var(--s-sp-2); }
-.hit-greek-row { display: flex; flex-direction: column; gap: 6px; }
-
-
-/* Refinement banner */
-#refinement-banner {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-    background: var(--prox); color: #fff;
-    padding: 10px 20px; border-radius: 24px;
-    font-size: 0.8rem; font-weight: 600; cursor: pointer;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
-    z-index: 500; display: none;
-    align-items: center; gap: 12px; white-space: nowrap;
-    transition: opacity 0.3s;
-}
 
 /* Zero hits */
 .zero-hits {
@@ -1825,18 +1686,7 @@ body.has-fg-return { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px
 .hit-card.in-group .hit-snippet { display: block; }
 .hit-card.in-group .hit-greek-toggle { display: none; }
 
-/* 旧 .hit-snippet-hidden パターン（互換） */
-.hit-snippet-hidden { display: none; }
-.hit-snippet-hidden.open { display: block; }
-
 /* ── Concept Insight redesign ── */
-.ci-concept-title {
-    font-size: var(--text-body-lg);
-    font-weight: 700;
-    color: var(--text-main);
-    margin-bottom: var(--space-md);
-    letter-spacing: -0.01em;
-}
 .ci-advanced {
     margin-top: var(--space-sm);
     border-top: 1px solid var(--border-soft);
@@ -1863,56 +1713,6 @@ body.has-fg-return { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px
 .ci-advanced[open] .ci-advanced-toggle::before { transform: rotate(90deg); }
 .ci-advanced-toggle:hover { color: var(--highlight); }
 .ci-advanced-body { padding-top: var(--space-sm); }
-
-/* ── Advanced layers collapsible ── */
-.advanced-layers {
-    margin-top: var(--space-xs);
-}
-.advanced-layers-toggle {
-    font-size: var(--s-ts-xs);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: var(--text-sub);
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
-    border: 1px solid var(--border-soft);
-    border-radius: 8px;
-    user-select: none;
-    transition: color var(--transition-fast), border-color var(--transition-fast);
-}
-.advanced-layers-toggle::-webkit-details-marker { display: none; }
-.advanced-layers-toggle::before {
-    content: '›';
-    font-size: 1rem;
-    line-height: 1;
-    transition: transform 0.2s var(--ease-out);
-    flex-shrink: 0;
-}
-.advanced-layers[open] > .advanced-layers-toggle::before { transform: rotate(90deg); }
-.advanced-layers-toggle:hover { color: var(--highlight); border-color: var(--highlight); }
-.advanced-layers-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 16px; height: 16px;
-    padding: 0 4px;
-    border-radius: 8px;
-    background: var(--highlight);
-    color: #fff;
-    font-size: 0.6rem;
-    font-weight: 700;
-    margin-left: auto;
-}
-.advanced-layers-body {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding-top: 6px;
-}
 
 /* ── Distribution panel (moved to after hits) ── */
 .dist-panel { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-soft); }

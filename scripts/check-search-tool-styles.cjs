@@ -90,7 +90,6 @@ const FIXTURE = `
   <div class="mobile-overlay" id="mobile-overlay"></div>
   <div class="search-input-wrap"><button class="search-icon-btn" id="search-icon-btn"></button></div>
   <div id="layer-phrase"></div>
-  <div id="phrase-sub" class="phrase-sub visible"></div>
   <div id="history-block"></div>
   <div id="history-recent-section"></div>
   <div class="search-filters multi-word"><div class="morph-sub is-open" id="ms-multi-open"></div></div>
@@ -117,7 +116,6 @@ const CHECKS = [
   ['search-icon-btn', 'right', '16px', 'search icon horizontal anchor (pill input, 5fee682b4)'],
   ['search-icon-btn', 'top', '24px', 'search icon vertical anchor (fixed-height 48px input, 5fee682b4)'],
   ['layer-phrase', 'display', 'none', 'phrase layer row removed by simplification'],
-  ['phrase-sub', 'display', 'none', '#phrase-sub ID rule beats .phrase-sub.visible'],
   ['history-block', 'display', 'none', 'legacy history area hidden (data kept)'],
   ['history-recent-section', 'display', 'none', 'legacy recent-history area hidden'],
   ['ms-multi-open', 'display', 'none', 'multi-word queries never show the morph panel'],
