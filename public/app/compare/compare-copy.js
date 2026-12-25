@@ -5,7 +5,7 @@
  * 形は2つだけ：
  *   ・書式つき（Word・Pages・Google ドキュメント向け）：html（最小限の要素だけ。色・フォントの指定なし）＋ text（プレーンで読める形）
  *   ・Markdown（Notion・Obsidian 向け）：markdown（text/plain として入れる）
- * 並び（両形共通。無い項目は節ごと出さない）：箇所名（FishGate のその箇所へのリンク）→ 自分の訳文 → 自分のメモ → 語カード → 記録した節（#692：ハイライトから記録したもの）→ 記録した相互参照 → 記録した並行箇所。
+ * 並び（両形共通。無い項目は節ごと出さない）：箇所名（FishGate のその箇所へのリンク）→ 自分の訳文 → 自分のメモ → 語カード → 記録した節（#692：ハイライトから記録したもの）→ 記録した相互参照 → 記録した並行箇所 → PasteL の引用（#831）。
  * 記録に昇格していないハイライトは出さない（コピーは原稿へ渡すために選んだものの出口。#692）。
  * 記録した箇所は出典ごとの節に分け、並行箇所の節だけに CC BY-SA 4.0 の注記を付ける（注記の文は書き出し＝account-export.js の LINK_SECTIONS をそのまま使う）。
  *
@@ -90,7 +90,10 @@
     const links = linkSections()
       .map((sec) => ({ title: sec.title, notice: sec.notice, rows: items.filter((x) => x.kind === sec.kind && typeof x.citation === 'string' && x.citation) }))
       .filter((sec) => sec.rows.length);
-    if (!notes.length && !cards.length && !passages.length && !links.length) return null;
+    /* #831：PasteL の引用。本文は翻訳状態・出典つきのまま。訳文が CC BY-SA なので注記つきの別の節にする */
+    const quotes = items.filter((x) => x.kind === 'pastel' && hasBody(x));
+    const quoteNotice = (root.AccountExport && root.AccountExport.PASTEL_NOTICE) || '';
+    if (!notes.length && !cards.length && !passages.length && !links.length && !quotes.length) return null;
 
     /* 語カード1件 → { head（見出し語・Strong・語義）, source, url } */
     const cardParts = (x) => {
@@ -133,6 +136,10 @@
       for (const x of sec.rows) H.push(`<li>${htmlEsc(verseText(x))} → ${htmlEsc(linkLabel(x.citation))}</li>`);
       H.push('</ul>');
     }
+    if (quotes.length) {
+      H.push('<h3>PasteL の引用</h3>', `<p>${htmlEsc(quoteNotice)}</p>`);
+      for (const x of quotes) H.push(`<p><strong>${htmlEsc(verseText(x))}</strong></p>`, `<p>${bodyLines(x.body).map(htmlEsc).join('<br>')}</p>`);
+    }
 
     /* ── プレーン（書式を受け取れない貼り先用） ── */
     const T = [place.label];
@@ -155,6 +162,10 @@
     for (const sec of links) {
       T.push('', `【${sec.title}】`, ...sec.notice);
       for (const x of sec.rows) T.push(`・${verseText(x)} → ${linkLabel(x.citation)}`);
+    }
+    if (quotes.length) {
+      T.push('', '【PasteL の引用】', quoteNotice);
+      for (const x of quotes) T.push(`${verseText(x)}：`, ...bodyLines(x.body));
     }
 
     /* ── Markdown ── */
@@ -179,6 +190,10 @@
       M.push('', `### ${sec.title}`, '');
       for (const n of sec.notice) M.push(n, '');
       for (const x of sec.rows) M.push(`- ${verseText(x)} → ${linkLabel(x.citation)}`);
+    }
+    if (quotes.length) {
+      M.push('', '### PasteL の引用', '', quoteNotice);
+      for (const x of quotes) M.push('', `**${verseText(x)}**`, '', ...bodyLines(x.body));
     }
 
     return { label: place.label, html: H.join(''), text: T.join('\n') + '\n', markdown: M.join('\n') + '\n' };
