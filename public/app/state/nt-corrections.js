@@ -37,6 +37,9 @@
     n45008034003: { ref: 'ROM 8:34!3', fix: { tense: ['present', 'future'] }, basis: 'アクセントと morph が根拠（MorphGNT は元の値と同じ）' },
     n46011006015: { ref: '1CO 11:6!15', fix: { tense: ['aorist', 'present'] }, basis: 'アクセントと morph が根拠（MorphGNT は元の値と同じ）' },
     n43008010014: { ref: 'JHN 8:10!14', fix: { text: ['εἰσιν;\u037e', 'εἰσιν'], after: ['', '\u037e'] }, basis: '出典 MACULA の疑問符は1つ。取り込みで2つになった' },
+    /* 見出し語の取り違え（#844）。番号（strong・lemmaId）は変えず、説明は dict-other-word.json で語に合わせる */
+    n44004028009: { ref: 'ACT 4:28!9', fix: { lemma: ['προοράω', 'προορίζω'] }, basis: '同じ語形 προώρισεν は 1CO 2:7・ROM 8:29・8:30 で προορίζω。Abbott-Smith も使 4:28 を προορίζω に挙げる' },
+    n52004006003: { ref: '1TH 4:6!3', fix: { lemma: ['ὑπερβάλλω', 'ὑπερβαίνω'] }, basis: '語形 ὑπερβαίνειν は ὑπερβαίνω の現在不定詞。Abbott-Smith の G5233 も ὑπερβαίνω（テサ一 4:6）' },
   };
   /* 章の語の配列に重ねる。渡された配列をそのまま返す（配列以外・七十人訳は素通し） */
   function apply(tokens) {

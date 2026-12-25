@@ -13,6 +13,7 @@
  *   - 番号の行が別の語のもの（lexicon/dict-other-word.json、#825）は、同じ見出し語の行があればその内容を使い、
  *     無ければファイルもキーも作らない
  *   - split の番号（#837）は、行の見出しの語も原文にあるので、その語の説明を byLemma（見出し語 → 説明）に入れる
+ *   - words の語（#844）は TSV に行が無い。一覧に説明があれば、同じく byLemma に入れる
  * ファイル名に使えないキー（数字＋英小文字の接尾辞以外）は作らない（旧辞書でも消費側の Strong 数字では引かれない）。
  * あわせて keys.json（作ったキーの一覧）を出す。リーダーは一覧に無い語を取得しない
  * （配信の _redirects は無いファイルにも index.html を 200 で返すため、無い語を取りに行くと HTML を落としてしまう）。
@@ -57,12 +58,16 @@ function parseLikeLoadDict(text) {
 
 function expected() {
     const dict = parseLikeLoadDict(fs.readFileSync(TSV, 'utf8'));
-    const other = JSON.parse(fs.readFileSync(OTHER, 'utf8')).entries;
+    const { entries: other, words } = JSON.parse(fs.readFileSync(OTHER, 'utf8'));
     const source = { ...dict };
     for (const [k, o] of Object.entries(other)) {
         if (o.use) dict[k] = source[o.use];
         else delete dict[k];
         if (o.split) dict[k] = { ...dict[k], byLemma: { [o.row]: source[k] } };
+    }
+    for (const [k, own] of Object.entries(words)) for (const [w, o] of Object.entries(own)) {
+        if (!o.description) continue;
+        dict[k] = { ...dict[k], byLemma: { ...(dict[k] || {}).byLemma, [w]: { description: o.description, descriptionEn: o.descriptionEn || '' } } };
     }
     const files = new Map();
     for (const [k, v] of Object.entries(dict)) {

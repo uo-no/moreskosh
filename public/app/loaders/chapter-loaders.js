@@ -353,8 +353,8 @@ function _ensureEnSenses() {
             _enSensesData = (d && typeof d === 'object') ? d : null;
             if (_enSensesData && _peekEl && _peekLemmaId) {
                 const gl = _peekEl.querySelector('.word-peek-glosses');
-                const en = _enSenseText(_peekLemmaId);
-                if (gl && en && (!gl.textContent || gl.textContent === _enShortGloss(_peekLemmaId))) { gl.textContent = en; gl.hidden = false; }
+                const en = _enSenseText(_peekLemmaId, _peekLemma);
+                if (gl && en && (!gl.textContent || gl.textContent === _enShortGloss(_peekLemmaId, _peekLemma))) { gl.textContent = en; gl.hidden = false; }
             }
         })
         .catch(() => { _enSensesPromise = null; });

@@ -19,7 +19,7 @@ const from = src.indexOf('function _enShortGloss');
 const to = src.indexOf('/* UI 言語に応じた辞書の短いグロス');
 const ctx = { _lexiconData: lite, _peekLiteData: null, _enSensesData: senses.en, _esSensesData: senses.es, _svSensesData: senses.sv };
 vm.createContext(ctx);
-vm.runInContext(src.slice(from, to), ctx);
+vm.runInContext(/function _entryForLemma[\s\S]*?\n}/.exec(read('public/app/loaders/data-loaders.js'))[0] + src.slice(from, to), ctx);
 
 const odd = Object.keys(lite).filter((id) => !/^grc:G\d+$/.test(id));
 const wrong = [];
@@ -77,9 +77,10 @@ check('つなぎの語自体が意味の見出しは残る（καί・ἔνθε�
 const bare = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]|\(.*?\)/g, '').toLowerCase().replace(/ς/g, 'σ').trim();
 const nt = new Map();
 const NT = 'public/bible_data/nt/';
+require('../public/app/state/nt-corrections.js');   /* 見出し語の訂正（#844）を重ねて比べる */
 for (const b of fs.readdirSync(path.join(ROOT, NT))) {
   for (const f of fs.readdirSync(path.join(ROOT, NT, b))) {
-    for (const t of JSON.parse(read(`${NT}${b}/${f}`))) {
+    for (const t of NtCorrections.apply(JSON.parse(read(`${NT}${b}/${f}`)))) {
       if (!nt.has(t.lemmaId)) nt.set(t.lemmaId, new Set());
       nt.get(t.lemmaId).add(t.lemma);
     }
@@ -105,6 +106,17 @@ check('1つの番号を2語で使う項目の見出しが語ごとに分かれ�
   && label('2878', 'κορβανᾶς', 'Κορβᾶν') === 'コルバン' && label('2878', 'κορβανᾶς', 'κορβανᾶν') !== 'コルバン');
 const shown = (n, lemma) => rl.lookup('grc:G' + n, { lemma }).glosses.join('・');
 check('短い意味の並びにも、同じ番号の別の語の訳が混じらない', shown('689', 'Ἀδμίν') === 'アデミン' && shown('689', 'Ἀράμ') === 'アラム' && shown('1176', 'δεκαοκτώ') === '十八' && !shown('1081', 'γέννημα').includes('産物') && !shown('1081', 'γένημα').includes('子孫') && !shown('1904', 'ἐπέρχομαι').includes('臨む'));
+
+/* 同じ番号に行の無い別の語・短い英語・見出し語の取り違え（キュー #844） */
+const en = (n, lemma) => ctx._enSenseText('grc:G' + n, lemma), short = (n, lemma) => ctx._enShortGloss('grc:G' + n, lemma);
+check('δεκαοκτώ は eighteen・十八、δέκα は ten・十のまま', en('1176', 'δεκαοκτώ') === 'eighteen' && short('1176', 'δεκαοκτώ') === 'eighteen' && en('1176', 'δέκα') === 'ten' && en('1176') === 'ten' && pickFn(lite['grc:G1176'], 'δεκαοκτώ').abbottSmith.startsWith('【語義】十八。') && pickFn(lite['grc:G1176'], 'δέκα').abbottSmith.startsWith('【語義】十。')
+  && pickFn(JSON.parse(read(asDir + '1176.json')), 'δεκαοκτώ').descriptionEn.startsWith('eighteen'));
+check('Ἀράμ に Ἀδμίν の of Admin が出ない', en('689', 'Ἀράμ') === 'Ram' && short('689', 'Ἀράμ') === 'Ram' && en('689', 'Ἀδμίν') === 'of Admin');
+check('G4275（ACT 4:28）は προορίζω、G5233（1TH 4:6）は ὑπερβαίνω の見出しと説明', lite['grc:G4275'].headword === 'προορίζω' && lite['grc:G4275'].abbottSmith === lite['grc:G4309'].abbottSmith && String(senses.en['4275']) === String(senses.en['4309'])
+  && lite['grc:G5233'].headword === 'ὑπερβαίνω' && lite['grc:G5233'].gloss_ja.startsWith('踏み越える') && String(senses.en['5233']) === 'to step over,transgress');
+const HANGUL = /[\uac00-\ud7a3]/;
+check('新約の本文データと G5250 の短い意味にハングルが無い', !HANGUL.test(rl.lookup('grc:G5250').glosses.join()) && !HANGUL.test(read('public/assets/data/reading-ln-final-data.js'))
+  && !fs.readdirSync(path.join(ROOT, NT)).some((b) => fs.readdirSync(path.join(ROOT, NT, b)).some((f) => HANGUL.test(read(`${NT}${b}/${f}`)))));
 
 /* 番号が重複する12組（キュー #824）。使わない行の説明・参照だけの行が出ないこと。 */
 const { duplicates } = json('dict-other-word.json');
@@ -136,6 +148,7 @@ check('εὖ（G2095）・ἐπαρχεία（G1885）は自分の語義', lite[
   await vm.runInContext(st.slice(at, end) + '\n_loadAbbott().then(() => { this.dict = _abbottDict; });', sctx);
   const diff = Object.keys(duplicates).filter((n) => !sctx.dict[n] || sctx.dict[n].lemma.normalize('NFC') !== duplicates[n].row);
   const find = vm.runInContext(`${/^function _igsdNorm.*$/m.exec(st)[0]}\n${/^function _abbottEntry.*$/m.exec(st)[0]}\n_abbottEntry`, sctx);
+  check('検索ツールも δεκαοκτώ（#844）を語ごとに引く', find('1176', 'δεκαοκτώ').description.startsWith('【語義】十八') && find('1176', 'δέκα').lemma === 'δέκα' && find('4275', 'προορίζω').lemma === 'προορίζω' && find('5233', 'ὑπερβαίνω').lemma === 'ὑπερβαίνω');
   check('検索ツールも #837 の番号を語ごとに引く', find('689', 'Ἀράμ').lemma === 'Ἀράμ' && !find('689', 'Ἀδμίν') && find('1081', 'γέννημα').lemma === 'γέννημα' && find('1081', 'γένημα').lemma === 'γένημα'
     && find('1904', 'ἐπεισέρχομαι').lemma === 'ἐπεισέρχομαι' && !find('1904', 'ἐπέρχομαι') && find('1622', 'ἐκτός').lemma === 'ἐκτός' && find('1623', 'ἕκτος').lemma === 'ἕκτος' && !find('4347', 'προσκολλάομαι'));
   check('検索ツールも重複する番号で同じ行を使う', !diff.length, diff.join(' '));

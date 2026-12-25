@@ -4583,7 +4583,7 @@ window.READING_SENSE_GLOSS = Object.freeze({
     "grc:G5248": Object.freeze({ "s2716": "あふれるほど満ちる", "s8174": "あふれるほど満ちる" }),
     "grc:G5249": Object.freeze({ "s6046": "極めて" }),
     "grc:G525": Object.freeze({ "s2694": "解放する", "s7779": "解放する", "s8408": "解放する" }),
-    "grc:G5250": Object.freeze({ "s275": "넘치도록 豊かになる" }),
+    "grc:G5250": Object.freeze({ "s275": "豊かになる" }),
     "grc:G5251": Object.freeze({ "s5797": "高く上げる" }),
     "grc:G5252": Object.freeze({ "s1155": "高ぶる" }),
     "grc:G5253": Object.freeze({ "s513": "屋上の間" }),
