@@ -5,7 +5,7 @@
  *   2. 段階：レイヤーは共通の規則どおりに増え、頭と足の位置は全員・全段階（2〜5）で同じ
  *   3. 14体：全員そろい、組み合わせが重ならない。書いた人の分からない文書は書物の形。水位・影・未出会いのシルエット・顔・棚の絵が規則どおり
  *   4. 鍵は索引の著者名（author_ja）。段階の判定をここで作り直していない
- *   5. 案内役「おしゃべりロバ」（#861）：14体とは別枠。同じ43色（小さい形は29色）、差し色は青1つ、姿3つ
+ *   5. 案内役「おしゃべりロバ」（#861）：14体とは別枠。同じ43色（小さい形は29色）、差し色は青1つ、姿3つと表情4つ
  * 実行：node tests/verify-pastel-character.cjs（npm run test:pastel に含む）
  */
 'use strict';
@@ -37,8 +37,8 @@ const live = F.cast.flatMap((name) => [1, 2, 3, 4, 5].flatMap((stage) => [0.004,
 const others = F.cast.flatMap((n) => [F.face(n), F.silhouette(n)]);
 const big = F.cast.flatMap((name) => [1, 2, 3, 4, 5].map((stage) => ({ name, stage, svg: F.scene(name, stage) })));
 /* 案内役のロバ（#861）。色・線の検査は、下の一覧に足して14体と同じものを通す */
-const guide = ['stand', 'walk', 'talk', 'four'].map((k) => F.donkey(k)), guideFace = F.donkeyFace();
-others.push(guideFace);
+const guide = ['stand', 'walk', 'talk', 'four'].map((k) => F.donkey(k)), guideFace = F.donkeyFace(), faces = Object.keys(F.FACE).map((k) => F.donkeyFace(k, true));
+others.push(guideFace, ...faces);
 const used = {};
 for (const svg of svgs.map((s) => s.svg).concat(live, others, big.map((s) => s.svg))) for (const m of svg.matchAll(/fill="([^"]*)"/g)) used[m[1]] = (used[m[1]] || 0) + 1;
 const nameOf = (v) => (/^var\(--pastel-fig-([\w-]+)\)$/.exec(v) || [])[1];
@@ -106,12 +106,16 @@ const authors = new Set(Object.values(ix.docs).map((d) => d.author_ja));
 check('鍵は索引の著者名。知らない名前・範囲外の段階では何も描かない', authors.size === 14 && F.cast.length === 14 && F.cast.every((n) => authors.has(n)) && !F.character('だれか', 3) && !F.character(F.cast[0], 0) && !F.character(F.cast[0], 6));
 check('段階の境目の判定を、キャラの側に書いていない', !/progress|stageOf|representative|>=\s*0\.\d|\* 100/.test(code));
 /* 案内役「おしゃべりロバ」（#861） */
-const parts = (svg, k) => (svg.match(new RegExp(`data-part="${k}"`, 'g')) || []).length, donkeys = [...guide, guideFace], guideTones = [...new Set(donkeys.flatMap(tones))].sort();
+const parts = (svg, k) => (svg.match(new RegExp(`data-part="${k}"`, 'g')) || []).length, donkeys = [...guide, guideFace, ...faces], guideTones = [...new Set(donkeys.flatMap(tones))].sort();
 check(`ロバ：使う色がすべて43色の範囲内（${guideTones.length}色、範囲外 ${guideTones.filter((k) => !PALETTE[k]).length}件）。どの面にも色があり、線・グラデーション・文字を使わない`, donkeys.every((svg) => svg && tones(svg).every((k) => PALETTE[k]) && (svg.match(/<path/g) || []).length === (svg.match(/fill="var\(--pastel-fig-[\w-]+\)"/g) || []).length && !/stroke|gradient|filter|<text|<image|<line|style=/i.test(svg)));
-check('ロバ：小さい形は従来の29色だけ', tones(guideFace).every((k) => SMALL29.includes(k)));
-check('ロバ：差し色は青1つ（blue-base と、その陰影）で、人の差し色と砂色は使わない', F.DONKEY.accent === 'blue-base' && donkeys.every((svg) => tones(svg).includes('blue-base') && !tones(svg).some((k) => /^(accent|sand|blue-light)/.test(k))) && !tones(guideFace).includes('blue-deep'));
+check('ロバ：顔（小さい形と表情）は従来の29色だけで、陰影が無い', [guideFace, ...faces].every((svg) => tones(svg).every((k) => SMALL29.includes(k)) && !tones(svg).includes('shadow')));
+check('ロバ：差し色は青1つ（blue-base と、その陰影）で、人の差し色と砂色は使わない。水色は、うるんだ目の涙だけ', F.DONKEY.accent === 'blue-base' && donkeys.every((svg) => tones(svg).includes('blue-base') && !tones(svg).some((k) => /^(accent|sand)/.test(k)) && tones(svg).includes('blue-light') === (parts(svg, 'tear') > 0)) && !tones(guideFace).includes('blue-deep'));
 check('ロバ：姿3つと四足の案がすべて違う形で、耳2つ・目2つ・口1つ。二足は脚2本と腕2本、四足は脚4本', new Set(guide).size === 4 && guide.every((s, i) => parts(s, 'ear') === 2 && parts(s, 'eye') === 2 && parts(s, 'mouth') === 1 && parts(s, 'leg') === (i === 3 ? 4 : 2) && parts(s, 'arm') === (i === 3 ? 0 : 2)));
-check('ロバ：小さい形に残すのは耳・目・鼻先・差し色だけ', ['ear', 'eye', 'pupil'].every((k) => parts(guideFace, k) === 2) && ['head', 'muzzle', 'scarf'].every((k) => parts(guideFace, k) === 1) && !parts(guideFace, 'mouth'));
+check('ロバ：小さい形に残すのは耳・目・たてがみ・鼻先と鼻孔・青い面だけ', ['ear', 'eye', 'pupil'].every((k) => parts(guideFace, k) === 2) && ['head', 'mane', 'muzzle', 'nostril', 'ground'].every((k) => parts(guideFace, k) === 1) && !parts(guideFace, 'mouth') && !parts(guideFace, 'light'));
+check('ロバ：表情は通常・喋る・半開き・うるんだ目の4つ。替わるのは耳の傾き・瞳・まぶた・涙・口だけで、頭・たてがみ・鼻先・白目は同じ。知らない表情は描かない', (() => {
+  const same = (svg) => [...svg.matchAll(/data-part="(?:head|mane|muzzle|nostril|eye|ground|ear)"[^>]*>/g)].map((m) => m[0]);
+  return eq(Object.keys(F.FACE), ['normal', 'talk', 'sleepy', 'teary']) && new Set(faces).size === 4 && faces.every((x) => eq(same(x), same(faces[0])) && parts(x, 'mouth') === 1 && parts(x, 'light') === 2) && eq(faces.map((x) => parts(x, 'lid')), [0, 0, 2, 0]) && eq(faces.map((x) => parts(x, 'tear')), [0, 0, 0, 2]) && !F.donkeyFace('だれか');
+})());
 check('ロバ：14体に混ざらず（段階を持たない）、知らない姿では何も描かない', !F.cast.includes(F.DONKEY.name) && !F.character(F.DONKEY.name, 3) && !F.donkey('だれか') && F.donkey('stand').includes(`role="img" aria-label="${F.DONKEY.name}"`));
 console.log('ロバが使った色：' + guideTones.map((k) => `${k} ${PALETTE[k]}`).join('、'));
 console.log('使った色：' + Object.entries(used).map(([v]) => `${nameOf(v)} ${PALETTE[nameOf(v)]}`).sort().join('、'));

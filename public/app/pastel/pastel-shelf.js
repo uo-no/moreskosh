@@ -129,14 +129,15 @@
 
   /* 見本（#852）。/pastel?characters だけで開く確認用で、どこからもリンクしない。保存はしない。
      上は大きい形の14体×5段階と、小さい形の32px。下は「集まったもの」を、見本の記録で描いたもの（o は render と同じ。rows はここで作る） */
-  /* 案内役「おしゃべりロバ」の試作（#861）。上から、大きい形の3姿・小さい形の実寸・タブでの見え方・二足と四足・証人14体と並べた大きさ */
+  /* 案内役「おしゃべりロバ」の試作（#861）。上から、顔と表情・小さい形の実寸・タブでの見え方・全身の3姿・二足と四足・証人14体と並べた大きさ */
   function guideSamples() {
     const fig = (cls, items) => `<div class="pl-chars ${cls}">${items.map(([t, pic]) => `<figure>${pic}<figcaption>${esc(t)}</figcaption></figure>`).join('')}</div>`;
     const icon = (px) => `<span class="pl-icon" data-px="${px}">${Figure.donkeyFace()}</span>`, tab = (cls) => `<div class="pl-tabs ${cls}"><span class="pl-tab">${icon(16)}BiBlue</span><span class="pl-tab-rest">${icon(16)}${icon(32)}</span></div>`;
     return `<section class="pl-lane pl-fathers" id="pl-guide"><h2>おしゃべりロバ（案内役の試作）</h2>
-      ${fig('is-guide', [['立っている', Figure.donkey('stand')], ['歩いている', Figure.donkey('walk')], ['喋っている', Figure.donkey('talk')]])}
+      <h3>顔（アプリの顔）と表情</h3>${fig('is-faces', [['通常', 'normal'], ['喋っている', 'talk'], ['半開き', 'sleepy'], ['うるんだ目', 'teary']].map(([t, k]) => [t, Figure.donkeyFace(k, true)]))}
       <h3>小さい形（実寸 16px・32px と、拡大）</h3><div class="pl-icons">${icon(16)}${icon(32)}${icon(96)}</div>
       <h3>ファビコンの見本（ブラウザのタブ、明るい面と暗い面）</h3>${tab('')}${tab('is-dark')}
+      <h3>全身</h3>${fig('is-guide', [['立っている', Figure.donkey('stand')], ['歩いている', Figure.donkey('walk')], ['喋っている', Figure.donkey('talk')]])}
       <h3>二足と四足</h3>${fig('is-legs', [['二足（試作で選んだ形）', Figure.donkey('stand')], ['四足', Figure.donkey('four')]])}
       <h3>証人14体と並べた大きさ</h3>${fig('is-together', [['おしゃべりロバ', Figure.donkey('stand')], ...Figure.cast.map((n) => [n, Figure.scene(n, 3)])])}</section>`;
   }
