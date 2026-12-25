@@ -106,6 +106,11 @@ GEN	GEN 37:35	relabel	人手	αὐτοῦ. οἱ δὲ Μαδιηναῖοι	α�
 GEN	GEN 37:33	supply	人手	υἱοῦ ἐστιν	υἱοῦ μού ἐστιν	Swete 印刷版で確認
 GEN	GEN 37:34	glyph	人手	Ιακὼβ	Ἰακὼβ	Swete 印刷版で確認
 GEN	GEN 37:34	supply	人手	ἐπὶ ὀσφὺν	ἐπὶ τὴν ὀσφὺν	Swete 印刷版で確認
+GEN	GEN 37:29	glyph	人手	λἀκκῳ.	λάκκῳ·	Swete 印刷版で確認
+GEN	GEN 37:30	supply	人手	καὶ Τὸ παιδάρον	καὶ εἶπεν Τὸ παιδάριον	Swete 印刷版で確認
+GEN	GEN 37:30	glyph	人手	οὐκ ἐστιν	οὐκ ἔστιν	Swete 印刷版で確認
+GEN	GEN 37:31	supply	人手	ἐμόλυναν τὸν χιτῶνα καὶ	ἐμόλυναν τὸν χιτῶνα αἵματι.	Swete 印刷版で確認
+GEN	GEN 37:32	glyph	人手	εἶπαν τοῦτον	εἶπαν Τοῦτον	Swete 印刷版で確認
 GEN	GEN 32:1	move	人手	GEN 31:55 Καὶ Ἰακὼβ ἀπῆλθεν	GEN 32:1 Καὶ Ἰακὼβ ἀπῆλθεν	
 GEN	GEN 15:20	split	機械	18 20	18／20	
 GEN	GEN 37:36	split	機械	35 ³⁶	35／36	
@@ -1113,6 +1118,10 @@ NUM	NUM 26:37	glyph	人手	Σαλπαἀδ	Σαλπαάδ	Swete 印刷版で確�
 NUM	NUM 26:37	glyph	人手	Μάλα	Μαλὰ	Swete 印刷版で確認
 NUM	NUM 26:22	merge	人手	Σάρεδ, δῆμος ὁ Σ δῆμος	δῆμος	電子化で、印刷版の最後の行の頭（Σάρεδ, δῆμος ὁ Σ）が行の後ろに回っている。Swete 印刷版で確認。語は次の直しで元の場所に戻す
 NUM	NUM 26:22	merge	人手	τῷ αρεδεί.	τῷ Σάρεδ, δῆμος ὁ Σαρεδεί·	Swete 印刷版で確認
+NUM	NUM 26:19	glyph	人手	Φουαεί.	Φουαεί·	Swete 印刷版で確認
+NUM	NUM 26:20	glyph	人手	Σαμαβάμ, δῆμος ὁ Σαμαβρανεί	Σαμαράμ, δῆμος ὁ Σαμαρανεί	Swete 印刷版で確認
+NUM	NUM 26:21	supply	人手	δῆμοι αὐτῶν	δῆμοι Ἰσσαχὰρ ἐξ ἐπισκέψεως αὐτῶν	Swete 印刷版で確認
+NUM	NUM 26:21	supply	人手	ἐξῆκον καὶ	ἑξήκοντα χιλιάδες καὶ	Swete 印刷版で確認
 NUM	NUM 1:8	punct	機械	Σωγάρ ·	Σωγάρ·	
 NUM	NUM 1:32	punct	機械	κεφαλὴν ,	κεφαλὴν,	
 NUM	NUM 2:18	breathing	機械	’Eλεισαμὰ	Ἐλεισαμὰ	
@@ -1701,6 +1710,13 @@ JOS	JOS 6:26	supply	人手	ἐν τῷ αὐτοῦ	ἐν τῷ πρωτοτόκ
 JOS	JOS 7:4	glyph	人手	Γαῖ.	Γαί.	Swete 印刷版で確認
 JOS	JOS 7:5	glyph	人手	ἄνδρες Γᾶ	ἄνδρες Γαὶ	Swete 印刷版で確認
 JOS	JOS 7:6	glyph	人手	καί οἱ	καὶ οἱ	Swete 印刷版で確認
+JOS	JOS 7:7	glyph	人手	ἀπολέσαι σοι ἡμᾶς	ἀπολέσαι ἡμᾶς	印刷版に σοι は無い。Swete 印刷版で確認
+JOS	JOS 7:9	glyph	人手	κα ἐκτρίψουσιν	καὶ ἐκτρίψουσιν	Swete 印刷版で確認
+JOS	JOS 7:10	supply	人手	Καὶ κύριος	Καὶ εἶπεν κύριος	Swete 印刷版で確認
+JOS	JOS 7:10	glyph	人手	πρόσωπον σου	πρόσωπόν σου	Swete 印刷版で確認
+JOS	JOS 7:12	supply	人手	μὴ δύνωνται	οὐ μὴ δύνωνται	Swete 印刷版で確認
+JOS	JOS 7:14	glyph	人手	ἢν ἀν’ δείξῃ	ἣν ἂν δείξῃ	Swete 印刷版で確認
+JOS	JOS 7:14	supply	人手	ὃν ἐὰν κύριος	ὃν ἐὰν δείξῃ κύριος	Swete 印刷版で確認
 JOS	JOS 1:12	stray	機械	’		
 JOS	JOS 2:9	sign	機械	¶		
 JOS	JOS 2:15	sign	機械	§		
@@ -1812,7 +1828,7 @@ JOS	JOS 24:33a	iota	半機械	τῆ	τῇ
 JOS	JOS 24:33b	iota	半機械	κύκλω	κύκλῳ	
 JDG	JDG 2:1	glyph	人手	(??)		
 JDG	JDG 4:6	merge	人手	σοι(καὶ)ἀπελεύσῃ	σοι καὶ ἀπελεύσῃ	括弧は電子化の元になった本（oldtestamentingr01swetuoft）への手書きの書き込み。別の本のスキャン（oldtestamentingr01swet、第1巻484頁）に括弧は無い
-JDG	JDG 6:27	merge	人手	ποιῆσαι(ἡμέρας,)	ποιῆσαι (ἡμέρας,)	
+JDG	JDG 6:27	merge	人手	ποιῆσαι(ἡμέρας,)	ποιῆσαι ἡμέρας,	括弧は電子化の元になった本（oldtestamentingr01swetuoft）への手書きの書き込み。別の本のスキャン（oldtestamentingr01swet、第1巻492頁）に括弧は無い
 JDG	JDG 6:27	glyph	人手	τῆς . πόλεως	τῆς πόλεως	
 JDG	JDG 9:2	latin	人手	Tt	Τί	
 JDG	JDG 9:23	latin	人手	ἄIδρ	ἀνδρ	
@@ -1870,6 +1886,7 @@ JDG	JDG 4:8	glyph	人手	ἐροῦ	ἐμοῦ	Swete 印刷版で確認
 JDG	JDG 4:6	glyph	人手	Νεξθαλεὶ	Νεφθαλεὶ	Swete 印刷版で確認
 JDG	JDG 4:7	glyph	人手	κα παραδώσω	καὶ παραδώσω	Swete 印刷版で確認
 JDG	JDG 4:5	glyph	人手	Βαμά	Βαμὰ	Swete 印刷版で確認
+JDG	JDG 4:1	glyph	人手	Ἰσραήλ ποιῆσαι	Ἰσραὴλ ποιῆσαι	Swete 印刷版で確認
 JDG	JDG 8:1	move	人手	JDG 7:25 καὶ	JDG 8:1 καὶ	
 JDG	JDG 12:1	move	人手	JDG 11:40 καὶ ἐβόησεν ἀνὴρ Ἐφράιμ, καὶ παρῆλθαν εἰς	JDG 12:1 καὶ ἐβόησεν ἀνὴρ Ἐφράιμ, καὶ παρῆλθαν εἰς	
 JDG	JDG 14:1	move	人手	JDG 13:25 Καὶ κατέβη Σαμψὼν	JDG 14:1 Καὶ κατέβη Σαμψὼν	
@@ -3095,6 +3112,12 @@ RUT	RUT 4:17	iota	半機械	τῆ	τῇ
 1CH	1CH 28:8	glyph	人手	ἴνα	ἵνα	Swete 印刷版で確認
 1CH	1CH 28:13	glyph	人手	ἐβημεριῶν	ἐφημεριῶν	Swete 印刷版で確認
 1CH	1CH 28:15	glyph	人手	λύχναων	λύχνων	Swete 印刷版で確認
+1CH	1CH 28:18	glyph	人手	ἄρματος	ἅρματος	Swete 印刷版で確認
+1CH	1CH 28:20	glyph	人手	μετά σοῦ	μετὰ σοῦ	Swete 印刷版で確認
+1CH	1CH 29:1	glyph	人手	ήρέτικεν	ᾑρέτικεν	Swete 印刷版で確認
+1CH	1CH 29:1	glyph	人手	ἀλλ ἤ	ἀλλ’ ἢ	Swete 印刷版で確認
+1CH	1CH 29:2	glyph	人手	χαλκόν. σίδηρον	χαλκόν, σίδηρον	Swete 印刷版で確認
+1CH	1CH 29:3	glyph	人手	ὁ περιπεποίημαι	ὃ περιπεποίημαι	Swete 印刷版で確認
 1CH	1CH 12:8	split	機械	7 ⁸	7／8	
 1CH	1CH 20:3	split	機械	2 ³	2／3	
 1CH	1CH 24:24	split	機械	23 ²⁴	23／24	
@@ -3722,6 +3745,7 @@ JER	JER 1:2	merge	人手	Ἰ ωσεία	Ἰωσεία	Swete 印刷版で確認
 JER	JER 4:23	merge	人手	Ἐ ἔβλεψα	Ἐπέβλεψα	Swete 印刷版で確認
 JER	JER 8:7	glyph	人手	ὸ δὲ	ὁ δὲ	Swete 印刷版で確認
 JER	JER 25:1	glyph	人手	ὸ γενόμενος	ὁ γενόμενος	Swete 印刷版で確認
+JER	JER 42:9	glyph	人手	ἐκεῖ ἀμπελὼν	ἐκεῖ· ἀμπελὼν	Swete 印刷版で確認
 JER	JER 52:9	split	機械	8 ⁹	8／9	
 JER	JER 4:19	homo	半機械	Tῆν	Τῆν	
 JER	JER 4:31	innerPunct	半機械	Σειών·ἐκλυθήσεται,	Σειών· ἐκλυθήσεται,	
