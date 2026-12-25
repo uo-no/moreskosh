@@ -2,7 +2,7 @@
  * reading-ln-final-data.js — センス→Gloss 最終辞書（Phase 5-D 生成物 v2）
  *
  * ★ 生成ファイル — 手編集禁止。再生成: node scripts/build-reading-ln-final.cjs
- * ★ 人手修正は assets/data/reading-ln-curation.js で行い、再生成で反映する。
+ * ★ 人手修正は scripts/data/reading-ln-curation.js で行い、再生成で反映する。
  *
  * 3 区画（docs/reading-flow-gloss-policy.md §3-4）:
  *   replace: Engine が jaWord 置換に使う唯一の区画（mode='replace' の curation）

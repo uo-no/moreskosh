@@ -36,7 +36,7 @@ function requireCjs(filePath) {
 }
 
 const { READING_SENSE_GLOSS } =
-    requireCjs(path.join(PUBLIC, 'assets', 'data', 'reading-ln-gloss-data.js'));
+    requireCjs(path.join(__dirname, 'data', 'reading-ln-gloss-data.js'));
 
 // ── 1. 対応表の基本統計 ─────────────────────────────────────────────
 const lemmaIds = Object.keys(READING_SENSE_GLOSS);

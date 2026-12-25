@@ -5,7 +5,7 @@
  *
  * 実行: node scripts/build-reading-ln-gloss.cjs
  *       npm run build:ln-gloss
- * 出力: public/assets/data/reading-ln-gloss-data.js（上書き。手編集禁止）
+ * 出力: scripts/data/reading-ln-gloss-data.js（上書き。手編集禁止）
  *
  * 生成方法:
  *   1. NT 全トークンを走査（bible_data/nt。走査順はソートで固定 = 決定的）
@@ -31,7 +31,7 @@ const path = require('path');
 const ROOT   = path.resolve(__dirname, '..');
 const PUBLIC = path.join(ROOT, 'public');
 const NT_DIR = path.join(PUBLIC, 'bible_data', 'nt');
-const OUT    = path.join(PUBLIC, 'assets', 'data', 'reading-ln-gloss-data.js');
+const OUT    = path.join(__dirname, 'data', 'reading-ln-gloss-data.js');
 
 const PLACEHOLDERS = new Set(['', '—', '-', '???', '読み込んでいます...']);
 

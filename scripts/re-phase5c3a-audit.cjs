@@ -35,9 +35,9 @@ function requireCjs(filePath) {
 }
 
 const { READING_SENSE_GLOSS } =
-    requireCjs(path.join(PUBLIC, 'assets', 'data', 'reading-ln-gloss-data.js'));
+    requireCjs(path.join(__dirname, 'data', 'reading-ln-gloss-data.js'));
 const { READING_SENSE_CURATION } =
-    requireCjs(path.join(PUBLIC, 'assets', 'data', 'reading-ln-curation.js'));
+    requireCjs(path.join(__dirname, 'data', 'reading-ln-curation.js'));
 const { READING_SENSE_FINAL } =
     requireCjs(path.join(PUBLIC, 'assets', 'data', 'reading-ln-final-data.js'));
 

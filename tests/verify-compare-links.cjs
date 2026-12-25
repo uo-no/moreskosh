@@ -22,6 +22,8 @@ const load = (rel) => { const ctx = { globalThis: {} }; ctx.window = ctx; vm.cre
 const CL = load('app/compare/compare-links.js').CompareLinks;
 const CD = load('app/compare/compare-data.js').CompareData;
 const json = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+/* 生成レポートは配信しないので public/ の外にある（キュー #805） */
+const report = (dir) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'data', dir, '_report.json'), 'utf8'));
 
 let fail = 0;
 const check = (name, ok, detail) => { if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
@@ -91,9 +93,9 @@ for (const b of json('assets/data/xrefs/_index.json').books) {
 check('L6 相互参照：参照先は表記として読め、投票数は 0 以上', !xBad, `bad=${xBad}`);
 
 /* L7 */
-const pr = json('assets/data/parallels/_report.json');
+const pr = report('parallels');
 check('L7 並行箇所のレポート', pr.groups > 0 && pr.verseEntries > 0 && Number.isFinite(pr.align.grkMatchRate) && Array.isArray(pr.droppedNoTarget), `groups=${pr.groups} rate=${pr.align.grkMatchRate}%`);
-const xp = json('assets/data/xrefs/_report.json');
+const xp = report('xrefs');
 check('L7 相互参照のレポート', xp.linksKept > 0 && Number.isFinite(xp.droppedFromVerseMissing) && Number.isFinite(xp.droppedToVerseMissing) && xp.perVerse && xp.voteDecay.length, `kept=${xp.linksKept}`);
 
 /* L8 書き出し：記録した箇所は後ろの節。並行箇所は別の節で、CC BY-SA の注記はその節だけ */

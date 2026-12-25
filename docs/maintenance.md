@@ -79,7 +79,18 @@ node scripts/lxx-swete/sense-index.cjs        # 見出し語を増減したと�
 node scripts/build-lookup-index.cjs           # --check で差が出るとき
 ```
 
-`abbott-smith.tsv` を直したら `node scripts/build-abbott-smith-entries.cjs`。
+`abbott-smith.tsv` を直したら、次を順に実行する。
+
+```bash
+node scripts/build-abbott-smith-entries.cjs
+node scripts/build-lexicon-lite.cjs
+node scripts/build-gloss-en-senses.cjs
+node scripts/build-igsd-etymology.cjs
+node scripts/build-reading-lexicon.cjs
+node scripts/build-static-pages.cjs
+```
+
+同じ番号の行が2つあるとき、どちらを使うかは `assets/data/lexicon/dict-other-word.json` の `duplicates` に書く（#824）。書いていない重複があると、上の生成器は止まる。
 
 ### 4-2. 改行コードと末尾の改行
 

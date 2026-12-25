@@ -434,7 +434,7 @@ function _chapterLabel(book, chapter) {
 function updateHeader(view) {
     const label = view === 'bible' ? _bibleHeaderLabel() : _viewLabel(view);
     const tabLabel = _truncateTabLabel(label, 20);
-    document.title = tabLabel ? `${tabLabel}｜${_T('app.name', '聖書アプリ')}` : _T('app.name', '聖書アプリ');
+    document.title = tabLabel ? `${tabLabel}｜${_T('app.name', 'BibleGreen')}` : _T('app.name', 'BibleGreen');
     /* view-title は互換のため維持（該当要素が無い環境でも安全な no-op）。
        将来復活した場合に備え、こちらは短縮前のフルlabelを使う
        （フルタイトルは変更しない、という原則のため）。 */
@@ -1052,7 +1052,7 @@ function showHowToUse() {
 
             <section>
                 <h3>使い方</h3>
-                <p>Bible Green は、ギリシャ語が読めなくても、原語のニュアンスまで日本語で読める聖書アプリです。使い方は3つだけです。</p>
+                <p>BibleGreen は、ギリシャ語が読めなくても、原語のニュアンスまで日本語で読める聖書アプリです。使い方は3つだけです。</p>
             </section>
 
             <section>

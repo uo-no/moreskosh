@@ -7,7 +7,7 @@
  *     "descriptionEs": 6列目, "descriptionSv": 7列目 }
  *
  * 中身はリーダーの旧 loadDict()（TSV 全体を読んで1つの辞書にする処理）と同じ規則で作る：
- *   - 行の1列目（trim）が空なら飛ばす。同じキーが2行あれば後の行が勝つ
+ *   - 行の1列目（trim）が空なら飛ばす。同じキーが2行あれば lib/abbott-rows.cjs が決めた行だけを使う（#824）
  *   - 結合キー行（例 2036|2046|3004|4483）は、自前の行を持たない単体 Strong からも引けるよう、各単体のファイルを作る
  *   - 見出し行（strong）は消費者がいないので作らない
  *   - 番号の行が別の語のもの（lexicon/dict-other-word.json、#825）は、同じ見出し語の行があればその内容を使い、
@@ -27,13 +27,14 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const TSV = path.join(ROOT, 'public', 'assets', 'data', 'abbott-smith.tsv');
 const OUT = path.join(ROOT, 'public', 'assets', 'data', 'abbott-smith');
+const { abbottLines } = require('./lib/abbott-rows.cjs');
 const KEY = /^[0-9]+[a-z]?$/;
 const OTHER = path.join(ROOT, 'public', 'assets', 'data', 'lexicon', 'dict-other-word.json');
 
-/* 旧 data-loaders.js の loadDict() の解析をそのまま写したもの（照合の基準） */
+/* 旧 data-loaders.js の loadDict() の解析を写したもの（照合の基準）。違いは、番号が重複する行の選び方だけ（#824） */
 function parseLikeLoadDict(text) {
     const parsed = {};
-    text.split(/\r?\n/).forEach(row => {
+    abbottLines(text).forEach(row => {
         const cols = row.split('\t');
         const strong = String(cols[0]).trim();
         if (strong) parsed[strong] = {

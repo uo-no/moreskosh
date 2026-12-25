@@ -18,7 +18,7 @@
  *   K.  #738：［本文｜調べる］を切り替えても、箇所・選択中の節と語・材料・スクロールの位置が保たれる。記録する面では切り替えを出さない
  *   W9. 「調べる」側の検索ボタン（語を選んでいない）→「Greeknを開いています…」が出て、/ja/search?fg=… へ。戻る帯が出て、元の箇所へ戻れる
  *   W10. 辞書の「この条件で調べる」→ 探し方の一覧の「この語を Greekn で検索」（#739 で導線を移した）→ /ja/search/λόγος?fg=…&fgw=1.5。検索結果で「ワークスペースで開く」が実線の主操作、
- *        「読書モードで開く」は控えめ、凡例1行（記録先・七十人訳）が読める。下部帯「FishGateから検索中」が切れない。戻ると λόγος が選ばれている
+ *        「本文で読む」は控えめ、凡例1行（記録先・七十人訳）が読める。下部帯「FishGateから検索中」が切れない。戻ると λόγος が選ばれている
  *   W11. 初回の案内・記録の空状態の文が実挙動に合う文になっている
  *   W12. PC 幅（1366）：語を押すと右の面の語義が開き、パネルは出ない。PC の検索の入口は「調べる」側（#738）
  *   W13. Greekn へ直接来た（fg なし）ときは、ヒットの見た目（「本文で読む」・凡例なし）を変えない
@@ -364,7 +364,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
       };
     });
     check('W10 「ワークスペースで開く」が実線の主操作。「＋ 記録する」は破線のまま', g.open === 'ワークスペースで開く' && g.openBorder === 'solid' && g.openWeight >= 600 && g.rec === '＋ 記録する' && g.recBorder === 'dashed', JSON.stringify(g));
-    check('W10 「読書モードで開く」は読書モードと分かる名前で、主操作より控えめ（枠なし・太字でない）', g.read === '読書モードで開く' && /rgba\(0, 0, 0, 0\)|transparent/.test(g.readBorder) && g.readWeight < 600, JSON.stringify({ read: g.read, b: g.readBorder, w: g.readWeight }));
+    check('W10 「本文で読む」は主操作より控えめ（枠なし・太字でない）', g.read === '本文で読む' && /rgba\(0, 0, 0, 0\)|transparent/.test(g.readBorder) && g.readWeight < 600, JSON.stringify({ read: g.read, b: g.readBorder, w: g.readWeight }));
     check('W10 凡例1行：記録先（ヨハネの福音書 1:1の記録）と七十人訳の扱いが読める。結果の先頭', /ヨハネの福音書 1:1の記録に入ります/.test(g.legend) && /七十人訳（LXX）のヒットにはFishGateのボタンは出ません/.test(g.legend) && g.legendAbove, g.legend);
     check('W10 横にはみ出さない', g.over <= 0, `over=${g.over}`);
     await shot(page, 'm-5-results');

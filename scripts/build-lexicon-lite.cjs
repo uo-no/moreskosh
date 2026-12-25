@@ -6,19 +6,23 @@
  *   node scripts/build-lexicon-lite.cjs --check  … 書き換えず、差があれば終了コード 1
  *
  * 全体を一から作る生成器ではない（元の生成手順はリポジトリに残っていない）。
- * 既存の lexicon-lite.json を入力にして、次の 4 つだけを行う。
+ * 既存の lexicon-lite.json を入力にして、次の 5 つだけを行う。
  *   1. 全項目の count を、原文の同じ lemmaId の語数にする
  *   2. 原文に在って項目が無い語を足す（headword・strong・gloss・count のみ。
  *      headword は原文の lemma、gloss は最初の出現の english）
  *   3. 原文に 1 語も無い項目を外す
  *   4. 番号の行が別の語の項目（assets/data/lexicon/dict-other-word.json、#825）の gloss_ja・abbottSmith を
  *      外す。同じ見出し語の行があれば、その行の説明（TSV の description_ja）に置き換える
+ *   5. 同じ番号の行が2つある項目（同じファイルの duplicates、#824）の abbottSmith を、使う行の説明にする。
+ *      gloss_ja は、その説明の【語義】の最初の区切り（検索ツールの _asJaMeaning と同じ）にする。
+ *      【語義】が無い・ギリシャ語が混じるときは gloss_ja を変えない
  * headword・gloss・gloss_ja・abbottSmith など、既存の項目のほかの欄は変えない。
  */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
+const { abbottLines } = require('./lib/abbott-rows.cjs');
 const PUB = path.resolve(__dirname, '../public');
 const NT = path.join(PUB, 'bible_data/nt');
 const LITE = path.join(PUB, 'assets/data/lexicon/lexicon-lite.json');
@@ -55,8 +59,8 @@ for (const [id, { n, first }] of tokens) {
 
 /* 別の語の説明を外す（#825） */
 const DATA = path.join(PUB, 'assets/data');
-const other = JSON.parse(fs.readFileSync(path.join(DATA, 'lexicon/dict-other-word.json'), 'utf8')).entries;
-const tsvJa = new Map(fs.readFileSync(path.join(DATA, 'abbott-smith.tsv'), 'utf8').split(/\r?\n/).slice(1)
+const { entries: other, duplicates } = JSON.parse(fs.readFileSync(path.join(DATA, 'lexicon/dict-other-word.json'), 'utf8'));
+const tsvJa = new Map(abbottLines(fs.readFileSync(path.join(DATA, 'abbott-smith.tsv'), 'utf8')).slice(1)
   .map((l) => l.split('\t')).map((c) => [(c[0] || '').trim(), (c[4] || '').trim()]));
 for (const [n, o] of Object.entries(other)) {
   const entry = lite[`grc:G${n}`];
@@ -70,6 +74,16 @@ for (const [n, o] of Object.entries(other)) {
     if (value) entry[key] = value;
     else delete entry[key];
   }
+}
+
+/* 番号が重複する項目は、使う行の説明にそろえる（#824） */
+for (const n of Object.keys(duplicates)) {
+  const entry = lite[`grc:G${n}`];
+  if (!entry) continue;
+  entry.abbottSmith = tsvJa.get(n);
+  const m = /【語義】([^【]*)/.exec(entry.abbottSmith);
+  const ja = m ? m[1].replace(/（[^）]*）/g, '').split(/[；。：]/)[0].trim() : '';
+  if (ja && !/[Ͱ-Ͽἀ-῿]/.test(ja)) entry.gloss_ja = ja;
 }
 
 /* キーは文字コード順、改行なしの 1 行（元の書式） */
