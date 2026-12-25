@@ -37,7 +37,7 @@ npm run test:lxx-swete
 |---|---|
 | `lib.cjs` | 書の表、TEI・GLAUx の読み込み、照合キー、整列 |
 | `clean.cjs` | 転記ノイズの修正（機械・半機械の規則） |
-| `fixes.json` | 人手で決めた修正、同じ誤読の一括置換（`semi`）、電子化で抜けた節の補完（`fills`）。**直すときはここに足す**（生成物は直接直さない）。抜けた語・字を補うとき（`supply`）は、Swete の印刷版で確かめる |
+| `fixes.json` | 人手で決めた修正、同じ誤読の一括置換（`semi`）、電子化で抜けた節の補完（`fills`）、GLAUx の見出し語・形態の誤りの直し（`annotations`）。**直すときはここに足す**（生成物は直接直さない）。抜けた語・字を補うとき（`supply`）は、Swete の印刷版で確かめる |
 | `swete.cjs` | 1書ぶんの読み込み・修正・整列。整列をまとめる章の表（`UNITS`） |
 | `verse-hand.json` | 節対応の人手の上書き（理由つき） |
 | `verse-rules.json` | 節対応の規則（`derive-rules.cjs` の生成物） |
