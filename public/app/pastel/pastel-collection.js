@@ -71,6 +71,42 @@
       .sort((a, b) => a.order - b.order);
   }
 
+  /* ───────── 段階（キュー #851）：著者ごとに、出会った抜粋（重複なし）÷ 索引にある抜粋の総数 ─────────
+     0＝まだ、1＝出会い（1件以上）、2＝10%以上、3＝40%以上、4＝80%以上、5＝全部。満たす一番上の段階。索引に無い ID は数えない */
+  const STEPS = [10, 40, 80, 100];
+  const stageOf = (got, total) => (got > 0 && total > 0 ? 1 + STEPS.filter((s) => got * 100 >= total * s).length : 0);
+  function progress(index, rows) {
+    const authorOf = (id) => index.docs[index.excerpts[id][0]];
+    const met = new Set(rows.flatMap((r) => (r.quotes || []).map((q) => q.id)).filter((id) => Object.hasOwn(index.excerpts, id)));
+    const m = new Map();
+    for (const id of Object.keys(index.excerpts)) {
+      const d = authorOf(id);
+      if (!m.has(d.author_en)) m.set(d.author_en, { key: d.author_en, name: d.author_ja, got: 0, total: 0 });
+      const a = m.get(d.author_en);
+      a.total++;
+      if (met.has(id)) a.got++;
+    }
+    for (const a of m.values()) { a.ratio = a.got / a.total; a.stage = stageOf(a.got, a.total); }
+    return m;
+  }
+  /* before → after で段階が上がった著者のうち、最も進んだ1人（段階 → 割合 → ID 順）。初めて出会った著者は「初めての出会い」で知らせるので入れない */
+  function grown(index, before, after) {
+    const was = progress(index, before);
+    return [...progress(index, after).values()].filter((a) => was.get(a.key).stage > 0 && a.stage > was.get(a.key).stage)
+      .sort((a, b) => b.stage - a.stage || b.ratio - a.ratio || (a.key < b.key ? -1 : 1))[0] || null;
+  }
+  /* 代表の引用：その著者の抜粋のうち、直接引用（A）の当たりの節が最も多いもの。同点は ID 順。直接引用が1つも無い著者は、言及（B）で同じように選ぶ */
+  function representative(Index, index, key) {
+    const n = {};
+    for (const chapters of Object.values(index.verses)) for (const verses of Object.values(chapters)) for (const hits of Object.values(verses)) {
+      for (const [id, grade] of hits) { n[id] = n[id] || { A: 0, B: 0 }; n[id][grade]++; }
+    }
+    const ids = Object.keys(n).filter((id) => index.docs[index.excerpts[id][0]].author_en === key);
+    const grade = ids.some((id) => n[id].A) ? 'A' : 'B';
+    const id = ids.sort((a, b) => n[b][grade] - n[a][grade] || (a < b ? -1 : 1))[0];
+    return id ? { ...Index.entry(index, id), grade, gradeLabel: index.grades[grade] } : null;
+  }
+
   /* ───────── 書き出し：引用に書誌・翻訳状態・訳文を足す。読めなかったものは id と状態のまま残す（落とさない） ───────── */
   async function expand(Index, rows, load) {
     const index = await load('index').catch(() => null);
@@ -83,7 +119,7 @@
     }) }));
   }
 
-  const api = { SOURCE_URL, section, who, copyText, toPlace, toRow, placeText, quoteRefs, restore, authorsOf, level, heat, shelves, expand };
+  const api = { SOURCE_URL, section, who, copyText, toPlace, toRow, placeText, quoteRefs, restore, authorsOf, level, heat, shelves, stageOf, progress, grown, representative, expand };
   root.PastelCollection = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
