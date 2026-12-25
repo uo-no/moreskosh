@@ -1,0 +1,19 @@
+{
+"edits": [
+  {"at": "EZK 3:24", "from": "Εὄὰςελθε", "to": "Εἴσελθε", "kind": "glyph"},
+  {"at": "EZK 7:9", "from": "᾿δοὺ", "to": "ἰδοὺ", "kind": "glyph"},
+  {"at": "EZK 9:3", "from": "τὸ—αἴθριον", "to": "τὸ αἴθριον", "kind": "merge"},
+  {"at": "EZK 19:14", "from": "εἰςθρῆνον", "to": "εἰς θρῆνον", "kind": "merge"},
+  {"at": "EZK 39:12", "from": "Γ ὼγ", "to": "Γὼγ", "kind": "merge"},
+  {"at": "EZK 43:20", "from": "ἐξιλάσοντςι", "to": "ἐξιλάσονται", "kind": "glyph"},
+  {"at": "EZK 44:9", "from": "Π ᾶς", "to": "Πᾶς", "kind": "merge"},
+  {"at": "EZK 46:22", "from": "ἓςν", "to": "ἓν", "kind": "glyph"},
+  {"at": "EZK 39:9", "from": "π ῦρ", "to": "πῦρ", "kind": "merge", "why": "Swete 印刷版で確認"},
+  {"at": "EZK 28:18", "from": "σ ποθὸν", "to": "σποδὸν", "kind": "merge", "why": "Swete 印刷版で確認"},
+  {"at": "EZK 34:1", "from": "μ λέγων", "to": "μὲ λέγων", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "EZK 37:8", "from": "ἀνέβαινεν π’ αὐτὰ", "to": "ἀνέβαινεν ἐπ’ αὐτὰ", "kind": "glyph", "why": "Swete 印刷版で確認"}
+],
+"relabel": [
+  {"at": "EZK 7:11s", "to": "11", "why": "番号に付いた s の除去"}
+]
+}

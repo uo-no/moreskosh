@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { BOOKS } = require('./lib.cjs');
 const { ranges } = require('./verses.cjs');
+const COL = require('./collated.cjs');
 const D = path.join(__dirname, '../../public/assets/data/lxx-swete');
 const J = (f) => JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
 const errs = []; const ok = (c, m) => { if (!c && errs.length < 50) errs.push(m); };
@@ -28,6 +29,8 @@ for (const b of meta.books) {
       for (const w of v.w) {
         words++; const [form, after, st, lemma, tag] = w;
         ok(b.code === 'ECC' || /^[\p{Script=Greek}\p{M}’΄]+$/u.test(form), `語形 ${k} ${form}`);
+        /* 数字の印は ΄（U+0384）だけで、数字の終わりに1つ付く。印刷版の ιδʹ も ιδ΄ として持つ（#862） */
+        if (form.includes('΄')) ok(/^͵?[α-ωϛϝϙϟϡ]+΄$/.test(form), `数字の印 ${k} ${form}`);
         ok(form === form.normalize('NFC') && /^[.,·;:!)-]*$/.test(after), `句読点 ${k} ${form}${after}`);
         ok((st === 'G') === G, '出所 ' + k);
         if (st === 'A' || st === 'G') ok(typeof lemma === 'string' && lemma && /^.{9}$/.test(tag), `解析 ${k} ${form}`);
@@ -114,7 +117,7 @@ ok(/θυγατηρ Σειων$/.test(text('ISA 52:2')) && /^οτι ταδε λε
 /* 創世記37:36 も同じ型（#853）。35節の後半に入っていた文が36節に分かれる */
 ok(to('GEN', '37:35').join() === 'GEN 37:35' && to('GEN', '37:36').join() === 'GEN 37:36', '創世記37:35・37:36の対応');
 ok(/εκλαυσεν αυτον ο πατηρ αυτου$/.test(text('GEN 37:35')) && /^οι δε Μαδιηναιοι .*Πετρεφη τω σπαδοντι Φαραω αρχιμαγειρω$/.test(text('GEN 37:36')), '創世記37:35・37:36の本文');
-/* 歴代誌上28:12の αὐλῶν は神殿の庭（#853）。GLAUx の αὐλός（笛）を fixes.json の annotations で直してある */
+/* 歴代誌上28:12の αὐλῶν は神殿の庭（#853）。GLAUx の αὐλός（笛）を fixes/1CH.json の annotations で直してある */
 ok(J('1CH/28.json').verses.find((x) => x.v === '12').w.filter((w) => w[0] === 'αὐλῶν').map((w) => w[3] + ' ' + w[4]).join() === 'αὐλή n-p---fg-'.normalize('NFC'), '歴代誌上28:12 αὐλῶν の見出し語');
 /* エレミヤ42:2の αὐλῶν も同じ型（#855）。主の家の庭 */
 ok(J('JER/42.json').verses.find((x) => x.v === '2').w.filter((w) => w[0] === 'αὐλῶν').map((w) => w[3] + ' ' + w[4]).join() === 'αὐλή n-p---fg-'.normalize('NFC'), 'エレミヤ42:2 αὐλῶν の見出し語');
@@ -133,5 +136,8 @@ for (const [at, re] of [['GEN 37:28', /τοις Ισμαηλιταις/], ['GEN 
   ['1CH 29:6', /και οι αρχοντες των/], ['1CH 29:12', /Παντοκρατωρ/], ['1CH 29:16', /τουτο ο ητοιμακα/]]) ok(re.test(text(at)), at + ' の本文（#858）');
 ok(J('JOS/7.json').verses.find((x) => x.v === '18').w.some((w) => w[0] === 'Ζάρα' && w[3] === 'Ζαρά'), 'ヨシュア7:18 の Ζάρα の見出し語');
 ok(to('1SA', '17:12').length === 0 && to('ISA', '53:5')[0] === 'ISA 53:5', '代表例（対応なし・同番号）');
+/* 印刷版と節の全文を照合し終えた節（#862）。1節ずつの期待値はここに書かず、collated.tsv に足す */
+const collated = COL.read(); COL.check(collated, COL.loader()).forEach((e) => ok(false, e));
+ok(collated.length >= 122, '照合の一覧が減っている ' + collated.length);
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
-console.log(`OK：39書 ${nfiles}章ファイル、${has.size}節（うち補完${nsup}）、${words}語、節対応`);
+console.log(`OK：39書 ${nfiles}章ファイル、${has.size}節（うち補完${nsup}）、${words}語、節対応、印刷版と照合した節 ${collated.length}`);

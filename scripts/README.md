@@ -94,6 +94,7 @@ node scripts/check-index-styles.cjs                    # R-f RF-3/RF-4/RF-5: ind
 | （npm なし） | pastel/build.cjs | 作業ブランチ work/pastel-translation の input・output（`main` に無い。取り出し方は [pastel/README.md](pastel/README.md)）, lxx-swete/, bible_data/, translations/JA1955 | public/assets/data/pastel/・pastel/report/（PasteL の索引と訳文。`--check` で一致を確かめる。検査は `npm run test:pastel`、#828） |
 | （npm なし） | pastel/build-text.cjs | translations/JA1955 | public/assets/data/pastel-text/ja1955.json（PasteL の箇所の特定に使う口語訳の全文。`--check` で一致を確かめる。検査は `npm run test:pastel`、#830） |
 | （npm なし） | lxx-swete/build.cjs | First1KGreek の TEI・GLAUx の XML（リポジトリ外。取り寄せ方は [lxx-swete/README.md](lxx-swete/README.md)） | public/assets/data/lxx-swete/・lxx-swete/report/（FishGate の七十人訳 Swete 版。`--check` で一致を確かめる。検査は `npm run test:lxx-swete`、#756） |
+| （npm なし） | lxx-swete/collate.cjs | Swete 印刷版のスキャン（archive.org）・First1KGreek の TEI・lxx-swete/ | 作業用のフォルダー（リポジトリ外）と lxx-swete/collated.tsv（印刷版との照合の道具と、照合を終えた節の一覧。使い方は [lxx-swete/README.md](lxx-swete/README.md)、#862） |
 | `build:flow-tree` | build-flow-tree.cjs | work/SBLGNT/lowfat/*.xml | public/assets/data/flow-tree/{BOOK}/{ch}.json |
 | `build:sr` | build-sr.cjs | bible_data/, flow-tree/ | public/assets/data/sr/{BOOK}/{ch}.json |
 | `build:apparatus` | build-apparatus.cjs | work/apparatus/sblgnt_tei.xml | public/assets/data/apparatus.json |

@@ -1,0 +1,22 @@
+{
+"edits": [
+  {"at": "JER 4:30", "from": "μiταιον", "to": "μάταιον", "kind": "latin"},
+  {"at": "JER 5:6", "from": "sἴσχυσαν", "to": "ἴσχυσαν", "kind": "latin"},
+  {"at": "JER 9:14", "from": "zxὀπίσω", "to": "ὀπίσω", "kind": "latin"},
+  {"at": "JER 52:5", "from": "Σεδεκίs", "to": "Σεδεκίᾳ", "kind": "latin"},
+  {"at": "JER 22:15", "from": "δικαιοσ;υνην", "to": "δικαιοσύνην", "kind": "glyph"},
+  {"at": "JER 1:2", "from": "Ἰ ωσεία", "to": "Ἰωσεία", "kind": "merge", "why": "Swete 印刷版で確認"},
+  {"at": "JER 4:23", "from": "Ἐ ἔβλεψα", "to": "Ἐπέβλεψα", "kind": "merge", "why": "Swete 印刷版で確認"},
+  {"at": "JER 8:7", "from": "ὸ δὲ", "to": "ὁ δὲ", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "JER 25:1", "from": "ὸ γενόμενος", "to": "ὁ γενόμενος", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "JER 42:9", "from": "ἐκεῖ ἀμπελὼν", "to": "ἐκεῖ· ἀμπελὼν", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "JER 42:4", "from": "Ἀνανίου", "to": "Ἁνανίου", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "JER 42:12", "from": "πρὸς μέ", "to": "πρὸς μὲ", "kind": "glyph", "why": "Swete 印刷版で確認"}
+],
+"relabel": [
+  {"at": "JER 48:11s", "to": "11", "why": "番号に付いた s の除去"}
+],
+"annotations": [
+  {"at": "JER 42:2", "form": "αὐλῶν", "lemma": ["αὐλός", "αὐλή"], "tag": ["n-p---fg-", "n-p---fg-"], "why": "主の家の庭の一つ（μίαν τῶν αὐλῶν）。GLAUx は同形の αὐλός（笛）を当てている。性は初めから女性なので、見出し語だけを直す"}
+]
+}

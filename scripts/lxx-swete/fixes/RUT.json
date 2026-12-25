@@ -1,0 +1,12 @@
+{
+"edits": [
+  {"at": "RUT 1:11", "from": "ἑ μοῦ", "to": "ἐμοῦ", "kind": "merge"},
+  {"at": "RUT 2:10", "from": "ἑ ’πὶ", "to": "ἐπὶ", "kind": "merge"},
+  {"at": "RUT 3:13", "from": "ἀγχιστε΄πυσῃ", "to": "ἀγχιστεύσῃ", "kind": "glyph"},
+  {"at": "RUT 2:3", "from": "τῶν τῶν", "to": "τῶν", "kind": "dup", "why": "Swete 印刷版で確認"},
+  {"at": "RUT 3:5", "from": "αὐτήν αὐτήν", "to": "αὐτήν", "kind": "dup", "why": "Swete 印刷版で確認"},
+  {"at": "RUT 2:18", "from": "Καὶ καὶ", "to": "Καὶ ἦρεν καὶ", "kind": "supply", "why": "Swete 印刷版で確認"},
+  {"at": "RUT 3:3", "from": "ὶ ἕως", "to": "ἀνδρὶ ἕως", "kind": "supply", "why": "Swete 印刷版で確認"},
+  {"at": "RUT 3:4", "from": "ι αὐτὸν", "to": "κοιμηθῆναι αὐτὸν", "kind": "supply", "why": "Swete 印刷版で確認"}
+]
+}

@@ -1,0 +1,8 @@
+{
+"edits": [
+  {"at": "LAM 2:5", "from": "H ’Ἐγενήθη", "to": "Ἥ. Ἐγενήθη", "kind": "latin"},
+  {"at": "LAM 2:8", "from": "‟Ηθ.", "to": "Ἥθ.", "kind": "glyph"},
+  {"at": "LAM 2:20", "from": "ἐπίcβλεψον", "to": "ἐπίβλεψον", "kind": "latin"},
+  {"at": "LAM 3:57", "from": "ῇ σε", "to": "ᾗ σε", "kind": "glyph", "why": "Swete 印刷版で確認"}
+]
+}

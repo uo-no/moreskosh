@@ -1,0 +1,22 @@
+{
+"edits": [
+  {"at": "2CH 5:2", "from": "Τóτε", "to": "Τότε", "kind": "latin"},
+  {"at": "2CH 8:6", "from": "Λuβάνῳ", "to": "Λιβάνῳ", "kind": "latin"},
+  {"at": "2CH 9:12", "from": "Σαλωμςών", "to": "Σαλωμών", "kind": "glyph"},
+  {"at": "2CH 9:19", "from": "οὕταmυς", "to": "οὕτως", "kind": "latin"},
+  {"at": "2CH 15:1", "from": "0δῆδ", "to": "Ὠδῆδ", "kind": "glyph"},
+  {"at": "2CH 20:37", "from": "bαρσείς", "to": "Θαρσείς", "kind": "latin"},
+  {"at": "2CH 28:23", "from": "Fεοὶ", "to": "Θεοὶ", "kind": "latin"},
+  {"at": "2CH 36:5a", "from": "α ἐν", "to": "ἐν", "kind": "siglum", "why": "Swete 印刷版で確認"},
+  {"at": "2CH 3:1", "from": "ο ὤφθη", "to": "οὗ ὤφθη", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "2CH 4:4", "from": "ῇ ἐποίησαν", "to": "ᾗ ἐποίησαν", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "2CH 10:8", "from": "ο συνεβουλεύσαντο", "to": "οἳ συνεβουλεύσαντο", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "2CH 13:18", "from": "Ἰ ἡμέρᾳ", "to": "Ἰσραὴλ ἐν τῇ ἡμέρᾳ", "kind": "supply", "why": "Swete 印刷版で確認"},
+  {"at": "2CH 35:19c", "from": "μ. ἱλου,", "to": "μεγάλου,", "kind": "supply", "why": "Swete 印刷版で確認"},
+  {"at": "2CH 13:21", "from": "δέκα ξ.", "to": "δέκα ἕξ.", "kind": "glyph", "why": "Swete 印刷版で確認"}
+],
+"relabel": [
+  {"at": "2CH 4:220", "to": "20", "why": "19節と21節の間"},
+  {"at": "2CH 17:111", "to": "11", "why": "10節と12節の間"}
+]
+}

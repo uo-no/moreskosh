@@ -1,0 +1,53 @@
+{
+"edits": [
+  {"at": "1CH 6:19", "from": "Óμουσεί", "to": "Ὁμουσεί", "kind": "latin"},
+  {"at": "1CH 6:20", "from": "Λοβενεὶυἱῷ", "to": "Λοβενεὶ υἱῷ", "kind": "merge"},
+  {"at": "1CH 6:20", "from": "Íέεθ", "to": "Ἰέεθ", "kind": "latin"},
+  {"at": "1CH 7:2", "from": "Uολέ·", "to": "Θωλέ·", "kind": "latin"},
+  {"at": "1CH 8:35", "from": "ᵇερέε", "to": "Θερέε", "kind": "latin"},
+  {"at": "1CH 9:13", "from": "καὶn", "to": "καὶ", "kind": "latin"},
+  {"at": "1CH 23:21", "from": "dΜοολεὶ", "to": "Μοολεὶ", "kind": "latin"},
+  {"at": "1CH 26:3", "from": "δ)δομος", "to": "ἕβδομος", "kind": "glyph"},
+  {"at": "1CH 26:4", "from": "Ἰωάθ,Σωχάρ", "to": "Ἰωάθ, Σωχάρ", "kind": "merge"},
+  {"at": "1CH 12:13", "from": "iερεμειὰ", "to": "Ἰερεμειὰ", "kind": "latin"},
+  {"at": "1CH 27:26", "from": "ἐπ ὶ", "to": "ἐπὶ", "kind": "merge", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 6:20", "from": "ῷ Γεδσών,", "to": "τῷ Γεδσών,", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 25:17", "from": "ό δέκατος", "to": "ὁ δέκατος", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 26:7", "from": "καὶ καὶ", "to": "καὶ Ῥαφαὴλ καὶ", "kind": "supply", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:10", "from": "ἴ· Κύριος", "to": "ἴδε, τοίνυν· Κύριος", "kind": "supply", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:10", "from": "ῆρέτικέν", "to": "ᾑρέτικέν", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:11", "from": "τῶυ", "to": "τῶν", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:11", "from": "ὑπερῷαων", "to": "ὑπερῴων", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:12", "from": "ὁ εἶχεν", "to": "ὃ εἶχεν", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:12", "from": "αὐλῶυ", "to": "αὐλῶν", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:6", "from": "ἡρέτικα", "to": "ᾑρέτικα", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:6", "from": "εἶναἰ", "to": "εἶναί", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:7", "from": "κάὶ", "to": "καὶ", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:8", "from": "ἴνα", "to": "ἵνα", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:13", "from": "ἐβημεριῶν", "to": "ἐφημεριῶν", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:15", "from": "λύχναων", "to": "λύχνων", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:18", "from": "ἄρματος", "to": "ἅρματος", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 28:20", "from": "μετά σοῦ", "to": "μετὰ σοῦ", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:1", "from": "ήρέτικεν", "to": "ᾑρέτικεν", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:1", "from": "ἀλλ ἤ", "to": "ἀλλ’ ἢ", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:2", "from": "χαλκόν. σίδηρον", "to": "χαλκόν, σίδηρον", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:3", "from": "ὁ περιπεποίημαι", "to": "ὃ περιπεποίημαι", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:5", "from": "σήμερον Κυρίῳ", "to": "σήμερον Κυρίῳ;", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:6", "from": "οἱἄρχοντες", "to": "οἱ ἄρχοντες", "kind": "merge", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:8", "from": "καὶ οἶς", "to": "καὶ οἷς", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:9", "from": "ὑπέρ τοῦ", "to": "ὑπὲρ τοῦ", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:10", "from": "ἀπὸ τοῦ αἰώνος", "to": "ἀπὸ τοῦ αἰῶνος", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:10", "from": "ἕως τοῦ αἰώνος", "to": "ἕως τοῦ αἰῶνος", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:12", "from": "Ιαντοκράτααωρ", "to": "Παντοκράτωρ", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:13", "from": "καυχήσεως σου", "to": "καυχήσεώς σου", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:14", "from": "δεδώκάμεν", "to": "δεδώκαμέν", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:16", "from": "τοῦτοὅ", "to": "τοῦτο ὃ", "kind": "merge", "why": "Swete 印刷版で確認"},
+  {"at": "1CH 29:16", "from": "χειρός σοῦ", "to": "χειρός σού", "kind": "glyph", "why": "Swete 印刷版で確認"}
+],
+"relabel": [
+  {"at": "1CH 16:93", "to": "39", "why": "93は39の誤植（38節と40節の間）"}
+],
+"annotations": [
+  {"at": "1CH 28:12", "form": "αὐλῶν", "lemma": ["αὐλός", "αὐλή"], "tag": ["n-p---mg-", "n-p---fg-"], "why": "神殿の庭。GLAUx は同形の αὐλός（笛）を当てている。見出し語に合わせて性も女性にする"}
+]
+}
