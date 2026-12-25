@@ -20,12 +20,6 @@ function _applyTransMode(mode) {
 
 /* ── Greek Flow View: 右列表示モード切り替え ── */
 function _setFlowInjection(mode) {
-    /* flow タブ初回開封を onboarding へ通知 */
-    if (mode === 'flow') {
-        window.App.onboarding?.onFlowTabOpened();
-        _syncOnboardingActiveFlag();
-    }
-
     /* VR-5-H-4: Flow 対象列を位置クラス（.verse-pair-right）ではなく、_buildColumnBlock()
        が投影した data-col-mode="wordOrder"（= col.colMode.kind の projection）で探索する。
        これにより Flow Injection Layer が「右列」という位置に依存しなくなる。

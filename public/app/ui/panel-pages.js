@@ -162,13 +162,6 @@ async function renderCurrentPage() {
         _applyHighlights();
         return true;
 
-// 本文レンダリング完了後
-
-        // ── オンボーディング：アンカー語付与 ──────────────────
-        // ヨハネ3:16表示中かつオンボーディング未完了の場合のみ実行。
-        // word-card の data-greek から対象語を探し、最初の1枚に
-        // data-onboarding-anchor="true" を付与する。
-        // 対象語優先順: ἠγάπησεν → οὕτως → （先頭カード）
     } catch (err) {
         if (renderToken !== _renderCurrentPageToken) return false;
         /* #553：オフラインで端末に無い章なら、接続が必要な旨（データが無いわけではない） */
