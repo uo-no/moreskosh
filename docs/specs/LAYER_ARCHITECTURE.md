@@ -1,7 +1,7 @@
 # StudyPanel Layer Architecture 仕様（Phase ESM-14〜28）
 
 作成: 2026-08-05
-最終更新: 2026-10-23（現行 index.html の生成経路を照合。過去の実装記録と現在の表示状態を区別）
+最終更新: 2026-12-25（§1 Layer 2 の表の Gloss 行だけを現行コードと照合して更新。ほかは 2026-10-23 に現行 index.html の生成経路を照合し、過去の実装記録と現在の表示状態を区別したもの）
 位置づけ: Desktop StudyPanel / Mobile MVV（MobileVerseView）における単語情報の表示階層を、
 Phase ESM-14〜27の監査（コード読解・実ブラウザ検証）で確認した**現在の実装事実**として固定する。
 本書は**仕様の新設ではなく、既に実装されている構造の記録**である。ESM-23〜28時点でコード変更・UI変更は行っていない。
@@ -33,7 +33,7 @@ Phase ESM-14〜27の監査（コード読解・実ブラウザ検証）で確認
 
 | 情報 | Desktop | Mobile |
 |---|---|---|
-| Gloss | `.rn-word-head .rn-ja`（常時表示） | `.mvv-l3-word`内（常時表示） |
+| Gloss | 単語詳細には表示しない（`#active-v` はギリシャ語形と音訳のみ、`glossesHTML` は空文字）。この箇所での意味は、手前のドロワー `#wlv-dd-meaning`・ピーク `.word-peek-meaning` に表示 | 単語詳細には表示しない（`#mobile-verse-view-title` はギリシャ語形と音訳のみ）。手前の表示は Desktop と同じ |
 | Wallace Reading Notes | `.rn-prose`（常時表示、条件付き） | `#mvv-reading-slot`（常時表示、条件付き、ESM-20） |
 | Referent Evidence | `.rn-referent-evidence`（常時表示、条件付き） | `#mvv-reading-slot`内でWallace文と結合（常時表示、ESM-20） |
 | Phrase Reading | 常時表示（条件付き） | `#mvv-reading-slot`（常時表示、条件付き、ESM-36） |
