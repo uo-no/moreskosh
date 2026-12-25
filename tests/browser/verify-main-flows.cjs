@@ -64,19 +64,21 @@ async function recordAndExport(browser, base, vp) {
 async function searchAndBack(browser, base, vp) {
   const { ctx, page } = await openPage(browser, base, vp);
   const n = (s) => `B ${vp} ${s}`;
+  const moreBtn = () => page.locator('.hit-more-btn').first();
   const firstHit = () => page.locator('.hit-open-btn-lg').first();
   try {
     await page.goto(base + '/ja/search');
     await page.waitForFunction(() => document.documentElement.classList.contains('s-booted'), null, { timeout: 90000 });
     await page.fill('#unified-search-input', 'ἀγαπητός', T);
     await page.press('#unified-search-input', 'Enter');
-    await firstHit().waitFor({ timeout: 90000 });
+    await moreBtn().waitFor({ timeout: 90000 });
     await settle(page);
     const searchUrl = page.url();
     const hits = await page.locator('.hit-open-btn-lg').count();
     const href = await firstHit().getAttribute('href');
     check(n('語を検索すると、結果と「本文で読む」が出る'), hits > 0 && !!href, `${hits} 件・${href}`);
 
+    await moreBtn().click(T);   /* 節の操作は「…」の中（#842） */
     await firstHit().click(T);
     await page.waitForSelector('.jp-text .ja-seg', { timeout: 60000 });
     await settle(page);
@@ -89,7 +91,7 @@ async function searchAndBack(browser, base, vp) {
       check(n('戻る1回目は、同じ章の本文'), await page.locator('.jp-text').first().isVisible(), page.url().replace(base, ''));
       await page.goBack();
     }
-    await firstHit().waitFor({ timeout: 90000 });
+    await moreBtn().waitFor({ timeout: 90000 });
     await settle(page);
     const q = await page.inputValue('#unified-search-input');
     check(n('戻ると、同じ検索の結果に戻る'), q === 'ἀγαπητός' && page.url() === searchUrl && await firstHit().getAttribute('href') === href, `${q}・${page.url().replace(base, '')}`);
