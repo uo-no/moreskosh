@@ -5,6 +5,7 @@
  *   2. 数字・バッジ・説明文を出さないこと。80%からの著者だけに、実際の引用が1つ、下訳の状態と出典つきで出ること
  *   3. 知らせ：保存されて段階が上がったときだけ1行。上がらない・保存に失敗・未ログインでは出ない
  *   4. 見本（14体×5段階と32px）：色・骨格の実測
+ *      案内役のロバ（#861）：骨格・足元・色と、16px・32px の実寸で耳・目・青が残ること
  *   5. 証人の声と場面：顔の列・切り替え・一行・ヨセフスの分離・全文へのスクロール・未ログイン
  * 実行：node tests/browser/verify-pastel-stages.cjs（SHOTS=<dir> で画像を保存）
  */
@@ -171,6 +172,32 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
       return { colors: ok.size, stray: [...document.querySelectorAll('.pl-char path, .pl-scene-pic path')].filter((x) => !ok.has(getComputedStyle(x).fill)).length, small: [...document.querySelectorAll('.is-small .pl-char')].map((x) => x.getBoundingClientRect().width), n: document.querySelectorAll('.is-large .pl-scene-pic').length, robots: (document.querySelector('meta[name=robots]') || {}).content };
     });
     check(`4 ${name}：見本に14体の5段階と32px の表示が並び、画面に出た色がすべて定義の43色`, v.n === 70 && v.small.length === v.n && v.small.every((w) => w === 32) && v.colors === 43 && v.stray === 0, JSON.stringify(v));
+    /* 案内役のロバ（#861）。骨格の比率・足元の線・色と、16px・32px の実寸で耳・目・青が画素として残ること */
+    const donkey = await page.evaluate(async () => {
+      const root = document.querySelector('#pl-guide'), one = (c, k) => c.querySelector(`[data-part="${k}"]`), bb = (c, k) => one(c, k).getBBox();
+      const probe = document.body.appendChild(document.createElement('i')), rgb = (k) => { probe.style.color = `var(--pastel-fig-${k})`; return getComputedStyle(probe).color.match(/\d+/g).map(Number); };
+      const known = new Set(window.PastelFigure && [...document.styleSheets].flatMap((x) => [...x.cssRules]).filter((r) => r.style).flatMap((r) => [...r.style]).filter((k) => k.startsWith('--pastel-fig-')).map((k) => { probe.style.color = `var(${k})`; return getComputedStyle(probe).color; }));
+      const big = [...root.querySelectorAll('.is-guide .pl-scene-pic')].map((c) => {
+        const v = c.getBoundingClientRect(), h = bb(c, 'head'), b = bb(c, 'body'), eye = bb(c, 'eye'), pupil = bb(c, 'pupil'), low = Math.max(...[...c.querySelectorAll('[data-part="foot"]')].map((x) => x.getBoundingClientRect().bottom));
+        return { pose: c.dataset.guide, head: h.width, tall: h.height, body: b.y + b.height - h.y - h.height, eye: [eye.height / eye.width, eye.width / h.width, eye.height / h.width, pupil.width / eye.width], foot: (low - v.top) / v.height * 100, out: [...c.querySelectorAll('path')].filter((x) => { const r = x.getBoundingClientRect(); return r.left < v.left - 1 || r.right > v.right + 1 || r.top < v.top - 1 || r.bottom > v.bottom + 1; }).length };
+      });
+      const want = { fur: rgb('wood'), inner: rgb('skin-1'), white: rgb('eye-white'), ink: rgb('ink'), blue: rgb('blue-base') };
+      const small = await Promise.all([16, 32].map(async (n) => {
+        const c = root.querySelector(`.pl-icons [data-px="${n}"] svg`), src = [...c.querySelectorAll('path')], g = c.cloneNode(true); g.setAttribute('width', n); g.setAttribute('height', n); g.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        [...g.querySelectorAll('path')].forEach((x, i) => x.setAttribute('fill', getComputedStyle(src[i]).fill));
+        const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(g.outerHTML); await img.decode();
+        const x = Object.assign(document.createElement('canvas'), { width: n, height: n }).getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, n, n).data;
+        const count = (k, x0, x1, y0, y1) => { let m = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = (j * n + i) * 4, X = (i + 0.5) / n, Y = (j + 0.5) / n; if (X >= x0 && X < x1 && Y >= y0 && Y < y1 && d[p + 3] > 128 && Math.hypot(d[p] - want[k][0], d[p + 1] - want[k][1], d[p + 2] - want[k][2]) < 70) m++; } return m; };
+        /* 耳は上の3割、左右それぞれ。間（頭の上）は空いている */
+        return { n, w: c.getBoundingClientRect().width, ears: [count('fur', 0, 0.45, 0, 0.3) + count('inner', 0, 0.45, 0, 0.3), count('fur', 0.55, 1, 0, 0.3) + count('inner', 0.55, 1, 0, 0.3)], gap: count('fur', 0.42, 0.58, 0, 0.25), pupils: [count('ink', 0.2, 0.5, 0.35, 0.68), count('ink', 0.5, 0.8, 0.35, 0.68)], whites: [count('white', 0.2, 0.5, 0.35, 0.68), count('white', 0.5, 0.8, 0.35, 0.68)], blue: count('blue', 0, 1, 0.7, 1) };
+      }));
+      const stray = [...root.querySelectorAll('svg path')].filter((x) => !known.has(getComputedStyle(x).fill)).length; probe.remove();
+      return { big, small, stray, links: root.querySelectorAll('a, button').length, together: root.querySelectorAll('.is-together figure').length };
+    });
+    console.log('      ロバの小さい形の画素：' + JSON.stringify(donkey.small));
+    check(`4 ${name}：ロバの3姿は、頭の幅が画布の68〜75%で、頭：胴＝7：2、目の比率も14体と同じ範囲。足元は下から15%で、絵の枠に収まる`, donkey.big.length === 3 && donkey.big.every((q) => q.head >= 68 && q.head <= 75 && Math.abs(q.tall / 8 - 7) < 0.2 && Math.abs(q.body / 8 - 2) < 0.2 && q.eye[0] >= 1.3 && q.eye[0] <= 1.5 && q.eye[1] >= 0.14 && q.eye[1] <= 0.18 && q.eye[2] >= 0.2 && q.eye[2] <= 0.25 && Math.abs(q.eye[3] - 0.5) < 0.06 && Math.abs(q.foot - 85) < 1.6 && !q.out), JSON.stringify(donkey.big));
+    check(`4 ${name}：ロバの小さい形は、16px と 32px の実寸で、左右の耳・瞳・白目・青が画素として残る`, donkey.small.every((q) => q.w === q.n && q.ears.every((k) => k >= q.n / 4) && !q.gap && q.pupils.every((k) => k >= 1) && q.whites.every((k) => k >= 1) && q.blue >= q.n / 2), JSON.stringify(donkey.small));
+    check(`4 ${name}：ロバの見本に範囲外の色・入口・ボタンが無く、14体と並ぶ。横にはみ出さない`, !donkey.stray && !donkey.links && donkey.together === 15 && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), JSON.stringify(donkey));
     /* 骨格の実測（ポーズを取った 40%。姿は 80%・100% も同じ。画布は 100×100）。部位は data-part。太さは、面の内側に入る一番大きい円の直径 */
     const m = await page.evaluate(() => [...document.querySelectorAll('.is-small .pl-char[data-stage="3"]')].map((c) => {
       const of = (k) => [...c.querySelectorAll(`.pf-base [data-part="${k}"], .pf-face [data-part="${k}"], .pf-item [data-part="${k}"]`)];

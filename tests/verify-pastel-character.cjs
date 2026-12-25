@@ -5,6 +5,7 @@
  *   2. 段階：レイヤーは共通の規則どおりに増え、頭と足の位置は全員・全段階（2〜5）で同じ
  *   3. 14体：全員そろい、組み合わせが重ならない。書いた人の分からない文書は書物の形。水位・影・未出会いのシルエット・顔・棚の絵が規則どおり
  *   4. 鍵は索引の著者名（author_ja）。段階の判定をここで作り直していない
+ *   5. 案内役「おしゃべりロバ」（#861）：14体とは別枠。同じ43色（小さい形は29色）、差し色は青1つ、姿3つ
  * 実行：node tests/verify-pastel-character.cjs（npm run test:pastel に含む）
  */
 'use strict';
@@ -28,13 +29,16 @@ const literals = (s) => [...s.matchAll(/(?<![&\w])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0
 const noComment = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 check('検査そのもの：色値・色名を見つけられる', eq(literals('fill="#ABCDEF" a{color:rgb(1,2,3)} fill="red"'), ['#ABCDEF', 'rgb(', 'red']));
 const code = noComment(src), style = noComment(/<style>([\s\S]*?)<\/style>/.exec(read('pastel-page.html'))[1]);
-const css = style.split('}').filter((r) => /\.pl-(char|figure|shelf)/.test(r)).join('}');
+const css = style.split('}').filter((r) => /\.pl-(char|figure|shelf|guide|icon|tab)/.test(r)).join('}');
 check('キャラの JS と、キャラの CSS に、色値を直接書いていない', css.includes('.pl-char') && !literals(code).length && !literals(css).length, literals(code).concat(literals(css)).join(' '));
 
 const svgs = F.cast.flatMap((name) => [1, 2, 3, 4, 5].map((stage) => ({ name, stage, svg: F.character(name, stage) })));
 const live = F.cast.flatMap((name) => [1, 2, 3, 4, 5].flatMap((stage) => [0.004, 0.4, 1].map((ratio) => F.character(name, stage, { ratio, near: true }))));
 const others = F.cast.flatMap((n) => [F.face(n), F.silhouette(n)]);
 const big = F.cast.flatMap((name) => [1, 2, 3, 4, 5].map((stage) => ({ name, stage, svg: F.scene(name, stage) })));
+/* 案内役のロバ（#861）。色・線の検査は、下の一覧に足して14体と同じものを通す */
+const guide = ['stand', 'walk', 'talk', 'four'].map((k) => F.donkey(k)), guideFace = F.donkeyFace();
+others.push(guideFace);
 const used = {};
 for (const svg of svgs.map((s) => s.svg).concat(live, others, big.map((s) => s.svg))) for (const m of svg.matchAll(/fill="([^"]*)"/g)) used[m[1]] = (used[m[1]] || 0) + 1;
 const nameOf = (v) => (/^var\(--pastel-fig-([\w-]+)\)$/.exec(v) || [])[1];
@@ -101,6 +105,15 @@ const ix = JSON.parse(read('assets/data/pastel/index.json'));
 const authors = new Set(Object.values(ix.docs).map((d) => d.author_ja));
 check('鍵は索引の著者名。知らない名前・範囲外の段階では何も描かない', authors.size === 14 && F.cast.length === 14 && F.cast.every((n) => authors.has(n)) && !F.character('だれか', 3) && !F.character(F.cast[0], 0) && !F.character(F.cast[0], 6));
 check('段階の境目の判定を、キャラの側に書いていない', !/progress|stageOf|representative|>=\s*0\.\d|\* 100/.test(code));
+/* 案内役「おしゃべりロバ」（#861） */
+const parts = (svg, k) => (svg.match(new RegExp(`data-part="${k}"`, 'g')) || []).length, donkeys = [...guide, guideFace], guideTones = [...new Set(donkeys.flatMap(tones))].sort();
+check(`ロバ：使う色がすべて43色の範囲内（${guideTones.length}色、範囲外 ${guideTones.filter((k) => !PALETTE[k]).length}件）。どの面にも色があり、線・グラデーション・文字を使わない`, donkeys.every((svg) => svg && tones(svg).every((k) => PALETTE[k]) && (svg.match(/<path/g) || []).length === (svg.match(/fill="var\(--pastel-fig-[\w-]+\)"/g) || []).length && !/stroke|gradient|filter|<text|<image|<line|style=/i.test(svg)));
+check('ロバ：小さい形は従来の29色だけ', tones(guideFace).every((k) => SMALL29.includes(k)));
+check('ロバ：差し色は青1つ（blue-base と、その陰影）で、人の差し色と砂色は使わない', F.DONKEY.accent === 'blue-base' && donkeys.every((svg) => tones(svg).includes('blue-base') && !tones(svg).some((k) => /^(accent|sand|blue-light)/.test(k))) && !tones(guideFace).includes('blue-deep'));
+check('ロバ：姿3つと四足の案がすべて違う形で、耳2つ・目2つ・口1つ。二足は脚2本と腕2本、四足は脚4本', new Set(guide).size === 4 && guide.every((s, i) => parts(s, 'ear') === 2 && parts(s, 'eye') === 2 && parts(s, 'mouth') === 1 && parts(s, 'leg') === (i === 3 ? 4 : 2) && parts(s, 'arm') === (i === 3 ? 0 : 2)));
+check('ロバ：小さい形に残すのは耳・目・鼻先・差し色だけ', ['ear', 'eye', 'pupil'].every((k) => parts(guideFace, k) === 2) && ['head', 'muzzle', 'scarf'].every((k) => parts(guideFace, k) === 1) && !parts(guideFace, 'mouth'));
+check('ロバ：14体に混ざらず（段階を持たない）、知らない姿では何も描かない', !F.cast.includes(F.DONKEY.name) && !F.character(F.DONKEY.name, 3) && !F.donkey('だれか') && F.donkey('stand').includes(`role="img" aria-label="${F.DONKEY.name}"`));
+console.log('ロバが使った色：' + guideTones.map((k) => `${k} ${PALETTE[k]}`).join('、'));
 console.log('使った色：' + Object.entries(used).map(([v]) => `${nameOf(v)} ${PALETTE[nameOf(v)]}`).sort().join('、'));
 console.log(ng ? `\n${ng} 件 FAIL` : '\nすべて PASS');
 process.exit(ng ? 1 : 0);

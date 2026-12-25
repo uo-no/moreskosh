@@ -11,6 +11,7 @@
  *   - 画布は 100×100、足元は y=85、高さは 頭：胴：脚＝7：2：1、頭の幅は70。腕と脚は太さ3.6の棒。線・グラデーションは使わず、色面だけで描く。
  *   - 形は2つ。小さい形（character・face・silhouette）は棚・顔の列・32px 用で、単純な骨格のまま見分けやすさを優先する。大きい形（scene）は場面カード・声・一覧用で、
  *     ポーズを取り、足場や持ち物と重なる。陰影は、基調色と、対応する陰影の色の面（SHADE）の2段階まで。ポーズは持ち物と土地に結びつく動きだけにし、性格を足さない。
+ *   - 案内役の「おしゃべりロバ」（キュー #861、試作）は CAST に入れない別枠で、段階も持たない。決めることは DONKEY と DONKEY_POSE にあり、骨格・目・腕・陰影は証人と同じ部品を使う。
  *   - 色は css/tokens.css の --pastel-fig-* だけ（小さい形は、陰影とクリームを除いた29色）。髪（巻物は手と足）・衣・差し色の組み合わせは、ほかと重ねない。砂色はヨセフスだけ。
  */
 (function (root) {
@@ -232,7 +233,7 @@
       + p(oval(x + gx, n2(35.2 + gy), 2.9, 4.1), 'ink', 1, ['ink', 0.35], 'pupil') + p(oval(x + gx - 0.9, n2(33.5 + gy), 1.05, 1.25), 'eye-white', 1, null, 'light')
       + (lid ? p(book ? `M${n2(x - 6.6)} ${ly}A6.9 9.2 0 0 1 ${n2(x + 6.6)} ${ly}q-6.6 -4 -13.2 0Z` : `M${n2(x - lw)} ${ly}A5.9 8.15 0 0 1 ${n2(x + lw)} ${ly}q${-lw} -4 ${n2(-2 * lw)} 0Z`, book ? 'hair-4' : c.skin, 1, ['encounter', 0.45], 'lid') : '');
     return p(oval(ck, 45.6, 4, 2.6), 'cheek', c.cheek, null) + p(oval(100 - ck, 45.6, 4, 2.6), 'cheek', c.cheek, null)
-      + eye(39 + (c.set || 0)) + eye(61 - (c.set || 0)) + p('M46.4 45Q50 49.8 53.6 45Q50 47 46.4 45Z', 'ink', 1, ['ink', 0.35], 'mouth');
+      + eye(39 + (c.set || 0)) + eye(61 - (c.set || 0)) + p(c.mouth || 'M46.4 45Q50 49.8 53.6 45Q50 47 46.4 45Z', 'ink', 1, ['ink', 0.35], 'mouth');
   }
   /* 小さい形の姿勢。40% から、著者のポーズ（POSE の small）で傾き、腕を上げ、足を開く */
   function stance(c, stage) {
@@ -435,6 +436,52 @@
     inkpot: (p) => g('translate(-4 -9.6)', p('M-1 83H13V86H11.6Q14.6 92.4 10 92.4H2Q-2.6 92.4 .4 86H-1Z', 'ink') + p(box(-1, 82, 14, 2.2, 1.1), 'hair-1')),
   };
 
+  /* ═════════ 案内役「おしゃべりロバ」（キュー #861、試作） ═════════
+     証人14体とは別枠で、段階も索引の鍵も持たない。体の座標は証人と同じ（頭 y=5–60.6、足元 y=85）。耳だけ頭の上に大きく出す。鼻の穴は描かず、鼻先は淡い面だけ。
+     fur 毛／hair たてがみと蹄（手と足）／muzzle 鼻先／inner 耳の内側／accent 首のスカーフ（差し色は青1つ） */
+  const DONKEY = { name: 'おしゃべりロバ', body: 'beast', fur: 'wood', cloth: 'wood', hair: 'hair-1', muzzle: 'paper', inner: 'skin-1', accent: 'blue-base', gaze: 'front', eyelid: 'open', cheek: 0.7 };
+  const SHUT = 'M45 52.6Q50 58.4 55 52.6Q50 55.2 45 52.6Z', TALK = 'M43.4 50.8Q50 53 56.6 50.8Q57.4 60.6 50 60.6Q42.6 60.6 43.4 50.8Z';   /* 口：閉じた弧と、開いた口 */
+  /* 姿。ears 左右の耳の傾き／tail スカーフの端の流れ／back 尾の先。ほかは POSE と同じ */
+  const DONKEY_POSE = {
+    stand: { lean: 0, tilt: 0, gaze: 'front', ears: [-17, 17], feet: [[41.6, 82.2], [58.4, 82.2]], left: [31, 73], right: [69, 73], tail: 0, back: [80, 79] },
+    walk: { lean: 5, tilt: -3, gaze: 'side', ears: [-34, -5], feet: [[33, 80.4], [67, 82.2]], left: [27, 63], right: [76, 68], tail: 38, back: [15, 73], perch: 'road' },
+    talk: { lean: -3, tilt: 7, gaze: 'side', ears: [-12, 40], feet: [[40, 82.2], [59, 82.2]], left: [33, 71], right: [88, 57], tail: 0, back: [19, 79], mouth: TALK },
+    four: { lean: 0, tilt: 0, gaze: 'front', ears: [-17, 17], tail: 0, legs: 4 },   /* 四足の案（見比べる用） */
+  };
+  const EAR = 'M-7 3C-12.6 -14 -9.6 -34 0.6 -43C10 -33 12.6 -14 7 3Z', EAR_IN = 'M-3.6 -3C-7 -15 -5.4 -28 0.6 -35C6.4 -27 7.4 -14 3.6 -3Z';
+  const MANE = 'M38.6 9Q38 -3.4 46.4 -2.6Q49 -8 55 -4.4Q62.6 -3 61.4 9Q60.6 18.6 52 21Q53.4 16.4 50 15.6Q46.4 19.4 41.6 18Q43.4 14.4 38.6 9Z';
+  function donkeyHead(p, c, q) {
+    const ear = (x, r) => g(`translate(${x} 15) rotate(${r})`, thick(p, EAR, c.fur, 1, [-5, -24], 0.93, 'ear') + p(EAR_IN, c.inner));
+    return ear(29, q.ears[0]) + ear(71, q.ears[1]) + p(HEAD, shadeOf(c.fur), 1, undefined, 'head') + p(oval(48.6, 31.2, 32.8, 25.4), c.fur)
+      + thick(p, MANE, c.hair, 1, [50, 8]) + p(oval(50, 53, 22.6, 10.4), 'paper-shade') + p(oval(49.4, 52.2, 21.4, 9.4), c.muzzle, 1, undefined, 'muzzle')
+      + eyes(p, { ...c, gaze: q.gaze, mouth: q.mouth || SHUT }) + (q.mouth ? p('M45.6 58.2Q50 54.8 54.4 58.2Q53 60.2 50 60.2Q47 60.2 45.6 58.2Z', 'cheek') : '');
+  }
+  const scarf = (p, c, turn) => g(`rotate(${-turn} 60 66)`, p('M56 66L64 64.6L67.4 79.4L57.6 80.6Z', shadeOf(c.accent)) + p('M56 66L62.6 65L65.6 78.4L57.4 79.4Z', c.accent)) + p('M36 59.4Q50 70 64 59.4L65.6 65.6Q50 76.4 34.4 65.6Z', shadeOf(c.accent)) + p('M36 59.4Q50 70 64 59.4L65.2 63.8Q50 74 34.8 63.8Z', c.accent, 1, undefined, 'scarf');
+  /* 大きい形。pose は DONKEY_POSE の名前 */
+  function donkey(pose) {
+    if (!Object.hasOwn(DONKEY_POSE, pose)) return '';
+    const q = DONKEY_POSE[pose], c = DONKEY, p = vivid, k = 0.86, t = q.lean * Math.PI / 180, at = (x, y) => [n2(50 + (x - 50) * Math.cos(t) - (y - 77) * Math.sin(t)), n2(77 + (x - 50) * Math.sin(t) + (y - 77) * Math.cos(t))];
+    const leg = (a, [x, y], out) => p(bar(a[0], a[1], x, y), c.fur, 1, undefined, 'leg') + p(oval(n2(x + out), n2(y + 0.8), 4.8, 2.1), c.hair, 1, undefined, 'foot');
+    const tail = (x1, y1, [x2, y2]) => p(arm(x1, y1, n2((x1 + x2) / 2), n2(Math.max(y1, y2) + 1), x2, y2, 3), shadeOf(c.fur)) + p(oval(x2, y2 - 1, 3.6, 4.6), c.hair, 1, undefined, 'tail');
+    const head = g(`rotate(${q.tilt} 50 60)`, donkeyHead(p, c, q));
+    let body;
+    if (q.legs === 4) {   /* 四足：頭は正面のまま、胴を右の奥へ横に伸ばす */
+      const trunk = 'M36 60H80Q90 60 90 69Q90 77.4 81 77.4H42Q34 77.4 34 69Z';
+      body = g('translate(-9 0)', tail(88, 66, [98, 74]) + [[44, 0], [54, 0], [76, 0], [85, 0]].map(([x]) => leg([x, 74], [x, 82.2], -0.8)).join('') + thick(p, trunk, c.fur, 1, [50, 60], 0.95, 'body') + scarf(p, c, 0) + head);
+    } else {
+      const legs = q.feet.map((f, i) => leg(at([44, 56][i], 75), f, i || pose === 'walk' ? 1.2 : -1.2)).join('');
+      body = tail(...at(q.back[0] > 50 ? 60 : 40, 72), q.back) + legs + g(`rotate(${q.lean} 50 77)`, thick(p, TORSO, c.fur, 1, [40, 58], 0.95, 'body') + scarf(p, c, q.tail) + head) + reach(p, c, at(39.6, 68), q.left) + reach(p, c, at(60.4, 68), q.right);
+    }
+    const ground = q.perch ? p(oval(50, 102.4, 46, 3.2), 'shadow', 0.7) + `<g data-part="perch">${PERCH[q.perch](p)}</g>` : '';
+    return svg('pl-scene-pic', '-10 -14 120 120', p(box(-6, 0, 112, 98, 20), 'bg-cream') + ground + g(`translate(${n2(50 - 50 * k)} ${n2(LINE - 85 * k)}) scale(${k})`, p(oval(50, 85, pose === 'four' ? 30 : 19, 2.4), 'shadow') + body), c.name).replace('<svg ', `<svg data-guide="${pose}" `);
+  }
+  /* 小さい形（顔だけ）。16px で残るものだけ：大きな耳・目・鼻先・青いスカーフ。頬・口・たてがみ・光の点・陰影は描かない */
+  function donkeyFace(cls = 'pl-guide-face') {
+    const c = DONKEY, p = vivid, ear = (x, r) => g(`translate(${x} 38) rotate(${r})`, p('M-10 4C-15 -12 -12 -30 0 -37C12 -30 15 -12 10 4Z', c.fur, 1, undefined, 'ear') + p('M-4.6 -2C-8 -13 -6 -23 0 -28C6 -23 8 -13 4.6 -2Z', c.inner));
+    return svg(cls, '0 0 100 100', ear(25, -13) + ear(75, 13) + p('M17 72Q50 92 83 72L89 90Q50 110 11 90Z', c.accent, 1, undefined, 'scarf') + p(oval(50, 56, 37, 27), c.fur, 1, undefined, 'head') + p(oval(50, 73, 21, 11), c.muzzle, 1, undefined, 'muzzle')
+      + [33, 67].map((x) => p(oval(x, 51, 9.4, 12.6), 'eye-white', 1, undefined, 'eye') + p(oval(x + (x < 50 ? 1.4 : -1.4), 52, 5.4, 8), 'ink', 1, undefined, 'pupil')).join(''));
+  }
+
   /* ═════════ 文書の棚 ═════════
      出会った抜粋の数だけ背が立つ。母数の多い文書は背を細くし、棚板の長さに対する割合で埋まる。満ちた文書は色をはっきりさせる。next＝次に埋まる1冊分を淡く示す。
      色は親の color（レーンの差し色）と中立色だけ */
@@ -450,7 +497,7 @@
       + `<path d="M2 27h${n2(end)}v${full ? 3 : 1.6}H2Z" fill="currentColor" opacity="${full ? 1 : 0.5}"/></svg>`;
   }
 
-  const api = { character, scene, face, silhouette, shelf, cast: Object.keys(CAST), CAST, POSE, SHADE, GAZE, EYELID, LAYERS, SIZE, FIGURE };
+  const api = { character, scene, face, silhouette, shelf, cast: Object.keys(CAST), CAST, POSE, SHADE, GAZE, EYELID, LAYERS, SIZE, FIGURE, donkey, donkeyFace, DONKEY, DONKEY_POSE };
   root.PastelFigure = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
