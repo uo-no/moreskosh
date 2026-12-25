@@ -22,8 +22,8 @@
  * 対象:
  *   1. public/bible_data/{nt,lxx}/**.json  — "ln"/"domain" を "sense"/"senseGroup" へ
  *      （キー名と値以外はバイト単位で不変: 行・改行(CRLF)・キー順序を保持）
- *   2. public/assets/data/reading-ln-curation.js / reading-ln-gloss-data.js /
- *      reading-ln-final-data.js — lemmaId 配下の注釈コードのキー
+ *   2. scripts/data/reading-ln-curation.js / reading-ln-gloss-data.js、
+ *      public/assets/data/reading-ln-final-data.js — lemmaId 配下の注釈コードのキー
  *   3. public/assets/data/reading-semantic-data.js — prepDomain ルールの `domain: <数値>`
  *      → `group: '<グループキー>'`
  *   4. public/assets/data/lexicon/lexicon-lite.json — `ln` / `domains` フィールドを除去
@@ -52,8 +52,11 @@ const ROOT   = path.resolve(__dirname, '..');
 const PUBLIC = path.join(ROOT, 'public');
 const BIBLE  = path.join(PUBLIC, 'bible_data');
 const DATA   = path.join(PUBLIC, 'assets', 'data');
-const KEYED_JS = ['reading-ln-curation.js', 'reading-ln-gloss-data.js', 'reading-ln-final-data.js']
-    .map(f => path.join(DATA, f));
+const KEYED_JS = [
+    path.join(__dirname, 'data', 'reading-ln-curation.js'),
+    path.join(__dirname, 'data', 'reading-ln-gloss-data.js'),
+    path.join(DATA, 'reading-ln-final-data.js'),
+];
 const SEMANTIC_JS = path.join(DATA, 'reading-semantic-data.js');
 const LEXICON_LITE = path.join(DATA, 'lexicon', 'lexicon-lite.json');
 

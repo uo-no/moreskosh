@@ -6,7 +6,7 @@
  *   public/assets/data/abbott-smith.tsv          … 注記の転記元（Abbott-Smith）
  *   public/assets/data/lexicon/lexicon-lite.json  … 対象語の母集団（Strong 番号と見出し形）
  * 出力:
- *   public/assets/data/igsd/etymology.json
+ *   scripts/data/igsd/etymology.json
  *     { "<Strong>": { form, text, source: "Abbott-Smith" } }
  *     form = 照合した Abbott-Smith 側の見出し形、text = 注記の括弧書きをそのまま写したもの
  *
@@ -35,7 +35,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const TSV = path.join(ROOT, 'public/assets/data/abbott-smith.tsv');
 const LEX = path.join(ROOT, 'public/assets/data/lexicon/lexicon-lite.json');
-const OUT = path.join(ROOT, 'public/assets/data/igsd/etymology.json');
+const OUT = path.join(ROOT, 'scripts/data/igsd/etymology.json');
 
 const args = process.argv.slice(2);
 const CHECK = args.includes('--check');

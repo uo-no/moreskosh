@@ -56,7 +56,7 @@ const glossEs = readJson('assets/data/lexicon/gloss-es-senses.json');
 /* 判断が分かれる箇所の競合する候補（キュー #488。scripts/build-igsd-divided.cjs の生成物）。表示は日本語の語ページのみ */
 const divided = readJson('assets/data/igsd/divided.json');
 /* 語源注記（キュー #527。#521 の抽出物。Strong 番号キー）。日本語の語ページのみ、text をそのまま転記する */
-const etymology = readJson('assets/data/igsd/etymology.json');
+const etymology = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/igsd/etymology.json'), 'utf8'));
 const TRANS = { ja: 'JA1955', en: 'WEB', es: 'RVR1909', sv: 'KARLXII1873' };
 const trans = { ja: {}, en: {}, es: {}, sv: {} };
 for (const lang of WORD_LANGS) {

@@ -363,7 +363,7 @@ const assigned = new Map(); // verseId → [strong, 語義…]
   const srt = (a) => [...a].sort((x, y) => x - y).join('|');
   for (const [v, [s, ...ss]] of assigned) { c2.n++; const w = `${s}:${srt(ss)}`; if (sm[v] !== w || sg[tok.get(v).globalIdx] !== w) hit(c2, tok.get(v).ref, `${sm[v]} / ${sg[tok.get(v).globalIdx]} ≠ ${w}`); }
   if (Object.keys(sm).length !== assigned.size || Object.keys(sg).length !== assigned.size) hit(c2, '総数', `${Object.keys(sm).length}/${Object.keys(sg).length}≠${assigned.size}`);
-  const bb = J(path.join(IG, 'sense-by-book.json')).lemmas, ba = J(path.join(IG, 'sense-by-author.json')).lemmas;
+  const bb = J(path.join(__dirname, 'data/igsd/sense-by-book.json')).lemmas, ba = J(path.join(IG, 'sense-by-author.json')).lemmas;
   const byBook = new Map(); for (const [v, [s, ...ss]] of assigned) for (const x of ss) { const k = `${s}:${x}:${tok.get(v).book}`; byBook.set(k, (byBook.get(k) || 0) + 1 / ss.length); }
   for (const e of index) for (const s of e.senses) { c3.n++; for (const [n, m] of [['書物別', bb], ['著者別', ba]]) { const o = m[e.strong] && m[e.strong].senses[s.id]; const sum = o ? Object.values(o).reduce((p, q) => p + Number(q), 0) : NaN; if (!(Math.abs(sum - Number(s.count)) < 0.01)) hit(c3, `${e.strong}:${s.id}`, `${n} ${sum}≠${s.count}`); if (n === '書物別' && o) for (const [b, q] of Object.entries(o)) if (Math.abs(Number(q) - (byBook.get(`${e.strong}:${s.id}:${b}`) || 0)) > 0.01) hit(c3, `${e.strong}:${s.id}`, `${b} ${q}`); } }
   for (const l of ['ja', 'en', 'es', 'sv']) for (const [h, rows] of Object.entries(J(path.join(IG, `reverse-${l}.json`)).headwords)) for (const r of rows) { c4.n++; const e = idx.get(r.strong), s = e && e.senses.find((x) => x.id === String(r.sense)); if (!s) hit(c4, `${l} ${h}`, `${r.strong}:${r.sense} が無い`); else if (Number(r.count) !== Number(s.count)) hit(c4, `${l} ${h}`, `${r.strong}:${r.sense} ${r.count}≠${s.count}`); }
@@ -390,7 +390,7 @@ const assigned = new Map(); // verseId → [strong, 語義…]
   for (const k of Object.keys(J(path.join(IG, 'sense-domains.json')).senses)) ref('sense-domains', k, okS(k));
   for (const [a, b] of Object.entries(J(path.join(IG, 'strong-alias.json')).aliases)) { ref('strong-alias', `${a}→${b}`, idx.has(b)); }
   const dv = J(path.join(IG, 'divided.json')); for (const e of dv.entries) { ref('divided', `${e.strong}:${e.sense}`, okS(`${e.strong}:${e.sense}`)); if (e.rivalSense) ref('divided', `${e.strong}:${e.rivalSense}（競合）`, okS(`${e.strong}:${e.rivalSense}`)); for (const v of e.tokens || []) ref('divided', `${e.strong}:${e.sense} ${v}`, (assigned.get(v) || [])[0] === e.strong && assigned.get(v).slice(1).includes(String(e.sense))); }
-  for (const k of Object.keys(J(path.join(IG, 'etymology.json')))) ref('etymology', k, known(k));
+  for (const k of Object.keys(J(path.join(__dirname, 'data/igsd/etymology.json')))) ref('etymology', k, known(k));
   for (const [k, e] of Object.entries(J(path.join(IG, 'cooccurrence.json')))) { ref('cooccurrence', k, known(k)); for (const [p] of e.pairs) ref('cooccurrence', `${k}→${p}`, known(p)); }
   for (const k of Object.keys(J(path.join(IG, 'syntax-patterns.json')).words)) ref('syntax-patterns', k, known(k));
   for (const [k, e] of Object.entries(J(path.join(DATA, 'lexicon/lexicon-composition.json')))) { ref('lexicon-composition', k, lite[k]); for (const p of e.components || []) ref('lexicon-composition', `${k}→${p.lexemeId}`, lite[p.lexemeId]); }
