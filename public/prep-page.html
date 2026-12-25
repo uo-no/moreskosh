@@ -107,7 +107,6 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
   transform-origin: 50% 100%; transform: rotateX(7deg); }
 .fg-stage::after { /* 画面の上端に差す光 */
   content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.7), rgba(255,255,255,0)); }
-.fg-cap { margin: var(--space-xl) 0 0; font-size: var(--text-body); color: var(--text-sub); text-align: center; }
 
 /* ワークスペースの再現（実画面 /prep/jhn/1-1-3 の構成・文言・データのまま。実在しない機能は置かない）。
    #731：#723〜#729 後の現在の画面に差し替えた。PC 幅は上部バー＋2面（本文／語義）、スマホ幅は箇所ピル＋1節＋下部ピル（.fg-sp-only）。 */
@@ -200,16 +199,12 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-center .fg-glow::before { left: 50%; transform: translate(-50%, -50%); }
 
 /* ── 2. こんな備えに・備えの流れ（#731）：小さな見出し＋説明の格子。1画面1主張・余白を広く・要素を絞る ── */
-.fg-lead { margin: var(--space-md) 0 0; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.8; }
-.fg-needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); margin: var(--space-7) 0 0; padding: 0; list-style: none; }
-.fg-needs li { padding: var(--space-lg) 0 0; border-top: 2px solid var(--border-strong); font-size: clamp(var(--text-body-lg), 1.5vw, var(--text-title)); color: var(--text-main); line-height: 1.8; }
 .fg-flow { margin: var(--space-7) 0 0; padding: 0; list-style: none; counter-reset: fgstep; }
 .fg-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--space-xl) clamp(var(--space-7), 6vw, calc(var(--space-8) * 1.25)); align-items: center; padding: calc(var(--space-8) * 1.5) 0; border-top: 1px solid var(--border-strong); } /* #743：左に言葉、右に実画面（大きく、余白は広く） */
 .fg-step:last-child { border-bottom: 1px solid var(--border-strong); }
 .fg-step h3 { margin: 0; font-size: clamp(var(--text-headline), 2.6vw, var(--text-display)); font-weight: var(--weight-bold); line-height: 1.35; letter-spacing: -0.01em; }
 .fg-step h3::before { counter-increment: fgstep; content: counter(fgstep); display: block; margin-bottom: var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--fg-strong); letter-spacing: 0.08em; }
 .fg-step p { margin: 0; font-size: var(--text-title); color: var(--text-sub); line-height: 1.85; }
-.fg-step .fg-uses { margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-hint); line-height: 1.6; }
 /* スポルジョンの引用（#731）：流れの中、該当する段の下に置く。左の線と出典で引用として示す */
 .fg-sp { margin: var(--space-xl) 0 0; }
 .fg-words h3 { margin-bottom: var(--space-lg); }
@@ -246,9 +241,9 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-what .fg-ai { margin-top: var(--space-8); max-width: none; font-size: clamp(var(--text-headline), 4.6vw, calc(var(--text-display) * 2)); font-weight: var(--weight-bold); line-height: 1.3; letter-spacing: -0.02em; }
 
 /* #733：日本語の折り返し。文節の切れ目で折り、1語や助詞だけの孤立を避ける（auto-phrase 非対応の環境では、下の .fg-ph の句ごとの塊と text-wrap が効く） */
-.fg-hero, .fg-sec, .fg-cap { line-break: strict; overflow-wrap: anywhere; }
-.fg-sec p, .fg-sec li, .fg-sec summary, .fg-sec figcaption, .fg-cap, .fg-core, .fg-act p { word-break: auto-phrase; text-wrap: pretty; }
-.fg-sec h2, .fg-sec h3, .fg-copy, .fg-hero h1, .fg-cap { word-break: auto-phrase; text-wrap: balance; }
+.fg-hero, .fg-sec { line-break: strict; overflow-wrap: anywhere; }
+.fg-sec p, .fg-sec li, .fg-sec summary, .fg-sec figcaption, .fg-core, .fg-act p { word-break: auto-phrase; text-wrap: pretty; }
+.fg-sec h2, .fg-sec h3, .fg-copy, .fg-hero h1 { word-break: auto-phrase; text-wrap: balance; }
 .fg-nohaves { text-wrap: pretty; }
 
 /* 大きな一文は句の切れ目でだけ折り返す（「ませ／ん。」のような折れ方をさせない） */
@@ -300,7 +295,6 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-act p { margin: var(--space-xs) 0 0; font-size: var(--text-caption); color: var(--text-sub); }
 .fg-act a.fg-btn + p { margin-top: var(--space-md); }
 .fg-cta p { margin: var(--space-md) 0 0; font-size: var(--text-body); color: var(--text-sub); }
-.fg-act p.fg-steps, .fg-cta p.fg-steps { color: var(--text-sub); } /* #668：流れ（答える→完成する→保存して無料ではじめる）の1行 */
 .fg-act p.fg-trial, .fg-cta p.fg-trial { color: var(--text-main); font-weight: var(--weight-semibold); } /* #667・#694：CTA の下の注記（#743 で「カード登録なし。」に） */
 a.fg-btn { position: relative; display: inline-block; padding: calc(var(--space-md) * 1.15) calc(var(--space-7) * 1.1); background: var(--fg-btn); color: var(--fg-y-on-ochre); border-radius: var(--radius-pill); text-decoration: none; font-size: var(--text-title); font-weight: var(--weight-semibold); letter-spacing: 0.01em;
   box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 18px 40px -12px rgba(0,0,0,0.5); transition: transform .25s ease, box-shadow .25s ease; }
@@ -350,10 +344,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-band { margin-top: var(--space-xl); padding: var(--space-8) 0 var(--space-xl); background: linear-gradient(180deg, rgba(0,0,0,0) 0, var(--fg-y-panel) calc(var(--space-8) * 0.75), var(--fg-y-panel-deep) 100%); }
   /* #733（追加指示）：スマホ幅でも PC は横長の比率のまま、枠全体を縮小して収める（設計幅 1000px を --fg-s 倍。倍率と高さは landing-fit.js が置く）。
      スマホの画面は丸い枠のまま縮小して PC の右下に重ねる。どちらも横にはみ出さない */
-  .fg-cap { font-size: var(--text-caption); }
   .fg-sec { padding: var(--space-8) 0; }
-  .fg-needs { grid-template-columns: 1fr; gap: var(--space-md); margin-top: var(--space-xl); }
-  .fg-needs li { padding-top: var(--space-md); line-height: 1.75; }
   .fg-flow { margin-top: var(--space-xl); }
   .fg-step { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); padding: var(--space-8) 0; }
   .fg-step h3 { font-size: var(--text-headline); }
@@ -426,7 +417,6 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-motion .fg-stage { transform: translateY(24px); opacity: .4; transition: transform 1.2s cubic-bezier(.2,.7,.2,1), opacity 1s ease; }
 .fg-motion .fg-stage.fg-on { transform: none; opacity: 1; }
 .fg-phone { left: 0; right: auto; bottom: -3%; width: clamp(200px, 22%, 280px); }
-.fg-panel + .fg-cap, .fg-band .fg-cap { margin-top: var(--space-xl); }
 @media (max-width: 760px) {
   .fg-hero .fg-band { padding: 0 0 28px; }
   .fg-panel { padding: 36px 14px 44px; border-radius: 22px; }

@@ -87,7 +87,6 @@
     --rhythm-medium-y:  var(--space-sm);
     --rhythm-medium-x:  var(--space-md);
     --rhythm-macro-min: var(--space-lg);
-    --rhythm-macro-max: var(--space-xl);
 
     /* ── Role Colors（Design Audit による追加・現時点では定義のみ） ──
        既存コードの生値を役割名で正典化したもの。値は現在最も代表的な
@@ -129,16 +128,10 @@
 
     /* ── Structural Reading Colors（3層の意味色 — H-7 確定・2026-09-29）── */
     --structural-function-fill:      #e3eddf;
-    --structural-function-ink:       #375e2c;
     --structural-construction-fill:  #cce6db;
-    --structural-construction-ink:   #2e5945;
     --structural-morphology-fill:    #e6f0ea;
-    --structural-morphology-ink:     #316148;
 
     /* ── RK Reading Mode colors（Reed-Kellogg 構文図: 役割色 — Phase J）── */
-    --core: #3730a3;
-    --mod:  #0f766e;
-    --adv:  #a16207;
     --link: #a21caf;
     --sub:  #5b6178;
 
@@ -233,16 +226,13 @@
 
     /* ── Aliases: backward compat for index.html / search-tool.html ── */
     --bg-paper:        var(--bg);
-    --bg-sidebar:      var(--bg-inset);
     --bg-card:         var(--bg-panel);
-    --bg-sub:          var(--bg-panel);
     --text-main:       var(--text);
     --accent-dark:     var(--text);
     --highlight:       var(--accent);
     --highlight-light: var(--accent-light);
     --border-soft:     var(--border);
     --ink:             var(--text);
-    --ink-muted:       var(--text-sub);
     --ink-soft:        var(--text-hint);
     --font-greek:      'Gentium Plus', serif;
     /* 日本語の地の文に混ざるギリシャ語（ブログ記事、キュー #675）。Noto Sans JP の本文と字面・線の太さが揃う Noto Serif を先に置く */
