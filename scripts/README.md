@@ -5,6 +5,7 @@
 ```
 scripts/
   *.cjs / *.js       現役スクリプト（テスト・ビルド・監査）
+  data/              生成・監査・テストだけが使うデータ（画面は読み込まない。配信しない。#805）
   output/            現役スクリプトが出力する監査・カバレッジ結果（レポ内保持）
   archive/           凍結スクリプト（再実行を前提としない証跡置き場）
   archive/output/    凍結済み出力証跡
@@ -69,10 +70,10 @@ node scripts/check-index-styles.cjs                    # R-f RF-3/RF-4/RF-5: ind
 | npm script | スクリプト | 入力 | 出力 |
 |---|---|---|---|
 | `build:lexicon` | build-reading-lexicon.cjs | bible_data/, 語彙ソース | public/assets/data/reading-lexicon-data.js |
-| `build:ln-gloss` | build-reading-ln-gloss.cjs | センス→gloss 対応表ソース | public/assets/data/reading-ln-gloss-data.js |
-| `build:ln-final` | build-reading-ln-final.cjs | reading-ln-gloss-data.js | public/assets/data/reading-ln-final-data.js |
+| `build:ln-gloss` | build-reading-ln-gloss.cjs | センス→gloss 対応表ソース | scripts/data/reading-ln-gloss-data.js |
+| `build:ln-final` | build-reading-ln-final.cjs | scripts/data/reading-ln-gloss-data.js・reading-ln-curation.js | public/assets/data/reading-ln-final-data.js |
 | `migrate:semantic-keys` | migrate-semantic-keys.cjs | bible_data/ と語彙データ（旧注釈フィールドの再混入時） | 同ファイルを内部キーへ置換（`check:semantic-keys` で残存検査） |
-| （npm なし） | build-igsd-index.cjs ほか build-igsd-*.cjs | public/assets/data/igsd/lemmas/*.json（一部は abbott-smith.tsv・bible_data/） | public/assets/data/igsd/（索引・分布・逆引き・別名・共起・語源・判断の分かれる箇所。順番は [../docs/maintenance.md](../docs/maintenance.md) §4-1、索引は [README-igsd.md](README-igsd.md)） |
+| （npm なし） | build-igsd-index.cjs ほか build-igsd-*.cjs | public/assets/data/igsd/lemmas/*.json（一部は abbott-smith.tsv・bible_data/） | public/assets/data/igsd/（索引・分布・逆引き・別名・共起・判断の分かれる箇所）・scripts/data/igsd/（書物別の分布・逆引きの候補・語源）（順番は [../docs/maintenance.md](../docs/maintenance.md) §4-1、索引は [README-igsd.md](README-igsd.md)） |
 | （npm なし） | build-static-pages.cjs | igsd/, bible_data/, translations/ | words/（語ページ）・public/{ja,en}/book/・public/sitemap-pages.xml（`--check`） |
 | （npm なし） | build-divided-page.cjs | igsd/divided.json | public/ntsdb-divided-page.html（`--check`） |
 | （npm なし） | build-booklet-data.cjs | bible_data/, igsd/, proper-nouns/ | public/assets/data/booklet/・proper-nouns/identifications.json（`--check`） |
@@ -81,8 +82,8 @@ node scripts/check-index-styles.cjs                    # R-f RF-3/RF-4/RF-5: ind
 | （npm なし） | build-syntax-patterns.cjs | bible_data/, syntax-registry.json | public/assets/data/igsd/syntax-patterns.json |
 | （npm なし） | build-grammar-axes.cjs | docs/development/grammar-presentation/axis-texts.md | public/assets/data/grammar-axes.json（`--check`） |
 | （npm なし） | build-compare-ruler.cjs | translations/JA1955、外部の WEB USFX（`--web-usfx`） | public/assets/data/compare-ruler/（`--check`） |
-| （npm なし） | build-fishgate-parallels.cjs・build-related-passages.cjs | 外部の UBS ParallelPassages.xml（引数で渡す） | public/assets/data/parallels/・related-passages.json |
-| （npm なし） | build-openbible-xrefs.cjs | 外部の OpenBible cross_references.txt（引数で渡す） | public/assets/data/xrefs/ |
+| （npm なし） | build-fishgate-parallels.cjs・build-related-passages.cjs | 外部の UBS ParallelPassages.xml（引数で渡す） | public/assets/data/parallels/・related-passages.json・scripts/data/parallels/_report.json |
+| （npm なし） | build-openbible-xrefs.cjs | 外部の OpenBible cross_references.txt（引数で渡す） | public/assets/data/xrefs/・scripts/data/xrefs/_report.json |
 | —（直接実行） | build-gloss-sv-senses.cjs | igsd/lemmas/ | public/assets/data/lexicon/gloss-sv-senses.json（2026-12-23 現在、`G127a.json` で停止する） |
 | `build:apparatus-rdg-ja` ほか英語版 | build-apparatus-{lem,rdg}-en.cjs・build-apparatus-en-*.cjs・build-apparatus-rdggen.cjs | apparatus.json, bible_data/ | public/assets/data/apparatus-*.json |
 | （npm なし） | build-lookup-index.cjs | public/bible_data/nt/, igsd-author-map.json | public/assets/data/lookup/（FishGate「調べる」の索引。`--check` で一致を検査） |
