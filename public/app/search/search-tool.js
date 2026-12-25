@@ -5844,6 +5844,8 @@ async function _loadAbbott() {
             const cols = line.split('\t');
             if (cols.length < 5) return;
             const strong = cols[0].trim();
+            const dup = other && other.duplicates && other.duplicates[strong];
+            if (dup && (cols[1] || '').trim().normalize('NFC') !== dup.row) return;   /* #824: 同じ番号の行が2つあるときは、決めた行だけを使う */
             // 列: 0=strong 1=lemma 2=description_en 3=description_literal_ja 4=description_ja 5=description_es、6=description_sv（いずれも任意・未翻訳の行は無い／空）。
             //   JA は従来どおり cols[4]、EN は英語原文 cols[2]、ES は cols[5]（無ければ従来どおり日本語本文）
             _abbottDict[strong] = { lemma: cols[1]?.trim() || '', description: cols[4]?.trim() || '', descriptionEn: cols[2]?.trim() || '', descriptionEs: cols[5]?.trim() || '', descriptionSv: cols[6]?.trim() || '' };
