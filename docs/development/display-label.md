@@ -8,7 +8,7 @@
 
 ## 0. 3 つの日本語は目的が異なる
 
-StudyPanel の語義見出し `rn-ja` は従来 `lexEntry?.gloss_ja || jaWord` で、
+Stage E より前の StudyPanel の語義見出しは `lexEntry?.gloss_ja || jaWord` で、
 目的の異なる 2 つの日本語を混ぜて見出しにしていた（λόγος では見出しに
 「内なる思考を表すもの（ラテン語…）」という長い定義文が出ていた）。
 これを解くため、3 種の日本語を別責務として分離する。
@@ -60,7 +60,7 @@ context) → 同じ label」として保つ。
 
 ```
 ① 読む日本語  ReadingEngine.resolve → Presentation Policy → Flow chip / StudyPanel ヘッダ
-② 語義見出し  ReadingLexicon.getDisplayLabel → StudyPanel rn-ja（見出し）
+② 語義見出し  ReadingLexicon.getDisplayLabel → StudyPanel / 携帯の単語詳細で値を求める（2026-12-25 時点で描画なし。下記）
 ③ 語義説明    ReadingLexicon.gloss_ja / abbottSmith → StudyPanel 語義セクション（別枠）
 ```
 
@@ -68,11 +68,18 @@ StudyPanel は各層から受け取って出すだけ。「どの日本語を見
 持たない。従来の `gloss_ja || jaWord` の混合判断を撤廃し、
 `getDisplayLabel(resolvedId)` 1 本に置き換える。
 
-## 4. 実装状況（2026-07-18）
+**②の現在の表示（2026-12-25 にコードと実画面で確認）**: `study-panel.js` の
+`displayLabel` と `mobile-word-detail.js` の `_mvvDisplayLabel` は値を求めるだけで、
+どちらも HTML に出していない。単語詳細のヘッダー（`#active-v` /
+`#mobile-verse-view-title`）に出るのはギリシャ語形と音訳だけである。
+
+## 4. 実装状況（2026-07-18 時点の記録）
+
+当時の作業記録。見出しの現在の表示は §3 を参照。
 
 - [済] `getDisplayLabel(lemmaId, context?)` を reading-lexicon.js に追加
   （glosses[0] 由来・純粋派生・NT 100% 供給・context 未使用）
-- [済] StudyPanel `rn-ja` を `displayLabel = getDisplayLabel(resolvedId) || jaWord`
+- [済] 当時の StudyPanel の見出し要素（現存しない）を `displayLabel = getDisplayLabel(resolvedId) || jaWord`
   へ置換（gloss_ja の見出し流用を撤廃。fallback の jaWord は実トークンで発火しない
   安全網）。③語義説明は abbottSmith が担う（別枠・不変）
 - [表示差分] λόγος 等の見出しが「長い定義文」→「ことば」に変わる（意図した改善）
@@ -90,3 +97,4 @@ Reading の挙動、ReadingLexicon の既存フィールド（getDisplayLabel �
 | 日付 | 内容 |
 |---|---|
 | 2026-07-18 | 初版（3 層分離・Display Label 責務・getDisplayLabel(lemmaId, context?)） |
+| 2026-12-25 | 見出し要素が画面から無くなった現状に合わせて §0・§3・§4 の記述を更新（責務の定義は不変） |
