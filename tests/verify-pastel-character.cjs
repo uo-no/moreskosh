@@ -38,7 +38,9 @@ const others = F.cast.flatMap((n) => [F.face(n), F.silhouette(n)]);
 const big = F.cast.flatMap((name) => [1, 2, 3, 4, 5].map((stage) => ({ name, stage, svg: F.scene(name, stage) })));
 /* 案内役のロバ（#861）。色・線の検査は、下の一覧に足して14体と同じものを通す */
 const guide = ['stand', 'walk', 'talk', 'four'].map((k) => F.donkey(k)), guideFace = F.donkeyFace(), faces = Object.keys(F.FACE).map((k) => F.donkeyFace(k, true));
-others.push(guideFace, ...faces);
+/* 色比べの9組み合わせ（灰色3段階×背景の青3段階）。大きい顔と小さい形 */
+const toned = Object.keys(F.TONES.fur).flatMap((a) => Object.keys(F.TONES.ground).map((b) => ({ a, b, svg: F.donkeyFace('normal', true, a, b), small: F.donkeyFace('normal', false, a, b) })));
+others.push(guideFace, ...faces, ...toned.flatMap((t) => [t.svg, t.small]));
 const used = {};
 for (const svg of svgs.map((s) => s.svg).concat(live, others, big.map((s) => s.svg))) for (const m of svg.matchAll(/fill="([^"]*)"/g)) used[m[1]] = (used[m[1]] || 0) + 1;
 const nameOf = (v) => (/^var\(--pastel-fig-([\w-]+)\)$/.exec(v) || [])[1];
@@ -121,6 +123,11 @@ check('ロバ：小さい形に残すのは耳・目・たてがみ・鼻先と�
 check('ロバ：表情は通常・喋る・半開き・うるんだ目の4つ。替わるのは耳の曲がり・瞳・まぶた・涙・口だけで、頭・たてがみ・鼻先・白目は同じ。知らない表情は描かない', (() => {
   const same = (svg) => [...svg.matchAll(/data-part="(?:head|mane|muzzle|nostril|eye|ground)"[^>]*>/g)].map((m) => m[0]);
   return eq(Object.keys(F.FACE), ['normal', 'talk', 'sleepy', 'teary']) && new Set(faces).size === 4 && faces.every((x) => eq(same(x), same(faces[0])) && parts(x, 'mouth') === 1 && parts(x, 'light') === 2) && eq(faces.map((x) => parts(x, 'lid')), [0, 0, 2, 0]) && eq(faces.map((x) => parts(x, 'tear')), [0, 0, 0, 2]) && !F.donkeyFace('だれか');
+})());
+check('ロバの色比べ：9組み合わせがすべて違い、「今×今」は今の版と完全に同じ。段階で変わるのは毛に重ねる ink の濃さと背景だけで、使う色は従来の29色', (() => {
+  const { fur, ground } = F.TONES, plain = (t, k) => t[k].replace(new RegExp(`(fill="var\\(--pastel-fig-ink\\)" opacity=")${fur[t.a]}"`, 'g'), '$1毛"').replace(/<path data-part="ground"[^>]*>(<\/path>)?/, '').replace(ground[t.b][1] ? new RegExp(`<path[^>]*opacity="${ground[t.b][1]}"[^>]*>(<\\/path>)?`) : /$^/, '');
+  const now = toned.find((t) => t.a === '今' && t.b === '今'), [x, y, z] = Object.values(fur);
+  return toned.length === 9 && ['svg', 'small'].every((k) => new Set(toned.map((t) => t[k])).size === 9 && new Set(toned.map((t) => plain(t, k))).size === 1 && toned.every((t) => tones(t[k]).every((c) => SMALL29.includes(c)))) && now.svg === faces[0] && now.small === guideFace && y - x >= 0.1 && z - y >= 0.1 && !F.donkeyFace('normal', true, 'ほか');
 })());
 check('ロバ：14体に混ざらず（段階を持たない）、知らない姿では何も描かない', !F.cast.includes(F.DONKEY.name) && !F.character(F.DONKEY.name, 3) && !F.donkey('だれか') && F.donkey('stand').includes(`role="img" aria-label="${F.DONKEY.name}"`));
 console.log('ロバが使った色：' + guideTones.map((k) => `${k} ${PALETTE[k]}`).join('、'));

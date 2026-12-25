@@ -88,6 +88,9 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 .pl-chars.is-small .pl-char { width: 32px; }
 .pl-chars.is-faces { flex-wrap: wrap; gap: var(--space-md) 0; }
 .pl-chars.is-faces figure { flex: 0 0 50%; box-sizing: border-box; padding: 0 var(--space-sm); }
+.pl-chars.is-tones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md) var(--space-sm); }
+.pl-tone-icons { display: flex; align-items: center; justify-content: center; gap: var(--space-sm); margin: var(--space-xs) 0; }
+.pl-chars.is-tones strong { display: block; color: var(--text); }
 .pl-chars.is-legs figure { flex: 0 1 31%; }
 .pl-chars.is-together { flex-wrap: wrap; row-gap: var(--space-sm); }
 .pl-chars.is-together figure { flex: 0 0 20%; overflow-wrap: anywhere; }

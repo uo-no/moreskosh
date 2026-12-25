@@ -501,10 +501,16 @@
     sleepy: { ears: [[[20, 0], [1.6, 31]], [[80, 0], [98.4, 33]]], look: [0.6, 4.4], pupil: [5.8, 7.6], lid: 0.42, mouth: 'M45 91.4Q50 94.6 55 91.4Q50 92.8 45 91.4Z' },
     teary: { ears: [[[18, 4], [1.6, 40]], [[82, 4], [98.4, 40]]], look: [1.4, 0.4], pupil: [7.8, 10.8], tear: true, mouth: 'M43.4 95.4Q50 88 56.6 95.4Q50 92 43.4 95.4Z' },
   };
+  /* 色比べ（見本だけで使う）。毛の灰色は hair-4 に重ねる ink の濃さ、背景は青と、その上に重ねる ink の濃さ。「今」は上の定義そのもの */
+  const TONES = {
+    fur: { 薄: 0.2, 今: GREY.coat, 濃: 0.48 },
+    ground: { 淡: ['blue-base', 0], 今: [DONKEY.ground, 0], 濃: ['blue-deep', 0.4] },
+  };
   /* fine=false は 16px・32px 用で、つぶれる口・頬・光の点を省く。色はどちらも従来の29色だけで、陰影は付けない */
-  function donkeyFace(name = 'normal', fine = false) {
-    if (!Object.hasOwn(FACE, name)) return '';
-    const c = DONKEY, q = FACE[name], p = furry, rx = 11.6, ry = 15.8, Y = 60;
+  function donkeyFace(name = 'normal', fine = false, coat = '今', blue = '今') {
+    if (!Object.hasOwn(FACE, name) || !Object.hasOwn(TONES.fur, coat) || !Object.hasOwn(TONES.ground, blue)) return '';
+    const [ground, night] = TONES.ground[blue], p = (d, color, o = 1, first, part) => (color === 'coat' ? vivid(d, 'hair-4', o, first, part) + vivid(d, 'ink', TONES.fur[coat] * o) : furry(d, color, o, first, part));
+    const c = DONKEY, q = FACE[name], rx = 11.6, ry = 15.8, Y = 60;
     const ear = (x, e) => p(leaf([x, 48], e, 17), c.fur, 1, undefined, 'ear') + p(leaf([x, 48], e, 9, 0.12, 0.92), c.inner, 1, undefined, 'inner');
     const eye = (x) => {
       const s = x < 50 ? 1 : -1, X = n2(x + s * q.look[0]), V = n2(Y + q.look[1]), [w, h] = q.pupil, ly = n2(Y - ry + 2 * ry * (q.lid || 0)), lw = n2((rx + 0.7) * Math.sqrt(1 - ((ly - Y) / (ry + 0.7)) ** 2));
@@ -513,7 +519,7 @@
         + (q.tear ? p(`M${n2(x - rx * 0.86)} ${n2(Y + ry * 0.51)}Q${x} ${n2(Y + ry * 0.86)} ${n2(x + rx * 0.86)} ${n2(Y + ry * 0.51)}A${rx} ${ry} 0 0 1 ${n2(x - rx * 0.86)} ${n2(Y + ry * 0.51)}Z`, 'blue-light', 1, undefined, 'tear') : '')
         + (q.lid ? p(`M${n2(x - lw)} ${ly}A${rx + 0.7} ${ry + 0.7} 0 0 1 ${n2(x + lw)} ${ly}Q${x} ${n2(ly + 6)} ${n2(x - lw)} ${ly}Z`, c.lid, 1, undefined, 'lid') : '');
     };
-    return svg('pl-guide-face', '0 0 100 100', p(box(0, 0, 100, 100, 22), c.ground, 1, undefined, 'ground') + ear(33, q.ears[0]) + ear(67, q.ears[1]) + p(oval(50, 76, 46.4, 42.4), c.fur, 1, undefined, 'head')
+    return svg('pl-guide-face', '0 0 100 100', p(box(0, 0, 100, 100, 22), ground, 1, undefined, 'ground') + (night ? p(box(0, 0, 100, 100, 22), 'ink', night) : '') + ear(33, q.ears[0]) + ear(67, q.ears[1]) + p(oval(50, 76, 46.4, 42.4), c.fur, 1, undefined, 'head')
       + g('translate(7.5 13) scale(0.85)', p('M35.6 37Q33 21 44 21.6Q48 13 56 17.6Q67.6 19.4 64.4 36Q61 45.4 51.6 47Q54 41.4 49.6 40.6Q44.6 45.4 39 43.6Q41.4 40.4 35.6 37Z', c.hair, 1, undefined, 'mane'))
       + p('M13 89Q15 75 50 75T87 89Q86 100 74 100H26Q14 100 13 89Z', c.muzzle, 1, undefined, 'muzzle') + p(oval(31, 84.6, 2.9, 3.6) + oval(69, 84.6, 2.9, 3.6), c.nostril, 1, undefined, 'nostril')
       + eye(33) + eye(67) + (fine ? p(oval(13.4, 77, 5, 3.6) + oval(86.6, 77, 5, 3.6), 'cheek', 0.7) + p(q.mouth, 'ink', 1, undefined, 'mouth') + (q.tongue ? p(q.tongue, 'cheek') : '') : ''));
@@ -534,7 +540,7 @@
       + `<path d="M2 27h${n2(end)}v${full ? 3 : 1.6}H2Z" fill="currentColor" opacity="${full ? 1 : 0.5}"/></svg>`;
   }
 
-  const api = { character, scene, face, silhouette, shelf, cast: Object.keys(CAST), CAST, POSE, SHADE, GAZE, EYELID, LAYERS, SIZE, FIGURE, donkey, donkeyFace, DONKEY, DONKEY_POSE, FACE };
+  const api = { character, scene, face, silhouette, shelf, cast: Object.keys(CAST), CAST, POSE, SHADE, GAZE, EYELID, LAYERS, SIZE, FIGURE, donkey, donkeyFace, DONKEY, DONKEY_POSE, FACE, TONES };
   root.PastelFigure = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
