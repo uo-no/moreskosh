@@ -100,16 +100,20 @@ class ReadingLexicon {
      * 源は glosses[0]（Phase 4-B の頻度順代表訳）。gloss_ja / resolve は使わない。
      *
      * @param {string} lemmaId
-     * @param {Object} [context] 将来拡張用（文脈による見出し切替・Semantic 統合の余地）。
-     *                           今回は一切参照しない（lemmaId のみで決定的・L4）。
+     * @param {{lemma?: string, text?: string}} [context] 開いている語の見出し語と語形。
+     *                           1つの番号を2語で使う項目（labels を持つもの。#837）で、どちらの語かを選ぶためだけに使う。
+     *                           ほかの項目では参照しない（lemmaId のみで決定的・L4）。
      * @returns {string|null} 見出し。供給不能は null（呼び出し側が最小 fallback）
      */
     getDisplayLabel(lemmaId, context) {
-        void context;   // 将来拡張用・今回未使用（決定性を保つ）
         if (typeof lemmaId !== 'string' || !lemmaId) return null;
         const e = this._entries[lemmaId];
         if (!e || !Array.isArray(e.glosses) || e.glosses.length === 0) return null;
-        // 1. キュレーション label（将来）— 現状データには未定義
+        // 1. 1つの番号を2語で使う項目は、その語の見出し（#837）
+        if (e.labels && context) {
+            const own = e.labels[String(context.lemma || '').normalize('NFC')] || e.labels[String(context.text || '').normalize('NFC')];
+            if (own) return own;
+        }
         // 2. glosses[0]（bible_data 実使用の最頻訳・文脈非依存の代表訳）
         const label = e.glosses[0];
         return (typeof label === 'string' && label) ? label : null;

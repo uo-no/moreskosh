@@ -340,9 +340,9 @@ const JPN_MAP = {
 
 /* Abbott-Smith 本文を UI 言語で返す（英語UIでは description_en 原文、
    ES UI では description_es があればそれ（#107）、無ければ英語原文。供給不能なら日本語版に落とす）。 */
-function _abbottDesc(digits) {
+function _abbottDesc(digits, lemma) {
     const e = (typeof abbottSmithDict !== 'undefined' && abbottSmithDict && digits)
-        ? abbottSmithDict[digits] : null;
+        ? _entryForLemma(abbottSmithDict[digits], lemma) : null;
     if (!e) return '';
     if (window.I18N && I18N.lang === 'es' && e.descriptionEs) return e.descriptionEs;
     if (window.I18N && I18N.lang === 'sv' && e.descriptionSv) return e.descriptionSv;   /* #119: SV は descriptionSv 優先、無ければ下の英語原文 */
@@ -1300,7 +1300,7 @@ async function _renderReadingNotes(p) {
           文脈非依存・短い代表訳）。gloss_ja(③説明) も jaWord(①読む日本語) も見出しの
           SSOT にしない。getDisplayLabel は NT 全トークン 100% 供給（未供給は
           jaWord への安全網のみ・実トークンでは発火しない）。 */
-    const displayLabel    = (window.App?.readingLexicon?.getDisplayLabel(resolvedId)) || jaWord || '';
+    const displayLabel    = (window.App?.readingLexicon?.getDisplayLabel(resolvedId, { lemma, text: AppState.inspect.data?.greek })) || jaWord || '';
     /* ③ 語義説明は abbottSmith（下の語義セクション）が担う。gloss_ja は見出しに使わない */
     const _enUiAbbott = window.I18N && I18N.lang !== 'ja';
     const _abbottDigits = resolvedId ? resolvedId.replace(/^grc:G/i, '') : '';
@@ -1312,9 +1312,10 @@ async function _renderReadingNotes(p) {
         ? await ntsdbTokenSensesHTML(_ntsdbId, _ntsdbVid)
         : '';
     if (!_inNtsdb && _enUiAbbott && _abbottDigits) await loadDict(_abbottDigits);
+    const _abbottOwn = _entryForLemma(abbottSmithDict?.[_abbottDigits], lemma);   /* #837: 同じ番号の別の語は、語ごとの説明 */
     const abbottSmithText = _inNtsdb ? '' : _enUiAbbott
-        ? ((I18N.lang === 'es' && abbottSmithDict?.[_abbottDigits]?.descriptionEs) || (I18N.lang === 'sv' && abbottSmithDict?.[_abbottDigits]?.descriptionSv) || abbottSmithDict?.[_abbottDigits]?.descriptionEn || '')   /* #107: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
-        : (lexEntry?.abbottSmith || '');
+        ? ((I18N.lang === 'es' && _abbottOwn?.descriptionEs) || (I18N.lang === 'sv' && _abbottOwn?.descriptionSv) || _abbottOwn?.descriptionEn || '')   /* #107: ES は descriptionEs 優先、#119: SV は descriptionSv 優先、無ければ英語原文 */
+        : (_entryForLemma(lexEntry, lemma)?.abbottSmith || '');
     const contexts        = lexEntry?.contexts || {};
     const synopticRefs    = contexts.synoptic_refs || [];
     const paulineRefs     = contexts.pauline_refs  || [];
@@ -1759,7 +1760,7 @@ function _renderSemanticsTab(area, p) {
     const strong = (_inspectData && _inspectData.strong) || '';
     const strongKey = String(strong).replace(/^(grc:)?G/i, '');   /* 枝番・複合番号は残す（#813：数字だけにすると別の語の説明が出る） */
     const desc = (_inspectData && _inspectData.desc)
-        || _abbottDesc(strongKey)
+        || _abbottDesc(strongKey, lemma)
         || '';
 
     const abbottHtml = desc

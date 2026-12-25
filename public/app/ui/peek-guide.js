@@ -582,7 +582,7 @@ function _proceedToTokenDetail(book, ch, words, idx) {
         lemma:    chip.lemma,
         jaWord:   _enGlossInspect || _nsGreek || _resolvedJa || chip.jaWord,
         jaWordDisplay: _enGlossInspect || _nsGreek || _resolvedJaDisplay || _resolvedJa || chip.jaWord,
-        desc:     chip.strong ? _abbottDesc(chip.strong.slice(1)) : '',
+        desc:     chip.strong ? _abbottDesc(chip.strong.slice(1), chip.lemma) : '',
         ref:      chip.ref,
         bookKey:  chip.bookKey || '',
         ch:       chip.ch != null ? chip.ch : null,
@@ -939,7 +939,7 @@ function _wlvChipClick(chipEl, tokenId) {
         jaWord:   _enGlossInspect2 || _nsGreek2 || _resolvedJa || chip.jaWord,
         /* Stage C P1: 表示用整形値（生の jaWord とは別に保持 — SSOT は不変） */
         jaWordDisplay: _enGlossInspect2 || _nsGreek2 || _resolvedJaDisplay || _resolvedJa || chip.jaWord,
-        desc:     chip.strong ? _abbottDesc(chip.strong.slice(1)) : '',
+        desc:     chip.strong ? _abbottDesc(chip.strong.slice(1), chip.lemma) : '',
         ref:      chip.ref,      // 表示専用（ラベル・URL クエリ文字列のみ）
         bookKey:  chip.bookKey  || '',
         ch:       chip.ch       != null ? chip.ch    : null,
