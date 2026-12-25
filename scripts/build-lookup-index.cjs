@@ -22,6 +22,7 @@
 const fs = require("fs");
 const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
+require(path.join(ROOT, 'public/app/state/nt-corrections.js'));   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 const SRC = path.join(ROOT, "public/bible_data/nt");
 const OUT = path.join(ROOT, "public/assets/data/lookup");
 const FORM = ["class", "case", "number", "gender", "person", "tense", "voice", "mood"];
@@ -38,7 +39,7 @@ function build() {
     const bk = { key, ch: [], l: [], f: [], r: "" };
     const text = {};
     for (let c = 1; c <= n; c++) {
-      const toks = JSON.parse(fs.readFileSync(path.join(dir, `${c}.json`), "utf8"));
+      const toks = NtCorrections.apply(JSON.parse(fs.readFileSync(path.join(dir, `${c}.json`), "utf8")));
       const vs = [];
       text[c] = {};
       let last = 0;

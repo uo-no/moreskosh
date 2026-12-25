@@ -219,6 +219,15 @@ function normalizeGreek(str) {
     return (str||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
         .replace(/[⸀⸁⸂⸃⌈⌉.,;:·]/g,'').replace(/ς/g,'σ').toLowerCase().trim();
 }
+/* 見出し語の検索キー（#827）。「ἔξεστι(ν)」のように語末がかっこ書きの見出し語は、かっこ無し（εξεστι）と
+   かっこの中身あり（εξεστιν）の両方でも引ける。元の形のキーも残す（画面の部品は t.lemma そのままで引く）。
+   原文データの見出し語と表示は変えない。同じ規則：pdf の direct-index.json（build-booklet-data.cjs）、FishGate の lookup-core.js */
+function lemmaKeys(lemma){
+    const k=normalizeGreek(lemma);if(!k)return[];
+    const m=k.match(/^([^()]+)\(([^()]+)\)$/);
+    return m?[k,m[1],m[1]+m[2]]:[k];
+}
+function _lemmaMatches(lemma,normWord){return !!normWord&&lemmaKeys(lemma).includes(normWord);}
 /**
  * Strong番号を正規化して "G\d+" 形式に統一する。
  *   "3972"  → "G3972"
@@ -275,6 +284,7 @@ async function fetchChapter(bookKey, ch) {
     if (!Array.isArray(data)) return []; // 失敗は BookMaster.fetchJSON が console.error + __failedFetches に記録済み
     // ── corpusId: テキスト区分（'NT' | 'LXX'）、language: 原語識別子（'grc' 固定）──
     const corpusId = NT_BOOK_KEYS.has(bookKey) ? 'NT' : 'LXX';
+    NtCorrections.apply(data);   /* #827：新約原文の語の訂正表を重ねる */
     const tokens = data.map(w => ({
         // ── 表示専用（ロジック依存禁止・refをキーや条件に使用しないこと）──
         ref: w.ref || `${bookKey} ${ch}:${w.verse ?? '?'}`,
@@ -310,8 +320,8 @@ function _indexChapter(toks){
         const gIdx=tok.globalIdx;
         addToIndex(SEARCH_INDEX.text,tok.text,gIdx);
         addToIndex(SEARCH_INDEX.lemma,tok.lemma,gIdx);
-        const nl=normalizeGreek(tok.lemma),nt=normalizeGreek(tok.text);
-        if(nl&&nl!==tok.lemma)addToIndex(SEARCH_INDEX.lemma,nl,gIdx);
+        const nt=normalizeGreek(tok.text);
+        for(const nl of lemmaKeys(tok.lemma))if(nl!==tok.lemma)addToIndex(SEARCH_INDEX.lemma,nl,gIdx);
         if(nt&&nt!==tok.text)addToIndex(SEARCH_INDEX.text,nt,gIdx);
         addToIndex(SEARCH_INDEX.strong,tok.strong!=null?normalizeStrong(tok.strong):null,gIdx);
         const jpVals=tok.japanese?(Array.isArray(tok.japanese)?tok.japanese:[tok.japanese]):(tok.gloss?[tok.gloss]:[]);
@@ -374,6 +384,7 @@ async function _buildFullIndex(corpora){
             /* フェーズ2b: token mapping（CPU、生オブジェクト→正規化 token 構造） */
             const tMap=performance.now();
             const corpusId=NT_BOOK_KEYS.has(t.key)?'NT':'LXX';
+            NtCorrections.apply(rawArr);   /* #827：新約原文の語の訂正表を重ねる */
             const toks=rawArr.map(w=>({
                 ref:      w.ref||`${t.key} ${t.ch}:${w.verse??'?'}`,
                 bookKey:  t.key,
@@ -865,7 +876,7 @@ function _resolveFormToLemma(word){
         e.n++;
     }
     if(!by.size)return null;
-    if(by.has(normalizeGreek(word)))return null;   /* 索引の構築途中でも、その語自身がレンマとして存在するなら従来のレンマ解釈 */
+    if([...by.keys()].some(k=>_lemmaMatches(k,normalizeGreek(word))))return null;   /* 索引の構築途中でも、その語自身がレンマとして存在するなら従来のレンマ解釈 */
     return{form:word,cands:[...by.values()].sort((a,b)=>b.n-a.n)};
 }
 let _formResolveCur=null;   /* 今回の検索で形→レンマ解決が効いたときだけ {form,lemma,n}。通常は null */
@@ -901,7 +912,7 @@ function searchGreek(tokens,word){
     const s=new Set();
     tokens.forEach(t=>{
         if(t.text===word||t.lemma===word){s.add(t.globalIdx);return;}
-        if(normalizeGreek(t.text)===normWord||normalizeGreek(t.lemma)===normWord)s.add(t.globalIdx);
+        if(normalizeGreek(t.text)===normWord||_lemmaMatches(t.lemma,normWord))s.add(t.globalIdx);
     });
     return s;
 }
@@ -1083,7 +1094,7 @@ function matchToken(tok,word){
     if(qtype==='strong')return normalizeStrong(tok.strong)===normalizeStrong(word);
     return tok.text===word||tok.lemma===word
         ||normalizeGreek(tok.text)===normalizeGreek(word)
-        ||normalizeGreek(tok.lemma)===normalizeGreek(word);
+        ||_lemmaMatches(tok.lemma,normalizeGreek(word));
 }
 
 /* ============================================================
@@ -1098,8 +1109,7 @@ function buildLemmaIndex(tokens){
         const key=tok.lemma||tok.text||'';
         if(!key)continue;
         let arr=idx.get(key);if(!arr){arr=[];idx.set(key,arr);}arr.push(gIdx);
-        const norm=normalizeGreek(key);
-        if(norm&&norm!==key){let narr=idx.get(norm);if(!narr){narr=[];idx.set(norm,narr);}narr.push(gIdx);}
+        for(const norm of lemmaKeys(key)){if(norm===key)continue;let narr=idx.get(norm);if(!narr){narr=[];idx.set(norm,narr);}narr.push(gIdx);}
     }
     for(const arr of idx.values())arr.sort((a,b)=>a-b);
     return idx;
@@ -6033,7 +6043,7 @@ function _asOpen() {
         // lemmaから対応するstrongを探す
         const found = ALL_TOKENS.find(t =>
             t.lemma === query ||
-            normalizeGreek(t.lemma) === normalizeGreek(query)
+            _lemmaMatches(t.lemma, normalizeGreek(query))
         );
         if (found && found.strong) {
             strongKey = _strongKey(found.strong) || null;

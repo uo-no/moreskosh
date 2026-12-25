@@ -423,7 +423,7 @@ function _loadSrChapter(book, chapter) {
 /* bible_data 章トークンのキャッシュ付きローダ（局所表示の japanese 参照用） */
 const _bdChapterCache = {};
 function _loadBdChapter(book, chapter) {
-    return _loadJsonCached(_bdChapterCache, book + '/' + chapter, `../bible_data/nt/${book}/${chapter}.json`);
+    return _loadJsonCached(_bdChapterCache, book + '/' + chapter, `../bible_data/nt/${book}/${chapter}.json`).then(NtCorrections.apply);   /* #827 */
 }
 /*
  * transDataPath — 翻訳IDとbook/chからJSONパスを返す

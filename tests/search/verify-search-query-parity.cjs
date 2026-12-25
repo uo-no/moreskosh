@@ -51,7 +51,8 @@ function equalIds(label, actual, expected) {
     throw err;
   }
 }
-const greekQueries = ['ἀγάπη', 'Ἰησοῦς', 'λόγος', 'ἐν'];
+const greekQueries = ['ἀγάπη', 'Ἰησοῦς', 'λόγος', 'ἐν', 'ἔξεστι', 'ἔξεστιν', 'οὕτω', 'οὕτως'];   /* 後ろの4つ：見出し語が ἔξεστι(ν)・οὕτω(ς)（#827） */
+const lemmaForms = (l) => { const m = l.match(/^([^()]+)\(([^()]+)\)$/); return m ? [l, m[1], m[1] + m[2]] : [l]; };
 const strongQueries = ['G25', 'G3056', 'G2316'];
 const morphQueries = ['V-PAM-2P', 'V-PAI-3S', 'N-NSM'];
 const japaneseQueries = ['神', '書', '愛', '起源'];
@@ -82,7 +83,7 @@ for (const corpus of ['NT', 'LXX']) {
       for (const q of greekQueries) {
         const norm = greekNorms.get(q);
         if (tok.text === q || tok.lemma === q ||
-            normalizeGreek(tok.text) === norm || normalizeGreek(tok.lemma) === norm) {
+            normalizeGreek(tok.text) === norm || lemmaForms(normalizeGreek(tok.lemma)).includes(norm)) {
           put(expected, 'greek:' + q, tok.globalIdx);
         }
       }

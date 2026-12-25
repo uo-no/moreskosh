@@ -413,7 +413,7 @@
   function getJson(url) {
     if (!_cache.has(url)) {
       const p = fetch(url).then((r) => {
-        if (r.ok) return r.json();
+        if (r.ok) return url.startsWith('/bible_data/nt/') ? r.json().then(NtCorrections.apply) : r.json();   /* #827：新約原文の語の訂正表を重ねる */
         if (r.headers.get('X-Prep-Offline')) _offlineMiss = true;
         return null;
       }).catch(() => { if (navigator.onLine === false) _offlineMiss = true; return null; })

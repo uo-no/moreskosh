@@ -72,6 +72,7 @@ const vm = require("vm");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(REPO_ROOT, "public");
+require(path.join(REPO_ROOT, 'public/app/state/nt-corrections.js'));   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 const DEFAULTS = {
   bibleDataDir: path.join(PUBLIC, "bible_data/nt"),
   registry: path.join(PUBLIC, "assets/data/syntax-registry.json"),
@@ -149,7 +150,7 @@ function listJsonFiles(dir) {
 function loadChapters(bibleDataDir) {
   const chapters = [];
   for (const f of listJsonFiles(bibleDataDir)) {
-    const arr = JSON.parse(fs.readFileSync(f, "utf8"));
+    const arr = NtCorrections.apply(JSON.parse(fs.readFileSync(f, "utf8")));
     if (Array.isArray(arr) && arr.length) chapters.push(arr);
   }
   return chapters;

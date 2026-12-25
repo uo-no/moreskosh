@@ -49,6 +49,8 @@
      data＝nt.json、senseMap＝sense-map.json、domains＝sense-domains.json、na28＝na28-judgments.json、parseLoc＝CompareData.parseNa28Loc */
   function prepare({ data, senseMap, domains, na28, parseLoc }) {
     const lemmaId = new Map(data.lemmas.map((l, i) => [l, i]));
+    /* 語末がかっこ書きの見出し語（ἔξεστι(ν) など）は、かっこ無し・中身ありの形でも引ける（#827。search-tool.js の lemmaKeys と同じ規則） */
+    data.lemmas.forEach((l, i) => { const m = l.match(/^([^()]+)\(([^()]+)\)$/); if (m) for (const k of [m[1], m[1] + m[2]]) if (!lemmaId.has(k)) lemmaId.set(k, i); });
     const var28 = new Set();
     for (const it of (na28 && na28.items) || []) {
       const l = parseLoc(it.loc);
@@ -878,6 +880,7 @@
         if (near.length !== 1) fail(near.length ? `「${l}」に近い見出し語が複数あります：${near.join('、')}。どれかをそのまま書いてください。` : `「${l}」は新約の見出し語にありません。活用形でなく、辞書の見出し語の形で書きます。`, t);
         l = nfc(near[0]);
       }
+      l = nfc(ix.data.lemmas[ix.lemmaId.get(l)]);   /* かっこ無し・中身ありで書いても、索引の見出し語の形にそろえる（#827） */
       const hit = entries.filter((e) => nfc(e.lemma) === l);
       const keep = prev && nfc(prev.lemma) === l ? prev.strong : '';
       return { f: 'lemma', v: l, strong: keep || (hit.length === 1 ? hit[0].strong : '') };
