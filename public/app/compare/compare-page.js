@@ -664,7 +664,6 @@
     if (p.to === Infinity) return `${n} ${p.ch}章`;
     return `${n} ${p.ch}:${p.from}${p.to !== p.from ? '–' + p.to : ''}`;
   }
-  const chipKept = () => { const l = chipsLoad(); return !!(l && S.ref && l.includes(placePathNow())); };
   function renderChips() {
     const el = $('#cmp-chips');
     if (!el) return;
@@ -672,21 +671,16 @@
     if (!isMobile() || gated || !S.ref) { off(); return; }
     const now = placePathNow();
     const kept = chipsLoad() || [];   /* #728：最初の1回の自動保存は撤廃（残すのは明示の操作だけ。保存済みの一覧はそのまま読む） */
-    updateKeepItem();
     const isKept = kept.includes(now);
-    const others = kept.filter((p) => p !== now);
     const sc = el.querySelector('.cmp-chips-l');
     const keepLeft = sc ? sc.scrollLeft : 0;
     const nl = esc(chipLabel(now));
-    /* 現在地のチップ（常に行の左端）。残していなければ「＋」、残していれば「×」。残した箇所のチップは右に並べる */
-    const curChip = `<span class="cmp-chip is-cur${isKept ? '' : ' is-now'}" role="listitem"><button type="button" class="cmp-chip-b" data-act="chip-go" data-path="${esc(now)}" aria-current="location" title="今開いている箇所：${nl}">${nl}</button>`
-      + (isKept
-        ? `<button type="button" class="cmp-chip-x" data-act="chip-x" data-path="${esc(now)}" aria-label="${nl}を残した箇所から外す" title="外す">${ICO('close', 16)}</button>`
-        : `<button type="button" class="cmp-chip-x cmp-chip-add" data-act="chip-add" data-path="${esc(now)}" aria-label="${nl}を残す" title="残す">${ICO('plus', 16)}</button>`)
-      + '</span>';
-    el.innerHTML = `<span class="cmp-chips-h" id="cmp-chips-h">箇所</span><div class="cmp-chips-l" role="list" aria-labelledby="cmp-chips-h">${curChip}${others.map((p) => {
+    /* #801：今いる箇所の名前は帯の左端のボタンに任せ、この行には「残した箇所」だけを並べる。今の箇所を残していない間だけ、左端に「＋ この箇所を残す」を出す（残したあとはその箇所が残した箇所のチップとして並び、×で外せる） */
+    const addBtn = isKept ? '' : `<button type="button" class="cmp-chip-keep app-btn app-btn--sm" data-act="chip-add" data-path="${esc(now)}" aria-label="${nl}を残す">＋ この箇所を残す</button>`;
+    el.innerHTML = `<span class="cmp-chips-h" id="cmp-chips-h">箇所</span>${addBtn}<div class="cmp-chips-l" role="list" aria-labelledby="cmp-chips-h">${kept.map((p) => {
       const l = esc(chipLabel(p));
-      return `<span class="cmp-chip" role="listitem"><button type="button" class="cmp-chip-b" data-act="chip-go" data-path="${esc(p)}" title="${l}を開く">${l}</button>`
+      const cur = p === now;
+      return `<span class="cmp-chip${cur ? ' is-cur' : ''}" role="listitem"><button type="button" class="cmp-chip-b" data-act="chip-go" data-path="${esc(p)}"${cur ? ' aria-current="location"' : ''} title="${l}を開く">${l}</button>`
         + `<button type="button" class="cmp-chip-x" data-act="chip-x" data-path="${esc(p)}" aria-label="${l}を残した箇所から外す" title="外す">${ICO('close', 16)}</button></span>`;
     }).join('')}</div>`
       + `<button type="button" class="cmp-chips-av" data-act="chip-acct" aria-haspopup="dialog" aria-controls="cmp-settings" aria-label="アカウント（契約の状態・学生の申告・ログアウト）" title="アカウント"><span class="cmp-avatar fg-av" aria-hidden="true">${avatarHtml()}</span></button>`;
@@ -694,16 +688,6 @@
     if (window.PrepIcons) window.PrepIcons.bindAvatar(el.querySelector('.cmp-chips-av'), window.Account && window.Account.user ? window.Account.user() : null);
     /* 横の位置は描き直しの前を保つ（現在地のチップは左端に固定なので、寄せる処理は要らない） */
     el.querySelector('.cmp-chips-l').scrollLeft = keepLeft;
-  }
-  /* 「…」のメニューの「この箇所を残す」⇄「残した箇所から外す」（今の箇所を残しているかで替える） */
-  function keepItemHtml() {
-    const kept = chipKept();
-    return `<button type="button" class="cmp-mi app-menu-item app-menu-item--2line" data-act="m-keep" data-kept="${kept ? '1' : ''}">${ICO('pin', 22)}<span class="cmp-mi-t"><b>${kept ? '残した箇所から外す' : 'この箇所を残す'}</b>`
-      + `<span class="cmp-mi-s">${kept ? '画面の上の並びから外します' : '画面の上に並べて、押すと戻れます（この端末だけ）'}</span></span></button>`;
-  }
-  function updateKeepItem() {
-    const b = $('#cmp-settings [data-act="m-keep"]');
-    if (b) b.outerHTML = keepItemHtml();
   }
   function chipKeep() {
     const now = placePathNow();
@@ -906,7 +890,6 @@
     const mi = (act, ico, label, sub, extra) => `<button type="button" class="cmp-mi app-menu-item app-menu-item--2line" data-act="${act}"${extra || ''}>${ICO(ico, 22)}<span class="cmp-mi-t"><b>${esc(label)}</b><span class="cmp-mi-s">${esc(sub)}</span></span>${extra ? ICO('down', 18, { cls: 'cmp-mi-d' }) : ''}</button>`;
     return `<div class="cmp-sheet-h"><b id="cmp-menu-h">メニュー</b><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-act="settings-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>`
       + '<div class="cmp-mlist">'
-      + keepItemHtml()   /* #727：箇所チップ（画面の上に残す） */
       + (shelfOn() ? mi('shelf', 'shelf', '本棚で開く', chipLabel(placePathNow())) : '')   /* #839：スマホの入口はここだけ（PC は上部バー） */
       + fontChoicesHtml()
       + mi('m-acct', 'user', 'アカウント', '契約の状態・学生の申告・ログアウト', ' aria-expanded="false" aria-controls="cmp-macct"')
@@ -4813,7 +4796,7 @@
     const btn = (act, text, off) => `<button type="button" class="app-btn app-btn--sm" data-pnrec="${act}"${act === 'add' && g ? ` aria-label="${esc(g.name)}を記録する"` : ''}${off ? ' disabled' : ''}>${text}</button>`;
     const h = mine ? `<span class="cmp-pn-ok">記録しました</span>${btn('undo', '取り消す', PN.recBusy)}`
       : done ? btn('done', '記録済み', true)
-        : btn('add', '＋ 記録する', PN.recBusy || !g || (collReady() ? !g.row : COLL.state !== 'error'));
+        : btn('add', g && g.vid ? '＋ この語を記録する' : '＋ この節を記録する', PN.recBusy || !g || (collReady() ? !g.row : COLL.state !== 'error'));
     if (box.dataset.h === h) return;
     const had = box.contains(document.activeElement);
     box.dataset.h = h;
@@ -5408,9 +5391,8 @@
     else if (act === 'settings') { closeExport(); setSettingsOpen($('#cmp-settings').hidden); }
     else if (act === 'settings-close') { setSettingsOpen(false); const sb = settingsBtn(); if (sb) sb.focus({ preventScroll: true }); }   /* #723：「…」のメニューの×・背景 */
     else if (act === 'm-acct' || act === 'm-about') toggleMenuSub(b);
-    else if (act === 'm-keep') { setSettingsOpen(false); if (b.dataset.kept) chipRemove(placePathNow()); else chipKeep(); }   /* #727 */
     else if (act === 'chip-go') chipGo(b.dataset.path);
-    else if (act === 'chip-add') chipKeep();   /* #728：現在地チップの「＋」 */
+    else if (act === 'chip-add') chipKeep();   /* #801：チップ行の「＋ この箇所を残す」 */
     else if (act === 'chip-x') chipRemove(b.dataset.path, true);
     else if (act === 'chip-acct') {   /* #727：列の右端のアバター＝「…」のメニューのアカウントを開いた形 */
       closeExport();

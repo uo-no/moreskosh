@@ -174,7 +174,7 @@ async function mobile(browser, base) {
     await page.click('#cmp-pn [data-pnrec="undo"]'); await page.waitForTimeout(500);
     const b = await info(page);
     pos.push(at.join());
-    check(`H5 ${id}：記録してもパネルは開いたまま、その場で取り消せる`, was === '＋ 記録する' && added && saved.kind === 'passage' && saved.verse === 7 && a.open && a.on === id && a.rec === '記録しました 取り消す' && !a.toast && db.rows.length === before && b.rec === '＋ 記録する' && !b.toast,
+    check(`H5 ${id}：記録してもパネルは開いたまま、その場で取り消せる`, was === '＋ この節を記録する' && added && saved.kind === 'passage' && saved.verse === 7 && a.open && a.on === id && a.rec === '記録しました 取り消す' && !a.toast && db.rows.length === before && b.rec === '＋ この節を記録する' && !b.toast,
       JSON.stringify([was, added, a.rec, a.toast, b.rec, b.toast]));
   }
   check('H5 ボタンは4つのタブで同じ場所・押せる大きさ', new Set(pos).size === 1 && Number(pos[0].split(',')[0]) > 360 && Number(pos[0].split(',')[2]) >= 36, pos[0]);
@@ -194,7 +194,7 @@ async function mobile(browser, base) {
   db.fail = true;
   await page.click('#cmp-pn [data-pnrec="add"]'); await page.waitForTimeout(500);
   i = await info(page);
-  check('H5 失敗したら知らせ、もう一度押せる', /記録できませんでした/.test(i.toast) && i.rec === '＋ 記録する' && i.open, i.toast);
+  check('H5 失敗したら知らせ、もう一度押せる', /記録できませんでした/.test(i.toast) && i.rec === '＋ この節を記録する' && i.open, i.toast);
   db.fail = false;
 
   /* H6：重複 */

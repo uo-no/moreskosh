@@ -759,7 +759,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-chips-h { flex: none; font-size: var(--text-caption); color: var(--text-sub); font-weight: var(--weight-semibold); white-space: nowrap; }   /* #728：行の見出し「箇所」 */
   .cmp-chip.is-cur { background: var(--fg-btn); color: var(--fg-y-on-ochre); }
   .cmp-chip.is-cur .cmp-chip-x { color: var(--fg-y-on-ochre); }
-  .cmp-chip.is-now .cmp-chip-add { color: var(--fg-y-on-ochre); }   /* #728：残していない現在地の「＋」 */
+  .cmp-chip-keep { flex: none; height: 40px; white-space: nowrap; }   /* #801：残していない間だけ出る「＋ この箇所を残す」 */
   .cmp-chip-b:focus-visible, .cmp-chip-x:focus-visible, .cmp-chips-av:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
   .cmp-chips-av { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .cmp-chips-av .cmp-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-btn); color: var(--fg-y-on-ochre); font-size: var(--text-caption); font-weight: var(--weight-semibold); }   /* 円の形は「…」のアカウントのアバター（.cmp-macct-who .cmp-avatar）と同じ */
