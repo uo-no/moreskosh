@@ -594,49 +594,12 @@ body.is-lobby .s-header .s-lang { display: block; }
     }
     .search-filters .morph-chip-group .morph-chip-label { font-size: 0.68rem; }
     .search-filters .morph-chip-group .morph-chip-help { font-size: 0.58rem; }
-    /* モバイルでは文法フィルターを右下のフローティングボタンから開く。
+    /* モバイルでは文法フィルターを、タブの行の右端のボタン（#morph-tab-btn。ロビーでは窓の中の #morph-box-btn）から開く。
        RF-2: !important を外すため、単独表示ルール（.single-word の display:flex）と
        同じ詳細度にして定義順で勝たせる（対象は .single-word 時のみ。それ以外は
        ベースルール側が display:none）。 */
     .search-filters.single-word .morph-panel-toggle { display: none; }
-    #morph-filter-fab {
-        display: none;
-        position: fixed;
-        right: 20px;
-        bottom: calc(22px + env(safe-area-inset-bottom, 0px));
-        z-index: 160;
-        width: 54px;
-        height: 54px;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid rgba(255,255,255,0.72);
-        border-radius: 50%;
-        background: #54775b;
-        color: #fff;
-        box-shadow: 0 3px 12px rgba(28,26,22,0.20);
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-    }
-    #morph-filter-fab svg { width: 22px; height: 22px; }
-    #morph-filter-fab .morph-fab-count {
-        position: absolute;
-        top: -3px;
-        right: -3px;
-        min-width: 19px;
-        height: 19px;
-        padding: 0 4px;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        border: 2px solid var(--s-bg);
-        border-radius: 12px;
-        background: #fff;
-        color: #45694d;
-        font: 700 10px/1 var(--s-ff-ui);
-    }
-    #morph-filter-fab.has-selection .morph-fab-count { display: flex; }
     #morph-filter-backdrop {
-        display: none;
         position: fixed;
         inset: 0;
         z-index: 170;
@@ -644,6 +607,7 @@ body.is-lobby .s-header .s-lang { display: block; }
         -webkit-tap-highlight-color: transparent;
     }
     body.morph-filter-open #morph-filter-backdrop { display: block; }
+    body.morph-filter-open:not(.is-lobby) .s-head-row { z-index: 170; }   /* 開いている間は「← 元の箇所へ戻る」の帯（150）より手前 */
     .search-filters #morph-sub {
         display: none;
         position: fixed;
@@ -662,7 +626,7 @@ body.is-lobby .s-header .s-lang { display: block; }
         box-shadow: var(--s-shadow-modal);
     }
     body.morph-filter-open .search-filters #morph-sub { display: block; }
-    .morph-sheet-head {
+    .search-filters .morph-sheet-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -773,7 +737,7 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
     font-size: 0.58rem; opacity: 0.85;
     font-weight: 400; letter-spacing: 0;
 }
-.morph-sheet-head { display: none; }
+.morph-sheet-head, #morph-filter-backdrop { display: none; }
 .morph-hint {
     margin-top: 6px;
     font-size: 0.60rem; color: var(--morph);
@@ -781,7 +745,6 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
 }
 /* #149: チップ対象外の分類の注記。読書の邪魔にならない小ささ（ヒントと同サイズ）で、フィルタを開いたときだけ見える。 */
 .morph-scope-note { margin-top: 3px; }
-@media (max-width: 700px) { .morph-scope-note { padding-right: 64px; } }   /* 右下のフィルタ FAB（54px）に重ならない */
 .morph-clear-btn { margin-top: 6px; display: none; }
 .morph-clear-btn.visible { display: flex; width: max-content; margin-left: auto; }
 
@@ -995,28 +958,29 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 /* ── Result header ── */
 .result-header {
     display: none;
-    /* 検索語・総件数・内訳を1つのグループに（#67）: 1行目＝検索語（左）／総件数（右）、2行目以降＝内訳・注記（左）。
-       #result-count は display:contents にして、総件数と内訳を直接 grid 項目として配置する（DOM・件数計算は無変更） */
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    align-items: baseline; column-gap: 16px; row-gap: 4px;
+    /* #842：段組み。語／意味／番号・新約の件数／LXX の件数・合計（件・節）／注記。右の列は「冊子にする」だけ */
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start; column-gap: 16px; row-gap: 4px;
     margin-bottom: var(--s-sp-5); padding-bottom: var(--s-sp-3);
     border-bottom: 1px solid var(--s-divider-strong);
 }
 .result-header.visible { display: grid; }
-/* #465：「冊子にする」を隠すときは右の列も詰める（空の列＋column-gap で件数が右端から内側へ寄らないように） */
-.result-header:has(> .pdf-entry[hidden]) { grid-template-columns: minmax(0, 1fr) auto; }
 .result-header > .result-count-sub { grid-column: 1 / -1; }
 .result-query {
     font-family: var(--s-ff-greek);
     font-size: var(--s-ts-lg); font-weight: 700; color: var(--s-text);
     letter-spacing: 0.02em;
-    cursor: pointer; border-bottom: 2px dotted var(--s-divider);
-    transition: border-color var(--s-dur-fast), color var(--s-dur-fast);
+    justify-self: start; min-width: 0; overflow-wrap: anywhere;
+    cursor: pointer;
 }
-.result-query:hover { border-bottom-color: var(--s-accent); color: var(--s-accent); }
-/* 番号・ギリシャ語レンマ検索の見出し：語名＋意味＋番号（#45）。意味と番号は補助表示（語名より控えめ） */
-.result-query .rq-gloss { font-family: var(--s-ff-ui, inherit); font-size: 0.82em; font-weight: 400; color: var(--s-text-sub); margin-left: 0.25em; letter-spacing: 0; }
-.result-query .rq-strong { font-family: var(--s-ff-ui, inherit); font-size: 0.68em; font-weight: 600; color: var(--s-text-hint, var(--s-text-sub)); margin-left: 0.25em; letter-spacing: 0.04em; }
+/* 押せるのは見出し語だと分かるよう、点線は語にだけ付ける（意味の行には付けない） */
+.result-query .rq-lemma { display: block; width: fit-content; }
+.result-query:not(:has(.rq-lemma)), .result-query .rq-lemma { text-decoration: underline dotted var(--s-divider-strong) 2px; text-underline-offset: 6px; }
+.result-query:hover { color: var(--s-accent); }
+.result-query:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 4px; border-radius: 2px; }
+/* 番号・ギリシャ語レンマ検索の見出し：語名の下に意味（#45・#842）。意味が1字だけ次の行に落ちないよう、折り返すときは行の長さをそろえる */
+.result-query .rq-gloss { display: block; margin-top: var(--s-sp-2); font-family: var(--s-ff-ui, inherit); font-size: 0.82em; font-weight: 400; color: var(--s-text-sub); letter-spacing: 0; text-wrap: balance; word-break: auto-phrase; }
+.result-count .rq-strong { font-weight: 600; }
 
 /* ── Abbott-Smith Modal ── */
 #as-backdrop {
@@ -1065,24 +1029,14 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 #as-modal-body .as-fam-gloss { color: var(--s-text-sub); font-size: var(--s-ts-sm); }
 #as-modal-body .as-fam-back { display: inline-block; margin: 0 0 10px; padding: 4px 0; border: 0; background: none; font: inherit; font-size: var(--s-ts-sm); color: var(--s-accent); cursor: pointer; min-height: 32px; }
 @media (max-width: 700px) { #as-modal-body .as-fam-row, #as-modal-body .as-fam-back { min-height: 44px; } }
-.result-count {
-    font-size: var(--s-ts-base); font-weight: 700;
-    color: var(--text-main);
-    display: contents;
-}
-.result-count > .result-count-sub { grid-column: 1 / -1; }
-.pdf-entry { grid-column: 3; grid-row: 1; justify-self: end; font-size: var(--s-ts-sm); color: var(--s-accent); text-decoration: none; border-bottom: 1px solid currentColor; padding: 2px 0; }
-.pdf-entry:hover { opacity: 0.8; }
-.pdf-entry:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 2px; }
-.pdf-entry[hidden] { display: none; }
-@media (max-width: 700px) { .pdf-entry { min-height: 44px; display: inline-flex; align-items: center; } }
+.result-count { grid-column: 1 / -1; display: grid; row-gap: 2px; font-size: var(--s-ts-sm); color: var(--text-sub); }
+.result-count-total { font-weight: 700; color: var(--text-main); white-space: nowrap; }
+.pdf-entry { grid-column: 2; grid-row: 1; justify-self: end; }
 .result-count-sub {
     font-size: var(--text-caption);
     font-weight: 400;
     opacity: 0.75;
 }
-/* 合計内訳行（新約 N件／LXX M件・K語形に分類）は一次情報なので本文色。注記類（.result-count-sub のみ）は従来のまま（#55） */
-.result-count-sub.result-count-break { color: var(--text-sub); opacity: 1; text-wrap: balance; }
 .r-badge {
     font-size: 0.6rem; font-weight: 700; padding: 3px 8px;
     border-radius: 10px; letter-spacing: 0.06em; text-transform: uppercase;
@@ -1295,17 +1249,8 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 .cooc-state-btn:hover { opacity: 0.7; }
 
 /* ── IGSD 語のページ ── */
-.igsd-badge {
-    font-size: 0.6rem; padding: 1px 7px; border-radius: var(--radius-pill);
-    color: var(--text-sub); border: 1px solid var(--border-soft);
-    background: var(--bg-paper); white-space: nowrap;
-}
 .lg-form.igsd-link, .lg-greek.igsd-link { text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; cursor: pointer; }
 .lg-form.igsd-link:hover, .lg-greek.igsd-link:hover { color: var(--highlight); }
-/* ギリシャ語クエリ結果の語のページ入口（QA-05） */
-.igsd-badge-btn { cursor: pointer; font-family: inherit; }
-.igsd-badge-btn:hover { color: var(--highlight); border-color: var(--highlight); }
-.igsd-entry { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; flex-wrap: wrap; }
 .igsd-page { margin-bottom: 16px; }
 .igsd-back {
     background: none; border: none; cursor: pointer; font-family: inherit;
@@ -1677,40 +1622,47 @@ body.is-lobby .search-input-wrap {
     .s-btn-back { min-width: 36px; min-height: 44px; justify-content: center; padding: 0; }
     body:not(.is-lobby) .s-head-actions .share-url-btn { width: 36px; height: 44px; padding: 0; }
     body:not(.is-lobby) .s-head-row .search-filters { margin-top: 0; }
-    body.is-scrolled:not(.is-lobby) .s-head-row .search-filters { display: none; }
+    body.is-scrolled:not(.is-lobby):not(.morph-filter-open) .s-head-row .search-filters { display: none; }   /* シートを開いている間は隠さない（中身がこの中にある。#842） */
 }
 
-/* ── PC（701px 以上）：文法フィルタの入口を検索窓の中へ（モバイルは FAB＋シートのまま） ──
+/* ── 文法フィルタの入口：PC（701px 以上）とスマホ幅のロビーは検索窓の中、スマホ幅の結果画面はタブの行の右端（#842）──
    .search-filters は display:contents にして #morph-sub を .search-input-wrap 基準の浮きカードにする。
    ロビー（クエリ無し）では「絞り込みの提案」と近接スライダを出さない（:not(.has-query) で非表示）。 */
-.morph-box-btn { display: none; }
+.morph-box-btn {
+    position: absolute;
+    right: 48px; top: 24px; transform: translateY(-50%);
+    z-index: 2;
+    display: none; align-items: center; justify-content: center;
+    width: 32px; height: 32px; padding: 0;
+    border: 0; border-radius: 50%;
+    background: transparent; color: var(--text-sub);
+    cursor: pointer; line-height: 1;
+    transition: color var(--transition-fast), background var(--transition-fast);
+    -webkit-tap-highlight-color: transparent;
+}
+.morph-box-btn svg { width: 18px; height: 18px; display: block; }
+.morph-box-btn:hover { background: rgba(60,64,67,0.08); color: var(--text-main); }
+.morph-box-btn[aria-expanded="true"],
+.morph-box-btn.has-selection { color: var(--s-accent); }
+.morph-box-btn[aria-expanded="true"] { background: var(--s-accent-soft); }
+.morph-box-btn .morph-box-count {
+    position: absolute; top: -2px; right: -2px;
+    min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
+    display: none; align-items: center; justify-content: center;
+    border-radius: 10px; background: var(--s-accent); color: #fff;
+    font: 700 10px/1 var(--s-ff-ui);
+}
+.morph-box-btn.has-selection .morph-box-count { display: flex; }
+@media (max-width: 700px) {
+    body.is-lobby .search-input-wrap:has(.morph-box-btn.has-query) .unified-input { padding-right: 92px; }
+    body.is-lobby .morph-box-btn.has-query { display: flex; width: 44px; height: 44px; right: 44px; }
+    body.is-lobby .morph-box-btn .morph-box-count { top: 2px; right: 2px; }
+    body:not(.is-lobby) .morph-box-btn--tab.has-query { display: flex; position: relative; order: 10; flex: none; align-self: center; top: auto; right: auto; transform: none; width: 44px; height: 44px; }
+    .morph-box-btn--tab .morph-box-count { top: 2px; right: 2px; }
+}
 @media (min-width: 701px) {
     .unified-input { padding-right: 88px; }
-    .morph-box-btn {
-        position: absolute;
-        right: 48px; top: 24px; transform: translateY(-50%);
-        z-index: 2;
-        display: flex; align-items: center; justify-content: center;
-        width: 32px; height: 32px; padding: 0;
-        border: 0; border-radius: 50%;
-        background: transparent; color: var(--text-sub);
-        cursor: pointer; line-height: 1;
-        transition: color var(--transition-fast), background var(--transition-fast);
-        -webkit-tap-highlight-color: transparent;
-    }
-    .morph-box-btn svg { width: 18px; height: 18px; display: block; }
-    .morph-box-btn:hover { background: rgba(60,64,67,0.08); color: var(--text-main); }
-    .morph-box-btn[aria-expanded="true"],
-    .morph-box-btn.has-selection { color: var(--s-accent); }
-    .morph-box-btn[aria-expanded="true"] { background: var(--s-accent-soft); }
-    .morph-box-btn .morph-box-count {
-        position: absolute; top: -2px; right: -2px;
-        min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
-        display: none; align-items: center; justify-content: center;
-        border-radius: 10px; background: var(--s-accent); color: #fff;
-        font: 700 10px/1 var(--s-ff-ui);
-    }
-    .morph-box-btn.has-selection .morph-box-count { display: flex; }
+    .morph-box-btn:not(.morph-box-btn--tab) { display: flex; }
 
     .search-filters, .search-filters.has-query { display: contents; }
     .search-filters:not(.has-query) > :not(.morph-sub) { display: none; }
@@ -1764,18 +1716,23 @@ body.is-lobby .search-input-wrap {
     flex-shrink: 0;
 }
 .hit-body { margin-bottom: var(--s-sp-3); }
-.hit-footer {
-    display: flex; align-items: center; gap: var(--s-sp-2);
-}
-.hit-open-btn-lg { margin-left: auto; flex-shrink: 0; }
-.hit-open-btn-lg:active { transform: scale(0.97); }
-/* #695（FishGate Phase A A3）：FishGate との連動。ヒットの下の1行（比較で開く・＋ 記録する）、語のページの「＋ 記録する」、
+.hit-footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-sp-2); }   /* 記録の途中・結果・案内の1行（#695）。無いときは場所を取らない */
+.hit-footer:empty { display: none; }
+/* 節の操作（#842）：カード右上の「…」と、そのメニュー */
+.hits-list > .hit-card:first-child { border-top: 0; padding-top: 0; }   /* 見出しの下線と続けて2本にしない */
+.hit-more { position: relative; flex: none; margin: -8px -8px -8px 0; }
+.hit-more-btn { position: relative; }
+.hit-more-btn::after { content: ''; position: absolute; inset: -5px; }   /* 押せる広さ 44px 以上 */
+.hit-badges-subtle:empty { display: none; }
+.hit-badges-subtle:empty + .hit-more { margin-left: auto; }
+.hit-menu { position: absolute; right: 0; top: 100%; z-index: 1; width: 232px; max-width: calc(100vw - 48px); scroll-margin-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+.hit-card.menu-open { position: relative; z-index: 20; }   /* 次のカードより手前（上部の帯 100 より奥） */
+/* #695（FishGate Phase A A3）：FishGate との連動。ヒットの「…」のメニューの項目（#842）、語のページの「＋ 記録する」、
    押したときだけの1行の案内、画面の下に常に出す「← 元の箇所へ戻る」。本文の読みを邪魔しないよう、小さく控えめに */
-.hit-footer.has-fg { flex-wrap: wrap; }
-.fg-hit-row, .fg-word-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-sp-2); }
+.fg-word-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-sp-2); }
 .fg-word-row { margin: var(--s-sp-2) 0 var(--s-sp-3); }
 .fg-word-note { font-size: var(--s-ts-xs); color: var(--s-text-hint); }
-/* #713：ワークスペースから来たとき。「ワークスペースで開く」は実線の主操作、「＋ 記録する」は破線のまま、「本文で読む」は控えめ（枠なしの文字リンク） */
+/* #713：ワークスペースから来たときの凡例 */
 .fg-legend { display: flex; align-items: flex-start; gap: var(--s-sp-2); margin: 0 0 var(--s-sp-3); padding: var(--s-sp-2) var(--s-sp-3); border: 1px solid var(--s-border); border-radius: var(--s-radius-btn); background: var(--s-surface-2); font-size: var(--s-ts-xs); line-height: var(--s-lh-tight); color: var(--s-text-sub); }
 .fg-legend-t { flex: 1 1 auto; min-width: 0; }
 .fg-legend .fg-guide-x { margin-left: 0; }
@@ -1790,7 +1747,6 @@ body.is-lobby .search-input-wrap {
 .fg-pending-t { flex: 1 1 auto; min-width: 0; color: var(--s-text); }
 body.has-fg-return .fg-pending { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
 body.has-fg-return { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
-body.has-fg-return #morph-filter-fab { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 
 /* ── Translation text: qtype-based styling ── */
 /* デフォルト（日本語クエリ）: 訳文がメイン */
@@ -2057,7 +2013,7 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
 @media (max-width: 700px) {
     body:not(.is-lobby) .s-head-row { flex-wrap: wrap; }
     .genre-tab { min-height: 44px; }
-    body:not(.is-lobby) .s-head-row > .genre-tabs { order: 10; flex: 0 0 100%; justify-content: flex-start; margin: 0; padding-left: 4px; }
+    body:not(.is-lobby) .s-head-row > .genre-tabs { order: 10; flex: 1 1 calc(100% - 50px); justify-content: flex-start; margin: 0; padding-left: 4px; }   /* 右端の 44px は絞り込みのボタン（#842） */
 }
 /* 統語タブ（#202）：対象の語が担う構文パターンの一覧（タイプ別・件数降順）。タイプの行は押すと用例の節が開く。 */
 #syn-tab[hidden] { display: none; }
@@ -2205,8 +2161,15 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
         <!-- 逆引きタブ（#265）：入力が UI 言語の逆引き索引に当たるときだけ出る（_revSync）。検索のジャンルではなく結果の見せ方 -->
         <button class="genre-tab" id="genre-tab-rev" type="button" role="tab" aria-selected="false" data-tab="rev" onclick="_onRevTabClick()" data-i18n="search.genre.rev" hidden>逆引き</button>
     </div>
+    <!-- 文法で絞り込む（スマホ幅の結果画面だけ。#842 で右下の丸ボタンから移した。ロビーと PC は窓の中の #morph-box-btn） -->
+    <button class="morph-box-btn morph-box-btn--tab" id="morph-tab-btn" type="button" aria-expanded="false" aria-controls="morph-sub" aria-label="文法で絞り込む" title="文法で絞り込む" data-i18n-aria-label="search.morph.toggle" data-i18n-title="search.morph.toggle" onclick="_toggleMorphFilters(true)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h8.5M17.5 8H20M4 16h2.5M11.5 16H20"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/></svg>
+        <span class="morph-box-count" aria-hidden="true"></span>
+    </button>
     <!-- lemma タブ（#201）：母語検索の語グループ表示のとき・形態ジャンルのときだけ。「すべて」＋件数上位 8 lemma。中身は _renderLemmaTabs が描く -->
     <div class="lemma-tabs" id="lemma-tabs" role="tablist" aria-label="語ごとの表示" data-i18n-aria-label="search.lemmaTab.aria" hidden></div>
+    <!-- シートの背景。シート（#morph-sub）と同じ行の中に置く：行は sticky で重なりの単位になるため、外に置くとシートより手前に出る（#842） -->
+    <div id="morph-filter-backdrop" onclick="_closeMorphFilterSheet()" aria-hidden="true"></div>
     <div class="s-head-actions">
         <button class="s-btn-back" onclick="_searchGoBack()" aria-label="聖書を読む" data-i18n-aria-label="search.header.backAria" title="聖書を読む" data-i18n-title="search.header.backAria"><span class="s-back-label" data-i18n="search.header.back">聖書を読む</span></button>
         <button class="share-url-btn" data-icon="link" onclick="copyShareUrl()" title="このURLをコピー" data-i18n-title="search.header.copyUrl"></button>
@@ -2238,8 +2201,6 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
 <!-- #717：起動中の「検索中…」（本体の起動が終わると消える。見た目は従来の #state-loading と同じ部品）。上部と検索窓の直後に置き、
      head の <link rel="expect" …#s-boot-ind blocking="render"> で、最初の描画をここまで（骨格＋「検索中…」）読めるまで待たせる -->
 <div class="s-boot-ind" id="s-boot-ind" role="status"><div class="spinner"></div><div class="loading-label" data-i18n="search.status.searching">検索中…</div></div>
-<button id="morph-filter-fab" type="button" aria-label="文法で絞り込む" data-i18n-aria-label="search.morph.toggle" onclick="_toggleMorphFilters(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/><circle cx="9" cy="6" r="2" fill="#54775b"/><circle cx="15" cy="12" r="2" fill="#54775b"/></svg><span class="morph-fab-count" aria-hidden="true">0</span></button>
-<div id="morph-filter-backdrop" onclick="_closeMorphFilterSheet()" aria-hidden="true"></div>
 
 <hr class="s-search-divider">
 
@@ -2291,10 +2252,10 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
 
     <!-- Result header -->
     <div class="result-header" id="result-header">
-        <span class="result-query" id="result-query-label"></span>
+        <span class="result-query" id="result-query-label" role="button" tabindex="0"></span>
         <span class="result-count" id="result-count"></span>
         <!-- Phase 3 導線（#465）：新約にヒットがある結果が出ているときだけ表示。押すと現在の検索 URL を /pdf に渡す -->
-        <a class="pdf-entry" id="pdf-entry" href="/pdf" hidden onclick="_pdfEntryHref(this)" data-i18n="search.pdf.make">冊子にする</a>
+        <a class="pdf-entry app-btn app-btn--sm" id="pdf-entry" href="/pdf" hidden onclick="_pdfEntryHref(this)" data-i18n="search.pdf.make">冊子にする</a>
     </div>
 
     <!-- Concept Insight（Phase 4-3）: Concept 発火時のみ表示される知識カード。

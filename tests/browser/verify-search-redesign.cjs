@@ -266,8 +266,8 @@ async function withMobilePage(browser, name, fn) {
         // (b) IGSD final のギリシャ語単語クエリ: 見出しクリックで語のページ（#25）
         await page.fill('#unified-search-input', 'ἀγαπάω');
         await page.keyboard.press('Enter');
-        // 入口バー（#igsd-entry）が付いた時点で見出しの行き先（_igsdGreekOpener）も設定済みになる
-        await page.waitForFunction(() => !!document.getElementById('igsd-entry'), { timeout: 10000 });
+        // 見出しの行き先（_igsdGreekOpener）が決まると has-word-page が付く（#842 で入口は見出し語1つになった）
+        await page.waitForFunction(() => !!document.querySelector('#result-query-label.has-word-page'), { timeout: 10000 });
         await page.click('#result-query-label');
         await page.waitForFunction(() => {
             const pg = document.getElementById('igsd-page');
@@ -337,23 +337,25 @@ async function withMobilePage(browser, name, fn) {
            "Improve morphology filter disclosure on mobile"）で自動展開から「入口を押すと開く」開閉式に、
            fef09daa5（同日 "Add mobile floating morphology filter sheet"）でモバイルの入口が
            フローティングボタン #morph-filter-fab ＋下部シートになった。
-           そこで 1語では「入口（FAB）が出る・シートは閉じている・近接は出ない」、
-           入口を押すと #morph-sub が開くことを確認する。 */
+           そこで 1語では「入口が出る・シートは閉じている・近接は出ない」、
+           入口を押すと #morph-sub が開くことを確認する。
+           #842 で更新: 右下の緑の丸（FAB）をやめ、スマホ幅の入口を検索窓の中（#morph-box-btn。ロビー）と
+           タブの行（#morph-tab-btn。結果画面）へ移した。ここはロビーなので窓の中のボタンを見る。 */
         await page.fill('#unified-search-input', 'λόγος');
         const single = await filters.evaluate(el => ({
             visible: getComputedStyle(el).display !== 'none',
             mode: el.classList.contains('single-word'),
-            entry: getComputedStyle(document.getElementById('morph-filter-fab')).display !== 'none',
+            entry: getComputedStyle(document.getElementById('morph-box-btn')).display !== 'none',
             morph: getComputedStyle(document.getElementById('morph-sub')).display !== 'none',
             prox: getComputedStyle(document.getElementById('prox-sub')).display !== 'none'
         }));
         if (!single.visible || !single.mode || !single.entry || single.morph || single.prox) {
             fail('L4-5', `単語1語の絞り込み表示が不正: ${JSON.stringify(single)}`); return;
         }
-        await page.click('#morph-filter-fab');
+        await page.click('#morph-box-btn');
         const opened = await page.evaluate(() =>
             getComputedStyle(document.getElementById('morph-sub')).display !== 'none');
-        if (!opened) { fail('L4-5', '単語1語で入口（#morph-filter-fab）を押しても品詞・語形の絞り込みが開かない'); return; }
+        if (!opened) { fail('L4-5', '単語1語で入口（#morph-box-btn）を押しても品詞・語形の絞り込みが開かない'); return; }
         await page.evaluate(() => _closeMorphFilterSheet());
         await page.fill('#unified-search-input', 'λόγος θεοῦ');
         const multi = await filters.evaluate(el => ({
@@ -470,31 +472,19 @@ async function withMobilePage(browser, name, fn) {
         await page.fill('#unified-search-input', '愛');
         await page.keyboard.press('Enter');
         await page.waitForFunction(() => document.querySelectorAll('.hit-open-btn-lg').length > 0, { timeout: 10000 });
-        /* #459 で更新: キュー #62（24f9c9c34, 2026-11-14「「本文で読む」ボタンを静かな見た目に統一」）で、
-           .hit-open-btn-lg はアクセント色のベタ塗り＋白文字から、地色 --bg-panel・細枠 --border-soft・文字 --text-sub に変わった。
-           （旧期待値の rgb(46,77,138) は当時の --s-accent #2e4d8a。現在の --s-accent は var(--accent) で値も異なる。）
-           色の実値を直書きせず、同じトークンを当てたプローブ要素の計算値と比べる。 */
+        /* #842 で更新: 「本文で読む」は節カード右上の「…」メニューの1行（共通部品 .app-menu-item）になった。
+           画面側で見た目を上書きしない規則どおり、部品の素の見た目と一致することを見る。 */
         const r = await page.$eval('.hit-open-btn-lg', el => {
-            const cs = getComputedStyle(el);
-            const probe = document.createElement('span');
-            probe.style.cssText = 'position:absolute;visibility:hidden;border:1px solid var(--border-soft);background:var(--bg-panel);color:var(--text-sub);';
-            const accentProbe = document.createElement('span');
-            accentProbe.style.cssText = 'position:absolute;visibility:hidden;background:var(--s-accent);';
-            el.parentNode.appendChild(probe); el.parentNode.appendChild(accentProbe);
-            const ps = getComputedStyle(probe);
-            const out = {
-                bg: cs.backgroundColor, color: cs.color, border: cs.borderTopColor, borderW: cs.borderTopWidth,
-                wantBg: ps.backgroundColor, wantColor: ps.color, wantBorder: ps.borderTopColor,
-                accent: getComputedStyle(accentProbe).backgroundColor,
-            };
-            probe.remove(); accentProbe.remove();
+            const pick = (e) => { const cs = getComputedStyle(e); return [cs.backgroundColor, cs.color, cs.borderTopWidth, cs.fontSize, cs.fontWeight, cs.textDecorationLine].join('/'); };
+            const probe = document.createElement('a');
+            probe.href = '#'; probe.className = 'app-menu-item'; probe.textContent = 'x';
+            document.querySelector('.hit-menu').appendChild(probe);
+            const out = { got: pick(el), want: pick(probe), inMenu: !!el.closest('.hit-menu.app-menu') };
+            probe.className = ''; probe.hidden = true;
             return out;
         });
-        if (r.bg !== r.wantBg || r.color !== r.wantColor || r.border !== r.wantBorder || r.borderW !== '1px') {
-            fail('L5-4', `「本文で読む」の見た目が #62 の仕様と不一致: ${JSON.stringify(r)}`); return;
-        }
-        if (r.bg === r.accent) { fail('L5-4', `「本文で読む」がアクセント色のベタ塗りのまま: ${r.bg}`); return; }
-        pass('L5-4', `「本文で読む」background = "${r.bg}"（--bg-panel）・枠 --border-soft・文字 --text-sub`);
+        if (!r.inMenu || r.got !== r.want) { fail('L5-4', `「本文で読む」が共通のメニュー項目と一致しない: ${JSON.stringify(r)}`); return; }
+        pass('L5-4', `「本文で読む」は「…」メニューの中で、共通部品 .app-menu-item の見た目（${r.got}）`);
     });
 
     await withPage(browser, 'L5-5', async (page) => {

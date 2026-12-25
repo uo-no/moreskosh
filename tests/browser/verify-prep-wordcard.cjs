@@ -98,7 +98,7 @@ async function newPage(browser, db, vp, opts) {
   return { ctx, page };
 }
 const wsReady = (page) => page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 }).then(() => page.waitForTimeout(800), () => false);
-const searchReady = (page) => page.waitForSelector('.hit-card .hit-footer', { timeout: 120000 }).then(() => page.waitForTimeout(800), () => false);
+const searchReady = (page) => page.waitForSelector('.hit-card .hit-more-btn', { timeout: 120000 }).then(() => page.waitForTimeout(800), () => false);
 const shot = async (page, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
 const dec = (u) => { try { return decodeURIComponent(u); } catch (_) { return u; } };
 const LOGOS = 'n43001001005';   /* ヨハネ1:1 の5語目 λόγος（節.語順 1.5） */
@@ -353,18 +353,22 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     const g = await page.evaluate(() => {
       const card = [...document.querySelectorAll('.hit-card')].find((c) => c.querySelector('.fg-open'));
       const open = card && card.querySelector('.fg-open'), rec = card && card.querySelector('.fg-rec'), read = card && card.querySelector('.hit-open-btn-lg');
-      const cs = (e) => (e ? getComputedStyle(e) : null);
+      const menu = card && card.querySelector('.hit-menu'), closed = !!menu && menu.getClientRects().length === 0;
+      card.querySelector('.hit-more-btn').click();
+      const box = (e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height) }; };
+      const items = [...menu.querySelectorAll('.app-menu-item')].map(box);
+      card.querySelector('.hit-more-btn').click();
       const lg = document.getElementById('fg-legend');
       const lgr = lg && lg.getBoundingClientRect(), list = document.getElementById('hits-list').getBoundingClientRect();
       return {
-        open: open && open.textContent, openBorder: cs(open) && cs(open).borderTopStyle, openWeight: cs(open) && Number(cs(open).fontWeight),
-        rec: rec && rec.textContent, recBorder: cs(rec) && cs(rec).borderTopStyle,
-        read: read && read.textContent, readBorder: cs(read) && cs(read).borderTopColor, readWeight: cs(read) && Number(cs(read).fontWeight),
+        open: open && open.textContent, rec: rec && rec.textContent, read: read && read.textContent, closed, items,
+        outside: [open, rec, read].filter((e) => !e || !e.closest('.hit-menu')).length,
         legend: lg ? lg.textContent : '', legendAbove: !!(lgr && lgr.bottom <= list.top + 1), over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
-    check('W10 「ワークスペースで開く」が実線の主操作。「＋ 記録する」は破線のまま', g.open === 'ワークスペースで開く' && g.openBorder === 'solid' && g.openWeight >= 600 && g.rec === '＋ 記録する' && g.recBorder === 'dashed', JSON.stringify(g));
-    check('W10 「本文で読む」は主操作より控えめ（枠なし・太字でない）', g.read === '本文で読む' && /rgba\(0, 0, 0, 0\)|transparent/.test(g.readBorder) && g.readWeight < 600, JSON.stringify({ read: g.read, b: g.readBorder, w: g.readWeight }));
+    /* #842：節の操作は「…」の中の、同じ形の3行だけ（主操作だけ色を変える・破線にする、はやめた） */
+    check('W10 「本文で読む」「ワークスペースで開く」「＋ 記録する」は「…」の中だけ（閉じている間は見えない）', g.read === '本文で読む' && g.open === 'ワークスペースで開く' && g.rec === '＋ 記録する' && g.outside === 0 && g.closed, JSON.stringify(g));
+    check('W10 3つの項目は、幅と左端のそろった44px以上の行', g.items.length === 3 && g.items.every((i) => i.x === g.items[0].x && i.w === g.items[0].w && i.h >= 44), JSON.stringify(g.items));
     check('W10 凡例1行：記録先（ヨハネの福音書 1:1の記録）と七十人訳の扱いが読める。結果の先頭', /ヨハネの福音書 1:1の記録に入ります/.test(g.legend) && /七十人訳（LXX）のヒットにはFishGateのボタンは出ません/.test(g.legend) && g.legendAbove, g.legend);
     check('W10 横にはみ出さない', g.over <= 0, `over=${g.over}`);
     await shot(page, 'm-5-results');
@@ -431,9 +435,9 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     const d = await page.evaluate(() => {
       const card = [...document.querySelectorAll('.hit-card')].find((c) => c.querySelector('.fg-open'));
       const open = card && card.querySelector('.fg-open');
-      return { open: open && open.textContent, main: !!(open && open.classList.contains('is-main')), read: (card && card.querySelector('.hit-open-btn-lg') || {}).textContent, legend: !!document.getElementById('fg-legend'), ret: !!document.getElementById('fg-return') };
+      return { open: open && open.textContent, read: (card && card.querySelector('.hit-open-btn-lg') || {}).textContent, legend: !!document.getElementById('fg-legend'), ret: !!document.getElementById('fg-return') };
     });
-    check('W13 直接来たとき：「ワークスペースで開く」（控えめのまま）・「本文で読む」・凡例なし・戻る帯なし', d.open === 'ワークスペースで開く' && !d.main && d.read === '本文で読む' && !d.legend && !d.ret, JSON.stringify(d));
+    check('W13 直接来たとき：「ワークスペースで開く」・「本文で読む」・凡例なし・戻る帯なし', d.open === 'ワークスペースで開く' && d.read === '本文で読む' && !d.legend && !d.ret, JSON.stringify(d));
     check('W13 ページのエラーなし', page.errors.length === 0, JSON.stringify(page.errors));
     await ctx.close();
   }
