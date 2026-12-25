@@ -1770,7 +1770,7 @@
     } else if (k === MAT_WO) {
       h = '<div class="cmp-run cmp-run-wo wlv-flow-stream">' + S.verses.map((v) => {
         const { words, rep } = verseRep(v);
-        const inner = words.length ? WordOrderRenderer._wlvChipsHTML(rep.chips, { stopPropagation: false, showOnboardingAnchor: false }) : '<span class="cmp-missing">（この節の原語データはありません）</span>';
+        const inner = words.length ? WordOrderRenderer._wlvChipsHTML(rep.chips, { stopPropagation: false }) : '<span class="cmp-missing">（この節の原語データはありません）</span>';
         return `<span class="cmp-run-v" data-v="${v}">${vh(v)}</span>${inner}`;
       }).join('') + '</div>';
     } else if (isTrMat(k)) {
@@ -1793,7 +1793,7 @@
   /* 語順の行：リーダーの語順チップ（WordOrderRenderer._wlvChipsHTML）を1節分 */
   function woHtml(v) {
     const { words, rep } = verseRep(v);
-    return words.length ? `<div class="wlv-flow-stream">${WordOrderRenderer._wlvChipsHTML(rep.chips, { stopPropagation: false, showOnboardingAnchor: false })}</div>` : '<span class="cmp-missing">（この節の原語データはありません）</span>';
+    return words.length ? `<div class="wlv-flow-stream">${WordOrderRenderer._wlvChipsHTML(rep.chips, { stopPropagation: false })}</div>` : '<span class="cmp-missing">（この節の原語データはありません）</span>';
   }
 
   /* 文の構造で読む：リーダーの renderDAReadingView に範囲のトークンを渡す（リーダーの StudyPanel と同じ再利用） */

@@ -16,7 +16,7 @@
 <meta property="og:title"        content="聖句・概念検索 | 聖書原語リーダー（β）">
 <meta property="og:description"  content="聖句・神学概念をキーワードで横断検索。ギリシャ語原典から日本語訳まで一気通貫で探せる聖書研究ツール。牧師・神学生向けβ版。">
 <meta property="og:image"        content="https://moreskosh.com/assets/ogp.png">
-<meta property="og:site_name"    content="Bible Green">
+<meta property="og:site_name"    content="BibleGreen">
 <meta name="twitter:card"        content="summary_large_image">
 <meta name="twitter:title"       content="聖句・概念検索 | 聖書原語リーダー（β）">
 <meta name="twitter:description" content="聖句・神学概念をキーワードで横断検索。ギリシャ語原典から日本語訳まで一気通貫で探せる聖書研究ツール。牧師・神学生向けβ版。">
@@ -202,7 +202,7 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 .s-btn-back:hover { color: var(--s-text); }
-/* #754：アプリ切替の3つ組（本・虫眼鏡・PDF）は外した。読むページへの入口は行き先の名前（「聖書に戻る」）だけ。
+/* #754：アプリ切替の3つ組（本・虫眼鏡・PDF）は外した。読むページへの入口は行き先の名前（「聖書を読む」）だけ。
    MakePDF への入口は結果の「冊子にする」（#pdf-entry） */
 .s-header-spacer { flex: 1; }
 /* ロビーの言語選択（#73）：ロビー以外では出さない。部品の開閉は lang-dropdown.js、切替は I18N.setLang。 */
@@ -1550,7 +1550,7 @@ body.is-lobby .search-input-wrap {
 }
 
 /* ── PC（701px 以上）の結果画面：1 段ヘッダー（#44 → #65）──
-   Greekn・検索窓・「聖書に戻る」・共有リンクを 1 行（.s-head-row）にまとめて sticky にする。
+   Greekn・検索窓・「聖書を読む」・共有リンクを 1 行（.s-head-row）にまとめて sticky にする。
    Greekn の左端は結果カラム（.s-results、max-width: --s-content-max）の左端に揃え、操作は行の右端へ。
    .s-search-block は display:contents にして .s-head-row を body 直下扱いにする（親の高さに縛られず sticky が効く）。
    それ以外の子（警告・モードバー・履歴など）は従来どおり中央カラムに置く。
@@ -1636,8 +1636,8 @@ body.is-lobby .search-input-wrap {
 }
 
 /* ── モバイル（700px 以下）の結果画面：1 段ヘッダー（#68。PC 版 #65 の対）──
-   Greekn・検索窓・「‹」（聖書に戻る）・共有リンクを 1 行（.s-head-row）にまとめて sticky にする。
-   「聖書に戻る」は幅を検索窓へ回すため「‹」のみに畳む（文字は font-size:0 で隠し、aria-label は維持。タップ領域は 36×44px）。
+   Greekn・検索窓・「‹」（聖書を読む）・共有リンクを 1 行（.s-head-row）にまとめて sticky にする。
+   「聖書を読む」は幅を検索窓へ回すため「‹」のみに畳む（文字は font-size:0 で隠し、aria-label は維持。タップ領域は 36×44px）。
    上部 .s-header（ミニ検索を含む）は結果画面では使わない。ロビー（body.is-lobby）は対象外。
    複数語検索の近接パネル等（.search-filters）は行内に出るため、スクロールして行だけを残したい間（body.is-scrolled）は隠す。
    入力候補（.suggest-dropdown）は狭い検索窓の幅に縛られないよう、行の下に画面幅で重ねる。 */
@@ -1775,7 +1775,7 @@ body.is-lobby .search-input-wrap {
 .fg-hit-row, .fg-word-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-sp-2); }
 .fg-word-row { margin: var(--s-sp-2) 0 var(--s-sp-3); }
 .fg-word-note { font-size: var(--s-ts-xs); color: var(--s-text-hint); }
-/* #713：ワークスペースから来たとき。「ワークスペースで開く」は実線の主操作、「＋ 記録する」は破線のまま、「読書モードで開く」は控えめ（枠なしの文字リンク） */
+/* #713：ワークスペースから来たとき。「ワークスペースで開く」は実線の主操作、「＋ 記録する」は破線のまま、「本文で読む」は控えめ（枠なしの文字リンク） */
 .fg-legend { display: flex; align-items: flex-start; gap: var(--s-sp-2); margin: 0 0 var(--s-sp-3); padding: var(--s-sp-2) var(--s-sp-3); border: 1px solid var(--s-border); border-radius: var(--s-radius-btn); background: var(--s-surface-2); font-size: var(--s-ts-xs); line-height: var(--s-lh-tight); color: var(--s-text-sub); }
 .fg-legend-t { flex: 1 1 auto; min-width: 0; }
 .fg-legend .fg-guide-x { margin-left: 0; }
@@ -2017,7 +2017,7 @@ body.has-fg-return #morph-filter-fab { bottom: calc(76px + env(safe-area-inset-b
 
 <!-- ═══════════════════════════ Sticky Header ═══════════════════════════ -->
 <header class="s-header" id="s-header">
-    <button class="s-btn-back" onclick="_searchGoBack()" aria-label="聖書リーダーに戻る" data-i18n-aria-label="search.header.backAria"><span class="s-back-label" data-i18n="search.header.back">聖書に戻る</span></button>
+    <button class="s-btn-back" onclick="_searchGoBack()" aria-label="聖書を読む" data-i18n-aria-label="search.header.backAria"><span class="s-back-label" data-i18n="search.header.back">聖書を読む</span></button>
     <!-- ロビーだけ表示：言語選択（リーダーと同じ部品。切替は I18N.setLang）。結果画面では出さない -->
     <div class="s-lang" data-lang-dd>
         <button type="button" class="s-lang-btn lang-dd-btn app-btn app-btn--sm" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
@@ -2195,7 +2195,7 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
             </div>
         </div>
     </div>
-    <!-- PC の結果画面だけ表示：「聖書に戻る」・共有リンクを検索行の右端へ（#65。ロビー・モバイルでは上部 .s-header のものを使う） -->
+    <!-- PC の結果画面だけ表示：「聖書を読む」・共有リンクを検索行の右端へ（#65。ロビー・モバイルでは上部 .s-header のものを使う） -->
     <!-- 検索ジャンルのタブ（#82）：検索窓は1つのまま、タブは入力の読み方。切替時は同じ入力で再実行 -->
     <div class="genre-tabs" id="genre-tabs" role="tablist" aria-label="検索の読み方" data-i18n-aria-label="search.genre.aria">
         <button class="genre-tab active" id="genre-tab-morph" type="button" role="tab" aria-selected="true" data-tab="morph" onclick="_onGenreTabClick('morph')" data-i18n="search.genre.morph">形態</button>
@@ -2207,7 +2207,7 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
     <!-- lemma タブ（#201）：母語検索の語グループ表示のとき・形態ジャンルのときだけ。「すべて」＋件数上位 8 lemma。中身は _renderLemmaTabs が描く -->
     <div class="lemma-tabs" id="lemma-tabs" role="tablist" aria-label="語ごとの表示" data-i18n-aria-label="search.lemmaTab.aria" hidden></div>
     <div class="s-head-actions">
-        <button class="s-btn-back" onclick="_searchGoBack()" aria-label="聖書リーダーに戻る" data-i18n-aria-label="search.header.backAria" title="聖書リーダーに戻る" data-i18n-title="search.header.backAria"><span class="s-back-label" data-i18n="search.header.back">聖書に戻る</span></button>
+        <button class="s-btn-back" onclick="_searchGoBack()" aria-label="聖書を読む" data-i18n-aria-label="search.header.backAria" title="聖書を読む" data-i18n-title="search.header.backAria"><span class="s-back-label" data-i18n="search.header.back">聖書を読む</span></button>
         <button class="share-url-btn" data-icon="link" onclick="copyShareUrl()" title="このURLをコピー" data-i18n-title="search.header.copyUrl"></button>
     </div>
     </div>

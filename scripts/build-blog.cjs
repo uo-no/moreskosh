@@ -281,7 +281,7 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical
 <link rel="stylesheet" href="/css/blog.css">
 ${jsonld ? jsonldTag(jsonld) : ''}</head>
 <body>
-<header class="sp-top"><a href="/${LANG}">Bible Green</a></header>
+<header class="sp-top"><a href="/${LANG}">BibleGreen</a></header>
 <main class="sp-main bl-main">
 ${body}
 </main>
@@ -295,7 +295,7 @@ ${cfg.credits.map((c) => `<li>${esc(c)}</li>`).join('\n')}
 </html>
 `;
 }
-const pageTitle = (t) => `${t}｜${cfg.blogLabel}｜Bible Green`;
+const pageTitle = (t) => `${t}｜${cfg.blogLabel}｜BibleGreen`;
 function crumbs(list) { // [{name, url}]
   return `<nav class="bl-crumbs" aria-label="パンくずリスト"><ol>${list.map((c, i) => `<li>${i < list.length - 1 ? `<a href="${c.url}">${plain(c.name)}</a>` : `<span aria-current="page">${plain(c.name)}</span>`}</li>`).join('')}</ol></nav>`;
 }
@@ -340,7 +340,7 @@ function articleLd(a, crumbList, extra) {
 }
 function buildCategory(a) {
   const c = clusterById.get(a.fm.cluster);
-  const list = [{ name: 'Bible Green', url: `/${LANG}` }, { name: cfg.blogLabel, url: BLOG_URL }, { name: c.label, url: `${BLOG_URL}${c.id}/` }, { name: a.fm.title, url: a.url }];
+  const list = [{ name: 'BibleGreen', url: `/${LANG}` }, { name: cfg.blogLabel, url: BLOG_URL }, { name: c.label, url: `${BLOG_URL}${c.id}/` }, { name: a.fm.title, url: a.url }];
   const body = [
     crumbs(list),
     `<article class="bl-article">`,
@@ -354,7 +354,7 @@ function buildCategory(a) {
   return shell({ title: pageTitle(a.fm.title), desc: a.fm.description, canon: a.url, ogType: 'article', jsonld: articleLd(a, list), body });
 }
 function buildCase(a) {
-  const list = [{ name: 'Bible Green', url: `/${LANG}` }, { name: cfg.blogLabel, url: BLOG_URL }, { name: cfg.series.case.indexTitle, url: `${BLOG_URL}case/` }, { name: a.fm.title, url: a.url }];
+  const list = [{ name: 'BibleGreen', url: `/${LANG}` }, { name: cfg.blogLabel, url: BLOG_URL }, { name: cfg.series.case.indexTitle, url: `${BLOG_URL}case/` }, { name: a.fm.title, url: a.url }];
   const firstH = a.blocks.findIndex((b) => b.type === 'h2');
   const summary = a.blocks[0];
   const faq = a.fm.faq;
@@ -383,18 +383,18 @@ function buildTop() {
   const all = [...published].sort(byDateDesc);
   const body = [`<h1>${esc(cfg.blogLabel)}</h1>`, `<section class="bl-index"><h2>${esc(L.seriesIndex)}</h2>${articleList(all)}</section>`, ...seriesBlocks].join('\n');
   const desc = `${cfg.series.category.description}${cfg.series.case.description}`;
-  return { html: shell({ title: `${cfg.blogLabel}｜Bible Green`, desc, canon: BLOG_URL, ogType: 'website', body, noindex: !all.length }), count: all.length };
+  return { html: shell({ title: `${cfg.blogLabel}｜BibleGreen`, desc, canon: BLOG_URL, ogType: 'website', body, noindex: !all.length }), count: all.length };
 }
 function buildCluster(c) {
   const list = clusterArticles(c.id);
-  const crumbList = [{ name: 'Bible Green', url: `/${LANG}` }, { name: cfg.blogLabel, url: BLOG_URL }, { name: c.label, url: `${BLOG_URL}${c.id}/` }];
+  const crumbList = [{ name: 'BibleGreen', url: `/${LANG}` }, { name: cfg.blogLabel, url: BLOG_URL }, { name: c.label, url: `${BLOG_URL}${c.id}/` }];
   const body = [crumbs(crumbList), `<p class="bl-series">${esc(cfg.series.category.label)}</p>`, `<h1>${esc(c.label)}</h1>`, `<p class="bl-lead">${plain(c.description)}</p>`,
     list.length ? `<ol class="bl-list">${list.map(articleItem).join('')}</ol>` : `<p class="bl-empty">${esc(cfg.emptyText)}</p>`].join('\n');
   return { html: shell({ title: pageTitle(c.label), desc: c.description, canon: `${BLOG_URL}${c.id}/`, ogType: 'website', body, noindex: !list.length }), count: list.length };
 }
 function buildCaseIndex() {
   const list = caseArticles();
-  const crumbList = [{ name: 'Bible Green', url: `/${LANG}` }, { name: cfg.blogLabel, url: BLOG_URL }, { name: cfg.series.case.indexTitle, url: `${BLOG_URL}case/` }];
+  const crumbList = [{ name: 'BibleGreen', url: `/${LANG}` }, { name: cfg.blogLabel, url: BLOG_URL }, { name: cfg.series.case.indexTitle, url: `${BLOG_URL}case/` }];
   const body = [crumbs(crumbList), `<h1>${esc(cfg.series.case.indexTitle)}</h1>`, `<p class="bl-lead">${plain(cfg.series.case.description)}</p>`, articleList(list)].join('\n');
   return { html: shell({ title: pageTitle(cfg.series.case.indexTitle), desc: cfg.series.case.description, canon: `${BLOG_URL}case/`, ogType: 'website', body, noindex: !list.length }), count: list.length };
 }

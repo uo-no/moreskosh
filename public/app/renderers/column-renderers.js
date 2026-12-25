@@ -86,13 +86,7 @@ function _buildColumnBlock(colIndex, col, otherCol, vNum, text, elByVerse, hasGr
                 /* Layer 2 Inspect: ReadingFormatterのclause解析には生トークン配列が
                    必要なため、chipデータと並べて words もそのまま保持しておく。 */
                 columnBlock._flowWords = words;
-                /* VR-5-H-12-D: JHN3:16 先頭chipへのアンカー付与は「本文左列の policy」として
-                   呼び出し元で解決する（renderer 内の verse 固定判定を撤去）。判定源は
-                   renderer が旧来参照していた representation.verseRef と同一。 */
-                const _bodyVr = _vrRep && _vrRep.verseRef ? _vrRep.verseRef : {};
-                const _bodyShowAnchor = _bodyVr.book === 'JHN' && _bodyVr.chapter === 3
-                    && String(_bodyVr.verse) === '16';
-                columnBlock.innerHTML = WordOrderRenderer.renderBodyColumn(_vrRep, { showOnboardingAnchor: _bodyShowAnchor });
+                columnBlock.innerHTML = WordOrderRenderer.renderBodyColumn(_vrRep);
                 columnBlock.onclick = () => {
                     _selectVerseBlocks(vNum, columnBlock, mainArea);
                     AppState.toBrowsing(vNum, words, book, ch);
@@ -104,8 +98,7 @@ function _buildColumnBlock(colIndex, col, otherCol, vNum, text, elByVerse, hasGr
             /* ギリシャ語で読む: 表現は語順モードと同一（chips[]）、見える値だけを
                GreekTextRenderer が greek + after（句読点）に替えて連続本文として流す。
                block への chips/words 保持と onclick は語順分岐と同型（peek・
-               StudyPanel・ハイライトの契約をそのまま使う）。オンボーディングの
-               アンカーは付けない（入口導線は既定の読書路専用）。 */
+               StudyPanel・ハイライトの契約をそのまま使う）。 */
             const words = elByVerse[vNum] || [];
             if (words.length === 0 && col.jpData && col.jpData.missing && col.jpData.missing[vNum]) {
                 /* QA-02: 底本に無い節（翻訳にのみ存在）。訳文と注記を表示する（原語データは無いので onclick なし）。 */
@@ -444,21 +437,6 @@ _proximityTokens = (elData || []).map(w => ({ text: w.text || '', lemma: w.lemma
         _setFlowInjection('flow');
     }
 
-    /* オンボーディング Flow ステップ中：モバイルCSS を上書きして右列を強制表示 */
-    if (window.App.onboarding) {
-        var _obState = window.App.onboarding.getState();
-        if (!_obState.onboardingComplete && !_obState.onboardingSkipped
-            && _obState.currentStep === 'gar17_clicked') {
-            mainArea.querySelectorAll('.verse-pair-right').forEach(function(el) {
-                el.style.display = 'block';
-                el.style.visibility = 'visible';
-            });
-            if (document.getElementById('parallel-text-area')) {
-                document.getElementById('parallel-text-area').style.display = 'block';
-            }
-        }
-    }
-
     /* モバイル比較モード：1節ナビセットアップ */
     if (window.innerWidth <= 768 && mainArea.classList.contains('compare-mode')) {
         _mobileCompareSetup();
@@ -478,15 +456,13 @@ _proximityTokens = (elData || []).map(w => ({ text: w.text || '', lemma: w.lemma
  * 導入しない」と判断済み）は導入せず、現時点では kind による分岐で Renderer を
  * 呼ぶだけの薄いラッパーのまま維持する。
  * @param {Object} representation - buildRepresentation() の戻り値
- * @param {Object} [options] - VR-4-C Step 5: wordOrder の場合のみ WordOrderRenderer.render()
- *        へ素通しする（Representation Contract 自体は変更しない）
  * @returns {string}
  */
-function renderColumn(representation, options) {
+function renderColumn(representation) {
     try {
         if (!representation) return '';
         if (representation.kind === 'wordOrder') {
-            return WordOrderRenderer.render(representation, options);
+            return WordOrderRenderer.render(representation);
         }
         if (representation.kind === 'translation') {
             return TranslationRenderer.render(representation);

@@ -9,7 +9,7 @@
  *   - public/bible_data/nt/** /*.json          verseId -> 書物（トークンの book）の解決に使う
  *   - scripts/igsd-author-map.json            著者 -> 書物 の対応表（伝統的な帰属。手で直す正本）
  *
- * 出力（public/assets/data/igsd/）:
+ * 出力（書物別は scripts/data/igsd/、著者別は public/assets/data/igsd/。--out-dir を渡すと両方そこへ）:
  *   - sense-by-book.json    語義 × 書物（NT 27書）の用例数
  *   - sense-by-author.json  語義 × 著者 の用例数（著者は igsd-author-map.json の定義どおり）
  *   どちらも { meta, lemmas: { "<Strong>": { lemma, senses: { "<senseId>": { "<group>": n } } } } }。
@@ -44,6 +44,7 @@ const DEFAULTS = {
   bibleDataDir: path.join(REPO_ROOT, "public/bible_data/nt"),
   authorMap: path.join(REPO_ROOT, "scripts/igsd-author-map.json"),
   outDir: path.join(REPO_ROOT, "public/assets/data/igsd"),
+  bookOutDir: path.join(REPO_ROOT, "scripts/data/igsd"), // 書物別は画面が読まないので配信しない（キュー #805）
   expectTotal: null,
 };
 const OUT_BOOK = "sense-by-book.json";
@@ -251,9 +252,10 @@ function printReport(r) {
   console.log(r.reconciliation.ok ? "RESULT: 一致" : "RESULT: 不一致あり（出力は書きません）");
 }
 
-function writeOut(outDir, r) {
+function writeOut(outDir, bookOutDir, r) {
   fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, OUT_BOOK), JSON.stringify(r.outBook) + "\n");
+  fs.mkdirSync(bookOutDir, { recursive: true });
+  fs.writeFileSync(path.join(bookOutDir, OUT_BOOK), JSON.stringify(r.outBook) + "\n");
   fs.writeFileSync(path.join(outDir, OUT_AUTHOR), JSON.stringify(r.outAuthor) + "\n");
 }
 
@@ -261,7 +263,7 @@ function run(opts) {
   const r = build(opts);
   printReport(r);
   if (!r.reconciliation.ok) return 1;
-  writeOut(opts.outDir, r);
+  writeOut(opts.outDir, opts.bookOutDir || opts.outDir, r);
   console.log(`OK: ${r.reconciliation.totals.senseMapAssignments} assignments -> ${OUT_BOOK}, ${OUT_AUTHOR}`);
   return 0;
 }
@@ -357,7 +359,7 @@ function main(argv) {
     else if (a === "--sense-map") opts.senseMap = argv[++i];
     else if (a === "--bible-data-dir") opts.bibleDataDir = argv[++i];
     else if (a === "--author-map") opts.authorMap = argv[++i];
-    else if (a === "--out-dir") opts.outDir = argv[++i];
+    else if (a === "--out-dir") opts.outDir = opts.bookOutDir = argv[++i];
     else if (a === "--expect-total") opts.expectTotal = Number(argv[++i]);
     else {
       console.error("unknown argument:", a);

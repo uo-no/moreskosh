@@ -5854,6 +5854,8 @@ async function _loadAbbott() {
             const cols = line.split('\t');
             if (cols.length < 5) return;
             const strong = cols[0].trim();
+            const dup = other && other.duplicates && other.duplicates[strong];
+            if (dup && (cols[1] || '').trim().normalize('NFC') !== dup.row) return;   /* #824: 同じ番号の行が2つあるときは、決めた行だけを使う */
             // 列: 0=strong 1=lemma 2=description_en 3=description_literal_ja 4=description_ja 5=description_es、6=description_sv（いずれも任意・未翻訳の行は無い／空）。
             //   JA は従来どおり cols[4]、EN は英語原文 cols[2]、ES は cols[5]（無ければ従来どおり日本語本文）
             _abbottDict[strong] = { lemma: cols[1]?.trim() || '', description: cols[4]?.trim() || '', descriptionEn: cols[2]?.trim() || '', descriptionEs: cols[5]?.trim() || '', descriptionSv: cols[6]?.trim() || '' };
@@ -6203,13 +6205,19 @@ if (window.I18N && I18N.ready) {
     });
 }
 
-/* MN: 聖書リーダーへ戻る
-   同一 origin から遷移してきた場合は history.back()、
-   直接アクセス等の場合は '/' へフォールバックする。 */
+/* 読書モードの画面の URL（/、/ROM/1/5、/en/JHN/3、/index.html …）。sw.js の READER_PATH と同じ規則。
+   /search・/pdf・/prep・語ページ・章ページは該当しない。 */
+const _READER_PATH = /^\/(?:(?:en|es|sv|ja)(?:\/|$))?(?:[1-4]?[A-Z]{2,3}(?:\/[0-9]+(?:\/[0-9A-Za-z+-]+){0,2})?\/?)?$/;
+function _cameFromReader() {
+    let ref;
+    try { ref = new URL(document.referrer); } catch (_) { return false; }
+    return ref.origin === window.location.origin && (ref.pathname === '/index.html' || _READER_PATH.test(ref.pathname));
+}
+
+/* 「聖書を読む」（#800）：読書モードから来たときは history.back() で元の箇所へ、
+   それ以外（/pdf・ワークスペース・語ページ・直接）から来たときはホームを開く。 */
 function _searchGoBack() {
-    const sameOrigin = document.referrer &&
-        (new URL(document.referrer, window.location.href)).origin === window.location.origin;
-    if (sameOrigin && history.length > 1) {
+    if (_cameFromReader() && history.length > 1) {
         history.back();
     } else {
         window.location.href = '/';

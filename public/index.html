@@ -12,7 +12,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="聖書">
-    <title>ギリシャ語のニュアンスまで、日本語で読む聖書｜Bible Green</title>
+    <title>ギリシャ語のニュアンスまで、日本語で読む聖書｜BibleGreen</title>
     <meta name="description" content="新約聖書をギリシャ語原文で読むアプリ。単語をタップするだけ、1タップで翻訳の向こう側へ。">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,13 +20,13 @@
     <!-- OGP / Twitter Card -->
     <meta property="og:type"         content="website">
     <meta property="og:url"          content="https://moreskosh.com/">
-    <meta property="og:title"        content="ギリシャ語のニュアンスまで、日本語で読む聖書｜Bible Green">
+    <meta property="og:title"        content="ギリシャ語のニュアンスまで、日本語で読む聖書｜BibleGreen">
     <meta property="og:description"  content="新約聖書をギリシャ語原文で読むアプリ。単語をタップするだけ、1タップで翻訳の向こう側へ。">
     <meta property="og:image"        content="https://moreskosh.com/assets/ogp.png">
     <meta property="og:locale"       content="ja_JP">
-    <meta property="og:site_name"    content="Bible Green">
+    <meta property="og:site_name"    content="BibleGreen">
     <meta name="twitter:card"        content="summary_large_image">
-    <meta name="twitter:title"       content="ギリシャ語のニュアンスまで、日本語で読む聖書｜Bible Green">
+    <meta name="twitter:title"       content="ギリシャ語のニュアンスまで、日本語で読む聖書｜BibleGreen">
     <meta name="twitter:description" content="新約聖書をギリシャ語原文で読むアプリ。単語をタップするだけ、1タップで翻訳の向こう側へ。">
     <meta name="twitter:image"       content="https://moreskosh.com/assets/ogp.png">
     <link rel="stylesheet" href="../assets/fonts/fonts.css">
@@ -256,9 +256,7 @@ transition: opacity var(--transition-fast);
     /* compare-mode を強制シングル表示に（769px〜900px：縦積み未満の中間サイズ） */
     /* RF-5: !important を除去し #app で詳細度を上げる。grid は base の
        compare-mode (1,1,0) と panel-open 系 (1,2,0) に、右列 display:none は
-       base の compare-mode display:block (2,1,0) に、それぞれ勝つため。
-       onboarding の強制表示上書き（_forceShowCompareOnMobile）も同形に
-       揃えてあり、head 末尾へ追加される後勝ちで今までどおり勝つ。 */
+       base の compare-mode display:block (2,1,0) に、それぞれ勝つため。 */
     #app #main-reading-area.compare-mode {
         grid-template-columns: 1fr;
         display: flex;
@@ -1119,6 +1117,10 @@ transition: background var(--transition-fast);
 .info-lang-row .lang-dd--inline .lang-dd-panel { flex: 1 0 100%; }
 /* #120: スウェーデン語の紹介ページへの項目は SV でのみ表示（html[lang] は i18n.js が設定） */
 html:not([lang="sv"]) .info-card-item--sv-only { display: none; }
+/* #834: ブックマークレットのページ（/bookmarklet）への入口。ブックマークバーへのドラッグが要るので PC 幅だけ、
+   ページが日本語のみなので日本語 UI だけに出す */
+html:not([lang="ja"]) .info-card-item--bookmarklet { display: none; }
+@media (max-width: 900px) { .info-card-item--bookmarklet { display: none; } }
 .info-card-item svg { flex-shrink: 0; color: var(--text-sub); }
 .info-beta-badge {
     font-size: var(--text-caption);
@@ -2040,22 +2042,6 @@ border-bottom: 1px dotted rgba(0,0,0,0.15);
     padding-left: 0;              /* 幅統一: 追加インデントなし */
     padding-top: var(--space-sm);
     animation: depthUnfold var(--transition-base) both;
-}
-.rn-exp-labels {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs);
-    margin: var(--space-sm) 0 var(--space-xs) 0;
-}
-.rn-exp-label {
-    font-size: var(--text-caption);
-    font-family: var(--font-prose);
-    color: var(--text-hint);
-    letter-spacing: 0.03em;
-    padding: var(--space-xs) var(--space-sm);
-    border: 0.5px solid var(--accent-mid);
-    border-radius: var(--radius-m);
-    background: var(--accent-light);
 }
 .rn-ref-body.visible { display: block; }
 
@@ -4403,35 +4389,6 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     vertical-align: super;
 }
 
-.dp-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-sm);
-    padding: var(--space-sm) var(--space-md) var(--space-xs);
-    font-size: var(--text-caption);
-    color: var(--text-hint);
-    border-top: 1px solid rgba(0,0,0,0.05);
-    margin-top: var(--space-sm);
-    flex-shrink: 0;
-}
-.dp-legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    white-space: nowrap;
-}
-.dp-legend-label {
-    font-size: var(--text-caption);
-    color: var(--text-hint);
-    letter-spacing: 0.02em;
-}
-.dp-sample {
-    font-family: var(--font-greek);
-    font-size: var(--text-caption);
-    color: var(--text-main);
-    display: inline-block;
-}
-
 /* ═══════════════════════════════════════════════════════
    StudyPanel 4-level structure
    ═══════════════════════════════════════════════════════ */
@@ -6105,7 +6062,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
 <div class="main-layout">
     <nav id="nav-sidebar" class="nav-sidebar">
         <div class="sidebar-top">
-            <span class="menu-text sidebar-logo">Bible Green</span>
+            <span class="menu-text sidebar-logo">BibleGreen</span>
             <span class="menu-text sidebar-tagline" data-i18n="ui.tagline">1クリックで、翻訳の向こう側へ。</span>
         </div>
         <div class="sidebar-menu">
@@ -6447,6 +6404,10 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
             <span data-i18n="menu.howto">使い方</span>
         </button>
+        <a class="info-card-item info-card-item--bookmarklet app-menu-item" href="/bookmarklet">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11V21L12 16.8 6.5 21V3.5Z"/></svg>
+            <span>外部サイトから開く</span>
+        </a>
         <button class="info-card-item info-card-item--sv-only app-menu-item" onclick="closeInfoCard();showSvIntro()">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
             <span data-i18n="menu.svIntro">Om BibleGreen</span>
@@ -6534,7 +6495,6 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
 <!-- #692：ハイライトのアカウント保存（ログインの情報があるときだけ account.js を後から読み込む） -->
 <script src="../assets/js/highlight-sync.js" defer></script>
 <script src="../assets/js/shared-insight.js" defer></script>
-<script src="../assets/js/onboarding.js" defer></script>
 <!-- オフライン化の土台（#553）：ルートの Service Worker（/sw.js）の登録と、オフラインで開けない章の表示 -->
 <script src="../app/ui/offline.js" defer></script>
 

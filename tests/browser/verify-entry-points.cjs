@@ -78,7 +78,7 @@ function walk(dir, ext, out = []) {
       await page.waitForTimeout(500);
       check(`G1 ${width} Greekn 検索前：切替の3つ組が無い`, (await page.$$(switcher)).length === 0);
       const back = await page.$eval('.s-header .s-btn-back', (b) => ({ text: b.textContent.trim(), w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height }));
-      check(`G2 ${width} Greekn 検索前：読むページへの入口が名前で見える`, back.text === '聖書に戻る' && back.w > 40 && back.h >= 24, back);
+      check(`G2 ${width} Greekn 検索前：読むページへの入口が名前で見える`, back.text === '聖書を読む' && back.w > 40 && back.h >= 24, back);
       check(`G3 ${width} Greekn 検索前：横はみ出しなし`, await noOverflow(page));
       await shot('search-lobby');
       /* Greekn：結果 */
@@ -88,9 +88,13 @@ function walk(dir, ext, out = []) {
       const entry = await page.$eval('#pdf-entry', (a) => ({ text: a.textContent.trim(), href: a.getAttribute('href'), w: a.getBoundingClientRect().width }));
       check(`G4 ${width} Greekn 結果：「冊子にする」が検索の URL を引き継ぐ`, entry.text === '冊子にする' && entry.w > 0 && /^\/pdf\?url=.*search/.test(entry.href), entry);
       const backs = await page.$$eval('.s-btn-back', (bs) => bs.filter((b) => b.getClientRects().length).map((b) => b.textContent.trim()));
-      check(`G5 ${width} Greekn 結果：「聖書に戻る」が1つ見える・切替の3つ組が無い`, backs.length === 1 && backs[0] === '聖書に戻る' && (await page.$$(switcher)).length === 0, backs);
+      check(`G5 ${width} Greekn 結果：「聖書を読む」が1つ見える・切替の3つ組が無い`, backs.length === 1 && backs[0] === '聖書を読む' && (await page.$$(switcher)).length === 0, backs);
       check(`G6 ${width} Greekn 結果：横はみ出しなし`, await noOverflow(page));
       await shot('search-result');
+
+      const isReader = await page.evaluate((ps) => ps.map((p) => _READER_PATH.test(p)),
+        ['/', '/ROM/1', '/1CO/13/4', '/ROM/1/5/WO', '/en', '/en/JHN/3', '/search', '/en/search/x', '/pdf', '/prep/JHN/3-16', '/ja/word/G26/', '/ja/book/JHN/1/', '/ja/blog/']);
+      check(`G7 ${width} 読書モードの URL の見分け（語ページ・章ページ・/pdf・ワークスペースは該当しない）`, JSON.stringify(isReader) === JSON.stringify([1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0].map(Boolean)), isReader);
 
       /* MakePDF */
       for (const [id, url] of [['pdf', '/pdf'], ['pricing', '/pdf/pricing']]) {
@@ -107,6 +111,23 @@ function walk(dir, ext, out = []) {
         check(`P3 ${width} /pdf：購入の導線が見えない`, buy.length === 0 && !/ページ分の購入|ページ分を購入|購入はこちら/.test(body), buy);
         check(`P4 ${width} /pdf：説明が対象の用例数を示し「全用例」と言わない`,
           body.includes('137,741用例のうち97,165用例（固有名詞・機能語を除く）') && !body.includes('全用例'));
+      }
+
+      /* #800：「聖書を読む」は、読書モードから来たときは元の箇所へ戻り、それ以外から来たときはホーム（/）を開く。
+         ホームは前回の箇所を復元して URL を書き換えるので、「/ を取得したか」で見る */
+      for (const [from, want] of [['/ROM/3', '/ROM/3'], ['/ja/JHN/3/16', '/JHN/3'], ['/pdf', '/'], ['/about', '/']]) {
+        await page.goto(base + from, { waitUntil: 'load' });
+        await page.waitForTimeout(800);
+        await Promise.all([page.waitForURL(/\/search/), page.evaluate(() => { location.href = '/search?q=G26'; })]);
+        await page.waitForLoadState('load');
+        const ref = await page.evaluate(() => document.referrer);
+        const navs = [];
+        const onReq = (q) => { if (q.isNavigationRequest() && q.frame() === page.mainFrame()) navs.push(new URL(q.url()).pathname); };
+        page.on('request', onReq);
+        await Promise.all([page.waitForURL((u) => !/search/.test(u.pathname)), page.evaluate(() => document.querySelector('.s-btn-back').click())]);
+        const got = decodeURI(new URL(page.url()).pathname);
+        check(`B ${width} ${from} → Greekn → 「聖書を読む」`, want === '/' ? navs[0] === '/' : got.includes(want) && navs[0] !== '/', { ref, got, navs });
+        page.off('request', onReq);
       }
 
       /* 読書メニュー（PC はサイドバー、スマホは同じ要素が引き出しの中） */

@@ -4,7 +4,7 @@
  * build-igsd-reverse.cjs — NGSD 逆引き索引（4言語）生成
  *
  * 入力: public/assets/data/igsd/index.json（status=final の語のみ）＋ lemmas/*.json（候補抽出の def のみ）
- * 出力: public/assets/data/igsd/reverse-{ja,en,es,sv}.json / reverse-candidates-ja.json
+ * 出力: public/assets/data/igsd/reverse-{ja,en,es,sv}.json、scripts/data/igsd/reverse-candidates-ja.json
  *
  * 方式A（公開索引）: 語義ラベルから引用語・区切り語を見出しとして抜く。括弧内は見出しにせず qualifier にする。
  *   - 括弧の外の引用（「…」『…』"…"«…»»…»）があれば、それが見出し。括弧外の残りは枠表現として見出しにしない。
@@ -18,6 +18,7 @@
 const fs = require("fs");
 const path = require("path");
 const DIR = path.resolve(__dirname, "../public/assets/data/igsd");
+const CAND_DIR = path.join(__dirname, "data/igsd"); // 画面が読まない候補一覧は配信しない（キュー #805）
 const GREEK = /[Ͱ-Ͽἀ-῿]/;
 const LANGS = {
   ja: { key: "label", delim: /[・／/、]/ },
@@ -168,5 +169,5 @@ console.log(JSON.stringify(v.stats), "senses", v.totalSenses, "candidates", b.ca
 if (v.errs.length) { console.error(v.errs.slice(0, 20).join("\n")); process.exit(1); }
 if (!process.argv.includes("--check")) {
   for (const l of Object.keys(b.result)) fs.writeFileSync(path.join(DIR, `reverse-${l}.json`), JSON.stringify(b.result[l], null, 1) + "\n");
-  fs.writeFileSync(path.join(DIR, "reverse-candidates-ja.json"), JSON.stringify(b.candidates, null, 1) + "\n");
+  fs.writeFileSync(path.join(CAND_DIR, "reverse-candidates-ja.json"), JSON.stringify(b.candidates, null, 1) + "\n");
 }

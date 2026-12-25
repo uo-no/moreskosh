@@ -291,14 +291,7 @@ function _openWordListInternal(vNum, words, book, ch) {
             if (typeof _applyPanelFlowHighlights === 'function') _applyPanelFlowHighlights(listEl, words, _vrBookKey, _vrCh, vNum);
         } else {
             const _vrRep = buildRepresentation({ kind: 'wordOrder' }, _vrVerse, getAnalysis(_vrVerse));
-            /* VR-4-C Step 5: 「本文がFLOW表示中か」の判定はここ（呼び出し元）で解決し、
-               WordOrderRenderer へは解決済みの真偽値のみを渡す（旧実装の "修正B" 判定を移設）。 */
-            const _showOnboardingAnchor = _toColumnMode(_transA).kind !== 'wordOrder'
-                && !!(window.App.onboarding && !window.App.onboarding.getState().onboardingComplete);
-            /* VR-5-H-12: legend 表示可否も呼び出し元で解決し、Renderer へは真偽値のみ渡す
-               （render() 内の window.App.onboarding 直参照を撤去。旧: onboardingComplete で凡例表示）。 */
-            const _showOnboardingLegend = !!(window.App.onboarding?.getState()?.onboardingComplete);
-            listEl.innerHTML = renderColumn(_vrRep, { showOnboardingAnchor: _showOnboardingAnchor, showOnboardingLegend: _showOnboardingLegend });
+            listEl.innerHTML = renderColumn(_vrRep);
             const _noJa = _noWordJaNote(words);
             if (_noJa) listEl.prepend(_noJa);
             if (typeof _applyPanelFlowHighlights === 'function') _applyPanelFlowHighlights(listEl, words, _vrBookKey, _vrCh, vNum);
@@ -1420,34 +1413,6 @@ async function _renderReadingNotes(p) {
 
     /* 使用傾向は検索ツールで確認するため、第三層では重複表示しない。 */
 
-    /* ── Experienced reader labels ── */
-    let expLabelHTML = '';
-    if (window.App.onboarding?.getState()?.experiencedReader && pos === 'V') {
-        const labels = [];
-        if (typeof classifyMiddleVoice === 'function') {
-            const mvc = classifyMiddleVoice(lemma, voice);
-            if (mvc) labels.push(_T('exp.middleVoice', '中動態として読むこともできます'));
-        }
-        if (typeof detectDivinePassive === 'function' && typeof decodeMorph === 'function') {
-            const tokenForDP  = { word, lemma, morph: p._rawMorph };
-            const verseTokens = [];
-            const dp = detectDivinePassive(tokenForDP, verseTokens, decodeMorph);
-            if (dp && dp.isDivinePassive) labels.push(_T('exp.impliedAgent', '行為者が暗示されています'));
-        }
-        if (['indicative','subjunctive','imperative'].includes(mood) && pos === 'V') {
-            const hasExplicitSubject = (AppState.inspect.data?.rawMorph || '').includes('1S')
-                || (AppState.inspect.data?.rawMorph || '').includes('2S');
-            if (!hasExplicitSubject && ['1st','2nd'].some(pp => (p._rawMorph || '').includes(pp))) {
-                labels.push(_T('exp.subjectOmitted', '主語が省略されています'));
-            }
-        }
-        if (labels.length > 0) {
-            expLabelHTML = `<div class="rn-exp-labels">${
-                labels.map(l => `<span class="rn-exp-label">${l}</span>`).join('')
-            }</div>`;
-        }
-    }
-
     /* ── Abbott-Smith full text (Level 2) ── */
     const abbottFullHTML = _inNtsdb
         ? `<div class="rn-dict-full-section">${ntsdbSensesHTML}${ntsdbWordLinkHTML(_ntsdbId)}</div>`
@@ -1526,8 +1491,6 @@ async function _renderReadingNotes(p) {
         ${glossesHTML}
 
         ${wordReadingMemoHTML}
-
-        ${expLabelHTML ? `<div data-study-section="explabel">${expLabelHTML}</div>` : ''}
 
         <!-- 語の役割の局所表示（選択語の文全体をパン可能な枠に表示）: _fillRnRelationSlot が非同期注入 -->
         <div id="rn-relation-slot" class="role-reading-view"></div>
@@ -2053,45 +2016,9 @@ const activeVEl = document.getElementById('active-v');
         });
     }
 
-    /* ── オンボーディング：アンカー語（ἠγάπησεν）初回タップ時に発見テキストを先頭注入 ── */
-    (function _injectObDiscovery() {
-        const obState = window.App.onboarding?.getState();
-        if (!obState || obState.onboardingComplete) return;
-        if (obState.wordClicked) return; /* 2語目以降は出さない */
-        if (greek !== 'ἠγάπησεν') return;
-
-        const area = document.getElementById('reading-notes-area');
-        if (!area) return;
-
-        const disc = document.createElement('div');
-        disc.id = 'ob-discovery-banner';
-        disc.style.cssText = [
-            'margin:0 0 18px 0',
-            'padding:13px 16px',
-            'background:var(--accent-light)',
-            'border-left:3px solid rgba(44,79,52,0.55)',
-            'border-radius:0 var(--radius-s) var(--radius-s) 0',
-            'font-family:\'Noto Serif JP\',Georgia,serif',
-            'font-size:var(--text-caption)',
-            'line-height:1.8',
-            'color:rgba(29,29,31,0.82)',
-            'letter-spacing:0.01em',
-        ].join(';');
-        disc.textContent = 'この語は文の先頭に置かれています。ギリシャ語では動詞が最初に来るとき、その行為が強調される読み方があります。日本語訳では見えにくい語順の意図が、原語には残っています。';
-
-        area.insertBefore(disc, area.firstChild);
-    })();
-    /* ─────────────────────────────────────────────────────── */
-
     _mobileOpenPanel(greek || _T('panel.readWord', '語を読む'), wasOpen);
     updatePanelBackButton();
     _adjustReadingAreaForPanel(wasOpen);
-
-    /* onboarding hook */
-    if (window.App.onboarding) {
-        window.App.onboarding.onStudyPanelOpened(window.innerWidth <= 900, AppState.selectedVerse?.vNum);
-    }
-    _syncOnboardingActiveFlag();
 
     notifyAppStateChange();
 }

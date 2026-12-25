@@ -57,7 +57,7 @@ const glossEs = readJson('assets/data/lexicon/gloss-es-senses.json');
 /* 判断が分かれる箇所の競合する候補（キュー #488。scripts/build-igsd-divided.cjs の生成物）。表示は日本語の語ページのみ */
 const divided = readJson('assets/data/igsd/divided.json');
 /* 語源注記（キュー #527。#521 の抽出物。Strong 番号キー）。日本語の語ページのみ、text をそのまま転記する */
-const etymology = readJson('assets/data/igsd/etymology.json');
+const etymology = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/igsd/etymology.json'), 'utf8'));
 const TRANS = { ja: 'JA1955', en: 'WEB', es: 'RVR1909', sv: 'KARLXII1873' };
 const trans = { ja: {}, en: {}, es: {}, sv: {} };
 for (const lang of WORD_LANGS) {
@@ -226,14 +226,14 @@ function morphLabel(lang, key) {
 const T = {
   ja: {
     candNote: '候補として現れる箇所',
-    siteName: 'Bible Green', htmlLang: 'ja',
-    wordTitle: (lemma, g, tr) => `${lemma}（${g}）ギリシャ語新約の語｜Bible Green`.replace('（）', ''),
+    siteName: 'BibleGreen', htmlLang: 'ja',
+    wordTitle: (lemma, g, tr) => `${lemma}（${g}）ギリシャ語新約の語｜BibleGreen`.replace('（）', ''),
     freq: '新約での出現', freqUnit: '回', senses: '語義（NTSDB）',
     multiNote: (n) => `うち ${n} 回は語義を1つに決めず、複数の語義の候補として示しています（確定した語義ではありません）。語義ごとの回数は、その ${n} 回を候補の数で割って配った値を含みます。`, forms: '出現形', formsMore: (n) => `ほか ${n} 形`,
-    readVerse: (bk, c, v) => `${bk} ${c}:${v} を詳しく読む`, allUses: 'この語の用例をすべて見る',
-    readChapter: '意味を見ながら読む', prev: '前の章', next: '次の章', chapterWords: 'この章の頻出語',
+    readVerse: (bk, c, v) => `${bk} ${c}:${v} を本文で読む`, allUses: 'この語の用例をすべて見る',
+    readChapter: '本文で読む', prev: '前の章', next: '次の章', chapterWords: 'この章の頻出語',
     chapterHead: (bk, c) => `${bk} ${c}章`, verseLabel: (v) => `${v}節`, greekLabel: 'ギリシャ語', tr: { JA1955: '口語訳' },
-    credits: '出典', home: 'Bible Green', transLabel: '口語訳（1955）', chapterTitle: (bk, c) => `${bk} ${c}章｜ギリシャ語本文と口語訳｜Bible Green`,
+    credits: '出典', home: 'BibleGreen', transLabel: '口語訳（1955）', chapterTitle: (bk, c) => `${bk} ${c}章｜ギリシャ語本文と口語訳｜BibleGreen`,
     wordDesc: (lemma, g, tr, n, senses) => `${lemma}（${tr}、${g}）。新約聖書に${n}回。語義：${senses}。語義・用例・出現形をギリシャ語から読む。`,
     chapterDesc: (bk, c, n) => `${bk} ${c}章（全${n}節）のギリシャ語本文と口語訳（1955）。頻出語の語ページへ進めます。`,
     ptype: '語', in: 'ギリシャ語新約聖書',
@@ -241,42 +241,42 @@ const T = {
   },
   en: {
     candNote: 'Passage where this appears as a candidate sense',
-    siteName: 'Bible Green', htmlLang: 'en',
+    siteName: 'BibleGreen', htmlLang: 'en',
     freq: 'Occurrences in the New Testament', freqUnit: '', senses: 'Senses (NTSDB)',
     multiNote: (n) => `Of these, ${n} ${n === '1' ? 'is' : 'are'} not assigned to a single sense but kept as candidates for several senses (not a settled sense). The per-sense counts include ${n === '1' ? 'it' : 'them'}, divided equally among the candidates.`, forms: 'Forms in the text', formsMore: (n) => `and ${n} more forms`,
     readVerse: (bk, c, v) => `Read ${bk} ${c}:${v} closely`, allUses: 'See every use of this word',
     readChapter: 'Read with the meanings', prev: 'Previous chapter', next: 'Next chapter', chapterWords: 'Frequent words in this chapter',
-    chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Greek', credits: 'Sources', home: 'Bible Green',
-    transLabel: 'World English Bible', chapterTitle: (bk, c) => `${bk} ${c} — Greek text with English | Bible Green`,
-    wordTitle: (lemma, g) => `${lemma} (${g}) — Greek New Testament word | Bible Green`,
+    chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Greek', credits: 'Sources', home: 'BibleGreen',
+    transLabel: 'World English Bible', chapterTitle: (bk, c) => `${bk} ${c} — Greek text with English | BibleGreen`,
+    wordTitle: (lemma, g) => `${lemma} (${g}) — Greek New Testament word | BibleGreen`,
     wordDesc: (lemma, g, tr, n, senses) => `${lemma} (${tr}, ${g}): ${n} ${n === '1' ? 'occurrence' : 'occurrences'} in the New Testament. Senses: ${senses}. Examples and forms, read from the Greek.`,
     chapterDesc: (bk, c, n) => `${bk} ${c} (${n} verses): the Greek text with the World English Bible, and links to the words that recur in it.`,
     dictLang: 'en',
   },
   es: {
     candNote: 'Pasaje donde aparece como acepción candidata',
-    siteName: 'Bible Green', htmlLang: 'es',
+    siteName: 'BibleGreen', htmlLang: 'es',
     freq: 'Apariciones en el Nuevo Testamento', freqUnit: '', senses: 'Acepciones (NTSDB)',
     multiNote: (n) => `De ellas, ${n} no se asigna${n === '1' ? '' : 'n'} a una sola acepción, sino que se mantiene${n === '1' ? '' : 'n'} como candidata${n === '1' ? '' : 's'} a varias (no es una acepción establecida). Los recuentos por acepción la${n === '1' ? '' : 's'} incluyen, repartida${n === '1' ? '' : 's'} a partes iguales entre las candidatas.`, forms: 'Formas en el texto', formsMore: (n) => `y ${n} formas más`,
     readVerse: (bk, c, v) => `Leer ${bk} ${c}:${v} en detalle`, allUses: 'Ver todos los usos de esta palabra',
     readChapter: 'Leer con los significados', prev: 'Capítulo anterior', next: 'Capítulo siguiente', chapterWords: 'Palabras frecuentes en este capítulo',
-    chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Griego', credits: 'Fuentes', home: 'Bible Green',
-    transLabel: 'Reina-Valera 1909', chapterTitle: (bk, c) => `${bk} ${c} — texto griego con Reina-Valera 1909 | Bible Green`,
-    wordTitle: (lemma, g) => `${lemma} (${g}) — palabra del Nuevo Testamento griego | Bible Green`,
+    chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Griego', credits: 'Fuentes', home: 'BibleGreen',
+    transLabel: 'Reina-Valera 1909', chapterTitle: (bk, c) => `${bk} ${c} — texto griego con Reina-Valera 1909 | BibleGreen`,
+    wordTitle: (lemma, g) => `${lemma} (${g}) — palabra del Nuevo Testamento griego | BibleGreen`,
     wordDesc: (lemma, g, tr, n, senses) => `${lemma} (${tr}, ${g}): ${n} ${n === '1' ? 'aparición' : 'apariciones'} en el Nuevo Testamento. Acepciones: ${senses}. Ejemplos y formas, leídos desde el griego.`,
     chapterDesc: (bk, c, n) => `${bk} ${c} (${n} versículos): el texto griego con la Reina-Valera 1909 y enlaces a las palabras que se repiten.`,
     dictLang: 'es',
   },
   sv: {
     candNote: 'Ställe där den förekommer som kandidatbetydelse',
-    siteName: 'Bible Green', htmlLang: 'sv',
+    siteName: 'BibleGreen', htmlLang: 'sv',
     freq: 'Förekomster i Nya testamentet', freqUnit: '', senses: 'Betydelser (NTSDB)',
     multiNote: (n) => `Av dessa är ${n} inte knutna till en enda betydelse utan står kvar som kandidater för flera (ingen fastställd betydelse). Antalen per betydelse inkluderar dem, jämnt fördelade mellan kandidaterna.`, forms: 'Former i texten', formsMore: (n) => `och ${n} former till`,
     readVerse: (bk, c, v) => `Läs ${bk} ${c}:${v} närmare`, allUses: 'Se alla förekomster av ordet',
     readChapter: 'Läs med betydelserna', prev: 'Föregående kapitel', next: 'Nästa kapitel', chapterWords: 'Vanliga ord i kapitlet',
-    chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Grekiska', credits: 'Källor', home: 'Bible Green',
-    transLabel: 'Karl XII:s bibel (1873)', chapterTitle: (bk, c) => `${bk} ${c} — grekisk text med Karl XII:s bibel | Bible Green`,
-    wordTitle: (lemma, g) => `${lemma} (${g}) — ord i det grekiska Nya testamentet | Bible Green`,
+    chapterHead: (bk, c) => `${bk} ${c}`, verseLabel: (v) => String(v), greekLabel: 'Grekiska', credits: 'Källor', home: 'BibleGreen',
+    transLabel: 'Karl XII:s bibel (1873)', chapterTitle: (bk, c) => `${bk} ${c} — grekisk text med Karl XII:s bibel | BibleGreen`,
+    wordTitle: (lemma, g) => `${lemma} (${g}) — ord i det grekiska Nya testamentet | BibleGreen`,
     wordDesc: (lemma, g, tr, n, senses) => `${lemma} (${tr}, ${g}): ${n} ${n === '1' ? 'förekomst' : 'förekomster'} i Nya testamentet. Betydelser: ${senses}. Exempel och former, lästa utifrån grekiskan.`,
     chapterDesc: (bk, c, n) => `${bk} ${c} (${n} verser): den grekiska texten med Karl XII:s bibel och länkar till de ord som återkommer.`,
     dictLang: 'sv',
@@ -508,7 +508,7 @@ function buildWord(lang, rep) {
   const jsonld = {
     '@context': 'https://schema.org', '@type': 'DefinedTerm', name: lemma, termCode: rep, alternateName: tr,
     inLanguage: 'grc', url: ORIGIN + canon,
-    inDefinedTermSet: { '@type': 'DefinedTermSet', name: lang === 'ja' ? 'ギリシャ語新約聖書の語（Bible Green）' : lang === 'sv' ? 'Ord i det grekiska Nya testamentet (Bible Green)' : 'Greek New Testament words (Bible Green)' },
+    inDefinedTermSet: { '@type': 'DefinedTermSet', name: lang === 'ja' ? 'ギリシャ語新約聖書の語（BibleGreen）' : lang === 'sv' ? 'Ord i det grekiska Nya testamentet (BibleGreen)' : 'Greek New Testament words (BibleGreen)' },
     description: labels.join(lang === 'ja' ? '、' : '; '),
   };
   return shell(lang, { title, desc, canon, alts: altLinks((l) => wordUrl(l, rep), lang === 'sv' ? WORD_LANGS : LANGS), jsonld, body: parts.join('\n') });
@@ -588,7 +588,7 @@ const commonHeaders = /^\/\*\r?\n(?:[ \t]+.*\r?\n)+/m.exec(fs.readFileSync(path.
 if (!commonHeaders) { console.error('STOP: public/_headers に /* の節が無い'); process.exit(2); }
 /* #722：語ページ側のプロジェクトに眠らせてある words/es は、中継先の直接 URL からも検索に載せない（本体の /es/word/* は Worker が 410 で閉じる） */
 files.set(path.join(WORDS, '_headers'), commonHeaders[0].replace(/\s*$/, '\n') + '\n/es/*\n  X-Robots-Tag: noindex\n');
-files.set(path.join(WORDS, '404.html'), '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex">\n<title>404 | Bible Green</title>\n</head>\n<body>\n<p>404 — Not found. <a href="/">Bible Green</a></p>\n</body>\n</html>\n');
+files.set(path.join(WORDS, '404.html'), '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex">\n<title>404 | BibleGreen</title>\n</head>\n<body>\n<p>404 — Not found. <a href="/">BibleGreen</a></p>\n</body>\n</html>\n');
 
 /* ───────── 書き出し ───────── */
 let changed = 0;

@@ -43,7 +43,7 @@ function requireCjs(filePath) {
 }
 
 const { READING_SENSE_GLOSS } =
-    requireCjs(path.join(PUBLIC, 'assets', 'data', 'reading-ln-gloss-data.js'));
+    requireCjs(path.join(__dirname, 'data', 'reading-ln-gloss-data.js'));
 const { readingLexiconData } =
     requireCjs(path.join(PUBLIC, 'assets', 'data', 'reading-lexicon-data.js'));
 const lite = JSON.parse(fs.readFileSync(
