@@ -1,0 +1,9 @@
+{
+"edits": [
+  {"at": "EST 9:19", "from": "ε' καὶ", "to": "ε΄ καὶ", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "EST 9:19", "from": "ι' τοῦ", "to": "ι΄ τοῦ", "kind": "glyph", "why": "Swete 印刷版で確認"}
+],
+"relabel": [
+  {"at": "EST 4:1a1", "to": "11a", "why": "10a節と12a節の間"}
+]
+}

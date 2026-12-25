@@ -3,8 +3,8 @@
  * TEI 本文の転記ノイズ修正（キュー #756）。直した箇所は1件ずつ log に渡す。
  *   機械   … 規則だけで閉じるもの（このファイル）
  *   半機械 … 規則が候補を出し、語形の一覧（GLAUx 0527 の全語形）に照らして決めるもの（このファイルの lex を使う枝）
- *   人手   … fixes.json に箇所ごとに書いたもの
- * 上記の種類に当たらない誤読は直さない。電子化で抜けた節の補完は swete.cjs（fixes.json の fills）、残る脱落の疑いは報告書に出す。
+ *   人手   … fixes/ に箇所ごとに書いたもの
+ * 上記の種類に当たらない誤読は直さない。電子化で抜けた節の補完は swete.cjs（fixes/ の fills）、残る脱落の疑いは報告書に出す。
  */
 const { key0 } = require('./lib.cjs');
 
@@ -22,7 +22,7 @@ const KIND = { // 種別 → [分類, 説明]
   breathing: ['機械', '語頭に独立した気息記号を母音へ戻す'], punct: ['機械', '独立した句読点を前の語へ併合'], midCapital: ['機械', '語中の大文字を小文字へ（ΙΙ→Π を含む）'],
   stray: ['機械', '孤立した記号の除去'], sigma: ['機械', '語中の ς・語末の σ の直し'], homo: ['半機械', '字形の似たラテン文字 → ギリシア文字'],
   innerPunct: ['半機械', '語の中に入った句読点の除去、または語の分割'], mergeSigma: ['半機械', '語末の ς で癒着した2語の分割'], siglum: ['半機械', '欄外の写本記号（単独の1字）の除去'],
-  fragment: ['半機械', '行末で切れた語の断片（単独の ἑ）の除去'], semi: ['半機械', '同じ誤読の一括置換（fixes.json の semi）'], iota: ['半機械', '下書きのイオタの欠けを補う'],
+  fragment: ['半機械', '行末で切れた語の断片（単独の ἑ）の除去'], semi: ['半機械', '同じ誤読の一括置換（fixes/common.json の semi）'], iota: ['半機械', '下書きのイオタの欠けを補う'],
   latin: ['人手', 'ラテン文字の混入'], glyph: ['人手', '壊れた字形'], merge: ['人手', '癒着・分断'], apparatus: ['人手', '脚注（異読欄）の混入の除去'], dup: ['人手', '電子化で重複した語の除去'], supply: ['人手', '電子化で抜けた語・字を印刷版で確かめて補う'],
   move: ['人手', '隣の章・節に入った文を正しい章・節へ移動'], relabel: ['人手', '節番号の誤植'], annotation: ['人手', 'GLAUx の見出し語・形態の誤り（本文は変えない）'], split: ['機械', '本文に残る節番号の印で節を分ける'],
 };
@@ -31,21 +31,21 @@ const KIND = { // 種別 → [分類, 説明]
 function fixVerses(book, verses, fixes, log) {
   const mine = (at) => at.startsWith(book + ' ');
   const of = (at) => { const [c, v] = at.slice(book.length + 1).split(':'); return verses.filter((e) => e.ch === c && e.v === v); };
-  const one = (at) => { const e = of(at); if (e.length !== 1) throw new Error('fixes.json: 節が1つに決まらない ' + at); return e[0]; };
+  const one = (at) => { const e = of(at); if (e.length !== 1) throw new Error('fixes/: 節が1つに決まらない ' + at); return e[0]; };
   for (const e of verses) e.text = e.text.replace(/[\u0080-\u009f]/g, '').replace(/\s+/g, ' ').normalize('NFC').replace(/\u037e/g, ';').replace(/\u0387/g, '·').replace(/[\u02bc]/g, '’').trim();
   for (const r of fixes.relabel.filter((x) => mine(x.at)).map((r) => [r, one(r.at)])) { log('relabel', r[1], r[1].ch + ':' + r[1].v, r[1].ch + ':' + r[0].to); r[1].v = r[0].to; }
   for (const x of fixes.edits.filter((y) => mine(y.at))) {
     const e = one(x.at); const n = e.text.split(x.from.normalize('NFC')).length - 1;
-    if (n !== 1) throw new Error(`fixes.json: ${x.at} に「${x.from}」が ${n} 回`);
+    if (n !== 1) throw new Error(`fixes/: ${x.at} に「${x.from}」が ${n} 回`);
     const i = e.text.indexOf(x.from.normalize('NFC'));
     const z = x.until ? e.text.indexOf(x.until.normalize('NFC'), i) + x.until.normalize('NFC').length : i + x.from.normalize('NFC').length;
-    if (x.until && z < i + x.until.length) throw new Error('fixes.json: until が無い ' + x.at);
+    if (x.until && z < i + x.until.length) throw new Error('fixes/: until が無い ' + x.at);
     log(x.kind, e, e.text.slice(i, z), x.to, x.why);
     e.text = e.text.slice(0, i) + x.to.normalize('NFC') + e.text.slice(z);
   }
   for (const x of fixes.moves.filter((y) => mine(y.from))) {
     const a = one(x.from), z = one(x.to); const i = x.at ? a.text.lastIndexOf(x.at.normalize('NFC')) : 0;
-    if (i < 0) throw new Error('fixes.json: 移動の起点が無い ' + x.from);
+    if (i < 0) throw new Error('fixes/: 移動の起点が無い ' + x.from);
     const tail = a.text.slice(i).replace(new RegExp(' ?' + ROMAN + '$'), '');
     a.text = a.text.slice(0, i).trim(); z.text = x.append ? z.text + ' ' + tail : tail + ' ' + z.text.replace(new RegExp('^' + ROMAN + '(?![A-Za-z])'), '');
     log('move', z, x.from + ' ' + tail, x.to + ' ' + tail);
@@ -74,7 +74,8 @@ function fixVerses(book, verses, fixes, log) {
 /* 節の文字列 → 語（raw）の並び。ctx: v, edge（章の最初か最後の節）, lex（語形の一覧 key0→回数）, semi */
 function tokenize(raw, ctx, log) {
   const { lex } = ctx;
-  const s = raw.replace(/(\p{L}\p{M}*)-\s+’?(?=\p{Script=Greek})/gu, '$1'); // 行末ハイフンの連結（組版の復元。件数に入れない）
+  /* 数字の印は ΄（U+0384）の1つの字にそろえる。ʹ（U+02B9・U+0374）は文字の扱いなので、そのままだと ιςʹ の ς が語中とみなされ、語形の検査にも通らない（#862） */
+  const s = raw.replace(/[\u02b9\u0374]/g, '΄').replace(/(\p{L}\p{M}*)-\s+’?(?=\p{Script=Greek})/gu, '$1'); // 行末ハイフンの連結（組版の復元。件数に入れない）
   const out = [];
   const queue = s.split(/\s+/).filter(Boolean);
   while (queue.length) {
@@ -143,7 +144,7 @@ function tokenize(raw, ctx, log) {
   return out;
 }
 
-/* 語形と、前後の句読点に分ける。数を表す記号 ΄ と ͵（千の位）は語形に含める */
+/* 語形と、前後の句読点に分ける。数を表す記号 ΄ と ͵（千の位）は語形に含める。ʹ は tokenize で ΄ にそろえてある */
 function split(raw) {
   const m = /^([(]?)(͵?[\p{L}\p{M}’]+΄?)([.,·;:!)-]*)$/u.exec(raw);
   return m && !LATIN.test(m[2]) ? { form: m[2], pre: m[1], after: m[3] } : null;

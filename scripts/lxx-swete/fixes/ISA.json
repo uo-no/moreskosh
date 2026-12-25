@@ -1,0 +1,33 @@
+{
+"edits": [
+  {"at": "ISA 16:10", "from": "ἀγαλ-, λίαμα", "to": "ἀγαλλίαμα", "kind": "merge"},
+  {"at": "ISA 25:6", "from": "τοῖςσ ἔθυεσιν", "to": "τοῖς ἔθνεσιν", "kind": "merge"},
+  {"at": "ISA 48:13", "from": "nἅμα", "to": "ἅμα", "kind": "latin"},
+  {"at": "ISA 53:3", "from": "Γ φέρειν", "to": "φέρειν", "kind": "siglum"},
+  {"at": "ISA 2:3", "from": "ἔ θνη", "to": "ἔθνη", "kind": "merge", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 19:6", "from": "σ υναγωγὴ", "to": "συναγωγὴ", "kind": "merge", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 50:2", "from": "οὐ κ", "to": "οὐκ", "kind": "merge", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 7:17", "from": "ῥ θεὸς", "to": "ὁ θεὸς", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 17:2", "from": "καὶ καὶ", "to": "καὶ ἀνάπαυσιν, καὶ", "kind": "supply", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 30:21", "from": "ή ὁδός,", "to": "ἡ ὁδός,", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 28:25", "from": "μικρὸν μικρὸν μελάνθιον κύμινον", "to": "μικρὸν μελάνθιον καὶ κύμινον", "kind": "supply", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 30:1", "from": "τέκνα τέκνα", "to": "τέκνα", "kind": "dup", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 48:16", "from": "πυεῦμα", "to": "πνεῦμα", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 52:4", "from": "Αἰγυπτον", "to": "Αἴγυπτον", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 52:2", "from": "ἔκλυσοι", "to": "ἔκλυσαι", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 51:23", "from": "οἱ εἶπαν", "to": "οἳ εἶπαν", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 51:23", "from": "παρέλθωμεν καὶ", "to": "παρέλθωμεν· καὶ", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 52:1", "from": "Σειών ἔνδυσαι", "to": "Σειών· ἔνδυσαι", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 52:2", "from": "Σειών. ὅτι τάδε", "to": "Σειών. ³ὅτι τάδε", "kind": "relabel", "why": "3節の番号の印が電子化で抜けている。Swete 印刷版（第3巻198頁）で確認。印を戻すと、節の分割は clean.cjs の split が行う"},
+  {"at": "ISA 51:14", "from": "χρονιεῖ", "to": "χρονιεῖ·", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 51:16", "from": "ἔστηκα", "to": "ἔστησα", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 51:18", "from": "ὦν ἔτεκες", "to": "ὧν ἔτεκες", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 51:19", "from": "συνλυπηθησεται", "to": "συνλυπηθήσεται;", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 51:19", "from": "μάχαιρα τίς", "to": "μάχαιρα· τίς", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 51:19", "from": "σε :", "to": "σε;", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "ISA 51:13", "from": "τὴν γῆν καὶ", "to": "τὴν γῆν· καὶ", "kind": "glyph", "why": "Swete 印刷版で確認"}
+],
+"relabel": [
+  {"at": "ISA 32:head", "to": "", "why": "章頭の文（番号なし）"}
+]
+}

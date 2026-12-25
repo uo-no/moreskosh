@@ -4,9 +4,28 @@
  * build.cjs（データ生成）と derive-rules.cjs（節対応）が同じ結果を使う。
  */
 const fs = require('fs');
+const path = require('path');
 const L = require('./lib.cjs');
 const C = require('./clean.cjs');
-const FIX = require('./fixes.json');
+
+/* 人手の修正 fixes/ をまとめて読む（読み込みはここだけ。キュー #862）。common.json＝全書に効くもの、ほかは底本の書ごと。
+   ネヘミヤ記は第2エズラ書なので EZR.json（11章以降）に入る。同じ節に効く順は、ファイルに書いた順。 */
+const FIX_KEYS = { edits: 'at', moves: 'from', relabel: 'at', fills: 'from', annotations: 'at' };
+function readFixes(dir = path.join(__dirname, 'fixes')) {
+  const fix = { semi: JSON.parse(fs.readFileSync(path.join(dir, 'common.json'), 'utf8')).semi }; for (const k in FIX_KEYS) fix[k] = [];
+  const codes = L.BOOKS.filter((b) => b.tei && b.code !== 'NEH').map((b) => b.code);
+  for (const f of fs.readdirSync(dir)) if (f !== 'common.json' && !codes.includes(f.replace(/\.json$/, ''))) throw new Error('fixes/: 底本の書でないファイル ' + f + (f === 'NEH.json' ? '（ネヘミヤ記は EZR.json に、第2エズラ書の章で書く）' : ''));
+  for (const code of codes) {
+    const p = path.join(dir, code + '.json'); if (!fs.existsSync(p)) continue;
+    for (const [k, list] of Object.entries(JSON.parse(fs.readFileSync(p, 'utf8')))) {
+      if (!FIX_KEYS[k]) throw new Error(`fixes/${code}.json: 知らない項目 ${k}`);
+      for (const x of list) if (!x[FIX_KEYS[k]].startsWith(code + ' ')) throw new Error(`fixes/${code}.json: 別の書の箇所 ${x[FIX_KEYS[k]]}`);
+      fix[k].push(...list);
+    }
+  }
+  return fix;
+}
+const FIX = readFixes();
 
 /* 章の切れ目が Swete と GLAUx で違う所は、まとめて1単位で整列する（GLAUx 側は書いた順に並べる）。
    ここに無い章は章番号どうしで整列する。 */
@@ -54,14 +73,14 @@ function loadSwete(b, dirs, lexicon, log = () => {}) {
   const glaux = L.readGlaux(L.glauxPath(dirs.glaux, b.glaux)).words;
   if (b.code === 'OBA') for (const w of glaux) { w.v = w.v || w.ch; w.ch = '1'; }
 
-  /* 電子化で抜けた節の補完（fixes.json の fills）。使う GLAUx の語は整列に出さない */
+  /* 電子化で抜けた節の補完（fixes/ の fills）。使う GLAUx の語は整列に出さない */
   const filled = [];
   for (const f of FIX.fills.filter((x) => x.from.startsWith(b.code + ' '))) {
     const [ch, v0] = f.from.split(' ')[1].split(':'); const [gc, g0] = f.glaux.split(':');
     for (let v = +v0; v <= +(f.to || v0); v++) {
       const ref = gc + ':' + (+g0 + v - v0); const ws = glaux.filter((w) => w.ch + ':' + w.v === ref);
-      if (!ws.length) throw new Error('fixes.json: 補完の元が無い ' + b.code + ' ' + ref);
-      if (verses.some((e) => e.ch === ch && parseInt(e.v, 10) === v)) throw new Error('fixes.json: 補完先の節が在る ' + b.code + ' ' + ch + ':' + v);
+      if (!ws.length) throw new Error('fixes/: 補完の元が無い ' + b.code + ' ' + ref);
+      if (verses.some((e) => e.ch === ch && parseInt(e.v, 10) === v)) throw new Error('fixes/: 補完先の節が在る ' + b.code + ' ' + ch + ':' + v);
       const e = { ch, v: String(v), fill: ref, words: ws.map((w) => ({ form: w.form, pre: '', after: w.after, g: w })) };
       for (const w of e.words) { w.v = ch + '.' + v; w.at = at(e); w.g.hit = w; w.g.fill = true; }
       filled.push(e);
@@ -97,10 +116,10 @@ function loadSwete(b, dirs, lexicon, log = () => {}) {
     r.forEach((x, i) => { if (x) { gap(i, x.j); pi = i; pj = x.j; } });
     if (g.length) gap(a.length, g.length);
   }
-  /* GLAUx の見出し語・形態の誤りを箇所ごとに直す（fixes.json の annotations）。引き継いだ値が控えと違えば止める */
+  /* GLAUx の見出し語・形態の誤りを箇所ごとに直す（fixes/ の annotations）。引き継いだ値が控えと違えば止める */
   for (const x of FIX.annotations.filter((y) => y.at.startsWith(b.code + ' '))) {
     const hit = verses.flatMap((e) => (at(e) === x.at ? e.words : [])).filter((w) => w.form === x.form.normalize('NFC'));
-    if (hit.length !== 1 || !hit[0].g || hit[0].g.lemma !== x.lemma[0].normalize('NFC') || hit[0].g.postag !== x.tag[0]) throw new Error(`fixes.json: annotations が合わない ${x.at} 「${x.form}」`);
+    if (hit.length !== 1 || !hit[0].g || hit[0].g.lemma !== x.lemma[0].normalize('NFC') || hit[0].g.postag !== x.tag[0]) throw new Error(`fixes/: annotations が合わない ${x.at} 「${x.form}」`);
     const w = hit[0]; log('annotation', x.at, `${w.form} ${w.g.lemma} ${w.g.postag}`, `${w.form} ${x.lemma[1]} ${x.tag[1]}`, x.why);
     w.g = { ...w.g, lemma: x.lemma[1].normalize('NFC'), postag: x.tag[1] };
   }
@@ -112,4 +131,4 @@ function loadSwete(b, dirs, lexicon, log = () => {}) {
   return { verses, glaux, gaps, noUnit: [...G.keys()].filter((k) => !A.has(k)).concat([...A.keys()].filter((k) => !G.has(k))) };
 }
 
-module.exports = { loadSwete, readLexicon };
+module.exports = { loadSwete, readLexicon, readFixes };

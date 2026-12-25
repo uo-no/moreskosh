@@ -1,0 +1,8 @@
+{
+"edits": [
+  {"at": "PRO 9:16", "from": "Ὅs", "to": "Ὅς", "kind": "latin"},
+  {"at": "PRO 19:6", "from": "͎܎ҏďĎ̠εἰμι ἢ δράκων, ὅτι κατέταξας ἐπ’ ἐμέ φυλ", "to": "", "kind": "apparatus"},
+  {"at": "PRO 22:17", "from": "§ C §τὴν", "to": "τὴν", "kind": "siglum"},
+  {"at": "PRO 9:18", "from": "ό δὲ", "to": "ὁ δὲ", "kind": "glyph", "why": "Swete 印刷版で確認"}
+]
+}

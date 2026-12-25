@@ -1,0 +1,12 @@
+{
+"edits": [
+  {"at": "JOB 1:17", "from": "γ', καὶ", "to": "γ΄, καὶ", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "JOB 7:9", "from": "ᾅ δην,", "to": "ᾅδην,", "kind": "merge", "why": "Swete 印刷版で確認"},
+  {"at": "JOB 36:28b", "from": "ὶ τούτοις", "to": "τούτοις", "kind": "siglum", "why": "Swete 印刷版で確認"},
+  {"at": "JOB 1:17", "from": "ἱ ἱππεῖς", "to": "Οἱ ἱππεῖς", "kind": "glyph", "why": "Swete 印刷版で確認"},
+  {"at": "JOB 33:22", "from": "ν ᾅδῃ·", "to": "ἐν ᾅδῃ·", "kind": "glyph", "why": "Swete 印刷版で確認"}
+],
+"moves": [
+  {"from": "JOB 16:", "to": "JOB 15:35", "at": "", "append": true}
+]
+}

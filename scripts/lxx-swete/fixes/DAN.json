@@ -1,0 +1,12 @@
+{
+"edits": [
+  {"at": "DAN 1:1", "from": "En", "to": "Ἐν", "kind": "latin"},
+  {"at": "DAN 3:52", "from": "θ??ὸς", "to": "θεὸς", "kind": "glyph"},
+  {"at": "DAN 4:15", "from": "Βαλτασ.ὶρ", "to": "Βαλτασὰρ", "kind": "glyph"},
+  {"at": "DAN 4:25", "from": "Τhῦτα", "to": "Ταῦτα", "kind": "latin"},
+  {"at": "DAN 3:15", "from": "ἐ ν δὲ", "to": "ἐὰν δὲ", "kind": "merge", "why": "Swete 印刷版で確認"}
+],
+"fills": [
+  {"from": "DAN 12:5", "to": "13", "glaux": "12:5", "why": "電子化が12:4で終わる"}
+]
+}
