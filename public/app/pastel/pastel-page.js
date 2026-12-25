@@ -30,6 +30,12 @@
     return cache.get(name);
   }
 
+  if (new URLSearchParams(location.search).has('characters')) {   /* キャラと棚の見本（#852、確認用）。検索に載せない */
+    document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">');
+    load('index').then((index) => window.PastelShelf.samples(document.querySelector('.pl-main'), { index, books: BIBLE_ORDER, short: (n) => Place.shortName(n), load }));
+    return;
+  }
+
   function placeLabel(p) {
     const name = Place.shortName(BOOKS.find((b) => b.key === p.book).name);
     if (p.to === Infinity) return `${name} ${p.ch}章`;
@@ -39,7 +45,7 @@
 
   function card(e, ja) {
     copies.set(e.id, { text: C.copyText(e, ja), verse: Math.min(...e.main) });
-    return `<li class="app-card app-card--mark" data-id="${esc(e.id)}">
+    return `<li class="app-card app-card--mark" data-id="${esc(e.id)}" tabindex="-1">
       <div class="pl-head"><span class="pl-era">時代の目安 ${esc(e.era)}</span><span class="app-chip">${esc(e.statusLabel)}</span></div>
       <p class="pl-who">${esc(C.who(e))}</p>
       <p class="pl-quote">${esc(ja)}</p>
@@ -115,22 +121,43 @@
     const { r, text, index } = await quotes(p);
     rec = Object.assign(rec || { uid: S.user && S.user.id, id: null, body: $('pl-input').value.trim(), auto }, { place: C.toRow(p), quotes: C.quoteRefs(r) });
     render(p, rec.body, r, text);
-    const known = C.authorsOf(Index, index, S.rows.filter((x) => x.id !== rec.id));
-    rec.first = [...new Map(r.fathers.map((e) => [e.author_en, e.author_ja]))].filter(([k]) => !known.has(k)).map(([, name]) => name);
+    if (!session.includes(rec)) session.push(rec);
+    witness(r, text, index);
     if (auto) saveNow(); else saveLine('');
     markRecorded(p);
   }
 
+  /* ───────── 証人の声と、初めての出会い（#852） ─────────
+     初めてかどうかは、保存した一覧と、この画面で先に貼った分（session）から決める。新しい保存項目は足さない。
+     ログイン中の一覧をまだ読んでいる間と、読めなかったときは、分からないので場面を出さない（読めたら出す） */
+  let session = [], seen = null;
+  const others = () => S.rows.filter((x) => x.id !== rec.id).concat(session.filter((x) => x !== rec));
+  function witness(r, text, index, old) {
+    seen = { index, old: !!old, o: { list: C.witnesses(r), text, pasted: rec.body, stageOf: (key) => C.progress(index, others().concat(rec)).get(key).stage } };
+    window.PastelShelf.voices($('pl-voice'), seen.o);
+    meet();
+  }
+  function meet() {
+    const know = seen && !seen.old && !S.checking && !S.failed && (!S.user || S.on);
+    const known = know ? C.authorsOf(Index, seen.index, others()) : null;
+    window.PastelShelf.scenes($('pl-meet'), seen ? seen.o : { list: [] }, new Set(known ? seen.o.list.map((e) => e.author_en).filter((k) => !known.has(k)) : []));
+  }
+  $('pl-voice').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-full]');
+    if (!b) return;
+    const li = document.querySelector(`#pl-result li[data-id="${b.dataset.full}"]`);
+    li.scrollIntoView({ block: 'start' });
+    li.focus({ preventScroll: true });
+  });
+
   /* ───────── 保存（#831） ───────── */
-  function saveLine(text, button, first, up) {
+  function saveLine(text, button, up) {
     $('pl-save').hidden = !text && !(S.on && !rec.id);
     $('pl-save-t').textContent = text;
     $('pl-save-go').hidden = !(button || (!text && S.on && !rec.id));
     $('pl-save-go').textContent = button || 'アカウントに保存する';
-    $('pl-first').hidden = !(first && first.length);
-    $('pl-first').textContent = first && first.length ? '初めての出会い：' + first.join('、') : '';
     $('pl-grown').hidden = !up;
-    $('pl-grown').textContent = !up ? '' : window.PastelAuthors[up.key] ? `${up.name}の姿がはっきりしてきました` : `${up.name}の棚が埋まってきました`;   /* 紹介の無いヨセフスは棚だけ */
+    $('pl-grown').textContent = up ? `${up.name}の姿がはっきりしてきました` : '';
   }
   async function saveNow() {
     const it = rec;
@@ -138,14 +165,14 @@
     if (it.body.length > window.Account.pastel.BODY_MAX) { saveLine('20,000字を超えるため、保存していません'); return; }
     it.auto = true;
     saveLine('保存しています');
-    const first = it.first, quotesNow = it.quotes;
+    const quotesNow = it.quotes;
     let ok = true, up = null;
     try { await Save.save(it); } catch (_) { ok = false; }
     if (ok) {   /* 段階が上がったか（#851）。保存できた後の一覧で、この1件が無かったときと比べる */
       try { up = C.grown(await load('index'), S.rows.filter((x) => x.id !== it.id), S.rows); } catch (_) { /* 知らせを出さないだけ */ }
     }
     if (rec !== it || it.quotes !== quotesNow) return;   /* 別の文へ移った・箇所を直した（そちらの知らせに任せる） */
-    if (ok) saveLine('保存しました', '', first, up); else saveLine('保存できませんでした', 'もう一度保存する');
+    if (ok) saveLine('保存しました', '', up); else saveLine('保存できませんでした', 'もう一度保存する');
   }
   $('pl-save-go').addEventListener('click', () => saveNow());
 
@@ -196,11 +223,12 @@
     try {
       const row = await window.Account.pastel.get(id);
       const p = C.toPlace(row);
-      const { r, text } = await quotes(p, row);
-      rec = { uid: S.user.id, id: row.id, body: row.body, auto: true, place: C.toRow(p), quotes: row.quotes, first: [] };
+      const { r, text, index } = await quotes(p, row);
+      rec = { uid: S.user.id, id: row.id, body: row.body, auto: true, place: C.toRow(p), quotes: row.quotes };
       history.pushState(null, '', '/pastel');
       view();
       render(p, row.body, r, text);
+      witness(r, text, index, true);
       saveLine(`${window.PastelShelf.day(row.created_at)} に保存しました`);
       markRecorded(p);
     } catch (_) { $('pl-coll-msg').textContent = '読み込めませんでした。もう一度押してください'; }
@@ -208,7 +236,7 @@
   }
   async function renderCollection() {
     try {
-      window.PastelShelf.render({ box: $('pl-coll-body'), rows: S.rows, index: await load('index'), books: BIBLE_ORDER, short, load, open: openRow });
+      window.PastelShelf.render({ box: $('pl-coll-body'), rows: S.rows, index: await load('index'), books: BIBLE_ORDER, short, load, body: async (id) => (await window.Account.pastel.get(id)).body, open: openRow });
     } catch (_) { $('pl-coll-msg').textContent = '読み込めませんでした。開き直してください'; }
   }
   const wantsCollection = () => location.hash === '#collection';
@@ -228,13 +256,14 @@
   let uid = null;
   Save.onChange(() => {
     const now = S.user && S.user.id;
-    if (uid && uid !== now) again();   /* ログアウト・別のアカウント：前の人の文を画面に残さない */
+    if (uid && uid !== now) { session = []; again(); }   /* ログアウト・別のアカウント：前の人の文を画面に残さない */
     uid = now;
     $('pl-saved').hidden = !S.on && !S.failed;
     $('pl-saved').textContent = S.failed ? 'アカウントを読み込めませんでした。貼った文は保存されません' : 'ログイン中：貼った文はアカウントに保存されます';
     shown = false;
     if (rec && !rec.id) saveLine('');
     if (rec) markRecorded(current);
+    if (rec && seen) meet();
     view();
   });
   view();
@@ -272,6 +301,8 @@
 
   function again() {
     rec = null;
+    seen = null;
+    $('pl-voice').innerHTML = $('pl-meet').innerHTML = '';
     $('pl-lead').hidden = true;
     $('pl-result').hidden = true;
     showPlace(false);

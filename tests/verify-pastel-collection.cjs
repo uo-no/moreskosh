@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const PUB = path.join(__dirname, '..', 'public');
 /* public/ の .js は type: module のため require できないので、読み込んで評価する */
 const mod = (f, pre) => { const m = { exports: {} }; new Function('module', (pre || '') + fs.readFileSync(path.join(PUB, f), 'utf8'))(m); return m.exports; };
-const PI = mod('app/pastel/pastel-index.js'), C = mod('app/pastel/pastel-collection.js'), AU = mod('app/pastel/pastel-authors.js'), FG = mod('app/pastel/pastel-figure.js'), CD = mod('app/compare/compare-data.js');
+const PI = mod('app/pastel/pastel-index.js'), C = mod('app/pastel/pastel-collection.js'), AU = mod('app/pastel/pastel-authors.js'), CD = mod('app/compare/compare-data.js');
 const books = fs.readFileSync(path.join(PUB, 'app/state/book-data.js'), 'utf8');
 const AE = mod('app/account/account-export.js', books + ';\n');
 const json = (f) => JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/pastel', f + '.json'), 'utf8'));
@@ -20,7 +20,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 (async () => {
   const names = [...new Set(Object.values(ix.docs).filter((d) => d.tier !== 'J').map((d) => d.author_en))];
-  check('索引の教父・文書のすべてに、時代・土地・紹介・出典がある（余分も無い）', eq(names.slice().sort(), Object.keys(AU).sort()) && names.every((n) => ['era', 'land', 'intro'].every((k) => AU[n][k]) && /^https:\/\/en\.wikisource\.org\//.test(AU[n].source.url)));
+  check('索引の教父・文書とヨセフスのすべてに、時代・土地・紹介・出典がある（余分も無い）', eq(names.concat('Josephus').sort(), Object.keys(AU).sort()) && Object.keys(AU).every((n) => ['era', 'land', 'intro'].every((k) => AU[n][k]) && /^https:\/\//.test(AU[n].source.url)) && names.every((n) => n === 'Josephus' || /^https:\/\/en\.wikisource\.org\//.test(AU[n].source.url)));
 
   const places = [{ book: 'LUK', ch: 2, from: 1, to: 7 }, { book: 'LUK', ch: 2, from: 3, to: 3 }, { book: 'ISA', ch: 53, from: 1, to: Infinity }];
   check('箇所は行にして戻しても同じ', places.every((p) => { const q = C.toPlace(C.toRow(p)); return q.book === p.book && q.ch === p.ch && q.from === p.from && q.to === p.to; }));
@@ -65,11 +65,30 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const best = byAuthor[k].map((id) => [id, hits(id, g)]).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))[0][0];
     return r.id === best && r.grade === g && jaOf(r.file)[r.id];
   }) && C.representative(PI, ix, 'Martyrdom of Polycarp (anonymous)').grade === 'B');
-  const fills = (svg) => [...svg.matchAll(/data-fill x="[\d.]+" y="\d+" width="([\d.]+)"/g)].reduce((s, m) => s + +m[1], 0);
-  check('棚の埋まり具合は、割合に比例する', [0, 1 / 407, 0.1, 0.4, 0.8, 1].every((r) => Math.abs(fills(FG.shelf(r, 1)) - r * 24 * 8) < 0.01));
-  const pics = names.map((k) => [1, 2, 3, 4, 5].map((s) => FG.figure(k, AU[k].land, s)));
-  check('姿：5段階がすべて違う形で、文字・数字の表示が無い', pics.every((l) => new Set(l).size === 5 && l.every((s) => !/<text|<title/.test(s))));
-  check('姿：書いた人の分からない文書は人の形にしない。不明・説だけの土地は背景に描かない', names.filter(FG.isDocument).length === 5 && pics.every((l, i) => /<circle/.test(l[4]) !== FG.isDocument(names[i])) && names.every((k) => !!FG.scene(AU[k].land) === !/不明|説/.test(AU[k].land)));
+
+  /* 次の段階が近いか・次の1冊（#852） */
+  const nearAt = (total) => Array.from({ length: total }, (_, i) => i + 1).filter((n) => C.near(n, total));
+  check('影の境界：残りが区間の最後の1割か3件以内の、大きい方に入ったときだけ（母数1000：1割が効く、母数50：3件が効く）',
+    eq([90, 91, 99, 100, 369, 370, 399, 400, 759, 760, 799, 800, 979, 980, 999, 1000].map((n) => C.near(n, 1000)), [false, true, true, false, false, true, true, false, false, true, true, false, false, true, true, false])
+    && eq(nearAt(50), [2, 3, 4, 17, 18, 19, 37, 38, 39, 47, 48, 49]) && !C.near(0, 50) && !C.near(0, 1));
+  const docsOf = (key) => C.progress(ix, [has(key, byAuthor[key].length - 1)]).get(key);
+  check('文書ごとの集計：合計が著者の件数と一致し、次の1冊は残りの一番少ない、まだ満ちていない文書', [...P0.values()].every((a) => [...a.docs.values()].reduce((n, w) => n + w.total, 0) === a.total) && Object.keys(byAuthor).filter((k) => byAuthor[k].length > 1).every((k) => { const a = docsOf(k), w = a.docs.get(C.nextDoc(a)); return w && w.total - w.got === 1; }) && C.nextDoc(C.progress(ix, [has('Origen', 5)]).get('Origen')) === null);
+
+  /* 証人の声（#852） */
+  const speak = all.map((x) => ({ x, w: C.witnesses(x.r) }));
+  check(`声：表示した引用の著者が1人1件ずつ時代順に並び、先頭が一番古い。ヨセフスは最後（全${all.length}章）`, speak.every(({ x, w }) => {
+    const f = w.filter((e) => e.lane === 'fathers'), j = w.filter((e) => e.lane === 'josephus');
+    return eq(w, f.concat(j)) && f.every((e, i) => !i || f[i - 1].order <= e.order) && new Set(w.map((e) => e.author_en)).size === w.length && eq(new Set(w.map((e) => e.author_en)).size, new Set(x.r.fathers.concat(x.r.background).map((e) => e.author_en)).size)
+      && w.every((e) => { const m = x.r.fathers.concat(x.r.background).filter((y) => y.author_en === e.author_en); return m[0].id === e.id && (e.grade !== 'B' || m.every((y) => y.grade === 'B')); });
+  }));
+  const pastes = ['', 'はじめにことばがあった。すべてのものは、この方によって造られた。', 'あなたがたの光を人々の前で輝かせなさい。天におられるあなたがたの父をあがめるようになるためです。'];
+  check('一行：すべての抜粋で、訳文の部分文字列。60字を超えたら切って「……」、超えなければそのまま', Object.keys(ix.excerpts).every((id) => { const t = jaOf(PI.entry(ix, id).file)[id]; return pastes.every((p) => { const l = C.lineOf(t, p); return l.body.length > 0 && t.includes(l.body) && l.body.length <= 60 && l.text === l.body + (l.cut ? '……' : ''); }); }));
+  const s60 = 'い'.repeat(29) + '、' + 'う'.repeat(29) + '。', s61 = 'い'.repeat(29) + '、' + 'う'.repeat(30) + '。';
+  check('一行の境界：60字はそのまま、61字は読点で切って「……」。読点が無ければ60字で切る', C.lineOf(s60).text === s60 && C.lineOf(s61).text === 'い'.repeat(29) + '……' && C.lineOf('え'.repeat(80)).text === 'え'.repeat(60) + '……');
+  const two = '〔……〕道を。それゆえ、私は彼らに言う。人々の前に、光を輝かせよ、と父は命じた。';
+  check('一行：貼った文と重なる文を選ぶ。重ならなければ、切れ端でない最初の文', C.lineOf(two, pastes[2]).text.startsWith('人々の前に') && C.lineOf(two, '').text === 'それゆえ、私は彼らに言う。');
+  const old = { ...rows[2], id: 'old', created_at: '2026-12-01T00:00:00Z' }, key0 = made[2].r.fathers[0].author_en, m0 = C.firstMeeting(PI, ix, [...rows, old], key0);
+  check('初めての出会い：一番古い行と、そのとき見えていた引用から決める。出会っていなければ null', m0.row.id === 'old' && m0.e.author_en === key0 && old.quotes.some((q) => q.id === m0.e.id) && C.firstMeeting(PI, ix, [], key0) === null);
 
   const e = made[2].r.fathers[0], ja = json(e.file).ja[e.id], text = C.copyText(e, ja);
   const rec = CD.pastelRow({ book: 'ISA', ch: 53 }, Math.min(...e.main), e.id, text);

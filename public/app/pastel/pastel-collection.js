@@ -41,7 +41,39 @@
     const lane = (n) => Index.pick(all.filter((e) => e.lane === n), all.length);
     return { fathers: lane('fathers'), background: lane('josephus') };
   }
-  const authorsOf = (Index, index, rows) => new Set(rows.flatMap((r) => (r.quotes || []).map((q) => Index.entry(index, q.id)).filter((e) => e && e.lane === 'fathers').map((e) => e.author_en)));
+  const authorsOf = (Index, index, rows) => new Set(rows.flatMap((r) => (r.quotes || []).map((q) => Index.entry(index, q.id)).filter(Boolean).map((e) => e.author_en)));
+
+  /* ───────── 証人の声（キュー #852） ─────────
+     表示した引用（r＝{ fathers, background }）の著者を、時代順に1人1件ずつ。ヨセフスは最後に分ける。1件は、その著者の中で先に表示しているもの（直接引用 → 言及）。
+     先頭＝教父のうち最も古い時代の著者（既定の選択） */
+  function witnesses(r) {
+    const one = (list) => [...new Map(list.slice().reverse().map((e) => [e.author_en, e])).values()].sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));
+    return one(r.fathers).concat(one(r.background));
+  }
+  /* 一行：訳文の中の1文をそのまま取り出す（言葉は足さない）。索引は当たりの位置を持たないので、貼った文と漢字まじりの2字の重なりが一番多い文を当たりとする。
+     3つ以上重ならなければ、最初の文。ただし「〔……〕道を。」のような切れ端（10字未満か、欠けの印入り）は飛ばす。60字を超えたら読点で切って「……」を付ける。body＝訳文の部分文字列 */
+  const LINE = 60, HIT = 3;
+  const pairs = (s) => { const m = new Set(), t = s || ''; for (let i = 0; i + 1 < t.length; i++) { const x = t.slice(i, i + 2); if (/^[\p{L}ー々]{2}$/u.test(x) && !/^[ぁ-ん]{2}$/.test(x)) m.add(x); } return m; };
+  function lineOf(ja, pasted) {
+    const all = (ja.match(/[^。！？\n]*[。！？]+[」』〕）”]*|[^。！？\n]+/g) || [ja]).map((s) => s.trim()).filter(Boolean), want = pairs(pasted);
+    let best = null, top = 0;
+    for (const s of all) {
+      const have = [...pairs(s)], n = have.filter((x) => want.has(x)).length, score = n / Math.sqrt(have.length || 1);
+      if (n >= HIT && score > top) { best = s; top = score; }
+    }
+    const s = best || all.find((x) => x.length >= 10 && !x.includes('〔……')) || all[0] || '';
+    if (s.length <= LINE) return { text: s, body: s, cut: false };
+    const at = s.lastIndexOf('、', LINE), body = s.slice(0, at > 0 ? at : LINE);
+    return { text: body + '……', body, cut: true };
+  }
+  /* 初めての出会い：その著者の引用が入った、一番古い行と、そのときの声の1件。索引から無くなっていれば null */
+  function firstMeeting(Index, index, rows, key) {
+    let hit = null;
+    for (const row of rows) if ((!hit || row.created_at <= hit.created_at) && (row.quotes || []).some((q) => (Index.entry(index, q.id) || {}).author_en === key)) hit = row;
+    if (!hit) return null;
+    const e = witnesses(restore(Index, index, hit)).find((x) => x.author_en === key) || hit.quotes.map((q) => Index.entry(index, q.id)).find((x) => x && x.author_en === key);
+    return { row: hit, e };
+  }
 
   /* ───────── ヒートマップ：章ごとに、貼った回数を4段にする（0＝まだ） ───────── */
   const level = (n) => (n >= 5 ? 4 : n >= 3 ? 3 : n);
@@ -74,6 +106,7 @@
   /* ───────── 段階（キュー #851）：著者ごとに、出会った抜粋（重複なし）÷ 索引にある抜粋の総数 ─────────
      0＝まだ、1＝出会い（1件以上）、2＝10%以上、3＝40%以上、4＝80%以上、5＝全部。満たす一番上の段階。索引に無い ID は数えない */
   const STEPS = [10, 40, 80, 100];
+  const need = (total, stage) => (stage <= 1 ? 1 : Math.ceil(total * STEPS[stage - 2] / 100));   /* その段階に入る件数 */
   const stageOf = (got, total) => (got > 0 && total > 0 ? 1 + STEPS.filter((s) => got * 100 >= total * s).length : 0);
   function progress(index, rows) {
     const authorOf = (id) => index.docs[index.excerpts[id][0]];
@@ -81,14 +114,24 @@
     const m = new Map();
     for (const id of Object.keys(index.excerpts)) {
       const d = authorOf(id);
-      if (!m.has(d.author_en)) m.set(d.author_en, { key: d.author_en, name: d.author_ja, got: 0, total: 0 });
+      if (!m.has(d.author_en)) m.set(d.author_en, { key: d.author_en, name: d.author_ja, got: 0, total: 0, docs: new Map() });
       const a = m.get(d.author_en);
-      a.total++;
-      if (met.has(id)) a.got++;
+      const doc = index.excerpts[id][0], w = a.docs.get(doc) || { got: 0, total: 0 };
+      a.docs.set(doc, w);
+      a.total++; w.total++;
+      if (met.has(id)) { a.got++; w.got++; }
     }
     for (const a of m.values()) { a.ratio = a.got / a.total; a.stage = stageOf(a.got, a.total); }
     return m;
   }
+  /* 次の段階が近いか（影を重ねる）：残りが、今の段階の区間の最後の1割か、3件以内の、どちらか大きい方に入ったとき */
+  function near(got, total) {
+    const s = stageOf(got, total);
+    if (s < 1 || s > 4) return false;
+    return need(total, s + 1) - got <= Math.max(3, (need(total, s + 1) - need(total, s)) / 10);
+  }
+  /* 次に埋まる1冊を示す文書：まだ満ちていない文書のうち、残りが一番少ないもの（同じなら索引の順） */
+  const nextDoc = (a) => (near(a.got, a.total) ? [...a.docs].filter(([, w]) => w.got < w.total).sort((x, y) => (x[1].total - x[1].got) - (y[1].total - y[1].got))[0][0] : null);
   /* before → after で段階が上がった著者のうち、最も進んだ1人（段階 → 割合 → ID 順）。初めて出会った著者は「初めての出会い」で知らせるので入れない */
   function grown(index, before, after) {
     const was = progress(index, before);
@@ -119,7 +162,7 @@
     }) }));
   }
 
-  const api = { SOURCE_URL, section, who, copyText, toPlace, toRow, placeText, quoteRefs, restore, authorsOf, level, heat, shelves, stageOf, progress, grown, representative, expand };
+  const api = { SOURCE_URL, section, who, copyText, toPlace, toRow, placeText, quoteRefs, restore, authorsOf, witnesses, lineOf, firstMeeting, level, heat, shelves, stageOf, near, nextDoc, progress, grown, representative, expand };
   root.PastelCollection = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -6,7 +6,7 @@
 <!-- PasteL｜Paste Lines（/pastel、キュー #829）。聖書の行を貼り、箇所に重なる教父の引用を時代順に5件まで見る無料の入口。
      貼った本文が主役。引用は引くだけで、解釈・要約は足さない。未ログインは、貼った本文を送らず、端末にも残さない。ログイン中はアカウントに保存する（#831。app/pastel/pastel-save.js）。
      計測の app-config.js は読み込まない（貼った本文を画面の記録に残さないため）。
-     引き方は app/pastel/pastel-index.js、貼った文からの箇所の特定（#830）は app/pastel/pastel-place.js、画面は app/pastel/pastel-page.js、「集まったもの」は app/pastel/pastel-shelf.js、著者の姿と棚の絵は app/pastel/pastel-figure.js。
+     引き方は app/pastel/pastel-index.js、貼った文からの箇所の特定（#830）は app/pastel/pastel-place.js、画面は app/pastel/pastel-page.js、「集まったもの」と証人の声は app/pastel/pastel-shelf.js、キャラと棚の絵は app/pastel/pastel-figure.js。
      箇所の入力は、特定できない時と、特定した箇所を直す時だけ出す（#pl-place-form の1つだけ）。 -->
 <title>PasteL｜Paste Lines</title>
 <meta name="description" content="聖書の行を貼ると、その箇所を引く教父の言葉が時代順に並びます。日本語は未確認の下訳です。">
@@ -45,15 +45,50 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 .pl-author .pl-src, .pl-intro { display: block; }
 .pl-intro { font-size: var(--text-body); line-height: var(--line-height-reading-prose); margin-top: var(--space-xs); }
 .pl-author > .app-btn { margin-top: var(--space-md); }
-/* 著者の5段階（#851）。絵は app/pastel/pastel-figure.js。色は各レーンの差し色を color で渡す */
-.pl-figure, .pl-shelf, .pl-author .pl-land { color: var(--rule); }
-.pl-figure { float: right; width: 96px; height: 112px; margin: 0 0 var(--space-xs) var(--space-sm); }
-.pl-shelf { display: block; clear: both; width: 100%; max-width: 360px; height: auto; margin-top: var(--space-sm); }
+/* キャラ・証人の声・棚（#851・#852）。絵は app/pastel/pastel-figure.js。棚の色は各レーンの差し色を color で渡す */
+/* 大きい形（pl-scene-pic）は、カードの縁から上へはみ出させて、カードに乗っているように見せる */
+.pl-char, .pl-scene-pic, .pl-still, .pl-face { display: block; flex: none; height: auto; }
+.pl-author .pl-char { float: right; width: 128px; margin: 0 0 var(--space-xs) var(--space-sm); }
+.pl-shelves { display: block; clear: both; padding-top: var(--space-xs); }
+.pl-shelf { display: block; width: 100%; max-width: 420px; height: auto; color: var(--rule); }
+.pl-met { border-top: 1px solid var(--border); margin-top: var(--space-md); }
+.pl-met p { margin-top: 0; }
+.pl-unmet { display: flex; align-items: center; gap: var(--space-md); }
+.pl-unmet .pl-src { display: block; }
+.pl-still { width: 64px; }
+.pl-faces { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.pl-facebtn { box-sizing: border-box; width: 52px; height: 52px; padding: 2px; border: 2px solid var(--border); border-radius: var(--radius-l); background: var(--bg); overflow: hidden; cursor: pointer; }
+.pl-facebtn[aria-pressed="true"] { border-color: var(--rule); }
+.pl-facebtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pl-facebtn.pl-josephus { margin-left: auto; }
+.pl-face { width: 44px; }
+.pl-said { display: flex; align-items: flex-start; gap: var(--space-md); margin-top: var(--space-lg); }
+.pl-said > div { flex: 1; min-width: 0; }
+.pl-said .pl-scene-pic { width: 116px; margin: calc(-1 * var(--space-lg)) 0 0 calc(-1 * var(--space-sm)); }
+.pl-said p.pl-src { margin: 0 0 var(--space-xs); }
+.pl-said .app-btn { margin-top: var(--space-sm); }
+.pl-scene { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-sm) var(--space-md); }
+.pl-meet .pl-list { gap: var(--space-xl); padding-top: var(--space-md); }
+.pl-scene .pl-scene-pic { width: 154px; margin: calc(-1 * var(--space-xl)) 0 0 calc(-1 * var(--space-sm)); }
+.pl-scene > div { flex: 1 1 150px; min-width: 0; }
+.pl-scene > .pl-line { flex-basis: 100%; }
+.pl-scene > div > .pl-src { display: block; }
+.pl-scene .pl-intro { margin-bottom: 0; }
+.pl-voice, .pl-meet { --rule: var(--border-strong); }
+.pl-chips { display: inline-flex; flex-wrap: wrap; gap: var(--space-xs); }
+/* 見本（/pastel?characters） */
+.pl-chars { display: flex; }
+.pl-chars .pl-scene-pic { width: 100%; }
+.pl-chars.is-large { flex-wrap: wrap; justify-content: center; }
+.pl-chars.is-large figure { flex: 0 1 31%; }
+.pl-chars figure { flex: 1 1 0; min-width: 0; margin: 0; text-align: center; font-size: var(--text-caption); color: var(--text-sub); }
+.pl-chars.is-small { display: inline-flex; gap: 2px; margin: 0 var(--space-md) var(--space-sm) 0; }
+.pl-chars.is-small figure { flex: none; }
+.pl-chars.is-small figcaption { display: none; }
+.pl-chars.is-small .pl-char { width: 32px; }
 .pl-rep { border-top: 1px solid var(--border); margin-top: var(--space-sm); padding-top: var(--space-sm); }
 .pl-rep .pl-quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
 .pl-q { border-top: 1px solid var(--border); padding-top: var(--space-sm); }
-.pl-rest { margin-top: var(--space-sm); }
-.pl-rest > .pl-list { margin-top: var(--space-sm); }
 .pl-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-sm); width: 100%; min-width: 0; padding: var(--space-xs) 0; }
 .pl-row-t { flex: 1 1 100%; order: 1; font-size: var(--text-caption); color: var(--text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pl-row time { margin-left: auto; }
@@ -116,7 +151,6 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
         <p class="pl-text" id="pl-pasted"></p>
         <div class="pl-save" id="pl-save" hidden>
             <span id="pl-save-t" role="status"></span>
-            <span id="pl-first" role="status" hidden></span>
             <span id="pl-grown" role="status" hidden></span>
             <button class="app-btn app-btn--sm" id="pl-save-go" type="button" hidden>アカウントに保存する</button>
         </div>
@@ -124,6 +158,8 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 
     <div id="pl-result" hidden>
         <button class="app-btn app-btn--row pl-again" id="pl-again" type="button">別の箇所を貼る</button>
+        <section class="pl-lane pl-voice" id="pl-voice" aria-label="今回出会った証人"></section>
+        <section class="pl-lane pl-meet" id="pl-meet" aria-label="初めての出会い" hidden></section>
         <section class="pl-lane pl-fathers" id="pl-fathers" aria-label="教父の引用"></section>
         <section class="pl-lane pl-josephus" id="pl-josephus" aria-label="背景：ヨセフス"></section>
         <footer class="pl-foot" id="pl-foot">

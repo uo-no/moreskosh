@@ -176,6 +176,51 @@
     --pastel-heat-2: #86b0d3;
     --pastel-heat-3: #5a8dba;
     --pastel-heat-4: var(--pastel-fathers);
+    /* キャラの色（#852）：キャラはこの色だけで描く。色値はここにだけ書き、増やさない（検査：tests/verify-pastel-character.cjs） */
+    --pastel-fig-skin-1: #FFD9B3;
+    --pastel-fig-skin-2: #F0B27A;
+    --pastel-fig-skin-3: #C47F4A;
+    --pastel-fig-hair-1: #4A2C14;
+    --pastel-fig-hair-2: #8A5A33;
+    --pastel-fig-hair-3: #D9B36A;
+    --pastel-fig-hair-4: #EDE6DA;
+    --pastel-fig-blue-light: #A8DCFF;
+    --pastel-fig-blue-base: #38A3F5;
+    --pastel-fig-blue-deep: #1463C7;
+    --pastel-fig-accent-terracotta: #F0562B;
+    --pastel-fig-accent-sage: #3FA34D;
+    --pastel-fig-accent-ochre: #F2B705;
+    --pastel-fig-accent-lavender: #7C5CFC;
+    --pastel-fig-accent-teal: #00A99D;
+    --pastel-fig-accent-rose: #F04E8C;
+    --pastel-fig-accent-taupe: #C47B3A;
+    --pastel-fig-accent-slate: #3D6FD1;
+    --pastel-fig-sand-light: #FFE3A3;
+    --pastel-fig-sand-base: #F7BC4F;
+    --pastel-fig-sand-deep: #D98A1F;
+    --pastel-fig-bg-circle: #DFF2FF;
+    --pastel-fig-shadow: #A9C6DE;
+    --pastel-fig-ink: #1E2A30;
+    --pastel-fig-eye-white: #FFFFFF;
+    --pastel-fig-cheek: #FF9E8F;
+    --pastel-fig-paper: #FFF3D6;
+    --pastel-fig-wood: #9C6642;
+    --pastel-fig-encounter: #9FB8CC;
+    /* 大きい形だけで使う：クリームの背景と、陰影の面（仕様F）。陰影は基調色と、この対応する1色の2段階まで */
+    --pastel-fig-bg-cream: #FFF6E8;
+    --pastel-fig-skin-1-shade: #F2BE8F;
+    --pastel-fig-skin-2-shade: #D98F52;
+    --pastel-fig-skin-3-shade: #A05F33;
+    --pastel-fig-paper-shade: #F0D9A8;
+    --pastel-fig-wood-shade: #7A4A2A;
+    --pastel-fig-accent-terracotta-shade: #C93E1B;
+    --pastel-fig-accent-sage-shade: #2C7A38;
+    --pastel-fig-accent-ochre-shade: #C98F02;
+    --pastel-fig-accent-lavender-shade: #5A3ED6;
+    --pastel-fig-accent-teal-shade: #007F76;
+    --pastel-fig-accent-rose-shade: #C9336E;
+    --pastel-fig-accent-taupe-shade: #9A5C26;
+    --pastel-fig-accent-slate-shade: #2A529E;
 
     /* ── Focus ring（キーボードフォーカス輪郭）── */
     --focus-ring: var(--text);
