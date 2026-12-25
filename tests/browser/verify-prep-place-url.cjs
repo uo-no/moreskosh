@@ -256,7 +256,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         check('E ご利用の状態（/account と同じ判定）と /account への導線（#647：導線は右上のアカウントのアイコンのメニューの1か所。ご利用中は欄にボタンを重ねない）', /月額プランをご利用中です/.test(plan) && (await page.$$('#dsh-mi-account[href^="/account"]')).length === 1 && await page.$eval('#dsh-plan-go', (a) => a.hidden), plan);
         check('E 他人のデータは出ない', !/MARK643B/.test(await page.textContent('body')));
         const heads = await page.$$eval('#dsh-in h2', (hs) => hs.filter((h) => h.offsetParent).map((h) => h.textContent));
-        check('E 統計や飾りなし（#738：記録があるので テーマ・語のカードは出さない）', JSON.stringify(heads) === JSON.stringify(['別の箇所を開く', '最近の備え', '過去の記録を探す']), JSON.stringify(heads));
+        check('E 統計や飾りなし（#738：記録があるので テーマ・語のカードは出さない）', JSON.stringify(heads) === JSON.stringify(['別の箇所を開く', '履歴', '過去の記録を探す']), JSON.stringify(heads));
         check('E タイトルに FishGate（#671：「ダッシュボード」の文字は外した。compare の名が無い）', (await page.title()) === 'FishGate');
         check('E 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
         check('E 読み込むのは自分の一覧だけ（書き込みなし）', !log.some((r) => r.method !== 'GET' && r.method !== 'OPTIONS' && !/touch_last_active|is_student|is_monitor|is_trial/.test(r.path)), log.filter((r) => r.method !== 'GET').map((r) => r.method + r.path).join(' '));

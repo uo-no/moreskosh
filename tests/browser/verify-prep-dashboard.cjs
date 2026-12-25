@@ -3,12 +3,12 @@
  * verify-prep-dashboard.cjs — FishGate のホーム（キュー #671。#738 で「続きから」を主役に組み替え）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium（ログイン中）で確かめる。
- *   D1. 1カラム：FishGate とアカウント → 続きから → 別の箇所を開く → 最近の備え → 過去の記録を探す → ご利用の状態1行。
+ *   D1. 1カラム：FishGate とアカウント → 続きから → 別の箇所を開く → 履歴 → 過去の記録を探す → ご利用の状態1行。
  *       見出しに「ダッシュボード」の文字が無い。左レール・メニュー・語のカードが無い。有彩色が無い
  *   D2. 箇所入力：「ルカ 1:1–2」等が箇所URLへ移る。読めない入力は書き方の例つきの知らせをその場に出して留まる
  *   D3. 続きからカード：箇所名・記録の内訳・自分の訳文の置き場所・最後に触れた日。カードを押すとワークスペースが開く
- *   D4. 最近の備え：続きからの範囲は重ねず、最近触った順に最大5件。最近見た箇所（viewed_items）は読まない
- *   D5. 初めての面（続きも記録も無い）：箇所の入力が主役、下に「テーマから開く」。最近の備え・過去の記録を探すは出さない
+ *   D4. 履歴：続きからの範囲は重ねず、最近触った順に最大5件。最近見た箇所（viewed_items）は読まない
+ *   D5. 初めての面（続きも記録も無い）：箇所の入力が主役、下に「テーマから開く」。履歴・過去の記録を探すは出さない
  *   D6（#840）. スマホ幅：続きから→履歴→過去の記録を探す。下部ナビ・「読む」「書き出す」なし。箇所の入力は画面下に固定した1つだけ。はみ出しなし、末尾が枠に隠れない
  *   D12（#840）. 履歴は件数で切らず最後まで見られ、行でワークスペースが開く。学生の申告の行は入力の下（あるときだけ）。キーボードの上に入力が残る。幅をまたいでも崩れない
  *   D7. 記録の読み込みに失敗しても、続きからと失敗の文を出して崩れない
@@ -124,7 +124,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await waitReady(page);
       await shot(page, `home-${name.toLowerCase()}-regular.png`);
       const d = await read(page);
-      check(`D1 ${name}：順は ${name === 'PC' ? '続きから→別の箇所→最近の備え' : '続きから→履歴'}→過去の記録を探す→ご利用の状態`, d.secs.join() === (name === 'PC' ? ORDER : ORDER_SP) && d.heads.join() === (name === 'PC' ? '別の箇所を開く,最近の備え,過去の記録を探す' : '履歴,過去の記録を探す'), JSON.stringify({ secs: d.secs, heads: d.heads }));
+      check(`D1 ${name}：順は ${name === 'PC' ? '続きから→別の箇所→履歴' : '続きから→履歴'}→過去の記録を探す→ご利用の状態`, d.secs.join() === (name === 'PC' ? ORDER : ORDER_SP) && d.heads.join() === (name === 'PC' ? '別の箇所を開く,履歴,過去の記録を探す' : '履歴,過去の記録を探す'), JSON.stringify({ secs: d.secs, heads: d.heads }));
       check(`D1 ${name}：h1 は FishGate、「ダッシュボード」の文字なし、1カラム、左レール・語のカード・テーマなし、差し色（琥珀・黄土）以外の有彩色なし、はみ出しなし`, d.h1 === 'FishGate' && d.title === 'FishGate' && !d.dash && d.rail === 0 && !d.words && !d.themes.length && !d.hero && !d.green.length && d.over <= 0 && d.wMain <= 672, JSON.stringify(d));
       check(`D3 ${name}：続きからに箇所名・記録の内訳・自分の訳文の置き場所・最後に触れた日`, d.cont && d.cont.href === '/prep/luk/1-1-4' && d.cont.t === 'ルカ 1:1–4'
         && d.cont.m.join('|') === `記録：語カード 1・メモ 1・並行箇所 1・相互参照 1・検索から 1・『調べる』から 1|自分の訳文：あり（この端末）|最後に触れた日：${md(0)}`, JSON.stringify(d.cont));
@@ -177,7 +177,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       check(`D8 ${name}：エラーなし`, page.errors.length === 0, page.errors.join(' | '));
       await ctx.close();
     }
-    /* 記録だけある（続きが無い）：最近の備えの先頭を続きからに出す */
+    /* 記録だけある（続きが無い）：履歴の先頭を続きからに出す */
     {
       const { ctx, page } = await open(browser, SP, { last: null, items: ITEMS });
       await page.goto(base + '/prep/dashboard');
@@ -186,7 +186,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       check('D3 続きが無く記録があるときは、最後に触れた箇所を続きからに出し、テーマは出さない', d.cont && d.cont.href === '/prep/rom/8-28' && d.rows.length === 6 && d.rows.every((r) => r.href !== '/prep/rom/8-28') && !d.hero && !d.themes.length, JSON.stringify(d));
       await ctx.close();
     }
-    /* 続きだけある（記録が無い）：最近の備え・過去の記録を探すは出さない */
+    /* 続きだけある（記録が無い）：履歴・過去の記録を探すは出さない */
     {
       const { ctx, page } = await open(browser, SP, { last: '/prep/mat/5-3-12', items: [] });
       await page.goto(base + '/prep/dashboard');
@@ -307,7 +307,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
         const a = await read(page);
         await page.setViewportSize(SP); await page.waitForTimeout(200);
         const b = await read(page);
-        check('D12 幅をまたぐと並びが替わり、入力中の文字は残る', a.secs.join() === ORDER && a.rows.length === 5 && a.heads.includes('最近の備え') && b.secs.join() === ORDER_SP && b.rows.length === 15 && b.dock.in && (await page.inputValue('#dsh-q')) === 'ルカ', JSON.stringify({ a: a.secs, b: b.secs }));
+        check('D12 幅をまたぐと並びが替わり、入力中の文字は残る', a.secs.join() === ORDER && a.rows.length === 5 && a.heads.includes('履歴') && b.secs.join() === ORDER_SP && b.rows.length === 15 && b.dock.in && (await page.inputValue('#dsh-q')) === 'ルカ', JSON.stringify({ a: a.secs, b: b.secs }));
       }
       const href = await page.$eval('#dsh-recent li:last-child .dsh-item', (e) => e.getAttribute('href'));
       await Promise.all([page.waitForURL((u) => u.pathname === href, { timeout: 15000 }), page.click('#dsh-recent li:last-child .dsh-item')]);

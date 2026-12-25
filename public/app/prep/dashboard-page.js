@@ -4,9 +4,9 @@
  * ホームはワークスペースの外。どの箇所のワークスペースを開くかを選ぶ入口だけで、本文を読んだり調べたりはしない。上から：
  *   ① 続きから：最後の箇所（この端末の prep_last_place_v1 と、アカウントの prep_places の新しい方。#740）。箇所名・記録の内訳（種類ごと。ハイライトは数えない）・
  *      自分の訳文の有無と置き場所（アカウント／この端末）・最後に触れた日。カード全体でそのワークスペースを開く。
- *      最後の箇所が無く記録はあるとき（別の端末で備えた等）は、最近の備えの先頭をここに大きく出す。
+ *      最後の箇所が無く記録はあるとき（別の端末で備えた等）は、履歴の先頭をここに大きく出す。
  *   ② 別の箇所を開く：箇所専用の自由入力（表記解析は app/prep/place-input.js）。読めなければ書き方の例をその場に出す。語の検索とは混ぜない。
- *   ③ 最近の備え（備えの棚、#768）：記録・自分の訳文のある箇所を最近触った順に最大5件の、押せるカード。続きからの範囲の記録は重ねない。無ければ枠ごと出さない。
+ *   ③ 履歴（備えの棚、#768）：記録・自分の訳文のある箇所を最近触った順に最大5件の、押せるカード。続きからの範囲の記録は重ねない。無ければ枠ごと出さない。
  *   ④ 状態の1行（記録・保存した探し方の件数）と、過去の記録を探す：箇所と記録の中身で探し、その箇所の記録の面を開く（#m=collected）。
  *      記録が1件も無ければ、状態の1行ごと出さない（#770）。
  *   ⑤ ご利用の状態：最下部に小さく1行。判定は Account.prepAccess() の1か所のまま。
@@ -16,7 +16,7 @@
  *   おすすめ・統計・お知らせ・最近見た箇所（viewed_items）・語のカードは置かない。
  * 材料は「最後の箇所」、既存の記録（アカウントの collected_items）、端末の自分の訳文、アカウントの prep_places（#740：最後の箇所と、
  *   自分の訳文のある章と直した時刻。app/prep/place-sync.js）。順序は記録と訳文の更新時刻で決まるので、端末をまたいでそろう。
- *   続きからと最近の備えを消す操作は、アカウント設定（/account）にある（#770）。
+ *   続きからと履歴を消す操作は、アカウント設定（/account）にある（#770）。
  * 未ログインではデータを読まず、ログインの案内だけを出す。
  */
 (function () {
@@ -118,7 +118,7 @@
       + `<span class="dsh-card-p">${esc(cardPlace(t))}</span><span class="dsh-card-l">${esc(t.line)}</span></a></li>`).join('');
   }
 
-  /* ───────── ①③ 続きから・最近の備え ───────── */
+  /* ───────── ①③ 続きから・履歴 ───────── */
   const RECENT_MAX = 5;
   const KIND_LABEL = { word_card: '語カード', memo: 'メモ', passage: '記録した節', parallel: '並行箇所', xref: '相互参照', search: '検索から', pastel: 'PasteL の引用', lookup: '『調べる』から' };   /* #692：ハイライトから記録した節も記録として数える（ハイライト自体は数えない）。#709：記録タブに出る記録は kind で除外せず全部数える。translation は件数でなく「自分の訳文」として別に出す */
   const PLACE_RE = /^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}$/;
@@ -279,7 +279,6 @@
 
     const recentSec = $('dsh-recent-sec');
     const failed = state === 'failed';
-    $('dsh-recent-h').textContent = mob ? '履歴' : '最近の備え';
     $('dsh-recent').innerHTML = (groups.length ? (mob ? `<ul class="dsh-list">${groups.map((g) => historyRow(g, state)).join('')}</ul>` : `<ul class="dsh-shelf">${groups.map((g) => groupCard(g, state)).join('')}</ul>`) : '') + (failed && !cont ? failP : '');
     $('dsh-shelf-notes').innerHTML = state === 'loading' ? '' : shelfNotes((cont ? [cont] : []).concat(mob ? [] : groups));   /* スマホ幅の履歴の行には訳文の置き場所を書かないので、注記は続きからの分だけ */
     recentSec.hidden = !groups.length && !(failed && !cont);

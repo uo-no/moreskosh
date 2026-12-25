@@ -389,8 +389,8 @@
   $('acct-shelf').addEventListener('change', (ev) => { window.ShelfLink.set(ev.target.value); });
   window.ShelfLink.link(() => { $('acct-shelf').value = window.ShelfLink.get(); });
 
-  /* ───────── 続きからと最近の備えを消す（#740。#770：ホームから移した） ─────────
-     消すのは保存してある「最後の箇所」と「最近の備え」だけ（アカウントと端末）。記録と自分の訳文は消えない */
+  /* ───────── 続きからと履歴を消す（#740。#770：ホームから移した） ─────────
+     消すのは保存してある「最後の箇所」と「履歴」だけ（アカウントと端末）。記録と自分の訳文は消えない */
   const PP = window.PrepPlaces;
   let clearUndo = null;
   function clearSay(text) {
