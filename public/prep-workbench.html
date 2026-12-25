@@ -291,7 +291,8 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-fs-2 .cmp-textlike { --cmp-gk: calc(var(--text-body-lg) * 1.3); --cmp-tr: var(--text-body-lg); }
 .cmp-verse { display: flex; align-items: baseline; gap: var(--space-sm); padding: var(--space-sm) 0 var(--space-md); border-bottom: 1px solid var(--border-soft); }   /* #660：節の間を少し広く */
 .cmp-verse-b { flex: 1; min-width: 0; }
-.cmp-vh { flex: 0 0 auto; min-width: 1.8em; font: inherit; font-size: var(--text-caption); color: var(--text-sub); background: none; border: none; border-radius: var(--radius-s); padding: 2px; cursor: pointer; text-align: right; }
+.cmp-vh { position: relative; flex: 0 0 auto; min-width: 1.8em; font: inherit; font-size: var(--text-caption); color: var(--text-sub); background: none; border: none; border-radius: var(--radius-s); padding: 2px; cursor: pointer; text-align: right; }
+.cmp-vh::after { content: ""; position: absolute; inset: 0 -2px; }   /* #833：番号の見た目は変えず、押せる幅だけ 24px に広げる */
 .cmp-vh:hover { color: var(--accent-dark); }
 .cmp-vh.cmp-vsel { color: var(--accent-dark); font-weight: var(--weight-bold); background: var(--accent-light); }
 /* #616：「1節を選ぶ」の押下状態（選択中の節）は枠でもはっきり示す */
@@ -522,8 +523,7 @@ a.cmp-btn { text-decoration: none; }
 .cmp-run-v { border-radius: var(--radius-s); }
 .cmp-run-tr .cmp-run-v.cmp-vsel { background: var(--highlight-light); }
 .cmp-vh.cmp-vh-in { display: inline; min-width: 0; padding: 0 2px; vertical-align: super; font-family: var(--font-ui); font-size: var(--text-caption); line-height: 1; text-align: left; }
-.cmp-vh.cmp-vh-in { position: relative; }
-.cmp-vh.cmp-vh-in::after { content: ""; position: absolute; inset: -6px -4px; }   /* キュー #784：番号の字の大きさは変えず、押せる範囲だけ広げる */
+.cmp-vh.cmp-vh-in::after { content: ""; position: absolute; inset: -6px 0 -6px auto; width: max(26px, 100% + 8px); }   /* キュー #784・#833：番号の字の大きさは変えず、押せる範囲だけ広げる（実測で幅 24px 以上。短い冠詞などが続くので後ろの語には重ねず、前の節の終わりの側へ広げる） */
 .cmp-run-wo .cmp-run-v { align-self: flex-start; }
 /* 著者プロファイル（#548）：語義ごとの著者別の用例数。横棒は語義内の最大件数を基準にした長さ。今の書の著者を強調 */
 .cmp-acards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
@@ -699,7 +699,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-sheet-p .cmp-mat-g { margin: var(--space-md) 0 0; font-size: var(--text-caption); color: var(--text-sub); }
   .cmp-sheet-p .cmp-mat-act { margin: var(--space-sm) 0 0; }
   .cmp-sheet-p .cmp-mat-pre { margin: var(--space-xs) 0 0; }
-  .cmp-sheet-p legend:not(.cmp-vh-only) { font-size: var(--text-caption); color: var(--text-sub); font-weight: normal; padding-top: var(--space-xs); }
+  .cmp-sheet-p legend:not(.app-vh) { font-size: var(--text-caption); color: var(--text-sub); font-weight: normal; padding-top: var(--space-xs); }
   .cmp-sheet-p .cmp-note { font-size: var(--text-caption); }
   /* #723：「…」のメニュー（シート）と書き出す（シート） */
   .cmp-settings.cmp-msheet { position: fixed; inset: 0; z-index: 45; width: auto; max-height: none; overflow: visible; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: var(--text-body); }
@@ -895,7 +895,6 @@ a.cmp-btn { text-decoration: none; }
 .cmp-memo-in { flex: none; }   /* 16px 未満だと iOS が入力時に画面を拡大する */
 .cmp-memo-save { align-self: stretch; }
 .cmp-dockl { display: none; }   /* PC 幅では出さない（スマホの規則は上の @media の中。:not([hidden]) で上書き） */
-.cmp-vh-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; padding: 0; margin: -1px; }
 .cmp-place-b:focus-visible, .cmp-mat-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .red-note-x { float: right; margin: -6px -4px 0 var(--space-xs); }
 
@@ -1071,6 +1070,7 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 </head>
 <body>
 <div class="cmp-root" id="cmp-root">
+  <h1 class="app-vh" id="cmp-h1" hidden></h1>
   <header class="cmp-bar" id="cmp-bar" aria-label="箇所"></header>
   <div class="cmp-chips" id="cmp-chips" role="region" aria-label="残した箇所" hidden></div>
   <div class="cmp-look" id="cmp-look" hidden></div>

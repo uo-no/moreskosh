@@ -2354,6 +2354,13 @@ animation: ac-blink 1.2s ease-in-out infinite;
 .verse-pair-left  { border-radius: var(--radius-s) 0 0 var(--radius-s); }
 .verse-pair-right { border-radius: 0 var(--radius-s) var(--radius-s) 0; }
 .verse-block.selected { background: var(--accent-light); }
+/* #833：本文のキーボード操作（reading-keys.js）。scroll-margin は下部バーや上端に隠れないためのゆとり */
+[data-reading-key] { scroll-margin: var(--space-lg) 0 76px; }
+[data-reading-key]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-s); }
+[data-reading-key="verse"]:focus-visible { outline-offset: -2px; }
+/* 章の見えない見出し。流れの中に置き、高さは打ち消す（absolute だとスクロール領域の外へはみ出す） */
+.chapter-h.app-vh { position: static; width: auto; margin: 0 0 -1px; user-select: none; }
+.compare-chapter-block > .chapter-h { grid-column: 1 / -1; }
 /* Phase 2A: chapter container */
 .chapter-block:first-child .chapter-header { display: none; }
 .chapter-header {
@@ -2382,6 +2389,9 @@ animation: ac-blink 1.2s ease-in-out infinite;
     transition: color var(--transition-fast), opacity var(--transition-fast);
     -webkit-tap-highlight-color: transparent;
 }
+/* #833：番号の見た目は変えず、押せる幅だけ 24px に広げる */
+.v-num.verse-anchor { position: relative; }
+.v-num.verse-anchor::after { content: ""; position: absolute; inset: 0 -2px; }
 .v-num.verse-anchor:hover,
 .v-num.verse-anchor[aria-expanded="true"] { color: var(--accent-dark); }
 .reading-hint-popover {
@@ -5761,7 +5771,8 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
         .mpill-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
         .mpill-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .mpill-chev { flex: none; font-size: 0.7em; opacity: 0.5; }
-        .mpill-loc { flex: 1 1 auto; }
+        /* #833：幅が足りないときは読み方の名前が先に縮み、箇所は残す（上限は、読み方のボタンに 44px を残した幅） */
+        .mpill-loc { flex: 1 0 auto; max-width: calc(100% - 44px - 44px - 6px); }
         .mpill-mode { flex: 0 1 auto; margin-left: 2px; border-left: 1px solid var(--border); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; font-weight: 500; }
         .mpill-more { flex: none; width: 44px; padding: 0; justify-content: center; margin-left: auto; border-left: 1px solid var(--border); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.04em; }
         /* 本文の最後の行がピルに隠れない（FAB 用の 80px をピル用に置き換え） */
@@ -6180,7 +6191,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                 <!-- 言語トグル: PC はヘッダー右端に常時表示（≤900px では CSS で隠し、FAB メニュー内に出す） -->
                 <div id="header-lang-toggle">
                     <div class="lang-dd " data-lang-dd>
-                        <button type="button" class="lang-dd-btn app-btn app-btn--sm" aria-haspopup="true" aria-expanded="false" aria-label="Language"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
+                        <button type="button" class="lang-dd-btn app-btn app-btn--sm" aria-haspopup="true" aria-expanded="false" aria-label="言語：日本語"><svg class="ui-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
                         <div class="lang-dd-panel app-menu" role="menu" hidden>
                             <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
                             <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
@@ -6195,6 +6206,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
     </header>
     <div id="app">
         <div id="main-reading-area" class="single-mode" role="main">
+            <h1 class="app-vh" id="reading-h1">聖書</h1>
             <div id="mobile-verse-nav" style="display:none;">
                 <button class="mvn-btn" id="mvn-prev" onclick="_mobileVerseNav(-1)" aria-label="前の節" data-i18n-aria-label="nav.prevVerse">‹</button>
                 <span class="mvn-label"><strong id="mvn-verse-num">1</strong><span data-i18n="ui.verseSuffix"> 節</span></span>
@@ -6288,7 +6300,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                         <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
                     </svg>
                     <div class="lang-dd lang-dd--up lang-dd--fab" data-lang-dd>
-                        <button type="button" class="lang-dd-btn app-btn app-btn--sm" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
+                        <button type="button" class="lang-dd-btn app-btn app-btn--sm" aria-haspopup="true" aria-expanded="false" aria-label="言語：日本語"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
                         <div class="lang-dd-panel app-menu" role="menu" hidden>
                             <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
                             <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
@@ -6432,7 +6444,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
         <div class="info-lang-row" role="group" aria-label="Language">
             <span class="info-lang-label" data-i18n="menu.language">言語</span>
             <div class="lang-dd lang-dd--inline" data-lang-dd>
-                        <button type="button" class="lang-dd-btn app-btn app-btn--sm" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
+                        <button type="button" class="lang-dd-btn app-btn app-btn--sm" aria-haspopup="true" aria-expanded="false" aria-label="言語：日本語"><span data-lang-cur>日本語</span><span class="lang-dd-caret" aria-hidden="true">▾</span></button>
                         <div class="lang-dd-panel app-menu" role="menu" hidden>
                             <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="ja" onclick="I18N.setLang('ja')">日本語</button>
                             <button type="button" role="menuitem" class="lang-dd-opt app-menu-item" data-lang-btn="en" onclick="I18N.setLang('en')">English</button>
@@ -6489,6 +6501,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
 <script src="../app/ui/mobile-verse-view.js" defer></script>
 <script src="../app/ui/reading-support.js" defer></script>
 <script src="../app/ui/mobile-nav.js" defer></script>
+<script src="../app/ui/reading-keys.js" defer></script>
 <script src="../app/boot.js" defer></script>
 <script src="../assets/js/app-config.js" defer></script>
 <script src="../assets/js/app-storage.js" defer></script>
@@ -6536,10 +6549,10 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
     </div>
     <div class="hl-picker-main">
         <div class="hl-picker-row">
-            <button class="hl-picker-swatch" data-color="yellow" onclick="_hlColorSelected('yellow')" title="黄"></button>
-            <button class="hl-picker-swatch" data-color="blue"   onclick="_hlColorSelected('blue')"   title="青"></button>
-            <button class="hl-picker-swatch" data-color="green"  onclick="_hlColorSelected('green')"  title="緑"></button>
-            <button class="hl-picker-swatch" data-color="red"    onclick="_hlColorSelected('red')"    title="赤"></button>
+            <button class="hl-picker-swatch" data-color="yellow" onclick="_hlColorSelected('yellow')" title="黄" data-i18n-title="hl.yellow"></button>
+            <button class="hl-picker-swatch" data-color="blue"   onclick="_hlColorSelected('blue')"   title="青" data-i18n-title="hl.blue"></button>
+            <button class="hl-picker-swatch" data-color="green"  onclick="_hlColorSelected('green')"  title="緑" data-i18n-title="hl.green"></button>
+            <button class="hl-picker-swatch" data-color="red"    onclick="_hlColorSelected('red')"    title="赤" data-i18n-title="hl.red"></button>
             <button class="hl-picker-delete" onclick="_hlColorSelected(null)" title="ハイライトを削除" aria-label="ハイライトを削除" data-i18n-title="panel.deleteHighlight" data-i18n-aria-label="panel.deleteHighlight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
         <div class="hl-picker-actions">
