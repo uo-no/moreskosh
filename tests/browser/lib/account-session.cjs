@@ -38,7 +38,11 @@ const PLACES = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/prep_pl
 
 /* /prep を使える条件の確認（#594）：自分のサブスクの状態の読み込みと、学生の判定。何も送らない */
 const ACCESS_CHECK = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/(subscriptions\?|rpc\/is_student$|rpc\/is_monitor$|rpc\/is_trial$)/;
-const ACTIVE_SUB = () => ({ status: 'active', plan: 'monthly', current_period_end: new Date(Date.now() + 20 * 86400e3).toISOString(), cancel_at_period_end: false, updated_at: '2026-12-09T00:00:00Z' });
+/* 「次の更新」の日付は固定する（#846。今日から計算すると dashboard の基準画像が日替わりで変わる）。
+   実際の時計で動く検証でも、時計を 2026-06-15 や 2027年に固定する検証でも「期限内」になる先の日付で、
+   日本時間の正午なので時間帯の境目でも日がずれない。期限切れの検証は各ファイルが自分の行を作る */
+const SUB_PERIOD_END = '2099-01-14T03:00:00.000Z';
+const ACTIVE_SUB = () => ({ status: 'active', plan: 'monthly', current_period_end: SUB_PERIOD_END, cancel_at_period_end: false, updated_at: '2026-12-09T00:00:00Z' });
 
 async function signInContext(ctx) {
   await ctx.route(SB + '/**', (route) => {

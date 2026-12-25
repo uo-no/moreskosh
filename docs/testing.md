@@ -35,4 +35,5 @@ Playwright の版を上げるときは、`package.json`・`run-in-docker.sh`・`
 ## テストを足すとき
 
 - 画面を足す：`verify-visual.cjs` の `SCREENS` に1行。日時・乱数は `screen-env.cjs` が固定する（`Date` だけをずらす。`page.clock` は検索画面が動かなくなるので使わない）。
+- 画面に写る日付は固定値で書く。実際の今日から計算すると、画面を変えていなくても日替わりで FAIL になる（#846。例：`account-session.cjs` の `SUB_PERIOD_END`）。
 - データは `screen-env.cjs` の `ROWS` のような数行にとどめる。大きな固定データを読み込んで差分を作る形にしない（#778 のメモリ不足）。
