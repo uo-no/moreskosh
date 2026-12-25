@@ -220,8 +220,8 @@ transition: opacity var(--transition-fast);
 
     /* compare-mode を強制シングル表示に（769px〜900px：縦積み未満の中間サイズ） */
     /* RF-5: !important を除去し #app で詳細度を上げる。grid は base の
-       compare-mode (1,1,0) と panel-open 系 (1,2,0) に、右列 display:none は
-       base の compare-mode display:block (2,1,0) に、それぞれ勝つため。 */
+       compare-mode (1,1,0) に、右列 display:none は base の
+       compare-mode display:block (2,1,0) に、それぞれ勝つため。 */
     #app #main-reading-area.compare-mode {
         grid-template-columns: 1fr;
         display: flex;
@@ -326,8 +326,7 @@ transition: opacity var(--transition-fast);
 /* ── 768px以下：比較モードを縦積み＋1節表示に ── */
 @media (max-width: 768px) {
     /* RF-5: !important を除去し #app で詳細度を上げる（@900 側と同詳細度で
-       後勝ちし grid-template-columns: unset が勝つ。base の panel-open 系
-       (1,2,0) にも勝つ）。 */
+       後勝ちし grid-template-columns: unset が勝つ）。 */
     #app #main-reading-area.compare-mode {
         display: flex;
         flex-direction: column;
@@ -1317,13 +1316,6 @@ padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-xl);
 background: var(--bg-inset);
 align-self: stretch;
 }
-#main-reading-area.panel-open {
-    grid-template-columns: 1fr 0;
-}
-#main-reading-area.panel-open #parallel-text-area,
-#main-reading-area.panel-open .verse-pair-right {
-    display: none;
-}
 
 #open-panel-btn, #open-source-btn {
 background: transparent; border: none; padding: 0 var(--space-sm); cursor: pointer; color: var(--highlight);
@@ -1486,13 +1478,6 @@ margin-left: auto;
 margin-right: auto;
 }
 
-.rn-ja {
-font-size: var(--text-body);
-color: var(--text-sub);
-font-weight: 400;
-display: block;
-margin-bottom: var(--space-xs);
-}
 .rn-dict-greek {
 font-family: var(--font-greek);
 font-size: var(--text-title);
@@ -3204,9 +3189,6 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     min-width: 0;
     overflow-x: auto;
 }
-#main-reading-area.compare-mode.panel-open {
-    grid-template-columns: 1fr 0;
-}
 /* Phase 3-7-C: compare chapter container — outer grid をスパンし内部に同一比率の2列グリッドを持つ */
 .compare-chapter-block {
     grid-column: 1 / -1;
@@ -3715,27 +3697,6 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     margin-top: 0;
 }
 
-/* header trigger button: desktop のみ表示 */
-#research-open-btn {
-    display: none;
-    align-items: center;
-    gap: var(--space-xs);
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--text-sub);
-    font-size: var(--text-caption);
-    font-family: inherit;
-    padding: var(--space-xs) var(--space-sm);
-    border-radius: var(--radius-s);
-    transition: background var(--transition-fast), color var(--transition-fast);
-}
-#research-open-btn:hover { background: rgba(0,0,0,0.05); color: var(--text-main); }
-#research-open-btn svg { display: block; flex-shrink: 0; }
-@media (min-width: 901px) {
-    #research-open-btn { display: inline-flex; }
-}
-
 /* ══════════════════════════════════════════════════════════════
    MN: Mobile Navigation
    すべての新規要素は display:none（default）→ ≤900px でのみ展開。
@@ -4077,7 +4038,7 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
 /* ── MN: ≤900px アクティブ ── */
 @media (max-width: 900px) {
     /* Desktop breadcrumb / hamburger を隠す */
-    /* RF-4: 前4件は競合が base の同詳細度 (1,0,0) ルールのみで、
+    /* RF-4: 前3件は競合が base の同詳細度 (1,0,0) ルールのみで、
        このブロックが後方定義のため勝つ ― !important を除去。
        #open-panel-btn は残置：JS（closeStudyPanel）が幅に依らず
        インライン display:block を設定する経路があり、≤900px で
@@ -4087,7 +4048,6 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     .header-actions      { display: contents; }
     #header-lang-toggle  { display: none; }
     #global-breadcrumb   { display: none; }
-    #research-open-btn   { display: none; }
     #open-panel-btn      { display: none !important; }
 
     /* Mobile header compact（base rule padding: 3px 40px の左右を上書き。#377 で上下 4px → 3px、高さ 53px → 51px） */

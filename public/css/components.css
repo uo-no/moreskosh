@@ -138,7 +138,6 @@
 .app-btn--dashed { border-style: dashed; color: var(--text-sub); background: transparent; }
 .app-btn--dashed.is-done { border-style: solid; }   /* 記録し終えたもの */
 .app-btn--strong { font-weight: var(--weight-semibold); }
-.app-btn--quiet { color: var(--text-sub); background: var(--bg-panel); border-color: var(--border); }
 .app-btn--ghost { background: transparent; border-color: transparent; }
 .app-btn--icon { width: 40px; padding: 0; flex: none; }
 .app-btn--row { display: flex; width: 100%; min-height: 48px; justify-content: flex-start; text-align: left; white-space: normal; border-radius: var(--radius-m); }

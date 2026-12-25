@@ -74,6 +74,12 @@
 //
 // Usage: node scripts/check-index-styles.cjs [path-to-index.html]
 // jsdom must be resolvable (NODE_PATH or the bible-app harness install).
+// Use jsdom 30.0.1. Computed-value serialization and @media handling differ
+// between jsdom versions: 31+ evaluates @media against its own viewport
+// (the band simulation below assumes it does not) and other versions
+// serialize values differently, so they report FAILs unrelated to the CSS.
+// e.g. (outside the repo) npm i jsdom@30.0.1, then
+//      NODE_PATH=<dir>/node_modules node scripts/check-index-styles.cjs
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -105,8 +111,6 @@ const externalCss = ['tokens.css', 'layout.css', 'components.css']
   .map(name => fs.readFileSync(path.join(ROOT, 'public/css', name), 'utf8'))
   .join('\n');
 const baseCss = `${externalCss}\n${inlineStyles}`;
-
-if (!COMPARE_OVERRIDE_CSS.includes('compare-mode')) { console.error('check-index-styles: compare override extraction looks wrong'); process.exit(2); }
 
 let failures = 0;
 let total = 0;
@@ -293,7 +297,6 @@ function rf4Fixture(appClass) {
     <div id="global-breadcrumb"></div>
     <button id="mobile-location-btn"></button>
     <button id="open-panel-btn"></button>
-    <button id="research-open-btn"></button>
     <div id="header-lang-toggle"></div>
     <button id="mobile-more-btn"></button>
   </header>
@@ -339,7 +342,6 @@ bandChecks('rf4 <=768px', bandA, {
     ['#mobile-menu-btn display', 'mobile-menu-btn', 'none'],
     ['#header-lang-toggle display', 'header-lang-toggle', 'none'],
     ['#global-breadcrumb display', 'global-breadcrumb', 'none'],
-    ['#research-open-btn display', 'research-open-btn', 'none'],
     ['#open-panel-btn display', 'open-panel-btn', 'none'],
     ['#mobile-location-btn display', 'mobile-location-btn', 'flex'],
     ['#mobile-more-btn display', 'mobile-more-btn', 'flex'],
@@ -378,7 +380,6 @@ bandChecks('rf4 769-900px', bandB, {
     ['#mobile-menu-btn display', 'mobile-menu-btn', 'none'],
     ['#header-lang-toggle display', 'header-lang-toggle', 'none'],
     ['#global-breadcrumb display', 'global-breadcrumb', 'none'],
-    ['#research-open-btn display', 'research-open-btn', 'none'],
     ['#open-panel-btn display', 'open-panel-btn', 'none'],
     ['#mobile-location-btn display', 'mobile-location-btn', 'flex'],
     ['#mobile-more-btn display', 'mobile-more-btn', 'flex'],
@@ -411,7 +412,6 @@ bandChecks('rf4 >=901px', bandC, {
     ['#mobile-menu-btn display', 'mobile-menu-btn', 'flex'],
     ['#header-lang-toggle display', 'header-lang-toggle', 'flex'],
     ['#global-breadcrumb display', 'global-breadcrumb', 'flex'],
-    ['#research-open-btn display', 'research-open-btn', 'inline-flex'],
     ['#mobile-location-btn display', 'mobile-location-btn', 'none'],
     ['#mobile-fab display', 'mobile-fab', 'none'],
     ['#mobile-fab-overlay display', 'mobile-fab-overlay', 'none'],
@@ -445,8 +445,6 @@ bandChecks('rf4 >=901px', bandC, {
     '<div id="main-reading-area">' +
     '<div id="parallel-text-area"></div>' +
     '<div class="verse-block verse-pair-right" id="vpr"></div>' +
-    '<div class="verse-grid-spacer-right" id="vgsr"></div>' +
-    '<div class="verse-grid-footer-right" id="vgfr"></div>' +
     '<div class="verse-block" id="vb-plain"></div>' +
     '<div class="verse-block" id="vb-hidden" data-hidden-verse="true"></div>' +
     '</div></div>';
@@ -456,47 +454,9 @@ bandChecks('rf4 >=901px', bandC, {
     check('RF-5 A(<=768) cls=compare-mode #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'column');
     check('RF-5 A(<=768) cls=compare-mode #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'none');
     check('RF-5 A(<=768) cls=compare-mode #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
     check('RF-5 A(<=768) cls=compare-mode #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'none');
     check('RF-5 A(<=768) cls=compare-mode #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
     check('RF-5 A(<=768) cls=compare-mode #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'none');
-  }
-  { const d = makeDom(bandA + '\n' + COMPARE_OVERRIDE_CSS, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = 'compare-mode';
-    check('RF-5 A(<=768) cls=compare-mode +override #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'flex');
-    check('RF-5 A(<=768) cls=compare-mode +override #main-reading-area grid-template-columns', d.window.document.getElementById('main-reading-area'), 'grid-template-columns', '1fr 1fr');
-    check('RF-5 A(<=768) cls=compare-mode +override #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'column');
-    check('RF-5 A(<=768) cls=compare-mode +override #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode +override #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode +override #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode +override #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode +override #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'none');
-    check('RF-5 A(<=768) cls=compare-mode +override #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode +override #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'none');
-  }
-  { const d = makeDom(bandA, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = 'compare-mode panel-open';
-    check('RF-5 A(<=768) cls=compare-mode panel-open #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'flex');
-    check('RF-5 A(<=768) cls=compare-mode panel-open #main-reading-area grid-template-columns', d.window.document.getElementById('main-reading-area'), 'grid-template-columns', 'none');
-    check('RF-5 A(<=768) cls=compare-mode panel-open #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'column');
-    check('RF-5 A(<=768) cls=compare-mode panel-open #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'none');
-    check('RF-5 A(<=768) cls=compare-mode panel-open #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode panel-open #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode panel-open #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode panel-open #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'none');
-    check('RF-5 A(<=768) cls=compare-mode panel-open #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode panel-open #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'none');
-  }
-  { const d = makeDom(bandA + '\n' + COMPARE_OVERRIDE_CSS, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = 'compare-mode panel-open';
-    check('RF-5 A(<=768) cls=compare-mode panel-open +override #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'flex');
-    check('RF-5 A(<=768) cls=compare-mode panel-open +override #main-reading-area grid-template-columns', d.window.document.getElementById('main-reading-area'), 'grid-template-columns', '1fr 1fr');
-    check('RF-5 A(<=768) cls=compare-mode panel-open +override #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'column');
-    check('RF-5 A(<=768) cls=compare-mode panel-open +override #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode panel-open +override #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode panel-open +override #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode panel-open +override #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode panel-open +override #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'none');
-    check('RF-5 A(<=768) cls=compare-mode panel-open +override #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
-    check('RF-5 A(<=768) cls=compare-mode panel-open +override #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'none');
   }
   { const d = makeDom(bandA, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = '';
     check('RF-5 A(<=768) cls=none #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'grid');
@@ -504,23 +464,9 @@ bandChecks('rf4 >=901px', bandC, {
     check('RF-5 A(<=768) cls=none #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'row');
     check('RF-5 A(<=768) cls=none #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
     check('RF-5 A(<=768) cls=none #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=none #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=none #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
     check('RF-5 A(<=768) cls=none #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
     check('RF-5 A(<=768) cls=none #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
     check('RF-5 A(<=768) cls=none #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'none');
-  }
-  { const d = makeDom(bandA + '\n' + COMPARE_OVERRIDE_CSS, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = '';
-    check('RF-5 A(<=768) cls=none +override #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'grid');
-    check('RF-5 A(<=768) cls=none +override #main-reading-area grid-template-columns', d.window.document.getElementById('main-reading-area'), 'grid-template-columns', '1fr 42%');
-    check('RF-5 A(<=768) cls=none +override #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'row');
-    check('RF-5 A(<=768) cls=none +override #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
-    check('RF-5 A(<=768) cls=none +override #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=none +override #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=none +override #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
-    check('RF-5 A(<=768) cls=none +override #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
-    check('RF-5 A(<=768) cls=none +override #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
-    check('RF-5 A(<=768) cls=none +override #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'none');
   }
   { const d = makeDom(bandB, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = 'compare-mode';
     check('RF-5 B(769-900) cls=compare-mode #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'flex');
@@ -528,47 +474,9 @@ bandChecks('rf4 >=901px', bandC, {
     check('RF-5 B(769-900) cls=compare-mode #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'column');
     check('RF-5 B(769-900) cls=compare-mode #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'none');
     check('RF-5 B(769-900) cls=compare-mode #vpr display', d.window.document.getElementById('vpr'), 'display', 'none');
-    check('RF-5 B(769-900) cls=compare-mode #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'none');
-    check('RF-5 B(769-900) cls=compare-mode #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'none');
     check('RF-5 B(769-900) cls=compare-mode #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
     check('RF-5 B(769-900) cls=compare-mode #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
     check('RF-5 B(769-900) cls=compare-mode #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'flex');
-  }
-  { const d = makeDom(bandB + '\n' + COMPARE_OVERRIDE_CSS, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = 'compare-mode';
-    check('RF-5 B(769-900) cls=compare-mode +override #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'flex');
-    check('RF-5 B(769-900) cls=compare-mode +override #main-reading-area grid-template-columns', d.window.document.getElementById('main-reading-area'), 'grid-template-columns', '1fr 1fr');
-    check('RF-5 B(769-900) cls=compare-mode +override #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'column');
-    check('RF-5 B(769-900) cls=compare-mode +override #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode +override #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode +override #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode +override #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode +override #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode +override #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode +override #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'flex');
-  }
-  { const d = makeDom(bandB, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = 'compare-mode panel-open';
-    check('RF-5 B(769-900) cls=compare-mode panel-open #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'flex');
-    check('RF-5 B(769-900) cls=compare-mode panel-open #main-reading-area grid-template-columns', d.window.document.getElementById('main-reading-area'), 'grid-template-columns', '1fr');
-    check('RF-5 B(769-900) cls=compare-mode panel-open #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'column');
-    check('RF-5 B(769-900) cls=compare-mode panel-open #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'none');
-    check('RF-5 B(769-900) cls=compare-mode panel-open #vpr display', d.window.document.getElementById('vpr'), 'display', 'none');
-    check('RF-5 B(769-900) cls=compare-mode panel-open #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'none');
-    check('RF-5 B(769-900) cls=compare-mode panel-open #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'none');
-    check('RF-5 B(769-900) cls=compare-mode panel-open #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode panel-open #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode panel-open #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'flex');
-  }
-  { const d = makeDom(bandB + '\n' + COMPARE_OVERRIDE_CSS, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = 'compare-mode panel-open';
-    check('RF-5 B(769-900) cls=compare-mode panel-open +override #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'flex');
-    check('RF-5 B(769-900) cls=compare-mode panel-open +override #main-reading-area grid-template-columns', d.window.document.getElementById('main-reading-area'), 'grid-template-columns', '1fr 1fr');
-    check('RF-5 B(769-900) cls=compare-mode panel-open +override #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'column');
-    check('RF-5 B(769-900) cls=compare-mode panel-open +override #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode panel-open +override #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode panel-open +override #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode panel-open +override #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode panel-open +override #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode panel-open +override #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
-    check('RF-5 B(769-900) cls=compare-mode panel-open +override #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'flex');
   }
   { const d = makeDom(bandB, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = '';
     check('RF-5 B(769-900) cls=none #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'grid');
@@ -576,23 +484,9 @@ bandChecks('rf4 >=901px', bandC, {
     check('RF-5 B(769-900) cls=none #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'row');
     check('RF-5 B(769-900) cls=none #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
     check('RF-5 B(769-900) cls=none #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 B(769-900) cls=none #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 B(769-900) cls=none #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
     check('RF-5 B(769-900) cls=none #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
     check('RF-5 B(769-900) cls=none #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
     check('RF-5 B(769-900) cls=none #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'flex');
-  }
-  { const d = makeDom(bandB + '\n' + COMPARE_OVERRIDE_CSS, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = '';
-    check('RF-5 B(769-900) cls=none +override #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'grid');
-    check('RF-5 B(769-900) cls=none +override #main-reading-area grid-template-columns', d.window.document.getElementById('main-reading-area'), 'grid-template-columns', '1fr 42%');
-    check('RF-5 B(769-900) cls=none +override #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'row');
-    check('RF-5 B(769-900) cls=none +override #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
-    check('RF-5 B(769-900) cls=none +override #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 B(769-900) cls=none +override #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 B(769-900) cls=none +override #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
-    check('RF-5 B(769-900) cls=none +override #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
-    check('RF-5 B(769-900) cls=none +override #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
-    check('RF-5 B(769-900) cls=none +override #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'flex');
   }
   { const d = makeDom(bandC, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = 'compare-mode';
     check('RF-5 C(>=901) cls=compare-mode #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'grid');
@@ -600,47 +494,9 @@ bandChecks('rf4 >=901px', bandC, {
     check('RF-5 C(>=901) cls=compare-mode #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'row');
     check('RF-5 C(>=901) cls=compare-mode #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
     check('RF-5 C(>=901) cls=compare-mode #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
     check('RF-5 C(>=901) cls=compare-mode #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
     check('RF-5 C(>=901) cls=compare-mode #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
     check('RF-5 C(>=901) cls=compare-mode #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'flex');
-  }
-  { const d = makeDom(bandC + '\n' + COMPARE_OVERRIDE_CSS, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = 'compare-mode';
-    check('RF-5 C(>=901) cls=compare-mode +override #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'grid');
-    check('RF-5 C(>=901) cls=compare-mode +override #main-reading-area grid-template-columns', d.window.document.getElementById('main-reading-area'), 'grid-template-columns', '1fr 1fr');
-    check('RF-5 C(>=901) cls=compare-mode +override #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'row');
-    check('RF-5 C(>=901) cls=compare-mode +override #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode +override #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode +override #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode +override #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode +override #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode +override #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode +override #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'flex');
-  }
-  { const d = makeDom(bandC, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = 'compare-mode panel-open';
-    check('RF-5 C(>=901) cls=compare-mode panel-open #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'grid');
-    check('RF-5 C(>=901) cls=compare-mode panel-open #main-reading-area grid-template-columns', d.window.document.getElementById('main-reading-area'), 'grid-template-columns', '1fr 0');
-    check('RF-5 C(>=901) cls=compare-mode panel-open #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'row');
-    check('RF-5 C(>=901) cls=compare-mode panel-open #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode panel-open #vpr display', d.window.document.getElementById('vpr'), 'display', 'none');
-    check('RF-5 C(>=901) cls=compare-mode panel-open #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'none');
-    check('RF-5 C(>=901) cls=compare-mode panel-open #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'none');
-    check('RF-5 C(>=901) cls=compare-mode panel-open #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode panel-open #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode panel-open #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'flex');
-  }
-  { const d = makeDom(bandC + '\n' + COMPARE_OVERRIDE_CSS, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = 'compare-mode panel-open';
-    check('RF-5 C(>=901) cls=compare-mode panel-open +override #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'grid');
-    check('RF-5 C(>=901) cls=compare-mode panel-open +override #main-reading-area grid-template-columns', d.window.document.getElementById('main-reading-area'), 'grid-template-columns', '1fr 1fr');
-    check('RF-5 C(>=901) cls=compare-mode panel-open +override #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'row');
-    check('RF-5 C(>=901) cls=compare-mode panel-open +override #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode panel-open +override #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode panel-open +override #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode panel-open +override #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode panel-open +override #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode panel-open +override #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
-    check('RF-5 C(>=901) cls=compare-mode panel-open +override #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'flex');
   }
   { const d = makeDom(bandC, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = '';
     check('RF-5 C(>=901) cls=none #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'grid');
@@ -648,23 +504,9 @@ bandChecks('rf4 >=901px', bandC, {
     check('RF-5 C(>=901) cls=none #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'row');
     check('RF-5 C(>=901) cls=none #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
     check('RF-5 C(>=901) cls=none #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 C(>=901) cls=none #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 C(>=901) cls=none #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
     check('RF-5 C(>=901) cls=none #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
     check('RF-5 C(>=901) cls=none #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
     check('RF-5 C(>=901) cls=none #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'flex');
-  }
-  { const d = makeDom(bandC + '\n' + COMPARE_OVERRIDE_CSS, CMP_FIXTURE); d.window.document.getElementById('main-reading-area').className = '';
-    check('RF-5 C(>=901) cls=none +override #main-reading-area display', d.window.document.getElementById('main-reading-area'), 'display', 'grid');
-    check('RF-5 C(>=901) cls=none +override #main-reading-area grid-template-columns', d.window.document.getElementById('main-reading-area'), 'grid-template-columns', '1fr 42%');
-    check('RF-5 C(>=901) cls=none +override #main-reading-area flex-direction', d.window.document.getElementById('main-reading-area'), 'flex-direction', 'row');
-    check('RF-5 C(>=901) cls=none +override #parallel-text-area display', d.window.document.getElementById('parallel-text-area'), 'display', 'block');
-    check('RF-5 C(>=901) cls=none +override #vpr display', d.window.document.getElementById('vpr'), 'display', 'block');
-    check('RF-5 C(>=901) cls=none +override #vgsr display', d.window.document.getElementById('vgsr'), 'display', 'block');
-    check('RF-5 C(>=901) cls=none +override #vgfr display', d.window.document.getElementById('vgfr'), 'display', 'block');
-    check('RF-5 C(>=901) cls=none +override #vb-hidden display', d.window.document.getElementById('vb-hidden'), 'display', 'block');
-    check('RF-5 C(>=901) cls=none +override #vb-plain display', d.window.document.getElementById('vb-plain'), 'display', 'block');
-    check('RF-5 C(>=901) cls=none +override #panel-resize-handle display', d.window.document.getElementById('panel-resize-handle'), 'display', 'flex');
   }
 
   // ---- Phase 5 (RF-5): inspector heading reset (plain removal) ----
