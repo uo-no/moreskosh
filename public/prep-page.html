@@ -512,6 +512,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-pcfit { right: 5%; transform: scale(var(--fg-s, 0.27)); }
   .fg-phone { transform: scale(var(--fg-ps, 0.72)); }
   .fg-floor::before { display: none; }
+  /* #881：ノートPC の接地影。ノートPC と一緒に動いて現れる。動きのあるときだけ（静止した構図は変えない）。寸法は縮小前の設計幅 1000px に対する値 */
+  .fg-pin .fg-pcfit::after { content: ""; position: absolute; z-index: -1; left: 1%; right: -3%; bottom: -54px; height: 96px; background: radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,0.42), rgba(0,0,0,0) 100%); }
 }
 </style>
 </head>
