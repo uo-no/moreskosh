@@ -211,16 +211,14 @@ const bodyBox = (page) => page.evaluate(() => {
     allErrors.push(...page.errors, ...page.csp);
     await ctx.close();
   }
-  /* K10：本文の表示領域（ヨハネ 1:1–51）。#727：箇所チップの列が無い状態で測る（列はチップがあるときだけ出る。列の高さは verify-prep-place-chips C1） */
+  /* K10：本文の表示領域（ヨハネ 1:1–51）。#880：箇所チップの帯は無い */
   {
     const { ctx, page } = await newPage(browser, MOB, { store: { prep_place_chips_v1: [] } });
     await page.goto(base + '/prep/jhn/1-1-51');
     await wsReady(page);
     const b = await bodyBox(page);
-    /* #728：箇所チップの行は常に出る（現在地チップ）。変更前の値は行が無い形なので、行の高さを足して比べる（行は verify-prep-place-chips C1 で測る） */
-    const rowH = await page.evaluate(() => { const r = document.getElementById('cmp-chips'); return r && !r.hidden ? Math.round(r.getBoundingClientRect().height) : 0; })
-      + await page.evaluate(() => Math.round(document.querySelector('.cmp-pill-h').getBoundingClientRect().height));   /* #775：材料の1行（画面下のピルから本文の上へ移した）も除いて比べる */
-    check(`K10 本文の面の本体が広がった（変更前 ${BEFORE_BODY}px。箇所チップと箇所・材料の行 ${rowH}px を除いて比べる）`, b.h + rowH > BEFORE_BODY, `本体 ${b.h}px＋行 ${rowH}px（+${b.h + rowH - BEFORE_BODY}）`);
+    const rowH = await page.evaluate(() => Math.round(document.querySelector('.cmp-pill-h').getBoundingClientRect().height));   /* #775：材料の1行（画面下のピルから本文の上へ移した）も除いて比べる */
+    check(`K10 本文の面の本体が広がった（変更前 ${BEFORE_BODY}px。言語のタブの行 ${rowH}px を除いて比べる）`, b.h + rowH > BEFORE_BODY, `本体 ${b.h}px＋行 ${rowH}px（+${b.h + rowH - BEFORE_BODY}）`);
     check(`K10 下部ナビより上に見える本文の高さも広がった（変更前 ${BEFORE_BODY}px。行を除いて比べる）`, b.visible + rowH > BEFORE_BODY, `見える高さ ${b.visible}px＋行 ${rowH}px（+${b.visible + rowH - BEFORE_BODY}）、本体の上端 ${b.top}px`);
     console.log(`INFO  K10 実測（390×844、ヨハネ 1:1–51）：本体 ${b.h}px／下部ナビより上 ${b.visible}px／本体の上端 ${b.top}px`);
     const end = await page.evaluate(async () => {

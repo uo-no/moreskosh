@@ -74,7 +74,7 @@ async function acctContext(browser, opt = {}) {
       const n = String(Date.now()); localStorage.setItem('acct_last_used_v1', n); localStorage.setItem('acct_last_touch_v1', n);
       for (const [k, v] of Object.entries(init || {})) localStorage.setItem(k, v);
     } catch (_) { /* noop */ }
-  }, { key: STORAGE_KEY, s: sessionJson(), init: Object.assign({ prep_hint_flow_done_v1: '1', prep_hint_mine_done_v1: '1', prep_place_chips_v1: '[]' }, opt.init || {}) });   /* #727：箇所チップは出さない状態で測る（チップの列は verify-prep-place-chips） */
+  }, { key: STORAGE_KEY, s: sessionJson(), init: Object.assign({ prep_hint_flow_done_v1: '1', prep_hint_mine_done_v1: '1', prep_place_chips_v1: '[]' }, opt.init || {}) });   /* 残した箇所は空で測る（verify-prep-place-chips） */
   return ctx;
 }
 async function guestContext(browser, viewport) {
@@ -124,9 +124,8 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       /* 読むで始める */
       const bar = await page.evaluate(() => document.querySelector('.cmp-bar').getBoundingClientRect().height);
       const pane = await rectOf(page, '.cmp-pane');
-      /* #728：箇所チップの行（現在地チップ）は常に出る＝面はその行（49px 程度）の下から始まる。行の中身は verify-prep-place-chips */
-      const rowH = await page.evaluate(() => { const r = document.getElementById('cmp-chips'); return r && !r.hidden ? Math.round(r.getBoundingClientRect().height) : 0; });
-      check('A1 上部バーが無い（バーの高さ 0・面が箇所チップの行のすぐ下から。#775：「本文／調べる」の行はなくした）', bar === 0 && rowH > 0 && rowH <= 52 && pane && Math.abs(pane.top - rowH) < 2, `bar=${bar} row=${rowH} paneTop=${pane && pane.top}`);
+      /* #880：箇所チップの帯は無い＝面は画面の上端から始まる（残した箇所は箇所シートの中。verify-prep-place-chips） */
+      check('A1 上部バーも箇所チップの帯も無い（バーの高さ 0・面が画面の上端から）', bar === 0 && pane && Math.abs(pane.top) < 2 && await page.evaluate(() => !document.querySelector('.cmp-root > .cmp-chips')), `bar=${bar} paneTop=${pane && pane.top}`);
       const pill = await rectOf(page, '.cmp-pane-h.cmp-pill-h');
       const nav = await rectOf(page, '#cmp-mnav');
       const pn = await rectOf(page, '#cmp-pn');
@@ -141,7 +140,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       check('A2 ナビの下には何もない', below.length === 0, JSON.stringify(below));
       const dock = await rectOf(page, '#cmp-dockl');
       const more = await rectOf(page, '#cmp-dockl .cmp-more-b');
-      const noBack = !(await visible(page, '#cmp-backrow'));
+      const noBack = !(await visible(page, '.cmp-linkback'));
       const navLabels = await texts(page, '#cmp-mnav a, #cmp-mnav button');
       check('A3 ナビの行：左に丸い「…」、右にナビのピル（ホーム／読む／書き出す。#775）。戻る先が無いので戻るは出ない',
         dock && more && nav && more.right <= nav.left + 1 && Math.abs(more.bottom - nav.bottom) < 6 && noBack && ['ホーム', '読む', '書き出す'].every((x) => navLabels.some((t) => t.includes(x))) && navLabels.filter((t) => /検索/.test(t)).length === 0,
@@ -243,10 +242,10 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const page = await ctx.newPage();
       page.on('pageerror', (e) => errors.push(e.message));
       await openWs(page, base + '/prep/jhn/1-14?s=' + encodeURIComponent('/ja/search/λόγος?fg=/prep/jhn/1-1') + '&w=14.3');
-      const r = await page.evaluate(() => ['#cmp-backrow', '#cmp-dockl'].flatMap((q) => [...document.querySelector(q).children].filter((x) => x.matches('a, button') && x.getClientRects().length).map((x) => x.classList.contains('cmp-more-b') ? 'more' : x.classList.contains('cmp-linkback') ? 'back' : '?')));
+      const r = await page.evaluate(() => [...document.querySelector('#cmp-dockl').children].map((x) => x.classList.contains('cmp-more-b') ? 'more' : x.classList.contains('cmp-linkback') ? 'back' : '?'));
       const nav = await rectOf(page, '#cmp-mnav');
-      const more = await rectOf(page, '#cmp-dockl .cmp-more-b');
-      check('A3 戻る先があるときだけ、画面の上の行に戻るボタン1つ（#869 で「…」の左から移した。「…」は残る）', r.join() === 'back,more' && more.right <= nav.left + 1, JSON.stringify(r));
+      const more = await rectOf(page, '#cmp-dockl .cmp-linkback');
+      check('A3 戻る先があるあいだは「…」が戻るに替わる（ボタンは1つ。下部ナビに重ならない。#880）', r.join() === 'back' && more.right <= nav.left + 1, JSON.stringify(r));
       await ctx.close();
     }
     /* PC 幅の作業台：読む・比較・語義（スクリーンショット） */

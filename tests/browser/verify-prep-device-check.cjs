@@ -174,7 +174,7 @@ const memo = (page) => page.evaluate(() => {
       const w = vp.width;
       const { ctx, page } = await open(browser, base + '/prep/mat/25-1-46', { vp });
       let c = await chips(page);
-      check(`A1 ${w}：マタイ25:1-46 を開くと最初からチップがある（「＋ この箇所を残す」は出ない）`, c.c.length === 1 && /^マタイ 25/.test(c.c[0]) && c.keep === '', JSON.stringify(c));
+      check(`A1 ${w}：開いただけでは残した箇所に入らない（#880）`, c.c.length === 0 && c.keep === '＋ この箇所を残す', JSON.stringify(c));
       await shot(page, `a1-first-${w}`);
       /* D5 */
       await page.locator('.cmp-main > .cmp-pane [data-v="13"]').first().scrollIntoViewIfNeeded();
@@ -195,23 +195,19 @@ const memo = (page) => page.evaluate(() => {
       await page.locator('.cmp-main > .cmp-pane .cmp-vh[data-v="1"], .cmp-main > .cmp-pane .cmp-run-v[data-v="1"]').first().click();
       await openTab(page, 'xref');
       const link = page.locator('#cmp-pn .cmp-link-i[data-kind="xref"] [data-link="go"]').first();
-      const none = await page.isVisible('#cmp-backrow');
+      const none = await page.locator('.cmp-linkback:visible').count();
       await link.click(); await page.waitForTimeout(1500); await ready(page);
       const s = await page.evaluate(() => {
-        const row = document.querySelector('#cmp-backrow'), r = row.getBoundingClientRect(), b = row.querySelector('.cmp-linkback');
-        return { vis: !row.hidden && r.height > 0, top: Math.round(r.top), to: b && b.textContent, h: b && b.getBoundingClientRect().height, now: (row.querySelector('.cmp-backrow-now') || {}).textContent, n: [...document.querySelectorAll('.cmp-linkback')].filter((x) => x.offsetParent).length, clip: row.scrollWidth > row.clientWidth + 1, ref: window.__compare.state.ref };
+        const b = document.querySelector('#cmp-dockl > .cmp-linkback');
+        return { name: b && b.getAttribute('aria-label'), h: b && b.getBoundingClientRect().height, more: !!document.querySelector('#cmp-dockl .cmp-more-b'), n: [...document.querySelectorAll('.cmp-linkback')].filter((x) => x.getClientRects().length).length };
       });
       await shot(page, `d6-arrived-${w}`);
-      check(`D6 ${w}：移った先で、上に「マタイ 25章へ戻る」と今の箇所が出る。戻るは1つだけ（移る前は出ていない）`, !none && s.vis && s.top < 160 && /^マタイ 25/.test(s.to) && /へ戻る/.test(s.to) && s.now.includes(`${s.ref.ch}:`) && s.n === 1 && s.h >= 40 && !s.clip, JSON.stringify(s));
+      check(`D6 ${w}：移った先で、「…」が「元の箇所（マタイ 25…）へ戻る」に替わる。戻るは1つだけ（移る前は出ていない。#880）`, none === 0 && /^元の箇所（マタイ 25.*）へ戻る$/.test(s.name) && !s.more && s.n === 1 && s.h >= 44, JSON.stringify(s));
       c = await chips(page);
-      check(`A1 ${w}：移った先は自動では入らず「＋ この箇所を残す」が出る`, c.c.length === 1 && c.keep === '＋ この箇所を残す', JSON.stringify(c));
-      await page.click('#cmp-backrow .cmp-linkback'); await page.waitForTimeout(1200);
-      check(`D6 ${w}：押すと元の箇所に戻り、行は消える`, await page.evaluate(() => window.__compare.state.ref.ch == 25 && document.querySelector('#cmp-backrow').hidden));
+      check(`A1 ${w}：移った先も自動では入らない`, c.c.length === 0 && c.keep === '＋ この箇所を残す', JSON.stringify(c));
+      await page.click('#cmp-dockl > .cmp-linkback'); await page.waitForTimeout(1200);
+      check(`D6 ${w}：押すと元の箇所に戻り、「…」に戻る`, await page.evaluate(() => window.__compare.state.ref.ch == 25 && !document.querySelector('.cmp-linkback')));
       if (await page.locator('#cmp-pn.is-open').count()) await closeTab(page);
-      await page.click('#cmp-chips .cmp-chip-x'); await page.waitForTimeout(300);
-      await page.reload(); await ready(page);
-      c = await chips(page);
-      check(`A1 ${w}：×で外すと、読み込み直しても戻らない`, c.c.length === 0 && c.keep !== '', JSON.stringify(c));
       check(`${w}：横にはみ出さない`, !(await overflow(page)));
       await ctx.close();
     }
@@ -292,8 +288,8 @@ const memo = (page) => page.evaluate(() => {
     /* PC：従来どおり */
     {
       const { ctx, page } = await open(browser, base + '/prep/mat/25-1-46', { vp: PC });
-      const s = await page.evaluate(() => ({ t: document.querySelectorAll('.cmp-ltabs').length, chips: localStorage.getItem('prep_place_chips_v1'), row: getComputedStyle(document.querySelector('#cmp-backrow')).display }));
-      check('PC：タブ・戻るの行・自動の箇所チップは出ない（従来どおり）', s.t === 0 && s.chips === null && s.row === 'none', JSON.stringify(s));
+      const s = await page.evaluate(() => ({ t: document.querySelectorAll('.cmp-ltabs').length, chips: localStorage.getItem('prep_place_chips_v1'), back: document.querySelectorAll('.cmp-linkback').length }));
+      check('PC：タブ・戻る・自動の箇所チップは出ない（従来どおり）', s.t === 0 && s.chips === null && s.back === 0, JSON.stringify(s));
       await page.locator('.cmp-main .cmp-vh[data-v="1"], .cmp-main .cmp-run-v[data-v="1"]').first().click(); await page.waitForTimeout(500);
       const m = await page.evaluate(() => { const f = document.querySelector('.cmp-memofab'); if (!f) return null; const a = f.getBoundingClientRect(), b = f.parentElement.querySelector('.cmp-body').getBoundingClientRect(); return { a: a.top, b: b.bottom, end: a.bottom <= innerHeight }; });
       check('PC：メモのボタンも本文に重ならない', !!m && m.a >= m.b - 0.5 && m.end, JSON.stringify(m));
