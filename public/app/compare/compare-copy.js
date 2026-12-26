@@ -37,8 +37,8 @@
     const a = Number(x.verse), b = Number(x.verse_end || x.verse);
     return (b > a ? `${a}–${b}節` : `${a}節`) + (x.mineLabel ? `（${x.mineLabel}）` : '');
   };
-  /* #689：レーンの既定の訳名（compare-page.js の MINE_DEFAULT_LABEL と同じ）。この訳名には括弧の訳名を添えない */
-  const MINE_DEFAULT_LABEL = '自分の訳文';
+  /* #689：レーンの既定の訳名（compare-page.js の MINE_DEFAULT_LABEL・MINE_NEW_LABEL と同じ）。この訳名には括弧の訳名を添えない */
+  const MINE_DEFAULT_LABELS = ['自分の訳文', '手元の訳'];   /* #867：新しい初期値の「手元の訳」も添えない */
   /* #689：印のある訳名1つ → 「自分の訳文」の節の1行（記録の行と同じ形 { verse, verse_end, body }）。範囲の節が1つも無ければ null */
   function mineRow(m) {
     const lines = (m && Array.isArray(m.verses) ? m.verses : [])
@@ -51,7 +51,7 @@
       kind: 'translation',
       verse: first,
       verse_end: last,
-      mineLabel: label && label !== MINE_DEFAULT_LABEL ? label : '',
+      mineLabel: label && !MINE_DEFAULT_LABELS.includes(label) ? label : '',
       body: lines.map((x) => `${x.v}${Number(x.end) > Number(x.v) ? `–${x.end}` : ''} ${x.text}`).join('\n'),
     };
   }

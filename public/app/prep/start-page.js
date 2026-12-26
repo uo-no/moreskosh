@@ -170,15 +170,17 @@
     syncNext();
   }
   /* #723：各問の下の効果の1行「選ぶと、最初の画面に○○が置かれます」。今の選択から、置かれる列を名前で示す（選ぶ前は一般形） */
-  const COL_NAME = { greek: '原語', 'tr:JA1955': '口語訳', 'tr:WEB': 'WEB', [SLOT_IMP]: '持ち込んだ訳', [SLOT_OWN]: '自分の訳文' };
-  const colsText = (list) => list.map((k) => COL_NAME[k] || k).join('・');
+  const COL_NAME = { greek: '原語', 'tr:JA1955': '口語訳', 'tr:WEB': 'WEB', [SLOT_IMP]: '手元の訳', [SLOT_OWN]: '手元の訳' };
+  /* #867：置き場所は画面では分けない（2つあっても「手元の訳」1つ） */
+  const oneSlot = (list) => list.filter((k, i, a) => !(k.startsWith('slot:') && a.findIndex((x) => x.startsWith('slot:')) !== i));
+  const colsText = (list) => oneSlot(list).map((k) => COL_NAME[k] || k).join('・');
   function effectText(n) {
     if (n === 1) {
       const cols = [ans.langs.includes('grc') ? 'greek' : null, ans.langs.includes('ja') ? TR_OF.ja : null, ans.langs.includes('en') ? TR_OF.en : null].filter(Boolean);
       return cols.length ? `選ぶと、最初の画面に${colsText(cols)}が置かれます。` : '選ぶと、最初の画面にその言語の本文が置かれます。';
     }
     if (n === 2) {
-      if (ans.imp === 'yes') return '選ぶと、最初の画面に持ち込んだ訳の欄が置かれます（取り込むまでは空欄です）。';
+      if (ans.imp === 'yes') return '選ぶと、最初の画面に手元の訳の欄が置かれます（持ち込むまでは空欄です）。';
       const b = builtInOf(ans);
       if (ans.imp === 'later') return `選ぶと、最初の画面に${b ? COL_NAME[b] : '内蔵の訳'}が置かれます。`;
       return '選ぶと、最初の画面に置かれる訳が決まります。';
@@ -239,7 +241,7 @@
      原語を置いた人は λόγος を選んだ状態にし、その箇所での語義を1行で出す（作業台の語のカードと同じ経路：CompareData.buildCards）。
      チップは実際に置いたものだけ。調べ方の名前は Q3 ごと（原語を選ばなかった人には語を起点にするものを出さない）。
      「変えない」を選んだときは、端末の今の構成から作る（並び・開く面・右の面のタブ） */
-  const MAT_LABEL = { greek: '原語', wo: '語順', da: '文の構造', role: '語の役割', [SLOT_IMP]: '持ち込んだ訳', [SLOT_OWN]: '自分の訳文' };
+  const MAT_LABEL = { greek: '原語', wo: '語順', da: '文の構造', role: '語の役割', [SLOT_IMP]: '手元の訳', [SLOT_OWN]: '手元の訳' };
   function matLabel(k) {
     if (MAT_LABEL[k]) return MAT_LABEL[k];
     if (k.startsWith('tr:')) {
@@ -268,7 +270,7 @@
   }
   function chipsOf(v) {
     const out = [v.start === 'text' ? '1節ずつの比較' : '読む'];
-    out.push(...v.mats.map(matLabel));
+    out.push(...oneSlot(v.mats).map(matLabel));
     /* 右の面（PC）の最初のタブ。語を起点にする面なので、原語を置いた人にだけ出す */
     if (v.grc) out.push(v.tab === 'dist' ? '分布' : '語義');
     return out.filter((x, i, l) => x && l.indexOf(x) === i);
@@ -304,7 +306,7 @@
     })();
     return _sample;
   }
-  const SLOT_SAMPLE = { [SLOT_IMP]: '取り込むと、ここにいつもの訳が並びます', [SLOT_OWN]: 'ここに自分の訳文を書けます' };
+  const SLOT_SAMPLE = { [SLOT_IMP]: '持ち込むと、ここに手元の訳が並びます', [SLOT_OWN]: '持ち込むと、ここに手元の訳が並びます' };
   function sampleText(k, d, sel) {
     if (k === 'greek') {
       return `<span class="st-gk" lang="grc">${d.toks.map((t) => `<span${sel && t.verseId === SAMPLE.vid ? ' class="st-sel"' : ''}>${_escH(t.text || '')}</span>${_escH(t.after || '')}`).join(' ')}</span>`;
@@ -329,7 +331,7 @@
     const sel = v.grc && !!d.card;
     let body;
     if (v.start === 'text') {
-      body = `<ol class="st-mats">${v.mats.map((k) => `<li class="st-mat${k.startsWith('slot:') ? ' is-slot' : ''}"><span class="st-mat-t">${_escH(matLabel(k))}</span><div class="st-mat-x">${sampleText(k, d, sel)}</div></li>`).join('')}</ol>`;
+      body = `<ol class="st-mats">${oneSlot(v.mats).map((k) => `<li class="st-mat${k.startsWith('slot:') ? ' is-slot' : ''}"><span class="st-mat-t">${_escH(matLabel(k))}</span><div class="st-mat-x">${sampleText(k, d, sel)}</div></li>`).join('')}</ol>`;
     } else {
       const r = v.read && (v.read === 'greek' || d.text[v.read]) ? v.read : v.mats.find((k) => !k.startsWith('slot:'));
       body = `<div class="st-read"><span class="st-mat-t">${_escH(matLabel(r) || '')}</span><p class="st-read-x"><sup>1</sup>${sampleText(r, d, sel && r === 'greek')}</p></div>`;

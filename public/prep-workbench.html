@@ -228,6 +228,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-tmenu .cmp-mat-g { margin: var(--space-xs) 0 0; color: var(--text-sub); }
 .cmp-tmenu .cmp-mat-act { margin: var(--space-xs) 0 0; }
 .cmp-note-i { color: var(--text-sub); margin-left: var(--space-xs); }
+.cmp-mat-l { overflow-wrap: anywhere; }
 .cmp-settings label:has(input[disabled]) { color: var(--text-hint); }
 
 /* 面 */
@@ -689,7 +690,11 @@ a.cmp-btn { text-decoration: none; }
   .cmp-sheet-sub { display: block; overflow-wrap: anywhere; text-wrap: balance; line-height: 1.4; color: var(--text-sub); font-size: var(--text-caption); }
   .cmp-sheet-p .cmp-mats { margin: 0; }
   .cmp-sheet-p .cmp-mats label { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: 0; border-bottom: 1px solid var(--border-soft); font-size: var(--text-body); }
-  .cmp-sheet-p .cmp-mats label input { width: 18px; height: 18px; margin: 0; accent-color: var(--fg-strong); }
+  .cmp-sheet-p .cmp-mats label input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--fg-strong); }
+  /* #867：名前は1行、補足はその下の行 */
+  .cmp-sheet-p .cmp-mats .cmp-mat-l { flex: 1 1 auto; min-width: 0; }
+  .cmp-sheet-p .cmp-mats .cmp-note-i { display: block; margin-left: 0; font-size: var(--text-caption); line-height: 1.4; }
+  .cmp-sheet-p .cmp-mat-imp { min-height: 44px; }
   .cmp-sheet-p .cmp-mat-g { margin: var(--space-md) 0 0; font-size: var(--text-caption); color: var(--text-sub); }
   .cmp-sheet-p .cmp-mat-act { margin: var(--space-sm) 0 0; }
   .cmp-sheet-p .cmp-mat-pre { margin: var(--space-xs) 0 0; }

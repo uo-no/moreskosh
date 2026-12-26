@@ -110,12 +110,12 @@
      保存済みの構成に role が残っていても、読み込み時にその指定だけを取り除く（isLegacyRole／loadConfig） */
   const MAT_DA = 'da';
   const isLegacyRole = (k) => k === 'role';
-  /* #723：はじめの3問の対応で置く「置き場所」の材料。slot:imp＝持ち込んだ訳（この章に取り込んだ訳があればそれを並べ、無ければ置き場所だけを見せる）、
-     slot:own＝自分の訳文（「自分の訳」の印を付けた訳。無ければ置き場所）。中身は取り込んだ訳（mine:）と同じものを、置いた位置に出すだけ */
+  /* #723：はじめの3問の対応で置く「置き場所」の材料（slot:imp・slot:own）。この章の取り込んだ訳（mine:）を置いた位置に出すだけ。
+     #867（本人決定）：画面では2つを分けない（どちらも「手元の訳」）。一覧に置き場所の行は出さず、取り込んだ訳の名前だけを並べる */
   const SLOT_IMP = 'slot:imp';
   const SLOT_OWN = 'slot:own';
   const isSlot = (k) => k === SLOT_IMP || k === SLOT_OWN;
-  const SLOT_NAMES = { 'slot:imp': '持ち込んだ訳', 'slot:own': '自分の訳文' };
+  const SLOT_NAMES = { 'slot:imp': '手元の訳', 'slot:own': '手元の訳' };
   const validMat = (k) => k === MAT_GREEK || k === MAT_WO || k === MAT_DA || isTrMat(k) || isMineMat(k) || isSlot(k);
   const MATS_SOFT_MAX = 5;   /* 並列はこの数までが見やすい目安（硬い上限は置かない） */
   /* #666：「○○を読む」の選択肢。材料（ギリシャ語・語順・各訳・取り込んだ訳／自分の訳文）に、文の構造（da）を加えたもの（語の役割は #683 で外した） */
@@ -538,7 +538,7 @@
       <a class="cmp-brand" href="/prep/dashboard" title="ホーム：続きの箇所・記録のある箇所"><b class="cmp-brand-n">FishGate</b><span class="cmp-brand-h">ホーム</span></a>
       <div class="cmp-bar-place">
         <button type="button" class="cmp-btn cmp-nav app-btn app-btn--sm app-btn--ghost app-btn--icon" data-act="prev" aria-label="${navTitle(-1)}" title="${navTitle(-1)}"${navDest(-1) ? '' : ' disabled'}>‹</button>
-        <select class="app-input app-input--sm" id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（自分の訳文だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select>
+        <select class="app-input app-input--sm" id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（手元の訳だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select>
         <select class="app-input app-input--sm" id="cmp-ch" aria-label="章">${Array.from({ length: b ? b.chapters : 1 }, (_, i) => `<option value="${i + 1}"${i + 1 === r.ch ? ' selected' : ''}>${i + 1}章</option>`).join('')}</select>
         <select class="app-input app-input--sm" id="cmp-vf" aria-label="開始節">${vOpts(r.from)}</select><span class="cmp-dash">–</span>
         <select class="app-input app-input--sm" id="cmp-vt" aria-label="終了節">${vOpts(r.to)}</select><span class="cmp-unit-s">節</span>
@@ -755,7 +755,7 @@
     const had = document.activeElement && document.activeElement.closest && document.activeElement.closest('.cmp-pk-i');
     const focusKey = had ? had.dataset.act + ':' + had.dataset.v : '';
     bc.innerHTML = nt.map((x) => item('pk-book', x.key, pkBookName(x.key), x.key === p.book)).join('')
-      + (ot.length ? '<p class="cmp-pk-g">旧約（自分の訳文だけ）</p>' + ot.map((x) => item('pk-book', x.key, pkBookName(x.key), x.key === p.book)).join('') : '');
+      + (ot.length ? '<p class="cmp-pk-g">旧約（手元の訳だけ）</p>' + ot.map((x) => item('pk-book', x.key, pkBookName(x.key), x.key === p.book)).join('') : '');
     cc.innerHTML = Array.from({ length: p.max }, (_, i) => item('pk-ch', i + 1, String(i + 1), i + 1 === p.ch, 'app-menu-item--cell')).join('');
     if (p.verses == null) vc.innerHTML = '<p class="cmp-pk-g" role="status">読み込んでいます…</p>';
     else if (!p.verses.length) vc.innerHTML = '<p class="cmp-pk-g" role="status">節の一覧を読み込めませんでした。章ごと開けます。</p>';
@@ -972,9 +972,32 @@
     }
     return out;
   }
+  /* #867：いま本文に出ている項目（置き場所は、埋まっていればその訳に替わる。訳が無い章では置き場所1つが残る） */
+  function shownMats() { const om = orderedMats(); return expandSlots(om.length ? om : cfg.mats); }
+  /* #867：「表示するもの（n）」の数。空の置き場所（案内だけの欄）は数えない（一覧のチェックの数と同じ） */
+  const shownCount = () => shownMats().filter((k) => !isSlot(k)).length;
+  /* #867：置き場所（slot:）を通して出ている訳（名前では選んでいないもの）。一覧ではチェックが入った状態で見せる */
+  function slotFilled() { return new Set(shownMats().filter((k) => isMineMat(k) && !cfg.mats.includes(k))); }
+  /* #867：「表示するもの」「読むもの」のシートから取り込みの流れ（#708 のポップアップ）を開くボタン（同じ部品） */
+  const matsImportHtml = () => '<p class="cmp-mat-act"><button type="button" class="cmp-btn cmp-mat-imp app-btn app-btn--sm" data-act="mats-import" aria-haspopup="dialog">手元の訳を持ち込む</button></p>';
+  const MINE_NONE = '<p class="cmp-note">この章の手元の訳はまだありません。</p>';
+  /* #867：このシートから開いて取り込んだ訳は、チェックが入って比較に出る状態にする（外していた訳名の取り込み直しも同じ） */
+  function matsShowImported(labels) {
+    if (!labels.length) return;
+    if (S.ot) {
+      const o = otLanesLoad();
+      otLanesSave({ heb: o.heb, off: o.off.filter((k) => !labels.includes(k)) });
+      return;
+    }
+    const shown = new Set(shownMats());
+    const add = labels.map((l) => 'mine:' + l).filter((k) => !shown.has(k));
+    if (!add.length) return;
+    cfg = Object.assign({}, cfg, { mats: cfg.mats.concat(add) });
+    saveConfig();
+  }
   /* #666：「1節ずつ比較して読む」の材料メニューのボタン。今いくつ選んでいるかを添える（旧「訳文（全訳）▾」の置き換え） */
   function tmenuLabelHtml() {
-    return `表示するもの<span class="cmp-tmenu-cur">（${orderedMats().length || cfg.mats.length}）</span><span aria-hidden="true"> ▾</span>`;
+    return `表示するもの<span class="cmp-tmenu-cur">（${shownCount()}）</span><span aria-hidden="true"> ▾</span>`;
   }
   /* #666：「○○を読む」の選択（1つだけ）。選択肢：ギリシャ語／語順／文の構造／各翻訳／この章に取り込んだ訳（自分の訳文）。
      取り込み・管理（どの訳を使えるか・取り込み・削除）への入口も同じプルダウンの末尾に置く（選ぶと管理の画面を開く） */
@@ -986,14 +1009,14 @@
     const mine = mineChapterLabels().map((l) => opt('mine:' + l, l)).join('');
     return `<select class="cmp-read-sel app-input app-input--sm" aria-label="読むもの（1つ選ぶ）">`
       + `<optgroup label="原文">${gk}</optgroup><optgroup label="翻訳">${trs}</optgroup>`
-      + (mine ? `<optgroup label="自分の訳文・取り込んだ訳">${mine}</optgroup>` : '') + '</select>';
+      + (mine ? `<optgroup label="手元の訳">${mine}</optgroup>` : '') + '</select>';
   }
   /* 列並びは、材料がギリシャ語と訳だけのときだけ */
   const columnsAllowed = (mats) => mats.every((k) => k === MAT_GREEK || isTrMat(k));
   /* 取り込み（貼る・取り込む）で新しく現れた訳名は、本文の材料にも加える（取り込んだ訳がすぐ本文に並ぶように）。旧約の箇所では加えない */
   function mineMatsAdd(labels) {
     if (S.ot) return;
-    if (cfg.mats.includes(SLOT_IMP)) return;   /* #723：持ち込んだ訳の置き場所があれば、取り込んだ訳はそこに並ぶ */
+    if (cfg.mats.some(isSlot)) return;   /* #723・#867：置き場所があれば、取り込んだ訳はそこに並ぶ */
     const add = labels.map((l) => 'mine:' + l).filter((k) => !cfg.mats.includes(k));
     if (!add.length) return;
     cfg = Object.assign({}, cfg, { mats: cfg.mats.concat(add) });
@@ -1004,7 +1027,9 @@
     if (unit !== 'text') return '';
     const sel = new Set(cfg.mats);
     /* off＝この章に本文が無い訳：チェック不可（disabled・未チェック）にし、理由をその行に出す（チェックが入っているのに出ない状態を作らない） */
-    const box = (k, label, note, off) => `<label${off ? ' class="is-off"' : ''}><input type="checkbox" name="cmp-mat" value="${esc(k)}"${!off && sel.has(k) ? ' checked' : ''}${off ? ' disabled' : ''}> ${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</label>`;
+    const viaSlot = slotFilled();
+    /* #867：名前と補足は1つの箱（cmp-mat-l）に入れる。狭い幅では補足だけが下の行へ回り、名前は折れない */
+    const box = (k, label, note, off) => `<label${off ? ' class="is-off"' : ''}><input type="checkbox" name="cmp-mat" value="${esc(k)}"${!off && (sel.has(k) || viaSlot.has(k)) ? ' checked' : ''}${off ? ' disabled' : ''}> <span class="cmp-mat-l">${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</span></label>`;
     const here = mineChapterLabels();
     const away = cfg.mats.filter(isMineMat).map((k) => k.slice(5)).filter((l) => !here.includes(l));
     return `
@@ -1014,10 +1039,10 @@
         <p class="cmp-mat-g">訳文</p>
         <p class="cmp-mat-pre"><button type="button" class="cmp-btn app-btn app-btn--sm" data-act="mats-all-tr">訳文をすべて選ぶ</button></p>
         ${trChoices(cfg.mats).map((t) => box('tr:' + t.code, t.label)).join('')}
-        <p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>
-        ${[SLOT_IMP, SLOT_OWN].filter((k) => sel.has(k)).map((k) => box(k, SLOT_NAMES[k], '（置き場所。取り込んだ訳・自分の訳文がここに並びます）')).join('')}
-        ${here.map((l) => box('mine:' + l, l)).join('')}${away.map((l) => box('mine:' + l, l, '（この章には未取り込みのため選べません）', true)).join('')}
-        ${here.length || away.length ? '' : '<p class="cmp-note">この章に取り込んだ訳はまだありません。</p>'}
+        <p class="cmp-mat-g">手元の訳</p>
+        ${here.map((l) => box('mine:' + l, l)).join('')}${away.map((l) => box('mine:' + l, l, '（この章にはまだ持ち込んでいないため選べません）', true)).join('')}
+        ${here.length || away.length ? '' : MINE_NONE}
+        ${matsImportHtml()}
         <p class="cmp-note">訳文のチェックをすべて外すと、訳文は出ません。</p>
         ${cfg.mats.length > MATS_SOFT_MAX ? `<p class="cmp-note cmp-mat-many" role="status">並列は${MATS_SOFT_MAX}件までが見やすい目安です</p>` : ''}
       </fieldset>`;
@@ -1205,13 +1230,13 @@
     return `<fieldset class="cmp-mats"><legend class="app-vh">読むもの（1つ選ぶ）</legend>`
       + `<p class="cmp-mat-g">原文</p>${[MAT_GREEK, MAT_WO, READ_DA].map((k) => radio(k, READ_NAMES[k])).join('')}`
       + `<p class="cmp-mat-g">翻訳</p>${trChoices([cur]).map((t) => radio('tr:' + t.code, t.label)).join('')}`
-      + `<p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>${mine.map((l) => radio('mine:' + l, l)).join('')}${mine.length ? '' : '<p class="cmp-note">この章に取り込んだ訳はまだありません。</p>'}`
+      + `<p class="cmp-mat-g">手元の訳</p>${mine.map((l) => radio('mine:' + l, l)).join('')}${mine.length ? '' : MINE_NONE}${matsImportHtml()}`
       + `${role}</fieldset>`;
   }
   /* いま出している材料の名前（ボタンの1行）。比較は選んでいるものを「・」でつなぐ */
   function matNowName(unit) {
     if (unit === 'read') return readName(readNow());
-    if (unit === 'text') return (orderedMats().length ? orderedMats() : cfg.mats).map(readName).join('・');
+    if (unit === 'text') return shownMats().map(readName).join('・');
     if (unit === 'otcmp') { const n = otLanesNow(); return [n.heb ? 'ヘブライ語' : '', ...n.trs.map(otTrName), n.lxx ? LX.LABEL : '', ...n.labels].filter(Boolean).join('・'); }
     return otReadName(otReadNow());   /* 旧約の「読む」（heb・mine） */
   }
@@ -1219,7 +1244,7 @@
     /* #724：1節ずつ（ページ送り）のときは、材料ボタンを「表示するもの（n）」にする（#775：パネルの「比較」の見出し）。
        それ以外（読む・ページにならないとき）は従来どおり選んでいる材料の名前。どちらを見せるかは CSS（.cmp-paged の有無） */
     let cnt = null;
-    if (unit === 'text') cnt = orderedMats().length || cfg.mats.length;
+    if (unit === 'text') cnt = shownCount();
     else if (unit === 'otcmp') { const n = otLanesNow(); cnt = otLanesCount(n); }
     const short = cnt == null ? '' : `<span class="cmp-mat-s">${ICO('layers', 20)}<span class="cmp-mat-c">表示するもの（${cnt}）</span></span>`;
     return `<span class="cmp-mat-n">${esc(matNowName(unit))}</span>${short}${ICO('down', 18)}`;
@@ -1657,22 +1682,23 @@
   /* 本文（#603）：選んだ材料（orderedMats）を節ごとに並べる。材料が1つなら札なしの単一表示、2つ以上なら1節＝1ブロックに材料ごとの行を積む。
      列並び（textLayout＝columns）は、材料がギリシャ語と訳だけのとき（PC）だけ。
      語順の行は語順チップ（WordOrderRenderer._wlvChipsHTML）を節ごとに、取り込んだ訳の行は旧「自分の訳文」の節セル（mineCellHtml）をそのまま使う */
-  /* #723：置き場所（slot:）を、この章の取り込んだ訳で埋める。持ち込んだ訳＝「自分の訳」の印の無い取り込んだ訳、自分の訳文＝印のある訳。
-     材料に名前で選んである訳（mine:）は、その位置に出すので重ねない。埋めるものが無い置き場所は、置き場所のまま（空の列として見せる） */
-  const SLOT_EMPTY = {
-    'slot:imp': '（持ち込んだ訳の置き場所です。「記録」の「自分の訳文を取り込む」から取り込むと、ここに並びます）',
-    'slot:own': '（自分の訳文の置き場所です。「記録」の「自分の訳文を取り込む」で書いた訳に「自分の訳」の印を付けると、ここに並びます）',
-  };
+  /* #723：置き場所（slot:）を、この章の取り込んだ訳で埋める。置き場所が2つある構成では、印の無い訳を slot:imp の位置、
+     印のある訳を slot:own の位置に出す（1つだけなら全部）。材料に名前で選んである訳（mine:）は、その位置に出すので重ねない。
+     #867：この章に訳が1つも無いときだけ、置き場所を1つ見せる（2つは見せない） */
+  const SLOT_EMPTY = '（手元の訳の置き場所です。「表示するもの」の「手元の訳を持ち込む」から持ち込むと、ここに並びます）';
   function expandSlots(list) {
     if (!list.some(isSlot)) return list;
     const here = mineChapterLabels();
     const own = ownLabels();
     const named = new Set(list.filter(isMineMat).map((k) => k.slice(5)));
+    const both = list.includes(SLOT_IMP) && list.includes(SLOT_OWN);
     const out = [];
+    let empty = false;
     for (const k of list) {
       if (!isSlot(k)) { out.push(k); continue; }
-      const ls = here.filter((l) => !named.has(l) && (k === SLOT_OWN ? own.has(l) : !own.has(l)));
-      if (ls.length) ls.forEach((l) => out.push('mine:' + l)); else out.push(k);
+      const ls = here.filter((l) => !named.has(l) && (!both || (k === SLOT_OWN ? own.has(l) : !own.has(l))));
+      if (ls.length) ls.forEach((l) => out.push('mine:' + l));
+      else if (!here.length && !empty) { out.push(k); empty = true; }
     }
     return out.filter((k, i, a) => a.indexOf(k) === i);
   }
@@ -1717,7 +1743,7 @@
         else if (k === MAT_WO) h += `<div class="cmp-wo-row" data-v="${v}">${tag('語順')}${woHtml(v)}</div>`;
         else if (k === MAT_DA) h += `<div class="cmp-da-row" data-v="${v}">${tag('文の構造')}${sd ? '<div class="cmp-da"></div>' : '<span class="cmp-missing">（この章の構文データがありません）</span>'}</div>`;
         else if (isTrMat(k)) { const c = k.slice(3); h += `<div class="cmp-tr" data-v="${v}" data-code="${c}">${tag(TR_BY_CODE[c].short)}${trCell(trAt[c], v)}</div>`; }
-        else if (isSlot(k)) h += `<div class="cmp-tr cmp-slot" data-v="${v}" data-code="SLOT" data-slot="${k.slice(5)}">${tag(SLOT_NAMES[k])}<span class="cmp-missing">${esc(SLOT_EMPTY[k])}</span></div>`;
+        else if (isSlot(k)) h += `<div class="cmp-tr cmp-slot" data-v="${v}" data-code="SLOT" data-slot="${k.slice(5)}">${tag(SLOT_NAMES[k])}<span class="cmp-missing">${esc(SLOT_EMPTY)}</span></div>`;
         else { const l = k.slice(5); h += `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(l)}">${tag(l)}${mineCellHtml(ents[l], v)}</div>`; }
       }
       if (mineLabs.length) h += mineMemoRows(v);
@@ -2089,7 +2115,8 @@
      #565：拡張機能 v2 の保存分（訳）と観察メモ（#568）を、同じ端末の拡張から受け取れる（「拡張から受け取る」を押したときだけ。下の「拡張機能との橋渡し」）。 */
   const TEXTS_KEY = 'compare_texts_v2';
   const MINE_KEY_V1 = 'compare_mytext_v1';
-  const MINE_DEFAULT_LABEL = '自分の訳文';
+  const MINE_DEFAULT_LABEL = '自分の訳文';   /* 旧形式（compare_mytext_v1）を写すときの訳名 */
+  const MINE_NEW_LABEL = '手元の訳';   /* #867：新しく持ち込むときの訳名の初期値 */
   const MINE_SET_VIEW = '\u0001set';
   const mineChKey = () => `${S.ref.book}.${S.ref.ch}`;
   const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -2173,6 +2200,11 @@
     }
     /* #603：この章に新しく現れた訳名は本文の材料にも加える（今開いている章のときだけ） */
     if (S.ref && key === mineChKey()) mineMatsAdd([...ch.set, ...entries.map((e) => e.label)].filter((l, i, a) => !before.has(l) && a.indexOf(l) === i));
+    /* #867：シートから取り込んだ（中身が入った・変わった）訳 */
+    if (MP.fromMats && S.ref && key === mineChKey()) {
+      const was = (l) => JSON.stringify((mineEntry(prev, l) || {}).verses || {});
+      matsShowImported(entries.filter((e) => JSON.stringify(e.verses) !== was(e.label)).map((e) => e.label));
+    }
     if (S.ref && key === mineChKey()) mineLaneRefresh();   /* #708：研究画面の表示をその場で更新する */
     return true;
   }
@@ -2304,7 +2336,7 @@
     const btn = (act, label, text, aria) => `<button type="button" class="app-btn app-btn--sm" data-mine="${act}" data-label="${esc(label)}"${aria ? ` aria-label="${esc(aria)}" title="${esc(aria)}"` : ''}>${text}</button>`;
     /* #689：訳名ごとの印（この端末だけ） */
     const own = ownLabels();
-    const ownBox = (label) => `<label class="cmp-mine-own" title="${esc(`「${label}」を自分の訳としてコピーに入れる`)}"><input type="checkbox" class="cmp-mine-ownck" data-label="${esc(label)}"${own.has(label) ? ' checked' : ''} aria-label="${esc(`「${label}」を自分の訳としてコピーに入れる`)}">自分の訳としてコピーに入れる</label>`;
+    const ownBox = (label) => `<label class="cmp-mine-own" title="${esc(`「${label}」を記録のコピーに入れる`)}"><input type="checkbox" class="cmp-mine-ownck" data-label="${esc(label)}"${own.has(label) ? ' checked' : ''} aria-label="${esc(`「${label}」を記録のコピーに入れる`)}">記録のコピーに入れる</label>`;
     let h = '<div class="cmp-mine-ctl"><span class="cmp-mine-sl">比較セット</span>';
     if (ch.set.length) {
       h += '<ol class="cmp-mine-set">';
@@ -2388,7 +2420,7 @@
     const goBtn = mineGoto && mineGoto.msg === msg ? `<span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-mine="goto" data-ref="${esc(mineGoto.ref)}">その箇所を開く</button></span>` : '';
     const msgHtml = `<p class="cmp-mine-msg" role="status">${msg ? esc(msg) : ''}${goBtn}</p>`;
     let lab = label;
-    if (lab == null) lab = ch.set.find((l) => !mineHave(mineEntry(ch, l)).length) || (ch.entries.length || ch.set.length ? '' : MINE_DEFAULT_LABEL);
+    if (lab == null) lab = ch.set.find((l) => !mineHave(mineEntry(ch, l)).length) || (ch.entries.length || ch.set.length ? '' : MINE_NEW_LABEL);
     const e = mineEntry(ch, lab);
     const have = mineOwn(e);
     const pre = have.length ? have.map((v) => `${v} ${e.verses[String(v)]}`).join('\n') : '';
@@ -2406,7 +2438,7 @@
       + `<p class="cmp-mine-guide">1節＝1行で、行の先頭に節番号（半角数字）を付けます（例「1 パウロは…」）。番号のない行は直前の節の続きになります。範囲外の節は取り込みません。訳名ごとに分けて保存し、同じ訳名で貼り直すと、この範囲の節が置き換わります。</p>`
       + `<p class="cmp-mine-guide">アプリのコピーもそのまま貼れます：新改訳アプリ（末尾に「書名　章節」の行）、ESV アプリ（先頭に「Matthew 1:1-3」、本文に [1] [2]）、bible.com の共有（末尾に URL）は、箇所を読み取って割り振りの確認画面を出します。印の無い文は、今開いている章の開始節から1行＝1節で割り振る確認画面になります（割れない段落は割りません）。</p></details>`
       + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label app-input app-input--sm" maxlength="60" value="${esc(lab)}" data-auto="${auto}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
-      + `<textarea class="cmp-mine-in app-input" rows="8" aria-label="自分の訳文（${refText}）" spellcheck="false">${esc(pre)}</textarea>`
+      + `<textarea class="cmp-mine-in app-input" rows="8" aria-label="手元の訳（${refText}）" spellcheck="false">${esc(pre)}</textarea>`
       + `<p class="cmp-mine-sum" role="status"${sum ? '' : ' hidden'}>${sum ? esc(sum.text) : ''}</p>`
       + `<div class="cmp-mine-act cmp-mine-edbar"><button type="button" data-mine="import" class="is-primary app-btn app-btn--primary app-btn--sm">${sum && sum.review ? '確認して取り込む' : '取り込む'}</button>${anyText ? '<button type="button" class="app-btn app-btn--sm" data-mine="cancel">やめる</button>' : ''}${mineExtBtn()}</div>`
       + `<p class="cmp-mine-note">${MINE_NOTE}</p>${msgHtml}${minePendingHtml()}${mineMemoNote()}</div>`;
@@ -2890,8 +2922,8 @@
      開く：「自分の訳文を取り込む」（研究画面の面のボタン）・取り込みの案内。フォーカスはポップアップの中へ。
      閉じる：×・Esc・（PC）背景のクリック・「やめる」。貼った文や直しかけの内容が未保存なら、消える前に確かめる（控えは端末に置かない）。
      閉じたらフォーカスは開いたボタンへ戻す。研究画面の箇所・選択・スクロール位置は変えない（保存したときだけ、その場で表示を描き直す） */
-  const MINE_POP_BTN = '<button type="button" class="cmp-btn cmp-mine-popb app-btn app-btn--sm" data-mine="pop" aria-haspopup="dialog">自分の訳文を取り込む</button>';
-  const MP = { el: null, body: null, open: false, label: null, back: null, backKey: null, inert: [], ask: null, fitT: 0 };
+  const MINE_POP_BTN = '<button type="button" class="cmp-btn cmp-mine-popb app-btn app-btn--sm" data-mine="pop" aria-haspopup="dialog">手元の訳を持ち込む</button>';
+  const MP = { el: null, body: null, open: false, fromMats: false, label: null, back: null, backKey: null, inert: [], ask: null, fitT: 0 };
   function minePopEnsure() {
     if (MP.el) return MP.el;
     const el = document.createElement('div');
@@ -2900,7 +2932,7 @@
     el.hidden = true;
     el.innerHTML = '<div class="cmp-mpop-bg" data-mpop="bg"></div>'
       + '<div class="cmp-mpop-dlg" role="dialog" aria-modal="true" aria-labelledby="cmp-mpop-h" tabindex="-1">'
-      + '<div class="cmp-mpop-head"><h2 class="cmp-mpop-t" id="cmp-mpop-h">自分の訳文を取り込む</h2><span class="cmp-mpop-ref"></span>'
+      + '<div class="cmp-mpop-head"><h2 class="cmp-mpop-t" id="cmp-mpop-h">手元の訳を持ち込む</h2><span class="cmp-mpop-ref"></span>'
       + '<button type="button" class="cmp-x cmp-mpop-x app-btn app-btn--sm app-btn--ghost app-btn--icon" data-mpop="close" aria-label="閉じる" title="閉じる（Esc）">×</button></div>'
       /* 未保存の内容を消す前の確認（ポップアップの中に出す。「戻る」なら内容はそのまま） */
       + '<div class="cmp-mpop-cf" role="alertdialog" aria-labelledby="cmp-mpop-cf-t" hidden><p class="cmp-mpop-cf-t" id="cmp-mpop-cf-t"></p>'
@@ -3061,6 +3093,7 @@
     if (!MP.open) return;
     minePopAskHide(false);
     MP.open = false;
+    MP.fromMats = false;
     mineReview = null;
     mineGoto = null;
     MP.label = null;
@@ -4041,7 +4074,7 @@
     }
     const outside = COLL.items.length - items.length;
     if (outside > 0) h += `<p class="cmp-mine-note">この章のほかの節の記録：${outside}件</p>`;
-    h += '<p class="cmp-coll-tr"><button type="button" class="cmp-btn app-btn app-btn--sm" data-coll="mine">自分の訳文を取り込む</button></p>';   /* #771：自分の訳文の取り込み・管理の入口（この端末だけ。アカウントへは送らない） */
+    h += '<p class="cmp-coll-tr"><button type="button" class="cmp-btn app-btn app-btn--sm" data-coll="mine">手元の訳を持ち込む</button></p>';   /* #771：自分の訳文の取り込み・管理の入口（この端末だけ。アカウントへは送らない） */
     h += hlAllHtml();   /* #692：ハイライトの一覧（記録の箇所の束には混ぜない） */
     /* #741：保存する中身の説明は初めて知りたいときだけ開く（常時は見出し1行）。#771：語カードが無いときは出さない */
     if (cards.length) h += `<details class="cmp-coll-about"><summary>語カードに保存するもの</summary>${COLL_NOTES.map((t) => `<p class="cmp-mine-note">${esc(t)}</p>`).join('')}</details>`;
@@ -5027,6 +5060,9 @@
       if (rt) { e.preventDefault(); if (!rt.classList.contains('on')) setPaneUnit(Number(pane.dataset.idx), rt.dataset.rtab); return; }
       /* メニューの中身は描き直すので、押したボタンは外れる。文書の「外を押したら閉じる」に届かせない（メニューは開いたまま） */
       if (e.target.closest('.cmp-tmenu [data-act="mats-all-tr"]')) { e.preventDefault(); e.stopPropagation(); selectAllTranslations(); return; }
+      /* #867：シートから取り込みを開く（今開いている書・章が対象） */
+      const mi = e.target.closest('.cmp-tmenu [data-act="mats-import"]');
+      if (mi) { e.preventDefault(); e.stopPropagation(); openMineMgr(mi); MP.fromMats = MP.open; return; }
       /* #615：インスペクタのタブ・分布のチップ */
       const it = e.target.closest('.cmp-itab');
       if (it) { e.preventDefault(); if (it.classList.contains('on')) return; if (isMobile()) setPanelDict(it.dataset.itab === 'dist' ? cfg.insp.dist : it.dataset.itab); else setInspView(Number(pane.dataset.idx), { tab: it.dataset.itab }); return; }
@@ -5129,7 +5165,15 @@
     else if (e.target.name === 'cmp-mat') {
       const menu = e.target.closest('.cmp-tmenu');
       let on = [...menu.querySelectorAll('input[name="cmp-mat"]:checked')].map((x) => x.value).filter(validMat);
-      if (!on.length) { e.target.checked = true; return; } /* 材料は最低1つ */
+      /* #867：置き場所を通して出ている訳の行は、構成には入れない。その行を外したときは、置き場所を中の訳の名前に置き換えて、その訳だけを外す */
+      const viaSlot = slotFilled();
+      if (viaSlot.has(e.target.value) && !e.target.checked) {
+        on = cfg.mats.flatMap((k) => {
+          const ls = isSlot(k) ? expandSlots([k]) : [k];
+          return ls.includes(e.target.value) ? ls.filter((x) => x !== e.target.value) : [k];
+        }).filter((k, i, a) => a.indexOf(k) === i);
+      } else on = on.filter((k) => !viaSlot.has(k)).concat(cfg.mats.filter(isSlot));   /* 置き場所は一覧に行が無いので、そのまま残す */
+      if (!expandSlots(on).some((k) => !isSlot(k))) { e.target.checked = true; return; } /* 材料は最低1つ */
       /* #723：はじめの3問で決めた並び（matsKeep）は保つ。新しく選んだものは末尾に足す */
       if (cfg.matsKeep) on = cfg.mats.filter((k) => on.includes(k)).concat(on.filter((k) => !cfg.mats.includes(k)));
       setConfig({ mats: on }, { rerender: matsKind() });
@@ -5144,7 +5188,7 @@
       const label = t.dataset.label || '';
       const on = t.checked;
       if (!label || !ownSet(label, on)) { t.checked = !on; rerenderMine('印を保存できませんでした（このブラウザに保存できません）。'); return; }
-      rerenderMine(on ? `「${label}」を自分の訳にしました。記録のコピーに入ります。` : `「${label}」の印を外しました。記録のコピーには入りません。`);
+      rerenderMine(on ? `「${label}」を記録のコピーに入れます。` : `「${label}」の印を外しました。記録のコピーには入りません。`);
       collRefresh();
       return;
     }
@@ -5238,7 +5282,8 @@
   }
   /* #666：「訳文をすべて選ぶ」（旧「全訳」の置き換え）：各翻訳と、この章に取り込んだ訳をすべてチェックする。ギリシャ語・語順はそのまま */
   function selectAllTranslations() {
-    const all = trChoices([]).map((t) => 'tr:' + t.code).concat(mineChapterLabels().map((l) => 'mine:' + l));   /* #725・#726：休眠の訳は足さない */
+    const viaSlot = slotFilled();   /* #867 */
+    const all = trChoices([]).map((t) => 'tr:' + t.code).concat(mineChapterLabels().map((l) => 'mine:' + l).filter((k) => !viaSlot.has(k)));   /* #725・#726：休眠の訳は足さない */
     const mats = cfg.mats.filter((k) => !all.includes(k)).concat(all);
     setConfig({ mats }, { rerender: matsKind() });
     refreshSettings();
@@ -5782,7 +5827,7 @@
     if (isMobile()) return mobileMatBtnHtml(unit, 0);   /* #775：新約と同じ［材料 ▾］。箇所は帯の左端。1節ずつはパネルの「比較」 */
     const tabs = `<div class="cmp-rtabs" role="tablist" aria-label="旧約の本文">${tab('read', otReadTabLabel(), unit !== 'otcmp')}${tab('otcmp', TAB2_LABEL, unit === 'otcmp')}</div>`;
     if (unit !== 'otcmp') return `${tabs}<div class="cmp-rctl">${otReadSelectHtml()}</div>`;
-    return `${tabs}<div class="cmp-rctl"><button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="表示するもの（ヘブライ語・取り込んだ訳）を選ぶ">${otMenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="表示するもの" hidden>${otMenuHtml()}</div></div>`;
+    return `${tabs}<div class="cmp-rctl"><button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="表示するもの（ヘブライ語・手元の訳）を選ぶ">${otMenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="表示するもの" hidden>${otMenuHtml()}</div></div>`;
   }
   /* #705：タブは2つ。'heb'・'mine' は「読む」のタブでその中身を選ぶ入口（「自分の訳文を取り込む」のボタンなど）として受ける */
   function setOtLane(lane) {
@@ -5819,7 +5864,7 @@
     return otReadDefault();
   }
   const otTrName = (k) => { const t = OT_TRS.find((x) => otTrKey(x.code) === k); return t ? t.label : k.slice(3); };
-  function otReadName(k) { return k === 'heb' ? 'ヘブライ語' : k === 'mine' ? '自分の訳文' : k === LXX_KEY ? LX.LABEL : k.startsWith('tr:') ? otTrName(k) : k.slice(5); }
+  function otReadName(k) { return k === 'heb' ? 'ヘブライ語' : k === 'mine' ? '手元の訳' : k === LXX_KEY ? LX.LABEL : k.startsWith('tr:') ? otTrName(k) : k.slice(5); }
   /* いまの章で出せる内蔵の訳（コード）。読めなかった訳は含めない */
   const otTrsNow = () => OT_TRS.filter((t) => S.otTr && S.otTr[t.code]).map((t) => t.code);
   const otReadTabLabel = () => `${otReadName(otReadNow())}を読む`;
@@ -5831,7 +5876,7 @@
     return `<select class="cmp-otread-sel app-input app-input--sm" aria-label="読むもの（1つ選ぶ）">${S.heb ? `<optgroup label="原文">${opt('heb', 'ヘブライ語')}</optgroup>` : ''}`
       + (trs ? `<optgroup label="日本語訳">${trs}</optgroup>` : '')
       + `<optgroup label="ギリシャ語訳">${opt(LXX_KEY, LX.LABEL)}</optgroup>`
-      + `<optgroup label="自分の訳文・取り込んだ訳">${opt('mine', '自分の訳文（すべて）')}${mine}</optgroup></select>`;
+      + `<optgroup label="手元の訳">${opt('mine', '手元の訳（すべて）')}${mine}</optgroup></select>`;
   }
   /* #719：スマホの「読む」のシート（ラジオ。otReadSelectHtml と同じ選択肢） */
   function otReadChoicesHtml() {
@@ -5841,7 +5886,7 @@
     return `<fieldset class="cmp-mats"><legend class="app-vh">読むもの（1つ選ぶ）</legend>${S.heb ? `<p class="cmp-mat-g">原文</p>${radio('heb', 'ヘブライ語')}` : ''}`
       + (trs ? `<p class="cmp-mat-g">日本語訳</p>${trs}` : '')
       + `<p class="cmp-mat-g">ギリシャ語訳</p>${radio(LXX_KEY, LX.LABEL)}`
-      + `<p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>${radio('mine', '自分の訳文（すべて）')}${otLanesNow().all.map((l) => radio('mine:' + l, l)).join('')}</fieldset>`;
+      + `<p class="cmp-mat-g">手元の訳</p>${radio('mine', '手元の訳（すべて）')}${otLanesNow().all.map((l) => radio('mine:' + l, l)).join('')}${matsImportHtml()}</fieldset>`;
   }
   function setOtRead(sel) {
     const v = sel.value;
@@ -5891,9 +5936,10 @@
         ${S.heb ? box('heb', 'ヘブライ語', n.heb) : ''}
         ${otTrsNow().length ? `<p class="cmp-mat-g">日本語訳</p>${otTrsNow().map((c) => box(otTrKey(c), otTrName(otTrKey(c)), n.trs.includes(otTrKey(c)))).join('')}` : ''}
         <p class="cmp-mat-g">ギリシャ語訳</p>${box(LXX_KEY, LX.LABEL, n.lxx)}
-        <p class="cmp-mat-g">自分の訳文・取り込んだ訳</p>
+        <p class="cmp-mat-g">手元の訳</p>
         ${n.all.map((l) => box('mine:' + l, l, n.labels.includes(l))).join('')}
-        ${n.all.length ? '' : '<p class="cmp-note">この章に取り込んだ訳はまだありません。</p>'}
+        ${n.all.length ? '' : MINE_NONE}
+        ${matsImportHtml()}
       </fieldset>`;
   }
   function otLanesFromMenu(input) {
@@ -6030,7 +6076,7 @@
       }
     }
     if (lxRows) h += LX.headHtml(S.ref.book) + (lxx.ok ? '' : failHtml(`${LX.TEXT.fail}ほかの行はそのまま使えます。`));
-    if (!n.all.length) h += '<p class="cmp-note cmp-otcmp-none">この章に取り込んだ訳はまだありません。 ' + MINE_POP_BTN + '</p>';
+    if (!n.all.length) h += '<p class="cmp-note cmp-otcmp-none">この章の手元の訳はまだありません。 ' + MINE_POP_BTN + '</p>';
     for (const v of S.verses) {
       h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
       if (n.heb) {
