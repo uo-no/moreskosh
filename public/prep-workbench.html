@@ -528,6 +528,10 @@ a.cmp-btn { text-decoration: none; }
 .cmp-run-gk { font-family: var(--font-greek); font-size: var(--cmp-gk, var(--text-body-lg)); line-height: 2; }
 .cmp-run-tr { font-family: var(--font-prose); font-size: var(--cmp-tr, var(--text-body)); line-height: 1.9; }
 .cmp-run-v { border-radius: var(--radius-s); }
+/* #876：訳文の押せる区間（対応するギリシャ語がある所）。見た目は本文のまま、選んだときの印はギリシャ語の語（.gk-word.cmp-sel）と同じ */
+.cmp-seg { border-radius: 3px; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cmp-seg:hover { background: var(--accent-light); }
+.cmp-seg.cmp-sel { background: var(--accent-light); outline: 2px solid var(--accent); }
 .cmp-run-tr .cmp-run-v.cmp-vsel { background: var(--highlight-light); }
 .cmp-vh.cmp-vh-in { display: inline; min-width: 0; padding: 0 2px; vertical-align: super; font-family: var(--font-ui); font-size: var(--text-caption); line-height: 1; text-align: left; }
 .cmp-vh.cmp-vh-in::after { content: ""; position: absolute; inset: -6px 0 -6px auto; width: max(26px, 100% + 8px); }   /* キュー #784・#833：番号の字の大きさは変えず、押せる範囲だけ広げる（実測で幅 24px 以上。短い冠詞などが続くので後ろの語には重ねず、前の節の終わりの側へ広げる） */
@@ -613,6 +617,7 @@ a.cmp-btn { text-decoration: none; }
 .cmp-coll-i.is-card { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); }
 .cmp-coll-i.is-card .cmp-gk-l { font-size: var(--text-body); }
 .cmp-coll-i.is-card .cmp-wordlink { margin-top: 0; }
+.cmp-coll-i.is-card > :is(.cmp-coll-body, .cmp-coll-ed) { flex: 1 1 100%; }   /* #876：語に付けたメモは、語カードの下 */
 .cmp-coll-i .cmp-mine-act { margin-left: auto; }
 .cmp-coll-copy { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
 .cmp-coll-copy .cmp-btn { white-space: normal; text-align: left; }
@@ -739,6 +744,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-mat-b { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 0 var(--space-xs) 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: var(--bg-panel); color: var(--text-main); font: inherit; font-size: var(--text-caption); font-weight: var(--weight-semibold); cursor: pointer; }
   .cmp-tmenu-b.cmp-mat-b:hover, .cmp-tmenu-b.cmp-mat-b[aria-expanded="true"] { border-color: transparent; background: var(--accent-mid); }
   .cmp-mat-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmp-mat-plus { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--bg-panel); }   /* #876：タブに足す「＋」。タブと同じ高さ・同じ地の色 */
   .cmp-pane-t > .cmp-note { display: none; }   /* 見出しの添え書き（旧約の「このレーンだけを出します」・図の説明）は常時は出さない */
 
   /* ── #723 段階2：ナビの行（左の丸ボタン＋下部ナビのピル）。下部ナビのピルは丸ボタンの右から（css/prep-nav.css の左右の位置を上書き） ── */
@@ -778,7 +784,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-backrow-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .cmp-backrow-now { flex: none; margin-left: auto; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-  /* ── #869：本文の上の言語のタブ。箇所チップと同じ型（［名前 ×］、いまのものは濃く、横スクロール）。末尾の「読むもの」は流れずに右端に残る ── */
+  /* ── #869：本文の上の言語のタブ。箇所チップと同じ型（［名前 ×］、いまのものは濃く、横スクロール）。末尾の「＋」（読むもののシートを開く。#876）は流れずに右端に残る ── */
   .cmp-ltabs { flex: 1 1 auto; min-width: 0; display: flex; gap: var(--space-xs); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .cmp-ltabs::-webkit-scrollbar { display: none; }
   .cmp-ltab { flex: none; display: inline-flex; align-items: center; height: 40px; border-radius: var(--radius-pill); background: var(--bg-panel); color: var(--text-main); }
@@ -791,7 +797,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-ltab.is-cur { background: var(--fg-btn); color: var(--fg-y-on-ochre); }
   .cmp-ltab.is-cur .cmp-ltab-x { color: inherit; }
   .cmp-ltab-b:focus-visible, .cmp-ltab-x:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-  .cmp-pill-h .cmp-ltabs ~ .cmp-mat-b { flex: none; }
+  .cmp-pill-h .cmp-ltabs ~ .cmp-mat-b { flex: none; min-width: 44px; justify-content: center; padding: 0; }
 
   /* ── #775：本文の見出し［箇所 ▾｜材料 ▾］。画面の上の1行（#723 では画面下のピルだったが、その位置は切り替えの帯に譲った。
      上にあった［本文｜調べる］の段はなくしたので、本文の広さはほぼ同じ）。比較のタブの見出し［位置と前後｜表示するもの］も同じ形 ── */
@@ -926,6 +932,11 @@ a.cmp-btn { text-decoration: none; }
 .cmp-memo-note, .cmp-memo-msg { margin: 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.6; }
 .cmp-memo-in { flex: none; }   /* 16px 未満だと iOS が入力時に画面を拡大する */
 .cmp-memo-save { align-self: stretch; }
+.cmp-memo-p:focus { outline: none; }   /* 開いた直後に焦点を受けるだけ */
+.cmp-memofab:disabled { color: var(--text-hint); cursor: default; }
+/* #876：「＋ 記録する」のポップアップの上の、選んだ語の情報（辞書のカードと同じ中身）。語義の候補が多い語は、この中だけ送る */
+.cmp-memo-w { flex: 0 1 auto; min-height: 6em; max-height: 40vh; overflow: auto; font-size: var(--text-caption); }
+.cmp-memo-w .cmp-card-gk { margin: 0 0 var(--space-xs); }
 .cmp-dockl { display: none; }   /* PC 幅では出さない（スマホの規則は上の @media の中。:not([hidden]) で上書き） */
 .cmp-place-b:focus-visible, .cmp-mat-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .red-note-x { float: right; margin: -6px -4px 0 var(--space-xs); }

@@ -232,6 +232,7 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
       await page.evaluate((v) => window.__compare.selectToken(v), vid);
       await page.waitForTimeout(300);
       await page.click(`.cmp-card[data-vid="${vid}"] .cmp-coll-add`);
+      await page.click('#cmp-memo [data-memo="save"]');   /* #876 */
     }
     await page.waitForFunction(() => /を記録しました/.test((document.querySelector('#cmp-toast') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
     const n0 = db.rows.length;

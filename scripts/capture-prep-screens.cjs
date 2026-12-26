@@ -115,6 +115,7 @@ function mockSupabase(ctx, rows) {
   for (const vid of WORDS) {
     await page.evaluate((v) => window.__compare.selectToken(v), vid);
     await page.click(`.cmp-card[data-vid="${vid}"] .cmp-coll-add`);
+    await page.click('#cmp-memo [data-memo="save"]');
     await page.waitForTimeout(600);
   }
   await page.getByRole('tab', { name: '相互参照' }).click();

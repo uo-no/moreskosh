@@ -363,9 +363,9 @@ const bodyBox = (page) => page.evaluate(() => {
     await wsReady(page);
     const head = await page.evaluate(() => {
       const h = document.querySelector('.cmp-pane-h');
-      return { mat: (h.querySelector('.cmp-mat-b') || {}).textContent || '', seg: [...h.querySelectorAll('.cmp-seg .cmp-rtab')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|'), h: Math.round(h.getBoundingClientRect().height), sel: !!h.querySelector('select') };
+      return { mat: (h.querySelector('.cmp-mat-b') || { getAttribute: () => '' }).getAttribute('aria-label') || '', seg: [...h.querySelectorAll('.cmp-seg .cmp-rtab')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|'), h: Math.round(h.getBoundingClientRect().height), sel: !!h.querySelector('select') };
     });
-    check('K4 本文の直上は1行：［箇所 ▾｜材料名 ▾］（select は出さない。#775：［本文｜1節ずつ］は帯の「比較」へ）', head.mat.length > 0 && head.seg === '' && head.h <= 53 && !head.sel, JSON.stringify(head));
+    check('K4 本文の直上は1行：［言語のタブ｜＋］（「＋」の名前は「読むもの…」。#876。select は出さない。#775：［本文｜1節ずつ］は帯の「比較」へ）', /^読むもの/.test(head.mat) && head.seg === '' && head.h <= 53 && !head.sel, JSON.stringify(head));
     await page.click('.cmp-mat-b');
     await page.waitForTimeout(200);
     const rs = await page.evaluate(() => {
@@ -435,7 +435,7 @@ const bodyBox = (page) => page.evaluate(() => {
     const order = await page.evaluate(() => {
       const w = document.querySelector('#cmp-pn .cmp-card.is-open');
       const y = (q) => { const e = w.querySelector(q); return e ? Math.round(e.getBoundingClientRect().top) : null; };
-      return { gk: y('.cmp-card-gk'), sense: y('.cmp-sense, .cmp-fb'), acts: y('.cmp-card-a'), rec: w.querySelectorAll('.cmp-coll-add').length, top: document.querySelectorAll('#cmp-pn [data-pnrec="add"]').length };
+      return { gk: y('.cmp-card-gk'), sense: y('.cmp-sense, .cmp-fb'), acts: y('.cmp-card-a'), rec: w.querySelectorAll('.cmp-coll-add').length, top: document.querySelectorAll('#cmp-pn [data-pnrec="word"]').length };
     });
     check('K5 辞書のカード：表層形 → この箇所での意味 → 操作の順（#776：語のカードは無くなった）', order.gk < order.sense && order.sense < order.acts, JSON.stringify(order));
     check('K5 記録の入口はパネルの右上の1つだけ', order.rec === 0 && order.top === 1, JSON.stringify(order));

@@ -41,8 +41,9 @@ async function recordAndExport(browser, base, vp) {
     await page.locator('#cmp-main > .cmp-pane [data-token-id]', { hasText: 'ἠγάπησεν' }).first().click(T);
     await settle(page);
     const before = db.rows.length;
-    if (vp === 'sp') await page.click('#cmp-pn [data-pnrec="add"]', T);   /* 辞書のパネルの右上 */
+    if (vp === 'sp') await page.click('#cmp-pn [data-pnrec="word"]', T);   /* 辞書のパネルの右上 */
     else await page.locator('.cmp-card.is-open .cmp-coll-add').first().click(T);
+    await page.click('#cmp-memo [data-memo="save"]', T);   /* #876：語とメモのポップアップ。メモは空のまま */
     await settle(page);
     const saved = db.rows[before];
     check(n('語を押して「記録する」と、その語の語カードが1件できる'), db.rows.length === before + 1 && saved.kind === 'word_card' && saved.lemma === 'ἀγαπάω' && saved.book === 'JHN' && saved.verse === 16, JSON.stringify(saved && [saved.kind, saved.lemma, saved.book, saved.chapter, saved.verse]));

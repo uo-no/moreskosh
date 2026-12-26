@@ -30,7 +30,10 @@
     return `${g('year')}-${g('month')}-${g('day')} ${g('hour')}:${g('minute')}`;
   }
 
-  const KIND_LABEL = { translation: '手元の訳', memo: '自分のメモ' };
+  const KIND_LABEL = { translation: '手元の訳', memo: '自分のメモ', word_card: '語のメモ' };
+  /* #876：語カードは、メモを付けたものだけ（どの語のメモかを添える）。メモの無い語カードは従来どおり「全部の控え」だけ */
+  const isNote = (r) => typeof r.body === 'string' && (r.kind === 'memo' || r.kind === 'translation' || (r.kind === 'word_card' && r.body.trim() !== ''));
+  const labelOf = (r) => KIND_LABEL[r.kind] + (r.kind === 'word_card' ? `：${r.lemma}${r.strong ? `・${r.strong}` : ''}` : '');
 
   /* #685：FishGate で記録した箇所（並行箇所・相互参照）。メモ・訳文の後ろに、出典ごとの節に分けて置く。
      並行箇所は UBS Parallel Passage Database（CC BY-SA 4.0）に基づく箇所の組み合わせなので、別の節に分け、その節だけに CC BY-SA の注記を付ける
@@ -86,7 +89,7 @@
   /* 共通の組み立て：{ title, meta[], intro, empty, places:[{ ref, entries:[{ label, body(行の配列) }] }] } */
   function buildDoc(data) {
     const { order, name } = bookTable();
-    const items = ((data && data.collected) || []).filter((r) => (r.kind === 'memo' || r.kind === 'translation') && typeof r.body === 'string');
+    const items = ((data && data.collected) || []).filter(isNote);
     const placeKey = (r) => `${r.book}|${r.chapter}|${r.verse}|${r.verse_end || ''}`;
     const groups = new Map();
     for (const r of items) {
@@ -102,11 +105,11 @@
     const places = sorted.map((g) => {
       const ref = `${name[g.book] || g.book} ${g.chapter}:${g.verse}${g.verse_end && g.verse_end !== g.verse ? '–' + g.verse_end : ''}`;
       const entries = [];
-      for (const kind of ['translation', 'memo']) {
+      for (const kind of ['translation', 'memo', 'word_card']) {
         const rows = g.rows.filter((r) => r.kind === kind).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
         for (const r of rows) {
           const when = stamp(r.updated_at || r.created_at);
-          entries.push({ label: `${KIND_LABEL[kind]}${when ? `（${when}）` : ''}`, body: r.body.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n') });
+          entries.push({ label: `${labelOf(r)}${when ? `（${when}）` : ''}`, body: r.body.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n') });
         }
       }
       return { ref, entries };
