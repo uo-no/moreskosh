@@ -7,6 +7,7 @@
  * 入口は3つで、どれも同じ探し方（q）を同じ run へ渡す：
  *   1. 語のカード・語の詳細：その語から組み立てた条件のチップ（entryHtml）と「調べる」
  *   2. 「調べる」側：選んでいる語の組み立て、保存した探し方・最近の探し方、自由検索
+ *      スマホ幅の検索タブ（#871）は、語を探す欄・この節の語・「条件を組み立てる」だけ（見出し・説明文・式の貼り付け・Greekn は置かない）
  *   3. 結果の画面：チップを外す・変える、範囲を替える、緩め方の階段
  *   4. 自由な組み立て（#742、LK.view＝'build'）：空の探し方（LK.build）から「何を・どの範囲で・どう並べる」を選ぶ
  * 条件は、チップと検索式のどちらからでも変えられる（#749）。「または」「ではない」を含む形（q.expr）は、入れ子のチップで出す。
@@ -112,7 +113,7 @@
       const p = env.panel, f = document.activeElement;
       if (!env.isOn() || LK.view !== 'home') return;
       const d = p.querySelector('[data-lk-dest]');
-      if (d) d.textContent = destText();
+      if (d) d.textContent = destNow();
       /* 一覧の中身が変わったときだけ描き直す（操作の途中でボタンを入れ替えない）。打っている途中も描き直さない */
       if (shownKey() !== seen && !LK.rename && !(p.contains(f) && f.matches('input, textarea, select'))) render();
     }
@@ -122,6 +123,9 @@
       local: '探し方はこの端末にだけ保存されます。',
       error: 'いまはアカウントに保存できないため、保存した探し方はこの端末に置いています。次に開いたときに、もう一度アカウントに合わせます。',
     })[dest];
+
+    /* #871：スマホの検索タブには説明を置かない。アカウントに保存できなかったことの知らせだけ出す */
+    const destNow = () => (!env.isMobile() ? destText() : dest === 'error' && LC.pins(list).length ? destText() : '');
 
     /* ───────── データ（調べるまで取らない） ───────── */
     function ensureIndex() {
@@ -407,7 +411,8 @@
       return LC.SCOPE_LABEL[s];
     }
     /* 著者は押すと「この著者」、右の印で9つの著者から選べる（#742）。旧約の箇所には「この著者」が無いので、押すと選ぶ欄を開く */
-    function scopesHtml(q, o) {
+    /* brief＝下の説明の行を出さない（#871：スマホ幅の検索タブ） */
+    function scopesHtml(q, o, brief) {
       const ot = env.isOT(o.ref.book);
       const chip = (s) => {
         const on = q.scope === s, pick = s === 'author';
@@ -416,7 +421,7 @@
       };
       return `<div class="cmp-lk-scopes"><span class="cmp-lk-sl">範囲</span><div class="cmp-lk-chips" role="group" aria-label="範囲">${LC.SCOPES.filter((s) => !ot || s === 'nt' || s === 'author').map(chip).join('')}</div></div>`
         + (LK.edit === 'author' ? '<div class="cmp-lk-edit app-card" data-lk-edit></div>' : '')
-        + `<p class="cmp-lk-note">使えるのは新約だけです${ot ? '。いま開いているのは旧約なので、範囲は「新約全体」か、著者を選んで使います' : ''}。</p>`;
+        + (brief ? '' : `<p class="cmp-lk-note">使えるのは新約だけです${ot ? '。いま開いているのは旧約なので、範囲は「新約全体」か、著者を選んで使います' : ''}。</p>`);
     }
     /* 並べ方（#742） */
     const showsHtml = (q) => `<div class="cmp-lk-scopes"><span class="cmp-lk-sl">並べ方</span><div class="cmp-lk-chips" role="group" aria-label="並べ方">${LC.SHOWS.map((s) => `<span class="cmp-lk-chip${LC.showOf(q) === s ? ' on' : ''}"><button type="button" class="cmp-lk-t" data-lk="show" data-c="${s}" aria-pressed="${LC.showOf(q) === s}">${s === 'dist' && (q.scope === 'here' || q.scope === 'book') ? '章ごとの数' : LC.SHOW_LABEL[s]}</button></span>`).join('')}</div></div>`;
@@ -742,24 +747,49 @@
         + (x.pin && !(i === 0 && last) ? `<span class="cmp-lk-mv" role="group" aria-label="並べ替え"><button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="up" data-id="${esc(x.id)}" aria-label="「${esc(x.name || sum)}」を上へ"${i === 0 ? ' disabled' : ''}>↑</button><button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="down" data-id="${esc(x.id)}" aria-label="「${esc(x.name || sum)}」を下へ"${last ? ' disabled' : ''}>↓</button></span>` : '') + '</div>'
         + (bad ? `<p class="cmp-lk-note">旧約の箇所では、範囲「${esc(LC.SCOPE_LABEL[x.q.scope])}」は使えません。押すと「新約全体」で調べます。</p>` : '') + '</li>';
     }
+    /* 語を選んでいないときに並べる節の語（#776） */
+    const wordsHtml = (face) => `<div class="cmp-lk-words" role="group" aria-label="${face.v}節の語">${face.words.map((x) => `<button type="button" class="cmp-lk-w" lang="grc" data-lk="word" data-vid="${esc(x.verseId)}">${esc(x.text)}</button>`).join('')}</div>`;
+    const runSelHtml = (q) => `<button type="button" class="cmp-btn cmp-btn-primary cmp-lk-go app-btn app-btn--primary" data-lk="run-sel"${LC.activeConds(q).length ? '' : ' disabled'}>${ICO('search', 18)}<span>この条件で調べる</span></button>${LC.activeConds(q).length ? '' : '<p class="cmp-lk-note">条件がすべて外れています。1つ以上選んでください。</p>'}`;
+    const findFormHtml = (label) => `<form class="cmp-lk-find" data-lk-find><input class="app-input app-input--search" type="search" value="${esc(LK.text)}" aria-label="${label}" placeholder="λόγος・愛・G26" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="submit" class="cmp-btn app-btn app-btn--sm">探す</button></form>`;
+    const resultsLink = () => (LK.q && LK.origin && LK.res ? '<button type="button" class="cmp-lk-link app-btn app-btn--sm" data-lk="results">さきほどの結果を開く</button>' : '');
+    /* #871（スマホ幅の検索タブ）：入口は、語を探す欄・この節の語・「条件を組み立てる」の3つだけ。見出しと説明文は置かない。
+       保存した探し方・最近の探し方は、あるときだけ下に並べる */
+    function mobileHomeHtml(q) {
+      const o = env.place(), t = homeTok(), ot = env.isOT(o.ref.book);
+      const word = t && t.lemma ? t.lemma : '';
+      const face = t ? { words: [] } : env.faceWords();
+      const pins = LC.pins(list), hist = list.filter((x) => !x.pin);
+      const state = word ? `<span lang="grc">${esc(word)}</span>（${Number(t.verse)}節）` : ot ? '旧約の語からは組み立てられません' : '語は未選択';
+      const status = (text) => `<p class="cmp-lookup-note" role="status">${text}</p>`;
+      /* 「条件を組み立てる」は語の並びのすぐ下。語を選んで組み立てた探し方は縦に長いので、その下に出す（ボタンがスクロールなしで見えるように） */
+      const build = '<button type="button" class="cmp-btn cmp-lk-build app-btn" data-lk="build">条件を組み立てる</button>';
+      const own = q ? chipsHtml(q) + scopesHtml(q, o, true) + runSelHtml(q) : '';
+      const body = q ? ''
+        : ot ? ''
+          : word ? status(failed !== t.verseId ? '組み立てています…' : '語義のデータを読み込めなかったため、この語の探し方を組み立てられません。接続を確かめてください。')
+            : face.words.length ? wordsHtml(face) : status('本文の語を押すと選べます。');
+      const items = (label, a, last) => (a.length ? `<ul class="cmp-lk-items cmp-lk-list" aria-label="${label}">${a.map((x, i) => itemHtml(x, i, last && i === a.length - 1)).join('')}</ul>` : '');
+      return findFormHtml('語を探す') + '<div data-lk-sugg></div>'
+        + `<p class="cmp-lk-state">${esc(o.label)}・${state}</p>${holdHtml(heldNow())}${resultsLink()}${body}${build}${own}`
+        + items('保存した探し方', pins, true) + items('最近の探し方', hist)
+        + `<p class="cmp-lk-note" data-lk-dest role="status">${destNow()}</p>`;
+    }
     function homeHtml(q) {
+      if (env.isMobile()) return mobileHomeHtml(q);
       const o = env.place(), t = homeTok();
       const word = t && t.lemma ? t.lemma : '';
-      /* #776：節だけを選んでいるときは、その節の語を並べて選んでもらう（こちらで1つに決めない） */
-      const face = !t && env.isMobile() ? env.faceWords() : { words: [] };
       const pins = LC.pins(list), hist = list.filter((x) => !x.pin);
       const ot = env.isOT(o.ref.book);
-      const back = LK.q && LK.origin && LK.res ? '<button type="button" class="cmp-lk-link app-btn app-btn--sm" data-lk="results">さきほどの結果を開く</button>' : '';
       return `<h2 class="cmp-lookup-h">調べる</h2>
-        <dl class="cmp-lookup-ctx"><dt>箇所</dt><dd>${esc(o.label)}</dd><dt>語</dt><dd>${word ? `<span lang="grc">${esc(word)}</span>（${Number(t.verse)}節）` : '選んでいません'}</dd></dl>${holdHtml(heldNow())}${back}`
-        + (q ? chipsHtml(q) + scopesHtml(q, o) + `<button type="button" class="cmp-btn cmp-btn-primary cmp-lk-go app-btn app-btn--primary" data-lk="run-sel"${LC.activeConds(q).length ? '' : ' disabled'}>${ICO('search', 18)}<span>この条件で調べる</span></button>${LC.activeConds(q).length ? '' : '<p class="cmp-lk-note">条件がすべて外れています。1つ以上選んでください。</p>'}`
-          : `<p class="cmp-lookup-note">${ot ? '旧約の本文からは、語の探し方を組み立てられません（語の索引と語義は新約だけです）。自由検索と保存した探し方は、新約全体を範囲にして使えます。' : word && failed !== t.verseId ? '組み立てています…' : word ? '語義のデータを読み込めなかったため、この語の探し方を組み立てられません。接続を確かめてください。' : face.words.length ? `${face.v}節の語を選ぶと、その語の探し方が組み立てられます。` : '本文の語を押してから切り替えると、その語の探し方が組み立てられます。'}</p>${face.words.length ? `<div class="cmp-lk-words" role="group" aria-label="${face.v}節の語">${face.words.map((x) => `<button type="button" class="cmp-lk-w" lang="grc" data-lk="word" data-vid="${esc(x.verseId)}">${esc(x.text)}</button>`).join('')}</div>` : ''}`)
+        <dl class="cmp-lookup-ctx"><dt>箇所</dt><dd>${esc(o.label)}</dd><dt>語</dt><dd>${word ? `<span lang="grc">${esc(word)}</span>（${Number(t.verse)}節）` : '選んでいません'}</dd></dl>${holdHtml(heldNow())}${resultsLink()}`
+        + (q ? chipsHtml(q) + scopesHtml(q, o) + runSelHtml(q)
+          : `<p class="cmp-lookup-note">${ot ? '旧約の本文からは、語の探し方を組み立てられません（語の索引と語義は新約だけです）。自由検索と保存した探し方は、新約全体を範囲にして使えます。' : word && failed !== t.verseId ? '組み立てています…' : word ? '語義のデータを読み込めなかったため、この語の探し方を組み立てられません。接続を確かめてください。' : '本文の語を押してから切り替えると、その語の探し方が組み立てられます。'}</p>`)
         + `<section class="cmp-lk-sec"><h3>条件を自由に組み立てる</h3><p class="cmp-lk-note">語を選んでいなくても、語・語義・形・役割・関係・節の肯定否定・意味の分類・本文の違いから条件を組み立てて調べられます。</p><button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="build">${LK.build && LC.activeConds(LK.build).length ? '組み立ての続きを開く' : '組み立てる'}</button></section>`
         + pasteHtml()
         + `<section class="cmp-lk-sec"><h3>保存した探し方</h3>${pins.length ? `<ul class="cmp-lk-items">${pins.map((x, i) => itemHtml(x, i, i === pins.length - 1)).join('')}</ul>${ot || word ? '' : '<p class="cmp-lk-note">本文の語を選ぶと、保存した探し方をその語に当て直せます。</p>'}` : '<p class="cmp-lk-note">まだありません。結果の「この探し方を保存」か、下の「最近の探し方」から保存できます。</p>'}</section>`
         + (hist.length ? `<section class="cmp-lk-sec"><h3>最近の探し方</h3><ul class="cmp-lk-items">${hist.map((x) => itemHtml(x)).join('')}</ul></section>` : '')
         + `<p class="cmp-lk-note" data-lk-dest>${destText()}</p><p class="cmp-lk-note">箇所を変えると、範囲は新しい箇所に合わせて当て直されます。</p>`
-        + `<section class="cmp-lk-sec"><h3>自由検索</h3><form class="cmp-lk-find" data-lk-find><input class="app-input app-input--search" type="search" value="${esc(LK.text)}" aria-label="自由検索" placeholder="λόγος・愛・G26" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="submit" class="cmp-btn app-btn app-btn--sm">探す</button></form><p class="cmp-lk-note">ギリシャ語の見出し語、日本語の語義、Strong 番号から語を選べます（新約のみ）。</p><div data-lk-sugg></div></section>`
+        + `<section class="cmp-lk-sec"><h3>自由検索</h3>${findFormHtml('自由検索')}<p class="cmp-lk-note">ギリシャ語の見出し語、日本語の語義、Strong 番号から語を選べます（新約のみ）。</p><div data-lk-sugg></div></section>`
         + `<section class="cmp-lk-sec"><h3>Greekn</h3><button type="button" class="cmp-btn cmp-search-b app-btn" data-act="search" title="${esc(env.searchTitle())}">${env.searchIcon}<span>${word ? 'この語を Greekn で検索' : 'Greekn で検索'}</span></button><p class="cmp-lookup-note">語句の並びや七十人訳は、Greekn で検索できます。検索の画面から、この箇所へ戻れます。</p></section>`;
     }
     /* 自由な組み立て（#742）。部品は「何を」「どの範囲で」「どう並べる」の3つだけ */
@@ -832,7 +862,7 @@
       const top = p.dataset.view === shown ? p.scrollTop : peek ? LK.peekTop || 0 : LK.view === 'result' ? LK.scroll : homeTop && homeTop.at === topKey() ? homeTop.y : 0;
       homeTop = null;
       p.dataset.view = shown;
-      p.innerHTML = `<div class="cmp-lookup-in">${peek ? peekHtml() : LK.view === 'result' ? resultHtml() : LK.view === 'build' ? buildHtml(q) : homeHtml(q)}</div>`;
+      p.innerHTML = `<div class="cmp-lookup-in${shown === 'home' && env.isMobile() ? ' is-mhome' : ''}">${peek ? peekHtml() : LK.view === 'result' ? resultHtml() : LK.view === 'build' ? buildHtml(q) : homeHtml(q)}</div>`;
       seen = shownKey();
       const filled = rowsShown() ? fillRows(p, 0, Math.min(LK.shown, LK.rows.length)) : null;
       if (peek) fillPeek();
@@ -981,7 +1011,7 @@
         if (it.pin) forget(it);
         LC.setPin(list, it.id, !it.pin);
         LK.rename = '';
-        env.toast(save() ? (it.pin ? '探し方を保存しました。「調べる」の一覧からいつでも使えます。' : '探し方の保存をやめました。') : 'この端末に保存できませんでした。');
+        env.toast(save() ? (it.pin ? `探し方を保存しました。「${env.isMobile() ? '検索' : '調べる'}」の一覧からいつでも使えます。` : '探し方の保存をやめました。') : 'この端末に保存できませんでした。');
         sync(true);
         return render();
       }

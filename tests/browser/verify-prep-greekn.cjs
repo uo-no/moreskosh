@@ -400,10 +400,10 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     const nav = await page.$$eval('#cmp-mnav a, #cmp-mnav button', (x) => x.length).catch(() => 0);
     check('G12 下部ナビは3項目（#775：ホーム／読む／書き出す。検索は切り替えの帯へ）', nav === 3, String(nav));
     await openLookup(page);
-    const sb = await page.$('#cmp-lookup [data-act="search"]');
-    check('G12 検索の入口は読むの「調べる」の中（#738。下部ナビ・上部バーには無い）', !!sb && await sb.isVisible() && !(await page.$('#cmp-mnav [data-pnav="search"]')) && !(await page.$('#cmp-bar [data-act="search"]')));
+    check('G12 スマホの検索タブ・下部ナビ・上部バーに Greekn の入口は無い（#871）', !(await page.$('#cmp-lookup [data-act="search"]')) && !(await page.$('#cmp-mnav [data-pnav="search"]')) && !(await page.$('#cmp-bar [data-act="search"]')));
     await shot(page, 'mobile-ws');
-    await Promise.all([page.waitForNavigation(), page.click('#cmp-lookup [data-act="search"]')]);
+    /* Greekn は別に開ける。ワークスペースから来た形（?fg=）の URL で、戻る帯を確かめる */
+    await page.goto(`${base}/ja/search/${encodeURIComponent('λόγος')}?fg=${encodeURIComponent('/prep/jhn/1-1-5')}&fgw=1.5`);
     await searchReady(page);
     const ov = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check('G12 検索結果のボタンで横にはみ出さない', ov <= 1, String(ov));

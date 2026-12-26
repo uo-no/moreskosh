@@ -67,7 +67,7 @@ async function open(browser, base, db, vp, { local = null, user = USER } = {}) {
 const wsReady = (page) => page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 }).then(() => page.waitForTimeout(500));
 const until = async (fn) => { for (let i = 0; i < 100; i++) { if (await fn()) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
 const text = (page, sel) => page.$eval(sel, (e) => e.innerText).catch(() => '');
-const look = async (page) => { await openLookup(page); await page.waitForSelector(LK + '[data-lk-dest], ' + LK + '.cmp-lk-top'); };
+const look = async (page) => { await openLookup(page); await page.waitForSelector(LK + '[data-lk-dest], ' + LK + '.cmp-lk-state, ' + LK + '.cmp-lk-top'); };
 const count = (page) => page.waitForSelector(LK + '.cmp-lk-count b').then((h) => h.textContent());
 const saved = (page) => page.evaluate(() => [...document.querySelectorAll('#cmp-lookup .cmp-lk-item')].filter((x) => x.querySelector('[data-lk="rename"], [data-lk-name]')).map((x) => (x.querySelector('.cmp-lk-run b') || x.querySelector('.cmp-lk-run') || x).textContent.normalize('NFC')));
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1 || document.getElementById('cmp-lookup').scrollWidth > document.getElementById('cmp-lookup').clientWidth + 1);
@@ -82,6 +82,7 @@ const LOCAL = JSON.stringify({ v: 1, list: [
 
 async function flow(browser, base, w, h) {
   const ok = (n, c, d) => check(`[${w}] ${n}`, c, d);
+  const mob = w < 760;   /* #871：スマホの検索タブは説明文と式の貼り付けを置かない */
   const db = { table: false, saved: [], calls: [], down: false }, vp = { width: w, height: h };
   const shot = async (page, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `${name}-${w}.png`) }); };
   const all = [];
@@ -91,8 +92,9 @@ async function flow(browser, base, w, h) {
     const a = await open(browser, base, db, vp, { local: LOCAL }); all.push(a);
     const p = cur = a.page;
     await p.goto(base + '/prep/jhn/1-1-5'); await wsReady(p); await look(p);
-    ok('D1 SQL の実行前：端末にだけ保存、と出る', await until(async () => (await text(p, LK + '[data-lk-dest]')) === '探し方はこの端末にだけ保存されます。'), await text(p, LK + '[data-lk-dest]'));
-    ok('D1 端末の保存がそのまま使える', (await saved(p)).join() === '与格の語,信じる相手' && /語を選ぶと、保存した探し方をその語に当て直せます/.test(await text(p, '#cmp-lookup')));
+    if (mob) ok('D1 SQL の実行前：説明文は出ない', !(await text(p, LK + '[data-lk-dest]')));
+    else ok('D1 SQL の実行前：端末にだけ保存、と出る', await until(async () => (await text(p, LK + '[data-lk-dest]')) === '探し方はこの端末にだけ保存されます。'), await text(p, LK + '[data-lk-dest]'));
+    ok('D1 端末の保存がそのまま使える', (await saved(p)).join() === '与格の語,信じる相手' && (mob || /語を選ぶと、保存した探し方をその語に当て直せます/.test(await text(p, '#cmp-lookup'))));
     await p.click(item('与格の語') + '[data-lk="run-item"]');
     ok('D1 実行できる', /節/.test(await count(p)));
 
@@ -101,7 +103,7 @@ async function flow(browser, base, w, h) {
     await p.reload(); await wsReady(p); await look(p);
     ok('D2 端末の保存分がアカウントに入る', await until(() => db.saved.length === 2) && db.saved.every((r) => r.user_id === USER.id && /^[a-z0-9]{1,24}$/.test(r.id)) && db.saved.map((r) => r.name).sort().join() === ['与格の語', '信じる相手'].sort().join(), JSON.stringify(db.saved.map((r) => [r.id, r.name, r.ord])));
     ok('D2 1回だけ知らせる', await until(async () => /探し方2件を、アカウントに入れました/.test(await text(p, '#cmp-toast'))));
-    ok('D2 説明文が、アカウントに保存に変わる', await until(async () => /^保存した探し方は、アカウントに保存します。.*最近の探し方は、この端末にだけ/.test(await text(p, LK + '[data-lk-dest]'))));
+    if (!mob) ok('D2 説明文が、アカウントに保存に変わる', await until(async () => /^保存した探し方は、アカウントに保存します。.*最近の探し方は、この端末にだけ/.test(await text(p, LK + '[data-lk-dest]'))));
     ok('D2 聖書本文は送らない', !/[Ͱ-Ͽἀ-῿]{2,} [Ͱ-Ͽἀ-῿]{2,}/.test(JSON.stringify(db.saved)));
 
     /* D3：当て直し（θεός を選ぶ） */
@@ -129,17 +131,27 @@ async function flow(browser, base, w, h) {
     await shot(p, '04-copy');
     await p.click(LK + '[data-lk="home"]');
     ok('D3 元の保存は残る（語も名前もそのまま）', (await saved(p)).join() === '与格の語,信じる相手' && g(await text(p, item('与格の語'))).includes(LOG) && db.saved.length === 2);
-    await p.click(LK + '.is-paste summary');
-    await p.click(LK + '[data-lk="px-paste"]');
-    ok('D4 貼り付けボタンで欄に入る', await until(async () => g(await p.$eval('[data-lk-pxt]', (e) => e.value)) === fx));
-    await p.fill('[data-lk-pxt]', fx.replace('dative', 'dativ'));
-    await p.click('[data-lk-pxform] [type="submit"]');
+    /* スマホ（#871）は「条件を組み立てる」の画面の式の欄に貼る。PC は一覧の貼り付けの欄 */
+    const box = mob ? '[data-lk-fxt]' : '[data-lk-pxt]', send = mob ? '[data-lk-fxform] [type="submit"]' : '[data-lk-pxform] [type="submit"]';
+    if (mob) {
+      ok('D4 スマホの一覧に貼り付けの欄は無い', !(await p.$(LK + '.is-paste')));
+      await p.click(LK + '[data-lk="build"]');
+      if (!(await p.$eval(LK + '.cmp-lk-fx', (e) => e.open))) await p.click(LK + '.cmp-lk-fx summary');
+      await p.fill(box, fx.replace('dative', 'dativ'));
+    } else {
+      await p.click(LK + '.is-paste summary');
+      await p.click(LK + '[data-lk="px-paste"]');
+      ok('D4 貼り付けボタンで欄に入る', await until(async () => g(await p.$eval(box, (e) => e.value)) === fx));
+      await p.fill(box, fx.replace('dative', 'dativ'));
+    }
+    await p.click(send);
     await p.waitForSelector(LK + '.cmp-lk-fxerr');
-    ok('D4 読めない式は、日本語で箇所を示して止まる', /格に「dativ」は書けません/.test(await text(p, '.cmp-lk-fxerr')) && (await text(p, '.cmp-lk-fxerr mark')) === 'dativ' && !(await p.$(LK + '.cmp-lk-count')) && await p.$eval('[data-lk-pxt]', (e) => e.value.slice(e.selectionStart, e.selectionEnd) === 'dativ'));
+    ok('D4 読めない式は、日本語で箇所を示して止まる', /格に「dativ」は書けません/.test(await text(p, '.cmp-lk-fxerr')) && (await text(p, '.cmp-lk-fxerr mark')) === 'dativ' && !(await p.$(LK + '.cmp-lk-count')) && await p.$eval(box, (e) => e.value.slice(e.selectionStart, e.selectionEnd) === 'dativ'));
     await shot(p, '05-paste-error');
     ok('D8 横にはみ出さない（貼り付け）', !(await wide(p)));
-    await p.fill('[data-lk-pxt]', fx);
-    await p.click('[data-lk-pxform] [type="submit"]');
+    await p.fill(box, fx);
+    await p.click(send);
+    if (mob) await p.click(LK + '[data-lk="run-build"]');
     ok('D4 直すと、コピー元と同じ結果になる', (await count(p)) === c1, c1);
 
     /* D5：別の端末 */
