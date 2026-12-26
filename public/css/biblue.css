@@ -1,37 +1,63 @@
-/* biblue.css — BiBlue（/biblue、キュー #865）の本棚・表紙・しおりと、ステップの並び。
-   引用カード・証人の声・出会いの場面は css/pastel.css のものをそのまま使い、ここでは触らない。面は近白、青は棚・背表紙・しおりだけ（--biblue-*） */
-.bb-main { max-width: 760px; }
-.bb-main:has(#bb-ref), .bb-main:has(.bb-steps), .bb-main:has(.bb-ask) { max-width: 640px; }
+/* biblue.css — BiBlue（/biblue、キュー #865・#866）の土地マップと、集まったもの（証人の一覧）、最初の問い。
+   引用カード・証人の声・出会いの場面は css/pastel.css のものをそのまま使い、ここでは触らない。
+   色は tokens.css の --biblue-*（海・道・丸）と、土地ごとの --land（app/biblue/biblue-map.js の LOOK）だけ。薄い色と濃い色は、--land を地の色に混ぜて作る */
+.bb-main { max-width: 640px; }
+.bb-main:has(.bb-map) { max-width: 500px; }
 .bb-at { display: flex; align-items: center; gap: var(--space-sm); margin: 0; font-size: var(--text-caption); color: var(--text-sub); }
-.bb-ribbon { display: block; flex: none; width: 10px; height: 20px; background: var(--biblue-ribbon); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
+.bb-at-face { flex: none; width: 24px; }
+.bb-at-face svg { display: block; width: 100%; height: auto; }
 
-/* 本棚：左右の柱が通った1つの棚。諸書だけは、柱から離れた右寄りの小さな棚 */
-.bb-case { margin-bottom: 250px;   /* 一番下の棚の表紙が開く場所 */ padding: 0 var(--space-sm); background: linear-gradient(var(--biblue-board), var(--biblue-board)) left / 5px 100% no-repeat, linear-gradient(var(--biblue-board), var(--biblue-board)) right / 5px 100% no-repeat; }
-.bb-shelf { position: relative; margin: 0 calc(-1 * var(--space-sm)); padding: var(--space-lg) var(--space-md) 0; border-bottom: 9px solid var(--biblue-board); }
-.bb-shelf h2 { margin: 0 0 var(--space-lg); font-size: var(--text-body); font-weight: var(--weight-semibold); }
-.bb-shelf h2 small { margin-right: var(--space-sm); font-size: var(--text-caption); font-weight: var(--weight-regular); color: var(--text-sub); }
-.bb-shelf.is-side { width: 58%; max-width: 300px; box-sizing: border-box; margin: var(--space-xl) var(--space-md) var(--space-md) auto; padding-top: var(--space-md); border: 2px solid var(--g-line-strong); border-bottom-width: 6px; border-radius: var(--radius-m) var(--radius-m) 0 0; background: var(--g-panel); }
-.bb-books { display: flex; align-items: flex-end; gap: 3px; list-style: none; margin: 0; padding: 0 0 0 14px; }
-.bb-shelf:nth-child(even) .bb-books { padding: 0 14px 0 0; }
-.bb-book { flex: 0 1 46px; min-width: 0; }
-.bb-spine { position: relative; display: flex; justify-content: center; box-sizing: border-box; width: 100%; height: 196px; padding: 24px 0 var(--space-sm); border: 1px solid var(--pastel-heat-1); border-radius: 3px 3px 0 0; background: var(--biblue-pale); color: var(--text-sub); font: inherit; cursor: pointer; transform: rotate(-3.5deg); transform-origin: 0 100%; transition: transform var(--transition-base); }
-.bb-shelf:nth-child(even) .bb-spine { transform: rotate(3.5deg); transform-origin: 100% 100%; }
-.bb-book:nth-child(3n + 2) .bb-spine { height: 184px; }
-.bb-book:nth-child(4n) .bb-spine { height: 204px; }
-.is-side .bb-spine { background: var(--bg); border-color: var(--g-line-strong); }
-.bb-spine.is-done { background: var(--biblue-done); border-color: var(--biblue-done); color: var(--bg); }
-.bb-book .bb-spine[aria-expanded="true"] { transform: rotate(0); }
-.bb-spine:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.bb-spine-t { writing-mode: vertical-rl; font-size: var(--text-label); line-height: 1.2; white-space: nowrap; }
-.bb-spine-t small { display: block; font-size: 10px; }
-.bb-spine .bb-ribbon { position: absolute; top: -12px; right: 5px; height: 32px; }
+/* 地図：絵（svg）の上に、丸・名前・ロバ・証人を割合の位置で置く。位置は biblue-map.js が決める */
+.bb-map { position: relative; margin: 0 calc(-1 * var(--space-sm)) var(--space-xl); border-radius: var(--radius-l); background: var(--biblue-sea); }
+.bb-map ol { list-style: none; margin: 0; padding: 0; }
+.bb-land { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.bb-shore { fill: var(--biblue-shore); }
+.bb-ground { fill: color-mix(in srgb, var(--land) 13%, var(--bg)); }
+.bb-soil.is-done .bb-ground { fill: color-mix(in srgb, var(--land) 46%, var(--bg)); }
+.bb-bloom { fill: none; stroke: color-mix(in srgb, var(--land) 46%, var(--bg)); stroke-width: 124; stroke-linecap: round; }
+.bb-art { fill: color-mix(in srgb, var(--land) 30%, var(--bg)); }
+.bb-art.is-done { fill: color-mix(in srgb, var(--land) 88%, var(--pastel-fig-ink)); }
+.bb-flower { fill: var(--pastel-fig-eye-white); }
+.bb-flower[data-c="1"] { fill: var(--pastel-fig-accent-ochre); }
+.bb-flower[data-c="2"] { fill: var(--pastel-fig-accent-rose); }
+.bb-road-edge, .bb-road, .bb-road-yet, .bb-road-walked { fill: none; stroke-linecap: round; }
+.bb-road-edge { stroke: var(--g-line-strong); stroke-width: 17; }
+.bb-road { stroke: var(--bg); stroke-width: 13; }
+.bb-road-yet { stroke: var(--g-line-strong); stroke-width: 5; stroke-dasharray: 1 12; }   /* 中身がこれからの土地：道はまだ点々 */
+.bb-road-walked { stroke: var(--biblue-done); stroke-width: 13; }
+/* いま終えた所に、色が伸びて付く（1回だけ） */
+.bb-bloom.is-fresh, .bb-road-walked.is-fresh { stroke-dasharray: 1 1; animation: bb-walk 1.1s var(--ease-out) both; }
+@keyframes bb-walk { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-/* 表紙：棚板のすぐ下に、いまの本の1枚だけ */
-.bb-cover { position: absolute; scroll-margin: var(--space-md); z-index: 5; top: 100%; box-sizing: border-box; width: 188px; min-height: 236px; display: flex; flex-direction: column; padding: var(--space-md) var(--space-md) var(--space-md) var(--space-lg); background: linear-gradient(var(--biblue-board), var(--biblue-board)) left / 10px 100% no-repeat, var(--bg); border: 1px solid var(--biblue-board); border-radius: 2px var(--radius-m) var(--radius-m) 2px; box-shadow: var(--shadow-card); }
-.bb-cover.is-done { background: linear-gradient(var(--biblue-done), var(--biblue-done)) left / 10px 100% no-repeat, var(--bg); }
-.bb-cover p { margin: 0; }
-.bb-cover-t { font-family: var(--font-prose); font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
-.bb-cover .bb-cover-s { flex: 1; margin: var(--space-md) 0; font-family: var(--font-prose); font-size: var(--text-body); line-height: var(--line-height-dictionary); color: var(--text-sub); }
+.bb-sign { position: absolute; z-index: 2; transform: translate(-50%, -50%); margin: 0; padding: var(--space-xs) var(--space-md); border: 2px solid var(--biblue-shore); border-radius: var(--radius-pill); background: var(--bg); font-size: var(--text-label); font-weight: var(--weight-semibold); white-space: nowrap; }
+.bb-sign small { margin-right: var(--space-sm); font-size: 11px; font-weight: var(--weight-regular); color: var(--text-sub); }
+.bb-title { position: absolute; margin: 0; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); line-height: 1.35; }
+.bb-title small, .bb-name small { display: block; font-size: 11px; font-weight: var(--weight-regular); }
+
+.bb-stop { position: absolute; z-index: 1; display: grid; place-items: center; box-sizing: border-box; width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 0; border: 4px solid var(--g-line-strong); border-radius: 50%; background: var(--bg); box-shadow: 0 4px 0 var(--g-line-strong); cursor: pointer; transition: transform var(--transition-fast); scroll-margin: var(--space-8); }
+.bb-stop:active { transform: translateY(3px); }
+.bb-stop:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.bb-stop.is-empty { width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 2px dashed var(--g-text-hint); background: var(--g-face); box-shadow: none; }
+.bb-stop.is-done { border-color: var(--bg); background: var(--biblue-done); box-shadow: 0 4px 0 var(--biblue-here); }
+.bb-stop.is-here { width: 62px; height: 62px; margin: -31px 0 0 -31px; border: 5px solid var(--biblue-here); box-shadow: 0 0 0 6px var(--bg), 0 5px 0 6px var(--biblue-shore); }
+.bb-stop.is-here:not(.is-done)::after { content: ''; width: 22px; height: 22px; border-radius: 50%; background: var(--biblue-here); }
+.bb-check { width: 28px; fill: var(--bg); }
+
+.bb-name { position: absolute; transform: translate(42px, -50%); font-size: var(--text-label); line-height: 1.35; white-space: nowrap; pointer-events: none; }
+.bb-name.is-right { transform: translate(calc(-100% - 42px), -50%); text-align: right; }
+.bb-name b { font-weight: var(--weight-semibold); }
+/* ロバと証人。どちらも足元を丸の高さにそろえる */
+.bb-here, .bb-by { position: absolute; z-index: 1; pointer-events: none; }
+.bb-here { width: 21%; transform: translate(-50%, -70%); }
+.bb-here .pl-scene-pic > path:first-child { display: none; }   /* 絵の背景のカード。地図では土地の上に直に立たせる */
+.bb-by { width: 23%; transform: translate(-50%, -66%); }
+.bb-here svg, .bb-by svg { display: block; width: 100%; height: auto; }
+
+.bb-card { position: absolute; z-index: 4; box-sizing: border-box; width: 176px; margin: 38px 0 0 -40px; }
+.bb-card.is-right { margin-left: -136px; }
+.bb-card p { margin: 0; }
+.bb-card .app-btn { margin-top: var(--space-sm); }
+.bb-card-s { font-family: var(--font-prose); }
 
 /* 最初の問い */
 .bb-donkey { display: flex; align-items: center; gap: var(--space-sm); margin: var(--space-lg) 0; }
@@ -40,20 +66,35 @@
 .bb-ask-h { margin: 0 0 var(--space-md); font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
 .bb-ask { display: flex; flex-direction: column; gap: var(--space-sm); }
 .bb-ask button { display: flex; align-items: center; gap: var(--space-md); text-align: left; }
-.bb-mini { flex: none; display: flex; align-items: flex-end; gap: 2px; padding: 8px 3px 0; border-bottom: 4px solid var(--biblue-board); }
-.bb-mini i { position: relative; width: 8px; height: 32px; border-radius: 1px; background: var(--pastel-heat-1); }
-.bb-mini i:nth-child(even) { height: 28px; }
-.bb-mini.is-first i:nth-child(1)::after, .bb-mini.is-here i:nth-child(4)::after { content: ''; position: absolute; top: -6px; left: 1px; width: 6px; height: 20px; background: var(--biblue-ribbon); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
+.bb-mini { flex: none; width: 58px; }
+.bb-mini-road { fill: none; stroke: var(--biblue-shore); stroke-width: 5; }
+.bb-mini circle { fill: var(--bg); stroke: var(--biblue-shore); stroke-width: 3; }
+.bb-mini .is-at { fill: var(--biblue-here); stroke: var(--biblue-here); }
 .bb-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-md); }
 .bb-pick p { margin: 0; font-weight: var(--weight-semibold); }
 
-/* ステップの一覧とステップ */
+/* 集まったもの：上に選んだ証人、下に全員の顔 */
 .bb-h { margin: var(--space-md) 0 0; font-size: var(--text-title); font-weight: var(--weight-semibold); }
-.bb-steps { margin-top: var(--space-md); }
-.bb-mark { position: relative; flex: none; width: 14px; height: 38px; margin-right: var(--space-sm); border: 1px solid var(--pastel-heat-1); border-radius: 2px; background: var(--biblue-pale); }
-.bb-mark.is-done { background: var(--biblue-done); border-color: var(--biblue-done); }
-.bb-mark .bb-ribbon { position: absolute; top: -5px; left: 2px; }
-.bb-yet b { font-weight: var(--weight-regular); color: var(--text-sub); }
+.bb-h:focus { outline: none; }   /* 画面が替わったときに読み上げの位置を移すだけで、押せるものではない */
+.bb-show { display: flex; align-items: center; gap: var(--space-md); box-sizing: border-box; min-height: 264px; margin: var(--space-md) 0; padding: var(--space-md); border-radius: var(--radius-l); background: var(--biblue-sea); }
+.bb-show > div { flex: 1; min-width: 0; }
+.bb-show > div > .pl-src { display: block; }
+.bb-show .pl-quote { margin-top: var(--space-sm); }
+.bb-show > .pl-scene-pic, .bb-show > .bb-dark { flex: none; width: 40%; }
+.bb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: var(--space-sm); }
+.bb-tile { box-sizing: border-box; aspect-ratio: 1; min-width: 0; padding: 4px; border: 3px solid var(--g-line); border-radius: var(--radius-l); background: var(--biblue-sea); overflow: hidden; cursor: pointer; }
+.bb-tile[aria-pressed="true"] { border-color: var(--biblue-here); background: var(--bg); }
+.bb-tile:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.bb-tile .pl-face { width: 100%; }
+/* まだ出会っていない証人：形だけが分かる暗い影と「？」。全員同じ色にする */
+.bb-dark { position: relative; display: block; }
+.bb-dark .pl-still { width: 100%; }
+.bb-dark .pl-still * { opacity: 1; }
+.bb-dark .pl-still path { fill: var(--pastel-fig-ink); stroke: var(--pastel-fig-ink); stroke-width: 0.6; }
+.bb-dark b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--pastel-fig-eye-white); font-size: var(--text-headline); }
+.bb-show .bb-dark b { font-size: var(--text-display); }
+
+/* ステップ */
 .bb-passage { margin-top: var(--space-md); }
 .bb-passage sup { margin: 0 2px; font-family: var(--font-ui); font-size: 0.55em; line-height: 0; color: var(--text-sub); }
 #bb-back-meet { margin-bottom: var(--space-lg); }
@@ -63,9 +104,5 @@
 .bb-met figure { margin: 0; font-size: var(--text-caption); }
 .bb-met .pl-char { width: 112px; margin: 0 auto; }
 .bb-go { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); margin-top: var(--space-md); }
-@media (max-width: 480px) {
-  .bb-shelf { padding-left: 10px; padding-right: 10px; }
-  .bb-shelf.is-side { width: 62%; padding-left: 8px; padding-right: 8px; }
-}
-@media (max-width: 359px) { .bb-spine-t small { display: none; } }
-@media (prefers-reduced-motion: reduce) { .bb-spine { transition: none; } }
+@media (max-width: 359px) { .bb-name { font-size: var(--text-caption); } }
+@media (prefers-reduced-motion: reduce) { .bb-bloom.is-fresh, .bb-road-walked.is-fresh { animation: none; } .bb-stop { transition: none; } }

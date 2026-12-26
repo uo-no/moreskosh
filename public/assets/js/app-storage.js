@@ -154,7 +154,7 @@
         return state;
     }
 
-    /* BiBlue（/biblue、キュー #865）の歩み。at＝しおり（step は無いこともある）、done＝終えたステップの id、met＝初めて出会った証人 → そのステップの id。
+    /* BiBlue（/biblue、キュー #865）の歩み。at＝現在地（book は土地の id。step は無いこともある）、done＝終えたステップの id、met＝初めて出会った証人 → そのステップの id。
        started＝最初の問いに答えたか */
     function normalizeBiblue(b) {
         if (!b || typeof b !== 'object') return null;
