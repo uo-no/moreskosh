@@ -147,17 +147,17 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       await wsReady(page);
       const tid = await page.evaluate(() => String(Number(window.__compare.state.byVid.get('n43001001005').tokenId)));
       await page.locator(`.cmp-pane [data-token-id="${tid}"]:visible`).first().click();
-      /* #776：語のカードは無くなり、語を押すとパネルの「辞書」。メモの入口は節の「1節にメモ」の1つだけ */
+      /* #876：語を選んでいる間の記録の入口は、パネルの右上の「＋ 記録する」1つ（「1節にメモ」は出ない）。語とメモを1件で保存する */
       await page.waitForSelector('#cmp-pn .cmp-card.is-open');
-      const fab = await page.evaluate(() => { const b = document.querySelectorAll('.cmp-memofab'); const r = b[0] && b[0].getBoundingClientRect(); return { n: b.length, t: b[0] && b[0].textContent.trim(), bottom: r && Math.round(r.bottom), pn: Math.round(document.getElementById('cmp-pn').getBoundingClientRect().top) }; });
-      check(`M3 ${name}：語を選んでいる間も、メモの入口は「1節にメモ」1つ。パネルに隠れない`, fab.n === 1 && fab.t === '1節にメモ' && fab.bottom <= fab.pn, JSON.stringify(fab));
+      const ent = await page.evaluate(() => ({ fab: document.querySelectorAll('.cmp-memofab').length, rec: [...document.querySelectorAll('[data-pnrec]')].map((b) => b.textContent).join('|') }));
+      check(`M3 ${name}：語を選んでいる間の入口は「＋ 記録する」1つ`, ent.fab === 0 && ent.rec === '＋ 記録する', JSON.stringify(ent));
       await shot(page, `memo-card-${name}`);
-      await page.click('.cmp-memofab');
+      await page.click('#cmp-pn [data-pnrec="word"]');
       await page.fill('#cmp-memo textarea', 'λόγος の繰り返し');
       await page.click('[data-memo="save"]');
       await page.waitForSelector('#cmp-memo[hidden]', { state: 'attached' });
       const st = await page.evaluate(() => ({ card: !!document.querySelector('#cmp-pn.is-open .cmp-card.is-open'), sel: window.__compare.state.selVid, units: window.__compare.visibleUnits().join() }));
-      check(`M3 ${name}：保存すると、語の辞書を開いた画面へ戻る`, st.card && st.sel === 'n43001001005' && st.units === 'read' && db.items.length === 1 && db.items[0].verse === 1, JSON.stringify(st));
+      check(`M3 ${name}：保存すると、語の辞書を開いた画面へ戻る。メモは語の記録に付く`, st.card && st.sel === 'n43001001005' && st.units === 'read' && db.items.length === 1 && db.items[0].kind === 'word_card' && db.items[0].verse === 1 && db.items[0].body === 'λόγος の繰り返し', JSON.stringify(st));
       check(`M3 ${name}：エラーなし`, page.errors.length === 0, page.errors.join(' | '));
       await ctx.close();
     }

@@ -162,7 +162,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     const w1 = await wcState(page);
     check('W1 語を押すと、パネルの「辞書」がその語で開く：見出し語・箇所', w1.on === 'dict' && w1.vid === LOGOS && w1.lemma === 'λόγος' && /λόγος\s*1:1/.test(w1.ref), JSON.stringify(w1));
     check('W1 この箇所での意味が読める', w1.sense.length > 4 && !/読み込み中/.test(w1.sense), w1.sense);
-    check('W1 操作は「この条件で調べる」と「語ページへ」。記録は右上の1つ（#776）', w1.acts.join('|') === 'この条件で調べる|語ページへ' && w1.rec === '＋ この語を記録する', w1.acts.join('|') + ' / ' + w1.rec);
+    check('W1 操作は「この条件で調べる」と「語ページへ」。記録は右上の1つ（#776）', w1.acts.join('|') === 'この条件で調べる|語ページへ' && w1.rec === '＋ 記録する', w1.acts.join('|') + ' / ' + w1.rec);
     const dictSense = await page.evaluate(async (v) => {
       const s = window.__compare.state; const t = s.byVid.get(v);
       const sm = await fetch('/assets/data/igsd/sense-map.json').then((r) => r.json());
@@ -214,7 +214,8 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     /* W4：＋ 記録する */
     await tapWord(page, LOGOS);
     await wcReady(page);
-    await page.click('#cmp-pn [data-pnrec="add"]');
+    await page.click('#cmp-pn [data-pnrec="word"]');
+    await page.click('#cmp-memo [data-memo="save"]');   /* #876：ポップアップで保存（メモは空のまま） */
     await page.waitForSelector('#cmp-pn [data-pnrec="undo"]', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(300);
     const post = db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'POST').map((r) => r.body);
@@ -225,7 +226,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await shot(page, 'm-2-recorded');
     await page.click('#cmp-pn [data-pnrec="undo"]');
     await page.waitForTimeout(600);
-    check('W4 取り消すと「＋ 記録する」に戻り、件数も戻る', (await wcState(page)).rec === '＋ この語を記録する' && await badge() === '' && db.rows.length === 0, (await wcState(page)).rec);
+    check('W4 取り消すと「＋ 記録する」に戻り、件数も戻る', (await wcState(page)).rec === '＋ 記録する' && await badge() === '' && db.rows.length === 0, (await wcState(page)).rec);
 
     /* W3 */
     await closeTab(page);

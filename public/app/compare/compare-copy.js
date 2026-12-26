@@ -106,6 +106,7 @@
         strong: x.strong || '',
         senses: senses.join('／'),
         source: ids.length ? sourceText(x.citation) : '',
+        memo: hasBody(x) ? bodyLines(x.body) : [],   /* #876：語に付けたメモ（語カードの下に出す） */
         url: x.strong ? `${origin}/ja/word/${encodeURIComponent(x.strong)}/` : '',
       };
     };
@@ -122,7 +123,7 @@
       for (const x of cards) {
         const c = cardParts(x);
         const src = c.source ? `出典：${c.url ? `<a href="${htmlEsc(c.url)}">${htmlEsc(c.source)}</a>` : htmlEsc(c.source)}` : (c.url ? `<a href="${htmlEsc(c.url)}">語ページ</a>` : '');
-        H.push(`<li>${htmlEsc(c.verse)} <strong>${htmlEsc(c.lemma)}</strong>${c.strong ? `（${htmlEsc(c.strong)}）` : ''}${c.senses ? ` ${htmlEsc(c.senses)}` : ''}${src ? ` — ${src}` : ''}</li>`);
+        H.push(`<li>${htmlEsc(c.verse)} <strong>${htmlEsc(c.lemma)}</strong>${c.strong ? `（${htmlEsc(c.strong)}）` : ''}${c.senses ? ` ${htmlEsc(c.senses)}` : ''}${src ? ` — ${src}` : ''}${c.memo.length ? `<br>メモ：${c.memo.map(htmlEsc).join('<br>')}` : ''}</li>`);
       }
       H.push('</ul>');
     }
@@ -152,7 +153,7 @@
       T.push('', '【語カード】');
       for (const x of cards) {
         const c = cardParts(x);
-        T.push(`・${c.verse} ${c.lemma}${c.strong ? `（${c.strong}）` : ''}${c.senses ? ` ${c.senses}` : ''}${c.source ? ` — 出典：${c.source}` : ''}${c.url ? ` ${c.url}` : ''}`);
+        T.push(`・${c.verse} ${c.lemma}${c.strong ? `（${c.strong}）` : ''}${c.senses ? ` ${c.senses}` : ''}${c.source ? ` — 出典：${c.source}` : ''}${c.url ? ` ${c.url}` : ''}`, ...c.memo.map((l, i) => `　${i ? '　　　' : 'メモ：'}${l}`));
       }
     }
     if (passages.length) {
@@ -179,7 +180,7 @@
       for (const x of cards) {
         const c = cardParts(x);
         const src = c.source ? `出典：${c.url ? `[${mdLinkText(c.source)}](${c.url})` : c.source}` : (c.url ? `[語ページ](${c.url})` : '');
-        M.push(`- ${c.verse} **${c.lemma}**${c.strong ? `（${c.strong}）` : ''}${c.senses ? ` ${c.senses}` : ''}${src ? ` — ${src}` : ''}`);
+        M.push(`- ${c.verse} **${c.lemma}**${c.strong ? `（${c.strong}）` : ''}${c.senses ? ` ${c.senses}` : ''}${src ? ` — ${src}` : ''}`, ...c.memo.map((l, i) => (i ? (l ? `    ${l}` : '') : `  - メモ：${l}`)));
       }
     }
     if (passages.length) {

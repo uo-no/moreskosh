@@ -4,7 +4,7 @@
  *
  *   D1. はじめの3問の答えが、既存のアカウント（使える状態）のログインでも捨てられず、完成画面で見せた形（日本語＋英語＝1節ずつの比較）で開く。
  *       設定の保存先が「アカウント」で保存済みの並びがある人には、変えるかを聞いてから（変える・変えない）。保存済みを無言で変えない
- *   D3. 「語を押すと…」の案内は、押せる語（原文）が出ているときだけ
+ *   D3. 「語を押すと…」の案内は、押せる語（原文と、#876 から口語訳・WEB）が出ているときだけ
  *   D4. 質問2・3は、選ばないまま進もうとしたときにだけ知らせが出る
  *   D5. 「＋N節にメモ」が本文に重ならない（閉じた帯・パネルを開いたとき。390幅・320幅）
  *   D6. 相互参照で移った先で、戻るボタンと今の箇所が画面の上に出る。戻るは1つだけ
@@ -158,14 +158,14 @@ const memo = (page) => page.evaluate(() => {
 
     /* ── D3：案内 ── */
     {
-      const { ctx, page } = await open(browser, base + '/prep/mat/25-1-46', { hint: true, store: { compare_config_v1: { v: 1, mats: ['greek', 'tr:JA1955'], read: 'tr:JA1955' } } });
+      const { ctx, page } = await open(browser, base + '/prep/mat/25-1-46', { hint: true, store: { compare_config_v1: { v: 1, mats: ['greek', 'tr:BUN'], read: 'tr:BUN' } } });   /* #876：口語訳は語を押せるようになったので、押せない訳（文語訳）で確かめる */
       const vis = () => page.isVisible('#cmp-hint');
       const a = await vis(), mark = await page.evaluate(() => localStorage.getItem('prep_hint_flow_done_v1'));
       await tab(page, 'greek'); const b = await vis(); const text = await page.textContent('#cmp-hint'); await shot(page, 'd3-greek');
-      await tab(page, 'tr:JA1955'); const c = await vis();
+      await tab(page, 'tr:BUN'); const c = await vis();
       await tab(page, 'greek'); const d = await vis(); await page.click('#cmp-hint [data-hint="close"]');
-      await tab(page, 'tr:JA1955'); await tab(page, 'greek');
-      check('D3 案内：口語訳では出ない → ギリシャ語で出る → 口語訳に戻すと消える → 閉じたら出ない', !a && mark === null && b && /語を押すと/.test(text) && !c && d && !(await vis()), JSON.stringify([a, mark, b, c, d]));
+      await tab(page, 'tr:BUN'); await tab(page, 'greek');
+      check('D3 案内：文語訳では出ない → ギリシャ語で出る → 文語訳に戻すと消える → 閉じたら出ない', !a && mark === null && b && /語を押すと/.test(text) && !c && d && !(await vis()), JSON.stringify([a, mark, b, c, d]));
       await ctx.close();
     }
 
@@ -222,7 +222,7 @@ const memo = (page) => page.evaluate(() => {
       const { ctx, page } = await open(browser, base + '/prep/mat/25-1-46', { store: { compare_config_v1: { v: 1, mats: ['greek', 'tr:JA1955', 'tr:WEB'], read: 'greek' } } });
       let t = await tabs(page);
       check('A3 構成の言語が並ぶ（ギリシャ語・口語訳・WEB）。押せる高さ', t.n.join() === 'ギリシャ語,口語訳,WEB' && t.cur === 'greek' && t.x === 3 && t.minH >= 40, JSON.stringify(t));
-      check('A3 言語を足す入口は「読むもの」の1つ', await page.evaluate((q) => { const b = document.querySelectorAll(q + ' .cmp-mat-b'); return b.length === 1 && b[0].textContent.trim() === '読むもの'; }, R));
+      check('A3 言語を足す入口は「＋」の1つ（#876。押せる大きさ・読み上げの名前つき）', await page.evaluate((q) => { const b = document.querySelectorAll(q + ' .cmp-mat-b'); const r = b[0].getBoundingClientRect(); return b.length === 1 && b[0].textContent.trim() === '' && !!b[0].querySelector('.cmp-mat-plus svg') && /^読むもの/.test(b[0].getAttribute('aria-label')) && r.width >= 44 && r.height >= 44; }, R));
       await shot(page, 'a3-tabs');
       await tab(page, 'tr:JA1955');
       t = await tabs(page);

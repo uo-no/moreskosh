@@ -66,6 +66,11 @@ ok('.txt：語カード・見たもの・設定・生成履歴・学生の申告
   const t = toText(full);
   for (const s of ['λόγος', 'G3056', 'p.1', 'prep.compare_config', '/pdf?url=', '神学校X']) assert.ok(!t.includes(s), s);
 });
+ok('.txt：語カードに付けたメモは「語のメモ：見出し語・番号」として、その箇所に入れる（#876）。メモの無い語カードは入れない', () => {
+  const t = toText(Object.assign({}, base, { collected: [...sample, { kind: 'word_card', book: 'JHN', chapter: 3, verse: 16, lemma: 'ἀγαπάω', strong: 'G25', body: '語のメモ本文' }] }));
+  assert.ok(t.includes('【語のメモ：ἀγαπάω・G25') && t.includes('語のメモ本文') && !t.includes('λόγος'));
+  assert.ok(t.indexOf('J316m') < t.indexOf('語のメモ：ἀγαπάω') && t.indexOf('語のメモ本文') < t.indexOf('黙示録 1:1'));
+});
 ok('.txt：日時は日本時間で書く', () => {
   const t = toText(Object.assign({}, base, { collected: [] }));
   assert.ok(t.includes('書き出した日時：2026-12-09 12:00'), t.slice(0, 120));

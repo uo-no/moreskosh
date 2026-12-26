@@ -122,6 +122,13 @@ const onlyMine = CC.build({ place, items: [], origin: ORIGIN, mine: [MINE[0]] })
 check('8 記録が無くても印のある訳文だけでコピーできる（手元の訳の節だけ）', !!onlyMine && onlyMine.markdown.includes('### 手元の訳') && !/自分のメモ|語カード|記録した/.test(onlyMine.markdown));
 check('8 印のある訳名に範囲の節が無ければ null のまま', CC.build({ place, items: [], origin: ORIGIN, mine: [MINE[2]] }) === null);
 
+/* 9. #876：語カードに付けたメモは、語カードの行の下 */
+const wm = CC.build({ place, items: items.map((x) => (x.kind === 'word_card' && x.verse === 3 ? Object.assign({}, x, { body: 'メモ1行目 <b>\n2行目' }) : x)), origin: ORIGIN, senseLabel, linkLabel });
+check('9 Markdown：語カードの項目の下に入れ子', wm.markdown.includes('\n  - メモ：メモ1行目 <b>\n    2行目\n'), wm.markdown);
+check('9 プレーン：語カードの行の下に字下げ', wm.text.includes('\n　メモ：メモ1行目 <b>\n　　　　2行目'), wm.text);
+check('9 HTML：同じ項目の中。本文は逃がす', wm.html.includes('<br>メモ：メモ1行目 &lt;b&gt;<br>2行目</li>'));
+check('9 メモの分のほかは、メモの無いときと同一', wm.markdown.replace('  - メモ：メモ1行目 <b>\n    2行目\n', '') === d.markdown && wm.text.replace('　メモ：メモ1行目 <b>\n　　　　2行目\n', '') === d.text && wm.html.replace('<br>メモ：メモ1行目 &lt;b&gt;<br>2行目', '') === d.html);
+
 const fail = results.filter((x) => !x).length;
 console.log(`\n${results.length - fail}/${results.length} PASS`);
 process.exit(fail ? 1 : 0);

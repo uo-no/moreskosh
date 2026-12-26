@@ -182,14 +182,14 @@ async function mobile(browser, base) {
   /* H5：語の記録（語義のポインタつき）・記録済み・失敗 */
   await tapWord(page, vid);
   await tab(page, 'xref');
-  await page.click('#cmp-pn [data-pnrec="add"]'); await page.waitForTimeout(500);
+  await page.click('#cmp-pn [data-pnrec="word"]'); await page.click('#cmp-memo [data-memo="save"]'); await page.waitForTimeout(500);
   i = await info(page);
   const w = db.rows[db.rows.length - 1];
   check('H5 語を選んでいれば、どのタブからでも語カード', w && w.kind === 'word_card' && w.lemma === i.lemma && i.rec === '記録しました 取り消す', JSON.stringify(w && [w.kind, w.lemma, w.sense_no]));
   await page.reload(); await ready(page);
   await tapWord(page, vid);
   i = await info(page);
-  check('H5 前に記録した語は「記録済み」', i.rec === '記録済み' && await page.locator('#cmp-pn .cmp-pn-rec button').isDisabled(), i.rec);
+  check('H5 前に記録した語は「記録済み」で、メモだけ足せる（#876）', i.rec === '記録済み・メモを足す' && await page.locator('#cmp-pn .cmp-pn-rec button').isEnabled(), i.rec);
   await tapVerse(page, 8);
   db.fail = true;
   await page.click('#cmp-pn [data-pnrec="add"]'); await page.waitForTimeout(500);
