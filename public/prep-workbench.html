@@ -182,6 +182,15 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-lk-part .cmp-lk-sl { display: none; }   /* 見出しと重なるので、組み立ての画面では出さない */
 .cmp-lk-part .cmp-lk-scopes { margin-top: 0; }
 .cmp-lk-sec > .cmp-btn { margin-top: var(--space-xs); }
+/* #871：スマホ幅の検索タブ（欄・この節の語・「条件を組み立てる」をスクロールなしで見せる。節の語が多いときは、語の並びの中を送る） */
+.cmp-lookup-in.is-mhome { padding-top: var(--space-sm); }
+.is-mhome .cmp-lk-find { margin-top: 0; }
+.cmp-lk-state { margin: var(--space-xs) 0; font-size: var(--text-caption); color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmp-lk-state [lang="grc"] { font-family: var(--font-greek); color: var(--text-main); }
+.is-mhome .cmp-lk-words { max-height: clamp(92px, calc(var(--pn-h) - 300px), 148px); overflow-y: auto; margin: var(--space-xs) 0; }
+.is-mhome .cmp-lk-build { display: flex; justify-content: center; width: 100%; min-height: 44px; margin: var(--space-xs) 0 var(--space-sm); }
+.cmp-lk-list { margin-top: var(--space-lg); }
+.cmp-lk-list + .cmp-lk-list { margin-top: 0; }
 .cmp-lk-dom .cmp-lk-f { display: flex; margin-right: 0; }
 .cmp-lk-dom .cmp-lk-f > span { flex: none; }
 .cmp-lk-dom select { flex: 1 1 auto; min-width: 0; max-width: 100%; }
