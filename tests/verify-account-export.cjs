@@ -39,7 +39,7 @@ const full = Object.assign({}, base, { collected: sample });
 /* ───────── .txt ───────── */
 ok('.txt：何も無ければ「まだありません」と書く（空白を作り話で埋めない）', () => {
   const t = toText(Object.assign({}, base, { collected: [] }));
-  assert.ok(t.includes('自分のメモ・自分の訳文は、まだありません。'));
+  assert.ok(t.includes('自分のメモ・手元の訳は、まだありません。'));
   assert.ok(!t.includes('────'));
 });
 ok('.txt：Markdown の書き方（行頭の # など）を使わない。改行は CRLF にそろえる', () => {
@@ -55,7 +55,7 @@ ok('.txt：本文は一字も変えない（記号も空行も、そのまま。
 ok('.txt：箇所は聖書の順（旧約→新約・章・節）、同じ箇所は訳文→メモ', () => {
   const t = toText(full);
   let at = 0;
-  const order = ['詩篇 23:1', 'ヨハネの福音書 1:14', 'ヨハネの福音書 3:16', '【自分の訳文', 'J316t', '【自分のメモ', 'J316m', '黙示録 1:1'].map((s) => (at = t.indexOf(s, at)));
+  const order = ['詩篇 23:1', 'ヨハネの福音書 1:14', 'ヨハネの福音書 3:16', '【手元の訳', 'J316t', '【自分のメモ', 'J316m', '黙示録 1:1'].map((s) => (at = t.indexOf(s, at)));
   assert.ok(order.every((v) => v > 0), JSON.stringify(order));
 });
 ok('.txt：範囲の箇所は「1:1–2」。表に無い書名コードはそのまま', () => {
@@ -105,11 +105,11 @@ ok('.docx：ZIP の CRC が正しく、5つの部品がどれも正しい XML（
 ok('.docx：Office Open XML として読め、表題＝Title・箇所＝見出し1・訳文/メモ＝見出し2（python-docx）', () => {
   if (!pyOut) return 'SKIP';
   const p = pyOut.paras;
-  assert.deepStrictEqual(p[0], ['Title', 'moreskosh 書き出し：自分のメモと自分の訳文']);
+  assert.deepStrictEqual(p[0], ['Title', 'moreskosh 書き出し：自分のメモと手元の訳']);
   const h1 = p.filter((x) => x[0] === 'Heading 1').map((x) => x[1]);
   assert.deepStrictEqual(h1, ['詩篇 23:1', 'ヨハネの福音書 1:14', 'ヨハネの福音書 3:16', '黙示録 1:1']);
   const h2 = p.filter((x) => x[0] === 'Heading 2').map((x) => x[1].replace(/（.*）$/, ''));
-  assert.deepStrictEqual(h2, ['自分のメモ', '自分のメモ', '自分の訳文', '自分のメモ', '自分のメモ']);
+  assert.deepStrictEqual(h2, ['自分のメモ', '自分のメモ', '手元の訳', '自分のメモ', '自分のメモ']);
 });
 ok('.docx：中身（本文の行・箇所の並び）が .txt と一致する（本文はタブ・記号・空行もそのまま）', () => {
   if (!pyOut) return 'SKIP';

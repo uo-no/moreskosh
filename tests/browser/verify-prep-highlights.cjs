@@ -230,7 +230,7 @@ const LOCAL = [
     check('H3 色が保たれる（黄・青・緑）', ['yellow', 'blue', 'green'].every((c) => st.all.some((x) => x.color === c && x.dot.includes('is-' + c))), st.all.map((x) => x.color).join());
     check('H3 1語の線は語（πεπληροφορημένων）、節の線は「節全体」・本文の冒頭（口語訳）', st.here.some((x) => x.w === 'πεπληροφορημένων') && st.all.every((x) => x.snip.length > 3), JSON.stringify(st.here));
     const dest = await page.evaluate(() => document.body.innerText);
-    check('H7 （#771）保存先は保存ボタンの横の1行だけ（3行の説明は出さない）', dest.includes('アカウントに保存（自分の訳文はこの端末だけ）') && !/ログイン時に取り込みます|アカウントには上げません/.test(dest));
+    check('H7 （#771）保存先は保存ボタンの横の1行だけ（3行の説明は出さない）', dest.includes('アカウントに保存（手元の訳はこの端末だけ）') && !/ログイン時に取り込みます|アカウントには上げません/.test(dest));
     await page.evaluate((sel) => document.querySelector(`${sel} .cmp-hl-here`).scrollIntoView({ block: 'start' }), PANE);
     await page.waitForTimeout(200);
     await shot(page, 'pc-record-highlights');

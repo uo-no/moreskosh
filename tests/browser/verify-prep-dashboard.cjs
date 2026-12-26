@@ -6,7 +6,7 @@
  *   D1. 1カラム：FishGate とアカウント → 続きから → 別の箇所を開く → 履歴 → 過去の記録を探す → ご利用の状態1行。
  *       見出しに「ダッシュボード」の文字が無い。左レール・メニュー・語のカードが無い。有彩色が無い
  *   D2. 箇所入力：「ルカ 1:1–2」等が箇所URLへ移る。読めない入力は書き方の例つきの知らせをその場に出して留まる
- *   D3. 続きからカード：箇所名・記録の内訳・自分の訳文の置き場所・最後に触れた日。カードを押すとワークスペースが開く
+ *   D3. 続きからカード：箇所名・記録の内訳・手元の訳の置き場所・最後に触れた日。カードを押すとワークスペースが開く
  *   D4. 履歴：続きからの範囲は重ねず、最近触った順に最大5件。最近見た箇所（viewed_items）は読まない
  *   D5. 初めての面（続きも記録も無い）：箇所の入力が主役、下に「テーマから開く」。履歴・過去の記録を探すは出さない
  *   D6（#840）. スマホ幅：続きから→履歴→過去の記録を探す。下部ナビ・「読む」「書き出す」なし。箇所の入力は画面下に固定した1つだけ。はみ出しなし、末尾が枠に隠れない
@@ -126,11 +126,11 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const d = await read(page);
       check(`D1 ${name}：順は ${name === 'PC' ? '続きから→別の箇所→履歴' : '続きから→履歴'}→過去の記録を探す→ご利用の状態`, d.secs.join() === (name === 'PC' ? ORDER : ORDER_SP) && d.heads.join() === (name === 'PC' ? '別の箇所を開く,履歴,過去の記録を探す' : '履歴,過去の記録を探す'), JSON.stringify({ secs: d.secs, heads: d.heads }));
       check(`D1 ${name}：h1 は FishGate、「ダッシュボード」の文字なし、1カラム、左レール・語のカード・テーマなし、差し色（琥珀・黄土）以外の有彩色なし、はみ出しなし`, d.h1 === 'FishGate' && d.title === 'FishGate' && !d.dash && d.rail === 0 && !d.words && !d.themes.length && !d.hero && !d.green.length && d.over <= 0 && d.wMain <= 672, JSON.stringify(d));
-      check(`D3 ${name}：続きからに箇所名・記録の内訳・自分の訳文の置き場所・最後に触れた日`, d.cont && d.cont.href === '/prep/luk/1-1-4' && d.cont.t === 'ルカ 1:1–4'
-        && d.cont.m.join('|') === `記録：語カード 1・メモ 1・並行箇所 1・相互参照 1・検索から 1・『調べる』から 1|自分の訳文：あり（この端末）|最後に触れた日：${md(0)}`, JSON.stringify(d.cont));
+      check(`D3 ${name}：続きからに箇所名・記録の内訳・手元の訳の置き場所・最後に触れた日`, d.cont && d.cont.href === '/prep/luk/1-1-4' && d.cont.t === 'ルカ 1:1–4'
+        && d.cont.m.join('|') === `記録：語カード 1・メモ 1・並行箇所 1・相互参照 1・検索から 1・『調べる』から 1|手元の訳：あり（この端末）|最後に触れた日：${md(0)}`, JSON.stringify(d.cont));
       check(`D4 ${name}：続きからを重ねず、最近触った順に${name === 'PC' ? '5件' : '全部（#840）'}`, JSON.stringify(d.rows.map((x) => x.href)) === JSON.stringify(['/prep/rom/8-28', '/prep/jhn/3-16', '/prep/mat/5-3', '/prep/eph/2-8', '/prep/act/2-1'].concat(name === 'PC' ? [] : ['/prep/rev/1-1', '/prep/gal/5'])), JSON.stringify(d.rows));
       if (name !== 'PC') check(`D4 ${name}：履歴の行は 箇所・記録の有無・最後に触れた日（#840）。viewed_items は読まない`, d.rows[0].m === `記録あり・最後に触れた日：${md(0)}` && /^記録なし・最後に触れた日：/.test(d.rows[1].m) && d.rows[6].m === '記録なし' && reads.viewed === 0 && reads.collected === 1, JSON.stringify({ rows: d.rows, reads }));
-      else check(`D4 ${name}：訳文のある箇所は「自分の訳文あり」。viewed_items は読まない`, /^記録：なし\|自分の訳文：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：[^|]*\|自分の訳文：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：なし\|自分の訳文：あり（この端末）/.test(d.rows[1].m) && reads.viewed === 0 && reads.collected === 1, JSON.stringify(reads));
+      else check(`D4 ${name}：訳文のある箇所は「手元の訳あり」。viewed_items は読まない`, /^記録：なし\|手元の訳：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：[^|]*\|手元の訳：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：なし\|手元の訳：あり（この端末）/.test(d.rows[1].m) && reads.viewed === 0 && reads.collected === 1, JSON.stringify(reads));
       check(`D9 ${name}：ご利用の状態は最下部の1行（使える状態ではボタンなし）`, /ご利用中です/.test(d.plan) && !d.planGo && d.planLines < 60, JSON.stringify({ plan: d.plan, h: d.planLines }));
       check(`D6 ${name}：箇所の入力は1つだけ。${name === 'PC' ? '画面下の枠は出さない' : '画面下に固定'}。下部ナビなし`, d.inputs === 1 && d.nav === 0 && (name === 'PC' ? d.dock.h === 0 : d.dock.in && d.dock.gap === 0), JSON.stringify(d.dock));
       if (name !== 'PC') check(`D6 ${name}：「読む」「書き出す」のボタンが無い（#840）`, d.rw.length === 0, JSON.stringify(d.rw));
@@ -193,7 +193,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await waitReady(page);
       await shot(page, 'home-390-no-records.png');
       const d = await read(page);
-      check('D5 記録が1件も無ければ、棚も「過去の記録を探す」も状態の1行も出さない', d.secs.join() === 'dsh-cont-sec,dsh-plan-row' && d.dock.in && !d.pastInput && !d.state && !d.past && d.cont.m.join('|') === '記録：まだありません|自分の訳文：まだありません' && !d.themes.length, JSON.stringify(d));
+      check('D5 記録が1件も無ければ、棚も「過去の記録を探す」も状態の1行も出さない', d.secs.join() === 'dsh-cont-sec,dsh-plan-row' && d.dock.in && !d.pastInput && !d.state && !d.past && d.cont.m.join('|') === '記録：まだありません|手元の訳：まだありません' && !d.themes.length, JSON.stringify(d));
       await ctx.close();
     }
     /* D5：初めての面 */
@@ -227,14 +227,14 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await page.goto(base + '/prep/dashboard');
       await waitReady(page);
       const d = await read(page);
-      /* ITEMS 12件のうち、自分の訳文（translation）の1件は件数に入れない */
+      /* ITEMS 12件のうち、手元の訳（translation）の1件は件数に入れない */
       check(`D10 ${name}：状態の1行は記録の件数（訳文は数えない）。入口は置かない（#801：「最新の記録の面を開く」「書き出し・削除」は外した。書き出しは右上のメニュー）`, d.state === '記録 11件' && d.stateLink === null, JSON.stringify({ s: d.state, l: d.stateLink }));
       const notes = await page.textContent('#dsh-shelf-notes');
-      check(`D10 ${name}：棚の下に「記録」と「自分の訳文」の違い。別の端末の訳文が無ければ、保存先の注記は出さない`, /「記録」は/.test(notes) && !/別の端末/.test(notes), notes);
+      check(`D10 ${name}：棚の下に「記録」と「手元の訳」の違い。別の端末の訳文が無ければ、保存先の注記は出さない`, /「記録」は/.test(notes) && !/別の端末/.test(notes), notes);
       const find = async (q) => { await page.fill('#dsh-past-q', q); return page.$$eval('#dsh-past .dsh-item', (as) => as.length); };
       const got = { book: await find('ローマ'), full: await find('ルカの福音書'), ch: await find('1章'), ownTr: await find('御霊の実'), ownPlace: await find('ガラテヤ 5章'), lemma: await find('πίστις'), body: await find('種まき'), acctTr: await find('ヨハネ 3:16') };
       const none = await page.textContent('#dsh-past');
-      check(`D10 ${name}：箇所名・語・メモの言葉で当たり、自分の訳文（本文・訳文だけの箇所）は当たらない`, got.book === 1 && got.full === 6 && got.ch === 7 && got.ownTr === 0 && got.ownPlace === 0 && got.lemma === 1 && got.body === 1 && got.acctTr === 0 && /記録のない箇所/.test(none), JSON.stringify(got));
+      check(`D10 ${name}：箇所名・語・メモの言葉で当たり、手元の訳（本文・訳文だけの箇所）は当たらない`, got.book === 1 && got.full === 6 && got.ch === 7 && got.ownTr === 0 && got.ownPlace === 0 && got.lemma === 1 && got.body === 1 && got.acctTr === 0 && /記録のない箇所/.test(none), JSON.stringify(got));
       /* #773：入口は入力欄と「開く」だけで、1行。一覧アイコンも書・章の選択欄も無い */
       const row = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const q = r('dsh-q'), g = r('dsh-find-go'); const sec = document.getElementById(innerWidth > 760 ? 'dsh-find-sec' : 'dsh-dock'); const mid = (x) => x.top + x.height / 2; return { line: Math.abs(mid(q) - mid(g)) <= 1 && g.left >= q.right, buttons: Array.from(sec.querySelectorAll('button')).map((b) => b.textContent).join(), fields: sec.querySelectorAll('input, select').length, msg: document.getElementById('dsh-msg').textContent, over: document.documentElement.scrollWidth - innerWidth }; });
       check(`#773 ${name}：箇所を開く入口は入力欄と「この箇所を開く」だけ（1行、選択欄なし）`, row.line && row.buttons === 'この箇所を開く' && row.fields === 1 && row.msg === '' && row.over <= 0, JSON.stringify(row));

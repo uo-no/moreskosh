@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-prep-collected-entry.cjs — FishGate 右ペインのタブ固定と「自分の訳文」への入口（キュー #661）のブラウザ検証
+ * verify-prep-collected-entry.cjs — FishGate 右ペインのタブ固定と「手元の訳」への入口（キュー #661）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers（CSP）を再現して配信し（lib/pdf-static-server.cjs）、Supabase への通信は Playwright で
  * 横取りして模擬する（実プロジェクトには接続しない。verify-prep-collected.cjs と同じ模擬の collected_items）。
@@ -8,13 +8,13 @@
  * 受け入れ条件との対応：
  *   T1. PC：右の面のタブは、語の選択状態にかかわらず［集めたもの｜語義｜分布］の3つ。語を押した直後も残り、「集めたもの」へ1操作で戻れる
  *   T2. 箇所バーの「集めたもの（件数）」は、右の面のタブと同じ場所・同じ状態に着く。件数はタブとバーで同じ
- *   T3. 「加える」に「自分のメモ」「自分の訳文」の2つの入口。保存の前（入口の直下）に凍結文言（#692 から3行）がそのまま読める。
+ *   T3. 「加える」に「自分のメモ」「手元の訳」の2つの入口。保存の前（入口の直下）に凍結文言（#692 から3行）がそのまま読める。
  *       メモの欄のプレースホルダ・説明に「訳」を含めない（保存先の取り違えを招かない）
- *   T4. 「自分の訳文」の入口は既存の自分の訳文（この端末の localStorage compare_texts_v2。#708 から入力のポップアップ）へつなぐだけ：
+ *   T4. 「手元の訳」の入口は既存の手元の訳（この端末の localStorage compare_texts_v2。#708 から入力のポップアップ）へつなぐだけ：
  *       そこで訳文を取り込んでも collected_items への書き込みは1件も増えず、送った要求に訳文の文字列が無い。
  *       コード上も、集めたものへ訳文（kind＝translation）を書く経路が無い（静的検査）
- *   T5. 既存のメモ・語カード・自分の訳文（以前の保存。kind＝translation）・端末の自分の訳文がそのまま表示される
- *   T6. スマホ幅（390px）：下部ナビは壊れず、語を選んだ後でも「集めたもの」へ1操作で戻れる。自分の訳文の入口に届く
+ *   T5. 既存のメモ・語カード・手元の訳（以前の保存。kind＝translation）・端末の手元の訳がそのまま表示される
+ *   T6. スマホ幅（390px）：下部ナビは壊れず、語を選んだ後でも「集めたもの」へ1操作で戻れる。手元の訳の入口に届く
  *   あわせて：ページのエラー・CSP の拒否なし
  *
  * 実行：node tests/browser/verify-prep-collected-entry.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -34,15 +34,15 @@ const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
 const REF = 'ROM.1.1-7';
 const SHOTS = process.env.SHOTS || '';
 /* 凍結文言。#692 で3行目（ハイライト）を本人決定の文で追加（既存2行は変えない） */
-/* #771（本人決定）：保存先は保存ボタンの横の1行だけ。#661・#692 の凍結文言3行の常時表示はやめた（自分の訳文＝この端末だけ／メモ・語カード＝アカウント、の区別は残す） */
-const DEST = 'アカウントに保存（自分の訳文はこの端末だけ）';
+/* #771（本人決定）：保存先は保存ボタンの横の1行だけ。#661・#692 の凍結文言3行の常時表示はやめた（手元の訳＝この端末だけ／メモ・語カード＝アカウント、の区別は残す） */
+const DEST = 'アカウントに保存（手元の訳はこの端末だけ）';
 const MINE_OLD = '端末の訳文OLD661';
 const MINE_NEW = '端末へ取り込む訳文NEW661';
 
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 
-/* 既存の集めたもの（以前の保存）：語カード・メモ・自分の訳文（#613 より前に保存できた kind＝translation） */
+/* 既存の集めたもの（以前の保存）：語カード・メモ・手元の訳（#613 より前に保存できた kind＝translation） */
 const SEED = () => [
   { id: 's1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, verse_end: null, lemma: 'δοῦλος', strong: 'G1401', sense_no: '1', citation: null, body: null, created_at: '2026-12-01T00:00:00.000Z', updated_at: '2026-12-01T00:00:00.000Z' },
   { id: 's2', kind: 'memo', book: 'ROM', chapter: 1, verse: 1, verse_end: 3, lemma: null, strong: null, sense_no: null, citation: null, body: '既存のメモ661', created_at: '2026-12-01T00:00:01.000Z', updated_at: '2026-12-01T00:00:01.000Z' },
@@ -162,24 +162,24 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     /* T5：既存のものがそのまま出る */
     const lane = `${INSP} .cmp-body`;
     const txt = await page.textContent(lane);
-    check('T5 既存の語カード・メモ・以前に保存した自分の訳文がそのまま表示される', txt.includes('δοῦλος') && txt.includes('既存のメモ661') && txt.includes('以前に保存した訳文661'), txt.slice(0, 160));
+    check('T5 既存の語カード・メモ・以前に保存した手元の訳がそのまま表示される', txt.includes('δοῦλος') && txt.includes('既存のメモ661') && txt.includes('以前に保存した訳文661'), txt.slice(0, 160));
 
-    /* T3（#771）：メモの欄が先頭、保存先は保存ボタンの横の1行、自分の訳文の取り込みは1つのボタン */
+    /* T3（#771）：メモの欄が先頭、保存先は保存ボタンの横の1行、手元の訳の取り込みは1つのボタン */
     const form = await page.evaluate((sel) => {
       const b = document.querySelector(`${sel} .cmp-body`), f = b.querySelector('.cmp-coll-form'), ta = f.querySelector('.cmp-coll-in');
       return { first: b.firstElementChild === f, dest: [...b.querySelectorAll('.cmp-coll-dest')].map((p) => p.textContent), label: document.getElementById(ta.getAttribute('aria-labelledby')).textContent, ph: ta.placeholder, mine: [...b.querySelectorAll('[data-coll="mine"]')].map((x) => x.textContent) };
     }, INSP);
     check('T3 （#771）メモの欄が記録タブの先頭にあり、見出しが対象（この箇所か○節）を示す', form.first && /^(この箇所全体|\d+節)にメモ$/.test(form.label) && !/訳/.test(form.label + form.ph), JSON.stringify(form));
-    check('T3 （#771）保存先は1行だけ（自分の訳文＝この端末だけ／メモ＝アカウント、の区別は残す）', JSON.stringify(form.dest) === JSON.stringify([DEST]), JSON.stringify(form.dest));
-    check('T3 （#771）自分の訳文の入口は「手元の訳を持ち込む」1つ', form.mine.join('|') === '手元の訳を持ち込む', form.mine.join('|'));
+    check('T3 （#771）保存先は1行だけ（手元の訳＝この端末だけ／メモ＝アカウント、の区別は残す）', JSON.stringify(form.dest) === JSON.stringify([DEST]), JSON.stringify(form.dest));
+    check('T3 （#771）手元の訳の入口は「手元の訳を持ち込む」1つ', form.mine.join('|') === '手元の訳を持ち込む', form.mine.join('|'));
     await page.fill(`${lane} .cmp-coll-form .cmp-coll-in`, '書きかけ661');
     await shot(page, 'pc-add-memo');
 
-    /* T4：自分の訳文レーンで取り込む → 端末だけに入り、アカウントへは何も送らない */
+    /* T4：手元の訳レーンで取り込む → 端末だけに入り、アカウントへは何も送らない */
     const w0 = collWrites(db).length;
     await page.click(`${lane} [data-coll="mine"]`); await settle(page);
     const mineOpen = await page.evaluate(() => { const p = document.querySelector('.cmp-pane[data-idx="0"]'); const pop = document.querySelector('#cmp-mpop:not([hidden])'); return { view: p.dataset.view || null, pop: !!pop, set: pop ? [...pop.querySelectorAll('.cmp-mine-set li')].map((li) => li.dataset.label + ':' + li.querySelector('.cmp-mine-st').textContent) : [] }; });
-    check('T4 （#708）「手元の訳を持ち込む」で既存の自分の訳文（端末保存）の入力のポップアップが開き、端末の訳文がそのまま数えられる（本文の面はそのまま）', mineOpen.view === null && mineOpen.pop && JSON.stringify(mineOpen.set) === '["貼った訳:取り込み済み（1節）"]', JSON.stringify(mineOpen));
+    check('T4 （#708）「手元の訳を持ち込む」で既存の手元の訳（端末保存）の入力のポップアップが開き、端末の訳文がそのまま数えられる（本文の面はそのまま）', mineOpen.view === null && mineOpen.pop && JSON.stringify(mineOpen.set) === '["貼った訳:取り込み済み（1節）"]', JSON.stringify(mineOpen));
     await shot(page, 'pc-mine-lane');
     const P0 = '#cmp-mpop';
     await page.fill(`${P0} .cmp-mine-label`, '入口から661');
