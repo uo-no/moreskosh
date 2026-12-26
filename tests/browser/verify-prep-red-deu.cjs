@@ -502,7 +502,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     await toCmp(page);
     const got = await cmpShown(page);
     const none = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-body', (b) => (b.querySelector('.cmp-otcmp-none') || {}).textContent || '');
-    check('H6 取り込んだ訳が無い章：ヘブライ語と口語訳（#730）が節ごとに並び（札つき）、取り込みへの1行が出る', got.length === 5 && hebMatches(got, 5) && got.every((g) => !g.rows.length && JSON.stringify(g.tags) === JSON.stringify(['ヘブライ語', '口語訳', '文語訳', '七十人訳（Swete版）'])) && /取り込んだ訳はまだありません/.test(none), none);
+    check('H6 取り込んだ訳が無い章：ヘブライ語と口語訳（#730）が節ごとに並び（札つき）、取り込みへの1行が出る', got.length === 5 && hebMatches(got, 5) && got.every((g) => !g.rows.length && JSON.stringify(g.tags) === JSON.stringify(['ヘブライ語', '口語訳', '文語訳', '七十人訳（Swete版）'])) && /この章の手元の訳はまだありません/.test(none), none);
     await page.click('.cmp-otcmp-none [data-mine="pop"]');
     await page.waitForTimeout(200);
     check('H6 （#708）その1行の「手元の訳を持ち込む」で入力のポップアップが開き、その箇所の訳文を貼れる（比較の面はそのまま）', (await tabs(page))[1].on && /申命記 5:1–5 の訳文を貼ってください/.test(await page.$eval('#cmp-mpop:not([hidden]) .cmp-mpop-b', (b) => b.textContent)));

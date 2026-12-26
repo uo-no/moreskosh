@@ -306,7 +306,7 @@ async function openCollected(page) {
     await page.waitForTimeout(400);
     const msg = await page.textContent('#cmp-mpop .cmp-mine-msg').catch(() => '');   /* #708：管理は入力のポップアップの中 */
     const stored = await page.evaluate(() => localStorage.getItem('compare_own_labels_v1'));
-    check('M 印を付けると一言が出て、compare_own_labels_v1 にだけ保存される', msg.trim() === '「私訳」を自分の訳にしました。記録のコピーに入ります。' && stored === '["私訳"]', `${msg} / ${stored}`);
+    check('M 印を付けると一言が出て、compare_own_labels_v1 にだけ保存される', msg.trim() === '「私訳」を記録のコピーに入れます。' && stored === '["私訳"]', `${msg} / ${stored}`);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'pc-own-mark.png') });
     await page.click('#cmp-mpop [data-mpop="close"]').catch(() => {});
     await settle(page);
