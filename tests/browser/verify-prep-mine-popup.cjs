@@ -4,15 +4,15 @@
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
  *   R. 研究画面（PC・スマホ）：貼り付け欄・訳名欄・説明文・確認／修正のボタン・比較セットの管理・端末保存の注意文が面に無く、
- *      訳文の表示と「自分の訳文を取り込む」のボタン1つだけ。空のときの案内は「○○の訳はまだありません。」。
+ *      訳文の表示と「手元の訳を持ち込む」のボタン1つだけ。空のときの案内は「○○の訳はまだありません。」。
  *      新約の本文の面（取り込んだ訳を材料に含むとき）も同じくボタン1つだけ。
  *   P. PC：ポップアップは中央（背景は薄暗く、研究画面はそのまま残る）。role=dialog・aria-modal・見出しつき。
  *      開くとフォーカスは貼り付け欄、背景（cmp-root）は inert。貼る→要約→確認→保存がポップアップの中で完結し、
  *      保存するとページを読み込み直さずに研究画面の表示がその場で更新される。読み取り（訳名・箇所・節数）と保存結果は #697 と同じ。
- *   S. 閉じても・保存して閉じても、研究画面の箇所・選択中の節・本文の位置は変わらない。閉じるとフォーカスは「自分の訳文を取り込む」へ戻る。
+ *   S. 閉じても・保存して閉じても、研究画面の箇所・選択中の節・本文の位置は変わらない。閉じるとフォーカスは「手元の訳を持ち込む」へ戻る。
  *   U. 未保存の貼り付けがあるとき、×・Esc・背景のクリック・「やめる」で確認が出る。「戻る」なら内容が残る。何も入れていなければ確認なしで閉じる。
  *      未保存の内容を端末に控えない（localStorage が増えない）。
- *   K. キーボードだけで開く→貼る→取り込む→保存→閉じるまで届き、Tab はポップアップの外へ抜けない。閉じた後のフォーカスは「自分の訳文を取り込む」。
+ *   K. キーボードだけで開く→貼る→取り込む→保存→閉じるまで届き、Tab はポップアップの外へ抜けない。閉じた後のフォーカスは「手元の訳を持ち込む」。
  *   M. スマホ幅：全画面シート。1節ずつの確認と「直す」の修正5操作がポップアップの中で使える。キーボード表示（見えている高さが縮む）でも
  *      保存の操作の帯が見える。背景のクリックでは閉じない（シートが全面）。
  *      #711：入力画面が画面全体を占め、研究画面・別のボタンは見えない（下地は不透明）。iOS の形のキーボード（レイアウトは縮まず
@@ -99,7 +99,7 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
 
   /* R：研究画面（空） */
   const r0 = await laneReport(page, LANE);
-  check('R PC：研究画面に入力系が無く、ボタンは「自分の訳文を取り込む」1つだけ', r0.inputs.length === 0 && JSON.stringify(r0.pops) === '["自分の訳文を取り込む"]' && JSON.stringify(r0.buttons) === '["自分の訳文を取り込む"]', JSON.stringify(r0));
+  check('R PC：研究画面に入力系が無く、ボタンは「手元の訳を持ち込む」1つだけ', r0.inputs.length === 0 && JSON.stringify(r0.pops) === '["手元の訳を持ち込む"]' && JSON.stringify(r0.buttons) === '["手元の訳を持ち込む"]', JSON.stringify(r0));
   check('R 空のときの案内：「申命記 6:1–25の訳はまだありません。」（#771）', r0.guide === '申命記 6:1–25の訳はまだありません。', r0.guide);
   check('R 旧い案内文（「訳文を貼ってください」）は研究画面に残っていない', !(await page.$eval(`${LANE} .cmp-body`, (b) => b.textContent)).includes('訳文を貼ってください'));
   await shot(page, '1-research-pc-empty.png');
@@ -121,7 +121,7 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
       lane: !!document.querySelector('.cmp-pane[data-view="mine"] [data-mine="pop"]'),
     };
   });
-  check('P PC：中央のポップアップ（role=dialog・aria-modal・見出し「自分の訳文を取り込む」と箇所）', p0.role === 'dialog' && p0.modal === 'true' && p0.title === '自分の訳文を取り込む' && p0.ref === '申命記 6:1–25' && Math.abs(p0.cx - p0.vw / 2) <= 2 && p0.w < p0.vw - 100 && p0.top > 0 && p0.h < p0.vh, JSON.stringify(p0));
+  check('P PC：中央のポップアップ（role=dialog・aria-modal・見出し「手元の訳を持ち込む」と箇所）', p0.role === 'dialog' && p0.modal === 'true' && p0.title === '手元の訳を持ち込む' && p0.ref === '申命記 6:1–25' && Math.abs(p0.cx - p0.vw / 2) <= 2 && p0.w < p0.vw - 100 && p0.top > 0 && p0.h < p0.vh, JSON.stringify(p0));
   check('P PC：背景は薄暗く、研究画面はそのまま残る（背景は inert）', /(rgba\(.+, 0\.\d+\)|\/ 0\.\d+\))/.test(p0.bg) && p0.inert && p0.lane, JSON.stringify(p0));
   check('P 開くとフォーカスは貼り付け欄', /^cmp-mine-in\b/.test(p0.focus), p0.focus);
   const inside = await page.evaluate(() => {
@@ -147,13 +147,13 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   check('P 保存すると、ページを読み込み直さずに研究画面がその場で更新される（25節が並ぶ）', after.kept === 'kept' && after.rows.length === 25 && after.rows[5][1] === vt(6), JSON.stringify(after.rows.slice(0, 2)));
   check('P 保存の後もポップアップは開いたまま、知らせが出る（続けて別の訳を貼れる）', after.open && after.msg.startsWith('「新改訳2017」として 申命記 6:1–25 に25つのかたまりを保存しました。'), after.msg);
   await shot(page, '3b-popup-saved-pc.png');
-  /* 閉じる（×）：未保存の内容は無いので確認なし。フォーカスは「自分の訳文を取り込む」へ */
+  /* 閉じる（×）：未保存の内容は無いので確認なし。フォーカスは「手元の訳を持ち込む」へ */
   await page.click(`${POP} [data-mpop="close"]`);
   await page.waitForTimeout(150);
   const c0 = await ae(page);
-  check('S ×で閉じる（未保存の内容が無いので確認なし）。フォーカスは研究画面の「自分の訳文を取り込む」', !(await isOpen(page)) && c0.mine === 'pop' && !c0.inPop && !(await page.evaluate(() => document.getElementById('cmp-root').inert)), JSON.stringify(c0));
+  check('S ×で閉じる（未保存の内容が無いので確認なし）。フォーカスは研究画面の「手元の訳を持ち込む」', !(await isOpen(page)) && c0.mine === 'pop' && !c0.inPop && !(await page.evaluate(() => document.getElementById('cmp-root').inert)), JSON.stringify(c0));
   const r1 = await laneReport(page, LANE);
-  check('R 取り込んだ後の研究画面も表示と「自分の訳文を取り込む」だけ', r1.inputs.length === 0 && JSON.stringify(r1.pops) === '["自分の訳文を取り込む"]' && r1.rows === 25, JSON.stringify(r1));
+  check('R 取り込んだ後の研究画面も表示と「手元の訳を持ち込む」だけ', r1.inputs.length === 0 && JSON.stringify(r1.pops) === '["手元の訳を持ち込む"]' && r1.rows === 25, JSON.stringify(r1));
   await shot(page, '4-research-pc-filled.png');
 
   /* S：箇所・選択・本文の位置を変えない */
@@ -188,7 +188,7 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   const lane2 = await page.$$eval(`${LANE} .cmp-mine-t[data-v="5"]`, (xs) => xs.map((x) => x.dataset.label));
   check('S 保存して閉じても、箇所・選択中の節は変わらず、選択中の節は同じ位置のまま（表示は2訳に更新）', s2.sel === 12 && s2.path === s0.path && Math.abs(s2.off - s0b.off) <= 4 && JSON.stringify(lane2) === '["新改訳2017","ESV"]', JSON.stringify([s0b, s2, lane2]));
   const c1 = await ae(page);
-  check('S 保存して閉じた後も、フォーカスは「自分の訳文を取り込む」へ戻る', c1.mine === 'pop', JSON.stringify(c1));
+  check('S 保存して閉じた後も、フォーカスは「手元の訳を持ち込む」へ戻る', c1.mine === 'pop', JSON.stringify(c1));
 
   /* U：未保存の確認 */
   const askShown = () => page.evaluate(() => { const c = document.querySelector('#cmp-mpop .cmp-mpop-cf'); return c && !c.hidden ? c.textContent : ''; });
@@ -253,7 +253,7 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
   const k4 = await ae(page);
-  check('K キーボードだけで貼る→取り込む→保存→Esc で閉じるまで届き、閉じた後のフォーカスは「自分の訳文を取り込む」', k1 && k2 && k3 && k3.entries[0].label === '新改訳2017' && Object.keys(k3.entries[0].verses).length === 25 && !(await isOpen(page)) && k4.mine === 'pop', JSON.stringify({ k1, k2, k4 }));
+  check('K キーボードだけで貼る→取り込む→保存→Esc で閉じるまで届き、閉じた後のフォーカスは「手元の訳を持ち込む」', k1 && k2 && k3 && k3.entries[0].label === '新改訳2017' && Object.keys(k3.entries[0].verses).length === 25 && !(await isOpen(page)) && k4.mine === 'pop', JSON.stringify({ k1, k2, k4 }));
 
   /* R：新約の本文の面（取り込んだ訳を材料に含むとき） */
   await page.evaluate(() => {
@@ -269,7 +269,7 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   await openMine(page);
   await page.waitForSelector(`${OPEN} .cmp-mine-set`);
   const ntp = await page.evaluate(() => ({ set: [...document.querySelectorAll('#cmp-mpop .cmp-mine-set li')].map((li) => li.dataset.label), view: document.querySelector('.cmp-pane[data-unit="text"]').dataset.view || '' }));
-  check('R 新約：記録のタブの「自分の訳文を取り込む」で比較セットの管理と貼り付けがポップアップに開き、本文の面は替わらない', JSON.stringify(ntp.set) === '["私訳"]' && ntp.view === '', JSON.stringify(ntp));
+  check('R 新約：記録のタブの「手元の訳を持ち込む」で比較セットの管理と貼り付けがポップアップに開き、本文の面は替わらない', JSON.stringify(ntp.set) === '["私訳"]' && ntp.view === '', JSON.stringify(ntp));
   await shot(page, '6-popup-nt-pc.png');
   await pc.close();
 
@@ -291,7 +291,7 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   await mp.goto(base + '/prep/deu/6');
   await settle(mp);
   const mr = await laneReport(mp, LANE);
-  check('R スマホ：研究画面に入力系が無く、ボタンは「自分の訳文を取り込む」1つだけ', mr.inputs.length === 0 && JSON.stringify(mr.buttons) === '["自分の訳文を取り込む"]', JSON.stringify(mr));
+  check('R スマホ：研究画面に入力系が無く、ボタンは「手元の訳を持ち込む」1つだけ', mr.inputs.length === 0 && JSON.stringify(mr.buttons) === '["手元の訳を持ち込む"]', JSON.stringify(mr));
   await shot(mp, '1-research-mobile-empty.png');
   await mp.evaluate(() => { const b = document.querySelector('.cmp-pane .cmp-body'); b.scrollTop = 800; });
   const mPos0 = await mp.evaluate(() => ({ path: location.pathname, view: (document.querySelector('.cmp-pane[data-view="mine"]') || {}).dataset ? 'mine' : '', top: [...document.querySelectorAll('.cmp-pane .cmp-body')].map((b) => b.scrollTop) }));
@@ -386,7 +386,7 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   check('M 「消して閉じる」で閉じ、何も保存しない', !(await isOpen(mp)) && !(await store(mp))['DEU.6'], '');
   const mPos1 = await mp.evaluate(() => ({ path: location.pathname, view: (document.querySelector('.cmp-pane[data-view="mine"]') || {}).dataset ? 'mine' : '', top: [...document.querySelectorAll('.cmp-pane .cmp-body')].map((b) => b.scrollTop) }));
   const mBack = await mp.evaluate(() => ({ under: document.querySelectorAll('.cmp-mpop-under').length, rootVis: getComputedStyle(document.querySelector('.cmp-root')).visibility, inert: document.querySelector('.cmp-root').inert, focus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.mine : '' }));
-  check('M #711 閉じると研究画面が元どおり見え、箇所・本文の位置は開く前と同じ、フォーカスは「自分の訳文を取り込む」へ',
+  check('M #711 閉じると研究画面が元どおり見え、箇所・本文の位置は開く前と同じ、フォーカスは「手元の訳を持ち込む」へ',
     JSON.stringify(mPos0) === JSON.stringify(mPos1) && mBack.under === 0 && mBack.rootVis === 'visible' && !mBack.inert && mBack.focus === 'pop', JSON.stringify({ mPos0, mPos1, mBack }));
   await mc.close();
 

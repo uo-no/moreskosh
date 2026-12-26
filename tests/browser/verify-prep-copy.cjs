@@ -19,7 +19,7 @@
  *   K. 本物のクリップボード（Chromium）でも、書いた形のまま読み戻せる
  *   #689（本文の面の「自分の訳文」レーン＝この端末だけ。印のある訳名だけをコピーに入れる）
  *   L. 印が無いうちは、レーンの訳文はコピーに入らない（従来どおり）
- *   M. 取り込みの管理画面の各訳名に「自分の訳としてコピーに入れる」のチェックと注記が出る。印は compare_own_labels_v1 にだけ保存し、通信しない
+ *   M. 取り込みの管理画面の各訳名に「記録のコピーに入れる」のチェックと注記が出る。印は compare_own_labels_v1 にだけ保存し、通信しない
  *   N. 印を付けた訳名だけが「自分の訳文」の節に入る（訳名を括弧で添える・1節＝1行・合節は範囲・範囲外の節は入れない）。印の無い訳（新改訳2017）は入らない
  *   O. 記録（アカウント）が無い箇所でも、印のある訳文があればコピーのボタンが出る
  *   P. 未ログインでは、印があってもコピーのボタンを出さない
@@ -264,7 +264,7 @@ async function openCollected(page) {
     await ctx.close();
   }
 
-  /* ───── #689：端末の「自分の訳文」レーンと「自分の訳としてコピーに入れる」の印 ───── */
+  /* ───── #689：端末の「自分の訳文」レーンと「記録のコピーに入れる」の印 ───── */
   const LANE = JSON.stringify({
     'ROM.1': {
       entries: [
@@ -275,7 +275,7 @@ async function openCollected(page) {
     },
     'ROM.2': { entries: [{ label: '私訳', verses: { 1: '二章の私訳MARK689' } }], set: ['私訳'] },
   });
-  const OWN_LABEL = '自分の訳としてコピーに入れる';
+  const OWN_LABEL = '記録のコピーに入れる';
   const copyMd = async (page) => {
     await page.evaluate(() => { window.__clip = []; });
     await page.click(`${PANE} [data-coll="copy-md"]`);
@@ -297,7 +297,7 @@ async function openCollected(page) {
     await page.waitForFunction(() => document.querySelector('.cmp-mine-ownck'), null, { timeout: 10000 }).catch(() => {});
     const boxes = await page.$$eval('.cmp-mine-own', (l) => l.map((x) => ({ t: x.textContent.trim(), label: x.querySelector('input').dataset.label, on: x.querySelector('input').checked, aria: x.querySelector('input').getAttribute('aria-label') })));
     const note = await page.textContent('.cmp-mine-ownnote').catch(() => '');
-    check('M 管理画面：各訳名に「自分の訳としてコピーに入れる」のチェック（最初は印なし）と注記',
+    check('M 管理画面：各訳名に「記録のコピーに入れる」のチェック（最初は印なし）と注記',
       boxes.length === 2 && boxes.every((b) => b.t === OWN_LABEL && !b.on) && boxes.some((b) => b.aria === `「私訳」を${OWN_LABEL}`) && note === '印を付けた訳名だけが、記録のコピー（書式つき・Markdown）に入ります。印はこの端末だけに保存します。', JSON.stringify(boxes) + ' ' + note);
     const reqs = [];
     const onReq = (r) => reqs.push(r.url());

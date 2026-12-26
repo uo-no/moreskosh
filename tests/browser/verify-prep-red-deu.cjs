@@ -249,7 +249,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
       await settle(page);
       const mineHead = await tabs(page);
       const mineBody = await page.$eval('.cmp-pane .cmp-body', (b) => b.textContent);
-      check('A6 プルダウンで「自分の訳文」を選ぶと従来の自分の訳文の面に切り替わり、タブ名が「自分の訳文を読む」になる（ヘブライ語の本文は出ない）', mineHead[0].on && mineHead[0].text === '自分の訳文を読む' && !(await page.$('.red-text')) && mineBody.length > 0, mineBody.slice(0, 60));
+      check('A6 プルダウンで「自分の訳文」を選ぶと従来の自分の訳文の面に切り替わり、タブ名が「手元の訳を読む」になる（ヘブライ語の本文は出ない）', mineHead[0].on && mineHead[0].text === '手元の訳を読む' && !(await page.$('.red-text')) && mineBody.length > 0, mineBody.slice(0, 60));
       await page.selectOption('.cmp-otread-sel', 'heb');
       await settle(page);
       check('A6 プルダウンを「ヘブライ語」に戻すと本文が出て、開いていた語の詳細も戻る', !!(await page.$('.red-text')) && !!(await page.$('.red-detail')));
@@ -307,7 +307,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     await page.selectOption('.cmp-otread-sel', 'mine');
     await settle(page);
     const mb = await page.$eval('.cmp-pane .cmp-body', (b) => b.textContent);
-    check('E 取得に失敗しても、自分の訳文のタブは使える（#708：表示の面に「自分の訳文を取り込む」）', /申命記 6:1–25の訳はまだありません。/.test(mb) && !!(await page.$('.cmp-pane [data-mine="pop"]')), mb.slice(0, 40));
+    check('E 取得に失敗しても、自分の訳文のタブは使える（#708：表示の面に「手元の訳を持ち込む」）', /申命記 6:1–25の訳はまだありません。/.test(mb) && !!(await page.$('.cmp-pane [data-mine="pop"]')), mb.slice(0, 40));
     await ctx.close();
   }
 
@@ -371,7 +371,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
   {
     const { ctx, page, log } = await open('/prep/deu/6', 'owner', { judge: 'bothFail' });
     const head = await page.$eval('.cmp-pane .cmp-pane-h', (h) => h.textContent);
-    check('G4 表も関数も答えないとき（印の有無が分からない）は、ヘブライ語の入口もデータの取得も無く、従来の自分の訳文の面のまま', !(await page.$('.red-text, .red-w')) && log.obj.length === 0 && /自分の訳文/.test(head), JSON.stringify(log));
+    check('G4 表も関数も答えないとき（印の有無が分からない）は、ヘブライ語の入口もデータの取得も無く、従来の自分の訳文の面のまま', !(await page.$('.red-text, .red-w')) && log.obj.length === 0 && /手元の訳/.test(head), JSON.stringify(log));
     await ctx.close();
   }
   /* ───── H. #701 1節ずつ比較して読む ───── */
@@ -471,7 +471,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('H4 タブ「ヘブライ語を読む」（章をまとめて読む）は従来どおり使える', sameText(page, rd, expected(6, 1, 25)) && !(await page.$('.cmp-heb-row')));
     await page.selectOption('.cmp-otread-sel', 'mine');
     await settle(page);
-    check('H4 プルダウン「自分の訳文」は自分の訳文の面（#708：表示と「自分の訳文を取り込む」。取り込み・管理は入力のポップアップ）', !!(await page.$('.cmp-pane[data-unit="mine"] [data-mine="pop"]')) && !(await page.$('.cmp-pane[data-unit="mine"] .cmp-mine-set, .cmp-pane[data-unit="mine"] textarea')) && !(await page.$('.red-w')));
+    check('H4 プルダウン「自分の訳文」は自分の訳文の面（#708：表示と「手元の訳を持ち込む」。取り込み・管理は入力のポップアップ）', !!(await page.$('.cmp-pane[data-unit="mine"] [data-mine="pop"]')) && !(await page.$('.cmp-pane[data-unit="mine"] .cmp-mine-set, .cmp-pane[data-unit="mine"] textarea')) && !(await page.$('.red-w')));
     check('H ページのエラーが無い（6章）', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }
@@ -505,7 +505,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('H6 取り込んだ訳が無い章：ヘブライ語と口語訳（#730）が節ごとに並び（札つき）、取り込みへの1行が出る', got.length === 5 && hebMatches(got, 5) && got.every((g) => !g.rows.length && JSON.stringify(g.tags) === JSON.stringify(['ヘブライ語', '口語訳', '文語訳', '七十人訳（Swete版）'])) && /取り込んだ訳はまだありません/.test(none), none);
     await page.click('.cmp-otcmp-none [data-mine="pop"]');
     await page.waitForTimeout(200);
-    check('H6 （#708）その1行の「自分の訳文を取り込む」で入力のポップアップが開き、その箇所の訳文を貼れる（比較の面はそのまま）', (await tabs(page))[1].on && /申命記 5:1–5 の訳文を貼ってください/.test(await page.$eval('#cmp-mpop:not([hidden]) .cmp-mpop-b', (b) => b.textContent)));
+    check('H6 （#708）その1行の「手元の訳を持ち込む」で入力のポップアップが開き、その箇所の訳文を貼れる（比較の面はそのまま）', (await tabs(page))[1].on && /申命記 5:1–5 の訳文を貼ってください/.test(await page.$eval('#cmp-mpop:not([hidden]) .cmp-mpop-b', (b) => b.textContent)));
     await ctx.close();
   }
   {
@@ -557,7 +557,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const sel = () => page.$eval('.cmp-otread-sel', (x) => ({ v: x.value, opts: [...x.options].map((o) => o.value + '=' + o.textContent) }));
     const s0 = await sel();
     const t0 = await tabs(page);
-    check('I1 申命記6章：タブは2つで1つ目は「ヘブライ語を読む」、プルダウンの既定はヘブライ語。選択肢はヘブライ語・口語訳（#730）・自分の訳文・この章に取り込んだ訳（訳名ごと）', t0.length === 2 && t0[0].text === 'ヘブライ語を読む' && s0.v === 'heb' && JSON.stringify(s0.opts) === JSON.stringify(['heb=ヘブライ語', 'tr:JA1955=口語訳', 'tr:BUN=文語訳', 'lxx:swete=七十人訳（LXX）', 'mine=自分の訳文（すべて）', `mine:${KO}=${KO}`, `mine:${MY}=${MY}`]), JSON.stringify(s0));
+    check('I1 申命記6章：タブは2つで1つ目は「ヘブライ語を読む」、プルダウンの既定はヘブライ語。選択肢はヘブライ語・口語訳（#730）・手元の訳・この章の訳（訳名ごと）', t0.length === 2 && t0[0].text === 'ヘブライ語を読む' && s0.v === 'heb' && JSON.stringify(s0.opts) === JSON.stringify(['heb=ヘブライ語', 'tr:JA1955=口語訳', 'tr:BUN=文語訳', 'lxx:swete=七十人訳（LXX）', 'mine=手元の訳（すべて）', `mine:${KO}=${KO}`, `mine:${MY}=${MY}`]), JSON.stringify(s0));
     await page.selectOption('.cmp-otread-sel', 'mine:' + KO);
     await settle(page);
     const t1 = await tabs(page);
@@ -703,7 +703,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('J8 文語訳を選ぶと「文語訳を読む」になり、9節が translations/BUN/DEU/1.json のとおり出る', (await tabs(a.page))[0].text === '文語訳を読む' && rd.length === 9 && rd.every((r) => r.t[0] === bun[String(r.v)]));
     await a.ctx.close();
     const b = await open('/prep/deu/1-1-9', 'other', { store: { compare_ot_read_v1: 'mine' } });
-    check('J8 ヘブライ語の無いアカウントでも、保存済みの選択（自分の訳文）は尊重され、既定の口語訳に上書きされない', (await tabs(b.page))[0].text === '自分の訳文を読む');
+    check('J8 ヘブライ語の無いアカウントでも、保存済みの選択（自分の訳文）は尊重され、既定の口語訳に上書きされない', (await tabs(b.page))[0].text === '手元の訳を読む');
     await b.ctx.close();
     const c = await open('/prep/deu/1-1-9', 'owner', { store: { compare_ot_read_v1: 'tr:BUN' } });
     check('J8 赤版のアカウントでも、保存済みの選択（文語訳）は尊重される。選択が無ければヘブライ語（J3・I1）', (await tabs(c.page))[0].text === '文語訳を読む');

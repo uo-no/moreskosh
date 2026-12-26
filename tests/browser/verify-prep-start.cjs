@@ -155,7 +155,7 @@ async function answer(page, { langs, imp, look }) {
     /* ── S4 Q3 分布・並び順 ── */
     for (const [name, spec, exp] of [
       /* #723：列はプリセットの並び（最大3）。内蔵の訳は日本語を選んだら口語訳の1つ（英語の WEB は材料シートから足す）。右の面の分布は著者別が最初（paper）。分布のチップは tool だけ */
-      ['紙の横（#723：口語訳→原語→自分の訳文。語義・分布は著者別）', { langs: ['ja', 'grc'], imp: 'later', look: 'paper' }, { mats: ['tr:JA1955', 'greek', 'slot:own'], read: 'greek', tab: 'dict', dist: 'author', chip: '自分の訳文', left: 'read' }],
+      ['紙の横（#723：口語訳→原語→自分の訳文。語義・分布は著者別）', { langs: ['ja', 'grc'], imp: 'later', look: 'paper' }, { mats: ['tr:JA1955', 'greek', 'slot:own'], read: 'greek', tab: 'dict', dist: 'author', chip: '手元の訳', left: 'read' }],
       ['並び（#723：see＋あとで＝内蔵の訳→原語。選んだ英語は最初の列には置かない）', { langs: ['en', 'grc', 'ja'], imp: 'later', look: 'see' }, { mats: ['tr:JA1955', 'greek'], read: 'greek', tab: 'dict' }],
       ['ギリシャ語なし：read は先頭の訳（#723：原語の列は置かない）', { langs: ['en', 'ja'], imp: 'later', look: 'see' }, { mats: ['tr:JA1955'], read: 'tr:JA1955', tab: 'dict' }],
     ]) {
@@ -227,7 +227,7 @@ async function answer(page, { langs, imp, look }) {
       await p.waitForTimeout(500);
       const ws = await p.evaluate(() => ({ cfg: window.__compare.config, insp: window.__compare.inspector(), hint: document.querySelector('#cmp-hint') && !document.querySelector('#cmp-hint').hidden ? document.querySelector('#cmp-hint').textContent : '' }));
       check('S9 ワークスペースの材料・左面・右の面が回答どおり（#723 paper＋取り込む：持ち込んだ訳→原語→自分の訳文／比較で開く／語義・分布は著者別）', JSON.stringify(ws.cfg.mats) === JSON.stringify(['slot:imp', 'greek', 'slot:own']) && ws.cfg.read === 'greek' && ws.cfg.panes[0] === 'text' && ws.insp.tab === 'dict' && ws.insp.dist === 'author', JSON.stringify([ws.cfg.mats, ws.insp]));
-      check('S9 Q2「取り込む」：取り込みの案内の帯は出さず、置き場所の行に記録のタブの入口が読める（#771）', !/取り込/.test(ws.hint) && /「記録」の「自分の訳文を取り込む」/.test(await p.textContent('.cmp-slot[data-slot="imp"]')), ws.hint);
+      check('S9 Q2「取り込む」：取り込みの案内の帯は出さず、置き場所の行に持ち込みの入口の案内が読める（#867）', !/取り込/.test(ws.hint) && /「表示するもの」の「手元の訳を持ち込む」/.test(await p.textContent('.cmp-slot[data-slot="imp"]')), ws.hint);
       await shot(p, 'pc-workspace-after-start');
       await p.reload({ waitUntil: 'networkidle' });
       await p.waitForSelector('.cmp-pane', { timeout: 20000 });
@@ -323,8 +323,8 @@ async function answer(page, { langs, imp, look }) {
       /* 完成画面：バーなし・Q3 ごとの最初に開く面とチップ */
       for (const [side, exp] of [
         /* #723：Q3 は開く面と列の並び（プリセット）を決める。tool の右の面は分布（著者別） */
-        ['tool', { panes0: 'text', lane: 'text', tab: 'dist', dist: 'author', mats: ['greek', 'slot:imp', 'tr:JA1955'], chips: ['1節ずつの比較', '原語', '持ち込んだ訳', '口語訳', '分布'] }],
-        ['paper', { panes0: 'read', lane: 'read', tab: 'dict', dist: 'author', mats: ['tr:JA1955', 'greek', 'slot:own'], chips: ['読む', '口語訳', '原語', '自分の訳文', '語義'] }],
+        ['tool', { panes0: 'text', lane: 'text', tab: 'dist', dist: 'author', mats: ['greek', 'slot:imp', 'tr:JA1955'], chips: ['1節ずつの比較', '原語', '手元の訳', '口語訳', '分布'] }],
+        ['paper', { panes0: 'read', lane: 'read', tab: 'dict', dist: 'author', mats: ['tr:JA1955', 'greek', 'slot:own'], chips: ['読む', '口語訳', '原語', '手元の訳', '語義'] }],
         ['see', { panes0: 'read', lane: 'read', tab: 'dict', mats: ['tr:JA1955', 'greek'], chips: ['読む', '口語訳', '原語', '語義'] }],
       ]) {
         const c2 = await browser.newContext({ viewport: PC });

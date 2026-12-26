@@ -297,13 +297,14 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const waysShown = await visible(page, '#st-ways');
       if (c.ways) check(`C4 ${c.name}：調べ方の名前`, JSON.stringify(ways) === JSON.stringify(c.ways) && waysShown === c.ways.length > 0, JSON.stringify(ways));
       const sample = await page.evaluate(() => { const s = document.querySelector('#st-sample'); return { shown: s && !s.hidden, mats: s ? s.querySelectorAll('.st-mat').length : 0, read: s ? !!s.querySelector('.st-read') : false, sel: (s && s.querySelector('.st-sel') || {}).textContent || '', wc: (s && s.querySelector('.st-wc') || {}).textContent || '', text: s ? s.textContent : '' }; });
-      const shape = c.lane === 'text' ? sample.mats === c.mats.length : sample.read;
+      /* #867：置き場所が2つあっても、見本では「手元の訳」1つ */
+      const shape = c.lane === 'text' ? sample.mats === c.mats.length - Math.max(0, c.mats.filter((k) => k.startsWith('slot:')).length - 1) : sample.read;
       check(`C4 ${c.name}：ヨハネ 1:1 の見本（形・選んだ語）`, sample.shown && shape && (grc ? sample.sel === 'λόγος' && /言（ロゴス・神の言）/.test(sample.wc) : !sample.sel && !sample.wc),
         JSON.stringify(sample));
       if (!grc) check(`C3 ${c.name}：ギリシャ語なし → 原語・語義・分布のチップを出さない`, !chips.some((x) => ['原語', '語義', '分布'].includes(x)) && !(cfg.mats || []).includes('greek'), JSON.stringify(chips));
       if (!c.a.langs.includes('en')) check(`C3 ${c.name}：選ばなかった英語は置かない`, !(cfg.mats || []).includes('tr:WEB'));
       if (c.name === 'tool＋取り込む') {
-        check('C4 チップは置いたものだけ（開く面・列・右の面のタブ）', JSON.stringify(chips) === JSON.stringify(['1節ずつの比較', '原語', '持ち込んだ訳', '口語訳', '分布']), JSON.stringify(chips));
+        check('C4 チップは置いたものだけ（開く面・列・右の面のタブ）', JSON.stringify(chips) === JSON.stringify(['1節ずつの比較', '原語', '手元の訳', '口語訳', '分布']), JSON.stringify(chips));
         const done = await page.evaluate(() => ({
           h: document.querySelector('#st-done-h').textContent.trim(),
           note: [...document.querySelectorAll('#st-done .st-note')].map((x) => x.textContent.trim()),
@@ -368,7 +369,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
         await page.waitForTimeout(800);
         await openTab(page, 'cmp'); await page.waitForTimeout(600);   /* #775：スマホ幅の土台は本文。訳を並べる面は帯の「比較」 */
         const r = await page.evaluate(() => ({ slot: !!document.querySelector('.cmp-slot[data-slot="imp"]'), slotT: (document.querySelector('.cmp-slot[data-slot="imp"]') || {}).textContent || '', hint: (document.querySelector('#cmp-hint') || {}).textContent || '', unit: window.__compare.visibleUnits()[0] }));
-        check('C6 取り込む前は「持ち込んだ訳」を空欄の場所として出し、そこに記録の「自分の訳文を取り込む」が読める・案内の帯は無い（帯の「比較」。#771・#775）', r.slot && /「記録」の「自分の訳文を取り込む」/.test(r.slotT) && !/取り込/.test(r.hint) && r.unit === 'read', JSON.stringify(r));
+        check('C6 持ち込む前は「手元の訳」を空欄の場所として出し、そこに持ち込みの入口の案内が読める（#867）・案内の帯は無い（帯の「比較」。#771・#775）', r.slot && /「表示するもの」の「手元の訳を持ち込む」/.test(r.slotT) && !/取り込/.test(r.hint) && r.unit === 'read', JSON.stringify(r));
       }
       await ctx.close();
     }
