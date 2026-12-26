@@ -4478,27 +4478,786 @@ NUM	NUM 29:13	glyph	人手	κυρίου,	Κυρίου,	1.320
 NUM	NUM 29:13	glyph	人手	κα δέκα,	καὶ δέκα,	1.320
 NUM	NUM 29:13	glyph	人手	ἰδ’,	ιδʹ,	1.320
 NUM	NUM 29:15	glyph	人手	ἰδ’	ιδʹ	1.320
+NUM	NUM 1:1	glyph	人手	κύριος	Κύριος	1.251
+NUM	NUM 1:12	glyph	人手	Ἀμεισαδί·	Ἀμεισαδαί·	1.251
+NUM	NUM 1:16	glyph	人手	συναγωγῆς	συναγωγῆς,	1.251
+NUM	NUM 1:17	glyph	人手	ἄνα	ἀνακληθέντας	1.251-252
+NUM	NUM 1:21	glyph	人手	ἓξ	ἕξ	1.252
+NUM	NUM 1:23	glyph	人手	κα τριακόσιοι.	καὶ τριακόσιοι.	1.252
+NUM	NUM 1:24	glyph	人手	ὁ αὐτῶν,	ὀνομάτων αὐτῶν,	1.252
+NUM	NUM 1:24	glyph	人手	εἰκο	εἰκοσαετοῦς	1.252
+NUM	NUM 1:25	glyph	人手	ἑπίσκεψις	ἐπίσκεψις	1.252
+NUM	NUM 1:28	supply	人手	συγγενίας	συγγενίας αὐτῶν,	1.252
+NUM	NUM 1:28	supply	人手	κατὰ ὀνομάτων	κατὰ ἀριθμὸν ὀνομάτων	1.252
+NUM	NUM 1:31	glyph	人手	Ἐφρόιμ	Ἐφράιμ	1.253
+NUM	NUM 1:32	glyph	人手	ἡ	Μανασσὴ	1.253
+NUM	NUM 1:32	supply	人手	οἴκους	οἴκους πατριῶν	1.253
+NUM	NUM 1:32	supply	人手	κεφαλὴν ,	κεφαλὴν αὐτῶν,	1.253
+NUM	NUM 1:34	glyph	人手	τοῖς	Τοῖς	1.253
+NUM	NUM 1:34	glyph	人手	υἱοὶς	υἱοῖς	1.253
+NUM	NUM 1:34	supply	人手	δήμους	δήμους αὐτῶν,	1.253
+NUM	NUM 1:36	glyph	人手	αυγγενίας	συγγενίας	1.253
+NUM	NUM 1:38	glyph	人手	σὐτῶν,	αὐτῶν,	1.253
+NUM	NUM 1:40	glyph	人手	αυγγενίας	συγγενίας	1.253
+NUM	NUM 1:40	supply	人手	οἴκους	οἴκους πατριῶν	1.253
+NUM	NUM 1:40	supply	人手	αὐτῶν, ἀρσενικὰ	αὐτῶν, πάντα ἀρσενικὰ	1.253
+NUM	NUM 1:44	glyph	人手	ἢν	ἣν	1.254
+NUM	NUM 1:48	glyph	人手	κύριος	Κύριος	1.254
+NUM	NUM 1:49	glyph	人手	λήμψη̣	λήμψῃ	1.254
+NUM	NUM 1:50	glyph	人手	Δευείτας	Λευείτας	1.254
+NUM	NUM 1:51	glyph	人手	ἀναστήσουσιν.	ἀναστήσουσιν·	1.254
+NUM	NUM 1:53	supply	人手	δὲ	οἱ δὲ	1.254
+NUM	NUM 1:54	glyph	人手	κύριος	Κύριος	1.254
+NUM	NUM 2:1	glyph	人手	κύριος	Κύριος	1.254
+NUM	NUM 2:2	glyph	人手	ὁ	οἱ	1.254
+NUM	NUM 2:7	glyph	人手	χαιλών·	Χαιλών·	1.255
+NUM	NUM 2:11	glyph	人手	ἓξ	ἕξ	1.255
+NUM	NUM 2:12	supply	人手	καὶ οἱ	πεντακόσιοι. καὶ οἱ	1.255
+NUM	NUM 2:12	supply	人手	ὁ	ὁ ἄρχων	1.255
+NUM	NUM 2:18	supply	人手	ὁ	ὁ ἄρχων	1.255
+NUM	NUM 2:19	glyph	人手	μένοι	ἐπεσκεμμένοι	1.255-256
+NUM	NUM 2:21	glyph	人手	οὐτοῦ	αὐτοῦ	1.256
+NUM	NUM 2:22	glyph	人手	Γσδεωνεί·	Γαδεωνεί·	1.256
+NUM	NUM 2:25	glyph	人手	ὄρχων	ἄρχων	1.256
+NUM	NUM 2:27	glyph	人手	τόν	τῶν	1.256
+NUM	NUM 2:28	glyph	人手	μία·	μία	1.256
+NUM	NUM 2:30	dup	人手	τετρακόσιοι. τετρακόσιοι.	τετρακόσιοι.	1.256
+NUM	NUM 2:31	supply	人手	καὶ ἔσχατοι	καὶ ἑξακόσιοι· ἔσχατοι	1.256
+NUM	NUM 2:32	dup	人手	ἐπίκατ’ σκέψις τὼν	ἐπίσκεψις τῶν	1.256
+NUM	NUM 2:32	glyph	人手	Ἰσραήλ	Ἰσραὴλ	1.256
+NUM	NUM 2:32	dup	人手	ἐπίὺν σκέψις	ἐπίσκεψις	1.256
+NUM	NUM 2:32	dup	人手	πεντήκοντα. νοὶ δὲ	πεντήκοντα.	1.256
+NUM	NUM 2:33	supply	人手	οἱ	οἱ δὲ	1.256
+NUM	NUM 2:33	glyph	人手	κύριος	Κύριος	1.256
+NUM	NUM 2:34	glyph	人手	συνέτφαξν	συνέταξεν	1.256-257
+NUM	NUM 2:34	glyph	人手	κύριος	Κύριος	1.256-257
+NUM	NUM 2:34	supply	人手	Μωυσῇ.	Μωυσῇ· οὕτως	1.256-257
+NUM	NUM 3:2	glyph	人手	τόν	τῶν	1.257
+NUM	NUM 3:4	supply	人手	καὶ ’	καὶ Ἀβιοὺδ	1.257
+NUM	NUM 3:5	glyph	人手	κύριος	Κύριος	1.257
+NUM	NUM 3:11	glyph	人手	κύριος	Κύριος	1.257
+NUM	NUM 3:12	supply	人手	Καὶ	Καὶ ἐγὼ ἰδοὺ εἴληφα	1.257
+NUM	NUM 3:12	supply	人手	ἀντὶ	ἀντὶ παντὸς	1.257
+NUM	NUM 3:14	glyph	人手	κύριος	Κύριος	1.257
+NUM	NUM 3:16	glyph	人手	κύριος.	Κύριος.	1.258
+NUM	NUM 3:22	merge	人手	ἐπί· σκέψις	ἐπίσκεψις	1.258
+NUM	NUM 3:26	merge	人手	καὶτὸ	καὶ τὸ	1.258
+NUM	NUM 3:33	supply	人手	Μεραρεὶ	Τῷ Μεραρεὶ	1.259
+NUM	NUM 3:35	supply	人手	ὁ	καὶ ὁ	1.259
+NUM	NUM 3:36	dup	人手	ἐπίσκεψις ἲς	ἐπίσκεψις	1.259
+NUM	NUM 3:37	glyph	人手	κόλους	κάλους	1.259
+NUM	NUM 3:38	glyph	人手	βάλλοντες	παρεμβάλλοντες	1.259
+NUM	NUM 3:38	glyph	人手	ἀν’	ἀνατολῆς	1.259
+NUM	NUM 3:38	glyph	人手	ἀλλουγενὴς	ἀλλογενὴς	1.259
+NUM	NUM 3:39	glyph	人手	κυρίου	Κυρίου	1.259
+NUM	NUM 3:40	glyph	人手	κύριος	Κύριος	1.259
+NUM	NUM 3:42	glyph	人手	κύριος	Κύριος	1.259
+NUM	NUM 3:43	glyph	人手	τῆς·	τῆς	1.259
+NUM	NUM 3:43	glyph	人手	κοντα	ἑβδομήκοντα	1.259
+NUM	NUM 3:44	glyph	人手	κύριος	Κύριος	1.259-260
+NUM	NUM 3:44	supply	人手	πρὸς	πρὸς Μωυσῆν	1.259-260
+NUM	NUM 3:45	glyph	人手	κα ἔσονται	καὶ ἔσονται	1.260
+NUM	NUM 3:47	glyph	人手	σίκλου.	σίκλου·	1.260
+NUM	NUM 3:51	glyph	人手	λάρων	Ἀαρὼν	1.260
+NUM	NUM 3:51	glyph	人手	κυρίου,	Κυρίου,	1.260
+NUM	NUM 3:51	glyph	人手	κύριος	Κύριος	1.260
+NUM	NUM 4:5	glyph	人手	κα καθελοῦσιν	καὶ καθελοῦσιν	1.260
+NUM	NUM 4:5	glyph	人手	μμρτυρίου·	μαρτυρίου·	1.260
+NUM	NUM 4:6	glyph	人手	αὐτὸκάλυμμα	κατακάλυμμα	1.260
+NUM	NUM 4:7	glyph	人手	όλοπόρφυρον	ὁλοπόρφυρον	1.260
+NUM	NUM 4:7	glyph	人手	τρύβλια	τρυβλία	1.260
+NUM	NUM 4:7	glyph	人手	τι θυίσκας	τὰς θυίσκας	1.260
+NUM	NUM 4:9	supply	人手	καὶ τὴν	καὶ καλύψουσιν τὴν	1.261
+NUM	NUM 4:9	glyph	人手	λαβί	λαβίδας	1.261
+NUM	NUM 4:11	supply	人手	καλύμματι	καλύμματι δερματίνῳ	1.261
+NUM	NUM 4:12	supply	人手	καὶ πάντα	καὶ λήμψονται πάντα	1.261
+NUM	NUM 4:14	merge	人手	σὺν καλύψουσιν	συνκαλύψουσιν	1.261
+NUM	NUM 4:14	dup	人手	ἀναφορεῖς. ἀναθορεῖς.	ἀναφορεῖς.	1.261
+NUM	NUM 4:15	glyph	人手	συντελέσουσιν’	συντελέσουσιν	1.261
+NUM	NUM 4:19	glyph	人手	κα ζήσονται	καὶ ζήσονται	1.262
+NUM	NUM 4:25	glyph	人手	ἂν	ὃν	1.262
+NUM	NUM 4:27	glyph	人手	ἄρτα	ἀρτὰ	1.262
+NUM	NUM 4:31	glyph	人手	κα τοὺς	καὶ τοὺς	1.262-263
+NUM	NUM 4:31	supply	人手	τοὺς καὶ	τοὺς μοχλοὺς καὶ	1.262-263
+NUM	NUM 4:31	glyph	人手	στῦλοι	στύλοι	1.262-263
+NUM	NUM 4:37	merge	人手	ἔπε’ σκέψατο	ἐπεσκέψατο	1.263
+NUM	NUM 4:37	glyph	人手	κυρίου	Κυρίου	1.263
+NUM	NUM 4:40	glyph	人手	ἐπίσκειψις	ἐπίσκεψις	1.263
+NUM	NUM 4:40	glyph	人手	πατρίων	πατριῶν	1.263
+NUM	NUM 4:41	supply	人手	ἐπίσκεψις	ἐπίσκεψις δήμου	1.263
+NUM	NUM 4:41	glyph	人手	κυρίου	Κυρίου	1.263
+NUM	NUM 4:45	glyph	人手	κυρίου	Κυρίου	1.263-264
+NUM	NUM 4:45	supply	人手	ἐν	ἐν χειρὶ	1.263-264
+NUM	NUM 4:46	glyph	人手	οὑς	οὓς	1.264
+NUM	NUM 4:47	glyph	人手	εἰκοσσαετοῦς	εἰκοσαετοῦς	1.264
+NUM	NUM 4:47	glyph	人手	Ἴως	ἕως	1.264
+NUM	NUM 4:47	glyph	人手	ᾦα	ἔργα	1.264
+NUM	NUM 4:47	glyph	人手	σκηνὴ	σκηνῇ	1.264
+NUM	NUM 4:49	glyph	人手	κυρίου	Κυρίου	1.264
+NUM	NUM 4:49	glyph	人手	κύριος	Κύριος	1.264
+NUM	NUM 5:2	glyph	人手	Ηρόσταξον	Πρόσταξον	1.264
+NUM	NUM 5:2	supply	人手	αἰ	Ἰσραήλ, καὶ	1.264
+NUM	NUM 5:2	glyph	人手	πόντα	πάντα	1.264
+NUM	NUM 5:4	glyph	人手	κύριος	Κύριος	1.264
+NUM	NUM 5:5	glyph	人手	κύριος	Κύριος	1.264
+NUM	NUM 5:6	dup	人手	καὶ πλῆ	καὶ	1.264
+NUM	NUM 5:7	glyph	人手	ἢν	ἣν	1.264
+NUM	NUM 5:8	glyph	人手	κυρίῳ	Κυρίῳ	1.264
+NUM	NUM 5:8	glyph	人手	ἱστᾶι,	ἔσται,	1.264
+NUM	NUM 5:10	supply	人手	καὶ	καὶ ἑκάστῳ	1.264-265
+NUM	NUM 5:11	supply	人手	Καὶ	ἔσται. Καὶ	1.265
+NUM	NUM 5:11	glyph	人手	κύριος	Κύριος	1.265
+NUM	NUM 5:12	glyph	人手	Αάλησον	Λάλησον	1.265
+NUM	NUM 5:12	glyph	人手	Ἀνδρος	Ἀνδρὸς	1.265
+NUM	NUM 5:12	glyph	人手	ὀνδρὸς	ἀνδρὸς	1.265
+NUM	NUM 5:14	supply	人手	καὶ τὴν	καὶ ζηλώσῃ τὴν	1.265
+NUM	NUM 5:14	supply	人手	αὐτῷ λώσεως καὶ	αὐτῷ πνεῦμα ζηλώσεως καὶ	1.265
+NUM	NUM 5:15	merge	人手	ἴε ῥέα,	ἱερέα,	1.265
+NUM	NUM 5:16	glyph	人手	κυρίου·	Κυρίου·	1.265
+NUM	NUM 5:17	glyph	人手	ἀηίῳ	ἀγγίῳ	1.265
+NUM	NUM 5:18	glyph	人手	κυρίου,	Κυρίου,	1.265
+NUM	NUM 5:21	glyph	人手	κύριός	Κύριός	1.265
+NUM	NUM 5:23	glyph	人手	ἅς	ἀρὰς	1.266
+NUM	NUM 5:25	glyph	人手	κυρίου	Κυρίου	1.266
+NUM	NUM 5:26	supply	人手	θυσίας	θυσίας τὸ	1.266
+NUM	NUM 5:27	glyph	人手	λήθη	λήθῃ	1.266
+NUM	NUM 5:27	dup	人手	κοιλίαν, λίαν,	κοιλίαν,	1.266
+NUM	NUM 5:30	glyph	人手	κυρίου,	Κυρίου,	1.266
+NUM	NUM 6:1	glyph	人手	κύριος	Κύριος	1.266
+NUM	NUM 6:2	supply	人手	υἱοῖς	υἱοῖς Ἰσραὴλ	1.266
+NUM	NUM 6:2	supply	人手	εὔξηται	εὔξηται εὐχὴν	1.266
+NUM	NUM 6:2	glyph	人手	κυρίῳ	Κυρίῳ	1.266
+NUM	NUM 6:3	supply	人手	ἁγνιἀπὸ	ἁγνισθήσεται ἀπὸ	1.266
+NUM	NUM 6:5	glyph	人手	κυρίῳ, §	Κυρίῳ,	1.266-267
+NUM	NUM 6:6	glyph	人手	κυρίῳ	Κυρίῳ	1.267
+NUM	NUM 6:6	glyph	人手	πόσῃ	πάσῃ	1.267
+NUM	NUM 6:7	merge	人手	μίαν θήσεται	μιανθήσεται	1.267
+NUM	NUM 6:8	glyph	人手	κυρίῳ.	Κυρίῳ.	1.267
+NUM	NUM 6:9	supply	人手	ἐξά ταραχρῆμα	ἐξάπινα ἐπ’ αὐτῷ, παραχρῆμα	1.267
+NUM	NUM 6:9	supply	人手	καὶ	καὶ ξυρήσεται	1.267
+NUM	NUM 6:9	supply	人手	τῇ ἑ	τῇ ἑβδόμῃ	1.267
+NUM	NUM 6:12	glyph	人手	κυρίῳ	Κυρίῳ	1.267
+NUM	NUM 6:12	glyph	人手	ἁμ ¶	αἱ	1.267
+NUM	NUM 6:12	glyph	人手	ρότεραι	πρότεραι	1.267
+NUM	NUM 6:13	glyph	人手	καὶ	Καὶ	1.267
+NUM	NUM 6:17	glyph	人手	κυρίῳ	Κυρίῳ	1.267
+NUM	NUM 6:17	glyph	人手	ἱκανῷ	κανῷ	1.267
+NUM	NUM 6:19	supply	人手	καὶ ὁ	καὶ λήμψεται ὁ	1.267-268
+NUM	NUM 6:19	merge	人手	αὐτοῦ. ἢ	αὐτοῦ·	1.267-268
+NUM	NUM 6:19	glyph	人手	κυρίου.	Κυρίου·	1.267-268
+NUM	NUM 6:21	glyph	人手	κυρίῳ	Κυρίῳ	1.268
+NUM	NUM 6:21	glyph	人手	ων	ὧν	1.268
+NUM	NUM 6:21	glyph	人手	ἀν’	ἂν	1.268
+NUM	NUM 6:22	glyph	人手	αὶ	Καὶ	1.268
+NUM	NUM 6:23	glyph	人手	οὕτως	Οὕτως	1.268
+NUM	NUM 6:27	supply	人手	ἐγὼ ¶	ἐγὼ Κύριος	1.268
+NUM	NUM 6:27	glyph	人手	αὐτούς.	αὐτούς·	1.268
+NUM	NUM 6:24	glyph	人手	κύριος	Κύριος	1.268
+NUM	NUM 6:26	glyph	人手	κύριος	Κύριος	1.268
+NUM	NUM 7:1	glyph	人手	ἡμέρα	ἡμέρᾳ	1.268
+NUM	NUM 7:1	glyph	人手	ἀυτῆς	αὐτῆς	1.268
+NUM	NUM 7:1	glyph	人手	κὰ	καὶ	1.268
+NUM	NUM 7:1	glyph	人手	ἀυτὰ	αὐτὰ	1.268
+NUM	NUM 7:2	glyph	人手	κα προσήνεγκαν	καὶ προσήνεγκαν	1.268
+NUM	NUM 7:3	glyph	人手	κυρίου,	Κυρίου,	1.268
+NUM	NUM 7:3	glyph	人手	ἐξ	ἓξ	1.268
+NUM	NUM 7:3	glyph	人手	σκήνης.	σκηνῆς.	1.268
+NUM	NUM 7:5	glyph	人手	μαρτυρίου.	μαρτυρίου·	1.268
+NUM	NUM 7:6	supply	人手	τοῖς.	τοῖς Λευείταις.	1.268
+NUM	NUM 7:8	dup	人手	τοῦ ἴε	τοῦ	1.269
+NUM	NUM 7:9	glyph	人手	υἰοῖς	υἱοῖς	1.269
+NUM	NUM 7:9	glyph	人手	καὰθ	Καὰθ	1.269
+NUM	NUM 7:9	dup	人手	ἀροῦσιν. σιν.	ἀροῦσιν.	1.269
+NUM	NUM 7:11	glyph	人手	κύριος	Κύριος	1.269
+NUM	NUM 7:12	glyph	人手	καὶ	Καὶ	1.269
+NUM	NUM 7:13	glyph	人手	τρύβλιον	τρυβλίον	1.269
+NUM	NUM 7:15	glyph	人手	ἔνα,	ἕνα,	1.269
+NUM	NUM 7:19	glyph	人手	τρύβλιον	τρυβλίον	1.269
+NUM	NUM 7:25	glyph	人手	τρύβλιον	τρυβλίον	1.269-270
+NUM	NUM 7:25	dup	人手	τριάτεσσαρας κοντα	τριάκοντα	1.269-270
+NUM	NUM 7:29	supply	人手	εἰς	εἰς θυσίαν σωτηρίου δαμάλεις δύο, κριοὺς πέντε, ἀμνάδας	1.270
+NUM	NUM 7:29	supply	人手	ἐνιαυσίας	ἐνιαυσίας πέντε·	1.270
+NUM	NUM 7:31	glyph	人手	τρύβλιον	τρυβλίον	1.270
+NUM	NUM 7:33	glyph	人手	ὁλοκαύτωμα.	ὁλοκαύτωμα·	1.270
+NUM	NUM 7:34	supply	人手	καὶ	καὶ χίμαρον	1.270
+NUM	NUM 7:35	supply	人手	σωτηρίου	σωτηρίου δαμάλεις	1.270
+NUM	NUM 7:35	glyph	人手	πέντε.	πέντε·	1.270
+NUM	NUM 7:37	glyph	人手	τρύβλιον	τρυβλίον	1.270
+NUM	NUM 7:38	glyph	人手	θυσίσκην	θυίσκην	1.270
+NUM	NUM 7:43	glyph	人手	τρύβλιον	τρυβλίον	1.270
+NUM	NUM 7:46	glyph	人手	ἵνα	ἕνα	1.270
+NUM	NUM 7:48	glyph	人手	ἡμέρα	ἡμέρᾳ	1.270-271
+NUM	NUM 7:49	glyph	人手	τρύβλιον	τρυβλίον	1.271
+NUM	NUM 7:49	glyph	人手	ἔν,	ἕν,	1.271
+NUM	NUM 7:51	glyph	人手	αμνον	ἀμνὸν	1.271
+NUM	NUM 7:51	glyph	人手	ὁλοκαύτωμα.	ὁλοκαύτωμα·	1.271
+NUM	NUM 7:54	glyph	人手	Μανασσή.	Μανασσή,	1.271
+NUM	NUM 7:55	glyph	人手	τρύβλιον	τρυβλίον	1.271
+NUM	NUM 7:61	glyph	人手	τρύβλιον	τρυβλίον	1.271
+NUM	NUM 7:62	glyph	人手	θυμιάματος.	θυμιάματος·	1.271
+NUM	NUM 7:64	glyph	人手	ἁμαρτίας.	ἁμαρτίας·	1.271
+NUM	NUM 7:65	glyph	人手	ῥίου	σωτηρίου	1.271
+NUM	NUM 7:66	glyph	人手	Ἀμεισαδαί.	Ἀμεισαδαί·	1.271
+NUM	NUM 7:67	glyph	人手	τρύβλιον	τρυβλίον	1.271
+NUM	NUM 7:70	glyph	人手	ἓνα	ἕνα	1.271-272
+NUM	NUM 7:73	glyph	人手	τρύβλιον	τρυβλίον	1.272
+NUM	NUM 7:79	glyph	人手	τρύβλιον	τρυβλίον	1.272
+NUM	NUM 7:84	glyph	人手	τρύβλια	τρυβλία	1.272
+NUM	NUM 7:84	glyph	人手	Χρυσαῖ	χρυσαῖ	1.272
+NUM	NUM 7:84	glyph	人手	χρυσαῖ ιβ΄,	χρυσαῖ ιβ΄.	1.272
+NUM	NUM 7:85	glyph	人手	τρύβλιον	τρυβλίον	1.272
+NUM	NUM 7:85	glyph	人手	ἁγίων	ἁγίων.	1.272
+NUM	NUM 7:87	glyph	人手	ιβ΄, κριοὶ	ιβ΄· κριοὶ	1.272-273
+NUM	NUM 7:89	glyph	人手	κυρίου	Κυρίου	1.273
+NUM	NUM 7:89	glyph	人手	ὃ	ὅ	1.273
+NUM	NUM 7:89	glyph	人手	Χερουβείμ·	χερουβείμ·	1.273
+NUM	NUM 8:2	glyph	人手	ὅταν	Ὅταν	1.273
+NUM	NUM 8:3	supply	人手	καὶ	καὶ ἐποίησεν	1.273
+NUM	NUM 8:3	supply	人手	τῆς ἐξῆψεν	τῆς λυχνίας ἐξῆψεν	1.273
+NUM	NUM 8:4	supply	人手	τῆς στερεὰ	τῆς λυχνίας· στερεὰ	1.273
+NUM	NUM 8:4	glyph	人手	κύριος	Κύριος	1.273
+NUM	NUM 8:6	supply	人手	τοὺς	τοὺς Λευείτας	1.273
+NUM	NUM 8:7	supply	人手	οὕτως	οὕτως ποιήσεις	1.273
+NUM	NUM 8:8	glyph	人手	λήλψονται	λήμψονται	1.273
+NUM	NUM 8:8	glyph	人手	ἓνα	ἕνα	1.273
+NUM	NUM 8:8	glyph	人手	κα τούτου	καὶ τούτου	1.273
+NUM	NUM 8:11	glyph	人手	Ἐσραήλ,	Ἰσραήλ,	1.273
+NUM	NUM 8:12	glyph	人手	κυρίῳ,	Κυρίῳ,	1.273-274
+NUM	NUM 8:13	glyph	人手	κυρίου,	Κυρίου,	1.274
+NUM	NUM 8:13	glyph	人手	κυρίου·	Κυρίου·	1.274
+NUM	NUM 8:15	glyph	人手	κυρίου.	Κυρίου.	1.274
+NUM	NUM 8:16	glyph	人手	ὃτι	ὅτι	1.274
+NUM	NUM 8:16	glyph	人手	απόδομα	ἀπόδομα	1.274
+NUM	NUM 8:16	glyph	人手	οὑτοιὶ	οὗτοί	1.274
+NUM	NUM 8:17	glyph	人手	ὃτι	ὅτι	1.274
+NUM	NUM 8:17	glyph	人手	γῆ	γῇ	1.274
+NUM	NUM 8:18	glyph	人手	Ἰσραὴλ.	Ἰσραήλ.	1.274
+NUM	NUM 8:19	glyph	人手	Ἰσραὴλ,	Ἰσραήλ,	1.274
+NUM	NUM 8:19	glyph	人手	Ἰσραὴλ·	Ἰσραήλ·	1.274
+NUM	NUM 8:20	glyph	人手	Ἀαρὼμ	Ἀαρὼν	1.274
+NUM	NUM 8:21	glyph	人手	κυρίου,	Κυρίου,	1.274
+NUM	NUM 8:22	supply	人手	αὐτοῦ·	αὐτοῦ· καθὼς συνέταξεν	1.274
+NUM	NUM 8:23	glyph	人手	καὶ	Καὶ	1.274
+NUM	NUM 8:25	supply	人手	καὶ πεντηκονταετοῦς	καὶ ἀπὸ πεντηκονταετοῦς	1.274
+NUM	NUM 9:1	glyph	人手	κύριος	Κύριος	1.274-275
+NUM	NUM 9:5	glyph	人手	τεσσσαρεσκαιδεκάτῃ	τεσσαρεσκαιδεκάτῃ	1.275
+NUM	NUM 9:5	glyph	人手	ἐρήμῳ καθὰ	Σεινά· καθὰ	1.275
+NUM	NUM 9:5	glyph	人手	κύριος	Κύριος	1.275
+NUM	NUM 9:5	glyph	人手	Ἰσραὴλ.	Ἰσραήλ.	1.275
+NUM	NUM 9:6	glyph	人手	καὶ παρεγένοντο	Καὶ παρεγένοντο	1.275
+NUM	NUM 9:7	glyph	人手	κυρίῳ	Κυρίῳ	1.275
+NUM	NUM 9:7	glyph	人手	υἰῶν	υἱῶν	1.275
+NUM	NUM 9:7	glyph	人手	Ἰσραὴλ;	Ἰσραήλ;	1.275
+NUM	NUM 9:8	glyph	人手	κύριος	Κύριος	1.275
+NUM	NUM 9:10	glyph	人手	Ανθρωπος	Ἄνθρωπος	1.275
+NUM	NUM 9:10	glyph	人手	κυρίῳ·	Κυρίῳ·	1.275
+NUM	NUM 9:11	glyph	人手	τεσσαρε	τεσσαρεσκαιδεκάτῃ	1.275
+NUM	NUM 9:11	glyph	人手	πικρ	πικρίδων	1.275
+NUM	NUM 9:12	supply	人手	πρωί,	πρωί, καὶ	1.275
+NUM	NUM 9:12	supply	人手	τοῦ ποιήσουσιν	τοῦ πάσχα ποιήσουσιν	1.275
+NUM	NUM 9:13	glyph	人手	κυρίῳ	Κυρίῳ	1.275
+NUM	NUM 9:14	supply	人手	καὶ τὸ	καὶ ποιήσει τὸ	1.275
+NUM	NUM 9:14	glyph	人手	κυρίῳ,	Κυρίῳ,	1.275
+NUM	NUM 9:14	supply	人手	τῆ αὐτοῦ	τὴν σύνταξιν αὐτοῦ	1.275
+NUM	NUM 9:14	supply	人手	καὶ τῆς	καὶ τῷ αὐτόχθονι τῆς	1.275
+NUM	NUM 9:16	glyph	人手	οὓτως	οὕτως	1.276
+NUM	NUM 9:17	glyph	人手	Ἰσραὴλ·	Ἰσραήλ·	1.276
+NUM	NUM 9:17	glyph	人手	Ἰσραὴλ.	Ἰσραήλ.	1.276
+NUM	NUM 9:18	glyph	人手	κυρίου παρεμβαλοῦσιν	Κυρίου παρεμβαλοῦσιν	1.276
+NUM	NUM 9:18	glyph	人手	Ἰσραὴλ. διὰ	Ἰσραήλ, διὰ	1.276
+NUM	NUM 9:18	supply	人手	κυρίου	προστάγματος Κυρίου	1.276
+NUM	NUM 9:18	supply	人手	ἡ ἐπὶ	ἡ νεφέλη ἐπὶ	1.276
+NUM	NUM 9:18	glyph	人手	Ἰσραὴλ.	Ἰσραήλ.	1.276
+NUM	NUM 9:20	glyph	人手	κυρίου	Κυρίου	1.276
+NUM	NUM 9:22	supply	人手	λοῦσιν	ἡμέρας, πλεοναζούσης τῆς νεφέλης σκιαζούσης ἐπ’ αὐτῆς, παρεμβαλοῦσιν	1.276
+NUM	NUM 9:23	glyph	人手	ὃτι	ὅτι	1.276
+NUM	NUM 9:23	glyph	人手	κυρίου ἢν	Κυρίου ἢν	1.276
+NUM	NUM 9:23	glyph	人手	ἢν	ἣν	1.276
+NUM	NUM 9:23	glyph	人手	κυρίου	Κυρίου	1.276
+NUM	NUM 10:1	glyph	人手	καὶ	Καὶ	1.276
+NUM	NUM 10:1	glyph	人手	κύριος	Κύριος	1.276
+NUM	NUM 10:2	dup	人手	ἀνασυναγωγὴν καλεῖν	ἀνακαλεῖν	1.276
+NUM	NUM 10:4	glyph	人手	Ἰσραὴλ.	Ἰσραήλ.	1.276
+NUM	NUM 10:6	supply	人手	καὶ σημασίαν	καὶ σαλπιεῖτε σημασίαν	1.276-277
+NUM	NUM 10:9	glyph	人手	ἐὰν;	ἐὰν	1.277
+NUM	NUM 10:10	glyph	人手	κύριος	Κύριος	1.277
+NUM	NUM 10:10	dup	人手	Θεὸς ἑὸς	θεὸς	1.277
+NUM	NUM 10:12	glyph	人手	Σεινά.	Σεινά·	1.277
+NUM	NUM 10:13	glyph	人手	κυρίου	Κυρίου	1.277
+NUM	NUM 10:15	glyph	人手	Σεγάρ·	Σωγάρ·	1.277
+NUM	NUM 10:16	supply	人手	δυνάμεως	δυνάμεως φυλῆς	1.277
+NUM	NUM 10:18	glyph	人手	Ελισοὺρ	Ἐλισοὺρ	1.277
+NUM	NUM 10:19	glyph	人手	Σουρισαδαί.	Σουρισαδαί·	1.277
+NUM	NUM 10:22	glyph	人手	καὶ	Καὶ	1.277
+NUM	NUM 10:22	glyph	人手	Ἐμιούδ· σὺν	Ἐφράιμ σὺν	1.277
+NUM	NUM 10:25	supply	人手	τάγμα	τάγμα παρεμβολῆς υἱῶν Δὰν ἔσχατοι πασῶν τῶν παρεμβολῶν	1.277-278
+NUM	NUM 10:25	supply	人手	δυνάμει	δυνάμει αὐτῶν, καὶ	1.277-278
+NUM	NUM 10:25	glyph	人手	Ἀμεισαδαί.	Ἀμεισαδαί·	1.277-278
+NUM	NUM 10:26	glyph	人手	Ἁσὴρ	Ἀσὴρ	1.278
+NUM	NUM 10:28	glyph	人手	Ἰσραὴλ,	Ἰσραήλ,	1.278
+NUM	NUM 10:29	glyph	人手	Μωυσὴς	Μωυσῆς	1.278
+NUM	NUM 10:29	glyph	人手	κύριος τοῦτον	Κύριος τοῦτον	1.278
+NUM	NUM 10:29	glyph	人手	τοῦτον	Τοῦτον	1.278
+NUM	NUM 10:29	glyph	人手	ὃτι	ὅτι	1.278
+NUM	NUM 10:29	glyph	人手	κύριος	Κύριος	1.278
+NUM	NUM 10:29	glyph	人手	Ἰσραὴλ.	Ἰσραήλ.	1.278
+NUM	NUM 10:31	glyph	人手	εἳνεκεν	εἵνεκεν	1.278
+NUM	NUM 10:32	glyph	人手	ἱστᾶι	ἔσται	1.278
+NUM	NUM 10:33	glyph	人手	κυρίου	Κυρίου	1.278
+NUM	NUM 10:36	glyph	人手	κύριε,	Κύριε,	1.278
+NUM	NUM 10:36	glyph	人手	Ἰσραὴλ.	Ἰσραήλ.	1.278
+NUM	NUM 11:1	glyph	人手	κυρίου.	Κυρίου·	1.278
+NUM	NUM 11:1	glyph	人手	κύριος	Κύριος	1.278
+NUM	NUM 11:1	glyph	人手	κυρίου	Κυρίου	1.278
+NUM	NUM 11:2	glyph	人手	ἐκέκεραξεν	ἐκέκραξεν	1.278
+NUM	NUM 11:2	glyph	人手	πῦρ·	πῦρ.	1.278
+NUM	NUM 11:4	glyph	人手	τίς	Τίς	1.278
+NUM	NUM 11:5	dup	人手	τὰ κρόμμυα καὶ τὰ	τὰ	1.278
+NUM	NUM 11:6	glyph	人手	Ψυχὴ	ψυχὴ	1.278-279
+NUM	NUM 11:10	supply	人手	κλαίοντων	κλαίοντων αὐτῶν	1.279
+NUM	NUM 11:10	dup	人手	ἐθυὀργῇ μώθη	ἐθυμώθη	1.279
+NUM	NUM 11:10	glyph	人手	κύριος	Κύριος	1.279
+NUM	NUM 11:11	glyph	人手	Ἳνα	Ἵνα	1.279
+NUM	NUM 11:11	glyph	人手	μέ	ἐμέ;	1.279
+NUM	NUM 11:12	glyph	人手	ὃτι	ὅτι	1.279
+NUM	NUM 11:12	glyph	人手	ἢν	ἣν	1.279
+NUM	NUM 11:13	glyph	人手	ὃτι	ὅτι	1.279
+NUM	NUM 11:15	supply	人手	μοι,	μοι, ἀπόκτεινόν με	1.279
+NUM	NUM 11:16	supply	人手	εἶπεν	Καὶ εἶπεν	1.279
+NUM	NUM 11:16	glyph	人手	κύριος	Κύριος	1.279
+NUM	NUM 11:16	supply	人手	μοι	μοι ἑβδομήκοντα	1.279
+NUM	NUM 11:16	glyph	人手	Ἰσραὴλ,	Ἰσραήλ,	1.279
+NUM	NUM 11:18	supply	人手	καὶ κρέα·	καὶ φάγεσθε κρέα·	1.279-280
+NUM	NUM 11:18	glyph	人手	κυρίου	Κυρίου	1.279-280
+NUM	NUM 11:18	glyph	人手	τίς	Τίς	1.279-280
+NUM	NUM 11:18	supply	人手	ψωκρέα; ὃτι	ψωμιεῖ κρέα; ὅτι	1.279-280
+NUM	NUM 11:18	glyph	人手	κύριος	Κύριος	1.279-280
+NUM	NUM 11:20	glyph	人手	ἓως	ἕως	1.280
+NUM	NUM 11:20	glyph	人手	ἀν’	ἂν	1.280
+NUM	NUM 11:20	glyph	人手	κρέα.	κρέα·	1.280
+NUM	NUM 11:20	glyph	人手	Ἳνα	Ἵνα	1.280
+NUM	NUM 11:20	supply	人手	ἠμὶ	ἡμῖν ἐξελθεῖν ἐξ	1.280
+NUM	NUM 11:21	glyph	人手	Καὶ	καὶ	1.280
+NUM	NUM 11:21	glyph	人手	μωυσῆς	Μωυσῆς	1.280
+NUM	NUM 11:21	glyph	人手	εἲπας	εἶπας	1.280
+NUM	NUM 11:21	glyph	人手	κρέα	Κρέα	1.280
+NUM	NUM 11:22	glyph	人手	σφαγτήσονται	σφαγήσονται	1.280
+NUM	NUM 11:23	glyph	人手	κύριος	Κύριος	1.280
+NUM	NUM 11:23	glyph	人手	ἐξαρκέσει	ἐξαρκέσει;	1.280
+NUM	NUM 11:24	glyph	人手	κυρίου,	Κυρίου,	1.280
+NUM	NUM 11:25	glyph	人手	κύριος	Κύριος	1.280
+NUM	NUM 11:25	glyph	人手	νεφέλη	νεφέλῃ	1.280
+NUM	NUM 11:25	glyph	人手	πρεσβυτέρους. ὡς	πρεσβυτέρους· ὡς	1.280
+NUM	NUM 11:25	glyph	人手	πρεσβυτέρους.	ἐπροφήτευσαν,	1.280
+NUM	NUM 11:26	glyph	人手	κα οὐκ	καὶ οὐκ	1.280
+NUM	NUM 11:28	glyph	人手	ιθεὶς	ἀποκριθεὶς	1.280
+NUM	NUM 11:28	supply	人手	κύριε	εἶπεν Κύριε	1.280
+NUM	NUM 11:29	glyph	人手	ἐμέ	ἐμέ;	1.280
+NUM	NUM 11:29	glyph	人手	κυρίου	Κυρίου	1.280
+NUM	NUM 11:29	glyph	人手	ὃταν	ὅταν	1.280
+NUM	NUM 11:30	glyph	人手	Ἰσραὴλ.	Ἰσραήλ.	1.280
+NUM	NUM 11:31	glyph	人手	καὶ πνεῦμα	Καὶ πνεῦμα	1.280-281
+NUM	NUM 11:31	glyph	人手	κυρίου	Κυρίου	1.280-281
+NUM	NUM 11:31	glyph	人手	ὁδὸ καὶ	θαλάσσης, καὶ	1.280-281
+NUM	NUM 11:31	supply	人手	καὶ ὁδὸν	καὶ ἐπέβαλεν ἐπὶ τὴν παρεμβολὴν ὁδὸν	1.280-281
+NUM	NUM 11:31	supply	人手	ἐντεῦθεν	ἐντεῦθεν καὶ ὁδὸν ἡμέρας ἐντεῦθεν	1.280-281
+NUM	NUM 11:32	supply	人手	ἑαυτοῖς	ἑαυτοῖς ψυγμοὺς	1.281
+NUM	NUM 11:33	supply	人手	ὀδοῦσιν	ὀδοῦσιν αὐτῶν	1.281
+NUM	NUM 11:33	supply	人手	καὶ ἐπάταξεν	καὶ Κύριος ἐπάταξεν	1.281
+NUM	NUM 11:35	dup	人手	Μνήματα μάτων	Μνημάτων	1.281
+NUM	NUM 12:2	glyph	人手	κύριος.	Κύριος.	1.281
+NUM	NUM 12:4	glyph	人手	κύριος	Κύριος	1.281
+NUM	NUM 12:4	supply	人手	καὶ Ἐξέλθατε	καὶ Ἀαρών Ἐξέλθατε	1.281
+NUM	NUM 12:4	supply	人手	καὶ οἱ	καὶ ἐξῆλθον οἱ	1.281
+NUM	NUM 12:6	glyph	人手	κυρίῳ,	Κυρίῳ,	1.281
+NUM	NUM 12:6	supply	人手	ὕπνῳ	ὕπνῳ λαλήσω	1.281
+NUM	NUM 12:9	glyph	人手	κυρίου	Κυρίου	1.281
+NUM	NUM 12:11	glyph	人手	κύριε,	Κύριε,	1.281-282
+NUM	NUM 12:11	supply	人手	ἁμαρτίαν,	ἁμαρτίαν, διότι	1.281-282
+NUM	NUM 12:12	supply	人手	γένηται	μὴ γένηται	1.282
+NUM	NUM 12:13	glyph	人手	κύριον	Κύριον	1.282
+NUM	NUM 12:14	glyph	人手	κύριος	Κύριος	1.282
+NUM	NUM 12:14	glyph	人手	πατὴρ·	πατὴρ	1.282
+NUM	NUM 13:3	glyph	人手	χαναναίων,	Χαναναίων,	1.282
+NUM	NUM 13:4	glyph	人手	Φαρᾶν	Φαρὰν	1.282
+NUM	NUM 13:5	glyph	人手	Ζακχυρ.	Ζάκχυρ.	1.282
+NUM	NUM 13:7	glyph	人手	χαλὲβ	Χαλὲβ	1.282
+NUM	NUM 13:7	glyph	人手	Ἰεφοννή.	Ἰεφοννή·	1.282
+NUM	NUM 13:10	glyph	人手	Βενιαμείν·	Βενιαμείν,	1.282
+NUM	NUM 13:13	glyph	人手	Γᾶμαί·	Γαμαί·	1.282
+NUM	NUM 13:15	glyph	人手	Ἰαβεί.	Ἰαβεί·	1.282
+NUM	NUM 13:17	dup	人手	οὓς ἀπ’	οὓς	1.282
+NUM	NUM 13:17	glyph	人手	Λύση	Αὑσὴ	1.282
+NUM	NUM 13:18	supply	人手	Μωυσῆς	Μωυσῆς κατασκέψασθαι	1.282-283
+NUM	NUM 13:19	glyph	人手	ὀσχυρότερός	ἰσχυρότερός	1.283
+NUM	NUM 13:22	glyph	人手	Σεῖν	Σεὶν	1.283
+NUM	NUM 13:24	merge	人手	ἀπότων	ἀπὸ τῶν	1.283
+NUM	NUM 13:25	glyph	人手	Ἰσραὴλ.	Ἰσραήλ.	1.283
+NUM	NUM 13:27	supply	人手	Φαρᾶν	Φαρὰν Καδής·	1.283
+NUM	NUM 13:32	glyph	人手	οὐκ	Οὐκ	1.284
+NUM	NUM 13:32	glyph	人手	ὃτι	ὅτι	1.284
+NUM	NUM 13:33	glyph	人手	ἐξήνεγκον	ἐξήνεγκαν	1.284
+NUM	NUM 13:33	glyph	人手	ἢν ντο	ἣν ντο	1.284
+NUM	NUM 13:33	glyph	人手	ντο	κατεσκέψαντο	1.284
+NUM	NUM 13:33	glyph	人手	τὴν γῆν	Τὴν γῆν	1.284
+NUM	NUM 13:33	supply	人手	ἢν τὰς	ἣν παρήλθομεν αὐτὴν κατασκέψασθαι, γῆ κατέσθουσα τοὺς κατοικοῦντας	1.284
+NUM	NUM 14:2	glyph	人手	Ἰσραὴλ,	Ἰσραήλ,	1.284
+NUM	NUM 14:2	glyph	人手	ὄφελον	Ὅφελον	1.284
+NUM	NUM 14:2	glyph	人手	γῆ	γῇ	1.284
+NUM	NUM 14:3	glyph	人手	κύριος	Κύριος	1.284
+NUM	NUM 14:3	supply	人手	ταύτην	ταύτην πεσεῖν	1.284
+NUM	NUM 14:3	supply	人手	εἰς νῦν	εἰς διαρπαγήν· νῦν	1.284
+NUM	NUM 14:5	glyph	人手	Ἰσραὴλ,	Ἰσραήλ.	1.284
+NUM	NUM 14:8	glyph	人手	δεῖ	εἰ	1.284
+NUM	NUM 14:8	glyph	人手	κύριος,	Κύριος,	1.284
+NUM	NUM 14:8	dup	人手	ἡμῖν ἣτις	ἡμῖν,	1.284
+NUM	NUM 14:10	glyph	人手	κυρίου	Κυρίου	1.284
+NUM	NUM 14:10	glyph	人手	Ἰσραὴλ.	Ἰσραήλ.	1.284
+NUM	NUM 14:11	glyph	人手	Ἓως	Ἕως	1.284-285
+NUM	NUM 14:11	glyph	人手	αὐτοῖς	αὐτοῖς;	1.284-285
+NUM	NUM 14:13	glyph	人手	Αἲγυπτος,	Αἴγυπτος,	1.285
+NUM	NUM 14:14	glyph	人手	ἔπὶ	ἐπὶ	1.285
+NUM	NUM 14:14	glyph	人手	ὃστις	ὅστις	1.285
+NUM	NUM 14:15	glyph	人手	ὃσοι	ὅσοι	1.285
+NUM	NUM 14:19	glyph	人手	ἂφες	ἄφες	1.285
+NUM	NUM 14:19	glyph	人手	ἳλεως	ἵλεως	1.285
+NUM	NUM 14:22	glyph	人手	ὃτι	ὅτι	1.285
+NUM	NUM 14:23	glyph	人手	ἃ	ἅ	1.285
+NUM	NUM 14:24	glyph	人手	ὃτι	ὅτι	1.285-286
+NUM	NUM 14:25	glyph	人手	ἐρυθρόν.	ἐρυθράν.	1.286
+NUM	NUM 14:26	glyph	人手	κύριος	Κύριος	1.286
+NUM	NUM 14:27	glyph	人手	Ἓως	Ἕως	1.286
+NUM	NUM 14:28	glyph	人手	κύριος,	Κύριος,	1.286
+NUM	NUM 14:29	glyph	人手	ἦέν	ἐν	1.286
+NUM	NUM 14:30	glyph	人手	ἢν	ἣν	1.286
+NUM	NUM 14:30	glyph	人手	ἁλλ’	ἀλλ’	1.286
+NUM	NUM 14:30	glyph	人手	ἡ	Ἰεφοννὴ	1.286
+NUM	NUM 14:31	glyph	人手	διαρθαι,	διαρπαγῇ	1.286
+NUM	NUM 14:31	glyph	人手	θαι,	ἔσεσθαι,	1.286
+NUM	NUM 14:31	supply	人手	εἰσάξω	εἰσάξω αὐτοὺς	1.286
+NUM	NUM 14:31	glyph	人手	ἢν	ἣν	1.286
+NUM	NUM 14:36	glyph	人手	ἂνθρωποι	ἄνθρωποι	1.286
+NUM	NUM 14:37	glyph	人手	ανθρωποι	ἄνθρωποι	1.286
+NUM	NUM 14:40	glyph	人手	ἰδοὺ	Ἰδοὺ	1.287
+NUM	NUM 14:40	glyph	人手	κύριος,	Κύριος,	1.287
+NUM	NUM 14:40	glyph	人手	ἡμάρτομεν	ἡμάρτομεν.	1.287
+NUM	NUM 14:41	supply	人手	ἵνα	Μωυσῆς Ἵνα	1.287
+NUM	NUM 14:42	glyph	人手	κύριος	Κύριος	1.287
+NUM	NUM 14:43	glyph	人手	ὃτι	ὅτι	1.287
+NUM	NUM 14:43	glyph	人手	κυρίῳ,	Κυρίῳ,	1.287
+NUM	NUM 14:43	glyph	人手	κύριος	Κύριος	1.287
+NUM	NUM 14:44	glyph	人手	κυρίου	Κυρίου	1.287
+NUM	NUM 14:44	glyph	人手	ἐμβολὴ	παρεμβολῆς.	1.287
+NUM	NUM 14:45	glyph	人手	Ἑρμᾶν·	Ἑρμάν·	1.287
+NUM	NUM 15:1	glyph	人手	κύριος	Κύριος	1.287
+NUM	NUM 15:2	glyph	人手	Ὃταν	Ὅταν	1.287
+NUM	NUM 15:2	supply	人手	τῆς	τῆς κατοικήσεως	1.287
+NUM	NUM 15:3	glyph	人手	ὀλοκάρπωμα	ὁλοκάρπωμα	1.287
+NUM	NUM 15:4	glyph	人手	κυρίῳ,	Κυρίῳ,	1.287
+NUM	NUM 15:6	glyph	人手	ὃταν	ὅταν	1.287
+NUM	NUM 15:6	supply	人手	τοῦ	τοῦ εἵν·	1.287
+NUM	NUM 15:7	glyph	人手	κυρίῳ.	Κυρίῳ.	1.287
+NUM	NUM 15:8	merge	人手	ὁλοἢ καύτωμα	ὁλοκαύτωμα	1.287
+NUM	NUM 15:10	glyph	人手	κυρίῳ.	Κυρίῳ.	1.288
+NUM	NUM 15:11	glyph	人手	οὓτως	οὕτως	1.288
+NUM	NUM 15:13	glyph	人手	κυρίῳ.	Κυρίῳ.	1.288
+NUM	NUM 15:14	glyph	人手	ἀν’	ἂν	1.288
+NUM	NUM 15:14	supply	人手	καὶ	καὶ ποιήσει	1.288
+NUM	NUM 15:14	glyph	人手	κυρίῳ,	Κυρίῳ,	1.288
+NUM	NUM 15:14	supply	人手	οὕτω	οὕτως ποιήσει	1.288
+NUM	NUM 15:15	glyph	人手	ἱστᾶι	ἔσται	1.288
+NUM	NUM 15:16	glyph	人手	κα δικαίωμα	καὶ δικαίωμα	1.288
+NUM	NUM 15:16	glyph	人手	ἱν	ἓν	1.288
+NUM	NUM 15:16	glyph	人手	ὺμῖν.	ὑμῖν.	1.288
+NUM	NUM 15:17	glyph	人手	κύριος	Κύριος	1.288
+NUM	NUM 15:22	glyph	人手	Ὃταν	Ὅταν	1.288
+NUM	NUM 15:22	glyph	人手	κύριος	Κύριος	1.288
+NUM	NUM 15:23	glyph	人手	συνέταξενύριος	συνέταξεν	1.288
+NUM	NUM 15:23	supply	人手	χειρὶ	χειρὶ Μωυσῆ,	1.288
+NUM	NUM 15:23	glyph	人手	κύριος	Κύριος	1.288
+NUM	NUM 15:23	supply	人手	ἐπέεἰς	ἐπέκεινα εἰς	1.288
+NUM	NUM 15:24	glyph	人手	κυρίῳ,	Κυρίῳ,	1.288
+NUM	NUM 15:25	glyph	人手	Ἰσραὴλ,	Ἰσραήλ,	1.288-289
+NUM	NUM 15:25	glyph	人手	κυρίου	Κυρίου	1.288-289
+NUM	NUM 15:28	glyph	人手	κία	καὶ	1.289
+NUM	NUM 15:28	supply	人手	κυρίου, ἐξιλάσασθ	Κυρίου, ἐξιλάσασθαι περὶ	1.289
+NUM	NUM 15:29	supply	人手	κειμένῳ	προσηλύτῳ τῷ προσκειμένῳ	1.289
+NUM	NUM 15:30	glyph	人手	τόν	τὸν	1.289
+NUM	NUM 15:31	glyph	人手	κυρίου	Κυρίου	1.289
+NUM	NUM 15:33	glyph	人手	ἡμέρα	ἡμέρᾳ	1.289
+NUM	NUM 15:37	glyph	人手	καὶ	Καὶ	1.289
+NUM	NUM 15:37	glyph	人手	κύριος	Κύριος	1.289
+NUM	NUM 15:39	dup	人手	διακατα στραφήσεσθε	διαστραφήσεσθε	1.289-290
+NUM	NUM 15:39	glyph	人手	διανοιων	διανοιῶν	1.289-290
+NUM	NUM 16:1	glyph	人手	καὶ ἐλάλησεν	Καὶ ἐλάλησεν	1.290
+NUM	NUM 16:1	glyph	人手	καάθ	Καὰθ	1.290
+NUM	NUM 16:3	glyph	人手	Κύρου;	Κυρίου;	1.290
+NUM	NUM 16:5	glyph	人手	κέ	Κόρε	1.290
+NUM	NUM 16:7	glyph	人手	κυρίου	Κυρίου	1.290
+NUM	NUM 16:7	glyph	人手	ἱστᾶι	ἔσται	1.290
+NUM	NUM 16:7	glyph	人手	κύριος,	Κύριος,	1.290
+NUM	NUM 16:8	glyph	人手	κόρε	Κόρε	1.290
+NUM	NUM 16:11	merge	人手	διὸ· γογγύζετε	διαγογγύζετε	1.290
+NUM	NUM 16:16	glyph	人手	κόρε	Κόρε	1.291
+NUM	NUM 16:19	glyph	人手	κόρε	Κόρε	1.291
+NUM	NUM 16:19	glyph	人手	κυρίου	Κυρίου	1.291
+NUM	NUM 16:20	glyph	人手	καὶ ἐλάλησεν	Καὶ ἐλάλησεν	1.291
+NUM	NUM 16:20	glyph	人手	κύριος	Κύριος	1.291
+NUM	NUM 16:22	supply	人手	καὶ Θεός,	καὶ εἶπαν Θεός,	1.291
+NUM	NUM 16:22	glyph	人手	κυρίου ;	Κυρίου;	1.291
+NUM	NUM 16:24	glyph	人手	Αάλησον	Λάλησον	1.291
+NUM	NUM 16:24	glyph	人手	κόρε.	Κόρε.	1.291
+NUM	NUM 16:25	supply	人手	ἐποπρὸς	ἐπορεύθη πρὸς	1.291
+NUM	NUM 16:25	supply	人手	αὐτοῦ	αὐτοῦ πάντες	1.291
+NUM	NUM 16:26	supply	人手	συναγωγὴν	συναγωγὴν λέγων	1.291
+NUM	NUM 16:27	glyph	人手	κόρε	Κόρε	1.291-292
+NUM	NUM 16:28	glyph	人手	κύριος	Κύριος	1.292
+NUM	NUM 16:29	glyph	人手	κύριος	Κύριος	1.292
+NUM	NUM 16:30	glyph	人手	ᾄδου,	ᾅδου,	1.292
+NUM	NUM 16:32	glyph	人手	κόρε	Κόρε	1.292
+NUM	NUM 16:35	glyph	人手	κυρίου	Κυρίου	1.292
+NUM	NUM 16:36	glyph	人手	κύριος	Κύριος	1.292
+NUM	NUM 16:38	glyph	人手	κυρίου	Κυρίου	1.292
+NUM	NUM 16:39	merge	人手	ὅσαπροσήνεγκαν	ὅσα προσήνεγκαν	1.292
+NUM	NUM 16:40	glyph	人手	κατακεκαυμένοι,	μνημόσυνον	1.292-293
+NUM	NUM 16:40	glyph	人手	κυρίου,	Κυρίου,	1.292-293
+NUM	NUM 16:40	glyph	人手	κόρε	Κόρε	1.292-293
+NUM	NUM 16:40	glyph	人手	καἰ	καὶ	1.292-293
+NUM	NUM 16:40	glyph	人手	κύριος	Κύριος	1.292-293
+NUM	NUM 16:41	glyph	人手	καὶ ἐγόγγυσαν	Καὶ ἐγόγγυσαν	1.293
+NUM	NUM 16:41	merge	人手	ἀπε κτάνκ ατε	ἀπεκτάνκατε	1.293
+NUM	NUM 16:41	glyph	人手	κυρίου.	Κυρίου.	1.293
+NUM	NUM 16:42	glyph	人手	κυρίου.	Κυρίου.	1.293
+NUM	NUM 16:46	glyph	人手	κυρίου,	Κυρίου,	1.293
+NUM	NUM 16:49	supply	人手	οἱ	οἱ τεθνηκότες	1.293
+NUM	NUM 16:49	supply	人手	ἑπτακόσιοι,	ἑπτακόσιοι, χωρὶς	1.293
+NUM	NUM 16:49	glyph	人手	κόρε.	Κόρε.	1.293
+NUM	NUM 16:50	supply	人手	καὶ ἡ	καὶ ἐκόπασεν ἡ	1.293
+NUM	NUM 17:2	glyph	人手	πάρα	παρὰ	1.293
+NUM	NUM 17:2	glyph	人手	ἀυτῶν, κατ’	αὐτῶν, κατ’	1.293
+NUM	NUM 17:2	glyph	人手	πατρίων	πατριῶν	1.293
+NUM	NUM 17:2	glyph	人手	ἀυτῶν,	αὐτῶν,	1.293
+NUM	NUM 17:5	glyph	人手	ἔστα	ἔσται	1.294
+NUM	NUM 17:5	glyph	人手	ἰὰν	ἐὰν	1.294
+NUM	NUM 17:5	glyph	人手	αὐτὸ	αὐτοὶ	1.294
+NUM	NUM 17:6	glyph	人手	Ἰσραήλ,	Ἰσραήλ·	1.294
+NUM	NUM 17:6	glyph	人手	ιβ	ιβ΄	1.294
+NUM	NUM 17:6	glyph	人手	αὐτῶν·	αὐτῶν.	1.294
+NUM	NUM 17:8	glyph	人手	κα εἰσῆλθεν	καὶ εἰσῆλθεν	1.294
+NUM	NUM 17:8	glyph	人手	κα ἐξήνθησεν	καὶ ἐξήνθησεν	1.294
+NUM	NUM 17:9	glyph	人手	κυρίου	Κυρίου	1.294
+NUM	NUM 17:9	glyph	人手	Ἰσραήλ.	Ἰσραήλ·	1.294
+NUM	NUM 17:10	glyph	人手	κύριος	Κύριος	1.294
+NUM	NUM 17:10	glyph	人手	κα οὐ	καὶ οὐ	1.294
+NUM	NUM 17:11	glyph	人手	κύριος	Κύριος	1.294
+NUM	NUM 17:12	glyph	人手	ὁ	οἱ	1.294
+NUM	NUM 17:12	glyph	人手	Ἴδου	Ἰδοὺ	1.294
+NUM	NUM 17:12	glyph	人手	παρανηλώμεθα.	παρανηλώμεθα·	1.294
+NUM	NUM 17:13	glyph	人手	κυρίου	Κυρίου	1.294
+NUM	NUM 17:13	dup	人手	ἀποθνήσκει· θνήσκει·	ἀποθνήσκει·	1.294
+NUM	NUM 18:1	glyph	人手	ὁ υἱοί	οἱ υἱοί	1.294
+NUM	NUM 18:1	glyph	人手	αγιων·	ἁγίων·	1.294
+NUM	NUM 18:1	glyph	人手	κα οἱ	καὶ οἱ	1.294
+NUM	NUM 18:1	supply	人手	ἱερατίας .	ἱερατίας ὑμῶν.	1.294
+NUM	NUM 18:3	dup	人手	προσελεύσονεαν] τᾶι,	προσελεύσονται,	1.294-295
+NUM	NUM 18:5	glyph	人手	τῷν	τῶν	1.295
+NUM	NUM 18:6	glyph	人手	κυρίῳ,	Κυρίῳ,	1.295
+NUM	NUM 18:7	glyph	人手	κότα	κατὰ	1.295
+NUM	NUM 18:8	supply	人手	ἐλάλησεν	Καὶ ἐλάλησεν	1.295
+NUM	NUM 18:13	glyph	人手	κυρίῳ,	Κυρίῳ,	1.295
+NUM	NUM 18:13	glyph	人手	ἔσταθ·	ἔσται·	1.295
+NUM	NUM 18:15	glyph	人手	κυρίῳ	Κυρίῳ	1.295-296
+NUM	NUM 18:15	glyph	人手	ἁλλ’	ἀλλ’	1.295-296
+NUM	NUM 18:16	supply	人手	ἀπὸ	ἀπὸ μηνιαίου· ἡ	1.296
+NUM	NUM 18:16	supply	人手	ἅγιον,	ἅγιον, εἴκοσι	1.296
+NUM	NUM 18:17	glyph	人手	κυρίῳ·	Κυρίῳ·	1.296
+NUM	NUM 18:19	glyph	人手	ἀν’	ἂν	1.296
+NUM	NUM 18:20	glyph	人手	κύριος	Κύριος	1.296
+NUM	NUM 18:20	merge	人手	μέσῳτῶν	μέσῳ τῶν	1.296
+NUM	NUM 18:21	glyph	人手	καὶ	Καὶ	1.296
+NUM	NUM 18:24	glyph	人手	ἄν	ἂν	1.296
+NUM	NUM 18:24	glyph	人手	κυρίῳ	Κυρίῳ	1.296
+NUM	NUM 18:25	glyph	人手	κύριος	Κύριος	1.296
+NUM	NUM 18:26	glyph	人手	καὶ τοῖς	Καὶ τοῖς	1.296
+NUM	NUM 18:26	glyph	人手	λευείταις	Λευείταις	1.296
+NUM	NUM 18:26	supply	人手	υἱῶν	υἱῶν Ἰσραὴλ	1.296
+NUM	NUM 18:26	glyph	人手	ὁ	ὃ	1.296
+NUM	NUM 18:26	supply	人手	καὶ ὑμεῖς	καὶ ἀφελεῖτε ὑμεῖς	1.296
+NUM	NUM 18:26	glyph	人手	κυρίῳ	Κυρίῳ	1.296
+NUM	NUM 18:26	glyph	人手	ἐπικαὶ	ἐπιδεκάτου.	1.296
+NUM	NUM 18:27	glyph	人手	λογισθήεται	λογισθήσεται	1.296
+NUM	NUM 18:28	glyph	人手	κυρίου	Κυρίου	1.296
+NUM	NUM 18:28	glyph	人手	Ἀαρῶν	Ἀαρὼν	1.296
+NUM	NUM 18:30	glyph	人手	ὅταν	Ὅταν	1.297
+NUM	NUM 18:30	merge	人手	λογὶς θήσεται	λογισθήσεται	1.297
+NUM	NUM 18:30	glyph	人手	κα ὡς	καὶ ὡς	1.297
+NUM	NUM 18:30	supply	人手	γένημα ληνοῦ.	γένημα ἀπὸ ληνοῦ.	1.297
+NUM	NUM 18:31	glyph	人手	ἴδεσθε	ἔδεσθε	1.297
+NUM	NUM 19:2	supply	人手	ἡ	ἡ διαστολὴ	1.297
+NUM	NUM 19:2	glyph	人手	κύριος	Κύριος	1.297
+NUM	NUM 19:2	glyph	人手	λάλησον	Λάλησον	1.297
+NUM	NUM 19:7	glyph	人手	βολήν·	παρεμβολήν·	1.297
+NUM	NUM 19:8	glyph	人手	καίων	κατακαίων	1.297
+NUM	NUM 19:18	dup	人手	περιρανεῖ ρανεῖ	περιρανεῖ	1.298
+NUM	NUM 19:19	glyph	人手	ὦσται	ἔσται	1.298
+NUM	NUM 19:20	glyph	人手	ἅρα	ἅγια	1.298
+NUM	NUM 19:22	glyph	人手	εσπερας.	ἑσπέρας.	1.298-299
+NUM	NUM 20:1	glyph	人手	Σεῖν	Σεὶν	1.299
+NUM	NUM 20:1	glyph	人手	καδής·	Καδής·	1.299
+NUM	NUM 20:2	glyph	人手	ᾖ,	συναγωγῇ,	1.299
+NUM	NUM 20:3	supply	人手	ἐλοιὁ	ἐλοιδορεῖτο ὁ	1.299
+NUM	NUM 20:3	glyph	人手	κυρίου.	Κυρίου.	1.299
+NUM	NUM 20:4	glyph	人手	κυρίου	Κυρίου	1.299
+NUM	NUM 20:6	glyph	人手	κυρίου	Κυρίου	1.299
+NUM	NUM 20:7	glyph	人手	κύριος	Κύριος	1.299
+NUM	NUM 20:9	glyph	人手	κυρίου,	Κυρίου,	1.299
+NUM	NUM 20:9	glyph	人手	κύριος·	Κύριος·	1.299
+NUM	NUM 20:10	glyph	人手	πέτρος,	πέτρας,	1.299
+NUM	NUM 20:12	glyph	人手	ὅτι	Ὅτι	1.299
+NUM	NUM 20:12	glyph	人手	ἢν	ἣν	1.299
+NUM	NUM 20:13	glyph	人手	κυρίου,	Κυρίου,	1.299
+NUM	NUM 20:14	glyph	人手	καδὰς	Καδὴς	1.299-300
+NUM	NUM 20:14	glyph	人手	τάδε	Τάδε	1.299-300
+NUM	NUM 20:14	supply	人手	ἐπίστη	ἐπίστῃ πάντα τὸν	1.299-300
+NUM	NUM 20:15	glyph	人手	ἡμῶν •	ἡμῶν·	1.300
+NUM	NUM 20:16	glyph	人手	κύριον,	Κύριον,	1.300
+NUM	NUM 20:16	glyph	人手	κύριος	Κύριος	1.300
+NUM	NUM 20:16	glyph	人手	καδής,	Καδής,	1.300
+NUM	NUM 20:17	glyph	人手	δεξία	δεξιὰ	1.300
+NUM	NUM 20:17	glyph	人手	ἀν’	ἂν	1.300
+NUM	NUM 20:20	glyph	人手	Εδὼμ	Ἐδὼμ	1.300
+NUM	NUM 20:23	glyph	人手	κύριος	Κύριος	1.300
+NUM	NUM 20:23	supply	人手	Ωρ	Ἀαρὼν ἐν Ὣρ	1.300
+NUM	NUM 20:24	supply	人手	Προστε- Ἀαρὼν	Προστεθήτω Ἀαρὼν	1.300
+NUM	NUM 20:28	glyph	人手	αὐτοῦ.	αὐτοῦ·	1.300
+NUM	NUM 20:29	glyph	人手	Ἀαρών.	Ἀαρών·	1.300
+NUM	NUM 21:2	dup	人手	ὑποχείριον, ριον,	ὑποχείριον,	1.301
+NUM	NUM 21:3	glyph	人手	εἰσἠκουσεν	εἰσήκουσεν	1.301
+NUM	NUM 21:3	glyph	人手	κύριος	Κύριος	1.301
+NUM	NUM 21:3	supply	人手	χανανεὶ	Χανανεὶν ὑποχείριον	1.301
+NUM	NUM 21:3	glyph	人手	ἐπ’	ἐπεκάλεσαν	1.301
+NUM	NUM 21:6	glyph	人手	κύριος	Κύριος	1.301
+NUM	NUM 21:7	glyph	人手	κύριον,	Κύριον,	1.301
+NUM	NUM 21:7	supply	人手	καὶ Μωυσῆς	καὶ ηὔξατο Μωυσῆς	1.301
+NUM	NUM 21:7	glyph	人手	κύριον	Κύριον	1.301
+NUM	NUM 21:8	glyph	人手	κύριος	Κύριος	1.301
+NUM	NUM 21:8	supply	人手	πρὸς	πρὸς Μωυσῆν	1.301
+NUM	NUM 21:8	supply	人手	ἔσται	ἔσται ἐὰν δάκῃ	1.301
+NUM	NUM 21:10	supply	人手	καὶ ἀπῆραν	ἔζη. καὶ ἀπῆραν	1.301
+NUM	NUM 21:11	glyph	人手	χαλγαεὶ	Χαλγαεὶ	1.301
+NUM	NUM 21:13	supply	人手	πέραν ’	πέραν Ἀρνὼν	1.301-302
+NUM	NUM 21:13	glyph	人手	Ἀρνῶν	Ἀρνὼν	1.301-302
+NUM	NUM 21:14	glyph	人手	τὴν	Τὴν	1.302
+NUM	NUM 21:15	glyph	人手	τοῖ,	τοῖς	1.302
+NUM	NUM 21:15	glyph	人手	Μωὰβ.	Μωάβ.	1.302
+NUM	NUM 21:18	glyph	人手	ἐθνῶν.	ἐθνῶν,	1.302
+NUM	NUM 21:19	glyph	人手	μανθαναεὶν	Μανθαναεὶν	1.302
+NUM	NUM 21:19	glyph	人手	μαναήλ·	Μαναήλ·	1.302
+NUM	NUM 21:19	glyph	人手	μαναὴλ	Μαναὴλ	1.302
+NUM	NUM 21:19	glyph	人手	Βαμώθ.	Βαμώθ·	1.302
+NUM	NUM 21:21	glyph	人手	καὶ	Καὶ	1.302
+NUM	NUM 21:21	dup	人手	Ἀμορεἰρηνικοῖς ραίων	Ἀμορραίων	1.302
+NUM	NUM 21:24	glyph	人手	ἔως	ἕως	1.302
+NUM	NUM 21:25	glyph	人手	τἀς	τὰς	1.302-303
+NUM	NUM 21:26	glyph	人手	Ἀρνῶν.	Ἀρνών.	1.303
+NUM	NUM 21:27	glyph	人手	δία	διὰ	1.303
+NUM	NUM 21:28	supply	人手	Μωάβ,	Μωάβ, καὶ κατέπιεν στήλας Ἀρνών.	1.303
+NUM	NUM 21:32	dup	人手	κατοικοῦντα κοῦντα	κατοικοῦντα	1.303
+NUM	NUM 21:33	glyph	人手	βασᾶν.	Βασάν·	1.303
+NUM	NUM 21:33	glyph	人手	βασᾶν	Βασὰν	1.303
+NUM	NUM 21:34	glyph	人手	αὐτοῦ.	αὐτοῦ·	1.303
+NUM	NUM 21:34	glyph	人手	κα ποιήσεις	καὶ ποιήσεις	1.303
+NUM	NUM 22:1	merge	人手	κατ’ ἁ	κατὰ	1.303
+NUM	NUM 22:3	glyph	人手	ἦσαν.	ἦσαν·	1.303-304
+NUM	NUM 22:5	glyph	人手	Φαθού̣ρα,	Φαθούρα,	1.304
+NUM	NUM 22:8	glyph	人手	καταλύσατε	Καταλύσατε	1.304
+NUM	NUM 22:8	glyph	人手	κύριος	Κύριος	1.304
+NUM	NUM 22:10	supply	人手	καὶ	καὶ εἶπεν	1.304
+NUM	NUM 22:10	supply	人手	Μωὰβ	Μωὰβ ἀπέστειλεν αὐτοὺς	1.304
+NUM	NUM 22:11	supply	人手	ἐξ καὶ	ἐξ Αἰγύπτου, καὶ	1.304
+NUM	NUM 22:11	supply	人手	ε’νκάθηται	ἐνκάθηται ἐχόμενός	1.304
+NUM	NUM 22:11	glyph	人手	ἄρασαι	ἄρασαί	1.304
+NUM	NUM 22:16	glyph	人手	τάδε	Τάδε	1.304
+NUM	NUM 22:18	glyph	人手	βαλάκ	Βαλάκ	1.305
+NUM	NUM 22:18	supply	人手	καὶ οὐ	καὶ χρυσίου, οὐ	1.305
+NUM	NUM 22:18	glyph	人手	κυρίου	Κυρίου	1.305
+NUM	NUM 22:19	glyph	人手	κύριος	Κύριος	1.305
+NUM	NUM 22:20	glyph	人手	καλέοαι	καλέσαι	1.305
+NUM	NUM 22:20	glyph	人手	τό	τὸ	1.305
+NUM	NUM 22:26	glyph	人手	ἢν	ἦν	1.305
+NUM	NUM 22:27	glyph	人手	συνεκάθιδεν	συνεκάθισεν	1.305
+NUM	NUM 22:30	glyph	人手	οὐκ	Οὐκ	1.305-306
+NUM	NUM 22:31	glyph	人手	κυρίου	Κυρίου	1.306
+NUM	NUM 22:31	supply	人手	τὴν	τὴν μάχαιραν	1.306
+NUM	NUM 22:31	glyph	人手	πω	προσώπῳ	1.306
+NUM	NUM 22:33	glyph	人手	καἰ	καὶ	1.306
+NUM	NUM 22:33	glyph	人手	ἑξέκλινεν,	ἐξέκλινεν,	1.306
+NUM	NUM 22:34	glyph	人手	κυρίου	Κυρίου	1.306
+NUM	NUM 22:34	glyph	人手	συνόντησιν·	συνάντησιν·	1.306
+NUM	NUM 22:35	glyph	人手	Βακλακ.	Βαλάκ.	1.306
+NUM	NUM 22:36	glyph	人手	Ἀρνῶν,	Ἀρνών,	1.306
+NUM	NUM 22:37	glyph	人手	οὐχὶ	Οὐχὶ	1.306
+NUM	NUM 22:38	glyph	人手	ἰδοὺ	Ἰδοὺ	1.306
+NUM	NUM 22:38	glyph	人手	ῆκω	ἥκω	1.306
+NUM	NUM 23:1	glyph	人手	τῴ	τῷ	1.306
+NUM	NUM 23:1	glyph	人手	οἰκοδόμησόν	Οἰκοδόμησόν	1.306
+NUM	NUM 23:3	glyph	人手	Βαλέκ	Βαλάκ	1.306-307
+NUM	NUM 23:3	glyph	人手	ὅ	ὃ	1.306-307
+NUM	NUM 23:4	glyph	人手	τοὺς	Τοὺς	1.307
+NUM	NUM 23:6	supply	人手	ἀπεστράφη	ἀπεστράφη πρὸς	1.307
+NUM	NUM 23:6	supply	人手	καὶ οἱ	καὶ πάντες οἱ	1.307
+NUM	NUM 23:6	supply	人手	πνεῦμα	πνεῦμα θεοῦ	1.307
+NUM	NUM 23:7	glyph	人手	Ἰσραήλ;	Ἰσραήλ.	1.307
+NUM	NUM 23:11	glyph	人手	τί	Τί	1.307
+NUM	NUM 23:12	supply	人手	καὶ	καὶ εἶπεν	1.307
+NUM	NUM 23:12	glyph	人手	οὐχὶ	Οὐχὶ	1.307
+NUM	NUM 23:12	supply	人手	τὸ	τὸ στόμα	1.307
+NUM	NUM 23:13	glyph	人手	ὄψη,	ὄψῃ,	1.307
+NUM	NUM 23:17	supply	人手	τῆς	τῆς ὁλοκαυτώσεως	1.308
+NUM	NUM 23:17	supply	人手	αὐτοῦ.	αὐτοῦ. καὶ εἶπεν	1.308
+NUM	NUM 23:17	glyph	人手	Βαλὰκ	Βαλάκ	1.308
+NUM	NUM 23:17	glyph	人手	κύριος;	Κύριος;	1.308
+NUM	NUM 23:18	glyph	人手	ἄκουε.	ἄκουε·	1.308
+NUM	NUM 23:20	glyph	人手	ἁποστρέψω.	ἀποστρέψω.	1.308
+NUM	NUM 23:21	glyph	人手	κύριος	Κύριος	1.308
+NUM	NUM 23:22	glyph	人手	Αὐγύπτου·	Αἰγύπτου·	1.308
+NUM	NUM 23:23	glyph	人手	ἐπιτελέσει	ἐπιτέλεσει	1.308
+NUM	NUM 23:26	glyph	人手	τῳ	τῷ	1.308
+NUM	NUM 23:26	glyph	人手	οὐκ	Οὐκ	1.308
+NUM	NUM 23:26	glyph	人手	τοῦτο,	τοῦτο	1.308
+NUM	NUM 23:29	glyph	人手	Βαλὰκ	Βαλάκ	1.309
+NUM	NUM 23:30	glyph	人手	αὐτ£√	αὐτῷ	1.309
+NUM	NUM 24:1	supply	人手	XXIVΒαλαὰμ	Καὶ ἰδὼν Βαλαὰμ	1.309
+NUM	NUM 24:1	glyph	人手	κυρίου	Κυρίου	1.309
+NUM	NUM 24:2	glyph	人手	φυλάς.	φυλάς·	1.309
+NUM	NUM 24:6	glyph	人手	κύριος,	Κύριος,	1.309
+NUM	NUM 24:8	glyph	人手	ἐκμυελιεῖν,	ἐκμυελιεῖ,	1.309
+NUM	NUM 24:10	glyph	人手	αὐτοῦ.	αὐτοῦ·	1.310
+NUM	NUM 24:11	glyph	人手	τιμήσω	Τιμήσω	1.310
+NUM	NUM 24:11	glyph	人手	κύριος	Κύριος	1.310
+NUM	NUM 24:12	glyph	人手	οὐχὶ	Οὐχὶ	1.310
+NUM	NUM 24:13	glyph	人手	κυρίου,	Κυρίου,	1.310
+NUM	NUM 24:13	glyph	人手	ὃσα	ὅσα	1.310
+NUM	NUM 24:17	supply	人手	νῦν·	νῦν· μακαρίζω, καὶ οὐκ ἐγγίζει·	1.310
+NUM	NUM 24:17	glyph	人手	Ἰακώβ	Ἰακώβ,	1.310
+NUM	NUM 24:18	glyph	人手	ἱστᾶι	ἔσται	1.310
+NUM	NUM 24:18	glyph	人手	Ἠσαῦ	Ἠσαὺ	1.310
+NUM	NUM 24:19	glyph	人手	έξεγερθήσεται	ἐξεγερθήσεται	1.310
 NUM	NUM 1:8	punct	機械	Σωγάρ ·	Σωγάρ·	
-NUM	NUM 1:32	punct	機械	κεφαλὴν ,	κεφαλὴν,	
 NUM	NUM 2:18	breathing	機械	’Eλεισαμὰ	Ἐλεισαμὰ	
 NUM	NUM 2:23	semi	半機械	κοὶ	καὶ	
 NUM	NUM 2:25	semi	半機械	κοὶ	καὶ	
-NUM	NUM 3:4	stray	機械	’		
 NUM	NUM 3:10	innerPunct	半機械	φυλάξουσ·ιν	φυλάξουσιν	
 NUM	NUM 3:32	sign	機械	"		
 NUM	NUM 3:46	semi	半機械	κοὶ	καὶ	
 NUM	NUM 4:6	semi	半機械	κοὶ	καὶ	
 NUM	NUM 5:26	sign	機械	§		
-NUM	NUM 6:5	sign	機械	§		
 NUM	NUM 6:6	sign	機械	¶		
-NUM	NUM 6:9	fragment	半機械	ἑ		
 NUM	NUM 6:11	sign	機械	§		
-NUM	NUM 6:12	sign	機械	¶		
 NUM	NUM 6:17	sign	機械	§		
 NUM	NUM 6:17	sign	機械	¶		
 NUM	NUM 6:18	sign	機械	¶		
 NUM	NUM 6:18	sign	機械	¶		
-NUM	NUM 6:27	sign	機械	¶		
 NUM	NUM 7:2	punct	機械	αὐτῶν ·	αὐτῶν·	
 NUM	NUM 7:5	sign	機械	¶		
 NUM	NUM 7:12	sign	機械	§		
@@ -4531,13 +5290,10 @@ NUM	NUM 16:10	punct	機械	σοῦ ;	σοῦ;
 NUM	NUM 16:10	punct	機械	ἱερατεύειν ;	ἱερατεύειν;	
 NUM	NUM 16:13	punct	機械	ἄρχων ;	ἄρχων;	
 NUM	NUM 16:14	semi	半機械	κοὶ	καὶ	
-NUM	NUM 16:22	punct	機械	κυρίου ;	κυρίου;	
 NUM	NUM 16:41	breathing	機械	‘Yμεῖς	Ὑμεῖς	
 NUM	NUM 16:50	roman	機械	XVII		
 NUM	NUM 17:1	roman	機械	XVII		
 NUM	NUM 17:6	semi	半機械	κοὶ	καὶ	
-NUM	NUM 18:1	punct	機械	ἱερατίας .	ἱερατίας.	
-NUM	NUM 18:3	bracket	機械	προσελεύσονεαν]	προσελεύσονεαν	
 NUM	NUM 18:4	siglum	半機械	B		
 NUM	NUM 18:11	semi	半機械	κοὶ	καὶ	
 NUM	NUM 18:32	roman	機械	XIX		
@@ -4547,11 +5303,8 @@ NUM	NUM 20:4	punct	機械	ἡμῶν ;	ἡμῶν;
 NUM	NUM 20:5	punct	機械	τοῦτον ;	τοῦτον;	
 NUM	NUM 20:6	semi	半機械	κοὶ	καὶ	
 NUM	NUM 20:10	punct	機械	ὕδωρ ;	ὕδωρ;	
-NUM	NUM 20:15	sign	機械	•		
-NUM	NUM 20:24	midCapital	機械	ΠροστεἈαρὼν	Προστεἀαρὼν	
 NUM	NUM 21:1	homo	半機械	Xανανείς,	Χανανείς,	
 NUM	NUM 21:5	punct	機械	ἐρήμῳ ;	ἐρήμῳ;	
-NUM	NUM 21:13	stray	機械	’		
 NUM	NUM 22:1	innerPunct	半機械	παρεν.έβαλον	παρενέβαλον	
 NUM	NUM 22:7	semi	半機械	κοὶ	καὶ	
 NUM	NUM 22:16	innerPunct	半機械	σ.ε,	σε,	
@@ -4560,9 +5313,7 @@ NUM	NUM 22:28	punct	機械	τρίτον ;	τρίτον;
 NUM	NUM 22:30	punct	機械	οὕτως ;	οὕτως;	
 NUM	NUM 22:32	punct	機械	τρίτον ;	τρίτον;	
 NUM	NUM 22:37	punct	機械	μέ ;	μέ;	
-NUM	NUM 23:30	sign	機械	αὐτ£√	αὐτ	
 NUM	NUM 23:30	roman	機械	XXIV		
-NUM	NUM 24:1	roman	機械	XXIVΒαλαὰμ	Βαλαὰμ	
 NUM	NUM 24:1	breathing	機械	’Ισραήλ,	Ἰσραήλ,	
 NUM	NUM 24:2	breathing	機械	’Ισραὴλ	Ἰσραὴλ	
 NUM	NUM 24:5	breathing	機械	’Ιακώβ,	Ἰακώβ,	
@@ -4772,7 +5523,6 @@ NUM	NUM 7:84	iota	半機械	ἧ	ᾗ
 NUM	NUM 8:26	iota	半機械	τῆ	τῇ	
 NUM	NUM 9:1	iota	半機械	τῶ	τῷ	
 NUM	NUM 9:5	iota	半機械	τῆ	τῇ	
-NUM	NUM 9:14	iota	半機械	τῆ	τῇ	
 NUM	NUM 9:17	iota	半機械	τῶ	τῷ	
 NUM	NUM 9:17	iota	半機械	τόπω	τόπῳ	
 NUM	NUM 11:8	iota	半機械	τῆ	τῇ	
@@ -4789,7 +5539,6 @@ NUM	NUM 17:7	iota	半機械	τῆ	τῇ
 NUM	NUM 19:5	iota	半機械	τῆ	τῇ	
 NUM	NUM 19:14	iota	半機械	τῆ	τῇ	
 NUM	NUM 19:19	iota	半機械	ἑβδόμη	ἑβδόμῃ	
-NUM	NUM 20:14	iota	半機械	ἐπίστη	ἐπίστῃ	
 NUM	NUM 22:2	iota	半機械	τῶ	τῷ	
 NUM	NUM 22:23	iota	半機械	τῆ	τῇ	
 NUM	NUM 22:23	iota	半機械	τῆ	τῇ	
