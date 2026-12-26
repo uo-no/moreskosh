@@ -451,7 +451,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-phone .fg-sptop { padding-top: 38px; }
 /* #736（追加指示2）：緑っぽさをなくし、Apple の参考写真に寄せる。背景はごく淡い無彩色の無地（ミント・緑は使わない）。
    ノートPC の画面は FishGate を画面いっぱいに広げず、デスクトップ（壁紙・上端のメニューバー・下端の Dock）を残し、その内側に角丸のブラウザ窓を置く。
-   スマホは縦長（約 19.5:9）で、高さをノートPC全体の約 80% にして左前方に重ねる（倍率は landing-fit.js が PC・スマホ幅の両方で設定）。 */
+   スマホは縦長（約 19.5:9）で、高さをノートPC全体の約 80% にして左前方に重ねる（倍率は landing-fit.js。約 80% は PC 幅だけ。スマホ幅は #870 の構図）。 */
 .fg-panel { background: var(--fg-y-panel); background-image: none; box-shadow: none; }
 .fg-pcfit { width: 86%; }
 .fg-pcfit .fg-stage { box-shadow: 0 0 0 1px rgba(255,255,255,0.1) inset, 0 40px 60px -28px rgba(0,0,0,0.38), 0 14px 24px -14px rgba(0,0,0,0.3); }
@@ -496,7 +496,17 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-anim .fg-phone, .fg-anim .fg-pcfit, .fg-anim .fg-floor { will-change: transform, opacity; }
 /* #756：開始の大きなスマホが収まる高さをパネルに持たせ、終了の構図は上下の中央に置く（演出があるときだけ） */
 .fg-panel.fg-anim { min-height: 880px; display: flex; flex-direction: column; justify-content: center; }
-@media (max-width: 760px) { .fg-panel.fg-anim { min-height: 700px; } }
+/* #870：スマホ幅は CTA のすぐ下に、1画面に収まる静止した構図を置く（スクロール連動はしない）。ノートPC は右上、スマホは左前方にノートPC の下半分へ重ね、
+   画面が読める大きさにする（#736 の「スマホの高さ＝ノートPC の約80%」は PC 幅だけ）。高さと倍率は landing-fit.js。値は JS が無いときの既定 */
+@media (max-width: 760px) {
+  .fg-hero .fg-band { margin-top: var(--space-lg); padding-bottom: 0; }
+  .fg-panel { padding: 16px 14px; }
+  .fg-lede { padding-top: 56px; }
+  .fg-float { height: var(--fg-h, 500px); }
+  .fg-pcfit { right: 5%; transform: scale(var(--fg-s, 0.27)); }
+  .fg-phone { transform: scale(var(--fg-ps, 0.72)); }
+  .fg-floor::before { display: none; }
+}
 </style>
 </head>
 <body>
