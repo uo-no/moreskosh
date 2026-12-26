@@ -30,7 +30,7 @@
     return `${g('year')}-${g('month')}-${g('day')} ${g('hour')}:${g('minute')}`;
   }
 
-  const KIND_LABEL = { translation: '自分の訳文', memo: '自分のメモ' };
+  const KIND_LABEL = { translation: '手元の訳', memo: '自分のメモ' };
 
   /* #685：FishGate で記録した箇所（並行箇所・相互参照）。メモ・訳文の後ろに、出典ごとの節に分けて置く。
      並行箇所は UBS Parallel Passage Database（CC BY-SA 4.0）に基づく箇所の組み合わせなので、別の節に分け、その節だけに CC BY-SA の注記を付ける
@@ -119,10 +119,10 @@
     }).filter((sec) => sec.lines.length).concat(pastelSections(data, name, ord));
     const pasted = !!(data && data.pastel && data.pastel.length);
     return {
-      title: 'moreskosh 書き出し：自分のメモと自分の訳文',
+      title: 'moreskosh 書き出し：自分のメモと手元の訳',
       meta,
-      intro: '箇所ごとに、自分のメモと自分の訳文を並べたものです。聖書本文は含みません。語カード・節の記録・ハイライト・見たもの・設定・PDF の生成履歴・学生の申告は、「全部の控え」に入っています。' + (pasted ? 'PasteL で貼った文は、貼ったときのまま入っています。' : ''),
-      empty: '自分のメモ・自分の訳文は、まだありません。',
+      intro: '箇所ごとに、自分のメモと手元の訳を並べたものです。聖書本文は含みません。語カード・節の記録・ハイライト・見たもの・設定・PDF の生成履歴・学生の申告は、「全部の控え」に入っています。' + (pasted ? 'PasteL で貼った文は、貼ったときのまま入っています。' : ''),
+      empty: '自分のメモ・手元の訳は、まだありません。',
       places,
       links,
     };

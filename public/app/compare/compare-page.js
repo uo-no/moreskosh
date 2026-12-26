@@ -2366,7 +2366,7 @@
     return h;
   }
   /* 「自分の訳文」の表示（#708：研究画面の面は表示だけ）。入力系（貼り付け欄・訳名欄・貼り方の説明・拡張から受け取る・確認と修正・比較セットの管理・保存／やめる）は
-     すべて入力のポップアップ（renderMinePop）の中にあり、ここに置くのは訳文の表示と、ポップアップを開くボタン「自分の訳文を取り込む」1つだけ */
+     すべて入力のポップアップ（renderMinePop）の中にあり、ここに置くのは訳文の表示と、ポップアップを開くボタン「手元の訳を持ち込む」1つだけ */
   function renderMine(body) {
     body.classList.add('cmp-textlike');
     const ch = mineChapter();
@@ -2919,7 +2919,7 @@
      Notion のページピークの形：PC は中央のポップアップ（背景は薄暗く、研究画面はそのまま残る）、スマホは全画面シート。
      中身は #697 の入力フロー（貼る → 読み取り要約 → 訳名 →（必要なとき）確認 → 保存）と比較セットの管理・拡張から受け取る・端末内保存の注意文で、
      文言・判定・保存（compare_texts_v2、parseImported）は変えない。変えたのは入れ物だけ。
-     開く：「自分の訳文を取り込む」（研究画面の面のボタン）・取り込みの案内。フォーカスはポップアップの中へ。
+     開く：「手元の訳を持ち込む」（研究画面の面のボタン）・取り込みの案内。フォーカスはポップアップの中へ。
      閉じる：×・Esc・（PC）背景のクリック・「やめる」。貼った文や直しかけの内容が未保存なら、消える前に確かめる（控えは端末に置かない）。
      閉じたらフォーカスは開いたボタンへ戻す。研究画面の箇所・選択・スクロール位置は変えない（保存したときだけ、その場で表示を描き直す） */
   const MINE_POP_BTN = '<button type="button" class="cmp-btn cmp-mine-popb app-btn app-btn--sm" data-mine="pop" aria-haspopup="dialog">手元の訳を持ち込む</button>';
@@ -3105,7 +3105,7 @@
     document.documentElement.classList.remove('cmp-mpop-on');
     if (restore) minePopRestoreFocus();
   }
-  /* 開いたボタンへ戻す。保存で面を描き直して元のボタンが無くなっていたら、同じ面（無ければ最初）の「自分の訳文を取り込む」へ */
+  /* 開いたボタンへ戻す。保存で面を描き直して元のボタンが無くなっていたら、同じ面（無ければ最初）の「手元の訳を持ち込む」へ */
   function minePopRestoreFocus() {
     let b = MP.back && MP.back.isConnected && MP.back.offsetParent !== null ? MP.back : null;
     if (!b) {
@@ -3121,7 +3121,7 @@
   }
   /* 保存したとき、研究画面の表示（旧約の「自分の訳文」・「1節ずつ比較して読む」の面、新約の本文の面）を、その場で描き直す。
      ページは読み込み直さない。本文の位置は描き直す前に控えて当て直す（#664 の作法） */
-  /* 「自分の訳文」の操作（data-mine）。研究画面の面からは「自分の訳文を取り込む」（pop）だけ、それ以外はポップアップの中から来る */
+  /* 「自分の訳文」の操作（data-mine）。研究画面の面からは「手元の訳を持ち込む」（pop）だけ、それ以外はポップアップの中から来る */
   const MINE_POP_SWITCH = '貼りかけの内容はまだ保存していません。別の訳の貼り付けに替えると消えます。';
   function mineAction(mb, body) {
     const act = mb.dataset.mine;
@@ -3928,7 +3928,7 @@
   /* #771：保存先は、保存ボタンの横の1行だけに出す（本人決定。#661 の凍結文言3行の常時表示をやめた。
      自分の訳文＝この端末だけ、メモ・語カード＝アカウント、という区別は変えない） */
   const COLL_DEST_MEMO = 'アカウントに保存';   /* 入力シート（#740）はメモだけなので、自分の訳文には触れない */
-  const COLL_DEST = 'アカウントに保存（自分の訳文はこの端末だけ）';
+  const COLL_DEST = 'アカウントに保存（手元の訳はこの端末だけ）';
   /* #662：書きかけメモの対象範囲。
        ・書き始める前：選択中の節（利用者が選んでいなければ、いま開いている箇所全体）に追随する。
        ・書き始めた後（または手で範囲を触った後）：固定（draft.locked）。別の節を選んでも無言では変えない。変えるのは「N節に変える」を押したときだけ。 */
@@ -4050,7 +4050,7 @@
       }
       h += '</ul>';
     }
-    for (const [kind, title] of [['memo', '自分のメモ'], ['translation', '自分の訳文']]) {
+    for (const [kind, title] of [['memo', '自分のメモ'], ['translation', '手元の訳']]) {
       const list = items.filter((x) => x.kind === kind);
       if (!list.length) continue;
       h += `<h3 class="cmp-coll-h">${title}</h3><ul class="cmp-coll-list">`;
@@ -5333,7 +5333,7 @@
   }
   function exportHtml() {
     const n = EXP.n;
-    const items = n ? [['自分のメモ', n.memo], ['自分の訳文', n.translation], ['記録した箇所', n.link], ['PasteL の引用', n.pastel]].filter((x) => x[1]) : [];
+    const items = n ? [['自分のメモ', n.memo], ['手元の訳', n.translation], ['記録した箇所', n.link], ['PasteL の引用', n.pastel]].filter((x) => x[1]) : [];
     let h = `<button type="button" class="cmp-ibtn cmp-exp-x app-btn app-btn--ghost app-btn--icon" data-act="export-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button>`
       + '<h2 class="cmp-exp-h" id="cmp-export-h">書き出す</h2>';
     if (EXP.state === 'loading') h += '<p class="cmp-note" role="status">書き出せるものを数えています…</p>';
@@ -5829,7 +5829,7 @@
     if (unit !== 'otcmp') return `${tabs}<div class="cmp-rctl">${otReadSelectHtml()}</div>`;
     return `${tabs}<div class="cmp-rctl"><button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="表示するもの（ヘブライ語・手元の訳）を選ぶ">${otMenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="表示するもの" hidden>${otMenuHtml()}</div></div>`;
   }
-  /* #705：タブは2つ。'heb'・'mine' は「読む」のタブでその中身を選ぶ入口（「自分の訳文を取り込む」のボタンなど）として受ける */
+  /* #705：タブは2つ。'heb'・'mine' は「読む」のタブでその中身を選ぶ入口（「手元の訳を持ち込む」のボタンなど）として受ける */
   function setOtLane(lane) {
     if (!S.ot || (!['read', 'otcmp', 'heb', 'mine'].includes(lane))) return;
     if (lane === 'heb' && !S.heb) return;   /* #730：ヘブライ語は赤版のアカウントだけ */

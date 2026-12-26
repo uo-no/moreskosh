@@ -415,7 +415,7 @@
     let text;
     try {
       clearUndo = await PP.clear(A);
-      text = '消しました。記録と自分の訳文は残っています。';
+      text = '消しました。記録と手元の訳は残っています。';
     } catch (_) {
       clearUndo = null;
       text = '消せませんでした。接続を確かめて、もう一度お試しください。';

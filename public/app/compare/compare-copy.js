@@ -81,7 +81,7 @@
     const linkLabel = (input && input.linkLabel) || ((c) => String(c));
     const hasBody = (x) => typeof x.body === 'string' && x.body.trim() !== '';
     const mine = ((input && Array.isArray(input.mine)) ? input.mine : []).map(mineRow).filter(Boolean);
-    const notes = [['translation', '自分の訳文'], ['memo', '自分のメモ']]
+    const notes = [['translation', '手元の訳'], ['memo', '自分のメモ']]
       .map(([kind, title]) => ({ title, rows: items.filter((x) => x.kind === kind && hasBody(x)).concat(kind === 'translation' ? mine : []) }))
       .filter((g) => g.rows.length);
     const cards = items.filter((x) => x.kind === 'word_card' && x.lemma);

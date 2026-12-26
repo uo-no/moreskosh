@@ -269,7 +269,7 @@
      閉じたらこの端末では出さない */
   const LEGEND_KEY = 'fg_search_legend_done_v1';
   function legendText() {
-    return `「＋ 記録する」は${originLabel()}の記録に入ります。七十人訳（LXX）のヒットにはFishGateのボタンは出ません（旧約は自分の訳文だけのため）。`;
+    return `「＋ 記録する」は${originLabel()}の記録に入ります。七十人訳（LXX）のヒットにはFishGateのボタンは出ません（旧約は手元の訳だけのため）。`;
   }
   function mountLegend() {
     if (!origin || !isJa() || document.getElementById('fg-legend')) return;
