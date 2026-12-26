@@ -113,7 +113,7 @@
       const p = env.panel, f = document.activeElement;
       if (!env.isOn() || LK.view !== 'home') return;
       const d = p.querySelector('[data-lk-dest]');
-      if (d) d.textContent = destText();
+      if (d) d.textContent = destNow();
       /* 一覧の中身が変わったときだけ描き直す（操作の途中でボタンを入れ替えない）。打っている途中も描き直さない */
       if (shownKey() !== seen && !LK.rename && !(p.contains(f) && f.matches('input, textarea, select'))) render();
     }
@@ -123,6 +123,9 @@
       local: '探し方はこの端末にだけ保存されます。',
       error: 'いまはアカウントに保存できないため、保存した探し方はこの端末に置いています。次に開いたときに、もう一度アカウントに合わせます。',
     })[dest];
+
+    /* #871：スマホの検索タブには説明を置かない。アカウントに保存できなかったことの知らせだけ出す */
+    const destNow = () => (!env.isMobile() ? destText() : dest === 'error' && LC.pins(list).length ? destText() : '');
 
     /* ───────── データ（調べるまで取らない） ───────── */
     function ensureIndex() {
@@ -769,7 +772,7 @@
       return findFormHtml('語を探す') + '<div data-lk-sugg></div>'
         + `<p class="cmp-lk-state">${esc(o.label)}・${state}</p>${holdHtml(heldNow())}${resultsLink()}${body}${build}${own}`
         + items('保存した探し方', pins, true) + items('最近の探し方', hist)
-        + (dest === 'error' && pins.length ? `<p class="cmp-lk-note" data-lk-dest>${destText()}</p>` : '');
+        + `<p class="cmp-lk-note" data-lk-dest role="status">${destNow()}</p>`;
     }
     function homeHtml(q) {
       if (env.isMobile()) return mobileHomeHtml(q);

@@ -226,7 +226,7 @@ async function mobile(browser, base) {
   await page.locator('#cmp-lookup .cmp-lk-w').nth(0).click(); await page.waitForTimeout(1200);
   i = await info(page);
   const chips = () => page.locator('#cmp-lookup .cmp-lk-chips').first().innerText();
-  const ctx1 = () => page.locator('#cmp-lookup .cmp-lookup-ctx').innerText();
+  const ctx1 = () => page.locator('#cmp-lookup .cmp-lk-state').innerText();
   check('H7 選ぶと、その語の条件が組み立てられる', !!i.vid && (await ctx1()).includes(i.lemma) && await page.locator('#cmp-lookup [data-lk="run-sel"]').count() === 1, i.lemma);
   await tapWord(page, vid); await tab(page, 'lookup'); await page.waitForTimeout(800);
   const L = (await info(page)).lemma;
