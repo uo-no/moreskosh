@@ -136,6 +136,13 @@ const WORD = 'ζωή'.normalize('NFC');
 
 const vis = async (page, sel) => { for (const h of await page.$$(sel)) if (await h.isVisible()) return h; return null; };
 const tap = async (page, sel) => { const h = await vis(page, sel); if (!h) throw new Error('見えない：' + sel); await h.click(); };
+/* #871：パネルを送らずに、下部ナビより上に全部見えているか */
+const seen = (page, sels) => page.evaluate((a) => {
+  const p = document.getElementById('cmp-lookup'), nav = document.getElementById('cmp-mnav');
+  p.scrollTop = 0;
+  const box = p.getBoundingClientRect(), limit = Math.min(box.bottom, nav && nav.offsetHeight ? nav.getBoundingClientRect().top : innerHeight);
+  return a.every((s) => { const e = p.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= box.top && r.bottom <= limit + 1; });
+}, sels);
 const count = (page) => page.waitForSelector('#cmp-lookup .cmp-lk-count b', { timeout: 20000 }).then((h) => h.textContent());
 const text = (page, sel) => page.$eval(sel, (e) => e.innerText).catch(() => '');
 const st = (page) => page.evaluate(() => { const s = window.__compare.state; return { ref: `${s.ref.book} ${s.ref.ch}:${s.ref.from}-${s.ref.to}`, sel: s.selVid, look: s.look, back: s.linkBack && s.linkBack.label, units: window.__compare.visibleUnits(), pn: s.panel }; });
@@ -242,7 +249,11 @@ async function flow(browser, base, w, h) {
     }
     await page.waitForSelector('#cmp-lookup [data-lk="run-item"]');
     await page.waitForSelector('#cmp-lookup [data-lk="run-sel"]');
-    ok('L9 実行した探し方が履歴に残る', (await page.$$('#cmp-lookup [data-lk="run-item"]')).length >= 1 && /まだありません/.test(await text(page, '#cmp-lookup')));
+    ok('L9 実行した探し方が履歴に残る', (await page.$$('#cmp-lookup [data-lk="run-item"]')).length >= 1 && (mob || /まだありません/.test(await text(page, '#cmp-lookup'))));
+    if (mob) {   /* #871：検索タブは、欄・語・「条件を組み立てる」だけ */
+      ok('L14 見出し・説明文・式の貼り付け・Greekn が無い', !(await page.$('#cmp-lookup h2, #cmp-lookup h3, #cmp-lookup .is-paste, #cmp-lookup [data-act="search"]')) && !(await text(page, '#cmp-lookup [data-lk-dest]')) && !/使えるのは新約だけ|まだありません|Greekn/.test(await text(page, '#cmp-lookup')));
+      ok('L14 語を選んだ状態で、欄と「条件を組み立てる」がスクロールなしで見える', await seen(page, ['[data-lk-find]', '[data-lk="build"]']));
+    }
     await sh('06-home');
     await page.click('#cmp-lookup [data-lk="run-item"]');
     await count(page);
@@ -300,11 +311,22 @@ async function flow(browser, base, w, h) {
     ok('L10 候補から実行', /節/.test(await count(page)), await count(page));
     ok('L12 横にはみ出さない（結果）', !(await wide(page)));
 
+    if (mob) {   /* #871：何も保存していない別の端末で、語を選んでいないとき */
+      const clean = await newPage(browser, { rows: [] }, { width: w, height: h });
+      await clean.page.goto(base + '/prep/jhn/1-1-5'); await wsReady(clean.page);
+      await openLookup(clean.page);
+      await clean.page.waitForSelector('#cmp-lookup .cmp-lk-w');
+      ok('L14 語の未選択でも、欄・節の語・「条件を組み立てる」がスクロールなしで見える', await seen(clean.page, ['[data-lk-find]', '.cmp-lk-words', '[data-lk="build"]']));
+      ok('L14 保存した探し方が無ければ、一覧は出ない', !(await clean.page.$('#cmp-lookup .cmp-lk-items')));
+      await shot(clean.page, '10-tab-' + w);
+      await clean.ctx.close();
+    }
+
     /* 旧約 */
     await page.goto(base + '/prep/gen/1-1-5'); await wsReady(page);
     await openLookup(page);
     const ot = await text(page, '#cmp-lookup');
-    ok('L11 旧約：使えない理由を画面に出す', /旧約の本文からは/.test(ot) && /範囲「この書」は使えません/.test(ot));
+    ok('L11 旧約：使えない理由を画面に出す', (mob ? /旧約の語からは組み立てられません/ : /旧約の本文からは/).test(ot) && /範囲「この書」は使えません/.test(ot));
     await sh('09-ot');
     await page.click('#cmp-lookup [data-lk="run-item"]');
     ok('L11 旧約からでも新約全体で実行できる', /節/.test(await count(page)), await count(page));

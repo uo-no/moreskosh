@@ -315,7 +315,13 @@ async function flow(browser, base, w, h) {
       await click('[data-lk="hold-off"]');
     }
     await page.waitForSelector(LK + '[data-lk="run-sel"]');
-    ok('B9 別の語を選んで戻ると、その語の組み立て', /続きを開く/.test(await text(page, LK + '[data-lk="build"]')));
+    /* #871：スマホのボタンの名前は「条件を組み立てる」のまま。続きが残っていることは、開いて確かめる */
+    if (mob) {
+      ok('B9 別の語を選んで戻ると、その語の組み立て', (await text(page, LK + '[data-lk="build"]')) === '条件を組み立てる');
+      await click('[data-lk="build"]');
+      ok('B9 自由な組み立ては続きから開く', !!(await page.$(`${LK}${chip('na28')} [data-lk="toggle"][aria-pressed="true"]`)));
+      await click('[data-lk="home"]');
+    } else ok('B9 別の語を選んで戻ると、その語の組み立て', /続きを開く/.test(await text(page, LK + '[data-lk="build"]')));
 
     /* 旧約 */
     await page.goto(base + '/prep/gen/1-1-5'); await wsReady(page);
