@@ -125,3 +125,7 @@ SW シェルの版は 17 → 18（prep-workbench.html・compare-page.js を対�
 ## 追記（キュー #869）
 
 ワークスペースを開いた最初の箇所だけは、押さなくてもチップに入る（本人指示）。移った先は従来どおり押したときだけ。詳細は [fishgate-device-check-869.md](fishgate-device-check-869.md)。
+
+## 追記（キュー #880）
+
+画面の上端の帯と、最初の箇所の自動追加（#869）は廃止した。残した箇所は箇所シートの中にある。今の形は [fishgate-kept-places-880.md](fishgate-kept-places-880.md)。上の記述は当時の記録。

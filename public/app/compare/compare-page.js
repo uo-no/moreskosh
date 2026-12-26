@@ -549,8 +549,6 @@
     if (mob) { renderMobileBar(books, b, bookOpts, vOpts); syncLook(); return; }
     const dl = $('#cmp-dockl');
     if (dl) { dl.innerHTML = ''; dl.hidden = true; }
-    renderBackRow();
-    renderChips();   /* #727：PC では箇所チップの列を出さない（隠すだけ。残した箇所は端末に残る） */
     /* #660：上部は3つの区画。左＝FishGate（ホーム＝ダッシュボードへの導線）、中央＝箇所指定、右＝調べる・書き出す・アカウント（#771：記録は右の欄のタブだけ）。
        主作業の出口「書き出す」だけを黒いピルにする */
     $('#cmp-bar').innerHTML = `
@@ -579,7 +577,7 @@
      上部バーは無い（本文が画面の上端から始まる）。操作は画面下に浮くピルの重なり（Apple Music のナビの上下の形）：
        ナビの上＝切り替えの帯（読む画面だけ。#775：renderPanel。閉じているあいだは左端に箇所のボタン）、
        ナビの行＝左に丸ボタン「…」（頻度の低い操作のメニュー）、右に下部ナビのピル（#cmp-mnav）。
-       戻る（検索結果・並行箇所などから開く前の箇所へ）は、戻り先があるあいだだけ画面の上に行を出す（renderBackRow。#869 で「…」の左の丸ボタンから移した）。
+       戻る（検索結果・並行箇所などから開く前の箇所へ）は、戻れるあいだだけ「…」がその場で「←」に替わる（dockLeftHtml。#880 で画面の上の行から移した）。
      #cmp-bar は見えない入れ物として、シート（箇所・メニュー・書き出す）だけを持つ（シートは画面に固定して出す）。
      #725・#808：箇所シートは書 → 章 → 節の順に1面ずつ（章と節は5列の数字の格子。PC の select とは別の部品。移る処理は同じ navigate） */
   const ICO = (name, size, extra) => (window.PrepIcons ? window.PrepIcons.svg(name, Object.assign({ size: size || 20 }, extra || {})) : '');
@@ -605,25 +603,17 @@
     const p = placeBandParts();
     return `<button type="button" class="cmp-place-b" data-act="place" aria-haspopup="dialog" aria-expanded="${!!S.placeOpen}" aria-controls="cmp-place" title="箇所を選ぶ（書・章・節・前後の範囲）"><span class="cmp-place-t"><span class="cmp-place-n${p.name.length <= 2 ? ' is-short' : ''}">${esc(p.name)}</span><span class="cmp-place-r">${esc(p.num)}</span></span>${ICO('down', 16)}</button>`;
   }
-  /* ナビの行の左の丸ボタン「…」 */
+  /* ナビの行の左の丸ボタン。ふだんは「…」（メニュー）。#880（本人の決定）：相互参照・検索結果・箇所シート・残した箇所などから移ってきて、
+     戻れるあいだだけ、同じ場所が「←」（戻る。濃い色）に替わる。戻り先が無くなると「…」に戻る。
+     戻るは1つだけ：検索結果から開いたときは検索結果へ（直前の画面）、それ以外は元の箇所へ */
   function dockLeftHtml() {
-    return `<button type="button" class="cmp-cbtn cmp-more-b" data-act="settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-settings" aria-label="メニュー（アカウント・使い方・FishGateについて）" title="メニュー">${ICO('more', 24)}</button>`;
-  }
-  /* #869：相互参照・検索結果などから移ってきたあいだだけ、画面の上に［← 元の箇所へ戻る｜今の箇所］の1行を出す（スマホ幅）。
-     戻るは1つだけ：検索結果から開いたときは検索結果へ（直前の画面）、並行箇所・相互参照から開いたときは元の箇所へ */
-  function renderBackRow() {
-    const el = $('#cmp-backrow');
-    if (!el) return;
-    const on = isMobile() && !gated && !!S.ref && !!(S.searchBack || S.linkBack);
-    el.hidden = !on;
-    if (!on) { el.innerHTML = ''; return; }
     const b = S.linkBack;
-    const to = S.searchBack ? '検索結果' : chipLabel(CD.placePath(b.span || b.ref));
-    const inner = `${ICO('back', 20)}<span class="cmp-backrow-t"><span class="cmp-backrow-l">${esc(to)}</span><span>へ戻る</span></span>`;
-    el.innerHTML = (S.searchBack
-      ? `<a class="cmp-linkback cmp-searchback app-btn app-btn--sm" href="${esc(S.searchBack)}" data-search-back title="検索結果に戻る（Greekn）" aria-label="検索結果に戻る">${inner}</a>`
-      : `<button type="button" class="cmp-linkback app-btn app-btn--sm" data-act="link-back" title="${esc(b.label)}へ戻る" aria-label="${esc(b.label)}へ戻る">${inner}</button>`)
-      + `<span class="cmp-backrow-now"><span class="app-vh">今の箇所：</span>${esc(placeShortName())}</span>`;
+    if (S.searchBack) return `<a class="cmp-cbtn cmp-linkback cmp-searchback" href="${esc(S.searchBack)}" data-search-back title="検索結果に戻る（Greekn）" aria-label="検索結果に戻る">${ICO('back', 24)}</a>`;
+    if (b) {
+      const l = `元の箇所（${esc(chipLabel(b.path || CD.placePath(b.span || b.ref)))}）へ戻る`;
+      return `<button type="button" class="cmp-cbtn cmp-linkback" data-act="link-back" title="${l}" aria-label="${l}">${ICO('back', 24)}</button>`;
+    }
+    return `<button type="button" class="cmp-cbtn cmp-more-b" data-act="settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-settings" aria-label="メニュー（アカウント・使い方・FishGateについて）" title="メニュー">${ICO('more', 24)}</button>`;
   }
   function renderMobileBar(books, b, bookOpts, vOpts) {
     const open = !!S.placeOpen;
@@ -637,6 +627,7 @@
         <div class="cmp-sheet-bg" data-act="place-close"></div>
         <div class="cmp-sheet-p cmp-pk-p">
           <div class="cmp-sheet-h"><b id="cmp-place-h">箇所</b><span class="cmp-pk-sel" id="cmp-pk-sel" aria-live="polite"></span><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-act="place-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>
+          <div class="cmp-chips" id="cmp-chips" role="region" aria-label="残した箇所"></div>
           <div class="cmp-pk-steps" id="cmp-pk-steps" role="group" aria-label="選ぶもの">${['book', 'ch', 'v'].map((k) => `<button type="button" class="cmp-pk-step app-menu-item" data-act="pk-step" data-v="${k}" aria-controls="cmp-pk-${k}"></button>`).join('')}</div>
           <p class="cmp-pk-hint" id="cmp-pk-hint" hidden>始めの節、続けて終わりの節を押すと範囲になります。</p>
           <div class="cmp-pk-cols">
@@ -655,21 +646,23 @@
       </div>`;
     if (open && S.pk) pkRender();
     const dl = $('#cmp-dockl');
-    if (dl) { dl.innerHTML = dockLeftHtml(); dl.hidden = false; }
-    renderBackRow();
+    if (dl) {
+      const had = dl.contains(document.activeElement);
+      dl.innerHTML = dockLeftHtml(); dl.hidden = false;
+      if (had) dl.firstElementChild.focus({ preventScroll: true });   /* #880：戻るを押した後、焦点は替わった「…」へ */
+    }
     /* 「…」のアカウントの円形のアバター：画像が読めなければ頭文字に戻す（#719 の上部バーのアバターと同じ） */
     if (window.PrepIcons) window.PrepIcons.bindAvatar($('#cmp-macct .cmp-avatar'), window.Account && window.Account.user ? window.Account.user() : null);
     /* 帯の箇所名も写し直す（箇所を移ったとき・シートの開閉） */
     document.querySelectorAll('#cmp-pn .cmp-place-b').forEach((x) => { x.outerHTML = placeBtnHtml(); });
-    renderChips();   /* #727：箇所チップの列（今開いている箇所のチップを濃くする） */
+    renderChips();   /* #880：箇所シートの中の「残した箇所」 */
   }
-  /* ───────── #727：箇所チップ（スマホ幅だけ）─────────
-     残しておきたい箇所を、画面の上端の列に［箇所名 ×］のチップで並べる（横スクロール、スクロールバーなし）。
-       ・#869（本人指示）：ワークスペースを開いた最初の箇所（ホームの入力欄・続きからなど）は、押さなくても残した箇所に入れる（chipFirst）。
-         その後に箇所シート・相互参照などで移った箇所は、「＋ この箇所を残す」を押したときだけ入る。読み込み直し・検索から戻ったときは入れ直さない。
-       ・今開いている箇所のチップは濃くする（現在地）。下部のピルの箇所名が「今開いている箇所」。
-       ・チップを押すとその箇所へ移る（移る処理は箇所シートと同じ navigate。材料・記録の対象は箇所に追随する）。×で外す。
-       ・チップが1つも無いときは列を出さない。列の右端にアカウントのアバター（押すと「…」のメニューのアカウントを開く）。
+  /* ───────── #727・#880：残した箇所（スマホ幅だけ）─────────
+     残しておきたい箇所を、箇所シートの上のほうに［箇所名 ×］のチップで並べる（横スクロール、スクロールバーなし）。
+       ・#880（本人指示）：画面の上端の帯はやめて、箇所シート（下の帯の箇所名）の中へ移した。最初の箇所の自動追加（#869）もやめ、
+         「＋ この箇所を残す」を押したときだけ入る。元の箇所へは「…」の場所に出る「←」で戻る（jumpBack）。
+       ・今開いている箇所のチップは濃くする（現在地）。残していない間だけ「＋ この箇所を残す」を出す。
+       ・チップを押すとその箇所へ移ってシートを閉じる（材料・記録の対象は箇所に追随する）。×で外す。
      箇所は箇所URLのパス（/prep/rom/3-21-26・章全体 /prep/jhn/1・章またぎ /prep/luk/1-1-2-3）で持つ。
      保存はこの端末の localStorage（CHIPS_KEY）だけ。アカウントへは送らない */
   const CHIPS_KEY = 'prep_place_chips_v1';
@@ -703,49 +696,39 @@
   }
   function renderChips() {
     const el = $('#cmp-chips');
-    if (!el) return;
-    const off = () => { el.innerHTML = ''; el.hidden = true; };
-    if (!isMobile() || gated || !S.ref) { off(); return; }
+    if (!el || !S.ref) return;
     const now = placePathNow();
-    const kept = chipsLoad() || [];   /* #728：最初の1回の自動保存は撤廃（残すのは明示の操作だけ。保存済みの一覧はそのまま読む） */
+    const kept = chipsLoad() || [];
     const isKept = kept.includes(now);
     const sc = el.querySelector('.cmp-chips-l');
-    const keepLeft = sc ? sc.scrollLeft : 0;
-    const nl = esc(chipLabel(now));
-    /* #801：今いる箇所の名前は帯の左端のボタンに任せ、この行には「残した箇所」だけを並べる。今の箇所を残していない間だけ、左端に「＋ この箇所を残す」を出す（残したあとはその箇所が残した箇所のチップとして並び、×で外せる） */
-    const addBtn = isKept ? '' : `<button type="button" class="cmp-chip-keep app-btn app-btn--sm" data-act="chip-add" data-path="${esc(now)}" aria-label="${nl}を残す">＋ この箇所を残す</button>`;
-    el.innerHTML = `<span class="cmp-chips-h" id="cmp-chips-h">箇所</span>${addBtn}<div class="cmp-chips-l" role="list" aria-labelledby="cmp-chips-h">${kept.map((p) => {
+    const keepLeft = sc ? sc.scrollLeft : null;
+    /* #801：今の箇所を残していない間だけ「＋ この箇所を残す」を出す（残したあとはチップとして並び、×で外せる） */
+    const addBtn = isKept ? '' : `<button type="button" class="cmp-chip-keep app-btn app-btn--sm" data-act="chip-add" aria-label="${esc(chipLabel(now))}を残す">＋ この箇所を残す</button>`;
+    const chip = (p) => {
       const l = esc(chipLabel(p));
       const cur = p === now;
       return `<span class="cmp-chip${cur ? ' is-cur' : ''}" role="listitem"><button type="button" class="cmp-chip-b" data-act="chip-go" data-path="${esc(p)}"${cur ? ' aria-current="location"' : ''} title="${l}を開く">${l}</button>`
         + `<button type="button" class="cmp-chip-x" data-act="chip-x" data-path="${esc(p)}" aria-label="${l}を残した箇所から外す" title="外す">${ICO('close', 16)}</button></span>`;
-    }).join('')}</div>`
-      + `<button type="button" class="cmp-chips-av" data-act="chip-acct" aria-haspopup="dialog" aria-controls="cmp-settings" aria-label="アカウント（契約の状態・学生の申告・ログアウト）" title="アカウント"><span class="cmp-avatar fg-av" aria-hidden="true">${avatarHtml()}</span></button>`;
-    el.hidden = false;
-    if (window.PrepIcons) window.PrepIcons.bindAvatar(el.querySelector('.cmp-chips-av'), window.Account && window.Account.user ? window.Account.user() : null);
-    /* 横の位置は描き直しの前を保つ。箇所が替わったときは、今の箇所のチップを見える位置へ寄せる（#869） */
+    };
+    el.innerHTML = `<div class="cmp-chips-top">${kept.length ? '<span class="cmp-chips-h" id="cmp-chips-h">残した箇所</span>' : ''}${addBtn}</div>`
+      + (kept.length ? `<div class="cmp-chips-l" role="list" aria-labelledby="cmp-chips-h">${kept.map(chip).join('')}</div>` : '');
+    /* 横の位置は描き直しの前を保つ。描き始めは、今の箇所のチップを見える位置へ寄せる */
     const l2 = el.querySelector('.cmp-chips-l');
-    l2.scrollLeft = keepLeft;
-    if (chipsAt !== now + isKept) { chipsAt = now + isKept; showInRow(l2, l2.querySelector('.is-cur')); }
+    if (!l2) return;
+    if (keepLeft != null) l2.scrollLeft = keepLeft;
+    else showInRow(l2, l2.querySelector('.is-cur'));
   }
-  /* 開き始めの1回だけ。同じ履歴の項目の読み込み直し（history.state.ws。navigateDone が付ける）・検索の行き帰りは「開き始め」に数えない */
-  let firstOpen = true;
-  function chipFirst(path) {
-    const first = firstOpen && !(history.state && history.state.ws);
-    firstOpen = false;
-    if (!first || !isMobile() || searchCtx || tokenHash) return;
-    try { if (document.referrer && SEARCH_URL_RE.test(new URL(document.referrer).pathname)) return; } catch (_) { /* 静寂 */ }
-    const list = chipsLoad() || [];
-    if (!list.includes(path)) chipsSave(list.concat(path));
-  }
-  let chipsAt = '';
   function chipKeep() {
     const now = placePathNow();
     const list = chipsLoad() || [];
     if (!list.includes(now)) list.push(now);
     if (!chipsSave(list)) { showToast('この端末に保存できませんでした。'); return; }
     renderChips();
-    showToast(`${chipLabel(now)} を上に残しました`);
+    const l2 = $('#cmp-chips .cmp-chips-l');
+    const cur = l2 && l2.querySelector('.is-cur');
+    showInRow(l2, cur);
+    if (cur) cur.querySelector('.cmp-chip-b').focus({ preventScroll: true });   /* 押したボタンは消えるので、足したチップへ */
+    showToast(`${chipLabel(now)} を残しました`);
   }
   function chipRemove(path, focusAfter) {
     const list = (chipsLoad() || []).filter((x) => x !== path);
@@ -755,23 +738,24 @@
     chipsSave(list);
     renderChips();
     if (!focusAfter) return;
-    /* ×で外したら、同じ並びの位置のチップへ焦点を移す（現在地のチップは常にあるので、無くなることはない） */
+    /* ×で外したら、同じ並びの位置のチップ（無ければ「＋ この箇所を残す」）へ焦点を移す */
     const bs = el ? [...el.querySelectorAll('.cmp-chip-b')] : [];
-    const f = bs[Math.min(Math.max(i, 0), bs.length - 1)] || root.querySelector('.cmp-more-b');
+    const f = bs[Math.min(Math.max(i, 0), bs.length - 1)] || $('#cmp-chips .cmp-chip-keep') || $('#cmp-place [data-act="place-close"].cmp-ibtn');
     if (f) f.focus({ preventScroll: true });
   }
-  /* チップの箇所へ移る（箇所シートの「開く」と同じ移り方。戻る先・検索結果の戻り先は持ち越さない） */
+  /* チップの箇所へ移る（箇所シートの「開く」と同じ移り方）。シートは閉じる */
   async function chipGo(path) {
-    if (S.ref && path === placePathNow()) return;
     const p = CD.parsePlacePath(path, bookList());
     if (!p) return;
-    if (S.placeOpen) setPlaceSheet(false);
+    const back = jumpBack();   /* シートを閉じる前の画面の状態を控える */
+    setPlaceSheet(false);
+    if (path === placePathNow()) return;
     if (p.ch2 != null) {
-      S.linkBack = null; S.searchBack = null; S.searchHit = '';
+      S.linkBack = back; S.searchBack = null; S.searchHit = '';
       S.span = { book: p.book, ch: p.ch, from: p.from, ch2: p.ch2, to2: p.to2 };
       loadSpanCollected();
-      await navigate(spanSegment(p.ch), { keepSpan: true });
-    } else await navigate(p);
+      await navigate(spanSegment(p.ch), { keepSpan: true, prune: true });
+    } else await navigate(p, { linkBack: back, prune: true });
   }
   /* ───────── #725・#808：箇所シートの選択 ─────────
      開くと章の面（今の章が分かる）。書の面・節の面へは上の［書｜章｜節］でも移れる。
@@ -905,8 +889,9 @@
       pkRender();
     } else if (act === 'pk-go') {
       const r = p.from == null ? { book: p.book, ch: p.ch, from: 1, to: Infinity } : { book: p.book, ch: p.ch, from: p.from, to: p.to };
+      const back = jumpBack();
       setPlaceSheet(false);
-      navigate(r);
+      navigate(r, { linkBack: back, prune: true });
     }
   }
   function setPlaceSheet(open) {
@@ -916,6 +901,7 @@
     if (S.placeOpen) { pkInit(); pkRender(['#cmp-pk-ch']); }
     else S.pk = null;
     if (sh) sh.hidden = !S.placeOpen;
+    if (S.placeOpen) { const c = $('#cmp-chips'); if (c) c.innerHTML = ''; renderChips(); }   /* #880：今の箇所のチップが見える位置から */
     if (b) b.setAttribute('aria-expanded', String(S.placeOpen));
     if (S.placeOpen) pkFocus();
     else if (b && sh && sh.contains(document.activeElement)) b.focus({ preventScroll: true });
@@ -3274,7 +3260,7 @@
     if (act === 'import') mineImport(body);
     else if (act === 'review') mineImport(body, { review: true });
     else if (act.startsWith('rv-')) mineReviewOp(act, Number(mb.dataset.i), body);
-    else if (act === 'goto' && mb.dataset.ref) { const r = CD.parseRef(mb.dataset.ref, bookList()); mineGoto = null; minePopClose({ restore: false }); if (r) navigate(r); }
+    else if (act === 'goto' && mb.dataset.ref) { const r = CD.parseRef(mb.dataset.ref, bookList()); mineGoto = null; minePopClose({ restore: false }); if (r) navigate(r, { linkBack: jumpBack(), prune: true }); }
     else if (act === 'delete' && label != null) mineAskDelete(mb, label);
     else if (act === 'delete-yes' && label != null) mineDelete(label);
     else if (act === 'delete-no') { const li = mb.closest('li'); mb.closest('.cmp-mine-ask').remove(); const d = li && li.querySelector('[data-mine="delete"]'); if (d) d.focus(); }
@@ -3726,8 +3712,16 @@
     }
     else if (!S.ot && inspIdx() >= 0) openInspector({ tab: w.insp.tab, dist: w.insp.dist });
     if (S.ot && w.coll) setOtColl(true);
+    anchorBack(w.at);
     if (w.sel) selectTokenKey(w.sel);
     else if (w.verse != null) selectVerse(w.verse);
+  }
+  /* 土台の本文を、控えた位置に戻す（読み込み中なら、描いた後に当てる） */
+  function anchorBack(at) {
+    const body = baseBody();
+    if (!at || !body) return;
+    if (body.querySelector(':scope > .cmp-loading')) S.anchors = { gen: S.gen, map: { [body.closest('.cmp-pane').dataset.unit]: at } };
+    else applyAnchor(body, at);
   }
   /* #777（スマホ幅）：調べた結果から移る前のパネル（検索の条件・結果・プレビュー）と、土台の本文の位置。
      控えは画面の中だけに持つ（再読み込みの後は、履歴の項目に残した探し方で調べ直す） */
@@ -3738,11 +3732,8 @@
     return Object.assign(viewNow(), { pnR: S.pnR, at: body ? captureAnchor(body) : null, lkq: { q: JSON.parse(JSON.stringify(snap.q)), vid: snap.vid } });
   }
   function lookViewBack(b) {
-    const w = b.view, snap = lkSnaps.get(b), body = baseBody();
-    if (w.at && body) {
-      if (body.querySelector(':scope > .cmp-loading')) S.anchors = { gen: S.gen, map: { [body.closest('.cmp-pane').dataset.unit]: w.at } };
-      else applyAnchor(body, w.at);
-    }
+    const w = b.view, snap = lkSnaps.get(b);
+    anchorBack(w.at);
     if (w.sel) selectTokenKey(w.sel);
     else if (w.verse != null) selectVerse(w.verse);
     if (snap) LKUI.restore(snap);
@@ -3750,12 +3741,39 @@
     if (w.pnR && S.panel) { S.pnR = w.pnR; panelHeight(w.pnR); }
     if (!snap && w.lkq) LKUI.rerun(w.lkq);
   }
+  /* #880：箇所シート・残した箇所・取り込みの知らせ（その箇所を開く）から別の箇所へ移るときの戻り先。
+     並行箇所・相互参照と同じ S.linkBack に載せ、前の戻り先は prev でつなぐ。同じ箇所は1つだけ持つ（往復しても溜まらない）。
+     移った先と同じ箇所は、移った後に pruneBacks で外す */
+  const placeKeyOf = (b) => CD.placePath(b.span || b.ref);
+  function dropBacks(b, off) {
+    if (!b) return null;
+    const prev = dropBacks(b.prev, off);
+    if (off(b)) return prev;
+    if (prev === (b.prev || null)) return b;
+    const c = Object.assign({}, b, { prev });
+    if (lkSnaps.has(b)) lkSnaps.set(c, lkSnaps.get(b));
+    return c;
+  }
+  function jumpBack() {
+    const here = { ref: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null };
+    const body = baseBody(), key = placeKeyOf(here);
+    return Object.assign(here, {
+      jump: true, path: placePathNow(), label: placeNameOf(S.span || S.ref),
+      view: Object.assign(viewNow(), { at: body ? captureAnchor(body) : null }),
+      sb: S.searchBack, sh: S.searchHit, prev: dropBacks(S.linkBack, (b) => placeKeyOf(b) === key),
+    });
+  }
+  /* 今いる箇所と同じ戻り先は外す（調べた結果の戻り先 lk は、箇所を選んで移ったとき（all）だけ） */
+  function pruneBacks(all) {
+    const key = placeKeyOf({ ref: S.ref, span: S.span });
+    S.linkBack = dropBacks(S.linkBack, (b) => (all || !b.lk) && placeKeyOf(b) === key);
+  }
   /* 箇所を開く（この画面で）。元の箇所を控えて、箇所バーの「← 戻る」で戻れるようにする */
   function linkGo(label) {
     const r = CL && CL.placeOf(label);
     if (!r || !bookList().some((b) => b.key === r.book)) return;
     const back = { ref: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null, label: placeText(S.ref), view: viewNow() };
-    if (S.linkBack && S.linkBack.lk) back.prev = S.linkBack;   /* #739：調べた結果の節から相互参照を開いても、調べ始めた箇所まで戻れる */
+    if (S.linkBack && (S.linkBack.lk || lookBacks().some((b) => b.jump))) back.prev = S.linkBack;   /* #739：調べた結果の節から相互参照を開いても、調べ始めた箇所まで戻れる。#880：箇所シートなどで移る前の箇所も同じ */
     navigate(r, { linkBack: back });
   }
   async function linkBackGo() {
@@ -3765,7 +3783,7 @@
     S.searchBack = null; S.searchHit = '';
     /* #739：前の戻り先（prev）があれば、戻った先でまた使えるように渡す。面（unit）は、開く前に出していた本文のタブに戻す */
     if (b.unit) { textUnitTo(b.unit); if (isMobile()) setPanel(null); }
-    if (b.span) { S.span = b.span; S.linkBack = b.prev || null; await navigate(b.ref, { keepSpan: true }); }
+    if (b.span) { S.span = b.span; S.linkBack = b.prev || null; loadSpanCollected(); await navigate(b.ref, { keepSpan: true }); }
     else await navigate(b.ref, { linkBack: b.prev || null, searchBack: b.sb || null, searchHit: b.sh || '' });
     if (b.view && b.view.lkq && isMobile()) lookViewBack(b);
     else if (b.view) viewBack(b.view);
@@ -5686,14 +5704,8 @@
     else if (act === 'settings-close') { setSettingsOpen(false); const sb = settingsBtn(); if (sb) sb.focus({ preventScroll: true }); }   /* #723：「…」のメニューの×・背景 */
     else if (act === 'm-acct' || act === 'm-about') toggleMenuSub(b);
     else if (act === 'chip-go') chipGo(b.dataset.path);
-    else if (act === 'chip-add') chipKeep();   /* #801：チップ行の「＋ この箇所を残す」 */
+    else if (act === 'chip-add') chipKeep();   /* #801：「＋ この箇所を残す」 */
     else if (act === 'chip-x') chipRemove(b.dataset.path, true);
-    else if (act === 'chip-acct') {   /* #727：列の右端のアバター＝「…」のメニューのアカウントを開いた形 */
-      closeExport();
-      setSettingsOpen(true);
-      const ab = $('#cmp-settings [data-act="m-acct"]');
-      if (ab) { if (ab.getAttribute('aria-expanded') !== 'true') toggleMenuSub(ab); ab.focus({ preventScroll: true }); }
-    }
     else if (act === 'm-logout') { const A1 = acct(); b.disabled = true; Promise.resolve(A1 && A1.signOut ? A1.signOut('local') : null).catch(() => {}).then(() => location.reload()); }
     else if (act === 'export-close') closeExport(true);
     else if (act === 'look') setLook(b.dataset.look === 'lookup');
@@ -5704,8 +5716,6 @@
   bar.addEventListener('click', barAct);
   /* #723：ナビの行の左の丸ボタン（戻る・「…」）も同じ処理 */
   if ($('#cmp-dockl')) $('#cmp-dockl').addEventListener('click', barAct);
-  if ($('#cmp-backrow')) $('#cmp-backrow').addEventListener('click', barAct);   /* #869：戻るの行 */
-  if ($('#cmp-chips')) $('#cmp-chips').addEventListener('click', barAct);   /* #727：箇所チップの列 */
   if ($('#cmp-look')) $('#cmp-look').addEventListener('click', barAct);   /* #738：本文／調べる */
   if ($('#cmp-lookup')) $('#cmp-lookup').addEventListener('click', barAct);
   bar.addEventListener('change', (e) => {
@@ -5738,7 +5748,7 @@
     if (!e.target.closest('.cmp-tmenu, .cmp-tmenu-b')) closeTextMenus();
     if (!e.target.closest('.cmp-view, .cmp-view-b')) setViewOpen(false);
     const p = $('#cmp-settings');
-    if (p && !p.hidden && !e.target.closest('#cmp-settings, [data-act="settings"], [data-act="chip-acct"]')) {
+    if (p && !p.hidden && !e.target.closest('#cmp-settings, [data-act="settings"]')) {
       p.hidden = true;
       const b = settingsBtn();
       if (b) b.setAttribute('aria-expanded', 'false');
@@ -5767,10 +5777,10 @@
       const vs = S.ot ? await otVerses(n.book, n.ch) : CD.verseNumbers(await getJson(chapterUrl(n.book, n.ch)));
       const lv = vs[vs.length - 1] || 1;
       const len = -n.from;
-      navigate({ book: n.book, ch: n.ch, from: Math.max(1, lv - len + 1), to: lv });
+      navigate({ book: n.book, ch: n.ch, from: Math.max(1, lv - len + 1), to: lv }, { linkBack: S.linkBack, prune: true });
       return;
     }
-    navigate(n);
+    navigate(n, { linkBack: S.linkBack, prune: true });   /* #880：続けて読む移動なので戻り先は足さない。持っている戻り先はそのまま（元の箇所へ戻れる） */
   }
 
   /* ───────── モバイルの下部ナビ（#775：ホーム／読む／書き出す） ───────── */
@@ -6452,7 +6462,7 @@
     if (!o.keepSpan) { S.searchBack = o.searchBack || null; S.searchHit = o.searchHit || ''; }   /* #695：検索結果から開いたときだけ（他の操作で移ると消える） */
     if (isOT(r.book)) {
       if (!(await navigateOT(r, o.strict))) return;
-      return navigateDone();
+      return navigateDone(o.prune);
     }
     const tokens = await getJson(chapterUrl(r.book, r.ch));
     if (!Array.isArray(tokens) || !tokens.length) { showError(isOffline() ? 'オフラインのため、この箇所は開けません。まだ端末に保存されていない箇所です。接続してから開いてください。' : 'この箇所の本文データを読み込めませんでした。'); return; }
@@ -6479,7 +6489,7 @@
       AppState.location.book = sb || { key: S.ref.book };
       AppState.location.chapter = S.ref.ch;
     } catch (_) { /* 参照できなくても本文・辞書は出る */ }
-    return navigateDone();
+    return navigateDone(o.prune);
   }
   /* 開いている範囲が章全体か */
   function wholeChapterNow() {
@@ -6496,15 +6506,15 @@
     const u = window.ShelfLink.url(window.ShelfLink.get(), S.span || S.ref, !S.span && wholeChapterNow());
     if (u) window.open(u, '_blank', 'noopener');
   }
-  async function navigateDone() {
+  async function navigateDone(prune) {
     if (gated) return;  /* 読み込みの途中でログアウトした：案内のままにする（#588） */
     /* 箇所URL（#643）：画面の中で箇所を移ると、URL もその箇所のパスに替える（履歴は積まない）。
        章またぎで開いている間は、章またぎのパスのまま。章全体を開いているときは章のみの形（/prep/luk/1） */
     const path = placePathNow();
     /* #695：検索結果から開いている間は、検索結果へ戻る先（?s=）とヒットの語（&w=）を URL に残す（再読み込み・ブラウザの「戻る」でも保つ） */
     /* #739：調べた結果から開いている間は、元の箇所を履歴の項目に持たせる（再読み込みしても戻れる。URL には出さない） */
-    chipFirst(path);   /* #869：最初に開いた箇所は、残した箇所に入れる（下の印を付ける前に見る） */
-    history.replaceState(Object.assign({ ws: 1 }, lookBacks().some((b) => b.lk) ? { lkBack: S.linkBack } : null), '', path + searchCtxQuery());
+    pruneBacks(prune);   /* #880 */
+    history.replaceState(Object.assign({ ws: 1 }, lookBacks().some((b) => b.lk || b.jump) ? { lkBack: S.linkBack } : null), '', path + searchCtxQuery());
     /* #646：最後に開いた箇所（端末だけ）。ダッシュボードの下部ナビの「本文・語・集めたもの」が、ここへ戻る先に使う */
     try { localStorage.setItem(LAST_PLACE_KEY, path); localStorage.setItem(LAST_PLACE_AT_KEY, String(Date.now())); } catch (_) { /* 静寂 */ }
     closeMemo({ focus: false });   /* #740：箇所を移ったらシートは閉じる（書きかけは節ごとに残る） */
@@ -6575,6 +6585,7 @@
       if (!CD.rangeExists({ from: 1, to: place.to2 }, vs2)) { showNotFound(); return; }
       S.span = { book: place.book, ch: place.ch, from: place.from, ch2: place.ch2, to2: place.to2 };
       loadSpanCollected();
+      if (history.state && history.state.lkBack && history.state.lkBack.ref) S.linkBack = history.state.lkBack;   /* #880：再読み込みしても戻れる */
       await navigate(spanSegment(place.ch), { keepSpan: true, strict: true });
     } else {
       /* #695：Greekn の検索結果から開いたとき（?s=…）は、元の箇所（箇所バーの「← 戻る」）と検索結果へ戻る先を持ち、ヒットの語を選ぶ */
@@ -6676,7 +6687,7 @@
     S.look = false; root.classList.remove('is-look');
     closeMemo({ focus: false });
     main.querySelectorAll('.cmp-memofab').forEach((b) => b.remove());
-    for (const id of ['#cmp-bar', '#cmp-chips', '#cmp-backrow', '#cmp-look', '#cmp-lookup', '#cmp-span', '#cmp-mnav', '#cmp-hint', '#cmp-dockl']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
+    for (const id of ['#cmp-bar', '#cmp-look', '#cmp-lookup', '#cmp-span', '#cmp-mnav', '#cmp-hint', '#cmp-dockl']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
     main.className = 'cmp-main';
     main.style.cssText = '';
   }

@@ -16,6 +16,9 @@
 <!-- /build は独立したサービスとして、BibleGreen とは別のアイコン・ホーム画面名を持つ（#546）。この画面の head だけに効く。 -->
 <link rel="apple-touch-icon" href="/icons/build-apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="FishGate">
+<!-- #880：ホーム画面から開いたときの上端。色は --fg-y-bg と同じ値（meta では変数を使えない）。Safari で開いたときの色は変えないよう media で絞る -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(display-mode: standalone)" content="#f9f8f6">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/layout.css">
@@ -66,7 +69,6 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-dash, .cmp-unit-s { font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-hint { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border); background: var(--bg-inset); font-size: var(--text-caption); color: var(--text-main); }
 .cmp-hint[hidden], .cmp-bar[hidden], .cmp-mnav[hidden] { display: none; }
-.cmp-chips, .cmp-backrow { display: none; }   /* #727：箇所チップの列はスマホ幅だけ（PC は出さない） */
 
 /* #738：読むの中の切り替え［本文｜調べる］。PC は箇所バー、スマホ幅は箇所チップの下の1行（.cmp-look）。
    「調べる」の面は本文の面の位置に重ねる（本文は visibility で隠すだけ＝選択・材料・スクロールの位置を保つ） */
@@ -666,7 +668,8 @@ a.cmp-btn { text-decoration: none; }
      高さ：ナビ 56px（下の余白 max(8px, safe-area)）、その上 8px あけて箇所のピル 52px（#724：44px から拡大。中身のタップ領域 44px・文字 14.4px＝BibleGreen 下部ピルと同寸）。本文はピルの下へ続き、末尾にその分の余白を取る */
   body, .cmp-root { --nav-b: max(8px, env(safe-area-inset-bottom, 0px)); --nav-h: 56px; --pill-h: 52px; --dock-gap: 8px; --dock-x: calc(12px + env(safe-area-inset-left, 0px)); }
   .cmp-bar { display: block; min-height: 0; height: 0; padding: 0; border: 0; overflow: visible; }
-  .cmp-main { padding-top: env(safe-area-inset-top, 0px); }
+  /* #880：上端の安全域は画面の列ごと下げる（章の行などが一番上に来ることがあるため） */
+  .cmp-root { --top-b: env(safe-area-inset-top, 0px); padding-top: var(--top-b); }
   .cmp-body { padding: var(--space-xs) var(--space-sm) var(--space-lg); }
   .cmp-pane { border-left: none; border-right: none; }
 
@@ -751,38 +754,28 @@ a.cmp-btn { text-decoration: none; }
   .cmp-dockl:not([hidden]) { position: fixed; z-index: 30; left: var(--dock-x); bottom: var(--nav-b); display: flex; gap: var(--dock-gap); }
   .cmp-cbtn { flex: none; width: var(--nav-h); height: var(--nav-h); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--text-main); background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
   .cmp-cbtn:hover, .cmp-cbtn[aria-expanded="true"] { background: var(--fg-y-glass-hover); }
+  /* #880：戻れるあいだ「…」の場所に出る「←」。「…」と見分けがつくよう、地を主ボタンと同じ濃い色にする */
+  .cmp-cbtn.cmp-linkback, .cmp-cbtn.cmp-linkback:hover { background: var(--fg-btn); color: var(--fg-y-on-ochre); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .cmp-cbtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .cmp-root:has(.cmp-dockl:not([hidden])) .cmp-mnav.pnav:not(:empty) { left: calc(var(--dock-x) + var(--nav-h) + var(--dock-gap)); }
   /* #725：シート（箇所・材料・「…」のメニュー）を開いている間は、ナビの行（丸ボタン・下部ナビ）を隠す。
      材料のシートは本文の見出しかパネル（z-index 28）の中にあり、そのままではナビ（30）がシートの下端に重なる */
   .cmp-root:has(#cmp-place:not([hidden]), #cmp-settings.cmp-msheet:not([hidden]), .cmp-pane .cmp-tmenu.cmp-sheet-p:not([hidden])) > :is(.cmp-mnav, .cmp-dockl) { visibility: hidden; }
 
-  /* ── #727：箇所チップの列（画面の上端）。残した箇所を［箇所名 ×］のチップで横に並べ、横スクロールで選ぶ（スクロールバーは出さない）。
-     今開いている箇所のチップは濃く（現在地）。右端にアカウントのアバター。チップが無いときは列ごと出さない（hidden）。
-     本文の面の上の段（画面の列の中）なので、本文はその下から始まる。語の詳細（全画面）では出さない ── */
-  .cmp-chips:not([hidden]) { flex: none; display: flex; align-items: center; gap: var(--space-xs); padding: calc(4px + env(safe-area-inset-top, 0px)) var(--space-sm) 4px; background: var(--bg); border-bottom: 1px solid var(--border-soft); }
-  .cmp-root:has(> .cmp-chips:not([hidden])) .cmp-main { padding-top: 0; }
-  .cmp-chips-l { flex: 1 1 auto; min-width: 0; display: flex; gap: var(--space-xs); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  /* ── #727・#880：残した箇所（箇所シートの上のほう）。［箇所名 ×］のチップを横に並べ、横スクロールで選ぶ（スクロールバーは出さない）。
+     今開いている箇所のチップは濃く（現在地）。1つも残していないときは「＋ この箇所を残す」だけ ── */
+  .cmp-chips { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); padding: var(--space-xs) 0; border-bottom: 1px solid var(--border-soft); }
+  .cmp-chips-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+  .cmp-chips-l { min-width: 0; display: flex; gap: var(--space-xs); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .cmp-chips-l::-webkit-scrollbar { display: none; }
   .cmp-chip { flex: none; display: inline-flex; align-items: center; height: 40px; border-radius: var(--radius-pill); background: var(--bg-panel); color: var(--text-main); }
   .cmp-chip-b { display: inline-flex; align-items: center; height: 40px; padding: 0 2px 0 var(--space-md); border: 0; border-radius: var(--radius-pill) 0 0 var(--radius-pill); background: transparent; color: inherit; font: inherit; font-size: var(--text-body); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .cmp-chip-x { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 40px; padding: 0 4px 0 0; border: 0; border-radius: 0 var(--radius-pill) var(--radius-pill) 0; background: transparent; color: var(--text-sub); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .cmp-chips-h { flex: none; font-size: var(--text-caption); color: var(--text-sub); font-weight: var(--weight-semibold); white-space: nowrap; }   /* #728：行の見出し「箇所」 */
+  .cmp-chips-h { font-size: var(--text-caption); color: var(--text-sub); font-weight: var(--weight-semibold); white-space: nowrap; }
   .cmp-chip.is-cur { background: var(--fg-btn); color: var(--fg-y-on-ochre); }
   .cmp-chip.is-cur .cmp-chip-x { color: var(--fg-y-on-ochre); }
   .cmp-chip-keep { flex: none; height: 40px; white-space: nowrap; }   /* #801：残していない間だけ出る「＋ この箇所を残す」 */
-  .cmp-chip-b:focus-visible, .cmp-chip-x:focus-visible, .cmp-chips-av:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-  .cmp-chips-av { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .cmp-chips-av .cmp-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-btn); color: var(--fg-y-on-ochre); font-size: var(--text-caption); font-weight: var(--weight-semibold); }   /* 円の形は「…」のアカウントのアバター（.cmp-macct-who .cmp-avatar）と同じ */
-
-  /* ── #869：相互参照・検索結果から移ってきたあいだの1行［← 元の箇所へ戻る｜今の箇所］。戻り先の名前が長いときはそこだけ「…」で省く ── */
-  .cmp-backrow:not([hidden]) { flex: none; display: flex; align-items: center; gap: var(--space-sm); padding: 2px var(--space-sm); background: var(--bg-panel); border-bottom: 1px solid var(--border-soft); }
-  .cmp-backrow .cmp-linkback { flex: 0 1 auto; min-width: 0; min-height: 40px; display: inline-flex; align-items: center; gap: 2px; text-decoration: none; font-size: var(--text-body); font-weight: var(--weight-semibold); }
-  .cmp-backrow .cmp-linkback > svg { flex: none; }
-  .cmp-backrow-t { display: flex; min-width: 0; }
-  .cmp-backrow-t > span:last-child { flex: none; }
-  .cmp-backrow-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .cmp-backrow-now { flex: none; margin-left: auto; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cmp-chip-b:focus-visible, .cmp-chip-x:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 
   /* ── #869：本文の上の言語のタブ。箇所チップと同じ型（［名前 ×］、いまのものは濃く、横スクロール）。末尾の「＋」（読むもののシートを開く。#876）は流れずに右端に残る ── */
   .cmp-ltabs { flex: 1 1 auto; min-width: 0; display: flex; gap: var(--space-xs); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
@@ -1108,14 +1101,22 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 @media (max-width: 760px) {
   .red-detail { max-height: 60%; margin: 0 calc(-1 * var(--space-sm)); padding: var(--space-sm); }
 }
+/* ───── #880：ホーム画面から開いたとき（standalone）の上下の端 ─────
+   iOS 26 は、画面の端に不透明な全幅の帯が無いと、端にモヤ（スクロールエッジ効果）をかける。この画面はページ自体が流れず、端に帯が無いので消えない。
+   上端は安全域（無ければ 12px）の帯を固定して中身をその分下げ、下端は下部ナビの後ろに帯を置く。色は面と同じなので帯としては見えない。
+   重なりは本文より上、切り替えの帯・パネル（28）・ナビ（30）・シート（44〜）より下。Safari で開いたとき・PC 幅には効かない */
+@media (max-width: 760px) and (display-mode: standalone) {
+  body, .cmp-root { --top-b: max(env(safe-area-inset-top, 0px), 12px); }
+  body::before, body:has(.cmp-mnav:not(:empty))::after { content: ''; position: fixed; left: 0; right: 0; z-index: 27; pointer-events: none; }
+  body::before { top: 0; height: var(--top-b); background: var(--bg-inset); }
+  body:has(.cmp-mnav:not(:empty))::after { bottom: 0; height: calc(var(--nav-b) + var(--nav-h)); background: var(--bg); }
+}
 </style>
 </head>
 <body>
 <div class="cmp-root" id="cmp-root">
   <h1 class="app-vh" id="cmp-h1" hidden></h1>
   <header class="cmp-bar" id="cmp-bar" aria-label="箇所"></header>
-  <div class="cmp-chips" id="cmp-chips" role="region" aria-label="残した箇所" hidden></div>
-  <div class="cmp-backrow" id="cmp-backrow" role="region" aria-label="戻る先と今の箇所" hidden></div>
   <div class="cmp-look" id="cmp-look" hidden></div>
   <div class="cmp-hint cmp-span" id="cmp-span" role="group" aria-label="章ごとの表示" hidden></div>
   <div class="cmp-hint" id="cmp-hint" role="note" hidden></div>

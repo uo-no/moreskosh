@@ -1,19 +1,16 @@
 #!/usr/bin/env node
 /**
- * verify-prep-place-chips.cjs — FishGate 箇所チップ（キュー #727・#728）のブラウザ検証
+ * verify-prep-place-chips.cjs — FishGate 残した箇所・戻る先・ホーム画面から開いたときの上下の端（キュー #727・#728・#880）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
- *   C1. スマホ（390×844）：最初に開いた箇所は、押さなくてもチップになる（#869）。
- *       列は画面の上端、今の箇所のチップは濃い（aria-current）、右端にアバター、本文は列の下から始まる
- *   C2. 別の箇所へ移っても自動では増えない（履歴にしない）。現在地のチップは無くなる。
- *       「…」のメニューの「この箇所を残す」で足すと、そのチップが現在地になり、項目は「残した箇所から外す」に替わる
- *   C3. チップを押すとその箇所へ移る（URL・下部のピルの箇所名・記録の対象が追随）。現在地のチップが替わる
- *   C4. ×で外す。全部外すと列は出ない（本文は画面の上端から）。読み込み直しても自動では足さない。端末に残る
- *   C5. 章またぎ・旧約の箇所もチップにでき、押すとその箇所が開く
- *   C6. アバターを押すと「…」のメニューのアカウントが開いた形で出る
- *   C7. 横に溢れる数のチップは横スクロール（スクロールバーなし・列の高さは変わらない）。今の箇所のチップが見える位置にある
- *   C8. PC（1280×900）：列は出ない・端末にも足さない（従来どおりの上部バー）
- *   あわせて：ページのエラーなし
+ *   C1. スマホ：上端に箇所チップの帯が無く、本文の面（言語のタブ）が画面の上端から始まる。開いただけでは残した箇所に入らない
+ *   C2. 箇所シートの中に「＋ この箇所を残す」と残した箇所。残す・×で外す・読み込み直しても保たれる・以前の保存データを出す
+ *   C3. 残した箇所を押すと移ってシートが閉じる（章またぎ・旧約も）。多いときは横スクロール
+ *   B1. 箇所シート・残した箇所・取り込みの知らせから移ると「…」が「←」に替わり、戻ると「…」に戻る。読み込み直しても戻れる
+ *   B2. 前後の範囲では出ない。戻り先があるときに前後へ移っても、戻り先は保つ。同じ箇所を開き直しても出ない。往復しても溜まらない
+ *   B3. 調べる語の位置・スクロール位置を戻す。アカウントは「…」のメニューから
+ *   M1. ホーム画面から開いたとき（standalone）だけ、上下の端に不透明な帯
+ *   P1. PC：残した箇所は出ない。取り込みの知らせから移ったら上部バーの「← 戻る」で戻れる
  *
  * 実行：node tests/browser/verify-prep-place-chips.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -23,7 +20,6 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
-const { openCollected } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -33,6 +29,10 @@ const PC = { width: 1280, height: 900 };
 const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); } };
 const json = (status, body) => ({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
 
+async function ready(page) {
+  await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
+  await page.waitForTimeout(700);
+}
 async function open(browser, url, opt = {}) {
   const mob = opt.vp !== PC;
   const ctx = await browser.newContext(Object.assign({ viewport: opt.vp || SP, serviceWorkers: 'block' }, mob ? { hasTouch: true, isMobile: true } : {}));
@@ -55,173 +55,229 @@ async function open(browser, url, opt = {}) {
       for (const [k, v] of Object.entries(store || {})) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
     } catch (_) { /* noop */ }
   }, { key: STORAGE_KEY, s: sessionJson(), store: opt.store || null });
+  if (opt.before) await opt.before(ctx);
   const page = await ctx.newPage();
+  if (opt.page) await opt.page(ctx, page);
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
   await page.goto(url);
-  await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
-  await page.waitForTimeout(800);
+  await ready(page);
   return { ctx, page };
 }
 const KEY = 'prep_place_chips_v1';
-const chipState = (page) => page.evaluate((key) => {
-  const el = document.getElementById('cmp-chips');
-  const r = (x) => { const b = x.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), b: Math.round(b.bottom) }; };
-  const vis = !!el && !el.hidden && getComputedStyle(el).display !== 'none';
-  const chips = vis ? [...el.querySelectorAll('.cmp-chip')].map((c) => ({ label: c.querySelector('.cmp-chip-b').textContent, path: c.querySelector('.cmp-chip-b').dataset.path, cur: c.classList.contains('is-cur') && c.querySelector('.cmp-chip-b').getAttribute('aria-current') === 'location' })) : [];
-  const av = vis ? el.querySelector('.cmp-chips-av') : null;
-  const list = vis ? el.querySelector('.cmp-chips-l') : null;
-  const main = document.getElementById('cmp-main');
-  let stored = null; try { stored = JSON.parse(localStorage.getItem(key)); } catch (_) { stored = 'bad'; }
+const state = (page) => page.evaluate((key) => {
+  const q = (x) => document.querySelector(x);
+  const h = (e) => (e ? e.getBoundingClientRect() : { top: 0, height: 0 });
+  const lbs = [...document.querySelectorAll('.cmp-linkback')].filter((x) => x.getClientRects().length), lb = lbs[0];
+  const chain = []; for (let b = window.__compare.state.linkBack; b; b = b.prev) chain.push(b.path || b.label);
   return {
-    vis, chips, stored,
-    row: vis ? r(el) : null, av: av ? r(av) : null, list: list ? r(list) : null,
-    listScroll: list ? { sw: list.scrollWidth, cw: list.clientWidth, sl: list.scrollLeft, bar: list.offsetHeight - list.clientHeight } : null,
-    mainTop: Math.round(main.getBoundingClientRect().top),
-    ref: (() => { const s = window.__compare.state.ref; return `${s.book} ${s.ch}:${s.from}-${s.to}`; })(),
-    path: location.pathname,
-    pill: (document.querySelector('#cmp-pn .cmp-place-t') || {}).textContent || '',
-    menuKeep: !!document.querySelector('#cmp-settings [data-act="m-keep"]'),   /* #801：「…」には残す項目を置かない */
-    addBtn: (document.querySelector('#cmp-chips .cmp-chip-keep') || {}).textContent || '',
+    path: location.pathname, sheet: !q('#cmp-place').hidden,
+    chips: [...document.querySelectorAll('#cmp-chips .cmp-chip')].map((c) => c.querySelector('.cmp-chip-b').dataset.path + (c.classList.contains('is-cur') && c.querySelector('.cmp-chip-b').getAttribute('aria-current') === 'location' ? '*' : '')).join(),
+    add: (q('#cmp-chips .cmp-chip-keep') || {}).textContent || '', head: (q('#cmp-chips .cmp-chips-h') || {}).textContent || '',
+    stored: localStorage.getItem(key),
+    back: lb ? ((lb.getAttribute('aria-label').match(/^元の箇所（(.+)）へ戻る$/) || [])[1] || '?') : '', backN: lbs.length, more: !!q('#cmp-dockl .cmp-more-b'), chain,
+    paneTop: Math.round(h(q('#cmp-main > .cmp-pane')).top), tabTop: Math.round(h(q('.cmp-ltabs')).top),
+    bodyH: Math.round(h(q('#cmp-main > .cmp-pane > .cmp-body')).height), top: Math.round(q('#cmp-main > .cmp-pane > .cmp-body').scrollTop),
   };
 }, KEY);
-async function waitRef(page, want) {
-  await page.waitForFunction((w) => { const s = window.__compare.state.ref; return `${s.book} ${s.ch}:${s.from}` === w && !document.querySelector('.cmp-loading'); }, want, { timeout: 20000 }).catch(() => {});
-  await page.waitForTimeout(600);
+async function at(page, p) {
+  await page.waitForFunction((w) => location.pathname === w && !document.querySelector('.cmp-loading'), p, { timeout: 20000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  return state(page);
 }
-async function openMenu(page) { await page.click('.cmp-more-b'); await page.waitForTimeout(300); }
+const sheet = async (page) => { await page.click('#cmp-pn [data-act="place"]'); await page.waitForTimeout(250); return state(page); };
+const shut = async (page) => { await page.click('#cmp-place .cmp-ibtn[data-act="place-close"]'); await page.waitForTimeout(200); };
+/* 箇所シートで書と章を選んで開く（章全体） */
+async function pick(page, book, ch) {
+  await sheet(page);
+  await page.click('#cmp-pk-steps [data-v="book"]');
+  await page.click(`#cmp-pk-book .cmp-pk-i[data-v="${book}"]`);
+  await page.click(`#cmp-pk-ch .cmp-pk-i[data-v="${ch}"]`);
+  await page.waitForTimeout(400);
+  await page.click('#cmp-place [data-act="pk-go"]');
+  return at(page, `/prep/${book.toLowerCase()}/${ch}`);
+}
+const shift = async (page, dir) => { await sheet(page); await page.click(`#cmp-place [data-act="${dir}"]`); await page.waitForTimeout(1200); await ready(page); return state(page); };
+const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback'); return at(page, p); };
 
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
   const browser = await chromium.launch();
   const errors = [];
+  const done = async (o) => { errors.push(...o.page.errors); await o.ctx.close(); };
   try {
-    /* ───── C1〜C4：現在地チップ・＋で残す・切り替え・×で外す（#728） ───── */
-    {
-      const { ctx, page } = await open(browser, base + '/prep/rom/3-21-26');
-      let s = await chipState(page);
-      check('C1 最初に開いた箇所は残した箇所に入り、今のチップになる。「＋ この箇所を残す」は出ない（#869）', s.vis && s.chips.length === 1 && s.chips[0].cur && s.addBtn === '' && JSON.stringify(s.stored) === '["/prep/rom/3-21-26"]' && /ローマ/.test(s.pill), JSON.stringify({ chips: s.chips, add: s.addBtn, stored: s.stored, pill: s.pill }));
-      await page.click('#cmp-chips .cmp-chip-x'); await page.waitForTimeout(300);
-      s = await chipState(page);
-      check('C1 ×で外すと「＋ この箇所を残す」が左端に出る', s.chips.length === 0 && s.addBtn === '＋ この箇所を残す' && JSON.stringify(s.stored) === '[]', JSON.stringify({ chips: s.chips, stored: s.stored }));
-      check('C1 見出し「箇所」がボタンの左にある・ボタンは押せる高さ（40px 以上）', await page.evaluate(() => {
-        const h = document.querySelector('#cmp-chips .cmp-chips-h'); const c = document.querySelector('.cmp-chip-keep');
-        return !!h && h.textContent === '箇所' && h.getBoundingClientRect().right <= c.getBoundingClientRect().left && c.getBoundingClientRect().height >= 40;
-      }));
-      check('C1 列は画面の上端、アバターは同じ行の右端', s.row && s.row.t === 0 && s.av && s.av.r > s.list.r && Math.abs((s.av.t + s.av.b) / 2 - (s.list.t + s.list.b) / 2) <= 2 && s.av.r >= 390 - 16, JSON.stringify({ row: s.row, av: s.av, list: s.list }));
-      /* #775：「本文／調べる」の行はなくした（切り替えの帯へ）。本文の面は列のすぐ下から */
-      check('C1 本文の面は列のすぐ下から始まる（列の高さは 52px 以下）', s.mainTop === s.row.b && s.row.b - s.row.t <= 52, JSON.stringify({ mainTop: s.mainTop, row: s.row }));
-      check('C1 アバターの押せる広さ（40×40px 以上）', await page.evaluate(() => { const a = document.querySelector('.cmp-chips-av').getBoundingClientRect(); return a.width >= 40 && a.height >= 40; }));
-      await shot(page, 'sp-first');
-
-      /* C2：現在地は範囲変更に追随する。残すのは＋だけ */
-      await page.click('#cmp-pn [data-act="place"]');
-      await page.waitForTimeout(300);
-      await page.click('#cmp-pk-steps [data-v="book"]');
-      await page.click('#cmp-pk-book .cmp-pk-i[data-v="JHN"]');
-      await page.waitForTimeout(500);
-      await page.click('#cmp-place [data-act="pk-go"]');
-      await waitRef(page, 'JHN 1:1');
-      s = await chipState(page);
-      check('C2 範囲を変えても今の箇所のチップは出ず、「＋ この箇所を残す」のまま（自動では保存しない）', s.chips.length === 0 && s.addBtn === '＋ この箇所を残す' && JSON.stringify(s.stored) === '[]' && /ヨハネ/.test(s.pill), JSON.stringify({ chips: s.chips, add: s.addBtn, pill: s.pill }));
-      await page.click('.cmp-chip-keep');
-      await page.waitForTimeout(500);
-      s = await chipState(page);
-      check('C2 ボタンで残すと保存され、残した箇所のチップ（現在地・×つき）として並び、ボタンは消える', s.chips.length === 1 && s.chips[0].cur && JSON.stringify(s.stored) === '["/prep/jhn/1"]' && s.addBtn === '' && await page.evaluate(() => !!document.querySelector('.cmp-chip.is-cur .cmp-chip-x[data-act="chip-x"]')), JSON.stringify({ chips: s.chips, stored: s.stored, add: s.addBtn }));
-      await openMenu(page);
-      s = await chipState(page);
-      check('C2 「…」のメニューに「この箇所を残す」「残した箇所から外す」の項目は無い', s.menuKeep === false);
-      await page.click('#cmp-settings .cmp-sheet-h [data-act="settings-close"]');
-      await page.waitForTimeout(300);
-      /* 残した後に範囲を変える：残したチップと現在地チップが2つ並ぶ。現在地が左、残したチップは変わらない */
-      await page.click('#cmp-pn [data-act="place"]');
-      await page.waitForTimeout(300);
-      await page.click('#cmp-pk-steps [data-v="book"]');
-      await page.click('#cmp-pk-book .cmp-pk-i[data-v="ROM"]');
-      await page.waitForTimeout(500);
-      await page.click('#cmp-place [data-act="pk-go"]');
-      await waitRef(page, 'ROM 1:1');
-      s = await chipState(page);
-      check('C2 残した後に範囲を変えると、残したチップ（現在地ではない）だけが並び、左端に新しい箇所の「＋ この箇所を残す」が出る', s.chips.length === 1 && !s.chips[0].cur && s.chips[0].path === '/prep/jhn/1' && s.addBtn === '＋ この箇所を残す' && JSON.stringify(s.stored) === '["/prep/jhn/1"]', JSON.stringify({ chips: s.chips, add: s.addBtn }));
-      await shot(page, 'sp-kept');
-
-      /* C3：残したチップで切り替え（現在地チップが替わる） */
-      await page.click('.cmp-chip-b[data-path="/prep/jhn/1"]');
-      await waitRef(page, 'JHN 1:1');
-      s = await chipState(page);
-      check('C3 残したチップを押すとその箇所へ移る（URL・ピル）。現在地＝残した箇所なので、チップは現在地として1つ・ボタンは無い', s.ref === 'JHN 1:1-51' && s.path === '/prep/jhn/1' && s.chips.length === 1 && s.chips[0].cur && s.addBtn === '', JSON.stringify({ ref: s.ref, path: s.path, chips: s.chips }));
-      /* 記録の面でも同じ行が出て、チップで移れる */
-      await openCollected(page).catch(() => {});
-      await page.waitForTimeout(800);
-      const coll = await page.evaluate(() => ({ unit: (document.querySelector('.cmp-pane') || {}).dataset ? document.querySelector('.cmp-pane').dataset.unit : '', chips: !document.getElementById('cmp-chips').hidden }));
-      if (coll.unit === 'collected') {
-        check('C3 記録の面でも同じ行（見出し「箇所」＋残した箇所のチップ）が出る', coll.chips && await page.evaluate(() => !!document.querySelector('#cmp-chips .cmp-chips-h') && !!document.querySelector('.cmp-chip.is-cur')));
-        await shot(page, 'sp-collected');
-      } else check('C3 記録の面でも同じ行が出る', false, '記録の面を開けなかった：' + coll.unit);
-
-      /* C4：×で外す。現在地チップは残る（＋に戻る） */
-      await page.click('.cmp-chip-x[data-path="/prep/jhn/1"]');
-      await page.waitForTimeout(400);
-      s = await chipState(page);
-      check('C4 現在地の×で外す：端末から消え、チップは無くなり、「＋ この箇所を残す」に戻る', s.chips.length === 0 && JSON.stringify(s.stored) === '[]' && s.ref === 'JHN 1:1-51' && s.addBtn === '＋ この箇所を残す', JSON.stringify({ chips: s.chips, stored: s.stored, add: s.addBtn }));
-      check('C4 残した箇所が無くてもボタンがあるので列は出る', s.vis && s.row.b - s.row.t <= 52 && s.mainTop === s.row.b);
-      await page.click('.cmp-chip-keep');
-      await page.waitForTimeout(400);
-      s = await chipState(page);
-      check('C4 もう一度「＋ この箇所を残す」で残せる（チップは「×」に）', JSON.stringify(s.stored) === '["/prep/jhn/1"]' && s.chips.length === 1 && s.addBtn === '', JSON.stringify(s.stored));
-      await page.reload();
-      await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
-      await page.waitForTimeout(600);
-      s = await chipState(page);
-      check('C4 読み込み直した後も残した箇所が残る', s.chips.length === 1 && s.chips[0].path === '/prep/jhn/1' && JSON.stringify(s.stored) === '["/prep/jhn/1"]', JSON.stringify(s.stored));
-      await page.click('.cmp-chip-x[data-path="/prep/jhn/1"]');
-      await page.waitForTimeout(400);
-      s = await chipState(page);
-      check('C4 読み込み直した後でも×で外せる', JSON.stringify(s.stored) === '[]' && s.chips.length === 0, JSON.stringify(s.stored));
-      await shot(page, 'sp-none');
-      errors.push(...page.errors);
-      await ctx.close();
+    /* ───── C1・C2 ───── */
+    await Promise.all([(async () => {
+    for (const vp of [SP, { width: 320, height: 568 }]) {
+      const o = await open(browser, base + '/prep/mat/25', { vp }), { page } = o, w = vp.width;
+      let s = await state(page);
+      check(`C1 ${w}：上端の帯・アバターが無く、本文の面が画面の上端から始まる`, s.paneTop === 0 && s.tabTop < 20 && await page.evaluate(() => !document.querySelector('.cmp-root > .cmp-chips, .cmp-chips-av')), JSON.stringify(s));
+      console.log(`INFO  C1 ${w}：面の上端 ${s.paneTop}px・本文の高さ ${s.bodyH}px`);
+      check(`C1 ${w}：開いただけでは残した箇所に入らない`, s.stored === null);
+      await shot(page, `sp-read-${w}`);
+      s = await sheet(page);
+      check(`C2 ${w}：シートに「＋ この箇所を残す」だけ（残した箇所が無いとき）`, s.sheet && s.add === '＋ この箇所を残す' && s.chips === '' && s.head === '', JSON.stringify(s));
+      await shot(page, `sp-sheet-empty-${w}`);
+      await page.click('.cmp-chip-keep'); await page.waitForTimeout(300);
+      s = await state(page);
+      check(`C2 ${w}：残すと、見出し「残した箇所」と今の箇所のチップになり、ボタンは消える`, s.sheet && s.chips === '/prep/mat/25*' && s.add === '' && s.head === '残した箇所' && s.stored === '["/prep/mat/25"]', JSON.stringify(s));
+      const box = await page.evaluate(() => { const r = (x) => document.querySelector(x).getBoundingClientRect(); const c = r('#cmp-chips'), st = r('#cmp-pk-steps'), h = r('#cmp-place .cmp-sheet-h'), b = r('.cmp-chip-b'), x = r('.cmp-chip-x'); return { order: h.bottom <= c.top + 1 && c.bottom <= st.top + 1, b: b.height, x: [x.width, x.height], grid: r('#cmp-pk-ch').height, over: document.documentElement.scrollWidth > innerWidth }; });
+      check(`C2 ${w}：シートの上のほう（見出しと［書｜章｜節］の間）。押せる高さ 40px、選ぶ面も残る`, box.order && box.b >= 40 && box.x[1] >= 40 && box.x[0] >= 36 && box.grid >= 120 && !box.over, JSON.stringify(box));
+      await page.reload(); await ready(page);
+      s = await sheet(page);
+      check(`C2 ${w}：読み込み直しても残る`, s.chips === '/prep/mat/25*', s.chips);
+      await page.click('.cmp-chip-x'); await page.waitForTimeout(300);
+      s = await state(page);
+      check(`C2 ${w}：×で外れ、ボタンに戻る（焦点もボタンへ）`, s.sheet && s.chips === '' && s.add !== '' && s.stored === '[]' && await page.evaluate(() => document.activeElement.classList.contains('cmp-chip-keep')), JSON.stringify(s));
+      await done(o);
     }
 
-    /* ───── C5〜C7：章またぎ・旧約・アバター・横スクロール ───── */
+    })(), (async () => {
+    /* ───── C3・B1（残した箇所） ───── */
     {
       const many = ['/prep/luk/1-1-2-3', '/prep/deu/6-4-9', '/prep/rom/8-1-4', '/prep/jhn/1', '/prep/1co/13-4-7', '/prep/mat/5-1-12', '/prep/php/2-5-11', '/prep/heb/11-1-6'];
-      const { ctx, page } = await open(browser, base + '/prep/heb/11-1-6', { store: { [KEY]: many } });
-      let s = await chipState(page);
-      check('C5 端末の一覧から並ぶ（章またぎ・旧約の名前）', s.chips.map((c) => c.label).slice(0, 3).join('|') === 'ルカ 1:1–2:3|申命 6:4–9|ローマ 8:1–4' && s.chips.length === many.length, s.chips.map((c) => c.label).join('|'));
-      check('C7 横に溢れる分は横スクロール（スクロールバーなし・列の高さは変わらない）', s.listScroll.sw > s.listScroll.cw && s.listScroll.bar === 0 && s.row.b - s.row.t <= 52, JSON.stringify(s.listScroll));
-      check('C7 今の箇所（ヘブル）は残した箇所の中で現在地として示され、ボタンは出ない', s.chips.filter((c) => c.cur).map((c) => c.path).join() === '/prep/heb/11-1-6' && s.addBtn === '');
-      await shot(page, 'sp-many');
-      await page.evaluate(() => { document.querySelector('.cmp-chips-l').scrollLeft = 0; });
-      await page.click('.cmp-chip-b[data-path="/prep/luk/1-1-2-3"]');
-      await waitRef(page, 'LUK 1:1');
-      s = await chipState(page);
-      const span = await page.evaluate(() => !!window.__compare.state.span || !!document.querySelector('#cmp-span:not([hidden])'));
-      check('C5 章またぎのチップ：その範囲が開く（URL は章またぎの形、チップが現在地）', s.path === '/prep/luk/1-1-2-3' && span && s.chips.filter((c) => c.cur).map((c) => c.path).join() === '/prep/luk/1-1-2-3', JSON.stringify({ path: s.path, span }));
-      await page.click('.cmp-chip-b[data-path="/prep/deu/6-4-9"]');
-      await waitRef(page, 'DEU 6:4');
-      s = await chipState(page);
-      check('C5 旧約のチップ：申命記 6:4–9 が開く', s.path === '/prep/deu/6-4-9' && s.ref === 'DEU 6:4-9' && s.chips.filter((c) => c.cur).map((c) => c.path).join() === '/prep/deu/6-4-9' && s.chips.length === many.length, JSON.stringify({ path: s.path, ref: s.ref }));
-      await shot(page, 'sp-ot');
-      await page.click('.cmp-chips-av');
-      await page.waitForTimeout(400);
-      const acc = await page.evaluate(() => ({ open: !document.getElementById('cmp-settings').hidden, acct: !document.getElementById('cmp-macct').hidden, img: !!document.querySelector('.cmp-chips-av .fg-av') }));
-      check('C6 アバターを押すと「…」のメニューのアカウントが開いた形で出る', acc.open && acc.acct && acc.img, JSON.stringify(acc));
-      await shot(page, 'sp-avatar');
-      errors.push(...page.errors);
-      await ctx.close();
+      const o = await open(browser, base + '/prep/heb/11-1-6', { store: { [KEY]: many } }), { page } = o;
+      let s = await sheet(page);
+      const l = await page.evaluate(() => { const e = document.querySelector('.cmp-chips-l'), c = e.querySelector('.is-cur').getBoundingClientRect(), r = e.getBoundingClientRect(); return { sw: e.scrollWidth, cw: e.clientWidth, bar: e.offsetHeight - e.clientHeight, seen: c.left >= r.left - 1 && c.right <= r.right + 1, n: [...e.querySelectorAll('.cmp-chip-b')].slice(0, 4).map((x) => x.textContent).join('|') }; });
+      check('C3 以前の保存データがそのまま並ぶ（章またぎ・旧約の名前）。横スクロール、今の箇所が見える', s.chips === many.join() + '*' && l.n === 'ルカ 1:1–2:3|申命 6:4–9|ローマ 8:1–4|ヨハネ 1章' && l.sw > l.cw && l.bar === 0 && l.seen, JSON.stringify(l));
+      await shot(page, 'sp-sheet-many');
+      await page.click('.cmp-chip.is-cur .cmp-chip-b'); await page.waitForTimeout(300);
+      s = await state(page);
+      check('C3 今の箇所のチップ：シートが閉じるだけ（戻るは出ない）', !s.sheet && s.back === '' && s.path === '/prep/heb/11-1-6', JSON.stringify(s));
+      await sheet(page); await page.click('.cmp-chip-b[data-path="/prep/luk/1-1-2-3"]');
+      s = await at(page, '/prep/luk/1-1-2-3');
+      check('B1 残した箇所（章またぎ）へ：シートが閉じ、「← ヘブル 11:1–6」が出る', !s.sheet && /^ヘブ.* 11:1–6$/.test(s.back) && s.backN === 1 && await page.isVisible('#cmp-span'), JSON.stringify(s));
+      await shot(page, 'sp-back-span');
+      await sheet(page); await page.click('.cmp-chip-b[data-path="/prep/deu/6-4-9"]');
+      s = await at(page, '/prep/deu/6-4-9');
+      check('B1 続けて旧約へ：戻る先は直前の章またぎの箇所', s.back === 'ルカ 1:1–2:3', JSON.stringify(s));
+      s = await goBack(page, '/prep/luk/1-1-2-3');
+      check('B1 戻ると章またぎで開き、その前の箇所へも戻れる', /11:1–6$/.test(s.back) && await page.isVisible('#cmp-span'), JSON.stringify(s));
+      await page.reload(); await ready(page); s = await state(page);
+      check('B1 章またぎを読み込み直しても戻る先が残る', /11:1–6$/.test(s.back), JSON.stringify(s));
+      s = await goBack(page, '/prep/heb/11-1-6');
+      check('B1 最初の箇所まで戻ると戻るは消える', s.back === '' && s.chain.length === 0, JSON.stringify(s));
+      await done(o);
     }
 
-    /* ───── C8：PC ───── */
+    })(), (async () => {
+    /* ───── B1〜B3（箇所シート・前後） ───── */
     {
-      const { ctx, page } = await open(browser, base + '/prep/rom/3-21-26', { vp: PC });
-      const pc = await page.evaluate((key) => ({ disp: getComputedStyle(document.getElementById('cmp-chips')).display, stored: localStorage.getItem(key), bar: !!document.querySelector('#cmp-bar #cmp-book'), keep: !!document.querySelector('[data-act="m-keep"]') }), KEY);
-      check('C8 PC：列は出ない・端末にも足さない・上部バーは従来どおり', pc.disp === 'none' && pc.stored === null && pc.bar && !pc.keep, JSON.stringify(pc));
-      await shot(page, 'pc');
-      errors.push(...page.errors);
-      await ctx.close();
+      const o = await open(browser, base + '/prep/mat/25'), { page } = o;
+      await page.evaluate(() => { document.querySelector('#cmp-main > .cmp-pane > .cmp-body').scrollTop = 900; });
+      await page.waitForTimeout(200);
+      const from = (await state(page)).top;
+      let s = await pick(page, 'ROM', 8);
+      check('B1 箇所シートで移ると「…」が「←（マタイ 25章へ戻る）」に替わる（行は増えない）', s.back === 'マタイ 25章' && s.backN === 1 && s.paneTop === 0 && s.stored === null, JSON.stringify(s));
+      await shot(page, 'sp-back');
+      await page.reload(); await ready(page); s = await state(page);
+      check('B1 読み込み直しても残る', s.back === 'マタイ 25章', JSON.stringify(s));
+      s = await goBack(page, '/prep/mat/25');
+      check('B1・B3 押すと元の箇所・元のスクロール位置に戻り、戻るは消える', s.path === '/prep/mat/25' && s.back === '' && s.paneTop === 0 && from > 0 && Math.abs(s.top - from) <= 4, JSON.stringify({ from, s }));
+      s = await pick(page, 'MAT', 25);
+      check('B2 同じ箇所を開き直しても出ない', s.back === '', JSON.stringify(s));
+      s = await shift(page, 'next');
+      check('B2 次の範囲では出ない', s.path !== '/prep/mat/25' && s.back === '', JSON.stringify(s));
+      s = await shift(page, 'prev');
+      check('B2 前の範囲でも出ない', s.back === '', JSON.stringify(s));
+      const home = s.path;
+      s = await pick(page, 'ROM', 8);
+      const label = s.back;
+      s = await shift(page, 'next');
+      check('B2 戻り先があるときに次の範囲へ移っても、元の箇所への戻りは保つ', s.path !== '/prep/rom/8' && s.back === label && s.chain.length === 1, JSON.stringify(s));
+      s = await goBack(page, home);
+      check('B2 そこから元の箇所へ1回で戻れる', s.path === home && s.back === '', JSON.stringify(s));
+      for (let i = 0; i < 3; i++) { await pick(page, 'ROM', 8); s = await pick(page, 'JHN', 1); }
+      check('B2 3往復しても戻り先は溜まらない（同じ箇所は1つ・今の箇所は入らない）', s.chain.length === new Set(s.chain).size && s.chain.length <= 2 && !s.chain.includes('/prep/jhn/1') && s.back === 'ローマ 8章', JSON.stringify(s.chain));
+      while ((await state(page)).back) { await page.click('#cmp-dockl .cmp-linkback'); await page.waitForTimeout(900); await ready(page); }
+      await page.click('.cmp-more-b'); await page.waitForTimeout(200);
+      await page.click('#cmp-settings [data-act="m-acct"]');
+      check('B3 戻り切ると「…」に戻り、アカウントはそのメニューから開ける', await page.isVisible('#cmp-macct [data-acct-link]'));
+      await done(o);
     }
+
+    })(), (async () => {
+    /* ───── T1：「…」⇄「←」（位置・大きさ・色・読み上げ・焦点） ───── */
+    for (const vp of [SP, { width: 320, height: 568 }]) {
+      const o = await open(browser, base + '/prep/luk/24-44-49', { vp }), { page } = o, w = vp.width;
+      const geo = () => page.evaluate(() => {
+        const d = document.querySelector('#cmp-dockl'), b = d.firstElementChild, r = b.getBoundingClientRect(), c = getComputedStyle(b);
+        return { n: d.children.length, box: [r.left, r.top, r.width, r.height].map(Math.round).join(), bg: c.backgroundColor, fg: c.color, name: b.getAttribute('aria-label'), more: b.classList.contains('cmp-more-b'), focus: document.activeElement === b, body: Math.round(document.querySelector('#cmp-main > .cmp-pane > .cmp-body').getBoundingClientRect().height), row: !!document.querySelector('#cmp-backrow') };
+      });
+      const lum = (x) => { const v = x.match(/[\d.]+/g).slice(0, 3).map((n) => { const k = n / 255; return k <= 0.03928 ? k / 12.92 : ((k + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+      const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+      const g0 = await geo();
+      await pick(page, '1CO', 13);
+      await shot(page, `sp-dock-back-${w}`);
+      const g1 = await geo();
+      check(`T1 ${w}：戻れるあいだ、「…」と同じ場所・同じ大きさで「←」に替わる。読み上げは「元の箇所（○○）へ戻る」。本文の高さは変わらない`, g0.more && !g1.more && g1.n === 1 && g1.box === g0.box && g1.name === '元の箇所（ルカ 24:44–49）へ戻る' && g1.body === g0.body && !g1.row, JSON.stringify([g0, g1]));
+      check(`T1 ${w}：色で見分けがつく（「…」の地との差 3:1 以上、矢印と地の差 4.5:1 以上）`, ratio(g0.bg, g1.bg) >= 3 && ratio(g1.fg, g1.bg) >= 4.5, `${ratio(g0.bg, g1.bg).toFixed(1)} / ${ratio(g1.fg, g1.bg).toFixed(1)}`);
+      const s = await goBack(page, '/prep/luk/24-44-49');
+      await page.mouse.move(w / 2, 200); await page.waitForTimeout(200);   /* 押した位置に残るホバーの色を避ける */
+      const g2 = await geo();
+      check(`T1 ${w}：戻ると「…」に戻り（色・名前も）、焦点もそこにある`, s.back === '' && g2.more && g2.bg === g0.bg && g2.name === g0.name && g2.focus, JSON.stringify(g2));
+      await page.click('#cmp-dockl .cmp-more-b'); await page.waitForTimeout(200);
+      check(`T1 ${w}：戻り先が無いときは「…」でメニューが開く`, await page.isVisible('#cmp-settings [data-act="m-acct"]'));
+      await done(o);
+    }
+    })(), (async () => {
+    /* ───── B1・P1：取り込みの知らせの「その箇所を開く」（data-mine="goto"） ───── */
+    for (const vp of [SP, PC]) {
+      const o = await open(browser, base + (vp === PC ? '/prep/deu/6-4-9' : '/prep/mat/25-1-13'), { vp, store: vp === PC ? { compare_ot_read_v1: '"mine"' } : null }), { page } = o, pc = vp === PC;   /* PC は旧約の「自分の訳文」の面にボタンがある */
+      if (!(await page.locator('[data-mine="pop"]:visible').count())) { await page.locator('.cmp-main .cmp-mat-b:visible').first().click(); await page.waitForTimeout(400); }
+      await page.locator('button:visible', { hasText: '手元の訳を持ち込む' }).first().click();
+      await page.waitForTimeout(500);
+      /* 知らせのボタンは別の章の訳を貼ったときだけ出る。同じ data 属性のボタンを足して、同じ処理を通す */
+      const ok = await page.evaluate(() => { const b = document.querySelector('.cmp-mpop [data-mine]'); if (!b) return false; const g = document.createElement('button'); g.dataset.mine = 'goto'; g.dataset.ref = 'ROM.8.1-4'; b.parentElement.appendChild(g); g.click(); return true; });
+      await page.waitForTimeout(1200); await ready(page);
+      if (pc) {
+        const p = await page.evaluate((key) => ({ path: location.pathname, t: (document.querySelector('#cmp-bar .cmp-linkback') || {}).textContent, chips: !!document.querySelector('#cmp-chips'), n: document.querySelectorAll('.cmp-linkback').length, stored: localStorage.getItem(key) }), KEY);
+        check('P1 PC：上部バーの「← 戻る」が出る。残した箇所は出ない・戻るは1つ', ok && p.path === '/prep/rom/8-1-4' && p.t === '← 戻る（申命記 6:4–9）' && !p.chips && p.n === 1 && p.stored === null, JSON.stringify(p));
+        await shot(page, 'pc');
+        await page.click('#cmp-bar .cmp-linkback'); await page.waitForTimeout(1200);
+        check('P1 PC：押すと戻る', await page.evaluate(() => location.pathname === '/prep/deu/6-4-9' && !document.querySelector('#cmp-bar .cmp-linkback')));
+      } else {
+        const s = await state(page);
+        check('B1 取り込みの知らせから開いても「← マタイ 25:1–13」が出る', ok && s.path === '/prep/rom/8-1-4' && s.back === 'マタイ 25:1–13', JSON.stringify(s));
+      }
+      await done(o);
+    }
+
+    })(), (async () => {
+    /* ───── M1：ホーム画面から開いたとき。Chromium では display-mode を真似られないので、配信する HTML の条件だけを必ず成り立つものに替えて測る ───── */
+    const strips = (page) => page.evaluate(() => {
+      const g = (p) => { const c = getComputedStyle(document.body, p); return c.content === 'none' ? null : { h: parseFloat(c.height), bg: c.backgroundColor, pos: c.position, w: parseFloat(c.width) }; };
+      const r = (q) => document.querySelector(q).getBoundingClientRect();
+      return { t: g('::before'), b: g('::after'), pane: r('#cmp-main > .cmp-pane').top, navTop: innerHeight - r('#cmp-mnav').top, page: getComputedStyle(document.body).backgroundColor };
+    });
+    const alwaysOn = (ctx) => ctx.route((u) => /^\/prep\/mat\//.test(u.pathname), async (route) => {
+      const res = await route.fetch(); const t = await res.text();
+      return route.fulfill({ response: res, body: t.replace('(max-width: 760px) and (display-mode: standalone)', '(max-width: 760px)') });
+    });
+    for (const inset of [0, 59]) {
+      const area = async (ctx, page) => { const c = await ctx.newCDPSession(page); await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: inset, bottom: inset ? 34 : 0 } }); };
+      const o = await open(browser, base + '/prep/mat/25', { before: alwaysOn, page: area });
+      const m = await strips(o.page), want = Math.max(inset, 12);
+      check(`M1 standalone（上の安全域 ${inset}px）：上端に ${want}px の不透明な帯、中身はその下から。下端はナビの後ろまで`, m.t && m.t.h === want && m.t.w === 390 && m.t.pos === 'fixed' && m.t.bg === m.page && m.pane === want && m.b && Math.abs(m.b.h - m.navTop) <= 1 && m.b.w === 390 && /^rgb\(/.test(m.b.bg), JSON.stringify(m));
+      await shot(o.page, `standalone-${inset}`);
+      await pick(o.page, 'ROM', 8);
+      check(`M1 standalone（${inset}px）：戻るが出ても中身は帯の下から`, (await state(o.page)).paneTop === want);
+      await shot(o.page, `standalone-back-${inset}`);
+      await done(o);
+      const n = await open(browser, base + '/prep/mat/25', { page: area });
+      const k = await strips(n.page);
+      check(`M1 ブラウザで開いたとき（${inset}px）：帯は無い（中身は安全域の下から）`, !k.t && !k.b && k.pane === inset, JSON.stringify(k));
+      await done(n);
+    }
+    {
+      const o = await open(browser, base + '/prep/mat/25', { vp: PC, before: alwaysOn });
+      const m = await o.page.evaluate(() => ({ t: getComputedStyle(document.body, '::before').content, b: getComputedStyle(document.body, '::after').content, sb: document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content, tc: document.querySelector('meta[name="theme-color"]').content, bg: getComputedStyle(document.body).backgroundColor }));
+      const hex = '#' + m.bg.match(/\d+/g).map((x) => Number(x).toString(16).padStart(2, '0')).join('');
+      check('M1 PC では帯を出さない。meta の色はページの背景と同じ', m.t === 'none' && m.b === 'none' && m.sb === 'default' && m.tc === hex, JSON.stringify(m));
+      await done(o);
+    }
+    })()]);
     check('ページのエラーなし', errors.length === 0, errors.join(' / '));
   } finally {
     await browser.close();
