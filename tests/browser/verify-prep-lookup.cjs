@@ -27,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { openLookup, closeTab } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
@@ -208,8 +209,8 @@ async function flow(browser, base, w, h) {
     ok('L4 チップを外す', (await count(page)) === countWord(['JHN'], { lemma: WORD }), await count(page));
 
     const label = await text(page, '.cmp-lk-r:nth-child(3) .cmp-lk-ref');
-    await page.click('.cmp-lk-r:nth-child(3) [data-lk="rec"]');
-    await page.waitForFunction(() => /記録しました/.test(document.querySelector('.cmp-lk-r:nth-child(3) [data-lk="rec"]').textContent), null, { timeout: 8000 }).catch(() => {});
+    await page.click('.cmp-lk-r:nth-child(3) [data-lk="rec"]'); await saveSheet(page);
+    await page.waitForFunction(() => /記録済み/.test(document.querySelector('.cmp-lk-r:nth-child(3) [data-lk="rec"]').textContent), null, { timeout: 8000 }).catch(() => {});
     const rec = db.rows[0] || {};
     ok('L5 記録は元の箇所に入る', db.rows.length === 1 && rec.kind === 'search' && rec.book === 'JHN' && rec.chapter === 1 && rec.verse === 4 && label.endsWith(rec.citation.replace(/^JHN /, '')) && /調べる「/.test(rec.body), JSON.stringify([rec.kind, rec.book, rec.chapter, rec.verse, rec.citation, rec.body]));
     {
@@ -217,7 +218,7 @@ async function flow(browser, base, w, h) {
       const flags = await page.evaluate((body) => [window.CompareData.isLookupRow({ kind: 'search', body }), window.CompareData.isLookupRow({ kind: 'search', body: '検索「λόγος」' })], rec.body);
       ok('L5 「調べる」の記録と Greekn の検索の記録を見分ける', flags[0] === true && flags[1] === false, JSON.stringify(flags));
     }
-    ok('L5 二重に押せない', await page.$eval('.cmp-lk-r:nth-child(3) [data-lk="rec"]', (b) => b.disabled));
+    ok('L5 記録済みの行は、メモを足すボタンになる（二重に記録しない）', (await text(page, '.cmp-lk-r:nth-child(3) [data-lk="rec"]')) === '記録済み・メモを足す');
     await sh('04-recorded');
     await page.click('.cmp-toast-b');
     await page.waitForFunction(() => /＋ 記録する/.test(document.querySelector('.cmp-lk-r:nth-child(3) [data-lk="rec"]').textContent), null, { timeout: 8000 }).catch(() => {});

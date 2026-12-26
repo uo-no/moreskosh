@@ -18,6 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
@@ -166,7 +167,7 @@ async function mobile(browser, base) {
     if ((await info(page)).on !== id) await tab(page, id);
     i = await info(page);
     const before = db.rows.length, at = i.recX, was = i.rec;
-    await page.click('#cmp-pn [data-pnrec="add"]'); await page.waitForTimeout(500);
+    await page.click('#cmp-pn [data-pnrec="add"]'); await saveSheet(page); await page.waitForTimeout(500);
     const a = await info(page);
     const saved = db.rows[db.rows.length - 1];
     if (id === 'cmp') await shot(page, '05-recorded');
@@ -174,7 +175,7 @@ async function mobile(browser, base) {
     await page.click('#cmp-pn [data-pnrec="undo"]'); await page.waitForTimeout(500);
     const b = await info(page);
     pos.push(at.join());
-    check(`H5 ${id}：記録してもパネルは開いたまま、その場で取り消せる`, was === '＋ この節を記録する' && added && saved.kind === 'passage' && saved.verse === 7 && a.open && a.on === id && a.rec === '記録しました 取り消す' && !a.toast && db.rows.length === before && b.rec === '＋ この節を記録する' && !b.toast,
+    check(`H5 ${id}：記録してもパネルは開いたまま、その場で取り消せる`, was === '＋ 記録する' && added && saved.kind === 'passage' && saved.verse === 7 && a.open && a.on === id && a.rec === '記録しました 取り消す' && !a.toast && db.rows.length === before && b.rec === '＋ 記録する' && !b.toast,
       JSON.stringify([was, added, a.rec, a.toast, b.rec, b.toast]));
   }
   check('H5 ボタンは4つのタブで同じ場所・押せる大きさ', new Set(pos).size === 1 && Number(pos[0].split(',')[0]) > 360 && Number(pos[0].split(',')[2]) >= 36, pos[0]);
@@ -192,9 +193,11 @@ async function mobile(browser, base) {
   check('H5 前に記録した語は「記録済み」で、メモだけ足せる（#876）', i.rec === '記録済み・メモを足す' && await page.locator('#cmp-pn .cmp-pn-rec button').isEnabled(), i.rec);
   await tapVerse(page, 8);
   db.fail = true;
-  await page.click('#cmp-pn [data-pnrec="add"]'); await page.waitForTimeout(500);
+  await page.click('#cmp-pn [data-pnrec="add"]'); await page.click('#cmp-memo [data-memo="save"]'); await page.waitForTimeout(500);
+  const err = await page.textContent('#cmp-memo .cmp-memo-msg');
+  await page.click('#cmp-memo .cmp-memo-top [data-memo="close"]');
   i = await info(page);
-  check('H5 失敗したら知らせ、もう一度押せる', /記録できませんでした/.test(i.toast) && i.rec === '＋ この節を記録する' && i.open, i.toast);
+  check('H5 失敗したら知らせ、もう一度押せる', /保存できませんでした/.test(err) && i.rec === '＋ 記録する' && i.open, err);
   db.fail = false;
 
   /* H6：重複 */
@@ -265,7 +268,7 @@ async function others(browser, base) {
     await tapVerse(page, 5);
     let i = await info(page);
     check('H2 360×640・最後の節でも見えている', i.on === 'xref' && i.seen, JSON.stringify(i.y));
-    await page.click('#cmp-pn [data-pnrec="add"]'); await page.waitForTimeout(500);
+    await page.click('#cmp-pn [data-pnrec="add"]'); await saveSheet(page); await page.waitForTimeout(500);
     i = await info(page);
     const g = await page.evaluate(() => { const a = document.querySelector('.cmp-pn-grip').getBoundingClientRect(), b = document.querySelector('.cmp-pn-ok').getBoundingClientRect(), c = document.querySelector('.cmp-pn-rec').getBoundingClientRect(); return [Math.round(a.right), Math.round(b.left), Math.round(c.right)]; });
     check('H5 360px 幅でも「記録しました・取り消す」がつまみと重ならない', g[0] <= g[1] && g[2] <= 360 && i.overX <= 0, g.join());
@@ -283,7 +286,7 @@ async function others(browser, base) {
     await tapVerse(page, 6);
     let i = await info(page);
     check('H8 旧約：節番号で関連がその節で開き、見えている', i.on === 'xref' && i.verse === 6 && i.seen, JSON.stringify([i.on, i.verse, i.y]));
-    await page.click('#cmp-pn [data-pnrec="add"]'); await page.waitForTimeout(500);
+    await page.click('#cmp-pn [data-pnrec="add"]'); await saveSheet(page); await page.waitForTimeout(500);
     i = await info(page);
     check('H8 旧約：節を記録できる', db.rows.length === 1 && db.rows[0].kind === 'passage' && db.rows[0].verse === 6 && i.rec === '記録しました 取り消す', i.rec);
     await shot(page, '10-ot');

@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { openLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
@@ -174,8 +175,8 @@ async function flow(browser, base, w, h) {
     /* 記録まで通る */
     await see('.cmp-lk-r:nth-child(2)');
     await page.waitForFunction(() => { const b = document.querySelector('.cmp-lk-r:nth-child(2) [data-lk="rec"]'); return b && !b.disabled; });
-    await page.click('.cmp-lk-r:nth-child(2) [data-lk="rec"]');
-    await page.waitForFunction(() => /記録しました/.test(document.querySelector('.cmp-lk-r:nth-child(2) [data-lk="rec"]').textContent), null, { timeout: 8000 }).catch(() => {});
+    await page.click('.cmp-lk-r:nth-child(2) [data-lk="rec"]'); await saveSheet(page);
+    await page.waitForFunction(() => /記録済み/.test(document.querySelector('.cmp-lk-r:nth-child(2) [data-lk="rec"]').textContent), null, { timeout: 8000 }).catch(() => {});
     ok('R1 記録まで通る（出典に関係が残る）', db.rows.length === 1 && /相手の語：与格/.test(db.rows[0].body) && db.rows[0].verse === 11, JSON.stringify(db.rows.map((r) => [r.book, r.chapter, r.verse, r.citation, r.body])));
 
     /* R1 代表例3：主語の指定（本文） */

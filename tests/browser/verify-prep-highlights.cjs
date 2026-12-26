@@ -27,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
@@ -237,23 +238,23 @@ const LOCAL = [
 
     /* 昇格 */
     const before = db.rows.length;
-    await page.click(`${PANE} .cmp-hl-here .cmp-hl-i[data-color="yellow"] [data-hl="rec"]`);
+    await page.click(`${PANE} .cmp-hl-here .cmp-hl-i[data-color="yellow"] [data-hl="rec"]`); await saveSheet(page);
     await page.waitForFunction((sel) => /記録済み/.test((document.querySelector(`${sel} .cmp-hl-here .cmp-hl-i[data-color="yellow"] .cmp-hl-rec`) || {}).textContent || ''), PANE, { timeout: 10000 }).catch(() => {});
     const wc = db.rows.find((r) => r.kind === 'word_card');
     check('H4 1語の線 → 語カード（πληροφορέω・LUK 1:1・語義の番号は空）', db.rows.length === before + 1 && wc && wc.lemma === 'πληροφορέω' && wc.book === 'LUK' && wc.verse === 1 && wc.sense_no == null, JSON.stringify(wc));
     check('H4 線に昇格の印（promoted_item_id）', wc && db.hls.find((h) => h.token_start === 8).promoted_item_id === wc.id);
-    await page.click(`${PANE} .cmp-hl-here .cmp-hl-i[data-color="blue"] [data-hl="rec"]`);
+    await page.click(`${PANE} .cmp-hl-here .cmp-hl-i[data-color="blue"] [data-hl="rec"]`); await saveSheet(page);
     await page.waitForFunction((sel) => /記録済み/.test((document.querySelector(`${sel} .cmp-hl-here .cmp-hl-i[data-color="blue"] .cmp-hl-rec`) || {}).textContent || ''), PANE, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(500);
     const ps = db.rows.find((r) => r.kind === 'passage');
     check('H4 節の線 → 記録した節（kind＝passage・LUK 1:3・本文は送らない）', ps && ps.book === 'LUK' && ps.verse === 3 && ps.body == null && ps.lemma == null && ps.citation == null, JSON.stringify(ps));
     st = await hlState(page);
-    check('H4 押した線は「記録済み」（押せない）・線は残る', st.here.every((x) => x.rec === '記録済み') && db.hls.length === 3, st.here.map((x) => x.rec).join());
+    check('H4 記録した線は「記録済み・メモを足す」・線は残る', st.here.every((x) => x.rec === '記録済み・メモを足す') && db.hls.length === 3, st.here.map((x) => x.rec).join());
     check('H4 記録の面に「記録した節」', st.passageSec);
     const nRows = db.rows.length;
-    await page.evaluate((sel) => document.querySelectorAll(`${sel} .cmp-hl-i:not([data-color="green"]) .cmp-hl-rec`).forEach((b) => b.click()), PANE);
+    for (const c of ['yellow', 'blue']) { await page.click(`${PANE} .cmp-hl-here .cmp-hl-i[data-color="${c}"] [data-hl="rec"]`); await saveSheet(page); }
     await page.waitForTimeout(800);
-    check('H4 もう一度押しても記録は増えない（記録済みの線の「記録済み」は押せない）', db.rows.length === nRows, `${nRows} → ${db.rows.length}`);
+    check('H4 もう一度押して、メモを書かずに保存しても記録は増えない', db.rows.length === nRows, `${nRows} → ${db.rows.length}`);
     await shot(page, 'pc-record-promoted');
 
     /* コピー（Markdown）：記録したものだけ */

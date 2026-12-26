@@ -36,6 +36,7 @@
   'use strict';
   if (typeof window.__cmpRestoreLang === 'function') window.__cmpRestoreLang();
   const CD = window.CompareData;
+  const RM = window.RecordMemo;   /* #883：「＋ 記録する」のポップアップの共通部分 */
   const STORE_KEY = 'compare_config_v1';
   const MOBILE_Q = window.matchMedia('(max-width: 760px)');
   const LAST_PLACE_KEY = 'prep_last_place_v1';   /* #646：最後に開いた箇所のパス（端末だけ。ホームの「続きから」と下部ナビが読む） */
@@ -3552,8 +3553,8 @@
   function linkRecHtml(kind, v, label) {
     const row = CD.linkRow(kind, S.ref, v, label);
     if (!row) return '';
-    const done = collReady() && COLL.items.some((x) => CD.sameLink(x, row));
-    return `<button type="button" class="cmp-coll-add cmp-link-rec${done ? ' is-done' : ''} app-btn app-btn--sm" data-link="rec" data-kind="${esc(kind)}" data-v="${Number(v)}" data-ref="${esc(label)}"${done || !collReady() ? ' disabled' : ''}>${done ? '記録しました' : '＋ 記録する'}</button>`;
+    const done = collReady() && COLL.items.find((x) => CD.sameLink(x, row));
+    return `<button type="button" class="cmp-coll-add cmp-link-rec${done ? ' is-done' : ''} app-btn app-btn--sm" data-link="rec" data-kind="${esc(kind)}" data-v="${Number(v)}" data-ref="${esc(label)}"${!collReady() ? ' disabled' : ''}>${done ? RM.doneLabel(COLL.items, done) : '＋ 記録する'}</button>`;
   }
   /* #771：押すと移る行の右端に付ける矢印 */
   const GO_ICO = ICO('right', 16);
@@ -3699,7 +3700,7 @@
       syncXref();
       return;
     }
-    if (act === 'rec') await linkRecord(btn);
+    if (act === 'rec') openLinkRec(btn);
   }
   /* #771：戻ったときに元どおりにするもの（選んでいた語・節、右の欄のタブ、スマホの面とパネル） */
   function viewNow() {
@@ -3893,24 +3894,17 @@
   const searchCtx = readSearchCtx();
   /* 元の箇所へ戻ったとき（#t=節.語の位置）。起動の1回だけ読む（箇所URLへの書き換えで消える） */
   const tokenHash = /^#t=(\d{1,3}\.\d{1,3})$/.exec(location.hash);
-  async function linkRecord(btn) {
-    const A1 = acct();
-    if (!A1 || !collReady()) return;
-    const row = CD.linkRow(btn.dataset.kind, S.ref, Number(btn.dataset.v), btn.dataset.ref);
-    if (!row || COLL.items.some((x) => CD.sameLink(x, row))) { collRefresh(); return; }
-    const key = COLL.key;
-    const lab = CL.displayLabel(row.citation, bookNames());
-    btn.disabled = true;
-    try {
-      const saved = await A1.collected.add(row);
-      if (COLL.key === key) COLL.items.push(saved);
-      collRefresh(`${lab}を記録しました。`);
-      showToast(`${lab}を記録しました。`, { kind: 'coll', undo: () => collUndoAdd(saved, key) });
-    } catch (_) {
-      btn.disabled = false;
-      btn.textContent = '＋ 記録する（もう一度）';
-      showToast('記録できませんでした。接続を確かめて、もう一度お試しください。');
-    }
+  /* 並行箇所・相互参照の「＋ 記録する」（#883：ポップアップを経由する） */
+  function openLinkRec(btn) {
+    if (!recReady()) return;
+    const { kind, v, ref } = btn.dataset;
+    const row = CD.linkRow(kind, S.ref, Number(v), ref);
+    if (!row) return;
+    openRec({
+      id: `${kind}|${row.citation}`, row, same: (x) => CD.sameLink(x, row), name: CL.displayLabel(row.citation, bookNames()), snip: row.citation,
+      from: `${placeText({ book: row.book, ch: row.chapter, from: row.verse, to: row.verse })} の${kind === 'parallel' ? '並行箇所' : '相互参照'}`,
+      back: `[data-link="rec"][data-kind="${kind}"][data-v="${row.verse}"][data-ref="${CSS.escape(ref)}"]`,
+    });
   }
   /* #776：スマホ幅では、語の記録はパネルの右上の「＋ 記録する」だけにする（同じ対象の入口を2つ置かない） */
   /* 見出し語・語形・語義（辞書のカードと、#876 の「＋ 記録する」のポップアップで同じもの） */
@@ -4032,14 +4026,12 @@
     const n = collInRange().length;
     main.querySelectorAll('.cmp-itab[data-itab="collected"] .cmp-itab-n').forEach((b) => { b.textContent = n ? String(n) : ''; b.setAttribute('aria-label', `${n}件`); b.hidden = !n; });
   }
-  /* #876：記録済みの語は、メモだけ後から足せる・直せる */
-  const recDoneLabel = (x) => (x.body ? '記録済み・メモを直す' : '記録済み・メモを足す');
   /* 辞書のカードの「集める」ボタン（語の無いカードには出さない）。#876：押すとポップアップ（openWordRec） */
   function collBtnHtml(c) {
     const ptr = CD.wordCardPointer(c, S.ref);
     if (!ptr) return '';
     const done = collReady() && COLL.items.find((x) => CD.sameWordCard(x, ptr));
-    const label = done ? recDoneLabel(done) : '＋ 記録する';
+    const label = done ? RM.doneLabel(COLL.items, done) : '＋ 記録する';   /* 記録済みは、メモだけ後から足せる・直せる */
     return `<button type="button" class="cmp-coll-add${done ? ' is-done' : ''} app-btn app-btn--sm" data-coll="card" data-vid="${esc(c.vid)}"${!collReady() ? ' disabled' : ''}${!done && COLL.state === 'error' ? ' title="記録を読み込めていません（「記録」の「読み込み直す」）"' : ''}>${label}</button>`;
   }
   /* 読み込み・追加・削除のあとで、バーの件数・カードのボタン・「集めたもの」の面を今の状態にそろえる */
@@ -4352,7 +4344,7 @@
       const A1 = acct();
       if (!A1) throw new Error('no account');
       await A1.collected.remove(row.id);
-      if (COLL.key === key) COLL.items = COLL.items.filter((y) => y.id !== row.id);
+      recDrop(key, row.id);
       hlUnmarkItem(row.id);
       collRefresh('記録を取り消しました。');
       if (!quiet) showToast('記録を取り消しました。');
@@ -4362,7 +4354,7 @@
       return false;
     }
   }
-  /* #876：語とメモを別の行で保存したときは、まとめて取り消す */
+  /* 記録とメモを別の行で保存したときは、まとめて取り消す */
   async function collUndoRows(rows, key, opts) {
     for (const x of rows) if (!(await collUndoAdd(x, key, opts))) return;
   }
@@ -4493,12 +4485,14 @@
     if (hit) hlRefresh();
   }
   /* 範囲の中の記録に、この線の昇格先と同じものがあるか（印が付いていない古い記録・別の入口から作った記録を含む） */
+  /* 戻り値：記録の行。昇格の印はあるが行をまだ読んでいない（別の章）ときは true。無ければ null */
   function hlRecorded(h) {
-    if (h.promotedItemId) return true;
-    if (!collReady() || COLL.key !== `${h.book}.${h.chapter}`) return false;
+    const here = collReady() && COLL.key === `${h.book}.${h.chapter}`;
+    if (h.promotedItemId) return (here && COLL.items.find((x) => x.id === h.promotedItemId)) || true;
+    if (!here) return null;
     const one = h.tokenStart != null && Number(h.tokenEnd) === Number(h.tokenStart);
-    if (one) return false;   /* 1語の線は語（見出し語）が分かってから照らし合わせる（押したとき） */
-    return COLL.items.some((x) => x.kind === 'passage' && Number(x.verse) === Number(h.verse));
+    if (one) return null;   /* 1語の線は語（見出し語）が分かってから照らし合わせる（押したとき） */
+    return COLL.items.find((x) => x.kind === 'passage' && Number(x.verse) === Number(h.verse)) || null;
   }
   function hlItemHtml(h, here) {
     const names = bookNames();
@@ -4514,7 +4508,7 @@
       ? `<span class="cmp-coll-v">${esc(h.verse)}節</span>`
       : (nt ? `<button type="button" class="cmp-link-go" data-hl="go" data-key="${esc(k)}" ><span class="cmp-link-l">${esc(place)}</span>${GO_ICO}</button>` : `<span class="cmp-coll-v">${esc(place)}</span><span class="cmp-badge">七十人訳</span>`);
     const rec = !nt ? ''
-      : `<button type="button" class="cmp-coll-add cmp-hl-rec${done ? ' is-done' : ''} app-btn app-btn--sm" data-hl="rec" data-key="${esc(k)}"${done || busy ? ' disabled' : ''}>${done ? '記録済み' : '＋ 記録する'}</button>`;
+      : `<button type="button" class="cmp-coll-add cmp-hl-rec${done ? ' is-done' : ''} app-btn app-btn--sm" data-hl="rec" data-key="${esc(k)}"${busy ? ' disabled' : ''}>${!done ? '＋ 記録する' : done === true ? '記録済み・メモ' : RM.doneLabel(COLL.items, done)}</button>`;
     return `<li class="cmp-hl-i app-card app-card--sm app-card--dashed" data-key="${esc(k)}" data-color="${esc(h.color)}"><div class="cmp-hl-h">`
       + `<span class="cmp-hl-dot is-${esc(h.color)}" role="img" aria-label="${esc(HL_COLOR_JA[h.color] || '')}" title="${esc(HL_COLOR_JA[h.color] || '')}"></span>`
       + `${head}${target}${rec}</div>`
@@ -4584,17 +4578,17 @@
       linkGo(`${h.book} ${h.chapter}:${h.verse}`);
       return;
     }
-    if (act === 'rec') await hlPromote(h, btn);
+    if (act === 'rec') await openHlRec(h, btn);
   }
-  /* 昇格：記録を1件作って（または既にある同じ記録を使って）線に印を付ける。線は消さない */
-  async function hlPromote(h, btn) {
+  /* 昇格（#883：ポップアップを経由する）：保存を押したら、記録を1件作って（または既にある同じ記録を使って）線に印を付ける。線は消さない */
+  async function openHlRec(h, btn) {
     const A1 = acct();
-    if (!A1 || !A1.user() || !hlIsNT(h) || h.promotedItemId) return;
+    if (!A1 || !A1.user() || !hlIsNT(h)) return;
     const k = hlKey(h);
     if (HLS.busy.has(k)) return;
     HLS.busy.add(k);
     btn.disabled = true;
-    const place = `${(bookNames()[h.book]) || h.book} ${h.chapter}:${h.verse}`;
+    const ref = S.ref;
     try {
       let tok = null;
       if (h.tokenStart != null && Number(h.tokenEnd) === Number(h.tokenStart)) {
@@ -4605,38 +4599,32 @@
       const row = CD.highlightRecordRow(h, tok);
       if (!row) throw new Error('row');
       /* 同じ記録が既にあれば、それを使う（その章の記録を読む。開いている章なら手元の一覧） */
-      const chKey = `${h.book}.${h.chapter}`;
-      const rows = collReady() && COLL.key === chKey ? COLL.items : await A1.collected.listByPlace(h.book, h.chapter, h.verse);
-      let item = (rows || []).find((x) => CD.sameHighlightRecord(x, row));
-      let made = false;
-      if (!item) { item = await A1.collected.add(row); made = true; }
-      const saved = await A1.highlights.setPromoted(h.id, item.id);
-      Object.assign(h, HS.fromRow(saved));
-      if (made && COLL.key === chKey && !COLL.items.some((y) => y.id === item.id)) COLL.items.push(item);
-      HLS.busy.delete(k);
-      const what = row.kind === 'word_card' ? `語カード（${row.lemma}）` : `${place}（記録した節）`;
-      collRefresh(made ? `${what}を記録しました。` : `${what}は記録済みでした。ハイライトに記録済みの印を付けました。`);
-      if (made) showToast(`ハイライトから${what}を記録しました。`, { kind: 'coll', undo: () => hlUndoPromote(h, item, chKey) });
-      else showToast(`${what}は記録済みでした。ハイライトに記録済みの印を付けました。`);
+      const key = `${h.book}.${h.chapter}`;
+      const open = () => collReady() && COLL.key === key;
+      const box = open() ? null : await A1.collected.listByPlace(h.book, h.chapter, h.verse) || [];
+      if (S.ref !== ref) return;   /* 読み込み中に箇所を移った（ボタンはもう無い） */
+      const word = row.kind === 'word_card';
+      const place = placeText({ book: h.book, ch: h.chapter, from: h.verse, to: h.verse });
+      const what = word ? `語カード（${row.lemma}）` : `${place}（記録した節）`;
+      openRec({
+        id: `hl|${k}`, row, same: (x) => (h.promotedItemId ? x.id === h.promotedItemId : CD.sameHighlightRecord(x, row)), items: () => (open() ? COLL.items : box), box,
+        name: what, snip: `${h.book} ${h.chapter}:${h.verse}`, from: 'ハイライトから',
+        title: word ? `${place} の語` : place,
+        info: word ? `<div class="cmp-memo-w is-place"><p class="cmp-card-gk" lang="grc">${esc(h.surface || tok.text)}</p><dl class="cmp-card-m"><dt>見出し語</dt><dd><span class="cmp-gk-l">${esc(row.lemma)}</span>${row.strong ? `（${esc(row.strong)}）` : ''}</dd></dl><p class="cmp-memo-snip"></p></div>` : '',
+        made: (memo) => `ハイライトから${what}${memo ? 'とメモ' : ''}を記録しました。`,
+        /* 線の印。もう付いていれば何もしない */
+        after: async (rec) => {
+          if (h.promotedItemId === rec.id) return '';
+          Object.assign(h, HS.fromRow(await A1.highlights.setPromoted(h.id, rec.id)));
+          return `${what}は記録済みでした。ハイライトに記録済みの印を付けました。`;
+        },
+        back: `[data-hl="rec"][data-key="${CSS.escape(k)}"]`,
+      });
     } catch (_) {
+      showToast('記録の準備ができませんでした。接続を確かめて、もう一度お試しください。');
+    } finally {
       HLS.busy.delete(k);
       btn.disabled = false;
-      btn.textContent = '＋ 記録する（もう一度）';
-      showToast('記録できませんでした。接続を確かめて、もう一度お試しください。');
-    }
-  }
-  /* 昇格の取り消し：いま作った記録だけを消す（線の印はサーバー側で外れる） */
-  async function hlUndoPromote(h, item, chKey) {
-    try {
-      const A1 = acct();
-      if (!A1) throw new Error('no account');
-      await A1.collected.remove(item.id);
-      if (COLL.key === chKey) COLL.items = COLL.items.filter((y) => y.id !== item.id);
-      if (h.promotedItemId === item.id) h.promotedItemId = null;
-      collRefresh('記録を取り消しました。');
-      showToast('記録を取り消しました。');
-    } catch (_) {
-      showToast('取り消せませんでした。接続を確かめて、「記録」の「外す」から外してください。');
     }
   }
 
@@ -4709,15 +4697,16 @@
      節か語を選んだとき（本文の面の右下の「3節にメモ」）から、その節に結び付いた入力シートを下から開く。
      保存先と形は記録の「加える」の自分のメモと同じ（Account.collected ← CompareData.noteRow）。保存したら元の画面のまま（面を変えない）。
      書きかけは節ごとにこの画面の中だけで持つ（閉じても、同じ節で開き直せば残っている）。
-     #876：語を選んでいるときは、同じシートが「＋ 記録する」のポップアップになる（vid・ptr がある間）。上に語の情報、下にメモ欄。
-       保存すると語カードとメモが1件の記録（word_card の body）になる。メモは空でもよい。記録済みの語では、メモだけを足す・直す。
+     #876：同じシートが「＋ 記録する」のポップアップになる（MEMO.rec がある間）。上に対象の情報、下にメモ欄。メモは空でもよい。
+       #883：どの入口の「＋ 記録する」もここ（openRec）を通り、「保存」を押すまで何も送らない。記録済みなら、メモだけを足す・直す。
+       メモの持ち方と保存は record-memo.js（語カードは記録の行の body、ほかは起点の節のメモを別の行に）。
        入口は語ごとに1つ：スマホはパネルの右上（閉じている間は本文の下端の1行）、PC は辞書のカード（カードが出ていなければ本文の下端の1行）。 */
-  const MEMO = { open: false, book: null, ch: null, verse: null, vid: null, ptr: null, saving: false, drafts: new Map() };
+  const MEMO = { open: false, book: null, ch: null, verse: null, rec: null, saving: false, drafts: new Map() };
   const memoEl = () => $('#cmp-memo');
-  const memoKey = () => `${MEMO.book}.${MEMO.ch}.${MEMO.verse}${MEMO.vid ? `|${MEMO.vid}` : ''}`;
+  const memoKey = () => `${MEMO.book}.${MEMO.ch}.${MEMO.verse}${MEMO.rec ? `|${MEMO.rec.id}` : ''}`;
   const memoCanUse = () => !gated && !!S.ref && !!(acct() && acct().user());
   const memoPlace = () => { const bk = bookList().find((b) => b.key === MEMO.book); return `${bk ? bk.name : MEMO.book} ${MEMO.ch}:${MEMO.verse}`; };
-  /* 節（語）を選んでいるときの入口。本文の面（旧約は記録でない面）の下端の1行に置く（#869：本文に重ねず、出ている間は本文の面がその分だけ短くなる） */
+  /* 節（語）を選んでいるときの入口。本文の面（旧約は記録でない面）の下端の1行に置く（PC は本文の下の1行。スマホは #883 から本文に重ね、本文の面は短くしない。最後の行まで送れる余白は CSS で取る） */
   function syncMemoFab() {
     const mob = isMobile();
     const show = memoCanUse() && S.selMade && S.verses.includes(S.selVerse) && !root.classList.contains('is-look')
@@ -4740,7 +4729,7 @@
     const g = vid ? panelRecTarget() : null;
     if (g && !g.row) needRecCard(vid);
     const done = g && g.row && collReady() ? COLL.items.find((x) => sameRecord(x, g.row)) : null;
-    const label = !vid ? `${S.selVerse}節にメモ` : done ? recDoneLabel(done) : '記録する';
+    const label = !vid ? `${S.selVerse}節にメモ` : done ? RM.doneLabel(COLL.items, done) : '記録する';
     b.dataset.vid = vid || '';
     b.disabled = !!vid && !collReady() && COLL.state !== 'error';
     if (b.dataset.v !== label) { b.dataset.v = label; b.innerHTML = `${done ? '' : ICO('plus', 18)}<span>${esc(label)}</span>`; }
@@ -4754,41 +4743,73 @@
     const v = Number(verse);
     const el = memoEl();
     if (!el || !memoCanUse() || !S.verses.includes(v)) return;
-    Object.assign(MEMO, { open: true, book: S.ref.book, ch: Number(S.ref.ch), verse: v, vid: null, ptr: null, saving: false });
+    Object.assign(MEMO, { open: true, book: S.ref.book, ch: Number(S.ref.ch), verse: v, rec: null, saving: false });
     memoShow(el, { title: `${memoPlace()} にメモ`, place: '気づいたことを書く', save: '保存する' });
     el.querySelector('textarea').focus({ preventScroll: true });
   }
-  function memoShow(el, { title, info = '', place, save, text = '' }) {
-    el.innerHTML = '<div class="cmp-memo-bg" data-memo="close"></div>'
-      + '<div class="cmp-memo-p" role="dialog" aria-modal="true" aria-labelledby="cmp-memo-h" tabindex="-1">'
-      + `<div class="cmp-memo-top"><h2 id="cmp-memo-h">${esc(title)}</h2><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-memo="close" aria-label="メモを閉じる" title="閉じる（書きかけは残ります）">${ICO('close', 22)}</button></div>${info}`
-      + `<textarea class="cmp-mine-in cmp-memo-in app-input" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="メモの本文（自分で書いたもの）" placeholder="${esc(place)}"></textarea>`
-      + '<p class="cmp-memo-msg" role="status" hidden></p>'
-      + `<button type="button" class="cmp-btn cmp-btn-primary cmp-memo-save app-btn app-btn--primary" data-memo="save">${esc(save)}</button><p class="cmp-memo-note">${esc(COLL_DEST_MEMO)}</p></div>`;
+  function memoShow(el, { title, info = '', place, save, text = '', note = COLL_DEST_MEMO }) {
+    el.innerHTML = RM.sheetHtml({ title, info, place, save, note, close: ICO('close', 22) });
     el.hidden = false;
-    memoFit();
+    memoUi.fit();
     const d = MEMO.drafts.get(memoKey());
     el.querySelector('textarea').value = d == null ? text : d;
   }
-  /* #876：語の「＋ 記録する」のポップアップ */
+  /* 記録の読み書きができる状態か（できなければ理由を知らせる） */
+  function recReady() {
+    if (!memoEl() || !memoCanUse()) return false;
+    if (COLL.state === 'error') { showToast('記録を読み込めていません。読み込み直しています。'); loadCollected(true); return false; }
+    return collReady();
+  }
+  /* 手元の一覧（開いている章の COLL・調べ始めた章の LREC）を、保存した行・消した行にそろえる */
+  const recLists = (key) => [COLL, LREC].filter((c) => c.key === key && c.state === 'ready');
+  function recPut(key, row) { for (const c of recLists(key)) if (!c.items.some((x) => x.id === row.id)) c.items.push(row); }
+  function recDrop(key, id) { for (const c of recLists(key)) c.items = c.items.filter((x) => x.id !== id); }
+  /* #883：「＋ 記録する」のポップアップを開く。R：
+       id（書きかけの鍵）・row（作る記録の行）・same(x)（同じ記録か）・items()（照らし合わせる一覧。既定は開いている章。読めていなければ null）・box（手元の一覧に無い章の行）
+       name（知らせに出す名前）・title（見出しの対象。既定は name）・info（情報の HTML。既定は箇所名と from）・snip（冒頭を出す箇所の表記）・from（どこから記録するか）
+       made(memo)（記録した知らせの文）・after(rec)（保存の後の処理。戻り値＝記録済みだったときの知らせ）・pnKey（パネルの右上の対象の鍵）・back（閉じた後に焦点を戻すボタン） */
+  function openRec(R) {
+    const el = memoEl(), row = R.row;
+    if (!R.items) R.items = () => (collReady() && COLL.key === `${row.book}.${row.chapter}` ? COLL.items : null);
+    const items = R.items();
+    if (!el || !items) return;
+    Object.assign(MEMO, { open: true, book: row.book, ch: Number(row.chapter), verse: Number(row.verse), rec: R, saving: false });
+    const was = items.find(R.same);
+    memoShow(el, {
+      title: `${R.title || R.name}${was ? 'のメモ' : 'を記録'}`, info: R.info || RM.placeInfoHtml(R.name, R.from), note: RM.destNote(row),
+      place: was ? RM.PLACE_DONE : R.place || RM.PLACE_NEW, save: '保存', text: RM.textOf(items, was),
+    });
+    /* スマホでは入力の盤で対象の情報が隠れるので、欄は押したときに開く */
+    el.querySelector(isMobile() ? '.cmp-memo-p' : 'textarea').focus({ preventScroll: true });
+    const r = R.snip && CL ? CL.placeOf(R.snip) : null;
+    if (r) getJson(trUrl('JA1955', r.book, r.ch)).then((d) => {
+      const p = MEMO.open && MEMO.rec === R ? el.querySelector('.cmp-memo-snip') : null;
+      if (p && d && d.verses && d.verses[String(r.from)]) p.textContent = CL.snippet(d.verses[String(r.from)], 80);
+    }).catch(() => { /* 冒頭が出ないだけ */ });
+  }
+  /* 語（#876） */
   async function openWordRec(vid) {
-    const t = S.byVid.get(vid), ref = S.ref, el = memoEl();
-    if (!el || !t || !memoCanUse()) return;
-    if (COLL.state === 'error') { showToast('記録を読み込めていません。読み込み直しています。'); loadCollected(true); return; }
-    if (!collReady()) return;
+    const t = S.byVid.get(vid), ref = S.ref;
+    if (!t || !recReady()) return;
     const c = recCard(vid) || await loadRecCard(vid);
     if (S.ref !== ref || !collReady()) return;   /* 読み込み中に箇所を移った */
-    const ptr = c ? CD.wordCardPointer(c, S.ref) : null;
-    if (!ptr) { showToast('語の情報を読み込めませんでした。接続を確かめて、もう一度お試しください。'); return; }
-    Object.assign(MEMO, { open: true, book: ref.book, ch: Number(ref.ch), verse: Number(t.verse), vid, ptr, saving: false });
-    const was = COLL.items.find((x) => CD.sameWordCard(x, ptr));
-    memoShow(el, {
-      title: was ? `${memoPlace()} の語のメモ` : `${memoPlace()} の語を記録`,
+    const row = c ? CD.wordCardPointer(c, S.ref) : null;
+    if (!row) { showToast('語の情報を読み込めませんでした。接続を確かめて、もう一度お試しください。'); return; }
+    openRec({
+      id: vid, row, same: (x) => CD.sameWordCard(x, row), name: `語カード（${row.lemma}）`, pnKey: `${ref.book}.${ref.ch}:${vid}`,
+      title: `${placeText({ book: ref.book, ch: ref.ch, from: t.verse, to: t.verse })} の語`,
       info: `<div class="cmp-memo-w"><p class="cmp-card-gk" lang="grc">${esc(c.text)}</p>${cardInfoHtml(c)}</div>`,
-      place: was ? '気づいたことを書く' : 'メモ（空のままでも、語だけ記録できます）', save: '保存', text: (was && was.body) || '',
+      place: 'メモ（空のままでも、語だけ記録できます）',
+      back: `[data-pnrec], .cmp-coll-add[data-vid="${CSS.escape(vid)}"], .cmp-memofab`,
     });
-    /* スマホでは入力の盤で語の情報が隠れるので、欄は押したときに開く */
-    el.querySelector(isMobile() ? '.cmp-memo-p' : 'textarea').focus({ preventScroll: true });
+  }
+  /* 節（語を選んでいないときの、パネルの右上の「＋ 記録する」。#883） */
+  function openPassageRec(g) {
+    if (!g.row || !recReady()) return;
+    openRec({
+      id: 'passage', row: g.row, same: (x) => CD.sameHighlightRecord(x, g.row), pnKey: g.key, from: '節', snip: RM.tagOf(g.row),
+      name: placeText({ book: g.row.book, ch: g.row.chapter, from: g.row.verse, to: g.row.verse }), back: '[data-pnrec]',
+    });
   }
   function closeMemo({ focus = true } = {}) {
     const el = memoEl();
@@ -4797,70 +4818,58 @@
     el.hidden = true;
     el.innerHTML = '';
     if (!focus) return;
-    const back = [...main.querySelectorAll(MEMO.vid ? `[data-pnrec], .cmp-coll-add[data-vid="${CSS.escape(MEMO.vid)}"], .cmp-memofab` : '.cmp-memofab')].find((x) => x.offsetParent);
+    const back = [...root.querySelectorAll(MEMO.rec ? MEMO.rec.back : '.cmp-memofab')].find((x) => x.offsetParent);
     if (back) back.focus({ preventScroll: true });
   }
-  /* スマホで文字入力の盤が出ている間は、その分だけシートを持ち上げる */
-  function memoFit() {
-    const el = memoEl();
-    const vv = window.visualViewport;
-    if (!el || !vv || !MEMO.open) return;
-    el.style.setProperty('--memo-kb', `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`);
-  }
-  if (window.visualViewport) { window.visualViewport.addEventListener('resize', memoFit); window.visualViewport.addEventListener('scroll', memoFit); }
-  /* 語の記録にメモを付けられない DB（制約を緩める SQL の実行前）か */
-  const isShapeError = (e) => !!e && String(e.code) === '23514';
-  /* #876：語とメモを1件で保存する。メモを付けられない DB では、語だけを先に、メモは節のメモとして別の行に保存し、その旨を出す */
-  async function saveWordRec() {
-    const el = memoEl(), A1 = acct();
-    if (!MEMO.open || MEMO.saving || !el || !A1 || !collReady()) return;
-    const { ptr, vid, verse, book, ch } = MEMO;
-    const key = COLL.key, draftKey = memoKey(), here = () => MEMO.open && memoKey() === draftKey;
+  /* 記録とメモを保存する（#876・#883。中身は record-memo.js の save） */
+  async function saveRec() {
+    const el = memoEl(), A1 = acct(), R = MEMO.rec;
+    if (!MEMO.open || MEMO.saving || !el || !A1) return;
+    const key = `${MEMO.book}.${MEMO.ch}`, verse = MEMO.verse, draftKey = memoKey(), here = () => MEMO.open && MEMO.rec === R;
     const btn = el.querySelector('[data-memo="save"]'), msg = el.querySelector('.cmp-memo-msg');
-    const text = el.querySelector('textarea').value.replace(/^\s+|\s+$/g, '');
-    const put = (row) => { if (COLL.key === key && collReady()) COLL.items.push(row); return row; };
-    const asNote = () => A1.collected.add(CD.noteRow('memo', { book, ch }, verse, verse, text));
-    const was = COLL.items.find((x) => CD.sameWordCard(x, ptr));
+    const text = el.querySelector('textarea').value.trim();
+    const items = R.items(), word = R.row.kind === 'word_card';
+    if (!items) { msg.textContent = '記録を読み込めていません。閉じて、もう一度お試しください。'; msg.hidden = false; return; }
+    const was = items.find(R.same);
     const made = [];
-    let split = false, changed = false;
+    let linked = false;   /* 記録とメモは保存できて、残りは after だけ */
     MEMO.saving = true; btn.disabled = true; msg.hidden = true;
     try {
-      if (was) {
-        if (text !== (was.body || '')) {
-          changed = true;
-          try { Object.assign(was, await A1.collected.update(was.id, { body: text || null })); } catch (e) {
-            if (!isShapeError(e) || !text) throw e;
-            split = true;
-            made.push(put(await asNote()));
-          }
-        }
-      } else {
-        try { made.push(put(await A1.collected.add(text ? Object.assign({}, ptr, { body: text }) : ptr))); } catch (e) {
-          if (!isShapeError(e) || !text) throw e;
-          split = true;
-          made.push(put(await A1.collected.add(ptr)));
-          made.push(put(await asNote()));
-        }
-      }
+      const { rec, changed, split } = await RM.save({
+        collected: A1.collected, items, row: R.row, was, text, made,
+        put: (x) => { recPut(key, x); if (R.box) R.box.push(x); },
+        drop: (id) => { recDrop(key, id); if (R.box) R.box.splice(R.box.findIndex((x) => x.id === id), 1); },
+      });
+      linked = true;
+      const already = R.after ? await R.after(rec) : '';
       MEMO.drafts.delete(draftKey);
-      const name = `語カード（${ptr.lemma}）`, note = `メモは語に付けて保存できなかったため、${verse}節のメモとして保存しました。`;
+      const note = `メモは語に付けて保存できなかったため、${verse}節のメモとして保存しました。`;
       hideToast('coll');   /* 前の記録の「取り消す」を残さない */
-      const inPanel = isMobile() && !!S.panel && S.selVid === vid;   /* パネルの右上が「記録しました・取り消す」に替わる */
-      if (!was) PN.rec = { key: `${book}.${ch}:${vid}`, rows: made };
+      const g = R.pnKey && isMobile() && S.panel ? panelRecTarget() : null;
+      const inPanel = !!g && g.key === R.pnKey;   /* パネルの右上が「記録しました・取り消す」に替わる */
+      if (!was && R.pnKey) PN.rec = { key: R.pnKey, rows: made };
       collRefresh();
       if (here()) closeMemo();
       const undo = made.length ? () => collUndoRows(made, key) : null;
-      if (was) { if (split) showToast(note, { kind: 'coll', undo }); else if (changed) showToast(text ? '語のメモを保存しました。' : '語のメモを消しました。語の記録は残っています。'); }
-      else if (split) showToast(`${name}を記録しました。${note}`, { kind: 'coll', undo: inPanel ? null : undo });
-      else if (!inPanel) showToast(`${name}${text ? 'とメモ' : ''}を記録しました。`, { kind: 'coll', undo });
+      const memoName = word ? '語のメモ' : 'メモ';
+      if (was) {
+        if (split) showToast(note, { kind: 'coll', undo });
+        else if (changed) showToast(text ? `${memoName}を保存しました。` : `${memoName}を消しました。${word ? '語の' : ''}記録は残っています。`);
+        else if (already) showToast(already);
+      } else if (split) showToast(`${R.name}を記録しました。${note}`, { kind: 'coll', undo: inPanel ? null : undo });
+      else if (!inPanel) showToast(R.made ? R.made(!!text) : `${R.name}${text ? 'とメモ' : ''}を記録しました。`, { kind: 'coll', undo });
     } catch (_) {
       if (made.length) collRefresh();
-      if (here()) { msg.textContent = made.length ? '語は記録しました。メモは保存できませんでした。もう一度お試しください。' : '保存できませんでした。接続を確かめて、もう一度お試しください。'; msg.hidden = false; btn.disabled = false; }
+      if (here()) {
+        msg.textContent = linked ? '記録は保存しました。ハイライトに記録済みの印を付けられませんでした。もう一度お試しください。'
+          : made.length ? `${word ? '語は' : ''}記録しました。メモは保存できませんでした。もう一度お試しください。` : '保存できませんでした。接続を確かめて、もう一度お試しください。';
+        msg.hidden = false; btn.disabled = false;
+      }
     }
     MEMO.saving = false;
   }
   async function saveMemo() {
-    if (MEMO.vid) { await saveWordRec(); return; }
+    if (MEMO.rec) { await saveRec(); return; }
     const el = memoEl();
     const A1 = acct();
     if (!MEMO.open || MEMO.saving || !el || !A1) return;
@@ -4885,23 +4894,7 @@
     }
     MEMO.saving = false;
   }
-  if (memoEl()) {
-    memoEl().addEventListener('click', (e) => {
-      const b = e.target.closest('[data-memo]');
-      if (!b) return;
-      if (b.dataset.memo === 'close') closeMemo(); else saveMemo();
-    });
-    memoEl().addEventListener('input', (e) => { if (e.target.matches('textarea')) MEMO.drafts.set(memoKey(), e.target.value); });
-    memoEl().addEventListener('keydown', (e) => {
-      e.stopPropagation();   /* シートの中の打鍵は、本文の節移動などへ伝えない */
-      if (e.key === 'Escape') { e.preventDefault(); closeMemo(); return; }
-      if (e.key !== 'Tab') return;
-      const f = [...memoEl().querySelectorAll('button:not([disabled]), textarea')];
-      const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && (document.activeElement === first || !f.includes(document.activeElement))) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    });
-  }
+  const memoUi = memoEl() ? RM.bind(memoEl(), { onClose: () => closeMemo(), onSave: () => saveMemo(), onInput: (v) => MEMO.drafts.set(memoKey(), v) }) : null;
 
   /* ───────── 続きから・最近の備えのアカウント保存（#740。app/prep/place-sync.js） ─────────
      開くたびに上書き。自分の訳文は本文を上げず、訳文のある章と直した時刻だけ */
@@ -4926,7 +4919,7 @@
        ・本文の語を押すと「辞書」、節番号を押すと「関連」が、その語・節で開く。対象がパネルに隠れるときだけ本文を寄せる（revealTarget）。
        ・閉じても、選んだ語・節、最後のタブ（閉じた帯の印。帯を上へ払うとそのタブで開く）、各タブの読んでいた位置を保つ。箇所を移ると語・節の選択だけ外れる。
        ・見出しの右上に「＋ 記録する」（どのタブでも同じ場所）。対象は選んでいる語（語カード）、無ければ見ている節（箇所だけの記録）。
-         記録した後はパネルを閉じず、同じ場所が「記録しました・取り消す」に替わる。 */
+         どちらもポップアップを経由する（#883）。記録した後はパネルを閉じず、同じ場所が「記録しました・取り消す」に替わる。 */
   const PN_TABS = [{ id: 'xref', label: '関連' }, { id: 'dict', label: '辞書' }, { id: 'cmp', label: '比較' }, { id: 'lookup', label: '検索' }];
   const PN_DEF = 0.6, PN_MAX = 0.94, PN_MIN = 0.35;   /* 画面の高さに対する比。PN_MIN より低い所で離すと閉じる */
   const PN_FLICK = 0.4;   /* 払ったとみなす速さ（px/ms） */
@@ -5037,8 +5030,9 @@
       box = { top: a.top, bottom: Math.max(a.bottom, nx ? nx.bottom : a.bottom) };
     }
     const br = body.getBoundingClientRect();
-    /* パネルは上がる動きの途中なので、位置ではなく高さから上端を出す（#869：メモのボタンは本文の外にあるので、本文の下端がその上） */
-    const top = br.top + 12, bottom = Math.min(br.bottom, window.innerHeight - PN.el.offsetHeight) - 12;
+    /* パネルは上がる動きの途中なので、位置ではなく高さから上端を出す。本文に重なる下端のボタン（#883）の下にも入れない */
+    const fab = body.parentElement.querySelector(':scope > .cmp-memofab');
+    const top = br.top + 12, bottom = Math.min(br.bottom, window.innerHeight - PN.el.offsetHeight - (fab ? fab.offsetHeight + 4 : 0)) - 12;
     if (bottom - top < 40) return;
     if (box.top < top) body.scrollTop -= top - box.top;
     else if (box.bottom > bottom) body.scrollTop += Math.min(box.bottom - bottom, box.top - top);
@@ -5089,10 +5083,10 @@
     if (g && PN.rec && PN.rec.key !== g.key) PN.rec = null;   /* 対象が替わったら「取り消す」は終わり（戻ると「記録済み」） */
     const mine = g && PN.rec && collReady() && COLL.items.some((x) => x.id === PN.rec.rows[0].id);
     const done = g && g.row && collReady() && COLL.items.find((x) => sameRecord(x, g.row));
-    const btn = (act, text, off) => `<button type="button" class="app-btn app-btn--sm" data-pnrec="${act}"${(act === 'add' || (act === 'word' && !done)) && g ? ` aria-label="${esc(g.name)}を記録する"` : ''}${off ? ' disabled' : ''}>${text}</button>`;
+    const btn = (act, text, off) => `<button type="button" class="app-btn app-btn--sm" data-pnrec="${act}"${act !== 'undo' && !done && g ? ` aria-label="${esc(g.name)}を記録する"` : ''}${off ? ' disabled' : ''}>${text}</button>`;
     const h = mine ? `<span class="cmp-pn-ok">記録しました</span>${btn('undo', '取り消す', PN.recBusy)}`
-      : done ? (g.vid ? btn('word', recDoneLabel(done), PN.recBusy) : btn('done', '記録済み', true))
-        : btn(g && g.vid ? 'word' : 'add', g && g.vid ? '＋ 記録する' : '＋ この節を記録する', PN.recBusy || !g || (collReady() ? !g.row : COLL.state !== 'error'));
+      : done ? btn(g.vid ? 'word' : 'add', RM.doneLabel(COLL.items, done), PN.recBusy)
+        : btn(g && g.vid ? 'word' : 'add', '＋ 記録する', PN.recBusy || !g || (collReady() ? !g.row : COLL.state !== 'error'));
     if (box.dataset.h === h) return;
     const had = box.contains(document.activeElement);
     box.dataset.h = h;
@@ -5103,19 +5097,10 @@
     const A1 = acct(), g = panelRecTarget();
     if (!A1 || !g || PN.recBusy) return;
     if (act === 'word') { openWordRec(g.vid); return; }   /* #876 */
-    if (COLL.state === 'error') { showToast('記録を読み込めていません。読み込み直しています。'); loadCollected(true); return; }
-    if (!collReady()) return;
-    const key = COLL.key;
+    if (act === 'add') { openPassageRec(g); return; }     /* #883 */
+    if (act !== 'undo' || !PN.rec || !recReady()) return;
     PN.recBusy = true;
-    if (act === 'undo') { if (PN.rec) await collUndoRows(PN.rec.rows, key, { quiet: true }); }
-    else if (g.row && !COLL.items.some((x) => sameRecord(x, g.row))) {
-      try {
-        const row = await A1.collected.add(g.row);
-        PN.rec = { key: g.key, rows: [row] };
-        if (COLL.key === key) COLL.items.push(row);
-        hideToast('coll');   /* 前の記録の「取り消す」を残さない */
-      } catch (_) { showToast('記録できませんでした。接続を確かめて、もう一度お試しください。'); }
-    }
+    await collUndoRows(PN.rec.rows, COLL.key, { quiet: true });
     PN.recBusy = false;
     collRefresh();
   }
@@ -5902,19 +5887,16 @@
       if (c.state === 'error') return 'error';
       return c.items.some((x) => CD.sameLink(x, row)) ? 'done' : 'ready';
     },
-    async record(row, label, o) {
-      const c = lookRec(o), A1 = acct();
-      if (!A1 || !c || c.state !== 'ready' || c.items.some((x) => CD.sameLink(x, row))) return;
-      const key = c.key;
-      try {
-        const saved = await A1.collected.add(row);
-        const now = lookRec(o);
-        if (now && now.key === key && !now.items.some((x) => x.id === saved.id)) now.items.push(saved);
-        if (COLL.key === key) collRefresh();
-        showToast(`${label}を、${o.bookName} ${o.ch}:${row.verse}の記録に加えました。`, { kind: 'coll', undo: async () => {
-          if (await collUndoAdd(saved, key)) { if (LREC.key === key) LREC.items = LREC.items.filter((x) => x.id !== saved.id); LKUI.markRecords(); }
-        } });
-      } catch (_) { showToast('記録できませんでした。接続を確かめて、もう一度お試しください。'); }
+    recordLabel(o, row) { const c = lookRec(o), x = c && c.items.find((y) => CD.sameLink(y, row)); return x ? RM.doneLabel(c.items, x) : ''; },
+    /* #883：ポップアップを経由する（起点は調べ始めた箇所の節） */
+    record(row, label, o, back) {
+      const c = lookRec(o);
+      if (!acct() || !c || c.state !== 'ready') return;
+      openRec({
+        id: `search|${row.citation}`, row, same: (x) => CD.sameLink(x, row), items: () => { const n = lookRec(o); return n && n.state === 'ready' ? n.items : null; },
+        name: label, snip: row.citation, from: `${o.bookName} ${o.ch}:${row.verse}の記録へ：${row.body}`,
+        made: (memo) => `${label}${memo ? 'とメモ' : ''}を、${o.bookName} ${o.ch}:${row.verse}の記録に加えました。`, back,
+      });
     },
   });
   /* 下部ナビの項目を開く。すでにその項目の面なら何もしない */

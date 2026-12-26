@@ -1,0 +1,23 @@
+/* 「＋ 記録する」・「N節にメモ」で下から開く入力シート（#740・#876・#883）。
+   ワークスペース（prep-workbench.html）と Greekn（search-tool.html。app/search/fishgate-link.js が要るときだけ読む）で同じもの。HTML は app/compare/record-memo.js */
+.cmp-memo { position: fixed; inset: 0; z-index: 47; }
+.cmp-memo[hidden] { display: none; }
+.cmp-memo-bg { position: absolute; inset: 0; background: color-mix(in srgb, var(--text-main) 32%, transparent); }
+.cmp-memo-p { position: absolute; left: 0; right: 0; bottom: var(--memo-kb, 0px); max-width: 640px; margin: 0 auto; max-height: calc(100% - var(--memo-kb, 0px)); overflow: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-radius: var(--radius-l) var(--radius-l) 0 0; box-shadow: 0 -8px 24px -12px rgba(0,0,0,0.35); }
+.cmp-memo-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.cmp-memo-top h2 { margin: 0; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
+.cmp-memo-note, .cmp-memo-msg { margin: 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.6; }
+.cmp-memo-in { flex: none; width: 100%; font-family: var(--font-prose); line-height: 1.8; resize: vertical; }   /* 16px 未満だと iOS が入力時に画面を拡大する */
+.cmp-memo-save { align-self: stretch; }
+.cmp-memo-p:focus { outline: none; }   /* 開いた直後に焦点を受けるだけ */
+/* #876：「＋ 記録する」のポップアップの上の、選んだ語の情報（辞書のカードと同じ中身）。語義の候補が多い語は、この中だけ送る */
+.cmp-memo-w { flex: 0 1 auto; min-height: 6em; max-height: 40vh; overflow: auto; font-size: var(--text-caption); }
+.cmp-memo-w .cmp-card-gk { margin: 0 0 var(--space-xs); }
+/* #883：対象が箇所のとき（並行箇所・相互参照・検索のヒット・節・ハイライト） */
+.cmp-memo-w.is-place { min-height: 0; }
+.cmp-memo-w p { margin: 0 0 var(--space-xs); }
+.cmp-memo-pl { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
+.cmp-memo-from, .cmp-memo-snip { color: var(--text-sub); line-height: 1.6; }
+.cmp-memo-snip:empty { display: none; }
+/* Greekn の画面：下に固定の「元の箇所へ戻る」（150）・ログイン後の1行（151）より手前 */
+.cmp-memo.fg-recsheet { z-index: 200; }

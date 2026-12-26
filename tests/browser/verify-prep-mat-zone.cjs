@@ -9,7 +9,7 @@
  *   Z3. 相互参照は選んでいる節に追随する（比較で次の頁へ送ると、「関連」の見出しの節が替わる）
  *   Z4. 本文の違い：比較ではその節の頁の本文の行の下に「本文の違い」。本文の下（末尾の注釈）には出さない。
  *       本文（読む）では違いのある節の番号の横に小さい印だけ。印を押すと比較のその節の頁が開き、「本文の違い」が見える
- *   Z5. 記録する導線：カードの「＋ 記録する」が残り、押すと記録される
+ *   Z5. 記録する導線：カードの「＋ 記録する」が残り、保存すると記録される
  *   Z6. 本文の最後の行は帯の上で終わる（帯に隠れない）
  *   Z7. 旧約の箇所（スマホ）でも同じ
  *   Z8. PC（1280×900）：従来どおり（本文の下に本文の違いの注釈、印は無い）。材料の一覧に休眠の訳（Karl XII・RVR1909）は出ない（仕様追加）。
@@ -22,6 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { openTab, closeTab } = require('./lib/prep-mobile-nav.cjs');
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
@@ -98,10 +99,10 @@ async function ready(page) {
       /* Z5：記録する */
       const rec = page.locator('#cmp-pn .cmp-xr-pl .cmp-link-rec').first();
       const before = await rec.evaluate((b2) => ({ dis: b2.disabled, t: b2.textContent }));
-      await rec.click();
+      await rec.click(); await saveSheet(page);
       await page.waitForTimeout(800);
       const recAfter = await page.evaluate(() => ({ t: document.querySelector('#cmp-pn .cmp-xr-pl .cmp-link-rec').textContent, toast: (document.querySelector('.cmp-toast') || {}).textContent || '' }));
-      check('Z5 カードの「＋ 記録する」が残り、押すと記録される', !before.dis && before.t === '＋ 記録する' && recAfter.t === '記録しました' && /を記録しました/.test(recAfter.toast), JSON.stringify({ before, recAfter }));
+      check('Z5 カードの「＋ 記録する」が残り、保存すると記録される', !before.dis && before.t === '＋ 記録する' && recAfter.t === '記録済み・メモを足す' && /を記録しました/.test(recAfter.toast), JSON.stringify({ before, recAfter }));
 
       /* Z3：相互参照は選んでいる節 */
       await openTab(page, 'cmp');
