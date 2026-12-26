@@ -3634,49 +3634,678 @@ LEV	LEV 21:21	glyph	人手	τᾶι		1.234
 LEV	LEV 21:23	glyph	人手	ὦι·	ἔχει·	1.234
 LEV	LEV 21:23	glyph	人手	κύριος	Κύριος	1.234
 LEV	LEV 22:2	glyph	人手	κύριος.	Κύριος.	1.234
+LEV	LEV 1:2	glyph	人手	Ἅνθρωπος	Ἄνθρωπος	1.188
+LEV	LEV 1:4	supply	人手	τὴν	τὴν χεῖρα ἐπὶ τὴν κεφαλὴν τοῦ καρπώματος, δεκτὸν αὐτῷ ἐξιλάσασθαι	1.188
+LEV	LEV 1:5	glyph	人手	ἔνατι	ἔναντι	1.188
+LEV	LEV 1:5	merge	人手	μὰ τυρίου·	μαρτυρίου·	1.188
+LEV	LEV 1:6	glyph	人手	μέλη.	μέλη·	1.188
+LEV	LEV 1:7	glyph	人手	ἱεραῖς	ἱερεῖς	1.188
+LEV	LEV 1:8	glyph	人手	Ααρὼν	Ἀαρὼν	1.188
+LEV	LEV 1:8	glyph	人手	ἱεραῖς	ἱερεῖς	1.188
+LEV	LEV 1:9	glyph	人手	ία αὐτοῦ	ἐνκοίλια αὐτοῦ	1.188
+LEV	LEV 1:9	supply	人手	οἱ	οἱ ἱερεῖς	1.188
+LEV	LEV 1:11	glyph	人手	Κυρίου.	Κυρίου·	1.189
+LEV	LEV 1:12	glyph	人手	ἱεραῖς	ἱερεῖς	1.189
+LEV	LEV 2:1	supply	人手	IIτὸ	Ἐὰν δὲ ψυχὴ προσφέρῃ δῶρον θυσίαν τῷ κυρίῳ, σεμίδαλις ἔσται τὸ	1.189
+LEV	LEV 2:3	glyph	人手	κυρίου.	Κυρίου.	1.189
+LEV	LEV 2:8	glyph	人手	ἢν	ἣν	1.190
+LEV	LEV 2:8	glyph	人手	ἄν	ἂν	1.190
+LEV	LEV 2:11	glyph	人手	ἄν	ἂν	1.190
+LEV	LEV 2:11	glyph	人手	ὄν·	ζυμωτόν·	1.190
+LEV	LEV 2:11	glyph	人手	ὄπ	ἀπ’	1.190
+LEV	LEV 2:11	supply	人手	κυρίῳ.	καρπῶσαι Κυρίῳ.	1.190
+LEV	LEV 2:12	glyph	人手	κυρίῳ·	Κυρίῳ·	1.190
+LEV	LEV 2:12	supply	人手	ἐπὶ ἑ	ἐπὶ δὲ	1.190
+LEV	LEV 2:12	glyph	人手	κυρίῳ.	Κυρίῳ.	1.190
+LEV	LEV 2:13	glyph	人手	ὀλισθήσεται·	ἁλισθήσεται·	1.190
+LEV	LEV 2:13	supply	人手	κυρίου	διαθήκης Κυρίου	1.190
+LEV	LEV 2:13	supply	人手	ἀπὸ	ἀπὸ θυσιασμάτων ὑμῶν· ἐπὶ παντὸς δώρου ὑμῶν	1.190
+LEV	LEV 2:13	glyph	人手	κυρίῳ	Κυρίῳ	1.190
+LEV	LEV 2:14	supply	人手	προσφέρῃς	προσφέρῃς θυσίαν	1.190
+LEV	LEV 2:14	supply	人手	χίδρα	χίδρα ἐρικτὰ	1.190
+LEV	LEV 2:16	dup	人手	ἀπὸ σὺν τῶ ἐλαίῳ καὶ πάντα τὸν λίβανον	ἀπὸ	1.190
+LEV	LEV 3:1	glyph	人手	ἆ	ἄμωμον	1.190
+LEV	LEV 3:1	glyph	人手	κυρίου·	Κυρίου·	1.190
+LEV	LEV 3:2	glyph	人手	κυρίου	Κυρίου	1.190
+LEV	LEV 3:2	glyph	人手	ἱεραῖς	ἱερεῖς	1.190
+LEV	LEV 3:3	glyph	人手	προσ- ἄξουσιν	προσάξουσιν	1.190
+LEV	LEV 3:3	glyph	人手	κυρίῳ,	Κυρίῳ,	1.190
+LEV	LEV 3:5	glyph	人手	ἱεραῖς	ἱερεῖς	1.190-191
+LEV	LEV 3:7	glyph	人手	Κυρίου.	Κυρίου·	1.191
+LEV	LEV 3:8	glyph	人手	στήριον	θυσιαστήριον	1.191
+LEV	LEV 3:9	supply	人手	σὼ	σωτηρίου κάρπωμα	1.191
+LEV	LEV 3:9	supply	人手	ταῖς	ταῖς ψόαις περιελεῖ	1.191
+LEV	LEV 3:12	glyph	人手	κυρίου·	Κυρίου·	1.191
+LEV	LEV 3:13	glyph	人手	κυρίου	Κυρίου	1.191
+LEV	LEV 3:13	glyph	人手	ἱεραῖς	ἱερεῖς	1.191
+LEV	LEV 3:16	supply	人手	τὸ τῷ	τὸ στέαρ τῷ	1.191
+LEV	LEV 3:17	supply	人手	ία	πάσῃ κατοικίᾳ	1.191
+LEV	LEV 4:2	glyph	人手	κυρίου	Κυρίου	1.191
+LEV	LEV 4:2	glyph	人手	ὦν	ὧν	1.191
+LEV	LEV 4:3	glyph	人手	ἦς	ἧς	1.191
+LEV	LEV 4:4	supply	人手	τὸν παρὰ	τὸν μόσχον παρὰ	1.191-192
+LEV	LEV 4:4	glyph	人手	κὴρ	κεφαλὴν	1.191-192
+LEV	LEV 4:4	glyph	人手	κυρίου,	Κυρίου,	1.191-192
+LEV	LEV 4:4	glyph	人手	κυρίου.	Κυρίου.	1.191-192
+LEV	LEV 4:5	glyph	人手	αἴματος	αἵματος	1.192
+LEV	LEV 4:6	glyph	人手	κυρίου	Κυρίου	1.192
+LEV	LEV 4:7	merge	人手	θυ μιάματος	θυμιάματος	1.192
+LEV	LEV 4:7	glyph	人手	κυρίου,	Κυρίου,	1.192
+LEV	LEV 4:12	glyph	人手	ἵξω	ἔξω	1.192
+LEV	LEV 4:13	glyph	人手	κυρίου	Κυρίου	1.192
+LEV	LEV 4:15	glyph	人手	χεἰρας	χεῖρας	1.192
+LEV	LEV 4:15	glyph	人手	κυρίου,	Κυρίου,	1.192
+LEV	LEV 4:21	supply	人手	τῆς	τῆς παρεμβολῆς,	1.193
+LEV	LEV 4:22	supply	人手	ἀμάρῃ	ἄρχων ἁμάρτῃ	1.193
+LEV	LEV 4:22	glyph	人手	κυρίου	Κυρίου	1.193
+LEV	LEV 4:26	glyph	人手	ὥπερ	ὥσπερ	1.193
+LEV	LEV 4:27	glyph	人手	ἐὰν	Ἐὰν	1.193
+LEV	LEV 4:27	glyph	人手	κυρίου	Κυρίου	1.193
+LEV	LEV 4:27	glyph	人手	λήσῃ,	πλημμελήσῃ,	1.193
+LEV	LEV 4:28	supply	人手	καὶ χίμαιραν	καὶ οἴσει χίμαιραν	1.193
+LEV	LEV 4:28	glyph	人手	αἰγῶν •	αἰγῶν·	1.193
+LEV	LEV 4:30	glyph	人手	λἠμψεται	λήμψεται	1.193-194
+LEV	LEV 4:31	glyph	人手	ὅν	ὃν	1.194
+LEV	LEV 4:31	glyph	人手	κυρίῳ·	Κυρίῳ·	1.194
+LEV	LEV 4:33	glyph	人手	κα σφάξουσιν	καὶ σφάξουσιν	1.194
+LEV	LEV 4:34	glyph	人手	αἴματος	αἵματος	1.194
+LEV	LEV 4:35	glyph	人手	αυτω.	αὐτῷ.	1.194
+LEV	LEV 5:4	glyph	人手	ἔν	ἕν	1.194
+LEV	LEV 5:6	glyph	人手	ὦν	ὧν	1.194-195
+LEV	LEV 5:6	glyph	人手	κυρίῳ,	Κυρίῳ,	1.194-195
+LEV	LEV 5:7	glyph	人手	κυρίῳ,	Κυρίῳ,	1.195
+LEV	LEV 5:11	glyph	人手	νοσσοῦς	νοσσοὺς	1.195
+LEV	LEV 5:11	glyph	人手	ἅτι	ὅτι	1.195
+LEV	LEV 5:12	merge	人手	ἴε ῥέα.	ἱερέα.	1.195
+LEV	LEV 5:12	glyph	人手	ὁλοκαυτωμάτων ;3	ὁλοκαυτωμάτων	1.195
+LEV	LEV 5:12	glyph	人手	κυρίῳ·	Κυρίῳ·	1.195
+LEV	LEV 5:14	glyph	人手	κύριος	Κύριος	1.195
+LEV	LEV 5:15	glyph	人手	ψυχὴ	Ψυχὴ	1.195
+LEV	LEV 5:15	glyph	人手	κυρίου,	Κυρίου,	1.195
+LEV	LEV 5:17	glyph	人手	ἢ	ἣ	1.195
+LEV	LEV 5:17	glyph	人手	ἄν	ἂν	1.195
+LEV	LEV 5:17	glyph	人手	κυρίου	Κυρίου	1.195
+LEV	LEV 5:18	glyph	人手	αὐτοῦ,	αὐτοῦ	1.195-196
+LEV	LEV 5:19	glyph	人手	κυρίου.	Κυρίου.	1.196
+LEV	LEV 6:1	glyph	人手	κύριος	Κύριος	1.196
+LEV	LEV 6:2	glyph	人手	κυρίου	Κυρίου,	1.196
+LEV	LEV 6:2	glyph	人手	ἁρπαγῆς	ἁρπαγῆς,	1.196
+LEV	LEV 6:2	glyph	人手	τι τὸν πλησίον	τι τὸν πλησίον,	1.196
+LEV	LEV 6:3	glyph	人手	ἀπωvλίαν	ἀπωλίαν	1.196
+LEV	LEV 6:3	glyph	人手	τούτοις,	τούτοις·	1.196
+LEV	LEV 6:4	glyph	人手	ἅρπαγμα,	ἅρπαγμα	1.196
+LEV	LEV 6:4	glyph	人手	ἀδίκημα,	ἀδίκημα	1.196
+LEV	LEV 6:4	glyph	人手	παραθήκην,	παραθήκην	1.196
+LEV	LEV 6:4	glyph	人手	ἀπωλίαν,	ἀπωλίαν	1.196
+LEV	LEV 6:5	glyph	人手	πράγματος,	πράγματος	1.196
+LEV	LEV 6:5	glyph	人手	κεφάλαιον.	κεφάλαιον,	1.196
+LEV	LEV 6:8	glyph	人手	κύριος	Κύριος	1.196
+LEV	LEV 6:10	glyph	人手	κατακάρπωσιν,	κατακάρπωσιν	1.196
+LEV	LEV 6:10	glyph	人手	πῦρ	πῦρ,	1.196
+LEV	LEV 6:12	glyph	人手	πρωὶ,	πρωί,	1.196-197
+LEV	LEV 6:12	glyph	人手	ὁλοκαύτωσιν	ὁλοκαύτωσιν,	1.196-197
+LEV	LEV 6:14	glyph	人手	Ααρων	Ἀαρὼν	1.197
+LEV	LEV 6:14	glyph	人手	κυρίου	Κυρίου	1.197
+LEV	LEV 6:15	glyph	人手	αὐτῆς τὰ	αὐτῆς, τὰ	1.197
+LEV	LEV 6:15	glyph	人手	θυσίας καὶ	θυσίας, καὶ	1.197
+LEV	LEV 6:17	glyph	人手	ἁγίων	ἁγίων,	1.197
+LEV	LEV 6:18	glyph	人手	Κυρίου.	Κυρίου·	1.197
+LEV	LEV 6:19	glyph	人手	κύριος	Κύριος	1.197
+LEV	LEV 6:20	glyph	人手	ἡμέρᾳ,	ἡμέρᾳ	1.197
+LEV	LEV 6:20	glyph	人手	οἰφι	οἰφὶ	1.197
+LEV	LEV 6:21	glyph	人手	κυρίῳ.	Κυρίῳ.	1.197
+LEV	LEV 6:22	glyph	人手	ἐπιτελεσθήσεται.	ἐπιτελεσθήσεται·	1.197
+LEV	LEV 6:24	glyph	人手	κύριος	Κύριος	1.197
+LEV	LEV 6:27	glyph	人手	ᾦ	ᾧ	1.198
+LEV	LEV 6:27	glyph	人手	ἐπιραωτισθῇ	ἐπιραντισθῇ	1.198
+LEV	LEV 6:28	glyph	人手	ἐψεθῇ	ἑψεθῇ	1.198
+LEV	LEV 6:29	glyph	人手	κυρίου.	Κυρίου.	1.198
+LEV	LEV 6:30	glyph	人手	ὦν	ὧν	1.198
+LEV	LEV 6:32	glyph	人手	κυρίου,	Κυρίου,	1.198
+LEV	LEV 7:1	glyph	人手	Οὖτος	Οὗτος	1.198
+LEV	LEV 7:4	glyph	人手	ἱν	ἓν	1.199
+LEV	LEV 7:4	glyph	人手	κυρίῳ·	Κυρίῳ·	1.199
+LEV	LEV 7:6	glyph	人手	κἄν	κἂν	1.199
+LEV	LEV 7:6	glyph	人手	ἄν	ἂν	1.199
+LEV	LEV 7:8	merge	人手	λογὶς θήσεται	λογισθήσεται	1.199
+LEV	LEV 7:10	glyph	人手	κυρίου,	Κυρίου,	1.199
+LEV	LEV 7:11	glyph	人手	ἄν	ἂν	1.199
+LEV	LEV 7:11	supply	人手	τῶν ἢ	τῶν ἀκαθάρτων ἢ	1.199
+LEV	LEV 7:11	supply	人手	τῶν τῆς	τῶν κρεῶν τῆς	1.199
+LEV	LEV 7:12	glyph	人手	καὶ	Καὶ	1.199
+LEV	LEV 7:13	glyph	人手	Πᾶν’	Πᾶν	1.199
+LEV	LEV 7:15	glyph	人手	κυρίου,	Κυρίου,	1.199
+LEV	LEV 7:17	glyph	人手	ἢ	ἣ	1.200
+LEV	LEV 7:17	glyph	人手	ἄν	ἂν	1.200
+LEV	LEV 7:17	glyph	人手	αἶμα,	αἷμα,	1.200
+LEV	LEV 7:18	glyph	人手	καὶ	Καὶ	1.200
+LEV	LEV 7:18	glyph	人手	κύριος	Κύριος	1.200
+LEV	LEV 7:19	glyph	人手	καὶ τοῖς	Καὶ τοῖς	1.200
+LEV	LEV 7:19	glyph	人手	κυρίῳ	Κυρίῳ	1.200
+LEV	LEV 7:20	supply	人手	αἱ	αἱ χεῖρες	1.200
+LEV	LEV 7:20	merge	人手	κὰρ πώ μάτα κυρίῳ·	καρπώματα Κυρίῳ·	1.200
+LEV	LEV 7:24	glyph	人手	ἴον	στηθύνιον	1.200
+LEV	LEV 7:24	supply	人手	ἀφαιρέματος	ἀφαιρέματος εἴληφα	1.200
+LEV	LEV 7:24	supply	人手	σωτηρίου	σωτηρίου ὑμῶν,	1.200
+LEV	LEV 7:25	glyph	人手	κυρίου,	Κυρίου,	1.200
+LEV	LEV 7:26	glyph	人手	Ἰσραηλ.	Ἰσραηλ·	1.200
+LEV	LEV 7:27	glyph	人手	περ	περὶ	1.200
+LEV	LEV 7:27	glyph	人手	κύριος	Κύριος	1.200
+LEV	LEV 7:27	glyph	人手	ἡ ἡμέρᾳ	ᾗ ἡμέρᾳ	1.200
+LEV	LEV 7:27	glyph	人手	κυρίου	Κυρίου	1.200
+LEV	LEV 8:1	glyph	人手	καὶ	Καὶ	1.200
+LEV	LEV 8:1	glyph	人手	κύριος	Κύριος	1.200
+LEV	LEV 8:2	supply	人手	τοὺς αὐτοῦ	τοὺς υἱοὺς αὐτοῦ	1.200
+LEV	LEV 8:5	glyph	人手	εἰπεν	εἶπεν	1.201
+LEV	LEV 8:5	glyph	人手	συναγωγῇ τοῦτό ἐστιν	συναγωγῇ Τοῦτό ἐστιν	1.201
+LEV	LEV 8:5	glyph	人手	κύριος	Κύριος	1.201
+LEV	LEV 8:6	supply	人手	προσ- Μωυσῆς	προσήνεγκεν Μωυσῆς	1.201
+LEV	LEV 8:7	supply	人手	τὴν καὶ	τὴν ζώνην· καὶ	1.201
+LEV	LEV 8:9	glyph	人手	ὅν	ὃν	1.201
+LEV	LEV 8:9	glyph	人手	κύριος	Κύριος	1.201
+LEV	LEV 8:11	supply	人手	ἀπ’	ἀπ’ αὐτοῦ	1.201
+LEV	LEV 8:11	glyph	人手	ἑπτάκις.	ἑπτάκις·	1.201
+LEV	LEV 8:13	supply	人手	υἱοὺς	υἱοὺς Ἀαρών,	1.201
+LEV	LEV 8:15	supply	人手	ἔλαβεν	ἔλαβεν Μωσῆς	1.201
+LEV	LEV 8:16	supply	人手	σθίων	τῶν ἐνδοσθίων	1.201-202
+LEV	LEV 8:17	glyph	人手	ἵξω	ἔξω	1.202
+LEV	LEV 8:17	glyph	人手	κύριος	Κύριος	1.202
+LEV	LEV 8:17	glyph	人手	Μωυσῆ.	Μωυσῇ.	1.202
+LEV	LEV 8:21	glyph	人手	κύριος	Κύριος	1.202
+LEV	LEV 8:23	glyph	人手	Μώσης	Μωσῆς	1.202
+LEV	LEV 8:26	glyph	人手	λάβεν	ἔλαβεν	1.202
+LEV	LEV 8:29	glyph	人手	λαβών	λαβὼν	1.203
+LEV	LEV 8:29	supply	人手	τὸ ἀφεῖλεν	τὸ στηθύνιον, ἀφεῖλεν	1.203
+LEV	LEV 8:29	glyph	人手	κύριος	Κύριος	1.203
+LEV	LEV 8:32	supply	人手	ἐν	ἐν πυρὶ κατακαυθήσεται.	1.203
+LEV	LEV 8:33	supply	人手	μαρτυρίου	μαρτυρίου οὐκ ἐξελεύσεσθε	1.203
+LEV	LEV 8:34	supply	人手	τῆ	τῇ ἡμέρᾳ	1.203
+LEV	LEV 8:34	glyph	人手	κύριος	Κύριος	1.203
+LEV	LEV 8:35	supply	人手	μαρτυρίου	μαρτυρίου καθήσεσθε ἑπτὰ	1.203
+LEV	LEV 8:35	glyph	人手	κυρίου,	Κυρίου,	1.203
+LEV	LEV 8:35	supply	人手	ἵνα	ἵνα μὴ	1.203
+LEV	LEV 8:35	glyph	人手	κύριος	Κύριος	1.203
+LEV	LEV 9:1	glyph	人手	Μώσης	Μωσῆς	1.203
+LEV	LEV 9:2	glyph	人手	λάβε	Λάβε	1.203
+LEV	LEV 9:2	glyph	人手	κυρίου·	Κυρίου·	1.203
+LEV	LEV 9:5	glyph	人手	κυρίου.	Κυρίου.	1.204
+LEV	LEV 9:6	glyph	人手	τοῦτο	Τοῦτο	1.204
+LEV	LEV 9:6	supply	人手	εἶπεν ποιήσατε,	εἶπεν Κύριος ποιήσατε,	1.204
+LEV	LEV 9:6	glyph	人手	κυρίου.	Κυρίου.	1.204
+LEV	LEV 9:7	supply	人手	εἶπεν	εἶπεν Μωυσῆς	1.204
+LEV	LEV 9:7	glyph	人手	κύριος	Κύριος	1.204
+LEV	LEV 9:8	glyph	人手	καὶ προσῆλθεν	Καὶ προσῆλθεν	1.204
+LEV	LEV 9:19	glyph	人手	τήν	τὴν	1.205
+LEV	LEV 9:19	glyph	人手	καἰ	καὶ	1.205
+LEV	LEV 9:19	glyph	人手	τόν	τὸν	1.205
+LEV	LEV 9:20	supply	人手	ἐπέθηκεν	ἐπέθηκεν τὰ	1.205
+LEV	LEV 9:21	supply	人手	Ἀαρὼν	Ἀαρὼν ἀφαίρεμα	1.205
+LEV	LEV 9:21	glyph	人手	κυρίου,	Κυρίου,	1.205
+LEV	LEV 9:21	glyph	人手	κύριος	Κύριος	1.205
+LEV	LEV 9:22	supply	人手	ἀρῶν	ἐξάρας Ἀαρὼν	1.205
+LEV	LEV 9:22	supply	人手	κατέβη	κατέβη ποιήσας	1.205
+LEV	LEV 9:23	supply	人手	σκηνὴν	σκηνὴν τοῦ	1.205
+LEV	LEV 9:23	supply	人手	καὶ ἡ	καὶ ὤφθη ἡ	1.205
+LEV	LEV 9:24	supply	人手	παρὰ	παρὰ Κυρίου,	1.205
+LEV	LEV 10:1	supply	人手	Ἀβιοὺδ	Ἀβιοὺδ ἕκαστος	1.205
+LEV	LEV 10:1	glyph	人手	κυρίου	Κυρίου	1.205
+LEV	LEV 10:2	glyph	人手	κυρίου	Κυρίου	1.205
+LEV	LEV 10:3	glyph	人手	κύριος	Κύριος	1.205
+LEV	LEV 10:3	merge	人手	ἁ σομαι,	ἁγιασθήσομαι,	1.205
+LEV	LEV 10:3	supply	人手	κατενύχ	κατενύχθη Ἀαρών.	1.205
+LEV	LEV 10:4	glyph	人手	Ηροσέλθατε	Προσέλθατε	1.205
+LEV	LEV 10:5	supply	人手	ἔξω	ἔξω τῆς	1.205
+LEV	LEV 10:6	glyph	人手	Μώσης	Μωσῆς	1.205-206
+LEV	LEV 10:6	supply	人手	οὐ ,	οὐ διαρρήξετε,	1.205-206
+LEV	LEV 10:6	supply	人手	ἔσται	ἔσται θυμός·	1.205-206
+LEV	LEV 10:6	dup	人手	ἐνπυρικαι σμὸν	ἐνπυρισμὸν	1.205-206
+LEV	LEV 10:6	glyph	人手	κυρίου.	Κυρίου.	1.205-206
+LEV	LEV 10:7	glyph	人手	κυρίου	Κυρίου	1.206
+LEV	LEV 10:8	glyph	人手	Κὐριος	Κύριος	1.206
+LEV	LEV 10:9	supply	人手	Οἶνον καὶ οὐ	Οἶνον καὶ σίκερα οὐ	1.206
+LEV	LEV 10:9	glyph	人手	καἰ	καὶ	1.206
+LEV	LEV 10:9	glyph	人手	ἀν’	ἂν	1.206
+LEV	LEV 10:11	glyph	人手	κύριος	Κύριος	1.206
+LEV	LEV 10:13	glyph	人手	κυρίου·	Κυρίου·	1.206
+LEV	LEV 10:14	supply	人手	οἶκός	οἶκός σου	1.206
+LEV	LEV 10:15	glyph	人手	κυρίου·	Κυρίου·	1.206
+LEV	LEV 10:15	glyph	人手	κύριος	Κύριος	1.206
+LEV	LEV 10:16	glyph	人手	καὶ τὸν	Καὶ τὸν	1.206
+LEV	LEV 10:18	glyph	人手	κύριος.	Κύριος.	1.206-207
+LEV	LEV 10:19	glyph	人手	κυρίου,	Κυρίου,	1.207
+LEV	LEV 10:19	glyph	人手	κυρίῳ;	Κυρίῳ;	1.207
+LEV	LEV 11:3	supply	人手	ὀνυχιστῆρας	ὀνυχιστῆρας ὀνυχίζον	1.207
+LEV	LEV 11:4	supply	人手	τῶν μηρυκισμὸν	τῶν ἀναγόντων μηρυκισμὸν	1.207
+LEV	LEV 11:5	glyph	人手	ὅτο	ὅτι	1.207
+LEV	LEV 11:5	supply	人手	ἀνάγει	ἀνάγει μηρυκισμὸν	1.207
+LEV	LEV 11:5	glyph	人手	ὑμῖν.	ὑμῖν·	1.207
+LEV	LEV 11:9	supply	人手	ἃ	ἃ φάγεσθε	1.207
+LEV	LEV 11:11	glyph	人手	ὑμῶν.	ὑμῶν·	1.207-208
+LEV	LEV 11:11	supply	人手	θνησιμαῖα αὐτῶν	θνησιμαῖα αὐτῶν βδελύξεσθε.	1.207-208
+LEV	LEV 11:13	glyph	人手	γρῦπα	γρύπα	1.208
+LEV	LEV 11:14	glyph	人手	ἰκτῖνα	ἴκτινα	1.208
+LEV	LEV 11:17	glyph	人手	εἰβιν	εἶβιν	1.208
+LEV	LEV 11:19	glyph	人手	ἀρωδιὰν	ἀρωδιὸν	1.208
+LEV	LEV 11:20	glyph	人手	καὶ	Καὶ	1.208
+LEV	LEV 11:21	glyph	人手	ὦι	ἔχει	1.208
+LEV	LEV 11:21	glyph	人手	πηδῇν	πηδᾷν	1.208
+LEV	LEV 11:22	glyph	人手	αὐτῶ.	αὐτῷ.	1.208
+LEV	LEV 11:23	supply	人手	’στιν	βδελύγματά ἐστιν	1.208
+LEV	LEV 11:24	glyph	人手	καὶ	Καὶ	1.208
+LEV	LEV 11:24	supply	人手	πᾶς	πᾶς ὁ ἁπτόμενος	1.208
+LEV	LEV 11:25	supply	人手	καὶ ὁ	καὶ πᾶς ὁ	1.208
+LEV	LEV 11:26	glyph	人手	ὑμῖν.	ὑμῖν·	1.208
+LEV	LEV 11:26	glyph	人手	ἱστᾶι	ἔσται	1.208
+LEV	LEV 11:29	supply	人手	ταῦτα	ταῦτα ὑμῖν	1.208-209
+LEV	LEV 11:29	glyph	人手	κα ὁ	καὶ ὁ	1.208-209
+LEV	LEV 11:30	glyph	人手	σαύρα	σαῦρα	1.209
+LEV	LEV 11:36	glyph	人手	πλῆν	πλὴν	1.209
+LEV	LEV 11:39	supply	人手	ὁ	ὁ ἁπτόμενος	1.209
+LEV	LEV 11:40	supply	人手	ὁ ἑ	ὁ ἐσθίων	1.209
+LEV	LEV 11:43	glyph	人手	ἑρτετοῖς	ἑρπετοῖς	1.210
+LEV	LEV 11:43	glyph	人手	κα οὐκ	καὶ οὐκ	1.210
+LEV	LEV 11:44	glyph	人手	εἰμι κύριος ὁ	εἰμι Κύριος ὁ	1.210
+LEV	LEV 11:44	glyph	人手	κύριος	Κύριος	1.210
+LEV	LEV 11:45	glyph	人手	κύριος	Κύριος	1.210
+LEV	LEV 11:46	glyph	人手	κα τῶν	καὶ τῶν	1.210
+LEV	LEV 11:46	glyph	人手	κα πάσης	καὶ πάσης	1.210
+LEV	LEV 11:47	glyph	人手	ἐσθιόκαὶ	ἐσθιόμενα	1.210
+LEV	LEV 11:47	glyph	人手	ζωογονουντων	ζωογονούντων	1.210
+LEV	LEV 12:1	glyph	人手	κύριος	Κύριος	1.210
+LEV	LEV 12:2	glyph	人手	ὴλ	Ἰσραὴλ	1.210
+LEV	LEV 12:5	glyph	人手	ἕξ	ἓξ	1.210
+LEV	LEV 12:5	glyph	人手	αἴματι	αἵματι	1.210
+LEV	LEV 12:7	glyph	人手	κυρίου,	Κυρίου,	1.210-211
+LEV	LEV 12:8	glyph	人手	περι- ,	περιστερῶν,	1.211
+LEV	LEV 13:1	glyph	人手	κύριος	Κύριος	1.211
+LEV	LEV 13:2	supply	人手	Ἀνἐάν	Ἀνθρώπῳ ἐάν	1.211
+LEV	LEV 13:4	supply	人手	τοῦ αὐτῆς,	τοῦ χρωτὸς αὐτῆς,	1.211
+LEV	LEV 13:4	supply	人手	δέρματος	δέρματος αὐτῆς,	1.211
+LEV	LEV 13:19	glyph	人手	ἱερεῖ.	ἱερεῖ·	1.212
+LEV	LEV 13:20	glyph	人手	κα μιανεῖ	καὶ μιανεῖ	1.212
+LEV	LEV 13:21	glyph	人手	ἦ	ᾖ	1.212
+LEV	LEV 13:22	glyph	人手	κα	καὶ	1.212
+LEV	LEV 13:22	glyph	人手	ἱερεύς.	ἱερεύς·	1.212
+LEV	LEV 13:24	glyph	人手	καὶ σὰρξ	Καὶ σὰρξ	1.212
+LEV	LEV 13:26	glyph	人手	κα ἰδοὺ	καὶ ἰδοὺ	1.212-213
+LEV	LEV 13:32	glyph	人手	κα ἰδοὺ	καὶ ἰδοὺ	1.213
+LEV	LEV 13:32	supply	人手	ἡ θραύσματος	ἡ ὄψις τοῦ θραύσματος	1.213
+LEV	LEV 13:33	supply	人手	καὶ τὸ	καὶ ξυρηθήσεται τὸ	1.213
+LEV	LEV 13:34	supply	人手	τὸ τῇ	τὸ θραῦσμα τῇ	1.213
+LEV	LEV 13:34	supply	人手	τῷ	τῷ δέρματι	1.213
+LEV	LEV 13:36	supply	人手	ἅκ	ἀκάθαρτός ἐστιν·	1.213
+LEV	LEV 13:37	supply	人手	καὶ ἀνατείλῃ	καὶ θρὶξ μέλαινα ἀνατείλῃ	1.213
+LEV	LEV 13:42	glyph	人手	ὄφη	ἁφὴ	1.214
+LEV	LEV 13:46	glyph	人手	ἀν’	ἂν	1.214
+LEV	LEV 13:46	supply	人手	ἁφή,	ἁφή, ἀκάθαρτος	1.214
+LEV	LEV 13:46	supply	人手	τῆς	τῆς παρεμβολῆς	1.214
+LEV	LEV 13:49	glyph	人手	κρόκη	κρόκῃ	1.214
+LEV	LEV 13:49	glyph	人手	ἱερῖ.	ἱερεῖ.	1.214
+LEV	LEV 13:50	glyph	人手	κα ἀφοριεῖ	καὶ ἀφοριεῖ	1.214
+LEV	LEV 13:52	glyph	人手	ᾧτ’	ᾧ	1.214
+LEV	LEV 13:54	glyph	人手	Καὶ	καὶ	1.214-215
+LEV	LEV 13:56	glyph	人手	κα ἐὰν	καὶ ἐὰν	1.215
+LEV	LEV 14:1	glyph	人手	κύριος	Κύριος	1.215
+LEV	LEV 14:2	glyph	人手	ἀν’	ἂν	1.215
+LEV	LEV 14:8	supply	人手	εἰσελεύεἰς	εἰσελεύσεται εἰς	1.215
+LEV	LEV 14:8	glyph	人手	ἡμέρας·	ἡμέρας.	1.215
+LEV	LEV 14:9	supply	人手	τῆ	τὴν τρίχα	1.215-216
+LEV	LEV 14:9	glyph	人手	τόν	τὸν	1.215-216
+LEV	LEV 14:9	glyph	人手	κα λούσεται	καὶ λούσεται	1.215-216
+LEV	LEV 14:11	glyph	人手	κα ταῦτα	καὶ ταῦτα	1.216
+LEV	LEV 14:11	glyph	人手	κυρίου,	Κυρίου,	1.216
+LEV	LEV 14:12	glyph	人手	Λήμψεται	λήμψεται	1.216
+LEV	LEV 14:12	supply	人手	τῆς	τῆς πλημμελίας,	1.216
+LEV	LEV 14:12	glyph	人手	Κύρου.	Κυρίου.	1.216
+LEV	LEV 14:14	supply	人手	καὶ ἑ	καὶ ἐπιθήσει	1.216
+LEV	LEV 14:14	supply	人手	δεξι’	δεξιοῦ καὶ	1.216
+LEV	LEV 14:14	glyph	人手	δεξιοῦ.	δεξιοῦ·	1.216
+LEV	LEV 14:16	glyph	人手	κυρίου.	Κυρίου.	1.216
+LEV	LEV 14:18	supply	人手	χειρὸς	χειρὸς τοῦ	1.216
+LEV	LEV 14:18	supply	人手	καθαρισθέντος,	καθαρισθέντος, καὶ	1.216
+LEV	LEV 14:18	glyph	人手	κυρίου.	Κυρίου.	1.216
+LEV	LEV 14:19	glyph	人手	ποήσει	ποιήσει	1.216
+LEV	LEV 14:20	dup	人手	ὁλοιοι του καὶ καύτωμα	ὁλοκαύτωμα	1.216-217
+LEV	LEV 14:23	glyph	人手	κυρίου.	Κυρίου.	1.217
+LEV	LEV 14:27	glyph	人手	κυρίου·	Κυρίου·	1.217
+LEV	LEV 14:29	glyph	人手	κυρίου.	Κυρίου.	1.217
+LEV	LEV 14:31	glyph	人手	κυρίου.	Κυρίου.	1.217
+LEV	LEV 14:33	glyph	人手	κύριος	Κύριος	1.217
+LEV	LEV 14:34	glyph	人手	ἂμ	ἂν	1.217-218
+LEV	LEV 14:34	glyph	人手	ἢν	ἣν	1.217-218
+LEV	LEV 14:34	glyph	人手	ἑνκτήτου	ἐνκτήτου	1.217-218
+LEV	LEV 14:36	merge	人手	ἴε ῥέα	ἱερέα	1.218
+LEV	LEV 14:41	glyph	人手	κω	ἔξω	1.218
+LEV	LEV 14:48	dup	人手	διαχεῖται ἴται	διαχεῖται	1.218
+LEV	LEV 14:50	glyph	人手	ἕλ’	ἓν	1.218-219
+LEV	LEV 14:52	glyph	人手	μαὶ	καὶ	1.219
+LEV	LEV 14:56	supply	人手	οὐλῆς	καὶ οὐλῆς	1.219
+LEV	LEV 15:1	glyph	人手	κύριος	Κύριος	1.219
+LEV	LEV 15:4	glyph	人手	ἧ	ᾗ	1.219
+LEV	LEV 15:6	glyph	人手	καθίση	καθίσῃ	1.219-220
+LEV	LEV 15:9	glyph	人手	ἄν	ἂν	1.220
+LEV	LEV 15:9	glyph	人手	ἱστᾶι	ἔσται	1.220
+LEV	LEV 15:9	glyph	人手	ἑσπέρας·	ἑσπέρας.	1.220
+LEV	LEV 15:10	glyph	人手	ἦ	ᾖ	1.220
+LEV	LEV 15:10	glyph	人手	ἑσπέρας. καὶ	ἑσπέρας· καὶ	1.220
+LEV	LEV 15:10	glyph	人手	κα λούσεται	καὶ λούσεται	1.220
+LEV	LEV 15:11	glyph	人手	κα λούσεται	καὶ λούσεται	1.220
+LEV	LEV 15:12	glyph	人手	κα σκεῦος	καὶ σκεῦος	1.220
+LEV	LEV 15:12	glyph	人手	ἱστᾶι.	ἔσται.	1.220
+LEV	LEV 15:14	glyph	人手	κα οἴσει	καὶ οἴσει	1.220
+LEV	LEV 15:14	glyph	人手	κυρίου	Κυρίου	1.220
+LEV	LEV 15:14	glyph	人手	ἱερεῖ.	ἱερεῖ·	1.220
+LEV	LEV 15:15	glyph	人手	κα μίαν	καὶ μίαν	1.220
+LEV	LEV 15:16	glyph	人手	ακαθαρτος	ἀκάθαρτος	1.220
+LEV	LEV 15:17	glyph	人手	κα πᾶν	καὶ πᾶν	1.220
+LEV	LEV 15:17	glyph	人手	ὅ	ὃ	1.220
+LEV	LEV 15:17	glyph	人手	κα ἀκάθαρτον	καὶ ἀκάθαρτον	1.220
+LEV	LEV 15:18	supply	人手	αὐτῆς	αὐτῆς κοίτην	1.220
+LEV	LEV 15:19	supply	人手	Καὶ	ἑσπέρας. Καὶ	1.220
+LEV	LEV 15:19	supply	人手	αὐτῆς ἑ	αὐτῆς ἐν	1.220
+LEV	LEV 15:19	supply	人手	τῷ	τῷ σώματι	1.220
+LEV	LEV 15:19	supply	人手	ἁπτόαὐτῆς	ἁπτόμενος αὐτῆς	1.220
+LEV	LEV 15:20	glyph	人手	ὁ	ὃ	1.220
+LEV	LEV 15:20	supply	人手	κοιἐπ’	κοιτάζηται ἐπ’	1.220
+LEV	LEV 15:20	supply	人手	πᾶν ὃ	πᾶν ἐφ’ ὃ	1.220
+LEV	LEV 15:21	glyph	人手	κα λούσεται	καὶ λούσεται	1.220
+LEV	LEV 15:21	supply	人手	τὸ	τὸ σῶμα	1.220
+LEV	LEV 15:22	glyph	人手	ἀπτόμενος	ἁπτόμενος	1.220-221
+LEV	LEV 15:26	glyph	人手	ἢν	ἣν	1.221
+LEV	LEV 15:30	supply	人手	καὶ περὶ	καὶ ἐξιλάσεται περὶ	1.221
+LEV	LEV 15:30	glyph	人手	κυρίου	Κυρίου	1.221
+LEV	LEV 16:1	glyph	人手	κύριος	Κύριος	1.221-222
+LEV	LEV 16:2	glyph	人手	κόριος	Κύριος	1.222
+LEV	LEV 16:3	glyph	人手	Ααρὼν	Ἀαρὼν	1.222
+LEV	LEV 16:5	glyph	人手	ἔνα	ἕνα	1.222
+LEV	LEV 16:6	glyph	人手	τῆ,	τῆς	1.222
+LEV	LEV 16:7	glyph	人手	κυρίου	Κυρίου	1.222
+LEV	LEV 16:10	glyph	人手	κυρίου	Κυρίου	1.222
+LEV	LEV 16:12	glyph	人手	κυρίου,	Κυρίου,	1.222
+LEV	LEV 16:13	glyph	人手	κυρίου·	Κυρίου·	1.222
+LEV	LEV 16:14	supply	人手	κατὰ τοῦ	κατὰ πρόσωπον τοῦ	1.222-223
+LEV	LEV 16:15	glyph	人手	κυρίου,	Κυρίου,	1.223
+LEV	LEV 16:19	supply	人手	τῷ	τῷ δακτύλῳ	1.223
+LEV	LEV 16:19	glyph	人手	ἅκ	ἀκαθαρσιῶν	1.223
+LEV	LEV 16:21	supply	人手	τοῦ καὶ	τοῦ ζῶντος, καὶ	1.223
+LEV	LEV 16:23	glyph	人手	ἄγιον,	ἅγιον,	1.223
+LEV	LEV 16:24	supply	人手	ἐνδύαὐτοῦ,	ἐνδύσεται τὴν στολὴν αὐτοῦ,	1.223-224
+LEV	LEV 16:27	glyph	人手	αὐτά	αὐτὰ	1.224
+LEV	LEV 16:27	glyph	人手	ἵξω	ἔξω	1.224
+LEV	LEV 16:29	glyph	人手	ἕαται	ἔσται	1.224
+LEV	LEV 16:30	glyph	人手	κυρίου·	Κυρίου·	1.224
+LEV	LEV 16:32	glyph	人手	ἃν	ἂν	1.224
+LEV	LEV 16:34	glyph	人手	κύριος	Κύριος	1.224
+LEV	LEV 17:1	glyph	人手	κύριος	Κύριος	1.224
+LEV	LEV 17:2	glyph	人手	τοῦτο	Τοῦτο	1.224
+LEV	LEV 17:3	glyph	人手	πρὸ	προσκειμένων	1.224-225
+LEV	LEV 17:3	glyph	人手	ὄις	ὃς	1.224-225
+LEV	LEV 17:4	glyph	人手	κυρίῳ	Κυρίῳ	1.225
+LEV	LEV 17:4	glyph	人手	προσεωέγκαι	προσενέγκαι	1.225
+LEV	LEV 17:4	glyph	人手	κυρίου,	Κυρίου,	1.225
+LEV	LEV 17:5	glyph	人手	ὃπως	ὅπως	1.225
+LEV	LEV 17:7	glyph	人手	ἱστᾶι	ἔσται	1.225
+LEV	LEV 17:8	glyph	人手	Ἅνθρωπος	Ἄνθρωπος	1.225
+LEV	LEV 17:11	supply	人手	θυσιαστηρίου ἑ	θυσιαστηρίου ἐξιλάσκεσθαι	1.225
+LEV	LEV 17:11	supply	人手	λάσεται.	ψυχῆς ἐξιλάσεται.	1.225
+LEV	LEV 17:12	glyph	人手	Φάγεται	φάγεται	1.225
+LEV	LEV 17:13	glyph	人手	γῇ.	γῇ·	1.225-226
+LEV	LEV 17:14	glyph	人手	πόσης	πάσης	1.226
+LEV	LEV 17:15	glyph	人手	τοι αὐτόχθοσιν	τοῖς αὐτόχθοσιν	1.226
+LEV	LEV 18:2	glyph	人手	υἱοῖς’	υἱοῖς	1.226
+LEV	LEV 18:2	glyph	人手	κύριος	Κύριος	1.226
+LEV	LEV 18:3	glyph	人手	κα κατὰ	καὶ κατὰ	1.226
+LEV	LEV 18:4	supply	人手	αὐτοῖς·	αὐτοῖς· ἐγὼ	1.226
+LEV	LEV 18:5	glyph	人手	αἰ	ἃ	1.226
+LEV	LEV 18:5	glyph	人手	κύριος	Κύριος	1.226
+LEV	LEV 18:6	glyph	人手	κύριος.	Κύριος.	1.226
+LEV	LEV 18:9	supply	人手	σου μητρός	σου ἢ μητρός	1.226
+LEV	LEV 18:10	glyph	人手	οὐχ	οὐκ	1.226
+LEV	LEV 18:16	supply	人手	γυναικὸς	γυναικὸς ἀδελφοῦ	1.227
+LEV	LEV 18:17	dup	人手	οὐκ θυγατρὸς αὐτῆς οὐκ	οὐκ	1.227
+LEV	LEV 18:21	glyph	人手	κύριος.	Κύριος.	1.227
+LEV	LEV 18:27	supply	人手	τὰ	τὰ βδελύγματα	1.227-228
+LEV	LEV 18:28	glyph	人手	ὃς	ὃν	1.228
+LEV	LEV 18:30	dup	人手	προστάγματά μάτα	προστάγματά	1.228
+LEV	LEV 18:30	glyph	人手	κύριος	Κύριος	1.228
+LEV	LEV 18:30	glyph	人手	ὒμῶν.	ὑμῶν.	1.228
+LEV	LEV 19:1	glyph	人手	κύριος	Κύριος	1.228
+LEV	LEV 19:2	glyph	人手	λάλησον	Λάλησον	1.228
+LEV	LEV 19:4	supply	人手	ποιήὑμῖν·	ποιήσετε ὑμῖν·	1.228
+LEV	LEV 19:4	glyph	人手	κύριος	Κύριος	1.228
+LEV	LEV 19:5	supply	人手	τὴν	σωτηρίου τῷ κυρίῳ, δεκάτην	1.228
+LEV	LEV 19:6	glyph	人手	ᾖ	ᾗ	1.228
+LEV	LEV 19:8	glyph	人手	ἤια	ἅγια	1.228
+LEV	LEV 19:8	glyph	人手	κυρίου	Κυρίου	1.228
+LEV	LEV 19:10	glyph	人手	κύριος	Κύριος	1.228
+LEV	LEV 19:12	glyph	人手	κύριος	Κύριος	1.228
+LEV	LEV 19:14	glyph	人手	κύριος	Κύριος	1.229
+LEV	LEV 19:15	glyph	人手	δικαιοσύνη	δικαιοσύνῃ	1.229
+LEV	LEV 19:15	merge	人手	πλησί ον	πλησίον	1.229
+LEV	LEV 19:18	glyph	人手	κύριος.	Κύριος.	1.229
+LEV	LEV 19:19	glyph	人手	φυλάξεσθε.	φυλάξεσθε·	1.229
+LEV	LEV 19:20	glyph	人手	αὐτοῖς.	αὐτοῖς·	1.229
+LEV	LEV 19:22	glyph	人手	ἢν	ἣν	1.229
+LEV	LEV 19:23	glyph	人手	ἢν	ἣν	1.229
+LEV	LEV 19:25	glyph	人手	κύριος	Κύριος	1.229
+LEV	LEV 19:29	glyph	人手	θυγαατέρα	θυγατέρα	1.230
+LEV	LEV 19:30	dup	人手	θοις, καὶ τοῖς ἐπαοιδοῖς οὐ προσκολληθήσεσθε ἐκμιανθῆναι ἐν αὐτοῖς·	φοβηθήσεσθε· ἐγώ εἰμι Κύριος.	1.230
+LEV	LEV 19:31	glyph	人手	ἐνγαστριμύθοις	ἐνγαστριμύθοις,	1.230
+LEV	LEV 19:31	glyph	人手	προσκολλησήσεσθε	προσκολληθήσεσθε	1.230
+LEV	LEV 19:31	glyph	人手	ἐκμιανῆναι	ἐκμιανθῆναι	1.230
+LEV	LEV 19:32	glyph	人手	κύριος	Κύριος	1.230
+LEV	LEV 19:34	glyph	人手	κύριος	Κύριος	1.230
+LEV	LEV 19:36	glyph	人手	κύριος	Κύριος	1.230
+LEV	LEV 19:37	glyph	人手	κύριος	Κύριος	1.230
+LEV	LEV 20:1	glyph	人手	κύριος	Κύριος	1.230
+LEV	LEV 20:6	glyph	人手	ἢ ἐὰν	ἣ ἐὰν	1.231
+LEV	LEV 20:6	glyph	人手	τήν	τὴν	1.231
+LEV	LEV 20:8	glyph	人手	κύριος	Κύριος	1.231
+LEV	LEV 20:11	supply	人手	αὐτοῦ,	αὐτοῦ, ἀσχημοσύνην	1.231
+LEV	LEV 20:12	supply	人手	αὐτοῦ,	αὐτοῦ, θανάτῳ	1.231
+LEV	LEV 20:13	glyph	人手	ἐπ’	ἐποίησαν	1.231
+LEV	LEV 20:14	supply	人手	λάβ	λάβῃ γυναῖκα	1.231
+LEV	LEV 20:18	supply	人手	αὔης·	αἵματος αὐτῆς·	1.231-232
+LEV	LEV 20:21	glyph	人手	ἀν’	ἂν	1.232
+LEV	LEV 20:25	glyph	人手	σὸν	μέσον	1.232
+LEV	LEV 20:26	glyph	人手	κύριος	Κύριος	1.232
+LEV	LEV 20:27	glyph	人手	ἃς	ὃς	1.232
+LEV	LEV 21:1	glyph	人手	κύριος	Κύριος	1.232
+LEV	LEV 21:2	supply	人手	ἔγγιστα	ἔγγιστα αὐτῶν,	1.232
+LEV	LEV 21:4	glyph	人手	λαὼ	λαῷ	1.233
+LEV	LEV 21:5	glyph	人手	ἄψιν	ὄψιν	1.233
+LEV	LEV 21:6	supply	人手	θεῷ	θεῷ αὐτῶν, καὶ οὐ βεβηλώσουσιν	1.233
+LEV	LEV 21:6	glyph	人手	κυρίου	Κυρίου	1.233
+LEV	LEV 21:8	glyph	人手	κυρίου	Κυρίου	1.233
+LEV	LEV 21:9	glyph	人手	πατμὸς	πατρὸς	1.233
+LEV	LEV 21:12	glyph	人手	κύριος.	Κύριος.	1.233
+LEV	LEV 21:14	glyph	人手	Τοῦ	τοῦ	1.233
+LEV	LEV 21:15	glyph	人手	κύριος	Κύριος	1.233
+LEV	LEV 21:16	glyph	人手	κύριος	Κύριος	1.233
+LEV	LEV 22:3	glyph	人手	ἦ,	ᾖ,	1.234
+LEV	LEV 22:3	glyph	人手	κύριος	Κύριος	1.234
+LEV	LEV 22:6	glyph	人手	ἀν’	ἂν	1.234
+LEV	LEV 22:8	glyph	人手	θνγσιμαῖον	θνησιμαῖον	1.234
+LEV	LEV 22:8	glyph	人手	κύριος.	Κύριος.	1.234
+LEV	LEV 22:9	supply	人手	καὶ τὰ	καὶ φυλάξονται τὰ	1.234-235
+LEV	LEV 22:9	glyph	人手	κύριος	Κύριος	1.234-235
+LEV	LEV 22:16	supply	人手	ἐγὼ	ἐγὼ Κύριος	1.235
+LEV	LEV 22:18	supply	人手	Λάλησον ’	Λάλησον Ἀαρὼν καὶ	1.235
+LEV	LEV 22:18	glyph	人手	λυτῶν	προσηλύτων	1.235
+LEV	LEV 22:18	supply	人手	ἂν τὰ	ἂν προσενέγκῃ τὰ	1.235
+LEV	LEV 22:20	glyph	人手	κυρίῳ,	Κυρίῳ,	1.235
+LEV	LEV 22:21	supply	人手	ταῖς ,	ταῖς ἑορταῖς ὑμῶν,	1.235
+LEV	LEV 22:21	supply	人手	ἔσται πᾶς	ἔσται εἰσδεκτόν, πᾶς	1.235
+LEV	LEV 22:22	supply	人手	συντετριμμένον	συντετριμμένον ἢ	1.235-236
+LEV	LEV 22:27	glyph	人手	κυρίῳ.	Κυρίῳ.	1.236
+LEV	LEV 22:29	glyph	人手	κυρίῳ,	Κυρίῳ,	1.236
+LEV	LEV 22:29	glyph	人手	αὐτό.	αὐτό·	1.236
+LEV	LEV 22:30	supply	人手	ἀπὸ	ἀπὸ τῶν κρεῶν	1.236
+LEV	LEV 22:31	supply	人手	τὰς	τὰς ἐντολάς	1.236
+LEV	LEV 22:32	glyph	人手	κύριος	Κύριος	1.236
+LEV	LEV 22:33	supply	人手	ἐξαγαγὼν	ὁ ἐξαγαγὼν	1.236
+LEV	LEV 22:33	glyph	人手	κύριος.	Κύριος.	1.236
+LEV	LEV 23:1	glyph	人手	κύριος	Κύριος	1.236
+LEV	LEV 23:2	supply	人手	υἱοῖς	υἱοῖς Ἰσραὴλ	1.236
+LEV	LEV 23:3	glyph	人手	κατοικία	κατοικίᾳ	1.236
+LEV	LEV 23:9	glyph	人手	κύριος	Κύριος	1.237
+LEV	LEV 23:10	glyph	人手	ὅταν	Ὅταν	1.237
+LEV	LEV 23:11	glyph	人手	κυρίου	Κυρίου	1.237
+LEV	LEV 23:13	glyph	人手	κυρίῳ·	Κυρίῳ·	1.237
+LEV	LEV 23:20	glyph	人手	κυρίου	Κυρίου	1.238
+LEV	LEV 23:20	glyph	人手	ὦσται.	ἔσται.	1.238
+LEV	LEV 23:22	glyph	人手	αὐτό.	αὐτό·	1.238
+LEV	LEV 23:22	glyph	人手	κύριος	Κύριος	1.238
+LEV	LEV 23:24	glyph	人手	λέγων τοῦ μηνὸς	λέγων Τοῦ μηνὸς	1.238
+LEV	LEV 23:25	glyph	人手	κυρίῳ·	Κυρίῳ.	1.238
+LEV	LEV 23:27	glyph	人手	ἄτῃ	δεκάτῃ	1.238
+LEV	LEV 23:27	glyph	人手	ἑξιλασμοῦ,	ἐξιλασμοῦ,	1.238
+LEV	LEV 23:27	supply	人手	ἁγία	ἁγία ἔσται	1.238
+LEV	LEV 23:28	glyph	人手	ύτῃ·	ταύτῃ·	1.238
+LEV	LEV 23:28	glyph	人手	κυρίου	Κυρίου	1.238
+LEV	LEV 23:31	glyph	人手	ποιήσετε.	ποιήσετε·	1.238
+LEV	LEV 23:31	glyph	人手	πόσαις	πάσαις	1.238
+LEV	LEV 23:32	glyph	人手	ὑμῶν. ἀπὸ	ὑμῶν· ἀπὸ	1.238
+LEV	LEV 23:33	glyph	人手	κύριος	Κύριος	1.238
+LEV	LEV 23:34	glyph	人手	Ισραὴν	Ἰσραὴλ	1.238
+LEV	LEV 23:34	glyph	人手	τῇ	Τῇ	1.238
+LEV	LEV 23:36	glyph	人手	προσ- ἄξετε	προσάξετε	1.238-239
+LEV	LEV 23:37	glyph	人手	κυρίῳ ἃς	Κυρίῳ ἃς	1.239
+LEV	LEV 23:37	glyph	人手	κα θυσίας	καὶ θυσίας	1.239
+LEV	LEV 23:37	glyph	人手	ἡμέραν.	ἡμέραν·	1.239
+LEV	LEV 23:38	glyph	人手	κυρίου	Κυρίου	1.239
+LEV	LEV 23:38	glyph	人手	ἄν	ἂν	1.239
+LEV	LEV 23:39	glyph	人手	ἡμέρα τῇ	ἡμέρᾳ τῇ	1.239
+LEV	LEV 23:40	glyph	人手	κυρίου	Κυρίου	1.239
+LEV	LEV 23:41	glyph	人手	αὐτήν.	αὐτήν·	1.239
+LEV	LEV 23:43	glyph	人手	Ἰσραὴν	Ἰσραὴλ	1.239
+LEV	LEV 24:1	glyph	人手	κύριος	Κύριος	1.239
+LEV	LEV 24:2	glyph	人手	ήλ,	Ἰσραήλ,	1.239
+LEV	LEV 24:3	glyph	人手	κυρίου	Κυρίου	1.239
+LEV	LEV 24:4	supply	人手	τοὺς	τοὺς λύχνους	1.239
+LEV	LEV 24:4	glyph	人手	κυρίου	Κυρίου	1.239
+LEV	LEV 24:5	supply	人手	καὶ αὐτὴν	καὶ ποιήσετε αὐτὴν	1.239
+LEV	LEV 24:5	glyph	人手	εἷς.	εἷς·	1.239
+LEV	LEV 24:6	glyph	人手	σετε	ἐπιθήσετε	1.239-240
+LEV	LEV 24:6	glyph	人手	ἐξ	ἓξ	1.239-240
+LEV	LEV 24:6	glyph	人手	ἱν	ἓν	1.239-240
+LEV	LEV 24:6	glyph	人手	κυρίου.	Κυρίου.	1.239-240
+LEV	LEV 24:8	glyph	人手	κυρίου	Κυρίου	1.240
+LEV	LEV 24:9	glyph	人手	λάρων	Ἀαρὼν	1.240
+LEV	LEV 24:9	glyph	人手	αὐώνιον.	αἰώνιον.	1.240
+LEV	LEV 24:11	dup	人手	ἐπονομάσας μάσας	ἐπονομάσας	1.240
+LEV	LEV 24:12	supply	人手	αὐτὸν φυλακήν,	αὐτὸν εἰς φυλακήν,	1.240
+LEV	LEV 24:12	glyph	人手	κυρίου.	Κυρίου.	1.240
+LEV	LEV 24:16	glyph	人手	κυρίου θανάτῳ	Κυρίου θανάτῳ	1.240
+LEV	LEV 24:16	glyph	人手	ἐόν	ἐάν	1.240
+LEV	LEV 24:16	glyph	人手	ὢν,	αὐτόχθων,	1.240
+LEV	LEV 24:16	glyph	人手	κυρίου	Κυρίου	1.240
+LEV	LEV 24:17	glyph	人手	θρωπος	ἄνθρωπος	1.240
+LEV	LEV 24:19	merge	人手	ἐπὸν ησεν	ἐποίησεν	1.240
+LEV	LEV 24:20	dup	人手	αὐτῷ. ὃς	αὐτῷ.	1.240-241
+LEV	LEV 24:21	supply	人手	ὃς	ὃς ἂν	1.241
+LEV	LEV 24:22	glyph	人手	κύριος	Κύριος	1.241
+LEV	LEV 24:23	glyph	人手	λίθοις.	λίθοις·	1.241
+LEV	LEV 24:23	glyph	人手	Μβυσῇ.	Μωυσῇ.	1.241
+LEV	LEV 25:1	glyph	人手	καὶ	Καὶ	1.241
+LEV	LEV 25:2	glyph	人手	ἢν	ἣν	1.241
+LEV	LEV 25:4	glyph	人手	ἠῶ	τῷ	1.241
+LEV	LEV 25:8	glyph	人手	καὶ ἐξαριθμήσεις	Καὶ ἐξαριθμήσεις	1.241
+LEV	LEV 25:9	glyph	人手	δεκάτη	δεκάτῃ	1.241
+LEV	LEV 25:9	glyph	人手	γῆ	γῇ	1.241
+LEV	LEV 25:11	supply	人手	τὰ ἀναβαίνοντα	τὰ αὐτόματα ἀναβαίνοντα	1.241
+LEV	LEV 25:12	glyph	人手	ἱστᾶι	ἔσται	1.242
+LEV	LEV 25:17	glyph	人手	κύριον	Κύριον	1.242
+LEV	LEV 25:17	glyph	人手	κύριος	Κύριος	1.242
+LEV	LEV 25:27	glyph	人手	ὦι	ἔχει	1.242-243
+LEV	LEV 25:28	glyph	人手	ἴως	ἕως	1.243
+LEV	LEV 25:30	supply	人手	ὅλος,	ὅλος, κυρωθήσεται	1.243
+LEV	LEV 25:30	supply	人手	τῷ	τῷ κτησαμένῳ	1.243
+LEV	LEV 25:31	glyph	人手	ἐστιν	ἔστιν	1.243
+LEV	LEV 25:34	glyph	人手	ἀυτῶν	αὐτῶν	1.243
+LEV	LEV 25:35	supply	人手	ταῖς	ταῖς χερσὶν	1.243
+LEV	LEV 25:35	supply	人手	καὶ ὁ	καὶ ζήσεται ὁ	1.243
+LEV	LEV 25:36	supply	人手	οὐ πλήθει,	οὐδὲ ἐπὶ πλήθει,	1.243
+LEV	LEV 25:36	glyph	人手	κύριος·	Κύριος·	1.243
+LEV	LEV 25:36	supply	人手	καὶ ἀδελφός	καὶ ζήσεται ὁ ἀδελφός	1.243
+LEV	LEV 25:37	supply	人手	αὐτῷ τόκῳ,	αὐτῷ ἐπὶ τόκῳ,	1.243
+LEV	LEV 25:38	glyph	人手	κύριος	Κύριος	1.243
+LEV	LEV 25:39	supply	人手	σοι οἰκέτου·	σοι δουλίαν οἰκέτου·	1.243-244
+LEV	LEV 25:43	glyph	人手	κύριον	Κύριον	1.244
+LEV	LEV 25:44	glyph	人手	ἀν’	ἂν	1.244
+LEV	LEV 25:48	glyph	人手	ἱστᾶι	ἔσται	1.244
+LEV	LEV 25:52	glyph	人手	νέαν	ἐὰν	1.244
+LEV	LEV 25:52	glyph	人手	ὀφέσεως,	ἀφέσεως,	1.244
+LEV	LEV 26:2	glyph	人手	κύριος.	Κύριος.	1.245
+LEV	LEV 26:7	glyph	人手	ἑχθροὺς	ἐχθροὺς	1.245
+LEV	LEV 26:7	glyph	人手	ἑναντίον	ἐναντίον	1.245
+LEV	LEV 26:9	glyph	人手	αὐξάνω	αὐξανῶ	1.245
+LEV	LEV 26:11	glyph	人手	ὑμᾶς.	ὑμᾶς·	1.245
+LEV	LEV 26:15	glyph	人手	κα	καὶ	1.246
+LEV	LEV 26:16	glyph	人手	ὑμῶν.	ὑμῶν·	1.246
+LEV	LEV 26:19	glyph	人手	χαλκῆν.	χαλκῆν·	1.246
+LEV	LEV 26:20	glyph	人手	κα οὐ	καὶ οὐ	1.246
+LEV	LEV 26:22	glyph	人手	θηρία	θήρια	1.246
+LEV	LEV 26:22	glyph	人手	ποήσω	ποιήσω	1.246
+LEV	LEV 26:23	supply	人手	παιδευἀλλὰ	παιδευθῆτε ἀλλὰ	1.246
+LEV	LEV 26:24	dup	人手	πόρε πορεύσομαι	πορεύσομαι	1.246
+LEV	LEV 26:24	glyph	人手	ᾦ	θυμῷ	1.246
+LEV	LEV 26:25	supply	人手	καὶ ἐπάξω	ὑμῶν. καὶ ἐπάξω	1.246
+LEV	LEV 26:30	supply	人手	χειροποίητα	χειροποίητα ὑμῶν, καὶ	1.247
+LEV	LEV 26:30	supply	人手	καὶ ἡ	καὶ προσοχθιεῖ ἡ	1.247
+LEV	LEV 26:31	supply	人手	καὶ ἑ	καὶ ἐξερημώσω	1.247
+LEV	LEV 26:44	glyph	人手	γῆ	γῇ	1.248
+LEV	LEV 26:44	glyph	人手	κύριος	Κύριος	1.248
+LEV	LEV 26:45	supply	人手	γῆς	γῆς Αἰγύπτου	1.248
+LEV	LEV 26:45	glyph	人手	ἐγὼ	ἐγώ	1.248
+LEV	LEV 26:46	glyph	人手	προστάγματό	προστάγματά	1.248
+LEV	LEV 26:46	glyph	人手	κύριος	Κύριος	1.248
+LEV	LEV 27:1	glyph	人手	κύριος	Κύριος	1.248
+LEV	LEV 27:2	glyph	人手	ὃς	Ὃς	1.248
+LEV	LEV 27:2	supply	人手	τῆς	τῆς ψυχῆς	1.248
+LEV	LEV 27:5	glyph	人手	του	τοῦ	1.248
+LEV	LEV 27:6	supply	人手	ἀπὸ	δίδραχμα, τῆς δὲ θηλείας δέκα τέσσερα δίδραχμα. ἀπὸ	1.248
+LEV	LEV 27:6	glyph	人手	μηνιαιου	μηνιαίου	1.248
+LEV	LEV 27:6	glyph	人手	πενταέτους	πενταετοῦς	1.248
+LEV	LEV 27:6	glyph	人手	τιμη	τιμὴ	1.248
+LEV	LEV 27:6	glyph	人手	του	τοῦ	1.248
+LEV	LEV 27:6	supply	人手	πέντε	πέντε δίδραχμα	1.248
+LEV	LEV 27:7	glyph	人手	ἑξηκονταετὼν	ἑξηκονταετῶν	1.248
+LEV	LEV 27:8	glyph	人手	ἱερεύς. καθάπερ	ἱερεύς· καθάπερ	1.248
+LEV	LEV 27:10	supply	人手	αὐτὸ πονηρῷ	αὐτὸ καλὸν πονηρῷ	1.248
+LEV	LEV 27:10	supply	人手	αὐτὸ κτήνει,	αὐτὸ κτῆνος κτήνει,	1.248
+LEV	LEV 27:11	supply	人手	κτῆνος ,	κτῆνος ἀκάθαρτον,	1.248
+LEV	LEV 27:14	dup	人手	σταθήσεται. τᾶι.	σταθήσεται.	1.249
+LEV	LEV 27:20	glyph	人手	αὐτόν.	αὐτόν·	1.249
+LEV	LEV 27:27	glyph	人手	αὐτῷ.	αὐτῷ·	1.249-250
+LEV	LEV 27:28	glyph	人手	όνάθεμα	ἀνάθεμα	1.250
+LEV	LEV 27:31	supply	人手	ἐπίπεμπτον	ἐπίπεμπτον προσθήσει	1.250
+LEV	LEV 27:32	supply	人手	αἰ	καὶ προβάτων, καὶ	1.250
+LEV	LEV 27:32	glyph	人手	ἄγιον	ἅγιον	1.250
 LEV	LEV 1:17	roman	機械	II		
-LEV	LEV 2:1	roman	機械	IIτὸ	τὸ	
-LEV	LEV 2:12	fragment	半機械	ἑ		
 LEV	LEV 3:6	sign	機械	"		
 LEV	LEV 4:20	punct	機械	ποιηθήσεται ·	ποιηθήσεται·	
 LEV	LEV 4:24	punct	機械	Κυρίου ·	Κυρίου·	
-LEV	LEV 4:28	sign	機械	•		
-LEV	LEV 5:12	digit	機械	;3	;	
-LEV	LEV 5:12	punct	機械	ὁλοκαυτωμάτων ;	ὁλοκαυτωμάτων;	
-LEV	LEV 6:3	homo	半機械	ἀπωvλίαν	ἀπωνλίαν	
-LEV	LEV 8:6	midCapital	機械	προσΜωυσῆς	προσμωυσῆς	
 LEV	LEV 8:11	digit	機械	(10b)καὶ	καὶ	
 LEV	LEV 9:18	sign	機械	¶		
-LEV	LEV 10:6	punct	機械	οὐ ,	οὐ,	
 LEV	LEV 10:14	sign	機械	§		
 LEV	LEV 11:13	semi	半機械	κοὶ	καὶ	
-LEV	LEV 11:23	stray	機械	’στιν	στιν	
-LEV	LEV 11:40	fragment	半機械	ἑ		
-LEV	LEV 12:8	punct	機械	περι- ,	περι-,	
 LEV	LEV 13:4	semi	半機械	κοὶ	καὶ	
-LEV	LEV 14:14	fragment	半機械	ἑ		
-LEV	LEV 15:19	fragment	半機械	ἑ		
 LEV	LEV 17:4	innerPunct	半機械	ἐξέχ·εεν,	ἐξέχεεν,	
-LEV	LEV 17:11	fragment	半機械	ἑ		
 LEV	LEV 20:5	innerPunct	半機械	κ.οὶ	κοὶ	
 LEV	LEV 20:5	semi	半機械	κοὶ	καὶ	
 LEV	LEV 21:13	punct	機械	λήμψεται ·	λήμψεται·	
 LEV	LEV 22:9	innerPunct	半機械	μ·ὴ	μὴ	
-LEV	LEV 22:18	stray	機械	’		
-LEV	LEV 22:21	punct	機械	ταῖς ,	ταῖς,	
 LEV	LEV 23:24	punct	機械	σαλπίγγων ,	σαλπίγγων,	
 LEV	LEV 24:14	breathing	機械	’Εξάγαγε	Ἐξάγαγε	
 LEV	LEV 25:20	punct	機械	ἡμῶν ;	ἡμῶν;	
 LEV	LEV 25:29	breathing	機械	’Εὰν	Ἐὰν	
 LEV	LEV 26:27	breathing	機械	’Εὰν	Ἐὰν	
-LEV	LEV 26:31	fragment	半機械	ἑ		
 LEV	LEV 27:9	breathing	機械	’Εὰν	Ἐὰν	
-LEV	LEV 27:11	punct	機械	κτῆνος ,	κτῆνος,	
 LEV	LEV 27:13	fragment	半機械	ἑ		
 LEV	LEV 27:27	punct	機械	ἀκαθάρτων ,	ἀκαθάρτων,	
 LEV	LEV 2:2	iota	半機械	τῶ	τῷ	
 LEV	LEV 2:2	iota	半機械	ἐλαίω	ἐλαίῳ	
-LEV	LEV 2:16	iota	半機械	τῶ	τῷ	
 LEV	LEV 3:9	iota	半機械	τῶ	τῷ	
 LEV	LEV 4:11	iota	半機械	τῆ	τῇ	
 LEV	LEV 4:27	iota	半機械	ἁμάρτη	ἁμάρτῃ	
@@ -3686,7 +4315,6 @@ LEV	LEV 7:27	iota	半機械	τῆ	τῇ
 LEV	LEV 8:5	iota	半機械	τῆ	τῇ	
 LEV	LEV 8:15	iota	半機械	τῶ	τῷ	
 LEV	LEV 8:31	iota	半機械	τῆ	τῇ	
-LEV	LEV 8:34	iota	半機械	τῆ	τῇ	
 LEV	LEV 9:4	iota	半機械	ἐλαίω	ἐλαίῳ	
 LEV	LEV 12:3	iota	半機械	τῆ	τῇ	
 LEV	LEV 13:5	iota	半機械	τῆ	τῇ	
@@ -3699,13 +4327,11 @@ LEV	LEV 13:27	iota	半機械	τῶ	τῷ
 LEV	LEV 13:45	iota	半機械	ὧ	ᾧ	
 LEV	LEV 13:56	iota	半機械	ἴδη	ἴδῃ	
 LEV	LEV 13:57	iota	半機械	τῆ	τῇ	
-LEV	LEV 14:9	iota	半機械	τῆ	τῇ	
 LEV	LEV 14:10	iota	半機械	ὀγδόη	ὀγδόῃ	
 LEV	LEV 14:27	iota	半機械	τῆ	τῇ	
 LEV	LEV 14:52	iota	半機械	τῶ	τῷ	
 LEV	LEV 15:14	iota	半機械	ὀγδόη	ὀγδόῃ	
 LEV	LEV 15:29	iota	半機械	ὀγδόη	ὀγδόῃ	
-LEV	LEV 16:6	iota	半機械	τῆ	τῇ	
 LEV	LEV 16:34	iota	半機械	τῶ	τῷ	
 LEV	LEV 19:2	iota	半機械	τῆ	τῇ	
 LEV	LEV 19:10	iota	半機械	τῶ	τῷ	
