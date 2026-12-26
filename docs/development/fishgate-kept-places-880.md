@@ -56,6 +56,8 @@
 - 期待値を直した検査（理由はどれも上の変更）：verify-prep-device-check（A1・D6）、verify-prep-stage2（A1・A3）、verify-prep-greekn（G12）、verify-prep-skeleton（K10 の行の高さ）。
 - 見た目の比較：workspace-sp・export-sp の基準画像を CI と同じ Docker で撮り直した（帯が消えて本文が上がった分）。ほか14枚は変更なし。
 - SW のシェルの版は 44 → 45。
+- 回帰（変更前 26d8c9bd7 と、verify-prep-*・verify-compare-*・主要動線・tests/verify-* など78本を比較）：変更による失敗の増加なし。
+  変更前から落ちていて同じ落ち方のもの：compare-import、compare-page #552、prep-dashboard、prep-import-review、prep-inspector、prep-landing W17、prep-lxx-word、prep-place-url、prep-stage2 A4、prep-wordcard、shared-parts B（戻るの行を消した分、違反は3件減った）。
 
 ## 5. 未確認
 

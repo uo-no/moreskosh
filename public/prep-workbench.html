@@ -755,7 +755,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-cbtn { flex: none; width: var(--nav-h); height: var(--nav-h); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--text-main); background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
   .cmp-cbtn:hover, .cmp-cbtn[aria-expanded="true"] { background: var(--fg-y-glass-hover); }
   /* #880：戻れるあいだ「…」の場所に出る「←」。「…」と見分けがつくよう、地を主ボタンと同じ濃い色にする */
-  .cmp-cbtn.cmp-linkback, .cmp-cbtn.cmp-linkback:hover { background: var(--fg-btn); color: var(--fg-y-on-ochre); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .cmp-cbtn.is-back, .cmp-cbtn.is-back:hover { background: var(--fg-btn); color: var(--fg-y-on-ochre); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .cmp-cbtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .cmp-root:has(.cmp-dockl:not([hidden])) .cmp-mnav.pnav:not(:empty) { left: calc(var(--dock-x) + var(--nav-h) + var(--dock-gap)); }
   /* #725：シート（箇所・材料・「…」のメニュー）を開いている間は、ナビの行（丸ボタン・下部ナビ）を隠す。

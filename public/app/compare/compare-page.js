@@ -608,10 +608,10 @@
      戻るは1つだけ：検索結果から開いたときは検索結果へ（直前の画面）、それ以外は元の箇所へ */
   function dockLeftHtml() {
     const b = S.linkBack;
-    if (S.searchBack) return `<a class="cmp-cbtn cmp-linkback cmp-searchback" href="${esc(S.searchBack)}" data-search-back title="検索結果に戻る（Greekn）" aria-label="検索結果に戻る">${ICO('back', 24)}</a>`;
+    if (S.searchBack) return `<a class="cmp-cbtn is-back cmp-linkback cmp-searchback" href="${esc(S.searchBack)}" data-search-back title="検索結果に戻る（Greekn）" aria-label="検索結果に戻る">${ICO('back', 24)}</a>`;
     if (b) {
       const l = `元の箇所（${esc(chipLabel(b.path || CD.placePath(b.span || b.ref)))}）へ戻る`;
-      return `<button type="button" class="cmp-cbtn cmp-linkback" data-act="link-back" title="${l}" aria-label="${l}">${ICO('back', 24)}</button>`;
+      return `<button type="button" class="cmp-cbtn is-back cmp-linkback" data-act="link-back" title="${l}" aria-label="${l}">${ICO('back', 24)}</button>`;
     }
     return `<button type="button" class="cmp-cbtn cmp-more-b" data-act="settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-settings" aria-label="メニュー（アカウント・使い方・FishGateについて）" title="メニュー">${ICO('more', 24)}</button>`;
   }
