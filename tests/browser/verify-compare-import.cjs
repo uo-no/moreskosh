@@ -71,7 +71,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     await settle();
     await ensureOpen(page);
   }
-  /* 入力のポップアップを開く（開いていなければ）。面に「自分の訳文を取り込む」があればそれ、無ければ記録タブから（#771） */
+  /* 入力のポップアップを開く（開いていなければ）。面に「手元の訳を持ち込む」があればそれ、無ければ記録タブから（#771） */
   async function ensureOpen(pg) {
     if (await pg.$(`${MINE}:not([hidden])`)) return;
     const b = await pg.$('.cmp-pane [data-mine="pop"]');

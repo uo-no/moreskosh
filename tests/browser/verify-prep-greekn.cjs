@@ -422,9 +422,9 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await shot(page, 'mobile-search-recorded');
     await Promise.all([page.waitForNavigation(), (await inMenu(c14, '.fg-open')).click()]);
     await wsReady(page);
-    /* #723：スマホの上部バーは外した。戻る先（検索結果）は、ナビの行の「…」の左の丸い戻るボタン1つ（検索結果から開いたときは検索結果へ） */
-    const dock = await page.evaluate(() => { const d = document.querySelector('#cmp-dockl'); const vis = (e) => { if (!e) return false; const q = e.getBoundingClientRect(); return q.width > 0 && q.left >= 0 && q.right <= innerWidth + 1 && q.bottom <= innerHeight + 1; }; const sb = d && d.querySelector('.cmp-searchback'); return { back: vis(sb) ? sb.getAttribute('aria-label') : '', href: sb ? sb.getAttribute('href') : '', more: vis(d && d.querySelector('.cmp-more-b')), sw: document.documentElement.scrollWidth, w: innerWidth }; });
-    check('G12 比較表示：ナビの行の丸い戻るボタン（検索結果へ）と「…」が画面内に見える（はみ出さない。#723 で上部バーから移した）', dock.back === '検索結果に戻る' && /search/.test(dock.href) && dock.more && dock.sw <= dock.w + 1, JSON.stringify(dock));
+    /* #723：スマホの上部バーは外した。戻る先（検索結果）は、画面の上の行の戻るボタン1つ（検索結果から開いたときは検索結果へ。#869 で「…」の左から移した） */
+    const dock = await page.evaluate(() => { const d = document.querySelector('#cmp-dockl'); const vis = (e) => { if (!e) return false; const q = e.getBoundingClientRect(); return q.width > 0 && q.left >= 0 && q.right <= innerWidth + 1 && q.bottom <= innerHeight + 1; }; const sb = document.querySelector('#cmp-backrow .cmp-searchback'); return { back: vis(sb) ? sb.getAttribute('aria-label') : '', href: sb ? sb.getAttribute('href') : '', more: vis(d && d.querySelector('.cmp-more-b')), sw: document.documentElement.scrollWidth, w: innerWidth }; });
+    check('G12 比較表示：上の行の戻るボタン（検索結果へ）と「…」が画面内に見える（はみ出さない。#723 で上部バーから移した）', dock.back === '検索結果に戻る' && /search/.test(dock.href) && dock.more && dock.sw <= dock.w + 1, JSON.stringify(dock));
     const ov2 = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check('G12 比較表示で横にはみ出さない', ov2 <= 1, String(ov2));
     await shot(page, 'mobile-ws-compare');

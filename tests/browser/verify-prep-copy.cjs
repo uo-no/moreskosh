@@ -11,16 +11,16 @@
  *   C. 書式つき：text/html と text/plain の両方。箇所名の見出し（FishGate のその箇所へのリンク）・訳文・メモ・語カード（語義の名前・出典 NTSJA（2026年版）・語ページへのリンク）・記録した箇所
  *   D. Markdown：text/plain だけ。「## [箇所名](URL)」・語カードの箇条書き・[表示](URL)
  *   E. 成功すると確認表示を1つ（「…の記録を書式つきでコピーしました。」）
- *   F. コピーの操作で通信が起きない（自分の訳文を含む箇所でも、何も送らない）
+ *   F. コピーの操作で通信が起きない（手元の訳を含む箇所でも、何も送らない）
  *   G. リンク先が実際に開ける：箇所 URL はこの配信で 200、語ページは words/ja/word/<Strong>/index.html が実在する
  *   H. クリップボードが使えないときは、成功表示を出さず、選んでコピーできる文（textarea）を出す
  *   I. スマホ幅（390px）：記録の面に2つのボタンが出て、横にはみ出さない。コピーできる
  *   J. 画面のエラー・CSP の拒否なし
  *   K. 本物のクリップボード（Chromium）でも、書いた形のまま読み戻せる
- *   #689（本文の面の「自分の訳文」レーン＝この端末だけ。印のある訳名だけをコピーに入れる）
+ *   #689（本文の面の「手元の訳」レーン＝この端末だけ。印のある訳名だけをコピーに入れる）
  *   L. 印が無いうちは、レーンの訳文はコピーに入らない（従来どおり）
- *   M. 取り込みの管理画面の各訳名に「自分の訳としてコピーに入れる」のチェックと注記が出る。印は compare_own_labels_v1 にだけ保存し、通信しない
- *   N. 印を付けた訳名だけが「自分の訳文」の節に入る（訳名を括弧で添える・1節＝1行・合節は範囲・範囲外の節は入れない）。印の無い訳（新改訳2017）は入らない
+ *   M. 取り込みの管理画面の各訳名に「記録のコピーに入れる」のチェックと注記が出る。印は compare_own_labels_v1 にだけ保存し、通信しない
+ *   N. 印を付けた訳名だけが「手元の訳」の節に入る（訳名を括弧で添える・1節＝1行・合節は範囲・範囲外の節は入れない）。印の無い訳（新改訳2017）は入らない
  *   O. 記録（アカウント）が無い箇所でも、印のある訳文があればコピーのボタンが出る
  *   P. 未ログインでは、印があってもコピーのボタンを出さない
  *   Q. スマホ幅（390px）：管理画面のチェックが横にはみ出さない
@@ -172,7 +172,7 @@ async function openCollected(page) {
     check('D Markdown：text/plain だけ（writeText）', m && m.via === 'writeText' && !m['text/html']);
     check('D Markdown：「## [箇所名](URL)」・語カードの箇条書き・[表示](URL)', M.startsWith(`## [ローマ人への手紙 1:1–7](${placeHref})\n`) && M.includes(`- 1節 **εὐαγγέλιον**（G2098） 語義 1「福音」 — 出典：[NTSJA（2026年版）](${wordHref})`) && M.includes('### 自分のメモ'), M);
     check('E 成功すると確認表示（何をコピーしたか）', toast1 === 'ローマ人への手紙 1:1–7の記録を書式つきでコピーしました。' && toast2 === 'ローマ人への手紙 1:1–7の記録をMarkdownでコピーしました。', `${toast1} / ${toast2}`);
-    check('F コピーの操作で通信が起きない（自分の訳文を含む箇所でも何も送らない）', reqs.length === 0 && !db.log.some((x) => x.raw.includes(TR_MARK)), reqs.join(' | '));
+    check('F コピーの操作で通信が起きない（手元の訳を含む箇所でも何も送らない）', reqs.length === 0 && !db.log.some((x) => x.raw.includes(TR_MARK)), reqs.join(' | '));
 
     /* G：リンク先が開ける */
     const st = await page.request.get(placeHref).then((r) => r.status()).catch(() => 0);
@@ -264,7 +264,7 @@ async function openCollected(page) {
     await ctx.close();
   }
 
-  /* ───── #689：端末の「自分の訳文」レーンと「自分の訳としてコピーに入れる」の印 ───── */
+  /* ───── #689：端末の「手元の訳」レーンと「記録のコピーに入れる」の印 ───── */
   const LANE = JSON.stringify({
     'ROM.1': {
       entries: [
@@ -275,7 +275,7 @@ async function openCollected(page) {
     },
     'ROM.2': { entries: [{ label: '私訳', verses: { 1: '二章の私訳MARK689' } }], set: ['私訳'] },
   });
-  const OWN_LABEL = '自分の訳としてコピーに入れる';
+  const OWN_LABEL = '記録のコピーに入れる';
   const copyMd = async (page) => {
     await page.evaluate(() => { window.__clip = []; });
     await page.click(`${PANE} [data-coll="copy-md"]`);
@@ -292,12 +292,12 @@ async function openCollected(page) {
     const m0 = await copyMd(page);
     check('L 印が無いうちは、レーンの訳文はコピーに入らない', m0.includes(TR_MARK) && !/MARK689/.test(m0), m0);
 
-    /* 取り込みの管理画面を開く（記録タブの「自分の訳文の画面を開く」） */
+    /* 取り込みの管理画面を開く（記録タブの「手元の訳の画面を開く」） */
     await page.evaluate(() => document.querySelector('[data-coll="mine"]').click());
     await page.waitForFunction(() => document.querySelector('.cmp-mine-ownck'), null, { timeout: 10000 }).catch(() => {});
     const boxes = await page.$$eval('.cmp-mine-own', (l) => l.map((x) => ({ t: x.textContent.trim(), label: x.querySelector('input').dataset.label, on: x.querySelector('input').checked, aria: x.querySelector('input').getAttribute('aria-label') })));
     const note = await page.textContent('.cmp-mine-ownnote').catch(() => '');
-    check('M 管理画面：各訳名に「自分の訳としてコピーに入れる」のチェック（最初は印なし）と注記',
+    check('M 管理画面：各訳名に「記録のコピーに入れる」のチェック（最初は印なし）と注記',
       boxes.length === 2 && boxes.every((b) => b.t === OWN_LABEL && !b.on) && boxes.some((b) => b.aria === `「私訳」を${OWN_LABEL}`) && note === '印を付けた訳名だけが、記録のコピー（書式つき・Markdown）に入ります。印はこの端末だけに保存します。', JSON.stringify(boxes) + ' ' + note);
     const reqs = [];
     const onReq = (r) => reqs.push(r.url());
@@ -306,7 +306,7 @@ async function openCollected(page) {
     await page.waitForTimeout(400);
     const msg = await page.textContent('#cmp-mpop .cmp-mine-msg').catch(() => '');   /* #708：管理は入力のポップアップの中 */
     const stored = await page.evaluate(() => localStorage.getItem('compare_own_labels_v1'));
-    check('M 印を付けると一言が出て、compare_own_labels_v1 にだけ保存される', msg.trim() === '「私訳」を自分の訳にしました。記録のコピーに入ります。' && stored === '["私訳"]', `${msg} / ${stored}`);
+    check('M 印を付けると一言が出て、compare_own_labels_v1 にだけ保存される', msg.trim() === '「私訳」を記録のコピーに入れます。' && stored === '["私訳"]', `${msg} / ${stored}`);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'pc-own-mark.png') });
     await page.click('#cmp-mpop [data-mpop="close"]').catch(() => {});
     await settle(page);
@@ -317,8 +317,8 @@ async function openCollected(page) {
     await page.waitForTimeout(500);
     const h1 = await page.evaluate(() => window.__clip[0] || {});
     page.off('request', onReq);
-    const iT = m1.indexOf('### 自分の訳文'), iA = m1.indexOf(TR_MARK), iL = m1.indexOf('**1–4節（私訳）**'), iMemo = m1.indexOf('### 自分のメモ');
-    check('N Markdown：印のある「私訳」だけが「自分の訳文」の節の、アカウントの訳文の後ろに入る（訳名を括弧・1節＝1行・合節は範囲）',
+    const iT = m1.indexOf('### 手元の訳'), iA = m1.indexOf(TR_MARK), iL = m1.indexOf('**1–4節（私訳）**'), iMemo = m1.indexOf('### 自分のメモ');
+    check('N Markdown：印のある「私訳」だけが「手元の訳」の節の、アカウントの訳文の後ろに入る（訳名を括弧・1節＝1行・合節は範囲）',
       iT >= 0 && iT < iA && iA < iL && iL < iMemo && m1.includes('1 私訳の1節MARK689\n3–4 私訳の合節MARK689'), m1);
     check('N 範囲外の節・印の無い訳（新改訳2017）・訳名の既定でない括弧の誤用は入らない', !m1.includes('範囲外の節MARK689') && !m1.includes('他の訳の本文MARK689') && !m1.includes('（新改訳2017）'), m1);
     check('N 書式つき（HTML・プレーン）にも同じく入る', (h1['text/html'] || '').includes('<strong>1–4節（私訳）</strong>') && (h1['text/html'] || '').includes('1 私訳の1節MARK689<br>3–4 私訳の合節MARK689') && (h1['text/plain'] || '').includes('1–4節（私訳）：\n1 私訳の1節MARK689'), JSON.stringify(h1).slice(0, 300));

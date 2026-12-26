@@ -195,7 +195,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.click('#cmp-export [data-exp="txt"]')]);
     const txt = fs.readFileSync(await dl.path(), 'utf8');
     check('V4 テキストで書き出すと、アカウント設定と同じ名前（moreskosh-notes-日付.txt）で保存される', /^moreskosh-notes-\d{8}\.txt$/.test(dl.suggestedFilename()), dl.suggestedFilename());
-    check('V4 中身は既存の書き出しと同じ形（表題・箇所・自分のメモの本文そのまま）', /moreskosh 書き出し：自分のメモと自分の訳文/.test(txt) && /ローマ人への手紙 1:16/.test(txt) && txt.includes('福音は力である。'), txt.slice(0, 160).replace(/\s+/g, ' '));
+    check('V4 中身は既存の書き出しと同じ形（表題・箇所・自分のメモの本文そのまま）', /moreskosh 書き出し：自分のメモと手元の訳/.test(txt) && /ローマ人への手紙 1:16/.test(txt) && txt.includes('福音は力である。'), txt.slice(0, 160).replace(/\s+/g, ' '));
     /* 全部の控え（JSON）はアカウント設定だけ（#771）。書き出しの中身は同じ処理（Account.exportData）で変わらない（#692 の v3） */
     const j = await page.evaluate(() => window.Account.exportData());
     check('V4 全部の控えの中身は従来と同じ形式（moreskosh-account-export v3・集めたもの2件）', j.format === 'moreskosh-account-export' && j.version === 3 && j.collected.length === 2 && Array.isArray(j.highlights), j.format);

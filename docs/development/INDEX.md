@@ -295,6 +295,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-na28-excerpt.md](fishgate-na28-excerpt.md)（FishGate 本文の違い、#729：SBLGNT・NA28 とも違いの部分＋前後1語だけを出し、同じ部分の長い連続は「…」（LUK 22:19–20 は約30語→「… τὸ ἐκχυννόμενον」）。追加・欠落は語句だけで無い側は「（なし）」。データの語中空白3件（LUK 22:19-20・ROM 2:8・TIT 2:4）を修正。全件の語数の分布）
 - [fishgate-shelf.md](fishgate-shelf.md)（FishGate「本棚で開く」、#839：開いている箇所を Logos／Accordance の同じ箇所として開く。設定・リンクの形・番号のずれの前提・略称の表66書と未確認の点）
 - [fishgate-place-chips.md](fishgate-place-chips.md)（FishGate スマホの箇所チップ、#727：残した箇所を画面の上端に［箇所名 ×］のチップで並べる（横スクロール、今の箇所は濃く、右端にアバター）。残すのは「…」の「この箇所を残す」だけ（最初の1回だけ開いた箇所を1つ出す）、押すと移る、端末に保存。PC は不変）
+- [fishgate-device-check-869.md](fishgate-device-check-869.md)（FishGate iPhone 実機確認の残り、#869：3問の答えを既存アカウントでも反映、言語のタブ、最初の箇所の自動チップ、戻ると今の箇所の行、メモのボタンの置き場所、案内と未選択の知らせの出し方）
 - [fishgate-lp-flow.md](fishgate-lp-flow.md)（FishGate LP（/prep）、#731：機能説明から備えの流れへ。冒頭の副文を凍結文に、冒頭を締めてボタンを最初の一画面に、見本画面を現在のワークスペースに差し替え、「こんな備えに」3項目＋「備えの流れ」3段階＋スポルジョンの引用2つ（第五講・第二十七講）。見本の板4枚は外した。テストの期待値変更の理由つき）
 - [fishgate-lp-hero-start.md](fishgate-lp-hero-start.md)（FishGate LP（/prep）、#756：開いた直後の見本のスマホが左に寄って小さく出る不具合を直し、開始の大きさを一段上げた。終了の構図は同じ）
 - [fishgate-ot-ja1955.md](fishgate-ot-ja1955.md)（FishGate 旧約の材料に口語訳、#730：旧約の「読む」「1節ずつ比べる」に内蔵の口語訳を足す。旧約データの実測（口語訳39書あり・WEB旧約なし）、ヘブライ語を持たないアカウントにもタブが出る、既定の扱いと判断理由、テスト期待値の変更理由）

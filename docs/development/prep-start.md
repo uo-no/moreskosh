@@ -50,3 +50,11 @@ LP の CTA「あなただけのワークスペースをつくろう」→ `/prep
 ## 検証
 
 `tests/browser/verify-prep-start.cjs`（S1〜S12。S11 が #700：進捗バー・Q2 確認文・Q3・旧 Q3 回答。S12 が #703：旧 Q1「その他」回答の再開・選び直し）。既存の verify-prep-landing・verify-prep-login・verify-compare-page は CTA の行き先と `_redirects` の期待値だけ更新。
+
+## 追記（キュー #869）
+
+- 答え終えてからログインした人は、既に使えるアカウントでも dashboard へ送らず、答えの形でワークスペースを開く。アカウントに保存済みの並びがあるときは、変えるかを先に聞く。
+- 「進む」は未選択でも押せる。押したときに未選択の知らせを出す。
+- 構成の `tabs` に、Q1 の言語を書く。
+- 日本語と英語の両方を選んだ人の `mats` には、`tr:JA1955` と `tr:WEB` を続けて入れる（3つを超えてよい）。
+- 詳細は [fishgate-device-check-869.md](fishgate-device-check-869.md)。

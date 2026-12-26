@@ -43,7 +43,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-mi small { font-size: var(--text-caption); color: var(--text-sub); overflow-wrap: anywhere; }
 /* 別の箇所を開く：自由入力（箇所専用）。読めなかったときは、書き方の例をすぐ下に出す */
 .dsh-find { position: relative; display: flex; gap: var(--space-xs); min-width: 0; align-items: stretch; }
-.dsh-find input { flex: 1 1 auto; min-width: 0; padding-left: calc(var(--space-md) + 26px); }
+.dsh-find input { flex: 1 1 auto; min-width: 0; padding-left: calc(var(--space-md) + 26px); border-radius: var(--radius-pill); }   /* #868：Greekn の検索欄と同じピル形 */
 .dsh-find-ico { position: absolute; left: var(--space-md); top: 50%; transform: translateY(-50%); width: 16px; height: 16px; fill: none; stroke: var(--text-sub); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
 .dsh-find-ico.fg-ico { width: 20px; height: 20px; stroke: var(--text-sub); }   /* #719：共通のアイコン（線幅は css/prep-nav.css の svg.fg-ico にそろう） */
 /* #773：読み取れない入力の知らせ（空のときは場所を取らない） */
@@ -119,14 +119,16 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 @media (max-width: 760px) {
   .dsh-wrap { padding-left: max(var(--space-md), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-md), env(safe-area-inset-right, 0px)); }
   .dsh-rec-l { display: inline-flex; margin-top: var(--space-xs); }
+  /* #868：375px 幅でもプレースホルダが切れないように、右の余白を詰め、例の文字だけ一段小さく（入力する文字は 1rem のまま＝iOS が拡大しない） */
+  .dsh-find input { padding-right: var(--space-sm); }
+  .dsh-find input::placeholder { font-size: var(--text-body); }
   .dsh-cards { grid-template-columns: minmax(0, 1fr); }
   .dsh-page { padding-bottom: calc(var(--dsh-dock-h, 76px) + var(--dsh-kb, 0px) + var(--space-lg)); }
   .dsh-dock { display: block; position: fixed; left: 0; right: 0; bottom: var(--dsh-kb, 0px); z-index: 10; padding-top: var(--space-sm); padding-bottom: max(var(--space-sm), env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--border); }
   .dsh-dock .dsh-msg:not(:empty) { margin: 0 0 var(--space-sm); }
   .dsh-dock .dsh-plan { margin: var(--space-xs) 0 0; padding-top: 0; border-top: 0; text-align: center; }
-  /* キーボードの表示中は、入力欄をキーボードのすぐ上に置く（下の1行とホームバーの余白を畳む） */
+  /* キーボードの表示中は、入力欄をキーボードのすぐ上に置く（ホームバーの余白を畳む。学生の申告の1行は出したまま：#868） */
   .dsh-kb-open .dsh-dock { padding-bottom: var(--space-sm); }
-  .dsh-kb-open .dsh-dock .dsh-plan { display: none; }
 }
 </style>
 </head>
@@ -167,7 +169,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
             <form class="dsh-find" id="dsh-find" role="search" aria-label="箇所を開く">
                 <svg class="dsh-find-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 4.2C6.8 3.3 5.1 3 2.5 3v9.2c2.6 0 4.3.3 5.5 1.2 1.2-.9 2.9-1.2 5.5-1.2V3c-2.6 0-4.3.3-5.5 1.2zM8 4.2v9.2" stroke-linejoin="round"/></svg>
                 <input class="app-input" id="dsh-q" type="text" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder="例：ルカ 1:1–2、ルカ1章" aria-label="箇所（例：ルカ 1:1–2、ルカ1章）" aria-describedby="dsh-msg">
-                <button class="dsh-btn sub app-btn" id="dsh-find-go" type="submit">この箇所を開く</button>
+                <button class="dsh-btn sub app-btn" id="dsh-find-go" type="submit" aria-label="この箇所を開く">開く</button>
             </form>
             <p class="dsh-msg" id="dsh-msg" role="status" aria-live="polite"></p>
         </section>
@@ -187,7 +189,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
             <h2 id="dsh-past-h">過去の記録を探す</h2>
             <p class="dsh-state" id="dsh-state"></p>
             <div id="dsh-past-form">
-                <p class="dsh-scope">自分の訳文の本文は対象外です。</p>
+                <p class="dsh-scope">手元の訳の本文は対象外です。</p>
                 <div class="dsh-qbox"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="6.8" cy="6.8" r="4.6"/><path d="m10.3 10.3 3.6 3.6"/></svg>
                 <input class="dsh-q app-input app-input--search" id="dsh-past-q" type="search" autocomplete="off" spellcheck="false" placeholder="記録の中の言葉（例：種まき）" aria-label="過去の記録を箇所と中身で探す"></div>
                 <div id="dsh-past" aria-live="polite"></div>

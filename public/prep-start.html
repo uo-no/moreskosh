@@ -148,7 +148,7 @@ a.st-link { display: inline-block; }
             <ul class="st-chips" id="st-ways-l" aria-label="使える調べ方"></ul>
         </div>
         <p class="st-note">材料や、最初に開く画面は、ワークスペースの中でいつでも変えられます。</p>
-        <p class="st-note" id="st-import-note" hidden>訳の取り込みは、ワークスペースの「記録」でできます。</p>
+        <p class="st-note" id="st-import-note" hidden>手元の訳は、ワークスペースの「読むもの」「表示するもの」から持ち込めます。</p>
 
         <div id="st-acct-wait"><p class="st-loading">登録の状態を確かめています…</p></div>
 
@@ -169,6 +169,13 @@ a.st-link { display: inline-block; }
         </div>
 
         <div id="st-in" hidden>
+            <div class="st-ask app-card" id="st-remote" role="alertdialog" aria-labelledby="st-remote-t" hidden>
+                <p id="st-remote-t">このアカウントには、保存済みのワークスペースの並びがあります。今の回答に合わせて変えますか</p>
+                <div class="st-row">
+                    <button type="button" class="st-btn app-btn app-btn--primary app-btn--lg" id="st-rm-yes">変える</button>
+                    <button type="button" class="st-btn sub app-btn app-btn--lg" id="st-rm-no">変えない</button>
+                </div>
+            </div>
             <div class="st-act">
                 <button type="button" class="st-btn wide app-btn app-btn--primary app-btn--lg" id="st-trial" hidden>2週間無料ではじめる</button>
                 <p class="st-note" id="st-trial-note" hidden>カード登録なし。</p>

@@ -9,10 +9,10 @@
  * 確かめること（完了条件：集める → 保存する → 同じ箇所を開き直す → 戻ってくる、本文が保存データに含まれない）：
  *   A. 箇所バーに「集めたもの」。開くと章ごとに1回だけ自分の一覧を読む（book・chapter で絞る）
  *   B. 辞書のカードの「集める」で語カードを保存する。送る中身はポインタ（種類・書・章・節・見出し語・Strong・語義番号・引用ポインタ）だけ
- *   C. 「集めたもの」の面に語カードが出る（語義の名前は辞書から引いたもの）。メモと自分の訳文を節の範囲つきで保存できる
+ *   C. 「集めたもの」の面に語カードが出る（語義の名前は辞書から引いたもの）。メモと手元の訳を節の範囲つきで保存できる
  *   D. 開き直す（再読み込み）と、箇所バーの件数と面に、集めたものが戻ってくる
  *   E. 保存した中身に聖書の本文が無い：送った全要求に、その範囲のギリシャ語本文（語形）・訳文（口語訳・WEB）・語義の定義の文が無い。
- *      「自分の訳文」レーン（端末内）に貼った本文も送らない（移行しない）
+ *      「手元の訳」レーン（端末内）に貼った本文も送らない（移行しない）
  *   F. 別の章では出ない・範囲の外の節は件数に入れない。戻ると出る
  *   G. 書き直し（update）・削除（delete）・外す
  *   H. 読み込みに失敗したときは、その旨と「読み込み直す」を出す（他の面は止めない）
@@ -169,10 +169,10 @@ function scriptureSamples() {
     const shown = await page.$eval(`${lane} .cmp-coll-i.is-card`, (li) => li.textContent).catch(() => '');
     check('C 「集めたもの」の面に語カード（見出し語・Strong・語義番号・辞書から引いた語義の名前）',
       shown.includes(card.lemma) && shown.includes(post.body.strong) && shown.includes(card.sense) && shown.includes(card.label), shown);
-    check('C 「自分の訳文」レーンを移行しない旨の断り・本文を保存しない旨の注記がある（#771：保存先は保存ボタンの横の1行）',
-      await page.$eval(lane, (b) => b.textContent.includes('アカウントに保存（自分の訳文はこの端末だけ）') && !b.textContent.includes('保存先の設定にかかわらず') && !b.textContent.includes('これまでどおりこの端末だけに置き') && /聖書の本文や訳文は保存しません/.test(b.textContent)).catch(() => false));
+    check('C 「手元の訳」レーンを移行しない旨の断り・本文を保存しない旨の注記がある（#771：保存先は保存ボタンの横の1行）',
+      await page.$eval(lane, (b) => b.textContent.includes('アカウントに保存（手元の訳はこの端末だけ）') && !b.textContent.includes('保存先の設定にかかわらず') && !b.textContent.includes('これまでどおりこの端末だけに置き') && /聖書の本文や訳文は保存しません/.test(b.textContent)).catch(() => false));
 
-    /* メモ（1–3節）と自分の訳文（2節） */
+    /* メモ（1–3節）と手元の訳（2節） */
     await page.click(`${lane} .cmp-coll-widen summary`);   /* #662：節の欄は「対象の節を手で変える」の中 */
     await page.selectOption(`${lane} .cmp-coll-f`, '1');
     await page.selectOption(`${lane} .cmp-coll-t`, '3');
@@ -182,7 +182,7 @@ function scriptureSamples() {
     const posts = collWrites(db).filter((r) => r.method === 'POST').map((r) => r.body);
     const memo = posts.find((b) => b.kind === 'memo');
     const tr = posts.find((b) => b.kind === 'translation');
-    check('C 自分の訳文はアカウントへ送られない（#613。#661：訳文の入口は端末保存のレーンへつなぐだけで、この欄から訳文の種類では保存しない）', !(await page.$(`${lane} .cmp-coll-kind option[value="translation"]`)) && !tr);
+    check('C 手元の訳はアカウントへ送られない（#613。#661：訳文の入口は端末保存のレーンへつなぐだけで、この欄から訳文の種類では保存しない）', !(await page.$(`${lane} .cmp-coll-kind option[value="translation"]`)) && !tr);
     check('C メモを節の範囲つきで保存（前後の空白だけ落とし、中身は変えない）',
       memo && memo.verse === 1 && memo.verse_end === 3 && memo.body === '呼ばれた使徒：召しの順序を見る。\n二行目のメモ' && memo.book === 'ROM' && memo.chapter === 1, JSON.stringify(memo));
     check('C 本文が空なら保存しない', await (async () => {
@@ -217,7 +217,7 @@ function scriptureSamples() {
     check('E 送った要求に範囲のギリシャ語本文（語形）・訳文（口語訳・WEB）が無い', !leakForms.length && !leakTrs.length, `語形=${leakForms.join(',')} 訳=${leakTrs.join(',')}`);
     check('E 語義の定義の文・カードの語形（本文の語）も保存していない', (!card.def || !sent.includes(card.def)) && (card.text === card.lemma || !sent.includes(card.text)), card.text);
     check('E 保存した語カードの行に本文の欄（body）が無い', db.rows.filter((r) => r.kind === 'word_card').every((r) => r.body == null));
-    check('E 「自分の訳文」レーン（端末内）に貼った本文は送らない（移行しない）', !db.log.some((r) => (r.raw || '').includes(MINE_MARK) || r.search.includes(encodeURIComponent(MINE_MARK))));
+    check('E 「手元の訳」レーン（端末内）に貼った本文は送らない（移行しない）', !db.log.some((r) => (r.raw || '').includes(MINE_MARK) || r.search.includes(encodeURIComponent(MINE_MARK))));
 
     /* F：範囲の外・別の章 */
     await page.selectOption('#cmp-vf', '5');

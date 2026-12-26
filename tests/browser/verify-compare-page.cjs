@@ -190,7 +190,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   /* 今の箇所で選べる全単位（ジャンルの順に平らに） */
   const allUnits = (page) => page.evaluate(() => window.__compare.genres().flatMap((g) => g.units));
   const genreUnits = (page, gid) => page.evaluate((g) => (window.__compare.genres().find((x) => x.id === g) || { units: [] }).units, gid);
-  /* 取り込んだ訳の管理（#708：入力のポップアップで開く）。#771：入口は記録タブの「自分の訳文を取り込む」 */
+  /* 取り込んだ訳の管理（#708：入力のポップアップで開く）。#771：入口は記録タブの「手元の訳を持ち込む」 */
   const POP = '#cmp-mpop';
   async function openMgr(page) {
     await openMine(page);
@@ -776,7 +776,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#550 範囲外の節（9）とその続きは取り込まない', !JSON.stringify(st).includes('範囲外') && got.msg.includes('範囲外の節（9）'), got.msg);
     const missing = await page.$eval('.cmp-pane[data-unit="text"] .cmp-mine-t[data-v="6"]', (el) => el.textContent.slice((el.querySelector('.cmp-tr-tag') || { textContent: '' }).textContent.length));
     check('#550 未入力の節は薄い「（未入力）」だけ', missing === '（未入力）', missing);
-    check('#603 取り込んだ訳名は本文の材料に加わる', got.mats.join() === 'greek,tr:JA1955,tr:WEB,mine:自分の訳文', got.mats.join());
+    check('#603 取り込んだ訳名は本文の材料に加わる', got.mats.join() === 'greek,tr:JA1955,tr:WEB,mine:手元の訳', got.mats.join());
     /* ポップアップを閉じると、取り込んだ訳の行が節ごとに積まれている（未入力の節は「（未入力）」） */
     await closePop(page); await settle(page);
     const back = await page.evaluate(() => {
@@ -795,7 +795,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await page.click('.cmp-pane[data-unit="text"] .cmp-vh[data-v="5"]'); await page.waitForTimeout(200);
     const hl5 = await page.evaluate(() => ({ v: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-tr.cmp-vsel')].map((el) => el.dataset.v), d: document.querySelector('.cmp-pane[data-unit="dict"] .cmp-dict-ref').textContent }));
     check('#550 節番号（5）を押すと取り込んだ訳の同じ節の行が目立ち、辞書もその節になる（#616：訳文の箱は押しても何もしない）', hl5.v.length === 3 && hl5.v.every((v) => v === '5') && /^5節$/.test(hl5.d), JSON.stringify(hl5));
-    check('#550 貼った本文はネットワークに送られない（localStorage のみ）', !posted.length && !!st['ROM.1'] && Object.keys(st['ROM.1'].entries[0].verses).length === 6 && st['ROM.1'].entries[0].label === '自分の訳文', posted.join(' '));
+    check('#550 貼った本文はネットワークに送られない（localStorage のみ）', !posted.length && !!st['ROM.1'] && Object.keys(st['ROM.1'].entries[0].verses).length === 6 && st['ROM.1'].entries[0].label === '手元の訳', posted.join(' '));
     check('#550 エラーなし', !page.errors.length, page.errors.join(' | '));
     /* 再読み込みで復元（材料に入ったまま、本文の面に出る） */
     await page.reload();
@@ -804,7 +804,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#550 再読み込みしても貼った本文が復元される', JSON.stringify(again) === JSON.stringify(want), JSON.stringify(again));
     /* 貼り直し（上書き）：本文の面の「入れる／直す」から開き、比較セットの「貼り直す」。範囲内の節だけ置き換わる */
     await openMine(page); await page.waitForSelector(`${MINE}:not([hidden]) .cmp-mine-set`);
-    await page.click(`${MINE} .cmp-mine-set li[data-label="自分の訳文"] [data-mine="edit"]`);
+    await page.click(`${MINE} .cmp-mine-set li[data-label="手元の訳"] [data-mine="edit"]`);
     const pre = await page.$eval(`${MINE} textarea.cmp-mine-in`, (el) => el.value);
     await page.fill(`${MINE} textarea.cmp-mine-in`, '6 六節だけの貼り直し（試しの訳）');
     await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(400);
@@ -812,10 +812,10 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#550 貼り直しは上書き（入力欄には今の本文が入っていて、取り込むと範囲の節が置き換わる）', pre.startsWith('1 キリスト') && JSON.stringify(ow) === JSON.stringify([null, null, null, null, null, '六節だけの貼り直し（試しの訳）', null]), JSON.stringify(ow));
     /* 別の範囲の保存分には触れない：ROM 1:8-9 に貼ってから 1:1-7 を削除 */
     await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('compare_texts_v2')); d['ROM.1'].entries[0].verses['8'] = '八節（試しの訳）'; localStorage.setItem('compare_texts_v2', JSON.stringify(d)); });
-    await page.click(`${MINE} .cmp-mine-set li[data-label="自分の訳文"] [data-mine="delete"]`); await page.waitForTimeout(200); await page.click(`${MINE} .cmp-mine-set li[data-label="自分の訳文"] [data-mine="delete-yes"]`); await page.waitForTimeout(200);
+    await page.click(`${MINE} .cmp-mine-set li[data-label="手元の訳"] [data-mine="delete"]`); await page.waitForTimeout(200); await page.click(`${MINE} .cmp-mine-set li[data-label="手元の訳"] [data-mine="delete-yes"]`); await page.waitForTimeout(200);
     const del = await page.evaluate((M) => ({ store: JSON.parse(localStorage.getItem('compare_texts_v2') || '{}'), ta: !!document.querySelector(`${M} textarea.cmp-mine-in`) }), MINE);
-    check('#550 削除はこの箇所の分だけ（範囲外の8節は残り、画面は貼り付けの案内に戻る）', JSON.stringify(del.store) === JSON.stringify({ 'ROM.1': { entries: [{ label: '自分の訳文', verses: { 8: '八節（試しの訳）' } }], set: ['自分の訳文'] } }) && del.ta, JSON.stringify(del));
-    check('#550 （#603）保存構成の材料に入る', (await page.evaluate(() => window.__compare.config.mats)).includes('mine:自分の訳文'), '');
+    check('#550 削除はこの箇所の分だけ（範囲外の8節は残り、画面は貼り付けの案内に戻る）', JSON.stringify(del.store) === JSON.stringify({ 'ROM.1': { entries: [{ label: '手元の訳', verses: { 8: '八節（試しの訳）' } }], set: ['手元の訳'] } }) && del.ta, JSON.stringify(del));
+    check('#550 （#603）保存構成の材料に入る', (await page.evaluate(() => window.__compare.config.mats)).includes('mine:手元の訳'), '');
     await ctx.close();
     /* モバイル：旧構成（分割の下段が mine）は本文の材料に読み替わる。下部ナビは増やさない */
     const m = await open(SP, '/prep/rom/1-1-7', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'text', split: true, lower: 'mine', tr: 'JA1955' } }), compare_mytext_v1: JSON.stringify({ 'ROM.1': { 1: '一節（試しの訳）' } }) } });
@@ -840,7 +840,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const lab0 = await page.$eval(`${MINE} .cmp-mine-label`, (el) => el.value);
     await page.fill(`${MINE} textarea.cmp-mine-in`, A);
     const lab1 = await page.$eval(`${MINE} .cmp-mine-label`, (el) => el.value);
-    check('#561 訳名欄：最初は「自分の訳文」、拡張機能のラベル形の1行目を貼ると訳名（新改訳2017）が入る', lab0 === '自分の訳文' && lab1 === '新改訳2017', `${lab0} → ${lab1}`);
+    check('#561 訳名欄：最初は「手元の訳」、拡張機能のラベル形の1行目を貼ると訳名（新改訳2017）が入る', lab0 === '手元の訳' && lab1 === '新改訳2017', `${lab0} → ${lab1}`);
     await page.click(`${MINE} [data-mine="import"]`); await page.waitForTimeout(200);
     const s1 = await page.evaluate(([M, T]) => ({ msg: document.querySelector(`${M} .cmp-mine-msg`).textContent, labs: [...new Set([...document.querySelectorAll(`${T} .cmp-mine-t`)].map((el) => el.dataset.label))], rows: document.querySelectorAll(`${T} .cmp-mine-t`).length, cols: !!document.querySelector(`${T} .cmp-cols`) }), [MINE, TXT]);
     check('#561 （#708）1訳だけ：本文の面にその訳名の行が5節。ラベル行は本文に入れず、取りこぼしの行としても数えない', JSON.stringify(s1.labs) === '["新改訳2017"]' && s1.rows === 5 && !s1.cols && s1.msg.startsWith('「新改訳2017」として5節') && !s1.msg.includes('より前'), JSON.stringify(s1));
@@ -858,7 +858,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         heads: [...b.querySelectorAll('.cmp-verse[data-v="1"] .cmp-mine-t .cmp-tr-tag')].map((el) => el.textContent),
         rows: [1, 2, 3, 4, 5].map((v) => [...b.querySelectorAll(`.cmp-mine-t[data-v="${v}"]`)].map((el) => `${el.dataset.label}:${body(el)}`)),
         hsc: b.scrollWidth <= b.clientWidth + 1,
-        st: [...document.querySelectorAll(`${M} .cmp-mine-set li`)].map((li) => li.textContent.replace(/(貼り直す|貼る|訳文を削除|削除|↑|セットから外す|外す|自分の訳としてコピーに入れる)/g, '').trim()),
+        st: [...document.querySelectorAll(`${M} .cmp-mine-set li`)].map((li) => li.textContent.replace(/(貼り直す|貼る|訳文を削除|削除|↑|セットから外す|外す|記録のコピーに入れる)/g, '').trim()),
         store: JSON.parse(localStorage.getItem('compare_texts_v2')),
       };
     }, [MINE, TXT]);
@@ -1490,7 +1490,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await openMine(page);
     await settle(page);
     const b = await page.evaluate(() => ({ hint: !document.getElementById('cmp-hint').hidden, units: window.__compare.visibleUnits(), mine: !!document.querySelector('#cmp-mpop:not([hidden]) textarea.cmp-mine-in'), q: location.pathname }));
-    check('567 （#708・#771）記録のタブの「自分の訳文を取り込む」で入力のポップアップが開き、本文の面と ref は変わらない', !b.hint && b.units.includes('text') && b.mine && b.q === '/prep/luk/2-3', JSON.stringify(b));
+    check('567 （#708・#771）記録のタブの「手元の訳を持ち込む」で入力のポップアップが開き、本文の面と ref は変わらない', !b.hint && b.units.includes('text') && b.mine && b.q === '/prep/luk/2-3', JSON.stringify(b));
     await ctx.close();
     /* 見つからない箇所は面を出さず案内だけ（#643）：open() の面待ちは使わず、案内の出現を待つ */
     const nctx = await browser.newContext({ viewport: PC });
@@ -1846,9 +1846,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         m0.b === 'true' && m0.units === '' && m0.mats === 'greek,tr:JA1955,tr:WEB' && m1.open && m1.rows === 'JA1955,BUN,WEB' && m1.gk === 0 && esc && m2.mats === 'tr:JA1955,tr:BUN,tr:WEB' && m2.stored === m2.mats && m2.rows === 'JA1955,BUN,WEB' && !m.page.errors.length,
         JSON.stringify({ m0, m1, esc, m2 }) + m.page.errors.join('|'));
       await setRead(m.page, 0, 'da');
-      const m3 = await m.page.evaluate(() => { const p = document.querySelector('.cmp-pane[data-idx="0"]'); return { u: window.__compare.visibleUnits().join(), b: p.querySelectorAll('.cmp-rtab').length, mb: (p.querySelector('.cmp-mat-b') || {}).textContent.trim(), mat: p.querySelectorAll('.cmp-tmenu input[name="cmp-mat"]').length, da: p.querySelectorAll('.da-sentence').length }; });
-      /* #719：スマホは1行の [材料名 ▾][読む｜比較]。タブの名前は「読む」のまま、選んだものは材料のボタンに出る */
-      check('#666→#719 モバイル：[材料 ▾] のシートで文の構造を選べ（ボタンに「文の構造」。#775：［本文｜1節ずつ］の切り替えは無い）、比べるものの段は出さない', m3.u === 'read' && m3.b === 0 && m3.mb === '文の構造' && m3.mat === 0 && m3.da > 0 && !m.page.errors.length, JSON.stringify(m3));
+      const m3 = await m.page.evaluate(() => { const p = document.querySelector('.cmp-pane[data-idx="0"]'); return { u: window.__compare.visibleUnits().join(), b: p.querySelectorAll('.cmp-rtab').length, mb: (p.querySelector('.cmp-ltab.is-cur .cmp-ltab-s') || { textContent: '' }).textContent, mat: p.querySelectorAll('.cmp-tmenu input[name="cmp-mat"]').length, da: p.querySelectorAll('.da-sentence').length }; });
+      /* #719→#869：スマホは1行の［言語のタブ］。文の構造は言語ではないので、ギリシャ語のタブに小さく添える */
+      check('#666→#719 モバイル：[材料 ▾] のシートで文の構造を選べ（ギリシャ語のタブに「文の構造」が添う（#869）。#775：［本文｜1節ずつ］の切り替えは無い）、比べるものの段は出さない', m3.u === 'read' && m3.b === 0 && m3.mb === '文の構造' && m3.mat === 0 && m3.da > 0 && !m.page.errors.length, JSON.stringify(m3));
       await m.ctx.close();
     }
   }

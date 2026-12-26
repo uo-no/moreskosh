@@ -216,7 +216,7 @@
   function groupCard(g, state) {
     const where = trWhere(g.tr);
     const lines = [state === 'failed' ? '' : (countsOf(g) ? `記録：${countsOf(g)}` : '記録：なし'),
-      where ? `自分の訳文：あり（${where}）` : '自分の訳文：なし',
+      where ? `手元の訳：あり（${where}）` : '手元の訳：なし',
       g.last ? `最後に触れた日：${md(g.last)}` : ''].filter(Boolean);
     return `<li><a class="dsh-item dsh-book-card app-card" href="${esc(g.href)}"><span class="dsh-item-p"><span class="dsh-item-t">${esc(g.text)}</span></span>`
       + lines.map((t) => `<span class="dsh-item-m">${esc(t)}</span>`).join('') + `</a>${recLink(g, state)}</li>`;
@@ -244,8 +244,8 @@
     else {
       lines.push(state === 'failed' ? '記録を読み込めませんでした。接続を確かめて、開き直してください。' : (countsOf(c) ? `記録：${countsOf(c)}` : '記録：まだありません'));
       const where = trWhere(c.tr);
-      if (where) lines.push(`自分の訳文：あり（${where}）`);
-      else if (state === 'ready') lines.push('自分の訳文：まだありません');
+      if (where) lines.push(`手元の訳：あり（${where}）`);
+      else if (state === 'ready') lines.push('手元の訳：まだありません');
     }
     if (c.last) lines.push(`最後に触れた日：${md(c.last)}`);
     return `<a class="dsh-cont app-card app-card--lead" id="dsh-cont" href="${esc(c.href)}"><span class="dsh-cont-k">続きから</span><span class="dsh-cont-p">${esc(c.text)}</span>`
@@ -337,7 +337,7 @@
         ? `<ul class="dsh-list">${hit.slice(0, PAST_MAX).map((r) => rowHtml(placeHref(r.x.book, r.x.chapter, r.a, r.b) + '#m=collected', r.text,
           [KIND_LABEL[labelKey(r.x)], r.detail, timeOf(r.x) ? md(timeOf(r.x)) : ''].filter(Boolean).join('・'))).join('')}</ul>`
           + (hit.length > PAST_MAX ? emptyP(`ほかに ${hit.length - PAST_MAX} 件あります。言葉を足すと絞れます。`) : '')
-        : emptyP('記録の中には見つかりませんでした。記録のない箇所（自分の訳文だけの箇所など）は、ここには出ません。');
+        : emptyP('記録の中には見つかりませんでした。記録のない箇所（手元の訳だけの箇所など）は、ここには出ません。');
     };
     if (PAST.run) input.removeEventListener('input', PAST.run);
     PAST.run = run;

@@ -11,8 +11,8 @@
  *      集めたものは範囲の章すべてから引く（章ごとの件数）。箇所バーで別の範囲を開くと章またぎを解く
  *   C. 存在しない書名・範囲・逆向きの範囲は、壊れたページにせずダッシュボードへ戻る案内を出す
  *   D. その箇所の自分のメモ・集めたもの・訳文が作業台に出る。別アカウントでは他人のデータが出ない
- *   E. ダッシュボード：未ログインではログインの案内（データを読まない）。ログイン中は最近の備え（#671：記録と自分の訳文のある箇所を
- *      最近触った順に。訳文はアカウント分・端末内の分とも「自分の訳文あり」の印。最近見た箇所は出さない）・ご利用の状態・
+ *   E. ダッシュボード：未ログインではログインの案内（データを読まない）。ログイン中は最近の備え（#671：記録と手元の訳のある箇所を
+ *      最近触った順に。訳文はアカウント分・端末内の分とも「手元の訳あり」の印。最近見た箇所は出さない）・ご利用の状態・
  *      /account への導線。箇所入力（#671）で作業台へ。画面の詳細は verify-prep-dashboard.cjs
  *   F. 廃止：/prep/compare・/build/compare は作業台を配信しない（転送もしない）。他の書き換え（/privacy・/terms・/pdf・/search・
  *      /account・/* フォールバック）と /prep/sw.js の配信は壊れていない
@@ -168,7 +168,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       }
       await ctx.close();
     }
-    /* 旧約（自分の訳文だけの書）も箇所URLで開く */
+    /* 旧約（手元の訳だけの書）も箇所URLで開く */
     const ot = await open(browser, base + '/prep/gen/1-1-3', { token: 'token-a' });
     await ot.page.waitForFunction(() => window.__compare && window.__compare.state.ref, null, { timeout: 30000 }).catch(() => {});
     check('A 旧約 /prep/gen/1-1-3 も開く', (await refOf(ot.page)) === 'GEN.1.1-3' && pathOf(ot.page) === '/prep/gen/1-1-3', await refOf(ot.page));
@@ -194,7 +194,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     await openRecord(page);
     await page.waitForFunction(() => /MARK643T/.test(document.body.textContent), null, { timeout: 15000 }).catch(() => {});
     const body = await page.textContent('body');
-    check('D ワークスペースに、その箇所の自分の訳文（2:1–2）が出る', /MARK643T/.test(body), '');
+    check('D ワークスペースに、その箇所の手元の訳（2:1–2）が出る', /MARK643T/.test(body), '');
     check('D 範囲外（2:10）のメモは出ない', !/範囲外のメモ/.test(body), '');
     await page.selectOption('#cmp-vt', '2');
     await page.waitForFunction(() => window.__compare.state.ref.to === 2, null, { timeout: 15000 }).catch(() => {});
@@ -244,13 +244,13 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       const { ctx, page, log } = await open(browser, base + '/prep/dashboard', { token: 'token-a', vp, storage: { compare_texts_v2: local } });
       await page.waitForFunction(() => !document.getElementById('dsh-in').hidden && !document.querySelector('#dsh-main .dsh-loading:not([hidden])') && !/確かめています/.test(document.getElementById('dsh-plan').textContent), null, { timeout: 15000 }).catch(() => {});
       if (nm === 'pc') {
-        /* #671：最近見た箇所（viewed_items）は表示から外した。記録と自分の訳文は「最近の備え」1つにまとめ、最近触った順（最大5件）。
-           訳文（アカウントの translation・この端末の compare_texts_v2）は「自分の訳文あり」の印 */
+        /* #671：最近見た箇所（viewed_items）は表示から外した。記録と手元の訳は「最近の備え」1つにまとめ、最近触った順（最大5件）。
+           訳文（アカウントの translation・この端末の compare_texts_v2）は「手元の訳あり」の印 */
         /* #738：続き（最後に開いた箇所）が無いので、最近の備えの先頭は「続きから」のカードへ上がる */
         const top = await page.$eval('#dsh-cont', (a) => [a.getAttribute('href'), a.textContent]).catch(() => ['', '']);
-        check('E 続きから（#738）：最後に開いた箇所が無ければ、いちばん最近の備えを大きく出す', top[0] === '/prep/rom/8-28' && /メモ 1/.test(top[1]) && /自分の訳文：あり/.test(top[1]), JSON.stringify(top));
-        const rows = await page.$$eval('#dsh-recent .dsh-item', (as) => as.map((a) => [a.getAttribute('href'), (a.querySelector('.dsh-item-m') || {}).textContent || '', /自分の訳文あり/.test(a.textContent)]));
-        check('E 最近の備え（#671）：記録のある箇所を最近触った順に、範囲のリンクと種類ごとの件数・自分の訳文の印', JSON.stringify(rows) === JSON.stringify([['/prep/luk/2-1-10', 'メモ 1', true], ['/prep/luk/1-1-3', '語カード 1・メモ 1', false]]), JSON.stringify(rows));
+        check('E 続きから（#738）：最後に開いた箇所が無ければ、いちばん最近の備えを大きく出す', top[0] === '/prep/rom/8-28' && /メモ 1/.test(top[1]) && /手元の訳：あり/.test(top[1]), JSON.stringify(top));
+        const rows = await page.$$eval('#dsh-recent .dsh-item', (as) => as.map((a) => [a.getAttribute('href'), (a.querySelector('.dsh-item-m') || {}).textContent || '', /手元の訳あり/.test(a.textContent)]));
+        check('E 最近の備え（#671）：記録のある箇所を最近触った順に、範囲のリンクと種類ごとの件数・手元の訳の印', JSON.stringify(rows) === JSON.stringify([['/prep/luk/2-1-10', 'メモ 1', true], ['/prep/luk/1-1-3', '語カード 1・メモ 1', false]]), JSON.stringify(rows));
         check('E 最近見た箇所（viewed_items）は読まない・出さない（#671）', !(await page.$('#dsh-viewed')) && !log.some((r) => /viewed_items/.test(r.path)), log.filter((r) => /viewed/.test(r.path)).map((r) => r.path).join(' '));
         const plan = await page.textContent('#dsh-plan');
         check('E ご利用の状態（/account と同じ判定）と /account への導線（#647：導線は右上のアカウントのアイコンのメニューの1か所。ご利用中は欄にボタンを重ねない）', /月額プランをご利用中です/.test(plan) && (await page.$$('#dsh-mi-account[href^="/account"]')).length === 1 && await page.$eval('#dsh-plan-go', (a) => a.hidden), plan);

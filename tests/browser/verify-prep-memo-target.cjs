@@ -127,7 +127,7 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
   const a = await tgt();
   check('A 節を選んでいないとき、見出しは「この箇所全体にメモ」（説明の文・「全体に戻す」は無い）', a === 'この箇所全体にメモ' && (await acts()) === '', a);
   check('A 初期表示：本文のどの節にも選択の見た目が付かない（対象＝全体と一致。#771）', (await picked()) === '' && (await marks()) === 0, await picked());
-  check('A 対象の表示は1か所だけ・メモの欄が先頭・保存先は保存ボタンの横の1行だけ（#771）', await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-insp="1"] .cmp-body'); const d = [...b.querySelectorAll('.cmp-coll-dest')]; const s = b.querySelector('[data-coll="save"]').getBoundingClientRect(); const r = d[0].getBoundingClientRect(); return b.firstElementChild.classList.contains('cmp-coll-form') && !/選択中の節|対象：/.test(b.textContent) && d.length === 1 && d[0].textContent === 'アカウントに保存（自分の訳文はこの端末だけ）' && r.top < s.bottom && r.bottom > s.top && r.left >= s.right; }));
+  check('A 対象の表示は1か所だけ・メモの欄が先頭・保存先は保存ボタンの横の1行だけ（#771）', await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-insp="1"] .cmp-body'); const d = [...b.querySelectorAll('.cmp-coll-dest')]; const s = b.querySelector('[data-coll="save"]').getBoundingClientRect(); const r = d[0].getBoundingClientRect(); return b.firstElementChild.classList.contains('cmp-coll-form') && !/選択中の節|対象：/.test(b.textContent) && d.length === 1 && d[0].textContent === 'アカウントに保存（手元の訳はこの端末だけ）' && r.top < s.bottom && r.bottom > s.top && r.left >= s.right; }));
   await shot(page, 'a-no-selection');
 
   /* B：3節を選ぶ */

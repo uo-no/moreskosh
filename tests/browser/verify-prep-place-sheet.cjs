@@ -4,7 +4,7 @@
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
  * 箇所シートの基本の操作（書・章・節の範囲・開く・前後・閉じる）は verify-prep-skeleton K3。ここではそれ以外の受け入れ条件：
- *   P1. スマホ（390×844）：旧約の書も同じシートで選べる（「旧約（自分の訳文だけ）」の見出しの下。節の一覧も出る）。
+ *   P1. スマホ（390×844）：旧約の書も同じシートで選べる（「旧約（手元の訳だけ）」の見出しの下。節の一覧も出る）。
  *       章全体を開いているときは節を選ばない形（「○章を開く」）で開く
  *   P2. スマホ：本文の文字の大きさは「…」のメニューにあり（小・中・大）、選ぶと本文に効く。材料のシートには無い
  *   P3. スマホ：材料の一覧に休眠の訳（Karl XII・RVR1909）は出ない。ただし保存済みの構成で選んでいるものは、外せるように一覧に残る
@@ -82,7 +82,7 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
       await page.waitForTimeout(300);
       await page.click('#cmp-pk-steps [data-v="book"]');
       const g = await page.evaluate(() => { const c = document.getElementById('cmp-pk-book'); const h = c.querySelector('.cmp-pk-g'); const after = h ? [...c.querySelectorAll('.cmp-pk-g ~ .cmp-pk-i')].map((e) => e.dataset.v) : []; return { head: h ? h.textContent : '', first: after[0], deu: after.includes('DEU'), nt: [...c.querySelectorAll('.cmp-pk-i')].indexOf(c.querySelector('[data-v="DEU"]')) > [...c.querySelectorAll('.cmp-pk-i')].indexOf(c.querySelector('[data-v="REV"]')) }; });
-      check('P1 書の列：新約の後に「旧約（自分の訳文だけ）」の見出しと旧約の書', g.head === '旧約（自分の訳文だけ）' && g.first === 'GEN' && g.deu && g.nt, JSON.stringify(g));
+      check('P1 書の列：新約の後に「旧約（手元の訳だけ）」の見出しと旧約の書', g.head === '旧約（手元の訳だけ）' && g.first === 'GEN' && g.deu && g.nt, JSON.stringify(g));
       await page.locator('#cmp-pk-book [data-v="DEU"]').scrollIntoViewIfNeeded();
       await page.click('#cmp-pk-book [data-v="DEU"]');
       await page.waitForTimeout(300);

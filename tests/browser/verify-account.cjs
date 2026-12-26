@@ -186,8 +186,8 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     const d2 = await dl2;
     const txt = require('fs').readFileSync(await d2.path(), 'utf8');
     const iGen = txt.indexOf('\r\n創世記 1:1–2\r\n'); const iRom = txt.indexOf('\r\nローマ人への手紙 1:16\r\n');
-    check('F テキストで書き出す（.txt・#601）：箇所ごと（書の順）に自分の訳文とメモを本文のまま並べる。# などの書き方は使わない。語カード・見たもの・設定・履歴は入れない',
-      /^moreskosh-notes-\d{8}\.txt$/.test(d2.suggestedFilename()) && txt.charCodeAt(0) === 0xFEFF && iGen > 0 && iRom > iGen && txt.indexOf('【自分の訳文', iRom) > iRom && txt.includes('私は福音を恥としない。') && txt.includes('力＝δύναμις。\r\n2行目のメモ') && !/^#/m.test(txt) && !txt.includes('εὐαγγέλιον') && !txt.includes('G1411') && !txt.includes('prep.compare_config') && !txt.includes('/pdf?url='),
+    check('F テキストで書き出す（.txt・#601）：箇所ごと（書の順）に手元の訳とメモを本文のまま並べる。# などの書き方は使わない。語カード・見たもの・設定・履歴は入れない',
+      /^moreskosh-notes-\d{8}\.txt$/.test(d2.suggestedFilename()) && txt.charCodeAt(0) === 0xFEFF && iGen > 0 && iRom > iGen && txt.indexOf('【手元の訳', iRom) > iRom && txt.includes('私は福音を恥としない。') && txt.includes('力＝δύναμις。\r\n2行目のメモ') && !/^#/m.test(txt) && !txt.includes('εὐαγγέλιον') && !txt.includes('G1411') && !txt.includes('prep.compare_config') && !txt.includes('/pdf?url='),
       txt.slice(0, 300).replace(/\r\n/g, '⏎'));
     const dl3 = page.waitForEvent('download');
     await page.click('#acct-export-docx');
@@ -329,15 +329,15 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     const deletes = () => state.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'DELETE');
     await page.click('#acct-rec-delete'); await settle(page, 600);
     const t = await page.textContent('#acct-rec-confirm');
-    check(`G2 ${name}：確認に消える範囲・残るもの・書き出しの促し（押しただけでは消さない）`, /消えるもの/.test(t) && /消えないもの：自分の訳文/.test(t) && /書き出す/.test(t) && !deletes().length, t.replace(/\s+/g, ' '));
+    check(`G2 ${name}：確認に消える範囲・残るもの・書き出しの促し（押しただけでは消さない）`, /消えるもの/.test(t) && /消えないもの：手元の訳/.test(t) && /書き出す/.test(t) && !deletes().length, t.replace(/\s+/g, ' '));
     if (name === '利用中') {
-      check('G2 件数は自分の訳文を数えない', /記録を3件、すべて消します/.test(t), t.replace(/\s+/g, ' '));
+      check('G2 件数は手元の訳を数えない', /記録を3件、すべて消します/.test(t), t.replace(/\s+/g, ' '));
       await page.click('#acct-rec-cancel');
       check('G2 「やめる」では消さない', !(await visible(page, '#acct-rec-confirm')) && !deletes().length);
       await page.click('#acct-rec-delete'); await settle(page, 400);
       await page.click('#acct-rec-go'); await settle(page, 600);
       const d = deletes();
-      check('G2 本人の行・自分の訳文以外だけを消し、件数を知らせる。退会はしない', d.length === 1 && JSON.stringify(state.collected.map((r) => r.id)) === '["3"]' && /記録を3件消しました/.test(await page.textContent('#acct-rec-msg'))
+      check('G2 本人の行・手元の訳以外だけを消し、件数を知らせる。退会はしない', d.length === 1 && JSON.stringify(state.collected.map((r) => r.id)) === '["3"]' && /記録を3件消しました/.test(await page.textContent('#acct-rec-msg'))
         && !state.log.some((r) => r.path === '/rest/v1/rpc/delete_my_account') && !state.log.some((r) => r.method === 'DELETE' && r.path !== '/rest/v1/collected_items') && (await visible(page, '#acct-in')), JSON.stringify({ d: d.length, left: state.collected }));
     } else {
       check('G2 利用が終わった後は「0件」と言わず、消せないことを伝えてボタンを押せなくする', /ご利用中でないため/.test(t) && await page.isDisabled('#acct-rec-go') && !deletes().length, t.replace(/\s+/g, ' '));

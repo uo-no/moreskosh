@@ -121,3 +121,7 @@ SW シェルの版は 17 → 18（prep-workbench.html・compare-page.js を対�
 
 - **iPhone 実機の見え方**（行の高さ、見出しとチップの収まり、「＋」の押しやすさ）。本人が確認。
 - 画面写真：`dev/fishgate-place-chips-728/screenshots/`（sp-first／sp-kept／sp-collected／sp-none／sp-many／sp-ot／sp-avatar／pc）。
+
+## 追記（キュー #869）
+
+ワークスペースを開いた最初の箇所だけは、押さなくてもチップに入る（本人指示）。移った先は従来どおり押したときだけ。詳細は [fishgate-device-check-869.md](fishgate-device-check-869.md)。
