@@ -8,7 +8,7 @@
  * 受け入れ条件との対応：
  *   K1. マタイ27:61 を含む範囲（27:57–61）の本文の下の注釈「並行箇所（N件）」に、マルコ15:47 とルカ23:55。箇所名＋本文の冒頭。
  *       語の対応が使える箇所は語の濃淡（完全／部分）。UBS の出典（CC BY-SA 4.0）
- *   K2. 「＋ 記録する」で記録へ入る（collected_items に kind＝parallel・citation＝MRK 15:47、本文は送らない）。押した後は「記録しました」、
+ *   K2. 「＋ 記録する」で記録へ入る（collected_items に kind＝parallel・citation＝MRK 15:47、本文は送らない）。保存した後は「記録済み・メモを足す」、
  *       記録の件数が増え、記録の面に「記録した箇所」として出る
  *   K3. 箇所名を押すとこの画面でその箇所を開き（/prep/mrk/15-47）、箇所バーの「← 戻る」で元の箇所（/prep/mat/27-57-61）へ戻れる
  *   K4. 右の面のタブは［記録｜語義｜用例｜関連箇所］。相互参照は選択中の節（既定は範囲の先頭 27:57）。並行箇所に出ている箇所は
@@ -30,6 +30,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { openTab } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { placeUrl } = require('./lib/place-url.cjs');
@@ -131,13 +132,13 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     /* K2 記録 */
     await page.waitForFunction(() => { const b = [...document.querySelectorAll('.cmp-xr-pl .cmp-link-i')].find((li) => /マルコ\S* 15:47/.test(li.textContent)); return b && !b.querySelector('[data-link="rec"]').disabled; }, null, { timeout: 10000 }).catch(() => {});
     const before = db.rows.length;
-    await page.evaluate(() => { const li = [...document.querySelectorAll('.cmp-xr-pl .cmp-link-i')].find((x) => /マルコ\S* 15:47/.test(x.textContent)); li.querySelector('[data-link="rec"]').click(); });
+    await page.evaluate(() => { const li = [...document.querySelectorAll('.cmp-xr-pl .cmp-link-i')].find((x) => /マルコ\S* 15:47/.test(x.textContent)); li.querySelector('[data-link="rec"]').click(); }); await saveSheet(page);
     await page.waitForTimeout(800);
     const posted = db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'POST').map((r) => r.body);
     const pr = posted[posted.length - 1] || {};
     check('K2 記録の行（kind＝parallel・citation＝MRK 15:47・起点は範囲の節・本文なし）', db.rows.length === before + 1 && pr.kind === 'parallel' && pr.citation === 'MRK 15:47' && pr.book === 'MAT' && pr.chapter === 27 && pr.verse === 61 && !('body' in pr), JSON.stringify(pr));
     const after = await plTexts(page);
-    check('K2 押した後は「記録しました」', (after.find((x) => /^マルコ\S* 15:47$/.test(x.ref)) || {}).rec === '記録しました');
+    check('K2 保存した後は「記録済み・メモを足す」', (after.find((x) => /^マルコ\S* 15:47$/.test(x.ref)) || {}).rec === '記録済み・メモを足す');
     const chip = await page.$eval('.cmp-itab[data-itab="collected"]', (b) => b.textContent).catch(() => '');
     check('K2 記録の件数が増える', /1/.test(chip), chip);
     await page.click(`${INSP} .cmp-itab[data-itab="collected"]`);
@@ -164,7 +165,7 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     check('K5 節を変えると追随（27:60 → イザヤ 53:9）', /^60節の相互参照/.test(x60.lead) && x60.refs.some((r) => /^イザヤ\S* 53:9/.test(r)), `${x60.lead} ${x60.refs.slice(0, 3).join(' / ')}`);
     await shot(page, 'pc-xref-60');
     /* K8 相互参照の列から記録 */
-    await page.evaluate(() => { const li = [...document.querySelectorAll('.cmp-pane[data-insp="1"] .cmp-link-i:not(.is-dup)')].find((x) => /イザヤ\S* 53:9/.test(x.textContent)); li.querySelector('[data-link="rec"]').click(); });
+    await page.evaluate(() => { const li = [...document.querySelectorAll('.cmp-pane[data-insp="1"] .cmp-link-i:not(.is-dup)')].find((x) => /イザヤ\S* 53:9/.test(x.textContent)); li.querySelector('[data-link="rec"]').click(); }); await saveSheet(page);
     await page.waitForTimeout(700);
     const pr2 = (db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'POST').pop() || {}).body || {};
     check('K8 相互参照の列から記録（kind＝xref・citation＝ISA 53:9・起点 27:60）', pr2.kind === 'xref' && pr2.citation === 'ISA 53:9' && pr2.verse === 60, JSON.stringify(pr2));
@@ -255,7 +256,7 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     await page.waitForFunction(() => { const b = document.querySelector('#cmp-pn .cmp-xr-ref [data-link="rec"]'); return b && !b.disabled; }, null, { timeout: 10000 }).catch(() => {});
     /* カードの「＋ 記録する」（トースト・下部ナビ「書き出す」の件数） */
     const navBefore = await page.$eval('[data-pnav="export"]', (b) => b.textContent).catch(() => '');
-    const recRef = await page.evaluate(() => { const li = [...document.querySelectorAll('#cmp-pn .cmp-xr-ref .cmp-link-i:not(.is-dup)')].find((x) => x.querySelector('[data-link="rec"]:not([disabled])')); li.querySelector('[data-link="rec"]').click(); return li.querySelector('.cmp-link-go').dataset.ref; });
+    const recRef = await page.evaluate(() => { const li = [...document.querySelectorAll('#cmp-pn .cmp-xr-ref .cmp-link-i:not(.is-dup)')].find((x) => x.querySelector('[data-link="rec"]:not([disabled])')); li.querySelector('[data-link="rec"]').click(); return li.querySelector('.cmp-link-go').dataset.ref; }); await saveSheet(page);
     await page.waitForTimeout(800);
     const posted = db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'POST').map((r) => r.body);
     const pr = posted[posted.length - 1] || {};
@@ -263,7 +264,7 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     const navAfter = await page.$eval('[data-pnav="export"]', (b) => b.textContent).catch(() => '');
     const recDone = await page.evaluate((r) => { const li = [...document.querySelectorAll('#cmp-pn .cmp-xr-ref .cmp-link-i')].find((x) => x.querySelector('.cmp-link-go').dataset.ref === r); return (li.querySelector('[data-link="rec"]') || {}).textContent || ''; }, recRef);
     check('K11 カードから記録（kind＝xref・起点 1:1）', pr.kind === 'xref' && pr.citation === recRef && pr.book === 'JHN' && pr.verse === 1, JSON.stringify(pr));
-    check('K11 記録済みの表示・トースト・下部ナビ「書き出す」の件数', recDone === '記録しました' && /を記録しました/.test(toast) && navAfter !== navBefore && /1/.test(navAfter), `${recDone} / ${toast} / ${navBefore} → ${navAfter}`);
+    check('K11 記録済みの表示・トースト・下部ナビ「書き出す」の件数', recDone === '記録済み・メモを足す' && /を記録しました/.test(toast) && navAfter !== navBefore && /1/.test(navAfter), `${recDone} / ${toast} / ${navBefore} → ${navAfter}`);
     await page.evaluate(() => document.querySelector('#cmp-pn .cmp-xr-ref .cmp-link-more').click());
     await page.waitForTimeout(700);
     const c3 = await xs();

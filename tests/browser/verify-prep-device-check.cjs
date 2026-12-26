@@ -182,11 +182,11 @@ const memo = (page) => page.evaluate(() => {
       await page.waitForTimeout(900);
       let m = await memo(page);
       await shot(page, `d5-panel-${w}`);
-      check(`D5 ${w}：パネルを開いているとき、メモのボタンは本文・パネル・ナビに重ならない`, m.f && !m.body && !m.pn && !m.nav && m.in && m.bodyH >= 100, JSON.stringify(m));
+      check(`D5 ${w}：パネルを開いているとき、メモのボタンはパネル・ナビに重ならない（本文には重ねる。#883）`, m.f && m.body && !m.pn && !m.nav && m.in && m.bodyH >= 100, JSON.stringify(m));
       await closeTab(page);
       m = await memo(page);
       await shot(page, `d5-closed-${w}`);
-      check(`D5 ${w}：パネルを閉じているときも重ならない`, m.f && !m.body && !m.pn && !m.nav && m.in, JSON.stringify(m));
+      check(`D5 ${w}：パネルを閉じているときも、パネル・ナビに重ならない（本文には重ねる。#883）`, m.f && m.body && !m.pn && !m.nav && m.in, JSON.stringify(m));
       /* 本文の最後の節まで送れて、ボタンの上に見える */
       const last = await page.evaluate(() => { const b = document.querySelector('.cmp-main > .cmp-pane > .cmp-body'); b.scrollTop = b.scrollHeight; const f = document.querySelector('.cmp-memofab').getBoundingClientRect(); const e = [...b.querySelectorAll('.cmp-w, [data-token-id]')].pop().getBoundingClientRect(); return { e: Math.round(e.bottom), f: Math.round(f.top) }; });
       check(`D5 ${w}：最後の節の最後の語までボタンの上に見える`, last.e <= last.f, JSON.stringify(last));

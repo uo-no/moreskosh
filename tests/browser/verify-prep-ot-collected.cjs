@@ -19,6 +19,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
@@ -124,7 +125,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     check('B 保存すると記録の面に出て、件数は1', b1.list.join() === MEMO && b1.n === '1', JSON.stringify(b1));
     /* 並行箇所の「＋ 記録する」（#685）が旧約の箇所でも記録できる */
     const rec = await page.$('[data-link="rec"]');
-    if (rec) { await rec.click(); await page.waitForTimeout(600); }
+    if (rec) { await rec.click(); await saveSheet(page); await page.waitForTimeout(600); }
     const w2 = writes(db).slice(1);
     check('B 並行箇所・相互参照の「＋ 記録する」が旧約でも記録できる（kind＝parallel|xref・book＝DEU）', !!rec && w2.length === 1 && ['parallel', 'xref'].includes(w2[0].body.kind) && w2[0].body.book === 'DEU' && w2[0].body.chapter === 6, JSON.stringify(w2.map((x) => x.body)));
     /* もう一度押す（記録の面が出ているときは本文だけに戻さず、その面へ移るだけ＝新約の挙動に合わせる）→ 閉じるのは「本文だけにする」 */

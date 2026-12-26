@@ -564,9 +564,9 @@
     const rowRef = (r) => ({ book: r.book, ch: r.ch, from: r.v, to: r.v });
     const recordRow = (r) => CD.searchRow({ book: LK.origin.ref.book, ch: LK.origin.ch, verse: LK.origin.verse }, `${r.book} ${r.ch}:${r.v}`, '調べる「' + LC.summary(LK.q, LABELS) + '」');
     function recBtn(r, k) {
-      const st = env.recordState(LK.origin, recordRow(r));   /* 'done'｜'ready'｜'wait'｜'error' */
-      const label = { done: '記録しました', ready: '＋ 記録する', wait: '記録を確認中…', error: '記録を読み込めません' }[st];
-      return `<button type="button" class="cmp-coll-add app-btn app-btn--sm" data-lk="rec" data-k="${k}"${st === 'ready' ? '' : ' disabled'}>${label}</button>`;
+      const row = recordRow(r), st = env.recordState(LK.origin, row);   /* 'done'｜'ready'｜'wait'｜'error' */
+      const label = { done: env.recordLabel(LK.origin, row), ready: '＋ 記録する', wait: '記録を確認中…', error: '記録を読み込めません' }[st];
+      return `<button type="button" class="cmp-coll-add app-btn app-btn--sm" data-lk="rec" data-k="${k}"${st === 'ready' || st === 'done' ? '' : ' disabled'}>${label}</button>`;
     }
     const headHtml = (r, here, cand, split) => `<b class="cmp-lk-ref">${esc(env.placeName(rowRef(r)))}</b>${here ? '<span class="cmp-badge">元の節</span>' : ''}${cand ? `<span class="cmp-badge is-cand" title="${esc(CD.SENSE_CANDIDATES_NOTE)}">候補を含む</span>` : ''}${split ? '<span class="cmp-badge is-cand" title="主語の注記（subjref と frame の A0）が、違う語を指しています">注記が分かれる</span>' : ''}`;
     function rowHtml(r, k) {
@@ -1006,7 +1006,7 @@
         if (f) f.focus({ preventScroll: true });
         return;
       }
-      if (a === 'rec') { b.disabled = true; await env.record(recordRow(LK.rows[k]), env.placeName(rowRef(LK.rows[k])), LK.origin); return markRecords(); }
+      if (a === 'rec') return env.record(recordRow(LK.rows[k]), env.placeName(rowRef(LK.rows[k])), LK.origin, `[data-lk="rec"][data-k="${k}"]`);
       if (a === 'pin' && it) {
         if (it.pin) forget(it);
         LC.setPin(list, it.id, !it.pin);

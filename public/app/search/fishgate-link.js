@@ -19,7 +19,9 @@
  *   ヒット：kind＝search（CompareData.searchRow）。起点＝元の箇所の選んでいた節（語を選んでいなければ箇所の始めの節。
  *     元の箇所が無いときはヒットの節）、行き先＝ヒットの節、要約＝検索条件の要約（「検索「λόγος」」）。
  *   語のページ：kind＝word_card（既存の形。元の箇所の節・見出し語・Strong。語義番号は持たない＝語義を1つに決めない）。
- *   二重に作らない：同じ起点から同じヒット（search）、同じ節・見出し語・Strong（語カード）がすでにあれば「記録しました」。
+ *   二重に作らない：同じ起点から同じヒット（search）、同じ節・見出し語・Strong（語カード）がすでにあれば「記録済み・メモを足す／直す」。
+ *   #883：「＋ 記録する」は、対象の情報とメモ欄のポップアップ（ワークスペースと同じもの。app/compare/record-memo.js・css/record-sheet.css）を開く。
+ *     「保存」を押すまで何も送らない。閉じれば何も保存しない（書きかけはこのページの中だけに残る）。
  * Account（supabase-js・account.js）と CompareData は、ログインの情報が端末にあるときか「＋ 記録する」を押したときだけ読む
  * （未登録の利用者には通信を増やさない）。
  *
@@ -118,6 +120,14 @@
       document.head.appendChild(s);
     });
   }
+  function loadCss(href) {
+    return new Promise((resolve, reject) => {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = href;
+      l.onload = () => resolve(); l.onerror = () => { l.remove(); reject(new Error('load ' + href)); };
+      document.head.appendChild(l);
+    });
+  }
   let accountP = null;
   function ensureAccount() {
     if (!accountP) {
@@ -125,6 +135,7 @@
         if (!root.supabase) await loadScript('/assets/vendor/supabase/supabase.js');
         if (!root.Account) await loadScript('/assets/js/account.js');
         if (!root.CompareData) await loadScript('/app/compare/compare-data.js');
+        if (!root.RecordMemo) await Promise.all([loadScript('/app/compare/record-memo.js'), loadCss('/css/record-sheet.css')]);
         const A = root.Account;
         /* ログインから戻ったとき：検索の URL の書き換えで消えた #access_token=… を、読み取りの直前に戻す */
         if (authHash && location.hash !== authHash) { try { history.replaceState(history.state, '', location.pathname + location.search + authHash); } catch (_) { /* 静寂 */ } }
@@ -208,55 +219,130 @@
     host.appendChild(g);
   }
 
-  const DONE_TEXT = '記録しました';
-  function setRecorded(btn) {
-    btn.disabled = true;
+  /* 記録済みのボタン：メモだけ後から足せる・直せる（文言はワークスペースと同じ） */
+  function setRecorded(btn, rows, rec) {
+    btn.disabled = false;
     btn.classList.add('is-done');
-    btn.textContent = DONE_TEXT;
+    btn.textContent = root.RecordMemo.doneLabel(rows, rec);
   }
   /* 記録済みの印（ログイン中だけ。読めなければ何もしない） */
-  async function markHit(btn, hit) {
+  async function markDone(btn, place, same) {
     if (!hasStoredSession()) return;
     try {
       const A = await ensureAccount();
       if (!A.user()) return;
-      const a = anchorFor(hit);
-      const rows = await rowsOf(A, a.book, a.ch);
-      const row = root.CompareData.searchRow(a, hitCitation(hit), summary() || '検索');
-      if (rows && row && rows.some((x) => root.CompareData.sameLink(x, row))) setRecorded(btn);
+      const rows = await rowsOf(A, place.book, place.ch);
+      const rec = rows && rows.find(same);
+      if (rec) setRecorded(btn, rows, rec);
     } catch (_) { /* 静寂 */ }
   }
-  async function recordHit(btn, hit, card) {
-    const foot = card.querySelector('.hit-footer') || card;
-    if (!hasStoredSession() && !authHash) { showGuide(foot, 'login', `${hit.book}.${hit.ch}.${hit.verse}`); return; }
-    btn.disabled = true;
-    let A;
-    try { A = await ensureAccount(); } catch (_) { btn.disabled = false; showGuide(foot, 'offline', ''); return; }
-    if (!A.user()) { btn.disabled = false; showGuide(foot, 'login', `${hit.book}.${hit.ch}.${hit.verse}`); return; }
-    const acc = await access(A);
-    if (!acc || !acc.allowed) { btn.disabled = false; showGuide(foot, acc && (acc.reason === 'offline' || acc.reason === 'unknown') ? 'offline' : 'plan', `${hit.book}.${hit.ch}.${hit.verse}`); return; }
-    const CD = root.CompareData;
-    const a = anchorFor(hit);
-    const row = CD.searchRow(a, hitCitation(hit), summary());
-    if (!row) { btn.disabled = false; return; }
-    const rows = await rowsOf(A, a.book, a.ch);
-    /* 押した項目は閉じたメニューの中にあるので、途中と結果はカードの下の1行で知らせる（#842） */
-    if (rows && rows.some((x) => CD.sameLink(x, row))) { setRecorded(btn); flash(foot, DONE_TEXT); return; }
-    btn.textContent = '記録しています…';
-    flash(foot, '記録しています…');
-    try {
-      const saved = await A.collected.add(row);
-      if (rows) rows.push(saved);
-      setRecorded(btn);
-      /* 同じヒット（同じ節）が一覧に複数あれば、そちらにも印 */
-      document.querySelectorAll(`.fg-rec[data-cite="${CSS.escape(row.citation)}"]`).forEach((b) => { if (b !== btn) setRecorded(b); });
-      const where = origin ? `${originLabel()} の記録に` : '記録に';
-      flash(foot, `${placeLabel(hit.book, hit.ch, hit.verse)}を${where}入れました。`);
-    } catch (_) {
-      btn.disabled = false;
-      btn.textContent = '＋ 記録する（もう一度）';
-      flash(foot, '記録できませんでした。接続を確かめて、もう一度お試しください。');
+
+  /* ───────── ポップアップ（#883。中身と保存は record-memo.js） ───────── */
+  let sheet = null;   /* 開いている間：{ key, onSave, back } */
+  const drafts = new Map();
+  let sheetEl = null, sheetUi = null;
+  function openSheet({ key, title, info, note, place, text, onSave, back }) {
+    const RM = root.RecordMemo;
+    if (!sheetEl) {
+      sheetEl = document.createElement('div');
+      sheetEl.className = 'cmp-memo fg-recsheet';
+      sheetEl.id = 'fg-recsheet';
+      document.body.appendChild(sheetEl);
+      sheetUi = RM.bind(sheetEl, { onClose: closeSheet, onSave: () => { if (sheet) sheet.onSave(); }, onInput: (v) => { if (sheet) drafts.set(sheet.key, v); } });
     }
+    sheet = { key, onSave, back };
+    sheetEl.innerHTML = RM.sheetHtml({ title, info, place, save: '保存', note, close: '×' });
+    sheetEl.hidden = false;
+    sheetUi.fit();
+    const ta = sheetEl.querySelector('textarea');
+    ta.value = drafts.has(key) ? drafts.get(key) : text;
+    /* 指で操作する画面では入力の盤で対象の情報が隠れるので、欄は押したときに開く */
+    (root.matchMedia && root.matchMedia('(pointer: coarse)').matches ? sheetEl.querySelector('.cmp-memo-p') : ta).focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    if (!sheet) return;
+    const back = sheet.back;
+    sheet = null;
+    sheetEl.hidden = true;
+    sheetEl.innerHTML = '';
+    if (back && back.isConnected && back.offsetParent) back.focus({ preventScroll: true });
+  }
+
+  /* 「＋ 記録する」を押したとき（ヒット・語のページ・ログイン後の1行で共通）。
+       host：案内と結果の1行を出す場所、want：ログインから戻ったときの引数（fgrec）、target()：{ row, same, title, info, name, okText(memo) }
+       btns()：同じ対象のボタン（すべてに印を付ける）、back：閉じた後に焦点を戻す先 */
+  async function record(btn, { host, want, target, btns, back }) {
+    if (!hasStoredSession() && !authHash) { showGuide(host, 'login', want); return; }
+    btn.disabled = true;
+    try {
+      let A;
+      try { A = await ensureAccount(); } catch (_) { showGuide(host, 'offline', ''); return; }
+      if (!A.user()) { showGuide(host, 'login', want); return; }
+      const acc = await access(A);
+      if (!acc || !acc.allowed) { showGuide(host, acc && (acc.reason === 'offline' || acc.reason === 'unknown') ? 'offline' : 'plan', want); return; }
+      const RM = root.RecordMemo, t = target(), row = t.row;
+      if (!row) return;
+      const rows = await rowsOf(A, row.book, row.chapter);
+      if (!rows) { flash(host, '記録を読み込めませんでした。接続を確かめて、もう一度お試しください。'); return; }
+      const mark = () => { const rec = rows.find(t.same); if (rec) for (const b of new Set([btn, ...btns(row)])) setRecorded(b, rows, rec); };
+      mark();
+      const was = rows.find(t.same);
+      openSheet({
+        key: `${row.book}.${row.chapter}.${row.verse}|${row.kind}|${row.citation || row.lemma}`,
+        title: `${t.title}${was ? 'のメモ' : 'を記録'}`, info: t.info, note: RM.destNote(row), place: was ? RM.PLACE_DONE : RM.PLACE_NEW, text: RM.textOf(rows, was), back,
+        onSave: () => save(A, rows, t, mark, host),
+      });
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  async function save(A, rows, t, mark, host) {
+    const me = sheet, here = () => sheet === me;
+    if (me.saving) return;
+    const btn = sheetEl.querySelector('[data-memo="save"]'), msg = sheetEl.querySelector('.cmp-memo-msg');
+    const text = sheetEl.querySelector('textarea').value.trim();
+    const was = rows.find(t.same), made = [], word = t.row.kind === 'word_card';
+    me.saving = true; btn.disabled = true; msg.hidden = true;
+    try {
+      const { changed, split } = await root.RecordMemo.save({
+        collected: A.collected, items: rows, row: t.row, was, text, made,
+        put: (x) => rows.push(x), drop: (id) => rows.splice(rows.findIndex((x) => x.id === id), 1),
+      });
+      drafts.delete(me.key);
+      mark();
+      if (here()) closeSheet();
+      /* 押した項目は閉じたメニューの中にあるので、結果はカードの下の1行で知らせる（#842） */
+      const tail = split ? `メモは語に付けて保存できなかったため、${t.row.verse}節のメモとして保存しました。` : '';
+      if (!was) flash(host, t.okText(!!text) + tail);
+      else if (split) flash(host, tail);
+      else if (changed) flash(host, text ? 'メモを保存しました。' : 'メモを消しました。記録は残っています。');
+    } catch (_) {
+      if (made.length) mark();
+      if (here()) {
+        msg.textContent = made.length ? '記録しました。メモは保存できませんでした。もう一度お試しください。' : '記録できませんでした。接続を確かめて、もう一度お試しください。';
+        msg.hidden = false; btn.disabled = false;
+      }
+    }
+    me.saving = false;
+  }
+
+  const sameLinkAs = (row) => (x) => root.CompareData.sameLink(x, row);
+  const hitRow = (hit) => root.CompareData.searchRow(anchorFor(hit), hitCitation(hit), summary());
+  async function markHit(btn, hit) {
+    const a = anchorFor(hit);
+    await markDone(btn, a, (x) => root.CompareData.sameLink(x, { kind: 'search', book: a.book, chapter: a.ch, verse: a.verse, citation: hitCitation(hit) }));
+  }
+  function recordHit(btn, hit, card) {
+    const name = placeLabel(hit.book, hit.ch, hit.verse), where = origin ? `${originLabel()} の記録に` : '記録に';
+    return record(btn, {
+      host: card.querySelector('.hit-footer') || card, want: `${hit.book}.${hit.ch}.${hit.verse}`, back: card.querySelector('.hit-more-btn') || btn,
+      target: () => {
+        const row = hitRow(hit);
+        return { row, same: sameLinkAs(row), title: name, info: root.RecordMemo.placeInfoHtml(name, `${origin ? `${originLabel()} の記録へ：` : ''}${summary()}`), okText: (memo) => `${name}を${where}入れました。${memo ? `メモは${row.verse}節のメモとして保存しました。` : ''}` };
+      },
+      /* 同じヒット（同じ節）が一覧に複数あれば、そちらにも印 */
+      btns: (row) => document.querySelectorAll(`.fg-rec[data-cite="${CSS.escape(row.citation)}"]`),
+    });
   }
   function flash(host, text) {
     let m = host.querySelector('.fg-msg');
@@ -368,32 +454,15 @@
     head.parentNode.insertBefore(box, head.nextSibling);
     const row = { kind: 'word_card', book: origin.book, chapter: origin.ch, verse: origin.verse, lemma: t.lemma, strong: t.strong || null, sense_no: null, citation: null };
     const same = (x) => root.CompareData.sameHighlightRecord(x, row);
-    (async () => {
-      if (!hasStoredSession()) return;
-      try { const A = await ensureAccount(); if (!A.user()) return; const rows = await rowsOf(A, origin.book, origin.ch); if (rows && rows.some(same)) setRecorded(rec); } catch (_) { /* 静寂 */ }
-    })();
-    rec.addEventListener('click', async () => {
-      if (!hasStoredSession() && !authHash) { showGuide(box, 'login', 'word'); return; }
-      rec.disabled = true;
-      let A;
-      try { A = await ensureAccount(); } catch (_) { rec.disabled = false; showGuide(box, 'offline', ''); return; }
-      if (!A.user()) { rec.disabled = false; showGuide(box, 'login', 'word'); return; }
-      const acc = await access(A);
-      if (!acc || !acc.allowed) { rec.disabled = false; showGuide(box, acc && (acc.reason === 'offline' || acc.reason === 'unknown') ? 'offline' : 'plan', 'word'); return; }
-      const rows = await rowsOf(A, origin.book, origin.ch);
-      if (rows && rows.some(same)) { setRecorded(rec); return; }
-      rec.textContent = '記録しています…';
-      try {
-        const saved = await A.collected.add(row);
-        if (rows) rows.push(saved);
-        setRecorded(rec);
-        flash(box, `${where}を、${originLabel()} の記録に語カードとして入れました。`);
-      } catch (_) {
-        rec.disabled = false;
-        rec.textContent = '＋ 記録する（もう一度）';
-        flash(box, '記録できませんでした。接続を確かめて、もう一度お試しください。');
-      }
-    });
+    markDone(rec, origin, same);
+    rec.addEventListener('click', () => record(rec, {
+      host: box, want: 'word', back: rec, btns: () => [],
+      target: () => ({
+        row, same, title: `${placeLabel(origin.book, origin.ch, origin.verse)} の語`,
+        info: `<div class="cmp-memo-w is-place"><p class="cmp-memo-pl" lang="grc">${esc(t.lemma)}</p><p class="cmp-memo-from">見出し語${t.strong ? `（${esc(t.strong)}）` : ''}</p></div>`,
+        okText: (memo) => `${where}を、${originLabel()} の記録に語カード${memo ? 'とメモ' : ''}として入れました。`,
+      }),
+    }));
     if (recWant && recWant.word && !recWant.done) {
       recWant.done = true;
       box.classList.add('fg-target');

@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/prep-nav.css">
 <link rel="stylesheet" href="/css/fishgate.css">
+<link rel="stylesheet" href="/css/record-sheet.css">
 <style>
 /* FishGate は BibleGreen から独立した別サービス。色は無彩色のみ＝白黒とグレー階調（#644・#645）。
    共有の css/tokens.css は変えず、このページに閉じてトークンを上書きする（読書画面の緑はそのまま）。
@@ -834,9 +835,11 @@ a.cmp-btn { text-decoration: none; }
   /* ── #723：比較のページ送り（1画面1節。横スワイプ／前・次。長い節はその頁の中だけ縦にスクロール） ── */
   .cmp-body.cmp-paged { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 0 !important; scrollbar-width: none; }
   .cmp-body.cmp-paged::-webkit-scrollbar { display: none; }
-  /* #869：メモのボタンは本文の下の1行（本文に重ねない）。帯とナビの上に置き、その分だけ本文の面が短くなる */
-  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-memofab { margin: var(--space-xs) calc(12px + env(safe-area-inset-right, 0px)) calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-xs)) 0; }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-main > .cmp-pane.has-memofab:has(.cmp-pill-h) > .cmp-body { padding-bottom: var(--space-md); }
+  /* #883：本文の下端のボタン（記録する／N節にメモ）は、帯の上の右下に本文へ重ねる（本文の面は短くしない＝ボタンの左に空の帯を作らない）。
+     最後の行をボタンの上まで送れるように、本文の下の余白にボタンの分を足す */
+  .cmp-root { --memofab-h: calc(44px + 2 * var(--space-xs)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-memofab { position: absolute; z-index: 1; margin: 0; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-xs)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-main > .cmp-pane.has-memofab > .cmp-body:not(.cmp-paged):not(:has(.red-detail)), body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-main > .cmp-pane.has-memofab > .cmp-paged > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--memofab-h) + var(--space-lg)); }
   .cmp-paged > .cmp-page { flex: 0 0 100%; width: 100%; min-width: 0; height: 100%; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scroll-snap-align: start; scroll-snap-stop: always; display: block; padding: var(--space-sm) var(--space-md) calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-lg)); border-bottom: 0; }
   .cmp-page-h { display: flex; align-items: center; gap: var(--space-sm); margin: 0 0 var(--space-sm); padding-bottom: var(--space-xs); border-bottom: 1px solid var(--border-soft); }
   .cmp-page-h .cmp-vh { min-width: 0; padding: 2px var(--space-xs); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
@@ -891,8 +894,9 @@ a.cmp-btn { text-decoration: none; }
      土台の本文は、最後の行をパネルの上まで送れるだけの余白を取る（読んでいる位置は動かない） */
   body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn.is-open { padding-bottom: calc(var(--nav-b) + var(--nav-h)); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c > .cmp-pane > .cmp-body, body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c .cmp-paged > .cmp-page, .cmp-pn-c > .cmp-lookup > .cmp-lookup-in { padding-bottom: var(--space-lg); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane:not(.has-memofab) .cmp-body, .cmp-root.has-pn.is-pn-full .cmp-main > .cmp-pane.has-memofab > .cmp-body { padding-bottom: calc(var(--pn-h, 60vh) + var(--space-lg)); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-memofab { margin-bottom: calc(var(--pn-h, 60vh) + var(--space-xs)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane:not(.has-memofab) .cmp-body, body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn.is-pn-full .cmp-main > .cmp-pane.has-memofab > .cmp-body { padding-bottom: calc(var(--pn-h, 60vh) + var(--space-lg)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn:not(.is-pn-full) .cmp-main > .cmp-pane.has-memofab .cmp-body { padding-bottom: calc(var(--pn-h, 60vh) + var(--memofab-h) + var(--space-lg)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-memofab { bottom: calc(var(--pn-h, 60vh) + var(--space-xs)); }
   .cmp-root.is-pn-full.has-pn .cmp-memofab { display: none; }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane:has(.cmp-pill-h) .cmp-body:has(.red-detail) { padding-bottom: calc(var(--pn-h, 60vh) + 34vh); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c .cmp-paged:has(.red-detail) > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + 46vh); }
@@ -916,20 +920,7 @@ a.cmp-btn { text-decoration: none; }
 .cmp-pane.has-memofab { position: relative; }
 .cmp-memofab { flex: none; align-self: flex-end; margin: var(--space-xs) var(--space-md) var(--space-sm); display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; padding: 0 var(--space-md); font: inherit; font-size: var(--text-body); color: var(--text-main); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); box-shadow: var(--shadow-card); cursor: pointer; }
 .cmp-memofab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.cmp-memo { position: fixed; inset: 0; z-index: 47; }
-.cmp-memo[hidden] { display: none; }
-.cmp-memo-bg { position: absolute; inset: 0; background: color-mix(in srgb, var(--text-main) 32%, transparent); }
-.cmp-memo-p { position: absolute; left: 0; right: 0; bottom: var(--memo-kb, 0px); max-width: 640px; margin: 0 auto; max-height: calc(100% - var(--memo-kb, 0px)); overflow: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-radius: var(--radius-l) var(--radius-l) 0 0; box-shadow: 0 -8px 24px -12px rgba(0,0,0,0.35); }
-.cmp-memo-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
-.cmp-memo-top h2 { margin: 0; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
-.cmp-memo-note, .cmp-memo-msg { margin: 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.6; }
-.cmp-memo-in { flex: none; }   /* 16px 未満だと iOS が入力時に画面を拡大する */
-.cmp-memo-save { align-self: stretch; }
-.cmp-memo-p:focus { outline: none; }   /* 開いた直後に焦点を受けるだけ */
 .cmp-memofab:disabled { color: var(--text-hint); cursor: default; }
-/* #876：「＋ 記録する」のポップアップの上の、選んだ語の情報（辞書のカードと同じ中身）。語義の候補が多い語は、この中だけ送る */
-.cmp-memo-w { flex: 0 1 auto; min-height: 6em; max-height: 40vh; overflow: auto; font-size: var(--text-caption); }
-.cmp-memo-w .cmp-card-gk { margin: 0 0 var(--space-xs); }
 .cmp-dockl { display: none; }   /* PC 幅では出さない（スマホの規則は上の @media の中。:not([hidden]) で上書き） */
 .cmp-place-b:focus-visible, .cmp-mat-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .red-note-x { float: right; margin: -6px -4px 0 var(--space-xs); }
@@ -1177,6 +1168,7 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/compare/compare-links.js"></script>
 <script src="/app/compare/compare-copy.js"></script>
+<script src="/app/compare/record-memo.js"></script>
 <script src="/app/prep/prep-icons.js"></script>
 <script src="/app/prep/prep-nav.js"></script>
 <script src="/app/red/red-reader.js"></script>

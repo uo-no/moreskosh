@@ -13,7 +13,7 @@
  *   G3. 「← 検索結果に戻る」で検索結果へ戻り、別のヒット（ヨハネ2:22）も比較で開ける。箇所バーの「← 戻る」で元の箇所へ戻ると、
  *       ヨハネ1:1・λόγος の選択・記録タブ（右の面のタブ）が遷移前どおり。Greekn の「← 戻る」からも同じ
  *   G4. ブラウザの「戻る」：元の箇所 → 検索結果 → 比較表示 → 検索結果 → 元の箇所 と戻っても、どの画面も壊れない（選択も保つ）
- *   G5. ヒットの「＋ 記録する」：kind＝search・起点 JHN 1:1・行き先 JHN 1:14・要約「検索「λόγος」」。「記録しました」になり、もう一度押しても
+ *   G5. ヒットの「＋ 記録する」：kind＝search・起点 JHN 1:1・行き先 JHN 1:14・要約「検索「λόγος」」。「記録済み・メモを足す」になり、もう一度押しても
  *       二重にならない。開き直しても印が付く。ワークスペースの記録タブ（ヨハネ1:1）の「記録した箇所」に「検索から」と要約つきで出る
  *   G6. 語のページ（λόγος）の「＋ 記録する」：既存の語カードと同じ形（kind＝word_card・JHN 1:1・λόγος・G3056・語義番号なし）。
  *       二重にならない。記録タブの「語カード」に出る
@@ -34,6 +34,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { openLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
@@ -164,15 +165,15 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await shot(page, 'pc-search-hits');
 
     /* G5：記録 */
-    await (await inMenu(c14, '.fg-rec')).click();
-    await page.waitForFunction(() => [...document.querySelectorAll('.fg-rec')].some((b) => b.textContent === '記録しました'), null, { timeout: 15000 }).catch(() => {});
+    await (await inMenu(c14, '.fg-rec')).click(); await saveSheet(page);
+    await page.waitForFunction(() => [...document.querySelectorAll('.fg-rec')].some((b) => b.textContent === '記録済み・メモを足す'), null, { timeout: 15000 }).catch(() => {});
     const p1 = posts(db);
     const r1 = p1[p1.length - 1] || {};
     check('G5 kind＝search・起点 JHN 1:1・行き先 JHN 1:14・要約', p1.length === 1 && r1.kind === 'search' && r1.book === 'JHN' && r1.chapter === 1 && r1.verse === 1 && r1.citation === 'JHN 1:14' && r1.body === '検索「λόγος」' && !('lemma' in r1), JSON.stringify(r1));
-    check('G5 押した後は「記録しました」', (await c14.$eval('.fg-rec', (e) => e.textContent)) === '記録しました' && await c14.$eval('.fg-rec', (e) => e.disabled));
+    check('G5 保存した後は「記録済み・メモを足す」', (await c14.$eval('.fg-rec', (e) => e.textContent)) === '記録済み・メモを足す');
     const msg = await c14.$eval('.fg-msg', (e) => e.textContent).catch(() => '');
     check('G5 知らせ（ヨハネの福音書 1:1 の記録に入れた）', /ヨハネの福音書 1:14を.*ヨハネの福音書 1:1 の記録に入れました/.test(msg), msg);
-    await c14.$eval('.fg-rec', (b) => { b.disabled = false; b.click(); });
+    await (await inMenu(c14, '.fg-rec')).click(); await saveSheet(page);
     await page.waitForTimeout(800);
     check('G5 もう一度押しても二重にならない', posts(db).length === 1);
     await shot(page, 'pc-search-recorded');
@@ -201,7 +202,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     check('G3 「← 検索結果に戻る」で検索結果へ（戻り先も保つ）', /\/ja\/search\/λόγος\?fg=\/prep\/jhn\/1-1&fgw=1\.5$/.test(dec(page.url())) && !!(await page.$('#fg-return')), dec(page.url()));
     await filterJohn(page);
     c14 = await cardOf(page, /^ヨハネ1章14節$/);
-    check('G5 開き直しても記録済みの印', !!c14 && await page.waitForFunction((el) => el.querySelector('.fg-rec').textContent === '記録しました', c14, { timeout: 10000 }).then(() => true, () => false));
+    check('G5 開き直しても記録済みの印', !!c14 && await page.waitForFunction((el) => el.querySelector('.fg-rec').textContent === '記録済み・メモを足す', c14, { timeout: 10000 }).then(() => true, () => false));
     const c222 = await cardOf(page, /^ヨハネ2章22節$/);
     await Promise.all([page.waitForNavigation(), (await inMenu(c222, '.fg-open')).click()]);
     await wsReady(page);
@@ -267,12 +268,12 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     const note = await page.$eval('#igsd-page .fg-word-note', (e) => e.textContent).catch(() => '');
     check('G6 語のページに「＋ 記録する」（ヨハネの福音書 1:1 の λόγος を語カードに）', /ヨハネの福音書 1:1 の λόγος\s*を語カードに/.test(note), note);
     await shot(page, 'pc-word-page');
-    await page.click('#igsd-page .fg-rec-word');
-    await page.waitForFunction(() => document.querySelector('#igsd-page .fg-rec-word').textContent === '記録しました', null, { timeout: 15000 }).catch(() => {});
+    await page.click('#igsd-page .fg-rec-word'); await saveSheet(page);
+    await page.waitForFunction(() => document.querySelector('#igsd-page .fg-rec-word').textContent === '記録済み・メモを足す', null, { timeout: 15000 }).catch(() => {});
     const p = posts(db);
     const w = p[p.length - 1] || {};
     check('G6 既存の語カードと同じ形（word_card・JHN 1:1・λόγος・G3056・語義番号なし）', p.length === 1 && w.kind === 'word_card' && w.book === 'JHN' && w.chapter === 1 && w.verse === 1 && w.lemma === 'λόγος' && w.strong === 'G3056' && w.sense_no == null && w.citation == null && w.body == null, JSON.stringify(w));
-    await page.$eval('#igsd-page .fg-rec-word', (b) => { b.disabled = false; b.click(); });
+    await page.click('#igsd-page .fg-rec-word'); await saveSheet(page);
     await page.waitForTimeout(800);
     check('G6 もう一度押しても二重にならない', posts(db).length === 1);
     /* 語のページの用例（ヒット）にも同じ操作 */
@@ -328,8 +329,8 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     check('G8 ログインして戻ると、押したヒット（ヨハネの福音書 1:14）が示される', /押した箇所（ヨハネの福音書 1:14）/.test(pend), pend);
     check('G8 押したヒットの印は URL に残さない（syncURL が外す）', !/fgrec=/.test(page.url()), page.url());
     await shot(page, 'pc-login-return');
-    await page.click('#fg-pending .fg-rec');
-    await page.waitForFunction(() => document.querySelector('#fg-pending .fg-rec').textContent === '記録しました', null, { timeout: 15000 }).catch(() => {});
+    await page.click('#fg-pending .fg-rec'); await saveSheet(page);
+    await page.waitForFunction(() => document.querySelector('#fg-pending .fg-rec').textContent === '記録済み・メモを足す', null, { timeout: 15000 }).catch(() => {});
     const r = posts(db).pop() || {};
     check('G8 そのまま記録できる（元の箇所が無いので起点はヒットの節）', r.kind === 'search' && r.book === 'JHN' && r.chapter === 1 && r.verse === 14 && r.citation === 'JHN 1:14', JSON.stringify(r));
     /* 単独で開く：箇所バーは「← 検索結果に戻る」だけ */
@@ -417,7 +418,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await filterJohn(page);
     const c14 = await cardOf(page, /^ヨハネ1章14節$/);
     await c14.scrollIntoViewIfNeeded();
-    await (await inMenu(c14, '.fg-rec')).click();
+    await (await inMenu(c14, '.fg-rec')).click(); await saveSheet(page);
     await page.waitForTimeout(800);
     await shot(page, 'mobile-search-recorded');
     await Promise.all([page.waitForNavigation(), (await inMenu(c14, '.fg-open')).click()]);

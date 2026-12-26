@@ -19,6 +19,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { openLookup, closeLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
@@ -214,8 +215,8 @@ async function flow(browser, base, w, h) {
 
     /* 記録・比べる・戻る */
     const s0 = await st(page);
-    await page.click('.cmp-lk-r:nth-child(2) [data-lk="rec"]');
-    await page.waitForFunction(() => /記録しました/.test(document.querySelector('.cmp-lk-r:nth-child(2) [data-lk="rec"]').textContent), null, { timeout: 8000 }).catch(() => {});
+    await page.click('.cmp-lk-r:nth-child(2) [data-lk="rec"]'); await saveSheet(page);
+    await page.waitForFunction(() => /記録済み/.test(document.querySelector('.cmp-lk-r:nth-child(2) [data-lk="rec"]').textContent), null, { timeout: 8000 }).catch(() => {});
     const rec = db.rows[0] || {};
     ok('B4 記録は元の箇所に入る', db.rows.length === 1 && rec.kind === 'search' && rec.book === 'JHN' && rec.chapter === 1 && /^調べる「.*著者：パウロ」/.test(rec.body), JSON.stringify([rec.book, rec.chapter, rec.verse, rec.citation, rec.body]));
     await openRow(2);
