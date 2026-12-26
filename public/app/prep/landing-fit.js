@@ -5,7 +5,7 @@
  * 計算した倍率と高さを CSS 変数（--fg-s・--fg-ps・--fg-h・--fg-ph）として .fg-float に置くだけ。JS が無い・reduce でも動く（初期値で収まる）。
  * PC 幅ではスマホの倍率だけを設定する（#736 追加指示2：高さをノートPC全体の約 80% に保つ）。
  * #870：スマホ幅は CTA のすぐ下に、1画面に収まる構図を置く（スマホは画面が読める大きさ）。
- * #877：スマホ幅もスクロールで動かす。入る → 止まる（#870 の構図のまま）→ 抜ける の3区間で、パネルの高さは #870 から増やさない。
+ * #879：スマホ幅は、入る → 画面の中に止まる → 抜ける。止まる間はパネルを sticky で画面に貼り付ける（下に --fg-hold の長さを足す。#877 の「枠の中でだけ止まる」形は置き換えた）。
  */
 (function () {
   'use strict';
@@ -29,6 +29,10 @@
   const panel = float.closest('.fg-panel');
   const floor = float.querySelector('.fg-floor');
   const canAnim = !reduce && !!panel;
+  const track = panel && panel.parentElement; /* #879：貼り付くパネルが動ける範囲（スマホ幅だけ高さを足す） */
+  const hero = float.closest('.fg-hero');
+  /* 冒頭の overflow: hidden は sticky を止めてしまうので clip に替える。clip が無い古いブラウザでは静止した構図を出す */
+  const canPin = !!(canAnim && hero && window.CSS && CSS.supports && CSS.supports('overflow', 'clip'));
   const BAR = 48; /* 上部の帯の高さ */
   let st = { s: 1, ps: 0.8 }, animOn = false, isMobile = false, m = null, ticking = false;
   /* #753：画面の高さは持っておき、スクロール中は読み直さない。スマホではアドレスバーの伸縮で innerHeight がスクロール中に変わり、
@@ -36,26 +40,24 @@
   let vw = window.innerWidth, vh = window.innerHeight;
   const clamp = (x) => Math.max(0, Math.min(1, x));
   const ease = (t) => t * t * (3 - 2 * t);
-  /* #877：スマホ幅の3区間（scrollY、px）。0→hold0＝入る、hold0→hold1＝止まる（位置・大きさは一定）、hold1→out＝抜ける。
-     止まるのは、見本の下端が画面に入ってから、スマホの上端が上部の帯に届くまで＝スマホ全体が見えている間。
-     背の高い画面では下端がすぐ入るので、入る動きに「パネルの上端が帯に届くまで」の 55% を使う。横向きなど低い画面でも止まる長さを確保する */
+  /* #879：スマホ幅の3区間（scrollY、px）。0→pin0＝入る（パネルが貼り付く位置に着くと同時に構図が決まる）、
+     pin0→pin1＝止まる（パネルは画面に貼り付き、端末の位置・大きさも一定）、pin1→out＝抜ける（パネルは指のとおりに流れる）。
+     位置は貼り付いている間も動かない外側（track）から測る */
   const measureMobile = () => {
     const Hh = phone.offsetHeight, PW = phone.offsetWidth, pH = panel.offsetHeight;
-    const top = panel.getBoundingClientRect().top + window.scrollY;
-    const phoneTop = float.offsetTop + phone.offsetTop + Hh * (1 - st.ps); /* パネル上端から、止まっているときのスマホ上端まで */
-    const hold1 = Math.max(1, top + phoneTop - BAR);
-    const hold0 = Math.max(1, Math.min(Math.max(top + pH - vh, 0.55 * (top - BAR)), hold1 - Math.max(120, 0.18 * vh)));
+    const pin0 = Math.max(1, track.getBoundingClientRect().top + window.scrollY - st.stick);
+    const pin1 = pin0 + st.hold;
     /* 開始は中央の大きめのスマホ。パネルの中に全体が収まる大きさまで（画面を占めて読めなくなった #870 前の大きさには戻さない） */
     const S0 = Math.max(st.ps, Math.min((panel.clientWidth * 0.88) / PW, (pH - 24) / Hh));
-    return { mobile: true, hold0, hold1, out: hold1 + 0.4 * vh, S0,
+    return { mobile: true, pin0, pin1, out: pin1 + 0.4 * vh, S0,
       tx: float.clientWidth / 2 - (PW * S0) / 2 - phone.offsetLeft,
       ty: pH / 2 - float.offsetTop + (Hh * S0) / 2 - (phone.offsetTop + Hh),
       dx: 0.1 * float.clientWidth };
   };
   const renderMobile = () => {
     const y = window.scrollY;
-    const a = 1 - ease(clamp(y / m.hold0));                      /* 入る：1→0 */
-    const q = ease(clamp((y - m.hold1) / (m.out - m.hold1)));    /* 抜ける：0→1。止まっている間は a も q も 0 */
+    const a = 1 - ease(clamp(y / m.pin0));                       /* 入る：1→0 */
+    const q = ease(clamp((y - m.pin1) / (m.out - m.pin1)));      /* 抜ける：0→1。止まっている間は a も q も 0 */
     const lp = ease(clamp((1 - a - 0.15) / 0.7));
     phone.style.transform = `translate3d(${m.tx * a + m.dx * q}px,${m.ty * a}px,0) scale(${(st.ps + (m.S0 - st.ps) * a) * (1 - 0.12 * q)})`;
     pcfit.style.opacity = String(lp);
@@ -97,16 +99,31 @@
     const w = float.clientWidth;
     let s = 1, ps;
     isMobile = mobile;
-    animOn = canAnim;
-    if (panel) panel.classList.toggle('fg-anim', animOn);
+    animOn = canAnim && !mobile;
+    let stick = 0, hold = 0;
     if (mobile) {
       /* #870：ノートPC は幅の 89%（右上。設計幅 1000px を縮小）。スマホはその下半分に重ね、全体が上部の帯の下の1画面に収まる最大の大きさ */
       s = (w * 0.89) / DESIGN_W;
       float.style.setProperty('--fg-s', String(s));
-      const under = 0.5 * pcfit.offsetHeight * s;
+      const pcH = pcfit.offsetHeight * s, Hh = phone.offsetHeight;
+      let under = 0.5 * pcH;
       const room = vh - BAR - 80 - under; /* 80＝パネルの上下の余白＋スクロール位置のゆとり */
-      ps = Math.max(0.55, Math.min(0.85, (w * 0.66) / phone.offsetWidth, room / phone.offsetHeight));
-      float.style.setProperty('--fg-h', (under + ps * phone.offsetHeight) + 'px');
+      ps = Math.max(0.55, Math.min(0.85, (w * 0.66) / phone.offsetWidth, room / Hh));
+      if (canPin) {
+        /* #879：止まって読む構図なので、日本語・英語の本文（元 13px）も実寸 11px に届く大きさ（0.86 倍）を目標にする。
+           低い画面では、まずノートPC との重なりを深くし、それでも足りないときだけスマホを縮める。48＝パネルの余白 32＋上下 8 ずつ */
+        const avail = vh - BAR - 48;
+        const pinPs = Math.min(0.86, (w * 0.74) / phone.offsetWidth, (avail - 0.3 * pcH) / Hh);
+        if (pinPs >= 0.55) { /* 1画面に入らないほど低い画面（横向きなど）では貼り付けず、静止した構図のまま */
+          ps = pinPs;
+          under = Math.min(0.5 * pcH, avail - ps * Hh);
+          const pH = under + ps * Hh + 32;
+          stick = BAR + (vh - BAR - pH) / 2; /* 上部の帯の下の中央に貼り付ける */
+          hold = 0.8 * vh; /* 止まる長さ。1回のスワイプでは通り過ぎない長さ */
+          animOn = true;
+        }
+      }
+      float.style.setProperty('--fg-h', (under + ps * Hh) + 'px');
     } else {
       float.style.removeProperty('--fg-s'); float.style.removeProperty('--fg-h');
       /* スマホの高さ＝ノートPC全体（本体を含む）の高さの約 80%（#736 追加指示2） */
@@ -114,7 +131,12 @@
     }
     float.style.setProperty('--fg-ps', String(ps));
     float.style.setProperty('--fg-ph', phone.offsetHeight + 'px');
-    st = { s, ps };
+    if (panel) panel.classList.toggle('fg-anim', animOn);
+    if (hero) {
+      hero.classList.toggle('fg-pin', hold > 0);
+      hero.style.setProperty('--fg-stick', stick + 'px'); hero.style.setProperty('--fg-hold', hold + 'px');
+    }
+    st = { s, ps, stick, hold };
     measure(); render();
   };
   fit();

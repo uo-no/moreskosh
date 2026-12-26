@@ -1,5 +1,7 @@
 # FishGate LP（/prep）冒頭見本：スマホ幅のスクロール連動と止まる区間（#877）
 
+> 2026-12-26 追記：この「枠の中でだけ止まる」形は [#879](fishgate-lp-mobile-pin.md) で置き換えた。
+
 Change Type: UX。文言・CTA・入口、PC 幅（761px 以上）、core / FROZEN 層は変更なし。
 
 ## 変更
