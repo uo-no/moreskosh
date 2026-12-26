@@ -41,4 +41,6 @@
 | `verify-prep-places` M3 | 語を選んでいる間の入口が「1節にメモ」から「＋ 記録する」になり、メモは語に付く |
 | `verify-prep-wordcard`・`-mobile-handoff`・`-skeleton`・`-collected`・`-undo-scroll`・`verify-main-flows`、`scripts/capture-prep-screens` | 記録の前にポップアップの「保存」が入る。記録済みのボタンは押せる |
 
-未確認：実機（iPhone の入力の盤を含む）。基準画像との比較（`verify-visual`）。
+基準画像：`workspace-sp`・`export-sp` を撮り直した。差分は「読むもの▾」が「＋」になった所だけ。ほかの14枚は変えていない。
+
+未確認：実機（iPhone の入力の盤を含む）。
