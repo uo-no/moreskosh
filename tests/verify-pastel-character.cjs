@@ -28,7 +28,7 @@ const NAMED = /(?:fill|stroke|color|background|stop-color)\s*[=:]\s*["']?\s*(?!n
 const literals = (s) => [...s.matchAll(/(?<![&\w])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b(?!["']?\))|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\(/gi)].map((m) => m[0]).concat([...s.matchAll(NAMED)].map((m) => m[1]));
 const noComment = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 check('検査そのもの：色値・色名を見つけられる', eq(literals('fill="#ABCDEF" a{color:rgb(1,2,3)} fill="red"'), ['#ABCDEF', 'rgb(', 'red']));
-const code = noComment(src), style = noComment(/<style>([\s\S]*?)<\/style>/.exec(read('pastel-page.html'))[1]);
+const code = noComment(src), style = noComment(read('css/pastel.css'));
 const css = style.split('}').filter((r) => /\.pl-(char|figure|shelf|guide|icon|tab)/.test(r)).join('}');
 check('キャラの JS と、キャラの CSS に、色値を直接書いていない', css.includes('.pl-char') && !literals(code).length && !literals(css).length, literals(code).concat(literals(css)).join(' '));
 

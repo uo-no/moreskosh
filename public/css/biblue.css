@@ -1,0 +1,71 @@
+/* biblue.css — BiBlue（/biblue、キュー #865）の本棚・表紙・しおりと、ステップの並び。
+   引用カード・証人の声・出会いの場面は css/pastel.css のものをそのまま使い、ここでは触らない。面は近白、青は棚・背表紙・しおりだけ（--biblue-*） */
+.bb-main { max-width: 760px; }
+.bb-main:has(#bb-ref), .bb-main:has(.bb-steps), .bb-main:has(.bb-ask) { max-width: 640px; }
+.bb-at { display: flex; align-items: center; gap: var(--space-sm); margin: 0; font-size: var(--text-caption); color: var(--text-sub); }
+.bb-ribbon { display: block; flex: none; width: 10px; height: 20px; background: var(--biblue-ribbon); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
+
+/* 本棚：左右の柱が通った1つの棚。諸書だけは、柱から離れた右寄りの小さな棚 */
+.bb-case { margin-bottom: 250px;   /* 一番下の棚の表紙が開く場所 */ padding: 0 var(--space-sm); background: linear-gradient(var(--biblue-board), var(--biblue-board)) left / 5px 100% no-repeat, linear-gradient(var(--biblue-board), var(--biblue-board)) right / 5px 100% no-repeat; }
+.bb-shelf { position: relative; margin: 0 calc(-1 * var(--space-sm)); padding: var(--space-lg) var(--space-md) 0; border-bottom: 9px solid var(--biblue-board); }
+.bb-shelf h2 { margin: 0 0 var(--space-lg); font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.bb-shelf h2 small { margin-right: var(--space-sm); font-size: var(--text-caption); font-weight: var(--weight-regular); color: var(--text-sub); }
+.bb-shelf.is-side { width: 58%; max-width: 300px; box-sizing: border-box; margin: var(--space-xl) var(--space-md) var(--space-md) auto; padding-top: var(--space-md); border: 2px solid var(--g-line-strong); border-bottom-width: 6px; border-radius: var(--radius-m) var(--radius-m) 0 0; background: var(--g-panel); }
+.bb-books { display: flex; align-items: flex-end; gap: 3px; list-style: none; margin: 0; padding: 0 0 0 14px; }
+.bb-shelf:nth-child(even) .bb-books { padding: 0 14px 0 0; }
+.bb-book { flex: 0 1 46px; min-width: 0; }
+.bb-spine { position: relative; display: flex; justify-content: center; box-sizing: border-box; width: 100%; height: 196px; padding: 24px 0 var(--space-sm); border: 1px solid var(--pastel-heat-1); border-radius: 3px 3px 0 0; background: var(--biblue-pale); color: var(--text-sub); font: inherit; cursor: pointer; transform: rotate(-3.5deg); transform-origin: 0 100%; transition: transform var(--transition-base); }
+.bb-shelf:nth-child(even) .bb-spine { transform: rotate(3.5deg); transform-origin: 100% 100%; }
+.bb-book:nth-child(3n + 2) .bb-spine { height: 184px; }
+.bb-book:nth-child(4n) .bb-spine { height: 204px; }
+.is-side .bb-spine { background: var(--bg); border-color: var(--g-line-strong); }
+.bb-spine.is-done { background: var(--biblue-done); border-color: var(--biblue-done); color: var(--bg); }
+.bb-book .bb-spine[aria-expanded="true"] { transform: rotate(0); }
+.bb-spine:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.bb-spine-t { writing-mode: vertical-rl; font-size: var(--text-label); line-height: 1.2; white-space: nowrap; }
+.bb-spine-t small { display: block; font-size: 10px; }
+.bb-spine .bb-ribbon { position: absolute; top: -12px; right: 5px; height: 32px; }
+
+/* 表紙：棚板のすぐ下に、いまの本の1枚だけ */
+.bb-cover { position: absolute; scroll-margin: var(--space-md); z-index: 5; top: 100%; box-sizing: border-box; width: 188px; min-height: 236px; display: flex; flex-direction: column; padding: var(--space-md) var(--space-md) var(--space-md) var(--space-lg); background: linear-gradient(var(--biblue-board), var(--biblue-board)) left / 10px 100% no-repeat, var(--bg); border: 1px solid var(--biblue-board); border-radius: 2px var(--radius-m) var(--radius-m) 2px; box-shadow: var(--shadow-card); }
+.bb-cover.is-done { background: linear-gradient(var(--biblue-done), var(--biblue-done)) left / 10px 100% no-repeat, var(--bg); }
+.bb-cover p { margin: 0; }
+.bb-cover-t { font-family: var(--font-prose); font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
+.bb-cover .bb-cover-s { flex: 1; margin: var(--space-md) 0; font-family: var(--font-prose); font-size: var(--text-body); line-height: var(--line-height-dictionary); color: var(--text-sub); }
+
+/* 最初の問い */
+.bb-donkey { display: flex; align-items: center; gap: var(--space-sm); margin: var(--space-lg) 0; }
+.bb-donkey .pl-scene-pic { width: 112px; }
+.bb-donkey p { margin: 0; }
+.bb-ask-h { margin: 0 0 var(--space-md); font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
+.bb-ask { display: flex; flex-direction: column; gap: var(--space-sm); }
+.bb-ask button { display: flex; align-items: center; gap: var(--space-md); text-align: left; }
+.bb-mini { flex: none; display: flex; align-items: flex-end; gap: 2px; padding: 8px 3px 0; border-bottom: 4px solid var(--biblue-board); }
+.bb-mini i { position: relative; width: 8px; height: 32px; border-radius: 1px; background: var(--pastel-heat-1); }
+.bb-mini i:nth-child(even) { height: 28px; }
+.bb-mini.is-first i:nth-child(1)::after, .bb-mini.is-here i:nth-child(4)::after { content: ''; position: absolute; top: -6px; left: 1px; width: 6px; height: 20px; background: var(--biblue-ribbon); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
+.bb-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.bb-pick p { margin: 0; font-weight: var(--weight-semibold); }
+
+/* ステップの一覧とステップ */
+.bb-h { margin: var(--space-md) 0 0; font-size: var(--text-title); font-weight: var(--weight-semibold); }
+.bb-steps { margin-top: var(--space-md); }
+.bb-mark { position: relative; flex: none; width: 14px; height: 38px; margin-right: var(--space-sm); border: 1px solid var(--pastel-heat-1); border-radius: 2px; background: var(--biblue-pale); }
+.bb-mark.is-done { background: var(--biblue-done); border-color: var(--biblue-done); }
+.bb-mark .bb-ribbon { position: absolute; top: -5px; left: 2px; }
+.bb-yet b { font-weight: var(--weight-regular); color: var(--text-sub); }
+.bb-passage { margin-top: var(--space-md); }
+.bb-passage sup { margin: 0 2px; font-family: var(--font-ui); font-size: 0.55em; line-height: 0; color: var(--text-sub); }
+#bb-back-meet { margin-bottom: var(--space-lg); }
+.bb-finish { scroll-margin: var(--space-lg); margin-top: var(--space-xl); text-align: center; }
+.bb-finish .bb-donkey { justify-content: center; text-align: left; }
+.bb-met { display: flex; justify-content: center; gap: var(--space-lg); }
+.bb-met figure { margin: 0; font-size: var(--text-caption); }
+.bb-met .pl-char { width: 112px; margin: 0 auto; }
+.bb-go { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); margin-top: var(--space-md); }
+@media (max-width: 480px) {
+  .bb-shelf { padding-left: 10px; padding-right: 10px; }
+  .bb-shelf.is-side { width: 62%; padding-left: 8px; padding-right: 8px; }
+}
+@media (max-width: 359px) { .bb-spine-t small { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bb-spine { transition: none; } }

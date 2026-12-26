@@ -41,27 +41,6 @@
     if (p.to === Infinity) return `${name} ${p.ch}章`;
     return `${name} ${p.ch}:${p.from}${p.to !== p.from ? '–' + p.to : ''}`;
   }
-  const copies = new Map();
-
-  function card(e, ja) {
-    copies.set(e.id, { text: C.copyText(e, ja), verse: Math.min(...e.main) });
-    return `<li class="app-card app-card--mark" data-id="${esc(e.id)}" tabindex="-1">
-      <div class="pl-head"><span class="pl-era">時代の目安 ${esc(e.era)}</span><span class="app-chip">${esc(e.statusLabel)}</span></div>
-      <p class="pl-who">${esc(C.who(e))}</p>
-      <p class="pl-quote">${esc(ja)}</p>
-      <div class="pl-meta"><span class="pl-src">出典 ${esc(e.source)} ・ ${esc(e.licence)}</span><span class="pl-acts"><button type="button" class="app-btn app-btn--sm" data-rec="${esc(e.id)}" hidden>記録する</button><button type="button" class="app-btn app-btn--sm" data-copy="${esc(e.id)}">コピー</button></span></div>
-    </li>`;
-  }
-  /* 直接引用の段、言及の段（言及は「言及」と明記して二段目） */
-  function lane(title, items, text) {
-    const list = (grade) => items.filter((e) => e.grade === grade);
-    const ol = (l) => `<ol class="pl-list">${l.map((e) => card(e, text[e.id])).join('')}</ol>`;
-    const a = list('A'), b = list('B');
-    return `<h2>${esc(title)}</h2>`
-      + (a.length ? ol(a) : '')
-      + (b.length ? `<h3>${esc(b[0].gradeLabel)}</h3>${ol(b)}` : '');
-  }
-
   /* row＝保存した行。渡すと、そのとき出会った引用に戻す */
   async function quotes(p, row) {
     const index = await load('index');
@@ -73,14 +52,14 @@
   }
 
   function render(p, pasted, r, text) {
-    copies.clear();
+    actions.set(p, r.fathers.concat(r.background), text);
     $('pl-ref').textContent = placeLabel(p);
     $('pl-pasted').textContent = pasted;
     $('pl-pasted').hidden = !pasted;
     const f = $('pl-fathers'), j = $('pl-josephus');
     const nothing = !r.fathers.length && !r.background.length;
-    f.innerHTML = r.fathers.length ? lane('教父', r.fathers, text) : `<p class="pl-none" id="pl-none">この箇所の教父の引用はありません</p>`;
-    j.innerHTML = r.background.length ? lane('背景：ヨセフス', r.background, text) : '';
+    f.innerHTML = r.fathers.length ? window.PastelShelf.quoteLane('教父', r.fathers, text) : `<p class="pl-none" id="pl-none">この箇所の教父の引用はありません</p>`;
+    j.innerHTML = r.background.length ? window.PastelShelf.quoteLane('背景：ヨセフス', r.background, text) : '';
     j.hidden = !r.background.length;
     $('pl-foot').hidden = nothing;
     current = p;
@@ -93,6 +72,7 @@
   }
 
   let current = null;
+  const actions = window.PastelRecord.wire($('pl-result'), '/pastel');   /* カードの「記録する」「コピー」 */
   /* 箇所の入力を出す／しまう。value＝先に入れておく箇所、msg＝その理由 */
   function showPlace(on, value, msg) {
     $('pl-place-form').hidden = !on;
@@ -124,7 +104,7 @@
     if (!session.includes(rec)) session.push(rec);
     witness(r, text, index);
     if (auto) saveNow(); else saveLine('');
-    markRecorded(p);
+    actions.mark();
   }
 
   /* ───────── 証人の声と、初めての出会い（#852） ─────────
@@ -176,45 +156,6 @@
   }
   $('pl-save-go').addEventListener('click', () => saveNow());
 
-  /* ───────── FishGate へ記録する（#831） ───────── */
-  const recButtons = () => [...document.querySelectorAll('#pl-result [data-rec]')];
-  const setRecorded = (btn) => { btn.textContent = '記録済み'; btn.disabled = true; };
-  const recordRow = (btn) => { const c = copies.get(btn.dataset.rec); return CD.pastelRow({ book: current.book, ch: current.ch }, c.verse, btn.dataset.rec, c.text); };
-  async function markRecorded(p) {
-    for (const btn of recButtons()) btn.hidden = !S.on;
-    if (!S.on || !recButtons().length) return;
-    let have;
-    try { have = await window.Account.collected.listByPlace(p.book, p.ch); } catch (_) { return; }   /* 分からないときは「記録する」のまま。押したときにもう一度確かめる */
-    if (current !== p) return;
-    for (const btn of recButtons()) if (have.some((x) => CD.samePastel(x, recordRow(btn)))) setRecorded(btn);
-  }
-  function recordSay(btn, text, plan) {
-    const li = btn.closest('li');
-    li.querySelectorAll('.pl-rec-msg').forEach((x) => x.remove());
-    if (!text) return;
-    li.insertAdjacentHTML('beforeend', `<div class="pl-rec-msg" role="status"><span class="pl-src">${esc(text)}</span>${plan ? '<a class="app-btn app-btn--sm" href="/account?return=%2Fpastel#acct-billing">ご利用プランを見る</a>' : ''}</div>`);
-  }
-  async function record(btn) {
-    const row = recordRow(btn), A = window.Account;
-    recordSay(btn, '');
-    btn.disabled = true;
-    try {
-      const acc = await A.prepAccess();
-      if (!acc.allowed) {
-        btn.disabled = false;
-        if (acc.reason === 'none') recordSay(btn, '記録は FishGate のご利用プランで使えます（学生は無料）。', true);
-        else recordSay(btn, '記録できませんでした。接続を確かめて、もう一度お試しください。');
-        return;
-      }
-      const have = await A.collected.listByPlace(row.book, row.chapter, row.verse);
-      if (!have.some((x) => CD.samePastel(x, row))) await A.collected.add(row);
-      setRecorded(btn);
-    } catch (_) {
-      btn.disabled = false;
-      recordSay(btn, '記録できませんでした。接続を確かめて、もう一度お試しください。');
-    }
-  }
-
   /* ───────── 集まったもの（#831） ───────── */
   const short = (n) => Place.shortName(n);
   async function openRow(id, btn) {
@@ -230,7 +171,7 @@
       render(p, row.body, r, text);
       witness(r, text, index, true);
       saveLine(`${window.PastelShelf.day(row.created_at)} に保存しました`);
-      markRecorded(p);
+      actions.mark();
     } catch (_) { $('pl-coll-msg').textContent = '読み込めませんでした。もう一度押してください'; }
     btn.disabled = false;
   }
@@ -262,7 +203,7 @@
     $('pl-saved').textContent = S.failed ? 'アカウントを読み込めませんでした。貼った文は保存されません' : 'ログイン中：貼った文はアカウントに保存されます';
     shown = false;
     if (rec && !rec.id) saveLine('');
-    if (rec) markRecorded(current);
+    if (rec) actions.mark();
     if (rec && seen) meet();
     view();
   });
@@ -312,15 +253,4 @@
     $('pl-input').focus();
   }
   $('pl-again').addEventListener('click', again);
-
-  $('pl-result').addEventListener('click', async (ev) => {
-    const save = ev.target.closest('[data-rec]');
-    if (save) { record(save); return; }
-    const btn = ev.target.closest('[data-copy]');
-    if (!btn) return;
-    try { await navigator.clipboard.writeText(copies.get(btn.dataset.copy).text); btn.textContent = 'コピーしました'; }
-    catch (_) { btn.textContent = 'コピーできません'; }
-    setTimeout(() => { btn.textContent = 'コピー'; }, 2000);
-  });
-
 })();
