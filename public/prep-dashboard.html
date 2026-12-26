@@ -134,9 +134,10 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
   /* 開閉の途中は枠を見せない（位置が決まる前の枠が別の場所に見えるのを防ぐ） */
   .dsh-kb-moving .dsh-dock { opacity: 0; }
 }
-/* iPhone のブラウザは、キーボードのすぐ上にアドレスの小さな表示を重ねる。その分を枠の下に空ける（ホーム画面から開いたときは出ないので空けない） */
+/* iPhone のブラウザは、キーボードのすぐ上にアドレスの小さな表示を重ねる。その分を枠の下に空ける（ホーム画面から開いたときは出ないので空けない）。
+   #884：32px は実機で空きが大きすぎたので 16px（入力欄の下は、枠の余白 8px と合わせて 24px） */
 @supports (-webkit-touch-callout: none) {
-  @media not all and (display-mode: standalone) { :root { --dsh-kb-bar: var(--space-xl); } }
+  @media not all and (display-mode: standalone) { :root { --dsh-kb-bar: var(--space-md); } }
 }
 </style>
 </head>
