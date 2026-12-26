@@ -26,6 +26,7 @@
             recentVerses: [],
             recentWords: [],
             highlights: [],
+            biblue: null,
         };
     }
 
@@ -148,8 +149,32 @@
             if (Array.isArray(raw.highlights)) {
                 state.highlights = raw.highlights.map(migrateHighlightEntry).filter(function (e) { return e; });
             }
+            state.biblue = normalizeBiblue(raw.biblue);
         }
         return state;
+    }
+
+    /* BiBlue（/biblue、キュー #865）の歩み。at＝しおり（step は無いこともある）、done＝終えたステップの id、met＝初めて出会った証人 → そのステップの id。
+       started＝最初の問いに答えたか */
+    function normalizeBiblue(b) {
+        if (!b || typeof b !== 'object') return null;
+        var str = function (x) { return typeof x === 'string' && x; };
+        var met = {};
+        if (b.met && typeof b.met === 'object') Object.keys(b.met).forEach(function (k) { if (str(b.met[k])) met[k] = b.met[k]; });
+        return {
+            started: b.started === true,
+            at: b.at && str(b.at.book) ? { book: b.at.book, step: str(b.at.step) ? b.at.step : null } : null,
+            done: Array.isArray(b.done) ? b.done.filter(str) : [],
+            met: met,
+        };
+    }
+    function getBiblue() {
+        return normalizeBiblue(ensureState().biblue) || { started: false, at: null, done: [], met: {} };
+    }
+    /* 戻り値＝端末に書けたか */
+    function setBiblue(b) {
+        ensureState().biblue = normalizeBiblue(b);
+        return saveUserData();
     }
 
     function addHighlight(h) {
@@ -309,6 +334,8 @@
             getHighlights: getHighlights,
             updateHighlightColor: updateHighlightColor,
             markHighlightsImported: markHighlightsImported,
+            getBiblue: getBiblue,
+            setBiblue: setBiblue,
         };
     }
 

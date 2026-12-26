@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- BiBlue（/biblue、キュー #865。試作）。本棚がそのまま聖書の道になる。どの画面からもリンクしていない（公開の判断は本人の合図待ち）ので、検索にも載せない。
+     道の中身は app/biblue/biblue-road.js、画面は app/biblue/biblue-page.js、見た目は css/biblue.css。引用の表示は PasteL の部品をそのまま使う。
+     歩みはこの端末の中だけに保存する（assets/js/app-storage.js）。計測の app-config.js は読み込まない。 -->
+<title>BiBlue</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/pastel.css">
+<link rel="stylesheet" href="/css/biblue.css">
+</head>
+<body>
+<main class="pl-main bb-main">
+    <div class="pl-top">
+        <h1 class="pl-title">BiBlue</h1>
+        <p class="bb-at" id="bb-at" hidden></p>
+    </div>
+    <div id="bb-view"></div>
+    <footer class="pl-foot" id="bb-foot" hidden>
+        <p>引用は、下の出典のギリシャ語を抜き出して機械で日本語にした下訳です（CC BY-SA 4.0）。</p>
+        <a class="app-btn app-btn--sm" href="https://github.com/alekkeersmaekers/glaux" target="_blank" rel="noopener">GLAUx</a>
+        <a class="app-btn app-btn--sm" href="https://github.com/OpenGreekAndLatin/First1KGreek" target="_blank" rel="noopener">First1KGreek</a>
+        <a class="app-btn app-btn--sm" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener license">CC BY-SA 4.0</a>
+    </footer>
+</main>
+<script src="/assets/js/shared-ui.js"></script>
+<script src="/assets/js/app-storage.js"></script>
+<script src="/app/compare/compare-data.js"></script>
+<script src="/app/pastel/pastel-index.js"></script>
+<script src="/app/pastel/pastel-authors.js"></script>
+<script src="/app/pastel/pastel-collection.js"></script>
+<script src="/app/pastel/pastel-figure.js"></script>
+<script src="/app/pastel/pastel-save.js"></script>
+<script src="/app/pastel/pastel-shelf.js"></script>
+<script src="/app/pastel/pastel-record.js"></script>
+<script src="/app/biblue/biblue-road.js"></script>
+<script src="/app/biblue/biblue-page.js"></script>
+</body>
+</html>

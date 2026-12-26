@@ -1,0 +1,118 @@
+/* pastel.css — PasteL の引用表示（引用カード・証人の声・出会いの場面・集まったもの）の置き方。/pastel と /biblue が同じものを読む（キュー #865 で pastel-page.html から移した。中身は変えていない）。
+   共通部品の形は components.css が正で、ここでは上書きしない */
+/* 面は中立色。色はレーンの差し色だけ（教父＝青、ヨセフスの背景＝砂色）。形は css/components.css、ここは置き方と文字の並び */
+:root { --bg-panel: var(--g-panel); --border: var(--g-line); --border-strong: var(--g-line-strong); --text-hint: var(--g-text-hint);
+        --accent: var(--text); --accent-light: var(--g-panel); --accent-mid: var(--g-line-strong); --fg-btn: var(--text); --fg-btn-hover: var(--text-sub); }
+body { margin: 0; background: var(--g-face); color: var(--text); font-family: var(--font-ui); }
+.pl-main { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: var(--space-lg) var(--space-md) var(--space-7); }
+.pl-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin: 0 0 var(--space-lg); }
+.pl-title { font-size: var(--text-title); font-weight: var(--weight-semibold); margin: 0; }
+.pl-saved { font-size: var(--text-caption); color: var(--text-sub); margin: 0; }
+.pl-save { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); margin-top: var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); }
+.pl-acts, .pl-places, .pl-rec-msg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.pl-rec-msg { margin-top: var(--space-sm); }
+/* 集まったもの（#831） */
+.pl-coll section { margin-bottom: var(--space-xl); }
+.pl-coll h2 { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); margin: 0 0 var(--space-md); }
+.pl-coll h3 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0 0 var(--space-sm); }
+.pl-coll h4 { font-size: var(--text-caption); font-weight: var(--weight-semibold); margin: var(--space-md) 0 var(--space-sm); }
+.pl-heat { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.pl-heat-b { font-size: var(--text-caption); line-height: 1.3; color: var(--text-sub); margin: 0 2px 0 var(--space-xs); }
+.pl-cell { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--g-line); }
+.pl-cell[data-l="1"] { background: var(--pastel-heat-1); }
+.pl-cell[data-l="2"] { background: var(--pastel-heat-2); }
+.pl-cell[data-l="3"] { background: var(--pastel-heat-3); }
+.pl-cell[data-l="4"] { background: var(--pastel-heat-4); }
+.pl-legend { display: flex; flex-wrap: wrap; gap: var(--space-md); margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-sub); }
+.pl-legend span { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.pl-author summary { cursor: pointer; }
+.pl-author .pl-src, .pl-intro { display: block; }
+.pl-intro { font-size: var(--text-body); line-height: var(--line-height-reading-prose); margin-top: var(--space-xs); }
+.pl-author > .app-btn { margin-top: var(--space-md); }
+/* キャラ・証人の声・棚（#851・#852）。絵は app/pastel/pastel-figure.js。棚の色は各レーンの差し色を color で渡す */
+/* 大きい形（pl-scene-pic）は、カードの縁から上へはみ出させて、カードに乗っているように見せる */
+.pl-char, .pl-scene-pic, .pl-still, .pl-face { display: block; flex: none; height: auto; }
+.pl-author .pl-char { float: right; width: 128px; margin: 0 0 var(--space-xs) var(--space-sm); }
+.pl-shelves { display: block; clear: both; padding-top: var(--space-xs); }
+.pl-shelf { display: block; width: 100%; max-width: 420px; height: auto; color: var(--rule); }
+.pl-met { border-top: 1px solid var(--border); margin-top: var(--space-md); }
+.pl-met p { margin-top: 0; }
+.pl-unmet { display: flex; align-items: center; gap: var(--space-md); }
+.pl-unmet .pl-src { display: block; }
+.pl-still { width: 64px; }
+.pl-faces { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.pl-facebtn { box-sizing: border-box; width: 52px; height: 52px; padding: 2px; border: 2px solid var(--border); border-radius: var(--radius-l); background: var(--bg); overflow: hidden; cursor: pointer; }
+.pl-facebtn[aria-pressed="true"] { border-color: var(--rule); }
+.pl-facebtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pl-facebtn.pl-josephus { margin-left: auto; }
+.pl-face { width: 44px; }
+.pl-said { display: flex; align-items: flex-start; gap: var(--space-md); margin-top: var(--space-lg); }
+.pl-said > div { flex: 1; min-width: 0; }
+.pl-said .pl-scene-pic { width: 116px; margin: calc(-1 * var(--space-lg)) 0 0 calc(-1 * var(--space-sm)); }
+.pl-said p.pl-src { margin: 0 0 var(--space-xs); }
+.pl-said .app-btn { margin-top: var(--space-sm); }
+.pl-scene { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-sm) var(--space-md); }
+.pl-meet .pl-list { gap: var(--space-xl); padding-top: var(--space-md); }
+.pl-scene .pl-scene-pic { width: 154px; margin: calc(-1 * var(--space-xl)) 0 0 calc(-1 * var(--space-sm)); }
+.pl-scene > div { flex: 1 1 150px; min-width: 0; }
+.pl-scene > .pl-line { flex-basis: 100%; }
+.pl-scene > div > .pl-src { display: block; }
+.pl-scene .pl-intro { margin-bottom: 0; }
+.pl-voice, .pl-meet { --rule: var(--border-strong); }
+.pl-chips { display: inline-flex; flex-wrap: wrap; gap: var(--space-xs); }
+/* 見本（/pastel?characters） */
+.pl-chars { display: flex; }
+.pl-chars .pl-scene-pic { width: 100%; }
+.pl-chars.is-large { flex-wrap: wrap; justify-content: center; }
+.pl-chars.is-large figure { flex: 0 1 31%; }
+.pl-chars figure { flex: 1 1 0; min-width: 0; margin: 0; text-align: center; font-size: var(--text-caption); color: var(--text-sub); }
+.pl-chars.is-small { display: inline-flex; gap: 2px; margin: 0 var(--space-md) var(--space-sm) 0; }
+.pl-chars.is-small figure { flex: none; }
+.pl-chars.is-small figcaption { display: none; }
+.pl-chars.is-small .pl-char { width: 32px; }
+.pl-chars.is-faces { flex-wrap: wrap; gap: var(--space-md) 0; }
+.pl-chars.is-faces figure { flex: 0 0 50%; box-sizing: border-box; padding: 0 var(--space-sm); }
+.pl-chars.is-legs figure { flex: 0 1 31%; }
+.pl-chars.is-together { flex-wrap: wrap; row-gap: var(--space-sm); }
+.pl-chars.is-together figure { flex: 0 0 20%; overflow-wrap: anywhere; }
+.pl-icons, .pl-tabs, .pl-tab, .pl-tab-rest { display: flex; align-items: center; gap: var(--space-sm); }
+.pl-icon { display: block; flex: none; width: 16px; }
+.pl-icon[data-px="32"] { width: 32px; }
+.pl-icon[data-px="96"] { width: 96px; }
+.pl-guide-face { display: block; width: 100%; height: auto; border-radius: 22%; }
+.pl-tabs { justify-content: space-between; max-width: 320px; padding: var(--space-xs) var(--space-sm) 0; background: var(--g-line); color: var(--text); font-size: var(--text-caption); }
+.pl-tab { flex: 0 1 180px; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--bg); }
+.pl-tabs.is-dark { margin-top: var(--space-sm); background: var(--pastel-fig-ink); color: var(--pastel-fig-eye-white); }
+.pl-tabs.is-dark .pl-tab { border: 1px solid var(--text-sub); border-bottom: 0; background: none; }
+.pl-rep { border-top: 1px solid var(--border); margin-top: var(--space-sm); padding-top: var(--space-sm); }
+.pl-rep .pl-quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.pl-q { border-top: 1px solid var(--border); padding-top: var(--space-sm); }
+.pl-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-sm); width: 100%; min-width: 0; padding: var(--space-xs) 0; }
+.pl-row-t { flex: 1 1 100%; order: 1; font-size: var(--text-caption); color: var(--text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-row time { margin-left: auto; }
+.pl-form { display: flex; flex-direction: column; gap: var(--space-sm); }
+.pl-label { font-size: var(--text-caption); color: var(--text-sub); }
+.pl-form textarea { width: 100%; resize: vertical; line-height: var(--line-height-reading-prose); }
+.pl-form input { width: 100%; margin-bottom: var(--space-sm); }
+.pl-place-form { margin: var(--space-md) 0; }
+.pl-msg { font-size: var(--text-caption); color: var(--color-negative); margin: 0; }
+.pl-msg:empty { display: none; }
+.pl-ref { font-size: var(--text-caption); color: var(--text-sub); margin: 0; }
+.pl-text { font-family: var(--font-prose); font-size: var(--text-title); line-height: var(--line-height-reading-ja); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.pl-again { margin-top: var(--space-sm); }
+.pl-lane { margin-top: var(--space-xl); }
+.pl-fathers { --rule: var(--pastel-fathers); }
+.pl-josephus { --rule: var(--pastel-josephus); }
+.pl-lane h2 { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0 0 var(--space-sm); padding-left: var(--space-sm); border-left: 4px solid var(--rule); }
+.pl-lane h3 { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-sub); margin: var(--space-lg) 0 var(--space-sm); }
+.pl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.pl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-sm); margin-bottom: var(--space-xs); }
+.pl-era { font-size: var(--text-caption); color: var(--text-sub); }
+.pl-who { font-size: var(--text-body); font-weight: var(--weight-semibold); margin: 0 0 var(--space-xs); overflow-wrap: anywhere; }
+.pl-quote { font-family: var(--font-prose); line-height: var(--line-height-reading-prose); margin: 0 0 var(--space-sm); overflow-wrap: anywhere; }
+.pl-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.pl-src { font-size: var(--text-caption); color: var(--text-sub); }
+.pl-none { font-size: var(--text-body); margin: 0 0 var(--space-sm); }
+.pl-foot { margin-top: var(--space-xl); font-size: var(--text-caption); color: var(--text-sub); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.pl-foot p { margin: 0; flex-basis: 100%; }
+[hidden] { display: none !important; }

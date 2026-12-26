@@ -35,8 +35,27 @@
   const from = (e) => `『${esc(e.work_ja)}』 ${esc(C.section(e))}`;
   const credit = (e) => `<span class="pl-src">出典 ${esc(e.source)} ・ ${esc(e.licence)}</span>`;
 
+  /* ───────── 引用カードと段（/pastel の結果と /biblue のステップで同じもの。押したときの動きは pastel-record.js） ───────── */
+  function card(e, ja) {
+    return `<li class="app-card app-card--mark" data-id="${esc(e.id)}" tabindex="-1">
+      <div class="pl-head"><span class="pl-era">時代の目安 ${esc(e.era)}</span><span class="app-chip">${esc(e.statusLabel)}</span></div>
+      <p class="pl-who">${esc(C.who(e))}</p>
+      <p class="pl-quote">${esc(ja)}</p>
+      <div class="pl-meta"><span class="pl-src">出典 ${esc(e.source)} ・ ${esc(e.licence)}</span><span class="pl-acts"><button type="button" class="app-btn app-btn--sm" data-rec="${esc(e.id)}" hidden>記録する</button><button type="button" class="app-btn app-btn--sm" data-copy="${esc(e.id)}">コピー</button></span></div>
+    </li>`;
+  }
+  /* 直接引用の段、言及の段（言及は「言及」と明記して二段目） */
+  function quoteLane(title, items, text) {
+    const list = (grade) => items.filter((e) => e.grade === grade);
+    const ol = (l) => `<ol class="pl-list">${l.map((e) => card(e, text[e.id])).join('')}</ol>`;
+    const a = list('A'), b = list('B');
+    return `<h2>${esc(title)}</h2>`
+      + (a.length ? ol(a) : '')
+      + (b.length ? `<h3>${esc(b[0].gradeLabel)}</h3>${ol(b)}` : '');
+  }
+
   /* ───────── 証人の声と、初めての出会いの場面（貼る面） ─────────
-     o：{ list（C.witnesses の戻り値）, text（訳文）, pasted, stageOf(author_en) } */
+     o：{ list（C.witnesses の戻り値）, text（訳文）, pasted, stageOf(author_en), place（出会った箇所の表記。/biblue の出会いカードだけが渡す） } */
   const line = (e, o) => esc(C.lineOf(o.text[e.id], o.pasted).text);
   const full = (e) => `<button type="button" class="app-btn app-btn--sm" data-full="${esc(e.id)}">全文を読む</button>`;
   const lane = (e) => (e.lane === 'josephus' ? 'pl-josephus' : 'pl-fathers');
@@ -65,7 +84,7 @@
     box.innerHTML = !list.length ? '' : `<h2>初めての出会い</h2><ul class="pl-list">${list.map((e) => {
       const i = Authors[e.author_en];
       return `<li class="app-card app-card--mark pl-scene ${lane(e)}">${Figure.scene(e.author_ja, 1)}<div><p class="pl-who">${esc(e.author_ja)}</p>
-        <span class="pl-src">時代 ${esc(i.era)}</span><span class="pl-src">土地 ${esc(i.land)}</span><p class="pl-intro">${esc(i.intro)}</p></div>
+        <span class="pl-src">時代 ${esc(i.era)}</span><span class="pl-src">土地 ${esc(i.land)}</span>${o.place ? `<span class="pl-src">出会った箇所 ${esc(o.place)}</span>` : ''}<p class="pl-intro">${esc(i.intro)}</p></div>
         <div class="pl-line"><p class="pl-quote">${line(e, o)}</p><div class="pl-meta"><span class="pl-src">${from(e)}</span>${chip(e)}</div>${credit(e)}</div></li>`;
     }).join('')}</ul>`;
   }
@@ -156,5 +175,5 @@
     render({ ...o, box: box.querySelector('#pl-sample'), rows, body: async () => '', open() {} });
   }
 
-  window.PastelShelf = { render, voices, scenes, day, samples };
+  window.PastelShelf = { render, quoteLane, voices, scenes, day, samples };
 })();

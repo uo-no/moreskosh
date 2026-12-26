@@ -38,6 +38,7 @@ GitHub main
 | `/prep/{書}/{範囲}` | `prep-workbench.html`（FishGate の作業台） | `app/compare/`、`app/red/` |
 | `/pdf`、`/pdf/pricing` | `pdf-page.html`、`pdf-pricing-page.html` | `app/pdf/` |
 | `/pastel`（`#collection`＝集まったもの） | `pastel-page.html` | `app/pastel/` |
+| `/biblue`（試作。どこからもリンクしない） | `biblue-page.html` | `app/biblue/`（引用の表示は `app/pastel/`） |
 | `/account`、`/account/student` | `account-page.html`、`account-student-page.html` | `app/account/`、`assets/js/account.js` |
 | `/about` `/about-ntsdb` `/about-lxx` `/ntsdb-divided` `/ntsdb-license` `/privacy` `/terms` `/tokushoho` | 同名の `*-page.html` | 主に静的な HTML |
 | `/{ja,en,sv}/word/{Strong}/` | `words/{lang}/word/{Strong}/index.html`（生成物） | なし（JS なしで読める） |
