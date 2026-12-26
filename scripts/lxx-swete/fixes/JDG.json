@@ -730,7 +730,11 @@
   {"at": "JDG 21:22", "from": "καὶ αὐτοῖς", "to": "καὶ ἐροῦμεν αὐτοῖς", "kind": "supply", "why": "1.537"},
   {"at": "JDG 21:22", "from": "ἀνὴρ", "to": "ἀνὴρ γυναῖκα", "kind": "supply", "why": "1.537"},
   {"at": "JDG 21:23", "from": "Βεωιαμείν,", "to": "Βενιαμείν,", "kind": "glyph", "why": "1.537"},
-  {"at": "JDG 21:25", "from": "᾿Ισραήλ.", "to": "Ἰσραήλ·", "kind": "glyph", "why": "1.537"}
+  {"at": "JDG 21:25", "from": "᾿Ισραήλ.", "to": "Ἰσραήλ·", "kind": "glyph", "why": "1.537"},
+  {"at": "JDG 1:16", "from": "ἣ", "to": "ἥ", "kind": "glyph", "why": "1.476"},
+  {"at": "JDG 11:27", "from": "σύ", "to": "σὺ", "kind": "glyph", "why": "1.509"},
+  {"at": "JDG 13:13", "from": "πρός", "to": "πρὸς", "kind": "glyph", "why": "1.513"},
+  {"at": "JDG 14:6", "from": "ὂ", "to": "ὃ", "kind": "glyph", "why": "1.515"}
 ],
 "moves": [
   {"from": "JDG 7:25", "to": "JDG 8:1", "at": "καὶ VIII"},
