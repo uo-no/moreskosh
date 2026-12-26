@@ -6,6 +6,7 @@
  * PC 幅ではスマホの倍率だけを設定する（#736 追加指示2：高さをノートPC全体の約 80% に保つ）。
  * #870：スマホ幅は CTA のすぐ下に、1画面に収まる構図を置く（スマホは画面が読める大きさ）。
  * #879：スマホ幅は、入る → 画面の中に止まる → 抜ける。止まる間はパネルを sticky で画面に貼り付ける（下に --fg-hold の長さを足す。開始は画面の幅いっぱいの大きさ。#877 の「枠の中でだけ止まる」形は置き換えた）。
+ * #881：入る区間の振り付け。スマホは先に縮んでから左下へ滑り込み、ノートPC は右から滑り込んで、2台が同時に着地する。止まったあとは貼り付いたまま、スマホが左に小さく・ノートPC が大きい横並びまで引いてから次へ流れる。
  */
 (function () {
   'use strict';
@@ -41,38 +42,58 @@
   const clamp = (x) => Math.max(0, Math.min(1, x));
   const ease = (t) => t * t * (3 - 2 * t);
   /* #879：スマホ幅の区間（scrollY、px）。0→still＝入る（画面の幅いっぱいのスマホが縮んで左へ寄り、ノートPC が右から現れる。
-     途中の pin0 でパネルが画面に貼り付き、残りの動きは画面の中で見える）、still→pin1＝止まる（パネルも端末も画面に対して動かない）、
-     pin1→out＝抜ける（パネルは指のとおりに流れる）。
+     途中の pin0 でパネルが画面に貼り付き、残りの動きは画面の中で見える）、still→pin1＝止まる（パネルも端末も画面に対して動かない。ここで読む）、
+     pin1→out＝引く（#881 追加修正：パネルは貼り付いたまま、スマホが左へ小さく、ノートPC が中央へ大きくなり、横並びになる）。
+     そのあと st.rest のあいだ横並びのまま止まり、パネルが指のとおりに流れて次の文章へ。
      位置は貼り付いている間も動かない外側（track）から測る */
   const measureMobile = () => {
     const Hh = phone.offsetHeight, PW = phone.offsetWidth;
     const pin0 = Math.max(1, track.getBoundingClientRect().top + window.scrollY - st.stick);
     const still = pin0 + st.enter, pin1 = still + st.hold;
     /* 開始は中央の、画面の幅の 97% のスマホ（文字も一番大きい）。パネルより大きいので、上端をパネルの上端にそろえて下へはみ出させる（CTA との近さは変えない） */
-    const S0 = Math.max(st.ps, Math.min(1.6, (vw * 0.97) / PW));
-    return { mobile: true, still, pin1, out: pin1 + 0.4 * vh, S0,
-      tx: float.clientWidth / 2 - (PW * S0) / 2 - phone.offsetLeft,
-      ty: 12 + Hh * S0 - float.offsetTop - (phone.offsetTop + Hh),
-      dx: 0.1 * float.clientWidth };
+    const S0 = Math.max(st.ps, Math.min(1.6, (vw * 0.97) / PW)), base = phone.offsetTop + Hh, W = float.clientWidth;
+    const pW = panel.clientWidth, s2 = (0.863 * pW) / DESIGN_W, pcH2 = pcfit.offsetHeight * s2, k2 = Math.min(st.ps, (0.24 * vw) / PW);
+    const pcTop2 = (panel.offsetHeight - pcH2 - 8) / 2 - float.offsetTop; /* 横並びはパネルの上下の中央 */
+    return { mobile: true, still, pin1, out: pin1 + st.pull, S0, Hh, PW, base, left: phone.offsetLeft,
+      /* 横並びの構図（本文は読めなくてよい）：スマホは画面の幅の 24% でパネルの左端から 5px、ノートPC は本体の右端をパネルの右端にそろえる。スマホの下端は 8px 手前（下） */
+      s2, k2, cx2: 5 - float.offsetLeft + (PW * k2) / 2, bot2: pcTop2 + pcH2 + 8, pcX2: 0.95 * pW - float.offsetLeft - (pcfit.offsetLeft + pcfit.offsetWidth), pcY2: pcTop2 - pcfit.offsetTop,
+      cx0: W / 2, cx1: phone.offsetLeft + (PW * st.ps) / 2, /* スマホの中心（横）：開始→最終 */
+      top0: 12 - float.offsetTop, top1: base - Hh * st.ps, /* スマホの上端：開始→最終 */
+      slide: 0.6 * W, pcH: pcfit.offsetHeight * st.s };
   };
+  /* #881：入る区間の振り付け（p＝スクロール量そのままの進み具合 0→1）。縮みを先に進め、位置は後から追う。スマホの滑り込みと
+     ノートPC の横移動は同じ緩急 land で、p=1 に同時に着地する（行き過ぎ・跳ね返りは無い）。
+     縮み：出だしが一番速い。横：縮みより遅れて左へ。縦：さらに遅れるので、いったん持ち上がってから左下へ降りる小さな弧になる。
+     ノートPC：不透明度は p=0.55 で上がり切り、残りは移動で見せる。下端は 12px 上から最終位置へ降ろす */
+  const land = (t) => 1 - Math.pow(1 - t, 1.5);
   const renderMobile = () => {
     const y = window.scrollY;
-    const a = 1 - ease(clamp(y / m.still));                      /* 入る：1→0 */
-    const q = ease(clamp((y - m.pin1) / (m.out - m.pin1)));      /* 抜ける：0→1。止まっている間は a も q も 0 */
-    const lp = ease(clamp((1 - a - 0.15) / 0.7));
-    phone.style.transform = `translate3d(${m.tx * a + m.dx * q}px,${m.ty * a}px,0) scale(${(st.ps + (m.S0 - st.ps) * a) * (1 - 0.12 * q)})`;
-    pcfit.style.opacity = String(lp);
-    pcfit.style.transform = `translate3d(${90 * (1 - lp)}px,${64 * (1 - lp) + 28 * q}px,0) scale(${st.s * (0.8 + 0.2 * lp) * (1 - 0.08 * q)})`;
-    if (floor) floor.style.opacity = String(lp * (1 - q));
+    const p = clamp(y / m.still);                                /* 入る：0→1 */
+    const t = clamp((y - m.pin1) / (m.out - m.pin1));            /* 引く：0→1。止まっている間は p=1・t=0 */
+    const lx = land(Math.pow(p, 1.25)), ly = land(p * p);
+    const r = 1 - land(clamp((p - 0.1) / 0.9)), pk = 1 - 0.12 * r; /* r＝ノートPC の移動の残り 1→0 */
+    /* 入る（t=0）と引く（p=1）は重ならない。引く間も、スマホの縮みが先で、2台の移動は同じ緩急 land で同時に着地する */
+    const l2 = land(t), k = m.k2 + (st.ps - m.k2) * Math.pow(1 - t, 2) + (m.S0 - st.ps) * Math.pow(1 - p, 2.5);
+    const cx = m.cx0 + (m.cx1 - m.cx0) * lx + (m.cx2 - m.cx1) * l2;
+    const top = m.top0 + (m.top1 - m.top0) * ly + (m.bot2 - m.Hh * m.k2 - m.top1) * l2;
+    const tx = cx - (m.PW * k) / 2 - m.left, ty = top + m.Hh * k - m.base;
+    phone.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${k})`;
+    pcfit.style.opacity = String(ease(clamp((p - 0.1) / 0.45)));
+    pcfit.style.transform = `translate3d(${m.slide * r + m.pcX2 * l2}px,${m.pcH * (1 - pk) - 12 * r + m.pcY2 * l2}px,0) scale(${st.s * pk + (m.s2 - st.s) * l2})`;
+    if (floor) { /* スマホの接地影。引く間はスマホの足元に付いていく */
+      floor.style.opacity = String(ly);
+      floor.style.transform = t > 0 ? `translate3d(${tx}px,${ty}px,0) scale(${k / st.ps})` : 'none';
+    }
   };
   const measure = () => {
     m = null;
     if (!animOn) { /* 静止表示：連動で置いた値を消し、CSS の最終形に戻す */
       phone.style.transform = pcfit.style.transform = pcfit.style.opacity = '';
-      if (floor) floor.style.opacity = '';
+      if (floor) floor.style.opacity = floor.style.transform = '';
       return;
     }
     if (isMobile) { m = measureMobile(); return; }
+    if (floor) floor.style.transform = '';
     const W = float.clientWidth, Hh = phone.offsetHeight, PW = phone.offsetWidth, pH = panel.offsetHeight;
     /* #756：開始は画面中央の大きなスマホ。上限は PC 幅で 1.5 倍（390px）、スマホ幅はパネル幅の 88% まで（高さはパネルに収める） */
     const S0 = Math.max(st.ps, Math.min(1.5, (panel.clientWidth * 0.88) / PW, (pH - 32) / Hh));
@@ -101,7 +122,7 @@
     let s = 1, ps;
     isMobile = mobile;
     animOn = canAnim && !mobile;
-    let stick = 0, enter = 0, hold = 0;
+    let stick = 0, enter = 0, hold = 0, pull = 0, rest = 0;
     if (mobile) {
       /* #870：ノートPC は幅の 89%（右上。設計幅 1000px を縮小）。スマホはその下半分に重ね、全体が上部の帯の下の1画面に収まる最大の大きさ */
       s = (w * 0.89) / DESIGN_W;
@@ -122,6 +143,8 @@
           stick = BAR + (vh - BAR - pH) / 2; /* 上部の帯の下の中央に貼り付ける */
           enter = 0.3 * vh; /* 貼り付いてから構図が決まるまで。縮んでいくところを画面の中で見せる */
           hold = 0.8 * vh; /* 止まる長さ。1回のスワイプでは通り過ぎない長さ */
+          pull = 0.5 * vh; /* #881 追加修正：止まったあと、横並びまで引く長さ */
+          rest = 0.15 * vh; /* 横並びになってから流れ始めるまで。着地を見せる */
           animOn = true;
         }
       }
@@ -136,9 +159,9 @@
     if (panel) panel.classList.toggle('fg-anim', animOn);
     if (hero) {
       hero.classList.toggle('fg-pin', hold > 0);
-      hero.style.setProperty('--fg-stick', stick + 'px'); hero.style.setProperty('--fg-hold', enter + hold + 'px');
+      hero.style.setProperty('--fg-stick', stick + 'px'); hero.style.setProperty('--fg-hold', enter + hold + pull + rest + 'px');
     }
-    st = { s, ps, stick, enter, hold };
+    st = { s, ps, stick, enter, hold, pull, rest };
     measure(); render();
   };
   fit();

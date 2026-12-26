@@ -42,6 +42,8 @@
  *   - #743：3段階のそれぞれに実画面の画像（public/assets/img/prep/。端末の枠なし・角丸と影だけ）。PC 幅は言葉の右、スマホ幅は言葉の下。
  *     PC 幅は 500px 以上、スマホ幅は面の実寸（387px）の 0.9 倍以上で表示する（W12）。見出し・キャプションは戻さない（W2・W6）。引用・1行説明・副文の凍結文は W2・W3。
  *   - #755：3枚は同寸・同比率（9:19.5）のスマホ画面（W12）、副文は PC 幅で3行・文言不変（W16）、「現在のご案内」と比較表の間を詰める（W17）。W12 の #743 の寸法は置き換えた。
+ *   - #881：W24＝入る区間の振り付け（縮みの前倒し・左への滑り込み・ノートPC の横移動・2台同時の着地）を進み具合ごとに実測する。
+ *     W25＝止まったあと、画面の中で横並び（スマホが左に小さく・ノートPC が大きい）まで引いてから流れる（追加修正）。
  *   - #753：スクロール中はレイアウトを測らず transform・opacity だけを書き換える。影は box-shadow（filter を使わない。W5d・W14）。
  *     アドレスバーの伸縮で見本が飛ばない（W15）。
  * 使い方: node tests/browser/verify-prep-landing.cjs [--shots <dir>]
@@ -399,7 +401,7 @@ const SHELF_A = 'できます。FishGateでは、普段使っている翻訳の�
         const settle = () => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
         window.scrollTo({ top: 0, behavior: 'instant' }); await settle();
         const ctaGap = pn.getBoundingClientRect().top - act.getBoundingClientRect().bottom;
-        for (let y = 0; y <= 1500; y += 10) {
+        for (let y = 0; y <= 2200; y += 10) { /* #881 追加修正：引いて流れ出すところまで */
           window.scrollTo({ top: y, behavior: 'instant' }); await settle();
           const P = pn.getBoundingClientRect(), a = ph.getBoundingClientRect(), c = pc.getBoundingClientRect(), k = a.width / ph.offsetWidth;
           rows.push({ y: window.scrollY, g: [a.left, a.top, a.width, c.left, c.top, c.width, P.top], rel: [a.left - P.left, a.top - P.top, a.width, c.left - P.left, c.top - P.top, c.width], op: +getComputedStyle(pc).opacity, k,
@@ -422,7 +424,33 @@ const SHELF_A = 'できます。FishGateでは、普段使っている翻訳の�
         h0 > 0 && h1 < R.length - 1 && holdPx >= 0.7 * mo.vh && diff('rel', 0, h0) >= 20 && diff('rel', h1, R.length - 1) >= 20 && step < 15 && R.every((x) => x.inView && x.over <= 0) && R.slice(h0).every((x) => x.inPanel), note);
       check(`W23 ${label}幅（${w}×${h}）：動きの量。開始は中央（ずれ 1px 以内）で画面の幅の 90% 以上のスマホ（ノートPC は見えない）、止まるまでに幅が 30% 以上縮み、40px 以上左へ寄り、ノートPC が現れる（#879 追加要件）`,
         w0 >= 0.9 * w && Math.abs(R[0].g[0] + w0 / 2 - w / 2) <= 1 && R[0].op === 0 && 1 - w1 / w0 >= 0.3 && shift >= 40 && hold[0].op === 1, note);
-      if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); for (const [nm, y] of [['start', 0], ['mid', R[h0].y / 2], ['hold', (R[h0].y + R[h1].y) / 2], ['after', R[h1].y + 150]]) { await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), y); await page.waitForTimeout(350); await page.screenshot({ path: path.join(SHOTS, `prep-scroll-${nm}-${w}x${h}.png`) }); } }
+      /* #881 W24：入る区間の振り付け。止まる位置を 1px 単位で求め（止まった構図との差が 0.02px 以上になる最初の所）、進み具合（スクロール量の割合）ごとに実測する */
+      const en = await page.evaluate(async ([yHold, yFrom]) => {
+        const ph = document.querySelector('.fg-phone'), pc = document.querySelector('.fg-pcfit');
+        const at = async (y) => { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))); const a = ph.getBoundingClientRect(), c = pc.getBoundingClientRect(), P = document.querySelector('.fg-panel').getBoundingClientRect(); return { k: a.width / ph.offsetWidth, cx: a.left + a.width / 2, bottom: a.bottom - P.top, op: +getComputedStyle(pc).opacity, right: c.right, pcW: c.width, pcBottom: c.bottom - P.top }; };
+        const end = await at(yHold); let still = yFrom;
+        for (; still > 0; still--) { const v = await at(still - 1); if (Object.keys(end).some((k) => Math.abs(v[k] - end[k]) >= (k === 'k' || k === 'op' ? 0.0002 : 0.02))) break; }
+        const rows = []; for (const p of [0, 0.25, 0.5, 0.75, 0.9, 1]) rows.push({ p, ...(await at(Math.round(still * p))) });
+        return { still, end, rows, shadow: getComputedStyle(pc, '::after').backgroundImage !== 'none' };
+      }, [(R[h0].y + R[h1].y) / 2, R[h0].y + 20]);
+      const E = en.end, Z = en.rows[0], T = en.rows.map((v) => ({ p: v.p, k: +v.k.toFixed(3), cx: +v.cx.toFixed(1), shrunk: +((Z.k - v.k) / (Z.k - E.k)).toFixed(3), moved: +((Z.cx - v.cx) / (Z.cx - E.cx)).toFixed(3), op: +v.op.toFixed(3), pcX: +(v.right - E.right).toFixed(1), pcLeft: +((v.right - E.right) / (Z.right - E.right)).toFixed(3), pcK: +(v.pcW / E.pcW).toFixed(3), pcY: +(v.pcBottom - E.pcBottom).toFixed(1) }));
+      const [, , t50, t75, t90, t100] = T;
+      check(`W24 ${label}幅（${w}×${h}）：入る区間の振り付け。スマホは半分の時点で縮みの 60% 以上・左移動の 50% 以上が済む。ノートPC は右から 100px 以上滑り込み、進み具合 0.75 で不透明度 0.85 以上・横移動の残り 25% 以下、下端は最終位置から 16px 以内。0.9 では2台ともまだ動いていて（残り 1〜10%）、1.0 で同時に最終の構図（ずれ 1px・倍率 0.01 以内）。行き過ぎて戻らない。ノートPC に接地影（#881）`,
+        t50.shrunk >= 0.6 && t50.moved >= 0.5 && T[0].pcX >= 100 && t75.op >= 0.85 && t75.pcLeft <= 0.25 && T.every((v) => Math.abs(v.pcY) <= 16)
+        && [1 - t90.moved, t90.pcLeft].every((v) => v >= 0.01 && v <= 0.1)
+        && Math.abs(en.rows[5].cx - E.cx) <= 1 && Math.abs(t100.pcX) <= 1 && Math.abs(t100.pcY) <= 1 && Math.abs(t100.k - E.k) <= 0.01 && Math.abs(t100.pcK - 1) <= 0.01 && t100.op === 1
+        && T.slice(1).every((v, i) => v.k <= T[i].k && v.moved >= T[i].moved && v.pcX <= T[i].pcX) && en.shadow, JSON.stringify({ still: en.still, rows: T }));
+      /* #881 追加修正 W25：止まる区間のあと、もう一度止まる区間（横並びの構図）を実測から求める */
+      let e0 = h1 + 1, e1 = h1 + 1;
+      for (let i = h1 + 1; i < R.length; i++) { let j = i; while (j + 1 < R.length && diff('g', i, j + 1) < 0.5) j++; if (R[j].y - R[i].y > R[e1].y - R[e0].y) { e0 = i; e1 = j; } }
+      const F = R[e1].g, H = hold[0].g, mids = R.slice(h1, e0 + 1), phC = (g) => g[0] + g[2] / 2, at90 = mids[Math.floor((mids.length - 1) * 0.9)].g;
+      const left90 = [(phC(at90) - phC(F)) / (phC(H) - phC(F)), (at90[4] - F[4]) / (H[4] - F[4])]; /* スマホの左移動・ノートPC の移動の残り */
+      const end = { phone: { x: +F[0].toFixed(1), y: +F[1].toFixed(1), w: +F[2].toFixed(1), pct: +(F[2] / w).toFixed(3) }, pc: { x: +F[3].toFixed(1), y: +F[4].toFixed(1), w: +F[5].toFixed(1), pct: +(F[5] / w).toFixed(3), center: +(F[3] + F[5] / 2).toFixed(1) }, holdPc: +H[5].toFixed(1), pull: [R[h1].y, R[e0].y], rest: [R[e0].y, R[e1].y], left90: left90.map((v) => +v.toFixed(3)) };
+      check(`W25 ${label}幅（${w}×${h}）：止まったあと、貼り付いたまま横並びまで引く。スマホは画面の幅の 20〜30% で左端に、ノートPC は 75% 以上で止まる構図より大きく、中心は画面の中央から 10px 以内。スマホが隠すのはノートPC の幅の 25% 以下。引く間はパネルが画面に対して動かず、縮みは半分の時点で 60% 以上、2台は同時に着地し（9割の時点で残り 1〜10%）、横並びで画面の高さの 10% 以上止まってから次へ流れる（#881 追加修正）`,
+        end.phone.pct >= 0.2 && end.phone.pct <= 0.3 && F[0] >= 16 && F[0] <= 32 && end.pc.pct >= 0.75 && F[5] > H[5] && Math.abs(end.pc.center - w / 2) <= 10 && (F[0] + F[2] - F[3]) / F[5] <= 0.25
+        && mids.every((x) => Math.abs(x.g[6] - H[6]) < 0.5 && x.op === 1) && mids.slice(1).every((x, i) => x.g[2] <= mids[i].g[2] + 0.01 && x.g[5] >= mids[i].g[5] - 0.01)
+        && (H[2] - mids[Math.round((mids.length - 1) / 2)].g[2]) / (H[2] - F[2]) >= 0.6 && left90.every((v) => v >= 0.01 && v <= 0.1) && R[e1].y - R[e0].y >= 0.1 * mo.vh && R[R.length - 1].g[6] < F[6] - 20, JSON.stringify(end));
+      if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); for (const [nm, y] of [['start', 0], ['mid', R[h0].y / 2], ['hold', (R[h0].y + R[h1].y) / 2], ['pull', (R[h1].y + R[e0].y) / 2], ['end', R[e1].y], ['after', R[e1].y + 150]]) { await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), y); await page.waitForTimeout(350); await page.screenshot({ path: path.join(SHOTS, `prep-scroll-${nm}-${w}x${h}.png`) }); } }
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       }
       check(`W5b ${label}幅（${w}×${h}）：PC は ブラウザ窓（信号色の3つのボタン・アドレスバー）・カメラ・ヒンジ・本体を持ち、スマホは ステータス表示・Dynamic Island・側面のボタン（左右）を持つ`, dev.dots === 3 && dev.chrome && /prep\/jhn\/1-1-3/.test(dev.addr) && dev.base && dev.cam && dev.hinge && dev.status && dev.statusText === '9:41' && dev.island && dev.sideL && dev.sideR, JSON.stringify(dev));
@@ -489,7 +517,7 @@ const SHELF_A = 'できます。FishGateでは、普段使っている翻訳の�
         const before = new Map([...panel.querySelectorAll('*')].map((e) => [e, e.style.cssText]));
         const mo = new MutationObserver((ms) => { for (const m of ms) { const e = m.target, was = before.get(e) || ''; const tmp = document.createElement('i'); tmp.style.cssText = was; for (const p of new Set([...e.style, ...tmp.style])) if (e.style.getPropertyValue(p) !== tmp.style.getPropertyValue(p)) writes.add(p); } });
         mo.observe(panel, { subtree: true, attributes: true, attributeFilter: ['style'] });
-        for (let i = 0; i <= 30; i++) { window.scrollTo({ top: window.innerWidth <= 760 ? 28 * i : c - (0.95 - 0.45 * i / 30) * vh, behavior: 'instant' }); await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))); }
+        for (let i = 0; i <= 30; i++) { window.scrollTo({ top: window.innerWidth <= 760 ? 60 * i : c - (0.95 - 0.45 * i / 30) * vh, behavior: 'instant' }); await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))); }
         mo.disconnect(); undo.forEach((f) => f());
         window.scrollTo({ top: window.innerWidth <= 760 ? 80 : c - 0.7 * vh, behavior: 'instant' }); await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
         return { reads: [...new Set(reads)], writes: [...writes].sort(), filter: getComputedStyle(document.querySelector('.fg-phone')).filter };

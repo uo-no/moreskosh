@@ -1,5 +1,7 @@
 # FishGate LP（/prep）冒頭見本：スマホ幅で画面の中に一度止まる（#879）
 
+> 2026-12-26 追記：入る区間の動き（緩急・ノートPC の現れ方）は [#881](fishgate-lp-mobile-entry.md) で置き換えた。止まり方と構図はこの文書のまま。
+
 Change Type: UX。文言・CTA・入口、PC 幅（761px 以上）、core / FROZEN 層は変更なし。
 [#877](fishgate-lp-mobile-hold.md) の「枠の中でだけ止まる」形を置き換えた（枠は指のとおりに流れ続けるので、画面の中では止まって見えなかった）。
 
