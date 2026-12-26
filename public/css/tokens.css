@@ -176,11 +176,11 @@
     --pastel-heat-2: #86b0d3;
     --pastel-heat-3: #5a8dba;
     --pastel-heat-4: var(--pastel-fathers);
-    /* BiBlue（/biblue、キュー #865）：青は棚・背表紙・しおりの差し色だけ。値は上と下の青を使い回す */
-    --biblue-board:  var(--pastel-heat-2);
-    --biblue-pale:   var(--pastel-fig-bg-circle);   /* まだの本・ステップ */
-    --biblue-done:   var(--pastel-fathers);         /* 終えた本・ステップ */
-    --biblue-ribbon: var(--pastel-fig-blue-deep);   /* しおり */
+    /* BiBlue（/biblue、キュー #865・#866）：海・道・丸の青。値は上と下の青を使い回す。土地の色は下のキャラの差し色から選ぶ（app/biblue/biblue-map.js の LOOK） */
+    --biblue-sea:    var(--pastel-fig-bg-circle);
+    --biblue-shore:  var(--pastel-heat-1);
+    --biblue-done:   var(--pastel-fathers);         /* 通った丸・道 */
+    --biblue-here:   var(--pastel-fig-blue-deep);   /* 現在地 */
     /* キャラの色（#852）：キャラはこの色だけで描く。色値はここにだけ書き、増やさない（検査：tests/verify-pastel-character.cjs） */
     --pastel-fig-skin-1: #FFD9B3;
     --pastel-fig-skin-2: #F0B27A;
