@@ -298,7 +298,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-device-check-869.md](fishgate-device-check-869.md)（FishGate iPhone 実機確認の残り、#869：3問の答えを既存アカウントでも反映、言語のタブ、最初の箇所の自動チップ、戻ると今の箇所の行、メモのボタンの置き場所、案内と未選択の知らせの出し方）
 - [fishgate-lp-flow.md](fishgate-lp-flow.md)（FishGate LP（/prep）、#731：機能説明から備えの流れへ。冒頭の副文を凍結文に、冒頭を締めてボタンを最初の一画面に、見本画面を現在のワークスペースに差し替え、「こんな備えに」3項目＋「備えの流れ」3段階＋スポルジョンの引用2つ（第五講・第二十七講）。見本の板4枚は外した。テストの期待値変更の理由つき）
 - [fishgate-lp-hero-start.md](fishgate-lp-hero-start.md)（FishGate LP（/prep）、#756：開いた直後の見本のスマホが左に寄って小さく出る不具合を直し、開始の大きさを一段上げた。終了の構図は同じ）
-- [fishgate-lp-mobile-entry.md](fishgate-lp-mobile-entry.md)（FishGate LP（/prep）、#881：スマホ幅の見本の入る区間。スマホは先に縮んでから左下へ滑り込み、ノートPC は右から滑り込んで、2台が同時に着地する。止まり方と構図は [#879](fishgate-lp-mobile-pin.md) のまま）
+- [fishgate-lp-mobile-entry.md](fishgate-lp-mobile-entry.md)（FishGate LP（/prep）、#881：スマホ幅の見本の入る区間。スマホは先に縮んでから左下へ滑り込み、ノートPC は右から滑り込んで、2台が同時に着地する。止まったあとは画面の中で横並びまで引いてから次へ流れる。止まり方と読む構図は [#879](fishgate-lp-mobile-pin.md) のまま）
 - [fishgate-ot-ja1955.md](fishgate-ot-ja1955.md)（FishGate 旧約の材料に口語訳、#730：旧約の「読む」「1節ずつ比べる」に内蔵の口語訳を足す。旧約データの実測（口語訳39書あり・WEB旧約なし）、ヘブライ語を持たないアカウントにもタブが出る、既定の扱いと判断理由、テスト期待値の変更理由）
 - [fishgate-lxx-swete-data.md](fishgate-lxx-swete-data.md)（FishGate LXX 1：Swete 版39書のデータ生成、#756。データの形・形態の付与率・転記ノイズの修正・節対応の作り方と未解決の範囲・ファイル数の残り・#757 #758 への申し送り）
 - [fishgate-lxx-display.md](fishgate-lxx-display.md)（FishGate LXX 2：表示、#757。旧約の「読む」「1節ずつ」に七十人訳（LXX）を足す。節の並べ方の決まり・画面の文言・既存の面の実測・検査・未確認）
