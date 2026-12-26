@@ -47,8 +47,8 @@ async function newPage(browser, local, { ua, touch, session, gsi = 'ok', vp } = 
   if (touch) await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }));
   await ctx.route(SITE + '/**', async (r) => {
     const u = new URL(r.request().url());
-    const res = await r.fetch({ url: local + u.pathname + u.search, maxRedirects: 0 });
-    await r.fulfill({ response: res });
+    try { await r.fulfill({ response: await r.fetch({ url: local + u.pathname + u.search, maxRedirects: 0 }) }); }
+    catch (e) { if (!st.closed) throw e; }   /* 画面を閉じた後に届いた応答だけは捨てる */
   });
   await ctx.route('https://accounts.google.com/**', (r) => { st.gsi++; return gsi === 'ok' ? r.fulfill({ status: 200, contentType: 'text/javascript', body: GSI }) : r.abort(); });
   await ctx.route(SB + '/**', (r) => {
@@ -69,6 +69,8 @@ async function newPage(browser, local, { ua, touch, session, gsi = 'ok', vp } = 
   });
   if (session) await ctx.addInitScript(({ k, s }) => { localStorage.setItem(k, s); localStorage.setItem('acct_last_used_v1', String(Date.now())); localStorage.setItem('acct_last_touch_v1', String(Date.now())); }, { k: STORAGE_KEY, s: sessionJson() });
   const page = await ctx.newPage();
+  const close = ctx.close.bind(ctx);
+  ctx.close = () => { st.closed = true; return close(); };
   page.errors = []; page.csp = []; page.urls = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
   page.on('console', (m) => { if (/Content Security Policy|Refused to/.test(m.text())) page.csp.push(m.text()); });
