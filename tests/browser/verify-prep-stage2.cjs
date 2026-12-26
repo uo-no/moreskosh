@@ -141,7 +141,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       check('A2 ナビの下には何もない', below.length === 0, JSON.stringify(below));
       const dock = await rectOf(page, '#cmp-dockl');
       const more = await rectOf(page, '#cmp-dockl .cmp-more-b');
-      const noBack = !(await visible(page, '#cmp-dockl .cmp-linkback'));
+      const noBack = !(await visible(page, '#cmp-backrow'));
       const navLabels = await texts(page, '#cmp-mnav a, #cmp-mnav button');
       check('A3 ナビの行：左に丸い「…」、右にナビのピル（ホーム／読む／書き出す。#775）。戻る先が無いので戻るは出ない',
         dock && more && nav && more.right <= nav.left + 1 && Math.abs(more.bottom - nav.bottom) < 6 && noBack && ['ホーム', '読む', '書き出す'].every((x) => navLabels.some((t) => t.includes(x))) && navLabels.filter((t) => /検索/.test(t)).length === 0,
@@ -243,10 +243,10 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const page = await ctx.newPage();
       page.on('pageerror', (e) => errors.push(e.message));
       await openWs(page, base + '/prep/jhn/1-14?s=' + encodeURIComponent('/ja/search/λόγος?fg=/prep/jhn/1-1') + '&w=14.3');
-      const r = await page.evaluate(() => { const d = document.querySelector('#cmp-dockl'); const k = [...d.children].filter((x) => x.getClientRects().length); return k.map((x) => x.classList.contains('cmp-more-b') ? 'more' : x.classList.contains('cmp-linkback') ? 'back' : '?'); });
+      const r = await page.evaluate(() => ['#cmp-backrow', '#cmp-dockl'].flatMap((q) => [...document.querySelector(q).children].filter((x) => x.matches('a, button') && x.getClientRects().length).map((x) => x.classList.contains('cmp-more-b') ? 'more' : x.classList.contains('cmp-linkback') ? 'back' : '?')));
       const nav = await rectOf(page, '#cmp-mnav');
       const more = await rectOf(page, '#cmp-dockl .cmp-more-b');
-      check('A3 戻る先があるときだけ「…」の左に戻るボタン1つ（「…」は残る）', r.join() === 'back,more' && more.right <= nav.left + 1, JSON.stringify(r));
+      check('A3 戻る先があるときだけ、画面の上の行に戻るボタン1つ（#869 で「…」の左から移した。「…」は残る）', r.join() === 'back,more' && more.right <= nav.left + 1, JSON.stringify(r));
       await ctx.close();
     }
     /* PC 幅の作業台：読む・比較・語義（スクリーンショット） */

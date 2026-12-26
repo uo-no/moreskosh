@@ -80,6 +80,13 @@ async function answer(page, { langs, imp, look }) {
   await page.click('#st-next');
 }
 
+/* #869：「進む」はいつも押せる。選ばないまま押すと、知らせが出て進まない（押す前は出ていない） */
+async function stuck(page, n) {
+  const before = await page.textContent(`#st-q${n}-msg`);
+  await page.click('#st-next');
+  return before === '' && (await page.isVisible(`#st-q${n}`)) && /選んでください/.test(await page.textContent(`#st-q${n}-msg`));
+}
+
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
@@ -111,12 +118,12 @@ async function answer(page, { langs, imp, look }) {
     await shot(page, 'sp-q1');
     await page.locator('input[name=lang][value=ja]').uncheck();
     await page.locator('input[name=lang][value=grc]').uncheck();
-    check('S2 1つも選ばないと進めない（理由の文あり）', (await page.$eval('#st-next', (b) => b.disabled)) && /1つ以上/.test(await page.textContent('#st-q1-msg')));
+    check('S2 1つも選ばないと進めない（理由の文あり）', (await stuck(page, 1)) && /1つ以上/.test(await page.textContent('#st-q1-msg')));
     await page.locator('input[name=lang][value=ja]').check();
     await page.locator('input[name=lang][value=grc]').check();
     await page.click('#st-next');
     check('S2 Q2 の文言と進行（2 / 3）。戻れる', (await page.textContent('#st-q2-h')) === 'いつも使う訳を取り込みますか？' && (await page.textContent('#st-prog')) === '2 / 3' && /取り込む[\s\S]*あとで/.test(await page.textContent('#st-q2')) && !(await page.$eval('#st-back', (b) => b.hidden)));
-    check('S2 Q2 は選ぶまで進めない', await page.$eval('#st-next', (b) => b.disabled));
+    check('S2 Q2 は選ぶまで進めない', await stuck(page, 2));
     await shot(page, 'sp-q2');
     await page.click('#st-back');
     check('S2 戻ると Q1（回答は保たれる）', (await page.textContent('#st-prog')) === '1 / 3' && (await page.locator('input[name=lang][value=grc]').isChecked()));
@@ -212,7 +219,7 @@ async function answer(page, { langs, imp, look }) {
       await p.waitForSelector('#st-in:not([hidden])');
       await p.waitForSelector('#st-trial:not([hidden])');
       check('S7 ログイン済み・未開始：「2週間無料ではじめる」と添え書き。登録の主ボタンは出ない', (await p.textContent('#st-trial')) === '2週間無料ではじめる' && (await p.isVisible('#st-trial-note')) && !(await p.isVisible('#st-save')) && !(await p.isVisible('#st-login')));
-      check('S4 Q2「取り込む」：取り込みがワークスペースの「記録」でできる旨を添える', (await p.isVisible('#st-import-note')) && /取り込みは、ワークスペースの「記録」でできます/.test(await p.textContent('#st-import-note')));
+      check('S4 Q2「取り込む」：手元の訳をワークスペースの「読むもの」「表示するもの」から持ち込める旨を添える', (await p.isVisible('#st-import-note')) && /手元の訳は、ワークスペースの「読むもの」「表示するもの」から持ち込めます/.test(await p.textContent('#st-import-note')));
       check('S7 ログイン済み案内（#703）：「カード登録なし。」だけで価格の行はなく、学生申告の案内は「登録のあと」の文', (await p.textContent('#st-trial-note')) === 'カード登録なし。' && !/¥1,000/.test(await p.textContent('#st-in')) && (await p.textContent('#st-in a[href="/account/student"]')) === '学生の方は、登録のあと申告だけで無料です');
       check('S7 押す前は回答キーが残る', !!(await ansOf(p)));
       await shot(p, 'pc-done-signedin');
@@ -317,7 +324,7 @@ async function answer(page, { langs, imp, look }) {
         && ['すでにお使いの聖書研究のソフトの横に', '紙の聖書や注解書の横に', 'まず、何ができるか見てみたい'].every((t) => q3txt.includes(t))
         /* #723：選択肢ごとの補足文は、対応表と食い違うので外し、問の下の効果の1行（選ぶ前は一般形）にした */
         && !q3txt.includes('1節ずつの比較と、語の意味から開きます') && (await p.textContent('#st-q3-eff')) === '選ぶと、最初の画面に置かれるものが決まります。'
-        && (await p.$eval('#st-next', (b) => b.disabled)) && (await p.textContent('#st-q3-msg')) === 'どれか1つ選んでください。');
+        && (await stuck(p, 3)) && (await p.textContent('#st-q3-msg')) === 'どれか1つ選んでください。');
       await shot(p, 'sp-q3-all');
       await c.close();
       /* 完成画面：バーなし・Q3 ごとの最初に開く面とチップ */
@@ -368,14 +375,14 @@ async function answer(page, { langs, imp, look }) {
         check('S11 旧回答（完了済み・look＝dist）：完成画面から再開でき、構成は書き換わらない（#723：チップは開く面（構成の左面＝比較）＋列＋右の面のタブ、原語の名前は「原語」）。バーは出ない。エラーなし', JSON.stringify(after) === JSON.stringify(cfgBefore) && JSON.stringify(await chipsOf(q)) === JSON.stringify(['1節ずつの比較', '原語', '文語訳', '分布']) && !(await q.isVisible('#st-bar')) && e.length === 0, JSON.stringify(await chipsOf(q)) + e.join('|'));
         await q.click('#st-redo');
         await q.click('#st-next'); await q.click('#st-next');
-        check('S11 旧回答：答えなおすと新しい Q3 で未選択から答え直せる', (await q.textContent('#st-q3-h')) === '聖書研究で、横に何を置きますか？' && (await q.$$eval('input[name=side]', (l) => l.every((x) => !x.checked))) && (await q.$eval('#st-next', (b) => b.disabled)));
+        check('S11 旧回答：答えなおすと新しい Q3 で未選択から答え直せる', (await q.textContent('#st-q3-h')) === '聖書研究で、横に何を置きますか？' && (await q.$$eval('input[name=side]', (l) => l.every((x) => !x.checked))) && (await stuck(q, 3)));
         await c4.close();
       }
       {
         const { c4, q, e } = await legacy({ v: 1, step: 3, langs: ['ja', 'grc'], others: [], imp: 'later', look: 'dist', done: false, applied: false }, null);
         await q.waitForSelector('#st-q3:not([hidden])');
         const checked = await q.$$eval('input[name=side]', (l) => l.filter((x) => x.checked).length);
-        check('S11 旧回答（未完了・look＝dist）：新しい Q3 が出て、旧い選択は持ち越さない（未選択で進めない）。エラーなし', checked === 0 && (await q.$eval('#st-next', (b) => b.disabled)) && (await q.textContent('#st-prog')) === '3 / 3' && e.length === 0, e.join('|'));
+        check('S11 旧回答（未完了・look＝dist）：新しい Q3 が出て、旧い選択は持ち越さない（未選択で進めない）。エラーなし', checked === 0 && (await stuck(q, 3)) && (await q.textContent('#st-prog')) === '3 / 3' && e.length === 0, e.join('|'));
         await c4.close();
       }
       {
@@ -400,7 +407,7 @@ async function answer(page, { langs, imp, look }) {
         const { c4, q, e } = await legacy({ v: 1, step: 2, langs: ['other'], others: ['es'], imp: null, side: null, done: false, applied: false }, null);
         await q.waitForSelector('#st-q1:not([hidden])');
         const n0 = await q.$$eval('input[name=lang]:checked', (l) => l.length);
-        check('S12 旧回答（未完了・other だけ）：Q1 から出て未選択、進めない。エラーなし', n0 === 0 && (await q.$eval('#st-next', (b) => b.disabled)) && (await q.textContent('#st-prog')) === '1 / 3' && e.length === 0, e.join('|'));
+        check('S12 旧回答（未完了・other だけ）：Q1 から出て未選択、進めない。エラーなし', n0 === 0 && (await stuck(q, 1)) && (await q.textContent('#st-prog')) === '1 / 3' && e.length === 0, e.join('|'));
         await q.locator('input[name=lang][value=en]').check();
         check('S12 選び直すと進める', !(await q.$eval('#st-next', (b) => b.disabled)));
         await c4.close();

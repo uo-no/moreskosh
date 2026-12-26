@@ -1846,9 +1846,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         m0.b === 'true' && m0.units === '' && m0.mats === 'greek,tr:JA1955,tr:WEB' && m1.open && m1.rows === 'JA1955,BUN,WEB' && m1.gk === 0 && esc && m2.mats === 'tr:JA1955,tr:BUN,tr:WEB' && m2.stored === m2.mats && m2.rows === 'JA1955,BUN,WEB' && !m.page.errors.length,
         JSON.stringify({ m0, m1, esc, m2 }) + m.page.errors.join('|'));
       await setRead(m.page, 0, 'da');
-      const m3 = await m.page.evaluate(() => { const p = document.querySelector('.cmp-pane[data-idx="0"]'); return { u: window.__compare.visibleUnits().join(), b: p.querySelectorAll('.cmp-rtab').length, mb: (p.querySelector('.cmp-mat-b') || {}).textContent.trim(), mat: p.querySelectorAll('.cmp-tmenu input[name="cmp-mat"]').length, da: p.querySelectorAll('.da-sentence').length }; });
-      /* #719：スマホは1行の [材料名 ▾][読む｜比較]。タブの名前は「読む」のまま、選んだものは材料のボタンに出る */
-      check('#666→#719 モバイル：[材料 ▾] のシートで文の構造を選べ（ボタンに「文の構造」。#775：［本文｜1節ずつ］の切り替えは無い）、比べるものの段は出さない', m3.u === 'read' && m3.b === 0 && m3.mb === '文の構造' && m3.mat === 0 && m3.da > 0 && !m.page.errors.length, JSON.stringify(m3));
+      const m3 = await m.page.evaluate(() => { const p = document.querySelector('.cmp-pane[data-idx="0"]'); return { u: window.__compare.visibleUnits().join(), b: p.querySelectorAll('.cmp-rtab').length, mb: (p.querySelector('.cmp-ltab.is-cur .cmp-ltab-s') || { textContent: '' }).textContent, mat: p.querySelectorAll('.cmp-tmenu input[name="cmp-mat"]').length, da: p.querySelectorAll('.da-sentence').length }; });
+      /* #719→#869：スマホは1行の［言語のタブ］。文の構造は言語ではないので、ギリシャ語のタブに小さく添える */
+      check('#666→#719 モバイル：[材料 ▾] のシートで文の構造を選べ（ギリシャ語のタブに「文の構造」が添う（#869）。#775：［本文｜1節ずつ］の切り替えは無い）、比べるものの段は出さない', m3.u === 'read' && m3.b === 0 && m3.mb === '文の構造' && m3.mat === 0 && m3.da > 0 && !m.page.errors.length, JSON.stringify(m3));
       await m.ctx.close();
     }
   }

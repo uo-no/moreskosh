@@ -595,7 +595,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     await page.click('.cmp-pane .cmp-mat-b');
     await page.click(`.cmp-pane input[name="cmp-otread"][value="mine:${KO}"]`);
     await settle(page);
-    check('I9 スマホ幅：材料シートで取り込んだ訳を選ぶと、その訳を読む（シートは閉じる）', (await page.$eval('.cmp-pane .cmp-mat-b', (b) => b.textContent.trim())) === KO && (await page.$$eval('.cmp-pane .cmp-sheet-p', (xs) => xs.every((x) => x.hidden))), await page.$eval('.cmp-pane .cmp-mat-b', (b) => b.textContent.trim()));
+    check('I9 スマホ幅：材料シートで取り込んだ訳を選ぶと、その訳を読む（シートは閉じる）', (await page.$eval('.cmp-pane .cmp-ltab.is-cur .cmp-ltab-n', (b) => b.textContent.trim())) === KO && (await page.$$eval('.cmp-pane .cmp-sheet-p', (xs) => xs.every((x) => x.hidden))), await page.$eval('.cmp-pane .cmp-ltab.is-cur .cmp-ltab-n', (b) => b.textContent.trim()));
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     const headOver = await page.$eval('.cmp-pane .cmp-pane-h', (h) => h.scrollWidth - h.clientWidth);
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (xs) => xs.map((x) => x.textContent.trim()).filter(Boolean));
@@ -686,7 +686,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const ja = JA(1);
     const rd = await trRows(page, 'otread');
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    check('J7 スマホ幅：口語訳を選ぶと材料の名前は「口語訳」、9節が口語訳のとおり出て、横にはみ出さない', (await page.$eval('.cmp-pane .cmp-mat-b', (b) => b.textContent.trim())) === '口語訳' && rd.length === 9 && rd.every((r) => r.t[0] === ja[String(r.v)]) && over <= 0, `${over}px`);
+    check('J7 スマホ幅：口語訳を選ぶと今のタブは「口語訳」、9節が口語訳のとおり出て、横にはみ出さない', (await page.$eval('.cmp-pane .cmp-ltab.is-cur .cmp-ltab-n', (b) => b.textContent.trim())) === '口語訳' && rd.length === 9 && rd.every((r) => r.t[0] === ja[String(r.v)]) && over <= 0, `${over}px`);
     await shot(page, 'phone-deu-1-read-ja1955');
     await openTab(page, 'cmp'); await settle(page);
     await shot(page, 'phone-deu-1-compare-ja1955');

@@ -11,7 +11,9 @@
  * 既に構成が保存された端末では、書き換える前に確認する（変えない選択もできる）。
  * ワークスペースを開く直前に回答キーを削除する（構成は残す）。登録の途中で離れたときは回答キーを残し、完成画面から再開する。
  * 既に使える状態（学生・モニター・契約・トライアル中）のアカウントがこの画面を開いたときは、アンケートを出さずホーム（dashboard）へ送る（従来どおり）。
- *   完成画面でログインして使える状態になったとき（登録の直後）は、ホームを通さずワークスペースへ。
+ *   ただし、3問に答え終えてからログインした人（既存のアカウントを含む）は、答えを捨てずに完成画面の続きからワークスペースへ直接（#869）。
+ * #869：完成画面が「1節ずつの比較」を見せたときは、スマホ幅でも比較を開いた形で始める（箇所の URL に #m=cmp を付ける。最初の1回だけ）。
+ *   設定の保存先が「アカウント」で、アカウントに保存済みの並びがあるときは、変えるかどうかを聞いてから開く（無言で書き換えない・無言で答えを捨てない）。
  * 解析・推論はしない。回答を構成の材料名へ置き換えるだけ（訳の語義選びや言語の自動判定はしない）。
  */
 (function () {
@@ -98,14 +100,20 @@
   }
   /* 構成へ書く。既にある構成は、材料・「読む」の選択・右の面の初期タブだけを替え、ほかの設定（配置・文字サイズ等）は触らない。
      材料が1つも決まらなかったとき（旧回答で other だけ等）は、材料と「読む」を書かない（未判定を埋めない） */
-  function writeConfig(p) {
-    const cur = readConfig();
+  /* #869：いつも読む言語 → スマホの本文の上のタブ（構成の tabs。形は compare-page.js の tabsFrom が読む形） */
+  function tabsOf(a) {
+    return [a.langs.includes('grc') ? 'greek' : null, a.langs.includes('ja') ? TR_OF.ja : null, a.langs.includes('en') ? TR_OF.en : null].filter(Boolean);
+  }
+  function writeConfig(p, base) {
+    const cur = base || readConfig();
     const c = cur || { layout: '2h', panes: ['text', 'insp'], uiv: 615, rv: 666 };
     if (p.mats.length) {
       c.mats = p.mats; c.read = p.read;
       /* #723：最初の列の並びは回答どおりに保つ（作業台が既定の並び替えをしない）。旧回答の並びは従来どおり */
       if (p.keep) c.matsKeep = true; else delete c.matsKeep;
     }
+    const tabs = tabsOf(ans);
+    if (tabs.length) c.tabs = tabs;
     c.insp = p.insp;
     /* 左面の初期タブ：構成の panes（左の本文面の単位。read／text）と、スマホの本文の初期タブ（m.lane）に持つ。新しい項目は足さない。
        配置・インスペクタの位置・ほかの面の単位は触らない（もう一方の本文面が left を持っていたら入れ替える） */
@@ -122,6 +130,7 @@
       c.m = Object.assign({}, c.m || {}, { lane: p.left, text: p.left });
     }
     try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (_) { /* 静寂 */ }
+    return c;
   }
 
   /* ───────── 画面の状態 ───────── */
@@ -193,15 +202,14 @@
       : `選ぶと、最初の画面に本文（${COL_NAME[p.read] || '本文'}）が置かれます。比較には${colsText(p.mats)}が並びます。`;
   }
   function syncEffect(n) { const el = $(`st-q${n}-eff`); if (el) el.textContent = effectText(n); }
-  function syncNext() {
-    const n = ans.step;
-    let ok = true, why = '';
-    if (n === 1) { ok = ans.langs.length > 0; why = ok ? '' : '使う言語を1つ以上選んでください。'; }
-    if (n === 2) { ok = ans.imp !== null; why = ok ? '' : 'どちらかを選んでください。'; }
-    if (n === 3) { ok = ans.side !== null; why = ok ? '' : 'どれか1つ選んでください。'; }
-    $('st-next').disabled = !ok;
-    msg(`st-q${n}-msg`, why, false);
+  /* #869：未選択の知らせは、選ばないまま進もうとしたときにだけ出す（開いた直後には出さない）。選ぶと消える */
+  function missing(n) {
+    if (n === 1 && !ans.langs.length) return '使う言語を1つ以上選んでください。';
+    if (n === 2 && ans.imp === null) return 'どちらかを選んでください。';
+    if (n === 3 && ans.side === null) return 'どれか1つ選んでください。';
+    return '';
   }
+  function syncNext() { $('st-next').disabled = false; msg(`st-q${ans.step}-msg`, '', false); }
 
   /* ───────── 入力 ───────── */
   document.querySelectorAll('input[name=lang]').forEach((i) => i.addEventListener('change', () => {
@@ -214,6 +222,8 @@
   $('st-back').addEventListener('click', () => { if (ans.step > 1) { ans.step -= 1; saveAnswers(ans); show(ans.step); } });
   $('st-next').addEventListener('click', () => {
     if ($('st-next').disabled) return;
+    const why = missing(ans.step);
+    if (why) { msg(`st-q${ans.step}-msg`, why, true); return; }
     if (ans.step < 3) { ans.step += 1; saveAnswers(ans); show(ans.step); return; }
     finish();
   });
@@ -368,7 +378,40 @@
   const REG_TTL = 24 * 60 * 60 * 1000;
   const regPending = () => { try { const t = Number(localStorage.getItem(REG_KEY)); return t > 0 && Date.now() - t < REG_TTL; } catch (_) { return false; } };
   const setReg = (on) => { try { if (on) localStorage.setItem(REG_KEY, String(Date.now())); else localStorage.removeItem(REG_KEY); } catch (_) { /* 静寂 */ } };
-  function openWorkspace() { clearAnswers(); setReg(false); location.assign(workspacePath()); }
+  function openWorkspace(promised) { clearAnswers(); setReg(false); location.assign(workspacePath() + (promised ? '#m=cmp' : '')); }
+  /* #869：使える状態になった後の開き方。設定の保存先が「アカウント」のとき、作業台は起動時にアカウントの構成で端末の構成を置き換える。
+     そこに保存済みの並びがあれば、答えに合わせて変えるかを先に聞く（変えるときはアカウント側へも書く） */
+  const SETTING_KEY = 'prep.compare_config';
+  let remoteCfg = null;
+  async function enterWorkspace() {
+    const cmp = viewOf().start === 'text';
+    remoteCfg = null;
+    if (ans.applied && A.getSaveTarget('prep') === 'account') {
+      try { const row = await A.settings.get(SETTING_KEY); remoteCfg = row && row.value && typeof row.value === 'object' && !Array.isArray(row.value) ? row.value : null; } catch (_) { remoteCfg = null; }
+    }
+    /* 並びが今の端末と同じなら聞かない（アカウント側は項目の順が変わりうるので、項目を並べ替えて比べる） */
+    const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
+    if (!remoteCfg || canon(remoteCfg) === canon(readConfig())) { openWorkspace(cmp); return; }
+    for (const id of ['st-trial', 'st-trial-note', 'st-used-note', 'st-plan', 'st-in-msg']) $(id).hidden = true;
+    $('st-acct-wait').hidden = true; $('st-out').hidden = true; $('st-in').hidden = false;
+    $('st-remote').hidden = false;
+    $('st-rm-yes').focus();
+  }
+  $('st-rm-yes').addEventListener('click', async () => {
+    $('st-rm-yes').disabled = true; $('st-in-msg').hidden = true;
+    const p = planOf(ans);
+    try {
+      await A.settings.put(SETTING_KEY, writeConfig(p, JSON.parse(JSON.stringify(remoteCfg))));
+      openWorkspace(p.left === 'text');
+    } catch (_) {
+      $('st-rm-yes').disabled = false;
+      msg('st-in-msg', '保存できませんでした。時間をおいてもう一度お試しください。', true); $('st-in-msg').hidden = false;
+    }
+  });
+  $('st-rm-no').addEventListener('click', () => {
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(remoteCfg)); } catch (_) { /* 静寂 */ }
+    openWorkspace(false);
+  });
   async function renderAccount() {
     $('st-acct-wait').hidden = false; $('st-out').hidden = true; $('st-in').hidden = true;
     let st = null;
@@ -378,14 +421,14 @@
     $('st-in').hidden = false;
     let acc;
     try { acc = await A.prepAccess(); } catch (_) { acc = { allowed: false, reason: 'unknown' }; }
-    if (acc && acc.allowed) { openWorkspace(); return; }
+    if (acc && acc.allowed) { await enterWorkspace(); return; }
     const offline = !acc || acc.reason === 'offline' || acc.reason === 'unknown';
     /* #723：「登録して開く」から登録して戻ってきた人は、トライアルを始めてそのまま開く（ボタンを2度押させない）。
        失敗したとき・印が無いとき（別の経路で登録済みの人）は、従来どおりボタンで始める */
     if (!offline && acc.trial === 'available' && regPending()) {
       setReg(false);
       $('st-in-msg').hidden = true;
-      try { await A.trial.start(); openWorkspace(); return; }
+      try { await A.trial.start(); await enterWorkspace(); return; }
       catch (_) { msg('st-in-msg', 'はじめられませんでした。下のボタンからもう一度お試しください。', true); $('st-in-msg').hidden = false; }
     }
     $('st-trial').hidden = offline || acc.trial !== 'available';
@@ -420,20 +463,21 @@
   $('st-trial').addEventListener('click', async (ev) => {
     const b = ev.currentTarget;
     b.disabled = true; b.textContent = 'はじめています…'; $('st-in-msg').hidden = true;
-    try { await A.trial.start(); openWorkspace(); }
+    try { await A.trial.start(); await enterWorkspace(); }
     catch (_) { b.disabled = false; b.textContent = '2週間無料ではじめる'; msg('st-in-msg', 'はじめられませんでした。時間をおいてもう一度お試しください。', true); $('st-in-msg').hidden = false; }
   });
 
   /* ───────── 起動 ───────── */
   async function boot() {
     if (A) {
-      /* 既に使える状態のアカウントは、アンケートを出さず dashboard へ（回答キーは開く直前に消す。登録の直後ではないのでホームへ） */
+      /* 既に使える状態のアカウントは、アンケートを出さず dashboard へ（回答キーは開く直前に消す）。
+         #869：3問に答え終えてからログインした人は送らない（下の完成画面の続き＝renderAccount が、答えの形でワークスペースを開く） */
       let st = null;
       try { st = await A.init(); } catch (_) { st = null; }
       if (st && st.user) {
         let acc = null;
         try { acc = await A.prepAccess(); } catch (_) { acc = null; }
-        if (acc && acc.allowed) { clearAnswers(); setReg(false); location.assign('/prep/dashboard'); return; }
+        if (acc && acc.allowed && !ans.done) { clearAnswers(); setReg(false); location.assign('/prep/dashboard'); return; }
       }
     }
     if (ans.done) showDone(); else show(ans.step);

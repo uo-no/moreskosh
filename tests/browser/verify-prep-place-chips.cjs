@@ -3,7 +3,7 @@
  * verify-prep-place-chips.cjs — FishGate 箇所チップ（キュー #727・#728）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
- *   C1. スマホ（390×844）：最初に開いたとき（端末に残した箇所の記録が無い）だけ、開いた箇所が1つチップになる。
+ *   C1. スマホ（390×844）：最初に開いた箇所は、押さなくてもチップになる（#869）。
  *       列は画面の上端、今の箇所のチップは濃い（aria-current）、右端にアバター、本文は列の下から始まる
  *   C2. 別の箇所へ移っても自動では増えない（履歴にしない）。現在地のチップは無くなる。
  *       「…」のメニューの「この箇所を残す」で足すと、そのチップが現在地になり、項目は「残した箇所から外す」に替わる
@@ -101,7 +101,10 @@ async function openMenu(page) { await page.click('.cmp-more-b'); await page.wait
     {
       const { ctx, page } = await open(browser, base + '/prep/rom/3-21-26');
       let s = await chipState(page);
-      check('C1 最初に開いたとき、今の箇所のチップは出ない（名前は帯の左端だけ）。残していないので「＋ この箇所を残す」が左端に出る（自動では保存しない）', s.vis && s.chips.length === 0 && s.addBtn === '＋ この箇所を残す' && s.stored === null && /ローマ/.test(s.pill), JSON.stringify({ chips: s.chips, add: s.addBtn, stored: s.stored, pill: s.pill }));
+      check('C1 最初に開いた箇所は残した箇所に入り、今のチップになる。「＋ この箇所を残す」は出ない（#869）', s.vis && s.chips.length === 1 && s.chips[0].cur && s.addBtn === '' && JSON.stringify(s.stored) === '["/prep/rom/3-21-26"]' && /ローマ/.test(s.pill), JSON.stringify({ chips: s.chips, add: s.addBtn, stored: s.stored, pill: s.pill }));
+      await page.click('#cmp-chips .cmp-chip-x'); await page.waitForTimeout(300);
+      s = await chipState(page);
+      check('C1 ×で外すと「＋ この箇所を残す」が左端に出る', s.chips.length === 0 && s.addBtn === '＋ この箇所を残す' && JSON.stringify(s.stored) === '[]', JSON.stringify({ chips: s.chips, stored: s.stored }));
       check('C1 見出し「箇所」がボタンの左にある・ボタンは押せる高さ（40px 以上）', await page.evaluate(() => {
         const h = document.querySelector('#cmp-chips .cmp-chips-h'); const c = document.querySelector('.cmp-chip-keep');
         return !!h && h.textContent === '箇所' && h.getBoundingClientRect().right <= c.getBoundingClientRect().left && c.getBoundingClientRect().height >= 40;
@@ -121,7 +124,7 @@ async function openMenu(page) { await page.click('.cmp-more-b'); await page.wait
       await page.click('#cmp-place [data-act="pk-go"]');
       await waitRef(page, 'JHN 1:1');
       s = await chipState(page);
-      check('C2 範囲を変えても今の箇所のチップは出ず、「＋ この箇所を残す」のまま（自動では保存しない）', s.chips.length === 0 && s.addBtn === '＋ この箇所を残す' && s.stored === null && /ヨハネ/.test(s.pill), JSON.stringify({ chips: s.chips, add: s.addBtn, pill: s.pill }));
+      check('C2 範囲を変えても今の箇所のチップは出ず、「＋ この箇所を残す」のまま（自動では保存しない）', s.chips.length === 0 && s.addBtn === '＋ この箇所を残す' && JSON.stringify(s.stored) === '[]' && /ヨハネ/.test(s.pill), JSON.stringify({ chips: s.chips, add: s.addBtn, pill: s.pill }));
       await page.click('.cmp-chip-keep');
       await page.waitForTimeout(500);
       s = await chipState(page);

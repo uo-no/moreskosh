@@ -381,12 +381,12 @@ const bodyBox = (page) => page.evaluate(() => {
     await shot(page, 'm-4-mat-read-sheet');
     await page.click('input[name="cmp-read"][value="tr:JA1955"]');
     await wsReady(page);
-    let mat = await page.evaluate(() => ({ name: document.querySelector('.cmp-mat-b').textContent.trim(), read: window.__compare.readNow(), open: !document.querySelector('.cmp-pane-h .cmp-tmenu').hidden }));
-    check('K4 選ぶと材料名が替わり、シートは閉じる（口語訳）', mat.read === 'tr:JA1955' && /口語訳/.test(mat.name) && !mat.open, JSON.stringify(mat));
+    let mat = await page.evaluate(() => ({ name: document.querySelector('.cmp-ltab.is-cur .cmp-ltab-n').textContent.trim(), read: window.__compare.readNow(), open: !document.querySelector('.cmp-pane-h .cmp-tmenu').hidden }));
+    check('K4 選ぶと今のタブ（#869）が替わり、シートは閉じる（口語訳）', mat.read === 'tr:JA1955' && /口語訳/.test(mat.name) && !mat.open, JSON.stringify(mat));
     await page.click('.cmp-mat-b');
     await page.click('input[name="cmp-read"][value="mine:新改訳2017"]');
     await wsReady(page);
-    mat = await page.evaluate(() => ({ name: document.querySelector('.cmp-mat-b').textContent.trim(), read: window.__compare.readNow() }));
+    mat = await page.evaluate(() => ({ name: document.querySelector('.cmp-ltab.is-cur .cmp-ltab-n').textContent.trim(), read: window.__compare.readNow() }));
     check('K4 取り込んだ訳も選べる（新改訳2017）', mat.read === 'mine:新改訳2017' && mat.name === '新改訳2017', JSON.stringify(mat));
     /* 比較 */
     await openTab(page, 'cmp');
@@ -515,8 +515,8 @@ const bodyBox = (page) => page.evaluate(() => {
     check('K9 旧約でも下部ナビは3項目、押せないものは無い（#720：記録も押せる）', nav.map((x) => x.l).join() === 'ホーム,読む,書き出す' && nav.every((x) => !x.off), JSON.stringify(nav));
     const bi = await barInfo(page);
     check('K9 旧約でも上部バーは無く（#723）、箇所名は帯の左端（申命記 6:4–9。#775 追加）', bi.h === 0 && bi.ctrls === 0 && bi.place === '申命記 6:4–9', JSON.stringify(bi));
-    const head = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h'); return { mat: (h.querySelector('.cmp-mat-b') || {}).textContent || '', seg: [...h.querySelectorAll('.cmp-seg .cmp-rtab')].map((b) => b.textContent).join('|') }; });
-    check('K9 旧約の材料も1行（箇所 ▾｜ヘブライ語 ▾。#775）', /ヘブライ語/.test(head.mat) && head.seg === '', JSON.stringify(head));
+    const head = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h'); return { mat: (h.querySelector('.cmp-ltab.is-cur .cmp-ltab-n') || {}).textContent || '', seg: [...h.querySelectorAll('.cmp-seg .cmp-rtab')].map((b) => b.textContent).join('|') }; });
+    check('K9 旧約の見出しも1行（言語のタブ。いまはヘブライ語。#869）', /ヘブライ語/.test(head.mat) && head.seg === '', JSON.stringify(head));
     const note1 = await page.evaluate(() => !!document.querySelector('.red-note'));
     check('K9 ヘブライ語の注記（節番号の決まり）は初回は出る', note1);
     await shot(page, 'm-9-ot-heb');
