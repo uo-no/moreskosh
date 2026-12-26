@@ -138,16 +138,723 @@ GEN	GEN 37:27	supply	人手	ἐπ’	ἡμῶν μὴ ἔστωσαν ἐπ’	1
 GEN	GEN 37:27	glyph	人手	ὃτι	ὅτι	1.72
 GEN	GEN 38:10	supply	人手	θεοῦ	τοῦ θεοῦ	1.73-74
 GEN	GEN 38:11	glyph	人手	Θαμάρ	Θαμὰρ	1.74
+GEN	GEN 1:11	glyph	人手	κόρπιμον	κάρπιμον	1.1
+GEN	GEN 1:13	glyph	人手	§ἐσπέρα	ἑσπέρα	1.1
+GEN	GEN 1:14	glyph	人手	καὶ §	Καὶ	1.1-2
+GEN	GEN 1:14	glyph	人手	ἄρχεῖν	ἄρχειν	1.1-2
+GEN	GEN 1:20	glyph	人手	Ἑξαγαγέτω	Ἐξαγαγέτω	1.2
+GEN	GEN 1:20	glyph	人手	του]	τοῦ	1.2
+GEN	GEN 1:20	glyph	人手	οὐρανοῦ •	οὐρανοῦ·	1.2
+GEN	GEN 1:23	glyph	人手	εγ[ένετο	ἐγένετο	1.2
+GEN	GEN 1:26	glyph	人手	κἀθ᾽	καθ’	1.2
+GEN	GEN 1:26	glyph	人手	πάτης	πάσης	1.2
+GEN	GEN 1:29	glyph	人手	ἰδοὺ	Ἰδοὺ	1.2-3
+GEN	GEN 2:2	glyph	人手	ἡμέρα]	ἡμέρᾳ	1.3
+GEN	GEN 2:2	glyph	人手	ἕκτη	ἕκτῃ	1.3
+GEN	GEN 2:11	supply	人手	ἐκεῖ	ἐκεῖ οὗ	1.3
+GEN	GEN 2:15	glyph	人手	κύριος	Κύριος	1.3
+GEN	GEN 2:18	glyph	人手	μόνον.	μόνον·	1.4
+GEN	GEN 2:19	glyph	人手	τό	τὰ	1.4
+GEN	GEN 2:19	glyph	人手	κα πάντα	καὶ πάντα	1.4
+GEN	GEN 2:19	glyph	人手	ὁ ἐὰν	ὃ ἐὰν	1.4
+GEN	GEN 2:21	glyph	人手	ὕπνωσεν.	ὕπνωσεν·	1.4
+GEN	GEN 2:21	glyph	人手	ἔλάβεν	ἔλαβεν	1.4
+GEN	GEN 2:22	glyph	人手	ἢν	ἣν	1.4
+GEN	GEN 2:23	glyph	人手	μου.	μου·	1.4
+GEN	GEN 3:1	dup	人手	τῶν θηρίων τῶν	τῶν	1.4
+GEN	GEN 3:1	glyph	人手	θεός.	θεός·	1.4
+GEN	GEN 3:7	glyph	人手	ήσαν·	ἦσαν·	1.4-5
+GEN	GEN 3:15	glyph	人手	αὐτῆς.	αὐτῆς·	1.5
+GEN	GEN 3:18	glyph	人手	ἀργοῦ.	ἀγροῦ.	1.5
+GEN	GEN 3:20	glyph	人手	αῦτη	αὕτη	1.5
+GEN	GEN 3:22	glyph	人手	Ἀδάμ	Ἀδὰμ	1.5
+GEN	GEN 4:1	glyph	人手	κα ἔτεκεν	καὶ ἔτεκεν	1.6
+GEN	GEN 4:2	glyph	人手	πορσέθηκεν	προσέθηκεν	1.6
+GEN	GEN 4:2	glyph	人手	καὶ ἐγένετο	Καὶ ἐγένετο	1.6
+GEN	GEN 4:4	glyph	人手	αὐτοῦ.	αὐτοῦ·	1.6
+GEN	GEN 4:9	merge	人手	εἰ μί’	εἰμι	1.6
+GEN	GEN 4:10	glyph	人手	φωνή	φωνὴ	1.6
+GEN	GEN 4:11	glyph	人手	ἢ	ἣ	1.6
+GEN	GEN 4:12	glyph	人手	ὄτι	ὅτι	1.6
+GEN	GEN 4:12	glyph	人手	σοι.	σοι·	1.6
+GEN	GEN 4:15	glyph	人手	οὐτῶ	αὐτῷ	1.6
+GEN	GEN 4:15	glyph	人手	κύριος	Κύριος	1.6
+GEN	GEN 4:15	glyph	人手	σῃμεῖον	σημεῖον	1.6
+GEN	GEN 4:16	glyph	人手	κάτεναντι	κατέναντι	1.6
+GEN	GEN 4:17	glyph	人手	Ἐνώχ.	Ἑνώχ.	1.6-7
+GEN	GEN 4:18	glyph	人手	Ἑνῶχ	Ἑνὼχ	1.7
+GEN	GEN 4:19	glyph	人手	Σέλλα.	Σελλά.	1.7
+GEN	GEN 4:20	glyph	人手	καί	καὶ	1.7
+GEN	GEN 4:20	glyph	人手	Ἄδα	Ἀδὰ	1.7
+GEN	GEN 4:23	supply	人手	Ἄδα	γυναιξίν Ἀδὰ	1.7
+GEN	GEN 4:23	glyph	人手	Σέλλα,	Σελλά,	1.7
+GEN	GEN 4:24	glyph	人手	ἑπτά,	ἑπτά.	1.7
+GEN	GEN 4:26	glyph	人手	κυρίου	Κυρίου	1.7
+GEN	GEN 5:1	glyph	人手	Αὔτη	Αὕτη	1.7
+GEN	GEN 5:4	glyph	人手	Ἀδάμ	Ἀδὰμ	1.7
+GEN	GEN 5:5	glyph	人手	οἱ	αἱ	1.7
+GEN	GEN 5:7	glyph	人手	θυγατέῥᾶς.	θυγατέρας.	1.7
+GEN	GEN 5:11	glyph	人手	ἀπέθάνεν. ¶	ἀπέθανεν.	1.8
+GEN	GEN 6:1	glyph	人手	Σῆμ’,	Σήμ,	1.9
+GEN	GEN 6:2	supply	人手	τοῦ	τοῦ θεοῦ	1.9
+GEN	GEN 6:3	glyph	人手	κύριος	Κύριος	1.9
+GEN	GEN 6:4	glyph	人手	ἄν εἰσεπορεύοντο	ἂν εἰσεπορεύοντο	1.9
+GEN	GEN 6:5	glyph	人手	κύριος	Κύριος	1.9
+GEN	GEN 6:6	supply	人手	ἐνεθυμήθη	ἐνεθυμήθη ὁ	1.9
+GEN	GEN 6:7	supply	人手	γῆς,	γῆς, ἀπὸ	1.9
+GEN	GEN 6:8	supply	人手	κυρίου	ἐναντίον Κυρίου	1.9
+GEN	GEN 6:9	glyph	人手	οἱ	αἱ	1.9
+GEN	GEN 6:9	supply	人手	ὢν	ὢν ἐν	1.9
+GEN	GEN 6:10	glyph	人手	Σῆμ’,	Σήμ,	1.9
+GEN	GEN 6:11	supply	人手	γῆ τοῦ	γῆ ἐναντίον τοῦ	1.9
+GEN	GEN 6:12	supply	人手	θεὸς	θεὸς τὴν γῆν,	1.9
+GEN	GEN 6:13	supply	人手	ἀνθρώπου	ἀνθρώπου ἥκει	1.9-10
+GEN	GEN 6:17	glyph	人手	οὐτῇ	αὐτῇ	1.10
+GEN	GEN 6:17	supply	人手	ὑποκάτω	ὑποκάτω τοῦ	1.10
+GEN	GEN 6:17	glyph	人手	ὄσα	ὅσα	1.10
+GEN	GEN 6:21	glyph	人手	λήψῃ	λήμψῃ	1.10
+GEN	GEN 6:21	merge	人手	τῶνβρωμάτων	τῶν βρωμάτων	1.10
+GEN	GEN 6:21	supply	人手	ἔσται	ἔσται σοὶ	1.10
+GEN	GEN 6:22	glyph	人手	κύριοςὁ	Κύριος ὁ	1.10
+GEN	GEN 7:1	glyph	人手	κύριος	Κύριος	1.10
+GEN	GEN 7:1	glyph	人手	εἴσελθε	Εἴσελθε	1.10
+GEN	GEN 7:1	glyph	人手	οἰκός	οἶκός	1.10
+GEN	GEN 7:1	glyph	人手	εἲς	εἰς	1.10
+GEN	GEN 7:4	supply	人手	τεσσεράκοντα καὶ	τεσσεράκοντα νύκτας, καὶ	1.10-11
+GEN	GEN 7:5	glyph	人手	ἐνετίλατο	ἐνετείλατο	1.11
+GEN	GEN 7:5	glyph	人手	κύριος	Κύριος	1.11
+GEN	GEN 7:7	supply	人手	αἱ	αἱ γυναῖκες	1.11
+GEN	GEN 7:9	supply	人手	εἰς	εἰς τὴν	1.11
+GEN	GEN 7:11	supply	人手	Νῶε τοῦ μηνός,	Νῶε τοῦ δευτέρου μηνός,	1.11
+GEN	GEN 7:11	supply	人手	οὐρανοῦ	οὐρανοῦ ἠνεῴχθησαν·	1.11
+GEN	GEN 7:12	supply	人手	κοντα νύκτας.	καὶ τεσσεράκοντα νύκτας.	1.11
+GEN	GEN 7:13	supply	人手	Σήμ,	Σήμ, Χάμ,	1.11
+GEN	GEN 7:14	supply	人手	καὶ τὰ	καὶ πάντα τὰ	1.11
+GEN	GEN 7:15	supply	人手	δύο	δύο δύο	1.11
+GEN	GEN 7:16	glyph	人手	καθὸ	καθὰ	1.11
+GEN	GEN 7:16	glyph	人手	κύριος	Κύριος	1.11
+GEN	GEN 7:17	supply	人手	γῆς ἡμέρας	γῆς τεσσεράκοντα ἡμέρας	1.11
+GEN	GEN 7:22	glyph	人手	ὦι	ἔχει	1.12
+GEN	GEN 7:23	glyph	人手	πόσης	πάσης	1.12
+GEN	GEN 8:2	glyph	人手	όβύσσου	ἀβύσσου	1.12
+GEN	GEN 8:6	glyph	人手	τεσσεπἀκοωτα	τεσσεράκοντα	1.12
+GEN	GEN 8:6	glyph	人手	ἢν	ἣν	1.12
+GEN	GEN 8:11	glyph	人手	πεπιστερὰ	περιστερὰ	1.12-13
+GEN	GEN 8:12	dup	人手	περιστεράν, ’ρᾶν,	περιστεράν,	1.13
+GEN	GEN 8:13	glyph	人手	Νώε	Νῶε	1.13
+GEN	GEN 8:14	supply	人手	τοῦ	τοῦ μηνός,	1.13
+GEN	GEN 8:15	glyph	人手	κύριος	Κύριος	1.13
+GEN	GEN 8:17	supply	人手	σὰρξ	σὰρξ ἀπὸ	1.13
+GEN	GEN 8:17	supply	人手	τῆς μετὰ	τῆς γῆς ἐξάγαγε μετὰ	1.13
+GEN	GEN 8:18	glyph	人手	κα αἱ	καὶ αἱ	1.13
+GEN	GEN 8:19	supply	人手	καὶ πετεινὸν	καὶ πᾶν πετεινὸν	1.13
+GEN	GEN 8:20	glyph	人手	πόντων	πάντων	1.13
+GEN	GEN 8:21	glyph	人手	ὠσΦρἀνθη	ὠσφράνθη	1.13
+GEN	GEN 8:21	glyph	人手	κύριος	Κύριος	1.13
+GEN	GEN 8:21	glyph	人手	ὀσμἠν	ὀσμὴν	1.13
+GEN	GEN 8:21	supply	人手	καὶ Κύριος	καὶ εἶπεν Κύριος	1.13
+GEN	GEN 8:22	supply	人手	σπέρμα	σπέρμα καὶ	1.13
+GEN	GEN 8:22	glyph	人手	κατα- IX	καταπαύσουσιν.	1.13
+GEN	GEN 9:1	supply	人手	IXκαὶ	Καὶ ηὐλόγησεν ὁ θεὸς τὸν Νῶε καὶ τοὺς υἱοὺς αὐτοῦ, καὶ	1.13
+GEN	GEN 9:2	supply	人手	ἐπὶ τοῖς	ἐπὶ πᾶσιν τοῖς	1.13-14
+GEN	GEN 9:2	glyph	人手	Χεῖρας	χεῖρας	1.13-14
+GEN	GEN 9:3	glyph	人手	ὐμῖν	ὑμῖν	1.13-14
+GEN	GEN 9:5	supply	人手	χειρὸς ἀδελφοῦ	χειρὸς ἀνθρώπου ἀδελφοῦ	1.14
+GEN	GEN 9:7	supply	人手	πληρώσατε	πληρώσατε τὴν	1.14
+GEN	GEN 9:8	supply	人手	τῷ	τῷ Νῶε	1.14
+GEN	GEN 9:9	supply	人手	τὴν	τὴν διαθήκην μου	1.14
+GEN	GEN 9:9	glyph	人手	μέσ’	μεθ’	1.14
+GEN	GEN 9:12	glyph	人手	κύριος	Κύριος	1.14
+GEN	GEN 9:12	glyph	人手	τοῦτο	Τοῦτο	1.14
+GEN	GEN 9:12	glyph	人手	ὄ	ὃ	1.14
+GEN	GEN 9:13	glyph	人手	νεφέλη,	νεφέλῃ,	1.14
+GEN	GEN 9:13	supply	人手	εἰς	εἰς σημεῖον διαθήκης	1.14
+GEN	GEN 9:14	supply	人手	συνς	συννεφεῖν με νεφέλας	1.14
+GEN	GEN 9:15	glyph	人手	ἔηι	ἔτι	1.14
+GEN	GEN 9:16	glyph	人手	ἱστᾶι	ἔσται	1.14
+GEN	GEN 9:17	glyph	人手	τοῦτο	Τοῦτο	1.14
+GEN	GEN 9:18	glyph	人手	Σῆμ’,	Σήμ,	1.14
+GEN	GEN 9:18	glyph	人手	ἸάΦεθ.	Ἰάφεθ·	1.14
+GEN	GEN 9:18	glyph	人手	Χάμ ἦν	Χὰμ ἦν	1.14
+GEN	GEN 9:22	supply	人手	Χανάνν	πατὴρ Χανάαν	1.15
+GEN	GEN 9:22	supply	人手	ἀνήγγειλεν	ἀνήγγειλεν τοῖς	1.15
+GEN	GEN 9:23	glyph	人手	Σῆμ’	Σὴμ	1.15
+GEN	GEN 9:24	glyph	人手	τερος.	νεώτερος.	1.15
+GEN	GEN 9:25	glyph	人手	Χανάαν.	Χανάαν·	1.15
+GEN	GEN 9:26	glyph	人手	καἰ	καὶ	1.15
+GEN	GEN 9:26	glyph	人手	κύριος	Κύριος	1.15
+GEN	GEN 9:27	glyph	人手	ἸάΦαθ,	Ἰάφεθ,	1.15
+GEN	GEN 9:27	glyph	人手	τού	τοῦ	1.15
+GEN	GEN 9:28	supply	人手	τριακόσια	τριακόσια πεντήκοντα	1.15
+GEN	GEN 9:29	glyph	人手	καἰ	καὶ	1.15
+GEN	GEN 10:1	glyph	人手	Σῆμ’,	Σήμ,	1.15
+GEN	GEN 10:1	supply	人手	’σαν	Ἰάφεθ· καὶ ἐγενήθησαν	1.15
+GEN	GEN 10:2	glyph	人手	Μαγώγ	Γάμερ	1.15
+GEN	GEN 10:2	supply	人手	καὶ Μαδαὶ	καὶ Μαγὼγ καὶ Μαδαὶ	1.15
+GEN	GEN 10:2	glyph	人手	Ἔλισά	Ἐλισὰ	1.15
+GEN	GEN 10:2	glyph	人手	Φειπάς.	Θειράς.	1.15
+GEN	GEN 10:5	glyph	人手	γῆ	γῇ	1.15
+GEN	GEN 10:5	glyph	人手	τοῖς φυλαῖς	ταῖς φυλαῖς	1.15
+GEN	GEN 10:6	glyph	人手	Μεσπάιν,	Μεσράιν,	1.15
+GEN	GEN 10:7	glyph	人手	Χούς· Σαβᾶ καὶ	Χούς· Σαβὰ καὶ	1.15
+GEN	GEN 10:7	glyph	人手	Σοβακαθά.	Σαβακαθά.	1.15
+GEN	GEN 10:7	glyph	人手	ῬεγΧμά	Ῥεγχμά·	1.15
+GEN	GEN 10:7	glyph	人手	Σαβᾶ	Σαβὰ	1.15
+GEN	GEN 10:9	glyph	人手	διό	διὰ	1.15-16
+GEN	GEN 10:9	glyph	人手	Νεβρὼς	Νεβρὼδ	1.15-16
+GEN	GEN 10:10	glyph	人手	Καὶ	καὶ	1.16
+GEN	GEN 10:11	glyph	人手	Ἀσσούρ	Ἀσσούρ·	1.16
+GEN	GEN 10:11	glyph	人手	τήν	τὴν	1.16
+GEN	GEN 10:13	glyph	人手	τούς	τοὺς	1.16
+GEN	GEN 10:13	glyph	人手	Νεφθολιεὶμ	Νεφθαλιεὶμ	1.16
+GEN	GEN 10:13	supply	人手	λἰνεμετιεὶμ	Αἰνεμετιεὶμ καὶ	1.16
+GEN	GEN 10:13	glyph	人手	Λιφιεὶμ	Λαβιεὶμ	1.16
+GEN	GEN 10:14	glyph	人手	Χσμωνιείμ,	Χασμωνιείμ,	1.16
+GEN	GEN 10:14	glyph	人手	ΧαΦθοπιείμ.	Χαφθοριείμ.	1.16
+GEN	GEN 10:16	glyph	人手	κα τὸν	καὶ τὸν	1.16
+GEN	GEN 10:16	glyph	人手	Γερυεσαῖον	Γεργεσαῖον	1.16
+GEN	GEN 10:17	supply	人手	τὸν Εὑαῖον	καὶ τὸν Εὑαῖον	1.16
+GEN	GEN 10:17	glyph	人手	Ἀρουκαιον	Ἀρουκαῖον	1.16
+GEN	GEN 10:19	glyph	人手	κα Γάζαν,	καὶ Γάζαν,	1.16
+GEN	GEN 10:21	glyph	人手	πόντων	πάντων	1.16
+GEN	GEN 10:22	glyph	人手	Σῆμ’.	Σήμ·	1.16
+GEN	GEN 10:23	glyph	人手	Ὤς	Ὢς	1.16
+GEN	GEN 10:23	glyph	人手	Οὔλ	Οὓλ	1.16
+GEN	GEN 10:24	supply	人手	δὲ	δὲ ἐγέννησεν	1.16
+GEN	GEN 10:27	glyph	人手	Ὀδοππἀ	Ὁδορρὰ	1.16
+GEN	GEN 10:28	glyph	人手	Ἀβιμεἠλ	Ἀβιμεὴλ	1.16
+GEN	GEN 10:29	glyph	人手	Εὔειλά	Εὑειλὰ	1.16-17
+GEN	GEN 10:29	glyph	人手	Ἰωβὄβ.	Ἰωβάβ.	1.16-17
+GEN	GEN 10:29	glyph	人手	Ἱεκτάν.	Ἰεκτάν.	1.16-17
+GEN	GEN 10:31	glyph	人手	Σῆμ’	Σὴμ	1.17
+GEN	GEN 10:31	supply	人手	φυλαῖς	φυλαῖς αὐτῶν,	1.17
+GEN	GEN 10:32	supply	人手	κατὰ ἔθνη	κατὰ τὰ ἔθνη	1.17
+GEN	GEN 11:1	glyph	人手	Χεῖλος	χεῖλος	1.17
+GEN	GEN 11:3	supply	人手	τῷ	τῷ πλησίον Δεῦτε πλινθεύσωμεν	1.17
+GEN	GEN 11:3	glyph	人手	αὐοῖς	αὐτοῖς	1.17
+GEN	GEN 11:4	glyph	人手	μὲν	οἰκοδομήσωμεν	1.17
+GEN	GEN 11:4	glyph	人手	ἐαυτοῖς	ἑαυτοῖς	1.17
+GEN	GEN 11:5	glyph	人手	κύριος	Κύριος	1.17
+GEN	GEN 11:5	supply	人手	πύργον	πύργον ὃν ᾠκοδόμησαν	1.17
+GEN	GEN 11:6	glyph	人手	κύριος	Κύριος	1.17
+GEN	GEN 11:6	glyph	人手	Ἴδου	Ἰδοὺ	1.17
+GEN	GEN 11:6	glyph	人手	ἐν	ἓν	1.17
+GEN	GEN 11:6	supply	人手	ἐκλείψει	ἐκλείψει ἐξ	1.17
+GEN	GEN 11:7	supply	人手	καταβάντες	καταβάντες συγχέωμεν	1.17
+GEN	GEN 11:8	glyph	人手	κύριος	Κύριος	1.17
+GEN	GEN 11:8	glyph	人手	ἕκαθεν	ἐκεῖθεν	1.17
+GEN	GEN 11:8	supply	人手	πρόσωπον	πρόσωπον πάσης	1.17
+GEN	GEN 11:9	supply	人手	κύριος πάσης	Κύριος τὰ χείλη πάσης	1.17
+GEN	GEN 11:9	glyph	人手	κύριος	Κύριος	1.17
+GEN	GEN 11:10	glyph	人手	οἱ	αἱ	1.17
+GEN	GEN 11:10	glyph	人手	Σῆμ’.	Σήμ.	1.17
+GEN	GEN 11:10	glyph	人手	Σῆμ’	Σὴμ	1.17
+GEN	GEN 11:10	supply	人手	ἑκατὸν	ἑκατὸν ὅτε ἐγέννησεν	1.17
+GEN	GEN 11:11	glyph	人手	Σῆμ’	Σὴμ	1.17
+GEN	GEN 11:11	glyph	人手	όπέθανεν.	ἀπέθανεν.	1.17
+GEN	GEN 11:12	supply	人手	ἔζησεν	ἔζησεν Ἀρφαξὰδ	1.17-18
+GEN	GEN 11:12	glyph	人手	καινάν.	Καινάν.	1.17-18
+GEN	GEN 11:13	glyph	人手	Ἀρφαξάδ	Ἀρφαξὰδ	1.17-18
+GEN	GEN 11:13	glyph	人手	καινὰν ἔτη	Καινὰν ἔτη	1.17-18
+GEN	GEN 11:13	glyph	人手	καινὰν ἕκατον	Καινὰν ἕκατον	1.17-18
+GEN	GEN 11:13	glyph	人手	ἕκατον	ἑκατον	1.17-18
+GEN	GEN 11:13	glyph	人手	τριόκοντα	τριάκοντα	1.17-18
+GEN	GEN 11:13	glyph	人手	ἴτη,	ἔτη,	1.17-18
+GEN	GEN 11:13	glyph	人手	Σόλο.	Σάλα.	1.17-18
+GEN	GEN 11:13	glyph	人手	καινὰν	Καινὰν	1.17-18
+GEN	GEN 11:13	glyph	人手	τριοκόσια	τριακόσια	1.17-18
+GEN	GEN 11:14	glyph	人手	ἐκατὸν	ἑκατὸν	1.18
+GEN	GEN 11:14	glyph	人手	Τὸν	τὸν	1.18
+GEN	GEN 11:15	supply	人手	τὸηἜβερ	τὸν Ἔβερ	1.18
+GEN	GEN 11:15	glyph	人手	τριόκοντα	τριάκοντα	1.18
+GEN	GEN 11:16	glyph	人手	Ἔτη,	ἔτη,	1.18
+GEN	GEN 11:17	glyph	人手	Φόλεκ	Φάλεκ	1.18
+GEN	GEN 11:17	glyph	人手	ἣ	ἔτη	1.18
+GEN	GEN 11:18	glyph	人手	Φόλεκ	Φάλεκ	1.18
+GEN	GEN 11:18	glyph	人手	τριόκοντα	τριάκοντα	1.18
+GEN	GEN 11:18	glyph	人手	ὄη,	ἔτη,	1.18
+GEN	GEN 11:20	glyph	人手	Ῥαγαύ	Ῥαγαὺ	1.18
+GEN	GEN 11:21	glyph	人手	Ῥαγαύ	Ῥαγαὺ	1.18
+GEN	GEN 11:21	supply	人手	θυγατέρας, καὶ	θυγατέρας, καὶ ἀπέθανεν.	1.18
+GEN	GEN 11:22	glyph	人手	Σερούχ	Σεροὺχ	1.18
+GEN	GEN 11:22	glyph	人手	ἴτη,	ἔτη,	1.18
+GEN	GEN 11:22	supply	人手	ἐγέντὸν	ἐγέννησεν τὸν	1.18
+GEN	GEN 11:23	supply	人手	τὸν ἔτη	τὸν Ναχὼρ ἔτη	1.18
+GEN	GEN 11:24	glyph	人手	Θαρά.	Θάρα.	1.18
+GEN	GEN 11:25	glyph	人手	αὐτὸν ἴτη	Θάρα ἴτη	1.18
+GEN	GEN 11:25	glyph	人手	ἴτη	ἔτη	1.18
+GEN	GEN 11:26	glyph	人手	Φάρα	Θάρα	1.18
+GEN	GEN 11:27	glyph	人手	οἱ	αἱ	1.18
+GEN	GEN 11:27	glyph	人手	Φάρα	Θάρα	1.18
+GEN	GEN 11:27	glyph	人手	Ναχώρ	Ναχὼρ	1.18
+GEN	GEN 11:28	glyph	人手	Θορὰ	Θάρα	1.18
+GEN	GEN 11:29	glyph	人手	Ἁβρὰμ κοὶ	Ἀβρὰμ κοὶ	1.18
+GEN	GEN 11:29	supply	人手	Ναχώρ ἐαυτοῖς	Ναχὼρ ἑαυτοῖς γυναῖκας·	1.18
+GEN	GEN 11:29	glyph	人手	Ἁβρὰμ	Ἀβρὰμ	1.18
+GEN	GEN 11:29	glyph	人手	τῆ̣	τῇ	1.18
+GEN	GEN 11:29	glyph	人手	Ναχώρ	Ναχὼρ	1.18
+GEN	GEN 11:29	glyph	人手	ἁ,	Μελχά,	1.18
+GEN	GEN 11:29	glyph	人手	θηάτηρ	θυγάτηρ	1.18
+GEN	GEN 11:29	glyph	人手	Ἀρράν,	Ἁρράν,	1.18
+GEN	GEN 11:29	glyph	人手	Ἱεσχά.	Ἰεσχά.	1.18
+GEN	GEN 11:30	glyph	人手	ἢν	ἦν	1.18
+GEN	GEN 11:31	glyph	人手	Θορὰ	Θάρα	1.18-19
+GEN	GEN 11:31	glyph	人手	Ἁβρὰμ	Ἀβρὰμ	1.18-19
+GEN	GEN 11:31	glyph	人手	Ἁρρόν,	Ἁρράν,	1.18-19
+GEN	GEN 11:31	glyph	人手	Χανἀαν	Χανάαν·	1.18-19
+GEN	GEN 11:32	glyph	人手	ἡμέραι Θαρά ἐν	ἡμέραι Θάρα ἐν	1.19
+GEN	GEN 11:32	glyph	人手	Θαρά	Θάρα	1.19
+GEN	GEN 12:1	glyph	人手	κύριος	Κύριος	1.19
+GEN	GEN 12:1	glyph	人手	Ἁβρἀμ	Ἀβράμ	1.19
+GEN	GEN 12:1	supply	人手	καὶ συγγενείας	καὶ ἐκ τῆς συγγενείας	1.19
+GEN	GEN 12:1	glyph	人手	ἢν	ἣν	1.19
+GEN	GEN 12:1	supply	人手	ἄν	ἄν σοι	1.19
+GEN	GEN 12:2	supply	人手	καὶ τὸ	καὶ μεγαλυνῶ τὸ	1.19
+GEN	GEN 12:3	glyph	人手	οἱ	αἱ	1.19
+GEN	GEN 12:4	supply	人手	κύριος,	ἐλάλησεν αὐτῷ Κύριος,	1.19
+GEN	GEN 12:4	supply	人手	ἐτῶν	ἐτῶν ἑβδομήκοντα	1.19
+GEN	GEN 12:5	supply	人手	Σάρα	Σαρὰ γυναῖκα	1.19
+GEN	GEN 12:5	glyph	人手	ὐπά	ὑπάρχοντα	1.19
+GEN	GEN 12:5	glyph	人手	ἢν	ἣν	1.19
+GEN	GEN 12:5	glyph	人手	Χανάαν καὶ	Χανάαν· καὶ	1.19
+GEN	GEN 12:6	glyph	人手	Ἁβρὰμ	Ἀβρὰμ	1.19
+GEN	GEN 12:6	supply	人手	ἐπὶ	ἐπὶ τὴν	1.19
+GEN	GEN 12:7	glyph	人手	τῷ σπέρματί	Τῷ σπέρματί	1.19
+GEN	GEN 12:7	glyph	人手	κυρίῳ	Κυρίῳ	1.19
+GEN	GEN 12:8	supply	人手	Βαιθήλ,	Βαιθήλ, καὶ	1.19
+GEN	GEN 12:8	supply	人手	καὶ κατ’	καὶ Ἁγγαὶ κατ’	1.19
+GEN	GEN 12:8	glyph	人手	κυρίου.	Κυρίου.	1.19
+GEN	GEN 12:9	supply	人手	Ἀβρὰμ	Ἀβρὰμ καὶ πορευθεὶς	1.19
+GEN	GEN 12:10	supply	人手	Ἀβρὰμ	Ἀβρὰμ εἰς Αἴγυπτον	1.19
+GEN	GEN 12:11	supply	人手	Σάρα	Σάρᾳ τῇ	1.19
+GEN	GEN 12:12	glyph	人手	ἄν	ἂν	1.19
+GEN	GEN 12:13	glyph	人手	ἄν	ἂν	1.19-20
+GEN	GEN 12:14	glyph	人手	Ἀβράμ	Ἀβρὰμ	1.20
+GEN	GEN 12:16	glyph	人手	Ἁβρὰμ	Ἀβρὰμ	1.20
+GEN	GEN 12:16	glyph	人手	εὑ	εὖ	1.20
+GEN	GEN 12:16	glyph	人手	κα παδσκαι,	καὶ παδσκαι,	1.20
+GEN	GEN 12:16	glyph	人手	παδσκαι,	παιδίσκαι,	1.20
+GEN	GEN 12:17	glyph	人手	Σόρας	Σάρας	1.20
+GEN	GEN 12:17	supply	人手	γυναικὸς	γυναικὸς Ἀβράμ.	1.20
+GEN	GEN 12:18	glyph	人手	ὄτι	ὅτι	1.20
+GEN	GEN 12:18	glyph	人手	ἀπήηειλός	ἀπήγγειλάς	1.20
+GEN	GEN 12:19	glyph	人手	εἴπας	εἶπας	1.20
+GEN	GEN 12:19	supply	人手	ὅτι	ὅτι Ἀδελφή	1.20
+GEN	GEN 12:19	glyph	人手	ἐστιν,.	ἐστιν;	1.20
+GEN	GEN 12:19	glyph	人手	κα νῦν	καὶ νῦν	1.20
+GEN	GEN 12:20	glyph	人手	ἀωδράσιν	ἀνδράσιν	1.20
+GEN	GEN 12:20	supply	人手	γυναῖκα	γυναῖκα αὐτοῦ	1.20
+GEN	GEN 13:1	glyph	人手	Άνέβη	Ἀνέβη	1.20
+GEN	GEN 13:1	glyph	人手	δέ	δὲ	1.20
+GEN	GEN 13:1	glyph	人手	Ἁβρὰμ	Ἀβρὰμ	1.20
+GEN	GEN 13:2	glyph	人手	ἢν	ἦν	1.20
+GEN	GEN 13:3	glyph	人手	ὄθεν	ὅθεν	1.20
+GEN	GEN 13:3	glyph	人手	Βαιθήλ καὶ	Βαιθὴλ καὶ	1.20
+GEN	GEN 13:3	glyph	人手	Ἀγγαί,	Ἁγγαί,	1.20
+GEN	GEN 13:4	supply	人手	τοῦ	τοῦ θυσιαστηρίου	1.20
+GEN	GEN 13:4	supply	人手	ἐπεκαλέσατο	ἐπεκαλέσατο ἐκεῖ Ἀβρὰμ	1.20
+GEN	GEN 13:4	glyph	人手	κυρίου.	Κυρίου.	1.20
+GEN	GEN 13:5	glyph	人手	Ἀβαὰμ	Ἀβρὰμ	1.20
+GEN	GEN 13:5	glyph	人手	ἢν	ἦν	1.20
+GEN	GEN 13:6	dup	人手	κατοικεῖν κεῖν	κατοικεῖν	1.20
+GEN	GEN 13:6	glyph	人手	πολλά	πολλά·	1.20
+GEN	GEN 13:6	glyph	人手	ὁμὰ.	ἅμα.	1.20
+GEN	GEN 13:7	supply	人手	Λώτ. §	τοῦ Λώτ·	1.20
+GEN	GEN 13:7	glyph	人手	τήν	τὴν	1.20
+GEN	GEN 13:8	glyph	人手	Ἁβρὰμ	Ἀβρὰμ	1.20
+GEN	GEN 13:8	glyph	人手	Λὼτ	Λώτ	1.20
+GEN	GEN 13:8	glyph	人手	πομενων	ποιμένων	1.20
+GEN	GEN 13:8	glyph	人手	μου,	μοῦ,	1.20
+GEN	GEN 13:9	glyph	人手	ε’ναντον	ἐναντίον	1.20
+GEN	GEN 13:9	supply	人手	δὲ	δὲ σὺ	1.20
+GEN	GEN 13:9	supply	人手	εἰς ἀριστερά.	εἰς δεξιά, ἐγὼ εἰς ἀριστερά.	1.20
+GEN	GEN 13:10	supply	人手	αὐτοῦ	αὐτοῦ ἴδεν πᾶσαν	1.20-21
+GEN	GEN 13:10	glyph	人手	όγορα.	Ζόγορα.	1.20-21
+GEN	GEN 13:11	glyph	人手	ἐξελἐ- ξατο	ἐξελέξατο	1.21
+GEN	GEN 13:11	glyph	人手	κα ἀπῆρεν	καὶ ἀπῆρεν	1.21
+GEN	GEN 13:11	glyph	人手	ἀνατολῶν.	ἀνατολῶν·	1.21
+GEN	GEN 13:12	glyph	人手	Χαωάαν.	Χανάαν·	1.21
+GEN	GEN 13:12	supply	人手	πόλει	πόλει τῶν	1.21
+GEN	GEN 13:13	supply	人手	ἐν πονηροὶ	ἐν Σοδόμοις πονηροὶ	1.21
+GEN	GEN 13:14	glyph	人手	ὁ	Ὁ	1.21
+GEN	GEN 13:14	glyph	人手	ἉΒράμ	Ἀβρὰμ	1.21
+GEN	GEN 13:14	glyph	人手	ἀπό	ἀπὸ	1.21
+GEN	GEN 13:14	glyph	人手	εἰ	εἶ	1.21
+GEN	GEN 13:15	glyph	人手	ὄτι	ὅτι	1.21
+GEN	GEN 13:17	glyph	人手	ὄτι	ὅτι	1.21
+GEN	GEN 13:18	supply	人手	καὶ Ἀβρὰμ	καὶ ἀποσκηνώσας Ἀβρὰμ	1.21
+GEN	GEN 13:18	supply	人手	Μαμβρήν,	Μαμβρήν, ἣ ἦν	1.21
+GEN	GEN 13:18	glyph	人手	Κυρἰῳ.	Κυρίῳ.	1.21
+GEN	GEN 14:1	glyph	人手	Χοσολλογόμορ	Χοδολλογόμορ	1.21
+GEN	GEN 14:3	supply	人手	φάραγγα	φάραγγα τὴν	1.21
+GEN	GEN 14:5	glyph	人手	Βασιλεῖς	βασιλεῖς	1.21-22
+GEN	GEN 14:5	supply	人手	αὐτοῦ, καὶ τοὺς	αὐτοῦ, καὶ κατέκοψαν τοὺς	1.21-22
+GEN	GEN 14:5	glyph	人手	αρνάιν,	Καρνάιν,	1.21-22
+GEN	GEN 14:6	glyph	人手	Χορραὶανς	Χορραίους	1.22
+GEN	GEN 14:6	glyph	人手	Φοράν,	Φαράν,	1.22
+GEN	GEN 14:7	glyph	人手	Θάμαρ.	Θαμάρ.	1.22
+GEN	GEN 14:8	glyph	人手	Βαλὰκ,	Βάλακ,	1.22
+GEN	GEN 14:8	glyph	人手	αὔτη	αὕτη	1.22
+GEN	GEN 14:9	glyph	人手	Χοδολλόμορ	Χοδολλογόμορ	1.22
+GEN	GEN 14:10	glyph	人手	ἐκεῖ	ἐκεῖ·	1.22
+GEN	GEN 14:11	supply	人手	τὴν πᾶσαν	τὴν ἵππον πᾶσαν	1.22
+GEN	GEN 14:11	supply	人手	βρώματα ,	βρώματα αὐτῶν,	1.22
+GEN	GEN 14:12	glyph	人手	ἢν	ἦν	1.22
+GEN	GEN 14:13	glyph	人手	κατοικῶν	ἀπήγγειλεν	1.22
+GEN	GEN 14:13	glyph	人手	Μαμβρῆ	Μαμβρὴ	1.22
+GEN	GEN 14:14	dup	人手	Δάν. Δάν.	Δάν.	1.22
+GEN	GEN 14:15	supply	人手	ἐπάταξεν	ἐπάταξεν αὐτούς,	1.22
+GEN	GEN 14:15	glyph	人手	ἡ	ἥ	1.22
+GEN	GEN 14:15	glyph	人手	Δαμάσκου.	Δαμασκοῦ.	1.22
+GEN	GEN 14:16	glyph	人手	ἴππον	ἵππον	1.22
+GEN	GEN 14:18	glyph	人手	Μελχισεδὲκ	Μελχισέδεκ	1.22
+GEN	GEN 14:18	glyph	人手	ἐξήνεγκεω	ἐξήνεγκεν	1.22
+GEN	GEN 14:21	glyph	人手	Ἀβρόμ	Ἀβράμ	1.23
+GEN	GEN 14:22	supply	人手	πρὸς Σοδόμων	πρὸς βασιλέα Σοδόμων	1.23
+GEN	GEN 14:22	supply	人手	ὃς	ὃς ἔκτισεν	1.23
+GEN	GEN 14:23	supply	人手	σφαιρωτῆρος	σφαιρωτῆρος ὑποδήματος	1.23
+GEN	GEN 14:24	glyph	人手	ὦν	ὧν	1.23
+GEN	GEN 14:24	supply	人手	μερίδος	μερίδος τῶν	1.23
+GEN	GEN 14:24	glyph	人手	Μαμβρῆ·	Μαμβρή·	1.23
+GEN	GEN 14:24	glyph	人手	λάμψονται	λήμψονται	1.23
+GEN	GEN 15:1	supply	人手	ῥῆμα	ῥῆμα Κυρίου πρὸς Ἀβρὰμ ἐν	1.23
+GEN	GEN 15:1	glyph	人手	ἱστᾶι	ἔσται	1.23
+GEN	GEN 15:2	glyph	人手	κύριε,	Κύριε,	1.23
+GEN	GEN 15:3	glyph	人手	Ἀβρόμ	Ἀβράμ	1.23
+GEN	GEN 15:4	glyph	人手	κυρίου	Κυρίου	1.23
+GEN	GEN 15:4	glyph	人手	ὄς	ὃς	1.23
+GEN	GEN 15:5	glyph	人手	ἵξω	ἔξω	1.23
+GEN	GEN 15:5	glyph	人手	Ἀν’άβλεψον	Ἀνάβλεψον	1.23
+GEN	GEN 15:5	supply	人手	οὕτως	εἶπεν Οὕτως	1.23
+GEN	GEN 15:7	glyph	人手	Χαλδαίαν,	Χαλδαίων,	1.23
+GEN	GEN 15:9	glyph	人手	λάβε	Λάβε	1.23
+GEN	GEN 15:10	glyph	人手	διἑλͅεν αὐτὰ	διεῖλεν αὐτὰ	1.23
+GEN	GEN 15:10	supply	人手	καὶ αὐτὰ	καὶ ἔθηκεν αὐτὰ	1.23
+GEN	GEN 15:10	glyph	人手	διἑλͅεν.	διεῖλεν.	1.23
+GEN	GEN 15:12	supply	人手	Ἀβράμ,	Ἀβράμ, καὶ	1.23
+GEN	GEN 15:12	glyph	人手	ἐπιπίτει	ἐπιπίπτει	1.23
+GEN	GEN 15:13	glyph	人手	Ἀβράρ	Ἀβράμ	1.23
+GEN	GEN 15:13	glyph	人手	ἰδία,	ἰδίᾳ,	1.23
+GEN	GEN 15:13	glyph	人手	ἤ.	ἔτη.	1.23
+GEN	GEN 15:14	supply	人手	κρινῶ	κρινῶ ἐγώ·	1.23
+GEN	GEN 15:17	glyph	人手	ἰδού	ἰδοὺ	1.24
+GEN	GEN 15:17	glyph	人手	τού- τῶν.	τούτων.	1.24
+GEN	GEN 15:18	glyph	人手	τῷ σπέρματί	Τῷ σπέρματί	1.24
+GEN	GEN 15:18	glyph	人手	Εὐφμάτου·	Εὐφράτου·	1.24
+GEN	GEN 15:18	glyph	人手	τούς	τοὺς	1.24
+GEN	GEN 15:18	glyph	人手	ενεζαίους	Κενεζαίους	1.24
+GEN	GEN 15:18	supply	人手	Ῥαφαεὶν	Ῥαφαεὶν καὶ	1.24
+GEN	GEN 15:18	supply	人手	Εὑοίους	τοὺς Εὑαίους	1.24
+GEN	GEN 16:2	glyph	人手	ἰδοὺ	Ἰδοὺ	1.24
+GEN	GEN 16:2	glyph	人手	ἴνα	ἵνα	1.24
+GEN	GEN 16:4	glyph	人手	ὦι,	ἔχει,	1.24
+GEN	GEN 16:4	supply	人手	καὶ ἡ	καὶ ἠτιμάσθη ἡ	1.24
+GEN	GEN 16:5	glyph	人手	ὄτι	ὅτι	1.24
+GEN	GEN 16:5	glyph	人手	γαατρὶ	γαστρὶ	1.24
+GEN	GEN 16:5	glyph	人手	ὦι,	ἔχει,	1.24
+GEN	GEN 16:6	glyph	人手	Ἴδου	Ἰδοὺ	1.24
+GEN	GEN 16:7	glyph	人手	ἄἡλος	ἄγγελος	1.24
+GEN	GEN 16:7	glyph	人手	κυρίου	Κυρίου	1.24
+GEN	GEN 16:8	glyph	人手	κυρίου	Κυρίου	1.24
+GEN	GEN 16:8	glyph	人手	Ἅγαρ	Ἁγὰρ	1.24
+GEN	GEN 16:9	glyph	人手	κυρίου	Κυρίου	1.24
+GEN	GEN 16:10	glyph	人手	κυρίου	Κυρίου	1.24
+GEN	GEN 16:10	glyph	人手	πληθύνων	Πληθύνων	1.24
+GEN	GEN 16:11	glyph	人手	κυρίου	Κυρίου	1.24-25
+GEN	GEN 16:11	glyph	人手	ἰδοὺ	Ἰδοὺ	1.24-25
+GEN	GEN 16:11	glyph	人手	κολέσεις	καλέσεις	1.24-25
+GEN	GEN 16:11	glyph	人手	κύριος	Κύριος	1.24-25
+GEN	GEN 16:12	glyph	人手	χεῖπες	χεῖρες	1.24-25
+GEN	GEN 16:12	glyph	人手	πόντων	πάντων	1.24-25
+GEN	GEN 16:13	glyph	人手	Ἀγἀρ	Ἁγὰρ	1.25
+GEN	GEN 16:13	glyph	人手	καὶ γὰρ	Καὶ γὰρ	1.25
+GEN	GEN 16:14	supply	人手	τὸ	τὸ φρέαρ	1.25
+GEN	GEN 16:14	glyph	人手	Καδἠς	Καδὴς	1.25
+GEN	GEN 16:15	supply	人手	ὄνομα	ὄνομα τοῦ	1.25
+GEN	GEN 16:15	glyph	人手	ἕνεκεν	ἔτεκεν	1.25
+GEN	GEN 16:15	glyph	人手	ἔξ	ἓξ	1.25
+GEN	GEN 17:4	supply	人手	ἐγώ,	ἐγώ, ἰδοὺ	1.25
+GEN	GEN 17:5	glyph	人手	Ἁβράμ,	Ἀβράμ,	1.25
+GEN	GEN 17:5	glyph	人手	ὄνομα	ὄνομά	1.25
+GEN	GEN 17:6	glyph	人手	αὐξάνω	αὐξανῶ	1.25
+GEN	GEN 17:6	glyph	人手	σφόδρα	σφόδρα,	1.25
+GEN	GEN 17:7	supply	人手	ἀνὰ τοῦ	ἀνὰ μέσον τοῦ	1.25
+GEN	GEN 17:8	supply	人手	σοι	σοι καὶ	1.25
+GEN	GEN 17:8	glyph	人手	ἢν	ἣν	1.25
+GEN	GEN 17:8	glyph	人手	κατάσχεσιν εἰς	Χανάαν εἰς	1.25
+GEN	GEN 17:8	glyph	人手	ἕσομαι	ἔσομαι	1.25
+GEN	GEN 17:10	supply	人手	διαθήκη	διαθήκη ἣν	1.25
+GEN	GEN 17:12	glyph	人手	ὐμῖν	ὑμῖν	1.25
+GEN	GEN 17:12	glyph	人手	ὄς	ὃς	1.25
+GEN	GEN 17:14	glyph	人手	ἀπερίτμητος,	ἀπερίτμητος	1.25-26
+GEN	GEN 17:14	glyph	人手	ἡμέρα	ἡμέρᾳ	1.25-26
+GEN	GEN 17:14	supply	人手	γένους	γένους αὐτῆς·	1.25-26
+GEN	GEN 17:15	glyph	人手	Εἶρεν	Εἶπεν	1.26
+GEN	GEN 17:17	glyph	人手	λέγων.Εἰ	λέγων Εἰ	1.26
+GEN	GEN 17:18	supply	人手	Ἁβραἀμ	Ἀβραὰμ πρὸς	1.26
+GEN	GEN 17:18	glyph	人手	Ἱσμαὴλ	Ἰσμαὴλ	1.26
+GEN	GEN 17:19	glyph	人手	εἶρεν	εἶπεν	1.26
+GEN	GEN 17:19	supply	人手	θεὸς	θεὸς πρὸς	1.26
+GEN	GEN 17:19	glyph	人手	Ἱσαάκ·	Ἰσαάκ·	1.26
+GEN	GEN 17:20	glyph	人手	πεπὶ	περὶ	1.26
+GEN	GEN 17:20	glyph	人手	αὐξάνω	αὐξανῶ	1.26
+GEN	GEN 17:21	glyph	人手	ἰτὴν	τὴν	1.26
+GEN	GEN 17:21	glyph	人手	Ἱσαάκ,	Ἰσαάκ,	1.26
+GEN	GEN 17:21	glyph	人手	ὄν	ὃν	1.26
+GEN	GEN 17:22	supply	人手	συνετέ- δὲ	συνετέλεσεν δὲ	1.26
+GEN	GEN 17:22	glyph	人手	Ἁβραάμ.	Ἀβραάμ.	1.26
+GEN	GEN 17:23	glyph	人手	Ἱσμαὴλ	Ἰσμαὴλ	1.26
+GEN	GEN 17:24	glyph	人手	'Αβραάμ	Ἀβραὰμ	1.26
+GEN	GEN 17:25	glyph	人手	Ἱσμαὴλ	Ἰσμαὴλ	1.26
+GEN	GEN 17:25	supply	人手	περι- τὴν	περιετμήθη τὴν	1.26
+GEN	GEN 17:26	supply	人手	ἡμέρας	ἡμέρας ἐκείνης	1.26
+GEN	GEN 17:26	glyph	人手	Ἱσμαὴλ	Ἰσμαὴλ	1.26
+GEN	GEN 17:27	supply	人手	ἀλλοἐθνῶν,	ἀλλογενῶν ἐθνῶν,	1.26
+GEN	GEN 18:1	glyph	人手	θεός	θεὸς	1.26
+GEN	GEN 18:1	glyph	人手	Μαμβρή	Μαμβρή,	1.26
+GEN	GEN 18:2	glyph	人手	ἀναβλἐψας	ἀναβλέψας	1.26
+GEN	GEN 18:2	glyph	人手	ἰστήκεισαν	ἱστήκεισαν	1.26
+GEN	GEN 18:2	glyph	人手	ἐράνω	ἐπάνω	1.26
+GEN	GEN 18:2	merge	人手	σκη§ νῆς	σκηνῆς	1.26
+GEN	GEN 18:5	glyph	人手	καἰ	καὶ	1.26-27
+GEN	GEN 18:5	glyph	人手	κα μετὰ	καὶ μετὰ	1.26-27
+GEN	GEN 18:5	glyph	人手	λεύσεσθε	παρελεύσεσθε	1.26-27
+GEN	GEN 18:5	glyph	人手	οὕτως	Οὕτως	1.26-27
+GEN	GEN 18:7	glyph	人手	ἰδραμεν	ἔδραμεν	1.27
+GEN	GEN 18:7	glyph	人手	κα ἔδωκεν	καὶ ἔδωκεν	1.27
+GEN	GEN 18:8	glyph	人手	ἑλαβεν	ἔλαβεν	1.27
+GEN	GEN 18:8	glyph	人手	κα παρέθηκεν	καὶ παρέθηκεν	1.27
+GEN	GEN 18:8	glyph	人手	παρειστήκει	παριστήκει	1.27
+GEN	GEN 18:9	glyph	人手	εἶρεν	εἶπεν	1.27
+GEN	GEN 18:9	glyph	人手	Ηοῦ	Ποῦ	1.27
+GEN	GEN 18:9	glyph	人手	Ἴδου	Ἰδοὺ	1.27
+GEN	GEN 18:10	glyph	人手	εἶρεν	εἶπεν	1.27
+GEN	GEN 18:10	glyph	人手	ἔξει	ἕξει	1.27
+GEN	GEN 18:11	glyph	人手	γυνοίκια.	γυναίκια.	1.27
+GEN	GEN 18:12	glyph	人手	οὔπω	Οὔπω	1.27
+GEN	GEN 18:13	glyph	人手	ὅτι	Ὅτι	1.27
+GEN	GEN 18:13	glyph	人手	Ἀρά	Ἆρά	1.27
+GEN	GEN 18:14	glyph	人手	μἠ	μὴ	1.27
+GEN	GEN 18:14	supply	人手	τῷ ;	τῷ θεῷ ῥῆμα;	1.27
+GEN	GEN 18:15	glyph	人手	λέρυσα	λέγουσα	1.27
+GEN	GEN 18:15	dup	人手	ἐφοβήθη γἀρ.	ἐφοβήθη	1.27
+GEN	GEN 18:16	glyph	人手	μαὶ	καὶ	1.27
+GEN	GEN 18:17	glyph	人手	ὀ	ὁ	1.27
+GEN	GEN 18:17	glyph	人手	Μἠ	Μὴ	1.27
+GEN	GEN 18:17	glyph	人手	αἰ	ἃ	1.27
+GEN	GEN 18:18	glyph	人手	Ἁβραάμ	Ἀβραὰμ	1.27
+GEN	GEN 18:19	glyph	人手	ἄν	ἂν	1.27
+GEN	GEN 18:21	glyph	人手	συντελοῦνταί·	συντελοῦνται·	1.27
+GEN	GEN 18:23	glyph	人手	ἐίσας	ἐγγίσας	1.27-28
+GEN	GEN 18:23	glyph	人手	ἱστᾶι	ἔσται	1.27-28
+GEN	GEN 18:25	glyph	人手	ἱστᾶι	ἔσται	1.28
+GEN	GEN 18:26	glyph	人手	κύριος	Κύριος	1.28
+GEN	GEN 18:29	supply	人手	καὶ Ἐὰν	καὶ εἶπεν Ἐὰν	1.28
+GEN	GEN 18:29	supply	人手	ἀπολέσω	ἀπολέσω ἕνεκεν	1.28
+GEN	GEN 18:30	glyph	人手	ἔκει	ἐκεῖ	1.28
+GEN	GEN 18:31	glyph	人手	ἰχῶ	ἔχω	1.28
+GEN	GEN 18:32	glyph	人手	καἰ	καὶ	1.28
+GEN	GEN 18:32	glyph	人手	ἄπαξ·	ἅπαξ·	1.28
+GEN	GEN 18:32	glyph	人手	εὑΟεθῶσιν	εὑρεθῶσιν	1.28
+GEN	GEN 18:33	glyph	人手	κύριος	Κύριος	1.28
+GEN	GEN 18:33	glyph	人手	Ἀβραάμ ἀπέστρεψεν	Ἀβραὰμ ἀπέστρεψεν	1.28
+GEN	GEN 19:1	glyph	人手	Ἤλθον	Ἦλθον	1.28
+GEN	GEN 19:2	glyph	人手	ἰδού,	Ἰδού,	1.28
+GEN	GEN 19:2	glyph	人手	οὐχί,	Οὐχί,	1.28
+GEN	GEN 19:2	glyph	人手	καταλύσοαεν.	καταλύσομεν.	1.28
+GEN	GEN 19:3	glyph	人手	παρεβιόζετο	παρεβιάζετο	1.28-29
+GEN	GEN 19:3	glyph	人手	ἒπεψεν	ἔπεψεν	1.28-29
+GEN	GEN 19:3	glyph	人手	ωρὸ	πρὸ	1.28-29
+GEN	GEN 19:7	glyph	人手	εἰπεν	εἶπεν	1.29
+GEN	GEN 19:8	glyph	人手	αἰ	αἳ	1.29
+GEN	GEN 19:9	glyph	人手	κμῖναι;	κρῖναι;	1.29
+GEN	GEN 19:9	glyph	人手	οὑν	οὖν	1.29
+GEN	GEN 19:9	supply	人手	ἢ	ἢ ἐκείνους.	1.29
+GEN	GEN 19:9	supply	人手	ἤισαν	ἤγγισαν συντρίψαι	1.29
+GEN	GEN 19:12	glyph	人手	ἅλλος	ἄλλος	1.29
+GEN	GEN 19:13	glyph	人手	κυρίου,	Κυρίου,	1.29
+GEN	GEN 19:13	glyph	人手	κύριος	Κύριος	1.29
+GEN	GEN 19:15	glyph	人手	ἅς	ἃς	1.29
+GEN	GEN 19:15	supply	人手	ἵν	ἵνα μὴ	1.29
+GEN	GEN 19:16	supply	人手	κύριον	Κύριον αὐτοῦ.	1.29-30
+GEN	GEN 19:17	glyph	人手	δυνπαραλημφθῇς.	συνπαραλημφθῇς.	1.30
+GEN	GEN 19:19	glyph	人手	εἶπεν	εὗρεν	1.30
+GEN	GEN 19:19	glyph	人手	ὁ ποιεῖς	ὃ ποιεῖς	1.30
+GEN	GEN 19:21	glyph	人手	Ἴδου	Ἰδοὺ	1.30
+GEN	GEN 19:22	glyph	人手	σπεῦσου	σπεῦσον	1.30
+GEN	GEN 19:24	glyph	人手	κύριος	Κύριος	1.30
+GEN	GEN 19:24	glyph	人手	κυρίου	Κυρίου	1.30
+GEN	GEN 19:25	supply	人手	κοὶ	καὶ πᾶσαν	1.30
+GEN	GEN 19:25	supply	人手	καὶ τὰ	καὶ πάντα τὰ	1.30
+GEN	GEN 19:28	glyph	人手	περιχείρου,	περιχώρου,	1.30
+GEN	GEN 19:29	glyph	人手	κύριον πάσας	Κύριον πάσας	1.30
+GEN	GEN 19:29	glyph	人手	κύριον	Κύριον	1.30
+GEN	GEN 19:34	glyph	人手	Ἰδοῦ	Ἰδοὺ	1.31
+GEN	GEN 19:38	supply	人手	καὶ ὄνομα	καὶ ἐκάλεσεν τὸ ὄνομα	1.31
+GEN	GEN 19:38	supply	人手	πατὴρ ’	πατὴρ Ἀμμανιτῶν	1.31
+GEN	GEN 20:1	glyph	人手	Γεραροῖς.	Γεράροις.	1.31
+GEN	GEN 20:2	glyph	人手	Σἀρρας	Σάρρας	1.31
+GEN	GEN 20:2	supply	人手	ποτε	ποτε ἀποκτείνωσιν	1.31
+GEN	GEN 20:2	supply	人手	ἀπέστειλεν	ἀπέστειλεν δὲ Ἀβιμέλεχ	1.31
+GEN	GEN 20:2	glyph	人手	Γεραρῶν	Γεράρων	1.31
+GEN	GEN 20:3	glyph	人手	Ἴδου	Ἰδοὺ	1.31
+GEN	GEN 20:5	supply	人手	αὕτη	αὕτη μοι εἶπεν	1.31-32
+GEN	GEN 20:5	glyph	人手	ἐστιν •	ἐστιν·	1.31-32
+GEN	GEN 20:5	supply	人手	καὶ ἑ	καὶ ἐν δικαιοσύνῃ χειρῶν	1.31-32
+GEN	GEN 20:6	glyph	人手	κἀγὼ	Κἀγὼ	1.31-32
+GEN	GEN 20:10	glyph	人手	Ἀριμέλεχ	Ἀβιμέλεχ	1.32
+GEN	GEN 20:13	glyph	人手	ταύτην	Ταύτην	1.32
+GEN	GEN 20:13	supply	人手	κεῖ·	εἰσέλθωμεν ἐκεῖ·	1.32
+GEN	GEN 20:13	glyph	人手	Ἀδελλφός	Ἀδελφός	1.32
+GEN	GEN 20:14	supply	人手	ία	Ἀβιμέλεχ χίλια	1.32
+GEN	GEN 20:15	glyph	人手	ἰδοὺ	Ἰδοὺ	1.32
+GEN	GEN 20:16	glyph	人手	Ἴδου	Ἰδοὺ	1.32
+GEN	GEN 20:17	glyph	人手	Ἀβραάμ	Ἀβραὰμ	1.32
+GEN	GEN 20:18	glyph	人手	κύριος	Κύριος	1.32
+GEN	GEN 21:1	glyph	人手	καὶ κύριος	Καὶ κύριος	1.32
+GEN	GEN 21:1	glyph	人手	κύριος ἐπεσκέψατο	Κύριος ἐπεσκέψατο	1.32
+GEN	GEN 21:1	glyph	人手	κύριος	Κύριος	1.32
+GEN	GEN 21:6	glyph	人手	κύριος·	Κύριος·	1.33
+GEN	GEN 21:7	glyph	人手	τίς	Τίς	1.33
+GEN	GEN 21:8	glyph	人手	ἀρεγαλακτίσθη	ἀπεγαλακτίσθη·	1.33
+GEN	GEN 21:9	glyph	人手	Ἀγὰρ	Ἁγὰρ	1.33
+GEN	GEN 21:11	glyph	人手	Ἀβραάμ	Ἀβραὰμ	1.33
+GEN	GEN 21:12	glyph	人手	ἴστω	ἔστω	1.33
+GEN	GEN 21:12	glyph	人手	ἐἀν	ἐὰν	1.33
+GEN	GEN 21:15	glyph	人手	ἐξέλειιπεν	ἐξέλειπεν	1.33
+GEN	GEN 21:16	glyph	人手	ἔκλανσεν.	ἔκλαυσεν.	1.33
+GEN	GEN 21:17	glyph	人手	ἢν,	ἦν,	1.33
+GEN	GEN 21:17	glyph	人手	οὑ	οὗ	1.33
+GEN	GEN 21:19	supply	人手	φρέαρ	φρέαρ ὕδατος	1.33
+GEN	GEN 21:21	supply	人手	ἐρήμῳ	ἐρήμῳ τῇ Φαράν·	1.33
+GEN	GEN 21:22	supply	人手	καὶ Ὀχοζὰθ	καὶ εἶπεν Ἀβιμέλεχ καὶ Ὀχοζὰθ	1.34
+GEN	GEN 21:22	glyph	人手	φικὸλ	Φικὸλ	1.34
+GEN	GEN 21:22	glyph	人手	οἶς	οἷς	1.34
+GEN	GEN 21:25	glyph	人手	Ἀβιμἐλεχ	Ἀβιμέλεχ	1.34
+GEN	GEN 21:25	glyph	人手	ὦν	ὧν	1.34
+GEN	GEN 21:26	supply	人手	οὐκ	Ἀβιμέλεχ Οὐκ	1.34
+GEN	GEN 21:26	supply	人手	μοι ,	μοι ἀπήγγειλας,	1.34
+GEN	GEN 21:27	glyph	人手	ἔσωκεν	ἔδωκεν	1.34
+GEN	GEN 21:29	glyph	人手	Ἀβιμἑλεχ	Ἀβιμέλεχ	1.34
+GEN	GEN 21:30	glyph	人手	τὰς	Τὰς	1.34
+GEN	GEN 21:32	glyph	人手	Φυλιστιιείμ.	Φυλιστιείμ.	1.34
+GEN	GEN 21:33	glyph	人手	ἀβραὰρ	Ἀβραὰμ	1.34
+GEN	GEN 21:33	glyph	人手	ὄρκου,	ὅρκου,	1.34
+GEN	GEN 21:33	glyph	人手	ὄυομα	ὄνομα	1.34
+GEN	GEN 21:33	glyph	人手	κυρίου,	Κυρίου,	1.34
+GEN	GEN 22:1	glyph	人手	ποὺ	Ἰδοὺ	1.34
+GEN	GEN 22:2	glyph	人手	ὅν	ὃν	1.34
+GEN	GEN 22:2	glyph	人手	ἐκεὶ	ἐκεῖ	1.34
+GEN	GEN 22:2	glyph	人手	ἕλ’	ἓν	1.34
+GEN	GEN 22:2	glyph	人手	ὦν	ὧν	1.34
+GEN	GEN 22:3	supply	人手	εἰς	εἰς ὁλοκάρπωσιν	1.34
+GEN	GEN 22:3	glyph	人手	ὅν	ὃν	1.34
+GEN	GEN 22:4	glyph	人手	ἷεν	ἴδεν	1.34
+GEN	GEN 22:7	glyph	人手	ἰδοὺ	Ἰδοὺ	1.35
+GEN	GEN 22:8	supply	人手	ὄψεται	ὄψεται ἑαυτῷ πρόβατον εἰς ὁλοκάρπωσιν, τέκνον. πορευθέντες δὲ ἀμφότεροι	1.35
+GEN	GEN 22:11	glyph	人手	κυρίου	Κυρίου	1.35
+GEN	GEN 22:11	glyph	人手	ἰδοὺ	Ἰδοὺ	1.35
+GEN	GEN 22:14	glyph	人手	κύριος ἴδεν·	Κύριος ἴδεν·	1.35
+GEN	GEN 22:14	glyph	人手	κύριος	Κύριος	1.35
+GEN	GEN 22:15	glyph	人手	κυρίου	Κυρίου	1.35
+GEN	GEN 22:15	glyph	人手	τερον	δεύτερον	1.35
+GEN	GEN 22:16	glyph	人手	κύριος,	Κύριος,	1.35
+GEN	GEN 22:17	glyph	人手	πλῆ	πληθύνων	1.35
+GEN	GEN 22:18	glyph	人手	ὦν	ὧν	1.35
+GEN	GEN 22:20	glyph	人手	ἀνηηέλη	ἀνηγγέλη	1.36
+GEN	GEN 22:20	glyph	人手	Ναχώρ	Ναχὼρ	1.36
+GEN	GEN 22:22	glyph	人手	φαλδὰς	Φαλδὰς	1.36
+GEN	GEN 22:23	glyph	人手	Ναχώρ	Ναχὼρ	1.36
+GEN	GEN 23:2	supply	人手	αὕτη	αὕτη ἐστὶν	1.36
+GEN	GEN 23:10	glyph	人手	χέτ·	Χέτ·	1.36
+GEN	GEN 23:15	supply	人手	ἄν	ἂν εἴη	1.37
+GEN	GEN 23:16	glyph	人手	ἐντόροις.	ἐνπόροις.	1.37
+GEN	GEN 23:17	glyph	人手	Μαθβρή,	Μαμβρή,	1.37
+GEN	GEN 23:18	glyph	人手	Χέτ	Χὲτ	1.37
+GEN	GEN 23:19	glyph	人手	Ἔθαψεν	ἔθαψεν	1.37
+GEN	GEN 23:19	glyph	人手	γτωαῖκα	γυναῖκα	1.37
+GEN	GEN 23:20	merge	人手	πα ἁ	παρὰ	1.37
+GEN	GEN 24:1	glyph	人手	κύριος	Κύριος	1.37
+GEN	GEN 24:3	glyph	人手	κύριον	Κύριον	1.37
+GEN	GEN 24:3	glyph	人手	ὦν	ὧν	1.37
+GEN	GEN 24:5	supply	人手	εἰς	εἰς τὴν γῆν ταύτην· ἀποστρέψω τὸν υἱόν σου εἰς τὴν γῆν ὅθεν ἐξῆλθες	1.37
+GEN	GEN 24:6	glyph	人手	Ἀβραὰμ	Ἀβραάμ	1.37
+GEN	GEN 24:7	glyph	人手	ὤμοσέν·	ὤμοσέν	1.37
+GEN	GEN 24:7	supply	人手	γῆν ¶ D	γῆν ταύτην	1.37
+GEN	GEN 24:7	supply	人手	αὐτοῦ	αὐτοῦ ἔμπροσθέν	1.37
+GEN	GEN 24:8	supply	人手	ἐὰν	ἐὰν δὲ	1.37-38
+GEN	GEN 24:8	glyph	人手	ἕρκου	ὅρκου	1.37-38
+GEN	GEN 24:8	supply	人手	μὴ ἐκεῖ.	μὴ ἀποστρέψῃς ἐκεῖ.	1.37-38
+GEN	GEN 24:9	glyph	人手	πάις	παῖς	1.38
+GEN	GEN 24:9	glyph	人手	Χεῖρα	χεῖρα	1.38
+GEN	GEN 24:10	supply	人手	ἀναστὰς	ἀναστὰς ἐπορεύθη	1.38
+GEN	GEN 24:11	supply	人手	ἐκοίτὰς	ἐκοίμησεν τὰς	1.38
+GEN	GEN 24:11	supply	人手	ψέ,	πρὸς ὀψέ,	1.38
+GEN	GEN 24:12	glyph	人手	κύριε	Κύριε	1.38
+GEN	GEN 24:13	glyph	人手	ἰδσὺ	ἰδοὺ	1.38
+GEN	GEN 24:14	glyph	人手	ἄν ἐγὼ	ἂν ἐγὼ	1.38
+GEN	GEN 24:14	glyph	人手	καμήουστ ¶	καμήλους	1.38
+GEN	GEN 24:14	glyph	人手	ἄν	ἂν	1.38
+GEN	GEN 24:14	glyph	人手	Ἀβραίμ. §	Ἀβραάμ.	1.38
+GEN	GEN 24:15	glyph	人手	Ἀβγραάμ,	Ἀβραάμ,	1.38
+GEN	GEN 24:16	glyph	人手	ἠ	ἡ	1.38
+GEN	GEN 24:16	glyph	人手	σφόδρα.	σφόδρα·	1.38
+GEN	GEN 24:19	glyph	人手	καὶ ταῖς	Καὶ ταῖς	1.38
+GEN	GEN 24:19	glyph	人手	ἄν ¶	ἂν	1.38
+GEN	GEN 24:20	glyph	人手	ἕσπευσεν	ἔσπευσεν	1.38
+GEN	GEN 24:25	glyph	人手	καὶ ἄχυρα	Καὶ ἄχυρα	1.39
+GEN	GEN 24:26	glyph	人手	κυρίῳ	Κυρίῳ	1.39
+GEN	GEN 24:27	glyph	人手	κύριος	Κύριος	1.39
+GEN	GEN 24:27	glyph	人手	ὅς	ὃς	1.39
+GEN	GEN 24:29	glyph	人手	Ῥεβἐλλᾳ	Ῥεβέκκᾳ	1.39
+GEN	GEN 24:29	glyph	人手	ᾦ	ᾧ	1.39
+GEN	GEN 24:29	glyph	人手	ἵξω	ἔξω	1.39
+GEN	GEN 24:30	glyph	人手	ὅτι	ὅτε	1.39
+GEN	GEN 24:30	supply	人手	οὕτως §	λεγούσης Οὕτως	1.39
+GEN	GEN 24:30	glyph	人手	ἄ ἑστηκότος	ἄνθρωπον, ἑστηκότος	1.39
+GEN	GEN 24:31	glyph	人手	κύριος·	Κύριος·	1.39
+GEN	GEN 24:33	supply	人手	καὶ Οὐ	καὶ εἶπεν Οὐ	1.39
+GEN	GEN 24:34	glyph	人手	Παίς	Παῖς	1.39
+GEN	GEN 24:34	glyph	人手	Ἀβαάμ	Ἀβραὰμ	1.39
+GEN	GEN 24:35	glyph	人手	εὐλό	εὐλόγησεν	1.39
+GEN	GEN 24:36	glyph	人手	αὺτῷ	αὐτῷ	1.39
+GEN	GEN 24:37	glyph	人手	γῆ	γῇ	1.39
+GEN	GEN 24:40	glyph	人手	εἶπεν	εἶπέν	1.39-40
+GEN	GEN 24:40	glyph	人手	ᾦ	ᾧ	1.39-40
+GEN	GEN 24:40	glyph	人手	ἄλλελον	ἄγγελον	1.39-40
+GEN	GEN 24:41	glyph	人手	ἴσῃ ἐκ	ἔσῃ ἐκ	1.40
+GEN	GEN 24:41	glyph	人手	ἴσῃ	ἔσῃ	1.40
+GEN	GEN 24:42	glyph	人手	ἤν	ἣν	1.40
+GEN	GEN 24:43	supply	人手	τῆς ἐξελεύσονται	τῆς πόλεως ἐξελεύσονται	1.40
+GEN	GEN 24:43	glyph	人手	ἱστᾶι	ἔσται	1.40
+GEN	GEN 24:43	supply	人手	ἄν	ἂν ἐγὼ εἴπω	1.40
+GEN	GEN 24:44	glyph	人手	ἢν	ἣν	1.40
+GEN	GEN 24:44	glyph	人手	θεράπουτι	θεράποντι	1.40
+GEN	GEN 24:45	glyph	人手	ἐγένετο ἐξεπορεύετο	Ῥεβέκκα ἐξεπορεύετο	1.40
+GEN	GEN 24:45	supply	人手	συντελέσαι ὑδρίαν	ἔχουσα τὴν ὑδρίαν	1.40
+GEN	GEN 24:46	glyph	人手	καθδῖλεν	καθεῖλεν	1.40
+GEN	GEN 24:46	glyph	人手	άφ᾿ ¶	ἀφ’	1.40
+GEN	GEN 24:47	glyph	人手	τίνος	Τίνος	1.40
+GEN	GEN 24:47	glyph	人手	εἰ ;	εἶ;	1.40
+GEN	GEN 24:47	glyph	人手	ἴφη	ἔφη	1.40
+GEN	GEN 24:47	glyph	人手	ἐφ’	ἐγὼ	1.40
+GEN	GEN 24:47	glyph	人手	αεῖρας	αὐτῆς·	1.40
+GEN	GEN 24:48	glyph	人手	κυρίῳ,	Κυρίῳ,	1.40
+GEN	GEN 24:48	glyph	人手	ὅς	ὃς	1.40
+GEN	GEN 24:48	glyph	人手	ἁληθείας,	ἀληθείας,	1.40
+GEN	GEN 24:49	glyph	人手	ἕλεος	ἔλεος	1.40
+GEN	GEN 24:49	glyph	人手	ἀριστερόν.	ἀριστεράν.	1.40
+GEN	GEN 24:50	glyph	人手	πρόσταυμα	πρόσταγμα	1.40
+GEN	GEN 24:50	glyph	人手	καλῶ.	καλῷ.	1.40
+GEN	GEN 24:51	supply	人手	ἐνώπιόν ,	ἐνώπιόν σου,	1.40
+GEN	GEN 24:51	glyph	人手	ἴστω	ἔστω	1.40
+GEN	GEN 24:51	supply	人手	καθὰ	καθὰ ἐλάλησεν	1.40
 GEN	GEN 32:1	move	人手	GEN 31:55 Καὶ Ἰακὼβ ἀπῆλθεν	GEN 32:1 Καὶ Ἰακὼβ ἀπῆλθεν	
 GEN	GEN 15:20	split	機械	18 20	18／20	
 GEN	GEN 37:36	split	機械	35 ³⁶	35／36	
-GEN	GEN 1:13	sign	機械	§ἐσπέρα	ἐσπέρα	
-GEN	GEN 1:14	sign	機械	§		
 GEN	GEN 1:19	sign	機械	¶		
 GEN	GEN 1:20	bracket	機械	πετόμεν[α]	πετόμενα	
 GEN	GEN 1:20	bracket	機械	στερέωμ[α	στερέωμα	
-GEN	GEN 1:20	bracket	機械	του]	του	
-GEN	GEN 1:20	sign	機械	•		
 GEN	GEN 1:21	bracket	機械	[τὰ	τὰ	
 GEN	GEN 1:21	bracket	機械	με]γάλα	μεγάλα	
 GEN	GEN 1:21	bracket	機械	[ζῴων	ζῴων	
@@ -166,7 +873,6 @@ GEN	GEN 1:22	bracket	機械	θα]λάσσαις,	θαλάσσαις,
 GEN	GEN 1:22	bracket	機械	πετε[ινὰ	πετεινὰ	
 GEN	GEN 1:22	bracket	機械	πληθυ]νέσθωσαν	πληθυνέσθωσαν	
 GEN	GEN 1:23	bracket	機械	ἐγέ]νετο	ἐγένετο	
-GEN	GEN 1:23	bracket	機械	εγ[ένετο	εγένετο	
 GEN	GEN 1:23	bracket	機械	πρωί],	πρωί,	
 GEN	GEN 1:24	bracket	機械	Ἐξαγαγ[έτω	Ἐξαγαγέτω	
 GEN	GEN 1:24	bracket	機械	ψυχὴν]	ψυχὴν	
@@ -206,7 +912,6 @@ GEN	GEN 2:1	bracket	機械	κ]αὶ	καὶ
 GEN	GEN 2:1	bracket	機械	[αὐτῶν.	αὐτῶν.	
 GEN	GEN 2:2	bracket	機械	κ]αὶ	καὶ	
 GEN	GEN 2:2	bracket	機械	[ἐν	ἐν	
-GEN	GEN 2:2	bracket	機械	ἡμέρα]	ἡμέρα	
 GEN	GEN 2:2	bracket	機械	[ἃ	ἃ	
 GEN	GEN 2:2	bracket	機械	ἐποίησ]εν·	ἐποίησεν·	
 GEN	GEN 2:2	bracket	機械	[τῇ	τῇ	
@@ -223,14 +928,12 @@ GEN	GEN 4:5	sign	機械	¶
 GEN	GEN 4:17	sign	機械	§		
 GEN	GEN 4:18	sign	機械	¶		
 GEN	GEN 4:25	sign	機械	§		
-GEN	GEN 5:11	sign	機械	¶		
 GEN	GEN 5:18	sign	機械	§		
 GEN	GEN 5:25	semi	半機械	κοὶ	καὶ	
 GEN	GEN 5:29	sign	機械	¶		
 GEN	GEN 6:4	sign	機械	§		
 GEN	GEN 6:10	midCapital	機械	ἸάΦεθ.	Ἰάφεθ.	
 GEN	GEN 6:16	sign	機械	¶		
-GEN	GEN 6:22	mergeSigma	半機械	κύριοςὁ	κύριος ὁ	
 GEN	GEN 7:1	sign	機械	§		
 GEN	GEN 7:5	sign	機械	¶		
 GEN	GEN 7:8	sign	機械	§		
@@ -238,25 +941,16 @@ GEN	GEN 7:13	midCapital	機械	ἸάΦεθ,	Ἰάφεθ,
 GEN	GEN 7:16	sign	機械	¶		
 GEN	GEN 7:23	sign	機械	§		
 GEN	GEN 8:11	midCapital	機械	κάρΦος	κάρφος	
-GEN	GEN 8:12	stray	機械	’ρᾶν,	ρᾶν,	
 GEN	GEN 8:19	sign	機械	¶		
-GEN	GEN 8:21	midCapital	機械	ὠσΦρἀνθη	ὠσφρἀνθη	
 GEN	GEN 8:21	sign	機械	§		
-GEN	GEN 8:22	roman	機械	IX		
-GEN	GEN 9:1	roman	機械	IXκαὶ	καὶ	
-GEN	GEN 9:18	midCapital	機械	ἸάΦεθ.	Ἰάφεθ.	
 GEN	GEN 9:22	midCapital	機械	ἀδελΦοῖς	ἀδελφοῖς	
 GEN	GEN 9:23	midCapital	機械	ἸάΦεθ	Ἰάφεθ	
-GEN	GEN 9:27	midCapital	機械	ἸάΦαθ,	Ἰάφαθ,	
-GEN	GEN 10:1	stray	機械	’σαν	σαν	
 GEN	GEN 10:2	midCapital	機械	ΜόσοΧ	Μόσοχ	
 GEN	GEN 10:7	semi	半機械	κοὶ	καὶ	
-GEN	GEN 10:7	midCapital	機械	ῬεγΧμά	Ῥεγχμά	
 GEN	GEN 10:10	midCapital	機械	ὌρεΧ	Ὄρεχ	
 GEN	GEN 10:10	midCapital	機械	ἈρΧὰδ	Ἀρχὰδ	
 GEN	GEN 10:12	sign	機械	¶		
 GEN	GEN 10:14	midCapital	機械	ΙΙατροσωνιεὶμ	Πατροσωνιεὶμ	
-GEN	GEN 10:14	midCapital	機械	ΧαΦθοπιείμ.	Χαφθοπιείμ.	
 GEN	GEN 10:21	midCapital	機械	ἸάΦεθ	Ἰάφεθ	
 GEN	GEN 11:1	semi	半機械	κοὶ	καὶ	
 GEN	GEN 11:4	sign	機械	§		
@@ -264,20 +958,16 @@ GEN	GEN 11:4	sign	機械	§
 GEN	GEN 11:4	siglum	半機械	L		
 GEN	GEN 11:13	semi	半機械	κοὶ	καὶ	
 GEN	GEN 11:13	semi	半機械	κοὶ	καὶ	
-GEN	GEN 11:15	midCapital	機械	τὸηἜβερ	τὸηἔβερ	
 GEN	GEN 11:17	sign	機械	¶		
 GEN	GEN 11:28	sign	機械	§		
 GEN	GEN 11:29	semi	半機械	κοὶ	καὶ	
 GEN	GEN 11:31	semi	半機械	κοὶ	καὶ	
 GEN	GEN 12:11	sign	機械	¶		
 GEN	GEN 13:2	semi	半機械	κοὶ	καὶ	
-GEN	GEN 13:7	sign	機械	§		
-GEN	GEN 13:14	midCapital	機械	ἉΒράμ	Ἁβράμ	
 GEN	GEN 14:1	midCapital	機械	ἈμαρΦὰλ	Ἀμαρφὰλ	
 GEN	GEN 14:4	sign	機械	¶		
 GEN	GEN 14:6	stray	機械	ἐρήμῳ.’	ἐρήμῳ.	
 GEN	GEN 14:6	sign	機械	¶		
-GEN	GEN 14:11	punct	機械	βρώματα ,	βρώματα,	
 GEN	GEN 14:12	sign	機械	§		
 GEN	GEN 14:14	sign	機械	¶		
 GEN	GEN 14:17	sign	機械	§		
@@ -298,32 +988,23 @@ GEN	GEN 16:12	siglum	半機械	Α
 GEN	GEN 17:10	sign	機械	¶		
 GEN	GEN 17:16	semi	半機械	κοὶ	καὶ	
 GEN	GEN 17:17	semi	半機械	κοὶ	καὶ	
-GEN	GEN 17:17	innerPunct	半機械	λέγων.Εἰ	λέγων. Εἰ	
 GEN	GEN 17:17	punct	機械	γενήσεται ;	γενήσεται;	
 GEN	GEN 17:20	breathing	機械	’lσμαὴλ	Ἰσμαὴλ	
-GEN	GEN 17:24	breathing	機械	’Αβραάμ	Ἀβραάμ	
-GEN	GEN 18:2	sign	機械	σκη§	σκη	
 GEN	GEN 18:2	sign	機械	§		
 GEN	GEN 18:9	punct	機械	σου ;	σου;	
 GEN	GEN 18:13	punct	機械	τέξομαι ;	τέξομαι;	
-GEN	GEN 18:14	punct	機械	τῷ ;	τῷ;	
 GEN	GEN 18:17	punct	機械	ποιῶ ;	ποιῶ;	
 GEN	GEN 18:24	sign	機械	§		
 GEN	GEN 18:24	punct	機械	αὐτῇ ;	αὐτῇ;	
 GEN	GEN 18:25	punct	機械	κρίσιν ;	κρίσιν;	
 GEN	GEN 18:26	sign	機械	¶		
 GEN	GEN 18:28	punct	機械	πόλιν ;	πόλιν;	
-GEN	GEN 18:32	midCapital	機械	εὑΟεθῶσιν	εὑοεθῶσιν	
 GEN	GEN 19:16	fragment	半機械	ἑ		
 GEN	GEN 19:20	punct	機械	ἐστιν ;	ἐστιν;	
-GEN	GEN 19:25	semi	半機械	κοὶ	καὶ	
 GEN	GEN 19:26	siglum	半機械	D		
 GEN	GEN 19:26	stray	機械	ἁλός.’	ἁλός.	
 GEN	GEN 19:29	sign	機械	§		
-GEN	GEN 19:38	stray	機械	’		
 GEN	GEN 20:3	stray	機械	ἀνδρί.’	ἀνδρί.	
-GEN	GEN 20:5	sign	機械	•		
-GEN	GEN 20:5	fragment	半機械	ἑ		
 GEN	GEN 20:8	innerPunct	半機械	ἄνθρωπο·ι	ἄνθρωποι	
 GEN	GEN 20:9	punct	機械	ἡμῖν ;	ἡμῖν;	
 GEN	GEN 20:9	punct	機械	μεγάλην ;	μεγάλην;	
@@ -332,7 +1013,6 @@ GEN	GEN 21:3	sign	機械	§
 GEN	GEN 21:3	siglum	半機械	D		
 GEN	GEN 21:3	sign	機械	§		
 GEN	GEN 21:6	siglum	半機械	Α		
-GEN	GEN 21:26	punct	機械	μοι ,	μοι,	
 GEN	GEN 22:2	punct	機械	ὑψηλήν ,	ὑψηλήν,	
 GEN	GEN 22:6	semi	半機械	κοὶ	καὶ	
 GEN	GEN 22:7	punct	機械	τέκνον ;	τέκνον;	
@@ -344,25 +1024,16 @@ GEN	GEN 22:23	breathing	機械	‘Ρεβέκκαν.	Ῥεβέκκαν.
 GEN	GEN 23:19	sign	機械	§		
 GEN	GEN 23:20	sign	機械	§		
 GEN	GEN 24:4	sign	機械	¶		
-GEN	GEN 24:7	sign	機械	¶		
-GEN	GEN 24:7	siglum	半機械	D		
 GEN	GEN 24:9	sign	機械	§		
-GEN	GEN 24:14	sign	機械	¶		
-GEN	GEN 24:14	sign	機械	§		
 GEN	GEN 24:17	sign	機械	§καὶ	καὶ	
-GEN	GEN 24:19	sign	機械	¶		
 GEN	GEN 24:22	sign	機械	¶		
 GEN	GEN 24:25	sign	機械	§		
-GEN	GEN 24:30	sign	機械	§		
 GEN	GEN 24:30	sign	機械	§		
 GEN	GEN 24:33	sign	機械	¶		
 GEN	GEN 24:36	sign	機械	§		
 GEN	GEN 24:41	sign	機械	¶		
 GEN	GEN 24:41	sign	機械	§		
-GEN	GEN 24:46	sign	機械	¶		
-GEN	GEN 24:47	punct	機械	εἰ ;	εἰ;	
 GEN	GEN 24:49	semi	半機械	κοὶ	καὶ	
-GEN	GEN 24:51	punct	機械	ἐνώπιόν ,	ἐνώπιόν,	
 GEN	GEN 24:54	fragment	半機械	ἑ		
 GEN	GEN 24:54	sign	機械	§		
 GEN	GEN 24:58	punct	機械	τούτου ;	τούτου;	
