@@ -159,7 +159,7 @@ a.st-link { display: inline-block; }
             </div>
             <div class="st-login app-card" id="st-login" hidden>
                 <p class="st-note">パスワードは要りません。Google、またはメールで届くリンクで登録できます。</p>
-                <button type="button" class="st-btn wide app-btn app-btn--primary app-btn--lg" id="st-google">Google で登録</button>
+                <div id="st-google-slot"></div>
                 <form id="st-email-form" autocomplete="on">
                     <input class="app-input app-input--lg" type="email" id="st-email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="メールアドレス" required style="width:100%">
                     <button type="submit" class="st-btn sub wide app-btn app-btn--lg" id="st-email-go" style="margin-top:var(--space-sm)">メールでリンクを受け取る</button>
@@ -194,6 +194,7 @@ a.st-link { display: inline-block; }
 <script src="/assets/js/shared-ui.js"></script>
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
+<script src="/assets/js/login-methods.js"></script>
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/prep/start-page.js"></script>
 </body>

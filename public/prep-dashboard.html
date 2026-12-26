@@ -112,6 +112,11 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-gate { text-align: center; padding: var(--space-xl) 0; }
 .dsh-gate h2 { font-size: var(--text-body-lg); margin: 0 0 var(--space-sm); }
 .dsh-gate p { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; margin: 0 0 var(--space-md); }
+.dsh-gate .dsh-gate-msg { font-size: var(--text-body); color: var(--text-main); }
+.dsh-gate .dsh-gate-msg.err { color: var(--color-negative); }
+#dsh-login { max-width: 400px; margin: 0 auto; }
+.dsh-gate .dsh-foot { margin: var(--space-lg) 0 var(--space-xs); }
+.dsh-legal a { color: var(--accent); }
 
 /* スマホ幅（#840）：箇所の入力を画面下に固定し、その上に履歴を並べる。下部ナビは置かない。
    --dsh-dock-h（枠の高さ）と --dsh-kb（キーボードに隠れる高さ）は dashboard-page.js が入れる */
@@ -160,9 +165,12 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 <div class="dsh-wrap" id="dsh-gate-wrap">
     <section class="dsh-gate" id="dsh-gate" hidden aria-labelledby="dsh-gate-h">
         <h2 id="dsh-gate-h">ログインが必要です</h2>
+        <p class="dsh-gate-msg" id="dsh-gate-msg" role="status" hidden></p>
         <p id="dsh-gate-text">FishGate はログインしてお使いいただけます。ログインすると、この画面に戻ります。</p>
-        <a class="dsh-btn app-btn app-btn--primary" id="dsh-login" href="/account?return=%2Fprep%2Fdashboard">ログイン</a>
+        <!-- #878：ログイン方法（Google・メール）は共通部品 login-methods.js が置く -->
+        <div id="dsh-login"></div>
         <p class="dsh-foot">本文を読むことと検索は、ログインなしで使えます。</p>
+        <p class="dsh-legal"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a></p>
     </section>
 </div>
 
@@ -214,6 +222,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 <script src="/app/state/book-data.js"></script>
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
+<script src="/assets/js/login-methods.js"></script>
 <script src="/app/prep/place-sync.js"></script>
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/prep/place-input.js"></script>

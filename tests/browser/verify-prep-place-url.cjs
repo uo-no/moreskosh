@@ -234,7 +234,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
   {
     const g = await open(browser, base + '/prep/dashboard');
     await g.page.waitForSelector('#dsh-gate:not([hidden])', { timeout: 15000 }).catch(() => null);
-    check('E 未ログイン：ログインの案内（戻り先は /prep/dashboard）', (await g.page.isVisible('#dsh-gate')) && (await g.page.getAttribute('#dsh-login', 'href')) === '/account?return=%2Fprep%2Fdashboard');
+    check('E 未ログイン：ログインの案内（戻り先は /prep/dashboard）', (await g.page.isVisible('#dsh-gate')) && (await g.page.getAttribute('#dsh-login', 'data-return')) === '/prep/dashboard');
     check('E 未ログイン：アカウントのデータを読まない', !g.log.some((r) => /collected_items|viewed_items/.test(r.path)), '');
     check('E ダッシュボードに noindex', /noindex/.test(await robots(g.page)), await robots(g.page));
     await g.ctx.close();

@@ -7,7 +7,7 @@
  *
  * 確かめること：
  *   A. 未ログインで作業台の箇所URL（/prep/rom/1-1-7。#643 で /prep/compare?ref=… から移行）を開くと、本文・訳・辞書のデータを読まずにログインの案内だけが出る（箇所バー・下部ナビも出ない）
- *   B. 案内の「ログイン」は /account?return=<元の箇所>。/account からのログイン（メールリンク・Google）の戻り先が元の箇所
+ *   B. 案内で直接ログインできる（#878。Google・メールリンク。/account を経由しない）。戻り先が元の箇所。Google の新しい方式は verify-google-login.cjs
  *   C. ログインから戻る（#access_token=… 付きで元の箇所に来る）と、ログイン済みになり元の箇所がそのまま開く（URL からトークンは消える）
  *   D. ログイン中は従来どおり開く。ログアウト（/account の「この端末でログアウト」・画面を開いたままのログアウト）で案内に切り替わる
  *   E. 無活動30日：31日ぶりに /prep を開くと、この端末をログアウトして案内に知らせを出す（全端末は切らない）
@@ -98,23 +98,22 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     check('A 未ログイン：ログインの案内が出て、本文の面は出ない', (await gateShown(page)) && !(await page.$('.cmp-pane')) && !(await page.evaluate(() => window.__compare && window.__compare.state.ref)));
     check('A 本文・訳・辞書のデータを読み込まない', dataReqs(page).length === 0, dataReqs(page).slice(0, 3).join(' '));
     check('A 箇所バー・下部ナビ・案内（自分の訳文）は出ない', !(await visible(page, '#cmp-bar')) && !(await visible(page, '#cmp-mnav')) && !(await visible(page, '#cmp-hint')));
-    const href = await page.$eval('[data-gate-login]', (a) => a.getAttribute('href'));
-    check('B 「ログイン」は /account?return=<元の箇所>', href === '/account?return=' + encodeURIComponent(PREP), href);
+    const ret = await page.$eval('[data-gate-login]', (e) => e.dataset.return);
+    check('B 案内に「Google でログイン」「メールでログイン」があり、戻り先は元の箇所（#878：/account を経由しない）', ret === PREP && (await visible(page, '#cmp-gate-google')) && (await visible(page, '#cmp-gate-email-open')) && !(await page.$('.cmp-gate a[href^="/account"]')), ret);
+    check('B 案内に利用規約・プライバシーポリシーへのリンク', (await visible(page, '.cmp-gate a[href="/terms"]')) && (await visible(page, '.cmp-gate a[href="/privacy"]')));
     check('B 案内に戻り先の箇所を示す', /ローマ.* 1:1–7 に戻ります/.test(await page.textContent('.cmp-gate')), await page.textContent('.cmp-gate p:not(.cmp-gate-sub)'));
     check('A URL の箇所（箇所URL、#643）はそのまま', new URL(page.url()).pathname === PREP && !new URL(page.url()).search, page.url());
     check('A・B 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
     await shot(page, 'gate-pc.png');
-    await page.click('[data-gate-login]');
-    await page.waitForSelector('#acct-signin:not([hidden])', { timeout: 15000 }).catch(() => null);
-    check('B /account に移り、戻るのリンクが元の箇所', new URL(page.url()).pathname === '/account' && (await page.$eval('#acct-back', (a) => a.getAttribute('href'))) === PREP);
-    await page.click('#acct-email-open');
-    await page.fill('#acct-email', 'reader@example.com');
-    await page.click('#acct-email-go');
+    check('B メール欄は最初は出ない（「メールでログイン」の奥）', !(await visible(page, '#cmp-gate-email')));
+    await page.click('#cmp-gate-email-open');
+    await page.fill('#cmp-gate-email', 'reader@example.com');
+    await page.click('#cmp-gate-email-go');
     await page.waitForTimeout(600);
     const otp = state.log.find((r) => r.path === '/auth/v1/otp');
     check('B メールリンクの戻り先が元の箇所（箇所URL）', otp && new URLSearchParams(otp.search).get('redirect_to') === base + PREP, otp ? decodeURIComponent(otp.search) : 'なし');
     const nav = page.waitForRequest((r) => r.url().startsWith(SB + '/auth/v1/authorize'));
-    await page.click('#acct-google');
+    await page.click('#cmp-gate-google');
     const ar = new URL((await nav).url());
     check('B Google の戻り先も元の箇所', ar.searchParams.get('redirect_to') === base + PREP, ar.searchParams.get('redirect_to'));
     await ctx.close();
@@ -148,16 +147,15 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     await page.goto(base + '/prep/dashboard');
     await page.waitForSelector('#dsh-login', { state: 'visible', timeout: 15000 }).catch(() => null);
     check('C2 /prep/dashboard で、未ログインの案内が出る', new URL(page.url()).pathname === '/prep/dashboard' && (await visible(page, '#dsh-gate')), page.url());
-    await page.click('#dsh-login');
-    await page.waitForSelector('#acct-signin:not([hidden])', { timeout: 15000 }).catch(() => null);
-    await page.click('#acct-email-open');
-    await page.fill('#acct-email', 'reader@example.com');
-    await page.click('#acct-email-go');
+    check('C2 ホームの案内にも、方法選び・無料の範囲・規約とプライバシーのリンクがある（/account を経由しない）', (await visible(page, '#dsh-google')) && (await visible(page, '#dsh-email-open')) && (await visible(page, '#dsh-gate a[href="/terms"]')) && (await visible(page, '#dsh-gate a[href="/privacy"]')) && /ログインなしで使えます/.test(await page.textContent('#dsh-gate')) && !(await page.$('#dsh-gate a[href^="/account"]')));
+    await page.click('#dsh-email-open');
+    await page.fill('#dsh-email', 'reader@example.com');
+    await page.click('#dsh-email-go');
     await page.waitForTimeout(600);
     const otp = state.log.find((r) => r.path === '/auth/v1/otp');
     check('C2 メールで届くリンクの戻り先が /prep/dashboard', otp && new URLSearchParams(otp.search).get('redirect_to') === base + '/prep/dashboard', otp ? decodeURIComponent(otp.search) : 'なし');
     const nav = page.waitForRequest((r) => r.url().startsWith(SB + '/auth/v1/authorize'));
-    await page.click('#acct-google');
+    await page.click('#dsh-google');
     const ar = new URL((await nav).url());
     check('C2 Google の戻り先も /prep/dashboard', ar.searchParams.get('redirect_to') === base + '/prep/dashboard', ar.searchParams.get('redirect_to'));
     await ctx.close();
@@ -256,6 +254,24 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     await ctx.close();
   }
 
+  /* ───── F2（#878）：ホームの案内にも同じ知らせを出す（ホームから送ったリンクは、ホームへ戻ってくるため） ───── */
+  {
+    const { ctx, page } = await newPage(browser);
+    await page.goto(base + '/prep/dashboard#error=access_denied&error_code=otp_expired&error_description=x');
+    await page.waitForSelector('#dsh-gate:not([hidden])', { timeout: 15000 }).catch(() => null);
+    check('F2 ホーム：リンク切れの理由を出し、説明文は残る', /期限が切れているか、すでに使われています/.test(await page.textContent('#dsh-gate-msg')) && (await visible(page, '#dsh-gate-text')) && !/error/.test(page.url()));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await newPage(browser, { session: sessionJson(), lastUsed: Date.now() - 31 * DAY });
+    await page.goto(base + '/prep/dashboard');
+    await page.waitForSelector('#dsh-gate:not([hidden])', { timeout: 15000 }).catch(() => null);
+    check('F2 ホーム：31日ぶりのログアウトを知らせる', /30日間お使いがなかったため/.test(await page.textContent('#dsh-gate-msg')));
+    await page.reload(); await page.waitForSelector('#dsh-gate:not([hidden])', { timeout: 15000 }).catch(() => null);
+    check('F2 ホーム：知らせは一度だけ', !(await visible(page, '#dsh-gate-msg')));
+    await ctx.close();
+  }
+
   /* ───── G：オフラインで期限切れのトークン ───── */
   {
     const { ctx, page, state } = await newPage(browser, { session: sessionJson(-600), lastUsed: Date.now() - DAY });
@@ -304,7 +320,7 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     await page.goto(base + PREP);
     await page.waitForSelector('.cmp-gate', { timeout: 15000 }).catch(() => null);
     await page.waitForTimeout(400);
-    const w = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, btn: document.querySelector('[data-gate-login]').getBoundingClientRect().height }));
+    const w = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, btn: Math.min(...[...document.querySelectorAll('.cmp-gate .login-btn')].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect().height)) }));
     check('I モバイル幅：案内が出て横にはみ出さない・ボタンは押しやすい高さ（44px 以上）', (await gateShown(page)) && w.sw <= w.cw && w.btn >= 44 && !(await visible(page, '#cmp-mnav')), JSON.stringify(w));
     check('I 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
     await shot(page, 'gate-mobile.png');

@@ -108,6 +108,19 @@
 }
 
 /* ══════════════════════════════════════════
+   LOGIN — ログイン方法の共通部品（キュー #878。assets/js/login-methods.js が中身を作る）
+   使用箇所: FishGate のワークスペースとホームの案内, /account, /prep/start（Google のボタンだけ）
+══════════════════════════════════════════ */
+.login-methods, .login-email { display: flex; flex-direction: column; gap: 10px; width: 100%; margin: 0; }
+.login-email[hidden], .login-msg[hidden] { display: none; }
+.login-btn, .login-email .app-input { width: 100%; }
+/* Google の既製ボタンは高さ約 40px の iframe。読み込みの前後で下の段が動かないように、場所を先に取る */
+.login-google { min-height: 48px; display: flex; align-items: center; justify-content: center; }
+.login-google-slot { color-scheme: light; }
+.login-methods .login-msg { font-size: var(--text-body); line-height: 1.7; color: var(--text-main); margin: 0; }
+.login-methods .login-msg.err { color: var(--color-negative); }
+
+/* ══════════════════════════════════════════
    APP-BTN — ボタン
    無印＝副ボタン（白地に枠）。
    種類：--primary（主ボタン） --danger（取り消せない操作の入口：枠なしの赤文字） --danger-fill（その実行）

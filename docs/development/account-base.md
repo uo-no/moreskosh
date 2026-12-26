@@ -13,6 +13,7 @@
 | `supabase/tests/stub-supabase.sql`・`supabase/tests/account_base_test.sql` | DB の検証（素の Postgres に auth・storage の模擬を作って流す） |
 | `public/assets/vendor/supabase/` | `@supabase/supabase-js` 2.120.0 の UMD 配布物（改変なし・MIT。`VERSION.txt`・`LICENSE`） |
 | `public/assets/js/account.js` | `window.Account`：ログイン・ログアウト・無活動30日・保存先・枠1/枠2/設定/生成履歴の読み書き・書き出し・退会 |
+| `public/assets/js/login-methods.js`・`tests/browser/verify-google-login.cjs` | ログイン方法の共通部品（#878。1.5）と、Google の新しい方式の検証 |
 | `public/assets/js/account-badge.js` | 既存画面に足す「ログイン状態の表示」と「保存先の切り替え（端末内→アカウント）」 |
 | `public/account-page.html`・`public/app/account/account-page.js` | アカウント設定の最小画面（`/account`）：ログイン／ログアウト・書き出し・退会 |
 | `public/_redirects` | `/account` → `account-page.html` |
@@ -43,7 +44,7 @@
 
 ### 1.2 ログインとセッション
 
-- **方式は2つだけ**：Google（`signInWithOAuth`）とメールリンク（`signInWithOtp`）。パスワード方式の画面・処理は作っていない。
+- **方式は2つだけ**：Google（#878 から `signInWithIdToken`。iPhone などは `signInWithOAuth`。下の 1.5）とメールリンク（`signInWithOtp`）。パスワード方式の画面・処理は作っていない。
 - **紐づけ**：同じ検証済みアドレスなら Supabase の自動リンクで同一アカウント（Supabase の既定の動作。未検証のアドレスでは紐づかない）。手動リンク（Manual linking）は有効にしない。
 - **メールリンクの流れ**：implicit（リンクの戻り先の URL に一時的にトークンが付き、`account.js` が読み取ってすぐ URL から消す）。PKCE だと「リンクを申し込んだのと同じブラウザで開く」必要があり、メールアプリ内のブラウザで開くと失敗するため、受け皿としての到達性を優先した。
 - **無活動30日**：Supabase の無活動上限は Pro 機能のため、端末ごとの最終利用日時（`localStorage` の `acct_last_used_v1`）で判定する。起動時に30日を超えていれば**この端末だけ**ログアウトし、次の画面で一度だけ知らせる。使うたび（起動・画面に戻ったとき・ログイン）に更新するので、使っている限りは切れない。絶対期限は付けない（Supabase 側の Time-box も設定しない）。
@@ -60,13 +61,37 @@
 ### 1.4 /prep のログイン必須化（#588）
 
 - 対象：/prep の画面（作業台の箇所URLとダッシュボード。#643 以前は `/prep/compare` だけ）。リーダー（本文を読む）・検索・/pdf は対象外で、ログインなしのまま。
-- `compare-page.js` は起動時に**箇所の読み込みより先に** `Account.init()` を待つ。未ログインなら本文・訳・辞書のデータは読み込まず、本文の代わりにログインの案内（箇所バー・下部ナビも出さない）を出す。案内の「ログイン」は `/account?return=<元のパス＋?ref=…>`。
-- 戻り先：/account はログインの戻り先（Google・メールリンクとも）を `?return=` の箇所にする。戻ってきた URL の `#access_token=…` は `account.js` が読んでから消す。
+- `compare-page.js` は起動時に**箇所の読み込みより先に** `Account.init()` を待つ。未ログインなら本文・訳・辞書のデータは読み込まず、本文の代わりにログインの案内（箇所バー・下部ナビも出さない）を出す。#878 から、案内の中で直接「Google でログイン」「メールでログイン」ができる（`/account` を経由しない。1.5）。
+- 戻り先：案内からのログインは元の箇所（ホームは `/prep/dashboard`）。/account はログインの戻り先（Google・メールリンクとも）を `?return=` の箇所にする。戻ってきた URL の `#access_token=…` は `account.js` が読んでから消す。
   - **直した不具合**：以前は `Account.init()` が箇所の読み込みの後（箇所バーのバッジを描くとき）に初めて呼ばれ、その前に `navigateDone` が URL を `?ref=` だけに書き換えていた。このため /prep に戻ってきたときのトークンが読まれずに消え、**ログインしたのに未ログインのまま**になっていた（戻り先がずれて見える原因）。
 - 開いている間にログアウト（/account・別のタブ）すると案内に切り替わる。案内の間にログインすると開き直す。
-- 案内に出す知らせ：無活動30日でログアウトした直後（一度だけ）、ログイン用のリンクの期限切れ・使用済みで戻ってきたとき。
+- 案内に出す知らせ：無活動30日でログアウトした直後（一度だけ）、ログイン用のリンクの期限切れ・使用済みで戻ってきたとき。#878 から、ホームの案内にも同じ知らせを出す（`LoginMethods.notice()`）。
 - これは画面の出し分けで、配信そのもの（静的ファイル）は止めていない。本文・訳・辞書のデータは公開のデータで、利用者のデータは RLS が守る。
 - 既存の /prep の検証（`verify-compare-page.cjs`・`verify-compare-import.cjs`）は、`lib/account-session.cjs` で端末にセッションを置いた「ログイン中」で流す（Supabase への通信は起きない）。
+
+### 1.5 ログイン方法の共通部品と Google の方式（#878）
+
+- **部品**：`public/assets/js/login-methods.js`（`window.LoginMethods`。見た目は `css/components.css` の `.login-*`）。ワークスペースの案内・ホームの案内・`/account` は一式（`mount`）、`/prep/start` は Google のボタンだけ（`google`。メール欄は「登録」の文言と常に開いた形が違うため、画面側のまま）を使う。
+- **Google の方式は2通り**：
+  - `popup`：このサイトの上で Google の既製ボタン（Google Identity Services）を出し、受け取った ID トークンを `signInWithIdToken` で Supabase に渡す。Google の画面に出る行き先が supabase.co でなくなる。
+  - `redirect`：従来の `signInWithOAuth`。
+- **どちらになるか**（`googleMode()` の1か所）：既定は `popup`。次のときは `redirect`。
+  - iPhone・iPad（`GIS_ON_IOS = false`）。ポップアップが動くことを実機で確かめるまで、従来のままにしてある。
+  - `https://moreskosh.com` 以外（プレビュー・手元）。Google Cloud に登録した生成元（`GIS_ORIGINS`）だけで使える。
+  - Google の部品を8秒以内に読み込めないとき。
+  - URL に `?google=popup`／`?google=redirect` を付けると、その画面だけ指定できる。
+- **nonce**：ボタンを出すたびに作り直す。Google には SHA-256（16進）、Supabase には元の値を渡す。Supabase の Skip nonce checks は OFF のまま。
+- **ID トークン**は変数で受けて Supabase に渡すだけ。中身を読まず、URL・ログ・localStorage に残さない。検証は Supabase のサーバーが行う。
+- **通信**：Google の部品は、ボタンが見えるときにだけ読む（ログイン済みの `/account`・登録の欄を開く前の `/prep/start` では読まない）。`popup` の画面では、ボタンを押す前に Google への通信が起きる。
+- **ヘッダ**：`_headers` の `/*` の CSP に `https://accounts.google.com/gsi/…` を足した（script・style・connect・frame）。COOP は付けていない（既定のまま）。
+- **戻し方**：`login-methods.js` の `GIS_ENABLED` を `false` にすると、全端末が従来の方式に戻る。Google Cloud に足した生成元は残しても害がない。
+
+**iPhone での確認（本人）**：どちらかの URL を iPhone で開き、Google でログインする。
+
+- 本番に出てから：`https://moreskosh.com/prep/dashboard?google=popup`（`?google=popup` を付けない人の iPhone は従来のまま）
+- 本番に出す前：プレビューの生成元（`https://<ブランチ名の別名>.moreskosh.pages.dev`）を Google Cloud の「承認済みの JavaScript 生成元」に一時的に足し、プレビューの `/prep/dashboard?google=popup` を開く
+
+動いたら `GIS_ON_IOS` を `true` にする。動かなければ、従来のまま（iPhone の Google の画面には supabase.co が出る）か、redirect mode の受け口を作るかを本人が決める。
 
 ## 2. 適用手順（Supabase 管理画面。リポジトリからは実行できない作業）
 
@@ -76,7 +101,7 @@
 2. **URL の設定**（Authentication → URL Configuration）：
    - Site URL：`https://moreskosh.com`
    - Redirect URLs：`https://moreskosh.com/**`（プレビュー環境で試すなら、その URL も足す）
-3. **Google ログイン**（Authentication → Sign In / Providers → Google）：Google Cloud で OAuth クライアント（Web アプリ）を作り、承認済みのリダイレクト URI に `https://qtybsbykpkdkpbfvxnwa.supabase.co/auth/v1/callback` を入れる。Client ID／Client Secret を Supabase に登録して有効にする（この Client Secret は Supabase の管理画面にだけ入れ、リポジトリには置かない）。
+3. **Google ログイン**（Authentication → Sign In / Providers → Google）：Google Cloud で OAuth クライアント（Web アプリ）を作り、承認済みのリダイレクト URI に `https://qtybsbykpkdkpbfvxnwa.supabase.co/auth/v1/callback` を入れる。#878 から、「承認済みの JavaScript 生成元」に `https://moreskosh.com` も入れる（1.5）。Client ID／Client Secret を Supabase に登録して有効にする（この Client Secret は Supabase の管理画面にだけ入れ、リポジトリには置かない）。
 4. **メールリンク**（Providers → Email）：
    - Email provider を有効、「Confirm email」を有効（未検証アドレスでの紐づけを防ぐ）。
    - Email OTP Expiration を **900 秒（15分）** にする（1回限りは Supabase の既定）。
