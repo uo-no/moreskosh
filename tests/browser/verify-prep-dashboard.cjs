@@ -51,7 +51,7 @@ const ITEMS = [
 ];
 
 async function open(browser, vp, { last = null, lastAt = 0, items = [], fail = false, local = null, sub = null } = {}) {
-  const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: Number(process.env.DSF) || 1 });   /* DSF=2 で人に見せるスクリーンショット */
+  const ctx = await browser.newContext({ viewport: vp, hasTouch: vp.touch === true, isMobile: vp.touch === true, deviceScaleFactor: Number(process.env.DSF) || 1 });   /* DSF=2 で人に見せるスクリーンショット */
   const reads = { viewed: 0, collected: 0 };
   await ctx.route(SB + '/rest/v1/**', (route) => {
     const u = route.request().url();
@@ -281,13 +281,13 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     };
     for (const student of [true, false]) {
       const nm = student ? '学生の申告あり' : '学生の申告なし';
-      const { ctx, page } = await open(browser, SP, { last: '/prep/luk/1-1-4', lastAt: Date.now(), items: LONG, sub: student ? [] : null });
+      const { ctx, page } = await open(browser, { ...SP, touch: true }, { last: '/prep/luk/1-1-4', lastAt: Date.now(), items: LONG, sub: student ? [] : null });
       if (student) await ctx.route(SB + '/rest/v1/rpc/is_student**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: 'true' }));
       await page.addInitScript(kbMock);
       await page.goto(base + '/prep/dashboard');
       await waitReady(page);
       await shot(page, `home-390-long-${student ? 'student' : 'paid'}.png`);
-      const geo = () => page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const k = r('dsh-dock'), f = r('dsh-find'), p = r('dsh-plan-row'); return { plan: document.getElementById('dsh-plan').textContent, inDock: document.getElementById('dsh-dock').contains(document.getElementById('dsh-plan-row')), dockBottom: Math.round(k.bottom), dockTop: Math.round(k.top), findBottom: Math.round(f.bottom), planTop: Math.round(p.top), planH: Math.round(p.height), vh: innerHeight }; });
+      const geo = () => page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const k = r('dsh-dock'), f = r('dsh-find'), p = r('dsh-plan-row'); return { plan: document.getElementById('dsh-plan').textContent, inDock: document.getElementById('dsh-dock').contains(document.getElementById('dsh-plan-row')), dockBottom: Math.round(k.bottom), dockTop: Math.round(k.top), findTop: Math.round(f.top), findBottom: Math.round(f.bottom), planTop: Math.round(p.top), planH: Math.round(p.height), vh: innerHeight }; });
       const g = await geo();
       if (student) check(`D12 ${nm}：申告の行は入力の下にある`, /^学生の申告で無料です/.test(g.plan) && g.inDock && g.planTop >= g.findBottom && g.dockBottom === g.vh, JSON.stringify(g));
       else check(`D12 ${nm}：枠に行が無く、入力が下端に寄る`, !g.inDock && g.vh - g.findBottom <= 10, JSON.stringify(g));
@@ -299,7 +299,23 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const k1 = await geo();
       await page.evaluate(() => window.__kb(300, 40)); const k2 = await geo();
       await page.evaluate(() => window.__kb(0)); const k3 = await geo();
-      check(`D12 ${nm}：キーボードの表示中は入力がそのすぐ上に残り、閉じると下端へ戻る`, k1.dockBottom === k1.vh - 300 && (student ? k1.planH > 0 && k1.planTop >= k1.findBottom && k1.planTop + k1.planH <= k1.dockBottom : k1.dockBottom - k1.findBottom <= 10) && k2.dockBottom === k2.vh - 260 && k3.dockBottom === k3.vh && k3.findBottom === g.findBottom, JSON.stringify([k1, k2, k3]));
+      check(`D12 ${nm}：キーボードの表示中は入力がそのすぐ上に残り、閉じると下端へ戻る`, k1.dockBottom === k1.vh - 300 && (student ? k1.planH > 0 && k1.planTop >= k1.dockTop && k1.planTop + k1.planH <= k1.findTop : true) && k1.dockBottom - k1.findBottom <= 10 && k2.dockBottom === k2.vh - 260 && k3.dockBottom === k3.vh && k3.findBottom === g.findBottom, JSON.stringify([k1, k2, k3]));
+      /* #882：開閉の途中（ずれの知らせが遅れて来る iOS の順）は枠を見せず、落ち着いたら1か所に出す */
+      const see = () => page.evaluate(() => ({ op: getComputedStyle(document.getElementById('dsh-dock')).opacity, n: document.querySelectorAll('#dsh-q').length, bottom: Math.round(document.getElementById('dsh-dock').getBoundingClientRect().bottom), focus: document.activeElement.id, vh: innerHeight }));
+      const settled = () => page.waitForFunction(() => getComputedStyle(document.getElementById('dsh-dock')).opacity === '1', null, { timeout: 3000 });
+      await page.evaluate(() => document.getElementById('dsh-q').blur()); await settled();
+      const t0 = await page.evaluate(() => { const op = () => getComputedStyle(document.getElementById('dsh-dock')).opacity; const o = []; document.getElementById('dsh-q').focus({ preventScroll: true }); o.push(op()); window.__kb(300, 0); o.push(op()); window.__kb(300, 300); o.push(op()); return o; });
+      await settled(); const t1 = await see();
+      const t2 = await page.evaluate(() => { const op = () => getComputedStyle(document.getElementById('dsh-dock')).opacity; const o = []; document.getElementById('dsh-q').blur(); o.push(op()); window.__kb(0); o.push(op()); return o; });
+      await settled(); const t3 = await see();
+      check(`D13 ${nm}：開閉の途中は枠を見せず、落ち着くと入力は1つだけ`, t0.join() === '0,0,0' && t1.n === 1 && t1.focus === 'dsh-q' && t1.bottom === t1.vh && t2.join() === '0,0' && t3.n === 1 && t3.bottom === t3.vh, JSON.stringify([t0, t1, t2, t3]));
+      /* 知らせが来ないとき（外付けキーボード等）も、枠は戻る */
+      await page.evaluate(() => document.getElementById('dsh-q').focus({ preventScroll: true })); await settled();
+      /* アドレスの小さな表示の分（iPhone のブラウザだけの --dsh-kb-bar）を空けても、行と入力は重ならない */
+      await page.evaluate(() => { document.documentElement.style.setProperty('--dsh-kb-bar', '32px'); window.__kb(300); }); await settled();
+      const b1 = await geo(); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `home-390-kb-${student ? 'student' : 'paid'}.png`) });
+      check(`D13 ${nm}：キーボードの上に帯の分が空き、申告の行は入力の上`, b1.dockBottom === b1.vh - 300 && b1.dockBottom - b1.findBottom === 40 && (!student || (b1.planTop >= b1.dockTop && b1.planTop + b1.planH <= b1.findTop)), JSON.stringify(b1));
+      await page.evaluate(() => { document.documentElement.style.removeProperty('--dsh-kb-bar'); document.getElementById('dsh-q').blur(); window.__kb(0); }); await settled();
       if (!student) {
         /* 幅をまたぐ：PC の並びへ戻り、また枠へ */
         await page.fill('#dsh-q', 'ルカ');

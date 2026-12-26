@@ -12,7 +12,7 @@
  *   ⑤ ご利用の状態：最下部に小さく1行。判定は Account.prepAccess() の1か所のまま。
  *   初めての面（続きも記録も無い）だけ、②を主役にし（見出し「今日は、どこを開きますか。」）、下に「テーマから開く」を置く。
  *   スマホ幅（#840）：①の下に履歴（③と同じ材料を件数で切らず、箇所・記録の有無・最後に触れた日の行で全部）→④。②の入力は画面下の固定の枠へ移し、
- *      学生の申告の1行だけをその下に置く（ほかの状態の1行は、従来どおり並びの最後）。下部ナビは置かない。
+ *      学生の申告の1行だけをその下に置く（キーボードの表示中は入力の上：#882。ほかの状態の1行は、従来どおり並びの最後）。下部ナビは置かない。
  *   おすすめ・統計・お知らせ・最近見た箇所（viewed_items）・語のカードは置かない。
  * 材料は「最後の箇所」、既存の記録（アカウントの collected_items）、端末の自分の訳文、アカウントの prep_places（#740：最後の箇所と、
  *   自分の訳文のある章と直した時刻。app/prep/place-sync.js）。順序は記録と訳文の更新時刻で決まるので、端末をまたいでそろう。
@@ -67,24 +67,45 @@
     });
     followKeyboard();
   }
-  /* #840：スマホでキーボードが出ている間は、画面下の枠をキーボードのすぐ上に置く（#702 の見分け方のまま）。visualViewport が無い環境では何もしない */
+  /* #840：スマホでキーボードが出ている間は、画面下の枠をキーボードのすぐ上に置く（#702 の見分け方のまま）。visualViewport が無い環境では何もしない。
+     #882：iOS は開閉の途中に、画面のずらし（offsetTop）と高さの変化を別々に知らせる。途中の値で置いた枠が上のほうに一瞬見えて、入力欄が2つあるように見える。
+     そこで開閉の間だけ枠を透明にし（.dsh-kb-moving。フォーカスも押せることも変わらない）、位置が落ち着いてから1か所に出す */
+  const KB_QUIET = 150, KB_MAX = 700;   /* 最後の知らせから何 ms で落ち着いたとみなすか／知らせが来ないときに待つ上限 */
   function followKeyboard() {
     const vv = window.visualViewport;
     if (!vv) return;
     const root = document.documentElement;
-    const upd = () => {
+    const touch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    let open = false, quiet = 0, limit = 0;
+    const place = () => {
       const gap = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
       /* 画面を拡大しているとき（scale > 1）の縮みは、キーボードではない */
-      const open = window.innerHeight - vv.height > 80 && !(vv.scale > 1.01);
+      open = window.innerHeight - vv.height > 80 && !(vv.scale > 1.01);
       root.classList.toggle('dsh-kb-open', open);
       if (open) root.style.setProperty('--dsh-kb', gap + 'px'); else root.style.removeProperty('--dsh-kb');
+    };
+    const settle = () => {
+      clearTimeout(quiet); clearTimeout(limit); quiet = limit = 0;
+      place();
+      root.classList.remove('dsh-kb-moving');
+    };
+    const hide = () => {
+      if (!touch || !isMobile()) return;
+      root.classList.add('dsh-kb-moving');
+      clearTimeout(limit); limit = setTimeout(settle, KB_MAX);
+    };
+    const upd = () => {
+      const was = open;
+      place();
+      if (open !== was && !limit) hide();
+      if (limit) { clearTimeout(quiet); quiet = setTimeout(settle, KB_QUIET); }
     };
     vv.addEventListener('resize', upd);
     vv.addEventListener('scroll', upd);
     /* #711 と同じ：iOS Safari では閉じたときに resize が来ないことがあるので、フォーカスの出入りの後にも測り直す */
-    const later = () => [120, 350, 700].forEach((ms) => setTimeout(upd, ms));
-    $('dsh-q').addEventListener('focus', later);
-    $('dsh-q').addEventListener('blur', later);
+    const later = () => [120, 350, 700].forEach((ms) => setTimeout(place, ms));
+    $('dsh-q').addEventListener('focus', () => { if (!open) hide(); later(); });
+    $('dsh-q').addEventListener('blur', () => { if (open) hide(); later(); });
   }
   /* ───────── スマホ幅の並び（#840） ─────────
      箇所の入力は1つだけ。スマホ幅では画面下の枠へ、PC 幅では元の節へ移す。学生の申告の1行（isStudent）もスマホ幅では入力の下へ */

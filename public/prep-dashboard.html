@@ -127,8 +127,16 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
   .dsh-dock { display: block; position: fixed; left: 0; right: 0; bottom: var(--dsh-kb, 0px); z-index: 10; padding-top: var(--space-sm); padding-bottom: max(var(--space-sm), env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--border); }
   .dsh-dock .dsh-msg:not(:empty) { margin: 0 0 var(--space-sm); }
   .dsh-dock .dsh-plan { margin: var(--space-xs) 0 0; padding-top: 0; border-top: 0; text-align: center; }
-  /* キーボードの表示中は、入力欄をキーボードのすぐ上に置く（ホームバーの余白を畳む。学生の申告の1行は出したまま：#868） */
-  .dsh-kb-open .dsh-dock { padding-bottom: var(--space-sm); }
+  /* キーボードの表示中（#868・#882）：入力欄をキーボードのすぐ上に置き、学生の申告の1行は出したまま入力の上へ移す */
+  .dsh-kb-open .dsh-dock { padding-bottom: calc(var(--space-sm) + var(--dsh-kb-bar, 0px)); }
+  .dsh-kb-open #dsh-dock-in { display: flex; flex-direction: column; }
+  .dsh-kb-open .dsh-dock .dsh-plan { order: -1; margin: 0 0 var(--space-xs); }
+  /* 開閉の途中は枠を見せない（位置が決まる前の枠が別の場所に見えるのを防ぐ） */
+  .dsh-kb-moving .dsh-dock { opacity: 0; }
+}
+/* iPhone のブラウザは、キーボードのすぐ上にアドレスの小さな表示を重ねる。その分を枠の下に空ける（ホーム画面から開いたときは出ないので空けない） */
+@supports (-webkit-touch-callout: none) {
+  @media not all and (display-mode: standalone) { :root { --dsh-kb-bar: var(--space-xl); } }
 }
 </style>
 </head>
