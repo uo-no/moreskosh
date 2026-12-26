@@ -443,11 +443,8 @@
     if (offline) { setReg(false); msg('st-in-msg', 'ご利用の状態を確かめられませんでした。時間をおいて開き直してください。', true); $('st-in-msg').hidden = false; }
   }
   $('st-save').addEventListener('click', () => { $('st-login').hidden = false; $('st-save').setAttribute('aria-expanded', 'true'); $('st-email').focus(); });
-  $('st-google').addEventListener('click', async (ev) => {
-    ev.currentTarget.disabled = true;
-    setReg(true);
-    try { await A.signInWithGoogle('/prep/start'); } catch (e) { msg('st-login-msg', loginErr(e), true); ev.currentTarget.disabled = false; }
-  });
+  /* #878：Google のボタンは共通部品（login-methods.js）。押したときに「登録して開く」の途中の印を付ける */
+  if (A) window.LoginMethods.google($('st-google-slot'), { returnTo: '/prep/start', id: 'st-google', signup: true, onStart: () => setReg(true), onMsg: (text, isErr) => msg('st-login-msg', text, isErr) });
   $('st-email-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const btn = $('st-email-go');
@@ -456,15 +453,9 @@
     try {
       await A.signInWithEmail($('st-email').value, '/prep/start');
       msg('st-login-msg', 'ログイン用のリンクを送りました。メールを開いてリンクを押すと、この画面に戻ります（15分間・1回だけ有効）。', false);
-    } catch (e) { msg('st-login-msg', loginErr(e), true); }
+    } catch (e) { msg('st-login-msg', window.LoginMethods.errText(e), true); }
     btn.disabled = false;
   });
-  function loginErr(e) {
-    const code = e && e.code;
-    if (code === 'invalid_email') return 'メールアドレスの形が正しくありません。';
-    if (code === 'over_email_send_rate_limit' || (e && e.status === 429)) return '送信が続いたため、しばらく時間をおいてからお試しください。';
-    return 'うまくいきませんでした。時間をおいてもう一度お試しください。';
-  }
   $('st-trial').addEventListener('click', async (ev) => {
     const b = ev.currentTarget;
     b.disabled = true; b.textContent = 'はじめています…'; $('st-in-msg').hidden = true;

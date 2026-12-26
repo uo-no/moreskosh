@@ -319,7 +319,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     /* 単独で開く（元の箇所なし） */
     await Promise.all([page.waitForNavigation(), (await inMenu(c14, '.fg-open')).click()]);
     await page.waitForTimeout(1500);
-    check('G7 未ログインでワークスペースを開くと、ログインの案内（戻り先は同じ URL）', /ログインが必要です/.test(await page.textContent('body')) && /return=%2Fprep%2Fjhn%2F1-14%3Fs%3D/.test(await page.$eval('[data-gate-login]', (a) => a.getAttribute('href')).catch(() => '')));
+    check('G7 未ログインでワークスペースを開くと、ログインの案内（戻り先は同じ URL）', /ログインが必要です/.test(await page.textContent('body')) && /^\/prep\/jhn\/1-14\?s=/.test(await page.$eval('[data-gate-login]', (e) => e.dataset.return).catch(() => '')));
     /* ログインして戻る（案内の戻り先へ、セッションを置いて開く） */
     await page.evaluate(({ key, s }) => { localStorage.setItem(key, s); const n = String(Date.now()); localStorage.setItem('acct_last_used_v1', n); localStorage.setItem('acct_last_touch_v1', n); }, { key: STORAGE_KEY, s: sessionJson() });
     await page.goto(base + dec(gHref.replace(/^\/account\?return=/, '')));

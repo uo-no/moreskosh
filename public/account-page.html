@@ -73,9 +73,6 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
 .acct-logo { display: block; width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 50%; border: 1px solid var(--acct-line); background: var(--acct-white); box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06); object-fit: cover; }
 /* #609 書体：自前配信の Noto Sans JP は 400／700 だけを持つ（500・600 は 400／700 に丸められる）。フォントは足さず、実在する 700 と字間で締める */
 .acct-login h2 { font-size: 22px; font-weight: var(--weight-bold); letter-spacing: 0.02em; line-height: 1.4; text-align: center; margin: 0 0 22px; }
-.acct-login .acct-btn { width: 100%; }
-.acct-email { display: flex; flex-direction: column; gap: 10px; margin: 0; width: 100%; }
-.acct-email input { width: 100%; }
 .acct-login .acct-foot { text-align: center; margin: 0; }
 .acct-login .acct-foot:not(.acct-legal) { margin-top: 30px; }
 .acct-login .acct-foot.acct-legal { font-size: 12.5px; color: var(--acct-hint); }
@@ -100,13 +97,8 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
     <section class="acct-login acct-card" id="acct-signin" hidden aria-labelledby="acct-signin-h">
         <img class="acct-logo" src="/favicon.svg" alt="" width="52" height="52">
         <h2 id="acct-signin-h">ログイン</h2>
-        <button class="acct-btn acct-wide app-btn app-btn--primary app-btn--lg" id="acct-google" type="button">Google でログイン</button>
-        <button class="acct-btn sub acct-wide app-btn app-btn--lg" id="acct-email-open" type="button" aria-expanded="false" aria-controls="acct-email-form">メールでログイン</button>
-        <form class="acct-email" id="acct-email-form" autocomplete="on" hidden>
-            <label for="acct-email" style="position:absolute;left:-9999px">メールアドレス</label>
-            <input class="app-input app-input--lg" id="acct-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
-            <button class="acct-btn acct-wide app-btn app-btn--primary app-btn--lg" id="acct-email-go" type="submit">リンクを送る</button>
-        </form>
+        <!-- #878：ログイン方法（Google・メール）は共通部品 login-methods.js が置く -->
+        <div id="acct-methods"></div>
         <p class="acct-foot">読むことと検索は、ログインなしで使えます</p>
         <p class="acct-foot acct-legal"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a>・<a href="/about">moreSkoshがしないこと</a></p>
     </section>
@@ -245,6 +237,7 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
 </main>
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
+<script src="/assets/js/login-methods.js"></script>
 <!-- #692：ログインしたとき、この端末のハイライトをアカウントへ取り込む -->
 <script src="/assets/js/app-storage.js"></script>
 <script src="/assets/js/highlight-sync.js"></script>

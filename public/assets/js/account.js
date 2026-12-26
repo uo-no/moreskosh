@@ -7,7 +7,8 @@
  * 依存：/assets/vendor/supabase/supabase.js（window.supabase）を先に読み込むこと。
  *
  * ログイン方式は2つだけ（パスワード方式は作らない）：
- *   - Google ログイン（主）            signInWithGoogle()
+ *   - Google ログイン（主）            signInWithGoogleToken(token, nonce)＝このサイトで受けた ID トークンを渡す（#878）／
+ *                                     signInWithGoogle()＝Supabase 経由で Google へ移動する従来の方式。使い分けは login-methods.js
  *   - メールリンク（受け皿・15分・1回限り）signInWithEmail(address)  ※有効期限は Supabase 側の設定（docs/development/account-base.md）
  *   同じ検証済みアドレスなら、どちらで入っても同一アカウント（Supabase の自動リンク）。
  *
@@ -181,6 +182,15 @@
   async function signInWithGoogle(redirectTo) {
     const { error } = await getClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl(redirectTo) } });
     if (error) throw error;
+  }
+  /* #878：このサイトの上で Google から受け取った ID トークンでログインする。署名・宛先・期限・nonce の検証は Supabase のサーバーが行う
+     （ここで中身を読んで判定に使わない）。同じ Google アカウントなら、従来の方式で作ったのと同じ利用者になる */
+  async function signInWithGoogleToken(token, nonce) {
+    if (!token || !nonce) throw new Error('account: ID トークンまたは nonce がありません');
+    const { error } = await getClient().auth.signInWithIdToken({ provider: 'google', token, nonce });
+    if (error) throw error;
+    markUsed(Date.now());
+    ls.del(EXPIRED_KEY);
   }
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   async function signInWithEmail(address, redirectTo) {
@@ -972,7 +982,7 @@
     CONFIG: Object.freeze({ url: CONFIG.url }),
     IDLE_LIMIT_MS,
     init, onChange, user,
-    signInWithGoogle, signInWithEmail, signOut,
+    signInWithGoogle, signInWithGoogleToken, signInWithEmail, signOut, returnUrl,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
     collected, highlights, viewed, settings, prepPlaces, savedLookups, pastel, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,

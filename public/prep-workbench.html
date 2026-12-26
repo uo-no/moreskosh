@@ -1016,7 +1016,8 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .cmp-gate .cmp-gate-msg.err { border-color: var(--color-negative); color: var(--color-negative); }
 .cmp-gate-btn { margin-top: var(--space-sm); }
 .cmp-gate .cmp-gate-sub { margin-top: 28px; }
-.cmp-gate-sub a { color: var(--accent); }
+.cmp-gate-login { margin-top: var(--space-sm); }
+.cmp-gate-sub a, .cmp-gate-legal a { color: var(--accent); }
 /* #667：「2週間無料ではじめる」（button）と、その下の添え書き。ボタンは a の .cmp-gate-btn と同じ見た目にそろえる */
 .cmp-gate .cmp-gate-note { font-size: 12.5px; }
 /* 章またぎの箇所（#643）：章ごとに開くボタンの行。開いている章は .on */
@@ -1157,6 +1158,7 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 <!-- アカウント基盤（#580）：ログイン状態の表示と保存先の切り替え（#647 からアイコンのメニューの中） -->
 <script src="/assets/vendor/supabase/supabase.js"></script>
 <script src="/assets/js/account.js"></script>
+<script src="/assets/js/login-methods.js"></script>
 <!-- #692：ハイライト（端末の線の取り込み・アカウントの線の一覧） -->
 <script src="/assets/js/app-storage.js"></script>
 <script src="/assets/js/highlight-sync.js"></script>

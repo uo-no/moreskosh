@@ -6722,18 +6722,13 @@
       <h1 id="cmp-gate-h">ログインが必要です</h1>
       ${notice ? `<p class="cmp-gate-msg${notice.err ? ' err' : ''}" role="status">${esc(notice.text)}</p>` : ''}
       <p>FishGate はログインしてお使いいただけます。${place ? `ログインすると、${esc(place)} に戻ります。` : 'ログインすると、この画面に戻ります。'}</p>
-      <a class="cmp-gate-btn app-btn app-btn--primary app-btn--lg" href="/account?return=${encodeURIComponent(back)}" data-gate-login>ログイン</a>
+      ${A ? '<div class="cmp-gate-login" data-gate-login></div>' : ''}
       <p class="cmp-gate-sub">本文を読むことと検索は、ログインなしで使えます。</p>
+      <p class="cmp-gate-legal"><a href="/terms">利用規約</a>・<a href="/privacy">プライバシーポリシー</a></p>
     </section>`;
+    /* #878：ここで直接ログインする（/account を経由しない）。戻り先はこの箇所 */
+    if (A) window.LoginMethods.mount(main.querySelector('[data-gate-login]'), { returnTo: back, prefix: 'cmp-gate' });
     document.title = 'FishGate：ログイン';
-  }
-  function gateNotice() {
-    const err = A.takeAuthError();
-    if (err) {
-      return { err: true, text: err.code === 'otp_expired' ? 'ログイン用のリンクの期限が切れているか、すでに使われています。もう一度ログインしてください。' : 'ログインできませんでした。もう一度お試しください。' };
-    }
-    if (A.takeIdleExpiredNotice()) return { text: '30日間お使いがなかったため、ログアウトしました。もう一度ログインしてください。' };
-    return null;
   }
   if (!A) {
     showLoginGate({ err: true, text: 'ログインの機能を読み込めませんでした。時間をおいて開き直してください。' });
@@ -6742,7 +6737,7 @@
       if (st && st.user) {
         const acc = await A.prepAccess();
         if (acc.allowed) { start(); hlStartup(); } else showPlanGate(acc);
-      } else showLoginGate(gateNotice());
+      } else showLoginGate(window.LoginMethods.notice());
       /* 開いている間にログアウトした（別のタブ・/account を含む）ら案内に切り替え、ログインの案内の間にログインしたら開き直す */
       A.onChange((s) => {
         if (!s || !s.ready) return;

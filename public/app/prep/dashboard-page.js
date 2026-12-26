@@ -449,12 +449,20 @@
   }
 
   /* ───────── 起動 ───────── */
-  function showGate(notice) {
+  /* notice：{ text, err }＝知らせ（無活動30日・リンクの期限切れなど）。canLogin が false のときは、方法選びを出さない（ログインの機能が動かない） */
+  let methodsOn = false;
+  function showGate(notice, canLogin) {
     $('dsh-loading').hidden = true;
     $('dsh-in').hidden = true;
     $('dsh-gate').hidden = false;
     if ($('dsh-acct')) $('dsh-acct').hidden = true;
-    if (notice) $('dsh-gate-text').textContent = notice;
+    const m = $('dsh-gate-msg');
+    m.textContent = notice ? notice.text : '';
+    m.classList.toggle('err', !!(notice && notice.err));
+    m.hidden = !notice;
+    $('dsh-login').hidden = canLogin === false;
+    /* #878：ここで直接ログインする（/account を経由しない）。戻り先はこの画面 */
+    if (canLogin !== false && !methodsOn) { methodsOn = true; window.LoginMethods.mount($('dsh-login'), { returnTo: '/prep/dashboard', prefix: 'dsh' }); }
     document.title = 'FishGate：ログイン';
   }
   async function showDashboard() {
@@ -484,14 +492,14 @@
   }
   /* #770：消す操作はアカウント設定にあるので、「戻る」で画面がそのまま復元されたときは読み直す */
   window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
-  if (!A || !CD) { showGate('ログインの機能を読み込めませんでした。時間をおいて開き直してください。'); return; }
+  if (!A || !CD) { showGate({ err: true, text: 'ログインの機能を読み込めませんでした。時間をおいて開き直してください。' }, false); return; }
   A.init().then((st) => {
-    if (st && st.user) showDashboard(); else showGate(null);
+    if (st && st.user) showDashboard(); else showGate(window.LoginMethods.notice());
     /* 開いている間にログアウトしたら案内に切り替え、案内の間にログインしたら開き直す */
     A.onChange((s) => {
       if (!s || !s.ready) return;
       if (!s.user && $('dsh-gate').hidden) showGate(null);
       else if (s.user && !$('dsh-gate').hidden) location.reload();
     });
-  }, () => showGate('ログインの状態を確かめられませんでした。時間をおいて開き直してください。'));
+  }, () => showGate({ err: true, text: 'ログインの状態を確かめられませんでした。時間をおいて開き直してください。' }));
 })();

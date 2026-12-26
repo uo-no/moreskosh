@@ -64,32 +64,12 @@
       clearReset();
       $('acct-confirm').hidden = true;
       recClose(); recMsg('');
-      if ($('acct-email-form').hidden) $('acct-email-open').hidden = false;
     }
   }
 
   /* ───────── ログイン ───────── */
-  $('acct-google').addEventListener('click', async (ev) => {
-    busy(ev.currentTarget, true);
-    try { await A.signInWithGoogle(afterLogin); } catch (e) { msg(errText(e), true); busy(ev.currentTarget, false); }
-  });
-  /* メール欄は「メールでログイン」を押したときだけ、同じ画面の中に出す */
-  $('acct-email-open').addEventListener('click', (ev) => {
-    $('acct-email-form').hidden = false;
-    ev.currentTarget.hidden = true;
-    ev.currentTarget.setAttribute('aria-expanded', 'true');
-    $('acct-email').focus();
-  });
-  $('acct-email-form').addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const btn = $('acct-email-go');
-    busy(btn, true);
-    try {
-      await A.signInWithEmail($('acct-email').value, afterLogin);
-      msg('ログイン用のリンクを送りました。メールを開いてリンクを押してください（15分間・1回だけ有効）。');
-    } catch (e) { msg(errText(e), true); }
-    busy(btn, false);
-  });
+  /* #878：方法選びは FishGate の案内と同じ共通部品。知らせはこの画面の上の帯（#acct-msg）に出す */
+  if (A) window.LoginMethods.mount($('acct-methods'), { returnTo: afterLogin, prefix: 'acct', onMsg: msg });
 
   /* ───────── ログアウト ───────── */
   $('acct-out-local').addEventListener('click', async (ev) => {

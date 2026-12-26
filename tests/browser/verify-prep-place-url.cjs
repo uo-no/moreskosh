@@ -234,7 +234,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
   {
     const g = await open(browser, base + '/prep/dashboard');
     await g.page.waitForSelector('#dsh-gate:not([hidden])', { timeout: 15000 }).catch(() => null);
-    check('E 未ログイン：ログインの案内（戻り先は /prep/dashboard）', (await g.page.isVisible('#dsh-gate')) && (await g.page.getAttribute('#dsh-login', 'href')) === '/account?return=%2Fprep%2Fdashboard');
+    check('E 未ログイン：ログインの案内（戻り先は /prep/dashboard）', (await g.page.isVisible('#dsh-gate')) && (await g.page.getAttribute('#dsh-login', 'data-return')) === '/prep/dashboard');
     check('E 未ログイン：アカウントのデータを読まない', !g.log.some((r) => /collected_items|viewed_items/.test(r.path)), '');
     check('E ダッシュボードに noindex', /noindex/.test(await robots(g.page)), await robots(g.page));
     await g.ctx.close();
@@ -320,7 +320,11 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     for (const [vp, nm] of [[PC, 'PC'], [SP, 'スマホ']]) {
       const d = await open(browser, base + '/prep/dashboard', { token: 'token-a', vp });
       await d.page.waitForFunction(() => !document.getElementById('dsh-in').hidden, null, { timeout: 15000 });
-      const btn = await styleOf(d.page, '.dsh-btn', 'backgroundColor');
+      /* 主ボタンは、未ログインの案内の「Google でログイン」（#878。以前は「ログイン」のリンク） */
+      const lg = await open(browser, base + '/prep/dashboard', { vp });
+      await lg.page.waitForSelector('#dsh-google', { state: 'visible', timeout: 15000 });
+      const btn = await styleOf(lg.page, '#dsh-google', 'backgroundColor');
+      await lg.ctx.close();
       const toks = await d.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); const out = {}; for (const k of ['--accent', '--accent-light', '--accent-mid', '--border', '--bg-panel', '--text-sub']) { t.style.color = `var(${k})`; out[k] = getComputedStyle(t).color; } t.remove(); return out; });
       const dl = await d.page.evaluate(() => { const a = document.querySelector('.dsh-list .dsh-item-t'); return a ? { c: getComputedStyle(a).color, d: getComputedStyle(a).textDecorationLine } : null; });   /* 一覧は行全体のリンク（スマホ幅の履歴。#840）。下線は使わない（#770） */
       check(`I ダッシュボード（${nm}）：一覧のリンクは無彩色で下線なし（#770）、背景は純白でない`, (!dl || (gray(dl.c) && dl.d === 'none')) && gray(await styleOf(d.page, 'body', 'backgroundColor')) && rgb(await styleOf(d.page, 'body', 'backgroundColor'))[0] < 255, JSON.stringify(dl));
@@ -368,8 +372,8 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     /* ログイン案内・見つからない箇所・プランの案内：白黒で、ロゴ（BibleGreen）・本文を読むリンクなし。戻り先表示は従来どおり */
     const g = await open(browser, base + '/prep/luk/1-1-2');
     await g.page.waitForSelector('[data-gate-login]', { timeout: 15000 });
-    const gt = await g.page.evaluate(() => { const b = document.querySelector('.cmp-gate-btn'); return { bg: getComputedStyle(b).backgroundColor, logo: !!document.querySelector('.cmp-gate-logo, .cmp-gate img'), home: !!document.querySelector('.cmp-gate a[href="/"]'), href: b.getAttribute('href'), title: document.title, text: document.querySelector('.cmp-gate').textContent }; });
-    check('I ログイン案内：ボタンが黄土色、ロゴ・BibleGreen へのリンクなし、タイトルに FishGate、戻り先は従来どおり', gt.bg === OCHRE && !gt.logo && !gt.home && /^FishGate：/.test(gt.title) && gt.href === '/account?return=%2Fprep%2Fluk%2F1-1-2' && /ルカの福音書 1:1–2/.test(gt.text), JSON.stringify({ bg: gt.bg, logo: gt.logo, home: gt.home, href: gt.href, title: gt.title }));
+    const gt = await g.page.evaluate(() => { const b = document.querySelector('.cmp-gate .app-btn--primary'); return { bg: getComputedStyle(b).backgroundColor, logo: !!document.querySelector('.cmp-gate-logo, .cmp-gate img'), home: !!document.querySelector('.cmp-gate a[href="/"]'), href: document.querySelector('[data-gate-login]').dataset.return, title: document.title, text: document.querySelector('.cmp-gate').textContent }; });
+    check('I ログイン案内：ボタンが黄土色、ロゴ・BibleGreen へのリンクなし、タイトルに FishGate、戻り先は従来どおり', gt.bg === OCHRE && !gt.logo && !gt.home && /^FishGate：/.test(gt.title) && gt.href === '/prep/luk/1-1-2' && /ルカの福音書 1:1–2/.test(gt.text), JSON.stringify({ bg: gt.bg, logo: gt.logo, home: gt.home, href: gt.href, title: gt.title }));
     await shot(g.page, '644-login-gate.png');
     await g.ctx.close();
     const nf = await open(browser, base + '/prep/xyz/1', { token: 'token-a' });
