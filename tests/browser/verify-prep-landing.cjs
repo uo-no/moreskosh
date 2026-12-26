@@ -33,7 +33,7 @@
  *   - #737：見本はスクロール連動（開始＝スマホ画面の寄り → 終了＝#736 の両端末構図）。W5 系は終了状態で検査、W10＝3状態、W11＝reduce・JS無しは最終形を静止表示。
  *   - #756：W19＝開いた直後のスマホは中央で、従来より大きい。
  *   - #870：スマホ幅は CTA のすぐ下に、1画面に収まる読める構図（W20）。W10・W19 と「高さは PC の約 80%」は PC 幅だけ。
- *   - #879：スマホ幅はスクロールで動き、読める構図で画面の中に一度止まる（W20・W21。止まる区間は画面に対する実測から求める。#877 の「枠の中でだけ止まる」形は置き換え）。W14・W15 はスマホ幅でも見る。
+ *   - #879：スマホ幅はスクロールで動き、読める構図で画面の中に一度止まる（W20・W21。止まる区間は画面に対する実測から求める。#877 の「枠の中でだけ止まる」形は置き換え）。W23＝動きの量。W14・W15 はスマホ幅でも見る。
  *   - #736（追加指示6）：端末の落ち影・スマホの影がPCの上に落ちる・床の接地と反射（W5d）。
  *   - #736（追加指示5）：meta description も新しい副文に揃える（W6b）。
  *   - #736（追加指示3・4）：副文は「…原稿へ運ぶ。みことばを語る者のためのワークスペースです。」。見出し「説教準備の流れ」は無く、副文の直後に3段階（W2）。見本画面のキャプションは無い（W6）。
@@ -361,7 +361,7 @@ const SHELF_A = 'できます。FishGateでは、普段使っている翻訳の�
       const bgw = await page.evaluate(() => { const e = document.querySelector('.fg-bgword'); const cs = getComputedStyle(e); return { disp: cs.display, a: parseFloat((cs.color.match(/[\d.]+\)$/) || ['0'])[0]), h: e.getBoundingClientRect().height }; });
       check(`R4 ${label}幅（${w}×${h}）：背景の薄いギリシャ語が出ている（#655）`, bgw.disp !== 'none' && bgw.a > 0 && bgw.h > 200, JSON.stringify(bgw));
       /* #737：見本はスクロール連動（開始＝スマホ寄り → 終了＝両端末の構図）。構図の検査は終了状態（パネルが画面の中央に来た位置）で行う */
-      const toEnd = async () => { await page.evaluate(() => { const r = document.querySelector('.fg-panel').getBoundingClientRect(); window.scrollTo(0, r.top + window.scrollY - (window.innerHeight - r.height) / 2); }); await page.waitForTimeout(350); };
+      const toEnd = async () => { await page.evaluate(() => { if (window.innerWidth <= 760) { window.scrollTo(0, document.querySelector('.fg-band').getBoundingClientRect().top + window.scrollY + 0.5 * window.innerHeight); return; } /* #879：スマホ幅は止まっている間 */ const r = document.querySelector('.fg-panel').getBoundingClientRect(); window.scrollTo(0, r.top + window.scrollY - (window.innerHeight - r.height) / 2); }); await page.waitForTimeout(350); };
       await toEnd();
       /* #733 W5：どの幅でも PC の画面とスマホの画面の両方が見え、画面内に収まる。PC 幅はスマホを PC の右下に重ね、スマホ幅は PC の下に少し重ねる */
       const dv = await page.evaluate(() => { const st = document.querySelector('.fg-stage').getBoundingClientRect(); const phEl = document.querySelector('.fg-phone'); const ph = phEl.getBoundingClientRect(); const vw = document.documentElement.clientWidth; return { pcW: Math.round(st.width), pcH: Math.round(st.height), pcRatio: +(st.width / st.height).toFixed(2), phW: Math.round(ph.width), phH: Math.round(ph.height), phRatio: +(ph.height / ph.width).toFixed(2), phL: Math.round(ph.left), phR: Math.round(ph.right), pcL: Math.round(st.left), pcR: Math.round(st.right), vw, radius: parseFloat(getComputedStyle(phEl).borderTopLeftRadius), panelOk: (() => { const pn = document.querySelector('.fg-panel'); const cs = getComputedStyle(pn); const m = cs.backgroundColor.match(/rgb\((\d+), (\d+), (\d+)\)/); const pr = pn.getBoundingClientRect(); const st2 = document.querySelector('.fg-stage').getBoundingClientRect(); return !!m && Math.max(+m[1], +m[2], +m[3]) - Math.min(+m[1], +m[2], +m[3]) <= 4 && +m[2] >= 235 && cs.backgroundImage === 'none' && pr.left >= 0 && pr.right <= vw && st2.left >= pr.left && st2.right <= pr.right + 1 && document.querySelector('.fg-lapbase') !== null; })(), overlap: ph.top < st.bottom && ph.top > st.top, phLeftFront: ph.left < st.left + st.width * 0.4 && ph.right > st.left && (ph.left + ph.right) / 2 < (st.left + st.right) / 2, scale: getComputedStyle(document.querySelector('.fg-pcfit')).transform }; });
@@ -403,7 +403,7 @@ const SHELF_A = 'できます。FishGateでは、普段使っている翻訳の�
           window.scrollTo({ top: y, behavior: 'instant' }); await settle();
           const P = pn.getBoundingClientRect(), a = ph.getBoundingClientRect(), c = pc.getBoundingClientRect(), k = a.width / ph.offsetWidth;
           rows.push({ y: window.scrollY, g: [a.left, a.top, a.width, c.left, c.top, c.width, P.top], rel: [a.left - P.left, a.top - P.top, a.width, c.left - P.left, c.top - P.top, c.width], op: +getComputedStyle(pc).opacity, k,
-            inPanel: a.left >= P.left && a.right <= P.right && a.top >= P.top && a.bottom <= P.bottom && c.left >= P.left && c.right <= P.right, seen: P.top >= 48 && P.bottom <= window.innerHeight,
+            inView: a.left >= 0 && a.right <= window.innerWidth && a.top >= P.top, inPanel: a.left >= P.left && a.right <= P.right && a.top >= P.top && a.bottom <= P.bottom && c.left >= P.left && c.right <= P.right, seen: P.top >= 48 && P.bottom <= window.innerHeight,
             nextGap: next.getBoundingClientRect().top - P.bottom, over: document.documentElement.scrollWidth - document.documentElement.clientWidth });
         }
         return { rows, base, panelH: pn.offsetHeight, ctaGap, vh: window.innerHeight };
@@ -414,11 +414,14 @@ const SHELF_A = 'できます。FishGateでは、普段使っている翻訳の�
       const hold = R.slice(h0, h1 + 1), holdPx = R[h1].y - R[h0].y, minK = Math.min(...R.slice(0, h1 + 1).map((x) => x.k));
       const px = Object.fromEntries(Object.entries(mo.base).map(([k, v]) => [k, +(v * minK).toFixed(1)]));
       const step = Math.max(...R.slice(1).map((_, i) => diff('rel', i, i + 1))), endGap = R[R.length - 1].nextGap;
-      const note = JSON.stringify({ hold: [R[h0].y, R[h1].y], holdPx, before: +diff('rel', 0, h0).toFixed(1), after: +diff('rel', h1, R.length - 1).toFixed(1), step: +step.toFixed(1), px, panelH: mo.panelH, ctaGap: Math.round(mo.ctaGap), endGap: Math.round(endGap), op: [R[0].op, hold[0].op] });
+      const w0 = R[0].g[2], w1 = hold[0].g[2], shift = (R[0].g[0] + w0 / 2) - (hold[0].g[0] + w1 / 2);
+      const note = JSON.stringify({ start: { w: +w0.toFixed(1), k: +R[0].k.toFixed(3) }, still: { w: +w1.toFixed(1), k: +hold[0].k.toFixed(3) }, shrink: +(1 - w1 / w0).toFixed(2), shift: Math.round(shift), hold: [R[h0].y, R[h1].y], holdPx, before: +diff('rel', 0, h0).toFixed(1), after: +diff('rel', h1, R.length - 1).toFixed(1), step: +step.toFixed(1), px, panelH: mo.panelH, ctaGap: Math.round(mo.ctaGap), endGap: Math.round(endGap), op: [R[0].op, hold[0].op] });
       check(`W20 ${label}幅（${w}×${h}）：止まった構図は、ノートPC とスマホの両方が見え、パネル全体が画面に入り、本文はギリシャ語・日本語・英語とも実寸 11px 以上（止まるまでの動きの間も）。CTA のすぐ下（60px 以内）から始まり、抜けたあと次の文章までは 80px 以内（#870・#879）`,
         hold.every((x) => x.op === 1 && x.seen) && Object.values(px).every((v) => v >= 11) && mo.ctaGap >= 0 && mo.ctaGap <= 60 && endGap <= 80, note);
-      check(`W21 ${label}幅（${w}×${h}）：スクロールで端末が動き、画面の高さの 70% 以上のスクロールの間、画面に対して位置・大きさが変わらず止まる（ずれ 0.5px 未満）。その前後では 20px 以上動く。飛びがなく（10px のスクロールで 15px 未満）、パネルからはみ出さない（#879）`,
-        h0 > 0 && h1 < R.length - 1 && holdPx >= 0.7 * mo.vh && diff('rel', 0, h0) >= 20 && diff('rel', h1, R.length - 1) >= 20 && step < 15 && R.every((x) => x.inPanel && x.over <= 0), note);
+      check(`W21 ${label}幅（${w}×${h}）：スクロールで端末が動き、画面の高さの 70% 以上のスクロールの間、画面に対して位置・大きさが変わらず止まる（ずれ 0.5px 未満）。その前後では 20px 以上動く。飛びがなく（10px のスクロールで 15px 未満）、画面の左右からはみ出さず、止まってからはパネルに収まる（#879）`,
+        h0 > 0 && h1 < R.length - 1 && holdPx >= 0.7 * mo.vh && diff('rel', 0, h0) >= 20 && diff('rel', h1, R.length - 1) >= 20 && step < 15 && R.every((x) => x.inView && x.over <= 0) && R.slice(h0).every((x) => x.inPanel), note);
+      check(`W23 ${label}幅（${w}×${h}）：動きの量。開始は中央（ずれ 1px 以内）で画面の幅の 90% 以上のスマホ（ノートPC は見えない）、止まるまでに幅が 30% 以上縮み、40px 以上左へ寄り、ノートPC が現れる（#879 追加要件）`,
+        w0 >= 0.9 * w && Math.abs(R[0].g[0] + w0 / 2 - w / 2) <= 1 && R[0].op === 0 && 1 - w1 / w0 >= 0.3 && shift >= 40 && hold[0].op === 1, note);
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); for (const [nm, y] of [['start', 0], ['mid', R[h0].y / 2], ['hold', (R[h0].y + R[h1].y) / 2], ['after', R[h1].y + 150]]) { await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), y); await page.waitForTimeout(350); await page.screenshot({ path: path.join(SHOTS, `prep-scroll-${nm}-${w}x${h}.png`) }); } }
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       }
@@ -494,9 +497,9 @@ const SHELF_A = 'できます。FishGateでは、普段使っている翻訳の�
       const tr = () => sp.evaluate(() => document.querySelector('.fg-phone').style.transform);
       if (vw <= 760) { /* #879：止まっている間にアドレスバーが縮んでも、貼り付いた位置は変わらない */
         const topAt = () => sp.evaluate(() => document.querySelector('.fg-phone').getBoundingClientRect().top);
-        await sp.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' })); await sp.waitForTimeout(200); const p0 = await topAt();
+        await sp.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); await sp.waitForTimeout(200); const p0 = await topAt();
         await sp.setViewportSize({ width: vw, height: taller }); await sp.waitForTimeout(300); const p1 = await topAt(), y1 = await sp.evaluate(() => window.scrollY);
-        check(`W22 ${vw}×${vh}：止まっている間のアドレスバーの伸縮で、端末の位置が変わらない（#879）`, y1 === 500 && Math.abs(p0 - p1) < 0.5, JSON.stringify([p0, p1, y1]));
+        check(`W22 ${vw}×${vh}：止まっている間のアドレスバーの伸縮で、端末の位置が変わらない（#879）`, y1 === 700 && Math.abs(p0 - p1) < 0.5, JSON.stringify([p0, p1, y1]));
         await sp.setViewportSize({ width: vw, height: vh }); await sp.evaluate(() => window.scrollTo({ top: 80, behavior: 'instant' })); await sp.waitForTimeout(300);
       }
       const t0 = await tr(); await sp.setViewportSize({ width: vw, height: taller }); await sp.waitForTimeout(300); const t1 = await tr();

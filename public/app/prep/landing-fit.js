@@ -5,7 +5,7 @@
  * 計算した倍率と高さを CSS 変数（--fg-s・--fg-ps・--fg-h・--fg-ph）として .fg-float に置くだけ。JS が無い・reduce でも動く（初期値で収まる）。
  * PC 幅ではスマホの倍率だけを設定する（#736 追加指示2：高さをノートPC全体の約 80% に保つ）。
  * #870：スマホ幅は CTA のすぐ下に、1画面に収まる構図を置く（スマホは画面が読める大きさ）。
- * #879：スマホ幅は、入る → 画面の中に止まる → 抜ける。止まる間はパネルを sticky で画面に貼り付ける（下に --fg-hold の長さを足す。#877 の「枠の中でだけ止まる」形は置き換えた）。
+ * #879：スマホ幅は、入る → 画面の中に止まる → 抜ける。止まる間はパネルを sticky で画面に貼り付ける（下に --fg-hold の長さを足す。開始は画面の幅いっぱいの大きさ。#877 の「枠の中でだけ止まる」形は置き換えた）。
  */
 (function () {
   'use strict';
@@ -40,28 +40,29 @@
   let vw = window.innerWidth, vh = window.innerHeight;
   const clamp = (x) => Math.max(0, Math.min(1, x));
   const ease = (t) => t * t * (3 - 2 * t);
-  /* #879：スマホ幅の3区間（scrollY、px）。0→pin0＝入る（パネルが貼り付く位置に着くと同時に構図が決まる）、
-     pin0→pin1＝止まる（パネルは画面に貼り付き、端末の位置・大きさも一定）、pin1→out＝抜ける（パネルは指のとおりに流れる）。
+  /* #879：スマホ幅の区間（scrollY、px）。0→still＝入る（画面の幅いっぱいのスマホが縮んで左へ寄り、ノートPC が右から現れる。
+     途中の pin0 でパネルが画面に貼り付き、残りの動きは画面の中で見える）、still→pin1＝止まる（パネルも端末も画面に対して動かない）、
+     pin1→out＝抜ける（パネルは指のとおりに流れる）。
      位置は貼り付いている間も動かない外側（track）から測る */
   const measureMobile = () => {
-    const Hh = phone.offsetHeight, PW = phone.offsetWidth, pH = panel.offsetHeight;
+    const Hh = phone.offsetHeight, PW = phone.offsetWidth;
     const pin0 = Math.max(1, track.getBoundingClientRect().top + window.scrollY - st.stick);
-    const pin1 = pin0 + st.hold;
-    /* 開始は中央の大きめのスマホ。パネルの中に全体が収まる大きさまで（画面を占めて読めなくなった #870 前の大きさには戻さない） */
-    const S0 = Math.max(st.ps, Math.min((panel.clientWidth * 0.88) / PW, (pH - 24) / Hh));
-    return { mobile: true, pin0, pin1, out: pin1 + 0.4 * vh, S0,
+    const still = pin0 + st.enter, pin1 = still + st.hold;
+    /* 開始は中央の、画面の幅の 97% のスマホ（文字も一番大きい）。パネルより大きいので、上端をパネルの上端にそろえて下へはみ出させる（CTA との近さは変えない） */
+    const S0 = Math.max(st.ps, Math.min(1.6, (vw * 0.97) / PW));
+    return { mobile: true, still, pin1, out: pin1 + 0.4 * vh, S0,
       tx: float.clientWidth / 2 - (PW * S0) / 2 - phone.offsetLeft,
-      ty: pH / 2 - float.offsetTop + (Hh * S0) / 2 - (phone.offsetTop + Hh),
+      ty: 12 + Hh * S0 - float.offsetTop - (phone.offsetTop + Hh),
       dx: 0.1 * float.clientWidth };
   };
   const renderMobile = () => {
     const y = window.scrollY;
-    const a = 1 - ease(clamp(y / m.pin0));                       /* 入る：1→0 */
+    const a = 1 - ease(clamp(y / m.still));                      /* 入る：1→0 */
     const q = ease(clamp((y - m.pin1) / (m.out - m.pin1)));      /* 抜ける：0→1。止まっている間は a も q も 0 */
     const lp = ease(clamp((1 - a - 0.15) / 0.7));
     phone.style.transform = `translate3d(${m.tx * a + m.dx * q}px,${m.ty * a}px,0) scale(${(st.ps + (m.S0 - st.ps) * a) * (1 - 0.12 * q)})`;
     pcfit.style.opacity = String(lp);
-    pcfit.style.transform = `translate3d(0,${64 * (1 - lp) + 28 * q}px,0) scale(${st.s * (0.88 + 0.12 * lp) * (1 - 0.08 * q)})`;
+    pcfit.style.transform = `translate3d(${90 * (1 - lp)}px,${64 * (1 - lp) + 28 * q}px,0) scale(${st.s * (0.8 + 0.2 * lp) * (1 - 0.08 * q)})`;
     if (floor) floor.style.opacity = String(lp * (1 - q));
   };
   const measure = () => {
@@ -100,7 +101,7 @@
     let s = 1, ps;
     isMobile = mobile;
     animOn = canAnim && !mobile;
-    let stick = 0, hold = 0;
+    let stick = 0, enter = 0, hold = 0;
     if (mobile) {
       /* #870：ノートPC は幅の 89%（右上。設計幅 1000px を縮小）。スマホはその下半分に重ね、全体が上部の帯の下の1画面に収まる最大の大きさ */
       s = (w * 0.89) / DESIGN_W;
@@ -119,6 +120,7 @@
           under = Math.min(0.5 * pcH, avail - ps * Hh);
           const pH = under + ps * Hh + 32;
           stick = BAR + (vh - BAR - pH) / 2; /* 上部の帯の下の中央に貼り付ける */
+          enter = 0.3 * vh; /* 貼り付いてから構図が決まるまで。縮んでいくところを画面の中で見せる */
           hold = 0.8 * vh; /* 止まる長さ。1回のスワイプでは通り過ぎない長さ */
           animOn = true;
         }
@@ -134,9 +136,9 @@
     if (panel) panel.classList.toggle('fg-anim', animOn);
     if (hero) {
       hero.classList.toggle('fg-pin', hold > 0);
-      hero.style.setProperty('--fg-stick', stick + 'px'); hero.style.setProperty('--fg-hold', hold + 'px');
+      hero.style.setProperty('--fg-stick', stick + 'px'); hero.style.setProperty('--fg-hold', enter + hold + 'px');
     }
-    st = { s, ps, stick, hold };
+    st = { s, ps, stick, enter, hold };
     measure(); render();
   };
   fit();

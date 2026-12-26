@@ -502,10 +502,10 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-hero .fg-band { margin-top: var(--space-lg); padding-bottom: 0; }
   .fg-panel { padding: 16px 14px; }
   .fg-panel.fg-anim { min-height: 0; display: block; }
-  /* #879：読める構図のまま画面の中に止める。パネルを貼り付け、止まる長さ（--fg-hold）だけ外側を高くする。値は landing-fit.js（貼り付けられるときだけ .fg-pin を付ける）。
+  /* #879：読める構図のまま画面の中に止める。パネルを貼り付け、貼り付いている長さ（--fg-hold）だけ外側を高くする。開始の大きなスマホはパネルより大きいので、パネルでは切らない。値は landing-fit.js（貼り付けられるときだけ .fg-pin を付ける）。
      overflow: hidden のままだと sticky が効かないので clip にする */
   .fg-hero.fg-pin { overflow: clip; }
-  .fg-pin .fg-panel { position: sticky; top: var(--fg-stick, 56px); }
+  .fg-pin .fg-panel { position: sticky; top: var(--fg-stick, 56px); overflow: visible; }
   .fg-pin .fg-wide::after { content: ""; display: block; height: var(--fg-hold, 0px); }
   .fg-lede { padding-top: 56px; }
   .fg-float { height: var(--fg-h, 500px); }
