@@ -849,8 +849,10 @@ a.cmp-btn { text-decoration: none; }
   .cmp-pn-c > .cmp-lookup { position: static; flex: 1 1 auto; min-height: 0; }
   /* 中の材料シートを開いている間は、面ごとナビの上へ */
   .cmp-pn:has(.cmp-tmenu.cmp-sheet-p:not([hidden])) { z-index: 45; }
-  /* パネルの中身の下の余白はナビの分だけ。土台の本文は、最後の行をパネルの上まで送れるだけの余白を取る（読んでいる位置は動かない） */
-  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c > .cmp-pane > .cmp-body, body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c .cmp-paged > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--space-lg)); }
+  /* #868：ナビの分の余白はパネルの下端で取り、中のスクロール領域はナビの手前で終える（中身がナビの下に潜らない。最後の行・「＋ 記録する」まで見えて押せる）。
+     土台の本文は、最後の行をパネルの上まで送れるだけの余白を取る（読んでいる位置は動かない） */
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn.is-open { padding-bottom: calc(var(--nav-b) + var(--nav-h)); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c > .cmp-pane > .cmp-body, body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c .cmp-paged > .cmp-page, .cmp-pn-c > .cmp-lookup > .cmp-lookup-in { padding-bottom: var(--space-lg); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane .cmp-body { padding-bottom: calc(var(--pn-h, 60vh) + var(--space-lg)); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-memofab { bottom: calc(var(--pn-h, 60vh) + var(--space-sm)); }
   .cmp-root.is-pn-full.has-pn .cmp-memofab { display: none; }

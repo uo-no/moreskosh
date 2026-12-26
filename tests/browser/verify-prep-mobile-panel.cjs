@@ -189,6 +189,17 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await tab(page, 'xref');
       await page.evaluate(() => { document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop = 0; });
 
+      /* #868：どのタブでも、パネルの中のスクロール領域はナビの手前で終わる（中身がナビの下に潜らない） */
+      for (const t of ['xref', 'dict', 'cmp', 'lookup']) {
+        await tab(page, t);
+        const g = await page.evaluate(() => {
+          const all = [...document.querySelectorAll('#cmp-pn .cmp-body:not(.cmp-paged), #cmp-pn .cmp-paged > .cmp-page, #cmp-pn #cmp-lookup')].filter((x) => x.getClientRects().length);
+          return { n: all.length, bottom: Math.round(Math.max(...all.map((x) => x.getBoundingClientRect().bottom))), nav: Math.round(document.querySelector('#cmp-mnav').getBoundingClientRect().top) };
+        });
+        check(`#868 ${t}：スクロール領域はボトムナビの上で終わる`, g.n > 0 && g.bottom <= g.nav, JSON.stringify(g));
+        await tab(page, t);
+      }
+
       /* P6（#776：語のカードは無くなり、語を押すとそのまま辞書。受け渡しの細目は verify-prep-mobile-handoff.cjs） */
       const word = page.locator('#cmp-main > .cmp-pane [data-token-id]').nth(3);
       await word.click(); await page.waitForTimeout(900);

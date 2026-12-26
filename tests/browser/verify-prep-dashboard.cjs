@@ -236,8 +236,8 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const none = await page.textContent('#dsh-past');
       check(`D10 ${name}：箇所名・語・メモの言葉で当たり、自分の訳文（本文・訳文だけの箇所）は当たらない`, got.book === 1 && got.full === 6 && got.ch === 7 && got.ownTr === 0 && got.ownPlace === 0 && got.lemma === 1 && got.body === 1 && got.acctTr === 0 && /記録のない箇所/.test(none), JSON.stringify(got));
       /* #773：入口は入力欄と「開く」だけで、1行。一覧アイコンも書・章の選択欄も無い */
-      const row = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const q = r('dsh-q'), g = r('dsh-find-go'); const sec = document.getElementById(innerWidth > 760 ? 'dsh-find-sec' : 'dsh-dock'); const mid = (x) => x.top + x.height / 2; return { line: Math.abs(mid(q) - mid(g)) <= 1 && g.left >= q.right, buttons: Array.from(sec.querySelectorAll('button')).map((b) => b.textContent).join(), fields: sec.querySelectorAll('input, select').length, msg: document.getElementById('dsh-msg').textContent, over: document.documentElement.scrollWidth - innerWidth }; });
-      check(`#773 ${name}：箇所を開く入口は入力欄と「この箇所を開く」だけ（1行、選択欄なし）`, row.line && row.buttons === 'この箇所を開く' && row.fields === 1 && row.msg === '' && row.over <= 0, JSON.stringify(row));
+      const row = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const q = r('dsh-q'), g = r('dsh-find-go'); const sec = document.getElementById(innerWidth > 760 ? 'dsh-find-sec' : 'dsh-dock'); const mid = (x) => x.top + x.height / 2; return { label: document.getElementById('dsh-find-go').getAttribute('aria-label'), line: Math.abs(mid(q) - mid(g)) <= 1 && g.left >= q.right, buttons: Array.from(sec.querySelectorAll('button')).map((b) => b.textContent).join(), fields: sec.querySelectorAll('input, select').length, msg: document.getElementById('dsh-msg').textContent, over: document.documentElement.scrollWidth - innerWidth }; });
+      check(`#773 ${name}：箇所を開く入口は入力欄と「開く」（読み上げ名は「この箇所を開く」）だけ（1行、選択欄なし）`, row.line && row.buttons === '開く' && row.label === 'この箇所を開く' && row.fields === 1 && row.msg === '' && row.over <= 0, JSON.stringify(row));
       const hrefs = await page.$$eval('#dsh-recent .dsh-item', (a) => a.map((x) => x.getAttribute('href')));
       await Promise.all([page.waitForURL((u) => u.pathname === hrefs[0], { timeout: 15000 }), page.click('#dsh-recent .dsh-item')]);
       check(`D10 ${name}：棚のカード・履歴の行からその箇所が開く`, new URL(page.url()).pathname === hrefs[0] && page.errors.length === 0, page.url());
@@ -299,7 +299,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const k1 = await geo();
       await page.evaluate(() => window.__kb(300, 40)); const k2 = await geo();
       await page.evaluate(() => window.__kb(0)); const k3 = await geo();
-      check(`D12 ${nm}：キーボードの表示中は入力がそのすぐ上に残り、閉じると下端へ戻る`, k1.dockBottom === k1.vh - 300 && k1.dockBottom - k1.findBottom <= 10 && k2.dockBottom === k2.vh - 260 && k3.dockBottom === k3.vh && k3.findBottom === g.findBottom, JSON.stringify([k1, k2, k3]));
+      check(`D12 ${nm}：キーボードの表示中は入力がそのすぐ上に残り、閉じると下端へ戻る`, k1.dockBottom === k1.vh - 300 && (student ? k1.planH > 0 && k1.planTop >= k1.findBottom && k1.planTop + k1.planH <= k1.dockBottom : k1.dockBottom - k1.findBottom <= 10) && k2.dockBottom === k2.vh - 260 && k3.dockBottom === k3.vh && k3.findBottom === g.findBottom, JSON.stringify([k1, k2, k3]));
       if (!student) {
         /* 幅をまたぐ：PC の並びへ戻り、また枠へ */
         await page.fill('#dsh-q', 'ルカ');
