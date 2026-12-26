@@ -60,6 +60,7 @@
        see＋取り込む：比較で開く。持ち込んだ訳 → 原語
        see＋あとで：読むで開く（語を押す案内つき。案内は作業台の初回の案内）。比較の列は 内蔵の訳 → 原語
      原語＝ギリシャ語（Q1 で選んだときだけ）。内蔵の訳＝Q1 の日本語なら口語訳（JA1955）、英語だけなら WEB。
+     #869（本人決定）：日本語と英語の両方を選んだ人には、どの組み合わせでも口語訳と WEB の両方を続けて並べる（このときは3つを超えてよい）。
      「持ち込んだ訳」「自分の訳文」は場所（slot:imp／slot:own）。取り込む前・書く前は、作業台が空欄として出す（compare-page.js の expandSlots）。
      列が場所だけになる組み合わせ（例：日本語だけ＋see＋取り込む）では、内蔵の訳を1つ足す（本文の無い画面を作らない）。
      右の面（PC）の最初のタブ：tool → 分布（著者別）／paper・see → 語義。語を選ぶ前は、どちらも最初の節の語が対象（作業台の既定）。
@@ -88,6 +89,10 @@
     let mats = order.filter((x, i, l) => x && l.indexOf(x) === i);
     if (!mats.some((x) => !x.startsWith('slot:')) && B) mats.push(B);
     mats = mats.slice(0, MAX_COLS);
+    if (has('ja') && has('en')) {
+      const i = mats.indexOf(TR_OF.ja);
+      if (i >= 0) mats.splice(i + 1, 0, TR_OF.en); else mats.push(TR_OF.ja, TR_OF.en);
+    }
     const real = mats.filter((x) => !x.startsWith('slot:'));
     const insp = a.side === 'tool' ? { tab: 'dist', dist: 'author', distPicked: true }
       : a.side === 'paper' ? { tab: 'dict', dist: 'author', distPicked: true } : { tab: 'dict' };
@@ -190,8 +195,8 @@
     }
     if (n === 2) {
       if (ans.imp === 'yes') return '選ぶと、最初の画面に手元の訳の欄が置かれます（持ち込むまでは空欄です）。';
-      const b = builtInOf(ans);
-      if (ans.imp === 'later') return `選ぶと、最初の画面に${b ? COL_NAME[b] : '内蔵の訳'}が置かれます。`;
+      const b = ['ja', 'en'].filter((x) => ans.langs.includes(x)).map((x) => TR_OF[x]);
+      if (ans.imp === 'later') return `選ぶと、最初の画面に${b.length ? colsText(b) : '内蔵の訳'}が置かれます。`;
       return '選ぶと、最初の画面に置かれる訳が決まります。';
     }
     if (!ans.side) return '選ぶと、最初の画面に置かれるものが決まります。';
@@ -270,7 +275,7 @@
   function viewOf() {
     const cfg = readConfig();
     const p = planOf(ans);
-    const mats = (cfg && Array.isArray(cfg.mats) ? cfg.mats : p.mats).filter((k) => matLabel(k)).slice(0, MAX_COLS);
+    const mats = (cfg && Array.isArray(cfg.mats) ? cfg.mats : p.mats).filter((k) => matLabel(k)).slice(0, Math.max(MAX_COLS, p.mats.length));
     const read = cfg && typeof cfg.read === 'string' && matLabel(cfg.read) ? cfg.read : p.read;
     const isLane = (x) => x === 'text' || x === 'read';
     const start = cfg && cfg.m && isLane(cfg.m.lane) ? cfg.m.lane

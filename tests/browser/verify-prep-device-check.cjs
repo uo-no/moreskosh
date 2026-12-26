@@ -131,6 +131,8 @@ const memo = (page) => page.evaluate(() => {
       const t = await tabs(page);
       check('D1 既存のアカウント（保存先＝この端末）：dashboard へ送られず、比較を開いた形で始まる', s.p === 'cmp' && s.open && s.a === null, JSON.stringify([page.url(), s]));
       check('D1 本文は口語訳、タブは口語訳・WEB', t.k.join() === 'tr:JA1955,tr:WEB' && t.cur === 'tr:JA1955', JSON.stringify(t));
+      const rows = await page.evaluate(() => [...document.querySelectorAll('#cmp-pn .cmp-verse[data-v="1"] .cmp-tr')].map((x) => [x.dataset.code, x.textContent]));
+      check('D1 日本語＋英語：比較に口語訳と WEB の両方の本文が並ぶ', JSON.stringify(rows.map((x) => x[0]).filter((x) => x === 'JA1955' || x === 'WEB')) === '["JA1955","WEB"]' && rows.some((x) => x[0] === 'WEB' && /In the beginning/.test(x[1])), JSON.stringify(rows));
       await shot(page, 'd1-workspace');
       await page.reload(); await ready(page);
       check('D1 読み込み直しでは比較を開き直さない（最初の1回だけ）', s.h === '' && await page.evaluate(() => window.__compare.state.panel === null), s.h);

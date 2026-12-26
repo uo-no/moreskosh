@@ -161,10 +161,12 @@ async function stuck(page, n) {
 
     /* ── S4 Q3 分布・並び順 ── */
     for (const [name, spec, exp] of [
-      /* #723：列はプリセットの並び（最大3）。内蔵の訳は日本語を選んだら口語訳の1つ（英語の WEB は材料シートから足す）。右の面の分布は著者別が最初（paper）。分布のチップは tool だけ */
+      /* #723：列はプリセットの並び（最大3）。内蔵の訳は日本語なら口語訳、日本語と英語の両方なら口語訳と WEB（#869。3つを超えてよい）。右の面の分布は著者別が最初（paper）。分布のチップは tool だけ */
       ['紙の横（#723：口語訳→原語→自分の訳文。語義・分布は著者別）', { langs: ['ja', 'grc'], imp: 'later', look: 'paper' }, { mats: ['tr:JA1955', 'greek', 'slot:own'], read: 'greek', tab: 'dict', dist: 'author', chip: '手元の訳', left: 'read' }],
-      ['並び（#723：see＋あとで＝内蔵の訳→原語。選んだ英語は最初の列には置かない）', { langs: ['en', 'grc', 'ja'], imp: 'later', look: 'see' }, { mats: ['tr:JA1955', 'greek'], read: 'greek', tab: 'dict' }],
-      ['ギリシャ語なし：read は先頭の訳（#723：原語の列は置かない）', { langs: ['en', 'ja'], imp: 'later', look: 'see' }, { mats: ['tr:JA1955'], read: 'tr:JA1955', tab: 'dict' }],
+      ['並び（see＋あとで＝内蔵の訳→原語。日本語と英語なら口語訳→WEB。#869）', { langs: ['en', 'grc', 'ja'], imp: 'later', look: 'see' }, { mats: ['tr:JA1955', 'tr:WEB', 'greek'], read: 'greek', tab: 'dict' }],
+      ['3言語・ソフトの横（#869：4つ並ぶ）', { langs: ['ja', 'en', 'grc'], imp: 'later', look: 'tool' }, { mats: ['greek', 'slot:imp', 'tr:JA1955', 'tr:WEB'], read: 'greek', tab: 'dist', chip: 'WEB', left: 'text' }],
+      ['3言語・取り込む（#869：手元の訳→原語の後に口語訳→WEB）', { langs: ['ja', 'en', 'grc'], imp: 'yes', look: 'see' }, { mats: ['slot:imp', 'greek', 'tr:JA1955', 'tr:WEB'], read: 'greek', tab: 'dict', chip: 'WEB', left: 'text' }],
+      ['ギリシャ語なし：read は先頭の訳（#723：原語の列は置かない）', { langs: ['en', 'ja'], imp: 'later', look: 'see' }, { mats: ['tr:JA1955', 'tr:WEB'], read: 'tr:JA1955', tab: 'dict' }],
     ]) {
       const c = await browser.newContext({ viewport: SP });
       const p = await c.newPage();
@@ -233,7 +235,7 @@ async function stuck(page, n) {
       await p.waitForFunction(() => window.__compare && window.__compare.state.ref && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
       await p.waitForTimeout(500);
       const ws = await p.evaluate(() => ({ cfg: window.__compare.config, insp: window.__compare.inspector(), hint: document.querySelector('#cmp-hint') && !document.querySelector('#cmp-hint').hidden ? document.querySelector('#cmp-hint').textContent : '' }));
-      check('S9 ワークスペースの材料・左面・右の面が回答どおり（#723 paper＋取り込む：持ち込んだ訳→原語→自分の訳文／比較で開く／語義・分布は著者別）', JSON.stringify(ws.cfg.mats) === JSON.stringify(['slot:imp', 'greek', 'slot:own']) && ws.cfg.read === 'greek' && ws.cfg.panes[0] === 'text' && ws.insp.tab === 'dict' && ws.insp.dist === 'author', JSON.stringify([ws.cfg.mats, ws.insp]));
+      check('S9 ワークスペースの材料・左面・右の面が回答どおり（#723 paper＋取り込む：持ち込んだ訳→原語→自分の訳文、#869 日本語＋英語：口語訳→WEB／比較で開く／語義・分布は著者別）', JSON.stringify(ws.cfg.mats) === JSON.stringify(['slot:imp', 'greek', 'slot:own', 'tr:JA1955', 'tr:WEB']) && ws.cfg.read === 'greek' && ws.cfg.panes[0] === 'text' && ws.insp.tab === 'dict' && ws.insp.dist === 'author', JSON.stringify([ws.cfg.mats, ws.insp]));
       check('S9 Q2「取り込む」：取り込みの案内の帯は出さず、置き場所の行に持ち込みの入口の案内が読める（#867）', !/取り込/.test(ws.hint) && /「表示するもの」の「手元の訳を持ち込む」/.test(await p.textContent('.cmp-slot[data-slot="imp"]')), ws.hint);
       await shot(p, 'pc-workspace-after-start');
       await p.reload({ waitUntil: 'networkidle' });
