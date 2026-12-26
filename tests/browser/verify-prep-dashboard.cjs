@@ -20,6 +20,7 @@
  * 実行：node tests/browser/verify-prep-dashboard.cjs  （SHOTS=<dir> でスクリーンショットを保存。DSF=2 で高精細）
  */
 'use strict';
+const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { signInBrowser, SB, STORAGE_KEY, sessionJson } = require('./lib/account-session.cjs');
@@ -312,9 +313,11 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       /* 知らせが来ないとき（外付けキーボード等）も、枠は戻る */
       await page.evaluate(() => document.getElementById('dsh-q').focus({ preventScroll: true })); await settled();
       /* アドレスの小さな表示の分（iPhone のブラウザだけの --dsh-kb-bar）を空けても、行と入力は重ならない */
-      await page.evaluate(() => { document.documentElement.style.setProperty('--dsh-kb-bar', '32px'); window.__kb(300); }); await settled();
+      /* 値はページの CSS から読む。#884：入力欄の下の空きは 24px まで（広いと空白に見え、8px の余白だけだとアドレスの表示が重なる） */
+      const barToken = (fs.readFileSync(path.join(__dirname, '../../public/prep-dashboard.html'), 'utf8').match(/--dsh-kb-bar: var\((--[\w-]+)\); \} \}/) || [])[1];
+      await page.evaluate((t) => { document.documentElement.style.setProperty('--dsh-kb-bar', `var(${t})`); window.__kb(300); }, barToken); await settled();
       const b1 = await geo(); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `home-390-kb-${student ? 'student' : 'paid'}.png`) });
-      check(`D13 ${nm}：キーボードの上に帯の分が空き、申告の行は入力の上`, b1.dockBottom === b1.vh - 300 && b1.dockBottom - b1.findBottom === 40 && (!student || (b1.planTop >= b1.dockTop && b1.planTop + b1.planH <= b1.findTop)), JSON.stringify(b1));
+      check(`D13 ${nm}：キーボードの上に帯の分が空き、申告の行は入力の上`, b1.dockBottom === b1.vh - 300 && b1.dockBottom - b1.findBottom > 8 && b1.dockBottom - b1.findBottom <= 24 && (!student || (b1.planTop >= b1.dockTop && b1.planTop + b1.planH <= b1.findTop)), JSON.stringify(b1));
       await page.evaluate(() => { document.documentElement.style.removeProperty('--dsh-kb-bar'); document.getElementById('dsh-q').blur(); window.__kb(0); }); await settled();
       if (!student) {
         /* 幅をまたぐ：PC の並びへ戻り、また枠へ */
