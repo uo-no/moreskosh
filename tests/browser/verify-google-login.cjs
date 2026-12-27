@@ -9,7 +9,7 @@
  *   A. moreskosh.com では4画面（ワークスペースとホームの案内・/account・/prep/start）とも Google の既製ボタンが出て、ログイン後に戻り先が開く
  *   B. nonce：Google にはハッシュ、Supabase には元の値。毎回違う。失敗したら新しい nonce で出し直す
  *   C. ID トークンを URL・localStorage に残さない
- *   D. iPhone・iPad は従来の方式のまま。?google=popup で新しい方式を試せる
+ *   D. iPhone・iPad も既定で新しい方式（2026-12-27 実機確認済み）。?google=redirect で従来の方式を指定できる
  *   E. moreskosh.com 以外・部品を読み込めないときは従来の方式
  *   F. ログイン済みの /account と、登録の欄を開く前の /prep/start では、Google に通信しない
  *
@@ -164,8 +164,13 @@ async function openStart(page, url) {
     await ctx.close();
     return n;
   };
-  check('D iPhone：Google の部品を読まない', (await legacy('D iPhone は従来の方式', { ua: IPHONE, vp: { width: 390, height: 844 } }, SITE + PREP)) === 0);
-  await legacy('D iPad（Mac を名乗る）も従来の方式', { ua: IPAD, touch: true }, SITE + PREP);
+  for (const [n, opts] of [['iPhone', { ua: IPHONE, vp: { width: 390, height: 844 } }], ['iPad（Mac を名乗る）', { ua: IPAD, touch: true }]]) {
+    const { ctx, page, st } = await newPage(browser, local, opts);
+    await page.goto(SITE + PREP);
+    const ok = await see(page, '.gsi-stub');
+    check(`D ${n} も既定で新しい方式`, ok && st.gsi === 1, `gsi=${st.gsi}`);
+    await ctx.close();
+  }
   await legacy('D ?google=redirect で従来の方式を指定できる', {}, SITE + PREP + '?google=redirect');
   await legacy('E Google の部品を読み込めないときは従来の方式', { gsi: 'fail' }, SITE + PREP);
   await legacy('E moreskosh.com 以外（プレビュー・手元）は従来の方式', {}, local + PREP);

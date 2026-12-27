@@ -10,7 +10,7 @@
  *            Google の画面に出る行き先は、supabase.co ではなくこのサイトになる。
  *   redirect 従来の方式（Supabase 経由で Google へ移動する）。
  * どちらにするかは googleMode() の1か所で決める：
- *   - 既定は popup。ただし iPhone・iPad は、ポップアップが動くことを実機で確かめるまで redirect（従来どおり）のまま。
+ *   - 既定は popup（iPhone・iPad も。2026-12-27 に iPhone 実機で動くことを確認し、GIS_ON_IOS を true にした）。
  *   - Google に登録した生成元（GIS_ORIGINS）以外（プレビュー・手元）は redirect。
  *   - URL に ?google=popup ／ ?google=redirect を付けると、その画面だけ方式を指定できる（実機での確認用）。
  *   - Google の部品を読み込めないとき（通信の遮断など）は redirect のボタンに替える。
@@ -22,7 +22,7 @@
   'use strict';
 
   const GIS_ENABLED = true;
-  const GIS_ON_IOS = false;   /* 実機（iPhone）でポップアップが動くと確かめられたら true にする */
+  const GIS_ON_IOS = true;   /* 2026-12-27：iPhone 実機で ?google=popup が動くことを本人が確認 */
   const GIS_ORIGINS = ['https://moreskosh.com'];   /* Google Cloud の「承認済みの JavaScript 生成元」と同じ */
   /* OAuth クライアント ID（公開の値。Supabase の Google プロバイダに登録したものと同じ）。Client Secret はここに置かない */
   const GOOGLE_CLIENT_ID = '675683977846-626jueiv8qj4dutc5g4ckjk66sov2trb.apps.googleusercontent.com';
