@@ -4,6 +4,7 @@
  *
  *   B1. 選んだ節の語が本文順に塊で並び、塊の中身はギリシャ語・短い日本語訳（bible_data.japanese）・語情報の略記の3つ。番号・読み・英訳は出ない
  *   B3. （#907）塊に枠と影が無く、幅は中身なり（格子ではない）で文の流れとして折り返す。文字はギリシャ語＞日本語訳＞語情報。押せる大きさは 44px 以上で、塊は重ならない
+ *   B4. （#914）3段の濃さは日本語訳＞ギリシャ語＞語情報。開いた語は背景を塗らず、文字色とギリシャ語の下線で示す（押した直後の点滅も背景を使わない）
  *   B2. 「語義／用例」のタブは無い。「N節」と「すべての語／語義のある語」は残る
  *   O1. 語を押すと、その語の下の行いっぱいに語義と用例（4面）が開く。同じ行の語は行に残り、並びは変わらない
  *   O2. もう一度押すと閉じる。別の語を押すと切り替わる（開くのは1語）。押した塊は画面の見える位置に残る
@@ -126,7 +127,7 @@ const tap = async (page, i) => { await page.locator(`${P} .cmp-card > .cmp-card-
     }, P);
     check('B3 塊に枠と影が無い', look.frame === 0, `${look.frame}`);
     check('B3 幅は中身なりで、塊は重ならず 44px 以上', look.widths > 3 && look.min >= 44 && !look.overlap, JSON.stringify(look));
-    check('B3 文字はギリシャ語＞日本語訳＞語情報', look.fs[0] > look.fs[1] && look.fs[1] > look.fs[2], look.fs.join('/'));
+    check('B3 文字はギリシャ語・日本語訳が語情報より大きい（日本語訳は 16px）', look.fs[0] >= look.fs[1] && look.fs[1] === 16 && look.fs[1] > look.fs[2], look.fs.join('/'));
     await shot(page, 'dict-inter-blocks');
 
     const verb = toks.findIndex((t) => t.text === 'ἦσαν');
@@ -145,6 +146,26 @@ const tap = async (page, i) => { await page.locator(`${P} .cmp-card > .cmp-card-
     const det = await page.evaluate((P) => { const c = document.querySelector(`${P} .cmp-card.is-open`); return { sense: !!c.querySelector('.cmp-sense-d'), form: c.querySelector('.cmp-card-m').textContent, use: [...c.querySelectorAll('.cmp-use-s')].map((s) => s.dataset.use).join(), titles: [...c.querySelectorAll('.cmp-use-t')].map((s) => s.textContent).join(), credit: !!c.querySelector('.cmp-use .cmp-dom-credit') }; }, P);
     check('O1 語義と、用例の4面・分類の出典', det.sense && det.use === 'author,cooc,syntax,domains' && det.titles === '著者ごと,一緒に出る語,役割ごと,意味の分類' && det.credit, JSON.stringify(det));
     check('O1 語形（法・態・数）は開いた中に出る', /直説法.*能動.*複数/.test(det.form), det.form);
+    const mark = await page.evaluate((P) => {
+      const open = document.querySelector(`${P} .cmp-card.is-open`), shut = document.querySelector(`${P} .cmp-card:not(.is-open)`);
+      const st = (c, s) => getComputedStyle(c.querySelector(s));
+      /* 濃さ：文字色の明るさ（小さいほど濃い） */
+      const lum = (s) => st(shut, s).color.match(/[\d.]+/g).slice(0, 3).reduce((a, x) => a + Number(x), 0);
+      const bg = () => [...open.querySelectorAll('.cmp-card-h, .cmp-card-h *')].map((x) => getComputedStyle(x).backgroundColor);
+      const still = bg();
+      open.classList.add('cmp-flash');
+      const flash = bg();
+      open.classList.remove('cmp-flash');
+      return {
+        clear: still.concat(flash).every((c) => c === 'rgba(0, 0, 0, 0)'),
+        line: ['.cmp-card-gk', '.cmp-card-ja'].map((s) => st(open, s).textDecorationLine).join(), thick: st(open, '.cmp-card-gk').textDecorationThickness,
+        color: ['.cmp-card-gk', '.cmp-card-ja'].every((s) => st(open, s).color !== st(shut, s).color),
+        tone: ['.cmp-card-ja', '.cmp-card-gk', '.cmp-card-mo'].map(lum),
+      };
+    }, P);
+    check('B4 開いた語に背景が無い（点滅中も）', mark.clear, JSON.stringify(mark));
+    check('B4 開いた語は文字色とギリシャ語の下線で示す', mark.line === 'underline,none' && mark.thick === '2px' && mark.color, JSON.stringify(mark));
+    check('B4 濃さは日本語訳＞ギリシャ語＞語情報', mark.tone[0] < mark.tone[1] && mark.tone[1] < mark.tone[2], mark.tone.join('/'));
     await shot(page, 'dict-inter-open');
 
     await tap(page, verb);
