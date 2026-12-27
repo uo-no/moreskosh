@@ -204,9 +204,9 @@ async function ready(page) {
     /* ───── Z8：PC ───── */
     {
       const { ctx, page } = await open(browser, base + '/prep/mrk/1-1-8', { vp: PC });
-      await page.waitForSelector('.cmp-body .cmp-pl-note', { timeout: 10000 }).catch(() => {});
-      const pc = await page.evaluate(() => ({ zone: document.querySelectorAll('.cmp-mz').length, na28: document.querySelectorAll('.cmp-body .cmp-na28-note').length, pl: document.querySelectorAll('.cmp-body .cmp-pl-note details').length, vd: document.querySelectorAll('.cmp-vd, .cmp-vd-box').length }));
-      check('Z8 PC：本文の下は本文の違いの注釈だけ（並行箇所は「関連箇所」のタブへ。#771）。領域・印は無い', pc.zone === 0 && pc.na28 >= 1 && pc.pl === 0 && pc.vd === 0, JSON.stringify(pc));
+      await page.waitForSelector('.cmp-body .cmp-vd', { timeout: 10000 }).catch(() => {});
+      const pc = await page.evaluate(() => ({ zone: document.querySelectorAll('.cmp-mz').length, na28: document.querySelectorAll('.cmp-body .cmp-na28-note').length, pl: document.querySelectorAll('.cmp-body .cmp-pl-note').length, vd: document.querySelectorAll('.cmp-pane[data-unit="read"] .cmp-vd').length }));
+      check('Z8 PC：本文の下には何も付かず、本文の違いは該当節の印 * で示す（スマホと同じ。並行箇所は右の「関連」。#901）', pc.zone === 0 && pc.na28 === 0 && pc.pl === 0 && pc.vd >= 1, JSON.stringify(pc));
       const trs = await page.evaluate(() => { const m = document.querySelector('.cmp-pane .cmp-tmenu'); return m ? [...m.querySelectorAll('input[name="cmp-mat"]')].map((x) => x.value).filter((v) => v.startsWith('tr:')) : []; });
       check('Z8 PC：比べるものの一覧に休眠の訳（Karl XII・RVR1909）は出ない', trs.join() === 'tr:JA1955,tr:BUN,tr:WEB', trs.join());
       await shot(page, 'pc-compare');

@@ -92,8 +92,10 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
   const rvOp = async (act, i) => { await openFix(i); await page.click(`${MINE} [data-mine="${act}"][data-i="${i}"]`); await page.waitForTimeout(100); };
   const rvFill = async (i, text) => { await openFix(i); await page.fill(`${MINE} .cmp-mine-rv-t[data-i="${i}"]`, text); };
   /* 研究画面の表示（訳名の札は除く） */
-  const laneRows = (label) => page.$$eval(`.cmp-pane[data-view="mine"] .cmp-mine-t${label ? `[data-label="${label}"]` : ''}, .cmp-pane[data-unit="text"] .cmp-mine-t${label ? `[data-label="${label}"]` : ''}`,
-    (els) => els.map((el) => { const c = el.cloneNode(true); c.querySelectorAll('.cmp-tr-tag').forEach((t) => t.remove()); return [el.dataset.v, c.textContent]; }));
+  /* #901：1節ずつの並びは右の面の「比較」。取り込みの入口（記録の一覧）から戻して見る */
+  const toCmp = async () => { await page.evaluate(() => { const b = document.querySelector('.cmp-itab[data-itab="cmp"]:not(.on)'); if (b) b.click(); }); await settle(); };
+  const laneRows = async (label) => (await toCmp(), page.$$eval(`.cmp-pane[data-view="mine"] .cmp-mine-t${label ? `[data-label="${label}"]` : ''}, .cmp-pane[data-unit="text"] .cmp-mine-t${label ? `[data-label="${label}"]` : ''}`,
+    (els) => els.map((el) => { const c = el.cloneNode(true); c.querySelectorAll('.cmp-tr-tag').forEach((t) => t.remove()); return [el.dataset.v, c.textContent]; })));
   async function paste(text, { label } = {}) {
     await newPaste();
     await page.fill(`${MINE} textarea.cmp-mine-in`, text);
@@ -332,7 +334,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     await page.selectOption('#cmp-book', 'ROM');
     await page.waitForFunction(() => location.pathname.startsWith('/prep/rom/1'), null, { timeout: 20000 }); await settle();
     const back = await page.evaluate(() => ({ q: location.pathname, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit) }));
-    check('#595 新約に戻すと保存済みの面の配置で開く', back.q === '/prep/rom/1' && back.panes.length >= 2 && back.panes.includes('text'), JSON.stringify(back));
+    check('#595 新約に戻すと保存済みの面の配置で開く', back.q === '/prep/rom/1' && back.panes.length >= 2 && back.panes.includes('read'), JSON.stringify(back));
   }
 
   /* ───── モバイル幅 ───── */

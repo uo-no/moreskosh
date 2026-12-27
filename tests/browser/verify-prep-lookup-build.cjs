@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
-const { openLookup, closeLookup } = require('./lib/prep-mobile-nav.cjs');
+const { openLookup, closeLookup, pcTab } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -222,7 +222,7 @@ async function flow(browser, base, w, h) {
     await openRow(2);
     let s = await st(page);
     const hit = await page.evaluate(() => { const x = window.__compare.state, t = x.byVid.get(x.selVid); return t && t.lemma; });
-    ok('B4 1節ずつ比べる：その節・当たった語', !s.look && /^ROM /.test(s.ref) && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
+    ok('B4 1節ずつ比べる：その節・当たった語（#901：PC は右の結果を残したまま中央の本文が開く）', (mob ? !s.look : s.look && s.units.join() === 'read,lookup') && /^ROM /.test(s.ref) && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
     await tap(page, '[data-act="link-back"]'); await page.waitForTimeout(300); await wsReady(page);
     s = await st(page);
     ok('B4 戻ると元の箇所・語の選択', s.ref === s0.ref && s.sel === s0.sel && !s.back, JSON.stringify(s));
@@ -308,6 +308,7 @@ async function flow(browser, base, w, h) {
     await page.evaluate(() => window.__compare.selectToken('n43001004004')); await page.waitForTimeout(300);
     const entry = mob ? '#cmp-pn .cmp-card.is-open' : '.cmp-card.is-open';   /* #776：スマホはパネルの「辞書」のカード */
     if (mob) await tap(page, `.cmp-pane [data-token-id="${await page.evaluate(() => { const x = window.__compare.state; return String(Number(x.byVid.get(x.selVid).tokenId)); })}"]`);
+    if (!mob) await pcTab(page, 'dict');
     await page.waitForSelector(`${entry} [data-lk="run-token"]`, { timeout: 20000 });   /* #771：カードの入口はボタン1つ */
     ok('B9 語のカードに自由な組み立ては出ない', !(await page.$(`${entry} [data-lk="build"], ${entry} [data-lk="show"]`)));
     await openLookup(page);

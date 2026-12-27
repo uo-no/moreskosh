@@ -16,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
+const { openLookup, closeLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
 const SHOTS = process.env.SHOTS || '';
@@ -188,11 +189,11 @@ async function compare(browser, base) {
 
 async function desktop(browser, base) {
   const { ctx, page } = await open(browser, `${base}/prep/jhn/1-1-18`, { vp: PC });
-  await page.click('#cmp-bar [data-look="lookup"]');
+  await openLookup(page);
   await page.locator(LK + '[data-lk="build"]').first().waitFor({ timeout: 20000 });
   const vid = await page.evaluate(() => window.__compare.state.range.find((t) => t.lemma === 'ζωή').verseId);
   await page.evaluate((v) => window.__compare.selectToken(v), vid);
-  await page.click('#cmp-bar [data-look="read"]'); await page.click('#cmp-bar [data-look="lookup"]');
+  await closeLookup(page); await openLookup(page);
   await page.waitForFunction(() => { const b = document.querySelector('#cmp-lookup [data-lk="run-sel"]'); return b && !b.disabled; }, null, { timeout: 40000 });
   await page.click(LK + '[data-lk="run-sel"]');
   await rowsReady(page);

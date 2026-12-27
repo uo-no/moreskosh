@@ -95,19 +95,19 @@ const writes = (db, table, methods) => db.log.filter((r) => r.path === '/rest/v1
     const { ctx, page } = await newPage(browser, db);
     await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
-    const tokId = (n) => page.$$eval('.cmp-pane[data-unit="text"] [data-token-id]', (els, i) => els[i] && els[i].dataset.tokenId, n);
+    const tokId = (n) => page.$$eval('.cmp-pane[data-unit="read"] [data-token-id]', (els, i) => els[i] && els[i].dataset.tokenId, n);
     const byId = (id) => toks.find((t) => String(Number(t.tokenId)) === String(Number(id)));
     const flush = () => page.waitForTimeout(400);
 
     check('A 開いただけでは記録しない（箇所を開く・面を出すだけ）', db.rows.length === 0, JSON.stringify(db.rows));
 
     const id1 = await tokId(1);
-    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${id1}"]`);
+    await page.click(`.cmp-pane[data-unit="read"] [data-token-id="${id1}"]`);
     await flush();
     const t1 = byId(id1);
     const r1 = db.rows[0];
     check('A 本文の面で語を押すと1行 POST。欄は 書・章・節・見出し語・Strong・レーン だけ',
-      db.rows.length === 1 && JSON.stringify(Object.keys(r1).sort()) === JSON.stringify(ROW_KEYS) && r1.book === 'ROM' && r1.chapter === 1 && r1.verse === Number(t1.verse) && r1.lemma === t1.lemma && r1.strong === t1.strong && r1.lane === 'text', JSON.stringify(r1));
+      db.rows.length === 1 && JSON.stringify(Object.keys(r1).sort()) === JSON.stringify(ROW_KEYS) && r1.book === 'ROM' && r1.chapter === 1 && r1.verse === Number(t1.verse) && r1.lemma === t1.lemma && r1.strong === t1.strong && r1.lane === 'read', JSON.stringify(r1));
 
     /* 辞書のカードを押す（別の語） */
     const vid2 = await page.evaluate(() => { const c = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-card')][3]; return c ? c.dataset.vid : null; });
@@ -119,25 +119,25 @@ const writes = (db, table, methods) => db.log.filter((r) => r.path === '/rest/v1
 
     /* 同じ語を別の面（本文）で押す → 別の行 */
     const id2 = String(Number(t2.tokenId));
-    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${id2}"]`);
+    await page.click(`.cmp-pane[data-unit="read"] [data-token-id="${id2}"]`);
     await flush();
-    check('B 同じ語でも見た面が違えば別の行（レーン text）', db.rows.length === 3 && db.rows[2].lane === 'text' && db.rows[2].lemma === t2.lemma, JSON.stringify(db.rows[2]));
+    check('B 同じ語でも見た面が違えば別の行（中央の本文はレーン read）', db.rows.length === 3 && db.rows[2].lane === 'read' && db.rows[2].lemma === t2.lemma, JSON.stringify(db.rows[2]));
 
     /* D：同じ語を同じ面で続けて（辞書で閉じて開く）→ 増えない */
     const n = db.rows.length;
-    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${id2}"]`);
+    await page.click(`.cmp-pane[data-unit="read"] [data-token-id="${id2}"]`);
     await flush();
     check('D 同じ語を同じ面で続けて押しても1回だけ', db.rows.length === n, String(db.rows.length));
 
     /* 節の選択・キーボード */
-    await page.click('.cmp-pane[data-unit="text"] .cmp-vh[data-v="3"]');
+    await page.click('.cmp-pane[data-unit="read"] .cmp-vh[data-v="3"]');
     await flush();
     await page.keyboard.press('ArrowRight');
     await flush();
     check('D 節の選択・キーボードの前後移動は記録しない', db.rows.length === n, String(db.rows.length));
 
     /* 数件貯める */
-    for (const i of [5, 8, 12, 20]) { await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${await tokId(i)}"]`); await flush(); }
+    for (const i of [5, 8, 12, 20]) { await page.click(`.cmp-pane[data-unit="read"] [data-token-id="${await tokId(i)}"]`); await flush(); }
     check('A 使うたびに貯まる（語を選んだ回数だけ行が増える）', db.rows.length === n + 4, String(db.rows.length));
 
     /* C：本文・訳文・語義の定義が送られていない */
@@ -164,13 +164,13 @@ const writes = (db, table, methods) => db.log.filter((r) => r.path === '/rest/v1
     const { ctx, page } = await newPage(browser, db);
     await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
-    const id = await page.$$eval('.cmp-pane[data-unit="text"] [data-token-id]', (els) => els[1].dataset.tokenId);
-    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${id}"]`);
+    const id = await page.$$eval('.cmp-pane[data-unit="read"] [data-token-id]', (els) => els[1].dataset.tokenId);
+    await page.click(`.cmp-pane[data-unit="read"] [data-token-id="${id}"]`);
     await page.waitForTimeout(500);
     const sel = await page.evaluate(() => window.__compare.state.selVid);
     check('F 記録に失敗（500）しても選択は動き、画面のエラーなし', !!sel && !page.errors.length, page.errors.join(' | '));
     db.fail = false;
-    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${await page.$$eval('.cmp-pane[data-unit="text"] [data-token-id]', (els) => els[6].dataset.tokenId)}"]`);
+    await page.click(`.cmp-pane[data-unit="read"] [data-token-id="${await page.$$eval('.cmp-pane[data-unit="read"] [data-token-id]', (els) => els[6].dataset.tokenId)}"]`);
     await page.waitForTimeout(400);
     check('F 失敗の後も、次の選択からまた記録できる', db.rows.length === 1, String(db.rows.length));
     await ctx.close();

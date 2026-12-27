@@ -24,10 +24,10 @@
  *   - 節見出しを押す → 選択節が替わり、辞書はその節のカード一覧に差し替わる
  *   - スクロール位置の強制同期はしない（辞書の該当カードへの移動だけ）
  *
- * 面はジャンルで組み立てない（#615）：標準は「左＝本文（固定）／右＝インスペクタ」。インスペクタはタブ［語｜分布｜集めたもの］、分布タブの中はチップ［著者｜共起｜構文｜意味領域］。
- * 本文ジャンルの面はタブ［○○を読む｜1節ずつ比較して読む］（#666）。比較はギリシャ語・語順・各訳・取り込んだ訳を「材料」として選ぶ（下の「表示単位と配置」）。
- * 本文の違いは、どちらのタブでも本文の下の注釈（#666）。
- * 構成（面の配置・各面の表示単位・本文の材料・絞り込み・文字サイズ・区切りの比率）は localStorage に自動保存し、次回復元する。
+ * PC は3面（#901）：左＝この箇所の備え（件数と節番号だけ）｜中央＝本文（1節ずつの行）｜右＝詳細（タブ［比較｜関連｜辞書｜検索］と「＋ 記録する」）。
+ * スマホは本文を土台に、同じ4つのタブを下のパネルに出す（#775）。
+ * 比較はギリシャ語・語順・各訳・取り込んだ訳を「材料」として選ぶ。本文の違いは比較の各節に出し、本文には印だけを付ける。
+ * 構成（右の面の開閉とタブ・本文の材料・絞り込み・文字サイズ・区切りの比率）は localStorage に自動保存し、次回復元する。
  * 枠1「集めたもの」（#589）：語カード（ポインタだけ）・自分のメモ・自分の訳文を箇所ごとにアカウントへ保存し、同じ箇所を開くと戻ってくる
  *   （下の「枠1『集めたもの』」。保存は account.js の Account.collected。本文は保存しない）。
  * 表示していない単位のデータは取得しない。
@@ -64,7 +64,6 @@
     { id: 'xref', label: '関連箇所' },   /* #771：並行箇所と相互参照をここにまとめる。#685：選択中の節の相互参照（OpenBible.info）。PC の右の面のタブだけ */
   ];
   const UNIT_LABEL = Object.fromEntries(UNITS.map((u) => [u.id, u.label]));
-  const TAB2_LABEL = '1節ずつ比較して読む';
   /* #730：旧約の箇所で材料に出せる内蔵の訳。口語訳（JA1955）・文語訳（BUN）は旧約39書すべてあり、WEB は旧約の本文を収録していないので並べない。
      キーは 'tr:コード'（取り込んだ訳の 'mine:訳名' と別の名前空間） */
   const OT_TRS = [{ code: 'JA1955', label: '口語訳' }, { code: 'BUN', label: '文語訳' }];
@@ -79,27 +78,19 @@
     { id: 'collected', label: '記録', units: ['collected'] },
     { id: 'xref', label: '関連箇所', units: ['xref'] },
   ];
-  const genreOf = (unit) => GENRES.find((g) => g.units.includes(unit)) || GENRES[0];
-  /* #615（UIUX-2）：PC の面はジャンルで組み立てない。標準は「左＝本文（固定）／右＝インスペクタ」。
-     インスペクタは cfg.panes の中の 'insp' という印で置き、中身はタブ［語｜分布｜集めたもの］（cfg.insp.tab）と、
-     分布タブの中のチップ［著者｜共起｜構文｜意味領域］（cfg.insp.dist）で決まる。インスペクタ以外の面は本文ジャンルの単位だけ
-     （辞書・分布・集めたものを左の面に置くことはできない。意図した削減）。モバイルは下部ナビのまま（面の見出しはタブとチップ）。 */
+  /* #901：PC の画面は3面で固定する（組み替え・分割は置かない）。
+       左＝この箇所の備え（.cmp-side。件数と節番号だけ。renderSide）、中央＝本文（1節ずつの行。cfg.read で選んだ1つ）、
+       右＝詳細（タブ［比較｜関連｜辞書｜検索］。スマホのパネル PN_TABS と同じ並び・名前）。右は閉じられる（配置 '1'）。左は幅と比較の並べ方で細い帯になる（sideAuto）。
+     右の面は cfg.panes の中の 'insp' という印で持ち、中身は cfg.insp.tab で決まる。以前の「用例」の4つ（cfg.insp.tab＝'dist'・cfg.insp.dist）は「辞書」のタブの中のチップ。
+     記録の一覧はタブではなく、左の「記録」の行から右の面に開く一時の表示（S.recView。保存しない） */
   const INSP = 'insp';
   const TEXT_UNITS = GENRES[0].units;   /* read・text */
-  const TEXT_FILL = ['text', 'read'];
-  /* #661：PC の右の面のタブは、語の選択状態にかかわらず［集めたもの｜語義｜分布］の3つに固定する（#647 で外した「集めたもの」を戻す。
-     語を選ぶと語義へ移る便利さはそのまま。集めたものへは1操作で戻れる）。箇所バーの「集めたもの（件数）」は同じタブを開くショートカット。
-     スマホ幅の辞書はタブを持たない（#899。語を押すと、その語の下に語義と用例が開く）。
-     「語」は左の「語の役割」と名前が重なるため、辞書のタブは中身の名前「語義」にする（#647） */
-  /* #685：右の面のタブの並びは［記録｜語義｜分布｜相互参照］。
-     スマホ幅では下部ナビを増やさず、相互参照はパネルの「関連」に出す */
-  const INSP_TABS = [{ id: 'collected', label: '記録' }, { id: 'dict', label: '語義' }, { id: 'dist', label: '用例' }, { id: 'xref', label: '関連箇所' }];
-  /* #771：画面に出す名前は、タブ＝［記録｜語義｜用例｜関連箇所］、用例の中＝［著者ごと｜一緒に出る語｜役割ごと｜意味の分類］
-     （内部の id と、上のコメントの「分布」「共起」「意味領域」はそのまま） */
+  const INSP_TABS = [{ id: 'cmp', label: '比較' }, { id: 'xref', label: '関連' }, { id: 'dict', label: '辞書' }, { id: 'lookup', label: '検索' }];
+  /* 辞書のタブの中のチップ。語義のほかは、以前の「用例」のタブの4つ */
   const DIST_CHIPS = ['author', 'cooc', 'syntax', 'domains'].map((id) => ({ id, label: UNIT_LABEL[id] }));
   const DIST_UNITS = DIST_CHIPS.map((c) => c.id);
-  const INSP_UNITS = ['dict', ...DIST_UNITS, 'collected', 'xref'];
-  const UI_VERSION = 615;   /* この版より前に保存された構成は、初回だけ標準レイアウトで開き直す（#615 仕様5） */
+  const INSP_IDS = [...INSP_TABS.map((t) => t.id), 'dist'];
+  const UI_VERSION = 901;   /* この版より前に保存された構成は、初回だけ3面の形へ読み替える（#901。migrateThree） */
   /* 本文の材料：greek（ギリシャ語）・wo（語順で読む）・tr:<訳コード>・mine:<取り込んだ訳の訳名> */
   const MAT_GREEK = 'greek';
   const MAT_WO = 'wo';
@@ -123,30 +114,10 @@
   const READ_NAMES = { greek: 'SBLGNT', wo: '語順', da: '文の構造' };
   const validRead = (k) => validMat(k) && !isSlot(k);   /* 置き場所（#723）は「読む」には選べない */
   const READ_VERSION = 666;   /* この版より前に保存された構成（面の単位×訳文の密度）は、一度だけ二本立ての形へ読み替える */
-  /* 面の配置（PC）。areas は面の並び（a,b,c,d＝panes[0..3]） */
-  const LAYOUTS = {
-    '1': { label: '本文だけ', cols: 1, rows: 1, areas: [['a']] },
-    '2h': { label: '横2分割', cols: 2, rows: 1, areas: [['a', 'b']] },
-    '3h': { label: '横3並び', cols: 3, rows: 1, areas: [['a', 'b', 'c']] },
-    'L2R1': { label: '左が上下2段・右が1つ', cols: 2, rows: 2, areas: [['a', 'b'], ['c', 'b']] },
-    'R2L1': { label: '右が上下2段・左が1つ', cols: 2, rows: 2, areas: [['a', 'b'], ['a', 'c']] },
-    '4': { label: '4分割（田型）', cols: 2, rows: 2, areas: [['a', 'b'], ['c', 'd']] },
-    '2c': { label: '本文を2つ', cols: 2, rows: 1, areas: [['a', 'b']] },   /* #617：本文の2面（インスペクタなし）。本文面は最大2面・左配置 */
-  };
-  /* #617：レイアウトは名前付きプリセットのドロップダウンで選ぶ。本文面は最大2面・左配置の制約（#615 引き継ぎ）を満たす3つだけを出す。
-     3h・L2R1・R2L1・4 の定義は、保存済みの構成を読めるように残す（プリセットには出さない。残すかどうかは本人の確認待ち） */
-  /* #647：名前は何が並ぶかが言葉から分かるものにする（候補。本人の確認で決める）。旧：標準（本文＋道具）／本文ワイド／比較（2面） */
-  const PRESETS = [
-    { id: '2h', label: '本文と右の欄' },
-    { id: '1', label: '本文だけ' },
-    { id: '2c', label: '本文を2つ並べる' },
-  ];
-  /* 各配置でインスペクタを置く面の番号（右側の面。1面はインスペクタなし＝本文だけ） */
-  const INSP_SLOT = { '1': -1, '2h': 1, '3h': 2, 'L2R1': 1, 'R2L1': 1, '4': 1, '2c': -1 };
-  const paneCount = (lid) => new Set(LAYOUTS[lid].areas.flat()).size;
-  /* #666：本文の面の単位は2つ（読む・比較）だけなので、本文の面が3つ要る配置（田型。プリセットには出していない旧配置）は、
-     面を閉じたときと同じ形（左が上下2段＋右1面）で開く */
-  const fitLayout = (lid) => (LAYOUTS[lid] && paneCount(lid) - (INSP_SLOT[lid] >= 0 ? 1 : 0) > TEXT_UNITS.length ? 'L2R1' : lid);
+  /* 右の面を出しているか（PC）。'2h'＝中央と右、'1'＝右を閉じて中央だけ。
+     #901：以前の配置（本文を2つ・横3並び・上下2段・田型）と、それを選ぶ「画面の並び」は無くした。保存済みの構成は migrateThree で2つのどちらかにする */
+  const LAYOUTS = { '1': 1, '2h': 2 };
+  const PANES = { '1': ['read'], '2h': ['read', INSP] };
   /* モバイルの下部ナビ（app/prep/prep-nav.js の項目）。#775 からホーム／読む／書き出すの3つ。ホームは /prep/home へのリンク、書き出すは書き出すシート。
      読む（id は text）の土台は本文（read）の1面だけ。比較／関連／辞書／検索は、本文の上に重なるパネル（renderPanel）の中に出す。
      記録の面（collected）は、書き出すシートの「記録を開く」から開く */
@@ -155,8 +126,9 @@
 
   const DEFAULT_CONFIG = {
     layout: '2h',
-    panes: ['text', INSP],
-    insp: { tab: 'dict', dist: 'author' },   /* #615：インスペクタのタブと、分布タブのチップ */
+    panes: PANES['2h'],
+    insp: { tab: 'cmp', dist: 'author' },   /* 右の面のタブと、辞書のタブの中の「用例」のチップ */
+    sideClosed: false,        /* #901：左の面を利用者が閉じた（広い幅で開いているはずのときだけ効く） */
     uiv: UI_VERSION,
     sizes: {},                /* #647：分割の初期値は同じ幅（50:50）。区切りをドラッグした比率だけを配置ごとに保存する */
     mats: ['greek', 'tr:JA1955', 'tr:WEB'],   /* 「1節ずつ比較して読む」の材料（#603） */
@@ -186,9 +158,6 @@
     const out = Object.assign(d, c);
     out.m = Object.assign({}, DEFAULT_CONFIG.m, c.m || {});
     out.sizes = Object.assign({}, DEFAULT_CONFIG.sizes, c.sizes || {});
-    if (!LAYOUTS[out.layout]) out.layout = DEFAULT_CONFIG.layout;
-    const fitted = fitLayout(out.layout);
-    if (fitted !== out.layout) out.layout = fitted;
     /* #683：保存済みの構成（端末・アカウントから同期された値・旧構成）に語の役割（role）があれば、その指定だけを取り除く。
        材料は role だけを外して他は残す（全部が role だったときは既定の材料）。「○○を読む」の role は既定（ギリシャ語）に置き換える */
     const hadRole = (Array.isArray(c.mats) && c.mats.some(isLegacyRole)) || isLegacyRole(c.read);
@@ -206,18 +175,12 @@
     delete out.density;
     if (!validRead(out.read)) out.read = DEFAULT_CONFIG.read;
     out.tabs = tabsFrom(c.tabs, out.mats, out.read);
-    /* 旧単位（greek・tr:<訳>・mine・wo）の面は本文（text）に読み替える。重なりは normalizePanes（TEXT_FILL）で解く */
-    out.panes = normalizePanes((Array.isArray(out.panes) ? out.panes : []).map(legacyUnit), out.layout);
     out.insp = normalizeInsp(c.insp);
-    /* #615 仕様5：インスペクタより前の構成（ジャンルで組んだ面）は、初回だけ標準レイアウト（左＝本文／右＝インスペクタの語タブ）で開く。
-       材料・文字サイズ・幅などの見せ方の設定はそのまま。モバイルの構成（m）も変えない */
-    const resetLayout = c.uiv !== UI_VERSION;
-    if (resetLayout) {
-      out.layout = DEFAULT_CONFIG.layout;
-      out.panes = DEFAULT_CONFIG.panes.slice();
-      out.insp = Object.assign({}, DEFAULT_CONFIG.insp);
-      out.uiv = UI_VERSION;
-    }
+    const threeMig = c.uiv !== UI_VERSION;
+    if (threeMig) Object.assign(out, migrateThree(c, out));
+    if (!LAYOUTS[out.layout]) out.layout = DEFAULT_CONFIG.layout;
+    out.panes = PANES[out.layout].slice();
+    out.sideClosed = out.sideClosed === true;
     out.m.lane = legacyUnit(out.m.lane);
     out.m.lower = legacyUnit(out.m.lower);
     if (![0, 1, 2].includes(out.font)) out.font = 1;
@@ -230,20 +193,36 @@
     if (oldDefault) { out.sizes = Object.assign({}, out.sizes); delete out.sizes['2h']; }
     syncLegacy(out);
     /* 移行は一度だけ：読み替えた構成を端末へ書き戻す（アカウントへの送信はしない。次に構成を変えたときに上がる） */
-    if (migrated || resetLayout || oldDefault || readMig || hadRole) { try { localStorage.setItem(STORE_KEY, JSON.stringify(out)); } catch (_) { /* 静寂 */ } }
+    if (migrated || threeMig || oldDefault || readMig || hadRole) { try { localStorage.setItem(STORE_KEY, JSON.stringify(out)); } catch (_) { /* 静寂 */ } }
     return out;
   }
   function normalizeInsp(x) {
     const o = x && typeof x === 'object' ? x : {};
     return {
-      tab: INSP_TABS.some((t) => t.id === o.tab) ? o.tab : DEFAULT_CONFIG.insp.tab,
+      tab: INSP_IDS.includes(o.tab) ? o.tab : DEFAULT_CONFIG.insp.tab,
       /* #663：分布の初期チップは左端。利用者が自分でチップを選んだ（distPicked）ときだけ、その選択を次回も持ち越す */
       dist: o.distPicked && DIST_UNITS.includes(o.dist) ? o.dist : DIST_CHIPS[0].id,
       distPicked: !!o.distPicked && DIST_UNITS.includes(o.dist),
     };
   }
-  /* インスペクタの今の中身（表示単位） */
-  const inspUnit = () => (cfg.insp.tab === 'dist' ? cfg.insp.dist : cfg.insp.tab);
+  /* #901：3面より前の構成の読み替え（一度だけ）。
+       ・配置：右の面を閉じていた（'1'）ならそのまま、ほかはすべて中央と右。
+       ・右のタブ：中央に「1節ずつ比較」を出していた人は「比較」、それ以外は開いていたタブ（語義・用例→辞書、関連箇所→関連）。「記録」は比較。
+         右の面より前の構成（#615 より前。タブの保存が無い）は既定の「比較」。
+       材料・文字の大きさ・モバイルの構成（m）・区切りの比率は変えない */
+  function migrateThree(c, out) {
+    const old = Array.isArray(c.panes) ? out.panes.find((p) => TEXT_UNITS.includes(p)) : null;
+    const insp = c.uiv === 615 && old === 'read' && c.insp && INSP_IDS.includes(c.insp.tab) ? out.insp : Object.assign({}, out.insp, { tab: 'cmp' });
+    return { layout: c.uiv === 615 && c.layout === '1' ? '1' : '2h', insp, uiv: UI_VERSION };
+  }
+  /* 右の面のいまのタブと中身（表示単位）。旧約には語義のデータが無いので「辞書」は出さない（保存した選択は変えない） */
+  const inspTabs = () => INSP_TABS.filter((t) => t.id !== 'dict' || !S.ot);
+  const inspTab = () => (S.ot && (cfg.insp.tab === 'dict' || cfg.insp.tab === 'dist') ? 'cmp' : cfg.insp.tab);
+  function inspUnit() {
+    if (S.recView) return 'collected';
+    const t = inspTab();
+    return t === 'cmp' ? (S.ot ? 'otcmp' : 'text') : t === 'dist' ? cfg.insp.dist : t;
+  }
   /* 旧単位 → 新単位（本文の統合で消えた単位は text） */
   function legacyUnit(u) {
     if (typeof u !== 'string') return u;
@@ -338,25 +317,14 @@
     /* アカウント基盤（#580）：保存先が「アカウント」のときだけ、構成（設定同期）をアカウントへも上げる */
     if (window.Account) window.Account.notifyLocalChange(STORE_KEY);
   }
-  /* #615：面の並びを配置に合わせる。インスペクタは配置ごとの右側の面（INSP_SLOT）に1つだけ、ほかの面は本文ジャンルの単位
-     （保存済みの順を保ち、足りなければ TEXT_FILL の順で補う）。辞書・分布・集めたものが残っていた面は本文ジャンルで埋める */
-  function normalizePanes(panes, lid) {
-    const n = paneCount(lid);
-    const slot = INSP_SLOT[lid];
-    const texts = [];
-    for (const p of Array.isArray(panes) ? panes : []) if (TEXT_UNITS.includes(p) && !texts.includes(p)) texts.push(p);
-    for (const p of TEXT_FILL) if (!texts.includes(p)) texts.push(p);
-    const out = [];
-    for (let i = 0; i < n; i++) out.push(i === slot ? INSP : texts.shift());
-    return out;
-  }
-  function sizesFor(lid) {
-    const L = LAYOUTS[lid];
-    const s = cfg.sizes[lid] || {};
-    const eq = (k) => Array.from({ length: k }, () => 1 / k);
-    const cols = Array.isArray(s.cols) && s.cols.length === L.cols ? s.cols : eq(L.cols);
-    const rows = Array.isArray(s.rows) && s.rows.length === L.rows ? s.rows : eq(L.rows);
-    return { cols, rows };
+  /* 中央と右の幅の比。右に訳文を列で並べているあいだは、別の比（既定は右を広く）を使う */
+  const PANE_MIN = 0.24;
+  const sizeKey = () => (colsNow() ? '2h-cols' : '2h');
+  function sizesNow() {
+    const k = sizeKey(), s = cfg.sizes[k];
+    if (!s || !Array.isArray(s.cols) || s.cols.length !== 2) return k === '2h' ? [0.5, 0.5] : [0.36, 0.64];
+    const sum = s.cols[0] + s.cols[1] || 1, a = Math.min(Math.max(s.cols[0] / sum, PANE_MIN), 1 - PANE_MIN);   /* 以前の構成の細すぎる比も、操作できる幅までにする */
+    return [a, 1 - a];
   }
 
   let cfg = loadConfig();
@@ -392,13 +360,14 @@
     otTr: null,           /* #730：旧約の箇所の内蔵の訳（口語訳）。{ JA1955: { verses } | null }。読めなかった訳は null（失敗の文を出す）。新約の箇所では null */
     lxx: null,            /* #757：旧約の箇所の七十人訳（CompareLxx.load の戻り値。出す章だけ）。読めた章だけを持つ */
     lxxSel: null,         /* #758：詳細を開いている七十人訳の語（「七十人訳の節/語の位置」） */
-    otLane: 'read',       /* #705：旧約の面のタブ（'read'＝○○を読む｜'otcmp'＝1節ずつ比較して読む（#701））。heb が null のときは常に自分の訳文 */
-    otColl: false,        /* #720：旧約の箇所で「記録」の面を出しているか（PC は本文の右に並べる・スマホは1面に切り替える。保存しない） */
-    look: false,          /* #738：読むの中の切り替え。true＝「調べる」側（本文の面はそのまま下に残す。保存しない） */
+    otColl: false,        /* #720：旧約の箇所で「記録」の面に切り替えているか（スマホ幅だけ。保存しない） */
+    recView: false,       /* #901：右の面に記録の一覧を出しているか（PC だけ。保存しない） */
+    useOn: false,         /* #901：辞書のタブで用例のチップを見ていたか（タブを往復しても戻す。保存しない） */
+    side: null,           /* #901：左の面を、幅などで決まる状態と違うほうへ一時的に開いた・閉じた（null＝決まりどおり） */
+    look: false,          /* #738：検索を出しているか（PC は右のタブ、スマホ幅はパネルのタブ） */
     otRead: null,         /* #705：「○○を読む」で選んでいるもの（'heb'｜'mine'＝自分の訳文｜'mine:訳名'）。null＝端末内の保存（compare_ot_read_v1）か既定のヘブライ語 */
     revealVid: null,      /* #616：語を押した直後（語タブで該当行を出して点滅させる対象） */
     roleLayer: false,     /* #682：「語の役割で読む」の独立レイヤーを開いている（この画面を開いている間だけ。先頭の本文の面に出す。本文のタブ・選択は変えない） */
-    plClosed: false,      /* #685：本文の下の「並行箇所」の注釈を閉じた（この画面を開いている間だけ。既定は開く） */
     linkBack: null,       /* #685：並行箇所・相互参照から開いたときの、元の箇所（{ ref, span, label }）。箇所バーの「← 戻る」に使う。
                              #739：「調べる」の結果から開いたときは lk＝true・箇所の鍵 key・面 unit・その前の戻り先 prev も持つ（戻ると選んでいた語まで戻る）
                              #695：Greekn の検索から開いたときは、元の箇所で選んでいた語（sel：「節.語の位置」）も持つ */
@@ -409,7 +378,6 @@
     naFocus: null,        /* #726：本文の「本文の違い」の印から1節ずつへ移るとき、その節の「本文の違い」を見える位置へ寄せる */
     xrefMore: '',         /* #685：相互参照を全部出している節（「書.章:節」）。既定は CompareLinks.XREF_DEFAULT 件まで */
     relXref: '',          /* #896：「関連箇所」で相互参照の側を選んでいる範囲（「書.章:節-節」）。ほかの範囲では既定の並行箇所 */
-    na28Closed: false,    /* #666：本文の下の「本文の違い」の注釈を閉じた（この画面を開いている間だけ。既定は開く） */
     anchors: null,        /* #664：レイアウトを組み直す前に控えた本文の位置（{ gen, map: { 単位 → 位置 } }）。描き終えた面から当てて消す */
   };
 
@@ -493,7 +461,6 @@
     if (isMineMat(k)) return k.slice(5);
     return READ_NAMES.greek;
   }
-  const readTabLabel = () => `${readName(readNow())}を読む`;
   /* #869：この章で出せるタブ（手元の訳は章ごとの保存なので、この章に無い訳名は出さない。タブの保存は消さない） */
   function ntTabs() {
     const here = mineChapterLabels();
@@ -516,20 +483,19 @@
     if (S.ot) {
       /* #730：口語訳を材料に足したので、ヘブライ語の有無（赤版）に関わらずタブ［○○を読む｜1節ずつ］を出す。読む面の中身は otReadNow() で決まる */
       const rn = otReadNow();
-      const face = S.otLane === 'otcmp' && !isMobile() ? 'otcmp' : rn === 'heb' ? 'heb' : rn.startsWith('tr:') || rn === LXX_KEY ? 'otread' : 'mine';
-      /* #720：旧約でも「記録」を使える。スマホは記録の1面に切り替え（下ナビ）、PC は本文の右に記録の面を並べる（箇所バーの「記録」） */
-      if (S.otColl) return isMobile() ? ['collected'] : [face, 'collected'];
-      return [face];
+      const face = rn === 'heb' ? 'heb' : rn.startsWith('tr:') || rn === LXX_KEY ? 'otread' : 'mine';
+      /* #720：旧約でも「記録」を使える。スマホは記録の1面に切り替える。PC は新約と同じ右の面（#901） */
+      if (isMobile()) return [S.otColl ? 'collected' : face];
+      return cfg.layout === '1' ? [face] : [face, inspUnit()];
     }
     if (isMobile()) {
       /* #775：土台は本文（read）か記録（collected）の1面だけ。保存済みの構成がほかの単位（比較・語義など）でも本文で開く（構成は書き換えない） */
       return [cfg.m.lane === 'collected' ? 'collected' : 'read'];
     }
-    /* #615：インスペクタの面は今のタブ（分布ならチップ）の単位。本文ジャンルの面で選べない単位（役割の非公開箇所）は本文ジャンルで埋める */
-    return cfg.panes.map((p) => (p === INSP ? inspUnit() : unitAvailable(p) ? p : null))
-      .map((p, i, arr) => p || TEXT_FILL.find((f) => !arr.includes(f) && unitAvailable(f)));
+    return cfg.layout === '1' ? ['read'] : ['read', inspUnit()];
   }
-  const inspIdx = () => (isMobile() || S.ot ? -1 : cfg.panes.indexOf(INSP));
+  const inspIdx = () => (isMobile() || cfg.layout === '1' ? -1 : 1);
+  const inspPane = () => (inspIdx() < 0 ? null : main.querySelector(':scope > .cmp-pane[data-insp]'));
 
   /* ───────── 箇所バー ───────── */
   /* #595：旧約39書も並べる（ot＝true）。旧約は経路C（bible.com の共有）の貼り付けと「自分の訳文」のレーンだけで使う */
@@ -549,7 +515,7 @@
     if (mob) { renderMobileBar(books, b, bookOpts, vOpts); syncLook(); return; }
     const dl = $('#cmp-dockl');
     if (dl) { dl.innerHTML = ''; dl.hidden = true; }
-    /* #660：上部は3つの区画。左＝FishGate（ホーム＝ダッシュボードへの導線）、中央＝箇所指定、右＝調べる・書き出す・アカウント（#771：記録は右の欄のタブだけ）。
+    /* #660：上部は3つの区画。左＝FishGate（ホーム＝ダッシュボードへの導線）、中央＝箇所指定、右＝書き出す・アカウント。
        主作業の出口「書き出す」だけを黒いピルにする */
     $('#cmp-bar').innerHTML = `
       <a class="cmp-brand" href="/prep/home" title="ホーム：続きの箇所・記録のある箇所"><b class="cmp-brand-n">FishGate</b><span class="cmp-brand-h">ホーム</span></a>
@@ -564,14 +530,12 @@
         ${S.linkBack ? `<button type="button" class="cmp-btn cmp-linkback app-btn app-btn--sm" data-act="link-back" title="${esc(S.linkBack.label)}へ戻る" aria-label="${esc(S.linkBack.label)}へ戻る">← 戻る<span class="cmp-linkback-l">（${esc(S.linkBack.label)}）</span></button>` : ''}
       </div>
       <div class="cmp-bar-tools">
-        ${mob ? '' : lookSegHtml()}
         ${shelfOn() ? '<button type="button" class="cmp-btn app-btn app-btn--sm" data-act="shelf">本棚で開く</button>' : ''}
         <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b app-btn app-btn--primary app-btn--sm app-btn--raised" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="記録したメモ・訳文を、テキストや Word に書き出します">書き出す</button>
         <button type="button" class="cmp-btn cmp-menu-b app-btn app-btn--sm" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="アカウント" title="アカウント">${MENU_ICON}</button>
       </div>
       <div class="cmp-settings" id="cmp-settings" role="group" aria-label="アカウント" hidden>${menuHtml()}</div>
       <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>`;
-    syncLook();   /* #738 */
   }
   /* ───────── スマホの操作の置き場（#719 段階1 の1段の上部バーを、#723 段階2 で画面下へ移した）─────────
      上部バーは無い（本文が画面の上端から始まる）。操作は画面下に浮くピルの重なり（Apple Music のナビの上下の形）：
@@ -963,13 +927,6 @@
       + '<a class="cmp-ami app-menu-item" href="/terms">利用規約</a><a class="cmp-ami app-menu-item" href="/privacy">プライバシーポリシー</a>';
   }
   const accountHref = () => '/account?return=' + encodeURIComponent(location.pathname + location.search);
-  /* #617：配置のプリセット（名前で選ぶ。現在値が選択状態で見える）。プリセット以外の旧配置は「旧配置」として現在値だけ表示する */
-  function presetHtml() {
-    const known = PRESETS.some((p) => p.id === cfg.layout);
-    const opts = PRESETS.map((p) => `<option value="${p.id}"${p.id === cfg.layout ? ' selected' : ''}>${esc(p.label)}</option>`).join('');
-    const legacy = known ? '' : `<option value="" selected disabled>以前の並び（${esc(LAYOUTS[cfg.layout].label)}）</option>`;
-    return `<fieldset class="cmp-preset"><legend>画面の並び</legend><select class="app-input app-input--sm" id="cmp-preset" aria-label="画面の並び">${legacy}${opts}</select></fieldset>`;
-  }
   /* ───────── 本文の材料（#603） ───────── */
   /* 今の章で取り込み済みの訳の訳名（比較セットの順、続いてセット外） */
   function mineChapterLabels() {
@@ -1083,7 +1040,7 @@
         ${matsImportHtml()}
         <p class="cmp-note">訳文のチェックをすべて外すと、訳文は出ません。</p>
         ${cfg.mats.length > MATS_SOFT_MAX ? `<p class="cmp-note cmp-mat-many" role="status">並列は${MATS_SOFT_MAX}件までが見やすい目安です</p>` : ''}
-      </fieldset>`;
+      </fieldset>${isMobile() ? '' : textLayoutHtml()}`;
   }
   function refreshTextMenus() {
     const mob = isMobile();
@@ -1097,12 +1054,9 @@
     });
     if (mob) refreshLangTabs();   /* #869：手元の訳の増減に追随 */
     if (mob) return;   /* #719：スマホのタブは［読む｜比較］の固定の名前（選んでいるものは材料のボタンに出す） */
-    /* 取り込んだ訳が増減したら「○○を読む」の選択肢とタブの名前も写し直す */
+    /* 取り込んだ訳が増減したら「読むもの」の選択肢も写し直す */
     document.querySelectorAll('.cmp-pane .cmp-read-sel').forEach((x) => { x.outerHTML = readSelectHtml(); });
-    document.querySelectorAll('.cmp-pane .cmp-rtab[data-rtab="read"]').forEach((b) => { b.textContent = readTabLabel(); });
-    /* #705：旧約の「○○を読む」も同じ（この章に取り込んだ訳の増減に追随） */
     document.querySelectorAll('.cmp-pane .cmp-otread-sel').forEach((x) => { x.outerHTML = otReadSelectHtml(); });
-    document.querySelectorAll('.cmp-pane .cmp-rtab[data-otlane="read"]').forEach((b) => { b.textContent = otReadTabLabel(); });
   }
   function closeTextMenus(except) {
     document.querySelectorAll('.cmp-pane .cmp-tmenu').forEach((m) => {
@@ -1112,37 +1066,37 @@
       if (b) b.setAttribute('aria-expanded', 'false');
     });
   }
-  /* #771：本文の面の「表示」。見せ方の設定（#603）だけを置く：画面の並び・1節ずつの並べ方（そのタブのときだけ）・文字の大きさ・語義タブに出す語。
-     旧約には並びと語義のタブが無いので、文字の大きさだけ。スマホの文字の大きさは「…」のメニュー（fontChoicesHtml） */
-  function viewHtml(unit) {
-    const radio = (name, v, on, label, dis) => `<label><input type="radio" name="${name}" value="${v}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}> ${label}</label>`;
-    const colsOk = columnsAllowed(orderedMats());
-    const tl = colsOk ? cfg.textLayout : 'stack';
-    const fs = `<fieldset><legend>文字の大きさ</legend>${['小', '中', '大'].map((l, i) => radio('cmp-fs', i, cfg.font === i, l)).join('')}</fieldset>`;
-    if (S.ot) return fs;
-    return presetHtml()
-      + (unit === 'text' ? `<fieldset><legend>訳文の並べ方</legend>${radio('cmp-tl', 'stack', tl === 'stack', '縦に重ねる')}${radio('cmp-tl', 'columns', tl === 'columns', '横に並べる', !colsOk)}
-        ${colsOk ? '' : '<p class="cmp-note cmp-tl-note">横に並べられるのは、SBLGNT と内蔵の訳だけを選んでいるときです。</p>'}</fieldset>` : '')
-      + fs
-      + `<fieldset><legend>語義タブに出す語</legend>${radio('cmp-df', 'all', cfg.dictFilter === 'all', 'すべての語')}${radio('cmp-df', 'assigned', cfg.dictFilter === 'assigned', '語義のある語')}</fieldset>`;
+  const viewRadio = (name, v, on, label, dis) => `<label><input type="radio" name="${name}" value="${v}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}> ${label}</label>`;
+  /* 比較のタブの訳文の並べ方（PC だけ）。#901：「比較する翻訳」のメニューの中に置く（並べる訳と並べ方を1か所で選ぶ） */
+  function textLayoutHtml() {
+    const ok = columnsAllowed(orderedMats()), tl = ok ? cfg.textLayout : 'stack';
+    return `<fieldset class="cmp-tl"><legend>訳文の並べ方</legend>${viewRadio('cmp-tl', 'stack', tl === 'stack', '縦に重ねる')}${viewRadio('cmp-tl', 'columns', tl === 'columns', '横に並べる', !ok)}
+      ${ok ? '' : '<p class="cmp-note cmp-tl-note">横に並べられるのは、SBLGNT と内蔵の訳だけを選んでいるときです。</p>'}</fieldset>`;
   }
-  function viewBtnHtml(unit, idx) {
+  /* #771：本文の面の「表示」。文字の大きさと、辞書のタブに出す語（旧約には辞書のタブが無いので、文字の大きさだけ）。
+     スマホの文字の大きさは「…」のメニュー（fontChoicesHtml） */
+  function viewHtml() {
+    const fs = `<fieldset><legend>文字の大きさ</legend>${['小', '中', '大'].map((l, i) => viewRadio('cmp-fs', i, cfg.font === i, l)).join('')}</fieldset>`;
+    return S.ot ? fs : fs + `<fieldset><legend>辞書に出す語</legend>${viewRadio('cmp-df', 'all', cfg.dictFilter === 'all', 'すべての語')}${viewRadio('cmp-df', 'assigned', cfg.dictFilter === 'assigned', '語義のある語')}</fieldset>`;
+  }
+  function viewBtnHtml(idx) {
     if (isMobile() || idx !== 0) return '';
-    return `<button type="button" class="cmp-view-b app-btn app-btn--sm" data-act="view" aria-haspopup="true" aria-expanded="false" aria-controls="cmp-view">表示</button><div class="cmp-settings cmp-view" id="cmp-view" role="group" aria-label="表示" hidden>${viewHtml(unit)}</div>`;
+    return `<button type="button" class="cmp-view-b app-btn app-btn--sm" data-act="view" aria-haspopup="true" aria-expanded="false" aria-controls="cmp-view">表示</button><div class="cmp-settings cmp-view" id="cmp-view" role="group" aria-label="表示" hidden>${viewHtml()}</div>`;
   }
   const viewOpen = () => { const p = $('#cmp-view'); return !!p && !p.hidden; };
   function setViewOpen(open, focus) {
     const p = $('#cmp-view');
     if (!p || p.hidden === !open) return;
-    if (open) p.innerHTML = viewHtml(p.closest('.cmp-pane').dataset.unit);
+    if (open) p.innerHTML = viewHtml();
     p.hidden = !open;
     const b = p.parentElement.querySelector('.cmp-view-b');
     if (b) { b.setAttribute('aria-expanded', String(open)); if (focus) b.focus(); }
   }
   function refreshSettings() {
     const p = $('#cmp-view');
-    if (p) p.innerHTML = viewHtml(p.closest('.cmp-pane').dataset.unit);
+    if (p) p.innerHTML = viewHtml();
     refreshTextMenus();
+    renderSide();   /* #901：手元の訳の有無 */
   }
 
   /* ───────── 面の組み立て ───────── */
@@ -1151,32 +1105,20 @@
     const lrow = main.querySelector(':scope > .cmp-pane .cmp-ltabs');
     if (lrow) langLeft = lrow.scrollLeft;
     if (!isMobile()) panelOff();
+    lookHome();
     [...main.childNodes].forEach((x) => { if (x !== PN.el) x.remove(); });   /* #775：パネルの器（スマホ幅）は残す */
     main.className = 'cmp-main' + (isMobile() ? ' is-mobile' : '');
-    main.dataset.panes = String(S.ot && !isMobile() && S.otColl ? 2 : S.ot || isMobile() ? 1 : new Set(LAYOUTS[cfg.layout].areas.flat()).size);   /* #660：1面のときだけ訳文の行長に上限 */
+    main.dataset.panes = String(isMobile() ? 1 : LAYOUTS[cfg.layout]);   /* #660：右の面を閉じているときだけ訳文の行長に上限 */
     root.classList.toggle('cmp-fs-0', cfg.font === 0);
     root.classList.toggle('cmp-fs-2', cfg.font === 2);
     const units = visibleUnits();
-    if (!isMobile()) syncLook();   /* #738（スマホ幅は renderPanel から） */
-    if (S.ot) {
-      /* #595：旧約は1面（自分の訳文）だけ。保存済みの配置（cfg）は変えない */
-      const two = !isMobile() && units.length === 2;   /* #720：PC で記録の面を出しているとき */
-      main.style.gridTemplateColumns = two ? 'minmax(0, 1fr) minmax(0, 1fr)' : '';
-      main.style.gridTemplateRows = '1fr';
-      main.style.gridTemplateAreas = two ? '"a b"' : '"a"';
-      if (isMobile()) renderMobileNav(); else $('#cmp-mnav').innerHTML = '';
-      main.prepend(buildPane(units[0], 'a', 0, gen));
-      if (two) main.appendChild(buildPane(units[1], 'b', 1, gen));
-      if (isMobile()) { langTabsFit(); renderPanel(); }
-      syncFlowHint();
-      return;
-    }
     if (isMobile()) {
       main.style.gridTemplateColumns = '';
       main.style.gridTemplateRows = '1fr';
       main.style.gridTemplateAreas = '"a"';
+      if (S.ot) renderMobileNav();
       main.prepend(buildPane(units[0], 'a', 0, gen));
-      renderMobileNav();
+      if (!S.ot) renderMobileNav();
       langTabsFit();
       renderPanel();
       syncFlowHint();
@@ -1184,61 +1126,172 @@
     }
     $('#cmp-mnav').innerHTML = '';
     syncFlowHint();
-    const L = LAYOUTS[cfg.layout];
-    const { cols, rows } = sizesFor(cfg.layout);
-    /* 区切り（ドラッグで動かす）を列・行のトラックとして挟む */
-    const gutterPx = '6px';
-    main.style.gridTemplateColumns = cols.map((f) => `minmax(0, ${f}fr)`).join(` ${gutterPx} `);
-    main.style.gridTemplateRows = rows.map((f) => `minmax(0, ${f}fr)`).join(` ${gutterPx} `);
-    const grid = [];
-    for (let ri = 0; ri < L.rows; ri++) {
-      const line = [];
-      for (let ci = 0; ci < L.cols; ci++) {
-        line.push(L.areas[ri][ci]);
-        if (ci < L.cols - 1) line.push(L.areas[ri][ci] === L.areas[ri][ci + 1] ? L.areas[ri][ci] : `v${ci}r${ri}`);
-      }
-      grid.push(line);
-      if (ri < L.rows - 1) {
-        const g = [];
-        for (let ci = 0; ci < L.cols; ci++) {
-          g.push(L.areas[ri][ci] === L.areas[ri + 1][ci] ? L.areas[ri][ci] : `h${ri}c${ci}`);
-          if (ci < L.cols - 1) {
-            const up = grid[grid.length - 1][g.length];
-            g.push(L.areas[ri][ci] === L.areas[ri + 1][ci] && L.areas[ri][ci + 1] === L.areas[ri][ci] ? L.areas[ri][ci] : (up.startsWith('v') ? '.' : '.'));
-          }
-        }
-        grid.push(g);
-      }
-    }
-    main.style.gridTemplateAreas = grid.map((l) => `"${l.join(' ')}"`).join(' ');
-    const names = [...new Set(L.areas.flat())];
-    names.forEach((n, i) => main.appendChild(buildPane(units[i], n, i, gen)));
-    const gutters = new Set(grid.flat().filter((n) => /^[vh]\d/.test(n)));
-    for (const g of gutters) {
+    /* #901：左＝この箇所の備え｜中央＝本文｜区切り｜右＝詳細（閉じていれば左と中央だけ） */
+    const side = document.createElement('aside');
+    side.className = 'cmp-side';
+    side.id = 'cmp-side';
+    side.setAttribute('aria-label', 'この箇所の備え');
+    main.appendChild(side);
+    units.forEach((u, i) => main.appendChild(buildPane(u, 'ab'[i], i, gen)));
+    if (units.length > 1) {
       const el = document.createElement('div');
-      el.className = 'cmp-gutter ' + (g[0] === 'v' ? 'is-v' : 'is-h');
-      el.style.gridArea = g;
-      el.dataset.idx = g[0] === 'v' ? g.slice(1, g.indexOf('r')) : g.slice(1, g.indexOf('c'));
+      el.className = 'cmp-gutter is-v';
+      el.style.gridArea = 'g';
       el.setAttribute('role', 'separator');
-      el.setAttribute('aria-orientation', g[0] === 'v' ? 'vertical' : 'horizontal');
+      el.setAttribute('aria-orientation', 'vertical');
       el.title = 'ドラッグで幅を調整';
       main.appendChild(el);
     }
+    syncFrame();
+    renderSide();
+    S.look = units[1] === 'lookup';
+    syncLook();
   }
 
-  /* #682：独立レイヤーを出す面か。先頭の本文の面（PC は先頭の非インスペクタ面、モバイルは本文を出している1面）で、
+  /* ───────── 3面の枠（PC、#901）─────────
+     左の面は、幅が広く（SIDE_Q）、右に訳文を列で並べていないときに開く。それ以外では細い帯（件数とアイコンだけ）に自動で畳む。
+     利用者の開閉：開いているはずのときに閉じたら覚える（cfg.sideClosed）。畳まれているときに開くのは、その条件のあいだだけ（S.side）。
+     枠だけを合わせ、本文は描き直さない */
+  const SIDE_Q = window.matchMedia('(min-width: 1200px)');
+  const SIDE_W = 208, RAIL_W = 48, GUTTER_W = 6;
+  /* 右の「比較」で、いま訳文を列で並べているか（renderText の columns と同じ条件） */
+  function colsNow() {
+    if (isMobile() || S.ot || S.recView || cfg.layout === '1' || cfg.insp.tab !== 'cmp' || cfg.textLayout !== 'columns') return false;
+    const mats = shownMats();
+    return mats.length > 1 && columnsAllowed(mats);
+  }
+  const sideAuto = () => SIDE_Q.matches && !colsNow();
+  const sideOpen = () => (S.side != null ? S.side : sideAuto() && !cfg.sideClosed);
+  const sideW = () => (sideOpen() ? SIDE_W : RAIL_W);
+  function setCols(f) {
+    main.style.gridTemplateColumns = `${sideW()}px minmax(0, ${f ? f[0] : 1}fr)${f ? ` ${GUTTER_W}px minmax(0, ${f[1]}fr)` : ''}`;
+  }
+  let sideWas = null;   /* 前に枠を合わせたときの sideAuto。替わったら一時的な開閉は終わり */
+  function syncFrame() {
+    if (isMobile() || !main.querySelector(':scope > .cmp-side')) return;
+    const auto = sideAuto();
+    if (sideWas !== null && sideWas !== auto) S.side = null;
+    sideWas = auto;
+    const two = cfg.layout !== '1';
+    main.style.gridTemplateRows = 'minmax(0, 1fr)';
+    main.style.gridTemplateAreas = two ? '"s a g b"' : '"s a"';
+    setCols(two ? sizesNow() : null);
+    main.querySelector(':scope > .cmp-side').classList.toggle('is-rail', !sideOpen());
+  }
+  /* 枠が変わる操作のあいだ、本文の位置を保つ（#664 と同じ控え方） */
+  function reframe(redraw) {
+    const anc = captureAnchors();
+    syncFrame();
+    if (redraw) renderSide();
+    main.querySelectorAll(':scope > .cmp-pane').forEach((p) => {
+      const a = anc[p.dataset.view === 'mine' ? 'mine' : p.dataset.unit], body = $('.cmp-body', p);
+      if (a && body) applyAnchor(body, a);
+    });
+  }
+  SIDE_Q.addEventListener('change', () => { if (S.ref && !gated && !isMobile()) reframe(true); });
+  function toggleSide() {
+    const open = !sideOpen();
+    if (sideAuto()) { S.side = null; setConfig({ sideClosed: !open }); } else S.side = open;
+    reframe(true);
+    const b = main.querySelector('.cmp-side [data-side-act="toggle"]');
+    if (b) b.focus({ preventScroll: true });
+  }
+
+  /* ───────── 左の面「この箇所の備え」（PC、#901）─────────
+     件数と節番号だけを出す（本文・記録の中身・履歴・達成の表示は出さない）。どの行も、右のタブ・記録の一覧・節の選択への近道で、ここだけの機能は無い：
+       記録（種類別の件数）→ 記録の一覧　／　本文の違いのある節（*） → その節を選び、右の「比較」のその節へ
+       並行箇所（件数） → 右の「関連」　／　手元の訳（ある・ない） → 右の「比較」
+     読めなかったものは行ごと出さない（静寂） */
+  const REC_KINDS = [['memo', 'メモ'], ['word_card', '語'], ['link', '箇所'], ['passage', '節'], ['translation', '訳文'], ['pastel', '引用']];
+  const recKindOf = (x) => (CD.LINK_KINDS.includes(x.kind) ? 'link' : x.kind);
+  /* 開いている範囲の、本文の違いのある節（節番号 → 違いの一覧）。旧約・データが読めないときは null */
+  async function diffVerses() {
+    if (S.ot) return null;
+    const r = S.ref, data = await dictData.na28();
+    if (!data) return null;
+    const m = new Map();
+    for (const it of CD.na28ForRange(data, r)) {
+      for (let v = Math.max(it.verseFrom, r.from); v <= Math.min(it.verseTo, r.to); v++) {
+        if (!m.has(v)) m.set(v, []);
+        m.get(v).push(it);
+      }
+    }
+    return new Map([...m].sort((a, b) => a[0] - b[0]));
+  }
+  let sideGen = 0;
+  async function renderSide() {
+    const el = main.querySelector(':scope > .cmp-side');
+    if (!el || !S.ref) return;
+    const g = ++sideGen;
+    if (!el.dataset.h) paintSide(el, S.ot ? null : undefined, undefined);   /* 読み終わるまで「…」で枠だけ出す（undefined＝読み込み中） */
+    const [diff, par] = await Promise.all([diffVerses(), linkData('par', S.ref.book)]);
+    if (g === sideGen && el.isConnected) paintSide(el, diff, par);
+  }
+  function paintSide(el, diff, par) {
+    const open = sideOpen(), ready = collReady(), recs = collInRange();
+    const kinds = REC_KINDS.map(([k, label]) => [label, recs.filter((x) => recKindOf(x) === k).length]).filter((x) => x[1]);
+    const vs = diff ? [...diff.keys()] : [];
+    const pn = par ? `${CL.parallelsForRange(par, S.ref).length}件` : par === undefined ? '…' : null;
+    const mine = mineChapter().entries.length > 0;
+    const act = S.recView ? 'rec' : '';
+    const row = (id, ico, name, val, more = '', label = `${name} ${val}`) => `<button type="button" class="cmp-side-r app-menu-item${act === id ? ' on' : ''}" data-side-act="${id}" aria-label="${esc(label)}" title="${esc(label)}">`
+      + `<span class="cmp-side-i" aria-hidden="true">${ico}</span><span class="cmp-side-n">${esc(name)}</span><b class="cmp-side-c">${esc(val)}</b>${more}</button>`;
+    const kindTxt = kinds.map(([l, n]) => `${l} ${n}`).join('・');
+    let h = `<div class="cmp-side-h"><span class="cmp-side-t">この箇所の備え</span><button type="button" class="cmp-side-b app-btn app-btn--sm app-btn--ghost app-btn--icon" data-side-act="toggle" aria-expanded="${open}" aria-label="この箇所の備えを${open ? '畳む' : '開く'}" title="この箇所の備えを${open ? '畳む' : '開く'}">${SIDE_ICO}</button></div>`;
+    h += row('rec', ICO('record', 20), '記録', ready ? `${recs.length}件` : COLL.state === 'error' ? '読み込めません' : '…',
+      kinds.length ? `<span class="cmp-side-k">${kinds.map(([l, n]) => `<span>${esc(l)}<b>${n}</b></span>`).join('')}</span>` : '', `記録 ${ready ? `${recs.length}件` : ''}${kindTxt ? `（${kindTxt}）` : ''}`.trim());
+    if (diff === undefined) h += row('diff', '<span class="is-star">*</span>', '本文の違い', '…').replace('<button ', '<button disabled ');
+    else if (diff) {
+      h += open
+        ? `<div class="cmp-side-d" role="group" aria-label="本文の違いのある節"><p class="cmp-side-r app-menu-item is-static"><span class="cmp-side-i is-star" aria-hidden="true">*</span><span class="cmp-side-n">本文の違い</span><b class="cmp-side-c">${vs.length ? `${vs.length}節` : 'なし'}</b></p>`
+          + (vs.length ? `<div class="cmp-side-vs">${vs.map((v) => `<button type="button" class="cmp-side-v app-btn app-btn--sm" data-side-act="diff" data-v="${v}" aria-label="${v}節の本文の違い（${diff.get(v).length}件）を比較で開く">${v}</button>`).join('')}</div>` : '') + '</div>'
+        : `<button type="button" class="cmp-side-r app-menu-item" data-side-act="diff" data-v="${vs[0] || ''}"${vs.length ? '' : ' disabled'} aria-label="本文の違いのある節 ${vs.length ? `${vs.length}節（${vs.join('・')}節）` : 'なし'}" title="本文の違い ${vs.length ? `${vs.join('・')}節` : 'なし'}"><span class="cmp-side-i is-star" aria-hidden="true">*</span><b class="cmp-side-c">${vs.length}</b></button>`;
+    }
+    if (pn != null) h += row('par', ICO('layers', 20), '並行箇所', pn);
+    h += row('mine', ICO('import', 20), '手元の訳', mine ? 'ある' : 'ない');
+    const had = el.contains(document.activeElement) ? document.activeElement.dataset : null;
+    if (el.dataset.h === h) return;
+    el.dataset.h = h;
+    el.innerHTML = h;
+    if (had && had.sideAct) { const b = el.querySelector(`[data-side-act="${had.sideAct}"]${had.v ? `[data-v="${had.v}"]` : ''}`); if (b) b.focus({ preventScroll: true }); }
+  }
+  const SIDE_ICO = '<svg class="cmp-panel-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M9.5 5v14"/></svg>';
+  main.addEventListener('click', (e) => {
+    const b = e.target.closest('.cmp-side [data-side-act]');
+    if (!b) return;
+    const act = b.dataset.sideAct;
+    if (act === 'toggle') toggleSide();
+    else if (act === 'rec') openCollected();
+    else if (act === 'diff') naGo(Number(b.dataset.v));
+    else if (act === 'par') { S.relXref = ''; openInspector({ tab: 'xref' }); const p = inspPane(); if (p) relSideShow($('.cmp-body', p)); }
+    else if (act === 'mine') openInspector({ tab: 'cmp' });
+  });
+
+  /* 本文の節番号に付ける印（PC の中央、#901）：記録のある節。左の面の件数と同じ、開いている範囲の記録から */
+  function markRecVerses() {
+    if (isMobile()) return;
+    const vs = new Set();
+    for (const x of collInRange()) for (let v = Number(x.verse), to = Number(x.verse_end || x.verse); v <= to; v++) vs.add(v);
+    main.querySelectorAll(':scope > .cmp-pane[data-idx="0"] .cmp-vh[data-v]').forEach((b) => {
+      const v = Number(b.dataset.v), on = vs.has(v);
+      b.classList.toggle('has-rec', on);
+      b.setAttribute('aria-label', `${v}節を選ぶ${on ? '（記録あり）' : ''}`);
+    });
+  }
+
+  /* #682：独立レイヤーを出す面か。本文の面（PC は中央、モバイルは本文を出している1面）で、
      この章で語の役割が公開されているときだけ。出せない章へ移ったときは閉じる（公開可否は変えない） */
   function layerFor(unit, idx) {
     if (!S.roleLayer) return false;
     if (S.ot || !roleAvailableHere()) { S.roleLayer = false; return false; }   /* 旧約・出せない章：閉じる */
-    if (idx !== (isMobile() ? 0 : cfg.panes.findIndex((p) => p !== INSP))) return false;   /* 先頭の本文の面以外は対象外（フラグは触らない） */
+    if (idx !== 0) return false;   /* 本文の面以外は対象外（フラグは触らない） */
     if (!TEXT_UNITS.includes(unit)) return false;   /* 本文でない面（モバイルの語・記録）は出さない。フラグは残す */
     return true;
   }
   /* 入口：「○○を読む」のタブの操作に並べる。公開可の章の、先頭の本文の面だけ */
   function roleOpenHtml(idx) {
     if (S.ot || !roleAvailableHere()) return '';
-    if (idx !== (isMobile() ? 0 : cfg.panes.findIndex((p) => p !== INSP))) return '';
+    if (idx !== 0) return '';
     return '<button type="button" class="cmp-role-open app-btn app-btn--sm" data-act="role-open">語の役割で読む</button>';
   }
   function setRoleLayer(on) {
@@ -1391,47 +1444,26 @@
     pane.dataset.area = area;
     pane.dataset.unit = unit;
     pane.dataset.idx = String(idx);
-    /* #615：ジャンルのセレクトは撤去。本文ジャンルの面は読み方の segmented、それ以外（PC のインスペクタ、モバイルの辞書・分布・集めたもの）は
-       タブ［語｜分布｜集めたもの］＋分布タブの中のチップ */
-    const g = genreOf(unit);
     const isInsp = idx === inspIdx();
     if (isInsp) pane.dataset.insp = '1';
-    /* #666：本文ジャンルの面は、タブ［○○を読む｜1節ずつ比較して読む］（1つ目の名前は選んでいるものに追随する）。
-       「読む」のタブではプルダウンで1つだけ選び、「比較」のタブでは「比較する翻訳」のメニュー（複数選択のチェック）で材料を選ぶ */
-    const rtab = (u, label) => `<button type="button" role="tab" class="cmp-rtab${u === unit ? ' on' : ''}" data-rtab="${u}" aria-selected="${u === unit}">${esc(label)}</button>`;
-    const tabs = g.id === 'text'
-      ? `<div class="cmp-rtabs" role="tablist" aria-label="本文の読み方">${rtab('read', readTabLabel())}${rtab('text', TAB2_LABEL)}</div>` : '';
-    const unitSel = g.id === 'text' && isMobile()
-      ? mobileMatBtnHtml(unit, idx)
-      : g.id === 'text'
-      ? `${tabs}<div class="cmp-rctl">${unit === 'read' ? readSelectHtml() + roleOpenHtml(idx)
-        : `<button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="比較する翻訳を選ぶ">${tmenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="比較する翻訳" hidden>${textMenuHtml(unit, idx)}</div>${roleOpenHtml(idx)}`}</div>`
-      : inspHeadHtml(unit);
+    const isText = !isInsp && TEXT_UNITS.includes(unit);
     const mob = isMobile();
     /* #682：「語の役割で読む」の独立レイヤー。先頭の本文の面を、図だけの面に差し替える（本文のタブ・選択・材料は変えない。右の面はそのまま） */
     const layerOn = layerFor(unit, idx);
     if (layerOn) pane.dataset.layer = 'role';
-    /* 左の先頭の本文面は固定（閉じない）。インスペクタを閉じると本文だけの1面になる */
-    /* #771：右の欄の開閉は、同じ形のアイコン（PANEL_ICO）を同じ位置（見出しの右端）に出す。文字は出さず aria-label で伝える */
-    const closeLabel = isInsp ? '右の欄を閉じる' : 'この欄を閉じる';
-    const close = (!mob && cfg.panes.length > 1 && idx > 0)
-      ? (isInsp
-        ? panelBtnHtml('close', closeLabel, true)
-        : `<button type="button" class="cmp-x app-btn app-btn--sm app-btn--ghost app-btn--icon" data-act="close" aria-label="${closeLabel}" title="${closeLabel}">×</button>`)
-      : '';
     const head = layerOn
       ? '<button type="button" class="cmp-layer-back app-btn app-btn--sm" data-act="role-back" title="本文に戻る">← 戻る</button><span class="cmp-pane-t cmp-layer-t">語の役割で読む</span>'
-      : S.ot && unit === 'collected'
-      ? `<span class="cmp-pane-t">記録</span>${mob ? '' : panelBtnHtml('close', '右の欄を閉じる', true)}`
-      : S.ot
-      ? otLaneTabsHtml(unit) + viewBtnHtml(unit, idx) + addPaneHtml(idx)
-      : `${unitSel}${g.id === 'text' ? viewBtnHtml(unit, idx) : ''}${close}${addPaneHtml(idx)}`;
+      : isInsp ? inspHeadHtml(unit)
+      : unit === 'collected' ? '<span class="cmp-pane-t">記録</span>'   /* スマホ幅の記録の面 */
+      : mob ? mobileMatBtnHtml(unit, idx)
+      : `<div class="cmp-rctl">${S.ot ? otReadSelectHtml() : readSelectHtml() + roleOpenHtml(idx)}</div>${viewBtnHtml(idx)}${addPaneHtml()}`;
     /* #616：辞書の面は、語を開いているあいだ、スクロールしない帯を上に置く。#771：帯には「← 戻る」だけを出し、語の情報は下のカード1枚に任せる
        （スマホ幅の語の詳細は、見出しに本文への「← 戻る」があるので出さない） */
-    const wsel = unit === 'dict' && !S.ot && !mob ? '<div class="cmp-wsel" hidden></div>' : '';
+    const wsel = unit === 'dict' && isInsp ? '<div class="cmp-wsel" hidden></div>' : '';
     /* #775：スマホの本文の見出し（材料）は、画面の上の1行（cmp-pill-h。#723 では画面下のピルだったが、その位置は切り替えの帯に譲った） */
     const pill = mob && !layerOn && (TEXT_UNITS.includes(unit) || (S.ot && unit !== 'collected'));
-    pane.innerHTML = `<header class="cmp-pane-h${layerOn ? ' cmp-layer-h' : ''}${g.id === 'text' ? ' cmp-text-h' : g.id === 'text' ? '' : ' cmp-insp-h'}${pill ? ' cmp-pill-h' : ''}">${head}</header>${wsel}<div class="cmp-body" tabindex="-1"></div>`;
+    pane.innerHTML = `<header class="cmp-pane-h${layerOn ? ' cmp-layer-h' : ''}${isText || (S.ot && !isInsp && unit !== 'collected') ? ' cmp-text-h' : ' cmp-insp-h'}${pill ? ' cmp-pill-h' : ''}">${head}</header>${wsel}${unit === 'lookup' ? '' : '<div class="cmp-body" tabindex="-1"></div>'}`;
+    if (unit === 'lookup') { pane.appendChild(lookEl); return pane; }   /* #901：検索の面は1つだけの要素を入れる（中身は syncLook） */
     const body = $('.cmp-body', pane);
     renderUnit(unit, body, gen);
     return pane;
@@ -1440,18 +1472,8 @@
   /* #771：右の欄の開閉のアイコン（枠と右側の仕切り） */
   const PANEL_ICO = '<svg class="cmp-panel-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M14.5 5v14"/></svg>';
   const panelBtnHtml = (act, label, open) => `<button type="button" class="cmp-panel-b${open ? ' on' : ''} app-btn app-btn--sm app-btn--icon" data-act="${act}" aria-label="${label}" title="${label}">${PANEL_ICO}</button>`;
-  /* #617：面の復活の恒常導線。本文だけの1面（インスペクタを閉じた後など）のとき、その面のヘッダー末尾に右の欄を開くアイコンを出す（#771）。
-     押すと直前に閉じた配置（無ければ標準）へ戻る。PC のみ。2面そろっているときは出さない */
-  function addPaneHtml(idx) {
-    if (isMobile() || idx !== 0 || (S.ot ? S.otColl : cfg.panes.length !== 1)) return '';   /* 旧約の右の欄は記録だけ（#720） */
-    return panelBtnHtml('add-pane', '右の欄を開く', false);
-  }
-  function addPane() {
-    if (S.ot) { setOtColl(true); return; }
-    if (cfg.panes.length !== 1) return;
-    const lid = PRESETS.some((p) => p.id === S.lastMulti && p.id !== '1') ? S.lastMulti : '2h';
-    setLayout(lid);
-  }
+  /* #617：右の面を閉じているとき、中央の見出しの右端に、開くアイコンを出す（#771）。PC だけ */
+  function addPaneHtml() { return cfg.layout === '1' ? panelBtnHtml('add-pane', '右の欄を開く', false) : ''; }
   /* #664：知らせ（トースト）は画面に1つだけ。面を閉じた・集めた・外した・削除したの4つで同じ形（文＋「取り消す」）を使う。
        ・新しい知らせを出すとき、古い知らせは消す（古い知らせの期限の処理＝保留中の削除の確定は、そのとき済ませる）。
        ・kind：'pane'（面の開閉）｜'coll'（集めたもの）｜'info'。レイアウトが変わったら 'pane' の知らせを消す（面を足した後に
@@ -1489,12 +1511,13 @@
   }
   /* #617／#664：面を閉じた直後の知らせ。「取り消す」で面の配置・インスペクタの中身・選択（語・節）・本文の位置を閉じる前に戻す */
   function showUndoToast(prev) {
-    showToast(prev.wasInsp ? '右の欄を閉じました。' : '欄を閉じました。', {
+    showToast('右の欄を閉じました。', {
       kind: 'pane',
       undo: () => {
         if (S.ref && prev.refKey === `${S.ref.book}.${S.ref.ch}.${S.ref.from}.${S.ref.to}`) {
           if (prev.selVid == null || S.byVid.has(prev.selVid)) { S.selVid = prev.selVid; S.selVerse = prev.selVerse; S.selMade = prev.selMade; }
         }
+        S.recView = prev.recView;
         setConfig({ layout: prev.layout, panes: prev.panes, insp: prev.insp }, { rerender: 'all', anchors: prev.anchors });
         collSyncTarget();
       },
@@ -1689,41 +1712,33 @@
     delete A.map[unit];
   }
 
-  /* #615：インスペクタの見出し。タブ［集めたもの｜語義｜分布］（#661。集めたものには件数）と、分布タブのときだけチップ［著者｜共起｜構文｜意味領域］。
-     どちらも現在値が常に押下状態で見える */
+  /* 右の面の見出し（#901）。1段目＝タブ［比較｜関連｜辞書｜検索］と「＋ 記録する」（どのタブでも同じ場所。中身は syncPanelRec）と閉じるアイコン。
+     2段目＝そのタブの操作：比較＝比較する翻訳のメニュー、辞書＝見方のチップ［語義｜著者ごと｜…］、記録の一覧＝戻る */
   function inspHeadHtml(unit) {
-    const tab = DIST_UNITS.includes(unit) ? 'dist' : unit;
-    /* #646：モバイルは下部ナビに「集めたもの」（件数つき）があるので、「集めたもの」の面は名前だけ（語の面の見出しはスマホには無い。#899） */
-    if (isMobile() && tab === 'collected') return '<span class="cmp-pane-t">記録</span>';
-    const tabs = INSP_TABS.map((t) => {
-      const on = t.id === tab;
-      const n = t.id === 'collected' ? collInRange().length : 0;
-      const badge = t.id === 'collected' ? `<span class="cmp-itab-n" aria-label="${n}件"${n ? '' : ' hidden'}>${n || ''}</span>` : '';
-      return `<button type="button" role="tab" class="cmp-itab${on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${on}">${esc(t.label)}${badge}</button>`;
-    }).join('');
-    const chips = tab === 'dist'
-      ? `<div class="cmp-ichips" role="group" aria-label="用例の見方">${DIST_CHIPS.map((c) => `<button type="button" class="cmp-ichip${c.id === unit ? ' on' : ''}" data-idist="${c.id}" aria-pressed="${c.id === unit}">${esc(c.label)}</button>`).join('')}</div>`
-      : '';
-    return `<div class="cmp-itabs" role="tablist" aria-label="記録・語義・用例・関連箇所">${tabs}</div>${chips}`;
+    const tab = S.recView ? '' : inspTab(), on = tab === 'dist' ? 'dict' : tab;
+    const tabs = inspTabs().map((t) => `<button type="button" role="tab" class="cmp-itab${t.id === on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${t.id === on}">${t.label}</button>`).join('');
+    const chip = (attr, u, label) => `<button type="button" class="cmp-ichip${u === unit ? ' on' : ''}" ${attr} aria-pressed="${u === unit}">${esc(label)}</button>`;
+    let ctl = '';
+    if (S.recView) ctl = '<button type="button" class="cmp-rec-back app-btn app-btn--sm" data-act="rec-back" title="一覧を閉じて、前のタブに戻る">← 戻る</button><span class="cmp-pane-t">記録</span>';
+    else if (on === 'dict') ctl = `<div class="cmp-ichips" role="group" aria-label="辞書の見方">${chip('data-itab="dict"', 'dict', '語義')}${DIST_CHIPS.map((c) => chip(`data-idist="${c.id}"`, c.id, c.label)).join('')}</div>`;
+    else if (on === 'cmp') {
+      ctl = `<div class="cmp-rctl"><button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="比較する翻訳を選ぶ">${S.ot ? otMenuLabelHtml() : tmenuLabelHtml()}</button>`
+        + `<div class="cmp-tmenu" role="group" aria-label="比較する翻訳" hidden>${tmenuInnerHtml(unit, 1)}</div></div>`;
+    }
+    return `<div class="cmp-insp-1"><div class="cmp-itabs" role="tablist" aria-label="比較・関連・辞書・検索">${tabs}</div>`
+      + `<span class="cmp-pn-tgt"></span><span class="cmp-pn-rec" role="status"></span>${panelBtnHtml('close', '右の欄を閉じる', true)}</div>${ctl ? `<div class="cmp-insp-2">${ctl}</div>` : ''}`;
   }
-  /* インスペクタのタブ・チップを替える。PC はインスペクタの中身（cfg.insp）だけを替え、面の並びは変えない。モバイルはその面の単位を替える */
-  function setInspView(idx, { tab, dist }) {
-    const cur = visibleUnits()[idx];
-    const nextTab = tab || (DIST_UNITS.includes(cur) ? 'dist' : cur);
-    const nextDist = dist || (DIST_UNITS.includes(cur) ? cur : cfg.insp.dist);
-    if (idx !== inspIdx()) { setPaneUnit(idx, nextTab === 'dist' ? nextDist : nextTab); return; }
-    if (nextTab === cfg.insp.tab && nextDist === cfg.insp.dist) return;
-    setConfig({ insp: { tab: nextTab, dist: nextDist, distPicked: !!(cfg.insp.distPicked || dist) } });
-    replaceInspPane();
-  }
-  /* インスペクタの面だけを作り直す（左の本文面はそのまま。スクロール位置も選択も保つ） */
+  /* 右の面だけを作り直す（中央の本文はそのまま。スクロール位置も選択も保つ） */
   function replaceInspPane() {
-    const i = inspIdx();
-    const old = i >= 0 ? main.querySelector(`.cmp-pane[data-idx="${i}"]`) : null;
+    const old = inspPane();
     if (!old) { renderBar(); renderLayout(); return; }
-    const pane = buildPane(visibleUnits()[i], old.dataset.area, i, S.gen);
-    old.replaceWith(pane);
-    syncCollCount();
+    lookHome();
+    const u = inspUnit();
+    old.replaceWith(buildPane(u, old.dataset.area, inspIdx(), S.gen));
+    reframe(true);
+    S.look = u === 'lookup';
+    syncLook();
+    syncPanelRec();
   }
 
   /* ───────── 表示単位の描画 ───────── */
@@ -1759,36 +1774,23 @@
       else if (unit === 'domains') await renderDomains(body, gen);
       else if (unit === 'collected') await renderCollected(body, gen);
       else if (unit === 'xref') await renderXref(body, gen);
-      /* #666：本文の違いは、どちらのタブでも本文の下に注釈として出す（取り込みの管理を開いている面には出さない）。
-         #726：スマホ幅では本文の下に出さず、1節ずつの各節の行に付け、本文側は違いのある節に印だけを付ける（naMobile。頁に分けた後） */
-      if (TEXT_UNITS.includes(unit) && !inMine && !inLayer && !isMobile() && gen === S.gen) await appendNa28(body, gen);
-      /* #685：並行箇所も同じ形の注釈で、本文の違いの下に出す。旧約の箇所（自分の訳文のレーン）にも出す。
-         右の面が無いところ（旧約の箇所）では、相互参照をこの面の中の節として続けて出す。
-      */
-      const textFace = (TEXT_UNITS.includes(unit) && !inMine && !inLayer) || (S.ot && (unit === 'mine' || unit === 'otcmp' || unit === 'otread'));
-      if (textFace && gen === S.gen) {
-        /* #775：スマホ幅の並行箇所・相互参照は、パネルの「関連」（renderXref）に出す */
-        if (!isMobile()) {
-          /* #771：新約の箇所の並行箇所は、右の欄の「関連箇所」へ移した。右の欄が無い旧約の箇所だけ、本文の下に続けて出す */
-          if (S.ot) await appendParallels(body, gen);
-          if (S.ot && gen === S.gen) await appendXrefSection(body, gen);
-        }
-      }
     } catch (e) {
       if (gen === S.gen) body.innerHTML = failHtml('この画面を表示できませんでした。');
       console.error(e);
     }
     /* #723：スマホの比較は1画面1節のページ送り（本文・注釈を足し終えてから頁に分ける） */
     if (gen === S.gen && isMobile() && !inLayer && !inMine && (unit === 'text' || unit === 'otcmp') && !body.querySelector(':scope > .cmp-empty')) pageify(body, unit);
-    /* #726：本文の違い（スマホ幅）。1節ずつ＝その節の頁に「本文の違い」、本文＝違いのある節の番号の横に小さい印 */
-    if (gen === S.gen && isMobile() && TEXT_UNITS.includes(unit) && !inMine && !inLayer && !S.ot) await naMobile(body, unit, gen);
+    /* #726：本文の違い。1節ずつ（比較）＝その節に「本文の違い」、本文＝違いのある節の番号の横に小さい印 */
+    if (gen === S.gen && TEXT_UNITS.includes(unit) && !inMine && !inLayer && !S.ot) await naMarks(body, unit, gen);
     /* #890：前後の範囲（スマホ幅の土台の本文だけ。パネルの中・ページ送り・語の役割のレイヤーには置かない） */
     if (gen === S.gen && isMobile() && !inLayer && pane && pane.dataset.idx === '0' && !body.classList.contains('cmp-paged')) appendRangeNav(body);
     if (gen === S.gen) {
+      markRecVerses();
       applyHighlights();
+      if (pane && !isMobile() && (unit === 'text' || unit === 'otcmp')) revealVerse(body);   /* #901：右の「比較」は、選んでいる節から */
       if (unit === 'otcmp') hebDetailSync(body);   /* #701：語の詳細は、並行箇所などを足し終えた本文の末尾に置く（下に残る帯） */
-      if (S.lxxSel && (unit === 'otcmp' || unit === 'otread')) lxxDetail(body);   /* #758：七十人訳の語の詳細も同じ */
-      if (unit === 'dict' && S.revealVid) revealSelected(body);   /* #616：語を押して語タブに切り替えたとき */
+      if (S.lxxSel && (unit === 'otcmp' || (unit === 'otread' && (isMobile() || !main.querySelector('.cmp-pane[data-unit="otcmp"] [data-lxx-w]'))))) lxxDetail(body);   /* #758：七十人訳の語の詳細も同じ */
+      if (unit === 'dict' && (S.revealVid || (S.selVid && !isMobile()))) revealSelected(body);   /* #616：語を押して語タブに切り替えたとき */
       else if (pane && PN.el && PN.el.contains(pane)) panelRestorePos(pane);   /* #776：閉じる前・タブを替える前に読んでいた位置へ */
       applyPendingAnchor(pane, body, gen);   /* #664：組み直す前の本文の位置へ */
       if (PN.reveal && pane && pane.parentElement === main) revealTarget();   /* #776 */
@@ -1899,7 +1901,7 @@
     if (mats.includes(MAT_DA)) body.querySelectorAll('.cmp-da-row[data-v] .cmp-da').forEach((box) => renderDAReadingView(box, sd, versesTokens(Number(box.parentElement.dataset.v))));
   }
 
-  /* #666：「○○を読む」。選んだ1つを、箇所の範囲まるごと通して出す（節ごとに区切って並べない）。節番号は文の中に小さく置き、押すとその節を選ぶ。
+  /* #666：「読むもの」で選んだ1つを、箇所の範囲まるごと通して出す。節番号を押すとその節を選ぶ（PC は1節ずつの行、スマホ幅は1つの段落。#901）。
        ギリシャ語：リーダーのギリシャ語本文と同じ語の要素（.wlv-chip.gk-word と data-token-id。語を押すと語義が出る）を1つの段落に流す。
        語順：語順チップを1つの流れに並べる。文の構造・語の役割：リーダーの部品をそのまま（もともと範囲を通して描く）。
        各訳・取り込んだ訳：訳文を1つの段落に流す（#876：口語訳と WEB は、対応付けのある区間を押すと、その原語の語を押したのと同じ。取り込んだ訳の節の本文は旧「自分の訳文」の節セル mineCellHtml をそのまま使う） */
@@ -1907,36 +1909,40 @@
     const k = readNow();
     if (k === READ_DA) { await renderDA(body, gen); return; }
     body.classList.add('cmp-textlike');
-    const vh = (v) => `<button type="button" class="cmp-vh cmp-vh-in" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button>`;
+    const mob = isMobile();
+    /* #901：PC の中央は1節ずつの行（左端に節番号）。スマホ幅は続けて読む1つの段落（節番号は文の中） */
+    const vh = (v) => (mob ? `<button type="button" class="cmp-vh cmp-vh-in" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button>` : '');
+    const run = (tag, cls, parts) => (mob ? `<${tag} class="cmp-run ${cls}">${parts.map((x) => x[1]).join(tag === 'p' ? ' ' : '')}</${tag}>`
+      : parts.map(([v, x]) => `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b"><${tag} class="cmp-run ${cls}">${x}</${tag}></div></section>`).join(''));
     let h = '';
     if (k === MAT_GREEK) {
-      h = '<p class="cmp-run cmp-run-gk gk-text">' + S.verses.map((v) => {
+      h = run('p', 'cmp-run-gk gk-text', S.verses.map((v) => {
         const words = versesTokens(v);
         const { rep } = verseRep(v);
         const inner = words.length ? rep.chips.map((c, i) => {
           const tid = isFinite(Number(c.tokenId)) ? String(Number(c.tokenId)) : '';
           return `<span class="wlv-chip gk-word" data-token-id="${tid}">${esc(c.greek)}</span>${esc((words[i] && words[i].after) || '')}`;
         }).join(' ') : '<span class="cmp-missing">（この節の原語データはありません）</span>';
-        return `<span class="cmp-run-v" data-v="${v}">${vh(v)}${inner}</span>`;
-      }).join(' ') + '</p>';
+        return [v, `<span class="cmp-run-v" data-v="${v}">${vh(v)}${inner}</span>`];
+      }));
     } else if (k === MAT_WO) {
-      h = '<div class="cmp-run cmp-run-wo wlv-flow-stream">' + S.verses.map((v) => {
+      h = run('div', 'cmp-run-wo wlv-flow-stream', S.verses.map((v) => {
         const { words, rep } = verseRep(v);
         const inner = words.length ? WordOrderRenderer._wlvChipsHTML(rep.chips, { stopPropagation: false }) : '<span class="cmp-missing">（この節の原語データはありません）</span>';
-        return `<span class="cmp-run-v" data-v="${v}">${vh(v)}</span>${inner}`;
-      }).join('') + '</div>';
+        return [v, (mob ? `<span class="cmp-run-v" data-v="${v}">${vh(v)}</span>` : '') + inner];
+      }));
     } else if (isTrMat(k)) {
       const [d, al] = await Promise.all([getJson(trUrl(k.slice(3), S.ref.book, S.ref.ch)), alignOf(k.slice(3))]);
       if (gen !== S.gen) return;
       const miss = d == null && isOffline() ? '（オフラインのため、この訳は表示できません。接続してから開いてください）' : '（この訳にこの節はありません）';
-      h = '<p class="cmp-run cmp-run-tr">' + S.verses.map((v) => {
+      h = run('p', 'cmp-run-tr', S.verses.map((v) => {
         const t = d && d.verses ? d.verses[String(v)] : null;
-        return `<span class="cmp-run-v" data-v="${v}">${vh(v)}${t == null ? `<span class="cmp-missing">${miss}</span>` : trTextHtml(al, v, String(t))}</span>`;
-      }).join(' ') + '</p>';
+        return [v, `<span class="cmp-run-v" data-v="${v}">${vh(v)}${t == null ? `<span class="cmp-missing">${miss}</span>` : trTextHtml(al, v, String(t))}</span>`];
+      }));
     } else if (isMineMat(k)) {
       const l = k.slice(5);
       const e = mineEntry(mineChapter(), l);
-      h = '<p class="cmp-run cmp-run-tr cmp-mine-t">' + S.verses.map((v) => `<span class="cmp-run-v" data-v="${v}">${vh(v)}${mineCellHtml(e, v)}</span>`).join(' ') + '</p>';
+      h = run('p', 'cmp-run-tr cmp-mine-t', S.verses.map((v) => [v, `<span class="cmp-run-v" data-v="${v}">${vh(v)}${mineCellHtml(e, v)}</span>`]));
     }
     if (gen !== S.gen) return;
     body.innerHTML = h;
@@ -3474,9 +3480,8 @@
     }
     mineEdSummary(ed);   /* #697：読み取り結果の要約と主ボタンの名前 */
   }
-  /* 本文の違い（#545。#666 で面の単位から、本文の下の注釈へ）：範囲内の違いを、データにある読みと本人の一言だけで出す。
-     印なし（no_effect）は違いの提示のみ（評価ラベルを付けない）。違いのある節だけを節番号つきで出し、折りたためる（既定は開く。
-     この画面を開いている間は、閉じた・開いたを覚えておく）。違いが無い範囲では1行で示す。データが読めないときは何も出さない（静寂） */
+  /* 本文の違い（#545）：範囲内の違いを、データにある読みと本人の一言だけで出す。
+     印なし（no_effect）は違いの提示のみ（評価ラベルを付けない）。違いのある節だけに出す。データが読めないときは何も出さない（静寂） */
   /* #729：読みは違いの部分だけ（CD.na28Excerpt：違う語＋前後最小限の文脈、同じ語の長い連続は「…」）。データの長い読みをそのまま出さない。
      無い側（追加・欠落）は「（なし）」 */
   function na28ReadingDd(s) {
@@ -3490,19 +3495,25 @@
       + `<dl class="cmp-na28-r"><dt>SBLGNT</dt>${na28ReadingDd(ex.sbl)}<dt>NA28</dt>${na28ReadingDd(ex.na28)}</dl>`
       + (marked && it.note ? `<p class="cmp-na28-n">${esc(it.note)}</p>` : '') + '</li>';
   }
-  /* #726：スマホ幅の本文の違い。置き場所を移すだけで、出す中身（読み・本人の一言・違いの種類）は PC の注釈と同じ（na28ItemHtml）。
-       1節ずつ（頁に分けた比較）：その節の頁の翻訳の一覧の上に「本文の違い（n件）」（#898）。節をまたぐ違い（例 22:19-20）は、またぐ各節の頁に出す。
-       本文（読む）：違いのある節の番号の横に「*」（#889）。押すと1節ずつのその節の頁を開き、「本文の違い」を見える位置へ寄せる（S.naFocus）。
+  /* #726：本文の違いの置き場所（#901 から PC も同じ形）。
+       1節ずつ（比較）：その節の翻訳の一覧の上に「本文の違い（n件）」（#898。訳文を列で並べているときは、その節の行の下の1段）。
+         節をまたぐ違い（例 22:19-20）は、またぐ各節に出す。
+       本文（読む）：違いのある節の番号の横に「*」（#889）。押すと比較のその節を開き、「本文の違い」を見える位置へ寄せる（naGo）。
      違いの無い節には何も付けない。データが読めないときも何も出さない（静寂） */
-  async function naMobile(body, unit, gen) {
-    const data = await dictData.na28();
-    if (gen !== S.gen || !data || !body.isConnected) return;
-    const byV = new Map();
-    for (const it of CD.na28ForRange(data, S.ref)) {
-      for (let v = Math.max(it.verseFrom, S.ref.from); v <= Math.min(it.verseTo, S.ref.to); v++) {
-        if (!byV.has(v)) byV.set(v, []);
-        byV.get(v).push(it);
+  async function naMarks(body, unit, gen) {
+    const byV = await diffVerses();
+    if (gen !== S.gen || !byV || !body.isConnected) return;
+    if (unit === 'text' && !isMobile()) {
+      S.naFocus = null;
+      for (const [v, list] of byV) {
+        const box = document.createElement('div');
+        box.className = 'cmp-vd-box';
+        box.innerHTML = naBoxHtml(list);
+        const sec = body.querySelector(`:scope > .cmp-verse[data-v="${v}"] > .cmp-verse-b`);
+        const cells = sec ? [] : body.querySelectorAll(`.cmp-cols > .cmp-cell[data-v="${v}"]`);
+        if (sec) sec.prepend(box); else if (cells.length) cells[cells.length - 1].after(box);
       }
+      return;
     }
     if (unit === 'text') {
       const focus = S.naFocus;
@@ -3514,7 +3525,7 @@
         if (!list) continue;
         const box = document.createElement('div');
         box.className = 'cmp-vd-box';
-        box.innerHTML = `<p class="cmp-vd-h">本文の違い<span class="cmp-vd-n">（${list.length}件）</span></p><ol class="cmp-na28">${list.map(na28ItemHtml).join('')}</ol>`;
+        box.innerHTML = naBoxHtml(list);
         pg.insertBefore(box, pg.querySelector(':scope > .cmp-verse-b'));
         if (focus === v) requestAnimationFrame(() => { pg.scrollTop = Math.max(0, box.offsetTop - pg.offsetTop - 8); });
       }
@@ -3524,37 +3535,36 @@
       const v = Number(b.dataset.v);
       const n = (byV.get(v) || []).length;
       if (!n || (b.nextElementSibling && b.nextElementSibling.matches('.cmp-vd'))) return;
-      b.insertAdjacentHTML('afterend', `<button type="button" class="cmp-vd" data-act="vd-go" data-v="${v}" aria-label="${v}節に本文の違いがあります（${n}件）。1節ずつでその節を開く" title="本文の違い（${n}件）：1節ずつで見る"></button>`);
+      b.insertAdjacentHTML('afterend', `<button type="button" class="cmp-vd" data-act="vd-go" data-v="${v}" aria-label="${v}節に本文の違いがあります（${n}件）。${isMobile() ? '1節ずつ' : '比較'}でその節を開く" title="本文の違い（${n}件）：${isMobile() ? '1節ずつ' : '比較'}で見る"></button>`);
     });
   }
-  /* 本文の印から、1節ずつのその節へ */
-  function naGo(pane, v) {
+  const naBoxHtml = (list) => `<p class="cmp-vd-h">本文の違い<span class="cmp-vd-n">（${list.length}件）</span></p><ol class="cmp-na28">${list.map(na28ItemHtml).join('')}</ol>`;
+  /* 本文の印・左の面の節番号から、比較のその節へ */
+  function naGo(v) {
     if (!S.verses.includes(v)) return;
     selectVerse(v);
+    if (!isMobile()) { openInspector({ tab: 'cmp' }); const p = inspPane(); if (p) revealVerse($('.cmp-body', p), true); return; }
     S.naFocus = v;
     if (S.panel === 'cmp') renderPanel(); else setPanel('cmp');   /* #775：1節ずつはパネルの「比較」 */
   }
-  async function appendNa28(body, gen) {
-    const data = await dictData.na28();
-    if (gen !== S.gen || !data || !body.isConnected) return;
-    const items = CD.na28ForRange(data, S.ref);
-    const box = document.createElement('div');
-    box.className = 'cmp-na28-note';
-    if (!items.length) {
-      box.innerHTML = '<p class="cmp-na28-none">本文の違いはありません</p>';
-      body.appendChild(box);
-      return;
-    }
-    const h = `<details class="cmp-na28-d"${S.na28Closed ? '' : ' open'}><summary class="cmp-na28-s">本文の違い（${items.length}件）</summary><ol class="cmp-na28">`
-      + items.map(na28ItemHtml).join('');
-    box.innerHTML = h + '</ol></details>';
-    box.querySelector('details').addEventListener('toggle', (e) => { S.na28Closed = !e.target.open; });
-    body.appendChild(box);
+  /* #901（PC）：選んでいる節が面の外にあるときだけ、見える位置まで寄せる（force＝見えていても先頭へ）。描いている途中の面は、描き終わりに寄せる */
+  function revealVerse(body, force) {
+    if (!S.selMade || S.selVerse == null || !body) return;
+    const it = verseEls(body).find((x) => x.from <= S.selVerse && S.selVerse <= x.to);
+    if (!it) return;
+    const br = body.getBoundingClientRect(), r = it.el.getBoundingClientRect();
+    if (!force && r.bottom > br.top + 24 && r.top < br.bottom - 24) return;
+    const head = body.querySelector(':scope > .cmp-cols > .cmp-col-h');
+    body.scrollTop += (r.top - br.top) - (head ? head.offsetHeight : 0) - 8;
   }
-  /* ───────── 並行箇所（本文の下の注釈）と相互参照（右の面の列）（キュー #685）─────────
-     並行箇所＝同じ出来事・同じ言葉の別の記録（UBS Parallel Passage Database）。開いている範囲に追随し、本文の違いと同じ形の注釈で出す。
-     相互参照＝テーマ・言葉・出来事・人物でつながる箇所（OpenBible.info）。選択中の1節に追随し、右の面のタブ「相互参照」に出す
-       （右の面が無いスマホ幅・旧約の箇所では、本文の面の中の「相互参照」の節）。投票の多い順に CompareLinks.XREF_DEFAULT 件＋「もっと見る」。
+  function revealVerses() {
+    if (isMobile()) return;
+    main.querySelectorAll(':scope > .cmp-pane:is([data-idx="0"], [data-unit="text"], [data-unit="otcmp"]) > .cmp-body').forEach((b) => revealVerse(b));
+  }
+  /* ───────── 並行箇所と相互参照（「関連」）（キュー #685）─────────
+     並行箇所＝同じ出来事・同じ言葉の別の記録（UBS Parallel Passage Database）。開いている範囲に追随する。
+     相互参照＝テーマ・言葉・出来事・人物でつながる箇所（OpenBible.info）。選択中の1節に追随する。
+       どちらも「関連」（PC は右のタブ、スマホ幅はパネル。旧約の箇所も同じ。#901）に出す。投票の多い順に CompareLinks.XREF_DEFAULT 件＋「もっと見る」。
      境界：並行箇所の注釈に出た箇所は、相互参照の列に重ねて出さず、印（「並行箇所に出ています」）だけを付ける。
      箇所の出し方（箇所名＋本文の冒頭）・「＋ 記録する」・行き先（押すとこの画面でその箇所を開き、箇所バーの「← 戻る」で元の箇所へ）は両方で同じ。
      本文の冒頭は口語訳1955（新約・旧約とも）だけ（#895：ギリシャ語と語の対応の印はカードに出さない。ギリシャ語は移った先で読む）。
@@ -3612,23 +3622,6 @@
   }
   const LINK_TEXT_MAX = 72;   /* #888：これより長い節は途中で切る（従来の 48 字＋「＋ 記録する」の行が空いた分。カードは従来より高くならない） */
   const linkSrc = (t) => `<p class="cmp-link-src">${esc(t)}</p>`;
-  /* 並行箇所の注釈（開いている範囲に追随。#771 から旧約の箇所の PC 幅だけ） */
-  /* 本文の末尾に足す。注釈を足し終える前に語を押して詳細（下に残る帯）が開いているときは、その前に入れる（#758） */
-  const addFaceNote = (body, box) => body.insertBefore(box, body.querySelector(':scope > .red-detail'));
-  async function appendParallels(body, gen) {
-    const data = await linkData('par', S.ref.book);
-    if (gen !== S.gen || !data || !body.isConnected) return;
-    const items = CL.parallelsForRange(data, S.ref);
-    if (!items.length) return;   /* #771：0件の見出しは出さない */
-    const box = document.createElement('div');
-    box.className = 'cmp-face-note cmp-pl-note';
-    const names = bookNames();
-    box.innerHTML = `<details class="cmp-na28-d"${S.plClosed ? '' : ' open'}><summary class="cmp-na28-s">並行箇所（${items.length}件）</summary>`
-      + `<ol class="cmp-link-list">${items.map((it) => linkItemHtml('parallel', it, names)).join('')}</ol><p class="cmp-link-src">${esc(CL.PAR_NOTICE)}</p></details>`;
-    box.querySelector('details').addEventListener('toggle', (e) => { S.plClosed = !e.target.open; });
-    addFaceNote(body, box);
-    await fillLinkTexts(box, gen);
-  }
   /* 中身の HTML（h）と、選択中の節の相互参照の件数（n）。読めないときは null */
   async function xrefInner(gen) {
     const v = S.selVerse;
@@ -3705,34 +3698,11 @@
     await fillLinkTexts(body, gen);
   }
   const NO_LINKS = '<p class="cmp-empty">関連箇所はありません。</p>';
-  /* 本文の面の中の「相互参照」の節（PC 幅の旧約の箇所）。見出し＋中身をそのまま出す。
-     スマホ幅は #775 からパネルの「関連」（renderXref。PC の右の欄の「関連箇所」と同じ中身） */
-  function fillXrefSection(box, r) {
-    box.dataset.v = String(S.selVerse);
-    box.hidden = !r.n;
-    box.innerHTML = r.n ? `<h3 class="cmp-na28-s cmp-xr-h">${esc(S.selVerse)}節の相互参照（${r.n}件）</h3><div class="cmp-xr">${r.h}${linkSrc(CL.XREF_NOTICE)}</div>` : '';
-  }
-  async function appendXrefSection(body, gen) {
-    const r = await xrefInner(gen);
-    if (gen !== S.gen || r == null || !body.isConnected) return;
-    const box = document.createElement('section');
-    box.className = 'cmp-face-note cmp-xr-sec';
-    fillXrefSection(box, r);
-    addFaceNote(body, box);
-    await fillLinkTexts(box, gen);
-  }
   /* 選択中の節が替わったら、相互参照（列・節）を差し替える */
   async function syncXref() {
     const gen = S.gen;
     for (const body of main.querySelectorAll('.cmp-pane[data-unit="xref"] .cmp-body')) {
       if (body.dataset.v !== String(S.selVerse) || (isMobile() && (body.dataset.made || '') !== (S.selMade ? '1' : ''))) await renderXref(body, gen);
-    }
-    for (const sec of main.querySelectorAll('.cmp-xr-sec')) {
-      if (sec.dataset.v === String(S.selVerse)) continue;
-      const r = await xrefInner(gen);
-      if (gen !== S.gen || r == null) return;
-      fillXrefSection(sec, r);
-      await fillLinkTexts(sec, gen);
     }
   }
   async function linkAction(btn) {
@@ -3746,7 +3716,6 @@
     if (act === 'more') {
       S.xrefMore = btn.dataset.key || '';
       main.querySelectorAll('.cmp-pane[data-unit="xref"] .cmp-body').forEach((b) => { b.dataset.v = ''; });
-      main.querySelectorAll('.cmp-xr-sec').forEach((b) => { b.dataset.v = ''; });
       syncXref();
       return;
     }
@@ -3754,15 +3723,15 @@
   }
   /* #771：戻ったときに元どおりにするもの（選んでいた語・節、右の欄のタブ、スマホの面とパネル） */
   function viewNow() {
-    return { sel: tokenKeyOf(selectedToken()), verse: S.selMade ? S.selVerse : null, insp: Object.assign({}, cfg.insp), m: Object.assign({}, cfg.m), coll: S.otColl, panel: S.panel };
+    return { sel: tokenKeyOf(selectedToken()), verse: S.selMade ? S.selVerse : null, insp: Object.assign({}, cfg.insp), m: Object.assign({}, cfg.m), coll: S.otColl, rec: S.recView, panel: S.panel };
   }
   function viewBack(w) {
     if (isMobile()) {
       if (cfg.m.lane !== w.m.lane) setConfig({ m: Object.assign({}, cfg.m, { lane: w.m.lane }) }, { rerender: 'all' });
       setPanel(w.panel || null);
     }
-    else if (!S.ot && inspIdx() >= 0) openInspector({ tab: w.insp.tab, dist: w.insp.dist });
-    if (S.ot && w.coll) setOtColl(true);
+    else if (inspIdx() >= 0) { if (w.rec) openCollected(); else openInspector({ tab: w.insp.tab, dist: w.insp.dist }); }
+    if (S.ot && isMobile() && w.coll) setOtColl(true);
     anchorBack(w.at);
     if (w.sel) selectTokenKey(w.sel);
     else if (w.verse != null) selectVerse(w.verse);
@@ -3833,7 +3802,7 @@
     S.linkBack = null;
     S.searchBack = null; S.searchHit = '';
     /* #739：前の戻り先（prev）があれば、戻った先でまた使えるように渡す。面（unit）は、開く前に出していた本文のタブに戻す */
-    if (b.unit) { textUnitTo(b.unit); if (isMobile()) setPanel(null); }
+    if (b.unit) { textUnitTo(); if (isMobile()) setPanel(null); }
     if (b.span) { S.span = b.span; S.linkBack = b.prev || null; loadSpanCollected(); await navigate(b.ref, { keepSpan: true }); }
     else await navigate(b.ref, { linkBack: b.prev || null, searchBack: b.sb || null, searchHit: b.sh || '' });
     if (b.view && b.view.lkq && isMobile()) lookViewBack(b);
@@ -3956,7 +3925,6 @@
       back: `[data-link="rec"][data-kind="${kind}"][data-v="${row.verse}"][data-ref="${CSS.escape(ref)}"]`,
     });
   }
-  /* #776：スマホ幅では、語の記録はパネルの右上の「＋ 記録する」だけにする（同じ対象の入口を2つ置かない） */
   /* 見出し語・語形・語義（辞書のカードと、#876 の「＋ 記録する」のポップアップで同じもの） */
   function cardInfoHtml(c) {
     let sense;
@@ -3988,7 +3956,7 @@
     const link = c.linkStrong ? `<a class="cmp-wordlink cmp-btn app-btn app-btn--sm" href="/ja/word/${esc(c.linkStrong)}/" target="_blank" rel="noopener">語ページへ</a>` : '';
     return `<li class="cmp-card is-${c.kind} app-card app-card--sm${c.kind === 'sense' ? ' app-card--mark' : ''}" data-vid="${esc(c.vid)}" data-token-card="${esc(c.tokenId)}">
       <button type="button" class="cmp-card-h" aria-expanded="false"><span class="cmp-card-gk">${esc(c.text)}</span>${blockSumHtml(c)}</button>
-      <div class="cmp-card-b">${cardInfoHtml(c)}<div class="cmp-card-a">${LKUI.entryHtml(c.vid)}${isMobile() ? '' : collBtnHtml(c)}${link}</div><section class="cmp-gc" aria-label="構文の候補" hidden></section>${isMobile() && c.kind === 'sense' ? '<section class="cmp-use" aria-label="用例" hidden></section>' : ''}</div></li>`;
+      <div class="cmp-card-b">${cardInfoHtml(c)}<div class="cmp-card-a">${LKUI.entryHtml(c.vid)}${link}</div><section class="cmp-gc" aria-label="構文の候補" hidden></section>${isMobile() && c.kind === 'sense' ? '<section class="cmp-use" aria-label="用例" hidden></section>' : ''}</div></li>`;
   }
 
   /* ───────── 開いた語の用例（スマホ幅、#899）─────────
@@ -4136,29 +4104,12 @@
     }
     collRefresh();
   }
-  /* 右の欄の「記録」タブの件数（#771：ヘッダーのボタンは外し、記録の入口はこのタブだけ。スマホは下部ナビ） */
-  function syncCollCount() {
-    const n = collInRange().length;
-    main.querySelectorAll('.cmp-itab[data-itab="collected"] .cmp-itab-n').forEach((b) => { b.textContent = n ? String(n) : ''; b.setAttribute('aria-label', `${n}件`); b.hidden = !n; });
-  }
-  /* 辞書のカードの「集める」ボタン（語の無いカードには出さない）。#876：押すとポップアップ（openWordRec） */
-  function collBtnHtml(c) {
-    const ptr = CD.wordCardPointer(c, S.ref);
-    if (!ptr) return '';
-    const done = collReady() && COLL.items.find((x) => CD.sameWordCard(x, ptr));
-    const label = done ? RM.doneLabel(COLL.items, done) : '＋ 記録する';   /* 記録済みは、メモだけ後から足せる・直せる */
-    return `<button type="button" class="cmp-coll-add${done ? ' is-done' : ''} app-btn app-btn--sm" data-coll="card" data-vid="${esc(c.vid)}"${!collReady() ? ' disabled' : ''}${!done && COLL.state === 'error' ? ' title="記録を読み込めていません（「記録」の「読み込み直す」）"' : ''}>${label}</button>`;
-  }
   /* 読み込み・追加・削除のあとで、バーの件数・カードのボタン・「集めたもの」の面を今の状態にそろえる */
   function collRefresh(msg) {
-    syncCollCount();
+    renderSide();        /* #901：左の面の件数 */
+    markRecVerses();     /* #901：中央の、記録のある節の印 */
     LKUI.markRecords();   /* #739：調べた結果の行の「＋ 記録する」 */
     if (isMobile() && !gated && S.ref) renderMobileNav();   /* #646：下部ナビの「集めたもの」の件数 */
-    main.querySelectorAll('.cmp-coll-add[data-vid]').forEach((b) => {
-      const c = _dictCards.get(b.dataset.vid);
-      const h = c ? collBtnHtml(c) : '';
-      if (h) b.outerHTML = h; else b.remove();
-    });
     /* #685：並行箇所・相互参照の「＋ 記録する」 */
     main.querySelectorAll('[data-link="rec"]').forEach((b) => {
       const h = linkRecHtml(b.dataset.kind, Number(b.dataset.v), b.dataset.ref);
@@ -4169,22 +4120,19 @@
     syncPanelRec();   /* #776：パネルの右上の「＋ 記録する」 */
     syncMemoFab();    /* #876：語を選んでいるときの「＋ 記録する」 */
   }
-  /* 「集めたもの」の面を出す（もう出ていればそこへ移るだけ） */
-  /* #720：旧約の「記録」の面の出し入れ（保存しない状態。箇所を移っても保つ。新約へ移ると閉じる） */
+  /* #720：旧約の「記録」の面への切り替え（スマホ幅。保存しない状態） */
   function setOtColl(on) {
     if (!S.ot || S.otColl === !!on) return;
     S.otColl = !!on;
     renderBar();
     renderLayout();
   }
+  /* 記録の一覧を出す。PC は右の面に一時の表示として開き、「← 戻る」かタブで元へ戻る（#901） */
   function openCollected() {
-    if (S.ot) { if (isMobile() || !S.otColl) setOtColl(true); else { const pane = main.querySelector('.cmp-pane[data-unit="collected"]'); if (pane) pane.scrollIntoView({ block: 'nearest' }); } return; }
-    const units = visibleUnits();
-    const i = units.indexOf('collected');
-    if (i >= 0) { const pane = main.querySelector(`.cmp-pane[data-idx="${i}"]`); if (pane) pane.scrollIntoView({ block: 'nearest' }); return; }
-    if (isMobile()) { setPaneUnit(0, 'collected'); return; }
-    /* #615（PC）：面を置き換えず、インスペクタの「集めたもの」タブを開く（インスペクタを閉じていたら右に出す） */
-    openInspector({ tab: 'collected' });
+    if (isMobile()) { if (S.ot) setOtColl(true); else if (visibleUnits()[0] !== 'collected') setPaneUnit(0, 'collected'); return; }
+    if (S.recView && inspIdx() >= 0) return;
+    S.recView = true;
+    if (inspIdx() < 0) setConfig({ layout: '2h', panes: PANES['2h'].slice() }, { rerender: 'all' }); else replaceInspPane();
   }
   function collVerseOpts(sel) { return S.verses.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${v}</option>`).join(''); }
   const COLL_NOTES = [
@@ -4502,7 +4450,6 @@
     }
     /* #661：自分の訳文は既存の自分の訳文レーン（この端末の localStorage だけ）で貼る。アカウントへは何も送らない */
     if (act === 'mine') { openMineMgr(btn); return; }
-    if (act === 'card') { openWordRec(btn.dataset.vid); return; }   /* #876 */
     if (!A1 || !collReady()) return;
     if (act === 'edit') { COLL.editing = btn.dataset.id; collRefresh(); return; }
     if (act === 'edit-cancel') { COLL.editing = null; collRefresh(); return; }
@@ -4766,7 +4713,7 @@
 
   /* ───────── 選択とハイライト ───────── */
   /* lane：この語を押した面の表示単位（枠2「見たもの」の「見たレーン」。キーボードの前後移動など面が決まらないときは渡さず、記録しない） */
-  /* reveal（#616）：本文・構造・役割の面で語を押したとき。PC ではインスペクタを「語」タブにし（閉じていれば出し）、該当行まで送って展開し、
+  /* reveal（#616）：本文・構造・役割の面で語を押したとき。PC では右の面を「辞書」のタブにし（閉じていれば出し）、該当行まで送って展開し、
      一瞬の枠の点滅で開いた場所を示す */
   function selectToken(vid, { fromDict = false, lane = null, reveal = false } = {}) {
     const t = S.byVid.get(vid);
@@ -4776,8 +4723,8 @@
     S.selVerse = Number(t.verse);
     S.selMade = true;
     S.revealVid = reveal ? vid : null;
-    if (reveal && !isMobile() && !S.ot && (inspIdx() < 0 || cfg.insp.tab !== 'dict')) {
-      /* 語タブの面を作り直す。描き終わりに renderUnit が該当行を出す（revealSelected） */
+    if (reveal && !isMobile() && !S.ot && inspUnitNow() !== 'dict') {
+      /* 辞書の面を作り直す。描き終わりに renderUnit が該当行を出す（revealSelected） */
       openInspector({ tab: 'dict' });
       applyHighlights();
       return;
@@ -4785,6 +4732,14 @@
     syncDict({ scroll: !fromDict });
     applyHighlights();
     collSyncTarget();
+    selSynced();
+  }
+  const inspUnitNow = () => (inspIdx() < 0 ? null : inspUnit());
+  /* #901（PC）：選択が替わったあと、ほかの面（中央・比較・検索の「いまの語」）をその節に合わせる */
+  function selSynced() {
+    if (isMobile()) return;
+    revealVerses();
+    if (S.look) LKUI.render();
   }
   /* #899：スマホ幅で開いている語の塊は、塊（見出しのボタン）と中身が別々に並ぶので、位置は塊のボタンで測る */
   const cardRect = (card) => ((card.closest('.cmp-inter') && card.querySelector('.cmp-card-h')) || card).getBoundingClientRect();
@@ -4817,20 +4772,18 @@
      #876：同じシートが「＋ 記録する」のポップアップになる（MEMO.rec がある間）。上に対象の情報、下にメモ欄。メモは空でもよい。
        #883：どの入口の「＋ 記録する」もここ（openRec）を通り、「保存」を押すまで何も送らない。記録済みなら、メモだけを足す・直す。
        メモの持ち方と保存は record-memo.js（語カードは記録の行の body、ほかは起点の節のメモを別の行に）。
-       入口は語ごとに1つ：スマホはパネルの右上（閉じている間は本文の下端の1行）、PC は辞書のカード（カードが出ていなければ本文の下端の1行）。 */
+       入口は語・節ごとに1つ：スマホはパネルの右上（閉じている間は本文の下端の1行）、PC は右の面の右上だけ（#901）。 */
   const MEMO = { open: false, book: null, ch: null, verse: null, rec: null, saving: false, drafts: new Map() };
   const memoEl = () => $('#cmp-memo');
   const memoKey = () => `${MEMO.book}.${MEMO.ch}.${MEMO.verse}${MEMO.rec ? `|${MEMO.rec.id}` : ''}`;
   const memoCanUse = () => !gated && !!S.ref && !!(acct() && acct().user());
   const memoPlace = () => { const bk = bookList().find((b) => b.key === MEMO.book); return `${bk ? bk.name : MEMO.book} ${MEMO.ch}:${MEMO.verse}`; };
-  /* 節（語）を選んでいるときの入口。本文の面（旧約は記録でない面）の下端の1行に置く（PC は本文の下の1行。スマホは #883 から本文に重ね、本文の面は短くしない。最後の行まで送れる余白は CSS で取る） */
+  /* 節（語）を選んでいるときの入口。本文の面（旧約は記録でない面）の下端の1行に置く（スマホ幅だけ。#883 から本文に重ね、本文の面は短くしない。最後の行まで送れる余白は CSS で取る） */
   function syncMemoFab() {
-    const mob = isMobile();
-    const show = memoCanUse() && S.selMade && S.verses.includes(S.selVerse) && !root.classList.contains('is-look')
-      && (S.ot ? true : !mob || TEXT_UNITS.includes(visibleUnits()[0]));
+    const show = isMobile() && memoCanUse() && S.selMade && S.verses.includes(S.selVerse) && (S.ot || TEXT_UNITS.includes(visibleUnits()[0]));
     const pane = show ? [...main.querySelectorAll('.cmp-pane')].find((x) => (S.ot ? x.dataset.unit !== 'collected' : TEXT_UNITS.includes(x.dataset.unit))) : null;
     const t = selectedToken(), vid = t && t.lemma ? t.verseId : null;
-    const shown = !!pane && !(vid && (mob ? !!S.panel : dictHasRec(vid)));   /* #876：語の「＋ 記録する」がほかに出ている間は置かない */
+    const shown = !!pane && !(vid && S.panel);   /* #876：語の「＋ 記録する」がほかに出ている間は置かない */
     let b = main.querySelector('.cmp-memofab');
     if (b && b.parentElement !== pane) { b.remove(); b = null; }
     main.querySelectorAll('.cmp-pane.has-memofab').forEach((x) => { if (!shown || x !== pane) x.classList.remove('has-memofab'); });
@@ -4850,11 +4803,6 @@
     b.dataset.vid = vid || '';
     b.disabled = !!vid && !collReady() && COLL.state !== 'error';
     if (b.dataset.v !== label) { b.dataset.v = label; b.innerHTML = `${done ? '' : ICO('plus', 18)}<span>${esc(label)}</span>`; }
-  }
-  /* PC：辞書の面に、その語のカードの記録ボタンが出ているか（描いている途中は、出るものとみなす） */
-  function dictHasRec(vid) {
-    const body = main.querySelector('.cmp-pane[data-unit="dict"] .cmp-body');
-    return !!body && !!body.querySelector(`.cmp-loading, .cmp-card[data-vid="${CSS.escape(vid)}"] .cmp-coll-add`);
   }
   function openMemo(verse) {
     const v = Number(verse);
@@ -4917,7 +4865,7 @@
       title: `${placeText({ book: ref.book, ch: ref.ch, from: t.verse, to: t.verse })} の語`,
       info: `<div class="cmp-memo-w"><p class="cmp-card-gk" lang="grc">${esc(c.text)}</p>${cardInfoHtml(c)}</div>`,
       place: 'メモ（空のままでも、語だけ記録できます）',
-      back: `[data-pnrec], .cmp-coll-add[data-vid="${CSS.escape(vid)}"], .cmp-memofab`,
+      back: '[data-pnrec], .cmp-memofab',
     });
   }
   /* 節（語を選んでいないときの、パネルの右上の「＋ 記録する」。#883） */
@@ -4962,7 +4910,7 @@
       MEMO.drafts.delete(draftKey);
       const note = `メモは語に付けて保存できなかったため、${verse}節のメモとして保存しました。`;
       hideToast('coll');   /* 前の記録の「取り消す」を残さない */
-      const g = R.pnKey && isMobile() && S.panel ? panelRecTarget() : null;
+      const g = R.pnKey && recSlot() ? panelRecTarget() : null;
       const inPanel = !!g && g.key === R.pnKey;   /* パネルの右上が「記録しました・取り消す」に替わる */
       if (!was && R.pnKey) PN.rec = { key: R.pnKey, rows: made };
       collRefresh();
@@ -5045,7 +4993,15 @@
   const panelTabs = () => PN_TABS.filter((t) => t.id !== 'dict' || !S.ot);
   const panelAllowed = () => isMobile() && !gated && !!S.ref && (S.ot ? !S.otColl : visibleUnits()[0] === 'read');
   const panelUnit = () => (S.panel === 'cmp' ? (S.ot ? 'otcmp' : 'text') : S.panel === 'dict' ? 'dict' : 'xref');
+  /* #901：検索の面は1つだけの要素。右の面・パネルを作り直す前に、元の場所へ戻しておく（結果の位置は控えてから） */
+  function lookHome() {
+    if (!main.contains(lookEl) || (PN.el && PN.el.contains(lookEl))) return;
+    LKUI.hide();
+    lookEl.hidden = true;
+    root.insertBefore(lookEl, $('#cmp-dockl'));
+  }
   function panelOff() {
+    lookHome();
     if (PN.el && PN.el.contains(lookEl)) LKUI.hide();
     root.classList.remove('has-pn');
     if (!PN.el || !PN.el.isConnected) return;
@@ -5189,13 +5145,18 @@
     if (PN.card) { syncPanelRec(); syncMemoFab(); }
     return card;
   }
+  /* 「＋ 記録する」の置き場（スマホはパネルの見出し、PC は右の面の見出し。#901）。出ていなければ null */
+  function recSlot() {
+    const host = isMobile() ? S.panel && PN.el : inspPane();
+    return host ? host.querySelector('.cmp-pn-rec') : null;
+  }
   function syncPanelRec() {
-    const box = PN.el && PN.el.querySelector('.cmp-pn-rec');
-    if (!box || !S.panel) return;
+    const box = recSlot();
+    if (!box) return;
     const g = panelRecTarget();
-    const tgt = PN.el.querySelector('.cmp-pn-tgt');
+    const tgt = box.parentElement.querySelector('.cmp-pn-tgt');
     /* #887：比較のタブで、送りの行に同じ節が出ているときは節を重ねて出さない（語を選んでいるときは語だけ） */
-    const paged = S.panel === 'cmp' ? PN.el.querySelector('.cmp-pn-c .cmp-body.cmp-paged') : null;
+    const paged = isMobile() && S.panel === 'cmp' ? PN.el.querySelector('.cmp-pn-c .cmp-body.cmp-paged') : null;
     const lab = !g ? '' : paged && Number(paged.dataset.pgv) === g.verse ? g.short : g.label;
     if (tgt.innerHTML !== lab) tgt.innerHTML = lab;
     if (g && g.vid && !g.row) needRecCard(g.vid);
@@ -5330,6 +5291,7 @@
     syncDict({ scroll: false });
     applyHighlights();
     collSyncTarget();
+    selSynced();
   }
   /* #771：節の選択をやめる（メモの対象は、この箇所全体に戻る）。右の欄に出している節の内容はそのまま */
   function clearVerse() {
@@ -5363,6 +5325,7 @@
     /* #771：利用者が選んでいない節（箇所を開いた直後の先頭節）には、選択の見た目を付けない（メモの対象＝この箇所全体と一致させる） */
     if (S.selMade && S.selVerse != null) {
       main.querySelectorAll(`.cmp-tr[data-v="${S.selVerse}"], .cmp-vh[data-v="${S.selVerse}"], .cmp-run-v[data-v="${S.selVerse}"], .cmp-na28-i[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));
+      if (!isMobile()) main.querySelectorAll(`:scope > .cmp-pane[data-idx="0"] .cmp-verse[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));   /* #901：中央の1節の行 */
       main.querySelectorAll('.cmp-role section.sd-sentence[data-vs]').forEach((sec) => {
         if (Number(sec.dataset.vs) <= S.selVerse && Number(sec.dataset.ve) >= S.selVerse) sec.classList.add('cmp-vsel');
       });
@@ -5395,16 +5358,14 @@
   /* 面の中のクリック：リーダー部品の既定の動作（StudyPanel を開く等）は捕捉段階で止め、この画面の選択に置き換える */
   main.addEventListener('click', (e) => {
     const pane = e.target.closest('.cmp-pane');
-    if (!pane) return;
+    if (!pane || lookEl.contains(e.target)) return;   /* 検索の面の操作は compare-lookup.js が受ける */
     if (e.target.closest('.cmp-wsel-x')) { e.stopPropagation(); e.preventDefault(); clearToken(); return; }
     if (e.target.closest('[data-rednote="close"]')) { e.stopPropagation(); e.preventDefault(); redNoteThisLoad = false; main.querySelectorAll('.red-note').forEach((x) => x.remove()); return; }   /* #719 */
-    /* #693：旧約の面のタブ［ヘブライ語｜自分の訳文］（#701 で「1節ずつ比較して読む」を足した）と、ヘブライ語の語チップ・詳細を閉じる */
-    const ol = e.target.closest('[data-otlane]');
-    if (ol) { e.preventDefault(); setOtLane(ol.dataset.otlane); return; }
+    /* #693：ヘブライ語の語チップ・詳細を閉じる */
     const rw = e.target.closest('[data-red-w]');
     if (rw && S.heb && S.heb.data) { e.preventDefault(); if (S.lxxSel) selectLxxWord(null); selectHebWord(S.heb.sel === rw.dataset.redW ? null : rw.dataset.redW); return; }
     const lw = e.target.closest('[data-lxx-w]');   /* #758：七十人訳の語 */
-    if (lw) { e.preventDefault(); e.stopPropagation(); if (S.heb && S.heb.sel) selectHebWord(null); selectLxxWord(S.lxxSel === lw.dataset.lxxW ? null : lw.dataset.lxxW); return; }
+    if (lw) { e.preventDefault(); e.stopPropagation(); if (S.heb && S.heb.sel) selectHebWord(null); S.lxxFrom = lw.closest('.cmp-body'); selectLxxWord(S.lxxSel === lw.dataset.lxxW ? null : lw.dataset.lxxW); return; }
     if (e.target.closest('[data-lxx-d="close"]')) { e.preventDefault(); e.stopPropagation(); selectLxxWord(null, { focus: true }); return; }
     if (e.target.closest('[data-red="close"]') && S.heb) { e.preventDefault(); selectHebWord(null); return; }
     const rn = e.target.closest('.cmp-range [data-act]');   /* #890：本文の末尾の前後の範囲 */
@@ -5414,9 +5375,12 @@
       const pg = e.target.closest('[data-act="pg-prev"], [data-act="pg-next"]');
       if (pg) { e.preventDefault(); const b2 = $('.cmp-body.cmp-paged', pane); if (b2) pageStep(b2, pg.dataset.act === 'pg-next' ? 1 : -1); return; }
       const x = e.target.closest('[data-act="close"]');
-      if (x) { e.preventDefault(); closePane(Number(pane.dataset.idx)); return; }
+      if (x) { e.preventDefault(); closePane(); return; }
+      if (e.target.closest('[data-act="rec-back"]')) { e.preventDefault(); closeCollected(); return; }
+      const pr = e.target.closest('[data-pnrec]');   /* #901：右の面の「＋ 記録する」 */
+      if (pr) { e.preventDefault(); panelRecAction(pr.dataset.pnrec); return; }
       if (e.target.closest('[data-act="view"]')) { e.preventDefault(); const to = !viewOpen(); closeTextMenus(); setViewOpen(to); return; }
-      if (e.target.closest('[data-act="add-pane"]')) { e.preventDefault(); addPane(); return; }
+      if (e.target.closest('[data-act="add-pane"]')) { e.preventDefault(); setLayout('2h'); return; }
       /* #682：語の役割で読む（独立レイヤー）への入口と戻り */
       if (e.target.closest('[data-act="role-open"]')) { e.preventDefault(); setRoleLayer(true); return; }
       if (e.target.closest('[data-act="role-back"]')) { e.preventDefault(); setRoleLayer(false); return; }
@@ -5425,19 +5389,22 @@
       if (lt) { e.preventDefault(); e.stopPropagation(); if (lt.dataset.act === 'ltab') langTabGo(lt.dataset.k); else langTabClose(lt.dataset.k); return; }
       /* #719：スマホの材料のシートを閉じる（×・背景） */
       if (e.target.closest('[data-act="sheet-close"]')) { e.preventDefault(); closeTextMenus(); return; }
-      /* #666：本文の面のタブ［○○を読む｜1節ずつ比較して読む］ */
-      const rt = e.target.closest('.cmp-rtab');
-      if (rt) { e.preventDefault(); if (!rt.classList.contains('on')) setPaneUnit(Number(pane.dataset.idx), rt.dataset.rtab); return; }
       /* メニューの中身は描き直すので、押したボタンは外れる。文書の「外を押したら閉じる」に届かせない（メニューは開いたまま） */
       if (e.target.closest('.cmp-tmenu [data-act="mats-all-tr"]')) { e.preventDefault(); e.stopPropagation(); toggleAllTranslations(); return; }
       /* #867：シートから取り込みを開く（今開いている書・章が対象） */
       const mi = e.target.closest('.cmp-tmenu [data-act="mats-import"]');
       if (mi) { e.preventDefault(); e.stopPropagation(); openMineMgr(mi); MP.fromMats = MP.open; return; }
-      /* #615：インスペクタのタブ・分布のチップ */
-      const it = e.target.closest('.cmp-itab');
-      if (it) { e.preventDefault(); if (it.classList.contains('on')) return; setInspView(Number(pane.dataset.idx), { tab: it.dataset.itab }); return; }
-      const ic = e.target.closest('.cmp-ichip');
-      if (ic) { e.preventDefault(); if (ic.classList.contains('on')) return; setInspView(Number(pane.dataset.idx), { tab: 'dist', dist: ic.dataset.idist }); return; }
+      /* 右の面のタブと、辞書のタブの中のチップ */
+      const it = e.target.closest('[data-itab], [data-idist]');
+      if (it) {
+        e.preventDefault();
+        if (it.classList.contains('on')) return;
+        const attr = it.dataset.idist ? `[data-idist="${it.dataset.idist}"]` : `${it.classList.contains('cmp-ichip') ? '.cmp-ichip' : '.cmp-itab'}[data-itab="${it.dataset.itab}"]`;
+        openInspector(it.dataset.idist ? { tab: 'dist', dist: it.dataset.idist } : { tab: it.dataset.itab === 'dict' && !it.classList.contains('cmp-ichip') && S.useOn ? 'dist' : it.dataset.itab });   /* 「辞書」へ戻ると、前に見ていた見方（用例のチップ）のまま */
+        const p = inspPane(), nb = p && p.querySelector(attr);
+        if (nb) nb.focus({ preventScroll: true });
+        return;
+      }
       /* 本文の面のメニュー（#603 追加仕様） */
       const mb = e.target.closest('.cmp-tmenu-b');
       if (mb) {
@@ -5451,7 +5418,7 @@
       return;
     }
     const vd = e.target.closest('[data-act="vd-go"]');
-    if (vd) { e.stopPropagation(); e.preventDefault(); naGo(pane, Number(vd.dataset.v)); return; }   /* #726：本文の違いの印 → 1節ずつのその節 */
+    if (vd) { e.stopPropagation(); e.preventDefault(); naGo(Number(vd.dataset.v)); return; }   /* #726：本文の違いの印 → 1節ずつのその節 */
     const lk = e.target.closest('[data-link]');
     if (lk) { e.stopPropagation(); e.preventDefault(); linkAction(lk); return; }
     const kb = e.target.closest('[data-lk]');
@@ -5491,7 +5458,7 @@
     if (tok) {
       e.stopPropagation(); e.preventDefault();
       const t = S.byTid.get(String(Number(tok.dataset.tokenId || tok.dataset.seg.split(' ')[0])));
-      if (t) selectToken(t.verseId, { lane: pane.dataset.unit, reveal: true });   /* #616：インスペクタを語タブにして該当行を開く */
+      if (t) selectToken(t.verseId, { lane: pane.dataset.unit, reveal: true });   /* #616：辞書のタブで該当行を開く */
       if (t && isMobile() && TEXT_UNITS.includes(pane.dataset.unit)) openDictPanel(t.verseId);   /* #776：スマホはパネルの「辞書」をその語で開く */
       return;
     }
@@ -5528,9 +5495,7 @@
     if (e.target.matches('.cmp-coll-f, .cmp-coll-t')) { collRangeInput(e.target); return; }
     const pane = e.target.closest('.cmp-pane');
     if (!pane) return;
-    if (e.target.matches('.cmp-unit')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
-    else if (e.target.matches('.cmp-tu')) setPaneUnit(Number(pane.dataset.idx), e.target.value);
-    else if (e.target.matches('.cmp-otread-sel')) setOtRead(e.target);
+    if (e.target.matches('.cmp-otread-sel')) setOtRead(e.target);
     else if (e.target.matches('.cmp-read-sel')) setRead(e.target);
     else if (e.target.name === 'cmp-read') setRead(e.target);   /* #719：スマホの「読む」のシート */
     else if (e.target.name === 'cmp-otread') setOtRead(e.target);
@@ -5549,7 +5514,7 @@
       if (!expandSlots(on).some((k) => !isSlot(k))) { e.target.checked = true; return; } /* 材料は最低1つ */
       /* #723：はじめの3問で決めた並び（matsKeep）は保つ。新しく選んだものは末尾に足す */
       if (cfg.matsKeep) on = cfg.mats.filter((k) => on.includes(k)).concat(on.filter((k) => !cfg.mats.includes(k)));
-      setConfig({ mats: on }, { rerender: matsKind() });
+      setConfig({ mats: on }, { rerender: 'cmp' });
       refreshSettings();   /* 目安文・列並びの可否・取り込んだ訳の行を写し直す（メニューは開いたまま） */
     }
     else if (e.target.matches('.cmp-mine-view')) { mineViewSel = { key: mineChKey(), view: e.target.value }; mineLaneRefresh(); }
@@ -5568,7 +5533,7 @@
     if (t.matches('.cmp-mine-start') && mineReview) { const n = Math.floor(Number(t.value)); if (n >= 1 && n !== mineReview.start) { mineReview.start = n; rerenderMine(''); } }
   }
 
-  /* 面の表示単位を替える。同じ単位を2面に置かない（別の面で選んだら入れ替わる） */
+  /* スマホ幅の土台の面（本文・記録）の単位を替える */
   /* #666：本文の面のタブを替えるときは、その面の本文の位置（と選択中の節）を、新しいタブの面へ引き継ぐ（#664 の位置の控えは単位ごとなので、
      替わる2つの単位の控えを入れ替える） */
   function tabAnchors(from, to) {
@@ -5581,39 +5546,31 @@
     return a;
   }
   function setPaneUnit(idx, unit) {
-    if (isMobile()) {
-      const m = Object.assign({}, cfg.m);
-      const anchors = tabAnchors(visibleUnits()[0], unit);
-      if (idx === 0) { if (unit === m.lower) m.lower = m.lane; m.lane = unit; }
-      else { if (unit === m.lane) m.lane = m.lower; m.lower = unit; }
-      if (TEXT_UNITS.includes(unit)) m.text = unit;   /* #666：下部ナビの［本文］で戻るタブ */
-      setConfig({ m }, { rerender: 'all', anchors });
-      return;
-    }
-    /* #615（PC）：インスペクタの単位（辞書・分布・集めたもの）はインスペクタのタブで出す。本文ジャンルの単位はインスペクタ以外の面どうしで入れ替える */
-    if (INSP_UNITS.includes(unit)) { openInspector(DIST_UNITS.includes(unit) ? { tab: 'dist', dist: unit } : { tab: unit }); return; }
-    if (!TEXT_UNITS.includes(unit)) return;
-    if (idx === inspIdx()) idx = cfg.panes.findIndex((p) => p !== INSP);
-    const panes = visibleUnits().map((u, i) => (cfg.panes[i] === INSP ? INSP : u));
-    const anchors = tabAnchors(panes[idx], unit);
-    const j = panes.indexOf(unit);
-    if (j >= 0 && j !== idx) panes[j] = panes[idx];
-    panes[idx] = unit;
-    setConfig({ panes }, { rerender: 'all', anchors });
+    const m = Object.assign({}, cfg.m);
+    const anchors = tabAnchors(visibleUnits()[0], unit);
+    if (idx === 0) { if (unit === m.lower) m.lower = m.lane; m.lane = unit; }
+    else { if (unit === m.lane) m.lane = m.lower; m.lower = unit; }
+    if (TEXT_UNITS.includes(unit)) m.text = unit;   /* #666：下部ナビの［本文］で戻るタブ */
+    setConfig({ m }, { rerender: 'all', anchors });
   }
-  /* #615：インスペクタを出して、指定のタブ（分布ならチップも）を開く。インスペクタを閉じていたら標準の配置（左＝本文／右＝インスペクタ）に戻す。
-     左の本文面は置き換えない */
+  /* 右の面を出して、指定のタブ（辞書の中の用例ならチップも）を開く。中央の本文は描き直さない */
   function openInspector({ tab, dist } = {}) {
+    if (isMobile()) return;
     const insp = { tab: tab || cfg.insp.tab, dist: dist || cfg.insp.dist, distPicked: !!(cfg.insp.distPicked || dist) };
-    if (inspIdx() < 0) {
-      const lid = cfg.layout === '1' ? '2h' : cfg.layout;
-      setConfig({ insp, layout: lid, panes: normalizePanes(cfg.panes, lid) }, { rerender: 'all' });
-    } else if (insp.tab !== cfg.insp.tab || insp.dist !== cfg.insp.dist || insp.distPicked !== !!cfg.insp.distPicked) {
-      setConfig({ insp });
-      replaceInspPane();
-    }
-    const pane = main.querySelector(`.cmp-pane[data-idx="${inspIdx()}"]`);
-    if (pane) pane.scrollIntoView({ block: 'nearest' });
+    const was = inspUnitNow();
+    S.recView = false;
+    if (insp.tab === 'dist') S.useOn = true; else if (insp.tab === 'dict') S.useOn = false;
+    if (was === null) { setConfig({ insp, layout: '2h', panes: PANES['2h'].slice() }, { rerender: 'all' }); return; }
+    if (insp.tab !== cfg.insp.tab || insp.dist !== cfg.insp.dist || insp.distPicked !== !!cfg.insp.distPicked) setConfig({ insp });
+    if (inspUnit() !== was) replaceInspPane();
+  }
+  /* 記録の一覧を閉じて、前のタブへ戻る */
+  function closeCollected() {
+    if (!S.recView) return;
+    S.recView = false;
+    replaceInspPane();
+    const b = main.querySelector('.cmp-side [data-side-act="rec"]');
+    if (b) b.focus({ preventScroll: true });
   }
   /* 取り込んだ訳の管理を開く。#708：本文の面の中ではなく、入力のポップアップ（PC は中央、スマホは全画面シート）で開く。
      本文の面・箇所・選択・スクロール位置はそのまま。trigger＝閉じたときにフォーカスを戻す要素（メニューの中のボタンなら、そのメニューの開閉ボタン） */
@@ -5627,25 +5584,18 @@
     if (sp && !sp.hidden) { sp.hidden = true; const b = settingsBtn(); if (b) b.setAttribute('aria-expanded', 'false'); }
     openMinePop(back);
   }
-  /* 面を閉じる（非表示）：残りの単位の順を保って、面の少ない配置へ */
-  /* #615：インスペクタを閉じると本文だけの1面（先頭の本文面）。本文面を閉じたときは、残りの面数の配置へ（インスペクタは右側に残る） */
-  function closePane(idx) {
-    if (S.ot) { setOtColl(false); return; }   /* #720：旧約で閉じられる面は記録の面だけ */
+  /* 右の面を閉じて、中央の本文だけにする */
+  function closePane() {
+    if (inspIdx() < 0) return;
     const prev = {
-      layout: cfg.layout, panes: cfg.panes.slice(), insp: Object.assign({}, cfg.insp), wasInsp: idx === inspIdx(),
+      layout: cfg.layout, panes: cfg.panes.slice(), insp: Object.assign({}, cfg.insp), recView: S.recView,
       /* #664：「取り消す」で選択と本文の位置も戻す */
       selVid: S.selVid, selVerse: S.selVerse, selMade: S.selMade, refKey: S.ref ? `${S.ref.book}.${S.ref.ch}.${S.ref.from}.${S.ref.to}` : '',
       anchors: captureAnchors(),
     };
-    S.lastMulti = cfg.layout;
-    closePaneNow(idx);
+    S.recView = false;
+    setLayout('1');
     showUndoToast(prev);
-  }
-  function closePaneNow(idx) {
-    if (idx === inspIdx()) { setConfig({ layout: '1', panes: normalizePanes(cfg.panes, '1') }, { rerender: 'all' }); return; }
-    const panes = visibleUnits().map((u, i) => (cfg.panes[i] === INSP ? INSP : u)).filter((_, i) => i !== idx);
-    const layout = panes.length >= 3 ? (cfg.layout === '4' ? 'L2R1' : '3h') : panes.length === 2 ? '2h' : '1';
-    setConfig({ layout, panes: normalizePanes(panes, layout) }, { rerender: 'all' });
   }
   /* #666：「○○を読む」の選択を替える。タブの名前も変わるので面を組み直す（本文の位置は控えて当て直す。#771：取り込み・管理の入口は記録タブだけ） */
   function setRead(sel) {
@@ -5667,13 +5617,12 @@
       const all = allTrKeys();
       mats = cfg.mats.filter((k) => !all.includes(k)).concat(all);
     }
-    setConfig({ mats }, { rerender: matsKind() });
+    setConfig({ mats }, { rerender: 'cmp' });
     refreshSettings();
   }
   function setLayout(lid) {
     if (!LAYOUTS[lid]) return;
-    lid = fitLayout(lid);
-    setConfig({ layout: lid, panes: normalizePanes(visibleUnits().map((u, i) => (cfg.panes[i] === INSP ? INSP : u)), lid) }, { rerender: 'all' });
+    setConfig({ layout: lid, panes: PANES[lid].slice() }, { rerender: 'all' });
   }
 
   function setConfig(patch, { rerender, anchors } = {}) {
@@ -5685,13 +5634,15 @@
       hideToast('pane');
       renderBar(); renderLayout();
     }
-    else if (rerender) { rerenderUnits(rerender); syncFlowHint(); }
+    else if (rerender) {
+      rerenderUnits(rerender);
+      syncFlowHint();
+      if (rerender === 'cmp') reframe(true);   /* #901：列で並べると左が畳まれ、右が広がる */
+    }
   }
-  /* #775：「比較する翻訳」を替えたとき、スマホ幅では比較のタブだけを描き直す（土台の本文の位置を動かさない） */
-  const matsKind = () => (isMobile() ? 'cmp' : 'text');
   function rerenderUnits(kind) {
-    /* #666：'text'（本文の材料・取り込んだ訳が変わった）は、本文の面の両タブ（read・text）を描き直す */
-    const match = (u) => u === kind || (kind === 'cmp' && u === 'text') || (kind === 'text' && TEXT_UNITS.includes(u));
+    /* #775・#901：'cmp'（比較する翻訳・並べ方が変わった）は比較だけを描き直す（本文の位置を動かさない） */
+    const match = (u) => u === kind || (kind === 'cmp' && u === 'text');
     document.querySelectorAll('.cmp-pane').forEach((pane) => {
       if (match(pane.dataset.unit)) renderUnit(pane.dataset.unit, $('.cmp-body', pane), S.gen);
     });
@@ -5822,7 +5773,6 @@
     else if (act === 'chip-x') chipRemove(b.dataset.path, true);
     else if (act === 'm-logout') { const A1 = acct(); b.disabled = true; Promise.resolve(A1 && A1.signOut ? A1.signOut('local') : null).catch(() => {}).then(() => location.reload()); }
     else if (act === 'export-close') closeExport(true);
-    else if (act === 'look') setLook(b.dataset.look === 'lookup');
     else if (act === 'link-back') linkBackGo();
     else if (act === 'search') goSearch(b);
     else if (act === 'export') { if ($('#cmp-export').hidden) openExport(); else closeExport(true); }
@@ -5830,7 +5780,6 @@
   bar.addEventListener('click', barAct);
   /* #723：ナビの行の左の丸ボタン（戻る・「…」）も同じ処理 */
   if ($('#cmp-dockl')) $('#cmp-dockl').addEventListener('click', barAct);
-  if ($('#cmp-look')) $('#cmp-look').addEventListener('click', barAct);   /* #738：本文／調べる */
   if ($('#cmp-lookup')) $('#cmp-lookup').addEventListener('click', barAct);
   bar.addEventListener('change', (e) => {
     const t = e.target;
@@ -5842,8 +5791,7 @@
   });
   /* 見せ方の設定（PC は本文の「表示」、スマホの文字の大きさは「…」のメニュー） */
   function viewChange(t) {
-    if (t.id === 'cmp-preset') { if (t.value) setLayout(t.value); }
-    else if (t.name === 'cmp-tl') setConfig({ textLayout: t.value }, { rerender: 'text' });
+    if (t.name === 'cmp-tl') setConfig({ textLayout: t.value }, { rerender: 'cmp' });
     else if (t.name === 'cmp-fs') { setConfig({ font: Number(t.value) }); applyFont(); }
     else if (t.name === 'cmp-df') setConfig({ dictFilter: t.value }, { rerender: 'dict' });
     else return false;
@@ -5923,53 +5871,29 @@
     });
   }
 
-  /* ───────── #738：読むの中の切り替え［本文｜調べる］─────────
-     調べるは読むの延長で、独立した面ではない。「調べる」側に移っても本文の面は描いたまま下に隠すだけ（visibility）なので、
-     箇所・選択中の節と語・材料・スクロールの位置は、戻ったときにそのまま。
-     中身は #739 から検索の実行（compare-lookup.js）。PC は箇所バー、スマホ幅は箇所チップの下の1行に置く */
-  function lookSegHtml() {
-    const b = (id, label) => `<button type="button" class="cmp-look-b${(id === 'lookup') === S.look ? ' on' : ''}" data-act="look" data-look="${id}" aria-pressed="${(id === 'lookup') === S.look}">${label}</button>`;
-    return `<div class="cmp-look-seg" role="group" aria-label="本文と調べるの切り替え">${b('read', '本文')}${b('lookup', '調べる')}</div>`;
-  }
-  /* 読むの面（記録・語の詳細ではない）にいるときだけ切り替えを出す */
+  /* ───────── 検索（#738・#901）─────────
+     PC は右の面のタブ「検索」、スマホ幅はパネルの「検索」（#775）。中央の本文はそのまま見えている。中身は compare-lookup.js（1つだけの要素 #cmp-lookup） */
   const lookAllowed = () => !gated && !!S.ref && (!isMobile() || panelAllowed());
   function syncLook() {
-    const row = $('#cmp-look');
-    const panel = $('#cmp-lookup');
-    if (!row || !panel) return;
-    const ok = lookAllowed();
-    const on = ok && S.look;
-    row.hidden = true; row.innerHTML = '';   /* #775：スマホ幅の入口は切り替えの帯の「検索」 */
-    const pc = $('#cmp-bar .cmp-look-seg');
-    if (pc) pc.outerHTML = lookSegHtml();
-    root.classList.toggle('is-look', on && !isMobile());
+    const on = lookAllowed() && S.look;
     if (!on) LKUI.hide();   /* 結果の位置を控えてから隠す */
-    panel.hidden = !on;
-    if (on) { if (!isMobile()) placeLook(); LKUI.render(); }
+    lookEl.hidden = !on;
+    if (on) LKUI.render();
     syncMemoFab();   /* #740 */
   }
-  /* 切り替えの下から画面の下まで。幅・高さが変わったとき（スマホの文字入力でも起きる）は位置だけを直し、中身は描き直さない */
-  function placeLook() { const p = $('#cmp-lookup'); if (p && !p.hidden) p.style.top = `${Math.round(main.getBoundingClientRect().top)}px`; }
+  /* PC で検索から離れるのは、利用者がほかのタブを開いたときだけ（結果の節を開いても、結果は右に残る） */
   function setLook(on) {
-    if (isMobile()) { if (S.look !== !!on) setPanel(on ? 'lookup' : null); return; }   /* #775：スマホ幅はパネルの「検索」 */
-    if (S.look === !!on) return;
-    const focused = document.activeElement && document.activeElement.closest ? document.activeElement.closest('[data-look]') : null;
-    S.look = !!on;
-    syncLook();
-    if (focused) { const b = [...document.querySelectorAll(`[data-look="${focused.dataset.look}"]`)].find((x) => x.offsetParent); if (b) b.focus({ preventScroll: true }); }
+    if (isMobile()) { if (S.look !== !!on) setPanel(on ? 'lookup' : null); return; }
+    if (on) openInspector({ tab: 'lookup' });
   }
-  window.addEventListener('resize', () => { if (S.look && !isMobile()) placeLook(); });
 
   /* ───────── #739：調べる（語から組み立て、節の行で返す）─────────
      描画と操作は compare-lookup.js、照合は lookup-core.js。ここでは、箇所・語の選択・記録・移動だけを渡す。
      結果の節を開くと、元の箇所（箇所・語の選択・本文のタブ）を S.linkBack に控える。戻る操作は既存の「← 戻る」の1つだけ */
-  /* 本文の面を1節ずつ（text）か読む（read）にする。描き直しは、このあとの navigate が行う */
-  function textUnitTo(unit) {
-    if (isMobile()) { cfg = Object.assign({}, cfg, { m: Object.assign({}, cfg.m, { lane: 'read' }) }); }
-    else if (!cfg.panes.some((p) => p === unit)) {
-      const i = cfg.panes.findIndex((p) => TEXT_UNITS.includes(p));
-      if (i >= 0) cfg = Object.assign({}, cfg, { panes: cfg.panes.map((p, k) => (k === i ? unit : p)) });
-    }
+  /* スマホ幅の土台を本文にする（PC の中央はいつも本文）。描き直しは、このあとの navigate が行う */
+  function textUnitTo() {
+    if (!isMobile()) return;
+    cfg = Object.assign({}, cfg, { m: Object.assign({}, cfg.m, { lane: 'read' }) });
     saveConfig();
   }
   function lookPlace() {
@@ -6004,7 +5928,7 @@
       }
       S.roleLayer = false;
       setLook(false);
-      textUnitTo(snap ? 'read' : 'text');
+      textUnitTo();
       await navigate({ book: r.book, ch: r.ch, from: r.v, to: r.v }, { linkBack: back });
       if (r.hits.length) selectTokenKey(`${r.v}.${r.hits[0].i}`);
     },
@@ -6057,20 +5981,15 @@
     openMobileNav(b.dataset.pnav);
   });
 
-  /* ───────── 区切りのドラッグ（比率は配置ごとに保存） ───────── */
+  /* ───────── 区切りのドラッグ（比率は並べ方ごとに保存（sizeKey）） ───────── */
   main.addEventListener('pointerdown', (e) => {
     const g = e.target.closest('.cmp-gutter');
     if (!g) return;
     e.preventDefault();
-    const vertical = g.classList.contains('is-v');
-    const k = Number(g.dataset.idx);
-    const sz = sizesFor(cfg.layout);
-    const arr = (vertical ? sz.cols : sz.rows).slice();
-    const rect = main.getBoundingClientRect();
-    const total = vertical ? rect.width : rect.height;
-    const start = vertical ? e.clientX : e.clientY;
-    const a0 = arr[k], b0 = arr[k + 1];
-    const sum = arr.reduce((x, y) => x + y, 0);
+    const key = sizeKey();
+    const [a0] = sizesNow(), sum = 1, min = PANE_MIN;
+    const total = main.getBoundingClientRect().width - sideW() - GUTTER_W;
+    const start = e.clientX;
     g.setPointerCapture(e.pointerId);
     g.classList.add('dragging');
     /* #664：幅が変わると本文の折り返しが変わるので、ドラッグの前の位置を控え、動かすたびに当て直す */
@@ -6081,14 +6000,9 @@
       if (a && body) applyAnchor(body, a);
     });
     const move = (ev) => {
-      const d = ((vertical ? ev.clientX : ev.clientY) - start) / total * sum;
-      const min = 0.08 * sum;
-      const a = Math.min(Math.max(a0 + d, min), a0 + b0 - min);
-      arr[k] = a; arr[k + 1] = a0 + b0 - a;
-      const s = Object.assign({}, sz, vertical ? { cols: arr } : { rows: arr });
-      cfg.sizes = Object.assign({}, cfg.sizes, { [cfg.layout]: s });
-      if (vertical) main.style.gridTemplateColumns = arr.map((f) => `minmax(0, ${f}fr)`).join(' 6px ');
-      else main.style.gridTemplateRows = arr.map((f) => `minmax(0, ${f}fr)`).join(' 6px ');
+      const a = Math.min(Math.max(a0 + (ev.clientX - start) / total * sum, min), sum - min);
+      cfg.sizes = Object.assign({}, cfg.sizes, { [key]: { cols: [a, sum - a] } });
+      setCols([a, sum - a]);
       reanchor();
     };
     const up = () => {
@@ -6123,7 +6037,7 @@
       return;
     }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    if (S.look) return;   /* #738：「調べる」側では、隠れている本文の語を動かさない */
+    if (S.look && isMobile()) return;
     if (e.target.closest('input, select, textarea, [data-token-id], [data-lxx-w]') || !S.selVid) return;   /* 語の上のときは下の「語の面のキーボード操作」が扱う */
     const i = S.range.findIndex((t) => t.verseId === S.selVid);
     const j = i + (e.key === 'ArrowRight' ? 1 : -1);
@@ -6205,26 +6119,6 @@
     red_fetch_failed: 'データを取得できませんでした',
     red_bad_data: 'データの形を読めませんでした',
   };
-  /* #701：タブ［ヘブライ語｜1節ずつ比較して読む｜自分の訳文］。「ヘブライ語」は章をまとめて読む面（#693 のまま）、
-     「1節ずつ比較して読む」はヘブライ語と取り込んだ訳を節ごとに並べる面、「自分の訳文」は取り込み・管理の面（#595 のまま） */
-  function otLaneTabsHtml(unit) {
-    const tab = (id, label, on) => `<button type="button" role="tab" class="cmp-rtab${on ? ' on' : ''}" data-otlane="${id}" aria-selected="${on}">${esc(label)}</button>`;
-    if (isMobile()) return mobileMatBtnHtml(unit, 0);   /* #775：新約と同じ［材料 ▾］。箇所は帯の左端。1節ずつはパネルの「比較」 */
-    const tabs = `<div class="cmp-rtabs" role="tablist" aria-label="旧約の本文">${tab('read', otReadTabLabel(), unit !== 'otcmp')}${tab('otcmp', TAB2_LABEL, unit === 'otcmp')}</div>`;
-    if (unit !== 'otcmp') return `${tabs}<div class="cmp-rctl">${otReadSelectHtml()}</div>`;
-    return `${tabs}<div class="cmp-rctl"><button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="比較する翻訳（ヘブライ語・手元の訳）を選ぶ">${otMenuLabelHtml()}</button><div class="cmp-tmenu" role="group" aria-label="比較する翻訳" hidden>${otMenuHtml()}</div></div>`;
-  }
-  /* #705：タブは2つ。'heb'・'mine' は「読む」のタブでその中身を選ぶ入口（「手元の訳を持ち込む」のボタンなど）として受ける */
-  function setOtLane(lane) {
-    if (!S.ot || (!['read', 'otcmp', 'heb', 'mine'].includes(lane))) return;
-    if (lane === 'heb' && !S.heb) return;   /* #730：ヘブライ語は赤版のアカウントだけ */
-    const nextRead = lane === 'heb' || lane === 'mine' ? lane : null;
-    const nextLane = lane === 'otcmp' ? 'otcmp' : 'read';
-    if (S.otLane === nextLane && (!nextRead || otReadNow() === nextRead)) return;
-    S.otLane = nextLane;
-    if (nextRead) otReadSave(nextRead);
-    renderLayout();
-  }
   /* ───────── #705：旧約の「○○を読む」で読むものの選択 ─────────
      新約の「○○を読む」（プルダウンで1つ選ぶ。タブ名は選んだものに追随）と同じ形。選べるのは、ヘブライ語／自分の訳文（取り込み・管理の面）／この章に取り込んだ訳（訳名ごと）。
      既定はヘブライ語。選択はこの端末だけに置く（compare_ot_read_v1）。新約の構成（cfg・アカウント同期）には入れない。
@@ -6254,7 +6148,6 @@
   function otReadName(k) { return k === 'heb' ? 'ヘブライ語' : k === 'mine' ? '手元の訳' : k === LXX_KEY ? LX.LABEL : k.startsWith('tr:') ? otTrName(k) : k.slice(5); }
   /* いまの章で出せる内蔵の訳（コード）。読めなかった訳は含めない */
   const otTrsNow = () => OT_TRS.filter((t) => S.otTr && S.otTr[t.code]).map((t) => t.code);
-  const otReadTabLabel = () => `${otReadName(otReadNow())}を読む`;
   function otReadSelectHtml() {
     const cur = otReadNow();
     const opt = (k, label) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(label)}</option>`;
@@ -6280,7 +6173,6 @@
     if (!S.ot || v === otReadNow()) return;
     if (v.startsWith('mine:')) mineViewSel = { key: mineChKey(), view: v.slice(5) };   /* 取り込んだ訳の面で、その訳を出す */
     otReadSave(v);
-    S.otLane = 'read';
     renderLayout();
   }
 
@@ -6397,10 +6289,13 @@
     const prev = S.lxxSel;
     S.lxxSel = wid || null;
     /* #775：スマホ幅では本文とパネルの「比較」が並ぶことがある。手前にある比較の面に出す */
-    const body = main.querySelector('.cmp-pane[data-unit="otcmp"] .cmp-body') || main.querySelector('.cmp-pane[data-unit="otread"] .cmp-body');
+    const cb = main.querySelector('.cmp-pane[data-unit="otcmp"] .cmp-body'), rb = main.querySelector('.cmp-pane[data-unit="otread"] .cmp-body');
+    /* #901：PC は中央の本文と右の「比較」が並ぶ。詳細は右に出し、語の印は両方に付ける。右の比べるものに七十人訳が無いときは中央に出す */
+    const body = cb && (isMobile() || !rb || cb.querySelector('[data-lxx-w]')) ? cb : rb;
     if (!body) return;
+    if (!isMobile()) main.querySelectorAll('[data-lxx-w]').forEach((x) => { const on = x.dataset.lxxW === S.lxxSel; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
     lxxDetail(body, { focus: !!wid, reveal: !!wid });
-    if (!wid && focus && prev) { const w = body.querySelector(`[data-lxx-w="${CSS.escape(prev)}"]`); if (w) w.focus({ preventScroll: true }); }
+    if (!wid && focus && prev) { const home = S.lxxFrom && S.lxxFrom.isConnected ? S.lxxFrom : body; const w = home.querySelector(`[data-lxx-w="${CSS.escape(prev)}"]`); if (w) w.focus({ preventScroll: true }); }
     if (wid) lxxEnsureVisible(body);
   }
   /* 押した語が詳細の帯に隠れるときだけ、見える位置まで本文を送る */
@@ -6808,10 +6703,10 @@
   function hideChrome() {
     panelOff();
     $('#cmp-h1').hidden = true;   /* 案内の画面は自分の大見出しを持つ */
-    S.look = false; root.classList.remove('is-look');
+    S.look = false;
     closeMemo({ focus: false });
     main.querySelectorAll('.cmp-memofab').forEach((b) => b.remove());
-    for (const id of ['#cmp-bar', '#cmp-look', '#cmp-lookup', '#cmp-span', '#cmp-mnav', '#cmp-hint', '#cmp-dockl']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
+    for (const id of ['#cmp-bar', '#cmp-lookup', '#cmp-span', '#cmp-mnav', '#cmp-hint', '#cmp-dockl']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
     main.className = 'cmp-main';
     main.style.cssText = '';
   }
@@ -6934,7 +6829,7 @@
     state: S, get config() { return cfg; }, setLayout, selectToken, selectVerse, visibleUnits, orderedMats, readNow,
     /* ジャンルごとの、今の箇所で選べる単位（#603） */
     genres: () => GENRES.map((g) => ({ id: g.id, label: g.label, units: g.units.filter(unitAvailable) })),
-    /* #615：インスペクタの面の番号（無ければ -1）と、その中身 */
+    /* 右の面の番号（閉じていれば -1）と、その中身 */
     inspector: () => ({ idx: inspIdx(), tab: cfg.insp.tab, dist: cfg.insp.dist, unit: inspIdx() >= 0 ? inspUnit() : null }),
   };
 })();

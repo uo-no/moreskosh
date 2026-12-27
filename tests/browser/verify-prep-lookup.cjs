@@ -28,7 +28,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
-const { openLookup, closeTab } = require('./lib/prep-mobile-nav.cjs');
+const { openLookup, closeTab, pcTab } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -162,7 +162,7 @@ async function flow(browser, base, w, h) {
     /* 起動時の #t= は語を選ぶだけなので、本文の語を押して選び直す */
     const tid = await page.evaluate(() => { const s = window.__compare.state; return String(Number(s.byVid.get(s.selVid).tokenId)); });
     const entry = mob ? '#cmp-pn .cmp-card.is-open' : '.cmp-card.is-open';   /* #776：スマホはパネルの「辞書」のカード */
-    if (mob) await tap(page, `.cmp-pane [data-token-id="${tid}"]`);
+    if (mob) await tap(page, `.cmp-pane [data-token-id="${tid}"]`); else { await pcTab(page, 'dict'); await wsReady(page); }   /* #901：PC の辞書は右の面のタブ */
     await page.waitForSelector(`${entry} [data-lk="run-token"]`, { timeout: 20000 });
     await page.waitForTimeout(400);
     const start = await st(page);
@@ -231,15 +231,16 @@ async function flow(browser, base, w, h) {
     await openRow(4);
     let s = await st(page);
     const hit = await page.evaluate(() => { const x = window.__compare.state; const t = x.byVid.get(x.selVid); return t && t.lemma; });
-    ok('L6 その節の1節ずつの面・当たった語の選択', (mob ? !s.pn : s.units.includes('text')) && !s.look && s.ref !== start.ref && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
+    ok('L6 その節の本文・当たった語の選択（PC は右に結果が残る。#901）', (mob ? !s.pn && !s.look : s.units.join() === 'read,lookup' && s.look) && s.ref !== start.ref && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
     const backs = await page.$$eval('[data-act="link-back"], [data-lk="back"]', (a) => a.filter((x) => x.offsetParent).length);
     ok('L6 戻る操作は1つ', backs === 1, String(backs));
     await sh('05-compare');
     await page.reload(); await wsReady(page);
     ok('L7 再読み込みしても戻り先が残る', (await st(page)).back === s.back && !!s.back, s.back);
     await tap(page, '[data-act="link-back"]'); await page.waitForTimeout(300); await wsReady(page);
+    await page.waitForFunction(() => window.__compare.state.selVid, null, { timeout: 8000 }).catch(() => {});
     s = await st(page);
-    ok('L7 戻ると元の箇所・語・本文のタブ', s.ref === start.ref && s.sel === start.sel && JSON.stringify(s.units) === JSON.stringify(start.units) && !s.back && (mob ? s.pn === 'lookup' : !s.pn), JSON.stringify(s));
+    ok('L7 戻ると元の箇所・語・本文のタブ', s.ref === start.ref && s.sel === start.sel && s.units[0] === start.units[0] && !s.back && (mob ? s.pn === 'lookup' : !s.pn), JSON.stringify(s));
 
     /* 履歴から再実行 → 開く → 結果へ戻る → 元の箇所へ */
     await openLookup(page);
@@ -262,13 +263,14 @@ async function flow(browser, base, w, h) {
     await openLookup(page);
     await page.waitForSelector('.cmp-lk-r');
     ok('L8 結果に戻ると続きから', (await page.$eval('#cmp-lookup', (e) => e.scrollTop)) > 100, String(await page.$eval('#cmp-lookup', (e) => e.scrollTop)));
-    ok('L8 結果の「← 戻る」は元の箇所', (await text(page, '[data-lk="back"]')).trim() === '← 戻る' && /ヨハネの福音書 1:1–5へ戻る/.test(await page.getAttribute('[data-lk="back"]', 'aria-label')));
+    const BACK = mob ? '[data-lk="back"]' : '#cmp-bar [data-act="link-back"]';   /* #901：PC は結果と本文が並ぶので、戻る操作は箇所バーの1つ */
+    if (mob) ok('L8 結果の「← 戻る」は元の箇所', (await text(page, '[data-lk="back"]')).trim() === '← 戻る' && /ヨハネの福音書 1:1–5へ戻る/.test(await page.getAttribute('[data-lk="back"]', 'aria-label')));
     await openRow(2);
     await openLookup(page);
-    await page.waitForSelector('[data-lk="back"]');
-    await page.click('[data-lk="back"]'); await page.waitForTimeout(300); await wsReady(page);
+    await page.waitForSelector(BACK);
+    await page.click(BACK); await page.waitForTimeout(300); await wsReady(page);
     s = await st(page);
-    ok('L6 続けて開いても、1回で元の箇所・語へ戻る', s.ref === start.ref && s.sel === start.sel && !!s.look === mob && !s.back, JSON.stringify(s));
+    ok('L6 続けて開いても、1回で元の箇所・語へ戻る', s.ref === start.ref && s.sel === start.sel && !!s.look && !s.back, JSON.stringify(s));
 
     /* 保存・名前・別の箇所での再適用 */
     /* 本文で別の語を選んでから「調べる」へ：その語の組み立てが出る。前の結果も開ける */

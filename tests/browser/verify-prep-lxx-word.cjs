@@ -53,7 +53,7 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
   const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
   const tap = async (page, id) => { await page.click(`[data-lxx-w="${id}"]`); await page.waitForFunction(() => !document.querySelector('[data-lxx-s="wait"]')); await page.waitForTimeout(50); };
   const see = (page) => page.evaluate(() => { const d = document.querySelector('.cmp-lxx-d'); if (!d) return null; const q = (s) => [...d.querySelectorAll(s)];
-    return { src: d.dataset.lxxSrc, w: d.querySelector('.cmp-lxx-dw').textContent, at: d.querySelector('.red-d-at').textContent, dt: q('dt').map((x) => x.textContent).join(), dd: q('dd').map((x) => x.textContent.trim()), h: q('h3').map((x) => x.textContent).join(), s: q('[data-lxx-s]').map((x) => x.dataset.lxxS).join(), sense: q('.cmp-lxx-sg li b').map((x) => x.textContent), link: q('.cmp-lxx-sg a').map((x) => x.getAttribute('href')).join(), t: d.textContent, on: [...document.querySelectorAll('[data-lxx-w].on')].map((x) => x.dataset.lxxW).join() }; });
+    return { src: d.dataset.lxxSrc, w: d.querySelector('.cmp-lxx-dw').textContent, at: d.querySelector('.red-d-at').textContent, dt: q('dt').map((x) => x.textContent).join(), dd: q('dd').map((x) => x.textContent.trim()), h: q('h3').map((x) => x.textContent).join(), s: q('[data-lxx-s]').map((x) => x.dataset.lxxS).join(), sense: q('.cmp-lxx-sg li b').map((x) => x.textContent), link: q('.cmp-lxx-sg a').map((x) => x.getAttribute('href')).join(), t: d.textContent, on: [...new Set([...document.querySelectorAll('[data-lxx-w].on')].map((x) => x.dataset.lxxW))].join() }; });
   /* 章の中で条件に合う最初の語 */
   const find = (b, c, f) => { for (const v of LXX(b, c).verses) { const i = v.w.findIndex(f); if (i >= 0) return `${c}:${v.v}/${i}`; } return null; };
   const labels = (s) => J(`assets/data/igsd/lemmas/${s}.json`).senses.map((x) => x.label).join();
@@ -74,9 +74,9 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
     check('A 真の代名詞：語義の欄は出ない', /^代名詞/.test(s.dd[1]) && !s.s);
     /* 閉じる */
     await page.click('.cmp-lxx-d [data-lxx-d="close"]');
-    check('B 閉じると詳細も語の印も消え、元の語へ戻る', !(await see(page)) && !(await page.$('[data-lxx-w].on')) && await page.evaluate(() => !!document.activeElement.dataset.lxxW));
+    check('B 閉じると詳細も語の印も消え、元の語（押した面）へ戻る', !(await see(page)) && !(await page.$('[data-lxx-w].on')) && await page.evaluate(() => !!document.activeElement.dataset.lxxW && document.activeElement.closest('.cmp-pane').dataset.idx === '0'));
     await page.keyboard.press('ArrowRight'); const at = await page.evaluate(() => document.activeElement.dataset.lxxW); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
-    check('B キーボード：→で次の語、Enter で開き、Esc で閉じる。Tab の止まり場は1つ', (await see(page)).on === at && (await page.$$('[data-lxx-w][tabindex="0"]')).length === 1);
+    check('B キーボード：→で次の語、Enter で開き、Esc で閉じる。Tab の止まり場は面ごとに1つ', (await see(page)).on === at && (await page.$$('.cmp-pane[data-idx="0"] [data-lxx-w][tabindex="0"]')).length === 1);
     await page.keyboard.press('Escape'); check('B Esc で閉じる', !(await see(page)));
     await tap(page, '1:1/4'); await page.click('[data-lxx-w="1:1/4"]'); check('B 同じ語をもう一度押すと閉じる', !(await see(page)));
     check('A エラーなし', !page.errors.length, page.errors.join('|')); await ctx.close();
@@ -123,23 +123,25 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
       const { ctx, page } = await open('/prep/gen/1-1-3', { route: (c) => c.route(re, (r) => r.fulfill({ status: 500, body: '' })) });
       await tap(page, '1:1/4'); const s = await see(page);
       check(`C ${label}を読めないとき：見出し語と形態は出て、語義は「読み込めませんでした」（未割り当てとは出さない）`, s.dd.length === 2 && s.s === 'fail' && /語義を読み込めませんでした/.test(s.t) && !/未割り当て/.test(s.t), s.t.slice(0, 90));
-      await ctx.unroute(re); await page.click('[data-lxx-w="1:1/4"]'); await tap(page, '1:1/4');
+      await ctx.unroute(re); await page.click('[data-lxx-w="1:1/4"]'); await tap(page, '1:1/4'); await page.waitForSelector('[data-lxx-s="senses"]', { timeout: 5000 }).catch(() => {});   /* 取り直しが終わるまで待つ */
       check(`C ${label}：開き直すと読み直す`, (await see(page)).s === 'senses'); await ctx.close();
     }
   };
   const partD = async () => {
-    {   /* 相互参照を足し終える前に語を押したとき（描画の途中の競合） */
-      let go; const held = new Promise((r) => { go = r; });
-      const { ctx, page } = await open('/prep/gen/1-1-3', { route: (c) => c.route(/cross-references[^?]*GEN\.json|xref[^?]*GEN\.json/i, async (r) => { await held; await r.continue(); }) });
-      const before = await page.$('.cmp-xr-sec');
-      await tap(page, '1:1/4'); go(); await page.waitForSelector('.cmp-xr-sec', { timeout: 10000 }); await page.waitForTimeout(100);
-      check('D 相互参照が後から足されても、詳細は本文の末尾のまま', !before && await page.$eval('.cmp-pane .cmp-body', (b) => b.lastElementChild.matches('.cmp-lxx-d')));
+    {   /* #901：右の「比較」に七十人訳があれば詳細は右に1つ、無ければ（ほかのタブのとき）中央に出る。語の印は両方の面に付く */
+      const { ctx, page } = await open('/prep/gen/1-1-3');
+      await tap(page, '1:1/4');
+      const a = await page.evaluate(() => ({ on: document.querySelectorAll('[data-lxx-w].on').length, at: [...document.querySelectorAll('.cmp-lxx-d')].map((d) => d.closest('.cmp-pane').dataset.unit).join() }));
+      check('D 中央の語を押すと、詳細は右の「比較」に1つ出て、語の印は両方の面に付く', a.on === 2 && a.at === 'otcmp', JSON.stringify(a));
+      await page.click('.cmp-itab[data-itab="xref"]'); await settle(page); await page.waitForSelector('.cmp-pane[data-insp="1"] .cmp-link-i', { timeout: 10000 });
+      await tap(page, '1:1/2');
+      check('D 右が「関連」のときは、詳細は中央の本文の末尾に出る', await page.$eval('.cmp-pane[data-idx="0"] .cmp-body', (b) => b.lastElementChild.matches('.cmp-lxx-d')).catch(() => false));
       await ctx.close();
     }
-    const { ctx, page } = await open('/prep/deu/13-1-5', { owner: true }); await page.click('[data-otlane="otcmp"]'); await settle(page);
+    const { ctx, page } = await open('/prep/deu/13-1-5', { owner: true }); await page.click('.cmp-itab[data-itab="cmp"]'); await settle(page);
     const id = await page.$eval('.cmp-lxx-row[data-v="1"] [data-lxx-w]', (x) => x.dataset.lxxW);
     await tap(page, id); check('D 1節ずつの面でも同じ詳細が出る', !!(await see(page)));
-    await page.click('.red-w[data-red-w]'); await page.waitForTimeout(150);
+    await page.click('.cmp-pane[data-unit="otcmp"] .red-w[data-red-w]'); await page.waitForTimeout(150);
     check('D ヘブライ語の語を押すと入れ替わる', !(await see(page)) && (await page.$$('.red-detail')).length === 1 && !(await page.$('[data-lxx-w].on')));
     await tap(page, id); check('D 七十人訳の語へ戻すとヘブライ語の詳細は閉じる', !!(await see(page)) && (await page.$$('.red-detail')).length === 1 && !(await page.$('.red-w.on')));
     await shot(page, 'pc-deu-13-compare');

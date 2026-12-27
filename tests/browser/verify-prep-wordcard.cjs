@@ -30,7 +30,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { openTab, closeTab, openLookup, closeLookup, openCollected } = require('./lib/prep-mobile-nav.cjs');
+const { openTab, closeTab, openLookup, closeLookup, openCollected, pcTab } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -266,7 +266,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     if (touch) { await wcReady(page); await closeTab(page); }
     const st = () => page.evaluate(() => {
       const s = window.__compare.state;
-      const body = [...document.querySelectorAll('#cmp-main > .cmp-pane .cmp-body')].find((b) => b.scrollHeight > b.clientHeight + 40) || document.querySelector('.cmp-pane .cmp-body');
+      const body = document.querySelector('#cmp-main > .cmp-pane[data-idx="0"] .cmp-body');
       const panel = document.getElementById('cmp-lookup'), pill = document.querySelector('#cmp-bar .cmp-place-b');
       const vis = (e) => !!e && !e.hidden && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0;
       return { url: location.pathname, sel: s.selVid, verse: s.selVerse, mats: window.__compare.orderedMats().join(), units: window.__compare.visibleUnits().join(), top: body ? body.scrollTop : -1,
@@ -282,7 +282,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     const b = await st();
     await shot(page, `k-${w}-lookup`);
     check(`K ${w}：「調べる」（スマホはパネルの「検索」。#775）で調べる面が出る（箇所と選択中の語を示し、検索への入口がある）。スマホは本文が見えたまま。横にあふれない`,
-      b.panel && b.main === touch && !b.pill && /ヨハネの福音書 1:1–5/.test(b.text) && /λόγος（1節）/.test(b.text) && /この語を Greekn で検索/.test(b.text) && b.over <= 0, JSON.stringify(b));
+      b.panel && b.main && !b.pill && /ヨハネの福音書 1:1–5/.test(b.text) && /λόγος（1節）/.test(b.text) && /この語を Greekn で検索/.test(b.text) && b.over <= 0, JSON.stringify(b));
     if (touch) {
       await openCollected(page); await page.waitForTimeout(300);
       const c = await page.evaluate(() => ({ row: !!document.getElementById('cmp-pn'), panel: !document.getElementById('cmp-lookup').hidden, units: window.__compare.visibleUnits().join() }));
@@ -291,7 +291,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
       const d = await st();
       check(`K ${w}：読むへ戻ると「調べる」の状態のまま`, d.panel && d.url === a.url, JSON.stringify(d));
     }
-    await closeLookup(page);
+    if (touch) await closeLookup(page); else { await pcTab(page, 'dict'); await wsReady(page); }   /* #901：PC は右の面のタブを戻す（本文はずっと見えている） */
     await page.waitForTimeout(200);
     const e = await st();
     check(`K ${w}：「本文」へ戻ると、箇所・材料・面が同じ`, !e.panel && e.main && e.url === a.url && e.mats === a.mats && e.units === a.units, JSON.stringify({ a, e }));
@@ -411,7 +411,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await tapWord(page, LOGOS);
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open'), null, { timeout: 15000 }).catch(() => {});
     const pc = await page.evaluate(() => ({ hidden: !document.getElementById('cmp-pn'), open: (document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open') || {}).dataset?.vid, search: document.querySelectorAll('#cmp-bar [data-act="search"]').length, seg: [...document.querySelectorAll('#cmp-bar .cmp-look-b')].map((b) => b.textContent).join(), nav: getComputedStyle(document.getElementById('cmp-mnav')).display }));
-    check('W12 PC：語を押すと右の面の語義が開き、パネルは出ない。上部バーは検索ボタンでなく［本文｜調べる］（#738）', pc.open === LOGOS && pc.hidden && pc.search === 0 && pc.seg === '本文,調べる' && pc.nav === 'none', JSON.stringify(pc));
+    check('W12 PC：語を押すと右の面の語義が開き、パネルは出ない。上部バーに検索ボタンも［本文｜調べる］も無い（#901：検索は右の面のタブ）', pc.open === LOGOS && pc.hidden && pc.search === 0 && pc.seg === '' && pc.nav === 'none', JSON.stringify(pc));
     await shot(page, 'pc-1-unchanged');
     /* スマホで開いていたパネルは PC 幅で閉じる */
     await page.setViewportSize(MOB);

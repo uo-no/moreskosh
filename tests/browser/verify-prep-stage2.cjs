@@ -19,13 +19,13 @@
  *   B4. 読む⇄比較で、選んだ節・選んだ語・箇所が保たれる
  *  C. プリセットと完成画面
  *   C1. 各問の下に効果の1行「選ぶと、最初の画面に○○が置かれます」（選択に追従）
- *   C2. 対応表（5通り）→ 構成の mats（最大3）・開く面（m.lane）・右の面の最初のタブ（insp.tab）
+ *   C2. 対応表（5通り）→ 構成の mats（最大3）・開く面（m.lane）・右の面の最初のタブ（insp.tab。#901：訳を並べて始める人は「比較」）
  *   C3. Q1 で選ばなかった言語は置かない。ギリシャ語なし → 語義チップ・語を起点にする調べ方を出さない
  *   C4. 完成画面：見出し・ヨハネ 1:1 の見本（比較の人＝縦に重ねた材料／読むの人＝本文の書き出し）・λόγος の選択と語義1行・
  *       置いたものだけのチップ・調べ方の名前・注記・「登録して開く」と下の1行・「答えを変える」（回答を保って Q1 へ）・値段を出さない
  *   C5. 登録の後：「登録して開く」から登録して戻ると、トライアルを始めてホームを通さずワークスペース（/prep/jhn/1）へ。続きの箇所があればそこへ
  *   C6. ワークスペース：持ち込んだ訳の列は取り込む前は空欄の場所として出る。取り込みの案内は1回だけ
- *   C7. PC：右の面の最初のタブ（tool → 分布）。語を選ぶ前は最初の節の語が対象
+ *   C7. PC：右の面を分布で終えた構成は分布で開く。語を選ぶ前は最初の節の語が対象
  *   C8. 旧回答（look）の完了済み回答でも完成画面が壊れない
  *
  * 実行：node tests/browser/verify-prep-stage2.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -271,14 +271,14 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
 
     /* ───────── C：はじめの3問 ───────── */
     const CASES = [
-      { name: 'tool＋取り込む', a: { langs: ['ja', 'grc'], imp: 'yes', side: 'tool' }, mats: ['greek', 'slot:imp', 'tr:JA1955'], lane: 'text', tab: 'dist', ways: ['この語義の用例だけ', '著者別の分布', '同じ構文の用例'] },
-      { name: 'tool＋あとで', a: { langs: ['ja', 'grc'], imp: 'later', side: 'tool' }, mats: ['greek', 'slot:imp', 'tr:JA1955'], lane: 'text', tab: 'dist' },
-      { name: 'paper＋取り込む', a: { langs: ['ja', 'grc'], imp: 'yes', side: 'paper' }, mats: ['slot:imp', 'greek', 'slot:own'], lane: 'text', tab: 'dict', ways: ['この語義の用例だけ', 'この箇所の相互参照・並行箇所'] },
+      { name: 'tool＋取り込む', a: { langs: ['ja', 'grc'], imp: 'yes', side: 'tool' }, mats: ['greek', 'slot:imp', 'tr:JA1955'], lane: 'text', tab: 'cmp', ways: ['この語義の用例だけ', '著者別の分布', '同じ構文の用例'] },
+      { name: 'tool＋あとで', a: { langs: ['ja', 'grc'], imp: 'later', side: 'tool' }, mats: ['greek', 'slot:imp', 'tr:JA1955'], lane: 'text', tab: 'cmp' },
+      { name: 'paper＋取り込む', a: { langs: ['ja', 'grc'], imp: 'yes', side: 'paper' }, mats: ['slot:imp', 'greek', 'slot:own'], lane: 'text', tab: 'cmp', ways: ['この語義の用例だけ', 'この箇所の相互参照・並行箇所'] },
       { name: 'paper＋あとで', a: { langs: ['ja', 'grc'], imp: 'later', side: 'paper' }, mats: ['tr:JA1955', 'greek', 'slot:own'], lane: 'read', tab: 'dict' },
-      { name: 'see＋取り込む', a: { langs: ['ja', 'grc'], imp: 'yes', side: 'see' }, mats: ['slot:imp', 'greek'], lane: 'text', tab: 'dict', ways: ['この語義の用例だけ'] },
+      { name: 'see＋取り込む', a: { langs: ['ja', 'grc'], imp: 'yes', side: 'see' }, mats: ['slot:imp', 'greek'], lane: 'text', tab: 'cmp', ways: ['この語義の用例だけ'] },
       { name: 'see＋あとで', a: { langs: ['ja', 'grc'], imp: 'later', side: 'see' }, mats: ['tr:JA1955', 'greek'], lane: 'read', tab: 'dict' },
       { name: '英語だけ＋see＋あとで', a: { langs: ['en'], imp: 'later', side: 'see' }, mats: ['tr:WEB'], lane: 'read', tab: 'dict', ways: [] },
-      { name: '日本語だけ＋paper＋取り込む', a: { langs: ['ja'], imp: 'yes', side: 'paper' }, mats: ['slot:imp', 'slot:own', 'tr:JA1955'], lane: 'text', tab: 'dict', ways: ['この箇所の相互参照・並行箇所'] },
+      { name: '日本語だけ＋paper＋取り込む', a: { langs: ['ja'], imp: 'yes', side: 'paper' }, mats: ['slot:imp', 'slot:own', 'tr:JA1955'], lane: 'text', tab: 'cmp', ways: ['この箇所の相互参照・並行箇所'] },
     ];
     for (const c of CASES) {
       const ctx = await guestContext(browser);
@@ -303,7 +303,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       if (!grc) check(`C3 ${c.name}：ギリシャ語なし → 原語・語義・分布のチップを出さない`, !chips.some((x) => ['原語', '語義', '分布'].includes(x)) && !(cfg.mats || []).includes('greek'), JSON.stringify(chips));
       if (!c.a.langs.includes('en')) check(`C3 ${c.name}：選ばなかった英語は置かない`, !(cfg.mats || []).includes('tr:WEB'));
       if (c.name === 'tool＋取り込む') {
-        check('C4 チップは置いたものだけ（開く面・列・右の面のタブ）', JSON.stringify(chips) === JSON.stringify(['1節ずつの比較', '原語', '手元の訳', '口語訳', '分布']), JSON.stringify(chips));
+        check('C4 チップは置いたものだけ（開く面・列・右の面のタブ）', JSON.stringify(chips) === JSON.stringify(['1節ずつの比較', '原語', '手元の訳', '口語訳']), JSON.stringify(chips));
         const done = await page.evaluate(() => ({
           h: document.querySelector('#st-done-h').textContent.trim(),
           note: [...document.querySelectorAll('#st-done .st-note')].map((x) => x.textContent.trim()),
@@ -374,7 +374,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
     }
     /* C7：PC の右の面の最初のタブ */
     {
-      const ctx = await acctContext(browser, { mobile: false, init: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['text', 'insp'], uiv: 615, rv: 666, mats: ['greek', 'slot:imp', 'tr:JA1955'], read: 'greek', matsKeep: true, insp: { tab: 'dist', dist: 'author', distPicked: true }, m: { lane: 'text', text: 'text' } }) } });
+      const ctx = await acctContext(browser, { mobile: false, init: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['read', 'insp'], uiv: 901, rv: 666, mats: ['greek', 'slot:imp', 'tr:JA1955'], read: 'greek', matsKeep: true, insp: { tab: 'dist', dist: 'author', distPicked: true }, m: { lane: 'text', text: 'text' } }) } });
       const page = await ctx.newPage();
       page.on('pageerror', (e) => errors.push(e.message));
       await openWs(page, base + '/prep/jhn/1');

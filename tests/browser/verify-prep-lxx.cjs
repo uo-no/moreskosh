@@ -62,10 +62,11 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
     return { ctx, page };
   }
   const READ = { compare_ot_read_v1: 'lxx:swete' };
-  const toCmp = async (page) => { if (await page.$('#cmp-pn')) await openTab(page, 'cmp'); else await page.click('[data-otlane="otcmp"]'); await settle(page); };   /* スマホ幅はパネルの「比較」（#775） */
+  const toCmp = async (page) => { if (await page.$('#cmp-pn')) await openTab(page, 'cmp'); else await page.click('.cmp-itab[data-itab="cmp"]'); await settle(page); };   /* スマホ幅はパネルの「比較」（#775） */
   const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
   /* 画面の行：節ごとの { v, main: [{ s, id, t, n }], before: [...], after: [...] } */
-  const rows = (page) => page.$$eval('.cmp-pane .cmp-verse[data-v]', (secs) => secs.map((s) => {
+  const CMP = '.cmp-pane[data-unit="otcmp"]';   /* #901：PC は中央の本文と右の「比較」が同時に出る */
+  const rows = (page, q = '.cmp-pane[data-idx="0"]') => page.$$eval(q + ' .cmp-verse[data-v]', (secs) => secs.map((s) => {
     const cell = s.querySelector('.cmp-lxx-row');
     const kids = [...cell.parentElement.children];
     const at = kids.indexOf(cell);
@@ -82,7 +83,7 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
     const { ctx, page } = await open(`/prep/${b.toLowerCase()}/${c}`, { store: READ });
     const read = await rows(page);
     await toCmp(page);
-    const cmp = await rows(page);
+    const cmp = await rows(page, CMP);
     const to = mapOf(b); const verses = Object.keys(J(`assets/data/compare-ruler/JA1955/${b}.json`).chapters[String(c)]).map(Number).filter((n) => n > 0);
     const files = {}; const get = (id) => { const [f, v] = id.split(':'); files[f] = files[f] || LXX(b, f); return files[f].verses.find((x) => x.v === v); };
     const bad = []; const shown = new Set(); let none = 0;
@@ -123,8 +124,8 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
   /* ── B. 案内・出典・底本 ── */
   {
     const T = await (async () => { const { ctx, page } = await open('/prep/gen/1-1-3', { store: READ }); const t = await page.evaluate(() => window.CompareLxx.TEXT);
-      const see = await page.evaluate(() => ({ g: document.querySelector('.cmp-lxx-guide').textContent, c: document.querySelector('.cmp-lxx-credit').textContent, tab: document.querySelector('[data-otlane="read"]').textContent, base: !!document.querySelector('.cmp-lxx-base'), href: document.querySelector('.cmp-lxx-credit a').getAttribute('href') }));
-      check('B 創世記：面の上に案内、下に出典の短い形とリンク。タブは「七十人訳（LXX）を読む」', see.g === t.guide && see.c.startsWith(t.credit) && see.href === '/about-lxx' && see.tab === '七十人訳（LXX）を読む' && !see.base && /Swete版/.test(see.g), JSON.stringify(see));
+      const see = await page.evaluate(() => ({ g: document.querySelector('.cmp-lxx-guide').textContent, c: document.querySelector('.cmp-lxx-credit').textContent, tab: document.querySelector('.cmp-otread-sel').value, base: !!document.querySelector('.cmp-lxx-base'), href: document.querySelector('.cmp-lxx-credit a').getAttribute('href') }));
+      check('B 創世記：面の上に案内、下に出典の短い形とリンク。プルダウンは七十人訳', see.g === t.guide && see.c.startsWith(t.credit) && see.href === '/about-lxx' && see.tab === 'lxx:swete' && !see.base && /Swete版/.test(see.g), JSON.stringify(see));
       await shot(page, 'pc-gen-1-read'); await ctx.close(); return t; })();
     const e = await open('/prep/ecc/1-1-5', { store: READ });
     const ee = await e.page.evaluate(() => ({ b: document.querySelector('.cmp-lxx-base').textContent, g: document.querySelector('.cmp-lxx-guide').textContent, c: document.querySelector('.cmp-lxx-credit').textContent }));
@@ -134,7 +135,7 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
     check('B 伝道者の書：1節ずつの行の札は「七十人訳（GLAUx本文）」、面の先頭に底本の違い', (await e.page.$$eval('.cmp-lxx-row .cmp-tr-tag', (x) => x.every((y) => y.textContent === '七十人訳（GLAUx本文）'))) && !!(await e.page.$('.cmp-lxx-base')));
     await e.ctx.close();
     const d = await open('/prep/dan/12-4-6', { store: READ });
-    check('B ダニエル12:4–6：補った節だけに印。出典に補った本文の行が足される', (await d.page.$$eval('.cmp-lxx-v', (x) => x.map((y) => !!y.querySelector('.cmp-lxx-sup')).join())) === 'false,true,true' && (await d.page.$eval('.cmp-lxx-credit', (x) => x.textContent)).includes(T.creditSupplied));
+    check('B ダニエル12:4–6：補った節だけに印。出典に補った本文の行が足される', (await d.page.$$eval('.cmp-pane[data-idx="0"] .cmp-lxx-v', (x) => x.map((y) => !!y.querySelector('.cmp-lxx-sup')).join())) === 'false,true,true' && (await d.page.$eval('.cmp-lxx-credit', (x) => x.textContent)).includes(T.creditSupplied));
     await shot(d.page, 'pc-dan-12-read'); 
     await d.page.goto(base + '/about-lxx');
     const info = await d.page.evaluate(() => ({ t: document.body.innerText, links: [...document.querySelectorAll('a')].map((a) => a.href) }));
@@ -147,8 +148,8 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
   {
     const nt = await open('/prep/luk/1-1-2');
     check('C 新約では取得しない', nt.page.lxx.length === 0); await nt.ctx.close();
-    const { ctx, page } = await open('/prep/gen/1-1-3');
-    check('C 旧約を開いただけ（口語訳を読む）では取得しない。既定の「読む」は口語訳のまま', page.lxx.length === 0 && (await page.textContent('[data-otlane="read"]')) === '口語訳を読む');
+    const { ctx, page } = await open('/prep/gen/1-1-3', { store: { compare_config_v1: { layout: '2h', panes: ['read', 'insp'], uiv: 901, rv: 666, insp: { tab: 'xref' } } } });
+    check('C 旧約を開いただけ（口語訳を読む・右は「比較」以外）では取得しない。既定の「読む」は口語訳のまま', page.lxx.length === 0 && (await page.$eval('.cmp-otread-sel', (e) => e.value)) === 'tr:JA1955');
     await toCmp(page);
     check('C 1節ずつを開くと、対応表とその章だけを取得する', page.lxx.slice().sort().join() === 'GEN/1.json,versemap.json', page.lxx.join());
     const tags = () => page.$$eval('.cmp-verse[data-v="1"] .cmp-tr-tag', (x) => x.map((y) => y.textContent).join());
@@ -159,7 +160,7 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
     page.lxx.length = 0; await page.reload(); await settle(page); await toCmp(page);
     check('C 外した選択は端末に残り、外している間は取得しない', !(await page.$('.cmp-lxx-row')) && page.lxx.length === 0);
     for (const k of ['tr:JA1955', 'tr:BUN']) { if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane .cmp-tmenu-b'); if (k === 'tr:JA1955') { await page.click('input[name="cmp-otmat"][value="lxx:swete"]'); await settle(page); if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane .cmp-tmenu-b'); } await page.click(`input[name="cmp-otmat"][value="${k}"]`); await settle(page); }
-    check('C 七十人訳だけにもできる（札なし）', (await page.$$('.cmp-ot-tr')).length === 0 && (await page.$$('.cmp-lxx-row')).length === 3 && (await tags()) === '');
+    check('C 七十人訳だけにもできる（札なし）', (await page.$$(CMP + ' .cmp-ot-tr')).length === 0 && (await page.$$(CMP + ' .cmp-lxx-row')).length === 3 && (await tags()) === '');
     await ctx.close();
   }
 
@@ -167,9 +168,9 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
   for (const [label, re] of [['章のデータ', /lxx-swete\/PSA\/151\.json/], ['対応表', /lxx-swete\/versemap\.json/]]) {
     const { ctx, page } = await open('/prep/psa/150', { store: READ, route: (c) => c.route(re, (r) => r.fulfill({ status: 500, body: '' })) });
     const t = await page.textContent('.cmp-pane .cmp-body');
-    check(`D ${label}を読めないとき：読む面に失敗の文。材料は選び直せる`, /七十人訳を読み込めませんでした/.test(t) && !(await page.$('.cmp-lxx-row')) && !!(await page.$('.cmp-otread-sel option[value="tr:JA1955"]')));
+    check(`D ${label}を読めないとき：読む面に失敗の文。材料は選び直せる`, /七十人訳を読み込めませんでした/.test(t) && !(await page.$('.cmp-pane[data-idx="0"] .cmp-lxx-row')) && !!(await page.$('.cmp-otread-sel option[value="tr:JA1955"]')));
     await toCmp(page);
-    const s = await page.evaluate(() => ({ ja: [...document.querySelectorAll('.cmp-ot-tr[data-code="JA1955"]')].filter((x) => x.textContent.length > 8).length, lx: [...document.querySelectorAll('.cmp-lxx-row')].map((x) => x.textContent), none: document.querySelectorAll('[data-lxx="none"]').length, t: document.querySelector('.cmp-body').textContent }));
+    const s = await page.evaluate(() => ({ ja: [...document.querySelectorAll('.cmp-ot-tr[data-code="JA1955"]')].filter((x) => x.textContent.length > 8).length, lx: [...document.querySelectorAll('.cmp-pane[data-unit="otcmp"] .cmp-lxx-row')].map((x) => x.textContent), none: document.querySelectorAll('[data-lxx="none"]').length, t: document.querySelector('.cmp-pane[data-unit="otcmp"] .cmp-body').textContent }));
     check(`D ${label}を読めないとき：1節ずつでは口語訳などはそのまま出て、七十人訳の行は「読み込めませんでした」（対応なしとは出さない）`, s.ja === 6 && s.lx.length === 6 && s.lx.every((x) => /読み込めませんでした/.test(x)) && s.none === 0 && /ほかの行はそのまま使えます/.test(s.t) && !page.errors.length);
     if (label === '章のデータ') await shot(page, 'pc-psa-150-fail');
     await ctx.close();
@@ -180,10 +181,10 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
     const ja = J('translations/JA1955/DEU/13.json').verses;
     const { ctx, page } = await open('/prep/deu/13-1-5', { owner: true, store: { compare_texts_v2: { 'DEU.13': { 試し訳: { label: '試し訳', verses: { 1: '試しの1節', 2: '試しの2節' }, updated: 1 } } } } });
     await toCmp(page);
-    const b = await page.$eval('.cmp-verse[data-v="1"]', (s) => ({ order: [...s.querySelectorAll('.cmp-tr-tag')].map((x) => x.textContent), heb: (s.querySelector('.red-vh') || {}).textContent, ja: s.querySelector('[data-code="JA1955"]').textContent, lx: s.querySelector('.cmp-lxx-t').textContent }));
+    const b = await page.$eval(CMP + ' .cmp-verse[data-v="1"]', (s) => ({ order: [...s.querySelectorAll('.cmp-tr-tag')].map((x) => x.textContent), heb: (s.querySelector('.red-vh') || {}).textContent, ja: s.querySelector('[data-code="JA1955"]').textContent, lx: s.querySelector('.cmp-lxx-t').textContent }));
     check('E 申命記13:1：ヘブライ語（13:2）・口語訳・文語訳・七十人訳が同じブロックに並ぶ', b.order.slice(0, 4).join() === 'ヘブライ語,口語訳,文語訳,七十人訳（Swete版）' && /13:2/.test(b.heb) && b.ja.includes(ja['1']) && b.lx === text(LXX('DEU', 13).verses.find((v) => v.v === '1')), JSON.stringify(b).slice(0, 200));
     await page.click('.cmp-vh[data-v="3"]');
-    check('E 節の番号を押すと、七十人訳の行も選んだ節になる（節単位の記録は従来の仕組み）', await page.$eval('.cmp-lxx-row[data-v="3"]', (x) => x.classList.contains('cmp-vsel')));
+    check('E 節の番号を押すと、七十人訳の行も選んだ節になる（節単位の記録は従来の仕組み）', await page.$eval(CMP + ' .cmp-lxx-row[data-v="3"]', (x) => x.classList.contains('cmp-vsel')));
     await shot(page, 'pc-deu-13-compare'); await ctx.close();
     const p = await open('/prep/psa/51-1-4'); await toCmp(p.page); await shot(p.page, 'pc-psa-51-compare'); await p.ctx.close();
     const q = await open('/prep/est/3-12-15'); await toCmp(q.page); await shot(q.page, 'pc-est-3-compare'); await q.ctx.close();

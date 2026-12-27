@@ -341,7 +341,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
     {
       const { ctx, page } = await open(browser, `${base}/prep/eph/1-3-14`, { vp: PC });
       const p = await page.evaluate(() => ({ pn: document.querySelectorAll('#cmp-pn').length, look: [...document.querySelectorAll('[data-look]')].filter((x) => x.getClientRects().length).length, exp: document.querySelectorAll('#cmp-bar [data-act="export"]').length, nav: [...document.querySelectorAll('#cmp-mnav')].filter((x) => x.getClientRects().length).length }));
-      check('P10 PC は従来どおり（帯なし・［本文｜調べる］と書き出すは上のバー）', p.pn === 0 && p.look === 2 && p.exp === 1 && p.nav === 0, JSON.stringify(p));
+      check('P10 PC は帯なし・書き出すは上のバー（［本文｜調べる］は右の面のタブ「検索」へ。#901）', p.pn === 0 && p.look === 0 && p.exp === 1 && p.nav === 0, JSON.stringify(p));
       errors.push(...page.errors);
       await ctx.close();
     }

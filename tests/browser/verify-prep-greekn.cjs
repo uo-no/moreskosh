@@ -139,14 +139,14 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await page.goto(base + '/prep/jhn/1-1');
     await wsReady(page);
     /* 記録タブを開いた状態で語を選ぶ（戻ったときにタブが変わっていないことを確かめるため） */
-    await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="collected"]').catch(() => {});
+    await page.click('.cmp-side [data-side-act="rec"]').catch(() => {});
     await page.waitForTimeout(300);
     await page.evaluate(() => window.__compare.selectToken('n43001001005'));
     await page.waitForTimeout(400);
     const before = await state(page);
     await shot(page, 'pc-ws-before');
     /* #738：検索の入口は読むの中の切り替え「調べる」の中へ移した */
-    await page.click('#cmp-bar .cmp-look-b[data-look="lookup"]');
+    await openLookup(page);
     check('G1 調べるの中に検索の入口（1つ）', (await page.$$('#cmp-lookup [data-act="search"]')).length === 1);
     await Promise.all([page.waitForNavigation(), page.click('#cmp-lookup [data-act="search"]')]);
     const su = dec(page.url());
@@ -212,9 +212,10 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await page.click('#cmp-bar [data-act="link-back"]');
     await page.waitForTimeout(1500);
     const s4 = await state(page);
-    check('G3 元の箇所（ヨハネ1:1）・λόγος の選択・記録タブが遷移前どおり', s4.ref.ch === 1 && s4.ref.from === 1 && s4.ref.to === 1 && s4.sel === before.sel && s4.tab === before.tab && !s4.back && !s4.search, JSON.stringify(s4));
+    check('G3 元の箇所（ヨハネ1:1）・λόγος の選択が遷移前どおり。右は離れたときの「検索」のまま（#901）', s4.ref.ch === 1 && s4.ref.from === 1 && s4.ref.to === 1 && s4.sel === before.sel && s4.tab === 'lookup' && !s4.back && !s4.search, JSON.stringify(s4));
     check('G3 戻った後の URL は元の箇所のパスだけ', /\/prep\/jhn\/1-1$/.test(page.url()), page.url());
-    /* G5：記録タブに出る */
+    /* G5：記録の一覧（左の面から）に出る */
+    await page.click('.cmp-side [data-side-act="rec"]');
     await page.waitForTimeout(500);
     const coll = await page.$eval('.cmp-pane[data-insp="1"] .cmp-body', (b) => b.textContent).catch(() => '');
     check('G5 記録タブ（ヨハネ1:1）の「記録した箇所」に「検索から」と要約', /記録した箇所/.test(coll) && /検索から/.test(coll) && /ヨハネの福音書 1:14/.test(coll) && /検索「λόγος」/.test(coll), coll.slice(0, 300));
@@ -231,13 +232,13 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     } else check('G10 コピーのボタンがある', false);
 
     /* G3：Greekn の「← 戻る」からも元の箇所へ（もう一度検索へ行って、帯から戻る） */
-    await page.click('#cmp-bar .cmp-look-b[data-look="lookup"]');
+    await openLookup(page);
     await Promise.all([page.waitForNavigation(), page.click('#cmp-lookup [data-act="search"]')]);
     await searchReady(page);
     await Promise.all([page.waitForNavigation(), page.click('#fg-return .fg-return-a')]);
     await wsReady(page);
     const s5 = await state(page);
-    check('G3 Greekn の「← 戻る」でも元の箇所・語の選択・記録タブが遷移前どおり', s5.ref.ch === 1 && s5.ref.from === 1 && s5.sel === before.sel && s5.tab === before.tab, JSON.stringify(s5));
+    check('G3 Greekn の「← 戻る」でも元の箇所・語の選択が遷移前どおり。右は離れたときの「検索」のまま（#901）', s5.ref.ch === 1 && s5.ref.from === 1 && s5.sel === before.sel && s5.tab === 'lookup', JSON.stringify(s5));
 
     /* G4：ブラウザの「戻る」 */
     const hist = [];
@@ -287,7 +288,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     check('G6 元の箇所で語を選んでいないときは語のページに出さない（語カードは箇所の語に結びつくため）', !(await page.$('#igsd-page .fg-rec-word')));
     await page.goto(base + '/prep/jhn/1-1');
     await wsReady(page);
-    await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="collected"]').catch(() => {});
+    await page.click('.cmp-side [data-side-act="rec"]').catch(() => {});
     await page.waitForTimeout(800);
     const coll = await page.$eval('.cmp-pane[data-insp="1"] .cmp-body', (b) => b.textContent).catch(() => '');
     check('G6 記録タブの「語カード」に λόγος', /語カード/.test(coll) && /λόγος/.test(coll), coll.slice(0, 200));

@@ -42,6 +42,8 @@
        いま選んでいる語の条件にするのは、「いまの語 … の条件にする」を押したときだけ */
     let hold = null, touched = false, homeTop = null;
     const edited = new Set();
+    /* 呼び名：PC は右の面のタブ「検索」（#901）。スマホ幅の文言は変えない */
+    const lkName = () => (env.isMobile() ? '調べる' : '検索');
     const heldNow = () => (hold && env.isMobile() && !env.isOT(env.place().ref.book) ? hold : null);
     const homeTok = () => heldNow() || env.selected();
     const holdHtml = (t) => {
@@ -706,7 +708,7 @@
     }
     function resultHtml() {
       const q = LK.q, o = LK.origin, it = list.find((x) => x.id === LK.hid);
-      let h = `<div class="cmp-lk-top"><button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="back" aria-label="${esc(o.label)}へ戻る" title="${esc(o.label)}へ戻る">← 戻る</button><button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="home">探し方の一覧</button></div>${otherWord(o.sel)}`
+      let h = `<div class="cmp-lk-top">${!env.isMobile() ? '' : `<button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="back" aria-label="${esc(o.label)}へ戻る" title="${esc(o.label)}へ戻る">← 戻る</button>`}<button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="home">探し方の一覧</button></div>${otherWord(o.sel)}`
         + sentenceHtml(q, o)
         + (LK.from ? `<p class="cmp-lk-note" data-lk-from>保存した探し方「${grk(LK.from.name)}」の語を、${grk(LK.from.lemma)} に替えて調べています。元の保存はそのままです。${{ swap: '語義の条件は、この箇所での語義に替えました。', off: '語義の条件は、この語に記載がないため外しました。' }[LK.from.sense] || ''}</p>` : '')
         + chipsHtml(q) + scopesHtml(q, o) + showsHtml(q)
@@ -780,7 +782,7 @@
       const word = t && t.lemma ? t.lemma : '';
       const pins = LC.pins(list), hist = list.filter((x) => !x.pin);
       const ot = env.isOT(o.ref.book);
-      return `<h2 class="cmp-lookup-h">調べる</h2>
+      return `<h2 class="cmp-lookup-h">${lkName()}</h2>
         <dl class="cmp-lookup-ctx"><dt>箇所</dt><dd>${esc(o.label)}</dd><dt>語</dt><dd>${word ? `<span lang="grc">${esc(word)}</span>（${Number(t.verse)}節）` : '選んでいません'}</dd></dl>${holdHtml(heldNow())}${resultsLink()}`
         + (q ? chipsHtml(q) + scopesHtml(q, o) + runSelHtml(q)
           : `<p class="cmp-lookup-note">${ot ? '旧約の本文からは、語の探し方を組み立てられません（語の索引と語義は新約だけです）。自由検索と保存した探し方は、新約全体を範囲にして使えます。' : word && failed !== t.verseId ? '組み立てています…' : word ? '語義のデータを読み込めなかったため、この語の探し方を組み立てられません。接続を確かめてください。' : '本文の語を押してから切り替えると、その語の探し方が組み立てられます。'}</p>`)
@@ -795,7 +797,7 @@
     /* 自由な組み立て（#742）。部品は「何を」「どの範囲で」「どう並べる」の3つだけ */
     function buildHtml(q) {
       const o = env.place(), ready = LC.activeConds(q).length > 0;
-      return `<div class="cmp-lk-top"><button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="home" aria-label="「調べる」の一覧へ戻る" title="「調べる」の一覧へ戻る">← 戻る</button>${ready || q.lemma ? '<button type="button" class="cmp-lk-link app-btn app-btn--sm" data-lk="build-clear">はじめから</button>' : ''}</div>${otherWord(LK.buildSel)}`
+      return `<div class="cmp-lk-top"><button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="home" aria-label="「${lkName()}」の一覧へ戻る" title="「${lkName()}」の一覧へ戻る">← 戻る</button>${ready || q.lemma ? '<button type="button" class="cmp-lk-link app-btn app-btn--sm" data-lk="build-clear">はじめから</button>' : ''}</div>${otherWord(LK.buildSel)}`
         + `<h2 class="cmp-lookup-h">条件を自由に組み立てる</h2>${sentenceHtml(q, o)}`
         + `<section class="cmp-lk-part"><h3>何を</h3>${chipsHtml(q)}<p class="cmp-lk-note">${q.expr ? '本文の違い以外の条件は、1つの語にかかります。' : '語・語義・形・役割・関係・節の肯定否定・意味の分類は、選んだものすべてに当たる1つの語を探します。'}</p>${relNotes(q)}${notNote(q)}</section>`
         + `<section class="cmp-lk-part"><h3>どの範囲で</h3>${scopesHtml(q, o)}</section>`
@@ -1011,7 +1013,7 @@
         if (it.pin) forget(it);
         LC.setPin(list, it.id, !it.pin);
         LK.rename = '';
-        env.toast(save() ? (it.pin ? `探し方を保存しました。「${env.isMobile() ? '検索' : '調べる'}」の一覧からいつでも使えます。` : '探し方の保存をやめました。') : 'この端末に保存できませんでした。');
+        env.toast(save() ? (it.pin ? '探し方を保存しました。「検索」の一覧からいつでも使えます。' : '探し方の保存をやめました。') : 'この端末に保存できませんでした。');
         sync(true);
         return render();
       }

@@ -300,15 +300,12 @@ const memo = (page) => page.evaluate(() => {
       const s = await page.evaluate(() => ({ t: document.querySelectorAll('.cmp-ltabs').length, chips: localStorage.getItem('prep_place_chips_v1'), back: document.querySelectorAll('.cmp-linkback').length }));
       check('PC：タブ・戻る・自動の箇所チップは出ない（従来どおり）', s.t === 0 && s.chips === null && s.back === 0, JSON.stringify(s));
       await page.locator('.cmp-main .cmp-vh[data-v="1"], .cmp-main .cmp-run-v[data-v="1"]').first().click(); await page.waitForTimeout(500);
-      const m = await page.evaluate(() => { const f = document.querySelector('.cmp-memofab'); if (!f) return null; const a = f.getBoundingClientRect(), b = f.parentElement.querySelector('.cmp-body').getBoundingClientRect(); return { a: a.top, b: b.bottom, end: a.bottom <= innerHeight }; });
-      check('PC：メモのボタンも本文に重ならない', !!m && m.a >= m.b - 0.5 && m.end, JSON.stringify(m));
+      const m = await page.evaluate(() => { const f = document.querySelector('.cmp-pn-rec [data-pnrec]'); if (!f) return null; const a = f.getBoundingClientRect(), b = f.closest('.cmp-pane').querySelector('.cmp-body').getBoundingClientRect(); return { a: a.bottom, b: b.top, fab: document.querySelectorAll('.cmp-memofab').length }; });
+      check('PC：「＋ 記録する」は右の面の見出しにあり、中身に重ならない（本文の下端には出ない。#901）', !!m && m.a <= m.b + 0.5 && m.fab === 0, JSON.stringify(m));
       await shot(page, 'pc');
-      if (!(await page.locator('.cmp-main option[value="greek"]').count())) { await page.click('.cmp-main .cmp-rtab[data-rtab="read"]'); await page.waitForTimeout(900); }
-      const tabName = await page.locator('.cmp-main .cmp-rtab[data-rtab="read"]').textContent();
       const o = await page.locator('.cmp-main option[value="greek"]').textContent();
-      await page.click('.cmp-main .cmp-rtab[data-rtab="text"]'); await page.waitForTimeout(900);
-      const pc = await page.evaluate(() => { const c = document.querySelector('.cmp-main input[name="cmp-mat"][value="greek"]'); return { c: c && c.parentElement.textContent.trim(), has: [...document.querySelectorAll('.cmp-rtabs, .cmp-rctl')].some((e) => e.textContent.includes('ギリシャ語')) }; });
-      check('#897 PC：タブ・プルダウン・比較する翻訳の呼び名は「SBLGNT」', tabName === 'SBLGNTを読む' && o === 'SBLGNT' && pc.c === 'SBLGNT' && !pc.has, JSON.stringify([tabName, o, pc]));
+      const pc = await page.evaluate(() => { const c = document.querySelector('.cmp-main input[name="cmp-mat"][value="greek"]'); return { c: c && c.parentElement.textContent.trim(), has: [...document.querySelectorAll('.cmp-pane-h, .cmp-rctl')].some((e) => e.textContent.includes('ギリシャ語')) }; });
+      check('#897 PC：プルダウン・比較する翻訳の呼び名は「SBLGNT」', o === 'SBLGNT' && pc.c === 'SBLGNT' && !pc.has, JSON.stringify([o, pc]));
       await ctx.close();
     }
     check('ページのエラーなし', errors.length === 0, errors.slice(0, 3).join(' / '));

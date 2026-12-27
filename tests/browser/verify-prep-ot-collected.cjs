@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
-const { openCollected } = require('./lib/prep-mobile-nav.cjs');
+const { openCollected, pcTab } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
@@ -107,8 +107,8 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await settle(page);
     const chip0 = await page.evaluate(() => { return { open: document.querySelectorAll('.cmp-pane [data-act="add-pane"]').length, chip: document.querySelectorAll('#cmp-bar .cmp-coll-chip').length }; });
     /* #730 追加指示：ヘブライ語の無いアカウントの旧約の本文の面は、既定が口語訳（unit＝otread）。以前は自分の訳文（mine） */
-    check('A PC・旧約：本文の見出しに右の欄を開くアイコンが1つ出る（押される前は本文だけ。#771：ヘッダーの「記録」は無い）', chip0.open === 1 && chip0.chip === 0 && (await units(page)) === 'otread', JSON.stringify(chip0));
-    await page.click('[data-act="add-pane"]');
+    check('A PC・旧約：新約と同じ3面で開く（右は比較。記録の入口は左の面。ヘッダーの「記録」は無い。#901）', chip0.open === 0 && chip0.chip === 0 && (await units(page)) === 'otread,otcmp', JSON.stringify(chip0));
+    await openRecord(page);
     await page.waitForTimeout(500);
     const a1 = await page.evaluate(() => ({ units: [...document.querySelectorAll('#cmp-main > .cmp-pane')].map((p) => p.dataset.unit).join(), head: (document.querySelector('.cmp-pane[data-unit="collected"] .cmp-pane-h') || {}).textContent || '', form: !!document.querySelector('.cmp-pane[data-unit="collected"] [data-coll="save"]'), pressed: String(!document.querySelector('[data-act="add-pane"]') && !!document.querySelector('.cmp-pane[data-unit="collected"] .cmp-panel-b.on')), toast: document.querySelectorAll('#cmp-toast').length, tgt: (document.querySelector('.cmp-coll-tgt') || {}).textContent || '' }));
     check('A 記録を押すと本文の右に記録の面（メモの欄あり・押下状態・知らせなし）', a1.units === 'otread,collected' && /記録/.test(a1.head) && a1.form && a1.pressed === 'true' && a1.toast === 0, JSON.stringify(a1));
@@ -124,12 +124,13 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     const b1 = await page.evaluate(() => ({ list: [...document.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-coll-body')].map((e) => e.textContent), n: String(document.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-coll-body').length) }));
     check('B 保存すると記録の面に出て、件数は1', b1.list.join() === MEMO && b1.n === '1', JSON.stringify(b1));
     /* 並行箇所の「＋ 記録する」（#685）が旧約の箇所でも記録できる */
+    await pcTab(page, 'xref'); await page.waitForSelector('[data-link="rec"]:not([disabled])', { timeout: 15000 }).catch(() => {});   /* #901：旧約も右の面の「関連」 */
     const rec = await page.$('[data-link="rec"]');
     if (rec) { await rec.click(); await saveSheet(page); await page.waitForTimeout(600); }
     const w2 = writes(db).slice(1);
     check('B 並行箇所・相互参照の「＋ 記録する」が旧約でも記録できる（kind＝parallel|xref・book＝DEU）', !!rec && w2.length === 1 && ['parallel', 'xref'].includes(w2[0].body.kind) && w2[0].body.book === 'DEU' && w2[0].body.chapter === 6, JSON.stringify(w2.map((x) => x.body)));
     /* もう一度押す（記録の面が出ているときは本文だけに戻さず、その面へ移るだけ＝新約の挙動に合わせる）→ 閉じるのは「本文だけにする」 */
-    await page.click('.cmp-pane[data-unit="collected"] [data-act="close"]');
+    await page.click('.cmp-pane[data-insp="1"] [data-act="close"]');
     await page.waitForTimeout(400);
     check('A 「本文だけにする」で本文だけに戻る', (await units(page)) === 'otread', await units(page));
     /* B：再読み込み後も残る */
@@ -187,8 +188,8 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     check('E 旧約→新約へ移ると旧約の記録の面は閉じ、新約は従来の2面（本文＋インスペクタ）', !/collected/.test(e1.units.split(',')[0]) && e1.insp && e1.units.split(',').length === 2, JSON.stringify(e1));
     await openRecord(page);
     await page.waitForTimeout(400);
-    const e2 = await page.evaluate(() => ({ tab: (document.querySelector('.cmp-itab.on') || {}).dataset.itab, units: window.__compare.visibleUnits().join() }));
-    check('E 新約：記録は右の欄の「記録」タブを開く（従来どおり）', e2.tab === 'collected', JSON.stringify(e2));
+    const e2 = await page.evaluate(() => ({ tab: (document.querySelector('.cmp-itab.on') || { dataset: {} }).dataset.itab, units: window.__compare.visibleUnits().join() }));
+    check('E 新約：記録の一覧は右の欄に開く（タブは選択なし。#901）', !e2.tab && e2.units === 'read,collected', JSON.stringify(e2));
     await ctx.close();
   }
   {

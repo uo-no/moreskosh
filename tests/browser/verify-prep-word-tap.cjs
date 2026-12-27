@@ -174,7 +174,7 @@ async function record(browser, base, vp, name) {
   await toRead(page);
   await page.locator(`${B} .cmp-vh[data-v="2"], ${B} .cmp-run-v[data-v="2"]`).first().click(); await page.waitForTimeout(600);
   let s = await st(page);
-  check(`R1 ${name}：語を選んでいなければ「2節にメモ」`, s.rec.includes('2節にメモ'), s.rec.join('|'));
+  check(`R1 ${name}：語を選んでいなければ${vp === PC ? '、右の見出しの「記録する」が2節を指す（#901）' : '「2節にメモ」'}`, vp === PC ? s.rec.join() === '記録する' && (await page.textContent('.cmp-pn-tgt')).trim() === '25:2' : s.rec.includes('2節にメモ'), s.rec.join('|'));
   await tapSeg(page, B, { v: 1 });
   s = await st(page);
   /* 閉じると何も保存しない */
@@ -191,7 +191,7 @@ async function record(browser, base, vp, name) {
   await page.fill('#cmp-memo textarea', '  '); await save(page);
   s = await st(page);
   check(`R2 ${name}：メモが空なら語だけ記録`, db.rows.length === 1 && db.rows[0].kind === 'word_card' && db.rows[0].lemma === s.lemma && !('body' in db.posts[0]) && !s.memo, JSON.stringify(db.posts));
-  check(`R2 ${name}：取り消せる`, vp === PC ? /記録しました/.test(s.toast) : s.rec.length === 1 && /記録しました/.test(await page.locator('.cmp-pn-rec').innerText()), s.toast + s.rec.join('|'));
+  check(`R2 ${name}：取り消せる`, s.rec.length === 1 && /記録しました/.test(await page.locator('.cmp-pn-rec').innerText()), s.toast + s.rec.join('|'));
   /* 記録済み */
   await tapSeg(page, B, { v: 3 }); await tapSeg(page, B, { v: 1 });
   s = await st(page);
@@ -229,7 +229,7 @@ async function record(browser, base, vp, name) {
   check(`${name}：エラーなし`, !page.errors.length, page.errors.join(' / '));
   /* 一覧・コピー */
   await page.goto(`${base}/prep/mat/25-1-13#m=collected`); await page.reload(); await ready(page);
-  if (vp === PC && !(await page.locator('[data-unit="collected"]').count())) { await page.evaluate(() => document.querySelector('[data-coll="mine"], [data-act="collected"], [data-itab="collected"]').click()); await page.waitForTimeout(800); }
+  if (vp === PC && !(await page.locator('[data-unit="collected"]').count())) { await page.evaluate(() => document.querySelector('.cmp-side [data-side-act="rec"]').click()); await page.waitForTimeout(800); }
   const li = page.locator('.cmp-pane[data-unit="collected"] .cmp-coll-i.is-card', { hasText: '愚かな5人' });
   const L = await li.evaluate((x) => { const a = x.querySelector('.cmp-gk-l, [lang="grc"]').getBoundingClientRect(), b = x.querySelector('.cmp-coll-body').getBoundingClientRect(); return { below: b.top >= a.bottom - 1, t: x.innerText, edit: x.querySelectorAll('[data-coll="edit"]').length }; });
   const plain = await page.locator('.cmp-pane[data-unit="collected"] .cmp-coll-i.is-card').evaluateAll((a) => a.filter((x) => !x.querySelector('.cmp-coll-body')).map((x) => x.querySelectorAll('[data-coll="edit"]').length));

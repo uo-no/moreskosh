@@ -42,7 +42,7 @@ async function recordAndExport(browser, base, vp) {
     await settle(page);
     const before = db.rows.length;
     if (vp === 'sp') await page.click('#cmp-pn [data-pnrec="word"]', T);   /* 辞書のパネルの右上 */
-    else await page.locator('.cmp-card.is-open .cmp-coll-add').first().click(T);
+    else await page.locator('.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec="word"]').click(T);   /* #901：右の面の見出し */
     await page.click('#cmp-memo [data-memo="save"]', T);   /* #876：語とメモのポップアップ。メモは空のまま */
     await settle(page);
     const saved = db.rows[before];
@@ -124,7 +124,7 @@ async function compareStep(browser, base, vp) {
       check(n('次の節へ2回送ると、17節・18節が出る'), b.label === '3:17' && b.v === '17' && c.label === '3:18' && c.v === '18', JSON.stringify([b, c]));
       check(n('前の節へ戻ると17節'), d.label === '3:17' && d.v === '17', JSON.stringify(d));
     } else {
-      const at = () => page.evaluate(() => ({ path: location.pathname, v: [...document.querySelectorAll('#cmp-main > .cmp-pane .cmp-verse[data-v]')].map((x) => x.dataset.v).join() }));
+      const at = () => page.evaluate(() => ({ path: location.pathname, v: [...document.querySelectorAll('#cmp-main > .cmp-pane[data-unit="text"] .cmp-verse[data-v]')].map((x) => x.dataset.v).join() }));
       const step = async (act) => { await page.click(`#cmp-bar [data-act="${act}"]`, T); await workspaceReady(page); await settle(page); return at(); };
       const a = await at();
       const b = await step('next');

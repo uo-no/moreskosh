@@ -165,7 +165,7 @@ const tap = async (page, i) => { await page.locator(`${P} .cmp-card > .cmp-card-
     await settle(pc.page);
     await pc.page.waitForSelector('.cmp-pane[data-unit="dict"] .cmp-card');
     const d = await pc.page.evaluate(() => ({ tabs: [...document.querySelectorAll('.cmp-itab')].map((x) => x.textContent.replace(/\d+$/, '')).join(), inter: !!document.querySelector('.cmp-inter, .cmp-card-ja, .cmp-use'), sum: !!document.querySelector('.cmp-card-sum') }));
-    check('P1 PC は従来の形', d.tabs === '記録,語義,用例,関連箇所' && !d.inter && d.sum, JSON.stringify(d));
+    check('P1 PC は従来の形', d.tabs === '比較,関連,辞書,検索' && !d.inter && d.sum, JSON.stringify(d));
     await pc.ctx.close();
   } finally {
     await browser.close();
