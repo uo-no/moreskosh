@@ -198,7 +198,8 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
           if (mob) await tab(page, 'dict');
           await page.waitForSelector('.cmp-card.is-open [data-lk="run-token"]', { timeout: 15000 });
           await page.evaluate(() => document.querySelector('.cmp-card.is-open [data-lk="run-token"]').click());
-          await page.waitForSelector('#cmp-lookup [data-lk="scope"][data-c="book"]', { timeout: 20000 });
+          await page.waitForSelector('#cmp-lookup [data-lk="scope"][data-c="book"]', { state: 'attached', timeout: 20000 });
+          if (mob) await page.click('#cmp-lookup .cmp-lk-cond > summary');   /* #903：スマホ幅の条件は1行の要約に畳んである */
           await page.click('#cmp-lookup [data-lk="scope"][data-c="book"]');
           await page.waitForSelector('.cmp-lk-r:nth-child(3) [data-lk="rec"]', { timeout: 40000 });
           await page.waitForTimeout(800);
