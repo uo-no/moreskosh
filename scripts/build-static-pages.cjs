@@ -6,6 +6,7 @@
  * words/{lang}/word/{Strong}/index.html ・ public/{lang}/book/{BOOK}/{chapter}/index.html に書き出す。
  * words/ は第2の Pages プロジェクト（moreskosh-words）の公開ルート。語ページの URL は本体のままで、
  * public/_worker.js が /{ja,en,es,sv}/word/* を中継する（1サイト 20,000 ファイルの上限を避けるため。キュー #408 方式A）。
+ * public/sitemap-pastel.xml（PasteL の箇所別ページ。#913）も生成する。
  * あわせて public/sitemap-pages-{ja,en,sv}.xml を生成する（sitemap.xml は index 形式で ja だけを載せる。#906。sitemap-core.xml は既存 URL 群）。
  *
  * 語ページの出どころは NGSD データ（assets/data/igsd/index.json・lemmas/*.json・sense-map-gi.json）。キュー #408。
@@ -684,6 +685,28 @@ const sitemapOf = (lang) => {
   return sm.join('\n') + '\n';
 };
 for (const lang of WORD_LANGS) files.set(path.join(PUB, `sitemap-pages-${lang}.xml`), sitemapOf(lang));
+
+/* PasteL の箇所別ページ（#913。ページ自体は public/_worker.js が作る）のサイトマップ：抜粋が3件以上ある章だけを、旧約 → 新約の順に載せる。
+   それ未満の章は、ページの前後の章へのリンクから辿る。件数の数え方は Worker と同じ（1つの抜粋は章の中で1件） */
+const PASTEL_SITEMAP_MIN = 3;
+{
+  const ix = JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/pastel/index.json'), 'utf8'));
+  const all = JSON.parse(fs.readFileSync(path.join(PUB, 'books.json'), 'utf8'));
+  const sm = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<!-- 生成物（scripts/build-static-pages.cjs）。直接編集しない。 -->',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ];
+  for (const b of [...all.OT, ...all.NT]) {
+    for (let ch = 1; ch <= b.chapters; ch++) {
+      const verses = (ix.verses[b.key] || {})[ch];
+      if (!verses || new Set(Object.values(verses).flat().map((x) => x[0])).size < PASTEL_SITEMAP_MIN) continue;
+      sm.push('  <url>', `    <loc>${ORIGIN}/pastel/${b.key}/${ch}/</loc>`, '  </url>');
+    }
+  }
+  sm.push('</urlset>');
+  files.set(path.join(PUB, 'sitemap-pastel.xml'), sm.join('\n') + '\n');
+}
 
 /* 語ページ側のプロジェクト：本体の _headers の全パス共通ヘッダーを引き継ぐ（中継した応答には本体の _headers が掛からない）。
    404.html が無いと Pages は SPA 扱いになり、無い語でも 200 を返すので置く。 */

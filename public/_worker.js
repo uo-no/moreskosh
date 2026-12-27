@@ -9,7 +9,8 @@
  *    /pdf の有料化の基盤（キュー #634）：/api/billing/pdf-checkout（ページ分のパックの都度払い）と、同じ webhook でのクレジットの記録。
  * 4. 異常の記録と通知（キュー #672）：課金まわりで落ちたところを Supabase の ops_events に記録し、本番では Resend で運営者へメールする。
  * 5. 日本語の章・節の URL（/ja/{書}/{章}[/{節}]）：JS の実行前の HTML に、箇所名と本文の冒頭（口語訳）を入れる（キュー #905）。
- * 6. それ以外は静的アセットをそのまま返す。
+ * 6. PasteL の箇所別ページ（/pastel/{書}/{章}/）：抜粋の索引と訳文から章ごとの HTML を作る（キュー #913）。
+ * 7. それ以外は静的アセットをそのまま返す。
  *
  * 呼び出されるパスは public/_routes.json の include に限る。
  */
@@ -654,6 +655,187 @@ async function passage(request, env, url) {
     }
 }
 
+/*
+ * PasteL の箇所別ページ（キュー #913）：/pastel/{書}/{章}/ を、抜粋の索引（assets/data/pastel/index.json）と訳文ファイルから作る。
+ * 抜粋は /pastel の JS の画面の中にしか無く、クローラーには見えないため。章ごとの静的ファイルは作らない（配信ファイル数の上限 20,000）。
+ * 抜粋の訳文・状態・区分・書誌はデータのまま出す（要約・解釈は足さない）。引き方は app/pastel/pastel-index.js の find と同じ
+ * （1つの抜粋に当たりがいくつあっても1件。章の中に直接引用が1つでもあれば直接引用）。畳み込みと上位5件の絞り込みはしない。
+ * 書コードは /ja/{書}/{章} と同じ。当たりの無い章・無い書章は 404。組み立てに失敗したときは 503（空のページを返さない）。
+ * 入口は足さない（/pastel の画面からこのページへのリンクは置かない）。
+ */
+const PASTEL_PAGE_PATH = /^\/pastel\/([^/]+)\/([^/]+)(\/?)$/;
+const PASTEL_DATA = '/assets/data/pastel/';
+const PASTEL_HEADERS = {
+    'Content-Type': 'text/html; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'geolocation=(), microphone=(), camera=()',
+    'Content-Security-Policy': "default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+};
+/* 読んだデータは、同じ isolate の中で使い回す（中身はデプロイごとに固定） */
+const pastelCache = new Map();
+function pastelJson(env, url, path) {
+    if (!pastelCache.has(path)) {
+        pastelCache.set(path, env.ASSETS.fetch(new URL(path, url)).then((res) => {
+            if (!res.ok) throw new Error(`${path} ${res.status}`);
+            return res.json();
+        }).catch((e) => { pastelCache.delete(path); throw e; }));
+    }
+    return pastelCache.get(path);
+}
+
+/* 章の抜粋を全部：節順（その章で最初に当たる節）、同じ節は時代順（ヨセフス＝1世紀後半は教父の前）、同じ時代は ID 順 */
+function pastelChapter(index, book, chapter) {
+    const verses = (index.verses[book] || {})[chapter];
+    if (!verses) return [];
+    const found = new Map();
+    for (const v of Object.keys(verses)) {
+        for (const [id, grade] of verses[v]) {
+            const e = found.get(id) || { id, grade, verses: [] };
+            if (grade < e.grade) e.grade = grade;
+            e.verses.push(Number(v));
+            found.set(id, e);
+        }
+    }
+    return [...found.values()].map((e) => {
+        const [docId, start, end, file, status] = index.excerpts[e.id];
+        const doc = index.docs[docId];
+        const tier = index.tiers.findIndex((t) => t.id === doc.tier);
+        const { lane, era } = index.tiers[tier];
+        return { ...e, ...doc, start, end, file, status, lane, era, order: lane === 'josephus' ? -1 : tier, verses: e.verses.sort((a, b) => a - b) };
+    }).sort((a, b) => a.verses[0] - b.verses[0] || a.order - b.order || (a.id < b.id ? -1 : 1));
+}
+
+/* [3,5,6,7] → "3、5–7節" */
+function pastelVerseLabel(verses) {
+    const runs = [];
+    for (const v of verses) {
+        const last = runs[runs.length - 1];
+        if (last && v === last[1] + 1) last[1] = v; else runs.push([v, v]);
+    }
+    return runs.map(([a, z]) => (a === z ? String(a) : `${a}–${z}`)).join('、') + '節';
+}
+
+/* 題・冒頭の一文（件数はデータから数える）。教父の無い章はヨセフスの題にし、直接引用の有無で「引いた」「言及した」を分ける */
+function pastelWords(label, list, grades) {
+    const count = (l) => {
+        const direct = l.filter((e) => e.grade === 'A').length;
+        return { n: l.length, direct, text: `${l.length}件（${grades.A}${direct}件・${grades.B}${l.length - direct}件）` };
+    };
+    const f = count(list.filter((e) => e.lane === 'fathers'));
+    const j = count(list.filter((e) => e.lane === 'josephus'));
+    const mentionOnly = !f.n && !j.direct;
+    const title = f.n ? `${label}を引いた教父たち｜PasteL` : mentionOnly ? `${label}に言及したヨセフス｜PasteL` : `${label}を引いたヨセフス｜PasteL`;
+    const who = [f.n ? `教父の抜粋${f.text}` : '', j.n ? `ヨセフスの抜粋${j.text}` : ''].filter(Boolean).join('と');
+    const drafts = list.filter((e) => e.status === 'draft_unconfirmed').length;
+    const note = !drafts ? '' : drafts === list.length ? '訳文は未確認の下訳です。' : `訳文のうち${drafts}件は未確認の下訳です。`;
+    return { title, answer: `${label}は、${who}が${mentionOnly ? '言及して' : '引いて'}います。${note}` };
+}
+
+/* 当たりのある章を、旧約 → 新約の順に並べる（前後の章は書をまたぐ） */
+function pastelChapters(books, index) {
+    const out = [];
+    for (const book of [...books.OT, ...books.NT]) {
+        for (let ch = 1; ch <= book.chapters; ch++) if ((index.verses[book.key] || {})[ch]) out.push({ key: book.key, name: book.name, ch });
+    }
+    return out;
+}
+
+function pastelHtml({ origin, book, chapter, list, texts, index, prev, next }) {
+    const label = `${book.name}${chapter}章`;
+    const { title, answer } = pastelWords(label, list, index.grades);
+    const canon = `${origin}/pastel/${book.key}/${chapter}/`;
+    const items = list.map((e) => {
+        const ja = texts.get(e.id);
+        if (!ja) throw new Error(`no text ${e.id}`);
+        const section = e.start ? e.start + (e.end && e.end !== e.start ? '–' + e.end : '') : '';
+        return `<li id="${escHtml(e.id)}"><p class="sp-ref">${chapter}章${pastelVerseLabel(e.verses)}｜${escHtml(index.grades[e.grade])}｜${escHtml(index.status[e.status])}</p>`
+            + `<p><strong>${escHtml(e.author_ja)}</strong>『${escHtml(e.work_ja)}』${section ? ' ' + escHtml(section) : ''}</p>`
+            + `<p class="sp-note">${e.lane === 'josephus' ? escHtml(index.lanes.josephus) + '・' : ''}時代の目安 ${escHtml(e.era)}</p>`
+            + `<p class="sp-trans">${escHtml(ja)}</p>`
+            + `<p class="sp-note">出典 ${escHtml(e.source)} ・ ${escHtml(e.licence)}</p></li>`;
+    });
+    const nav = [];
+    const link = (c, rel, text) => `<a href="/pastel/${c.key}/${c.ch}/" rel="${rel}">${text.replace('%', escHtml(`${c.name}${c.ch}章`))}</a>`;
+    if (prev) nav.push(link(prev, 'prev', '← %'));
+    if (next) nav.push(link(next, 'next', '% →'));
+    const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description: answer, url: canon, inLanguage: 'ja' }).replace(/</g, '\\u003c');
+    return `<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escHtml(title)}</title>
+<meta name="description" content="${escHtml(answer)}">
+<link rel="canonical" href="${escHtml(canon)}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${escHtml(title)}">
+<meta property="og:description" content="${escHtml(answer)}">
+<meta property="og:url" content="${escHtml(canon)}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/static-pages.css">
+<script type="application/ld+json">${jsonld}</script>
+</head>
+<body>
+<main class="sp-main">
+<h1>${escHtml(title.replace('｜PasteL', ''))}</h1>
+<p class="sp-answer">${escHtml(answer)}</p>
+<p><a href="/pastel">PasteL（聖書の行を貼る）</a></p>
+<p><a href="/ja/${book.key}/${chapter}/">${escHtml(label)}の本文を読む</a></p>
+<section><h2>抜粋（節の順）</h2><ul class="sp-ex">
+${items.join('\n')}
+</ul></section>
+<nav class="sp-nav">${nav.join(' ')}</nav>
+</main>
+<footer class="sp-foot">
+<h2>出典</h2>
+<ul>
+<li>引用は、下の出典のギリシャ語を抜き出して機械で日本語にした下訳です（CC BY-SA 4.0。https://creativecommons.org/licenses/by-sa/4.0/）。</li>
+<li>GLAUx（A. Keersmaekers ほか。https://github.com/alekkeersmaekers/glaux）</li>
+<li>First1KGreek（Open Greek and Latin Project。https://github.com/OpenGreekAndLatin/First1KGreek）</li>
+<li>聖書の章と節の番号は口語訳（1955）の数え方です（対応には TVTMS、STEPBible.org、CC BY 4.0）。</li>
+</ul>
+</footer>
+</body>
+</html>
+`;
+}
+
+function pastelMessage(status, title, text, extra) {
+    const html = `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n<title>${title}｜PasteL</title>\n<link rel="stylesheet" href="/css/tokens.css">\n<link rel="stylesheet" href="/css/static-pages.css">\n</head>\n<body>\n<main class="sp-main">\n<h1>${title}</h1>\n<p>${text}</p>\n<p><a href="/pastel">PasteL（聖書の行を貼る）</a></p>\n</main>\n</body>\n</html>\n`;
+    return new Response(html, { status, headers: { ...PASTEL_HEADERS, 'X-Robots-Tag': 'noindex', ...extra } });
+}
+
+async function pastelPage(request, env, url) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+    }
+    const [, key, num, slash] = PASTEL_PAGE_PATH.exec(url.pathname);
+    const notFound = () => pastelMessage(404, 'ページがありません', 'この章を引いた抜粋はありません。', { 'Cache-Control': 'public, max-age=3600' });
+    if (!/^[A-Z0-9]{3}$/.test(key) || !/^[1-9]\d{0,2}$/.test(num)) return notFound();
+    try {
+        const [books, index] = await Promise.all([pastelJson(env, url, '/books.json'), pastelJson(env, url, PASTEL_DATA + 'index.json')]);
+        const book = [...books.OT, ...books.NT].find((b) => b.key === key);
+        const chapter = Number(num);
+        if (!book || chapter > book.chapters) return notFound();
+        const list = pastelChapter(index, key, chapter);
+        if (!list.length) return notFound();
+        if (!slash) return new Response(null, { status: 301, headers: { Location: `${url.pathname}/${url.search}` } });
+
+        const files = await Promise.all([...new Set(list.map((e) => e.file))].map((f) => pastelJson(env, url, `${PASTEL_DATA}${f}.json`)));
+        const texts = new Map(files.flatMap((f) => Object.entries(f.ja)));
+        const chapters = pastelChapters(books, index);
+        const at = chapters.findIndex((c) => c.key === key && c.ch === chapter);
+        const html = pastelHtml({ origin: url.origin, book, chapter, list, texts, index, prev: chapters[at - 1], next: chapters[at + 1] });
+        return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers: { ...PASTEL_HEADERS, 'Cache-Control': 'public, max-age=86400' } });
+    } catch (_) {
+        return pastelMessage(503, '読み込めませんでした', '時間をおいて、もう一度開いてください。', { 'Cache-Control': 'no-store', 'Retry-After': '60' });
+    }
+}
+
 export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
@@ -661,6 +843,7 @@ export default {
         if (GONE_PATH.test(url.pathname)) return gone();
         if (WORD_PATH.test(url.pathname)) return relayWord(request, env, url);
         if (PASSAGE_PATH.test(url.pathname)) return passage(request, env, url);
+        if (PASTEL_PAGE_PATH.test(url.pathname)) return pastelPage(request, env, url);
         return ogp(request, env);
     },
 };

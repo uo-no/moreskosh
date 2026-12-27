@@ -248,7 +248,7 @@ BiBlue の案内役（バラムのロバ）の試作。**見本（`/pastel?chara
 - 時々の操作（削除・書き出し）は /account に置き、「集まったもの」の末尾からの入口は「削除・書き出し」の1つ。
 - #829 で増やした入口：`/pastel`（教父の引用を引く）。
 - 消す／統合するもの：#829 で貼る面に常に出していた箇所入力をやめ、特定できない時と直す時に同じ1つを出す形にした（#830）。読む画面の書・章の選択、検索（語・フレーズ）、FishGate の箇所入力と貼り付け取り込みは、開く先が本文・作業台で、教父の引用は出さない。箇所の表記の読み取りは FishGate と同じ部品を使う。
-- ほかの画面から `/pastel` への導線は足していない。sitemap にも足していない。
+- ほかの画面から `/pastel` への導線は足していない。`/pastel` は sitemap にも足していない（箇所別ページは §9）。
 
 ## 7. 残した課題
 
@@ -260,3 +260,15 @@ BiBlue の案内役（バラムのロバ）の試作。**見本（`/pastel?chara
 ## 8. 検査
 
 `npm run test:pastel`（索引、箇所の特定、保存と書き出しの組み立て）、`node tests/browser/verify-pastel.cjs`（未ログイン）、`node tests/browser/verify-pastel-account.cjs`（ログイン中）、`node tests/browser/verify-pastel-stages.cjs`（著者ごとの5段階、キャラ、証人の声）。ブラウザの3本は `SHOTS=<dir>` で画像を保存する。共通部品の検査 `tests/verify-shared-parts.cjs` の対象に `pastel-page.html` を足した。
+
+## 9. 箇所別ページ（キュー #913）
+
+`/pastel/{書}/{章}/`（書コードは `/ja/{書}/{章}` と同じ）を `public/_worker.js` が `index.json` と訳文ファイルから作る。検索・AI の引用の受け皿で、貼る面からの入口は足していない。
+
+- 当たりのある740章。抜粋はその章の全部（畳まない・5件に絞らない）。節順、同じ節は時代順（ヨセフスは教父の前）。1つの抜粋は章の中で1件で、直接引用が1つでもあれば直接引用。
+- 題：教父の抜粋がある章は「◯◯章を引いた教父たち｜PasteL」。ヨセフスだけの章は、直接引用があれば「◯◯章を引いたヨセフス｜PasteL」、言及だけなら「◯◯章に言及したヨセフス｜PasteL」。
+- リンクは `/pastel`・`/ja/{書}/{章}/`・当たりのある前後の章（旧約 → 新約の順で書をまたぐ）だけ。
+- 当たりの無い章・無い書章は 404。末尾の `/` が無い URL は 301。読み込みに失敗したら 503（`no-store`）。`Cache-Control: public, max-age=86400`。
+- `_routes.json` は `/pastel/*` を Worker に通し、貼る面の `/pastel/` は外す。
+- `sitemap-pastel.xml`（抜粋3件以上の章だけ）は `scripts/build-static-pages.cjs` が作る。抜粋のデータを作り直したら、これも作り直す。
+- 検査：`node tests/verify-pastel-pages.mjs`（`npm run test:pastel` にも含む）。
