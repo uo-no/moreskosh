@@ -85,14 +85,15 @@ async function ready(page) {
       const { ctx, page } = await open(browser, base + '/prep/mrk/1-1-8');
       await openTab(page, 'xref');
       await page.waitForSelector('#cmp-pn .cmp-xr-ref .cmp-link-i', { timeout: 15000 }).catch(() => {});
-      const heads = () => page.evaluate(() => [...document.querySelectorAll('#cmp-pn .cmp-xr-t')].map((h) => h.tagName + ':' + h.textContent));
+      /* #896：見出し2つの代わりに、切り替えの行（件数と、相互参照の節） */
+      const heads = () => page.evaluate(() => [...document.querySelectorAll('#cmp-pn .cmp-relsw-b')].map((b) => b.getAttribute('aria-label')));
       const z1 = await page.evaluate(() => {
         const li = [...document.querySelectorAll('#cmp-pn .cmp-xr-pl .cmp-link-i')];
         return { details: document.querySelectorAll('#cmp-pn .cmp-xr details').length, n: li.length, card: !!li[0] && !!li[0].querySelector('.cmp-link-go') && !!li[0].querySelector('.cmp-link-rec'), xr: document.querySelectorAll('#cmp-pn .cmp-xr-ref .cmp-link-i').length,
           mz: document.querySelectorAll('.cmp-mz').length, inBody: document.querySelectorAll('#cmp-main > .cmp-pane :is(.cmp-pl-note, .cmp-xr-sec, .cmp-na28-note)').length };
       });
       const h1 = await heads();
-      check('Z1 「関連」に見出し「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）', h1.length === 2 && /^H3:並行箇所/.test(h1[0]) && /^H3:1節の相互参照/.test(h1[1]) && z1.details === 0 && z1.n >= 2 && z1.card && z1.xr >= 2, JSON.stringify({ h1, z1 }));
+      check('Z1 「関連」に切り替え「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）', h1.length === 2 && /^並行箇所 \d+件$/.test(h1[0]) && /^相互参照 \d+件（1節）$/.test(h1[1]) && z1.details === 0 && z1.n >= 2 && z1.card && z1.xr >= 2, JSON.stringify({ h1, z1 }));
       check('Z1 本文の下には並行箇所・相互参照・本文の違いを続けない（置き場所も無い）', z1.inBody === 0 && z1.mz === 0, JSON.stringify(z1));
       await shot(page, 'sp-xref');
 
@@ -112,7 +113,7 @@ async function ready(page) {
       await openTab(page, 'xref');
       await page.waitForTimeout(800);
       const h2 = await heads();
-      check('Z3 比較で次の頁へ送ると、「関連」の見出しの節が替わる（1節 → 2節）', h2.some((h) => /^H3:2節の相互参照/.test(h)), JSON.stringify(h2));
+      check('Z3 比較で次の頁へ送ると、「関連」の相互参照の節が替わる（1節 → 2節）', h2.some((h) => /^相互参照 \d+件（2節）$/.test(h)), JSON.stringify(h2));
       await openTab(page, 'cmp');
       await ready(page);
 
@@ -173,7 +174,7 @@ async function ready(page) {
       const { ctx, page } = await open(browser, base + '/prep/deu/6-4-9');
       await openTab(page, 'xref');
       await page.waitForSelector('#cmp-pn .cmp-link-i', { timeout: 10000 }).catch(() => {});
-      const ot = await page.evaluate(() => ({ heads: [...document.querySelectorAll('#cmp-pn .cmp-xr-t')].map((h) => h.textContent), inBody: document.querySelectorAll('#cmp-main > .cmp-pane :is(.cmp-pl-note, .cmp-xr-sec)').length }));
+      const ot = await page.evaluate(() => ({ heads: [...document.querySelectorAll('#cmp-pn .cmp-relsw-b')].map((h) => h.textContent), inBody: document.querySelectorAll('#cmp-main > .cmp-pane :is(.cmp-pl-note, .cmp-xr-sec)').length }));
       check('Z7 旧約の箇所（申命記 6:4–9）でも「関連」に並行箇所・相互参照', /^並行箇所/.test(ot.heads[0]) && /相互参照/.test(ot.heads[1]) && ot.inBody === 0, JSON.stringify(ot));
       await shot(page, 'sp-ot');
       errors.push(...page.errors);

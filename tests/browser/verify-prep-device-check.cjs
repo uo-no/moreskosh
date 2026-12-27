@@ -194,6 +194,7 @@ const memo = (page) => page.evaluate(() => {
       await page.evaluate(() => { document.querySelector('.cmp-main > .cmp-pane > .cmp-body').scrollTop = 0; });
       await page.locator('.cmp-main > .cmp-pane .cmp-vh[data-v="1"], .cmp-main > .cmp-pane .cmp-run-v[data-v="1"]').first().click();
       await openTab(page, 'xref');
+      await page.click('#cmp-pn .cmp-relsw-b[data-side="xr"]');   /* #896：相互参照の側へ切り替える */
       const link = page.locator('#cmp-pn .cmp-link-i[data-kind="xref"] [data-link="go"]').first();
       const none = await page.locator('.cmp-linkback:visible').count();
       await link.click(); await page.waitForTimeout(1500); await ready(page);
