@@ -213,7 +213,7 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     await page.waitForSelector('#cmp-pn .cmp-card.is-open', { timeout: 15000 });   /* #776：本文の語を押すと、パネルの「辞書」がその語で開く */
     await settle(page);
     const w = await page.evaluate(() => ({ units: (document.querySelector('#cmp-pn .cmp-pane') || { dataset: {} }).dataset.unit, sel: window.__compare.state.selVid, tabs: [...document.querySelectorAll('.cmp-pane .cmp-itab')].map((b) => b.dataset.itab).join('|') }));
-    check('T6 スマホ：語を選んでパネルの「辞書」へ（#775。見出しは［語義｜分布］のまま）', w.units === 'dict' && w.sel === tok.vid && w.tabs === 'dict|dist', JSON.stringify(w));
+    check('T6 スマホ：語を選んでパネルの「辞書」へ（#775。タブは無い＝#899）', w.units === 'dict' && w.sel === tok.vid && w.tabs === '', JSON.stringify(w));
     await shot(page, 'sp-word');
     await openCollected(page); await settle(page);
     const c = await page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), on: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav, dest: [...document.querySelectorAll('.cmp-coll-dest')].map((p) => p.textContent) }));

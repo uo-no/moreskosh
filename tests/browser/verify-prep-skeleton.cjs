@@ -445,12 +445,11 @@ const bodyBox = (page) => page.evaluate(() => {
       return { base: window.__compare.visibleUnits()[0], unit: (document.querySelector('#cmp-pn .cmp-pane') || { dataset: {} }).dataset.unit, on: (document.querySelector('#cmp-pn .cmp-pn-b.on') || { dataset: {} }).dataset.pn, nav: vis(document.getElementById('cmp-mnav')), open: open ? open.dataset.vid : '', tabs: [...document.querySelectorAll('.cmp-itab')].map((b) => b.textContent.trim()).join('|') };
     });
     check('K6 語を押すとパネルの「辞書」が開く（#775：全画面の詳細はやめた。本文と下部ナビは見えたまま）', wd.base === 'read' && wd.unit === 'dict' && wd.on === 'dict' && wd.nav, JSON.stringify(wd));
-    check('K6 選んだ語（4節の最初の語）の語義が開いている。タブは［語義｜用例］', wd.open === pre.sel && wd.tabs === '語義|用例', JSON.stringify(wd));
+    check('K6 選んだ語（4節の最初の語）の語義が開いている。タブは無い（#899）', wd.open === pre.sel && wd.tabs === '', JSON.stringify(wd));
     await shot(page, 'm-6-word-detail');
-    await page.click('#cmp-pn .cmp-itab[data-itab="dist"]');
-    await wsReady(page);
-    const dist = await page.evaluate(() => ({ unit: document.querySelector('#cmp-pn .cmp-pane').dataset.unit, on: document.querySelector('#cmp-pn .cmp-pn-b.on').dataset.pn }));
-    check('K6 用例へ切り替えても「辞書」のタブのまま', dist.on === 'dict' && dist.unit !== 'dict', JSON.stringify(dist));
+    await page.waitForFunction(() => !document.querySelector('#cmp-pn .cmp-use[data-state="loading"]'), null, { timeout: 20000 });
+    const dist = await page.evaluate(() => ({ unit: document.querySelector('#cmp-pn .cmp-pane').dataset.unit, on: document.querySelector('#cmp-pn .cmp-pn-b.on').dataset.pn, use: !!document.querySelector('#cmp-pn .cmp-card.is-open .cmp-use:not([hidden])'), sense: !!document.querySelector('#cmp-pn .cmp-card.is-open.is-sense') }));
+    check('K6 語義のある語は、用例も同じ「辞書」の中に出る（#899）', dist.on === 'dict' && dist.unit === 'dict' && dist.use === dist.sense, JSON.stringify(dist));
     await closeTab(page);
     await wsReady(page);
     await page.waitForTimeout(400);
