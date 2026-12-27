@@ -3559,7 +3559,7 @@
        （右の面が無いスマホ幅・旧約の箇所では、本文の面の中の「相互参照」の節）。投票の多い順に CompareLinks.XREF_DEFAULT 件＋「もっと見る」。
      境界：並行箇所の注釈に出た箇所は、相互参照の列に重ねて出さず、印（「並行箇所に出ています」）だけを付ける。
      箇所の出し方（箇所名＋本文の冒頭）・「＋ 記録する」・行き先（押すとこの画面でその箇所を開き、箇所バーの「← 戻る」で元の箇所へ）は両方で同じ。
-     本文の冒頭は口語訳1955（新約・旧約とも）。語の対応（UBS の数字）は、数字の長さがトークン数と合う新約の箇所だけ、ギリシャ語の語の濃淡で示す。
+     本文の冒頭は口語訳1955（新約・旧約とも）だけ（#895：ギリシャ語と語の対応の印はカードに出さない。ギリシャ語は移った先で読む）。
      データが読めないときは何も出さない（静寂）。データの無い書・節は「ありません」を1行で示す。 */
   const CL = window.CompareLinks || null;
   const LINK_DIRS = { par: '/assets/data/parallels/', xr: '/assets/data/xrefs/' };
@@ -3590,10 +3590,9 @@
     return `<li class="cmp-link-i app-card app-card--sm${kind === 'parallel' ? ' app-card--mark' : ''}" data-kind="${kind}" data-v="${Number(it.v)}">`
       + `<button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(it.a)}"><span class="cmp-link-head"><span class="cmp-link-l">${kind === 'parallel' ? `<span class="cmp-na28-v">${esc(S.ref.ch)}:${esc(it.v)}</span>` : ''}${esc(lab)}</span>${GO_ICO}</span>`
       + `<span class="cmp-link-t" data-snip="${esc(it.a)}"></span>`
-      + (it.w ? `<span class="cmp-link-gk" data-gk="${esc(it.a)}" data-d="${esc(it.d)}"></span>` : '')
       + `</button>${linkRecHtml(kind, it.v, it.a)}</li>`;
   }
-  /* 本文（口語訳1955。#888：最初の節）と、語の対応の濃淡（ギリシャ語）を後から埋める */
+  /* 本文（口語訳1955。#888：最初の節）を後から埋める */
   async function fillLinkTexts(box, gen) {
     const jobs = [];
     box.querySelectorAll('[data-snip]').forEach((el) => {
@@ -3611,27 +3610,9 @@
         if (why) el.insertAdjacentHTML('beforeend', `<span class="cmp-link-cut">（${esc(why)}）</span>`);
       }));
     });
-    box.querySelectorAll('[data-gk]').forEach((el) => {
-      const s = CL.parseSegs(el.dataset.gk);
-      if (!s || isOT(s.book)) { el.remove(); return; }
-      const ch = s.segs[0].c;
-      jobs.push(getJson(chapterUrl(s.book, ch)).then((toks) => {
-        if (gen !== S.gen) return;
-        const words = Array.isArray(toks) ? toks.filter((t) => s.segs.some((g) => g.c === ch && Number(t.verse) >= g.a && Number(t.verse) <= g.z)) : [];
-        const d = el.dataset.d || '';
-        if (!words.length || words.length !== d.length) { el.remove(); return; }   /* 数字の長さが合わない：語単位では出さない */
-        el.innerHTML = words.map((t, i) => `<span class="cmp-pl-w is-${CL.alignClass(d[i])}">${esc(t.text)}</span>`).join(' ');
-        el.classList.add('cmp-gk-l');
-      }));
-    });
     await Promise.all(jobs);
   }
   const LINK_TEXT_MAX = 72;   /* #888：これより長い節は途中で切る（従来の 48 字＋「＋ 記録する」の行が空いた分。カードは従来より高くならない） */
-  /* #888：カードに何が出るか（並行箇所＝口語訳とギリシャ語、相互参照＝口語訳だけ）を見出しの下の1行で示す */
-  const PL_LEGEND = '<p class="cmp-link-legend">口語訳＋ギリシャ語（対応データのある新約の箇所）。語の対応：<span class="cmp-pl-w is-full">濃い</span>＝完全に対応、<span class="cmp-pl-w is-part">薄い</span>＝部分的に対応、印なし＝対応なし</p>';
-  const PL_PLAIN = '<p class="cmp-link-legend">口語訳のみ（ギリシャ語の語の対応データがありません）</p>';
-  const XR_PLAIN = '<p class="cmp-link-legend">口語訳のみ（ギリシャ語と語の対応の印はありません）</p>';
-  const plLegend = (a) => (a.some((x) => x.w) ? PL_LEGEND : PL_PLAIN);
   const linkSrc = (t) => `<p class="cmp-link-src">${esc(t)}</p>`;
   /* 並行箇所の注釈（開いている範囲に追随。#771 から旧約の箇所の PC 幅だけ） */
   /* 本文の末尾に足す。注釈を足し終える前に語を押して詳細（下に残る帯）が開いているときは、その前に入れる（#758） */
@@ -3644,8 +3625,7 @@
     const box = document.createElement('div');
     box.className = 'cmp-face-note cmp-pl-note';
     const names = bookNames();
-    const legend = plLegend(items);
-    box.innerHTML = `<details class="cmp-na28-d"${S.plClosed ? '' : ' open'}><summary class="cmp-na28-s">並行箇所（${items.length}件）</summary>${legend}`
+    box.innerHTML = `<details class="cmp-na28-d"${S.plClosed ? '' : ' open'}><summary class="cmp-na28-s">並行箇所（${items.length}件）</summary>`
       + `<ol class="cmp-link-list">${items.map((it) => linkItemHtml('parallel', it, names)).join('')}</ol><p class="cmp-link-src">${esc(CL.PAR_NOTICE)}</p></details>`;
     box.querySelector('details').addEventListener('toggle', (e) => { S.plClosed = !e.target.open; });
     addFaceNote(body, box);
@@ -3663,7 +3643,7 @@
     const all = S.xrefMore === key;
     const shown = all ? list : list.slice(0, CL.XREF_DEFAULT);
     const names = bookNames();
-    let h = XR_PLAIN + '<ol class="cmp-link-list">';
+    let h = '<ol class="cmp-link-list">';
     for (const x of shown) {
       const it = { a: x.ref, v };
       if (x.dup) {
@@ -3692,11 +3672,10 @@
     const rest = one ? items.filter((it) => Number(it.v) !== v) : [];
     const listHtml = (a) => `<ol class="cmp-link-list">${a.map((it) => linkItemHtml('parallel', it, names)).join('')}</ol>`;
     let h = '';
-    if (here.length) h += `<section class="cmp-xr cmp-xr-pl"><h3 class="cmp-xr-t">${one ? `${esc(v)}節の` : ''}並行箇所（${here.length}件）</h3>${plLegend(here)}${listHtml(here)}</section>`;
+    if (here.length) h += `<section class="cmp-xr cmp-xr-pl"><h3 class="cmp-xr-t">${one ? `${esc(v)}節の` : ''}並行箇所（${here.length}件）</h3>${listHtml(here)}</section>`;
     if (rest.length) {
       if (!here.length && !(r && r.n)) h += `<p class="cmp-empty">${esc(v)}節の関連箇所はありません。</p>`;
-      /* 凡例は1回だけ：上の節の分に語の対応の凡例があれば、ここでは繰り返さない */
-      h += `<details class="cmp-xr cmp-xr-rest cmp-rest"><summary>この箇所のほかの節の並行箇所（${rest.length}件）</summary>${here.some((x) => x.w) ? '' : plLegend(rest)}${listHtml(rest)}</details>`;
+      h += `<details class="cmp-xr cmp-xr-rest cmp-rest"><summary>この箇所のほかの節の並行箇所（${rest.length}件）</summary>${listHtml(rest)}</details>`;
     }
     if (r && r.n) h += `<section class="cmp-xr cmp-xr-ref"><h3 class="cmp-xr-t">${esc(v)}節の相互参照（${r.n}件）</h3>${r.h}</section>`;
     const src = (items.length ? linkSrc(CL.PAR_NOTICE) : '') + (r && r.n ? linkSrc(CL.XREF_NOTICE) : '');

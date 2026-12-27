@@ -503,19 +503,16 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-link-i > .cmp-link-rec { position: absolute; top: var(--space-xs); right: var(--space-xs); margin: 0; padding: 0 var(--space-sm); }
 .cmp-link-cut { margin-left: var(--space-xs); color: var(--text-hint); font-size: var(--text-caption); white-space: nowrap; }
 .cmp-coll-i .cmp-link-go, .cmp-hl-h .cmp-link-go { width: auto; }
-span.cmp-link-t, span.cmp-link-gk { display: block; }
+span.cmp-link-t { display: block; }
 .cmp-link-t { margin: 0; color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-link-t:empty { display: none; }
 /* #741：並行箇所・相互参照のカードの本文は、訳文と同じ大きさ（文字サイズの設定にも合わせる）。見出し・件数は小さいまま */
-.cmp-link-t, .cmp-link-gk { font-size: var(--cmp-link, var(--text-body)); }
+.cmp-link-t { font-size: var(--cmp-link, var(--text-body)); }
 .cmp-fs-0 { --cmp-link: var(--text-caption); }
 .cmp-fs-2 { --cmp-link: var(--text-body-lg); }
-.cmp-link-gk { margin: 2px 0 0; line-height: 1.7; }
-.cmp-link-gk:empty { display: none; }
 .cmp-link-dup { margin-left: var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 0 var(--space-xs); }
 .cmp-xr-t { margin: 0 0 var(--space-sm); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
 .cmp-xr + .cmp-xr { margin-top: var(--space-lg); }
-.cmp-link-legend { margin: 0 0 var(--space-sm); color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-link-src { margin: var(--space-sm) 0 0; color: var(--text-hint); font-size: var(--text-caption); }
 /* #888：「関連箇所」の出典は一覧の末尾にまとめる。ほかの節の並行箇所の折りたたみは、見出しと同じ大きさで示す */
 .cmp-link-srcs { margin-top: var(--space-lg); padding-top: var(--space-xs); border-top: 1px solid var(--border); font-size: var(--text-caption); }
@@ -523,11 +520,6 @@ span.cmp-link-t, span.cmp-link-gk { display: block; }
 .cmp-xr.cmp-rest > summary { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); padding: var(--space-sm) 0; }
 .cmp-link-i.app-card--mark { --rule: var(--accent); }
 .cmp-link-more-p { margin: var(--space-sm) 0 0; }
-.cmp-pl-w { border-radius: 2px; padding: 0 1px; }
-.cmp-pl-w.is-full { background: var(--accent-light); color: var(--accent-dark); font-weight: var(--weight-semibold); }
-.cmp-pl-w.is-part { border-bottom: 1px dashed var(--accent-mid); }
-.cmp-pl-w.is-none { color: var(--text-sub); }
-.cmp-link-legend .cmp-pl-w { font-size: var(--text-caption); }
 .cmp-xr-sec { margin-top: var(--space-md); }
 .cmp-xr-h { margin: 0 0 var(--space-sm); font-size: var(--text-caption); }
 /* #714：スマホ幅では見出し＋件数の1行に畳む（並行箇所の注釈と同じ折りたたみの形） */
