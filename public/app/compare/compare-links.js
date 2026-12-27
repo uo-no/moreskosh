@@ -128,7 +128,17 @@
     return t.length > k ? t.slice(0, k) + '…' : t;
   }
 
-  const api = { XREF_DEFAULT, PAR_NOTICE, XREF_NOTICE, parseSegs, placeOf, overlaps, contains, parallelsForRange, xrefsForVerse, markDupes, alignClass, displayLabel, snippet };
+  /* #888：関連箇所のカードの本文。n 文字までなら節の終わりまで出す。超えるときは、後ろ半分にある句読点の所で切る（無ければ n 文字）。
+     「…」と理由の添え書きは表示側が付ける（cut） */
+  function excerpt(text, n) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (t.length <= n) return { text: t, cut: false };
+    const head = t.slice(0, n);
+    const at = Math.max(head.lastIndexOf('。'), head.lastIndexOf('、'), head.lastIndexOf('」'));
+    return { text: at >= n / 2 ? head.slice(0, at + 1) : head, cut: true };
+  }
+
+  const api = { XREF_DEFAULT, PAR_NOTICE, XREF_NOTICE, parseSegs, placeOf, overlaps, contains, parallelsForRange, xrefsForVerse, markDupes, alignClass, displayLabel, snippet, excerpt };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CompareLinks = api;
 })(typeof window !== 'undefined' ? window : globalThis);

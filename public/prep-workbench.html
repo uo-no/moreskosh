@@ -484,7 +484,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-na28-note .cmp-gk-l, .cmp-face-note .cmp-gk-l { font-family: var(--font-greek); font-size: var(--text-body); }
 .cmp-pl-note { margin-top: var(--space-md); }
 /* #685：並行箇所（本文の下の注釈）・相互参照（右の面の列／本文の面の中の節）。箇所の出し方は両方で同じ */
-.cmp-link-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.cmp-link-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
 .cmp-link-i { display: flex; flex-direction: column; align-items: stretch; }
 /* #771：行の全体が1つのボタン。右端の矢印で「押すと移る」ことを形で示す（下線は使わない） */
 .cmp-link-go { position: relative; display: block; box-sizing: border-box; width: 100%; font: inherit; color: var(--text-main); background: transparent; border: 0; border-radius: var(--radius-s); padding: 2px 24px 2px 0; min-height: 32px; cursor: pointer; text-align: left; }
@@ -493,10 +493,18 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-link-go > svg { position: absolute; right: 2px; top: 6px; color: var(--accent-dark); }
 .cmp-link-go:hover { background: var(--accent-light); }
 .cmp-link-go:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
-.cmp-link-i > .cmp-coll-add { align-self: flex-start; margin: var(--space-xs) 0 0; }
+/* #888：カードを小さくする。1行目は箇所名と矢印、「＋ 記録する」は右上に重ねる（ボタンの中にボタンは置けないので兄弟にして、1行目の右を空ける） */
+.cmp-link-i { position: relative; }
+.cmp-link-i .cmp-link-go { padding: 0; }
+.cmp-link-head { display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: var(--space-xs); min-height: 36px; }
+.cmp-link-i .cmp-link-head > svg { flex: none; color: var(--accent-dark); }
+.cmp-link-i:has(> .cmp-link-rec) .cmp-link-head { padding-right: 112px; }
+.cmp-link-i:has(> .cmp-link-rec.is-done) .cmp-link-head { padding-right: 176px; }
+.cmp-link-i > .cmp-link-rec { position: absolute; top: var(--space-xs); right: var(--space-xs); margin: 0; padding: 0 var(--space-sm); }
+.cmp-link-cut { margin-left: var(--space-xs); color: var(--text-hint); font-size: var(--text-caption); white-space: nowrap; }
 .cmp-coll-i .cmp-link-go, .cmp-hl-h .cmp-link-go { width: auto; }
 span.cmp-link-t, span.cmp-link-gk { display: block; }
-.cmp-link-t { margin: 2px 0 0; color: var(--text-sub); font-size: var(--text-caption); }
+.cmp-link-t { margin: 0; color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-link-t:empty { display: none; }
 /* #741：並行箇所・相互参照のカードの本文は、訳文と同じ大きさ（文字サイズの設定にも合わせる）。見出し・件数は小さいまま */
 .cmp-link-t, .cmp-link-gk { font-size: var(--cmp-link, var(--text-body)); }
@@ -509,6 +517,11 @@ span.cmp-link-t, span.cmp-link-gk { display: block; }
 .cmp-xr + .cmp-xr { margin-top: var(--space-lg); }
 .cmp-link-legend { margin: 0 0 var(--space-sm); color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-link-src { margin: var(--space-sm) 0 0; color: var(--text-hint); font-size: var(--text-caption); }
+/* #888：「関連箇所」の出典は一覧の末尾にまとめる。ほかの節の並行箇所の折りたたみは、見出しと同じ大きさで示す */
+.cmp-link-srcs { margin-top: var(--space-lg); padding-top: var(--space-xs); border-top: 1px solid var(--border); font-size: var(--text-caption); }
+.cmp-link-srcs .cmp-link-src { margin-top: var(--space-xs); }
+.cmp-xr.cmp-rest > summary { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); padding: var(--space-sm) 0; }
+.cmp-link-i.app-card--mark { --rule: var(--accent); }
 .cmp-link-more-p { margin: var(--space-sm) 0 0; }
 .cmp-pl-w { border-radius: 2px; padding: 0 1px; }
 .cmp-pl-w.is-full { background: var(--accent-light); color: var(--accent-dark); font-weight: var(--weight-semibold); }
