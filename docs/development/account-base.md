@@ -76,7 +76,6 @@
   - `popup`：このサイトの上で Google の既製ボタン（Google Identity Services）を出し、受け取った ID トークンを `signInWithIdToken` で Supabase に渡す。Google の画面に出る行き先が supabase.co でなくなる。
   - `redirect`：従来の `signInWithOAuth`。
 - **どちらになるか**（`googleMode()` の1か所）：既定は `popup`。次のときは `redirect`。
-  - iPhone・iPad（`GIS_ON_IOS = false`）。ポップアップが動くことを実機で確かめるまで、従来のままにしてある。
   - `https://moreskosh.com` 以外（プレビュー・手元）。Google Cloud に登録した生成元（`GIS_ORIGINS`）だけで使える。
   - Google の部品を8秒以内に読み込めないとき。
   - URL に `?google=popup`／`?google=redirect` を付けると、その画面だけ指定できる。
@@ -86,12 +85,7 @@
 - **ヘッダ**：`_headers` の `/*` の CSP に `https://accounts.google.com/gsi/…` を足した（script・style・connect・frame）。COOP は付けていない（既定のまま）。
 - **戻し方**：`login-methods.js` の `GIS_ENABLED` を `false` にすると、全端末が従来の方式に戻る。Google Cloud に足した生成元は残しても害がない。
 
-**iPhone での確認（本人）**：どちらかの URL を iPhone で開き、Google でログインする。
-
-- 本番に出てから：`https://moreskosh.com/prep/dashboard?google=popup`（`?google=popup` を付けない人の iPhone は従来のまま）
-- 本番に出す前：プレビューの生成元（`https://<ブランチ名の別名>.moreskosh.pages.dev`）を Google Cloud の「承認済みの JavaScript 生成元」に一時的に足し、プレビューの `/prep/dashboard?google=popup` を開く
-
-動いたら `GIS_ON_IOS` を `true` にする。動かなければ、従来のまま（iPhone の Google の画面には supabase.co が出る）か、redirect mode の受け口を作るかを本人が決める。
+**iPhone での確認（本人）**：2026-12-27、本人が iPhone 実機で `https://moreskosh.com/prep/dashboard?google=popup` を開いて新しい方式が動くことを確認し、`GIS_ON_IOS` を `true` にした（iPhone・iPad も既定で `popup`）。
 
 ## 2. 適用手順（Supabase 管理画面。リポジトリからは実行できない作業）
 
