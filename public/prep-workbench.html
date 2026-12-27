@@ -757,6 +757,9 @@ a.cmp-btn { text-decoration: none; }
   .cmp-tmenu-b.cmp-mat-b:hover, .cmp-tmenu-b.cmp-mat-b[aria-expanded="true"] { border-color: transparent; background: var(--accent-mid); }
   .cmp-mat-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cmp-mat-plus { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--bg-panel); }   /* #876：タブに足す「＋」。タブと同じ高さ・同じ地の色 */
+  /* #894：「比較する翻訳」だけは画面中央に浮かぶポップアップ（下のパネルと重なって見えないように。背景・開閉は上のシートと同じ）。
+     上下左右は安全域の内側に収め、中身が多いときはこの中で送る（× の見出しは上に残る） */
+  .cmp-sheet-p.cmp-mat-pop, .cmp-pane-h .cmp-tmenu.cmp-sheet-p.cmp-mat-pop { left: 50%; right: auto; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: min(560px, calc(100% - 2 * max(var(--space-md), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)))); max-height: calc(100vh - 2 * max(var(--space-lg), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))); max-height: calc(100dvh - 2 * max(var(--space-lg), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))); padding: 0 var(--space-md) var(--space-md); border-radius: var(--radius-l); box-shadow: 0 8px 32px -8px rgba(0,0,0,0.35); }
   .cmp-pane-t > .cmp-note { display: none; }   /* 見出しの添え書き（旧約の「このレーンだけを出します」・図の説明）は常時は出さない */
 
   /* ── #723 段階2：ナビの行（左の丸ボタン＋下部ナビのピル）。下部ナビのピルは丸ボタンの右から（css/prep-nav.css の左右の位置を上書き） ── */

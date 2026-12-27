@@ -9,6 +9,8 @@
  *   S4. 「読むもの」シートも同じ見出し・同じボタン。そこから持ち込んだ訳が読むものに出る
  *   S5. PC の「比較する翻訳」も同じ
  *   S6. 旧約の「比較する翻訳」も同じ
+ *   M1〜M5（#894）. スマホ幅の「比較する翻訳」は画面中央のポップアップ（背景は暗く、下のパネルは触れない）。閉じ方は ×・外側タップ・Esc。
+ *       低い画面でも中で送れて × は見えたまま。「読むもの」と箇所のシートは下からのまま。旧約も中央。PC は本文の面のメニューのまま
  *   あわせて：「持ち込んだ訳」「自分の訳」が画面に出ない・ページのエラーなし
  */
 'use strict';
@@ -198,6 +200,70 @@ async function importHere(page, label, text) {
       await openSheet(page);
       const r = await page.evaluate(() => { const x = document.querySelector('#cmp-pn .cmp-tmenu input[value="mine:私の試訳"]'); return { on: !!x && x.checked, body: (document.querySelector('#cmp-pn .cmp-body') || {}).textContent.includes('はじめに神は') }; });
       check('S6 旧約でもシートから取り込むと、行がチェック済みで比較に出る', r.on && r.body, JSON.stringify(r));
+      errors.push(...page.errors); await ctx.close();
+    }
+    /* M（#894）：スマホの「比較する翻訳」はポップアップ */
+    const popup = (page) => page.evaluate(() => {
+      const m = document.querySelector('.cmp-tmenu.cmp-sheet-p:not([hidden])');
+      if (!m) return null;
+      const r = m.getBoundingClientRect(), bg = m.parentElement.querySelector('.cmp-sheet-bg'), b = bg.getBoundingClientRect();
+      const x = m.querySelector('.cmp-sheet-h [data-act="sheet-close"]').getBoundingClientRect();
+      const at = (px, py) => document.elementFromPoint(px, py);
+      const nav = [...document.querySelectorAll('.cmp-mnav, .cmp-dockl')].map((n) => getComputedStyle(n).visibility);
+      return { title: m.querySelector('.cmp-sheet-h b').textContent, l: r.left, t: r.top, r: innerWidth - r.right, b: innerHeight - r.bottom,
+        bg: getComputedStyle(bg).display !== 'none' && b.width === innerWidth && b.height === innerHeight && getComputedStyle(bg).backgroundColor !== 'rgba(0, 0, 0, 0)',
+        under: at(innerWidth / 2, innerHeight - 4) === bg && at(innerWidth / 2, 4) === bg && at(4, innerHeight / 2) === bg,
+        x: m.contains(at(x.left + x.width / 2, x.top + x.height / 2)), scroll: m.scrollHeight > m.clientHeight, nav };
+    });
+    const centered = (p) => !!p && p.t > 0 && p.b > 0 && p.l > 0 && p.r > 0 && Math.abs(p.t - p.b) <= 1 && Math.abs(p.l - p.r) <= 1;
+    {
+      const { ctx, page } = await open(browser, base + '/prep/mat/25', { store: { compare_config_v1: cfg(['greek', 'tr:JA1955']) } });
+      await openTab(page, 'cmp'); await ready(page); await openSheet(page);
+      const p = await popup(page);
+      check('M1 画面中央のポップアップ・背景は暗く全面・下のパネルは背景の下・ナビは隠れる', centered(p) && p.title === '比較する翻訳' && p.bg && p.under && p.x && p.nav.every((v) => v === 'hidden'), JSON.stringify(p));
+      await shot(page, 'sp-mats-popup');
+      const shut = async () => { await page.waitForTimeout(300); return (await popup(page)) === null; };
+      await closeSheet(page); const byX = await shut();
+      await openSheet(page); await page.mouse.click(195, 8); const byTop = await shut();
+      await openSheet(page); await page.mouse.click(195, 836); const byBottom = await shut();
+      await openSheet(page); await page.keyboard.press('Escape'); const byEsc = await shut();
+      const panel = await page.evaluate(() => !!document.querySelector('#cmp-pn.is-open'));
+      check('M2 閉じ方は ×・外側タップ（上・下）・Esc。閉じてもパネルは開いたまま', byX && byTop && byBottom && byEsc && panel, JSON.stringify({ byX, byTop, byBottom, byEsc, panel }));
+      await openSheet(page); await toggle(page, 'tr:JA1955');
+      check('M2 チェックを替えてもポップアップは開いたまま', centered(await popup(page)), '');
+      for (const [w, h] of [[320, 420], [700, 360]]) {
+        await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(900);
+        if (!(await page.isVisible('#cmp-pn .cmp-tmenu'))) await openSheet(page);
+        await page.evaluate(() => { const m = document.querySelector('#cmp-pn .cmp-tmenu'); m.scrollTop = m.scrollHeight; });
+        const q = await popup(page);
+        const last = await page.evaluate(() => { const m = document.querySelector('#cmp-pn .cmp-tmenu'); return m.lastElementChild.getBoundingClientRect().bottom <= m.getBoundingClientRect().bottom + 1; });
+        check(`M3 ${w}×${h}：中で送れて、× は見えたまま・最後まで届く`, centered(q) && q.scroll && q.x && last, JSON.stringify({ q, last }));
+        await shot(page, `sp-mats-popup-${w}x${h}`);
+      }
+      await page.setViewportSize(SP); await page.waitForTimeout(900);
+      if (await page.isVisible('#cmp-pn .cmp-tmenu')) await closeSheet(page);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(800);   /* パネルを閉じて本文の面へ */
+      await page.click('.cmp-mat-b'); await page.waitForTimeout(400);
+      const rd = await popup(page);
+      check('M4 「読むもの」は下からのシートのまま', !!rd && rd.title === '読むもの' && rd.b === 0 && rd.l === 0 && rd.r === 0, JSON.stringify(rd));
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+      await page.click('.cmp-place-b'); await page.waitForTimeout(500);
+      const pk = await page.evaluate(() => { const r = document.querySelector('#cmp-place .cmp-sheet-p').getBoundingClientRect(); return { l: r.left, b: innerHeight - r.bottom, w: r.width, W: innerWidth }; });
+      check('M4 箇所のシートは下からのまま', pk.l === 0 && pk.b === 0 && pk.w === pk.W, JSON.stringify(pk));
+      errors.push(...page.errors); await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(browser, base + '/prep/gen/1-1-5');
+      await openTab(page, 'cmp'); await ready(page); await openSheet(page);
+      const p = await popup(page);
+      check('M5 旧約の「比較する翻訳」も中央のポップアップ', centered(p) && p.title === '比較する翻訳' && p.bg && p.under, JSON.stringify(p));
+      errors.push(...page.errors); await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(browser, base + '/prep/mat/25', { vp: PC });
+      await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b');
+      const r = await page.evaluate(() => { const m = document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu'); return { cls: m.className, pos: getComputedStyle(m).position, tf: getComputedStyle(m).transform, bg: !!m.parentElement.querySelector('.cmp-sheet-bg') }; });
+      check('M5 PC は本文の面のメニューのまま（ポップアップの指定・背景は無い）', r.cls === 'cmp-tmenu' && r.pos !== 'fixed' && r.tf === 'none' && !r.bg, JSON.stringify(r));
       errors.push(...page.errors); await ctx.close();
     }
   } finally {
