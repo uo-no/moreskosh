@@ -103,8 +103,8 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       await shot(page, `memo-fab-${name}`);
       await fab.click();
       await page.waitForSelector('#cmp-memo:not([hidden]) textarea');
-      const sheet = await page.evaluate(() => { const p = document.querySelector('.cmp-memo-p').getBoundingClientRect(); return { h: document.getElementById('cmp-memo-h').textContent, note: document.querySelector('.cmp-memo-note').textContent, bottom: Math.round(p.bottom), w: innerHeight, focus: document.activeElement.tagName }; });
-      check(`M1 ${name}：下から入力シートが開き、節と保存先が読める`, /1:3 にメモ$/.test(sheet.h) && sheet.note === 'アカウントに保存' && sheet.bottom === sheet.w && sheet.focus === 'TEXTAREA', JSON.stringify(sheet));
+      const sheet = await page.evaluate(() => { const p = document.querySelector('.cmp-memo-p').getBoundingClientRect(); return { h: document.getElementById('cmp-memo-h').textContent, note: document.querySelector('.cmp-memo-note').textContent, bottom: Math.round(p.bottom), gap: Math.round(p.top - (innerHeight - p.bottom)), w: innerHeight, focus: document.activeElement.tagName }; });
+      check(`M1 ${name}：入力シート（スマホは中央・PC は下から）が開き、節と保存先が読める`, /1:3 にメモ$/.test(sheet.h) && sheet.note === 'アカウントに保存' && (vp === PC ? sheet.bottom === sheet.w : sheet.bottom < sheet.w && Math.abs(sheet.gap) <= 1) && sheet.focus === 'TEXTAREA', JSON.stringify(sheet));
       await page.click('[data-memo="save"]');
       check(`M4 ${name}：空では保存しない`, /本文を書いてから/.test(await page.textContent('.cmp-memo-msg')) && db.items.length === 0);
       await page.fill('#cmp-memo textarea', '「すべて」の位置に注目');
