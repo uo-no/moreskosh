@@ -121,7 +121,7 @@
   const MATS_SOFT_MAX = 5;   /* 並列はこの数までが見やすい目安（硬い上限は置かない） */
   /* #666：「○○を読む」の選択肢。材料（ギリシャ語・語順・各訳・取り込んだ訳／自分の訳文）に、文の構造（da）を加えたもの（語の役割は #683 で外した） */
   const READ_DA = MAT_DA;
-  const READ_NAMES = { greek: 'ギリシャ語', wo: '語順', da: '文の構造' };
+  const READ_NAMES = { greek: 'SBLGNT', wo: '語順', da: '文の構造' };
   const validRead = (k) => validMat(k) && !isSlot(k);   /* 置き場所（#723）は「読む」には選べない */
   const READ_VERSION = 666;   /* この版より前に保存された構成（面の単位×訳文の密度）は、一度だけ二本立ての形へ読み替える */
   /* 面の配置（PC）。areas は面の並び（a,b,c,d＝panes[0..3]） */
@@ -1073,7 +1073,7 @@
     return `
       <fieldset class="cmp-mats">${matLegendHtml()}
         <p class="cmp-mat-g">原文</p>
-        ${box(MAT_GREEK, 'ギリシャ語')}${box(MAT_WO, '語順')}${box(MAT_DA, '文の構造')}
+        ${box(MAT_GREEK, READ_NAMES.greek)}${box(MAT_WO, '語順')}${box(MAT_DA, '文の構造')}
         <p class="cmp-mat-g">訳文</p>
         <p class="cmp-mat-pre">${isMobile()
           ? `<button type="button" class="cmp-mat-all" data-act="mats-all-tr"><span class="cmp-mat-all-i" aria-hidden="true">${ICO(allOn ? 'close' : 'check', 18)}</span><span>${allLabel}</span></button>`
@@ -1124,7 +1124,7 @@
     if (S.ot) return fs;
     return presetHtml()
       + (unit === 'text' ? `<fieldset><legend>訳文の並べ方</legend>${radio('cmp-tl', 'stack', tl === 'stack', '縦に重ねる')}${radio('cmp-tl', 'columns', tl === 'columns', '横に並べる', !colsOk)}
-        ${colsOk ? '' : '<p class="cmp-note cmp-tl-note">横に並べられるのは、ギリシャ語と内蔵の訳だけを選んでいるときです。</p>'}</fieldset>` : '')
+        ${colsOk ? '' : '<p class="cmp-note cmp-tl-note">横に並べられるのは、SBLGNT と内蔵の訳だけを選んでいるときです。</p>'}</fieldset>` : '')
       + fs
       + `<fieldset><legend>語義タブに出す語</legend>${radio('cmp-df', 'all', cfg.dictFilter === 'all', 'すべての語')}${radio('cmp-df', 'assigned', cfg.dictFilter === 'assigned', '語義のある語')}</fieldset>`;
   }
@@ -1869,7 +1869,7 @@
     body.classList.add('cmp-textlike');
     const columns = !isMobile() && cfg.textLayout === 'columns' && multi && columnsAllowed(mats);
     if (columns) {
-      const heads = mats.map((k) => (k === MAT_GREEK ? 'ギリシャ語（SBLGNT）' : TR_BY_CODE[k.slice(3)].short));
+      const heads = mats.map((k) => (k === MAT_GREEK ? READ_NAMES.greek : TR_BY_CODE[k.slice(3)].short));
       const n = heads.length;
       let h = `<div class="cmp-cols" style="grid-template-columns: 2.5em repeat(${n}, minmax(0, 1fr));"><div class="cmp-col-h"></div>${heads.map((x) => `<div class="cmp-col-h">${esc(x)}</div>`).join('')}`;
       for (const v of S.verses) {

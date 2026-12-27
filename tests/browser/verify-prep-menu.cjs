@@ -85,7 +85,7 @@ const SP = { width: 390, height: 844 };
     const tabs = await page.$$eval('.cmp-pane[data-insp="1"] .cmp-itab', (bs) => bs.map((x) => x.textContent.trim() + (x.classList.contains('on') ? '*' : '')).join('|'));
     check('M4 右の面のタブは［記録｜語義｜用例｜関連箇所］（#685）（#661：集めたものタブを固定）', tabs === '記録|語義*|用例|関連箇所', tabs);
     const segs = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-rtab', (bs) => bs.map((x) => x.textContent.trim()).join('|'));
-    check('M4 左のタブの名前（#666：［○○を読む｜1節ずつ比較して読む］。1つ目は選んでいるもの＝既定はギリシャ語）', segs === 'ギリシャ語を読む|1節ずつ比較して読む', segs);
+    check('M4 左のタブの名前（#666：［○○を読む｜1節ずつ比較して読む］。1つ目は選んでいるもの＝既定は SBLGNT）', segs === 'SBLGNTを読む|1節ずつ比較して読む', segs);
     /* M2：アイコンのメニュー */
     await page.click('#cmp-bar [data-act="settings"]');
     await page.waitForTimeout(300);
