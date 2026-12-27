@@ -135,7 +135,7 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     await ctx.close();
   }
 
-  /* ───── C2：入口ページ（/prep）の CTA → dashboard の案内 → /account。ログイン後の戻り先は /prep/dashboard（#657）。
+  /* ───── C2：入口ページ（/prep）の CTA → dashboard の案内 → /account。ログイン後の戻り先は /prep/home（#657）。
      戻り先の指定が無いときの既定（/account）は変えない ───── */
   {
     const { ctx, page, state } = await newPage(browser);
@@ -144,20 +144,20 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     await page.waitForSelector('#st-q1:not([hidden])', { timeout: 15000 }).catch(() => null);
     check('C2 CTA → /prep/start（#668：登録なしで3問に答える面）が開く', new URL(page.url()).pathname === '/prep/start' && (await visible(page, '#st-q1')), page.url());
     /* ダッシュボードの未ログイン案内（直接開いた場合）。CTA の行き先は #668 で /prep/start になった */
-    await page.goto(base + '/prep/dashboard');
+    await page.goto(base + '/prep/home');
     await page.waitForSelector('#dsh-login', { state: 'visible', timeout: 15000 }).catch(() => null);
-    check('C2 /prep/dashboard で、未ログインの案内が出る', new URL(page.url()).pathname === '/prep/dashboard' && (await visible(page, '#dsh-gate')), page.url());
+    check('C2 /prep/home で、未ログインの案内が出る', new URL(page.url()).pathname === '/prep/home' && (await visible(page, '#dsh-gate')), page.url());
     check('C2 ホームの案内にも、方法選び・無料の範囲・規約とプライバシーのリンクがある（/account を経由しない）', (await visible(page, '#dsh-google')) && (await visible(page, '#dsh-email-open')) && (await visible(page, '#dsh-gate a[href="/terms"]')) && (await visible(page, '#dsh-gate a[href="/privacy"]')) && /ログインなしで使えます/.test(await page.textContent('#dsh-gate')) && !(await page.$('#dsh-gate a[href^="/account"]')));
     await page.click('#dsh-email-open');
     await page.fill('#dsh-email', 'reader@example.com');
     await page.click('#dsh-email-go');
     await page.waitForTimeout(600);
     const otp = state.log.find((r) => r.path === '/auth/v1/otp');
-    check('C2 メールで届くリンクの戻り先が /prep/dashboard', otp && new URLSearchParams(otp.search).get('redirect_to') === base + '/prep/dashboard', otp ? decodeURIComponent(otp.search) : 'なし');
+    check('C2 メールで届くリンクの戻り先が /prep/home', otp && new URLSearchParams(otp.search).get('redirect_to') === base + '/prep/home', otp ? decodeURIComponent(otp.search) : 'なし');
     const nav = page.waitForRequest((r) => r.url().startsWith(SB + '/auth/v1/authorize'));
     await page.click('#dsh-google');
     const ar = new URL((await nav).url());
-    check('C2 Google の戻り先も /prep/dashboard', ar.searchParams.get('redirect_to') === base + '/prep/dashboard', ar.searchParams.get('redirect_to'));
+    check('C2 Google の戻り先も /prep/home', ar.searchParams.get('redirect_to') === base + '/prep/home', ar.searchParams.get('redirect_to'));
     await ctx.close();
   }
 
@@ -257,14 +257,14 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
   /* ───── F2（#878）：ホームの案内にも同じ知らせを出す（ホームから送ったリンクは、ホームへ戻ってくるため） ───── */
   {
     const { ctx, page } = await newPage(browser);
-    await page.goto(base + '/prep/dashboard#error=access_denied&error_code=otp_expired&error_description=x');
+    await page.goto(base + '/prep/home#error=access_denied&error_code=otp_expired&error_description=x');
     await page.waitForSelector('#dsh-gate:not([hidden])', { timeout: 15000 }).catch(() => null);
     check('F2 ホーム：リンク切れの理由を出し、説明文は残る', /期限が切れているか、すでに使われています/.test(await page.textContent('#dsh-gate-msg')) && (await visible(page, '#dsh-gate-text')) && !/error/.test(page.url()));
     await ctx.close();
   }
   {
     const { ctx, page } = await newPage(browser, { session: sessionJson(), lastUsed: Date.now() - 31 * DAY });
-    await page.goto(base + '/prep/dashboard');
+    await page.goto(base + '/prep/home');
     await page.waitForSelector('#dsh-gate:not([hidden])', { timeout: 15000 }).catch(() => null);
     check('F2 ホーム：31日ぶりのログアウトを知らせる', /30日間お使いがなかったため/.test(await page.textContent('#dsh-gate-msg')));
     await page.reload(); await page.waitForSelector('#dsh-gate:not([hidden])', { timeout: 15000 }).catch(() => null);

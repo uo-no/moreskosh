@@ -146,7 +146,7 @@ Stripe → POST /api/billing/webhook（署名を確かめ、Stripe から最新�
 |---|---|---|
 | `public/assets/js/account.js` の `Account.prepAccess()` | /prep を使える条件の唯一の組み立て（/prep の入口・ホーム・/account が読む） | モニター付与を3つ目の条件として追加（優先：モニター → 学生 → サブスク） |
 | `public/app/compare/compare-page.js`（/prep の入口） | `prepAccess().allowed` で本文を開くか案内を出すか | 変更なし（`prepAccess()` を読むだけ） |
-| `public/app/prep/dashboard-page.js`（/prep/dashboard） | ご利用の状態の表示・申し込みへのボタンの出し分け | モニターの表示を追加・ボタンを出さない |
+| `public/app/prep/dashboard-page.js`（/prep/home） | ご利用の状態の表示・申し込みへのボタンの出し分け | モニターの表示を追加・ボタンを出さない |
 | `public/app/account/account-page.js`（/account） | ご利用プランの欄の表示・申し込みボタン | モニターの表示を追加・申し込みボタンを出さない・Worker の 409 の文 |
 | `public/_worker.js` の `/api/billing/checkout` | 学生（`is_student()`）は申し込みを 409 で断る | モニター（`is_monitor()`）も 409 で断る（二重の支払いを防ぐ） |
 | DB `has_active_subscription()` | 「サブスクが有効か」だけを答える関数（画面の `billing.isActive` と同じ規則） | 変更なし。どの RLS・関数からも参照されておらず、/prep の可否を決めていない。サブスクの意味を保つため、モニターは別の関数 `is_monitor()` で答える |
@@ -218,7 +218,7 @@ select * from public.monitor_grants_admin;
 |---|---|
 | `public/assets/js/account.js` の `Account.prepAccess()` | トライアルを4つ目の条件として追加（優先：モニター → 学生 → サブスク → トライアル）。`until` は期限日の 23:59:59（日本時間）。使えないとき（`reason: 'none'`）は `trial: 'available'｜'used'｜'unavailable'` を添える。`Account.trial`（`get`・`isTrial`・`start`）を追加 |
 | `public/app/compare/compare-page.js` の `showPlanGate()`（/prep の入口） | `trial === 'available'` のときだけ「2週間無料ではじめる」を出す。押すと `start_trial()` → 開き直し。`'used'` のときはボタンを出さず「無料トライアルは終了しました。」を加える |
-| `public/app/prep/dashboard-page.js`（/prep/dashboard） | トライアル中は「無料トライアル中です（◯月◯日まで）。…」、申し込みボタンは出さない。未使用で使えないときは案内に「2週間無料で試せます。」を加える |
+| `public/app/prep/dashboard-page.js`（/prep/home） | トライアル中は「無料トライアル中です（◯月◯日まで）。…」、申し込みボタンは出さない。未使用で使えないときは案内に「2週間無料で試せます。」を加える |
 | `public/app/account/account-page.js`（/account） | トライアル中・未使用・終了の表示を同じ言い方で追加。トライアル中は申し込みボタンを出さない（モニター・学生と同じ） |
 | `public/_worker.js` の `/api/billing/checkout` | 変更なし。トライアル中でも申し込みは断らない（トライアルの後に続けるための申し込みを止めない。学生・モニターと違い、無料が続く扱いではないため） |
 

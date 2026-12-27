@@ -101,7 +101,7 @@ async function openStart(page, url) {
   /* ───── A・B・C：4画面 ───── */
   const CASES = [
     ['ワークスペースの案内', PREP, '.cmp-gate', (p) => p === PREP],
-    ['ホームの案内', '/prep/dashboard', '#dsh-gate', (p) => p === '/prep/dashboard'],
+    ['ホームの案内', '/prep/home', '#dsh-gate', (p) => p === '/prep/home'],
     ['/account（戻り先つき）', '/account?return=' + encodeURIComponent(PREP), '#acct-signin', (p) => p === PREP],
     ['/account', '/account', '#acct-signin', (p) => p === '/account'],
     ['/prep/start', '/prep/start', '#st-login', (p) => /^\/prep\/[a-z0-9]+\/[0-9-]+$/.test(p)],   /* 登録の続き：ワークスペースを開くところまで進む */

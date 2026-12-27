@@ -299,7 +299,7 @@ async function others(browser, base) {
     const row = (id, book, chapter, verse) => ({ id, kind: 'memo', book, chapter, verse, verse_end: null, lemma: null, strong: null, sense_no: null, citation: null, body: 'a', created_at: now, updated_at: now });
     const rows = [row('a', 'EPH', 1, 4), row('b', 'JHN', 1, 2)];
     for (const vp of [SP, PC]) {
-      const { ctx, page } = await open(browser, `${base}/prep/dashboard`, { vp, rows: rows.slice(), raw: true });
+      const { ctx, page } = await open(browser, `${base}/prep/home`, { vp, rows: rows.slice(), raw: true });
       await page.waitForSelector('.dsh-shelf, .dsh-cont', { timeout: 20000 }); await page.waitForTimeout(800);
       const n = await page.locator('.dsh-rec-l:visible').count();
       if (vp === PC) check('H9 PC のホームは変わらない', n === 0, String(n));

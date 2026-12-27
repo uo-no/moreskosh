@@ -1,5 +1,5 @@
 /*
- * dashboard-page.js — FishGate のホーム（/prep/dashboard、キュー #643。#671 で作り直し、#738 で「続きから」を主役に組み替え）
+ * dashboard-page.js — FishGate のホーム（/prep/home、キュー #643。#671 で作り直し、#738 で「続きから」を主役に組み替え）
  *
  * ホームはワークスペースの外。どの箇所のワークスペースを開くかを選ぶ入口だけで、本文を読んだり調べたりはしない。上から：
  *   ① 続きから：最後の箇所（この端末の prep_last_place_v1 と、アカウントの prep_places の新しい方。#740）。箇所名・記録の内訳（種類ごと。ハイライトは数えない）・
@@ -254,7 +254,7 @@
     let h = '';
     if (all.some((g) => g.tr.remote && !g.tr.device && !g.tr.account)) {
       h += '<p class="dsh-note">「別の端末」の訳文は、本文を貼り付けた端末だけにあります。その端末で開くか、この端末でもう一度貼ってください。'
-        + '「保存先」の設定で同期するのは画面の構成で、訳文の本文は移りません。 <a class="dsh-chip app-btn app-btn--sm" data-open-target href="/account?return=%2Fprep%2Fdashboard#fishgate">保存先の設定を開く</a></p>';
+        + '「保存先」の設定で同期するのは画面の構成で、訳文の本文は移りません。 <a class="dsh-chip app-btn app-btn--sm" data-open-target href="/account?return=%2Fprep%2Fhome#fishgate">保存先の設定を開く</a></p>';
     }
     return h;
   }
@@ -462,14 +462,14 @@
     m.hidden = !notice;
     $('dsh-login').hidden = canLogin === false;
     /* #878：ここで直接ログインする（/account を経由しない）。戻り先はこの画面 */
-    if (canLogin !== false && !methodsOn) { methodsOn = true; window.LoginMethods.mount($('dsh-login'), { returnTo: '/prep/dashboard', prefix: 'dsh' }); }
+    if (canLogin !== false && !methodsOn) { methodsOn = true; window.LoginMethods.mount($('dsh-login'), { returnTo: '/prep/home', prefix: 'dsh' }); }
     document.title = 'FishGate：ログイン';
   }
   async function showDashboard() {
     $('dsh-loading').hidden = true;
     $('dsh-gate').hidden = true;
     $('dsh-in').hidden = false;
-    document.title = 'FishGate';
+    document.title = 'FishGate：ホーム';
     placeParts();
     setupFind();
     setupAccountMenu();

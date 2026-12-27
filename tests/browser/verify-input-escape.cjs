@@ -143,7 +143,7 @@ async function partC(browser, base) {
     const h = await page.$eval('#acct-back', (a) => a.href);
     check(`C return=${JSON.stringify(r)}：既定の戻り先のまま`, h === home, h.replace(base, ''));
   }
-  for (const r of ['/pdf?url=ROM%201', '/prep/dashboard']) {
+  for (const r of ['/pdf?url=ROM%201', '/prep/home']) {
     await page.goto(`${base}/account?return=${enc(r)}`);
     check(`C return=${r}：通常の戻り先は使える`, (await page.$eval('#acct-back', (a) => a.href)) === base + r);
   }
@@ -226,7 +226,7 @@ async function partF(browser, base) {
     const items = await page.waitForSelector('#cmp-lookup .cmp-lk-item', { timeout: 10000 }).then(() => page.$$eval('#cmp-lookup .cmp-lk-item', (l) => l.map((e) => e.textContent)), () => []);
     check(`F ${w} 保存した探し方の名前が文字として出る`, items.some((t) => t.includes(P.img)), `${items.length}件`);
     await safe(page, `F ${w} 調べる（保存した探し方）`);
-    await page.goto(base + '/prep/dashboard'); await page.waitForTimeout(2500);
+    await page.goto(base + '/prep/home'); await page.waitForTimeout(2500);
     await page.evaluate(() => { const i = document.getElementById('dsh-past-q'); if (i) { i.value = 'script'; i.dispatchEvent(new Event('input')); } });
     await page.waitForTimeout(300);
     await safe(page, `F ${w} ダッシュボード（過去の記録の検索・表示名）`, `見つかった行 ${await page.$$eval('#dsh-past li', (l) => l.length).catch(() => 0)}`);

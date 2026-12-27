@@ -1,5 +1,5 @@
 /* FishGate 黄色版（キュー #744）：tokens.css のパレット（--fg-y-*）を、FishGate の4画面の役割トークンへ割り当てる。
-   値はここに書かない（定義は tokens.css だけ）。読み込むのは /prep・/prep/start・/prep/dashboard・ワークスペースだけ。
+   値はここに書かない（定義は tokens.css だけ）。読み込むのは /prep・/prep/start・/prep/home・ワークスペースだけ。
    <html class="fg-yellow"> に当てる（:root より強いので、読み込み順に依らない）。
    「黄色版」は色の呼び名で、サービス名は FishGate のまま。 */
 :root.fg-yellow {

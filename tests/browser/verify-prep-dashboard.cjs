@@ -121,12 +121,12 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     /* ───── 普段の面（PC・390・375） ───── */
     for (const [name, vp] of [['PC', PC], ['390', SP], ['375', { width: 375, height: 667 }]]) {
       const { ctx, page, reads } = await open(browser, vp, { last: '/prep/luk/1-1-4', lastAt: Date.now(), items: ITEMS, local });
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await waitReady(page);
       await shot(page, `home-${name.toLowerCase()}-regular.png`);
       const d = await read(page);
       check(`D1 ${name}：順は ${name === 'PC' ? '続きから→別の箇所→履歴' : '続きから→履歴'}→過去の記録を探す→ご利用の状態`, d.secs.join() === (name === 'PC' ? ORDER : ORDER_SP) && d.heads.join() === (name === 'PC' ? '別の箇所を開く,履歴,過去の記録を探す' : '履歴,過去の記録を探す'), JSON.stringify({ secs: d.secs, heads: d.heads }));
-      check(`D1 ${name}：h1 は FishGate、「ダッシュボード」の文字なし、1カラム、左レール・語のカード・テーマなし、差し色（琥珀・黄土）以外の有彩色なし、はみ出しなし`, d.h1 === 'FishGate' && d.title === 'FishGate' && !d.dash && d.rail === 0 && !d.words && !d.themes.length && !d.hero && !d.green.length && d.over <= 0 && d.wMain <= 672, JSON.stringify(d));
+      check(`D1 ${name}：h1 は FishGate、「ダッシュボード」の文字なし、1カラム、左レール・語のカード・テーマなし、差し色（琥珀・黄土）以外の有彩色なし、はみ出しなし`, d.h1 === 'FishGate' && d.title === 'FishGate：ホーム' && !d.dash && d.rail === 0 && !d.words && !d.themes.length && !d.hero && !d.green.length && d.over <= 0 && d.wMain <= 672, JSON.stringify(d));
       check(`D3 ${name}：続きからに箇所名・記録の内訳・手元の訳の置き場所・最後に触れた日`, d.cont && d.cont.href === '/prep/luk/1-1-4' && d.cont.t === 'ルカ 1:1–4'
         && d.cont.m.join('|') === `記録：語カード 1・メモ 1・並行箇所 1・相互参照 1・検索から 1・『調べる』から 1|手元の訳：あり（この端末）|最後に触れた日：${md(0)}`, JSON.stringify(d.cont));
       check(`D4 ${name}：続きからを重ねず、最近触った順に${name === 'PC' ? '5件' : '全部（#840）'}`, JSON.stringify(d.rows.map((x) => x.href)) === JSON.stringify(['/prep/rom/8-28', '/prep/jhn/3-16', '/prep/mat/5-3', '/prep/eph/2-8', '/prep/act/2-1'].concat(name === 'PC' ? [] : ['/prep/rev/1-1', '/prep/gal/5'])), JSON.stringify(d.rows));
@@ -146,7 +146,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await shot(page, `home-${name.toLowerCase()}-menu.png`);
       const mn = await page.evaluate(() => { const box = document.getElementById('dsh-menu'); const m = box.getBoundingClientRect(); return { l: m.left, r: m.right, w: innerWidth, mail: document.getElementById('dsh-mail').textContent, select: !!box.querySelector('select'),
         links: Array.from(box.querySelectorAll('a.dsh-mi')).map((a) => a.getAttribute('href')).join(), full: Array.from(box.querySelectorAll('a.dsh-mi')).every((a) => { const r = a.getBoundingClientRect(); return r.height >= 44 && r.width >= m.width - 3; }) }; });
-      check(`D9・D11 ${name}：アカウントメニューはメール・アカウント設定・記録の書き出し・利用規約・プライバシーポリシーが行全体で押せる。保存先の選択は無い。画面内に収まる`, mn.links === '/account?return=%2Fprep%2Fdashboard,/account?return=%2Fprep%2Fdashboard#records,/terms,/privacy' && mn.mail === 'reader@example.com' && !mn.select && mn.full && mn.l >= 0 && mn.r <= mn.w, JSON.stringify(mn));
+      check(`D9・D11 ${name}：アカウントメニューはメール・アカウント設定・記録の書き出し・利用規約・プライバシーポリシーが行全体で押せる。保存先の選択は無い。画面内に収まる`, mn.links === '/account?return=%2Fprep%2Fhome,/account?return=%2Fprep%2Fhome#records,/terms,/privacy' && mn.mail === 'reader@example.com' && !mn.select && mn.full && mn.l >= 0 && mn.r <= mn.w, JSON.stringify(mn));
       const under = await page.evaluate(() => Array.from(document.querySelectorAll('a, button')).filter((e) => e.getClientRects().length && getComputedStyle(e).textDecorationLine.includes('underline')).map((e) => e.textContent));
       check(`D11 ${name}：下線リンクが無い（開いたメニューを含む）`, under.length === 0, JSON.stringify(under));
       await page.click('#dsh-menu-b');
@@ -159,7 +159,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     /* D8：過去の記録を探す → その箇所の記録の面 */
     for (const [name, vp] of [['PC', PC], ['390', SP]]) {
       const { ctx, page } = await open(browser, vp, { last: '/prep/rom/8', items: ITEMS });
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await waitReady(page);
       const find = async (q) => { await page.fill('#dsh-past-q', q); return page.$$eval('#dsh-past .dsh-item', (as) => as.map((a) => a.getAttribute('href'))); };
       const byBody = await find('種まき');
@@ -181,7 +181,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     /* 記録だけある（続きが無い）：履歴の先頭を続きからに出す */
     {
       const { ctx, page } = await open(browser, SP, { last: null, items: ITEMS });
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await waitReady(page);
       const d = await read(page);
       check('D3 続きが無く記録があるときは、最後に触れた箇所を続きからに出し、テーマは出さない', d.cont && d.cont.href === '/prep/rom/8-28' && d.rows.length === 6 && d.rows.every((r) => r.href !== '/prep/rom/8-28') && !d.hero && !d.themes.length, JSON.stringify(d));
@@ -190,7 +190,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     /* 続きだけある（記録が無い）：履歴・過去の記録を探すは出さない */
     {
       const { ctx, page } = await open(browser, SP, { last: '/prep/mat/5-3-12', items: [] });
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await waitReady(page);
       await shot(page, 'home-390-no-records.png');
       const d = await read(page);
@@ -200,7 +200,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     /* D5：初めての面 */
     for (const [name, vp] of [['PC', PC], ['390', SP], ['375', { width: 375, height: 667 }]]) {
       const { ctx, page } = await open(browser, vp, { last: null, items: [] });
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await waitReady(page);
       await shot(page, `home-${name.toLowerCase()}-first.png`);
       const d = await read(page);
@@ -216,7 +216,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await ctx.addInitScript(({ key, s, at }) => { try { localStorage.setItem(key, s); localStorage.setItem('acct_last_used_v1', at); localStorage.setItem('acct_last_touch_v1', at); } catch (_) { /* 静寂 */ } },
         { key: STORAGE_KEY, s: sessionJson(400 * 86400), at: String(new Date(date).getTime()) });
       await page.clock.setFixedTime(new Date(date));
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await page.waitForSelector('#dsh-theme-sec:not([hidden]) .dsh-card', { timeout: 20000 });
       const got = await page.$$eval('#dsh-themes .dsh-card-n', (a) => a.map((e) => e.textContent).join());
       check(`D10 季節のカード：${date.slice(0, 10)} は ${names}`, got === names, got);
@@ -225,7 +225,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     /* D10：状態の1行、棚の注記、箇所の入口、検索の範囲の文言と照合の一致 */
     for (const [name, vp] of [['PC', PC], ['390', SP]]) {
       const { ctx, page } = await open(browser, vp, { last: '/prep/rom/8', items: ITEMS, local: { 'GAL.5': { entries: [{ label: '自分の訳文', verses: { 1: '御霊の実' } }] } } });
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await waitReady(page);
       const d = await read(page);
       /* ITEMS 12件のうち、手元の訳（translation）の1件は件数に入れない */
@@ -247,29 +247,29 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     /* D2：箇所入力 */
     {
       const { ctx, page } = await open(browser, SP, { last: '/prep/rom/8', items: [] });
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await waitReady(page);
       await page.fill('#dsh-q', 'ルカ1章1–2節');
       await Promise.all([page.waitForURL(/\/prep\/luk\/1-1-2$/, { timeout: 15000 }), page.press('#dsh-q', 'Enter')]);
       check('D2 「ルカ1章1–2節」で /prep/luk/1-1-2 が開く', /\/prep\/luk\/1-1-2$/.test(page.url()), page.url());
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await waitReady(page);
       /* #773：章だけ・旧約の書名も、従来どおり開く */
       for (const [input, path] of [['ルカ1章', '/prep/luk/1'], ['創世記 1:1', '/prep/gen/1-1']]) {
-        await page.goto(base + '/prep/dashboard');
+        await page.goto(base + '/prep/home');
         await waitReady(page);
         await page.fill('#dsh-q', input);
         await Promise.all([page.waitForURL((u) => u.pathname === path, { timeout: 15000 }), page.click('#dsh-find-go')]);
         check(`D2 「${input}」で ${path} が開く`, new URL(page.url()).pathname === path, page.url());
       }
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await waitReady(page);
       await page.fill('#dsh-q', 'ルカ 99');
       await page.click('#dsh-find-go');
       await page.waitForFunction(() => document.getElementById('dsh-msg').textContent !== '', null, { timeout: 5000 });
       await shot(page, 'home-390-unreadable.png');
       const p = await page.evaluate(() => ({ msg: document.getElementById('dsh-msg').textContent, url: location.pathname, focus: document.activeElement && document.activeElement.id, over: document.documentElement.scrollWidth - innerWidth }));
-      check('D2 読めない入力（ルカ 99）は、例つきの知らせを出してその場に留まる', /\/prep\/dashboard$/.test(p.url) && p.msg === '「ルカ 99」を箇所として読み取れませんでした。例：ルカ 1:1–2、ルカ1章' && p.focus === 'dsh-q' && p.over <= 0, JSON.stringify(p));
+      check('D2 読めない入力（ルカ 99）は、例つきの知らせを出してその場に留まる', /\/prep\/home$/.test(p.url) && p.msg === '「ルカ 99」を箇所として読み取れませんでした。例：ルカ 1:1–2、ルカ1章' && p.focus === 'dsh-q' && p.over <= 0, JSON.stringify(p));
       await ctx.close();
     }
     /* D12（#840）：長い履歴・学生の申告・キーボード相当・幅をまたぐ */
@@ -285,7 +285,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const { ctx, page } = await open(browser, { ...SP, touch: true }, { last: '/prep/luk/1-1-4', lastAt: Date.now(), items: LONG, sub: student ? [] : null });
       if (student) await ctx.route(SB + '/rest/v1/rpc/is_student**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: 'true' }));
       await page.addInitScript(kbMock);
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await waitReady(page);
       await shot(page, `home-390-long-${student ? 'student' : 'paid'}.png`);
       const geo = () => page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const k = r('dsh-dock'), f = r('dsh-find'), p = r('dsh-plan-row'); return { plan: document.getElementById('dsh-plan').textContent, inDock: document.getElementById('dsh-dock').contains(document.getElementById('dsh-plan-row')), dockBottom: Math.round(k.bottom), dockTop: Math.round(k.top), findTop: Math.round(f.top), findBottom: Math.round(f.bottom), planTop: Math.round(p.top), planH: Math.round(p.height), vh: innerHeight }; });
@@ -337,7 +337,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     {
       const sub = { status: 'canceled', plan: 'monthly', current_period_end: new Date(Date.now() - 86400e3).toISOString(), cancel_at_period_end: false, updated_at: '2026-12-09T00:00:00Z' };
       const { ctx, page } = await open(browser, SP, { last: '/prep/rom/8', items: ITEMS, sub });
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await waitReady(page);
       await shot(page, 'home-390-unusable.png');
       const d = await read(page);
@@ -347,7 +347,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     /* D7：記録の読み込みに失敗 */
     {
       const { ctx, page } = await open(browser, PC, { last: '/prep/mat/5-3-12', fail: true });
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await waitReady(page);
       const d = await read(page);
       check('D7 記録が読めないときも、続きからと失敗の文を出し、初めての面にしない', d.cont && d.cont.href === '/prep/mat/5-3-12' && d.cont.m.some((t) => /読み込めませんでした/.test(t)) && !d.hero && !d.past && page.errors.length === 0, JSON.stringify(d));

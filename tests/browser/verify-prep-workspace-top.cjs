@@ -3,7 +3,7 @@
  * verify-prep-workspace-top.cjs — FishGate ワークスペース上部の順路と書き出し・LP に寄せた見た目（キュー #660）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium（ログイン中）で確かめる。
- *   V1. 上部は左＝FishGate（ホーム＝/prep/dashboard）、中央＝箇所指定、右＝集めたもの（件数）・書き出す・アカウント（PC）
+ *   V1. 上部は左＝FishGate（ホーム＝/prep/home）、中央＝箇所指定、右＝集めたもの（件数）・書き出す・アカウント（PC）
  *   V2. 「書き出す」は既存の書き出し（Account.exportData → AccountExport）を開くパネル。対象（アカウントの全部・この箇所だけではない）が見出しの下に読める。
  *       アカウント設定の「データの書き出し」は残り、パネルからもリンクする
  *   V3. 書き出せるものが無いとき：無反応にせず、1行で伝え、「記録」へ1操作で行ける
@@ -96,7 +96,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
         exportText: (document.querySelector('[data-act="export"]') || {}).textContent,
       };
     });
-    check('V1 左に「FishGate」とホーム（行き先は /prep/dashboard）', L.brandText === 'FishGate ホーム' && L.brandHref === '/prep/dashboard' && L.brand.l < L.place.l, JSON.stringify({ t: L.brandText, h: L.brandHref }));
+    check('V1 左に「FishGate」とホーム（行き先は /prep/home）', L.brandText === 'FishGate ホーム' && L.brandHref === '/prep/home' && L.brand.l < L.place.l, JSON.stringify({ t: L.brandText, h: L.brandHref }));
     check('V1 箇所指定は中央（中心のずれが 40px 以内）', Math.abs(L.place.cx - (L.bar.l + L.bar.r) / 2) <= 40, JSON.stringify({ place: L.place.cx, bar: (L.bar.l + L.bar.r) / 2 }));
     check('V1 右は「本文／調べる」（#738）「書き出す」アカウントの順（#771：記録は右の欄のタブ）で、箇所指定より右', L.tools.join() === 'cmp-look-seg,export,settings' && L.exportText === '書き出す' && L.place.r < L.toolsBox.l, JSON.stringify(L.tools));
     /* V6：初回の案内 */

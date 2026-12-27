@@ -1,6 +1,7 @@
 # 説教ビルダー：比較表示 Phase A（現在は FishGate の作業台 /prep/{書名コード}/{範囲}）実装記録
 
 > #643（2026-12-11）で URL を箇所URL（`/prep/luk/1-1-2` 等）へ移し、`/prep/compare` は完全に廃止した。ダッシュボード `/prep/dashboard` を新設。詳細は末尾の「#643」の節。以下の各節の `/prep/compare`・`prep-compare.html` は当時の記録。
+> #892（2026-12-27）でホームの URL を `/prep/home` に変えた（旧 `/prep/dashboard` は 301 で転送。ファイル名 `prep-dashboard.html`・`dashboard-page.js` はそのまま）。以下の各節の `/prep/dashboard` は当時の記録。
 
 キュー #543（2026-12-05）。凍結仕様「説教ビルダー：比較表示 Phase A 仕様（2026-12-05 凍結）」＋改訂2（並列表示のレイアウト全パターン）＋改訂3（読み方モードを表示単位に）の実装。
 
@@ -17,7 +18,7 @@
 | `public/app/compare/compare-prelude.js` | リーダー部品より前に読む準備（日本語で動かす／StudyPanel 用の関数の空実装） |
 | `public/app/compare/compare-data.js` | DOM 非依存：箇所の解析、辞書カードの組み立て、形態の日本語ラベル |
 | `public/app/compare/compare-page.js` | 画面：面の配置・表示単位・選択連動・構成の保存 |
-| `public/_redirects` | 箇所URL `/prep/:book/:range` → `prep-workbench.html`、`/prep/dashboard` → `prep-dashboard.html` の書き換え（catch-all の前。#643。旧 `/prep/compare`・`/build/compare` の規則は削除） |
+| `public/_redirects` | 箇所URL `/prep/:book/:range` → `prep-workbench.html`、`/prep/home` → `prep-dashboard.html` の書き換え（catch-all の前。#643。旧 `/prep/compare`・`/build/compare` の規則は削除） |
 | `public/prep-dashboard.html`・`public/app/prep/dashboard-page.js` | ダッシュボード（#643） |
 | `public/app/compare/compare-offline.js` | オフライン化（#552）：`/prep/sw.js` を scope=`/prep/` で登録する（この画面だけ） |
 | `public/prep/sw.js` | オフライン化（#552）の Service Worker（シェルとデータの2層キャッシュ） |

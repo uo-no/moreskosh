@@ -104,7 +104,7 @@ const SP = { width: 390, height: 844 };
         legends: [...document.querySelectorAll('#cmp-view legend')].map((l) => l.textContent),
       };
     });
-    check('M2 ホーム（ダッシュボード）は上部左の FishGate にあり、メニューには重ねない（#660）', m.open && m.home === null && await page.getAttribute('#cmp-bar .cmp-brand', 'href') === '/prep/dashboard', JSON.stringify(m));
+    check('M2 ホーム（ダッシュボード）は上部左の FishGate にあり、メニューには重ねない（#660）', m.open && m.home === null && await page.getAttribute('#cmp-bar .cmp-brand', 'href') === '/prep/home', JSON.stringify(m));
     check('M2 本文の「表示」に画面の並び（3つのプリセット）', m.preset.join() === '本文と右の欄,本文だけ,本文を2つ並べる' && m.legends[0] === '画面の並び', JSON.stringify(m.preset));
     check('M2 本文の「表示」に訳文の並べ方・文字の大きさ・語義タブに出す語（#771）', m.names === 'cmp-tl,cmp-fs,cmp-df' && m.legends.join() === '画面の並び,訳文の並べ方,文字の大きさ,語義タブに出す語', m.legends.join());
     check('M2 人型のアイコンのメニューはアカウントの項目だけ（保存先・表示の設定なし。#771）', /アカウント設定reader@example\.com/.test(m.acct) && m.acct.split('|').length === 3 && m.inMenu === 0 && m.target === 0 && m.acctHref === '/account?return=' + encodeURIComponent('/prep/luk/1-1-2'), JSON.stringify({ acct: m.acct, inMenu: m.inMenu, href: m.acctHref }));
@@ -194,7 +194,7 @@ const SP = { width: 390, height: 844 };
 
   /* ───── M8：ダッシュボード ───── */
   for (const [nm, vp] of [['PC', PC], ['スマホ', SP]]) {
-    const { ctx, page } = await open('/prep/dashboard', vp);
+    const { ctx, page } = await open('/prep/home', vp);
     await page.waitForFunction(() => !document.getElementById('dsh-in').hidden && !/確かめています/.test(document.getElementById('dsh-plan').textContent), null, { timeout: 20000 }).catch(() => {});
     const before = await page.evaluate(() => ({
       icon: !!document.querySelector('#dsh-acct:not([hidden]) #dsh-menu-b'),
@@ -207,7 +207,7 @@ const SP = { width: 390, height: 844 };
     check(`M8 ダッシュボード（${nm}）：ご利用中なら「ご利用の状態」の欄にアカウント設定のボタンを重ねない`, /ご利用中/.test(before.plan) && !before.planGo, JSON.stringify(before));
     await page.click('#dsh-menu-b');
     const m = await page.evaluate(() => ({ open: !document.getElementById('dsh-menu').hidden, t: document.getElementById('dsh-menu').textContent, href: (document.querySelector('#dsh-mi-account') || { getAttribute: () => '' }).getAttribute('href') }));
-    check(`M8 ダッシュボード（${nm}）：アイコンのメニューにログイン中のメールとアカウント設定`, m.open && /reader@example\.com/.test(m.t) && /アカウント設定/.test(m.t) && m.href === '/account?return=' + encodeURIComponent('/prep/dashboard'), JSON.stringify(m));
+    check(`M8 ダッシュボード（${nm}）：アイコンのメニューにログイン中のメールとアカウント設定`, m.open && /reader@example\.com/.test(m.t) && /アカウント設定/.test(m.t) && m.href === '/account?return=' + encodeURIComponent('/prep/home'), JSON.stringify(m));
     await shot(page, `dash-${nm}`);
     await page.keyboard.press('Escape');
     /* 検証用の模擬サーバーは「最近見た箇所」の取得（viewed_items の GET）に応じない（404。#647 の前から）。その読み込み失敗は除き、画面のエラーだけを見る */

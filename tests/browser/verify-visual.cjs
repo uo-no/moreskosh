@@ -30,7 +30,7 @@ const SCREENS = [
   { id: 'read', url: '/JHN/3', ready: (p) => p.waitForSelector('.jp-text .ja-seg', { timeout: 60000 }) },
   { id: 'search', url: '/ja/search?word1=' + encodeURIComponent('ἀγαπητός'), ready: (p) => p.waitForFunction(() => document.querySelector('.hit-open-btn-lg'), null, { timeout: 90000 }) },
   { id: 'lp', url: '/prep', ready: (p) => p.waitForSelector('#faq', { timeout: 60000 }) },
-  { id: 'dashboard', url: '/prep/dashboard', login: true, ready: (p) => p.waitForFunction(() => { const r = document.getElementById('dsh-recent'); return r && !r.querySelector('.dsh-loading') && !/確かめています/.test(document.getElementById('dsh-plan').textContent); }, null, { timeout: 60000 }) },
+  { id: 'dashboard', url: '/prep/home', login: true, ready: (p) => p.waitForFunction(() => { const r = document.getElementById('dsh-recent'); return r && !r.querySelector('.dsh-loading') && !/確かめています/.test(document.getElementById('dsh-plan').textContent); }, null, { timeout: 60000 }) },
   { id: 'workspace', url: '/prep/jhn/3-16-18', login: true, ready: workspaceReady },
   { id: 'export', url: '/prep/jhn/3-16-18', login: true, ready: workspaceReady, act: async (page, vp) => {
     await page.click(vp === 'sp' ? '#cmp-mnav [data-pnav="export"]' : '#cmp-bar [data-act="export"]');

@@ -30,7 +30,7 @@ async function recordAndExport(browser, base, vp) {
   const { ctx, page, db } = await openPage(browser, base, vp, { login: true });
   const n = (s) => `A ${vp} ${s}`;
   try {
-    await page.goto(base + '/prep/dashboard');
+    await page.goto(base + '/prep/home');
     await page.fill('#dsh-q', 'ヨハネ 3:16', T);
     await page.press('#dsh-q', 'Enter');
     await page.waitForURL(/\/prep\/jhn\/3-16/, T);

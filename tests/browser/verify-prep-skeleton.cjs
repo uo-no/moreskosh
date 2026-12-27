@@ -567,7 +567,7 @@ const bodyBox = (page) => page.evaluate(() => {
   /* ───── K13：ダッシュボード（ホーム） ───── */
   {
     const { ctx, page } = await newPage(browser, MOB, { store: { prep_last_place_v1: '/prep/jhn/1-1-5' } });
-    await page.goto(base + '/prep/dashboard');
+    await page.goto(base + '/prep/home');
     await page.waitForFunction(() => document.querySelector('#dsh-cont'), null, { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(800);
     const find = await page.evaluate(() => { const r = document.getElementById('dsh-find').getBoundingClientRect(); const k = document.getElementById('dsh-dock'); return { nav: document.querySelectorAll('.pnav').length, pos: getComputedStyle(k).position, bottom: Math.round(innerHeight - k.getBoundingClientRect().bottom), inside: k.contains(document.getElementById('dsh-find')) && r.bottom <= innerHeight }; });

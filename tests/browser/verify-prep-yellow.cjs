@@ -112,7 +112,7 @@ function audit() {
       await inspect(s.page, `はじめの3問 ${w}`, `start-${w}`);
       await s.ctx.close();
 
-      s = await open(vp, '/prep/dashboard', true);
+      s = await open(vp, '/prep/home', true);
       await s.page.waitForFunction(() => !document.getElementById('dsh-in').hidden, null, { timeout: 20000 });
       await inspect(s.page, `ホーム ${w}`, `home-${w}`);
       await s.ctx.close();

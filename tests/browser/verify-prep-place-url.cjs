@@ -16,7 +16,7 @@
  *      /account への導線。箇所入力（#671）で作業台へ。画面の詳細は verify-prep-dashboard.cjs
  *   F. 廃止：/prep/compare・/build/compare は作業台を配信しない（転送もしない）。他の書き換え（/privacy・/terms・/pdf・/search・
  *      /account・/* フォールバック）と /prep/sw.js の配信は壊れていない
- *   G. noindex：ダッシュボードと作業台に robots noindex。sitemap に /prep/dashboard・箇所URL が無い。利用者の目に触れる面に
+ *   G. noindex：ダッシュボードと作業台に robots noindex。sitemap に /prep/home・箇所URL が無い。利用者の目に触れる面に
  *      compare／比較表示 の名が無い（タイトル・ホーム画面名・画面内の名称）
  *   H. PC 幅とスマホ幅（390px）で横にはみ出さない。画面のエラー・CSP の拒否なし
  *   I. 白黒化と表記（#644）・グレー階調と --link（#645）：ダッシュボード・作業台・各案内が無彩色、タイトルとヘッダーに FishGate、BibleGreen のロゴ・リンクなし。
@@ -158,7 +158,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         await page.selectOption('#cmp-ch', '2');
         await page.waitForFunction(() => window.__compare.state.ref.ch === 2, null, { timeout: 15000 }).catch(() => {});
         check('A 章を替えると章のみの形 /prep/luk/2 になる', pathOf(page) === '/prep/luk/2', pathOf(page));
-        check('A 箇所バーにダッシュボードへの導線（#660：上部左の FishGate）', (await page.getAttribute('#cmp-bar .cmp-brand', 'href')) === '/prep/dashboard');
+        check('A 箇所バーにダッシュボードへの導線（#660：上部左の FishGate）', (await page.getAttribute('#cmp-bar .cmp-brand', 'href')) === '/prep/home');
         check('A タイトルは FishGate（compare の名が無い）', /^FishGate：/.test(await page.title()) && !/compare|比較/.test(await page.title()), await page.title());
         check('A ワークスペースに noindex', /noindex/.test(await robots(page)), await robots(page));
         check('A 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
@@ -225,23 +225,23 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       const { ctx, page } = await open(browser, base + u, { token: 'token-a' });
       await page.waitForSelector('.cmp-gate', { timeout: 20000 }).catch(() => null);
       const g = await page.$('[data-gate-dashboard]');
-      check(`C ${u}：壊れたページにせず「ダッシュボードへ戻る」の案内`, !!g && (await g.getAttribute('href')) === '/prep/dashboard' && !(await page.$('.cmp-pane')) && !page.errors.length, page.errors.join(' / '));
+      check(`C ${u}：壊れたページにせず「ダッシュボードへ戻る」の案内`, !!g && (await g.getAttribute('href')) === '/prep/home' && !(await page.$('.cmp-pane')) && !page.errors.length, page.errors.join(' / '));
       await ctx.close();
     }
   }
 
   /* ───── E：ダッシュボード ───── */
   {
-    const g = await open(browser, base + '/prep/dashboard');
+    const g = await open(browser, base + '/prep/home');
     await g.page.waitForSelector('#dsh-gate:not([hidden])', { timeout: 15000 }).catch(() => null);
-    check('E 未ログイン：ログインの案内（戻り先は /prep/dashboard）', (await g.page.isVisible('#dsh-gate')) && (await g.page.getAttribute('#dsh-login', 'data-return')) === '/prep/dashboard');
+    check('E 未ログイン：ログインの案内（戻り先は /prep/home）', (await g.page.isVisible('#dsh-gate')) && (await g.page.getAttribute('#dsh-login', 'data-return')) === '/prep/home');
     check('E 未ログイン：アカウントのデータを読まない', !g.log.some((r) => /collected_items|viewed_items/.test(r.path)), '');
     check('E ダッシュボードに noindex', /noindex/.test(await robots(g.page)), await robots(g.page));
     await g.ctx.close();
 
     const local = JSON.stringify({ 'ROM.8': { entries: [{ label: '新改訳2017', verses: { 28: 'ローマ8:28の端末内の訳' } }], set: ['新改訳2017'] } });
     for (const [vp, nm] of [[PC, 'pc'], [SP, 'sp']]) {
-      const { ctx, page, log } = await open(browser, base + '/prep/dashboard', { token: 'token-a', vp, storage: { compare_texts_v2: local } });
+      const { ctx, page, log } = await open(browser, base + '/prep/home', { token: 'token-a', vp, storage: { compare_texts_v2: local } });
       await page.waitForFunction(() => !document.getElementById('dsh-in').hidden && !document.querySelector('#dsh-main .dsh-loading:not([hidden])') && !/確かめています/.test(document.getElementById('dsh-plan').textContent), null, { timeout: 15000 }).catch(() => {});
       if (nm === 'pc') {
         /* #671：最近見た箇所（viewed_items）は表示から外した。記録と手元の訳は「最近の備え」1つにまとめ、最近触った順（最大5件）。
@@ -257,7 +257,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         check('E 他人のデータは出ない', !/MARK643B/.test(await page.textContent('body')));
         const heads = await page.$$eval('#dsh-in h2', (hs) => hs.filter((h) => h.offsetParent).map((h) => h.textContent));
         check('E 統計や飾りなし（#738：記録があるので テーマ・語のカードは出さない）', JSON.stringify(heads) === JSON.stringify(['別の箇所を開く', '履歴', '過去の記録を探す']), JSON.stringify(heads));
-        check('E タイトルに FishGate（#671：「ダッシュボード」の文字は外した。compare の名が無い）', (await page.title()) === 'FishGate');
+        check('E タイトルに FishGate（#671：「ダッシュボード」の文字は外した。compare の名が無い）', (await page.title()) === 'FishGate：ホーム');
         check('E 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
         check('E 読み込むのは自分の一覧だけ（書き込みなし）', !log.some((r) => r.method !== 'GET' && r.method !== 'OPTIONS' && !/touch_last_active|is_student|is_monitor|is_trial/.test(r.path)), log.filter((r) => r.method !== 'GET').map((r) => r.method + r.path).join(' '));
         await shot(page, 'dashboard-pc.png');
@@ -289,18 +289,23 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       const r = await httpGet(base, u);
       check(`F ${u} は従来どおり 200`, r.status === 200 && r.body.includes(mark) && !/id="cmp-root"/.test(r.body), String(r.status));
     }
-    const dash = await httpGet(base, '/prep/dashboard/');
-    check('F /prep/dashboard/（末尾 /）もダッシュボード', dash.status === 200 && /dsh-main/.test(dash.body), String(dash.status));
+    const dash = await httpGet(base, '/prep/home/');
+    check('F /prep/home/（末尾 /）もダッシュボード', dash.status === 200 && /dsh-main/.test(dash.body), String(dash.status));
+    /* #892：旧URL /prep/dashboard は画面を出さず、クエリを保ったまま /prep/home へ 301 */
+    for (const [from, to] of [['/prep/dashboard', '/prep/home'], ['/prep/dashboard/', '/prep/home'], ['/prep/dashboard?google=popup', '/prep/home?google=popup']]) {
+      const r = await httpGet(base, from);
+      check(`F ${from} は 301 で ${to} へ`, r.status === 301 && r.headers.location === to, `status=${r.status} location=${r.headers.location}`);
+    }
   }
 
   /* ───── G：静的な確認 ───── */
   {
     const sm = fs.readdirSync(PUB).filter((f) => /^sitemap.*\.xml$/.test(f)).map((f) => fs.readFileSync(path.join(PUB, f), 'utf8')).join('\n');
-    check('G sitemap に /prep/dashboard・箇所URL・/prep/compare が無い', !/\/prep\/(dashboard|compare|[1-3]?[a-z]{2,3}\/)/.test(sm));
+    check('G sitemap に /prep/home・箇所URL・/prep/compare が無い', !/\/prep\/(dashboard|home|compare|[1-3]?[a-z]{2,3}\/)/.test(sm));
     const red = fs.readFileSync(path.join(PUB, '_redirects'), 'utf8');
     check('G _redirects：/prep/compare・/build/compare の行が無く、! 強制フラグも無い', !/\/prep\/compare|\/build\/compare/.test(red) && !/\s\d+!/.test(red));
     const lines = red.split('\n').map((l) => l.trim()).filter(Boolean);
-    check('G _redirects：ダッシュボード・箇所URLの書き換えは末尾の /* より前', lines.indexOf('/prep/:book/:range /prep-workbench 200') >= 0 && lines.indexOf('/prep/dashboard /prep-dashboard 200') < lines.indexOf('/prep/:book/:range /prep-workbench 200') && lines[lines.length - 1] === '/* /index.html 200');
+    check('G _redirects：ダッシュボード・箇所URLの書き換えは末尾の /* より前', lines.indexOf('/prep/:book/:range /prep-workbench 200') >= 0 && lines.indexOf('/prep/home /prep-dashboard 200') >= 0 && lines.indexOf('/prep/home /prep-dashboard 200') < lines.indexOf('/prep/:book/:range /prep-workbench 200') && lines[lines.length - 1] === '/* /index.html 200');
     const wb = fs.readFileSync(path.join(PUB, 'prep-workbench.html'), 'utf8');
     const db = fs.readFileSync(path.join(PUB, 'prep-dashboard.html'), 'utf8');
     const visibleText = (h) => h.replace(/<!--[\s\S]*?-->/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
@@ -318,10 +323,10 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     const AMBER = 'rgb(117, 70, 0)'; const OCHRE = 'rgb(134, 97, 15)';
     const styleOf = (page, sel, prop) => page.$eval(sel, (e, p) => getComputedStyle(e)[p], prop);
     for (const [vp, nm] of [[PC, 'PC'], [SP, 'スマホ']]) {
-      const d = await open(browser, base + '/prep/dashboard', { token: 'token-a', vp });
+      const d = await open(browser, base + '/prep/home', { token: 'token-a', vp });
       await d.page.waitForFunction(() => !document.getElementById('dsh-in').hidden, null, { timeout: 15000 });
       /* 主ボタンは、未ログインの案内の「Google でログイン」（#878。以前は「ログイン」のリンク） */
-      const lg = await open(browser, base + '/prep/dashboard', { vp });
+      const lg = await open(browser, base + '/prep/home', { vp });
       await lg.page.waitForSelector('#dsh-google', { state: 'visible', timeout: 15000 });
       const btn = await styleOf(lg.page, '#dsh-google', 'backgroundColor');
       await lg.ctx.close();
@@ -364,7 +369,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       /* #646：スマホ幅は下部ナビの［ホーム］がダッシュボードへ。#660 から PC・スマホとも上部左の「FishGate」もダッシュボードへの導線 */
       const homeHref = await w.page.getAttribute('#cmp-mnav a[data-pnav="home"]', 'href').catch(() => null);
       /* #719：スマホの上部バーは1段（左＝箇所名）。FishGate のロゴは外し、ホームへの導線は下部ナビの［ホーム］だけ */
-      check(`I ワークスペース（${nm}）：タイトル・ホーム画面名に FishGate。バーのヘッダーの FishGate は PC だけ（スマホは下部ナビのホームがダッシュボードへ）`, /^FishGate：/.test(h.title) && h.app === 'FishGate' && (vp === SP ? (!h.brand && homeHref === '/prep/dashboard') : (h.brand === 'FishGate' && h.dash === '/prep/dashboard')), JSON.stringify(h));
+      check(`I ワークスペース（${nm}）：タイトル・ホーム画面名に FishGate。バーのヘッダーの FishGate は PC だけ（スマホは下部ナビのホームがダッシュボードへ）`, /^FishGate：/.test(h.title) && h.app === 'FishGate' && (vp === SP ? (!h.brand && homeHref === '/prep/home') : (h.brand === 'FishGate' && h.dash === '/prep/home')), JSON.stringify(h));
       check(`I ワークスペース（${nm}）：BibleGreen のリンクが無く、横にはみ出さない`, !(await w.page.$('a[href="/"]')) && (await noOverflow(w.page)));
       await shot(w.page, `644-workbench-${nm}.png`);
       await w.ctx.close();
@@ -394,7 +399,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
   {
     const ready = (page) => page.waitForFunction(() => !document.getElementById('dsh-in').hidden && !/確かめています/.test(document.getElementById('dsh-plan').textContent), null, { timeout: 15000 });
     for (const [vp, nm] of [[SP, 'スマホ'], [PC, 'PC']]) {
-      const d = await open(browser, base + '/prep/dashboard', { token: 'token-a', vp });
+      const d = await open(browser, base + '/prep/home', { token: 'token-a', vp });
       await ready(d.page);
       check(`J ${nm}のダッシュボードに下部ナビが無い（#840）`, (await d.page.$$('.pnav, .pnav-i')).length === 0);
       const f = await d.page.evaluate(() => { const r = document.getElementById('dsh-find').getBoundingClientRect(); return { n: document.querySelectorAll('#dsh-find').length, dock: !!document.querySelector('#dsh-dock #dsh-find'), bottom: Math.round(innerHeight - r.bottom) }; });
@@ -407,12 +412,12 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         await opened(d.page);
         await d.page.click('#cmp-mnav [data-pnav="home"]');
         await ready(d.page);
-        check('J ワークスペースの「ホーム」で戻り、続きからが開いた箇所になる', pathOf(d.page) === '/prep/dashboard' && (await d.page.getAttribute('#dsh-cont', 'href')) === '/prep/luk/1-1-2', pathOf(d.page));
+        check('J ワークスペースの「ホーム」で戻り、続きからが開いた箇所になる', pathOf(d.page) === '/prep/home' && (await d.page.getAttribute('#dsh-cont', 'href')) === '/prep/luk/1-1-2', pathOf(d.page));
       }
       await d.ctx.close();
     }
     /* 4. 未ログインの案内では出さない */
-    const dg = await open(browser, base + '/prep/dashboard', { vp: SP });
+    const dg = await open(browser, base + '/prep/home', { vp: SP });
     await dg.page.waitForFunction(() => !document.getElementById('dsh-gate').hidden, null, { timeout: 15000 });
     check('J 未ログインのログインの案内には、下部ナビも画面下の入力も出さない', (await dg.page.$$('.pnav-i')).length === 0 && !(await dg.page.isVisible('#dsh-dock')));
     await dg.ctx.close();

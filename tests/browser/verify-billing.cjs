@@ -260,11 +260,11 @@ const allErrors = [];
     await settle(page, 900);
     const t = await page.textContent('#acct-billing-status');
     check('I モニター：/account は「モニターとして、FishGate を無料で使えます（2027年12月12日まで）」で、申し込みボタンも管理・解約も出さない', /^モニターとして、FishGate を無料で使えます（2027年12月12日まで）。$/.test(t) && !(await visible(page, '#acct-buy-monthly')) && !(await visible(page, '#acct-portal')), t);
-    await page.goto(base + '/prep/dashboard');
+    await page.goto(base + '/prep/home');
     await page.waitForFunction(() => { const e = document.getElementById('dsh-plan'); return e && /無料|ご利用|確かめられません/.test(e.textContent); }, null, { timeout: 15000 }).catch(() => null);
     const dt = await page.textContent('#dsh-plan').catch(() => '');
     /* #738：ホームの契約状態は最下部の短い1行。詳しい文は /account */
-    check('I モニター：ホーム（/prep/dashboard）は短い1行で、申し込みへのボタンを出さない', dt === 'モニターとして無料で使えます（2027年12月12日まで）' && !(await visible(page, '#dsh-plan-go')), dt);
+    check('I モニター：ホーム（/prep/home）は短い1行で、申し込みへのボタンを出さない', dt === 'モニターとして無料で使えます（2027年12月12日まで）' && !(await visible(page, '#dsh-plan-go')), dt);
     check('I モニター：/api/billing（Stripe）には一度も行かない', !(state.api || []).length);
     allErrors.push(...page.errors, ...page.csp);
     await ctx.close();
@@ -314,7 +314,7 @@ const allErrors = [];
   {
     const state = { sub: null, trial: { row: null, active: false } };
     const { ctx, page } = await newPage(browser, base, state);
-    await page.goto(base + '/prep/dashboard');
+    await page.goto(base + '/prep/home');
     await page.waitForFunction(() => { const e = document.getElementById('dsh-plan'); return e && /無料|ご利用|確かめられません/.test(e.textContent); }, null, { timeout: 15000 }).catch(() => null);
     const d0 = await page.textContent('#dsh-plan').catch(() => '');
     check('J 未使用：ホームの1行は「2週間無料で試せます」（#738）とアカウント設定への入口', d0 === '2週間無料で試せます' && (await visible(page, '#dsh-plan-go')), d0);
@@ -329,7 +329,7 @@ const allErrors = [];
     await Promise.all([page.waitForSelector('.cmp-pane', { timeout: 20000 }).catch(() => null), page.click('[data-gate-trial]')]);
     const st1 = await prepState(page);
     check('J 開始：押すと start_trial() を1回呼び、同じ箇所のワークスペースが開く', state.trialStarts === 1 && st1.pane && !st1.gate && st1.bible && new URL(page.url()).pathname === PREP, JSON.stringify(st1) + ' starts=' + state.trialStarts);
-    await page.goto(base + '/prep/dashboard');
+    await page.goto(base + '/prep/home');
     await page.waitForFunction(() => { const e = document.getElementById('dsh-plan'); return e && /無料|ご利用|確かめられません/.test(e.textContent); }, null, { timeout: 15000 }).catch(() => null);
     const d1 = await page.textContent('#dsh-plan').catch(() => '');
     check('J トライアル中：ホームに期限日つきで「無料トライアル中です」。申し込みへのボタンは出さない',
@@ -354,7 +354,7 @@ const allErrors = [];
     check('J 期限切れ：/prep は本文を読み込まず案内に戻り、見出しの下の文に「無料トライアルは終了しました。」。開始ボタンは出ない',
       st.gate === 'ご利用プランが必要です' && !st.pane && !st.bible && /学生の方は、申告だけで無料です。無料トライアルは終了しました。$/.test(p0) && !(await page.$('[data-gate-trial]')) && !(await page.$('[data-gate-trial-note]')), JSON.stringify(st) + ' ' + p0);
     await page.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/trial-ended.png' : '/dev/null' }).catch(() => null);
-    await page.goto(base + '/prep/dashboard');
+    await page.goto(base + '/prep/home');
     await page.waitForFunction(() => { const e = document.getElementById('dsh-plan'); return e && /無料|ご利用|確かめられません/.test(e.textContent); }, null, { timeout: 15000 }).catch(() => null);
     const d = await page.textContent('#dsh-plan').catch(() => '');
     check('J 期限切れ：ホームは通常の1行（「2週間無料で試せます」も「トライアル中」も出ない。#738）', d === 'ご利用プランの申し込みがありません' && (await visible(page, '#dsh-plan-go')), d);
@@ -383,7 +383,7 @@ const allErrors = [];
     await page.goto(base + '/account');
     await settle(page, 900);
     const t = await page.textContent('#acct-billing-status');
-    await page.goto(base + '/prep/dashboard');
+    await page.goto(base + '/prep/home');
     await page.waitForFunction(() => { const e = document.getElementById('dsh-plan'); return e && /無料|ご利用|確かめられません/.test(e.textContent); }, null, { timeout: 15000 }).catch(() => null);
     const d = await page.textContent('#dsh-plan').catch(() => '');
     check(`J ${label}（トライアル未使用）：/prep は開き開始ボタンは出ない。/account・ホームの表示は従来のまま（トライアルの文なし）`,

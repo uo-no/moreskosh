@@ -7,7 +7,7 @@
      見せ方は #649 で LP として大きく見せ、#650 で「方向性 v2」（白ベースに Apple の大きさ＋Linear の光・奥行き・動き）に作り直した。
      文面の核は #642 のまま。CTA は /prep/start（#668：登録なしで3問に答える → 完成 → 保存してはじめる。ログインはそちらで行う）。
      #694：公開ページから料金の提示と試用前提の文面を外し、無料案内（「現在のご案内」）に揃えた。課金の仕組みと金額は非公開の面で現行のまま。
-     #653（v3）：冒頭の小さな行（魚の門／英語の行）を外し、冒頭にも CTA を置いた（行き先は最下部と同じ /prep/dashboard）。
+     #653（v3）：冒頭の小さな行（魚の門／英語の行）を外し、冒頭にも CTA を置いた（行き先は最下部と同じ /prep/home）。
      ワークスペースの再現は灰の帯の上に置いて周囲でコントラストを作り、できること以下の余白と文字を締めた。
      #653 項目8：冒頭は FishGate → コピー → 説明文（本人の最終文）→ CTA の順。旧い冒頭説明文（魚の門は、都に糧が…）は外し、
      名の由来はネヘミヤ記 3:3（口語訳の本文そのまま）の引用として「どんな道具か」に置いた。
@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/fishgate.css">
 <style>
-/* FishGate は BibleGreen から独立した別サービス。色は無彩色のみ＝白黒とグレー階調（#642 追記、/prep/dashboard と同じ方針）。
+/* FishGate は BibleGreen から独立した別サービス。色は無彩色のみ＝白黒とグレー階調（#642 追記、/prep/home と同じ方針）。
    共有の css/tokens.css は変えず、このページに閉じてトークンを上書きする（読書画面の緑はそのまま）。
    エイリアス（--text-main・--border-soft 等）は tokens.css 側で元のトークンを参照しているので、ここで元の値を替えれば追随する。
    背景は白、文字は黒・灰、アクセントは黒、枠線は中立の灰。 */
@@ -287,7 +287,7 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-faq summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
 .fg-faq details p { margin: 0 0 var(--space-lg); max-width: 40em; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
 
-/* ── 7. ボタン：冒頭と最下部の2か所。文言・行き先（/prep/dashboard）は同じ（#653） ── */
+/* ── 7. ボタン：冒頭と最下部の2か所。文言・行き先（/prep/home）は同じ（#653） ── */
 .fg-cta { text-align: center; }
 .fg-cta .fg-ctabox { position: relative; padding: calc(var(--space-8) * 1.25) var(--space-lg); border-radius: calc(var(--radius-l) * 2); background: radial-gradient(60% 80% at 50% 0%, var(--fg-y-panel), var(--fg-y-card) 70%); border: 1px solid var(--border); overflow: hidden; }
 .fg-cta h2 { margin-bottom: var(--space-xl); }
