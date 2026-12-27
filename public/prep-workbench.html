@@ -381,17 +381,23 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-card-b { display: none; padding: 0 var(--space-sm) var(--space-sm); font-size: var(--text-body); }
 .cmp-card-b .cmp-card-m, .cmp-card-b .cmp-note { font-size: var(--text-caption); }
 .cmp-card.is-open .cmp-card-b { display: block; }
-/* #899：スマホ幅の辞書は語の塊を本文順に並べる（インターリニア風）。開いた語は display:contents にして、
-   塊はその位置に残し、中身（.cmp-card-b）は次の行いっぱいに置く（dense で、同じ行の後ろの語が先に詰まる） */
-.cmp-cards.cmp-inter { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); grid-auto-flow: row dense; gap: var(--space-xs); align-items: stretch; }
-.cmp-inter .cmp-card { min-width: 0; }
-.cmp-inter .cmp-card-h { flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; height: 100%; min-height: 44px; padding: var(--space-xs); text-align: center; overflow-wrap: anywhere; }
-.cmp-inter .cmp-card-ja { font-size: var(--text-caption); color: var(--text-main); line-height: 1.4; }
-.cmp-inter .cmp-card-mo { font-size: var(--text-caption); color: var(--text-sub); line-height: 1.4; word-break: keep-all; }
-.cmp-inter .cmp-card.is-open { display: contents; }
-.cmp-inter .cmp-card.is-open > .cmp-card-h { background: var(--accent-light); border: 1px solid var(--accent); border-radius: var(--radius-s); box-shadow: 0 0 0 1px var(--accent); }
-.cmp-inter .cmp-card.is-open > .cmp-card-b { grid-column: 1 / -1; min-width: 0; padding: var(--space-sm); border: 1px solid var(--accent); border-radius: var(--radius-s); }
-.cmp-inter .cmp-card.cmp-flash > .cmp-card-h { animation: cmp-flash 0.9s ease-out; }
+/* #899：スマホ幅の辞書は語の塊を本文順に並べる（インターリニア風）。
+   #907：枠と影を持たない語の塊を、文の流れとして横に並べて折り返す。区切りは余白と文字の大きさ・濃さだけ。
+   開いた語は display:contents にして、塊はその位置に残し、中身（.cmp-card-b）はその行の下いっぱいに置く
+   （中身は order:1、次の行より後の語は .is-after で order:2。行の切れ目は compare-page.js の arrangeInter が測る） */
+.cmp-cards.cmp-inter { flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: var(--space-sm); }
+.cmp-inter .cmp-card.app-card { min-width: 0; max-width: 100%; padding: 0; border: 0; background: none; box-shadow: none; }
+.cmp-inter .cmp-card-h { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 2px; height: 100%; min-width: 3.5rem; max-width: 100%; min-height: 44px; padding: var(--space-xs); border-radius: var(--radius-s); overflow-wrap: anywhere; }
+.cmp-inter .cmp-card-gk { font-size: var(--text-body-lg); }
+.cmp-inter .cmp-card-ja { font-size: var(--text-body); color: var(--text-main); line-height: 1.4; }
+.cmp-inter .cmp-card-mo { font-size: 11px; color: var(--text-sub); line-height: 1.4; word-break: keep-all; }
+.cmp-inter .cmp-card.app-card.is-open { display: contents; }
+.cmp-inter .cmp-card.is-open > .cmp-card-h { flex: 0 0 auto; width: auto; height: auto; background: var(--accent-light); }
+.cmp-inter .cmp-card.is-open > .cmp-card-b { order: 1; flex: 0 0 100%; box-sizing: border-box; min-width: 0; padding: var(--space-sm); border-radius: var(--radius-s); background: var(--bg-panel); }
+.cmp-inter .cmp-card.is-after { order: 2; }
+.cmp-inter .cmp-card.cmp-flash { animation: none; }
+.cmp-inter .cmp-card.cmp-flash > .cmp-card-h { animation: cmp-flash-bg 0.9s ease-out; }
+@keyframes cmp-flash-bg { 0%, 50% { background: var(--accent); } 25%, 100% { background: var(--accent-light); } }
 @media (prefers-reduced-motion: reduce) { .cmp-inter .cmp-card.cmp-flash > .cmp-card-h { animation: none; } }
 .cmp-use { margin-top: var(--space-sm); }
 .cmp-use-s { margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--border); }

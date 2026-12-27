@@ -3,6 +3,7 @@
  * verify-prep-dict-inter.cjs — FishGate スマホの「辞書」：語の塊を並べるインターリニア風（キュー #899）のブラウザ検証
  *
  *   B1. 選んだ節の語が本文順に塊で並び、塊の中身はギリシャ語・短い日本語訳（bible_data.japanese）・語情報の略記の3つ。番号・読み・英訳は出ない
+ *   B3. （#907）塊に枠と影が無く、幅は中身なり（格子ではない）で文の流れとして折り返す。文字はギリシャ語＞日本語訳＞語情報。押せる大きさは 44px 以上で、塊は重ならない
  *   B2. 「語義／用例」のタブは無い。「N節」と「すべての語／語義のある語」は残る
  *   O1. 語を押すと、その語の下の行いっぱいに語義と用例（4面）が開く。同じ行の語は行に残り、並びは変わらない
  *   O2. もう一度押すと閉じる。別の語を押すと切り替わる（開くのは1語）。押した塊は画面の見える位置に残る
@@ -111,6 +112,21 @@ const tap = async (page, i) => { await page.locator(`${P} .cmp-card > .cmp-card-
     check('B1 短い訳は日本語（英字なし）・番号と読みなし', got.every((g) => g.texts[1] && !/[A-Za-z0-9]/.test(g.texts[1])));
     check('B2 語義／用例のタブが無い', await page.locator(`${P} .cmp-itabs, ${P} .cmp-ichips, ${P} .cmp-pane-h`).count() === 0);
     check('B2 節の表示と出す語の切り替えは残る', (await page.textContent(`${P} .cmp-dict-ref`)) === '2節' && await page.locator(`${P} [data-df]`).count() === 2);
+    const look = await page.evaluate((P) => {
+      const cards = [...document.querySelectorAll(`${P} .cmp-card`)];
+      const boxes = cards.map((c) => c.querySelector('.cmp-card-h').getBoundingClientRect());
+      const px = (s) => parseFloat(getComputedStyle(cards[0].querySelector(s)).fontSize);
+      return {
+        frame: cards.filter((c) => [c, c.querySelector('.cmp-card-h')].some((x) => { const s = getComputedStyle(x); return ['Top', 'Right', 'Bottom', 'Left'].some((d) => parseFloat(s[`border${d}Width`]) > 0) || s.boxShadow !== 'none'; })).length,
+        widths: new Set(boxes.map((r) => Math.round(r.width))).size,
+        min: Math.min(...boxes.map((r) => Math.min(r.width, r.height))),
+        overlap: boxes.some((a, i) => boxes.some((b, j) => j > i && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5)),
+        fs: ['.cmp-card-gk', '.cmp-card-ja', '.cmp-card-mo'].map(px),
+      };
+    }, P);
+    check('B3 塊に枠と影が無い', look.frame === 0, `${look.frame}`);
+    check('B3 幅は中身なりで、塊は重ならず 44px 以上', look.widths > 3 && look.min >= 44 && !look.overlap, JSON.stringify(look));
+    check('B3 文字はギリシャ語＞日本語訳＞語情報', look.fs[0] > look.fs[1] && look.fs[1] > look.fs[2], look.fs.join('/'));
     await shot(page, 'dict-inter-blocks');
 
     const verb = toks.findIndex((t) => t.text === 'ἦσαν');
