@@ -148,7 +148,7 @@
      面を閉じたときと同じ形（左が上下2段＋右1面）で開く */
   const fitLayout = (lid) => (LAYOUTS[lid] && paneCount(lid) - (INSP_SLOT[lid] >= 0 ? 1 : 0) > TEXT_UNITS.length ? 'L2R1' : lid);
   /* モバイルの下部ナビ（app/prep/prep-nav.js の項目）。#775 からホーム／読む／書き出すの3つ。ホームは /prep/home へのリンク、書き出すは書き出すシート。
-     読む（id は text）の土台は本文（read）の1面だけ。比較／関連／辞書／検索は、本文の上に重なるパネル（renderPanel）の中に出す。
+     読む（id は text）の土台は本文（read）の1面だけ。比較／関連／辞書は、本文の上に重なるパネル（renderPanel）の中に出す。
      記録の面（collected）は、書き出すシートの「記録を開く」から開く */
   const MOBILE_NAV = { text: ['read'], collected: ['collected'] };
   const mobileNavOf = (unit) => (unit === 'collected' ? 'export' : 'text');
@@ -404,7 +404,7 @@
                              #695：Greekn の検索から開いたときは、元の箇所で選んでいた語（sel：「節.語の位置」）も持つ */
     searchBack: null,     /* #695：Greekn の検索結果から開いたときの、検索結果の URL（/ja/search/…）。箇所バーの「← 検索結果に戻る」に使う */
     searchHit: '',        /* #695：検索結果から開いたときのヒットの語（「節.語の位置」）。再読み込みでも同じ語を選ぶため URL に残す */
-    panel: null,          /* #775：スマホ幅のパネルで開いているタブ（'xref'｜'dict'｜'cmp'｜'lookup'。null＝閉じている。保存しない） */
+    panel: null,          /* #775：スマホ幅のパネルで開いているタブ（'xref'｜'dict'｜'cmp'。null＝閉じている。保存しない） */
     pnR: null,            /* #775：パネルの高さ（画面の高さに対する比）。null＝既定（PN_DEF） */
     naFocus: null,        /* #726：本文の「本文の違い」の印から1節ずつへ移るとき、その節の「本文の違い」を見える位置へ寄せる */
     xrefMore: '',         /* #685：相互参照を全部出している節（「書.章:節」）。既定は CompareLinks.XREF_DEFAULT 件まで */
@@ -1999,6 +1999,14 @@
   });
   /* 辞書（NTSJA）：選択節（未選択なら範囲の先頭節）のトークンを本文順にカード化 */
   async function renderDict(body, gen) {
+    const tools = isMobile() ? '<section class="cmp-dt" aria-label="語を探す"></section>' : '';   /* #903：語を探す欄・組み立て・保存した探し方（compare-lookup.js の toolsHtml） */
+    const mountTools = () => { if (tools) LKUI.mount($('.cmp-dt', body)); };
+    if (S.ot) {   /* 旧約（スマホ幅だけ）：語の塊・語からの用例は無い */
+      await null;   /* 読むものが無く、待たないと画面に付く前に上部を描くことになる */
+      if (gen !== S.gen) return;
+      body.innerHTML = tools; mountTools();
+      return;
+    }
     const v = faceVerse();
     const toks = versesTokens(v);
     const [senseMap, alias, proper] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.proper()]);
@@ -2013,11 +2021,12 @@
     for (const c of cards) _dictCards.set(c.vid, c);
     /* #771：数は切り替えのボタンに1か所だけ出す（すべての語／語義のある語）。用例の面には語数を出さない（基準の違う数を並べない） */
     const df = (id, label, k) => `<button type="button" data-df="${id}" class="${cfg.dictFilter === id ? 'on' : ''}" aria-pressed="${cfg.dictFilter === id}">${label} ${k}</button>`;
-    let h = `<div class="cmp-dict-h"><span class="cmp-dict-ref">${v}節</span><span class="cmp-dict-f" role="group" aria-label="出す語">${df('all', 'すべての語', cards.length)}${df('assigned', '語義のある語', cards.filter((c) => c.kind === 'sense').length)}</span></div><ol class="cmp-cards${isMobile() ? ' cmp-inter' : ''}">`;
+    let h = `${tools}<div class="cmp-dict-h"><span class="cmp-dict-ref">${v}節</span><span class="cmp-dict-f" role="group" aria-label="出す語">${df('all', 'すべての語', cards.length)}${df('assigned', '語義のある語', cards.filter((c) => c.kind === 'sense').length)}</span></div><ol class="cmp-cards${isMobile() ? ' cmp-inter' : ''}">`;
     for (const c of shown) h += cardHtml(c);
     h += '</ol>';
     if (!shown.length) h += NO_SENSE;
     body.innerHTML = h;
+    mountTools();
   }
   /* 著者プロファイル（#548）：選択節（未選択なら範囲の先頭節）の語のうち、語義の割り当て済みの語だけをカード化し、
      その語義の著者別の用例数（sense-by-author.json）を横棒と件数で出す。解釈・評価の文章は書かない（数と分布だけ）。
@@ -3654,7 +3663,7 @@
   }
   /* 右の欄の「関連箇所」（#771）：並行箇所（開いている範囲）と相互参照（選択中の節）。
      #896：先頭の1行の切り替え「並行箇所 n件｜相互参照 m件」で、選んだ側の一覧だけを出す（既定は並行箇所。件数は両方見せ、0件の側は押せない）。
-     上のタブ（比較｜関連｜辞書｜検索）と同じ形にしない。出典は切り替えの外、末尾にまとめる（#888。どちらの側でも両方を出す） */
+     上のタブ（比較｜関連｜辞書）と同じ形にしない。出典は切り替えの外、末尾にまとめる（#888。どちらの側でも両方を出す） */
   const rangeKey = () => `${S.ref.book}.${S.ref.ch}:${S.ref.from}-${S.ref.to}`;
   function relSwitchHtml(n, m, v) {
     const b = (side, label, k, name) => `<button type="button" class="cmp-relsw-b" data-link="side" data-side="${side}" aria-label="${esc(name)}"${k ? '' : ' disabled'}>${label} ${k}件</button>`;
@@ -3774,7 +3783,7 @@
     if (body.querySelector(':scope > .cmp-loading')) S.anchors = { gen: S.gen, map: { [body.closest('.cmp-pane').dataset.unit]: at } };
     else applyAnchor(body, at);
   }
-  /* #777（スマホ幅）：調べた結果から移る前のパネル（検索の条件・結果・プレビュー）と、土台の本文の位置。
+  /* #777（スマホ幅）：調べた結果から移る前のパネル（条件・結果・プレビュー）と、土台の本文の位置。
      控えは画面の中だけに持つ（再読み込みの後は、履歴の項目に残した探し方で調べ直す） */
   const lkSnaps = new WeakMap();
   const baseBody = () => main.querySelector(':scope > .cmp-pane > .cmp-body');
@@ -3788,7 +3797,7 @@
     if (w.sel) selectTokenKey(w.sel);
     else if (w.verse != null) selectVerse(w.verse);
     if (snap) LKUI.restore(snap);
-    setPanel('lookup');
+    if (S.panel === 'dict') renderPanel(); else setPanel('dict');
     if (w.pnR && S.panel) { S.pnR = w.pnR; panelHeight(w.pnR); }
     if (!snap && w.lkq) LKUI.rerun(w.lkq);
   }
@@ -3868,7 +3877,7 @@
   const selectedToken = () => (S.selVid && !S.ot ? S.byVid.get(S.selVid) || null : null);
   /* 題は語の選択によらず同じ（箇所バーは語を選ぶたびには描き直さない） */
   const searchTitle = () => 'Greekn で検索します（語を選んでいれば、その語の検索結果を開きます。この箇所へ戻れます）';
-  /* 検索の入口（#738：読むの「調べる」側のボタンと、スマホのパネルの「検索」。#713）。同じタブで Greekn を開く。
+  /* 検索の入口（#738：読むの「調べる」側のボタン。PC だけ。#713）。同じタブで Greekn を開く。
      いまの履歴の項目には選んでいる語を #t= で残し、ブラウザの「戻る」で戻っても同じ語を選んだ状態で開くようにする。
      #713：押した直後に「Greeknを開いています…」を出す（押したボタンの文字を替え、画面に1行。白い画面のまま待たせない） */
   function goSearch(btn) {
@@ -5024,32 +5033,33 @@
   }
 
   /* ───────── 切り替えの帯とパネル（スマホ幅、キュー #775）─────────
-     「読む」の面では本文を土台として常に見せ、下部ナビの上に帯［比較｜関連｜辞書｜検索］を置く。項目を押すと下からパネルが上がり、
+     「読む」の面では本文を土台として常に見せ、下部ナビの上に帯［比較｜関連｜辞書］を置く。項目を押すと下からパネルが上がり、
      同じ帯がパネルの上端に移る（要素は1つ。閉じているときは帯だけの浮くピル、開くとパネルの見出しになる）。
-       ・閉じている帯の左端は箇所のボタン（押すと箇所シート）。開いているあいだは出さず、帯は4つのタブだけ。
+       ・閉じている帯の左端は箇所のボタン（押すと箇所シート）。開いているあいだは出さず、帯は3つのタブだけ。
        ・本文の面は描いたまま（パネルは上に重なるだけ）。タブを替えても本文は描き直さず、閉じると開く前と同じ位置のまま。
-       ・中身は従来の面をそのまま使う：比較＝1節ずつ（pageify）、関連＝関連箇所（renderXref）、辞書＝語義と用例、検索＝調べる（compare-lookup.js）。
+       ・中身は従来の面をそのまま使う：比較＝1節ずつ（pageify）、関連＝関連箇所（renderXref）、辞書＝語義と用例。
        ・高さは画面の6割が既定。帯とつまみを上下にドラッグして変え、ほぼ全画面（PN_MAX）まで広げられる。下へ払うか、低い位置で離すと閉じる。
          つまみを押すと6割⇄最大。開いているタブをもう一度押す・Esc でも閉じる（ドラッグできない環境のため）。
-       ・旧約の箇所には語義のデータが無いので「辞書」は出さない（原語の語の詳細は従来どおり語を押して開く）。
+       ・#903：「検索」タブは無い。語を探す欄・保存した探し方・「条件を組み立てる」は辞書の上部、語からの用例は開いた語の中。
+         結果と組み立ての画面（compare-lookup.js の #cmp-lookup）は、辞書の中身と入れ替わって出る（S.look。どちらを出すかは LKUI.isOpen）。
+       ・旧約の箇所には語義のデータが無いので、「辞書」は上部の入口だけ（原語の語の詳細は従来どおり語を押して開く）。
      #776：本文との受け渡しと記録。
        ・本文の語を押すと「辞書」、節番号を押すと「関連」が、その語・節で開く。対象がパネルに隠れるときだけ本文を寄せる（revealTarget）。
        ・閉じても、選んだ語・節、最後のタブ（閉じた帯の印。帯を上へ払うとそのタブで開く）、各タブの読んでいた位置を保つ。箇所を移ると語・節の選択だけ外れる。
        ・見出しの右上に「＋ 記録する」（どのタブでも同じ場所）。対象は選んでいる語（語カード）、無ければ見ている節（箇所だけの記録）。
          どちらもポップアップを経由する（#883）。記録した後はパネルを閉じず、同じ場所が「記録しました・取り消す」に替わる。 */
-  const PN_TABS = [{ id: 'cmp', label: '比較' }, { id: 'xref', label: '関連' }, { id: 'dict', label: '辞書' }, { id: 'lookup', label: '検索' }];   /* #886：左の2つは節の分析、右の2つは語の分析 */
+  const PN_TABS = [{ id: 'cmp', label: '比較' }, { id: 'xref', label: '関連' }, { id: 'dict', label: '辞書' }];   /* #886：左の2つは節の分析、右は語の分析 */
   const PN_DEF = 0.6, PN_MAX = 0.94, PN_MIN = 0.35;   /* 画面の高さに対する比。PN_MIN より低い所で離すと閉じる */
   const PN_FLICK = 0.4;   /* 払ったとみなす速さ（px/ms） */
   const PN = { el: null, moved: false, last: null, reveal: false, pos: new Map(), recGen: 0, card: null, cardFor: '', rec: null, recBusy: false };
   const lookEl = $('#cmp-lookup');
-  const panelTabs = () => PN_TABS.filter((t) => t.id !== 'dict' || !S.ot);
   const panelAllowed = () => isMobile() && !gated && !!S.ref && (S.ot ? !S.otColl : visibleUnits()[0] === 'read');
   const panelUnit = () => (S.panel === 'cmp' ? (S.ot ? 'otcmp' : 'text') : S.panel === 'dict' ? 'dict' : 'xref');
   function panelOff() {
     if (PN.el && PN.el.contains(lookEl)) LKUI.hide();
     root.classList.remove('has-pn');
     if (!PN.el || !PN.el.isConnected) return;
-    if (PN.el.contains(lookEl)) { lookEl.hidden = true; root.insertBefore(lookEl, $('#cmp-dockl')); }   /* 検索の面は1つだけなので元の場所へ戻す */
+    if (PN.el.contains(lookEl)) { lookEl.hidden = true; root.insertBefore(lookEl, $('#cmp-dockl')); }   /* 「調べる」の面は1つだけなので元の場所へ戻す */
     PN.el.remove();
   }
   /* #869：既定の高さ。小さい画面で上の行（箇所・戻る・言語のタブ）とメモの行を引いて本文が PN_KEEP より狭くなるときは、その分だけ低くする */
@@ -5084,17 +5094,17 @@
     const el = PN.el;
     panelKeepPos();
     if (!el.isConnected) main.appendChild(el);
-    if (!panelTabs().some((t) => t.id === S.panel)) S.panel = null;
-    S.look = S.panel === 'lookup';
+    if (!PN_TABS.some((t) => t.id === S.panel)) S.panel = null;
+    S.look = S.panel === 'dict' && LKUI.isOpen();
     if (!S.look) LKUI.hide();   /* 隠れるとスクロールの位置が読めなくなるので、閉じる・替える前に結果の位置を控える */
     const open = !!S.panel;
     if (open) PN.last = S.panel;
     syncMemoFab();   /* #876：語の「＋ 記録する」はパネルの開閉で場所が替わる（高さを決める前に） */
     const band = el.querySelector('.cmp-pn-band');
-    const key = panelTabs().map((t) => t.id).join();
+    const key = PN_TABS.map((t) => t.id).join();
     if (band.dataset.key !== key) {
       band.dataset.key = key;
-      band.innerHTML = placeBtnHtml() + panelTabs().map((t) => `<button type="button" class="cmp-pn-b" data-pn="${t.id}" aria-controls="cmp-pn-c">${t.label}</button>`).join('');
+      band.innerHTML = placeBtnHtml() + PN_TABS.map((t) => `<button type="button" class="cmp-pn-b" data-pn="${t.id}" aria-controls="cmp-pn-c">${t.label}</button>`).join('');
     }
     band.querySelectorAll('.cmp-pn-b').forEach((b) => { const on = b.dataset.pn === S.panel; b.classList.toggle('on', on); b.classList.toggle('was', !open && b.dataset.pn === PN.last); b.setAttribute('aria-expanded', String(on)); });
     el.classList.toggle('is-open', open);
@@ -5115,14 +5125,19 @@
     const what = unit === 'dict' ? `${S.dictVerse}|${card ? card.dataset.vid : ''}` : `${body.dataset.v || ''}|${body.dataset.sel || ''}`;
     return `${unit}|${S.ref.book}.${S.ref.ch}|${what}`;
   }
+  /* #903：辞書は上部（保存した探し方・最近）の高さが変わるので、開いた語があれば、その見えていた高さも控える */
+  function cardTop(body) {
+    const c = body.querySelector('.cmp-inter .cmp-card.is-open');
+    return c ? cardRect(c).top - body.getBoundingClientRect().top : null;
+  }
   function panelKeepPos() {
     const pane = PN.el && PN.el.querySelector('.cmp-pn-c > .cmp-pane');
     const k = pane && pane.offsetParent !== null ? panelPosKey(pane) : '';
-    if (k) PN.pos.set(k.split('|')[0], { k, top: $('.cmp-body', pane).scrollTop });
+    if (k) PN.pos.set(k.split('|')[0], { k, top: $('.cmp-body', pane).scrollTop, card: cardTop($('.cmp-body', pane)) });
   }
   function panelRestorePos(pane) {
     const was = PN.pos.get(pane.dataset.unit), body = $('.cmp-body', pane);
-    if (was && was.k === panelPosKey(pane)) body.scrollTop = was.top;
+    if (was && was.k === panelPosKey(pane)) { body.scrollTop = was.top; if (was.card !== null) body.scrollTop += cardTop(body) - was.card; }
     else if (S.selVid) revealSelected(body);
   }
   /* 対象の語（本文に無ければ節）がパネルに隠れているときだけ、見える位置まで土台の本文を寄せる。
@@ -5253,9 +5268,11 @@
   /* 本文の語・ホームの「語から開く」：選んだ語の塊を開いて見せる。辞書を開いているときは、語だけ替わる（syncDict） */
   function openDictPanel(vid) {
     if (!vid || S.selVid !== vid || !isMobile() || S.ot) return;
-    if (S.panel === 'dict') { revealTarget(); return; }
+    const was = S.panel === 'dict' && !S.look;
+    LKUI.toHome();   /* #903：結果・組み立てを出していても、押した語の塊へ */
+    if (was) { revealTarget(); return; }
     S.revealVid = vid;
-    setPanel('dict');
+    if (S.panel === 'dict') { renderPanel(); revealTarget(); } else setPanel('dict');
   }
   function panelBind(el) {
     const top = el.querySelector('.cmp-pn-top');
@@ -5349,6 +5366,7 @@
       else if (unit === 'cooc') { if (body.dataset.v !== String(S.selVerse) || (body.dataset.sel || '') !== (S.selVid || '')) await renderCooc(body, S.gen); }
       else if (unit === 'syntax') { if (body.dataset.v !== String(S.selVerse) || (body.dataset.sel || '') !== (S.selVid || '')) await renderSyntax(body, S.gen); }
       else if (unit === 'domains') { if (body.dataset.v !== String(S.selVerse) || (body.dataset.sel || '') !== (S.selVid || '')) await renderDomains(body, S.gen); }
+      else if (S.ot) continue;
       else if (S.dictVerse !== S.selVerse || !body.querySelector('.cmp-cards') || (isMobile() && S.selVid && !body.querySelector(`.cmp-card[data-vid="${CSS.escape(S.selVid)}"]`))) await renderDict(body, S.gen);
       applyHighlights();
       if (scroll && S.selVid) revealSelected(body);
@@ -5926,7 +5944,7 @@
   /* ───────── #738：読むの中の切り替え［本文｜調べる］─────────
      調べるは読むの延長で、独立した面ではない。「調べる」側に移っても本文の面は描いたまま下に隠すだけ（visibility）なので、
      箇所・選択中の節と語・材料・スクロールの位置は、戻ったときにそのまま。
-     中身は #739 から検索の実行（compare-lookup.js）。PC は箇所バー、スマホ幅は箇所チップの下の1行に置く */
+     中身は #739 から検索の実行（compare-lookup.js）。PC は箇所バーに置く。スマホ幅は、結果・組み立ての画面だけを辞書タブの中に出す（#903） */
   function lookSegHtml() {
     const b = (id, label) => `<button type="button" class="cmp-look-b${(id === 'lookup') === S.look ? ' on' : ''}" data-act="look" data-look="${id}" aria-pressed="${(id === 'lookup') === S.look}">${label}</button>`;
     return `<div class="cmp-look-seg" role="group" aria-label="本文と調べるの切り替え">${b('read', '本文')}${b('lookup', '調べる')}</div>`;
@@ -5939,7 +5957,7 @@
     if (!row || !panel) return;
     const ok = lookAllowed();
     const on = ok && S.look;
-    row.hidden = true; row.innerHTML = '';   /* #775：スマホ幅の入口は切り替えの帯の「検索」 */
+    row.hidden = true; row.innerHTML = '';   /* スマホ幅の入口は辞書タブの中（#903） */
     const pc = $('#cmp-bar .cmp-look-seg');
     if (pc) pc.outerHTML = lookSegHtml();
     root.classList.toggle('is-look', on && !isMobile());
@@ -5951,7 +5969,7 @@
   /* 切り替えの下から画面の下まで。幅・高さが変わったとき（スマホの文字入力でも起きる）は位置だけを直し、中身は描き直さない */
   function placeLook() { const p = $('#cmp-lookup'); if (p && !p.hidden) p.style.top = `${Math.round(main.getBoundingClientRect().top)}px`; }
   function setLook(on) {
-    if (isMobile()) { if (S.look !== !!on) setPanel(on ? 'lookup' : null); return; }   /* #775：スマホ幅はパネルの「検索」 */
+    if (isMobile()) { if (S.look === !!on) return; if (!on) setPanel(null); else if (S.panel === 'dict') renderPanel(); else setPanel('dict'); return; }   /* スマホ幅はパネルの「辞書」の中（#903） */
     if (S.look === !!on) return;
     const focused = document.activeElement && document.activeElement.closest ? document.activeElement.closest('[data-look]') : null;
     S.look = !!on;
@@ -5984,8 +6002,7 @@
     account: acct, copy: (text) => collCopyWrite('md', { markdown: text }),   /* #752：保存した探し方のアカウント保存、検索式のコピー */
     panel: $('#cmp-lookup'), esc, ICO, getJson, dict: dictData, isOT, offline: isOffline, searchTitle, searchIcon: SEARCH_ICON,
     toast: (t, o) => showToast(t, o), bookName: (k) => { const b = bookList().find((x) => x.key === k); return b ? b.name : k; }, domCredit: domCreditHtml, placeName: placeNameOf, place: lookPlace,
-    isMobile, faceWords: () => (S.ot || !S.ref ? { v: 0, words: [] } : { v: faceVerse(), words: versesTokens(faceVerse()).filter((t) => t.lemma) }),   /* #776：節だけ選んでいるとき、その節の語から条件を作る */
-    select: (vid) => { selectToken(vid); revealTarget(); },
+    isMobile, dictOn: () => S.panel === 'dict' && panelAllowed(), flip: renderPanel,   /* #903：スマホ幅の辞書タブ */
     selected: selectedToken, tokenOf: (vid) => S.byVid.get(vid) || null,
     isOn: () => S.look && !!S.ref && lookAllowed(),
     backKeys: () => lookBacks().map((b) => b.key).filter(Boolean),

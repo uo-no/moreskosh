@@ -6,9 +6,9 @@
  *   H2. 対象がパネルに隠れるときだけ本文を寄せ、見える位置に出す。もともと見えていれば動かさない
  *   H3. 閉じても語・節・タブ・読んでいた位置を保つ（閉じた帯に印。上へ払うとそのタブで開く）。箇所を移ると語の選択だけ外れる
  *   H4. 語を選んでいない辞書は節の語一覧。「語義のある語」に絞っていても、本文で押した語は出る
- *   H5. 「＋ 記録する」は4つのタブで同じ場所。記録してもパネルは開いたまま「記録しました・取り消す」。取り消すと行が消える。失敗・記録済み
+ *   H5. 「＋ 記録する」は3つのタブで同じ場所。記録してもパネルは開いたまま「記録しました・取り消す」。取り消すと行が消える。失敗・記録済み
  *   H6. 同じ対象の記録の入口は1つだけ（語のカード・辞書のカードの「記録する」は無い）。記録の一覧はホームの棚と「書き出す」から
- *   H7. 検索の初期条件：節だけ＝節の語から選ぶ／語＝その語。直した条件は、別の語を選んでも残る
+ *   H7. 調べる語：節だけ＝節の語の塊から選ぶ／語＝その語。直した条件の結果は、別の語を選んでも「さきほどの結果を開く」に残る（#903）
  *   H8. 旧約：節番号で「関連」、記録は節
  *   H9. PC（1280×900）は変わらない
  *
@@ -21,6 +21,7 @@ const { chromium } = require('playwright');
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { lkClick, openCond, runSel } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -128,7 +129,7 @@ async function mobile(browser, base) {
   check('H2 押した語は、パネルに隠れない位置に見えている', i.seen && i.scroll > s0, JSON.stringify([s0, i.scroll, i.y]));
   await shot(page, '02-word-dict');
   const s1 = i.scroll;
-  await tab(page, 'xref'); await tab(page, 'lookup'); await tab(page, 'dict');
+  await tab(page, 'xref'); await tab(page, 'cmp'); await tab(page, 'dict');
   i = await info(page);
   check('H2 もう見えているときは、タブを替えても本文を動かさない', i.scroll === s1 && i.seen, String(i.scroll));
 
@@ -161,9 +162,9 @@ async function mobile(browser, base) {
   check('H1 もう一度押すと、選択だけやめる（パネルは開いたまま）', i.open && !i.made, JSON.stringify([i.open, i.made]));
   await tapVerse(page, 7);
 
-  /* H5：4つのタブで記録・取り消し */
+  /* H5：3つのタブで記録・取り消し（#903 で検索タブは辞書へ） */
   const pos = [];
-  for (const id of ['xref', 'dict', 'cmp', 'lookup']) {
+  for (const id of ['xref', 'dict', 'cmp']) {
     if ((await info(page)).on !== id) await tab(page, id);
     i = await info(page);
     const before = db.rows.length, at = i.recX, was = i.rec;
@@ -178,7 +179,7 @@ async function mobile(browser, base) {
     check(`H5 ${id}：記録してもパネルは開いたまま、その場で取り消せる`, was === '＋ 記録する' && added && saved.kind === 'passage' && saved.verse === 7 && a.open && a.on === id && a.rec === '記録しました 取り消す' && !a.toast && db.rows.length === before && b.rec === '＋ 記録する' && !b.toast,
       JSON.stringify([was, added, a.rec, a.toast, b.rec, b.toast]));
   }
-  check('H5 ボタンは4つのタブで同じ場所・押せる大きさ', new Set(pos).size === 1 && Number(pos[0].split(',')[0]) > 360 && Number(pos[0].split(',')[2]) >= 36, pos[0]);
+  check('H5 ボタンは3つのタブで同じ場所・押せる大きさ', new Set(pos).size === 1 && Number(pos[0].split(',')[0]) > 360 && Number(pos[0].split(',')[2]) >= 36, pos[0]);
 
   /* H5：語の記録（語義のポインタつき）・記録済み・失敗 */
   await tapWord(page, vid);
@@ -220,29 +221,35 @@ async function mobile(browser, base) {
   } else check('H4 「語義のある語」に絞っていても、押した語は出る', false, '対象の語が見つからない');
   await page.click('#cmp-pn [data-df="all"]'); await settle(page);
 
-  /* H7：検索の初期条件 */
+  /* H7：語から調べる（#903：辞書タブの中。語の並びは語の塊が兼ねる） */
   await tapVerse(page, 5);
-  await tab(page, 'lookup'); await page.waitForTimeout(600);
-  const words = await page.locator('#cmp-lookup .cmp-lk-w').allTextContents();
-  check('H7 節だけのときは、その節の語を並べて選んでもらう', words.length > 5 && await page.locator('#cmp-lookup [data-lk="run-sel"]').count() === 0, words.slice(0, 5).join(' '));
+  if ((await info(page)).on !== 'dict') await tab(page, 'dict');
+  await page.waitForTimeout(600);
+  const words = await page.locator('#cmp-pn .cmp-inter .cmp-card').count();
+  check('H7 節だけのときは、その節の語の塊から選んでもらう（調べるボタンはまだ無い）', words > 5 && await page.locator('#cmp-pn [data-lk="run-token"]:visible').count() === 0, String(words));
   await shot(page, '06-search-verse');
-  await page.locator('#cmp-lookup .cmp-lk-w').nth(0).click(); await page.waitForTimeout(1200);
+  await page.locator('#cmp-pn .cmp-inter .cmp-card .cmp-card-h').nth(0).click(); await page.waitForTimeout(1200);
   i = await info(page);
-  const chips = () => page.locator('#cmp-lookup .cmp-lk-chips').first().innerText();
-  const ctx1 = () => page.locator('#cmp-lookup .cmp-lk-state').innerText();
-  check('H7 選ぶと、その語の条件が組み立てられる', !!i.vid && (await ctx1()).includes(i.lemma) && await page.locator('#cmp-lookup [data-lk="run-sel"]').count() === 1, i.lemma);
-  await tapWord(page, vid); await tab(page, 'lookup'); await page.waitForTimeout(800);
-  const L = (await info(page)).lemma;
-  check('H7 直していなければ、選んだ語の条件に替わる', (await ctx1()).includes(L) && await page.locator('#cmp-lookup [data-lk="hold-off"]').count() === 0, L);
-  await page.locator('#cmp-lookup [data-lk="toggle"]').first().click(); await page.waitForTimeout(400);
-  const edited = await chips();
+  const say = () => page.locator('#cmp-lookup [data-lk-say]').innerText().then((t) => t.normalize('NFC'));
+  const nfc = (t) => String(t).normalize('NFC');
+  const isResult = () => page.locator('#cmp-lookup .cmp-lk-count').isVisible();
+  check('H7 語の塊を開くと、その語の「この語の用例を調べる」が1つ', !!i.vid && i.card === i.vid && await page.locator('#cmp-pn [data-lk="run-token"]:visible').count() === 1, i.lemma);
+  await tapWord(page, vid);
+  await runSel(page); await page.waitForSelector('#cmp-lookup .cmp-lk-count b');
+  const L = nfc((await info(page)).lemma);
+  check('H7 選んだ語の条件で結果が出る', (await say()).includes(`「${L}」`), await say());
+  await openCond(page);
+  await page.locator('#cmp-lookup [data-lk="scope"][data-c="nt"]').click(); await page.waitForTimeout(400);
+  const edited = await say();
   const other = await page.evaluate((v) => { const S = window.__compare.state, t = S.byVid.get(v); return S.range.find((x) => x.verse === t.verse && x.lemma && x.lemma !== t.lemma).verseId; }, vid);
-  await tapWord(page, other); await tab(page, 'lookup'); await page.waitForTimeout(800);
-  check('H7 直した条件は、別の語を選んでも残る', (await ctx1()).includes(L) && await chips() === edited && await page.locator('#cmp-lookup [data-lk="hold-off"]').count() === 1, `${L} のまま`);
-  await shot(page, '07-search-held');
-  await page.click('#cmp-lookup [data-lk="hold-off"]'); await page.waitForTimeout(800);
+  await tapWord(page, other); await page.waitForTimeout(800);
   i = await info(page);
-  check('H7 押せば、いまの語の条件に替えられる', (await ctx1()).includes(i.lemma) && await page.locator('#cmp-lookup [data-lk="hold-off"]').count() === 0, i.lemma);
+  check('H7 結果を出しているときに別の語を押すと、その語の塊に替わる', i.on === 'dict' && i.card === other && !(await isResult()), `${L} → ${i.lemma}`);
+  await shot(page, '07-search-held');
+  await lkClick(page, '[data-lk="results"]'); await page.waitForTimeout(400);
+  check('H7 直した条件の結果は「さきほどの結果を開く」に残る', await isResult() && /^新約全体から/.test(edited) && await say() === edited, edited);
+  await page.click('#cmp-lookup [data-lk="home"]'); await settle(page);
+  check('H7 戻ると、いまの語の塊', (await info(page)).card === other);
 
   /* H3：箇所を移る */
   await page.click(`${BASE} [data-act="place"], [data-act="place"]`).catch(() => {});
